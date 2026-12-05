@@ -1,0 +1,62 @@
+# Builds the Lean library and checks its axioms, only when Lean files or the pins change.
+# Lake rebuilds only the modules a change touches (and those importing them) because the
+# built files in .lake/build are cached between runs; Mathlib comes from its own cache.
+# TwelveHex (about 18 GB of memory) is out of the default target and is not built here.
+name: Lean
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "MusicConjectures/**"
+      - "MusicConjectures.lean"
+      - "notes/drafts/**.lean"
+      - "scripts/CheckAxioms.lean"
+      - "lakefile.toml"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "MusicConjectures/**"
+      - "MusicConjectures.lean"
+      - "notes/drafts/**.lean"
+      - "scripts/CheckAxioms.lean"
+      - "lakefile.toml"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore Lake packages and build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Fetch Mathlib's cache
+        run: lake exe cache get
+
+      - name: Build the library
+        run: lake build
+
+      - name: Drafts compile
+        run: for f in notes/drafts/*.lean; do echo "== $f"; lake env lean "$f"; done
+
+      - name: Axioms (propext, Classical.choice, Quot.sound only; no sorry, no native_decide)
+        run: lake env lean scripts/CheckAxioms.lean

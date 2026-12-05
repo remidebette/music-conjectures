@@ -1,0 +1,9 @@
+# Lean build output and dependencies (formal-conjectures, Mathlib: several GB)
+.lake/
+
+# Scan results and other tool output
+out/
+
+# Python
+__pycache__/
+.venv/
