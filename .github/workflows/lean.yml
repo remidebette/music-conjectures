@@ -41,8 +41,17 @@ jobs:
           sh elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      - name: More swap (the kernel checks peak at several GB each)
+        run: |
+          sudo swapoff -a
+          sudo fallocate -l 12G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+
       - name: Restore Lake packages and build
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
@@ -52,8 +61,22 @@ jobs:
       - name: Fetch Mathlib's cache
         run: lake exe cache get
 
-      - name: Build the library
-        run: lake build
+      # One top-level module at a time: built together, the heavy kernel checks
+      # (TwelveNotes, BackbiteStuck, BackbiteTriads, ...) ran out of memory on 16 GB.
+      - name: Build the library, one module at a time
+        run: |
+          for m in $(grep -E '^import MusicConjectures' MusicConjectures.lean | awk '{print $2}'); do
+            echo "::group::$m"; lake build "$m"; echo "::endgroup::"
+          done
+          lake build
+
+      # Saved even when the build fails, so the next run resumes where this one stopped.
+      - name: Save Lake build
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
 
       - name: Drafts compile
         run: for f in notes/drafts/*.lean; do echo "== $f"; lake env lean "$f"; done
