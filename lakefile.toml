@@ -1,0 +1,40 @@
+name = "music-conjectures"
+defaultTargets = ["MusicConjectures", "KnownResults"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Mathlib, Tau Ceti, cslib and Google DeepMind's PaperLib (the shared library of formal-papers),
+# all at their v4.36.0 releases, so PaperLib's graph theory (coverings, token graphs, the
+# matrix-tree theorem) can be used and what we prove can be offered back to it.
+#
+# Left to Solve still checks proofs against formal-conjectures at the commit below (Lean 4.33.1).
+# This repository no longer builds against it: a proof meant for Left to
+# Solve is checked there separately, by its own instructions (VERIFY.md of open-math-agents).
+# scripts/lts_scan.py reads this line and warns when the site serves another commit.
+# left-to-solve-upstream = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+[[require]]
+name = "PaperLib"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "MusicConjectures"
+
+# Known results missing from Lean, written to be offered to a library later: Mathlib and
+# Tau Ceti only, never PaperLib or MusicConjectures (KnownResults.lean, notes/known/README.md).
+[[lean_lib]]
+name = "KnownResults"
+
+# The count of 3487 regions on hexagonal pads: kernel checks of about 20 minutes and up to
+# 18 GB per module, so out of the default target. Build it with `lake build TwelveHex`.
+[[lean_lib]]
+name = "TwelveHex"
+roots = ["MusicConjectures.TwelveHex"]
+
+# Backbites on the hexagonal pads: three check modules of about 3.5 min and 7 GB each (21 GB side
+# by side), so out of the default target. Build it with `lake build BackbiteHex`.
+[[lean_lib]]
+name = "BackbiteHex"
+roots = ["MusicConjectures.BackbiteHex"]

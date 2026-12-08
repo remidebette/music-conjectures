@@ -1,0 +1,249 @@
+# Rhythmic tiling canons, Vuza canons and the pulse cycle of 72 pulses
+
+Lean: [`MusicConjectures/TilingCanons.lean`](../../MusicConjectures/TilingCanons.lean) (over
+PaperLib, so in `MusicConjectures/`, row "to port" in [README.md](README.md)). Script:
+[`scripts/canons.py`](../../scripts/canons.py). Related open problem: Fuglede on the line,
+[`notes/problems/fuglede-dim-1.md`](../problems/fuglede-dim-1.md).
+
+## The results and their sources
+
+The summaries below are ours.
+
+| Result | Source | In Lean |
+|---|---|---|
+| (T1), (T2); Thm A: T1 and T2 give a tiling; B1: a tile meets T1; B2: and T2 when its size has at most two prime factors | E. M. Coven, A. Meyerowitz, J. Algebra 212 (1999) 161–174, doi:10.1006/jabr.1998.7628, arXiv math/9802122, p. 1–2 | PaperLib, all of it, on ℤ and on ℤ/M ([`Defs.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Defs.lean), [`StandardSet.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/StandardSet.lean), [`Tijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean), [`IntegerBridge.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/IntegerBridge.lean)); our cyclic summary `tiles_iff_satisfiesT1_and_satisfiesT2` |
+| Lemma 1.2: a tiling of ℤ by a finite set is periodic, with period \|A\|·\|B\| (Newman); Newman's bound 2^(max A − min A) | Coven–Meyerowitz p. 3 | PaperLib `Int.exists_pos_periodic_of_isComplement_finset` ([`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)); the bound: not looked for |
+| A ⊕ B = ℤ/n iff the zero sets of their Fourier transforms cover ℤ/n \ {0} and \|A\|·\|B\| = n | E. Amiot, *Music Through Fourier Space*, Springer 2016, doi:10.1007/978-3-319-45581-5, Prop 3.23 p. 63 (from Prop 3.21, 3.22) | no (PaperLib has the polynomial form `isTiling_iff_card_and_cyclotomic_dvd` and a Fourier side in `RealMask.lean`, not compared) |
+| A is periodic iff the support of its Fourier transform lies in a proper subgroup | Amiot 2016, Thm 3.28 p. 67 | no: next step |
+| Vuza canons (Def 3.29 p. 68); ℤ/n has one iff n is not p^α, p^α q, p²q², p^α qr (α = 1, 2), pqrs (the row first said p²qr and left out pqr; the Lean `IsHajosOrder` takes divisors, so it always had pqr); bad orders 72, 108, 120, 144, 168, 180 | Amiot 2016, Thm 3.30 pp. 68–69; Amiot, Gazette des mathématiciens 106 (2005) p. 11; F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2, Thm 2 p. 2 (credited to Vuza 1991) and the history p. 1 (the classification is Hajós, Rédei, de Bruijn and Sands's; Sands 1957 for the p^k q case below) | stated (`HajosSandsClassification`, `SeventyTwoIsSmallest`); 72 bad proved |
+| The two Vuza canons of ℤ/72 up to affine maps | Amiot 2016 p. 70 (also p. 67, a misprint there); Gazette 106 p. 10; complete lists for 72 and 108 by Fripertinger (Gazette p. 12) | proved: `isVuzaCanon_seventytwo`, `isVuzaCanon_seventytwo'`, `isVuzaCanon_seventytwo_rhythm'` |
+| Jedrzejewski's construction of Vuza canons on n = p₁p₂n₁n₂n₃ | Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4 (his own statement: R = (U + V' + {0}) ∪ (U' + V + {1..n₃−1}), a Vuza canon *provided R is not periodic*; proof "direct from Lemma 9 p. 3"); Amiot 2016 p. 69 (an operator garbled there); Gazette p. 11 (slightly different hypothesis) | stated (`JedrzejewskiTheorem12`, [`VuzaConstruction.lean`](../../MusicConjectures/VuzaConstruction.lean)); the 72 instance proved (`isVuzaCanon_jedrzejewski_seventyTwo`) |
+| Every canon comes from the trivial canon or a Vuza canon by concatenation and duality | Amiot 2016, Prop 3.40 p. 72; Thm 3.41 (de Bruijn) | no |
+| λA ⊕ B = ℤ/n for λ invertible mod n (Tijdeman) | Gazette 106 p. 10, Lemma 4 | PaperLib (Tijdeman's dilation theorem, [`SubgroupReduction.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/SubgroupReduction.lean), [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)) |
+| Sands: A ⊕ B = ℤ/N with N = p^a q^b puts A or B in pℤ/N or qℤ/N | Kolountzakis–Matolcsi Thm 5.2 p. 11, crediting A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), doi:10.1017/S0013091500027747 (Thm 1 p. 19, Thm 2 p. 20; it does not list the good groups) | PaperLib `ZMod.sands_subgroup_of_two_primes` ([`Tijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean)) |
+| T1 and T2 decidable in time polynomial in the diameter; the only non-periodic tilings of ℤ/72 have tiles of 6 and 12 | M. N. Kolountzakis, M. Matolcsi, *Algorithms for translational tiling*, J. Math. Music 3 (2009) 85–97, doi:10.1080/17459730903040899, arXiv 0810.4338, Thm 2.1 p. 5, p. 11 | no |
+| T1 and T2 make A spectral; a tile with \|A\| having at most two prime factors is spectral | I. Łaba, J. London Math. Soc. 65 (2002) 661–671, doi:10.1112/S0024610702003149, arXiv math/0010169, Thm 1.5(i), Cor 1.6(i) p. 3 | stated, cyclic form ours (`LabaSpectral`) |
+| The Vuza papers | D. T. Vuza, Perspectives of New Music, doi:10.2307/833429, 10.2307/3090628, 10.2307/833054 | — |
+| The good-groups theorems themselves | A. D. Sands 1957, doi:10.1007/BF02025232 (see the p^k q section), and 1962, doi:10.1007/BF02033634 | p^k q: proved (`isGoodClock_prime_pow_mul_prime`) |
+
+## Lean efforts found
+
+- **PaperLib v4.36.0**, `Combinatorics/IntegerTiling` (23 modules, about 25,600 lines, read for
+  the declarations used): all of Coven–Meyerowitz (T1, T2, Thm A, B1, B2, Lemma 1.2, Lemma 2.1),
+  Newman, Tijdeman, Sands for two primes, de Bruijn–Lam–Leung for two primes, Wang's
+  decidability for the plane. The (T2) conjecture is stated (`ZMod.CovenMeyerowitzConjecture`).
+  Nothing on periodic factors, Vuza canons, good groups, or spectral sets.
+- **formal-conjectures** has Fuglede's conjecture (`FormalConjectures/Wikipedia/Fuglede.lean`,
+  pinned `9097e2f`), the Left to Solve problem of [`fuglede-dim-1.md`](../problems/fuglede-dim-1.md).
+- **Mathlib, Tau Ceti, formal-conjectures** (main branches searched for Vuza, Hajós,
+  Rédei, Coven, Meyerowitz, Keller, spectral sets, tiling canons): nothing on factorisations of
+  cyclic groups, periodic factors or Vuza canons. formal-conjectures has Fuglede in ℝⁿ
+  (`FormalConjecturesForMathlib/Analysis/Fourier/SpectralSets.lean`, `Wikipedia/Fuglede.lean`) and
+  weak tilings, all in Euclidean space, not on a cycle ℤ/n; open PRs there: 8867 (dimension 2), 9470
+  (dimension 3 and up), 7745 (periodic tiling conjecture). Mathlib's open tiling PRs (33928, 47032)
+  are geometric tilings by tile sets, not group factorisations. Zulip and Left to Solve were not
+  searched again (blocked from the cloud; the second Left to Solve scan had no hit for "Vuza").
+
+## Our `IsSpectral` and formal-conjectures' Fuglede statement
+
+formal-conjectures (`FormalConjectures/Wikipedia/Fuglede.lean`, main at 28503fd) states Fuglede in
+`ℝⁿ`: a bounded measurable `Ω` of positive volume is spectral (`isSpectral`: some `Λ` makes the
+exponentials `e^{2πi⟨λ, x⟩}` an orthogonal basis of `L²(Ω)`) iff it tiles by translation
+(`tilesByTranslation`), in `FormalConjecturesForMathlib/Analysis/Fourier/SpectralSets.lean`.
+Ours (`IsSpectral`, `FugledeOnClock` in `MusicConjectures/TilingCanons.lean`) is the finite,
+cyclic analogue: `A ⊆ ℤ/n` with `|A|` frequencies pairwise orthogonal on `A` (on a finite set,
+`|A|` orthogonal characters are a basis, so no completeness clause is needed).
+
+- **How they meet.** For `Ω = A + [0, 1)`, `A` a finite set of integers, tiling `ℝ` is the same as
+  `A` tiling `ℤ`, hence (Newman, Coven–Meyerowitz Lemma 1.2) some `ℤ/n`; and (T1), (T2) make `Ω`
+  spectral (Łaba 2002, Cor 1.6(i) p. 3). The full reduction of the
+  one-dimensional conjecture to cyclic groups is the Left to Solve reduction R1 in
+  [`fuglede-dim-1.md`](../problems/fuglede-dim-1.md) (not checked here), and is credited in the
+  literature to Dutkay and Lai, "Some reductions of the spectral set conjecture to integers",
+  Math. Proc. Cambridge Philos. Soc. 156 (2014).
+- **What it would take in Lean.** formal-conjectures pins Lean 4.33.1 and its own Mathlib; ours is
+  4.36, so nothing is imported. A bridge `IsSpectral A → isSpectral (A + [0,1))` needs
+  `L²` bases of exponentials on unions of intervals: real analysis, out of this round. Not
+  started.
+- **No new claim** is made on the open question; our Lean only states the cyclic form.
+
+## Next steps (not started)
+
+Done (second round): the 72 example in `KnownResults/` (Mathlib only,
+`KnownResults/Combinatorics/Additive/VuzaCanonSeventyTwo.lean`); Amiot Thm 3.28 in `KnownResults/`
+(`KnownResults/Analysis/Fourier/ZModPeriodicSet.lean`); prime-power pulse cycles are good
+(`isGoodClock_prime_pow`, through Φ_n and Thm 3.28, not through Sands as first sketched);
+Jedrzejewski's canons on 108 and 120 pulses (instances only); the comparison above.
+
+1. Jedrzejewski's construction in general (the existence half of Thm 3.30), after confirming the
+   operator in `R`.
+2. Good cycle of order `p^k q` (the next case of the classification; Sands for two primes is in
+   PaperLib).
+3. A Mathlib-only `isGoodClock_prime_pow` (needs the cyclotomic/Fourier bridge without PaperLib).
+
+## Pulse cycles of `p^k q` pulses
+
+Lean: [`MusicConjectures/GoodClocks.lean`](../../MusicConjectures/GoodClocks.lean),
+`isGoodClock_prime_pow_mul_prime` (`IsGoodClock (p ^ k * q)` for distinct primes, `k ≥ 0`), with
+`isGoodClock_twelve`, `isGoodClock_twentyFour`, `isGoodClock_fortyEight`, `isGoodClock_eighteen`.
+This is item 2 of the next steps above. Item 3 (a Mathlib-only prime-power case) and item 1
+(Jedrzejewski in general) were not started in this round.
+
+### Sources for this case
+
+- A. D. Sands, *On the factorisation of finite abelian groups*, Acta Math. Acad. Sci. Hungar. 8
+  (1957) 65–86, doi:10.1007/BF02025232: p. 65 calls a group good when every factorisation has a periodic factor, and says the
+  groups of type `(p^λ, q)` and `(p, q, r)` had been shown good by de Bruijn (his reference [1],
+  p. 259: N. G. de Bruijn). Thm 2 p. 69: in a finite cyclic group, if one factor has a
+  prime-power number of elements, one of the two factors is periodic; p. 73 notes that `(p^λ)`,
+  `(p^λ, q)` and `(p, q, r)` follow at once. §4 (pp. 74 ff.) proves `(p², q²)`, `(p², q, r)`,
+  `(p, q, r, s)` good (Thm 3 p. 74 for `p² q²`: not formalised here).
+- The list of all good cyclic orders: Amiot 2016, Thm 3.30 p. 69.
+- Also: de Bruijn's paper (Sands' [1]); Sands' sequel, doi:10.1007/BF02033634.
+
+### The proof (ours; the case split is the one of Sands' Thm 2, pp. 71–73)
+
+Notation: `N = p^k q`; for a set `X ⊆ ℤ/N`, `X(x)` is its mask polynomial and `Φ_d | X` means the
+`d`-th cyclotomic polynomial divides it. Amiot's Thm 3.28 (in `KnownResults`) and PaperLib's
+bridge between Fourier zeros and cyclotomic factors give: **(P)** `t` is a period of `X` as soon
+as `Φ_{N / gcd(ξ, N)} | X` for every `ξ` with `tξ ≠ 0`.
+
+Let `F ⊕ E = ℤ/N`, `k ≥ 1` (`k = 0` is a prime pulse cycle, done before). Since `|F| |E| = N`, `q`
+divides only one of them; call the other `F`, so `|F|` divides `p^k`.
+
+1. *`Φ_{p^k} ∤ F` ⇒ `E` repeats after `N/p = p^(k-1) q` pulses.* `q` is prime to `|F|`, so
+   `qF ⊕ E = ℤ/N` (Tijdeman, PaperLib), and the mask of `qF` is `F(x^q)` modulo `x^N − 1`.
+   `Φ_{p^k} | F(x^q)` iff `Φ_{p^k} | F` (`q ∤ p^k`), and `Φ_{q p^k} | F(x^q)` iff `Φ_{p^k} | F`.
+   So neither `Φ_{p^k}` nor `Φ_N` divides `qF`, so both divide `E`. For `ξ` with `(N/p) ξ ≠ 0`,
+   `p ∤ ξ`, so `gcd(ξ, N)` is `1` or `q` and `N / gcd` is `N` or `p^k`: (P) applies.
+2. *`Φ_{p^k} | F` and `Φ_N | F` ⇒ `F` repeats after `N/p` pulses*: (P) as in 1.
+3. *`Φ_{p^k} | F` and `Φ_N ∤ F` ⇒ `E` repeats after `N/q = p^k` pulses.* By induction on `k`
+   (the claim `KeyStatement`). For `k = 0` the hypothesis `Φ_1 | F` is impossible (`F(1) = |F|`).
+   For `k ≥ 1`, translate so that `0 ∈ F ∩ E`. If `|F| = 1`, `E` is the whole pulse cycle. If `|E| = 1`,
+   `|F| = N` does not divide `p^k`. Otherwise Sands' two-prime theorem (Sands 1979, PaperLib)
+   puts `F` or `E` inside `pℤ` or `qℤ`:
+   - `F ⊆ qℤ`: `F(x) = F'(x^q)` with `F'` the contraction; `Φ_{p^k} | F'(x^q)` gives
+     `Φ_{p^k} | F'`, then `Φ_{q p^k} | F'(x^q) = F(x)`: against `Φ_N ∤ F`.
+   - `E ⊆ qℤ`: the contraction of `E` tiles `ℤ/p^k` with each slice `F_ν` of `F`, so
+     `|E| |F_0| = p^k` and `|F| |E| = q p^k`: `q` divides `|F|`, which divides `p^k`. Impossible.
+   - `F ⊆ pℤ`: `F(x) = F'(x^p)`, and `F'` tiles `ℤ/(N/p)` with every slice `E_ν` of `E`
+     (subgroup reduction, PaperLib). `Φ_{p·p^(k-1)} | F'(x^p)` gives `Φ_{p^(k-1)} | F'`;
+     `Φ_{N/p} | F'` would give `Φ_N | F`; `|F'| = |F|` divides `p^(k-1)` (it divides `N/p` and is
+     prime to `q`). By induction every `E_ν` repeats after `p^(k-1)` pulses of `ℤ/(N/p)`, so
+     `E` repeats after `p · p^(k-1) = p^k`.
+   - `E ⊆ pℤ`: the contraction `E'` tiles `ℤ/(N/p)` with every slice `F_ν` of `F`. Since
+     `F(x) = Σ_ν x^ν F_ν(x^p)`, if every `F_ν` had `Φ_{N/p}` then `Φ_N | F`: so some `F_ν` does
+     not, and `Φ_{N/p} | E'`. If `k = 1`, `N/p = q` is prime and (P) gives `E'` the period 1. If
+     `k ≥ 2`: `Φ_{p^k} = Φ_{p^(k-1)}(x^p)` divides `F`, and splitting `F` and its cofactor by
+     residues of exponents mod `p` (multisection) shows `Φ_{p^(k-1)} | F_ν` for every `ν`
+     (`cyclotomic_dvd_setMaskPoly_cosetSlice`); `|F_ν| = |F|/p` divides `p^(k-1)`. By induction
+     `E'` repeats after `p^(k-1)` pulses, so `E` after `p^k`.
+
+In each case a nonzero period appears (`p^(k-1) q` and `p^k` are below `N`), so `ℤ/N` is good.
+
+What Sands' own proof of Thm 2 does differently: he works with `F(x)` modulo `x^{p^k} − 1` and
+a counting argument modulo `mu` (pp. 70–73), not with the two-prime theorem of 1979, which did not
+exist yet. Our route is shorter in Lean because PaperLib already has the two-prime theorem, the
+subgroup reduction and the dilation.
+
+### Lean: what exists
+
+- PaperLib v4.36.0: `ZMod.sands_subgroup_of_two_primes` (`Tijdeman.lean`),
+  `ZMod.IsTiling.cosetSlice_of_subset_grid`, `card_cosetSlice_of_subset_grid`,
+  `setMaskPoly_eq_comp_X_pow_subgroupContract`, `setMaskPoly_eq_sum_cosetSlice`,
+  `IsTiling.dilateSetNat_left`, `X_pow_sub_one_dvd_comp_X_pow_sub_setMaskPoly_dilateSetNat`,
+  `Polynomial.cyclotomic_mul_dvd_comp_X_pow_iff` and its neighbours (`SubgroupReduction.lean`),
+  `Polynomial.multisect_eq_of_eq_sum` (`Algebra/Polynomial/Multisection.lean`). All statements
+  read. No good-group statement, no periodic-factor statement (grep for Hajós, good group,
+  periodic factor: no hit in PaperLib, Mathlib, Tau Ceti).
+- Ours, new in `GoodClocks.lean`: (P) as `vadd_eq_self_of_forall_cyclotomic_dvd`; the lifts of a
+  period from a contraction or from all slices (`vadd_eq_self_of_subgroupContract`,
+  `vadd_eq_self_of_cosetSlice`); `cyclotomic_dvd_setMaskPoly_cosetSlice`.
+
+### Next for this line
+
+- `p² q²` (Sands 1957 Thm 3 p. 74: the only new case is `|F| = |E| = pq`, done there with de
+  Bruijn's structure theorem for a mask divisible by `Φ_n`, his [2] Thm 2 p. 374;
+  PaperLib's de Bruijn–Lam–Leung for two primes may serve). Then `p² q r`, `p q r s`
+  (Sands §4) for the full `HajosSandsClassification` "if" direction; the "only if" direction is
+  Jedrzejewski's construction plus "a bad subgroup makes the group bad" (Gazette p. 11, remark).
+
+## Jedrzejewski's paper
+
+F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2 (2014). What it
+corrects or adds to the notes above:
+
+- **The classification** (Thm 2 p. 2, which the paper credits to Vuza 1991): Vuza canons exist
+  only outside the orders `p^α`, `p^α q`, `p² q²`, `p^α q r` with `α = 1, 2`, and `p q r s`;
+  equivalently only on *Vuza orders* `N = n₁ n₂ n₃ p₁ p₂` (`p₁ ≠ p₂` primes, `n₁ p₁` prime to
+  `n₂ p₂`). Our earlier table row wrote `p² q r` without `p q r` (harmless in Lean, where
+  `IsHajosOrder` takes divisors). The paper prints the size condition as `pᵢ nᵢ ≥ 2`; our
+  brute-force check (every case of the construction with `N ≤ 600`, `p ∈ {2, 3, 5, 7}`) finds
+  the entries periodic as soon as one `nᵢ = 1` and never otherwise, so `nᵢ ≥ 2` is presumably
+  meant (our reading).
+- **The history** (p. 1): de Bruijn (1953a) made `N` bad when
+  `N = d₁ d₂ d₃` with `d₃ > 1`, `d₁, d₂` coprime and both composite, and (1953b) noted which
+  orders that leaves; Rédei (1950) proved `p^α`, `p q`, `p q r` good; de Bruijn (1953b) `p^α q`;
+  Sands (1957) `p² q²`, `p² q r`, `p q r s`. Sands 1957 p. 65 gives a single footnote, to
+  de Bruijn [1] p. 259, for both `(p^λ, q)` and `(p, q, r)`; whether Rédei or de Bruijn first
+  proved `p q r` good is not settled by these two sources.
+- **The construction** (Thm 12 p. 4): `S = n₁ p₁ n₃ I_{n₂} + n₂ p₂ n₃ I_{n₁}` and
+  `R = (n₁ n₂ n₃ p₁ I_{p₂} + n₁ n₃ I_{p₁}) ∪ (n₂ n₃ I_{p₂} + n₁ n₂ n₃ p₂ I_{p₁} + {1, …, n₃ − 1})`
+  give a Vuza canon on `N` pulses *if `R` is not periodic* (the paper does not assume `nᵢ ≥ 2`
+  but asks for this instead). Our earlier reading from Amiot 2016 p. 69
+  (`TilingCanons.lean`, `scripts/canons.py --jedrzejewski`) is the same construction with the
+  indices 1 and 2 exchanged (`S` does not change, `{1, …, n₃ − 1}` goes to the other half of
+  `R`); both give Vuza canons in every case checked. On 72 pulses with `p₁ = 2, p₂ = 3, n₁ = 2,
+  n₂ = 3, n₃ = 2`, the paper's own `R` is `{0, 1, 4, 7, 13, 24, 28, 37, 43, 48, 49, 52}` (ours
+  before: `{0, 1, 5, 6, 12, 25, 29, 36, 42, 48, 49, 53}`).
+- **Other results there, not formalised**: Thm 3 p. 2 (concatenation `S ⊕ N I_k` tiles
+  `ℤ/kN` with `R`); Thm 5 and Cor 6 pp. 2–3 (a Vuza canon of `ℤ/kN` whose rhythm lies in a
+  subgroup restricts to one of the subgroup); Lemma 9 p. 3 (`Iₐ ⊕ a I_b = ℤ/ab`, and
+  `c Iₐ ⊕ a I_{bc} = ℤ/abc` when `a` is prime to `c`); Thm 11 p. 4 (`kS ⊕ I_k`, `kR` lift a Vuza
+  canon of `ℤ/N` to `ℤ/kN` when `kN` is a Vuza order).
+
+Lean ([`MusicConjectures/VuzaConstruction.lean`](../../MusicConjectures/VuzaConstruction.lean)):
+`jedrzejewskiRhythm`, `jedrzejewskiEntries` (his `S` and `R`), `JedrzejewskiTheorem12` (Thm 12 as
+stated, **stated, not proved**), `isVuzaCanon_jedrzejewski_seventyTwo` (the 72 instance, by
+`decide +kernel`). Next: prove the tiling half of Thm 12 from Lemma 9 for all parameters, then the
+non-periodicity for `nᵢ ≥ 2`, which gives the "only if" half of the classification together with
+"a cycle length with a bad divisor is bad".
+
+## Library reuse check
+
+Every general (not music-specific) definition or lemma of more than a few lines added by this
+branch, searched in Mathlib, Tau Ceti and PaperLib at the v4.36.0 tags (names, and the notions:
+period, stabilizer, vadd, contraction, coset slice, multisection, cyclotomic, expand, dilation,
+grid, `IsComplement`, Hajós, good group). (a) exists and should be used; (b) exists where we may
+not import it; (c) nothing found.
+
+| Ours (file) | Class | What exists, and what would change |
+|---|---|---|
+| `vadd_eq_self_of_forall_cyclotomic_dvd` (GoodClocks) | (c) | PaperLib has the two halves we chain: `ZMod.dft_setRealWeight_eq_zero_iff_cyclotomic_dvd` (`RealMask.lean`) and our own `vadd_finset_eq_self_iff_dft` (KnownResults). No "period from cyclotomic factors" lemma; PaperLib's `isPeriod_periodicComplement_iff_vadd` and `card_filter_vadd_eq_dvd` (`Periodicity.lean`) speak of periods of the lift to `ℤ`, not of masks. Keep. |
+| `indicator_eq_ofReal_setRealWeight'` (GoodClocks) | (c) | One `simp` line; no public PaperLib form found. Keep. |
+| `not_dvd_pow_of_ne` (GoodClocks) | (c) | Two lines from Mathlib's `Nat.Prime.dvd_of_dvd_pow`, `Nat.prime_dvd_prime_iff_eq`; no one-name lemma. Keep. |
+| `vadd_eq_self_of_two_cyclotomic`, `vadd_eq_self_right_of_not_cyclotomic_dvd` (GoodClocks) | (c) | Built on PaperLib's `IsTiling.dilateSetNat_left`, `IsTiling.cyclotomic_dvd_or`, `cyclotomic_dvd_comp_X_pow_iff_of_not_dvd`, `cyclotomic_mul_dvd_comp_X_pow_iff`, already used. Nothing closer. |
+| `natCast_mul_val_add`, `natCast_mul_val_natCast`, `natCast_mul_val_div_of_mem_grid`, `exists_natCast_add_mul_val` (GoodClocks) | (c), private duplicate | PaperLib proves the same decomposition `ν + p y` in `SubgroupReduction.lean` (`add_mul_val_lt`, `affineMap_injective`, `inter_grid_eq_image_cosetSlice`), but **private**: not usable. Keep. |
+| `vadd_eq_self_of_subgroupContract`, `vadd_eq_self_of_cosetSlice` (GoodClocks) | (c) | PaperLib transfers tilings and T2 through `subgroupContract` / `cosetSlice` (`IsTiling.cosetSlice_of_subset_grid`, `IsTiling.satisfiesT2_of_subgroupContract_and_cosetSlice`), never a period. Keep; a candidate to offer upstream. |
+| `cyclotomic_dvd_setMaskPoly_cosetSlice` (GoodClocks) | (c) | Uses PaperLib's `cyclotomic_comp_X_pow_of_dvd`, `multisect_eq_of_eq_sum`, `sum_X_pow_mul_comp_multisect`, `setMaskPoly_eq_sum_cosetSlice`. Mathlib's `cyclotomic_expand_eq_cyclotomic` (`Cyclotomic/Expand.lean`) is the `expand` form of the first; no slice statement anywhere. Keep. |
+| `have : NeZero (M / p) := ⟨…⟩` (GoodClocks, twice) | (a), not worth it | PaperLib has public `Necklace.neZero_div_of_dvd` (`Combinatorics/Words/NecklacePeriod.lean`) and `NumberFieldOrder.neZero_div_of_dvd`; the one in `SubgroupReduction.lean` is private. Using them imports unrelated files to save one line: not done. |
+| `KeyStatement` and the induction (GoodClocks) | (c) | No good-group, Hajós or "periodic factor" statement in any of the three (Tau Ceti's `IsComplement` hits are group theory, not tilings). |
+| `multiplesSet N k a` (VuzaConstruction) | (a), for the next step | It is PaperLib's `dilateSetNat k ((Finset.range a).image (↑))` (`SubgroupReduction.lean`). Not swapped now (it would change the definitions the 72 instance is checked on); swap when proving Thm 12. |
+| Jedrzejewski's Lemma 9 (not yet in Lean) | (a), for the next step | Its first half `Iₐ ⊕ a I_b = ℤ/ab` is PaperLib's `ZMod.isTiling_grid_zero_image_range` (`Tijdeman.lean`, with `grid 0 a`); its second half `c Iₐ ⊕ a I_{bc}` follows by `IsTiling.dilateSetNat_left` (Tijdeman's dilation, `c` prime to `a`). The tiling half of `JedrzejewskiTheorem12` should start from these. |
+| `jedrzejewskiRhythm`, `jedrzejewskiEntries`, `JedrzejewskiTheorem12` | (c) | Music-specific constructions; no Vuza construction in any library. |
+
+Result: nothing on this branch duplicates a public library lemma that would be worth a swap;
+the two finds that matter are for the next step (Lemma 9 and `multiplesSet` from PaperLib).
+No Lean changed by this check.
+
+**Swaps done.** `multiplesSet N k a` is now defined as PaperLib's
+`dilateSetNat k Iₐ`, with `multiplesSet_eq_image` for the old form; the 72-pulse instance is still
+checked by the kernel unchanged. Lemma 9 is proved, both halves: `multiplesSet_eq_grid`
+(`a I_b` is `grid 0 a` on `a b` pulses), `isTiling_multiplesSet_one` (`Iₐ ⊕ a I_b`, from
+`ZMod.isTiling_grid_zero_image_range`) and `isTiling_multiplesSet_of_coprime` (`c Iₐ ⊕ a I_{bc}`
+for `c` prime to `a`, by `IsTiling.dilateSetNat_left`). **Not done: the tiling half of
+`JedrzejewskiTheorem12`** (still stated, not proved). It does not close from Lemma 9 alone: `S + R`
+is a union of two translates of `S + U + V'` and `S + U' + V`, each of which must be shown to tile
+the subgroup `n₃ ℤ/N` (four-fold sums, Lemma 9 applied inside that subgroup, through PaperLib's
+`subgroupContract` / `cosetSlice` transfer), then `K = I_{n₃}` completes it. That is a proof of
+its own, longer than this swap session allowed.

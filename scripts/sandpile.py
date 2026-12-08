@@ -1,0 +1,631 @@
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""The sandpile (critical) group of the note and triad graphs of a note clock.
+
+The sandpile group, also called the critical group or the graph Jacobian, is the finite abelian
+group `Z^V_0 / L Z^V` of a connected graph: chip configurations of total charge zero, two of them
+the same when one fires into the other. Its order is the number of spanning trees (N. Biggs,
+"Chip-firing and the critical group of a graph", J. Algebraic Combin. 9 (1999) 25-45, Thm 4.2
+p. 31, read by our bibliography search); its structure is the diagonal of the Smith normal form of
+the Laplacian with one row and column deleted (S. Corry and D. Perkinson, "Divisors and Sandpiles",
+AMS 2018, Thm 2.33 p. 44, read by our bibliography search).
+
+The two graphs here, for a note clock of `n` notes and a chord shape with third `t` and fifth `f`:
+
+* the **note graph**: the `n` notes, each joined to the notes a third `t`, a third `f - t` and a
+  fifth `f` away (six neighbours; the hexagonal pad layout of the Tonnetz);
+* the **triad graph**: the `n` major and `n` minor triads of that shape, each major triad joined to
+  the three minor triads sharing two of its notes (the moves P, L, R of neo-Riemannian theory).
+  It is the Cayley graph of the dihedral group of order `2n` by three reflections, and the note
+  graph is its **two-move graph**: two of P, L, R take a major triad to another major triad a
+  third or a fifth away (`notes/problems/sandpile-tonnetz.md`).
+
+What this script reports:
+
+* `--table`: the group of both graphs on 12 notes (the thirds-and-fifths layout, the square pad
+  layout of `MusicConjectures.TwelveNotes`, and the P, L, R triads) and on 24 notes (the nine
+  connected shapes up to multiplying the note clock by a unit).
+* `--survey N`: over every shape of every note clock up to `N` notes, checks the three patterns we
+  found (none of them proved; `notes/problems/sandpile-tonnetz.md`):
+  1. the triad graph has exactly **three times** as many spanning trees as its note graph;
+  2. away from the prime 3 the two groups have the same `p`-part;
+  3. the invariant factors of the triad group are those of the note group with exactly one of
+     them multiplied by 3.
+* `--factor N`: pattern 3 against its proof (`notes/problems/sandpile-tonnetz.md`, "The factor
+  three"): for every shape up to `N` notes, the corank of the biadjacency matrix over the field of
+  three elements, whether the shape is one the proof covers, and whether pattern 3 holds.
+* `--hard A`: the shapes the proof leaves to a finite check, on the note clock of `3^A` notes (offsets
+  `0, t, t'` with `t = 1`, `t' = 2` modulo 3): the 3-parts of both groups, by a 3-adic Smith
+  normal form.
+* `--counter`: where pattern 3 fails (cubic bipartite graphs that are not Cayley graphs, the
+  bipartite double covers of random cubic graphs, five-regular Haar graphs) and where it still
+  holds (cubic Haar graphs of non-cyclic groups, cubic Cayley graphs by three involutions).
+* `--double N`: the same order relation for random `k`-regular bipartite graphs, where the
+  projection is the multigraph with Laplacian `k^2 I - B^T B` (`B` the biadjacency matrix): the
+  order relation holds, pattern 3 does not, and pattern 2 holds only away from the primes
+  dividing `k`.
+
+Nothing here is a proof: these are exact integer computations (fraction-free elimination and an
+integer Smith normal form written below, no dependency). The paper proof of the order relation is
+in the problem note.
+
+Usage:
+    python scripts/sandpile.py --table
+    python scripts/sandpile.py --survey 30
+    python scripts/sandpile.py --double 40
+    python scripts/sandpile.py --factor 42
+    python scripts/sandpile.py --hard 4
+    python scripts/sandpile.py --counter
+"""
+
+from __future__ import annotations
+
+import argparse
+import random
+import sys
+from collections import Counter
+from math import gcd, prod
+
+Matrix = list[list[int]]
+
+
+# --- integer linear algebra ------------------------------------------------------------------
+
+
+def laplacian(size: int, edges: list[tuple[int, int]]) -> Matrix:
+    """Laplacian of the multigraph with these edges (loops ignored)."""
+    lap = [[0] * size for _ in range(size)]
+    for a, b in edges:
+        if a == b:
+            continue
+        lap[a][b] -= 1
+        lap[b][a] -= 1
+        lap[a][a] += 1
+        lap[b][b] += 1
+    return lap
+
+
+def smith_diagonal(matrix: Matrix) -> list[int]:
+    """Diagonal of the Smith normal form, by gcd elimination (exact, no library)."""
+    work = [row[:] for row in matrix]
+    rows, cols = len(work), len(work[0])
+    diagonal: list[int] = []
+    step = 0
+    while step < min(rows, cols):
+        pivot = None
+        for i in range(step, rows):
+            for j in range(step, cols):
+                if work[i][j] and (pivot is None or abs(work[i][j]) < abs(work[pivot[0]][pivot[1]])):
+                    pivot = (i, j)
+        if pivot is None:
+            break
+        i, j = pivot
+        work[step], work[i] = work[i], work[step]
+        for row in work:
+            row[step], row[j] = row[j], row[step]
+        cleared = False
+        while not cleared:
+            cleared = True
+            head = work[step][step]
+            for i in range(step + 1, rows):
+                quotient = work[i][step] // head
+                if quotient:
+                    work[i] = [a - quotient * b for a, b in zip(work[i], work[step])]
+                if work[i][step]:
+                    cleared = False
+            for j in range(step + 1, cols):
+                quotient = work[step][j] // head
+                if quotient:
+                    for row in work:
+                        row[j] -= quotient * row[step]
+                if work[step][j]:
+                    cleared = False
+            if not cleared:
+                # bring the smallest entry of the pivot row and column to the pivot
+                best = (abs(work[step][step]), step, step)
+                for i in range(step, rows):
+                    if work[i][step] and abs(work[i][step]) < best[0]:
+                        best = (abs(work[i][step]), i, step)
+                for j in range(step, cols):
+                    if work[step][j] and abs(work[step][j]) < best[0]:
+                        best = (abs(work[step][j]), step, j)
+                _, i, j = best
+                work[step], work[i] = work[i], work[step]
+                for row in work:
+                    row[step], row[j] = row[j], row[step]
+                continue
+            # the pivot must divide the rest: add a bad row to the pivot row and go again
+            head = work[step][step]
+            bad = None
+            for i in range(step + 1, rows):
+                for j in range(step + 1, cols):
+                    if work[i][j] % head:
+                        bad = i
+            if bad is not None:
+                work[step] = [a + b for a, b in zip(work[step], work[bad])]
+                cleared = False
+        diagonal.append(abs(work[step][step]))
+        step += 1
+    return diagonal
+
+
+def sandpile(size: int, edges: list[tuple[int, int]]) -> list[int]:
+    """Invariant factors (> 1) of the torsion of the Laplacian cokernel.
+
+    For a connected graph this is the sandpile group (Biggs, Thm 4.2 p. 31, as above); for a
+    disconnected one the free part is dropped and the answer is not a sandpile group.
+    """
+    return [d for d in smith_diagonal(laplacian(size, edges)) if d not in (0, 1)]
+
+
+def tree_count(size: int, edges: list[tuple[int, int]]) -> int:
+    """Spanning trees, by Kirchhoff's matrix-tree theorem (Kirchhoff 1847, recalled, not read):
+    the determinant of the Laplacian with one row and column deleted, by Bareiss elimination."""
+    lap = laplacian(size, edges)
+    work = [[lap[i][j] for j in range(1, size)] for i in range(1, size)]
+    order = len(work)
+    sign, previous = 1, 1
+    for k in range(order - 1):
+        if work[k][k] == 0:
+            for i in range(k + 1, order):
+                if work[i][k]:
+                    work[k], work[i] = work[i], work[k]
+                    sign = -sign
+                    break
+            else:
+                return 0
+        for i in range(k + 1, order):
+            for j in range(k + 1, order):
+                work[i][j] = (work[i][j] * work[k][k] - work[i][k] * work[k][j]) // previous
+        previous = work[k][k]
+    return sign * work[order - 1][order - 1]
+
+
+# --- the two graphs of a note clock ------------------------------------------------------------
+
+
+def note_graph(n: int, steps: list[int]) -> tuple[int, list[tuple[int, int]]]:
+    """The `n` notes, each joined to the notes `s` away for every `s` in `steps`."""
+    return n, [(a, (a + s) % n) for a in range(n) for s in steps]
+
+
+def triad_graph(n: int, third: int, fifth: int) -> tuple[int, list[tuple[int, int]]]:
+    """Major triad `r` (vertex `r`) joined to minor triads `r`, `r + third`, `r + third - fifth`
+    (vertices `n + ...`): the moves P, L, R."""
+    offsets = (0, third % n, (third - fifth) % n)
+    return 2 * n, [(r, n + (r + c) % n) for r in range(n) for c in offsets]
+
+
+def shape_steps(n: int, third: int, fifth: int) -> list[int]:
+    """The three steps of the note graph of a shape: the two thirds and the fifth."""
+    return [third % n, (fifth - third) % n, fifth % n]
+
+
+def is_proper(n: int, third: int, fifth: int) -> bool:
+    """A shape with six different neighbours and a connected graph."""
+    steps = shape_steps(n, third, fifth)
+    if gcd(gcd(n, steps[0]), steps[2]) != 1:
+        return False
+    return len({s for s in steps} | {(-s) % n for s in steps}) == 6
+
+
+def p_part(invariants: list[int], p: int) -> list[int]:
+    out = []
+    for d in invariants:
+        power = 1
+        while d % p == 0:
+            d //= p
+            power *= p
+        if power > 1:
+            out.append(power)
+    return sorted(out)
+
+
+def one_factor_tripled(small: list[int], large: list[int]) -> bool:
+    """`large` is `small` with exactly one invariant factor multiplied by 3."""
+    target = Counter(large)
+    for i, d in enumerate(small):
+        trial = Counter(small)
+        trial[d] -= 1
+        trial[3 * d] += 1
+        if +trial == target:
+            return True
+    trial = Counter(small)
+    trial[3] += 1
+    return +trial == target
+
+
+# --- the reports -----------------------------------------------------------------------------
+
+
+def show(name: str, graph: tuple[int, list[tuple[int, int]]]) -> list[int]:
+    invariants = sandpile(*graph)
+    trees = tree_count(*graph)
+    group = " x ".join(f"Z{d}" for d in invariants) if invariants else "trivial"
+    state = "" if trees else "   (disconnected: not a sandpile group)"
+    print(f"{name:44s} trees {trees:>24d}   {group}{state}")
+    return invariants
+
+
+def table() -> None:
+    for n in (12, 24):
+        third, fifth = n // 3, 7 * n // 12
+        print(f"-- {n} notes")
+        show(f"notes, thirds {n // 4} {third} and fifth {fifth}", note_graph(n, shape_steps(n, third, fifth)))
+        show(f"notes, square pads (steps {third}, {n // 4})", note_graph(n, [third, n // 4]))
+        show(f"triads P L R (third {third}, fifth {fifth})", triad_graph(n, third, fifth))
+        if n == 24:
+            print("   the shape above doubles a 12-note shape, so both graphs fall apart in two;")
+            print("   the connected shapes of 24 notes, one per kind:")
+            kinds: dict[tuple[int, ...], tuple[int, int]] = {}
+            for t in range(1, n):
+                for f in range(1, n):
+                    if not is_proper(n, t, f):
+                        continue
+                    steps = set(shape_steps(n, t, f)) | {(-s) % n for s in shape_steps(n, t, f)}
+                    key = min(
+                        tuple(sorted({(u * s) % n for s in steps}))
+                        for u in range(1, n)
+                        if gcd(u, n) == 1
+                    )
+                    kinds.setdefault(key, (t, f))
+            for _, (t, f) in sorted(kinds.items()):
+                notes = show(f"notes {tuple(shape_steps(n, t, f))}", note_graph(n, shape_steps(n, t, f)))
+                triads = show(f"triads third {t}, fifth {f}", triad_graph(n, t, f))
+                print(f"      same away from 3: {p_part(notes, 2) == p_part(triads, 2)}, "
+                      f"one factor tripled: {one_factor_tripled(sorted(notes), sorted(triads))}")
+
+
+def survey(limit: int) -> None:
+    seen: set[tuple[int, frozenset[int]]] = set()
+    shapes = 0
+    failures: list[str] = []
+    for n in range(5, limit + 1):
+        for third in range(1, n):
+            for fifth in range(1, n):
+                if not is_proper(n, third, fifth):
+                    continue
+                steps = shape_steps(n, third, fifth)
+                key = (n, frozenset({s for s in steps} | {(-s) % n for s in steps}))
+                if key in seen:
+                    continue
+                seen.add(key)
+                shapes += 1
+                small = sorted(sandpile(*note_graph(n, steps)))
+                large = sorted(sandpile(*triad_graph(n, third, fifth)))
+                if prod(large) != 3 * prod(small):
+                    failures.append(f"order {n} {third} {fifth}")
+                for p in (2, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43):
+                    if p_part(small, p) != p_part(large, p):
+                        failures.append(f"{p}-part {n} {third} {fifth}")
+                if not one_factor_tripled(small, large):
+                    failures.append(f"tripled {n} {third} {fifth}")
+    print(f"{shapes} shapes on the note clocks of 5 to {limit} notes")
+    print("failures:", failures if failures else "none")
+
+
+def double(trials: int) -> None:
+    random.seed(1)
+    print("random k-regular bipartite graphs: order ratio, p-parts, one factor multiplied by k")
+    for _ in range(trials):
+        n = random.randint(3, 8)
+        k = random.randint(2, 4)
+        biadjacency = [[0] * n for _ in range(n)]
+        for _ in range(k):
+            for _attempt in range(500):
+                permutation = list(range(n))
+                random.shuffle(permutation)
+                if all(biadjacency[i][permutation[i]] == 0 for i in range(n)):
+                    break
+            else:
+                break
+            for i in range(n):
+                biadjacency[i][permutation[i]] += 1
+        cover_edges = [(i, n + j) for i in range(n) for j in range(n) if biadjacency[i][j]]
+        projection = [
+            [
+                (k * k if i == j else 0) - sum(biadjacency[r][i] * biadjacency[r][j] for r in range(n))
+                for j in range(n)
+            ]
+            for i in range(n)
+        ]
+        cover = sorted(d for d in smith_diagonal(laplacian(2 * n, cover_edges)) if d not in (0, 1))
+        base = sorted(d for d in smith_diagonal(projection) if d not in (0, 1))
+        if tree_count(2 * n, cover_edges) == 0:
+            continue
+        away = all(p_part(cover, p) == p_part(base, p) for p in (2, 3, 5, 7, 11, 13) if k % p)
+        print(f"n={n} k={k} order ratio {prod(cover) / max(prod(base), 1):>5.2f}  "
+              f"p-parts away from k agree: {away}  one factor times k: "
+              f"{one_factor_tripled(base, cover) if k == 3 else '-'}")
+
+
+# --- pattern 3: the factor three ---------------------------------------------------------------
+
+
+def rank_mod(matrix: Matrix, p: int) -> int:
+    """Rank over the field of `p` elements (`p` prime), by Gauss elimination."""
+    work = [[x % p for x in row] for row in matrix]
+    rank = 0
+    for col in range(len(work[0])):
+        pivot = next((i for i in range(rank, len(work)) if work[i][col]), None)
+        if pivot is None:
+            continue
+        work[rank], work[pivot] = work[pivot], work[rank]
+        inverse = pow(work[rank][col], p - 2, p)
+        work[rank] = [x * inverse % p for x in work[rank]]
+        for i in range(len(work)):
+            if i != rank and work[i][col]:
+                factor = work[i][col]
+                work[i] = [(a - factor * b) % p for a, b in zip(work[i], work[rank])]
+        rank += 1
+    return rank
+
+
+def valuation(x: int, p: int) -> int:
+    v = 0
+    while x and x % p == 0:
+        x //= p
+        v += 1
+    return v
+
+
+def p_type(size: int, edges: list[tuple[int, int]], p: int) -> list[int]:
+    """Exponents of the `p`-part of the sandpile group of a connected multigraph, largest first.
+
+    A `p`-adic Smith normal form: elimination modulo `p^E` with a pivot of least valuation, `E`
+    one more than the valuation of the number of spanning trees (no factor can reach it)."""
+    exponent = valuation(tree_count(size, edges), p) + 2
+    modulus = p**exponent
+    work = [[x % modulus for x in row] for row in laplacian(size, edges)]
+    found: list[int] = []
+    for step in range(size):
+        best = None
+        for i in range(step, size):
+            for j in range(step, size):
+                if work[i][j] and (best is None or valuation(work[i][j], p) < best[0]):
+                    best = (valuation(work[i][j], p), i, j)
+        if best is None:
+            break
+        v, i, j = best
+        work[step], work[i] = work[i], work[step]
+        for row in work:
+            row[step], row[j] = row[j], row[step]
+        unit_inverse = pow(work[step][step] // p**v, -1, modulus)
+        work[step] = [x * unit_inverse % modulus for x in work[step]]
+        for i in range(step + 1, size):
+            if work[i][step]:
+                factor = work[i][step] // p**v
+                work[i] = [(a - factor * b) % modulus for a, b in zip(work[i], work[step])]
+        found.append(v)
+    return sorted((v for v in found if v > 0), reverse=True)
+
+
+def one_box_more(small: list[int], large: list[int]) -> bool:
+    """`large` is the partition `small` with one box added (as exponent lists, largest first)."""
+    width = max(len(small), len(large))
+    a = sorted(small, reverse=True) + [0] * (width - len(small))
+    b = sorted(large, reverse=True) + [0] * (width - len(large))
+    return sorted(y - x for x, y in zip(a, b)) == [0] * (width - 1) + [1]
+
+
+def biadjacency(n: int, offsets: list[int]) -> Matrix:
+    """Major triad `r` (row) to minor triad `r + c` (column) for each offset `c`."""
+    rows = [[0] * n for _ in range(n)]
+    for r in range(n):
+        for c in offsets:
+            rows[r][(r + c) % n] += 1
+    return rows
+
+
+def two_move_graph(n: int, offsets: list[int]) -> tuple[int, list[tuple[int, int]]]:
+    """The multigraph with Laplacian `9 - B^T B`: the steps `c_j - c_i`, `i < j`."""
+    return n, [(a, (a + offsets[j] - offsets[i]) % n) for a in range(n)
+               for i in range(3) for j in range(i + 1, 3)]
+
+
+def covered(n: int, third: int, fifth: int) -> str:
+    """Which part of the proof covers a shape (the note, "The factor three")."""
+    if n % 3:
+        return "3 does not divide n"
+    if (2 * third - fifth) % 3:
+        return "corank one at 1"
+    power = 3 ** valuation(n, 3)
+    t, u = third % power, (third - fifth) % power
+    if power == 3 or 0 in ((t + u) % power, (2 * t - u) % power, (2 * u - t) % power):
+        return f"progression modulo {power}"
+    return f"finite check on {power} notes"
+
+
+def factor(limit: int) -> None:
+    tally: Counter[tuple[str, int, bool]] = Counter()
+    seen: set[tuple[int, frozenset[int]]] = set()
+    for n in range(5, limit + 1):
+        for third in range(1, n):
+            for fifth in range(1, n):
+                if not is_proper(n, third, fifth):
+                    continue
+                steps = shape_steps(n, third, fifth)
+                key = (n, frozenset(set(steps) | {(-s) % n for s in steps}))
+                if key in seen:
+                    continue
+                seen.add(key)
+                corank = n - rank_mod(biadjacency(n, [0, third, third - fifth]), 3)
+                small = sorted(sandpile(*note_graph(n, steps)))
+                large = sorted(sandpile(*triad_graph(n, third, fifth)))
+                tally[(covered(n, third, fifth), corank, one_factor_tripled(small, large))] += 1
+    print("shapes by (case of the proof, corank of B mod 3, pattern 3 holds):")
+    for key, count in sorted(tally.items()):
+        print(f"  {key}: {count}")
+
+
+def hard(power: int) -> None:
+    n = 3**power
+    classes: dict[tuple[int, int], tuple[int, int]] = {}
+    for third in range(1, n, 3):
+        for other in range(2, n, 3):
+            key = min(((u * third) % n, (u * other) % n) for u in range(1, n, 3))
+            classes.setdefault(key, (third, other))
+    print(f"{n} notes: {len(classes)} kinds of offsets 0, t, t' with t = 1, t' = 2 mod 3 "
+          "(* : the three offsets are an arithmetic progression)")
+    failures = []
+    for third, other in sorted(classes.values()):
+        triads = (2 * n, [(r, n + (r + c) % n) for r in range(n) for c in (0, third, other)])
+        large = p_type(*triads, 3)
+        small = p_type(*two_move_graph(n, [0, third, other]), 3)
+        good = one_box_more(small, large)
+        if not good:
+            failures.append((third, other))
+        progression = 0 in ((third + other) % n, (2 * third - other) % n, (2 * other - third) % n)
+        print(f"  offsets 0 {third:3d} {other:3d}{'*' if progression else ' '}: 3-part of the triads {large}, "
+              f"of the notes {small}, one box more: {good}")
+    print("failures:", failures if failures else "none")
+
+
+def bipartite_groups(biadj: Matrix, k: int) -> tuple[list[int], list[int], int]:
+    """Groups of the `k`-regular bipartite graph and of the multigraph `k^2 - B^T B`."""
+    n = len(biadj)
+    edges = [(i, n + j) for i in range(n) for j in range(n) for _ in range(biadj[i][j])]
+    projection = [[(k * k if i == j else 0) - sum(biadj[r][i] * biadj[r][j] for r in range(n))
+                   for j in range(n)] for i in range(n)]
+    large = sorted(d for d in smith_diagonal(laplacian(2 * n, edges)) if d not in (0, 1))
+    small = sorted(d for d in smith_diagonal(projection) if d not in (0, 1))
+    return large, small, tree_count(2 * n, edges)
+
+
+def one_factor_times(small: list[int], large: list[int], k: int) -> bool:
+    target = Counter(large)
+    for d in set(small) | {1}:
+        trial = Counter(small)
+        if d == 1:
+            trial[k] += 1
+        else:
+            trial[d] -= 1
+            trial[k * d] += 1
+        if +trial == target:
+            return True
+    return False
+
+
+def counter() -> None:
+    import itertools
+
+    def haar(elements: list, add, connection: tuple) -> Matrix:
+        index = {e: i for i, e in enumerate(elements)}
+        rows = [[0] * len(elements) for _ in elements]
+        for e in elements:
+            for s in connection:
+                rows[index[e]][index[add(e, s)]] += 1
+        return rows
+
+    smallest = [[0, 0, 1, 1, 1], [1, 0, 1, 1, 0], [1, 1, 0, 0, 1], [0, 1, 1, 1, 0], [1, 1, 0, 0, 1]]
+    large, small, _ = bipartite_groups(smallest, 3)
+    print("K(5,5) minus a 4-cycle and a 6-cycle (cubic, bipartite, not vertex-transitive):")
+    print(f"  graph {large}, two-move graph {small}, corank mod 3 "
+          f"{5 - rank_mod(smallest, 3)}, pattern 3: {one_factor_times(small, large, 3)}")
+
+    random.seed(5)
+    tally: Counter[tuple[int, bool]] = Counter()
+    for _ in range(150):
+        n = random.choice([6, 8, 10, 12, 14])
+        while True:
+            points = [v for v in range(n) for _ in range(3)]
+            random.shuffle(points)
+            pairs = [(points[2 * i], points[2 * i + 1]) for i in range(len(points) // 2)]
+            if all(a != b for a, b in pairs) and len({frozenset(e) for e in pairs}) == len(pairs):
+                break
+        adjacency = [[0] * n for _ in range(n)]
+        for a, b in pairs:
+            adjacency[a][b] = adjacency[b][a] = 1
+        large, small, trees = bipartite_groups(adjacency, 3)
+        if trees:
+            tally[(n - rank_mod(adjacency, 3), one_factor_times(small, large, 3))] += 1
+    print("bipartite double covers of random cubic graphs, (corank mod 3, pattern 3):",
+          dict(sorted(tally.items())))
+
+    for a, b in [(3, 3), (3, 6), (9, 3), (6, 6)]:
+        elements = list(itertools.product(range(a), range(b)))
+        add = lambda x, y, a=a, b=b: ((x[0] + y[0]) % a, (x[1] + y[1]) % b)
+        results: Counter[bool] = Counter()
+        for connection in itertools.combinations(elements, 3):
+            if (0, 0) not in connection:
+                continue
+            large, small, trees = bipartite_groups(haar(elements, add, connection), 3)
+            if trees:
+                results[one_factor_times(small, large, 3)] += 1
+        print(f"cubic Haar graphs of Z/{a} x Z/{b}, pattern 3 holds:", dict(results))
+
+    def closure(generators: list[tuple[int, ...]]) -> list[tuple[int, ...]]:
+        group = {tuple(range(len(generators[0])))}
+        frontier = list(group)
+        while frontier:
+            x = frontier.pop()
+            for g in generators:
+                y = tuple(g[i] for i in x)
+                if y not in group:
+                    group.add(y)
+                    frontier.append(y)
+        return sorted(group)
+
+    def sign(perm: tuple[int, ...]) -> int:
+        return (-1) ** sum(perm[i] > perm[j] for i in range(len(perm)) for j in range(i + 1, len(perm)))
+
+    for name, generators in [
+        ("S4 by (12), (23), (34)", [(1, 0, 2, 3), (0, 2, 1, 3), (0, 1, 3, 2)]),
+        ("S4 by (12), (13), (14)", [(1, 0, 2, 3), (2, 1, 0, 3), (3, 1, 2, 0)]),
+        ("order 48 by (12), (23), (34)(56)(78)",
+         [(1, 0, 2, 3, 4, 5, 6, 7), (0, 2, 1, 3, 4, 5, 6, 7), (0, 1, 3, 2, 5, 4, 7, 6)]),
+    ]:
+        group = closure(generators)
+        even = [g for g in group if sign(g) == 1]
+        odd = {g: i for i, g in enumerate(g for g in group if sign(g) == -1)}
+        rows = [[0] * len(even) for _ in even]
+        for i, g in enumerate(even):
+            for s in generators:
+                rows[i][odd[tuple(g[j] for j in s)]] += 1
+        large, small, _ = bipartite_groups(rows, 3)
+        print(f"cubic Cayley graph of {name}: pattern 3 holds: {one_factor_times(small, large, 3)}")
+
+    results = Counter()
+    example = None
+    for n in range(6, 13):
+        for rest in itertools.combinations(range(1, n), 4):
+            large, small, trees = bipartite_groups(haar(list(range(n)), lambda x, y, n=n: (x + y) % n,
+                                                        (0,) + rest), 5)
+            if trees:
+                good = one_factor_times(small, large, 5)
+                results[good] += 1
+                if not good and example is None:
+                    example = (n, (0,) + rest, large, small)
+    print("five-regular Haar graphs of Z/n, n <= 12, one factor times 5:", dict(results))
+    print("  first failure (n, offsets, graph, two-move graph):", example)
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--table", action="store_true", help="12 and 24 notes")
+    parser.add_argument("--survey", type=int, metavar="N", help="every shape of every note clock up to N")
+    parser.add_argument("--double", type=int, metavar="N", help="N random k-regular bipartite graphs")
+    parser.add_argument("--factor", type=int, metavar="N", help="pattern 3 against its proof")
+    parser.add_argument("--hard", type=int, metavar="A", help="the finite check on 3^A notes")
+    parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
+    args = parser.parse_args()
+    if args.table:
+        table()
+    if args.survey:
+        survey(args.survey)
+    if args.double:
+        double(args.double)
+    if args.factor:
+        factor(args.factor)
+    if args.hard:
+        hard(args.hard)
+    if args.counter:
+        counter()
+    if not (args.table or args.survey or args.double or args.factor or args.hard or args.counter):
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

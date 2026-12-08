@@ -1,0 +1,35 @@
+import MusicConjectures
+import KnownResults
+
+/-!
+# Axiom check for the whole library
+
+Run by CI (`lake env lean scripts/CheckAxioms.lean`): for every declaration of a module under
+`MusicConjectures` or `KnownResults`, collect the axioms it depends on, and fail if any is outside `propext`,
+`Classical.choice` and `Quot.sound`. This catches `sorry` (`sorryAx`) and `native_decide`
+(`Lean.ofReduceBool`) as well. `TwelveHex` and `BackbiteHex` are not imported (too heavy for
+CI); check them on a machine with enough memory (18 GB and 21 GB) with
+`#print axioms count_twelve_hex` and `#print axioms backbiteLinked_hex`.
+-/
+
+open Lean Elab Command
+
+elab "#check_all_axioms" : command => do
+  let env ← getEnv
+  let allowed : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut bad : Array (Name × Name) := #[]
+  let mut count : Nat := 0
+  for (name, _) in env.constants.map₁.toList do
+    if name.isInternal then continue
+    let some mod := env.getModuleIdxFor? name | continue
+    let modName := env.header.moduleNames[mod.toNat]!
+    unless (`MusicConjectures).isPrefixOf modName || (`KnownResults).isPrefixOf modName do continue
+    count := count + 1
+    for a in ← liftCoreM (collectAxioms name) do
+      unless allowed.contains a do bad := bad.push (name, a)
+  if bad.isEmpty then
+    logInfo m!"{count} declarations checked: only propext, Classical.choice, Quot.sound"
+  else
+    throwError m!"{bad.size} uses of other axioms: {bad.toList}"
+
+#check_all_axioms

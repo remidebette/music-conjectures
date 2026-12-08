@@ -1,0 +1,557 @@
+# The sandpile group of the Tonnetz
+
+Left to Solve cluster: [mo-484430](https://lefttosolve.com/p/mo-484430), with
+[mo-355788](https://lefttosolve.com/p/mo-355788),
+[mo-484596](https://lefttosolve.com/p/mo-484596),
+[mo-484625](https://lefttosolve.com/p/mo-484625),
+[mo-484670](https://lefttosolve.com/p/mo-484670) and
+[mo-178545](https://lefttosolve.com/p/mo-178545) (the last has a Lean statement); the two solved
+neighbours on spanning trees as a torsor of the sandpile group are
+[arxiv-2203.15079](https://lefttosolve.com/p/arxiv-2203.15079) and
+[mo-285327](https://lefttosolve.com/p/mo-285327). **The site is not reachable from the cloud
+container this work was done in** (the proxy refuses it), so the briefs were not re-read here;
+what `notes/candidates.md` records from the search is what we have, and the site's
+`solved` flag lags, so each brief must be read before any work is sent.
+
+## The question, in plain words
+
+A **sandpile** (or critical, or Jacobian) group belongs to a connected graph: put whole numbers of
+chips on the vertices, total zero; a vertex with as many chips as it has neighbours may fire one
+chip along each edge; two configurations are the same when firings turn one into the other. The
+group is finite, and its order is the number of spanning trees of the graph (N. Biggs,
+*Chip-firing and the critical group of a graph*, J. Algebraic Combin. 9 (1999) 25–45, Thm 4.2
+p. 31). Its structure is the diagonal of the Smith normal form of
+the Laplacian with one row and column deleted (S. Corry, D. Perkinson, *Divisors and Sandpiles*,
+AMS 2018, Thm 2.33 p. 44).
+
+Our question: **what is that group for the Tonnetz?** Two graphs are meant by "the Tonnetz":
+
+* the **note graph** of a note clock of `n` notes and a chord shape (a third `t`, a fifth `f`): each
+  note joined to the notes a third `t`, a third `f - t` and a fifth `f` away. On twelve notes with
+  the usual shape (`t = 4`, `f = 7`) this is the hexagonal pad layout: six neighbours, the two
+  thirds and the fifth each way.
+* the **triad graph**: the `n` major and `n` minor triads, each major triad joined to the three
+  minor triads sharing two of its notes — the moves P, L, R of neo-Riemannian theory. Three
+  neighbours each way, bipartite; it is the Cayley graph of the dihedral group of order `2n` by
+  three reflections (B. Alspach, C.-Q. Zhang, Ars Combin. 28 (1989), pp. 106–107, used already in
+  `MusicConjectures/FairClock.lean`).
+
+## What we computed (`scripts/sandpile.py`, exact integer arithmetic, not proved)
+
+Twelve notes:
+
+| Graph | Spanning trees | Sandpile group |
+|---|---|---|
+| notes, thirds 3 and 4, fifth 7 (hexagonal pads) | 52 002 816 | Z/2 × Z/2 × Z/8 × Z/736 × Z/2208 |
+| notes, square pads (steps 4 and 3 only) | 367 500 | Z/5 × Z/5 × Z/35 × Z/420 |
+| the 24 triads under P, L, R | 156 008 448 | Z/2 × Z/2 × Z/8 × Z/736 × Z/6624 |
+| the 24 triads under L, R only (one cycle) | 24 | Z/24 |
+
+The square-pad count 367 500 agrees with `MusicConjectures.MatrixTree.det_lap12`, which the Lean
+kernel checks from a triangular certificate, and with the closed form for circulant graphs
+(Y. Zhang, X. Yong, M. Golin, Discrete Math. 223 (2000), Lemma 1 p. 339): a cross-check of
+this script against something already proved here.
+
+Twenty-four notes: the usual shape doubles a twelve-note shape, so both graphs fall apart into two
+quarter-tone copies (`gcd(24, 6, 8, 14) = 2`) and there is no sandpile group; a musical fact worth
+keeping. The nine connected shapes of 24 notes are in the script's `--table` output; for instance
+the neutral-third shape `t = 1`, `f = 3` (steps 1, 2, 3) gives
+Z/12 × Z/144 × Z/144 × Z/145 728 × Z/145 728 on the notes (5 284 358 088 818 688 trees) and
+Z/36 × Z/144 × Z/144 × Z/145 728 × Z/145 728 on the triads.
+
+**Three patterns, over all 1421 chord shapes of the note clocks of 5 to 42 notes, no exception**
+(`scripts/sandpile.py --survey 42`):
+
+1. the triad graph has exactly **three times** as many spanning trees as its note graph;
+2. away from the prime 3, the two groups have the **same `p`-part**;
+3. the invariant factors of the triad group are those of the note group with exactly **one of them
+   multiplied by 3** (sometimes a new `Z/3`, as on 24 notes with steps 1, 10, 11; sometimes the
+   largest, as on 12 notes: 2208 → 6624).
+
+## The proof of pattern 1 (ours, on paper; Lean only for the identity it rests on)
+
+Let `B` be the biadjacency matrix of any `k`-regular bipartite graph `G` on `n + n` vertices, and
+let `H` be the multigraph on `n` vertices with Laplacian `L_H = k² I − BᵀB` (its off-diagonal
+entries are `−(BᵀB)` ≤ 0 and its rows sum to zero, because the rows of `B` sum to `k`: so it is a
+multigraph, and for the triads it is exactly the note graph, see below). Then
+
+> **τ(G) = k · τ(H)** (spanning trees), whenever both are connected.
+
+*Proof.* The Laplacian of `G` is `L_G = [[kI, −B], [−Bᵀ, kI]]`. For a singular value `σ` of `B`
+with right singular vector `v` and left singular vector `u`, the vectors `(u, ∓v)` give
+eigenvalues `k ∓ σ`. So the eigenvalues of `L_G` are `k ± σ_i` over the `n` singular values, and
+`∏_i (k − σ_i)(k + σ_i) = ∏_i (k² − σ_i²)` is the product of the eigenvalues of `L_H`. The largest
+singular value of a `k`-regular `B` is `k`, with multiplicity one when `G` is connected: it
+contributes `0` and `2k` on the left and `0` on the right. Kirchhoff's theorem
+(Kirchhoff 1847; in the form "the product of the nonzero eigenvalues over the
+number of vertices") gives
+`τ(G) = 2k · ∏_{i≠0}(k² − σ_i²) / 2n = k · ∏_{i≠0}(k² − σ_i²) / n = k · τ(H)`. ∎
+
+The identity the proof turns on is proved in Lean, for any commutative ring, in
+[`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean) (`lapTriad_mul`):
+
+    [[kI, −B], [−Bᵀ, kI]] · [[kI, B], [Bᵀ, kI]] = [[k²I − BBᵀ, 0], [0, k²I − BᵀB]].
+
+That `k² I − BᵀB` is the **note graph** when `B` is the triads' biadjacency matrix is also proved
+there (`biadj_transpose_mul`, `biadj_mul_eq`, `biadj_mul_add_lapNote`): with the three offsets `0`, `t`, `t − f`, the
+nine differences are three zeros and the six steps `± t`, `± (f − t)`, `± f` — the two thirds and
+the fifth. So `H` is the **two-move graph** of the triads: two of P, L, R take a major triad to a
+major triad whose root is a third or a fifth away, and that is exactly the note graph. This is the
+geometric content of pattern 1.
+
+**What the triad graph is not.** It is *not* the bipartite double cover of the note graph (that
+cover would be six-regular on `2n` vertices, ours is three-regular), and it is not a `Z/2` cover
+of the note graph at all: `H` is a square of it, not a quotient. This matters, because the
+double-cover theory of Reiner and Tseng (below) would otherwise predict the structure. Their
+Thm 1.2 p. 3 gives, for a double cover `G~ → G` with signing `σ`, an exact sequence
+`0 → K(G_σ) → K(G~) → K(G) → 0` that splits on the `p`-part for every odd `p`, and
+`|K(G~)| = |K(G_σ)| · |K(G)|`; with `|K(G_σ)| = 3` that would force the 3-part of the triads to be
+`Z/3 ⊕` the 3-part of the notes. **It is not**: on 24 notes with the shape `t = 1`, `f = 3`, both
+groups have exactly five invariant factors divisible by 3 (3-parts `3, 9, 9, 9, 9` for the notes
+and `9, 9, 9, 9, 9` for the triads), checked independently of our Smith normal form by the corank
+of the reduced Laplacian over the field of three elements. So pattern 3 is not an instance of that
+theorem, and the pair (triads, notes) is not a cover: the quotient of the triad graph by "same
+root" is the circulant with steps `t` and `t − f` (on twelve notes, the **square** pad graph, whose
+group is Z/5 × Z/5 × Z/35 × Z/420 and whose order 367 500 does not divide 156 008 448), and even
+that is not the base of a voltage cover giving our graph, because the lifts would join a minor
+triad to two major triads a step `t` away on either side.
+
+*(pattern 2 is now proved, and pattern 3 for most note clocks; and the triad graph is a
+double cover of another graph: see "The factor three" below.)*
+
+Patterns 2 and 3 have no proof. For a general `k`-regular bipartite graph (random examples in
+`scripts/sandpile.py --double`), the order relation still holds, pattern 2 holds away from the
+primes dividing `k`, and **pattern 3 fails**: it needs the circulant structure, or at least vertex
+transitivity. Pattern 3 is the one worth attacking, and the published model for exactly this shape
+of statement is Berget–Manion–Maxwell–Potechin–Reiner's Cor. 1.4 for line graphs (below).
+
+## Bibliography
+
+* N. Biggs, J. Algebraic Combin. 9 (1999) 25–45: Thm 3.8 p. 31, **Thm 4.2 p. 31** (critical ≅
+  Ker/Im of the Laplacian), Thm 7.3 p. 38.
+* S. Corry, D. Perkinson, *Divisors and Sandpiles* (AMS 2018): **Thm 2.33 p. 44** (Smith normal
+  form), Prop. 2.37 p. 47, Problem 2.7 p. 49 (`Jac(C_n) ≅ Z/n`), matrix-tree Thm 9.3 p. 175,
+  Cor. 9.7 p. 181.
+
+Found by a web search for this problem:
+
+* A. D. Mednykh, I. A. Mednykh, *On the structure of the Jacobian group for circulant graphs*,
+  Doklady Math. 94(1) (2016) 445–449. Its results are also on the authors' slides
+  *Circulant graphs and Jacobians*, <http://old.math.nsc.ru/conference/g2/g2s2/exptext/mednykh.pdf>:
+  `Jac(C_n(s_1,…,s_k))` is the torsion of the cokernel of `A^n − I` for a companion matrix `A` of
+  size `2s_k`, and for `C_n(1,2)` it is `Z/(n,F_n) ⊕ Z/F_n ⊕ Z/[n,F_n]` (three factors, Fibonacci);
+  `C_n(1,3)` has five, two of them explicit. **This is the method for our note graphs** (they are
+  circulant), and it bounds the number of invariant factors, which matches our tables.
+* A. D. Mednykh, I. A. Mednykh, *Cyclic coverings of graphs…*, Russian Math. Surveys 78(3) (2023)
+  501–548, doi [10.4213/rm10098e](https://doi.org/10.4213/rm10098e) — a free
+  English PDF is linked from
+  <https://www.mathnet.ru/php/archive.phtml?jrnid=rm&option_lang=eng&paperid=10098&wshow=paper>.
+  95 references, promises structure results for these Jacobians.
+* A. Berget, A. Manion, M. Maxwell, A. Potechin, V. Reiner, *The critical group of a line graph*,
+  Ann. Comb. 16 (2012) 449–488, doi
+  [10.1007/s00026-012-0141-x](https://doi.org/10.1007/s00026-012-0141-x), preprint
+  <https://arxiv.org/abs/0904.1246>. Their **Cor. 1.4** is our
+  pattern 3 for line graphs: the invariant factors of `K(line G)` are those of `K(G)` multiplied
+  by `2d`, except the last one or two. Sachs' and Cvetković's tree identities quoted there are the
+  published relatives of our pattern 1.
+* V. Reiner, D. Tseng, *Critical groups of covering, voltage and signed graphs*, Discrete Math.
+  318 (2014) 10–40, doi [10.1016/j.disc.2013.11.008](https://doi.org/10.1016/j.disc.2013.11.008),
+  preprint <https://arxiv.org/abs/1301.2977>:
+  Thm 1.1 p. 3 (a voltage cover by `H` gives an exact sequence
+  `0 → K(G_φ) → K(G~) → K(G) → 0`, split on the `p`-part for `p ∤ |H|`, and
+  `|K(G~)| = |K(G_φ)| · |K(G)|`), Thm 1.2 p. 3 (a double cover is a signed graph, split on every
+  odd `p`), Prop. 9.7 p. 21, Prop. 9.9 p. 22 (a signed matrix-tree theorem), Thm 11.6 p. 28. It
+  does **not** apply to our pair of graphs, and its prediction is wrong for them: see "What the
+  triad graph is not" above. It would apply to a genuine double cover of the note graph, which is
+  a different, six-regular graph.
+* J. Machacek, *The critical group of a line graph: the bipartite case* (honours thesis,
+  Minnesota), <https://www-users.cse.umn.edu/~reiner/HonorsTheses/Machacek_thesis.pdf>.
+  Possibly the closest published form of pattern 1.
+* A. Dartois, F. Fiorenzi, P. Francini, *Sandpile group on the graph `D_n` of the dihedral group*,
+  European J. Combin. 24 (2003) 815–824, doi
+  [10.1016/S0195-6698(03)00104-5](https://doi.org/10.1016/S0195-6698(03)00104-5). Their `D_n` is the prism, a dihedral Cayley graph with two reflections and a
+  rotation, not our three reflections.
+* D. Lorenzini, *Smith normal form and Laplacians*, J. Combin. Theory Ser. B 98 (2008), doi
+  [10.1016/j.jctb.2008.02.002](https://doi.org/10.1016/j.jctb.2008.02.002). The general
+  reference on the Smith normal form of Laplacians, the way `scripts/sandpile.py` computes every
+  group here.
+* I. Estélyi, J. Karabáš, A. Mednykh, R. Nedela, *The Jacobian of a graph and graph
+  automorphisms*, <https://arxiv.org/abs/2206.01469> (pages of arXiv v5):
+  Thm 4.3 p. 10, Cor. 4.5 and 4.6 p. 11, Lemma 2.6
+  p. 5 (see §7 of "The factor three" below). **Cor. 4.6: the Jacobian of a Cayley graph of degree
+  at least three of a non-abelian group is not cyclic.** Dihedral groups are
+  non-abelian, so *no triad graph of any note clock has a cyclic sandpile group* — a published theorem
+  that explains the shape of our whole triad column.
+* J. Yang, F. Xian, *On the number of spanning trees of bicirculant graphs*,
+  <https://arxiv.org/abs/2601.12899> (2026): Chebyshev closed forms for the trees
+  of bicirculants, which our triad graphs are. To compare with pattern 1.
+* M. Vetluzhskikh, D. Zakharov, *Critical groups in harmonic abelian quotients*,
+  <https://arxiv.org/abs/2409.04629>, Thm 1.1: an order formula for abelian covers, no
+  invariant factors.
+* No paper at all connects chip-firing or sandpile groups with music theory; the search for
+  Tonnetz, neo-Riemannian and pitch-class terms beside sandpile, critical group and chip-firing
+  found nothing. The nearest is J. R. Boland, L. P. Hughston, *Configurations, tessellations and
+  tone networks*, <https://arxiv.org/abs/2505.08752>, which **presents the Tonnetz
+  as a cubic bipartite Levi graph on the 12 major and 12 minor triads** — our triad graph — but
+  computes no Jacobian. That is the gap this problem sits in.
+
+Also useful: Mednykh's I-graph, Y-graph, Δ-graph and generalized Petersen papers
+(<https://arxiv.org/abs/1703.07058>, <https://arxiv.org/abs/2111.04304>,
+<https://arxiv.org/abs/2211.12007>, <https://arxiv.org/abs/1612.03372>), which are the bicirculant
+Jacobian literature; Hou–Woo–Chen on `C_n²`, doi
+[10.1016/j.laa.2006.02.022](https://doi.org/10.1016/j.laa.2006.02.022); Rushanan 1995 and
+Ducey–Jalil, *Integer invariants of abelian Cayley graphs*, the standard tools (`p`-adic
+valuations of eigenvalues against invariant factors) for the note graphs.
+
+## Lean efforts elsewhere (step 2 of the project's method)
+
+* **PaperLib** (google-deepmind/formal-papers v4.36.0) has the whole chip-firing side:
+  [`PaperLib/Combinatorics/ChipFiring/CriticalGroup.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/ChipFiring/CriticalGroup.lean)
+  (`SimpleGraph.criticalGroup`, `Nat.card = spanningTreeCount`, `q`-reduced divisors),
+  [`.../ChipFiring/GraphJacobian/Basic.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/ChipFiring/GraphJacobian/Basic.lean),
+  nine `Sandpile/*.lean` modules, and the Smith normal form of an integer matrix with the cokernel
+  splitting in
+  [`PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean)
+  (`exists_smith_intCokernel_and_criticalGroup`, `intCriticalGroupEquivIntCokernelSubmatrixNe`).
+  Statements read; the proofs are AI-written and agent-reviewed only.
+* **Mathlib** has the Laplacian
+  ([`Mathlib/Combinatorics/SimpleGraph/LapMatrix.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/SimpleGraph/LapMatrix.lean))
+  and an abstract Smith normal form over a PID for modules
+  ([`Mathlib/LinearAlgebra/FreeModule/PID.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/FreeModule/PID.lean)),
+  but **no** matrix-tree theorem, **no** critical group (zero hits for "sandpile"), and no
+  divisibility chain or uniqueness of invariant factors.
+* **Tau Ceti** has the Smith normal form over ℤ properly, with uniqueness of the invariant factors
+  (`TauCeti/LinearAlgebra/Matrix/SmithNormalForm/Int.lean`: `Matrix.smith_normal_form_unique`) and
+  the minors characterisation (`.../InvariantFactor.lean`), plus the directed matrix-tree theorem
+  (`TauCeti/Combinatorics/WeightedDigraph/MatrixTree.lean`) and spanning trees
+  (`.../SimpleGraph/RootedForest.lean`). Its **critical group is a roadmap target with `sorry`**
+  (`TauCetiRoadmap/LaplacianSpectraAndSpanningTrees/Suggested.lean`:
+  `nat_card_criticalGroup`, `nonempty_criticalGroup_addEquiv_reduced`,
+  `nonempty_criticalGroup_addEquiv_dual`).
+* Elsewhere: cslib-frontier has an independent directed matrix-tree theorem aimed at Mathlib.
+  Nothing library-grade on sandpile groups outside PaperLib.
+
+**Where it could go.** Tau Ceti's merged roadmap `LaplacianSpectraAndSpanningTrees` has the
+critical (sandpile) group as its Layer 4 (seen by another thread of this project; the
+leaf-exchange result was offered to the same roadmap as issue TauCetiRoadmap#4459), so that is the
+natural venue for anything below.
+
+**What is missing from Lean, and what we could offer** (the maintainer decides, result by result):
+the undirected Kirchhoff theorem and the critical group in a Mathlib/Tau-Ceti-only form (Tau Ceti
+has asked for them on its roadmap, and PaperLib's version cannot be offered on: it is AI-written
+and Tau Ceti will not depend on it); a sandpile group of a circulant graph as the torsion of a
+companion-matrix cokernel (Mednykh–Mednykh: Russian Math. Surveys 78(3) (2023), Thm 11.1 p. 537:
+`Jac(C_n(s_1, …, s_k))` is the torsion of the cokernel of
+`A^n − I` for the companion matrix `A` of `2k − Σ (z^{s_l} + z^{−s_l})`; for the twelve-note note
+graph `C_12(3, 4, 5)` that is a 10 × 10 matrix); and, if pattern 3 gets a proof, the
+invariant-factor relation between a bipartite graph and its two-move graph.
+
+## What is in this repository
+
+* [`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean): the block identity
+  `lapTriad_mul`, the note clock's shift matrices, `biadj_transpose_mul`, `biadj_mul_eq` and `biadj_mul_add_lapNote` (the
+  projection of the triad graph is the note graph), pattern 1 stated (`ThreeTimes`), pattern 2
+  proved (`sameAwayFromThree`) and pattern 3 stated (`OneFactorTripled`).
+* [`scripts/sandpile.py`](../../scripts/sandpile.py): the tables and the survey above.
+* [`notes/music-anchors-sandpile-tonnetz.md`](../music-anchors-sandpile-tonnetz.md): what this
+  means musically and what Hearsight could show.
+
+## Next
+
+1. Done: Reiner–Tseng's covering theory does not
+   cover our pair (the counter-check is above), and Mednykh–Mednykh's Thm 11.1 p. 537 gives the
+   note graph's group as the torsion of the cokernel of `A^12 − I` for a 10 × 10 companion matrix,
+   which is the way to a closed form for every note clock. Still to compare: Machacek's thesis,
+   Dartois–Fiorenzi–Francini (whether their method reaches three reflections), Lorenzini, and
+   Yang–Xian (arXiv 2601.12899) for the triad side (bicirculants).
+2. Write pattern 1 in Lean. The honest route is Kirchhoff plus the eigenvalue argument, which
+   needs the undirected matrix-tree theorem (PaperLib has it for multigraphs: used already in
+   `MusicConjectures/FoldedMatrixTree.lean`) and a determinant identity for the block matrix.
+3. The twelve-note groups by the kernel: a Smith normal form certificate for the 11 × 11 and
+   23 × 23 reduced Laplacians, checked as `det_lap12` already is, gives the two rows of the table
+   above as theorems rather than as a script's output.
+4. Nothing has been sent to Left to Solve; it needs the maintainer's go-ahead, and the site must
+   be read from a machine that can reach it.
+
+## The factor three: pattern 2 proved, pattern 3 proved for most note clocks
+
+Status in one line each (details below; "ours" means no source was found for it):
+
+* **Pattern 2 is proved, in Lean**, for every note clock and shape, and more generally for every
+  `k`-regular bipartite graph with `k` in place of 3 (ours): `sameAwayFromThree` and
+  `natCard_criticalGroup_nsmul_eq` in [`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean).
+* **Pattern 3 is proved on paper** (ours) for every note clock whose size `n` is not divisible by 27,
+  and, with a finite exact computation added, for every note clock whose size is not divisible by
+  `3^6 = 729`. In Lean it is stated only (`OneFactorTripled`: the notes' group is a subgroup of
+  index three of the triads' group). The general case is reduced to one conjecture about the
+  note clocks of `3^a` notes (Conjecture H below).
+* **Scope**: pattern 3 is *not* a fact about cubic bipartite graphs, nor about bipartite double
+  covers: it fails for the smallest cubic bipartite graph that is not vertex-transitive. It holds
+  in every cubic Cayley graph by three involutions we tried. With five moves in place of three
+  it fails even on cyclic groups.
+
+### Notation
+
+`G` is a `k`-regular bipartite graph with `n + n` vertices and biadjacency matrix `B` (rows: the
+majors, columns: the minors), `L_G = [[k, −B], [−Bᵀ, k]]` its Laplacian, and `H` the multigraph
+on the minors with Laplacian `L_H = k² − BᵀB` (for the triads, `k = 3` and `H` is the note graph:
+`biadj_mul_add_lapNote`). `K(·)` is the sandpile group, the torsion of the cokernel of the
+Laplacian over ℤ. Exponent lists such as `(4, 3, 2)` describe a 3-group `Z/3⁴ × Z/3³ × Z/3²`.
+
+### 1. Two maps, one each way (proved, in Lean)
+
+Let `up(x) = (0, x)` from the minors to all vertices, and `down(y, z) = Bᵀy + kz`. Four matrix
+identities, each checked block by block (`lapTriad_mul_fromRows`, `fromCols_mul_lapTriad`,
+`fromCols_mul_fromRows_zero_one`, `fromRows_zero_one_mul_fromCols`):
+
+* `L_G · (Bx, kx) = (0, L_H x)`, so `up` maps the image of `L_H` into the image of `L_G`;
+* `down ∘ L_G = L_H ∘ (second block)`, so `down` maps the image of `L_G` into that of `L_H`;
+* `down ∘ up = k`, and `up ∘ down = k − L_G ∘ (first block)`.
+
+So `up` and `down` induce maps between the cokernels, and both composites are multiplication by
+`k` (`cokerMap`, `cokerMap_cokerMap`, `critMap`). For `m` prime to `k`, `up` is then injective on
+the elements of `K(H)` killed by `m` and `down` on those of `K(G)`, so the two groups have as many
+such elements (`natCard_le_of_comp`); this is **pattern 2** for every prime `p ∤ k`. The proof
+uses nothing but the identity `BᵀB + L_H = k²`, which is why the random bipartite graphs of
+`--double` obey it too.
+
+### 2. When `up` is injective (proved on paper)
+
+The degree (the sum of the coordinates) is defined on both cokernels, `up` keeps it, and its
+kernel is the sandpile group for a connected graph (Biggs, Thm 4.2 p. 31).
+So `up` restricts to `K(H) → K(G)`, with the same kernel and cokernel as on
+the whole cokernels (snake lemma):
+
+* its **cokernel** is `ℤⁿ / (kℤⁿ + Bℤⁿ)`: the majors' block modulo the relations `ku − Bv`;
+* its **kernel** is killed by `k`: if `(0, x) = L_G(u, v)` then `kx = L_H v`.
+
+Pattern 1 (proved on paper above) says `|K(G)| = k |K(H)|`, so `|coker| = k |ker|`. The rows of
+`B` sum to `k`, so the all-ones vector is in the kernel of `B` modulo `k` and the cokernel is never
+trivial. **If `k` is prime and `B` has corank one modulo `k`**, the cokernel is `Z/k`, the kernel
+is trivial, and `K(H)` is a subgroup of index `k` of `K(G)`. For a finite abelian `p`-group, a
+subgroup of index `p` has the type of the group with one box taken off its Young diagram
+(the case of a cyclic quotient of order `p` in the theory of Hall
+polynomials), so **pattern 3 holds** (and pattern 2 with it). For the triads,
+`B = 1 + x^t + x^{t−f}` acting on `F_3[x]/(xⁿ − 1)`, and its corank is the degree of
+`gcd(1 + x^t + x^{t−f}, xⁿ − 1)` over the field of three elements. `--factor 42`: 1231
+of the 1421 shapes have corank one.
+
+### 3. Reduction to the note clocks of `3^a` notes (proved on paper, abelian groups)
+
+The triad graph of `(n, t, f)` is the Haar graph of `Z/n` with offsets `0, t, t' = t − f`; the
+argument works for the Haar graph of any finite abelian group `A` with three offsets `0, g, h`
+generating it. Over the 3-adic integers, `ℤ₃[A] = ℤ₃[A'] ⊗ ℤ₃[P]` with `P` the Sylow 3-subgroup
+and `A'` the rest; since `|A'|` is a unit, `ℤ₃[A']` splits into unramified rings indexed by the
+Frobenius orbits of the characters `χ` of `A'`, and `ℤ₃[A]` into local rings `R_χ = O_χ[P]`. The
+cokernels of `L_G` (a `2 × 2` matrix `[[3, −b], [−b*, 3]]` over `ℤ₃[A]`, `b = 1 + g + h`, `b*` its
+image under `g ↦ g⁻¹`) and of `L_H = 9 − bb*` split the same way.
+
+* If `b` or `b*` is a unit of `R_χ`, elementary operations turn the matrix into `diag(1, 9 − bb*)`,
+  so the two cokernels agree on that component.
+* **Both are non-units only for the trivial character.** If `u = χ(g)` and `v = χ(h)` (in the
+  residue field, of characteristic 3) satisfy `1 + u + v = 0` and `1 + u⁻¹ + v⁻¹ = 0`, then
+  `uv = −(u + v) = 1`, so `v = u⁻¹` and `u² + u + 1 = 0`; in characteristic 3 this is
+  `(u − 1)² = 0`, so `u = v = 1` and `χ` is trivial on `⟨g, h⟩ = A`. This is where **three moves
+  in characteristic three** matter: `1 + u + u⁻¹ = u⁻¹(u − 1)²` only when the prime is 3.
+
+So the 3-parts of `K(G)` and `K(H)` differ exactly as on the trivial component, which is the
+Haar graph of the quotient `A / A'` ≅ `P`: for the triads of `(n, t, f)`, **the triad graph of the
+note clock of `3^a` notes, `3^a` the 3-part of `n`, with the offsets reduced modulo `3^a`** (possibly a
+multigraph). Checked numerically on `(n, t, f) = (18, 1, 5), (36, 1, 5), (45, 1, 5), (54, 1, 5),
+(63, 1, 8)`: the difference of the 3-parts is the same as on 9 or 27 notes. Consequences:
+
+* **`3 ∤ n`**: the trivial component is `ℤ₃` with `b = b* = 3`; its cokernels are `ℤ₃ ⊕ Z/3`
+  for the triads and `ℤ₃` for the notes. **Pattern 3 holds, with a new factor `Z/3`.** (It is
+  generated by one chip on every major triad and one chip of debt on every minor triad: firing
+  every major triad once moves three chips from each major to each minor, so three of it are
+  nothing.)
+* **`3 | n` and `2t ≢ f (mod 3)`**: on the trivial component, `b ≡ (2t − f)(y − 1)` modulo
+  `(3, (y − 1)²)`, so the cokernel of `up` there, `F_3[y]/((y − 1)^{3^a}, b)`, is `Z/3`; by §2
+  applied to that component, pattern 3 holds. (Twelve notes with the usual shape: `2·4 − 7 = 1`.)
+* **`3 | n` and `2t ≡ f (mod 3)`**, the hard case: the offsets `0, t, t'` are `0, 1, 2` modulo 3
+  (up to the sign of the note clock), `b ≡ (y − 1)²·unit` there, and the cokernel of `up` is
+  `(Z/3)²`.
+
+### 4. The hard case
+
+* **`a = 1`** (`3 ‖ n`): the quotient is `K_{3,3}` against `K_3` with every edge tripled. By the
+  script, `K(K_{3,3}) = Z/3 × Z/3 × Z/9` (the known `K(K_{m,n})`, Lorenzini) and the
+  tripled `K_3` gives `Z/3 × Z/9`: one box more.
+* **Offsets in arithmetic progression modulo `3^a`** (any `a ≥ 2`; up to a translation and a
+  unit, offsets `−1, 0, 1`): then `b = y⁻¹ + 1 + y` is its own image under `*`, and over `ℤ₃` (where
+  2 is a unit) the matrix becomes `diag(3 − b, 3 + b)`, with `3 − b = −y⁻¹(y − 1)²` and
+  `3 + b = y⁻¹(y² + 4y + 1)`. The first gives `ℤ₃[z]/(z², 3^a z) = ℤ₃ ⊕ Z/3^a`. The second gives
+  `ℤ₃[√3] / (u^{3^a} − 1)` with `u = −2 + √3`: there `u − 1 = √3(1 − √3)`, `u³ − 1` has valuation
+  3 in `√3` with unit part `≡ 2`, and each further cube adds 2, so the quotient is
+  `ℤ₃[√3]/(√3)^{2a+1} = Z/3^{a+1} × Z/3^a`. **The triads: `(a + 1, a, a)`.** For the notes: the
+  group needs three generators (`F_3[z]/(z⁴)` after reduction), the map `up` has a kernel of order
+  3 and a cokernel `(Z/3)²`, so its type is among `(a + 1, a, a − 1)`, `(a, a, a)`,
+  `(a + 2, a − 1, a − 1)`; multiplication by `3 − b` embeds `(Z/3^a)²` in it, which rules out the
+  last; and the class of `y − 1` has order `3^{a+1}` (because `3^a(y − 1) = (3 − b) r` with
+  `(y − 1) r = Σ yⁱ − 3^a y`, and `r(u)` has valuation `2a − 1` in `√3`), which rules out the
+  second. **The notes: `(a + 1, a, a − 1)`**: one box less. On 9 notes all three kinds of hard
+  offsets are progressions, so **pattern 3 is proved for every note clock with `27 ∤ n`.**
+* **The rest** (`a ≥ 3`, offsets not a progression modulo `3^a`): **Conjecture H** (ours): for
+  every `a ≥ 1` and offsets `0, t, t'` with `t ≡ 1`, `t' ≡ 2 (mod 3)`, the 3-parts on `3^a` notes
+  are `(a + 1, a, a)` for the triads and `(a + 1, a, a − 1)` for the notes. `--hard A` checks
+  every kind of such offsets for `A = 2, 3, 4, 5` (3, 9, 27 and 81 kinds; 27 notes in a second,
+  243 notes in 8½ minutes): no exception. With §3 this proves pattern 3 for every note clock with
+  `3^6 ∤ n`, and Conjecture H for every `a` would prove it for all.
+
+### 5. The triad graph is a double cover after all, of the mirror-folded graph
+
+Correcting "What the triad graph is not" above: the triad graph is not a double cover of the
+note graph, but it **is the bipartite double cover of another cubic graph**. A pitch inversion
+`x ↦ c − x` exchanges major and minor triads and commutes with P, L and R; in our labels it sends
+the major triad `g` to the minor triad `−g` (and back). Folding the triads along it gives a graph
+`X` on `n` vertices (a major triad paired with its mirror image), where `g` is joined to `−g`,
+`−g − t` and `−g − t'` (where a move fixes the pair, the edge of the triads covers a *half-loop* of `X`, in Reiner and
+Tseng's sense: §9, Definition 9.1 p. 20), with adjacency matrix `BJ` (`J` the
+inversion matrix, `BJ` symmetric). Then
+
+* `L_G` commutes with the swap, and over ℤ[1/2] the cokernel of `L_G` is that of `3 − BJ` (the
+  Laplacian of `X`) plus that of `3 + BJ` (its signless Laplacian, or `X` with every edge
+  negative): this is Reiner and Tseng's Thm 1.2 p. 3 for the bipartite double cover, their
+  Definition 7.2 p. 13 (arXiv 1301.2977v3), split at odd primes;
+* `L_H = 9 − (BJ)² = (3 − BJ)(3 + BJ)`: **the note graph's Laplacian is the product of the
+  folded graph's Laplacian and signless Laplacian**.
+
+So pattern 3 compares `coker(L) ⊕ coker(6 − L)` with `coker(L(6 − L))` for `L = 3 − BJ`, 3-adically.
+For a general cubic graph `X` this fails (next section): the group structure of the triads is
+what makes it work. (Musically: `X` is the Tonnetz folded along a mirror; see the anchors file.)
+
+### 6. Where pattern 3 fails, where it holds (computed, `--counter`, `--double`)
+
+* **Fails**: `K_{5,5}` minus a 4-cycle and a 6-cycle, cubic bipartite on 10 vertices, not
+  vertex-transitive: `Z/3 × Z/24 × Z/24` against `Z/8 × Z/72` for its two-move graph (3-parts
+  `(1, 1, 1)` against `(2)`). The smallest failure found by a random search over cubic bipartite
+  graphs with 3 to 5 vertices a side. Bipartite double covers of random cubic graphs fail in 41 of
+  145 trials, always with corank at least 2 modulo 3 (§2 forbids a failure at corank one), e.g. 3-parts
+  `(1, 1, 1)` against `(2)` again: `Z/3 ⊕ Z/3 → Z/9`, the shape of the failure is always this.
+* **Fails with five moves**: five-regular Haar graphs of `Z/n` (`n ≤ 12`), "one factor times 5"
+  fails in 40 of 785, the first on `Z/10` with offsets `0, 1, 2, 3, 4`: the identity of §3 has no
+  analogue for five terms in characteristic five.
+* **Holds**: every cubic Haar graph of `Z/3 × Z/3`, `Z/3 × Z/6`, `Z/9 × Z/3`, `Z/6 × Z/6`
+  (non-cyclic Sylow 3-subgroups, where `up` is never injective on the trivial component: the
+  augmentation ideal of `F_3[Z/3 × Z/3]` is not principal); the cubic Cayley graphs of `S_4` by
+  `(12), (23), (34)` and by `(12), (13), (14)`, and of a group of order 48 by `(12), (23),
+  (34)(56)(78)`; and, in a scratch session not kept in the script, every cubic Haar graph of
+  `S_3`, `D_4`, `Q_8`, `A_4` and `D_6`.
+
+**Conjecture C** (ours, the natural scope): for a connected bipartite cubic Cayley graph `G` of
+a finite group by three involutions (the even subgroup has index two), `K(H)` is isomorphic to a
+subgroup of index three of `K(G)`, `H` the two-move graph on the even subgroup. The triad graphs
+are the case of the dihedral groups (Alspach and Zhang, as above). §3 and §4 prove it for the
+generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic of order at most
+`3^5` (with the finite check) or `9` (on paper).
+
+### 7. The literature
+
+* V. Reiner, D. Tseng, arXiv 1301.2977v3: Thm 1.1 and 1.2 p. 3, Definition 7.2 and
+  Example 7.3 pp. 13–14 (bipartite double cover = all-negative signing; crowns), Cor. 7.6 p. 14,
+  the Smith form of `bI − aJ` p. 15, Lemma 8.3 p. 17. Their Thm 1.2 gives the splitting of §5;
+  nothing on a two-step graph or on `L(6 − L)`.
+* J. Yang, F. Xian, arXiv 2601.12899v2: Thm 3.1 p. 7 and Thm 4.1 p. 10: for a
+  bicirculant with no inner edges (our triads: `R = T = ∅`, `s = 3`), the tree count is `ns` times
+  a product, and `n s a(n)²` for odd `n`; the factor `s = 3` is pattern 1 again, written as a
+  Chebyshev product; tree counts only, no group.
+* A. D. Mednykh, I. A. Mednykh, Doklady Math. 94(1) (2016) 445–449:
+  Thm 1 p. 446 (the Jacobian of a circulant with even degrees is the torsion of the
+  cokernel of `Ω^n − I` for a companion matrix of size `2s_k`), Thm 2 p. 447 (`C_n(1, 3)` has at
+  most five invariant factors, two explicit). Nothing on bipartite graphs.
+* Mednykh–Mednykh, Russian Math. Surveys 78(3) (2023): §3 p. 511 (Haar graphs are among the
+  cyclic coverings their method treats), §11 as above; no Jacobian of a Haar graph is
+  computed there.
+* N. Biggs (1999): searched for bipartite or regular structure: only strongly regular graphs (§10
+  p. 43, tree numbers), nothing on double covers.
+* S. Corry, D. Perkinson (draft): Problem 9.8 (PDF p. 201), the trees of `K_{m,n}`; nothing on
+  bipartite double covers or products of Laplacians.
+* R. Cori, D. Rossin, Europ. J. Combin. 21 (2000) 447–459: planar
+  duality only (the group of a planar graph is that of its dual); not relevant here.
+* **Not found in these sources**: any result comparing the sandpile group of a graph with that of
+  its two-step (distance-two walk) graph, or the cokernels of `L`, `6 − L` and `L(6 − L)`. Worth
+  comparing: Berget, Manion, Maxwell, Potechin, Reiner (line graphs, doi
+  [10.1007/s00026-012-0141-x](https://doi.org/10.1007/s00026-012-0141-x)), whose proof of their
+  Cor. 1.4 compares exactly a graph's Laplacian with a product (`L(line G)` against the signless
+  Laplacian), and D. Lorenzini, *Smith normal form and Laplacians*, J. Combin. Theory Ser. B
+  98(6) (2008) 1271–1300, doi [10.1016/j.jctb.2008.02.002](https://doi.org/10.1016/j.jctb.2008.02.002)
+  (Elsevier open archive), for the `p`-adic tools.
+* I. Estélyi, J. Karabáš, A. Mednykh, R. Nedela, arXiv 2206.01469v5:
+  Lemma 2.6 p. 5 (a simple, 3-edge-connected regular `p`-fold cover `X → Y`, `p` prime, has
+  `τ(X) > p·τ(Y)`; `≥` when 2-edge-connected), Thm 4.3 p. 10 (a group acting semiregularly on the
+  vertices and darts of a simple 3-edge-connected graph acts faithfully on its Jacobian),
+  Cor. 4.5 and 4.6 p. 11 (hence a non-abelian such group forces rank at least two; Cayley graphs
+  of non-abelian groups, degree at least three). For us: the dihedral group of order `2n` acts
+  regularly on the triads, so it **embeds in the automorphism group of the triads' sandpile
+  group**, and that group is never cyclic (`n ≥ 3`). The note graph is a Cayley graph of the
+  abelian `Z/n`, outside Cor. 4.6. Lemma 2.6 also bounds §5: their graphs may have semiedges
+  (§2 p. 2), so the triads are a regular 2-fold cover of the folded graph `X` in their sense,
+  and when the triad graph is simple (three distinct offsets) it has more than twice as many
+  spanning trees as `X`; it is 3-edge-connected by their Thm 2.7 p. 6 (Mader, Watkins: a
+  vertex-transitive graph has edge-connectivity equal to its degree). Nothing there on
+  invariant factors or `p`-parts: it does not touch pattern 3.
+* **Further leads**: arXiv
+  [2409.02654](https://arxiv.org/abs/2409.02654) and M. Vetluzhskikh, D. Zakharov, arXiv
+  [2409.04629](https://arxiv.org/abs/2409.04629) (critical groups of abelian quotients); nothing
+  here leans on them.
+
+### 8. Lean: what exists, what was added
+
+Searched in Mathlib, Tau Ceti and PaperLib at v4.36.0: maps between integer
+cokernels induced by an intertwining pair `P A = A' Q` — none (PaperLib has only equivalences:
+`intCokernelEquivOfUnitMul`, `intCokerSubmatrixEquiv`); comparisons of `p`-torsion counts through
+maps whose composite is multiplication by `k` — none. Used: PaperLib's `Matrix.intCokernel`,
+`Matrix.intCriticalGroup`, `mem_intCriticalGroup_iff`, `finite_intCriticalGroup` (statements
+read); Mathlib's `Submodule.mapQ`, `LinearMap.restrict`, `Matrix.fromRows`, `Matrix.fromCols` and
+their block-product lemmas.
+
+Added to [`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean): the four block
+identities, `cokerMap` and `critMap` (the induced maps), `cokerMap_cokerMap`, `critMap_critMap`,
+`natCard_le_of_comp`, **`natCard_criticalGroup_nsmul_eq`** (any `k`, `B`, `L` with
+`BᵀB + L = k²`) and **`sameAwayFromThree`** (pattern 2 on every note clock); `OneFactorTripled`,
+pattern 3 stated. Not attempted: §2 to §4 in Lean (they need the snake lemma on cokernels and
+3-adic group rings), and the concrete twelve-note groups by a Smith normal form certificate.
+
+### 9. Next
+
+1. Conjecture H for all `a`: the non-progression offsets on 27 notes are the first open case; the
+   computation of §4 should extend once `b` and `b*` are no longer the same up to a unit (the
+   folded graph of §5 is the natural place to do it).
+2. Conjecture C beyond abelian groups.
+3. In Lean, §2 is within reach: the kernel and cokernel of `up` are explicit, and the corank-one
+   case would give `OneFactorTripled` for the shapes where `1 + x^t + x^{t−f}` and `xⁿ − 1` have
+   only the root 1 in common modulo 3 (twelve notes included).
+
+## Library reuse check
+
+Every general definition and lemma of more than a few lines that this PR adds to
+[`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean), searched again in
+Mathlib, Tau Ceti and PaperLib at their v4.36.0 tags (names tried: cokernel, `mapQ`,
+`intCokernel`, `intCriticalGroup`, torsion and its maps, `torsionBy`, coprime, `card_le`,
+Smith, Laplacian, bipartite, `fromBlocks`; statements read). Classes: **(a)** exists, use it;
+**(b)** exists in a library this folder may not use; **(c)** nothing found. `MusicConjectures/`
+may use all three libraries, so (b) does not arise here.
+
+| Ours | Class | What exists, and what would change |
+|---|---|---|
+| block identities `lapTriad_mul_fromRows`, `fromCols_mul_lapTriad`, `fromCols_mul_fromRows_zero_one`, `fromRows_zero_one_mul_fromCols` | (a), already used | Mathlib's `Matrix.fromBlocks_mul_fromRows`, `fromCols_mul_fromBlocks`, `fromRows_mul_fromCols`, `fromCols_mul_fromRows`, `fromBlocks_multiply`, `fromBlocks_one`, `fromBlocks_smul` (`Mathlib/Data/Matrix/Block.lean`, `Mathlib/Data/Matrix/ColumnRowPartitioned.lean`); the identities themselves are ours (they name our `lapTriad`). Nothing to change. |
+| `cokerMap`, `cokerMap_mk` | (a), already used | A thin wrapper of Mathlib's `Submodule.mapQ` and `Submodule.mapQ_apply` (`Mathlib/LinearAlgebra/Quotient/Basic.lean`). PaperLib has only *equivalences* of integer cokernels: `Matrix.intCokernelEquivOfUnitMul`, `Matrix.intCokernelEquivSubmatrix` (`PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean`; §8 above wrote the second as `intCokerSubmatrixEquiv`: the name is `intCokernelEquivSubmatrix`). PaperLib's `cokernelMapOfCommSq` (`PaperLib/CategoryTheory/Abelian/Preabelian/Exactness.lean`) is the categorical version, heavier than `mapQ` for matrices. Keep. |
+| `cokerMap_cokerMap` | (c) | Could be phrased with `Submodule.mapQ_comp`, but the `k • x + A D x` step has no library form; keep. |
+| `critMap` | (a), in part | The membership proof can be Mathlib's: an additive hom maps torsion into torsion (`AddCommGroup.le_comap_torsion`, the additive form of `CommGroup.le_comap_torsion`, `Mathlib/GroupTheory/Torsion.lean`), joined to PaperLib's `Matrix.mem_intCriticalGroup_iff_isOfFinAddOrder`. Same length as ours; a style swap, not done (no Lean toolchain here, the PR is green). |
+| `eq_zero_of_isCoprime` (private) | (a), not worth it | Follows from Mathlib's `Submodule.supIndep_torsionBy` / `Submodule.torsionBy_isInternal` (`Mathlib/Algebra/Module/Torsion/Basic.lean`: `k`- and `m`-torsion are independent for coprime `k`, `m`), but going through `SupIndep` is longer than our four lines. Keep. |
+| `natCard_le_of_comp` | (a), in part | Uses Mathlib's `Nat.card_le_card_of_injective`. The set `{x // m • x = 0}` is Mathlib's `AddSubgroup.torsionBy X m`, written `X[m]` (`Mathlib/Algebra/Module/Torsion/Basic.lean`): restating `SameAwayFromThree` and `natCard_criticalGroup_nsmul_eq` with `X[p ^ j]` would follow Mathlib's names. Suggested for a later commit (changes a statement). |
+| `natCard_criticalGroup_nsmul_eq`, `sameAwayFromThree` | (c) | No comparison of two critical groups through maps whose composites are multiplication by `k`, in any of the three. |
+| `OneFactorTripled` (stated) | (a), for an alternative statement | PaperLib's `Matrix.exists_smith_intCokernel_and_criticalGroup` gives the invariant factors `d` of any integer matrix's critical group (positive, each dividing the next); pattern 3 could be stated literally on those lists. Mathlib's `AddCommGroup.equiv_directSum_zmod_of_finite` is the abstract form. The "subgroup of index `p` = one box off the Young diagram" fact: nothing found (no Hall polynomials in the three libraries). |
+
+**Nothing changed in Lean** by this check: the reuse that matters (PaperLib's critical group and
+its finiteness, Mathlib's quotient maps and block lemmas) is already in place, and the two swaps
+above are of style, not worth a blind CI round on a green PR.
+
+**Swaps done (the maintainer approved the statement change).** The counts
+are now stated with Mathlib's `AddSubgroup.torsionBy X m` (`X[m]`) instead of
+`{x // m • x = 0}`: `SameAwayFromThree` (with `m = ((p ^ j : ℕ) : ℤ)`),
+`natCard_criticalGroup_nsmul_eq` and `natCard_le_of_comp`, which moves between the two forms by
+Mathlib's `AddSubgroup.torsionBy.nsmul_iff`. `critMap` now proves membership by PaperLib's
+`Matrix.mem_intCriticalGroup_iff_isOfFinAddOrder` and Mathlib's `AddMonoidHom.isOfFinAddOrder`
+(an additive hom keeps finite order: the elementwise form of `AddCommGroup.le_comap_torsion`),
+two lines instead of four. `eq_zero_of_isCoprime` and the rest are unchanged.

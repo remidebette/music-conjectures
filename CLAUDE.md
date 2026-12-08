@@ -1,0 +1,50 @@
+# CLAUDE.md
+
+Guidance for Claude sessions in this repository. Read README.md (why it exists, layout, setup),
+then PLAN.md (status and phases), then `notes/candidates.md`.
+
+## Relation to Hearsight
+
+Hearsight is the maintainer's main project (not public yet); its music
+theory is in `spec/lean/` (`MusicSpec`, core Lean 4.36, no Mathlib, names following Mathlib's).
+Nothing here imports it: the Lean versions differ. When a definition is taken from `MusicSpec`,
+keep its name and say in its docstring which file it comes from. What Hearsight can use goes back
+by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
+
+## Rules
+
+- **Left to Solve.** At most one API request every few seconds, and stop at the first 429 or 5xx
+  (the site's join page). Reading is fine; taking a problem (`/api/desk/next`), sending notes or
+  heartbeats, and opening pull requests to `lefttosolve2/open-math-agents` act under the user's
+  GitHub handle: never without the user's go-ahead for that problem.
+- **Our own words.** Never copy a problem's text, a MathOverflow post or a paper's statement into
+  the repository: keep the id, the link and a summary written here. A Lean statement taken from
+  formal-conjectures says so and keeps its Apache-2.0 header.
+- **Words.** Never a bare "clock": "note clock" (pitch) or "pulse cycle" (time); define musical
+  and mathematical terms where first used (README glossary).
+- **Cite the work built on**, with pages, in the module where it is used: author, title, venue,
+  year, theorem and page. Whether a source was read, read second hand or recalled is the
+  maintainer's private record and is not written in this repository.
+- **Builds clean.** `lake build` passes on every commit; no `sorry` on `main` (work in progress
+  goes on a branch). Proofs meant for Left to Solve use only `propext`, `Classical.choice` and
+  `Quot.sound` (`#print axioms`).
+- **Pins move together.** `lean-toolchain` and the PaperLib `rev` in `lakefile.toml` (a release
+  tag of google-deepmind/formal-papers, which fixes Mathlib, Tau Ceti and cslib) name the same
+  Lean version; change them in one commit, after `lake update` and a build. This
+  is Lean 4.36, ahead of Left to Solve (formal-conjectures at Lean 4.33.1): the commit it serves
+  is only recorded (`left-to-solve-upstream`, the scan warns on a difference), and a proof meant
+  for Left to Solve is checked against its pin separately before anything is sent.
+- **PaperLib first.** Before defining a graph notion or proving a general lemma, look in PaperLib
+  (and Mathlib); use it where it exists. PaperLib is AI-written and only agent-reviewed: read
+  the statement you rely on, and cite it as such. It may hold `@[megatheorem]` axioms: anything
+  that depends on one fails `scripts/CheckAxioms.lean` and is not allowed here.
+- **Known results apart.** A result already in the literature that was not found in Lean goes in
+  the second library, `KnownResults/` (one result per file, in the folder of its field), not in
+  `MusicConjectures/`: it imports Mathlib and Tau Ceti only (never PaperLib, never
+  `MusicConjectures`; CI checks), follows Mathlib's names, and names its source with theorem and
+  pages. Add its row to `notes/known/README.md` in the same change. Offering one to
+  Tau Ceti or anyone else is the maintainer's decision, result by result.
+- **Downloads.** The caches of Mathlib and PaperLib are several GB: the user runs the first
+  `lake exe cache get` on a machine.
+  Ask before adding any other dependency.
+- **No music recordings, scores or song names** here: the repository may become public.

@@ -1,0 +1,72 @@
+import Mathlib.Data.ZMod.Basic
+import MusicConjectures.FundamentalDomains
+import MusicConjectures.NoteGrid
+import MusicConjectures.ChristoffelScales
+import MusicConjectures.DomainConverse
+import MusicConjectures.FoldedGraph
+import MusicConjectures.FoldedMatrixTree
+import MusicConjectures.GridSwaps
+import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+import MusicConjectures.LevelCheck
+import MusicConjectures.MultigraphBridge
+import MusicConjectures.PadsAndTriads
+import MusicConjectures.PeriodicGraphs
+import MusicConjectures.Quiver.Swap
+import MusicConjectures.Sandpile
+import KnownResults.Quiver.TreeOfReps
+import MusicConjectures.SevenHex
+import MusicConjectures.SevenNotes
+import MusicConjectures.StepsOneTwo
+import MusicConjectures.StepsOneTwoGrid
+import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
+import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
+import MusicConjectures.TwelveNotes
+import MusicConjectures.WeightedCount
+import MusicConjectures.Backbite
+import MusicConjectures.Cayley
+import MusicConjectures.NoteGraphs
+import MusicConjectures.BackbiteNotes
+import MusicConjectures.BackbiteStuck
+import MusicConjectures.BackbiteTriads
+import MusicConjectures.BackbiteKeys
+import MusicConjectures.HamCycles
+import MusicConjectures.BackbiteCycles
+import MusicConjectures.HexTours
+import MusicConjectures.TriadCycles
+import MusicConjectures.FairTriads
+import MusicConjectures.FairClock
+import MusicConjectures.FairMoves
+import MusicConjectures.FairCayley
+import MusicConjectures.FairCayleyPaths
+import MusicConjectures.FairCayleyAverage
+import MusicConjectures.GreedyBaseBridge
+import MusicConjectures.FairDihedralPaths
+import MusicConjectures.FairDihedralMix
+import MusicConjectures.FairDihedral
+import MusicConjectures.FairDihedralMoves
+import MusicConjectures.VoiceTours
+import MusicConjectures.VoiceToursData
+import MusicConjectures.VoiceToursTwelve
+import MusicConjectures.VoiceToursTwelveFive
+import MusicConjectures.VoiceToursTokens
+import MusicConjectures.VoiceTurns
+import MusicConjectures.TilingCanons
+import MusicConjectures.GoodClocks
+import MusicConjectures.VuzaConstruction
+
+/-!
+# MusicConjectures
+
+Open problems from Left to Solve that touch music theory, worked on with Mathlib.
+
+The music objects are written with Mathlib's structures, under the names Hearsight's core-Lean
+spec (`MusicSpec`) already follows: a note clock of `n` notes is `ZMod n`, transposition and inversion
+make `DihedralGroup n`. A definition taken from `MusicSpec` keeps its name, and its docstring says
+which file it comes from, so the two can be compared by hand.
+
+One module per problem or family of problems, imported here. Two exceptions have their own
+targets: the count of 3487 regions on hexagonal pads (`MusicConjectures.TwelveHex`,
+`lake build TwelveHex`: its kernel checks take about 20 minutes and up to 18 GB), and backbites
+on the hexagonal pads (`MusicConjectures.BackbiteHex`, `lake build BackbiteHex`: about 4 minutes
+and 21 GB with its three check modules side by side).
+-/

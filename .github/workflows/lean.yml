@@ -1,0 +1,96 @@
+# Builds the Lean library and checks its axioms, only when Lean files or the pins change.
+# Lake rebuilds only the modules a change touches (and those importing them) because the
+# built files in .lake/build are cached between runs; Mathlib comes from its own cache.
+# TwelveHex (about 18 GB of memory) is out of the default target and is not built here.
+name: Lean
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "MusicConjectures/**"
+      - "MusicConjectures.lean"
+      - "KnownResults/**"
+      - "KnownResults.lean"
+      - "notes/drafts/**.lean"
+      - "scripts/CheckAxioms.lean"
+      - "lakefile.toml"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "MusicConjectures/**"
+      - "MusicConjectures.lean"
+      - "KnownResults/**"
+      - "KnownResults.lean"
+      - "notes/drafts/**.lean"
+      - "scripts/CheckAxioms.lean"
+      - "lakefile.toml"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # The heaviest modules (BackbiteStuck about 7.6 GB) built side by side outgrow the runner's
+      # 16 GB of memory and the runner is shut down: give it swap on the larger /mnt disk.
+      - name: Add swap
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+          df -h / /mnt
+
+      # KnownResults is written to be offered to Tau Ceti: Mathlib and Tau Ceti only.
+      - name: KnownResults imports neither PaperLib nor MusicConjectures
+        run: |
+          if grep -rnE '^(public )?import (PaperLib|MusicConjectures)' KnownResults KnownResults.lean; then exit 1; fi
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore Lake packages and build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      # Only Mathlib has a cache here. The PaperLib and Tau Ceti modules imported (about 80, for the
+      # token graph and the matrix-tree theorem) build from source: about 8 min of serial work
+      # measured on a PC, 2 min along the longest import chain, so no cache of theirs is fetched.
+      - name: Fetch the Mathlib cache
+        run: lake exe cache get
+
+      # The kernel checks below each take several GB; built side by side they outgrew the runner
+      # (it was shut down twice), so they go one at a time before the rest.
+      - name: Build the heaviest checks one at a time
+        run: |
+          for m in BackbiteStuck BackbiteTriads BackbiteNotes FairTriads TwelveNotes; do
+            echo "== $m"; /usr/bin/time -v lake build MusicConjectures.$m 2>&1 | grep -E "error|Maximum resident|Elapsed|Built MusicConjectures.$m" || true
+            lake build MusicConjectures.$m
+          done
+
+      - name: Build the library
+        run: lake build
+
+      - name: Drafts compile
+        run: for f in notes/drafts/*.lean; do echo "== $f"; lake env lean "$f"; done
+
+      - name: Axioms (propext, Classical.choice, Quot.sound only; no sorry, no native_decide)
+        run: lake env lean scripts/CheckAxioms.lean
