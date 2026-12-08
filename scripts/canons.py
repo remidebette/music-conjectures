@@ -5,7 +5,7 @@
 
 A canon is a rhythm A and entries B with A + B = Z/n, every pulse played once. A set is periodic
 when a nonzero transposition keeps it; a Vuza canon has neither A nor B periodic; a pulse cycle is good
-when it has no Vuza canon (`IsGoodClock` in Lean). Lean: `MusicConjectures/TilingCanons.lean`; notes:
+when it has no Vuza canon (`IsGoodClock` in Lean). Lean: `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`; notes:
 `notes/known/tiling-canons.md`.
 
 * `--check` verifies the two Vuza canons of Z/72 printed by E. Amiot, *Music Through Fourier

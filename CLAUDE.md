@@ -38,12 +38,19 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   (and Mathlib); use it where it exists. PaperLib is AI-written and only agent-reviewed: read
   the statement you rely on, and cite it as such. It may hold `@[megatheorem]` axioms: anything
   that depends on one fails `scripts/CheckAxioms.lean` and is not allowed here.
-- **Known results apart.** A result already in the literature that was not found in Lean goes in
-  the second library, `KnownResults/` (one result per file, in the folder of its field), not in
-  `MusicConjectures/`: it imports Mathlib and Tau Ceti only (never PaperLib, never
-  `MusicConjectures`; CI checks), follows Mathlib's names, and names its source with theorem and
-  pages. Add its row to `notes/known/README.md` in the same change. Offering one to
-  Tau Ceti or anyone else is the maintainer's decision, result by result.
+- **Known results apart.** A result already in the literature that was not found in Lean does
+  not go in `MusicConjectures/`. There are three libraries:
+  - `KnownResults/`: known results ready to offer to Tau Ceti; Mathlib and Tau Ceti only (never
+    PaperLib, `KnownResultsPaperLib` or `MusicConjectures`; CI checks).
+  - `KnownResultsPaperLib/`: known results built on PaperLib (it may also import `KnownResults`,
+    never `MusicConjectures`; CI checks), offered once their PaperLib dependencies are upstream
+    in Tau Ceti or Mathlib; the file then moves to `KnownResults/`.
+  - `MusicConjectures/`: exploration and conjectures, any import.
+
+  In both known-result libraries: one result per file, in the folder of its field (the same
+  folders), Mathlib's names, the source named with theorem and pages. Add its row to
+  `notes/known/README.md` in the same change. Offering one to Tau Ceti or anyone else is the
+  maintainer's decision, result by result.
 - **Downloads.** The caches of Mathlib and PaperLib are several GB: the user runs the first
   `lake exe cache get` on a machine.
   Ask before adding any other dependency.

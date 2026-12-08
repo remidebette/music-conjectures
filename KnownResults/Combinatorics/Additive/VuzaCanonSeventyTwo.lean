@@ -40,7 +40,7 @@ formalised.
   the first Vuza canons.
 
 Ours: the Lean statements and proofs. A first version over PaperLib's `ZMod.IsTiling` is
-`MusicConjectures/TilingCanons.lean` (`isVuzaCanon_seventytwo`).
+`KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean` (`isVuzaCanon_seventytwo`).
 -/
 
 open scoped Pointwise

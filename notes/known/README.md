@@ -1,24 +1,35 @@
 # Known results, not found in Lean
 
-The library `KnownResults/` holds results that are already in the literature and that we did
-not find in Mathlib, Tau Ceti or PaperLib when we looked (the date is in each row). They are
-written to be offered to a library later, one at a time; nothing here has been offered unless
-the row says so, and offering is the maintainer's decision.
+Two libraries hold results that are already in the literature and that we did not find in
+Mathlib, Tau Ceti or PaperLib when we looked:
+
+- `KnownResults/`: on Mathlib and Tau Ceti only, ready to be offered to Tau Ceti.
+- `KnownResultsPaperLib/`: known results whose proofs use PaperLib. They are offered once the
+  PaperLib lemmas they use are in Tau Ceti or Mathlib; the file then moves to `KnownResults/`.
+
+The "Where" column of the index names the library of each row's Lean. They are written to be
+offered to a library later, one at a time; nothing here has been offered unless the row says so,
+and offering is the maintainer's decision. Exploration and our own conjectures stay in
+`MusicConjectures/`, which may import both.
 
 ## Rules (also in `CLAUDE.md`)
 
-- **Imports.** Mathlib and Tau Ceti only. Never PaperLib: it is AI-written and Tau Ceti cannot
-  depend on it. Never `MusicConjectures`: a known result must stand without our problems.
-  `MusicConjectures` may import `KnownResults`. CI checks the imports.
-- **One result per file**, in the folder of its field as Mathlib names it, with Mathlib's
-  names and shapes for what Mathlib already has.
+- **Imports.** `KnownResults/`: Mathlib and Tau Ceti only. Never PaperLib: it is AI-written
+  and Tau Ceti cannot depend on it. `KnownResultsPaperLib/`: Mathlib, Tau Ceti, PaperLib and
+  `KnownResults`. Neither imports `MusicConjectures` (a known result must stand without our
+  problems), and `KnownResults` never imports `KnownResultsPaperLib`. `MusicConjectures` may
+  import both. CI checks the imports.
+- **One result per file**, in the folder of its field as Mathlib names it (the same folders in
+  both libraries), with Mathlib's names and shapes for what Mathlib already has.
 - **The source next to the result.** The module docstring gives author, title, year, theorem
   and pages (how each source was read is kept privately, not here). It says where the Lean
   statement differs from the source's.
 - **Our own words.** The statement is written here, not copied from the source.
-- **Where the first version may live.** A first exploration that leans on PaperLib or on our
-  own definitions stays in `MusicConjectures/` and has a row below with the state "to port";
-  it moves here when it no longer needs them.
+- **Where the first version may live.** A known result that leans on PaperLib goes in
+  `KnownResultsPaperLib/`, and moves to `KnownResults/` when it no longer needs PaperLib. A
+  first exploration that leans on our own definitions stays in `MusicConjectures/` and has a row
+  below with the state "to port"; it moves when it no longer needs them. Files moved out of
+  `MusicConjectures/` keep their namespaces.
 - **Before offering one**: search the target library again, read its contribution rules, and
   say in the offer that the Lean was written with AI models (Tau Ceti asks which ones).
 
@@ -33,8 +44,9 @@ the row says so, and offering is the maintainer's decision.
 
 ## Index
 
-State: *here* (in `KnownResults/`, builds), *to port* (proved in `MusicConjectures/` on our own
-definitions or on PaperLib), *stated* (statement only), *planned* (nothing written).
+State: *here* (in `KnownResults/`, builds), *on PaperLib* (in `KnownResultsPaperLib/`, builds;
+to move once its PaperLib lemmas are upstream), *to port* (proved in `MusicConjectures/` on our
+own definitions), *stated* (statement only), *planned* (nothing written).
 
 | Result | Source | Where | State | Offered |
 |---|---|---|---|---|
@@ -49,14 +61,15 @@ definitions or on PaperLib), *stated* (statement only), *planned* (nothing writt
 | Transpositions with inversions and the P, L, R group are each other's commutant on the 24 triads | Crans, Fiore, Satyendra, Amer. Math. Monthly 116 (2009), arXiv 0711.1873, Thm 5.1 p. 11, Cor. 5.2 p. 13, Thm 6.1 p. 18; Lewin 1987, Hook 2002. Searched: not in Mathlib, Tau Ceti or PaperLib v4.36.0; notes in [`triad-groups.md`](triad-groups.md) | `KnownResults/GroupTheory/SpecificGroups/NeoRiemannian.lean` (`NeoRiemannian.centralizer_tiGroup`, `centralizer_plrGroup`, `closure_LR`, `plrGroupEquiv`, `existsUnique_plrGroup_apply_eq`; general `Equiv.Perm.eq_of_commute_of_apply_eq`) | here | no |
 | On any note clock `ZMod n`, for any chord shape without symmetry (for three notes: not inversion-symmetric), T/I and the Schritte and Wechsel are dual dihedral groups of order 2n; the contextual inversions of `{x, y, z}` generate the dual iff `y - x`, `z - x` generate `ZMod n` | Fiore, Noll, SIAM J. Appl. Algebra Geom. 2 (2018), arXiv 1603.09636, Thm 4.6.1 p. 35; Fiore, Noll, Satyendra, J. Math. Music 7 (2013), arXiv 1204.5531, pp. 14–16; Berry, Fiore, Involve 11 (2018), Prop. 3.1–3.2 pp. 259–260; Hook 2002 §5.10 pp. 114–115; Fiore, Satyendra, Music Theory Online 11(3) (2005), Thm 4.2 p. 8, Thm 7.1 p. 24; Lewin 1987, Thm 3.4.10 p. 50, App. B pp. 252–253. Searched with the PR 13 row; notes in [`triad-groups.md`](triad-groups.md) | `KnownResults/GroupTheory/SpecificGroups/ChordDuality.lean` (`ChordDuality.centralizer_tiGroup`, `closure_contextual_eq_dualGroup_iff`, `notes_injective_of_card_three`; general `Equiv.Perm.centralizer_range_eq_of_commute`) | here | no |
 | Hook's uniform triadic transformations: the permutations of the 2n major and minor triads commuting with every transposition, 2n² of them (288 for 12 notes), ≅ ℤ/n ≀ ℤ/2; the Riemannian ones are those that also commute with inversions | J. Hook, J. Music Theory 46 (2002), Thm 1.7 p. 66, §1.8 p. 68, Thm 1.13 p. 71, §4.16 p. 104, §5.10 pp. 114–115; Fiore, Noll 2018, Thm 5.5.1 p. 43. Notes in [`triad-groups.md`](triad-groups.md) | `KnownResults/GroupTheory/SpecificGroups/UniformTriadic.lean` (`UniformTriadic.mem_uttGroup_iff`, `nat_card_uttGroup`, `uttGroupEquivWreath`, `mem_centralizer_tiGroup_iff`) | here | no |
-| A Vuza canon (neither voice periodic) on 72 pulses, so ℤ/72 is not a good pulse cycle; the classification of good cyclic groups and "72 is the least" stated | E. Amiot, *Music Through Fourier Space* (2016), doi:10.1007/978-3-319-45581-5, Def 3.29 p. 68, Thm 3.30 pp. 68–69, p. 70; Amiot, Gazette des mathématiciens 106 (2005), pp. 10–11; Hajós, Rédei, de Bruijn, Sands; D. T. Vuza 1991–93. Notes: [`tiling-canons.md`](tiling-canons.md) | `MusicConjectures/TilingCanons.lean`; Mathlib-only port of the 72 canon in the row below | 72, 108, 120 proved; the classification stated | no |
+| A Vuza canon (neither voice periodic) on 72 pulses, so ℤ/72 is not a good pulse cycle; the classification of good cyclic groups and "72 is the least" stated | E. Amiot, *Music Through Fourier Space* (2016), doi:10.1007/978-3-319-45581-5, Def 3.29 p. 68, Thm 3.30 pp. 68–69, p. 70; Amiot, Gazette des mathématiciens 106 (2005), pp. 10–11; Hajós, Rédei, de Bruijn, Sands; D. T. Vuza 1991–93. Notes: [`tiling-canons.md`](tiling-canons.md) | `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`; Mathlib-only port of the 72 canon in the row below | on PaperLib: 72, 108, 120 proved; the classification stated | no |
 | A set of `ℤ/N` is kept by `t` iff `t·k = 0` wherever its Fourier transform does not vanish | E. Amiot, *Music Through Fourier Space* (2016), Thm 3.28 p. 67 | `KnownResults/Analysis/Fourier/ZModPeriodicSet.lean` | here | no |
 | A Vuza canon on 72 pulses, Mathlib only | Amiot 2016, p. 70 | `KnownResults/Combinatorics/Additive/VuzaCanonSeventyTwo.lean` | here | no |
-| Cyclic groups of prime-power order are good (every factorisation has a periodic factor) | Amiot 2016, Thm 3.30 pp. 68–69 (crediting Hajós, Rédei, de Bruijn, Sands); our proof via Thm 3.28 | `MusicConjectures/TilingCanons.lean` (`isGoodClock_prime_pow`) | to port (uses PaperLib's cyclotomic–Fourier bridge) | no |
-| Cyclic groups of order `p^k q` (`p ≠ q` primes) are good: every factorisation has a periodic factor | Amiot 2016, Thm 3.30 p. 69; A. D. Sands, Acta Math. Acad. Sci. Hungar. 8 (1957), doi:10.1007/BF02025232, p. 65 (credits de Bruijn) and Thm 2 p. 69, p. 73; our proof through PaperLib's Sands two-prime theorem, subgroup reduction and Tijdeman dilation. Notes: [`tiling-canons.md`](tiling-canons.md) | `MusicConjectures/GoodClocks.lean` (`isGoodClock_prime_pow_mul_prime`) | to port (uses PaperLib) | no |
-| Jedrzejewski's construction: explicit Vuza canons on every `N = n₁ n₂ n₃ p₁ p₂` (when the entries are not periodic) | F. Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4, Lemma 9 p. 3; Thm 2 p. 2 for the Vuza orders. Notes: [`tiling-canons.md`](tiling-canons.md) | `MusicConjectures/VuzaConstruction.lean` (`JedrzejewskiTheorem12`; the 72 instance proved) | stated | no |
-| Coven–Meyerowitz: (T1) and (T2) give a tiling, a tile meets (T1), and (T2) when its size has at most two prime factors; periodicity of tilings of ℤ | Coven and Meyerowitz, J. Algebra 212 (1999), Thm A, B1, B2 p. 2, Lemma 1.2 p. 3 | PaperLib `Combinatorics/IntegerTiling` (all of it); summary `tiles_iff_satisfiesT1_and_satisfiesT2` in `MusicConjectures/TilingCanons.lean` | in PaperLib (not ours to offer) | no |
-| (T1) and (T2) make a set spectral (Fuglede's direction tile ⇒ spectral, in part) | I. Łaba, J. London Math. Soc. 65 (2002), Thm 1.5(i) p. 3 | `MusicConjectures/TilingCanons.lean` (`LabaSpectral`, cyclic form ours) | stated | no |
+| Cyclic groups of prime-power order are good (every factorisation has a periodic factor) | Amiot 2016, Thm 3.30 pp. 68–69 (crediting Hajós, Rédei, de Bruijn, Sands); our proof via Thm 3.28 | `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean` (`isGoodClock_prime_pow`) | on PaperLib (its cyclotomic–Fourier bridge) | no |
+| Cyclic groups of order `p^k q` (`p ≠ q` primes) are good: every factorisation has a periodic factor | Amiot 2016, Thm 3.30 p. 69; A. D. Sands, Acta Math. Acad. Sci. Hungar. 8 (1957), doi:10.1007/BF02025232, p. 65 (credits de Bruijn) and Thm 2 p. 69, p. 73; our proof through PaperLib's Sands two-prime theorem, subgroup reduction and Tijdeman dilation. Notes: [`tiling-canons.md`](tiling-canons.md) | `KnownResultsPaperLib/Combinatorics/Additive/GoodClocks.lean` (`isGoodClock_prime_pow_mul_prime`) | on PaperLib (Sands two-prime theorem, subgroup reduction, Tijdeman dilation) | no |
+| Jedrzejewski's construction: explicit Vuza canons on every `N = n₁ n₂ n₃ p₁ p₂` (when the entries are not periodic) | F. Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4, Lemma 9 p. 3; Thm 2 p. 2 for the Vuza orders. Notes: [`tiling-canons.md`](tiling-canons.md) | `KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean` (`JedrzejewskiTheorem12`; the 72 instance proved) | on PaperLib: stated; Lemma 9 and the 72 instance proved | no |
+| Coven–Meyerowitz: (T1) and (T2) give a tiling, a tile meets (T1), and (T2) when its size has at most two prime factors; periodicity of tilings of ℤ | Coven and Meyerowitz, J. Algebra 212 (1999), Thm A, B1, B2 p. 2, Lemma 1.2 p. 3 | PaperLib `Combinatorics/IntegerTiling` (all of it); summary `tiles_iff_satisfiesT1_and_satisfiesT2` in `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean` | in PaperLib (not ours to offer) | no |
+| (T1) and (T2) make a set spectral (Fuglede's direction tile ⇒ spectral, in part) | I. Łaba, J. London Math. Soc. 65 (2002), Thm 1.5(i) p. 3 | `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean` (`LabaSpectral`, cyclic form ours) | on PaperLib: stated | no |
+| The steps of a maximally even scale form a lower Christoffel word; every mode is a rotation of it, the modes are pairwise different on coprime sizes, the one read from note `0` is the least, each has `c % d` large steps | E. Amiot, *David Lewin and maximally even sets*, J. Math. Music 1 (2007), arXiv:math/0604210; Berstel, Lauve, Reutenauer, Saliola, *Combinatorics on Words*, CRM Monograph Series 27, AMS 2008, Ch. 1; Clough and Douthett 1991, Def. 1.8 p. 100. Notes: [`maximally-even.md`](maximally-even.md) | `KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean` (`steps_eq_lowerChristoffel`, `modeSteps_isRotated_lowerChristoffel`, `nodup_modeSteps_jFun_zero`, `modeSteps_jFun_zero_lex_lt`, `count_modeSteps_large`; PaperLib's Christoffel and Lyndon words) | on PaperLib | no |
 | Connected cubic Cayley graphs on dihedral groups are Hamiltonian (so the triads under P, L, R on every note clock) | B. Alspach, C.-Q. Zhang, Ars Combin. 28 (1989), Thm 3.1 p. 105 | | planned | no |
 | The sandpile (critical) group: its order is the number of spanning trees | N. Biggs, J. Algebraic Combin. 9 (1999), Thm 4.2 p. 31, Thm 7.3 p. 38 | PaperLib has it: `SimpleGraph.criticalGroup` and `Connected.natCard_criticalGroup_eq_spanningTreeCount` in [`PaperLib/Combinatorics/ChipFiring/CriticalGroup.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/ChipFiring/CriticalGroup.lean) | nothing to write; Mathlib has neither it nor the undirected matrix-tree theorem, and Tau Ceti has both as roadmap targets with `sorry` ([`LaplacianSpectraAndSpanningTrees/Suggested.lean`](https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/TauCetiRoadmap/LaplacianSpectraAndSpanningTrees/Suggested.lean)): a Mathlib-only version is the thing that is missing | no |
 | Every connected Cayley graph of a dihedral group by reflections has a fair list of Hamiltonian paths (every edge on equally many) | lnv-louis/math, `programs/gillibert/RESULTS.md`, G5 (AI-written paper proof, not checked by us); the question: L. Gillibert, note of 17 November 2026 | `MusicConjectures/FairMoves.lean` (`fair_moves`, on our own graph of major/minor moves; three moves: `FairClock.lean`, `fair_triad`) | to port (Mathlib only, but on our own definitions and `FairClock`) | no |

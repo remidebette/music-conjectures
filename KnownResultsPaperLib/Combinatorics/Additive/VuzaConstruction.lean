@@ -1,4 +1,4 @@
-import MusicConjectures.TilingCanons
+import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 
 /-!
 # Jedrzejewski's construction of Vuza canons, as he states it
@@ -19,8 +19,8 @@ F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2 (2014):
   `N = n₁ n₂ n₃ p₁ p₂` pulses whenever `R` is not periodic. The paper says the proof is direct
   from its Lemma 9 p. 3 (`Iₐ ⊕ a I_b = ℤ/ab`, and `c Iₐ ⊕ a I_{bc} = ℤ/abc` for `a` prime to `c`).
 
-The reading of `R` in `MusicConjectures.TilingCanons` (taken from Amiot 2016 p. 69, where the
-operator is garbled) is this one with the indices 1 and 2 exchanged; `S` is symmetric in them, so
+The reading of `R` in `KnownResultsPaperLib.Combinatorics.Additive.TilingCanons` (taken from
+Amiot 2016 p. 69, where the operator is garbled) is this one with the indices 1 and 2 exchanged; `S` is symmetric in them, so
 both readings give Vuza canons (`isVuzaCanon_hundredEight` there was built from the exchanged
 one).
 

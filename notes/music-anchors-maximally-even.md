@@ -32,7 +32,7 @@ from the J-function `⌊c i / d⌋` (`python3 -c` one-liner), not heard.
 
 **Added** (pull request 15; computed, not heard).
 - *Every mode is a rotation of one word* (`modeSteps_isRotated_lowerChristoffel` in
-  `MusicConjectures/ChristoffelScales.lean`): read the diatonic from each of its seven notes and
+  `KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean`): read the diatonic from each of its seven notes and
   the step pattern is always a rotation of H W W H W W W, the Christoffel word with two small and
   five large letters. The seven rotations are the seven church modes: from B Locrian
   (H W W H W W W), C Ionian (W W H W W W H, `ionian_steps`), D Dorian (W H W W W H W), E Phrygian

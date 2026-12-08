@@ -68,7 +68,7 @@ The statements below are summaries written here.
   (lower Christoffel word `(a, b)`: letter `i` is 1 iff `⌊(i+1) b/(a+b)⌋ > ⌊i b/(a+b)⌋`. With
   `c = q d + r`, step `i` of `⌊c i / d⌋` is `q` or `q + 1`, large exactly when
   `⌊(i+1) r/d⌋ > ⌊i r/d⌋`: the step pattern of the J-function of mode index 0 is
-  `lowerChristoffel (d - r) r`, proved in [`MusicConjectures/ChristoffelScales.lean`](../../MusicConjectures/ChristoffelScales.lean) (below). Also central
+  `lowerChristoffel (d - r) r`, proved in [`KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean`](../../KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean) (below). Also central
   palindromes, primitivity for coprime `a, b`, mechanical Sturmian words and their balance); [`Combinatorics/Words/Balanced.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/Words/Balanced.lean)
   (`C`-balanced infinite words, letter densities); [`Combinatorics/Words/Necklace.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/Words/Necklace.lean)
   (necklaces, rotation orbits); [`Dynamics/Circle/ThreeDistance.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Dynamics/Circle/ThreeDistance.lean)
@@ -120,7 +120,7 @@ assumption unless said. Proofs ours, through the *defect* `d · a i - c · i`.
 | `Generated.lean`: `IsMaximallyEven.isGeneratedBy` | coprime: a stack of one interval `g`, `c ∣ d g + 1`, always spanning the same `k` steps (well-formed) | Thm 3.1 (A); Carey–Clampitt p. 196 |
 
 Over PaperLib (so in `MusicConjectures/`, not `KnownResults`):
-[`ChristoffelScales.lean`](../../MusicConjectures/ChristoffelScales.lean),
+[`ChristoffelScales.lean`](../../KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean),
 `steps_eq_lowerChristoffel`: the `d` steps of `⌊c i / d⌋` are `c / d` or `c / d + 1`, in the
 order of `lowerChristoffel (d - c % d) (c % d)` (Amiot 2007; see roadmap 3456,
 2.1–2.2); seven out of twelve gives H W W H W W W (`diatonic_steps`, `lowerChristoffel_two_five`).
@@ -157,7 +157,7 @@ Lemma 1.16). The count of sets is Thm 1.9 (pp. 113–114). Both are done here.
 | `Count.lean`: `exists_transpose_lt`, `eq_of_transpose` | every maximally even scale is, up to its starting note, exactly one of `a + u`, `0 ≤ u < c / g`: the count `c / g` | **Thm 1.9** pp. 113–114 |
 | `CountSets.lean`: `ncard_range_maximallyEven` | the sets of notes of the maximally even scales (`0 < d ≤ c`) number `c / g` | **Thm 1.9** pp. 113–114 |
 
-Over PaperLib, [`MusicConjectures/ChristoffelScales.lean`](../../MusicConjectures/ChristoffelScales.lean):
+Over PaperLib, [`KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean`](../../KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean):
 `modeSteps d a s` is the list of the `d` steps of the scale read from its note `s` (its mode on
 `s`). `modeSteps_isRotated_lowerChristoffel`: for every maximally even scale and every `s`, it is
 a rotation of `lowerChristoffel (d - c % d) (c % d)` (letters read as `c / d`, `c / d + 1`);

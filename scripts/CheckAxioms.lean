@@ -1,11 +1,12 @@
 import MusicConjectures
 import KnownResults
+import KnownResultsPaperLib
 
 /-!
 # Axiom check for the whole library
 
 Run by CI (`lake env lean scripts/CheckAxioms.lean`): for every declaration of a module under
-`MusicConjectures` or `KnownResults`, collect the axioms it depends on, and fail if any is outside `propext`,
+`MusicConjectures`, `KnownResults` or `KnownResultsPaperLib`, collect the axioms it depends on, and fail if any is outside `propext`,
 `Classical.choice` and `Quot.sound`. This catches `sorry` (`sorryAx`) and `native_decide`
 (`Lean.ofReduceBool`) as well. `TwelveHex` and `BackbiteHex` are not imported (too heavy for
 CI); check them on a machine with enough memory (18 GB and 21 GB) with
@@ -23,7 +24,8 @@ elab "#check_all_axioms" : command => do
     if name.isInternal then continue
     let some mod := env.getModuleIdxFor? name | continue
     let modName := env.header.moduleNames[mod.toNat]!
-    unless (`MusicConjectures).isPrefixOf modName || (`KnownResults).isPrefixOf modName do continue
+    unless (`MusicConjectures).isPrefixOf modName || (`KnownResults).isPrefixOf modName ||
+        (`KnownResultsPaperLib).isPrefixOf modName do continue
     count := count + 1
     for a in ← liftCoreM (collectAxioms name) do
       unless allowed.contains a do bad := bad.push (name, a)

@@ -1,6 +1,6 @@
 # Rhythmic tiling canons, Vuza canons and the pulse cycle of 72 pulses
 
-Lean: [`MusicConjectures/TilingCanons.lean`](../../MusicConjectures/TilingCanons.lean) (over
+Lean: [`KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean) (over
 PaperLib, so in `MusicConjectures/`, row "to port" in [README.md](README.md)). Script:
 [`scripts/canons.py`](../../scripts/canons.py). Related open problem: Fuglede on the line,
 [`notes/problems/fuglede-dim-1.md`](../problems/fuglede-dim-1.md).
@@ -17,7 +17,7 @@ The summaries below are ours.
 | A is periodic iff the support of its Fourier transform lies in a proper subgroup | Amiot 2016, Thm 3.28 p. 67 | no: next step |
 | Vuza canons (Def 3.29 p. 68); ℤ/n has one iff n is not p^α, p^α q, p²q², p^α qr (α = 1, 2), pqrs (the row first said p²qr and left out pqr; the Lean `IsHajosOrder` takes divisors, so it always had pqr); bad orders 72, 108, 120, 144, 168, 180 | Amiot 2016, Thm 3.30 pp. 68–69; Amiot, Gazette des mathématiciens 106 (2005) p. 11; F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2, Thm 2 p. 2 (credited to Vuza 1991) and the history p. 1 (the classification is Hajós, Rédei, de Bruijn and Sands's; Sands 1957 for the p^k q case below) | stated (`HajosSandsClassification`, `SeventyTwoIsSmallest`); 72 bad proved |
 | The two Vuza canons of ℤ/72 up to affine maps | Amiot 2016 p. 70 (also p. 67, a misprint there); Gazette 106 p. 10; complete lists for 72 and 108 by Fripertinger (Gazette p. 12) | proved: `isVuzaCanon_seventytwo`, `isVuzaCanon_seventytwo'`, `isVuzaCanon_seventytwo_rhythm'` |
-| Jedrzejewski's construction of Vuza canons on n = p₁p₂n₁n₂n₃ | Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4 (his own statement: R = (U + V' + {0}) ∪ (U' + V + {1..n₃−1}), a Vuza canon *provided R is not periodic*; proof "direct from Lemma 9 p. 3"); Amiot 2016 p. 69 (an operator garbled there); Gazette p. 11 (slightly different hypothesis) | stated (`JedrzejewskiTheorem12`, [`VuzaConstruction.lean`](../../MusicConjectures/VuzaConstruction.lean)); the 72 instance proved (`isVuzaCanon_jedrzejewski_seventyTwo`) |
+| Jedrzejewski's construction of Vuza canons on n = p₁p₂n₁n₂n₃ | Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4 (his own statement: R = (U + V' + {0}) ∪ (U' + V + {1..n₃−1}), a Vuza canon *provided R is not periodic*; proof "direct from Lemma 9 p. 3"); Amiot 2016 p. 69 (an operator garbled there); Gazette p. 11 (slightly different hypothesis) | stated (`JedrzejewskiTheorem12`, [`VuzaConstruction.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean)); the 72 instance proved (`isVuzaCanon_jedrzejewski_seventyTwo`) |
 | Every canon comes from the trivial canon or a Vuza canon by concatenation and duality | Amiot 2016, Prop 3.40 p. 72; Thm 3.41 (de Bruijn) | no |
 | λA ⊕ B = ℤ/n for λ invertible mod n (Tijdeman) | Gazette 106 p. 10, Lemma 4 | PaperLib (Tijdeman's dilation theorem, [`SubgroupReduction.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/SubgroupReduction.lean), [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)) |
 | Sands: A ⊕ B = ℤ/N with N = p^a q^b puts A or B in pℤ/N or qℤ/N | Kolountzakis–Matolcsi Thm 5.2 p. 11, crediting A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), doi:10.1017/S0013091500027747 (Thm 1 p. 19, Thm 2 p. 20; it does not list the good groups) | PaperLib `ZMod.sands_subgroup_of_two_primes` ([`Tijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean)) |
@@ -50,7 +50,7 @@ formal-conjectures (`FormalConjectures/Wikipedia/Fuglede.lean`, main at 28503fd)
 `ℝⁿ`: a bounded measurable `Ω` of positive volume is spectral (`isSpectral`: some `Λ` makes the
 exponentials `e^{2πi⟨λ, x⟩}` an orthogonal basis of `L²(Ω)`) iff it tiles by translation
 (`tilesByTranslation`), in `FormalConjecturesForMathlib/Analysis/Fourier/SpectralSets.lean`.
-Ours (`IsSpectral`, `FugledeOnClock` in `MusicConjectures/TilingCanons.lean`) is the finite,
+Ours (`IsSpectral`, `FugledeOnClock` in `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`) is the finite,
 cyclic analogue: `A ⊆ ℤ/n` with `|A|` frequencies pairwise orthogonal on `A` (on a finite set,
 `|A|` orthogonal characters are a basis, so no completeness clause is needed).
 
@@ -83,7 +83,7 @@ Jedrzejewski's canons on 108 and 120 pulses (instances only); the comparison abo
 
 ## Pulse cycles of `p^k q` pulses
 
-Lean: [`MusicConjectures/GoodClocks.lean`](../../MusicConjectures/GoodClocks.lean),
+Lean: [`KnownResultsPaperLib/Combinatorics/Additive/GoodClocks.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/GoodClocks.lean),
 `isGoodClock_prime_pow_mul_prime` (`IsGoodClock (p ^ k * q)` for distinct primes, `k ≥ 0`), with
 `isGoodClock_twelve`, `isGoodClock_twentyFour`, `isGoodClock_fortyEight`, `isGoodClock_eighteen`.
 This is item 2 of the next steps above. Item 3 (a Mathlib-only prime-power case) and item 1
@@ -202,7 +202,7 @@ corrects or adds to the notes above:
   `c Iₐ ⊕ a I_{bc} = ℤ/abc` when `a` is prime to `c`); Thm 11 p. 4 (`kS ⊕ I_k`, `kR` lift a Vuza
   canon of `ℤ/N` to `ℤ/kN` when `kN` is a Vuza order).
 
-Lean ([`MusicConjectures/VuzaConstruction.lean`](../../MusicConjectures/VuzaConstruction.lean)):
+Lean ([`KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean)):
 `jedrzejewskiRhythm`, `jedrzejewskiEntries` (his `S` and `R`), `JedrzejewskiTheorem12` (Thm 12 as
 stated, **stated, not proved**), `isVuzaCanon_jedrzejewski_seventyTwo` (the 72 instance, by
 `decide +kernel`). Next: prove the tiling half of Thm 12 from Lemma 9 for all parameters, then the

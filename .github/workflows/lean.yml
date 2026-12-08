@@ -12,6 +12,8 @@ on:
       - "MusicConjectures.lean"
       - "KnownResults/**"
       - "KnownResults.lean"
+      - "KnownResultsPaperLib/**"
+      - "KnownResultsPaperLib.lean"
       - "notes/drafts/**.lean"
       - "scripts/CheckAxioms.lean"
       - "lakefile.toml"
@@ -24,6 +26,8 @@ on:
       - "MusicConjectures.lean"
       - "KnownResults/**"
       - "KnownResults.lean"
+      - "KnownResultsPaperLib/**"
+      - "KnownResultsPaperLib.lean"
       - "notes/drafts/**.lean"
       - "scripts/CheckAxioms.lean"
       - "lakefile.toml"
@@ -53,9 +57,14 @@ jobs:
           df -h / /mnt
 
       # KnownResults is written to be offered to Tau Ceti: Mathlib and Tau Ceti only.
-      - name: KnownResults imports neither PaperLib nor MusicConjectures
+      - name: KnownResults imports neither PaperLib, KnownResultsPaperLib nor MusicConjectures
         run: |
-          if grep -rnE '^(public )?import (PaperLib|MusicConjectures)' KnownResults KnownResults.lean; then exit 1; fi
+          if grep -rnE '^(public )?import (PaperLib|KnownResultsPaperLib|MusicConjectures)' KnownResults KnownResults.lean; then exit 1; fi
+
+      # KnownResultsPaperLib holds known results built on PaperLib: never on our own problems.
+      - name: KnownResultsPaperLib does not import MusicConjectures
+        run: |
+          if grep -rnE '^(public )?import MusicConjectures' KnownResultsPaperLib KnownResultsPaperLib.lean; then exit 1; fi
 
       - name: Install elan
         run: |

@@ -38,7 +38,8 @@ them with their sources, their state and where each could go).
 Kept apart from `MusicConjectures` (the open problems and what is ours) by three rules:
 
 * a file here imports Mathlib and Tau Ceti only: never PaperLib (AI-written, and Tau Ceti cannot
-  depend on it), never `MusicConjectures`. `MusicConjectures` may import `KnownResults`;
+  depend on it), never `KnownResultsPaperLib` (known results built on PaperLib, the third
+  library), never `MusicConjectures`. Both of those may import `KnownResults`;
 * one result (or one small family) per file, in the folder of its field as Mathlib names it
   (`Quiver/`, `Combinatorics/`, `GroupTheory/`), with Mathlib's names and shapes;
 * the module docstring names the source with pages, and says what differs from the source's

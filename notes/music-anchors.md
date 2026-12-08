@@ -44,7 +44,7 @@ holds unchanged.
 
 ## Rhythmic tiling canons and Vuza's 72 (known results)
 
-Lean: `MusicConjectures/TilingCanons.lean`; sources: `notes/known/tiling-canons.md`.
+Lean: `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`; sources: `notes/known/tiling-canons.md`.
 
 **In music.**
 - *A rhythmic tiling canon* is one rhythm played by several voices, each entering later, so that
@@ -62,7 +62,7 @@ Lean: `MusicConjectures/TilingCanons.lean`; sources: `notes/known/tiling-canons.
   once, three whole steps in each of four places a half step and a tritone apart.
 
 - *Pulse cycles of `p^k · q` pulses have no Vuza canon* (`isGoodClock_prime_pow_mul_prime` in
-  `MusicConjectures/GoodClocks.lean`): on 12, 24, 48 or 96 pulses (`2^k · 3`), 18 or 54
+  `KnownResultsPaperLib/Combinatorics/Additive/GoodClocks.lean`): on 12, 24, 48 or 96 pulses (`2^k · 3`), 18 or 54
   (`3^k · 2`), 20 or 40 (`2^k · 5`), every rhythmic canon has a voice that repeats at a shorter
   period, so it is a smaller canon played again. A composer looking for a canon that never
   repeats within the cycle must leave these cycle lengths; 36 (`2² 3²`) is good too but not covered by

@@ -1,5 +1,5 @@
 name = "music-conjectures"
-defaultTargets = ["MusicConjectures", "KnownResults"]
+defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib"]
 
 [leanOptions]
 autoImplicit = false
@@ -23,9 +23,16 @@ rev = "v4.36.0"
 name = "MusicConjectures"
 
 # Known results missing from Lean, written to be offered to a library later: Mathlib and
-# Tau Ceti only, never PaperLib or MusicConjectures (KnownResults.lean, notes/known/README.md).
+# Tau Ceti only, never PaperLib, KnownResultsPaperLib or MusicConjectures (KnownResults.lean,
+# notes/known/README.md).
 [[lean_lib]]
 name = "KnownResults"
+
+# Known results missing from Lean whose proofs use PaperLib: Mathlib, Tau Ceti, PaperLib and
+# KnownResults, never MusicConjectures. A file moves to KnownResults once the PaperLib lemmas it
+# uses are in Tau Ceti or Mathlib (KnownResultsPaperLib.lean, notes/known/README.md).
+[[lean_lib]]
+name = "KnownResultsPaperLib"
 
 # The count of 3487 regions on hexagonal pads: kernel checks of about 20 minutes and up to
 # 18 GB per module, so out of the default target. Build it with `lake build TwelveHex`.

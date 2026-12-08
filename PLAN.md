@@ -50,7 +50,9 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
   in `MusicSpec`, and a figure in its theory guide.
 - Known results met on the way (a lemma of a paper, a theorem of music theory) that are not in
   Lean go in the second library, `KnownResults/`, on Mathlib and Tau Ceti only, so each can be
-  offered to a library later; the index, with sources and states, is `notes/known/README.md`
+  offered to a library later; those whose proofs use PaperLib go in the third library,
+  `KnownResultsPaperLib/`, until the PaperLib lemmas they use are upstream. The index, with
+  sources, states and the library of each, is `notes/known/README.md`
   (started with Serre's trees of representatives, for quivers and, the same day, for
   Tau Ceti's `SerreGraph`, `Serre/TreeOfReps/Lift.lean`; Lovász's leaf-exchange theorem for
   Mathlib's `Graph` proved there, `LeafExchange/Lovasz.lean`, and Broersma and Li's tree-like

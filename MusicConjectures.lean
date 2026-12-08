@@ -1,7 +1,6 @@
 import Mathlib.Data.ZMod.Basic
 import MusicConjectures.FundamentalDomains
 import MusicConjectures.NoteGrid
-import MusicConjectures.ChristoffelScales
 import MusicConjectures.DomainConverse
 import MusicConjectures.FoldedGraph
 import MusicConjectures.FoldedMatrixTree
@@ -50,9 +49,6 @@ import MusicConjectures.VoiceToursTwelve
 import MusicConjectures.VoiceToursTwelveFive
 import MusicConjectures.VoiceToursTokens
 import MusicConjectures.VoiceTurns
-import MusicConjectures.TilingCanons
-import MusicConjectures.GoodClocks
-import MusicConjectures.VuzaConstruction
 
 /-!
 # MusicConjectures

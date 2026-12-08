@@ -71,7 +71,7 @@ the cyclic group).
   it gives Vuza canons on 72, 108, 120, 144, 168, 180 and 200 pulses (with `n₃ ≥ 2`). Only the two
   instances are proved here, not the construction. Jedrzejewski's own statement (arXiv
   1304.6609v2, Thm 12 p. 4) is this one with the indices 1 and 2 exchanged:
-  `MusicConjectures.VuzaConstruction`. On 72 pulses it gives the rhythm
+  `KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction`. On 72 pulses it gives the rhythm
   `{0, 8, 16, 18, 26, 34}` with entries `{0, 1, 5, 6, 12, 25, 29, 36, 42, 48, 49, 53}`.
 * A Mathlib-only version of the 72-pulse canon is in `KnownResults`
   (`ZMod.exists_isComplement_aperiodic_seventyTwo`).

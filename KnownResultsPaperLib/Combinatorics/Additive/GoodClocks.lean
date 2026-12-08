@@ -1,12 +1,12 @@
-import MusicConjectures.TilingCanons
+import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 import PaperLib.Combinatorics.IntegerTiling.SubgroupReduction
 import PaperLib.Algebra.Polynomial.Multisection
 
 /-!
 # Pulse cycles of `p^k · q` pulses are good: no Vuza canon on 12, 24, 48 pulses
 
-A pulse cycle is *good* (`IsGoodClock`, in `MusicConjectures.TilingCanons`; the Lean names keep
-the word "clock") when every rhythmic tiling canon on it repeats, in its rhythm or in its entries,
+A pulse cycle is *good* (`IsGoodClock`, in
+`KnownResultsPaperLib.Combinatorics.Additive.TilingCanons`; the Lean names keep the word "clock") when every rhythmic tiling canon on it repeats, in its rhythm or in its entries,
 after fewer pulses than the cycle. This file proves it for a pulse cycle of `p^k · q` pulses, `p`
 and `q` distinct primes (`k ≥ 0`): the second case of the classification of the good cyclic
 groups, after `isGoodClock_prime_pow`.
