@@ -22,21 +22,29 @@ rhythm or the pattern of entries is a shorter canon repeated.
   Fourier Space*, Springer 2016, Thm 3.30 p. 69, and Amiot, Gazette des mathématiciens 106 (2005)
   p. 11. A. D. Sands, *On the
   factorisation of finite abelian groups*, Acta Math. Acad. Sci. Hungar. 8 (1957) 65–86,
-  doi:10.1007/BF02025232: p. 65 says the groups of type `(p^λ, q)` had been
-  shown good by de Bruijn (his reference [1], p. 259), and p. 73 gets them again from his
-  Thm 2 (p. 69: if one factor has a prime-power number of elements, one factor is periodic).
+  doi:10.1007/BF02025232: p. 65 says the groups of type `(p^λ, q)` had already been
+  shown good (footnote to de Bruijn, his reference [1], p. 259), and p. 73 gets them again from his
+  Thm 2 (p. 69: if one factor has a prime-power number of elements, one factor is periodic),
+  crediting the earlier proofs to Hajós, Rédei and de Bruijn. The same statement as Sands' Thm 2,
+  with its converse, is D. T. Vuza, Perspectives of New Music 29(2) (1991), Thm 2.1 p. 33 (proof
+  in part 4, 31(1) (1993), pp. 292–294).
 * **The proof here is ours**, built on four results already in Lean, and its case split is the one
   of Sands' proof of Thm 2 (pp. 71–73: whether `Φ_{p^k}` and `Φ_{p^k q}` divide the mask of the
   factor with `p^μ` elements):
-  - Sands for two primes (A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), Thm 1 p. 19):
-    in `A ⊕ B = ℤ/p^a q^b` with `0 ∈ A ∩ B`, one factor lies in `pℤ` or
-    `qℤ`. PaperLib's `ZMod.sands_subgroup_of_two_primes`.
+  - Sands for two primes (A. D. Sands, *On Keller's conjecture for certain cyclic groups*, Proc.
+    Edinburgh Math. Soc. 22 (1979) 17–21, Thm 4 p. 20, from Thm 3 p. 20: one of the two factors
+    does not generate the group; Coven–Meyerowitz, Lemma 2.4 p. 6, and Kolountzakis–Matolcsi,
+    J. Math. Music 3 (2009), Thm 5.2 p. 11, state it in the form used here): in `A ⊕ B = ℤ/p^a q^b` with `0 ∈ A ∩ B`, one factor lies in
+    `pℤ` or `qℤ`. PaperLib's `ZMod.sands_subgroup_of_two_primes`.
   - The subgroup reduction that PaperLib credits to Coven and Meyerowitz (J. Algebra 212
-    (1999)): if `A ⊆ pℤ/M`, the contraction of `A`
+    (1999), Lemma 2.5 pp. 6–7 of arXiv math/9802122): if `A ⊆ pℤ/M`, the contraction of `A`
     tiles `ℤ/(M/p)` with every slice of `B`. PaperLib's
     `ZMod.IsTiling.cosetSlice_of_subset_grid`.
-  - Tijdeman's dilation (Amiot, Gazette 106 p. 10, Lemma 4; Amiot 2016 Prop 3.32 p. 69): `qA ⊕ B`
-    still tiles when `q` is prime to `|A|`. PaperLib's `ZMod.IsTiling.dilateSetNat_left`.
+  - Tijdeman's dilation (Coven–Meyerowitz, Lemma 2.2 p. 6, citing R. Tijdeman 1995, Thm 1):
+    `qA ⊕ B` still tiles when `q` is prime to `|A|`. PaperLib's
+    `ZMod.IsTiling.dilateSetNat_left`. Here `q` divides `N`, so this general form is needed:
+    the case of `q` prime to `N` (Amiot, Gazette 106 p. 10, Lemma 4; Amiot 2016 Prop 3.32 p. 69;
+    Sands 1979, Thm 2 p. 20; Vuza 1991, Thm 2.3 p. 34) would not do.
   - Amiot 2016, Thm 3.28 p. 67 (`ZMod.vadd_finset_eq_self_iff_dft` in `KnownResults`) and
     PaperLib's bridge from the Fourier transform to cyclotomic factors
     (`ZMod.dft_setRealWeight_eq_zero_iff_cyclotomic_dvd`).
@@ -527,8 +535,8 @@ theorem isPeriodic_or_of_card_dvd (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) 
 
 /-- **Pulse cycles of `p^k · q` pulses are good** (`p ≠ q` primes, `k ≥ 0`): every rhythmic tiling
 canon on them repeats, in its rhythm or in its entries, so none is a Vuza canon. The case `p^α q`
-of the classification of good cyclic groups (Amiot 2016, Thm 3.30 p. 69; Sands 1957 p. 65 and
-p. 73, crediting de Bruijn); the proof is ours (module docstring). -/
+of the classification of good cyclic groups (Amiot 2016, Thm 3.30 p. 69; Sands 1957 p. 65,
+Thm 2 p. 69 and p. 73; Vuza 1991, Thm 2.1 p. 33); the proof is ours (module docstring). -/
 theorem isGoodClock_prime_pow_mul_prime (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (k : ℕ) :
     IsGoodClock (p ^ k * q) := by
   rcases k with _ | i

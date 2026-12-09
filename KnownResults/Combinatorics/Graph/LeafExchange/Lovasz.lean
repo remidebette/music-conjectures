@@ -31,9 +31,12 @@ connectivity. Then:
 * `Graph.lovaszLeafExchange`: `Graph.LovaszLeafExchange` holds.
 
 Sources: L. Lovász, *A homology theory for spanning trees of a graph*, Acta Math. Acad. Sci.
-Hungar. 30 (1977), 241-251, Theorem 2, p. 241, proof in §2, p. 243; for any two spanning trees and
-no chosen vertex, X. Li, V. Neumann-Lara, E. Rivera-Campo, *On a tree graph defined by a set of
-cycles*, Ars Combin. 75 (2005), 257-265.
+Hungar. 30 (1977), 241-251, Theorem 2, p. 241 (there an unpublished lemma of Bondy and Lovász),
+proof in §2, p. 243; for any two spanning trees and no chosen vertex, F. Harary, R. J. Mokken,
+M. J. Plantholt, IEEE Trans. Circuits Syst. 30 (1983), 429-432, Theorem 1, p. 429 (simple graphs),
+and X. Li, V. Neumann-Lara, E. Rivera-Campo, *Two approaches for the generalization of leaf edge
+exchange graphs on spanning trees to connected spanning k-edge subgraphs of a graph*, Ars Combin.
+75 (2005), 257-265 (multigraphs).
 
 Libraries used, statements read: Mathlib's `Graph` (`Graph.restrict`, `Graph.deleteEdges`,
 `Graph.deleteVerts`, `Graph.edgeCut`, `Graph.IsLink.isLink_iff_sym2_eq`); Tau Ceti's

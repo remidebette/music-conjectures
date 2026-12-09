@@ -24,7 +24,7 @@ disjoint, their supremum the graph). PaperLib is AI-written and only agent-revie
 definitions used here were read in this work. The cycles were found by `scripts/hamilton_tours.py`.
 
 That such a decomposition exists is known: a 6-regular connected Cayley graph of an abelian group
-with a generator of full order has one (M. Dean, "On Hamilton cycle decompositions of 6-regular
+with a generator of full order has one (M. Dean, "On Hamilton cycle decomposition of 6-regular
 circulant graphs", Graphs Combin. 22 (2006) 331–340, Main Theorem p. 331;
 `notes/problems/alspach-hamilton-decomposition-abelian-cayley.md`).
 Ours: this instance (the three rows) and the proof, by the kernel (`decide +kernel`, no

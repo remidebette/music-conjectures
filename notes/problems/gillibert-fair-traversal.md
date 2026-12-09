@@ -57,10 +57,14 @@ non-abelian group; the GP results are for other graphs).
 On a note clock of n notes, a triad *shape* is a major third t and a fifth f. Its graph: the n major
 and n minor triads, major r joined to minor r (P), to minor r + t (L) and to minor r + t − f (R),
 as in `scripts/backbite.py`; connected when gcd(n, t, f) = 1. On 12 notes with (4, 7) it is the
-"chicken-wire torus" of the 24 triads (J. Douthett and P. Steinbach, J. Music Theory 42 (1998)).
-As a group graph it is the Cayley graph of the dihedral group of order 2n by three
-reflections: the transpositions and inversions (T/I) act on triads keeping P, L and R (D. Fiore
-and R. Satyendra). Every connected cubic Cayley graph of a dihedral group by three
+"chicken-wire torus" of the 24 triads (J. Douthett and P. Steinbach, "Parsimonious graphs",
+J. Music Theory 42 (1998) 241–263, pp. 246–249). As a group graph it is the Cayley graph of the
+dihedral group of order 2n by three reflections: the transpositions and inversions (T/I) act on
+triads keeping P, L and R (A. S. Crans, T. M. Fiore and R. Satyendra, "Musical actions of
+dihedral groups", Amer. Math. Monthly 116 (2009) 479–495, Thm 6.1, p. 18 of arXiv:0711.1873, for
+12 notes). On 12 notes this Cayley-graph reading, and the Hamiltonicity it gives, is in
+G. Albini and M. P. Bernardi, "Hamiltonian graphs as harmonic tools", MCM 2017, LNCS 10527,
+p. 224. Every connected cubic Cayley graph of a dihedral group by three
 reflections is of this form, up to renaming (our remark: reflections x ↦ c − x with three values
 c; shift and scale so that one is 0).
 
@@ -77,8 +81,12 @@ and minor. A w-edge joins major r (ring r mod d) to minor r + c_w, which lies in
 majors r + c_w − c_y, that is ring r + δ with δ = c_w − c_y; and the ring's minors go by w to
 ring r − δ. Since gcd(δ, d) divides all three offset differences and n, it is 1: the rings form
 a cycle r, r + δ, r + 2δ, … through all d of them. (This is the "brick product" of B. Alspach and
-C.-Q. Zhang, Ars Combin. 28 (1989), pp. 106–107; they
-use it to build a Hamiltonian *cycle*, Thm 3.1, p. 105.)
+C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral groups", Ars Combin. 28 (1989)
+101–108, Def. 2.1 p. 102, used in the proof of their Thm 3.1, pp. 106–107; they use it to build a
+Hamiltonian *cycle*, Thm 3.1, p. 105. For the parsimonious triads of each note clock, the number
+and length of the rings of two moves are tabulated by R. Cohn, "Neo-Riemannian operations,
+parsimonious trichords, and their *Tonnetz* representations", J. Music Theory 41 (1997) 1–66,
+§3.3, Fig. 14, p. 30.)
 
 *The snake.* Start at a minor triad of some ring. Walk the ring all the way round except the
 last step back to the start: this ends at a ring neighbour of the start, a major triad, after
@@ -98,10 +106,13 @@ all three moves, so the mixture uses P, L and R equally. Average over the 2n lef
 an integer list. ∎
 
 *On 12 notes* (`uv run scripts/fair_traversal.py`): fixing P, the L/R ring is a single ring of all
-24 triads (Cm Ab Fm Db … by thirds and fifths: the LR chain, R. Cohn, J. Music Theory 41 (1997)),
+24 triads (Cm Ab Fm Db … by thirds and fifths: the LR chain, Cohn 1997, p. 36; called a
+Hamiltonian cycle of the chicken-wire torus by Douthett and Steinbach 1998, p. 249),
 so the P-snake is that chain with one step left out: P 0, L 12, R 11 times. Fixing L, the
-P/R rings are the three octatonic cycles of 8 triads; the snake uses L twice. Fixing R, the P/L
-rings are the four hexatonic cycles of 6 (Cohn); the snake uses R three times. The
+P/R rings are the three octatonic cycles of 8 triads (Cohn 1997, p. 35; Douthett and Steinbach
+1998, p. 249); the snake uses L twice. Fixing R, the P/L rings are the four hexatonic cycles of 6
+(R. Cohn, "Maximally smooth cycles, hexatonic systems, and the analysis of late-Romantic triadic
+progressions", Music Analysis 15 (1996) 9–40, §III, p. 18); the snake uses R three times. The
 script's list: 238 × (0, 12, 11), 238 × (0, 11, 12), 322 × (11, 2, 10), 322 × (10, 2, 11),
 2 × 391 × (10, 10, 3) (counts of P, L, R), times the 24 translations: 45 648 paths, each of the 36
 edges used 29 164 times (checked edge by edge).
@@ -127,7 +138,7 @@ edges used 29 164 times (checked edge by edge).
 
 The 120-vertex cubic Cayley graph G_20 of `scripts/backbite_stuck.py` (P. Wu and Q. Peng, Zenodo
 doi:10.5281/zenodo.24621623, 2026), where backbites get stuck,
-was a possible candidate against fairness (our work ofÐ26-12-04). It is not one: it has two
+was a possible candidate against fairness. It is not one: it has two
 edge classes, 60 swap edges and 120 others, so equal use needs 119/3 swaps per path, and snakes
 give Hamiltonian paths with 1 and with 60 swaps (`--wu-peng`, checked). Stuck backbites and
 fairness are unrelated here.
@@ -170,13 +181,25 @@ an isomorphism nobody formalised) except those composite note clocks where every
 one ring. Nothing in Mathlib, Tau Ceti, PaperLib or formal-conjectures.
 
 Earlier findings: nothing on fair or edge-balanced Hamiltonian families before
-Gillibert in the published literature; Alspach–Zhang (1989) prove a Hamiltonian cycle that can
+Gillibert in the published literature. The nearest notion: *balanced Gray codes*, Hamiltonian
+cycles of the hypercube that flip every coordinate (use every generator of the Cayley graph)
+equally often, or nearly (T. Mütze, "Combinatorial Gray codes, an updated survey",
+arXiv:2202.01280v4, §3.2, p. 12: Bakos around 1955, Wagner and West 1991, Bhat and Savage 1996;
+a property of one cycle, where fairness asks it of a mixture of paths). And S. Felsner, L. Kleist, T. Mütze and L. Sering ask for
+Gray codes of k-subsets using each transposition equally often (the survey's P21, p. 24). Alspach–Zhang (1989) prove a Hamiltonian cycle that can
 use all three generators (Cor 3.2, p. 107), not how often; B. Alspach, "Honeycomb toroidal
 graphs", Bull. ICA 91 (2021), arXiv:2007.05133, surveys their Hamiltonicity (all Hamiltonian, Thm
-4.1, p. 7). The closest classical structure is a *perfect 1-factorization* (every two colour classes
-form a Hamiltonian cycle: A. Kotzig, 1964; see C. Van Cleemput and C. T. Zamfirescu, JCTB 154
-(2022), arXiv:2008.03173, pp. 1–5); on the triad graphs it happens when
-all three offset differences are units mod n, never for even n.
+4.1, p. 7 of the arXiv version). The closest classical structure is a *perfect 1-factorization*
+(every two colour classes form a Hamiltonian cycle: A. Kotzig, "Hamilton graphs and Hamilton
+circuits", Theory of Graphs and its Applications, Smolenice 1963, Prague 1964, pp. 63–82; see
+A. Rosa, "Perfect 1-factorizations", Math. Slovaca 69 (2019) 479–496, pp. 479–480 and 484, and
+C. Van Cleemput and C. T. Zamfirescu, JCTB 154 (2022), arXiv:2008.03173, pp. 1–5); on the triad
+graphs it happens when all three offset differences are units mod n (then each two-move ring is a
+Hamiltonian cycle, as Alspach and Zhang note in the proof of Cor 3.2, p. 107). It never happens for
+even n: the triad graph is bipartite with 2n vertices, and a bipartite cubic graph with 2n
+vertices has a perfect 1-factorization only if n is odd (Kotzig's theorem, Rosa p. 484; A. Kotzig
+and J. Labelle, "Strongly Hamiltonian graphs", Utilitas Math. 14 (1978) 99–116, Thm 2 and its
+bipartite case, p. 104).
 
 ## Every dihedral Cayley graph (rotations allowed), towards Lean
 
@@ -275,19 +298,19 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    `fair_triad'` derives `fair_triad` from it (`triad_eq`: `triad c` is the graph of the set of
    offsets), without asking the three offsets to be distinct.
 
-4. **Done**: MusicConjectures/FairDihedral.lean, theorem air_dihedral: for
-   every S : Finset (DihedralGroup n) with Subgroup.closure S = ⊤, mulCayley S is fair, in
-   the site's shape (rotations allowed; the identity in S adds no edge). The three steps above:
-   KnownResults/Combinatorics/Polymatroid/GreedyVertices.lean (Edmonds' greedy vertices span
-   the base polytope, constructively); FairCayley.lean (the rank f is submodular);
-   FairCayleyPaths.lean and FairDihedralPaths.lean (nested coset paths, rotations first or
-   reflections first, with the greedy counts); FairCayleyAverage.lean (left translates, with
+4. **Done**: `MusicConjectures/FairDihedral.lean`, theorem `fair_dihedral`: for
+   every `S : Finset (DihedralGroup n)` with `Subgroup.closure S = ⊤`, `mulCayley S` is fair, in
+   the site's shape (rotations allowed; the identity in `S` adds no edge). The three steps above:
+   `KnownResults/Combinatorics/Polymatroid/GreedyVertices.lean` (Edmonds' greedy vertices span
+   the base polytope, constructively); `FairCayley.lean` (the rank f is submodular);
+   `FairCayleyPaths.lean` and `FairDihedralPaths.lean` (nested coset paths, rotations first or
+   reflections first, with the greedy counts); `FairCayleyAverage.lean` (left translates, with
    multiplicities, of coset paths through the whole group use every edge equally often:
-   air_of_cosetPaths, any finite group); FairDihedralMix.lean (λ and the inequalities);
-   FairDihedral.lean (P, Q, their polytopes, the convex hull to integer multiplicities).
-   FairDihedralMoves.lean: air_moves', air_moves again as a corollary, the graph of moves
-   being the Cayley graph of the reflections sr (−x) (movesIso). About 2900 lines; axioms
-   propext, Classical.choice, Quot.sound (#print axioms, scripts/CheckAxioms.lean).
+   `fair_of_cosetPaths`, any finite group); `FairDihedralMix.lean` (λ and the inequalities);
+   `FairDihedral.lean` (P, Q, their polytopes, the convex hull to integer multiplicities).
+   `FairDihedralMoves.lean`: `fair_moves'`, `fair_moves` again as a corollary, the graph of moves
+   being the Cayley graph of the reflections `sr (−x)` (`movesIso`). About 2900 lines; axioms
+   `propext`, `Classical.choice`, `Quot.sound` (`#print axioms`, `scripts/CheckAxioms.lean`).
 
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.

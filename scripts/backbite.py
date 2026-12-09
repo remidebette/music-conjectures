@@ -18,8 +18,7 @@ The graphs here are the folded graphs of `notes/problems/mo-92966.md`:
   3, 4 and 7: the hexagonal pads (each note has 6 neighbours).
 - `triads`: the 2n major and minor triads of a note clock of n notes with a given major third and
   fifth, two triads joined when they share two notes (the moves P, L and R; on 12 notes the
-  "chicken-wire torus" of Douthett and Steinbach, J. Music Theory 42 (1998), recalled, not
-  reread).
+  "chicken-wire torus" of Douthett and Steinbach, J. Music Theory 42 (1998)).
 
 A path is counted once, whatever the end it is read from.
 
@@ -38,8 +37,8 @@ an edge at an end, try each removal, keep the results that are Hamiltonian paths
 `--cycles`: a path whose two ends are neighbours is a Hamiltonian cycle with one edge left out,
 and backbites at the far end turn it round the cycle. Printed for the 24 triads and the 12 notes
 on square pads: the number of Hamiltonian cycles, and how many paths are 0, 1, 2, ... backbites
-away from such a closed path. The 62 cycles of the 24 triads agree with the count we know second
-hand (Boland and Hughston, as reported by our bibliography search; not read).
+away from such a closed path. The 62 cycles of the 24 triads agree with the count of G. Albini and
+S. Antonini (MCM 2009, CCIS 38, p. 5), found there by computer.
 
 Limits: plain enumeration, in Python; larger graphs go through `scripts/backbite_count.cpp`
 (the same count, checked against this one on four graphs). Nothing here is proved.

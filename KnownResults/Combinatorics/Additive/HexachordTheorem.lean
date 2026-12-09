@@ -33,6 +33,14 @@ pair for each unordered one); for the half octave it is half the count.
 The proof counts: the `x + b ∈ s` with `b` in `s` or not add up to `|s|` (translation is a
 bijection), and the `b ∉ s` with `x + b` in `s` or not add up to `|sᶜ|`.
 
+PaperLib (Google DeepMind's formal-papers, AI-written, not importable from `KnownResults`) has the
+same identity for every finite additive group, on its own count of differences:
+`Finset.addDiffCount_compl_self_add_two_mul_card` in
+[`PaperLib/Combinatorics/DifferenceSet/Supplementary.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/DifferenceSet/Supplementary.lean)
+(v4.36.0), stated for difference families. This file is the Mathlib-only version, on Mathlib's
+`addConvolution`; `KnownResultsPaperLib/Combinatorics/Additive/HexachordDiffCount.lean` shows that
+the two statements follow from each other.
+
 ## Sources
 
 * E. Amiot, *Music Through Fourier Space* (Springer, 2016),
@@ -41,27 +49,47 @@ bijection), and the `b ∉ s` with `x + b` in `s` or not add up to `|sᶜ|`.
   contents of the set and its complement differ by a constant) p. 41. Ours is Thm 2.27
   extended to every finite group and to `x = 0`.
 * J. Mandereau, D. Ghisi, E. Amiot, M. Andreatta, C. Agon, "Z-relation and homometry in musical
-  distributions", *J. Math. Music* 5 (2011),
+  distributions", *J. Math. Music* 5 (2011) 83-98,
   doi:[10.1080/17459737.2011.608819](https://doi.org/10.1080/17459737.2011.608819)
-  (HAL hal-00664776): Thm 7.2 p. 14 of the preprint, a generalised hexachord theorem on locally
-  compact unimodular groups through Patterson functions. Ours is its case of a finite group with the
-  counting measure and indicator functions.
+  (HAL hal-00664776; pages of the preprint): Lemma 7.1 and Thm 7.2 p. 14, for a group with a
+  finite Haar measure (compact, not necessarily commutative) and any integrable function `E` with
+  complement `1 - E`: the interval contents of `E` and `1 - E` differ by `μ(G) - 2 Re ∫ E`, and
+  agree exactly when `Re ∫ E = μ(G)/2`; Cor 7.3 p. 15 (the difference is a constant). Ours is
+  the case of a finite group, the counting measure and indicator functions.
 * M. Andreatta, C. Guichaoua, N. Juillet, *SIGMA* 20 (2024) 009,
   doi:[10.3842/SIGMA.2024.009](https://doi.org/10.3842/SIGMA.2024.009): history pp. 6-7,
-  Thms 2.2-2.4 p. 10, Example 4.3 p. 15 (any finite group satisfies their hypothesis, so their
-  Thm 2.4 gives the statement above for every finite group).
-* D. Lewin, *J. Music Theory* 4 (1960), [jstor 843053](https://www.jstor.org/stable/843053):
-  the complement form. His 1959 paper, *J. Music Theory* 3, 298-301,
+  Thms 2.2-2.4 pp. 10-11, Example 4.3 pp. 15-16 (a finite group with its uniform measure and
+  `f(x, y) = x · y` satisfies their hypothesis, so their Thm 2.4 gives the half-size case,
+  `addConvolution_neg_compl_eq`, for every finite group; their theorems are about halves only).
+* A. L. Patterson, "Ambiguities in the X-ray analysis of crystal structures", *Phys. Rev.* 65
+  (1944) 195-201, doi:[10.1103/PhysRev.65.195](https://doi.org/10.1103/PhysRev.65.195): p. 198,
+  for `r` of the `n` points of a cycle (`ℤ/n`), the complements of two homometric sets are
+  homometric, and for `n` even and `r = n/2` a set is congruent or homometric to its complement;
+  stated with the proofs left for later. M. J. Buerger, "Proofs and generalizations of
+  Patterson's theorems on homometric complementary sets", *Z. Kristallogr.* 143 (1976) 79-98,
+  doi:[10.1524/zkri.1976.143.jg.79](https://doi.org/10.1524/zkri.1976.143.jg.79): proofs in
+  every dimension, Theorem (i) p. 89, Theorem (ii) p. 92 (by exchanging points of the set with
+  points of its complement, pp. 89-92).
+* E. Regener, "On Allen Forte's theory of chords", *Perspectives of New Music* 13 (1974) 191-212,
+  [jstor 832374](https://www.jstor.org/stable/832374): on 12 notes, the complement has `12 - 2p`
+  more of every directed interval, p. 202; the proof pp. 203-204, through the number of common
+  notes of two sets and of their complements (`12 - |A| - |B|` plus that of the sets).
+* H. J. Wilcox, "Group tables and the generalized hexachord theorem", *Perspectives of New Music*
+  21 (1982/83) 535-539, [jstor 832891](https://www.jstor.org/stable/832891): on 12 notes, through
+  the table of differences of a twelve-tone row, pp. 536-538: every row of a group table holds each
+  element once (his Theorem 1, p. 537), so an interval found `n` times among the `k` notes of a
+  chord is found `n + 12 - 2k` times among the others (p. 538); the same for two chords and their
+  complements, and a result of Lewin 1960, pp. 538-539.
+* D. Lewin, "The intervallic content of a collection of notes, intervallic relations between a
+  collection of notes and its complement: an application to Schoenberg's hexachordal pieces",
+  *J. Music Theory* 4 (1960) 98-101, [jstor 843053](https://www.jstor.org/stable/843053): the
+  complement form on 12 notes. His 1959 paper, *J. Music Theory* 3, 298-301,
   [jstor 842856](https://www.jstor.org/stable/842856), defines the interval function between two
   sets and is about recovering one set from it, not about complements (`ZModHexachord.lean`).
-* R. Wilcox, "Group tables and the generalized hexachord theorem", *Perspectives of New Music*
-  21 (1982/83) 535-539, [jstor 832891](https://www.jstor.org/stable/832891): a counting proof for
-  finite groups.
-* A. L. Patterson, *Phys. Rev.* 65 (1944) 195-201,
-  doi:[10.1103/PhysRev.65.195](https://doi.org/10.1103/PhysRev.65.195): the same complement
-  theorem for homometric sets in crystallography (Mandereau et al.).
 
-The counting proof here is our own.
+The count in the proof below is Wilcox's (pp. 537-538) and Regener's (p. 203): the elements that
+`x` takes into `s` split into those from `s` and those from its complement. Written here for every
+finite group, not only `ℤ/12`.
 -/
 
 open scoped Pointwise
@@ -97,7 +125,8 @@ theorem card_filter_add_mem (s : Finset G) (x : G) :
   ext b
   simp [mem_neg_vadd_finset_iff]
 
-/-- **The complement theorem** (Lewin 1960; Amiot 2016, Thm 2.27 p. 41, for `ℤ_n`), for every
+/-- **The complement theorem** (Regener 1974, p. 204, and Wilcox, p. 538, on 12 notes; Amiot 2016,
+Thm 2.27 p. 41, for `ℤ_n`; Mandereau et al., Lemma 7.1 p. 14, for compact groups), for every
 finite group: the interval functions of a set and of its complement differ by
 `|G| - 2 |s|`, at every `x`. Written without subtraction. -/
 theorem addConvolution_neg_compl_add (s : Finset G) (x : G) :

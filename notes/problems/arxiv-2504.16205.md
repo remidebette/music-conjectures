@@ -3,15 +3,17 @@
 | | |
 |---|---|
 | Id on Left to Solve | `arxiv-2504.16205` (nothing taken, nothing sent) |
-| Source | S. Bonvicini, T. Pisanski and A. Žitnik, arXiv:2504.16205, Conjecture 1 p. 2 |
+| Source | S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", arXiv:2504.16205 (v3), Conjecture 1 p. 2 |
 | Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/FairClock.lean`, `triad`) |
 | State here | proved in Lean for every triad graph with two moves differing by a unit of the note clock (`triad_isHamiltonian`); counts to 16 notes computed, not proved |
 
 ## The question (our words)
 
-A **bicirculant** is a graph with a rotation that has exactly two orbits of the same size. The
-conjecture, as reported: every connected bicirculant is Hamiltonian, except the single edge and
-the generalized Petersen graphs GP(m, 2) with m ≡ 5 (mod 6), which are known not to be.
+A **bicirculant** is a regular graph with a rotation that has exactly two orbits of the same
+size. The conjecture: every connected bicirculant is Hamiltonian, except the single edge and the
+generalized Petersen graphs GP(m, 2) with m ≡ 5 (mod 6), which are known not to be (B. Alspach,
+1983, as the paper recalls, p. 2). The paper proves it for the quartic bicirculants with two
+edges from each vertex to the other orbit, the generalized rose window graphs (Thm 1.1, p. 2).
 
 ## In music (our reading)
 
@@ -28,10 +30,24 @@ progression through every major and minor triad once that comes back to its firs
   r ↦ c − r generate them), and B. Alspach and C.-Q. Zhang (Ars Combin. 28 (1989), Theorem 3.1
   p. 105) proved every cubic Cayley graph of
   a dihedral group Hamiltonian. So every connected triad graph is Hamiltonian; the conjecture is
-  about bicirculants in general, which these do not exhaust.
+  about bicirculants in general, which these do not exhaust. The paper itself says so (p. 2):
+  cubic bicirculants with all three edges between the orbits are the cyclic Haar graphs, a class
+  of Cayley graphs of dihedral groups, done by Alspach and Zhang, so that all connected cubic
+  bicirculants are covered; it also recalls that whether every Cayley graph of a dihedral group
+  is Hamiltonian is not known.
+- Stronger, for even note clocks: a connected Cayley graph of valency at least 3 on a
+  generalized dihedral group whose order is divisible by 4 is Hamilton-laceable when bipartite
+  (B. Alspach, C. C. Chen and M. Dean, "Hamilton paths in Cayley graphs on generalized dihedral
+  groups", Ars Math. Contemp. 3 (2010) 29–47, Thm 1.8, p. 31). The triad graphs are bipartite
+  (majors, minors), so for n even every major triad is joined to every minor triad by a
+  Hamiltonian path. For n odd that theorem does not apply; whether every honeycomb toroidal
+  graph is Hamilton-laceable is B. Alspach's Research Problem 1 ("Honeycomb toroidal graphs",
+  Bull. ICA 91 (2021), p. 8 of arXiv:2007.05133).
 - PaperLib (v4.36.0): `GeneralizedPetersen/Basic.lean` defines the generalized
   Petersen graphs, with nothing on Hamiltonian cycles (not used); `CayleyHamiltonian.lean` covers
-  Cayley graphs of **abelian** groups (Marušič), not dihedral ones, so it does not give the triad
+  Cayley graphs of **abelian** groups (a classical result, shown independently by several
+  authors: D. Witte and J. A. Gallian, Discrete Math. 51 (1984), p. 295; PaperLib names it after
+  Marušič), not dihedral ones, so it does not give the triad
   graphs a cycle; its translations and connectedness criterion are used for them (below).
 
 ## Proved here (Lean, `MusicConjectures/TriadCycles.lean`)
@@ -42,7 +58,8 @@ progression through every major and minor triad once that comes back to its firs
   `MusicConjectures/FairClock.lean` when it is a single ring, closed by the move it started with.
 - **`plr_isHamiltonian`**: the 24 triads under P, L, R (L and R differ by 5, a unit mod 12): the
   alternation L, R, L, R, ... is the cycle of fifths read on the triads.
-- The number of Hamiltonian cycles there, **62**, is proved too
+- The number of Hamiltonian cycles there, **62** (the number G. Albini and S. Antonini found by
+  computer, MCM 2009, CCIS 38, §3 p. 5), is proved too
   (`MusicConjectures/BackbiteCycles.lean`, `card_hamCycles_plr`, cycles as edge sets).
 - **Cayley graphs**: every triad graph is Mathlib's `mulCayley` of `DihedralGroup n`
   by the three reflections `sr (c i)` (`triadIso`), so vertex-transitive
@@ -83,10 +100,11 @@ connected simple graphs. Cycles counted once, whatever their start and direction
 
 - The 30-note case in Lean by one checked cycle (a `decide` on 60 vertices, cheap), then the
   general case without a unit difference, which is Alspach–Zhang's argument (long).
-- The counts as a sequence (2 n triads, n notes): whether they are in the literature or the OEIS.
+- The counts as a sequence (2 n triads, n notes): whether they are in the literature or the OEIS
+  (the 62 at 12 notes is, above).
 
 ## Not verified
 
-The conjecture, its exceptions and Alspach–Zhang's theorem; the site's page and
+The site's page and
 Lean statement; the counts (one program, checked only at 12 notes, offsets 0 1 4, by the Lean
-count of 62).
+count of 62, which is also Albini and Antonini's).

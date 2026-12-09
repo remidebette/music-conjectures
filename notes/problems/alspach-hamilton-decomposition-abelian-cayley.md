@@ -11,8 +11,10 @@ Take a finite group where the order of adding does not matter (the notes of a no
 product of note clocks) and a set of 2k steps closed under going backwards, so that every element has
 2k neighbours. If the graph is connected, can its edges always be shared out among k closed
 tours, each visiting every element once? This is B. Alspach's conjecture (Research problem 59,
-Discrete Math. 50 (1984)). Known for 4 neighbours (J.-C. Bermond, O. Favaron and M. Maheo,
-J. Combin. Theory Ser. B 46 (1989) 142-153). The brief also names J. Erde, F. Lehner and M. Pitz
+Discrete Math. 50 (1984) 115; also Unsolved problem 4.5, Ann. Discrete Math. 27 (1985) 464, as
+cited by Bryant and Dean, refs. [1], [2]). Known for 4 neighbours (J.-C. Bermond, O. Favaron and
+M. Maheo, "Hamiltonian decomposition of Cayley graphs of degree 4", J. Combin. Theory Ser. B 46
+(1989) 142-153, abstract p. 142). The brief also names J. Erde, F. Lehner and M. Pitz
 (arXiv:1709.09463) and J. Erde and F. Lehner (arXiv:2006.09759), on infinite analogues.
 
 On the site: the Lean statement asks, for a finite abelian group, a symmetric set
@@ -31,12 +33,17 @@ theorem, not formalized) and the open case of 6 and more. Not checked by us. Our
   [doi](https://doi.org/10.1016/j.jctb.2015.05.007), arXiv:1408.5211, pp. 2-3: settled up to 5
   neighbours; many cases of 6 (M. Dean 2006, 2007; Westlund 2012, 2014; Westlund, Liu and
   Kreher 2009); groups of order p and p². Their main result: without commutativity it fails,
-  for infinitely many Cayley graphs with 6 neighbours. They also report a check
-  of all connected vertex-transitive graphs up to 31 vertices.
-- M. Dean, J. Combin. Des. 15 (2007), [doi](https://doi.org/10.1002/jcd.20118):
-  every connected circulant with 6 neighbours on an **odd** number of vertices. Not our 12.
+  for infinitely many Cayley graphs with 6 neighbours. They also report S. Wagon's check, which
+  they repeated, that every connected vertex-transitive graph up to 31 vertices has a Hamilton
+  decomposition except the line graphs of the Petersen and Coxeter graphs (p. 2).
+- M. Dean, "Hamilton cycle decomposition of 6-regular circulants of odd order", J. Combin.
+  Des. 15 (2007) 91-97, [doi](https://doi.org/10.1002/jcd.20118), abstract p. 91: every connected
+  circulant with 6 neighbours on an **odd** number of vertices; extended to every abelian group
+  of odd order by E. E. Westlund, J. Liu and D. L. Kreher, Discrete Math. 309 (2009) 5106-5110.
+  Not our 12.
 - **Our graph is covered, twice**:
-  - M. Dean, Graphs Combin. 22 (2006) 331-340,
+  - M. Dean, "On Hamilton cycle decomposition of 6-regular circulant graphs", Graphs Combin. 22
+    (2006) 331-340,
     [doi](https://doi.org/10.1007/s00373-006-0657-0), Main Theorem p. 331: a Cayley graph of an
     abelian group with 6 neighbours has a Hamiltonian decomposition as soon as one step goes
     round the whole group. On 12 notes the fourth (5) does.

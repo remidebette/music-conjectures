@@ -26,7 +26,7 @@ colours before all rotation colours (G5's parity argument; asserted below). Othe
 fail (example: reflection 0, rotation n/2, reflection 1, for n = 6 or 8).
 
 **Polymatroid.** f is normalised, monotone and submodular (1/a + 1/b ≤ 1/|⟨A∪B⟩| + 1/|⟨A∩B⟩|
-for subgroups, ours on paper). By Edmonds (1970, recalled), every point of its base polytope
+for subgroups, ours on paper). By Edmonds (1970; see `KnownResults/Combinatorics/Polymatroid/GreedyVertices.lean`), every point of its base polytope
 B(f) = {y ≥ 0 : y(A) ≤ f(A), y(E) = f(E)} is a convex combination of greedy vertices. The
 script uses a constructive form (ours, standard idea): from a greedy vertex v, go through the
 point y to the boundary z = v + t(y − v) of B(f); z lies on a face y(A0) = f(A0), which is

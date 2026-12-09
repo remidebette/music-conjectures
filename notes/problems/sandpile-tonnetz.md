@@ -19,10 +19,11 @@ A **sandpile** (or critical, or Jacobian) group belongs to a connected graph: pu
 chips on the vertices, total zero; a vertex with as many chips as it has neighbours may fire one
 chip along each edge; two configurations are the same when firings turn one into the other. The
 group is finite, and its order is the number of spanning trees of the graph (N. Biggs,
-*Chip-firing and the critical group of a graph*, J. Algebraic Combin. 9 (1999) 25–45, Thm 4.2
-p. 31). Its structure is the diagonal of the Smith normal form of
-the Laplacian with one row and column deleted (S. Corry, D. Perkinson, *Divisors and Sandpiles*,
-AMS 2018, Thm 2.33 p. 44).
+*Chip-firing and the critical group of a graph*, J. Algebraic Combin. 9 (1999) 25–45, Thm 7.3
+p. 38; the group of critical configurations as `Ker σ / Im Q`, Thm 4.2 p. 31). Its structure is
+the diagonal of the Smith normal form of the Laplacian with one row and column deleted
+(S. Corry, D. Perkinson, *Divisors and Sandpiles*, AMS 2018, Thm 2.33 p. 35; pages of the
+authors' draft).
 
 Our question: **what is that group for the Tonnetz?** Two graphs are meant by "the Tonnetz":
 
@@ -127,11 +128,12 @@ of statement is Berget–Manion–Maxwell–Potechin–Reiner's Cor. 1.4 for lin
 
 ## Bibliography
 
-* N. Biggs, J. Algebraic Combin. 9 (1999) 25–45: Thm 3.8 p. 31, **Thm 4.2 p. 31** (critical ≅
-  Ker/Im of the Laplacian), Thm 7.3 p. 38.
-* S. Corry, D. Perkinson, *Divisors and Sandpiles* (AMS 2018): **Thm 2.33 p. 44** (Smith normal
-  form), Prop. 2.37 p. 47, Problem 2.7 p. 49 (`Jac(C_n) ≅ Z/n`), matrix-tree Thm 9.3 p. 175,
-  Cor. 9.7 p. 181.
+* N. Biggs, J. Algebraic Combin. 9 (1999) 25–45: Thm 3.8 p. 31, **Thm 4.2 p. 31** (critical
+  configurations ↔ Ker/Im of the Laplacian), Thm 6.2 p. 36, **Thm 7.3 p. 38** (the order is the
+  number of spanning trees).
+* S. Corry, D. Perkinson, *Divisors and Sandpiles* (AMS 2018; pages of the authors' draft):
+  **Thm 2.33 p. 35** (Smith normal form), Prop. 2.37 p. 38, Problem 2.7 p. 40 (`Jac(C_n)`, the
+  cycle), matrix-tree Thm 9.3 p. 166, Cor. 9.7 p. 172.
 
 Found by a web search for this problem:
 
@@ -141,22 +143,29 @@ Found by a web search for this problem:
   `Jac(C_n(s_1,…,s_k))` is the torsion of the cokernel of `A^n − I` for a companion matrix `A` of
   size `2s_k`, and for `C_n(1,2)` it is `Z/(n,F_n) ⊕ Z/F_n ⊕ Z/[n,F_n]` (three factors, Fibonacci);
   `C_n(1,3)` has five, two of them explicit. **This is the method for our note graphs** (they are
-  circulant), and it bounds the number of invariant factors, which matches our tables.
+  circulant), and it bounds the number of invariant factors, which matches our tables. Its
+  Thm 5 and Cor. 4 p. 448 give the group of the Möbius ladder `C_{2n}(1, n)`, which for odd `n`
+  is one of our triad graphs (offsets `0, 1, −1`; see "The literature" below).
 * A. D. Mednykh, I. A. Mednykh, *Cyclic coverings of graphs…*, Russian Math. Surveys 78(3) (2023)
   501–548, doi [10.4213/rm10098e](https://doi.org/10.4213/rm10098e) — a free
   English PDF is linked from
   <https://www.mathnet.ru/php/archive.phtml?jrnid=rm&option_lang=eng&paperid=10098&wshow=paper>.
-  95 references, promises structure results for these Jacobians.
+  95 references. Thm 11.1 p. 537 (circulants of even degree, below), Example 11.3 p. 538 (the
+  Möbius ladder, as in the Doklady note).
 * A. Berget, A. Manion, M. Maxwell, A. Potechin, V. Reiner, *The critical group of a line graph*,
   Ann. Comb. 16 (2012) 449–488, doi
   [10.1007/s00026-012-0141-x](https://doi.org/10.1007/s00026-012-0141-x), preprint
   <https://arxiv.org/abs/0904.1246>. Their **Cor. 1.4** is our
-  pattern 3 for line graphs: the invariant factors of `K(line G)` are those of `K(G)` multiplied
-  by `2d`, except the last one or two. Sachs' and Cvetković's tree identities quoted there are the
-  published relatives of our pattern 1.
+  pattern 3 for line graphs: for a simple, connected, `d`-regular, **non-bipartite** `G`
+  (`d ≥ 3`), the invariant factors of `K(line G)` are those of `K(G)` multiplied by `2d`, except
+  the last one or two (restated as Corollary 7 p. 5 of Machacek's thesis, below). The tree
+  identity of Cvetković, Doob and Sachs, `κ(line G) = d^(β−2) 2^β κ(G)` for `d`-regular `G`
+  (Machacek, Theorem 4 p. 4), is the published relative of our pattern 1. The line graph is the
+  two-move graph of the subdivision `sd G` on its edge side, so this is the case of a bipartite
+  graph with degrees `d` and `2` of our comparison, which needs equal degrees `k` on both sides.
 * V. Reiner, D. Tseng, *Critical groups of covering, voltage and signed graphs*, Discrete Math.
   318 (2014) 10–40, doi [10.1016/j.disc.2013.11.008](https://doi.org/10.1016/j.disc.2013.11.008),
-  preprint <https://arxiv.org/abs/1301.2977>:
+  preprint <https://arxiv.org/abs/1301.2977> (pages of arXiv v3):
   Thm 1.1 p. 3 (a voltage cover by `H` gives an exact sequence
   `0 → K(G_φ) → K(G~) → K(G) → 0`, split on the `p`-part for `p ∤ |H|`, and
   `|K(G~)| = |K(G_φ)| · |K(G)|`), Thm 1.2 p. 3 (a double cover is a signed graph, split on every
@@ -165,16 +174,28 @@ Found by a web search for this problem:
   triad graph is not" above. It would apply to a genuine double cover of the note graph, which is
   a different, six-regular graph.
 * J. Machacek, *The critical group of a line graph: the bipartite case* (honours thesis,
-  Minnesota), <https://www-users.cse.umn.edu/~reiner/HonorsTheses/Machacek_thesis.pdf>.
-  Possibly the closest published form of pattern 1.
+  University of Minnesota, 2011), <https://www-users.cse.umn.edu/~reiner/HonorsTheses/Machacek_thesis.pdf>.
+  It compares a regular bipartite `G` with its line graph, not with a two-move graph, and has no
+  form of pattern 1. Bearing on us: Prop. 20 p. 11 (for a connected simple `d`-regular bipartite
+  `G`, `K(G)` maps onto `Z/d`: for the triads, a quotient `Z/3` always), and Conjecture 17 p. 11
+  (the group of the Möbius ladder `C_{2m}(1, m)`, `m` odd, whose 3-part is `Z/3^c ⊕ Z/3^c ⊕
+  Z/3^(c+1)` with `3^c` the 3-part of `m`), proved by Mednykh and Mednykh (Doklady 2016, Cor. 4
+  p. 448, which cites the thesis). That Möbius ladder is the triad graph of `m` notes with offsets
+  `0, 1, −1`: see "The literature" below.
 * A. Dartois, F. Fiorenzi, P. Francini, *Sandpile group on the graph `D_n` of the dihedral group*,
   European J. Combin. 24 (2003) 815–824, doi
-  [10.1016/S0195-6698(03)00104-5](https://doi.org/10.1016/S0195-6698(03)00104-5). Their `D_n` is the prism, a dihedral Cayley graph with two reflections and a
-  rotation, not our three reflections.
+  [10.1016/S0195-6698(03)00104-5](https://doi.org/10.1016/S0195-6698(03)00104-5). Their `D_n` is
+  the Cayley graph of the dihedral group by a rotation, its inverse and one reflection (p. 816):
+  the prism `C_n × K_2`. They give its Smith normal form for every `n` (§3, pp. 818–821: two or
+  three invariant factors, never cyclic). For even `n` the prism is also one of our triad graphs,
+  the one of offsets `0, 1, −1` (see "The literature" below), so their result is the triads'
+  group for that shape.
 * D. Lorenzini, *Smith normal form and Laplacians*, J. Combin. Theory Ser. B 98 (2008), doi
-  [10.1016/j.jctb.2008.02.002](https://doi.org/10.1016/j.jctb.2008.02.002). The general
-  reference on the Smith normal form of Laplacians, the way `scripts/sandpile.py` computes every
-  group here.
+  [10.1016/j.jctb.2008.02.002](https://doi.org/10.1016/j.jctb.2008.02.002), 98(6) 1271–1300. The
+  general reference on the Smith normal form of Laplacians, the way `scripts/sandpile.py`
+  computes every group here: Prop. 2.6 p. 1276 (the group is killed by the product of the
+  distinct nonzero eigenvalues), Remark 2.7 p. 1277 (`K(K_{a,a}) = (Z/a)^(2a−4) × Z/a²`), and
+  Prop. 3.6 p. 1285, which compares `coker(M g(M))` with `coker M × coker g(M)` (see §7 below).
 * I. Estélyi, J. Karabáš, A. Mednykh, R. Nedela, *The Jacobian of a graph and graph
   automorphisms*, <https://arxiv.org/abs/2206.01469> (pages of arXiv v5):
   Thm 4.3 p. 10, Cor. 4.5 and 4.6 p. 11, Lemma 2.6
@@ -261,9 +282,10 @@ invariant-factor relation between a bipartite graph and its two-move graph.
 1. Done: Reiner–Tseng's covering theory does not
    cover our pair (the counter-check is above), and Mednykh–Mednykh's Thm 11.1 p. 537 gives the
    note graph's group as the torsion of the cokernel of `A^12 − I` for a 10 × 10 companion matrix,
-   which is the way to a closed form for every note clock. Still to compare: Machacek's thesis,
-   Dartois–Fiorenzi–Francini (whether their method reaches three reflections), Lorenzini, and
-   Yang–Xian (arXiv 2601.12899) for the triad side (bicirculants).
+   which is the way to a closed form for every note clock. Machacek's thesis,
+   Dartois–Fiorenzi–Francini, Lorenzini and Yang–Xian are now compared (§7 of "The factor
+   three"): none states patterns 2 or 3; the triad groups for offsets in progression are
+   published, and Lorenzini's Prop. 3.6 gives pattern 2 at the primes not dividing `2k`.
 2. Write pattern 1 in Lean. The honest route is Kirchhoff plus the eigenvalue argument, which
    needs the undirected matrix-tree theorem (PaperLib has it for multigraphs: used already in
    `MusicConjectures/FoldedMatrixTree.lean`) and a determinant identity for the block matrix.
@@ -280,6 +302,8 @@ Status in one line each (details below; "ours" means no source was found for it)
 * **Pattern 2 is proved, in Lean**, for every note clock and shape, and more generally for every
   `k`-regular bipartite graph with `k` in place of 3 (ours): `sameAwayFromThree` and
   `natCard_criticalGroup_nsmul_eq` in [`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean).
+  At the primes not dividing `2k` (for the triads: `p ≥ 5`) it also follows from a published
+  proposition of Lorenzini applied to `lapTriad_mul` (§7); the prime 2 is ours.
 * **Pattern 3 is proved on paper** (ours) for every note clock whose size `n` is not divisible by 27,
   and, with a finite exact computation added, for every note clock whose size is not divisible by
   `3^6 = 729`. In Lean it is stated only (`OneFactorTripled`: the notes' group is a subgroup of
@@ -375,8 +399,8 @@ multigraph). Checked numerically on `(n, t, f) = (18, 1, 5), (36, 1, 5), (45, 1,
 ### 4. The hard case
 
 * **`a = 1`** (`3 ‖ n`): the quotient is `K_{3,3}` against `K_3` with every edge tripled. By the
-  script, `K(K_{3,3}) = Z/3 × Z/3 × Z/9` (the known `K(K_{m,n})`, Lorenzini) and the
-  tripled `K_3` gives `Z/3 × Z/9`: one box more.
+  script, `K(K_{3,3}) = Z/3 × Z/3 × Z/9` (as D. Lorenzini, JCTB 98 (2008), Remark 2.7 p. 1277,
+  gives for `K_{a,a}`) and the tripled `K_3` gives `Z/3 × Z/9`: one box more.
 * **Offsets in arithmetic progression modulo `3^a`** (any `a ≥ 2`; up to a translation and a
   unit, offsets `−1, 0, 1`): then `b = y⁻¹ + 1 + y` is its own image under `*`, and over `ℤ₃` (where
   2 is a unit) the matrix becomes `diag(3 − b, 3 + b)`, with `3 − b = −y⁻¹(y − 1)²` and
@@ -391,6 +415,15 @@ multigraph). Checked numerically on `(n, t, f) = (18, 1, 5), (36, 1, 5), (45, 1,
   `(y − 1) r = Σ yⁱ − 3^a y`, and `r(u)` has valuation `2a − 1` in `√3`), which rules out the
   second. **The notes: `(a + 1, a, a − 1)`**: one box less. On 9 notes all three kinds of hard
   offsets are progressions, so **pattern 3 is proved for every note clock with `27 ∤ n`.**
+  *Published for the triad side*: with offsets `−1, 0, 1` on `3^a` notes the triad graph is the
+  Möbius ladder `C_{2·3^a}(1, 3^a)` (major triad `g` ↦ the even vertex congruent to `g`, minor
+  triad `h` ↦ the odd one: checked on 5 to 29 notes, and on even note clocks the same offsets give
+  the prism). Its group is A. D. Mednykh, I. A. Mednykh, Doklady Math. 94 (2016), Cor. 4 p. 448
+  (also their Russian Math. Surveys survey, 2023, Example 11.3 p. 538), whose 3-part, stated
+  there, is `Z/3^a ⊕ Z/3^a ⊕ Z/3^(a+1)`: our `(a + 1, a, a)`, conjectured earlier by Machacek
+  (thesis, 2011, Conjecture 17 p. 11). So the triads' half of this bullet is known, by Chebyshev
+  polynomials; the 3-adic computation above is a second proof of its 3-part, and the notes'
+  half `(a + 1, a, a − 1)` (a multigraph `C_n(1, 1, 2)`, not covered by those papers) is ours.
 * **The rest** (`a ≥ 3`, offsets not a progression modulo `3^a`): **Conjecture H** (ours): for
   every `a ≥ 1` and offsets `0, t, t'` with `t ≡ 1`, `t' ≡ 2 (mod 3)`, the 3-parts on `3^a` notes
   are `(a + 1, a, a)` for the triads and `(a + 1, a, a − 1)` for the notes. `--hard A` checks
@@ -417,6 +450,16 @@ inversion matrix, `BJ` symmetric). Then
   folded graph's Laplacian and signless Laplacian**.
 
 So pattern 3 compares `coker(L) ⊕ coker(6 − L)` with `coker(L(6 − L))` for `L = 3 − BJ`, 3-adically.
+Away from 2 and 3 that comparison is published: D. Lorenzini, JCTB 98 (2008), Prop. 3.6 p. 1285,
+says that the natural map from the torsion of `coker(M g(M))` to that of `coker M × coker g(M)`
+has a kernel killed by `g(0)` and is an isomorphism on the parts prime to `g(0)` (stated for `g`
+coming from a factor of the characteristic polynomial of `M`; the proof uses only `g(0) ≠ 0`).
+With `g(x) = 6 − x` and the splitting above this gives pattern 2 for `p ≥ 5`; applied directly
+to `M = L_G` and `g(x) = 2k − x` (where `M g(M)` is the block diagonal of `lapTriad_mul`, and
+`2k − L_G` has the same cokernel as `L_G` for bipartite `G`) it gives `K(H) × K(H') ≅ K(G) × K(G)`
+away from the primes dividing `2k`, `H'` the projection on the majors (for the triads `H' ≅ H`
+by the inversion). Our two maps of §1 reach the prime 2 as well, and any `k`-regular bipartite
+graph without the inversion.
 For a general cubic graph `X` this fails (next section): the group structure of the triads is
 what makes it work. (Musically: `X` is the Tonnetz folded along a mirror; see the anchors file.)
 
@@ -453,29 +496,53 @@ generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic o
   nothing on a two-step graph or on `L(6 − L)`.
 * J. Yang, F. Xian, arXiv 2601.12899v2: Thm 3.1 p. 7 and Thm 4.1 p. 10: for a
   bicirculant with no inner edges (our triads: `R = T = ∅`, `s = 3`), the tree count is `ns` times
-  a product, and `n s a(n)²` for odd `n`; the factor `s = 3` is pattern 1 again, written as a
-  Chebyshev product; tree counts only, no group.
+  a product, and `n s a(n)²` for odd `n`. With `R = T = ∅` their polynomial `P_1(z)` (p. 6) is
+  `s² − C(z)C(1/z)`, the symbol of the note graph's Laplacian, and the product after the factor
+  `s` has the shape of the circulant tree formula of Mednykh and Mednykh (Russian Math. Surveys
+  2023, Thm 4.1 p. 511): the factor `s = 3` is pattern 1 again, for Haar graphs of cyclic groups,
+  written as a Chebyshev product and not stated as a comparison there; tree counts only, no
+  group.
 * A. D. Mednykh, I. A. Mednykh, Doklady Math. 94(1) (2016) 445–449:
   Thm 1 p. 446 (the Jacobian of a circulant with even degrees is the torsion of the
   cokernel of `Ω^n − I` for a companion matrix of size `2s_k`), Thm 2 p. 447 (`C_n(1, 3)` has at
-  most five invariant factors, two explicit). Nothing on bipartite graphs.
+  most five invariant factors, two explicit), **Thm 5 and Cor. 4 p. 448: the Jacobian of the
+  Möbius ladder `M(n) = C_{2n}(1, n)`**, with its Sylow 3-subgroup `Z/3^d ⊕ Z/3^d ⊕ Z/3^(d+1)`
+  for odd `n` (`3^d` the 3-part of `n`), answering Machacek's Conjecture 17. For odd `n`, `M(n)`
+  is the triad graph of `n` notes with offsets `0, 1, −1` (§4 above): a published triad group,
+  for a shape with a repeated step (steps `1, 1, 2`), so outside our survey of proper shapes.
 * Mednykh–Mednykh, Russian Math. Surveys 78(3) (2023): §3 p. 511 (Haar graphs are among the
-  cyclic coverings their method treats), §11 as above; no Jacobian of a Haar graph is
-  computed there.
+  cyclic coverings their method treats), §11 as above, and Example 11.3 p. 538 (the Möbius
+  ladder again). No other Haar graph's Jacobian is computed there.
+* A. Dartois, F. Fiorenzi, P. Francini, European J. Combin. 24 (2003) 815–824: the Smith normal
+  form of the prism `C_n × K_2` for every `n` (§3, pp. 818–821), never cyclic (p. 823); for
+  `n = 2·3^t`, `Z/3^t ⊕ Z/k ⊕ Z/12k` with `k = k_{3^t}` (§4.2, p. 822). For even `n` the prism is
+  the triad graph with offsets `0, 1, −1` (major triad `g` ↦ the vertex `(g, g mod 2)`, minor
+  triad `h` ↦ `(h, 1 − h mod 2)`). Their proof goes through the planar dual (Cori and Rossin,
+  below), which three reflections do not have in general.
+* J. Machacek, honours thesis (Minnesota, 2011): see the Bibliography; Prop. 20 p. 11 (a quotient
+  `Z/d` of the group of any connected simple `d`-regular bipartite graph) is the published form of
+  the remark in §2 that the cokernel of `up` is never trivial (there for the edge presentation of
+  the group); Prop. 24 p. 12 (a perfect matching gives an element killed by `d`) is in the same
+  spirit as the `Z/3` generator of §3 (one chip on every major triad, one of debt on every minor).
+  Nothing there on two-move graphs.
 * N. Biggs (1999): searched for bipartite or regular structure: only strongly regular graphs (§10
   p. 43, tree numbers), nothing on double covers.
-* S. Corry, D. Perkinson (draft): Problem 9.8 (PDF p. 201), the trees of `K_{m,n}`; nothing on
+* S. Corry, D. Perkinson (draft): Problem 9.8 p. 192, the trees of `K_{m,n}`; nothing on
   bipartite double covers or products of Laplacians.
 * R. Cori, D. Rossin, Europ. J. Combin. 21 (2000) 447–459: planar
   duality only (the group of a planar graph is that of its dual); not relevant here.
 * **Not found in these sources**: any result comparing the sandpile group of a graph with that of
-  its two-step (distance-two walk) graph, or the cokernels of `L`, `6 − L` and `L(6 − L)`. Worth
-  comparing: Berget, Manion, Maxwell, Potechin, Reiner (line graphs, doi
-  [10.1007/s00026-012-0141-x](https://doi.org/10.1007/s00026-012-0141-x)), whose proof of their
-  Cor. 1.4 compares exactly a graph's Laplacian with a product (`L(line G)` against the signless
-  Laplacian), and D. Lorenzini, *Smith normal form and Laplacians*, J. Combin. Theory Ser. B
-  98(6) (2008) 1271–1300, doi [10.1016/j.jctb.2008.02.002](https://doi.org/10.1016/j.jctb.2008.02.002)
-  (Elsevier open archive), for the `p`-adic tools.
+  its two-step (distance-two walk) graph at the prime 3, or a statement of patterns 1 to 3 for
+  equal-degree bipartite graphs. **Found**: the cokernels of `M`, `g(M)` and `M g(M)` are compared
+  away from the primes dividing `g(0)` by D. Lorenzini, *Smith normal form and Laplacians*,
+  J. Combin. Theory Ser. B 98(6) (2008) 1271–1300, Prop. 3.6 p. 1285, doi
+  [10.1016/j.jctb.2008.02.002](https://doi.org/10.1016/j.jctb.2008.02.002) (Elsevier open
+  archive): with `g(x) = 6 − x` this is `L`, `6 − L` and `L(6 − L)` (§5), and it gives pattern 2 at
+  `p ≥ 5`; the factor 3 of pattern 3 lies exactly where it says nothing. Its Cor. 3.7 p. 1285
+  computes such groups when the characteristic polynomial is a power of one factor. Berget, Manion,
+  Maxwell, Potechin, Reiner (line graphs, doi
+  [10.1007/s00026-012-0141-x](https://doi.org/10.1007/s00026-012-0141-x)) compare a regular
+  graph with its line graph, the two-move graph of its subdivision (Bibliography above).
 * I. Estélyi, J. Karabáš, A. Mednykh, R. Nedela, arXiv 2206.01469v5:
   Lemma 2.6 p. 5 (a simple, 3-edge-connected regular `p`-fold cover `X → Y`, `p` prime, has
   `τ(X) > p·τ(Y)`; `≥` when 2-edge-connected), Thm 4.3 p. 10 (a group acting semiregularly on the

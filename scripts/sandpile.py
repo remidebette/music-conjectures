@@ -6,10 +6,10 @@
 The sandpile group, also called the critical group or the graph Jacobian, is the finite abelian
 group `Z^V_0 / L Z^V` of a connected graph: chip configurations of total charge zero, two of them
 the same when one fires into the other. Its order is the number of spanning trees (N. Biggs,
-"Chip-firing and the critical group of a graph", J. Algebraic Combin. 9 (1999) 25-45, Thm 4.2
-p. 31, read by our bibliography search); its structure is the diagonal of the Smith normal form of
-the Laplacian with one row and column deleted (S. Corry and D. Perkinson, "Divisors and Sandpiles",
-AMS 2018, Thm 2.33 p. 44, read by our bibliography search).
+"Chip-firing and the critical group of a graph", J. Algebraic Combin. 9 (1999) 25-45, Thm 7.3
+p. 38; the group as Ker/Im of the Laplacian, Thm 4.2 p. 31); its structure is the diagonal of the
+Smith normal form of the Laplacian with one row and column deleted (S. Corry and D. Perkinson,
+"Divisors and Sandpiles", AMS 2018, Thm 2.33 p. 35 of the authors' draft).
 
 The two graphs here, for a note clock of `n` notes and a chord shape with third `t` and fifth `f`:
 
@@ -160,7 +160,7 @@ def sandpile(size: int, edges: list[tuple[int, int]]) -> list[int]:
 
 
 def tree_count(size: int, edges: list[tuple[int, int]]) -> int:
-    """Spanning trees, by Kirchhoff's matrix-tree theorem (Kirchhoff 1847, recalled, not read):
+    """Spanning trees, by Kirchhoff's matrix-tree theorem (G. Kirchhoff, Ann. Phys. Chem. 72 (1847)):
     the determinant of the Laplacian with one row and column deleted, by Bareiss elimination."""
     lap = laplacian(size, edges)
     work = [[lap[i][j] for j in range(1, size)] for i in range(1, size)]
