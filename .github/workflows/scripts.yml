@@ -9,12 +9,9 @@ on:
       - "scripts/**.c"
       - "scripts/**.cpp"
       - ".github/workflows/scripts.yml"
+  # Every pull request: `check` is a required status, and a path filter here would leave a PR
+  # that touches no script waiting on it forever. The job is cheap.
   pull_request:
-    paths:
-      - "scripts/**.py"
-      - "scripts/**.c"
-      - "scripts/**.cpp"
-      - ".github/workflows/scripts.yml"
   workflow_dispatch:
 
 jobs:
