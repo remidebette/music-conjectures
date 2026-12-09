@@ -205,6 +205,11 @@ Axioms: `propext`, `Classical.choice`, `Quot.sound` only (`scripts/CheckAxioms.l
   (2011) 117–139, with first observing that the Tonnetz of an all-even chord has several
   components. (The pages 9–12 named in the brief hold the morphisms of group actions, not the
   contextual inversions.)
+- M. Catanzaro, "Generalized Tonnetze", *J. Math. Music* 5(2) (2011) 117–139, doi:10.1080/17459737.2011.614448, arXiv:1612.03519 (arXiv pages): the complex `C(n₁, n₂, n₃)` on `ℤ/N` whose triangles are the
+  transpositions and inversions of a triad with steps `n₁ ≤ n₂ ≤ n₃`, `n₁ + n₂ + n₃ = N`;
+  Thm 14 p. 11 (`H₀ = ℤ/gcd(n₁, n₂, n₃)`), Cor 15 p. 11 (connected iff the gcd is 1; p. 11 also:
+  when it is not, the analogues of P, L, R are not simply transitive), Thm 16 (`C(dn₁, dn₂, dn₃)`
+  is `d` disjoint copies), Thm 32 (the classification of the complexes). Triads only.
 - C. Berry, T. M. Fiore, *Involve* 11 (2018) 253–270: duality defined p. 259, Prop. 3.1
   pp. 259–260, Prop. 3.2 p. 260, footnote 1 p. 259.
 - T. M. Fiore, T. Noll, "A matrix representation of Lewin duality, and dualizing operators for
@@ -243,8 +248,10 @@ chord shape without symmetry is therefore not new: an ordering of such a chord m
 Satyendra's condition, so it is their Thm 7.1 (with Lewin p. 253, proved by Berry and Fiore,
 Prop. 3.2). In the generation criterion, the "if" half for two Wechsel is Hook's (§5.10), the
 "only if" half for an all-even chord is the parity argument of Fiore, Noll, Satyendra
-(footnote 11) and Catanzaro's observation; the equivalence as stated for the three contextual
-inversions is the form proved here.
+(footnote 11). The whole criterion for triads is Catanzaro's Cor 15 (below) read through the
+duality: neighbouring triangles of his complex differ by one contextual inversion, and a
+transitive subgroup of the simply transitive dual group is all of it. Ours is the Lean proof and
+the statement in terms of the three contextual inversions.
 
 Still not formalised: Hook's 1152-element group and his duality operator, the voicing groups of
 Fiore and Noll (the 288-element group `J` on ordered triples), Thm 6.2 (Cayley) in general form.

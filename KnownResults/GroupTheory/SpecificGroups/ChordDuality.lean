@@ -126,7 +126,14 @@ without proof (§5.5 for the 12-note triads, inside his 1152-element group; §5.
 his theory to any set class without inversional symmetry and any `n`). The generation criterion:
 its "if" half for two Wechsel is Hook's, its "only if" half for an all-even chord is the parity
 argument of Fiore, Noll, Satyendra (footnote 11), and Cohn (§2.4, §3.2) counts the cycles behind
-it. Ours: the Lean statements and proofs, the coordinates
+it. For triads the whole criterion is Catanzaro's: in M. Catanzaro, "Generalized Tonnetze", *J. Math. Music* 5(2) (2011) 117–139, doi:10.1080/17459737.2011.614448, arXiv:1612.03519 (arXiv
+pages), the complex `C(n₁, n₂, n₃)` whose triangles are the transpositions and inversions of a
+triad with steps `n₁, n₂, n₃` has `H₀ = ℤ/gcd(n₁, n₂, n₃)` (Thm 14 p. 11), so it is connected
+exactly when the steps generate the note clock (Cor 15 p. 11), and it falls into `d` copies
+otherwise (Thm 16); p. 11 notes that the analogues of P, L, R are then not simply transitive.
+Read through the duality (neighbouring triangles differ by one contextual inversion, and a
+transitive subgroup of the simply transitive dual group is all of it), Cor 15 is
+`closure_contextual_eq_dualGroup_iff`. Ours: the Lean statements and proofs, the coordinates
 `ZMod n × Bool`, and `closure_wechsel_eq_dualGroup_iff` as stated.
 -/
 
@@ -583,7 +590,9 @@ theorem contextual_subset_dualGroup (x y z : ZMod n) :
 /-- **The contextual inversions of a three-note shape generate the dual group exactly when the
 intervals of the shape generate the note clock**: `{x, y, z}` with `y - x`, `z - x` generating
 `ZMod n` (for `n = 12` and the major triad, `4` and `7`; it fails for the major triad
-`{0, 8, 14}` of the 24-note clock, `major24_closure_contextual_ne`). -/
+`{0, 8, 14}` of the 24-note clock, `major24_closure_contextual_ne`). This is Catanzaro's
+Cor 15 (arXiv:1612.03519, p. 11: the generalized Tonnetz is connected iff the steps have
+gcd 1) read through the duality; see the module docstring. -/
 theorem closure_contextual_eq_dualGroup_iff [NeZero n] (x y z : ZMod n) :
     Subgroup.closure (contextual x y z) = dualGroup n ↔
       AddSubgroup.closure {y - x, z - x} = ⊤ := by
