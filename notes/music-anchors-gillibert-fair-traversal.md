@@ -10,9 +10,10 @@ is merged; same layout. The sources are in
   neighbouring triads (C and Cm, C and Em, C and Am, …) is played as a step equally often. As
   practice: a set of exercises that does not favour any chord change.
 - *Rings.* Two moves alternated make a ring of triads: L and R give the one long ring through all
-  24 (by fifths with relative chords between: R. Cohn, J. Music Theory 41 (1997)); P and
+  24 (by fifths with relative chords between: R. Cohn, J. Music Theory 41 (1997), p. 36); P and
   L give the four hexatonic cycles of 6 triads, P and R the three octatonic cycles of 8 (Cohn,
-  and J. Douthett and P. Steinbach, J. Music Theory 42 (1998)).
+  Music Analysis 15 (1996), p. 18, and J. Music Theory 41 (1997), p. 35; J. Douthett and
+  P. Steinbach, J. Music Theory 42 (1998), pp. 248–249).
 - *The snake.* Play one ring all the way round but for its last step, cross to the next ring by
   the third move, play that ring, and so on. Fixing P: the LR chain with one step left out (P never
   used). Fixing L: the three octatonic rings joined by two L steps. Fixing R: the four hexatonic
@@ -28,11 +29,12 @@ is merged; same layout. The sources are in
 
 **Words used elsewhere for the same things.** Fair list: a rational point of the Hamiltonian path
 polytope, a uniform edge distribution, a fractional Hamiltonian decomposition (our words; no source
-found using them). Ring structure: brick product (B. Alspach and C.-Q. Zhang, 1989),
-honeycomb toroidal graph (Alspach, 2021). Triad graph: Haar graph of a cyclic group,
+found using them). Ring structure: brick product (B. Alspach and C.-Q. Zhang, Ars Combin. 28 (1989),
+Def. 2.1 p. 102), honeycomb toroidal graph (Alspach, Bull. ICA 91 (2021)). Triad graph: Haar graph of a cyclic group,
 cubic Cayley graph of a dihedral group by three reflections, chicken-wire torus on 12 notes.
-Perfect 1-factorization (A. Kotzig): every two moves already make one ring through
-all triads; never on an even note clock.
+Perfect 1-factorization (A. Kotzig, 1964): every two moves already make one ring through
+all triads; never on an even note clock (a bipartite cubic graph on 2n vertices needs n odd:
+A. Kotzig and J. Labelle, Utilitas Math. 14 (1978), Thm 2, p. 104).
 
 **Fields of mathematics.** Hamiltonian paths and cycles in Cayley graphs (Lovász's question,
 dihedral groups); polyhedral combinatorics (the path polytope, linear programming duality:

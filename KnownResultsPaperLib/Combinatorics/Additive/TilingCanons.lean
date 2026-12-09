@@ -28,8 +28,12 @@ the cyclic group).
   affine maps in E. Amiot, *Music Through Fourier Space*, Springer 2016,
   doi:10.1007/978-3-319-45581-5, p. 70 (Def 3.29 p. 68 for Vuza canons); the same
   pair ends §5 of E. Amiot, Gazette des mathématiciens 106 (2005),
-  p. 10. The canons themselves go back to D. T. Vuza, Perspectives of
-  New Music 29–31 (1991–93), doi:10.2307/833429, 10.2307/3090628, 10.2307/833054.
+  p. 10. The canons themselves go back to D. T. Vuza, *Supplementary sets and regular
+  complementary unending canons*, Perspectives of New Music 29–31 (1991–93), in four parts
+  (doi:10.2307/833429, 10.2307/833290, 10.2307/3090628, 10.2307/833054): the construction is
+  Prop 2.2 of part 1, p. 34, and part 3, Example 7.11 pp. 120–122, builds by it a canon on 72
+  pulses that becomes this one when both voices are multiplied by 7 and each is translated (our
+  computation).
 * `satisfiesT1_vuzaRhythm` … `satisfiesT2_vuzaEntries`: both voices of that canon meet the
   Coven–Meyerowitz conditions (T1) and (T2), from PaperLib's B1 and B2: the conditions say which
   rhythms tile, not whether a tiling can avoid periods.
@@ -59,7 +63,9 @@ the cyclic group).
   Fourier transform vanishes at every unit (PaperLib's
   `ZMod.dft_setRealWeight_eq_zero_iff_cyclotomic_dvd`), so it lives on `pℤ/p^k`, and Amiot's
   Thm 3.28 (`ZMod.vadd_finset_eq_self_iff_dft` in `KnownResults`) gives the period. The result is
-  the prime-power case of the good cyclic groups (Amiot 2016, Thm 3.30, `p^α` on the list);
+  the prime-power case of the good cyclic groups (Amiot 2016, Thm 3.30, `p^α` on the list; it
+  follows from A. D. Sands, Acta Math. Acad. Sci. Hungar. 8 (1957), Thm 2 p. 69, and from Vuza,
+  part 1, Thm 2.1 p. 33, whose proof in part 4, pp. 292–294, also works with Fourier transforms);
   this proof is ours, built from Amiot's Thm 3.28 and Coven–Meyerowitz.
 * `isVuzaCanon_hundredEight`, `isVuzaCanon_hundredTwenty`: Vuza canons on 108 and 120 pulses, the
   next two bad orders, from Jedrzejewski's construction: for `n = p₁ p₂ n₁ n₂ n₃` with
@@ -84,12 +90,21 @@ the cyclic group).
   is `p^α`, `p^α q`, `p² q²`, `p² q r` or `p q r s` for distinct primes; we write it as `n`
   dividing one of `p^k q`, `p² q²`, `p² q r`, `p q r s` (`IsHajosOrder`), the same list since a
   divisor of a listed order is listed. Amiot 2016, Thm 3.30 pp. 68–69, and Amiot,
-  Gazette 106 (2005) p. 11, crediting G. Hajós, L. Rédei,
-  N. G. de Bruijn and A. D. Sands; Sands, Acta Math. Acad. Sci. Hungar. 8 (1957),
-  doi:10.1007/BF02025232, and its sequel, doi:10.1007/BF02033634. The bad orders begin
-  72, 108, 120, 144, 168, 180 (Amiot 2016 p. 69; OEIS A102562).
+  Gazette 106 (2005) p. 11, crediting G. Hajós, L. Rédei, N. G. de Bruijn and A. D. Sands.
+  A. D. Sands, *On the factorisation of finite abelian groups*, Acta Math. Acad. Sci. Hungar. 8
+  (1957) 65–86, doi:10.1007/BF02025232, completes the cyclic case: p. 65 gives `p^λ q`, `p q r`
+  and their divisors as already known to be good and every other cyclic order as known to be bad
+  (both with a footnote to de Bruijn 1953, p. 259); Thm 2 p. 69 (a factor with a prime-power
+  number of elements forces a periodic factor) gives `p^α`, `p^α q`, `p q r` again (p. 73);
+  Thm 3 p. 74, Thm 4 p. 75 and Thm 5 p. 78 prove `p² q²`, `p² q r`, `p q r s`. Its sequel (II,
+  Acta Math. Acad. Sci. Hungar. 13 (1962) 153–169, doi:10.1007/BF02033634) treats non-cyclic
+  groups and ends with the list of all good finite abelian groups (Thm 7 and the list, p. 169).
+  The same classification of cyclic groups is Vuza's part 1, Thm 2.2 p. 33, proved without
+  reference to that literature (the bad side by Prop 2.2 pp. 34–37, the good side in part 4,
+  pp. 295–303). The bad orders begin 72, 108, 120, 144, 168, 180 (Amiot 2016 p. 69; OEIS
+  A102562).
 * `SeventyTwoIsSmallest`: every pulse cycle of 2 to 71 pulses is good (Amiot 2005, §6 pp. 10–11;
-  Amiot 2016 p. 69; it follows from the classification).
+  Amiot 2016 p. 69; it follows from the classification, e.g. Vuza's Thm 2.2).
 * `IsSpectral`, `FugledeOnClock`, `LabaSpectral`: Fuglede's question in one dimension, on a
   pulse cycle: a set tiles exactly when it is spectral (has as many frequencies as points, pairwise
   orthogonal on it). Łaba proved that (T1) and (T2) make a finite set of integers spectral
@@ -344,7 +359,8 @@ theorem isGoodClock_prime_pow {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) : IsGood
 
 /-! ### Stated, not proved -/
 
-/-- Orders of the good cyclic groups (Amiot 2016, Thm 3.30): divisors of `p^k q`,
+/-- Orders of the good cyclic groups (Amiot 2016, Thm 3.30; Vuza 1991, part 1, Thm 2.2 p. 33,
+which notes on the same page that the list is closed under divisors): divisors of `p^k q`,
 `p² q²`, `p² q r` or `p q r s` for primes `p, q, r, s` (equal primes allowed: the forms then fall
 into each other). -/
 def IsHajosOrder (n : ℕ) : Prop :=
@@ -356,7 +372,8 @@ module docstring). A pulse cycle of one pulse is left out: its only canon has no
 def HajosSandsClassification : Prop :=
   ∀ n : ℕ, 1 < n → (IsGoodClock n ↔ IsHajosOrder n)
 
-/-- Every pulse cycle of 2 to 71 pulses is good (Amiot, Gazette des mathématiciens 106 (2005), §6). -/
+/-- Every pulse cycle of 2 to 71 pulses is good (Amiot, Gazette des mathématiciens 106 (2005), §6;
+it follows from Vuza, Perspectives of New Music 29(2) (1991), Thm 2.2 p. 33). -/
 def SeventyTwoIsSmallest : Prop :=
   ∀ n : ℕ, 1 < n → n < 72 → IsGoodClock n
 

@@ -20,8 +20,7 @@ from the major triad where one block ends to the minor triad where the next begi
 of a block all lead forwards by s_j, so the blocks come in a cycle and each is met once). The
 whole graph is the one block of level k. The path uses move s_j exactly c_(j−1) − c_j times.
 
-**Fair.** These counts are the vertices of a polymatroid (rank f(A) = 2n − c_A, J. Edmonds 1970,
-recalled), and equal use lies in it; the script uses an explicit recursive mixture instead (the
+**Fair.** These counts are the vertices of a polymatroid (rank f(A) = 2n − c_A, J. Edmonds 1970), and equal use lies in it; the script uses an explicit recursive mixture instead (the
 note): for a move set S', mix "orderings ending with w", w in S', with weights proportional to
 1/(m_w − e_w), where e_w = c_(S'∖w) − c_(S') is how often w is used and m_w = (2n − c_(S'∖w))/(|S'| − 1)
 how often each other move is; inside, the orderings of S'∖w are mixed the same way, down to two

@@ -16,7 +16,13 @@ note clock (`AddSubgroup.closure s = ⊤`; it suffices that `1` is a sum of step
 `closure_eq_top_of_one_mem`), the note graph is Hamiltonian (Mathlib's
 `SimpleGraph.IsHamiltonian`): a tour through all the notes, each once, back to the first. This is
 **Marušič's theorem** (every connected Cayley graph of a finite abelian group of order at least 3
-is Hamiltonian; D. Marušič, 1983), as proved in Google DeepMind's PaperLib
+is Hamiltonian). The name follows PaperLib; D. Witte and J. A. Gallian, "A survey: Hamiltonian
+cycles in Cayley graphs", Discrete Math. 51 (1984) 293–304, p. 295, say it was shown
+independently by several authors, and cite D. Marušič, "Hamiltonian circuits in Cayley graphs",
+Discrete Math. 46 (1983) 49–54, for a step beyond abelian groups; C. C. Chen and N. F. Quimpo,
+"On strongly hamiltonian abelian group graphs", Combinatorial Mathematics VIII, LNM 884 (1981)
+23–34, Thm 4 p. 33, prove more: a Hamiltonian path between any two vertices, unless the graph is
+a cycle or bipartite. Proved in Google DeepMind's PaperLib
 (formal-papers, v4.36.0, `PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`,
 `SimpleGraph.addCayley_isHamiltonian_of_connected`), with its connectedness criterion
 `SimpleGraph.connected_addCayley_iff_closure_eq_top`. PaperLib is AI-written and only

@@ -11,9 +11,9 @@ cokernel of its Laplacian, and its order is the number of spanning trees. Both a
 (PaperLib file `PaperLib/Combinatorics/ChipFiring/CriticalGroup.lean`, release v4.36.0: the
 statements were read, the proofs are written by AI agents and reviewed only by agents). The
 result goes back to N. Biggs, *Chip-firing and the critical group of a graph*, J. Algebraic
-Combin. 9 (1999) 25–45, Thm 4.2 p. 31; the description of the
-structure by the Smith normal form to S. Corry and D. Perkinson, *Divisors and Sandpiles*, AMS
-2018, Thm 2.33 p. 44.
+Combin. 9 (1999) 25–45, Thm 7.3 p. 38 (the group itself as `Ker σ / Im Q`: Thm 4.2 p. 31); the
+description of the structure by the Smith normal form to S. Corry and D. Perkinson, *Divisors
+and Sandpiles*, AMS 2018, Thm 2.33 p. 35 (pages of the authors' draft).
 
 **The two graphs.** On an `n`-note clock with a chord shape (a third `t`, a fifth `f`):
 
@@ -43,11 +43,16 @@ in this form, as far as our search went; the nearest published results are
 A. Berget, A. Manion, M. Maxwell, A. Potechin, V. Reiner, *The critical group of a line graph*,
 Ann. Comb. 16 (2012) 449–488, Cor. 1.4 (arXiv 0904.1246), and V. Reiner,
 D. Tseng, *Critical groups of covering, voltage and signed graphs*, Discrete Math. 318 (2014)
-10–40, §9 (arXiv 1301.2977).
+10–40, §9 (arXiv 1301.2977). For the triads of offsets in arithmetic progression (`0, 1, −1`,
+a shape outside the survey below) the triad graph is the Möbius ladder (odd `n`) or the prism
+(even `n`), whose groups are published: A. D. Mednykh, I. A. Mednykh, Doklady Math. 94 (2016)
+445–449, Cor. 4 p. 448, and A. Dartois, F. Fiorenzi, P. Francini, European J. Combin. 24 (2003)
+815–824, §3 pp. 818–821.
 
 **What is stated and not proved** (`ThreeTimes`, `OneFactorTripled`): two of the three patterns
 found by `scripts/sandpile.py` over the 1421 chord shapes of the note clocks of 5 to 42 notes,
-without an exception. The first has the proof on paper recalled above, not yet written in Lean.
+without an exception. The first has the proof on paper outlined above (in the problem note), not
+yet written in Lean.
 The third (the invariant factors of the triads are those of the notes with exactly one multiplied
 by three) is stated as "the notes' group is a subgroup of index three of the triads' group"; its
 proof on paper covers part of the note clocks only (`notes/problems/sandpile-tonnetz.md`, "The
@@ -218,7 +223,13 @@ induce maps between the cokernels of `L` and of `lapTriad k B`, one each way, an
 are multiplication by `k`. So, for every `m` prime to `k`, the elements killed by `m` are as many
 in one critical group as in the other: the two groups have the same `p`-parts for every prime `p`
 not dividing `k`. Ours (`notes/problems/sandpile-tonnetz.md`, "The factor three"); it uses
-nothing about the graphs but the identity `Bᵀ * B + L = k² • 1`. -/
+nothing about the graphs but the identity `Bᵀ * B + L = k² • 1`. The nearest published tool is
+D. Lorenzini, *Smith normal form and Laplacians*, J. Combin. Theory Ser. B 98 (2008) 1271–1300,
+Prop. 3.6 p. 1285 (the torsion of `coker (M g(M))` against that of `coker M × coker g(M)`, an
+isomorphism away from the primes dividing `g(0)`; stated there for `g` from a factor of the
+characteristic polynomial, its proof uses only `g(0) ≠ 0`): with `M = lapTriad k B` and `g(x) = 2k − x`,
+`lapTriad_mul` makes it compare the two projections with two copies of the triads' group, away
+from the primes dividing `2k` only, so it misses the prime 2 for the triads. -/
 
 section Maps
 

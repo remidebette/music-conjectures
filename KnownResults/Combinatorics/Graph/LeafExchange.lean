@@ -15,12 +15,16 @@ what the theorem says for any `Graph`.
 
 Sources:
 * L. Lovász, *A homology theory for spanning trees of a graph*, Acta Math. Acad. Sci. Hungar.
-  30 (1977), 241-251, Theorem 2, p. 241:
-  for a 2-connected graph and a vertex `a`, the spanning trees are linked by exchanges of an
-  end edge at an end vertex other than `a`.
-* X. Li, V. Neumann-Lara, E. Rivera-Campo, *On a tree graph defined by a set of cycles*,
+  30 (1977), 241-251, Theorem 2, p. 241 (introduced there as an unpublished lemma of Bondy and
+  Lovász): for a 2-connected graph and a vertex `a`, the spanning trees are linked by exchanges
+  of an end edge at an end vertex other than `a`.
+* With no vertex kept still, for simple graphs: F. Harary, R. J. Mokken, M. J. Plantholt,
+  *Interpolation theorem for diameters of spanning trees*, IEEE Trans. Circuits Syst. 30 (1983),
+  429-432, Theorem 1, p. 429 (their "endline exchanges").
+* X. Li, V. Neumann-Lara, E. Rivera-Campo, *Two approaches for the generalization of leaf edge
+  exchange graphs on spanning trees to connected spanning k-edge subgraphs of a graph*,
   Ars Combin. 75 (2005), 257-265: leaf exchanges link the spanning trees
-  of a 2-connected multigraph.
+  of a 2-connected multigraph (the case `k = n − 1`; multigraphs without loops, p. 258).
 
 What differs from the sources: the graph may have loops and parallel edges and any vertex and
 edge types; a spanning tree is given by its set of edges; "2-connected" is said as "connected

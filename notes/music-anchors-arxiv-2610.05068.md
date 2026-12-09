@@ -9,11 +9,13 @@ is merged; same layout. The sources are in
   progression that plays every triad once, each step a P, L or R (two notes kept, one moved by
   a step or a half step). There are 5 640 of them, 1 488 of which close into a loop (proved in
   Lean here); the loops are the 62 Hamiltonian cycles of the "chicken-wire torus" (proved in
-  Lean here too; the torus: J. Douthett and P. Steinbach, J. Music Theory 42 (1998); a list of
-  the cycles: G. Albini and S. Antonini, MCM 2009).
+  Lean here too; the torus: J. Douthett and P. Steinbach, J. Music Theory 42 (1998),
+  pp. 246-249; the same 62, found by computer and sorted into eight classes: G. Albini and
+  S. Antonini, MCM 2009, CCIS 38, pp. 5-7).
 - *The one everybody knows* alternates L and R and goes round all 24 triads, by fifths with the
-  relative chords in between (R. Cohn, J. Music Theory 41 (1997); he shows a long
-  stretch of it in a nineteenth-century symphony).
+  relative chords in between (R. Cohn, J. Music Theory 41 (1997), p. 36; he shows a long
+  stretch of it in a nineteenth-century symphony; called Hamiltonian by Douthett and Steinbach,
+  p. 249).
 - *A path through all notes.* On the 12 notes, a Hamiltonian path is a twelve-tone row whose
   successive notes are a third apart (square pads: 4 128 rows, proved) or a third, a fourth or
   a fifth apart (hexagonal pads: 311 592, computed).
@@ -31,9 +33,9 @@ is merged; same layout. The sources are in
   find an earlier chord one move away, jump to it and replay the ending backwards. Listen for
   whether the new ending sounds like the old one reversed or like a new phrase.
 
-**Words used elsewhere for the same things.** Backbite: end-attack or backbite move
-(Monte Carlo for dense polymers, M. Mansfield 1982), Pósa rotation (graph theory,
-L. Pósa 1976). Hamiltonian path: compact polymer, self-avoiding walk filling the
+**Words used elsewhere for the same things.** Backbite: backbite move, an end attack made
+inside one chain (Monte Carlo for dense polymers, M. L. Mansfield, J. Chem. Phys. 77 (1982),
+p. 1555), Pósa rotation (graph theory, L. Pósa, "Hamiltonian circuits in random graphs", Discrete Math. 14 (1976) 359-364). Hamiltonian path: compact polymer, self-avoiding walk filling the
 lattice (physics), snake (puzzles), row or complete chain of chords (music theory). All paths
 linked: the move is ergodic or irreducible (physics, Markov chains), the reconfiguration graph
 is connected (A. Kazazi, arXiv:2610.05068). Triad graph: dual of the Tonnetz, chicken-wire

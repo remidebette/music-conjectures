@@ -15,16 +15,16 @@ The summaries below are ours.
 | Lemma 1.2: a tiling of ℤ by a finite set is periodic, with period \|A\|·\|B\| (Newman); Newman's bound 2^(max A − min A) | Coven–Meyerowitz p. 3 | PaperLib `Int.exists_pos_periodic_of_isComplement_finset` ([`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)); the bound: not looked for |
 | A ⊕ B = ℤ/n iff the zero sets of their Fourier transforms cover ℤ/n \ {0} and \|A\|·\|B\| = n | E. Amiot, *Music Through Fourier Space*, Springer 2016, doi:10.1007/978-3-319-45581-5, Prop 3.23 p. 63 (from Prop 3.21, 3.22) | no (PaperLib has the polynomial form `isTiling_iff_card_and_cyclotomic_dvd` and a Fourier side in `RealMask.lean`, not compared) |
 | A is periodic iff the support of its Fourier transform lies in a proper subgroup | Amiot 2016, Thm 3.28 p. 67 | no: next step |
-| Vuza canons (Def 3.29 p. 68); ℤ/n has one iff n is not p^α, p^α q, p²q², p^α qr (α = 1, 2), pqrs (the row first said p²qr and left out pqr; the Lean `IsHajosOrder` takes divisors, so it always had pqr); bad orders 72, 108, 120, 144, 168, 180 | Amiot 2016, Thm 3.30 pp. 68–69; Amiot, Gazette des mathématiciens 106 (2005) p. 11; F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2, Thm 2 p. 2 (credited to Vuza 1991) and the history p. 1 (the classification is Hajós, Rédei, de Bruijn and Sands's; Sands 1957 for the p^k q case below) | stated (`HajosSandsClassification`, `SeventyTwoIsSmallest`); 72 bad proved |
+| Vuza canons (Def 3.29 p. 68); ℤ/n has one iff n is not p^α, p^α q, p²q², p^α qr (α = 1, 2), pqrs (the row first said p²qr and left out pqr; the Lean `IsHajosOrder` takes divisors, so it always had pqr); bad orders 72, 108, 120, 144, 168, 180 | Amiot 2016, Thm 3.30 pp. 68–69; Amiot, Gazette des mathématiciens 106 (2005) p. 11; F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2, Thm 2 p. 2 (credited to Vuza 1991) and the history p. 1 (the classification is Hajós, Rédei, de Bruijn and Sands's; Sands 1957, Thm 2 p. 69 and Thms 3–5 pp. 74–78, see below); found again by D. T. Vuza, Perspectives of New Music 29(2) (1991), Thm 2.2 p. 33, with no reference to that literature | stated (`HajosSandsClassification`, `SeventyTwoIsSmallest`); 72 bad proved |
 | The two Vuza canons of ℤ/72 up to affine maps | Amiot 2016 p. 70 (also p. 67, a misprint there); Gazette 106 p. 10; complete lists for 72 and 108 by Fripertinger (Gazette p. 12) | proved: `isVuzaCanon_seventytwo`, `isVuzaCanon_seventytwo'`, `isVuzaCanon_seventytwo_rhythm'` |
 | Jedrzejewski's construction of Vuza canons on n = p₁p₂n₁n₂n₃ | Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4 (his own statement: R = (U + V' + {0}) ∪ (U' + V + {1..n₃−1}), a Vuza canon *provided R is not periodic*; proof "direct from Lemma 9 p. 3"); Amiot 2016 p. 69 (an operator garbled there); Gazette p. 11 (slightly different hypothesis) | stated (`JedrzejewskiTheorem12`, [`VuzaConstruction.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean)); the 72 instance proved (`isVuzaCanon_jedrzejewski_seventyTwo`) |
 | Every canon comes from the trivial canon or a Vuza canon by concatenation and duality | Amiot 2016, Prop 3.40 p. 72; Thm 3.41 (de Bruijn) | no |
-| λA ⊕ B = ℤ/n for λ invertible mod n (Tijdeman) | Gazette 106 p. 10, Lemma 4 | PaperLib (Tijdeman's dilation theorem, [`SubgroupReduction.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/SubgroupReduction.lean), [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)) |
-| Sands: A ⊕ B = ℤ/N with N = p^a q^b puts A or B in pℤ/N or qℤ/N | Kolountzakis–Matolcsi Thm 5.2 p. 11, crediting A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), doi:10.1017/S0013091500027747 (Thm 1 p. 19, Thm 2 p. 20; it does not list the good groups) | PaperLib `ZMod.sands_subgroup_of_two_primes` ([`Tijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean)) |
+| λA ⊕ B = ℤ/n for λ invertible mod n | Gazette 106 p. 10, Lemma 4 (which says Vuza had the first proof); Vuza 1991, Thm 2.3 p. 34 (proof in part 4, 31(1) (1993) pp. 286–287); A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), Thm 2 p. 20. The general form, λ prime to \|A\| only, is Tijdeman's: Coven–Meyerowitz Lemma 2.2 p. 6 (citing Tijdeman 1995, Thm 1) | PaperLib (Tijdeman's dilation theorem, [`SubgroupReduction.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/SubgroupReduction.lean), [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)) |
+| Sands: A ⊕ B = ℤ/N with N = p^a q^b puts A or B in pℤ/N or qℤ/N | Kolountzakis–Matolcsi Thm 5.2 p. 11, crediting A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), doi:10.1017/S0013091500027747 (Thm 4 p. 20, from Thm 3 p. 20: one factor does not generate ℤ/N; also Coven–Meyerowitz Lemma 2.4 p. 6. Thm 1 p. 19 is Keller's conjecture for these orders; the paper does not list the good groups) | PaperLib `ZMod.sands_subgroup_of_two_primes` ([`Tijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean)) |
 | T1 and T2 decidable in time polynomial in the diameter; the only non-periodic tilings of ℤ/72 have tiles of 6 and 12 | M. N. Kolountzakis, M. Matolcsi, *Algorithms for translational tiling*, J. Math. Music 3 (2009) 85–97, doi:10.1080/17459730903040899, arXiv 0810.4338, Thm 2.1 p. 5, p. 11 | no |
 | T1 and T2 make A spectral; a tile with \|A\| having at most two prime factors is spectral | I. Łaba, J. London Math. Soc. 65 (2002) 661–671, doi:10.1112/S0024610702003149, arXiv math/0010169, Thm 1.5(i), Cor 1.6(i) p. 3 | stated, cyclic form ours (`LabaSpectral`) |
-| The Vuza papers | D. T. Vuza, Perspectives of New Music, doi:10.2307/833429, 10.2307/3090628, 10.2307/833054 | — |
-| The good-groups theorems themselves | A. D. Sands 1957, doi:10.1007/BF02025232 (see the p^k q section), and 1962, doi:10.1007/BF02033634 | p^k q: proved (`isGoodClock_prime_pow_mul_prime`) |
+| The Vuza papers: the classification of cyclic groups (Thm 2.2 p. 33), a factor of prime-power size forces a periodic factor and conversely (Thm 2.1 p. 33), the construction of non-periodic pairs on every order outside the list (Prop 2.2 p. 34, proof pp. 34–37), a canon on 72 pulses (part 3, Example 7.11 pp. 120–122) | D. T. Vuza, *Supplementary sets and regular complementary unending canons*, Perspectives of New Music 29(2) (1991) 22–49, doi:10.2307/833429; 30(1) (1992) 184–207, doi:10.2307/833290; 30(2) (1992) 102–124, doi:10.2307/3090628 (erratum to part 1 p. 125, doi:10.2307/3090629); 31(1) (1993) 270–305, doi:10.2307/833054 (proofs of Thms 2.1–2.3 in §9, pp. 278–303) | the 72 canon: ours is his Example 7.11 with both voices multiplied by 7 and translated (our computation); the rest not formalised |
+| The good-groups theorems themselves | A. D. Sands, Acta Math. Acad. Sci. Hungar. 8 (1957) 65–86, doi:10.1007/BF02025232: Thm 2 p. 69, Thm 3 p. 74 (p²q²), Thm 4 p. 75 (p²qr), Thm 5 p. 78 (pqrs), see the p^k q section; II, 13 (1962) 153–169, doi:10.1007/BF02033634: non-cyclic groups, Thm 7 and the list of all good finite abelian groups p. 169; III, 25 (1974) 279–284, doi:10.1007/BF01886085: Thm 1 p. 281 extends Thm 2 of 1957 to abelian groups with a cyclic p-component | p^k q: proved (`isGoodClock_prime_pow_mul_prime`) |
 
 ## Lean efforts found
 
@@ -76,7 +76,8 @@ Done (second round): the 72 example in `KnownResults/` (Mathlib only,
 Jedrzejewski's canons on 108 and 120 pulses (instances only); the comparison above.
 
 1. Jedrzejewski's construction in general (the existence half of Thm 3.30), after confirming the
-   operator in `R`.
+   operator in `R`; or Vuza's own construction (part 1, Prop 2.2 p. 34), whose proof includes
+   the non-periodicity.
 2. Good cycle of order `p^k q` (the next case of the classification; Sands for two primes is in
    PaperLib).
 3. A Mathlib-only `isGoodClock_prime_pow` (needs the cyclotomic/Fourier bridge without PaperLib).
@@ -93,13 +94,21 @@ This is item 2 of the next steps above. Item 3 (a Mathlib-only prime-power case)
 
 - A. D. Sands, *On the factorisation of finite abelian groups*, Acta Math. Acad. Sci. Hungar. 8
   (1957) 65–86, doi:10.1007/BF02025232: p. 65 calls a group good when every factorisation has a periodic factor, and says the
-  groups of type `(p^λ, q)` and `(p, q, r)` had been shown good by de Bruijn (his reference [1],
-  p. 259: N. G. de Bruijn). Thm 2 p. 69: in a finite cyclic group, if one factor has a
+  groups of type `(p^λ, q)` and `(p, q, r)` and their subgroups had already been shown good, and
+  every other cyclic group bad (both with a footnote to N. G. de Bruijn, his reference [1], Indag.
+  Math. 15 (1953) 258–264, p. 259). Thm 2 p. 69: in a finite cyclic group, if one factor has a
   prime-power number of elements, one of the two factors is periodic; p. 73 notes that `(p^λ)`,
-  `(p^λ, q)` and `(p, q, r)` follow at once. §4 (pp. 74 ff.) proves `(p², q²)`, `(p², q, r)`,
-  `(p, q, r, s)` good (Thm 3 p. 74 for `p² q²`: not formalised here).
+  `(p^λ, q)` and `(p, q, r)` follow at once, crediting the earlier proofs to Hajós, Rédei and de
+  Bruijn. §4 proves `(p², q²)` (Thm 3 p. 74), `(p², q, r)` (Thm 4 p. 75) and `(p, q, r, s)`
+  (Thm 5 p. 78) good; none of the three is formalised here. §5 (p. 85) uses de Bruijn's [1]
+  Thm 4 p. 263: every subgroup of a good group is good.
+- D. T. Vuza, Perspectives of New Music 29(2) (1991), Thm 2.1 p. 33: the same statement as Sands'
+  Thm 2, with its converse (a size that is not a prime power has a factorisation with no
+  periodic factor on some cycle); proved in part 4, 31(1) (1993), pp. 292–294, with Fourier
+  transforms and convolution.
 - The list of all good cyclic orders: Amiot 2016, Thm 3.30 p. 69.
-- Also: de Bruijn's paper (Sands' [1]); Sands' sequel, doi:10.1007/BF02033634.
+- Also: de Bruijn's paper (Sands' [1]). Sands' sequel, doi:10.1007/BF02033634, is about
+  non-cyclic groups (see the table).
 
 ### The proof (ours; the case split is the one of Sands' Thm 2, pp. 71–73)
 
@@ -165,8 +174,11 @@ subgroup reduction and the dilation.
 - `p² q²` (Sands 1957 Thm 3 p. 74: the only new case is `|F| = |E| = pq`, done there with de
   Bruijn's structure theorem for a mask divisible by `Φ_n`, his [2] Thm 2 p. 374;
   PaperLib's de Bruijn–Lam–Leung for two primes may serve). Then `p² q r`, `p q r s`
-  (Sands §4) for the full `HajosSandsClassification` "if" direction; the "only if" direction is
-  Jedrzejewski's construction plus "a bad subgroup makes the group bad" (Gazette p. 11, remark).
+  (Sands §4; also Vuza, part 4, Cases A–C pp. 295–303) for the full `HajosSandsClassification`
+  "if" direction. The "only if" direction needs no step through subgroups: Vuza's Prop 2.2
+  (part 1 p. 34) builds a canon with no periodic voice on every order outside the list, and the
+  remark after it says these orders are exactly those `p₁ p₂ n₁ n₂ n₃` with every `nᵢ ≥ 2`.
+  (Gazette p. 11 also remarks that a bad subgroup makes the group bad.)
 
 ## Jedrzejewski's paper
 
@@ -179,14 +191,22 @@ corrects or adds to the notes above:
   `n₂ p₂`). Our earlier table row wrote `p² q r` without `p q r` (harmless in Lean, where
   `IsHajosOrder` takes divisors). The paper prints the size condition as `pᵢ nᵢ ≥ 2`; our
   brute-force check (every case of the construction with `N ≤ 600`, `p ∈ {2, 3, 5, 7}`) finds
-  the entries periodic as soon as one `nᵢ = 1` and never otherwise, so `nᵢ ≥ 2` is presumably
-  meant (our reading).
+  the entries periodic as soon as one `nᵢ = 1` and never otherwise. The condition `nᵢ ≥ 2`
+  (`i = 1, 2, 3`) is Vuza's own, in Prop 2.2 p. 34 of his part 1 (1991), for his more general
+  construction, whose proof (pp. 34–37) shows neither voice periodic; the remark after it says
+  that these `N` are exactly the orders outside his list of Thm 2.2 p. 33.
 - **The history** (p. 1): de Bruijn (1953a) made `N` bad when
   `N = d₁ d₂ d₃` with `d₃ > 1`, `d₁, d₂` coprime and both composite, and (1953b) noted which
   orders that leaves; Rédei (1950) proved `p^α`, `p q`, `p q r` good; de Bruijn (1953b) `p^α q`;
   Sands (1957) `p² q²`, `p² q r`, `p q r s`. Sands 1957 p. 65 gives a single footnote, to
-  de Bruijn [1] p. 259, for both `(p^λ, q)` and `(p, q, r)`; whether Rédei or de Bruijn first
-  proved `p q r` good is not settled by these two sources.
+  de Bruijn [1] p. 259, for both `(p^λ, q)` and `(p, q, r)`, and p. 73 credits `p^λ`, `p^λ q`,
+  `p q r` to Hajós, Rédei and de Bruijn together; whether Rédei or de Bruijn first proved
+  `p q r` good is not settled by these sources. Vuza's papers cite none of them: the Gazette
+  (p. 10) and Amiot 2016 (p. 68) describe his classification as found again independently.
+- **A slip in Vuza** (part 4, 31(1) (1993) p. 279): he says that every order strictly
+  between 72 and 120 is good again; 108 = 2² 3³ is not in his own list
+  of Thm 2.2, and `isVuzaCanon_hundredEight` is a Vuza canon on 108 pulses, so the range should
+  stop at 108.
 - **The construction** (Thm 12 p. 4): `S = n₁ p₁ n₃ I_{n₂} + n₂ p₂ n₃ I_{n₁}` and
   `R = (n₁ n₂ n₃ p₁ I_{p₂} + n₁ n₃ I_{p₁}) ∪ (n₂ n₃ I_{p₂} + n₁ n₂ n₃ p₂ I_{p₁} + {1, …, n₃ − 1})`
   give a Vuza canon on `N` pulses *if `R` is not periodic* (the paper does not assume `nᵢ ≥ 2`
@@ -206,8 +226,9 @@ Lean ([`KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean`](../.
 `jedrzejewskiRhythm`, `jedrzejewskiEntries` (his `S` and `R`), `JedrzejewskiTheorem12` (Thm 12 as
 stated, **stated, not proved**), `isVuzaCanon_jedrzejewski_seventyTwo` (the 72 instance, by
 `decide +kernel`). Next: prove the tiling half of Thm 12 from Lemma 9 for all parameters, then the
-non-periodicity for `nᵢ ≥ 2`, which gives the "only if" half of the classification together with
-"a cycle length with a bad divisor is bad".
+non-periodicity for `nᵢ ≥ 2` (Vuza's proof of his Prop 2.2, part 1 pp. 36–37, is a model),
+which gives the "only if" half of the classification: by Vuza's remark after Prop 2.2, the orders
+with every `nᵢ ≥ 2` are all the orders outside the list.
 
 ## Library reuse check
 

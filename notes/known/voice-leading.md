@@ -43,7 +43,9 @@ The statements below are summaries written here.
   - §7, **Theorem 2**, p. 11, and its **Corollary**, pp. 11–12: no voice leading from a chord to
     its transposition by `x` is smaller than the least one from the evenly divided chord of the
     same size to its own; on `k` equally spaced notes, maximally even chords play that role. The
-    proof bounds the sum of the displacements below by the distance of `k x` from 0.
+    proof bounds the sum of the displacements below by the distance of `k x` from 0. P. 13: this
+    generalises a result of E. Agmon (Musikometrica 3, 1991) on the diatonic triads and seventh
+    chords.
   - §8, pp. 13–14: a dynamic programme for the smallest voice leading (doublings allowed), one
     cyclic shift fixed at a time.
 - D. Tymoczko, *A Geometry of Music: Harmony and Counterpoint in the Extended Common Practice*,
@@ -64,6 +66,11 @@ The statements below are summaries written here.
   https://doi.org/10.2307/843811: Def. 1.7 p. 96, J-function Def. 1.8 p. 100.
 - I. Quinn, *General equal-tempered harmony*, Perspectives of New Music 44(2) (2006): chord
   qualities on any note clock; not used yet.
+- R. Cohn, *Neo-Riemannian operations, parsimonious trichords, and their Tonnetz
+  representations*, J. Music Theory 41 (1997) 1–66, https://doi.org/10.2307/843761: Def. 7
+  p. 13 (on `3x + 3` notes, the *parsimonious trichord* `{0, x, 2x + 1}`, step intervals
+  `x, x + 1, x + 2`: P and L move one voice by one step, R by two), Fig. 9c p. 18 (on 24 notes,
+  `{0, 7, 15}`, steps 7, 8, 9).
 - The Monge exchange is classical in the assignment problem: R. E. Burkard, B. Klinz, R. Rudolf,
   *Perspectives of Monge properties in optimization*, Discrete Appl. Math. 70 (1996) 95–161,
   https://doi.org/10.1016/0166-218X(95)00103-X (not in the books folder: to fetch if the Monge
@@ -172,7 +179,9 @@ to the transpositions:
 
 On 24 notes the role of the major and minor triads (nearly even, one step from the even chord)
 is taken by **(0, 7, 15) and (0, 7, 16)**: gaps of 7, 8 and 9 quarter tones (350, 400 and 450
-cents), nearer to the augmented triad than the usual triads are. The usual minor and major
+cents), nearer to the augmented triad than the usual triads are. These are Cohn's parsimonious
+trichord on 24 notes and its mirror image (Cohn 1997, Fig. 9c p. 18), reached here by a
+different measure. The usual minor and major
 triads, (0, 6, 14) and (0, 6, 16) as types, come later (sum 160). The neutral triad (0, 7, 14) ties with (0, 6, 15) at 156. Not yet heard.
 
 **Nearest to the dominant seventh** (`near`, C7 = {0, 4, 7, 10} on 12 notes): 8 chords at L1

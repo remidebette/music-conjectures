@@ -78,7 +78,7 @@ Lean: `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`; sources: 
   times.
 
 **Mathematical domains.** Factorisations of finite abelian groups (Hajós, Rédei, de Bruijn,
-Sands); cyclotomic polynomials and the zeros of the discrete Fourier transform (Coven–Meyerowitz,
+Sands; for cyclic groups found again by Vuza); cyclotomic polynomials and the zeros of the discrete Fourier transform (Coven–Meyerowitz,
 Amiot's Fourier view); spectral sets and Fuglede's conjecture (Łaba, Kolountzakis–Matolcsi);
 exact cover search (the script).
 
@@ -89,13 +89,15 @@ Sources are in `known/hexachord.md`.
 **In music.**
 - *Interval content* of a chord: how many times each interval occurs between two of its
   notes. On twelve notes, a chord of six notes and the six notes it leaves out always have the
-  same interval content (M. Babbitt's observation, 1950s; first proof in
-  print D. Lewin, 1959). Twelve-tone composers use it when a row is split into two halves: both halves
-  have the same intervals available.
+  same interval content (M. Babbitt's observation, published 1955; proofs in print by R. H. Fox
+  1964, E. Regener 1974, H. J. Wilcox 1983; in crystallography A. L. Patterson stated it in 1944;
+  Lewin's 1959 paper is about the intervals between two chords, not this). Twelve-tone composers
+  use it when a row is split into two halves: both halves have the same intervals available.
 - *For any chord*, the notes left out have the intervals of the chord plus a constant (12 minus
   twice the size of the chord, for each interval). The nine notes left out by a major triad hold
   each interval six more times than the triad does (12 − 2 × 3 = 6).
-- *Z-related pairs* (A. Forte's name) are chords with the same interval content that are not
+- *Z-related pairs* (A. Forte's name; E. Amiot, *Music Through Fourier Space* (2016), ch. 2, p. 28,
+  also credits H. Hanson, 1960) are chords with the same interval content that are not
   transpositions or inversions of each other: the theorem gives many of them among
   hexachords.
 - *To try on the pads* (not yet heard): play a six-note chord, then the six other notes, as
@@ -235,8 +237,9 @@ computations: `scripts/voice_leading.py`.
   E G B♭ B; 29 more chords at two half steps.
 - *On 24 notes (quarter tones)*, the chords that play the triads' role (nearly even, next to the
   augmented triad) are those with gaps of 7, 8 and 9 quarter tones (350, 400, 450 cents), such
-  as 0, 7, 15; the usual major and minor triads come after them, and the neutral triad
-  (0, 7, 14) in between.
+  as 0, 7, 15 (R. Cohn's "parsimonious trichord" for 24 notes, J. Music Theory 41 (1997), Fig. 9c
+  p. 18); the usual major and minor triads come after them, and the neutral triad (0, 7, 14) in
+  between.
 - *To try on the pads* (not yet heard): play C E G, then each of its three rotations into A
   minor (C→A E→C G→E; C→C E→E G→A; C→E E→A G→C) and listen for the one where the hand barely
   moves. Then from C7, play each of the eight chords one half step away and back.

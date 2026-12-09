@@ -24,7 +24,11 @@ number of cycles. The counts agree with `scripts/backbite.py --cycles`, and with
 ends are joined counted in `BackbiteTriads` and `BackbiteNotes`: 1488 = 62 · 24 and
 1512 = 126 · 12 (each cycle with one of its edges left out).
 
-Ours (no source): the statements and the proof.
+The number 62 is known: G. Albini and S. Antonini, "Hamiltonian cycles in the topological dual of
+the Tonnetz", in *Mathematics and Computation in Music* (MCM 2009), Springer CCIS 38 (2009) 1–10,
+§3 p. 5, found the 62 cycles by computer and sorted them into eight classes under the 24
+symmetries (pp. 6–7). Ours: the count 126 for the notes by thirds, the Lean statements and the
+proofs.
 -/
 
 namespace MusicConjectures.BackbiteCycles

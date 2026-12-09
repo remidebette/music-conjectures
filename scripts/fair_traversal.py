@@ -11,8 +11,7 @@ The graphs here are the triad graphs of `scripts/backbite.py`: on a note clock o
 and n minor triads of a shape (a major third t and a fifth f), major r joined to minor r (P),
 minor r + t (L) and minor r + t - f (R). Moves are named by these labels. The graph is connected
 when gcd(n, t, f) = 1. As a group graph it is the Cayley graph of the dihedral group of order 2n by
-three reflections (B. Alspach and C.-Q. Zhang, Ars Combin. 28 (1989), pp. 106-107, read by our
-bibliography search).
+three reflections (B. Alspach and C.-Q. Zhang, Ars Combin. 28 (1989), pp. 106-107).
 
 **The snake** (our construction). Fix one move w; the other two, y and z, alternate along cycles
 ("rings"): there are d = gcd(n, c_y - c_z) of them, each of 2n/d triads (c_x the offset of move x

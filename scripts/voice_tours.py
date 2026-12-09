@@ -10,7 +10,7 @@ Fabila-Monroy et al., "Token graphs", Graphs Combin. 28 (2012), read: section 6)
 Hamiltonian path, a closed tour a Hamiltonian cycle.
 
 Known answer (T. C. Enns, Discrete Math. 122 (1993) 153-165, doi:10.1016/0012-365X(93)90292-2;
-Thm 2 p. 164 and Thm 1 p. 154, read by our bibliography search): a tour exists unless n and k are both even; a closed tour too, except k = 2 or n - 2 with n >= 7.
+Thm 2 p. 164 and Thm 1 p. 154): a tour exists unless n and k are both even; a closed tour too, except k = 2 or n - 2 with n >= 7.
 
 What this script does, all computed, nothing proved:
 - `table`: for each n, k the two sides of the parity colouring (sum of the notes, mod 2: one

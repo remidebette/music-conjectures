@@ -23,8 +23,8 @@ cyclic group that is not.
   the kernel (`decide +kernel`).
 
 The other half of "72 is the smallest" (every `ℤ/n` with `n < 72` is good) is not here; it
-follows from the classification of good cyclic groups (Hajós, Rédei, de Bruijn, Sands), not
-formalised.
+follows from the classification of good cyclic groups (Hajós, Rédei, de Bruijn, Sands; found
+again by Vuza, see the sources), not formalised.
 
 ## Sources
 
@@ -35,9 +35,15 @@ formalised.
   by computer in `scripts/canons.py`.
 * E. Amiot, *Gazette des mathématiciens* 106 (2005), pp. 10–11 (the same pair; `ℤ/72` the
   smallest bad cyclic group).
-* D. T. Vuza, *Perspectives of New Music* (1991–93), doi:[10.2307/833429](https://doi.org/10.2307/833429),
-  [10.2307/3090628](https://doi.org/10.2307/3090628), [10.2307/833054](https://doi.org/10.2307/833054):
-  the first Vuza canons.
+* D. T. Vuza, *Supplementary sets and regular complementary unending canons*, Perspectives of New
+  Music, part 1: 29(2) (1991) 22–49, doi:[10.2307/833429](https://doi.org/10.2307/833429), Thm 2.2
+  p. 33 (which cyclic groups have a factorisation with no periodic factor) and Prop 2.2 p. 34 (the
+  construction, proof pp. 34–37); part 3: 30(2) (1992) 102–124,
+  doi:[10.2307/3090628](https://doi.org/10.2307/3090628), Example 7.11 pp. 120–122, a canon on 72
+  pulses built by that construction; multiplying both its voices by 7 and translating each gives
+  ours (our computation). Parts 2 and 4: 30(1) (1992),
+  doi:[10.2307/833290](https://doi.org/10.2307/833290); 31(1) (1993),
+  doi:[10.2307/833054](https://doi.org/10.2307/833054).
 
 Ours: the Lean statements and proofs. A first version over PaperLib's `ZMod.IsTiling` is
 `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean` (`isVuzaCanon_seventytwo`).

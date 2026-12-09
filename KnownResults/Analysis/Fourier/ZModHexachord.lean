@@ -38,9 +38,9 @@ counts at `i` the pairs `(a, b) ∈ A × B` with `b - a = i`, is Mathlib's
 
 Lewin states his theorem for `N = 12` with five named properties of `P` (whole-tone scale,
 diminished seventh chord, augmented triad, tritone, "exceptional"); his sketch identifies each
-with the vanishing of one coefficient of `P` (`k = 6, 4, 3, 2`, and `k = 1` or `5`). We state
-the form with coefficients, for every `N`, and leave the translation into the five properties
-(a finite computation on 12 notes) out.
+with the vanishing of coefficients of `P` (`k = 6, 4, 3, 2`; `k = 1` and `k = 5` together for
+the exceptional one). We state the form with coefficients, for every `N`, and leave the
+translation into the five properties (a finite computation on 12 notes) out.
 
 ## Sources
 

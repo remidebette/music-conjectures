@@ -28,8 +28,9 @@ What is proved here is the **parity half**, for every note clock:
 * `sum_sign_two_mul`, `sum_sign_two_mul_add_one`: on `2m` notes the sides of the `2j`-note chords
   differ by `C(m, j)` (with the sign `(-1) ^ j`), those of the `(2j+1)`-note chords not at all.
   The count goes through the recurrence `signedCount_succ_succ`, by Pascal's rule on subsets of
-  `{0, …, n - 1}`. It is the Gaussian binomial `[n choose k]` at `q = -1`; the identity is ours
-  here (the `q = -1` evaluation is classical).
+  `{0, …, n - 1}`. It is the Gaussian binomial `[n choose k]` at `q = -1` (the `q = -1`
+  evaluation is classical); the number `C(n/2, k/2)` is also in Enns's Lemma 1 (p. 154), as the
+  bound `C(n/2, k/2) - 1` on the extra steps of any list of the chords. The proof here is ours.
 * **`no_tour_of_even`**: when `n` and `k` are both even and `2 ≤ k ≤ n - 2`, there is no tour.
   This is Enns's Lemma 1 (p. 154); the proof is ours. `HasTour.not_even` says it as the "only if"
   of Enns's Thm 2.

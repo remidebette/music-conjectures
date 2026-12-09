@@ -29,10 +29,12 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 
 - **Established**: a tiling of ℤ/n by translates of one set is a *rhythmic tiling canon*: one
   rhythm A (onsets on a cycle of n pulses) played by several voices entering at the times B, so
-  that every pulse is struck by exactly one voice. Vuza's canons (D. Vuza, Perspectives of New
+  that every pulse is struck by exactly one voice. Vuza's canons (D. T. Vuza, Perspectives of New
   Music, 1991–93) and their link with Fuglede's conjecture and the Coven–Meyerowitz conditions are
   the subject of work by E. Amiot and M. Andreatta (e.g. Amiot, *Music Through Fourier Space*,
-  Springer 2016).
+  Springer 2016, §3.2: Conj 3.58 p. 78; p. 79 with Thm 3.60: the direction tile ⇒ spectral holds
+  for tiles of good cyclic groups, and in general it holds if and only if it holds for the
+  voices of Vuza canons).
 - **Established** (same sources): in pitch, A + B = ℤ/12 is a chord and its transpositions that
   fill the chromatic once: the augmented triad and four half steps ({0,4,8} + {0,1,2,3}).
 - **Our reading**: the spectrum is a set of "beats" (frequencies of pulse) under which the rhythm
@@ -55,8 +57,10 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 - **Keyboard**: on the Exquis, an augmented triad on one row stacked with four half-step moves
   lights every pad of one octave once; same with a diminished seventh and {0, 1, 2}.
 - **24 notes**: every tile of ℤ/12 also tiles ℤ/24 (same steps, its moves B taken again 12 steps
-  higher), plus new ones; Fuglede for ℤ/24 = 2³·3 falls under the p^a q^b case known in the
-  literature.
+  higher), plus new ones. On ℤ/24 = 2³·3 the direction tile ⇒ spectral is known: the size of a
+  tile divides 24, so has at most two prime factors (I. Łaba, J. London Math. Soc. 65 (2002),
+  Cor 1.6(i) p. 3), and 24 is a good order (Amiot 2016 pp. 78–79). The converse on ℤ/24 is not
+  covered by the sources cited here.
 
 ## What could be proved here
 
