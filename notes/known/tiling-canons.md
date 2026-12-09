@@ -1,7 +1,7 @@
 # Rhythmic tiling canons, Vuza canons and the pulse cycle of 72 pulses
 
 Lean: [`KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean) (over
-PaperLib, so in `MusicConjectures/`, row "to port" in [README.md](README.md)). Script:
+PaperLib, rows "on PaperLib" in [README.md](README.md)). Script:
 [`scripts/canons.py`](../../scripts/canons.py). Related open problem: Fuglede on the line,
 [`notes/problems/fuglede-dim-1.md`](../problems/fuglede-dim-1.md).
 
@@ -22,7 +22,7 @@ The summaries below are ours.
 | λA ⊕ B = ℤ/n for λ invertible mod n | Gazette 106 p. 10, Lemma 4 (which says Vuza had the first proof); Vuza 1991, Thm 2.3 p. 34 (proof in part 4, 31(1) (1993) pp. 286–287); A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), Thm 2 p. 20. The general form, λ prime to \|A\| only, is Tijdeman's: Coven–Meyerowitz Lemma 2.2 p. 6 (citing Tijdeman 1995, Thm 1) | PaperLib (Tijdeman's dilation theorem, [`SubgroupReduction.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/SubgroupReduction.lean), [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)) |
 | Sands: A ⊕ B = ℤ/N with N = p^a q^b puts A or B in pℤ/N or qℤ/N | Kolountzakis–Matolcsi Thm 5.2 p. 11, crediting A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), doi:10.1017/S0013091500027747 (Thm 4 p. 20, from Thm 3 p. 20: one factor does not generate ℤ/N; also Coven–Meyerowitz Lemma 2.4 p. 6. Thm 1 p. 19 is Keller's conjecture for these orders; the paper does not list the good groups) | PaperLib `ZMod.sands_subgroup_of_two_primes` ([`Tijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean)) |
 | T1 and T2 decidable in time polynomial in the diameter; the only non-periodic tilings of ℤ/72 have tiles of 6 and 12 | M. N. Kolountzakis, M. Matolcsi, *Algorithms for translational tiling*, J. Math. Music 3 (2009) 85–97, doi:10.1080/17459730903040899, arXiv 0810.4338, Thm 2.1 p. 5, p. 11 | no |
-| T1 and T2 make A spectral; a tile with \|A\| having at most two prime factors is spectral | I. Łaba, J. London Math. Soc. 65 (2002) 661–671, doi:10.1112/S0024610702003149, arXiv math/0010169, Thm 1.5(i), Cor 1.6(i) p. 3 | stated, cyclic form ours (`LabaSpectral`) |
+| T1 and T2 make A spectral; a tile with \|A\| having at most two prime factors is spectral | I. Łaba, J. London Math. Soc. 65 (2002) 661–671, doi:10.1112/S0024610702003149, arXiv math/0010169, Thm 1.5(i), Cor 1.6(i) p. 3 | PaperLib proves it on `ZMod M` (`ZMod.isSpectral_of_satisfiesT1_satisfiesT2`, `ZMod.IsTiling.isSpectral_of_satisfiesT2`, [`TileSpectrum.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Analysis/Fourier/SpectralMeasure/TileSpectrum.lean)); our statement `LabaSpectral` proved from it (`labaSpectral`, through `isSpectral_iff_zmod_isSpectral`: PaperLib's `ZMod.IsSpectral` is ours with the equation of sizes the other way round), and the corollary `isSpectral_of_isTiling_of_card_primeFactors_le_two` |
 | The Vuza papers: the classification of cyclic groups (Thm 2.2 p. 33), a factor of prime-power size forces a periodic factor and conversely (Thm 2.1 p. 33), the construction of non-periodic pairs on every order outside the list (Prop 2.2 p. 34, proof pp. 34–37), a canon on 72 pulses (part 3, Example 7.11 pp. 120–122) | D. T. Vuza, *Supplementary sets and regular complementary unending canons*, Perspectives of New Music 29(2) (1991) 22–49, doi:10.2307/833429; 30(1) (1992) 184–207, doi:10.2307/833290; 30(2) (1992) 102–124, doi:10.2307/3090628 (erratum to part 1 p. 125, doi:10.2307/3090629); 31(1) (1993) 270–305, doi:10.2307/833054 (proofs of Thms 2.1–2.3 in §9, pp. 278–303) | the 72 canon: ours is his Example 7.11 with both voices multiplied by 7 and translated (our computation); the rest not formalised |
 | The good-groups theorems themselves | A. D. Sands, Acta Math. Acad. Sci. Hungar. 8 (1957) 65–86, doi:10.1007/BF02025232: Thm 2 p. 69, Thm 3 p. 74 (p²q²), Thm 4 p. 75 (p²qr), Thm 5 p. 78 (pqrs), see the p^k q section; II, 13 (1962) 153–169, doi:10.1007/BF02033634: non-cyclic groups, Thm 7 and the list of all good finite abelian groups p. 169; III, 25 (1974) 279–284, doi:10.1007/BF01886085: Thm 1 p. 281 extends Thm 2 of 1957 to abelian groups with a cyclic p-component | p^k q: proved (`isGoodClock_prime_pow_mul_prime`) |
 
@@ -32,7 +32,10 @@ The summaries below are ours.
   the declarations used): all of Coven–Meyerowitz (T1, T2, Thm A, B1, B2, Lemma 1.2, Lemma 2.1),
   Newman, Tijdeman, Sands for two primes, de Bruijn–Lam–Leung for two primes, Wang's
   decidability for the plane. The (T2) conjecture is stated (`ZMod.CovenMeyerowitzConjecture`).
-  Nothing on periodic factors, Vuza canons, good groups, or spectral sets.
+  Nothing on periodic factors, Vuza canons or good groups. Spectral sets are in another folder,
+  `Analysis/Fourier/SpectralMeasure/` (`TileSpectrum.lean`): finite spectral pairs on `ZMod M`,
+  Łaba's dual spectrum and his theorem that (T1) and (T2) give a spectrum, and the lift of
+  tilings and spectra of `ℤ/M` to unions of unit intervals of `ℝ`.
 - **formal-conjectures** has Fuglede's conjecture (`FormalConjectures/Wikipedia/Fuglede.lean`,
   pinned `9097e2f`), the Left to Solve problem of [`fuglede-dim-1.md`](../problems/fuglede-dim-1.md).
 - **Mathlib, Tau Ceti, formal-conjectures** (main branches searched for Vuza, Hajós,
@@ -62,9 +65,11 @@ cyclic analogue: `A ⊆ ℤ/n` with `|A|` frequencies pairwise orthogonal on `A`
   literature to Dutkay and Lai, "Some reductions of the spectral set conjecture to integers",
   Math. Proc. Cambridge Philos. Soc. 156 (2014).
 - **What it would take in Lean.** formal-conjectures pins Lean 4.33.1 and its own Mathlib; ours is
-  4.36, so nothing is imported. A bridge `IsSpectral A → isSpectral (A + [0,1))` needs
-  `L²` bases of exponentials on unions of intervals: real analysis, out of this round. Not
-  started.
+  4.36, so nothing is imported. The bridge `IsSpectral A → isSpectral (A + [0,1))` is in
+  PaperLib v4.36.0 for its own `MeasureTheory` notions
+  (`MeasureTheory.isSpectralSet_intTileUnion_of_isSpectral`,
+  `isTranslationalTile_intTileUnion_of_isTiling`, `TileSpectrum.lean`); comparing those notions
+  with formal-conjectures' `isSpectral` and `tilesByTranslation` is not started.
 - **No new claim** is made on the open question; our Lean only states the cyclic form.
 
 ## Next steps (not started)

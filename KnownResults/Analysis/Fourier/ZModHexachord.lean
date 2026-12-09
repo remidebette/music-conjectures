@@ -28,7 +28,13 @@ counts at `i` the pairs `(a, b) ∈ A × B` with `b - a = i`, is Mathlib's
   every `k ≠ 0`, and at every `k` when `2 |s| = N` (Babbitt's theorem as homometry).
 * `ZMod.dft_addConvolution_neg`: Lewin's lemma, the transform of the interval function between
   `A` and `B` is `conj (𝓕 1_A) * 𝓕 1_B`; `ZMod.dft_addConvolution_neg_self`: the transform of the
-  interval content of `A` is `‖𝓕 1_A‖²`.
+  interval content of `A` is `‖𝓕 1_A‖²`. The one-set form is the Wiener–Khinchin identity on
+  `ZMod N`, which PaperLib v4.36.0 has for any complex sequence, with its own conventions (a
+  positive-frequency transform `ZMod.posDFT` and the autocorrelation `∑ g, X g * conj (X (g + k))`):
+  `ZMod.dft_periodicAutocorr` in
+  [`PaperLib/Combinatorics/LegendrePair/Autocorrelation.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/LegendrePair/Autocorrelation.lean).
+  `KnownResults` cannot import PaperLib: ours is the Mathlib-only version, for indicators of sets
+  and for two sets.
 * `ZMod.addConvolution_neg_self_eq_iff_norm_dft_eq`: two sets have the same interval content iff
   their coefficients have the same sizes at every frequency (homometry).
 * `ZMod.eq_of_addConvolution_neg_eq`: Lewin's 1959 theorem in its Fourier form: if `Q` and `R`

@@ -150,8 +150,14 @@ Searched (text search of the sources at the v4.36.0 tags):
   of a group (`Finset.convolution` / `addConvolution`) with translation lemmas, which is the
   interval function; nothing on complements. Used as is.
 - **Tau Ceti**: nothing on homometric sets or the hexachord theorem.
-- **PaperLib** (file names only): nothing named hexachord, homometric, Patterson or interval
-  vector.
+- **PaperLib** (v4.36.0): nothing named hexachord, homometric, Patterson or interval vector,
+  but the general complement identity is there, for any finite additive group, on its own count
+  of differences: `Finset.addDiffCount_compl_self_add_two_mul_card`
+  (`PaperLib/Combinatorics/DifferenceSet/Supplementary.lean`, for difference families). Ours stays
+  the Mathlib-only version; `KnownResultsPaperLib/Combinatorics/Additive/HexachordDiffCount.lean`
+  shows that each follows from the other. The Wiener–Khinchin identity on `ZMod ℓ` (the one-set
+  form of Lewin's lemma) is `ZMod.dft_periodicAutocorr`
+  (`PaperLib/Combinatorics/LegendrePair/Autocorrelation.lean`).
 - **Other provers**: a web search found no formalisation (Lean, Coq, Isabelle).
 
 Written here: the general complement theorem for every finite group and the hexachord theorem
@@ -234,14 +240,16 @@ importable from `KnownResults`); (c) nothing found.
 |---|---|---|
 | `ZMod.dft_one_apply_of_ne_zero` (9 lines) | (a), optional | Already built on Mathlib's `AddChar.sum_eq_zero_iff_ne_zero` and `ZMod.isPrimitive_stdAddChar`. Mathlib's `AddChar.sum_mulShift` (`Mathlib/NumberTheory/LegendreSymbol/AddCharacter.lean`, `∑ x, ψ (x * b) = if b = 0 then card else 0` for a primitive `ψ`) would shorten it to about four lines after rewriting `-(j * k)` as `j * -k` (as `Mathlib/NumberTheory/LSeries/ZMod.lean` l. 188 does). Not changed: no compiler here, the gain is a few lines. |
 | `ZMod.dft_indicator_apply`, `dft_indicator_apply_zero`, `indicator_compl_eq_sub` | (c) | Short (under ten lines). Mathlib's `ZMod.dft` file has no lemma on indicators; Tau Ceti's `TauCeti/Analysis/Fourier/ZMod.lean` has `dft_comp_natCast_val` and `dft_apply_mem` only. |
-| `ZMod.dft_addConvolution_neg` (Lewin's lemma, 35 lines) | (c) | No convolution theorem for `ZMod.dft` in Mathlib (its `Analysis/Fourier/FiniteAbelian/` has orthogonality and Pontryagin duality only), none in Tau Ceti. PaperLib has convolution theorems only for measures (`latticeCharFun_conv` on `ℤ^d`, `fourier_convolution_real` on `ℝ^n`), not for `ZMod N`. The general lemma (transform of `f ⋆ g` is the product) would belong in Mathlib next to `ZMod.dft`; worth offering there (the maintainer's decision). |
+| `ZMod.dft_addConvolution_neg` (Lewin's lemma, 35 lines) | (c) | No convolution theorem for `ZMod.dft` in Mathlib (its `Analysis/Fourier/FiniteAbelian/` has orthogonality and Pontryagin duality only), none in Tau Ceti. PaperLib has convolution theorems for measures (`latticeCharFun_conv` on `ℤ^d`, `fourier_convolution_real` on `ℝ^n`) and, on `ZMod ℓ`, the Wiener–Khinchin identity for one complex sequence (`ZMod.dft_periodicAutocorr`, `Combinatorics/LegendrePair/Autocorrelation.lean`, with its positive-frequency `posDFT`): the one-set case, not importable from `KnownResults`. The general lemma (transform of `f ⋆ g` is the product) would belong in Mathlib next to `ZMod.dft`; worth offering there (the maintainer's decision). |
 | `ZMod.addConvolution_neg_self_eq_iff_norm_dft_eq`, `eq_of_addConvolution_neg_eq` | (c) | Use Mathlib's `ZMod.dft` as a `LinearEquiv` (injectivity) and `sq_eq_sq₀`, `mul_left_cancel₀`; nothing closer found. |
 | `Finset.intervalClassCount` (definition, via `powersetCard 2`) | (c) | No interval vector anywhere. Mathlib's `Finset.sym2` (`Mathlib/Data/Finset/Sym.lean`) is the other natural home for unordered pairs (it includes the diagonal); `powersetCard 2` was kept since it excludes the diagonal and `card_pair` fits. |
 | `intervalClassCount_eq_addConvolution_neg`, `two_mul_intervalClassCount_of_eq_neg` (45 and 55 lines) | (c) | Mathlib's `card_add_neg_eq_addConvolution_neg` is already used; no lemma relating ordered and unordered pairs at a given difference. |
 | `intervalClassCount_compl_*`, Blau's form | (c) | Built on our `HexachordTheorem.lean` (on `main`), itself on Mathlib's `addConvolution`. |
 | (on `main`, not in this PR) `addConvolution_neg_self_eq_card_filter`, `card_filter_add_mem` in `HexachordTheorem.lean` | (a) | Mathlib's `Finset.card_inter_vadd` (`Mathlib/Combinatorics/Additive/Convolution.lean` l. 46, additive form of `card_inter_smul`): `#(A ∩ (x +ᵥ B)) = A.addConvolution (-B) x`, so the interval content at `x` is the number of common notes of `s` and its transposition by `x` (Lewin's reading). The first lemma could be stated through it, and the second is close to `Finset.card_vadd_finset` (additive form of `card_smul_finset`, `Mathlib/Algebra/Group/Action/Pointwise/Finset.lean` l. 203). Left for a separate change on `main`. |
 
-Nothing in this PR depends on PaperLib, so class (b) is empty.
+Nothing in this PR depends on PaperLib. Class (b), found later: the complement identity
+(`Finset.addDiffCount_compl_self_add_two_mul_card`) and the one-set Lewin lemma
+(`ZMod.dft_periodicAutocorr`), both cited in the Lean files.
 
 **Swaps done, statements unchanged.**
 `ZMod.dft_one_apply_of_ne_zero` is now three lines: `-(j * k)` rewritten as `j * -k`, then

@@ -33,6 +33,14 @@ pair for each unordered one); for the half octave it is half the count.
 The proof counts: the `x + b ∈ s` with `b` in `s` or not add up to `|s|` (translation is a
 bijection), and the `b ∉ s` with `x + b` in `s` or not add up to `|sᶜ|`.
 
+PaperLib (Google DeepMind's formal-papers, AI-written, not importable from `KnownResults`) has the
+same identity for every finite additive group, on its own count of differences:
+`Finset.addDiffCount_compl_self_add_two_mul_card` in
+[`PaperLib/Combinatorics/DifferenceSet/Supplementary.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/DifferenceSet/Supplementary.lean)
+(v4.36.0), stated for difference families. This file is the Mathlib-only version, on Mathlib's
+`addConvolution`; `KnownResultsPaperLib/Combinatorics/Additive/HexachordDiffCount.lean` shows that
+the two statements follow from each other.
+
 ## Sources
 
 * E. Amiot, *Music Through Fourier Space* (Springer, 2016),

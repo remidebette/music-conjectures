@@ -1,6 +1,7 @@
 import PaperLib.Combinatorics.IntegerTiling.StandardSet
 import PaperLib.Combinatorics.IntegerTiling.Tijdeman
 import PaperLib.Combinatorics.IntegerTiling.RealMask
+import PaperLib.Analysis.Fourier.SpectralMeasure.TileSpectrum
 import KnownResults.Analysis.Fourier.ZModPeriodicSet
 import Mathlib.Analysis.Fourier.ZMod
 
@@ -105,15 +106,30 @@ the cyclic group).
   A102562).
 * `SeventyTwoIsSmallest`: every pulse cycle of 2 to 71 pulses is good (Amiot 2005, §6 pp. 10–11;
   Amiot 2016 p. 69; it follows from the classification, e.g. Vuza's Thm 2.2).
-* `IsSpectral`, `FugledeOnClock`, `LabaSpectral`: Fuglede's question in one dimension, on a
-  pulse cycle: a set tiles exactly when it is spectral (has as many frequencies as points, pairwise
-  orthogonal on it). Łaba proved that (T1) and (T2) make a finite set of integers spectral
-  (I. Łaba, J. London Math. Soc. 65 (2002) 661–671, doi:10.1112/S0024610702003149,
-  arXiv math/0010169, Thm 1.5(i) p. 3); `LabaSpectral` is our cyclic
-  form of it, not checked to follow from the paper's. Kolountzakis and Matolcsi, *Algorithms for
-  translational tiling*, J. Math. Music 3 (2009) 85–97, doi:10.1080/17459730903040899:
-  Thm 2.1 p. 5 decides (T1) and (T2) in time polynomial in the diameter, and
-  p. 11 notes that the only non-periodic tilings of ℤ/72 have tiles of 6 and 12.
+* `IsSpectral`, `FugledeOnClock`: Fuglede's question in one dimension, on a pulse cycle: a set
+  tiles exactly when it is spectral (has as many frequencies as points, pairwise orthogonal on
+  it). Kolountzakis and Matolcsi, *Algorithms for translational tiling*, J. Math. Music 3 (2009)
+  85–97, doi:10.1080/17459730903040899: Thm 2.1 p. 5 decides (T1) and (T2) in time polynomial
+  in the diameter, and p. 11 notes that the only non-periodic tilings of ℤ/72 have tiles of 6
+  and 12.
+
+## Łaba's theorem, from PaperLib
+
+* `labaSpectral`, `isSpectral_of_isTiling_of_card_primeFactors_le_two`: (T1) and (T2) make a set
+  of the pulse cycle spectral, so a rhythm that tiles and whose number of onsets has at most two
+  prime factors is spectral. I. Łaba, *The spectral set conjecture and multiplicative properties
+  of roots of polynomials*, J. London Math. Soc. 65 (2002) 661–671,
+  doi:10.1112/S0024610702003149, arXiv math/0010169, Thm 1.5(i) and Cor 1.6(i) p. 3, stated
+  there for finite sets of integers; ours, like PaperLib's, is the form on `ℤ/M`. The proof is
+  PaperLib's:
+  `ZMod.isSpectral_of_satisfiesT1_satisfiesT2` and `ZMod.IsTiling.isSpectral_of_satisfiesT2` in
+  [`TileSpectrum.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Analysis/Fourier/SpectralMeasure/TileSpectrum.lean),
+  which builds Łaba's dual spectrum (`ZMod.t2DualSpectrum`). PaperLib's `ZMod.IsSpectral` is our
+  `IsSpectral` with the equation of sizes written the other way round
+  (`isSpectral_iff_zmod_isSpectral`). The same file lifts tilings and spectra of `ℤ/M` to unions
+  of unit intervals of `ℝ` (`MeasureTheory.isSpectralSet_intTileUnion_of_isTiling_of_satisfiesT2`),
+  which is how the cyclic form meets Fuglede's question on the line. PaperLib is AI-written and
+  agent-reviewed only: the statements used were read for this file.
 
 Ours: the music names, the statements in Lean, the 12-pulse example and the proofs of the
 small lemmas; the 72-pulse sets are the literature's.
@@ -399,5 +415,36 @@ def FugledeOnClock (n : ℕ) [NeZero n] : Prop :=
 and (T2) make a set spectral. -/
 def LabaSpectral : Prop :=
   ∀ (n : ℕ) [NeZero n] (A : Finset (ZMod n)), SatisfiesT1 A → SatisfiesT2 A → IsSpectral A
+
+/-! ### Łaba's theorem (all of it PaperLib's) -/
+
+/-- Our `IsSpectral` is PaperLib's `ZMod.IsSpectral` (`TileSpectrum.lean`), whose equation of
+sizes reads `A.card = L.card`. -/
+theorem isSpectral_iff_zmod_isSpectral [NeZero n] (A : Finset (ZMod n)) :
+    TilingCanons.IsSpectral A ↔ ZMod.IsSpectral A := by
+  simp only [TilingCanons.IsSpectral, ZMod.isSpectral_iff, ZMod.isSpectralPair_iff]
+  constructor <;> rintro ⟨Λ, hc, h⟩ <;> exact ⟨Λ, hc.symm, h⟩
+
+/-- **Łaba's theorem**, cyclic form (J. London Math. Soc. 65 (2002), Thm 1.5(i) p. 3): (T1) and
+(T2) make a set spectral. PaperLib's `ZMod.isSpectral_of_satisfiesT1_satisfiesT2`. -/
+theorem labaSpectral : LabaSpectral := fun _ _ _ h1 h2 =>
+  (isSpectral_iff_zmod_isSpectral _).mpr (ZMod.isSpectral_of_satisfiesT1_satisfiesT2 h1 h2)
+
+/-- A rhythm that tiles the pulse cycle and meets (T2) is spectral (PaperLib's
+`ZMod.IsTiling.isSpectral_of_satisfiesT2`). -/
+theorem isSpectral_of_isTiling_of_satisfiesT2 [NeZero n] {A B : Finset (ZMod n)}
+    (h : IsTiling A B) (hT2 : SatisfiesT2 A) : TilingCanons.IsSpectral A :=
+  (isSpectral_iff_zmod_isSpectral A).mpr (h.isSpectral_of_satisfiesT2 hT2)
+
+/-- A rhythm that tiles the pulse cycle, with a number of onsets that has at most two prime
+factors, is spectral: Łaba 2002, Cor 1.6(i) p. 3, cyclic form (B2 of Coven–Meyerowitz gives
+(T2)). -/
+theorem isSpectral_of_isTiling_of_card_primeFactors_le_two [NeZero n] {A B : Finset (ZMod n)}
+    (h : IsTiling A B) (hA : A.card.primeFactors.card ≤ 2) : TilingCanons.IsSpectral A :=
+  isSpectral_of_isTiling_of_satisfiesT2 h (h.satisfiesT2_of_card_primeFactors_le_two hA)
+
+/-- Both voices of the Vuza canon on 72 pulses are spectral. -/
+theorem isSpectral_vuzaRhythm : TilingCanons.IsSpectral vuzaRhythm :=
+  isSpectral_of_isTiling_of_satisfiesT2 isTiling_vuzaRhythm_vuzaEntries satisfiesT2_vuzaRhythm
 
 end MusicConjectures.TilingCanons

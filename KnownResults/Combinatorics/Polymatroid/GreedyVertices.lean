@@ -34,9 +34,15 @@ used here on `Finset ι`. PaperLib v4.36.0 (not importable here) has integer pol
 (`PaperLib/Combinatorics/Polymatroid/`): base polymatroids `BasePolymatroid` with their bases,
 Edmonds' greedy base for a linear order (`BasePolymatroid.greedyBase`, `isBase_greedyBase`, in
 `Equiv.lean`), tightness along chains, and the rank as the largest sum over bases
-(`BasePolymatroid.rk_eq_sup'_sum`); it has no convex-hull statement, and works over `ℤ` where
-this file works over any linearly ordered field. Our `greedy` of an integer rank is its
-`greedyBase` (`MusicConjectures/GreedyBaseBridge.lean`). The namespace is `BasePolytope`, not
+(`BasePolymatroid.rk_eq_sup'_sum`), over `ℤ`. Its generalized permutahedra have the convex-hull
+statement over `ℝ`: for a supermodular `z` with `z ∅ = 0`, the base polyhedron is the convex hull
+of the greedy vertices (`PaperLib.GeneralizedPermutahedron.basePolyhedron_eq_convexHull_greedyVertex`
+in
+[`PaperLib/Combinatorics/Polytope/GeneralizedPermutahedron/Vertices.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/Polytope/GeneralizedPermutahedron/Vertices.lean),
+citing the 2003 reprint of Edmonds' paper and Fujishige 2005; supermodular with lower bounds
+there is submodular with upper bounds here, after a change of sign). This file is the Mathlib and
+Tau Ceti version, over any linearly ordered field, with its own constructive proof. Our `greedy`
+of an integer rank is its `greedyBase` (`MusicConjectures/GreedyBaseBridge.lean`). The namespace is `BasePolytope`, not
 `Polymatroid`, which is PaperLib's structure.
 -/
 

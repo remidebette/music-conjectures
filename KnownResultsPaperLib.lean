@@ -2,6 +2,7 @@ import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
+import KnownResultsPaperLib.Combinatorics.Additive.HexachordDiffCount
 
 /-!
 # KnownResultsPaperLib
