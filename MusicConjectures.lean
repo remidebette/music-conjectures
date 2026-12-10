@@ -4,6 +4,7 @@ import MusicConjectures.NoteGrid
 import MusicConjectures.DomainConverse
 import MusicConjectures.FoldedGraph
 import MusicConjectures.FoldedMatrixTree
+import MusicConjectures.FoldedSerre
 import MusicConjectures.GridSwaps
 import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 import MusicConjectures.LevelCheck
