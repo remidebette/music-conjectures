@@ -18,6 +18,7 @@ import MusicConjectures.SevenNotes
 import MusicConjectures.StepsOneTwo
 import MusicConjectures.StepsOneTwoGrid
 import MusicConjectures.StepsOneTwoTrib
+import MusicConjectures.StepsOneTwoTransfer
 import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
 import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
 import MusicConjectures.TwelveNotes
