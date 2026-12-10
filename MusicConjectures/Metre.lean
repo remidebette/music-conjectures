@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Group.Nat
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Metre and harmonic rhythm: where the chords change
@@ -20,6 +21,9 @@ adds the time.
 * `weight_zero`: the start of the cycle is the strongest beat.
 * `weight_add_cycle`: the weights repeat with the cycle.
 * `count_weight_gt`: on 16 beats, `2 ^ (4 - j)` beats have weight more than `j`.
+* `weight_eq_multiplicity`: off the start, the weight of beat `i` is one more than the number
+  of times 2 divides `i` (its 2-adic valuation, Mathlib's `multiplicity`), capped by the cycle.
+* `weightIn`: the same for any metre given by its groupings; `weightIn_waltz` for 3/4.
 * The page's examples: a cadence lands on a downbeat, the same progression shifted by one beat
   does not, and an accelerating harmonic rhythm still lands on the downbeat.
 
@@ -85,6 +89,45 @@ theorem examples :
     arrivesOnDownbeat 4 0 [4, 4, 4, 4] = true ∧ arrivesOnDownbeat 4 1 [4, 4, 4, 4] = false ∧
       arrivesOnDownbeat 4 0 [4, 4, 2, 2, 4] = true ∧ speedsUp [4, 4, 2, 2] = true ∧
       onsets 0 [4, 4, 2, 2, 4] = [0, 4, 8, 10, 12] ∧ weight 4 12 = 3 ∧ weight 4 10 = 2 := by
+  decide
+
+/-! ## The weight is the 2-adic valuation, and other metres -/
+
+/-- Counting the `j < m` with `j ≤ v`. -/
+theorem length_filter_le (m v : ℕ) :
+    ((List.range m).filter fun j => decide (j ≤ v)).length = min m (v + 1) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [List.range_succ, List.filter_append, List.length_append, ih]
+    by_cases h : m ≤ v <;> simp [h] <;> omega
+
+/-- **The metrical weight is the 2-adic valuation**, capped by the cycle: off the start of the
+cycle, beat `i` belongs to the levels `2 ^ j` for `j` up to the number of times 2 divides `i`
+(the ruler sequence). -/
+theorem weight_eq_multiplicity (n i : ℕ) (hi : i ≠ 0) :
+    weight n i = min (n + 1) (multiplicity 2 i + 1) := by
+  have key : ∀ j, decide (i % 2 ^ j = 0) = decide (j ≤ multiplicity 2 i) := by
+    intro j
+    exact decide_eq_decide.mpr (by rw [← Nat.dvd_iff_mod_eq_zero, Nat.pow_dvd_iff_le_multiplicity (by decide) hi])
+  unfold weight
+  simp_rw [key]
+  exact length_filter_le _ _
+
+/-- The weight in a metre built from groupings `fs` (innermost first: `[2, 2, 2, 2]` for four
+bars of 4/4, `[3, 2, 2]` for four bars of 3/4): one, plus the number of levels whose length
+divides `i`. -/
+def weightIn (fs : List ℕ) (i : ℕ) : ℕ :=
+  ((List.range (fs.length + 1)).filter fun j => i % (fs.take j).prod = 0).length
+
+/-- Four bars of 4/4 is the cycle of 16 beats. -/
+theorem weightIn_four_four : (List.range 16).map (weightIn [2, 2, 2, 2]) = (List.range 16).map (weight 4) := by
+  decide
+
+/-- Four bars of 3/4 (a waltz): the downbeats of bars 1 and 3 weigh more than those of bars 2
+and 4, the second and third beats of each bar are weak alike. -/
+theorem weightIn_waltz :
+    (List.range 12).map (weightIn [3, 2, 2]) = [4, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1] := by
   decide
 
 end Metre

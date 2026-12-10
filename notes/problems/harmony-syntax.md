@@ -139,6 +139,16 @@ that opens elsewhere. Phrase endings: authentic, plagal, half, deceptive, with t
 on the first two and leaving the dominant waiting on the last two; the period (half cadence,
 then a closing authentic cadence).
 
+Bridges to the libraries (2026-12-10). `MusicConjectures/SyntaxDCFL.lean`: the progressions that
+close in a key form a deterministic context-free language (the pile is the stack of a PaperLib
+deterministic pushdown automaton), hence context-free. `MusicConjectures/Pivots.lean`: keys are
+windows along the chain of a generator; two windows `t` places apart share `d - w - t`
+placements of a chord of width `w`, which gives 7, 4, 2, 0 shared triads on 12, 19 and 31
+notes alike. `MusicConjectures/Metre.lean`: the metrical weight is the 2-adic valuation, and
+`weightIn` gives any metre (the waltz). The scale side on any clock was already here
+(`KnownResults/Combinatorics/MaximallyEven/`, `KnownResultsPaperLib/.../ChristoffelScales.lean`)
+and in Hearsight (`MusicSpec/ModeChain.lean`).
+
 Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
 bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
 emergent tonics; colour chords that ask for no resolution (blues sevenths, sus, add9, borrowed

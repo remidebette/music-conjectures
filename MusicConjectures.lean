@@ -59,6 +59,8 @@ import MusicConjectures.Colour
 import MusicConjectures.Modulation
 import MusicConjectures.Form
 import MusicConjectures.Loops
+import MusicConjectures.Pivots
+import MusicConjectures.SyntaxDCFL
 
 /-!
 # MusicConjectures
