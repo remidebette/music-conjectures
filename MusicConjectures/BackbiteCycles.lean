@@ -27,8 +27,11 @@ ends are joined counted in `BackbiteTriads` and `BackbiteNotes`: 1488 = 62 · 24
 The number 62 is known: G. Albini and S. Antonini, "Hamiltonian cycles in the topological dual of
 the Tonnetz", in *Mathematics and Computation in Music* (MCM 2009), Springer CCIS 38 (2009) 1–10,
 §3 p. 5, found the 62 cycles by computer and sorted them into eight classes under the 24
-symmetries (pp. 6–7). Ours: the count 126 for the notes by thirds, the Lean statements and the
-proofs.
+symmetries (pp. 6–7). That count is in the known-results library, with a proof of its own on
+Mathlib only (a search the kernel runs, proved complete):
+`KnownResults/Combinatorics/Graph/PLRHamiltonianCycles.lean`
+(`NeoRiemannian.card_isHamiltonianCycle_plrGraph`). Here it comes out of the backbite certificate.
+Ours: the count 126 for the notes by thirds, the Lean statements and the proofs.
 -/
 
 namespace MusicConjectures.BackbiteCycles
