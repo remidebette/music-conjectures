@@ -22,9 +22,7 @@ moves what is built on them:
   characteristic cadence of each mode (`Modes.cadence_closes`) behave on 19 and 31 notes as on 12
   (`colour_nineteen`, `colour_thirtyOne`).
 
-Still on 12 notes only: the slash chords and pedals of `Bass.lean`, the sections of
-`Modulation.lean` and `Form.lean` (cadence types, periods, songs), the ordered home test and
-`restsOn` of `Loops.lean`. Their definitions only combine the ones moved here.
+The rest (modes, bass, sections, phrase endings, loop readings) is in `FormClock.lean`.
 -/
 
 namespace ProgressionClock

@@ -161,8 +161,11 @@ order at least 4 (`EndingsByOrder`, open): the model reads the chain, not the tu
 move of the loop shapes (places ±1, ±2, ±5 of the chain; every settling step other than a
 prolongation and the pop II → IV is strong on every clock and for every generator), and the
 metre-weighted home, which finds the same homes on 19 and 31 notes as on 12; the blues, sus and
-colour chords and the modal cadences close alike. Still on 12 notes only: slash chords and pedals,
-sections, cadence types and periods, the ordered home test, `restsOn`.
+colour chords and the modal cadences close alike. `MusicConjectures/FormClock.lean`: the rest
+(triads of a mode read on the chain without any tuning, the colour notes as one degree moved by 7
+places, slash chords and pedals, pivots and sections, cadence types and the period, `restsOn` and
+the ordered home test); every example of those files holds on 12, 19 and 31 notes. Only the
+12-note examples and the scripts' measurements stay on 12.
 
 Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
 bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
