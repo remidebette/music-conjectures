@@ -37,7 +37,9 @@ from the J-function `⌊c i / d⌋` (`python3 -c` one-liner), not heard.
   five large letters. The seven rotations are the seven church modes: from B Locrian
   (H W W H W W W), C Ionian (W W H W W W H, `ionian_steps`), D Dorian (W H W W W H W), E Phrygian
   (H W W W H W W), F Lydian (W W W H W W H), G Mixolydian (W W H W W H W), A Aeolian
-  (W H W W H W W, `aeolian_steps`). The same holds for every maximally even scale on every note clock:
+  (W H W W H W W, `aeolian_steps`); Domínguez, Clampitt and Noll (2009, p. 483) give the same
+  table of the seven modes as rotations of one Christoffel word. The same holds for every
+  maximally even scale on every note clock:
   the pentatonic's five modes are the rotations of 2 2 3 2 3.
 - *How many of each interval* (Thm 1.11, `card_span_eq_add_one`): write `c k = d q + r`; `r` of
   the `d` intervals spanning `k` steps are the larger size. Diatonic thirds (`k = 2`, `24 = 7·3 + 3`):

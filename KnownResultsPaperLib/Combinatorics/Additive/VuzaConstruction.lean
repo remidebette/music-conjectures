@@ -9,9 +9,19 @@ F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2 (2014):
   orders `p^α`, `p^α q`, `p² q²`, `p^α q r` (`α = 1, 2`), `p q r s`; equivalently `N` is a
   *Vuza order* `n₁ n₂ n₃ p₁ p₂` with `p₁ ≠ p₂` primes and `n₁ p₁`, `n₂ p₂` coprime. (The paper
   writes the size condition as `pᵢ nᵢ ≥ 2`; with some `nᵢ = 1` the construction below gives
-  periodic entries in every case with `N ≤ 600` (our brute-force check), so `nᵢ ≥ 2` is
-  presumably meant: our reading, not the paper's.) Its p. 1 gives the history: Rédei 1950 for `p^α`, `p q`, `p q r`;
-  de Bruijn 1953 for `p^α q`; Sands 1957 for `p² q²`, `p² q r`, `p q r s`.
+  periodic entries in every case with `N ≤ 600` (our brute-force check). Vuza's own statement,
+  Perspectives of New Music 29(2) (1991), Prop 2.2 p. 34, asks for `nᵢ ≥ 2` for `i = 1, 2, 3`,
+  and the remark after it says these `N` are exactly the orders outside his list `N` of Thm 2.2
+  p. 33.) Its p. 1 gives the history: Rédei 1950 for `p^α`, `p q`, `p q r`;
+  de Bruijn 1953 for `p^α q`; Sands 1957 for `p² q²`, `p² q r`, `p q r s` (Sands 1957, Thm 3 p. 74,
+  Thm 4 p. 75, Thm 5 p. 78; on p. 73 he credits `p^λ`, `p^λ q`, `p q r` to Hajós, Rédei and de
+  Bruijn together).
+* Vuza's construction (Prop 2.2 p. 34, proof pp. 34–37; erratum to part 1 in 30(2) (1992) p. 125,
+  for one line of p. 36) is more general than Thm 12 below: the rhythm is a sum of two
+  non-periodic sets of representatives, and the entries are built from two sets stable under
+  different subgroups. Its proof shows that neither of its own voices is periodic when every
+  `nᵢ ≥ 2`; for Jedrzejewski's `R` that step is the hypothesis of `JedrzejewskiTheorem12`, and
+  Vuza's argument (pp. 36–37) is a model for proving it.
 * Thm 12 p. 4: with `Iₐ = {0, …, a − 1}` and `k Iₐ` its multiples by `k`, the rhythm
   `S = A + B`, `A = n₁ p₁ n₃ I_{n₂}`, `B = n₂ p₂ n₃ I_{n₁}`, and the entries
   `R = (U + V' + K₁) ∪ (U' + V + K₂)`, `U = n₁ n₂ n₃ p₁ I_{p₂}`, `V = n₁ n₂ n₃ p₂ I_{p₁}`,

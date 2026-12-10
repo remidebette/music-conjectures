@@ -26,14 +26,18 @@ The statements below are summaries written here.
 - J. Clough, G. Myerson, *Variety and multiplicity in diatonic systems*, J. Music Theory 29
   (1985) 249–270, https://doi.org/10.2307/843615 (journal pages). Cardinality equals variety
   for the usual diatonic, Thm 1 p. 260,
-  and structure yields multiplicity, Cor. 1 p. 261 (circle-of-fifths arguments); spectrum and
+  and structure yields multiplicity, Cor. 1 p. 262 (circle-of-fifths arguments); spectrum and
   Myhill's property (MP, every generic interval in exactly two sizes; a conjecture of J. Myhill
   credited there) p. 262; Lemma 1 (semireduced scales have consecutive spectra) and Lemma 2 (the
   `d` intervals of generic length `h` add up to `c h`) p. 263; Lemma 4 (coprime, MP: all
   intervals of the generic length `c'` with `c c' ≡ -1 mod d` but one have the same size, the
-  generalized circle of fifths) p. 263; Thm 2 (MP implies CV; the proof shows MP forces
-  `gcd(c, d) = 1`) p. 264; Thm 3 (uniqueness up to rotation of the scale with CV) p. 266;
-  Thm 4 (the notes `⌊k c / d⌋` have MP when `gcd(c, d) = 1`) pp. 266–267; Thm 5 (partitioning
+  generalized circle of fifths, pp. 263–264: such a scale is a stack of one interval) p. 263;
+  Thm 2 (MP implies CV; the proof shows that MP forces `gcd(c, d) = 1` for semireduced scales,
+  those whose steps have two consecutive sizes, to which the paper reduces every MP scale by
+  removing notes of the note clock, p. 263) p. 264; Thm 3 (uniqueness up to rotation of the
+  scale with CV; its proof writes it as a stack of the interval of the circle of fifths) p. 266;
+  Thm 4 (the notes `⌊k c / d⌋`, `gcd(c, d) = 1`, form a scale with CV; the proof shows MP with
+  consecutive sizes) pp. 266–267; Thm 5 (partitioning
   property exactly when `c = 2d - 1` or `2d - 2`) p. 267. Lemma 2 is our `IsCyclic.sum_span`;
   Thm 2 and Thm 4 are covered by `hasMyhillProperty_iff`; Thm 3 by `exists_transpose`; CV, SM
   and Thm 5 are not formalised.
@@ -42,7 +46,10 @@ The statements below are summaries written here.
   continuous octave; its multiples, numbered in generator order, are put in pitch order by a
   unit of `ℤ/N`); characterisation by convergents and semi-convergents, p. 199, proof deferred
   to unpublished work; degenerate (equal-tempered) case p. 200; Myhill's property characterises
-  the non-degenerate well-formed scales, pp. 200–201, stated without proof.
+  the non-degenerate well-formed scales, p. 202 (announced p. 200), stated with the proof deferred
+  (note 16). Domínguez, Clampitt and Noll (p. 478, below) credit that proof to N. Carey,
+  D. Clampitt, *Self-similar pitch structures, their duals, and rhythmic analogues*, Perspectives
+  of New Music 34(2) (1996) 62–87.
 - E. D. Demaine, F. Gomez-Martin, H. Meijer, D. Rappaport, P. Taslakian, G. T. Toussaint,
   T. Winograd, D. R. Wood, *The distance geometry of music*, Comput. Geom. 42 (2009),
   https://doi.org/10.1016/j.comgeo.2008.04.005, arXiv 0705.4085 (arXiv pages). Evenness
@@ -53,10 +60,28 @@ The statements below are summaries written here.
   2005: no formal theorem.
 - J. Marklof, A. Strömbergsson, *The three gap theorem and the space of lattices*, Amer. Math.
   Monthly 124 (2017), arXiv 1612.04906: Prop. 2 p. 4 (at most three gaps, the largest the
-  sum of the others when three); rational rotations are in scope (the proof of Prop. 1
-  p. 4 treats them apart). Earlier: V. T. Sós 1958, S. Świerczkowski 1959 (cited there).
-- M. Dominguez, D. Clampitt, T. Noll, *WF scales, ME sets, and Christoffel words*, MCM 2009,
-  https://doi.org/10.1007/978-3-642-04579-0_48.
+  sum of the others when three); rational rotations are in scope (Prop. 1 p. 3, whose proof
+  p. 4 treats them apart). Earlier proofs: Sós, below; S. Świerczkowski, Fund. Math. 46 (1959)
+  187–189, and J. Surányi, same volume as Sós, 107–111 (cited there, p. 6).
+- V. T. Sós, *On the distribution mod 1 of the sequence nα*, Ann. Univ. Sci. Budapest. Eötvös
+  Sect. Math. 1 (1958) 127–134. Theorem I p. 128 (proof pp. 129–131): the order of the points
+  `nα` mod 1, `n ≤ N`, round the circle, from the "adjacent multiples" of `α`; stated for
+  irrational `α`, "for simplicity". §4 pp. 131–132: the three lengths are two consecutive
+  adjacent gaps and their sum, with their multiplicities, and infinitely many `N` give only two.
+  §5 p. 132: the adjacent multiples are the denominators of the convergents and semi-convergents
+  of `α` (the number theory under Carey and Clampitt's characterisation p. 199). Note 4 p. 127:
+  Steinhaus's conjecture was proved at the same time by Erdős, Hajós, Świerczkowski, Szüsz and
+  Surányi.
+- M. Domínguez, D. Clampitt, T. Noll, *WF scales, ME sets, and Christoffel words*, in
+  Mathematics and Computation in Music (MCM 2007), CCIS 37 (2009) 477–488,
+  https://doi.org/10.1007/978-3-642-04579-0_48. Well-formed scales of `N` notes in a continuous
+  octave, Def. 1 p. 477; Myhill's property for them pp. 477–478; Prop. 2 pp. 480–481: a scale is
+  non-degenerate well-formed exactly when its step pattern is a Christoffel word; Cor. 1 p. 482:
+  the places of one of the two steps form a maximally even set; Def. 6 p. 483: the modes are the
+  rotations of the pattern, with the seven diatonic modes as rotations of one word (table p. 483);
+  Prop. 5 p. 483: for coprime sizes, a bijection between the maximally even sets and the modes.
+  With Clough–Douthett Thm 3.1 (A) (coprime maximally even sets are generated), this gives the
+  coprime case of our `steps_eq_lowerChristoffel` and `modeSteps_isRotated_lowerChristoffel`.
 
 ## Lean efforts found
 
@@ -122,8 +147,8 @@ assumption unless said. Proofs ours, through the *defect* `d · a i - c · i`.
 Over PaperLib (so in `MusicConjectures/`, not `KnownResults`):
 [`ChristoffelScales.lean`](../../KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelScales.lean),
 `steps_eq_lowerChristoffel`: the `d` steps of `⌊c i / d⌋` are `c / d` or `c / d + 1`, in the
-order of `lowerChristoffel (d - c % d) (c % d)` (Amiot 2007; see roadmap 3456,
-2.1–2.2); seven out of twelve gives H W W H W W W (`diatonic_steps`, `lowerChristoffel_two_five`).
+order of `lowerChristoffel (d - c % d) (c % d)` (Amiot 2007; Domínguez–Clampitt–Noll,
+Prop. 2 pp. 480–481, for coprime sizes through well-formed scales; see roadmap 3456, 2.1–2.2); seven out of twelve gives H W W H W W W (`diatonic_steps`, `lowerChristoffel_two_five`).
 Mode index `0` only here; every mode as a rotation: section below.
 
 Not done (the count `c / gcd(c, d)` and Thm 1.11 were added, below):
@@ -161,7 +186,9 @@ Over PaperLib, [`KnownResultsPaperLib/Combinatorics/MaximallyEven/ChristoffelSca
 `modeSteps d a s` is the list of the `d` steps of the scale read from its note `s` (its mode on
 `s`). `modeSteps_isRotated_lowerChristoffel`: for every maximally even scale and every `s`, it is
 a rotation of `lowerChristoffel (d - c % d) (c % d)` (letters read as `c / d`, `c / d + 1`);
-`rotate_lowerChristoffel_eq_modeSteps`: every rotation is such a mode. `ionian_steps`,
+`rotate_lowerChristoffel_eq_modeSteps`: every rotation is such a mode. For coprime sizes this is
+in Domínguez–Clampitt–Noll (Def. 6 and Prop. 5, p. 483, with their Prop. 2); ours covers every
+`c` and `d`, with another proof (uniqueness up to transposition, then rotation). `ionian_steps`,
 `aeolian_steps`: two of the seven church modes as checks. PaperLib does have "balanced circular
 word ⇒ rotation of the Christoffel word", but as a private lemma
 (`Dynamics/Interval/ChristoffelPartition.lean`, `word_eq_rotate_lowerChristoffel_of_balanced`),

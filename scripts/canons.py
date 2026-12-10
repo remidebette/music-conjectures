@@ -11,12 +11,12 @@ when it has no Vuza canon (`IsGoodClock` in Lean). Lean: `KnownResultsPaperLib/C
 * `--check` verifies the two Vuza canons of Z/72 printed by E. Amiot, *Music Through Fourier
   Space* (Springer 2016, doi:10.1007/978-3-319-45581-5), p. 70, and the rhythm of p. 67.
 * `--orders N` lists the orders up to N that are not Hajós orders (n = p^a, p^a q, p^2 q^2,
-  p^2 q r or p q r s for distinct primes: Amiot 2016, Thm 3.30 pp. 68-69, read by our
-  bibliography; second hand for Hajós, Rédei, de Bruijn, Sands). The list starts 72, 108, 120.
+  p^2 q r or p q r s for distinct primes: Amiot 2016, Thm 3.30 pp. 68-69; A. D. Sands, Acta
+  Math. Acad. Sci. Hungar. 8 (1957), Thm 2 p. 69 and Thms 3-5 pp. 74-78; D. T. Vuza, Perspectives
+  of New Music 29(2) (1991), Thm 2.2 p. 33). The list starts 72, 108, 120.
 * `--search N` searches every pulse cycle from 2 to N for Vuza canons by brute force (all tilings
   with 0 in both sets), as a check on small pulse cycles only (N up to about 24).
-* `--jedrzejewski` builds Jedrzejewski's Vuza canons (Amiot 2016 p. 69, read by our
-  bibliography; the operator in R is garbled in the book's PDF, R = ({1..n3-1} + B) | A is our
+* `--jedrzejewski` builds Jedrzejewski's Vuza canons (Amiot 2016 p. 69; the operator in R is garbled in the book's PDF, R = ({1..n3-1} + B) | A is our
   reading) for n = 72 ... 200 and checks them.
 * `--twelve` prints canons on 12 pulses with an aperiodic rhythm (the Lean example is one).
 

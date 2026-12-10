@@ -2,9 +2,9 @@
 // of each domain up to the group). The fast companion of scripts/periodic_swaps.py, for cases
 // too large for it: no domain is stored. Each connected set holding the origin is met once
 // (Redelmeier's method for polyominoes, D. H. Redelmeier, "Counting polyominoes: yet another
-// attack", Discrete Mathematics 36 (1981), pp. 191-203, as usually described; the paper was
-// not read here): at each step a vertex of the list of untried neighbours is taken or given up
-// for good; a vertex whose orbit is already held is given up.
+// attack", Discrete Mathematics 36 (1981), pp. 191-203): at each step a vertex of the list of
+// untried neighbours is taken or given up for good; a vertex whose orbit is already held is given
+// up.
 //
 // The note of the place (a, b) is SA * a + SB * b on a note clock of M notes. Patterns: 0 square (four
 // neighbours), 1 hex (six), 2 triangle (two triangles per place joined by a side: on 12 notes

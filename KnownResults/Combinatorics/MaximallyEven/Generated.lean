@@ -20,9 +20,18 @@ definition, p. 196, asks that the generator's multiples, numbered in generator o
 pitch order by multiplying by a unit of `ℤ/d`; the constant `k` here is that unit's inverse).
 
 Their characterisation (p. 199: the well-formed sizes are the denominators of the convergents and
-semi-convergents of `log₂` of the generator; pp. 200–201: Myhill's property characterises the
-non-degenerate well-formed scales) is published without proof (footnotes there) and is not
-stated here: it is about a generator in a continuous octave, not on a note clock.
+semi-convergents of `log₂` of the generator; p. 202: Myhill's property characterises the
+non-degenerate well-formed scales) is stated there with its proof deferred to an unpublished
+paper (p. 199 and note 16). M. Domínguez, D. Clampitt, T. Noll, *WF scales, ME sets, and
+Christoffel words*, MCM 2007, CCIS 37 (2009), p. 478, credit the second to Carey and Clampitt,
+Perspectives of New Music 34(2) (1996). It is not stated here: it is about a generator in a
+continuous octave, not on a note clock.
+
+The stack also appears in J. Clough and G. Myerson, *Variety and multiplicity in diatonic
+systems*, J. Music Theory 29 (1985) 249–270, https://doi.org/10.2307/843615: for a scale with
+Myhill's property on coprime `c` and `d`, Lemma 4 p. 263 (all intervals spanning `c'` steps, with
+`c c' ≡ -1` mod `d`, have one size `d'` but one) builds a "generalized circle of fifths"
+(pp. 263–264), and the proof of Thm 3, p. 266, writes the scale as `d` notes `d'` apart.
 
 The proof is ours: from Bézout `u c + v d = 1`, start at note `-m u`; after `j` steps of `u`
 notes (`0 ≤ j < d`) the J-function is exactly `m v - j v` (`jFun_stack`).

@@ -27,10 +27,15 @@ Here:
   Thm 3.1 (A).
 
 The paper has Myhill's property from J. Clough and G. Myerson, *Variety and multiplicity in
-diatonic systems*, J. Music Theory 29 (1985) 249–270 (Thm 1.1 of Clough–Douthett,
-p. 99, is credited to them there). Myhill's property alone does not make a scale maximally even
-(three adjacent notes on the seven-note clock have it); it is not stated here. The proofs are ours,
-through the defect of `Defs.lean`.
+diatonic systems*, J. Music Theory 29 (1985) 249–270, https://doi.org/10.2307/843615 (the
+property and Myhill's conjecture p. 262; Clough–Douthett, p. 100, call the construction of
+their Thm 1.1, p. 99, the Clough–Myerson algorithm, and their Lemmas 1.4–1.5, p. 103, are proved
+there). The proof of Clough–Myerson's Thm 2, p. 264, shows that Myhill's property forces
+`gcd(c, d) = 1` for scales whose steps have two consecutive sizes, which maximally even scales
+have: the direction "Myhill ⇒ coprime" of `hasMyhillProperty_iff`; their Thm 4, pp. 266–267,
+gives the other direction for the scale `⌊k c / d⌋`. Myhill's property alone does not make a
+scale maximally even (three adjacent notes on a note clock of seven have it); it is not stated
+here. The proofs are ours, through the defect of `Defs.lean`.
 -/
 
 namespace MaximallyEven

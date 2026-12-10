@@ -51,18 +51,21 @@ only checks the 12-note identities.
   §1.8 p. 68, Thm 1.13 pp. 71–73, §2.1–2.2 p. 74, Thm 2.5 pp. 76–77, §4.16 p. 104 (`≅ ℤ12 ≀ ℤ2`,
   not a numbered theorem), §5.5 pp. 109–111, §5.10 pp. 114–115 (mod `n`: `2 n²` UTTs, Thm 1.7 and
   the wreath product carry over; stated, not proved).
-* T. M. Fiore, T. Noll, "Voicing transformations and a linear representation of uniform triadic
-  transformations", *SIAM J. Appl. Algebra Geom.* 2 (2018), arXiv:1603.09636: §5.2 pp. 37–38
+* T. M. Fiore, T. Noll, "Voicing transformations of triads", *SIAM J. Appl. Algebra Geom.* 2
+  (2018), arXiv:1603.09636 (there titled "Voicing transformations and a linear representation of
+  uniform triadic transformations"; pages of the arXiv version): §5.2 pp. 37–38
   (UTTs ≅ `ℤ12 ≀ ℤ2`, order 288), Thm 5.4.6 p. 42 (Hook's group as a semidirect product), Thm 5.5.1
   p. 43 (the wreath product).
-* T. M. Fiore, T. Noll, "A matrix representation of Lewin duality and dualizing operators"
-  (preprint): §1.3 p. 4 (Hook's groups of 288 and 1152 elements, and his duality inside the
-  second).
+* T. M. Fiore, T. Noll, "A matrix representation of Lewin duality, and dualizing operators for
+  dual groups of triadic transformations" (preprint; its p. 1 announces the version of record in
+  the MCM 2026 proceedings, LNCS): §1.3 p. 4 (Hook's groups of 288 and 1152 elements, and his
+  duality inside the second).
 * A. S. Crans, T. M. Fiore, R. Satyendra, *Amer. Math. Monthly* 116 (2009), arXiv:0711.1873,
   footnote 16 pp. 17–18 (Hook's UTTs, the centralizer of the transpositions).
 
-What differs from Hook: he works on 12 notes and states the mod-`n` case; here everything is
-proved for every `n`. The wreath product is Mathlib's regular wreath product, whose action
+What differs from Hook: he works on 12 notes and states the mod-`n` case (§5.10, where any set
+class without inversional symmetry may play the triad); here everything is proved for every `n`.
+The wreath product is Mathlib's regular wreath product, whose action
 shifts the root by an amount read at the *new* mode; it is matched to the UTTs by counting
 (`range_wreathHom`), not by an explicit formula.
 -/

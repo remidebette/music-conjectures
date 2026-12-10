@@ -21,8 +21,15 @@ pentatonic scale, `lowerChristoffel 3 2`.
 **Sources.** That the step pattern of a maximally even set is a Christoffel (lower mechanical)
 word is in E. Amiot, *David Lewin and maximally even sets*, J. Math. Music 1 (2007),
 arXiv:math/0604210 (see also the Tau Ceti roadmap
-https://github.com/TauCetiProject/TauCetiRoadmap/pull/3456, its 2.1 and 2.2);
-for the words themselves, J. Berstel, A. Lauve, C. Reutenauer, F. Saliola, *Combinatorics on
+https://github.com/TauCetiProject/TauCetiRoadmap/pull/3456, its 2.1 and 2.2). For coprime sizes it
+is also in M. Domínguez, D. Clampitt, T. Noll, *WF scales, ME sets, and Christoffel words*, in
+Mathematics and Computation in Music (MCM 2007), CCIS 37 (2009) 477–488,
+https://doi.org/10.1007/978-3-642-04579-0_48: Prop. 2 pp. 480–481 (a scale is non-degenerate
+well-formed exactly when its step pattern is a Christoffel word), with the modes as the
+rotations of that word, Def. 6 and the diatonic table p. 483, and Prop. 5 p. 483 (for coprime
+sizes, the maximally even sets correspond to the modes); a coprime maximally even set is
+generated, so well-formed, by Clough and Douthett, Thm 3.1 (A), pp. 148–149. Our statements hold
+for every `c` and `d`. For the words themselves, J. Berstel, A. Lauve, C. Reutenauer, F. Saliola, *Combinatorics on
 Words: Christoffel Words and Repetitions in Words*, CRM Monograph Series 27, AMS 2008, Ch. 1. The
 definition of `List.lowerChristoffel` is PaperLib's
 (`PaperLib/Combinatorics/Words/Christoffel.lean`, AI-written, agent-reviewed only; its statement was

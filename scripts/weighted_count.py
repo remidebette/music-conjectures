@@ -15,9 +15,9 @@ note clock of m notes with steps sa and sb, the circulant graph on ℤ/m with th
 and the left side has a closed form (Y. Zhang, X. Yong and M. Golin, "The number of spanning
 trees in circulant graphs", Discrete Math. 223 (2000), Lemma 1, p. 339, there with roots of
 unity and credited to N. Biggs, Algebraic Graph Theory; it rests on Kirchhoff's matrix-tree
-theorem, 1847, not read):
+theorem, 1847), the steps taken with both signs:
 
-    (1 / m) · Π for k = 1 .. m − 1 of  Σ over the steps s of (1 − cos(2π k s / m)).
+    (1 / m) · Π for k = 1 .. m − 1 of  Σ over the steps ±s of (1 − cos(2π k s / m)).
 
 This script computes, for each note grid: the closed form; the regions by enumeration with the
 spanning trees inside each (a determinant); and checks the identity. It prints the plain count

@@ -4,7 +4,7 @@
 """A vertex-transitive graph whose Hamiltonian paths are NOT all linked by backbites.
 
 The graph is G_20 of P. Wu and Q. Peng, "Two-ended Pósa rotations can get stuck in cubic Cayley
-graphs" (Zenodo, doi:10.5281/zenodo.24621623, 2026; read by the bibliography search): the Cayley
+graphs" (Zenodo, doi:10.5281/zenodo.24621623, 2026): the Cayley
 graph of S3 x Z/20 with the three generators (a, 0), (b, 1), (b^-1, -1), a = a swap, b = a
 3-cycle. It has 120 vertices, each with 3 neighbours, and its left translations take any vertex
 to any other. Their paper traps a path that misses vertices; it says nothing of Hamiltonian
@@ -13,7 +13,7 @@ paths can be reached from it by backbites (moves at both ends, `scripts/backbite
 conjecture of ours in `notes/problems/arxiv-2610.05068.md` (all Hamiltonian paths of a connected
 vertex-transitive graph are linked) is false. Proved in Lean in `MusicConjectures/BackbiteStuck.lean`.
 
-How it was found (our search, after the two-halves idea of their Lemma 4, second hand): cut the
+How it was found (our search, after the two-halves idea of their Lemma 4): cut the
 graph into two bands of 10 layers; in one band, look for a path through its 60 vertices, from a
 vertex of a border layer, whose other end never comes to a border layer whatever backbites are
 made at that end. Such an end has all its neighbours inside its own band, so the two halves

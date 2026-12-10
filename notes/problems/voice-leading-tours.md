@@ -43,8 +43,9 @@ so another run may print another tour).
   notes is well defined and every move changes it (by 1 or n − 1). The graph is bipartite, so a
   tour needs the two sides to differ by at most one. The difference is ± the Gaussian binomial
   [n choose k] at q = −1: 0 for k odd, ±C(n/2, k/2) for k even (identity checked numerically by
-  a search agent for n ≤ 10, no written source found; the q = −1 value of the q-binomial is
-  classical). On 12 notes: 4-note chords split 255 / 240, so **no tour of the 495
+  a search agent for n ≤ 10; the q = −1 value of the q-binomial is classical). The same number is
+  in Enns's Lemma 1, p. 154: for n and k both even, any list of all the chords needs at least
+  C(n/2, k/2) − 1 steps beyond single moves, which is this imbalance less one. On 12 notes: 4-note chords split 255 / 240, so **no tour of the 495
   four-note chords** (seventh chords and all), and likewise for 2, 6, 8, 10 notes.
 - **The straight case** (a keyboard with ends, no wrap-around), the "adjacent interchange" Gray
   code for combinations: a tour exists iff k ∈ {0, 1, n − 1, n} or n is even and k odd; no
@@ -60,11 +61,15 @@ so another run may print another tour).
   A. L. Trujillo-Negrete, arXiv:2101.01855).
 - **In music theory nothing found** on tours of this graph: G. Akhmedov, M. Winter (*J. Math.
   Music* 8 (2014)) and Wixey–Sturman (arXiv:1602.04137) use other chord graphs;
-  Albini–Antonini (MCM 2009) the dual of the Tonnetz. J. Douthett,
+  Albini–Antonini (MCM 2009) the dual of the Tonnetz; G. Albini and M. P. Bernardi, "Hamiltonian
+  graphs as harmonic tools", MCM 2017, LNCS 10527, pp. 215–226, Hamiltonian cycles of note graphs
+  (twelve-tone rows, p. 221) and of chord graphs built from the Tonnetz (its line graphs and its
+  graph of triangles, pp. 219–225), not of this graph. J. Douthett,
   P. Steinbach, *J. Music Theory* 42(2) (1998): the only
-  "every chord" statement is p. 249, the alternating L R cycle is Hamiltonian on the 24 triads;
-  on the seventh chords' Towers Torus (pp. 249–252) cycles of 18 and 36 chords are named, with no
-  question of a Hamiltonian one.
+  "every chord" statements are p. 249, the alternating L R cycle is Hamiltonian on the 24 triads,
+  and p. 251, on the 36 seventh chords of the Towers Torus (pp. 249–252) the chains L*P*R* and
+  P*L*R* give 36-cycles that they call Hamiltonian (L*L*R* gives two cycles of 18). Those graphs
+  are not the half-step graph of all chords studied here.
 
 - **Close relatives for the variants**: S. Felsner, L. Kleist, T. Mütze, L.
   Sering, *SIAM J. Discrete Math.* 34 (2020), arXiv:1712.07421: for odd n, the 2-note chords have a

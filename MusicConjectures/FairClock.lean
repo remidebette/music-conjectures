@@ -25,7 +25,9 @@ The proof, all in this file:
   the next ring. It is a Hamiltonian path (`snake_isHamiltonian`: distinct rings are distinct
   cosets because `s` and `t` generate the note clock, `ring_inj`) using `y` `n` times, `z` `n − d`
   times and `w` `d − 1` times (`snake_counts`). The rings joined by `w` are the brick product of
-  B. Alspach and C.-Q. Zhang, Ars Combin. 28 (1989), pp. 106–107; the counts and their use are ours.
+  B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral groups",
+  Ars Combin. 28 (1989) 101–108 (Def. 2.1 p. 102, used in the proof of Thm 3.1, pp. 106–107); the
+  counts and their use are ours.
 * *Averaging* (`card_mem_map`). The 12 transpositions and 12 inversions of the note clock (`act`,
   `2n` in all) keep every move; exactly two of them take a given edge to another edge of the same
   move (`card_act_edge`). So over all symmetries, a Hamiltonian path meets each edge of move `x`

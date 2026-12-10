@@ -6,8 +6,9 @@ import Mathlib.Analysis.Fourier.ZMod
 
 In music: a chord (or rhythm) `A` on a note clock of `N` notes (or a pulse cycle of `N` pulses) is kept by the
 transposition `t` exactly when every frequency `k` at which its Fourier coefficient does not
-vanish satisfies `t * k = 0`. On 12 notes, the chords kept by a transposition are Messiaen's modes
-of limited transposition; this says which
+vanish satisfies `t * k = 0`. On 12 notes, the chords kept by a transposition are what music
+theory calls, after Messiaen, modes of limited transposition (Amiot, p. 14 and p. 103, below); this
+says which
 Fourier coefficients they may have: a set kept by the tritone `t = 6` has its nonzero coefficients
 at even `k` only.
 
@@ -29,7 +30,9 @@ given `t`, which says which `t` are periods.
   doi:[10.1007/978-3-319-45581-5](https://doi.org/10.1007/978-3-319-45581-5): Thm 3.28 p. 67
   (a subset of `ℤ_n` is periodic iff the complement of the zero set of its Fourier transform lies
   in a proper subgroup; in practice, `A` is `n/p`-periodic iff `p` divides every `k` outside the
-  zero set), footnote 20 (the period divides `n`).
+  zero set), footnote 20 (the period divides `n`); p. 14 (the Fourier transform of a set
+  repeated `k` times, used for the modes of limited transposition) and p. 103 (maximally even sets
+  with a smaller period are those modes).
 
 Ours: the Lean statements and proofs.
 -/

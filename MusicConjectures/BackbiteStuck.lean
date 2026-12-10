@@ -8,8 +8,9 @@ The graph `G20`: the Cayley graph of `S₃ × ℤ/20` for the three generators `
 `(b⁻¹, -1)`, with `a` a swap and `b` a 3-cycle: the vertex `(g, h)` is joined to `(g a, h)` and to
 `(g b, h + 1)` (and so to `(g b⁻¹, h - 1)`). It has 120 vertices, three neighbours each. It is the
 graph `G_20` of P. Wu and Q. Peng, "Two-ended Pósa rotations can get stuck in cubic Cayley graphs",
-Zenodo doi:10.5281/zenodo.24621623 (2026); so is the idea of a path made of two halves that never
-meet. Their trapped path misses vertices; the Hamiltonian path below and the search for it (two
+Zenodo doi:10.5281/zenodo.24621623 (2026), Theorem 1, p. 1 (they note, p. 2, that for `m = 20 + 6t`
+it is the generalized Petersen graph `GP(3m, m - 1)`); so is the idea of a path made of two halves
+that never meet (their Lemma 4, p. 3). Their trapped path misses vertices; the Hamiltonian path below and the search for it (two
 bands of 10 layers) are ours, computed (`scripts/backbite_stuck.py`).
 
 **Theorem** (`not_linked_stuck`, `not_backbiteLinked_G20`): the Hamiltonian path `stuckPath` of

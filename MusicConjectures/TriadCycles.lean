@@ -20,7 +20,8 @@ Mathlib's `SimpleGraph.Walk.IsHamiltonian.isHamiltonian_of_adj` closes it.
 
 **`plr_isHamiltonian`**: on 12 notes, P, L and R: L and R differ by 5, a unit, so L, R, L, R, ...
 goes through the 24 triads (the cycle of fifths, read on the triads). The count of the cycles,
-62, is `MusicConjectures.BackbiteCycles.card_hamCycles_plr`.
+62 (found by computer by G. Albini and S. Antonini, MCM 2009, CCIS 38, p. 5), is
+`MusicConjectures.BackbiteCycles.card_hamCycles_plr`.
 
 **Cayley graphs of dihedral groups** (`triadIso`): every triad graph is Mathlib's Cayley graph
 `SimpleGraph.mulCayley` of `DihedralGroup n` for the three reflections `sr (c i)`, the major triad

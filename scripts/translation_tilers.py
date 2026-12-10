@@ -14,7 +14,7 @@ cells that tile the plane by translation: OEIS A075198 (J. Myers, 2002), which b
 
 With `--hex` the cells touch by six sides (hexagonal pads) and the comparison is with the
 polyhexes that tile the plane by translation, OEIS A075207 (1, 1, 3, 6, 12, 36, 60, 209, 387,
-1054); that such a polyhex always has a tiling by a lattice was not read anywhere: the agreement
+1054); that such a polyhex always has a tiling by a lattice is not shown here: the agreement
 below is the evidence.
 
 This script lists every subgroup of index n by its Hermite normal form (a, 0), (b, d) with

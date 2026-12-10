@@ -32,7 +32,7 @@ To be folded into `notes/music-anchors.md`, same layout. The sources are in
   independent generators, because the triads are a Cayley graph of a non-abelian (dihedral) group.
   The one-cycle case does happen when only two moves are kept: L and R alone give the single ring
   through all 24 triads, whose group is Z/24 (a cycle of `m` vertices has group Z/m: Corry and
-  Perkinson, Problem 2.7 p. 49). So **P is what makes the harmonic space non-cyclic**.
+  Perkinson, Problem 2.7 p. 40 of the authors' draft). So **P is what makes the harmonic space non-cyclic**.
 - *To try on the pads* (not yet heard): put four chips on C, fire, and play the chords as the chips
   spread — one avalanche is a progression. Then the same from Am. Listen for whether the stable
   end position sounds like a cadence or like a cluster.
@@ -43,7 +43,11 @@ divisor; firing = a move in the abelian sandpile model; stable representative = 
 divisor. Our triad graph: cubic Cayley graph of a dihedral group by three reflections (Alspach and
 Zhang 1989), Haar graph of a cyclic group, bicirculant, **bipartite Levi graph of a {12₃}
 configuration** (Boland and Hughston, arXiv 2505.08752, which presents the Tonnetz
-that way and computes no Jacobian). Our note graph is the triad graph's two-move graph (ours; it
+that way and computes no Jacobian). With the chord shape whose three offsets are in arithmetic
+progression (`0, 1, −1`: third 1, fifth 2, a shape with a repeated step) the triad graph is the
+**Möbius ladder** on an odd note clock and the **prism** on an even one, whose groups are
+published (Mednykh and Mednykh 2016; Dartois, Fiorenzi and Francini 2003; problem note, §7 of
+"The factor three"). Our note graph is the triad graph's two-move graph (ours; it
 is *not* a quotient of the triad graph, and the triad graph is *not* its double cover). Our note
 graph: circulant graph `C_n(t, f − t, f)`, triangulated torus, chicken-wire torus on 12 notes.
 
@@ -91,7 +95,8 @@ been heard yet.
 - *The Tonnetz folded along a mirror.* A pitch inversion (on 12 notes `x ↦ 7 − x`, which exchanges
   C major and C minor, G major and F minor, D major and B♭ minor…) turns every major triad into a
   minor one and commutes with P, L and R (that inversions commute with the neo-Riemannian moves is
-  the duality of Crans, Fiore and Satyendra, Amer. Math. Monthly 2009). Folding the triads along it pairs each major triad with its mirror minor: a graph on
+  the duality of Crans, Fiore and Satyendra, Amer. Math. Monthly 116 (2009), Thm 6.1 in the arXiv
+version 0711.1873: each of the T/I group and the PLR group is the centralizer of the other). Folding the triads along it pairs each major triad with its mirror minor: a graph on
   12 points where each of P, L, R is a reflection of the note clock. The triad graph is that folded
   graph "unfolded" (its bipartite double cover), and the note graph's Laplacian is the folded
   graph's Laplacian times its signless Laplacian. In words: the hexagonal pads are what two moves

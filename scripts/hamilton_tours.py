@@ -4,10 +4,10 @@
 """Splitting a note graph into closed tours that each visit every note once.
 
 A **Hamiltonian decomposition** of a graph where every vertex has 2k neighbours is a way to share
-out its edges among k Hamiltonian cycles, each edge in exactly one. B. Alspach's conjecture (1984,
-second hand): every connected Cayley graph of a finite abelian group with 2k neighbours has
+out its edges among k Hamiltonian cycles, each edge in exactly one. B. Alspach's conjecture (Research problem 59,
+Discrete Math. 50 (1984) p. 115): every connected Cayley graph of a finite abelian group with 2k neighbours has
 one. Known for 4 neighbours (J.-C. Bermond, O. Favaron and M. Maheo, J. Combin. Theory Ser. B 46
-(1989) 142-153, second hand); open in general for 6. See
+(1989) 142-153); open in general for 6. See
 `notes/problems/alspach-hamilton-decomposition-abelian-cayley.md`.
 
 Here: the note graphs of `scripts/backbite.py` (the n notes of a note clock, two notes joined when
