@@ -27,6 +27,7 @@ import KnownResults.Combinatorics.Polymatroid.GreedyVertices
 import KnownResults.Combinatorics.VoiceLeading.SortedMatching
 import KnownResults.Combinatorics.VoiceLeading.Transposition
 import KnownResults.Combinatorics.VoiceLeading.Rotations
+import KnownResults.Combinatorics.Enumerative.TransferMatrix
 
 /-!
 # KnownResults

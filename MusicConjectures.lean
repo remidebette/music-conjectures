@@ -4,6 +4,7 @@ import MusicConjectures.NoteGrid
 import MusicConjectures.DomainConverse
 import MusicConjectures.FoldedGraph
 import MusicConjectures.FoldedMatrixTree
+import MusicConjectures.FoldedSerre
 import MusicConjectures.GridSwaps
 import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 import MusicConjectures.LevelCheck
@@ -17,6 +18,8 @@ import MusicConjectures.SevenHex
 import MusicConjectures.SevenNotes
 import MusicConjectures.StepsOneTwo
 import MusicConjectures.StepsOneTwoGrid
+import MusicConjectures.StepsOneTwoTrib
+import MusicConjectures.StepsOneTwoTransfer
 import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
 import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
 import MusicConjectures.TwelveNotes
