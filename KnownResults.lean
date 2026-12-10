@@ -28,6 +28,7 @@ import KnownResults.Combinatorics.VoiceLeading.SortedMatching
 import KnownResults.Combinatorics.VoiceLeading.Transposition
 import KnownResults.Combinatorics.VoiceLeading.Rotations
 import KnownResults.Combinatorics.VoiceLeading.EvenTransposition
+import KnownResults.Combinatorics.VoiceLeading.DominantResolution
 
 /-!
 # KnownResults

@@ -51,6 +51,14 @@ import MusicConjectures.VoiceToursTokens
 import MusicConjectures.VoiceTurns
 import MusicConjectures.FlipDistance
 import MusicConjectures.HarmonySyntax
+import MusicConjectures.Progression
+import MusicConjectures.Modes
+import MusicConjectures.Metre
+import MusicConjectures.Bass
+import MusicConjectures.Colour
+import MusicConjectures.Modulation
+import MusicConjectures.Form
+import MusicConjectures.Loops
 
 /-!
 # MusicConjectures

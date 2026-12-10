@@ -81,3 +81,70 @@ Reused from Mathlib: `Language.IsRegular`, `Language.leftQuotient`,
   pp. 49–50, Markov models against context-free dependencies.
 - D. Harasim, M. Rohrmeier, T. J. O'Donnell, "A generalized parsing framework for generative
   models of harmonic syntax", ISMIR 2018: abstract context-free grammars, Def. 1.
+
+## Progressions and loops (`MusicConjectures/Progression.lean`)
+
+The sketchpads of the page, in Lean. Chords are roots on the note clock with a quality; keys
+have five modes (major, minor, Mixolydian, Dorian, Lydian). `dep pop k y x` names the rule by
+which `y` waits for `x`; `pop` adds the cadential approaches of pop (plagal, ♭VII → I,
+♭VI → ♭VII, II → IV, ♭VII → IV; Open Music Theory pp. 605, 626–631). `pileOf` is the greedy
+pushdown reading; `Closes` and `leftOpen` describe endings; a loop is read cyclically
+(`cyclicPairs`), and `homeScore` is our heuristic for the home a loop points to.
+
+Proved: the rules and the pile commute with transposition (`dep_transpose`,
+`pileOf_transpose`); the endings and loop scores of the page, by evaluation.
+
+Open, stated as `Prop`s: `GreedySound` and `GreedyComplete` (the pile against the head-final
+grammar `Derives`), `ResolutionsRotationInvariant`.
+
+Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
+colour notes, their triads, and their characteristic cadences closing the pile. Metre
+(`MusicConjectures/Metre.lean`): beat weights on a pulse cycle of 2ⁿ beats (periodic, the start
+strongest, 2^(n−j) beats above weight j on 16 beats), chord onsets, arrival on a downbeat, a
+harmonic rhythm that speeds up. The home score was corrected on a real ii–V–I loop (only
+dominant-type cadences count as strong; a modal home pays a charge); it still misses the
+Mixolydian loops (`homeScore_mixolydian_miss`).
+
+Bass (`MusicConjectures/Bass.lean`): slash chords, the cadential six-four read with its
+dominant, reading over a pedal, the weight of a tonic by inversion (fragile tonics). Colour
+(`MusicConjectures/Colour.lean`): sus chords prolong their root, added sixth and ninth end as the
+tonic, the 12-bar blues closes with the blues V → IV and not without it.
+
+Modulation (`MusicConjectures/Modulation.lean`): pivot chords as the triads two keys share
+(7 with itself and the relative key, 4 a fifth away, 2 two fifths away, none further), a piece
+read section by section in its own keys, and an emergent tonic (a verse loop pointing to the
+relative minor, a chorus closing in the major). Form (`MusicConjectures/Form.lean`): songs as
+loop and phrase sections with durations; `timedHomeScore` weighs the tonic chord by how long it
+lasts and whether it starts the cycle, which fixes the subtonic shuttle and the double plagal
+(C Mixolydian, not F major) while the ii–V–I loop stays in C major. The hopscotch loop
+(IV–V–vi–I) is still read in F: open.
+
+Loops (`MusicConjectures/Loops.lean`): three readings of a loop side by side. Where it rests
+(Hearsight's loop shape, after the chord-loop model of the 12tone video channel, which is not a
+reference of music theory: strong and weak are meant in its sense only); which steps settle (the
+rules here: every settling step except a prolongation and the pop II → IV is a strong root move,
+`settles_strong`, not conversely); and where home is (Hearsight's home rule, measured on the
+McGill Billboard labels: opens the section, then lasts longest, then V → I and IV → I arrivals).
+On those labels, counting only dominant arrivals finds 56 % of homes alone against 68 % for
+V → I and IV → I alike: better between I and V, much worse between I and IV. Inside the ordered
+test the arrival cue moves the result by about one point. The position cue gets the double
+plagal wrong (B♭, where Open Music Theory hears C Mixolydian).
+
+Metre-weighted home and phrase endings (`MusicConjectures/Form.lean`): the metric mass of a
+tonic (the metrical weights of the beats on which it sounds) decides first, the chords choose
+the mode. On the McGill Billboard labels the mass alone finds 77–78 % of homes against 71–74 %
+for duration alone (Hearsight's cue data). It reads the subtonic shuttle and the double plagal
+in C Mixolydian and vi–IV–I–V in A minor; it misses a home never played or played last in a loop
+that opens elsewhere. Phrase endings: authentic, plagal, half, deceptive, with the pile closing
+on the first two and leaving the dominant waiting on the last two; the period (half cadence,
+then a closing authentic cadence).
+
+Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
+bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
+emergent tonics; colour chords that ask for no resolution (blues sevenths, sus, add9, borrowed
+chords); phrase form (loop sections and goal-directed phrases in one song); rule probabilities
+from a corpus.
+
+Out of scope: the melody. The tools do not choose or harmonize melodies. They show which notes
+and chords could work (candidate next chords, the notes of the key or mode on the Tonnetz), and
+the player decides by playing.
