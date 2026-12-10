@@ -149,6 +149,16 @@ notes alike. `MusicConjectures/Metre.lean`: the metrical weight is the 2-adic va
 (`KnownResults/Combinatorics/MaximallyEven/`, `KnownResultsPaperLib/.../ChristoffelScales.lean`)
 and in Hearsight (`MusicSpec/ModeChain.lean`).
 
+Any note clock (2026-12-10). `MusicConjectures/Pile.lean`: the pile, on any finite set of chords
+and any relation of waiting, is a deterministic pushdown reading, so its closing progressions form
+a deterministic context-free language; `SyntaxDCFL.lean` is now its 12-note case.
+`MusicConjectures/ProgressionClock.lean`: the rules written on the chain of a generator (V → I is
+"the root falls one generator"), equal to `Progression.lean`'s on 12 notes with the fifth of 7
+(`depRel_twelve`, `pileOf_twelve`); the endings close and stay open the same way on 19 and 31
+notes. Evaluated on every clock up to 39 notes, they hold exactly when the generator has additive
+order at least 4 (`EndingsByOrder`, open): the model reads the chain, not the tuning. Still on 12
+notes only: `homeScore`, `Modes`, `Bass`, `Colour`, `Modulation`, `Form`, `Loops`.
+
 Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
 bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
 emergent tonics; colour chords that ask for no resolution (blues sevenths, sus, add9, borrowed
