@@ -66,6 +66,7 @@ import MusicConjectures.Pivots
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
+import MusicConjectures.HarmonyClock
 
 /-!
 # MusicConjectures
