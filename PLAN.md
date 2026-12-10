@@ -64,6 +64,22 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
   (`proofs/<id>.lean`). Taking a problem (`/api/desk/next`) and opening a pull request to
   `lefttosolve2/open-math-agents` act under the maintainer's GitHub handle: only on the maintainer's go-ahead.
 
+## Planned, not started
+
+- **Alspach's Hamilton decomposition problem** (B. Alspach, Research problem 59, *Discrete Math.*
+  50 (1984) p. 115, [doi:10.1016/0012-365X(84)90041-4](https://doi.org/10.1016/0012-365X(84)90041-4)):
+  does every connected Cayley graph of a finite abelian group split into Hamiltonian cycles
+  (d/2 of them for an even number d of neighbours; (d − 1)/2 and a perfect matching for odd d)?
+  Open in general; settled up to 5 neighbours and in many cases of 6, and false without
+  commutativity (D. Bryant, M. Dean, *J. Combin. Theory Ser. B* 114 (2015),
+  [arXiv:1408.5211](https://arxiv.org/abs/1408.5211)). Not in formal-conjectures (its
+  `AlspachConjecture.lean` is a different problem). Possible work: a formal statement with its
+  solved cases, 4 neighbours (J.-C. Bermond, O. Favaron, M. Maheo, *J. Combin. Theory Ser. B* 46
+  (1989), [doi:10.1016/0095-8956(89)90040-3](https://doi.org/10.1016/0095-8956(89)90040-3)) and
+  cases of 6 (M. Dean 2006; E. Westlund 2014); the note graph of 12 notes by steps 3, 4, 5 as a
+  worked case (the hexagonal pads, already split in `MusicConjectures/HexTours.lean`). Notes so far:
+  `notes/problems/alspach-hamilton-decomposition-abelian-cayley.md`.
+
 ## Open questions
 
 - Statements from the site's own repository (`lefttosolve2/open-math-agents`, module
