@@ -49,6 +49,8 @@ import MusicConjectures.VoiceToursTwelve
 import MusicConjectures.VoiceToursTwelveFive
 import MusicConjectures.VoiceToursTokens
 import MusicConjectures.VoiceTurns
+import MusicConjectures.FlipDistance
+import MusicConjectures.HarmonySyntax
 
 /-!
 # MusicConjectures

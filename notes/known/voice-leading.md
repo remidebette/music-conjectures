@@ -56,6 +56,11 @@ The statements below are summaries written here.
   Appendix A, pp. 397–400 (reasonable sizes are those compatible with the submajorization
   order, p. 398; they agree that more even chords have smaller voice leadings to their
   transpositions, p. 400).
+  Also §4.3, p. 122 (evenness and scalar transposition); §7.1, pp. 226–230 (the thirds-based
+  grammar: diatonic chords on a chain of falling thirds; strong and weak progressions, p. 227;
+  fit to two corpora, p. 229); §7.2, pp. 231–235 (single-step voice leading along the circle
+  of thirds; strong triad progressions voice-lead upward, p. 233; strong seventh-chord
+  progressions downward, p. 235). Used in `EvenTransposition.lean`.
 - C. Callender, I. Quinn, D. Tymoczko, *Generalized voice-leading spaces*, Science 320 (2008)
   346–348, https://doi.org/10.1126/science.1153021, with supporting material: the OPTIC
   framework (octave, permutation, transposition, inversion, cardinality); not used in the Lean
@@ -104,7 +109,8 @@ The statements below are summaries written here.
 | `IsMonge`, `sum_le_sum_perm_of_isMonge` (diagonal is cheapest for a Monge array, any finite linear order of voices) | `SortedMatching.lean` | proved |
 | `sum_abs_sub_le_sum_abs_sub_perm`, `sum_sq_sub_le_sum_sq_sub_perm` (sorted is smallest on the line, L1 and L2: Tymoczko 2006 Thm 1 on the line) | `SortedMatching.lean` | proved |
 | `shortestDistance`, `shortestDistance_nsmul_le_sum` (to a transposition by `x`, every voice leading moves at least the shortest distance from 0 to `k x`: Tymoczko 2006 Thm 2 / Cor., L1, every note clock) | `Transposition.lean` | proved |
-| `MaximallyEvenReachesBound` (maximally even chords reach the shortest distance from 0 to `k x`) | `Transposition.lean` | stated; kernel-checked for the diatonic, pentatonic and diminished seventh on 12 notes; the major triad does not (`majorTriad_not_reachesBound`) |
+| `MaximallyEvenReachesBound` (maximally even chords reach the shortest distance from 0 to `k x`) | `Transposition.lean` | proved for every maximally even chord on every note clock (`IsMaximallyEven.reachesBound`, `jFun_reachesBound` in `EvenTransposition.lean`); also kernel-checked for the diatonic, pentatonic and diminished seventh on 12 notes; the major triad does not (`majorTriad_not_reachesBound`) |
+| `IsMaximallyEven.exists_rotation_oneWay` (a rotation reaching the bound with every voice moving in the direction of `(k x).valMinAbs`); on the 7 steps of a scale, `triad_strong_up` and `seventh_strong_down` (falling third, falling fifth, rising step: triads voice-lead up, seventh chords down; Tymoczko 2011, pp. 233, 235) | `EvenTransposition.lean` | proved |
 | `RotationsSuffice n k` (on the note clock, the `k` rotations reach the least L1 size) | `Rotations.lean` | stated; kernel-checked on a list model for all 48 400 pairs of triads on 12 notes (`rotationsSufficeTriads_twelve`, in four kernel checks of about 3.3 GB each), the bridge to the statement not written |
 
 CI is the build check (written without a Lean toolchain at hand).

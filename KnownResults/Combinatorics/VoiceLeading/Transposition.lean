@@ -20,9 +20,11 @@ and the matching, the voices move at least the shortest distance from `0` to `k 
 steps is at least as long as its total. *Maximally even* chords (the notes spread as evenly as
 the note clock allows; Clough and Douthett) reach this bound for every `x`: for them, the voice
 leading to every transposition is as small as it can be for a chord of `k` notes. That half is
-stated (`MaximallyEvenReachesBound`) and checked here by the kernel for the diatonic scale,
+stated here (`MaximallyEvenReachesBound`), checked by the kernel for the diatonic scale,
 the pentatonic scale and the diminished seventh chord on 12 notes; `scripts/voice_leading.py
-transpositions` checks it for every maximally even chord on every note clock up to 24 notes.
+transpositions` checks it for every maximally even chord on every note clock up to 24 notes,
+and `EvenTransposition.lean` proves it for every maximally even chord on every note clock
+(`IsMaximallyEven.reachesBound`), with all voices moving one way.
 
 ## Sources
 
@@ -84,7 +86,8 @@ def rotationSize {n k : ℕ} (a : Fin k → ZMod n) (x : ZMod n) (r : Fin k) : �
   ((List.finRange k).map fun i => shortestDistance (a i) (a (i + r) + x)).sum
 
 /-- **Maximally even chords reach the bound** (L1 case of Tymoczko 2006, SOM Corollary,
-pp. 11–12): stated, not proved, as a property of a chord `a` listed upward. For every
+pp. 11–12): a property of a chord `a` listed upward, proved for every maximally even chord
+in `EvenTransposition.lean` (`IsMaximallyEven.reachesBound`). For every
 transposition `x`, some rotation reaches `|k x|`. -/
 def MaximallyEvenReachesBound {n k : ℕ} (a : Fin k → ZMod n) : Prop :=
   ∀ x : ZMod n, ∃ r : Fin k, rotationSize a x r = shortestDistance 0 ((k : ZMod n) * x)
