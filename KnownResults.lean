@@ -28,6 +28,7 @@ import KnownResults.Combinatorics.VoiceLeading.SortedMatching
 import KnownResults.Combinatorics.VoiceLeading.Transposition
 import KnownResults.Combinatorics.VoiceLeading.Rotations
 import KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
+import KnownResults.Combinatorics.Enumerative.TransferMatrix
 
 /-!
 # KnownResults
