@@ -1,4 +1,5 @@
-import MusicConjectures.SyntaxDCFL
+import MusicConjectures.HarmonyBase
+import MusicConjectures.Pile
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -83,7 +84,11 @@ variable (g : ZMod n)
 def inScale (m : Mode) (a : ZMod n) (q : Quality) : Bool :=
   ((Quality.chain q).map (iv g)).all fun i => ((Mode.chain m).map (iv g)).contains (a + i)
 
-/-- The rules of `Progression.depRel`, on the chain of the generator `g`. -/
+/-- **The rules**, written once for every clock: `d` is the root of `y` above the root of `x`,
+`ry` and `rx` the roots of `y` and `x` above the tonic, all compared with places on the chain of
+the generator `g` (`iv g 1` a fifth up, `iv g (-1)` a fourth, …). The first rule that applies is
+returned. `Progression.depRel` is this rule set on 12 notes with the fifth of 7 half steps; the
+sources of the rules are cited in `Progression.lean`. -/
 def depRel (pop : Bool) (m : Mode) (d ry rx : ZMod n) (qy qx : Quality) : Option Rule :=
   if d = iv g 0 ∧ (qy.family = qx.family ∨ qy.family = .sus ∨ qx.family = .sus) then
     some .prolongation
@@ -158,41 +163,6 @@ theorem closes_isDeterministicContextFree [NeZero n] (pop : Bool) (k : Key n) :
     Language.IsDeterministicContextFree
       ({prog : List (Chord n) | Closes g pop k prog} : Language (Chord n)) :=
   Pile.closes_isDeterministicContextFree _ _
-
-/-! ## On 12 notes: the model of `Progression.lean` -/
-
-theorem chain_twelve (q : Quality) : (Quality.chain q).map (iv (7 : ZMod 12)) = q.intervals := by
-  cases q <;> decide
-
-theorem mode_twelve (m : Mode) : (Mode.chain m).map (iv (7 : ZMod 12)) = m.steps := by
-  cases m <;> decide
-
-theorem inScale_twelve : inScale (7 : ZMod 12) = Progression.inScale := by
-  funext m a q; simp only [inScale, Progression.inScale, chain_twelve, mode_twelve]
-
-/-- **On 12 notes with the fifth of 7 steps, the rules are those of `Progression.lean`.** -/
-theorem depRel_twelve : depRel (7 : ZMod 12) = Progression.depRel := by
-  have h0 : iv (7 : ZMod 12) 0 = 0 := by decide
-  have h1 : iv (7 : ZMod 12) 1 = 7 := by decide
-  have h2 : iv (7 : ZMod 12) 2 = 2 := by decide
-  have h5 : iv (7 : ZMod 12) 5 = 11 := by decide
-  have hm1 : iv (7 : ZMod 12) (-1) = 5 := by decide
-  have hm2 : iv (7 : ZMod 12) (-2) = 10 := by decide
-  have hm4 : iv (7 : ZMod 12) (-4) = 8 := by decide
-  have hm5 : iv (7 : ZMod 12) (-5) = 1 := by decide
-  funext pop m d ry rx qy qx
-  simp only [depRel, Progression.depRel, inScale_twelve, h0, h1, h2, h5, hm1, hm2, hm4, hm5]
-
-/-- A chord of `Progression.lean` as a chord on the clock of 12. -/
-def ofTwelve (c : Progression.Chord) : Chord 12 := ⟨c.root, c.q⟩
-
-/-- **On 12 notes the piles are those of `Progression.lean`.** -/
-theorem pileOf_twelve (pop : Bool) (k : Progression.Key) (prog : List Progression.Chord) :
-    pileOf (7 : ZMod 12) pop ⟨k.tonic, k.mode⟩ (prog.map ofTwelve) =
-      (Progression.pileOf pop k prog).map ofTwelve := by
-  rw [Progression.pileOf_eq]
-  exact Pile.pileOf_map _ _ _ (fun y x => by
-    simp [waits, dep, Progression.waits, Progression.dep, ofTwelve, depRel_twelve]) prog
 
 /-! ## Examples on 19 and 31 notes -/
 

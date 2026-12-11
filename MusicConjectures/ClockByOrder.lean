@@ -74,3 +74,28 @@ theorem lerdahlByOrder {n : ℕ} [NeZero n] (g : ZMod n) : lerdahlHolds g ↔ 11
         iv_zero', iv_sub', iv_add', neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Q.third, Q.fifth, h]
 
 end LerdahlClock
+
+/-! ## 24 notes (quarter tones) -/
+
+namespace ProgressionClock
+
+/-- On 24 notes the fifth is 14 steps; it goes round in 12 moves, so its chain is a copy of the
+12-note one and never reaches the quarter tones (the odd steps). -/
+theorem addOrderOf_fifth_twentyFour : addOrderOf (14 : ZMod 24) = 12 := by
+  have := ZMod.addOrderOf_coe 14 (by norm_num : (24 : ℕ) ≠ 0)
+  simpa using this
+
+/-- **On 24 notes with the fifth**, the endings, the colour chords and modal cadences, and
+Lerdahl's values all come out as on 12 notes (the generator's order is 12). -/
+theorem twentyFour :
+    endingsHold (14 : ZMod 24) ∧ colourHolds (14 : ZMod 24) ∧
+      LerdahlClock.lerdahlHolds (14 : ZMod 24) := by
+  have h := addOrderOf_fifth_twentyFour
+  exact ⟨(endingsByOrder 24 14).2 (by omega), (colourByOrder (14 : ZMod 24)).2 (by omega),
+    (LerdahlClock.lerdahlByOrder (14 : ZMod 24)).2 (by omega)⟩
+
+/-- The homes found by the metre, on 24 notes: the same as on 12, though the keys searched
+include the 72 on quarter tones. -/
+theorem metreHome_twentyFour : metreHomesHold (14 : ZMod 24) := by decide +kernel
+
+end ProgressionClock

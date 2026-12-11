@@ -1,4 +1,4 @@
-import MusicConjectures.ProgressionClock
+import MusicConjectures.ProgressionTwelve
 import MusicConjectures.Loops
 
 /-!
