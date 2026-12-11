@@ -124,6 +124,10 @@ the fifth. Quarter-tone neighbours of C major and C neutral are listed: P splits
 the neutral triad. Not done here: which intervals generate all 24 steps (Mathlib's
 `ZMod.addOrderOf_coe`), and the neutral-triad PLR facts of Flynn and Rovi (arXiv:2506.17778,
 Lemma 4.5, Lemma 5.6, Thms 5.7–5.8), which are known results for `KnownResults/`.
+Lerdahl's regional distance (`MusicConjectures/LerdahlRegions.lean`), as shortest sums of pivot
+steps (1988, pp. 331–336): on 12 notes it gives 23 of the 24 values of his Fig. 22a, and 28
+rather than the printed 30 for ♯IV (through ♯iv). On 19 and 31 notes the enharmonic regions
+split, matching his two readings of one region on p. 335: ♯i 23 and ♭ii 30.
 
 Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre

@@ -30,7 +30,7 @@ the same numbers (`lerdahl_nineteen`, `lerdahl_thirtyOne`), and on 53 notes with
 fifth too (`lerdahl_fiftyThree`): the model is about the chain.
 
 Left out here: chords with sevenths (Fig. 16i), borrowed chords (Fig. 16l–m), and the regional
-space beyond the circle of fifths (pp. 331–333).
+space beyond the circle of fifths (pp. 331–333; `LerdahlRegions.lean`).
 -/
 
 namespace LerdahlClock
