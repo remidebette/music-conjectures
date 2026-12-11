@@ -96,8 +96,8 @@ Proved: the rules and the pile commute with transposition (`dep_transpose`,
 
 `GreedySound` and `GreedyComplete` (the pile against the head-final grammar `Derives`) are
 proved in `MusicConjectures/GreedyParse.lean`, for any relation of waiting: the pile closes on a
-progression exactly when the tonic derives it. Open, stated as a `Prop`:
-`ResolutionsRotationInvariant`.
+progression exactly when the tonic derives it. `ResolutionsRotationInvariant` is proved in
+`MusicConjectures/LoopRotation.lean`.
 
 Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre

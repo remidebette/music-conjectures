@@ -33,7 +33,7 @@ everything here commutes with transposition: `dep_transpose`, `pileOf_transpose`
   grammar `Derives` generates from the tonic (now proved, for any relation of waiting, in
   `GreedyParse.lean`).
 * `ResolutionsRotationInvariant`: the count of resolutions in a loop does not depend on where
-  the loop is started.
+  the loop is started (now proved in `LoopRotation.lean`).
 
 ## Sources
 
@@ -243,7 +243,7 @@ def cyclicPairs (l : List Chord) : List (Chord × Chord) := l.zip (l.rotate 1)
 def resolutions (pop : Bool) (k : Key) (l : List Chord) : ℕ :=
   (cyclicPairs l).countP fun p => p.1 ≠ p.2 ∧ (dep pop k p.1 p.2).isSome
 
-/-- Open (easy): the count does not depend on where the loop starts. -/
+/-- The count does not depend on where the loop starts (proved in `LoopRotation.lean`). -/
 def ResolutionsRotationInvariant : Prop :=
   ∀ pop k (l : List Chord) n, resolutions pop k (l.rotate n) = resolutions pop k l
 
