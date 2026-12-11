@@ -28,8 +28,8 @@ third of four fifths, 6 steps (meantone), not the step nearest to 5/4.
 rules only see places on its chain. So the model does not tell tunings apart as long as the places
 it compares stay apart: evaluated on every clock up to 39 notes and every generator, the endings
 above hold exactly when the generator goes round the clock in at least 4 steps (its additive
-order; on 12 notes all but `4`, `6` and `8`). `EndingsByOrder` states it; it is checked by
-evaluation (`#eval`), not proved. The model is about the chain of fifths, not about the 12.
+order; on 12 notes all but `4`, `6` and `8`). `EndingsByOrder` states it for every clock; it is
+proved in `EndingsByOrder.lean`. The model is about the chain of fifths, not about the 12.
 -/
 
 namespace ProgressionClock
@@ -224,8 +224,8 @@ theorem endings_nineteen : endingsHold (11 : ZMod 19) := by decide
 /-- On 31 notes, with the fifth of 18 steps. -/
 theorem endings_thirtyOne : endingsHold (18 : ZMod 31) := by decide
 
-/-- Open (evaluated for every clock up to 39 notes): the endings hold exactly when the generator
-has additive order at least 4. -/
+/-- The endings hold exactly when the generator has additive order at least 4 (proved in
+`EndingsByOrder.lean`, `endingsByOrder`). -/
 def EndingsByOrder : Prop :=
   ∀ (n : ℕ) [NeZero n] (g : ZMod n), endingsHold g ↔ 4 ≤ addOrderOf g
 

@@ -156,7 +156,7 @@ a deterministic context-free language; `SyntaxDCFL.lean` is now its 12-note case
 "the root falls one generator"), equal to `Progression.lean`'s on 12 notes with the fifth of 7
 (`depRel_twelve`, `pileOf_twelve`); the endings close and stay open the same way on 19 and 31
 notes. Evaluated on every clock up to 39 notes, they hold exactly when the generator has additive
-order at least 4 (`EndingsByOrder`, open): the model reads the chain, not the tuning.
+order at least 4 (`EndingsByOrder`, proved in `MusicConjectures/EndingsByOrder.lean`: past order 30 no difference the rules compare is a multiple of the order, below it each order is computed): the model reads the chain, not the tuning.
 `MusicConjectures/HarmonyClock.lean`: the home score (equal to the old one on 12 notes), the strong
 move of the loop shapes (places ±1, ±2, ±5 of the chain; every settling step other than a
 prolongation and the pop II → IV is strong on every clock and for every generator), and the
