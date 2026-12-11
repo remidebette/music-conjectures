@@ -54,6 +54,7 @@ import MusicConjectures.VoiceToursTokens
 import MusicConjectures.VoiceTurns
 import MusicConjectures.FlipDistance
 import MusicConjectures.HarmonySyntax
+import MusicConjectures.HarmonyBase
 import MusicConjectures.Progression
 import MusicConjectures.Modes
 import MusicConjectures.Metre
@@ -66,6 +67,7 @@ import MusicConjectures.Pivots
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
+import MusicConjectures.ProgressionTwelve
 import MusicConjectures.HarmonyClock
 import MusicConjectures.FormClock
 import MusicConjectures.EndingsByOrder
@@ -75,6 +77,8 @@ import MusicConjectures.LoopRotation
 import MusicConjectures.ClockByOrder
 import MusicConjectures.LerdahlMore
 import MusicConjectures.Ambiguity
+import MusicConjectures.JazzClock
+import MusicConjectures.GollinClock
 
 /-!
 # MusicConjectures

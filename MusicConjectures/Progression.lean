@@ -1,3 +1,4 @@
+import MusicConjectures.ProgressionClock
 import Mathlib.Data.ZMod.Defs
 import Mathlib.Data.List.Rotate
 import Mathlib.Algebra.Group.Basic
@@ -48,24 +49,6 @@ everything here commutes with transposition: `dep_transpose`, `pileOf_transpose`
 
 namespace Progression
 
-/-- Chord qualities used by the sketchpads. -/
-inductive Quality
-  | maj | min | dom7 | min7 | maj7 | dim | hdim | dim7
-  | sus4 | sus2 | six | add9 | dom7sus4
-  deriving DecidableEq, Repr
-
-/-- The three families a rule looks at: major-like, minor-like, diminished. -/
-inductive Family
-  | major | minor | dim | sus
-  deriving DecidableEq, Repr
-
-/-- The family of a quality. -/
-def Quality.family : Quality → Family
-  | .maj | .dom7 | .maj7 | .six | .add9 | .dom7sus4 => .major
-  | .sus4 | .sus2 => .sus
-  | .min | .min7 => .minor
-  | .dim | .hdim | .dim7 => .dim
-
 /-- The notes of a quality, from its root. -/
 def Quality.intervals : Quality → List (ZMod 12)
   | .maj => [0, 4, 7] | .min => [0, 3, 7] | .dom7 => [0, 4, 7, 10] | .min7 => [0, 3, 7, 10]
@@ -82,11 +65,6 @@ structure Chord where
 /-- Moving a chord by `t` half steps. -/
 def Chord.transpose (t : ZMod 12) (c : Chord) : Chord := ⟨c.root + t, c.q⟩
 
-/-- Modes of a key. -/
-inductive Mode
-  | major | minor | mixolydian | dorian | lydian | phrygian
-  deriving DecidableEq, Repr
-
 /-- The scale steps of a mode, from its tonic. -/
 def Mode.steps : Mode → List (ZMod 12)
   | .major => [0, 2, 4, 5, 7, 9, 11]
@@ -95,11 +73,6 @@ def Mode.steps : Mode → List (ZMod 12)
   | .dorian => [0, 2, 3, 5, 7, 9, 10]
   | .lydian => [0, 2, 4, 6, 7, 9, 11]
   | .phrygian => [0, 1, 3, 5, 7, 8, 10]
-
-/-- The family of the tonic chord of a mode. -/
-def Mode.tonicFamily : Mode → Family
-  | .minor | .dorian | .phrygian => .minor
-  | _ => .major
 
 /-- A key: a tonic and a mode. -/
 structure Key where
@@ -114,46 +87,17 @@ def Key.tonicChord (k : Key) : Chord :=
 /-- Moving a key by `t` half steps. -/
 def Key.transpose (t : ZMod 12) (k : Key) : Key := ⟨k.tonic + t, k.mode⟩
 
-/-- The rules, named. -/
-inductive Rule
-  | prolongation | appliedDominant | diatonicFifth | leadingTone | twoBeforeFive | tritoneSub
-  | fourFive | flatSixFive | plagal | subtonic | flatSixFlatSeven | lydianTwoFour
-  | flatSevenFour | phrygianTwo | bluesFiveFour
-  deriving DecidableEq, Repr
-
-/-- A chord whose root is `a` above the tonic lies in the scale of the mode. -/
+/-- A chord whose root is `a` above the tonic lies in the scale of the mode: the rule of
+`ProgressionClock.inScale` on 12 notes with the fifth. -/
 def inScale (m : Mode) (a : ZMod 12) (q : Quality) : Bool :=
-  q.intervals.all fun i => m.steps.contains (a + i)
+  ProgressionClock.inScale (7 : ZMod 12) m a q
 
 /-- The rules on intervals only: `d` is the root of `y` above the root of `x`, `ry` and `rx` the
-roots of `y` and `x` above the tonic. The first rule that applies is returned. -/
+roots of `y` and `x` above the tonic. The first rule that applies is returned. They are written
+once, on the chain of fifths, in `ProgressionClock.depRel`; this is that rule set on 12 notes with
+the fifth of 7 half steps. -/
 def depRel (pop : Bool) (m : Mode) (d ry rx : ZMod 12) (qy qx : Quality) : Option Rule :=
-  if d = 0 ∧ (qy.family = qx.family ∨ qy.family = .sus ∨ qx.family = .sus) then
-    some .prolongation
-  else if d = 7 ∧ qy.family = .major ∧ qy ≠ .maj7 then some .appliedDominant
-  else if d = 7 ∧ inScale m ry qy ∧ inScale m rx qx then some .diatonicFifth
-  else if d = 11 ∧ qy.family = .dim then some .leadingTone
-  else if d = 7 ∧ qy.family = .minor then some .twoBeforeFive
-  else if d = 1 ∧ qy = .dom7 ∧ qx ≠ .dom7 then some .tritoneSub
-  else if rx = 7 ∧ qx.family = .major ∧ ry = 5 ∧
-      (qy.family = .major ∨ (pop ∧ qy.family = .minor)) then some .fourFive
-  else if rx = 7 ∧ qx.family = .major ∧ ry = 8 ∧
-      (qy.family = .major ∨ (pop ∧ qy.family = .minor)) then some .flatSixFive
-  else if pop then
-    if rx = 0 ∧ qx.family = m.tonicFamily ∧ ry = 5 ∧ qy.family ≠ .dim then some .plagal
-    else if rx = 0 ∧ qx.family = m.tonicFamily ∧ ry = 10 ∧ qy.family = .major then
-      some .subtonic
-    else if rx = 10 ∧ qx.family = .major ∧ ry = 8 ∧ qy.family = .major then
-      some .flatSixFlatSeven
-    else if rx = 5 ∧ ry = 2 ∧ qy.family = .major then some .lydianTwoFour
-    else if rx = 5 ∧ ry = 10 ∧ qy.family = .major ∧ qx.family = .major then
-      some .flatSevenFour
-    else if rx = 0 ∧ qx.family = m.tonicFamily ∧ ry = 1 ∧ qy.family = .major then
-      some .phrygianTwo
-    else if rx = 5 ∧ ry = 7 ∧ qy.family = .major ∧ qx.family = .major then
-      some .bluesFiveFour
-    else none
-  else none
+  ProgressionClock.depRel (7 : ZMod 12) pop m d ry rx qy qx
 
 /-- `dep pop k y x`: the rule, if any, by which `y` waits for the later chord `x` in key `k`. -/
 def dep (pop : Bool) (k : Key) (y x : Chord) : Option Rule :=

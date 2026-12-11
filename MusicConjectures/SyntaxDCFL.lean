@@ -34,10 +34,6 @@ The automata are PaperLib's (see `Pile.lean`).
 
 namespace Progression
 
-instance : Fintype Quality :=
-  ⟨⟨{.maj, .min, .dom7, .min7, .maj7, .dim, .hdim, .dim7, .sus4, .sus2, .six, .add9, .dom7sus4},
-    by decide⟩, fun q => by cases q <;> decide⟩
-
 instance : Fintype Chord :=
   Fintype.ofEquiv (ZMod 12 × Quality)
     ⟨fun p => ⟨p.1, p.2⟩, fun c => (c.root, c.q), fun _ => rfl, fun _ => rfl⟩

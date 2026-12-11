@@ -98,7 +98,20 @@ Proved: the rules and the pile commute with transposition (`dep_transpose`,
 proved in `MusicConjectures/GreedyParse.lean`, for any relation of waiting: the pile closes on a
 progression exactly when the tonic derives it. `ResolutionsRotationInvariant` is proved in
 `MusicConjectures/LoopRotation.lean`. The grammar is ambiguous (`MusicConjectures/Ambiguity.lean`):
-I–IV–V–I has two derivations, I–V–I–V–I three; the pile builds one of them.
+I–IV–V–I has two derivations, I–V–I–V–I three; the pile builds one of them. Jazz on the chain
+(`MusicConjectures/JazzClock.lean`): guide tones as identities between places on every clock,
+Coltrane's cycle closing in three moves exactly when the generator's order divides 12, Levine's
+pentatonic shortcut, and the neutral third of 31 notes between ♭3 and 3. On jazz and blues forms the
+pile (with the pop rules) closes rhythm changes and its bridge, but leaves chords waiting in the
+jazz blues (the passing ♯iv°⁷), the bird blues (the chromatic ii–V chain) and Coltrane's changes
+(key centres by thirds), the same on 12, 19 and 31 notes: three moves the rules do not cover. The
+avoid notes of each mode are places (11 in major and Mixolydian, ♭9 and ♭13 in Phrygian, ♭13 in
+minor), so the same on every clock; inside a mode the half step never splits, since no two places
+of a 7-place window are 7 apart. Levine's nine upper structures over V⁷ are exactly the triads of his three
+scales holding an altered tension; on 19 and 31 notes, with his spellings, only II is left.
+Gollin's three-note flip (`MusicConjectures/GollinClock.lean`): the half-diminished seventh on the
+major third of a dominant seventh shares three of its notes on every clock (a major third and a
+minor seventh make two fifths), and it is the only such neighbour on 12, 19, 24, 31 and 53 notes.
 
 Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre
@@ -172,7 +185,10 @@ the ordered home test); every example of those files holds on 12, 19 and 31 note
 distance `i + j + k` (Music Perception 1988) written on the chain; it gives his Fig. 10 and
 Fig. 16 values on 12 notes and the same values on 19, 31 and 53 notes. `MusicConjectures/ClockByOrder.lean`: on every clock, the
 colour chords and modal cadences behave as on 12 notes exactly when the generator has order at
-least 3, and Lerdahl's values come out exactly when the order is at least 11. `MusicConjectures/LerdahlMore.lean`:
+least 3, and Lerdahl's values come out exactly when the order is at least 11. On 24 notes (quarter tones)
+the fifth of 14 steps has order 12: its chain is a copy of 12 notes that never reaches the
+quarter tones, and the endings, colour chords, Lerdahl's values and metre homes are those of 12
+(`twentyFour`, `metreHome_twentyFour`). `MusicConjectures/LerdahlMore.lean`:
 sevenths and borrowed chords (iv in major, the Neapolitan) in Lerdahl's distance, his Fig. 16i, l,
 m on 12 notes and the same on 19, 31 and 53. Not yet: his regional space (pp. 331–333).
 
