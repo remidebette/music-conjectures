@@ -73,6 +73,7 @@ import MusicConjectures.LerdahlClock
 import MusicConjectures.GreedyParse
 import MusicConjectures.LoopRotation
 import MusicConjectures.ClockByOrder
+import MusicConjectures.LerdahlMore
 
 /-!
 # MusicConjectures
