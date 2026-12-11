@@ -1,7 +1,8 @@
 # Builds the Lean library and checks its axioms, only when Lean files or the pins change (on a
 # pull request that changes none of them, the job passes without building).
-# Lake rebuilds only the modules a change touches (and those importing them) because the
-# built files in .lake/build are cached between runs; Mathlib comes from its own cache.
+# Lake rebuilds only the modules a change touches (and those importing them) because .lake is
+# cached between runs (saved on main, read by pull requests); Mathlib's own cache is fetched
+# only when no .lake for the same pins was found.
 # TwelveHex (about 18 GB of memory) is out of the default target and is not built here.
 name: Lean
 
@@ -79,20 +80,27 @@ jobs:
           sh elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      # Restore `.lake` (packages and our built modules). Only pushes to main save it (last step):
+      # pull requests read main's cache, and saving 4-5 GB on every PR run took 2 min and pushed
+      # main's entry out of the 10 GB the repository may keep.
       - name: Restore Lake packages and build
+        id: lake-cache
         if: steps.changes.outputs.lean == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: |
             lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
 
-      # Only Mathlib has a cache here. The PaperLib and Tau Ceti modules imported (about 80, for the
-      # token graph and the matrix-tree theorem) build from source: about 8 min of serial work
-      # measured on a PC, 2 min along the longest import chain, so no cache of theirs is fetched.
+      # The download caches of Mathlib, Tau Ceti and PaperLib (in ~/.cache) are not kept, so
+      # `cache get` downloaded about 138,000 files (3.5 min) on every run. With a restored `.lake`
+      # for the same pins the packages are already built: fetch only on a miss.
+      # Its parallel downloads run without retries and once hung for the whole 2 h of the job:
+      # stop it after 20 min (it takes about 4).
       - name: Fetch the Mathlib cache
-        if: steps.changes.outputs.lean == 'true'
+        if: steps.changes.outputs.lean == 'true' && steps.lake-cache.outputs.cache-matched-key == ''
+        timeout-minutes: 20
         run: lake exe cache get
 
       # The kernel checks below each take several GB; built side by side they outgrew the runner
@@ -116,3 +124,10 @@ jobs:
       - name: Axioms (propext, Classical.choice, Quot.sound only; no sorry, no native_decide)
         if: steps.changes.outputs.lean == 'true'
         run: lake env lean scripts/CheckAxioms.lean
+
+      - name: Save Lake packages and build (main only)
+        if: steps.changes.outputs.lean == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: .lake
+          key: ${{ steps.lake-cache.outputs.cache-primary-key }}
