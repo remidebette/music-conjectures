@@ -169,7 +169,9 @@ places, slash chords and pedals, pivots and sections, cadence types and the peri
 the ordered home test); every example of those files holds on 12, 19 and 31 notes. Only the
 12-note examples and the scripts' measurements stay on 12. `MusicConjectures/LerdahlClock.lean`: Lerdahl's chord
 distance `i + j + k` (Music Perception 1988) written on the chain; it gives his Fig. 10 and
-Fig. 16 values on 12 notes and the same values on 19, 31 and 53 notes.
+Fig. 16 values on 12 notes and the same values on 19, 31 and 53 notes. `MusicConjectures/ClockByOrder.lean`: on every clock, the
+colour chords and modal cadences behave as on 12 notes exactly when the generator has order at
+least 3, and Lerdahl's values come out exactly when the order is at least 11.
 
 Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
 bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
