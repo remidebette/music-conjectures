@@ -116,6 +116,14 @@ Three jazz moves added to the rules (`MusicConjectures/JazzRules.lean`): passing
 a dominant waiting for the dominant a half step below, and major seventh chords a major third
 apart. With them the jazz blues and the bird blues close on 12, 19 and 31 notes; Coltrane's
 changes close on 12 notes only, because A♭ → E is a diminished fourth on the chain.
+Half a fifth (`MusicConjectures/NeutralThird.lean`): a neutral third `h` with `2h = g` has the
+order of the fifth or twice it; when twice, the fifths are the even places of its chain. On 24
+notes that is the case (7 steps, order 24): two 12-note chains of fifths, which is why the
+24-note results equal the 12-note ones. On 31 notes the neutral third (9 steps) has the order of
+the fifth. Quarter-tone neighbours of C major and C neutral are listed: P splits in two through
+the neutral triad. Not done here: which intervals generate all 24 steps (Mathlib's
+`ZMod.addOrderOf_coe`), and the neutral-triad PLR facts of Flynn and Rovi (arXiv:2506.17778,
+Lemma 4.5, Lemma 5.6, Thms 5.7–5.8), which are known results for `KnownResults/`.
 
 Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre

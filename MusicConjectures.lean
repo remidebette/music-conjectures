@@ -80,6 +80,7 @@ import MusicConjectures.Ambiguity
 import MusicConjectures.JazzClock
 import MusicConjectures.GollinClock
 import MusicConjectures.JazzRules
+import MusicConjectures.NeutralThird
 
 /-!
 # MusicConjectures
