@@ -165,7 +165,9 @@ colour chords and the modal cadences close alike. `MusicConjectures/FormClock.le
 (triads of a mode read on the chain without any tuning, the colour notes as one degree moved by 7
 places, slash chords and pedals, pivots and sections, cadence types and the period, `restsOn` and
 the ordered home test); every example of those files holds on 12, 19 and 31 notes. Only the
-12-note examples and the scripts' measurements stay on 12.
+12-note examples and the scripts' measurements stay on 12. `MusicConjectures/LerdahlClock.lean`: Lerdahl's chord
+distance `i + j + k` (Music Perception 1988) written on the chain; it gives his Fig. 10 and
+Fig. 16 values on 12 notes and the same values on 19, 31 and 53 notes.
 
 Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
 bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
