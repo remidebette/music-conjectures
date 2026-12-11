@@ -117,7 +117,7 @@ notes:
   their own keys, and the pile reads one key.
 
 So the rules miss three jazz moves (passing diminished, the chromatic ii–V chain, key changes by
-thirds); the failures are those of the rules, not of the tuning. -/
+thirds); the failures are those of the rules, not of the tuning. `JazzRules.lean` adds them. -/
 def jazzFormsHold (g : ZMod n) : Prop :=
   let c := fun (p : ℤ) (q : Quality) => ch g p q
   let cM : Key n := ⟨0, .major⟩

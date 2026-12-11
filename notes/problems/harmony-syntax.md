@@ -112,6 +112,10 @@ scales holding an altered tension; on 19 and 31 notes, with his spellings, only 
 Gollin's three-note flip (`MusicConjectures/GollinClock.lean`): the half-diminished seventh on the
 major third of a dominant seventh shares three of its notes on every clock (a major third and a
 minor seventh make two fifths), and it is the only such neighbour on 12, 19, 24, 31 and 53 notes.
+Three jazz moves added to the rules (`MusicConjectures/JazzRules.lean`): passing ♯iv°⁷ → I,
+a dominant waiting for the dominant a half step below, and major seventh chords a major third
+apart. With them the jazz blues and the bird blues close on 12, 19 and 31 notes; Coltrane's
+changes close on 12 notes only, because A♭ → E is a diminished fourth on the chain.
 
 Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre

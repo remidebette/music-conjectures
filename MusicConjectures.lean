@@ -79,6 +79,7 @@ import MusicConjectures.LerdahlMore
 import MusicConjectures.Ambiguity
 import MusicConjectures.JazzClock
 import MusicConjectures.GollinClock
+import MusicConjectures.JazzRules
 
 /-!
 # MusicConjectures
