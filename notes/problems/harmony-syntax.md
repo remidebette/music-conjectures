@@ -1,0 +1,187 @@
+# Is harmonic syntax finite-state on the surface?
+
+| | |
+|---|---|
+| Kind | our question; a fragment proved, the rest computed |
+| Lean | [`MusicConjectures/HarmonySyntax.lean`](../../MusicConjectures/HarmonySyntax.lean) |
+| Computed | `scripts/harmony_syntax.py` |
+| Anchors | [`../music-anchors.md`](../music-anchors.md), section "Unresolved dominants are a debt" |
+
+## The question, in our words
+
+Rohrmeier's grammar of tonal and jazz harmony derives a chord sequence from its final tonic. Every
+rule puts a dependent chord before its head: prolongation (`X → X X`) and preparation
+(`X → Prep/X X`, where the preparing chord is the diatonic fifth, the applied dominant `V/X`,
+`vii°/X`, `ii/X` or the plagal `IV/X`). It is a context-free grammar over finitely many chords.
+Rohrmeier argues in words that harmony needs this memory and that Markov tables lack it. The
+question is whether the *surface* strings, the chord sequences with no trees attached, could
+still be exactly the strings some finite automaton accepts, which would make the difference
+between the two models one of explanation and not of the sequences allowed.
+
+## Answer so far
+
+- **Proved (Lean), for every note clock:** with chords named by their roots, prolongation and
+  the applied dominant alone (`D(X) = {X, X + fifth}`) generate a language that is *not
+  regular*. A rising chain of fifths leaves every chord waiting for a resolution; the grammar
+  accepts the rising chain followed by a falling chain back home, and refuses it when the
+  falling chain is shorter, however many times the rising chain has gone round the circle
+  (`not_isRegular_language`; on 12 notes `not_isRegular_twelve`).
+- **Computed, not proved:** with the other preparations added, the fewest chords needed to
+  close an opening still grows without bound, so those languages are not regular either (a
+  finite automaton with `N` states always closes within `N` chords). Fewest closing chords after
+  a rising chain of 5, 9, ..., 25 chords:
+
+  | Rules (roots only) | rising fifths | rising whole tones |
+  |---|---|---|
+  | prolongation, `V/X` | 4, 8, 12, 16, 20, 24 | 8, 16, 24, 32, 40, 48 |
+  | + `IV/X` (plagal) | 4, 4, 0, 4, 4, 0 | 8, 16, 24, 32, 40, 48 |
+  | + `vii°/X`, `ii/X` | 2, 4, 6, 8, 10, 12 | 4, 8, 12, 16, 20, 24 |
+  | all of these | 2, 3, 0, 2, 3, 0 | 3, 6, 8, 11, 14, 16 |
+
+  The plagal rule lets a rising fifth resolve backwards, so rising fifths stop counting; rising
+  whole tones still count with every rule set tried.
+
+The greedy parser behind these numbers: reading left to right with a stack of finished subtrees,
+each new chord takes as dependents the longest run on top of the stack that it may govern. Taking
+fewer is never better (dropping a stack element never removes a completion), so the greedy parse
+accepts exactly the derived strings. The script checks this against a CYK parse for 30 random
+grammars on 4 chords, every string up to length 7. The argument is ours and not yet in Lean.
+
+## Lean
+
+Only `propext`, `Classical.choice`, `Quot.sound`.
+
+- `Gen g r w`: derivation trees of the two-rule grammar, written as an inductive predicate
+  (the rules themselves). `language g r`. Not linked yet to Mathlib's `ContextFreeGrammar`.
+- `Lift`: heights (fifths above the final chord), rising freely and falling by at most one;
+  `Gen.exists_lift` (every derivation has heights ending at 0), `Lift.add_le_of_asc`,
+  `Lift.le_add_length`.
+- `gen_asc_append_down`, `not_gen_asc_append_down`, then Myhill–Nerode:
+  `not_isRegular_language`, `not_isRegular_twelve`.
+
+Reused from Mathlib: `Language.IsRegular`, `Language.leftQuotient`,
+`Language.IsRegular.finite_range_leftQuotient`. Rebuilt: nothing.
+
+## Still to do
+
+- The full rule set (with keys, chord qualities and the diatonic fifth) in Lean: the height
+  argument needs every preparation to go up, which the plagal rule breaks; whole tones may need
+  a potential of their own.
+- The greedy-parse lemma in Lean, and Hearsight's applied-chord finder (`Moves.lean`) as that
+  parse.
+- A literature search for a proof of non-regularity (Steedman 1984, Harasim, Rohrmeier and
+  O'Donnell 2018, Katz and Pesetsky).
+
+## Sources
+
+- M. Rohrmeier, "The syntax of jazz harmony: diatonic tonality, phrase structure, and form",
+  *Music Theory and Analysis* 7(1) (2020): §3.1, rules (1) p. 16, (4) p. 17, (5)–(9) p. 18,
+  (10)–(13) p. 19.
+- M. Rohrmeier, "Towards a generative syntax of tonal harmony", *J. Math. Music* 5(1) (2011):
+  pp. 49–50, Markov models against context-free dependencies.
+- D. Harasim, M. Rohrmeier, T. J. O'Donnell, "A generalized parsing framework for generative
+  models of harmonic syntax", ISMIR 2018: abstract context-free grammars, Def. 1.
+
+## Progressions and loops (`MusicConjectures/Progression.lean`)
+
+The sketchpads of the page, in Lean. Chords are roots on the note clock with a quality; keys
+have five modes (major, minor, Mixolydian, Dorian, Lydian). `dep pop k y x` names the rule by
+which `y` waits for `x`; `pop` adds the cadential approaches of pop (plagal, ♭VII → I,
+♭VI → ♭VII, II → IV, ♭VII → IV; Open Music Theory pp. 605, 626–631). `pileOf` is the greedy
+pushdown reading; `Closes` and `leftOpen` describe endings; a loop is read cyclically
+(`cyclicPairs`), and `homeScore` is our heuristic for the home a loop points to.
+
+Proved: the rules and the pile commute with transposition (`dep_transpose`,
+`pileOf_transpose`); the endings and loop scores of the page, by evaluation.
+
+`GreedySound` and `GreedyComplete` (the pile against the head-final grammar `Derives`) are
+proved in `MusicConjectures/GreedyParse.lean`, for any relation of waiting: the pile closes on a
+progression exactly when the tonic derives it. `ResolutionsRotationInvariant` is proved in
+`MusicConjectures/LoopRotation.lean`. The grammar is ambiguous (`MusicConjectures/Ambiguity.lean`):
+I–IV–V–I has two derivations, I–V–I–V–I three; the pile builds one of them.
+
+Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
+colour notes, their triads, and their characteristic cadences closing the pile. Metre
+(`MusicConjectures/Metre.lean`): beat weights on a pulse cycle of 2ⁿ beats (periodic, the start
+strongest, 2^(n−j) beats above weight j on 16 beats), chord onsets, arrival on a downbeat, a
+harmonic rhythm that speeds up. The home score was corrected on a real ii–V–I loop (only
+dominant-type cadences count as strong; a modal home pays a charge); it still misses the
+Mixolydian loops (`homeScore_mixolydian_miss`).
+
+Bass (`MusicConjectures/Bass.lean`): slash chords, the cadential six-four read with its
+dominant, reading over a pedal, the weight of a tonic by inversion (fragile tonics). Colour
+(`MusicConjectures/Colour.lean`): sus chords prolong their root, added sixth and ninth end as the
+tonic, the 12-bar blues closes with the blues V → IV and not without it.
+
+Modulation (`MusicConjectures/Modulation.lean`): pivot chords as the triads two keys share
+(7 with itself and the relative key, 4 a fifth away, 2 two fifths away, none further), a piece
+read section by section in its own keys, and an emergent tonic (a verse loop pointing to the
+relative minor, a chorus closing in the major). Form (`MusicConjectures/Form.lean`): songs as
+loop and phrase sections with durations; `timedHomeScore` weighs the tonic chord by how long it
+lasts and whether it starts the cycle, which fixes the subtonic shuttle and the double plagal
+(C Mixolydian, not F major) while the ii–V–I loop stays in C major. The hopscotch loop
+(IV–V–vi–I) is still read in F: open.
+
+Loops (`MusicConjectures/Loops.lean`): three readings of a loop side by side. Where it rests
+(Hearsight's loop shape, after the chord-loop model of the 12tone video channel, which is not a
+reference of music theory: strong and weak are meant in its sense only); which steps settle (the
+rules here: every settling step except a prolongation and the pop II → IV is a strong root move,
+`settles_strong`, not conversely); and where home is (Hearsight's home rule, measured on the
+McGill Billboard labels: opens the section, then lasts longest, then V → I and IV → I arrivals).
+On those labels, counting only dominant arrivals finds 56 % of homes alone against 68 % for
+V → I and IV → I alike: better between I and V, much worse between I and IV. Inside the ordered
+test the arrival cue moves the result by about one point. The position cue gets the double
+plagal wrong (B♭, where Open Music Theory hears C Mixolydian).
+
+Metre-weighted home and phrase endings (`MusicConjectures/Form.lean`): the metric mass of a
+tonic (the metrical weights of the beats on which it sounds) decides first, the chords choose
+the mode. On the McGill Billboard labels the mass alone finds 77–78 % of homes against 71–74 %
+for duration alone (Hearsight's cue data). It reads the subtonic shuttle and the double plagal
+in C Mixolydian and vi–IV–I–V in A minor; it misses a home never played or played last in a loop
+that opens elsewhere. Phrase endings: authentic, plagal, half, deceptive, with the pile closing
+on the first two and leaving the dominant waiting on the last two; the period (half cadence,
+then a closing authentic cadence).
+
+Bridges to the libraries (2026-12-10). `MusicConjectures/SyntaxDCFL.lean`: the progressions that
+close in a key form a deterministic context-free language (the pile is the stack of a PaperLib
+deterministic pushdown automaton), hence context-free. `MusicConjectures/Pivots.lean`: keys are
+windows along the chain of a generator; two windows `t` places apart share `d - w - t`
+placements of a chord of width `w`, which gives 7, 4, 2, 0 shared triads on 12, 19 and 31
+notes alike. `MusicConjectures/Metre.lean`: the metrical weight is the 2-adic valuation, and
+`weightIn` gives any metre (the waltz). The scale side on any clock was already here
+(`KnownResults/Combinatorics/MaximallyEven/`, `KnownResultsPaperLib/.../ChristoffelScales.lean`)
+and in Hearsight (`MusicSpec/ModeChain.lean`).
+
+Any note clock (2026-12-10). `MusicConjectures/Pile.lean`: the pile, on any finite set of chords
+and any relation of waiting, is a deterministic pushdown reading, so its closing progressions form
+a deterministic context-free language; `SyntaxDCFL.lean` is now its 12-note case.
+`MusicConjectures/ProgressionClock.lean`: the rules written on the chain of a generator (V → I is
+"the root falls one generator"), equal to `Progression.lean`'s on 12 notes with the fifth of 7
+(`depRel_twelve`, `pileOf_twelve`); the endings close and stay open the same way on 19 and 31
+notes. Evaluated on every clock up to 39 notes, they hold exactly when the generator has additive
+order at least 4 (`EndingsByOrder`, proved in `MusicConjectures/EndingsByOrder.lean`: past order 30 no difference the rules compare is a multiple of the order, below it each order is computed): the model reads the chain, not the tuning.
+`MusicConjectures/HarmonyClock.lean`: the home score (equal to the old one on 12 notes), the strong
+move of the loop shapes (places ±1, ±2, ±5 of the chain; every settling step other than a
+prolongation and the pop II → IV is strong on every clock and for every generator), and the
+metre-weighted home, which finds the same homes on 19 and 31 notes as on 12; the blues, sus and
+colour chords and the modal cadences close alike. `MusicConjectures/FormClock.lean`: the rest
+(triads of a mode read on the chain without any tuning, the colour notes as one degree moved by 7
+places, slash chords and pedals, pivots and sections, cadence types and the period, `restsOn` and
+the ordered home test); every example of those files holds on 12, 19 and 31 notes. Only the
+12-note examples and the scripts' measurements stay on 12. `MusicConjectures/LerdahlClock.lean`: Lerdahl's chord
+distance `i + j + k` (Music Perception 1988) written on the chain; it gives his Fig. 10 and
+Fig. 16 values on 12 notes and the same values on 19, 31 and 53 notes. `MusicConjectures/ClockByOrder.lean`: on every clock, the
+colour chords and modal cadences behave as on 12 notes exactly when the generator has order at
+least 3, and Lerdahl's values come out exactly when the order is at least 11. `MusicConjectures/LerdahlMore.lean`:
+sevenths and borrowed chords (iv in major, the Neapolitan) in Lerdahl's distance, his Fig. 16i, l,
+m on 12 notes and the same on 19, 31 and 53. Not yet: his regional space (pp. 331–333).
+
+Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
+bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
+emergent tonics; colour chords that ask for no resolution (blues sevenths, sus, add9, borrowed
+chords); phrase form (loop sections and goal-directed phrases in one song); rule probabilities
+from a corpus.
+
+Out of scope: the melody. The tools do not choose or harmonize melodies. They show which notes
+and chords could work (candidate next chords, the notes of the key or mode on the Tonnetz), and
+the player decides by playing.
