@@ -70,6 +70,7 @@ import MusicConjectures.HarmonyClock
 import MusicConjectures.FormClock
 import MusicConjectures.EndingsByOrder
 import MusicConjectures.LerdahlClock
+import MusicConjectures.GreedyParse
 
 /-!
 # MusicConjectures

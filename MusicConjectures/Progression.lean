@@ -30,8 +30,8 @@ everything here commutes with transposition: `dep_transpose`, `pileOf_transpose`
 ## Open questions, stated as `Prop`s
 
 * `GreedySound`, `GreedyComplete`: the greedy pile closes exactly on the progressions that the
-  grammar `Derives` generates from the tonic (checked by machine for one grammar in
-  `scripts/harmony_syntax.py`; not proved).
+  grammar `Derives` generates from the tonic (now proved, for any relation of waiting, in
+  `GreedyParse.lean`).
 * `ResolutionsRotationInvariant`: the count of resolutions in a loop does not depend on where
   the loop is started.
 
@@ -224,13 +224,13 @@ inductive Derives (pop : Bool) (k : Key) : Chord → List Chord → Prop
   | prepare {y h : Chord} {u v : List Chord} :
       (dep pop k y h).isSome → Derives pop k y u → Derives pop k h v → Derives pop k h (u ++ v)
 
-/-- Open: whatever the greedy pile closes is derived from the tonic chord. -/
+/-- Whatever the greedy pile closes is derived from the tonic chord (proved for every relation of
+waiting in `GreedyParse.lean`, `greedySound`). -/
 def GreedySound (pop : Bool) (k : Key) : Prop :=
   ∀ prog, Closes pop k prog → Derives pop k k.tonicChord prog
 
-/-- Open: whatever is derived from the tonic chord, the greedy pile closes. (The greedy choice
-may fail for some rule sets; `scripts/harmony_syntax.py` found no counterexample for the grammar
-of `HarmonySyntax.lean`.) -/
+/-- Whatever is derived from the tonic chord, the greedy pile closes (proved for every relation
+of waiting in `GreedyParse.lean`, `greedyComplete`). -/
 def GreedyComplete (pop : Bool) (k : Key) : Prop :=
   ∀ prog, Derives pop k k.tonicChord prog → Closes pop k prog
 
