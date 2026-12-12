@@ -11,8 +11,9 @@ trees it finds: as nested brackets (`showTree`, `showTreeWith`) and as JSON for 
 it returns is a derivation of the grammar.
 
 `scripts/RohrmeierParseDemo.lean` runs it on the chords of Rohrmeier's figures. On 12 notes, the
-smallest tree the parser finds for the chords of his 2020 Fig. 4 (right) and Fig. 9 (top) is the
-tree he draws. For the 2011 grammar the smallest trees lean on the scale-degree level (`I → V I`
+smallest tree the parser finds for the chords of his 2020 Fig. 4 (right) and Fig. 15 is the tree he
+draws; for Fig. 9 (top) it is not (he prepares the second `V` by `IV`, rule 6, where the smallest
+tree prolongs the tonic over `F`). `RohrmeierWeight.lean` ranks trees by cost instead. For the 2011 grammar the smallest trees lean on the scale-degree level (`I → V I`
 needs fewer steps than `TR → DR t`, `DR → d`, `d → V`), which shows how much the two levels of
 that grammar overlap.
 -/
