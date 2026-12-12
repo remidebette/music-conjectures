@@ -42,8 +42,16 @@ inductive PTree (T S : Type)
   | unary (X : S) (t : PTree T S)
   | binary (X : S) (l r : PTree T S)
   | ternary (X : S) (a b c : PTree T S)
+  deriving DecidableEq
 
 namespace PTree
+
+/-- The number of steps of a tree. -/
+def size : PTree T S → ℕ
+  | leaf _ _ => 1
+  | unary _ t => t.size + 1
+  | binary _ l r => l.size + r.size + 1
+  | ternary _ a b c => a.size + b.size + c.size + 1
 
 /-- The symbol at the top of a tree. -/
 def top : PTree T S → S

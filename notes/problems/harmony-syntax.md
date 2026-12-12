@@ -87,12 +87,21 @@ and the surface. It is a Mathlib grammar too, with the same keys and chords, and
 chord from two branches, which is not a tree. Both grammars share `GrammarTree.lean`: a grammar
 given by its right sides and its derivation trees.
 
+## A parser (`GrammarParse.lean`, `RohrmeierParse.lean`)
+
+A chart parser, bottom up, for any grammar given by its right sides, ranking trees by size; every
+tree it returns is checked against the grammar, so it is sound (`mem_language_of_mem_parse`). On
+the chords of Rohrmeier's 2020 Fig. 4 (right) and Fig. 9 (top), the smallest tree it finds is the
+one he draws (`scripts/RohrmeierParseDemo.lean`). For the 2011 grammar the smallest trees stay at
+the scale-degree level, which shows how far its functional and degree levels overlap. The trees
+come out as JSON for drawing.
+
 ## Still to do
 
 - How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
   languages differ (the 2011 grammar has deceptive endings on `tp`).
-- A parser in Lean (CYK on the grammar) that finds all the trees of a chord sequence, proved to
-  find exactly the derivations: the trees are what Hearsight would draw.
+- The parser's completeness: it keeps the smallest few trees per symbol and span, and follows the
+  one-for-one rules from the smallest tree only.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
   Granroth-Wilding and Steedman's categorial grammar.
 - How the pile's single reading sits among the grammar's trees.
