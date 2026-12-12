@@ -1,4 +1,5 @@
 import MusicConjectures.ProgressionClock
+import MusicConjectures.GrammarTree
 import Mathlib.Computability.ContextFreeGrammar
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.Prod
@@ -49,7 +50,8 @@ sides of `X` (`rhs`), with Rohrmeier's numbers (2020, §3.1–3.2, pp. 16–23):
 * A degree is written on the surface as a chord on its root whose quality fits the degree: a
   major degree as a major triad, major seventh, sixth or added ninth; the dominant as a dominant
   seventh, major triad or suspended dominant; a minor degree as a minor triad or seventh; the
-  half-diminished and diminished as themselves (`Kind.admits`). Rohrmeier's rules "abstract from
+  half-diminished as itself or a diminished triad, the diminished as a diminished triad or
+  seventh (`Kind.admits`). Rohrmeier's rules "abstract from
   chord additions" (p. 18).
 
 The degrees of a key are those of its scale on the chain of fifths (`ProgressionClock.Mode`): in
@@ -63,9 +65,9 @@ harmonic minor, as in all of Rohrmeier's minor-key trees.
   and says that, strictly speaking, they make an "abstract" context-free grammar (p. 16): on a
   note clock of `n ≠ 0` notes the instances are finitely many (`rules` is a `Finset`), so they make
   an ordinary one.
-* `PTree`: a derivation tree, written the way Rohrmeier draws his, checked by `PTree.valid`;
-  `PTree.derives`: a valid tree is a derivation of the grammar, so its chords are in the
-  language (`PTree.mem_language`).
+* `PTree`: a derivation tree, written the way Rohrmeier draws his, checked by `valid`; a valid
+  tree is a derivation of the grammar (`GrammarTree.PTree.derives`), so its chords are in the
+  language (`mem_language`).
 * `Examples`: the trees of his Figures 4, 6, 8, 9 (top) and 15 are valid, on 12 notes and also on
   the 19- and 31-note clocks (fifths of 11 and 18 steps), where the same trees, written on the
   chain of fifths, hold unchanged.
@@ -113,7 +115,7 @@ def Kind.admits : Kind → Quality → Bool
   | .maj, .maj | .maj, .maj7 | .maj, .six | .maj, .add9 => true
   | .dom, .dom7 | .dom, .maj | .dom, .dom7sus4 => true
   | .min, .min | .min, .min7 => true
-  | .hdim, .hdim => true
+  | .hdim, .hdim | .hdim, .dim => true
   | .dim, .dim | .dim, .dim7 => true
   | _, _ => false
 
@@ -140,9 +142,12 @@ inductive Sym (n : ℕ)
 
 variable (g : ZMod n)
 
+/-- The root of degree `d` of the key `k`. -/
+def degRoot (d : Fin 7) (k : Key n) : ZMod n := k.tonic + iv g (degChain k.minor d)
+
 /-- The root of a symbol. -/
 def Sym.root : Sym n → ZMod n
-  | .deg d k => k.tonic + iv g (degChain k.minor d)
+  | .deg d k => degRoot g d k
   | .chrom r _ => r
 
 /-- The kind of a symbol. -/
@@ -221,89 +226,23 @@ instance [NeZero n] : Fintype (Sym n) :=
      fun | .inl _ => rfl | .inr _ => rfl,
      fun | .deg _ _ => rfl | .chrom _ _ => rfl⟩
 
-/-- The instances of the rule schemas on a finite note clock. -/
-noncomputable def ruleSet [NeZero n] : Finset (ContextFreeRule (Chord n) (Sym n)) :=
-  Finset.univ.biUnion fun X => ((rhs g X).map fun o => ⟨X, o⟩).toFinset
-
 /-- **Rohrmeier's grammar** on a note clock of `n ≠ 0` notes with generator `g`, for pieces in
 the key `k`: the instances of his rule schemas, finitely many. -/
-noncomputable def grammar [NeZero n] (k : Key n) : ContextFreeGrammar (Chord n) where
-  NT := Sym n
-  initial := .deg 0 k
-  rules := ruleSet g
-
-theorem mem_rules [NeZero n] (k : Key n) (r : ContextFreeRule (Chord n) (Sym n)) :
-    r ∈ (grammar g k).rules ↔ r.output ∈ rhs g r.input := by
-  show r ∈ ruleSet g ↔ _
-  simp only [ruleSet, Finset.mem_biUnion, Finset.mem_univ, true_and, List.mem_toFinset, List.mem_map]
-  constructor
-  · rintro ⟨X, o, ho, rfl⟩; exact ho
-  · intro h; exact ⟨r.input, r.output, h, rfl⟩
+noncomputable def grammar [NeZero n] (k : Key n) : ContextFreeGrammar (Chord n) :=
+  GrammarTree.grammarOf (rhs g) (.deg 0 k)
 
 /-- The pieces Rohrmeier's grammar derives in a key form a context-free language. -/
 theorem isContextFree [NeZero n] (k : Key n) : (grammar g k).language.IsContextFree :=
   ⟨grammar g k, rfl⟩
 
-/-! ## Derivation trees -/
-
-/-- A derivation tree as Rohrmeier draws them: a symbol written as a surface chord, rewritten as
-one symbol, or rewritten as two (the dependent first, then the head). -/
-inductive PTree (n : ℕ)
-  | leaf (X : Sym n) (c : Chord n)
-  | unary (X : Sym n) (t : PTree n)
-  | binary (X : Sym n) (l r : PTree n)
-
-namespace PTree
-
-/-- The symbol at the top of a tree. -/
-def top : PTree n → Sym n
-  | leaf X _ | unary X _ | binary X _ _ => X
-
-/-- The surface chords of a tree, left to right. -/
-def yield : PTree n → List (Chord n)
-  | leaf _ c => [c]
-  | unary _ t => t.yield
-  | binary _ l r => l.yield ++ r.yield
-
-/-- Every step of the tree is a rule of the grammar. -/
-def valid : PTree n → Bool
-  | leaf X c => decide ([.terminal c] ∈ rhs g X)
-  | unary X t => decide ([.nonterminal t.top] ∈ rhs g X) && t.valid
-  | binary X l r => decide ([.nonterminal l.top, .nonterminal r.top] ∈ rhs g X) && l.valid && r.valid
-
-theorem produces [NeZero n] (k : Key n) {X : Sym n} {o : List (GSym n)} (h : o ∈ rhs g X) :
-    (grammar g k).Produces [.nonterminal X] o :=
-  ⟨⟨X, o⟩, (mem_rules g k _).2 h, ContextFreeRule.Rewrites.input_output⟩
-
-/-- **A valid tree is a derivation** of the grammar, from its top symbol to its chords. -/
-theorem derives [NeZero n] (k : Key n) :
-    ∀ t : PTree n, t.valid g →
-      (grammar g k).Derives [.nonterminal t.top] (t.yield.map .terminal)
-  | leaf X c, h => by
-    simp only [valid, decide_eq_true_eq] at h
-    exact (produces g k h).single
-  | unary X t, h => by
-    simp only [valid, Bool.and_eq_true, decide_eq_true_eq] at h
-    exact (produces g k h.1).trans_derives (derives k t h.2)
-  | binary X l r, h => by
-    simp only [valid, Bool.and_eq_true, decide_eq_true_eq] at h
-    have hl := derives k l h.1.2
-    have hr := derives k r h.2
-    refine (produces g k h.1.1).trans_derives ?_
-    have e : ([.nonterminal l.top, .nonterminal r.top] : List (GSym n)) =
-        [.nonterminal l.top] ++ [.nonterminal r.top] := rfl
-    rw [e, yield, List.map_append]
-    exact (hl.append_right _).trans (hr.append_left _)
+/-- A derivation tree as Rohrmeier draws them (`GrammarTree.PTree`): a symbol written as a
+surface chord, or rewritten as one symbol or as two (the dependent first, then the head). -/
+abbrev PTree (n : ℕ) := GrammarTree.PTree (Chord n) (Sym n)
 
 /-- The chords of a valid tree topped by the tonic of `k` are a piece of the language. -/
 theorem mem_language [NeZero n] (k : Key n) (t : PTree n) (ht : t.top = .deg 0 k)
-    (hv : t.valid g) : t.yield ∈ (grammar g k).language := by
-  rw [ContextFreeGrammar.mem_language_iff]
-  have := derives g k t hv
-  rw [ht] at this
-  exact this
-
-end PTree
+    (hv : t.valid (rhs g)) : t.yield ∈ (grammar g k).language :=
+  GrammarTree.PTree.mem_language (rhs g) _ t ht hv
 
 /-! ## Rohrmeier's trees
 
@@ -314,7 +253,7 @@ E♭ `-3`, A♭ `-4`, D♭ `-5`. -/
 
 namespace Examples
 
-open PTree
+open GrammarTree.PTree
 
 section
 variable {n : ℕ} (g : ZMod n)
@@ -420,8 +359,8 @@ def fig15 : PTree n :=
 
 /-- All the trees above are valid. -/
 def allValid : Bool :=
-  (fig4a g).valid g && (fig4b g).valid g && (fig6 g).valid g && (fig8 g).valid g &&
-    (fig9 g).valid g && (fig15 g).valid g
+  (fig4a g).valid (rhs g) && (fig4b g).valid (rhs g) && (fig6 g).valid (rhs g) &&
+    (fig8 g).valid (rhs g) && (fig9 g).valid (rhs g) && (fig15 g).valid (rhs g)
 
 end
 

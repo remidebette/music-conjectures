@@ -69,6 +69,8 @@ import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
 import MusicConjectures.ProgressionTwelve
 import MusicConjectures.RohrmeierGrammar
+import MusicConjectures.Rohrmeier2011
+import MusicConjectures.GrammarTree
 import MusicConjectures.HarmonyClock
 import MusicConjectures.FormClock
 import MusicConjectures.EndingsByOrder

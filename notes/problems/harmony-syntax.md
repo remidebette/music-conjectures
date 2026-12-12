@@ -74,14 +74,23 @@ On a clock of `n ≠ 0` notes the instances of his rule schemas are finitely man
 drawn as he draws them, and a valid tree is a derivation (`PTree.derives`). His Figures 4, 6, 8,
 9 (top) and 15 are valid trees, on 12 notes and, written on the chain of fifths, on 19 and 31.
 
-Left out so far: the empty tonic (p. 35), the length features of the form templates, the relaxed
-blues typing, and the 2011 grammar's phrase level and functional regions, which the 2020 grammar
-drops on purpose (p. 28).
+Left out so far: the empty tonic (p. 35), the length features of the form templates and the
+relaxed blues typing.
+
+## Rohrmeier's 2011 grammar (`MusicConjectures/Rohrmeier2011.lean`)
+
+The earlier grammar (Rohrmeier 2011, rules (1)–(28), pp. 39–44) has four levels: phrases, the
+functional regions and Riemannian functions (tonic, dominant and subdominant regions, `t s d` and
+their parallels `tp tcp sp dp`), scale degrees with their applied dominants and diatonic fifths,
+and the surface. It is a Mathlib grammar too, with the same keys and chords, and his Figures 2, 4
+(both analyses) and 5 are valid trees on 12, 19 and 31 notes. Figures 3 and 6 derive one pivot
+chord from two branches, which is not a tree. Both grammars share `GrammarTree.lean`: a grammar
+given by its right sides and its derivation trees.
 
 ## Still to do
 
-- Rohrmeier 2011's levels (phrase, functional regions, scale degrees) as a second grammar, and
-  how its trees map onto the 2020 ones (his Fig. 9 compares the two).
+- How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
+  languages differ (the 2011 grammar has deceptive endings on `tp`).
 - A parser in Lean (CYK on the grammar) that finds all the trees of a chord sequence, proved to
   find exactly the derivations: the trees are what Hearsight would draw.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
