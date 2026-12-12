@@ -20,7 +20,8 @@ The rest of the harmony files moved onto the chain of a generator (`ProgressionC
 * **Loop readings** (`Loops.lean`): where a loop rests, Hearsight's ordered home test.
 
 `formHolds g` gathers the examples of those files on a clock; they hold on 12, 19 and 31 notes
-(`form_twelve`, `form_nineteen`, `form_thirtyOne`).
+(`form_twelve`, `form_nineteen`, `form_thirtyOne`), and on every clock whose generator goes
+round in at least 9 moves (`FormByOrder.lean`).
 -/
 
 namespace ProgressionClock

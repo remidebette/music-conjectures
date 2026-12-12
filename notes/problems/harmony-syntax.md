@@ -128,6 +128,17 @@ Lerdahl's regional distance (`MusicConjectures/LerdahlRegions.lean`), as shortes
 steps (1988, pp. 331–336): on 12 notes it gives 23 of the 24 values of his Fig. 22a, and 28
 rather than the printed 30 for ♯IV (through ♯iv). On 19 and 31 notes the enharmonic regions
 split, matching his two readings of one region on p. 335: ♯i 23 and ♭ii 30.
+The metre-weighted homes hold on every clock (`MusicConjectures/MetreByOrder.lean`,
+`metreHomes_of_order`): for any generator going round in at least 8 moves, the six loops find
+the same homes as on 12 notes. The proof carries every score along the injective map from the
+clock of the generator's order, bounds the keys with no chord on their tonic, reads every order
+from 61 on like 61, and computes orders 8 to 60.
+The 25 form examples (bass, sections, phrase endings, loop readings) hold on every clock too,
+for any generator going round in at least 9 moves (`MusicConjectures/FormByOrder.lean`,
+`form_of_order`). Here every function is read through an additive map from a small clock that
+keeps all the tests between nearby places; keys whose scale holds no chord root score at most 2
+and lose. The small clocks are the clocks of 9 to 45 notes (the chain of the generator), and the
+integers when the generator takes 46 moves or more.
 
 Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre
