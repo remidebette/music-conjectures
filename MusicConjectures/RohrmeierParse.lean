@@ -124,24 +124,20 @@ def qualName : Progression.Quality → String
 
 def chordName (c : Chord n) : String := noteName c.root ++ qualName c.q
 
-/-- A tree as nested brackets: `(X children…)`, a leaf as `X:chord`. -/
-def showTreeWith {S : Type} (name : S → String) : GrammarTree.PTree (Chord n) S → String
-  | .leaf X c => name X ++ ":" ++ chordName c
-  | .unary X t => "(" ++ name X ++ " " ++ showTreeWith name t ++ ")"
-  | .binary X l r => "(" ++ name X ++ " " ++ showTreeWith name l ++ " " ++ showTreeWith name r ++ ")"
-  | .ternary X a b c => "(" ++ name X ++ " " ++ showTreeWith name a ++ " " ++
-      showTreeWith name b ++ " " ++ showTreeWith name c ++ ")"
+/-- A tree as nested brackets: `(X children…)`, a symbol written as a chord as `X:chord`. -/
+partial def showTreeWith {S : Type} (name : S → String) : GrammarTree.PTree (Chord n) S → String
+  | .term c => chordName c
+  | .node X [.term c] => name X ++ ":" ++ chordName c
+  | .node X ts => "(" ++ name X ++ " " ++ " ".intercalate (ts.map (showTreeWith name)) ++ ")"
 
 def showTree : GrammarTree.PTree (Chord n) (Sym n) → String := showTreeWith symName
 
-/-- A tree as JSON, for drawing: `{"sym": …, "chord": …}` for a leaf, `{"sym": …, "children": […]}`
-otherwise. -/
-def treeJsonWith {S : Type} (name : S → String) : GrammarTree.PTree (Chord n) S → String
-  | .leaf X c => "{\"sym\":\"" ++ name X ++ "\",\"chord\":\"" ++ chordName c ++ "\"}"
-  | .unary X t => "{\"sym\":\"" ++ name X ++ "\",\"children\":[" ++ treeJsonWith name t ++ "]}"
-  | .binary X l r => "{\"sym\":\"" ++ name X ++ "\",\"children\":[" ++ treeJsonWith name l ++ "," ++
-      treeJsonWith name r ++ "]}"
-  | .ternary X a b c => "{\"sym\":\"" ++ name X ++ "\",\"children\":[" ++ treeJsonWith name a ++ "," ++
-      treeJsonWith name b ++ "," ++ treeJsonWith name c ++ "]}"
+/-- A tree as JSON, for drawing: `{"sym": …, "chord": …}` for a symbol written as a chord,
+`{"chord": …}` for a bare chord, `{"sym": …, "children": […]}` otherwise. -/
+partial def treeJsonWith {S : Type} (name : S → String) : GrammarTree.PTree (Chord n) S → String
+  | .term c => "{\"chord\":\"" ++ chordName c ++ "\"}"
+  | .node X [.term c] => "{\"sym\":\"" ++ name X ++ "\",\"chord\":\"" ++ chordName c ++ "\"}"
+  | .node X ts => "{\"sym\":\"" ++ name X ++ "\",\"children\":[" ++
+      ",".intercalate (ts.map (treeJsonWith name)) ++ "]}"
 
 end RohrmeierParse

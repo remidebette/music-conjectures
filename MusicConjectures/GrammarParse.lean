@@ -7,9 +7,11 @@ Given a chord sequence, `parse` finds derivation trees for it, bottom up (a char
 manner of Cocke, Younger and Kasami, with the one-for-one rules closed in each cell). Each cell
 keeps, for every symbol it can derive, its `width` smallest trees. Every tree the parser returns is checked
 against the grammar before it is returned, so the parser is **sound**: a returned tree is a
-derivation, and the sequence is in the language (`mem_language_of_mem_parse`). It is not proved
-complete: a cell keeps a bounded number of trees, and the one-for-one rules are followed from the
-smallest tree of each symbol only. Trees are ranked by size (`PTree.size`), so the
+derivation, and the sequence is in the language (`mem_language_of_mem_parse`). It is not
+complete, by design: a cell keeps a bounded number of trees, the one-for-one rules are followed
+from the smallest tree of each symbol only, and only rules whose right side is one, two or three
+symbols (no surface symbol among several) are read. Every reading does exist as a tree
+(`GrammarTree.mem_language_iff`); the parser looks for the smallest ones. Trees are ranked by size (`PTree.size`), so the
 first trees returned are the most economical readings.
 
 The parser reads the grammar through an `Index` built once from a list of all the symbols
@@ -121,7 +123,7 @@ def parse (rhs : S → List (List (Symbol T S))) (idx : Index T S) (width : ℕ)
     (w : List T) : List (PTree T S) :=
   let cells := chart rhs idx width w
   let top := ((cells.getD 0 #[]).getD w.length []).find? (·.1 = s₀)
-  (top.map (·.2)).getD [] |>.filter fun t => t.top = s₀ ∧ t.yield = w ∧ t.valid rhs
+  (top.map (·.2)).getD [] |>.filter fun t => t.sym = .nonterminal s₀ ∧ t.yield = w ∧ t.valid rhs
 
 /-- **The parser is sound**: a tree it returns shows the sequence is in the language. -/
 theorem mem_language_of_mem_parse [Fintype S] (rhs : S → List (List (Symbol T S)))

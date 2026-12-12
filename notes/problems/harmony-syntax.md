@@ -87,6 +87,15 @@ and the surface. It is a Mathlib grammar too, with the same keys and chords, and
 chord from two branches, which is not a tree. Both grammars share `GrammarTree.lean`: a grammar
 given by its right sides and its derivation trees.
 
+The trees are PaperLib's parse trees (`ContextFreeGrammar.ParseTree`, AI-written, the statements
+used read): `PTree` is a PaperLib tree with its proofs taken out, so that it can be computed,
+printed and compared. A valid `PTree` gives a PaperLib tree (`toParseTree`) and every PaperLib tree
+gives a valid `PTree` (`ofParseTree`), so a chord sequence is in the language exactly when it is
+the leaves of a valid `PTree` (`mem_language_iff`). A node has any number of children, so rule
+(28) of 2011, a surface chord repeated, is a tree too. Nothing in Mathlib, PaperLib, Tau Ceti or
+cslib was about harmony; cslib-frontier's proved CYK parser needs Chomsky normal form, which
+these grammars are not in.
+
 ## A parser (`GrammarParse.lean`, `RohrmeierParse.lean`)
 
 A chart parser, bottom up, for any grammar given by its right sides, ranking trees by size; every
@@ -100,8 +109,12 @@ come out as JSON for drawing.
 
 - How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
   languages differ (the 2011 grammar has deceptive endings on `tp`).
-- The parser's completeness: it keeps the smallest few trees per symbol and span, and follows the
-  one-for-one rules from the smallest tree only.
+- The parser looks for the smallest trees and is not complete (it keeps a few trees per symbol
+  and span, follows the one-for-one rules from the smallest tree only, and skips rule (28) of
+  2011). A complete recogniser: put the grammars in Chomsky normal form and use cslib-frontier's
+  CYK, or prove a full chart complete against `mem_language_iff`.
+- Ranking readings by likelihood rather than size: PaperLib's weighted grammars
+  (`ContextFree/Weighted.lean`), with weights learnt from annotated corpora.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
   Granroth-Wilding and Steedman's categorial grammar.
 - How the pile's single reading sits among the grammar's trees.

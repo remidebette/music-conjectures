@@ -240,7 +240,7 @@ surface chord, or rewritten as one symbol or as two (the dependent first, then t
 abbrev PTree (n : ℕ) := GrammarTree.PTree (Chord n) (Sym n)
 
 /-- The chords of a valid tree topped by the tonic of `k` are a piece of the language. -/
-theorem mem_language [NeZero n] (k : Key n) (t : PTree n) (ht : t.top = .deg 0 k)
+theorem mem_language [NeZero n] (k : Key n) (t : PTree n) (ht : t.sym = .nonterminal (.deg 0 k))
     (hv : t.valid (rhs g)) : t.yield ∈ (grammar g k).language :=
   GrammarTree.PTree.mem_language (rhs g) _ t ht hv
 
