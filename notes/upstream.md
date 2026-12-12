@@ -1,0 +1,13 @@
+# What we have sent to other libraries
+
+Issues, comments and pull requests opened under the maintainer's GitHub handle in other Lean
+projects (Mathlib, Tau Ceti, PaperLib, cslib, Left to Solve and others), with their state when last
+checked. Add a row in the same change that sends one; refresh the states when looking again.
+
+Work by others that we only follow (for instance Tau Ceti roadmap PR 3456, or the Left to Solve
+proofs listed in each problem's note) stays in the note of its subject.
+
+| Date | Where | What | Why | State (checked) |
+|---|---|---|---|---|
+| 2026-12-06 | Tau Ceti roadmap, [issue 4459](https://github.com/TauCetiProject/TauCetiRoadmap/issues/4459) | Issue: should leaf exchange and the tree graph of a multigraph be a new layer of an existing roadmap, or a roadmap of its own? | Where to offer our tree-graph results | Open, label `roadmap-feedback`, no reply (2026-12-12) |
+| 2026-12-12 | cslib-frontier, [issue 14813](https://github.com/cslib-community/cslib-frontier/issues/14813#issuecomment-7651564467) | Comment on their issue about name clashes with Tau Ceti: `ContextFreeGrammar.derives_append_iff` is declared by both cslib-frontier and PaperLib, which itself requires cslib-frontier | It kept us from importing cslib-frontier's proved CYK next to PaperLib's parse trees (`MusicConjectures/GrammarCNF.lean`) | Open, no reply yet (2026-12-12) |
