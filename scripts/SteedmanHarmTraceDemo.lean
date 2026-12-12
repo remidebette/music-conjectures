@@ -1,11 +1,13 @@
 import MusicConjectures.Steedman1984
+import MusicConjectures.HarmTrace
 import MusicConjectures.RohrmeierParse
 import MusicConjectures.GrammarViterbi
 
 /-!
 Run with `lake env lean scripts/SteedmanHarmTraceDemo.lean`: on 12 notes, the smallest tree of
 the context-free core of Steedman's 1984 grammar for his examples (1) and (2), and the recogniser
-of the core on his examples (the ones that use rules 3–6 are not in the core).
+of the core on his examples (the ones that use rules 3–6 are not in the core); then the smallest
+tree of HarmTrace's grammar for the chords of the papers' figures, and its recogniser on them.
 -/
 
 open Steedman1984 Steedman1984.Examples RohrmeierParse ProgressionClock
@@ -33,3 +35,39 @@ def runS (name : String) (e : Ex) : IO Unit := do
       ("Fig. 1 (b)", figB)] do
     IO.println s!"Steedman core recognises {name}: {GrammarTree.recognise (coreRhs g) (syms 12)
       (.start (iv g 0) false) (e.chords g)}"
+
+/-! ## HarmTrace -/
+
+def idxH := HarmTrace.index g
+
+def clsName : HarmTrace.Cls → String
+  | .maj => "" | .min => "m" | .dom => "7" | .dim => "0"
+
+def catName : HarmTrace.Cat → String
+  | .piece => "Piece" | .func => "Func" | .ton => "Ton" | .dom => "Dom" | .sub => "Sub"
+
+def hName : HarmTrace.Sym 12 → String
+  | .cat X _ m => catName X ++ (if m then "Min" else "Maj")
+  | .deg _ r c => noteName r ++ clsName c
+  | .rep _ _ => "rep"
+
+def runH (name : String) (t : HarmTrace.PTree 12) (m : Bool) : IO Unit := do
+  let w := t.yield
+  match GrammarTree.best (HarmTrace.rhs g) idxH (fun _ _ => 1) (.cat .piece (iv g 0) m) w with
+  | some (k, t') =>
+    IO.println s!"HarmTrace {name} {w.map chordName}: {k} rules (the figure's tree: {t.size - w.length}), same tree: {decide (t = t')}\n  {showTreeWith hName t'}"
+  | none => IO.println s!"HarmTrace {name}: no tree"
+
+#eval runH "report Fig. 1" (HarmTrace.Examples.report1 g) false
+#eval runH "report Fig. 2" (HarmTrace.Examples.report2 g) false
+#eval runH "ISMIR Fig. 2" (HarmTrace.Examples.ismir2 g) true
+
+def recH (name : String) (t : HarmTrace.PTree 12) (m : Bool) : IO Unit := do
+  let ws : List (String × List (ProgressionClock.Chord 12)) :=
+    [("", t.yield), (" without its last chord", t.yield.dropLast), (" reversed", t.yield.reverse)]
+  for (v, w) in ws do
+    IO.println s!"HarmTrace recognises {name}{v}: {GrammarTree.recognise (HarmTrace.rhs g)
+      (HarmTrace.syms 12) (.cat .piece (iv g 0) m) w}"
+
+#eval recH "report Fig. 1" (HarmTrace.Examples.report1 g) false
+#eval recH "report Fig. 2" (HarmTrace.Examples.report2 g) false

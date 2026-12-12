@@ -80,6 +80,7 @@ import MusicConjectures.RohrmeierWeight
 import MusicConjectures.GrammarViterbi
 import MusicConjectures.GrammarOptimal
 import MusicConjectures.Steedman1984
+import MusicConjectures.HarmTrace
 import MusicConjectures.HarmonyClock
 import MusicConjectures.FormClock
 import MusicConjectures.EndingsByOrder
