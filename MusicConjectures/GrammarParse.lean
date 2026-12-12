@@ -11,7 +11,8 @@ derivation, and the sequence is in the language (`mem_language_of_mem_parse`). I
 complete, by design: a cell keeps a bounded number of trees, the one-for-one rules are followed
 from the smallest tree of each symbol only, and only rules whose right side is one, two or three
 symbols (no surface symbol among several) are read. Every reading does exist as a tree
-(`GrammarTree.mem_language_iff`); the parser looks for the smallest ones. Trees are ranked by size (`PTree.size`), so the
+(`GrammarTree.mem_language_iff`); the parser looks for the smallest ones. Whether a sequence
+is in the language at all is decided, completely, by `GrammarTree.recognise` (`GrammarCNF.lean`). Trees are ranked by size (`PTree.size`), so the
 first trees returned are the most economical readings.
 
 The parser reads the grammar through an `Index` built once from a list of all the symbols

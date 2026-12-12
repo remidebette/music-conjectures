@@ -105,14 +105,26 @@ one he draws (`scripts/RohrmeierParseDemo.lean`). For the 2011 grammar the small
 the scale-degree level, which shows how far its functional and degree levels overlap. The trees
 come out as JSON for drawing.
 
+## A complete recogniser (`GrammarCNF.lean`, `RohrmeierRecognise.lean`)
+
+Any grammar given by its right sides, with no empty right side, is put into Chomsky normal form (a
+new nonterminal is a list of old symbols; one-for-one rules removed through their closure, proved
+exact; long right sides split) and decided by the Cocke–Younger–Kasami table. `recognise_iff`: the
+table accepts a word exactly when it is in the language. For Rohrmeier's two grammars, on every
+note clock: `recognise2020_iff`, `recognise2011_iff`. The table and its proof follow cslib-frontier's
+CYK, which cannot be imported next to PaperLib's parse trees (both declare
+`ContextFreeGrammar.derives_append_iff`). The smallest-tree parser stays for readings; the
+recogniser answers whether a sequence is grammatical at all (`scripts/RohrmeierParseDemo.lean`, on
+12 notes). The 2020 grammar accepts his Figures 4 (right), 6 and 8 and rejects each without its
+final chord, and rejects Figures 6 and 8 reversed (Figure 4 reversed still ends on the tonic and
+is accepted). The 2011 grammar accepts his Figures 2, 4 and 5 but also each without its final
+chord and each reversed: its half-cadence rule `TR → TR DR` and its modulations by `ψ` let almost
+any sequence through, so the ranking of readings matters more there than membership.
+
 ## Still to do
 
 - How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
   languages differ (the 2011 grammar has deceptive endings on `tp`).
-- The parser looks for the smallest trees and is not complete (it keeps a few trees per symbol
-  and span, follows the one-for-one rules from the smallest tree only, and skips rule (28) of
-  2011). A complete recogniser: put the grammars in Chomsky normal form and use cslib-frontier's
-  CYK, or prove a full chart complete against `mem_language_iff`.
 - Ranking readings by likelihood rather than size: PaperLib's weighted grammars
   (`ContextFree/Weighted.lean`), with weights learnt from annotated corpora.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
