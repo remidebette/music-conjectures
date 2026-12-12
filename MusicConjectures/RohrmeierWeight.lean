@@ -1,5 +1,7 @@
 import MusicConjectures.RohrmeierParse
 import MusicConjectures.GrammarWeight
+import MusicConjectures.GrammarOptimal
+import MusicConjectures.RohrmeierRecognise
 
 /-!
 # Costs for Rohrmeier's 2020 grammar
@@ -121,5 +123,17 @@ theorem cost_schemaCost [NeZero n] (w : Schema → ℕ) (k : Key n) (t : PTree n
         (PTree.toParseTree (rhs g) (.deg 0 k) t h) =
       MinTropical.trop ((t.cost (schemaCost g w) : ℕ) : ℕ∞) :=
   weight_toParseTree (rhs g) (.deg 0 k) (schemaCost g w) t h
+
+/-- **The cheapest reading in Rohrmeier's 2020 grammar, certified**: for any costs, a tree that
+`bestCertified` returns for a chord sequence in the key `k` is a tree of the grammar for it, and no
+tree of the grammar for that sequence costs less. -/
+theorem cheapest2020 [NeZero n] (cost : Sym n → List (GSym n) → ℕ) (k : Key n)
+    (w : List (ProgressionClock.Chord n)) {c : ℕ} {t : PTree n}
+    (h : bestCertified (rhs g) (RohrmeierParse.index2020 g) (RohrmeierParse.syms2020 n) cost
+      (.deg 0 k) w = some (c, t)) :
+    (t.sym = .nonterminal (.deg 0 k) ∧ t.yield = w ∧ t.valid (rhs g) = true ∧ t.cost cost = c) ∧
+      ∀ t' : PTree n, t'.valid (rhs g) = true → t'.sym = .nonterminal (.deg 0 k) → t'.yield = w →
+        t.cost cost ≤ t'.cost cost :=
+  bestCertified_optimal RohrmeierParse.mem_syms2020 h
 
 end RohrmeierWeight

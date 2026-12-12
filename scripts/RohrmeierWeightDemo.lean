@@ -6,7 +6,8 @@ Run with `lake env lean scripts/RohrmeierWeightDemo.lean`: finds the cheapest tr
 each of Rohrmeier's 2020 figures on 12 notes with the Viterbi chart (`GrammarViterbi.lean`), under
 three costs: one per rule (the smallest tree, `PTree.cost_one_add_leaves`), the uniform grammar,
 and schema costs fitted on his other figures (the figure itself left out). It prints whether the
-cheapest tree is the one he draws, and the cost of his.
+cheapest tree is the one he draws, and the cost of his. The trees come from `bestCertified`, so each
+is proved the cheapest (`RohrmeierWeight.cheapest2020`).
 -/
 
 open RohrmeierParse RohrmeierGrammar RohrmeierGrammar.Examples RohrmeierWeight GrammarTree
@@ -21,12 +22,12 @@ def figs : List (String × PTree 12 × Key 12) :=
 
 def rank (name : String) (cost : Sym 12 → List (GSym 12) → ℕ) (t : PTree 12) (k : Key 12) :
     IO Unit := do
-  match best (rhs g) idx20 cost (.deg 0 k) t.yield with
+  match bestCertified (rhs g) idx20 (syms2020 12) cost (.deg 0 k) t.yield with
   | some (c, b) =>
     if b = t then IO.println s!"  {name}: his tree is the cheapest (cost {c})"
     else
       IO.println s!"  {name}: cheapest costs {c}, his {t.cost cost}: {showTree b}"
-  | none => IO.println s!"  {name}: no tree"
+  | none => IO.println s!"  {name}: no certified tree"
 
 #eval do
   for (name, t, k) in figs do
