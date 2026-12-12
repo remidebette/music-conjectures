@@ -62,15 +62,62 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 Reused from Mathlib: `Language.IsRegular`, `Language.leftQuotient`,
 `Language.IsRegular.finite_range_leftQuotient`. Rebuilt: nothing.
 
+## Rohrmeier's 2020 grammar in full (`MusicConjectures/RohrmeierGrammar.lean`)
+
+The direction that matters for Hearsight is the context-free one: trees, not automata.
+`RohrmeierGrammar.lean` writes down all the rules of Rohrmeier (2020, §3.1–3.2, rules (1)–(20),
+pp. 16–23) as a Mathlib `ContextFreeGrammar` on every note clock. The symbols are the seven
+degrees of every key, so `V/V` is the fifth degree of the key of `V`, and modulation, tritone
+substitution, the backdoor dominant and borrowing are one-for-one rewrites that change the key.
+On a clock of `n ≠ 0` notes the instances of his rule schemas are finitely many, so his
+"abstract" grammar (p. 16) is an ordinary context-free grammar. `PTree` is a derivation tree
+drawn as he draws them, and a valid tree is a derivation (`PTree.derives`). His Figures 4, 6, 8,
+9 (top) and 15 are valid trees, on 12 notes and, written on the chain of fifths, on 19 and 31.
+
+Left out so far: the empty tonic (p. 35), the length features of the form templates and the
+relaxed blues typing.
+
+## Rohrmeier's 2011 grammar (`MusicConjectures/Rohrmeier2011.lean`)
+
+The earlier grammar (Rohrmeier 2011, rules (1)–(28), pp. 39–44) has four levels: phrases, the
+functional regions and Riemannian functions (tonic, dominant and subdominant regions, `t s d` and
+their parallels `tp tcp sp dp`), scale degrees with their applied dominants and diatonic fifths,
+and the surface. It is a Mathlib grammar too, with the same keys and chords, and his Figures 2, 4
+(both analyses) and 5 are valid trees on 12, 19 and 31 notes. Figures 3 and 6 derive one pivot
+chord from two branches, which is not a tree. Both grammars share `GrammarTree.lean`: a grammar
+given by its right sides and its derivation trees.
+
+The trees are PaperLib's parse trees (`ContextFreeGrammar.ParseTree`, AI-written, the statements
+used read): `PTree` is a PaperLib tree with its proofs taken out, so that it can be computed,
+printed and compared. A valid `PTree` gives a PaperLib tree (`toParseTree`) and every PaperLib tree
+gives a valid `PTree` (`ofParseTree`), so a chord sequence is in the language exactly when it is
+the leaves of a valid `PTree` (`mem_language_iff`). A node has any number of children, so rule
+(28) of 2011, a surface chord repeated, is a tree too. Nothing in Mathlib, PaperLib, Tau Ceti or
+cslib was about harmony; cslib-frontier's proved CYK parser needs Chomsky normal form, which
+these grammars are not in.
+
+## A parser (`GrammarParse.lean`, `RohrmeierParse.lean`)
+
+A chart parser, bottom up, for any grammar given by its right sides, ranking trees by size; every
+tree it returns is checked against the grammar, so it is sound (`mem_language_of_mem_parse`). On
+the chords of Rohrmeier's 2020 Fig. 4 (right) and Fig. 9 (top), the smallest tree it finds is the
+one he draws (`scripts/RohrmeierParseDemo.lean`). For the 2011 grammar the smallest trees stay at
+the scale-degree level, which shows how far its functional and degree levels overlap. The trees
+come out as JSON for drawing.
+
 ## Still to do
 
-- The full rule set (with keys, chord qualities and the diatonic fifth) in Lean: the height
-  argument needs every preparation to go up, which the plagal rule breaks; whole tones may need
-  a potential of their own.
-- The greedy-parse lemma in Lean, and Hearsight's applied-chord finder (`Moves.lean`) as that
-  parse.
-- A literature search for a proof of non-regularity (Steedman 1984, Harasim, Rohrmeier and
-  O'Donnell 2018, Katz and Pesetsky).
+- How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
+  languages differ (the 2011 grammar has deceptive endings on `tp`).
+- The parser looks for the smallest trees and is not complete (it keeps a few trees per symbol
+  and span, follows the one-for-one rules from the smallest tree only, and skips rule (28) of
+  2011). A complete recogniser: put the grammars in Chomsky normal form and use cslib-frontier's
+  CYK, or prove a full chart complete against `mem_language_iff`.
+- Ranking readings by likelihood rather than size: PaperLib's weighted grammars
+  (`ContextFree/Weighted.lean`), with weights learnt from annotated corpora.
+- The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
+  Granroth-Wilding and Steedman's categorial grammar.
+- How the pile's single reading sits among the grammar's trees.
 
 ## Sources
 
