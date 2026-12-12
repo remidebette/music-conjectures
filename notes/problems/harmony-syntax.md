@@ -112,6 +112,22 @@ scales holding an altered tension; on 19 and 31 notes, with his spellings, only 
 Gollin's three-note flip (`MusicConjectures/GollinClock.lean`): the half-diminished seventh on the
 major third of a dominant seventh shares three of its notes on every clock (a major third and a
 minor seventh make two fifths), and it is the only such neighbour on 12, 19, 24, 31 and 53 notes.
+Three jazz moves added to the rules (`MusicConjectures/JazzRules.lean`): passing ♯iv°⁷ → I,
+a dominant waiting for the dominant a half step below, and major seventh chords a major third
+apart. With them the jazz blues and the bird blues close on 12, 19 and 31 notes; Coltrane's
+changes close on 12 notes only, because A♭ → E is a diminished fourth on the chain.
+Half a fifth (`MusicConjectures/NeutralThird.lean`): a neutral third `h` with `2h = g` has the
+order of the fifth or twice it; when twice, the fifths are the even places of its chain. On 24
+notes that is the case (7 steps, order 24): two 12-note chains of fifths, which is why the
+24-note results equal the 12-note ones. On 31 notes the neutral third (9 steps) has the order of
+the fifth. Quarter-tone neighbours of C major and C neutral are listed: P splits in two through
+the neutral triad. Not done here: which intervals generate all 24 steps (Mathlib's
+`ZMod.addOrderOf_coe`), and the neutral-triad PLR facts of Flynn and Rovi (arXiv:2506.17778,
+Lemma 4.5, Lemma 5.6, Thms 5.7–5.8), which are known results for `KnownResults/`.
+Lerdahl's regional distance (`MusicConjectures/LerdahlRegions.lean`), as shortest sums of pivot
+steps (1988, pp. 331–336): on 12 notes it gives 23 of the 24 values of his Fig. 22a, and 28
+rather than the printed 30 for ♯IV (through ♯iv). On 19 and 31 notes the enharmonic regions
+split, matching his two readings of one region on p. 335: ♯i 23 and ♭ii 30.
 
 Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre
