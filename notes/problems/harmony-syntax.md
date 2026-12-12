@@ -62,15 +62,31 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 Reused from Mathlib: `Language.IsRegular`, `Language.leftQuotient`,
 `Language.IsRegular.finite_range_leftQuotient`. Rebuilt: nothing.
 
+## Rohrmeier's 2020 grammar in full (`MusicConjectures/RohrmeierGrammar.lean`)
+
+The direction that matters for Hearsight is the context-free one: trees, not automata.
+`RohrmeierGrammar.lean` writes down all the rules of Rohrmeier (2020, §3.1–3.2, rules (1)–(20),
+pp. 16–23) as a Mathlib `ContextFreeGrammar` on every note clock. The symbols are the seven
+degrees of every key, so `V/V` is the fifth degree of the key of `V`, and modulation, tritone
+substitution, the backdoor dominant and borrowing are one-for-one rewrites that change the key.
+On a clock of `n ≠ 0` notes the instances of his rule schemas are finitely many, so his
+"abstract" grammar (p. 16) is an ordinary context-free grammar. `PTree` is a derivation tree
+drawn as he draws them, and a valid tree is a derivation (`PTree.derives`). His Figures 4, 6, 8,
+9 (top) and 15 are valid trees, on 12 notes and, written on the chain of fifths, on 19 and 31.
+
+Left out so far: the empty tonic (p. 35), the length features of the form templates, the relaxed
+blues typing, and the 2011 grammar's phrase level and functional regions, which the 2020 grammar
+drops on purpose (p. 28).
+
 ## Still to do
 
-- The full rule set (with keys, chord qualities and the diatonic fifth) in Lean: the height
-  argument needs every preparation to go up, which the plagal rule breaks; whole tones may need
-  a potential of their own.
-- The greedy-parse lemma in Lean, and Hearsight's applied-chord finder (`Moves.lean`) as that
-  parse.
-- A literature search for a proof of non-regularity (Steedman 1984, Harasim, Rohrmeier and
-  O'Donnell 2018, Katz and Pesetsky).
+- Rohrmeier 2011's levels (phrase, functional regions, scale degrees) as a second grammar, and
+  how its trees map onto the 2020 ones (his Fig. 9 compares the two).
+- A parser in Lean (CYK on the grammar) that finds all the trees of a chord sequence, proved to
+  find exactly the derivations: the trees are what Hearsight would draw.
+- The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
+  Granroth-Wilding and Steedman's categorial grammar.
+- How the pile's single reading sits among the grammar's trees.
 
 ## Sources
 
