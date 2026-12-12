@@ -45,9 +45,12 @@ def VCell.closeUnary (idx : Index T S) (cost : S → List (Symbol T S) → ℕ) 
     if changed then VCell.closeUnary idx cost fuel c' else c
 
 /-- **The Viterbi chart**: `cells[i][j]` holds, for each symbol, the cheapest tree found over the
-symbols `i, …, j - 1`. -/
+symbols `i, …, j - 1`. Only the spans `(i, j)` of length two or more with `allowed i j` are
+filled: by default all of them; given the spans of a bracketing, the chart finds trees with those
+brackets only. -/
 def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
-    (cost : S → List (Symbol T S) → ℕ) (w : List T) : Array (Array (VCell T S)) := Id.run do
+    (cost : S → List (Symbol T S) → ℕ) (w : List T) (allowed : ℕ → ℕ → Bool := fun _ _ => true) :
+    Array (Array (VCell T S)) := Id.run do
   let L := w.length
   let n := idx.un.size
   let empty : VCell T S := Array.replicate n none
@@ -62,6 +65,7 @@ def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
   for len in [2:L + 1] do
     for i in [0:L + 1 - len] do
       let j := i + len
+      if !allowed i j then continue
       let mut c := empty
       for k in [i + 1:j] do
         let left := (cells.getD i #[]).getD k empty
@@ -92,8 +96,9 @@ def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
 /-- **The cheapest tree** of `w` with top `s₀` that the Viterbi chart finds, with its cost,
 checked against the grammar. -/
 def best (rhs : S → List (List (Symbol T S))) (idx : Index T S)
-    (cost : S → List (Symbol T S) → ℕ) (s₀ : S) (w : List T) : Option (ℕ × PTree T S) :=
-  let cells := viterbi rhs idx cost w
+    (cost : S → List (Symbol T S) → ℕ) (s₀ : S) (w : List T)
+    (allowed : ℕ → ℕ → Bool := fun _ _ => true) : Option (ℕ × PTree T S) :=
+  let cells := viterbi rhs idx cost w allowed
   match ((cells.getD 0 #[]).getD w.length #[]).getD (idx.code s₀) none with
   | some (X, k, t) =>
     if X = s₀ ∧ t.sym = .nonterminal s₀ ∧ t.yield = w ∧ t.valid rhs = true then some (k, t)
@@ -103,7 +108,8 @@ def best (rhs : S → List (List (Symbol T S))) (idx : Index T S)
 /-- **The Viterbi parser is sound**: a tree it returns shows the sequence is in the language. -/
 theorem mem_language_of_best [Fintype S] (rhs : S → List (List (Symbol T S)))
     (idx : Index T S) (cost : S → List (Symbol T S) → ℕ) (s₀ : S) (w : List T)
-    {k : ℕ} {t : PTree T S} (ht : best rhs idx cost s₀ w = some (k, t)) :
+    (allowed : ℕ → ℕ → Bool) {k : ℕ} {t : PTree T S}
+    (ht : best rhs idx cost s₀ w allowed = some (k, t)) :
     w ∈ (grammarOf rhs s₀).language := by
   unfold best at ht
   simp only at ht
