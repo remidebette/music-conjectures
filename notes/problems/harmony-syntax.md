@@ -154,11 +154,40 @@ too few to fit costs; the point is the machinery. Learning them needs a corpus o
 Harmony Treebank (Harasim, Finkensiep, Ericson, O'Donnell and Rohrmeier, ISMIR 2020) holds such
 analyses; only schema counts drawn from it, not its pieces, would go into this repository.
 
+## Against the Jazz Harmony Treebank (`scripts/TreebankEval.lean`)
+
+The treebank (Harasim, Finkensiep, Ericson, O'Donnell and Rohrmeier, ISMIR 2020; CC BY-NC-SA 4.0)
+holds 150 expert tree analyses of jazz chord sequences. It is not in this repository:
+`scripts/jht_convert.py` turns it into numbered lines (no titles) outside it, and the Lean script
+prints totals only. Chord forms map to our qualities; 127 of 4049 chords are approximated (`m6`,
+`m^7` as minor). Five folds: the tunes numbered `f` mod 5 are tested, the others train. On 12 notes,
+with the tune's key:
+
+- **in the language**: 140 of 150 tunes have a tree in Rohrmeier's 2020 grammar;
+- **coverage**: 106 of 150 have a tree with exactly the experts' brackets (the Viterbi chart
+  restricted to their spans). The other 44 use a step the grammar lacks;
+- **span precision** of the cheapest tree (share of its inner spans that are the experts'), over the
+  3623 spans of the 150 tests:
+
+| Costs | spans right |
+|---|---|
+| one per rule (smallest tree) | 38.0% |
+| uniform grammar | 38.5% |
+| schema costs over all symbols, fitted on the training folds | 46.3% |
+| schema costs per class of symbol (degree and mode), fitted likewise | 47.0% |
+
+Training uses, for each training tune that fits the experts' brackets, the cheapest such tree under
+the uniform grammar, and counts its schemas. For comparison only (other data, other test set):
+Harasim, Rohrmeier and O'Donnell (ISMIR 2018, §6.2, p. 157) report 36.3% under a uniform prior and
+45.95% after training their key-independent model on iRealPro sequences, tested on 13 hand-annotated
+tunes.
+
 ## Still to do
 
 - How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
   languages differ (the 2011 grammar has deceptive endings on `tp`).
-- Learning the schema costs from the Jazz Harmony Treebank, per symbol as Harasim et al. do.
+- Which steps the 44 treebank analyses outside the 2020 grammar need, and whether they are rules
+  Rohrmeier gives elsewhere.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
   Granroth-Wilding and Steedman's categorial grammar.
 - How the pile's single reading sits among the grammar's trees.
