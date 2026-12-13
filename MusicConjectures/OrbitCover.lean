@@ -19,9 +19,8 @@ as P). The statements are written here in our own words.
 `Finset.differenceSetDevelopment` (`PaperLib/Combinatorics/BlockDesign/DifferenceSet.lean`;
 PaperLib is AI-written and only agent-reviewed, the definition was read): `orbitCover_eq`.
 A translate is Mathlib's pointwise `i +ᵥ A` (`translate_eq_vadd`). The nonempty faces below are
-by definition those of PaperLib's `AbstractSimplicialComplex.nerve` of the family of translates
-(`PaperLib/AlgebraicTopology/SimplicialComplex/MetricComplex.lean`); that module is not imported
-here, so the link is not stated in Lean yet.
+those of PaperLib's `AbstractSimplicialComplex.nerve` of the family of translates
+(`OrbitCover.mem_nerve_iff_isFace` in `OrbitCoverLibrary.lean`, with the other links to libraries).
 
 **Morphisms (P, Definition 4.2, p. 27).** A group homomorphism `h` of the degrees is a morphism
 from the cover of `A` to the cover of `B` when it sends every translate of `A` into some translate

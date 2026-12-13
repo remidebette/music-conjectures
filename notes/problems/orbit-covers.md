@@ -25,6 +25,29 @@ triads. Its **nerve** records which chords share a degree.
 | Mode morphisms `j ↦ (m / gcd n m) j` form a category | P Def. 2.2, p. 10 | `ModeMorphism.modeHom_comp_ne` | false: 2 → 4 → 2 |
 | The pairs a region may expand to | P formula (42), p. 85 | `FunctionalExpansion.rule4_notMem_printed`, `rohrmeier_mem_repaired` | formula repaired |
 
+## One frame, and the modules that are its special cases
+
+The frame: a chord type `A` on the degrees `ZMod d`, its orbit cover, a scale `σ : ZMod d → ZMod N`
+onto a note clock, and the vocabulary of the key on the note `t` (`OrbitCover.keyChords`). The
+earlier modules stay as they are, since each computes in the form that suits its use; the bridge
+says how to read a statement about the frame in each of them.
+
+| Module | What it has | Its place in the frame | Bridge |
+|---|---|---|---|
+| `Modulation.lean` | triads two keys share, as root and quality on 12 notes | `pivotChords major12 tertian` | `card_pivotChords_twelve_eq_pivots` |
+| `Pivots.lean` | the same on the chain of fifths, shapes `{0,1,4}`, `{0,3,4}`, `{0,3,6}`, on 12, 19, 31 notes and on the chain without end | `pivotChords` with keys counted by fifths; degree order and chain order differ by the unit 4 | `card_pivotChords_twelve_eq_shared`, `…_nineteen_…`, `…_thirtyOne_…`, `tertian_eq_image_chain` |
+| `Modes.lean` | the seven modes as rotations of one scale, with their triads | a mode moves the tonic, not the cover | `orbitCover_translate`, `keyChords_relative` |
+| `KnownResults/…/ChordDuality.lean`, `NeoRiemannian.lean` | exactly one transposition between two chords of a kind | a primitive cover has `n` different chords | `card_orbitCover_of_coprime`, `translate_injective_of_coprime`, `exists_unique_translate_tertian` |
+| `KnownResults/…/ZModPeriodicSet.lean`, `GoodClocks.lean`, the canon files | a set equal to its own translate, by Fourier transform | the covers that are not primitive | `translate_eq_self_iff_dft`, `translate_eq_vadd` |
+| `KnownResults/…/IntervalVector.lean` | interval content of a set | the edges of the nerve | `isFace_pair_iff_intervalClassCount` |
+| PaperLib `nerve` | nerve of a family of sets | the nerve of the cover | `mem_nerve_iff_isFace` |
+| PaperLib `differenceSetDevelopment`, multipliers | development of a set in a group | the cover; affine maps of a chord onto itself | `orbitCover_eq`, `Finset.IsDifferenceSetMultiplier.affineEquiv_self` |
+| `Rohrmeier2011.lean` (`fnDegs`) | which degrees carry tonic, subdominant, dominant function | a function assignment on the cover (P Def. 5.6) | not written; that module belongs to the grammar work |
+
+Not tied yet: PaperLib's necklaces (a chord type up to translation is a binary necklace; its words
+are indexed by `Fin n`, ours by `ZMod n`), and the neutral scale on 24 notes (`NeutralThird.lean`)
+as a one-step deformation.
+
 ## The converse of the nerve theorem
 
 The faces of the nerve are the sets of chords inside a translate of `-A`
