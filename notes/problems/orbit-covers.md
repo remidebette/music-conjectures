@@ -50,6 +50,17 @@ number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic ne
 `k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
 indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
 
+## The category of chords
+
+`MusicConjectures/CoverCategory.lean` (P, Definition 5.2 and Proposition 5.3, p. 44). The category
+with chords as objects and affine maps sending one chord into another as morphisms; isomorphic
+objects are the affinely equivalent chords (`nonempty_iso_iff_affineEquiv`). P's Proposition 5.3,
+that a morphism induces a well-defined bijection between the chords of the two covers, fails as
+printed when a chord has a period (`not_wellDefined_four`, `not_injective_four`); it holds for
+primitive covers (`Chord.Hom.translate_eq_of_translate_eq`, `Chord.Hom.translate_injective`). Not
+done: the functor to the group of affine maps and the fibred structure, with PaperLib's
+`Functor.IsOpfibered`.
+
 ## Cadential sets
 
 `MusicConjectures/CadentialSets.lean` (P, Definition 5.3, p. 51; Proposition 5.4, p. 52; Example
