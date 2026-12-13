@@ -255,8 +255,8 @@ between specifications, footnote 3's exception and the error correction.
   Steedman later writes that the context-sensitive look of these rules is only apparent and that
   strongly equivalent context-free rules exist, and replaces the grammar by a categorial one (M.
   Steedman, "The blues and the abstract truth: music and mental models", draft of 5 November 1999,
-  pp. 3 and 11; the chapter appeared in A. Garnham and J. Oakhill (eds.), *Mental Models in
-  Cognitive Science*, 1996). To do: state his context-free version in our frame and prove or test
+  pp. 3 and 11; announced there for A. Garnham and J. Oakhill (eds.), *Mental Models in Cognitive
+  Science*, Erlbaum). To do: state his context-free version in our frame and prove or test
   that it gives the same sequences as the rewriting system.
 - Steedman 1984 with timed chords (bar lines in the input), and the rest of Coker's corpus (his
   Fig. 1), including the derivations that need enharmonic changes.
