@@ -96,7 +96,10 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
 
 ## Open here
 
-- Whether the converse holds for chords with `gcd n k = 1` on 12 and 24 notes.
+- The converse on 24 notes fails for a primitive cover: `nerveIso_twentyFour`,
+  `not_affineEquiv_twentyFour` (chords of 5 notes; a search finds 9 such pairs among the 294 affine
+  classes of 5-note chords). On 12 notes a search over chords of 3 to 7 notes finds no
+  counterexample; that is computed, not proved in Lean. Chords of 7 notes on 24 were not searched.
 - Betti numbers of the two nerves on 7 degrees (one loop, eight loops) with PaperLib's
   `AbstractSimplicialComplex.bettiNumber`.
 - The nerve of the 24 major and minor triads against the Tonnetz, through PaperLib's Dowker

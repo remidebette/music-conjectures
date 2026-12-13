@@ -51,6 +51,9 @@ cover of `A` when the translates `A + i`, `i ∈ s`, share a degree (`IsFace`). 
   of S, Corollary 4.1, p. 14, and of P, Theorem 4.1, p. 32).
 * `nerveIso_iff_affineEquiv_seven` : for triads on 7 degrees the converse holds too, through
   `NerveIso.faceCount_eq` (isomorphic nerves have the same face counts) and the number of edges.
+* `nerveIso_twentyFour`, `not_affineEquiv_twentyFour` : the converse also fails on 24 notes, for
+  two chords of five notes, a size coprime to 24 (`nerveIso_of_blocks` gives the isomorphism from
+  the translates).
 * `nerveIso_eight`, `not_affineEquiv_eight` : the converse fails on 8 degrees for the chords
   `{0, 1, 2, 5}` and `{0, 1, 3, 4}`, whose covers are not primitive (`gcd 8 4 ≠ 1`). The counter
   example was found by computer search here.
@@ -359,5 +362,46 @@ With `nerveIso_eight`: isomorphic nerves do not force affinely equivalent chords
 Corollary 4.1 and P, Theorem 4.1 need a hypothesis (here `gcd 8 4 ≠ 1`: the cover is not
 primitive in the sense of S, Definition 3.2). -/
 theorem not_affineEquiv_eight : ¬ AffineEquiv eightA eightB := by decide +kernel
+
+/-! ### The converse fails on 24 notes for a primitive cover -/
+
+omit [NeZero n] in
+/-- A renaming of the chords that sends the sets `x - A` onto the sets `y - B` is an isomorphism
+of the nerves. -/
+theorem nerveIso_of_blocks {A B : Finset (ZMod n)} (e : Equiv.Perm (ZMod n))
+    (h : ∀ x, ∃ y, (A.image (x - ·)).map e.toEmbedding = B.image (y - ·))
+    (h' : ∀ y, ∃ x, (A.image (x - ·)).map e.toEmbedding = B.image (y - ·)) : NerveIso A B := by
+  refine ⟨e, fun s => ?_⟩
+  rw [isFace_iff_subset, isFace_iff_subset]
+  constructor
+  · rintro ⟨x, hx⟩
+    obtain ⟨y, hy⟩ := h x
+    exact ⟨y, hy ▸ map_subset_map.mpr hx⟩
+  · rintro ⟨y, hy⟩
+    obtain ⟨x, hx⟩ := h' y
+    exact ⟨x, map_subset_map.mp (hx ▸ hy)⟩
+
+/-- A chord of five notes on 24. -/
+def quintA : Finset (ZMod 24) := {0, 11, 18, 22, 23}
+
+/-- Another chord of five notes on 24. -/
+def quintB : Finset (ZMod 24) := {0, 12, 17, 19, 23}
+
+/-- The renaming `x ↦ -x` on the even indices and `x ↦ 6 - x` on the odd ones. -/
+def twentyFourPerm : Equiv.Perm (ZMod 24) :=
+  { toFun := fun i => if i.val % 2 = 1 then 6 - i else -i
+    invFun := fun i => if i.val % 2 = 1 then 6 - i else -i
+    left_inv := by decide
+    right_inv := by decide }
+
+/-- The nerves of the covers of `quintA` and `quintB` on 24 notes are isomorphic. -/
+theorem nerveIso_twentyFour : NerveIso quintA quintB :=
+  nerveIso_of_blocks twentyFourPerm (by decide +kernel) (by decide +kernel)
+
+/-- No affine map with invertible slope sends `quintA` onto `quintB`. With
+`nerveIso_twentyFour`: on 24 notes the converse of S, Corollary 4.1 fails even for a primitive
+cover (5 is coprime to 24). Since 24 shares a factor with `φ(24) = 8`, this agrees with Pálfy's
+Theorem A. -/
+theorem not_affineEquiv_twentyFour : ¬ AffineEquiv quintA quintB := by decide +kernel
 
 end OrbitCover
