@@ -43,6 +43,8 @@ gives the grid its group structure, the facts Hearsight's metre code relies on, 
 * `hearsight_strength`: Hearsight's `Heard.strength` (0 off the bar line, then 3, 1, 2, 1 on the
   bars of a four-bar group) is this strength with the phrase grouped `[2, 2]`, on every metre.
 * `arrivals_transpose`: transposing the chords and the key together keeps the arrivals.
+* `arrivalsFrom_rotate`: starting the loop on another chord, the chords staying on their beats,
+  keeps the arrivals on the same places of the cycle.
 * `cadence_bar_four`, `arrival_not_mass`: in vi–IV–V–I the arrival of I falls on the downbeat
   of bar 4, the bar level but not the 2-bar level, so a threshold above the bar line misses it;
   in vi–IV–I–V both C major (IV–I, bar 3) and A minor (♭VII–i, bar 1) have an arrival.
@@ -312,14 +314,24 @@ def leadsTo (g : ZMod n) (k : Key n) (c : Chord n) : Bool :=
   c == ⟨k.tonic + iv g 1, .maj⟩ || c == ⟨k.tonic + iv g (-1), .maj⟩ ||
     c == ⟨k.tonic + iv g (-1), .min⟩ || c == ⟨k.tonic + iv g (-2), .maj⟩
 
-/-- The arrivals of the home `k` among chords `cs` of durations `ds`: the onsets (in beats from
-the start) where the tonic triad of `k` starts, on level `j` or above, right after a chord that
-`leadsTo` it. The chords are read round: the first follows the last. -/
+/-- Whether the chord `x.1.1`, after `x.1.2`, at onset `x.2`, is an arrival of the home `k` on
+level `j` or above; if so its onset. -/
+def arrivalAt (g : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n) (x : (Chord n × Chord n) × ℕ) :
+    Option ℕ :=
+  if x.1.1 == k.tonicChord && leadsTo g k x.1.2 && decide (j ≤ strength fs x.2)
+    then some x.2 else none
+
+/-- The arrivals of the home `k` among chords `cs` of durations `ds`, the first chord starting on
+beat `s`: the onsets where the tonic triad of `k` starts, on level `j` or above, right after a
+chord that `leadsTo` it. The chords are read round: the first follows the last. -/
+def arrivalsFrom (g : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n) (s : ℕ) (cs : List (Chord n))
+    (ds : List ℕ) : List ℕ :=
+  ((cs.zip (cs.rotate (cs.length - 1))).zip (onsets s ds)).filterMap (arrivalAt g fs j k)
+
+/-- The arrivals from the start of the cycle (`arrivalsFrom` at beat 0). -/
 def arrivalsOf (g : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n) (cs : List (Chord n))
     (ds : List ℕ) : List ℕ :=
-  ((cs.zip (cs.rotate (cs.length - 1))).zip (onsets 0 ds)).filterMap
-    fun x => if x.1.1 == k.tonicChord && leadsTo g k x.1.2 && decide (j ≤ strength fs x.2)
-      then some x.2 else none
+  arrivalsFrom g fs j k 0 cs ds
 
 /-- The **arrivals** of the home `k` in a loop of chords with durations, on the metre `fs`
 (`arrivalsOf`). -/
@@ -346,11 +358,11 @@ theorem tonicChord_transpose (t : ZMod n) (k : Key n) :
 theorem arrivalsOf_transpose (g t : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n)
     (cs : List (Chord n)) (ds : List ℕ) :
     arrivalsOf g fs j (k.transpose t) (cs.map (Chord.transpose t)) ds = arrivalsOf g fs j k cs ds := by
-  simp only [arrivalsOf, List.length_map, ← List.map_rotate]
+  simp only [arrivalsOf, arrivalsFrom, List.length_map, ← List.map_rotate]
   rw [List.zip_map, List.zip_map_left, List.filterMap_map]
   congr 1
   funext x
-  simp only [Function.comp_def, Prod.map, id, tonicChord_transpose, transpose_beq,
+  simp only [arrivalAt, Function.comp_def, Prod.map, id, tonicChord_transpose, transpose_beq,
     leadsTo_transpose]
 
 /-- **Pitch does not move the arrivals**: transposing the chords and the key together on the
@@ -365,6 +377,80 @@ theorem arrivals_transpose (g t : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n)
   have h2 : (loop.map fun p => (p.1.transpose t, p.2)).map Prod.snd = loop.map Prod.snd := by
     simp [List.map_map, Function.comp_def]
   rw [arrivals, h1, h2, arrivalsOf_transpose, arrivals]
+
+/-! ## Starting the loop on another chord -/
+
+/-- The strength depends only on the place in the cycle. -/
+theorem strength_mod_prod (fs : List ℕ) (t : ℕ) : strength fs (t % fs.prod) = strength fs t := by
+  apply eq_of_le_iff
+  intro k
+  simp only [le_strength_iff]
+  constructor <;> rintro ⟨hk, hd⟩ <;> refine ⟨hk, ?_⟩
+  · exact (Nat.dvd_mod_iff (span_dvd_prod fs k)).1 hd
+  · exact (Nat.dvd_mod_iff (span_dvd_prod fs k)).2 hd
+
+theorem onsets_append (s : ℕ) (ds : List ℕ) (d : ℕ) :
+    onsets s (ds ++ [d]) = onsets s ds ++ [s + ds.sum] := by
+  induction ds generalizing s with
+  | nil => simp [onsets]
+  | cons e ds ih => simp [onsets, ih, Nat.add_assoc]
+
+theorem length_onsets (s : ℕ) (ds : List ℕ) : (onsets s ds).length = ds.length := by
+  induction ds generalizing s with
+  | nil => rfl
+  | cons e ds ih => simp [onsets, ih]
+
+/-- **Starting the loop on another chord.** Take the first chord of a loop (`c`, lasting `d`) and
+play it last, the others starting `d` beats later as before. When the loop fills whole cycles
+of the metre, it has the same arrivals, on the same places of the cycle (onsets taken in the
+cycle, in another order). So the arrival test reads where the chords sit in the metre, not
+which chord is written first. -/
+theorem arrivalsFrom_rotate (g : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n) (s : ℕ)
+    (c : Chord n) (cs : List (Chord n)) (d : ℕ) (ds : List ℕ) (hlen : cs.length = ds.length)
+    (hT : fs.prod ∣ d + ds.sum) :
+    ((arrivalsFrom g fs j k (s + d) (cs ++ [c]) (ds ++ [d])).map (· % fs.prod)).Perm
+      ((arrivalsFrom g fs j k s (c :: cs) (d :: ds)).map (· % fs.prod)) := by
+  set P := fs.prod
+  -- the arrival test, read in the cycle
+  let red : (Chord n × Chord n) × ℕ → (Chord n × Chord n) × ℕ := fun x => (x.1, x.2 % P)
+  let F : (Chord n × Chord n) × ℕ → Option ℕ := fun x => (arrivalAt g fs j k x).map (· % P)
+  have hF : ∀ x, (arrivalAt g fs j k x).map (· % P) = F (red x) := by
+    rintro ⟨y, t⟩
+    have h : strength fs (t % P) = strength fs t := strength_mod_prod fs t
+    simp only [F, red, arrivalAt, h]
+    split_ifs <;> simp
+  have hmap : ∀ l : List ((Chord n × Chord n) × ℕ),
+      (l.filterMap (arrivalAt g fs j k)).map (· % P) = (l.map red).filterMap F := by
+    intro l
+    rw [List.map_filterMap, List.filterMap_map]
+    congr 1
+    funext x
+    exact hF x
+  -- the chord before each chord
+  obtain ⟨q, qs, hq⟩ : ∃ q qs, (c :: cs).rotate cs.length = q :: qs :=
+    List.exists_cons_of_ne_nil (by simp)
+  have hqs : qs ++ [q] = c :: cs := by
+    have := congrArg (List.rotate · 1) hq
+    simp only [List.rotate_rotate] at this
+    rw [show cs.length + 1 = (c :: cs).length by simp, List.rotate_length] at this
+    rw [this, List.rotate_cons_succ, List.rotate_zero]
+  have hlq : qs.length = cs.length := by
+    have := congrArg List.length hqs
+    simp at this
+    omega
+  have hprev : (cs ++ [c]).rotate ((cs ++ [c]).length - 1) = c :: cs := by
+    simp [List.rotate_append_length_eq]
+  unfold arrivalsFrom
+  rw [hprev.trans hqs.symm, hmap, hmap, List.zip_append (by simp [hlq]), onsets_append,
+    List.zip_append (by simp [List.length_zip, hlq, hlen, length_onsets])]
+  simp only [List.length_cons, Nat.add_sub_cancel, hq, onsets, List.zip_cons_cons,
+    List.map_append, List.map_cons, List.map_nil]
+  have hs : (s + d + ds.sum) % P = s % P := by
+    rw [Nat.add_assoc, Nat.add_mod, Nat.mod_eq_zero_of_dvd hT, Nat.add_zero, Nat.mod_mod]
+  simp only [red, hs]
+  have := (List.rotate_perm ((((cs.zip qs).zip (onsets (s + d) ds)).map red).cons
+    ((c, q), s % P)) 1).filterMap F
+  simpa [List.rotate_cons_succ, red] using this
 
 section Examples
 
