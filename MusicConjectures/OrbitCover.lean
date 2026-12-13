@@ -68,6 +68,7 @@ covers, and on 8 it fails. No Lean library has Pálfy's theorem.
 namespace OrbitCover
 
 open Finset
+open scoped Pointwise
 
 variable {n : ℕ} [NeZero n]
 
