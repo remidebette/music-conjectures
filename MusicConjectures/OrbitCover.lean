@@ -41,6 +41,8 @@ cover of `A` when the translates `A + i`, `i ∈ s`, share a degree (`IsFace`). 
 * `isMorphism_zero`, `not_affineInto_of_isMorphism` : Definition 4.2 allows every homomorphism,
   and then the "only if" of Theorem 5.1 fails: the zero map is always a morphism, also between
   the two kinds of triads on 7 degrees that no affine map relates.
+* `tertian_eq_image_chain` : the tertian triad in degree order is the shape `{0, 1, 4}` of
+  `Pivots.lean` in chain-of-fifths order, through the unit 4.
 * `card_translationClasses_seven` : S, Theorem 3.1 (p. 10): five kinds of triad on 7 degrees up
   to translation.
 * `card_affineClasses_seven` : S, Theorem 4.1 (p. 14): two kinds up to affine maps.
@@ -172,6 +174,12 @@ def tertian : Finset (ZMod 7) := {0, 2, 4}
 
 /-- The cluster of three degrees `{0, 1, 3}` on 7 degrees, a triad of the other affine kind. -/
 def cluster : Finset (ZMod 7) := {0, 1, 3}
+
+/-- The tertian triad read along the chain of fifths. On 7 degrees a fifth is 4 degrees up, so
+the place `p` of the chain is the degree `4 p`, and root, third, fifth are the places 0, 4, 1:
+the shape `{0, 1, 4}` of a major triad in `Pivots.lean`. -/
+theorem tertian_eq_image_chain : tertian = ({0, 1, 4} : Finset (ZMod 7)).image (4 * ·) := by
+  decide
 
 /-- With every homomorphism allowed, as in P, Definition 4.2, the "only if" of P, Theorem 5.1
 fails: the zero map is a morphism from the cover of the cluster to the cover of the tertian
