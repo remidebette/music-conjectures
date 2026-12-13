@@ -18,6 +18,10 @@ as P). The statements are written here in our own words.
 **What is already in a library.** The orbit cover is PaperLib's
 `Finset.differenceSetDevelopment` (`PaperLib/Combinatorics/BlockDesign/DifferenceSet.lean`;
 PaperLib is AI-written and only agent-reviewed, the definition was read): `orbitCover_eq`.
+A translate is Mathlib's pointwise `i +ᵥ A` (`translate_eq_vadd`). The nonempty faces below are
+by definition those of PaperLib's `AbstractSimplicialComplex.nerve` of the family of translates
+(`PaperLib/AlgebraicTopology/SimplicialComplex/MetricComplex.lean`); that module is not imported
+here, so the link is not stated in Lean yet.
 
 **Morphisms (P, Definition 4.2, p. 27).** A group homomorphism `h` of the degrees is a morphism
 from the cover of `A` to the cover of `B` when it sends every translate of `A` into some translate
@@ -77,6 +81,13 @@ omit [NeZero n] in
   constructor
   · rintro ⟨a, ha, rfl⟩; simpa using ha
   · intro h; exact ⟨x - i, h, by ring⟩
+
+omit [NeZero n] in
+/-- A translate is Mathlib's pointwise translate of a finite set. -/
+theorem translate_eq_vadd (i : ZMod n) (A : Finset (ZMod n)) : translate i A = i +ᵥ A := by
+  ext x
+  simp only [translate, mem_image, Finset.mem_vadd_finset, vadd_eq_add]
+  constructor <;> rintro ⟨a, ha, rfl⟩ <;> exact ⟨a, ha, add_comm _ _⟩
 
 /-- The orbit cover of a chord: the family of its translates (S, Definition 3.1; P,
 Definition 4.1, p. 27). -/
