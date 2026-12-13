@@ -4,7 +4,11 @@ The treebank (Harasim, Finkensiep, Ericson, O'Donnell and Rohrmeier, "The Jazz H
 ISMIR 2020; https://github.com/DCMLab/JazzHarmonyTreebank, CC BY-NC-SA 4.0) is not in this
 repository. Run with the path of its `treebank.json` and of the output file, both outside it:
 
-    python scripts/jht_convert.py <treebank.json> <out.txt>
+    python scripts/jht_convert.py <treebank.json> <out.txt> [--key-from-head]
+
+With `--key-from-head` the key of a tune is read from the chord that heads the experts' tree (its
+root, minor when the chord is minor) and not from the tune's `key` field: in a few tunes the two
+differ, and the grammar's start symbol must be the tonic the tree is about.
 
 Each analysed tune gives one line, numbered by its place in the file and without its title:
 
@@ -56,10 +60,11 @@ def spans(tree, start=0):
     return leaves, out
 
 
-def main(src, dst):
+def main(src, dst, from_head=False):
     data = json.load(open(src, encoding="utf-8"))
     forms = Counter()
     lines = []
+    moved = 0
     for i, tune in enumerate(data):
         if "trees" not in tune:
             continue
@@ -67,6 +72,12 @@ def main(src, dst):
         key = tune["key"]
         tonic = pitch(key[0].upper() + key[1:])
         minor = 1 if key[0].islower() else 0
+        if from_head:
+            head_pc, head_form = chord(tune["trees"][0]["complete_constituent_tree"]["label"])
+            head_minor = 1 if head_form.startswith("m") else 0
+            if (head_pc, head_minor) != (tonic, minor):
+                moved += 1
+            tonic, minor = head_pc, head_minor
         cs = []
         for lab in leaves:
             pc, form = chord(lab)
@@ -78,7 +89,9 @@ def main(src, dst):
     approx = sum(n for f_, n in forms.items() if f_ in APPROX)
     print(f"{len(lines)} trees, {sum(forms.values())} chords, {approx} with an approximated form:",
           dict(forms.most_common()))
+    if from_head:
+        print(f"{moved} tunes whose tree is not headed by the tonic of their key field")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], "--key-from-head" in sys.argv[3:])

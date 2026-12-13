@@ -1,6 +1,7 @@
 import MusicConjectures.RohrmeierWeight
 import MusicConjectures.GrammarViterbi
 import MusicConjectures.GrammarOptimal
+import MusicConjectures.RohrmeierExtension
 
 /-!
 # Rohrmeier's 2020 grammar against the Jazz Harmony Treebank
@@ -8,7 +9,8 @@ import MusicConjectures.GrammarOptimal
 Reads the lines written by `scripts/jht_convert.py` (the treebank itself stays outside this
 repository) from the file named by the environment variable `JHT_LINES`, and prints totals only:
 no tune is named. `JHT_FOLD` (0–4) picks the tunes tested, those whose number is `JHT_FOLD` mod 5;
-the others train.
+the others train. `JHT_EXT=1` uses the extended grammar of `RohrmeierExtension` (`1`: the first three switches; `2`: all four)
+instead of the 2020 grammar.
 
 For each tune, on 12 notes with Rohrmeier's 2020 grammar and the tune's key:
 
@@ -24,7 +26,7 @@ For each tune, on 12 notes with Rohrmeier's 2020 grammar and the tune's key:
   their key-independent model, both fitted on the training tunes' trees.
 -/
 
-open RohrmeierParse RohrmeierGrammar RohrmeierWeight GrammarTree Progression
+open RohrmeierExtension RohrmeierParse RohrmeierGrammar RohrmeierWeight GrammarTree Progression
 
 def g : ZMod 12 := 7
 def idx20 := index2020 g
@@ -105,26 +107,34 @@ def classTable (counts : Array (Array ℕ)) : Array (Array ℕ) :=
 def globalTable (row : Array ℕ) : Array (Array ℕ) := Array.replicate 19 row
 
 /-- The uniform grammar's cost, from a table by symbol code. -/
-def uniTab : Array ℕ :=
+def uniTab (R : Sym 12 → List (List (GSym 12))) : Array ℕ :=
   (Array.range (19 * 12)).map fun c =>
     match (syms2020 12).find? (code2020 · = c) with
-    | some X => uniformCost g X []
+    | some X => milliBits (R X).length
     | none => 0
 
 def uniCost (tab : Array ℕ) (X : Sym 12) (_ : List (GSym 12)) : ℕ := tab.getD (code2020 X) 0
 
-def goldTree (uni : Array ℕ) (t : Tune) : Option (PTree 12) :=
-  (best (rhs g) idx20 (uniCost uni) (.deg 0 t.key) t.chords
+def goldTree (R : Sym 12 → List (List (GSym 12))) (ix : Index (ProgressionClock.Chord 12) (Sym 12))
+    (uni : Array ℕ) (t : Tune) : Option (PTree 12) :=
+  (best R ix (uniCost uni) (.deg 0 t.key) t.chords
     (fun i j => t.spans.contains (i, j))).map (·.2)
 
 def main : IO Unit := do
   let path ← IO.getEnv "JHT_LINES"
   let some path := path | IO.println "set JHT_LINES"
   let fold := ((← IO.getEnv "JHT_FOLD").bind (·.toNat?)).getD 0
+  let e : Ext := match ← IO.getEnv "JHT_EXT" with
+    | some "1" => Ext.three
+    | some "2" => Ext.four
+    | _ => {}
+  let R := rhsExt g e
+  let ix := indexExt g e
+  let uni := uniTab R
   let tunes := ((← IO.FS.readFile path).splitOn "\n").filterMap parseLine
   let train := tunes.filter (·.id % 5 ≠ fold)
   let test := tunes.filter (·.id % 5 = fold)
-  let trainTrees := train.filterMap (goldTree uniTab)
+  let trainTrees := train.filterMap (goldTree R ix uni)
   IO.println s!"fold {fold}: {test.length} test tunes; {trainTrees.length} of {train.length} training tunes have a tree with the experts' brackets"
   -- the tables are computed here once and passed to top-level cost functions, so that no
   -- cost lookup recounts the training trees
@@ -133,7 +143,6 @@ def main : IO Unit := do
   let total0 := counts.foldl (init := Array.replicate allSchemas.length 0) fun acc row =>
     acc.zipWith (· + ·) row
   let global := globalTable (classTable #[total0])[0]!
-  let uni := uniTab
   IO.println s!"fold {fold}: {total0.foldl (· + ·) 0} training steps, {uni.size} uniform costs"
   let costs : List (String × (Sym 12 → List (GSym 12) → ℕ)) :=
     [("one per rule", fun _ _ => 1), ("uniform", uniCost uni),
@@ -143,11 +152,11 @@ def main : IO Unit := do
   let mut hits : Array ℕ := Array.replicate costs.length 0
   let mut total : Array ℕ := Array.replicate costs.length 0
   for t in test do
-    if (goldTree uni t).isSome then covered := covered + 1
+    if (goldTree R ix uni t).isSome then covered := covered + 1
     let t0 ← IO.monoMsNow
     let mut ok := false
     for (i, (_, c)) in costs.zipIdx.map (fun (p, i) => (i, p)) do
-      match bestCertified (rhs g) idx20 (syms2020 12) c (.deg 0 t.key) t.chords with
+      match bestCertified R ix (syms2020 12) c (.deg 0 t.key) t.chords with
       | some (_, b) =>
         ok := true
         let (h, n) := precision b t.spans
