@@ -72,6 +72,7 @@ import MusicConjectures.OrbitCoverLibrary
 import MusicConjectures.HalfTonnetz
 import MusicConjectures.CadentialSets
 import MusicConjectures.NeutralDeformation
+import MusicConjectures.ChordTypeCount
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
