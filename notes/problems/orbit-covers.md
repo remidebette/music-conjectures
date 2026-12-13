@@ -50,6 +50,41 @@ number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic ne
 `k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
 indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
 
+## Plan: the triad theorem by the rigidity of the Tonnetz
+
+`MusicConjectures/TriadRigidity.lean`. A second route to Wiedemann and Zieve's theorem for
+triads, without sums of roots of unity. It is our own plan; whether it is in the literature has
+not been checked.
+
+The nerve of the cover of `{0, a, b}` is the quotient of the triangular lattice (the Tonnetz) by
+the lattice `Λ` of the pairs `(i, j)` with `i a + j b = 0`: the chord of index `x` has the six
+neighbours `x ± a`, `x ± b`, `x ± (b - a)`, and the faces of three chords are the triangles of one
+orientation. Lengths are those of the triangular lattice, `|(i, j)|² = i² + i j + j²`.
+
+1. **General position** (`IsGenericTriad`): the six directions are different and two of them
+   differ by a direction only when they are neighbours on the hexagon. Checked by machine for 3 to
+   79 degrees: this holds exactly when `Λ` has no vector of squared length at most 9, other
+   than 0. No triad is in general position below 13 degrees (`isGenericTriad_thirteen`).
+2. **Rigidity** (to prove). Around each chord the neighbours form a hexagon whose sides are, in
+   turn, a pair inside a triangle through the chord and a pair that is not. An isomorphism of
+   nerves carries this hexagon to the hexagon of the image (`NerveIso.sub_mem_iff` is the first
+   piece), so at each chord it gives a correspondence of the six directions that respects the
+   hexagon and the two kinds of sides. There are six such correspondences and each is known from
+   the image of one direction; a chord and its neighbour share a direction, so the correspondence
+   is the same everywhere. Checked by exhaustive search for 13 to 22 degrees: every isomorphism
+   from a connected triad in general position to any triad is affine (`scratch` script, not in the
+   repository).
+3. **Conclusion** (`affineEquiv_of_nerveIso_steps`, proved): constant steps along `a` and `b`
+   make the isomorphism affine when `a` and `b` reach every index. When they do not, the nerve is
+   a union of copies of a nerve on fewer degrees, and a unit there lifts to a unit on `n`.
+4. **Triads not in general position** (to prove): `Λ` has a short vector. Up to the twelve
+   presentations of a triad (which note is called 0, the order of the other two, inversion) there
+   are four families, by squared length: 3 (`a + b = 0`, three notes equally spaced, `{-a, 0, a}`),
+   4 (`2a = 0`, two notes half the note clock apart), 7 (`2a + b = 0`, the shape `{0, a, 3a}`),
+   9 (`3a = 0`, two notes a third of the note clock apart). Each needs its own argument; counts of
+   triangles and short cycles through a chord tell the families apart. All triads on 12 notes are
+   of this kind.
+
 ## The category of chords
 
 `MusicConjectures/CoverCategory.lean` (P, Definition 5.2 and Proposition 5.3, p. 44). The category
