@@ -518,7 +518,8 @@ theorem nerveIso_iff_blocks {A B : Finset (ZMod n)} (hAB : A.card = B.card) :
 
 /-- The statement of Wiedemann and Zieve's Theorem 1.1, (2) ⇒ (1), for three notes, in the words
 of this file: on `n` degrees, two triads with isomorphic nerves are affinely equivalent. It is a
-theorem of theirs for every `n`; here it is only a statement, proved for `n = 7` below. -/
+theorem of theirs for every `n`; here it is only a statement, proved for `n = 7` below and for
+every `n` prime to 6 in `TriadTheorem` (`triadNerveConverse_of_coprime_six`). -/
 def TriadNerveConverse (n : ℕ) : Prop :=
   ∀ A B : Finset (ZMod n), A.card = 3 → B.card = 3 → NerveIso A B → AffineEquiv A B
 
