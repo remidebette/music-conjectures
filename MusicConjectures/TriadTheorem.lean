@@ -26,8 +26,9 @@ So:
 * `affineEquiv_of_nerveIso_triad_coprime_six`, `triadNerveConverse_of_coprime_six` : **the triad
   theorem on `n` degrees, `n` prime to 6.**
 
-Open on this route: the families 4 and 9 (`notes/problems/orbit-covers.md`), hence every number
-of degrees divisible by 2 or 3, 12 included.
+The family 4 is in `TriadHalf`, which extends the theorem to every number of degrees not
+divisible by 3. Open on this route: the family 9 (`notes/problems/orbit-covers.md`), hence the
+numbers of degrees divisible by 3, 12 included.
 -/
 
 open Finset

@@ -53,12 +53,12 @@ indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a fac
 ## The triad theorem by the rigidity of the Tonnetz
 
 `MusicConjectures/TriadRigidity.lean`, `TriadEquallySpaced.lean`, `TriadOneThree.lean`,
-`TriadTheorem.lean`. A second route to Wiedemann and Zieve's theorem for triads, without sums of
-roots of unity. **Proved on every number of degrees prime to 6**
-(`triadNerveConverse_of_coprime_six`: 5, 7, 11, 13, 17, 19, 23, 25, 29, 31, ... degrees), and on
-any number of degrees for triads in general position, for three equally spaced notes and for the
-shape `{0, a, 3a}`. Two families of triads are open on this route; they need a number of degrees
-divisible by 2 or by 3.
+`TriadTheorem.lean`, `TriadHalf.lean`. A second route to Wiedemann and Zieve's theorem for
+triads, without sums of roots of unity. **Proved on every number of degrees not divisible by 3**
+(`triadNerveConverse_of_not_three_dvd`), and on any number of degrees for triads in general
+position, for three equally spaced notes, for the shape `{0, a, 3a}` and for triads with two
+notes half the note clock apart. One family of triads is open on this route: two notes a third
+of the note clock apart, which needs a number of degrees divisible by 3.
 
 The nerve of the cover of `{0, a, b}` is the quotient of the triangular lattice (the Tonnetz) by
 the lattice `Λ` of the pairs `(i, j)` with `i a + j b = 0`: the chord of index `x` has the six
@@ -101,8 +101,14 @@ are not tori.
   repeated three times and the second triad divides the note clock in three as well. On 12 notes
   this covers `{0, 1, 2}`, `{0, 2, 4}`, `{0, 3, 6}` and `{0, 4, 8}`
   (`affineEquiv_of_nerveIso_twelve`).
-- 4: `2a = 0`, two notes half the note clock apart. Open on this route. Needs an even number of
-  degrees.
+- **4: two notes half the note clock apart, `{0, h, b}`. Proved**
+  (`MusicConjectures/TriadHalf.lean`, `affineEquiv_of_nerveIso_half`). The chords `x` and
+  `x + h` share two degrees. Two chords of the second cover sharing two degrees make the second
+  triad equally spaced (then the theorem for that family applies to it) or make it contain `h`
+  too (`two_shifts_strong`). `h` is a multiple of `b` or of `b + h` (`half_mem_zmultiples`), so
+  both triads can be written on a line; the third notes then have the same order, and the
+  invertible factor between them keeps `h`. On 12 notes: every triad with a tritone
+  (`affineEquiv_of_nerveIso_tritone_twelve`).
 - **7: the shape `{0, a, 3a}`, `a` of order at least 7. Proved**
   (`MusicConjectures/TriadOneThree.lean`, `affineEquiv_of_nerveIso_oneThree`). Every chord
   still meets six chords, but the chords `x` and `x + a` have four common neighbours. In a triad
@@ -120,13 +126,16 @@ isomorphic nerves, are affinely equivalent. The chords reached from one chord ar
 class modulo `a`, so `a` and `c` have the same order. It holds for chords of any size and turns
 each family lying on a line into one question: does the nerve force the shape?
 
-**Assembly** (`MusicConjectures/TriadTheorem.lean`). A short vector has squared length 1, 3, 4,
-7 or 9 (`short_cases`); 1 would merge two notes, 4 needs an index of order 2 and 9 an index of
-order 3. So on a number of degrees prime to 6 every triad is in general position, equally spaced
-or of the shape `{0, a, 3a}`, and the theorem follows (`triadNerveConverse_of_coprime_six`).
+**Assembly** (`MusicConjectures/TriadTheorem.lean`, `TriadHalf.lean`). A short vector has
+squared length 1, 3, 4, 7 or 9 (`short_cases`); 1 would merge two notes, 4 gives two notes half
+the note clock apart and 9 needs an index of order 3. So when 3 does not divide the number of
+degrees every triad is in one of the proved cases, and the theorem follows
+(`triadNerveConverse_of_not_three_dvd`; `triadNerveConverse_of_coprime_six` was the first
+version).
 
-Count of the triads `{0, a, b}` covered by the three proved cases, by enumeration: 25 of 55 on 12
-notes, all 153 on 19, 169 of 253 on 24, all 435 on 31.
+Count of the triads `{0, a, b}` covered by the proved cases, by enumeration: 37 of 55 on 12
+notes (the 18 others are the major and minor triads and the other triads with a major third and
+no tritone, none equally spaced), all on 19 and 31.
 
 Literature. No proof of the triad theorem through the torus was found; the proofs found for all
 `n` rest on Wiedemann and Zieve. Precedents for parts of this route, all for the torus map with
