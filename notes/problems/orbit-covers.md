@@ -96,6 +96,12 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
 
 ## Open here
 
+- The converse repaired: it holds on every number of degrees when the isomorphism respects
+  transposition (`affineEquiv_of_nerveIso_step`).
+- **Open, for triads.** A search finds no two triads with isomorphic nerves and no affine map
+  between them, on 3 to 12, 16, 19 and 24 degrees; the failures found start at four notes (8, 16
+  and 24 degrees) or five (24). Is the converse true for chords of three notes on every number of
+  degrees? Proved here only on 7 (`nerveIso_iff_affineEquiv_seven`).
 - The converse on 24 notes fails for a primitive cover: `nerveIso_twentyFour`,
   `not_affineEquiv_twentyFour` (chords of 5 notes; a search finds 9 such pairs among the 294 affine
   classes of 5-note chords). On 12 notes a search over chords of 3 to 7 notes finds no
