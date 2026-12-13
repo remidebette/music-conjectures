@@ -76,6 +76,7 @@ import MusicConjectures.ChordTypeCount
 import MusicConjectures.CoverCategory
 import MusicConjectures.NerveBetti
 import MusicConjectures.TriadEquallySpaced
+import MusicConjectures.TriadHalf
 import MusicConjectures.TriadOneThree
 import MusicConjectures.TriadRigidity
 import MusicConjectures.TriadTheorem
