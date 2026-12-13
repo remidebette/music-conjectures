@@ -101,11 +101,15 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
 - **Triads: known.** The nerve of the cover of `A` is the incidence structure of the translates of
   `-A`, that is the bipartite graph of a 0–1 circulant matrix (a cyclic Haar graph). For sets of at
   most three elements, isomorphic graphs force `B = c A + d`: D. Wiedemann and M. E. Zieve,
-  "Equivalence of sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1.
+  "Equivalence of sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1
+  (p. 2; the equivalence `A = P B Q` there keeps rows and columns apart, as a nerve isomorphism
+  does). The same paper has counterexamples for every larger size, and proves sizes 4 and 5 when
+  all prime factors of `n` are large (§7, Theorem 7.2).
   So the converse holds for triads on every number of degrees. For four notes it fails exactly when
   8 divides the number of degrees: H. Koike and I. Kovács, "Isomorphic tetravalent cyclic Haar
-  graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1 (stated for
-  connected graphs). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,
+  graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1 and the Remark
+  after it (p. 2 of the arXiv version; for connected graphs, and for graph isomorphisms that may
+  exchange the two sides, which changes nothing here since `-S` is an affine image of `S`). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,
   failures for four notes on 8, 16 and 24 and none on 12. Not in Lean: the triad theorem would be a
   known result (`KnownResults/`); only 7 degrees is proved here (`nerveIso_iff_affineEquiv_seven`).
 - The converse on 24 notes fails for a primitive cover: `nerveIso_twentyFour`,
