@@ -54,4 +54,5 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 - **Downloads.** The caches of Mathlib and PaperLib are several GB: the user runs the first
   `lake exe cache get` on a machine.
   Ask before adding any other dependency.
-- **No music recordings, scores or song names** here: the repository may become public.
+- **No music recordings or scores** here: the repository may become public. Naming a song as a
+  reference is fine.

@@ -50,40 +50,124 @@ number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic ne
 `k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
 indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
 
-## Plan: the triad theorem by the rigidity of the Tonnetz
+## The triad theorem by the rigidity of the Tonnetz
 
-`MusicConjectures/TriadRigidity.lean`. A second route to Wiedemann and Zieve's theorem for
-triads, without sums of roots of unity. It is our own plan; whether it is in the literature has
-not been checked.
+`MusicConjectures/TriadRigidity.lean`, `TriadEquallySpaced.lean`, `TriadOneThree.lean`,
+`TriadTheorem.lean`, `TriadHalf.lean`, `TriadThird.lean`. A second route to Wiedemann and
+Zieve's theorem for triads, without sums of roots of unity. **Proved on every number of
+degrees** (`triadNerveConverse`, `nerveIso_iff_affineEquiv_triad`): two triads whose covers have
+isomorphic nerves are affinely equivalent. The proof goes by five families of triads: general
+position, three equally spaced notes, the shape `{0, a, 3a}`, two notes half the note clock
+apart, two notes a third of the note clock apart.
 
 The nerve of the cover of `{0, a, b}` is the quotient of the triangular lattice (the Tonnetz) by
 the lattice `Λ` of the pairs `(i, j)` with `i a + j b = 0`: the chord of index `x` has the six
-neighbours `x ± a`, `x ± b`, `x ± (b - a)`, and the faces of three chords are the triangles of one
-orientation. Lengths are those of the triangular lattice, `|(i, j)|² = i² + i j + j²`.
+neighbours `x ± a`, `x ± b`, `x ± (b - a)`. Lengths are those of the triangular lattice,
+`|(i, j)|² = i² + i j + j²`.
 
-1. **General position** (`IsGenericTriad`): the six directions are different and two of them
-   differ by a direction only when they are neighbours on the hexagon. Checked by machine for 3 to
-   79 degrees: this holds exactly when `Λ` has no vector of squared length at most 9, other
+1. **General position** (`IsGenericTriad`): `Λ` has no vector of squared length at most 9 other
    than 0. No triad is in general position below 13 degrees (`isGenericTriad_thirteen`).
-2. **Rigidity** (to prove). Around each chord the neighbours form a hexagon whose sides are, in
-   turn, a pair inside a triangle through the chord and a pair that is not. An isomorphism of
-   nerves carries this hexagon to the hexagon of the image (`NerveIso.sub_mem_iff` is the first
-   piece), so at each chord it gives a correspondence of the six directions that respects the
-   hexagon and the two kinds of sides. There are six such correspondences and each is known from
-   the image of one direction; a chord and its neighbour share a direction, so the correspondence
-   is the same everywhere. Checked by exhaustive search for 13 to 22 degrees: every isomorphism
-   from a connected triad in general position to any triad is affine (`scratch` script, not in the
-   repository).
-3. **Conclusion** (`affineEquiv_of_nerveIso_steps`, proved): constant steps along `a` and `b`
-   make the isomorphism affine when `a` and `b` reach every index. When they do not, the nerve is
-   a union of copies of a nerve on fewer degrees, and a unit there lifts to a unit on `n`.
-4. **Triads not in general position** (to prove): `Λ` has a short vector. Up to the twelve
-   presentations of a triad (which note is called 0, the order of the other two, inversion) there
-   are four families, by squared length: 3 (`a + b = 0`, three notes equally spaced, `{-a, 0, a}`),
-   4 (`2a = 0`, two notes half the note clock apart), 7 (`2a + b = 0`, the shape `{0, a, 3a}`),
-   9 (`3a = 0`, two notes a third of the note clock apart). Each needs its own argument; counts of
-   triangles and short cycles through a chord tell the families apart. All triads on 12 notes are
-   of this kind.
+2. **Common neighbours** (`IsGenericTriad.common`): in general position two chords that meet
+   have exactly the two common neighbours of the lattice.
+3. **The other triad** (`hex_of_card_nbrs`): an isomorphism keeps the number of neighbours, six,
+   so the six directions of the second triad are different and not zero. Nothing else is asked of
+   the second triad.
+4. **Parallelogram law** (`parallelogram`): the isomorphism sends the lattice parallelogram on
+   two neighbouring directions to a parallelogram. The fourth corner on the side of the second
+   triad is a common neighbour of two corners, so it comes from one of the two common neighbours
+   on the first side; the wrong one would give a chord and its neighbour three common neighbours.
+5. **Constant steps** (`line_of_steps`): three parallelograms show that the step of the
+   isomorphism along `a`, and along `b`, is the same at every chord. So the isomorphism moves by
+   a constant step `g'` along the multiples of `g = gcd(a, b)`, which carry the triad.
+6. **The affine map** (`exists_unit_mul_eq`, `affineEquiv_of_nerveIso_line`): `g` and `g'` are
+   killed by the same multiples, so `g' = u g` for an invertible `u`, and `x ↦ u x + c` sends the
+   first triad onto the second. When `a` and `b` do not reach every index the isomorphism itself
+   need not be affine (it may turn differently on each class of indices); the triads still are
+   affinely equivalent.
+
+**Triads not in general position**: `Λ` has a short vector. Up to the twelve presentations of a
+triad (which note is called 0, the order of the other two, inversion) there are four families, by
+the squared length of the short vector. Each needs its own argument. All triads on 12 notes are
+of this kind. E. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5 (2011), arXiv:1612.03519,
+Theorem 32 (p. 19 of the arXiv version) describes the complexes of the degenerate triads, which
+are not tori.
+
+- **3: three equally spaced notes, `{0, a, 2a}`. Proved**
+  (`MusicConjectures/TriadEquallySpaced.lean`, `affineEquiv_of_nerveIso_equallySpaced`). Two
+  consecutive chords of the cover share two degrees; three consecutive chords doing so force the
+  second triad to be equally spaced too, with a step `c` (`equallySpaced_of_blocks`). The chords
+  reached from one chord are those of its class modulo `a`, so `a` and `c` have the same order
+  (`addOrderOf_le_of_steps`), hence differ by an invertible factor. When `3a = 0` every chord is
+  repeated three times and the second triad divides the note clock in three as well. On 12 notes
+  this covers `{0, 1, 2}`, `{0, 2, 4}`, `{0, 3, 6}` and `{0, 4, 8}`
+  (`affineEquiv_of_nerveIso_twelve`).
+- **4: two notes half the note clock apart, `{0, h, b}`. Proved**
+  (`MusicConjectures/TriadHalf.lean`, `affineEquiv_of_nerveIso_half`). The chords `x` and
+  `x + h` share two degrees. Two chords of the second cover sharing two degrees make the second
+  triad equally spaced (then the theorem for that family applies to it) or make it contain `h`
+  too (`two_shifts_strong`). `h` is a multiple of `b` or of `b + h` (`half_mem_zmultiples`), so
+  both triads can be written on a line; the third notes then have the same order, and the
+  invertible factor between them keeps `h`. On 12 notes: every triad with a tritone
+  (`affineEquiv_of_nerveIso_tritone_twelve`).
+- **7: the shape `{0, a, 3a}`, `a` of order at least 7. Proved**
+  (`MusicConjectures/TriadOneThree.lean`, `affineEquiv_of_nerveIso_oneThree`). Every chord
+  still meets six chords, but the chords `x` and `x + a` have four common neighbours. In a triad
+  with six different directions two chords that meet have the two common neighbours of the
+  lattice and at most one more, unless a lattice vector of squared length 7 is wound onto zero
+  (`common_or_seven`); so the second triad has the same shape (`shape_of_seven`), and the lemma
+  of the line concludes. For `a` of order 4 or 5 the triad is equally spaced; for order 6 it
+  contains half the note clock.
+- **9: two notes a third of the note clock apart, `{0, g, b}` (on 12 notes, the triads with a
+  major third, the major and minor triads among them). Proved**
+  (`MusicConjectures/TriadThird.lean`, `affineEquiv_of_nerveIso_third`). The chords `x`,
+  `x + g`, `x + 2g` meet two by two without sharing a degree, so `x` and `x + g` have three
+  common neighbours. In the second cover two chords that meet have three common neighbours only
+  when the step between them is a third of the note clock, unless a vector of squared length 7
+  is wound onto zero (`common_or_nine`; then the second triad has the shape `{0, a, 3a}` and the
+  theorem for that shape applies to it). So the second triad contains a third `g'` of the note
+  clock, and the isomorphism `e` moves by `g'` or `-g'` along `g` (`eq_or_eq_neg_of_third`: the
+  note clock has only two thirds). The chord `x` has the degrees `x`, `x - g`, `x - b`; in its
+  image the two degrees `g'` apart are known, so the third is: `e (x - b)` is `e x - c` or
+  `e x + g' - c` according to the sign. Hence the sign is constant along `b`, the steps of `e`
+  along `g` and `b` are constant, and the end of the general-position proof applies. The sign
+  can change from one class of `x` modulo `g` and `b` to another; it does not matter.
+
+**The lemma of the line** (`affineEquiv_of_nerveIso_of_same_shape`): two chords cut on the same
+pattern of multiples, one on the multiples of `a`, the other on the multiples of `c`, with
+isomorphic nerves, are affinely equivalent. The chords reached from one chord are those of its
+class modulo `a`, so `a` and `c` have the same order. It holds for chords of any size and turns
+each family lying on a line into one question: does the nerve force the shape?
+
+**Assembly** (`MusicConjectures/TriadTheorem.lean`, `TriadHalf.lean`). A short vector has
+squared length 1, 3, 4, 7 or 9 (`short_cases`); 1 would merge two notes, 4 gives two notes half
+the note clock apart and 9 gives two notes a third of the note clock apart. So every triad is in
+one of the five families, and the theorem follows (`affineEquiv_of_nerveIso_triad`,
+`triadNerveConverse` in `TriadThird.lean`; `triadNerveConverse_of_coprime_six` and
+`triadNerveConverse_of_not_three_dvd` were the first versions and stay as corollaries of the
+smaller sets of families).
+
+Literature. No proof of the triad theorem through the torus was found; the proofs found for all
+`n` rest on Wiedemann and Zieve. Precedents for parts of this route, all for the torus map with
+triangles of both orientations as faces, where here only one orientation is a face:
+
+- A. Altshuler, "Construction and enumeration of regular maps on the torus", Discrete Math. 4
+  (1973) 201–217, doi:10.1016/S0012-365X(73)80002-0, Theorem 2.1 (p. 205): the maps of the triads
+  `{0, 1, m}` are isomorphic exactly under four congruences, which say that the triads are
+  affinely equivalent; small exceptional `m` are excluded, as our short vectors are. This is the
+  step from a map isomorphism to an affine map.
+- S. Negami, "Uniqueness and faithfulness of embedding of toroidal graphs", Discrete Math. 44
+  (1983) 161–180, doi:10.1016/0012-365X(83)90057-2, Theorem 4.1 (p. 175) and Theorem 4.3
+  (p. 176): a graph isomorphism of 6-regular toroidal graphs extends to the maps, with three
+  exceptions, all on fewer than 10 vertices. This is the step from the graph to the map, and it
+  suggests that general position (13 degrees and more here) can be weakened.
+- I. Z. Bouwer, T. B. Boreham and R. Frucht, in Lecture Notes in Math. 406 (1974),
+  doi:10.1007/BFb0066443, Theorem 4.1 (p. 220): the classes of the triads `{0, 1, m}` for a prime
+  number of degrees above 7, by a geometric argument.
+- D. Marušič and T. Pisanski, "Symmetries of hexagonal molecular graphs on the torus", Croat.
+  Chem. Acta 73 (2000) 969–981: these cubic graphs as hexagonal maps on the torus (Theorem 1,
+  p. 974).
+
+No geometric treatment of the triads not in general position was found.
 
 ## The category of chords
 
@@ -169,7 +253,8 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
   exchange the two sides, which changes nothing here since `-S` is an affine image of `S`). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,
   failures for four notes on 8, 16 and 24 and none on 12. In Lean: `nerveIso_iff_blocks` (a nerve isomorphism of two chords of
   the same size is exactly their condition (2)), and the statement `TriadNerveConverse n`, proved
-  for `n = 7` only. Their proof of (4) ⇒ (1) has three parts. The eigenvalues of
+  for every `n` by another route (`triadNerveConverse`, section "The triad theorem by the
+  rigidity of the Tonnetz" above). Their proof of (4) ⇒ (1) has three parts. The eigenvalues of
   the autocorrelation matrix (their §2; Mathlib has circulant matrices and the Fourier transform on
   `ZMod n`). Mann's theorem on minimal vanishing sums of roots of unity (their Lemma 5.1): this is
   in PaperLib, `rootsOfUnity.mann_minimalVanishingSum_pow_eq_one` with the decomposition into
