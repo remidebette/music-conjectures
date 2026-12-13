@@ -45,9 +45,10 @@ says how to read a statement about the frame in each of them.
 | PaperLib `differenceSetDevelopment`, multipliers | development of a set in a group | the cover; affine maps of a chord onto itself | `orbitCover_eq`, `Finset.IsDifferenceSetMultiplier.affineEquiv_self` |
 | `Rohrmeier2011.lean` (`fnDegs`) | which degrees carry tonic, subdominant, dominant function | a function assignment on the cover (P Def. 5.6) | not written; that module belongs to the grammar work |
 
-Not tied yet: PaperLib's necklaces (a chord type up to translation is a binary necklace; its words
-are indexed by `Fin n`, ours by `ZMod n`), and the neutral scale on 24 notes (`NeutralThird.lean`)
-as a one-step deformation.
+PaperLib's necklaces: `ChordTypeCount.lean` proves that for `k` coprime to `n` the chord types
+number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic necklaces of weight
+`k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
+indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
 
 ## Cadential sets
 
