@@ -1,6 +1,8 @@
-import PaperLib.Combinatorics.Words.Christoffel
-import PaperLib.Combinatorics.Words.Lyndon
-import KnownResults.Combinatorics.MaximallyEven.Uniqueness
+module
+
+public import PaperLib.Combinatorics.Words.Christoffel
+public import PaperLib.Combinatorics.Words.Lyndon
+public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
 
 /-!
 # The steps of a maximally even scale form a Christoffel word
@@ -61,6 +63,8 @@ and every mode of every maximally even scale has `c % d` large steps (`count_mod
 from `List.countTrue_lowerChristoffel`. These PaperLib statements were read for this use
 (AI-written, agent-reviewed only); `scripts/CheckAxioms.lean` passes.
 -/
+
+@[expose] public section
 
 namespace ChristoffelScales
 

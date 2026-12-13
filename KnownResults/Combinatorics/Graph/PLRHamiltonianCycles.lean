@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
-import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
+public import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
 
 /-!
 # The 62 Hamiltonian cycles of the 24 triads joined by P, L and R
@@ -46,6 +48,8 @@ about a minute.
 
 Ours: the Lean statements and the proof (the search and its completeness).
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 
@@ -219,7 +223,6 @@ theorem plrGraph_adj_iff (x y : Triad) : plrGraph.Adj x y ↔ y ∈ [P x, L x, R
   revert x y
   decide +kernel
 
-set_option maxHeartbeats 0 in
 /-- **The 24 triads joined by P, L and R have 62 Hamiltonian cycles** (Albini, Antonini, §3
 p. 5), each counted once whatever its start and its direction: 62 edge sets of closed walks `p`
 with `p.IsHamiltonianCycle`. -/

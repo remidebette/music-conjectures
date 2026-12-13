@@ -1,9 +1,11 @@
-import Mathlib.Combinatorics.Quiver.Arborescence
-import Mathlib.Combinatorics.Quiver.Covering
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Combinatorics.Quiver.Schreier
-import Mathlib.GroupTheory.GroupAction.Quotient
+module
+
+public import Mathlib.Combinatorics.Quiver.Arborescence
+public import Mathlib.Combinatorics.Quiver.Covering
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Combinatorics.Quiver.Schreier
+public import Mathlib.GroupTheory.GroupAction.Quotient
 
 /-!
 # Trees of representatives, in Mathlib's language of quiver coverings
@@ -52,6 +54,8 @@ What carries the content is the path lifting of coverings (`Prefunctor.star` bij
 in Mathlib, and the fact that a quotient by a free action is a covering, which Mathlib does not
 have (`MusicConjectures.Quiver.Swap` proves it for a simple graph).
 -/
+
+@[expose] public section
 
 open Function Quiver
 

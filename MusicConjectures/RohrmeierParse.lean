@@ -1,5 +1,7 @@
-import MusicConjectures.Rohrmeier2011
-import MusicConjectures.GrammarParse
+module
+
+public import MusicConjectures.Rohrmeier2011
+public import MusicConjectures.GrammarParse
 
 /-!
 # Parsing chord sequences with Rohrmeier's grammars
@@ -17,6 +19,8 @@ tree prolongs the tonic over `F`). `RohrmeierWeight.lean` ranks trees by cost in
 needs fewer steps than `TR → DR t`, `DR → d`, `d → V`), which shows how much the two levels of
 that grammar overlap.
 -/
+
+@[expose] public section
 
 namespace RohrmeierParse
 open RohrmeierGrammar (Key Kind Sym rhs)

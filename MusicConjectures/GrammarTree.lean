@@ -1,7 +1,9 @@
-import Mathlib.Computability.ContextFreeGrammar
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Union
-import PaperLib.Computability.ContextFree.Basic
+module
+
+public import Mathlib.Computability.ContextFreeGrammar
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Union
+public import PaperLib.Computability.ContextFree.Basic
 
 /-!
 # Context-free grammars given by their right sides, and their derivation trees
@@ -28,6 +30,8 @@ checked step by step (`PTree.valid`). The two are the same thing:
 
 Used by `RohrmeierGrammar.lean` (2020), `Rohrmeier2011.lean` (2011) and `GrammarParse.lean`.
 -/
+
+@[expose] public section
 
 namespace GrammarTree
 

@@ -1,5 +1,7 @@
-import Mathlib
-import PaperLib.Combinatorics.SimpleGraph.PosaRotation.Basic
+module
+
+public import Mathlib
+public import PaperLib.Combinatorics.SimpleGraph.PosaRotation.Basic
 
 /-!
 # Hamiltonian paths and backbites
@@ -40,6 +42,8 @@ as definitions of propositions (not proved): our conjecture for vertex-transitiv
 (`VertexTransitiveConjecture`, refuted in `MusicConjectures.BackbiteStuck`) and the paper's
 Conjecture 7.8 (`KazaziConjecture`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Backbite
 

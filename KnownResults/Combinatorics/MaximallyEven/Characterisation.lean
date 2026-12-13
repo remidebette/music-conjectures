@@ -1,5 +1,7 @@
-import KnownResults.Combinatorics.MaximallyEven.Defs
-import Mathlib.Order.Int.LeastGreatest
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Defs
+public import Mathlib.Order.Int.LeastGreatest
 
 /-!
 # Maximally even scales are exactly the J-functions, on every note clock
@@ -33,6 +35,8 @@ Clough–Douthett rhythm `{⌊i n / k⌋}` and are the rhythms whose `ℓ`-step 
 equivalence of (★) with being a J-function, for every mode index; the sum of distances is not
 formalised here.
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

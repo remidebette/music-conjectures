@@ -1,6 +1,8 @@
-import MusicConjectures.HarmonyBase
-import MusicConjectures.Pile
-import Mathlib.Data.ZMod.Basic
+module
+
+public import MusicConjectures.HarmonyBase
+public import MusicConjectures.Pile
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Progressions on any note clock
@@ -32,6 +34,8 @@ above hold exactly when the generator goes round the clock in at least 4 steps (
 order; on 12 notes all but `4`, `6` and `8`). `EndingsByOrder` states it for every clock; it is
 proved in `EndingsByOrder.lean`. The model is about the chain of fifths, not about the 12.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

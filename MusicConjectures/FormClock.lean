@@ -1,4 +1,6 @@
-import MusicConjectures.HarmonyClock
+module
+
+public import MusicConjectures.HarmonyClock
 
 /-!
 # Modes, bass, sections, phrase endings and loop readings on any note clock
@@ -23,6 +25,8 @@ The rest of the harmony files moved onto the chain of a generator (`ProgressionC
 (`form_twelve`, `form_nineteen`, `form_thirtyOne`), and on every clock whose generator goes
 round in at least 9 moves (`FormByOrder.lean`).
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

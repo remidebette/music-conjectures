@@ -1,6 +1,8 @@
-import KnownResults.Combinatorics.MaximallyEven.Count
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Set.Card
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Count
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Set.Card
 
 /-!
 # The count `c / gcd(c, d)` as a count of sets of notes
@@ -22,6 +24,8 @@ read from another note (`range_eq_range_iff_exists_add`, for any two strictly in
 
 The proofs are ours.
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 
@@ -139,7 +143,7 @@ theorem ncard_range_maximallyEven (hd : 0 < d) (hdc : d ≤ c) :
       ↑((Finset.Ico 0 (c / Int.gcd c d)).image
         (fun u => Set.range (fun i => jFun c d 0 i + u))) := by
     ext S
-    simp only [Set.mem_setOf_eq, Finset.coe_image, Finset.coe_Ico, Set.mem_image, Set.mem_Ico]
+    simp only [Set.mem_ofPred_eq, Finset.coe_image, Finset.coe_Ico, Set.mem_image, Set.mem_Ico]
     constructor
     · rintro ⟨b, hbc, hbm, rfl⟩
       obtain ⟨u, hu0, hu1, t, ht⟩ := hJm.exists_transpose_lt hbm hc0 hd hJc hbc
@@ -150,7 +154,7 @@ theorem ncard_range_maximallyEven (hd : 0 < d) (hdc : d ≤ c) :
       exact ⟨_, hJc.add_const u, hJm.add_const u, rfl⟩
   rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injOn, Int.card_Ico, sub_zero]
   intro u hu v hv huv
-  simp only [Finset.coe_Ico, Set.mem_Ico, Finset.mem_coe, Finset.mem_Ico] at hu hv
+  simp only [Finset.coe_Ico, Set.mem_Ico] at hu hv
   have hsu : StrictMono (fun i => jFun c d 0 i + u) := fun i j hij => by simpa using hJs hij
   have hsv : StrictMono (fun i => jFun c d 0 i + v) := fun i j hij => by simpa using hJs hij
   obtain ⟨t, ht⟩ := (range_eq_range_iff_exists_add hsv hsu).1 huv

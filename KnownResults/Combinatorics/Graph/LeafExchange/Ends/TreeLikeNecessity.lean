@@ -1,5 +1,7 @@
-import Mathlib
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
+module
+
+public import Mathlib
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
 
 /-!
 # Tree-like is necessary: spanning trees that leaf exchanges cannot link
@@ -36,6 +38,8 @@ sets only, no paths.
 4. A graph that is not tree-like gives such `c`, `K` and `d` (`exists_cut_of_not_twoConnOn`):
    when `K` with `c` has a cut vertex, it lies in `K` and is a cut vertex of the whole graph.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.LeafExchange
 

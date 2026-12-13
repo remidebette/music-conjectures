@@ -1,6 +1,8 @@
-import KnownResults.Combinatorics.MaximallyEven.Characterisation
-import Mathlib.Data.Int.GCD
-import Mathlib.RingTheory.Coprime.Basic
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Characterisation
+public import Mathlib.Data.Int.GCD
+public import Mathlib.RingTheory.Coprime.Basic
 
 /-!
 # Myhill's property: a maximally even scale has it exactly when `c` and `d` are coprime
@@ -37,6 +39,8 @@ gives the other direction for the scale `⌊k c / d⌋`. Myhill's property alone
 scale maximally even (three adjacent notes on a note clock of seven have it); it is not stated
 here. The proofs are ours, through the defect of `Defs.lean`.
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

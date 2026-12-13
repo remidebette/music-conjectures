@@ -1,4 +1,6 @@
-import MusicConjectures.Modes
+module
+
+public import MusicConjectures.Modes
 
 /-!
 # Modulation: pivot chords, keys that share chords, emergent tonics
@@ -25,6 +27,8 @@ reveals later, for example in the chorus.
   in both keys, heard in both); "Fragile, absent, and emergent tonics", pp. 639–642 (an emergent
   tonic is withheld until a later section).
 -/
+
+@[expose] public section
 
 namespace Progression
 

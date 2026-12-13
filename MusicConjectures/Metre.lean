@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Order.Group.Nat
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
+module
+
+public import Mathlib.Algebra.Order.Group.Nat
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Metre and harmonic rhythm: where the chords change
@@ -36,6 +38,8 @@ adds the time.
   "Introduction to harmony, cadences, and phrase endings", p. 379 (a cadence is stronger when
   its arrival is long and stands apart).
 -/
+
+@[expose] public section
 
 namespace Metre
 

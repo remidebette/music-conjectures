@@ -1,5 +1,7 @@
-import MusicConjectures.EndingsByOrder
-import Mathlib.Tactic.Ring
+module
+
+public import MusicConjectures.EndingsByOrder
+public import Mathlib.Tactic.Ring
 
 /-!
 # Dominant and half-diminished sevenths sharing three notes, on any note clock
@@ -19,6 +21,8 @@ seventh holds its third, fifth and seventh on every clock (`threeCommon`). That 
 such neighbour among dominant and half-diminished sevenths holds on 12, 19, 24, 31 and 53 notes
 (`threeNeighbours_clocks`).
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

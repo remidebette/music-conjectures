@@ -1,5 +1,7 @@
-import MusicConjectures.RohrmeierParse
-import MusicConjectures.GrammarCNF
+module
+
+public import MusicConjectures.RohrmeierParse
+public import MusicConjectures.GrammarCNF
 
 /-!
 # Deciding Rohrmeier's languages
@@ -14,6 +16,8 @@ of any chord sequence whether the grammar derives it in a key, and is proved rig
 sequences that are not in the language.
 -/
 
+@[expose] public section
+
 namespace RohrmeierParse
 
 open GrammarTree ProgressionClock
@@ -22,9 +26,9 @@ variable {n : ℕ} [NeZero n]
 
 theorem mem_allKeys (k : RohrmeierGrammar.Key n) : k ∈ allKeys n := by
   obtain ⟨t, m⟩ := k
-  simp only [allKeys, List.mem_flatMap, List.mem_range]
+  simp only [allKeys, List.mem_flatMap]
   simp
-  exact ⟨t.val, ZMod.val_lt t, by cases m <;> simp [ZMod.natCast_zmod_val]⟩
+  exact ⟨t.val, ZMod.val_lt t, by cases m <;> simp⟩
 
 theorem mem_range_cast (r : ZMod n) : ∃ i < n, (i : ZMod n) = r :=
   ⟨r.val, ZMod.val_lt r, ZMod.natCast_zmod_val r⟩
@@ -48,9 +52,7 @@ theorem mem_syms2011 (X : Rohrmeier2011.Sym n) : X ∈ syms2011 n := by
     obtain ⟨r, q⟩ := c
     obtain ⟨i, hi, rfl⟩ := mem_range_cast r
     simp [syms2011]
-    first
-      | exact ⟨⟨i, hi, rfl⟩, by cases q <;> simp [RohrmeierGrammar.allQualities]⟩
-      | exact ⟨i, hi, by cases q <;> simp [RohrmeierGrammar.allQualities]⟩
+    exact ⟨i, hi, by cases q <;> simp [RohrmeierGrammar.allQualities]⟩
 
 variable (g : ZMod n)
 

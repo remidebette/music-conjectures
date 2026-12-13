@@ -1,5 +1,7 @@
-import MusicConjectures.VoiceTours
-import MusicConjectures.VoiceToursData
+module
+
+public import MusicConjectures.VoiceTours
+public import MusicConjectures.VoiceToursData
 
 /-!
 # A closed tour of the 220 three-note chords of the twelve-note clock
@@ -15,6 +17,8 @@ backbite walk), is checked by the kernel (`decide +kernel`, no `native_decide`):
 move back to the start, no chord twice, 220 chords. `hasClosedTour_of_list` makes the cycle of
 Mathlib's walks, through PaperLib's `PaperLib.SimpleGraph.isHamiltonian_of_cyclic_chain`.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.VoiceTours
 

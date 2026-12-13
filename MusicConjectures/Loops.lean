@@ -1,4 +1,6 @@
-import MusicConjectures.Form
+module
+
+public import MusicConjectures.Form
 
 /-!
 # Three readings of a loop: where it rests, which steps settle, where home is
@@ -46,6 +48,8 @@ real songs, is the one cue a loop written from another chord than its home gets 
 * M. Gotham et al., *Open Music Theory*, version 2, "Modal schemas", pp. 629–631 (the double
   plagal heard in Mixolydian); "Fragile, absent, and emergent tonics", pp. 639–642.
 -/
+
+@[expose] public section
 
 namespace Progression
 

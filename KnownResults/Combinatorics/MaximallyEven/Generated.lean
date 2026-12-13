@@ -1,5 +1,7 @@
-import KnownResults.Combinatorics.MaximallyEven.Characterisation
-import Mathlib.RingTheory.Coprime.Basic
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Characterisation
+public import Mathlib.RingTheory.Coprime.Basic
 
 /-!
 # A maximally even scale on a coprime note clock is a stack of one interval
@@ -36,6 +38,8 @@ Myhill's property on coprime `c` and `d`, Lemma 4 p. 263 (all intervals spanning
 The proof is ours: from Bézout `u c + v d = 1`, start at note `-m u`; after `j` steps of `u`
 notes (`0 ≤ j < d`) the J-function is exactly `m v - j v` (`jFun_stack`).
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

@@ -1,4 +1,6 @@
-import MusicConjectures.Backbite
+module
+
+public import MusicConjectures.Backbite
 
 /-!
 # Checking by the kernel that backbites link all Hamiltonian paths of a finite graph
@@ -26,6 +28,8 @@ The checks read the neighbours from `adj` only; `hadj` says that `adj` lists the
 
 Ours (no source): the method; the move is Kazazi's (`MusicConjectures.Backbite`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteCheck
 
@@ -244,13 +248,13 @@ theorem linked_root_of_check (hadj : ∀ x y, G.Adj x y ↔ y ∈ adjOf c x)
   | zero =>
     intro i hi hd
     have := hst i hi
-    simp only [stepOK, hd, if_true, beq_iff_eq] at this
+    simp only [stepOK, hd, ite_true, beq_iff_eq] at this
     rw [this]
     exact Relation.ReflTransGen.refl
   | succ d ih =>
     intro i hi hd
     have := hst i hi
-    simp only [stepOK, hd, Nat.add_one_ne_zero, if_false, Bool.and_eq_true, decide_eq_true_eq,
+    simp only [stepOK, hd, Nat.add_one_ne_zero, ite_false, Bool.and_eq_true, decide_eq_true_eq,
       beq_iff_eq, Nat.add_right_cancel_iff] at this
     obtain ⟨⟨⟨hs, hpar⟩, hpd⟩, hm⟩ := this
     have hs' := hsym _ hs

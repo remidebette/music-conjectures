@@ -1,5 +1,7 @@
-import KnownResults.Combinatorics.VoiceLeading.Transposition
-import KnownResults.Combinatorics.MaximallyEven.IntervalContent
+module
+
+public import KnownResults.Combinatorics.VoiceLeading.Transposition
+public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
 
 /-!
 # Maximally even chords move least to every transposition, all voices one way (L1)
@@ -47,6 +49,8 @@ rising voices for triads and by falling voices for seventh chords, as D. Tymoczk
   https://doi.org/10.2307/843811, Def. 1.7 p. 96; Lemma 1.2 p. 103 for the sum of the spans
   (`MaximallyEven.IsCyclic.sum_span` here).
 -/
+
+@[expose] public section
 
 namespace VoiceLeading
 

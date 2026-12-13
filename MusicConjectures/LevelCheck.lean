@@ -1,4 +1,6 @@
-import MusicConjectures.NoteGrid
+module
+
+public import MusicConjectures.NoteGrid
 
 /-!
 # Checking the levels of the region enumerator fast enough for the kernel
@@ -37,6 +39,8 @@ Ours (no source): the encoding, the checks and their proofs. Mathlib's `Nat.bitI
 back the bits of a sum of distinct powers of two (`Nat.bitIndices_sum_map_two_pow`).
 -/
 
+@[expose] public section
+
 namespace MusicConjectures.LevelCheck
 
 open MusicConjectures MusicConjectures.NoteGrid Pointwise
@@ -74,13 +78,13 @@ theorem mem_keys_of_find {x : ℕ} : ∀ {t : KTree}, find x t = true → x ∈ 
     simp only [find] at h
     simp only [keys, List.mem_append, List.mem_cons]
     cases hxk : Nat.blt x k
-    · rw [hxk, cond_false] at h
+    · rw [hxk, Bool.cond_false] at h
       cases hkx : Nat.blt k x
-      · rw [hkx, cond_false] at h
+      · rw [hkx, Bool.cond_false] at h
         exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true h))
-      · rw [hkx, cond_true] at h
+      · rw [hkx, Bool.cond_true] at h
         exact Or.inr (Or.inr (mem_keys_of_find h))
-    · rw [hxk, cond_true] at h
+    · rw [hxk, Bool.cond_true] at h
       exact Or.inl (mem_keys_of_find h)
 
 theorem of_all {f : ℕ → ℕ → Bool} :

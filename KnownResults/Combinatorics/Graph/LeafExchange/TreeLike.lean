@@ -1,4 +1,6 @@
-import KnownResults.Combinatorics.Graph.LeafExchange
+module
+
+public import KnownResults.Combinatorics.Graph.LeafExchange
 
 /-!
 # Tree-like multigraphs: definition and statement of Broersma and Li's theorem
@@ -31,6 +33,8 @@ What differs from the source:
 * `Graph.BroersmaLiTreeLike`: the theorem, as a statement, proved in
   `KnownResults.Combinatorics.Graph.LeafExchange.BroersmaLi` (`Graph.broersmaLiTreeLike`).
 -/
+
+@[expose] public section
 
 open scoped Graph
 

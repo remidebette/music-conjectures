@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteTriadsData
+module
+
+public import MusicConjectures.BackbiteTriadsData
 
 /-!
 # The 24 triads under P, L, R: backbites link all Hamiltonian paths
@@ -30,6 +32,8 @@ cycles itself is not a theorem). The counts go from the 470 listed paths by the 
 
 Ours (no source): the statement in Lean and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteTriads
 

@@ -1,4 +1,6 @@
-import MusicConjectures.GrammarTree
+module
+
+public import MusicConjectures.GrammarTree
 
 /-!
 # A chart parser for grammars given by their right sides
@@ -19,6 +21,8 @@ The parser reads the grammar through an `Index` built once from a list of all th
 (`Index.build`): for each symbol, the symbols that can be rewritten as it alone, and the binary and
 ternary rules whose right side ends in it.
 -/
+
+@[expose] public section
 
 namespace GrammarTree
 

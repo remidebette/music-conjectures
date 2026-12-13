@@ -1,4 +1,6 @@
-import MusicConjectures.ChordVocabulary
+module
+
+public import MusicConjectures.ChordVocabulary
 
 /-!
 # Cadential sets: the chords that settle the key
@@ -24,6 +26,8 @@ Definition 5.3 (p. 51). Here it is stated for the vocabulary `OrbitCover.keyChor
 * The same counts on 19, 24 and 31 notes (`…_nineteen`, `…_twentyFour`, `…_thirtyOne`): they do
   not depend on the note clock among these.
 -/
+
+@[expose] public section
 
 namespace OrbitCover
 
@@ -101,6 +105,7 @@ theorem keyChords_zero_eq_image (σ : ZMod d → ZMod N) (A : Finset (ZMod d)) :
   simp [shiftChord]
   exact exists_congr fun j => eq_comm
 
+omit [NeZero N] in
 /-- The two readings agree. -/
 theorem isCadential_image_iff (σ : ZMod d → ZMod N) (A : Finset (ZMod d)) (S : Finset (ZMod d)) :
     IsCadential σ A 0 (S.image (chordOn σ A)) ↔ CadentialDegrees σ A S := by

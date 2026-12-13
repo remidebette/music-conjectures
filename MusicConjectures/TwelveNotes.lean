@@ -1,4 +1,6 @@
-import MusicConjectures.TwelveNotesData
+module
+
+public import MusicConjectures.TwelveNotesData
 
 /-!
 # The 12-note clock, square touching: 747 one-octave regions up to translation
@@ -20,12 +22,13 @@ sizes are 1, 2, 6, 18, 53, 150, 400, 924, 1689, 2238, 1886 and 747.
 Ours (no source): the statement in this form and the proof.
 -/
 
+@[expose] public section
+
 namespace MusicConjectures.TwelveNotes
 
 open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck
   MusicConjectures.TwelveNotesData Pointwise
 
-set_option maxHeartbeats 0
 
 /-- Every note is reached: `4 - 3 = 1`. -/
 theorem noteHom_surjective_12 : Function.Surjective (noteHom 12 4 3) :=

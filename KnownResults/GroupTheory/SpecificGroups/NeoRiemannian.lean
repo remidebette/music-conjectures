@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Group.Subgroup.Ker
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.GroupTheory.SpecificGroups.Dihedral
-import Mathlib.GroupTheory.Subgroup.Centralizer
-import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+module
+
+public import Mathlib.Algebra.Group.Subgroup.Ker
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 
 /-!
 # The T/I group and the P, L, R group: each is the other's centralizer on the 24 triads
@@ -93,6 +95,8 @@ triads.
 Ours: the Lean statements and proofs; the coordinates `ZMod 12 × Bool` and the homomorphisms
 from `DihedralGroup 12`.
 -/
+
+@[expose] public section
 
 namespace Equiv.Perm
 

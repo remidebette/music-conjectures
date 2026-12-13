@@ -1,7 +1,9 @@
-import MusicConjectures.RohrmeierParse
-import MusicConjectures.GrammarWeight
-import MusicConjectures.GrammarOptimal
-import MusicConjectures.RohrmeierRecognise
+module
+
+public import MusicConjectures.RohrmeierParse
+public import MusicConjectures.GrammarWeight
+public import MusicConjectures.GrammarOptimal
+public import MusicConjectures.RohrmeierRecognise
 
 /-!
 # Costs for Rohrmeier's 2020 grammar
@@ -18,6 +20,8 @@ Two ways to give the rules of `RohrmeierGrammar.rhs` a cost, for the cost-ranked
   pp. 153–154), whose rule probabilities do not depend on the key and so can be learnt from pieces
   in any key. `schemaCounts` counts the schemas a tree uses, the data such a model learns from.
 -/
+
+@[expose] public section
 
 namespace RohrmeierWeight
 

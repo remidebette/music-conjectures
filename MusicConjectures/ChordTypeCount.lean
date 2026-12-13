@@ -1,6 +1,8 @@
-import MusicConjectures.OrbitCoverLibrary
-import MusicConjectures.ChordVocabulary
-import PaperLib.Combinatorics.Words.NecklacePeriod
+module
+
+public import MusicConjectures.OrbitCoverLibrary
+public import MusicConjectures.ChordVocabulary
+public import PaperLib.Combinatorics.Words.NecklacePeriod
 
 /-!
 # How many chord types: primitive covers and necklaces
@@ -19,6 +21,8 @@ covers*, arXiv:2604.02373, Definition 3.2, p. 9), every cover has exactly `n` ch
   the statement used was read). A chord type is such a necklace (the beads set are its notes);
   that correspondence is not stated in Lean, the two counts are shown equal.
 -/
+
+@[expose] public section
 
 namespace OrbitCover
 

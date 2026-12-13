@@ -1,5 +1,7 @@
-import Mathlib
-import MusicConjectures.FundamentalDomains
+module
+
+public import Mathlib
+public import MusicConjectures.FundamentalDomains
 
 /-!
 # Connected fundamental domains of a periodic graph (our own generalisation)
@@ -48,6 +50,8 @@ What is proved here:
 Mathlib results relied on: `SimpleGraph.Connected.map`, `AddSubgroup.IsComplement.finite_left`
 (on the grid a fundamental domain is a left complement of `L`), `Relation.ReflTransGen.lift`.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Periodic
 

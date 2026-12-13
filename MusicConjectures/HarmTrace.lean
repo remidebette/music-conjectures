@@ -1,10 +1,12 @@
-import MusicConjectures.ProgressionClock
-import MusicConjectures.GrammarTree
-import MusicConjectures.GrammarParse
-import MusicConjectures.GrammarCNF
-import Mathlib.Computability.ContextFreeGrammar
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.Prod
+module
+
+public import MusicConjectures.ProgressionClock
+public import MusicConjectures.GrammarTree
+public import MusicConjectures.GrammarParse
+public import MusicConjectures.GrammarCNF
+public import Mathlib.Computability.ContextFreeGrammar
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # HarmTrace's model of tonal harmony, as a context-free grammar
@@ -85,6 +87,8 @@ which the printed specification does not cover.
   report", ICFP 2011: the Haskell encoding (GADTs, bounded recursion).
 * The grammar on every note clock and the proofs are ours.
 -/
+
+@[expose] public section
 
 namespace HarmTrace
 

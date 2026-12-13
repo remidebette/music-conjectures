@@ -1,6 +1,8 @@
-import Mathlib
-import MusicConjectures.FoldedGraph
-import MusicConjectures.GridSwaps
+module
+
+public import Mathlib
+public import MusicConjectures.FoldedGraph
+public import MusicConjectures.GridSwaps
 
 /-!
 # Spanning trees of the folded graph are domains with a tree inside
@@ -45,6 +47,8 @@ Mathlib results relied on: `SimpleGraph.isTree_iff_connected_and_card`, `Nat.car
 `SimpleGraph.Iso.isTree_iff`, `SimpleGraph.Walk.IsPath.length_lt`, `Finset.sum_fiberwise`,
 `AddSubgroup.IsComplement.card_left`, `IsCancelSMul` (Mathlib's class for a free action).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Periodic
 

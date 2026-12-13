@@ -141,7 +141,9 @@ def lean() -> None:
     def rows(ls: list[tuple[int, ...]]) -> str:
         return "[\n    " + ",\n    ".join(row(x) for x in ls) + "]"
 
-    print(f"""import MusicConjectures.BackbiteCheck
+    print(f"""module
+
+public import MusicConjectures.BackbiteCheck
 
 /-!
 # Data for the stuck Hamiltonian path of G_20 (generated)
@@ -150,6 +152,8 @@ Printed by `uv run scripts/backbite_stuck.py --lean` (do not edit by hand). Data
 kernel checks it (`MusicConjectures.BackbiteStuck`). Vertex `6 * layer + i`, `i` the index of the
 permutation in the lexicographic list of the six permutations of three things.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteStuckData
 

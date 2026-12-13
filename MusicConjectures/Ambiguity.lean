@@ -1,4 +1,6 @@
-import MusicConjectures.GreedyParse
+module
+
+public import MusicConjectures.GreedyParse
 
 /-!
 # The head-final grammar is ambiguous; the pile picks one reading
@@ -19,6 +21,8 @@ The pile settles each chord by the first later chord it may wait for, so it buil
 readings. Whether that reading is the one a listener prefers is a
 question for the corpus, not for the grammar.
 -/
+
+@[expose] public section
 
 namespace Pile
 

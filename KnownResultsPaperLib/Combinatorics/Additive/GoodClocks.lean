@@ -1,6 +1,8 @@
-import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
-import PaperLib.Combinatorics.IntegerTiling.SubgroupReduction
-import PaperLib.Algebra.Polynomial.Multisection
+module
+
+public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
+public import PaperLib.Combinatorics.IntegerTiling.SubgroupReduction
+public import PaperLib.Algebra.Polynomial.Multisection
 
 /-!
 # Pulse cycles of `p^k · q` pulses are good: no Vuza canon on 12, 24, 48 pulses
@@ -74,6 +76,8 @@ polynomial of `F`".
 Ours: the statements, the proof and its Lean.
 -/
 
+@[expose] public section
+
 open scoped Pointwise
 open Polynomial
 
@@ -89,7 +93,7 @@ variable {M : ℕ}
 theorem indicator_eq_ofReal_setRealWeight' [NeZero M] (B : Finset (ZMod M)) :
     (B : Set (ZMod M)).indicator (1 : ZMod M → ℂ) = Complex.ofReal ∘ setRealWeight B := by
   funext x
-  by_cases hx : x ∈ B <;> simp [Set.indicator_apply, setRealWeight_apply, hx]
+  by_cases hx : x ∈ B <;> simp [setRealWeight_apply, hx]
 
 /-- `t` is a period of `B` when, at every frequency `ξ` with `t ξ ≠ 0`, the cyclotomic polynomial
 of the order of `ξ` divides the mask polynomial of `B`. -/
@@ -120,7 +124,7 @@ theorem not_dvd_pow_of_ne (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (n : ℕ
 
 /-- On `p^(i+1) q` pulses, a set whose mask is divisible by `Φ_{p^(i+1)}` and by `Φ_N` repeats
 after `p^i q` pulses. -/
-theorem vadd_eq_self_of_two_cyclotomic (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) {i : ℕ}
+theorem vadd_eq_self_of_two_cyclotomic (hp : p.Prime) (hq : q.Prime) (_hpq : p ≠ q) {i : ℕ}
     [NeZero M] (hM : M = p ^ (i + 1) * q) {B : Finset (ZMod M)}
     (h1 : cyclotomic (p ^ (i + 1)) ℤ ∣ setMaskPoly B) (h2 : cyclotomic M ℤ ∣ setMaskPoly B) :
     ((p ^ i * q : ℕ) : ZMod M) +ᵥ B = B := by

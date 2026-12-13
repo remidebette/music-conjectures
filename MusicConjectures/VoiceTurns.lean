@@ -1,4 +1,6 @@
-import MusicConjectures.VoiceTours
+module
+
+public import MusicConjectures.VoiceTours
 
 /-!
 # Voices in turn: no round-robin tour of three voices, except perhaps on eleven notes
@@ -36,6 +38,8 @@ literature are single-track Gray codes, where one block of steps is repeated up 
 arXiv:2202.01280v4, §3.12 pp. 17–18); nothing was found on a prescribed order of the moving
 elements.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.VoiceTurns
 
@@ -523,7 +527,6 @@ theorem IsRoundRobinTour.pat_inj (hd : d ≠ 0) (hT : 3 ≤ n.choose 3) {r r' : 
     | (exfalso; simp only [h1, h2] at he
        first
         | exact f1 (by simpa using he.symm)
-        | exact f1 (by simpa using he)
         | exact f3 (by rw [add_assoc] at he; simpa using he.symm)
         | exact f2 (by simpa using he.symm))
 

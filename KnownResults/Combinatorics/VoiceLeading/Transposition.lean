@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.ZMod.ValMinAbs
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.Tactic.Ring
 
 /-!
 # Even chords move least to their transpositions (L1)
@@ -49,6 +51,8 @@ distance on 12 notes as `shortestDistance` (`MusicSpec/Pitch.lean`, written ther
 `min (y - x).val (x - y).val`; Mathlib's `ZMod.valMinAbs_natAbs_eq_min` relates the two forms);
 the name is kept.
 -/
+
+@[expose] public section
 
 namespace VoiceLeading
 

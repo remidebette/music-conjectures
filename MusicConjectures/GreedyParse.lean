@@ -1,4 +1,6 @@
-import MusicConjectures.SyntaxDCFL
+module
+
+public import MusicConjectures.SyntaxDCFL
 
 /-!
 # The greedy pile parses the head-final grammar exactly
@@ -20,6 +22,8 @@ front of the new chord's. *Complete*: reading a stretch derived from `h`, starti
 ends with `h` on top of a pile that has lost at least what `h` alone would settle
 (`foldl_of_derives`). Settling more never hurts: what is settled is gone for good.
 -/
+
+@[expose] public section
 
 namespace Pile
 

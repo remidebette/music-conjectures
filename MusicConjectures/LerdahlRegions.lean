@@ -1,4 +1,6 @@
-import MusicConjectures.EndingsByOrder
+module
+
+public import MusicConjectures.EndingsByOrder
 
 /-!
 # Lerdahl's regional distance, as shortest paths, on any note clock
@@ -27,6 +29,8 @@ times as the clock has steps.
   Likewise D♭ major (♭II) is 23 and C♯ major is 30. On 12 notes each pair is one region, at
   23.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

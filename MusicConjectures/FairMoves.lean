@@ -1,5 +1,7 @@
-import Mathlib
-import MusicConjectures.FairClock
+module
+
+public import Mathlib
+public import MusicConjectures.FairClock
 
 /-!
 # Every graph of major/minor moves is fair: nested snakes
@@ -50,6 +52,8 @@ and `fin_of_family`.
 
 Ours (no source): the statement in Lean and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairMoves
 
@@ -194,8 +198,8 @@ theorem mixture (hpos : ∀ A : Finset α, A.Nonempty → 1 ≤ c A)
         rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨x, hx⟩),
           ← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨x, hx⟩)]
         rw [Finset.sum_congr rfl fun w hw => by
-          rw [if_neg (fun h => (Finset.mem_erase.1 hw).1 (Subtype.ext h))]]
-        rw [if_pos rfl, eq_div_iff hΛpos.ne', add_mul, Finset.sum_mul,
+          rw [ite_eq_right (fun h => (Finset.mem_erase.1 hw).1 (Subtype.ext h))]]
+        rw [ite_eq_left rfl, eq_div_iff hΛpos.ne', add_mul, Finset.sum_mul,
           Finset.sum_congr rfl fun w _ => (show lam w / Λ * m w * Λ = lam w * m w by
             field_simp),
           show lam ⟨x, hx⟩ / Λ * e ⟨x, hx⟩ * Λ = lam ⟨x, hx⟩ * e ⟨x, hx⟩ by field_simp]
@@ -268,10 +272,15 @@ noncomputable def δ (j : ℕ) : ZMod n := s (j + 1) - s 0 + e s j
 /-- The number of level-`j` blocks in a level-`(j + 1)` block. -/
 noncomputable def q (j : ℕ) : ℕ := addOrderOf (δ s j : ZMod n ⧸ H s j)
 
+omit [NeZero n] in
 theorem e_succ (j : ℕ) : e s (j + 1) = e s j + ((q s j - 1 : ℕ) : ZMod n) * δ s j := rfl
+omit [NeZero n] in
 theorem H_succ (j : ℕ) : H s (j + 1) = H s j ⊔ AddSubgroup.zmultiples (δ s j) := rfl
+omit [NeZero n] in
 theorem Q_succ (j : ℕ) : Q s (j + 1) = Q s j * q s j := rfl
+omit [NeZero n] in
 @[simp] theorem H_zero : H s 0 = ⊥ := rfl
+omit [NeZero n] in
 @[simp] theorem Q_zero : Q s 0 = 1 := rfl
 
 theorem q_pos (j : ℕ) : 0 < q s j := addOrderOf_pos _
@@ -281,6 +290,7 @@ theorem Q_pos (j : ℕ) : 0 < Q s j := by
   | zero => simp
   | succ j ih => rw [Q_succ]; exact Nat.mul_pos ih (q_pos s j)
 
+omit [NeZero n] in
 theorem H_mono : Monotone (H s) :=
   monotone_nat_of_le_succ fun j => by rw [H_succ]; exact le_sup_left
 
@@ -294,9 +304,11 @@ noncomputable def mv : ℕ → ℕ → ℕ
   | 0, _ => 0
   | j + 1, a => if (a + 1) % Q s j = 0 then j + 1 else mv j (a % Q s j)
 
+omit [NeZero n] in
 theorem φ_succ (j a : ℕ) :
     φ s (j + 1) a = φ s j (a % Q s j) + ((a / Q s j : ℕ) : ZMod n) * δ s j := rfl
 
+omit [NeZero n] in
 theorem mv_succ (j a : ℕ) :
     mv s (j + 1) a = if (a + 1) % Q s j = 0 then j + 1 else mv s j (a % Q s j) := rfl
 
@@ -330,6 +342,7 @@ theorem block_div_mod {Q b r : ℕ} (hQ : 0 < Q) (hr : r < Q) :
     (Q * b + r) / Q = b ∧ (Q * b + r) % Q = r :=
   (Nat.div_mod_unique hQ).2 ⟨by ring, hr⟩
 
+omit [NeZero n] in
 theorem φ_zero_right (j : ℕ) : φ s j 0 = 0 := by
   induction j with
   | zero => rfl
@@ -348,6 +361,7 @@ theorem φ_last (j : ℕ) : φ s j (Q s j - 1) = e s j := by
       constructor <;> omega
     rw [φ_succ, Q_succ, key.1, key.2, ih, e_succ]
 
+omit [NeZero n] in
 theorem mv_le (j a : ℕ) : mv s j a ≤ j := by
   induction j generalizing a with
   | zero => exact le_refl 0
@@ -357,6 +371,7 @@ theorem mv_le (j a : ℕ) : mv s j a ≤ j := by
     · exact le_rfl
     · exact (ih _).trans (Nat.le_succ j)
 
+omit [NeZero n] in
 theorem mv_pos (j a : ℕ) (hj : 1 ≤ j) : 1 ≤ mv s j a := by
   induction j generalizing a with
   | zero => omega
@@ -383,6 +398,7 @@ theorem φ_step (j a : ℕ) : φ s j (a + 1) = φ s j a + (s (mv s j a) - s 0) :
     · obtain ⟨h1, h2⟩ := nocarry_mod hQ h
       rw [h1, h2, ih]; ring
 
+omit [NeZero n] in
 theorem φ_mem (j a : ℕ) : φ s j a ∈ H s j := by
   induction j generalizing a with
   | zero => exact zero_mem (⊥ : AddSubgroup (ZMod n))
@@ -394,9 +410,11 @@ theorem φ_mem (j a : ℕ) : φ s j a ∈ H s j := by
 
 theorem e_mem (j : ℕ) : e s j ∈ H s j := φ_last s j ▸ φ_mem s j _
 
+omit [NeZero n] in
 theorem δ_mem (j : ℕ) : δ s j ∈ H s (j + 1) := by
   rw [H_succ]; exact AddSubgroup.mem_sup_right (AddSubgroup.mem_zmultiples _)
 
+omit [NeZero n] in
 theorem qδ_mem (j : ℕ) : ((q s j : ℕ) : ZMod n) * δ s j ∈ H s j := by
   have := addOrderOf_nsmul_eq_zero (δ s j : ZMod n ⧸ H s j)
   rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, nsmul_eq_mul] at this
@@ -528,18 +546,18 @@ theorem cntA_block (j i t : ℕ) (hi : i ≤ j) :
   rw [show Q s j = Q s j - 1 + 1 by omega, List.range_succ, List.countP_append,
     show Q s j - 1 + 1 = Q s j by omega]
   have hlast : mv s (j + 1) (Q s j * t + (Q s j - 1)) = j + 1 := by
-    rw [mv_succ, if_pos]
+    rw [mv_succ, ite_eq_left]
     rw [show Q s j * t + (Q s j - 1) + 1 = Q s j * (t + 1) by rw [Nat.mul_succ]; omega]
     exact Nat.mul_mod_right _ _
   simp only [List.countP_singleton, hlast, decide_eq_true_eq]
-  rw [if_neg (by omega), add_zero, cntA]
+  rw [ite_eq_right (by omega), add_zero, cntA]
   apply List.countP_congr
   intro r hr
   rw [List.mem_range] at hr
   have h1 : (Q s j * t + r + 1) % Q s j ≠ 0 := by
     rw [show Q s j * t + r + 1 = Q s j * t + (r + 1) by ring]
     rw [(block_div_mod (b := t) hQ (show r + 1 < Q s j by omega)).2]; omega
-  rw [mv_succ, if_neg h1, (block_div_mod hQ (show r < Q s j by omega)).2]
+  rw [mv_succ, ite_eq_right h1, (block_div_mod hQ (show r < Q s j by omega)).2]
 
 theorem cntA_blocks (j i t : ℕ) (hi : i ≤ j) :
     cntA s (j + 1) i (Q s j * t) = t * cntA s j i (Q s j - 1) := by
@@ -558,10 +576,10 @@ theorem cntA_lower (j i : ℕ) (hi : i ≤ j) :
   rw [← Q_succ, cntA, show Q s (j + 1) = Q s (j + 1) - 1 + 1 by omega, List.range_succ,
     List.countP_append] at h
   have hlast : mv s (j + 1) (Q s (j + 1) - 1) = j + 1 := by
-    rw [mv_succ, if_pos]
+    rw [mv_succ, ite_eq_left]
     rw [show Q s (j + 1) - 1 + 1 = Q s (j + 1) by omega, Q_succ]
     exact Nat.mul_mod_right _ _
-  simp only [List.countP_singleton, hlast, decide_eq_true_eq, if_neg (show j + 1 ≠ i by omega),
+  simp only [List.countP_singleton, hlast, decide_eq_true_eq, ite_eq_right (show j + 1 ≠ i by omega),
     add_zero] at h
   rw [cntA, h, mul_comm]
 
@@ -581,7 +599,7 @@ theorem cntA_top (j : ℕ) : cntA s (j + 1) (j + 1) (Q s (j + 1) - 1) = q s j - 
   rw [show Q s j * q s j = Q s j * q s j - 1 + 1 by omega, List.range_succ,
     List.countP_append] at hends
   simp only [List.countP_singleton, decide_eq_true_eq,
-    show Q s j * q s j - 1 + 1 = Q s j * q s j by omega, Nat.mul_mod_right, if_true] at hends
+    show Q s j * q s j - 1 + 1 = Q s j * q s j by omega, Nat.mul_mod_right, ite_true] at hends
   rw [cntA, hQq]
   have hc : (List.range (Q s j * q s j - 1)).countP (fun a => decide (mv s (j + 1) a = j + 1)) =
       (List.range (Q s j * q s j - 1)).countP (fun p => decide ((p + 1) % Q s j = 0)) :=
@@ -618,6 +636,7 @@ def graph : SimpleGraph (ZMod n × Bool) := SimpleGraph.fromRel (rel S)
 /-- The edge of move `x` at the major triad on `r`. -/
 def edge (x r : ZMod n) : Sym2 (ZMod n × Bool) := s((r, false), (r + x, true))
 
+omit [NeZero n] in
 theorem adj_edge {x r : ZMod n} (hx : x ∈ S) {u v : ZMod n × Bool} (h : s(u, v) = edge x r) :
     (graph S).Adj u v := by
   rw [← SimpleGraph.mem_edgeSet, h, edge, SimpleGraph.mem_edgeSet, graph,
@@ -879,7 +898,7 @@ theorem countP_range_odd (P : ℕ → Prop) [DecidablePred P] (M : ℕ) :
 
 /-- The moves of the snake: move `s 0` is used `n` times, and move `s i` (`1 ≤ i`) as often as
 between blocks. -/
-theorem count_snake (K : ℕ) (hinj : ∀ l ≤ K, ∀ l' ≤ K, s l = s l' → l = l') (hQ : Q s K = n)
+theorem count_snake (K : ℕ) (hinj : ∀ l ≤ K, ∀ l' ≤ K, s l = s l' → l = l') (_hQ : Q s K = n)
     (i : ℕ) (hi : i ≤ K) (x : ZMod n) (hx : s i = x) :
     (List.range (2 * n - 1)).countP (fun p => mvVal s K p = x) =
       (if i = 0 then n else 0) + cntA s K i (n - 1) := by
@@ -915,6 +934,7 @@ number of cosets of the subgroup generated by the moves' differences. -/
 noncomputable def cS (A : Finset (ZMod n)) : ℕ :=
   if A.Nonempty then (D (A : Set (ZMod n))).index else 2 * n
 
+omit [NeZero n] in
 theorem index_mul_Q (K : AddSubgroup (ZMod n)) : K.index * Nat.card K = n := by
   rw [AddSubgroup.index_mul_card, Nat.card_zmod]
 
@@ -925,12 +945,14 @@ theorem index_le (K : AddSubgroup (ZMod n)) : K.index ≤ n := by
     _ ≤ K.index * Nat.card K := Nat.mul_le_mul_left _ this
     _ = n := h
 
+omit [NeZero n] in
 theorem cS_empty : cS (∅ : Finset (ZMod n)) = 2 * n := by simp [cS]
 
 theorem cS_pos (A : Finset (ZMod n)) (hA : A.Nonempty) : 1 ≤ cS A := by
   simp only [cS, hA, ite_true]
   exact Nat.pos_of_ne_zero (AddSubgroup.index_ne_zero_of_finite)
 
+omit [NeZero n] in
 theorem D_mono {A B : Finset (ZMod n)} (h : A ⊆ B) : D (A : Set (ZMod n)) ≤ D (B : Set (ZMod n)) :=
   AddSubgroup.closure_mono (Set.image2_subset (Finset.coe_subset.2 h) (Finset.coe_subset.2 h))
 
@@ -959,7 +981,7 @@ theorem cS_card (A : Finset (ZMod n)) (hA : A.Nonempty) :
           simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe] at hx
           obtain ⟨y, hy, rfl⟩ := hx
           exact AddSubgroup.subset_closure ⟨y, hy, a, ha, rfl⟩) (Set.toFinite _)
-  rw [cS, if_pos ⟨a, ha⟩, cS_empty]
+  rw [cS, ite_eq_left ⟨a, ha⟩, cS_empty]
   have := index_mul_Q (D (A : Set (ZMod n)))
   have h2 : A.card * (D (A : Set (ZMod n))).index ≤ n := by
     calc A.card * (D (A : Set (ZMod n))).index
@@ -998,7 +1020,7 @@ theorem ordering_snake (hconn : D (S : Set (ZMod n)) = ⊤) (σ : List (ZMod n))
       {x | ∃ l ≤ j, s l = x} = ((σ.take (j + 1)).toFinset : Set (ZMod n)) := by
     intro j hj
     ext x
-    simp only [Set.mem_setOf_eq, Finset.mem_coe, List.mem_toFinset, List.mem_take_iff_getElem]
+    simp only [Set.mem_ofPred_eq, Finset.mem_coe, List.mem_toFinset, List.mem_take_iff_getElem]
     constructor
     · rintro ⟨l, hl, rfl⟩
       exact ⟨l, by omega, (hget l (by omega)).symm⟩
@@ -1008,7 +1030,7 @@ theorem ordering_snake (hconn : D (S : Set (ZMod n)) = ⊤) (σ : List (ZMod n))
     intro j hj
     have hne' : (σ.take (j + 1)).toFinset.Nonempty :=
       ⟨σ[0], List.mem_toFinset.2 (List.mem_take_iff_getElem.2 ⟨0, by omega, rfl⟩)⟩
-    rw [cS, if_pos hne', ← hset j hj, ← H_eq_D]
+    rw [cS, ite_eq_left hne', ← hset j hj, ← H_eq_D]
   have hHK : H s K = ⊤ := by
     rw [H_eq_D, hset K (by omega), show K + 1 = σ.length by omega, List.take_length, hσ, hconn]
   have hQ : Q s K = n := by
@@ -1031,11 +1053,11 @@ theorem ordering_snake (hconn : D (S : Set (ZMod n)) = ⊤) (σ : List (ZMod n))
         rw [cntA, show n - 1 = 0 by omega]; rfl
       · exact List.countP_eq_zero.2 fun a _ => by
           simpa using (Nat.one_le_iff_ne_zero.1 (mv_pos s K a hK0))
-    rw [h0, if_pos rfl, List.take_zero, List.toFinset_nil, cS_empty, hcS 0 hlen, H_zero,
+    rw [h0, ite_eq_left rfl, List.take_zero, List.toFinset_nil, cS_empty, hcS 0 hlen, H_zero,
       AddSubgroup.index_bot, Nat.card_zmod]
     omega
   · -- move `i + 1`: `index (H i) − index (H (i + 1))` times
-    rw [if_neg (Nat.succ_ne_zero i), zero_add, hcS i (by omega), hcS (i + 1) (by omega)]
+    rw [ite_eq_right (Nat.succ_ne_zero i), zero_add, hcS i (by omega), hcS (i + 1) (by omega)]
     have hc := cntA_eq s i K (by omega)
     rw [hQ] at hc
     have h1 := hidx i
@@ -1131,7 +1153,7 @@ theorem fair_moves (hS : S.Nonempty)
   refine ⟨_, _, ?_, ?_, a', b', P', hH', hk⟩
   · exact Fintype.card_pos_iff.2 ⟨⟨i0, ⟨0, hmpos i0⟩, (0, false)⟩⟩
   · have hcS1 : cS S = 1 := by
-      rw [cS, if_pos ⟨x0, hx0⟩]
+      rw [cS, ite_eq_left ⟨x0, hx0⟩]
       show (D (S : Set (ZMod n))).index = 1
       rw [show D (S : Set (ZMod n)) = ⊤ from hconn, AddSubgroup.index_top]
     have hpos : (0 : ℚ) < ((∑ i, mult i * (2 * countMove x0 (P i).edges) : ℕ) : ℚ) := by

@@ -1,5 +1,7 @@
-import MusicConjectures.BackbiteStuckData
-import MusicConjectures.Cayley
+module
+
+public import MusicConjectures.BackbiteStuckData
+public import MusicConjectures.Cayley
 
 /-!
 # A stuck Hamiltonian path: our vertex-transitive conjecture is false
@@ -39,6 +41,8 @@ permutation in lexicographic order) through the bijection `enc`.
 
 Ours (no source but the one above): the Lean statements and proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteStuck
 
@@ -112,7 +116,7 @@ theorem exists_of_halvesOK (hadj : ∀ x y, G.Adj x y ↔ y ∈ adj x) {X : List
       exact (nodup_append.mp hnd).2.2 _ hin _ hz rfl
     have hb : bite adj (a :: t) j = some (((a :: t).take j).reverse ++ (a :: t).drop j) := by
       simp only [bite]
-      rw [if_pos]
+      rw [ite_eq_left]
       refine ⟨hj2, hjx, ?_⟩
       rw [getElem_append_left hjx] at hadjj
       simpa [elem_eq_mem, getD_eq_getElem?_getD, getElem?_eq_getElem hjx] using hadjj

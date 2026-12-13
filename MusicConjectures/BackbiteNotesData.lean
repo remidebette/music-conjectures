@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteCheck
+module
+
+public import MusicConjectures.BackbiteCheck
 
 /-!
 # Certificate for backbites: the 12 notes, steps 3 and 4 (square pads) (generated)
@@ -7,6 +9,8 @@ Printed by `python scripts/backbite_cert.py notes` (do not edit by hand). Data, 
 kernel checks it (`MusicConjectures.BackbiteCheck`). 688 paths end at vertex 0; the
 greatest depth is 5; the chains back to the root have at most 10 moves.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteNotesData
 

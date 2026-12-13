@@ -1,8 +1,11 @@
-import Mathlib
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends
-import PaperLib.Combinatorics.Graph.Tree
-import TauCeti.Combinatorics.Graph.Connectivity.CutVertex
-import TauCeti.Combinatorics.Graph.Connectivity.EdgeCut
+module
+
+public import Mathlib
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+public import PaperLib.Combinatorics.Graph.Tree
+public import TauCeti.Combinatorics.Graph.Connectivity.CutVertex
+public import TauCeti.Combinatorics.Graph.Connectivity.EdgeCut
+import all TauCeti.Combinatorics.Graph.Connectivity.EdgeCut
 
 /-!
 # Our multigraphs as Mathlib's `Graph`, and what the libraries then give
@@ -37,6 +40,8 @@ Libraries used, statements read: Mathlib's `Graph` (`Graph.restrict`, `Graph.ind
 reviewed only by agents): `PaperLib/Combinatorics/Graph/Tree.lean`
 (`Graph.isTree_iff_connected_and_ncard_vertexSet_eq`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.LeafExchange
 
@@ -133,7 +138,7 @@ theorem sepFree_iff (S : Set W) :
     refine h (X \ S) Set.disjoint_sdiff_left ⟨x, hxX, hxS⟩ ⟨y, ?_⟩ fun f a b hf ha => ?_
     · simp [hyX, hyS]
     · by_contra hb
-      simp only [Set.mem_diff, not_and, not_not, not_or] at hb ha
+      simp only [Set.mem_sdiff, not_and, not_not, not_or] at hb ha
       exact hc ⟨f, a, b, by simp [hf, ha.2, hb.2], ha.1, fun hbX => hb.2 (hb.1 hbX)⟩
   · rintro h X hXS ⟨x, hx⟩ ⟨z, hz⟩ hc
     simp only [Set.mem_compl_iff, Set.mem_union, not_or] at hz

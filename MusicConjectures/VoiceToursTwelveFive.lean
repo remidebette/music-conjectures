@@ -1,5 +1,7 @@
-import MusicConjectures.VoiceTours
-import MusicConjectures.VoiceToursData
+module
+
+public import MusicConjectures.VoiceTours
+public import MusicConjectures.VoiceToursData
 
 /-!
 # A closed tour of the 792 five-note chords of the twelve-note clock
@@ -21,6 +23,8 @@ pass over the list keeps the masks already seen as the bits of a single number (
 proved once, says a list that passes has no repeat; `List.Nodup.of_map` brings it back to the
 chords (no need for the mask to be injective: two equal chords have equal masks).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.VoiceTours
 

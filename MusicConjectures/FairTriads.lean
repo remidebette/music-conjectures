@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteTriads
+module
+
+public import MusicConjectures.BackbiteTriads
 
 /-!
 # The 24 triads under P, L, R: a fair list of Hamiltonian paths
@@ -23,6 +25,8 @@ and in `scripts/fair_traversal.py`, not in Lean.
 
 Ours (no source): the statement for this graph and its proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairTriads
 

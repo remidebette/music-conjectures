@@ -1,5 +1,8 @@
-import Mathlib
-import TauCeti.Order.Lattice.Submodular
+module
+
+public import Mathlib
+public import TauCeti.Order.Lattice.Submodular
+import all TauCeti.Order.Lattice.Submodular
 
 /-!
 # The base polytope of a submodular function is the hull of its greedy vertices
@@ -45,6 +48,8 @@ Tau Ceti version, over any linearly ordered field, with its own constructive pro
 of an integer rank is its `greedyBase` (`MusicConjectures/GreedyBaseBridge.lean`). The namespace is `BasePolytope`, not
 `Polymatroid`, which is PaperLib's structure.
 -/
+
+@[expose] public section
 
 namespace BasePolytope
 

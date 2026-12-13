@@ -1,7 +1,9 @@
-import MusicConjectures.ProgressionClock
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Data.List.Rotate
-import Mathlib.Algebra.Group.Basic
+module
+
+public import MusicConjectures.ProgressionClock
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Data.List.Rotate
+public import Mathlib.Algebra.Group.Basic
 
 /-!
 # Progressions and loops: chords, keys, tension rules and the pile of waiting chords
@@ -46,6 +48,8 @@ everything here commutes with transposition: `dep_transpose`, `pileOf_transpose`
   pp. 626–631; fragile, emergent and absent tonics, pp. 639–643 (after M. Spicer, Music Theory
   Online 23(2), 2017).
 -/
+
+@[expose] public section
 
 namespace Progression
 

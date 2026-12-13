@@ -1,5 +1,7 @@
-import PaperLib.Combinatorics.DifferenceSet.Supplementary
-import KnownResults.Combinatorics.Additive.HexachordTheorem
+module
+
+public import PaperLib.Combinatorics.DifferenceSet.Supplementary
+public import KnownResults.Combinatorics.Additive.HexachordTheorem
 
 /-!
 # The hexachord theorem and PaperLib's difference counts
@@ -23,6 +25,8 @@ Sources: as in `HexachordTheorem.lean` (E. Amiot, *Music Through Fourier Space*,
 Thm 2.27 p. 41, and the others listed there). PaperLib is AI-written and agent-reviewed only: the
 statements used were read for this file.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

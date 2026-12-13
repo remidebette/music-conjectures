@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Connected fundamental domains of a lattice of translations
@@ -25,6 +27,8 @@ On a note grid (the Tonnetz, an isomorphic keyboard), `L` is the set of steps th
 same pitch class, and a connected fundamental domain is a patch of pads with every pitch class
 once.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures
 

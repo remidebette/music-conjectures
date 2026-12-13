@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteCheck
+module
+
+public import MusicConjectures.BackbiteCheck
 
 /-!
 # Counting Hamiltonian cycles from the certificates of backbites
@@ -31,6 +33,8 @@ The counts themselves (62 for the triads, 126 for the notes by thirds) are in
 
 Ours (no source): the definitions and the method.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.HamCycles
 

@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Data.Finset.Max
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # On the line, the sorted voice leading is the smallest
@@ -54,6 +56,8 @@ L1; no Monge arrays or assignment problem were found in Mathlib, Tau Ceti or Pap
 Tymoczko's "reasonable" sizes (Appendix A, p. 398, n. 6): the statement for every such size is
 not attempted here.
 -/
+
+@[expose] public section
 
 namespace VoiceLeading
 

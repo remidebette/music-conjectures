@@ -1,8 +1,10 @@
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
+module
+
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
 
 /-!
 # Scales on a note clock of any size: spans, maximal evenness, the J-function
@@ -38,6 +40,8 @@ note `i` is from the even place `c i / d`, scaled by `d`. Everything in these fi
 through it: a scale is a J-function exactly when its defect stays in a window of width `d`
 (`MaximallyEven.eq_jFun_iff`), and maximally even exactly when it does (`Characterisation`).
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

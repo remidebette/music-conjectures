@@ -1,4 +1,6 @@
-import MusicConjectures.SyntaxDCFL
+module
+
+public import MusicConjectures.SyntaxDCFL
 
 /-!
 # `Progression.lean` is the chain model on 12 notes
@@ -8,6 +10,8 @@ the rules agree by definition (`depRel_twelve`); the tables of qualities and mod
 are the chain read on 12 notes (`chain_twelve`, `mode_twelve`), and so are the piles
 (`pileOf_twelve`).
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 
