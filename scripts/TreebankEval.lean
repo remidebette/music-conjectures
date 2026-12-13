@@ -1,5 +1,6 @@
 import MusicConjectures.RohrmeierWeight
 import MusicConjectures.GrammarViterbi
+import MusicConjectures.GrammarOptimal
 
 /-!
 # Rohrmeier's 2020 grammar against the Jazz Harmony Treebank
@@ -14,7 +15,9 @@ For each tune, on 12 notes with Rohrmeier's 2020 grammar and the tune's key:
 * **coverage**: is there a tree of the grammar with exactly the experts' brackets? The Viterbi chart
   restricted to their spans (`best … allowed`) says so, and gives such a tree, the cheapest under the
   uniform grammar; its schemas are what the training tunes contribute;
-* **span precision** (Harasim, Rohrmeier and O'Donnell, ISMIR 2018, §6.2: the share of the spans of
+* **span precision**, of trees that are each proved the cheapest (`bestCertified`,
+  `RohrmeierWeight.cheapest2020`: a tune whose chart fails the certificate check counts as not
+  parsed) (Harasim, Rohrmeier and O'Donnell, ISMIR 2018, §6.2: the share of the spans of
   the inner nodes of the tree found that are spans of the experts' tree) of the cheapest tree under
   four costs: one per rule, the uniform grammar, schema costs over all symbols, and
   schema costs per class of symbol (a degree and mode, or a kind of keyless chord), the analogue of
@@ -144,7 +147,7 @@ def main : IO Unit := do
     let t0 ← IO.monoMsNow
     let mut ok := false
     for (i, (_, c)) in costs.zipIdx.map (fun (p, i) => (i, p)) do
-      match best (rhs g) idx20 c (.deg 0 t.key) t.chords with
+      match bestCertified (rhs g) idx20 (syms2020 12) c (.deg 0 t.key) t.chords with
       | some (_, b) =>
         ok := true
         let (h, n) := precision b t.spans
