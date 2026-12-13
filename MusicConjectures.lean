@@ -75,6 +75,8 @@ import MusicConjectures.GrammarParse
 import MusicConjectures.RohrmeierParse
 import MusicConjectures.GrammarCNF
 import MusicConjectures.RohrmeierRecognise
+import MusicConjectures.GrammarWeight
+import MusicConjectures.RohrmeierWeight
 import MusicConjectures.HarmonyClock
 import MusicConjectures.FormClock
 import MusicConjectures.EndingsByOrder

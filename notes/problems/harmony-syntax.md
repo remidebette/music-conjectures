@@ -100,8 +100,10 @@ these grammars are not in.
 
 A chart parser, bottom up, for any grammar given by its right sides, ranking trees by size; every
 tree it returns is checked against the grammar, so it is sound (`mem_language_of_mem_parse`). On
-the chords of Rohrmeier's 2020 Fig. 4 (right) and Fig. 9 (top), the smallest tree it finds is the
-one he draws (`scripts/RohrmeierParseDemo.lean`). For the 2011 grammar the smallest trees stay at
+the chords of Rohrmeier's 2020 Fig. 4 (right) and Fig. 15, the smallest tree it finds is the one he
+draws (`scripts/RohrmeierParseDemo.lean`); on Fig. 9 (top) it is not: he prepares the second `V`
+by `IV` (rule 6), where the smallest tree prolongs the tonic over `F`. (An earlier version of this
+note said Fig. 9 matched; it does not.) For the 2011 grammar the smallest trees stay at
 the scale-degree level, which shows how far its functional and degree levels overlap. The trees
 come out as JSON for drawing.
 
@@ -121,12 +123,38 @@ is accepted). The 2011 grammar accepts his Figures 2, 4 and 5 but also each with
 chord and each reversed: its half-cadence rule `TR → TR DR` and its modulations by `ψ` let almost
 any sequence through, so the ranking of readings matters more there than membership.
 
+## Ranking readings by cost (`GrammarWeight.lean`, `RohrmeierWeight.lean`)
+
+A rule gets a cost in ℕ (`-log` of a probability) and a tree the sum of its rules' costs. This is a
+weighted grammar of PaperLib over Mathlib's min-plus semiring `MinTropical ℕ∞`
+(`weight_toParseTree`: PaperLib's weight of a tree is its cost; the semiring's sum is `min`, so the
+best reading is the cheapest tree). The parser ranks by any such cost. For Rohrmeier's 2020 grammar:
+`schemaOf` reads his rule schema (1), (5)–(20) or a surface chord off each rule; `uniformCost` is the
+grammar with every right side of a symbol equally likely, the uniform prior of Harasim, Rohrmeier
+and O'Donnell (ISMIR 2018, §6.2); `schemaCost` gives each schema one cost in every key, their
+key-independent model (§3.1); `fitCosts` estimates those costs from trees by counting schemas.
+
+`scripts/RohrmeierWeightDemo.lean`, on 12 notes, keeps 3 trees per symbol and span, and asks where
+his own tree comes, with costs fitted on his other figures (each left out in turn):
+
+| Figure | by size | uniform grammar | schema costs from the other figures |
+|---|---|---|---|
+| 4 (right) | first | not kept | first |
+| 6 | not kept | not kept | not kept |
+| 9 (top) | not kept | not kept | not kept |
+| 15 | first | first | first |
+
+Fig. 8 (twelve chords) did not finish in 90 minutes interpreted: it is used to fit costs but not parsed. Five figures are far
+too few to fit costs; the point is the machinery. Learning them needs a corpus of trees: the Jazz
+Harmony Treebank (Harasim, Finkensiep, Ericson, O'Donnell and Rohrmeier, ISMIR 2020) holds such
+analyses; only schema counts drawn from it, not its pieces, would go into this repository.
+
 ## Still to do
 
 - How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
   languages differ (the 2011 grammar has deceptive endings on `tp`).
-- Ranking readings by likelihood rather than size: PaperLib's weighted grammars
-  (`ContextFree/Weighted.lean`), with weights learnt from annotated corpora.
+- Learning the schema costs from the Jazz Harmony Treebank, per symbol as Harasim et al. do, and
+  a compiled parser fast enough for long pieces.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
   Granroth-Wilding and Steedman's categorial grammar.
 - How the pile's single reading sits among the grammar's trees.

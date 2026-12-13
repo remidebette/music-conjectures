@@ -54,40 +54,44 @@ def Index.build (rhs : S → List (List (Symbol T S))) (syms : List S) (code : S
 /-- A cell of the chart: the symbols derived on a span, each with some of its trees. -/
 abbrev Cell (T S : Type) := List (S × List (PTree T S))
 
-/-- Insert a tree into a list sorted by size, keeping the `width` smallest, without repeats. -/
-def insertTree (width : ℕ) (ts : List (PTree T S)) (t : PTree T S) : List (PTree T S) :=
+/-- Insert a tree into a list sorted by `key` (by default the size), keeping the `width` lowest,
+without repeats. -/
+def insertTree (width : ℕ) (ts : List (PTree T S)) (t : PTree T S)
+    (key : PTree T S → ℕ := PTree.size) : List (PTree T S) :=
   if t ∈ ts then ts else
-    ((ts.filter (·.size ≤ t.size)) ++ [t] ++ (ts.filter (·.size > t.size))).take width
+    ((ts.filter (key · ≤ key t)) ++ [t] ++ (ts.filter (key · > key t))).take width
 
-/-- Add a tree for `X` to a cell, keeping the `width` smallest trees of each symbol. -/
-def Cell.add (width : ℕ) (c : Cell T S) (X : S) (t : PTree T S) : Cell T S :=
-  if c.any (·.1 = X) then c.map fun p => if p.1 = X then (X, insertTree width p.2 t) else p
+/-- Add a tree for `X` to a cell, keeping the `width` lowest trees of each symbol by `key`. -/
+def Cell.add (width : ℕ) (c : Cell T S) (X : S) (t : PTree T S)
+    (key : PTree T S → ℕ := PTree.size) : Cell T S :=
+  if c.any (·.1 = X) then c.map fun p => if p.1 = X then (X, insertTree width p.2 t key) else p
   else c ++ [(X, [t])]
 
 /-- Close a cell under the one-for-one rules, from the smallest tree of each symbol, until
 nothing changes or `fuel` rounds have passed. -/
-def Cell.closeUnary (idx : Index T S) (width : ℕ) : ℕ → Cell T S → Cell T S
+def Cell.closeUnary (idx : Index T S) (width : ℕ) (key : PTree T S → ℕ := PTree.size) :
+    ℕ → Cell T S → Cell T S
   | 0, c => c
   | fuel + 1, c =>
     let c' := c.foldl (init := c) fun acc (A, ts) =>
       match ts with
       | [] => acc
       | t :: _ => (idx.un.getD (idx.code A) []).foldl (init := acc) fun acc X =>
-          acc.add width X (.unary X t)
-    if c' = c then c else Cell.closeUnary idx width fuel c'
+          acc.add width X (.unary X t) key
+    if c' = c then c else Cell.closeUnary idx width key fuel c'
 
 /-- The chart parser: `cells` maps a span `(i, j)` (positions `i ≤ j`) to its cell; filled by
 increasing length. -/
-def chart (rhs : S → List (List (Symbol T S))) (idx : Index T S) (width : ℕ) (w : List T) :
-    Array (Array (Cell T S)) := Id.run do
+def chart (rhs : S → List (List (Symbol T S))) (idx : Index T S) (width : ℕ) (w : List T)
+    (key : PTree T S → ℕ := PTree.size) : Array (Array (Cell T S)) := Id.run do
   let L := w.length
   let mut cells : Array (Array (Cell T S)) := Array.replicate (L + 1) (Array.replicate (L + 1) [])
   -- spans of length one: the surface rules
   for i in [0:L] do
     let some c := w[i]? | continue
     let base : Cell T S := idx.syms.foldl (init := []) fun acc X =>
-      if [.terminal c] ∈ rhs X then acc.add width X (.leaf X c) else acc
-    cells := cells.modify i (·.set! (i + 1) (Cell.closeUnary idx width (idx.syms.length) base))
+      if [.terminal c] ∈ rhs X then acc.add width X (.leaf X c) key else acc
+    cells := cells.modify i (·.set! (i + 1) (Cell.closeUnary idx width key (idx.syms.length) base))
   for len in [2:L + 1] do
     for i in [0:L + 1 - len] do
       let j := i + len
@@ -102,7 +106,7 @@ def chart (rhs : S → List (List (Symbol T S))) (idx : Index T S) (width : ℕ)
             | some (_, tas) =>
               for ta in tas do
                 for tb in tbs do
-                  c := c.add width X (.binary X ta tb)
+                  c := c.add width X (.binary X ta tb) key
       for k1 in [i + 1:j] do
         for k2 in [k1 + 1:j] do
           let ca := (cells.getD i #[]).getD k1 []
@@ -113,23 +117,23 @@ def chart (rhs : S → List (List (Symbol T S))) (idx : Index T S) (width : ℕ)
               match ca.find? (·.1 = A), cb.find? (·.1 = B) with
               | some (_, ta :: _), some (_, tb :: _) =>
                 match tcs with
-                | tc :: _ => c := c.add width X (.ternary X ta tb tc)
+                | tc :: _ => c := c.add width X (.ternary X ta tb tc) key
                 | [] => pure ()
               | _, _ => pure ()
-      cells := cells.modify i (·.set! j (Cell.closeUnary idx width (idx.syms.length) c))
+      cells := cells.modify i (·.set! j (Cell.closeUnary idx width key (idx.syms.length) c))
   return cells
 
 /-- **The trees** of `w` with top `s₀` that the chart finds, each checked against the grammar. -/
 def parse (rhs : S → List (List (Symbol T S))) (idx : Index T S) (width : ℕ) (s₀ : S)
-    (w : List T) : List (PTree T S) :=
-  let cells := chart rhs idx width w
+    (w : List T) (key : PTree T S → ℕ := PTree.size) : List (PTree T S) :=
+  let cells := chart rhs idx width w key
   let top := ((cells.getD 0 #[]).getD w.length []).find? (·.1 = s₀)
   (top.map (·.2)).getD [] |>.filter fun t => t.sym = .nonterminal s₀ ∧ t.yield = w ∧ t.valid rhs
 
 /-- **The parser is sound**: a tree it returns shows the sequence is in the language. -/
 theorem mem_language_of_mem_parse [Fintype S] (rhs : S → List (List (Symbol T S)))
-    (idx : Index T S) (width : ℕ) (s₀ : S) (w : List T) {t : PTree T S}
-    (ht : t ∈ parse rhs idx width s₀ w) : w ∈ (grammarOf rhs s₀).language := by
+    (idx : Index T S) (width : ℕ) (s₀ : S) (w : List T) (key : PTree T S → ℕ) {t : PTree T S}
+    (ht : t ∈ parse rhs idx width s₀ w key) : w ∈ (grammarOf rhs s₀).language := by
   simp only [parse, List.mem_filter, decide_eq_true_eq] at ht
   obtain ⟨_, htop, hy, hv⟩ := ht
   rw [← hy]
