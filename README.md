@@ -1,17 +1,36 @@
 # music-conjectures
 
-Open problems in mathematics that touch music theory, found on
-[Left to Solve](https://lefttosolve.com) and worked on in Lean 4 with Mathlib and Google DeepMind's
+The mathematics behind Hearsight, written in Lean 4 with Mathlib, Tau Ceti and Google DeepMind's
 [PaperLib](https://github.com/google-deepmind/formal-papers).
 
-A companion to Hearsight (tools to learn composition, with its own music theory stated and proved
-in core Lean, `MusicSpec`). The two are kept apart on purpose:
+Hearsight is a set of tools to learn music composition: the Tonnetz and neo-Riemannian moves on
+an isomorphic hexagonal keyboard, harmony and its grammar, metre and form, always checked against
+music people actually made. Its own music theory is stated and proved in core Lean (`MusicSpec`,
+no dependencies, fast to check). This repository is where that theory meets the mathematical
+literature, with the heavy libraries Hearsight does not carry.
+
+## What is here
+
+Three Lean libraries, by where a result can go next:
+
+| Library | What | Builds on | Where it can go |
+|---|---|---|---|
+| `KnownResults/` | results already in the literature and not found in Lean (the hexachord theorem, Lovász's leaf exchanges, Serre's trees of representatives, ...) | Mathlib and Tau Ceti only | offered to [Tau Ceti](https://github.com/TauCetiProject) or Mathlib, result by result; index in `notes/known/README.md` |
+| `KnownResultsPaperLib/` | the same, when the proof uses PaperLib (maximally even scales, rhythmic tiling canons) | Mathlib, Tau Ceti, PaperLib, `KnownResults` | moves to `KnownResults/` once the PaperLib lemmas it uses are upstream |
+| `MusicConjectures/` | the theory Hearsight uses (harmony, grammars of chord progressions, metre and form, voice leading, the Tonnetz), open problems and our own conjectures | anything | what Hearsight can use goes back by hand into `MusicSpec` and its guides; a conjecture or a solved open problem can become a statement for [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) or [Left to Solve](https://lefttosolve.com) |
+
+Also: `notes/` (one note per problem, the music anchors, the known results, what we sent to other
+libraries), `scripts/` (searches and enumerations in Python and C++, the generators of the data
+the kernel checks), `notes/drafts/` (Lean statements outside the library).
+
+## Why apart from Hearsight
 
 - **Different libraries.** This repository builds on Lean 4.36 with Mathlib and PaperLib;
-  `MusicSpec` is core Lean 4.36 with no dependencies.
-- **Different weight.** Mathlib is several GB and long builds; Hearsight's checks stay fast.
-- **Different aim.** Hearsight serves learning to compose; these are open problems in general
-  mathematics. What helps Hearsight goes back by hand (a small case, a figure).
+  `MusicSpec` is core Lean 4.36 with no dependencies. Nothing here imports it.
+- **Different weight.** Mathlib and PaperLib are several GB and long builds; Hearsight's checks
+  stay fast.
+- **Different readers.** A result here is written for a mathematician or a Lean library first;
+  Hearsight takes the small case, the figure or the definition it needs, under its own rules.
 
 ## Glossary
 
@@ -62,7 +81,9 @@ Music first, then the mathematics; the words are used in this sense throughout.
   **crossing free** when no voice that starts below another ends above it; between chords listed
   upward these are the rotations (note i to note i + r).
 
-## Layout
+## Contents by file
+
+The files of each library, with what they prove. (To be grouped by topic folder.)
 
 | Path | What |
 |---|---|

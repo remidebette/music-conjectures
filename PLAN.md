@@ -1,7 +1,9 @@
 # Plan
 
-Find the open problems on Left to Solve (https://lefttosolve.com) that touch music theory, choose
-a few, and work on them in Lean with Mathlib; bring back to Hearsight what helps it teach.
+The mathematics behind Hearsight (README, "What is here"): known results to offer to Tau Ceti or
+Mathlib, the theory Hearsight uses, and open problems and conjectures that may become statements
+for formal-conjectures or Left to Solve. The work started from Left to Solve's problems that touch
+music; the phases below record that start, and the table is its status.
 
 ## Status
 

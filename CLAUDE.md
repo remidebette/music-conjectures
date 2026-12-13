@@ -5,6 +5,11 @@ then PLAN.md (status and phases), then `notes/candidates.md`.
 
 ## Relation to Hearsight
 
+This repository supports Hearsight: a Lean library of the mathematics it rests on (known
+results to offer to Tau Ceti or Mathlib, kept in the two known-result libraries) and conjectures
+that may become statements for formal-conjectures or Left to Solve (README, "What is here").
+Left to Solve is one destination among several, not the aim.
+
 Hearsight is the maintainer's main project (not public yet); its music
 theory is in `spec/lean/` (`MusicSpec`, core Lean 4.36, no Mathlib, names following Mathlib's).
 Nothing here imports it: the Lean versions differ. When a definition is taken from `MusicSpec`,
