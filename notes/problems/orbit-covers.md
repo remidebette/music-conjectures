@@ -21,7 +21,7 @@ triads. Its **nerve** records which chords share a degree.
 | Faces of the two nerves: 7, 14, 7 and 7, 21, 7 | S p. 11 | `faceCount_tertian`, `faceCount_cluster` | proved |
 | The second kind is the Fano plane | S p. 11 | `cluster_eq_translate_paley` (with PaperLib's `paleySevenDiffSet`) | proved |
 | Affinely equivalent chords have isomorphic nerves | S Cor. 4.1; P Thm 4.1, p. 32 | `AffineEquiv.nerveIso` | proved, every `n` |
-| Isomorphic nerves force affinely equivalent chords | same | `nerveIso_eight`, `not_affineEquiv_eight` | false on 8 degrees |
+| Isomorphic nerves force affinely equivalent chords | same | `nerveIso_iff_affineEquiv_seven`; `nerveIso_eight`, `not_affineEquiv_eight` | proved for triads on 7 degrees; false on 8 degrees |
 | Mode morphisms `j ↦ (m / gcd n m) j` form a category | P Def. 2.2, p. 10 | `ModeMorphism.modeHom_comp_ne` | false: 2 → 4 → 2 |
 | The pairs a region may expand to | P formula (42), p. 85 | `FunctionalExpansion.rule4_notMem_printed`, `rohrmeier_mem_repaired` | formula repaired |
 
@@ -64,8 +64,7 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
 
 ## Open here
 
-- The converse for `n = 7` by enumeration (35 triads), and whether it holds for chords with
-  `gcd n k = 1` on 12 and 24 notes.
+- Whether the converse holds for chords with `gcd n k = 1` on 12 and 24 notes.
 - Betti numbers of the two nerves on 7 degrees (one loop, eight loops) with PaperLib's
   `AbstractSimplicialComplex.bettiNumber`.
 - The nerve of the 24 major and minor triads against the Tonnetz, through PaperLib's Dowker

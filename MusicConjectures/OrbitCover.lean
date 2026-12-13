@@ -49,6 +49,8 @@ cover of `A` when the translates `A + i`, `i ∈ s`, share a degree (`IsFace`). 
   7, 21, 7 faces of 1, 2, 3 chords and none of 4 (S, p. 11).
 * `AffineEquiv.nerveIso` : affinely equivalent chords have isomorphic nerves (the easy direction
   of S, Corollary 4.1, p. 14, and of P, Theorem 4.1, p. 32).
+* `nerveIso_iff_affineEquiv_seven` : for triads on 7 degrees the converse holds too, through
+  `NerveIso.faceCount_eq` (isomorphic nerves have the same face counts) and the number of edges.
 * `nerveIso_eight`, `not_affineEquiv_eight` : the converse fails on 8 degrees for the chords
   `{0, 1, 2, 5}` and `{0, 1, 3, 4}`, whose covers are not primitive (`gcd 8 4 ≠ 1`). The counter
   example was found by computer search here.
@@ -298,6 +300,40 @@ theorem AffineEquiv.nerveIso {A B : Finset (ZMod n)} (h : AffineEquiv A B) : Ner
     have hy' : y = u * (v * (y - b)) + b := by rw [← mul_assoc, huv, one_mul]; ring
     rw [hy'] at this
     exact (key _ i).mp this
+
+/-- Isomorphic nerves have the same number of faces of each size. -/
+theorem NerveIso.faceCount_eq {A B : Finset (ZMod n)} (h : NerveIso A B) (k : ℕ) :
+    faceCount A k = faceCount B k := by
+  obtain ⟨e, he⟩ := h
+  unfold faceCount
+  refine Finset.card_bij (fun s _ => s.map e.toEmbedding) ?_ ?_ ?_
+  · intro s hs
+    simp only [mem_filter, mem_powersetCard, subset_univ, true_and] at hs ⊢
+    exact ⟨by rw [card_map]; exact hs.1, (he s).mp hs.2⟩
+  · intro s _ t _ hst
+    exact Finset.map_injective _ hst
+  · intro t ht
+    simp only [mem_filter, mem_powersetCard, subset_univ, true_and] at ht
+    have hmap : (t.map e.symm.toEmbedding).map e.toEmbedding = t := by
+      ext x; simp
+    refine ⟨t.map e.symm.toEmbedding, ?_, hmap⟩
+    simp only [mem_filter, mem_powersetCard, subset_univ, true_and]
+    exact ⟨by rw [card_map]; exact ht.1, (he _).mpr (by rw [hmap]; exact ht.2)⟩
+
+/-- On 7 degrees two triads whose nerves have the same number of edges are affinely
+equivalent. -/
+theorem affineEquiv_of_faceCount_two_seven :
+    ∀ A ∈ (univ : Finset (ZMod 7)).powersetCard 3, ∀ B ∈ (univ : Finset (ZMod 7)).powersetCard 3,
+      faceCount A 2 = faceCount B 2 → AffineEquiv A B := by
+  decide +kernel
+
+/-- **S, Corollary 4.1 (p. 14), for triads on 7 degrees.** Two triads have isomorphic nerves if
+and only if an affine map with invertible slope sends one onto the other. -/
+theorem nerveIso_iff_affineEquiv_seven {A B : Finset (ZMod 7)} (hA : A.card = 3)
+    (hB : B.card = 3) : NerveIso A B ↔ AffineEquiv A B :=
+  ⟨fun h => affineEquiv_of_faceCount_two_seven A (mem_powersetCard.mpr ⟨subset_univ _, hA⟩) B
+      (mem_powersetCard.mpr ⟨subset_univ _, hB⟩) (h.faceCount_eq 2),
+    AffineEquiv.nerveIso⟩
 
 /-! ### The converse fails on 8 degrees -/
 
