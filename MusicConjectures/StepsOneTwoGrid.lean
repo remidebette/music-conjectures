@@ -210,14 +210,14 @@ theorem rowsOf_run {m k : ℕ} {b : ℕ → ℤ} {i : ℕ} (h : 2 * k + i < m) :
   have h1 : ¬ ((2 * k + i : ℕ) : ℤ) < 2 * k := by omega
   have h2 : ((2 * k + i : ℕ) : ℤ) < m := by omega
   simp only [rowsOf]
-  rw [if_neg (by push_cast at h1 ⊢; omega), if_pos (by push_cast at h2 ⊢; omega)]
+  rw [ite_eq_right (by push_cast at h1 ⊢; omega), ite_eq_left (by push_cast at h2 ⊢; omega)]
   congr
   omega
 
 theorem rowsOf_high {m k : ℕ} {b : ℕ → ℤ} {v : ℤ} (hk : 2 * k < m) (h : m ≤ v) :
     rowsOf m k b v = k + b (m - 1 - 2 * k) + (v - m + 1) / 2 := by
   simp only [rowsOf]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- **The region of a row list**: the cells of the shape with these rows. -/
 noncomputable def region (m k : ℕ) (b : ℕ → ℤ) : Finset (Fin 2 → ℤ) := cells (rowsOf m k b) (shape m k)
@@ -658,7 +658,7 @@ noncomputable def rowFn (D : Finset (Fin 2 → ℤ)) (v : ℤ) : ℤ :=
 theorem rowFn_spec {D : Finset (Fin 2 → ℤ)} (hinj : Set.InjOn val (D : Set (Fin 2 → ℤ)))
     {x : Fin 2 → ℤ} (hx : x ∈ D) : rowFn D (val x) = x 1 := by
   have h : ∃ y ∈ D, val y = val x := ⟨x, hx, rfl⟩
-  rw [rowFn, dif_pos h]
+  rw [rowFn, dite_eq_left h]
   have := Classical.choose_spec h
   rw [hinj this.1 hx this.2]
 
