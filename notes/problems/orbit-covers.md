@@ -89,12 +89,28 @@ Open on this route:
   Theorem 32 (p. 19 of the arXiv version) describes the complexes of the degenerate triads, which
   are not tori.
 
-Literature. No proof of the triad theorem through the torus was found; the proofs found all rest
-on Wiedemann and Zieve. Near this route: D. Marušič and T. Pisanski, "Symmetries of hexagonal
-molecular graphs on the torus", Croat. Chem. Acta 73 (2000) 969–981 (cubic graphs of this kind as
-hexagonal maps on the torus; Theorem 1, p. 974); S. Negami, "Uniqueness and faithfulness of embedding of
-toroidal graphs", Discrete Math. 44 (1983) 161–180, doi:10.1016/0012-365X(83)90057-2, to compare
-with step 4.
+Literature. No proof of the triad theorem through the torus was found; the proofs found for all
+`n` rest on Wiedemann and Zieve. Precedents for parts of this route, all for the torus map with
+triangles of both orientations as faces, where here only one orientation is a face:
+
+- A. Altshuler, "Construction and enumeration of regular maps on the torus", Discrete Math. 4
+  (1973) 201–217, doi:10.1016/S0012-365X(73)80002-0, Theorem 2.1 (p. 205): the maps of the triads
+  `{0, 1, m}` are isomorphic exactly under four congruences, which say that the triads are
+  affinely equivalent; small exceptional `m` are excluded, as our short vectors are. This is the
+  step from a map isomorphism to an affine map.
+- S. Negami, "Uniqueness and faithfulness of embedding of toroidal graphs", Discrete Math. 44
+  (1983) 161–180, doi:10.1016/0012-365X(83)90057-2, Theorem 4.1 (p. 175) and Theorem 4.3
+  (p. 176): a graph isomorphism of 6-regular toroidal graphs extends to the maps, with three
+  exceptions, all on fewer than 10 vertices. This is the step from the graph to the map, and it
+  suggests that general position (13 degrees and more here) can be weakened.
+- I. Z. Bouwer, T. B. Boreham and R. Frucht, in Lecture Notes in Math. 406 (1974),
+  doi:10.1007/BFb0066443, Theorem 4.1 (p. 220): the classes of the triads `{0, 1, m}` for a prime
+  number of degrees above 7, by a geometric argument.
+- D. Marušič and T. Pisanski, "Symmetries of hexagonal molecular graphs on the torus", Croat.
+  Chem. Acta 73 (2000) 969–981: these cubic graphs as hexagonal maps on the torus (Theorem 1,
+  p. 974).
+
+No geometric treatment of the triads not in general position was found.
 
 ## The category of chords
 
