@@ -2,6 +2,7 @@ import MusicConjectures.OrbitCover
 import KnownResults.Analysis.Fourier.ZModPeriodicSet
 import KnownResults.Combinatorics.Additive.IntervalVector
 import PaperLib.AlgebraicTopology.SimplicialComplex.MetricComplex
+import PaperLib.AlgebraicTopology.SimplicialComplex.DowkerTheorem
 
 /-!
 # Orbit covers against the libraries: nerve, multipliers, periods, interval content
@@ -25,6 +26,13 @@ used were read):
 * `isFace_pair_iff`, `isFace_pair_iff_intervalClassCount` : two chords of the cover share a degree
   exactly when their indices differ by an interval present in the chord, that is when the
   interval-class count of `KnownResults/Combinatorics/Additive/IntervalVector.lean` is positive.
+* `coverRel`, `mem_dowkerLeft_coverRel`, `mem_dowkerRight_coverRel`, `nerveHomologyIso` : the
+  nerve (chords as points, joined when they share a degree) and the **chord complex** (degrees as
+  points, joined when they lie in one chord: for triads, the picture of a Tonnetz) are the two
+  complexes of one relation, "the degree `x` lies in the chord of index `i`", so they have the same
+  homology: C. H. Dowker, "Homology groups of relations", Ann. of Math. 56 (1952), 84–95,
+  doi:10.2307/1969768, Theorem 1, as proved in PaperLib (`dowkerHomologyOrderFreeIso`,
+  `PaperLib/AlgebraicTopology/SimplicialComplex/DowkerTheorem.lean`).
 -/
 
 namespace OrbitCover
@@ -152,5 +160,34 @@ theorem isFace_pair_iff_intervalClassCount {A : Finset (ZMod n)} {i j : ZMod n} 
     obtain ⟨ht, a, ha, b, hb, hab⟩ := mem_filter.mp ht
     have hsub := (mem_powersetCard.mp ht).1
     exact ⟨a, hsub ha, b, hsub hb, hab⟩
+
+/-! ### The nerve and the chord complex: Dowker's theorem -/
+
+/-- The relation between an index `i` and a degree `x`: `x` lies in the translate of `A` by
+`i`. -/
+def coverRel (A : Finset (ZMod n)) : SetRel (ZMod n) (ZMod n) :=
+  {p | p.2 ∈ translate p.1 A}
+
+omit [NeZero n] in
+/-- On the side of the indices, the complex of the relation is the nerve of the cover. -/
+theorem mem_dowkerLeft_coverRel {A s : Finset (ZMod n)} :
+    s ∈ (PreAbstractSimplicialComplex.dowkerLeft (coverRel A)).faces ↔
+      s.Nonempty ∧ IsFace A s := Iff.rfl
+
+omit [NeZero n] in
+/-- On the side of the degrees, the complex of the relation is the chord complex: its faces are
+the nonempty sets of degrees that lie in one chord of the cover. -/
+theorem mem_dowkerRight_coverRel {A s : Finset (ZMod n)} :
+    s ∈ (PreAbstractSimplicialComplex.dowkerRight (coverRel A)).faces ↔
+      s.Nonempty ∧ ∃ i, s ⊆ translate i A := Iff.rfl
+
+/-- **The nerve and the chord complex have the same homology**, in every degree and over every
+ring of coefficients. -/
+noncomputable def nerveHomologyIso (R : Type*) [Ring R] (A : Finset (ZMod n)) (k : ℕ) :
+    PreAbstractSimplicialComplex.precomplexHomologyOrderFree R
+        (PreAbstractSimplicialComplex.dowkerLeft (coverRel A)) k ≅
+      PreAbstractSimplicialComplex.precomplexHomologyOrderFree R
+        (PreAbstractSimplicialComplex.dowkerRight (coverRel A)) k :=
+  PreAbstractSimplicialComplex.dowkerHomologyOrderFreeIso R (coverRel A) k
 
 end OrbitCover

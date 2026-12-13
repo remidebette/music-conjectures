@@ -41,6 +41,7 @@ says how to read a statement about the frame in each of them.
 | `KnownResults/…/ZModPeriodicSet.lean`, `GoodClocks.lean`, the canon files | a set equal to its own translate, by Fourier transform | the covers that are not primitive | `translate_eq_self_iff_dft`, `translate_eq_vadd` |
 | `KnownResults/…/IntervalVector.lean` | interval content of a set | the edges of the nerve | `isFace_pair_iff_intervalClassCount` |
 | PaperLib `nerve` | nerve of a family of sets | the nerve of the cover | `mem_nerve_iff_isFace` |
+| PaperLib Dowker theorem | two complexes of one relation have the same homology | the nerve (chords as points) and the chord complex (degrees as points, as in a Tonnetz) | `coverRel`, `mem_dowkerLeft_coverRel`, `mem_dowkerRight_coverRel`, `nerveHomologyIso` |
 | PaperLib `differenceSetDevelopment`, multipliers | development of a set in a group | the cover; affine maps of a chord onto itself | `orbitCover_eq`, `Finset.IsDifferenceSetMultiplier.affineEquiv_self` |
 | `Rohrmeier2011.lean` (`fnDegs`) | which degrees carry tonic, subdominant, dominant function | a function assignment on the cover (P Def. 5.6) | not written; that module belongs to the grammar work |
 
