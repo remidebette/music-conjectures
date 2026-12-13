@@ -235,6 +235,17 @@ chord, joined by a borrowing node.
 - Whether Rohrmeier means rules 14–16 to be iterated: iterated, they make every tonic reachable on
   19 notes (`halfCadence_nineteen`) and, the minor third generating that note clock too, on 31;
   on 12 they reach four tonics.
+  What the literature says: D. Harasim, *The learnability of the grammar of jazz* (PhD thesis,
+  EPFL, 2020, thesis 10404) composes modulations in his analyses (pp. 19–20) and builds his
+  parsing framework to allow unary rules applied in a loop, naming modulation as the example
+  (§6.3, pp. 84–85). So loops of reinterpretation are accepted by design in that line of work, and
+  nothing there restricts rules 14–16; on our reading, ranking by cost is what keeps them in check. A
+  critique of the 2011 grammar from another side: S. Mukherji, "Rules and representations in a
+  generative syntax of tonal harmony", *Perspectives of New Music* 62(1), 2024, pp. 157–202
+  (doi:10.1353/pnm.2024.a966473), who argues that the functional level makes the phrase-level
+  rules partly redundant and that coding the half cadence by its own rule (6) shuts out other
+  analyses of it (p. 178). The half cadence is exactly what separates the two languages here
+  (`halfCadence_separates`).
 - Which steps the 44 treebank analyses outside the 2020 grammar need, and whether they are rules
   Rohrmeier gives elsewhere.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
