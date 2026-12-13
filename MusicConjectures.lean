@@ -75,6 +75,7 @@ import MusicConjectures.NeutralDeformation
 import MusicConjectures.ChordTypeCount
 import MusicConjectures.CoverCategory
 import MusicConjectures.NerveBetti
+import MusicConjectures.TriadEquallySpaced
 import MusicConjectures.TriadRigidity
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
