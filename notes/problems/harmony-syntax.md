@@ -137,8 +137,14 @@ key-independent model (§3.1); `fitCosts` estimates those costs from trees by co
 `GrammarViterbi.lean` keeps only the cheapest tree per symbol and span (Viterbi; Goodman,
 "Semiring parsing", 1999), in arrays indexed by symbol: all five figures, Fig. 8's twelve chords
 included, take well under a second each in the interpreter, where the list-based chart needed over
-90 minutes for Fig. 8. It is sound (`mem_language_of_best`); that it finds the cheapest tree is not
-proved. `scripts/RohrmeierWeightDemo.lean`, on 12 notes, compares the cheapest tree with the one
+90 minutes for Fig. 8. It is sound (`mem_language_of_best`). That its tree is the cheapest is
+proved by checking its answer rather than its loop (`GrammarOptimal.lean`): the chart's costs are
+read as a table of lower bounds; if no rule beats the table (`feasible`, a finite check), every
+valid tree costs at least the table's entry (`bound_le_cost`), so the tree returned by
+`bestCertified` is a cheapest one (`bestCertified_optimal`; for the 2020 grammar and any costs,
+`RohrmeierWeight.cheapest2020`). The check passes on all fifteen runs below, so each line of the
+table is a theorem's instance: for Fig. 8, for example, no tree of the grammar has fewer than 24
+rules, and the one Rohrmeier draws has 25. `scripts/RohrmeierWeightDemo.lean`, on 12 notes, compares the cheapest tree with the one
 Rohrmeier draws, with schema costs fitted on his other figures (each left out in turn):
 
 | Figure | one per rule | uniform grammar | schema costs from the other figures |
