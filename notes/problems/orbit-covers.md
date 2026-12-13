@@ -49,6 +49,18 @@ Not tied yet: PaperLib's necklaces (a chord type up to translation is a binary n
 are indexed by `Fin n`, ours by `ZMod n`), and the neutral scale on 24 notes (`NeutralThird.lean`)
 as a one-step deformation.
 
+## A Tonnetz for 24 notes
+
+`MusicConjectures/HalfTonnetz.lean`. Major and minor triads on 24 notes give two tori, the neutral
+triad a strip. Asking instead for a lattice that holds the 12-note Tonnetz at double size forces
+the steps to be half a fifth and half a major third: 7 or 19, and 4 or 16 (`halves`). With the
+smallest steps the three directions are the whole tone 4, the neutral second 3 and the neutral
+third 7: one torus on all 24 notes, 72 edges, 48 triangles `{x, x+4, x+7}` and `{x, x+3, x+7}`.
+Every major and minor triad is a triangle of side two (`major_corners`, `minor_corners`), the
+neutral triad three notes in a row (`neutral_is_line`), the heptatonic neutral scale seven notes in
+a row (`neutralScale_is_row`). Not done: the same for 2k notes in general (halving the Tonnetz of
+k notes), and the chord complex of this torus through `OrbitCover.coverRel`.
+
 ## The converse of the nerve theorem
 
 The faces of the nerve are the sets of chords inside a translate of `-A`
