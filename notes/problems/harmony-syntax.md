@@ -227,6 +227,18 @@ chord, joined by a borrowing node.
 - `scripts/Rohrmeier2011To2020Demo.lean` prints each 2011 figure, its translation, whether it is a
   valid 2020 tree and which steps have no counterpart (evidence; the theorems are above).
 
+## A correction to the 2011 module: rule (23) in minor
+
+Until this change `Rohrmeier2011.rhs` wrote the `VII` of rule (23), `d → V | VII`, in a minor key
+as the seventh degree of that key, which in this module is its `♭VII`: the same chord as the
+dominant parallel of rule (25), and not a leading-tone chord. It is now the seventh degree of the
+parallel major (the leading-tone chord, as `VII/X` already was in rule (17)); `d → ♭VII` in minor
+is reached only through `d → dp` (14), as in the paper. The paper writes `VII` in both rules
+without saying which; this reading is the one under which they differ. The figures and every
+theorem still hold; `not_okStep_leadingTone_minor` adds the new step to the list of 2011 steps with
+no 2020 counterpart. Our kinds write the leading-tone chord as half-diminished or as a diminished
+triad, not as a diminished seventh: a limit of `Kind.admits`, left as it is.
+
 ## Still to do
 
 - The other direction: does every 2020 piece have a 2011 tree (tritone substitution, backdoor,
