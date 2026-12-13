@@ -591,7 +591,8 @@ it is kept by shifts of whole bars and of the cycle (`strength_add_of_dvd`,
 (`barStrength`). Hearsight's `Heard.strength` is this strength read from the bar line up
 (`hearsight_strength`), so its thresholds 1, 2, 3 are the bar, two-bar and four-bar levels. The
 arrival test of Hearsight's key path (the tonic triad after V, IV, iv or ♭VII, on a level at
-least `j`) does not depend on pitch (`arrivals_transpose`); with the threshold at the two-bar
+least `j`) does not depend on pitch (`arrivals_transpose`) nor on which chord of the loop is
+written first (`arrivalsFrom_rotate`); with the threshold at the two-bar
 level it misses the cadence on the downbeat of bar 4 in vi–IV–V–I (`cadence_bar_four`; GTTM
 pp. 31–32, figure 2.19), and in vi–IV–I–V it finds an arrival for both C major and A minor
 (`arrival_not_mass`).
