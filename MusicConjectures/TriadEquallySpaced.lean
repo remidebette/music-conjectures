@@ -11,8 +11,10 @@ argument of `TriadRigidity` does not apply. Here is the argument for this family
 * `two_shifts`, `eq_of_add_self_eq_zero`, `equallySpaced_of_blocks` : if three different chords
   `y₀ - B`, `y₁ - B`, `y₂ - B` of a triad `B` are such that the first two share two degrees and so
   do the last two, the three notes of `B` are equally spaced.
-* `addOrderOf_le_of_steps` : an injective map of the indices whose steps along `a` are multiples
-  of `c` shows that `a` has at most the order of `c`.
+* `addOrderOf_le_of_steps`, `affineEquiv_of_nerveIso_of_same_shape` : an injective map of the
+  indices whose steps along `a` are multiples of `c` shows that `a` has at most the order of `c`;
+  so two chords cut on the same pattern of multiples, of `a` and of `c`, with isomorphic nerves,
+  are affinely equivalent. This closes every family where the chord lies on a line.
 * `affineEquiv_of_nerveIso_equallySpaced` : **if the nerve of `{0, a, 2a}` is isomorphic to the
   nerve of a triad, the two triads are affinely equivalent.**
 * `affineEquiv_of_nerveIso_twelve` : on 12 notes this covers `{0, 1, 2}`, `{0, 2, 4}`, the
@@ -156,6 +158,61 @@ theorem addOrderOf_le_of_steps (f : ZMod n → ZMod n) (hf : Function.Injective 
   have := Nat.card_le_card_of_injective g hg
   rwa [Nat.card_zmultiples, Nat.card_zmultiples] at this
 
+/-- **Same shape along a line.** Two chords cut on the same pattern `K` of multiples, one on the
+multiples of `a` and the other on the multiples of `c` (moved by `t`), with isomorphic nerves, are
+affinely equivalent: the chords reached from one chord are those of its class modulo `a`, so `a`
+and `c` have the same order, and differ by an invertible factor. -/
+theorem affineEquiv_of_nerveIso_of_same_shape {A B : Finset (ZMod n)} (e : Equiv.Perm (ZMod n))
+    (h : ∀ s : Finset (ZMod n), IsFace A s ↔ IsFace B (s.map e.toEmbedding)) (K : Finset ℕ)
+    (h0 : 0 ∈ K) (h1 : 1 ∈ K) {a c t : ZMod n} (ha : a ≠ 0) (hc : c ≠ 0)
+    (hA : A = K.image fun k : ℕ => (k : ZMod n) * a)
+    (hB : B = K.image fun k : ℕ => t + (k : ZMod n) * c) : AffineEquiv A B := by
+  have hMA : ∀ x y, Meet A x y → y - x ∈ AddSubgroup.zmultiples a := by
+    have mem : ∀ s ∈ A, s ∈ AddSubgroup.zmultiples a := by
+      intro s hs
+      rw [hA] at hs
+      obtain ⟨k, -, rfl⟩ := mem_image.mp hs
+      rw [← nsmul_eq_mul]; exact nsmul_mem (AddSubgroup.mem_zmultiples a) k
+    rintro x y ⟨-, p, hp, q, hq, hpq⟩
+    rw [← hpq]; exact sub_mem (mem p hp) (mem q hq)
+  have hMB : ∀ x y, Meet B x y → y - x ∈ AddSubgroup.zmultiples c := by
+    have mem : ∀ s ∈ B, s - t ∈ AddSubgroup.zmultiples c := by
+      intro s hs
+      rw [hB] at hs
+      obtain ⟨k, -, rfl⟩ := mem_image.mp hs
+      rw [add_sub_cancel_left, ← nsmul_eq_mul]; exact nsmul_mem (AddSubgroup.mem_zmultiples c) k
+    rintro x y ⟨-, p, hp, q, hq, hpq⟩
+    have e1 : y - x = (p - t) - (q - t) := by rw [← hpq]; ring
+    rw [e1]; exact sub_mem (mem p hp) (mem q hq)
+  have meetA : ∀ x, Meet A x (x + a) := by
+    intro x
+    refine ⟨fun hh => ha (by simpa using hh), ((1 : ℕ) : ZMod n) * a, ?_, ((0 : ℕ) : ZMod n) * a, ?_,
+      by push_cast; ring⟩ <;> rw [hA]
+    · exact mem_image.mpr ⟨1, h1, rfl⟩
+    · exact mem_image.mpr ⟨0, h0, rfl⟩
+  have meetB : ∀ y, Meet B y (y + c) := by
+    intro y
+    refine ⟨fun hh => hc (by simpa using hh), t + ((1 : ℕ) : ZMod n) * c, ?_,
+      t + ((0 : ℕ) : ZMod n) * c, ?_, by push_cast; ring⟩ <;> rw [hB]
+    · exact mem_image.mpr ⟨1, h1, rfl⟩
+    · exact mem_image.mpr ⟨0, h0, rfl⟩
+  have le1 : addOrderOf a ≤ addOrderOf c :=
+    addOrderOf_le_of_steps e e.injective a c
+      fun x => hMB _ _ ((NerveIso.meet_iff e h _ _).mp (meetA x))
+  have le2 : addOrderOf c ≤ addOrderOf a :=
+    addOrderOf_le_of_steps e.symm e.symm.injective c a fun y => hMA _ _
+      ((NerveIso.meet_iff e h _ _).mpr (by
+        rw [e.apply_symm_apply, e.apply_symm_apply]; exact meetB y))
+  have hord : addOrderOf a = addOrderOf c := le_antisymm le1 le2
+  obtain ⟨u, v, huv, huc⟩ := exists_unit_mul_eq a c (fun k => by
+    rw [← nsmul_eq_mul, ← nsmul_eq_mul, ← addOrderOf_dvd_iff_nsmul_eq_zero,
+      ← addOrderOf_dvd_iff_nsmul_eq_zero, hord])
+  refine ⟨u, v, t, huv, ?_⟩
+  rw [hA, hB, image_image]
+  refine image_congr fun k _ => ?_
+  simp only [Function.comp_apply]
+  rw [← huc]; ring
+
 /-- The triad theorem for three equally spaced notes, case `3a ≠ 0`. If the nerve of `{0, a, 2a}`,
 with `3a ≠ 0`, is isomorphic to the nerve of `{0, a', b'}`, an affine map with invertible slope sends
 the first triad onto the second. -/
@@ -251,55 +308,16 @@ theorem affineEquiv_of_nerveIso_equallySpaced_of_ne {a a' b' : ZMod n} (ha : a �
   have hc : c ≠ 0 := by
     have := (ne_of_card_eq_three (p := t) (q := t + c) (r := t + c + c) (hB ▸ hBc)).1
     exact fun hh => this (by rw [hh, add_zero])
-  -- the steps between chords that meet are multiples of `a` on one side, of `c` on the other
-  have hMA : ∀ x y, Meet ({0, a, a + a} : Finset (ZMod n)) x y →
-      y - x ∈ AddSubgroup.zmultiples a := by
-    have mem : ∀ s ∈ ({0, a, a + a} : Finset (ZMod n)), s ∈ AddSubgroup.zmultiples a := by
-      intro s hs
-      simp only [mem_insert, mem_singleton] at hs
-      rcases hs with rfl | rfl | rfl
-      · exact zero_mem _
-      · exact AddSubgroup.mem_zmultiples _
-      · exact add_mem (AddSubgroup.mem_zmultiples _) (AddSubgroup.mem_zmultiples _)
-    rintro x y ⟨-, p, hp, q, hq, hpq⟩
-    rw [← hpq]; exact sub_mem (mem p hp) (mem q hq)
-  have hMB : ∀ x y, Meet ({0, a', b'} : Finset (ZMod n)) x y →
-      y - x ∈ AddSubgroup.zmultiples c := by
-    have mem : ∀ s ∈ ({0, a', b'} : Finset (ZMod n)), s - t ∈ AddSubgroup.zmultiples c := by
-      intro s hs
-      rw [hB] at hs
-      simp only [mem_insert, mem_singleton] at hs
-      rcases hs with rfl | rfl | rfl
-      · rw [sub_self]; exact zero_mem _
-      · rw [add_sub_cancel_left]; exact AddSubgroup.mem_zmultiples _
-      · have e1 : t + c + c - t = c + c := by ring
-        rw [e1]; exact add_mem (AddSubgroup.mem_zmultiples _) (AddSubgroup.mem_zmultiples _)
-    rintro x y ⟨-, p, hp, q, hq, hpq⟩
-    have e1 : y - x = (p - t) - (q - t) := by rw [← hpq]; ring
-    rw [e1]; exact sub_mem (mem p hp) (mem q hq)
-  have meetA : ∀ x, Meet ({0, a, a + a} : Finset (ZMod n)) x (x + a) :=
-    fun x => ⟨fun hh => ha (by simpa using hh), a, ma, 0, m0, by ring⟩
-  have meetB : ∀ y, Meet ({0, a', b'} : Finset (ZMod n)) y (y + c) := by
-    intro y
-    refine ⟨fun hh => hc (by simpa using hh), t + c, ?_, t, ?_, by ring⟩ <;> rw [hB] <;> simp
-  -- so `a` and `c` have the same order
-  have le1 : addOrderOf a ≤ addOrderOf c :=
-    addOrderOf_le_of_steps e e.injective a c
-      fun x => hMB _ _ ((NerveIso.meet_iff e h _ _).mp (meetA x))
-  have le2 : addOrderOf c ≤ addOrderOf a :=
-    addOrderOf_le_of_steps e.symm e.symm.injective c a fun y => hMA _ _
-      ((NerveIso.meet_iff e h _ _).mpr (by
-        rw [e.apply_symm_apply, e.apply_symm_apply]; exact meetB y))
-  have hord : addOrderOf a = addOrderOf c := le_antisymm le1 le2
-  obtain ⟨u, v, huv, huc⟩ := exists_unit_mul_eq a c (fun k => by
-    rw [← nsmul_eq_mul, ← nsmul_eq_mul, ← addOrderOf_dvd_iff_nsmul_eq_zero,
-      ← addOrderOf_dvd_iff_nsmul_eq_zero, hord])
-  refine ⟨u, v, t, huv, ?_⟩
-  rw [hB, image_insert, image_insert, image_singleton]
-  have e1 : u * 0 + t = t := by ring
-  have e2 : u * a + t = t + c := by rw [← huc]; ring
-  have e3 : u * (a + a) + t = t + c + c := by rw [← huc]; ring
-  rw [e1, e2, e3]
+  -- and two chords of the same shape along a line are affinely equivalent
+  refine affineEquiv_of_nerveIso_of_same_shape e h {0, 1, 2} (by simp) (by simp) (t := t) ha hc
+    ?_ ?_
+  · have e2 : ((2 : ℕ) : ZMod n) * a = a + a := by push_cast; ring
+    rw [image_insert, image_insert, image_singleton, Nat.cast_zero, zero_mul, Nat.cast_one,
+      one_mul, e2]
+  · have e0 : t + ((0 : ℕ) : ZMod n) * c = t := by push_cast; ring
+    have e1 : t + ((1 : ℕ) : ZMod n) * c = t + c := by push_cast; ring
+    have e2 : t + ((2 : ℕ) : ZMod n) * c = t + c + c := by push_cast; ring
+    rw [hB, image_insert, image_insert, image_singleton, e0, e1, e2]
 
 /-- The triad theorem for three equally spaced notes, case `3a = 0`: the triad divides the note
 clock in three, every chord of its cover is repeated three times, and the nerve forces the same

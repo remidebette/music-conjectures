@@ -33,8 +33,9 @@ the picture is then faithful around every chord.
   on 7 to 12 degrees.
 
 This is part of a second route to the theorem of D. Wiedemann and M. E. Zieve ("Equivalence of
-sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2). Missing for
-the full theorem: the triads not in general position (`notes/problems/orbit-covers.md`).
+sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2). The triads
+not in general position are in `TriadEquallySpaced` and `TriadOneThree`, and the cases are put
+together in `TriadTheorem`; two families stay open (`notes/problems/orbit-covers.md`).
 -/
 
 open Finset
