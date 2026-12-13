@@ -467,4 +467,62 @@ theorem affineEquiv_of_nerveIso_step {A B : Finset (ZMod n)} (e : Equiv.Perm (ZM
       _ = v * (u * b) := by rw [h1]
       _ = b := by rw [← mul_assoc, mul_comm v u, hv, one_mul]
 
+/-! ### Nerve isomorphisms are equivalences of circulant matrices -/
+
+omit [NeZero n] in
+/-- An isomorphism of the nerves of two chords of the same size sends every set `x - A` onto a set
+`y - B`. -/
+theorem blocks_of_nerveIso {A B : Finset (ZMod n)} (hAB : A.card = B.card)
+    (e : Equiv.Perm (ZMod n))
+    (h : ∀ s : Finset (ZMod n), IsFace A s ↔ IsFace B (s.map e.toEmbedding)) (x : ZMod n) :
+    ∃ y, (A.image (x - ·)).map e.toEmbedding = B.image (y - ·) := by
+  obtain ⟨y, hy⟩ := isFace_iff_subset.mp ((h (A.image (x - ·))).mp
+    (isFace_iff_subset.mpr ⟨x, subset_rfl⟩))
+  refine ⟨y, eq_of_subset_of_card_le hy ?_⟩
+  rw [card_map, card_image_of_injective _ sub_right_injective,
+    card_image_of_injective _ sub_right_injective, hAB]
+
+omit [NeZero n] in
+/-- And every set `y - B` is reached. -/
+theorem blocks_of_nerveIso_symm {A B : Finset (ZMod n)} (hAB : A.card = B.card)
+    (e : Equiv.Perm (ZMod n))
+    (h : ∀ s : Finset (ZMod n), IsFace A s ↔ IsFace B (s.map e.toEmbedding)) (y : ZMod n) :
+    ∃ x, (A.image (x - ·)).map e.toEmbedding = B.image (y - ·) := by
+  have hmap : ((B.image (y - ·)).map e.symm.toEmbedding).map e.toEmbedding = B.image (y - ·) := by
+    ext z; simp
+  have hface : IsFace B (((B.image (y - ·)).map e.symm.toEmbedding).map e.toEmbedding) := by
+    rw [hmap]; exact isFace_iff_subset.mpr ⟨y, subset_rfl⟩
+  obtain ⟨x, hx⟩ := isFace_iff_subset.mp ((h _).mpr hface)
+  refine ⟨x, ?_⟩
+  have : (B.image (y - ·)).map e.symm.toEmbedding = A.image (x - ·) := by
+    refine eq_of_subset_of_card_le hx ?_
+    rw [card_map, card_image_of_injective _ sub_right_injective,
+      card_image_of_injective _ sub_right_injective, hAB]
+  rw [← this, hmap]
+
+omit [NeZero n] in
+/-- **Nerves and circulant matrices.** For two chords of the same size, an isomorphism of nerves
+is the same as a renaming of the chords that sends the sets `x - A` onto the sets `y - B`: the
+row-and-column equivalence of the circulant 0–1 matrices of `A` and `B`, condition (2) of
+D. Wiedemann and M. E. Zieve, "Equivalence of sparse circulants: the bipartite Ádám problem",
+arXiv:0706.1567, Theorem 1.1 (p. 2). -/
+theorem nerveIso_iff_blocks {A B : Finset (ZMod n)} (hAB : A.card = B.card) :
+    NerveIso A B ↔ ∃ e : Equiv.Perm (ZMod n),
+      (∀ x, ∃ y, (A.image (x - ·)).map e.toEmbedding = B.image (y - ·)) ∧
+      ∀ y, ∃ x, (A.image (x - ·)).map e.toEmbedding = B.image (y - ·) := by
+  constructor
+  · rintro ⟨e, h⟩
+    exact ⟨e, blocks_of_nerveIso hAB e h, blocks_of_nerveIso_symm hAB e h⟩
+  · rintro ⟨e, h, h'⟩
+    exact nerveIso_of_blocks e h h'
+
+/-- The statement of Wiedemann and Zieve's Theorem 1.1, (2) ⇒ (1), for three notes, in the words
+of this file: on `n` degrees, two triads with isomorphic nerves are affinely equivalent. It is a
+theorem of theirs for every `n`; here it is only a statement, proved for `n = 7` below. -/
+def TriadNerveConverse (n : ℕ) : Prop :=
+  ∀ A B : Finset (ZMod n), A.card = 3 → B.card = 3 → NerveIso A B → AffineEquiv A B
+
+theorem triadNerveConverse_seven : TriadNerveConverse 7 :=
+  fun _ _ hA hB h => (nerveIso_iff_affineEquiv_seven hA hB).mp h
+
 end OrbitCover
