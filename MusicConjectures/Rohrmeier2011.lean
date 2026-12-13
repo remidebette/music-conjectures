@@ -38,6 +38,9 @@ degrees and chords as the 2020 grammar.
 a major or dominant chord, minor on a minor one (p. 41, with the examples there and in note 4).
 The Neapolitan `♭II` of a minor key is written as the sixth degree of the key of its subdominant
 (the same chord); `VII/X` is the seventh degree of the major key of `X` (its leading-tone chord).
+In a minor key the `VII` of rule (23) is likewise the leading-tone chord, the seventh degree of
+the parallel major, and the `VII` of rule (25) is the `♭VII` of the natural minor: read as the same
+degree, the two rules would give the dominant and its parallel the same chord.
 
 ## Results
 
@@ -86,9 +89,12 @@ inductive Sym (n : ℕ)
 
 variable (g : ZMod n)
 
-/-- The degrees that write a function, rules (20) and (22)–(27) (the `♭II` of (26) aside). -/
+/-- The degrees of the key that write a function, rules (20) and (22)–(27). Two chords are not
+degrees of the key and are added in `rhs`: the `♭II` of (26), and in minor the `VII` of (23), the
+leading-tone chord: the seventh degree of a minor key is here its `♭VII`, the dominant parallel of
+(25). -/
 def fnDegs (minor : Bool) : Fn → List (Fin 7)
-  | .t => [0] | .s => [3] | .d => [4, 6]
+  | .t => [0] | .s => [3] | .d => if minor then [4] else [4, 6]
   | .tp => if minor then [2] else [5]
   | .dp => if minor then [6] else []
   | .sp => if minor then [5] else [1]
@@ -134,6 +140,8 @@ def rhs : Sym n → List (List (Symbol (Chord n) (Sym n)))
       (fnDegs k.minor f).map (fun d => [.nonterminal (.deg d k)]) ++
       (if f = .t then [[.nonterminal (.deg 0 k), .nonterminal (.deg 3 k), .nonterminal (.deg 0 k)]]
         else []) ++
+      -- the `VII` of (23) in minor: the leading-tone chord, seventh degree of the parallel major
+      (if f = .d ∧ k.minor then [[.nonterminal (.deg 6 ⟨k.tonic, false⟩)]] else []) ++
       -- the `♭II` of (26), the sixth degree of the minor key of the subdominant
       (if f = .sp ∧ k.minor then [[.nonterminal (.deg 5 ⟨k.tonic + iv g (-1), true⟩)]] else []) ++
       -- (15) modulation, (16) change of mode

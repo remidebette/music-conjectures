@@ -692,6 +692,13 @@ theorem not_okStep_parallels : ∀ k : Key 12,
     okStep (7 : ZMod 12) (.fn .d k) [.nonterminal (.deg 6 k)] = false := by
   decide +kernel
 
+/-- Rule (23) in minor, the dominant written as the leading-tone chord (the `VII` of the parallel
+major): no 2020 substitution either. (In `not_okStep_parallels` the last step is this rule for a
+major key only: in minor `d → ♭VII` is not a 2011 rule.) -/
+theorem not_okStep_leadingTone_minor : ∀ t : ZMod 12,
+    okStep (7 : ZMod 12) (.fn .d ⟨t, true⟩) [.nonterminal (.deg 6 ⟨t, false⟩)] = false := by
+  decide +kernel
+
 /-- Rule (16) on the parallels: no 2020 change of mode. -/
 theorem not_okStep_modeChange : ∀ k : Key 12, ∀ f ∈ [Fn.tp, .tcp, .sp, .dp],
     okStep (7 : ZMod 12) (.fn f k) [.nonterminal (.fn f ⟨k.tonic, !k.minor⟩)] = false := by
