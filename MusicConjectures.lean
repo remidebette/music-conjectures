@@ -79,6 +79,7 @@ import MusicConjectures.GrammarWeight
 import MusicConjectures.RohrmeierWeight
 import MusicConjectures.GrammarViterbi
 import MusicConjectures.GrammarOptimal
+import MusicConjectures.Rohrmeier2011To2020
 import MusicConjectures.Steedman1984
 import MusicConjectures.HarmTrace
 import MusicConjectures.HarmonyClock
