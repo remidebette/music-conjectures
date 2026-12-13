@@ -70,6 +70,7 @@ import MusicConjectures.FunctionalExpansion
 import MusicConjectures.ChordVocabulary
 import MusicConjectures.OrbitCoverLibrary
 import MusicConjectures.HalfTonnetz
+import MusicConjectures.CadentialSets
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock

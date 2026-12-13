@@ -49,6 +49,15 @@ Not tied yet: PaperLib's necklaces (a chord type up to translation is a binary n
 are indexed by `Fin n`, ours by `ZMod n`), and the neutral scale on 24 notes (`NeutralThird.lean`)
 as a one-step deformation.
 
+## Cadential sets
+
+`MusicConjectures/CadentialSets.lean` (P, Definition 5.3, p. 51; Proposition 5.4, p. 52; Example
+5.3, pp. 52–53). `IsCadential` on `keyChords`, `IsCadential.shift` (a cadential set moved to another
+key stays cadential), and a reading on the degrees that the kernel can compute
+(`isCadential_image_iff`). A major key has 5 minimal cadential sets of triads in thirds and 3 of
+chords in fourths, on 12, 19, 24 and 31 notes alike. Not done: why the counts agree (the proof is
+one computation per note clock), and P's remark that cover morphisms do not carry cadential sets.
+
 ## A Tonnetz for 24 notes
 
 `MusicConjectures/HalfTonnetz.lean`. Major and minor triads on 24 notes give two tori, the neutral
