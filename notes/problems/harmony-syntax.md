@@ -278,6 +278,58 @@ theorem still hold; `not_okStep_leadingTone_minor` adds the new step to the list
 no 2020 counterpart. Our kinds write the leading-tone chord as half-diminished or as a diminished
 triad, not as a diminished seventh: a limit of `Kind.admits`, left as it is.
 
+## Steedman's 1984 blues grammar (`MusicConjectures/Steedman1984.lean`)
+
+Steedman (*Music Perception* 2(1), 1984, rules (31) p. 68 and (32) p. 69) derives every jazz
+twelve-bar blues from a six-chord skeleton (rule 0, `I I⁷ IV I V⁷ I`, two bars each). Only rules 0,
+1 (a chord as two halves of itself) and 2 (a chord, then its subdominant) are context-free, as he
+says himself (p. 62). Rules 3a/3b (the chord before a dominant seventh becomes that seventh's
+dominant), 4 (a dominant seventh becomes the chord a half step above its target), 5 (`x x x →
+x IIm IIIm` of `x`) and 6 (a passing `♯x°⁷` between two chords) rewrite a chord in the context of
+its neighbours, which need not be its sisters in the metric tree (his (12)–(13)), and rule 3
+restricts its `w` by derivation history (no affix, root not changed by an earlier substitution).
+Every rule is non-contracting, so the grammar is monotone (type 1). Neither Mathlib nor PaperLib
+has unrestricted or context-sensitive grammars, so the module defines the whole system as a
+string-rewriting relation (`fire`, `Step`, `Derives`, `language`): letters are chords with his
+annotations (minor, seventh, `°7`), their level in the metric tree, and the history mark.
+
+- **Proved:** the basic twelve-bar blues, major or minor, is in the language in every key, on every
+  note clock and for every generator (`basic_mem_language`); his derivations (1), (2), (8),
+  (12)–(15), (17)–(19), (24) and Coker's blues (b) of his Fig. 1 are checked step by step on 12, 19
+  and 31 notes (`Examples.allCheck_*`), using all of rules 0–6. In minor, rule 0 as printed
+  makes bar 3 a major `I` (it comes from `I⁷`).
+- **The context-free core** (rules 0–2 and the realisations (32), rule 0 through its three
+  four-bar lines) is a `GrammarTree` grammar, sound for the whole system (`core_subset`), with the
+  basic blues in it on every finite clock (`basic_mem_core`), a parser index and a complete
+  recogniser (`recognise_iff`). Computed on 12 notes (`scripts/SteedmanHarmTraceDemo.lean`): the
+  core accepts (1) and (2) and rejects (8), (15), (24) and Fig. 1 (b): the substitution rules are
+  what makes the jazz blues. The smallest core tree of (1) does not follow the bars (one chord
+  for bars 1–2, the next two-bar chord cut to quarter notes): the surface chords carry no time,
+  so the levels of the tree are not tied to the bar lines.
+- Left out: ternary metres (his note 10), his variant (38) of rule 2, the plagal extension (43),
+  and the enharmonic changes of (21), (22), (34), (35): on the chain of fifths `♯IV` and `♭V` are
+  different places, the same chord on 12 notes only.
+
+## HarmTrace (`MusicConjectures/HarmTrace.lean`)
+
+The model of de Haas, Magalhães, Wiering and Veltkamp (ISMIR 2011; tech report UU-CS-2011-023,
+Specs. 1–25, pp. 7–10), printed as specifications in a grammar-like syntax, as a context-free
+grammar on every note clock, major and minor: pieces as rows of tonic, dominant and
+subdominant-dominant categories, scale degrees with a chord class (major, minor, dominant seventh,
+diminished seventh), secondary dominants and the `ii` of a dominant (16–17), chains of fifths
+(18–19), tritone substitution (20), diminished sevenths (21–22), borrowing from the parallel key
+(23–24) and the Neapolitan (25). Left out: the bound on repeated Specs. 16–20, the preferences
+between specifications, footnote 3's exception and the error correction.
+
+- **Proved:** the trees of the report's Figs. 1 and 2 and of the ISMIR Fig. 2 are valid on 12, 19
+  and 31 notes; the ISMIR Fig. 2 chords are a piece in C minor (`fig2_mem`); the language is
+  decided (`recognise_iff`).
+- **Computed** (`scripts/SteedmanHarmTraceDemo.lean`, 12 notes): the smallest trees are not the
+  papers'. They read the whole of the report's Fig. 1 as one tonic `I IV I`, the last `I` prepared
+  by `G⁷` (Spec. 16 on the tonic), because HarmTrace's preference for Specs. 4–11 over 16–17 is not
+  part of the grammar. The figures end on a tonic but a piece may end on a dominant: the
+  sequences without their last chord are accepted too; reversed, they are rejected.
+
 ## Still to do
 
 - Costs for the 2011 grammar that make his figures the cheapest trees: per-symbol schema costs, or
@@ -303,8 +355,20 @@ triad, not as a diminished seventh: a limit of `Kind.admits`, left as it is.
   (`halfCadence_separates`).
 - Which steps the 44 treebank analyses outside the 2020 grammar need, and whether they are rules
   Rohrmeier gives elsewhere.
-- The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
-  Granroth-Wilding and Steedman's categorial grammar.
+- Granroth-Wilding and Steedman's categorial grammar in the same frame (Steedman 1984 and
+  HarmTrace are done).
+- HarmTrace's preferences as costs (Specs. 4–11 before 16–17), so that the cheapest tree is the
+  papers' tree; its bound on Specs. 16–20.
+- Is Steedman's 1984 *language* context-free? Our module shows only that rules 3 to 6 are not
+  context-free *as written* and that the system is monotone; it claims nothing about the language.
+  Steedman later writes that the context-sensitive look of these rules is only apparent and that
+  strongly equivalent context-free rules exist, and replaces the grammar by a categorial one (M.
+  Steedman, "The blues and the abstract truth: music and mental models", draft of 5 November 1999,
+  pp. 3 and 11; announced there for A. Garnham and J. Oakhill (eds.), *Mental Models in Cognitive
+  Science*, Erlbaum). To do: state his context-free version in our frame and prove or test
+  that it gives the same sequences as the rewriting system.
+- Steedman 1984 with timed chords (bar lines in the input), and the rest of Coker's corpus (his
+  Fig. 1), including the derivations that need enharmonic changes.
 - How the pile's single reading sits among the grammar's trees.
 
 ## Sources
@@ -316,6 +380,11 @@ triad, not as a diminished seventh: a limit of `Kind.admits`, left as it is.
   pp. 49–50, Markov models against context-free dependencies.
 - D. Harasim, M. Rohrmeier, T. J. O'Donnell, "A generalized parsing framework for generative
   models of harmonic syntax", ISMIR 2018: abstract context-free grammars, Def. 1.
+- M. J. Steedman, "A generative grammar for jazz chord sequences", *Music Perception* 2(1)
+  (1984) 52–77: rules (31) p. 68, (32) p. 69, examples pp. 60–66, Fig. 1 p. 54.
+- W. B. de Haas, J. P. Magalhães, F. Wiering, R. C. Veltkamp, "HarmTrace: automatic functional
+  harmonic analysis", tech report UU-CS-2011-023 (2011), Specs. 1–25 pp. 7–10; and their ISMIR
+  2011 paper, Fig. 2 p. 69.
 
 ## Progressions and loops (`MusicConjectures/Progression.lean`)
 
