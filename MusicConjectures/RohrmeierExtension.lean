@@ -1,4 +1,6 @@
-import MusicConjectures.RohrmeierParse
+module
+
+public import MusicConjectures.RohrmeierParse
 
 /-!
 # An extension of Rohrmeier's 2020 grammar, measured against expert analyses
@@ -29,6 +31,8 @@ alone.
 `rhsExt g e` is `rhs g` with the right sides of the switches that are on, so every tree of the
 2020 grammar is a tree of the extension (`valid_rhsExt`).
 -/
+
+@[expose] public section
 
 namespace RohrmeierExtension
 

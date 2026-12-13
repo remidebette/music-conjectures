@@ -1,4 +1,6 @@
-import MusicConjectures.FundamentalDomains
+module
+
+public import MusicConjectures.FundamentalDomains
 
 /-!
 # Connected one-octave regions of a note grid: an enumerator proved correct
@@ -28,6 +30,8 @@ connected: Mathlib's `SimpleGraph.Connected.exists_connected_induce_compl_single
 Cells are pairs `ℤ × ℤ` in the computation and points `Fin 2 → ℤ` in the statements; `toV` and
 `toSet` translate.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.NoteGrid
 

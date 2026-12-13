@@ -1,5 +1,7 @@
-import Mathlib
-import PaperLib.Combinatorics.ChipFiring.CriticalGroup
+module
+
+public import Mathlib
+public import PaperLib.Combinatorics.ChipFiring.CriticalGroup
 
 /-!
 # The sandpile group of the triads and of the notes: where the factor three comes from
@@ -63,6 +65,8 @@ prime three the two groups agree. Two matrices give maps between the two cokerne
 whose composites are multiplication by three (`natCard_criticalGroup_nsmul_eq`, for any `k`-regular
 bipartite block form and any `m` prime to `k`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Sandpile
 

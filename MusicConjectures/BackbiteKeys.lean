@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteCheck
+module
+
+public import MusicConjectures.BackbiteCheck
 
 /-!
 # A keyed certificate for backbites, checked in chunks
@@ -23,6 +25,8 @@ induction on the depth read in the tree.
 
 Ours (no source): the method; the move is Kazazi's (`MusicConjectures.Backbite`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteKeys
 

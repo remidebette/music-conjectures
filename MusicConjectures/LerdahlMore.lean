@@ -1,4 +1,6 @@
-import MusicConjectures.LerdahlClock
+module
+
+public import MusicConjectures.LerdahlClock
 
 /-!
 # Lerdahl's distance with sevenths and borrowed chords, on the chain
@@ -17,6 +19,8 @@ F. Lerdahl, "Tonal pitch space", *Music Perception* 5(3) (1988) 315–349, pp. 3
 16l, 16m. On 12 notes this gives his values; on 19, 31 and 53 notes the same values
 (`more_twelve`, `more_nineteen`, `more_thirtyOne`, `more_fiftyThree`).
 -/
+
+@[expose] public section
 
 namespace LerdahlClock
 

@@ -1,5 +1,7 @@
-import MusicConjectures.LevelCheck
-import MusicConjectures.SevenHexData
+module
+
+public import MusicConjectures.LevelCheck
+public import MusicConjectures.SevenHexData
 
 /-!
 # The 7-note clock, hexagonal pads: 96 one-octave regions up to translation
@@ -18,6 +20,8 @@ are checked by the kernel (`decide +kernel`, no `native_decide`) with the checks
 
 Ours (no source): the statement in this form and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.SevenHex
 

@@ -1,5 +1,7 @@
-import MusicConjectures.GrammarViterbi
-import MusicConjectures.GrammarCNF
+module
+
+public import MusicConjectures.GrammarViterbi
+public import MusicConjectures.GrammarCNF
 
 /-!
 # The cheapest tree, certified
@@ -18,6 +20,8 @@ costs as a table, checks it, and returns the tree only if the check passes and t
 the table's entry for the start symbol over the whole word. Then the tree is **the cheapest**
 (`bestCertified_optimal`): no valid tree of the word costs less. Nothing is assumed about the loop.
 -/
+
+@[expose] public section
 
 namespace GrammarTree
 

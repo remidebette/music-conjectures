@@ -1,5 +1,7 @@
-import Mathlib
-import PaperLib.Combinatorics.SimpleGraph.HamiltonDecomposition.Basic
+module
+
+public import Mathlib
+public import PaperLib.Combinatorics.SimpleGraph.HamiltonDecomposition.Basic
 
 /-!
 # Three tours on the hexagonal pads: a Hamilton decomposition of the 12 notes, steps 3, 4, 5
@@ -30,6 +32,8 @@ circulant graphs", Graphs Combin. 22 (2006) 331–340, Main Theorem p. 331;
 Ours: this instance (the three rows) and the proof, by the kernel (`decide +kernel`, no
 `native_decide`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.HexTours
 

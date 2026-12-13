@@ -1,5 +1,7 @@
-import MusicConjectures.VoiceTours
-import PaperLib.Combinatorics.SimpleGraph.TokenGraph
+module
+
+public import MusicConjectures.VoiceTours
+public import PaperLib.Combinatorics.SimpleGraph.TokenGraph
 
 /-!
 # The voice-leading graph is PaperLib's token graph of the note clock
@@ -25,6 +27,8 @@ left out move the other way), through `tokenGraphComplIso` and Mathlib's
 `Walk.isHamiltonian_map` and `Walk.IsHamiltonianCycle.map`. Enns's theorems (`EnnsTours`,
 `EnnsClosedTours`) are symmetric in `k` and `n - k` accordingly.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.VoiceTours
 

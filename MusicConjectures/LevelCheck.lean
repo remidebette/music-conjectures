@@ -1,4 +1,6 @@
-import MusicConjectures.NoteGrid
+module
+
+public import MusicConjectures.NoteGrid
 
 /-!
 # Checking the levels of the region enumerator fast enough for the kernel
@@ -36,6 +38,8 @@ is the number of keys of the last tree.
 Ours (no source): the encoding, the checks and their proofs. Mathlib's `Nat.bitIndices` gives
 back the bits of a sum of distinct powers of two (`Nat.bitIndices_sum_map_two_pow`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.LevelCheck
 

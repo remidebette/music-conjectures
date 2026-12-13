@@ -1,6 +1,8 @@
-import KnownResults.Combinatorics.MaximallyEven.Count
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Set.Card
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Count
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Set.Card
 
 /-!
 # The count `c / gcd(c, d)` as a count of sets of notes
@@ -22,6 +24,8 @@ read from another note (`range_eq_range_iff_exists_add`, for any two strictly in
 
 The proofs are ours.
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

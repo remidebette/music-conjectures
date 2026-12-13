@@ -1,4 +1,6 @@
-import MusicConjectures.TriadOneThree
+module
+
+public import MusicConjectures.TriadOneThree
 
 /-!
 # The triad theorem on a number of degrees prime to 6
@@ -30,6 +32,8 @@ The family 4 is in `TriadHalf`, which extends the theorem to every number of deg
 divisible by 3. The family 9 is in `TriadThird`, which proves the theorem on every number of
 degrees, 12 included.
 -/
+
+@[expose] public section
 
 open Finset
 

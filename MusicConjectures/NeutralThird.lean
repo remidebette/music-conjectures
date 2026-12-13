@@ -1,6 +1,8 @@
-import MusicConjectures.EndingsByOrder
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import MusicConjectures.EndingsByOrder
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Half a fifth: the neutral third, and 24 notes as two chains of fifths
@@ -30,6 +32,8 @@ one of them, and C minor is one more such move from C neutral: the parallel move
 neo-Riemannian theory is split in two through the neutral triad (Wyschnegradsky, §22, p. 10 and
 §40, p. 17, on moves by quarter tones between triads). The list itself is computed here.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

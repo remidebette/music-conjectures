@@ -1,11 +1,13 @@
-import MusicConjectures.ProgressionClock
-import MusicConjectures.GrammarTree
-import MusicConjectures.GrammarParse
-import MusicConjectures.GrammarCNF
-import Mathlib.Computability.ContextFreeGrammar
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Logic.Relation
+module
+
+public import MusicConjectures.ProgressionClock
+public import MusicConjectures.GrammarTree
+public import MusicConjectures.GrammarParse
+public import MusicConjectures.GrammarCNF
+public import Mathlib.Computability.ContextFreeGrammar
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Logic.Relation
 
 /-!
 # Steedman's 1984 grammar of the twelve-bar blues
@@ -104,6 +106,8 @@ Every rule is non-contracting (`length_le_of_fire`), so Steedman's grammar is a 
   p. 66; Fig. 1 (b), p. 54, after J. Coker, *Improvising Jazz* (1964).
 * The rewriting system on every note clock, the context-free core and the proofs are ours.
 -/
+
+@[expose] public section
 
 namespace Steedman1984
 

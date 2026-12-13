@@ -1,7 +1,9 @@
-import MusicConjectures.HarmonyClock
-import MusicConjectures.EndingsByOrder
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Data.ZMod.ValMinAbs
+module
+
+public import MusicConjectures.HarmonyClock
+public import MusicConjectures.EndingsByOrder
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Data.ZMod.ValMinAbs
 
 
 /-!
@@ -28,6 +30,8 @@ The argument has four steps.
   clock of 61.
 * **Each order from 8 to 61 is computed** (`metreChecks`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,8 +1,10 @@
-import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
-import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
-import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
-import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
-import KnownResultsPaperLib.Combinatorics.Additive.HexachordDiffCount
+module
+
+public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
+public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
+public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
+public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
+public import KnownResultsPaperLib.Combinatorics.Additive.HexachordDiffCount
 
 /-!
 # KnownResultsPaperLib
@@ -27,3 +29,5 @@ The rules are those of `KnownResults`, except for PaperLib:
 Files moved here from `MusicConjectures/` keep their namespaces (`ChristoffelScales`,
 `MusicConjectures.TilingCanons`), so the names of their declarations did not change.
 -/
+
+@[expose] public section

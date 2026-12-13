@@ -1,8 +1,10 @@
-import Mathlib
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
-import MusicConjectures.MultigraphBridge
-import MusicConjectures.PeriodicGraphs
+module
+
+public import Mathlib
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
+public import MusicConjectures.MultigraphBridge
+public import MusicConjectures.PeriodicGraphs
 
 /-!
 # The swap theorem in three steps: Serre's lifting, a swap is a leaf exchange, the tree lemma
@@ -39,6 +41,8 @@ respect the orbits move any orbit to any other, so the folded graph has no cut v
 What is ours: step (ii), the assembly, and the proofs; steps (i) and (iii) are known results,
 proved here again for this setting.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Periodic
 

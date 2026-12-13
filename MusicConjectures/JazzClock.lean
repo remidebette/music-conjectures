@@ -1,7 +1,9 @@
-import MusicConjectures.EndingsByOrder
-import MusicConjectures.Ambiguity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import MusicConjectures.EndingsByOrder
+public import MusicConjectures.Ambiguity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Guide tones, Coltrane's cycle and the pentatonic window on any note clock
@@ -32,6 +34,8 @@ pp. 109–124 (guide tones); D. Tymoczko, *A Geometry of Music*, Oxford UP 2011,
 tones in ii⁷–V⁷–Imaj⁷); D. Temperley, *The Musical Language of Rock*, Oxford UP 2018, §5.4, p. 105
 (blue notes between ♭3 and 3); *Open Music Theory*, version 2, pp. 569–575.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

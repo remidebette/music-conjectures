@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The transfer-matrix method: counts read off a matrix power follow a linear recurrence
@@ -36,6 +38,8 @@ and `DFA`, but no link from matrix powers or automata to linear recurrences; Tau
 (`TauCeti/Algebra/LinearRecurrence/`, `TauCeti/Computability/`) has closed forms of solutions and
 automatic sequences, not this.
 -/
+
+@[expose] public section
 
 open Polynomial Finset Matrix
 

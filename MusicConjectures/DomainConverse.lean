@@ -1,4 +1,6 @@
-import MusicConjectures.FoldedGraph
+module
+
+public import MusicConjectures.FoldedGraph
 
 /-!
 # The converse of `allLinked_of_treeLike` fails for domains
@@ -24,6 +26,8 @@ with the voltages `0, 1`, `0, 2`, `0, 4` on the three doubled edges instead, the
 two groups (`--example path-generic`), as the free group example of `scripts/leaf_exchange.py`.
 So whether the domains are all linked depends on more than the folded graph.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.DomainConverse
 

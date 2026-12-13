@@ -1,4 +1,6 @@
-import MusicConjectures.FormByOrderBase
+module
+
+public import MusicConjectures.FormByOrderBase
 
 /-!
 # The form examples on every note clock: the checks on the clocks of 9 to 18 notes
@@ -6,6 +8,8 @@ import MusicConjectures.FormByOrderBase
 One of the four parts of the finite check of `MusicConjectures.FormByOrder`, in a module of its
 own so that the parts are built side by side (each clock takes about 5 s of kernel time).
 -/
+
+@[expose] public section
 
 noncomputable section
 

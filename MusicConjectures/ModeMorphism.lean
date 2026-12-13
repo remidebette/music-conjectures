@@ -1,6 +1,8 @@
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Mode morphisms between scales of different sizes do not compose
@@ -17,6 +19,8 @@ identity when `n = m` (`modeHom_self`), but two of them composed need not be a t
 So the definition gives a category only on modes of one size (where every morphism is an
 identity of degrees), or with all group homomorphisms `ZMod n →+ ZMod m` allowed as morphisms.
 -/
+
+@[expose] public section
 
 namespace ModeMorphism
 

@@ -1,7 +1,9 @@
-import MusicConjectures.Progression
-import MusicConjectures.Pile
-import Mathlib.Tactic.DeriveFintype
-import Mathlib.Data.ZMod.Defs
+module
+
+public import MusicConjectures.Progression
+public import MusicConjectures.Pile
+public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Data.ZMod.Defs
 
 /-!
 # Closing progressions form a deterministic context-free language
@@ -31,6 +33,8 @@ The automata are PaperLib's (see `Pile.lean`).
 * M. Rohrmeier, "Towards a generative syntax of tonal harmony", J. Math. Music 5(1) (2011),
   35–53 (a context-free grammar of harmony).
 -/
+
+@[expose] public section
 
 namespace Progression
 

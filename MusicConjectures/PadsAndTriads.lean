@@ -1,6 +1,8 @@
-import Mathlib
-import MusicConjectures.GridSwaps
-import MusicConjectures.NoteGrid
+module
+
+public import Mathlib
+public import MusicConjectures.GridSwaps
+public import MusicConjectures.NoteGrid
 
 /-!
 # Hexagonal pads and the triads of the Tonnetz: swaps link all one-octave regions
@@ -28,6 +30,8 @@ Two corollaries of the general theorem of `MusicConjectures.FoldedGraph`, for th
 The count of regions (1 402 584 for the triads on twelve notes) is enumeration only; the
 statements here say only that swaps link them all.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Periodic
 

@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
-import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
+public import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
 
 /-!
 # The 62 Hamiltonian cycles of the 24 triads joined by P, L and R
@@ -46,6 +48,8 @@ about a minute.
 
 Ours: the Lean statements and the proof (the search and its completeness).
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

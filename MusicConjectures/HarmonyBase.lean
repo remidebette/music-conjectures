@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Tactic.DeriveFintype
+module
+
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # The names the harmony files share
@@ -8,6 +10,8 @@ Chord qualities and their families, modes, and the names of the rules: what `Pro
 (12 notes) and `ProgressionClock.lean` (any note clock) both read. The rules themselves are
 written once, in `ProgressionClock.depRel`.
 -/
+
+@[expose] public section
 
 namespace Progression
 

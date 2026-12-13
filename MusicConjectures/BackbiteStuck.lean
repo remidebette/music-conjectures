@@ -1,5 +1,7 @@
-import MusicConjectures.BackbiteStuckData
-import MusicConjectures.Cayley
+module
+
+public import MusicConjectures.BackbiteStuckData
+public import MusicConjectures.Cayley
 
 /-!
 # A stuck Hamiltonian path: our vertex-transitive conjecture is false
@@ -39,6 +41,8 @@ permutation in lexicographic order) through the bijection `enc`.
 
 Ours (no source but the one above): the Lean statements and proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteStuck
 

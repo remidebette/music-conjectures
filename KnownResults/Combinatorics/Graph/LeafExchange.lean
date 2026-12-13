@@ -1,5 +1,7 @@
-import TauCeti.Combinatorics.Graph.Connectivity.Bridge.Basic
-import TauCeti.Combinatorics.Graph.Connectivity.CutVertex
+module
+
+public import TauCeti.Combinatorics.Graph.Connectivity.Bridge.Basic
+public import TauCeti.Combinatorics.Graph.Connectivity.CutVertex
 
 /-!
 # Leaf exchanges between spanning trees of a multigraph: definitions and statement
@@ -43,6 +45,8 @@ included.
   `KnownResults.Combinatorics.Graph.LeafExchange.TreeLike`).
 * `Graph.LovaszLeafExchange`: the theorem, as a statement.
 -/
+
+@[expose] public section
 
 open scoped Graph
 

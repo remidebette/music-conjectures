@@ -1,4 +1,6 @@
-import MusicConjectures.RohrmeierWeight
+module
+
+public import MusicConjectures.RohrmeierWeight
 
 /-!
 # Costs for Rohrmeier's 2011 grammar
@@ -28,6 +30,8 @@ on 12 notes.
   pp. 40–41, the scale-degree level pp. 42–43, the surface p. 44).
 * M. Harasim, M. Rohrmeier, T. J. O'Donnell, ISMIR 2018, as above.
 -/
+
+@[expose] public section
 
 namespace Rohrmeier2011Weight
 

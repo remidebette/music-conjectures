@@ -1,7 +1,9 @@
-import MusicConjectures.ClockByOrderColour0
-import MusicConjectures.ClockByOrderColour1
-import MusicConjectures.ClockByOrderLerdahl0
-import MusicConjectures.ClockByOrderLerdahl1
+module
+
+public import MusicConjectures.ClockByOrderColour0
+public import MusicConjectures.ClockByOrderColour1
+public import MusicConjectures.ClockByOrderLerdahl0
+public import MusicConjectures.ClockByOrderLerdahl1
 
 /-!
 # More of the harmony on every clock, by the order of the generator
@@ -18,6 +20,8 @@ The proof is the one of `EndingsByOrder`: past order 30 no compared difference i
 the order; below, each order is computed, in `ClockByOrderColour0` … `ClockByOrderLerdahl1` so that
 the four parts are built side by side.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

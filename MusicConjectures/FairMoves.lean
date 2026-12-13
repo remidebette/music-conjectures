@@ -1,5 +1,7 @@
-import Mathlib
-import MusicConjectures.FairClock
+module
+
+public import Mathlib
+public import MusicConjectures.FairClock
 
 /-!
 # Every graph of major/minor moves is fair: nested snakes
@@ -50,6 +52,8 @@ and `fin_of_family`.
 
 Ours (no source): the statement in Lean and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairMoves
 

@@ -25,6 +25,13 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 - **Cite the work built on**, with pages, in the module where it is used: author, title, venue,
   year, theorem and page. Whether a source was read, read second hand or recalled is the
   maintainer's private record and is not written in this repository.
+- **Modules.** A Lean file starts with `module`, imports with `public import`, and opens
+  `@[expose] public section` after its module docstring (as Mathlib does): then a change to a
+  proof, or to anything `private`, rebuilds only that file. A proof that must unfold a definition
+  that TauCeti or PaperLib do not expose adds `import all` of the module that defines it. The
+  files that still fail that way, and the files importing them, stay plain files for now (no
+  `module` line); `MusicConjectures.lean` and `KnownResults.lean` are among them. Generated data
+  modules get the same header from their scripts.
 - **Builds clean.** `lake build` passes on every commit; no `sorry` on `main` (work in progress
   goes on a branch). Proofs meant for Left to Solve use only `propext`, `Classical.choice` and
   `Quot.sound` (`#print axioms`).

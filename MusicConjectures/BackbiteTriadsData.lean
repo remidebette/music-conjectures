@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteCheck
+module
+
+public import MusicConjectures.BackbiteCheck
 
 /-!
 # Certificate for backbites: the 24 major and minor triads under P, L, R (generated)
@@ -7,6 +9,8 @@ Printed by `python scripts/backbite_cert.py triads` (do not edit by hand). Data,
 kernel checks it (`MusicConjectures.BackbiteCheck`). 470 paths end at vertex 0; the
 greatest depth is 11; the chains back to the root have at most 12 moves.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteTriadsData
 

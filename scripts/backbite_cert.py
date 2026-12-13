@@ -184,7 +184,9 @@ def main() -> None:
     out = sys.stdout
     out.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     w = out.write
-    w(f"""import MusicConjectures.BackbiteCheck
+    w(f"""module
+
+public import MusicConjectures.BackbiteCheck
 
 /-!
 # Certificate for backbites: {what} (generated)
@@ -193,6 +195,8 @@ Printed by `python scripts/backbite_cert.py {kind}` (do not edit by hand). Data,
 kernel checks it (`MusicConjectures.BackbiteCheck`). {len(paths)} paths end at vertex 0; the
 greatest depth is {max(depth.values())}; the chains back to the root have at most {max(len(c) for c in chains)} moves.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Backbite{name}Data
 

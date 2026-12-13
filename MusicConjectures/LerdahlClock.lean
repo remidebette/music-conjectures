@@ -1,4 +1,6 @@
-import MusicConjectures.ProgressionClock
+module
+
+public import MusicConjectures.ProgressionClock
 
 /-!
 # Lerdahl's chord distance on the chain of a generator
@@ -32,6 +34,8 @@ fifth too (`lerdahl_fiftyThree`): the model is about the chain.
 Left out here: chords with sevenths (Fig. 16i), borrowed chords (Fig. 16l–m), and the regional
 space beyond the circle of fifths (pp. 331–333; `LerdahlRegions.lean`).
 -/
+
+@[expose] public section
 
 namespace LerdahlClock
 

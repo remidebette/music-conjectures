@@ -1,4 +1,6 @@
-import MusicConjectures.GrammarTree
+module
+
+public import MusicConjectures.GrammarTree
 
 /-!
 # A complete recogniser: Chomsky normal form and the CYK algorithm
@@ -28,6 +30,8 @@ Rather than read the new rules as a second grammar, the proof reads them against
 (`Seq`: what a list of old symbols derives) and shows that one step of the table matches one rule
 (`seq_iff_step`). The grammar must have no empty right side (Rohrmeier's have none).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

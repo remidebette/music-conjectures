@@ -1,6 +1,8 @@
-import Mathlib
-import KnownResults.Quiver.TreeOfReps
-import MusicConjectures.FoldedGraph
+module
+
+public import Mathlib
+public import KnownResults.Quiver.TreeOfReps
+public import MusicConjectures.FoldedGraph
 
 /-!
 # Steps (i) and (ii) of the swap theorem, in the quiver language, tied to the problem's definitions
@@ -33,6 +35,8 @@ between them and the spanning trees of `MusicConjectures.LeafExchange` (finite s
 the folded graph); see
 `notes/problems/mo-92966.md`, section "A quiver version (experiment)".
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Periodic
 

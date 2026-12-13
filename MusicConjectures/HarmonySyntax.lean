@@ -1,6 +1,8 @@
-import Mathlib.Computability.MyhillNerode
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Computability.MyhillNerode
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # Applied dominants make harmonic syntax more than finite-state
@@ -45,6 +47,8 @@ many chords to come back down (`Lift.add_le_of_asc`, `Lift.le_add_length`).
 * The statement for this fragment, on every note clock, and its proof are ours; we did not find
   a proof of non-regularity in these sources.
 -/
+
+@[expose] public section
 
 namespace HarmonySyntax
 

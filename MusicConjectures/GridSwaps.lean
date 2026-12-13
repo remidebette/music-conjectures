@@ -1,5 +1,7 @@
-import Mathlib
-import MusicConjectures.FoldedGraph
+module
+
+public import Mathlib
+public import MusicConjectures.FoldedGraph
 
 /-!
 # MathOverflow 92966: swaps link all connected fundamental domains of the grid of ℤⁿ
@@ -28,6 +30,8 @@ of finite index), and `mo92966_main`, the statement kept for MathOverflow 92966
 `MusicConjectures.Swap`, for every `n` and every subgroup of finite index), through the bridge
 `mo92966_of_allLinked` of `MusicConjectures.PeriodicGraphs`.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Periodic
 

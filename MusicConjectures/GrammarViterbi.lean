@@ -1,4 +1,6 @@
-import MusicConjectures.GrammarWeight
+module
+
+public import MusicConjectures.GrammarWeight
 
 /-!
 # The cheapest tree: a Viterbi chart
@@ -14,6 +16,8 @@ the cheapest tree found with its cost.
 `best` returns the tree it finds for the start symbol, checked against the grammar, so it is sound
 (`mem_language_of_best`); that it is the cheapest is not proved here.
 -/
+
+@[expose] public section
 
 namespace GrammarTree
 

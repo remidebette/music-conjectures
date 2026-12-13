@@ -1,6 +1,8 @@
-import MusicConjectures.OrbitCoverLibrary
-import Mathlib.Data.ZMod.Units
-import Mathlib.Data.Int.GCD
+module
+
+public import MusicConjectures.OrbitCoverLibrary
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.Data.Int.GCD
 
 /-!
 # The triad theorem for triads in general position, by the rigidity of the Tonnetz
@@ -37,6 +39,8 @@ sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, 
 not in general position are in `TriadEquallySpaced` and `TriadOneThree`, and the cases are put
 together in `TriadTheorem`; two families stay open (`notes/problems/orbit-covers.md`).
 -/
+
+@[expose] public section
 
 open Finset
 

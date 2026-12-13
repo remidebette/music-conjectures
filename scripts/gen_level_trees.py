@@ -196,14 +196,14 @@ def main():
     dirs = SQUARE if a.dirs == "square" else HEX
     lvs = levels(a.n, a.steps[0], a.steps[1], dirs)
     w = sys.stdout.write
-    w("import MusicConjectures.LevelCheck\n\n")
+    w("module\n\npublic import MusicConjectures.LevelCheck\n\n")
     w(f"/-!\n# Levels of the region enumerator, {a.n} notes, steps {a.steps[0]} and {a.steps[1]}, "
       f"{a.dirs} touching (generated)\n\n")
     w("Printed by `scripts/gen_level_trees.py` (do not edit by hand): level `k` as a search tree "
       "of keys,\none per region of `k + 1` cells (`MusicConjectures.LevelCheck.keyB`) with a "
       "witness. Sizes: "
       + ", ".join(str(len(l)) for l in lvs) + ".\nThe kernel checks these trees; they are data, "
-      "not trusted.\n-/\n\n")
+      "not trusted.\n-/\n\n@[expose] public section\n\n")
     w(f"namespace {a.module}\n\nopen MusicConjectures.LevelCheck\n\n")
     w("set_option maxRecDepth 100000\n\n")
     w("local notation \"E\" => KTree.leaf\nlocal notation \"N\" => KTree.node\n\n")

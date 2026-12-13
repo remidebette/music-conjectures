@@ -1,6 +1,8 @@
-import MusicConjectures.Cayley
-import MusicConjectures.BackbiteNotes
-import MusicConjectures.HexTours
+module
+
+public import MusicConjectures.Cayley
+public import MusicConjectures.BackbiteNotes
+public import MusicConjectures.HexTours
 
 /-!
 # Note graphs are Hamiltonian: Marušič's theorem through PaperLib
@@ -36,6 +38,8 @@ and the 12 notes of the hexagonal pads (`hexNotes_isHamiltonian`, steps 3, 4 and
 
 Ours (no source but the one above): the identification with Cayley graphs and the corollaries.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.NoteGraphs
 

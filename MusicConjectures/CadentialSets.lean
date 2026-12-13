@@ -1,4 +1,6 @@
-import MusicConjectures.ChordVocabulary
+module
+
+public import MusicConjectures.ChordVocabulary
 
 /-!
 # Cadential sets: the chords that settle the key
@@ -24,6 +26,8 @@ Definition 5.3 (p. 51). Here it is stated for the vocabulary `OrbitCover.keyChor
 * The same counts on 19, 24 and 31 notes (`…_nineteen`, `…_twentyFour`, `…_thirtyOne`): they do
   not depend on the note clock among these.
 -/
+
+@[expose] public section
 
 namespace OrbitCover
 

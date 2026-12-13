@@ -1,4 +1,6 @@
-import MusicConjectures.CadentialSets
+module
+
+public import MusicConjectures.CadentialSets
 
 /-!
 # From major to minor through the neutral scale, on 24 notes
@@ -27,6 +29,8 @@ minor are one flat deformation apart: the third, sixth and seventh degrees go do
 
 The deformations and the counts are computed here.
 -/
+
+@[expose] public section
 
 namespace OrbitCover
 

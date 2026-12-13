@@ -1,9 +1,11 @@
-import PaperLib.Combinatorics.IntegerTiling.StandardSet
-import PaperLib.Combinatorics.IntegerTiling.Tijdeman
-import PaperLib.Combinatorics.IntegerTiling.RealMask
-import PaperLib.Analysis.Fourier.SpectralMeasure.TileSpectrum
-import KnownResults.Analysis.Fourier.ZModPeriodicSet
-import Mathlib.Analysis.Fourier.ZMod
+module
+
+public import PaperLib.Combinatorics.IntegerTiling.StandardSet
+public import PaperLib.Combinatorics.IntegerTiling.Tijdeman
+public import PaperLib.Combinatorics.IntegerTiling.RealMask
+public import PaperLib.Analysis.Fourier.SpectralMeasure.TileSpectrum
+public import KnownResults.Analysis.Fourier.ZModPeriodicSet
+public import Mathlib.Analysis.Fourier.ZMod
 
 /-!
 # Rhythmic tiling canons, Vuza canons and the pulse cycle of 72 pulses
@@ -134,6 +136,8 @@ the cyclic group).
 Ours: the music names, the statements in Lean, the 12-pulse example and the proofs of the
 small lemmas; the 72-pulse sets are the literature's.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

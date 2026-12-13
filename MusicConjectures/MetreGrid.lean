@@ -1,7 +1,9 @@
-import MusicConjectures.Metre
-import MusicConjectures.ProgressionClock
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.ZMod.QuotientGroup
+module
+
+public import MusicConjectures.Metre
+public import MusicConjectures.ProgressionClock
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.ZMod.QuotientGroup
 
 /-!
 # The metrical grid as nested cyclic groups, and where the home chord arrives
@@ -61,6 +63,8 @@ gives the grid its group structure, the facts Hearsight's metre code relies on, 
 * M. Gotham et al., *Open Music Theory*, version 2: "Simple meter and time signatures",
   pp. 76–79; "Other rhythmic essentials", pp. 96–97 (hypermeter).
 -/
+
+@[expose] public section
 
 namespace Metre
 
@@ -454,12 +458,12 @@ theorem arrivalsFrom_rotate (g : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n) (
 
 section Examples
 
-private def cC : Chord 12 := ⟨0, .maj⟩
-private def cF : Chord 12 := ⟨5, .maj⟩
-private def cG : Chord 12 := ⟨7, .maj⟩
-private def cAm : Chord 12 := ⟨9, .min⟩
-private def kC : Key 12 := ⟨0, .major⟩
-private def kAm : Key 12 := ⟨9, .minor⟩
+def cC : Chord 12 := ⟨0, .maj⟩
+def cF : Chord 12 := ⟨5, .maj⟩
+def cG : Chord 12 := ⟨7, .maj⟩
+def cAm : Chord 12 := ⟨9, .min⟩
+def kC : Key 12 := ⟨0, .major⟩
+def kAm : Key 12 := ⟨9, .minor⟩
 
 /-- **The cadence on bar 4.** In vi–IV–V–I (Am F G C), one bar each in four bars of 4/4, C major
 arrives once, after G on the downbeat of bar 4 (beat 12). That beat is on the bar level (2) but

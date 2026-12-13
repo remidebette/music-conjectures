@@ -1,5 +1,7 @@
-import MusicConjectures.TriadRigidity
-import Mathlib.GroupTheory.OrderOfElement
+module
+
+public import MusicConjectures.TriadRigidity
+public import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # The triad theorem for three equally spaced notes
@@ -30,6 +32,8 @@ This family is part of the theorem of D. Wiedemann and M. E. Zieve ("Equivalence
 circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2), proved there for
 all triads with sums of roots of unity.
 -/
+
+@[expose] public section
 
 open Finset
 

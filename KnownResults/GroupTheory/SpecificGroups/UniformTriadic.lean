@@ -1,5 +1,7 @@
-import KnownResults.GroupTheory.SpecificGroups.ChordDuality
-import Mathlib.GroupTheory.RegularWreathProduct
+module
+
+public import KnownResults.GroupTheory.SpecificGroups.ChordDuality
+public import Mathlib.GroupTheory.RegularWreathProduct
 
 /-!
 # Hook's uniform triadic transformations: the centralizer of the transpositions
@@ -69,6 +71,8 @@ The wreath product is Mathlib's regular wreath product, whose action
 shifts the root by an amount read at the *new* mode; it is matched to the UTTs by counting
 (`range_wreathHom`), not by an explicit formula.
 -/
+
+@[expose] public section
 
 namespace UniformTriadic
 

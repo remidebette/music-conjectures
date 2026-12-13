@@ -1,4 +1,6 @@
-import MusicConjectures.Progression
+module
+
+public import MusicConjectures.Progression
 
 /-!
 # The bass: inversions, the cadential six-four, pedal points, fragile tonics
@@ -29,6 +31,8 @@ heard, and this file adds three cases.
   p. 401 (the six-four embellishes the dominant and resolves with it); "Fragile, absent, and
   emergent tonics", p. 640 (a fragile tonic weakened by inversion).
 -/
+
+@[expose] public section
 
 namespace Progression
 

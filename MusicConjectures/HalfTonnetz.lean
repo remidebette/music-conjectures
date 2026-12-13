@@ -1,7 +1,9 @@
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # The half Tonnetz: one torus for all 24 quarter tones, holding the 12-note Tonnetz at double size
@@ -46,6 +48,8 @@ then a half fifth and a half major third.
 
 The construction and its statements are computed here; we did not find them in a source.
 -/
+
+@[expose] public section
 
 namespace HalfTonnetz
 

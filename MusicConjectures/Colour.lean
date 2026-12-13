@@ -1,4 +1,6 @@
-import MusicConjectures.Progression
+module
+
+public import MusicConjectures.Progression
 
 /-!
 # Colour chords: notes added for colour, not tension
@@ -29,6 +31,8 @@ style hears as colour.
   pp. 607–608 (plagal motion, the flat seventh); "Chord symbols", pp. 534–535 (added notes,
   added sixth, sus chords and their usual resolution to the same root).
 -/
+
+@[expose] public section
 
 namespace Progression
 

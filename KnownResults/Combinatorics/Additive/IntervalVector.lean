@@ -1,6 +1,8 @@
-import KnownResults.Combinatorics.Additive.HexachordTheorem
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import KnownResults.Combinatorics.Additive.HexachordTheorem
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The interval vector, and the hexachord theorem for it
@@ -50,6 +52,8 @@ interval vector. For the diatonic hexachord `{0, 2, 4, 5, 7, 9}` (C D E F G A) i
 
 Ours: the definition as a count of two-note subsets, the Lean statements and proofs.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

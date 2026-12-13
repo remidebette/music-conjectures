@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Group.Action.Pointwise.Finset
-import Mathlib.Analysis.Fourier.ZMod
+module
+
+public import Mathlib.Algebra.Group.Action.Pointwise.Finset
+public import Mathlib.Analysis.Fourier.ZMod
 
 /-!
 # A set of `ℤ/N` is periodic exactly when its Fourier transform lives on a subgroup
@@ -36,6 +38,8 @@ given `t`, which says which `t` are periods.
 
 Ours: the Lean statements and proofs.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 
