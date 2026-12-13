@@ -67,6 +67,8 @@ import MusicConjectures.Pivots
 import MusicConjectures.OrbitCover
 import MusicConjectures.ModeMorphism
 import MusicConjectures.FunctionalExpansion
+import MusicConjectures.ChordVocabulary
+import MusicConjectures.OrbitCoverLibrary
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
