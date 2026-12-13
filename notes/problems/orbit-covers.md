@@ -72,14 +72,17 @@ neighbours `x ± a`, `x ± b`, `x ± (b - a)`. Lengths are those of the triangul
    two neighbouring directions to a parallelogram. The fourth corner on the side of the second
    triad is a common neighbour of two corners, so it comes from one of the two common neighbours
    on the first side; the wrong one would give a chord and its neighbour three common neighbours.
-5. **Constant steps** (`const_of_steps`, `affineEquiv_of_nerveIso_steps`): three parallelograms
-   show that the step of the isomorphism along `a`, and along `b`, is the same at every chord;
-   the isomorphism is then affine, when `a` and `b` reach every index.
+5. **Constant steps** (`line_of_steps`): three parallelograms show that the step of the
+   isomorphism along `a`, and along `b`, is the same at every chord. So the isomorphism moves by
+   a constant step `g'` along the multiples of `g = gcd(a, b)`, which carry the triad.
+6. **The affine map** (`exists_unit_mul_eq`, `affineEquiv_of_nerveIso_line`): `g` and `g'` are
+   killed by the same multiples, so `g' = u g` for an invertible `u`, and `x ↦ u x + c` sends the
+   first triad onto the second. When `a` and `b` do not reach every index the isomorphism itself
+   need not be affine (it may turn differently on each class of indices); the triads still are
+   affinely equivalent.
 
 Open on this route:
 
-- `a` and `b` do not reach every index: the nerve is a union of copies of a nerve on fewer
-  degrees, and a unit there lifts to a unit on `n`. Not written.
 - **Triads not in general position**: `Λ` has a short vector. Up to the twelve presentations of a
   triad (which note is called 0, the order of the other two, inversion) there are four families,
   by squared length: 3 (`a + b = 0`, three notes equally spaced, `{-a, 0, a}`), 4 (`2a = 0`, two

@@ -1,4 +1,6 @@
 import MusicConjectures.OrbitCoverLibrary
+import Mathlib.Data.ZMod.Units
+import Mathlib.Data.Int.GCD
 
 /-!
 # The triad theorem for triads in general position, by the rigidity of the Tonnetz
@@ -21,16 +23,18 @@ the picture is then faithful around every chord.
   neighbours of the lattice.
 * `parallelogram` : an isomorphism of nerves from a triad in general position carries every
   lattice parallelogram on two neighbouring unit vectors to a parallelogram.
+* `line_of_steps`, `exists_unit_mul_eq`, `affineEquiv_of_nerveIso_line` : the isomorphism then
+  moves by a constant step along the multiples of an index `g` that carries the whole triad; two
+  indices killed by the same multiples differ by an invertible factor; so an affine map sends the
+  first chord onto the second.
 * `affineEquiv_of_nerveIso_generic` : **two triads with isomorphic nerves, one of them in general
-  position with `a` and `b` reaching every index, are affinely equivalent.** No sum of roots of
-  unity is used.
+  position, are affinely equivalent.** No sum of roots of unity is used.
 * `isGenericTriad_thirteen` : `{0, 1, 4}` is in general position on 13 degrees, and no triad is
   on 7 to 12 degrees.
 
 This is part of a second route to the theorem of D. Wiedemann and M. E. Zieve ("Equivalence of
 sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2). Missing for
-the full theorem: triads `{0, a, b}` whose `a` and `b` do not reach every index, and the triads
-not in general position (`notes/problems/orbit-covers.md`).
+the full theorem: the triads not in general position (`notes/problems/orbit-covers.md`).
 -/
 
 open Finset
@@ -315,39 +319,7 @@ theorem IsGenericTriad.card_nbrs {a b : ZMod n} (hg : IsGenericTriad a b) (x : Z
 
 /-! ### From the parallelogram law to an affine map -/
 
-/-- A function on the indices that does not change along `a` nor along `b` is constant, when `a`
-and `b` together reach every index. -/
-theorem const_of_steps (F : ZMod n → ZMod n) (a b : ZMod n) (ha : ∀ x, F (x + a) = F x)
-    (hb : ∀ x, F (x + b) = F x) (i j : ℕ) (hgen : (i : ZMod n) * a + (j : ZMod n) * b = 1)
-    (x : ZMod n) : F x = F 0 := by
-  have hka : ∀ (k : ℕ) (y : ZMod n), F (y + (k : ZMod n) * a) = F y := by
-    intro k
-    induction k with
-    | zero => intro y; simp
-    | succ k ih =>
-      intro y
-      have e1 : y + ((k + 1 : ℕ) : ZMod n) * a = (y + (k : ZMod n) * a) + a := by push_cast; ring
-      rw [e1, ha, ih]
-  have hkb : ∀ (k : ℕ) (y : ZMod n), F (y + (k : ZMod n) * b) = F y := by
-    intro k
-    induction k with
-    | zero => intro y; simp
-    | succ k ih =>
-      intro y
-      have e1 : y + ((k + 1 : ℕ) : ZMod n) * b = (y + (k : ZMod n) * b) + b := by push_cast; ring
-      rw [e1, hb, ih]
-  have h1 : ∀ y, F (y + 1) = F y := by
-    intro y
-    have e1 : y + 1 = (y + (i : ZMod n) * a) + (j : ZMod n) * b := by rw [← hgen]; ring
-    rw [e1, hkb, hka]
-  have hk : ∀ k : ℕ, F (k : ZMod n) = F 0 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [Nat.cast_succ, h1, ih]
-  rw [← ZMod.natCast_zmod_val x]; exact hk _
-
-/-- **The last step of the plan.** If an isomorphism of nerves moves by a constant step `a'`
+/-- If an isomorphism of nerves moves by a constant step `a'`
 along `a` and by a constant step `b'` along `b`, and `a` and `b` together reach every index
 (`1` is a combination of them), then an affine map with invertible slope sends `A` onto `B`. -/
 theorem affineEquiv_of_nerveIso_steps {A B : Finset (ZMod n)} (e : Equiv.Perm (ZMod n))
@@ -374,13 +346,259 @@ theorem affineEquiv_of_nerveIso_steps {A B : Finset (ZMod n)} (e : Equiv.Perm (Z
   have e1 : x + 1 = (x + (i : ZMod n) * a) + (j : ZMod n) * b := by rw [← hgen]; ring
   rw [e1, hkb, hka]; ring
 
+/-! ### Chords on the multiples of one index -/
+
+/-- Two indices that are killed by the same multiples differ by an invertible factor. -/
+theorem exists_unit_mul_eq (g g' : ZMod n)
+    (h : ∀ k : ℕ, (k : ZMod n) * g = 0 ↔ (k : ZMod n) * g' = 0) :
+    ∃ u v : ZMod n, u * v = 1 ∧ u * g = g' := by
+  have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
+  -- `k * g = 0` exactly when `n` divides `k * g.val`
+  have key : ∀ (x : ZMod n) (k : ℕ), (k : ZMod n) * x = 0 ↔ n ∣ k * x.val := by
+    intro x k
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_mul, ZMod.natCast_zmod_val]
+  have hdvd : ∀ x y : ZMod n, (∀ k : ℕ, (k : ZMod n) * x = 0 → (k : ZMod n) * y = 0) →
+      n.gcd x.val ∣ n.gcd y.val := by
+    intro x y hxy
+    obtain ⟨D, hD⟩ : ∃ D, n.gcd x.val = D := ⟨_, rfl⟩
+    obtain ⟨m, hm⟩ := Nat.gcd_dvd_left n x.val
+    obtain ⟨t, ht⟩ := Nat.gcd_dvd_right n x.val
+    rw [hD] at hm ht ⊢
+    have hm0 : 0 < m := by
+      rcases Nat.eq_zero_or_pos m with h0 | h0
+      · rw [h0, mul_zero] at hm; omega
+      · exact h0
+    have h3 : n * t = D * m * t := by rw [← hm]
+    have h1 : n ∣ m * y.val := (key y m).mp (hxy m ((key x m).mpr ⟨t, by rw [h3, ht]; ring⟩))
+    have h1' : D * m ∣ m * y.val := by rw [← hm]; exact h1
+    have h2 : D ∣ y.val := by
+      rw [mul_comm D m] at h1'
+      exact Nat.dvd_of_mul_dvd_mul_left hm0 h1'
+    exact Nat.dvd_gcd (hm ▸ Dvd.intro m rfl) h2
+  have hgcd : n.gcd g.val = n.gcd g'.val :=
+    Nat.dvd_antisymm (hdvd g g' fun k => (h k).mp) (hdvd g' g fun k => (h k).mpr)
+  set d := n.gcd g.val with hd
+  have hd0 : 0 < d := Nat.gcd_pos_of_pos_left _ hn
+  obtain ⟨m, hm⟩ : d ∣ n := Nat.gcd_dvd_left n g.val
+  obtain ⟨c, hc⟩ : d ∣ g.val := Nat.gcd_dvd_right n g.val
+  obtain ⟨c', hc'⟩ : d ∣ g'.val := by rw [hgcd]; exact Nat.gcd_dvd_right _ _
+  have hm0 : 0 < m := by
+    rcases Nat.eq_zero_or_pos m with h0 | h0
+    · rw [h0, mul_zero] at hm; omega
+    · exact h0
+  have cop : ∀ t : ℕ, d = n.gcd (d * t) → t.Coprime m := by
+    intro t ht
+    have : d * 1 = d * (m.gcd t) := by
+      rw [mul_one, ← Nat.gcd_mul_left, ← hm]; exact ht
+    have := Nat.eq_of_mul_eq_mul_left hd0 this
+    exact (Nat.coprime_comm.mp this.symm)
+  have hcm : c.Coprime m := cop c (by rw [← hc])
+  have hcm' : c'.Coprime m := cop c' (by rw [← hc']; exact hgcd)
+  have : NeZero m := ⟨hm0.ne'⟩
+  obtain ⟨U, hU⟩ := ZMod.unitsMap_surjective (Dvd.intro_left d hm.symm : m ∣ n)
+    (ZMod.unitOfCoprime c' hcm' * (ZMod.unitOfCoprime c hcm)⁻¹)
+  refine ⟨U, ((U⁻¹ : (ZMod n)ˣ) : ZMod n), by simp, ?_⟩
+  -- modulo `m`, `U * c = c'`
+  have h1 : (((U : ZMod n).val * c : ℕ) : ZMod m) = (c' : ZMod m) := by
+    have := congrArg (fun w : (ZMod m)ˣ => (w : ZMod m) * (c : ZMod m)) hU
+    simp only [ZMod.unitsMap_val, Units.val_mul, ZMod.coe_unitOfCoprime] at this
+    rw [Nat.cast_mul, ZMod.natCast_val, this, mul_assoc]
+    have hinv : ((ZMod.unitOfCoprime c hcm)⁻¹ : (ZMod m)ˣ) * (c : ZMod m) = 1 := by
+      have := (ZMod.unitOfCoprime c hcm).inv_mul
+      rwa [ZMod.coe_unitOfCoprime] at this
+    rw [hinv, mul_one]
+  have h2 : (U : ZMod n).val * c ≡ c' [MOD m] := (ZMod.natCast_eq_natCast_iff _ _ _).mp h1
+  have h3 : d * ((U : ZMod n).val * c) ≡ d * c' [MOD d * m] := Nat.ModEq.mul_left' d h2
+  rw [← hm] at h3
+  have h4 := (ZMod.natCast_eq_natCast_iff _ _ _).mpr h3
+  rw [← ZMod.natCast_zmod_val g, ← ZMod.natCast_zmod_val g', hc, hc']
+  rw [← ZMod.natCast_zmod_val (U : ZMod n), ← Nat.cast_mul]
+  rw [← h4]; congr 1; ring
+
+omit [NeZero n] in
+/-- An isomorphism of nerves that is known on the block `0 - A`, where it multiplies by an
+invertible `u`, gives an affine map from `A` onto `B`. -/
+theorem affineEquiv_of_nerveIso_block {A B : Finset (ZMod n)} (e : Equiv.Perm (ZMod n))
+    (h : ∀ s : Finset (ZMod n), IsFace A s ↔ IsFace B (s.map e.toEmbedding))
+    (u v : ZMod n) (hv : u * v = 1) (hlin : ∀ s ∈ A, e (0 - s) = e 0 + u * (0 - s)) :
+    AffineEquiv A B := by
+  obtain ⟨y, hy⟩ := isFace_iff_subset.mp ((h (A.image (0 - ·))).mp
+    (isFace_iff_subset.mpr ⟨0, subset_rfl⟩))
+  have hsub : A.image (fun x => u * x + (y - e 0)) ⊆ B := by
+    intro z hz
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hz
+    have hmem : e (0 - a) ∈ (A.image (0 - ·)).map e.toEmbedding :=
+      mem_map_of_mem _ (mem_image_of_mem _ ha)
+    obtain ⟨b, hb, hbe⟩ := mem_image.mp (hy hmem)
+    have : u * a + (y - e 0) = b := by
+      have h1 : e (0 - a) = e 0 + u * (0 - a) := hlin a ha
+      have h2 : y - b = e (0 - a) := hbe
+      rw [h1] at h2
+      linear_combination h2
+    rwa [this]
+  have hcard : B.card ≤ A.card := by
+    have hface : IsFace B (((B.image (0 - ·)).map e.symm.toEmbedding).map e.toEmbedding) := by
+      have : ((B.image (0 - ·)).map e.symm.toEmbedding).map e.toEmbedding = B.image (0 - ·) := by
+        ext z; simp
+      rw [this]; exact isFace_iff_subset.mpr ⟨0, subset_rfl⟩
+    obtain ⟨x, hx⟩ := isFace_iff_subset.mp ((h _).mpr hface)
+    have h1 := card_le_card hx
+    rw [card_map, card_image_of_injective _ (sub_right_injective),
+      card_image_of_injective _ (sub_right_injective)] at h1
+    exact h1
+  refine ⟨u, v, y - e 0, hv, eq_of_subset_of_card_le hsub ?_⟩
+  rw [card_image_of_injective]
+  · exact hcard
+  · intro a b hab
+    have h1 : u * a = u * b := add_right_cancel hab
+    calc a = v * (u * a) := by rw [← mul_assoc, mul_comm v u, hv, one_mul]
+      _ = v * (u * b) := by rw [h1]
+      _ = b := by rw [← mul_assoc, mul_comm v u, hv, one_mul]
+
+/-- An isomorphism of nerves that moves by a constant step `g'` along the multiples of `g`, for a
+chord made of multiples of `g`, gives an affine map from `A` onto `B`. The isomorphism itself need
+not be affine: it may turn differently on the other classes of indices. -/
+theorem affineEquiv_of_nerveIso_line {A B : Finset (ZMod n)} (e : Equiv.Perm (ZMod n))
+    (h : ∀ s : Finset (ZMod n), IsFace A s ↔ IsFace B (s.map e.toEmbedding)) (g g' : ZMod n)
+    (hline : ∀ k : ℕ, e ((k : ZMod n) * g) = e 0 + (k : ZMod n) * g')
+    (hA : ∀ s ∈ A, ∃ k : ℕ, s = (k : ZMod n) * g) : AffineEquiv A B := by
+  obtain ⟨u, v, huv, hug⟩ := exists_unit_mul_eq g g' (by
+    intro k
+    constructor
+    · intro hk
+      have := hline k
+      rw [hk] at this
+      exact add_left_cancel (a := e 0) (by rw [← this, add_zero])
+    · intro hk
+      have := hline k
+      rw [hk, add_zero] at this
+      exact e.injective this)
+  refine affineEquiv_of_nerveIso_block e h u v huv fun s hs => ?_
+  obtain ⟨k, rfl⟩ := hA s hs
+  have hn : 1 ≤ n := Nat.pos_of_ne_zero (NeZero.ne n)
+  have hneg : (((k * (n - 1) : ℕ)) : ZMod n) = -(k : ZMod n) := by
+    rw [Nat.cast_mul, Nat.cast_sub hn, ZMod.natCast_self]; ring
+  have h1 := hline (k * (n - 1))
+  rw [hneg] at h1
+  have e1 : 0 - (k : ZMod n) * g = -(k : ZMod n) * g := by ring
+  rw [e1, h1, ← hug]; ring
+
+/-- The two intervals of a triad are multiples of one index, which is a combination of them. -/
+theorem exists_gen (a b : ZMod n) : ∃ (g : ZMod n) (i j α β : ℕ),
+    (i : ZMod n) * a + (j : ZMod n) * b = g ∧ a = (α : ZMod n) * g ∧ b = (β : ZMod n) * g := by
+  refine ⟨((Nat.gcd a.val b.val : ℕ) : ZMod n), ((Nat.gcdA a.val b.val : ℤ) : ZMod n).val,
+    ((Nat.gcdB a.val b.val : ℤ) : ZMod n).val, a.val / Nat.gcd a.val b.val,
+    b.val / Nat.gcd a.val b.val, ?_, ?_, ?_⟩
+  · have := congrArg (Int.cast : ℤ → ZMod n) (Nat.gcd_eq_gcd_ab a.val b.val)
+    push_cast at this
+    rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val] at this ⊢
+    rw [this]; ring
+  · rw [← Nat.cast_mul, Nat.div_mul_cancel (Nat.gcd_dvd_left _ _), ZMod.natCast_zmod_val]
+  · rw [← Nat.cast_mul, Nat.div_mul_cancel (Nat.gcd_dvd_right _ _), ZMod.natCast_zmod_val]
+
+omit [NeZero n] in
+/-- A map of the indices whose steps along `a` and along `b` do not change along `a` nor along
+`b` moves by a constant step along the multiples of any combination `g` of `a` and `b`. -/
+theorem line_of_steps (e : ZMod n → ZMod n) (a b : ZMod n)
+    (haa : ∀ x, e (x + a + a) - e (x + a) = e (x + a) - e x)
+    (hab : ∀ x, e (x + b + a) - e (x + b) = e (x + a) - e x)
+    (hba : ∀ x, e (x + a + b) - e (x + a) = e (x + b) - e x)
+    (hbb : ∀ x, e (x + b + b) - e (x + b) = e (x + b) - e x)
+    (i j : ℕ) (g : ZMod n) (hg : (i : ZMod n) * a + (j : ZMod n) * b = g) :
+    ∃ g', ∀ k : ℕ, e ((k : ZMod n) * g) = e 0 + (k : ZMod n) * g' := by
+  -- a function unchanged along `a` and `b` is unchanged along natural multiples
+  have inv : ∀ F : ZMod n → ZMod n, (∀ x, F (x + a) = F x) → (∀ x, F (x + b) = F x) →
+      ∀ (k l : ℕ) (y : ZMod n), F (y + (k : ZMod n) * a + (l : ZMod n) * b) = F y := by
+    intro F ha hb k l
+    have hka : ∀ (k : ℕ) (y : ZMod n), F (y + (k : ZMod n) * a) = F y := by
+      intro k
+      induction k with
+      | zero => intro y; simp
+      | succ k ih =>
+        intro y
+        have e1 : y + ((k + 1 : ℕ) : ZMod n) * a = (y + (k : ZMod n) * a) + a := by
+          push_cast; ring
+        rw [e1, ha, ih]
+    have hkb : ∀ (k : ℕ) (y : ZMod n), F (y + (k : ZMod n) * b) = F y := by
+      intro k
+      induction k with
+      | zero => intro y; simp
+      | succ k ih =>
+        intro y
+        have e1 : y + ((k + 1 : ℕ) : ZMod n) * b = (y + (k : ZMod n) * b) + b := by
+          push_cast; ring
+        rw [e1, hb, ih]
+    intro y; rw [hkb, hka]
+  have Fa := inv (fun x => e (x + a) - e x) (fun x => by linear_combination haa x)
+    (fun x => by linear_combination hab x)
+  have Fb := inv (fun x => e (x + b) - e x) (fun x => by linear_combination hba x)
+    (fun x => by linear_combination hbb x)
+  -- walking along `a`, then along `b`
+  have wa : ∀ (k : ℕ) (y : ZMod n), e (y + (k : ZMod n) * a) = e y + (k : ZMod n) * (e (y + a) - e y) := by
+    intro k
+    induction k with
+    | zero => intro y; simp
+    | succ k ih =>
+      intro y
+      have e1 : y + ((k + 1 : ℕ) : ZMod n) * a = (y + (k : ZMod n) * a) + a := by push_cast; ring
+      have f := Fa k 0 y
+      simp only [Nat.cast_zero, zero_mul, add_zero] at f
+      rw [e1]; push_cast; linear_combination ih y + f
+  have wb : ∀ (k : ℕ) (y : ZMod n), e (y + (k : ZMod n) * b) = e y + (k : ZMod n) * (e (y + b) - e y) := by
+    intro k
+    induction k with
+    | zero => intro y; simp
+    | succ k ih =>
+      intro y
+      have e1 : y + ((k + 1 : ℕ) : ZMod n) * b = (y + (k : ZMod n) * b) + b := by push_cast; ring
+      have f := Fb 0 k y
+      simp only [Nat.cast_zero, zero_mul, add_zero] at f
+      rw [e1]; push_cast; linear_combination ih y + f
+  -- the step along `g`
+  have step : ∀ y, e (y + g) = e y + ((i : ZMod n) * (e (y + a) - e y) + (j : ZMod n) * (e (y + b) - e y)) := by
+    intro y
+    have e1 : y + g = (y + (i : ZMod n) * a) + (j : ZMod n) * b := by rw [← hg]; ring
+    have f := Fb i 0 y
+    simp only [Nat.cast_zero, zero_mul, add_zero] at f
+    rw [e1]; linear_combination wb j (y + (i : ZMod n) * a) + (j : ZMod n) * f + wa i y
+  have ga : ∀ y, e (y + g + a) - e (y + g) = e (y + a) - e y := by
+    intro y
+    have := Fa i j y
+    rw [← hg]
+    have e1 : y + ((i : ZMod n) * a + (j : ZMod n) * b) = y + (i : ZMod n) * a + (j : ZMod n) * b := by ring
+    rw [e1]; exact this
+  have gb : ∀ y, e (y + g + b) - e (y + g) = e (y + b) - e y := by
+    intro y
+    have := Fb i j y
+    rw [← hg]
+    have e1 : y + ((i : ZMod n) * a + (j : ZMod n) * b) = y + (i : ZMod n) * a + (j : ZMod n) * b := by ring
+    rw [e1]; exact this
+  refine ⟨(i : ZMod n) * (e (0 + a) - e 0) + (j : ZMod n) * (e (0 + b) - e 0), fun k => ?_⟩
+  -- the steps along `a` and `b` are the same at every multiple of `g`
+  have hk : ∀ k : ℕ, e ((k : ZMod n) * g + a) - e ((k : ZMod n) * g) = e (0 + a) - e 0 ∧
+      e ((k : ZMod n) * g + b) - e ((k : ZMod n) * g) = e (0 + b) - e 0 := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have e1 : ((k + 1 : ℕ) : ZMod n) * g = (k : ZMod n) * g + g := by push_cast; ring
+      rw [e1]
+      exact ⟨by rw [ga]; exact ih.1, by rw [gb]; exact ih.2⟩
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have e1 : ((k + 1 : ℕ) : ZMod n) * g = (k : ZMod n) * g + g := by push_cast; ring
+    have h1 := (hk k).1
+    have h2 := (hk k).2
+    rw [e1, step]; push_cast; linear_combination ih + (i : ZMod n) * h1 + (j : ZMod n) * h2
+
 /-- **The triad theorem in general position.** If the nerves of `{0, a, b}` and `{0, a', b'}` are
-isomorphic, the first triad is in general position and `a`, `b` together reach every index, then
-an affine map with invertible slope sends the first triad onto the second. -/
+isomorphic and the first triad is in general position, an affine map with invertible slope sends
+the first triad onto the second. The isomorphism itself need not be affine when `a` and `b` do not
+reach every index. -/
 theorem affineEquiv_of_nerveIso_generic {a b a' b' : ZMod n} (hg : IsGenericTriad a b)
     (e : Equiv.Perm (ZMod n))
-    (h : ∀ s : Finset (ZMod n), IsFace {0, a, b} s ↔ IsFace {0, a', b'} (s.map e.toEmbedding))
-    (i j : ℕ) (hgen : (i : ZMod n) * a + (j : ZMod n) * b = 1) :
+    (h : ∀ s : Finset (ZMod n), IsFace {0, a, b} s ↔ IsFace {0, a', b'} (s.map e.toEmbedding)) :
     AffineEquiv ({0, a, b} : Finset (ZMod n)) {0, a', b'} := by
   have hc : (nbrs {0, a', b'} (e 0)).card = 6 := by
     rw [← NerveIso.nbrs_map e h, card_map, hg.card_nbrs]
@@ -389,7 +607,6 @@ theorem affineEquiv_of_nerveIso_generic {a b a' b' : ZMod n} (hg : IsGenericTria
   have lb : lat a b (0, 1) = b := by simp [lat]
   have lab : lat a b (1, -1) = a - b := by simp only [lat]; push_cast; ring
   have lba : lat a b (-1, 1) = b - a := by simp only [lat]; push_cast; ring
-  -- the three parallelograms used
   have P1 : ∀ x, e (x + a + b) - e (x + a) = e (x + b) - e x := by
     intro x
     have := parallelogram hg hnz' hinj' e h x (u := (1, 0)) (w := (0, 1))
@@ -412,24 +629,27 @@ theorem affineEquiv_of_nerveIso_generic {a b a' b' : ZMod n} (hg : IsGenericTria
     have e2 : x + a + (b - a) = x + b := by ring
     rwa [e1, e2] at this
   have hba : ∀ x : ZMod n, x + b + a = x + a + b := fun x => by ring
-  -- the step along `a` and the step along `b` do not depend on the chord
-  have fa := const_of_steps (fun x => e (x + a) - e x) a b
+  obtain ⟨g, i, j, α, β, hgen, hα, hβ⟩ := exists_gen a b
+  obtain ⟨g', hline⟩ := line_of_steps e a b
     (fun x => by have p1 := P1 x; have p2 := P2 x; rw [hba] at p2; linear_combination p1 + p2)
-    (fun x => by have p1 := P1 x; rw [hba]; linear_combination p1) i j hgen
-  have fb := const_of_steps (fun x => e (x + b) - e x) a b
+    (fun x => by have p1 := P1 x; rw [hba]; linear_combination p1)
     (fun x => by have p1 := P1 x; linear_combination p1)
-    (fun x => by have p1 := P1 x; have p3 := P3 x; linear_combination p1 + p3) i j hgen
-  refine affineEquiv_of_nerveIso_steps e h a b (e (0 + a) - e 0) (e (0 + b) - e 0)
-    (fun x => ?_) (fun x => ?_) i j hgen
-  · have := fa x; linear_combination this
-  · have := fb x; linear_combination this
+    (fun x => by have p1 := P1 x; have p3 := P3 x; linear_combination p1 + p3) i j g hgen
+  refine affineEquiv_of_nerveIso_line e h g g' hline fun s hs => ?_
+  simp only [mem_insert, mem_singleton] at hs
+  rcases hs with rfl | rfl | rfl
+  · exact ⟨0, by simp⟩
+  · exact ⟨α, hα⟩
+  · exact ⟨β, hβ⟩
 
 /-- On 13 degrees the triad `{0, 1, 4}` is in general position, and no triad is on 7 to 12
-degrees. -/
+degrees. On 26 degrees `{0, 2, 8}` is in general position and its intervals reach only the even
+indices. -/
 theorem isGenericTriad_thirteen : IsGenericTriad (1 : ZMod 13) 4 ∧
     (∀ a b : ZMod 7, ¬ IsGenericTriad a b) ∧ (∀ a b : ZMod 8, ¬ IsGenericTriad a b) ∧
     (∀ a b : ZMod 9, ¬ IsGenericTriad a b) ∧ (∀ a b : ZMod 10, ¬ IsGenericTriad a b) ∧
-    (∀ a b : ZMod 11, ¬ IsGenericTriad a b) ∧ (∀ a b : ZMod 12, ¬ IsGenericTriad a b) := by
+    (∀ a b : ZMod 11, ¬ IsGenericTriad a b) ∧ (∀ a b : ZMod 12, ¬ IsGenericTriad a b) ∧
+    IsGenericTriad (2 : ZMod 26) 8 := by
   decide +kernel
 
 end OrbitCover
