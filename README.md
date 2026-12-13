@@ -21,6 +21,12 @@ Music first, then the mathematics; the words are used in this sense throughout.
   (12 in the usual tuning, 24 with quarter tones); in mathematics ℤ/n. Never a bare "clock" here.
 - **Pulse cycle**: the n pulses of a rhythmic loop that comes round again every bar; also ℤ/n.
   A statement that holds for both says "cycle ℤ/n".
+- **Metrical level, strength**: the beats of a metre form levels, each a subset of the level
+  below and equally spaced (every beat, every half bar, every bar, every second bar, ...); in
+  ℤ/n they are nested subgroups. A beat's strength is the number of levels above the smallest it
+  belongs to (Lerdahl and Jackendoff's column of dots, less one).
+- **Arrival**: the tonic chord of a key starting right after V, IV, iv or ♭VII, on a beat of at
+  least a given level.
 - **Triad**: a chord of three notes; here mostly the major (root, major third, fifth) and the
   minor (root, minor third, fifth) ones, 24 on 12 notes.
 - **P, L, R**: the three moves of neo-Riemannian theory, each keeping two notes of a triad and

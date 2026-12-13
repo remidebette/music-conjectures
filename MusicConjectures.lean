@@ -112,6 +112,7 @@ import MusicConjectures.JazzRules
 import MusicConjectures.NeutralThird
 import MusicConjectures.LerdahlRegions
 import MusicConjectures.MetreByOrder
+import MusicConjectures.MetreGrid
 import MusicConjectures.FormByOrder
 
 /-!
