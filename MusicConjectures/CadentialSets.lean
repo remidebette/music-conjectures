@@ -101,6 +101,7 @@ theorem keyChords_zero_eq_image (σ : ZMod d → ZMod N) (A : Finset (ZMod d)) :
   simp [shiftChord]
   exact exists_congr fun j => eq_comm
 
+omit [NeZero N] in
 /-- The two readings agree. -/
 theorem isCadential_image_iff (σ : ZMod d → ZMod N) (A : Finset (ZMod d)) (S : Finset (ZMod d)) :
     IsCadential σ A 0 (S.image (chordOn σ A)) ↔ CadentialDegrees σ A S := by

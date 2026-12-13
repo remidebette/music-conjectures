@@ -321,7 +321,7 @@ theorem isPeriodic_twelve_entries : IsPeriodic ({0, 1, 6, 7} : Finset (ZMod 12))
 private theorem indicator_eq_ofReal_setRealWeight [NeZero n] (B : Finset (ZMod n)) :
     (B : Set (ZMod n)).indicator (1 : ZMod n → ℂ) = Complex.ofReal ∘ setRealWeight B := by
   funext x
-  by_cases hx : x ∈ B <;> simp [Set.indicator_apply, setRealWeight_apply, hx]
+  by_cases hx : x ∈ B <;> simp [setRealWeight_apply, hx]
 
 /-- If `Φ_n` divides the mask polynomial of `B`, every `t` that kills the non-units is a period
 of `B`. -/
@@ -343,7 +343,7 @@ theorem vadd_eq_self_of_cyclotomic_dvd [NeZero n] {B : Finset (ZMod n)}
 /-- On a pulse cycle of `p^k` pulses (`k ≥ 1`) every canon repeats, in its rhythm or in its entries,
 after `p^(k-1)` pulses. -/
 theorem isGoodClock_prime_pow {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) : IsGoodClock (p ^ k) := by
-  haveI : NeZero (p ^ k) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have : NeZero (p ^ k) := ⟨pow_ne_zero _ hp.ne_zero⟩
   intro A B hAB
   have hM1 : p ^ k ≠ 1 := (Nat.one_lt_pow hk hp.one_lt).ne'
   have hk1 : k - 1 + 1 = k := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hk)
