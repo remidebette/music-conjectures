@@ -134,9 +134,15 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
   exchange the two sides, which changes nothing here since `-S` is an affine image of `S`). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,
   failures for four notes on 8, 16 and 24 and none on 12. In Lean: `nerveIso_iff_blocks` (a nerve isomorphism of two chords of
   the same size is exactly their condition (2)), and the statement `TriadNerveConverse n`, proved
-  for `n = 7` only. Their proof of (4) ⇒ (1) goes through the eigenvalues of the autocorrelation
-  matrix and a classification of vanishing sums of at most 12 roots of unity (their §§4–6); that
-  is not formalised, and neither Mathlib nor PaperLib has such a classification.
+  for `n = 7` only. Their proof of (4) ⇒ (1) has three parts. The eigenvalues of
+  the autocorrelation matrix (their §2; Mathlib has circulant matrices and the Fourier transform on
+  `ZMod n`). Mann's theorem on minimal vanishing sums of roots of unity (their Lemma 5.1): this is
+  in PaperLib, `rootsOfUnity.mann_minimalVanishingSum_pow_eq_one` with the decomposition into
+  minimal blocks and `not_minimalVanishingSum_unit_four`, in
+  `PaperLib.RingTheory.RootsOfUnity.MinimalVanishingSum`; the two refinements of their lemma (a
+  sum of prime length, and of length one more than a prime) are not. And a case analysis on sums
+  of twelve roots of unity (their §6) with an elementary lemma on triangles (Proposition 4.2),
+  which is in no library. Not formalised here.
 - The converse on 24 notes fails for a primitive cover: `nerveIso_twentyFour`,
   `not_affineEquiv_twentyFour` (chords of 5 notes; a search finds 9 such pairs among the 294 affine
   classes of 5-note chords). On 12 notes a search over chords of 3 to 7 notes finds no
