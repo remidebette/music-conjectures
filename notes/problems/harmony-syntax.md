@@ -193,12 +193,67 @@ Harasim, Rohrmeier and O'Donnell (ISMIR 2018, §6.2, p. 157) report 36.3% under 
 45.95% after training their key-independent model on iRealPro sequences, tested on 13 hand-annotated
 tunes.
 
+## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/RohrmeierExtension.lean`)
+
+`scripts/TreebankGaps.lean` fills the chart restricted to the experts' brackets and lists, for each
+tune that does not fit, the smallest spans no symbol derives; `scripts/jht_gaps.py` names the step
+at each (the heads of its two parts, by interval and chord form). Of the 44 tunes outside the
+grammar, 37 fail at 60 such steps and 7 only at the top.
+
+- **About twenty steps are the blues lexicon**: `IV⁷ → I` and `I⁷`, the subdominant and the tonic
+  written as dominant sevenths. Rohrmeier allows this for the blues in prose (2020, §5.5, p. 42)
+  without a numbered rule, so `RohrmeierGrammar.rhs` lacked it: an omission of our reading.
+- **About twenty-five are diminished chords bracketed otherwise than his rules (8), (10), (11)
+  do.** His rules put a diminished chord before the chord it prepares. The experts often bracket a
+  passing diminished chord with the chord before it, headed by that chord (`X ♯X°`) or by the
+  diminished chord (`iii ♭iii°`, `IV ♯IV°`, `I ♭iii°`). The strings are in his language; the
+  trees are not.
+- **Four tunes are headed by a chord that is not the tonic of their key field.** This is how the
+  data is read, not a rule: `jht_convert.py --key-from-head` takes the key from the head of the
+  experts' tree.
+
+`RohrmeierExtension.rhsExt g e` adds, by switch: `blues` (his, from the prose); `dimAfter`, `X → X °`
+with the diminished chord a half step above; `dimHead`, `° → Y °` with `Y` a half step away;
+`dimCommon`, `° → Y °` with `Y` a minor third or a tritone away. **The three diminished rules are
+ours.** Every tree of the 2020 grammar is a tree of the extension (`valid_rhsExt`). Tunes with a
+tree having exactly the experts' brackets (`scripts/TreebankExt.lean`), and span precision with
+certified cheapest trees, five folds as above, keys from the heads:
+
+| | 2020 grammar | all four switches |
+|---|---|---|
+| fit the experts' brackets | 110 of 150 | 147 of 150 |
+| in the language | 144 | 149 |
+| one per rule | 38.1% | 36.4% |
+| uniform grammar | 38.6% | 37.3% |
+| schema costs | 46.3% | 47.4% |
+| schema costs per class | 47.4% | 45.1% |
+
+(Switch by switch: `blues` 127, `dimAfter` 121, `dimHead` 123, both diminished 125, those three 145.
+With the key field as key: 106 for the 2020 grammar and 141 for the first three switches.) The
+three tunes left: two sus chords a half step apart; a half-diminished chord on the fifth going to
+the tonic; a dominant seventh going down a minor third to a half-diminished chord. No rule was
+added for these.
+
+**What this shows and does not.** The added rules were chosen after looking at these 150 analyses,
+so 147 says they suffice here, not that they would on other tunes; only the costs are
+cross-validated. And coverage is not accuracy: with almost every expert tree now in the grammar,
+the cheapest tree is no closer to it. The rule set is not what limits the 47%; the ranking is. For
+scale, on the same treebank a supervised neural parser reaches 63% of the spans (F. Foscarin, D.
+Harasim and G. Widmer, "Predicting music hierarchies with a graph-based neural decoder",
+arXiv:2306.16955, 2023) and a grammar induced with no rules and no trees 49% F1 on trees without
+repeated chords (R. Cartuyvels, J. Koslovsky and M.-F. Moens, "The potential of unsupervised
+induction of harmonic syntax for jazz", *TISMIR* 8(1), 2025, pp. 165–178, Table 3); the measures
+differ from ours.
+
 ## Still to do
 
 - How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
   languages differ (the 2011 grammar has deceptive endings on `tp`).
-- Which steps the 44 treebank analyses outside the 2020 grammar need, and whether they are rules
-  Rohrmeier gives elsewhere.
+- The three treebank analyses outside the extended grammar; and whether the added rules hold on
+  analyses not used to choose them.
+- Costs on combinations of rules (as the learned patterns of Z. Ren, M. Bowers, X. Guan and M.
+  Rohrmeier, "Library learning with e-graphs on jazz harmony", arXiv:2605.04622, 2026), since
+  adding rules does not move the accuracy.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
   Granroth-Wilding and Steedman's categorial grammar.
 - How the pile's single reading sits among the grammar's trees.
