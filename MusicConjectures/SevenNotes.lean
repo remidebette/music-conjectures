@@ -31,7 +31,6 @@ namespace MusicConjectures.SevenNotes
 open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck
   MusicConjectures.SevenNotesData Pointwise
 
-set_option maxHeartbeats 0
 
 /-- The cells carrying the note of the origin on the 7-note clock with steps 2 and 1. -/
 abbrev L7 : AddSubgroup (Fin 2 → ℤ) := noteLattice 7 2 1

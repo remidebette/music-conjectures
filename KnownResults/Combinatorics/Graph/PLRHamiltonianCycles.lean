@@ -219,7 +219,6 @@ theorem plrGraph_adj_iff (x y : Triad) : plrGraph.Adj x y ↔ y ∈ [P x, L x, R
   revert x y
   decide +kernel
 
-set_option maxHeartbeats 0 in
 /-- **The 24 triads joined by P, L and R have 62 Hamiltonian cycles** (Albini, Antonini, §3
 p. 5), each counted once whatever its start and its direction: 62 edge sets of closed walks `p`
 with `p.IsHamiltonianCycle`. -/
