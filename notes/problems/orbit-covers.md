@@ -54,7 +54,8 @@ indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a fac
 
 `MusicConjectures/TriadRigidity.lean`. A second route to Wiedemann and Zieve's theorem for
 triads, without sums of roots of unity. **Proved for triads in general position**
-(`affineEquiv_of_nerveIso_generic`); the other triads are open on this route.
+(`affineEquiv_of_nerveIso_generic`) and for three equally spaced notes; three families of triads
+are open on this route.
 
 The nerve of the cover of `{0, a, b}` is the quotient of the triangular lattice (the Tonnetz) by
 the lattice `Λ` of the pairs `(i, j)` with `i a + j b = 0`: the chord of index `x` has the six
@@ -81,16 +82,30 @@ neighbours `x ± a`, `x ± b`, `x ± (b - a)`. Lengths are those of the triangul
    need not be affine (it may turn differently on each class of indices); the triads still are
    affinely equivalent.
 
-Open on this route:
+**Triads not in general position**: `Λ` has a short vector. Up to the twelve presentations of a
+triad (which note is called 0, the order of the other two, inversion) there are four families, by
+the squared length of the short vector. Each needs its own argument. All triads on 12 notes are
+of this kind. E. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5 (2011), arXiv:1612.03519,
+Theorem 32 (p. 19 of the arXiv version) describes the complexes of the degenerate triads, which
+are not tori.
 
-- **Triads not in general position**: `Λ` has a short vector. Up to the twelve presentations of a
-  triad (which note is called 0, the order of the other two, inversion) there are four families,
-  by squared length: 3 (`a + b = 0`, three notes equally spaced, `{-a, 0, a}`), 4 (`2a = 0`, two
-  notes half the note clock apart), 7 (`2a + b = 0`, the shape `{0, a, 3a}`), 9 (`3a = 0`, two
-  notes a third of the note clock apart). Each needs its own argument. All triads on 12 notes are
-  of this kind. E. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5 (2011), arXiv:1612.03519,
-  Theorem 32 (p. 19 of the arXiv version) describes the complexes of the degenerate triads, which
-  are not tori.
+- **3: three equally spaced notes, `{0, a, 2a}`. Proved**
+  (`MusicConjectures/TriadEquallySpaced.lean`, `affineEquiv_of_nerveIso_equallySpaced`). Two
+  consecutive chords of the cover share two degrees; three consecutive chords doing so force the
+  second triad to be equally spaced too, with a step `c` (`equallySpaced_of_blocks`). The chords
+  reached from one chord are those of its class modulo `a`, so `a` and `c` have the same order
+  (`addOrderOf_le_of_steps`), hence differ by an invertible factor. When `3a = 0` every chord is
+  repeated three times and the second triad divides the note clock in three as well. On 12 notes
+  this covers `{0, 1, 2}`, `{0, 2, 4}`, `{0, 3, 6}` and `{0, 4, 8}`
+  (`affineEquiv_of_nerveIso_twelve`).
+- 4: `2a = 0`, two notes half the note clock apart. Open on this route.
+- 7: `2a + b = 0`, the shape `{0, a, 3a}`. Open on this route.
+- 9: `3a = 0`, two notes a third of the note clock apart (on 12 notes, the major and minor
+  triads). Open on this route.
+
+Count of the triads `{0, a, b}` covered by the two proved cases (general position, equally
+spaced), by enumeration: 13 of 55 on 12 notes, 99 of 153 on 19, 127 of 253 on 24, 345 of 435 on
+31.
 
 Literature. No proof of the triad theorem through the torus was found; the proofs found for all
 `n` rest on Wiedemann and Zieve. Precedents for parts of this route, all for the torus map with
