@@ -51,6 +51,8 @@ cover of `A` when the translates `A + i`, `i ∈ s`, share a degree (`IsFace`). 
   of S, Corollary 4.1, p. 14, and of P, Theorem 4.1, p. 32).
 * `nerveIso_iff_affineEquiv_seven` : for triads on 7 degrees the converse holds too, through
   `NerveIso.faceCount_eq` (isomorphic nerves have the same face counts) and the number of edges.
+* `affineEquiv_of_nerveIso_step` : the converse holds on every number of degrees when the
+  isomorphism respects transposition.
 * `nerveIso_twentyFour`, `not_affineEquiv_twentyFour` : the converse also fails on 24 notes, for
   two chords of five notes, a size coprime to 24 (`nerveIso_of_blocks` gives the isomorphism from
   the translates).
@@ -403,5 +405,66 @@ theorem nerveIso_twentyFour : NerveIso quintA quintB :=
 cover (5 is coprime to 24). Since 24 shares a factor with `φ(24) = 8`, this agrees with Pálfy's
 Theorem A. -/
 theorem not_affineEquiv_twentyFour : ¬ AffineEquiv quintA quintB := by decide +kernel
+
+/-! ### The converse holds when the renaming respects transposition -/
+
+/-- A renaming of the chords that turns "one step up" into "`u` steps up" is `i ↦ e 0 + u * i`. -/
+theorem perm_eq_of_step (e : Equiv.Perm (ZMod n)) (u : ZMod n) (he : ∀ i, e (i + 1) = e i + u)
+    (i : ZMod n) : e i = e 0 + u * i := by
+  have h : ∀ k : ℕ, e (k : ZMod n) = e 0 + u * k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => push_cast; rw [he, ih]; ring
+  have := h i.val
+  rwa [ZMod.natCast_zmod_val] at this
+
+/-- **The converse of S, Corollary 4.1, repaired.** If an isomorphism of the nerves of the covers
+of `A` and `B` respects transposition (moving a chord one step up on one side moves its image a
+fixed number `u` of steps on the other), then an affine map with invertible slope sends `A` onto
+`B`. This holds on every number of degrees and for every size of chord; `nerveIso_eight` and
+`nerveIso_twentyFour` show that the condition cannot be dropped. -/
+theorem affineEquiv_of_nerveIso_step {A B : Finset (ZMod n)} (e : Equiv.Perm (ZMod n))
+    (h : ∀ s : Finset (ZMod n), IsFace A s ↔ IsFace B (s.map e.toEmbedding))
+    (u : ZMod n) (he : ∀ i, e (i + 1) = e i + u) : AffineEquiv A B := by
+  have hlin := perm_eq_of_step e u he
+  obtain ⟨v, hv⟩ : ∃ v, u * v = 1 := by
+    obtain ⟨i, hi⟩ := e.surjective (e 0 + 1)
+    rw [hlin i] at hi
+    exact ⟨i, add_left_cancel hi⟩
+  -- the block `0 - A` is a face, so its image lies in a block `y - B`
+  obtain ⟨y, hy⟩ := isFace_iff_subset.mp ((h (A.image (0 - ·))).mp
+    (isFace_iff_subset.mpr ⟨0, subset_rfl⟩))
+  have hsub : A.image (fun x => u * x + (y - e 0)) ⊆ B := by
+    intro z hz
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hz
+    have hmem : e (0 - a) ∈ (A.image (0 - ·)).map e.toEmbedding :=
+      mem_map_of_mem _ (mem_image_of_mem _ ha)
+    obtain ⟨b, hb, hbe⟩ := mem_image.mp (hy hmem)
+    have : u * a + (y - e 0) = b := by
+      have h1 : e (0 - a) = e 0 + u * (0 - a) := hlin _
+      have h2 : y - b = e (0 - a) := hbe
+      rw [h1] at h2
+      linear_combination h2
+    rwa [this]
+  -- and the block `0 - B` comes from a face, so `B` is no larger than `A`
+  have hcard : B.card ≤ A.card := by
+    have hface : IsFace B (((B.image (0 - ·)).map e.symm.toEmbedding).map e.toEmbedding) := by
+      have : ((B.image (0 - ·)).map e.symm.toEmbedding).map e.toEmbedding = B.image (0 - ·) := by
+        ext z; simp
+      rw [this]; exact isFace_iff_subset.mpr ⟨0, subset_rfl⟩
+    obtain ⟨x, hx⟩ := isFace_iff_subset.mp ((h _).mpr hface)
+    have h1 := card_le_card hx
+    rw [card_map, card_image_of_injective _ (sub_right_injective),
+      card_image_of_injective _ (sub_right_injective)] at h1
+    exact h1
+  refine ⟨u, v, y - e 0, hv, eq_of_subset_of_card_le hsub ?_⟩
+  rw [card_image_of_injective]
+  · exact hcard
+  · intro a b hab
+    have h1 : u * a = u * b := add_right_cancel hab
+    calc a = v * (u * a) := by rw [← mul_assoc, mul_comm v u, hv, one_mul]
+      _ = v * (u * b) := by rw [h1]
+      _ = b := by rw [← mul_assoc, mul_comm v u, hv, one_mul]
 
 end OrbitCover
