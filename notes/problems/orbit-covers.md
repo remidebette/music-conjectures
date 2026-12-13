@@ -61,6 +61,17 @@ primitive covers (`Chord.Hom.translate_eq_of_translate_eq`, `Chord.Hom.translate
 done: the functor to the group of affine maps and the fibred structure, with PaperLib's
 `Functor.IsOpfibered`.
 
+## Betti numbers of the two triad nerves on 7 degrees
+
+`MusicConjectures/NerveBetti.lean` (S, §4, pp. 11–14). With PaperLib's nerve and its simplicial
+Betti numbers over any division ring: the nerve of the seven stacked-third triads has Betti numbers
+1, 1, 0 (`betti_tertian`: one piece, one loop), the nerve of the cover of `{0, 1, 3}` has 1, 8, 0
+(`betti_cluster`). Three PaperLib statements carry the proof: a connected 1-skeleton gives
+`b₀ = 1`; the top Betti number is the dimension of the kernel of the boundary map, which is zero
+here because every triangle has an edge in no other triangle (`ker_boundary_eq_bot_of_free`,
+`free_edge_seven`); the Euler–Poincaré formula then gives `b₁` from the face counts 7, 14, 7 and
+7, 21, 7. The two nerves are therefore told apart by `b₁` alone.
+
 ## Cadential sets
 
 `MusicConjectures/CadentialSets.lean` (P, Definition 5.3, p. 51; Proposition 5.4, p. 52; Example
