@@ -216,6 +216,11 @@ with the tune's key:
 | schema costs over all symbols, fitted on the training folds | 46.3% |
 | schema costs per class of symbol (degree and mode), fitted likewise | 47.0% |
 
+Each tree scored is proved the cheapest: the test trees come from `bestCertified`, whose certificate
+check passed on every tune that is in the language, under all four costs, and the figures above are
+unchanged from the uncertified run. The training trees (cheapest within the experts' brackets) are
+not certified: the certificate has no bracket-restricted form yet.
+
 Training uses, for each training tune that fits the experts' brackets, the cheapest such tree under
 the uniform grammar, and counts its schemas. For comparison only (other data, other test set):
 Harasim, Rohrmeier and O'Donnell (ISMIR 2018, §6.2, p. 157) report 36.3% under a uniform prior and
