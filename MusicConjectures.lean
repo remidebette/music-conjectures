@@ -64,6 +64,9 @@ import MusicConjectures.Modulation
 import MusicConjectures.Form
 import MusicConjectures.Loops
 import MusicConjectures.Pivots
+import MusicConjectures.OrbitCover
+import MusicConjectures.ModeMorphism
+import MusicConjectures.FunctionalExpansion
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
@@ -113,6 +116,3 @@ targets: the count of 3487 regions on hexagonal pads (`MusicConjectures.TwelveHe
 on the hexagonal pads (`MusicConjectures.BackbiteHex`, `lake build BackbiteHex`: about 4 minutes
 and 21 GB with its three check modules side by side).
 -/
-import MusicConjectures.OrbitCover
-import MusicConjectures.ModeMorphism
-import MusicConjectures.FunctionalExpansion
