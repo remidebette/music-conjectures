@@ -23,8 +23,9 @@ a line, the chords reached from one chord are those of its class modulo `b`, so 
 notes have the same order and differ by an invertible factor, which keeps `h`.
 
 This is part of the theorem of D. Wiedemann and M. E. Zieve ("Equivalence of sparse circulants:
-the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2). Open on this route: triads
-with two notes a third of the note clock apart, hence the numbers of degrees divisible by 3.
+the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2). The last family, triads
+with two notes a third of the note clock apart, is in `TriadThird`, with the theorem on every
+number of degrees.
 -/
 
 open Finset

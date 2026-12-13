@@ -53,12 +53,12 @@ indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a fac
 ## The triad theorem by the rigidity of the Tonnetz
 
 `MusicConjectures/TriadRigidity.lean`, `TriadEquallySpaced.lean`, `TriadOneThree.lean`,
-`TriadTheorem.lean`, `TriadHalf.lean`. A second route to Wiedemann and Zieve's theorem for
-triads, without sums of roots of unity. **Proved on every number of degrees not divisible by 3**
-(`triadNerveConverse_of_not_three_dvd`), and on any number of degrees for triads in general
-position, for three equally spaced notes, for the shape `{0, a, 3a}` and for triads with two
-notes half the note clock apart. One family of triads is open on this route: two notes a third
-of the note clock apart, which needs a number of degrees divisible by 3.
+`TriadTheorem.lean`, `TriadHalf.lean`, `TriadThird.lean`. A second route to Wiedemann and
+Zieve's theorem for triads, without sums of roots of unity. **Proved on every number of
+degrees** (`triadNerveConverse`, `nerveIso_iff_affineEquiv_triad`): two triads whose covers have
+isomorphic nerves are affinely equivalent. The proof goes by five families of triads: general
+position, three equally spaced notes, the shape `{0, a, 3a}`, two notes half the note clock
+apart, two notes a third of the note clock apart.
 
 The nerve of the cover of `{0, a, b}` is the quotient of the triangular lattice (the Tonnetz) by
 the lattice `Λ` of the pairs `(i, j)` with `i a + j b = 0`: the chord of index `x` has the six
@@ -117,8 +117,20 @@ are not tori.
   (`common_or_seven`); so the second triad has the same shape (`shape_of_seven`), and the lemma
   of the line concludes. For `a` of order 4 or 5 the triad is equally spaced; for order 6 it
   contains half the note clock.
-- 9: `3a = 0`, two notes a third of the note clock apart (on 12 notes, the major and minor
-  triads). Open on this route. Needs a number of degrees divisible by 3.
+- **9: two notes a third of the note clock apart, `{0, g, b}` (on 12 notes, the triads with a
+  major third, the major and minor triads among them). Proved**
+  (`MusicConjectures/TriadThird.lean`, `affineEquiv_of_nerveIso_third`). The chords `x`,
+  `x + g`, `x + 2g` meet two by two without sharing a degree, so `x` and `x + g` have three
+  common neighbours. In the second cover two chords that meet have three common neighbours only
+  when the step between them is a third of the note clock, unless a vector of squared length 7
+  is wound onto zero (`common_or_nine`; then the second triad has the shape `{0, a, 3a}` and the
+  theorem for that shape applies to it). So the second triad contains a third `g'` of the note
+  clock, and the isomorphism `e` moves by `g'` or `-g'` along `g` (`eq_or_eq_neg_of_third`: the
+  note clock has only two thirds). The chord `x` has the degrees `x`, `x - g`, `x - b`; in its
+  image the two degrees `g'` apart are known, so the third is: `e (x - b)` is `e x - c` or
+  `e x + g' - c` according to the sign. Hence the sign is constant along `b`, the steps of `e`
+  along `g` and `b` are constant, and the end of the general-position proof applies. The sign
+  can change from one class of `x` modulo `g` and `b` to another; it does not matter.
 
 **The lemma of the line** (`affineEquiv_of_nerveIso_of_same_shape`): two chords cut on the same
 pattern of multiples, one on the multiples of `a`, the other on the multiples of `c`, with
@@ -128,14 +140,11 @@ each family lying on a line into one question: does the nerve force the shape?
 
 **Assembly** (`MusicConjectures/TriadTheorem.lean`, `TriadHalf.lean`). A short vector has
 squared length 1, 3, 4, 7 or 9 (`short_cases`); 1 would merge two notes, 4 gives two notes half
-the note clock apart and 9 needs an index of order 3. So when 3 does not divide the number of
-degrees every triad is in one of the proved cases, and the theorem follows
-(`triadNerveConverse_of_not_three_dvd`; `triadNerveConverse_of_coprime_six` was the first
-version).
-
-Count of the triads `{0, a, b}` covered by the proved cases, by enumeration: 37 of 55 on 12
-notes (the 18 others are the major and minor triads and the other triads with a major third and
-no tritone, none equally spaced), all on 19 and 31.
+the note clock apart and 9 gives two notes a third of the note clock apart. So every triad is in
+one of the five families, and the theorem follows (`affineEquiv_of_nerveIso_triad`,
+`triadNerveConverse` in `TriadThird.lean`; `triadNerveConverse_of_coprime_six` and
+`triadNerveConverse_of_not_three_dvd` were the first versions and stay as corollaries of the
+smaller sets of families).
 
 Literature. No proof of the triad theorem through the torus was found; the proofs found for all
 `n` rest on Wiedemann and Zieve. Precedents for parts of this route, all for the torus map with
@@ -244,7 +253,8 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
   exchange the two sides, which changes nothing here since `-S` is an affine image of `S`). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,
   failures for four notes on 8, 16 and 24 and none on 12. In Lean: `nerveIso_iff_blocks` (a nerve isomorphism of two chords of
   the same size is exactly their condition (2)), and the statement `TriadNerveConverse n`, proved
-  for `n = 7` only. Their proof of (4) ⇒ (1) has three parts. The eigenvalues of
+  for every `n` by another route (`triadNerveConverse`, section "The triad theorem by the
+  rigidity of the Tonnetz" above). Their proof of (4) ⇒ (1) has three parts. The eigenvalues of
   the autocorrelation matrix (their §2; Mathlib has circulant matrices and the Fourier transform on
   `ZMod n`). Mann's theorem on minimal vanishing sums of roots of unity (their Lemma 5.1): this is
   in PaperLib, `rootsOfUnity.mann_minimalVanishingSum_pow_eq_one` with the decomposition into
