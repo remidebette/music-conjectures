@@ -250,6 +250,14 @@ between specifications, footnote 3's exception and the error correction.
   HarmTrace are done).
 - HarmTrace's preferences as costs (Specs. 4–11 before 16–17), so that the cheapest tree is the
   papers' tree; its bound on Specs. 16–20.
+- Is Steedman's 1984 *language* context-free? Our module shows only that rules 3 to 6 are not
+  context-free *as written* and that the system is monotone; it claims nothing about the language.
+  Steedman later writes that the context-sensitive look of these rules is only apparent and that
+  strongly equivalent context-free rules exist, and replaces the grammar by a categorial one (M.
+  Steedman, "The blues and the abstract truth: music and mental models", draft of 5 November 1999,
+  pp. 3 and 11; the chapter appeared in A. Garnham and J. Oakhill (eds.), *Mental Models in
+  Cognitive Science*, 1996). To do: state his context-free version in our frame and prove or test
+  that it gives the same sequences as the rewriting system.
 - Steedman 1984 with timed chords (bar lines in the input), and the rest of Coker's corpus (his
   Fig. 1), including the derivations that need enharmonic changes.
 - How the pile's single reading sits among the grammar's trees.
