@@ -50,40 +50,51 @@ number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic ne
 `k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
 indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
 
-## Plan: the triad theorem by the rigidity of the Tonnetz
+## The triad theorem by the rigidity of the Tonnetz
 
 `MusicConjectures/TriadRigidity.lean`. A second route to Wiedemann and Zieve's theorem for
-triads, without sums of roots of unity. It is our own plan; whether it is in the literature has
-not been checked.
+triads, without sums of roots of unity. **Proved for triads in general position**
+(`affineEquiv_of_nerveIso_generic`); the other triads are open on this route.
 
 The nerve of the cover of `{0, a, b}` is the quotient of the triangular lattice (the Tonnetz) by
 the lattice `Λ` of the pairs `(i, j)` with `i a + j b = 0`: the chord of index `x` has the six
-neighbours `x ± a`, `x ± b`, `x ± (b - a)`, and the faces of three chords are the triangles of one
-orientation. Lengths are those of the triangular lattice, `|(i, j)|² = i² + i j + j²`.
+neighbours `x ± a`, `x ± b`, `x ± (b - a)`. Lengths are those of the triangular lattice,
+`|(i, j)|² = i² + i j + j²`.
 
-1. **General position** (`IsGenericTriad`): the six directions are different and two of them
-   differ by a direction only when they are neighbours on the hexagon. Checked by machine for 3 to
-   79 degrees: this holds exactly when `Λ` has no vector of squared length at most 9, other
+1. **General position** (`IsGenericTriad`): `Λ` has no vector of squared length at most 9 other
    than 0. No triad is in general position below 13 degrees (`isGenericTriad_thirteen`).
-2. **Rigidity** (to prove). Around each chord the neighbours form a hexagon whose sides are, in
-   turn, a pair inside a triangle through the chord and a pair that is not. An isomorphism of
-   nerves carries this hexagon to the hexagon of the image (`NerveIso.sub_mem_iff` is the first
-   piece), so at each chord it gives a correspondence of the six directions that respects the
-   hexagon and the two kinds of sides. There are six such correspondences and each is known from
-   the image of one direction; a chord and its neighbour share a direction, so the correspondence
-   is the same everywhere. Checked by exhaustive search for 13 to 22 degrees: every isomorphism
-   from a connected triad in general position to any triad is affine (`scratch` script, not in the
-   repository).
-3. **Conclusion** (`affineEquiv_of_nerveIso_steps`, proved): constant steps along `a` and `b`
-   make the isomorphism affine when `a` and `b` reach every index. When they do not, the nerve is
-   a union of copies of a nerve on fewer degrees, and a unit there lifts to a unit on `n`.
-4. **Triads not in general position** (to prove): `Λ` has a short vector. Up to the twelve
-   presentations of a triad (which note is called 0, the order of the other two, inversion) there
-   are four families, by squared length: 3 (`a + b = 0`, three notes equally spaced, `{-a, 0, a}`),
-   4 (`2a = 0`, two notes half the note clock apart), 7 (`2a + b = 0`, the shape `{0, a, 3a}`),
-   9 (`3a = 0`, two notes a third of the note clock apart). Each needs its own argument; counts of
-   triangles and short cycles through a chord tell the families apart. All triads on 12 notes are
-   of this kind.
+2. **Common neighbours** (`IsGenericTriad.common`): in general position two chords that meet
+   have exactly the two common neighbours of the lattice.
+3. **The other triad** (`hex_of_card_nbrs`): an isomorphism keeps the number of neighbours, six,
+   so the six directions of the second triad are different and not zero. Nothing else is asked of
+   the second triad.
+4. **Parallelogram law** (`parallelogram`): the isomorphism sends the lattice parallelogram on
+   two neighbouring directions to a parallelogram. The fourth corner on the side of the second
+   triad is a common neighbour of two corners, so it comes from one of the two common neighbours
+   on the first side; the wrong one would give a chord and its neighbour three common neighbours.
+5. **Constant steps** (`const_of_steps`, `affineEquiv_of_nerveIso_steps`): three parallelograms
+   show that the step of the isomorphism along `a`, and along `b`, is the same at every chord;
+   the isomorphism is then affine, when `a` and `b` reach every index.
+
+Open on this route:
+
+- `a` and `b` do not reach every index: the nerve is a union of copies of a nerve on fewer
+  degrees, and a unit there lifts to a unit on `n`. Not written.
+- **Triads not in general position**: `Λ` has a short vector. Up to the twelve presentations of a
+  triad (which note is called 0, the order of the other two, inversion) there are four families,
+  by squared length: 3 (`a + b = 0`, three notes equally spaced, `{-a, 0, a}`), 4 (`2a = 0`, two
+  notes half the note clock apart), 7 (`2a + b = 0`, the shape `{0, a, 3a}`), 9 (`3a = 0`, two
+  notes a third of the note clock apart). Each needs its own argument. All triads on 12 notes are
+  of this kind. E. J. Catanzaro, "Generalized Tonnetze", J. Math. Music 5 (2011), arXiv:1612.03519,
+  Theorem 32 (p. 19 of the arXiv version) describes the complexes of the degenerate triads, which
+  are not tori.
+
+Literature. No proof of the triad theorem through the torus was found; the proofs found all rest
+on Wiedemann and Zieve. Near this route: D. Marušič and T. Pisanski, "Symmetries of hexagonal
+molecular graphs on the torus", Croat. Chem. Acta 73 (2000) 969–981 (cubic graphs of this kind as
+hexagonal maps on the torus; Theorem 1, p. 974); S. Negami, "Uniqueness and faithfulness of embedding of
+toroidal graphs", Discrete Math. 44 (1983) 161–180, doi:10.1016/0012-365X(83)90057-2, to compare
+with step 4.
 
 ## The category of chords
 
