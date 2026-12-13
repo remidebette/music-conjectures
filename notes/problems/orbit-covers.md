@@ -50,6 +50,28 @@ number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic ne
 `k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
 indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
 
+## The category of chords
+
+`MusicConjectures/CoverCategory.lean` (P, Definition 5.2 and Proposition 5.3, p. 44). The category
+with chords as objects and affine maps sending one chord into another as morphisms; isomorphic
+objects are the affinely equivalent chords (`nonempty_iso_iff_affineEquiv`). P's Proposition 5.3,
+that a morphism induces a well-defined bijection between the chords of the two covers, fails as
+printed when a chord has a period (`not_wellDefined_four`, `not_injective_four`); it holds for
+primitive covers (`Chord.Hom.translate_eq_of_translate_eq`, `Chord.Hom.translate_injective`). Not
+done: the functor to the group of affine maps and the fibred structure, with PaperLib's
+`Functor.IsOpfibered`.
+
+## Betti numbers of the two triad nerves on 7 degrees
+
+`MusicConjectures/NerveBetti.lean` (S, §4, pp. 11–14). With PaperLib's nerve and its simplicial
+Betti numbers over any division ring: the nerve of the seven stacked-third triads has Betti numbers
+1, 1, 0 (`betti_tertian`: one piece, one loop), the nerve of the cover of `{0, 1, 3}` has 1, 8, 0
+(`betti_cluster`). Three PaperLib statements carry the proof: a connected 1-skeleton gives
+`b₀ = 1`; the top Betti number is the dimension of the kernel of the boundary map, which is zero
+here because every triangle has an edge in no other triangle (`ker_boundary_eq_bot_of_free`,
+`free_edge_seven`); the Euler–Poincaré formula then gives `b₁` from the face counts 7, 14, 7 and
+7, 21, 7. The two nerves are therefore told apart by `b₁` alone.
+
 ## Cadential sets
 
 `MusicConjectures/CadentialSets.lean` (P, Definition 5.3, p. 51; Proposition 5.4, p. 52; Example
@@ -110,8 +132,11 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
   graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1 and the Remark
   after it (p. 2 of the arXiv version; for connected graphs, and for graph isomorphisms that may
   exchange the two sides, which changes nothing here since `-S` is an affine image of `S`). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,
-  failures for four notes on 8, 16 and 24 and none on 12. Not in Lean: the triad theorem would be a
-  known result (`KnownResults/`); only 7 degrees is proved here (`nerveIso_iff_affineEquiv_seven`).
+  failures for four notes on 8, 16 and 24 and none on 12. In Lean: `nerveIso_iff_blocks` (a nerve isomorphism of two chords of
+  the same size is exactly their condition (2)), and the statement `TriadNerveConverse n`, proved
+  for `n = 7` only. Their proof of (4) ⇒ (1) goes through the eigenvalues of the autocorrelation
+  matrix and a classification of vanishing sums of at most 12 roots of unity (their §§4–6); that
+  is not formalised, and neither Mathlib nor PaperLib has such a classification.
 - The converse on 24 notes fails for a primitive cover: `nerveIso_twentyFour`,
   `not_affineEquiv_twentyFour` (chords of 5 notes; a search finds 9 such pairs among the 294 affine
   classes of 5-note chords). On 12 notes a search over chords of 3 to 7 notes finds no
