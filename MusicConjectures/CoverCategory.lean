@@ -103,7 +103,6 @@ theorem nonempty_iso_iff_affineEquiv (A B : Chord n) :
       · change U * U⁻¹ = 1; simp
       · change u * -(v * b) + b = 0; linear_combination -b * huv
 
-omit [NeZero n] in
 /-- The chord `A + m` is sent into the chord `B + u m`. -/
 theorem Chord.Hom.image_translate_subset {A B : Chord n} (f : A ⟶ B) (m : ZMod n) :
     (translate m A.notes).image (fun x => (f.u : ZMod n) * x + f.b) ⊆
