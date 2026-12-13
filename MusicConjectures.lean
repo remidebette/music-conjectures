@@ -88,6 +88,7 @@ import MusicConjectures.GrammarCNF
 import MusicConjectures.RohrmeierRecognise
 import MusicConjectures.GrammarWeight
 import MusicConjectures.RohrmeierWeight
+import MusicConjectures.Rohrmeier2011Weight
 import MusicConjectures.GrammarViterbi
 import MusicConjectures.GrammarOptimal
 import MusicConjectures.Rohrmeier2011To2020
