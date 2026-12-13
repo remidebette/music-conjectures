@@ -64,6 +64,9 @@ import MusicConjectures.Modulation
 import MusicConjectures.Form
 import MusicConjectures.Loops
 import MusicConjectures.Pivots
+import MusicConjectures.OrbitCover
+import MusicConjectures.ModeMorphism
+import MusicConjectures.FunctionalExpansion
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
