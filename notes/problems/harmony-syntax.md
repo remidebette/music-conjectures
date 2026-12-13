@@ -134,17 +134,22 @@ grammar with every right side of a symbol equally likely, the uniform prior of H
 and O'Donnell (ISMIR 2018, §6.2); `schemaCost` gives each schema one cost in every key, their
 key-independent model (§3.1); `fitCosts` estimates those costs from trees by counting schemas.
 
-`scripts/RohrmeierWeightDemo.lean`, on 12 notes, keeps 3 trees per symbol and span, and asks where
-his own tree comes, with costs fitted on his other figures (each left out in turn):
+`GrammarViterbi.lean` keeps only the cheapest tree per symbol and span (Viterbi; Goodman,
+"Semiring parsing", 1999), in arrays indexed by symbol: all five figures, Fig. 8's twelve chords
+included, take well under a second each in the interpreter, where the list-based chart needed over
+90 minutes for Fig. 8. It is sound (`mem_language_of_best`); that it finds the cheapest tree is not
+proved. `scripts/RohrmeierWeightDemo.lean`, on 12 notes, compares the cheapest tree with the one
+Rohrmeier draws, with schema costs fitted on his other figures (each left out in turn):
 
-| Figure | by size | uniform grammar | schema costs from the other figures |
+| Figure | one per rule | uniform grammar | schema costs from the other figures |
 |---|---|---|---|
-| 4 (right) | first | not kept | first |
-| 6 | not kept | not kept | not kept |
-| 9 (top) | not kept | not kept | not kept |
-| 15 | first | first | first |
+| 4 (right) | his | other (48193 < 48821) | his |
+| 6 | tie (20) | other | tie |
+| 8 | other (24 < 25) | other | other |
+| 9 (top) | tie (21) | other | other |
+| 15 | his | his | his |
 
-Fig. 8 (twelve chords) did not finish in 90 minutes interpreted: it is used to fit costs but not parsed. Five figures are far
+"Tie": his tree costs as little as the one returned. Five figures are far
 too few to fit costs; the point is the machinery. Learning them needs a corpus of trees: the Jazz
 Harmony Treebank (Harasim, Finkensiep, Ericson, O'Donnell and Rohrmeier, ISMIR 2020) holds such
 analyses; only schema counts drawn from it, not its pieces, would go into this repository.
@@ -153,8 +158,7 @@ analyses; only schema counts drawn from it, not its pieces, would go into this r
 
 - How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
   languages differ (the 2011 grammar has deceptive endings on `tp`).
-- Learning the schema costs from the Jazz Harmony Treebank, per symbol as Harasim et al. do, and
-  a compiled parser fast enough for long pieces.
+- Learning the schema costs from the Jazz Harmony Treebank, per symbol as Harasim et al. do.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
   Granroth-Wilding and Steedman's categorial grammar.
 - How the pile's single reading sits among the grammar's trees.
