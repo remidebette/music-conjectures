@@ -1,8 +1,10 @@
-import MusicConjectures.MetreByOrder
-import MusicConjectures.FormClock
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.IntervalCases
+module
+
+public import MusicConjectures.MetreByOrder
+public import MusicConjectures.FormClock
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # The form examples on every note clock: the definitions and the transfer
@@ -13,6 +15,8 @@ checks on the clocks of 9 to 45 notes and on the integers are spread over
 `FormByOrderChecks0` … `FormByOrderChecks3` so that they are built side by side, and
 `FormByOrder` puts them together (`form_of_order`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

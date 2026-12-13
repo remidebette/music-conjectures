@@ -1,6 +1,8 @@
-import MusicConjectures.EndingsByOrder
-import MusicConjectures.HarmonyClock
-import MusicConjectures.LerdahlClock
+module
+
+public import MusicConjectures.EndingsByOrder
+public import MusicConjectures.HarmonyClock
+public import MusicConjectures.LerdahlClock
 
 /-!
 # More of the harmony on every clock, by the order of the generator: Lerdahl's values, orders 16 to 30
@@ -8,6 +10,8 @@ import MusicConjectures.LerdahlClock
 One of the four parts of `MusicConjectures.ClockByOrder`, in a module of its own so that the parts
 are built side by side: each order below 31 is computed by `simp`.
 -/
+
+@[expose] public section
 
 namespace LerdahlClock
 

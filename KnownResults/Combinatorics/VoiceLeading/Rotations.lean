@@ -1,5 +1,7 @@
-import KnownResults.Combinatorics.VoiceLeading.Transposition
-import Mathlib.Order.Monotone.Defs
+module
+
+public import KnownResults.Combinatorics.VoiceLeading.Transposition
+public import Mathlib.Order.Monotone.Defs
 
 /-!
 # On the note clock, the k rotations suffice (stated; checked for triads on 12 notes)
@@ -34,6 +36,8 @@ possible, try only the `k` rotations of the voices (3 for triads, 4 for seventh 
   §4, Theorem 1, p. 4, which the paper says extends to chords of pitch classes (p. 5), and §8,
   pp. 13–14 (the dynamic programme that fixes a first pair and tries each cyclic shift).
 -/
+
+@[expose] public section
 
 namespace VoiceLeading
 

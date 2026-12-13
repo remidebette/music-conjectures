@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The mixing weights for the dihedral Cayley graphs: the inequalities
@@ -22,6 +24,8 @@ of order `h`, with `d = N / h` cosets. The target uses each colour `c` `α |c|` 
 
 Ours (no source): the statements in Lean and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairDihedral
 

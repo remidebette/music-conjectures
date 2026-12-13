@@ -1,8 +1,10 @@
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
-import PaperLib.Combinatorics.BlockDesign.DifferenceSet
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+public import PaperLib.Combinatorics.BlockDesign.DifferenceSet
 
 /-!
 # Orbit covers of a chord: morphisms, nerves, and where two printed statements need repair
@@ -72,6 +74,8 @@ doi:10.1016/S0195-6698(87)80018-5: by its Theorem A it can, for every structure,
 or without primitivity; on 8, 12 and 24 degrees Pálfy's theorem does not decide it for chord
 covers, and on 8 it fails. No Lean library has Pálfy's theorem.
 -/
+
+@[expose] public section
 
 namespace OrbitCover
 

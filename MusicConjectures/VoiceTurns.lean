@@ -1,4 +1,6 @@
-import MusicConjectures.VoiceTours
+module
+
+public import MusicConjectures.VoiceTours
 
 /-!
 # Voices in turn: no round-robin tour of three voices, except perhaps on eleven notes
@@ -36,6 +38,8 @@ literature are single-track Gray codes, where one block of steps is repeated up 
 arXiv:2202.01280v4, §3.12 pp. 17–18); nothing was found on a prescribed order of the moving
 elements.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.VoiceTurns
 

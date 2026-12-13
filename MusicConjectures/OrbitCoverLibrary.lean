@@ -1,8 +1,10 @@
-import MusicConjectures.OrbitCover
-import KnownResults.Analysis.Fourier.ZModPeriodicSet
-import KnownResults.Combinatorics.Additive.IntervalVector
-import PaperLib.AlgebraicTopology.SimplicialComplex.MetricComplex
-import PaperLib.AlgebraicTopology.SimplicialComplex.DowkerTheorem
+module
+
+public import MusicConjectures.OrbitCover
+public import KnownResults.Analysis.Fourier.ZModPeriodicSet
+public import KnownResults.Combinatorics.Additive.IntervalVector
+public import PaperLib.AlgebraicTopology.SimplicialComplex.MetricComplex
+public import PaperLib.AlgebraicTopology.SimplicialComplex.DowkerTheorem
 
 /-!
 # Orbit covers against the libraries: nerve, multipliers, periods, interval content
@@ -34,6 +36,8 @@ used were read):
   doi:10.2307/1969768, Theorem 1, as proved in PaperLib (`dowkerHomologyOrderFreeIso`,
   `PaperLib/AlgebraicTopology/SimplicialComplex/DowkerTheorem.lean`).
 -/
+
+@[expose] public section
 
 namespace OrbitCover
 

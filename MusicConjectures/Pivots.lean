@@ -1,5 +1,7 @@
-import Mathlib.Order.Interval.Finset.Defs
-import Mathlib.Data.Int.Interval
+module
+
+public import Mathlib.Order.Interval.Finset.Defs
+public import Mathlib.Data.Int.Interval
 
 /-!
 # Pivot chords on any pitch clock
@@ -37,6 +39,8 @@ The count on the chain without end is elementary; it is ours, not taken from a s
 * N. Carey and D. Clampitt, "Aspects of well-formed scales", Music Theory Spectrum 11 (1989),
   187–206, p. 196 (well-formed scales, from a generator).
 -/
+
+@[expose] public section
 
 namespace Pivots
 

@@ -1,5 +1,8 @@
-import KnownResults.Combinatorics.Graph.LeafExchange
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+module
+
+public import KnownResults.Combinatorics.Graph.LeafExchange
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+import all TauCeti.Combinatorics.Graph.Connectivity.CutVertex
 
 /-!
 # Lovász's leaf-exchange theorem for Mathlib's multigraphs
@@ -45,6 +48,8 @@ connectivity (`Graph.connected_iff_forall_reachable`, `Graph.Reachable.edgeCut_n
 `Graph.IsForest.loopless`, `Graph.IsBridge.not_reachable_deleteEdges`,
 `Graph.IsLink.isBridge_iff_not_reachable_deleteEdges`).
 -/
+
+@[expose] public section
 
 open scoped Graph
 open MusicConjectures.LeafExchange

@@ -1,5 +1,7 @@
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Data.Finset.Insert
+module
+
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Data.Finset.Insert
 
 /-!
 # Closed voice-leading tours, as data
@@ -9,6 +11,8 @@ backbite walk, seed 0, each tour checked move by move here first); checked by th
 `MusicConjectures.VoiceToursTwelve` (3 notes) and
 `MusicConjectures.VoiceToursTwelveFive` (5 notes).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.VoiceToursData
 

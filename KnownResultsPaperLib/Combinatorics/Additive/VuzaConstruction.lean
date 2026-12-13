@@ -1,4 +1,6 @@
-import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
+module
+
+public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 
 /-!
 # Jedrzejewski's construction of Vuza canons, as he states it
@@ -47,6 +49,8 @@ one).
 
 Ours: the Lean, the instance. The construction is Jedrzejewski's.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

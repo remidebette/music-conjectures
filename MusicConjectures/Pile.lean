@@ -1,4 +1,7 @@
-import PaperLib.Computability.Automata.Pushdown
+module
+
+public import PaperLib.Computability.Automata.Pushdown
+import all PaperLib.Computability.Automata.Pushdown
 
 /-!
 # A pile of waiting chords, on any set of chords, is a deterministic pushdown reading
@@ -32,6 +35,8 @@ state; `Language.IsDeterministicContextFree` asks for finitely many states and s
 * J. E. Hopcroft and J. D. Ullman, *Introduction to Automata Theory, Languages, and
   Computation*, Addison-Wesley, 1979, Ch. 10 (deterministic pushdown automata).
 -/
+
+@[expose] public section
 
 namespace Pile
 

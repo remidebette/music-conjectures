@@ -1,6 +1,8 @@
-import MusicConjectures.OrbitCover
-import MusicConjectures.Pivots
-import MusicConjectures.Modulation
+module
+
+public import MusicConjectures.OrbitCover
+public import MusicConjectures.Pivots
+public import MusicConjectures.Modulation
 
 /-!
 # One vocabulary of chords for a key, on any note clock, and the modules it gathers
@@ -33,6 +35,8 @@ back in any of them:
 The counts below are computed by `decide` on each note clock; the general statement on every
 note clock is `Pivots.card_shared` on the chain.
 -/
+
+@[expose] public section
 
 namespace OrbitCover
 

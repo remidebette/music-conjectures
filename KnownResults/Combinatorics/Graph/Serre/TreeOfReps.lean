@@ -1,5 +1,7 @@
-import TauCeti.Combinatorics.Graph.Serre.Quotient
-import TauCeti.Combinatorics.Graph.Serre.SpanningTree
+module
+
+public import TauCeti.Combinatorics.Graph.Serre.Quotient
+public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 
 /-!
 # Trees of representatives, in Tau Ceti's language of Serre graphs: statement
@@ -37,6 +39,8 @@ is `KnownResults.Quiver.TreeOfReps`.
 * `TauCeti.SerreGraph.TreeOfRepresentatives`: Serre's Proposition 14 for spanning trees, as a
   statement.
 -/
+
+@[expose] public section
 
 universe u v w
 

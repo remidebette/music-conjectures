@@ -1,4 +1,6 @@
-import MusicConjectures.Backbite
+module
+
+public import MusicConjectures.Backbite
 
 /-!
 # Checking by the kernel that backbites link all Hamiltonian paths of a finite graph
@@ -26,6 +28,8 @@ The checks read the neighbours from `adj` only; `hadj` says that `adj` lists the
 
 Ours (no source): the method; the move is Kazazi's (`MusicConjectures.Backbite`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteCheck
 

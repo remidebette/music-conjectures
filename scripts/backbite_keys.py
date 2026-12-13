@@ -195,7 +195,9 @@ def main() -> None:
             return f"(node {tree_at(xs[:m], d + 1)} {k} {v} {tree_at(xs[m + 1:], d + 1)})"
 
         top = tree_at(items, 0)
-        w(f"""import MusicConjectures.BackbiteKeys
+        w(f"""module
+
+public import MusicConjectures.BackbiteKeys
 
 /-!
 # Keyed certificate for backbites: 12 notes, steps 3, 4, 5 (hexagonal pads) (generated)
@@ -205,6 +207,8 @@ kernel checks it (`MusicConjectures.BackbiteKeys`). {len(paths)} Hamiltonian pat
 the greatest depth is {max(depth.values())}; the chains back to the root have at most
 {max(len(c) for c in chains)} moves; {len(seeds)} seeds of {SEED_LEN} vertices.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteHexData
 

@@ -1,5 +1,7 @@
-import KnownResults.Combinatorics.MaximallyEven.Characterisation
-import Mathlib.Data.Int.GCD
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Characterisation
+public import Mathlib.Data.Int.GCD
 
 /-!
 # One maximally even scale per note clock and size, up to transposition
@@ -21,6 +23,8 @@ notes later and moved `q B` steps up (`jFun_eq_jFun_zero_shift`). The `r` left o
 count: `c i + g q` is a multiple of `g`, so is its remainder mod `d`, which is then at most
 `d - g`, and adding `r < g` does not reach the next multiple of `d`.
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

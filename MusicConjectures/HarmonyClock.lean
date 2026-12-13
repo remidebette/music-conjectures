@@ -1,5 +1,7 @@
-import MusicConjectures.ProgressionTwelve
-import MusicConjectures.Loops
+module
+
+public import MusicConjectures.ProgressionTwelve
+public import MusicConjectures.Loops
 
 /-!
 # Home, loop shapes and the metre on any note clock
@@ -24,6 +26,8 @@ moves what is built on them:
 
 The rest (modes, bass, sections, phrase endings, loop readings) is in `FormClock.lean`.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

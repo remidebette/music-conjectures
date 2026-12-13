@@ -1,4 +1,6 @@
-import MusicConjectures.LevelCheck
+module
+
+public import MusicConjectures.LevelCheck
 
 /-!
 # Levels of the region enumerator, 7 notes, steps 2 and 1, hex touching (generated)
@@ -7,6 +9,8 @@ Printed by `scripts/gen_level_trees.py` (do not edit by hand): level `k` as a se
 one per region of `k + 1` cells (`MusicConjectures.LevelCheck.keyB`) with a witness. Sizes: 1, 3, 11, 35, 87, 137, 96.
 The kernel checks these trees; they are data, not trusted.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.SevenHexData
 

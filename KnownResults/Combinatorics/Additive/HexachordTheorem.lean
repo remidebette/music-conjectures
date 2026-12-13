@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.Additive.Convolution
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.ZMod.Defs
+module
+
+public import Mathlib.Combinatorics.Additive.Convolution
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.ZMod.Defs
 
 /-!
 # The hexachord theorem: a set and its complement have the same intervals
@@ -91,6 +93,8 @@ The count in the proof below is Wilcox's (pp. 537-538) and Regener's (p. 203): t
 `x` takes into `s` split into those from `s` and those from its complement. Written here for every
 finite group, not only `ℤ/12`.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

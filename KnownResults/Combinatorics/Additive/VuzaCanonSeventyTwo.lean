@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Group.Action.Pointwise.Finset
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.Complement
+module
+
+public import Mathlib.Algebra.Group.Action.Pointwise.Finset
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.Complement
 
 /-!
 # A Vuza canon on 72 pulses: `ℤ/72` has a factorisation with no periodic factor
@@ -48,6 +50,8 @@ again by Vuza, see the sources), not formalised.
 Ours: the Lean statements and proofs. A first version over PaperLib's `ZMod.IsTiling` is
 `KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean` (`isVuzaCanon_seventytwo`).
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.Combinatorics.Additive.Convolution
+module
+
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.Combinatorics.Additive.Convolution
 
 /-!
 # The hexachord theorem seen in Fourier space, and Lewin's interval function
@@ -70,6 +72,8 @@ translation into the five properties (a finite computation on 12 notes) out.
 
 Ours: the Lean statements and proofs.
 -/
+
+@[expose] public section
 
 open scoped Pointwise ComplexConjugate
 

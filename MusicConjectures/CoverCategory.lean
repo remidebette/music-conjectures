@@ -1,8 +1,10 @@
-import MusicConjectures.OrbitCoverLibrary
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Iso
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.LinearCombination
+module
+
+public import MusicConjectures.OrbitCoverLibrary
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Iso
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The category of chords and affine maps, and the map it induces on chords of a cover
@@ -29,6 +31,8 @@ is an affine map `x ↦ u x + b` with `u` invertible that sends `A` into `B`.
 Not stated here: the functor to the group of affine maps, of which this category is a fibred
 category (the chord `u A + b` is the least target of a map with given `u` and `b`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Finset
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Steps 1 and 2: the regions are counted by tribonacci numbers
@@ -35,6 +37,8 @@ Those papers count spanning trees of a whole strip; the count of regions here is
 Mathlib results relied on: `SimpleGraph.reachable_iff_reflTransGen`,
 `Relation.ReflTransGen.symmetric`, `Finset.card_eq_sum_card_fiberwise`.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.StepsOneTwo
 

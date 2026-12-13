@@ -1,6 +1,8 @@
-import MusicConjectures.GridSwaps
-import MusicConjectures.LevelCheck
-import MusicConjectures.SevenNotesData
+module
+
+public import MusicConjectures.GridSwaps
+public import MusicConjectures.LevelCheck
+public import MusicConjectures.SevenNotesData
 
 /-!
 # The 7-note clock: the swap theorem of mo-92966, and the count of 44
@@ -25,6 +27,8 @@ of cells carrying the note of `(0, 0)`, of index 7.
 
 Ours (no source): the statements in this form and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.SevenNotes
 

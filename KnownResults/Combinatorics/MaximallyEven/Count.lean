@@ -1,5 +1,7 @@
-import KnownResults.Combinatorics.MaximallyEven.Uniqueness
-import Mathlib.RingTheory.Coprime.Lemmas
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
+public import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!
 # There are `c / gcd(c, d)` maximally even sets of `d` notes on a note clock of `c` notes
@@ -38,6 +40,8 @@ count as a number of sets of notes, are in `CountSets.lean`. The proofs are ours
 `t`, the defect moves by the constant `d u - c t` at each jump of `t` notes, and it stays in a
 window of width `d`, so `d u = c t`.
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

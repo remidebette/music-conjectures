@@ -1,4 +1,6 @@
-import MusicConjectures.JazzClock
+module
+
+public import MusicConjectures.JazzClock
 
 /-!
 # Three jazz moves added to the rules of the pile, on any note clock
@@ -34,6 +36,8 @@ p. 228); D. Tymoczko, *A Geometry of Music*, Oxford UP 2011, §10.6, pp. 374–3
 (1991); M. Rohrmeier, "The syntax of jazz harmony: diatonic tonality, phrase structure, and
 form", *Music Theory and Analysis* 7(1) (2020) 1–62.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Finset.Insert
-import Mathlib.Data.Finset.SDiff
+module
+
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.Finset.SDiff
 
 /-!
 # Which two-symbol expansions of a functional region are allowed
@@ -23,6 +25,8 @@ term pairs a core function with `α` where the words ask for a region with `α`.
 * `printed_sdiff_repaired` : the only printed pairs lost by the repair are a core function
   followed by `α`, such as `TR → D T`.
 -/
+
+@[expose] public section
 
 namespace FunctionalExpansion
 

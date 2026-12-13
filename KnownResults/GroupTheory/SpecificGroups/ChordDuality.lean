@@ -1,4 +1,7 @@
-import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
+module
+
+public import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Lewin duality on any note clock, for any three-note chord shape
@@ -136,6 +139,8 @@ transitive subgroup of the simply transitive dual group is all of it), Cor 15 is
 `closure_contextual_eq_dualGroup_iff`. Ours: the Lean statements and proofs, the coordinates
 `ZMod n × Bool`, and `closure_wechsel_eq_dualGroup_iff` as stated.
 -/
+
+@[expose] public section
 
 namespace Equiv.Perm
 

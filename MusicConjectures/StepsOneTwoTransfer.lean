@@ -1,5 +1,7 @@
-import MusicConjectures.StepsOneTwo
-import KnownResults.Combinatorics.Enumerative.TransferMatrix
+module
+
+public import MusicConjectures.StepsOneTwo
+public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 
 /-!
 # Steps 1 and 2 through the general transfer-matrix lemma
@@ -16,6 +18,8 @@ check that the general lemma reaches our case; the sharper order-3 tribonacci re
 Source of the method: R. P. Stanley, *Enumerative Combinatorics*, vol. 1, 2nd ed. (2012), §4.7;
 P. Raff, "Spanning trees in grid graphs", arXiv:0809.2551 (2008), Thm 6.1 and Cor 6.2, p. 10.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.StepsOneTwo
 

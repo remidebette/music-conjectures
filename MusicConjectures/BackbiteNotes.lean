@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteNotesData
+module
+
+public import MusicConjectures.BackbiteNotesData
 
 /-!
 # The 12 notes with steps 3 and 4: backbites link all Hamiltonian paths
@@ -27,6 +29,8 @@ count of cycles itself is not a theorem). They agree with `scripts/backbite.py -
 
 Ours (no source): the statement in Lean and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteNotes
 

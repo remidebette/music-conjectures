@@ -1,5 +1,7 @@
-import Mathlib
-import PaperLib.Combinatorics.SimpleGraph.HypercubeGray
+module
+
+public import Mathlib
+public import PaperLib.Combinatorics.SimpleGraph.HypercubeGray
 
 /-!
 # Voice-leading tours: every chord once, one voice a half step at a time
@@ -42,6 +44,8 @@ The other direction on one case, a closed tour of the 220 three-note chords on 1
 by the kernel, is in `MusicConjectures.VoiceToursTwelve` (and the 792 five-note chords in
 `MusicConjectures.VoiceToursTwelveFive`), through `hasClosedTour_of_list` here.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.VoiceTours
 

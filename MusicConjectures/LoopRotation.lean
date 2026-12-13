@@ -1,4 +1,6 @@
-import MusicConjectures.Progression
+module
+
+public import MusicConjectures.Progression
 
 /-!
 # A loop's resolutions do not depend on where it starts
@@ -8,6 +10,8 @@ before them is the same whichever chord the loop is started on (`resolutionsRota
 The pairs of consecutive chords of a rotated loop are the pairs of the loop, rotated
 (`cyclicPairs_rotate`).
 -/
+
+@[expose] public section
 
 namespace Progression
 

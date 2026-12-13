@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Spanning trees of a multigraph with no cut vertex, linked by leaf exchanges (Lovász)
@@ -53,6 +55,8 @@ first took these from PaperLib; its names for them now point here.
 
 Mathlib result relied on: `SimpleGraph.Walk.exists_boundary_dart`.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.LeafExchange
 

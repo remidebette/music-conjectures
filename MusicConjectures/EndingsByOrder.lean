@@ -1,6 +1,8 @@
-import MusicConjectures.ProgressionClock
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Tactic.IntervalCases
+module
+
+public import MusicConjectures.ProgressionClock
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # The endings on every clock: only the order of the generator matters
@@ -16,6 +18,8 @@ sees only which small differences the order divides. When the order is more than
 (the differences met are at most 30): the endings behave as on the chain without end. When it is
 at most 30, each order is checked. Orders 1, 2 and 3 merge notes the endings need apart.
 -/
+
+@[expose] public section
 
 namespace ProgressionClock
 

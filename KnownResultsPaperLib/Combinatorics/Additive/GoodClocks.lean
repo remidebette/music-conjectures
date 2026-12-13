@@ -1,6 +1,8 @@
-import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
-import PaperLib.Combinatorics.IntegerTiling.SubgroupReduction
-import PaperLib.Algebra.Polynomial.Multisection
+module
+
+public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
+public import PaperLib.Combinatorics.IntegerTiling.SubgroupReduction
+public import PaperLib.Algebra.Polynomial.Multisection
 
 /-!
 # Pulse cycles of `p^k · q` pulses are good: no Vuza canon on 12, 24, 48 pulses
@@ -73,6 +75,8 @@ polynomial of `F`".
 
 Ours: the statements, the proof and its Lean.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 open Polynomial

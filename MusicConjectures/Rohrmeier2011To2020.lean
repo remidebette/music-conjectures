@@ -1,4 +1,6 @@
-import MusicConjectures.Rohrmeier2011
+module
+
+public import MusicConjectures.Rohrmeier2011
 
 /-!
 # From Rohrmeier's 2011 trees to his 2020 trees
@@ -65,6 +67,8 @@ step that then keeps its symbol disappears.
   35–53: rules (1)–(28), §3, pp. 39–44.
 * The translation, the fragment and the proofs are ours.
 -/
+
+@[expose] public section
 
 namespace Rohrmeier2011To2020
 

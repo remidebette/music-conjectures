@@ -1,4 +1,6 @@
-import MusicConjectures.BackbiteKeys
+module
+
+public import MusicConjectures.BackbiteKeys
 
 /-!
 # Keyed certificate for backbites: 12 notes, steps 3, 4, 5 (hexagonal pads) (generated)
@@ -8,6 +10,8 @@ kernel checks it (`MusicConjectures.BackbiteKeys`). 51932 Hamiltonian paths end 
 the greatest depth is 9; the chains back to the root have at most
 9 moves; 30 seeds of 3 vertices.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteHexData
 

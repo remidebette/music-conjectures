@@ -1,10 +1,12 @@
-import MusicConjectures.ProgressionClock
-import MusicConjectures.GrammarTree
-import Mathlib.Computability.ContextFreeGrammar
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import MusicConjectures.ProgressionClock
+public import MusicConjectures.GrammarTree
+public import Mathlib.Computability.ContextFreeGrammar
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Rohrmeier's grammar of jazz harmony, as a context-free grammar
@@ -88,6 +90,8 @@ harmonic minor, as in all of Rohrmeier's minor-key trees.
   §3.1–3.2, pp. 16–23; the figures checked here, pp. 15, 23, 27, 29, 39.
 * The formal grammar on every note clock, the encoding of keys, and the proofs are ours.
 -/
+
+@[expose] public section
 
 namespace RohrmeierGrammar
 

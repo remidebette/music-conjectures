@@ -1,7 +1,9 @@
-import MusicConjectures.FormByOrderChecks0
-import MusicConjectures.FormByOrderChecks1
-import MusicConjectures.FormByOrderChecks2
-import MusicConjectures.FormByOrderChecks3
+module
+
+public import MusicConjectures.FormByOrderChecks0
+public import MusicConjectures.FormByOrderChecks1
+public import MusicConjectures.FormByOrderChecks2
+public import MusicConjectures.FormByOrderChecks3
 
 /-!
 # The form examples on every note clock
@@ -32,6 +34,8 @@ The argument reads a small clock inside the clock of `g`.
   transfer are in `FormByOrderBase`; the checks are split over `FormByOrderChecks0` …
   `FormByOrderChecks3` so that they are built side by side.
 -/
+
+@[expose] public section
 
 noncomputable section
 

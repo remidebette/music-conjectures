@@ -1,4 +1,6 @@
-import MusicConjectures.TriadEquallySpaced
+module
+
+public import MusicConjectures.TriadEquallySpaced
 
 /-!
 # The triad theorem for the shape `{0, a, 3a}`
@@ -23,6 +25,8 @@ With `TriadRigidity` and `TriadEquallySpaced` this covers every triad on a numbe
 prime to 6. The family is part of the theorem of D. Wiedemann and M. E. Zieve ("Equivalence of
 sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2).
 -/
+
+@[expose] public section
 
 open Finset
 

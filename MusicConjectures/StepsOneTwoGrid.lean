@@ -1,7 +1,9 @@
-import Mathlib
-import MusicConjectures.StepsOneTwo
-import MusicConjectures.NoteGrid
-import MusicConjectures.WeightedCount
+module
+
+public import Mathlib
+public import MusicConjectures.StepsOneTwo
+public import MusicConjectures.NoteGrid
+public import MusicConjectures.WeightedCount
 
 /-!
 # Steps 1 and 2: the regions of the square grid, counted
@@ -28,6 +30,8 @@ exactly when their values and rows do as in a row list (`grid_adj_cell`).
 Mathlib results relied on: `SimpleGraph.Iso.connected_iff`, `SimpleGraph.Walk.IsPath.length_lt`,
 `ZMod.intCast_eq_intCast_iff_dvd_sub`, `Nat.card_sigma`.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.StepsOneTwo
 

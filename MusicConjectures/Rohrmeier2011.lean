@@ -1,4 +1,6 @@
-import MusicConjectures.RohrmeierGrammar
+module
+
+public import MusicConjectures.RohrmeierGrammar
 
 /-!
 # Rohrmeier's 2011 grammar of tonal harmony: phrases, functional regions, scale degrees
@@ -59,6 +61,8 @@ degree, the two rules would give the dominant and its parallel the same chord.
   dropped, p. 28, and his Fig. 9 comparing the two kinds of tree, p. 29.
 * The grammar on every note clock and the proofs are ours.
 -/
+
+@[expose] public section
 
 namespace Rohrmeier2011
 

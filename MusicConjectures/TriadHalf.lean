@@ -1,4 +1,6 @@
-import MusicConjectures.TriadTheorem
+module
+
+public import MusicConjectures.TriadTheorem
 
 /-!
 # The triad theorem for triads with two notes half the note clock apart
@@ -27,6 +29,8 @@ the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2). The last fam
 with two notes a third of the note clock apart, is in `TriadThird`, with the theorem on every
 number of degrees.
 -/
+
+@[expose] public section
 
 open Finset
 

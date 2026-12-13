@@ -1,4 +1,6 @@
-import MusicConjectures.TwelveNotesData
+module
+
+public import MusicConjectures.TwelveNotesData
 
 /-!
 # The 12-note clock, square touching: 747 one-octave regions up to translation
@@ -19,6 +21,8 @@ sizes are 1, 2, 6, 18, 53, 150, 400, 924, 1689, 2238, 1886 and 747.
 
 Ours (no source): the statement in this form and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.TwelveNotes
 

@@ -1,5 +1,7 @@
-import KnownResults.Combinatorics.MaximallyEven.Characterisation
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import KnownResults.Combinatorics.MaximallyEven.Characterisation
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # How many intervals of each size a maximally even scale has
@@ -34,6 +36,8 @@ The complement half of Thm 1.11 (its Lemma 1.16, p. 117) is the same statement f
 `d - k` and is not stated apart. The proofs are ours: the bound through the defect of `Defs.lean`,
 the count by summing, as in the paper.
 -/
+
+@[expose] public section
 
 namespace MaximallyEven
 

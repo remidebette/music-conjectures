@@ -1,6 +1,8 @@
-import MusicConjectures.StepsOneTwo
-import PaperLib.Data.Nat.Tribonacci
-import PaperLib.Algebra.LinearRecurrence.NBonacci
+module
+
+public import MusicConjectures.StepsOneTwo
+public import PaperLib.Data.Nat.Tribonacci
+public import PaperLib.Algebra.LinearRecurrence.NBonacci
 
 /-!
 # Steps 1 and 2: the count in terms of the tribonacci numbers, and its growth
@@ -28,6 +30,8 @@ the statements used here were read before use:
   (`PaperLib/Algebra/LinearRecurrence/DominantRoot.lean`): a rational sequence with a unique
   simple dominant root `α` is asymptotic to `c α ^ n` with `c ≠ 0`.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.StepsOneTwo
 

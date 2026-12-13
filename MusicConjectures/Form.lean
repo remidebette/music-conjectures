@@ -1,5 +1,7 @@
-import MusicConjectures.Modulation
-import MusicConjectures.Metre
+module
+
+public import MusicConjectures.Modulation
+public import MusicConjectures.Metre
 
 /-!
 # Song form: loop sections and goal-directed phrases, and the home heard through the metre
@@ -48,6 +50,8 @@ is an antecedent ending with a half cadence and a consequent closing with an aut
 * J. A. Burgoyne, J. Wild and I. Fujinaga, "An Expert Ground-Truth Set for Audio Chord
   Recognition and Music Analysis", ISMIR 2011, pp. 633–638 (the McGill Billboard labels).
 -/
+
+@[expose] public section
 
 namespace Progression
 

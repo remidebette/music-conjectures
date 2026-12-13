@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Every triad graph is fair: snakes through rings
@@ -39,6 +41,8 @@ The proof, all in this file:
 
 Ours (no source): the statement in Lean and the proof (the construction is the note's).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairClock
 

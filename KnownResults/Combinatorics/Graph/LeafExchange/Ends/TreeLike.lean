@@ -1,5 +1,7 @@
-import Mathlib
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+module
+
+public import Mathlib
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 
 /-!
 # Tree-like multigraphs: spanning trees linked by leaf exchanges
@@ -40,6 +42,8 @@ Trees of a part are said inside the whole graph (`IsSTreeOn`, in
 `card_le_on` (`MusicConjectures.MultigraphBridge`, proved in
 `KnownResults.Combinatorics.Graph.LeafExchange.Ends` as `card_le_of_spansOn`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.LeafExchange
 

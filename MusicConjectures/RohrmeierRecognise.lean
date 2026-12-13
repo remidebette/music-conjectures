@@ -1,5 +1,7 @@
-import MusicConjectures.RohrmeierParse
-import MusicConjectures.GrammarCNF
+module
+
+public import MusicConjectures.RohrmeierParse
+public import MusicConjectures.GrammarCNF
 
 /-!
 # Deciding Rohrmeier's languages
@@ -13,6 +15,8 @@ of any chord sequence whether the grammar derives it in a key, and is proved rig
 `scripts/RohrmeierParseDemo.lean` runs it on the chords of his figures, all accepted, and on
 sequences that are not in the language.
 -/
+
+@[expose] public section
 
 namespace RohrmeierParse
 

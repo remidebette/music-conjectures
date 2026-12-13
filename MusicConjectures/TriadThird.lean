@@ -1,4 +1,6 @@
-import MusicConjectures.TriadHalf
+module
+
+public import MusicConjectures.TriadHalf
 
 /-!
 # The triad theorem for triads with two notes a third of the note clock apart, and for all triads
@@ -30,6 +32,8 @@ The theorem is due to D. Wiedemann and M. E. Zieve ("Equivalence of sparse circu
 bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1, p. 2), who prove it with sums of roots of
 unity. The proof here uses none: it reads the affine map off the Tonnetz of the triad.
 -/
+
+@[expose] public section
 
 open Finset
 

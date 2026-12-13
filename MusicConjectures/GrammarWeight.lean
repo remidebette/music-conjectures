@@ -1,7 +1,10 @@
-import MusicConjectures.GrammarParse
-import PaperLib.Computability.ContextFree.Weighted
-import Mathlib.Algebra.Tropical.Basic
-import Mathlib.Data.ENat.Basic
+module
+
+public import MusicConjectures.GrammarParse
+public import PaperLib.Computability.ContextFree.Weighted
+public import Mathlib.Algebra.Tropical.Basic
+public import Mathlib.Data.ENat.Basic
+import all PaperLib.Computability.ContextFree.Weighted
 
 /-!
 # Weighted harmony trees: ranking readings by cost
@@ -22,6 +25,8 @@ cost. Summing over trees in that semiring takes the cheapest one, which is what 
 `GrammarParse.lean` looks for when it ranks by cost (`parse … (key := PTree.cost c)`); ranking by
 size is the cost that charges every node `1`.
 -/
+
+@[expose] public section
 
 namespace GrammarTree
 

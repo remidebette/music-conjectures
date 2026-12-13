@@ -1,6 +1,8 @@
-import MusicConjectures.FairClock
-import MusicConjectures.BackbiteTriads
-import MusicConjectures.Cayley
+module
+
+public import MusicConjectures.FairClock
+public import MusicConjectures.BackbiteTriads
+public import MusicConjectures.Cayley
 
 /-!
 # Triad graphs with a ring round the whole note clock are Hamiltonian
@@ -40,6 +42,8 @@ Theorem 3.1 p. 105).
 
 Ours (no source): the statement in Lean and the proof (the ring is the snake's).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.TriadCycles
 

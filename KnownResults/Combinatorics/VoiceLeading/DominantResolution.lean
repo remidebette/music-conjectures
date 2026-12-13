@@ -1,6 +1,8 @@
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Data.Finset.Insert
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Dominant chords and how they resolve, in every key
@@ -43,6 +45,8 @@ root, third, fifth and seventh of the dominant seventh on `r`.
   "Substitutions", p. 558 (the tritone substitute shares the tritone, and resolves down by a
   minor second).
 -/
+
+@[expose] public section
 
 namespace DominantResolution
 

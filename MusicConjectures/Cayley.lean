@@ -1,4 +1,6 @@
-import PaperLib.Combinatorics.SimpleGraph.CayleyHamiltonian
+module
+
+public import PaperLib.Combinatorics.SimpleGraph.CayleyHamiltonian
 
 /-!
 # Graphs isomorphic to Cayley graphs
@@ -21,6 +23,8 @@ order 24 by three reflections) and the graph `G20` of Wu and Peng
 
 Ours (no source): the two transfers (one line each).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Cayley
 

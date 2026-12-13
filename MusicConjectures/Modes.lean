@@ -1,4 +1,6 @@
-import MusicConjectures.Progression
+module
+
+public import MusicConjectures.Progression
 
 /-!
 # Modes: rotations of the major scale, colour notes, chords, and cadences
@@ -22,6 +24,8 @@ checks what the page shows about them:
   major or minor tonic, colour notes, and the modal cadences and shuttles), after N. Biamonte,
   Music Theory Spectrum 32(2) (2010) and P. Tagg, *Everyday Tonality* (2011).
 -/
+
+@[expose] public section
 
 namespace Progression
 
