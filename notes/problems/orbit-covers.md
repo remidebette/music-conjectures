@@ -58,6 +58,15 @@ key stays cadential), and a reading on the degrees that the kernel can compute
 chords in fourths, on 12, 19, 24 and 31 notes alike. Not done: why the counts agree (the proof is
 one computation per note clock), and P's remark that cover morphisms do not carry cadential sets.
 
+## The neutral scale between major and minor
+
+`MusicConjectures/NeutralDeformation.lean` (P, Definition 3.1, p. 15). On 24 notes the heptatonic
+neutral scale is halfway between the major scale and its parallel minor, degree by degree
+(`neutral_halfway`), each half a flat deformation; lowering only the third and seventh gives the
+fundamental scale of Arab theory. The neutral key has three minimal cadential sets of triads: the
+two triads with a 13-step fifth, each alone, and the neutral triads on the fourth and fifth degrees
+together (`minimalCadential_neutral`). Not done: P's order and quiver on deformations (§3.3.1–3.3.3).
+
 ## A Tonnetz for 24 notes
 
 `MusicConjectures/HalfTonnetz.lean`. Major and minor triads on 24 notes give two tori, the neutral
