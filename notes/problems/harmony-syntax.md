@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | our question; a fragment proved, the rest computed |
-| Lean | [`MusicConjectures/HarmonySyntax.lean`](../../MusicConjectures/HarmonySyntax.lean) |
+| Lean | [`MusicConjectures/Grammar/HarmonySyntax.lean`](../../MusicConjectures/Grammar/HarmonySyntax.lean) |
 | Computed | `scripts/harmony_syntax.py` |
 | Anchors | [`../music-anchors.md`](../music-anchors.md), section "Unresolved dominants are a debt" |
 
@@ -62,7 +62,7 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
 Reused from Mathlib: `Language.IsRegular`, `Language.leftQuotient`,
 `Language.IsRegular.finite_range_leftQuotient`. Rebuilt: nothing.
 
-## Rohrmeier's 2020 grammar in full (`MusicConjectures/RohrmeierGrammar.lean`)
+## Rohrmeier's 2020 grammar in full (`MusicConjectures/Grammar/RohrmeierGrammar.lean`)
 
 The direction that matters for Hearsight is the context-free one: trees, not automata.
 `RohrmeierGrammar.lean` writes down all the rules of Rohrmeier (2020, §3.1–3.2, rules (1)–(20),
@@ -77,7 +77,7 @@ drawn as he draws them, and a valid tree is a derivation (`PTree.derives`). His 
 Left out so far: the empty tonic (p. 35), the length features of the form templates and the
 relaxed blues typing.
 
-## Rohrmeier's 2011 grammar (`MusicConjectures/Rohrmeier2011.lean`)
+## Rohrmeier's 2011 grammar (`MusicConjectures/Grammar/Rohrmeier2011.lean`)
 
 The earlier grammar (Rohrmeier 2011, rules (1)–(28), pp. 39–44) has four levels: phrases, the
 functional regions and Riemannian functions (tonic, dominant and subdominant regions, `t s d` and
@@ -227,7 +227,7 @@ Harasim, Rohrmeier and O'Donnell (ISMIR 2018, §6.2, p. 157) report 36.3% under 
 45.95% after training their key-independent model on iRealPro sequences, tested on 13 hand-annotated
 tunes.
 
-## From 2011 trees to 2020 trees (`MusicConjectures/Rohrmeier2011To2020.lean`)
+## From 2011 trees to 2020 trees (`MusicConjectures/Grammar/Rohrmeier2011To2020.lean`)
 
 Rohrmeier (2020, §4.2, p. 28, and Fig. 9, p. 29) says what the 2020 grammar does to the 2011 one:
 the phrase level goes to form, and the functional regions and Riemannian functions go, leaving
@@ -278,7 +278,7 @@ theorem still hold; `not_okStep_leadingTone_minor` adds the new step to the list
 no 2020 counterpart. Our kinds write the leading-tone chord as half-diminished or as a diminished
 triad, not as a diminished seventh: a limit of `Kind.admits`, left as it is.
 
-## Steedman's 1984 blues grammar (`MusicConjectures/Steedman1984.lean`)
+## Steedman's 1984 blues grammar (`MusicConjectures/Grammar/Steedman1984.lean`)
 
 Steedman (*Music Perception* 2(1), 1984, rules (31) p. 68 and (32) p. 69) derives every jazz
 twelve-bar blues from a six-chord skeleton (rule 0, `I I⁷ IV I V⁷ I`, two bars each). Only rules 0,
@@ -310,7 +310,7 @@ annotations (minor, seventh, `°7`), their level in the metric tree, and the his
   and the enharmonic changes of (21), (22), (34), (35): on the chain of fifths `♯IV` and `♭V` are
   different places, the same chord on 12 notes only.
 
-## HarmTrace (`MusicConjectures/HarmTrace.lean`)
+## HarmTrace (`MusicConjectures/Grammar/HarmTrace.lean`)
 
 The model of de Haas, Magalhães, Wiering and Veltkamp (ISMIR 2011; tech report UU-CS-2011-023,
 Specs. 1–25, pp. 7–10), printed as specifications in a grammar-like syntax, as a context-free
@@ -330,7 +330,7 @@ between specifications, footnote 3's exception and the error correction.
   part of the grammar. The figures end on a tonic but a piece may end on a dominant: the
   sequences without their last chord are accepted too; reversed, they are rejected.
 
-## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/RohrmeierExtension.lean`)
+## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/Grammar/RohrmeierExtension.lean`)
 
 `scripts/TreebankGaps.lean` fills the chart restricted to the experts' brackets and lists, for each
 tune that does not fit, the smallest spans no symbol derives; `scripts/jht_gaps.py` names the step
@@ -442,7 +442,7 @@ differ from ours.
   harmonic analysis", tech report UU-CS-2011-023 (2011), Specs. 1–25 pp. 7–10; and their ISMIR
   2011 paper, Fig. 2 p. 69.
 
-## Progressions and loops (`MusicConjectures/Progression.lean`)
+## Progressions and loops (`MusicConjectures/Harmony/Progression.lean`)
 
 The sketchpads of the page, in Lean. Chords are roots on the note clock with a quality; keys
 have five modes (major, minor, Mixolydian, Dorian, Lydian). `dep pop k y x` names the rule by
@@ -455,11 +455,11 @@ Proved: the rules and the pile commute with transposition (`dep_transpose`,
 `pileOf_transpose`); the endings and loop scores of the page, by evaluation.
 
 `GreedySound` and `GreedyComplete` (the pile against the head-final grammar `Derives`) are
-proved in `MusicConjectures/GreedyParse.lean`, for any relation of waiting: the pile closes on a
+proved in `MusicConjectures/Grammar/GreedyParse.lean`, for any relation of waiting: the pile closes on a
 progression exactly when the tonic derives it. `ResolutionsRotationInvariant` is proved in
-`MusicConjectures/LoopRotation.lean`. The grammar is ambiguous (`MusicConjectures/Ambiguity.lean`):
+`MusicConjectures/Harmony/LoopRotation.lean`. The grammar is ambiguous (`MusicConjectures/Grammar/Ambiguity.lean`):
 I–IV–V–I has two derivations, I–V–I–V–I three; the pile builds one of them. Jazz on the chain
-(`MusicConjectures/JazzClock.lean`): guide tones as identities between places on every clock,
+(`MusicConjectures/Harmony/JazzClock.lean`): guide tones as identities between places on every clock,
 Coltrane's cycle closing in three moves exactly when the generator's order divides 12, Levine's
 pentatonic shortcut, and the neutral third of 31 notes between ♭3 and 3. On jazz and blues forms the
 pile (with the pop rules) closes rhythm changes and its bridge, but leaves chords waiting in the
@@ -469,14 +469,14 @@ avoid notes of each mode are places (11 in major and Mixolydian, ♭9 and ♭13 
 minor), so the same on every clock; inside a mode the half step never splits, since no two places
 of a 7-place window are 7 apart. Levine's nine upper structures over V⁷ are exactly the triads of his three
 scales holding an altered tension; on 19 and 31 notes, with his spellings, only II is left.
-Gollin's three-note flip (`MusicConjectures/GollinClock.lean`): the half-diminished seventh on the
+Gollin's three-note flip (`MusicConjectures/Harmony/GollinClock.lean`): the half-diminished seventh on the
 major third of a dominant seventh shares three of its notes on every clock (a major third and a
 minor seventh make two fifths), and it is the only such neighbour on 12, 19, 24, 31 and 53 notes.
-Three jazz moves added to the rules (`MusicConjectures/JazzRules.lean`): passing ♯iv°⁷ → I,
+Three jazz moves added to the rules (`MusicConjectures/Harmony/JazzRules.lean`): passing ♯iv°⁷ → I,
 a dominant waiting for the dominant a half step below, and major seventh chords a major third
 apart. With them the jazz blues and the bird blues close on 12, 19 and 31 notes; Coltrane's
 changes close on 12 notes only, because A♭ → E is a diminished fourth on the chain.
-Half a fifth (`MusicConjectures/NeutralThird.lean`): a neutral third `h` with `2h = g` has the
+Half a fifth (`MusicConjectures/Microtonal/NeutralThird.lean`): a neutral third `h` with `2h = g` has the
 order of the fifth or twice it; when twice, the fifths are the even places of its chain. On 24
 notes that is the case (7 steps, order 24): two 12-note chains of fifths, which is why the
 24-note results equal the 12-note ones. On 31 notes the neutral third (9 steps) has the order of
@@ -484,45 +484,45 @@ the fifth. Quarter-tone neighbours of C major and C neutral are listed: P splits
 the neutral triad. Not done here: which intervals generate all 24 steps (Mathlib's
 `ZMod.addOrderOf_coe`), and the neutral-triad PLR facts of Flynn and Rovi (arXiv:2506.17778,
 Lemma 4.5, Lemma 5.6, Thms 5.7–5.8), which are known results for `KnownResults/`.
-Lerdahl's regional distance (`MusicConjectures/LerdahlRegions.lean`), as shortest sums of pivot
+Lerdahl's regional distance (`MusicConjectures/Harmony/LerdahlRegions.lean`), as shortest sums of pivot
 steps (1988, pp. 331–336): on 12 notes it gives 23 of the 24 values of his Fig. 22a, and 28
 rather than the printed 30 for ♯IV (through ♯iv). On 19 and 31 notes the enharmonic regions
 split, matching his two readings of one region on p. 335: ♯i 23 and ♭ii 30.
-The metre-weighted homes hold on every clock (`MusicConjectures/MetreByOrder.lean`,
+The metre-weighted homes hold on every clock (`MusicConjectures/Metre/MetreByOrder.lean`,
 `metreHomes_of_order`): for any generator going round in at least 8 moves, the six loops find
 the same homes as on 12 notes. The proof carries every score along the injective map from the
 clock of the generator's order, bounds the keys with no chord on their tonic, reads every order
 from 61 on like 61, and computes orders 8 to 60.
 The 25 form examples (bass, sections, phrase endings, loop readings) hold on every clock too,
-for any generator going round in at least 9 moves (`MusicConjectures/FormByOrder.lean`,
+for any generator going round in at least 9 moves (`MusicConjectures/Metre/FormByOrder.lean`,
 `form_of_order`). Here every function is read through an additive map from a small clock that
 keeps all the tests between nearby places; keys whose scale holds no chord root score at most 2
 and lose. The small clocks are the clocks of 9 to 45 notes (the chain of the generator), and the
 integers when the generator takes 46 moves or more.
 
-Modes (`MusicConjectures/Modes.lean`): the six modes as rotations of the major scale, their
+Modes (`MusicConjectures/Harmony/Modes.lean`): the six modes as rotations of the major scale, their
 colour notes, their triads, and their characteristic cadences closing the pile. Metre
-(`MusicConjectures/Metre.lean`): beat weights on a pulse cycle of 2ⁿ beats (periodic, the start
+(`MusicConjectures/Metre/Metre.lean`): beat weights on a pulse cycle of 2ⁿ beats (periodic, the start
 strongest, 2^(n−j) beats above weight j on 16 beats), chord onsets, arrival on a downbeat, a
 harmonic rhythm that speeds up. The home score was corrected on a real ii–V–I loop (only
 dominant-type cadences count as strong; a modal home pays a charge); it still misses the
 Mixolydian loops (`homeScore_mixolydian_miss`).
 
-Bass (`MusicConjectures/Bass.lean`): slash chords, the cadential six-four read with its
+Bass (`MusicConjectures/Harmony/Bass.lean`): slash chords, the cadential six-four read with its
 dominant, reading over a pedal, the weight of a tonic by inversion (fragile tonics). Colour
-(`MusicConjectures/Colour.lean`): sus chords prolong their root, added sixth and ninth end as the
+(`MusicConjectures/Harmony/Colour.lean`): sus chords prolong their root, added sixth and ninth end as the
 tonic, the 12-bar blues closes with the blues V → IV and not without it.
 
-Modulation (`MusicConjectures/Modulation.lean`): pivot chords as the triads two keys share
+Modulation (`MusicConjectures/Harmony/Modulation.lean`): pivot chords as the triads two keys share
 (7 with itself and the relative key, 4 a fifth away, 2 two fifths away, none further), a piece
 read section by section in its own keys, and an emergent tonic (a verse loop pointing to the
-relative minor, a chorus closing in the major). Form (`MusicConjectures/Form.lean`): songs as
+relative minor, a chorus closing in the major). Form (`MusicConjectures/Metre/Form.lean`): songs as
 loop and phrase sections with durations; `timedHomeScore` weighs the tonic chord by how long it
 lasts and whether it starts the cycle, which fixes the subtonic shuttle and the double plagal
 (C Mixolydian, not F major) while the ii–V–I loop stays in C major. The hopscotch loop
 (IV–V–vi–I) is still read in F: open.
 
-Loops (`MusicConjectures/Loops.lean`): three readings of a loop side by side. Where it rests
+Loops (`MusicConjectures/Harmony/Loops.lean`): three readings of a loop side by side. Where it rests
 (Hearsight's loop shape, after the chord-loop model of the 12tone video channel, which is not a
 reference of music theory: strong and weak are meant in its sense only); which steps settle (the
 rules here: every settling step except a prolongation and the pop II → IV is a strong root move,
@@ -533,7 +533,7 @@ V → I and IV → I alike: better between I and V, much worse between I and IV.
 test the arrival cue moves the result by about one point. The position cue gets the double
 plagal wrong (B♭, where Open Music Theory hears C Mixolydian).
 
-Metre-weighted home and phrase endings (`MusicConjectures/Form.lean`): the metric mass of a
+Metre-weighted home and phrase endings (`MusicConjectures/Metre/Form.lean`): the metric mass of a
 tonic (the metrical weights of the beats on which it sounds) decides first, the chords choose
 the mode. On the McGill Billboard labels the mass alone finds 77–78 % of homes against 71–74 %
 for duration alone (Hearsight's cue data). It reads the subtonic shuttle and the double plagal
@@ -542,44 +542,44 @@ that opens elsewhere. Phrase endings: authentic, plagal, half, deceptive, with t
 on the first two and leaving the dominant waiting on the last two; the period (half cadence,
 then a closing authentic cadence).
 
-Bridges to the libraries (2026-12-10). `MusicConjectures/SyntaxDCFL.lean`: the progressions that
+Bridges to the libraries (2026-12-10). `MusicConjectures/Grammar/SyntaxDCFL.lean`: the progressions that
 close in a key form a deterministic context-free language (the pile is the stack of a PaperLib
-deterministic pushdown automaton), hence context-free. `MusicConjectures/Pivots.lean`: keys are
+deterministic pushdown automaton), hence context-free. `MusicConjectures/Harmony/Pivots.lean`: keys are
 windows along the chain of a generator; two windows `t` places apart share `d - w - t`
 placements of a chord of width `w`, which gives 7, 4, 2, 0 shared triads on 12, 19 and 31
-notes alike. `MusicConjectures/Metre.lean`: the metrical weight is the 2-adic valuation, and
+notes alike. `MusicConjectures/Metre/Metre.lean`: the metrical weight is the 2-adic valuation, and
 `weightIn` gives any metre (the waltz). The scale side on any clock was already here
 (`KnownResults/Combinatorics/MaximallyEven/`, `KnownResultsPaperLib/.../ChristoffelScales.lean`)
 and in Hearsight (`MusicSpec/ModeChain.lean`).
 
-Any note clock (2026-12-10). `MusicConjectures/Pile.lean`: the pile, on any finite set of chords
+Any note clock (2026-12-10). `MusicConjectures/Harmony/Pile.lean`: the pile, on any finite set of chords
 and any relation of waiting, is a deterministic pushdown reading, so its closing progressions form
 a deterministic context-free language; `SyntaxDCFL.lean` is now its 12-note case.
-`MusicConjectures/ProgressionClock.lean`: the rules written on the chain of a generator (V → I is
+`MusicConjectures/Harmony/ProgressionClock.lean`: the rules written on the chain of a generator (V → I is
 "the root falls one generator"), equal to `Progression.lean`'s on 12 notes with the fifth of 7
 (`depRel_twelve`, `pileOf_twelve`); the endings close and stay open the same way on 19 and 31
 notes. Evaluated on every clock up to 39 notes, they hold exactly when the generator has additive
-order at least 4 (`EndingsByOrder`, proved in `MusicConjectures/EndingsByOrder.lean`: past order 30 no difference the rules compare is a multiple of the order, below it each order is computed): the model reads the chain, not the tuning.
-`MusicConjectures/HarmonyClock.lean`: the home score (equal to the old one on 12 notes), the strong
+order at least 4 (`EndingsByOrder`, proved in `MusicConjectures/Harmony/EndingsByOrder.lean`: past order 30 no difference the rules compare is a multiple of the order, below it each order is computed): the model reads the chain, not the tuning.
+`MusicConjectures/Harmony/HarmonyClock.lean`: the home score (equal to the old one on 12 notes), the strong
 move of the loop shapes (places ±1, ±2, ±5 of the chain; every settling step other than a
 prolongation and the pop II → IV is strong on every clock and for every generator), and the
 metre-weighted home, which finds the same homes on 19 and 31 notes as on 12; the blues, sus and
-colour chords and the modal cadences close alike. `MusicConjectures/FormClock.lean`: the rest
+colour chords and the modal cadences close alike. `MusicConjectures/Metre/FormClock.lean`: the rest
 (triads of a mode read on the chain without any tuning, the colour notes as one degree moved by 7
 places, slash chords and pedals, pivots and sections, cadence types and the period, `restsOn` and
 the ordered home test); every example of those files holds on 12, 19 and 31 notes. Only the
-12-note examples and the scripts' measurements stay on 12. `MusicConjectures/LerdahlClock.lean`: Lerdahl's chord
+12-note examples and the scripts' measurements stay on 12. `MusicConjectures/Harmony/LerdahlClock.lean`: Lerdahl's chord
 distance `i + j + k` (Music Perception 1988) written on the chain; it gives his Fig. 10 and
-Fig. 16 values on 12 notes and the same values on 19, 31 and 53 notes. `MusicConjectures/ClockByOrder.lean`: on every clock, the
+Fig. 16 values on 12 notes and the same values on 19, 31 and 53 notes. `MusicConjectures/Harmony/ClockByOrder.lean`: on every clock, the
 colour chords and modal cadences behave as on 12 notes exactly when the generator has order at
 least 3, and Lerdahl's values come out exactly when the order is at least 11. On 24 notes (quarter tones)
 the fifth of 14 steps has order 12: its chain is a copy of 12 notes that never reaches the
 quarter tones, and the endings, colour chords, Lerdahl's values and metre homes are those of 12
-(`twentyFour`, `metreHome_twentyFour`). `MusicConjectures/LerdahlMore.lean`:
+(`twentyFour`, `metreHome_twentyFour`). `MusicConjectures/Harmony/LerdahlMore.lean`:
 sevenths and borrowed chords (iv in major, the Neapolitan) in Lerdahl's distance, his Fig. 16i, l,
 m on 12 notes and the same on 19, 31 and 53. Not yet: his regional space (pp. 331–333).
 
-The metrical grid as nested cyclic groups (`MusicConjectures/MetreGrid.lean`). A metre is its
+The metrical grid as nested cyclic groups (`MusicConjectures/Metre/MetreGrid.lean`). A metre is its
 list of groupings, innermost first (`[2, 2, 2, 2]` for four bars of 4/4, `[3, 2]` for a bar of
 6/8 in eighths); its levels are the subgroups of multiples in the pulse cycle `ZMod N`, nested
 and equally spaced (`level_antitone`, `card_level`), the beat in its bar a quotient

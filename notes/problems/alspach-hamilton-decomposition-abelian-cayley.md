@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, a Lean statement is there, nobody on it) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`); nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`); nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -88,7 +88,7 @@ as three melodies with no interval between two given notes repeated.
 
 ## What could be done here
 
-- ~~**A checked instance in Lean**~~: **done** (`MusicConjectures/HexTours.lean`).
+- ~~**A checked instance in Lean**~~: **done** (`MusicConjectures/Paths/HexTours.lean`).
   `isHamiltonDecomposition_hexNotes`: the rows 0 3 6 2 5 9 1 10 7 11 8 4, the circle of fourths
   and 0 8 5 1 4 7 3 11 2 10 6 9 are a Hamilton decomposition of `circulantGraph {3, 4, 5}` on
   `ZMod 12` in the sense of PaperLib's `PaperLib.SimpleGraph.IsHamiltonDecomposition`

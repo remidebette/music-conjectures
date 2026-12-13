@@ -52,7 +52,7 @@ indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a fac
 
 ## The triad theorem by the rigidity of the Tonnetz
 
-`MusicConjectures/TriadRigidity.lean`, `TriadEquallySpaced.lean`, `TriadOneThree.lean`,
+`MusicConjectures/Chords/TriadRigidity.lean`, `TriadEquallySpaced.lean`, `TriadOneThree.lean`,
 `TriadTheorem.lean`, `TriadHalf.lean`, `TriadThird.lean`. A second route to Wiedemann and
 Zieve's theorem for triads, without sums of roots of unity. **Proved on every number of
 degrees** (`triadNerveConverse`, `nerveIso_iff_affineEquiv_triad`): two triads whose covers have
@@ -93,7 +93,7 @@ Theorem 32 (p. 19 of the arXiv version) describes the complexes of the degenerat
 are not tori.
 
 - **3: three equally spaced notes, `{0, a, 2a}`. Proved**
-  (`MusicConjectures/TriadEquallySpaced.lean`, `affineEquiv_of_nerveIso_equallySpaced`). Two
+  (`MusicConjectures/Chords/TriadEquallySpaced.lean`, `affineEquiv_of_nerveIso_equallySpaced`). Two
   consecutive chords of the cover share two degrees; three consecutive chords doing so force the
   second triad to be equally spaced too, with a step `c` (`equallySpaced_of_blocks`). The chords
   reached from one chord are those of its class modulo `a`, so `a` and `c` have the same order
@@ -102,7 +102,7 @@ are not tori.
   this covers `{0, 1, 2}`, `{0, 2, 4}`, `{0, 3, 6}` and `{0, 4, 8}`
   (`affineEquiv_of_nerveIso_twelve`).
 - **4: two notes half the note clock apart, `{0, h, b}`. Proved**
-  (`MusicConjectures/TriadHalf.lean`, `affineEquiv_of_nerveIso_half`). The chords `x` and
+  (`MusicConjectures/Chords/TriadHalf.lean`, `affineEquiv_of_nerveIso_half`). The chords `x` and
   `x + h` share two degrees. Two chords of the second cover sharing two degrees make the second
   triad equally spaced (then the theorem for that family applies to it) or make it contain `h`
   too (`two_shifts_strong`). `h` is a multiple of `b` or of `b + h` (`half_mem_zmultiples`), so
@@ -110,7 +110,7 @@ are not tori.
   invertible factor between them keeps `h`. On 12 notes: every triad with a tritone
   (`affineEquiv_of_nerveIso_tritone_twelve`).
 - **7: the shape `{0, a, 3a}`, `a` of order at least 7. Proved**
-  (`MusicConjectures/TriadOneThree.lean`, `affineEquiv_of_nerveIso_oneThree`). Every chord
+  (`MusicConjectures/Chords/TriadOneThree.lean`, `affineEquiv_of_nerveIso_oneThree`). Every chord
   still meets six chords, but the chords `x` and `x + a` have four common neighbours. In a triad
   with six different directions two chords that meet have the two common neighbours of the
   lattice and at most one more, unless a lattice vector of squared length 7 is wound onto zero
@@ -119,7 +119,7 @@ are not tori.
   contains half the note clock.
 - **9: two notes a third of the note clock apart, `{0, g, b}` (on 12 notes, the triads with a
   major third, the major and minor triads among them). Proved**
-  (`MusicConjectures/TriadThird.lean`, `affineEquiv_of_nerveIso_third`). The chords `x`,
+  (`MusicConjectures/Chords/TriadThird.lean`, `affineEquiv_of_nerveIso_third`). The chords `x`,
   `x + g`, `x + 2g` meet two by two without sharing a degree, so `x` and `x + g` have three
   common neighbours. In the second cover two chords that meet have three common neighbours only
   when the step between them is a third of the note clock, unless a vector of squared length 7
@@ -138,7 +138,7 @@ isomorphic nerves, are affinely equivalent. The chords reached from one chord ar
 class modulo `a`, so `a` and `c` have the same order. It holds for chords of any size and turns
 each family lying on a line into one question: does the nerve force the shape?
 
-**Assembly** (`MusicConjectures/TriadTheorem.lean`, `TriadHalf.lean`). A short vector has
+**Assembly** (`MusicConjectures/Chords/TriadTheorem.lean`, `TriadHalf.lean`). A short vector has
 squared length 1, 3, 4, 7 or 9 (`short_cases`); 1 would merge two notes, 4 gives two notes half
 the note clock apart and 9 gives two notes a third of the note clock apart. So every triad is in
 one of the five families, and the theorem follows (`affineEquiv_of_nerveIso_triad`,
@@ -171,7 +171,7 @@ No geometric treatment of the triads not in general position was found.
 
 ## The category of chords
 
-`MusicConjectures/CoverCategory.lean` (P, Definition 5.2 and Proposition 5.3, p. 44). The category
+`MusicConjectures/Chords/CoverCategory.lean` (P, Definition 5.2 and Proposition 5.3, p. 44). The category
 with chords as objects and affine maps sending one chord into another as morphisms; isomorphic
 objects are the affinely equivalent chords (`nonempty_iso_iff_affineEquiv`). P's Proposition 5.3,
 that a morphism induces a well-defined bijection between the chords of the two covers, fails as
@@ -182,7 +182,7 @@ done: the functor to the group of affine maps and the fibred structure, with Pap
 
 ## Betti numbers of the two triad nerves on 7 degrees
 
-`MusicConjectures/NerveBetti.lean` (S, §4, pp. 11–14). With PaperLib's nerve and its simplicial
+`MusicConjectures/Chords/NerveBetti.lean` (S, §4, pp. 11–14). With PaperLib's nerve and its simplicial
 Betti numbers over any division ring: the nerve of the seven stacked-third triads has Betti numbers
 1, 1, 0 (`betti_tertian`: one piece, one loop), the nerve of the cover of `{0, 1, 3}` has 1, 8, 0
 (`betti_cluster`). Three PaperLib statements carry the proof: a connected 1-skeleton gives
@@ -193,7 +193,7 @@ here because every triangle has an edge in no other triangle (`ker_boundary_eq_b
 
 ## Cadential sets
 
-`MusicConjectures/CadentialSets.lean` (P, Definition 5.3, p. 51; Proposition 5.4, p. 52; Example
+`MusicConjectures/Harmony/CadentialSets.lean` (P, Definition 5.3, p. 51; Proposition 5.4, p. 52; Example
 5.3, pp. 52–53). `IsCadential` on `keyChords`, `IsCadential.shift` (a cadential set moved to another
 key stays cadential), and a reading on the degrees that the kernel can compute
 (`isCadential_image_iff`). A major key has 5 minimal cadential sets of triads in thirds and 3 of
@@ -202,7 +202,7 @@ one computation per note clock), and P's remark that cover morphisms do not carr
 
 ## The neutral scale between major and minor
 
-`MusicConjectures/NeutralDeformation.lean` (P, Definition 3.1, p. 15). On 24 notes the heptatonic
+`MusicConjectures/Microtonal/NeutralDeformation.lean` (P, Definition 3.1, p. 15). On 24 notes the heptatonic
 neutral scale is halfway between the major scale and its parallel minor, degree by degree
 (`neutral_halfway`), each half a flat deformation; lowering only the third and seventh gives the
 fundamental scale of Arab theory. The neutral key has three minimal cadential sets of triads: the
@@ -211,7 +211,7 @@ together (`minimalCadential_neutral`). Not done: P's order and quiver on deforma
 
 ## A Tonnetz for 24 notes
 
-`MusicConjectures/HalfTonnetz.lean`. Major and minor triads on 24 notes give two tori, the neutral
+`MusicConjectures/Microtonal/HalfTonnetz.lean`. Major and minor triads on 24 notes give two tori, the neutral
 triad a strip. Asking instead for a lattice that holds the 12-note Tonnetz at double size forces
 the steps to be half a fifth and half a major third: 7 or 19, and 4 or 16 (`halves`). With the
 smallest steps the three directions are the whole tone 4, the neutral second 3 and the neutral

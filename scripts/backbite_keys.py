@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # ///
 """Print a keyed certificate that backbites link all Hamiltonian paths of the hexagonal-pad note
-graph (12 notes, steps 3, 4, 5), for Lean (`MusicConjectures/BackbiteKeys.lean`).
+graph (12 notes, steps 3, 4, 5), for Lean (`MusicConjectures/Paths/BackbiteKeys.lean`).
 
 The certificate of `scripts/backbite_cert.py` lists every Hamiltonian path ending at the note 0
 and numbers them; for the hexagonal pads (51 932 such paths) the kernel ran out of memory on it
@@ -22,7 +22,7 @@ fails the check. The move is A. Kazazi's (arXiv:2610.05068, p. 1, Observation 2.
 reported by our bibliography search; see `notes/problems/arxiv-2610.05068.md`).
 
 Usage:
-    python scripts/backbite_keys.py data > MusicConjectures/BackbiteHexData.lean
+    python scripts/backbite_keys.py data > MusicConjectures/Paths/BackbiteHexData.lean
     python scripts/backbite_keys.py checks K > MusicConjectures/BackbiteHexChecksK.lean
     python scripts/backbite_keys.py stats
 """
@@ -197,7 +197,7 @@ def main() -> None:
         top = tree_at(items, 0)
         w(f"""module
 
-public import MusicConjectures.BackbiteKeys
+public import MusicConjectures.Paths.BackbiteKeys
 
 /-!
 # Keyed certificate for backbites: 12 notes, steps 3, 4, 5 (hexagonal pads) (generated)
@@ -249,7 +249,7 @@ def chainsT : List (List (Bool × ℕ)) := [
     if kind == "checks":
         mod = int(sys.argv[2])
         lo, hi = mod * per, min(len(seeds), (mod + 1) * per)
-        w(f"""import MusicConjectures.BackbiteHexData
+        w(f"""import MusicConjectures.Paths.BackbiteHexData
 
 /-!
 # Kernel checks of the hexagonal-pad certificate, seeds {lo} to {hi - 1} (generated)

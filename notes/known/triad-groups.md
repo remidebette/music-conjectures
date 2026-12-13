@@ -19,7 +19,7 @@ centralizer of the other in the group of all permutations of the 24 triads.
 ## Convention used
 
 Triads are `ZMod 12 × Bool`: `(r, false)` is the major triad on the root `r`, `(r, true)` the minor
-triad on the root `r` (as in `MusicConjectures/FairClock.lean` and `BackbiteTriads.lean`).
+triad on the root `r` (as in `MusicConjectures/Paths/FairClock.lean` and `BackbiteTriads.lean`).
 `T n` adds `n` to every note; `I n` sends every note `x` to `n − x` (the paper's `I_n`, p. 5), so the
 major triad on `r` goes to the minor triad on `n − 7 − r`. P, L, R are the paper's contextual
 inversions (equations (3)–(5) p. 10, on its ordered segments: major `⟨r, r+4, r+7⟩`, minor
@@ -92,8 +92,8 @@ Lean is written for the 12-note clock; the general lemma does not depend on the 
 - **Tau Ceti**: `DihedralGroup` used only in Galois-group certificates; nothing on triads,
   neo-Riemannian theory, or centralizers of regular actions.
 - **PaperLib**: no Tonnetz, PLR or neo-Riemannian file (grep `PLR`, `Tonnetz`, `neo-Riemann`);
-  the Cayley graph lemmas used by `MusicConjectures/Cayley.lean` are graph-theoretic.
-- **This repository**: `MusicConjectures/TriadCycles.lean` identifies the P, L, R graph with
+  the Cayley graph lemmas used by `MusicConjectures/Paths/Cayley.lean` are graph-theoretic.
+- **This repository**: `MusicConjectures/Paths/TriadCycles.lean` identifies the P, L, R graph with
   the Cayley graph of `DihedralGroup 12` by `sr 0, sr 4, sr 9` (`plrIso`); not imported here
   (KnownResults may not), but the images of `sr 0, sr 4, sr 9` under `plrHom` are P, L, R here
   too.

@@ -1,6 +1,6 @@
-import MusicConjectures.RohrmeierWeight
-import MusicConjectures.GrammarViterbi
-import MusicConjectures.RohrmeierExtension
+import MusicConjectures.Grammar.RohrmeierWeight
+import MusicConjectures.Grammar.GrammarViterbi
+import MusicConjectures.Grammar.RohrmeierExtension
 
 /-!
 # Where the experts' trees leave Rohrmeier's 2020 grammar

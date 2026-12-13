@@ -1,12 +1,12 @@
-import MusicConjectures.Rohrmeier2011To2020
-import MusicConjectures.RohrmeierParse
+import MusicConjectures.Grammar.Rohrmeier2011To2020
+import MusicConjectures.Grammar.RohrmeierParse
 
 /-!
 Run with `lake env lean scripts/Rohrmeier2011To2020Demo.lean`: translates Rohrmeier's 2011 trees
 (`Rohrmeier2011.Examples`, and the 2011-style analysis of his 2020 Fig. 9) into trees of his 2020
 grammar on 12 notes, prints both, says whether the translation is a valid 2020 tree, and which
 2011 steps do not translate. What is printed here is evidence; the theorems are in
-`MusicConjectures/Rohrmeier2011To2020.lean` (`okSteps_figures`, `translate_fig9`).
+`MusicConjectures/Grammar/Rohrmeier2011To2020.lean` (`okSteps_figures`, `translate_fig9`).
 -/
 
 open RohrmeierParse Rohrmeier2011To2020

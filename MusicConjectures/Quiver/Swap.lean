@@ -2,7 +2,7 @@ module
 
 public import Mathlib
 public import KnownResults.Quiver.TreeOfReps
-public import MusicConjectures.FoldedGraph
+public import MusicConjectures.Regions.FoldedGraph
 
 /-!
 # Steps (i) and (ii) of the swap theorem, in the quiver language, tied to the problem's definitions

@@ -1,7 +1,7 @@
-import MusicConjectures.Steedman1984
-import MusicConjectures.HarmTrace
-import MusicConjectures.RohrmeierParse
-import MusicConjectures.GrammarViterbi
+import MusicConjectures.Grammar.Steedman1984
+import MusicConjectures.Grammar.HarmTrace
+import MusicConjectures.Grammar.RohrmeierParse
+import MusicConjectures.Grammar.GrammarViterbi
 
 /-!
 Run with `lake env lean scripts/SteedmanHarmTraceDemo.lean`: on 12 notes, the smallest tree of

@@ -9,7 +9,7 @@ X -> X (a chord is its own surface). The chord strings derived from a chord r ar
 in order, of trees whose every chord is a dependent of a later chord: the language L(r).
 
 What this script does, computed, nothing proved (the proved part is
-`MusicConjectures/HarmonySyntax.lean`: with prolongation and applied dominants only, L is not
+`MusicConjectures/Grammar/HarmonySyntax.lean`: with prolongation and applied dominants only, L is not
 regular, on every note clock):
 
 1. `check_greedy`: reading left to right with a stack of finished subtrees, each new chord y takes

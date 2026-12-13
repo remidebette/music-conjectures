@@ -37,6 +37,9 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   files that still fail that way, and the files importing them, stay plain files for now (no
   `module` line); `MusicConjectures.lean` and `KnownResults.lean` are among them. Generated data
   modules get the same header from their scripts.
+- **Hearsight imports some modules.** README, "Used by Hearsight", lists them with the
+  declarations Hearsight's bridge relies on. A change that renames, moves or hides one says so in
+  its pull request, and the list is updated in the same change.
 - **Builds clean.** `lake build` passes on every commit; no `sorry` on `main` (work in progress
   goes on a branch). Proofs meant for Left to Solve use only `propext`, `Classical.choice` and
   `Quot.sound` (`#print axioms`).
@@ -57,7 +60,9 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   - `KnownResultsPaperLib/`: known results built on PaperLib (it may also import `KnownResults`,
     never `MusicConjectures`; CI checks), offered once their PaperLib dependencies are upstream
     in Tau Ceti or Mathlib; the file then moves to `KnownResults/`.
-  - `MusicConjectures/`: exploration and conjectures, any import.
+  - `MusicConjectures/`: exploration and conjectures, any import, in topic folders (Harmony,
+    Grammar, Metre, Chords, Microtonal, VoiceLeading, Regions, Paths; README, "Layout"). A new
+    file goes in the folder of its topic; the namespace does not follow the folder.
 
   In both known-result libraries: one result per file, in the folder of its field (the same
   folders), Mathlib's names, the source named with theorem and pages. Add its row to

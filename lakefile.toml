@@ -38,10 +38,10 @@ name = "KnownResultsPaperLib"
 # 18 GB per module, so out of the default target. Build it with `lake build TwelveHex`.
 [[lean_lib]]
 name = "TwelveHex"
-roots = ["MusicConjectures.TwelveHex"]
+roots = ["MusicConjectures.Regions.TwelveHex"]
 
 # Backbites on the hexagonal pads: three check modules of about 3.5 min and 7 GB each (21 GB side
 # by side), so out of the default target. Build it with `lake build BackbiteHex`.
 [[lean_lib]]
 name = "BackbiteHex"
-roots = ["MusicConjectures.BackbiteHex"]
+roots = ["MusicConjectures.Paths.BackbiteHex"]

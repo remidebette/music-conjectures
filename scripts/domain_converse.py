@@ -28,7 +28,7 @@ Examples (`--example`):
   v-b. Expected: 8 domains in 2 groups of 4 (as in the free-group example of
   `leaf_exchange.py --free`).
 - `path-equal`: the same path, voltages 0 and 1 on each of the three pairs (the ladder of
-  `MusicConjectures/DomainConverse.lean`). Expected: 8 domains in one group, although the
+  `MusicConjectures/Regions/DomainConverse.lean`). Expected: 8 domains in one group, although the
   folded graph is not tree-like: the converse of `allLinked_of_treeLike` fails for domains.
 
 `--random N` tries N random voltage assignments on random small multigraphs and tabulates, for the
