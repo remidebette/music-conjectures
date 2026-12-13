@@ -188,10 +188,64 @@ Harasim, Rohrmeier and O'Donnell (ISMIR 2018, §6.2, p. 157) report 36.3% under 
 45.95% after training their key-independent model on iRealPro sequences, tested on 13 hand-annotated
 tunes.
 
+## From 2011 trees to 2020 trees (`MusicConjectures/Rohrmeier2011To2020.lean`)
+
+Rohrmeier (2020, §4.2, p. 28, and Fig. 9, p. 29) says what the 2020 grammar does to the 2011 one:
+the phrase level goes to form, and the functional regions and Riemannian functions go, leaving
+Roman numerals throughout. `translate` does that to trees: a piece, phrase or tonic region becomes
+`I`, a dominant region `V`, a subdominant region `IV`, a function the degree it names first; a
+step that then keeps its symbol disappears; a step that changes it becomes a 2020 one-for-one step;
+`TR → DR t` becomes `I → V I` (rule 5) and `DR → SR d` becomes `V → IV V` (rule 6). The 2011 `V/X`
+of a minor `X` is the `V` of the major key on `X`, the 2020 one the `V` of its minor key: the same
+chord, joined by a borrowing node.
+
+- **Proved, every tree:** the translation keeps the chords (`yield_translate`).
+- **Proved, every note clock:** a tree whose steps all become 2020 rules (`frag`, a decidable
+  condition; `okSteps` for a valid 2011 tree, `frag_of_okSteps`) translates to a valid 2020 tree;
+  topped by a piece in `k`, to a tree topped by the tonic of `k`, so its chords are a 2020 piece
+  (`translate_spec`). The steps that do: rules (1)–(5), (7)–(10), (11) in minor, (15), (16) on
+  `t s d`, (18), `V/X` of a non-diminished `X`, (20)–(22), `d → V`, (24)–(27), surface chords and
+  repeated chords (`okStep_*`).
+- **Proved, 12 notes, every key:** the steps that do not: the half cadence (6), the deceptive
+  `t → tp` in major, the parallels (12)–(14), `d → VII`, the Neapolitan, (16) on the parallels,
+  `VII/X` and the dominants of a diminished `X` (`not_okStep_*`, `okStep_dominants`). His 2011
+  Figs. 2 and 4 (first analysis) translate; Fig. 4 (second analysis, `s → sp`) and Fig. 5 (`t → tp`
+  in C, `VII/V`) do not (`okSteps_figures`).
+- **His 2020 Fig. 9:** the 2011-style tree there uses three steps rules (1)–(10) lack (a piece as two
+  phrases side by side, `TR → DR TR`, and functions preparing functions, `d → s d`, `t → d t`).
+  Written with the nearest 2011 rules (`Examples.fig9`), it translates to his 2020 tree except that
+  the last `G⁷` prolongs the `V` before it instead of preparing the final tonic (`translate_fig9`).
+- **The languages, 12 notes:** `C G` (a half cadence) is a 2011 piece in C and not a 2020 one
+  (`halfCadence_separates`, proved: the last chord of a 2020 tree is written by a symbol its top
+  reaches by one-for-one rules, `last_chord`, and from the tonic of C those reach only the tonics of
+  C, E♭, F♯, A and their relative majors). **Correction to the earlier note:** the deceptive ending
+  is *not* a separation on 12 notes: `C G Am` is a piece of both (`deceptive_both`), the 2020 tree
+  reaching the tonic of A by relative major, modulation and change of mode three times over (a
+  minor third each turn) and preparing it by its backdoor dominant `G`. On 19 notes six such turns
+  make a fifth, and `C G` is a 2020 piece as well (`halfCadence_nineteen`): iterating rules 14–16
+  makes any tonic reachable where the minor third generates the note clock.
+- `scripts/Rohrmeier2011To2020Demo.lean` prints each 2011 figure, its translation, whether it is a
+  valid 2020 tree and which steps have no counterpart (evidence; the theorems are above).
+
 ## Still to do
 
-- How the 2011 trees map onto the 2020 ones (his 2020 Fig. 9 compares the two); the two
-  languages differ (the 2011 grammar has deceptive endings on `tp`).
+- The other direction: does every 2020 piece have a 2011 tree (tritone substitution, backdoor,
+  diminished preparations)? The recogniser accepts almost anything for 2011, so a separating
+  sequence, if any, needs a proof like `last_chord` for the 2011 grammar.
+- Whether Rohrmeier means rules 14–16 to be iterated: iterated, they make every tonic reachable on
+  19 notes (`halfCadence_nineteen`) and, the minor third generating that note clock too, on 31;
+  on 12 they reach four tonics.
+  What the literature says: D. Harasim, *The learnability of the grammar of jazz* (PhD thesis,
+  EPFL, 2020, thesis 10404) composes modulations in his analyses (pp. 19–20) and builds his
+  parsing framework to allow unary rules applied in a loop, naming modulation as the example
+  (§6.3, pp. 84–85). So loops of reinterpretation are accepted by design in that line of work, and
+  nothing there restricts rules 14–16; on our reading, ranking by cost is what keeps them in check. A
+  critique of the 2011 grammar from another side: S. Mukherji, "Rules and representations in a
+  generative syntax of tonal harmony", *Perspectives of New Music* 62(1), 2024, pp. 157–202
+  (doi:10.1353/pnm.2024.a966473), who argues that the functional level makes the phrase-level
+  rules partly redundant and that coding the half cadence by its own rule (6) shuts out other
+  analyses of it (p. 178). The half cadence is exactly what separates the two languages here
+  (`halfCadence_separates`).
 - Which steps the 44 treebank analyses outside the 2020 grammar need, and whether they are rules
   Rohrmeier gives elsewhere.
 - The other grammars in the same frame: HarmTrace (de Haas, Magalhães and others), Steedman 1984,
