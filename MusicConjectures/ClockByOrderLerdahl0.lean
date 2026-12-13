@@ -1,0 +1,26 @@
+import MusicConjectures.EndingsByOrder
+import MusicConjectures.HarmonyClock
+import MusicConjectures.LerdahlClock
+
+/-!
+# More of the harmony on every clock, by the order of the generator: Lerdahl's values, orders 1 to 15
+
+One of the four parts of `MusicConjectures.ClockByOrder`, in a module of its own so that the parts
+are built side by side: each order below 31 is computed by `simp`.
+-/
+
+namespace LerdahlClock
+
+open ProgressionClock
+
+set_option maxHeartbeats 64000000 in
+/-- Lerdahl's values on a generator of order 1 to 15. -/
+theorem lerdahl_orders_1_15 {n : ℕ} (g : ZMod n) (m : ℕ) (h : addOrderOf g = m) (h1 : 1 ≤ m)
+    (h2 : m ≤ 15) : lerdahlHolds g ↔ 11 ≤ m := by
+  have r7 : List.range 7 = [0, 1, 2, 3, 4, 5, 6] := rfl
+  interval_cases m <;>
+    · simp only [lerdahlHolds, dist, chordSteps, newNotes, levels, Region.places, Region.low, r7]
+      simp (config := { decide := true }) [List.dedup_cons_of_mem, List.dedup_cons_of_notMem,
+        iv_zero', iv_sub', iv_add', neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Q.third, Q.fifth, h]
+
+end LerdahlClock
