@@ -244,13 +244,13 @@ theorem linked_root_of_check (hadj : ∀ x y, G.Adj x y ↔ y ∈ adjOf c x)
   | zero =>
     intro i hi hd
     have := hst i hi
-    simp only [stepOK, hd, if_true, beq_iff_eq] at this
+    simp only [stepOK, hd, ite_true, beq_iff_eq] at this
     rw [this]
     exact Relation.ReflTransGen.refl
   | succ d ih =>
     intro i hi hd
     have := hst i hi
-    simp only [stepOK, hd, Nat.add_one_ne_zero, if_false, Bool.and_eq_true, decide_eq_true_eq,
+    simp only [stepOK, hd, Nat.add_one_ne_zero, ite_false, Bool.and_eq_true, decide_eq_true_eq,
       beq_iff_eq, Nat.add_right_cancel_iff] at this
     obtain ⟨⟨⟨hs, hpar⟩, hpd⟩, hm⟩ := this
     have hs' := hsym _ hs

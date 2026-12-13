@@ -122,22 +122,22 @@ theorem shift_zero : shift (0 : ZMod n) = 1 := by
   ext a b
   simp only [shift, Matrix.of_apply, Matrix.one_apply, add_zero]
   by_cases h : b = a
-  · rw [if_pos h, if_pos h.symm]
-  · rw [if_neg h, if_neg fun ha => h ha.symm]
+  · rw [ite_eq_left h, ite_eq_left h.symm]
+  · rw [ite_eq_right h, ite_eq_right fun ha => h ha.symm]
 
 omit [NeZero n] in
 theorem shift_transpose (s : ZMod n) : (shift s)ᵀ = shift (-s) := by
   ext a b
   simp only [Matrix.transpose_apply, shift, Matrix.of_apply]
   by_cases h : a = b + s
-  · rw [if_pos h, if_pos (show b = a + -s by rw [h]; abel)]
-  · rw [if_neg h, if_neg (show ¬ b = a + -s from fun hb => h (by rw [hb]; abel))]
+  · rw [ite_eq_left h, ite_eq_left (show b = a + -s by rw [h]; abel)]
+  · rw [ite_eq_right h, ite_eq_right (show ¬ b = a + -s from fun hb => h (by rw [hb]; abel))]
 
 theorem shift_mul (s t : ZMod n) : shift s * shift t = shift (s + t) := by
   ext a b
   rw [Matrix.mul_apply,
     Finset.sum_eq_single_of_mem (a + s) (Finset.mem_univ _) fun x _ hx => by
-      simp only [shift, Matrix.of_apply, if_neg hx, zero_mul]]
+      simp only [shift, Matrix.of_apply, ite_eq_right hx, zero_mul]]
   simp [shift, add_assoc]
 
 /-- The biadjacency matrix of the triad graph: the three offsets from a major triad to the minor
@@ -150,6 +150,7 @@ def lapNote (c : Fin 3 → ZMod n) : Matrix (ZMod n) (ZMod n) ℤ :=
   (6 : ℕ) • (1 : Matrix (ZMod n) (ZMod n) ℤ) -
     ∑ i, ∑ j ∈ Finset.univ.erase i, shift (c j - c i)
 
+omit [NeZero n] in
 /-- The transpose of the biadjacency matrix is the sum of the three backward steps. -/
 theorem biadj_transpose (c : Fin 3 → ZMod n) : (biadj c)ᵀ = ∑ i, shift (-(c i)) := by
   ext a b

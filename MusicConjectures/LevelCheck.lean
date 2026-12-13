@@ -74,13 +74,13 @@ theorem mem_keys_of_find {x : ℕ} : ∀ {t : KTree}, find x t = true → x ∈ 
     simp only [find] at h
     simp only [keys, List.mem_append, List.mem_cons]
     cases hxk : Nat.blt x k
-    · rw [hxk, cond_false] at h
+    · rw [hxk, Bool.cond_false] at h
       cases hkx : Nat.blt k x
-      · rw [hkx, cond_false] at h
+      · rw [hkx, Bool.cond_false] at h
         exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true h))
-      · rw [hkx, cond_true] at h
+      · rw [hkx, Bool.cond_true] at h
         exact Or.inr (Or.inr (mem_keys_of_find h))
-    · rw [hxk, cond_true] at h
+    · rw [hxk, Bool.cond_true] at h
       exact Or.inl (mem_keys_of_find h)
 
 theorem of_all {f : ℕ → ℕ → Bool} :

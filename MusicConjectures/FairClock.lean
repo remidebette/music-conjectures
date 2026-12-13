@@ -275,7 +275,7 @@ theorem step_eq (p : ℕ) :
   · have h1 : (p + 1) / (2 * m) = k ∧ (p + 1) % (2 * m) = q + 1 := by
       rw [Nat.div_mod_unique (by omega)]; constructor <;> omega
     have hj : (q + 1) / 2 = q / 2 := by omega
-    rw [if_pos he, if_neg (by omega), if_pos he, h1.1, h1.2, hj, Sym2.eq_swap]
+    rw [ite_eq_left he, ite_eq_right (by omega), ite_eq_left he, h1.1, h1.2, hj, Sym2.eq_swap]
     simp only [sub_add_cancel]
   · have hqo : q % 2 = 1 := by omega
     have hp1 : (p + 1) % 2 = 0 := by omega
@@ -464,13 +464,13 @@ theorem snake_counts (hc : Function.Injective c) (hyz : y ≠ z) (hzw : z ≠ w)
     have := countP_even n
     rw [hsplit, List.countP_append] at this
     simp only [List.countP_singleton, decide_eq_true_eq] at this
-    rw [if_neg (by omega)] at this; omega
+    rw [ite_eq_right (by omega)] at this; omega
   have hcw : (List.range (2 * n - 1)).countP (fun p => (p + 1) % (2 * mOf c y z) = 0) =
       dOf c y z - 1 := by
     have := countP_ends (2 * mOf c y z) (dOf c y z) (by omega)
     rw [two_n_eq, hsplit, List.countP_append] at this
     simp only [List.countP_singleton, decide_eq_true_eq] at this
-    rw [if_pos (by rw [show 2 * n - 1 + 1 = 2 * mOf c y z * dOf c y z by
+    rw [ite_eq_left (by rw [show 2 * n - 1 + 1 = 2 * mOf c y z * dOf c y z by
       rw [two_n_eq]; omega]; exact Nat.mul_mod_right _ _)] at this
     omega
   have hlen := countP_split (List.range (2 * n - 1)) (fun _ => True) (fun p => p % 2 = 0)
@@ -638,9 +638,9 @@ theorem cnt_eq (hc : Function.Injective c) (j : Fin 6) (x : Fin 3) :
       else n - D c (tri j).2.2 := by
   obtain ⟨h1, h2, h3⟩ := snake_counts hc (tri_ne j).1 (tri_ne j).2.1 (tri_ne j).2.2
   rcases tri_cover j x with rfl | rfl | rfl
-  · rw [if_pos rfl, cnt, h1]
-  · rw [if_neg (tri_ne j).1.symm, if_neg (tri_ne j).2.1, cnt, h3, dOf_tri]
-  · rw [if_neg (tri_ne j).2.2, if_pos rfl, cnt, h2, dOf_tri]
+  · rw [ite_eq_left rfl, cnt, h1]
+  · rw [ite_eq_right (tri_ne j).1.symm, ite_eq_right (tri_ne j).2.1, cnt, h3, dOf_tri]
+  · rw [ite_eq_right (tri_ne j).2.2, ite_eq_left rfl, cnt, h2, dOf_tri]
 
 theorem D_bounds (hc : Function.Injective c) (v : Fin 3) : 1 ≤ D c v ∧ 2 * D c v ≤ n := by
   fin_cases v <;> simp only [D] <;> simp

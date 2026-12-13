@@ -523,7 +523,6 @@ theorem IsRoundRobinTour.pat_inj (hd : d ≠ 0) (hT : 3 ≤ n.choose 3) {r r' : 
     | (exfalso; simp only [h1, h2] at he
        first
         | exact f1 (by simpa using he.symm)
-        | exact f1 (by simpa using he)
         | exact f3 (by rw [add_assoc] at he; simpa using he.symm)
         | exact f2 (by simpa using he.symm))
 

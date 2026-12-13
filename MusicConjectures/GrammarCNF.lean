@@ -176,7 +176,7 @@ theorem mem_lhsRules {A : S} {o : List (Symbol T S)} {r} : r ∈ lhsRules A o �
   | [] => simp [lhsRules]
   | [.terminal a] => simp [lhsRules, eq_comm]
   | [.nonterminal _] => simp [lhsRules]
-  | x :: y :: rest => simp [lhsRules, eq_comm]
+  | x :: y :: rest => simp [lhsRules]
 
 theorem mem_splitRules {o : List (Symbol T S)} {r} : r ∈ splitRules o ↔
     (∃ x y rest, (x :: y :: rest) <:+ o ∧ r = .node (x :: y :: rest) [x] (y :: rest)) ∨
@@ -623,7 +623,7 @@ theorem mem_table_iff {w : List T} :
           · rw [← List.length_pos_iff, length_sub (by omega)]; omega
           · rw [← List.length_pos_iff, length_sub (by omega)]; omega
           · rw [sub_split (k := k + 1) (by omega)]
-            congr 2 <;> omega
+            congr 2
         · rintro (⟨a, ha, -⟩ | ⟨B, C, u, v, hr, hu, hv, huv, hB, hC⟩)
           · have := congrArg List.length ha
             rw [length_sub (by omega)] at this
