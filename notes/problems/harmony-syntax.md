@@ -579,6 +579,23 @@ quarter tones, and the endings, colour chords, Lerdahl's values and metre homes 
 sevenths and borrowed chords (iv in major, the Neapolitan) in Lerdahl's distance, his Fig. 16i, l,
 m on 12 notes and the same on 19, 31 and 53. Not yet: his regional space (pp. 331–333).
 
+The metrical grid as nested cyclic groups (`MusicConjectures/MetreGrid.lean`). A metre is its
+list of groupings, innermost first (`[2, 2, 2, 2]` for four bars of 4/4, `[3, 2]` for a bar of
+6/8 in eighths); its levels are the subgroups of multiples in the pulse cycle `ZMod N`, nested
+and equally spaced (`level_antitone`, `card_level`), the beat in its bar a quotient
+(`ker_castHom`). The strength of a beat (Lerdahl and Jackendoff's column of dots, less one) is
+computed mixed-radix and equals the group picture (`le_strength_iff`, `le_strength_iff_mem`);
+it is kept by shifts of whole bars and of the cycle (`strength_add_of_dvd`,
+`strength_add_period`), and a bar inside a phrase is the product of the two grids
+(`strength_append`). Uneven bars (5/4 as 3+2, 7/4 as 2+2+3 or 4+3) mark each group start
+(`barStrength`). Hearsight's `Heard.strength` is this strength read from the bar line up
+(`hearsight_strength`), so its thresholds 1, 2, 3 are the bar, two-bar and four-bar levels. The
+arrival test of Hearsight's key path (the tonic triad after V, IV, iv or ♭VII, on a level at
+least `j`) does not depend on pitch (`arrivals_transpose`); with the threshold at the two-bar
+level it misses the cadence on the downbeat of bar 4 in vi–IV–V–I (`cadence_bar_four`; GTTM
+pp. 31–32, figure 2.19), and in vi–IV–I–V it finds an arrival for both C major and A minor
+(`arrival_not_mass`).
+
 Next directions, for Lean here and for Hearsight's sketchpads: metre and harmonic rhythm; the
 bass and inversions (fragile tonics, pedal points); modes beyond major and minor; modulation and
 emergent tonics; colour chords that ask for no resolution (blues sevenths, sus, add9, borrowed
