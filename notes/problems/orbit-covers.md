@@ -1,0 +1,123 @@
+# Orbit covers of a chord: what holds, what needed repair
+
+Sources: D. Flieder, *A theory of scales and orbit covers*, arXiv:2604.02373 (S), and
+*Mathematical principles of a generalized tonal practice*, arXiv:2609.22975 (P). The nerve of a
+covering of a scale by chords is from G. Mazzola, *The Topos of Music* (Birkhäuser, 2002), §13.2,
+doi:10.1007/978-3-0348-8141-8_13. Summaries are our own words.
+
+Number the degrees of a scale by `ZMod n` (a note clock of scale degrees). The **orbit cover** of
+a chord is the family of its translates: on 7 degrees, root-third-fifth gives the seven diatonic
+triads. Its **nerve** records which chords share a degree.
+
+## In Lean
+
+| Statement | Source | Lean | State |
+|---|---|---|---|
+| A cover is PaperLib's development of a set | S Def. 3.1 | `OrbitCover.orbitCover_eq` | proved |
+| An automorphism is a cover morphism iff an affine map sends `A` into `B` | P Thm 5.1, p. 45 | `OrbitCover.isMorphism_addEquiv_iff` | proved, for automorphisms |
+| With every homomorphism allowed (P Def. 4.2) the "only if" fails | P Thm 5.1 | `OrbitCover.isMorphism_zero`, `not_affineInto_of_isMorphism` | counterexample |
+| Five kinds of triad on 7 degrees up to translation | S Thm 3.1, p. 10 | `card_translationClasses_seven` | proved |
+| Two kinds up to affine maps | S Thm 4.1, p. 14 | `card_affineClasses_seven` | proved |
+| Faces of the two nerves: 7, 14, 7 and 7, 21, 7 | S p. 11 | `faceCount_tertian`, `faceCount_cluster` | proved |
+| The second kind is the Fano plane | S p. 11 | `cluster_eq_translate_paley` (with PaperLib's `paleySevenDiffSet`) | proved |
+| Affinely equivalent chords have isomorphic nerves | S Cor. 4.1; P Thm 4.1, p. 32 | `AffineEquiv.nerveIso` | proved, every `n` |
+| Isomorphic nerves force affinely equivalent chords | same | `nerveIso_iff_affineEquiv_seven`; `nerveIso_eight`, `not_affineEquiv_eight` | proved for triads on 7 degrees; false on 8 degrees |
+| Mode morphisms `j ↦ (m / gcd n m) j` form a category | P Def. 2.2, p. 10 | `ModeMorphism.modeHom_comp_ne` | false: 2 → 4 → 2 |
+| The pairs a region may expand to | P formula (42), p. 85 | `FunctionalExpansion.rule4_notMem_printed`, `rohrmeier_mem_repaired` | formula repaired |
+
+## One frame, and the modules that are its special cases
+
+The frame: a chord type `A` on the degrees `ZMod d`, its orbit cover, a scale `σ : ZMod d → ZMod N`
+onto a note clock, and the vocabulary of the key on the note `t` (`OrbitCover.keyChords`). The
+earlier modules stay as they are, since each computes in the form that suits its use; the bridge
+says how to read a statement about the frame in each of them.
+
+| Module | What it has | Its place in the frame | Bridge |
+|---|---|---|---|
+| `Modulation.lean` | triads two keys share, as root and quality on 12 notes | `pivotChords major12 tertian` | `card_pivotChords_twelve_eq_pivots` |
+| `Pivots.lean` | the same on the chain of fifths, shapes `{0,1,4}`, `{0,3,4}`, `{0,3,6}`, on 12, 19, 31 notes and on the chain without end | `pivotChords` with keys counted by fifths; degree order and chain order differ by the unit 4 | `card_pivotChords_twelve_eq_shared`, `…_nineteen_…`, `…_thirtyOne_…`, `tertian_eq_image_chain` |
+| `Modes.lean` | the seven modes as rotations of one scale, with their triads | a mode moves the tonic, not the cover | `orbitCover_translate`, `keyChords_relative` |
+| `KnownResults/…/ChordDuality.lean`, `NeoRiemannian.lean` | exactly one transposition between two chords of a kind | a primitive cover has `n` different chords | `card_orbitCover_of_coprime`, `translate_injective_of_coprime`, `exists_unique_translate_tertian` |
+| `KnownResults/…/ZModPeriodicSet.lean`, `GoodClocks.lean`, the canon files | a set equal to its own translate, by Fourier transform | the covers that are not primitive | `translate_eq_self_iff_dft`, `translate_eq_vadd` |
+| `KnownResults/…/IntervalVector.lean` | interval content of a set | the edges of the nerve | `isFace_pair_iff_intervalClassCount` |
+| PaperLib `nerve` | nerve of a family of sets | the nerve of the cover | `mem_nerve_iff_isFace` |
+| PaperLib Dowker theorem | two complexes of one relation have the same homology | the nerve (chords as points) and the chord complex (degrees as points, as in a Tonnetz) | `coverRel`, `mem_dowkerLeft_coverRel`, `mem_dowkerRight_coverRel`, `nerveHomologyIso` |
+| PaperLib `differenceSetDevelopment`, multipliers | development of a set in a group | the cover; affine maps of a chord onto itself | `orbitCover_eq`, `Finset.IsDifferenceSetMultiplier.affineEquiv_self` |
+| `Rohrmeier2011.lean` (`fnDegs`) | which degrees carry tonic, subdominant, dominant function | a function assignment on the cover (P Def. 5.6) | not written; that module belongs to the grammar work |
+
+PaperLib's necklaces: `ChordTypeCount.lean` proves that for `k` coprime to `n` the chord types
+number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic necklaces of weight
+`k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
+indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
+
+## Cadential sets
+
+`MusicConjectures/CadentialSets.lean` (P, Definition 5.3, p. 51; Proposition 5.4, p. 52; Example
+5.3, pp. 52–53). `IsCadential` on `keyChords`, `IsCadential.shift` (a cadential set moved to another
+key stays cadential), and a reading on the degrees that the kernel can compute
+(`isCadential_image_iff`). A major key has 5 minimal cadential sets of triads in thirds and 3 of
+chords in fourths, on 12, 19, 24 and 31 notes alike. Not done: why the counts agree (the proof is
+one computation per note clock), and P's remark that cover morphisms do not carry cadential sets.
+
+## The neutral scale between major and minor
+
+`MusicConjectures/NeutralDeformation.lean` (P, Definition 3.1, p. 15). On 24 notes the heptatonic
+neutral scale is halfway between the major scale and its parallel minor, degree by degree
+(`neutral_halfway`), each half a flat deformation; lowering only the third and seventh gives the
+fundamental scale of Arab theory. The neutral key has three minimal cadential sets of triads: the
+two triads with a 13-step fifth, each alone, and the neutral triads on the fourth and fifth degrees
+together (`minimalCadential_neutral`). Not done: P's order and quiver on deformations (§3.3.1–3.3.3).
+
+## A Tonnetz for 24 notes
+
+`MusicConjectures/HalfTonnetz.lean`. Major and minor triads on 24 notes give two tori, the neutral
+triad a strip. Asking instead for a lattice that holds the 12-note Tonnetz at double size forces
+the steps to be half a fifth and half a major third: 7 or 19, and 4 or 16 (`halves`). With the
+smallest steps the three directions are the whole tone 4, the neutral second 3 and the neutral
+third 7: one torus on all 24 notes, 72 edges, 48 triangles `{x, x+4, x+7}` and `{x, x+3, x+7}`.
+Every major and minor triad is a triangle of side two (`major_corners`, `minor_corners`), the
+neutral triad three notes in a row (`neutral_is_line`), the heptatonic neutral scale seven notes in
+a row (`neutralScale_is_row`). Not done: the same for 2k notes in general (halving the Tonnetz of
+k notes), and the chord complex of this torus through `OrbitCover.coverRel`.
+
+## The converse of the nerve theorem
+
+The faces of the nerve are the sets of chords inside a translate of `-A`
+(`OrbitCover.isFace_iff_subset`), so an isomorphism of nerves is an isomorphism of two set systems
+that both have the rotation of `ZMod n` as an automorphism. P. P. Pálfy, *Isomorphism problem for
+relational structures with a cyclic automorphism*, European J. Combin. 8 (1987), 35–43,
+doi:10.1016/S0195-6698(87)80018-5, Theorem A: every such isomorphism can be replaced by
+multiplication by a unit exactly when `gcd n (φ n) = 1` or `n = 4`. So the converse holds on 7, 19
+and 31 degrees for every chord. On 12 and 24 degrees the theorem does not decide it for chord
+covers.
+
+Computed, not proved (brute force in Python, not committed): no counterexample among chords with
+`gcd n k = 1` for `n ≤ 11`; the only counterexample for `n ≤ 11` is the one on 8 degrees.
+
+## Open here
+
+- The converse repaired: it holds on every number of degrees when the isomorphism respects
+  transposition (`affineEquiv_of_nerveIso_step`).
+- **Triads: known.** The nerve of the cover of `A` is the incidence structure of the translates of
+  `-A`, that is the bipartite graph of a 0–1 circulant matrix (a cyclic Haar graph). For sets of at
+  most three elements, isomorphic graphs force `B = c A + d`: D. Wiedemann and M. E. Zieve,
+  "Equivalence of sparse circulants: the bipartite Ádám problem", arXiv:0706.1567, Theorem 1.1
+  (p. 2; the equivalence `A = P B Q` there keeps rows and columns apart, as a nerve isomorphism
+  does). The same paper has counterexamples for every larger size, and proves sizes 4 and 5 when
+  all prime factors of `n` are large (§7, Theorem 7.2).
+  So the converse holds for triads on every number of degrees. For four notes it fails exactly when
+  8 divides the number of degrees: H. Koike and I. Kovács, "Isomorphic tetravalent cyclic Haar
+  graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1 and the Remark
+  after it (p. 2 of the arXiv version; for connected graphs, and for graph isomorphisms that may
+  exchange the two sides, which changes nothing here since `-S` is an affine image of `S`). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,
+  failures for four notes on 8, 16 and 24 and none on 12. Not in Lean: the triad theorem would be a
+  known result (`KnownResults/`); only 7 degrees is proved here (`nerveIso_iff_affineEquiv_seven`).
+- The converse on 24 notes fails for a primitive cover: `nerveIso_twentyFour`,
+  `not_affineEquiv_twentyFour` (chords of 5 notes; a search finds 9 such pairs among the 294 affine
+  classes of 5-note chords). On 12 notes a search over chords of 3 to 7 notes finds no
+  counterexample; that is computed, not proved in Lean. Chords of 7 notes on 24 were not searched.
+- Betti numbers of the two nerves on 7 degrees (one loop, eight loops) with PaperLib's
+  `AbstractSimplicialComplex.bettiNumber`.
+- The nerve of the 24 major and minor triads against the Tonnetz, through PaperLib's Dowker
+  theorem (C. H. Dowker, *Homology groups of relations*, Annals of Math. 56 (1952), 84–95,
+  doi:10.2307/1969768).
