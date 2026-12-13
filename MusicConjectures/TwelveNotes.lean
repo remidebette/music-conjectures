@@ -25,7 +25,6 @@ namespace MusicConjectures.TwelveNotes
 open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck
   MusicConjectures.TwelveNotesData Pointwise
 
-set_option maxHeartbeats 0
 
 /-- Every note is reached: `4 - 3 = 1`. -/
 theorem noteHom_surjective_12 : Function.Surjective (noteHom 12 4 3) :=

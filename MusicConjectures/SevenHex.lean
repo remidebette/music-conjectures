@@ -24,7 +24,6 @@ namespace MusicConjectures.SevenHex
 open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck
   MusicConjectures.SevenHexData Pointwise
 
-set_option maxHeartbeats 0
 
 theorem dirs_ok : dirsOK hexDirs = true := by decide +kernel
 
