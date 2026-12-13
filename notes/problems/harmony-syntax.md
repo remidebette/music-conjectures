@@ -417,8 +417,8 @@ tree representations", *Computational Linguistics* 24(4), 1998, pp. 613–632) w
 
 **What this shows and does not.** The costs are cross-validated; the choice among these ten
 contexts is not: it was made on the same 150 tunes, so 56.8% is somewhat optimistic. It is still
-the grammar's rules with nothing learned but about 900 counts, and it closes about half of the gap
-to the supervised neural parser quoted above (63%).
+the grammar's rules with nothing learned but a table of counts; the supervised neural parser
+quoted above reaches 63% of the spans, on a measure that differs from ours.
 
 ## Still to do
 
