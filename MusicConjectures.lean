@@ -64,6 +64,17 @@ import MusicConjectures.Modulation
 import MusicConjectures.Form
 import MusicConjectures.Loops
 import MusicConjectures.Pivots
+import MusicConjectures.OrbitCover
+import MusicConjectures.ModeMorphism
+import MusicConjectures.FunctionalExpansion
+import MusicConjectures.ChordVocabulary
+import MusicConjectures.OrbitCoverLibrary
+import MusicConjectures.HalfTonnetz
+import MusicConjectures.CadentialSets
+import MusicConjectures.NeutralDeformation
+import MusicConjectures.ChordTypeCount
+import MusicConjectures.CoverCategory
+import MusicConjectures.NerveBetti
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock
@@ -77,6 +88,7 @@ import MusicConjectures.GrammarCNF
 import MusicConjectures.RohrmeierRecognise
 import MusicConjectures.GrammarWeight
 import MusicConjectures.RohrmeierWeight
+import MusicConjectures.Rohrmeier2011Weight
 import MusicConjectures.GrammarViterbi
 import MusicConjectures.GrammarOptimal
 import MusicConjectures.Rohrmeier2011To2020

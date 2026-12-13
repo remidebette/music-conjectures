@@ -86,35 +86,62 @@ def schemaOf (X : Sym n) (o : List (GSym n)) : Schema :=
 /-- `log₂ m`, in thousandths of a bit, rounded. -/
 def milliBits (m : ℕ) : ℕ := (Float.log2 m.toFloat * 1000).round.toUInt64.toNat
 
+/-! ### For any grammar and any labelling of its rules
+
+The uniform grammar and the counts and fit below are the same for every grammar; the 2011 grammar
+(`Rohrmeier2011Weight.lean`) uses them too. -/
+
+section General
+variable {T S α : Type} [DecidableEq α]
+
+/-- **The uniform grammar** of a list of right sides: a rule of `X` costs `log₂` of the number of
+right sides of `X`. -/
+def uniformOf (rhs : S → List (List (Symbol T S))) (X : S) (_ : List (Symbol T S)) : ℕ :=
+  milliBits (rhs X).length
+
+mutual
+/-- The labels `lab X o` of the steps `X → o` of a tree, with repeats. -/
+def stepLabels (lab : S → List (Symbol T S) → α) : PTree T S → List α
+  | .term _ => []
+  | .node X ts => lab X (ts.map PTree.sym) :: stepLabelsAll lab ts
+/-- The labels of the steps of a list of trees. -/
+def stepLabelsAll (lab : S → List (Symbol T S) → α) : List (PTree T S) → List α
+  | [] => []
+  | t :: ts => stepLabels lab t ++ stepLabelsAll lab ts
+end
+
+/-- How often a tree uses each label of `all` (the labels it does not use left out). -/
+def labelCounts (all : List α) (lab : S → List (Symbol T S) → α) (t : PTree T S) :
+    List (α × ℕ) :=
+  all.filterMap fun s =>
+    let c := (stepLabels lab t).count s
+    if c = 0 then none else some (s, c)
+
+/-- Costs by label estimated from trees: the share of each label among all the steps, with one
+step of each of the labels `all` added (Laplace's rule), as `-log₂` in thousandths of a bit. -/
+def fitLabelCosts (all : List α) (lab : S → List (Symbol T S) → α) (ts : List (PTree T S))
+    (s : α) : ℕ :=
+  let steps := ts.flatMap (stepLabels lab)
+  milliBits (steps.length + all.length) - milliBits (steps.count s + 1)
+
+end General
+
 /-- **The uniform grammar**: a rule of `X` costs `log₂` of the number of right sides of `X`. -/
-def uniformCost (X : Sym n) (_ : List (GSym n)) : ℕ := milliBits (rhs g X).length
+def uniformCost (X : Sym n) (o : List (GSym n)) : ℕ := uniformOf (rhs g) X o
 
 /-- **Costs by schema**, the same in every key. -/
 def schemaCost (w : Schema → ℕ) (X : Sym n) (o : List (GSym n)) : ℕ := w (schemaOf g X o)
 
-mutual
 /-- The schemas of the steps of a tree, with repeats. -/
-def schemas : PTree n → List Schema
-  | .term _ => []
-  | .node X ts => schemaOf g X (ts.map PTree.sym) :: schemasAll ts
-/-- The schemas of the steps of a list of trees. -/
-def schemasAll : List (PTree n) → List Schema
-  | [] => []
-  | t :: ts => schemas t ++ schemasAll ts
-end
+def schemas (t : PTree n) : List Schema := stepLabels (schemaOf g) t
 
 /-- How often a tree uses each schema. -/
-def schemaCounts (t : PTree n) : List (Schema × ℕ) :=
-  allSchemas.filterMap fun s =>
-    let c := (schemas g t).count s
-    if c = 0 then none else some (s, c)
+def schemaCounts (t : PTree n) : List (Schema × ℕ) := labelCounts allSchemas (schemaOf g) t
 
 /-- Costs by schema estimated from trees: the share of each schema among all the steps, with one
 step of each schema added (Laplace's rule), as `-log₂` in thousandths of a bit. It counts schemas
 over all symbols together, a simplification of the per-symbol distributions of Harasim et al. -/
-def fitCosts (ts : List (PTree n)) (s : Schema) : ℕ :=
-  let all := ts.flatMap (schemas g)
-  milliBits (all.length + allSchemas.length) - milliBits (all.count s + 1)
+def fitCosts (ts : List (PTree n)) (s : Schema) : ℕ := fitLabelCosts allSchemas (schemaOf g) ts s
 
 /-- The schema cost is the cost of a weighted grammar, in the sense of `GrammarWeight.lean`. -/
 theorem cost_schemaCost [NeZero n] (w : Schema → ℕ) (k : Key n) (t : PTree n)

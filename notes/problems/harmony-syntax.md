@@ -160,6 +160,40 @@ too few to fit costs; the point is the machinery. Learning them needs a corpus o
 Harmony Treebank (Harasim, Finkensiep, Ericson, O'Donnell and Rohrmeier, ISMIR 2020) holds such
 analyses; only schema counts drawn from it, not its pieces, would go into this repository.
 
+## Costs for the 2011 grammar (`Rohrmeier2011Weight.lean`)
+
+The same machinery for Rohrmeier's 2011 grammar. `Schema` lists his rules (1)–(18) and (20)–(28)
+by number ((19) only defines `D(X)`), with the surface rule and a catch-all `other`; `schemaOf` reads
+the schema off a rule from its shape, telling (17), an applied dominant, from (18), the diatonic
+fifth, by `dominants` (the `V` of a major key is both; (17) is taken). It is proved that no rule of
+the grammar is `other`, on every note clock (`schemaOf_ne_other`). The uniform grammar, the schema
+counts and the fit are now written once for any grammar in `RohrmeierWeight.lean` (`uniformOf`,
+`stepLabels`, `labelCounts`, `fitLabelCosts`) and used by both. `cheapest2011` certifies the tree of
+`bestCertified` for a piece in a key, for any costs.
+
+`scripts/Rohrmeier2011WeightDemo.lean`, on 12 notes, as for 2020 (fitted costs leave out the figure,
+and for Fig. 4 both its analyses, which have the same chords). The certificate check passes on all
+twelve runs, each in under 5 seconds in the interpreter (51 · 12 symbols, ternary rule (21)
+included):
+
+| Figure | one per rule | uniform grammar | schema costs from the other figures |
+|---|---|---|---|
+| 2 | other (14 < 16) | other | other |
+| 4, analysis 1 | other (16 < 17) | other | other |
+| 4, analysis 2 | other (16 < 25) | other | other |
+| 5 | other (27 < 31) | other | other |
+
+None of his 2011 trees is the cheapest under any of the three costs. The cheapest trees lean on the
+scale-degree level: in Fig. 4 the whole chain of fifths hangs from `t → i` as (18) steps (one of
+them a (17) under the fitted costs), so the regions (`TR → DR t`, `DR → d`) and the modulation of
+his second analysis are never paid for; in Fig. 5 the opening `C` becomes a diatonic fifth (18) or
+an applied dominant (17) of `IV`, not a tonic region of its own. Every one of his steps has a
+schema (the demo checks it on the four trees too). Two limits: the chart's index only takes right
+sides of one chord or of one to three symbols, so it never uses rule (28) (a repeated chord, whose
+right sides hold two chords or a chord and a symbol; none of the figures repeats one; the
+certificate still covers it, since the check runs over every rule); and four trees are far too few
+to fit thirty schema costs.
+
 ## Against the Jazz Harmony Treebank (`scripts/TreebankEval.lean`)
 
 The treebank (Harasim, Finkensiep, Ericson, O'Donnell and Rohrmeier, ISMIR 2020; CC BY-NC-SA 4.0)
@@ -181,6 +215,11 @@ with the tune's key:
 | uniform grammar | 38.5% |
 | schema costs over all symbols, fitted on the training folds | 46.3% |
 | schema costs per class of symbol (degree and mode), fitted likewise | 47.0% |
+
+Each tree scored is proved the cheapest: the test trees come from `bestCertified`, whose certificate
+check passed on every tune that is in the language, under all four costs, and the figures above are
+unchanged from the uncertified run. The training trees (cheapest within the experts' brackets) are
+not certified: the certificate has no bracket-restricted form yet.
 
 Training uses, for each training tune that fits the experts' brackets, the cheapest such tree under
 the uniform grammar, and counts its schemas. For comparison only (other data, other test set):
@@ -226,6 +265,18 @@ chord, joined by a borrowing node.
   makes any tonic reachable where the minor third generates the note clock.
 - `scripts/Rohrmeier2011To2020Demo.lean` prints each 2011 figure, its translation, whether it is a
   valid 2020 tree and which steps have no counterpart (evidence; the theorems are above).
+
+## A correction to the 2011 module: rule (23) in minor
+
+Until this change `Rohrmeier2011.rhs` wrote the `VII` of rule (23), `d → V | VII`, in a minor key
+as the seventh degree of that key, which in this module is its `♭VII`: the same chord as the
+dominant parallel of rule (25), and not a leading-tone chord. It is now the seventh degree of the
+parallel major (the leading-tone chord, as `VII/X` already was in rule (17)); `d → ♭VII` in minor
+is reached only through `d → dp` (14), as in the paper. The paper writes `VII` in both rules
+without saying which; this reading is the one under which they differ. The figures and every
+theorem still hold; `not_okStep_leadingTone_minor` adds the new step to the list of 2011 steps with
+no 2020 counterpart. Our kinds write the leading-tone chord as half-diminished or as a diminished
+triad, not as a diminished seventh: a limit of `Kind.admits`, left as it is.
 
 ## Steedman's 1984 blues grammar (`MusicConjectures/Steedman1984.lean`)
 
@@ -280,6 +331,10 @@ between specifications, footnote 3's exception and the error correction.
   sequences without their last chord are accepted too; reversed, they are rejected.
 
 ## Still to do
+
+- Costs for the 2011 grammar that make his figures the cheapest trees: per-symbol schema costs, or
+  a prior that charges the scale-degree shortcuts (18) more than the functional regions; a corpus
+  of 2011-style trees to fit them.
 
 - The other direction: does every 2020 piece have a 2011 tree (tritone substitution, backdoor,
   diminished preparations)? The recogniser accepts almost anything for 2011, so a separating
