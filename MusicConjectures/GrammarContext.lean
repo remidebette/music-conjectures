@@ -1,4 +1,6 @@
-import MusicConjectures.GrammarWeight
+module
+
+public import MusicConjectures.GrammarWeight
 
 /-!
 # Costs that depend on where a symbol sits in the tree
@@ -20,6 +22,8 @@ Such costs are still the costs of a context-free grammar: the grammar on pairs (
   tree of the grammar under the context-dependent costs.** So the chart and the certificate of
   `GrammarViterbi.lean` and `GrammarOptimal.lean` apply unchanged.
 -/
+
+@[expose] public section
 
 namespace GrammarTree
 

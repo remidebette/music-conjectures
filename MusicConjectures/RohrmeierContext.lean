@@ -1,7 +1,9 @@
-import MusicConjectures.GrammarContext
-import MusicConjectures.GrammarOptimal
-import MusicConjectures.RohrmeierWeight
-import MusicConjectures.RohrmeierExtension
+module
+
+public import MusicConjectures.GrammarContext
+public import MusicConjectures.GrammarOptimal
+public import MusicConjectures.RohrmeierWeight
+public import MusicConjectures.RohrmeierExtension
 
 /-!
 # Rohrmeier's 2020 grammar with costs that depend on the rule above
@@ -20,6 +22,8 @@ This is our choice of context, made by measuring several against the Jazz Harmon
   contexts, its contexts erased, is a tree of the grammar (2020 or extended) for the chords, and no
   tree of the grammar for those chords has a smaller context-dependent cost.
 -/
+
+@[expose] public section
 
 namespace RohrmeierContext
 
