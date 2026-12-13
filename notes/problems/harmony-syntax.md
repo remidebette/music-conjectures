@@ -383,6 +383,43 @@ induction of harmonic syntax for jazz", *TISMIR* 8(1), 2025, pp. 165–178, Tabl
 differ from ours.
 
 
+## Costs that depend on the rule above (`GrammarContext.lean`, `RohrmeierContext.lean`)
+
+A cost per rule cannot tell two trees that use the same rules the same number of times: whether a
+repeated chord groups to the left or to the right, or whether a preparation hangs on the head of a
+prolongation or under another preparation. So the cost of a step is made to depend also on the
+**context** of the symbol expanded: the top of the tree, or its place in the rule above (left
+part, right part, only symbol of a substitution) together with whether that rule is a
+prolongation; seven contexts. This is parent annotation (M. Johnson, "PCFG models of linguistic
+tree representations", *Computational Linguistics* 24(4), 1998, pp. 613–632) written for costs.
+
+- **Proved, any grammar** (`GrammarContext.lean`): such costs are the costs of the grammar on
+  pairs (symbol, context), whose trees are the trees of the grammar with the contexts written in
+  (`lift`, `erase`, `lift_erase`, `valid_lift`, `valid_erase`, `cost_lift`); a cheapest tree of
+  that grammar, contexts erased, is a cheapest tree under the context-dependent costs
+  (`ccost_erase_le`). The chart and the certificate apply unchanged.
+- **Proved, 2020 grammar and its extension** (`RohrmeierContext.cheapestContext`): the tree
+  `bestCertified` returns, contexts erased, is a tree of the grammar for the chords and no tree
+  of the grammar has a smaller context-dependent cost.
+- **Measured** (`scripts/TreebankContext.lean`; extended grammar, keys from the heads, five folds,
+  each tree certified): the cost of a step fitted by (rule kind, class of symbol) within each
+  context, smoothed towards the share over all contexts. **2198 of 3867 spans right, 56.8%**,
+  against 47.4% for schema costs and 45.1% for schema costs per class without contexts; 149 of
+  150 tunes parsed.
+- **How the context was chosen** (`scripts/jht_explore.py`, a quick test bench reading the rules
+  from `scripts/GrammarDump.lean`; not certified; it gives 48.0% where the certified run gives
+  47.4%, ties being broken differently): rule kind alone 48.0%; with class 44.2%; rule kind by
+  position 47.6%, by kind of the rule above 46.9%, by both 51.7%, by position and prolongation
+  above 51.9%; rule kind and class by position 47.3%, by position and kind of the rule above
+  56.5%, **by position and prolongation above 57.3%**. The class of the symbol hurts alone and
+  helps most once the context is known. Changing the smoothing (1, 5 or 20 steps' worth) or
+  choosing the training trees again under the fitted costs changes nothing of note.
+
+**What this shows and does not.** The costs are cross-validated; the choice among these ten
+contexts is not: it was made on the same 150 tunes, so 56.8% is somewhat optimistic. It is still
+the grammar's rules with nothing learned but about 900 counts, and it closes about half of the gap
+to the supervised neural parser quoted above (63%).
+
 ## Still to do
 
 - Costs for the 2011 grammar that make his figures the cheapest trees: per-symbol schema costs, or
@@ -408,9 +445,10 @@ differ from ours.
   (`halfCadence_separates`).
 - The three treebank analyses outside the extended grammar; and whether the added rules hold on
   analyses not used to choose them.
-- Costs on combinations of rules (as the learned patterns of Z. Ren, M. Bowers, X. Guan and M.
-  Rohrmeier, "Library learning with e-graphs on jazz harmony", arXiv:2605.04622, 2026), since
-  adding rules does not move the accuracy.
+- Past 57%: costs on larger combinations of rules (as the learned patterns of Z. Ren, M. Bowers,
+  X. Guan and M. Rohrmeier, "Library learning with e-graphs on jazz harmony", arXiv:2605.04622,
+  2026); a choice of context made on tunes other than those it is scored on; the same contexts
+  for the 2011 grammar.
 - Granroth-Wilding and Steedman's categorial grammar in the same frame (Steedman 1984 and
   HarmTrace are done).
 - HarmTrace's preferences as costs (Specs. 4–11 before 16–17), so that the cheapest tree is the
