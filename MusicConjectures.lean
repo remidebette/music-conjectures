@@ -80,6 +80,7 @@ import MusicConjectures.TriadHalf
 import MusicConjectures.TriadOneThree
 import MusicConjectures.TriadRigidity
 import MusicConjectures.TriadTheorem
+import MusicConjectures.TriadThird
 import MusicConjectures.SyntaxDCFL
 import MusicConjectures.Pile
 import MusicConjectures.ProgressionClock

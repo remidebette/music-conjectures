@@ -27,8 +27,8 @@ So:
   theorem on `n` degrees, `n` prime to 6.**
 
 The family 4 is in `TriadHalf`, which extends the theorem to every number of degrees not
-divisible by 3. Open on this route: the family 9 (`notes/problems/orbit-covers.md`), hence the
-numbers of degrees divisible by 3, 12 included.
+divisible by 3. The family 9 is in `TriadThird`, which proves the theorem on every number of
+degrees, 12 included.
 -/
 
 open Finset
