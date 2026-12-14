@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Paths.FairClock
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.Cayley
+public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Cayley
 public import Mathlib.Data.Nat.Notation
@@ -40,12 +41,15 @@ and connected exactly when its three reflections generate the dihedral group
 `DihedralGroup 12`): vertex-transitive (`vertexTransitive_plr`), and since the graph is
 Hamiltonian, the three reflections generate the dihedral group of order 24 (`closure_plr`).
 
-Not covered here: triad graphs where no two moves differ by a unit (the first connected one is on
-30 notes, offsets 0, 2, 5, found by `scripts/bicirculant_cycles.py`). Those are cubic Cayley
-graphs of dihedral groups, Hamiltonian by B. Alspach and C.-Q. Zhang (Ars Combin. 28 (1989),
-Theorem 3.1 p. 105).
+When no two moves differ by a unit (the first connected one is on 30 notes, offsets 0, 2, 5,
+found by `scripts/bicirculant_cycles.py`), every connected triad graph (`2 ≤ n`) is still
+Hamiltonian by Theorem 3.1 of B. Alspach and C.-Q. Zhang (*Ars Combin.* 28 (1989), 101–108,
+p. 105), formalized in `KnownResults.Combinatorics.Graph.DihedralHamiltonian` and bridged here as
+`triad_isHamiltonian_of_closure`, `triad_isHamiltonian_of_connected`, and the 30-note theorem
+`triad_thirty_isHamiltonian`.
 
-Ours (no source): the statement in Lean and the proof (the ring is the snake's).
+Ours (no source): the unit-difference Hamiltonian cycles (`triad_isHamiltonian`) and the bridge
+from Alspach–Zhang (`triad_isHamiltonian_of_connected`, `triad_thirty_isHamiltonian`).
 -/
 
 @[expose] public section
@@ -178,6 +182,58 @@ theorem vertexTransitive_plr (x y : ZMod 12 × Bool) :
 connected (it is Hamiltonian, `plr_isHamiltonian`). -/
 theorem closure_plr : Subgroup.closure ({sr 0, sr 4, sr 9} : Set (DihedralGroup 12)) = ⊤ :=
   (Cayley.connected_iff_of_iso plrIso).mp plr_isHamiltonian.connected
+
+/-- **Every triad graph (`2 ≤ n`) whose three reflections generate `DihedralGroup n` is
+Hamiltonian**, by Theorem 3.1 of Alspach and Zhang (1989). -/
+theorem triad_isHamiltonian_of_closure (hn : 2 ≤ n) (c : Fin 3 → ZMod n)
+    (hgen : Subgroup.closure (triadGens c) = ⊤) : (triad c).IsHamiltonian := by
+  have hgens : triadGens c = {sr (c 0), sr (c 1), sr (c 2)} := by
+    ext g
+    simp [triadGens, Fin.exists_fin_succ, eq_comm]
+  have hH : (mulCayley (triadGens c)).IsHamiltonian :=
+    hgens.symm ▸ DihedralGroup.isHamiltonian_mulCayley_three_reflections hn c (hgens ▸ hgen)
+  obtain ⟨u, p, hp⟩ := hH (by rw [DihedralGroup.card]; omega)
+  exact (hp.map (f := (triadIso c).symm.toHom) (triadIso c).symm.bijective).isHamiltonian
+
+/-- **Every connected triad graph (`2 ≤ n`) is Hamiltonian**, by Theorem 3.1 of Alspach and
+Zhang (1989). -/
+theorem triad_isHamiltonian_of_connected (hn : 2 ≤ n) (c : Fin 3 → ZMod n)
+    (hconn : (triad c).Connected) : (triad c).IsHamiltonian :=
+  triad_isHamiltonian_of_closure hn c ((connected_triad_iff c).mp hconn)
+
+/-- **The 30-note non-unit triad graph (offsets `0, 2, 5`) is Hamiltonian**: the reflections
+`sr 0`, `sr 2`, `sr 5` generate `DihedralGroup 30` (since `5 - 2 - 2 = 1`), so Alspach–Zhang
+gives a Hamiltonian cycle even though no two offsets differ by a unit of `ZMod 30`. -/
+theorem triad_thirty_isHamiltonian : (FairClock.triad (n := 30) ![0, 2, 5]).IsHamiltonian := by
+  refine triad_isHamiltonian_of_closure (by omega) ![0, 2, 5] ?_
+  rw [eq_top_iff]
+  intro g _
+  have h0 : sr (0 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) :=
+    Subgroup.subset_closure ⟨0, rfl⟩
+  have h2 : sr (2 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) :=
+    Subgroup.subset_closure ⟨1, rfl⟩
+  have h5 : sr (5 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) :=
+    Subgroup.subset_closure ⟨2, rfl⟩
+  have hr2 : r (2 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
+    simpa using Subgroup.mul_mem _ h0 h2
+  have hr5 : r (5 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
+    simpa using Subgroup.mul_mem _ h0 h5
+  have hr1 : r (1 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
+    have hpow : r (5 : ZMod 30) * (r (2 : ZMod 30))⁻¹ * (r (2 : ZMod 30))⁻¹ = r (1 : ZMod 30) := by
+      simp [r.injEq]; ring
+    rw [← hpow]
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hr5 (Subgroup.inv_mem _ hr2))
+      (Subgroup.inv_mem _ hr2)
+  have hr_all : ∀ k : ZMod 30, r k ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
+    intro k
+    have hk : (r (1 : ZMod 30)) ^ k.val = r k := by simp [r_pow]
+    rw [← hk]
+    exact Subgroup.pow_mem _ hr1 k.val
+  rcases g with k | k
+  · exact hr_all k
+  · have hsr : r (-k) * sr (0 : ZMod 30) = sr k := by simp
+    rw [← hsr]
+    exact Subgroup.mul_mem _ (hr_all (-k)) h0
 
 end Dihedral
 
