@@ -1,6 +1,10 @@
-import MusicConjectures.Paths.BackbiteTriads
-import MusicConjectures.Paths.BackbiteNotes
-import MusicConjectures.Paths.HamCycles
+module
+
+public import MusicConjectures.Paths.BackbiteTriads
+public import MusicConjectures.Paths.BackbiteNotes
+public import MusicConjectures.Paths.HamCycles
+import all Mathlib.Data.List.Defs
+import all Mathlib.Data.List.Sort
 
 /-!
 # The Hamiltonian cycles of the triads under P, L, R and of the notes by thirds
@@ -33,6 +37,8 @@ Mathlib only (a search the kernel runs, proved complete):
 (`NeoRiemannian.card_isHamiltonianCycle_plrGraph`). Here it comes out of the backbite certificate.
 Ours: the count 126 for the notes by thirds, the Lean statements and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteCycles
 

@@ -1,125 +1,127 @@
-import Mathlib.Data.ZMod.Basic
-import MusicConjectures.Regions.FundamentalDomains
-import MusicConjectures.Regions.NoteGrid
-import MusicConjectures.Regions.DomainConverse
-import MusicConjectures.Regions.FoldedGraph
-import MusicConjectures.Regions.FoldedMatrixTree
-import MusicConjectures.Regions.FoldedSerre
-import MusicConjectures.Regions.GridSwaps
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends
-import MusicConjectures.Regions.LevelCheck
-import MusicConjectures.Regions.MultigraphBridge
-import MusicConjectures.Regions.PadsAndTriads
-import MusicConjectures.Regions.PeriodicGraphs
-import MusicConjectures.Regions.Swap
-import MusicConjectures.Chords.Sandpile
-import KnownResults.Quiver.TreeOfReps
-import MusicConjectures.Regions.SevenHex
-import MusicConjectures.Regions.SevenNotes
-import MusicConjectures.Regions.StepsOneTwo
-import MusicConjectures.Regions.StepsOneTwoGrid
-import MusicConjectures.Regions.StepsOneTwoTrib
-import MusicConjectures.Regions.StepsOneTwoTransfer
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
-import MusicConjectures.Regions.TwelveNotes
-import MusicConjectures.Regions.WeightedCount
-import MusicConjectures.Paths.Backbite
-import MusicConjectures.Paths.Cayley
-import MusicConjectures.Paths.NoteGraphs
-import MusicConjectures.Paths.BackbiteNotes
-import MusicConjectures.Paths.BackbiteStuck
-import MusicConjectures.Paths.BackbiteTriads
-import MusicConjectures.Paths.BackbiteKeys
-import MusicConjectures.Paths.HamCycles
-import MusicConjectures.Paths.BackbiteCycles
-import MusicConjectures.Paths.HexTours
-import MusicConjectures.Paths.TriadCycles
-import MusicConjectures.Paths.FairTriads
-import MusicConjectures.Paths.FairClock
-import MusicConjectures.Paths.FairMoves
-import MusicConjectures.Paths.FairCayley
-import MusicConjectures.Paths.FairCayleyPaths
-import MusicConjectures.Paths.FairCayleyAverage
-import MusicConjectures.Paths.GreedyBaseBridge
-import MusicConjectures.Paths.FairDihedralPaths
-import MusicConjectures.Paths.FairDihedralMix
-import MusicConjectures.Paths.FairDihedral
-import MusicConjectures.Paths.FairDihedralMoves
-import MusicConjectures.VoiceLeading.VoiceTours
-import MusicConjectures.VoiceLeading.VoiceToursData
-import MusicConjectures.VoiceLeading.VoiceToursTwelve
-import MusicConjectures.VoiceLeading.VoiceToursTwelveFive
-import MusicConjectures.VoiceLeading.VoiceToursTokens
-import MusicConjectures.VoiceLeading.VoiceTurns
-import MusicConjectures.Chords.FlipDistance
-import MusicConjectures.Grammar.HarmonySyntax
-import MusicConjectures.Harmony.HarmonyBase
-import MusicConjectures.Harmony.Progression
-import MusicConjectures.Harmony.Modes
-import MusicConjectures.Metre.Metre
-import MusicConjectures.Harmony.Bass
-import MusicConjectures.Harmony.Colour
-import MusicConjectures.Harmony.Modulation
-import MusicConjectures.Metre.Form
-import MusicConjectures.Harmony.Loops
-import MusicConjectures.Harmony.Pivots
-import MusicConjectures.Chords.OrbitCover
-import MusicConjectures.Harmony.ModeMorphism
-import MusicConjectures.Grammar.FunctionalExpansion
-import MusicConjectures.Harmony.ChordVocabulary
-import MusicConjectures.Chords.OrbitCoverLibrary
-import MusicConjectures.Microtonal.HalfTonnetz
-import MusicConjectures.Harmony.CadentialSets
-import MusicConjectures.Microtonal.NeutralDeformation
-import MusicConjectures.Chords.ChordTypeCount
-import MusicConjectures.Chords.CoverCategory
-import MusicConjectures.Chords.NerveBetti
-import MusicConjectures.Chords.TriadEquallySpaced
-import MusicConjectures.Chords.TriadHalf
-import MusicConjectures.Chords.TriadOneThree
-import MusicConjectures.Chords.TriadRigidity
-import MusicConjectures.Chords.TriadTheorem
-import MusicConjectures.Chords.TriadThird
-import MusicConjectures.Grammar.SyntaxDCFL
-import MusicConjectures.Harmony.Pile
-import MusicConjectures.Harmony.ProgressionClock
-import MusicConjectures.Harmony.ProgressionTwelve
-import MusicConjectures.Grammar.RohrmeierGrammar
-import MusicConjectures.Grammar.Rohrmeier2011
-import MusicConjectures.Grammar.GrammarTree
-import MusicConjectures.Grammar.GrammarParse
-import MusicConjectures.Grammar.RohrmeierParse
-import MusicConjectures.Grammar.GrammarCNF
-import MusicConjectures.Grammar.RohrmeierRecognise
-import MusicConjectures.Grammar.GrammarWeight
-import MusicConjectures.Grammar.RohrmeierWeight
-import MusicConjectures.Grammar.Rohrmeier2011Weight
-import MusicConjectures.Grammar.GrammarViterbi
-import MusicConjectures.Grammar.GrammarOptimal
-import MusicConjectures.Grammar.RohrmeierExtension
-import MusicConjectures.Grammar.GrammarContext
-import MusicConjectures.Grammar.RohrmeierContext
-import MusicConjectures.Grammar.Rohrmeier2011To2020
-import MusicConjectures.Grammar.Steedman1984
-import MusicConjectures.Grammar.HarmTrace
-import MusicConjectures.Harmony.HarmonyClock
-import MusicConjectures.Metre.FormClock
-import MusicConjectures.Harmony.EndingsByOrder
-import MusicConjectures.Harmony.LerdahlClock
-import MusicConjectures.Grammar.GreedyParse
-import MusicConjectures.Harmony.LoopRotation
-import MusicConjectures.Harmony.ClockByOrder
-import MusicConjectures.Harmony.LerdahlMore
-import MusicConjectures.Grammar.Ambiguity
-import MusicConjectures.Harmony.JazzClock
-import MusicConjectures.Harmony.GollinClock
-import MusicConjectures.Harmony.JazzRules
-import MusicConjectures.Microtonal.NeutralThird
-import MusicConjectures.Harmony.LerdahlRegions
-import MusicConjectures.Metre.MetreByOrder
-import MusicConjectures.Metre.MetreGrid
-import MusicConjectures.Metre.FormByOrder
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import MusicConjectures.Regions.FundamentalDomains
+public import MusicConjectures.Regions.NoteGrid
+public import MusicConjectures.Regions.DomainConverse
+public import MusicConjectures.Regions.FoldedGraph
+public import MusicConjectures.Regions.FoldedMatrixTree
+public import MusicConjectures.Regions.FoldedSerre
+public import MusicConjectures.Regions.GridSwaps
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+public import MusicConjectures.Regions.LevelCheck
+public import MusicConjectures.Regions.MultigraphBridge
+public import MusicConjectures.Regions.PadsAndTriads
+public import MusicConjectures.Regions.PeriodicGraphs
+public import MusicConjectures.Regions.Swap
+public import MusicConjectures.Chords.Sandpile
+public import KnownResults.Quiver.TreeOfReps
+public import MusicConjectures.Regions.SevenHex
+public import MusicConjectures.Regions.SevenNotes
+public import MusicConjectures.Regions.StepsOneTwo
+public import MusicConjectures.Regions.StepsOneTwoGrid
+public import MusicConjectures.Regions.StepsOneTwoTrib
+public import MusicConjectures.Regions.StepsOneTwoTransfer
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
+public import MusicConjectures.Regions.TwelveNotes
+public import MusicConjectures.Regions.WeightedCount
+public import MusicConjectures.Paths.Backbite
+public import MusicConjectures.Paths.Cayley
+public import MusicConjectures.Paths.NoteGraphs
+public import MusicConjectures.Paths.BackbiteNotes
+public import MusicConjectures.Paths.BackbiteStuck
+public import MusicConjectures.Paths.BackbiteTriads
+public import MusicConjectures.Paths.BackbiteKeys
+public import MusicConjectures.Paths.HamCycles
+public import MusicConjectures.Paths.BackbiteCycles
+public import MusicConjectures.Paths.HexTours
+public import MusicConjectures.Paths.TriadCycles
+public import MusicConjectures.Paths.FairTriads
+public import MusicConjectures.Paths.FairClock
+public import MusicConjectures.Paths.FairMoves
+public import MusicConjectures.Paths.FairCayley
+public import MusicConjectures.Paths.FairCayleyPaths
+public import MusicConjectures.Paths.FairCayleyAverage
+public import MusicConjectures.Paths.GreedyBaseBridge
+public import MusicConjectures.Paths.FairDihedralPaths
+public import MusicConjectures.Paths.FairDihedralMix
+public import MusicConjectures.Paths.FairDihedral
+public import MusicConjectures.Paths.FairDihedralMoves
+public import MusicConjectures.VoiceLeading.VoiceTours
+public import MusicConjectures.VoiceLeading.VoiceToursData
+public import MusicConjectures.VoiceLeading.VoiceToursTwelve
+public import MusicConjectures.VoiceLeading.VoiceToursTwelveFive
+public import MusicConjectures.VoiceLeading.VoiceToursTokens
+public import MusicConjectures.VoiceLeading.VoiceTurns
+public import MusicConjectures.Chords.FlipDistance
+public import MusicConjectures.Grammar.HarmonySyntax
+public import MusicConjectures.Harmony.HarmonyBase
+public import MusicConjectures.Harmony.Progression
+public import MusicConjectures.Harmony.Modes
+public import MusicConjectures.Metre.Metre
+public import MusicConjectures.Harmony.Bass
+public import MusicConjectures.Harmony.Colour
+public import MusicConjectures.Harmony.Modulation
+public import MusicConjectures.Metre.Form
+public import MusicConjectures.Harmony.Loops
+public import MusicConjectures.Harmony.Pivots
+public import MusicConjectures.Chords.OrbitCover
+public import MusicConjectures.Harmony.ModeMorphism
+public import MusicConjectures.Grammar.FunctionalExpansion
+public import MusicConjectures.Harmony.ChordVocabulary
+public import MusicConjectures.Chords.OrbitCoverLibrary
+public import MusicConjectures.Microtonal.HalfTonnetz
+public import MusicConjectures.Harmony.CadentialSets
+public import MusicConjectures.Microtonal.NeutralDeformation
+public import MusicConjectures.Chords.ChordTypeCount
+public import MusicConjectures.Chords.CoverCategory
+public import MusicConjectures.Chords.NerveBetti
+public import MusicConjectures.Chords.TriadEquallySpaced
+public import MusicConjectures.Chords.TriadHalf
+public import MusicConjectures.Chords.TriadOneThree
+public import MusicConjectures.Chords.TriadRigidity
+public import MusicConjectures.Chords.TriadTheorem
+public import MusicConjectures.Chords.TriadThird
+public import MusicConjectures.Grammar.SyntaxDCFL
+public import MusicConjectures.Harmony.Pile
+public import MusicConjectures.Harmony.ProgressionClock
+public import MusicConjectures.Harmony.ProgressionTwelve
+public import MusicConjectures.Grammar.RohrmeierGrammar
+public import MusicConjectures.Grammar.Rohrmeier2011
+public import MusicConjectures.Grammar.GrammarTree
+public import MusicConjectures.Grammar.GrammarParse
+public import MusicConjectures.Grammar.RohrmeierParse
+public import MusicConjectures.Grammar.GrammarCNF
+public import MusicConjectures.Grammar.RohrmeierRecognise
+public import MusicConjectures.Grammar.GrammarWeight
+public import MusicConjectures.Grammar.RohrmeierWeight
+public import MusicConjectures.Grammar.Rohrmeier2011Weight
+public import MusicConjectures.Grammar.GrammarViterbi
+public import MusicConjectures.Grammar.GrammarOptimal
+public import MusicConjectures.Grammar.RohrmeierExtension
+public import MusicConjectures.Grammar.GrammarContext
+public import MusicConjectures.Grammar.RohrmeierContext
+public import MusicConjectures.Grammar.Rohrmeier2011To2020
+public import MusicConjectures.Grammar.Steedman1984
+public import MusicConjectures.Grammar.HarmTrace
+public import MusicConjectures.Harmony.HarmonyClock
+public import MusicConjectures.Metre.FormClock
+public import MusicConjectures.Harmony.EndingsByOrder
+public import MusicConjectures.Harmony.LerdahlClock
+public import MusicConjectures.Grammar.GreedyParse
+public import MusicConjectures.Harmony.LoopRotation
+public import MusicConjectures.Harmony.ClockByOrder
+public import MusicConjectures.Harmony.LerdahlMore
+public import MusicConjectures.Grammar.Ambiguity
+public import MusicConjectures.Harmony.JazzClock
+public import MusicConjectures.Harmony.GollinClock
+public import MusicConjectures.Harmony.JazzRules
+public import MusicConjectures.Microtonal.NeutralThird
+public import MusicConjectures.Harmony.LerdahlRegions
+public import MusicConjectures.Metre.MetreByOrder
+public import MusicConjectures.Metre.MetreGrid
+public import MusicConjectures.Metre.FormByOrder
 
 /-!
 # MusicConjectures
@@ -137,3 +139,5 @@ targets: the count of 3487 regions on hexagonal pads (`MusicConjectures.TwelveHe
 on the hexagonal pads (`MusicConjectures.BackbiteHex`, `lake build BackbiteHex`: about 4 minutes
 and 21 GB with its three check modules side by side).
 -/
+
+@[expose] public section

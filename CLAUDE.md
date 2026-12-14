@@ -34,10 +34,12 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 - **Modules.** A Lean file starts with `module`, imports with `public import`, and opens
   `@[expose] public section` after its module docstring (as Mathlib does): then a change to a
   proof, or to anything `private`, rebuilds only that file. A proof that must unfold a definition
-  that TauCeti or PaperLib do not expose adds `import all` of the module that defines it. The
-  files that still fail that way, and the files importing them, stay plain files for now (no
-  `module` line); `MusicConjectures.lean` and `KnownResults.lean` are among them. Generated data
-  modules get the same header from their scripts.
+  that TauCeti, PaperLib or Mathlib do not expose adds `import all` of the module that defines
+  it. `import all` reaches only private scope: an exposed definition, or a term-mode `rfl`, that
+  unfolds such a definition fails even with it, so that definition goes in a `public section`
+  without `@[expose]` and the proof becomes `by rfl` (`Regions/FoldedSerre.lean`). Every file is
+  a module; generated data modules get the same header from their scripts. CI builds with
+  `--wfail`: a new warning fails it.
 - **Hearsight imports some modules.** README, "Used by Hearsight", lists them with the
   declarations Hearsight's bridge relies on. A change that renames, moves or hides one says so in
   its pull request, and the list is updated in the same change.

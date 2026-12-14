@@ -1,6 +1,9 @@
-import KnownResults.Combinatorics.Graph.LeafExchange.Lovasz
-import KnownResults.Combinatorics.Graph.LeafExchange.TreeLike
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
+module
+
+public import KnownResults.Combinatorics.Graph.LeafExchange.Lovasz
+public import KnownResults.Combinatorics.Graph.LeafExchange.TreeLike
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
+import all TauCeti.Combinatorics.Graph.Connectivity.CutVertex
 
 /-!
 # Broersma and Li's theorem for Mathlib's multigraphs
@@ -41,6 +44,8 @@ Libraries used, statements read: Mathlib's `Graph` (`Graph.induce`, `Graph.delet
 `Graph.IsCutVertex`).
 -/
 
+@[expose] public section
+
 open scoped Graph
 open MusicConjectures.LeafExchange
 
@@ -79,8 +84,8 @@ theorem SepFreeIn.reachable_endsOf {A S : Set V(G)} (h : SepFreeIn G.endsOf A S)
   set I := (G.induce (Subtype.val '' A)).deleteVerts (Subtype.val '' S) with hI
   have hV : ∀ z : V(G), (z : α) ∈ V(I) ↔ z ∈ A ∧ z ∉ S := by
     intro z
-    show (z : α) ∈ Subtype.val '' A \ Subtype.val '' S ↔ _
-    rw [Set.mem_sdiff, Subtype.val_injective.mem_set_image, Subtype.val_injective.mem_set_image]
+    rw [hI, vertexSet_deleteVerts, vertexSet_induce, Set.mem_sdiff,
+      Subtype.val_injective.mem_set_image, Subtype.val_injective.mem_set_image]
   by_contra hr
   refine h {z | z ∈ A ∧ I.Reachable x z} (fun z hz => hz.1)
     (Set.disjoint_left.mpr fun z hz hzS => ((hV z).mp hz.2.right_mem).2 hzS)

@@ -1,15 +1,8 @@
 """Turn every Lean file of the three libraries into a module: `module`, `public import`, and
 `@[expose] public section` after the module docstring (as Mathlib did)."""
 import re, subprocess, sys
-# Plain files on purpose: an exposed definition or a `rfl` there unfolds a TauCeti or Mathlib
-# definition that is not exposed, which `import all` does not reach (or the root files, which
-# import them). Convert one only after fixing it.
+# Files to leave plain (none at present): convert one only after its proofs build as a module.
 PLAIN = {
-    'KnownResults.lean',
-    'KnownResults/Combinatorics/Graph/LeafExchange/BroersmaLi.lean',
-    'MusicConjectures.lean',
-    'MusicConjectures/Paths/BackbiteCycles.lean',
-    'MusicConjectures/Regions/FoldedSerre.lean',
 }
 files = [f for f in subprocess.check_output(['git', 'ls-files', '*.lean'], text=True).split()
          if f.split('/')[0].removesuffix('.lean') in ('MusicConjectures', 'KnownResults', 'KnownResultsPaperLib')]
