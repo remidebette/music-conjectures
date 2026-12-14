@@ -123,7 +123,7 @@ jobs:
 
       - name: Build the library
         if: steps.changes.outputs.lean == 'true'
-        run: lake build
+        run: lake build --wfail
 
       # Side by side: each draft spends most of its time loading Mathlib.
       - name: Drafts compile

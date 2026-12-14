@@ -1,36 +1,38 @@
-import KnownResults.Combinatorics.Additive.HexachordTheorem
-import KnownResults.Combinatorics.Additive.IntervalVector
-import KnownResults.Analysis.Fourier.ZModHexachord
-import KnownResults.Combinatorics.Graph.LeafExchange
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends
-import KnownResults.Combinatorics.Graph.LeafExchange.Lovasz
-import KnownResults.Combinatorics.Graph.LeafExchange.TreeLike
-import KnownResults.Combinatorics.Graph.LeafExchange.BroersmaLi
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
-import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
-import KnownResults.Combinatorics.Graph.Serre.TreeOfReps
-import KnownResults.Combinatorics.Graph.Serre.TreeOfReps.Lift
-import KnownResults.Quiver.TreeOfReps
-import KnownResults.Analysis.Fourier.ZModPeriodicSet
-import KnownResults.Combinatorics.Additive.VuzaCanonSeventyTwo
-import KnownResults.Combinatorics.MaximallyEven.Characterisation
-import KnownResults.Combinatorics.MaximallyEven.Uniqueness
-import KnownResults.Combinatorics.MaximallyEven.Myhill
-import KnownResults.Combinatorics.MaximallyEven.Generated
-import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
-import KnownResults.GroupTheory.SpecificGroups.ChordDuality
-import KnownResults.GroupTheory.SpecificGroups.UniformTriadic
-import KnownResults.Combinatorics.MaximallyEven.IntervalContent
-import KnownResults.Combinatorics.MaximallyEven.Count
-import KnownResults.Combinatorics.MaximallyEven.CountSets
-import KnownResults.Combinatorics.Polymatroid.GreedyVertices
-import KnownResults.Combinatorics.VoiceLeading.SortedMatching
-import KnownResults.Combinatorics.VoiceLeading.Transposition
-import KnownResults.Combinatorics.VoiceLeading.Rotations
-import KnownResults.Combinatorics.VoiceLeading.EvenTransposition
-import KnownResults.Combinatorics.VoiceLeading.DominantResolution
-import KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
-import KnownResults.Combinatorics.Enumerative.TransferMatrix
+module
+
+public import KnownResults.Combinatorics.Additive.HexachordTheorem
+public import KnownResults.Combinatorics.Additive.IntervalVector
+public import KnownResults.Analysis.Fourier.ZModHexachord
+public import KnownResults.Combinatorics.Graph.LeafExchange
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+public import KnownResults.Combinatorics.Graph.LeafExchange.Lovasz
+public import KnownResults.Combinatorics.Graph.LeafExchange.TreeLike
+public import KnownResults.Combinatorics.Graph.LeafExchange.BroersmaLi
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
+public import KnownResults.Combinatorics.Graph.Serre.TreeOfReps
+public import KnownResults.Combinatorics.Graph.Serre.TreeOfReps.Lift
+public import KnownResults.Quiver.TreeOfReps
+public import KnownResults.Analysis.Fourier.ZModPeriodicSet
+public import KnownResults.Combinatorics.Additive.VuzaCanonSeventyTwo
+public import KnownResults.Combinatorics.MaximallyEven.Characterisation
+public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
+public import KnownResults.Combinatorics.MaximallyEven.Myhill
+public import KnownResults.Combinatorics.MaximallyEven.Generated
+public import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
+public import KnownResults.GroupTheory.SpecificGroups.ChordDuality
+public import KnownResults.GroupTheory.SpecificGroups.UniformTriadic
+public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
+public import KnownResults.Combinatorics.MaximallyEven.Count
+public import KnownResults.Combinatorics.MaximallyEven.CountSets
+public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
+public import KnownResults.Combinatorics.VoiceLeading.SortedMatching
+public import KnownResults.Combinatorics.VoiceLeading.Transposition
+public import KnownResults.Combinatorics.VoiceLeading.Rotations
+public import KnownResults.Combinatorics.VoiceLeading.EvenTransposition
+public import KnownResults.Combinatorics.VoiceLeading.DominantResolution
+public import KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
+public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 
 /-!
 # KnownResults
@@ -49,3 +51,5 @@ Kept apart from `MusicConjectures` (the open problems and what is ours) by three
 * the module docstring names the source with pages, and says what differs from the source's
   statement.
 -/
+
+@[expose] public section

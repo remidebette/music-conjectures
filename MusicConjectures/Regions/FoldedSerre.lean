@@ -1,6 +1,10 @@
-import MusicConjectures.Regions.FoldedGraph
-import TauCeti.Combinatorics.Graph.Serre.OfSimpleGraph
-import TauCeti.Combinatorics.Graph.Serre.Quotient
+module
+
+public import MusicConjectures.Regions.FoldedGraph
+public import TauCeti.Combinatorics.Graph.Serre.OfSimpleGraph
+public import TauCeti.Combinatorics.Graph.Serre.Quotient
+import all TauCeti.Combinatorics.Graph.Serre.Basic
+import all TauCeti.Combinatorics.Graph.Serre.Quotient
 
 /-!
 # The folded graph and Tau Ceti's quotient graph `Γ\G`
@@ -40,6 +44,8 @@ PaperLib v4.36.0): `quotient`, `quotientMap`, `quotientMap_mapE_eq_iff`,
 `quotientMap_mapE_surjective`, `Hom.map_src`, `Hom.map_tgt`, `Hom.map_rev`; and
 `SimpleGraph.toSerreGraph` (`Serre/Basic.lean`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.Periodic
 
@@ -111,7 +117,25 @@ theorem noInversion [IsCancelSMul Γ V] (h2 : ∀ γ : Γ, γ * γ = 1 → γ = 
   rw [h2 γ hγ, one_smul] at h1
   exact e.adj.ne h1
 
-/-! ### The bridge -/
+end MusicConjectures.Periodic
+
+end
+
+/-! ### The bridge
+
+Not exposed: these definitions unfold Tau Ceti's `quotient`, which is not exposed, so their bodies
+stay private to this file (`import all`). -/
+
+public section
+
+namespace MusicConjectures.Periodic
+
+open TauCeti TauCeti.SerreGraph SimpleGraph
+
+universe uV uΓ
+
+variable {V : Type uV} {G : SimpleGraph V} {Γ : Type uΓ} [Group Γ] [MulAction Γ V]
+variable (hG : ActsByAutomorphisms G Γ)
 
 variable (hinv : ∀ (γ : Γ) (e : G.toSerreGraph.E), serreAction hG γ • e ≠ G.toSerreGraph.rev e)
 
@@ -127,7 +151,7 @@ def orbEquiv : Orb V Γ ≃ (serreQuotient hG hinv).V :=
   Quotient.congr (Equiv.refl V) fun _ _ => Iff.rfl
 
 theorem orbEquiv_orb (x : V) :
-    orbEquiv hG hinv (orb Γ x) = (G.toSerreGraph.quotientMap (serreAction hG) hinv).mapV x :=
+    orbEquiv hG hinv (orb Γ x) = (G.toSerreGraph.quotientMap (serreAction hG) hinv).mapV x := by
   rfl
 
 theorem src_qE (d : G.Dart) :
@@ -203,3 +227,5 @@ theorem exists_smul_iff (f g : FEdge G Γ) {d e : G.Dart} (hd : d.edge = f.1) (h
       rw [← hd, ← he, ← dartSMul_edge hG γ d, ← hγ, dartSMul_symm, Dart.edge_symm]
 
 end MusicConjectures.Periodic
+
+end
