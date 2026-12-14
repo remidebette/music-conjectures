@@ -1,8 +1,12 @@
 module
 
 public import KnownResults.Combinatorics.Additive.HexachordTheorem
+public import KnownResults.Combinatorics.Additive.DifferenceBasis
+public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Combinatorics.Additive.IntervalVector
 public import KnownResults.Analysis.Fourier.ZModHexachord
+public import KnownResults.Analysis.Fourier.ZModCirculant
+public import KnownResults.Combinatorics.Enumerative.ChordNecklaces
 public import KnownResults.Combinatorics.Graph.LeafExchange
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 public import KnownResults.Combinatorics.Graph.LeafExchange.Lovasz
