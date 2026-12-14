@@ -421,6 +421,13 @@ tree representations", *Computational Linguistics* 24(4), 1998, pp. 613–632) w
 - **Without our added rules** (test bench, the 2020 grammar as numbered, 110 tunes to fit costs
   on): 47.5% for rule kind alone, 56.7% with class, position and prolongation above. The gain is
   the context's, not the extension's.
+- **Two rules above** (test bench `scripts/jht_explore_states.py`; three variants fixed before
+  any was run, against 57.3% there): the rule above in four kinds (prolongation, fifth, applied
+  dominant, other) instead of two, 57.4%; position and prolongation for the rule above and for
+  the rule above that, 58.5%; four kinds above and position and prolongation above that, 58.8%.
+  A gain of a point or so, of the size of the differences between folds, for 85 and 169 contexts
+  instead of 7. Not run certified: with 85 contexts the certified run would take days. Deeper
+  context of this kind is not where the next ten points are.
 
 **What this shows and does not.** Costs and choice of context are both cross-validated, but the
 ten contexts tried were thought of while looking at these 150 tunes; only other tunes can test
