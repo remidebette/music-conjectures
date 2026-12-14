@@ -298,7 +298,7 @@ the J-function, the distance to the nearest integer in `ℤ/c`.
 
 ## Flips and the folded Tonnetz (ours, `MusicConjectures/`)
 
-Lean: `MusicConjectures/FlipDistance.lean`; note: `problems/flip-distance.md`.
+Lean: `MusicConjectures/Chords/FlipDistance.lean`; note: `problems/flip-distance.md`.
 
 **In music.**
 - *Two flips make one step of the root.* P, L and R each keep two notes of a triad and change
@@ -326,7 +326,7 @@ Cayley graphs of `ℤ/n`, the triangular lattice modulo a sublattice.
 
 ## Unresolved dominants are a debt: harmony is not finite-state (ours, `MusicConjectures/`)
 
-Lean: `MusicConjectures/HarmonySyntax.lean`; note: `problems/harmony-syntax.md`.
+Lean: `MusicConjectures/Grammar/HarmonySyntax.lean`; note: `problems/harmony-syntax.md`.
 
 **In music.**
 - *Every chord leans on a later one.* In a generative grammar of harmony each chord is either a

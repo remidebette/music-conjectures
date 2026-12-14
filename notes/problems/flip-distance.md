@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | our statement (a search of the literature for it is still to do); not a Left to Solve problem |
-| Lean | [`MusicConjectures/FlipDistance.lean`](../../MusicConjectures/FlipDistance.lean) |
+| Lean | [`MusicConjectures/Chords/FlipDistance.lean`](../../MusicConjectures/Chords/FlipDistance.lean) |
 | Computed | `scripts/flip_distance.py` |
 | Anchors | [`../music-anchors.md`](../music-anchors.md), section "Flips and the folded Tonnetz" |
 

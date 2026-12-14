@@ -3,7 +3,7 @@
 # ///
 """Print a certificate that all Hamiltonian paths of a graph are linked by backbites, for Lean.
 
-The kernel checks it in `MusicConjectures/BackbiteCheck.lean` (`linked_of_cert`); this script only
+The kernel checks it in `MusicConjectures/Paths/BackbiteCheck.lean` (`linked_of_cert`); this script only
 saves the kernel the search, so nothing it prints is trusted. The move and its conventions are
 those of A. Kazazi, arXiv:2610.05068 (p. 1, Observation 2.1 p. 3, as reported by our bibliography search): on the path w1 ... wn, if w1 is next to wk (k >= 3), the path becomes
 w(k-1) ... w1 wk ... wn. A path and its reverse are one path. See
@@ -26,9 +26,9 @@ root. The depth is a breadth-first search on `paths`, where two paths are joined
 leads from one to an image of the other.
 
 Usage (each prints a Lean data module to standard output):
-    python scripts/backbite_cert.py triads > MusicConjectures/BackbiteTriadsData.lean
-    python scripts/backbite_cert.py notes > MusicConjectures/BackbiteNotesData.lean
-    python scripts/backbite_cert.py hex > MusicConjectures/BackbiteHexData.lean
+    python scripts/backbite_cert.py triads > MusicConjectures/Paths/BackbiteTriadsData.lean
+    python scripts/backbite_cert.py notes > MusicConjectures/Paths/BackbiteNotesData.lean
+    python scripts/backbite_cert.py hex > MusicConjectures/Paths/BackbiteHexData.lean
 """
 
 from __future__ import annotations
@@ -186,7 +186,7 @@ def main() -> None:
     w = out.write
     w(f"""module
 
-public import MusicConjectures.BackbiteCheck
+public import MusicConjectures.Paths.BackbiteCheck
 
 /-!
 # Certificate for backbites: {what} (generated)

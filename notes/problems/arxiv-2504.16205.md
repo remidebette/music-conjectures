@@ -4,7 +4,7 @@
 |---|---|
 | Id on Left to Solve | `arxiv-2504.16205` (nothing taken, nothing sent) |
 | Source | S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", arXiv:2504.16205 (v3), Conjecture 1 p. 2 |
-| Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/FairClock.lean`, `triad`) |
+| Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/Paths/FairClock.lean`, `triad`) |
 | State here | proved in Lean for every triad graph with two moves differing by a unit of the note clock (`triad_isHamiltonian`); counts to 16 notes computed, not proved |
 
 ## The question (our words)
@@ -50,17 +50,17 @@ progression through every major and minor triad once that comes back to its firs
   Marušič), not dihedral ones, so it does not give the triad
   graphs a cycle; its translations and connectedness criterion are used for them (below).
 
-## Proved here (Lean, `MusicConjectures/TriadCycles.lean`)
+## Proved here (Lean, `MusicConjectures/Paths/TriadCycles.lean`)
 
 - **`triad_isHamiltonian`**: on any note clock of at least 2 notes, if two of the three moves differ
   by a unit of the note clock, the triad graph is Hamiltonian (Mathlib's `SimpleGraph.IsHamiltonian`).
   The two moves alternated go once round all 2n triads: it is the snake of
-  `MusicConjectures/FairClock.lean` when it is a single ring, closed by the move it started with.
+  `MusicConjectures/Paths/FairClock.lean` when it is a single ring, closed by the move it started with.
 - **`plr_isHamiltonian`**: the 24 triads under P, L, R (L and R differ by 5, a unit mod 12): the
   alternation L, R, L, R, ... is the cycle of fifths read on the triads.
 - The number of Hamiltonian cycles there, **62** (the number G. Albini and S. Antonini found by
   computer, MCM 2009, CCIS 38, §3 p. 5), is proved too
-  (`MusicConjectures/BackbiteCycles.lean`, `card_hamCycles_plr`, cycles as edge sets).
+  (`MusicConjectures/Paths/BackbiteCycles.lean`, `card_hamCycles_plr`, cycles as edge sets).
 - **Cayley graphs**: every triad graph is Mathlib's `mulCayley` of `DihedralGroup n`
   by the three reflections `sr (c i)` (`triadIso`), so vertex-transitive
   (`vertexTransitive_triad`, PaperLib's translations) and connected exactly when the reflections

@@ -32,7 +32,7 @@ Usage:
     uv run scripts/fair_moves.py 12 0 1 4 9      # a note clock and its moves (offsets)
     uv run scripts/fair_moves.py --survey 14 5   # every move set of 2..5 moves on note clocks up to 14
 
-Proved in Lean: `MusicConjectures/FairMoves.lean`, theorem `fair_moves` (the same snakes and weights).
+Proved in Lean: `MusicConjectures/Paths/FairMoves.lean`, theorem `fair_moves` (the same snakes and weights).
 """
 
 from __future__ import annotations

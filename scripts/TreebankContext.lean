@@ -1,5 +1,5 @@
-import MusicConjectures.RohrmeierContext
-import MusicConjectures.GrammarViterbi
+import MusicConjectures.Grammar.RohrmeierContext
+import MusicConjectures.Grammar.GrammarViterbi
 
 /-!
 # Costs that depend on the rule above, against the Jazz Harmony Treebank

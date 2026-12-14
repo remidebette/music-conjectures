@@ -10,7 +10,7 @@ joins two notes differing by an interval of the shape, either way: a, b, a + b (
 onto the note clock).
 
 What this script checks, computed, nothing proved (the proof for every n is
-`MusicConjectures/FlipDistance.lean`, `flipGraph_dist_false_false`): for every n below a bound
+`MusicConjectures/Chords/FlipDistance.lean`, `flipGraph_dist_false_false`): for every n below a bound
 and every shape with no mirror symmetry, the fewest flips from the shape to its transposition by
 k equals twice the fewest note-graph steps from 0 to k, and one is reachable exactly when the
 other is. Usage: `uv run scripts/flip_distance.py [N]` (default N = 40); it also prints, for

@@ -280,7 +280,7 @@ What this does and does not say:
   isomorphic to any cubic Cayley graph of the dihedral group of order 120 by three reflections
   (checked here by computer: through a vertex, G_20 has 8 cycles of length 8, 20 of length 10
   and none shorter, and no such graph has these numbers). What separates the two kinds is now the question.
-- **Proved in Lean** (`MusicConjectures/BackbiteStuck.lean`): the path `stuckPath` and its
+- **Proved in Lean** (`MusicConjectures/Paths/BackbiteStuck.lean`): the path `stuckPath` and its
   translate `movedPath` are Hamiltonian paths of `G20` and not linked (`not_linked_stuck`), so
   `¬ BackbiteLinked G20`; with `G20` connected and its left translations acting transitively,
   `not_vertexTransitiveConjecture`. The proof is an invariant, not the list of 676 paths: every
@@ -349,23 +349,23 @@ No `sorry`, no `native_decide`; axioms propext, Classical.choice and Quot.sound 
 The move and its conventions are Kazazi's (p. 1, Observation 2.1 p. 3); the Lean wording and the
 proofs are ours.
 
-- **Definitions** (`MusicConjectures/Backbite.lean`): a Hamiltonian path as a list (`IsHamPath`,
+- **Definitions** (`MusicConjectures/Paths/Backbite.lean`): a Hamiltonian path as a list (`IsHamPath`,
   matched to Mathlib's Hamiltonian walks by `isHamPath_iff_walk`), the backbite at the first vertex
   (`BackbiteAt`, the paper's k ≥ 3 with k = n allowed), a move being a backbite or reading the path
   the other way (`Move`), and `BackbiteLinked G`: any two Hamiltonian paths are joined by moves.
   Moves keep paths Hamiltonian and can be undone (`Linked.symm`); the property passes along
   isomorphisms (`BackbiteLinked.iso`).
-- **Theorem A** (`MusicConjectures/BackbiteTriads.lean`, `backbiteLinked_plr`): backbites link all
+- **Theorem A** (`MusicConjectures/Paths/BackbiteTriads.lean`, `backbiteLinked_plr`): backbites link all
   Hamiltonian paths of the 24 triads under P, L, R (major on r joined to minor on r, r + 4, r + 9).
   Counts proved too: 5 640 paths (`card_hamPaths_plr`, 11 280 lists read both ways) and 1 488 with
   their ends joined (`card_endsJoined_plr`); the **62 Hamiltonian cycles** (the number found
   by computer by Albini and Antonini, MCM 2009, p. 5) are proved since (`BackbiteCycles.lean`,
   `card_hamCycles_plr`; below).
-- **Theorem B** (`MusicConjectures/BackbiteNotes.lean`, `backbiteLinked_thirds`): the same for the
+- **Theorem B** (`MusicConjectures/Paths/BackbiteNotes.lean`, `backbiteLinked_thirds`): the same for the
   12 notes joined by steps 3 and 4 (Mathlib's `circulantGraph {3, 4}` on `ZMod 12`); 4 128 paths
   (`card_hamPaths_thirds`) and 1 512 with their ends joined (`card_endsJoined_thirds`); the
   **126 Hamiltonian cycles** proved (`card_hamCycles_thirds`).
-- **How** (`MusicConjectures/BackbiteCheck.lean`, `linked_of_cert`): an enumerator proved complete
+- **How** (`MusicConjectures/Paths/BackbiteCheck.lean`, `linked_of_cert`): an enumerator proved complete
   lists the Hamiltonian paths ending at one vertex (470 for the triads, 688 for the notes); the
   24 transpositions and inversions, checked to be symmetries, move every path onto one of them; a
   tree of backbites links each listed path to the image of a root by a symmetry, and short chains

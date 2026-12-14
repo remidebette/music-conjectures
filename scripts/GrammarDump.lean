@@ -1,5 +1,5 @@
-import MusicConjectures.RohrmeierWeight
-import MusicConjectures.RohrmeierExtension
+import MusicConjectures.Grammar.RohrmeierWeight
+import MusicConjectures.Grammar.RohrmeierExtension
 /-!
 # The rules of the extended 2020 grammar on 12 notes, as a table
 

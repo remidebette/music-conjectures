@@ -14,7 +14,7 @@ For each note clock n from 3 to a bound (16 by default), the script lists the of
 giving a simple connected graph, one per class under the maps x -> u x + v of the note clock (u a unit), which give
 isomorphic graphs; for each it counts the Hamiltonian cycles (a cycle counted once, whatever its
 start and direction) and says whether two offsets differ by a unit (the case proved in Lean,
-`MusicConjectures/TriadCycles.lean`, `triad_isHamiltonian`). It then looks for the first note clock with
+`MusicConjectures/Paths/TriadCycles.lean`, `triad_isHamiltonian`). It then looks for the first note clock with
 a connected triad graph where no two offsets differ by a unit.
 
 Usage:

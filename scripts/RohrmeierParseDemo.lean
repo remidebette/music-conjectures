@@ -1,5 +1,5 @@
-import MusicConjectures.RohrmeierParse
-import MusicConjectures.RohrmeierRecognise
+import MusicConjectures.Grammar.RohrmeierParse
+import MusicConjectures.Grammar.RohrmeierRecognise
 
 /-!
 Run with `lake env lean scripts/RohrmeierParseDemo.lean`: parses the chords of Rohrmeier's
