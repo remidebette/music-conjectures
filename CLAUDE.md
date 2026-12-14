@@ -10,7 +10,8 @@ results to offer to Tau Ceti or Mathlib, kept in the two known-result libraries)
 that may become statements for formal-conjectures or Left to Solve (README, "What is here").
 Left to Solve is one destination among several, not the aim.
 
-Hearsight is the maintainer's main project (not public yet); its music
+Hearsight is the maintainer's main project ([site](https://hearsight.app),
+[repository](https://github.com/remidebette/hearsight)); its music
 theory is in `spec/lean/` (`MusicSpec`, core Lean 4.36, no Mathlib, names following Mathlib's).
 Nothing here imports it: the Lean versions differ. When a definition is taken from `MusicSpec`,
 keep its name and say in its docstring which file it comes from. What Hearsight can use goes back
