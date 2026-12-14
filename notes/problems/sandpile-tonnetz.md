@@ -271,8 +271,12 @@ invariant-factor relation between a bipartite graph and its two-move graph.
 
 * [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean): the block identity
   `lapTriad_mul`, the note clock's shift matrices, `biadj_transpose_mul`, `biadj_mul_eq` and `biadj_mul_add_lapNote` (the
-  projection of the triad graph is the note graph), pattern 1 stated (`ThreeTimes`), pattern 2
-  proved (`sameAwayFromThree`) and pattern 3 stated (`OneFactorTripled`).
+  projection of the triad graph is the note graph), pattern 1 proved (`ThreeTimes`, theorem
+  `threeTimes`, via Schur complement `det_submatrix_ne_lapTriad`, `natCard_intCriticalGroup_lapTriad`,
+  and connectedness `det_submatrix_ne_lapNote_ne_zero`), pattern 2 proved (`sameAwayFromThree`),
+  §2 of pattern 3 proved (`exists_inj_index_of_corank_one`, `corank_one_of_mul_eq_shift_sub_one`)
+  giving `OneFactorTripled` for the 12-note Tonnetz (`oneFactorTripled_twelve`), and general
+  `OneFactorTripled` stated.
 * [`scripts/sandpile.py`](../../scripts/sandpile.py): the tables and the survey above.
 * [`notes/music-anchors/sandpile-tonnetz.md`](../music-anchors/sandpile-tonnetz.md): what this
   means musically and what Hearsight could show.
@@ -286,9 +290,12 @@ invariant-factor relation between a bipartite graph and its two-move graph.
    Dartois–Fiorenzi–Francini, Lorenzini and Yang–Xian are now compared (§7 of "The factor
    three"): none states patterns 2 or 3; the triad groups for offsets in progression are
    published, and Lorenzini's Prop. 3.6 gives pattern 2 at the primes not dividing `2k`.
-2. Write pattern 1 in Lean. The honest route is Kirchhoff plus the eigenvalue argument, which
-   needs the undirected matrix-tree theorem (PaperLib has it for multigraphs: used already in
-   `MusicConjectures/Regions/FoldedMatrixTree.lean`) and a determinant identity for the block matrix.
+2. Done: pattern 1 (`ThreeTimes`, theorem `threeTimes`) is now proved in Lean in
+   [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean), using
+   a Schur-complement determinant reduction (`det_submatrix_ne_lapTriad`, over `ℚ` via
+   `Matrix.det_fromBlocks₁₁`) and PaperLib's cofactor isomorphism
+   (`Matrix.intCriticalGroupEquivIntCokernelSubmatrixNe`), together with connectedness
+   nonsingularity of the reduced note-graph Laplacian (`det_submatrix_ne_lapNote_ne_zero`).
 3. The twelve-note groups by the kernel: a Smith normal form certificate for the 11 × 11 and
    23 × 23 reduced Laplacians, checked as `det_lap12` already is, gives the two rows of the table
    above as theorems rather than as a script's output.
@@ -575,9 +582,13 @@ their block-product lemmas.
 Added to [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean): the four block
 identities, `cokerMap` and `critMap` (the induced maps), `cokerMap_cokerMap`, `critMap_critMap`,
 `natCard_le_of_comp`, **`natCard_criticalGroup_nsmul_eq`** (any `k`, `B`, `L` with
-`BᵀB + L = k²`) and **`sameAwayFromThree`** (pattern 2 on every note clock); `OneFactorTripled`,
-pattern 3 stated. Not attempted: §2 to §4 in Lean (they need the snake lemma on cokernels and
-3-adic group rings), and the concrete twelve-note groups by a Smith normal form certificate.
+`BᵀB + L = k²`) and **`sameAwayFromThree`** (pattern 2 on every note clock); **`det_submatrix_ne_lapTriad`**,
+**`natCard_intCriticalGroup_lapTriad`**, **`det_submatrix_ne_lapNote_ne_zero`**, and **`threeTimes`**
+(pattern 1 on every connected note clock); **`exists_inj_index_of_corank_one`**,
+`corank_one_of_mul_eq_shift_sub_one`, and **`oneFactorTripled_twelve`** (§2 corank-one proof of
+pattern 3, including the 12-note Tonnetz); `OneFactorTripled` in general stated. Not attempted:
+§3 and §4 in Lean (3-adic group rings, Conjecture H on `27 ∣ n`), and the concrete twelve-note
+invariant factors by a Smith normal form certificate.
 
 ### 9. Next
 
@@ -585,9 +596,8 @@ pattern 3 stated. Not attempted: §2 to §4 in Lean (they need the snake lemma o
    computation of §4 should extend once `b` and `b*` are no longer the same up to a unit (the
    folded graph of §5 is the natural place to do it).
 2. Conjecture C beyond abelian groups.
-3. In Lean, §2 is within reach: the kernel and cokernel of `up` are explicit, and the corank-one
-   case would give `OneFactorTripled` for the shapes where `1 + x^t + x^{t−f}` and `xⁿ − 1` have
-   only the root 1 in common modulo 3 (twelve notes included).
+3. Generalize the corank-one §2 Lean proof (`exists_inj_index_of_corank_one`) across all shapes
+   where `gcd(1 + x^t + x^{t−f}, xⁿ − 1) = x − 1` mod 3, and formalize §3–§4 (3-adic reduction).
 
 ## Library reuse check
 
