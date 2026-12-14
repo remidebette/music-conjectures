@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -86,7 +86,7 @@ jobs:
       - name: Restore Lake packages and build
         id: lake-cache
         if: steps.changes.outputs.lean == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
@@ -104,16 +104,21 @@ jobs:
         run: lake exe cache get
 
       # The kernel checks below each take several GB; built side by side they outgrew the runner
-      # (it was shut down twice), so they go one at a time before the rest. Each is built once,
+      # (it was shut down twice), so they go one at a time before the rest. PLRHamiltonianCycles
+      # and Rohrmeier2011To2020 peak near 15 GB each (measured on a PC): built beside the rest
+      # they pushed a 16 GB runner into swap (45 to 65 min each instead of about 1.5) and twice
+      # it lost contact. Each is built once,
       # under `time` for its memory and duration (the first one also pays about 2 min of Lake
       # checking that the restored packages are up to date).
       - name: Build the heaviest checks one at a time
         if: steps.changes.outputs.lean == 'true'
         run: |
           set -o pipefail
-          for m in Paths.BackbiteStuck Paths.BackbiteTriads Paths.BackbiteNotes Paths.FairTriads Regions.TwelveNotes; do
+          for m in KnownResults.Combinatorics.Graph.PLRHamiltonianCycles MusicConjectures.Grammar.Rohrmeier2011To2020 \
+              MusicConjectures.Paths.BackbiteStuck MusicConjectures.Paths.BackbiteTriads MusicConjectures.Paths.BackbiteNotes \
+              MusicConjectures.Paths.FairTriads MusicConjectures.Regions.TwelveNotes; do
             echo "== $m"
-            /usr/bin/time -f "$m: %e s, %M kB at most" lake build MusicConjectures.$m
+            /usr/bin/time -f "$m: %e s, %M kB at most" lake build $m
           done
 
       - name: Build the library
@@ -131,7 +136,7 @@ jobs:
 
       - name: Save Lake packages and build (main only)
         if: steps.changes.outputs.lean == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: .lake
           key: ${{ steps.lake-cache.outputs.cache-primary-key }}
