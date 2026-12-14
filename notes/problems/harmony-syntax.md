@@ -415,8 +415,16 @@ tree representations", *Computational Linguistics* 24(4), 1998, pp. 613–632) w
   helps most once the context is known. Changing the smoothing (1, 5 or 20 steps' worth) or
   choosing the training trees again under the fitted costs changes nothing of note.
 
-**What this shows and does not.** The costs are cross-validated; the choice among these ten
-contexts is not: it was made on the same 150 tunes, so 56.8% is somewhat optimistic. It is still
+- **The choice redone inside each fold** (test bench): for each fold, the context is chosen among
+  the ten by five-fold scoring within the other four folds, then scored on the fold left out.
+  Every fold chooses the same context, so the figure is unchanged (57.3% on the test bench).
+- **Without our added rules** (test bench, the 2020 grammar as numbered, 110 tunes to fit costs
+  on): 47.5% for rule kind alone, 56.7% with class, position and prolongation above. The gain is
+  the context's, not the extension's.
+
+**What this shows and does not.** Costs and choice of context are both cross-validated, but the
+ten contexts tried were thought of while looking at these 150 tunes; only other tunes can test
+that. It is still
 the grammar's rules with nothing learned but a table of counts; the supervised neural parser
 quoted above reaches 63% of the spans, on a measure that differs from ours.
 
