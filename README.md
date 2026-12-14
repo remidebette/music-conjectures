@@ -3,10 +3,12 @@
 The mathematics behind Hearsight, written in Lean 4 with Mathlib, Tau Ceti and Google DeepMind's
 [PaperLib](https://github.com/google-deepmind/formal-papers).
 
-Hearsight is a set of tools to learn music composition: the Tonnetz and neo-Riemannian moves on
+[Hearsight](https://hearsight.app) ([source](https://github.com/remidebette/hearsight)) is a set of
+tools to learn music composition: the Tonnetz and neo-Riemannian moves on
 an isomorphic hexagonal keyboard, harmony and its grammar, metre and form, always checked against
-music people actually made. Its own music theory is stated and proved in core Lean (`MusicSpec`,
-no dependencies, fast to check). This repository is where that theory meets the mathematical
+music people actually made. Its own music theory is stated and proved in core Lean
+([`MusicSpec`](https://github.com/remidebette/hearsight/tree/main/spec/lean), no dependencies,
+fast to check). This repository is where that theory meets the mathematical
 literature, with the heavy libraries Hearsight does not carry.
 
 ## What is here
@@ -106,7 +108,7 @@ statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
 
-Hearsight's `spec/bridge` imports these modules and relies on these declarations. A change that
+Hearsight's [`spec/bridge`](https://github.com/remidebette/hearsight/tree/main/spec/bridge) imports these modules and relies on these declarations. A change that
 renames or hides one of them says so in its pull request.
 
 | Module | Declarations |
