@@ -105,9 +105,9 @@ jobs:
 
       # The kernel checks below each take several GB; built side by side they outgrew the runner
       # (it was shut down twice), so they go one at a time before the rest. PLRHamiltonianCycles
-      # and Rohrmeier2011To2020 peak near 15 GB each (measured on a PC): built beside the rest
-      # they pushed a 16 GB runner into swap (45 to 65 min each instead of about 1.5) and twice
-      # it lost contact. Each is built once,
+      # and Rohrmeier2011To2020 took 45 to 65 min each when built beside the rest of the library
+      # (1 to 2 min alone, about 1.3 GB at most here) and twice the runner lost contact. Each is
+      # built once,
       # under `time` for its memory and duration (the first one also pays about 2 min of Lake
       # checking that the restored packages are up to date).
       - name: Build the heaviest checks one at a time
