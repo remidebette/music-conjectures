@@ -1,6 +1,27 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Field.Rat
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Rat
+public import Mathlib.Algebra.Torsor.Defs
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Rat.Init
+public import Mathlib.Data.Set.Card
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.Tactic.Linarith.Frontend
+public import Mathlib.Tactic.NormNum.Eq
+public import Mathlib.Tactic.Positivity.Core
+public import Mathlib.Tactic.Ring.RingNF
 public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
 import all TauCeti.Order.Lattice.Submodular
 

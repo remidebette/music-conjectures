@@ -1,6 +1,8 @@
 module
 
 public import MusicConjectures.Paths.BackbiteNotesData
+public import Mathlib.Combinatorics.SimpleGraph.Circulant
+public import Mathlib.Data.ZMod.Defs
 
 /-!
 # The 12 notes with steps 3 and 4: backbites link all Hamiltonian paths

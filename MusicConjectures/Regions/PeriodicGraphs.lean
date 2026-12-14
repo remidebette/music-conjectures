@@ -1,7 +1,28 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Action.TypeTags
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.Algebra.Group.Pointwise.Set.Scalar
+public import Mathlib.Algebra.Group.Subgroup.Actions
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Int.Notation
+public import Mathlib.Data.Set.Defs
+public import Mathlib.Data.Set.Operations
+public import Mathlib.GroupTheory.GroupAction.Defs
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Ring.Basic
 public import MusicConjectures.Regions.FundamentalDomains
+public import Mathlib.Algebra.Group.Even
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Algebra.Ring.Int.Parity
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Connected fundamental domains of a periodic graph (our own generalisation)

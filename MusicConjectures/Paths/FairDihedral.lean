@@ -2,6 +2,23 @@ module
 
 public import MusicConjectures.Paths.FairDihedralPaths
 public import MusicConjectures.Paths.FairDihedralMix
+public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Field.Rat
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Analysis.Normed.Field.Lemmas
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.FieldTheory.Normal.Defs
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.LinearCombination.Lemmas
+public import Mathlib.Tactic.Ring.RingNF
+public import MusicConjectures.Paths.FairCayley
+public import MusicConjectures.Paths.FairCayleyAverage
+public import MusicConjectures.Paths.FairCayleyPaths
 
 /-!
 # Every connected Cayley graph of a dihedral group has a fair traversal

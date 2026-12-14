@@ -1,6 +1,17 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Algebra.LinearRecurrence
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Ring.Defs
+public import Mathlib.Computability.DFA
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.Defs
 
 /-!
 # The transfer-matrix method: counts read off a matrix power follow a linear recurrence

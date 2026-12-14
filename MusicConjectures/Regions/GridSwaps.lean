@@ -1,7 +1,19 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Tactic.Abel
+public import MusicConjectures.Regions.FundamentalDomains
+public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.FoldedGraph
+public import Mathlib.Data.Fintype.Lattice
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # MathOverflow 92966: swaps link all connected fundamental domains of the grid of ℤⁿ

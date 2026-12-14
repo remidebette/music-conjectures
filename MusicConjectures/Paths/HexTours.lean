@@ -1,6 +1,11 @@
 module
 
-public import Mathlib
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Circulant
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Tactic.FinCases
 public import PaperLib.Combinatorics.SimpleGraph.HamiltonDecomposition.Basic
 
 /-!

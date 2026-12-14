@@ -1,6 +1,10 @@
 module
 
-public import Mathlib
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.Defs.Unbundled
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 
 /-!

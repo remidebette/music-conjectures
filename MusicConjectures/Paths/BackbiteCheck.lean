@@ -1,6 +1,10 @@
 module
 
 public import MusicConjectures.Paths.Backbite
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # Checking by the kernel that backbites link all Hamiltonian paths of a finite graph

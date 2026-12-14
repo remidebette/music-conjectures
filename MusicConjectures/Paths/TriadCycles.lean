@@ -3,6 +3,11 @@ module
 public import MusicConjectures.Paths.FairClock
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.Cayley
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Cayley
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 /-!
 # Triad graphs with a ring round the whole note clock are Hamiltonian

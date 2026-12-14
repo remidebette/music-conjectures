@@ -1,6 +1,8 @@
 module
 
-public import Mathlib
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.GroupTheory.GroupAction.Defs
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
 public import MusicConjectures.Regions.MultigraphBridge
