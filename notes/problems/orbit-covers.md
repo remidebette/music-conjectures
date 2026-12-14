@@ -176,9 +176,18 @@ with chords as objects and affine maps sending one chord into another as morphis
 objects are the affinely equivalent chords (`nonempty_iso_iff_affineEquiv`). P's Proposition 5.3,
 that a morphism induces a well-defined bijection between the chords of the two covers, fails as
 printed when a chord has a period (`not_wellDefined_four`, `not_injective_four`); it holds for
-primitive covers (`Chord.Hom.translate_eq_of_translate_eq`, `Chord.Hom.translate_injective`). Not
-done: the functor to the group of affine maps and the fibred structure, with PaperLib's
-`Functor.IsOpfibered`.
+primitive covers (`Chord.Hom.translate_eq_of_translate_eq`, `Chord.Hom.translate_injective`).
+
+`MusicConjectures/Chords/CoverFibration.lean` (ours; P does not state it). Forgetting the chords
+is a functor `toAff` to the group of affine maps of the degrees, seen as a category with one
+object. It is a Grothendieck opfibration and a Grothendieck fibration (`toAff_isOpfibered` with
+PaperLib's `Functor.IsOpfibered`, `toAff_isFibered` with Mathlib's `Functor.IsFibered`): the
+cocartesian lift of a map `g` at a chord `A` is the map onto the image `g(A)`, the cartesian
+lift at `B` is the map from the preimage `g⁻¹(B)`. The fibre is the chords ordered by inclusion
+(`nonempty_hom_over_id_iff`), and a morphism is cocartesian exactly when it is onto its target
+(`isCocartesian_iff_image_eq`). The triad theorem reads: two triads are isomorphic in the
+category exactly when their nerves are isomorphic (`nerveIso_iff_nonempty_iso_triad`). Both lifts
+exist because every affine map is invertible; nothing here uses the size of the chords.
 
 ## Betti numbers of the two triad nerves on 7 degrees
 
