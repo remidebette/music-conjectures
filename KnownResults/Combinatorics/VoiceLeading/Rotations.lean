@@ -43,6 +43,27 @@ seventh chords).
 * D. Tymoczko, *The geometry of musical chords*, Science 313 (2006), supporting online material,
   §4, Theorem 1, p. 4, which the paper says extends to chords of pitch classes (p. 5), and §8,
   pp. 13–14 (the dynamic programme that fixes a first pair and tries each cyclic shift).
+* R. E. Burkard, B. Klinz, R. Rudolf, *Perspectives of Monge properties in optimization*,
+  *Discrete Appl. Math.* 70 (1996) 95–161, https://doi.org/10.1016/0166-218X(95)00103-X (the
+  Monge crossing inequality used in `exists_rotation_sum_le`).
+* J. Rabin, J. Delon, Y. Gousseau, *Transportation distances on the circle*, *J. Math. Imaging
+  Vision* 41 (2011) 147–167, [arXiv:0906.5499](https://arxiv.org/abs/0906.5499) (optimal
+  transport and cyclic shifts on the circle).
+
+What differs from Tymoczko's statement: here chords live on `ZMod n` (`n ≠ 0`) and
+`exists_rotation_sum_le` handles every even, nondecreasing Monge cost `φ : ℤ → ℤ` (covering L1
+and L2), rather than real pitch classes under the full distribution constraint.
+
+## Lean: what exists
+
+* Mathlib's `Mathlib/Algebra/Order/Rearrangement.lean` gives the rearrangement inequality (L2 on
+  the line only, not L1, general Monge costs, or the circle `ZMod n`); Tau Ceti has no circular
+  optimal matching theorem.
+* PaperLib (Google DeepMind's `formal-papers` v4.36.0, AI-written and agent-reviewed, not
+  importable from `KnownResults`) has measure-theoretic Fréchet–Hoeffding couplings on `ℝ`
+  (`PaperLib/Probability/Coupling/ProductRearrangement.lean`) and majorization
+  (`PaperLib/Analysis/MeanInequalities/MajorizationSchur/HardyPolyaMuirhead.lean`), not finite
+  cyclic Monge assignment.
 -/
 
 @[expose] public section
