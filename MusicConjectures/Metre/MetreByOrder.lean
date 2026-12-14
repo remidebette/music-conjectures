@@ -270,8 +270,8 @@ theorem homeScoreCore_map (L : List (Chord M))
     simp only [Function.comp, hscale c hc]
     have := hton c hc
     by_cases a : c = k.tonicChord
-    · rw [if_pos a, if_pos (this.2 a)]
-    · rw [if_neg a, if_neg (mt this.1 a)]
+    · rw [ite_eq_left a, ite_eq_left (this.2 a)]
+    · rw [ite_eq_right a, ite_eq_right (mt this.1 a)]
   · simp only [hmode]
 
 end map
@@ -381,7 +381,7 @@ theorem cast_eq_small (hM : 61 ≤ M) {x y : ℤ} (hx : -30 ≤ x) (hx' : x ≤ 
   rw [ZMod.intCast_eq_intCast_iff_dvd_sub]
   constructor
   · intro h
-    have := Int.eq_zero_of_abs_lt_dvd h (by rw [abs_lt]; constructor <;> push_cast <;> omega)
+    have := Int.eq_zero_of_abs_lt_dvd h (by rw [abs_lt]; constructor <;> omega)
     omega
   · intro h; rw [h, sub_self]; exact dvd_zero _
 

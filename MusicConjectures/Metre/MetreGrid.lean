@@ -448,7 +448,7 @@ theorem arrivalsFrom_rotate (g : ZMod n) (fs : List ℕ) (j : ℕ) (k : Key n) (
   rw [hprev.trans hqs.symm, hmap, hmap, List.zip_append (by simp [hlq]), onsets_append,
     List.zip_append (by simp [List.length_zip, hlq, hlen, length_onsets])]
   simp only [List.length_cons, Nat.add_sub_cancel, hq, onsets, List.zip_cons_cons,
-    List.map_append, List.map_cons, List.map_nil]
+    List.map_append, List.map_cons]
   have hs : (s + d + ds.sum) % P = s % P := by
     rw [Nat.add_assoc, Nat.add_mod, Nat.mod_eq_zero_of_dvd hT, Nat.add_zero, Nat.mod_mod]
   simp only [red, hs]
