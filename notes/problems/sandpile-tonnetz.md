@@ -274,7 +274,7 @@ invariant-factor relation between a bipartite graph and its two-move graph.
   projection of the triad graph is the note graph), pattern 1 stated (`ThreeTimes`), pattern 2
   proved (`sameAwayFromThree`) and pattern 3 stated (`OneFactorTripled`).
 * [`scripts/sandpile.py`](../../scripts/sandpile.py): the tables and the survey above.
-* [`notes/music-anchors-sandpile-tonnetz.md`](../music-anchors-sandpile-tonnetz.md): what this
+* [`notes/music-anchors/sandpile-tonnetz.md`](../music-anchors/sandpile-tonnetz.md): what this
   means musically and what Hearsight could show.
 
 ## Next

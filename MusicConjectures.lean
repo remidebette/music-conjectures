@@ -11,7 +11,7 @@ import MusicConjectures.Regions.LevelCheck
 import MusicConjectures.Regions.MultigraphBridge
 import MusicConjectures.Regions.PadsAndTriads
 import MusicConjectures.Regions.PeriodicGraphs
-import MusicConjectures.Quiver.Swap
+import MusicConjectures.Regions.Swap
 import MusicConjectures.Chords.Sandpile
 import KnownResults.Quiver.TreeOfReps
 import MusicConjectures.Regions.SevenHex

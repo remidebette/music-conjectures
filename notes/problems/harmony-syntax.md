@@ -5,7 +5,7 @@
 | Kind | our question; a fragment proved, the rest computed |
 | Lean | [`MusicConjectures/Grammar/HarmonySyntax.lean`](../../MusicConjectures/Grammar/HarmonySyntax.lean) |
 | Computed | `scripts/harmony_syntax.py` |
-| Anchors | [`../music-anchors.md`](../music-anchors.md), section "Unresolved dominants are a debt" |
+| Anchors | [`../music-anchors/README.md`](../music-anchors/README.md), section "Unresolved dominants are a debt" |
 
 ## The question, in our words
 

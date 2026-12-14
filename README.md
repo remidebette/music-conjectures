@@ -97,13 +97,12 @@ change when the files moved.
 | `Chords/` | sets of notes and their symmetries: the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
 | `Microtonal/` | 24 notes: the half Tonnetz, the neutral third, from major to minor through the neutral scale |
 | `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`), voices in turn (`VoiceTurns`) |
-| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), steps 1 and 2 and tribonacci numbers |
+| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), steps 1 and 2 and tribonacci numbers |
 | `Paths/` | Hamiltonian paths through notes and chords: backbites (Kazazi; `Backbite*`, a refuted conjecture in `BackbiteStuck`), Hamiltonian cycles and decompositions, triad and note graphs as Cayley graphs, fair traversals (`Fair*`) |
-| `Quiver/` | the swap theorem in the language of quivers |
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/candidates.md` (the Left to Solve problems kept), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/candidates.md` (the Left to Solve problems kept), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight

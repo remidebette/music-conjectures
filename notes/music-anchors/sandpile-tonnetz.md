@@ -1,6 +1,6 @@
 # Music anchors: the sandpile group of the Tonnetz
 
-To be folded into `notes/music-anchors.md`, same layout. The sources are in
+Same layout as the index, `notes/music-anchors/README.md`. The sources are in
 `notes/problems/sandpile-tonnetz.md`. Nothing here names a recording.
 
 **In music.**

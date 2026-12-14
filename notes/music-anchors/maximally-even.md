@@ -1,6 +1,6 @@
 # Music anchors: maximally even sets and well-formed scales
 
-Same layout as `notes/music-anchors.md`. Sources are in
+Same layout as the index, `notes/music-anchors/README.md`. Sources are in
 `notes/known/maximally-even.md`. Nothing here names a recording. Scales below were computed
 from the J-function `⌊c i / d⌋` (`python3 -c` one-liner), not heard.
 

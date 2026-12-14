@@ -1,7 +1,7 @@
 # Maximally even sets and well-formed scales: sources, Lean efforts, what is here
 
 Known results (not an open problem), worked under the per-problem method of `PLAN.md`:
-sources, existing Lean, music anchors (`notes/music-anchors-maximally-even.md`). 
+sources, existing Lean, music anchors (`notes/music-anchors/maximally-even.md`). 
 Lean: [`KnownResults/Combinatorics/MaximallyEven/`](../../KnownResults/Combinatorics/MaximallyEven/).
 
 ## Sources

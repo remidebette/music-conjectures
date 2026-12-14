@@ -5,7 +5,7 @@
 | Kind | known result (crystallography 1944, music theory from 1955), formalised here |
 | Lean | [`KnownResults/Combinatorics/Additive/HexachordTheorem.lean`](../../KnownResults/Combinatorics/Additive/HexachordTheorem.lean); Fourier form and Lewin's theorem: [`KnownResults/Analysis/Fourier/ZModHexachord.lean`](../../KnownResults/Analysis/Fourier/ZModHexachord.lean); interval vector: [`KnownResults/Combinatorics/Additive/IntervalVector.lean`](../../KnownResults/Combinatorics/Additive/IntervalVector.lean) |
 | Index row | [`README.md`](README.md) |
-| Anchors | [`../music-anchors.md`](../music-anchors.md), section "Hexachord theorem" |
+| Anchors | [`../music-anchors/README.md`](../music-anchors/README.md), section "Hexachord theorem" |
 | Offered | no (offering it is the maintainer's decision) |
 
 ## The statement, in our words
@@ -263,4 +263,4 @@ its transposition" was not done (statements kept).
 
 ## 3. Music anchors and fields
 
-In [`../music-anchors.md`](../music-anchors.md), section "Hexachord theorem".
+In [`../music-anchors/README.md`](../music-anchors/README.md), section "Hexachord theorem".

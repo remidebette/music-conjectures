@@ -2,7 +2,7 @@
 
 Known results (not an open problem). Lean:
 [`KnownResults/Combinatorics/VoiceLeading/`](../../KnownResults/Combinatorics/VoiceLeading/);
-tables: `scripts/voice_leading.py`; music: `notes/music-anchors.md`, section "Voice-leading
+tables: `scripts/voice_leading.py`; music: `notes/music-anchors/README.md`, section "Voice-leading
 geometry".
 
 ## Words

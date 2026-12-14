@@ -6,7 +6,7 @@
 | Kind | the basic question is **solved** (Enns 1993, below); the variant "voices move in turn" is open as far as we found |
 | Graph | the k-token graph F_k(C_n) of the cycle; on 12 notes, 3 voices: 220 chords |
 | Script | [`scripts/voice_tours.py`](../../scripts/voice_tours.py) (Python, computed, nothing proved) |
-| Anchors | [`../music-anchors-voice-leading-tours.md`](../music-anchors-voice-leading-tours.md) |
+| Anchors | [`../music-anchors/voice-leading-tours.md`](../music-anchors/voice-leading-tours.md) |
 
 ## The question
 

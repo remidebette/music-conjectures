@@ -15,7 +15,7 @@ An experiment: Serre's lifting of trees, said for coverings of quivers
 (`Quiver.Arborescence`, `Mathlib/Combinatorics/Quiver/Arborescence.lean`), so that it could later
 sit beside them in Mathlib or Tau Ceti. Nothing from this repository is imported (the rule of
 `KnownResults`: Mathlib and Tau Ceti only, `notes/known/README.md`); the proof of the problem
-in `MusicConjectures.FoldedGraph` is not changed. `MusicConjectures.Quiver.Swap` ties the two
+in `MusicConjectures.FoldedGraph` is not changed. `MusicConjectures.Regions.Swap` ties the two
 together.
 
 J.-P. Serre, *Trees* (Springer, 1980), ch. I, §3.1, Proposition 14, p. 25: when a group acts without
@@ -52,7 +52,7 @@ representatives partition the vertices (`IsCovering.existsUnique_smul_treeOfReps
 orbit") is free: the tree is spanning in `V`, so its lift meets each fibre once by construction.
 What carries the content is the path lifting of coverings (`Prefunctor.star` bijective), already
 in Mathlib, and the fact that a quotient by a free action is a covering, which Mathlib does not
-have (`MusicConjectures.Quiver.Swap` proves it for a simple graph).
+have (`MusicConjectures.Regions.Swap` proves it for a simple graph).
 -/
 
 @[expose] public section
@@ -357,7 +357,7 @@ namespace Prefunctor
 among the arrows of `W` with the same root, where `b` is a leaf of `T` (no arrow of `T` leaves
 it) and the arrows into every other vertex are the same in both. Lifts `F`, `F'` of them through
 `ψ` (injective on stars), from one vertex over the root, agree at every vertex other than `b`.
-With `MusicConjectures.Quiver.Swap`, this is "a swap is a leaf exchange" in this language. -/
+With `MusicConjectures.Regions.Swap`, this is "a swap is a leaf exchange" in this language. -/
 theorem obj_eq_of_leaf {U : Type u₁} [Quiver.{v₁} U] {W : Type u₂} [Quiver.{v₂} W]
     (ψ : U ⥤q W) (hψ : ∀ u, Injective (ψ.star u))
     (T T' : WideSubquiver W) [Arborescence T] [Arborescence T']
