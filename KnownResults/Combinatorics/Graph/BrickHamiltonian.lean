@@ -47,6 +47,26 @@ whenever `2 ≤ d` (`hasColor1`). The proof handles:
 
 This module is pure Mathlib (no `PaperLib` or `MusicConjectures` dependencies) and is used in
 `KnownResults.Combinatorics.Graph.DihedralHamiltonian` to prove Alspach–Zhang (1989) Theorem 3.1.
+
+## Sources
+
+* B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral groups",
+  *Ars Combinatoria* 28 (1989), 101–108, Theorem 3.1 (p. 105).
+* B. Alspach, "Honeycomb toroidal graphs", *Bull. Inst. Combin. Appl.* 91 (2021), 19–35
+  ([arXiv:2007.05133](https://arxiv.org/abs/2007.05133)), §2 (the brick-product / honeycomb
+  toroidal graph framing `B(d, m, q)`).
+
+Ours: the constructive cyclic-chain representation `BrickCycle` with `hasWrap` / `hasColor1`
+invariants and the pure-Mathlib inductive proof `exists_brickCycle`.
+
+## Lean: what exists
+
+* Mathlib provides `SimpleGraph.IsHamiltonian` (`Mathlib/Combinatorics/SimpleGraph/Hamiltonian.lean`),
+  without brick-product / honeycomb toroidal graphs or dihedral Cayley Hamiltonicity; Tau Ceti
+  has neither.
+* PaperLib (Google DeepMind's `formal-papers` v4.36.0, AI-written and agent-reviewed, not
+  importable from `KnownResults`) proves Marušič's theorem for finite abelian Cayley graphs only
+  (`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`), not dihedral groups.
 -/
 
 @[expose] public section

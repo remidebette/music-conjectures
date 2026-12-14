@@ -39,8 +39,26 @@ generated):
    order `n` (alternating `sr a` and `sr b`) or `n / 2` (two `(a, b)`-alternating cycles of length `n`
    spliced by two `r h` edges).
 
-Reference: B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral groups",
-*Ars Combinatoria* 28 (1989), 101–108, Theorem 3.1 (p. 105).
+## Sources
+
+* B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral groups",
+  *Ars Combinatoria* 28 (1989), 101–108, Theorem 3.1 (p. 105).
+* S. Bonvicini, T. Pisanski, and A. Žitnik, "All generalized rose window graphs are hamiltonian",
+  [arXiv:2504.16205](https://arxiv.org/abs/2504.16205) (v3), p. 2 (identifying connected cubic
+  bicirculants / cyclic Haar graphs with cubic Cayley graphs of dihedral groups).
+
+What differs / is ours: our Mathlib statement on `DihedralGroup n` (`2 ≤ n`,
+`DihedralGroup.isHamiltonian_mulCayley_of_card_three`) routes the three-reflection case through
+our constructive `BrickHamiltonian.exists_brickCycle`.
+
+## Lean: what exists
+
+* Mathlib provides `SimpleGraph.mulCayley` (`Mathlib/Combinatorics/SimpleGraph/Cayley.lean`)
+  and `SimpleGraph.IsHamiltonian` (`Mathlib/Combinatorics/SimpleGraph/Hamiltonian.lean`), with
+  no dihedral Cayley Hamiltonicity theorem; Tau Ceti has no Cayley Hamiltonicity theorem.
+* PaperLib (Google DeepMind's `formal-papers` v4.36.0, AI-written and agent-reviewed, not
+  importable from `KnownResults`) covers finite abelian Cayley graphs only
+  (`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`), not dihedral groups.
 -/
 
 @[expose] public section

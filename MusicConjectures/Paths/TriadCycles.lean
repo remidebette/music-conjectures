@@ -43,8 +43,11 @@ Hamiltonian, the three reflections generate the dihedral group of order 24 (`clo
 
 When no two moves differ by a unit (the first connected one is on 30 notes, offsets 0, 2, 5,
 found by `scripts/bicirculant_cycles.py`), every connected triad graph (`2 ≤ n`) is still
-Hamiltonian by Theorem 3.1 of B. Alspach and C.-Q. Zhang (*Ars Combin.* 28 (1989), 101–108,
-p. 105), formalized in `KnownResults.Combinatorics.Graph.DihedralHamiltonian` and bridged here as
+Hamiltonian by B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral
+groups", *Ars Combinatoria* 28 (1989), 101–108, Theorem 3.1 (p. 105) (cited also in
+S. Bonvicini, T. Pisanski, and A. Žitnik, "All generalized rose window graphs are hamiltonian",
+[arXiv:2504.16205](https://arxiv.org/abs/2504.16205) (v3), Conjecture 1 & p. 2), formalized in
+`KnownResults.Combinatorics.Graph.DihedralHamiltonian` and bridged here as
 `triad_isHamiltonian_of_closure`, `triad_isHamiltonian_of_connected`, and the 30-note theorem
 `triad_thirty_isHamiltonian`.
 
