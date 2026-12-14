@@ -32,8 +32,10 @@ The sandpile group (critical group, graph Jacobian) of a connected graph is the 
 cokernel of its Laplacian, and its order is the number of spanning trees. Both are in PaperLib:
 `SimpleGraph.criticalGroup` is `(G.lapMatrix ℤ).intCriticalGroup`, and
 `SimpleGraph.Connected.natCard_criticalGroup_eq_spanningTreeCount` is Kirchhoff's order formula
-(PaperLib file `PaperLib/Combinatorics/ChipFiring/CriticalGroup.lean`, release v4.36.0: the
-statements were read, the proofs are written by AI agents and reviewed only by agents). The
+(PaperLib files `PaperLib/Combinatorics/ChipFiring/CriticalGroup.lean` and
+`PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean` — notably
+`Matrix.intCriticalGroupEquivIntCokernelSubmatrixNe`, used in `threeTimes` for the cofactor
+determinant reduction — at release v4.36.0; AI-written and agent-reviewed). The
 result goes back to N. Biggs, *Chip-firing and the critical group of a graph*, J. Algebraic
 Combin. 9 (1999) 25–45, Thm 7.3 p. 38 (the group itself as `Ker σ / Im Q`: Thm 4.2 p. 31); the
 description of the structure by the Smith normal form to S. Corry and D. Perkinson, *Divisors
@@ -67,19 +69,31 @@ and Sandpiles*, AMS 2018, Thm 2.33 p. 35 (pages of the authors' draft).
   `B mod k` maps onto the sum-zero subspace over `ZMod k`, `K(L)` embeds as a subgroup of index
   `k` of `K(lapTriad k B)`, proving `OneFactorTripled` for the 12-note Tonnetz `![0, 4, 9]`.
 
+## Sources and attribution
+
 The note graph is the triads' **two-move graph** (two of P, L, R take a major triad to a major
 triad a third or a fifth away), not a quotient of the triad graph: the triad graph is not a
 double cover of it, so the covering theory of Reiner and Tseng does not apply
-(`notes/problems/sandpile-tonnetz.md`). Ours: no source states `lapTriad_mul` or the two-map
-comparison in this form, as far as our search went; the nearest published results are
-A. Berget, A. Manion, M. Maxwell, A. Potechin, V. Reiner, *The critical group of a line graph*,
-Ann. Comb. 16 (2012) 449–488, Cor. 1.4 (arXiv 0904.1246), and V. Reiner,
-D. Tseng, *Critical groups of covering, voltage and signed graphs*, Discrete Math. 318 (2014)
-10–40, §9 (arXiv 1301.2977). For the triads of offsets in arithmetic progression (`0, 1, −1`,
-a shape outside the survey below) the triad graph is the Möbius ladder (odd `n`) or the prism
-(even `n`), whose groups are published: A. D. Mednykh, I. A. Mednykh, Doklady Math. 94 (2016)
-445–449, Cor. 4 p. 448, and A. Dartois, F. Fiorenzi, P. Francini, European J. Combin. 24 (2003)
-815–824, §3 pp. 818–821.
+(`notes/problems/sandpile-tonnetz.md`). Neither Mathlib (which has `SimpleGraph.lapMatrix` but
+no critical group) nor Tau Ceti (which has the critical group as a `sorry` roadmap target in
+`LaplacianSpectraAndSpanningTrees`) formalizes these results.
+
+* **Pattern 1 (`ThreeTimes`, `threeTimes`):** classical consequence of Kirchhoff's matrix-tree
+  theorem and the bipartite singular-value identity `lapTriad_mul`; nearest published
+  spanning-tree / Jacobian literature includes A. Berget, A. Manion, M. Maxwell, A. Potechin,
+  V. Reiner, *The critical group of a line graph*, Ann. Comb. 16 (2012) 449–488, Cor. 1.4
+  (arXiv:0904.1246), V. Reiner, D. Tseng, *Critical groups of covering, voltage and signed
+  graphs*, Discrete Math. 318 (2014) 10–40, §9 (arXiv:1301.2977), A. D. Mednykh, I. A. Mednykh,
+  Doklady Math. 94 (2016) 445–449, Cor. 4 p. 448, A. Dartois, F. Fiorenzi, P. Francini,
+  European J. Combin. 24 (2003) 815–824, §3 pp. 818–821 (arithmetic-progression offsets), and
+  J. Yang, F. Xian, *On the number of spanning trees of bicirculant graphs*, arXiv:2601.12899
+  (2026).
+* **Pattern 2 (`SameAwayFromThree`, `sameAwayFromThree`):** at primes not dividing `2k` (`p ≥ 5`
+  for triads) this follows from D. Lorenzini, *Smith normal form and Laplacians*, *J. Combin.
+  Theory Ser. B* 98 (2008) 1271–1300, Prop. 3.6 applied to `lapTriad_mul`; the prime `2` case
+  and the unified two-map proof (`natCard_criticalGroup_nsmul_eq`) are ours.
+* **Pattern 3 (`OneFactorTripled`, §2 corank-one proof `exists_inj_index_of_corank_one` and
+  `oneFactorTripled_twelve`), plus `lapTriad_mul`:** ours (no published source found).
 
 **What remains open in Lean** (`OneFactorTripled` in general): the third pattern (the invariant
 factors of the triads are those of the notes with exactly one multiplied by three, stated as an
