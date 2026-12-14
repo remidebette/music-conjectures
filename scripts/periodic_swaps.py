@@ -7,7 +7,7 @@ The general claim (`notes/drafts/periodic-swaps.lean`): a group acts freely on a
 finitely many orbits of vertices; a connected fundamental domain is a set of vertices in one
 piece with exactly one vertex in each orbit; two of them are neighbours when they differ in
 exactly one vertex; then every connected fundamental domain is reached from any other, up to
-the group. For any graph this is false (a comb, `MusicConjectures.Periodic.not_general`); the
+the group. For any graph this is false (a comb, `Periodic.not_general`); the
 draft keeps it for Cayley graphs, and every pattern below is one.
 
 Here the graph is a pattern of cells of the plane: a vertex is (a, b, t), t a kind of cell at

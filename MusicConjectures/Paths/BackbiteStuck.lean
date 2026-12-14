@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Paths.BackbiteStuckData
+public import MusicConjectures.Paths.Data.BackbiteStuckData
 public import MusicConjectures.Paths.Cayley
 
 /-!
@@ -17,20 +17,20 @@ bands of 10 layers) are ours, computed (`scripts/backbite_stuck.py`).
 
 **Theorem** (`not_linked_stuck`, `not_backbiteLinked_G20`): the Hamiltonian path `stuckPath` of
 `G20` and its translate by one layer `movedPath` are Hamiltonian paths not linked by backbites
-(Kazazi's move, `MusicConjectures.Backbite`). As `G20` is connected (`connected_G20`) and its left
+(Kazazi's move, `Backbite`). As `G20` is connected (`connected_G20`) and its left
 translations move any vertex to any other (`transl`, `vertexTransitive_G20`), the conjecture
-`VertexTransitiveConjecture` of `MusicConjectures.Backbite` is false
+`VertexTransitiveConjecture` of `Backbite` is false
 (`not_vertexTransitiveConjecture`).
 
 `G20` is Mathlib's Cayley graph `SimpleGraph.mulCayley gens20` of `S₃ × Multiplicative (ℤ/20)`
-(`G20Iso`); its vertex-transitivity is PaperLib's (`MusicConjectures.Cayley`: left translations,
+(`G20Iso`); its vertex-transitivity is PaperLib's (`Cayley`: left translations,
 `SimpleGraph.mulCayleyMulLeftIso`), and its connectedness, proved by the Hamiltonian path, says
 through PaperLib's `SimpleGraph.connected_mulCayley_iff_closure_eq_top` that the three generators
 generate the group (`closure_gens20`).
 
 Proof: an invariant. Every Hamiltonian path reached from `stuckPath`, read in the right direction,
 is `x ++ y.reverse` with `x` one of 26 halves through layers 10 to 19 and `y` one of 26 halves
-through layers 0 to 9 (`Inv`, lists in `MusicConjectures.BackbiteStuckData`). Each half starts at
+through layers 0 to 9 (`Inv`, lists in `BackbiteStuckData`). Each half starts at
 its free end, all of whose neighbours are in the half, so a backbite at that end stays inside the
 half (`exists_of_halvesOK`), and the kernel checks (`decide +kernel`) that it gives a half of the
 same list. The moved path is not of that form. The general step: a property kept by moves between
@@ -44,9 +44,9 @@ Ours (no source but the one above): the Lean statements and proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteStuck
+namespace BackbiteStuck
 
-open MusicConjectures.Backbite MusicConjectures.BackbiteCheck MusicConjectures.BackbiteStuckData
+open Backbite BackbiteCheck BackbiteStuckData
   List
 
 /-! ### Separating two paths by an invariant -/
@@ -201,9 +201,9 @@ def G20Iso : G20 ≃g SimpleGraph.mulCayley gens20 where
     tauto
 
 /-- **Any vertex is moved to any other by a symmetry**: PaperLib's left translations of the
-Cayley graph (`MusicConjectures.Cayley.vertexTransitive_of_iso`). -/
+Cayley graph (`Cayley.vertexTransitive_of_iso`). -/
 theorem vertexTransitive_G20 (x y : S3 × ZMod 20) : ∃ φ : G20 ≃g G20, φ x = y :=
-  MusicConjectures.Cayley.vertexTransitive_of_iso G20Iso x y
+  Cayley.vertexTransitive_of_iso G20Iso x y
 
 /-! ### The copy on `Fin 120` -/
 
@@ -330,11 +330,11 @@ theorem connected_G20 : G20.Connected :=
 /-- **The three generators generate `S₃ × ℤ/20`**: `G20` is connected (PaperLib's
 `SimpleGraph.connected_mulCayley_iff_closure_eq_top`). -/
 theorem closure_gens20 : Subgroup.closure gens20 = ⊤ :=
-  (MusicConjectures.Cayley.connected_iff_of_iso G20Iso).mp connected_G20
+  (Cayley.connected_iff_of_iso G20Iso).mp connected_G20
 
 /-- **Our vertex-transitive conjecture is false**: `G20` is finite, connected and
 vertex-transitive, and backbites do not link all its Hamiltonian paths. -/
 theorem not_vertexTransitiveConjecture : ¬ VertexTransitiveConjecture := fun h =>
   not_backbiteLinked_G20 (h _ G20 connected_G20 vertexTransitive_G20)
 
-end MusicConjectures.BackbiteStuck
+end BackbiteStuck

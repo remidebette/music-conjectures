@@ -57,9 +57,9 @@ Mathlib results relied on: `SimpleGraph.Iso.connected_iff`, `SimpleGraph.Walk.Is
 
 @[expose] public section
 
-namespace MusicConjectures.StepsOneTwo
+namespace StepsOneTwo
 
-open MusicConjectures MusicConjectures.NoteGrid Pointwise
+open FundamentalDomains NoteGrid Pointwise
 
 /-! ### Values and rows -/
 
@@ -850,7 +850,7 @@ theorem card_nDom (m : ℕ) [NeZero m] :
 
 /-! ### Regions up to translation -/
 
-open MusicConjectures.Periodic in
+open Periodic in
 /-- **One region moved to `0` in each class up to translation.** -/
 theorem card_gDomClass_eq (m : ℕ) [NeZero m] :
     Nat.card (GDomClass (noteLattice m 1 2)) = Nat.card (NDom m) := by
@@ -918,4 +918,4 @@ example : ∑ k ∈ Finset.range ((5 + 1) / 2), runCount (5 - 2 * k) = 13 := by 
 example : ∑ k ∈ Finset.range ((7 + 1) / 2), runCount (7 - 2 * k) = 44 := by decide
 example : ∑ k ∈ Finset.range ((12 + 1) / 2), runCount (12 - 2 * k) = 926 := by decide
 
-end MusicConjectures.StepsOneTwo
+end StepsOneTwo

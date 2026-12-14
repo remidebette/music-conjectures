@@ -6,7 +6,7 @@
 | Kind | open on the site, with a Lean statement that the site's review found mis-stated |
 | Difficulty | 70/100 |
 | Tag | B: the folded graphs of [mo-92966](mo-92966.md) (notes of a grid, triads of the Tonnetz) |
-| State | a proof of the mis-stated version is merged (the site's PR 39195), so no proof file can be sent; the site asks for a corrected statement or a genuine answer in a GitHub issue. Chosen as the problem after mo-92966 |
+| State | brief now flags **`STATUS: ONLY A MIS-STATED VERSION WAS PROVED`** (PR #39195); genuine problem remains open pending a corrected statement in a GitHub issue (checked 2026-12-14). Chosen as the problem after mo-92966 |
 
 ## The question
 

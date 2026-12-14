@@ -60,14 +60,8 @@ def Quality.intervals : Quality → List (ZMod 12)
   | .sus4 => [0, 5, 7] | .sus2 => [0, 2, 7] | .six => [0, 4, 7, 9] | .add9 => [0, 4, 7, 2]
   | .dom7sus4 => [0, 5, 7, 10]
 
-/-- A chord: a root on the note clock and a quality. -/
-structure Chord where
-  root : ZMod 12
-  q : Quality
-  deriving DecidableEq, Repr
-
-/-- Moving a chord by `t` half steps. -/
-def Chord.transpose (t : ZMod 12) (c : Chord) : Chord := ⟨c.root + t, c.q⟩
+/-- A chord: a root on the 12-note clock and a quality. -/
+abbrev Chord := ProgressionClock.Chord 12
 
 /-- The scale steps of a mode, from its tonic. -/
 def Mode.steps : Mode → List (ZMod 12)
@@ -78,18 +72,8 @@ def Mode.steps : Mode → List (ZMod 12)
   | .lydian => [0, 2, 4, 6, 7, 9, 11]
   | .phrygian => [0, 1, 3, 5, 7, 8, 10]
 
-/-- A key: a tonic and a mode. -/
-structure Key where
-  tonic : ZMod 12
-  mode : Mode
-  deriving DecidableEq, Repr
-
-/-- The tonic triad of a key. -/
-def Key.tonicChord (k : Key) : Chord :=
-  ⟨k.tonic, if k.mode.tonicFamily = .minor then .min else .maj⟩
-
-/-- Moving a key by `t` half steps. -/
-def Key.transpose (t : ZMod 12) (k : Key) : Key := ⟨k.tonic + t, k.mode⟩
+/-- A key: a tonic and a mode on the 12-note clock. -/
+abbrev Key := ProgressionClock.Key 12
 
 /-- A chord whose root is `a` above the tonic lies in the scale of the mode: the rule of
 `ProgressionClock.inScale` on 12 notes with the fifth. -/
@@ -110,7 +94,7 @@ def dep (pop : Bool) (k : Key) (y x : Chord) : Option Rule :=
 /-- **The rules commute with transposition.** -/
 theorem dep_transpose (pop : Bool) (k : Key) (t : ZMod 12) (y x : Chord) :
     dep pop (k.transpose t) (y.transpose t) (x.transpose t) = dep pop k y x := by
-  simp [dep, Key.transpose, Chord.transpose, add_sub_add_right_eq_sub]
+  simp [dep, ProgressionClock.Key.transpose, ProgressionClock.Chord.transpose, add_sub_add_right_eq_sub]
 
 /-! ## The pile -/
 
@@ -139,8 +123,8 @@ instance (pop : Bool) (k : Key) (prog : List Chord) : Decidable (Closes pop k pr
   inferInstanceAs (Decidable (_ = _))
 
 theorem settle_transpose (pop : Bool) (k : Key) (t : ZMod 12) (x : Chord) (st : List Chord) :
-    settle pop (k.transpose t) (x.transpose t) (st.map (Chord.transpose t)) =
-      (settle pop k x st).map (Chord.transpose t) := by
+    settle pop (k.transpose t) (x.transpose t) (st.map (ProgressionClock.Chord.transpose t)) =
+      (settle pop k x st).map (ProgressionClock.Chord.transpose t) := by
   induction st with
   | nil => rfl
   | cons s st ih =>
@@ -148,8 +132,9 @@ theorem settle_transpose (pop : Bool) (k : Key) (t : ZMod 12) (x : Chord) (st : 
     split <;> simp [ih]
 
 theorem foldl_step_transpose (pop : Bool) (k : Key) (t : ZMod 12) (prog st : List Chord) :
-    (prog.map (Chord.transpose t)).foldl (step pop (k.transpose t)) (st.map (Chord.transpose t)) =
-      (prog.foldl (step pop k) st).map (Chord.transpose t) := by
+    (prog.map (ProgressionClock.Chord.transpose t)).foldl (step pop (k.transpose t))
+        (st.map (ProgressionClock.Chord.transpose t)) =
+      (prog.foldl (step pop k) st).map (ProgressionClock.Chord.transpose t) := by
   induction prog generalizing st with
   | nil => rfl
   | cons x prog ih =>
@@ -159,8 +144,8 @@ theorem foldl_step_transpose (pop : Bool) (k : Key) (t : ZMod 12) (prog st : Lis
 
 /-- **The pile commutes with transposition**: a progression and its pile move together. -/
 theorem pileOf_transpose (pop : Bool) (k : Key) (t : ZMod 12) (prog : List Chord) :
-    pileOf pop (k.transpose t) (prog.map (Chord.transpose t)) =
-      (pileOf pop k prog).map (Chord.transpose t) := by
+    pileOf pop (k.transpose t) (prog.map (ProgressionClock.Chord.transpose t)) =
+      (pileOf pop k prog).map (ProgressionClock.Chord.transpose t) := by
   exact foldl_step_transpose pop k t prog []
 
 /-! ## The grammar the pile is meant to parse -/

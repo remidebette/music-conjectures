@@ -22,8 +22,8 @@ fails the check. The move is A. Kazazi's (arXiv:2610.05068, p. 1, Observation 2.
 reported by our bibliography search; see `notes/problems/arxiv-2610.05068.md`).
 
 Usage:
-    python scripts/backbite_keys.py data > MusicConjectures/Paths/BackbiteHexData.lean
-    python scripts/backbite_keys.py checks K > MusicConjectures/BackbiteHexChecksK.lean
+    python scripts/backbite_keys.py data > MusicConjectures/Paths/BackbiteHex/Data.lean
+    python scripts/backbite_keys.py checks K > MusicConjectures/Paths/BackbiteHex/ChecksK.lean
     python scripts/backbite_keys.py stats
 """
 
@@ -203,16 +203,16 @@ public import MusicConjectures.Paths.BackbiteKeys
 # Keyed certificate for backbites: 12 notes, steps 3, 4, 5 (hexagonal pads) (generated)
 
 Printed by `python scripts/backbite_keys.py data` (do not edit by hand). Data, not trusted: the
-kernel checks it (`MusicConjectures.BackbiteKeys`). {len(paths)} Hamiltonian paths end at the note 0;
+kernel checks it (`BackbiteKeys`). {len(paths)} Hamiltonian paths end at the note 0;
 the greatest depth is {max(depth.values())}; the chains back to the root have at most
 {max(len(c) for c in chains)} moves; {len(seeds)} seeds of {SEED_LEN} vertices.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteHexData
+namespace BackbiteHexData
 
-open MusicConjectures.BackbiteKeys MusicConjectures.BackbiteKeys.WTree
+open BackbiteKeys BackbiteKeys.WTree
 
 set_option maxRecDepth 100000
 
@@ -244,24 +244,28 @@ def chainsT : List (List (Bool × ℕ)) := [
         w(f"/-- All the witnesses, keyed by `key`. -/\ndef witT : WTree :=\n  {top}\n\n")
         w(f"/-- The whole certificate. -/\ndef cert : KCert {N} :=\n")
         w("  ⟨⟨adjT, symT, invT, zeroT, [rootT], 0, [], chainsT⟩, witT⟩\n\n")
-        w("end MusicConjectures.BackbiteHexData\n")
+        w("end BackbiteHexData\n")
         return
     if kind == "checks":
         mod = int(sys.argv[2])
         lo, hi = mod * per, min(len(seeds), (mod + 1) * per)
-        w(f"""import MusicConjectures.Paths.BackbiteHexData
+        w(f"""module
+
+public import MusicConjectures.Paths.BackbiteHex.Data
 
 /-!
 # Kernel checks of the hexagonal-pad certificate, seeds {lo} to {hi - 1} (generated)
 
 Printed by `python scripts/backbite_keys.py checks {mod}` (do not edit by hand). Each theorem runs
 the enumerator from one seed and checks the witness of every path it lists
-(`MusicConjectures.BackbiteKeys.chunkOK`).
+(`BackbiteKeys.chunkOK`).
 -/
 
-namespace MusicConjectures.BackbiteHexData
+@[expose] public section
 
-open MusicConjectures.BackbiteKeys
+namespace BackbiteHexData
+
+open BackbiteKeys
 
 set_option maxRecDepth 100000
 
@@ -269,7 +273,7 @@ set_option maxRecDepth 100000
         for i in range(lo, hi):
             w(f"theorem chunk{i} : chunkOK cert (seedsT.getD {i} []) {N - SEED_LEN} = true := by\n"
               f"  decide +kernel\n\n")
-        w("end MusicConjectures.BackbiteHexData\n")
+        w("end BackbiteHexData\n")
         return
     raise SystemExit("data, checks K or stats")
 

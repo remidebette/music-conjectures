@@ -69,7 +69,7 @@ section Lower
 variable {rhs : S → List (List (Symbol T S))} {c : S → List (Symbol T S) → ℕ} {w : List T}
   {d : Bound S}
 
-omit [DecidableEq S] in
+omit [DecidableEq T] [DecidableEq S] in
 /-- Cutting `ts`'s leaves off the front of a span. -/
 theorem split_yield {t : PTree T S} {ts : List (PTree T S)} {i j : ℕ} (hij : i ≤ j)
     (hj : j ≤ w.length) (hy : t.yield ++ PTree.yieldAll ts = sub w i (j - i)) :

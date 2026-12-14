@@ -50,7 +50,7 @@ What is proved here:
 - **the bridge** (`swaps_of_allLinked`, `mo92966_of_allLinked`): for a subgroup `L` of finite
   index of `ℤⁿ` acting by translation on the square grid, the connected domains of this module
   are those of `MusicConjectures.FundamentalDomains`, and `AllLinked` gives the chains of
-  `MusicConjectures.Swap` that the statement kept for MathOverflow 92966 asks for;
+  `FundamentalDomains.Swap` that the statement kept for MathOverflow 92966 asks for;
 - **swaps alone are not enough** (`not_pureSwap_column`): on the square grid of `ℤ²` with the
   points whose second coordinate is even, a connected domain is two cells one above the other,
   a swap keeps it in its column, and the next column is never reached;
@@ -65,7 +65,7 @@ What is proved here:
   `notes/drafts/periodic-swaps.lean` therefore asks that the folded graph have no cut vertex,
   which holds for Cayley graphs with a normal subgroup (the square, hexagonal and triangle
   patterns among them). With that hypothesis the claim is proved in
-  `MusicConjectures.FoldedGraph` (`allLinked_of_noCutOrbit`), and for the square grid of `ℤⁿ`
+  `FoldedGraph` (`allLinked_of_noCutOrbit`), and for the square grid of `ℤⁿ`
   in `MusicConjectures.GridSwaps` (`allLinked_grid`, `mo92966_main`).
 
 Mathlib results relied on: `SimpleGraph.Connected.map`, `AddSubgroup.IsComplement.finite_left`
@@ -74,8 +74,9 @@ Mathlib results relied on: `SimpleGraph.Connected.map`, `AddSubgroup.IsComplemen
 
 @[expose] public section
 
-namespace MusicConjectures.Periodic
+namespace Periodic
 
+open FundamentalDomains (grid grid_adj_add Swap image_add_eq_vadd isComplement_iff_existsUnique_sub_mem)
 open Pointwise
 
 section General
@@ -198,16 +199,16 @@ theorem isFundamentalDomain_iff_isComplement (S : Set (Fin n → ℤ)) :
 `MusicConjectures.FundamentalDomains`. -/
 theorem isFundamentalDomain_iff (D : Finset (Fin n → ℤ)) :
     IsFundamentalDomain (Multiplicative L) (D : Set (Fin n → ℤ)) ↔
-      MusicConjectures.IsFundamentalDomain L D := by
-  simp only [IsFundamentalDomain, MusicConjectures.IsFundamentalDomain, Finset.mem_coe,
+      FundamentalDomains.IsFundamentalDomain L D := by
+  simp only [IsFundamentalDomain, FundamentalDomains.IsFundamentalDomain, Finset.mem_coe,
     exists_smul_eq_iff]
 
 /-- On a finite set, the connected domains of this module on `grid n` are those of
 `MusicConjectures.FundamentalDomains`. -/
 theorem isConnectedDomain_iff (D : Finset (Fin n → ℤ)) :
     IsConnectedDomain (grid n) (Multiplicative L) (D : Set (Fin n → ℤ)) ↔
-      MusicConjectures.IsConnectedDomain L D := by
-  rw [IsConnectedDomain, MusicConjectures.IsConnectedDomain, isFundamentalDomain_iff]
+      FundamentalDomains.IsConnectedDomain L D := by
+  rw [IsConnectedDomain, FundamentalDomains.IsConnectedDomain, isFundamentalDomain_iff]
 
 /-- The grid's translations are automorphisms. -/
 theorem actsByAutomorphisms_grid : ActsByAutomorphisms (grid n) (Multiplicative L) := by
@@ -221,7 +222,7 @@ theorem IsFundamentalDomain.finite (hL : L.FiniteIndex) {S : Set (Fin n → ℤ)
     (h : IsFundamentalDomain (Multiplicative L) S) : S.Finite :=
   ((isFundamentalDomain_iff_isComplement L S).mp h).finite_left
 
-/-- A step between finite sets gives a `MusicConjectures.Swap`: moving by `L` is a
+/-- A step between finite sets gives a `FundamentalDomains.Swap`: moving by `L` is a
 translation, and replacing one point keeps all points but one. -/
 theorem swap_of_step {A B : Finset (Fin n → ℤ)}
     (h : Step (Multiplicative L) (A : Set (Fin n → ℤ)) (B : Set (Fin n → ℤ))) : Swap A B := by
@@ -247,20 +248,20 @@ theorem swap_of_step {A B : Finset (Fin n → ℤ)}
 connected fundamental domains of `MusicConjectures.FundamentalDomains` are joined by swaps
 through connected fundamental domains, as the statement kept for MathOverflow 92966 asks. -/
 theorem swaps_of_allLinked (hL : L.FiniteIndex) (h : AllLinked (grid n) (Multiplicative L)) :
-    ∀ D E : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D},
+    ∀ D E : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D},
       Relation.ReflTransGen
-        (fun A B : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D} =>
+        (fun A B : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D} =>
           Swap A.1 B.1) D E := by
   intro D E
   let f : {S : Set (Fin n → ℤ) // IsConnectedDomain (grid n) (Multiplicative L) S} →
-      {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D} := fun S =>
+      {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D} := fun S =>
     ⟨(S.2.1.finite hL).toFinset,
       (isConnectedDomain_iff L _).mp (by rw [Set.Finite.coe_toFinset]; exact S.2)⟩
-  have hf : ∀ D : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D},
+  have hf : ∀ D : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D},
       f ⟨D.1, (isConnectedDomain_iff L _).mpr D.2⟩ = D := fun D =>
     Subtype.ext (by simp [f])
   have := Relation.ReflTransGen.lift
-    (p := fun A B : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D} =>
+    (p := fun A B : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D} =>
       Swap A.1 B.1) f
     (fun A B hAB => swap_of_step (L := L) (A := (f A).1) (B := (f B).1)
       (by simp only [f, Set.Finite.coe_toFinset]; exact hAB))
@@ -273,9 +274,9 @@ theorem mo92966_of_allLinked
     (h : ∀ (n : ℕ) (L : AddSubgroup (Fin n → ℤ)), L.FiniteIndex →
       AllLinked (grid n) (Multiplicative L)) :
     ∀ (n : ℕ) (L : AddSubgroup (Fin n → ℤ)), L.FiniteIndex →
-      ∀ D E : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D},
+      ∀ D E : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D},
         Relation.ReflTransGen
-          (fun A B : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D} =>
+          (fun A B : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D} =>
             Swap A.1 B.1) D E :=
   fun n L hL => swaps_of_allLinked hL (h n L hL)
 
@@ -679,4 +680,4 @@ theorem not_general :
 
 end Comb
 
-end MusicConjectures.Periodic
+end Periodic

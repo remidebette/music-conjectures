@@ -1,7 +1,7 @@
 module
 
 public import MusicConjectures.VoiceLeading.VoiceTours
-public import MusicConjectures.VoiceLeading.VoiceToursData
+public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 
 /-!
 # A closed tour of the 792 five-note chords of the twelve-note clock
@@ -26,9 +26,9 @@ chords (no need for the mask to be injective: two equal chords have equal masks)
 
 @[expose] public section
 
-namespace MusicConjectures.VoiceTours
+namespace VoiceTours
 
-open MusicConjectures.VoiceToursData
+open VoiceToursData
 
 /-! ### No repeat, in one pass -/
 
@@ -96,4 +96,4 @@ theorem hasClosedTour_twelve_five : HasClosedTour 12 5 :=
     (by rw [tour12x5_length, Fintype.card_finset_len, ZMod.card]; decide) tour12x5_chain
     tour12x5_close
 
-end MusicConjectures.VoiceTours
+end VoiceTours

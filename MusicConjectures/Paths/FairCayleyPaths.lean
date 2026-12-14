@@ -25,11 +25,9 @@ Ours (no source): the statements in Lean and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.FairCayley
+namespace FairCayley
 
 open Finset Pointwise
-
-set_option linter.unusedSectionVars false
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
@@ -72,8 +70,10 @@ theorem div_mod_add {L a b : ℕ} (hb : b < L) : (a * L + b) / L = a ∧ (a * L 
   rw [Nat.div_mod_unique hL]
   exact ⟨by ring, hb⟩
 
+omit [DecidableEq G] in
 theorem card_pos' (H : Subgroup G) : 0 < Nat.card H := Nat.card_pos
 
+omit [DecidableEq G] in
 /-- **The copies of a coset path along distinct cosets make a coset path.** -/
 theorem ext_isCosetPath {Γ : Set G} {H H' : Subgroup G} {p : ℕ → G} (hp : IsCosetPath Γ H p)
     (hH : H ≤ H') {t : ℕ → G} (ht : ∀ i, t i ∈ Γ) {q : ℕ} (hq : q * Nat.card H = Nat.card H')
@@ -116,6 +116,7 @@ theorem ext_isCosetPath {Γ : Set G} {H H' : Subgroup G} {p : ℕ → G} (hp : I
     have hm := hp.inj _ (Nat.mod_lt k hL) _ (Nat.mod_lt k' hL) (mul_left_cancel heq)
     rw [← Nat.mod_add_div k L, ← Nat.mod_add_div k' L, hm, hd]
 
+omit [Fintype G] in
 /-- **How the copies use a colour**: `q` times as often as the path, plus the steps between
 copies. -/
 theorem cnt_ext (c : Finset G) {p : ℕ → G} (hp0 : p 0 = 1) (t : ℕ → G) {L : ℕ} (hL : 0 < L) :
@@ -173,6 +174,7 @@ theorem cnt_ext (c : Finset G) {p : ℕ → G} (hp0 : p 0 = 1) (t : ℕ → G) {
       simp only [Nat.add_sub_cancel, card_filter, sum_range_succ]
       ring
 
+omit [Fintype G] [DecidableEq G] in
 /-- H ⊔ zpowers ρ is zpowers ρ * H when one of the two is normal. -/
 theorem coe_sup_zpowers (H : Subgroup G) (ρ : G) (hN : (Subgroup.zpowers ρ).Normal ∨ H.Normal) :
     ((H ⊔ Subgroup.zpowers ρ : Subgroup G) : Set G) = (Subgroup.zpowers ρ : Set G) * (H : Set G) := by
@@ -181,6 +183,7 @@ theorem coe_sup_zpowers (H : Subgroup G) (ρ : G) (hN : (Subgroup.zpowers ρ).No
   · exact Subgroup.normal_mul _ _
   · exact Subgroup.mul_normal _ _
 
+omit [DecidableEq G] in
 /-- **Distinct cosets.** If g i H = ρ^i H for every i, and zpowers ρ or H is normal,
 then with q the index of H in H ⊔ zpowers ρ the cosets g i H, i < q, are distinct;
 q is the least positive power of ρ in H. -/
@@ -342,4 +345,4 @@ theorem nested_snoc {Γ : Set G} {C : Finset (Finset G)} (hC : Colours C) {σ : 
     rw [mul_assoc, hold]
     ring
 
-end MusicConjectures.FairCayley
+end FairCayley

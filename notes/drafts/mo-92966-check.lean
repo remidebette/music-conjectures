@@ -6,7 +6,7 @@ import MusicConjectures
 
 The definitions and `main` below are copied unchanged from `notes/drafts/mo-92966.lean` (only
 the docstrings of the file header are left out). `main` is proved by
-`MusicConjectures.Periodic.mo92966_main` (`MusicConjectures/Regions/GridSwaps.lean`), whose statement
+`Periodic.mo92966_main` (`MusicConjectures/Regions/GridSwaps.lean`), whose statement
 uses the library's copies of the same definitions (`MusicConjectures/Regions/FundamentalDomains.lean`):
 the two agree by unfolding, so the term checks as it is.
 
@@ -42,7 +42,7 @@ theorem main : ∀ (n : ℕ) (L : AddSubgroup (Fin n → ℤ)), L.FiniteIndex �
     ∀ D E : {D : Finset (Fin n → ℤ) // IsConnectedDomain L D},
       Relation.ReflTransGen (fun A B : {D : Finset (Fin n → ℤ) // IsConnectedDomain L D} =>
         Swap A.1 B.1) D E :=
-  MusicConjectures.Periodic.mo92966_main
+  Periodic.mo92966_main
 
 #print axioms main
 

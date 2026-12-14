@@ -5,7 +5,7 @@ public import MusicConjectures.Regions.FoldedGraph
 /-!
 # The converse of `allLinked_of_treeLike` fails for domains
 
-`allLinked_of_treeLike` (`MusicConjectures.FoldedGraph`): when `Γ` acts on `G` by automorphisms,
+`allLinked_of_treeLike` (`FoldedGraph`): when `Γ` acts on `G` by automorphisms,
 freely, with finitely many orbits, and the folded graph is tree-like, any two connected
 fundamental domains are linked by steps. For the spanning trees of the folded graph and their
 leaf exchanges the tree-like condition is also necessary (`treeLike_iff_linked`,
@@ -29,9 +29,9 @@ So whether the domains are all linked depends on more than the folded graph.
 
 @[expose] public section
 
-namespace MusicConjectures.DomainConverse
+namespace DomainConverse
 
-open MusicConjectures.Periodic MusicConjectures.LeafExchange
+open Periodic LeafExchange
 
 /-- A vertex of the ladder: a level over `ℤ` and one of four rows. -/
 structure Ladder where
@@ -448,4 +448,4 @@ theorem allLinked_not_treeLike :
   ⟨actsByAutomorphisms_ladder, ladder_free, ladder_finite_orbits, ladder_connected,
     not_treeLike_ladder, allLinked_ladder⟩
 
-end MusicConjectures.DomainConverse
+end DomainConverse

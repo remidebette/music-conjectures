@@ -13,7 +13,8 @@ Left to Solve is one destination among several, not the aim.
 Hearsight is the maintainer's main project ([site](https://hearsight.app),
 [repository](https://github.com/remidebette/hearsight)); its music
 theory is in `spec/lean/` (`MusicSpec`, core Lean 4.36, no Mathlib, names following Mathlib's).
-Nothing here imports it: the Lean versions differ. When a definition is taken from `MusicSpec`,
+Nothing here imports it: the two are kept apart by dependencies (core Lean vs Mathlib and PaperLib),
+and Hearsight's `spec/bridge` imports selected modules from here. When a definition is taken from `MusicSpec`,
 keep its name and say in its docstring which file it comes from. What Hearsight can use goes back
 by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 

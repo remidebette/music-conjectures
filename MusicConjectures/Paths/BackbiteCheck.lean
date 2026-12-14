@@ -30,14 +30,14 @@ search. The argument:
 
 The checks read the neighbours from `adj` only; `hadj` says that `adj` lists the neighbours in `G`.
 
-Ours (no source): the method; the move is Kazazi's (`MusicConjectures.Backbite`).
+Ours (no source): the method; the move is Kazazi's (`Backbite`).
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteCheck
+namespace BackbiteCheck
 
-open MusicConjectures.Backbite List
+open Backbite List
 
 /-- One entry of the tree: a backbite (`rev`: first read the path backwards; `j`: the position
 joined to the first vertex) to the image by the symmetry `s` of the path `par`, at `depth`. -/
@@ -465,4 +465,4 @@ theorem closedB_map (hadj : ∀ x y, G.Adj x y ↔ y ∈ adjOf c x) (hc : check 
 
 end Count
 
-end MusicConjectures.BackbiteCheck
+end BackbiteCheck

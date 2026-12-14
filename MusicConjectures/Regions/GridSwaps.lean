@@ -19,13 +19,13 @@ public import Mathlib.Tactic.Ring.RingNF
 # MathOverflow 92966: swaps link all connected fundamental domains of the grid of ℤⁿ
 
 The square grid of `ℤⁿ` with a subgroup `L` of finite index acting by translation meets the
-hypotheses of `allLinked_of_noCutOrbit` (`MusicConjectures.FoldedGraph`): translations are
+hypotheses of `allLinked_of_noCutOrbit` (`FoldedGraph`): translations are
 automorphisms, the action is free, and the orbits (the classes modulo `L`) are finitely many.
 What is left is that the folded graph has no cut vertex. The proof of `mo92966_main` is then the
-three steps mapped at the top of `MusicConjectures.FoldedGraph`: (i) a connected domain is a tree
+three steps mapped at the top of `FoldedGraph`: (i) a connected domain is a tree
 of representatives over a spanning tree of the folded grid (Serre's lifting), (ii) a swap is a
 leaf exchange of that tree, (iii) leaf exchanges link all spanning trees of a multigraph with no
-cut vertex (Lovász's lemma, `MusicConjectures.LeafExchange`), here `noCut_grid`.
+cut vertex (Lovász's lemma, `LeafExchange`), here `noCut_grid`.
 
 On paper (`notes/problems/mo-92966.md`): the folded graph is a Cayley graph of the finite group
 `ℤⁿ / L`, all its vertices are alike, and a finite connected graph has a vertex that is not a
@@ -39,13 +39,15 @@ translation (which commutes with `L`) does the same for any other class (`noCut_
 **Main results**: `allLinked_grid` (the general claim for the square grid and every subgroup
 of finite index), and `mo92966_main`, the statement kept for MathOverflow 92966
 (`notes/drafts/mo-92966.lean`: any two connected fundamental domains are linked by swaps,
-`MusicConjectures.Swap`, for every `n` and every subgroup of finite index), through the bridge
+`FundamentalDomains.Swap`, for every `n` and every subgroup of finite index), through the bridge
 `mo92966_of_allLinked` of `MusicConjectures.PeriodicGraphs`.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.Periodic
+namespace Periodic
+
+open FundamentalDomains (grid grid_adj_add Swap)
 
 variable {n : ℕ}
 
@@ -243,10 +245,10 @@ the definitions of `MusicConjectures.FundamentalDomains`, which are the draft's)
 and every subgroup `L` of `ℤⁿ` of finite index, any two connected fundamental domains are
 linked by swaps (one cell replaced, up to translation) through connected fundamental domains. -/
 theorem mo92966_main : ∀ (n : ℕ) (L : AddSubgroup (Fin n → ℤ)), L.FiniteIndex →
-    ∀ D E : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D},
+    ∀ D E : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D},
       Relation.ReflTransGen
-        (fun A B : {D : Finset (Fin n → ℤ) // MusicConjectures.IsConnectedDomain L D} =>
+        (fun A B : {D : Finset (Fin n → ℤ) // FundamentalDomains.IsConnectedDomain L D} =>
           Swap A.1 B.1) D E :=
   mo92966_of_allLinked fun _ L _ => allLinked_grid L
 
-end MusicConjectures.Periodic
+end Periodic

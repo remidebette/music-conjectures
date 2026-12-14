@@ -1,32 +1,32 @@
 module
 
 public import MusicConjectures.Regions.LevelCheck
-public import MusicConjectures.Regions.SevenHexData
+public import MusicConjectures.Regions.Data.SevenHexData
 
 /-!
 # The 7-note clock, hexagonal pads: 96 one-octave regions up to translation
 
 Source: MathOverflow question 92966 (D. Feldman, 2012); summary in our own words in
-`notes/problems/mo-92966.md`. The note grid of `MusicConjectures.SevenNotes` (the cell `(a, b)`
+`notes/problems/mo-92966.md`. The note grid of `SevenNotes` (the cell `(a, b)`
 carries the note `2a + b` on the 7-note clock, `noteLattice 7 2 1`), with the six neighbours of
-a hexagonal pad (`hexGrid`, defined in `MusicConjectures.NoteGrid`).
+a hexagonal pad (`hexGrid`, defined in `NoteGrid`).
 
 `count_seven_hex` proves the count that `scripts/tonnetz_regions.py` and
 `notes/drafts/mo-92966-evals.lean` computed: up to translation there are exactly 96 fundamental
-domains connected in `hexGrid`. Same method as `MusicConjectures.TwelveHex`: the levels of
-`level 7 2 1 hexDirs`, printed by `scripts/gen_level_trees.py` (`MusicConjectures.SevenHexData`),
+domains connected in `hexGrid`. Same method as `TwelveHex`: the levels of
+`level 7 2 1 hexDirs`, printed by `scripts/gen_level_trees.py` (`SevenHexData`),
 are checked by the kernel (`decide +kernel`, no `native_decide`) with the checks of
-`MusicConjectures.LevelCheck`. The level sizes are 1, 3, 11, 35, 87, 137 and 96.
+`LevelCheck`. The level sizes are 1, 3, 11, 35, 87, 137 and 96.
 
 Ours (no source): the statement in this form and the proof.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.SevenHex
+namespace SevenHex
 
-open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck
-  MusicConjectures.SevenHexData Pointwise
+open FundamentalDomains NoteGrid LevelCheck
+  SevenHexData Pointwise
 
 
 theorem dirs_ok : dirsOK hexDirs = true := by decide +kernel
@@ -72,13 +72,13 @@ fundamental domains of the cells carrying the note of the origin (steps 2 and 1)
 connected in the six-neighbour grid: a set of 96 of them such that every such domain is a
 translate of exactly one. -/
 theorem count_seven_hex : ∃ F : Finset (Finset (Fin 2 → ℤ)), F.card = 96 ∧
-    (∀ E ∈ F, MusicConjectures.IsFundamentalDomain (noteLattice 7 2 1) E ∧
+    (∀ E ∈ F, FundamentalDomains.IsFundamentalDomain (noteLattice 7 2 1) E ∧
       (Periodic.hexGrid.induce (E : Set (Fin 2 → ℤ))).Connected) ∧
-    ∀ D, MusicConjectures.IsFundamentalDomain (noteLattice 7 2 1) D ∧
+    ∀ D, FundamentalDomains.IsFundamentalDomain (noteLattice 7 2 1) D ∧
       (Periodic.hexGrid.induce (D : Set (Fin 2 → ℤ))).Connected →
         ∃! E, E ∈ F ∧ ∃ a : Fin 2 → ℤ, D = a +ᵥ E := by
   rw [← length6]
   exact count_of_checks adjDirs_hex transInv_hex
     (noteHom_surjective_of (p := 0) (q := 1) (by norm_num)) level6 valid6 increasing6
 
-end MusicConjectures.SevenHex
+end SevenHex

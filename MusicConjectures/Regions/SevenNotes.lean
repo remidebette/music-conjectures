@@ -2,7 +2,7 @@ module
 
 public import MusicConjectures.Regions.GridSwaps
 public import MusicConjectures.Regions.LevelCheck
-public import MusicConjectures.Regions.SevenNotesData
+public import MusicConjectures.Regions.Data.SevenNotesData
 
 /-!
 # The 7-note clock: the swap theorem of mo-92966, and the count of 44
@@ -15,14 +15,14 @@ of cells carrying the note of `(0, 0)`, of index 7.
 
 - `main_seven`: the statement `main` of `notes/drafts/mo-92966.lean` for this subgroup, any two
   connected fundamental domains linked by one-cell swaps: a case of the general theorem
-  `MusicConjectures.Periodic.mo92966_main`. (Earlier it was proved on its own, by a
+  `Periodic.mo92966_main`. (Earlier it was proved on its own, by a
   certificate of swaps between the 44 regions checked by the kernel; the general theorem made
   that unnecessary.)
 - `count_seven`: up to translation there are exactly 44 connected fundamental domains, the count
-  found by `scripts/tonnetz_regions.py`. Same method as `MusicConjectures.TwelveNotes`: the
-  levels of the enumerator `level 7 2 1 squareDirs` (`MusicConjectures.NoteGrid`), printed by
-  `scripts/gen_level_trees.py` (`MusicConjectures.SevenNotesData`), are checked by the kernel
-  (`decide +kernel`, no `native_decide`) with the checks of `MusicConjectures.LevelCheck`. The
+  found by `scripts/tonnetz_regions.py`. Same method as `TwelveNotes`: the
+  levels of the enumerator `level 7 2 1 squareDirs` (`NoteGrid`), printed by
+  `scripts/gen_level_trees.py` (`SevenNotesData`), are checked by the kernel
+  (`decide +kernel`, no `native_decide`) with the checks of `LevelCheck`. The
   level sizes are 1, 2, 6, 16, 38, 62 and 44.
 
 Ours (no source): the statements in this form and the proofs.
@@ -30,10 +30,10 @@ Ours (no source): the statements in this form and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.SevenNotes
+namespace SevenNotes
 
-open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck
-  MusicConjectures.SevenNotesData Pointwise
+open FundamentalDomains NoteGrid LevelCheck
+  SevenNotesData Pointwise
 
 
 /-- The cells carrying the note of the origin on the 7-note clock with steps 2 and 1. -/
@@ -98,4 +98,4 @@ theorem count_seven : ∃ F : Finset (Finset (Fin 2 → ℤ)), F.card = 44 ∧
     (noteHom_surjective_of (p := 0) (q := 1) (by norm_num)) level6 valid6
     increasing6
 
-end MusicConjectures.SevenNotes
+end SevenNotes

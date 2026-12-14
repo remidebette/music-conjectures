@@ -17,7 +17,7 @@ on:
       - "KnownResultsPaperLib/**"
       - "KnownResultsPaperLib.lean"
       - "notes/drafts/**.lean"
-      - "scripts/CheckAxioms.lean"
+      - "scripts/**.lean"
       - "lakefile.toml"
       - "lake-manifest.json"
       - "lean-toolchain"
@@ -41,7 +41,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != pull_request ]; then echo lean=true >> "$GITHUB_OUTPUT"; exit 0; fi
           base=${{ github.event.pull_request.base.sha }}
-          if git diff --name-only "$base" HEAD -- 'MusicConjectures/' 'MusicConjectures.lean' 'KnownResults/' 'KnownResults.lean' 'KnownResultsPaperLib/' 'KnownResultsPaperLib.lean' 'notes/drafts/*.lean' 'scripts/CheckAxioms.lean' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' '.github/workflows/lean.yml' | grep -q .; then
+          if git diff --name-only "$base" HEAD -- 'MusicConjectures/' 'MusicConjectures.lean' 'KnownResults/' 'KnownResults.lean' 'KnownResultsPaperLib/' 'KnownResultsPaperLib.lean' 'notes/drafts/*.lean' 'scripts/*.lean' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' '.github/workflows/lean.yml' | grep -q .; then
             echo lean=true >> "$GITHUB_OUTPUT"
           else
             echo lean=false >> "$GITHUB_OUTPUT"; echo "No Lean file or pin changed: nothing to build."
@@ -139,6 +139,20 @@ jobs:
       - name: Drafts compile
         if: steps.changes.outputs.lean == 'true'
         run: ls notes/drafts/*.lean | xargs -P 4 -I{} sh -c 'echo "== {}"; lake env lean "{}"'
+
+      # Scripts: typecheck every script (the demo scripts' #eval lines are turned into
+      # definitions so CI checks their types without running multi-minute interpreted demos).
+      - name: Scripts compile
+        if: steps.changes.outputs.lean == 'true'
+        run: |
+          ls scripts/*.lean | grep -v '^scripts/CheckAxioms\.lean$' | xargs -P 4 -I{} sh -c '
+            echo "== {}"
+            if grep -q "^#eval " "{}"; then
+              awk "/^#eval /{n++; sub(/^#eval /, \"private def _ciCheck\" n \" := \")} {print}" "{}" | lake env lean --stdin
+            else
+              lake env lean "{}"
+            fi
+          '
 
       - name: Axioms (propext, Classical.choice, Quot.sound only; no sorry, no native_decide)
         if: steps.changes.outputs.lean == 'true'

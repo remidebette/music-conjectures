@@ -12,7 +12,7 @@ The details of each line are in its problem's note and in `git log`.
 | Area | Where it stands |
 |---|---|
 | Set up | Lean 4.36 with Mathlib, Tau Ceti, cslib and PaperLib at their v4.36.0 releases. Left to Solve's formal-conjectures commit (`9097e2f`, Lean 4.33.1) is only recorded in `lakefile.toml`. Build and CI: README, "Setup" and "CI" |
-| Collect and sort | 947 Left to Solve problems scanned, 451 exact matches; those kept are in `notes/candidates.md` (2 A, 6 B, 8 C, 11 found solved on the site) |
+| Collect and sort | 953 Left to Solve problems scanned (455 exact, 2026-12-14); kept candidates in `notes/candidates.md` and `notes/problems/README.md` |
 | mo-92966, one-octave regions | **Proved in Lean**: `main` for every n and every subgroup of finite index (`Regions/GridSwaps.lean`, `mo92966_main`), through the folded graph and its spanning trees; the general claim holds when the folded graph is tree-like (Broersma and Li's condition). The counts 44, 96, 747 and 3487 kernel-checked (`SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), the weighted count by the matrix-tree theorem, steps (1, 2) by tribonacci numbers. Not sent to Left to Solve (the maintainer's decision). `notes/problems/mo-92966.md` |
 | arxiv-2610.05068, backbites | **Proved**: backbites link all Hamiltonian paths of the 24 triads, of the 12 notes by thirds and of the hexagonal pads (`Paths/Backbite*`), and the cycle counts 62 and 126. Our vertex-transitive conjecture is **false** (`Paths/BackbiteStuck.lean`). Kazazi's Conjecture 7.8 is stated, open. `notes/problems/arxiv-2610.05068.md` |
 | gillibert-fair-traversal | **Proved** for three moves, for any set of major/minor moves and for every connected Cayley graph of a dihedral group (`Paths/Fair*`); known on paper before. `notes/problems/gillibert-fair-traversal.md` |
@@ -73,19 +73,25 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 ## Planned, not started
 
-- **Alspach's Hamilton decomposition problem** (B. Alspach, Research problem 59, *Discrete Math.*
-  50 (1984) p. 115, [doi:10.1016/0012-365X(84)90041-4](https://doi.org/10.1016/0012-365X(84)90041-4)):
-  does every connected Cayley graph of a finite abelian group split into Hamiltonian cycles
-  (d/2 of them for an even number d of neighbours; (d − 1)/2 and a perfect matching for odd d)?
-  Open in general; settled up to 5 neighbours and in many cases of 6, and false without
-  commutativity (D. Bryant, M. Dean, *J. Combin. Theory Ser. B* 114 (2015),
-  [arXiv:1408.5211](https://arxiv.org/abs/1408.5211)). Not in formal-conjectures (its
-  `AlspachConjecture.lean` is a different problem). Possible work: a formal statement with its
-  solved cases, 4 neighbours (J.-C. Bermond, O. Favaron, M. Maheo, *J. Combin. Theory Ser. B* 46
-  (1989), [doi:10.1016/0095-8956(89)90040-3](https://doi.org/10.1016/0095-8956(89)90040-3)) and
-  cases of 6 (M. Dean 2006; E. Westlund 2014); the note graph of 12 notes by steps 3, 4, 5 as a
-  worked case (the hexagonal pads, already split in `MusicConjectures/Paths/HexTours.lean`). Notes so far:
-  `notes/problems/alspach-hamilton-decomposition-abelian-cayley.md`.
+### Solved Left to Solve proofs worth adapting
+
+- **`mo-484430` (PR `#245473`, Jacobian / sandpile groups of Cayley graphs):** review its Mathlib-only definitions and lemmas for `MusicConjectures/Chords/Sandpile.lean` (closing `ThreeTimes` / `OneFactorTripled`) and potentially a Mathlib-only critical-group theorem for `KnownResults/`.
+- **`mo-481931` (PR `#143095`, tilings in finite non-abelian groups):** adapt finite-group tiling lemmas into `KnownResults/Combinatorics/Additive/` and generalize cyclic rhythmic canons (`TilingCanons.lean`) to groups such as `DihedralGroup n`.
+- **Candidate solved problems to adapt into `KnownResults/` (from the 2026-12-14 scan):** `mo-264072` & `mo-182266` (difference bases and difference sets), `arxiv-2603.15830` (equidistribution of chord subset sums), `mo-98958` (circulant `{0, 1}`-matrices on `ZMod N`), `oeis-a032191` (Burnside chord/necklace enumeration), and dihedral / palindromic necklace counts (`oeis-a236283`, `oeis-a236332`, `oeis-a185378`, `oeis-a185376`).
+
+### Promising open problems with existing machinery
+
+- **`mo-92966` (unformalized, 0 agents):** offer the Lean statement and `GridSwaps.mo92966_main` proof to Left to Solve when ready; prove the conjectured closed-form recurrence for hexagonal pads with steps `(1, 2)` via `TransferMatrix.lean` and `StepsOneTwoTransfer.lean`.
+- **Tonnetz sandpile patterns (`Chords/Sandpile.lean`):** prove `ThreeTimes` (Pattern 1, via matrix-tree / Schur complement) and `OneFactorTripled` (Pattern 3, starting from the §2 corank-one case on 12 notes).
+- **Unfinished theorems in our own libraries:** Tymoczko's `RotationsSuffice` (`VoiceLeading/Rotations.lean`) and its triad list-model bridge, Jedrzejewski's general Vuza canon theorem (`VuzaConstruction.lean`, `JedrzejewskiTheorem12`), and the next Sands `GoodClocks` cases (`p² q²`, `p² q r`, `p q r s`).
+- **`arxiv-2504.16205` (connected bicirculants):** formalize Alspach–Zhang (1989) Theorem 3.1 on connected cubic Cayley graphs of dihedral groups and bridge it to `MusicConjectures/Paths/TriadCycles.lean` (closing the 30-note offsets `0, 2, 5` case and arbitrary connected triad graphs).
+- **`gillibert-fair-traversal` (0 agents):** extend `FairCayley` / `FairDihedral` / `GreedyVertices` to abelian Cayley graphs (via PaperLib's `CayleyHamiltonian`) or wreath products such as Hook's UTT group (`UniformTriadic.lean`).
+- **Alspach's Hamilton decomposition problem (`alspach-hamilton-decomposition-abelian-cayley`):** B. Alspach, Research problem 59, *Discrete Math.* 50 (1984) p. 115, [doi:10.1016/0012-365X(84)90041-4](https://doi.org/10.1016/0012-365X(84)90041-4). Open for `k ≥ 3` (batch PR `#223471` covers `k = 2`; false without commutativity, Bryant–Dean 2015, [arXiv:1408.5211](https://arxiv.org/abs/1408.5211)). Next step here: M. Dean (2006) for 6-valent circulants with a generating step (generalizing `Paths/HexTours.lean`); notes in `notes/problems/alspach-hamilton-decomposition-abelian-cayley.md`.
+- **`arxiv-2610.05068` (Kazazi backbites):** file a corrected statement issue on Left to Solve (brief flags mis-stated PR `#39195`), and investigate parameterized triad/dihedral backbite families.
+- **`Green31.green_31.variants.abelian` (Sidon subsets in finite abelian groups):** test small cyclic/abelian cases using our `ZMod` additive-combinatorics machinery.
+- **Direct `formal-conjectures` scan (2026-12-14, commit `6a74b2ec`, 5 promising additions in `notes/candidates.md`):** `Wikipedia/LovaszConjecture.lean`, `Arxiv/2211.15847/PeriodicTilingConjecture.lean` (ahead of LTS pin), `Arxiv/2408.15611/PeriodicGolayPairs.lean` (ahead of LTS pin), `Wikipedia/SnakeInTheBox.lean`, and `Arxiv/2604.22375/VisiblyPushdownGroups.lean` (ahead of LTS pin).
+
+*(Outside this promising list, 14 tracked unsolved problems in `notes/candidates.md` / `notes/problems/` are deferred — surveys, crowded major open conjectures, pending PRs, or loose C-tag geometry — and the raw 953-problem scan has ~326 non-music keyword collisions such as canonical divisors or algebraic tori.)*
 
 ## Open questions
 

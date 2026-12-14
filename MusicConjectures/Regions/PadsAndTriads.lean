@@ -23,7 +23,7 @@ public import MusicConjectures.Regions.NoteGrid
 /-!
 # Hexagonal pads and the triads of the Tonnetz: swaps link all one-octave regions
 
-Two corollaries of the general theorem of `MusicConjectures.FoldedGraph`, for the patterns of
+Two corollaries of the general theorem of `FoldedGraph`, for the patterns of
 `notes/problems/mo-92966.md` that were only computed or argued on paper so far.
 
 - **Hexagonal pads** (`allLinked_hex`): the grid of `ℤ²` with the extra steps `±(1, 1)` (six
@@ -49,9 +49,9 @@ statements here say only that swaps link them all.
 
 @[expose] public section
 
-namespace MusicConjectures.Periodic
+namespace Periodic
 
-open MusicConjectures MusicConjectures.NoteGrid
+open FundamentalDomains NoteGrid
 
 section GridLe
 
@@ -283,4 +283,4 @@ theorem card_orbits_tonnetz :
 
 end Tonnetz
 
-end MusicConjectures.Periodic
+end Periodic

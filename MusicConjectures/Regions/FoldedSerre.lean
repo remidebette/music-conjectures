@@ -9,7 +9,7 @@ import all TauCeti.Combinatorics.Graph.Serre.Quotient
 /-!
 # The folded graph and Tau Ceti's quotient graph `Γ\G`
 
-`MusicConjectures.FoldedGraph` builds the folded graph of a graph `G` under a group `Γ` by hand:
+`FoldedGraph` builds the folded graph of a graph `G` under a group `Γ` by hand:
 the orbits as vertices (`Orb`), and as edges the edges of `G` whose ends are in two different
 orbits (`FEdge`), with the pair of orbits of the ends as ends (`fends`). Its docstring compares
 it with Serre's quotient graph `Γ\G` (J.-P. Serre, *Trees*, Springer, 1980, ch. I, §3.1, p. 25).
@@ -47,7 +47,7 @@ PaperLib v4.36.0): `quotient`, `quotientMap`, `quotientMap_mapE_eq_iff`,
 
 @[expose] public section
 
-namespace MusicConjectures.Periodic
+namespace Periodic
 
 open TauCeti TauCeti.SerreGraph SimpleGraph
 
@@ -117,7 +117,7 @@ theorem noInversion [IsCancelSMul Γ V] (h2 : ∀ γ : Γ, γ * γ = 1 → γ = 
   rw [h2 γ hγ, one_smul] at h1
   exact e.adj.ne h1
 
-end MusicConjectures.Periodic
+end Periodic
 
 end
 
@@ -128,7 +128,7 @@ stay private to this file (`import all`). -/
 
 public section
 
-namespace MusicConjectures.Periodic
+namespace Periodic
 
 open TauCeti TauCeti.SerreGraph SimpleGraph
 
@@ -226,6 +226,6 @@ theorem exists_smul_iff (f g : FEdge G Γ) {d e : G.Dart} (hd : d.edge = f.1) (h
     · refine ⟨γ, ?_⟩
       rw [← hd, ← he, ← dartSMul_edge hG γ d, ← hγ, dartSMul_symm, Dart.edge_symm]
 
-end MusicConjectures.Periodic
+end Periodic
 
 end

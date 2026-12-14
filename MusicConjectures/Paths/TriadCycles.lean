@@ -12,7 +12,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 /-!
 # Triad graphs with a ring round the whole note clock are Hamiltonian
 
-The triad graphs of `MusicConjectures.FairClock` (on the note clock `ZMod n`, move `i` joins the major
+The triad graphs of `FairClock` (on the note clock `ZMod n`, move `i` joins the major
 triad on `r` to the minor triad on `r + c i`) are bicirculants with no edge inside either half,
 cyclic Haar graphs: the question of Left to Solve `arxiv-2504.16205` (every connected bicirculant
 but a few exceptions is Hamiltonian; `notes/problems/arxiv-2504.16205.md`) asks for a Hamiltonian
@@ -21,20 +21,20 @@ cycle in each of them.
 **`triad_isHamiltonian`**: if two of the three moves differ by a unit of the note clock
 (`c y - c z` invertible in `ZMod n`), the graph is Hamiltonian (Mathlib's
 `SimpleGraph.IsHamiltonian`). The two moves, alternated, go round a ring through all `2n` triads
-and close it: the ring is the snake of `MusicConjectures.FairClock` when it has a single ring
+and close it: the ring is the snake of `FairClock` when it has a single ring
 (`snake_isHamiltonian` gives the path, the last triad is joined to the first by the move `z`), and
 Mathlib's `SimpleGraph.Walk.IsHamiltonian.isHamiltonian_of_adj` closes it.
 
 **`plr_isHamiltonian`**: on 12 notes, P, L and R: L and R differ by 5, a unit, so L, R, L, R, ...
 goes through the 24 triads (the cycle of fifths, read on the triads). The count of the cycles,
 62 (found by computer by G. Albini and S. Antonini, MCM 2009, CCIS 38, p. 5), is
-`MusicConjectures.BackbiteCycles.card_hamCycles_plr`.
+`BackbiteCycles.card_hamCycles_plr`.
 
 **Cayley graphs of dihedral groups** (`triadIso`): every triad graph is Mathlib's Cayley graph
 `SimpleGraph.mulCayley` of `DihedralGroup n` for the three reflections `sr (c i)`, the major triad
 on `r` read as the rotation `r (-r)` and the minor triad on `r` as the reflection `sr r` (so that
 `r (-a) * sr (c i) = sr (a + c i)`). Through it, PaperLib's Cayley graph theorems
-(`MusicConjectures.Cayley`) give: a triad graph is vertex-transitive (`vertexTransitive_triad`),
+(`Cayley`) give: a triad graph is vertex-transitive (`vertexTransitive_triad`),
 and connected exactly when its three reflections generate the dihedral group
 (`connected_triad_iff`). For P, L, R (`plrIso`, the reflections `sr 0`, `sr 4`, `sr 9` of
 `DihedralGroup 12`): vertex-transitive (`vertexTransitive_plr`), and since the graph is
@@ -50,9 +50,9 @@ Ours (no source): the statement in Lean and the proof (the ring is the snake's).
 
 @[expose] public section
 
-namespace MusicConjectures.TriadCycles
+namespace TriadCycles
 
-open MusicConjectures.FairClock SimpleGraph
+open FairClock SimpleGraph
 
 variable {n : ℕ} [NeZero n]
 
@@ -181,4 +181,4 @@ theorem closure_plr : Subgroup.closure ({sr 0, sr 4, sr 9} : Set (DihedralGroup 
 
 end Dihedral
 
-end MusicConjectures.TriadCycles
+end TriadCycles

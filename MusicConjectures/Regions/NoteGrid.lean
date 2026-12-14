@@ -61,9 +61,9 @@ Cells are pairs `ℤ × ℤ` in the computation and points `Fin 2 → ℤ` in th
 
 @[expose] public section
 
-namespace MusicConjectures.NoteGrid
+namespace NoteGrid
 
-open MusicConjectures Pointwise
+open FundamentalDomains Pointwise
 
 /-! ### The computation -/
 
@@ -452,7 +452,7 @@ theorem isConnectedDomain_iff_good {m : ℕ} [NeZero m] {sa sb : ℤ}
 /-- A fundamental domain of the note lattice, connected in `G`. -/
 def IsDomainOf (G : SimpleGraph (Fin 2 → ℤ)) (m : ℕ) (sa sb : ℤ) (D : Finset (Fin 2 → ℤ)) :
     Prop :=
-  MusicConjectures.IsFundamentalDomain (noteLattice m sa sb) D ∧
+  FundamentalDomains.IsFundamentalDomain (noteLattice m sa sb) D ∧
     (G.induce (D : Set (Fin 2 → ℤ))).Connected
 
 /-- **The enumerator is correct for `G`.** -/
@@ -482,9 +482,11 @@ theorem isConnectedDomain_iff_level {m : ℕ} [NeZero m] {sa sb : ℤ}
       ∃ l ∈ level m sa sb squareDirs (m - 1), ∃ a : Fin 2 → ℤ, D = a +ᵥ toSet l :=
   isDomain_iff_level_of adjDirs_square transInv_grid hsurj D
 
-end MusicConjectures.NoteGrid
+end NoteGrid
 
-namespace MusicConjectures.Periodic
+namespace Periodic
+
+open FundamentalDomains (grid grid_adj_add)
 
 /-- The hexagonal pads: the square grid of `ℤ²` and the diagonal steps `±(1, 1)`. -/
 def hexGrid : SimpleGraph (Fin 2 → ℤ) :=
@@ -502,11 +504,11 @@ theorem hexGrid_adj_add {x y : Fin 2 → ℤ} (h : hexGrid.Adj x y) (a : Fin 2 �
     · exact Or.inl (by rw [h']; abel)
     · exact Or.inr (by rw [h']; abel)
 
-end MusicConjectures.Periodic
+end Periodic
 
-namespace MusicConjectures.NoteGrid
+namespace NoteGrid
 
-open MusicConjectures.Periodic
+open Periodic
 
 /-! ### The hexagonal pads -/
 
@@ -539,4 +541,4 @@ theorem adjDirs_hex : AdjDirs hexGrid hexDirs := by
         · rw [← toV_add, add_assoc]
           exact congrArg _ (by ext <;> simp)
 
-end MusicConjectures.NoteGrid
+end NoteGrid

@@ -17,16 +17,16 @@ written as a Cayley graph:
 * `connected_iff_of_iso`: it is connected exactly when the generators generate the group,
   PaperLib's `SimpleGraph.connected_mulCayley_iff_closure_eq_top`.
 
-Used for the triads under P, L, R (`MusicConjectures.TriadCycles.plrIso`, the dihedral group of
+Used for the triads under P, L, R (`TriadCycles.plrIso`, the dihedral group of
 order 24 by three reflections) and the graph `G20` of Wu and Peng
-(`MusicConjectures.BackbiteStuck.G20Iso`).
+(`BackbiteStuck.G20Iso`).
 
 Ours (no source): the two transfers (one line each).
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.Cayley
+namespace Cayley
 
 open SimpleGraph
 
@@ -43,4 +43,4 @@ theorem connected_iff_of_iso (e : G ≃g mulCayley s) :
     G.Connected ↔ Subgroup.closure s = ⊤ :=
   e.connected_iff.trans (connected_mulCayley_iff_closure_eq_top s)
 
-end MusicConjectures.Cayley
+end Cayley
