@@ -76,6 +76,7 @@ public import MusicConjectures.Harmony.CadentialSets
 public import MusicConjectures.Microtonal.NeutralDeformation
 public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.CoverCategory
+public import MusicConjectures.Chords.CoverFibration
 public import MusicConjectures.Chords.NerveBetti
 public import MusicConjectures.Chords.TriadEquallySpaced
 public import MusicConjectures.Chords.TriadHalf

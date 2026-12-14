@@ -28,8 +28,8 @@ is an affine map `x ↦ u x + b` with `u` invertible that sends `A` into `B`.
   one-to-one; with both (primitive covers) it is a bijection between covers of `n` chords each. On
   the indices it is always the bijection `m ↦ u m`.
 
-Not stated here: the functor to the group of affine maps, of which this category is a fibred
-category (the chord `u A + b` is the least target of a map with given `u` and `b`).
+The functor to the group of affine maps, over which this category is fibred and opfibred, is in
+`CoverFibration`.
 -/
 
 @[expose] public section
