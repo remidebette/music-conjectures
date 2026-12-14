@@ -33,14 +33,25 @@ Concrete musical counts follow at once:
 
 ## Sources
 
-* Left to Solve [`oeis-a032191`](https://lefttosolve.com/p/oeis-a032191), PR #39754
-  (binary necklaces with 6 black beads via Burnside's lemma and `card_orderOf_eq_totient`);
-  notes in `notes/problems/oeis-a032191.md`.
+* [OEIS A032191](https://oeis.org/A032191) and Left to Solve
+  [`oeis-a032191`](https://lefttosolve.com/p/oeis-a032191) (`@xor2k`,
+  `lefttosolve2/open-math-agents` PR `#39754`, 2026-11-28, binary necklaces with 6 black beads
+  via Burnside's lemma and `card_orderOf_eq_totient`); notes in `notes/problems/oeis-a032191.md`.
+* P. A. MacMahon, "Applications of a theory of permutations in circular procession to the theory
+  of numbers", *Proc. London Math. Soc.* 23 (1892), 305–313.
 * G. T. Toussaint, *The Geometry of Musical Rhythm* (CRC Press, 2013): necklaces as cyclic
   rhythms.
 
-Ours: the unified Mathlib-only Burnside theorem for arbitrary `(n, k)` on `ZMod n` and its
-note-clock corollaries.
+## Lean: what exists
+
+* Mathlib provides Burnside's lemma (`MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group`)
+  and `IsAddCyclic.card_addOrderOf_eq_totient`, without necklace enumeration; Tau Ceti has none.
+* PaperLib (v4.36.0, AI-written and agent-reviewed, not importable from `KnownResults`) formalizes
+  unconstrained `n`-bead necklaces and Burnside–Moreau–MacMahon enumeration in
+  `PaperLib/Combinatorics/Words/Necklace.lean` (`Necklace`, `card_fixedByWordRotate`).
+
+Ours: the standalone Mathlib-only Burnside theorem for fixed-cardinality (`k`-note chord) orbits
+on `ZMod n` and corollaries on note clocks of 7, 12, and 24 notes.
 -/
 
 @[expose] public section

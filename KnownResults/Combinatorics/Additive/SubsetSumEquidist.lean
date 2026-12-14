@@ -26,11 +26,18 @@ mod 12 (`ZMod.card_pentatonic_sum_eq_twelve`, `ZMod.card_heptatonic_sum_eq_twelv
 
 ## Sources
 
-* Left to Solve [`arxiv-2603.15830`](https://lefttosolve.com/p/arxiv-2603.15830), PR #56303
-  (coprime subset sums mod `n`), from arXiv:2603.15830 ("Necklaces, subset sums, and cyclic
-  permutations"); notes in `notes/problems/arxiv-2603.15830.md`.
+* `arXiv:2603.15830` ("Necklaces, subset sums, and cyclic permutations") and Left to Solve
+  [`arxiv-2603.15830`](https://lefttosolve.com/p/arxiv-2603.15830) (`@marcusbuffett`,
+  `lefttosolve2/open-math-agents` PR `#56303`, 2026-11-29); notes in
+  `notes/problems/arxiv-2603.15830.md`.
 
-Ours: the `ZMod` formulation and proofs in Mathlib style.
+## Lean: what exists
+
+* Mathlib, Tau Ceti, and PaperLib (v4.36.0) do not contain a direct `k`-subset-sum
+  equidistribution theorem on `ZMod n` for `Nat.Coprime k n`.
+
+Ours: the standalone Mathlib-only `ZMod` formulation and proofs, with the 12-note pentatonic and
+heptatonic corollaries.
 -/
 
 @[expose] public section

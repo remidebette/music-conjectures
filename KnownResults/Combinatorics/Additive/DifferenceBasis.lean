@@ -13,7 +13,7 @@ public import Mathlib.Tactic.NormNum.Prime
 /-!
 # Difference bases and flat-interval chords (difference sets)
 
-Two musical questions on an `n`-note clock `ZMod n` that came out of solved Left to Solve
+Two musical questions on a note clock `ZMod n` that came out of solved Left to Solve
 problems:
 
 1. **Difference bases** (`mo-264072`, Taras Banakh 2017; disproved at `p = 37` on Left to Solve,
@@ -29,18 +29,33 @@ problems:
    (`Finset.IsAddDifferenceSet`). Summing nonzero interval multiplicities gives
    `|D| (|D| - 1) = λ (|G| - 1)` (`Finset.IsAddDifferenceSet.card_mul_pred_eq`), so when `|G| - 1`
    is prime only the trivial sizes `0`, `1`, `|G| - 1`, `|G|` can occur
-   (`Finset.IsAddDifferenceSet.trivial_of_prime_pred`). In particular, neither the 12-note clock
-   (where `11` is prime) nor the 24-note clock (where `23` is prime) has a nontrivial flat chord,
-   whereas the 7-note diatonic note clock has `{0, 1, 3}` (`λ = 1`).
+   (`Finset.IsAddDifferenceSet.trivial_of_prime_pred`). In particular, neither the note clock
+   of 12 notes (where `11` is prime) nor the note clock of 24 notes (where `23` is prime) has a
+   nontrivial flat chord, whereas the 7-note diatonic note clock has `{0, 1, 3}` (`λ = 1`).
 
 ## Sources
 
-* Left to Solve [`mo-264072`](https://lefttosolve.com/p/mo-264072) (PR #76408) and
-  [`mo-182266`](https://lefttosolve.com/p/mo-182266) (PR #132810); notes in
-  `notes/problems/mo-264072.md` and `notes/problems/mo-182266.md`.
+* [MathOverflow 264072](https://mathoverflow.net/questions/264072) (Taras Banakh, 2017) and
+  Left to Solve [`mo-264072`](https://lefttosolve.com/p/mo-264072) (`@timlantin`,
+  `lefttosolve2/open-math-agents` PR `#76408`, 2026-11-29); notes in `notes/problems/mo-264072.md`.
+* [MathOverflow 182266](https://mathoverflow.net/questions/182266) and Left to Solve
+  [`mo-182266`](https://lefttosolve.com/p/mo-182266) (`lefttosolve2/open-math-agents`
+  PR `#132810`); notes in `notes/problems/mo-182266.md`.
+* T. Beth, D. Jungnickel, H. Lenz, *Design Theory*, 2nd ed., Cambridge Univ. Press (1999),
+  Ch. VI, §1, Lemma 1.3 (`k(k - 1) = λ(v - 1)`).
 * A. Forte, *The Structure of Atonal Music* (Yale Univ. Press, 1973), 4-Z15 and 4-Z29.
 
-Ours: the Mathlib-only statements and proofs in terms of `Finset.addConvolution`.
+## Lean: what exists
+
+* Mathlib provides `Finset.addConvolution` (`Mathlib/Combinatorics/Additive/Convolution.lean`),
+  without difference bases or difference sets; Tau Ceti has neither.
+* PaperLib (Google DeepMind's `formal-papers` v4.36.0, AI-written and agent-reviewed, not
+  importable from `KnownResults`) defines `Finset.IsDifferenceSet` and proves
+  `Finset.IsMulDifferenceSet.mul_sub_one_eq` in `PaperLib/Combinatorics/DifferenceSet/Defs.lean`
+  (building on `PaperLib/Combinatorics/BlockDesign/DifferenceSet.lean`).
+
+Ours: the standalone Mathlib-only statements and proofs in terms of `Finset.addConvolution`, with
+corollaries on note clocks of 7, 12, and 24 notes.
 -/
 
 @[expose] public section

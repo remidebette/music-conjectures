@@ -24,12 +24,25 @@ discrete Fourier transform `ZMod.dft` (`ZMod.dft_circulantMatrix_mulVec`), with 
 
 ## Sources
 
-* Left to Solve [`mo-98958`](https://lefttosolve.com/p/mo-98958), PR #87937 (subgroups give
-  singular circulant matrices); notes in `notes/problems/mo-98958.md`.
+* [MathOverflow 98958](https://mathoverflow.net/questions/98958) and Left to Solve
+  [`mo-98958`](https://lefttosolve.com/p/mo-98958) (`@caa1982`, `lefttosolve2/open-math-agents`
+  PR `#87937`, 2026-11-29, subgroup singularity); notes in `notes/problems/mo-98958.md`.
+* P. J. Davis, *Circulant Matrices*, 2nd ed., AMS Chelsea (1994), Theorem 3.2.2 (DFT
+  diagonalization and eigenvalues).
 * E. Amiot, *Music Through Fourier Space* (Springer, 2016), Ch. 1 & Thm 3.28 p. 67.
 
-Ours: the full Mathlib-only Fourier diagonalization and determinant characterization on `ZMod N`,
-yielding the `mo-98958` subgroup singularity statement as a corollary.
+## Lean: what exists
+
+* Mathlib provides `Matrix.circulant` (`Mathlib/LinearAlgebra/Matrix/Circulant.lean`) and
+  `ZMod.dft` (`Mathlib/Analysis/Fourier/ZMod.lean`), without DFT diagonalization or determinant
+  factorization for circulant matrices; Tau Ceti has neither.
+* PaperLib (v4.36.0, AI-written and agent-reviewed, not importable from `KnownResults`) formalizes
+  DFT eigenvalues and unitary circulant diagonalization over `Fin N` in
+  `PaperLib/LinearAlgebra/Matrix/CirculantDFT.lean` (`Matrix.dftCirculantEigenvalue`,
+  `Matrix.dftMatrix`) and `PaperLib/LinearAlgebra/Matrix/CirculantSpectral.lean`.
+
+Ours: the standalone Mathlib-only `ZMod.dft` diagonalization and determinant characterization on
+`ZMod N`, yielding the `mo-98958` subgroup singularity statement as a corollary.
 -/
 
 @[expose] public section
