@@ -1,6 +1,8 @@
-import MusicConjectures.Paths.FairCayleyPaths
-import MusicConjectures.Paths.FairClock
-import PaperLib.Combinatorics.SimpleGraph.CayleyHamiltonian
+module
+
+public import MusicConjectures.Paths.FairCayleyPaths
+public import MusicConjectures.Paths.FairClock
+public import PaperLib.Combinatorics.SimpleGraph.CayleyHamiltonian
 
 /-!
 # From coset paths to a fair list of Hamiltonian paths of a Cayley graph
@@ -20,6 +22,8 @@ Ours (no source): the statements in Lean and the proofs. `walkUpTo` stays ours: 
 `SimpleGraph.Walk.ofSupport` ends at `l.head`/`l.getLast` and has no lemma for its edges, so the
 coset walk through it needed a `Walk.copy` and more list lemmas than the two short inductions here.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairCayley
 

@@ -1,5 +1,7 @@
-import MusicConjectures.Paths.FairDihedralPaths
-import MusicConjectures.Paths.FairDihedralMix
+module
+
+public import MusicConjectures.Paths.FairDihedralPaths
+public import MusicConjectures.Paths.FairDihedralMix
 
 /-!
 # Every connected Cayley graph of a dihedral group has a fair traversal
@@ -21,6 +23,8 @@ AI-written, not checked by us); the polytope is Edmonds' (1970).
 
 Ours (no source): the statements in Lean and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairCayley
 

@@ -1,4 +1,6 @@
-import MusicConjectures.Paths.FairCayleyAverage
+module
+
+public import MusicConjectures.Paths.FairCayleyAverage
 
 /-!
 # Nested coset paths in the dihedral groups
@@ -23,6 +25,8 @@ rotation, has no such step (exhaustive search, `scripts/fair_dihedral.py`).
 
 Ours (no source): the statements in Lean and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairCayley
 

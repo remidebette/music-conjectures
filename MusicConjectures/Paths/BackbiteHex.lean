@@ -1,7 +1,9 @@
-import MusicConjectures.Paths.BackbiteHexChecks0
-import MusicConjectures.Paths.BackbiteHexChecks1
-import MusicConjectures.Paths.BackbiteHexChecks2
-import MusicConjectures.Paths.HexTours
+module
+
+public import MusicConjectures.Paths.BackbiteHexChecks0
+public import MusicConjectures.Paths.BackbiteHexChecks1
+public import MusicConjectures.Paths.BackbiteHexChecks2
+public import MusicConjectures.Paths.HexTours
 
 /-!
 # The 12 notes on hexagonal pads: backbites link all Hamiltonian paths
@@ -31,6 +33,8 @@ The earlier certificate of `MusicConjectures.BackbiteCheck`, which lists the pat
 
 Ours (no source): the statement in Lean and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteHex
 

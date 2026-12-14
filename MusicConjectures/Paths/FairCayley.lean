@@ -1,5 +1,8 @@
-import Mathlib
-import KnownResults.Combinatorics.Polymatroid.GreedyVertices
+module
+
+public import Mathlib
+public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
+import all TauCeti.Order.Lattice.Submodular
 
 /-!
 # Fair traversals of Cayley graphs: the rank of a set of colours
@@ -26,6 +29,8 @@ greedy vertices. The plan follows G8 of [lnv-louis/math](https://github.com/lnv-
 
 Ours (no source): the statements in Lean and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairCayley
 
