@@ -908,7 +908,7 @@ theorem Faithful.formHolds_of_checks [NeZero n] (hf : Faithful φ g) (h : formCh
     simpa only [List.map_cons, List.map_nil, root'_via, slash_via, hf.ch_via, key_via_zero, hf.key_via_iv, map_zero, hf.map_iv, tonicChord_via, List.length_map] using this
   · have e := hf.reading_via [(ch (1 : ZMod a) (0) .maj).root', (ch (1 : ZMod a) (-1) .maj).root', ⟨(ch (1 : ZMod a) (0) .maj), iv (1 : ZMod a) 1⟩, (ch (1 : ZMod a) (1) .dom7).root', (ch (1 : ZMod a) (0) .maj).root'] (by near_tac)
     rw [r1] at e
-    simp only [List.map_cons, List.map_nil, root'_via, slash_via, hf.ch_via, key_via_zero, hf.key_via_iv, map_zero, hf.map_iv, tonicChord_via, List.length_map] at e
+    simp only [List.map_cons, List.map_nil, root'_via, slash_via, hf.ch_via, hf.map_iv] at e
     rw [e]
     have := (hf.closes_via false (nearK_zero _) (nearC_tonic (near_mono near_zero (by norm_num))) [(ch (1 : ZMod a) (0) .maj), (ch (1 : ZMod a) (-1) .maj), (ch (1 : ZMod a) (1) .dom7), (ch (1 : ZMod a) (1) .dom7), (ch (1 : ZMod a) (0) .maj)] (by near_tac)).2 (by rw [← r1]; exact r2)
     simpa only [List.map_cons, List.map_nil, root'_via, slash_via, hf.ch_via, key_via_zero, hf.key_via_iv, map_zero, hf.map_iv, tonicChord_via, List.length_map] using this
@@ -954,7 +954,7 @@ theorem Faithful.formHolds_of_checks [NeZero n] (hf : Faithful φ g) (h : formCh
       ch (1 : ZMod a) 1 .maj, ch (1 : ZMod a) 3 .min].map (Chord.via φ))) _ (⟨iv (1 : ZMod a) 3, .minor⟩ : Key a)
       (fun k hk => hf.homeScore_via hk _ hl) (fun k' hk' => hk'.homeScore_le)
       (nearK_iv _ _ (by norm_num)) bc.1 bc.2
-    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, key_via_zero, timedVia, timedLoop] at key
+    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv] at key
     unfold impliedHome
     have := foldl_best_keys _ _ key
     convert this using 2
@@ -962,7 +962,7 @@ theorem Faithful.formHolds_of_checks [NeZero n] (hf : Faithful φ g) (h : formCh
     have bc := bestCheck_spec b2
     have key := hf.best_via _ (near_fst hL) (fun k => timedHomeScore g 4 k (timedVia φ (timedLoop (1 : ZMod a) [(0, .maj, 4), (-2, .maj, 4)]))) _ (⟨0, .mixolydian⟩ : Key a)
       (fun k hk => hf.timedHomeScore_via 4 hk _ hL) (fun k' hk' => le_trans (Far.timedHomeScore_le 4 (by rw [timedVia_fst]; exact hk')) (by norm_num)) (nearK_zero _) bc.1 bc.2
-    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, key_via_zero, timedVia, timedLoop] at key
+    simp only [List.map_cons, List.map_nil, hf.ch_via, key_via_zero, timedVia, timedLoop] at key
     unfold timedHome
     have := foldl_best_keys _ _ key
     convert this using 2
@@ -970,7 +970,7 @@ theorem Faithful.formHolds_of_checks [NeZero n] (hf : Faithful φ g) (h : formCh
     have bc := bestCheck_spec b3
     have key := hf.best_via _ (near_fst hL) (fun k => timedHomeScore g 4 k (timedVia φ (timedLoop (1 : ZMod a) [(-2, .maj, 4), (-1, .maj, 4), (0, .maj, 8)]))) _ (⟨0, .mixolydian⟩ : Key a)
       (fun k hk => hf.timedHomeScore_via 4 hk _ hL) (fun k' hk' => le_trans (Far.timedHomeScore_le 4 (by rw [timedVia_fst]; exact hk')) (by norm_num)) (nearK_zero _) bc.1 bc.2
-    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, key_via_zero, timedVia, timedLoop] at key
+    simp only [List.map_cons, List.map_nil, hf.ch_via, key_via_zero, timedVia, timedLoop] at key
     unfold timedHome
     have := foldl_best_keys _ _ key
     convert this using 2
@@ -1008,7 +1008,7 @@ theorem Faithful.formHolds_of_checks [NeZero n] (hf : Faithful φ g) (h : formCh
     have bc := bestCheck_spec b4
     have key := hf.best_via _ (near_fst hL) (fun k => orderedScore g k (timedVia φ (timedLoop (1 : ZMod a) [(0, .maj, 4), (3, .min, 4), (-1, .maj, 4), (1, .maj, 4)]))) _ (⟨0, .major⟩ : Key a)
       (fun k hk => hf.orderedScore_via hk _ hL) (fun k' hk' => le_trans (Far.orderedScore_le (by rw [timedVia_fst]; exact hk')) (by norm_num)) (nearK_zero _) bc.1 bc.2
-    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, key_via_zero, timedVia, timedLoop] at key
+    simp only [List.map_cons, List.map_nil, hf.ch_via, key_via_zero, timedVia, timedLoop] at key
     unfold orderedHome
     have := foldl_best_keys _ _ key
     convert this using 2
@@ -1019,7 +1019,7 @@ theorem Faithful.formHolds_of_checks [NeZero n] (hf : Faithful φ g) (h : formCh
     have bc := bestCheck_spec b5
     have key := hf.best_via _ (near_fst hL) (fun k => orderedScore g k (timedVia φ (timedLoop (1 : ZMod a) [(-1, .maj, 4), (2, .min, 4), (3, .min, 4), (1, .maj, 4)]))) _ (⟨iv (1 : ZMod a) (-1), .lydian⟩ : Key a)
       (fun k hk => hf.orderedScore_via hk _ hL) (fun k' hk' => le_trans (Far.orderedScore_le (by rw [timedVia_fst]; exact hk')) (by norm_num)) (nearK_iv _ _ (by norm_num)) bc.1 bc.2
-    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, key_via_zero, timedVia, timedLoop] at key
+    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, timedVia, timedLoop] at key
     unfold orderedHome
     have := foldl_best_keys _ _ key
     convert this using 2
@@ -1027,7 +1027,7 @@ theorem Faithful.formHolds_of_checks [NeZero n] (hf : Faithful φ g) (h : formCh
     have bc := bestCheck_spec b6
     have key := hf.best_via _ (near_fst hL) (fun k => orderedScore g k (timedVia φ (timedLoop (1 : ZMod a) [(-2, .maj, 4), (-1, .maj, 4), (0, .maj, 8)]))) _ (⟨iv (1 : ZMod a) (-2), .lydian⟩ : Key a)
       (fun k hk => hf.orderedScore_via hk _ hL) (fun k' hk' => le_trans (Far.orderedScore_le (by rw [timedVia_fst]; exact hk')) (by norm_num)) (nearK_iv _ _ (by norm_num)) bc.1 bc.2
-    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, key_via_zero, timedVia, timedLoop] at key
+    simp only [List.map_cons, List.map_nil, hf.ch_via, hf.key_via_iv, timedVia, timedLoop] at key
     unfold orderedHome
     have := foldl_best_keys _ _ key
     convert this using 2
