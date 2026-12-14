@@ -5,9 +5,9 @@ import MusicConjectures
 
 Run with `lake env lean notes/drafts/mo-92966-evals.lean` after `lake build`. Everything here is
 `#eval`: a second computation of the numbers of `scripts/tonnetz_regions.py`, independent of the
-Python code, not a proof. What is proved is in `MusicConjectures/NoteGrid.lean` (the enumerator
+Python code, not a proof. What is proved is in `MusicConjectures/Regions/NoteGrid.lean` (the enumerator
 `level` lists exactly the connected fundamental domains, for every note clock) and
-`MusicConjectures/SevenNotes.lean` (the swap conjecture and the count of 44 on 7 notes).
+`MusicConjectures/Regions/SevenNotes.lean` (the swap conjecture and the count of 44 on 7 notes).
 
 `level` keeps each level in a list and tests membership one by one: fine for 7 notes, too slow
 for 12. `levelFast` below is the same growth (it calls `extend` and `canon` from `NoteGrid`) with

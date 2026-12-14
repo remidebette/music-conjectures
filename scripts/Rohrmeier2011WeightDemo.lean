@@ -1,5 +1,5 @@
-import MusicConjectures.Rohrmeier2011Weight
-import MusicConjectures.GrammarViterbi
+import MusicConjectures.Grammar.Rohrmeier2011Weight
+import MusicConjectures.Grammar.GrammarViterbi
 
 /-!
 Run with `lake env lean scripts/Rohrmeier2011WeightDemo.lean`: finds the cheapest tree of the

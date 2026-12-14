@@ -5,7 +5,7 @@ import Mathlib
 
 **Draft, built** against the pinned formal-conjectures (Lean 4.33.1, its Mathlib):
 `lake env lean notes/drafts/mo-92966.lean` reports one `sorry` (the body of `main`) and nothing
-else. The definitions are repeated, with no `sorry`, in `MusicConjectures/FundamentalDomains.lean`
+else. The definitions are repeated, with no `sorry`, in `MusicConjectures/Regions/FundamentalDomains.lean`
 with small facts that test them; this file stays self-contained, as the site's format asks.
 
 Source: https://mathoverflow.net/questions/92966 (D. Feldman, 2012; one answer, R. Bacher).
@@ -27,7 +27,7 @@ Proved in this repository's library (not in this file): `main` for `n = 1`
 
 **Proved in general** (in the library, not in this file, which keeps its `sorry` as
 the site's format asks): `MusicConjectures.Periodic.mo92966_main`
-(`MusicConjectures/GridSwaps.lean`), for every `n` and every subgroup of finite index, axioms
+(`MusicConjectures/Regions/GridSwaps.lean`), for every `n` and every subgroup of finite index, axioms
 propext, Classical.choice, Quot.sound. `notes/drafts/mo-92966-check.lean` copies the definitions
 and `main` of this file unchanged and closes `main` with it. The argument is in
 `notes/problems/mo-92966.md` ("A proof by the folded graph and its trees").

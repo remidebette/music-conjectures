@@ -35,7 +35,7 @@ Our question: **what is that group for the Tonnetz?** Two graphs are meant by "t
   minor triads sharing two of its notes — the moves P, L, R of neo-Riemannian theory. Three
   neighbours each way, bipartite; it is the Cayley graph of the dihedral group of order `2n` by
   three reflections (B. Alspach, C.-Q. Zhang, Ars Combin. 28 (1989), pp. 106–107, used already in
-  `MusicConjectures/FairClock.lean`).
+  `MusicConjectures/Paths/FairClock.lean`).
 
 ## What we computed (`scripts/sandpile.py`, exact integer arithmetic, not proved)
 
@@ -89,7 +89,7 @@ number of vertices") gives
 `τ(G) = 2k · ∏_{i≠0}(k² − σ_i²) / 2n = k · ∏_{i≠0}(k² − σ_i²) / n = k · τ(H)`. ∎
 
 The identity the proof turns on is proved in Lean, for any commutative ring, in
-[`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean) (`lapTriad_mul`):
+[`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean) (`lapTriad_mul`):
 
     [[kI, −B], [−Bᵀ, kI]] · [[kI, B], [Bᵀ, kI]] = [[k²I − BBᵀ, 0], [0, k²I − BᵀB]].
 
@@ -269,7 +269,7 @@ invariant-factor relation between a bipartite graph and its two-move graph.
 
 ## What is in this repository
 
-* [`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean): the block identity
+* [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean): the block identity
   `lapTriad_mul`, the note clock's shift matrices, `biadj_transpose_mul`, `biadj_mul_eq` and `biadj_mul_add_lapNote` (the
   projection of the triad graph is the note graph), pattern 1 stated (`ThreeTimes`), pattern 2
   proved (`sameAwayFromThree`) and pattern 3 stated (`OneFactorTripled`).
@@ -288,7 +288,7 @@ invariant-factor relation between a bipartite graph and its two-move graph.
    published, and Lorenzini's Prop. 3.6 gives pattern 2 at the primes not dividing `2k`.
 2. Write pattern 1 in Lean. The honest route is Kirchhoff plus the eigenvalue argument, which
    needs the undirected matrix-tree theorem (PaperLib has it for multigraphs: used already in
-   `MusicConjectures/FoldedMatrixTree.lean`) and a determinant identity for the block matrix.
+   `MusicConjectures/Regions/FoldedMatrixTree.lean`) and a determinant identity for the block matrix.
 3. The twelve-note groups by the kernel: a Smith normal form certificate for the 11 × 11 and
    23 × 23 reduced Laplacians, checked as `det_lap12` already is, gives the two rows of the table
    above as theorems rather than as a script's output.
@@ -301,7 +301,7 @@ Status in one line each (details below; "ours" means no source was found for it)
 
 * **Pattern 2 is proved, in Lean**, for every note clock and shape, and more generally for every
   `k`-regular bipartite graph with `k` in place of 3 (ours): `sameAwayFromThree` and
-  `natCard_criticalGroup_nsmul_eq` in [`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean).
+  `natCard_criticalGroup_nsmul_eq` in [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean).
   At the primes not dividing `2k` (for the triads: `p ≥ 5`) it also follows from a published
   proposition of Lorenzini applied to `lapTriad_mul` (§7); the prime 2 is ours.
 * **Pattern 3 is proved on paper** (ours) for every note clock whose size `n` is not divisible by 27,
@@ -572,7 +572,7 @@ maps whose composite is multiplication by `k` — none. Used: PaperLib's `Matrix
 read); Mathlib's `Submodule.mapQ`, `LinearMap.restrict`, `Matrix.fromRows`, `Matrix.fromCols` and
 their block-product lemmas.
 
-Added to [`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean): the four block
+Added to [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean): the four block
 identities, `cokerMap` and `critMap` (the induced maps), `cokerMap_cokerMap`, `critMap_critMap`,
 `natCard_le_of_comp`, **`natCard_criticalGroup_nsmul_eq`** (any `k`, `B`, `L` with
 `BᵀB + L = k²`) and **`sameAwayFromThree`** (pattern 2 on every note clock); `OneFactorTripled`,
@@ -592,7 +592,7 @@ pattern 3 stated. Not attempted: §2 to §4 in Lean (they need the snake lemma o
 ## Library reuse check
 
 Every general definition and lemma of more than a few lines that this PR adds to
-[`MusicConjectures/Sandpile.lean`](../../MusicConjectures/Sandpile.lean), searched again in
+[`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean), searched again in
 Mathlib, Tau Ceti and PaperLib at their v4.36.0 tags (names tried: cokernel, `mapQ`,
 `intCokernel`, `intCriticalGroup`, torsion and its maps, `torsionBy`, coprime, `card_le`,
 Smith, Laplacian, bipartite, `fromBlocks`; statements read). Classes: **(a)** exists, use it;

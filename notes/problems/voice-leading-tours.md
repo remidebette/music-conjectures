@@ -188,7 +188,7 @@ nearest; nothing on a prescribed order of the moving elements).
 Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
 `propext`, `Classical.choice`, `Quot.sound` for each main theorem.
 
-- [`MusicConjectures/VoiceTours.lean`](../../MusicConjectures/VoiceTours.lean): `Chord n k`
+- [`MusicConjectures/VoiceLeading/VoiceTours.lean`](../../MusicConjectures/VoiceLeading/VoiceTours.lean): `Chord n k`
   (k-subsets of `ZMod n`), `MoveRel`, `voiceGraph n k`, `HasTour`, `HasClosedTour`. Enns's two
   theorems are stated as `EnnsTours` and `EnnsClosedTours` (definitions of propositions, **not
   proved**).
@@ -211,7 +211,7 @@ Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
     `SimpleGraph.IsHamiltonian` of `voiceGraph n k` when there is more than one chord. The
     definitions `HasTour`, `HasClosedTour` and the statements `EnnsTours`, `EnnsClosedTours` are
     unchanged.
-- [`MusicConjectures/VoiceToursTokens.lean`](../../MusicConjectures/VoiceToursTokens.lean):
+- [`MusicConjectures/VoiceLeading/VoiceToursTokens.lean`](../../MusicConjectures/VoiceLeading/VoiceToursTokens.lean):
   `voiceGraph_eq_tokenGraph`, the voice-leading graph is PaperLib's token graph of the note clock;
   `voiceGraphIsoOfClock`, symmetries of the note clock act on chords. **`hasTour_compl_iff`,
   `hasClosedTour_compl_iff`**: for `k ≤ n`, `n ≠ 0`, the `k`-note chords have a
@@ -219,12 +219,12 @@ Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
   (PaperLib's `tokenGraphComplIso`, through `voiceGraphComplIso`), and Mathlib's
   `Walk.isHamiltonian_map`, `Walk.IsHamiltonianCycle.map` carry the tour. So the closed tours of
   3 and 5 notes on 12 give those of 9 and 7 notes.
-- [`MusicConjectures/VoiceToursTwelve.lean`](../../MusicConjectures/VoiceToursTwelve.lean):
+- [`MusicConjectures/VoiceLeading/VoiceToursTwelve.lean`](../../MusicConjectures/VoiceLeading/VoiceToursTwelve.lean):
   **`hasClosedTour_twelve_three`**, a closed tour of the 220 three-note chords of 12 notes,
   the tour printed by `voice_tours.py lean --n 12 --k 3` into
-  [`VoiceToursData.lean`](../../MusicConjectures/VoiceToursData.lean) and checked by
+  [`VoiceToursData.lean`](../../MusicConjectures/VoiceLeading/VoiceToursData.lean) and checked by
   `decide +kernel` (every move, the closing move, no repeat, 220 chords).
-- [`MusicConjectures/VoiceTurns.lean`](../../MusicConjectures/VoiceTurns.lean),
+- [`MusicConjectures/VoiceLeading/VoiceTurns.lean`](../../MusicConjectures/VoiceLeading/VoiceTurns.lean),
   **voices in turn**, the counting obstruction above for 3 voices, for every note clock:
   - `IsRoundRobinTour n d tour`: `C(n, 3)` labelled chords `ZMod 3 → ZMod n` (gaps positive,
     one turn), step `t` moves voice `d·t` by ±1 (`d = 1` or `-1`, the two orders), the chords as
@@ -241,7 +241,7 @@ Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
     `#print axioms`: `propext`, `Classical.choice`, `Quot.sound`. General k not attempted.
   - A first try counting the odd chords by `decide +kernel` took about 170 s for n = 11 alone,
     hence the general counts.
-- [`MusicConjectures/VoiceToursTwelveFive.lean`](../../MusicConjectures/VoiceToursTwelveFive.lean):
+- [`MusicConjectures/VoiceLeading/VoiceToursTwelveFive.lean`](../../MusicConjectures/VoiceLeading/VoiceToursTwelveFive.lean):
   **`hasClosedTour_twelve_five`**, a closed tour of the 792 five-note chords of
   12 notes, printed by `voice_tours.py lean --n 12 --k 3 5` (seed 0) into `VoiceToursData.lean`
   next to the three-note one and checked the same way, except for **no repeat**: each chord is

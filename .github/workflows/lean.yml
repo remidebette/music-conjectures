@@ -111,7 +111,7 @@ jobs:
         if: steps.changes.outputs.lean == 'true'
         run: |
           set -o pipefail
-          for m in BackbiteStuck BackbiteTriads BackbiteNotes FairTriads TwelveNotes; do
+          for m in Paths.BackbiteStuck Paths.BackbiteTriads Paths.BackbiteNotes Paths.FairTriads Regions.TwelveNotes; do
             echo "== $m"
             /usr/bin/time -f "$m: %e s, %M kB at most" lake build MusicConjectures.$m
           done

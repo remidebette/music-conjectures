@@ -3,7 +3,7 @@
 # ///
 """Print the levels of the region enumerator as Lean search trees, for the kernel to check.
 
-`MusicConjectures/LevelCheck.lean` checks a level of `level m sa sb dirs` (NoteGrid.lean) against
+`MusicConjectures/Regions/LevelCheck.lean` checks a level of `level m sa sb dirs` (NoteGrid.lean) against
 a tree of natural numbers instead of running `level` in the kernel. This script grows the levels
 the way `level` does (a neighbour along `dirs` with a note not yet used, then the region moved to
 the corner and its cells sorted) and prints each level as a balanced binary search tree of keys,
@@ -14,7 +14,7 @@ The trees need not be right for the proof to be sound: the kernel checks that ea
 the previous one grows into (`checkA`, `checkB`). The script only saves the kernel the search.
 
 Usage (the two data files of the library; the data goes to standard output, redirect it to the
-file of `--module`, here MusicConjectures/TwelveNotesData.lean and TwelveHexData.lean):
+file of `--module`, here MusicConjectures/Regions/TwelveNotesData.lean and TwelveHexData.lean):
     python scripts/gen_level_trees.py --n 12 --steps 4 3 --dirs square
         --module MusicConjectures.TwelveNotesData --prefix sq
     python scripts/gen_level_trees.py --n 12 --steps 4 3 --dirs hex
@@ -183,6 +183,7 @@ def main():
     p.add_argument("--steps", type=int, nargs=2, required=True)
     p.add_argument("--dirs", choices=["square", "hex"], required=True)
     p.add_argument("--module", required=True)
+    p.add_argument("--namespace", help="namespace of the data module (default: its module name)")
     p.add_argument("--prefix", required=True)
     p.add_argument("--chunk", type=int, default=0,
                    help="split each level into parts of at most this many keys")
@@ -196,7 +197,7 @@ def main():
     dirs = SQUARE if a.dirs == "square" else HEX
     lvs = levels(a.n, a.steps[0], a.steps[1], dirs)
     w = sys.stdout.write
-    w("module\n\npublic import MusicConjectures.LevelCheck\n\n")
+    w("module\n\npublic import MusicConjectures.Regions.LevelCheck\n\n")
     w(f"/-!\n# Levels of the region enumerator, {a.n} notes, steps {a.steps[0]} and {a.steps[1]}, "
       f"{a.dirs} touching (generated)\n\n")
     w("Printed by `scripts/gen_level_trees.py` (do not edit by hand): level `k` as a search tree "
@@ -204,7 +205,7 @@ def main():
       "witness. Sizes: "
       + ", ".join(str(len(l)) for l in lvs) + ".\nThe kernel checks these trees; they are data, "
       "not trusted.\n-/\n\n@[expose] public section\n\n")
-    w(f"namespace {a.module}\n\nopen MusicConjectures.LevelCheck\n\n")
+    w(f"namespace {a.namespace or a.module}\n\nopen MusicConjectures.LevelCheck\n\n")
     w("set_option maxRecDepth 100000\n\n")
     w("local notation \"E\" => KTree.leaf\nlocal notation \"N\" => KTree.node\n\n")
     structs = []
@@ -221,7 +222,7 @@ def main():
             body = tree(items)
         w(f"/-- Level {k}: {len(items)} regions of {k + 1} cells. -/\n")
         w(f"def {a.prefix}{k} : KTree :=\n  {body}\n\n")
-    w(f"end {a.module}\n")
+    w(f"end {a.namespace or a.module}\n")
     if a.checks_dir:
         write_checks(a, structs, "squareDirs" if a.dirs == "square" else "hexDirs")
 

@@ -20,9 +20,9 @@ A pin move to a release after that commit needs these swaps:
 
 | Our import | Used in | Replacement on PaperLib main |
 |---|---|---|
-| `PaperLib.Combinatorics.MatrixTree.Multigraph` | `MusicConjectures/FoldedMatrixTree.lean` | `Graph.det_reducedLaplacian_one` in `ElectricalNetwork/SpanningTrees.lean` |
-| `PaperLib.Combinatorics.SimpleGraph.HamiltonDecomposition.Basic` | `MusicConjectures/HexTours.lean` | `SimpleGraph/CycleDecomposition` (`HasHDecomposition`) |
-| `PaperLib.Combinatorics.SimpleGraph.HypercubeGray` | `MusicConjectures/VoiceTours.lean` | none: copy the helper we use into our file |
+| `PaperLib.Combinatorics.MatrixTree.Multigraph` | `MusicConjectures/Regions/FoldedMatrixTree.lean` | `Graph.det_reducedLaplacian_one` in `ElectricalNetwork/SpanningTrees.lean` |
+| `PaperLib.Combinatorics.SimpleGraph.HamiltonDecomposition.Basic` | `MusicConjectures/Paths/HexTours.lean` | `SimpleGraph/CycleDecomposition` (`HasHDecomposition`) |
+| `PaperLib.Combinatorics.SimpleGraph.HypercubeGray` | `MusicConjectures/VoiceLeading/VoiceTours.lean` | none: copy the helper we use into our file |
 
 ## Tau Ceti main (not at our pin)
 

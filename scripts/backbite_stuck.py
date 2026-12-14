@@ -11,7 +11,7 @@ to any other. Their paper traps a path that misses vertices; it says nothing of 
 paths of G_20 itself. The path `STUCK` below visits all 120 vertices, and only 676 Hamiltonian
 paths can be reached from it by backbites (moves at both ends, `scripts/backbite.py`): so the
 conjecture of ours in `notes/problems/arxiv-2610.05068.md` (all Hamiltonian paths of a connected
-vertex-transitive graph are linked) is false. Proved in Lean in `MusicConjectures/BackbiteStuck.lean`.
+vertex-transitive graph are linked) is false. Proved in Lean in `MusicConjectures/Paths/BackbiteStuck.lean`.
 
 How it was found (our search, after the two-halves idea of their Lemma 4): cut the
 graph into two bands of 10 layers; in one band, look for a path through its 60 vertices, from a
@@ -26,12 +26,12 @@ first 60 vertices cover layers 10 to 19 and the last 60 layers 0 to 9, and every
 read in the right direction, is `x + reversed(y)` where `x` is one of 26 halves in the upper band
 ending at 118 and `y` one of 26 halves in the lower band ending at 0. Each half starts at its free
 end, whose three neighbours lie in the half itself, and its backbites at that end give halves of
-the same list. `--lean` prints these lists for `MusicConjectures/BackbiteStuck.lean`, where the
+the same list. `--lean` prints these lists for `MusicConjectures/Paths/BackbiteStuck.lean`, where the
 kernel checks this closure.
 
 Usage:
     uv run scripts/backbite_stuck.py      # checks everything said above, about 1 s
-    uv run scripts/backbite_stuck.py --lean > MusicConjectures/BackbiteStuckData.lean
+    uv run scripts/backbite_stuck.py --lean > MusicConjectures/Paths/BackbiteStuckData.lean
 """
 import sys
 from itertools import permutations
@@ -143,7 +143,7 @@ def lean() -> None:
 
     print(f"""module
 
-public import MusicConjectures.BackbiteCheck
+public import MusicConjectures.Paths.BackbiteCheck
 
 /-!
 # Data for the stuck Hamiltonian path of G_20 (generated)

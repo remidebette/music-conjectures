@@ -45,7 +45,7 @@ in
 citing the 2003 reprint of Edmonds' paper and Fujishige 2005; supermodular with lower bounds
 there is submodular with upper bounds here, after a change of sign). This file is the Mathlib and
 Tau Ceti version, over any linearly ordered field, with its own constructive proof. Our `greedy`
-of an integer rank is its `greedyBase` (`MusicConjectures/GreedyBaseBridge.lean`). The namespace is `BasePolytope`, not
+of an integer rank is its `greedyBase` (`MusicConjectures/Paths/GreedyBaseBridge.lean`). The namespace is `BasePolytope`, not
 `Polymatroid`, which is PaperLib's structure.
 -/
 

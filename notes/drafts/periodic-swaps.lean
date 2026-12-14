@@ -6,7 +6,7 @@ import Mathlib
 **Draft, built** against the pinned formal-conjectures (Lean 4.33.1, its Mathlib):
 `lake env lean notes/drafts/periodic-swaps.lean` reports one `sorry` (the body of `main`) and
 nothing else. The definitions are repeated, with no `sorry`, in
-`MusicConjectures/PeriodicGraphs.lean`, with what is proved about them.
+`MusicConjectures/Regions/PeriodicGraphs.lean`, with what is proved about them.
 
 This is not a problem of Left to Solve. It widens the statement kept for MathOverflow 92966
 (`notes/drafts/mo-92966.lean`: the grid of ℤⁿ and a subgroup of finite index) to other
@@ -24,7 +24,7 @@ other, a swap keeps them in their column, and the domain one column further is n
 (proved: `MusicConjectures.Periodic.not_pureSwap_column`).
 
 **Proved** in the library (not in this file, which keeps its `sorry`):
-`MusicConjectures.Periodic.periodic_main` (`MusicConjectures/FoldedGraph.lean`) has exactly the
+`MusicConjectures.Periodic.periodic_main` (`MusicConjectures/Regions/FoldedGraph.lean`) has exactly the
 statement of `main` below; the tree lemma is `MusicConjectures.LeafExchange.leafEx_linked`.
 Axioms propext, Classical.choice, Quot.sound.
 

@@ -1,7 +1,7 @@
-import MusicConjectures.RohrmeierWeight
-import MusicConjectures.GrammarViterbi
-import MusicConjectures.GrammarOptimal
-import MusicConjectures.RohrmeierExtension
+import MusicConjectures.Grammar.RohrmeierWeight
+import MusicConjectures.Grammar.GrammarViterbi
+import MusicConjectures.Grammar.GrammarOptimal
+import MusicConjectures.Grammar.RohrmeierExtension
 
 /-!
 # Rohrmeier's 2020 grammar against the Jazz Harmony Treebank

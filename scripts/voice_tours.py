@@ -22,14 +22,14 @@ What this script does, all computed, nothing proved:
 - `round-robin-count`: the counting test that rules out voices in turn (see that function).
 - `show`: one closed tour of the 220 three-note chords of 12 notes, spelled with sharps.
 - `lean`: closed tours of the k-note chords of n notes, printed as a Lean module of chords
-  (`MusicConjectures/VoiceToursData.lean`), which `MusicConjectures.VoiceToursTwelve` (3 notes)
+  (`MusicConjectures/VoiceLeading/VoiceToursData.lean`), which `MusicConjectures.VoiceToursTwelve` (3 notes)
   and `MusicConjectures.VoiceToursTwelveFive` (5 notes) have the kernel check move by move.
 
 Usage:
     python scripts/voice_tours.py table [--max-n 12]
     python scripts/voice_tours.py round-robin [--k 3] [--max-n 9]
     python scripts/voice_tours.py show
-    python scripts/voice_tours.py lean --n 12 --k 3 5 > MusicConjectures/VoiceToursData.lean
+    python scripts/voice_tours.py lean --n 12 --k 3 5 > MusicConjectures/VoiceLeading/VoiceToursData.lean
 """
 
 from __future__ import annotations
