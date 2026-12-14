@@ -1,7 +1,6 @@
 # Music anchors: voice-leading tours
 
-To be folded into `notes/music-anchors.md` (started on the branch of mo-92966) once that branch
-is merged; same layout. Sources are in
+Same layout as the index, `notes/music-anchors/README.md`. Sources are in
 `notes/problems/voice-leading-tours.md`. Nothing here names a recording.
 
 **In music.**

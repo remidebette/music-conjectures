@@ -5,7 +5,7 @@
 | Kind | known result (Lewin 1987; Hook 2002; proof as in Crans, Fiore, Satyendra 2009), formalised here |
 | Lean | [`KnownResults/GroupTheory/SpecificGroups/NeoRiemannian.lean`](../../KnownResults/GroupTheory/SpecificGroups/NeoRiemannian.lean) |
 | Index row | [`README.md`](README.md) |
-| Anchors | [`../music-anchors.md`](../music-anchors.md), section "Transposition and P, L, R: dual groups" |
+| Anchors | [`../music-anchors/README.md`](../music-anchors/README.md), section "Transposition and P, L, R: dual groups" |
 | Offered | no (offering it is the maintainer's decision) |
 
 ## The statement, in our words

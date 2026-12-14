@@ -1,7 +1,6 @@
 # Music anchors: gillibert-fair-traversal, paths through all chords that use every move equally
 
-To be folded into `notes/music-anchors.md` (started on the branch of mo-92966) once that branch
-is merged; same layout. The sources are in
+Same layout as the index, `notes/music-anchors/README.md`. The sources are in
 `notes/problems/gillibert-fair-traversal.md`. Nothing here names a recording.
 
 **In music.**

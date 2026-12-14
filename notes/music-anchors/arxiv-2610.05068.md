@@ -1,7 +1,6 @@
 # Music anchors: arxiv-2610.05068, paths through all chords and backbites
 
-To be folded into `notes/music-anchors.md` (started on the branch of mo-92966) once that branch
-is merged; same layout. The sources are in
+Same layout as the index, `notes/music-anchors/README.md`. The sources are in
 `notes/problems/arxiv-2610.05068.md`. Nothing here names a recording.
 
 **In music.**

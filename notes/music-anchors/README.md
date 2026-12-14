@@ -4,6 +4,11 @@ For each problem worked on here: what it says in music, where musicians or music
 have met the same thing, and the fields of mathematics it draws on. Kept short; the sources
 are in the problem's own note. Nothing here names a recording.
 
+Sections for further problems are in their own files here: `arxiv-2610.05068.md` (paths
+through all chords and backbites), `gillibert-fair-traversal.md` (paths that use every move
+equally), `maximally-even.md` (maximally even sets and well-formed scales),
+`sandpile-tonnetz.md` (the sandpile group of the Tonnetz) and `voice-leading-tours.md`.
+
 ## mo-92966: one-octave regions and one-pad swaps
 
 **In music.**
