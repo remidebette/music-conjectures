@@ -73,6 +73,16 @@ jobs:
         run: |
           if grep -rnE '^(public )?import (all )?MusicConjectures' KnownResultsPaperLib KnownResultsPaperLib.lean; then exit 1; fi
 
+      # Rules learnt while speeding up the build (CLAUDE.md, "Builds fast"): no import of the whole
+      # of Mathlib (about 5 s and several GB per file that reaches it), and no heartbeat limit
+      # turned off (a looping proof would hang CI instead of failing).
+      - name: No whole-Mathlib import, no maxHeartbeats 0
+        if: steps.changes.outputs.lean == 'true'
+        run: |
+          if grep -rnxE '(public )?import (all )?Mathlib' MusicConjectures KnownResults KnownResultsPaperLib *.lean; then exit 1; fi
+          # TwelveHex* (generated, its own target, not built here) still turn it off.
+          if grep -rnE 'maxHeartbeats 0\b' MusicConjectures KnownResults KnownResultsPaperLib | grep -v '/TwelveHex'; then exit 1; fi
+
       - name: Install elan
         if: steps.changes.outputs.lean == 'true'
         run: |

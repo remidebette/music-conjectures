@@ -40,6 +40,12 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   without `@[expose]` and the proof becomes `by rfl` (`Regions/FoldedSerre.lean`). Every file is
   a module; generated data modules get the same header from their scripts. CI builds with
   `--wfail`: a new warning fails it.
+- **Builds fast.** Import the Mathlib modules a file uses, never `import Mathlib` whole (Mathlib's
+  `-Dweak.linter.minImports=true` lists them). No `set_option maxHeartbeats 0`: measure with
+  `#count_heartbeats in` and set about twice that. A kernel check of more than a minute or a few
+  GB joins CI's "heaviest checks one at a time" list, or full rebuilds stall the runner. Measure
+  memory with CI's `time -f` lines, not by summing processes on a shared PC. CI checks the first
+  two.
 - **Hearsight imports some modules.** README, "Used by Hearsight", lists them with the
   declarations Hearsight's bridge relies on. A change that renames, moves or hides one says so in
   its pull request, and the list is updated in the same change.
