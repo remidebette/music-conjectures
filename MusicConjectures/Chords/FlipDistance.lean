@@ -1,5 +1,8 @@
-import KnownResults.GroupTheory.SpecificGroups.ChordDuality
-import Mathlib.Combinatorics.SimpleGraph.Metric
+module
+
+public import KnownResults.GroupTheory.SpecificGroups.ChordDuality
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Flip distance is twice the note distance on the folded Tonnetz
@@ -37,6 +40,8 @@ D. Tymoczko, *The generalized Tonnetz*, J. Music Theory 56(1) (2012). The statem
 note clock and every shape, and its proof by pairing flips, are ours; we did not find it in these
 sources (a search of the literature is still to do).
 -/
+
+@[expose] public section
 
 namespace FlipDistance
 

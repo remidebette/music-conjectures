@@ -1,4 +1,6 @@
-import MusicConjectures.Regions.TwelveHexData
+module
+
+public import MusicConjectures.Regions.TwelveHexData
 
 /-!
 # Kernel checks of the levels, step 5 to 6 (generated)
@@ -9,6 +11,8 @@ the checks of `MusicConjectures.LevelCheck`, and the parts are put together with
 `KTree.all_node_true`. The levels are split into parts so that no single kernel check holds too
 much memory, and the steps into modules so that they build in parallel.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.TwelveHex
 

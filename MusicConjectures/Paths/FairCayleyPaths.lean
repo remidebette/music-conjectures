@@ -1,4 +1,6 @@
-import MusicConjectures.Paths.FairCayley
+module
+
+public import MusicConjectures.Paths.FairCayley
 
 /-!
 # Nested coset paths in a finite group
@@ -20,6 +22,8 @@ power of `ρ` in `H`.
 
 Ours (no source): the statements in Lean and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairCayley
 

@@ -1,5 +1,9 @@
-import KnownResults.Combinatorics.Graph.Serre.TreeOfReps
-import TauCeti.Combinatorics.Graph.Serre.Tree
+module
+
+public import KnownResults.Combinatorics.Graph.Serre.TreeOfReps
+public import TauCeti.Combinatorics.Graph.Serre.Tree
+import all TauCeti.Combinatorics.Graph.Serre.Basic
+import all TauCeti.Combinatorics.Graph.Serre.Quotient
 
 /-!
 # Trees of representatives in Serre graphs: the proof
@@ -32,6 +36,8 @@ the invariance of being a tree under isomorphism (`Tree.lean`). Mathlib and Tau 
   connected graph has a tree of representatives.
 * `TauCeti.SerreGraph.treeOfRepresentatives`: the statement `TreeOfRepresentatives` holds.
 -/
+
+@[expose] public section
 
 universe u v w
 

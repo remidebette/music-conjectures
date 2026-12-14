@@ -1,7 +1,10 @@
-import Mathlib
-import MusicConjectures.Regions.WeightedCount
-import MusicConjectures.Regions.NoteGrid
-import PaperLib.Combinatorics.MatrixTree.Multigraph
+module
+
+public import Mathlib
+public import MusicConjectures.Regions.WeightedCount
+public import MusicConjectures.Regions.NoteGrid
+public import PaperLib.Combinatorics.MatrixTree.Multigraph
+import all PaperLib.Combinatorics.Graph.Tree
 
 /-!
 # Kirchhoff's matrix-tree theorem for the folded multigraph
@@ -45,6 +48,8 @@ Discrete Math. 223 (2000), Lemma 1, p. 339) gives the same 367500.
 The hexagonal pads are not covered: `card_foldedTrees_grid` is stated for the square grid
 `grid n` only.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.MatrixTree
 

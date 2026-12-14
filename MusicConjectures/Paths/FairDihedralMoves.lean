@@ -1,5 +1,7 @@
-import MusicConjectures.Paths.FairDihedral
-import MusicConjectures.Paths.FairMoves
+module
+
+public import MusicConjectures.Paths.FairDihedral
+public import MusicConjectures.Paths.FairMoves
 
 /-!
 # The graphs of moves are dihedral Cayley graphs
@@ -12,6 +14,8 @@ from the differences of `S` generating the note clock (`closure_moves`).
 
 Ours (no source): the statements in Lean and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.FairDihedral
 

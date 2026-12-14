@@ -1,4 +1,6 @@
-import MusicConjectures.Paths.BackbiteHexData
+module
+
+public import MusicConjectures.Paths.BackbiteHexData
 
 /-!
 # Kernel checks of the hexagonal-pad certificate, seeds 10 to 19 (generated)
@@ -7,6 +9,8 @@ Printed by `python scripts/backbite_keys.py checks 1` (do not edit by hand). Eac
 the enumerator from one seed and checks the witness of every path it lists
 (`MusicConjectures.BackbiteKeys.chunkOK`).
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.BackbiteHexData
 

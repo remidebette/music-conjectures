@@ -1,15 +1,17 @@
-import MusicConjectures.Regions.LevelCheck
-import MusicConjectures.Regions.TwelveHexChecks0
-import MusicConjectures.Regions.TwelveHexChecks1
-import MusicConjectures.Regions.TwelveHexChecks2
-import MusicConjectures.Regions.TwelveHexChecks3
-import MusicConjectures.Regions.TwelveHexChecks4
-import MusicConjectures.Regions.TwelveHexChecks5
-import MusicConjectures.Regions.TwelveHexChecks6
-import MusicConjectures.Regions.TwelveHexChecks7
-import MusicConjectures.Regions.TwelveHexChecks8
-import MusicConjectures.Regions.TwelveHexChecks9
-import MusicConjectures.Regions.TwelveHexChecks10
+module
+
+public import MusicConjectures.Regions.LevelCheck
+public import MusicConjectures.Regions.TwelveHexChecks0
+public import MusicConjectures.Regions.TwelveHexChecks1
+public import MusicConjectures.Regions.TwelveHexChecks2
+public import MusicConjectures.Regions.TwelveHexChecks3
+public import MusicConjectures.Regions.TwelveHexChecks4
+public import MusicConjectures.Regions.TwelveHexChecks5
+public import MusicConjectures.Regions.TwelveHexChecks6
+public import MusicConjectures.Regions.TwelveHexChecks7
+public import MusicConjectures.Regions.TwelveHexChecks8
+public import MusicConjectures.Regions.TwelveHexChecks9
+public import MusicConjectures.Regions.TwelveHexChecks10
 
 /-!
 # The 12-note clock, hexagonal pads: 3487 one-octave regions up to translation
@@ -33,6 +35,8 @@ The level sizes are 1, 3, 11, 43, 164, 579, 1778, 4470, 8557, 11373, 9261 and 34
 
 Ours (no source): the statement in this form and the proof.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.TwelveHex
 

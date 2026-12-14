@@ -1,5 +1,7 @@
-import MusicConjectures.Paths.FairCayleyPaths
-import PaperLib.Combinatorics.Polymatroid.Equiv
+module
+
+public import MusicConjectures.Paths.FairCayleyPaths
+public import PaperLib.Combinatorics.Polymatroid.Equiv
 
 /-!
 # Our greedy vertices and PaperLib's greedy base
@@ -16,6 +18,8 @@ same statement on integer polymatroids; only ours has the convex hull.
 
 Ours (no source): the statements in Lean and the proofs.
 -/
+
+@[expose] public section
 
 namespace MusicConjectures.GreedyBaseBridge
 

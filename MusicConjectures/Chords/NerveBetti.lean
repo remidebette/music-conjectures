@@ -1,7 +1,10 @@
-import MusicConjectures.Chords.OrbitCoverLibrary
-import PaperLib.AlgebraicTopology.SimplicialComplex.EulerPoincare
-import PaperLib.AlgebraicTopology.SimplicialComplex.Hypertree
-import PaperLib.AlgebraicTopology.SimplicialComplex.ChessboardHomology
+module
+
+public import MusicConjectures.Chords.OrbitCoverLibrary
+public import PaperLib.AlgebraicTopology.SimplicialComplex.EulerPoincare
+public import PaperLib.AlgebraicTopology.SimplicialComplex.Hypertree
+public import PaperLib.AlgebraicTopology.SimplicialComplex.ChessboardHomology
+import all TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 
 /-!
 # Euler characteristic and Betti numbers of the two triad nerves on 7 degrees
@@ -23,6 +26,8 @@ ring). PaperLib is written by AI and reviewed by agents; the statements used are
   division ring. From PaperLib: `bettiNumber_zero_eq_one_of_oneSkeleton_connected` (one piece),
   `bettiNumber_top_eq_finrank_ker` (dimension 2), `eulerChar_eq_sum_bettiNumber` (dimension 1).
 -/
+
+@[expose] public section
 
 open Finset
 
