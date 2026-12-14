@@ -1,6 +1,30 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+public import Mathlib.Computability.Reduce
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Int.Notation
+public import Mathlib.Data.Nat.Cast.Basic
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Order.SuccPred.Int
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith.Frontend
+public import Mathlib.Tactic.Linarith.Lemmas
+public import Mathlib.Tactic.Ring.Basic
+public import Mathlib.Tactic.Ring.RingNF
+public import MusicConjectures.Regions.FundamentalDomains
 public import MusicConjectures.Regions.StepsOneTwo
 public import MusicConjectures.Regions.NoteGrid
 public import MusicConjectures.Regions.WeightedCount

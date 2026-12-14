@@ -1,6 +1,22 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Group.Action.Basic
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.Action.TypeTags
+public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Algebra.Group.Subgroup.Actions
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Notation.Pi.Basic
+public import Mathlib.Algebra.Notation.Pi.Defs
+public import Mathlib.Algebra.Order.Group.Int
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Int.Notation
+public import Mathlib.Tactic.Abel
+public import MusicConjectures.Regions.FoldedGraph
+public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.GridSwaps
 public import MusicConjectures.Regions.NoteGrid
 

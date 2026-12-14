@@ -1,7 +1,40 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Field.Rat
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Rat
+public import Mathlib.Algebra.Torsor.Defs
+public import Mathlib.Combinatorics.Graph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+public import Mathlib.Computability.Reduce
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith.Frontend
+public import Mathlib.Tactic.Ring.RingNF
 public import MusicConjectures.Paths.FairClock
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Data.Finset.Lattice.Lemmas
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Tactic.FieldSimp.Lemmas
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Abel
 
 /-!
 # Every graph of major/minor moves is fair: nested snakes

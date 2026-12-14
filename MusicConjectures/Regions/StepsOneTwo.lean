@@ -1,6 +1,22 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.LinearRecurrence
+public import Mathlib.Algebra.Order.Ring.Nat
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Int.Notation
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.Defs.Unbundled
+public import Mathlib.Order.SuccPred.Nat
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Steps 1 and 2: the regions are counted by tribonacci numbers

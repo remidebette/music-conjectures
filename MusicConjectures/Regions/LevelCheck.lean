@@ -1,6 +1,12 @@
 module
 
 public import MusicConjectures.Regions.NoteGrid
+public import Mathlib.Basic.IsEmpty.Defs
+public import Mathlib.Computability.Reduce
+public import Mathlib.Data.Nat.BitIndices
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Order.Defs.Unbundled
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Checking the levels of the region enumerator fast enough for the kernel

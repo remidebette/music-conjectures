@@ -1,6 +1,11 @@
 module
 
-public import Mathlib
+public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Set.Defs
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Topology.Path
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
 
 /-!

@@ -1,6 +1,17 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+public import Mathlib.Data.Finset.Defs
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Tactic.NormNum.Pow
+public import Mathlib.Tactic.Ring.Basic
+public import Mathlib.Tactic.Ring.RingNF
 public import PaperLib.Combinatorics.SimpleGraph.HypercubeGray
 
 /-!

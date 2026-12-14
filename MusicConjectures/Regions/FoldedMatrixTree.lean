@@ -1,6 +1,20 @@
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Distribution.DerivNotation
+public import Mathlib.Combinatorics.Graph.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import MusicConjectures.Regions.FoldedGraph
+public import MusicConjectures.Regions.FundamentalDomains
+public import MusicConjectures.Regions.MultigraphBridge
+public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Regions.NoteGrid
 public import PaperLib.Combinatorics.MatrixTree.Multigraph

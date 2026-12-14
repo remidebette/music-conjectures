@@ -1,6 +1,8 @@
 module
 
-public import Mathlib
+public import Mathlib.Combinatorics.Graph.Basic
+public import Mathlib.Combinatorics.Graph.Delete
+public import TauCeti.Combinatorics.Graph.Connectivity.Component
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 public import PaperLib.Combinatorics.Graph.Tree
 public import TauCeti.Combinatorics.Graph.Connectivity.CutVertex

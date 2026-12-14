@@ -1,6 +1,22 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.Ring.Defs
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.RingTheory.Coprime.Basic
+public import Mathlib.Tactic.Abel
+public import PaperLib.LinearAlgebra.Matrix.CofactorCriticalGroup
 public import PaperLib.Combinatorics.ChipFiring.CriticalGroup
 
 /-!

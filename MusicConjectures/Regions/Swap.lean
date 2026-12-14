@@ -1,6 +1,10 @@
 module
 
-public import Mathlib
+public import Mathlib.Combinatorics.Quiver.Basic
+public import Mathlib.Combinatorics.Quiver.Subquiver
+public import Mathlib.Combinatorics.Quiver.Symmetric
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Dart
 public import KnownResults.Quiver.TreeOfReps
 public import MusicConjectures.Regions.FoldedGraph
 

@@ -1,8 +1,16 @@
 module
 
-public import Mathlib
+public import Mathlib.Data.Fintype.Defs
 public import MusicConjectures.Regions.FoldedGraph
 public import MusicConjectures.Regions.GridSwaps
+public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Analysis.Normed.Ring.Lemmas
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Nat.Notation
+public import MusicConjectures.Regions.PeriodicGraphs
 
 /-!
 # Spanning trees of the folded graph are domains with a tree inside

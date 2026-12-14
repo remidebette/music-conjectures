@@ -1,6 +1,16 @@
 module
 
 public import MusicConjectures.Paths.FairCayleyAverage
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.FieldTheory.Normal.Defs
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import MusicConjectures.Paths.FairCayley
+public import MusicConjectures.Paths.FairCayleyPaths
 
 /-!
 # Nested coset paths in the dihedral groups
