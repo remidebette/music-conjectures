@@ -142,9 +142,7 @@ each family lying on a line into one question: does the nerve force the shape?
 squared length 1, 3, 4, 7 or 9 (`short_cases`); 1 would merge two notes, 4 gives two notes half
 the note clock apart and 9 gives two notes a third of the note clock apart. So every triad is in
 one of the five families, and the theorem follows (`affineEquiv_of_nerveIso_triad`,
-`triadNerveConverse` in `TriadThird.lean`; `triadNerveConverse_of_coprime_six` and
-`triadNerveConverse_of_not_three_dvd` were the first versions and stay as corollaries of the
-smaller sets of families).
+`triadNerveConverse` in `TriadThird.lean`).
 
 Literature. No proof of the triad theorem through the torus was found; the proofs found for all
 `n` rest on Wiedemann and Zieve. Precedents for parts of this route, all for the torus map with

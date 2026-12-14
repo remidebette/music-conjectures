@@ -16,8 +16,6 @@ general position: the chords `x` and `x + h` of its cover share two degrees.
   apart is isomorphic to the nerve of a triad, the two triads are affinely equivalent.**
 * `affineEquiv_of_nerveIso_oneThree_any` : the shape `{t, t + c, t + 3c}` on any number of
   degrees.
-* `triadNerveConverse_of_not_three_dvd` : **the triad theorem on every number of degrees not
-  divisible by 3.**
 
 The proof for `{0, h, b}`: the nerve shows that the second triad is equally spaced (then
 `TriadEquallySpaced` applies to it) or also contains `h`. In the second case both triads lie on
@@ -339,44 +337,6 @@ theorem affineEquiv_of_nerveIso_oneThree_any {A : Finset (ZMod n)} {t c a' b' : 
       · exact h6 hk
     obtain ⟨e, h⟩ := hT.nerveIso.trans hN
     exact hT.symm.trans (affineEquiv_of_nerveIso_oneThree hord e h)
-
-/-- The triad theorem when 3 does not divide the number of degrees, for triads written from
-`0`. -/
-theorem affineEquiv_of_nerveIso_triad_of_not_three_dvd (h3n : ¬ 3 ∣ n) {a b a' b' : ZMod n}
-    (hc : ({0, a, b} : Finset (ZMod n)).card = 3)
-    (hN : NerveIso ({0, a, b} : Finset (ZMod n)) {0, a', b'}) :
-    AffineEquiv ({0, a, b} : Finset (ZMod n)) {0, a', b'} := by
-  have hnz := lat_ne_zero_of_card hc
-  by_cases hg : IsGenericTriad a b
-  · obtain ⟨e, h⟩ := hN
-    exact affineEquiv_of_nerveIso_generic hg e h
-  unfold IsGenericTriad at hg
-  push Not at hg
-  obtain ⟨v, hv, h0, hv0⟩ := hg
-  rcases short_cases v hv with hh | hh | hh | ⟨u, hu, rfl⟩ | hh | ⟨u, hu, rfl⟩
-  · exact absurd hh hv0
-  · exact absurd h0 (hnz v hh)
-  · obtain ⟨t, c, hA⟩ := shape_of_three ⟨v, hh, h0⟩
-    exact affineEquiv_of_nerveIso_progression hA hc hN
-  · rw [lat_add] at h0
-    obtain ⟨p, hp, hp'⟩ := exists_pair_of_unit a b u hu
-    exact affineEquiv_of_nerveIso_half_pair (hnz u hu) h0 hc hp hp' hN
-  · obtain ⟨t, c, hA⟩ := shape_of_seven ⟨v, hh, h0⟩
-    exact affineEquiv_of_nerveIso_oneThree_any hA hc hN
-  · rw [lat_add, lat_add] at h0
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    exact absurd (dvd_of_torsion 3 (x := lat a b u) (by push_cast; linear_combination h0)
-      (hnz u hu)) h3n
-
-/-- **The triad theorem on every number of degrees not divisible by 3**: two triads with
-isomorphic nerves are affinely equivalent. -/
-theorem triadNerveConverse_of_not_three_dvd (h3n : ¬ 3 ∣ n) : TriadNerveConverse n := by
-  intro A B hA hB hN
-  obtain ⟨a, b, hAa, hc⟩ := exists_affineEquiv_zero hA
-  obtain ⟨a', b', hBb, -⟩ := exists_affineEquiv_zero hB
-  have hN' : NerveIso ({0, a, b} : Finset (ZMod n)) {0, a', b'} :=
-    (hAa.symm.nerveIso.trans hN).trans hBb.nerveIso
-  exact (hAa.trans (affineEquiv_of_nerveIso_triad_of_not_three_dvd h3n hc hN')).trans hBb.symm
 
 /-- On 12 notes: every triad that contains a tritone, such as `{0, 1, 6}`, is determined, up to
 affine maps, by the nerve of its cover among all triads. -/
