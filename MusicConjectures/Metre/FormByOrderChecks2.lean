@@ -16,7 +16,7 @@ noncomputable section
 namespace ProgressionClock
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 800000 in
 /-- The check on every clock of 28 to 36 notes. -/
 theorem formChecks_28_36 (m : ℕ) (h1 : 28 ≤ m) (h2 : m ≤ 36) : formChecks m = true := by
   interval_cases m <;> decide +kernel

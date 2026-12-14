@@ -586,7 +586,7 @@ def metreExamples : List (ℕ × List (ℤ × Quality × ℕ) × ℤ × Mode) :=
    (4, [(0, .min, 4), (-2, .maj, 4), (-4, .maj, 4), (1, .maj, 4)], 0, .minor)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 800000 in
 /-- **The check holds on every clock of order at least 8**, generator 1: each order up to 60 is
 computed, and from 61 on the clock reads like the clock of 61. -/
 theorem metreChecks (m : ℕ) [NeZero m] (h : 8 ≤ m) :
