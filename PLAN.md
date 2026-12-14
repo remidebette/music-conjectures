@@ -73,6 +73,15 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 ## Planned, not started
 
+- **Region counts by a transfer matrix.** The plain counts of one-octave regions are proved
+  today by running the enumerator level by level in the kernel (`Regions/TwelveNotes`,
+  `Regions/TwelveHex`): the slowest checks of the library, 5 and 20 minutes. No formula is known
+  for them (`notes/problems/mo-92966.md`); the matrix-tree theorem gives only the weighted count.
+  If a family of regions (a note clock growing, or a strip of the grid) can be read off a matrix
+  power, the transfer-matrix method (`KnownResults/Combinatorics/Enumerative/TransferMatrix.lean`)
+  gives its counts as a linear recurrence and the kernel only multiplies a small matrix. It would
+  also settle the recurrence conjectured for hexagonal pads with steps (1, 2)
+  (`scripts/guess_recurrence.py`, three terms predicted). Research: it may not apply.
 - **Alspach's Hamilton decomposition problem** (B. Alspach, Research problem 59, *Discrete Math.*
   50 (1984) p. 115, [doi:10.1016/0012-365X(84)90041-4](https://doi.org/10.1016/0012-365X(84)90041-4)):
   does every connected Cayley graph of a finite abelian group split into Hamiltonian cycles
