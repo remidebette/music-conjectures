@@ -7,6 +7,7 @@ public import MusicConjectures.Regions.FoldedGraph
 public import MusicConjectures.Regions.FoldedMatrixTree
 public import MusicConjectures.Regions.FoldedSerre
 public import MusicConjectures.Regions.GridSwaps
+public import MusicConjectures.Regions.HexOneTwo
 public import MusicConjectures.Regions.LevelCheck
 public import MusicConjectures.Regions.MultigraphBridge
 public import MusicConjectures.Regions.PadsAndTriads
