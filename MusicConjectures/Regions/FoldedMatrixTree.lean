@@ -30,7 +30,7 @@ spanning trees inside each. Here the other side is computed: the spanning trees 
 multigraph are a determinant (Kirchhoff, 1847), so `W` is a determinant divided by `m`.
 
 **The bridge** (`natCard_isSTree`, `det_lap_eq`). Our multigraphs are maps `ends : E → Sym2 W`
-with spanning trees `IsSTree` (`MusicConjectures.LeafExchange`): edge sets that connect all
+with spanning trees `IsSTree` (`LeafExchange`): edge sets that connect all
 vertices, with one edge less than there are vertices. `toGraph ends` is the same multigraph as a
 Mathlib `Graph W E` (`MusicConjectures.MultigraphBridge`); the `IsSTree` sets are in bijection with its spanning trees in PaperLib's
 sense (`Graph.spanningTreeFinset`, a spanning subgraph that is connected and has no cycle),
@@ -50,7 +50,7 @@ through the Cauchy–Binet formula for an oriented incidence matrix.
 Laplacian of the folded multigraph (`qends`).
 
 **Twelve notes on the square pads** (`sum_treeCount_twelve`): with steps 4 and 3 (the lattice
-`noteLattice 12 4 3` of `MusicConjectures.TwelveNotes`), the folded multigraph is the circulant
+`noteLattice 12 4 3` of `TwelveNotes`), the folded multigraph is the circulant
 graph on the twelve notes with steps 4 and 3 (`orbEquiv`, `qEquiv`), its reduced Laplacian has
 determinant 367500 (`det_lap12`, checked by the kernel from an integer triangular certificate
 found by elimination outside Lean: `aCert * lap12` is upper triangular), and so `W = 30625`.
@@ -65,9 +65,9 @@ The hexagonal pads are not covered: `card_foldedTrees_grid` is stated for the sq
 
 @[expose] public section
 
-namespace MusicConjectures.MatrixTree
+namespace Regions.MatrixTree
 
-open MusicConjectures.LeafExchange
+open LeafExchange
 open scoped Graph
 
 universe u v
@@ -206,7 +206,8 @@ end Laplacian
 
 section Folded
 
-open MusicConjectures.Periodic
+open Regions.Periodic
+open FundamentalDomains (grid)
 
 /-- **"Spanning trees of the folded graph = m · W", as a determinant.** On the square grid
 folded by a lattice `L` of index `m`, `m` times the sum `W`, over the connected domains up to
@@ -294,7 +295,8 @@ end Twelve
 
 section TwelveFold
 
-open MusicConjectures.Periodic MusicConjectures.NoteGrid
+open Regions.Periodic NoteGrid
+open FundamentalDomains (grid)
 
 local notation "Γ12" => Multiplicative (noteLattice 12 4 3)
 
@@ -443,4 +445,4 @@ theorem sum_treeCount_twelve :
 
 end TwelveFold
 
-end MusicConjectures.MatrixTree
+end Regions.MatrixTree

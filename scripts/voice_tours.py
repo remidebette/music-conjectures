@@ -22,14 +22,14 @@ What this script does, all computed, nothing proved:
 - `round-robin-count`: the counting test that rules out voices in turn (see that function).
 - `show`: one closed tour of the 220 three-note chords of 12 notes, spelled with sharps.
 - `lean`: closed tours of the k-note chords of n notes, printed as a Lean module of chords
-  (`MusicConjectures/VoiceLeading/VoiceToursData.lean`), which `MusicConjectures.VoiceToursTwelve` (3 notes)
-  and `MusicConjectures.VoiceToursTwelveFive` (5 notes) have the kernel check move by move.
+  (`MusicConjectures/VoiceLeading/Data/VoiceToursData.lean`), which `VoiceToursTwelve` (3 notes)
+  and `VoiceToursTwelveFive` (5 notes) have the kernel check move by move.
 
 Usage:
     python scripts/voice_tours.py table [--max-n 12]
     python scripts/voice_tours.py round-robin [--k 3] [--max-n 9]
     python scripts/voice_tours.py show
-    python scripts/voice_tours.py lean --n 12 --k 3 5 > MusicConjectures/VoiceLeading/VoiceToursData.lean
+    python scripts/voice_tours.py lean --n 12 --k 3 5 > MusicConjectures/VoiceLeading/Data/VoiceToursData.lean
 """
 
 from __future__ import annotations
@@ -183,9 +183,9 @@ def lean(n: int, ks: list[int]) -> None:
     print("/-!\n# Closed voice-leading tours, as data\n")
     print(f"Printed by `python scripts/voice_tours.py lean --n {n} --k {' '.join(map(str, ks))}`"
           " (a random\nbackbite walk, seed 0, each tour checked move by move here first); checked"
-          " by the kernel in\n`MusicConjectures.VoiceToursTwelve` (3 notes) and\n"
-          "`MusicConjectures.VoiceToursTwelveFive` (5 notes).\n-/\n")
-    print("namespace MusicConjectures.VoiceToursData\n")
+          " by the kernel in\n`VoiceToursTwelve` (3 notes) and\n"
+          "`VoiceToursTwelveFive` (5 notes).\n-/\n")
+    print("namespace VoiceToursData\n")
     for k in ks:
         chords, adj = graph(n, k)
         tour = closed_tour(adj, 200 * len(adj) ** 2)
@@ -198,7 +198,7 @@ def lean(n: int, ks: list[int]) -> None:
             end = "," if row + per < len(items) else "]"
             print("  " + ", ".join(items[row:row + per]) + end)
         print()
-    print("end MusicConjectures.VoiceToursData")
+    print("end VoiceToursData")
 
 
 def same_parity_gaps(n: int, k: int, parity: int) -> int:

@@ -5,7 +5,7 @@ public import MusicConjectures.VoiceLeading.VoiceTours
 /-!
 # Voices in turn: no round-robin tour of three voices, except perhaps on eleven notes
 
-A variant of the voice-leading tours of `MusicConjectures.VoiceTours` (every chord once, one
+A variant of the voice-leading tours of `VoiceTours` (every chord once, one
 voice a half step at a time): **the voices move strictly in turn**. Label the three voices
 `0, 1, 2` in their order round the note clock (a move never changes it). A *round-robin tour*
 (`IsRoundRobinTour`) plays all `C(n, 3)` three-note chords, each once, and step `t` moves voice
@@ -41,7 +41,7 @@ elements.
 
 @[expose] public section
 
-namespace MusicConjectures.VoiceTurns
+namespace VoiceTurns
 
 open Finset
 
@@ -673,4 +673,4 @@ theorem no_roundRobin_three (n : ℕ) (h5 : 5 ≤ n) (h11 : n ≠ 11) (d : ZMod 
       (hS.imp id fun ⟨r, hr, e⟩ => ⟨r, hr, ?_⟩)
     rw [e, card_range_mod_three r hr]
 
-end MusicConjectures.VoiceTurns
+end VoiceTurns

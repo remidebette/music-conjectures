@@ -33,8 +33,6 @@ Rather than read the new rules as a second grammar, the proof reads them against
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace GrammarTree
 
 open PTree
@@ -49,6 +47,7 @@ def unitTarget : List (Symbol T S) → Option S
   | [.nonterminal B] => some B
   | _ => none
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem unitTarget_eq_some {o : List (Symbol T S)} {B : S} :
     unitTarget o = some B ↔ o = [.nonterminal B] := by
   match o with
@@ -60,6 +59,7 @@ theorem unitTarget_eq_some {o : List (Symbol T S)} {B : S} :
 /-- The symbols a symbol can be rewritten as, one for one. -/
 def succs (X : S) : List S := (rhs X).filterMap unitTarget
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem mem_succs {X Y : S} : Y ∈ succs rhs X ↔ [.nonterminal Y] ∈ rhs X := by
   simp [succs, unitTarget_eq_some]
 
@@ -79,10 +79,12 @@ def Reach (A B : S) : Prop := Relation.ReflTransGen (fun X Y => [.nonterminal Y]
 
 variable {rhs}
 
+omit [DecidableEq T] in
 theorem mem_stepL {F : List S} {x : S} :
     x ∈ stepL rhs F ↔ x ∈ F ∨ ∃ y ∈ F, [.nonterminal x] ∈ rhs y := by
   simp [stepL, List.mem_dedup, mem_succs]
 
+omit [DecidableEq T] in
 theorem subset_grow : ∀ (k : ℕ) (F : List S), F ⊆ grow rhs k F
   | 0, _ => fun _ h => h
   | k + 1, F => by
@@ -91,6 +93,7 @@ theorem subset_grow : ∀ (k : ℕ) (F : List S), F ⊆ grow rhs k F
     · exact fun _ h => h
     · exact fun x hx => subset_grow k _ (mem_stepL.2 (Or.inl hx))
 
+omit [DecidableEq T] in
 theorem reach_of_mem_grow {A : S} : ∀ (k : ℕ) (F : List S), (∀ x ∈ F, Reach rhs A x) →
     ∀ x ∈ grow rhs k F, Reach rhs A x
   | 0, _, h => h
@@ -103,6 +106,7 @@ theorem reach_of_mem_grow {A : S} : ∀ (k : ℕ) (F : List S), (∀ x ∈ F, Re
       · exact h x hx
       · exact (h y hy).tail hxy
 
+omit [DecidableEq T] in
 theorem closed_grow {syms : List S} (hsyms : ∀ X, X ∈ syms) : ∀ (k : ℕ) (F : List S),
     F.Nodup → syms.length < k + F.length →
     ∀ x ∈ grow rhs k F, ∀ y, [.nonterminal y] ∈ rhs x → y ∈ grow rhs k F
@@ -120,6 +124,7 @@ theorem closed_grow {syms : List S} (hsyms : ∀ X, X ∈ syms) : ∀ (k : ℕ) 
         exact hsub ((hsp.perm_of_length_le (by omega)).symm.subset)
       exact closed_grow hsyms k _ hnd (by omega)
 
+omit [DecidableEq T] in
 /-- **The closure is exact**: `closure syms A` lists the symbols `A` reaches. -/
 theorem mem_closure_iff {syms : List S} (hsyms : ∀ X, X ∈ syms) {A B : S} :
     B ∈ closure rhs syms A ↔ Reach rhs A B := by
@@ -173,6 +178,7 @@ def cnfRules (syms : List S) : List (Rule T (NT T S)) :=
 
 variable {rhs}
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem mem_lhsRules {A : S} {o : List (Symbol T S)} {r} : r ∈ lhsRules A o ↔
     (∃ a, o = [.terminal a] ∧ r = .leaf [.nonterminal A] a) ∨
     (∃ x y rest, o = x :: y :: rest ∧ r = .node [.nonterminal A] [x] (y :: rest)) := by
@@ -182,6 +188,7 @@ theorem mem_lhsRules {A : S} {o : List (Symbol T S)} {r} : r ∈ lhsRules A o �
   | [.nonterminal _] => simp [lhsRules]
   | x :: y :: rest => simp [lhsRules]
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem mem_splitRules {o : List (Symbol T S)} {r} : r ∈ splitRules o ↔
     (∃ x y rest, (x :: y :: rest) <:+ o ∧ r = .node (x :: y :: rest) [x] (y :: rest)) ∨
     (∃ c, .terminal c ∈ o ∧ r = .leaf [.terminal c] c) := by
@@ -202,6 +209,7 @@ theorem mem_splitRules {o : List (Symbol T S)} {r} : r ∈ splitRules o ↔
 
 variable {syms : List S}
 
+omit [DecidableEq T] in
 theorem mem_cnfRules {r} : r ∈ cnfRules rhs syms ↔
     (∃ A ∈ syms, ∃ C ∈ closure rhs syms A, ∃ o ∈ rhs C, r ∈ lhsRules A o) ∨
     (∃ X ∈ syms, ∃ o ∈ rhs X, r ∈ splitRules o) := by
@@ -255,6 +263,7 @@ theorem lift {A B : S} (h : Reach rhs A B) {t : PTree T S} (ht : t.sym = .nonter
     refine ⟨.node X [t'], rfl, by simp [yield, yieldAll, h2], ?_⟩
     simp [valid, validAll, h1, h3, hXY]
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem size_lt_node (X : S) (t : PTree T S) (ts : List (PTree T S)) :
     t.size < (PTree.node X (t :: ts)).size := by
   simp only [size, sizeAll]; omega
@@ -305,12 +314,14 @@ theorem seq_of_step {l : List (Symbol T S)} {w : List T} (h : Step rhs syms l w)
         exact seq_cons hB hC
       · cases heq
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem relevant_singleton {x : Symbol T S} {X : S} {o : List (Symbol T S)} (ho : o ∈ rhs X)
     (hx : x ∈ o) : Relevant rhs syms [x] := by
   cases x with
   | nonterminal A => exact Or.inl ⟨A, rfl⟩
   | terminal c => exact Or.inr (Or.inl ⟨c, rfl, X, hsyms X, o, ho, hx⟩)
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem relevant_suffix {l : List (Symbol T S)} {X : S} {o : List (Symbol T S)} (ho : o ∈ rhs X)
     (hl : l <:+ o) (hne : l ≠ []) : Relevant rhs syms l := by
   match l, hne with
@@ -334,6 +345,7 @@ theorem relevant_of_step {l : List (Symbol T S)} {w : List T} (h : Step rhs syms
   · exact key _ ha l (Or.inl ⟨a, rfl⟩)
   · exact key _ hr l (Or.inr ⟨B, C, rfl⟩)
 
+omit [DecidableEq T] in
 /-- The right side of a rule is relevant. -/
 theorem relevant_of_node {l B C : List (Symbol T S)} (hr : .node l B C ∈ cnfRules rhs syms) :
     Relevant rhs syms B ∧ Relevant rhs syms C := by
@@ -552,6 +564,7 @@ theorem mem_nodeCell (hidx : ∀ A B C, (A, C) ∈ lookupG idx B ↔ Rule.node A
   · rintro ⟨k, hk, B, C, hr, hB, hC⟩
     exact ⟨k, hk, B, hB, (A, C), (hidx _ _ _).2 hr, by simp [hC]⟩
 
+omit [DecidableEq T] [DecidableEq S] in
 theorem foldl_setCell (l : ℕ) (f : ℕ → List (NT T S)) (i' l' : ℕ) :
     ∀ (is : List ℕ) (t₀ : Table T S),
       get (is.foldl (fun t i => setCell t i l (f i)) t₀) i' l' =
@@ -572,12 +585,15 @@ end Table
 /-- The words of a table cell: the `l` symbols of `w` from position `i`. -/
 abbrev sub (w : List T) (i l : ℕ) : List T := (w.drop i).take l
 
+omit [DecidableEq T] in
 theorem length_sub {w : List T} {i l : ℕ} (h : i + l ≤ w.length) : (sub w i l).length = l := by
   simp [sub]; omega
 
+omit [DecidableEq T] in
 theorem sub_one {w : List T} {i : ℕ} (h : i < w.length) : sub w i 1 = [w[i]] := by
   simp only [sub]; rw [List.drop_eq_getElem_cons h, List.take_succ_cons, List.take_zero]
 
+omit [DecidableEq T] in
 theorem sub_split {w : List T} {i k l : ℕ} (hk : k ≤ l) :
     sub w i l = sub w i k ++ sub w (i + k) (l - k) := by
   simp only [sub]

@@ -12,7 +12,7 @@ in a finite connected multigraph `G : Graph α β` with no cut vertex, any two s
 linked by leaf exchanges, through spanning trees, that never move a chosen vertex.
 
 The proof is carried over from `KnownResults.Combinatorics.Graph.LeafExchange.Ends`, where the
-theorem is proved (`MusicConjectures.LeafExchange.leafEx_linked_rooted`, Lovász's own argument)
+theorem is proved (`LeafExchange.leafEx_linked_rooted`, Lovász's own argument)
 for a multigraph given by the two ends of each edge. Here `G` is turned into such a multigraph:
 its vertices are `↥V(G)`, its edges the edges of `G` that are not loops (`Graph.nonloopEdges`),
 with their ends (`Graph.endsOf`). Loops play no part: they are in no spanning tree and change no
@@ -25,7 +25,7 @@ connectivity. Then:
   a spanning tree grown inside it uses all its edges; conversely a tree edge that was no bridge
   could be taken off with the rest still connecting all vertices, one edge too few;
 * a leaf exchange there is a `Graph.LeafExchange` (`Graph.leafExchange_of_leafExIn`), and it
-  keeps a spanning tree (`MusicConjectures.LeafExchange.IsSTree.of_leafEx`), so the chain of
+  keeps a spanning tree (`LeafExchange.IsSTree.of_leafEx`), so the chain of
   exchanges passes through spanning trees only.
 
 ## Main results
@@ -52,7 +52,7 @@ connectivity (`Graph.connected_iff_forall_reachable`, `Graph.Reachable.edgeCut_n
 @[expose] public section
 
 open scoped Graph
-open MusicConjectures.LeafExchange
+open LeafExchange
 
 universe u v
 

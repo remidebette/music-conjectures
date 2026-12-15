@@ -37,8 +37,8 @@ is written on paper.
 **Theorem** (`fair_triad`): yes for every triad graph. On the note clock `ZMod n`, a move `i` joins
 the major triad on `r` (`(r, false)`) to the minor triad on `r + c i` (`(r + c i, true)`); the
 three offsets `c` are distinct and generate the note clock (the graph is connected). On 12 notes with
-offsets 0, 4, 9 this is the graph of P, L, R (`MusicConjectures.BackbiteTriads.plr`, checked by
-certificate in `MusicConjectures.FairTriads`); every connected cubic Cayley graph of a dihedral
+offsets 0, 4, 9 this is the graph of P, L, R (`BackbiteTriads.plr`, checked by
+certificate in `FairTriads`); every connected cubic Cayley graph of a dihedral
 group by three reflections is of this form (the note).
 
 The proof, all in this file:
@@ -67,7 +67,7 @@ Ours (no source): the statement in Lean and the proof (the construction is the n
 
 @[expose] public section
 
-namespace MusicConjectures.FairClock
+namespace FairClock
 
 variable {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
 
@@ -733,4 +733,4 @@ example : ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod 12 × B
           (Finset.univ.filter fun i => e ∈ (P i).edges).card = k :=
   fair_triad (by decide) ⟨1, 1, by decide⟩
 
-end MusicConjectures.FairClock
+end FairClock

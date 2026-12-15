@@ -21,11 +21,11 @@ by an element of `Γ`.
 The steps by `Γ` are needed: with swaps alone the claim is false. On the grid of ℤ² with the
 subgroup of the points whose second coordinate is even, a domain is two cells one above the
 other, a swap keeps them in their column, and the domain one column further is not reached
-(proved: `MusicConjectures.Periodic.not_pureSwap_column`).
+(proved: `Regions.Periodic.not_pureSwap_column`).
 
 **Proved** in the library (not in this file, which keeps its `sorry`):
-`MusicConjectures.Periodic.periodic_main` (`MusicConjectures/Regions/FoldedGraph.lean`) has exactly the
-statement of `main` below; the tree lemma is `MusicConjectures.LeafExchange.leafEx_linked`.
+`Regions.Periodic.periodic_main` (`MusicConjectures/Regions/FoldedGraph.lean`) has exactly the
+statement of `main` below; the tree lemma is `LeafExchange.leafEx_linked`.
 Axioms propext, Classical.choice, Quot.sound.
 
 **The hypothesis.** `Γ` acts by automorphisms, freely, with finitely many orbits, and the
@@ -44,7 +44,7 @@ trees are linked by leaf exchanges.
   infinite path with one tooth on each vertex, `ℤ` moving it two vertices along; four orbits)
   refutes it: a connected domain is two neighbouring vertices of the path with their teeth, no
   swap changes it, and moving by `ℤ` keeps the parity of its first vertex (proved:
-  `MusicConjectures.Periodic.not_general`). Its folded graph has cut vertices.
+  `Regions.Periodic.not_general`). Its folded graph has cut vertices.
 - *Any Cayley graph with any subgroup* (a first correction): false too. The free
   group on x, y acting on four points a, u, v, b by x = (a u)(v b), y = (u v), and `Γ` the
   stabiliser of a (index 4, not normal): the Cayley graph is a tree, its folded graph is the
@@ -64,7 +64,7 @@ graphs with no cut vertex, the tree lemma itself: `scripts/leaf_exchange.py --ra
 (1387 graphs with no cut vertex, one group in each).
 -/
 
-namespace MusicConjectures.Periodic
+namespace Regions.Periodic
 
 variable {V : Type*}
 
@@ -96,4 +96,4 @@ theorem main : ∀ (V Γ : Type) [Group Γ] [MulAction Γ V] (G : SimpleGraph V)
         Step Γ A.1 B.1) D E := by
   sorry
 
-end MusicConjectures.Periodic
+end Regions.Periodic

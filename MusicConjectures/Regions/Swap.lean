@@ -11,14 +11,14 @@ public import MusicConjectures.Regions.FoldedGraph
 /-!
 # Steps (i) and (ii) of the swap theorem, in the quiver language, tied to the problem's definitions
 
-An experiment, beside `MusicConjectures.FoldedGraph`, which is not changed.
+An experiment, beside `FoldedGraph`, which is not changed.
 
 For a simple graph `G` on `V` and a group `Γ` acting on `V` by automorphisms of `G`:
 
 * `AdjQuiver G`: the vertices of `G` with one arrow `x ⟶ y` for each adjacency (both ways);
 * `OrbQuiver G Γ`: the orbits, with one arrow for each orbit of darts of `G` under `Γ`. This is
   Serre's quotient graph `Γ\G` (J.-P. Serre, *Trees*, ch. I, §3.1, p. 25), each edge seen in its
-  two orientations. Unlike the folded graph of `MusicConjectures.FoldedGraph` it keeps the
+  two orientations. Unlike the folded graph of `FoldedGraph` it keeps the
   arrows inside one orbit, as loops, and divides the arrows by `Γ`; neither changes its spanning
   trees;
 * `orbProj G Γ : AdjQuiver G ⥤q OrbQuiver G Γ`, a covering when the action is free
@@ -27,7 +27,7 @@ For a simple graph `G` on `V` and a group `Γ` acting on `V` by automorphisms of
 * **the bridge, step (i)** (`isConnectedDomain_treeOfRepsSet`): the vertices of a tree of
   representatives (`Prefunctor.IsCovering.treeOfReps`, lifted from any spanning tree of the
   quotient, an arborescence among the arrows of `Symmetrify (OrbQuiver G Γ)`) form a connected
-  fundamental domain in the sense of `MusicConjectures.Periodic.IsConnectedDomain`;
+  fundamental domain in the sense of `Regions.Periodic.IsConnectedDomain`;
 * its converse (`exists_treeOfRepsSet_eq`): every connected fundamental domain is the vertex set
   of a tree of representatives;
 * **step (ii)** (`pureSwap_treeOfRepsSet`): re-attaching a leaf of the spanning tree changes
@@ -35,14 +35,14 @@ For a simple graph `G` on `V` and a group `Γ` acting on `V` by automorphisms of
 
 Not done here, and needed to recover `allLinked_of_treeLike` or `periodic_main` from this file:
 the tree lemma (step (iii)) for arborescences of `Symmetrify (OrbQuiver G Γ)`, or a translation
-between them and the spanning trees of `MusicConjectures.LeafExchange` (finite sets of edges of
+between them and the spanning trees of `LeafExchange` (finite sets of edges of
 the folded graph); see
 `notes/problems/mo-92966.md`, section "A quiver version (experiment)".
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.Periodic
+namespace Regions.Periodic
 
 open Quiver Function
 
@@ -175,7 +175,7 @@ theorem orb_treeOfRepsMap (o : Orb V Γ) : orb Γ (treeOfRepsMap hG hfree T x hx
 /-- **The bridge.** The vertices of a tree of representatives, lifted from any spanning tree `T`
 of the quotient graph `Γ\G` (an arborescence in its symmetrification) from any vertex `x` over
 the root, form a connected fundamental domain of `G` (`IsConnectedDomain`). This is the
-direction of step (i) of `MusicConjectures.FoldedGraph` given there by `TreeOfReps.connected`,
+direction of step (i) of `FoldedGraph` given there by `TreeOfReps.connected`,
 here from Serre's lifting (`Prefunctor.IsCovering.treeOfReps`). -/
 theorem isConnectedDomain_treeOfRepsSet :
     IsConnectedDomain G Γ (treeOfRepsSet hG hfree T x hx) := by
@@ -205,7 +205,7 @@ of the quotient graph (arborescences in its symmetrification) with the same root
 a leaf of `T` and the arrows into every other vertex are the same in both: `T'` re-attaches the
 leaf `b`. Then the vertex sets of their trees of representatives from the same base vertex
 differ by a swap of one vertex (`PureSwap`): only the representative of `b` moves, to another
-vertex of the same orbit. Our observation (step (ii) of `MusicConjectures.FoldedGraph`,
+vertex of the same orbit. Our observation (step (ii) of `FoldedGraph`,
 `TreeOfReps.leafEx`), from `Prefunctor.obj_eq_of_leaf`. -/
 theorem pureSwap_treeOfRepsSet (T' : WideSubquiver (Symmetrify (OrbQuiver G Γ)))
     [Arborescence T'] (hroot : @Eq (Symmetrify (OrbQuiver G Γ)) (root T) (root T'))
@@ -256,7 +256,7 @@ theorem inl_heq_inl {a a' b b' : OrbQuiver G Γ} (ha : a = a') (hb : b = b') (c 
 /-- **The converse of the bridge.** Every connected fundamental domain is the vertex set of a
 tree of representatives: of the spanning tree of the quotient graph given by a shortest-path
 tree (`Quiver.geodesicSubtree`) of the arrows between its own vertices. This is step (i) of
-`MusicConjectures.FoldedGraph` (`exists_treeOfReps`), in the quiver language. -/
+`FoldedGraph` (`exists_treeOfReps`), in the quiver language. -/
 theorem exists_treeOfRepsSet_eq (hG : ActsByAutomorphisms G Γ)
     (hfree : ∀ (γ : Γ) (v : V), γ • v = v → γ = 1) {D : Set V} (hD : IsConnectedDomain G Γ D) :
     ∃ (T : WideSubquiver (Symmetrify (OrbQuiver G Γ))) (_ : Arborescence T) (x : V)
@@ -314,4 +314,4 @@ theorem exists_treeOfRepsSet_eq (hG : ActsByAutomorphisms G Γ)
 
 end Converse
 
-end MusicConjectures.Periodic
+end Regions.Periodic

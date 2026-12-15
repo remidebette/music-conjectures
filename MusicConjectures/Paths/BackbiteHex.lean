@@ -1,25 +1,25 @@
 module
 
-public import MusicConjectures.Paths.BackbiteHexChecks0
-public import MusicConjectures.Paths.BackbiteHexChecks1
-public import MusicConjectures.Paths.BackbiteHexChecks2
+public import MusicConjectures.Paths.BackbiteHex.Checks0
+public import MusicConjectures.Paths.BackbiteHex.Checks1
+public import MusicConjectures.Paths.BackbiteHex.Checks2
 public import MusicConjectures.Paths.HexTours
 
 /-!
 # The 12 notes on hexagonal pads: backbites link all Hamiltonian paths
 
-The graph: `MusicConjectures.HexTours.hexNotes`, the 12-note clock with steps 3, 4 and 5 (the
+The graph: `HexTours.hexNotes`, the 12-note clock with steps 3, 4 and 5 (the
 folded graph of the hexagonal pads; each note has six neighbours, half the note clock, the exact
 boundary of Kazazi's Conjecture 7.8).
 
 **`backbiteLinked_hex`**: backbites (Kazazi, arXiv:2610.05068, p. 1 and Observation 2.1 p. 3;
-`MusicConjectures.Backbite`) link all Hamiltonian paths of this graph: every
+`Backbite`) link all Hamiltonian paths of this graph: every
 twelve-tone row moving by thirds and fourths reaches every other one by backbites. There are
 311 592 such paths (`scripts/backbite.py`; computed, not proved here); 51 932 of them end at the
 note 0.
 
-Proof: the keyed certificate of `MusicConjectures.BackbiteHexData` (printed by
-`scripts/backbite_keys.py`), checked through `MusicConjectures.BackbiteKeys.linked_of_keys`. The
+Proof: the keyed certificate of `BackbiteHexData` (printed by
+`scripts/backbite_keys.py`), checked through `BackbiteKeys.linked_of_keys`. The
 enumeration of the paths ending at 0 is split by their last three notes into 30 chunks, each
 checked by the kernel (`decide +kernel`, no `native_decide`) in
 `MusicConjectures.BackbiteHexChecks0` to `BackbiteHexChecks2`. The symmetries are the 12
@@ -28,7 +28,7 @@ Windows PC: each check module (ten chunks) about 3½ min and at most 7 GB; the t
 side by side, 3.9 min of wall time and 21 GB together. So this module is its own target, out of
 the default one (and of CI): `lake build BackbiteHex`.
 
-The earlier certificate of `MusicConjectures.BackbiteCheck`, which lists the paths, had reached
+The earlier certificate of `BackbiteCheck`, which lists the paths, had reached
 40 GB after 38 min and was stopped.
 
 Ours (no source): the statement in Lean and the proof.
@@ -36,10 +36,10 @@ Ours (no source): the statement in Lean and the proof.
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteHex
+namespace BackbiteHex
 
-open MusicConjectures.Backbite MusicConjectures.BackbiteCheck MusicConjectures.BackbiteKeys
-  MusicConjectures.BackbiteHexData MusicConjectures.HexTours List
+open Backbite BackbiteCheck BackbiteKeys
+  BackbiteHexData HexTours List
 
 set_option maxRecDepth 100000
 
@@ -76,4 +76,4 @@ theorem backbiteLinked_hex : BackbiteLinked hexNotes :=
   (linked_of_keys adj_hex12 tables_hex12 (k₁ := 2) (k₂ := 9) (by norm_num) seeds_hex12
     chunks_hex12).iso (SimpleGraph.Iso.comap encEquiv hexNotes)
 
-end MusicConjectures.BackbiteHex
+end BackbiteHex
