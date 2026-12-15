@@ -11,8 +11,7 @@ public import PaperLib.AlgebraicTopology.SimplicialComplex.DowkerTheorem
 
 `OrbitCover.lean` defines the cover of a chord, its faces and its affine maps in the smallest way
 that can be computed with. This file ties each of them to the notion a library already has, so
-that the library's theorems apply (PaperLib is AI-written and only agent-reviewed; the statements
-used were read):
+that the library's theorems apply (PaperLib is AI-written and only agent-reviewed):
 
 * `mem_nerve_iff_isFace` : the faces are those of PaperLib's `AbstractSimplicialComplex.nerve` of
   the family of translates (`PaperLib/AlgebraicTopology/SimplicialComplex/MetricComplex.lean`).

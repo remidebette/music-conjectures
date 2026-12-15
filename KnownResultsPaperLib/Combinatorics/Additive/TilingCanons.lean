@@ -54,7 +54,7 @@ the cyclic group).
   and the periodicity lemma (Newman; Coven–Meyerowitz Lemma 1.2 p. 3:
   `Int.exists_pos_periodic_of_isComplement_finset` in
   [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)).
-  PaperLib is AI-written and agent-reviewed only: the statements used were read for this file.
+  PaperLib is AI-written and agent-reviewed only.
 * `not_isGoodClock_iff`, `isLeast_of_seventyTwoIsSmallest`: a pulse cycle is not good exactly when
   it has a Vuza canon; if every pulse cycle below 72 is good (`SeventyTwoIsSmallest`, stated), then
   72 is the least cycle length that is not.
@@ -131,7 +131,7 @@ the cyclic group).
   (`isSpectral_iff_zmod_isSpectral`). The same file lifts tilings and spectra of `ℤ/M` to unions
   of unit intervals of `ℝ` (`MeasureTheory.isSpectralSet_intTileUnion_of_isTiling_of_satisfiesT2`),
   which is how the cyclic form meets Fuglede's question on the line. PaperLib is AI-written and
-  agent-reviewed only: the statements used were read for this file.
+  agent-reviewed only.
 
 Ours: the music names, the statements in Lean, the 12-pulse example and the proofs of the
 small lemmas; the 72-pulse sets are the literature's.

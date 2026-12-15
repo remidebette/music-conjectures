@@ -327,4 +327,4 @@ anything to the site or to Gillibert needs the maintainer's go-ahead.
 ## Not verified
 
 The site's agents' results and the other repositories' (all of them). The isomorphisms with Georgesfrance's families beyond 24 notes (the d_w ≥ 3 one is argued above, the d_w = 2 one only computed).
-The Lean statement's match with the question was read, not proved.
+That the Lean statement matches the question is not proved.

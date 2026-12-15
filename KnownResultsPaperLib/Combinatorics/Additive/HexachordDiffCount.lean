@@ -22,8 +22,7 @@ cannot import PaperLib; this file shows that the two say the same thing.
   `Finset.addConvolution_neg_compl_add_of_addDiffCount` ours from PaperLib's.
 
 Sources: as in `HexachordTheorem.lean` (E. Amiot, *Music Through Fourier Space*, Springer 2016,
-Thm 2.27 p. 41, and the others listed there). PaperLib is AI-written and agent-reviewed only: the
-statements used were read for this file.
+Thm 2.27 p. 41, and the others listed there). PaperLib is AI-written and agent-reviewed only.
 -/
 
 @[expose] public section

@@ -27,8 +27,7 @@ each closed back to its first note, are Hamiltonian cycles of `hexNotes` that sh
 together use all 36: a **Hamilton decomposition**, in the sense of PaperLib's
 `PaperLib.SimpleGraph.IsHamiltonDecomposition` (`PaperLib/Combinatorics/SimpleGraph/
 HamiltonDecomposition/Basic.lean`: each part a Hamiltonian cycle subgraph, the parts pairwise
-disjoint, their supremum the graph). PaperLib is AI-written and only agent-reviewed; the
-definitions used here were read in this work. The cycles were found by `scripts/hamilton_tours.py`.
+disjoint, their supremum the graph). PaperLib is AI-written and only agent-reviewed. The cycles were found by `scripts/hamilton_tours.py`.
 
 That such a decomposition exists is known: a 6-regular connected Cayley graph of an abelian group
 with a generator of full order has one (M. Dean, "On Hamilton cycle decomposition of 6-regular
