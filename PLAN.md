@@ -130,8 +130,9 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
   4. *Ranking past 57%.* Deeper context gains about a point (two rules above). Costs that see the
      rhythm give 71% on a test bench (`scripts/jht_rhythm.js`,
      `notes/problems/harmony-syntax.md`). Next: a certified chart whose costs may depend on where
-     a span is split, then the same run in Lean. Leads not tried: the form of the tune (repeated sections, which no rule cost sees); a choice of context made
-     on analyses other than the 150 it is scored on; the contexts for the 2011 grammar.
+     a span is split, then the same run in Lean. Leads not tried: the form of the tune
+     (repeated sections, which no rule cost sees); a choice of context made on analyses other
+     than the 150 it is scored on; the contexts for the 2011 grammar.
   5. *The three analyses outside the extended grammar*, and whether the added diminished rules
      hold on analyses not used to choose them.
   6. *Smaller ones.* The Figure 9 steps of Rohrmeier 2020 in the 2011 module; Steedman 1984 with
