@@ -3,8 +3,8 @@
 This note proves Conjecture H of [`sandpile-tonnetz.md`](sandpile-tonnetz.md) ("The factor
 three", §4). With §3 of that note it gives **pattern 3 for every note clock and every chord
 shape**: the invariant factors of the triads' sandpile group are those of the notes' group with
-exactly one of them multiplied by 3. The proof is ours; no source was found for it. Not yet in
-Lean.
+exactly one of them multiplied by 3. The proof is ours; no source was found for it. In Lean so far:
+Step 1 and the group-theoretic last step (below, "Lean").
 
 Words: a **note clock** of `n` notes is `Z/n` (pitch). The **sandpile group** `K(·)` of a
 connected graph is the torsion of the cokernel of its Laplacian over ℤ (N. Biggs, *Chip-firing
@@ -19,8 +19,8 @@ and the critical group of a graph*, J. Algebraic Combin. 9 (1999), Thm 4.2 p. 31
 > notes with offsets `0, t, t'`, the 3-part of the sandpile group is
 > `(a + 1, a, a)` for the triads and `(a + 1, a, a − 1)` for the notes.
 
-Up to the sign of the note clock these are all the offsets of the hard case of §3 (the three
-offsets distinct modulo 3). The offsets in arithmetic progression (§4 of the main note; for the
+Up to exchanging `t` and `t'` (which does not change the graphs) these are all the offsets of
+the hard case of §3 (the three offsets distinct modulo 3). The offsets in arithmetic progression (§4 of the main note; for the
 triads A. D. Mednykh, I. A. Mednykh, Doklady Math. 94 (2016), Cor. 4 p. 448) are the case
 `t' = 2t`; the proof below does not treat them apart.
 
@@ -87,11 +87,15 @@ divisor, so there is an exact sequence `0 → D/(zQ, w) → Λ/L_H → D/(z) = �
 `|ℤ₃/β| = 3`), and `w ↦ (N, w(π))`. Let `B = ℤ₃ × O`. Both components of `w` are divisible by
 `π`, so `wB ⊂ A`, and
 
-    wA ⊂ wB ⊂ A ⊂ B,   each of index 3,   B / wB = Z/3^a × O/π^(2a) = (a, a, a).
+    wA ⊂ wB ⊂ A ⊂ B,   [B : A] = [wB : wA] = 3,   B / wB = Z/3^a × O/π^(2a) = (a, a, a)
+
+(`w` is not a zero divisor on `B`, so `[wB : wA] = [B : A]`; `O/π^(2a) = O/3^a` is `(a, a)`).
 
 So `T` has a subgroup `wB/wA` of order 3 whose quotient `A/wB` is a subgroup of index 3 of
-`(a, a, a)`, that is `(a, a, a − 1)`; and `T` needs at most three generators (`A` has rank 3).
-Therefore `T` is `(a + 1, a, a − 1)` or `(a, a, a)`, and it is the second exactly when `3^a`
+`(a, a, a)`, that is `(a, a, a − 1)` (a subgroup of index `p`, and dually a quotient by a subgroup
+of order `p`, of a finite abelian `p`-group has the type with one box removed); and `T` needs at
+most three generators (`A` has rank 3). Adding one box to `(a, a, a − 1)` without a fourth row,
+`T` is `(a + 1, a, a − 1)` or `(a, a, a)`, and it is the second exactly when `3^a`
 kills it, that is when `3^a / w = (1, 3^a / w(π))` lies in `A`, that is when
 `3^a / w(π) ≡ 1 (mod π)`. By (3) it is `≡ 2`. **The notes: `(a + 1, a, a − 1)`.** ∎
 
@@ -141,16 +145,69 @@ by (2). **The triads: `(a + 1, a, a)`.** ∎
 `python scripts/sandpile.py --hard A` (exact Smith normal forms) agrees for `A = 2, 3, 4, 5`:
 every kind of hard offsets on 9, 27, 81 and 243 notes.
 
-## Lean: what it would take
+## Lean: what is done, what it would take
 
-Nothing of this is formalised. Needed and looked for at the v4.36.0 tags (to be searched again on
-a machine with the libraries before any work): Mathlib has `PowerSeries`, the Weierstrass
-preparation theorem for complete local rings, Eisenstein polynomials
-(`Polynomial.IsEisensteinAt`) and `PadicInt`; nothing found for the structure of a module over
-`ℤ_p[[z]]/(f)` as a lattice in a product of local fields. A shorter route for Lean avoids `K`
-altogether: Steps 3 and 4 only use the congruences of Step 1 modulo `(9, 3z, z³)`-type ideals, so
-they can be restated as explicit `ℤ/3^(a+1)`-linear algebra on `ℤ[z]/(z² Q̃)` for an integer
-polynomial `Q̃`; this is the route to try first.
+**Referee check.** Steps 1 to 4 and the case `a = 1` were checked line by line (all the
+congruences, the chain `wA ⊂ wB ⊂ A ⊂ B`, the dichotomy, and `M = ℤ₃[z]/(z²) × O` through the
+generators `(0, πη)`, `(z, 0)`, `(0, η)`, `(1, 0)`); Step 1 was also checked as an exact polynomial
+identity in `t = 3u + 1`, `t' = 3v + 2` (it is the Lean proof below).
+
+**Done**, in [`MusicConjectures/Chords/SandpileThreePart.lean`](../../MusicConjectures/Chords/SandpileThreePart.lean):
+
+* `Sandpile.exists_injective_zmod_prod_index`: for every `p ≥ 1`, `(a + 1, a, a − 1)` embeds in
+  `(a + 1, a, a)` with index `p`, in the shape of `OneFactorTripled`.
+* `Sandpile.symbol_eq_X_sq_mul`: Step 1 over `ℤ[z]`: `y^(t + t') (b b* − 9) = z² R` with
+  `R₀ ≡ 6 (mod 9)`, `3 ∣ R₁`, `R₂ ≡ 1 (mod 3)`, for every `t ≡ 1`, `t' ≡ 2 (mod 3)`. The proof
+  works modulo `(9z², 3z³, z⁵)`, where `y³ = 1 + d` with `d² = 0`.
+
+**The route for the rest.** Two routes, which share everything after the choice of the base ring.
+
+* *3-adic*: Mathlib has the base: `PadicInt` is `IsAdicComplete` for its maximal ideal, and
+  `PowerSeries.exists_isWeierstrassFactorization` with `IsDistinguishedAt.algEquivQuotient`
+  (`A⟦X⟧/(g) ≃ A[X]/(g)`) give `Λ = ℤ₃[z]/((1 + z)^N − 1)` and `R = unit · Q`. Missing: that
+  `ℤ₃[z]/(Q)` is a discrete valuation ring with uniformizer `π` for an Eisenstein `Q` (Mathlib has
+  `IsEisensteinAt.irreducible` and integrality statements for number fields, not this), and the
+  passage from the integer Laplacians to modules over `ℤ₃[y]/(y^N − 1)`.
+* *Finite ring* (preferred): replace `ℤ₃` by `ZMod (3^m)` with `m ≥ 2a + 3`. For a finite abelian
+  group the 3-part is `G ⊗ ZMod (3^m)` once `3^m` kills it, and the cokernel commutes with `⊗`,
+  so everything happens in the finite local ring `R_m = (ZMod 3^m)[y]/(y^N − 1)`. Mathlib's
+  Weierstrass theorem applies there too (an Artinian local ring is `IsAdicComplete` for its
+  maximal ideal, `RingTheory/AdicCompletion/Noetherian.lean`), and `O` becomes the finite chain
+  ring `O_m = (ZMod 3^m)[z]/(Q) = O/π^(2m)`, whose ideals are the `(π^k)`: an elementary fact
+  (`3 = π² · unit`, `π` nilpotent) that replaces the discrete valuation ring. Valuations become
+  "largest `k` with `x ∈ (π^k)`", which is all Steps 2 to 4 use.
+
+Lemmas, in order, with a rough size (lines of Lean):
+
+1. *Cokernels over the group ring* (~250). `Matrix.intCokernel (lapNote c) ⊗ ZMod (3^m)` is
+   `R_m / (9 − b b*)` and that of `lapTriad 3 (biadj c)` is `R_m² / L_G`, through the circulant
+   `shift` matrices of `Sandpile.lean`; and the 3-part of `intCriticalGroup` is the torsion of the
+   cokernel tensored with `ZMod (3^m)` minus one free summand. Reuses PaperLib's
+   `exists_smith_intCokernel_and_criticalGroup` to pass between the two.
+2. *Types from torsion counts* (~150): two finite abelian `p`-groups with the same
+   `Nat.card (torsionBy · (p^j))` for all `j` are isomorphic (from Mathlib's
+   `equiv_directSum_zmod_of_finite`); not found in Mathlib or PaperLib. With
+   `Sandpile.sameAwayFromThree` it turns the computed 3-parts and L1 into `OneFactorTripled`.
+3. *The factor `Q`* (~150): from `symbol_eq_X_sq_mul`, Mathlib's Weierstrass factorization over
+   `ZMod (3^m)`, and `Q = z² + αz + β` with `3 ∣ α`, `β ≡ 6 (mod 9)` (the constant terms, as in Step 1).
+4. *The chain ring `O_m`* (~200): `π² = −6 · unit`, ideals `(π^k)`, `|O_m/π^k| = 3^k`,
+   `O_m/π^(2a) ≅ (a, a)` and `O_m/π^(2a+1) ≅ (a + 1, a)` as groups.
+5. *Step 2* (~120): `(1 + π)^(3^a) − 1 ∈ 2·3^(a−1) π³ + (π^(2a+2))` by induction, and the
+   residue of `3^a / w(π)`.
+6. *The two lattices* (~250): `ℤ₃[z]/(zQ) ↪ ℤ₃ × O` with image of index 3 (Step 3), and the
+   triads' module `M` equal to `ℤ₃[z]/(z²) × O` (Step 4, by its chain of generators), both
+   over `ZMod (3^m)`.
+7. *Steps 3 and 4* (~300): the chain `wA ⊂ wB ⊂ A ⊂ B`, the dichotomy (one-box lemma in the
+   form of lemma 2: torsion counts), and `3^a` not killing `T`; then the triads' quotient.
+8. *§3 reduction for `n = 3^a n'`, `3 ∤ n'`* (~300): the idempotent
+   `e = (1/n') Σ_{h ∈ 3^a Z/n} h` of `(ZMod 3^m)[Z/n]` splits `R_m = e R_m × (1 − e) R_m` with
+   `e R_m ≅ (ZMod 3^m)[Z/3^a]`; on `(1 − e) R_m` the elements `b` and `b*` generate the unit ideal
+   in every local factor (the characteristic-three identity `1 + u + u⁻¹ = u⁻¹ (u − 1)²` of §3),
+   so there the two cokernels agree. Uses Mathlib's Artinian structure for the local factors.
+   The non-hard cases of §3 (`3 ∤ n`, `2t ≢ f`) need the corank-one theorem already proved,
+   `exists_inj_index_of_corank_one`, applied to the trivial component.
+
+About 1700 lines in all, of which lemmas 2, 4 and 8 are general and would be offered upstream.
 
 ## Sources
 
