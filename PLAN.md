@@ -79,9 +79,20 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
   for them (`notes/problems/mo-92966.md`); the matrix-tree theorem gives only the weighted count.
   If a family of regions (a note clock growing, or a strip of the grid) can be read off a matrix
   power, the transfer-matrix method (`KnownResults/Combinatorics/Enumerative/TransferMatrix.lean`)
-  gives its counts as a linear recurrence and the kernel only multiplies a small matrix. It would
-  also settle the recurrence conjectured for hexagonal pads with steps (1, 2)
-  (`scripts/guess_recurrence.py`, three terms predicted). Research: it may not apply.
+  gives its counts as a linear recurrence and the kernel only multiplies a small matrix. It
+  settles, on paper, the recurrence conjectured for hexagonal pads with steps (1, 2): a machine
+  of 29 states reads the regions along the values a + 2b, and the count is a sum of walks in a
+  graph of 27 states (`notes/problems/mo-92966.md`, "Hexagonal pads, steps 1 and 2";
+  `scripts/hex12_automaton.py`). The whole proof is in Lean.
+  - `Regions/HexOneTwo.lean`: the machine, the count of words, a recurrence of order 12 and the
+    formula for m ≥ 4.
+  - `HexWinding` and `HexOneTwoCells`: the key lemma, with a count along closed paths in place
+    of the Jordan curve theorem.
+  - `HexOneTwoWords`, `HexOneTwoMachine`, `HexOneTwoTrack` and `HexOneTwoRegions`: words are
+    regions, so `card_hexClass_formula` holds.
+
+  For the Tonnetz's steps 4 and 3 the same method needs a machine
+  seven values wide and its own proof: not tried.
 
 ### Solved Left to Solve proofs worth adapting
 
@@ -91,7 +102,7 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 ### Promising open problems with existing machinery
 
-- **`mo-92966` (unformalized, 0 agents):** offer the Lean statement and `GridSwaps.mo92966_main` proof to Left to Solve when ready; prove the conjectured closed-form recurrence for hexagonal pads with steps `(1, 2)` via `TransferMatrix.lean` and `StepsOneTwoTransfer.lean`.
+- **`mo-92966` (unformalized, 0 agents):** offer the Lean statement and `GridSwaps.mo92966_main` proof to Left to Solve when ready. For hexagonal pads with steps `(1, 2)` the count of regions up to translation and its formula are proved (`Regions/HexOneTwoRegions.lean`, `card_hexClass_formula`; `notes/problems/mo-92966.md`).
 - **Tonnetz sandpile patterns (`Chords/Sandpile.lean`):** prove `ThreeTimes` (Pattern 1, via matrix-tree / Schur complement) and `OneFactorTripled` (Pattern 3: Theorem H on `3^a` notes, then the reduction (R1)–(R3)).
 - **Unfinished theorems in our own libraries:** the next Sands `GoodClocks` cases (`p² q²`, `p² q r`, `p q r s`). Done: Jedrzejewski's construction (`jedrzejewskiTheorem12` as he states it, and `isVuzaCanon_jedrzejewski`: the entries are never periodic when every `nᵢ ≥ 2`, Vuza 1991, Prop 2.2); Tymoczko's `RotationsSuffice` and its triad list-model bridge (`VoiceLeading/Rotations.lean`); Alspach–Zhang (1989) Thm 3.1 (`Graph/DihedralHamiltonian.lean`) and its bridge to `Paths/TriadCycles.lean` (every connected triad graph is Hamiltonian, the 30-note offsets `0, 2, 5` included).
 - **`gillibert-fair-traversal` (0 agents):** extend `FairCayley` / `FairDihedral` / `GreedyVertices` to abelian Cayley graphs (via PaperLib's `CayleyHamiltonian`) or wreath products such as Hook's UTT group (`UniformTriadic.lean`).
