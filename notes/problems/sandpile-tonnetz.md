@@ -231,7 +231,7 @@ valuations of eigenvalues against invariant factors) for the note graphs.
   splitting in
   [`PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean)
   (`exists_smith_intCokernel_and_criticalGroup`, `intCriticalGroupEquivIntCokernelSubmatrixNe`).
-  Statements read; the proofs are AI-written and agent-reviewed only.
+  The proofs are AI-written and agent-reviewed.
 * **Mathlib** has the Laplacian
   ([`Mathlib/Combinatorics/SimpleGraph/LapMatrix.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/SimpleGraph/LapMatrix.lean))
   and an abstract Smith normal form over a PID for modules
@@ -572,8 +572,8 @@ Searched in Mathlib, Tau Ceti and PaperLib at v4.36.0: maps between integer
 cokernels induced by an intertwining pair `P A = A' Q` — none (PaperLib has only equivalences:
 `intCokernelEquivOfUnitMul`, `intCokerSubmatrixEquiv`); comparisons of `p`-torsion counts through
 maps whose composite is multiplication by `k` — none. Used: PaperLib's `Matrix.intCokernel`,
-`Matrix.intCriticalGroup`, `mem_intCriticalGroup_iff`, `finite_intCriticalGroup` (statements
-read); Mathlib's `Submodule.mapQ`, `LinearMap.restrict`, `Matrix.fromRows`, `Matrix.fromCols` and
+`Matrix.intCriticalGroup`, `mem_intCriticalGroup_iff`, `finite_intCriticalGroup`;
+Mathlib's `Submodule.mapQ`, `LinearMap.restrict`, `Matrix.fromRows`, `Matrix.fromCols` and
 their block-product lemmas.
 
 Added to [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean): the four block
@@ -606,7 +606,7 @@ Every general definition and lemma of more than a few lines that this PR adds to
 [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean), searched again in
 Mathlib, Tau Ceti and PaperLib at their v4.36.0 tags (names tried: cokernel, `mapQ`,
 `intCokernel`, `intCriticalGroup`, torsion and its maps, `torsionBy`, coprime, `card_le`,
-Smith, Laplacian, bipartite, `fromBlocks`; statements read). Classes: **(a)** exists, use it;
+Smith, Laplacian, bipartite, `fromBlocks`). Classes: **(a)** exists, use it;
 **(b)** exists in a library this folder may not use; **(c)** nothing found. `MusicConjectures/`
 may use all three libraries, so (b) does not arise here.
 
