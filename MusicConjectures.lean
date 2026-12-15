@@ -7,6 +7,13 @@ public import MusicConjectures.Regions.FoldedGraph
 public import MusicConjectures.Regions.FoldedMatrixTree
 public import MusicConjectures.Regions.FoldedSerre
 public import MusicConjectures.Regions.GridSwaps
+public import MusicConjectures.Regions.HexOneTwo
+public import MusicConjectures.Regions.HexOneTwoCells
+public import MusicConjectures.Regions.HexOneTwoMachine
+public import MusicConjectures.Regions.HexOneTwoRegions
+public import MusicConjectures.Regions.HexOneTwoTrack
+public import MusicConjectures.Regions.HexOneTwoWords
+public import MusicConjectures.Regions.HexWinding
 public import MusicConjectures.Regions.LevelCheck
 public import MusicConjectures.Regions.MultigraphBridge
 public import MusicConjectures.Regions.PadsAndTriads
@@ -28,6 +35,12 @@ public import MusicConjectures.Regions.StepsOneTwo
 public import MusicConjectures.Regions.StepsOneTwoGrid
 public import MusicConjectures.Regions.StepsOneTwoTrib
 public import MusicConjectures.Regions.StepsOneTwoTransfer
+public import MusicConjectures.Regions.SweepMachine
+public import MusicConjectures.Regions.SweepTrack
+public import MusicConjectures.Regions.SweepCount
+public import MusicConjectures.Regions.SweepStep
+public import MusicConjectures.Regions.SweepRegions
+public import MusicConjectures.Regions.SweepSquare
 public import MusicConjectures.Regions.TwelveNotes
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
@@ -72,6 +85,8 @@ public import MusicConjectures.Metre.Form
 public import MusicConjectures.Harmony.Loops
 public import MusicConjectures.Harmony.Pivots
 public import MusicConjectures.Chords.OrbitCover
+public import MusicConjectures.Chords.NerveInvariants
+public import MusicConjectures.Chords.TetradTwelve
 public import MusicConjectures.Harmony.ModeMorphism
 public import MusicConjectures.Grammar.FunctionalExpansion
 public import MusicConjectures.Harmony.ChordVocabulary
