@@ -364,8 +364,31 @@ between specifications, footnote 3's exception and the error correction.
   For comparison, on the same tunes Rohrmeier's 2020 grammar, extended, gets 36% with one per
   rule and 57% with fitted costs that see the rule above. The two are not the same test: a
   piece of HarmTrace is a row of categories nested to the right here, and its skipped chords
-  are read by no rule. Not done: insertions; costs fitted from the experts' trees; the price
-  of a skip chosen by held-out tunes rather than by hand.
+  are read by no rule. Not done: insertions.
+- **Costs fitted from the experts' trees** (`scripts/jht_harmtrace_fit.js`, on the rules printed
+  by `scripts/HarmTraceDump.lean`; a test bench, **not certified**; with one per rule it gives
+  2187 of 3826, the certified run 2189). Only 24 of the 150 experts' trees are trees of the
+  grammar with skips, so a training tune gives the tree that is cheapest with a price per span
+  that is not the experts'; with a high price those trees have 88% of their spans right, which
+  bounds what any costs could reach here. Five folds (tune number mod 5); the price of a wrong
+  span and the extra price of a skip are chosen inside the training tunes.
+
+  | Costs | Spans right | Folds |
+  |---|---|---|
+  | one per rule, ten per skip (not fitted) | 57.2% | 63.4 57.8 55.1 56.2 53.7 |
+  | by specification | 57.2% | 63.6 57.1 55.5 55.8 54.5 |
+  | by specification, per kind of symbol | 55.6% | 59.1 59.5 52.5 54.0 53.3 |
+  | by specification, per symbol | 56.7% | 59.9 58.8 53.9 55.6 55.5 |
+  | by specification and place | 58.5% | 64.1 59.2 56.6 56.3 56.6 |
+  | the same, per kind of symbol | 59.2% | 65.5 60.2 57.8 57.2 55.8 |
+  | the same, per symbol | 60.0% | 65.2 61.7 57.8 59.3 56.1 |
+
+  The place of a symbol is whether it is the only, left, middle or right child of the rule above,
+  and whether that rule only hangs a skipped chord. Without the place, fitting gains nothing;
+  with it, about three points, in every fold. The best model was picked from six after seeing
+  these folds. For scale: the tree nested to the right has 16.2% of its spans right, the one
+  nested to the left 13.9%; Rohrmeier's extended grammar with fitted costs of the same sort,
+  57.3% on the same bench measure.
 
 ## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/Grammar/RohrmeierExtension.lean`)
 
