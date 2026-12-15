@@ -17,7 +17,7 @@ The summaries below are ours.
 | A is periodic iff the support of its Fourier transform lies in a proper subgroup | Amiot 2016, Thm 3.28 p. 67 | no: next step |
 | Vuza canons (Def 3.29 p. 68); ℤ/n has one iff n is not p^α, p^α q, p²q², p^α qr (α = 1, 2), pqrs (the row first said p²qr and left out pqr; the Lean `IsHajosOrder` takes divisors, so it always had pqr); bad orders 72, 108, 120, 144, 168, 180 | Amiot 2016, Thm 3.30 pp. 68–69; Amiot, Gazette des mathématiciens 106 (2005) p. 11; F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2, Thm 2 p. 2 (credited to Vuza 1991) and the history p. 1 (the classification is Hajós, Rédei, de Bruijn and Sands's; Sands 1957, Thm 2 p. 69 and Thms 3–5 pp. 74–78, see below); found again by D. T. Vuza, Perspectives of New Music 29(2) (1991), Thm 2.2 p. 33, with no reference to that literature | stated (`HajosSandsClassification`, `SeventyTwoIsSmallest`); 72 bad proved |
 | The two Vuza canons of ℤ/72 up to affine maps | Amiot 2016 p. 70 (also p. 67, a misprint there); Gazette 106 p. 10; complete lists for 72 and 108 by Fripertinger (Gazette p. 12) | proved: `isVuzaCanon_seventytwo`, `isVuzaCanon_seventytwo'`, `isVuzaCanon_seventytwo_rhythm'` |
-| Jedrzejewski's construction of Vuza canons on n = p₁p₂n₁n₂n₃ | Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4 (his own statement: R = (U + V' + {0}) ∪ (U' + V + {1..n₃−1}), a Vuza canon *provided R is not periodic*; proof "direct from Lemma 9 p. 3"); Amiot 2016 p. 69 (an operator garbled there); Gazette p. 11 (slightly different hypothesis) | stated (`JedrzejewskiTheorem12`, [`VuzaConstruction.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean)); the 72 instance proved (`isVuzaCanon_jedrzejewski_seventyTwo`) |
+| Jedrzejewski's construction of Vuza canons on n = p₁p₂n₁n₂n₃ | Jedrzejewski, arXiv:1304.6609v2, Thm 12 p. 4 (his own statement: R = (U + V' + {0}) ∪ (U' + V + {1..n₃−1}), a Vuza canon *provided R is not periodic*; proof "direct from Lemma 9 p. 3"); Amiot 2016 p. 69 (an operator garbled there); Gazette p. 11 (slightly different hypothesis) | proved (`jedrzejewskiTheorem12`, [`VuzaConstruction.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean)); `R` not periodic when every `nᵢ ≥ 2`, so a Vuza canon with no hypothesis on `R` (`not_isPeriodic_jedrzejewskiEntries`, `isVuzaCanon_jedrzejewski`); the 72 instance (`isVuzaCanon_jedrzejewski_seventyTwo`) |
 | Every canon comes from the trivial canon or a Vuza canon by concatenation and duality | Amiot 2016, Prop 3.40 p. 72; Thm 3.41 (de Bruijn) | no |
 | λA ⊕ B = ℤ/n for λ invertible mod n | Gazette 106 p. 10, Lemma 4 (which says Vuza had the first proof); Vuza 1991, Thm 2.3 p. 34 (proof in part 4, 31(1) (1993) pp. 286–287); A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), Thm 2 p. 20. The general form, λ prime to \|A\| only, is Tijdeman's: Coven–Meyerowitz Lemma 2.2 p. 6 (citing Tijdeman 1995, Thm 1) | PaperLib (Tijdeman's dilation theorem, [`SubgroupReduction.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/SubgroupReduction.lean), [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)) |
 | Sands: A ⊕ B = ℤ/N with N = p^a q^b puts A or B in pℤ/N or qℤ/N | Kolountzakis–Matolcsi Thm 5.2 p. 11, crediting A. D. Sands, Proc. Edinburgh Math. Soc. 22 (1979), doi:10.1017/S0013091500027747 (Thm 4 p. 20, from Thm 3 p. 20: one factor does not generate ℤ/N; also Coven–Meyerowitz Lemma 2.4 p. 6. Thm 1 p. 19 is Keller's conjecture for these orders; the paper does not list the good groups) | PaperLib `ZMod.sands_subgroup_of_two_primes` ([`Tijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean)) |
@@ -92,8 +92,9 @@ Jedrzejewski's canons on 108 and 120 pulses (instances only); the comparison abo
 Lean: [`KnownResultsPaperLib/Combinatorics/Additive/GoodClocks.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/GoodClocks.lean),
 `isGoodClock_prime_pow_mul_prime` (`IsGoodClock (p ^ k * q)` for distinct primes, `k ≥ 0`), with
 `isGoodClock_twelve`, `isGoodClock_twentyFour`, `isGoodClock_fortyEight`, `isGoodClock_eighteen`.
-This is item 2 of the next steps above. Item 3 (a Mathlib-only prime-power case) and item 1
-(Jedrzejewski in general) were not started in this round.
+This is item 2 of the next steps above. Item 1 (Jedrzejewski in general) is proved: Thm 12 as
+stated, and the non-periodicity of `R` that it assumes, for every `nᵢ ≥ 2` (see "Jedrzejewski's
+paper" below); item 3 (a Mathlib-only prime-power case) is not started.
 
 ### Sources for this case
 
@@ -215,7 +216,13 @@ corrects or adds to the notes above:
 - **The construction** (Thm 12 p. 4): `S = n₁ p₁ n₃ I_{n₂} + n₂ p₂ n₃ I_{n₁}` and
   `R = (n₁ n₂ n₃ p₁ I_{p₂} + n₁ n₃ I_{p₁}) ∪ (n₂ n₃ I_{p₂} + n₁ n₂ n₃ p₂ I_{p₁} + {1, …, n₃ − 1})`
   give a Vuza canon on `N` pulses *if `R` is not periodic* (the paper does not assume `nᵢ ≥ 2`
-  but asks for this instead). Our earlier reading from Amiot 2016 p. 69
+  but asks for this instead). With every `nᵢ ≥ 2`, `R` is never periodic
+  (`not_isPeriodic_jedrzejewskiEntries`; our proof, not Vuza's). Read modulo `n₃`, `R` is
+  `U + V'` on the class `0` and `U' + V + k` on each class `k ≠ 0`. A shift that keeps the
+  classes keeps both halves; modulo `N / p₂` the first is the run `n₁ n₃ I_{p₁}` on a cycle of
+  `n₂ p₁` steps, so the shift lies in `U`, and likewise in `V`: it is `0`. A shift that moves the
+  classes carries a class `k` onto the class `0`, so `U + V'` is kept by `V`, hence by a multiple
+  of `N / p₁` equal to `n₁ n₂ n₃` modulo `N / p₂`, which moves the run `n₁ n₃ I_{p₁}` off itself. Our earlier reading from Amiot 2016 p. 69
   (`TilingCanons.lean`, `scripts/canons.py --jedrzejewski`) is the same construction with the
   indices 1 and 2 exchanged (`S` does not change, `{1, …, n₃ − 1}` goes to the other half of
   `R`); both give Vuza canons in every case checked. On 72 pulses with `p₁ = 2, p₂ = 3, n₁ = 2,
@@ -228,12 +235,29 @@ corrects or adds to the notes above:
   canon of `ℤ/N` to `ℤ/kN` when `kN` is a Vuza order).
 
 Lean ([`KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean)):
-`jedrzejewskiRhythm`, `jedrzejewskiEntries` (his `S` and `R`), `JedrzejewskiTheorem12` (Thm 12 as
-stated, **stated, not proved**), `isVuzaCanon_jedrzejewski_seventyTwo` (the 72 instance, by
-`decide +kernel`). Next: prove the tiling half of Thm 12 from Lemma 9 for all parameters, then the
-non-periodicity for `nᵢ ≥ 2` (Vuza's proof of his Prop 2.2, part 1 pp. 36–37, is a model),
-which gives the "only if" half of the classification: by Vuza's remark after Prop 2.2, the orders
-with every `nᵢ ≥ 2` are all the orders outside the list.
+`jedrzejewskiRhythm`, `jedrzejewskiEntries` (his `S` and `R`), `jedrzejewskiTheorem12` (Thm 12 as
+stated, proved), `isVuzaCanon_jedrzejewski_seventyTwo` (the 72 instance, by `decide +kernel`).
+
+### Proof of Thm 12 (ours)
+
+Write `N = n₃ M`, `M = n₁ n₂ p₁ p₂`, and `S = n₃ S'` with `S' = n₁ p₁ I_{n₂} + n₂ p₂ I_{n₁}`.
+
+- *Tiling.* A pulse `x = k + n₃ y`, `k < n₃`. If `k = 0`, choose `b < n₁` with
+  `b n₂ p₂ ≡ y` modulo `n₁` (`n₂ p₂` is a unit there), write `y − b n₂ p₂ ≡ n₁ z` modulo `M`
+  with `z < p₁ n₂ p₂`, and expand `z = v + p₁ (a + n₂ u)`: then
+  `x = n₃ (a n₁ p₁ + b n₂ p₂) + (n₁ n₂ n₃ p₁ u + n₁ n₃ v) ∈ S + R₁`. If `k ≥ 1`, the same with the
+  indices exchanged gives `x ∈ S + U' + V + k ⊆ S + R₂`. So the sum map `S × R → ℤ/N` is onto,
+  and `|S| ≤ n₁ n₂`, `|R| ≤ p₁ p₂ n₃` make it a bijection. Primality is not used.
+- *The rhythm is not periodic.* If `t + S = S` then `t ∈ S`, say `t = n₃ (a₀ n₁ p₁ + b₀ n₂ p₂)`.
+  Shift the pulse `n₃ (n₁ − 1) n₂ p₂` and reduce modulo `n₃ n₁ p₁`: `b₀ + n₁ − 1 ≡ b'` modulo
+  `n₁ p₁` for some `b' < n₁`; both sides are below `2 n₁ ≤ n₁ p₁`, so `b₀ = 0`. Likewise
+  `a₀ = 0`, so `t = 0`. This holds for every `nᵢ ≥ 1`.
+
+Only the non-periodicity of `R` remains a hypothesis, as in the paper. With some `nᵢ = 1` it fails
+in every case checked (`N ≤ 600`); proving `R` not periodic when every `nᵢ ≥ 2` (Vuza's proof of
+his Prop 2.2, part 1 pp. 36–37, is a model) would give the "only if" half of the classification:
+by Vuza's remark after Prop 2.2, the orders with every `nᵢ ≥ 2` are all the orders outside the
+list.
 
 ## Library reuse check
 
