@@ -1,5 +1,6 @@
 import MusicConjectures.Grammar.Steedman1984
 import MusicConjectures.Grammar.HarmTrace
+import MusicConjectures.Grammar.HarmTraceWeight
 import MusicConjectures.Grammar.RohrmeierParse
 import MusicConjectures.Grammar.GrammarViterbi
 
@@ -61,6 +62,20 @@ def runH (name : String) (t : HarmTrace.PTree 12) (m : Bool) : IO Unit := do
 #eval runH "report Fig. 1" (HarmTrace.Examples.report1 g) false
 #eval runH "report Fig. 2" (HarmTrace.Examples.report2 g) false
 #eval runH "ISMIR Fig. 2" (HarmTrace.Examples.ismir2 g) true
+
+/-- The same with HarmTrace's preference as a cost (`HarmTraceWeight.prefer`): a thousand for each
+use of Spec. 16 or 17, and one per rule to choose among the trees that use them equally often. -/
+def runHP (name : String) (t : HarmTrace.PTree 12) (m : Bool) : IO Unit := do
+  let w := t.yield
+  let cost := fun X o => 1000 * HarmTraceWeight.preferCost g X o + 1
+  match GrammarTree.best (HarmTrace.rhs g) idxH cost (.cat .piece (iv g 0) m) w with
+  | some (k, t') =>
+    IO.println s!"HarmTrace with its preference, {name}: cost {k} (the figure's tree: {t.cost cost}), same tree: {decide (t = t')}\n  {showTreeWith hName t'}"
+  | none => IO.println s!"HarmTrace {name}: no tree"
+
+#eval runHP "report Fig. 1" (HarmTrace.Examples.report1 g) false
+#eval runHP "report Fig. 2" (HarmTrace.Examples.report2 g) false
+#eval runHP "ISMIR Fig. 2" (HarmTrace.Examples.ismir2 g) true
 
 def recH (name : String) (t : HarmTrace.PTree 12) (m : Bool) : IO Unit := do
   let ws : List (String × List (ProgressionClock.Chord 12)) :=
