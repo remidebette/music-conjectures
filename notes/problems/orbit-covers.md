@@ -204,7 +204,31 @@ Computed, not proved (Python, not committed):
 - For five notes on 12 degrees the same numbers of reached chords leave two pairs of classes
   together among the 25 with no period; more invariants are needed there.
 
-Open: the theorem for four notes on every number of degrees not divisible by 8, in Lean.
+### Towards every number of degrees
+
+The proof of Koike and Kovács rests on classifications of symmetric graphs (edge-transitive
+bicirculants, arc-transitive dihedrants of valency 4) that no Lean library holds. Another route,
+for chords of any size with no period (`HexRigidity.lean`, `NoteCounts.lean`): a nerve isomorphism
+renames the notes of each chord of the cover, and if the renaming is the same on all the chords
+that can be joined, an affine map sends one chord onto the other (`affineEquiv_of_rename_const`).
+**Proved here**, two cases where it is the same:
+
+- `affineEquiv_of_nerveIso_hexRigid`: in every ring of six of the cover, opposite steps use the
+  same note. This is the general position.
+- `affineEquiv_of_nerveIso_noteCount`: the numbers of closed walks through each note
+  (`noteCount`) tell the notes of the chord apart. The dominant seventh on 31 degrees is an
+  example (`affineEquiv_of_nerveIso_seventh_thirtyOne`).
+
+Computed, not proved (Python, not committed): for 9 to 44 degrees, the multiples of 8 left out, the
+two cases together cover 1563 of the 2050 affine classes of four-note chords, with walks of up to
+six steps. On a prime number of degrees from 17 to 43, three or four classes are left. Most of the
+chords left have an affine map onto themselves that exchanges notes, as the minor seventh does, and
+such notes have the same counts.
+
+Open: the theorem for four notes on every number of degrees not divisible by 8, in Lean. What is
+missing is the chords with such a symmetry, those with two notes half the note clock apart or
+other notes with equal counts, and a proof for every number of degrees at once that the counts
+differ, where the second case is now checked one chord at a time.
 
 ## The category of chords
 
