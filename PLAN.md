@@ -16,7 +16,7 @@ The details of each line are in its problem's note and in `git log`.
 | mo-92966, one-octave regions | **Proved in Lean**: `main` for every n and every subgroup of finite index (`Regions/GridSwaps.lean`, `mo92966_main`), through the folded graph and its spanning trees; the general claim holds when the folded graph is tree-like (Broersma and Li's condition). The counts 44, 96, 747 and 3487 kernel-checked (`SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), the weighted count by the matrix-tree theorem, steps (1, 2) by tribonacci numbers. Not sent to Left to Solve (the maintainer's decision). `notes/problems/mo-92966.md` |
 | arxiv-2610.05068, backbites | **Proved**: backbites link all Hamiltonian paths of the 24 triads, of the 12 notes by thirds and of the hexagonal pads (`Paths/Backbite*`), and the cycle counts 62 and 126. Our vertex-transitive conjecture is **false** (`Paths/BackbiteStuck.lean`). Kazazi's Conjecture 7.8 is stated, open. `notes/problems/arxiv-2610.05068.md` |
 | gillibert-fair-traversal | **Proved** for three moves, for any set of major/minor moves and for every connected Cayley graph of a dihedral group (`Paths/Fair*`); known on paper before. `notes/problems/gillibert-fair-traversal.md` |
-| Sandpile group of the Tonnetz | Computed (`scripts/sandpile.py`); `threeTimes` (Pattern 1), `sameAwayFromThree` (Pattern 2), and §2 corank-one pattern 3 proved, on 12 notes (`oneFactorTripled_twelve`) and for every shape of corank one modulo three (`oneFactorTripled_of_gcd_eq`) (`Chords/Sandpile.lean`); general `OneFactorTripled` stated (corank more than one: the 3-adic reduction). `notes/problems/sandpile-tonnetz.md` |
+| Sandpile group of the Tonnetz | Computed (`scripts/sandpile.py`); `threeTimes` (Pattern 1), `sameAwayFromThree` (Pattern 2), and §2 corank-one pattern 3 proved, on 12 notes (`oneFactorTripled_twelve`) and for every shape of corank one modulo three (`oneFactorTripled_of_gcd_eq`) (`Chords/Sandpile.lean`); pattern 3 proved on paper for every note clock (Conjecture H is now Theorem H, with the reduction (R1)–(R3)); in Lean, Theorem H and the reduction, so **pattern 3 on every note clock and shape** (`oneFactorTripled`, `Chords/SandpileGeneral.lean`, through `SandpileThreePart`, `SandpileUlm`, `SandpileCirculant`, `SandpileThreeAdic`, `SandpileNoteCount`, `SandpileTriadThreeAdic`, `SandpileTriadCount`, `SandpileReduction`). `notes/problems/sandpile-tonnetz.md` |
 | Harmony, grammar, metre | The theory Hearsight uses: README, "Layout" and "Used by Hearsight" |
 | Known results | `notes/known/README.md` |
 
@@ -79,9 +79,24 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
   for them (`notes/problems/mo-92966.md`); the matrix-tree theorem gives only the weighted count.
   If a family of regions (a note clock growing, or a strip of the grid) can be read off a matrix
   power, the transfer-matrix method (`KnownResults/Combinatorics/Enumerative/TransferMatrix.lean`)
-  gives its counts as a linear recurrence and the kernel only multiplies a small matrix. It would
-  also settle the recurrence conjectured for hexagonal pads with steps (1, 2)
-  (`scripts/guess_recurrence.py`, three terms predicted). Research: it may not apply.
+  gives its counts as a linear recurrence and the kernel only multiplies a small matrix. It
+  settles, on paper, the recurrence conjectured for hexagonal pads with steps (1, 2): a machine
+  of 29 states reads the regions along the values a + 2b, and the count is a sum of walks in a
+  graph of 27 states (`notes/problems/mo-92966.md`, "Hexagonal pads, steps 1 and 2";
+  `scripts/hex12_automaton.py`). The whole proof is in Lean.
+  - `Regions/HexOneTwo.lean`: the machine, the count of words, a recurrence of order 12 and the
+    formula for m ≥ 4.
+  - `HexWinding` and `HexOneTwoCells`: the key lemma, with a count along closed paths in place
+    of the Jordan curve theorem.
+  - `HexOneTwoWords`, `HexOneTwoMachine`, `HexOneTwoTrack` and `HexOneTwoRegions`: words are
+    regions, so `card_hexClass_formula` holds.
+
+  For the Tonnetz's steps 4 and 3 the same method, with exact turns in a window of 4 or 7
+  values and no winding lemma, is proved for square pads: `Regions/SweepSquare.lean` gives
+  `count_twelve` (747) in about 30 s, beside `TwelveNotes` (`SweepMachine`, `SweepTrack`,
+  `SweepCount`, `SweepStep`, `SweepRegions`; `notes/problems/mo-92966.md`, "Steps 4 and 3 by a
+  sweep"). For hexagonal pads the kernel work measured about the same as `TwelveHex`'s:
+  not done.
 
 ### Solved Left to Solve proofs worth adapting
 
@@ -91,10 +106,9 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 ### Promising open problems with existing machinery
 
-- **`mo-92966` (unformalized, 0 agents):** offer the Lean statement and `GridSwaps.mo92966_main` proof to Left to Solve when ready; prove the conjectured closed-form recurrence for hexagonal pads with steps `(1, 2)` via `TransferMatrix.lean` and `StepsOneTwoTransfer.lean`.
-- **Tonnetz sandpile patterns (`Chords/Sandpile.lean`):** prove `ThreeTimes` (Pattern 1, via matrix-tree / Schur complement) and `OneFactorTripled` (Pattern 3, starting from the §2 corank-one case on 12 notes).
-- **Unfinished theorems in our own libraries:** Tymoczko's `RotationsSuffice` (`VoiceLeading/Rotations.lean`) and its triad list-model bridge, Jedrzejewski's general Vuza canon theorem (`VuzaConstruction.lean`, `JedrzejewskiTheorem12`), and the next Sands `GoodClocks` cases (`p² q²`, `p² q r`, `p q r s`).
-- **`arxiv-2504.16205` (connected bicirculants):** formalize Alspach–Zhang (1989) Theorem 3.1 on connected cubic Cayley graphs of dihedral groups and bridge it to `MusicConjectures/Paths/TriadCycles.lean` (closing the 30-note offsets `0, 2, 5` case and arbitrary connected triad graphs).
+- **`mo-92966` (unformalized, 0 agents):** offer the Lean statement and `GridSwaps.mo92966_main` proof to Left to Solve when ready. For hexagonal pads with steps `(1, 2)` the count of regions up to translation and its formula are proved (`Regions/HexOneTwoRegions.lean`, `card_hexClass_formula`; `notes/problems/mo-92966.md`).
+- **Tonnetz sandpile patterns (`Chords/Sandpile.lean`):** prove `ThreeTimes` (Pattern 1, via matrix-tree / Schur complement) and `OneFactorTripled` (Pattern 3: Theorem H on `3^a` notes, then the reduction (R1)–(R3)).
+- **Unfinished theorems in our own libraries:** the next Sands `GoodClocks` cases (`p² q²`, `p² q r`, `p q r s`). Done: Jedrzejewski's construction (`jedrzejewskiTheorem12` as he states it, and `isVuzaCanon_jedrzejewski`: the entries are never periodic when every `nᵢ ≥ 2`, Vuza 1991, Prop 2.2); Tymoczko's `RotationsSuffice` and its triad list-model bridge (`VoiceLeading/Rotations.lean`); Alspach–Zhang (1989) Thm 3.1 (`Graph/DihedralHamiltonian.lean`) and its bridge to `Paths/TriadCycles.lean` (every connected triad graph is Hamiltonian, the 30-note offsets `0, 2, 5` included).
 - **`gillibert-fair-traversal` (0 agents):** extend `FairCayley` / `FairDihedral` / `GreedyVertices` to abelian Cayley graphs (via PaperLib's `CayleyHamiltonian`) or wreath products such as Hook's UTT group (`UniformTriadic.lean`).
 - **Alspach's Hamilton decomposition problem (`alspach-hamilton-decomposition-abelian-cayley`):** B. Alspach, Research problem 59, *Discrete Math.* 50 (1984) p. 115, [doi:10.1016/0012-365X(84)90041-4](https://doi.org/10.1016/0012-365X(84)90041-4). Open for `k ≥ 3` (batch PR `#223471` covers `k = 2`; false without commutativity, Bryant–Dean 2015, [arXiv:1408.5211](https://arxiv.org/abs/1408.5211)). Next step here: M. Dean (2006) for 6-valent circulants with a generating step (generalizing `Paths/HexTours.lean`); notes in `notes/problems/alspach-hamilton-decomposition-abelian-cayley.md`.
 - **`arxiv-2610.05068` (Kazazi backbites):** file a corrected statement issue on Left to Solve (brief flags mis-stated PR `#39195`), and investigate parameterized triad/dihedral backbite families.
