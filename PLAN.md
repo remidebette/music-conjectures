@@ -73,6 +73,16 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 ## Planned, not started
 
+- **Region counts by a transfer matrix.** The plain counts of one-octave regions are proved
+  today by running the enumerator level by level in the kernel (`Regions/TwelveNotes`,
+  `Regions/TwelveHex`): the slowest checks of the library, 5 and 20 minutes. No formula is known
+  for them (`notes/problems/mo-92966.md`); the matrix-tree theorem gives only the weighted count.
+  If a family of regions (a note clock growing, or a strip of the grid) can be read off a matrix
+  power, the transfer-matrix method (`KnownResults/Combinatorics/Enumerative/TransferMatrix.lean`)
+  gives its counts as a linear recurrence and the kernel only multiplies a small matrix. It would
+  also settle the recurrence conjectured for hexagonal pads with steps (1, 2)
+  (`scripts/guess_recurrence.py`, three terms predicted). Research: it may not apply.
+
 ### Solved Left to Solve proofs worth adapting
 
 - **`mo-484430` (PR `#245473`, Jacobian / sandpile groups of Cayley graphs):** review its Mathlib-only definitions and lemmas for `MusicConjectures/Chords/Sandpile.lean` (closing `ThreeTimes` / `OneFactorTripled`) and potentially a Mathlib-only critical-group theorem for `KnownResults/`.
