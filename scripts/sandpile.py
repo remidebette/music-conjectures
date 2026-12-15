@@ -40,6 +40,9 @@ What this script reports:
   normal form.
 * `--symbol N`: the three congruences that the proof of Conjecture H rests on
   (`notes/problems/sandpile-conjecture-h.md`, Step 1), for every such `t, t'` below `N`.
+* `--rank-two I J`: the triads' 3-part for `Z/3^I x Z/3^J` with its two standard generators as
+  offsets, by the two-by-two presentation over one cyclic group ring of the problem note
+  ("Towards H₂"): much faster than the graph's own Laplacian, so it reaches `Z/81 x Z/9`.
 * `--counter`: where pattern 3 fails (cubic bipartite graphs that are not Cayley graphs, the
   bipartite double covers of random cubic graphs, five-regular Haar graphs) and where it still
   holds (cubic Haar graphs of non-cyclic groups, cubic Cayley graphs by three involutions).
@@ -62,6 +65,7 @@ Usage:
     python scripts/sandpile.py --factor 42
     python scripts/sandpile.py --hard 4
     python scripts/sandpile.py --symbol 200
+    python scripts/sandpile.py --rank-two 2 2
     python scripts/sandpile.py --counter
     python scripts/sandpile.py --abelian
 """
@@ -705,6 +709,95 @@ def abelian() -> None:
     print("failures:", failures if failures else "none")
 
 
+def rank_two(i: int, j: int) -> None:
+    """The triads' 3-part for `Z/3^i x Z/3^j` with offsets `0, g, h` (`g`, `h` the standard
+    generators), from the presentation of `notes/problems/sandpile-tonnetz.md`, "Towards H₂":
+    with `z = h - 1` and `s = g + h - 2`, the triads' module before the relations of the group
+    is free of rank two over the power series in `z`, with basis `e1, e2` and
+
+        s e1 = 3 (e2 - e1),    (2 - w) s e2 = -(6 + 3z) e1 + (6 + 3z - 2wz) e2,    w = z / (1 + z).
+
+    The group is the cokernel of `g^(3^i) - 1` on two copies of the group ring of `Z/3^j`,
+    where `g = 1 + s - z`. Arithmetic modulo a power of 3 above every part."""
+    n1, n2 = 3**i, 3**j
+    exponent = i + j + 6
+    modulus = 3**exponent
+
+    def mul(a: Matrix, b: Matrix) -> Matrix:
+        return [[sum(a[r][t] * b[t][c] for t in range(len(b))) % modulus
+                 for c in range(len(b[0]))] for r in range(len(a))]
+
+    def combine(a: Matrix, b: Matrix, scale: int) -> Matrix:
+        return [[(x + scale * y) % modulus for x, y in zip(r, t)] for r, t in zip(a, b)]
+
+    def identity(size: int) -> Matrix:
+        return [[int(r == c) for c in range(size)] for r in range(size)]
+
+    def inverse(a: Matrix) -> Matrix:
+        size = len(a)
+        work = [row[:] + unit for row, unit in zip(a, identity(size))]
+        for col in range(size):
+            pivot = next(r for r in range(col, size) if work[r][col] % 3)
+            work[col], work[pivot] = work[pivot], work[col]
+            unit_inverse = pow(work[col][col], -1, modulus)
+            work[col] = [x * unit_inverse % modulus for x in work[col]]
+            for r in range(size):
+                if r != col and work[r][col]:
+                    factor = work[r][col]
+                    work[r] = [(x - factor * y) % modulus for x, y in zip(work[r], work[col])]
+        return [row[size:] for row in work]
+
+    one = identity(n2)
+    z = [[0] * n2 for _ in range(n2)]  # multiplication by z modulo (1 + z)^n2 - 1
+    for col in range(n2 - 1):
+        z[col + 1][col] = 1
+    for row in range(1, n2):
+        z[row][n2 - 1] = -comb(n2, row) % modulus
+    w = mul(z, inverse(combine(one, z, 1)))
+    unit = inverse(combine([[2 * x for x in row] for row in one], w, -1))
+    upper = mul(unit, [[(-6 * a - 3 * b) % modulus for a, b in zip(r, t)] for r, t in zip(one, z)])
+    lower = mul(unit, combine([[(6 * a + 3 * b) % modulus for a, b in zip(r, t)]
+                               for r, t in zip(one, z)], mul(w, z), -2))
+    one_minus_z = combine(one, z, -1)
+    g = [[0] * (2 * n2) for _ in range(2 * n2)]
+    for r in range(n2):
+        for c in range(n2):
+            g[r][c] = (one_minus_z[r][c] - 3 * one[r][c]) % modulus
+            g[r][n2 + c] = upper[r][c]
+            g[n2 + r][c] = 3 * one[r][c]
+            g[n2 + r][n2 + c] = (one_minus_z[r][c] + lower[r][c]) % modulus
+    power = identity(2 * n2)
+    for _ in range(n1):
+        power = mul(power, g)
+    work = combine(power, identity(2 * n2), -1)
+    size = 2 * n2
+    found: list[int] = []
+    for step in range(size):
+        best = min((valuation(work[r][c], 3) if work[r][c] else exponent, r, c)
+                   for r in range(step, size) for c in range(step, size))
+        v, r, c = best
+        if v >= exponent:
+            break
+        work[step], work[r] = work[r], work[step]
+        for row in work:
+            row[step], row[c] = row[c], row[step]
+        unit_inverse = pow(work[step][step] // 3**v, -1, modulus)
+        work[step] = [x * unit_inverse % modulus for x in work[step]]
+        for r in range(step + 1, size):
+            if work[r][step]:
+                factor = work[r][step] // 3**v
+                work[r] = [(x - factor * y) % modulus for x, y in zip(work[r], work[step])]
+        found.append(v)
+    parts = sorted((v for v in found if v > 0), reverse=True)
+    m = i + j
+    lead = [m + 1, m, m, m - 1, m - 1]
+    tail = Counter(parts[5:])
+    print(f"Z/{n1} x Z/{n2}, standard generators: 3-part of the triads {parts[:5]}"
+          f" then {dict(sorted(tail.items(), reverse=True))}")
+    print(f"  leading parts as in Conjecture H₂: {parts[:5] == lead};"
+          f" free rank one: {len(found) == size - 1}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -714,6 +807,8 @@ def main() -> None:
     parser.add_argument("--factor", type=int, metavar="N", help="pattern 3 against its proof")
     parser.add_argument("--hard", type=int, metavar="A", help="the finite check on 3^A notes")
     parser.add_argument("--symbol", type=int, metavar="N", help="the congruences behind Conjecture H")
+    parser.add_argument("--rank-two", type=int, nargs=2, metavar=("I", "J"),
+                        help="the triads' 3-part for Z/3^I x Z/3^J by the two-by-two presentation")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
     args = parser.parse_args()
@@ -729,12 +824,14 @@ def main() -> None:
         hard(args.hard)
     if args.symbol:
         symbol(args.symbol)
+    if args.rank_two:
+        rank_two(*args.rank_two)
     if args.counter:
         counter()
     if args.abelian:
         abelian()
     if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
-            or args.counter or args.abelian):
+            or args.counter or args.abelian or args.rank_two):
         parser.print_help()
 
 
