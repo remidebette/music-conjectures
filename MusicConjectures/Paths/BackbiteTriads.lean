@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Paths.BackbiteTriadsData
+public import MusicConjectures.Paths.Data.BackbiteTriadsData
 
 /-!
 # The 24 triads under P, L, R: backbites link all Hamiltonian paths
@@ -12,14 +12,14 @@ Tonnetz (`MusicConjectures.PadsAndTriads`, `triads`, whose 24 orbits on twelve n
 by `card_orbits_tonnetz`); the match with that graph is not proved here.
 
 **Theorem A** (`backbiteLinked_plr`): backbites (Kazazi, arXiv:2610.05068, p. 1 and Observation
-2.1 p. 3; `MusicConjectures.Backbite`) link all Hamiltonian paths of `plr`: every
+2.1 p. 3; `Backbite`) link all Hamiltonian paths of `plr`: every
 progression through the 24 triads, each once and each move a P, L or R, reaches every other one
 by backbites. Not covered by the paper's theorem (its spanning squared path), as noted in
 `notes/problems/arxiv-2610.05068.md`.
 
-Proof: the certificate of `MusicConjectures.BackbiteTriadsData` (printed by
+Proof: the certificate of `BackbiteTriadsData` (printed by
 `scripts/backbite_cert.py triads`) checked by the kernel (`decide +kernel`, no `native_decide`)
-through `MusicConjectures.BackbiteCheck.linked_of_cert`, on a copy of the graph on `Fin 24`
+through `BackbiteCheck.linked_of_cert`, on a copy of the graph on `Fin 24`
 (vertex `r` the major triad on `r`, `12 + r` the minor one) moved back by an isomorphism. The
 symmetries used are the 12 transpositions and the 12 inversions; there are 470 Hamiltonian paths
 ending at the major triad on 0, linked by a tree of depth 11.
@@ -35,10 +35,10 @@ Ours (no source): the statement in Lean and the proof.
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteTriads
+namespace BackbiteTriads
 
-open MusicConjectures.Backbite MusicConjectures.BackbiteCheck
-  MusicConjectures.BackbiteTriadsData List
+open Backbite BackbiteCheck
+  BackbiteTriadsData List
 
 /-- The sides of the triad graph, from a major triad to a minor one: P, L, R. -/
 def plrRel (x y : ZMod 12 × Bool) : Prop :=
@@ -128,4 +128,4 @@ theorem card_endsJoined_plr :
     and_congr_right' (closedB_iff (G := plr24) adj_plr24 l).symm)).trans ?_
   exact this.trans (by norm_num)
 
-end MusicConjectures.BackbiteTriads
+end BackbiteTriads

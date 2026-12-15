@@ -205,7 +205,7 @@ Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
     Lemma 1). `HasTour.not_even`: the "only if" of `EnnsTours`.
   - `hasClosedTour_of_list`: a closed tour from a list checked by `decide`, the
     list made a cycle by PaperLib's `isHamiltonian_of_cyclic_chain` (`HypercubeGray`;
-    AI-written, agent-reviewed, statement read). It replaces our own `exists_walk_of_isChain`
+    AI-written, agent-reviewed). It replaces our own `exists_walk_of_isChain`
     and `exists_isHamiltonianCycle_of_list`, and needs no check of the closing edge (a list of at
     least 3 chords is enough). `hasClosedTour_iff_isHamiltonian`: `HasClosedTour n k` is Mathlib's
     `SimpleGraph.IsHamiltonian` of `voiceGraph n k` when there is more than one chord. The

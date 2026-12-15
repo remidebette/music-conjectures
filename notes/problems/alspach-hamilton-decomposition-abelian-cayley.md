@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, a Lean statement is there, nobody on it) |
+| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`; open batch PR #223471 covers k = 2, k ≥ 3 remains open) |
 | State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`); nothing sent |
 
 ## The question (our words; the site's brief)
@@ -93,7 +93,7 @@ as three melodies with no interval between two given notes repeated.
   and 0 8 5 1 4 7 3 11 2 10 6 9 are a Hamilton decomposition of `circulantGraph {3, 4, 5}` on
   `ZMod 12` in the sense of PaperLib's `PaperLib.SimpleGraph.IsHamiltonDecomposition`
   (`HamiltonDecomposition/Basic.lean`: Hamiltonian cycle subgraphs, pairwise disjoint, with the
-  graph as supremum; definitions read; AI-written, agent-reviewed); `card_edges`: 36 edges, 12
+  graph as supremum; AI-written, agent-reviewed); `card_edges`: 36 edges, 12
   per tour. By `decide +kernel`, a few seconds; axioms `propext`, `Classical.choice`,
   `Quot.sound`. The 126 closed tours of the square pads are proved too, as a count of edge sets
   (`BackbiteCycles.lean`, `card_hamCycles_thirds`).

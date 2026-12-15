@@ -54,12 +54,15 @@ the cyclic group).
   and the periodicity lemma (Newman; Coven–Meyerowitz Lemma 1.2 p. 3:
   `Int.exists_pos_periodic_of_isComplement_finset` in
   [`NewmanTijdeman.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/IntegerTiling/NewmanTijdeman.lean)).
-  PaperLib is AI-written and agent-reviewed only: the statements used were read for this file.
+  PaperLib is AI-written and agent-reviewed only.
 * `not_isGoodClock_iff`, `isLeast_of_seventyTwoIsSmallest`: a pulse cycle is not good exactly when
   it has a Vuza canon; if every pulse cycle below 72 is good (`SeventyTwoIsSmallest`, stated), then
   72 is the least cycle length that is not.
 * `isVuzaCanon_seventytwo_rhythm'`: the rhythm `{0, 8, 16, 18, 26, 34}` that Amiot pairs with
   the same entries on p. 67 also gives a Vuza canon.
+* `vadd_eq_self_of_forall_cyclotomic_dvd`: `t` is a period of `B` when, at every frequency `ξ`
+  with `t ξ ≠ 0`, the cyclotomic polynomial of the order of `ξ` divides the mask polynomial of `B`
+  (Amiot's Thm 3.28; used again in `GoodClocks.lean`).
 * `vadd_eq_self_of_cyclotomic_dvd`, `isGoodClock_prime_pow`: pulse cycles of `p^k` pulses are good,
   the rhythm or the entries repeating after `p^(k-1)` pulses. The proof: in a canon one voice's
   mask polynomial is divisible by `Φ_n` (PaperLib's `ZMod.IsTiling.cyclotomic_dvd_or`), so its
@@ -131,7 +134,7 @@ the cyclic group).
   (`isSpectral_iff_zmod_isSpectral`). The same file lifts tilings and spectra of `ℤ/M` to unions
   of unit intervals of `ℝ` (`MeasureTheory.isSpectralSet_intTileUnion_of_isTiling_of_satisfiesT2`),
   which is how the cyclic form meets Fuglede's question on the line. PaperLib is AI-written and
-  agent-reviewed only: the statements used were read for this file.
+  agent-reviewed only.
 
 Ours: the music names, the statements in Lean, the 12-pulse example and the proofs of the
 small lemmas; the 72-pulse sets are the literature's.
@@ -141,7 +144,7 @@ small lemmas; the 72-pulse sets are the literature's.
 
 open scoped Pointwise
 
-namespace MusicConjectures.TilingCanons
+namespace TilingCanons
 
 open ZMod
 
@@ -322,27 +325,38 @@ theorem isPeriodic_twelve_entries : IsPeriodic ({0, 1, 6, 7} : Finset (ZMod 12))
 /-! ### Pulse cycles of prime-power size are good -/
 
 /-- The indicator of `B` with complex values, written as PaperLib writes it. -/
-private theorem indicator_eq_ofReal_setRealWeight [NeZero n] (B : Finset (ZMod n)) :
+theorem indicator_eq_ofReal_setRealWeight [NeZero n] (B : Finset (ZMod n)) :
     (B : Set (ZMod n)).indicator (1 : ZMod n → ℂ) = Complex.ofReal ∘ setRealWeight B := by
   funext x
   by_cases hx : x ∈ B <;> simp [setRealWeight_apply, hx]
+
+/-- `t` is a period of `B` when, at every frequency `ξ` with `t ξ ≠ 0`, the cyclotomic polynomial
+of the order of `ξ` divides the mask polynomial of `B`. -/
+theorem vadd_eq_self_of_forall_cyclotomic_dvd [NeZero n] {B : Finset (ZMod n)} {t : ZMod n}
+    (h : ∀ ξ : ZMod n, t * ξ ≠ 0 →
+      Polynomial.cyclotomic (n / Nat.gcd ξ.val n) ℤ ∣ setMaskPoly B) :
+    t +ᵥ B = B := by
+  rw [vadd_finset_eq_self_iff_dft]
+  intro ξ hξ
+  by_contra ht
+  apply hξ
+  have hg : Nat.gcd ξ.val n ∣ n := Nat.gcd_dvd_right _ _
+  have hgpos : 0 < Nat.gcd ξ.val n := Nat.gcd_pos_of_pos_right _ (NeZero.pos n)
+  have hd : n / Nat.gcd ξ.val n ∣ n := Nat.div_dvd_of_dvd hg
+  have hd0 : n / Nat.gcd ξ.val n ≠ 0 :=
+    (Nat.div_pos (Nat.le_of_dvd (NeZero.pos n) hg) hgpos).ne'
+  have hmem : ξ ∈ gcdStratum n (n / (n / Nat.gcd ξ.val n)) := by
+    rw [Nat.div_div_self hg (NeZero.ne n), mem_gcdStratum_iff]
+  rw [indicator_eq_ofReal_setRealWeight]
+  exact (dft_setRealWeight_eq_zero_iff_cyclotomic_dvd hd hd0 B hmem).mpr (h ξ ht)
 
 /-- If `Φ_n` divides the mask polynomial of `B`, every `t` that kills the non-units is a period
 of `B`. -/
 theorem vadd_eq_self_of_cyclotomic_dvd [NeZero n] {B : Finset (ZMod n)}
     (hB : Polynomial.cyclotomic n ℤ ∣ setMaskPoly B) {t : ZMod n}
-    (ht : ∀ ξ : ZMod n, Nat.gcd ξ.val n ≠ 1 → t * ξ = 0) : t +ᵥ B = B := by
-  rw [vadd_finset_eq_self_iff_dft]
-  intro ξ hξ
-  by_cases hu : Nat.gcd ξ.val n = 1
-  · exfalso
-    apply hξ
-    have hmem : ξ ∈ gcdStratum n (n / n) := by
-      rw [Nat.div_self (NeZero.pos n), gcdStratum_def, Finset.mem_filter]
-      exact ⟨Finset.mem_univ _, hu⟩
-    rw [indicator_eq_ofReal_setRealWeight]
-    exact (dft_setRealWeight_eq_zero_iff_cyclotomic_dvd (dvd_refl n) (NeZero.ne n) B hmem).mpr hB
-  · exact ht ξ hu
+    (ht : ∀ ξ : ZMod n, Nat.gcd ξ.val n ≠ 1 → t * ξ = 0) : t +ᵥ B = B :=
+  vadd_eq_self_of_forall_cyclotomic_dvd fun ξ hξ ↦ by
+    rwa [show Nat.gcd ξ.val n = 1 from by_contra fun h ↦ hξ (ht ξ h), Nat.div_one]
 
 /-- On a pulse cycle of `p^k` pulses (`k ≥ 1`) every canon repeats, in its rhythm or in its entries,
 after `p^(k-1)` pulses. -/
@@ -451,4 +465,4 @@ theorem isSpectral_of_isTiling_of_card_primeFactors_le_two [NeZero n] {A B : Fin
 theorem isSpectral_vuzaRhythm : TilingCanons.IsSpectral vuzaRhythm :=
   isSpectral_of_isTiling_of_satisfiesT2 isTiling_vuzaRhythm_vuzaEntries satisfiesT2_vuzaRhythm
 
-end MusicConjectures.TilingCanons
+end TilingCanons

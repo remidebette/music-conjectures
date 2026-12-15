@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Paths.BackbiteNotesData
+public import MusicConjectures.Paths.Data.BackbiteNotesData
 public import Mathlib.Combinatorics.SimpleGraph.Circulant
 public import Mathlib.Data.ZMod.Defs
 
@@ -13,14 +13,14 @@ major third above or below), the folded graph of the note grid of square pads of
 `notes/problems/mo-92966.md`.
 
 **Theorem B** (`backbiteLinked_thirds`): backbites (Kazazi, arXiv:2610.05068, p. 1 and
-Observation 2.1 p. 3; `MusicConjectures.Backbite`) link all Hamiltonian paths of this
+Observation 2.1 p. 3; `Backbite`) link all Hamiltonian paths of this
 graph: every row of the twelve notes moving by thirds reaches every other one by backbites. Not
 covered by the paper's theorem (no step `a` coprime to 12 with `2a` also a step, as noted in
 `notes/problems/arxiv-2610.05068.md`).
 
-Proof: the certificate of `MusicConjectures.BackbiteNotesData` (printed by
+Proof: the certificate of `BackbiteNotesData` (printed by
 `scripts/backbite_cert.py notes`) checked by the kernel (`decide +kernel`, no `native_decide`)
-through `MusicConjectures.BackbiteCheck.linked_of_cert`. The symmetries used are the 12
+through `BackbiteCheck.linked_of_cert`. The symmetries used are the 12
 transpositions and the 12 inversions; 688 Hamiltonian paths end at the note 0, linked by a tree of
 depth 5.
 
@@ -34,10 +34,10 @@ Ours (no source): the statement in Lean and the proof.
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteNotes
+namespace BackbiteNotes
 
-open MusicConjectures.Backbite MusicConjectures.BackbiteCheck
-  MusicConjectures.BackbiteNotesData List
+open Backbite BackbiteCheck
+  BackbiteNotesData List
 
 /-- **The 12 notes, joined by minor and major thirds.** -/
 abbrev thirds : SimpleGraph (ZMod 12) :=
@@ -105,4 +105,4 @@ theorem card_endsJoined_thirds :
     and_congr_right' (closedB_iff (G := (thirds.comap encEquiv)) adj_thirds12 l).symm)).trans ?_
   exact this.trans (by norm_num)
 
-end MusicConjectures.BackbiteNotes
+end BackbiteNotes

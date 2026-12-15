@@ -86,19 +86,19 @@ Music first, then the mathematics; the words are used in this sense throughout.
 ## Layout
 
 `MusicConjectures/`, by topic. Each file opens with a docstring saying what it proves and the
-work it builds on; the module names are `MusicConjectures.<Folder>.<File>`, the namespaces did not
-change when the files moved.
+work it builds on; the module names are `MusicConjectures.<Folder>.<File>` (with generated
+data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders).
 
 | Folder | What |
 |---|---|
-| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder*`, `EndingsByOrder`) |
+| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
 | `Grammar/` | grammars of chord progressions: trees, a chart parser, Chomsky normal form and CYK, weighted trees and the cheapest one (`Grammar*`), the greedy pile as a parser (`GreedyParse`, `Ambiguity`), why harmony is more than finite-state (`HarmonySyntax`, `SyntaxDCFL`), Rohrmeier's 2011 and 2020 grammars, HarmTrace, Steedman's blues |
-| `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`), and both on every note clock (`MetreByOrder`, `FormByOrder*`) |
+| `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`), and both on every note clock (`MetreByOrder`, `FormByOrder`, `FormByOrder/*`) |
 | `Chords/` | sets of notes and their symmetries: the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
 | `Microtonal/` | 24 notes: the half Tonnetz, the neutral third, from major to minor through the neutral scale |
-| `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`), voices in turn (`VoiceTurns`) |
-| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), steps 1 and 2 and tribonacci numbers |
-| `Paths/` | Hamiltonian paths through notes and chords: backbites (Kazazi; `Backbite*`, a refuted conjecture in `BackbiteStuck`), Hamiltonian cycles and decompositions, triad and note graphs as Cayley graphs, fair traversals (`Fair*`) |
+| `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`, `Data/VoiceToursData`), voices in turn (`VoiceTurns`) |
+| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`, `Data/*`, `TwelveHex/*`), steps 1 and 2 and tribonacci numbers |
+| `Paths/` | Hamiltonian paths through notes and chords: backbites (Kazazi; `Backbite*`, `Data/*`, `BackbiteHex/*`, a refuted conjecture in `BackbiteStuck`), Hamiltonian cycles and decompositions, triad and note graphs as Cayley graphs, fair traversals (`Fair*`) |
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for

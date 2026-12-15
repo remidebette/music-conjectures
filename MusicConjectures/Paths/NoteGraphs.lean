@@ -28,20 +28,20 @@ a cycle or bipartite. Proved in Google DeepMind's PaperLib
 (formal-papers, v4.36.0, `PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`,
 `SimpleGraph.addCayley_isHamiltonian_of_connected`), with its connectedness criterion
 `SimpleGraph.connected_addCayley_iff_closure_eq_top`. PaperLib is AI-written and only
-agent-reviewed; the two statements were read in this work, and they use only the standard axioms
+agent-reviewed; the two statements use only the standard axioms
 (`#print axioms`, and `scripts/CheckAxioms.lean` over this module).
 
 Examples: the 12 notes by thirds (`thirds_isHamiltonian`, steps 3 and 4,
-`MusicConjectures.BackbiteNotes.thirds`, 126 tours counted in `MusicConjectures.BackbiteCycles`)
+`BackbiteNotes.thirds`, 126 tours counted in `BackbiteCycles`)
 and the 12 notes of the hexagonal pads (`hexNotes_isHamiltonian`, steps 3, 4 and 5,
-`MusicConjectures.HexTours.hexNotes`, where three tours are written out): `4 - 3 = 1`.
+`HexTours.hexNotes`, where three tours are written out): `4 - 3 = 1`.
 
 Ours (no source but the one above): the identification with Cayley graphs and the corollaries.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.NoteGraphs
+namespace NoteGraphs
 
 open SimpleGraph
 
@@ -68,8 +68,7 @@ theorem connected_circulantGraph_iff (s : Set (ZMod n)) :
   rw [circulantGraph_eq_addCayley, connected_addCayley_iff_closure_eq_top]
 
 /-- **A note graph whose steps generate the note clock is Hamiltonian** (Marušič's theorem, from
-PaperLib's `SimpleGraph.addCayley_isHamiltonian_of_connected`; AI-written and agent-reviewed,
-statement read). -/
+PaperLib's `SimpleGraph.addCayley_isHamiltonian_of_connected`; AI-written and agent-reviewed). -/
 theorem circulantGraph_isHamiltonian (hn : 3 ≤ n) {s : Set (ZMod n)}
     (hs : AddSubgroup.closure s = ⊤) : (circulantGraph s).IsHamiltonian := by
   have hc := (connected_circulantGraph_iff s).mpr hs
@@ -92,4 +91,4 @@ theorem thirds_isHamiltonian : BackbiteNotes.thirds.IsHamiltonian :=
 theorem hexNotes_isHamiltonian : HexTours.hexNotes.IsHamiltonian :=
   circulantGraph_isHamiltonian (by norm_num) (closure_of_three_four (by simp) (by simp))
 
-end MusicConjectures.NoteGraphs
+end NoteGraphs

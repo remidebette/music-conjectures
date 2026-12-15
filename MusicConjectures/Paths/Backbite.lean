@@ -31,7 +31,7 @@ joined by moves (the reflexive-transitive closure). Moves keep a path Hamiltonia
 reconfiguration graph.
 
 **What is PaperLib's.** Google DeepMind's PaperLib (formal-papers, v4.36.0; AI-written and only
-agent-reviewed, the statements used here read in this work) has Pósa's rotation of a path given as
+agent-reviewed) has Pósa's rotation of a path given as
 a list (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`): `SimpleGraph.IsPathList`
 (a nonempty list without repeats, consecutive vertices joined) and `SimpleGraph.posaRotateList
 L₁ x L₂ = L₁ ++ [x] ++ L₂.reverse`, a path again when the last vertex of `L₂` is joined to `x`
@@ -45,13 +45,13 @@ and everything after.
 
 Also here: invariance under graph isomorphisms (`BackbiteLinked.iso`), and two open statements,
 as definitions of propositions (not proved): our conjecture for vertex-transitive graphs
-(`VertexTransitiveConjecture`, refuted in `MusicConjectures.BackbiteStuck`) and the paper's
+(`VertexTransitiveConjecture`, refuted in `BackbiteStuck`) and the paper's
 Conjecture 7.8 (`KazaziConjecture`).
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.Backbite
+namespace Backbite
 
 open List
 
@@ -305,8 +305,8 @@ theorem isHamPath_iff_walk [Nonempty V] [DecidableEq V] (l : List V) :
 
 /-- **A conjecture of ours, now known to fail** (`notes/problems/arxiv-2610.05068.md`): on a finite
 connected graph whose automorphisms move any vertex to any other, backbites link all Hamiltonian
-paths. It holds in the cases proved in `MusicConjectures.BackbiteTriads` and
-`MusicConjectures.BackbiteNotes`. It fails on the cubic Cayley graph G_20 of P. Wu and Q. Peng
+paths. It holds in the cases proved in `BackbiteTriads` and
+`BackbiteNotes`. It fails on the cubic Cayley graph G_20 of P. Wu and Q. Peng
 (Zenodo doi:10.5281/zenodo.24621623, 2026): a Hamiltonian path of it (ours, computed
 `scripts/backbite_stuck.py`) is not linked to its translate by one layer. **Refuted**:
 `BackbiteStuck.not_vertexTransitiveConjecture` proves its negation. -/
@@ -321,4 +321,4 @@ def KazaziConjecture : Prop :=
   ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
     (∀ v, Fintype.card V ≤ 2 * G.degree v) → BackbiteLinked G
 
-end MusicConjectures.Backbite
+end Backbite

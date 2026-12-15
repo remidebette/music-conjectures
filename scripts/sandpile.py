@@ -24,7 +24,7 @@ The two graphs here, for a note clock of `n` notes and a chord shape with third 
 What this script reports:
 
 * `--table`: the group of both graphs on 12 notes (the thirds-and-fifths layout, the square pad
-  layout of `MusicConjectures.TwelveNotes`, and the P, L, R triads) and on 24 notes (the nine
+  layout of `TwelveNotes`, and the P, L, R triads) and on 24 notes (the nine
   connected shapes up to multiplying the note clock by a unit).
 * `--survey N`: over every shape of every note clock up to `N` notes, checks the three patterns we
   found (none of them proved; `notes/problems/sandpile-tonnetz.md`):

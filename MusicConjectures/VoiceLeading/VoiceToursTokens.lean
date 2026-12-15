@@ -6,14 +6,14 @@ public import PaperLib.Combinatorics.SimpleGraph.TokenGraph
 /-!
 # The voice-leading graph is PaperLib's token graph of the note clock
 
-`voiceGraph n k` (`MusicConjectures.VoiceTours`) was defined by its moves: one note of the chord
+`voiceGraph n k` (`VoiceTours`) was defined by its moves: one note of the chord
 goes a half step up or down, onto a note not in the chord. That is the `k`-token graph `F_k(C_n)`
 of the cycle `C_n` (R. Fabila-Monroy, D. Flores-Peñaloza, C. Huemer, F. Hurtado, J. Urrutia,
 D. R. Wood, "Token graphs", *Graphs Combin.* 28 (2012) 365–380, §1;
 see `VoiceTours`). Here the two are shown equal (`voiceGraph_eq_tokenGraph`), with the token graph
 taken from Google DeepMind's PaperLib (`SimpleGraph.tokenGraph`, module
 `PaperLib.Combinatorics.SimpleGraph.TokenGraph`, google-deepmind/formal-papers v4.36.0;
-AI-written, reviewed only by agents: its statements were read for this file; the proofs here
+AI-written, reviewed only by agents; the proofs here
 rely on `tokenGraph_adj_iff_exists_insert_erase`, `tokenGraphIso` and `tokenGraphComplIso`).
 
 `voiceGraph` keeps its own definition, because the kernel-checked closed tour of
@@ -30,7 +30,7 @@ left out move the other way), through `tokenGraphComplIso` and Mathlib's
 
 @[expose] public section
 
-namespace MusicConjectures.VoiceTours
+namespace VoiceTours
 
 open Finset
 
@@ -124,4 +124,4 @@ theorem hasClosedTour_compl_iff {n k : ℕ} (hn : n ≠ 0) (hk : k ≤ n) :
   have := h.compl (Nat.sub_le n k)
   rwa [Nat.sub_sub_self hk] at this
 
-end MusicConjectures.VoiceTours
+end VoiceTours

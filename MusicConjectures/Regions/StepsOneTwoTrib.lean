@@ -7,7 +7,7 @@ public import PaperLib.Algebra.LinearRecurrence.NBonacci
 /-!
 # Steps 1 and 2: the count in terms of the tribonacci numbers, and its growth
 
-`MusicConjectures.StepsOneTwo` counts the runs of `n` notes by `runCount` (`1, 1, 1, 3, 5, 9,
+`StepsOneTwo` counts the runs of `n` notes by `runCount` (`1, 1, 1, 3, 5, 9,
 17, 31, ...`), a solution of the tribonacci recurrence with its own initial values. Here it is
 written with the tribonacci numbers `T` of PaperLib (`Nat.trib`: `0, 1, 1, 2, 4, 7, 13, ...`):
 
@@ -19,8 +19,7 @@ written with the tribonacci numbers `T` of PaperLib (`Nat.trib`: `0, 1, 1, 2, 4,
   `LinearRecurrence.nBonacciConstant 3`);
 * `tendsto_runCount_div_pow`: more precisely, `runCount n / β ^ n` tends to a nonzero limit.
 
-PaperLib (google-deepmind/formal-papers, release v4.36.0) is AI-written and only agent-reviewed;
-the statements used here were read before use:
+PaperLib (google-deepmind/formal-papers, release v4.36.0) is AI-written and only agent-reviewed. It gives:
 
 * `Nat.trib`, `Nat.trib_add_three` (`PaperLib/Data/Nat/Tribonacci.lean`);
 * `LinearRecurrence.nBonacci`, `nBonacci_add`, `nBonacci_lt`, `nBonacci_pred`, `nBonacci_self`,
@@ -33,7 +32,7 @@ the statements used here were read before use:
 
 @[expose] public section
 
-namespace MusicConjectures.StepsOneTwo
+namespace StepsOneTwo
 
 open Filter Topology LinearRecurrence
 
@@ -147,4 +146,4 @@ theorem tendsto_runCount_succ_div :
   obtain ⟨C, hC, h⟩ := tendsto_runCount_div_pow
   exact tendsto_succ_div_of_tendsto_div_pow (by have := one_lt_tribConstant; positivity) hC h
 
-end MusicConjectures.StepsOneTwo
+end StepsOneTwo

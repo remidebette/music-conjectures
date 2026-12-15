@@ -15,7 +15,7 @@ An experiment: Serre's lifting of trees, said for coverings of quivers
 (`Quiver.Arborescence`, `Mathlib/Combinatorics/Quiver/Arborescence.lean`), so that it could later
 sit beside them in Mathlib or Tau Ceti. Nothing from this repository is imported (the rule of
 `KnownResults`: Mathlib and Tau Ceti only, `notes/known/README.md`); the proof of the problem
-in `MusicConjectures.FoldedGraph` is not changed. `MusicConjectures.Regions.Swap` ties the two
+in `FoldedGraph` is not changed. `MusicConjectures.Regions.Swap` ties the two
 together.
 
 J.-P. Serre, *Trees* (Springer, 1980), ch. I, §3.1, Proposition 14, p. 25: when a group acts without

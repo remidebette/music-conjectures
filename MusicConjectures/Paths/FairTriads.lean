@@ -11,11 +11,11 @@ vertex-transitive graph have a nonempty list of Hamiltonian paths, repetitions a
 every edge equally often? See `notes/problems/gillibert-fair-traversal.md`.
 
 **Theorem** (`fair_plr`): yes for the graph of the 24 major and minor triads joined by P, L and R
-(`MusicConjectures.BackbiteTriads.plr`), in the shape of the site's Lean target: 72 Hamiltonian
+(`BackbiteTriads.plr`), in the shape of the site's Lean target: 72 Hamiltonian
 paths using each of the 36 edges exactly 46 times.
 
 Proof: a checked certificate. Three Hamiltonian paths (`baseA`, `baseB`, `baseC`, written on the
-`Fin 24` numbering of `MusicConjectures.BackbiteTriads.enc`: vertex `r` the major triad on `r`,
+`Fin 24` numbering of `BackbiteTriads.enc`: vertex `r` the major triad on `r`,
 `12 + r` the minor one), using P, L, R respectively 7, 8, 8 / 8, 7, 8 / 8, 8, 7 times, each taken
 with its 24 images under the 12 transpositions and the 12 inversions (`sym`). The kernel checks
 (`decide +kernel`, no `native_decide`) that each list is a walk of `plr` through every triad once,
@@ -28,9 +28,9 @@ Ours (no source): the statement for this graph and its proof.
 
 @[expose] public section
 
-namespace MusicConjectures.FairTriads
+namespace FairTriads
 
-open MusicConjectures.BackbiteTriads
+open BackbiteTriads
 
 variable {V : Type*} {G : SimpleGraph V}
 
@@ -139,4 +139,4 @@ theorem fair_plr :
   · rw [← count_steps y x h]
     congr 1; ext i; simp only [Finset.mem_filter]; tauto
 
-end MusicConjectures.FairTriads
+end FairTriads

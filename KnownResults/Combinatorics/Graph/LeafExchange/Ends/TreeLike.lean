@@ -10,10 +10,10 @@ public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 /-!
 # Tree-like multigraphs: spanning trees linked by leaf exchanges
 
-Moved here from `MusicConjectures/TreeLike.lean` (namespace kept for the files that use it). The
+Moved here from `MusicConjectures/TreeLike.lean`. The
 same theorem for Mathlib's `Graph`: `KnownResults.Combinatorics.Graph.LeafExchange.TreeLike`.
 
-`MusicConjectures.LeafExchange` links the spanning trees of a loopless multigraph with no cut
+`LeafExchange` links the spanning trees of a loopless multigraph with no cut
 vertex by leaf exchanges (`leafEx_linked`). Here the hypothesis is weakened to the exact
 condition of H. Broersma and Li Xueliang, "The connectivity of the leaf-exchange spanning tree
 graph of a graph", Ars Combin. 43 (1996), pp. 225-231, Theorem 1 p. 226:
@@ -42,14 +42,14 @@ trees are linked by leaf exchanges. Proof, our own, by cutting at cut vertices:
   the whole (`leafExIn_union_right`).
 
 Trees of a part are said inside the whole graph (`IsSTreeOn`, in
-`MusicConjectures.LeafExchange`); the edges of a tree of a part are counted by
+`LeafExchange`); the edges of a tree of a part are counted by
 `card_le_on` (`MusicConjectures.MultigraphBridge`, proved in
 `KnownResults.Combinatorics.Graph.LeafExchange.Ends` as `card_le_of_spansOn`).
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.LeafExchange
+namespace LeafExchange
 
 universe u v
 
@@ -259,6 +259,227 @@ section Main
 variable {W : Type u} {E : Type v} {ends : E → Sym2 W} [Fintype W] [DecidableEq W]
   [DecidableEq E]
 
+private theorem linked_branch_split {W : Type u} {E : Type v} {ends : E → Sym2 W}
+    [Fintype W] [DecidableEq W] [DecidableEq E]
+    (hl : Loopless ends) {A : Finset W} {r : W} (hr : r ∈ A)
+    (hKc : Closed ends {r} ((A : Set W) \ {r}))
+    (hsplit : ∃ X ⊆ (A : Set W) \ {r}, X.Nonempty ∧ (((A : Set W) \ {r}) \ X).Nonempty ∧
+      Closed ends {r} X)
+    (ih : ∀ m < A.card, ∀ (A' : Finset W) (r' : W), A'.card = m → r' ∈ A' →
+      ((A' : Set W)ᶜ.Nonempty ∨
+        ∃ X ⊆ (A' : Set W) \ {r'}, X.Nonempty ∧ (((A' : Set W) \ {r'}) \ X).Nonempty ∧
+          Closed ends {r'} X) →
+      ((A' : Set W) \ {r'}).Nonempty → Closed ends {r'} ((A' : Set W) \ {r'}) →
+      Linked ends A' ((A' : Set W) \ {r'})) :
+    Linked ends A ((A : Set W) \ {r}) := by
+  classical
+  set K : Set W := (A : Set W) \ {r}
+  obtain ⟨X, hXK, hXn, hXr, hXc⟩ := hsplit
+  have hrX : r ∉ X := fun h => (hXK h).2 rfl
+  let Xf : Finset W := A.filter (· ∈ X)
+  have hmXf : ∀ x, x ∈ Xf ↔ x ∈ X := fun x => by
+    simp only [Xf, Finset.mem_filter, and_iff_right_iff_imp]
+    exact fun hx => Finset.mem_coe.mp (hXK hx).1
+  let B : Finset W := insert r Xf
+  let C : Finset W := A \ Xf
+  have hmB : ∀ x, x ∈ B ↔ x = r ∨ x ∈ X := fun x => by simp only [B, Finset.mem_insert, hmXf]
+  have hmC : ∀ x, x ∈ C ↔ x ∈ A ∧ x ∉ X := fun x => by simp only [C, Finset.mem_sdiff, hmXf]
+  have hA : A = B ∪ C := by
+    ext x
+    rw [Finset.mem_union, hmB, hmC]
+    constructor
+    · intro hx
+      by_cases h : x ∈ X
+      · exact Or.inl (Or.inr h)
+      · exact Or.inr ⟨hx, h⟩
+    · rintro ((rfl | h) | ⟨h, -⟩)
+      · exact hr
+      · exact Finset.mem_coe.mp (hXK h).1
+      · exact h
+  have hI : B ∩ C = {r} := by
+    ext x
+    rw [Finset.mem_inter, hmB, hmC, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl | h, -, h'⟩
+      · rfl
+      · exact absurd h h'
+    · rintro rfl
+      exact ⟨Or.inl rfl, hr, hrX⟩
+  have hsep : ∀ f a b, ends f = s(a, b) → a ∈ B → a ≠ r → b ∈ C → b ≠ r → False := by
+    intro f a b hab ha har hb hbr
+    have haX := ((hmB a).mp ha).resolve_left har
+    rcases hXc f a b hab haX with h | h
+    · exact ((hmC b).mp hb).2 h
+    · exact hbr h
+  have hBr : (B : Set W) \ {r} = X := by
+    ext x
+    simp only [Set.mem_sdiff, Finset.mem_coe, hmB, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨h | h, h'⟩
+      · exact absurd h h'
+      · exact h
+    · intro h
+      exact ⟨Or.inr h, fun h' => hrX (h' ▸ h)⟩
+  have hCr : (C : Set W) \ {r} = K \ X := by
+    ext x
+    simp only [Set.mem_sdiff, Finset.mem_coe, hmC, K, Set.mem_singleton_iff]
+    tauto
+  obtain ⟨z, hzK, hzX⟩ := hXr
+  obtain ⟨y, hy⟩ := hXn
+  have hlt1 : B.card < A.card := by
+    refine Finset.card_lt_card ⟨fun x hx => ?_, fun h => ?_⟩
+    · rcases (hmB x).mp hx with rfl | h
+      · exact hr
+      · exact Finset.mem_coe.mp (hXK h).1
+    · rcases (hmB z).mp (h (Finset.mem_coe.mp hzK.1)) with h' | h'
+      · exact hzK.2 h'
+      · exact hzX h'
+  have hlt2 : C.card < A.card := by
+    refine Finset.card_lt_card ⟨Finset.sdiff_subset, fun h => ?_⟩
+    exact ((hmC y).mp (h (Finset.mem_coe.mp (hXK hy).1))).2 hy
+  have hBA : B ⊆ A := by rw [hA]; exact Finset.subset_union_left
+  have hCA : C ⊆ A := Finset.sdiff_subset
+  have h1 := ih _ hlt1 B r rfl (Finset.mem_insert_self _ _)
+    (Or.inl ⟨z, fun h => ((hmB z).mp (Finset.mem_coe.mp h)).elim hzK.2 hzX⟩)
+    (by rw [hBr]; exact ⟨y, hy⟩) (by rw [hBr]; exact hXc)
+  have hCrK : Closed ends {r} (K \ X) := by
+    intro f a b hab ha
+    rcases hKc f a b hab ha.1 with h | h
+    · by_cases hbX : b ∈ X
+      · rcases hXc f b a (by rw [hab, Sym2.eq_swap]) hbX with h' | h'
+        · exact absurd h' ha.2
+        · exact absurd h' ha.1.2
+      · exact Or.inl ⟨h, hbX⟩
+    · exact Or.inr h
+  have h2 := ih _ hlt2 C r rfl ((hmC r).mpr ⟨hr, hrX⟩)
+    (Or.inl ⟨y, fun h => ((hmC y).mp (Finset.mem_coe.mp h)).2 hy⟩)
+    (by rw [hCr]; exact ⟨z, hzK, hzX⟩) (by rw [hCr]; exact hCrK)
+  refine (linked_glue hl hA hI hsep le_rfl le_rfl h1 h2).mono ?_
+  rintro x (⟨hx, hxr⟩ | ⟨hx, hxr⟩)
+  · exact ⟨Finset.mem_coe.mpr (hBA (Finset.mem_coe.mp hx)), hxr⟩
+  · exact ⟨Finset.mem_coe.mpr (hCA (Finset.mem_coe.mp hx)), hxr⟩
+
+private theorem linked_branch_bridge {W : Type u} {E : Type v} {ends : E → Sym2 W}
+    [Fintype W] [DecidableEq W] [DecidableEq E]
+    (hl : Loopless ends) {A : Finset W} {r : W} (hr : r ∈ A)
+    (hKc : Closed ends {r} ((A : Set W) \ {r}))
+    {f : E} (hf : ∀ g, (r ∈ ends g ∧ ∃ b ∈ (A : Set W) \ {r}, b ∈ ends g) ↔ g = f)
+    (ih : ∀ m < A.card, ∀ (A' : Finset W) (r' : W), A'.card = m → r' ∈ A' →
+      ((A' : Set W)ᶜ.Nonempty ∨
+        ∃ X ⊆ (A' : Set W) \ {r'}, X.Nonempty ∧ (((A' : Set W) \ {r'}) \ X).Nonempty ∧
+          Closed ends {r'} X) →
+      ((A' : Set W) \ {r'}).Nonempty → Closed ends {r'} ((A' : Set W) \ {r'}) →
+      Linked ends A' ((A' : Set W) \ {r'})) :
+    Linked ends A ((A : Set W) \ {r}) := by
+  classical
+  set K : Set W := (A : Set W) \ {r}
+  have hins : insert r K = (A : Set W) := by
+    ext x
+    simp only [K, Set.mem_insert_iff, Set.mem_sdiff, Finset.mem_coe, Set.mem_singleton_iff]
+    constructor
+    · rintro (rfl | ⟨h, -⟩); exacts [hr, h]
+    · intro h
+      by_cases hxr : x = r
+      · exact Or.inl hxr
+      · exact Or.inr ⟨h, hxr⟩
+  obtain ⟨hrf, k0, hk0K, hk0f⟩ := (hf f).mpr rfl
+  have hk0r : k0 ≠ r := fun h => hk0K.2 h
+  have hk0A : k0 ∈ A := Finset.mem_coe.mp hk0K.1
+  have only : ∀ g, r ∈ ends g → ∀ b ∈ K, b ∈ ends g → g = f :=
+    fun g h1 b hb h2 => (hf g).mp ⟨h1, b, hb, h2⟩
+  have hfe : ends f = s(r, k0) := by
+    obtain ⟨x, -, hx⟩ := exists_other hl hrf
+    rw [hx] at hk0f ⊢
+    rcases Sym2.mem_iff.mp hk0f with h | h
+    · exact absurd h hk0r
+    · rw [h]
+  have honf : ∀ b, b ∈ ends f → b = r ∨ b = k0 := by
+    intro b hb; rw [hfe, Sym2.mem_iff] at hb; exact hb
+  have uniq : ∀ T, IsSTreeOn ends {r, k0} T → T = {f} := by
+    intro T hT
+    have hc : T.card = 1 := by
+      have := hT.2.2
+      rw [Finset.card_pair hk0r.symm] at this
+      omega
+    obtain ⟨g, rfl⟩ := Finset.card_eq_one.mp hc
+    have hin := hT.1 g (Finset.mem_singleton_self g)
+    obtain ⟨a, b, hab, hg⟩ := exists_ends hl g
+    have ha := Finset.mem_coe.mp (hin a (by rw [hg]; exact Sym2.mem_mk_left _ _))
+    have hb := Finset.mem_coe.mp (hin b (by rw [hg]; exact Sym2.mem_mk_right _ _))
+    rw [Finset.mem_insert, Finset.mem_singleton] at ha hb
+    have hga : a ∈ ends g := by rw [hg]; exact Sym2.mem_mk_left _ _
+    have hgb : b ∈ ends g := by rw [hg]; exact Sym2.mem_mk_right _ _
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+    · exact absurd rfl hab
+    · rw [only g hga _ hk0K hgb]
+    · rw [only g hgb _ hk0K hga]
+    · exact absurd rfl hab
+  by_cases hKk : K = {k0}
+  · have hAeq : A = {r, k0} := by
+      apply Finset.coe_injective
+      rw [← hins, hKk, Finset.coe_pair]
+    rw [hAeq]
+    exact linked_of_unique uniq _
+  · obtain ⟨k1, hk1K, hk1⟩ : ∃ k1 ∈ K, k1 ≠ k0 := by
+      by_contra hno
+      push Not at hno
+      exact hKk (Set.Subset.antisymm (fun x hx => hno x hx) (Set.singleton_subset_iff.mpr hk0K))
+    have hA : A = {r, k0} ∪ A.erase r := by
+      ext x
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
+      constructor
+      · intro hx
+        by_cases hxr : x = r
+        · exact Or.inl (Or.inl hxr)
+        · exact Or.inr ⟨hxr, hx⟩
+      · rintro ((rfl | rfl) | ⟨-, h⟩); exacts [hr, hk0A, h]
+    have hI : ({r, k0} : Finset W) ∩ A.erase r = {k0} := by
+      ext x
+      simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
+      constructor
+      · rintro ⟨rfl | rfl, h, -⟩
+        · exact absurd rfl h
+        · rfl
+      · rintro rfl; exact ⟨Or.inr rfl, hk0r, hk0A⟩
+    have hsep : ∀ g a b, ends g = s(a, b) → a ∈ ({r, k0} : Finset W) → a ≠ k0 →
+        b ∈ A.erase r → b ≠ k0 → False := by
+      intro g a b hab ha hak hb hbk
+      rw [Finset.mem_insert, Finset.mem_singleton] at ha
+      obtain rfl := ha.resolve_right hak
+      obtain ⟨hbr, hbA⟩ := Finset.mem_erase.mp hb
+      have := only g (by rw [hab]; exact Sym2.mem_mk_left _ _) b
+        ⟨Finset.mem_coe.mpr hbA, hbr⟩ (by rw [hab]; exact Sym2.mem_mk_right _ _)
+      subst this
+      rcases honf b (by rw [hab]; exact Sym2.mem_mk_right _ _) with h | h
+      · exact hbr h
+      · exact hbk h
+    have hlt : (A.erase r).card < A.card := Finset.card_erase_lt_of_mem hr
+    have hcl : Closed ends {k0} ((A.erase r : Finset W) \ {k0} : Set W) := by
+      intro g a b hab ha
+      simp only [Set.mem_sdiff, Finset.mem_coe, Finset.mem_erase, Set.mem_singleton_iff] at ha
+      have haK : a ∈ K := ⟨Finset.mem_coe.mpr ha.1.2, ha.1.1⟩
+      rcases hKc g a b hab haK with h | h
+      · by_cases hbk : b = k0
+        · exact Or.inr hbk
+        · exact Or.inl ⟨Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨h.2, Finset.mem_coe.mp h.1⟩), hbk⟩
+      · exfalso
+        have hgf := only g (by rw [hab, Set.mem_singleton_iff.mp h]; exact Sym2.mem_mk_right _ _)
+          a haK (by rw [hab]; exact Sym2.mem_mk_left _ _)
+        subst hgf
+        rcases honf a (by rw [hab]; exact Sym2.mem_mk_left _ _) with h' | h'
+        · exact ha.1.1 h'
+        · exact ha.2 h'
+    have h2 := ih _ hlt (A.erase r) k0 rfl (Finset.mem_erase.mpr ⟨hk0r, hk0A⟩)
+      (Or.inl ⟨r, fun h => (Finset.mem_erase.mp (Finset.mem_coe.mp h)).1 rfl⟩)
+      ⟨k1, Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hk1K.2, Finset.mem_coe.mp hk1K.1⟩), hk1⟩
+      hcl
+    refine (linked_glue hl hA hI hsep (Set.empty_subset _) le_rfl
+      (linked_of_unique uniq ∅) h2).mono ?_
+    rintro x (hx | ⟨hx, -⟩)
+    · exact absurd hx (Set.notMem_empty x)
+    · obtain ⟨hxr, hxA⟩ := Finset.mem_erase.mp (Finset.mem_coe.mp hx)
+      exact ⟨Finset.mem_coe.mpr hxA, hxr⟩
+
 /-- **A piece hung at a cut vertex.** If `A` holds `r`, the rest of `A` is closed once `r` is
 removed, and either something lies outside `A` or the rest of `A` falls apart at `r` (so `r` is
 a cut vertex in both cases), then in a tree-like multigraph the spanning trees of `A` are linked
@@ -273,225 +494,26 @@ theorem linked_branch (hl : Loopless ends) (htl : TreeLike ends) :
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro A r hn hr hAc hK hKc
-  classical
+  subst hn
   set K : Set W := (A : Set W) \ {r} with hKdef
   by_cases hsplit : ∃ X ⊆ K, X.Nonempty ∧ (K \ X).Nonempty ∧ Closed ends {r} X
-  · -- the rest falls into two pieces at `r`: glue them
-    obtain ⟨X, hXK, hXn, hXr, hXc⟩ := hsplit
-    have hrX : r ∉ X := fun h => (hXK h).2 rfl
-    let Xf : Finset W := A.filter (· ∈ X)
-    have hmXf : ∀ x, x ∈ Xf ↔ x ∈ X := fun x => by
-      simp only [Xf, Finset.mem_filter, and_iff_right_iff_imp]
-      exact fun hx => Finset.mem_coe.mp (hXK hx).1
-    let B : Finset W := insert r Xf
-    let C : Finset W := A \ Xf
-    have hmB : ∀ x, x ∈ B ↔ x = r ∨ x ∈ X := fun x => by
-      simp only [B, Finset.mem_insert, hmXf]
-    have hmC : ∀ x, x ∈ C ↔ x ∈ A ∧ x ∉ X := fun x => by
-      simp only [C, Finset.mem_sdiff, hmXf]
-    have hA : A = B ∪ C := by
-      ext x
-      rw [Finset.mem_union, hmB, hmC]
-      constructor
-      · intro hx
-        by_cases h : x ∈ X
-        · exact Or.inl (Or.inr h)
-        · exact Or.inr ⟨hx, h⟩
-      · rintro ((rfl | h) | ⟨h, -⟩)
-        · exact hr
-        · exact Finset.mem_coe.mp (hXK h).1
-        · exact h
-    have hI : B ∩ C = {r} := by
-      ext x
-      rw [Finset.mem_inter, hmB, hmC, Finset.mem_singleton]
-      constructor
-      · rintro ⟨rfl | h, -, h'⟩
-        · rfl
-        · exact absurd h h'
-      · rintro rfl
-        exact ⟨Or.inl rfl, hr, hrX⟩
-    have hsep : ∀ f a b, ends f = s(a, b) → a ∈ B → a ≠ r → b ∈ C → b ≠ r → False := by
-      intro f a b hab ha har hb hbr
-      have haX := ((hmB a).mp ha).resolve_left har
-      rcases hXc f a b hab haX with h | h
-      · exact ((hmC b).mp hb).2 h
-      · exact hbr h
-    have hBr : (B : Set W) \ {r} = X := by
-      ext x
-      simp only [Set.mem_sdiff, Finset.mem_coe, hmB, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨h | h, h'⟩
-        · exact absurd h h'
-        · exact h
-      · intro h
-        exact ⟨Or.inr h, fun h' => hrX (h' ▸ h)⟩
-    have hCr : (C : Set W) \ {r} = K \ X := by
-      ext x
-      simp only [Set.mem_sdiff, Finset.mem_coe, hmC, hKdef, Set.mem_singleton_iff]
-      tauto
-    obtain ⟨z, hzK, hzX⟩ := hXr
-    obtain ⟨y, hy⟩ := hXn
-    have hlt1 : B.card < n := by
-      rw [← hn]
-      refine Finset.card_lt_card ⟨fun x hx => ?_, fun h => ?_⟩
-      · rcases (hmB x).mp hx with rfl | h
-        · exact hr
-        · exact Finset.mem_coe.mp (hXK h).1
-      · rcases (hmB z).mp (h (Finset.mem_coe.mp hzK.1)) with h' | h'
-        · exact hzK.2 h'
-        · exact hzX h'
-    have hlt2 : C.card < n := by
-      rw [← hn]
-      refine Finset.card_lt_card ⟨Finset.sdiff_subset, fun h => ?_⟩
-      exact ((hmC y).mp (h (Finset.mem_coe.mp (hXK hy).1))).2 hy
-    have hBA : B ⊆ A := by
-      rw [hA]
-      exact Finset.subset_union_left
-    have hCA : C ⊆ A := Finset.sdiff_subset
-    have h1 := ih _ hlt1 B r rfl (Finset.mem_insert_self _ _)
-      (Or.inl ⟨z, fun h => ((hmB z).mp (Finset.mem_coe.mp h)).elim hzK.2 hzX⟩)
-      (by rw [hBr]; exact ⟨y, hy⟩) (by rw [hBr]; exact hXc)
-    have hCrK : Closed ends {r} (K \ X) := by
-      intro f a b hab ha
-      rcases hKc f a b hab ha.1 with h | h
-      · by_cases hbX : b ∈ X
-        · rcases hXc f b a (by rw [hab, Sym2.eq_swap]) hbX with h' | h'
-          · exact absurd h' ha.2
-          · exact absurd h' ha.1.2
-        · exact Or.inl ⟨h, hbX⟩
-      · exact Or.inr h
-    have h2 := ih _ hlt2 C r rfl ((hmC r).mpr ⟨hr, hrX⟩)
-      (Or.inl ⟨y, fun h => ((hmC y).mp (Finset.mem_coe.mp h)).2 hy⟩)
-      (by rw [hCr]; exact ⟨z, hzK, hzX⟩) (by rw [hCr]; exact hCrK)
-    refine (linked_glue hl hA hI hsep le_rfl le_rfl h1 h2).mono ?_
-    rintro x (⟨hx, hxr⟩ | ⟨hx, hxr⟩)
-    · exact ⟨Finset.mem_coe.mpr (hBA (Finset.mem_coe.mp hx)), hxr⟩
-    · exact ⟨Finset.mem_coe.mpr (hCA (Finset.mem_coe.mp hx)), hxr⟩
-  · -- the rest is one piece `K`
-    have hconnK : ∀ X ⊆ K, X.Nonempty → (K \ X).Nonempty → ¬ Closed ends {r} X :=
+  · exact linked_branch_split hl hr hKc hsplit ih
+  · have hconnK : ∀ X ⊆ K, X.Nonempty → (K \ X).Nonempty → ¬ Closed ends {r} X :=
       fun X h1 h2 h3 h4 => hsplit ⟨X, h1, h2, h3, h4⟩
     have hins : insert r K = (A : Set W) := by
       ext x
       simp only [hKdef, Set.mem_insert_iff, Set.mem_sdiff, Finset.mem_coe, Set.mem_singleton_iff]
       constructor
-      · rintro (rfl | ⟨h, -⟩)
-        · exact hr
-        · exact h
+      · rintro (rfl | ⟨h, -⟩); exacts [hr, h]
       · intro h
         by_cases hxr : x = r
         · exact Or.inl hxr
         · exact Or.inr ⟨h, hxr⟩
     have hrK : r ∉ K := fun h => h.2 rfl
-    rcases htl r K hrK hK (by rw [hins]; exact hAc.resolve_right hsplit) hKc hconnK with ⟨f, hf⟩ | h2
-    · -- one edge `f` joins `r` to `K`
-      obtain ⟨hrf, k0, hk0K, hk0f⟩ := (hf f).mpr rfl
-      have hk0r : k0 ≠ r := fun h => hk0K.2 h
-      have hk0A : k0 ∈ A := Finset.mem_coe.mp hk0K.1
-      have only : ∀ g, r ∈ ends g → ∀ b ∈ K, b ∈ ends g → g = f :=
-        fun g h1 b hb h2 => (hf g).mp ⟨h1, b, hb, h2⟩
-      have hfe : ends f = s(r, k0) := by
-        obtain ⟨x, -, hx⟩ := exists_other hl hrf
-        rw [hx] at hk0f ⊢
-        rcases Sym2.mem_iff.mp hk0f with h | h
-        · exact absurd h hk0r
-        · rw [h]
-      have honf : ∀ b, b ∈ ends f → b = r ∨ b = k0 := by
-        intro b hb
-        rw [hfe, Sym2.mem_iff] at hb
-        exact hb
-      -- the two ends of `f` carry one tree only
-      have uniq : ∀ T, IsSTreeOn ends {r, k0} T → T = {f} := by
-        intro T hT
-        have hc : T.card = 1 := by
-          have := hT.2.2
-          rw [Finset.card_pair hk0r.symm] at this
-          omega
-        obtain ⟨g, rfl⟩ := Finset.card_eq_one.mp hc
-        have hin := hT.1 g (Finset.mem_singleton_self g)
-        obtain ⟨a, b, hab, hg⟩ := exists_ends hl g
-        have ha := Finset.mem_coe.mp (hin a (by rw [hg]; exact Sym2.mem_mk_left _ _))
-        have hb := Finset.mem_coe.mp (hin b (by rw [hg]; exact Sym2.mem_mk_right _ _))
-        rw [Finset.mem_insert, Finset.mem_singleton] at ha hb
-        have hga : a ∈ ends g := by rw [hg]; exact Sym2.mem_mk_left _ _
-        have hgb : b ∈ ends g := by rw [hg]; exact Sym2.mem_mk_right _ _
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-        · exact absurd rfl hab
-        · rw [only g hga _ hk0K hgb]
-        · rw [only g hgb _ hk0K hga]
-        · exact absurd rfl hab
-      by_cases hKk : K = {k0}
-      · have hAeq : A = {r, k0} := by
-          apply Finset.coe_injective
-          rw [← hins, hKk, Finset.coe_pair]
-        rw [hAeq]
-        exact linked_of_unique uniq _
-      · obtain ⟨k1, hk1K, hk1⟩ : ∃ k1 ∈ K, k1 ≠ k0 := by
-          by_contra hno
-          push Not at hno
-          exact hKk (Set.Subset.antisymm (fun x hx => hno x hx) (Set.singleton_subset_iff.mpr hk0K))
-        -- glue `f` to the pieces hung at `k0`
-        have hA : A = {r, k0} ∪ A.erase r := by
-          ext x
-          simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
-          constructor
-          · intro hx
-            by_cases hxr : x = r
-            · exact Or.inl (Or.inl hxr)
-            · exact Or.inr ⟨hxr, hx⟩
-          · rintro ((rfl | rfl) | ⟨-, h⟩)
-            · exact hr
-            · exact hk0A
-            · exact h
-        have hI : ({r, k0} : Finset W) ∩ A.erase r = {k0} := by
-          ext x
-          simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
-          constructor
-          · rintro ⟨rfl | rfl, h, -⟩
-            · exact absurd rfl h
-            · rfl
-          · rintro rfl
-            exact ⟨Or.inr rfl, hk0r, hk0A⟩
-        have hsep : ∀ g a b, ends g = s(a, b) → a ∈ ({r, k0} : Finset W) → a ≠ k0 →
-            b ∈ A.erase r → b ≠ k0 → False := by
-          intro g a b hab ha hak hb hbk
-          rw [Finset.mem_insert, Finset.mem_singleton] at ha
-          obtain rfl := ha.resolve_right hak
-          obtain ⟨hbr, hbA⟩ := Finset.mem_erase.mp hb
-          have := only g (by rw [hab]; exact Sym2.mem_mk_left _ _) b
-            ⟨Finset.mem_coe.mpr hbA, hbr⟩ (by rw [hab]; exact Sym2.mem_mk_right _ _)
-          subst this
-          rcases honf b (by rw [hab]; exact Sym2.mem_mk_right _ _) with h | h
-          · exact hbr h
-          · exact hbk h
-        have hlt : (A.erase r).card < n := hn ▸ Finset.card_erase_lt_of_mem hr
-        have hcl : Closed ends {k0} ((A.erase r : Finset W) \ {k0} : Set W) := by
-          intro g a b hab ha
-          simp only [Set.mem_sdiff, Finset.mem_coe, Finset.mem_erase, Set.mem_singleton_iff] at ha
-          have haK : a ∈ K := ⟨Finset.mem_coe.mpr ha.1.2, ha.1.1⟩
-          rcases hKc g a b hab haK with h | h
-          · by_cases hbk : b = k0
-            · exact Or.inr hbk
-            · exact Or.inl ⟨Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨h.2, Finset.mem_coe.mp h.1⟩),
-                hbk⟩
-          · exfalso
-            have hgf := only g (by rw [hab, Set.mem_singleton_iff.mp h]; exact Sym2.mem_mk_right _ _)
-              a haK (by rw [hab]; exact Sym2.mem_mk_left _ _)
-            subst hgf
-            rcases honf a (by rw [hab]; exact Sym2.mem_mk_left _ _) with h' | h'
-            · exact ha.1.1 h'
-            · exact ha.2 h'
-        have h2 := ih _ hlt (A.erase r) k0 rfl (Finset.mem_erase.mpr ⟨hk0r, hk0A⟩)
-          (Or.inl ⟨r, fun h => (Finset.mem_erase.mp (Finset.mem_coe.mp h)).1 rfl⟩)
-          ⟨k1, Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hk1K.2, Finset.mem_coe.mp hk1K.1⟩), hk1⟩
-          hcl
-        refine (linked_glue hl hA hI hsep (Set.empty_subset _) le_rfl
-          (linked_of_unique uniq ∅) h2).mono ?_
-        rintro x (hx | ⟨hx, -⟩)
-        · exact absurd hx (Set.notMem_empty x)
-        · obtain ⟨hxr, hxA⟩ := Finset.mem_erase.mp (Finset.mem_coe.mp hx)
-          exact ⟨Finset.mem_coe.mpr hxA, hxr⟩
-    · -- `K` with `r` has no cut vertex
-      rw [hins] at h2
+    rcases htl r K hrK hK (by rw [hins]; exact hAc.resolve_right hsplit) hKc hconnK with
+      ⟨f, hf⟩ | h2
+    · exact linked_branch_bridge hl hr hKc hf ih
+    · rw [hins] at h2
       exact linked_of_twoConnOn hr h2
 
 /-- **Leaf exchanges in a tree-like multigraph** (the sufficiency in Theorem 1 of Broersma and
@@ -596,4 +618,4 @@ theorem twoConn_of_transitive [Fintype W] (h : SepFree ends ∅)
 
 end Symmetric
 
-end MusicConjectures.LeafExchange
+end LeafExchange

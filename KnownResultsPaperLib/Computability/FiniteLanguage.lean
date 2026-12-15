@@ -14,8 +14,8 @@ is used here for a grammar whose rules are not context-free but whose words have
 **Sources.** Folklore. Closure under union is J. E. Hopcroft and J. D. Ullman, *Introduction to
 Automata Theory, Languages, and Computation* (Addison-Wesley, 1979), Theorem 6.1, p. 131. The Lean
 rests on PaperLib's `Language.isContextFree_singleton`, `Language.IsContextFree.zero` and
-`Language.IsContextFree.add` (`PaperLib/Computability/ContextFree/Closure.lean`; PaperLib is
-AI-written and only agent-reviewed, and these statements were read).
+`Language.IsContextFree.add` (`PaperLib/Computability/ContextFree/Closure.lean`, release v4.36.0; PaperLib is AI-written and
+agent-reviewed).
 -/
 
 @[expose] public section

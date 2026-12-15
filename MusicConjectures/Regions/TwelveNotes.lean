@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Regions.TwelveNotesData
+public import MusicConjectures.Regions.Data.TwelveNotesData
 
 /-!
 # The 12-note clock, square touching: 747 one-octave regions up to translation
@@ -13,9 +13,9 @@ grid of the question).
 
 `count_twelve` proves the count that `scripts/tonnetz_regions.py` and
 `notes/drafts/mo-92966-evals.lean` computed: up to translation there are exactly 747 connected
-fundamental domains. The proof runs the enumerator `level` of `MusicConjectures.NoteGrid`, proved
-correct for every note clock, through the checks of `MusicConjectures.LevelCheck`: each level printed
-by `scripts/gen_level_trees.py` (`MusicConjectures.TwelveNotesData`) is checked by the kernel
+fundamental domains. The proof runs the enumerator `level` of `NoteGrid`, proved
+correct for every note clock, through the checks of `LevelCheck`: each level printed
+by `scripts/gen_level_trees.py` (`TwelveNotesData`) is checked by the kernel
 (`decide +kernel`, no `native_decide`) to be exactly what the level before grows into. The level
 sizes are 1, 2, 6, 18, 53, 150, 400, 924, 1689, 2238, 1886 and 747.
 
@@ -24,10 +24,10 @@ Ours (no source): the statement in this form and the proof.
 
 @[expose] public section
 
-namespace MusicConjectures.TwelveNotes
+namespace TwelveNotes
 
-open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck
-  MusicConjectures.TwelveNotesData Pointwise
+open FundamentalDomains NoteGrid LevelCheck
+  TwelveNotesData Pointwise
 
 
 /-- Every note is reached: `4 - 3 = 1`. -/
@@ -101,4 +101,4 @@ theorem count_twelve : ∃ F : Finset (Finset (Fin 2 → ℤ)), F.card = 747 ∧
   exact count_of_checks adjDirs_square transInv_grid noteHom_surjective_12 level11 valid11
     increasing11
 
-end MusicConjectures.TwelveNotes
+end TwelveNotes

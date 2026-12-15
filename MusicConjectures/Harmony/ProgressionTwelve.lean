@@ -31,15 +31,12 @@ theorem inScale_twelve : inScale (7 : ZMod 12) = Progression.inScale := rfl
 definition, since `Progression.depRel` is this rule set. -/
 theorem depRel_twelve : depRel (7 : ZMod 12) = Progression.depRel := rfl
 
-/-- A chord of `Progression.lean` as a chord on the clock of 12. -/
-def ofTwelve (c : Progression.Chord) : Chord 12 := ⟨c.root, c.q⟩
-
 /-- **On 12 notes the piles are those of `Progression.lean`.** -/
 theorem pileOf_twelve (pop : Bool) (k : Progression.Key) (prog : List Progression.Chord) :
-    pileOf (7 : ZMod 12) pop ⟨k.tonic, k.mode⟩ (prog.map ofTwelve) =
-      (Progression.pileOf pop k prog).map ofTwelve := by
-  rw [Progression.pileOf_eq]
-  exact Pile.pileOf_map _ _ _ (fun y x => by
-    simp [waits, dep, Progression.waits, Progression.dep, ofTwelve, depRel_twelve]) prog
+    pileOf (7 : ZMod 12) pop k prog = Progression.pileOf pop k prog := by
+  have hw : waits (7 : ZMod 12) pop k = Progression.waits pop k := by
+    funext y x
+    simp [waits, dep, Progression.waits, Progression.dep, depRel_twelve]
+  rw [Progression.pileOf_eq, pileOf, hw]
 
 end ProgressionClock

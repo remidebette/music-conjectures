@@ -50,7 +50,7 @@ rhythm or the pattern of entries is a shorter canon repeated.
   - Amiot 2016, Thm 3.28 p. 67 (`ZMod.vadd_finset_eq_self_iff_dft` in `KnownResults`) and
     PaperLib's bridge from the Fourier transform to cyclotomic factors
     (`ZMod.dft_setRealWeight_eq_zero_iff_cyclotomic_dvd`).
-  PaperLib is AI-written and agent-reviewed only: the statements used were read for this file.
+  PaperLib is AI-written and agent-reviewed only.
   The proof on paper is in `notes/known/tiling-canons.md` ("Pulse cycles of `p^k q` pulses").
 
 ## How the proof goes
@@ -81,38 +81,14 @@ Ours: the statements, the proof and its Lean.
 open scoped Pointwise
 open Polynomial
 
-namespace MusicConjectures.TilingCanons
+namespace TilingCanons
 
 open ZMod
 
 variable {M : ℕ}
 
-/-! ### Periods from cyclotomic factors (Amiot's Thm 3.28) -/
-
-/-- The indicator of `B` with complex values, written as PaperLib writes it. -/
-theorem indicator_eq_ofReal_setRealWeight' [NeZero M] (B : Finset (ZMod M)) :
-    (B : Set (ZMod M)).indicator (1 : ZMod M → ℂ) = Complex.ofReal ∘ setRealWeight B := by
-  funext x
-  by_cases hx : x ∈ B <;> simp [setRealWeight_apply, hx]
-
-/-- `t` is a period of `B` when, at every frequency `ξ` with `t ξ ≠ 0`, the cyclotomic polynomial
-of the order of `ξ` divides the mask polynomial of `B`. -/
-theorem vadd_eq_self_of_forall_cyclotomic_dvd [NeZero M] {B : Finset (ZMod M)} {t : ZMod M}
-    (h : ∀ ξ : ZMod M, t * ξ ≠ 0 → cyclotomic (M / Nat.gcd ξ.val M) ℤ ∣ setMaskPoly B) :
-    t +ᵥ B = B := by
-  rw [vadd_finset_eq_self_iff_dft]
-  intro ξ hξ
-  by_contra ht
-  apply hξ
-  have hg : Nat.gcd ξ.val M ∣ M := Nat.gcd_dvd_right _ _
-  have hgpos : 0 < Nat.gcd ξ.val M := Nat.gcd_pos_of_pos_right _ (NeZero.pos M)
-  have hd : M / Nat.gcd ξ.val M ∣ M := Nat.div_dvd_of_dvd hg
-  have hd0 : M / Nat.gcd ξ.val M ≠ 0 :=
-    (Nat.div_pos (Nat.le_of_dvd (NeZero.pos M) hg) hgpos).ne'
-  have hmem : ξ ∈ gcdStratum M (M / (M / Nat.gcd ξ.val M)) := by
-    rw [Nat.div_div_self hg (NeZero.ne M), mem_gcdStratum_iff]
-  rw [indicator_eq_ofReal_setRealWeight']
-  exact (dft_setRealWeight_eq_zero_iff_cyclotomic_dvd hd hd0 B hmem).mpr (h ξ ht)
+/-! Periods from cyclotomic factors (Amiot's Thm 3.28) are
+`TilingCanons.vadd_eq_self_of_forall_cyclotomic_dvd`, in `TilingCanons.lean`. -/
 
 section TwoPrimes
 
@@ -592,4 +568,4 @@ theorem isGoodClock_eighteen : IsGoodClock 18 := by
 
 end Main
 
-end MusicConjectures.TilingCanons
+end TilingCanons

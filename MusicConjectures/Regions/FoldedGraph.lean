@@ -30,7 +30,7 @@ nothing for the leaf exchanges (a tree never holds two parallel edges).
   the tree to another neighbour moves its representative to another point of its orbit, a swap
   of one vertex of the domain.
 - **(iii) The tree lemma**: leaf exchanges link all spanning trees of the folded graph. With no
-  cut vertex, `MusicConjectures.LeafExchange.leafEx_linked` (Lovász 1977, Theorem 2; Li,
+  cut vertex, `LeafExchange.leafEx_linked` (Lovász 1977, Theorem 2; Li,
   Neumann-Lara and Rivera-Campo 2005 for multigraphs); when it is tree-like,
   `leafEx_linked_treeLike` (Broersma and Li 1996, Theorem 1, for multigraphs).
 
@@ -46,9 +46,9 @@ proved here again for this setting.
 
 @[expose] public section
 
-namespace MusicConjectures.Periodic
+namespace Regions.Periodic
 
-open MusicConjectures.LeafExchange
+open LeafExchange
 
 universe uV uΓ
 
@@ -417,7 +417,7 @@ theorem allLinked_of_noCutOrbit (hG : ActsByAutomorphisms G Γ) [IsCancelSMul Γ
 omit [Fintype (Orb V Γ)] in
 /-- **The general theorem, tree-like case.** When `Γ` acts on `G` by automorphisms, freely,
 with finitely many orbits, and the folded graph is tree-like (every block of it that is not a
-single edge holds at most one cut vertex: `MusicConjectures.LeafExchange.TreeLike`), any two
+single edge holds at most one cut vertex: `LeafExchange.TreeLike`), any two
 connected fundamental domains are linked by steps. -/
 theorem allLinked_of_treeLike (hG : ActsByAutomorphisms G Γ) [IsCancelSMul Γ V]
     (hfin : Finite (Orb V Γ)) (htl : TreeLike (fends : FEdge G Γ → Sym2 (Orb V Γ))) :
@@ -495,4 +495,4 @@ theorem periodic_main : ∀ (V Γ : Type) [Group Γ] [MulAction Γ V] (G : Simpl
     have := isCancelSMul_iff_eq_one_of_smul_eq.mpr hfree
     allLinked_of_noCutOrbit hG hfin hcut
 
-end MusicConjectures.Periodic
+end Regions.Periodic

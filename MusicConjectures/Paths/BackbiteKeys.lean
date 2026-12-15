@@ -5,7 +5,7 @@ public import MusicConjectures.Paths.BackbiteCheck
 /-!
 # A keyed certificate for backbites, checked in chunks
 
-`MusicConjectures.BackbiteCheck` lists every Hamiltonian path ending at a vertex `v₀` and numbers
+`BackbiteCheck` lists every Hamiltonian path ending at a vertex `v₀` and numbers
 them; the kernel compares the list with the enumerator and finds each parent by its number in the
 list. For the hexagonal pads (51 932 paths) that ran out of memory. Here:
 
@@ -23,14 +23,14 @@ list. For the hexagonal pads (51 932 paths) that ran out of memory. Here:
 `linked_of_keys`: these checks prove `BackbiteLinked G`. The argument is `BackbiteCheck`'s, by
 induction on the depth read in the tree.
 
-Ours (no source): the method; the move is Kazazi's (`MusicConjectures.Backbite`).
+Ours (no source): the method; the move is Kazazi's (`Backbite`).
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteKeys
+namespace BackbiteKeys
 
-open MusicConjectures.Backbite MusicConjectures.BackbiteCheck List
+open Backbite BackbiteCheck List
 
 /-- A binary search tree of keys, each with a witness. -/
 inductive WTree where
@@ -228,4 +228,4 @@ theorem linked_of_keys (hadj : ∀ x y, G.Adj x y ↔ y ∈ adjOf c.base x) (ht 
 
 end Proof
 
-end MusicConjectures.BackbiteKeys
+end BackbiteKeys
