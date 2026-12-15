@@ -34,7 +34,7 @@ Ours (no source): the statements in Lean and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.FairDihedral
+namespace FairDihedral
 
 /-- The hypotheses on the numbers. -/
 structure MixData (N a m d h dR l : ℚ) : Prop where
@@ -228,4 +228,4 @@ theorem ineqS {N a d l α lm p gA uT : ℚ} (hlm0 : 0 ≤ lm) (hlm1 : lm < 1)
       nlinarith
     linarith
 
-end MusicConjectures.FairDihedral
+end FairDihedral

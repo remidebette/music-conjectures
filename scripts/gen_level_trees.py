@@ -14,13 +14,13 @@ The trees need not be right for the proof to be sound: the kernel checks that ea
 the previous one grows into (`checkA`, `checkB`). The script only saves the kernel the search.
 
 Usage (the two data files of the library; the data goes to standard output, redirect it to the
-file of `--module`, here MusicConjectures/Regions/TwelveNotesData.lean and TwelveHexData.lean):
+file of `--module`, here MusicConjectures/Regions/Data/TwelveNotesData.lean and TwelveHex/Data.lean):
     python scripts/gen_level_trees.py --n 12 --steps 4 3 --dirs square
-        --module MusicConjectures.TwelveNotesData --prefix sq
+        --module MusicConjectures.Regions.Data.TwelveNotesData --prefix sq
     python scripts/gen_level_trees.py --n 12 --steps 4 3 --dirs hex
-        --module MusicConjectures.TwelveHexData --prefix hx --chunk 256
-        --checks-dir MusicConjectures --checks-prefix TwelveHexChecks
-        --checks-ns MusicConjectures.TwelveHex --chain-from 7
+        --module MusicConjectures.Regions.TwelveHex.Data --prefix hx --chunk 256
+        --checks-dir MusicConjectures/Regions/TwelveHex --checks-prefix Checks
+        --checks-ns TwelveHex --chain-from 7
 (each command on one line).
 
 With `--checks-dir` the script also writes the check modules (one per step, each level checked in
@@ -123,21 +123,25 @@ def proof(st, f, lemma):
 
 NL = chr(10)
 
-CHECK_HEADER = """import {data}
+CHECK_HEADER = """module
+
+public import {data}
 
 /-!
 # Kernel checks of the levels, step {k} to {k1} (generated)
 
 Printed by `scripts/gen_level_trees.py` (do not edit by hand). Part of the count proved from
 `{data}`: each part of a level is checked by the kernel (`decide +kernel`) with
-the checks of `MusicConjectures.LevelCheck`, and the parts are put together with
+the checks of `LevelCheck`, and the parts are put together with
 `KTree.all_node_true`. The levels are split into parts so that no single kernel check holds too
 much memory, and the steps into modules so that they build in parallel.
 -/
 
+@[expose] public section
+
 namespace {ns}
 
-open MusicConjectures MusicConjectures.NoteGrid MusicConjectures.LevelCheck {data}
+open FundamentalDomains NoteGrid LevelCheck {data_ns}
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -148,12 +152,13 @@ set_option maxRecDepth 100000
 def write_checks(a, structs, dirsname):
     n, sa, sb = a.n, a.steps[0], a.steps[1]
     for k in range(len(structs) - 1):
-        out = [CHECK_HEADER.format(data=a.module, k=k, k1=k + 1, ns=a.checks_ns)]
+        data_ns = a.namespace or a.module.rsplit(".", 1)[-1]
+        out = [CHECK_HEADER.format(data=a.module, data_ns=data_ns, k=k, k1=k + 1, ns=a.checks_ns)]
         if a.chain_from is not None and k > a.chain_from:
             # heavy steps one after the other: each kernel check module holds many GB
             mod = a.module.rsplit(".", 1)[0] + "." + a.checks_prefix + str(k - 1)
-            out[0] = out[0].replace("import " + a.module + NL, "import " + a.module + NL
-                                    + "import " + mod + NL, 1)
+            out[0] = out[0].replace("public import " + a.module + NL, "public import " + a.module + NL
+                                    + "public import " + mod + NL, 1)
 
         def part_checks(j, f, tag, statement):
             st, parts = structs[j]
@@ -201,11 +206,12 @@ def main():
     w(f"/-!\n# Levels of the region enumerator, {a.n} notes, steps {a.steps[0]} and {a.steps[1]}, "
       f"{a.dirs} touching (generated)\n\n")
     w("Printed by `scripts/gen_level_trees.py` (do not edit by hand): level `k` as a search tree "
-      "of keys,\none per region of `k + 1` cells (`MusicConjectures.LevelCheck.keyB`) with a "
+      "of keys,\none per region of `k + 1` cells (`LevelCheck.keyB`) with a "
       "witness. Sizes: "
       + ", ".join(str(len(l)) for l in lvs) + ".\nThe kernel checks these trees; they are data, "
       "not trusted.\n-/\n\n@[expose] public section\n\n")
-    w(f"namespace {a.namespace or a.module}\n\nopen MusicConjectures.LevelCheck\n\n")
+    data_ns = a.namespace or a.module.rsplit(".", 1)[-1]
+    w(f"namespace {data_ns}\n\nopen LevelCheck\n\n")
     w("set_option maxRecDepth 100000\n\n")
     w("local notation \"E\" => KTree.leaf\nlocal notation \"N\" => KTree.node\n\n")
     structs = []
@@ -222,7 +228,7 @@ def main():
             body = tree(items)
         w(f"/-- Level {k}: {len(items)} regions of {k + 1} cells. -/\n")
         w(f"def {a.prefix}{k} : KTree :=\n  {body}\n\n")
-    w(f"end {a.namespace or a.module}\n")
+    w(f"end {data_ns}\n")
     if a.checks_dir:
         write_checks(a, structs, "squareDirs" if a.dirs == "square" else "hexDirs")
 

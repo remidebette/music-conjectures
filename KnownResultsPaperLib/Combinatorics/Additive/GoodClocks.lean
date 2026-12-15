@@ -81,7 +81,7 @@ Ours: the statements, the proof and its Lean.
 open scoped Pointwise
 open Polynomial
 
-namespace MusicConjectures.TilingCanons
+namespace TilingCanons
 
 open ZMod
 
@@ -592,4 +592,4 @@ theorem isGoodClock_eighteen : IsGoodClock 18 := by
 
 end Main
 
-end MusicConjectures.TilingCanons
+end TilingCanons

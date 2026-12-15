@@ -56,7 +56,7 @@ Mathlib results relied on: `SimpleGraph.reachable_iff_reflTransGen`,
 
 @[expose] public section
 
-namespace MusicConjectures.StepsOneTwo
+namespace StepsOneTwo
 
 /-! ### The count -/
 
@@ -87,7 +87,7 @@ def rowGraphF {n : ℕ} (b : Fin n → ℤ) : SimpleGraph (Fin n) where
   loopless := ⟨fun u h => by omega⟩
 
 /-- The row lists of length `n` that start in row `0` and are connected: the runs of `n` notes
-up to translation (`MusicConjectures.StepsOneTwo` stage 2). -/
+up to translation (`StepsOneTwo` stage 2). -/
 def RowLists (n : ℕ) : Type :=
   {b : Fin (n + 1) → ℤ // b 0 = 0 ∧ (rowGraphF b).Connected}
 
@@ -734,4 +734,4 @@ theorem card_rowLists (n : ℕ) : Nat.card (RowLists n) = runCount (n + 1) := by
   rw [Nat.card_congr (rowListsEquiv n), Nat.card_eq_finsetCard]
   exact card_words_conn n
 
-end MusicConjectures.StepsOneTwo
+end StepsOneTwo

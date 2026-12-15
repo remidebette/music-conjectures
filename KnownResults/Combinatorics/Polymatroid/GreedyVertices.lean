@@ -74,8 +74,6 @@ namespace BasePolytope
 
 open Finset Pointwise TauCeti
 
-set_option linter.unusedSectionVars false
-
 variable {ι 𝕜 : Type*} [DecidableEq ι] [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
 
 /-- The contraction of `f` by `A`: `B ↦ f (A ∪ B)`. -/
@@ -91,16 +89,20 @@ def greedy (f : Finset ι → 𝕜) : List ι → ι → 𝕜
   | [] => 0
   | a :: l => Pi.single a (f {a} - f ∅) + greedy (contract f {a}) l
 
+omit [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem contract_empty (f : Finset ι → 𝕜) : contract f ∅ = f := by
   funext B; simp [contract]
 
+omit [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem contract_contract (f : Finset ι → 𝕜) (A B : Finset ι) :
     contract (contract f A) B = contract f (A ∪ B) := by
   funext C; simp [contract, union_assoc]
 
+omit [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem contract_apply_empty (f : Finset ι → 𝕜) (A : Finset ι) : contract f A ∅ = f A := by
   simp [contract]
 
+omit [IsStrictOrderedRing 𝕜] in
 /-- A contraction of a submodular function is submodular. -/
 theorem isSubmodular_contract {f : Finset ι → 𝕜} (hf : IsSubmodular f) (A : Finset ι) :
     IsSubmodular (contract f A) := by
@@ -110,6 +112,7 @@ theorem isSubmodular_contract {f : Finset ι → 𝕜} (hf : IsSubmodular f) (A 
   rwa [show A ∪ (B ∪ C) = A ∪ B ∪ (A ∪ C) by ext; simp; tauto,
     show A ∪ B ∩ C = (A ∪ B) ∩ (A ∪ C) by rw [union_inter_distrib_left]]
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem greedy_apply_of_notMem (f : Finset ι → 𝕜) {l : List ι} {x : ι} (hx : x ∉ l) :
     greedy f l x = 0 := by
   induction l generalizing f with
@@ -118,6 +121,7 @@ theorem greedy_apply_of_notMem (f : Finset ι → 𝕜) {l : List ι} {x : ι} (
     simp only [List.mem_cons, not_or] at hx
     simp [greedy, ih _ hx.2, hx.1]
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem greedy_append (f : Finset ι → 𝕜) (l₁ l₂ : List ι) :
     greedy f (l₁ ++ l₂) = greedy f l₁ + greedy (contract f l₁.toFinset) l₂ := by
   induction l₁ generalizing f with
@@ -127,6 +131,7 @@ theorem greedy_append (f : Finset ι → 𝕜) (l₁ l₂ : List ι) :
     congr 3
     ext; simp
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 /-- The sum of the greedy vertex of a duplicate-free ordering over the whole ordering. -/
 theorem sum_greedy (f : Finset ι → 𝕜) {l : List ι} (hl : l.Nodup) :
     ∑ x ∈ l.toFinset, greedy f l x = f l.toFinset - f ∅ := by
@@ -185,10 +190,12 @@ theorem isBase_greedy {f : Finset ι → 𝕜} (hf : IsSubmodular f) {l : List �
 /-- The restriction of `y` to `A` (zero outside). -/
 def restrict (A : Finset ι) (y : ι → 𝕜) : ι → 𝕜 := fun x => if x ∈ A then y x else 0
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem sum_restrict_of_subset {A B : Finset ι} (y : ι → 𝕜) (h : B ⊆ A) :
     ∑ x ∈ B, restrict A y x = ∑ x ∈ B, y x :=
   sum_congr rfl fun _ hx => ite_eq_left (h hx)
 
+omit [IsStrictOrderedRing 𝕜] in
 theorem isBase_restrict_of_tight {f : Finset ι → 𝕜} {E A : Finset ι} {y : ι → 𝕜}
     (hy : IsBase f E y) (hA : A ⊆ E) (ht : ∑ a ∈ A, y a = f A - f ∅) :
     IsBase f A (restrict A y) := by
@@ -214,6 +221,7 @@ theorem isBase_contract_of_tight {f : Finset ι → 𝕜} {E A : Finset ι} {y :
     rw [sdiff_union_of_subset hA] at h1
     linarith
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem restrict_add_restrict {E A : Finset ι} (y : ι → 𝕜)
     (hy : ∀ x ∉ E, y x = 0) : restrict A y + restrict (E \ A) y = y := by
   funext x
@@ -224,6 +232,7 @@ theorem restrict_add_restrict {E A : Finset ι} (y : ι → 𝕜)
     · simp [hxA, hxE]
     · simp [hxA, hxE, hy x hxE]
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem restrict_eq_zero {A : Finset ι} (y : ι → 𝕜) : ∀ x ∉ A, restrict A y x = 0 :=
   fun _ hx => ite_eq_right hx
 
@@ -236,6 +245,7 @@ def greedySetFirst (f : Finset ι → 𝕜) (E A : Finset ι) : Set (ι → 𝕜
   {v | ∃ l₁ l₂ : List ι, l₁.Nodup ∧ l₁.toFinset = A ∧ l₂.Nodup ∧ l₂.toFinset = E \ A ∧
     greedy f (l₁ ++ l₂) = v}
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem greedySetFirst_subset (f : Finset ι → 𝕜) {E A : Finset ι} (hA : A ⊆ E) :
     greedySetFirst f E A ⊆ greedySet f E := by
   rintro v ⟨l₁, l₂, h₁, e₁, h₂, e₂, rfl⟩
@@ -247,6 +257,7 @@ theorem greedySetFirst_subset (f : Finset ι → 𝕜) {E A : Finset ι} (hA : A
     exact (mem_sdiff.1 hy').2 hx'
   · rw [List.toFinset_append, e₁, e₂, union_sdiff_of_subset hA]
 
+omit [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem greedySet_add_subset (f : Finset ι → 𝕜) (E A : Finset ι) :
     greedySet f A + greedySet (contract f A) (E \ A) ⊆ greedySetFirst f E A := by
   rintro v ⟨v₁, ⟨l₁, h₁, e₁, rfl⟩, v₂, ⟨l₂, h₂, e₂, rfl⟩, rfl⟩
@@ -264,6 +275,76 @@ theorem mem_convexHull_first_of_split {f : Finset ι → 𝕜} {E A : Finset ι}
   rw [convexHull_add]
   exact Set.add_mem_add h₁ h₂
 
+private theorem eq_of_forall_sum_le_isBase {f : Finset ι → 𝕜} {E : Finset ι} {y v : ι → 𝕜}
+    (hy : IsBase f E y) (hv : IsBase f E v) (hsupp : ∀ x ∉ E, y x = 0) (hvsupp : ∀ x ∉ E, v x = 0)
+    (hle : ∀ A ⊆ E, ∑ a ∈ A, y a ≤ ∑ a ∈ A, v a) : y = v := by
+  funext x
+  by_cases hx : x ∈ E
+  · have h1 := hle {x} (singleton_subset_iff.2 hx)
+    have h2 := hle (E.erase x) (erase_subset x E)
+    have h3 := hy.2
+    rw [← hv.2, ← add_sum_erase _ _ hx, ← add_sum_erase _ _ hx] at h3
+    simp only [sum_singleton] at h1
+    linarith
+  · rw [hsupp x hx, hvsupp x hx]
+
+private theorem exists_boundary_ray {f : Finset ι → 𝕜} {E : Finset ι} {y v : ι → 𝕜}
+    (hy : IsBase f E y) (hsupp : ∀ x ∉ E, y x = 0) (hvB : IsBase f E v) (hvsupp : ∀ x ∉ E, v x = 0)
+    (hCne : (E.powerset.filter fun A => ∑ a ∈ A, v a < ∑ a ∈ A, y a).Nonempty) :
+    ∃ (A₀ : Finset ι) (t : 𝕜) (z : ι → 𝕜),
+      A₀ ⊆ E ∧ A₀.Nonempty ∧ A₀ ≠ E ∧ 1 ≤ t ∧ IsBase f E z ∧ (∀ x ∉ E, z x = 0) ∧
+      ∑ a ∈ A₀, z a = f A₀ - f ∅ ∧ y = v + t⁻¹ • (z - v) := by
+  let C := E.powerset.filter fun A => ∑ a ∈ A, v a < ∑ a ∈ A, y a
+  let ρ : Finset ι → 𝕜 := fun A =>
+    (f A - f ∅ - ∑ a ∈ A, v a) / (∑ a ∈ A, y a - ∑ a ∈ A, v a)
+  obtain ⟨A₀, hA₀C, hmin⟩ := C.exists_min_image ρ hCne
+  have hA₀ := mem_filter.1 hA₀C
+  have hA₀E : A₀ ⊆ E := mem_powerset.1 hA₀.1
+  set t := ρ A₀
+  have hρ1 : ∀ A ∈ C, 1 ≤ ρ A := by
+    intro A hAC
+    have hA := mem_filter.1 hAC
+    have hpos : 0 < ∑ a ∈ A, y a - ∑ a ∈ A, v a := by linarith [hA.2]
+    rw [le_div_iff₀ hpos]
+    linarith [hy.1 A (mem_powerset.1 hA.1)]
+  have ht1 : 1 ≤ t := hρ1 A₀ hA₀C
+  set z : ι → 𝕜 := v + t • (y - v) with hz
+  have hzsum : ∀ A : Finset ι, ∑ a ∈ A, z a = ∑ a ∈ A, v a + t * (∑ a ∈ A, y a - ∑ a ∈ A, v a) := by
+    intro A
+    simp only [hz, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib,
+      ← mul_sum, sum_sub_distrib]
+  have hzB : IsBase f E z := by
+    refine ⟨fun A hA => ?_, ?_⟩
+    · rw [hzsum]
+      by_cases hAC : A ∈ C
+      · have hpos : 0 < ∑ a ∈ A, y a - ∑ a ∈ A, v a := by linarith [(mem_filter.1 hAC).2]
+        have h1 : t * (∑ a ∈ A, y a - ∑ a ∈ A, v a) ≤ ρ A * (∑ a ∈ A, y a - ∑ a ∈ A, v a) :=
+          mul_le_mul_of_nonneg_right (hmin A hAC) hpos.le
+        have h2 : ρ A * (∑ a ∈ A, y a - ∑ a ∈ A, v a) = f A - f ∅ - ∑ a ∈ A, v a := by
+          simp only [ρ]; field_simp
+        linarith
+      · have hle : ∑ a ∈ A, y a ≤ ∑ a ∈ A, v a := by
+          by_contra h
+          exact hAC (mem_filter.2 ⟨mem_powerset.2 hA, lt_of_not_ge h⟩)
+        have : t * (∑ a ∈ A, y a - ∑ a ∈ A, v a) ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+        linarith [hvB.1 A hA]
+    · rw [hzsum, hy.2, hvB.2]; ring
+  have hzsupp : ∀ x ∉ E, z x = 0 := fun x hx => by simp [hz, hsupp x hx, hvsupp x hx]
+  have hpos0 : 0 < ∑ a ∈ A₀, y a - ∑ a ∈ A₀, v a := by linarith [hA₀.2]
+  have hzt : ∑ a ∈ A₀, z a = f A₀ - f ∅ := by
+    rw [hzsum]; simp only [t, ρ]; field_simp; ring
+  have hA₀ne : A₀.Nonempty := by
+    rw [nonempty_iff_ne_empty]; rintro rfl; simp at hA₀
+  have hA₀ne' : A₀ ≠ E := by
+    rintro rfl; have := hA₀.2; rw [hy.2, hvB.2] at this; exact lt_irrefl _ this
+  have hyeq : y = v + t⁻¹ • (z - v) := by
+    funext x
+    simp only [hz, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+    field_simp
+    ring
+  exact ⟨A₀, t, z, hA₀E, hA₀ne, hA₀ne', ht1, hzB, hzsupp, hzt, hyeq⟩
+
 /-- **Every point of the base polytope is a convex combination of greedy vertices**
 (Edmonds, 1970), for `y` zero outside the ground set. -/
 theorem mem_convexHull_greedy {f : Finset ι → 𝕜} (hf : IsSubmodular f) {E : Finset ι}
@@ -272,91 +353,24 @@ theorem mem_convexHull_greedy {f : Finset ι → 𝕜} (hf : IsSubmodular f) {E 
   induction hn : E.card using Nat.strong_induction_on generalizing f E y with
   | _ n ih =>
   subst hn
-  -- the greedy vertex of some ordering
-  set l := E.toList with hl
+  set l := E.toList
   have hlnd : l.Nodup := nodup_toList E
   have hlE : l.toFinset = E := toList_toFinset E
-  set v := greedy f l with hv
+  set v := greedy f l
   have hvB : IsBase f E v := hlE ▸ isBase_greedy hf hlnd
   have hvS : v ∈ greedySet f E := ⟨l, hlnd, hlE, rfl⟩
   have hvsupp : ∀ x ∉ E, v x = 0 := fun x hx =>
     greedy_apply_of_notMem f (fun h => hx (hlE ▸ List.mem_toFinset.2 h))
-  set C := E.powerset.filter fun A => ∑ a ∈ A, v a < ∑ a ∈ A, y a with hC
+  set C := E.powerset.filter fun A => ∑ a ∈ A, v a < ∑ a ∈ A, y a
   rcases C.eq_empty_or_nonempty with hCe | hCne
-  · -- `y = v`
-    have hle : ∀ A ⊆ E, ∑ a ∈ A, y a ≤ ∑ a ∈ A, v a := by
-      intro A hA
+  · have hle : ∀ A ⊆ E, ∑ a ∈ A, y a ≤ ∑ a ∈ A, v a := fun A hA => by
       by_contra h
       have : A ∈ C := mem_filter.2 ⟨mem_powerset.2 hA, lt_of_not_ge h⟩
-      rw [hCe] at this
-      exact notMem_empty _ this
-    have hyv : y = v := by
-      funext x
-      by_cases hx : x ∈ E
-      · have h1 := hle {x} (singleton_subset_iff.2 hx)
-        have h2 := hle (E.erase x) (erase_subset x E)
-        have h3 := hy.2
-        rw [← hvB.2, ← add_sum_erase _ _ hx, ← add_sum_erase _ _ hx] at h3
-        simp only [sum_singleton] at h1
-        linarith
-      · rw [hsupp x hx, hvsupp x hx]
-    rw [hyv]
+      rw [hCe] at this; exact notMem_empty _ this
+    rw [eq_of_forall_sum_le_isBase hy hvB hsupp hvsupp hle]
     exact subset_convexHull 𝕜 _ hvS
-  · -- go from `v` through `y` to the boundary
-    let ρ : Finset ι → 𝕜 := fun A =>
-      (f A - f ∅ - ∑ a ∈ A, v a) / (∑ a ∈ A, y a - ∑ a ∈ A, v a)
-    obtain ⟨A₀, hA₀C, hmin⟩ := C.exists_min_image ρ hCne
-    have hA₀ := mem_filter.1 hA₀C
-    have hA₀E : A₀ ⊆ E := mem_powerset.1 hA₀.1
-    set t := ρ A₀ with ht
-    have hρ1 : ∀ A ∈ C, 1 ≤ ρ A := by
-      intro A hAC
-      have hA := mem_filter.1 hAC
-      have hpos : 0 < ∑ a ∈ A, y a - ∑ a ∈ A, v a := by linarith [hA.2]
-      rw [le_div_iff₀ hpos]
-      linarith [hy.1 A (mem_powerset.1 hA.1)]
-    have ht1 : 1 ≤ t := hρ1 A₀ hA₀C
-    set z : ι → 𝕜 := v + t • (y - v) with hz
-    have hzsum : ∀ A : Finset ι, ∑ a ∈ A, z a = ∑ a ∈ A, v a + t * (∑ a ∈ A, y a - ∑ a ∈ A, v a) := by
-      intro A
-      simp only [hz, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib,
-        ← mul_sum, sum_sub_distrib]
-    have hzB : IsBase f E z := by
-      refine ⟨fun A hA => ?_, ?_⟩
-      · rw [hzsum]
-        by_cases hAC : A ∈ C
-        · have hpos : 0 < ∑ a ∈ A, y a - ∑ a ∈ A, v a := by
-            linarith [(mem_filter.1 hAC).2]
-          have h1 : t * (∑ a ∈ A, y a - ∑ a ∈ A, v a) ≤ ρ A * (∑ a ∈ A, y a - ∑ a ∈ A, v a) :=
-            mul_le_mul_of_nonneg_right (hmin A hAC) hpos.le
-          have h2 : ρ A * (∑ a ∈ A, y a - ∑ a ∈ A, v a) = f A - f ∅ - ∑ a ∈ A, v a := by
-            simp only [ρ]; field_simp
-          linarith
-        · have hle : ∑ a ∈ A, y a ≤ ∑ a ∈ A, v a := by
-            by_contra h
-            exact hAC (mem_filter.2 ⟨mem_powerset.2 hA, lt_of_not_ge h⟩)
-          have : t * (∑ a ∈ A, y a - ∑ a ∈ A, v a) ≤ 0 :=
-            mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
-          linarith [hvB.1 A hA]
-      · rw [hzsum, hy.2, hvB.2]; ring
-    have hzsupp : ∀ x ∉ E, z x = 0 := by
-      intro x hx
-      simp [hz, hsupp x hx, hvsupp x hx]
-    have hpos0 : 0 < ∑ a ∈ A₀, y a - ∑ a ∈ A₀, v a := by linarith [hA₀.2]
-    have hzt : ∑ a ∈ A₀, z a = f A₀ - f ∅ := by
-      rw [hzsum]
-      simp only [t, ρ]
-      field_simp
-      ring
-    have hA₀ne : A₀.Nonempty := by
-      rw [nonempty_iff_ne_empty]
-      rintro rfl
-      simp at hA₀
-    have hA₀ne' : A₀ ≠ E := by
-      rintro rfl
-      have := hA₀.2
-      rw [hy.2, hvB.2] at this
-      exact lt_irrefl _ this
+  · obtain ⟨A₀, t, z, hA₀E, hA₀ne, hA₀ne', ht1, hzB, hzsupp, hzt, hyeq⟩ :=
+      exists_boundary_ray hy hsupp hvB hvsupp hCne
     have hc1 : A₀.card < E.card := card_lt_card (ssubset_of_subset_of_ne hA₀E hA₀ne')
     have hc2 : (E \ A₀).card < E.card := by
       rw [card_sdiff_of_subset hA₀E]
@@ -368,16 +382,9 @@ theorem mem_convexHull_greedy {f : Finset ι → 𝕜} (hf : IsSubmodular f) {E 
     have hzH : z ∈ convexHull 𝕜 (greedySet f E) :=
       convexHull_mono (greedySetFirst_subset f hA₀E)
         (mem_convexHull_first_of_split hzsupp hz1 hz2)
-    -- `y` lies between `v` and `z`
-    have htpos : 0 < t := by linarith
-    have hyeq : y = v + t⁻¹ • (z - v) := by
-      funext x
-      simp only [hz, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-      field_simp
-      ring
     rw [hyeq]
     refine (convex_convexHull 𝕜 _).add_smul_mem (subset_convexHull 𝕜 _ hvS) ?_
-      ⟨inv_nonneg.2 htpos.le, inv_le_one_of_one_le₀ ht1⟩
+      ⟨inv_nonneg.2 (by linarith), inv_le_one_of_one_le₀ ht1⟩
     simpa using hzH
 
 /-- **The version that keeps a tight set first.** If `y` is in the base polytope and tight on

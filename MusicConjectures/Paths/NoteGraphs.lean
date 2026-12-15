@@ -32,16 +32,16 @@ agent-reviewed; the two statements were read in this work, and they use only the
 (`#print axioms`, and `scripts/CheckAxioms.lean` over this module).
 
 Examples: the 12 notes by thirds (`thirds_isHamiltonian`, steps 3 and 4,
-`MusicConjectures.BackbiteNotes.thirds`, 126 tours counted in `MusicConjectures.BackbiteCycles`)
+`BackbiteNotes.thirds`, 126 tours counted in `BackbiteCycles`)
 and the 12 notes of the hexagonal pads (`hexNotes_isHamiltonian`, steps 3, 4 and 5,
-`MusicConjectures.HexTours.hexNotes`, where three tours are written out): `4 - 3 = 1`.
+`HexTours.hexNotes`, where three tours are written out): `4 - 3 = 1`.
 
 Ours (no source but the one above): the identification with Cayley graphs and the corollaries.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.NoteGraphs
+namespace NoteGraphs
 
 open SimpleGraph
 
@@ -92,4 +92,4 @@ theorem thirds_isHamiltonian : BackbiteNotes.thirds.IsHamiltonian :=
 theorem hexNotes_isHamiltonian : HexTours.hexNotes.IsHamiltonian :=
   circulantGraph_isHamiltonian (by norm_num) (closure_of_three_four (by simp) (by simp))
 
-end MusicConjectures.NoteGraphs
+end NoteGraphs

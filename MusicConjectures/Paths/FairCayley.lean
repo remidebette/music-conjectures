@@ -53,11 +53,9 @@ Ours (no source): the statements in Lean and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.FairCayley
+namespace FairCayley
 
 open Finset
-
-set_option linter.unusedSectionVars false
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
@@ -68,15 +66,19 @@ def gen (A : Finset (Finset G)) : Subgroup G := Subgroup.closure ((A.biUnion id 
 noncomputable def rank (A : Finset (Finset G)) : ℚ :=
   (Fintype.card G : ℚ) - Fintype.card G / Nat.card (gen A)
 
+omit [Fintype G] in
 theorem gen_mono {A B : Finset (Finset G)} (h : A ⊆ B) : gen A ≤ gen B :=
   Subgroup.closure_mono (coe_subset.2 (biUnion_subset_biUnion_of_subset_left _ h))
 
+omit [Fintype G] in
 theorem gen_union (A B : Finset (Finset G)) : gen (A ∪ B) = gen A ⊔ gen B := by
   rw [gen, gen, gen, ← Subgroup.closure_union, union_biUnion, coe_union]
 
+omit [Fintype G] in
 theorem gen_inter_le (A B : Finset (Finset G)) : gen (A ∩ B) ≤ gen A ⊓ gen B :=
   le_inf (gen_mono inter_subset_left) (gen_mono inter_subset_right)
 
+omit [Fintype G] in
 theorem gen_empty : gen (∅ : Finset (Finset G)) = ⊥ := by
   simp [gen]
 
@@ -85,6 +87,7 @@ theorem card_gen_pos (A : Finset (Finset G)) : 0 < Nat.card (gen A) := Nat.card_
 theorem rank_empty : rank (∅ : Finset (Finset G)) = 0 := by
   simp [rank, gen_empty]
 
+omit [DecidableEq G] in
 /-- A proper subgroup has at most half the elements. -/
 theorem two_mul_card_le_of_lt {H K : Subgroup G} (h : H < K) : 2 * Nat.card H ≤ Nat.card K := by
   have h1 : H.relIndex K ≠ 1 := fun e => h.not_ge (Subgroup.relIndex_eq_one.1 e)
@@ -93,6 +96,7 @@ theorem two_mul_card_le_of_lt {H K : Subgroup G} (h : H < K) : 2 * Nat.card H �
   have h0 : H.relIndex K ≠ 0 := by rintro e; simp [e] at hK
   exact Nat.mul_le_mul_right _ (by omega)
 
+omit [DecidableEq G] in
 /-- **The inequality of subgroup orders behind submodularity.** -/
 theorem inv_card_add_inv_card_le (H K I : Subgroup G) (hI : I ≤ H ⊓ K) :
     (1 : ℚ) / Nat.card H + 1 / Nat.card K ≤ 1 / Nat.card (H ⊔ K : Subgroup G) + 1 / Nat.card I := by
@@ -166,4 +170,4 @@ theorem card_biUnion_lt_card_gen (A : Finset (Finset G)) (h1 : ∀ c ∈ A, (1 :
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
   exact this
 
-end MusicConjectures.FairCayley
+end FairCayley

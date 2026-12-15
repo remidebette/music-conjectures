@@ -43,11 +43,9 @@ Ours (no source): the statements in Lean and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.FairCayley
+namespace FairCayley
 
 open Finset BasePolytope
-
-set_option linter.unusedSectionVars false
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
@@ -55,6 +53,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 def colours (S : Finset G) : Finset (Finset G) :=
   (S.filter (· ≠ 1)).image fun g => ({g, g⁻¹} : Finset G)
 
+omit [Fintype G] in
 theorem pair_eq_of_mem {g x : G} (hx : x ∈ ({g, g⁻¹} : Finset G)) :
     ({x, x⁻¹} : Finset G) = {g, g⁻¹} := by
   simp only [mem_insert, mem_singleton] at hx
@@ -62,6 +61,7 @@ theorem pair_eq_of_mem {g x : G} (hx : x ∈ ({g, g⁻¹} : Finset G)) :
   · rfl
   · rw [inv_inv, pair_comm]
 
+omit [Fintype G] in
 theorem mem_colours {S : Finset G} {c : Finset G} :
     c ∈ colours S ↔ ∃ g ∈ S, g ≠ 1 ∧ c = {g, g⁻¹} := by
   simp only [colours, mem_image, mem_filter]
@@ -69,6 +69,7 @@ theorem mem_colours {S : Finset G} {c : Finset G} :
   · rintro ⟨g, ⟨hg, h1⟩, rfl⟩; exact ⟨g, hg, h1, rfl⟩
   · rintro ⟨g, hg, h1, rfl⟩; exact ⟨g, ⟨hg, h1⟩, rfl⟩
 
+omit [Fintype G] in
 theorem colours_disjoint (S : Finset G) : Colours (colours S) := by
   intro c hc c' hc' hne
   obtain ⟨g, -, -, rfl⟩ := mem_colours.1 hc
@@ -77,6 +78,7 @@ theorem colours_disjoint (S : Finset G) : Colours (colours S) := by
   intro x hx hx'
   exact hne ((pair_eq_of_mem hx).symm.trans (pair_eq_of_mem hx'))
 
+omit [Fintype G] in
 theorem one_notMem_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) : (1 : G) ∉ c := by
   obtain ⟨g, -, hg, rfl⟩ := mem_colours.1 hc
   simp only [mem_insert, mem_singleton]
@@ -84,6 +86,7 @@ theorem one_notMem_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) :
   · exact hg h.symm
   · exact hg (inv_eq_one.1 h.symm)
 
+omit [Fintype G] in
 theorem mem_steps_of_mem_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) {x : G}
     (hx : x ∈ c) : x ∈ steps (S : Set G) := by
   refine ⟨fun h => one_notMem_colour hc (h ▸ hx), ?_⟩
@@ -93,11 +96,13 @@ theorem mem_steps_of_mem_colour {S : Finset G} {c : Finset G} (hc : c ∈ colour
   · exact Or.inl hg
   · right; rw [inv_inv]; exact hg
 
+omit [Fintype G] in
 theorem card_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) :
     1 ≤ c.card ∧ c.card ≤ 2 := by
   obtain ⟨g, -, -, rfl⟩ := mem_colours.1 hc
   exact ⟨card_pos.2 ⟨g, mem_insert_self _ _⟩, (card_insert_le _ _).trans (by simp)⟩
 
+omit [Fintype G] in
 theorem gen_colours (S : Finset G) : gen (colours S) = Subgroup.closure (S : Set G) := by
   apply le_antisymm
   · rw [gen, Subgroup.closure_le]
@@ -195,16 +200,15 @@ theorem fair_of_hull (S : Finset G) (hS : Subgroup.closure (S : Set G) = ⊤)
   · have hc : ({γ, γ⁻¹} : Finset G) ∈ colours S := mem_colours.2 ⟨γ, hγS, hγ1, rfl⟩
     exact_mod_cast (hval _ hc).trans (hval _ hc0).symm
 
-end MusicConjectures.FairCayley
+end FairCayley
 
-namespace MusicConjectures.FairCayley
+namespace FairCayley
 
 open Finset BasePolytope
 
-set_option linter.unusedSectionVars false
-
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
+omit [DecidableEq G] in
 /-- Adding an involution `s` at most doubles a subgroup, when it or `⟨s⟩` is normal. -/
 theorem card_sup_zpowers_le {H : Subgroup G} {s : G} (hs : s * s = 1)
     (hN : (Subgroup.zpowers s).Normal ∨ H.Normal) :
@@ -217,6 +221,7 @@ theorem card_sup_zpowers_le {H : Subgroup G} {s : G} (hs : s * s = 1)
     exact hmin 2 (by omega) (by omega) (by rw [pow_two, hs]; exact one_mem _)
   exact Nat.mul_le_mul_right _ this
 
+omit [DecidableEq G] in
 theorem card_le_card_group' (H : Subgroup G) : (Nat.card H : ℚ) ≤ Fintype.card G := by
   rw [← Nat.card_eq_fintype_card]; exact_mod_cast Subgroup.card_le_card_group H
 
@@ -254,19 +259,18 @@ theorem greedy_mid (f : Finset ι → ℚ) {l₁ l₂ : List ι} {a : ι} (h : (
   simp only [greedy, Pi.add_apply, Pi.single_eq_same, greedy_apply_of_notMem _ ha2, add_zero,
     contract, union_empty]
 
+omit [DecidableEq ι] in
 theorem isBase_congr {f : Finset ι → ℚ} {E : Finset ι} {y y' : ι → ℚ}
     (h : ∀ c ∈ E, y c = y' c) (hy : IsBase f E y) : IsBase f E y' := by
   refine ⟨fun A hA => ?_, ?_⟩
   · rw [← sum_congr rfl fun c hc => h c (hA hc)]; exact hy.1 A hA
   · rw [← sum_congr rfl h]; exact hy.2
 
-end MusicConjectures.FairCayley
+end FairCayley
 
-namespace MusicConjectures.FairDihedral
+namespace FairDihedral
 
-open DihedralGroup MusicConjectures.FairCayley Finset BasePolytope
-
-set_option linter.unusedSectionVars false
+open DihedralGroup FairCayley Finset BasePolytope
 
 variable {n : ℕ} [NeZero n]
 
@@ -275,6 +279,7 @@ def isRotB : DihedralGroup n → Bool
   | r _ => true
   | sr _ => false
 
+omit [NeZero n] in
 theorem isRot_mul_of_not {x y : DihedralGroup n} (hx : ¬ IsRot x) (hy : ¬ IsRot y) :
     IsRot (x * y) := by
   rcases x with a | a
@@ -311,6 +316,7 @@ variable (S : Finset (DihedralGroup n))
 def rotColours : Finset (Finset (DihedralGroup n)) :=
   (colours S).filter fun c => ∃ x ∈ c, isRotB x = true
 
+omit [NeZero n] in
 theorem colour_cases {c : Finset (DihedralGroup n)} (hc : c ∈ colours S) :
     (∃ k, c = {r k, (r k)⁻¹} ∧ r k ∈ S) ∨ (∃ b, c = {sr b} ∧ sr b ∈ S) := by
   obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 hc
@@ -320,8 +326,10 @@ theorem colour_cases {c : Finset (DihedralGroup n)} (hc : c ∈ colours S) :
     refine ⟨b, ?_, hg⟩
     rw [inv_sr]; exact insert_eq_of_mem (mem_singleton_self _)
 
+omit [NeZero n] in
 theorem rotColours_subset : rotColours S ⊆ colours S := filter_subset _ _
 
+omit [NeZero n] in
 theorem rot_of_mem {c : Finset (DihedralGroup n)} (hc : c ∈ rotColours S) :
     RotColour (steps (S : Set _)) (colours S) c ∧ ∀ x ∈ c, IsRot x := by
   obtain ⟨hcC, x, hx, hxr⟩ := mem_filter.1 hc
@@ -335,6 +343,7 @@ theorem rot_of_mem {c : Finset (DihedralGroup n)} (hc : c ∈ rotColours S) :
     · rw [inv_r]; trivial
   · rw [mem_singleton] at hx; subst hx; simp [isRotB] at hxr
 
+omit [NeZero n] in
 theorem refl_of_mem {c : Finset (DihedralGroup n)} (hc : c ∈ colours S \ rotColours S) :
     ReflColour (steps (S : Set _)) (colours S) c ∧ c.card = 1 ∧ ∀ x ∈ c, ¬ IsRot x := by
   obtain ⟨hcC, hnot⟩ := mem_sdiff.1 hc
@@ -345,11 +354,12 @@ theorem refl_of_mem {c : Finset (DihedralGroup n)} (hc : c ∈ colours S \ rotCo
     · rw [inv_sr]; exact (insert_eq_of_mem (mem_singleton_self _)).symm
     · intro y hy; rw [mem_singleton] at hy; subst hy; exact id
 
+omit [NeZero n] in
 theorem gen_rotColours_le : gen (rotColours S) ≤ rot n := by
   rw [gen, Subgroup.closure_le]
   intro x hx
   obtain ⟨c, hc, hx⟩ := mem_biUnion.1 (mem_coe.1 hx)
-  exact (rot_of_mem S hc).2 x hx
+  exact mem_rot_iff.2 ((rot_of_mem S hc).2 x hx)
 
 /-- At most one rotation colour has a single element (the half turn). -/
 theorem rot_card_one_unique {c c' : Finset (DihedralGroup n)} (hc : c ∈ rotColours S)
@@ -384,6 +394,7 @@ theorem rot_card_one_unique {c c' : Finset (DihedralGroup n)} (hc : c ∈ rotCol
   have : k = k' := ZMod.val_injective n (by omega)
   rw [this]
 
+omit [NeZero n] in
 theorem card_biUnion_colours {A : Finset (Finset (DihedralGroup n))} (hA : A ⊆ colours S) :
     (A.biUnion id).card = ∑ c ∈ A, c.card := by
   rw [card_biUnion]
@@ -391,6 +402,7 @@ theorem card_biUnion_colours {A : Finset (Finset (DihedralGroup n))} (hA : A ⊆
   · intro x hx y hy hxy
     exact colours_disjoint S x (hA hx) y (hA hy) hxy
 
+omit [NeZero n] in
 theorem one_le_card {c : Finset (DihedralGroup n)} (hc : c ∈ colours S) : 1 ≤ c.card :=
   (card_colour hc).1
 
@@ -590,6 +602,7 @@ theorem baseR {lm α : ℚ} (W : Finset (DihedralGroup n) → ℚ) (hlm0 : 0 < l
   rw [rank_eq]
   linarith
 
+omit [NeZero n] in
 theorem gen_pair (g : DihedralGroup n) :
     gen ({{g, g⁻¹}} : Finset (Finset (DihedralGroup n))) = Subgroup.zpowers g := by
   have := gen_snoc ([] : List (Finset (DihedralGroup n))) g
@@ -599,11 +612,13 @@ theorem rank_top (hS : Subgroup.closure (S : Set (DihedralGroup n)) = ⊤) :
     rank (colours S) = (Fintype.card (DihedralGroup n) : ℚ) - 1 := by
   rw [rank_eq, gen_colours, hS, card_top, div_self card_pos_N.ne']
 
+omit [NeZero n] in
 /-- The rotation colours come before the reflection colours in the base polytope: the rank of
 all colours is reached at `rotColours S ∪ (colours S \ rotColours S)`. -/
 theorem union_sdiff_rot : rotColours S ∪ (colours S \ rotColours S) = colours S :=
   union_sdiff_of_subset (rotColours_subset S)
 
+omit [NeZero n] in
 theorem sdiff_union_rot : (colours S \ rotColours S) ∪ rotColours S = colours S :=
   sdiff_union_of_subset (rotColours_subset S)
 
@@ -1081,4 +1096,4 @@ theorem fair_dihedral
           greedy_apply_of_notMem _ h2]
         ring
 
-end MusicConjectures.FairDihedral
+end FairDihedral
