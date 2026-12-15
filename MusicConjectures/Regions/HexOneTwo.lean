@@ -78,23 +78,23 @@ Reused: Mathlib's `DFA` and `LinearRecurrence` (`IsSolution`, `solSpace`,
 (`KnownResults/Combinatorics/Enumerative/TransferMatrix.lean`). Neither Mathlib, PaperLib nor
 Tau Ceti has the Lucas numbers (`lucas` is defined here) or `DFA.evalFrom_append` (here).
 
-## Stage 2 (not started): words are regions
+## Words are regions
 
-To count regions, `hexCount m` must be shown to be the number of connected domains of
-`noteLattice m 1 2` for the hexagonal touching (`Regions.Periodic.hexGrid`) up to translation,
-as `card_gDomClass` (`StepsOneTwoGrid`) does for square pads with `Hyp`.
-1. A region, moved so that its lowest value `a + 2b` is `0`, has one cell for each of `m`
-   values in `0, ..., 3 m - 1`, different mod `m`; its word lists, value by value, whether there
-   is a cell and its row counted from the last cell.
-2. The key lemma (step 2 of the note): two cells of a region whose values are 1, 2 or 3 apart
-   are where touching cells would be, or one turn of `(2, -1)` away. The note proves it with
-   the Jordan curve theorem, which Mathlib lacks in a usable form; here it is to be proved by
-   induction along the word, on the machine that keeps exact rows: a word that leaves the 23
-   states from which a region can still be completed never comes back to them
-   (`scripts/hex12_automaton.py --invariant`, checked up to 8 turns apart; cells further apart
-   need their own argument).
-3. With it, the window of `machine` is exact: the word of a region is accepted, an accepted word
-   gives back a region, and translates give one word. Then `Nat.card (GDomClass ...) = hexCount m`.
+`hexCount m` counts the regions up to translation: `HexOneTwoRegions.card_hexClass`, with
+`card_hexClass_formula` for `m ≥ 4` (3320 on 12 notes). The proof is in five files.
+- `HexWinding`: along a closed path of values with steps of at most 3, the rows climbed add up to
+  `-1`, `0` or `1` (`csum_closed`, `csum_path`). This replaces the Jordan curve theorem in step 2
+  of the note.
+- `HexOneTwoCells`: the key lemma (`turn_le`): two cells of a region whose values are 1, 2 or 3
+  apart are where touching cells would be, or one turn of `(2, -1)` away. Also: a region whose
+  lowest value is `0` has its values below `3 m` (`lt_three_mul`).
+- `HexOneTwoWords`: the cells and rows a word describes.
+- `HexOneTwoMachine`: the moves of the numbered machine, stated for the proof and checked by the
+  kernel.
+- `HexOneTwoTrack`: the machine accepts exactly the words whose cells are connected
+  (`accepts_iff_good`).
+- `HexOneTwoRegions`: a region gives a word and the word gives it back; translates give the same
+  word.
 -/
 
 @[expose] public section
