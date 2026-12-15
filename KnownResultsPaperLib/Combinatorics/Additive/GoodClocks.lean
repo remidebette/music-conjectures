@@ -50,7 +50,7 @@ rhythm or the pattern of entries is a shorter canon repeated.
   - Amiot 2016, Thm 3.28 p. 67 (`ZMod.vadd_finset_eq_self_iff_dft` in `KnownResults`) and
     PaperLib's bridge from the Fourier transform to cyclotomic factors
     (`ZMod.dft_setRealWeight_eq_zero_iff_cyclotomic_dvd`).
-  PaperLib is AI-written and agent-reviewed only: the statements used were read for this file.
+  PaperLib is AI-written and agent-reviewed only.
   The proof on paper is in `notes/known/tiling-canons.md` ("Pulse cycles of `p^k q` pulses").
 
 ## How the proof goes

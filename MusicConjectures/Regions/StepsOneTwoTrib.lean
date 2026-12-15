@@ -19,8 +19,7 @@ written with the tribonacci numbers `T` of PaperLib (`Nat.trib`: `0, 1, 1, 2, 4,
   `LinearRecurrence.nBonacciConstant 3`);
 * `tendsto_runCount_div_pow`: more precisely, `runCount n / β ^ n` tends to a nonzero limit.
 
-PaperLib (google-deepmind/formal-papers, release v4.36.0) is AI-written and only agent-reviewed;
-the statements used here were read before use:
+PaperLib (google-deepmind/formal-papers, release v4.36.0) is AI-written and only agent-reviewed. It gives:
 
 * `Nat.trib`, `Nat.trib_add_three` (`PaperLib/Data/Nat/Tribonacci.lean`);
 * `LinearRecurrence.nBonacci`, `nBonacci_add`, `nBonacci_lt`, `nBonacci_pred`, `nBonacci_self`,

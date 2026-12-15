@@ -392,7 +392,7 @@ proofs are ours.
   PaperLib's `SimpleGraph.IsPathList`, and `backbiteAt_iff_posaRotateList` says a backbite is
   PaperLib's `posaRotateList` read from the other end; `IsHamPath.backbite` and
   `isHamPath_iff_walk` are now proved through PaperLib's lemmas (`isPathList_posaRotateList`,
-  `IsPathList.exists_walk`, `Walk.IsPath.isPathList_support`; statements read). Our own
+  `IsPathList.exists_walk`, `Walk.IsPath.isPathList_support`). Our own
   definitions stay, as the certificates compute with them.
 - **Our vertex-transitive conjecture refuted** (`BackbiteStuck.lean`,
   `not_vertexTransitiveConjecture`): see "Our conjecture is false" above.
@@ -415,7 +415,7 @@ proofs are ours.
 - **The move exists, the question does not.** PaperLib has Pósa's rotation on paths written as
   lists: `SimpleGraph.IsPathList` and `SimpleGraph.posaRotateList` (`L₁ ++ [x] ++ L₂.reverse`),
   with `isPathList_posaRotateList` (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`,
-  definitions and statements read, proofs not; AI-written, agent-reviewed). It is our `BackbiteAt`
+  AI-written, agent-reviewed). It is our `BackbiteAt`
   read from the other end. It is used there for longest paths and boosters. No file states which
   paths are linked by rotations: nothing named after backbites, reconfiguration of Hamiltonian
   paths or stuck rotations was found among the 1 910 files of its `SimpleGraph` folder (file
@@ -423,8 +423,7 @@ proofs are ours.
 - ~~**To do here**: restate `Backbite.lean` on `IsPathList` and `posaRotateList`~~: done
   as two bridges (`isHamPath_iff_isPathList`, `backbiteAt_iff_posaRotateList`); the
   theorems keep their statements.
-- ~~**To do here**: use PaperLib's `CayleyHamiltonian.lean`~~: done (statements read,
-  standard axioms only, `scripts/CheckAxioms.lean`). The triad graphs and `G20` are Mathlib's
+- ~~**To do here**: use PaperLib's `CayleyHamiltonian.lean`~~: done (standard axioms only, `scripts/CheckAxioms.lean`). The triad graphs and `G20` are Mathlib's
   Cayley graphs (`TriadCycles.triadIso`, `plrIso`: `DihedralGroup 12` by `sr 0`, `sr 4`,
   `sr 9`; `BackbiteStuck.G20Iso`: `S₃ × Multiplicative (ℤ/20)` by `(a, 0)`, `(b, 1)`,
   `(b⁻¹, −1)`); `vertexTransitive_G20` now comes from PaperLib's left translations

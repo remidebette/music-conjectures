@@ -7,8 +7,7 @@ public import PaperLib.Combinatorics.SimpleGraph.CayleyHamiltonian
 
 Mathlib's Cayley graphs (`SimpleGraph.mulCayley s`: `u` joined to `u * g` for `g ∈ s`) and
 Google DeepMind's PaperLib (formal-papers, v4.36.0,
-`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`; AI-written and only agent-reviewed,
-the statements used here read in this work, none depending on a `@[megatheorem]` axiom:
+`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`; AI-written and only agent-reviewed, none depending on a `@[megatheorem]` axiom:
 `scripts/CheckAxioms.lean`) give the symmetries and the connectedness of a graph once it is
 written as a Cayley graph:
 

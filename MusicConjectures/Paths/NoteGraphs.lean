@@ -28,7 +28,7 @@ a cycle or bipartite. Proved in Google DeepMind's PaperLib
 (formal-papers, v4.36.0, `PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`,
 `SimpleGraph.addCayley_isHamiltonian_of_connected`), with its connectedness criterion
 `SimpleGraph.connected_addCayley_iff_closure_eq_top`. PaperLib is AI-written and only
-agent-reviewed; the two statements were read in this work, and they use only the standard axioms
+agent-reviewed; the two statements use only the standard axioms
 (`#print axioms`, and `scripts/CheckAxioms.lean` over this module).
 
 Examples: the 12 notes by thirds (`thirds_isHamiltonian`, steps 3 and 4,
@@ -68,8 +68,7 @@ theorem connected_circulantGraph_iff (s : Set (ZMod n)) :
   rw [circulantGraph_eq_addCayley, connected_addCayley_iff_closure_eq_top]
 
 /-- **A note graph whose steps generate the note clock is Hamiltonian** (Marušič's theorem, from
-PaperLib's `SimpleGraph.addCayley_isHamiltonian_of_connected`; AI-written and agent-reviewed,
-statement read). -/
+PaperLib's `SimpleGraph.addCayley_isHamiltonian_of_connected`; AI-written and agent-reviewed). -/
 theorem circulantGraph_isHamiltonian (hn : 3 ≤ n) {s : Set (ZMod n)}
     (hs : AddSubgroup.closure s = ⊤) : (circulantGraph s).IsHamiltonian := by
   have hc := (connected_circulantGraph_iff s).mpr hs

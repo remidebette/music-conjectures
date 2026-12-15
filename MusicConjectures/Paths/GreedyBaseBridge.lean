@@ -10,7 +10,7 @@ public import PaperLib.Combinatorics.Polymatroid.Equiv
 ordering of the ground set as a list, over an ordered field. PaperLib has integer base
 polymatroids (`BasePolymatroid`, `PaperLib/Combinatorics/Polymatroid/BasePolymatroid.lean`) and
 Edmonds' greedy base for a linear order of the elements, `BasePolymatroid.greedyBase`
-(`PaperLib/Combinatorics/Polymatroid/Equiv.lean`; PaperLib is AI-written, statements read): `x`
+(`PaperLib/Combinatorics/Polymatroid/Equiv.lean`; PaperLib is AI-written): `x`
 gets `rk {y ∈ E | y ≤ x} − rk {y ∈ E | y < x}`. They agree: the greedy vertex of the ground set
 listed in increasing order, with the rank read in `ℚ`, is PaperLib's greedy base
 (`greedy_sort_eq_greedyBase`). So PaperLib's `isBase_greedyBase` and our `isBase_greedy` are the
