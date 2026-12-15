@@ -552,4 +552,156 @@ noncomputable def notesCoreEquiv (hβ : β = 2 + 3 * γ) (e : ℕ) :
 
 end NotesCore
 
+/-! ### From the power series back to polynomials
+
+`w = ((1 + X)^(3^a) − 1)/X` is a distinguished polynomial (monic, its other coefficients divisible
+by 3, since `(1 + X)^(3^a) ≡ 1 + X^(3^a) (mod 3)`), so `ℤ₃[X]/(w) = ℤ₃⟦X⟧/(w)`; there the
+factor `R` of Step 1 and the Eisenstein `Q` differ by a unit, so the ideals `(w, XR)` and
+`(w, XQ)` of `ℤ₃[X]` are equal. -/
+
+section Transfer
+
+theorem geomW_mul_X (N : ℕ) : geomW N * X = (1 + X) ^ N - 1 := by
+  have := geom_sum_mul (1 + X : ℤ_[3][X]) N
+  rwa [add_sub_cancel_left] at this
+
+theorem geomW_monic (N : ℕ) (hN : 1 ≤ N) : (geomW N).Monic := by
+  have h : ((1 + X : ℤ_[3][X]) ^ N - 1).Monic := by
+    refine Monic.sub_of_left ((show (1 + X : ℤ_[3][X]) = X + C 1 by simp [add_comm]) ▸
+      (monic_X_add_C 1).pow N) ?_
+    rw [degree_one, show (1 + X : ℤ_[3][X]) = X + C 1 by simp [add_comm], degree_pow,
+      degree_X_add_C, nsmul_one]
+    exact_mod_cast hN
+  rw [← geomW_mul_X] at h
+  rwa [Monic, leadingCoeff_mul_X] at h
+
+theorem geomW_map_toZMod (a : ℕ) :
+    (geomW (3 ^ a)).map PadicInt.toZMod = X ^ (3 ^ a - 1) := by
+  have h := congrArg (Polynomial.map PadicInt.toZMod) (geomW_mul_X (3 ^ a))
+  rw [Polynomial.map_mul, map_X, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_add,
+    Polynomial.map_one, add_pow_char_pow, one_pow,
+    add_sub_cancel_left, ← pow_sub_one_mul (by positivity : 3 ^ a ≠ 0)] at h
+  simp only [map_X] at h
+  exact mul_right_cancel₀ X_ne_zero h
+
+theorem geomW_isDistinguishedAt (a : ℕ) :
+    (geomW (3 ^ a)).IsDistinguishedAt (IsLocalRing.maximalIdeal ℤ_[3]) := by
+  have hmon := geomW_monic (3 ^ a) (Nat.one_le_pow _ _ (by norm_num))
+  have hdeg : (geomW (3 ^ a)).natDegree = 3 ^ a - 1 := by
+    rw [← hmon.natDegree_map PadicInt.toZMod, geomW_map_toZMod, natDegree_X_pow]
+  refine ⟨⟨fun {i} hi => ?_⟩, hmon⟩
+  rw [mem_maximalIdeal_iff_toZMod, ← coeff_map, geomW_map_toZMod, coeff_X_pow,
+    ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
+
+/-- If a polynomial `p` is a polynomial `q` times a power series, then `p ∈ (w, q)` for a
+distinguished `w`. -/
+theorem mem_span_of_coe_eq_mul {w : ℤ_[3][X]}
+    (hw : w.IsDistinguishedAt (IsLocalRing.maximalIdeal ℤ_[3])) {p q : ℤ_[3][X]}
+    {u : PowerSeries ℤ_[3]} (h : (p : PowerSeries ℤ_[3]) = q * u) :
+    p ∈ Ideal.span {w, q} := by
+  set e := hw.algEquivQuotient
+  have he (r : ℤ_[3][X]) : e (Ideal.Quotient.mk _ r) = Ideal.Quotient.mk _ (r : PowerSeries ℤ_[3]) :=
+    rfl
+  obtain ⟨V, hV⟩ := Ideal.Quotient.mk_surjective (e.symm (Ideal.Quotient.mk _ u))
+  have hpq : Ideal.Quotient.mk (Ideal.span {w}) p = Ideal.Quotient.mk _ (q * V) := by
+    apply e.injective
+    rw [he p, show Ideal.Quotient.mk (Ideal.span {w}) (q * V) =
+      Ideal.Quotient.mk (Ideal.span {w}) q * Ideal.Quotient.mk _ V from map_mul _ _ _, map_mul e,
+      he q, hV, AlgEquiv.apply_symm_apply, ← map_mul, ← h]
+  obtain ⟨k, hk⟩ := Ideal.mem_span_singleton'.mp (Ideal.Quotient.eq.mp hpq)
+  exact Ideal.mem_span_pair.mpr ⟨k, V, by linear_combination hk⟩
+
+/-- The ideals `(w, p)` and `(w, q)` agree when `p` and `q` differ by a unit power series. -/
+theorem span_pair_eq_of_coe_eq_mul {w : ℤ_[3][X]}
+    (hw : w.IsDistinguishedAt (IsLocalRing.maximalIdeal ℤ_[3])) {p q : ℤ_[3][X]}
+    {u : PowerSeries ℤ_[3]} (hu : IsUnit u) (h : (p : PowerSeries ℤ_[3]) = q * u) :
+    Ideal.span {w, p} = Ideal.span {w, q} := by
+  obtain ⟨v, rfl⟩ := hu
+  apply le_antisymm
+  · rw [Ideal.span_le]
+    rintro x (rfl | rfl)
+    · exact Ideal.subset_span (Set.mem_insert _ _)
+    · exact mem_span_of_coe_eq_mul hw h
+  · rw [Ideal.span_le]
+    rintro x (rfl | rfl)
+    · exact Ideal.subset_span (Set.mem_insert _ _)
+    · exact mem_span_of_coe_eq_mul hw (u := ↑v⁻¹) (by rw [h, mul_assoc, Units.mul_inv, mul_one])
+
+end Transfer
+
+/-! ### Splitting off the free part
+
+`R[X]/(Xp, Xq) ≅ R × R[X]/(p, q)` as groups, by `f ↦ (f(0), f/X)`: the exact sequence
+`0 → R[X]/(p, q) → R[X]/(Xp, Xq) → R[X]/(X) = R → 0` of Step 3, split by the constants. -/
+
+section SplitX
+
+variable {R : Type*} [CommRing R] [Nontrivial R]
+
+/-- `f ↦ (f(0), (f − f(0))/X mod (p, q))`. -/
+noncomputable def splitX (p q : R[X]) : R[X] →+ R × (R[X] ⧸ (Ideal.span {p, q}).toAddSubgroup) where
+  toFun f := (f.coeff 0, QuotientAddGroup.mk (f /ₘ X))
+  map_zero' := by simp
+  map_add' f g := by simp [add_divByMonic]
+
+theorem splitX_surjective (p q : R[X]) : Function.Surjective (splitX p q) := by
+  rintro ⟨r, x⟩
+  obtain ⟨g, rfl⟩ := QuotientAddGroup.mk_surjective x
+  refine ⟨C r + X * g, ?_⟩
+  have : (C r + X * g) /ₘ X = g := by
+    rw [add_divByMonic, divByMonic_eq_zero_iff monic_X |>.mpr (by
+      exact lt_of_le_of_lt degree_C_le (by rw [degree_X]; exact WithBot.coe_lt_coe.mpr one_pos)),
+      zero_add, mul_divByMonic_cancel_left _ monic_X]
+  simp [splitX, this]
+
+omit [Nontrivial R] in
+theorem splitX_ker (p q : R[X]) :
+    (splitX p q).ker = (Ideal.span {X * p, X * q}).toAddSubgroup := by
+  ext f
+  rw [AddMonoidHom.mem_ker, Submodule.mem_toAddSubgroup]
+  have hf : f = C (f.coeff 0) + X * (f /ₘ X) := by
+    conv_lhs => rw [← modByMonic_add_div f X, modByMonic_X, ← coeff_zero_eq_eval_zero]
+  simp only [splitX, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Prod.mk_eq_zero,
+    QuotientAddGroup.eq_zero_iff, Submodule.mem_toAddSubgroup]
+  constructor
+  · rintro ⟨h0, h1⟩
+    obtain ⟨a, b, hab⟩ := Ideal.mem_span_pair.mp h1
+    rw [hf, h0, map_zero, zero_add, ← hab]
+    exact Ideal.mem_span_pair.mpr ⟨a, b, by ring⟩
+  · intro h
+    obtain ⟨a, b, hab⟩ := Ideal.mem_span_pair.mp h
+    have hg : f /ₘ X = a * p + b * q := by
+      rw [← hab, show a * (X * p) + b * (X * q) = X * (a * p + b * q) by ring,
+        mul_divByMonic_cancel_left _ monic_X]
+    refine ⟨?_, hg ▸ Ideal.mem_span_pair.mpr ⟨a, b, rfl⟩⟩
+    rw [← hab]; simp [mul_coeff_zero]
+
+/-- **The free part splits off**: `R[X]/(Xp, Xq) ≃+ R × R[X]/(p, q)`. -/
+noncomputable def splitXEquiv (p q : R[X]) :
+    (R[X] ⧸ (Ideal.span {X * p, X * q}).toAddSubgroup) ≃+
+      R × (R[X] ⧸ (Ideal.span {p, q}).toAddSubgroup) :=
+  (QuotientAddGroup.quotientAddEquivOfEq (splitX_ker p q).symm).trans
+    (QuotientAddGroup.quotientKerEquivOfSurjective _ (splitX_surjective p q))
+
+end SplitX
+
+/-- **The notes on `3^(e+1)` notes, over `ℤ₃`**: for the integer polynomial `R` of Step 1,
+`ℤ₃[X]/(Xw, X²R)`, which is the cokernel of the note graph's Laplacian over `ℤ₃` written in
+`X = y − 1`, is `ℤ₃ × Z/3^e × Z/3^(e+2) × Z/3^(e+1)`. -/
+theorem nonempty_notesThreeAdicEquiv (R : ℤ[X]) (h0 : R.coeff 0 ≡ 6 [ZMOD 9])
+    (h1 : 3 ∣ R.coeff 1) (h2 : R.coeff 2 ≡ 1 [ZMOD 3]) (e : ℕ) :
+    Nonempty ((ℤ_[3][X] ⧸ (Ideal.span {X * geomW (3 ^ (e + 1)),
+        X * (X * R.map (Int.castRingHom ℤ_[3]))}).toAddSubgroup) ≃+
+      ℤ_[3] × ZMod (3 ^ e) × ZMod (3 ^ (e + 2)) × ZMod (3 ^ (e + 1))) := by
+  obtain ⟨α, β, γ, u, hu, hβ, hR⟩ := exists_eisenstein_factor R h0 h1 h2
+  have hspan : Ideal.span {geomW (3 ^ (e + 1)), X * R.map (Int.castRingHom ℤ_[3])} =
+      Ideal.span {X * eisQ α β, geomW (3 ^ (e + 1))} := by
+    rw [Set.pair_comm (X * eisQ α β)]
+    refine span_pair_eq_of_coe_eq_mul (geomW_isDistinguishedAt _) hu ?_
+    rw [Polynomial.coe_mul, Polynomial.coe_mul, Polynomial.coe_X, hR, mul_assoc]
+    rfl
+  exact ⟨(splitXEquiv _ _).trans (AddEquiv.prodCongr (AddEquiv.refl _)
+    ((QuotientAddGroup.quotientAddEquivOfEq (congrArg Submodule.toAddSubgroup hspan)).trans
+      (notesCoreEquiv hβ e)))⟩
+
 end Sandpile

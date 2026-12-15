@@ -114,7 +114,7 @@ group is Z/5 × Z/5 × Z/35 × Z/420 and whose order 367 500 does not divide 156
 that is not the base of a voltage cover giving our graph, because the lifts would join a minor
 triad to two major triads a step `t` away on either side.
 
-*(pattern 2 is now proved, and pattern 3 for most note clocks; and the triad graph is a
+*(pattern 2 is now proved, and pattern 3 for every note clock (`oneFactorTripled`); and the triad graph is a
 double cover of another graph: see "The factor three" below.)*
 
 Patterns 2 and 3 have no proof. For a general `k`-regular bipartite graph (random examples in
@@ -204,8 +204,18 @@ Found by a web search for this problem:
   <https://arxiv.org/abs/2601.12899> (2026): Chebyshev closed forms for the trees
   of bicirculants, which our triad graphs are. To compare with pattern 1.
 * M. Vetluzhskikh, D. Zakharov, *Critical groups in harmonic abelian quotients*,
-  <https://arxiv.org/abs/2409.04629>, Thm 1.1: an order formula for abelian covers, no
-  invariant factors.
+  <https://arxiv.org/abs/2409.04629>, Thm 1.1 p. 2 (= Thm 5.3 p. 21) and Thm 5.2 p. 21: order
+  formulas for abelian covers, no Smith normal form.
+* D. B. Glass, C. Merino, *Critical groups of graphs with dihedral actions*,
+  <https://arxiv.org/abs/1304.6011>: Thm 1.3 pp. 2–3 (for odd `n`, a harmonic action of the
+  dihedral group `D_n` whose orbits have `n` or `2n` points and whose quotient is a tree: the
+  critical groups of the quotients by the reflection `σ₁`, by `σ₂` and by the rotation `σ₁σ₂`
+  together embed in that of the graph, with cokernel `Z/n`), Thm 5.4 p. 13 (cokernel `Z/n`, or
+  `Z/n ⊕ (Z/2)^(s−1)`). They note (p. 2) that these decompositions need not split, so at the
+  primes dividing `n` they bound the group only up to extension; their examples (§6) contain no
+  Haar graph, ladder or prism. Whether the dihedral action on our triads meets their hypotheses
+  (its reflections flip edges) was not checked. Either way it gives no 3-part, and no comparison
+  with the note graph.
 * No paper at all connects chip-firing or sandpile groups with music theory; the search for
   Tonnetz, neo-Riemannian and pitch-class terms beside sandpile, critical group and chip-firing
   found nothing. The nearest is J. R. Boland, L. P. Hughston, *Configurations, tessellations and
@@ -273,10 +283,15 @@ invariant-factor relation between a bipartite graph and its two-move graph.
   and connectedness `det_submatrix_ne_lapNote_ne_zero`), pattern 2 proved (`sameAwayFromThree`),
   §2 of pattern 3 proved (`exists_inj_index_of_corank_one`, `corank_one_of_mul_eq_shift_sub_one`)
   giving `OneFactorTripled` for the 12-note Tonnetz (`oneFactorTripled_twelve`), and general
-  `OneFactorTripled` stated.
+  `OneFactorTripled` stated (proved in `SandpileGeneral.lean`).
 * [`MusicConjectures/Chords/SandpileThreePart.lean`](../../MusicConjectures/Chords/SandpileThreePart.lean)
   and [`SandpileUlm.lean`](../../MusicConjectures/Chords/SandpileUlm.lean): Step 1 of Theorem H,
   the one-box embedding, and `OneFactorTripled` from the counts of elements killed by `3^j`.
+* `SandpileCirculant.lean`, `SandpileThreeAdic.lean`, `SandpileNoteCount.lean`,
+  `SandpileTriadThreeAdic.lean`, `SandpileTriadCount.lean`, `SandpileReduction.lean` and
+  [`SandpileGeneral.lean`](../../MusicConjectures/Chords/SandpileGeneral.lean): Theorem H and
+  the reduction of §3, ending in **`oneFactorTripled`**: pattern 3 on every note clock
+  ([`sandpile-conjecture-h.md`](sandpile-conjecture-h.md), "Lean").
 * [`scripts/sandpile.py`](../../scripts/sandpile.py): the tables and the survey above.
 * [`notes/music-anchors/sandpile-tonnetz.md`](../music-anchors/sandpile-tonnetz.md): what this
   means musically and what Hearsight could show.
@@ -315,8 +330,8 @@ Status in one line each (details below; "ours" means no source was found for it)
   brings it to the note clock of `3^a` notes, where §2 settles the shapes of corank one modulo
   three and Theorem H ([`sandpile-conjecture-h.md`](sandpile-conjecture-h.md); it was Conjecture
   H, and is now a theorem) the rest. In Lean: §2 for every shape of corank one
-  (`oneFactorTripled_of_gcd_eq`), Step 1 of Theorem H and its group-theoretic end
-  (`SandpileThreePart.lean`, `SandpileUlm.lean`); `OneFactorTripled` in general is stated.
+  (`oneFactorTripled_of_gcd_eq`), and **`OneFactorTripled` for every note clock and every
+  connected shape** (`oneFactorTripled`, `SandpileGeneral.lean`).
 * **Scope**: pattern 3 is *not* a fact about cubic bipartite graphs, nor about bipartite double
   covers: it fails for the smallest cubic bipartite graph that is not vertex-transitive. It holds
   in every cubic Cayley graph by three involutions we tried. With five moves in place of three
@@ -479,9 +494,29 @@ what makes it work. (Musically: `X` is the Tonnetz folded along a mirror; see th
 **Conjecture C** (ours, the natural scope): for a connected bipartite cubic Cayley graph `G` of
 a finite group by three involutions (the even subgroup has index two), `K(H)` is isomorphic to a
 subgroup of index three of `K(G)`, `H` the two-move graph on the even subgroup. The triad graphs
-are the case of the dihedral groups (Alspach and Zhang, as above). §3 and §4 prove it for the
-generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic of order at most
-`3^5` (with the finite check) or `9` (on paper).
+are the case of the dihedral groups (Alspach and Zhang, as above): there it is proved in Lean
+(`oneFactorTripled`). §3, §4 and Theorem H prove it on paper for the generalized dihedral groups
+of abelian groups whose Sylow 3-subgroup is cyclic. Open: abelian groups whose Sylow 3-subgroup
+is not cyclic, and groups that are not generalized dihedral.
+
+**Conjecture H₂** (ours; computed, not proved). Let `P` be an abelian 3-group of rank two and
+order `3^m`, and `0, g, h` offsets with `g, h` generating `P`. Then the 3-part of the triads'
+group (the Haar graph of `P`) has type `(m + 1, m, m, m − 1, m − 1)` followed by a list of smaller
+parts in which each value occurs a multiple of six times, and the 3-part of the notes' group (the
+two-move graph) has the same list after `(m + 1, m, m − 1, m − 1, m − 1)`: one box less, in the
+third row. So pattern 3, and Conjecture C, would hold for these groups too.
+`python scripts/sandpile.py --abelian` (exact 3-adic Smith normal forms) agrees on every
+generating pair of `Z/3 × Z/3` (24 pairs, no tail) and `Z/9 × Z/3` (216 pairs: 162 with no tail,
+54 with six 1's), and on the pairs it lists for `Z/27 × Z/3` (no tail, or six 2's) and
+`Z/9 × Z/9` (six 2's and six 1's). The rows show nothing about larger groups. There is no case
+of rank three: `g` and `h` generate the group, so its Sylow 3-subgroup has rank at most two, and
+for abelian groups Conjecture C is exactly Theorem H (cyclic 3-part, proved) together with H₂
+(rank two).
+The proof of Theorem H does not apply: its local ring becomes `ℤ₃[[z₁, z₂]]`, with two
+variables, and the modules are no longer of finite rank over `ℤ₃` before the relations of the
+group are imposed. What does carry over: modulo 3, `b = 1 + g + h ≡ z₁ + z₂` (with `g = 1 + z₁`,
+`h = 1 + z₂` in the group ring) is a regular parameter, and the reduction (R1)–(R3) of §3 to the
+Sylow 3-subgroup is written (on paper) for every finite abelian group.
 
 ### 7. The literature
 
@@ -505,11 +540,17 @@ generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic o
   for odd `n` (`3^d` the 3-part of `n`), answering Machacek's Conjecture 17. For odd `n`, `M(n)`
   is the triad graph of `n` notes with offsets `0, 1, −1` (§4 above): a published triad group,
   for a shape with a repeated step (steps `1, 1, 2`), so outside our survey of proper shapes.
+  The method of Thm 1 applies to the note graph, the circulant with steps `±t`, `±t'`,
+  `±(t − t')`, but no 3-part is stated for it.
 * Mednykh–Mednykh, Russian Math. Surveys 78(3) (2023): §3 p. 511 (Haar graphs are among the
   cyclic coverings their method treats), §11 as above, and Example 11.3 p. 538 (the Möbius
   ladder again). No other Haar graph's Jacobian is computed there.
-* A. Dartois, F. Fiorenzi, P. Francini, European J. Combin. 24 (2003) 815–824: the Smith normal
-  form of the prism `C_n × K_2` for every `n` (§3, pp. 818–821), never cyclic (p. 823); for
+* A. Dartois, F. Fiorenzi, P. Francini, European J. Combin. 24 (2003) 815–824: Thm 2.2 p. 817,
+  and the Smith normal
+  form of the prism `C_n × K_2` for every `n` (§3, pp. 818–821), never cyclic (p. 823). Their
+  remark p. 823 that the group depends strongly on the Cayley presentation is a useful
+  contrast: the prism is `D_n` by a rotation and a reflection, our triads `D_n` by three
+  reflections; for
   `n = 2·3^t`, `Z/3^t ⊕ Z/k ⊕ Z/12k` with `k = k_{3^t}` (§4.2, p. 822). For even `n` the prism is
   the triad graph with offsets `0, 1, −1` (major triad `g` ↦ the vertex `(g, g mod 2)`, minor
   triad `h` ↦ `(h, 1 − h mod 2)`). Their proof goes through the planar dual (Cori and Rossin,
@@ -552,10 +593,13 @@ generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic o
   spanning trees as `X`; it is 3-edge-connected by their Thm 2.7 p. 6 (Mader, Watkins: a
   vertex-transitive graph has edge-connectivity equal to its degree). Nothing there on
   invariant factors or `p`-parts: it does not touch pattern 3.
-* **Further leads**: arXiv
-  [2409.02654](https://arxiv.org/abs/2409.02654) and M. Vetluzhskikh, D. Zakharov, arXiv
-  [2409.04629](https://arxiv.org/abs/2409.04629) (critical groups of abelian quotients); nothing
-  here leans on them.
+* **Further leads**: arXiv [2409.02654](https://arxiv.org/abs/2409.02654); M. Vetluzhskikh,
+  D. Zakharov, arXiv [2409.04629](https://arxiv.org/abs/2409.04629) (orders only, see the
+  Bibliography) and D. B. Glass, C. Merino, arXiv [1304.6011](https://arxiv.org/abs/1304.6011)
+  (dihedral actions, up to extension, see the Bibliography); nothing here leans on them.
+* **In sum**: in the sources above, nothing gives the 3-parts of these groups or the index-3
+  comparison of pattern 3, and nothing compares a bipartite graph with its halved (distance-two)
+  graph; the nearest is the comparison of a graph with its line graph.
 
 ### 8. Lean: what exists, what was added
 
@@ -581,14 +625,16 @@ evaluated at the unit step (Mathlib's `Polynomial.aeval`, `span_gcd`, `Ideal.mem
 `OneFactorTripled` in general stated. Added for Theorem H: Step 1 as integer-polynomial
 congruences and the one-box embedding (`SandpileThreePart.lean`), and the group-theoretic end,
 `OneFactorTripled` from the counts of elements killed by `3^j` through PaperLib's Ulm invariants
-(`SandpileUlm.lean`); the plan for the rest is in
-[`sandpile-conjecture-h.md`](sandpile-conjecture-h.md). Not attempted: the concrete twelve-note
+(`SandpileUlm.lean`); then Theorem H, the reduction of §3 and **`oneFactorTripled`**
+(`SandpileGeneral.lean` and the files listed in
+[`sandpile-conjecture-h.md`](sandpile-conjecture-h.md), "Lean"). Not attempted: the concrete twelve-note
 invariant factors by a Smith normal form certificate.
 
 ### 9. Next
 
-1. Lean: Theorem H on `3^a` notes (the counts over `(ℤ/3^j)[y]/(y^{3^a} − 1)`), then the
-   reduction (R1)–(R3) of §3, which together prove `OneFactorTripled` for every connected shape.
+1. Done in Lean: `oneFactorTripled`. Left: offering the general lemmas upstream
+   (`exists_box_of_injective`, the Chinese remainder split `index_sup_smulRange_mul`, the `2 × 2`
+   row-sum lemma `index_span_quad_eq_index_det`).
 2. Conjecture C beyond abelian groups, and abelian groups whose Sylow 3-subgroup is not cyclic.
 
 ## Library reuse check

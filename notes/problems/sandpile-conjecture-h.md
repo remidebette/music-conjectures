@@ -130,7 +130,8 @@ by (2). **The triads: `(a + 1, a, a)`.** ∎
 * **Pattern 3 for every note clock.** By §3 of the main note ((R1)–(R3)) the 3-parts of the two
   groups of `(n, t, f)` differ exactly as on the note clock of `3^a` notes, `3^a` the 3-part of
   `n`; the cases of order one at `y = 1` are §4 there, and the case of order two is Theorem H:
-  one box more for the triads. So `OneFactorTripled` holds for all `n` (on paper).
+  one box more for the triads. So `OneFactorTripled` holds for all `n`; in Lean this is
+  `Sandpile.oneFactorTripled` (below).
 * The same proof works word for word for the Haar graph of any finite abelian group whose Sylow
   3-subgroup is cyclic (§3 reduces to it), which settles Conjecture C of the main note for the
   generalized dihedral groups of those groups.
@@ -169,55 +170,36 @@ identity in `t = 3u + 1`, `t' = 3v + 2` (it is the Lean proof below).
   `sameAwayFromThree` for the other primes. This is lemma 2 of the list below, done; what remains
   is to compute the two counts.
 
-**The route for the rest.** Two routes, which share everything after the choice of the base ring.
+**Done, the rest: `Sandpile.oneFactorTripled`** (every note clock, every connected shape; only
+`propext`, `Classical.choice` and `Quot.sound`). The route taken was the finite ring one, with
+`ZMod (3^j)` for every `j` in place of a fixed `ZMod (3^m)`, and the 3-adic ring only where the
+Weierstrass factor `Q` is needed. Files in `MusicConjectures/Chords/`:
 
-* *3-adic*: Mathlib has the base: `PadicInt` is `IsAdicComplete` for its maximal ideal, and
-  `PowerSeries.exists_isWeierstrassFactorization` with `IsDistinguishedAt.algEquivQuotient`
-  (`A⟦X⟧/(g) ≃ A[X]/(g)`) give `Λ = ℤ₃[z]/((1 + z)^N − 1)` and `R = unit · Q`. Missing: that
-  `ℤ₃[z]/(Q)` is a discrete valuation ring with uniformizer `π` for an Eisenstein `Q` (Mathlib has
-  `IsEisensteinAt.irreducible` and integrality statements for number fields, not this), and the
-  passage from the integer Laplacians to modules over `ℤ₃[y]/(y^N − 1)`.
-* *Finite ring* (preferred): replace `ℤ₃` by `ZMod (3^m)` with `m ≥ 2a + 3`. For a finite abelian
-  group the 3-part is `G ⊗ ZMod (3^m)` once `3^m` kills it, and the cokernel commutes with `⊗`,
-  so everything happens in the finite local ring `R_m = (ZMod 3^m)[y]/(y^N − 1)`. Mathlib's
-  Weierstrass theorem applies there too (an Artinian local ring is `IsAdicComplete` for its
-  maximal ideal, `RingTheory/AdicCompletion/Noetherian.lean`), and `O` becomes the finite chain
-  ring `O_m = (ZMod 3^m)[z]/(Q) = O/π^(2m)`, whose ideals are the `(π^k)`: an elementary fact
-  (`3 = π² · unit`, `π` nilpotent) that replaces the discrete valuation ring. Valuations become
-  "largest `k` with `x ∈ (π^k)`", which is all Steps 2 to 4 use.
+* `SandpileCirculant.lean`: circulant matrices as polynomials modulo `yⁿ − 1`
+  (`IsCircSymbol`), and the notes' cokernel as `ℤ[z]/(z w, z² R)` (`intCokernelLapNoteEquiv`,
+  `z = y − 1`, `w = ((1 + z)ⁿ − 1)/z`).
+* `SandpileThreeAdic.lean`: the notes over `ℤ₃` (Steps 2 and 3): `nonempty_notesThreeAdicEquiv`.
+* `SandpileNoteCount.lean`: the count for the notes. For a group `G`, the index of `3^j G`
+  counts the elements killed by `3^j` when `G` is finite, and it can be read on any presentation
+  reduced modulo `3^j`: so the integer side (`card_torsionBy_lapNote_mul_eq`, any note clock) and
+  the 3-adic side (`card_quotient_notes_three_pow`, on `3^a` notes) meet in `(ZMod 3^j)[z]`.
+* `SandpileTriadThreeAdic.lean`, `SandpileTriadCount.lean`: the same for the triads, over pairs
+  of polynomials. The 3-adic side (Step 4) is the factorization `G · L = diag(z², Q) · K` with
+  `G`, `K` invertible modulo `z w` (`triadThreeAdicEquiv`); the counts are
+  `card_torsionBy_lapTriad_three_pow`, and `oneFactorTripled_three_pow` is Theorem H on `3^a`
+  notes.
+* `SandpileReduction.lean`: (R1) `one_mem_span_rowSum`; (R2) `index_sup_smulRange_mul`, the
+  Chinese remainder theorem for quotients of a module; (R3) `index_span_quad_eq_index_det`; the
+  reduction itself, `counts_mul_of_counts`: on `N n'` notes, `3 ∤ n'`, the two groups differ at 3
+  as on `N` notes. `exists_injective_index_three` turns "one box moved" into the embedding.
+* `SandpileGeneral.lean`: a subgroup of index `p` of a finite abelian group moves one box
+  (`exists_box_of_injective`, by comparing `G[p^j]` with `G[p^j] ∩ H`); the cases of order one
+  and `3 ∤ n` through §2 on `3^a` notes (`X_sub_one_mem_span_three_pow`); a translation of the
+  shape (`tripled_add`); and `oneFactorTripled`.
 
-Lemmas, in order, with a rough size (lines of Lean):
-
-1. *Cokernels over the group ring* (~250). `Matrix.intCokernel (lapNote c) ⊗ ZMod (3^m)` is
-   `R_m / (9 − b b*)` and that of `lapTriad 3 (biadj c)` is `R_m² / L_G`, through the circulant
-   `shift` matrices of `Sandpile.lean`; and the 3-part of `intCriticalGroup` is the torsion of the
-   cokernel tensored with `ZMod (3^m)` minus one free summand. Reuses PaperLib's
-   `exists_smith_intCokernel_and_criticalGroup` to pass between the two.
-2. *Types from torsion counts* (~150): two finite abelian `p`-groups with the same
-   `Nat.card (torsionBy · (p^j))` for all `j` are isomorphic (from Mathlib's
-   `equiv_directSum_zmod_of_finite`); not found in Mathlib or PaperLib. With
-   `Sandpile.sameAwayFromThree` it turns the computed 3-parts and L1 into `OneFactorTripled`.
-3. *The factor `Q`* (~150): from `symbol_eq_X_sq_mul`, Mathlib's Weierstrass factorization over
-   `ZMod (3^m)`, and `Q = z² + αz + β` with `3 ∣ α`, `β ≡ 6 (mod 9)` (the constant terms, as in Step 1).
-4. *The chain ring `O_m`* (~200): `π² = −6 · unit`, ideals `(π^k)`, `|O_m/π^k| = 3^k`,
-   `O_m/π^(2a) ≅ (a, a)` and `O_m/π^(2a+1) ≅ (a + 1, a)` as groups.
-5. *Step 2* (~120): `(1 + π)^(3^a) − 1 ∈ 2·3^(a−1) π³ + (π^(2a+2))` by induction, and the
-   residue of `3^a / w(π)`.
-6. *The two lattices* (~250): `ℤ₃[z]/(zQ) ↪ ℤ₃ × O` with image of index 3 (Step 3), and the
-   triads' module `M` equal to `ℤ₃[z]/(z²) × O` (Step 4, by its chain of generators), both
-   over `ZMod (3^m)`.
-7. *Steps 3 and 4* (~300): the chain `wA ⊂ wB ⊂ A ⊂ B`, the dichotomy (one-box lemma in the
-   form of lemma 2: torsion counts), and `3^a` not killing `T`; then the triads' quotient.
-8. *§3 reduction for `n = 3^a n'`, `3 ∤ n'`* (~250), by (R1)–(R3) of the main note, with no
-   characters: (R1) `(U − 1)²` and `(V − 1)²` lie in `(3, b, b*)`, so a power of `y − 1` does;
-   (R2) `y^{3^a} − 1` and `Φ = (yⁿ − 1)/(y^{3^a} − 1)` are comaximal over `ZMod (3^m)`, and the
-   Chinese remainder theorem splits `R_m`; (R3) on the `Φ` factor `(b, b*)` is the unit ideal,
-   and a `2 × 2` matrix whose row sum is unimodular has the cokernel of its determinant, so the
-   two cokernels agree there. The cases of order one at `y = 1` (`3 ∤ n`, `2t ≢ f`) need the
-   corank-one theorem already proved, `exists_inj_index_of_corank_one`, applied to the factor of
-   `3^a` notes.
-
-About 1700 lines in all, of which lemmas 2, 4 and 8 are general and would be offered upstream.
+The Lean proof differs from the plan above in two places: the triads' module is not shown equal
+to `ℤ₃[z]/(z²) × O` by generators but through the factorization above, and lemma 2 of the plan
+was not needed in general (the Ulm invariants of PaperLib do it). About 3000 lines in all.
 
 ## Sources
 
@@ -229,6 +211,13 @@ About 1700 lines in all, of which lemmas 2, 4 and 8 are general and would be off
   [math.ucla.edu/~sharifi/notes/iwasawa.html](https://www.math.ucla.edu/~sharifi/notes/iwasawa.html):
   Thm 2.2.3 p. 44 (Weierstrass preparation in `O[[T]]`, `O` a complete noetherian local ring) and
   Cor. 2.2.6.
+* I. G. Macdonald, *Symmetric Functions and Hall Polynomials*, 2nd ed., Oxford (1995), Ch. II,
+  (3.1) p. 186 (the type of a subgroup and that of its quotient both fit inside the type of the
+  group), with §1 p. 181 for the quotient's type and the order count (1.4): a quotient of order
+  `p` moves one box. `exists_box_of_injective` proves this case directly.
+* D. B. Glass, C. Merino, *Critical groups of graphs with dihedral actions*, arXiv 1304.6011:
+  Thm 1.3 pp. 2–3 and Thm 5.4 p. 13 (embeddings with cokernel `Z/n`, up to extension at the
+  primes dividing `n`); no 3-part, and no comparison with the note graph.
 * J. S. Milne, *Algebraic Number Theory*, course notes v3.08 (2020),
   [jmilne.org/math/CourseNotes/ant.html](https://www.jmilne.org/math/CourseNotes/ant.html):
   Prop. 7.55 p. 129 (a root of an Eisenstein polynomial is a uniformizer of a totally ramified
