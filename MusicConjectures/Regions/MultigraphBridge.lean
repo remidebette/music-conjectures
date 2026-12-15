@@ -32,7 +32,7 @@ only point there: edges connecting a part `A` are at least `|A| − 1` (`card_le
 connecting all vertices hold a spanning tree (`exists_isSTree`), and a leaf exchange keeps a
 spanning tree (`IsSTree.leafEx`).
 
-Libraries used, statements read: Mathlib's `Graph` (`Graph.restrict`, `Graph.induce`,
+Libraries used: Mathlib's `Graph` (`Graph.restrict`, `Graph.induce`,
 `Graph.deleteVerts`, `Graph.edgeCut`); Tau Ceti's connectivity
 (`TauCeti/Combinatorics/Graph/Connectivity/Component.lean`: `Graph.Connected`,
 `Graph.connected_iff_forall_reachable`, `Graph.componentCount_eq_one_iff`;

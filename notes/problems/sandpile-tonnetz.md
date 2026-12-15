@@ -114,7 +114,7 @@ group is Z/5 × Z/5 × Z/35 × Z/420 and whose order 367 500 does not divide 156
 that is not the base of a voltage cover giving our graph, because the lifts would join a minor
 triad to two major triads a step `t` away on either side.
 
-*(pattern 2 is now proved, and pattern 3 for most note clocks; and the triad graph is a
+*(pattern 2 is now proved, and pattern 3 for every note clock (`oneFactorTripled`); and the triad graph is a
 double cover of another graph: see "The factor three" below.)*
 
 Patterns 2 and 3 have no proof. For a general `k`-regular bipartite graph (random examples in
@@ -204,8 +204,18 @@ Found by a web search for this problem:
   <https://arxiv.org/abs/2601.12899> (2026): Chebyshev closed forms for the trees
   of bicirculants, which our triad graphs are. To compare with pattern 1.
 * M. Vetluzhskikh, D. Zakharov, *Critical groups in harmonic abelian quotients*,
-  <https://arxiv.org/abs/2409.04629>, Thm 1.1: an order formula for abelian covers, no
-  invariant factors.
+  <https://arxiv.org/abs/2409.04629>, Thm 1.1 p. 2 (= Thm 5.3 p. 21) and Thm 5.2 p. 21: order
+  formulas for abelian covers, no Smith normal form.
+* D. B. Glass, C. Merino, *Critical groups of graphs with dihedral actions*,
+  <https://arxiv.org/abs/1304.6011>: Thm 1.3 pp. 2–3 (for odd `n`, a harmonic action of the
+  dihedral group `D_n` whose orbits have `n` or `2n` points and whose quotient is a tree: the
+  critical groups of the quotients by the reflection `σ₁`, by `σ₂` and by the rotation `σ₁σ₂`
+  together embed in that of the graph, with cokernel `Z/n`), Thm 5.4 p. 13 (cokernel `Z/n`, or
+  `Z/n ⊕ (Z/2)^(s−1)`). They note (p. 2) that these decompositions need not split, so at the
+  primes dividing `n` they bound the group only up to extension; their examples (§6) contain no
+  Haar graph, ladder or prism. Whether the dihedral action on our triads meets their hypotheses
+  (its reflections flip edges) was not checked. Either way it gives no 3-part, and no comparison
+  with the note graph.
 * No paper at all connects chip-firing or sandpile groups with music theory; the search for
   Tonnetz, neo-Riemannian and pitch-class terms beside sandpile, critical group and chip-firing
   found nothing. The nearest is J. R. Boland, L. P. Hughston, *Configurations, tessellations and
@@ -231,7 +241,7 @@ valuations of eigenvalues against invariant factors) for the note graphs.
   splitting in
   [`PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/LinearAlgebra/Matrix/CofactorCriticalGroup.lean)
   (`exists_smith_intCokernel_and_criticalGroup`, `intCriticalGroupEquivIntCokernelSubmatrixNe`).
-  Statements read; the proofs are AI-written and agent-reviewed only.
+  The proofs are AI-written and agent-reviewed.
 * **Mathlib** has the Laplacian
   ([`Mathlib/Combinatorics/SimpleGraph/LapMatrix.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/SimpleGraph/LapMatrix.lean))
   and an abstract Smith normal form over a PID for modules
@@ -268,8 +278,20 @@ invariant-factor relation between a bipartite graph and its two-move graph.
 
 * [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean): the block identity
   `lapTriad_mul`, the note clock's shift matrices, `biadj_transpose_mul`, `biadj_mul_eq` and `biadj_mul_add_lapNote` (the
-  projection of the triad graph is the note graph), pattern 1 stated (`ThreeTimes`), pattern 2
-  proved (`sameAwayFromThree`) and pattern 3 stated (`OneFactorTripled`).
+  projection of the triad graph is the note graph), pattern 1 proved (`ThreeTimes`, theorem
+  `threeTimes`, via Schur complement `det_submatrix_ne_lapTriad`, `natCard_intCriticalGroup_lapTriad`,
+  and connectedness `det_submatrix_ne_lapNote_ne_zero`), pattern 2 proved (`sameAwayFromThree`),
+  §2 of pattern 3 proved (`exists_inj_index_of_corank_one`, `corank_one_of_mul_eq_shift_sub_one`)
+  giving `OneFactorTripled` for the 12-note Tonnetz (`oneFactorTripled_twelve`), and general
+  `OneFactorTripled` stated (proved in `SandpileGeneral.lean`).
+* [`MusicConjectures/Chords/SandpileThreePart.lean`](../../MusicConjectures/Chords/SandpileThreePart.lean)
+  and [`SandpileUlm.lean`](../../MusicConjectures/Chords/SandpileUlm.lean): Step 1 of Theorem H,
+  the one-box embedding, and `OneFactorTripled` from the counts of elements killed by `3^j`.
+* `SandpileCirculant.lean`, `SandpileThreeAdic.lean`, `SandpileNoteCount.lean`,
+  `SandpileTriadThreeAdic.lean`, `SandpileTriadCount.lean`, `SandpileReduction.lean` and
+  [`SandpileGeneral.lean`](../../MusicConjectures/Chords/SandpileGeneral.lean): Theorem H and
+  the reduction of §3, ending in **`oneFactorTripled`**: pattern 3 on every note clock
+  ([`sandpile-conjecture-h.md`](sandpile-conjecture-h.md), "Lean").
 * [`scripts/sandpile.py`](../../scripts/sandpile.py): the tables and the survey above.
 * [`notes/music-anchors/sandpile-tonnetz.md`](../music-anchors/sandpile-tonnetz.md): what this
   means musically and what Hearsight could show.
@@ -283,16 +305,19 @@ invariant-factor relation between a bipartite graph and its two-move graph.
    Dartois–Fiorenzi–Francini, Lorenzini and Yang–Xian are now compared (§7 of "The factor
    three"): none states patterns 2 or 3; the triad groups for offsets in progression are
    published, and Lorenzini's Prop. 3.6 gives pattern 2 at the primes not dividing `2k`.
-2. Write pattern 1 in Lean. The honest route is Kirchhoff plus the eigenvalue argument, which
-   needs the undirected matrix-tree theorem (PaperLib has it for multigraphs: used already in
-   `MusicConjectures/Regions/FoldedMatrixTree.lean`) and a determinant identity for the block matrix.
+2. Done: pattern 1 (`ThreeTimes`, theorem `threeTimes`) is now proved in Lean in
+   [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean), using
+   a Schur-complement determinant reduction (`det_submatrix_ne_lapTriad`, over `ℚ` via
+   `Matrix.det_fromBlocks₁₁`) and PaperLib's cofactor isomorphism
+   (`Matrix.intCriticalGroupEquivIntCokernelSubmatrixNe`), together with connectedness
+   nonsingularity of the reduced note-graph Laplacian (`det_submatrix_ne_lapNote_ne_zero`).
 3. The twelve-note groups by the kernel: a Smith normal form certificate for the 11 × 11 and
    23 × 23 reduced Laplacians, checked as `det_lap12` already is, gives the two rows of the table
    above as theorems rather than as a script's output.
 4. Nothing has been sent to Left to Solve; it needs the maintainer's go-ahead, and the site must
    be read from a machine that can reach it.
 
-## The factor three: pattern 2 proved, pattern 3 proved for most note clocks
+## The factor three: patterns 2 and 3 proved for every note clock
 
 Status in one line each (details below; "ours" means no source was found for it):
 
@@ -301,11 +326,12 @@ Status in one line each (details below; "ours" means no source was found for it)
   `natCard_criticalGroup_nsmul_eq` in [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean).
   At the primes not dividing `2k` (for the triads: `p ≥ 5`) it also follows from a published
   proposition of Lorenzini applied to `lapTriad_mul` (§7); the prime 2 is ours.
-* **Pattern 3 is proved on paper** (ours) for every note clock whose size `n` is not divisible by 27,
-  and, with a finite exact computation added, for every note clock whose size is not divisible by
-  `3^6 = 729`. In Lean it is stated only (`OneFactorTripled`: the notes' group is a subgroup of
-  index three of the triads' group). The general case is reduced to one conjecture about the
-  note clocks of `3^a` notes (Conjecture H below).
+* **Pattern 3 is proved on paper for every note clock and shape** (ours): the reduction of §3
+  brings it to the note clock of `3^a` notes, where §2 settles the shapes of corank one modulo
+  three and Theorem H ([`sandpile-conjecture-h.md`](sandpile-conjecture-h.md); it was Conjecture
+  H, and is now a theorem) the rest. In Lean: §2 for every shape of corank one
+  (`oneFactorTripled_of_gcd_eq`), and **`OneFactorTripled` for every note clock and every
+  connected shape** (`oneFactorTripled`, `SandpileGeneral.lean`).
 * **Scope**: pattern 3 is *not* a fact about cubic bipartite graphs, nor about bipartite double
   covers: it fails for the smallest cubic bipartite graph that is not vertex-transitive. It holds
   in every cubic Cayley graph by three involutions we tried. With five moves in place of three
@@ -336,7 +362,7 @@ such elements (`natCard_le_of_comp`); this is **pattern 2** for every prime `p �
 uses nothing but the identity `BᵀB + L_H = k²`, which is why the random bipartite graphs of
 `--double` obey it too.
 
-### 2. When `up` is injective (proved on paper)
+### 2. When `up` is injective (proved on paper; in Lean for the triads)
 
 The degree (the sum of the coordinates) is defined on both cokernels, `up` keeps it, and its
 kernel is the sandpile group for a connected graph (Biggs, Thm 4.2 p. 31).
@@ -357,76 +383,63 @@ polynomials), so **pattern 3 holds** (and pattern 2 with it). For the triads,
 `gcd(1 + x^t + x^{t−f}, xⁿ − 1)` over the field of three elements. `--factor 42`: 1231
 of the 1421 shapes have corank one.
 
-### 3. Reduction to the note clocks of `3^a` notes (proved on paper, abelian groups)
+### 3. Reduction to the note clock of `3^a` notes (proved on paper)
 
-The triad graph of `(n, t, f)` is the Haar graph of `Z/n` with offsets `0, t, t' = t − f`; the
-argument works for the Haar graph of any finite abelian group `A` with three offsets `0, g, h`
-generating it. Over the 3-adic integers, `ℤ₃[A] = ℤ₃[A'] ⊗ ℤ₃[P]` with `P` the Sylow 3-subgroup
-and `A'` the rest; since `|A'|` is a unit, `ℤ₃[A']` splits into unramified rings indexed by the
-Frobenius orbits of the characters `χ` of `A'`, and `ℤ₃[A]` into local rings `R_χ = O_χ[P]`. The
-cokernels of `L_G` (a `2 × 2` matrix `[[3, −b], [−b*, 3]]` over `ℤ₃[A]`, `b = 1 + g + h`, `b*` its
-image under `g ↦ g⁻¹`) and of `L_H = 9 − bb*` split the same way.
+Write `R = (ℤ/3^j)[y]/(yⁿ − 1)` (the integer circulant matrices modulo `3^j`; `y` is the shift
+by one note), `U = y^t`, `V = y^{t'}` with `t' = t − f`, `b = 1 + U + V` (the biadjacency
+matrix) and `b* = 1 + U⁻¹ + V⁻¹` (its transpose). Over `R`, `L_G = [[3, −b], [−b*, 3]]` and
+`L_H = 9 − b b*`. Counting the elements of `K(G)` and `K(H)` killed by `3^j` for every `j` fixes
+their 3-parts, and these counts are read off the cokernels of `L_G` and `L_H` over `R`. Three
+elementary steps (ours), checked numerically on the 56 580 connected shapes with `n < 60`:
 
-* If `b` or `b*` is a unit of `R_χ`, elementary operations turn the matrix into `diag(1, 9 − bb*)`,
-  so the two cokernels agree on that component.
-* **Both are non-units only for the trivial character.** If `u = χ(g)` and `v = χ(h)` (in the
-  residue field, of characteristic 3) satisfy `1 + u + v = 0` and `1 + u⁻¹ + v⁻¹ = 0`, then
-  `uv = −(u + v) = 1`, so `v = u⁻¹` and `u² + u + 1 = 0`; in characteristic 3 this is
-  `(u − 1)² = 0`, so `u = v = 1` and `χ` is trivial on `⟨g, h⟩ = A`. This is where **three moves
-  in characteristic three** matter: `1 + u + u⁻¹ = u⁻¹(u − 1)²` only when the prime is 3.
+* **(R1) Where `b` and `b*` meet, modulo 3.** `UV · b* = UV + (b − 1)`, so `UV ≡ 1` modulo
+  `(b, b*)`; then `U b = U² + U + UV ≡ U² + U + 1 = (U − 1)²` modulo `(3, b, b*)`. So `(U − 1)²`
+  and likewise `(V − 1)²` lie in `(3, b, b*)`. When the shape is connected (`gcd(t, t', n) = 1`),
+  the only maximal ideal of `F_3[y]/(yⁿ − 1)` containing both is `(y − 1)`, so a power of `y − 1`
+  lies in `(3, b, b*)`. This is where **three moves in characteristic three** matter:
+  `1 + u + u⁻¹ = u⁻¹(u − 1)²` only when the prime is 3.
+* **(R2) Splitting off the 3-part of the note clock.** Write `n = 3^a n'` with `3 ∤ n'` and
+  `Φ = (yⁿ − 1)/(y^{3^a} − 1)`. Modulo 3, `y^{3^a} − 1 = (y − 1)^{3^a}` and
+  `Φ = ((y^{n'} − 1)/(y − 1))^{3^a}` are coprime, so the two ideals are comaximal in
+  `(ℤ/3^j)[y]` and `R ≅ R' × R''` with `R' = (ℤ/3^j)[y]/(y^{3^a} − 1)` and `R'' = (ℤ/3^j)[y]/(Φ)`
+  (Chinese remainder theorem).
+* **(R3) Nothing happens away from `y = 1`.** On `R''`, `y − 1` is a unit, so by (R1) `(b, b*)` is
+  the unit ideal modulo 3, hence in `R''` (3 is nilpotent there). For a `2 × 2` matrix over a
+  commutative ring whose row sum is unimodular, the cokernel is that of its determinant (add the
+  second row to the first, then clear the first row by a column operation of determinant one).
+  Here the row sum is `(3 − b*, 3 − b)`, which is `−(b*, b)` modulo 3, so on `R''` the cokernels
+  of `L_G` and `L_H = 9 − b b*` are isomorphic.
 
-So the 3-parts of `K(G)` and `K(H)` differ exactly as on the trivial component, which is the
-Haar graph of the quotient `A / A'` ≅ `P`: for the triads of `(n, t, f)`, **the triad graph of the
-note clock of `3^a` notes, `3^a` the 3-part of `n`, with the offsets reduced modulo `3^a`** (possibly a
-multigraph). Checked numerically on `(n, t, f) = (18, 1, 5), (36, 1, 5), (45, 1, 5), (54, 1, 5),
-(63, 1, 8)`: the difference of the 3-parts is the same as on 9 or 27 notes. Consequences:
+So the 3-parts of `K(G)` and `K(H)` differ exactly as on `R'`: **the triad graph and the note
+graph of the note clock of `3^a` notes, with the offsets reduced modulo `3^a`** (possibly
+multigraphs).
 
-* **`3 ∤ n`**: the trivial component is `ℤ₃` with `b = b* = 3`; its cokernels are `ℤ₃ ⊕ Z/3`
-  for the triads and `ℤ₃` for the notes. **Pattern 3 holds, with a new factor `Z/3`.** (It is
-  generated by one chip on every major triad and one chip of debt on every minor triad: firing
-  every major triad once moves three chips from each major to each minor, so three of it are
-  nothing.)
-* **`3 | n` and `2t ≢ f (mod 3)`**: on the trivial component, `b ≡ (2t − f)(y − 1)` modulo
-  `(3, (y − 1)²)`, so the cokernel of `up` there, `F_3[y]/((y − 1)^{3^a}, b)`, is `Z/3`; by §2
-  applied to that component, pattern 3 holds. (Twelve notes with the usual shape: `2·4 − 7 = 1`.)
-* **`3 | n` and `2t ≡ f (mod 3)`**, the hard case: the offsets `0, t, t'` are `0, 1, 2` modulo 3
-  (up to the sign of the note clock), `b ≡ (y − 1)²·unit` there, and the cokernel of `up` is
-  `(Z/3)²`.
+### 4. On `3^a` notes: corank one, or Theorem H
 
-### 4. The hard case
+On `R'` modulo 3, `F_3[y]/((y − 1)^{3^a})` is local, and what matters is the order of `b` at
+`y = 1`:
 
-* **`a = 1`** (`3 ‖ n`): the quotient is `K_{3,3}` against `K_3` with every edge tripled. By the
-  script, `K(K_{3,3}) = Z/3 × Z/3 × Z/9` (as D. Lorenzini, JCTB 98 (2008), Remark 2.7 p. 1277,
-  gives for `K_{a,a}`) and the tripled `K_3` gives `Z/3 × Z/9`: one box more.
-* **Offsets in arithmetic progression modulo `3^a`** (any `a ≥ 2`; up to a translation and a
-  unit, offsets `−1, 0, 1`): then `b = y⁻¹ + 1 + y` is its own image under `*`, and over `ℤ₃` (where
-  2 is a unit) the matrix becomes `diag(3 − b, 3 + b)`, with `3 − b = −y⁻¹(y − 1)²` and
-  `3 + b = y⁻¹(y² + 4y + 1)`. The first gives `ℤ₃[z]/(z², 3^a z) = ℤ₃ ⊕ Z/3^a`. The second gives
-  `ℤ₃[√3] / (u^{3^a} − 1)` with `u = −2 + √3`: there `u − 1 = √3(1 − √3)`, `u³ − 1` has valuation
-  3 in `√3` with unit part `≡ 2`, and each further cube adds 2, so the quotient is
-  `ℤ₃[√3]/(√3)^{2a+1} = Z/3^{a+1} × Z/3^a`. **The triads: `(a + 1, a, a)`.** For the notes: the
-  group needs three generators (`F_3[z]/(z⁴)` after reduction), the map `up` has a kernel of order
-  3 and a cokernel `(Z/3)²`, so its type is among `(a + 1, a, a − 1)`, `(a, a, a)`,
-  `(a + 2, a − 1, a − 1)`; multiplication by `3 − b` embeds `(Z/3^a)²` in it, which rules out the
-  last; and the class of `y − 1` has order `3^{a+1}` (because `3^a(y − 1) = (3 − b) r` with
-  `(y − 1) r = Σ yⁱ − 3^a y`, and `r(u)` has valuation `2a − 1` in `√3`), which rules out the
-  second. **The notes: `(a + 1, a, a − 1)`**: one box less. On 9 notes all three kinds of hard
-  offsets are progressions, so **pattern 3 is proved for every note clock with `27 ∤ n`.**
-  *Published for the triad side*: with offsets `−1, 0, 1` on `3^a` notes the triad graph is the
-  Möbius ladder `C_{2·3^a}(1, 3^a)` (major triad `g` ↦ the even vertex congruent to `g`, minor
-  triad `h` ↦ the odd one: checked on 5 to 29 notes, and on even note clocks the same offsets give
-  the prism). Its group is A. D. Mednykh, I. A. Mednykh, Doklady Math. 94 (2016), Cor. 4 p. 448
-  (also their Russian Math. Surveys survey, 2023, Example 11.3 p. 538), whose 3-part, stated
-  there, is `Z/3^a ⊕ Z/3^a ⊕ Z/3^(a+1)`: our `(a + 1, a, a)`, conjectured earlier by Machacek
-  (thesis, 2011, Conjecture 17 p. 11). So the triads' half of this bullet is known, by Chebyshev
-  polynomials; the 3-adic computation above is a second proof of its 3-part, and the notes'
-  half `(a + 1, a, a − 1)` (a multigraph `C_n(1, 1, 2)`, not covered by those papers) is ours.
-* **The rest** (`a ≥ 3`, offsets not a progression modulo `3^a`): **Conjecture H** (ours): for
-  every `a ≥ 1` and offsets `0, t, t'` with `t ≡ 1`, `t' ≡ 2 (mod 3)`, the 3-parts on `3^a` notes
-  are `(a + 1, a, a)` for the triads and `(a + 1, a, a − 1)` for the notes. `--hard A` checks
-  every kind of such offsets for `A = 2, 3, 4, 5` (3, 9, 27 and 81 kinds; 27 notes in a second,
-  243 notes in 8½ minutes): no exception. With §3 this proves pattern 3 for every note clock with
-  `3^6 ∤ n`, and Conjecture H for every `a` would prove it for all.
+* **`a = 0`** (`3 ∤ n`): `R' = ℤ/3^j` with `b = b* = 3`; the cokernels are `ℤ ⊕ Z/3` for the
+  triads and `ℤ` for the notes. **Pattern 3 holds, with a new factor `Z/3`.** (It is generated by
+  one chip on every major triad and one chip of debt on every minor triad: firing every major
+  triad once moves three chips from each major to each minor, so three of it are nothing.)
+* **Order one** (`3 | n` and `2t ≢ f (mod 3)`): `b ≡ (2t − f)(y − 1)` modulo `(3, (y − 1)²)`, so
+  `B` has corank one modulo 3 on that factor and §2 applies. (Twelve notes with the usual shape:
+  `2·4 − 7 = 1`.)
+* **Order two** (`2t ≡ f (mod 3)`, the offsets `0, t, t'` are `0, 1, 2` modulo 3 up to exchanging
+  `t` and `t'`): **Theorem H** ([`sandpile-conjecture-h.md`](sandpile-conjecture-h.md), ours):
+  the 3-parts on `3^a` notes are `(a + 1, a, a)` for the triads and `(a + 1, a, a − 1)` for the
+  notes: one box more. `--hard A` (exact Smith normal forms on 9 to 243 notes) agrees, as a
+  check.
+
+*Published for the triad side, in one family*: with offsets `−1, 0, 1` on `3^a` notes the triad
+graph is the Möbius ladder `C_{2·3^a}(1, 3^a)` (major triad `g` ↦ the even vertex congruent to
+`g`, minor triad `h` ↦ the odd one: checked on 5 to 29 notes, and on even note clocks the same
+offsets give the prism). Its group is A. D. Mednykh, I. A. Mednykh, Doklady Math. 94 (2016),
+Cor. 4 p. 448 (also their Russian Math. Surveys survey, 2023, Example 11.3 p. 538), whose
+3-part, stated there, is `Z/3^a ⊕ Z/3^a ⊕ Z/3^(a+1)`: our `(a + 1, a, a)`, conjectured earlier
+by Machacek (thesis, 2011, Conjecture 17 p. 11). The notes' side `(a + 1, a, a − 1)` (a
+multigraph `C_n(1, 1, 2)`, not covered by those papers) and the other offsets are ours.
 
 ### 5. The triad graph is a double cover after all, of the mirror-folded graph
 
@@ -481,9 +494,29 @@ what makes it work. (Musically: `X` is the Tonnetz folded along a mirror; see th
 **Conjecture C** (ours, the natural scope): for a connected bipartite cubic Cayley graph `G` of
 a finite group by three involutions (the even subgroup has index two), `K(H)` is isomorphic to a
 subgroup of index three of `K(G)`, `H` the two-move graph on the even subgroup. The triad graphs
-are the case of the dihedral groups (Alspach and Zhang, as above). §3 and §4 prove it for the
-generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic of order at most
-`3^5` (with the finite check) or `9` (on paper).
+are the case of the dihedral groups (Alspach and Zhang, as above): there it is proved in Lean
+(`oneFactorTripled`). §3, §4 and Theorem H prove it on paper for the generalized dihedral groups
+of abelian groups whose Sylow 3-subgroup is cyclic. Open: abelian groups whose Sylow 3-subgroup
+is not cyclic, and groups that are not generalized dihedral.
+
+**Conjecture H₂** (ours; computed, not proved). Let `P` be an abelian 3-group of rank two and
+order `3^m`, and `0, g, h` offsets with `g, h` generating `P`. Then the 3-part of the triads'
+group (the Haar graph of `P`) has type `(m + 1, m, m, m − 1, m − 1)` followed by a list of smaller
+parts in which each value occurs a multiple of six times, and the 3-part of the notes' group (the
+two-move graph) has the same list after `(m + 1, m, m − 1, m − 1, m − 1)`: one box less, in the
+third row. So pattern 3, and Conjecture C, would hold for these groups too.
+`python scripts/sandpile.py --abelian` (exact 3-adic Smith normal forms) agrees on every
+generating pair of `Z/3 × Z/3` (24 pairs, no tail) and `Z/9 × Z/3` (216 pairs: 162 with no tail,
+54 with six 1's), and on the pairs it lists for `Z/27 × Z/3` (no tail, or six 2's) and
+`Z/9 × Z/9` (six 2's and six 1's). The rows show nothing about larger groups. There is no case
+of rank three: `g` and `h` generate the group, so its Sylow 3-subgroup has rank at most two, and
+for abelian groups Conjecture C is exactly Theorem H (cyclic 3-part, proved) together with H₂
+(rank two).
+The proof of Theorem H does not apply: its local ring becomes `ℤ₃[[z₁, z₂]]`, with two
+variables, and the modules are no longer of finite rank over `ℤ₃` before the relations of the
+group are imposed. What does carry over: modulo 3, `b = 1 + g + h ≡ z₁ + z₂` (with `g = 1 + z₁`,
+`h = 1 + z₂` in the group ring) is a regular parameter, and the reduction (R1)–(R3) of §3 to the
+Sylow 3-subgroup is written (on paper) for every finite abelian group.
 
 ### 7. The literature
 
@@ -507,11 +540,17 @@ generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic o
   for odd `n` (`3^d` the 3-part of `n`), answering Machacek's Conjecture 17. For odd `n`, `M(n)`
   is the triad graph of `n` notes with offsets `0, 1, −1` (§4 above): a published triad group,
   for a shape with a repeated step (steps `1, 1, 2`), so outside our survey of proper shapes.
+  The method of Thm 1 applies to the note graph, the circulant with steps `±t`, `±t'`,
+  `±(t − t')`, but no 3-part is stated for it.
 * Mednykh–Mednykh, Russian Math. Surveys 78(3) (2023): §3 p. 511 (Haar graphs are among the
   cyclic coverings their method treats), §11 as above, and Example 11.3 p. 538 (the Möbius
   ladder again). No other Haar graph's Jacobian is computed there.
-* A. Dartois, F. Fiorenzi, P. Francini, European J. Combin. 24 (2003) 815–824: the Smith normal
-  form of the prism `C_n × K_2` for every `n` (§3, pp. 818–821), never cyclic (p. 823); for
+* A. Dartois, F. Fiorenzi, P. Francini, European J. Combin. 24 (2003) 815–824: Thm 2.2 p. 817,
+  and the Smith normal
+  form of the prism `C_n × K_2` for every `n` (§3, pp. 818–821), never cyclic (p. 823). Their
+  remark p. 823 that the group depends strongly on the Cayley presentation is a useful
+  contrast: the prism is `D_n` by a rotation and a reflection, our triads `D_n` by three
+  reflections; for
   `n = 2·3^t`, `Z/3^t ⊕ Z/k ⊕ Z/12k` with `k = k_{3^t}` (§4.2, p. 822). For even `n` the prism is
   the triad graph with offsets `0, 1, −1` (major triad `g` ↦ the vertex `(g, g mod 2)`, minor
   triad `h` ↦ `(h, 1 − h mod 2)`). Their proof goes through the planar dual (Cori and Rossin,
@@ -554,10 +593,13 @@ generalized dihedral groups of abelian groups whose Sylow 3-subgroup is cyclic o
   spanning trees as `X`; it is 3-edge-connected by their Thm 2.7 p. 6 (Mader, Watkins: a
   vertex-transitive graph has edge-connectivity equal to its degree). Nothing there on
   invariant factors or `p`-parts: it does not touch pattern 3.
-* **Further leads**: arXiv
-  [2409.02654](https://arxiv.org/abs/2409.02654) and M. Vetluzhskikh, D. Zakharov, arXiv
-  [2409.04629](https://arxiv.org/abs/2409.04629) (critical groups of abelian quotients); nothing
-  here leans on them.
+* **Further leads**: arXiv [2409.02654](https://arxiv.org/abs/2409.02654); M. Vetluzhskikh,
+  D. Zakharov, arXiv [2409.04629](https://arxiv.org/abs/2409.04629) (orders only, see the
+  Bibliography) and D. B. Glass, C. Merino, arXiv [1304.6011](https://arxiv.org/abs/1304.6011)
+  (dihedral actions, up to extension, see the Bibliography); nothing here leans on them.
+* **In sum**: in the sources above, nothing gives the 3-parts of these groups or the index-3
+  comparison of pattern 3, and nothing compares a bipartite graph with its halved (distance-two)
+  graph; the nearest is the comparison of a graph with its line graph.
 
 ### 8. Lean: what exists, what was added
 
@@ -565,26 +607,35 @@ Searched in Mathlib, Tau Ceti and PaperLib at v4.36.0: maps between integer
 cokernels induced by an intertwining pair `P A = A' Q` — none (PaperLib has only equivalences:
 `intCokernelEquivOfUnitMul`, `intCokerSubmatrixEquiv`); comparisons of `p`-torsion counts through
 maps whose composite is multiplication by `k` — none. Used: PaperLib's `Matrix.intCokernel`,
-`Matrix.intCriticalGroup`, `mem_intCriticalGroup_iff`, `finite_intCriticalGroup` (statements
-read); Mathlib's `Submodule.mapQ`, `LinearMap.restrict`, `Matrix.fromRows`, `Matrix.fromCols` and
+`Matrix.intCriticalGroup`, `mem_intCriticalGroup_iff`, `finite_intCriticalGroup`;
+Mathlib's `Submodule.mapQ`, `LinearMap.restrict`, `Matrix.fromRows`, `Matrix.fromCols` and
 their block-product lemmas.
 
 Added to [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean): the four block
 identities, `cokerMap` and `critMap` (the induced maps), `cokerMap_cokerMap`, `critMap_critMap`,
 `natCard_le_of_comp`, **`natCard_criticalGroup_nsmul_eq`** (any `k`, `B`, `L` with
-`BᵀB + L = k²`) and **`sameAwayFromThree`** (pattern 2 on every note clock); `OneFactorTripled`,
-pattern 3 stated. Not attempted: §2 to §4 in Lean (they need the snake lemma on cokernels and
-3-adic group rings), and the concrete twelve-note groups by a Smith normal form certificate.
+`BᵀB + L = k²`) and **`sameAwayFromThree`** (pattern 2 on every note clock); **`det_submatrix_ne_lapTriad`**,
+**`natCard_intCriticalGroup_lapTriad`**, **`det_submatrix_ne_lapNote_ne_zero`**, and **`threeTimes`**
+(pattern 1 on every connected note clock); **`exists_inj_index_of_corank_one`**,
+`corank_one_of_mul_eq_shift_sub_one`, and **`oneFactorTripled_twelve`** (§2 corank-one proof of
+pattern 3, including the 12-note Tonnetz); **`oneFactorTripled_of_gcd_eq`** (and
+`oneFactorTripled_of_mem_span`, `oneFactorTripled_of_mul_eq_shift_sub_one`, `shift_one_pow`): §2
+for every corank-one shape on every note clock, the polynomial of the biadjacency matrix
+evaluated at the unit step (Mathlib's `Polynomial.aeval`, `span_gcd`, `Ideal.mem_span_pair`);
+`OneFactorTripled` in general stated. Added for Theorem H: Step 1 as integer-polynomial
+congruences and the one-box embedding (`SandpileThreePart.lean`), and the group-theoretic end,
+`OneFactorTripled` from the counts of elements killed by `3^j` through PaperLib's Ulm invariants
+(`SandpileUlm.lean`); then Theorem H, the reduction of §3 and **`oneFactorTripled`**
+(`SandpileGeneral.lean` and the files listed in
+[`sandpile-conjecture-h.md`](sandpile-conjecture-h.md), "Lean"). Not attempted: the concrete twelve-note
+invariant factors by a Smith normal form certificate.
 
 ### 9. Next
 
-1. Conjecture H for all `a`: the non-progression offsets on 27 notes are the first open case; the
-   computation of §4 should extend once `b` and `b*` are no longer the same up to a unit (the
-   folded graph of §5 is the natural place to do it).
-2. Conjecture C beyond abelian groups.
-3. In Lean, §2 is within reach: the kernel and cokernel of `up` are explicit, and the corank-one
-   case would give `OneFactorTripled` for the shapes where `1 + x^t + x^{t−f}` and `xⁿ − 1` have
-   only the root 1 in common modulo 3 (twelve notes included).
+1. Done in Lean: `oneFactorTripled`. Left: offering the general lemmas upstream
+   (`exists_box_of_injective`, the Chinese remainder split `index_sup_smulRange_mul`, the `2 × 2`
+   row-sum lemma `index_span_quad_eq_index_det`).
+2. Conjecture C beyond abelian groups, and abelian groups whose Sylow 3-subgroup is not cyclic.
 
 ## Library reuse check
 
@@ -592,7 +643,7 @@ Every general definition and lemma of more than a few lines that this PR adds to
 [`MusicConjectures/Chords/Sandpile.lean`](../../MusicConjectures/Chords/Sandpile.lean), searched again in
 Mathlib, Tau Ceti and PaperLib at their v4.36.0 tags (names tried: cokernel, `mapQ`,
 `intCokernel`, `intCriticalGroup`, torsion and its maps, `torsionBy`, coprime, `card_le`,
-Smith, Laplacian, bipartite, `fromBlocks`; statements read). Classes: **(a)** exists, use it;
+Smith, Laplacian, bipartite, `fromBlocks`). Classes: **(a)** exists, use it;
 **(b)** exists in a library this folder may not use; **(c)** nothing found. `MusicConjectures/`
 may use all three libraries, so (b) does not arise here.
 

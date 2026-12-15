@@ -41,7 +41,7 @@ and X. Li, V. Neumann-Lara, E. Rivera-Campo, *Two approaches for the generalizat
 exchange graphs on spanning trees to connected spanning k-edge subgraphs of a graph*, Ars Combin.
 75 (2005), 257-265 (multigraphs).
 
-Libraries used, statements read: Mathlib's `Graph` (`Graph.restrict`, `Graph.deleteEdges`,
+Libraries used: Mathlib's `Graph` (`Graph.restrict`, `Graph.deleteEdges`,
 `Graph.deleteVerts`, `Graph.edgeCut`, `Graph.IsLink.isLink_iff_sym2_eq`); Tau Ceti's
 connectivity (`Graph.connected_iff_forall_reachable`, `Graph.Reachable.edgeCut_nonempty`,
 `Graph.IsCutVertex`, and in `Connectivity/Bridge/Basic.lean`: `Graph.isForest_iff_forall_isBridge`,

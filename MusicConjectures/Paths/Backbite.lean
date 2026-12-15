@@ -31,7 +31,7 @@ joined by moves (the reflexive-transitive closure). Moves keep a path Hamiltonia
 reconfiguration graph.
 
 **What is PaperLib's.** Google DeepMind's PaperLib (formal-papers, v4.36.0; AI-written and only
-agent-reviewed, the statements used here read in this work) has Pósa's rotation of a path given as
+agent-reviewed) has Pósa's rotation of a path given as
 a list (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`): `SimpleGraph.IsPathList`
 (a nonempty list without repeats, consecutive vertices joined) and `SimpleGraph.posaRotateList
 L₁ x L₂ = L₁ ++ [x] ++ L₂.reverse`, a path again when the last vertex of `L₂` is joined to `x`

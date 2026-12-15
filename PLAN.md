@@ -16,7 +16,7 @@ The details of each line are in its problem's note and in `git log`.
 | mo-92966, one-octave regions | **Proved in Lean**: `main` for every n and every subgroup of finite index (`Regions/GridSwaps.lean`, `mo92966_main`), through the folded graph and its spanning trees; the general claim holds when the folded graph is tree-like (Broersma and Li's condition). The counts 44, 96, 747 and 3487 kernel-checked (`SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), the weighted count by the matrix-tree theorem, steps (1, 2) by tribonacci numbers. Not sent to Left to Solve (the maintainer's decision). `notes/problems/mo-92966.md` |
 | arxiv-2610.05068, backbites | **Proved**: backbites link all Hamiltonian paths of the 24 triads, of the 12 notes by thirds and of the hexagonal pads (`Paths/Backbite*`), and the cycle counts 62 and 126. Our vertex-transitive conjecture is **false** (`Paths/BackbiteStuck.lean`). Kazazi's Conjecture 7.8 is stated, open. `notes/problems/arxiv-2610.05068.md` |
 | gillibert-fair-traversal | **Proved** for three moves, for any set of major/minor moves and for every connected Cayley graph of a dihedral group (`Paths/Fair*`); known on paper before. `notes/problems/gillibert-fair-traversal.md` |
-| Sandpile group of the Tonnetz | Computed (`scripts/sandpile.py`); the block identity behind "the triads have three times as many spanning trees" proved (`Chords/Sandpile.lean`); the patterns found are not proved. `notes/problems/sandpile-tonnetz.md` |
+| Sandpile group of the Tonnetz | Computed (`scripts/sandpile.py`); `threeTimes` (Pattern 1), `sameAwayFromThree` (Pattern 2), and §2 corank-one pattern 3 proved, on 12 notes (`oneFactorTripled_twelve`) and for every shape of corank one modulo three (`oneFactorTripled_of_gcd_eq`) (`Chords/Sandpile.lean`); pattern 3 proved on paper for every note clock (Conjecture H is now Theorem H, with the reduction (R1)–(R3)); in Lean, Theorem H and the reduction, so **pattern 3 on every note clock and shape** (`oneFactorTripled`, `Chords/SandpileGeneral.lean`, through `SandpileThreePart`, `SandpileUlm`, `SandpileCirculant`, `SandpileThreeAdic`, `SandpileNoteCount`, `SandpileTriadThreeAdic`, `SandpileTriadCount`, `SandpileReduction`). `notes/problems/sandpile-tonnetz.md` |
 | Harmony, grammar, metre | The theory Hearsight uses: README, "Layout" and "Used by Hearsight" |
 | Known results | `notes/known/README.md` |
 
@@ -102,8 +102,8 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 ### Promising open problems with existing machinery
 
-- **`mo-92966` (unformalized, 0 agents):** offer the Lean statement and `GridSwaps.mo92966_main` proof to Left to Solve when ready; formalize the rest of the paper proof for hexagonal pads with steps `(1, 2)`: the count of regions up to translation and its formula are proved (`Regions/HexOneTwoRegions.lean`, `card_hexClass_formula`; `notes/problems/mo-92966.md`).
-- **Tonnetz sandpile patterns (`Chords/Sandpile.lean`):** prove `ThreeTimes` (Pattern 1, via matrix-tree / Schur complement) and `OneFactorTripled` (Pattern 3, starting from the §2 corank-one case on 12 notes).
+- **`mo-92966` (unformalized, 0 agents):** offer the Lean statement and `GridSwaps.mo92966_main` proof to Left to Solve when ready. For hexagonal pads with steps `(1, 2)` the count of regions up to translation and its formula are proved (`Regions/HexOneTwoRegions.lean`, `card_hexClass_formula`; `notes/problems/mo-92966.md`).
+- **Tonnetz sandpile patterns (`Chords/Sandpile.lean`):** prove `ThreeTimes` (Pattern 1, via matrix-tree / Schur complement) and `OneFactorTripled` (Pattern 3: Theorem H on `3^a` notes, then the reduction (R1)–(R3)).
 - **Unfinished theorems in our own libraries:** Tymoczko's `RotationsSuffice` (`VoiceLeading/Rotations.lean`) and its triad list-model bridge, Jedrzejewski's general Vuza canon theorem (`VuzaConstruction.lean`, `JedrzejewskiTheorem12`), and the next Sands `GoodClocks` cases (`p² q²`, `p² q r`, `p q r s`).
 - **`arxiv-2504.16205` (connected bicirculants):** formalize Alspach–Zhang (1989) Theorem 3.1 on connected cubic Cayley graphs of dihedral groups and bridge it to `MusicConjectures/Paths/TriadCycles.lean` (closing the 30-note offsets `0, 2, 5` case and arbitrary connected triad graphs).
 - **`gillibert-fair-traversal` (0 agents):** extend `FairCayley` / `FairDihedral` / `GreedyVertices` to abelian Cayley graphs (via PaperLib's `CayleyHamiltonian`) or wreath products such as Hook's UTT group (`UniformTriadic.lean`).
@@ -113,6 +113,27 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 - **Direct `formal-conjectures` scan (commit `6a74b2ec`, 5 promising additions in `notes/candidates.md`):** `Wikipedia/LovaszConjecture.lean`, `Arxiv/2211.15847/PeriodicTilingConjecture.lean` (ahead of LTS pin), `Arxiv/2408.15611/PeriodicGolayPairs.lean` (ahead of LTS pin), `Wikipedia/SnakeInTheBox.lean`, and `Arxiv/2604.22375/VisiblyPushdownGroups.lean` (ahead of LTS pin).
 
 *(Outside this promising list, 14 tracked unsolved problems in `notes/candidates.md` / `notes/problems/` are deferred — surveys, crowded major open conjectures, pending PRs, or loose C-tag geometry — and the raw 953-problem scan has ~326 non-music keyword collisions such as canonical divisors or algebraic tori.)*
+
+- **Harmony grammars: leads** (state and figures in `notes/problems/harmony-syntax.md`). In the
+  order intended:
+  1. *Steedman's context-free version.* The language is context-free because it is finite
+     (`Grammar/Steedman1984Finite.lean`); his 1999 draft says equivalent context-free rules exist
+     and does not write them. Left: a context-free grammar of reasonable size for the same
+     sequences, tested against `Grammar/Steedman1984.lean`, and whether it can keep his trees.
+  2. *HarmTrace's preferences as costs* (its Specs. 4–11 before 16–17), so that the cheapest tree
+     of `Grammar/HarmTrace.lean` is the papers' tree.
+  3. *2020 into 2011.* Does every piece of the 2020 grammar have a 2011 tree? A separating
+     sequence, if any, needs a proof like `last_chord` for the 2011 grammar.
+  4. *Ranking past 57%.* Deeper context gains about a point (two rules above). Leads not tried:
+     the form of the tune (repeated sections, which no rule cost sees); a choice of context made
+     on analyses other than the 150 it is scored on; the contexts for the 2011 grammar.
+  5. *The three analyses outside the extended grammar*, and whether the added diminished rules
+     hold on analyses not used to choose them.
+  6. *Smaller ones.* The Figure 9 steps of Rohrmeier 2020 in the 2011 module; Steedman 1984 with
+     timed chords and the rest of his corpus; Granroth-Wilding and Steedman's categorial grammar
+     in the same frame; how the pile's single reading sits among the grammar's trees.
+  7. *For Hearsight.* A tree display over a chord sequence, now that the parser picks a tree
+     that agrees with experts on 57% of the brackets.
 
 ## Open questions
 

@@ -1,8 +1,10 @@
 module
 
-public import KnownResults.Combinatorics.Additive.HexachordTheorem
-public import KnownResults.Combinatorics.Additive.IntervalVector
+public import KnownResults.Combinatorics.Additive.DifferenceBasis
+public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
+public import KnownResults.Analysis.Fourier.ZModCirculant
+public import KnownResults.Combinatorics.Enumerative.ChordNecklaces
 public import KnownResults.Combinatorics.Graph.LeafExchange
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 public import KnownResults.Combinatorics.Graph.LeafExchange.Lovasz
@@ -14,7 +16,6 @@ public import KnownResults.Combinatorics.Graph.Serre.TreeOfReps
 public import KnownResults.Combinatorics.Graph.Serre.TreeOfReps.Lift
 public import KnownResults.Quiver.TreeOfReps
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
-public import KnownResults.Combinatorics.Additive.VuzaCanonSeventyTwo
 public import KnownResults.Combinatorics.MaximallyEven.Characterisation
 public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
 public import KnownResults.Combinatorics.MaximallyEven.Myhill

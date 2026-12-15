@@ -13,6 +13,11 @@ parts, so one tree per symbol and span is enough: the Viterbi algorithm for weig
 semiring of `GrammarWeight.lean`). Each cell is an array indexed by the code of a symbol, holding
 the cheapest tree found with its cost.
 
+The chart reads the rules whose right side is one surface symbol, one to three symbols, or a
+surface symbol followed by a symbol (`X → a B`, as in a run of chords of one degree). Other right
+sides that mix surface symbols and symbols are not read; where one of them would give a cheaper
+tree, the certificate of `GrammarOptimal.lean` refuses the chart's tree.
+
 `best` returns the tree it finds for the start symbol, checked against the grammar, so it is sound
 (`mem_language_of_best`); that it is the cheapest is not proved here.
 -/
@@ -81,6 +86,13 @@ def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
               c := c.relax idx.code X (ka + kb + cost X [.nonterminal A, .nonterminal B])
                 (.binary X ta tb)
             | none => pure ()
+      -- a surface symbol then a symbol: `X → a B`
+      if let some a := w[i]? then
+        for (B, kb, tb) in ((cells.getD (i + 1) #[]).getD j empty).entries do
+          for (a', X) in idx.tbin.getD (idx.code B) [] do
+            if a' = a then
+              c := c.relax idx.code X (kb + cost X [.terminal a, .nonterminal B])
+                (.node X [.term a, tb])
       for k1 in [i + 1:j] do
         for k2 in [k1 + 1:j] do
           let ca := (cells.getD i #[]).getD k1 empty
