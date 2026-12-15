@@ -74,8 +74,8 @@ cyclic analogue: `A ⊆ ℤ/n` with `|A|` frequencies pairwise orthogonal on `A`
 
 ## Next steps (not started)
 
-Done (second round): the 72 example in `KnownResults/` (Mathlib only,
-`KnownResults/Combinatorics/Additive/VuzaCanonSeventyTwo.lean`); Amiot Thm 3.28 in `KnownResults/`
+Done (second round): the 72 example (`isVuzaCanon_seventytwo` in
+`KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`); Amiot Thm 3.28 in `KnownResults/`
 (`KnownResults/Analysis/Fourier/ZModPeriodicSet.lean`); prime-power pulse cycles are good
 (`isGoodClock_prime_pow`, through Φ_n and Thm 3.28, not through Sands as first sketched);
 Jedrzejewski's canons on 108 and 120 pulses (instances only); the comparison above.
