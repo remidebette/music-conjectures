@@ -390,6 +390,40 @@ between specifications, footnote 3's exception and the error correction.
   nested to the left 13.9%; Rohrmeier's extended grammar with fitted costs of the same sort,
   57.3% on the same bench measure.
 
+## Costs that see the rhythm
+
+`scripts/jht_rhythm.js`, with the metrical strength of each chord from `scripts/jht_metre.py`; a
+test bench, **not certified** (a cost here depends on where a span is split, which the certified
+charts do not allow yet). The strength of a chord is 0 off the first beat of a bar, 1 on it, and one
+more for each time 2 divides the number of bars before it, 5 at most. Where a span is split in two,
+the chord that starts the second part is compared with the strongest chord the span could be split
+at; the cost is `-log₂` of how often the experts split at such a chord when they could. Over the
+experts' spans of three chords or more (139 tunes whose chords line up at once), a chord as strong
+as the strongest is the split 1008 times of 2239 (45%), one degree weaker 495 of 2617 (19%), then
+10%, 6%, 3% and 2%.
+
+Five folds (tune number mod 5); the way to describe the split, the weight of the rhythm and the
+price of a skip are chosen inside the training tunes.
+
+| Grammar | without rhythm | with rhythm | Folds with rhythm |
+|---|---|---|---|
+| none: any two neighbours join | 16.2% | 52.8% | 52.7 55.1 54.3 52.1 49.4 |
+| Rohrmeier 2020, extended | 56.3% | 70.8% | 70.9 75.1 67.2 74.0 66.5 |
+| HarmTrace, with skips | 60.2% | 61.6% | 66.5 60.7 61.2 62.1 57.7 |
+
+- **Rhythm and harmony add up in Rohrmeier's grammar**: 2736 of 3867 spans, against 2178 without
+  the rhythm; each fold gains between 12 and 19 points. One tune of the 150 is not read.
+- **The rhythm alone**, blind to the chords, does nearly as well as the harmony alone.
+- HarmTrace gains little (2388 of 3876 against 2328 of 3870). Its trees cannot follow the bars
+  freely: a piece is a row of categories nested to the right. We did not test that this is the
+  reason.
+- Without the rhythm, 56.3% here and 57.3% in `scripts/jht_explore.py` for the same kind of model:
+  that bench also backs off from rare contexts.
+- **Limits.** Bars are counted from the start of the tune, so a section of an odd length shifts the
+  strengths after it. In four tunes some leaves are not the treebank's first chords, and seven
+  chords there get the strength 0. The experts saw the rhythm, or not, as they drew the trees;
+  the figures say that their trees follow it, not why.
+
 ## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/Grammar/RohrmeierExtension.lean`)
 
 `scripts/TreebankGaps.lean` fills the chart restricted to the experts' brackets and lists, for each

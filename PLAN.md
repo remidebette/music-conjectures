@@ -127,8 +127,10 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
      of `Grammar/HarmTrace.lean` is the papers' tree.
   3. *2020 into 2011.* Does every piece of the 2020 grammar have a 2011 tree? A separating
      sequence, if any, needs a proof like `last_chord` for the 2011 grammar.
-  4. *Ranking past 57%.* Deeper context gains about a point (two rules above). Leads not tried:
-     the form of the tune (repeated sections, which no rule cost sees); a choice of context made
+  4. *Ranking past 57%.* Deeper context gains about a point (two rules above). Costs that see the
+     rhythm give 71% on a test bench (`scripts/jht_rhythm.js`,
+     `notes/problems/harmony-syntax.md`). Next: a certified chart whose costs may depend on where
+     a span is split, then the same run in Lean. Leads not tried: the form of the tune (repeated sections, which no rule cost sees); a choice of context made
      on analyses other than the 150 it is scored on; the contexts for the 2011 grammar.
   5. *The three analyses outside the extended grammar*, and whether the added diminished rules
      hold on analyses not used to choose them.
@@ -136,7 +138,7 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
      timed chords and the rest of his corpus; Granroth-Wilding and Steedman's categorial grammar
      in the same frame; how the pile's single reading sits among the grammar's trees.
   7. *For Hearsight.* A tree display over a chord sequence, now that the parser picks a tree
-     that agrees with experts on 57% of the brackets.
+     that agrees with experts on 57% of the brackets (71% with the rhythm, not certified).
 
 ## Open questions
 
