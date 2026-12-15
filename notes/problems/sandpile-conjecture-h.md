@@ -20,7 +20,7 @@ and the critical group of a graph*, J. Algebraic Combin. 9 (1999), Thm 4.2 p. 31
 > `(a + 1, a, a)` for the triads and `(a + 1, a, a − 1)` for the notes.
 
 Up to exchanging `t` and `t'` (which does not change the graphs) these are all the offsets of
-the hard case of §3 (the three offsets distinct modulo 3). The offsets in arithmetic progression (§4 of the main note; for the
+the order-two case of §4 of the main note (the three offsets distinct modulo 3). The offsets in arithmetic progression (for the
 triads A. D. Mednykh, I. A. Mednykh, Doklady Math. 94 (2016), Cor. 4 p. 448) are the case
 `t' = 2t`; the proof below does not treat them apart.
 
@@ -127,10 +127,10 @@ by (2). **The triads: `(a + 1, a, a)`.** ∎
 
 ## What it gives
 
-* **Pattern 3 for every note clock.** By §3 of the main note the 3-parts of the two groups of
-  `(n, t, f)` differ exactly as on the note clock of `3^a` notes, `3^a` the 3-part of `n`; the
-  cases other than the hard one are §3, and the hard one is Theorem H: one box more for the
-  triads. So `OneFactorTripled` holds for all `n` (on paper).
+* **Pattern 3 for every note clock.** By §3 of the main note ((R1)–(R3)) the 3-parts of the two
+  groups of `(n, t, f)` differ exactly as on the note clock of `3^a` notes, `3^a` the 3-part of
+  `n`; the cases of order one at `y = 1` are §4 there, and the case of order two is Theorem H:
+  one box more for the triads. So `OneFactorTripled` holds for all `n` (on paper).
 * The same proof works word for word for the Haar graph of any finite abelian group whose Sylow
   3-subgroup is cyclic (§3 reduces to it), which settles Conjecture C of the main note for the
   generalized dihedral groups of those groups.
@@ -208,13 +208,14 @@ Lemmas, in order, with a rough size (lines of Lean):
    over `ZMod (3^m)`.
 7. *Steps 3 and 4* (~300): the chain `wA ⊂ wB ⊂ A ⊂ B`, the dichotomy (one-box lemma in the
    form of lemma 2: torsion counts), and `3^a` not killing `T`; then the triads' quotient.
-8. *§3 reduction for `n = 3^a n'`, `3 ∤ n'`* (~300): the idempotent
-   `e = (1/n') Σ_{h ∈ 3^a Z/n} h` of `(ZMod 3^m)[Z/n]` splits `R_m = e R_m × (1 − e) R_m` with
-   `e R_m ≅ (ZMod 3^m)[Z/3^a]`; on `(1 − e) R_m` the elements `b` and `b*` generate the unit ideal
-   in every local factor (the characteristic-three identity `1 + u + u⁻¹ = u⁻¹ (u − 1)²` of §3),
-   so there the two cokernels agree. Uses Mathlib's Artinian structure for the local factors.
-   The non-hard cases of §3 (`3 ∤ n`, `2t ≢ f`) need the corank-one theorem already proved,
-   `exists_inj_index_of_corank_one`, applied to the trivial component.
+8. *§3 reduction for `n = 3^a n'`, `3 ∤ n'`* (~250), by (R1)–(R3) of the main note, with no
+   characters: (R1) `(U − 1)²` and `(V − 1)²` lie in `(3, b, b*)`, so a power of `y − 1` does;
+   (R2) `y^{3^a} − 1` and `Φ = (yⁿ − 1)/(y^{3^a} − 1)` are comaximal over `ZMod (3^m)`, and the
+   Chinese remainder theorem splits `R_m`; (R3) on the `Φ` factor `(b, b*)` is the unit ideal,
+   and a `2 × 2` matrix whose row sum is unimodular has the cokernel of its determinant, so the
+   two cokernels agree there. The cases of order one at `y = 1` (`3 ∤ n`, `2t ≢ f`) need the
+   corank-one theorem already proved, `exists_inj_index_of_corank_one`, applied to the factor of
+   `3^a` notes.
 
 About 1700 lines in all, of which lemmas 2, 4 and 8 are general and would be offered upstream.
 
