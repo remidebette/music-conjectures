@@ -138,6 +138,7 @@ generators print).
 | `scripts/weighted_count.py` | the weighted count of the regions (each counted by its spanning trees) against the closed form for the folded graph, and how the trees are spread |
 | `scripts/translation_tilers.py` | the regions of all subgroups of index n against OEIS A075198 (polyominoes that tile the plane by translation), and with `--hex` A075207 (polyhexes) |
 | `scripts/steps12_regions.py` | checks for the proof that the regions of the grid with steps 1 and 2 are counted by tribonacci numbers (now proved in Lean, `StepsOneTwoGrid.lean`) |
+| `scripts/hex12_automaton.py` | the regions of the hexagonal pads with steps 1 and 2 read by a machine of 29 states, their count as walks in a graph of 27 states, and the check of the formula of order 13 on the 40 terms the proof needs (`notes/problems/mo-92966.md`; a computation, the proof is on paper, not in Lean) |
 | `scripts/region_count.cpp`, `scripts/region_walk.cpp` | the same count and walk in C++ for the large cases (the 24 triads of the Tonnetz); build lines in their headers |
 | `scripts/region_count_n.c`, `scripts/guess_recurrence.py` | the plain count N itself (one translate per region, about m times faster), with counts by missing values and by loops; an exact recurrence guesser that says how many terms a guess predicted (enumeration and guessing, not proof) |
 | `scripts/backbite_keys.py` | prints the keyed certificate and its check modules for the hexagonal pads; nothing in it is trusted |
