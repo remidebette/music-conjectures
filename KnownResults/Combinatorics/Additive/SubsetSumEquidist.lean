@@ -37,7 +37,11 @@ mod 12 (`ZMod.card_pentatonic_sum_eq_twelve`, `ZMod.card_heptatonic_sum_eq_twelv
 ## Lean: what exists
 
 * Mathlib, Tau Ceti, and PaperLib (v4.36.0) do not contain a direct `k`-subset-sum
-  equidistribution theorem on `ZMod n` for `Nat.Coprime k n`.
+  equidistribution theorem on `ZMod n` for `Nat.Coprime k n`. PaperLib (AI-written and
+  agent-reviewed) has the normal form with sum `0` in any finite abelian group,
+  `Finset.existsUnique_translate_sum_eq_zero`
+  (`PaperLib/Combinatorics/BlockDesign/DifferenceSet.lean`), but not the prescribed sum `r` nor
+  the equidistribution, which is why this file stays on Mathlib.
 
 Ours: the standalone Mathlib-only `ZMod` formulation and proofs, with the 12-note pentatonic and
 heptatonic corollaries.

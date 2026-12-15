@@ -41,8 +41,8 @@ Concrete musical counts follow at once:
   of numbers", *Proc. London Math. Soc.* s1-23 (1892), 305–313,
   https://doi.org/10.1112/plms/s1-23.1.305: the count with a fixed number of beads of each colour,
   p. 305, after Jablonski and Moreau.
-* G. T. Toussaint, *The Geometry of Musical Rhythm* (CRC Press, 2013): necklaces as cyclic
-  rhythms.
+* G. T. Toussaint, *The Geometry of Musical Rhythm*, 2nd ed., CRC Press (2019),
+  doi:10.1201/9781351247771, ch. 14, p. 65: necklaces as cyclic rhythms.
 
 ## Lean: what exists
 
@@ -50,10 +50,21 @@ Concrete musical counts follow at once:
   and `IsAddCyclic.card_addOrderOf_eq_totient`, without necklace enumeration; Tau Ceti has none.
 * PaperLib (v4.36.0, AI-written and agent-reviewed, not importable from `KnownResults`) formalizes
   unconstrained `n`-bead necklaces and Burnside–Moreau–MacMahon enumeration in
-  `PaperLib/Combinatorics/Words/Necklace.lean` (`Necklace`, `card_fixedByWordRotate`).
+  `PaperLib/Combinatorics/Words/Necklace.lean` (`Necklace`, `card_fixedByWordRotate`), and in
+  `PaperLib/Combinatorics/Words/NecklacePeriod.lean` the aperiodic necklaces of a fixed weight
+  (`Necklace.card_weight_isAperiodic_mul`, Möbius form) and the necklaces of a fixed weight as a
+  sum of aperiodic counts (`Necklace.card_weight_freq_dvd`). The totient formula for all
+  necklaces of a fixed weight, which is what counts chords, is not there.
 
 Ours: the standalone Mathlib-only Burnside theorem for fixed-cardinality (`k`-note chord) orbits
 on `ZMod n` and corollaries on note clocks of 7, 12, and 24 notes.
+
+## Related files
+
+* `MusicConjectures/Chords/ChordTypeCount.lean` counts the same chord types when `k` is coprime
+  to `n` (D. Flieder's primitive covers, arXiv:2604.02373, Definition 3.2, p. 9), where every
+  class has `n` chords and the count is `C(n, k) / n`; the formula here covers every `k`. That
+  file also shows the coprime count equal to PaperLib's aperiodic necklaces of weight `k`.
 -/
 
 @[expose] public section

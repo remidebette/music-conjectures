@@ -27,8 +27,9 @@ discrete Fourier transform `ZMod.dft` (`ZMod.dft_circulantMatrix_mulVec`), with 
 * [MathOverflow 98958](https://mathoverflow.net/questions/98958) (B. Steinberg, 2012) and Left to Solve
   [`mo-98958`](https://lefttosolve.com/p/mo-98958) (`@caa1982`, `lefttosolve2/open-math-agents`
   PR `#87937`, 2026-11-29, subgroup singularity); notes in `notes/problems/mo-98958.md`.
-* P. J. Davis, *Circulant Matrices*, 2nd ed., AMS Chelsea (1994), Theorem 3.2.2 (DFT
-  diagonalization and eigenvalues).
+* P. J. Davis, *Circulant Matrices*, Wiley (1979), Thm 3.2.2, pp. 72–73 (every circulant is
+  diagonalized by the Fourier matrix, with eigenvalues `p(ω^j)`: `dft_circulantMatrix_mulVec`,
+  `det_circulantMatrix`).
 * E. Amiot, *Music Through Fourier Space* (Springer, 2016), Thm 3.28 p. 67 (a set is periodic iff the
   complement of the zeros of its Fourier transform lies in a proper subgroup).
 
@@ -41,6 +42,10 @@ discrete Fourier transform `ZMod.dft` (`ZMod.dft_circulantMatrix_mulVec`), with 
   DFT eigenvalues and unitary circulant diagonalization over `Fin N` in
   `PaperLib/LinearAlgebra/Matrix/CirculantDFT.lean` (`Matrix.dftCirculantEigenvalue`,
   `Matrix.dftMatrix`) and `PaperLib/LinearAlgebra/Matrix/CirculantSpectral.lean`.
+
+PaperLib's statements are on `Fin N` with explicit exponentials; using them here would need a
+translation from `ZMod N` to `Fin N` and from `ZMod.stdAddChar` to `Complex.exp`, so this file
+stays on Mathlib's `ZMod.dft`.
 
 Ours: the standalone Mathlib-only `ZMod.dft` diagonalization and determinant characterization on
 `ZMod N`, yielding the `mo-98958` subgroup singularity statement as a corollary.
