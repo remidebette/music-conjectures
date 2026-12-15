@@ -211,24 +211,34 @@ bicirculants, arc-transitive dihedrants of valency 4) that no Lean library holds
 for chords of any size with no period (`HexRigidity.lean`, `NoteCounts.lean`): a nerve isomorphism
 renames the notes of each chord of the cover, and if the renaming is the same on all the chords
 that can be joined, an affine map sends one chord onto the other (`affineEquiv_of_rename_const`).
-**Proved here**, two cases where it is the same:
+**Proved here**, three cases where it is the same:
 
 - `affineEquiv_of_nerveIso_hexRigid`: in every ring of six of the cover, opposite steps use the
   same note. This is the general position.
 - `affineEquiv_of_nerveIso_noteCount`: the numbers of closed walks through each note
   (`noteCount`) tell the notes of the chord apart. The dominant seventh on 31 degrees is an
   example (`affineEquiv_of_nerveIso_seventh_thirtyOne`).
+- `affineEquiv_of_nerveIso_pairRigid` (`PairCounts.lean`): no permutation of the notes that leaves
+  one in place, other than the identity, keeps the numbers of walks between two notes
+  (`PairRigid`). This takes in symmetric chords, such as the minor seventh on 31 degrees, where the
+  symmetry leaves no note in place.
 
-Computed, not proved (Python, not committed): for 9 to 44 degrees, the multiples of 8 left out, the
-two cases together cover 1563 of the 2050 affine classes of four-note chords, with walks of up to
-six steps. On a prime number of degrees from 17 to 43, three or four classes are left. Most of the
-chords left have an affine map onto themselves that exchanges notes, as the minor seventh does, and
-such notes have the same counts.
+**Proved here: the theorem for all chords of four notes on 5, 7, 11, 17, 19, 23, 29, 31, 41 and 43
+degrees** (`TetradPrime.lean`, `tetradNerveConverse_nineteen`, `tetradNerveConverse_thirtyOne` and
+so on). On a prime number of degrees every chord of four notes is an affine image of some
+`{0, 1, b, c}`. On these numbers of degrees the third case settles all of them but the images of
+one chord, for instance `{0, 1, 5, 25}` on 31 degrees, and one chord left alone is settled by the
+others (`tetradNerveConverse_of_check`). The same check does not settle 13 and 37, where two
+classes are left.
+
+Computed, not proved (Python, not committed): for 5 to 44 degrees, the multiples of 8 left out, the
+first and third cases together cover 1796 of the 2056 affine classes of four-note chords. The
+chords left have a period, or a symmetry that leaves a note in place, or numbers of walks that
+behave as if they had one (often with two notes half the note clock apart).
 
 Open: the theorem for four notes on every number of degrees not divisible by 8, in Lean. What is
-missing is the chords with such a symmetry, those with two notes half the note clock apart or
-other notes with equal counts, and a proof for every number of degrees at once that the counts
-differ, where the second case is now checked one chord at a time.
+missing is the chords left above, and a proof for every number of degrees at once, where the
+numbers of walks are now computed one number of degrees at a time.
 
 ## The category of chords
 
