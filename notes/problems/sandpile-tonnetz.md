@@ -427,6 +427,8 @@ multigraph). Checked numerically on `(n, t, f) = (18, 1, 5), (36, 1, 5), (45, 1,
   every kind of such offsets for `A = 2, 3, 4, 5` (3, 9, 27 and 81 kinds; 27 notes in a second,
   243 notes in 8½ minutes): no exception. With §3 this proves pattern 3 for every note clock with
   `3^6 ∤ n`, and Conjecture H for every `a` would prove it for all.
+  **Now proved on paper for every `a`**, progressions included, in
+  [`sandpile-conjecture-h.md`](sandpile-conjecture-h.md): pattern 3 holds for every note clock.
 
 ### 5. The triad graph is a double cover after all, of the mirror-folded graph
 

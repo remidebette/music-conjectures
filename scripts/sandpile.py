@@ -38,6 +38,8 @@ What this script reports:
 * `--hard A`: the shapes the proof leaves to a finite check, on the note clock of `3^A` notes (offsets
   `0, t, t'` with `t = 1`, `t' = 2` modulo 3): the 3-parts of both groups, by a 3-adic Smith
   normal form.
+* `--symbol N`: the three congruences that the proof of Conjecture H rests on
+  (`notes/problems/sandpile-conjecture-h.md`, Step 1), for every such `t, t'` below `N`.
 * `--counter`: where pattern 3 fails (cubic bipartite graphs that are not Cayley graphs, the
   bipartite double covers of random cubic graphs, five-regular Haar graphs) and where it still
   holds (cubic Haar graphs of non-cyclic groups, cubic Cayley graphs by three involutions).
@@ -56,6 +58,7 @@ Usage:
     python scripts/sandpile.py --double 40
     python scripts/sandpile.py --factor 42
     python scripts/sandpile.py --hard 4
+    python scripts/sandpile.py --symbol 200
     python scripts/sandpile.py --counter
 """
 
@@ -65,7 +68,7 @@ import argparse
 import random
 import sys
 from collections import Counter
-from math import gcd, prod
+from math import comb, gcd, prod
 
 Matrix = list[list[int]]
 
@@ -601,6 +604,30 @@ def counter() -> None:
     print("  first failure (n, offsets, graph, two-move graph):", example)
 
 
+def symbol(bound: int) -> None:
+    """Step 1 of `notes/problems/sandpile-conjecture-h.md`: with `z = y - 1`, the symbol
+    `b b* - 9` of the note graph (times a power of `y`) is `z^2 (r0 + r1 z + r2 z^2 + ...)` with
+    `r0 = 6 r2` modulo 9, `3 | r1` and `r2 = 1` modulo 3, for offsets `0, t, t'` with `t = 1`,
+    `t' = 2` modulo 3."""
+    pairs = failures = 0
+    for third in range(1, bound, 3):
+        for other in range(2, bound, 3):
+            shift = max(third, other)
+            in_y: Counter[int] = Counter()
+            for i in (0, third, other):
+                for j in (0, third, other):
+                    in_y[shift + i - j] += 1
+            in_y[shift] -= 9
+            in_z = [sum(c * comb(e, k) for e, c in in_y.items()) for k in range(5)]
+            r0, r1, r2 = in_z[2:]
+            good = (in_z[0] == in_z[1] == 0 and r2 % 3 == 1 and r1 % 3 == 0
+                    and (r0 - 6 * r2) % 9 == 0)
+            pairs += 1
+            failures += not good
+    print(f"offsets 0, t, t' with t = 1, t' = 2 mod 3, below {bound}: {pairs} pairs, "
+          f"{failures} without the three congruences")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -609,6 +636,7 @@ def main() -> None:
     parser.add_argument("--double", type=int, metavar="N", help="N random k-regular bipartite graphs")
     parser.add_argument("--factor", type=int, metavar="N", help="pattern 3 against its proof")
     parser.add_argument("--hard", type=int, metavar="A", help="the finite check on 3^A notes")
+    parser.add_argument("--symbol", type=int, metavar="N", help="the congruences behind Conjecture H")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     args = parser.parse_args()
     if args.table:
@@ -621,9 +649,12 @@ def main() -> None:
         factor(args.factor)
     if args.hard:
         hard(args.hard)
+    if args.symbol:
+        symbol(args.symbol)
     if args.counter:
         counter()
-    if not (args.table or args.survey or args.double or args.factor or args.hard or args.counter):
+    if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
+            or args.counter):
         parser.print_help()
 
 
