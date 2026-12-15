@@ -1,7 +1,7 @@
 # Candidates
 
-Updated from `scripts/lts_scan.py` on **2026-12-14** (all tiers: 953 problems, 455 exact matches;
-table in `out/lts/scan-2026-12-14.md`, not committed; first scan was 2026-12-02: 947 problems,
+Updated from `scripts/lts_scan.py` (all tiers: 953 problems, 455 exact matches;
+table in `out/lts/`, not committed; first scan: 947 problems,
 451 exact). Summaries are our own words: the problems' texts stay on the site (the MathOverflow
 ones are CC BY-SA).
 
@@ -161,7 +161,7 @@ mo-285327) are solved on the site, and their merged Lean is worth reading before
 the note and triad graphs, the factor three between them; the briefs were not re-read, the site is
 not reachable from a cloud container).
 
-## Direct `formal-conjectures` scan (2026-12-14, commit `6a74b2ec`)
+## Direct `formal-conjectures` scan (commit `6a74b2ec`)
 
 Checked `google-deepmind/formal-conjectures` `main` directly (`6a74b2ec`, 2,110 `.lean` files — 745 commits and 72 new `.lean` files ahead of Left to Solve's `9097e2f9` pin). Zero files are explicitly about music theory; **12** structural / music-adjacent files were not caught by the Left to Solve scan (5 marked **promising**, all Tag B):
 

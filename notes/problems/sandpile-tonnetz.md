@@ -1,6 +1,6 @@
 # The sandpile group of the Tonnetz
 
-Left to Solve cluster: [mo-484430](https://lefttosolve.com/p/mo-484430) (**formalized and solved**, PR `#245473`, checked 2026-12-14), with
+Left to Solve cluster: [mo-484430](https://lefttosolve.com/p/mo-484430) (**formalized and solved**, PR `#245473`), with
 [mo-355788](https://lefttosolve.com/p/mo-355788),
 [mo-484596](https://lefttosolve.com/p/mo-484596),
 [mo-484625](https://lefttosolve.com/p/mo-484625),

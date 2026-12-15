@@ -7,7 +7,7 @@
 | Kind | known / solved on the site (was open with a Lean statement) |
 | Difficulty | 70/100 |
 | Tag | C: background for the Fuglede line |
-| State | marked `known` / solved on Left to Solve (checked 2026-12-14); G. Somlai, arXiv:2410.19138 (2024) |
+| State | marked `known` / solved on Left to Solve; G. Somlai, arXiv:2410.19138 (2024) |
 
 ## The question
 

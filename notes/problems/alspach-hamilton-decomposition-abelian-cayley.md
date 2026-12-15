@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`; open batch PR #223471 covers k = 2, k ≥ 3 remains open; checked 2026-12-14) |
+| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`; open batch PR #223471 covers k = 2, k ≥ 3 remains open) |
 | State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`); nothing sent |
 
 ## The question (our words; the site's brief)

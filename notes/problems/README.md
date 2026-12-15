@@ -19,7 +19,7 @@ including `Torus.lean` and `Symmetric.lean`.
 ## Index
 
 Tags as in `candidates.md` (A: music theory is the setting; B: about an object `MusicSpec` treats;
-C: a figure at most). Statuses refreshed from Left to Solve on 2026-12-14.
+C: a figure at most). Statuses refreshed from Left to Solve.
 
 | Id | The question, in one line | Tag | State | Use for Hearsight |
 |---|---|---|---|---|
