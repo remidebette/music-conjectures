@@ -105,7 +105,7 @@ non-progression offsets) is open.
 
 @[expose] public section
 
-namespace MusicConjectures.Sandpile
+namespace Sandpile
 
 open Matrix
 
@@ -1083,4 +1083,4 @@ theorem oneFactorTripled_twelve :
 
 end CorankOne
 
-end MusicConjectures.Sandpile
+end Sandpile

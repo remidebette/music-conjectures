@@ -13,7 +13,8 @@ Left to Solve is one destination among several, not the aim.
 Hearsight is the maintainer's main project ([site](https://hearsight.app),
 [repository](https://github.com/remidebette/hearsight)); its music
 theory is in `spec/lean/` (`MusicSpec`, core Lean 4.36, no Mathlib, names following Mathlib's).
-Nothing here imports it: the Lean versions differ. When a definition is taken from `MusicSpec`,
+Nothing here imports it: the two are kept apart by dependencies (core Lean vs Mathlib and PaperLib),
+and Hearsight's `spec/bridge` imports selected modules from here. When a definition is taken from `MusicSpec`,
 keep its name and say in its docstring which file it comes from. What Hearsight can use goes back
 by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 
@@ -71,7 +72,10 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
     in Tau Ceti or Mathlib; the file then moves to `KnownResults/`.
   - `MusicConjectures/`: exploration and conjectures, any import, in topic folders (Harmony,
     Grammar, Metre, Chords, Microtonal, VoiceLeading, Regions, Paths; README, "Layout"). A new
-    file goes in the folder of its topic; the namespace does not follow the folder.
+    file goes in the folder of its topic. Namespaces: a general lemma about a Mathlib object goes in
+    Mathlib's namespace for it (`SimpleGraph.Iso`, `Finset`, ...); a generic name of our own takes
+    its topic as prefix (`Regions.Periodic`, `Regions.MatrixTree`), so it cannot clash with
+    Mathlib or PaperLib later.
 
   In both known-result libraries: one result per file, in the folder of its field (the same
   folders), Mathlib's names, the source named with theorem and pages. Add its row to

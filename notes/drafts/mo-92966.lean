@@ -22,11 +22,11 @@ subgroup of ℤ² of index at most 11 (also with the two diagonal neighbours of 
 for the subgroups of ℤ³ with a cyclic quotient of order at most 7, and for the note grid of 12
 notes with steps 4 and 3 (`scripts/tonnetz_regions.py --swaps`: 747 domains, one group).
 Proved in this repository's library (not in this file): `main` for `n = 1`
-(`MusicConjectures.main_one`) and for `n = 2` with the subgroup of the 7-note clock, cells
-`(a, b)` with `2a + b ≡ 0 mod 7` (`MusicConjectures.SevenNotes.main_seven`).
+(`FundamentalDomains.main_one`) and for `n = 2` with the subgroup of the 7-note clock, cells
+`(a, b)` with `2a + b ≡ 0 mod 7` (`SevenNotes.main_seven`).
 
 **Proved in general** (in the library, not in this file, which keeps its `sorry` as
-the site's format asks): `MusicConjectures.Periodic.mo92966_main`
+the site's format asks): `Regions.Periodic.mo92966_main`
 (`MusicConjectures/Regions/GridSwaps.lean`), for every `n` and every subgroup of finite index, axioms
 propext, Classical.choice, Quot.sound. `notes/drafts/mo-92966-check.lean` copies the definitions
 and `main` of this file unchanged and closes `main` with it. The argument is in

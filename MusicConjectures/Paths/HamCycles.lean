@@ -11,7 +11,7 @@ the closing edge included. A cycle of `n` vertices is the closing of `2n` such l
 is left out, which way it is read); counting edge sets counts each cycle once, whatever its start
 and direction.
 
-`card_hamCycles`: on a graph on `Fin N` with a certificate of `MusicConjectures.BackbiteCheck`
+`card_hamCycles`: on a graph on `Fin N` with a certificate of `BackbiteCheck`
 (the list `c.paths` of the Hamiltonian paths ending at `v₀`, checked by the kernel to be
 complete), the number of Hamiltonian cycles is the number of distinct keys `cycKey` among the
 listed paths whose ends are joined. A cycle passes through `v₀`; rotating the list of a cycle
@@ -29,16 +29,16 @@ edge, is such a walk (`Walk.concat`), and a Hamiltonian cycle without its last e
 each taken once whatever its start and direction.
 
 The counts themselves (62 for the triads, 126 for the notes by thirds) are in
-`MusicConjectures.BackbiteCycles`.
+`BackbiteCycles`.
 
 Ours (no source): the definitions and the method.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.HamCycles
+namespace HamCycles
 
-open MusicConjectures.Backbite MusicConjectures.BackbiteCheck List
+open Backbite BackbiteCheck List
 
 variable {V W : Type*}
 
@@ -86,7 +86,7 @@ theorem cycleEdges_rotate [DecidableEq V] (l : List V) (k : ℕ) :
 
 variable {G : SimpleGraph V}
 
-theorem _root_.MusicConjectures.Backbite.IsHamPath.rotate_one {l : List V}
+theorem _root_.Backbite.IsHamPath.rotate_one {l : List V}
     (hl : IsHamPath G l) (hj : EndsJoined G l) (h2 : 2 ≤ l.length) :
     IsHamPath G (l.rotate 1) ∧ EndsJoined G (l.rotate 1) := by
   match l, hl, hj, h2 with
@@ -110,7 +110,7 @@ theorem _root_.MusicConjectures.Backbite.IsHamPath.rotate_one {l : List V}
       exact hxy.symm
 
 /-- Rotating a Hamiltonian path whose ends are joined gives another one. -/
-theorem _root_.MusicConjectures.Backbite.IsHamPath.rotate {l : List V} (hl : IsHamPath G l)
+theorem _root_.Backbite.IsHamPath.rotate {l : List V} (hl : IsHamPath G l)
     (hj : EndsJoined G l) (h2 : 2 ≤ l.length) (k : ℕ) :
     IsHamPath G (l.rotate k) ∧ EndsJoined G (l.rotate k) := by
   induction k with
@@ -373,4 +373,4 @@ theorem hamCycles_eq [DecidableEq V] :
 
 end Mathlib
 
-end MusicConjectures.HamCycles
+end HamCycles

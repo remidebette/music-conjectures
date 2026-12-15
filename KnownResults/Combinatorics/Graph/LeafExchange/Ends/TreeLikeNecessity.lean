@@ -11,10 +11,9 @@ public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
 /-!
 # Tree-like is necessary: spanning trees that leaf exchanges cannot link
 
-Moved here from `MusicConjectures/TreeLikeNecessity.lean` (namespace kept for the files that use
-it).
+Moved here from `MusicConjectures/TreeLikeNecessity.lean`.
 
-`MusicConjectures.TreeLike` proves that in a loopless tree-like multigraph any two spanning
+`TreeLike` proves that in a loopless tree-like multigraph any two spanning
 trees are linked by leaf exchanges (`leafEx_linked_treeLike`). Here is the converse, which makes
 the condition exact (`treeLike_iff_linked`): in a connected loopless multigraph that is not
 tree-like, two spanning trees are not linked (`not_linked_of_not_treeLike`).
@@ -46,7 +45,7 @@ sets only, no paths.
 
 @[expose] public section
 
-namespace MusicConjectures.LeafExchange
+namespace LeafExchange
 
 universe u v
 
@@ -378,4 +377,4 @@ theorem treeLike_iff_linked [DecidableEq W] [DecidableEq E] (hl : Loopless ends)
 
 end Piece
 
-end MusicConjectures.LeafExchange
+end LeafExchange

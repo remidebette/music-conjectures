@@ -1,6 +1,6 @@
 # The sandpile group of the Tonnetz
 
-Left to Solve cluster: [mo-484430](https://lefttosolve.com/p/mo-484430), with
+Left to Solve cluster: [mo-484430](https://lefttosolve.com/p/mo-484430) (**formalized and solved**, PR `#245473`), with
 [mo-355788](https://lefttosolve.com/p/mo-355788),
 [mo-484596](https://lefttosolve.com/p/mo-484596),
 [mo-484625](https://lefttosolve.com/p/mo-484625),
@@ -8,10 +8,7 @@ Left to Solve cluster: [mo-484430](https://lefttosolve.com/p/mo-484430), with
 [mo-178545](https://lefttosolve.com/p/mo-178545) (the last has a Lean statement); the two solved
 neighbours on spanning trees as a torsor of the sandpile group are
 [arxiv-2203.15079](https://lefttosolve.com/p/arxiv-2203.15079) and
-[mo-285327](https://lefttosolve.com/p/mo-285327). **The site is not reachable from the cloud
-container this work was done in** (the proxy refuses it), so the briefs were not re-read here;
-what `notes/candidates.md` records from the search is what we have, and the site's
-`solved` flag lags, so each brief must be read before any work is sent.
+[mo-285327](https://lefttosolve.com/p/mo-285327).
 
 ## The question, in plain words
 
@@ -48,7 +45,7 @@ Twelve notes:
 | the 24 triads under P, L, R | 156 008 448 | Z/2 × Z/2 × Z/8 × Z/736 × Z/6624 |
 | the 24 triads under L, R only (one cycle) | 24 | Z/24 |
 
-The square-pad count 367 500 agrees with `MusicConjectures.MatrixTree.det_lap12`, which the Lean
+The square-pad count 367 500 agrees with `Regions.MatrixTree.det_lap12`, which the Lean
 kernel checks from a triangular certificate, and with the closed form for circulant graphs
 (Y. Zhang, X. Yong, M. Golin, Discrete Math. 223 (2000), Lemma 1 p. 339): a cross-check of
 this script against something already proved here.

@@ -1,9 +1,9 @@
 module
 
-public import MusicConjectures.Harmony.ClockByOrderColour0
-public import MusicConjectures.Harmony.ClockByOrderColour1
-public import MusicConjectures.Harmony.ClockByOrderLerdahl0
-public import MusicConjectures.Harmony.ClockByOrderLerdahl1
+public import MusicConjectures.Harmony.ClockByOrder.Colour0
+public import MusicConjectures.Harmony.ClockByOrder.Colour1
+public import MusicConjectures.Harmony.ClockByOrder.Lerdahl0
+public import MusicConjectures.Harmony.ClockByOrder.Lerdahl1
 
 /-!
 # More of the harmony on every clock, by the order of the generator

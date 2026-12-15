@@ -54,7 +54,7 @@ Ours: the Lean, the instance. The construction is Jedrzejewski's.
 
 open scoped Pointwise
 
-namespace MusicConjectures.TilingCanons
+namespace TilingCanons
 
 open ZMod
 
@@ -160,4 +160,4 @@ theorem isVuzaCanon_jedrzejewski_seventyTwo :
   · unfold IsPeriodic
     decide +kernel
 
-end MusicConjectures.TilingCanons
+end TilingCanons

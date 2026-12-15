@@ -40,7 +40,7 @@ Ours: this instance (the three rows) and the proof, by the kernel (`decide +kern
 
 @[expose] public section
 
-namespace MusicConjectures.HexTours
+namespace HexTours
 
 open SimpleGraph
 
@@ -137,4 +137,4 @@ theorem card_edges : hexNotes.edgeFinset.card = 36 ∧ ∀ i, (tours i).edgeFins
   refine ⟨by decide +kernel, fun i => ?_⟩
   fin_cases i <;> decide +kernel
 
-end MusicConjectures.HexTours
+end HexTours

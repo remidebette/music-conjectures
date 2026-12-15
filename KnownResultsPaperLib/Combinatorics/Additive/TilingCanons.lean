@@ -141,7 +141,7 @@ small lemmas; the 72-pulse sets are the literature's.
 
 open scoped Pointwise
 
-namespace MusicConjectures.TilingCanons
+namespace TilingCanons
 
 open ZMod
 
@@ -451,4 +451,4 @@ theorem isSpectral_of_isTiling_of_card_primeFactors_le_two [NeZero n] {A B : Fin
 theorem isSpectral_vuzaRhythm : TilingCanons.IsSpectral vuzaRhythm :=
   isSpectral_of_isTiling_of_satisfiesT2 isTiling_vuzaRhythm_vuzaEntries satisfiesT2_vuzaRhythm
 
-end MusicConjectures.TilingCanons
+end TilingCanons

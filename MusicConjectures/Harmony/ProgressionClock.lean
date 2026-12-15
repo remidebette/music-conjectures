@@ -67,13 +67,13 @@ def Mode.chain : Mode → List ℤ
 structure Chord (n : ℕ) where
   root : ZMod n
   q : Quality
-  deriving DecidableEq
+  deriving DecidableEq, Repr
 
 /-- A key on a clock of `n` notes. -/
 structure Key (n : ℕ) where
   tonic : ZMod n
   mode : Mode
-  deriving DecidableEq
+  deriving DecidableEq, Repr
 
 def Chord.transpose (t : ZMod n) (c : Chord n) : Chord n := ⟨c.root + t, c.q⟩
 def Key.transpose (t : ZMod n) (k : Key n) : Key n := ⟨k.tonic + t, k.mode⟩
@@ -81,6 +81,15 @@ def Key.transpose (t : ZMod n) (k : Key n) : Key n := ⟨k.tonic + t, k.mode⟩
 /-- The tonic triad of a key. -/
 def Key.tonicChord (k : Key n) : Chord n :=
   ⟨k.tonic, if k.mode.tonicFamily = .minor then .min else .maj⟩
+
+/-- A chord and the note in its bass. -/
+structure SlashChord (n : ℕ) where
+  chord : Chord n
+  bass : ZMod n
+  deriving DecidableEq, Repr
+
+/-- A chord in root position. -/
+def Chord.root' (c : Chord n) : SlashChord n := ⟨c, c.root⟩
 
 variable (g : ZMod n)
 

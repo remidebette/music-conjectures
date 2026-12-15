@@ -31,7 +31,7 @@ kernel checks this closure.
 
 Usage:
     uv run scripts/backbite_stuck.py      # checks everything said above, about 1 s
-    uv run scripts/backbite_stuck.py --lean > MusicConjectures/Paths/BackbiteStuckData.lean
+    uv run scripts/backbite_stuck.py --lean > MusicConjectures/Paths/Data/BackbiteStuckData.lean
 """
 import sys
 from itertools import permutations
@@ -149,13 +149,13 @@ public import MusicConjectures.Paths.BackbiteCheck
 # Data for the stuck Hamiltonian path of G_20 (generated)
 
 Printed by `uv run scripts/backbite_stuck.py --lean` (do not edit by hand). Data, not trusted: the
-kernel checks it (`MusicConjectures.BackbiteStuck`). Vertex `6 * layer + i`, `i` the index of the
+kernel checks it (`BackbiteStuck`). Vertex `6 * layer + i`, `i` the index of the
 permutation in the lexicographic list of the six permutations of three things.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteStuckData
+namespace BackbiteStuckData
 
 set_option maxRecDepth 100000
 
@@ -175,7 +175,7 @@ def halvesX : List (List (Fin 120)) :=
 def halvesY : List (List (Fin 120)) :=
   {rows(ys)}
 
-end MusicConjectures.BackbiteStuckData""")
+end BackbiteStuckData""")
 
 
 if __name__ == "__main__":
