@@ -7,7 +7,8 @@ public import MusicConjectures.Chords.PairCounts
 
 **On 19 degrees and on 31 degrees, two chords of four notes whose orbit covers have isomorphic
 nerves are affinely equivalent** (`tetradNerveConverse_nineteen`, `tetradNerveConverse_thirtyOne`).
-The same is proved on 5, 7, 11, 17, 23, 29, 41 and 43 degrees.
+The same is proved on 5, 7, 11, 17, 23, 29, 41 and 43 degrees. `TetradUniform` completes the prime
+numbers.
 
 These are cases of the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
 graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2). The proof is
@@ -35,30 +36,34 @@ variable {n : ℕ} [NeZero n]
 
 /-! ### The numbers of walks as digits -/
 
+omit [NeZero n] in
+/-- The number of degrees shared by the chords `0` and `d`, counted on pairs of notes. -/
+theorem sum_share_indicator (A : Finset (ZMod n)) (d : ZMod n) :
+    share A 0 d = ∑ a ∈ A, ∑ b ∈ A, if b - a = d then 1 else 0 := by
+  have : share A 0 d = (A.filter fun a => a + d ∈ A).card := by
+    unfold share
+    refine (card_bij (fun a _ => 0 - a) (fun a ha => ?_) (fun a _ b _ hab => ?_)
+      (fun v hv => ?_)).symm
+    · obtain ⟨h₁, h₂⟩ := mem_filter.mp ha
+      exact mem_inter.mpr ⟨mem_image_of_mem _ h₁, mem_image.mpr ⟨a + d, h₂, by ring⟩⟩
+    · exact sub_right_injective hab
+    · obtain ⟨h₁, h₂⟩ := mem_inter.mp hv
+      obtain ⟨a, ha, rfl⟩ := mem_image.mp h₁
+      obtain ⟨b, hb, hbe⟩ := mem_image.mp h₂
+      refine ⟨a, mem_filter.mpr ⟨ha, ?_⟩, rfl⟩
+      have : a + d = b := by linear_combination hbe
+      rwa [this]
+  rw [this, card_filter]
+  refine sum_congr rfl fun a _ => ?_
+  have e1 : ∀ b, (b - a = d) ↔ (a + d = b) := fun b =>
+    ⟨fun h => by rw [← h]; ring, fun h => by rw [← h]; ring⟩
+  simp only [e1, sum_ite_eq]
+
 /-- The numbers of shared degrees, summed against a map that turns sums into products. -/
 theorem sum_share_mul {R : Type*} [CommSemiring R] (A : Finset (ZMod n)) (χ : ZMod n → R)
     (hχ : ∀ a b, χ (a + b) = χ a * χ b) :
     ∑ d, (share A 0 d : R) * χ d = (∑ a ∈ A, χ a) * ∑ a ∈ A, χ (-a) := by
-  have h : ∀ d, share A 0 d = ∑ a ∈ A, ∑ b ∈ A, if b - a = d then 1 else 0 := by
-    intro d
-    have : share A 0 d = (A.filter fun a => a + d ∈ A).card := by
-      unfold share
-      refine (card_bij (fun a _ => 0 - a) (fun a ha => ?_) (fun a _ b _ hab => ?_)
-        (fun v hv => ?_)).symm
-      · obtain ⟨h₁, h₂⟩ := mem_filter.mp ha
-        exact mem_inter.mpr ⟨mem_image_of_mem _ h₁, mem_image.mpr ⟨a + d, h₂, by ring⟩⟩
-      · exact sub_right_injective hab
-      · obtain ⟨h₁, h₂⟩ := mem_inter.mp hv
-        obtain ⟨a, ha, rfl⟩ := mem_image.mp h₁
-        obtain ⟨b, hb, hbe⟩ := mem_image.mp h₂
-        refine ⟨a, mem_filter.mpr ⟨ha, ?_⟩, rfl⟩
-        have : a + d = b := by linear_combination hbe
-        rwa [this]
-    rw [this, card_filter]
-    refine sum_congr rfl fun a _ => ?_
-    have e1 : ∀ b, (b - a = d) ↔ (a + d = b) := fun b =>
-      ⟨fun h => by rw [← h]; ring, fun h => by rw [← h]; ring⟩
-    simp only [e1, sum_ite_eq]
+  have h := sum_share_indicator A
   calc ∑ d, (share A 0 d : R) * χ d
       = ∑ d, ∑ a ∈ A, ∑ b ∈ A, if b - a = d then χ d else 0 := by
         refine sum_congr rfl fun d _ => ?_
@@ -320,6 +325,20 @@ are affinely equivalent. It fails when 8 divides `n`. -/
 def TetradNerveConverse (n : ℕ) : Prop :=
   ∀ A B : Finset (ZMod n), A.card = 4 → B.card = 4 → NerveIso A B → AffineEquiv A B
 
+omit [NeZero n] in
+/-- When 4 is invertible on the number of degrees, a chord of four notes has no period. -/
+theorem injective_blocks_of_isUnit (h4 : IsUnit (4 : ZMod n)) {A : Finset (ZMod n)}
+    (hA : A.card = 4) : Function.Injective fun x : ZMod n => A.image (x - ·) := by
+  intro x y hxy
+  have h : ∀ z : ZMod n, ∑ w ∈ A.image (z - ·), w = 4 * z - ∑ a ∈ A, a := by
+    intro z
+    rw [sum_image fun a _ b _ hab => sub_right_injective hab, sum_sub_distrib, sum_const, hA,
+      nsmul_eq_mul]
+    rfl
+  have h' := congrArg (fun s : Finset (ZMod n) => ∑ w ∈ s, w) hxy
+  simp only [h] at h'
+  exact h4.mul_left_cancel (by linear_combination h')
+
 section Prime
 
 variable {p : ℕ} [Fact p.Prime]
@@ -327,21 +346,13 @@ variable {p : ℕ} [Fact p.Prime]
 /-- On a prime number of degrees other than 2, a chord of four notes has no period. -/
 theorem injective_blocks_of_prime (hp : p ≠ 2) {A : Finset (ZMod p)} (hA : A.card = 4) :
     Function.Injective fun x : ZMod p => A.image (x - ·) := by
-  intro x y hxy
-  have h : ∀ z : ZMod p, ∑ w ∈ A.image (z - ·), w = 4 * z - ∑ a ∈ A, a := by
-    intro z
-    rw [sum_image fun a _ b _ hab => sub_right_injective hab, sum_sub_distrib, sum_const, hA,
-      nsmul_eq_mul]
-    rfl
-  have h' := congrArg (fun s : Finset (ZMod p) => ∑ w ∈ s, w) hxy
-  simp only [h] at h'
   have h4 : (4 : ZMod p) ≠ 0 := by
     intro h0
     have : ((2 ^ 2 : ℕ) : ZMod p) = 0 := by push_cast; exact h0
     have := (ZMod.natCast_eq_zero_iff _ _).mp this
     exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
       ((Fact.out : p.Prime).dvd_of_dvd_pow this))
-  exact mul_left_cancel₀ h4 (by linear_combination h')
+  exact injective_blocks_of_isUnit h4.isUnit hA
 
 /-- On a prime number of degrees every chord of four notes is an affine image of some
 `{0, 1, b, c}`. -/
