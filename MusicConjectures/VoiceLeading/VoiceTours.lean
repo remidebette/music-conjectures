@@ -151,7 +151,7 @@ theorem hasClosedTour_iff_isHamiltonian {n k : ℕ} [NeZero n]
 chords (at least 3), consecutive ones joined by a move and the last joined to the first. The list
 becomes a cycle through PaperLib's `PaperLib.SimpleGraph.isHamiltonian_of_cyclic_chain` (module
 `PaperLib.Combinatorics.SimpleGraph.HypercubeGray`, google-deepmind/formal-papers v4.36.0;
-AI-written, reviewed only by agents: its statement was read for this file). Every hypothesis can
+AI-written, reviewed only by agents). Every hypothesis can
 be checked by `decide` on a concrete list. -/
 theorem hasClosedTour_of_list {n k : ℕ} [NeZero n] (l : List (Chord n k)) (hne : l ≠ [])
     (hnd : l.Nodup) (hlen : l.length = Fintype.card (Chord n k)) (h3 : 3 ≤ l.length)

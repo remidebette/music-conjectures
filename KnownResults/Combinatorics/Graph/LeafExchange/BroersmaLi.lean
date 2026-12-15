@@ -37,7 +37,7 @@ Source: H. Broersma, X. Li, *The connectivity of the leaf-exchange spanning tree
 graph*, Ars Combin. 43 (1996), 225-231, Theorem 1, p. 226, for simple graphs; the proofs for
 multigraphs used here are ours.
 
-Libraries used, statements read: Mathlib's `Graph` (`Graph.induce`, `Graph.deleteVerts`,
+Libraries used: Mathlib's `Graph` (`Graph.induce`, `Graph.deleteVerts`,
 `Graph.edgeCut`, `Graph.IsClosedSubgraph.mem_iff_of_isLink`); Tau Ceti's connectivity
 (`Graph.IsConnectedComponentOf`, `Graph.connectedComponentOf`,
 `Graph.mem_vertexSet_connectedComponentOf_iff`, `Graph.Reachable.edgeCut_nonempty`,
