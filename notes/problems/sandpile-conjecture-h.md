@@ -159,6 +159,15 @@ identity in `t = 3u + 1`, `t' = 3v + 2` (it is the Lean proof below).
 * `Sandpile.symbol_eq_X_sq_mul`: Step 1 over `ℤ[z]`: `y^(t + t') (b b* − 9) = z² R` with
   `R₀ ≡ 6 (mod 9)`, `3 ∣ R₁`, `R₂ ≡ 1 (mod 3)`, for every `t ≡ 1`, `t' ≡ 2 (mod 3)`. The proof
   works modulo `(9z², 3z³, z⁵)`, where `y³ = 1 + d` with `d² = 0`.
+* `Sandpile.oneFactorTripled_of_card_torsionBy`, in
+  [`MusicConjectures/Chords/SandpileUlm.lean`](../../MusicConjectures/Chords/SandpileUlm.lean):
+  on any note clock, if the triads' group has as many elements killed by `3^j` as
+  `(b + 2, b + 1, b + 1)` and the notes' group as many as `(b + 2, b + 1, b)`, for every `j`, then
+  the conclusion of `OneFactorTripled` holds. It goes through PaperLib's Ulm–Kaplansky invariants
+  (`ulmInvariant`, `nonempty_addEquiv_iff_forall_prime_ulmInvariant_eq`), with
+  `AddCommGroup.ulmInvariant_eq_of_card_torsionBy_eq` (counts give the invariants) and
+  `sameAwayFromThree` for the other primes. This is lemma 2 of the list below, done; what remains
+  is to compute the two counts.
 
 **The route for the rest.** Two routes, which share everything after the choice of the base ring.
 
