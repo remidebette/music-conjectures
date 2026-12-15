@@ -13,6 +13,7 @@ public import MusicConjectures.Regions.PadsAndTriads
 public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.Swap
 public import MusicConjectures.Chords.Sandpile
+public import MusicConjectures.Chords.SandpileThreeAdic
 public import MusicConjectures.Chords.SandpileThreePart
 public import MusicConjectures.Chords.SandpileUlm
 public import MusicConjectures.Regions.SevenHex
