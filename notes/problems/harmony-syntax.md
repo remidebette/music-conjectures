@@ -329,6 +329,25 @@ between specifications, footnote 3's exception and the error correction.
   by `G⁷` (Spec. 16 on the tonic), because HarmTrace's preference for Specs. 4–11 over 16–17 is not
   part of the grammar. The figures end on a tonic but a piece may end on a dominant: the
   sequences without their last chord are accepted too; reversed, they are rejected.
+- **The preference as a cost** (`MusicConjectures/Grammar/HarmTraceWeight.lean`): each rule has
+  the specification it comes from (`specOf`, never `other`: `specOf_ne_other`, every note
+  clock); `prefer` charges one for each use of Spec. 16 or 17 and nothing else, after the
+  report's rule that these apply only where Specs. 4–11 do not (pp. 6, 9); the cheapest tree
+  is certified (`cheapestHarmTrace`). **Computed** (same demo script): with a thousand per use
+  of Spec. 16 or 17 and one per rule, the cheapest tree found is the figure's tree, for the
+  report's Figs. 1 and 2 and the ISMIR Fig. 2, node for node. The order of the specifications
+  as a tie-break is not a cost and is left out.
+- **Against the experts' trees** (`scripts/TreebankHarmTrace.lean`, 12 notes, keys from the
+  heads of the trees): 5 of the 150 tunes of the Jazz Harmony Treebank are pieces of the
+  grammar. On those five, the share of the spans found that are the experts' is 87 of 136 with
+  one per rule, 85 of 136 with the uniform grammar, 95 of 142 with the preference: five tunes
+  say little. In 121 tunes some chord lies in no stretch that the grammar reads as one category
+  of the key (`JHT_GAPS=1`). The commonest, by tunes: the dominant seventh on the tonic in major
+  (32), on the lowered seventh degree (29), the major seventh chord on the fourth degree not
+  followed by a dominant (27), the dominant seventh on the third degree (24), the minor seventh
+  on the fifth degree (22). The grammar as the report prints it has no modulation and a
+  subdominant only before a dominant; HarmTrace itself gets through such chords with its
+  error correction, which deletes and inserts chords and is not modelled here.
 
 ## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/Grammar/RohrmeierExtension.lean`)
 
@@ -466,8 +485,8 @@ quoted above reaches 63% of the spans, on a measure that differs from ours.
   for the 2011 grammar.
 - Granroth-Wilding and Steedman's categorial grammar in the same frame (Steedman 1984 and
   HarmTrace are done).
-- HarmTrace's preferences as costs (Specs. 4–11 before 16–17), so that the cheapest tree is the
-  papers' tree; its bound on Specs. 16–20.
+- HarmTrace's bound on Specs. 16–20, and its error correction as costs for deleting and
+  inserting chords, without which 145 of the 150 expert tunes are outside its grammar.
 - Steedman's 1984 *language* is context-free, for a reason that says little
   (`Grammar/Steedman1984Finite.lean`): rules 1 and 2 halve a chord's time down to the beat and no
   rule adds a chord otherwise, so a sequence has at most 48 chords
