@@ -231,14 +231,32 @@ one chord, for instance `{0, 1, 5, 25}` on 31 degrees, and one chord left alone 
 others (`tetradNerveConverse_of_check`). The same check does not settle 13 and 37, where two
 classes are left.
 
+- `affineEquiv_of_nerveIso_ringRigid` (`RingRigidity.lean`), a fourth case that joins the first and
+  the third: opposite steps use the same note in the rings of six whose opposite steps have the same
+  numbers of closed walks and whose opposite corners have the same numbers of walks between their
+  two notes (`RingRigid`). A nerve isomorphism sends each ring it uses to such a ring.
+
+**Proved here: the theorem for all chords of four notes on every prime number of degrees**
+(`TetradUniform.lean`, `tetradNerveConverse_prime`), and on every number of degrees that no prime up
+to 23 divides (`tetradNerveConverse_of_primes`). Walks of one and two steps and rings of six only
+depend on which sums of three notes are equal. When the numbers from 1 to 27 are invertible, these
+equalities are those of one of 26 chords of integers (`exists_sameSums`), and each of the 26 passes
+the third or the fourth test (`models_check`).
+
 Computed, not proved (Python, not committed): for 5 to 44 degrees, the multiples of 8 left out, the
 first and third cases together cover 1796 of the 2056 affine classes of four-note chords. The
 chords left have a period, or a symmetry that leaves a note in place, or numbers of walks that
 behave as if they had one (often with two notes half the note clock apart).
 
-Open: the theorem for four notes on every number of degrees not divisible by 8, in Lean. What is
-missing is the chords left above, and a proof for every number of degrees at once, where the
-numbers of walks are now computed one number of degrees at a time.
+With the fourth case, walks of two steps leave no chord on the primes from 29 to 53. On numbers of
+degrees with a small prime factor some chords are left whatever the length of the walks (6 steps at
+most were tried): on 50 degrees 19 classes of 254, on 35 degrees 4 of 76. Many have two notes half
+the note clock apart, or a third of it.
+
+Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
+with a prime factor up to 23 that are not themselves prime (12 is done). There the relations between
+the notes are no longer those of a chord of integers, because an interval can vanish when it is
+multiplied by a small number.
 
 ## The category of chords
 

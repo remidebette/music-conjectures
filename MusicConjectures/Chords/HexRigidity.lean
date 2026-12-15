@@ -144,10 +144,14 @@ theorem rename_hex (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image (
   · rw [p₁, p₂, p₃]; ring
 
 omit [NeZero n] in
-/-- Two chords that share a degree rename the notes in the same way. -/
-theorem rename_step (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image (Y x - ·))
-    (hinj : Function.Injective Y) (hB : HexRigid B) (x : ZMod n) {a b : ZMod n}
-    (ha : a ∈ A) (hb : b ∈ A) {c : ZMod n} (hc : c ∈ A) :
+/-- Two chords that share a degree rename the notes in the same way, as soon as rings of six do not
+change the name of a note. -/
+theorem rename_step_of_hex
+    (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image (Y x - ·))
+    (hinj : Function.Injective Y)
+    (hex : ∀ (x : ZMod n) {a b c : ZMod n}, a ∈ A → b ∈ A → c ∈ A → a ≠ b → a ≠ c → b ≠ c →
+      Y (x - a + b) - e (x - a + b - c) = Y x - e (x - c))
+    (x : ZMod n) {a b : ZMod n} (ha : a ∈ A) (hb : b ∈ A) {c : ZMod n} (hc : c ∈ A) :
     Y (x - a + b) - e (x - a + b - c) = Y x - e (x - c) := by
   rcases eq_or_ne a b with rfl | hab
   · rw [sub_add_cancel]
@@ -155,7 +159,7 @@ theorem rename_step (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image 
   have n₁ : x ≠ x - a + b := fun h => hab (by linear_combination h)
   have other : ∀ c ∈ A, a ≠ c → b ≠ c →
       Y (x - a + b) - e (x - a + b - c) = Y x - e (x - c) :=
-    fun c hc hac hbc => rename_hex hY hinj hB x ha hb hc hab hac hbc
+    fun c hc hac hbc => hex x ha hb hc hab hac hbc
   -- the note `b`: its name in the second chord is the name of no other note in the first
   have hbb : Y (x - a + b) - e (x - a + b - b) = Y x - e (x - b) := by
     obtain ⟨t, ht, hte⟩ := rename_surj hY x (rename_mem hY (x - a + b) hb)
@@ -179,6 +183,14 @@ theorem rename_step (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image 
     · rw [← other t ht hat hbt] at hte
       exact absurd (rename_inj _ hte).symm hat
   · exact other c hc hac hbc
+
+omit [NeZero n] in
+/-- Two chords that share a degree rename the notes in the same way. -/
+theorem rename_step (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image (Y x - ·))
+    (hinj : Function.Injective Y) (hB : HexRigid B) (x : ZMod n) {a b : ZMod n}
+    (ha : a ∈ A) (hb : b ∈ A) {c : ZMod n} (hc : c ∈ A) :
+    Y (x - a + b) - e (x - a + b - c) = Y x - e (x - c) :=
+  rename_step_of_hex hY hinj (fun x _ _ _ => rename_hex hY hinj hB x) x ha hb hc
 
 end Rename
 

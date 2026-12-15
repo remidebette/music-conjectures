@@ -108,6 +108,8 @@ public import MusicConjectures.Chords.HexRigidity
 public import MusicConjectures.Chords.NoteCounts
 public import MusicConjectures.Chords.PairCounts
 public import MusicConjectures.Chords.TetradPrime
+public import MusicConjectures.Chords.RingRigidity
+public import MusicConjectures.Chords.TetradUniform
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
 public import MusicConjectures.Harmony.ProgressionClock
