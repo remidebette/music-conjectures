@@ -653,32 +653,6 @@ theorem rotationsSufficeTriads_eq_true (n : ℕ) [NeZero n] :
     rotationsSufficeTriads n = true :=
   rotationsSufficeFrom_eq_true fun _ ha => mem_triads_iff.mp ha
 
-theorem rotationsSufficeFrom_append (n : ℕ) (l l' : List (ℕ × ℕ × ℕ)) :
-    rotationsSufficeFrom n (l ++ l') =
-      (rotationsSufficeFrom n l && rotationsSufficeFrom n l') := by
-  simp [rotationsSufficeFrom, List.all_append]
-
-theorem triads_twelve_length : (triads 12).length = 220 := by decide +kernel
-
-theorem rotationsSufficeFrom_twelve_part₁ :
-    rotationsSufficeFrom 12 ((triads 12).take 55) = true :=
-  rotationsSufficeFrom_eq_true fun _ ha => mem_triads_iff.mp (List.mem_of_mem_take ha)
-
-theorem rotationsSufficeFrom_twelve_part₂ :
-    rotationsSufficeFrom 12 (((triads 12).drop 55).take 55) = true :=
-  rotationsSufficeFrom_eq_true fun _ ha =>
-    mem_triads_iff.mp (List.mem_of_mem_drop (List.mem_of_mem_take ha))
-
-theorem rotationsSufficeFrom_twelve_part₃ :
-    rotationsSufficeFrom 12 ((((triads 12).drop 55).drop 55).take 55) = true :=
-  rotationsSufficeFrom_eq_true fun _ ha =>
-    mem_triads_iff.mp (List.mem_of_mem_drop (List.mem_of_mem_drop (List.mem_of_mem_take ha)))
-
-theorem rotationsSufficeFrom_twelve_part₄ :
-    rotationsSufficeFrom 12 ((((triads 12).drop 55).drop 55).drop 55) = true :=
-  rotationsSufficeFrom_eq_true fun _ ha =>
-    mem_triads_iff.mp (List.mem_of_mem_drop (List.mem_of_mem_drop (List.mem_of_mem_drop ha)))
-
 /-- On 12 notes, for all 48 400 pairs of three-note chords, the best of the three rotations is a
 smallest voice leading in L1 (proved via `rotationsSuffice`, with no exhaustive search). -/
 theorem rotationsSufficeTriads_twelve : rotationsSufficeTriads 12 = true :=
