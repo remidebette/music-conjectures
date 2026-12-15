@@ -128,4 +128,75 @@ theorem exists_eisenstein_factor (R : ℤ[X]) (h0 : R.coeff 0 ≡ 6 [ZMOD 9])
     rw [map_sub, hβ2, map_ofNat, sub_self])
   exact ⟨α, β, γ, u, H.isUnit, by rw [← hγ]; ring, hgu⟩
 
+/-! ### Step 2: the powers of `1 + π`
+
+In a commutative ring with an element `π` such that `π² + 3aπ + 3b = 0` and `b = 2 + 3g` is a
+unit (the class of `X` in `ℤ₃[X]/(Q)`), `3 = π² t` with `t ≡ 1 (mod π)`, and the geometric sum
+`w(π) = 1 + (1 + π) + ⋯ + (1 + π)^(3^k − 1)` is `3^k (−2(b + aπ) + π z)`: its valuation is that
+of `3^k`, and its unit part is `≡ 2` modulo `π`. -/
+
+section StepTwo
+
+variable {S : Type*} [CommRing S]
+
+/-- Three geometric sums of the same length make one three times as long. -/
+theorem geom_sum_three_mul (x : S) (m : ℕ) :
+    ∑ i ∈ Finset.range (3 * m), x ^ i =
+      (∑ i ∈ Finset.range m, x ^ i) * (1 + x ^ m + x ^ (2 * m)) := by
+  rw [show 3 * m = m + (m + m) by ring, Finset.sum_range_add, Finset.sum_range_add]
+  simp only [pow_add, ← Finset.mul_sum]
+  ring
+
+theorem geom_sum_three_pow_mul (x : S) (k : ℕ) :
+    (∑ i ∈ Finset.range (3 ^ k), x ^ i) * (x - 1) = x ^ 3 ^ k - 1 :=
+  geom_sum_mul x _
+
+/-- **Step 2 of Theorem H.** -/
+theorem geom_sum_one_add_three_pow (π a b c g : S) (hπ : π ^ 2 + 3 * a * π + 3 * b = 0)
+    (hc : b * c = 1) (hb : b = 2 + 3 * g) (k : ℕ) (hk : 1 ≤ k) :
+    ∃ z : S, ∑ i ∈ Finset.range (3 ^ k), (1 + π) ^ i = 3 ^ k * (-2 * (b + a * π) + π * z) := by
+  -- `t` with `π² t = 3`, its inverse `s`, and `t = 1 + π e`
+  obtain ⟨t, ht⟩ : ∃ t : S, t = -(c ^ 2 * (b - 3 * a ^ 2 - a * π)) := ⟨_, rfl⟩
+  obtain ⟨s, hs⟩ : ∃ s : S, s = -(b + a * π) := ⟨_, rfl⟩
+  have hts : t * s = 1 := by
+    rw [ht, hs]; linear_combination (b * c + 1) * hc - (c ^ 2 * a ^ 2) * hπ
+  have h3 : π ^ 2 * t = 3 := by
+    rw [ht]
+    linear_combination (-(c ^ 2 * (b - 3 * a ^ 2 - a * π)) - 3 * c ^ 2 * a ^ 2) * hπ +
+      3 * (b * c + 1) * hc
+  obtain ⟨e, he⟩ : ∃ e : S, e = π * t * (-(1 + g) * c + a ^ 2 * c ^ 2) + c ^ 2 * a := ⟨_, rfl⟩
+  have hte : t = 1 + π * e := by
+    rw [he]
+    linear_combination ht - (-(1 + g) * c + a ^ 2 * c ^ 2) * h3 + (1 - c) * hc - c * hb
+  -- the induction: `w_(k+1)(π) = π^(2k+2) (2 t^k + π y)`
+  have key (k : ℕ) : ∃ y : S, ∑ i ∈ Finset.range (3 ^ (k + 1)), (1 + π) ^ i =
+      π ^ (2 * k + 2) * (2 * t ^ k + π * y) := by
+    induction k with
+    | zero =>
+      refine ⟨e + t, ?_⟩
+      norm_num [Finset.sum_range_succ]
+      linear_combination (-(1 + π)) * h3 + π ^ 2 * hte
+    | succ k ih =>
+      obtain ⟨y, hy⟩ := ih
+      set ω := ∑ i ∈ Finset.range (3 ^ (k + 1)), (1 + π) ^ i with hω
+      have hx : (1 + π) ^ 3 ^ (k + 1) = 1 + π * ω := by
+        have := geom_sum_mul (1 + π) (3 ^ (k + 1))
+        rw [← hω, add_sub_cancel_left] at this
+        linear_combination -this
+      refine ⟨t * y + t * π ^ (2 * k + 2) * (2 * t ^ k + π * y) ^ 2 +
+        π ^ (4 * k + 3) * (2 * t ^ k + π * y) ^ 3, ?_⟩
+      rw [show 3 ^ (k + 1 + 1) = 3 * 3 ^ (k + 1) by ring, geom_sum_three_mul, ← hω,
+        show 2 * 3 ^ (k + 1) = 3 ^ (k + 1) + 3 ^ (k + 1) by ring, pow_add (1 + π), hx, hy]
+      linear_combination (-(π ^ (2 * k + 2) * (2 * t ^ k + π * y) +
+        π ^ (4 * k + 5) * (2 * t ^ k + π * y) ^ 2)) * h3
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+  obtain ⟨y, hy⟩ := key k'
+  refine ⟨s ^ (k' + 1) * y, ?_⟩
+  have hts' : t ^ (k' + 1) * s ^ (k' + 1) = 1 := by rw [← mul_pow, hts, one_pow]
+  rw [hy, ← h3, mul_pow, show -2 * (b + a * π) = 2 * s by rw [hs]; ring]
+  linear_combination (-(π ^ (2 * k' + 2) * (2 * t ^ k'))) * hts -
+    π ^ (2 * k' + 3) * y * hts'
+
+end StepTwo
+
 end Sandpile
