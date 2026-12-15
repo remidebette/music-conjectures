@@ -106,7 +106,8 @@ paper" below); item 3 (a Mathlib-only prime-power case) is not started.
   prime-power number of elements, one of the two factors is periodic; p. 73 notes that `(p^λ)`,
   `(p^λ, q)` and `(p, q, r)` follow at once, crediting the earlier proofs to Hajós, Rédei and de
   Bruijn. §4 proves `(p², q²)` (Thm 3 p. 74), `(p², q, r)` (Thm 4 p. 75) and `(p, q, r, s)`
-  (Thm 5 p. 78) good; none of the three is formalised here. §5 (p. 85) uses de Bruijn's [1]
+  (Thm 5 p. 78) good; the first is formalised (`GoodClocksSquares.lean`, below), the other two
+  are not. §5 (p. 85) uses de Bruijn's [1]
   Thm 4 p. 263: every subgroup of a good group is good.
 - D. T. Vuza, Perspectives of New Music 29(2) (1991), Thm 2.1 p. 33: the same statement as Sands'
   Thm 2, with its converse (a size that is not a prime power has a factorisation with no
@@ -258,6 +259,63 @@ in every case checked (`N ≤ 600`); proving `R` not periodic when every `nᵢ �
 his Prop 2.2, part 1 pp. 36–37, is a model) would give the "only if" half of the classification:
 by Vuza's remark after Prop 2.2, the orders with every `nᵢ ≥ 2` are all the orders outside the
 list.
+
+## Pulse cycles of `p^a q^b` pulses with a prime-power voice, and of `p² q²` pulses
+
+Lean: [`SandsTwoPrimes.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/SandsTwoPrimes.lean),
+`isPeriodic_or_of_card_dvd_prime_pow` (Sands' Thm 2 p. 69 for `N = p^a q^b`: a voice with a number
+of onsets dividing `p^a` forces a periodic voice), and
+[`GoodClocksSquares.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/GoodClocksSquares.lean),
+`isGoodClock_prime_sq_mul_prime_sq` (Sands' Thm 3 p. 74), with `isGoodClock_thirtySix` and
+`isGoodClock_hundred`.
+
+### The proof of Thm 2 for two primes (ours)
+
+The proof of `p^k q` above, with the exponent of `q` let free. Let `F ⊕ E = ℤ/N`,
+`N = p^a q^b`, `|F|` dividing `p^a`, `a ≥ 1`.
+
+1. *`Φ_{p^a} ∤ F` ⇒ `E` repeats after `N/p`.* Dilate `F` by `q^b` (prime to `|F|`). For `j ≤ b`,
+   `Φ_{p^a q^j}` divides `F(x^{q^b})` iff `Φ_{p^a}` divides `F`
+   (`cyclotomic_mul_pow_dvd_comp_X_pow_pow_iff`, iterating PaperLib's scaling lemmas), so every
+   `Φ_{p^a q^j}` divides `E`, and (P) gives the period `N/p`
+   (`vadd_eq_self_of_cyclotomic_top`: the `d = N/gcd(ξ, N)` with `p^a ∤ d` divide `N/p`).
+2. *Every `Φ_{p^a q^j}` divides `F`* ⇒ `F` repeats after `N/p`.
+3. *Otherwise* `E` repeats after `N/q` (`keyStatementTwoPrimes`, induction on `a + b`, through
+   `0 ∈ F ∩ E` and Sands for two primes):
+   - `F ⊆ pℤ`: contract `F` (the hypotheses hold on `ℤ/(N/p)` with `a − 1`), slice `E`;
+   - `F ⊆ qℤ`: contract `F` with `b − 1`; the failing `j` is at least 2, since `F(x) = F'(x^q)`
+     makes `Φ_{p^a q} ∣ F` follow from `Φ_{p^a} ∣ F`;
+   - `E ⊆ pℤ`: for `a = 1` the slices of `F` are single pulses and the contraction of `E` is the
+     whole cycle; for `a ≥ 2`, multisection gives `Φ_{p^(a-1)}` in every slice of `F` and some
+     slice without `Φ_{p^(a-1) q^j}`;
+   - `E ⊆ qℤ`: impossible, `q` would divide `|F|`.
+
+A computer check of claim 3 on 36 pulses (every tiling with `|F|` a power of 2 or of 3, both
+orders of the primes; about 630 000 canons) found no counterexample before the proof.
+
+### Thm 3 (Sands' proof, p. 74)
+
+If a voice has a prime-power number of onsets, Thm 2 applies. Otherwise both have `p q`. `Φ_N`
+divides the mask of one of them (PaperLib's `IsTiling.cyclotomic_dvd_or`), and de Bruijn's
+Thm 2 (Indag. Math. 15 (1953) p. 374; PaperLib's
+`ZMod.cyclotomic_dvd_maskPoly_iff_nonneg_fiber_decomp`, `TwoPrimeCyclotomic.lean`, credited to
+de Bruijn and Lam–Leung) writes its indicator as `P` cosets of the subgroup of order `p` plus `Q`
+of order `q`, with nonnegative coefficients. `p q = p P + q Q` forces `P = 0` or `Q = 0`, so the
+voice is a union of cosets of one subgroup (`vadd_eq_self_of_eq_sum_stdFiber`).
+
+Not formalised: Thm 4 (`p² q r`) and Thm 5 (`p q r s`). Both use Thm 2 with three or four
+primes, which the two-prime Sands theorem of PaperLib does not reach; Sands' own proof of Thm 2
+(pp. 69–73, through his Thm 1 on cyclotomic polynomials over cyclotomic fields) would be the way.
+
+### Library reuse check for these two files
+
+| Ours (file) | Class | What exists, and what would change |
+|---|---|---|
+| `cyclotomic_pow_mul_dvd_comp_X_pow_pow_iff`, `cyclotomic_dvd_comp_X_pow_pow_iff_of_not_dvd`, `cyclotomic_mul_pow_dvd_comp_X_pow_pow_iff` (SandsTwoPrimes) | (c) | Iterations of PaperLib's `cyclotomic_mul_dvd_comp_X_pow_iff` and `cyclotomic_dvd_comp_X_pow_iff_of_not_dvd` (`SubgroupReduction.lean`); no power form there or in Mathlib. Keep. |
+| `exists_eq_pow_mul_pow_of_dvd`, `factorization_pow_mul_pow_left` (SandsTwoPrimes, GoodClocksSquares) | (c) | A few lines from Mathlib's `Nat.dvd_prime_pow`, `Nat.Coprime.gcd_mul`, `Nat.factorization_mul`. Keep. |
+| `vadd_eq_self_of_cyclotomic_top` (SandsTwoPrimes) | (c) | Built on `vadd_eq_self_of_forall_cyclotomic_dvd` (TilingCanons). Keep. |
+| `KeyStatementTwoPrimes` and its induction (SandsTwoPrimes) | (c) | Generalises `KeyStatement` (GoodClocks), which it could replace; kept apart so `GoodClocks.lean` stays as merged. |
+| `vadd_eq_self_of_eq_sum_stdFiber` (GoodClocksSquares) | (c) | PaperLib's `vadd_stdFiber_eq_grid` and `mem_grid_iff` do the work; no "a union of fibres is periodic" lemma found. Keep. |
 
 ## Library reuse check
 
