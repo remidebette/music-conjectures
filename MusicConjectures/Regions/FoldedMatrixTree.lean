@@ -43,7 +43,7 @@ determinant is the number of `IsSTree` sets.
 PaperLib (google-deepmind/formal-papers, release v4.36.0, file
 `PaperLib/Combinatorics/MatrixTree/Multigraph.lean`, with the trees of
 `PaperLib/Combinatorics/Graph/Tree.lean`) is written by AI agents and reviewed only by agents;
-the statements used here were read, and what they say is what is stated above. Its proof goes
+what its statements say is what is stated above. Its proof goes
 through the Cauchy–Binet formula for an oriented incidence matrix.
 
 **On the grid** (`index_mul_sum_treeCount_eq_det`): `m · W` is the determinant of the reduced

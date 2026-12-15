@@ -25,7 +25,7 @@ rules, has a deterministic context-free language of closing progressions:
 `SyntaxDCFL.lean` (12 notes), `ProgressionClock.lean` (any note clock and generator).
 
 The automata are PaperLib's (`PaperLib/Computability/Automata/Pushdown.lean`, AI-written and
-agent-reviewed only; the definitions used were read: a deterministic pushdown automaton looks at
+agent-reviewed only: a deterministic pushdown automaton looks at
 its state and the top of its stack and either moves without reading or reads one symbol, with
 one stack operation; a word is accepted when some run reads all of it and stops in an accepting
 state; `Language.IsDeterministicContextFree` asks for finitely many states and stack symbols).

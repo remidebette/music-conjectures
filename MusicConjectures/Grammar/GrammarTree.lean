@@ -13,8 +13,7 @@ right sides of each symbol. When the symbols are finitely many this is a Mathlib
 `ContextFreeGrammar` (`grammarOf`).
 
 **Trees.** The derivation trees are PaperLib's parse trees (`ContextFreeGrammar.ParseTree`,
-`PaperLib/Computability/ContextFree/Basic.lean`; PaperLib is AI-written and only agent-reviewed,
-and the statements used here were read: `ParseTree.derives` and
+`PaperLib/Computability/ContextFree/Basic.lean`; PaperLib is AI-written and only agent-reviewed; `ParseTree.derives` and
 `derives_singleton_iff_nonempty_parseTree`, a symbol derives a word if and only if it has a parse
 tree for it). A PaperLib tree carries a proof at each node, so it cannot be computed with, printed
 or compared. `PTree` is the same tree with the proofs taken out: a surface chord (`term`), or a

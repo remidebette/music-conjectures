@@ -16,7 +16,7 @@ The details of each line are in its problem's note and in `git log`.
 | mo-92966, one-octave regions | **Proved in Lean**: `main` for every n and every subgroup of finite index (`Regions/GridSwaps.lean`, `mo92966_main`), through the folded graph and its spanning trees; the general claim holds when the folded graph is tree-like (Broersma and Li's condition). The counts 44, 96, 747 and 3487 kernel-checked (`SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), the weighted count by the matrix-tree theorem, steps (1, 2) by tribonacci numbers. Not sent to Left to Solve (the maintainer's decision). `notes/problems/mo-92966.md` |
 | arxiv-2610.05068, backbites | **Proved**: backbites link all Hamiltonian paths of the 24 triads, of the 12 notes by thirds and of the hexagonal pads (`Paths/Backbite*`), and the cycle counts 62 and 126. Our vertex-transitive conjecture is **false** (`Paths/BackbiteStuck.lean`). Kazazi's Conjecture 7.8 is stated, open. `notes/problems/arxiv-2610.05068.md` |
 | gillibert-fair-traversal | **Proved** for three moves, for any set of major/minor moves and for every connected Cayley graph of a dihedral group (`Paths/Fair*`); known on paper before. `notes/problems/gillibert-fair-traversal.md` |
-| Sandpile group of the Tonnetz | Computed (`scripts/sandpile.py`); the block identity behind "the triads have three times as many spanning trees" proved (`Chords/Sandpile.lean`); the patterns found are not proved. `notes/problems/sandpile-tonnetz.md` |
+| Sandpile group of the Tonnetz | Computed (`scripts/sandpile.py`); `threeTimes` (Pattern 1), `sameAwayFromThree` (Pattern 2), and §2 corank-one pattern 3 proved, on 12 notes (`oneFactorTripled_twelve`) and for every shape of corank one modulo three (`oneFactorTripled_of_gcd_eq`) (`Chords/Sandpile.lean`); general `OneFactorTripled` stated (corank more than one: the 3-adic reduction). `notes/problems/sandpile-tonnetz.md` |
 | Harmony, grammar, metre | The theory Hearsight uses: README, "Layout" and "Used by Hearsight" |
 | Known results | `notes/known/README.md` |
 
@@ -102,6 +102,27 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 - **Direct `formal-conjectures` scan (commit `6a74b2ec`, 5 promising additions in `notes/candidates.md`):** `Wikipedia/LovaszConjecture.lean`, `Arxiv/2211.15847/PeriodicTilingConjecture.lean` (ahead of LTS pin), `Arxiv/2408.15611/PeriodicGolayPairs.lean` (ahead of LTS pin), `Wikipedia/SnakeInTheBox.lean`, and `Arxiv/2604.22375/VisiblyPushdownGroups.lean` (ahead of LTS pin).
 
 *(Outside this promising list, 14 tracked unsolved problems in `notes/candidates.md` / `notes/problems/` are deferred — surveys, crowded major open conjectures, pending PRs, or loose C-tag geometry — and the raw 953-problem scan has ~326 non-music keyword collisions such as canonical divisors or algebraic tori.)*
+
+- **Harmony grammars: leads** (state and figures in `notes/problems/harmony-syntax.md`). In the
+  order intended:
+  1. *Steedman's context-free version.* He writes that his 1984 rules only look
+     context-sensitive and that equivalent context-free rules exist (draft of 1999, pp. 3 and
+     11). State that version in our frame; prove or test that it gives the same sequences as
+     `Grammar/Steedman1984.lean`.
+  2. *HarmTrace's preferences as costs* (its Specs. 4–11 before 16–17), so that the cheapest tree
+     of `Grammar/HarmTrace.lean` is the papers' tree.
+  3. *2020 into 2011.* Does every piece of the 2020 grammar have a 2011 tree? A separating
+     sequence, if any, needs a proof like `last_chord` for the 2011 grammar.
+  4. *Ranking past 57%.* Deeper context gains about a point (two rules above). Leads not tried:
+     the form of the tune (repeated sections, which no rule cost sees); a choice of context made
+     on analyses other than the 150 it is scored on; the contexts for the 2011 grammar.
+  5. *The three analyses outside the extended grammar*, and whether the added diminished rules
+     hold on analyses not used to choose them.
+  6. *Smaller ones.* The Figure 9 steps of Rohrmeier 2020 in the 2011 module; Steedman 1984 with
+     timed chords and the rest of his corpus; Granroth-Wilding and Steedman's categorial grammar
+     in the same frame; how the pile's single reading sits among the grammar's trees.
+  7. *For Hearsight.* A tree display over a chord sequence, now that the parser picks a tree
+     that agrees with experts on 57% of the brackets.
 
 ## Open questions
 

@@ -13,7 +13,7 @@ D. R. Wood, "Token graphs", *Graphs Combin.* 28 (2012) 365–380, §1;
 see `VoiceTours`). Here the two are shown equal (`voiceGraph_eq_tokenGraph`), with the token graph
 taken from Google DeepMind's PaperLib (`SimpleGraph.tokenGraph`, module
 `PaperLib.Combinatorics.SimpleGraph.TokenGraph`, google-deepmind/formal-papers v4.36.0;
-AI-written, reviewed only by agents: its statements were read for this file; the proofs here
+AI-written, reviewed only by agents; the proofs here
 rely on `tokenGraph_adj_iff_exists_insert_erase`, `tokenGraphIso` and `tokenGraphComplIso`).
 
 `voiceGraph` keeps its own definition, because the kernel-checked closed tour of

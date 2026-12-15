@@ -11,7 +11,7 @@ For a finite group `G` and Mathlib's Cayley graph `SimpleGraph.mulCayley S` (`u`
 `u * g`, `g ∈ S`), a coset path of the whole group (`IsCosetPath Γ ⊤ p`, steps in
 `S ∪ S⁻¹`) is a Hamiltonian path (`isHamiltonian_walkUpTo`). Left multiplication keeps the
 colour `{γ, γ⁻¹}` of every edge (PaperLib's automorphism `SimpleGraph.mulCayleyMulLeftIso`,
-`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`, AI-written, statement read), and over all `g ∈ G` an edge of colour `c` is met
+`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`, AI-written), and over all `g ∈ G` an edge of colour `c` is met
 `3 − |c|` times for each step of colour `c` of the path: twice for an involution, once
 otherwise (`card_translates`). So a family of coset paths with multiplicities whose colour
 counts, weighted by `3 − |c|`, agree on every colour gives the site's statement of

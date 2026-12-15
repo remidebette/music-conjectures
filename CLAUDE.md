@@ -60,9 +60,11 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   is only recorded (`left-to-solve-upstream`, the scan warns on a difference), and a proof meant
   for Left to Solve is checked against its pin separately before anything is sent.
 - **PaperLib first.** Before defining a graph notion or proving a general lemma, look in PaperLib
-  (and Mathlib); use it where it exists. PaperLib is AI-written and only agent-reviewed: read
-  the statement you rely on, and cite it as such. It may hold `@[megatheorem]` axioms: anything
-  that depends on one fails `scripts/CheckAxioms.lean` and is not allowed here.
+  (and Mathlib); use it where it exists. PaperLib is AI-written and only agent-reviewed: check
+  the statement you rely on, and cite it (file, declaration, release) as AI-written and
+  agent-reviewed, without saying in the repository that it was read. It may hold
+  `@[megatheorem]` axioms: anything that depends on one fails `scripts/CheckAxioms.lean` and is
+  not allowed here.
 - **Known results apart.** A result already in the literature that was not found in Lean does
   not go in `MusicConjectures/`. There are three libraries:
   - `KnownResults/`: known results ready to offer to Tau Ceti; Mathlib and Tau Ceti only (never
