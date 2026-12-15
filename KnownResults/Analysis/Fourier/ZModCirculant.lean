@@ -24,12 +24,13 @@ discrete Fourier transform `ZMod.dft` (`ZMod.dft_circulantMatrix_mulVec`), with 
 
 ## Sources
 
-* [MathOverflow 98958](https://mathoverflow.net/questions/98958) and Left to Solve
+* [MathOverflow 98958](https://mathoverflow.net/questions/98958) (B. Steinberg, 2012) and Left to Solve
   [`mo-98958`](https://lefttosolve.com/p/mo-98958) (`@caa1982`, `lefttosolve2/open-math-agents`
   PR `#87937`, 2026-11-29, subgroup singularity); notes in `notes/problems/mo-98958.md`.
 * P. J. Davis, *Circulant Matrices*, 2nd ed., AMS Chelsea (1994), Theorem 3.2.2 (DFT
   diagonalization and eigenvalues).
-* E. Amiot, *Music Through Fourier Space* (Springer, 2016), Ch. 1 & Thm 3.28 p. 67.
+* E. Amiot, *Music Through Fourier Space* (Springer, 2016), Thm 3.28 p. 67 (a set is periodic iff the
+  complement of the zeros of its Fourier transform lies in a proper subgroup).
 
 ## Lean: what exists
 

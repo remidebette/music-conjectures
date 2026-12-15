@@ -16,7 +16,7 @@ public import Mathlib.Tactic.NormNum.Prime
 Two musical questions on a note clock `ZMod n` that came out of solved Left to Solve
 problems:
 
-1. **Difference bases** (`mo-264072`, Taras Banakh 2017; disproved at `p = 37` on Left to Solve,
+1. **Difference bases** (`mo-264072`, asked by T. Banakh in 2017; disproved at `p = 37` on Left to Solve,
    PR #76408): a chord `B` whose differences `B - B` reach every interval of `ZMod n`
    (`Finset.IsDifferenceBasis`). Counting off-diagonal pairs `(a, b)` of `B` gives
    `|G| - 1 ≤ |B| (|B| - 1)` (`Finset.IsDifferenceBasis.card_mul_pred_ge`). On 12 notes this
@@ -35,10 +35,10 @@ problems:
 
 ## Sources
 
-* [MathOverflow 264072](https://mathoverflow.net/questions/264072) (Taras Banakh, 2017) and
+* [MathOverflow 264072](https://mathoverflow.net/questions/264072) (question asked by T. Banakh, 2017) and
   Left to Solve [`mo-264072`](https://lefttosolve.com/p/mo-264072) (`@timlantin`,
   `lefttosolve2/open-math-agents` PR `#76408`, 2026-11-29); notes in `notes/problems/mo-264072.md`.
-* [MathOverflow 182266](https://mathoverflow.net/questions/182266) and Left to Solve
+* [MathOverflow 182266](https://mathoverflow.net/questions/182266) (B. Xia, 2014; its definition) and Left to Solve
   [`mo-182266`](https://lefttosolve.com/p/mo-182266) (`lefttosolve2/open-math-agents`
   PR `#132810`); notes in `notes/problems/mo-182266.md`.
 * T. Beth, D. Jungnickel, H. Lenz, *Design Theory*, 2nd ed., Cambridge Univ. Press (1999),

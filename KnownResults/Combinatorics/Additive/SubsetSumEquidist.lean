@@ -26,7 +26,10 @@ mod 12 (`ZMod.card_pentatonic_sum_eq_twelve`, `ZMod.card_heptatonic_sum_eq_twelv
 
 ## Sources
 
-* `arXiv:2603.15830` ("Necklaces, subset sums, and cyclic permutations") and Left to Solve
+* R. Dougherty-Bliss and S. Elizalde, "Necklaces, subset sums, and cyclic permutations",
+  [arXiv:2603.15830](https://arxiv.org/abs/2603.15830) (v2), Prop. 4.3 pp. 13–14 (with
+  Lemma 4.1 p. 12; their `[n]` of Def. 3 p. 4 is `ZMod n` here), and Prop. 4.5 p. 14 (the affine
+  bijection, the idea of `ZMod.existsUnique_translate_sum_eq`); and Left to Solve
   [`arxiv-2603.15830`](https://lefttosolve.com/p/arxiv-2603.15830) (`@marcusbuffett`,
   `lefttosolve2/open-math-agents` PR `#56303`, 2026-11-29); notes in
   `notes/problems/arxiv-2603.15830.md`.

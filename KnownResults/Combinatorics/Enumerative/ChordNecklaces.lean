@@ -38,7 +38,9 @@ Concrete musical counts follow at once:
   `lefttosolve2/open-math-agents` PR `#39754`, 2026-11-28, binary necklaces with 6 black beads
   via Burnside's lemma and `card_orderOf_eq_totient`); notes in `notes/problems/oeis-a032191.md`.
 * P. A. MacMahon, "Applications of a theory of permutations in circular procession to the theory
-  of numbers", *Proc. London Math. Soc.* 23 (1892), 305–313.
+  of numbers", *Proc. London Math. Soc.* s1-23 (1892), 305–313,
+  https://doi.org/10.1112/plms/s1-23.1.305: the count with a fixed number of beads of each colour,
+  p. 305, after Jablonski and Moreau.
 * G. T. Toussaint, *The Geometry of Musical Rhythm* (CRC Press, 2013): necklaces as cyclic
   rhythms.
 
