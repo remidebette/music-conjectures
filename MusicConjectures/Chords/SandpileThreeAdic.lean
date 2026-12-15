@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.RingTheory.PowerSeries.WeierstrassPreparation
 public import MusicConjectures.Chords.SandpileThreePart
@@ -198,5 +199,179 @@ theorem geom_sum_one_add_three_pow (π a b c g : S) (hπ : π ^ 2 + 3 * a * π +
     π ^ (2 * k' + 3) * y * hts'
 
 end StepTwo
+
+/-! ### The ring `O = ℤ₃[X]/(Q)`
+
+`O` is the ring of integers of a ramified quadratic extension of `ℚ₃`, with uniformizer `π`, the
+class of `X`. We use only: its elements are `r₀ + r₁ π`, the reduction `O → F₃` sending `π` to
+`0`, and an element whose reduction is not zero is a unit (its norm is a 3-adic unit). -/
+
+section RingO
+
+variable (α β : ℤ_[3])
+
+/-- The Eisenstein quadratic `X² + 3αX + 3β` of Step 1. -/
+noncomputable def eisQ : ℤ_[3][X] := X ^ 2 + C (3 * α) * X + C (3 * β)
+
+theorem eisQ_monic : (eisQ α β).Monic := by
+  unfold eisQ; monicity!
+
+theorem eisQ_natDegree : (eisQ α β).natDegree = 2 := by
+  unfold eisQ; compute_degree!
+
+theorem root_sq_add (α β : ℤ_[3]) :
+    AdjoinRoot.root (eisQ α β) ^ 2 + 3 * AdjoinRoot.of _ α * AdjoinRoot.root (eisQ α β) +
+      3 * AdjoinRoot.of _ β = 0 := by
+  have : AdjoinRoot.mk (eisQ α β) (X ^ 2 + C (3 * α) * X + C (3 * β)) = 0 := AdjoinRoot.mk_self
+  simpa [map_add, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_X, AdjoinRoot.mk_C] using this
+
+/-- The reduction of `O` modulo `π`, onto the field of three elements. -/
+noncomputable def redO : AdjoinRoot (eisQ α β) →+* ZMod 3 :=
+  AdjoinRoot.lift PadicInt.toZMod 0 (by
+    simp only [eisQ, eval₂_add, eval₂_mul, eval₂_X_pow, eval₂_C, eval₂_X, map_mul]
+    have : PadicInt.toZMod (3 : ℤ_[3]) = 0 := by
+      rw [toZMod_eq_zero_iff_three_dvd]; exact ⟨1, by ring⟩
+    simp [this])
+
+theorem redO_mk (f : ℤ_[3][X]) :
+    redO α β (AdjoinRoot.mk _ f) = PadicInt.toZMod (f.coeff 0) := by
+  rw [redO, AdjoinRoot.lift_mk, eval₂_at_zero]
+
+theorem exists_coords (y : AdjoinRoot (eisQ α β)) :
+    ∃ r₀ r₁ : ℤ_[3], y = AdjoinRoot.of _ r₀ + AdjoinRoot.of _ r₁ * AdjoinRoot.root _ := by
+  obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective y
+  have hdeg : (p %ₘ eisQ α β).degree ≤ 1 := by
+    have := degree_modByMonic_lt p (eisQ_monic α β)
+    rw [degree_eq_natDegree (eisQ_monic α β).ne_zero, eisQ_natDegree] at this
+    exact Order.le_of_lt_succ this
+  refine ⟨(p %ₘ eisQ α β).coeff 0, (p %ₘ eisQ α β).coeff 1, ?_⟩
+  rw [AdjoinRoot.mk_eq_mk.mpr (show eisQ α β ∣ p - p %ₘ eisQ α β by
+    exact ⟨p /ₘ eisQ α β, by linear_combination -(modByMonic_add_div p (eisQ α β))⟩),
+    eq_X_add_C_of_degree_le_one hdeg]
+  simp [AdjoinRoot.mk_C, AdjoinRoot.mk_X, add_comm]
+
+theorem isUnit_of_toZMod_ne_zero {x : ℤ_[3]} (hx : PadicInt.toZMod x ≠ 0) : IsUnit x := by
+  rw [PadicInt.isUnit_iff]
+  refine le_antisymm (PadicInt.norm_le_one x) (not_lt.mp fun h => hx ?_)
+  rw [PadicInt.norm_lt_one_iff_dvd] at h
+  obtain ⟨y, hy⟩ := h
+  exact (toZMod_eq_zero_iff_three_dvd x).mpr ⟨y, by rw [hy]; push_cast; ring⟩
+
+/-- An element of `O` whose reduction modulo `π` is not zero is a unit. -/
+theorem isUnit_of_redO_ne_zero (y : AdjoinRoot (eisQ α β)) (hy : redO α β y ≠ 0) :
+    IsUnit y := by
+  obtain ⟨r₀, r₁, rfl⟩ := exists_coords α β y
+  set π := AdjoinRoot.root (eisQ α β)
+  set N := r₀ ^ 2 - 3 * α * r₀ * r₁ + 3 * β * r₁ ^ 2
+  have hr : redO α β (AdjoinRoot.of _ r₀ + AdjoinRoot.of _ r₁ * π) = PadicInt.toZMod r₀ := by
+    simp [redO, π, AdjoinRoot.lift_of, AdjoinRoot.lift_root]
+  have h3 : PadicInt.toZMod (3 : ℤ_[3]) = 0 := by
+    rw [toZMod_eq_zero_iff_three_dvd]; exact ⟨1, by ring⟩
+  have hN : IsUnit N := isUnit_of_toZMod_ne_zero (by
+    rw [hr] at hy
+    simp only [N, map_add, map_sub, map_mul, map_pow, h3, zero_mul, sub_zero, add_zero]
+    exact pow_ne_zero 2 hy)
+  have hmul : (AdjoinRoot.of _ r₀ + AdjoinRoot.of _ r₁ * π) *
+      (AdjoinRoot.of _ (r₀ - 3 * α * r₁) - AdjoinRoot.of _ r₁ * π) =
+        AdjoinRoot.of (eisQ α β) N := by
+    have := root_sq_add α β
+    simp only [N, map_add, map_sub, map_mul, map_pow, map_ofNat]
+    linear_combination (-(AdjoinRoot.of (eisQ α β) r₁) ^ 2) * this
+  exact isUnit_of_mul_isUnit_left (hmul ▸ hN.map _)
+
+end RingO
+
+/-! ### The notes on `3^a` notes: Step 3 of Theorem H
+
+`T = ℤ₃[X]/(XQ, w)`, with `w = 1 + (1 + X) + ⋯ + (1 + X)^(3^a − 1)`, is
+`Z/3^(a−1) × Z/3^(a+1) × Z/3^a`. In the coordinates `(m, y₀, y₁)` of `f ↦ (f(0), f(π))`
+(`f(π) = y₀ + y₁π` in `O`), the ideal `(XQ, w)` is `3^a v A` with `v = (1, ρ)` the unit part of
+`w`, and `A = {m ≡ y₀ (mod 3)}` the image of `ℤ₃[X]/(XQ)`; as `ρ ≡ 2 (mod π)`,
+`v A = {m ≡ −y₀ (mod 3)}`, whence the three coordinates `(2m + y₀)/3`, `−(m + y₀)` and `y₁` of
+`notesPsi`. -/
+
+section NotesCore
+
+variable (α β γ : ℤ_[3])
+
+/-- The geometric sum `1 + (1 + X) + ⋯ + (1 + X)^(N − 1) = ((1 + X)^N − 1)/X`. -/
+noncomputable def geomW (N : ℕ) : ℤ_[3][X] := ∑ i ∈ Finset.range N, (1 + X) ^ i
+
+theorem geomW_coeff_zero (N : ℕ) : (geomW N).coeff 0 = N := by
+  rw [geomW, ← lcoeff_apply, map_sum]; simp [coeff_zero_eq_eval_zero]
+
+theorem toZMod_three : PadicInt.toZMod (3 : ℤ_[3]) = 0 := by
+  rw [toZMod_eq_zero_iff_three_dvd]; exact ⟨1, by ring⟩
+
+variable {α β γ} in
+theorem toZMod_beta (hβ : β = 2 + 3 * γ) : PadicInt.toZMod β = 2 := by
+  rw [hβ, map_add, map_mul, toZMod_three, zero_mul, add_zero, map_ofNat]
+
+variable {α β γ} in
+/-- `w(π) = 3^a ρ` with `ρ ≡ 2 (mod π)` (Step 2). -/
+theorem mk_geomW (hβ : β = 2 + 3 * γ) (a : ℕ) (ha : 1 ≤ a) :
+    ∃ ρ : AdjoinRoot (eisQ α β), redO α β ρ = 2 ∧
+      AdjoinRoot.mk _ (geomW (3 ^ a)) = 3 ^ a * ρ := by
+  obtain ⟨u, hu⟩ := isUnit_of_toZMod_ne_zero (show PadicInt.toZMod β ≠ 0 by
+    rw [toZMod_beta hβ]; decide)
+  obtain ⟨z, hz⟩ := geom_sum_one_add_three_pow (AdjoinRoot.root (eisQ α β))
+    (AdjoinRoot.of _ α) (AdjoinRoot.of _ β) (AdjoinRoot.of _ (u⁻¹ : ℤ_[3]ˣ)) (AdjoinRoot.of _ γ)
+    (root_sq_add α β) (by rw [← map_mul, ← hu, Units.mul_inv, map_one])
+    (by rw [hβ, map_add, map_mul, map_ofNat, map_ofNat]) a ha
+  refine ⟨_, ?_, by rw [← hz]; simp [geomW, map_sum, AdjoinRoot.mk_X]⟩
+  simp only [map_add, map_mul, map_neg, map_ofNat, redO, AdjoinRoot.lift_of,
+    AdjoinRoot.lift_root, mul_zero, add_zero, zero_mul]
+  rw [show PadicInt.toZMod β = 2 from toZMod_beta hβ]
+  decide
+
+/-- The coordinates of `f(π)`: `f mod Q = y₀ + y₁ X`. -/
+theorem mk_eq_coords (f : ℤ_[3][X]) :
+    AdjoinRoot.mk (eisQ α β) f = AdjoinRoot.of _ ((f %ₘ eisQ α β).coeff 0) +
+      AdjoinRoot.of _ ((f %ₘ eisQ α β).coeff 1) * AdjoinRoot.root _ := by
+  have hdeg : (f %ₘ eisQ α β).degree ≤ 1 := by
+    have := degree_modByMonic_lt f (eisQ_monic α β)
+    rw [degree_eq_natDegree (eisQ_monic α β).ne_zero, eisQ_natDegree] at this
+    exact Order.le_of_lt_succ this
+  rw [AdjoinRoot.mk_eq_mk.mpr (show eisQ α β ∣ f - f %ₘ eisQ α β from
+    ⟨f /ₘ eisQ α β, by linear_combination -(modByMonic_add_div f (eisQ α β))⟩)]
+  conv_lhs => rw [eq_X_add_C_of_degree_le_one hdeg]
+  simp [AdjoinRoot.mk_C, AdjoinRoot.mk_X, add_comm]
+
+/-- The coordinates are unique. -/
+theorem coords_unique {c₀ c₁ d₀ d₁ : ℤ_[3]}
+    (h : AdjoinRoot.of (eisQ α β) c₀ + AdjoinRoot.of _ c₁ * AdjoinRoot.root _ =
+      AdjoinRoot.of _ d₀ + AdjoinRoot.of _ d₁ * AdjoinRoot.root _) : c₀ = d₀ ∧ c₁ = d₁ := by
+  have h' : AdjoinRoot.mk (eisQ α β) (C (c₁ - d₁) * X + C (c₀ - d₀)) = 0 := by
+    simp only [map_add, map_mul, AdjoinRoot.mk_C, AdjoinRoot.mk_X, map_sub]
+    linear_combination h
+  have h0 := eq_zero_of_dvd_of_degree_lt (AdjoinRoot.mk_eq_zero.mp h') (by
+    rw [degree_eq_natDegree (eisQ_monic α β).ne_zero, eisQ_natDegree]
+    exact lt_of_le_of_lt degree_linear_le (by norm_num))
+  have e1 := congrArg (fun p : ℤ_[3][X] => p.coeff 1) h0
+  have e0 := congrArg (fun p : ℤ_[3][X] => p.coeff 0) h0
+  simp at e0 e1
+  exact ⟨sub_eq_zero.mp e0, sub_eq_zero.mp e1⟩
+
+theorem coeff_zero_eq_modByMonic (f : ℤ_[3][X]) :
+    f.coeff 0 = (f %ₘ eisQ α β).coeff 0 + 3 * β * (f /ₘ eisQ α β).coeff 0 := by
+  conv_lhs => rw [← modByMonic_add_div f (eisQ α β)]
+  rw [coeff_add, mul_coeff_zero]
+  simp [eisQ]
+
+/-- A polynomial vanishing at `0` and at `π` is a multiple of `XQ`. -/
+theorem X_mul_eisQ_dvd (hβ : β = 2 + 3 * γ) {g : ℤ_[3][X]} (h0 : g.coeff 0 = 0)
+    (hπ : AdjoinRoot.mk (eisQ α β) g = 0) : X * eisQ α β ∣ g := by
+  obtain ⟨k, rfl⟩ := AdjoinRoot.mk_eq_zero.mp hπ
+  have hk : k.coeff 0 = 0 := by
+    rw [mul_coeff_zero] at h0
+    have hQ0 : (eisQ α β).coeff 0 = 3 * β := by simp [eisQ]
+    rw [hQ0] at h0
+    have hβ0 : β ≠ 0 := fun h => by
+      have := toZMod_beta hβ; rw [h, map_zero] at this; exact absurd this (by decide)
+    exact (mul_eq_zero.mp h0).resolve_left (mul_ne_zero (by norm_num) hβ0)
+  obtain ⟨k', rfl⟩ := X_dvd_iff.mpr hk
+  exact ⟨k', by ring⟩
+
+end NotesCore
 
 end Sandpile
