@@ -167,6 +167,45 @@ triangles of both orientations as faces, where here only one orientation is a fa
 
 No geometric treatment of the triads not in general position was found.
 
+## Four-note chords
+
+`MusicConjectures/Chords/NerveInvariants.lean`, `TetradTwelve.lean`. For four notes the converse
+fails exactly when 8 divides the number of degrees (H. Koike and I. Kovács, "Isomorphic
+tetravalent cyclic Haar graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208,
+Theorem 1.1, p. 2, for connected graphs). **Proved here on 12 degrees**
+(`tetradNerveConverse_twelve`), by invariants and a finite check, not by their route through
+automorphism groups.
+
+What a nerve isomorphism of two chords of the same size keeps, for chords of any size on any
+number of degrees (`NerveInvariants.lean`): it carries the blocks `x - A` of one cover onto the
+blocks of the other (`NerveIso.blocks_image`), so the number of blocks, every count of tuples of
+blocks sharing degrees in a given pattern (`NerveIso.tupleCount_share_eq`) and, for a chord with
+no period, the number of chords reached in `r` steps between chords sharing a number of degrees
+in a given set (`reach`, `NerveIso.card_reach_eq`) are the same.
+
+On 12 degrees there are 21 affine classes of four-note chords (`tetradReps`, `tetrad_cover`), 18
+with no period. Five numbers of reached chords tell the 18 apart: two steps sharing 2, two steps
+sharing 0, two steps sharing 3, two steps sharing 0 or 2, three steps sharing 0. The three
+classes with a period are told apart by the number of blocks and the triples of blocks sharing
+two degrees two by two (`tetradFeat`, `tetradFeat_nodup`).
+
+Computed, not proved (Python, not committed):
+
+- For 5 to 17 degrees the only pairs of four-note chords with isomorphic nerves that are not
+  affinely equivalent are on 8 and 16 degrees, as the theorem says.
+- On 12 degrees, counts of shared degrees on up to five blocks at a time leave one pair of classes
+  together, `{0, 1, 4, 7}` and `{0, 1, 3, 9}`. In the first cover the blocks sharing no degree with
+  a given one are a whole tone away and close into two rings of six; in the second they are a
+  fourth away and form one ring of twelve. That is why the proof counts reached chords.
+- The route of the triad theorem (the lattice wound onto the note clock) does not carry over
+  cheaply: the lattice is of rank 3, every four-note chord on 12 degrees has a vanishing vector
+  of squared length at most 8 where the directions have squared length 2, and the degenerate
+  families are many.
+- For five notes on 12 degrees the same numbers of reached chords leave two pairs of classes
+  together among the 25 with no period; more invariants are needed there.
+
+Open: the theorem for four notes on every number of degrees not divisible by 8, in Lean.
+
 ## The category of chords
 
 `MusicConjectures/Chords/CoverCategory.lean` (P, Definition 5.2 and Proposition 5.3, p. 44). The category

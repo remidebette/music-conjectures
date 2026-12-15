@@ -67,6 +67,8 @@ public import MusicConjectures.Metre.Form
 public import MusicConjectures.Harmony.Loops
 public import MusicConjectures.Harmony.Pivots
 public import MusicConjectures.Chords.OrbitCover
+public import MusicConjectures.Chords.NerveInvariants
+public import MusicConjectures.Chords.TetradTwelve
 public import MusicConjectures.Harmony.ModeMorphism
 public import MusicConjectures.Grammar.FunctionalExpansion
 public import MusicConjectures.Harmony.ChordVocabulary
