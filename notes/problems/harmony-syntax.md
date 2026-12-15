@@ -349,7 +349,23 @@ between specifications, footnote 3's exception and the error correction.
   followed by a dominant (27), the dominant seventh on the third degree (24), the minor seventh
   on the fifth degree (22). The grammar as the report prints it has no modulation and a
   subdominant only before a dominant; HarmTrace itself gets through such chords with its
-  error correction, which deletes and inserts chords and is not modelled here.
+  error correction, which deletes and inserts chords.
+- **With chords left out** (`MusicConjectures/Grammar/GrammarSkip.lean`, for any grammar): one
+  more symbol, the skip, writes any one chord, and every symbol may take a skip on either side;
+  a tree of the grammar is a tree of the new one with the same chords and cost (`valid_keep`,
+  `yield_keep`, `cost_keep`). The deletions of HarmTrace's error correction become a price per
+  chord skipped, and the cheapest tree is certified as before. **Computed**
+  (`scripts/TreebankHarmTraceSkip.lean`, 12 notes, keys from the heads, costs not fitted): all
+  150 tunes get a certified cheapest tree. With one per rule and ten per chord skipped, 421 of
+  the 4049 chords are skipped (34 tunes skip none) and 2189 of the 3826 spans found are the
+  experts' (57%); without the spans that only hang a skipped chord on a symbol, 2098 of 3405
+  (62%). With the preference (a thousand per use of Spec. 16 or 17, one per rule) and three
+  thousand per chord skipped: 441 chords skipped, 1988 of 3872 (51%), and 1898 of 3431 (55%).
+  For comparison, on the same tunes Rohrmeier's 2020 grammar, extended, gets 36% with one per
+  rule and 57% with fitted costs that see the rule above. The two are not the same test: a
+  piece of HarmTrace is a row of categories nested to the right here, and its skipped chords
+  are read by no rule. Not done: insertions; costs fitted from the experts' trees; the price
+  of a skip chosen by held-out tunes rather than by hand.
 
 ## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/Grammar/RohrmeierExtension.lean`)
 
@@ -487,8 +503,8 @@ quoted above reaches 63% of the spans, on a measure that differs from ours.
   for the 2011 grammar.
 - Granroth-Wilding and Steedman's categorial grammar in the same frame (Steedman 1984 and
   HarmTrace are done).
-- HarmTrace's bound on Specs. 16–20, and its error correction as costs for deleting and
-  inserting chords, without which 116 of the 150 expert tunes are outside its grammar.
+- HarmTrace's bound on Specs. 16–20; insertions in its error correction (deletions are done);
+  that a tree with skips, its skips taken out, is a tree of the grammar for the chords kept.
 - Steedman's 1984 *language* is context-free, for a reason that says little
   (`Grammar/Steedman1984Finite.lean`): rules 1 and 2 halve a chord's time down to the beat and no
   rule adds a chord otherwise, so a sequence has at most 48 chords
