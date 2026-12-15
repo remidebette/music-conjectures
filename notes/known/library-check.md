@@ -10,7 +10,7 @@ Nothing here has been offered anywhere.
 | PaperLib | Ours | What was done |
 |---|---|---|
 | `ZMod.isSpectral_of_satisfiesT1_satisfiesT2`, `ZMod.IsTiling.isSpectral_of_satisfiesT2` (`Analysis/Fourier/SpectralMeasure/TileSpectrum.lean`): Łaba 2002, Thm 1.5(i) | `LabaSpectral` (`KnownResultsPaperLib/Combinatorics/Additive/TilingCanons.lean`) | proved from it (`labaSpectral`, bridge `isSpectral_iff_zmod_isSpectral`) |
-| `Finset.addDiffCount_compl_self_add_two_mul_card` (`Combinatorics/DifferenceSet/Supplementary.lean`), any finite additive group | `Finset.addConvolution_neg_compl_add` (`KnownResults/Combinatorics/Additive/HexachordTheorem.lean`) | cited there (ours is the Mathlib-only version); each derived from the other in `KnownResultsPaperLib/Combinatorics/Additive/HexachordDiffCount.lean` |
+| `Finset.addDiffCount_compl_self_add_two_mul_card` (`Combinatorics/DifferenceSet/Supplementary.lean`), any finite additive group | `Finset.addConvolution_neg_compl_add` (`KnownResultsPaperLib/Combinatorics/Additive/HexachordTheorem.lean`) | used: ours is PaperLib's identity restated on Mathlib's `addConvolution`; the file moved to `KnownResultsPaperLib` |
 | `PaperLib.GeneralizedPermutahedron.basePolyhedron_eq_convexHull_greedyVertex` (`Combinatorics/Polytope/GeneralizedPermutahedron/Vertices.lean`), supermodular, over `ℝ` | `BasePolytope.mem_convexHull_greedy` (`KnownResults/Combinatorics/Polymatroid/GreedyVertices.lean`), submodular, any linearly ordered field | cited there |
 | `ZMod.dft_periodicAutocorr` (`Combinatorics/LegendrePair/Autocorrelation.lean`), Wiener–Khinchin on `ZMod ℓ` | `ZMod.dft_addConvolution_neg_self` (`KnownResults/Analysis/Fourier/ZModHexachord.lean`), the one-set Lewin lemma | cited there |
 

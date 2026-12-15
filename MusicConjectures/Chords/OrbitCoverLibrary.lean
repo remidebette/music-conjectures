@@ -2,7 +2,7 @@ module
 
 public import MusicConjectures.Chords.OrbitCover
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
-public import KnownResults.Combinatorics.Additive.IntervalVector
+public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
 public import PaperLib.AlgebraicTopology.SimplicialComplex.MetricComplex
 public import PaperLib.AlgebraicTopology.SimplicialComplex.DowkerTheorem
 
@@ -26,7 +26,7 @@ that the library's theorems apply (PaperLib is AI-written and only agent-reviewe
   cover has `n` chords, one transposition between any two.
 * `isFace_pair_iff`, `isFace_pair_iff_intervalClassCount` : two chords of the cover share a degree
   exactly when their indices differ by an interval present in the chord, that is when the
-  interval-class count of `KnownResults/Combinatorics/Additive/IntervalVector.lean` is positive.
+  interval-class count of `KnownResultsPaperLib/Combinatorics/Additive/IntervalVector.lean` is positive.
 * `coverRel`, `mem_dowkerLeft_coverRel`, `mem_dowkerRight_coverRel`, `nerveHomologyIso` : the
   nerve (chords as points, joined when they share a degree) and the **chord complex** (degrees as
   points, joined when they lie in one chord: for triads, the picture of a Tonnetz) are the two

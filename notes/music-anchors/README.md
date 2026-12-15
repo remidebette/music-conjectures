@@ -124,7 +124,7 @@ Sources are in `known/hexachord.md`.
   in a balanced way, or is one of a short exceptional list). *To try* (not yet heard): hold a
   reference chord such as C E G and play another chord against it; the intervals heard between
   the two chords already pin the second chord down.
-- *The interval vector* (`KnownResults/Combinatorics/Additive/IntervalVector.lean`): six counts,
+- *The interval vector* (`KnownResultsPaperLib/Combinatorics/Additive/IntervalVector.lean`): six counts,
   semitone to tritone. The six notes C D E F G A have `⟨1, 4, 3, 2, 5, 0⟩` (many fourths and
   fifths, no tritone), and so do the six notes left out, C♯ D♯ F♯ G♯ A♯ B. *To try* (not yet
   heard): play the two as slow arpeggios; both should sound open and fifth-heavy, with no

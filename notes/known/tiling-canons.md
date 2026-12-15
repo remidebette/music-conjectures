@@ -170,7 +170,7 @@ subgroup reduction and the dilation.
   `Polynomial.multisect_eq_of_eq_sum` (`Algebra/Polynomial/Multisection.lean`). All statements
   read. No good-group statement, no periodic-factor statement (grep for Hajós, good group,
   periodic factor: no hit in PaperLib, Mathlib, Tau Ceti).
-- Ours, new in `GoodClocks.lean`: (P) as `vadd_eq_self_of_forall_cyclotomic_dvd`; the lifts of a
+- Ours: (P) as `vadd_eq_self_of_forall_cyclotomic_dvd` (in `TilingCanons.lean`, used by `GoodClocks.lean`); the lifts of a
   period from a contraction or from all slices (`vadd_eq_self_of_subgroupContract`,
   `vadd_eq_self_of_cosetSlice`); `cyclotomic_dvd_setMaskPoly_cosetSlice`.
 
@@ -245,7 +245,7 @@ not import it; (c) nothing found.
 
 | Ours (file) | Class | What exists, and what would change |
 |---|---|---|
-| `vadd_eq_self_of_forall_cyclotomic_dvd` (GoodClocks) | (c) | PaperLib has the two halves we chain: `ZMod.dft_setRealWeight_eq_zero_iff_cyclotomic_dvd` (`RealMask.lean`) and our own `vadd_finset_eq_self_iff_dft` (KnownResults). No "period from cyclotomic factors" lemma; PaperLib's `isPeriod_periodicComplement_iff_vadd` and `card_filter_vadd_eq_dvd` (`Periodicity.lean`) speak of periods of the lift to `ℤ`, not of masks. Keep. |
+| `vadd_eq_self_of_forall_cyclotomic_dvd` (TilingCanons) | (c) | PaperLib has the two halves we chain: `ZMod.dft_setRealWeight_eq_zero_iff_cyclotomic_dvd` (`RealMask.lean`) and our own `vadd_finset_eq_self_iff_dft` (KnownResults). No "period from cyclotomic factors" lemma; PaperLib's `isPeriod_periodicComplement_iff_vadd` and `card_filter_vadd_eq_dvd` (`Periodicity.lean`) speak of periods of the lift to `ℤ`, not of masks. Keep. |
 | `indicator_eq_ofReal_setRealWeight'` (GoodClocks) | (c) | One `simp` line; no public PaperLib form found. Keep. |
 | `not_dvd_pow_of_ne` (GoodClocks) | (c) | Two lines from Mathlib's `Nat.Prime.dvd_of_dvd_pow`, `Nat.prime_dvd_prime_iff_eq`; no one-name lemma. Keep. |
 | `vadd_eq_self_of_two_cyclotomic`, `vadd_eq_self_right_of_not_cyclotomic_dvd` (GoodClocks) | (c) | Built on PaperLib's `IsTiling.dilateSetNat_left`, `IsTiling.cyclotomic_dvd_or`, `cyclotomic_dvd_comp_X_pow_iff_of_not_dvd`, `cyclotomic_mul_dvd_comp_X_pow_iff`, already used. Nothing closer. |

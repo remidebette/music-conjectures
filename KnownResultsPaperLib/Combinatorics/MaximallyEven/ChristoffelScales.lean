@@ -2,6 +2,7 @@ module
 
 public import PaperLib.Combinatorics.Words.Christoffel
 public import PaperLib.Combinatorics.Words.Lyndon
+public import PaperLib.Combinatorics.Words.Primitivity
 public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
 
 /-!
@@ -54,13 +55,15 @@ the rotations of a Christoffel word as the balanced circular words is private th
 so it is not used.
 
 **Corollaries from PaperLib**. When `c` and `d > 1` are coprime, the `d`
-modes of the scale are pairwise different step patterns (`modeSteps_jFun_zero_inj`,
-`nodup_modeSteps_jFun_zero`; on twelve and seven, `diatonic_modes_nodup`), from
-`List.lowerChristoffel_primitive` (`PaperLib/Combinatorics/Words/Christoffel.lean`); the mode
+modes of the scale are pairwise different step patterns (`nodup_modeSteps_jFun_zero`; on
+twelve and seven, `diatonic_modes_nodup`), from `List.isPrimitive_lowerChristoffel`
+(`PaperLib/Combinatorics/Words/Christoffel.lean`) and
+`List.IsPrimitive.nodup_map_range_rotate` (`PaperLib/Combinatorics/Words/Primitivity.lean`); the mode
 read from note `0` is lexicographically the least (`modeSteps_jFun_zero_lex_lt`: Locrian among
 the church modes), from `List.isLyndon_lowerChristoffel` (`PaperLib/Combinatorics/Words/Lyndon.lean`);
 and every mode of every maximally even scale has `c % d` large steps (`count_modeSteps_large`),
-from `List.countTrue_lowerChristoffel`. PaperLib is AI-written and agent-reviewed only; `scripts/CheckAxioms.lean` passes.
+from `List.countTrue_lowerChristoffel`. PaperLib is AI-written and agent-reviewed only;
+`scripts/CheckAxioms.lean` passes.
 -/
 
 @[expose] public section
@@ -280,45 +283,24 @@ theorem christoffel_params_of_coprime {c d : ℕ} (hd : 1 < d) (hcop : Nat.Copri
   rw [show c % d = 0 by omega, Nat.coprime_zero_right] at hcop'
   omega
 
-/-- **The modes are pairwise different** when `c` and `d > 1` are coprime: two notes of the
-scale `⌊c i / d⌋` (among its first `d`) whose modes have the same steps are the same note. The
-proof is PaperLib's `List.lowerChristoffel_primitive` (`Combinatorics/Words/Christoffel.lean`): no
-rotation `0 < m < d` fixes the Christoffel word. -/
-theorem modeSteps_jFun_zero_inj {c d : ℕ} (hd : 1 < d) (hcop : Nat.Coprime c d) {k l : ℕ}
-    (hk : k < d) (hl : l < d)
-    (h : modeSteps d (MaximallyEven.jFun (c : ℤ) (d : ℤ) 0) (k : ℤ) =
-      modeSteps d (MaximallyEven.jFun (c : ℤ) (d : ℤ) 0) (l : ℤ)) : k = l := by
-  obtain ⟨ha, hb, hab⟩ := christoffel_params_of_coprime hd hcop
-  have hd0 : 0 < d := by omega
-  rw [← rotate_lowerChristoffel_eq_modeSteps c d hd0 k hk,
-    ← rotate_lowerChristoffel_eq_modeSteps c d hd0 l hl, ← List.map_rotate,
-    ← List.map_rotate] at h
-  have h' := List.map_injective_iff.2 (stepValue_injective (c / d)) h
-  set L := List.lowerChristoffel (d - c % d) (c % d) with hL
-  have hlen : L.length = d := by rw [hL, List.length_lowerChristoffel]; omega
-  by_contra hkl
-  have hrot := congrArg (fun w ↦ w.rotate (d - k)) h'
-  simp only [List.rotate_rotate] at hrot
-  rw [show k + (d - k) = L.length by omega, List.rotate_length] at hrot
-  have key : L.rotate ((l + (d - k)) % L.length) = L := by
-    rw [List.rotate_mod]
-    exact hrot.symm
-  rw [hlen] at key
-  have hm : (l + (d - k)) % d = if k ≤ l then l - k else l + (d - k) := by
-    split_ifs
-    · rw [show l + (d - k) = (l - k) + d by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    · exact Nat.mod_eq_of_lt (by omega)
-  rw [hm] at key
-  split_ifs at key <;> exact List.lowerChristoffel_primitive ha hb hab (by omega) (by omega) key
-
-/-- The `d` modes of `⌊c i / d⌋`, read from its notes `0, …, d - 1`, are `d` different step
-patterns when `c` and `d > 1` are coprime. -/
+/-- **The modes are pairwise different**: the `d` modes of `⌊c i / d⌋`, read from its notes
+`0, …, d - 1`, are `d` different step patterns when `c` and `d > 1` are coprime. The proof is
+PaperLib's `List.IsPrimitive.nodup_map_range_rotate` (`Combinatorics/Words/Primitivity.lean`: the
+rotations of a primitive word are pairwise different) applied to
+`List.isPrimitive_lowerChristoffel` (`Combinatorics/Words/Christoffel.lean`). -/
 theorem nodup_modeSteps_jFun_zero {c d : ℕ} (hd : 1 < d) (hcop : Nat.Coprime c d) :
     ((List.range d).map
-      fun k : ℕ ↦ modeSteps d (MaximallyEven.jFun (c : ℤ) (d : ℤ) 0) (k : ℤ)).Nodup :=
-  List.Nodup.map_on (fun _ hk _ hl h ↦
-    modeSteps_jFun_zero_inj hd hcop (List.mem_range.1 hk) (List.mem_range.1 hl) h)
-    List.nodup_range
+      fun k : ℕ ↦ modeSteps d (MaximallyEven.jFun (c : ℤ) (d : ℤ) 0) (k : ℤ)).Nodup := by
+  obtain ⟨ha, hb, hab⟩ := christoffel_params_of_coprime hd hcop
+  have hlen : (List.lowerChristoffel (d - c % d) (c % d)).length = d := by
+    rw [List.length_lowerChristoffel]; omega
+  have key := ((List.isPrimitive_lowerChristoffel ha hb hab).nodup_map_range_rotate).map
+    (List.map_injective_iff.2 (stepValue_injective (c / d)))
+  rw [List.map_map, hlen] at key
+  convert key using 1
+  refine List.map_congr_left fun k hk ↦ ?_
+  rw [Function.comp_apply, List.map_rotate,
+    rotate_lowerChristoffel_eq_modeSteps c d (by omega) k (List.mem_range.1 hk)]
 
 /-- Twelve notes, seven: the seven church modes are seven different step patterns. -/
 theorem diatonic_modes_nodup :
