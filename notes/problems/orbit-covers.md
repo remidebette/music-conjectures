@@ -253,8 +253,25 @@ degrees with a small prime factor some chords are left whatever the length of th
 most were tried): on 50 degrees 19 classes of 254, on 35 degrees 4 of 76. Many have two notes half
 the note clock apart, or a third of it.
 
+**Proved here: 22 degrees** (`TetradClasses.lean`, `tetradNerveConverse_twentyTwo`), by a check written
+for any number of degrees (`tetradNerveConverse_of_classes`): a chord is brought to `{0, g, b, c}`
+with `g` in a short list, the numbers of walks settle most of them, and the few classes left are
+compared two by two.
+
+A route for the chords with two notes half the note clock apart (not proved). Write `n = 2h` and the
+chord `{0, h, b, c}`, with `b`, `c` and `b - c` not in `{0, h}`. Modulo `h` it is a triad
+`{0, b, c}` with one note doubled, and the triad theorem (`nerveIso_iff_affineEquiv_triad`) gives the
+class of that triad if a nerve isomorphism keeps the pairs of blocks `x`, `x + h`. What is left is how
+`b` and `c` are lifted from `h` to `2h` degrees. Adding `h` to the chord moves both lifts at once,
+and adding `h` to the multiplier moves the odd ones, so at most one choice of two remains: `c - b`
+or `c - b + h`. The walks that only use the notes `b` and `c` close after as many steps as the order
+of `c - b`, and these two orders differ when the choice matters, unless 8 divides `n`. This would
+explain the exception in the theorem of Koike and Kovács. Computed (Python, not committed): for even
+`n` from 6 to 72 the class of the triad with its doubled note and the order of `c - b` determine the
+chord exactly when 8 does not divide `n`. Still to prove: that a nerve isomorphism keeps the pairs.
+
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
-with a prime factor up to 23 that are not themselves prime (12 is done). There the relations between
+with a prime factor up to 23 that are not themselves prime (12 and 22 are done). There the relations between
 the notes are no longer those of a chord of integers, because an interval can vanish when it is
 multiplied by a small number.
 
