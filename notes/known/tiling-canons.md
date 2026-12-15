@@ -303,9 +303,99 @@ de Bruijn and Lam–Leung) writes its indicator as `P` cosets of the subgroup of
 of order `q`, with nonnegative coefficients. `p q = p P + q Q` forces `P = 0` or `Q = 0`, so the
 voice is a union of cosets of one subgroup (`vadd_eq_self_of_eq_sum_stdFiber`).
 
-Not formalised: Thm 4 (`p² q r`) and Thm 5 (`p q r s`). Both use Thm 2 with three or four
-primes, which the two-prime Sands theorem of PaperLib does not reach; Sands' own proof of Thm 2
-(pp. 69–73, through his Thm 1 on cyclotomic polynomials over cyclotomic fields) would be the way.
+Not formalised: Thm 4 (`p² q r`) and Thm 5 (`p q r s`). Thm 2 now holds for every cycle (next
+section); what is left is the special pair of each.
+
+### Sands' Thm 2 on every cycle, towards `p² q r` and `p q r s`
+
+Sands' Thms 4 and 5 need his Thm 2 for every cycle (a voice of prime-power size forces a
+periodic voice), plus one special pair each: voices of `p q` and `p r` onsets on `p² q r` pulses
+(pp. 75–78), and of `p q` and `r s` on `p q r s` (pp. 78–86). Neither special pair has a
+nonnegative fibre decomposition to lean on, since three or four primes divide the cycle. Those
+two pairs are the work left.
+
+Thm 2 on `N = p^a n` (`p ∤ n`, `a ≥ 1`), `F ⊕ E = ℤ/N`, `|F|` dividing `p^a`, is proved in
+[`SandsPrimePower.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/SandsPrimePower.lean)
+(`isPeriodic_or_isPeriodic_of_card_dvd_prime_pow`, standard axioms only). The route, ours after
+Sands' first steps:
+
+1. *`Φ_{p^a} ∤ F` ⇒ `E` repeats after `N/p`* (Tijdeman's dilation by `n`, Amiot's Thm 3.28).
+2. *Otherwise.* Write `ℤ/N = ℤ/p^a × ℤ/n` and `f = (α_f, β_f)`. The `α_f` are distinct (dilation
+   by an `r ≡ 0 (mod n)`, `r ≡ 1 (mod p^a)`), and with `Φ_{p^a} ∣ F` the set `F̄ = {α_f}` is a
+   union of cosets of the subgroup `H̄` of order `p` (PaperLib's prime-power fibre decomposition).
+   Let `u` be the gcd of `n` and of the differences `β_g − β_f` over pairs with `α_g = α_f + n p^(a-1)`.
+   If `u = n`, `F` repeats after `N/p`.
+3. *`Φ_{p^a d} ∣ E` for every `d ∣ n` with `d ∤ u`.* For every `t ∈ ℤ/n` there is an `r` prime to
+   `p` with `r ≡ 1 (mod p^a)`, `r ≡ t (mod n)`, so `F_t = {(α_f, t β_f)}` tiles with `E` too. If
+   `Φ_{p^a d}` divided every `F_t`, a Fourier inversion over `t` (at `ζ ω` in `ℂ`) would make each
+   class `{f : β_f ≡ z (mod d)}` a union of `H̄`-cosets in its `α`, and `d ∣ u`.
+4. *A vanishing mixed difference.* Let `h = N/p` and `k = p^a u`. Every `Φ_D` (`D ∣ N`) divides
+   `X^h − 1`, `X^{jk} − 1` or (step 3) the mask of `E`, so `X^N − 1` divides
+   `(X^h − 1)(X^{jk} − 1) E(X)`: `1_E(x) + 1_E(x + h + jk) = 1_E(x + h) + 1_E(x + jk)`.
+5. *A count modulo `p`.* Suppose `e₀ ∈ E`, `e₀ + k ∉ E`, and take the coset `C = f₀ + e₀ + ⟨k⟩`,
+   of `n/u` pulses, prime to `p`. Each `x ∈ C` is `f + e` once; if `e + ⟨k⟩ ⊂ E`, uniqueness would
+   put `e₀` in `e + ⟨k⟩`, so `e + j k ∉ E` for some `j`, and step 4 gives `e − h ∈ E`. Moving `f`
+   to the onset `σ f` with `α_{σ f} = α_f + n p^(a-1)` (so `σ f ≡ f + h (mod p^a u)` by the choice
+   of `u`), `(f, e) ↦ (σ f, e − h)` permutes these `n/u` pairs with order `p` and no fixed point:
+   `p` would divide `n/u`. So `E` repeats after `p^a u`.
+
+Steps 4 and 5 replace Sands' Lemma 2 (p. 68) and his count (pp. 72–73): his Lemma 2 writes `E`
+as a nonnegative sum of cosets of the two subgroups; the mixed difference gives the same split
+coset by coset, without the decomposition.
+
+#### A route for `p² q r` (Sands' Thm 4), not yet in Lean
+
+Only voices of `p q` and `p r` onsets are left. Write `ℤ/N = ℤ/p² × ℤ/q × ℤ/r`. Our route, in
+place of Sands' pp. 75–78:
+
+1. *Slicing.* Tijdeman's dilation by an `s ≡ 0 (mod r)`, `s ≡ 1 (mod p² q)` (prime to `|A|`) shows
+   that `Ā = A mod p² q` has `p q` distinct points and tiles `ℤ/p² q` with each slice
+   `B_z = {b : b ≡ z (mod r)}` (`p` onsets). By Thm 2, `Ā` is periodic or each `B_z` is a coset
+   of the order-`p` subgroup, and then `B` repeats after `N/p`. The same with `q`: `B̄ = B mod p² r`
+   is periodic or `A` repeats after `N/p`.
+2. *`Ā` and `B̄` periodic, of orders `q` and `r`.* Then `A = {(x, y, f(x, y)) : x ∈ S}`,
+   `B = {(x', g(x', z), z) : x' ∈ T}` with `S ⊕ T = ℤ/p²`, and for `x ∈ S`, `x' ∈ T` the graphs
+   `{(y, f(x, y))}` and `{(g(x', z), z)}` tile `ℤ/q r`, which is good: one of them is periodic,
+   so one of `f(x, ·)` and `g(x', ·)` is constant. If some `f(x, ·)` is not, every `g(x', ·)` is and
+   `B` repeats after `N/r`; else `A` repeats after `N/q`.
+3. *`Ā` and `B̄` both of order `p`* cannot happen: the onsets of each voice above a residue
+   modulo `p` then come in multiples of `p`, so the `N/p = p q r` multiples of `p`, each reached by
+   one pair, would be counted `p²` at a time.
+4. *`Ā` of order `p`, `B̄` of order `r`* (the mirror case is the same with `q` and `r` swapped).
+   - If `A` lies in one coset of the subgroup `H` of index `p`, moving `A` and each part of `B`
+     back to `H ≅ ℤ/p q r` gives canons with a voice of `r` onsets: by Thm 2 either all these
+     parts are cosets of the order-`r` subgroup (`B` repeats after `N/r`) or `A` is periodic.
+   - If not, take a slice `B_z` and divide `ℤ/p² q` by the order-`p` subgroup that keeps `Ā`:
+     the images tile `ℤ/p q`, which is good. The image of `Ā` is not periodic (it would put `A`
+     in one coset of `H`), so the image of `B_z` is: all onsets of `B_z` have one residue `h(z)`
+     modulo `q`. The `p` onsets of `B_z`, which share their residues modulo `q` and `r`, have
+     distinct residues modulo `p²`, and `B` has at least `r` onsets above each residue modulo `p²`
+     it meets (`B̄` has order `r`): so `B` meets `p` residues modulo `p²`, in `r` onsets each, one
+     per residue modulo `r`. Then every line `A_y` (the onsets with residue `y` modulo `q`, read modulo
+     `p²`) is one coset `s_y + pℤ/p²`, the residues `T` of `B` modulo `p²` meet each class modulo
+     `p` once, and `B = T' + C − b₀`, with `T'` the slice `B_0`, `C` the onsets of `B` above one
+     residue modulo `p²` (the graph of `h`) and `b₀` their common onset. The set `D = A + T'`
+     tiles with `C`. On the cosets of the multiples of `p²` both restrict to canons on `ℤ/q r`,
+     which is good: so `C` is periodic, and then `h` is constant and `B` repeats after `N/r`, or
+     `D` is kept by the shift `p² r`, of order `q`.
+     - *`D` kept by `p² r`.* Write `F(X)` for the residue modulo `r` of the onset of `D` above `X ∈ ℤ/p²`;
+       it does not depend on the residue modulo `q`, and it is constant on each `x + T` with `x`
+       in a line `s_y + pℤ` (equal there to the residue modulo `r` of the onset of `A` at `x`).
+       Take two lines whose classes `σ ≠ σ'` modulo `p` differ. Going from a set `x + T`
+       (`x ≡ σ`) to the set `x + tᵢ − t_π(i) + T` of class `σ'` through the point `x + tᵢ`
+       (`t_π(i) ≡ tᵢ + σ − σ'`), and back, moves `x` by `eᵢ − eⱼ`, with `eᵢ = tᵢ − t_π(i)`. The
+       `eᵢ` are not all equal, or `T` would be kept by a shift of order `p²`, so these moves, all
+       multiples of `p`, reach `x + p`: `A` repeats after `N/p`.
+
+A computer check on 60 pulses (all 11,430,240 canons with voices of 6 and 10 onsets) agrees with
+every case: no canon has `Ā` only `q`-periodic and `B̄` only `r`-periodic, and each other case
+ends as stated.
+
+Computer checks (every tiling of 60 = 2²·3·5 pulses with a voice of 2, 3, 4 or 5 onsets, about
+2.0 billion canons counting every complement), run before the proof: no exception to the claim
+that `E` repeats after `p^a u`, the `α_f` always distinct, and, with `0` in both voices, always one voice inside `ℓℤ` for a prime `ℓ`.
+That last property would let the induction of `SandsTwoPrimes.lean` run on every cycle; it is
+Sands' two-prime subgroup theorem when `N` has two primes, and is unproved here for more.
 
 ### Library reuse check for these two files
 
