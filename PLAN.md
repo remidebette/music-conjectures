@@ -91,8 +91,12 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
   - `HexOneTwoWords`, `HexOneTwoMachine`, `HexOneTwoTrack` and `HexOneTwoRegions`: words are
     regions, so `card_hexClass_formula` holds.
 
-  For the Tonnetz's steps 4 and 3 the same method needs a machine
-  seven values wide and its own proof: not tried.
+  For the Tonnetz's steps 4 and 3 the same method, with exact turns in a window of 4 or 7
+  values and no winding lemma, is proved for square pads: `Regions/SweepSquare.lean` gives
+  `count_twelve` (747) in about 30 s, beside `TwelveNotes` (`SweepMachine`, `SweepTrack`,
+  `SweepCount`, `SweepStep`, `SweepRegions`; `notes/problems/mo-92966.md`, "Steps 4 and 3 by a
+  sweep"). For hexagonal pads the kernel work measured about the same as `TwelveHex`'s:
+  not done.
 
 ### Solved Left to Solve proofs worth adapting
 

@@ -35,6 +35,12 @@ public import MusicConjectures.Regions.StepsOneTwo
 public import MusicConjectures.Regions.StepsOneTwoGrid
 public import MusicConjectures.Regions.StepsOneTwoTrib
 public import MusicConjectures.Regions.StepsOneTwoTransfer
+public import MusicConjectures.Regions.SweepMachine
+public import MusicConjectures.Regions.SweepTrack
+public import MusicConjectures.Regions.SweepCount
+public import MusicConjectures.Regions.SweepStep
+public import MusicConjectures.Regions.SweepRegions
+public import MusicConjectures.Regions.SweepSquare
 public import MusicConjectures.Regions.TwelveNotes
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
