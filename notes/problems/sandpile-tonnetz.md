@@ -512,11 +512,51 @@ generating pair of `Z/3 × Z/3` (24 pairs, no tail) and `Z/9 × Z/3` (216 pairs:
 of rank three: `g` and `h` generate the group, so its Sylow 3-subgroup has rank at most two, and
 for abelian groups Conjecture C is exactly Theorem H (cyclic 3-part, proved) together with H₂
 (rank two).
-The proof of Theorem H does not apply: its local ring becomes `ℤ₃[[z₁, z₂]]`, with two
-variables, and the modules are no longer of finite rank over `ℤ₃` before the relations of the
-group are imposed. What does carry over: modulo 3, `b = 1 + g + h ≡ z₁ + z₂` (with `g = 1 + z₁`,
-`h = 1 + z₂` in the group ring) is a regular parameter, and the reduction (R1)–(R3) of §3 to the
-Sylow 3-subgroup is written (on paper) for every finite abelian group.
+The proof of Theorem H does not apply as it stands: its local ring becomes
+`D₂ = ℤ₃[[z₁, z₂]]` (with `g = 1 + z₁`, `h = 1 + z₂` in the group ring), with two variables, and
+the modules are no longer of finite rank over `ℤ₃` before the relations of the group are imposed.
+The reduction (R1)–(R3) of §3 to the Sylow 3-subgroup is written (on paper) for every finite
+abelian group.
+
+**Towards H₂** (ours, proved on paper; the first is checked by `--rank-two`). Write
+`s = b − 3 = z₁ + z₂` and `z = z₂`, so `D₂ = ℤ₃[[z]][[s]]`; let `M = D₂² / L_G D₂²` (generators
+`e₁, e₂`, relations `3e₁ = b* e₂`, `3e₂ = b e₁`) and `𝔸 = D₂ / (9 − b b*)`: the triads' and the
+notes' cokernels are `M` and `𝔸` modulo the relations of the group.
+
+1. **One variable is enough.** `M` and `𝔸` are free of rank two over `ℤ₃[[z]]`, with bases
+   `e₁, e₂` and `1, s`. (Modulo `(3, z)` the relations become `s e₁ = 0` and `s e₂ = 0`, so
+   `e₁, e₂` generate by Nakayama's lemma; `M` has depth two, being the cokernel of an injective
+   map of free modules over a regular ring of dimension three, hence is free over the regular
+   ring `ℤ₃[[z]]` by the Auslander–Buchsbaum formula. The same for `𝔸`, where `b b* ≡ −s²`
+   modulo `(3, z)`.) The action of `s` on `M` is explicit: with `w = z/(1 + z)`,
+
+       s e₁ = 3(e₂ − e₁),    (2 − w) s e₂ = −(6 + 3z) e₁ + (6 + 3z − 2wz) e₂,
+
+   from `b e₁ = 3 e₂` and `(1 + s − z) b* = (3 − 3z + 2wz) + (2 − w) s`. Modulo 3 this is
+   `s e₁ = 0`, `s e₂ = (unit) z² e₂`: the two branches `s = 0` and `s = (unit) z²` of the curve
+   `b b* = 0` modulo 3, tangent at the origin. For `P = Z/3^i × Z/3^j` with `g, h` its standard
+   generators, the triads' cokernel is therefore the cokernel of `g^(3^i) − 1`, a two-by-two
+   matrix (`g = 1 + s − z`) over the group ring of the one cyclic group `Z/3^j`:
+   `python scripts/sandpile.py --rank-two I J` computes it this way and agrees with the graphs'
+   own Smith normal forms on `Z/3 × Z/3`, `Z/9 × Z/3`, `Z/27 × Z/3` and `Z/9 × Z/9`.
+2. **The triads' module is an ideal of the notes' ring.** `(u, v) ↦ 3u + b v` maps `M`
+   isomorphically onto the ideal `𝔫 = (3, b)` of `𝔸` (it kills both relations because
+   `b b* = 9` in `𝔸`, and it is injective because both sides have rank two over `ℤ₃[[z]]`),
+   and `𝔸 / 𝔫 = D₂/(3, b) = F₃[[z]]`. In Theorem H's setting this is the statement that the
+   triads' module is the maximal order: there `𝔫` is isomorphic to it. So for every abelian
+   group the triads' group is the torsion of `𝔫 ⊗ Ā`, `Ā = ℤ₃[P]/(9 − b b*)` the notes' ring.
+3. **What this gives, and what it does not.** With `c` the corank of `b` modulo 3
+   (`dim F₃[P]/(b)`), the map of 2 induces `K(G) → K(H)` (the map `down` of §1) with kernel
+   `Tor₁^{D₂}(F₃[[z]], ℤ₃[P]) ≅ (Z/3)^c` and image of index `3^(c−1)`. This fixes the orders and
+   the ranks but not the types: Theorem H needed the valuations of §4 on top of it, and H₂
+   needs their two-variable analogue.
+
+**A sharper form for standard generators** (computed with `--rank-two`, not proved). For
+`P = Z/3^i × Z/3^j`, `i ≥ j ≥ 1`, `m = i + j`, `g` and `h` the standard generators, the triads'
+3-part is `(m + 1, m, m, m − 1, m − 1)` followed, for each `ℓ = 1, …, j − 1`, by `2·3^ℓ` parts
+equal to `m − 2ℓ` and `2·3^ℓ` parts equal to `m − 2ℓ − 1`. Checked on `(i, j)` = (1,1), (2,1),
+(3,1), (4,1), (2,2), (3,2), (4,2), (3,3). Other generating pairs give other tails (the six 1's of
+`Z/9 × Z/3` above).
 
 ### 7. The literature
 
