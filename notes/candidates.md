@@ -1,10 +1,9 @@
-# Candidates (first scan)
+# Candidates
 
-Found by the first full run of `scripts/lts_scan.py` (all tiers: 947 problems, 451 of
-them exact matches; its table is `out/lts/scan-<date>.md`, not committed), sorted by hand, then
-the briefs (`https://lefttosolve.com/p/<id>/agent.txt`) of the problems kept were read on the same
-day. Summaries are our own words: the problems' texts stay on the site (the MathOverflow ones are
-CC BY-SA).
+Updated from `scripts/lts_scan.py` (all tiers: 953 problems, 455 exact matches;
+table in `out/lts/`, not committed; first scan: 947 problems,
+451 exact). Summaries are our own words: the problems' texts stay on the site (the MathOverflow
+ones are CC BY-SA).
 
 Tags:
 - **A**: music theory is the problem's own setting.
@@ -28,20 +27,20 @@ say solved. Trust the brief.
 | A | [mo-92966](https://lefttosolve.com/p/mo-92966) | unformalized | 55 | Count, up to translation, the connected fundamental domains of a finite-index subgroup of ℤⁿ acting on ℤⁿ's square grid; asked from music theory | `Lattice.lean`, `Torus.lean`: the Tonnetz as ℤ² modulo a subgroup |
 | A | [mo-75325](https://lefttosolve.com/p/mo-75325) | unformalized | 55 | What is known about quotients of partially ordered groups used in music (frequency space, Tonnetze), where the quotient forgets the order | Survey question: probably no precise statement to formalize; read for sources |
 | B | [Fuglede…dim_1](https://lefttosolve.com/p/Fuglede.FugledeConjecture.variants.dim_1) | open, Lean statement | 46 | In one dimension, a bounded set is spectral exactly when it tiles the line by translation | Rhythmic tiling canons on a cycle of n pulses (`Clock.lean`) |
-| B | [mo-182266](https://lefttosolve.com/p/mo-182266) | open, Lean statement | 55 | Bound the number of subsets of ℤ/v in which every nonzero difference occurs equally often (cyclic difference sets), by order | Chords on a note clock of v notes with a perfectly flat interval content (`Clock.lean`, `ClockLaws.lean`) |
-| B | [mo-473013](https://lefttosolve.com/p/mo-473013) | unformalized | 55 | In the plane tiled by hexagons with the reflection group Ã₂, which group elements come from a straight segment between two cells | `Triads.lean`, `Lattice.lean`: P, L, R are reflections of the Tonnetz's triangles across their edges |
+| B | [mo-473013](https://lefttosolve.com/p/mo-473013) | open, Lean statement (PR #218714 pending) | 55 | In the plane tiled by hexagons with the reflection group Ã₂, which group elements come from a straight segment between two cells | `Triads.lean`, `Lattice.lean`: P, L, R are reflections of the Tonnetz's triangles across their edges |
 | B | [LonelyRunnerConjecture](https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture) | open, Lean statement | 60 | Runners with distinct constant speeds on a circle: each is at some time far from all others | Loose: speeds as pulses of a polyrhythm on one cycle (`Clock.lean`) |
 | B | [oeis-a401165](https://lefttosolve.com/p/oeis-a401165) | open, Lean statement | 45 | As stated on the site: every planar difference set in ℤ/(m²+m+1) is of Singer's kind | Chords where every interval of the note clock occurs exactly once (`Clock.lean`); too hard as stated |
-| B | [mo-334883](https://lefttosolve.com/p/mo-334883) | unformalized | 55 | A weighted version of Golomb rulers (all weighted sums distinct): shortest ruler for a given count | Golomb and Sidon sets as "no interval twice"; loose |
-| B | [arxiv-2610.05068](https://lefttosolve.com/p/arxiv-2610.05068) | open, Lean statement found mis-stated | 70 | Are all the Hamiltonian paths of a graph linked by backbites (keep the start, reverse the ending); conjectured when every vertex has at least n/2 neighbours | The folded graphs of mo-92966: 12 notes on hexagonal pads have exactly 6 neighbours; progressions through all 24 triads. **Chosen** (found by re-reading the saved scan) |
-| C | [mo-233632](https://lefttosolve.com/p/mo-233632) | unformalized | 55 | How hard is it to decide whether a finite subset of ℤⁿ tiles ℤⁿ by the translates of some lattice | `Lattice.lean`: a one-octave block of the Tonnetz is such a tile; close to mo-92966 |
+| B | [Green31…abelian](https://lefttosolve.com/p/Green31.green_31.variants.abelian) | open, Lean statement | 47 | Every abelian group of order n has a Sidon subset of size at least 0.01√n | Chords with no interval twice on a note clock (`Clock.lean`) |
+| B | [arxiv-2610.05068](https://lefttosolve.com/p/arxiv-2610.05068) | open, mis-stated version proved (PR #39195) | 70 | Are all the Hamiltonian paths of a graph linked by backbites (keep the start, reverse the ending); conjectured when every vertex has at least n/2 neighbours | The folded graphs of mo-92966: 12 notes on hexagonal pads have exactly 6 neighbours; progressions through all 24 triads. **Chosen** (found by re-reading the saved scan) |
+| C | [mo-233632](https://lefttosolve.com/p/mo-233632) | open, Lean statement | 55 | How hard is it to decide whether a finite subset of ℤⁿ tiles ℤⁿ by the translates of some lattice | `Lattice.lean`: a one-octave block of the Tonnetz is such a tile; close to mo-92966 |
+| C | [mo-133946](https://lefttosolve.com/p/mo-133946) | open, Lean statement | 55 | Decide whether k squares of given side lengths form a fundamental domain for a periodic tiling of the plane | Beside mo-92966 (tilings of the plane) |
+| C | [oeis-a263135](https://lefttosolve.com/p/oeis-a263135) | open, Lean statement | 45 | Maximum neighbour contacts for n points placed on vertices of a hexagonal tiling | Hexagonal pad geometry (`Pads.lean`) |
 | C | [mo-406910](https://lefttosolve.com/p/mo-406910) | unformalized | 55 | Are the index-p sublattices of ℤ² equidistributed on the modular curve's unit tangent bundle, as p grows | `Torus.lean`: each index-p sublattice gives a torus of p cells, like the Tonnetz's 12 |
 | C | [mo-475817](https://lefttosolve.com/p/mo-475817) | open, Lean statement | 55 | Lonely runner on a sphere: n² walkers on n meridians; is there an empty disc of fixed radius around one of them at some time | Figure only |
 | C | [arxiv-2111.13688](https://lefttosolve.com/p/arxiv-2111.13688) | open, Lean statement | 70 | How long a runner must wait to be lonely; the site's statement contains the lonely runner conjecture for every n | With the lonely runner row |
 | C | [mo-350448](https://lefttosolve.com/p/mo-350448) | open, Lean statement | 55 | Is the largest Sidon set of every finite group of size about the square root of the group's order | The cyclic case (a note clock) is classical; the open core is other groups |
 | C | [wp-lander-s-conjecture](https://lefttosolve.com/p/wp-lander-s-conjecture) | open, Lean statement | 60 | In an abelian group with a difference set, a prime dividing both the order and the group's size has a non-cyclic Sylow subgroup | Background for mo-182266 |
 | C | [mo-326691](https://lefttosolve.com/p/mo-326691) | open | 55 | Count necklaces that contain a given substring | Count rhythms on a cycle that contain a given figure |
-| C | [arxiv-1801.02164](https://lefttosolve.com/p/arxiv-1801.02164) | open | 70 | Spectral product domains, and Fuglede for convex polytopes | Background for the Fuglede line only |
 
 ### Solved on the site already (read their proofs; figures only)
 
@@ -61,6 +60,11 @@ Nothing to prove; the merged Lean may be worth reading for definitions.
 | [mo-364129](https://lefttosolve.com/p/mo-364129) | Simultaneous vanishing rational relations among N-th roots of unity | Background for Fuglede and tilings (Lam–Leung) |
 | [arxiv-2603.15830](https://lefttosolve.com/p/arxiv-2603.15830) | Necklaces, subset sums and cyclic permutations | Rhythm counting |
 | [mo-98958](https://lefttosolve.com/p/mo-98958) | Which circulant graphs on ℤ/n have an invertible adjacency matrix | Interval graphs on the note clock |
+| [mo-182266](https://lefttosolve.com/p/mo-182266) | Upper bound on the number of cyclic difference sets in ℤ/v (was B; PR #132810) | Flat-interval chords (`Clock.lean`, `ClockLaws.lean`) |
+| [mo-334883](https://lefttosolve.com/p/mo-334883) | Shortest weighted unrestricted Golomb rulers (was B; `proofs/mo-334883.lean`) | Loose analogy only (`Scale.lean`) |
+| [mo-484430](https://lefttosolve.com/p/mo-484430) | Jacobian / sandpile groups of Cayley graphs (PR #245473) | Sandpile groups of note and triad Tonnetz graphs (`Chords/Sandpile.lean`) |
+| [mo-481931](https://lefttosolve.com/p/mo-481931) | Tilings in finite (not necessarily abelian) groups (PR #143095) | Group tilings beyond cyclic rhythmic canons |
+| [arxiv-1801.02164](https://lefttosolve.com/p/arxiv-1801.02164) | Spectrality of product domains and Fuglede for convex polytopes (was C; marked known/solved) | Background for the Fuglede line only |
 
 ## What the briefs show (A and B)
 
@@ -156,3 +160,22 @@ mo-285327) are solved on the site, and their merged Lean is worth reading before
 **Started**: [`problems/sandpile-tonnetz.md`](problems/sandpile-tonnetz.md) (the group of
 the note and triad graphs, the factor three between them; the briefs were not re-read, the site is
 not reachable from a cloud container).
+
+## Direct `formal-conjectures` scan (commit `6a74b2ec`)
+
+Checked `google-deepmind/formal-conjectures` `main` directly (`6a74b2ec`, 2,110 `.lean` files — 745 commits and 72 new `.lean` files ahead of Left to Solve's `9097e2f9` pin). Zero files are explicitly about music theory; **12** structural / music-adjacent files were not caught by the Left to Solve scan (5 marked **promising**, all Tag B):
+
+| Tag | File in `formal-conjectures` | Status | Promising? | Music / repo link |
+|---|---|---|---|---|
+| B | `Wikipedia/LovaszConjecture.lean` | `lovasz_conjecture` open | **Promising** | Hamiltonian paths in vertex-transitive graphs — parent conjecture of `FairCayley` / `FairDihedral` / `gillibert-fair-traversal` |
+| B | `Arxiv/2211.15847/PeriodicTilingConjecture.lean` (new since LTS pin) | `continuous_periodic_tiling_conjecture_dim_two` open; discrete cases solved | **Promising** | Tiling canons and periodic tilings (`TilingCanons.lean`, `GoodClocks.lean`, `mo-233632`) |
+| B | `Arxiv/2408.15611/PeriodicGolayPairs.lean` (new since LTS pin) | open (length 106) | **Promising** | Periodic autocorrelation on `ZMod v` — two-sequence cousin of Lewin's hexachord / Z-relation (`ZModHexachord.lean`) |
+| B | `Wikipedia/SnakeInTheBox.lean` | small dimensions solved; bounds open | **Promising** | Longest induced paths/coils in hypercubes — adjacent to `VoiceLeading/VoiceTours.lean` |
+| B | `Arxiv/2604.22375/VisiblyPushdownGroups.lean` (new since LTS pin) | `isRegular_preimage_of_isVPL` open | **Promising** | Visibly pushdown languages in groups — adjacent to `Harmony/Pile.lean` and `Grammar/SyntaxDCFL.lean` |
+| C | `Arxiv/1903.07334/CirculantButson.lean` (new since LTS pin) | open | no | Circulant matrices over roots of unity & $p$-adic valuations on a note clock (`ZModPeriodicSet.lean`, `GoodClocks.lean`) |
+| C | `Wikipedia/SparseRuler.lean` | `wichmann_conjecture` open | no | Minimal complete difference bases — sibling of `mo-264072` (`DifferenceBasis.lean`) |
+| C | `Wikipedia/HerzogSchonheimConjecture.lean` | open | no | Partitioning a group into cosets of distinct indices — group-tiling cousin of rhythmic canons |
+| C | `Arxiv/1405.4535/DisjointGolombRulers.lean`, `2611.22656/RealGolombRulers.lean`, `2605.14229/LinearMultiplicityRulers.lean`, `2210.16661/PeriodicCostas.lean` (new since LTS pin) | open / mixed | no | Golomb / difference-free rulers & periodic 2D Costas arrays (adjacent to `HexachordTheorem.lean`, `mo-334883`) |
+| C | `Arxiv/2209.04540/SpectralSetsAndWeakTiling.lean`, `Paper/WeakTiling.lean` | open / solved | no | Spectral sets and weak tiling alongside `Fuglede` / `TilingCanons.lean` |
+| solved | `Wikipedia/AlspachConjecture.lean` | solved (complete graphs) | no | Sibling of `alspach-hamilton-decomposition-abelian-cayley` (`Paths/HexTours.lean`) |
+| solved | `Arxiv/2402.13202/CirculantHadamard.lean` | solved in Lean | no | Cyclic autocorrelation & roots of unity on `ZMod n` (`ZModHexachord.lean`) |

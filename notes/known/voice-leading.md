@@ -118,16 +118,11 @@ The statements below are summaries written here.
 | `shortestDistance`, `shortestDistance_nsmul_le_sum` (to a transposition by `x`, every voice leading moves at least the shortest distance from 0 to `k x`: Tymoczko 2006 Thm 2 / Cor., L1, every note clock) | `Transposition.lean` | proved |
 | `MaximallyEvenReachesBound` (maximally even chords reach the shortest distance from 0 to `k x`) | `Transposition.lean` | proved for every maximally even chord on every note clock (`IsMaximallyEven.reachesBound`, `jFun_reachesBound` in `EvenTransposition.lean`); also kernel-checked for the diatonic, pentatonic and diminished seventh on 12 notes; the major triad does not (`majorTriad_not_reachesBound`) |
 | `IsMaximallyEven.exists_rotation_oneWay` (a rotation reaching the bound with every voice moving in the direction of `(k x).valMinAbs`); on the 7 steps of a scale, `triad_strong_up` and `seventh_strong_down` (falling third, falling fifth, rising step: triads voice-lead up, seventh chords down; Tymoczko 2011, pp. 233, 235) | `EvenTransposition.lean` | proved |
-| `RotationsSuffice n k` (on the note clock, the `k` rotations reach the least L1 size) | `Rotations.lean` | stated; kernel-checked on a list model for all 48 400 pairs of triads on 12 notes (`rotationsSufficeTriads_twelve`, in four kernel checks of about 3.3 GB each), the bridge to the statement not written |
+| `RotationsSuffice n k` (on the note clock, the `k` rotations reach the least L1 and L2 sizes) | `Rotations.lean` | proved (`exists_rotation_sum_le`, `rotationsSuffice`, `rotationsSuffice_sq`) for all `n ≠ 0` and `0 < k`, and bridged to the triad list model (`rotationsSufficeTriads_eq_true`, `rotationsSufficeTriads_twelve`) without exhaustive search |
 
 CI is the build check (written without a Lean toolchain at hand).
 
-**What a proof of `RotationsSuffice` needs.** Lift each voice to the integers by its shortest
-path; by `sum_abs_sub_le_sum_abs_sub_perm` the sorted lifts are no worse; it remains to show that
-a sorted choice of lifts, one per note of `B`, can be moved to `k` consecutive lifts (a window of
-the periodic lift of `B`) without growing the size. Tymoczko's octave-shift-and-uncross argument
-(2011, Fig. 4.9.3, p. 146) does this on paper; a potential that decreases (the span of the
-chosen lifts) has to be found for Lean. The Rabin–Delon–Gousseau paper may give a shorter route.
+**How `RotationsSuffice` is proved.** Lift each voice `i` to `y₀ i = (a i).val + (b (σ i) - a i).valMinAbs`, sort the lifts via `Tuple.sort` (decreasing any Monge cost `φ (A i - y i)` by `sum_le_sum_perm_of_isMonge`), and whenever `y (k - 1) - y 0 ≥ n`, replace `(y 0, y (k - 1))` by `(y (k - 1) - n, y 0 + n)` and re-sort: this strictly lowers `∑ i, (y i).natAbs ^ 2` without increasing `∑ i, φ (A i - y i)` (by the Monge inequality). When `y (k - 1) - y 0 < n`, the monotone lift wraps at most once around the note clock and hence realizes a rotation `i ↦ i + r`.
 
 ## Tables (computed by `scripts/voice_leading.py`, nothing proved)
 
@@ -197,8 +192,7 @@ size 1: C minor seventh {0, 3, 7, 10}, C7♭5 {0, 4, 6, 10}, C6 {0, 4, 7, 9}, C 
 
 ## Next
 
-- Prove `RotationsSuffice` (above), then bridge the triad check to it.
 - The statement for every reasonable size (Tymoczko's distribution constraint, PaperLib's weak
-  submajorization) on the line.
+  submajorization) on the line and note clock (beyond Monge costs such as L1 and L2).
 - Back to Hearsight: `halfSteps` and `largestStep` try six orders; three rotations suffice
-  (computed here on all 48 400 pairs, proved for the line only).
+  (proved here for every `n ≠ 0` in L1 and L2, and bridged to `triads n`).

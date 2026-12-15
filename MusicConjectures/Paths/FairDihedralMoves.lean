@@ -17,11 +17,9 @@ Ours (no source): the statements in Lean and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.FairDihedral
+namespace FairDihedral
 
 open DihedralGroup Finset
-
-set_option linter.unusedSectionVars false
 
 variable {n : ℕ} [NeZero n]
 
@@ -39,10 +37,12 @@ def triadEquiv : ZMod n × Bool ≃ DihedralGroup n where
 /-- The reflections of a set of moves. -/
 def moveRefl (S : Finset (ZMod n)) : Finset (DihedralGroup n) := S.image fun x => sr (-x)
 
+omit [NeZero n] in
 theorem mem_moveRefl {S : Finset (ZMod n)} {g : DihedralGroup n} :
     g ∈ moveRefl S ↔ ∃ x ∈ S, sr (-x) = g := by
   simp [moveRefl]
 
+omit [NeZero n] in
 /-- In a Cayley graph for involutions, `u` and `v` are adjacent when `u⁻¹ v` is a generator. -/
 theorem adj_moveRefl {S : Finset (ZMod n)} {u v : DihedralGroup n} :
     (SimpleGraph.mulCayley (moveRefl S : Set (DihedralGroup n))).Adj u v ↔
@@ -78,6 +78,7 @@ def movesIso (S : Finset (ZMod n)) :
         rw [← this]; exact hx
       · intro h; exact ⟨a - b, h, by ring⟩
 
+omit [NeZero n] in
 /-- **The reflections of the moves generate the dihedral group** when the differences of the
 moves generate the note clock. -/
 theorem closure_moves {S : Finset (ZMod n)} (hS : S.Nonempty)
@@ -142,4 +143,4 @@ theorem fair_moves' {S : Finset (ZMod n)} (hS : S.Nonempty)
       induction e using Sym2.ind with
       | _ x y => simp
 
-end MusicConjectures.FairDihedral
+end FairDihedral

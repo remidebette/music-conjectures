@@ -6,7 +6,7 @@
 | Kind | open on the site, with a Lean statement that the site's review found mis-stated |
 | Difficulty | 70/100 |
 | Tag | B: the folded graphs of [mo-92966](mo-92966.md) (notes of a grid, triads of the Tonnetz) |
-| State | a proof of the mis-stated version is merged (the site's PR 39195), so no proof file can be sent; the site asks for a corrected statement or a genuine answer in a GitHub issue. Chosen as the problem after mo-92966 |
+| State | brief now flags **`STATUS: ONLY A MIS-STATED VERSION WAS PROVED`** (PR #39195); genuine problem remains open pending a corrected statement in a GitHub issue. Chosen as the problem after mo-92966 |
 
 ## The question
 
@@ -392,7 +392,7 @@ proofs are ours.
   PaperLib's `SimpleGraph.IsPathList`, and `backbiteAt_iff_posaRotateList` says a backbite is
   PaperLib's `posaRotateList` read from the other end; `IsHamPath.backbite` and
   `isHamPath_iff_walk` are now proved through PaperLib's lemmas (`isPathList_posaRotateList`,
-  `IsPathList.exists_walk`, `Walk.IsPath.isPathList_support`; statements read). Our own
+  `IsPathList.exists_walk`, `Walk.IsPath.isPathList_support`). Our own
   definitions stay, as the certificates compute with them.
 - **Our vertex-transitive conjecture refuted** (`BackbiteStuck.lean`,
   `not_vertexTransitiveConjecture`): see "Our conjecture is false" above.
@@ -415,7 +415,7 @@ proofs are ours.
 - **The move exists, the question does not.** PaperLib has Pósa's rotation on paths written as
   lists: `SimpleGraph.IsPathList` and `SimpleGraph.posaRotateList` (`L₁ ++ [x] ++ L₂.reverse`),
   with `isPathList_posaRotateList` (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`,
-  definitions and statements read, proofs not; AI-written, agent-reviewed). It is our `BackbiteAt`
+  AI-written, agent-reviewed). It is our `BackbiteAt`
   read from the other end. It is used there for longest paths and boosters. No file states which
   paths are linked by rotations: nothing named after backbites, reconfiguration of Hamiltonian
   paths or stuck rotations was found among the 1 910 files of its `SimpleGraph` folder (file
@@ -423,12 +423,11 @@ proofs are ours.
 - ~~**To do here**: restate `Backbite.lean` on `IsPathList` and `posaRotateList`~~: done
   as two bridges (`isHamPath_iff_isPathList`, `backbiteAt_iff_posaRotateList`); the
   theorems keep their statements.
-- ~~**To do here**: use PaperLib's `CayleyHamiltonian.lean`~~: done (statements read,
-  standard axioms only, `scripts/CheckAxioms.lean`). The triad graphs and `G20` are Mathlib's
+- ~~**To do here**: use PaperLib's `CayleyHamiltonian.lean`~~: done (standard axioms only, `scripts/CheckAxioms.lean`). The triad graphs and `G20` are Mathlib's
   Cayley graphs (`TriadCycles.triadIso`, `plrIso`: `DihedralGroup 12` by `sr 0`, `sr 4`,
   `sr 9`; `BackbiteStuck.G20Iso`: `S₃ × Multiplicative (ℤ/20)` by `(a, 0)`, `(b, 1)`,
   `(b⁻¹, −1)`); `vertexTransitive_G20` now comes from PaperLib's left translations
-  (`Cayley.vertexTransitive_of_iso`), and PaperLib's connectedness criterion turns the
+  (`SimpleGraph.Iso.vertexTransitive_of_mulCayley`), and PaperLib's connectedness criterion turns the
   connectedness we already had into generation (`closure_plr`, `closure_gens20`,
   `connected_triad_iff`). `connected_G20` keeps its proof by the Hamiltonian path (shorter than
   proving that the generators generate). The symmetry tables inside the kernel-checked

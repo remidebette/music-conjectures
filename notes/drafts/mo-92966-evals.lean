@@ -24,7 +24,7 @@ Results (this machine), the same as Python's:
 | 12 notes, (4, 3) | 747 regions, 1 group | 3487 regions, 1 group |
 -/
 
-open MusicConjectures.NoteGrid
+open NoteGrid
 
 /-- `level`, with a hash set per level instead of a list. -/
 def levelFast (m : ℕ) (sa sb : ℤ) (dirs : List Cell) : ℕ → Std.HashSet (List Cell)

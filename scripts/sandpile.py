@@ -24,7 +24,7 @@ The two graphs here, for a note clock of `n` notes and a chord shape with third 
 What this script reports:
 
 * `--table`: the group of both graphs on 12 notes (the thirds-and-fifths layout, the square pad
-  layout of `MusicConjectures.TwelveNotes`, and the P, L, R triads) and on 24 notes (the nine
+  layout of `TwelveNotes`, and the P, L, R triads) and on 24 notes (the nine
   connected shapes up to multiplying the note clock by a unit).
 * `--survey N`: over every shape of every note clock up to `N` notes, checks the three patterns we
   found (none of them proved; `notes/problems/sandpile-tonnetz.md`):
@@ -38,9 +38,14 @@ What this script reports:
 * `--hard A`: the shapes the proof leaves to a finite check, on the note clock of `3^A` notes (offsets
   `0, t, t'` with `t = 1`, `t' = 2` modulo 3): the 3-parts of both groups, by a 3-adic Smith
   normal form.
+* `--symbol N`: the three congruences that the proof of Conjecture H rests on
+  (`notes/problems/sandpile-conjecture-h.md`, Step 1), for every such `t, t'` below `N`.
 * `--counter`: where pattern 3 fails (cubic bipartite graphs that are not Cayley graphs, the
   bipartite double covers of random cubic graphs, five-regular Haar graphs) and where it still
   holds (cubic Haar graphs of non-cyclic groups, cubic Cayley graphs by three involutions).
+* `--abelian`: cubic Haar graphs of non-cyclic abelian 3-groups `Z/3^i x Z/3^j` (offsets `0, g,
+  h` generating the group) and their two-move graphs: the 3-parts of both groups, against the
+  shape that Conjecture H2 of the note predicts (computed, not proved).
 * `--double N`: the same order relation for random `k`-regular bipartite graphs, where the
   projection is the multigraph with Laplacian `k^2 I - B^T B` (`B` the biadjacency matrix): the
   order relation holds, pattern 3 does not, and pattern 2 holds only away from the primes
@@ -56,7 +61,9 @@ Usage:
     python scripts/sandpile.py --double 40
     python scripts/sandpile.py --factor 42
     python scripts/sandpile.py --hard 4
+    python scripts/sandpile.py --symbol 200
     python scripts/sandpile.py --counter
+    python scripts/sandpile.py --abelian
 """
 
 from __future__ import annotations
@@ -65,7 +72,7 @@ import argparse
 import random
 import sys
 from collections import Counter
-from math import gcd, prod
+from math import comb, gcd, prod
 
 Matrix = list[list[int]]
 
@@ -601,6 +608,103 @@ def counter() -> None:
     print("  first failure (n, offsets, graph, two-move graph):", example)
 
 
+def symbol(bound: int) -> None:
+    """Step 1 of `notes/problems/sandpile-conjecture-h.md`: with `z = y - 1`, the symbol
+    `b b* - 9` of the note graph (times a power of `y`) is `z^2 (r0 + r1 z + r2 z^2 + ...)` with
+    `r0 = 6 r2` modulo 9, `3 | r1` and `r2 = 1` modulo 3, for offsets `0, t, t'` with `t = 1`,
+    `t' = 2` modulo 3."""
+    pairs = failures = 0
+    for third in range(1, bound, 3):
+        for other in range(2, bound, 3):
+            shift = max(third, other)
+            in_y: Counter[int] = Counter()
+            for i in (0, third, other):
+                for j in (0, third, other):
+                    in_y[shift + i - j] += 1
+            in_y[shift] -= 9
+            in_z = [sum(c * comb(e, k) for e, c in in_y.items()) for k in range(5)]
+            r0, r1, r2 = in_z[2:]
+            good = (in_z[0] == in_z[1] == 0 and r2 % 3 == 1 and r1 % 3 == 0
+                    and (r0 - 6 * r2) % 9 == 0)
+            pairs += 1
+            failures += not good
+    print(f"offsets 0, t, t' with t = 1, t' = 2 mod 3, below {bound}: {pairs} pairs, "
+          f"{failures} without the three congruences")
+
+
+# --- non-cyclic abelian 3-groups (Conjecture H2 of the note) ------------------------------------
+
+
+def abelian_index(orders: tuple[int, int], x: tuple[int, int]) -> int:
+    return (x[0] % orders[0]) * orders[1] + x[1] % orders[1]
+
+
+def abelian_add(orders: tuple[int, int], x: tuple[int, int], y: tuple[int, int]) -> tuple[int, int]:
+    return ((x[0] + y[0]) % orders[0], (x[1] + y[1]) % orders[1])
+
+
+def generates(g: tuple[int, int], h: tuple[int, int]) -> bool:
+    """`g` and `h` generate `Z/3^i x Z/3^j` (`i, j >= 1`) exactly when they do modulo its
+    Frattini subgroup `3P`, that is, when they are independent in `(Z/3)^2`."""
+    return (g[0] * h[1] - g[1] * h[0]) % 3 != 0
+
+
+def abelian_graphs(orders: tuple[int, int], g: tuple[int, int], h: tuple[int, int]):
+    """The Haar graph of `P` by offsets `0, g, h` and its two-move multigraph."""
+    elements = [(x, y) for x in range(orders[0]) for y in range(orders[1])]
+    n = len(elements)
+    offsets = [(0, 0), g, h]
+    triads = (2 * n, [(abelian_index(orders, r), n + abelian_index(orders, abelian_add(orders, r, c)))
+                      for r in elements for c in offsets])
+    steps = [abelian_add(orders, offsets[j], (-offsets[i][0], -offsets[i][1]))
+             for i in range(3) for j in range(i + 1, 3)]
+    notes = (n, [(abelian_index(orders, r), abelian_index(orders, abelian_add(orders, r, s)))
+                 for r in elements for s in steps])
+    return triads, notes
+
+
+def h2_shape(m: int, large: list[int], small: list[int]) -> bool:
+    """Conjecture H2: triads `(m+1, m, m, m-1, m-1)` then parts in sixes; notes the same tail
+    after `(m+1, m, m-1, m-1, m-1)`."""
+    head_large, head_small = [m + 1, m, m, m - 1, m - 1], [m + 1, m, m - 1, m - 1, m - 1]
+    if large[:5] != head_large or small[:5] != head_small or large[5:] != small[5:]:
+        return False
+    tail = Counter(large[5:])
+    return all(count % 6 == 0 for count in tail.values())
+
+
+def abelian() -> None:
+    cases: list[tuple[tuple[int, int], list[tuple[tuple[int, int], tuple[int, int]]] | None]] = [
+        ((3, 3), None),
+        ((9, 3), None),
+        ((27, 3), [((1, 0), (0, 1)), ((1, 1), (4, 2)), ((1, 0), (2, 1)), ((1, 0), (5, 1))]),
+        ((9, 9), [((1, 0), (0, 1)), ((1, 0), (1, 1)), ((1, 2), (4, 1))]),
+    ]
+    failures = []
+    for orders, pairs in cases:
+        m = valuation(orders[0] * orders[1], 3)
+        if pairs is None:
+            elements = [(x, y) for x in range(orders[0]) for y in range(orders[1])]
+            pairs = [(g, h) for i, g in enumerate(elements) for h in elements[i + 1:]
+                     if generates(g, h)]
+        tally: Counter[tuple[tuple[int, ...], tuple[int, ...], bool, bool]] = Counter()
+        examples: dict[tuple[tuple[int, ...], tuple[int, ...], bool, bool], tuple] = {}
+        for g, h in pairs:
+            triads, notes = abelian_graphs(orders, g, h)
+            large, small = p_type(*triads, 3), p_type(*notes, 3)
+            key = (tuple(large), tuple(small), one_box_more(small, large), h2_shape(m, large, small))
+            tally[key] += 1
+            examples.setdefault(key, (g, h))
+            if not (key[2] and key[3]):
+                failures.append((orders, g, h))
+        print(f"Z/{orders[0]} x Z/{orders[1]} (m = {m}), {len(pairs)} pairs g, h:")
+        for key, count in sorted(tally.items(), key=lambda kv: -kv[1]):
+            large, small, box, shape = key
+            print(f"  {count:4d} pairs (e.g. g = {examples[key][0]}, h = {examples[key][1]}): "
+                  f"triads {list(large)}, notes {list(small)}, one box more: {box}, H2 shape: {shape}")
+    print("failures:", failures if failures else "none")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -609,7 +713,9 @@ def main() -> None:
     parser.add_argument("--double", type=int, metavar="N", help="N random k-regular bipartite graphs")
     parser.add_argument("--factor", type=int, metavar="N", help="pattern 3 against its proof")
     parser.add_argument("--hard", type=int, metavar="A", help="the finite check on 3^A notes")
+    parser.add_argument("--symbol", type=int, metavar="N", help="the congruences behind Conjecture H")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
+    parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
     args = parser.parse_args()
     if args.table:
         table()
@@ -621,9 +727,14 @@ def main() -> None:
         factor(args.factor)
     if args.hard:
         hard(args.hard)
+    if args.symbol:
+        symbol(args.symbol)
     if args.counter:
         counter()
-    if not (args.table or args.survey or args.double or args.factor or args.hard or args.counter):
+    if args.abelian:
+        abelian()
+    if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
+            or args.counter or args.abelian):
         parser.print_help()
 
 

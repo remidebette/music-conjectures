@@ -329,6 +329,27 @@ between specifications, footnote 3's exception and the error correction.
   by `G⁷` (Spec. 16 on the tonic), because HarmTrace's preference for Specs. 4–11 over 16–17 is not
   part of the grammar. The figures end on a tonic but a piece may end on a dominant: the
   sequences without their last chord are accepted too; reversed, they are rejected.
+- **The preference as a cost** (`MusicConjectures/Grammar/HarmTraceWeight.lean`): each rule has
+  the specification it comes from (`specOf`, never `other`: `specOf_ne_other`, every note
+  clock); `prefer` charges one for each use of Spec. 16 or 17 and nothing else, after the
+  report's rule that these apply only where Specs. 4–11 do not (pp. 6, 9); the cheapest tree
+  is certified (`cheapestHarmTrace`). **Computed** (same demo script): with a thousand per use
+  of Spec. 16 or 17 and one per rule, the cheapest tree found is the figure's tree, for the
+  report's Figs. 1 and 2 and the ISMIR Fig. 2, node for node. The order of the specifications
+  as a tie-break is not a cost and is left out.
+- **Against the experts' trees** (`scripts/TreebankHarmTrace.lean`, 12 notes, keys from the
+  heads of the trees): 34 of the 150 tunes of the Jazz Harmony Treebank are pieces of the
+  grammar. On those, the share of the spans found that are the experts' is 590 of 826 (71%)
+  with one per rule, 588 of 826 with the uniform grammar, and 433 of 843 (51%) with the
+  preference: charging the secondary dominants, which makes the cheapest tree the papers' on
+  their figures, moves it away from the experts' brackets on these tunes. In the other 116
+  tunes some chord lies in no stretch that the grammar reads as one category
+  of the key (`JHT_GAPS=1`). The commonest, by tunes: the dominant seventh on the tonic in major
+  (32), on the lowered seventh degree (29), the major seventh chord on the fourth degree not
+  followed by a dominant (27), the dominant seventh on the third degree (24), the minor seventh
+  on the fifth degree (22). The grammar as the report prints it has no modulation and a
+  subdominant only before a dominant; HarmTrace itself gets through such chords with its
+  error correction, which deletes and inserts chords and is not modelled here.
 
 ## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/Grammar/RohrmeierExtension.lean`)
 
@@ -421,6 +442,13 @@ tree representations", *Computational Linguistics* 24(4), 1998, pp. 613–632) w
 - **Without our added rules** (test bench, the 2020 grammar as numbered, 110 tunes to fit costs
   on): 47.5% for rule kind alone, 56.7% with class, position and prolongation above. The gain is
   the context's, not the extension's.
+- **Two rules above** (test bench `scripts/jht_explore_states.py`; three variants fixed before
+  any was run, against 57.3% there): the rule above in four kinds (prolongation, fifth, applied
+  dominant, other) instead of two, 57.4%; position and prolongation for the rule above and for
+  the rule above that, 58.5%; four kinds above and position and prolongation above that, 58.8%.
+  A gain of a point or so, of the size of the differences between folds, for 85 and 169 contexts
+  instead of 7. Not run certified: with 85 contexts the certified run would take days. Deeper
+  context of this kind is not where the next ten points are.
 
 **What this shows and does not.** Costs and choice of context are both cross-validated, but the
 ten contexts tried were thought of while looking at these 150 tunes; only other tunes can test
@@ -459,16 +487,28 @@ quoted above reaches 63% of the spans, on a measure that differs from ours.
   for the 2011 grammar.
 - Granroth-Wilding and Steedman's categorial grammar in the same frame (Steedman 1984 and
   HarmTrace are done).
-- HarmTrace's preferences as costs (Specs. 4–11 before 16–17), so that the cheapest tree is the
-  papers' tree; its bound on Specs. 16–20.
-- Is Steedman's 1984 *language* context-free? Our module shows only that rules 3 to 6 are not
-  context-free *as written* and that the system is monotone; it claims nothing about the language.
-  Steedman later writes that the context-sensitive look of these rules is only apparent and that
-  strongly equivalent context-free rules exist, and replaces the grammar by a categorial one (M.
-  Steedman, "The blues and the abstract truth: music and mental models", draft of 5 November 1999,
-  pp. 3 and 11; announced there for A. Garnham and J. Oakhill (eds.), *Mental Models in Cognitive
-  Science*, Erlbaum). To do: state his context-free version in our frame and prove or test
-  that it gives the same sequences as the rewriting system.
+- HarmTrace's bound on Specs. 16–20, and its error correction as costs for deleting and
+  inserting chords, without which 116 of the 150 expert tunes are outside its grammar.
+- Steedman's 1984 *language* is context-free, for a reason that says little
+  (`Grammar/Steedman1984Finite.lean`): rules 1 and 2 halve a chord's time down to the beat and no
+  rule adds a chord otherwise, so a sequence has at most 48 chords
+  (`length_le_of_mem_language`); on a finite note clock the sequences are finitely many
+  (`finite_language`) and a finite language is context-free (`isContextFree_language`). So the
+  context-sensitive look of rules 3 to 6 costs nothing in generative power, as Steedman later
+  says (M. Steedman, "The blues and the abstract truth: music and mental models", draft of 5
+  November 1999, pp. 3 and 11; announced there for A. Garnham and J. Oakhill (eds.), *Mental
+  Models in Cognitive Science*, Erlbaum). The draft does not write the equivalent context-free
+  rules it speaks of: it turns to a categorial grammar, which it calls unfinished. Still to do: a
+  context-free grammar of reasonable size for the same sequences (rules 3 to 6 rewrite a chord
+  from the chords next to it, which a finite-state pass over the core's sequences can do), and
+  whether it can keep his trees.
+  A first measure of that size (`scripts/steedman84_count.js`, a test bench, 12 notes, C major,
+  chords of two bars or one bar, before the realisations): with at most 6, 7, 8, 9 chords the
+  rules give 288, 8587, 154861 and 1845383 sequences, and the smallest deterministic automaton
+  that recognises them has 13, 49, 143 and 298 states over 18, 34, 47 and 53 chords. The
+  sequences multiply by about twelve for each chord added, the automaton grows by a hundred or
+  two states: the language has a short regular description, which nobody has written by hand
+  yet. Ten chords and more were not listed: nine already take 4.6 million forms.
 - Steedman 1984 with timed chords (bar lines in the input), and the rest of Coker's corpus (his
   Fig. 1), including the derivations that need enharmonic changes.
 - How the pile's single reading sits among the grammar's trees.

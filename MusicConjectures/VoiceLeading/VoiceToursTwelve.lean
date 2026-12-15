@@ -1,7 +1,7 @@
 module
 
 public import MusicConjectures.VoiceLeading.VoiceTours
-public import MusicConjectures.VoiceLeading.VoiceToursData
+public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 
 /-!
 # A closed tour of the 220 three-note chords of the twelve-note clock
@@ -20,9 +20,9 @@ Mathlib's walks, through PaperLib's `PaperLib.SimpleGraph.isHamiltonian_of_cycli
 
 @[expose] public section
 
-namespace MusicConjectures.VoiceTours
+namespace VoiceTours
 
-open MusicConjectures.VoiceToursData
+open VoiceToursData
 
 /-- The printed tour as chords: each entry with its proof of having three notes (an entry without
 would be dropped, which the length check would catch). -/
@@ -55,4 +55,4 @@ theorem hasClosedTour_twelve_three : HasClosedTour 12 3 :=
     (by rw [tour12x3_length, Fintype.card_finset_len, ZMod.card]; decide) tour12x3_chain
     tour12x3_close
 
-end MusicConjectures.VoiceTours
+end VoiceTours

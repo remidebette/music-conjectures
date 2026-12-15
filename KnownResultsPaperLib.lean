@@ -4,7 +4,10 @@ public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
-public import KnownResultsPaperLib.Combinatorics.Additive.HexachordDiffCount
+public import KnownResultsPaperLib.Computability.FiniteLanguage
+public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
+public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
+public import KnownResultsPaperLib.Combinatorics.Additive.DifferenceSet
 
 /-!
 # KnownResultsPaperLib
@@ -25,9 +28,6 @@ The rules are those of `KnownResults`, except for PaperLib:
 * the module docstring names the source with pages, the PaperLib statements it relies on (read
   for that use), and what differs from the source's statement. Anything depending on a PaperLib
   `@[megatheorem]` axiom fails `scripts/CheckAxioms.lean`.
-
-Files moved here from `MusicConjectures/` keep their namespaces (`ChristoffelScales`,
-`MusicConjectures.TilingCanons`), so the names of their declarations did not change.
 -/
 
 @[expose] public section

@@ -6,15 +6,14 @@ public import Mathlib.Data.Fintype.Card
 /-!
 # Spanning trees of a multigraph with no cut vertex, linked by leaf exchanges (Lovász)
 
-Moved here from `MusicConjectures/LeafExchange.lean`, with Mathlib as its only dependency; its
-namespace `MusicConjectures.LeafExchange` is kept for the repository's other files that use it.
+Moved here from `MusicConjectures/LeafExchange.lean`, with Mathlib as its only dependency.
 The same theorem for Mathlib's `Graph` is proved from this one in
 `KnownResults.Combinatorics.Graph.LeafExchange.Lovasz` (`Graph.lovaszLeafExchange`).
 
 A finite multigraph is given by its vertices `W` (a finite type), its edges `E` (any type) and
 the two ends of each edge, `ends : E → Sym2 W`; several edges may have the same ends, and no edge
 is a loop (`Loopless`). The folded graph of a periodic graph is such a multigraph
-(`MusicConjectures.FoldedGraph`).
+(`FoldedGraph`).
 
 Connectivity is said by closed sets, with no walks: `X` is closed after removing `S` when every
 edge leaving `X` ends in `X ∪ S` (`Closed`), and removing `S` leaves the graph connected when
@@ -58,7 +57,7 @@ Mathlib result relied on: `SimpleGraph.Walk.exists_boundary_dart`.
 
 @[expose] public section
 
-namespace MusicConjectures.LeafExchange
+namespace LeafExchange
 
 universe u v
 
@@ -640,4 +639,4 @@ theorem IsSTree.of_leafEx [DecidableEq E] (hl : Loopless ends) {T T' : Finset E}
 end Trees
 
 
-end MusicConjectures.LeafExchange
+end LeafExchange

@@ -39,6 +39,9 @@ structure Index (T S : Type) where
   bin : Array (List (S × S))
   /-- `tern[code C]`: the triples `(A, B, X)` with `[A, B, C] ∈ rhs X`. -/
   tern : Array (List (S × S × S))
+  /-- `tbin[code B]`: the pairs `(a, X)` with `[a, B] ∈ rhs X`, `a` a surface symbol. Read by the
+  Viterbi chart of `GrammarViterbi.lean` only. -/
+  tbin : Array (List (T × S))
 
 /-- Build the tables from the list of all symbols. -/
 def Index.build (rhs : S → List (List (Symbol T S))) (syms : List S) (code : S → ℕ)
@@ -46,11 +49,13 @@ def Index.build (rhs : S → List (List (Symbol T S))) (syms : List S) (code : S
   let empty1 : Array (List S) := Array.replicate size []
   let empty2 : Array (List (S × S)) := Array.replicate size []
   let empty3 : Array (List (S × S × S)) := Array.replicate size []
-  syms.foldl (init := ⟨syms, code, empty1, empty2, empty3⟩) fun idx X =>
+  let empty4 : Array (List (T × S)) := Array.replicate size []
+  syms.foldl (init := ⟨syms, code, empty1, empty2, empty3, empty4⟩) fun idx X =>
     (rhs X).foldl (init := idx) fun idx o =>
       match o with
       | [.nonterminal A] => { idx with un := idx.un.modify (code A) (X :: ·) }
       | [.nonterminal A, .nonterminal B] => { idx with bin := idx.bin.modify (code B) ((A, X) :: ·) }
+      | [.terminal a, .nonterminal B] => { idx with tbin := idx.tbin.modify (code B) ((a, X) :: ·) }
       | [.nonterminal A, .nonterminal B, .nonterminal C] =>
           { idx with tern := idx.tern.modify (code C) ((A, B, X) :: ·) }
       | _ => idx

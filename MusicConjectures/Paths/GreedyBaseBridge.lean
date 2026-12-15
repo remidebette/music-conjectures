@@ -10,7 +10,7 @@ public import PaperLib.Combinatorics.Polymatroid.Equiv
 ordering of the ground set as a list, over an ordered field. PaperLib has integer base
 polymatroids (`BasePolymatroid`, `PaperLib/Combinatorics/Polymatroid/BasePolymatroid.lean`) and
 Edmonds' greedy base for a linear order of the elements, `BasePolymatroid.greedyBase`
-(`PaperLib/Combinatorics/Polymatroid/Equiv.lean`; PaperLib is AI-written, statements read): `x`
+(`PaperLib/Combinatorics/Polymatroid/Equiv.lean`; PaperLib is AI-written): `x`
 gets `rk {y ∈ E | y ≤ x} − rk {y ∈ E | y < x}`. They agree: the greedy vertex of the ground set
 listed in increasing order, with the rank read in `ℚ`, is PaperLib's greedy base
 (`greedy_sort_eq_greedyBase`). So PaperLib's `isBase_greedyBase` and our `isBase_greedy` are the
@@ -21,7 +21,7 @@ Ours (no source): the statements in Lean and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.GreedyBaseBridge
+namespace GreedyBaseBridge
 
 open Finset
 
@@ -69,4 +69,4 @@ theorem greedy_sort_eq_greedyBase {α : Type*} [LinearOrder α] (P : BasePolymat
         simp [le_iff_lt_or_eq, show y ≠ x from fun h => hx (h ▸ hy)]
     rw [this, sub_self, Int.cast_zero]
 
-end MusicConjectures.GreedyBaseBridge
+end GreedyBaseBridge

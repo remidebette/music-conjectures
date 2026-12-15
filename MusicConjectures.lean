@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Data.ZMod.Basic
 public import MusicConjectures.Regions.FundamentalDomains
 public import MusicConjectures.Regions.NoteGrid
 public import MusicConjectures.Regions.DomainConverse
@@ -8,22 +7,40 @@ public import MusicConjectures.Regions.FoldedGraph
 public import MusicConjectures.Regions.FoldedMatrixTree
 public import MusicConjectures.Regions.FoldedSerre
 public import MusicConjectures.Regions.GridSwaps
-public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
+public import MusicConjectures.Regions.HexOneTwo
+public import MusicConjectures.Regions.HexOneTwoCells
+public import MusicConjectures.Regions.HexOneTwoMachine
+public import MusicConjectures.Regions.HexOneTwoRegions
+public import MusicConjectures.Regions.HexOneTwoTrack
+public import MusicConjectures.Regions.HexOneTwoWords
+public import MusicConjectures.Regions.HexWinding
 public import MusicConjectures.Regions.LevelCheck
 public import MusicConjectures.Regions.MultigraphBridge
 public import MusicConjectures.Regions.PadsAndTriads
 public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.Swap
 public import MusicConjectures.Chords.Sandpile
-public import KnownResults.Quiver.TreeOfReps
+public import MusicConjectures.Chords.SandpileCirculant
+public import MusicConjectures.Chords.SandpileGeneral
+public import MusicConjectures.Chords.SandpileNoteCount
+public import MusicConjectures.Chords.SandpileReduction
+public import MusicConjectures.Chords.SandpileThreeAdic
+public import MusicConjectures.Chords.SandpileTriadCount
+public import MusicConjectures.Chords.SandpileTriadThreeAdic
+public import MusicConjectures.Chords.SandpileThreePart
+public import MusicConjectures.Chords.SandpileUlm
 public import MusicConjectures.Regions.SevenHex
 public import MusicConjectures.Regions.SevenNotes
 public import MusicConjectures.Regions.StepsOneTwo
 public import MusicConjectures.Regions.StepsOneTwoGrid
 public import MusicConjectures.Regions.StepsOneTwoTrib
 public import MusicConjectures.Regions.StepsOneTwoTransfer
-public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLike
-public import KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity
+public import MusicConjectures.Regions.SweepMachine
+public import MusicConjectures.Regions.SweepTrack
+public import MusicConjectures.Regions.SweepCount
+public import MusicConjectures.Regions.SweepStep
+public import MusicConjectures.Regions.SweepRegions
+public import MusicConjectures.Regions.SweepSquare
 public import MusicConjectures.Regions.TwelveNotes
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
@@ -39,6 +56,7 @@ public import MusicConjectures.Paths.HexTours
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.FairTriads
 public import MusicConjectures.Paths.FairClock
+public import MusicConjectures.Paths.FairMixture
 public import MusicConjectures.Paths.FairMoves
 public import MusicConjectures.Paths.FairCayley
 public import MusicConjectures.Paths.FairCayleyPaths
@@ -49,7 +67,7 @@ public import MusicConjectures.Paths.FairDihedralMix
 public import MusicConjectures.Paths.FairDihedral
 public import MusicConjectures.Paths.FairDihedralMoves
 public import MusicConjectures.VoiceLeading.VoiceTours
-public import MusicConjectures.VoiceLeading.VoiceToursData
+public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 public import MusicConjectures.VoiceLeading.VoiceToursTwelve
 public import MusicConjectures.VoiceLeading.VoiceToursTwelveFive
 public import MusicConjectures.VoiceLeading.VoiceToursTokens
@@ -107,7 +125,9 @@ public import MusicConjectures.Grammar.GrammarContext
 public import MusicConjectures.Grammar.RohrmeierContext
 public import MusicConjectures.Grammar.Rohrmeier2011To2020
 public import MusicConjectures.Grammar.Steedman1984
+public import MusicConjectures.Grammar.Steedman1984Finite
 public import MusicConjectures.Grammar.HarmTrace
+public import MusicConjectures.Grammar.HarmTraceWeight
 public import MusicConjectures.Harmony.HarmonyClock
 public import MusicConjectures.Metre.FormClock
 public import MusicConjectures.Harmony.EndingsByOrder
@@ -124,6 +144,7 @@ public import MusicConjectures.Microtonal.NeutralThird
 public import MusicConjectures.Harmony.LerdahlRegions
 public import MusicConjectures.Metre.MetreByOrder
 public import MusicConjectures.Metre.MetreGrid
+public import MusicConjectures.Metre.FormByOrder.Transfer
 public import MusicConjectures.Metre.FormByOrder
 
 /-!
@@ -137,9 +158,9 @@ make `DihedralGroup n`. A definition taken from `MusicSpec` keeps its name, and 
 which file it comes from, so the two can be compared by hand.
 
 One module per problem or family of problems, imported here. Two exceptions have their own
-targets: the count of 3487 regions on hexagonal pads (`MusicConjectures.TwelveHex`,
+targets: the count of 3487 regions on hexagonal pads (`TwelveHex`,
 `lake build TwelveHex`: its kernel checks take about 20 minutes and up to 18 GB), and backbites
-on the hexagonal pads (`MusicConjectures.BackbiteHex`, `lake build BackbiteHex`: about 4 minutes
+on the hexagonal pads (`BackbiteHex`, `lake build BackbiteHex`: about 4 minutes
 and 21 GB with its three check modules side by side).
 -/
 

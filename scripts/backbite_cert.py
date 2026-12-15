@@ -26,9 +26,9 @@ root. The depth is a breadth-first search on `paths`, where two paths are joined
 leads from one to an image of the other.
 
 Usage (each prints a Lean data module to standard output):
-    python scripts/backbite_cert.py triads > MusicConjectures/Paths/BackbiteTriadsData.lean
-    python scripts/backbite_cert.py notes > MusicConjectures/Paths/BackbiteNotesData.lean
-    python scripts/backbite_cert.py hex > MusicConjectures/Paths/BackbiteHexData.lean
+    python scripts/backbite_cert.py triads > MusicConjectures/Paths/Data/BackbiteTriadsData.lean
+    python scripts/backbite_cert.py notes > MusicConjectures/Paths/Data/BackbiteNotesData.lean
+    python scripts/backbite_cert.py hex > MusicConjectures/Paths/BackbiteHex/Data.lean
 """
 
 from __future__ import annotations
@@ -192,15 +192,15 @@ public import MusicConjectures.Paths.BackbiteCheck
 # Certificate for backbites: {what} (generated)
 
 Printed by `python scripts/backbite_cert.py {kind}` (do not edit by hand). Data, not trusted: the
-kernel checks it (`MusicConjectures.BackbiteCheck`). {len(paths)} paths end at vertex 0; the
+kernel checks it (`BackbiteCheck`). {len(paths)} paths end at vertex 0; the
 greatest depth is {max(depth.values())}; the chains back to the root have at most {max(len(c) for c in chains)} moves.
 -/
 
 @[expose] public section
 
-namespace MusicConjectures.Backbite{name}Data
+namespace Backbite{name}Data
 
-open MusicConjectures.BackbiteCheck
+open BackbiteCheck
 
 set_option maxRecDepth 100000
 
@@ -230,7 +230,7 @@ def pathsT : List (List (Fin {n})) := [
     w(",\n".join("  [" + ", ".join(f"({b(r)}, {j})" for r, j in c) + "]" for c in chains))
     w(f"]\n\n/-- The whole certificate. -/\ndef cert : Cert {n} :=\n")
     w(f"  ⟨adjT, symT, invT, zeroT, pathsT, {root}, stepsT, chainsT⟩\n\n")
-    w(f"end MusicConjectures.Backbite{name}Data\n")
+    w(f"end Backbite{name}Data\n")
     print(f"{kind}: {len(paths)} paths ending at 0, depth {max(depth.values())}, "
           f"chains up to {max(len(c) for c in chains)}", file=sys.stderr)
 

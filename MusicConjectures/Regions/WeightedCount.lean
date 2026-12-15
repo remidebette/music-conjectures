@@ -15,7 +15,7 @@ public import MusicConjectures.Regions.PeriodicGraphs
 /-!
 # Spanning trees of the folded graph are domains with a tree inside
 
-Setting of `MusicConjectures.FoldedGraph`: a graph `G` on `V`, a group `Γ` acting on `V` by
+Setting of `FoldedGraph`: a graph `G` on `V`, a group `Γ` acting on `V` by
 automorphisms, freely, with finitely many orbits. There the edges of the folded graph
 (`FEdge`) are the edges of `G` themselves, not divided by `Γ`, which is what the leaf exchanges
 need but makes the trees infinitely many as soon as `Γ` is infinite. To count, an edge of the
@@ -28,7 +28,7 @@ are in bijection with the pairs (a connected fundamental domain containing `v0`,
 of the subgraph of `G` induced on it). One way, a tree inside the domain is folded edge by edge
 (`fold`); the other way, a folded tree is lifted from `v0` one edge at a time
 (`exists_qTreeOfReps`), and the lift containing `v0` is unique (`QTreeOfReps.unique`, from
-`TreeOfReps.unique` of `MusicConjectures.FoldedGraph`).
+`TreeOfReps.unique` of `FoldedGraph`).
 
 Counting corollaries: `card_foldedTrees` (the number of folded trees is the number of such
 pairs) and `card_foldedTrees_eq_sum` (it is the sum, over the connected fundamental domains
@@ -58,9 +58,10 @@ Mathlib results relied on: `SimpleGraph.isTree_iff_connected_and_card`, `Nat.car
 
 @[expose] public section
 
-namespace MusicConjectures.Periodic
+namespace Regions.Periodic
 
-open MusicConjectures.LeafExchange Pointwise
+open FundamentalDomains (grid vaddIso)
+open LeafExchange Pointwise
 
 universe uV uΓ
 
@@ -249,7 +250,7 @@ end Fold
 
 /-- `D` carries a tree of representatives over the folded edges `T` taken up to `Γ` (Serre's
 quotient graph, *Trees*, ch. I, §3.1, p. 25): a fundamental domain holding both ends of a move
-of each (as `TreeOfReps` of `MusicConjectures.FoldedGraph`). -/
+of each (as `TreeOfReps` of `FoldedGraph`). -/
 def QTreeOfReps (D : Set V) (T : Finset (QEdge G Γ)) : Prop :=
   IsFundamentalDomain Γ D ∧ ∀ q ∈ T, ∃ f : FEdge G Γ, qmk f = q ∧ ∀ v ∈ f.1, v ∈ D
 
@@ -260,7 +261,7 @@ theorem qTreeOfReps_fold {D : Set V} (hD : IsFundamentalDomain Γ D) {H : Simple
   exact ⟨toF hD hH z, rfl, fun v hv => toF_mem hD hH hv⟩
 
 /-- One edge of `G` chosen in each class: back to the setting of
-`MusicConjectures.FoldedGraph`. -/
+`FoldedGraph`. -/
 noncomputable def outT (T : Finset (QEdge G Γ)) : Finset (FEdge G Γ) :=
   open Classical in T.image Quotient.out
 
@@ -763,4 +764,4 @@ theorem card_foldedTrees_grid (hL : L.FiniteIndex)
 
 end Grid
 
-end MusicConjectures.Periodic
+end Regions.Periodic

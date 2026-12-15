@@ -86,19 +86,19 @@ Music first, then the mathematics; the words are used in this sense throughout.
 ## Layout
 
 `MusicConjectures/`, by topic. Each file opens with a docstring saying what it proves and the
-work it builds on; the module names are `MusicConjectures.<Folder>.<File>`, the namespaces did not
-change when the files moved.
+work it builds on; the module names are `MusicConjectures.<Folder>.<File>` (with generated
+data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders).
 
 | Folder | What |
 |---|---|
-| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder*`, `EndingsByOrder`) |
+| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
 | `Grammar/` | grammars of chord progressions: trees, a chart parser, Chomsky normal form and CYK, weighted trees and the cheapest one (`Grammar*`), the greedy pile as a parser (`GreedyParse`, `Ambiguity`), why harmony is more than finite-state (`HarmonySyntax`, `SyntaxDCFL`), Rohrmeier's 2011 and 2020 grammars, HarmTrace, Steedman's blues |
-| `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`), and both on every note clock (`MetreByOrder`, `FormByOrder*`) |
+| `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`), and both on every note clock (`MetreByOrder`, `FormByOrder`, `FormByOrder/*`) |
 | `Chords/` | sets of notes and their symmetries: the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
 | `Microtonal/` | 24 notes: the half Tonnetz, the neutral third, from major to minor through the neutral scale |
-| `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`), voices in turn (`VoiceTurns`) |
-| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), steps 1 and 2 and tribonacci numbers |
-| `Paths/` | Hamiltonian paths through notes and chords: backbites (Kazazi; `Backbite*`, a refuted conjecture in `BackbiteStuck`), Hamiltonian cycles and decompositions, triad and note graphs as Cayley graphs, fair traversals (`Fair*`) |
+| `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`, `Data/VoiceToursData`), voices in turn (`VoiceTurns`) |
+| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`, `Data/*`, `TwelveHex/*`), steps 1 and 2 and tribonacci numbers, and on hexagonal pads a machine, a count along closed paths in place of the Jordan curve theorem and the count of regions (`HexOneTwo*`, `HexWinding`), the Tonnetz's steps 4 and 3 read along the values by a window machine, with the 747 regions of square pads again (`Sweep*`) |
+| `Paths/` | Hamiltonian paths through notes and chords: backbites (Kazazi; `Backbite*`, `Data/*`, `BackbiteHex/*`, a refuted conjecture in `BackbiteStuck`), Hamiltonian cycles and decompositions, triad and note graphs as Cayley graphs, fair traversals (`Fair*`) |
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
@@ -138,6 +138,10 @@ generators print).
 | `scripts/weighted_count.py` | the weighted count of the regions (each counted by its spanning trees) against the closed form for the folded graph, and how the trees are spread |
 | `scripts/translation_tilers.py` | the regions of all subgroups of index n against OEIS A075198 (polyominoes that tile the plane by translation), and with `--hex` A075207 (polyhexes) |
 | `scripts/steps12_regions.py` | checks for the proof that the regions of the grid with steps 1 and 2 are counted by tribonacci numbers (now proved in Lean, `StepsOneTwoGrid.lean`) |
+| `scripts/hex12_automaton.py` | the regions of the hexagonal pads with steps 1 and 2 read by a machine of 29 states, their count as walks in a graph of 27 states, and the check of the formula of order 13 on the 40 terms the proof needs (`notes/problems/mo-92966.md`; a computation; the proof is in Lean, `HexOneTwo.lean` to `HexOneTwoRegions.lean`) |
+| `scripts/hex12_certificate.py` | the same machine reading the three stretches side by side with the maps of the second and third in its state (no guess), its 142 states and the counts the kernel checks: prints `MusicConjectures/Regions/Data/HexOneTwoData.lean` and the tables of `HexOneTwo.lean`, and checks the recurrence of order 12 |
+| `scripts/sweep_steps_4_3.py` | the Tonnetz's regions (steps 4 and 3, 12 notes) read along the values with a window of exact turns: the turns allowed for each gap from paths of 11 steps, the window states and the counts 747 and 3487 (`notes/problems/mo-92966.md`, "Steps 4 and 3 by a sweep") |
+| `scripts/gen_sweep_tables.py` | the numbered window machine of that sweep as a Lean table: `sq` prints `MusicConjectures/Regions/Data/SweepSquareData.lean` (222 states, checked in `SweepSquare.lean`); `hex` prints the 11,474 states of hexagonal pads, not in the library |
 | `scripts/region_count.cpp`, `scripts/region_walk.cpp` | the same count and walk in C++ for the large cases (the 24 triads of the Tonnetz); build lines in their headers |
 | `scripts/region_count_n.c`, `scripts/guess_recurrence.py` | the plain count N itself (one translate per region, about m times faster), with counts by missing values and by loops; an exact recurrence guesser that says how many terms a guess predicted (enumeration and guessing, not proof) |
 | `scripts/backbite_keys.py` | prints the keyed certificate and its check modules for the hexagonal pads; nothing in it is trusted |

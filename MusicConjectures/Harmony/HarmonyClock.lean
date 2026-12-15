@@ -64,48 +64,27 @@ def strong (a b : ZMod n) : Bool := ([1, -1, 2, -2, 5, -5].map (iv g)).contains 
 
 /-! ## On 12 notes -/
 
-theorem ofTwelve_inj {a b : Progression.Chord} : ofTwelve a = ofTwelve b ↔ a = b := by
-  obtain ⟨ra, qa⟩ := a; obtain ⟨rb, qb⟩ := b
-  simp [ofTwelve]
-
 theorem tonicChord_twelve (k : Progression.Key) :
-    Key.tonicChord (⟨k.tonic, k.mode⟩ : Key 12) = ofTwelve k.tonicChord := by
-  simp only [Key.tonicChord, Progression.Key.tonicChord, ofTwelve]
+    Key.tonicChord k = k.tonicChord := rfl
 
 theorem dep_twelve (pop : Bool) (k : Progression.Key) (y x : Progression.Chord) :
-    dep (7 : ZMod 12) pop ⟨k.tonic, k.mode⟩ (ofTwelve y) (ofTwelve x) = Progression.dep pop k y x := by
-  simp [dep, Progression.dep, ofTwelve, depRel_twelve]
-
-theorem cyclicPairs_map {α β : Type} (f : α → β) (l : List α) :
-    cyclicPairs (l.map f) = (cyclicPairs l).map (Prod.map f f) := by
-  simp only [cyclicPairs]
-  rw [← List.map_rotate, List.zip_map]
+    dep (7 : ZMod 12) pop k y x = Progression.dep pop k y x := by
+  simp [dep, Progression.dep, depRel_twelve]
 
 /-- **On 12 notes with the fifth of 7, the home score is that of `Progression.lean`.** -/
 theorem homeScoreCore_twelve (k : Progression.Key) (l : List Progression.Chord) :
-    homeScoreCore (7 : ZMod 12) ⟨k.tonic, k.mode⟩ (l.map ofTwelve) =
-      Progression.homeScoreCore k l := by
+    homeScoreCore (7 : ZMod 12) k l = Progression.homeScoreCore k l := by
   unfold homeScoreCore Progression.homeScoreCore
-  rw [cyclicPairs_map, tonicChord_twelve, inScale_twelve]
-  simp only [List.map_map]
-  congr 2
-  · congr 2
-    funext p
-    simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, dep_twelve, ofTwelve_inj]
-    rfl
-  · congr 1
-    apply List.map_congr_left
-    intro c _
-    simp only [Function.comp_apply, ofTwelve_inj]
-    rfl
+  simp [cyclicPairs, Progression.cyclicPairs, inScale_twelve, dep_twelve]
+  rfl
 
 theorem homeScore_twelve (k : Progression.Key) (l : List Progression.Chord) :
-    homeScore (7 : ZMod 12) ⟨k.tonic, k.mode⟩ (l.map ofTwelve) = Progression.homeScore k l := by
+    homeScore (7 : ZMod 12) k l = Progression.homeScore k l := by
   unfold homeScore Progression.homeScore
-  rw [homeScoreCore_twelve, List.getLast?_map, tonicChord_twelve]
+  rw [homeScoreCore_twelve]
   cases l.getLast? with
   | none => rfl
-  | some c => simp [dep_twelve, ofTwelve_inj]
+  | some c => simp [dep_twelve]
 
 theorem strong_twelve : ∀ a b : ZMod 12, strong (7 : ZMod 12) a b = Progression.strong a b := by
   decide

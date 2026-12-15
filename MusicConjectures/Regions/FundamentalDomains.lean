@@ -34,7 +34,7 @@ statement, kept with its `sorry` in `notes/drafts/mo-92966.lean`. This module ha
 definitions, general facts about them (a fundamental domain has `L.index` points, `Swap` is
 symmetric between sets of one size, translates of connected domains are connected domains), and
 the statement proved for `n = 1` (`main_one`). The case `n = 2` on note grids is in
-`MusicConjectures.NoteGrid` and `MusicConjectures.SevenNotes`.
+`NoteGrid` and `SevenNotes`.
 
 Mathlib results relied on: `AddSubgroup.IsComplement` and its `ncard_left` (a fundamental
 domain is a left complement of `L`), the pointwise translates `a +ᵥ S`,
@@ -47,7 +47,7 @@ once.
 
 @[expose] public section
 
-namespace MusicConjectures
+namespace FundamentalDomains
 
 /-- The Cayley graph of `ℤⁿ` for its standard free generators: two points are joined when they
 differ by one step along one coordinate. -/
@@ -311,4 +311,4 @@ theorem main_one : ∀ (L : AddSubgroup (Fin 1 → ℤ)), L.FiniteIndex →
   refine Relation.ReflTransGen.single (swap_of_intervals ?_ hDc hEc)
   rw [D.2.1.card_eq_index, E.2.1.card_eq_index]
 
-end MusicConjectures
+end FundamentalDomains

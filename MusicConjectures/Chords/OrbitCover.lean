@@ -19,7 +19,7 @@ as P). The statements are written here in our own words.
 
 **What is already in a library.** The orbit cover is PaperLib's
 `Finset.differenceSetDevelopment` (`PaperLib/Combinatorics/BlockDesign/DifferenceSet.lean`;
-PaperLib is AI-written and only agent-reviewed, the definition was read): `orbitCover_eq`.
+PaperLib is AI-written and only agent-reviewed): `orbitCover_eq`.
 A translate is Mathlib's pointwise `i +ᵥ A` (`translate_eq_vadd`). The nonempty faces below are
 those of PaperLib's `AbstractSimplicialComplex.nerve` of the family of translates
 (`OrbitCover.mem_nerve_iff_isFace` in `OrbitCoverLibrary.lean`, with the other links to libraries).
