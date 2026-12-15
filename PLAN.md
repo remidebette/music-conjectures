@@ -89,10 +89,10 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 - **Harmony grammars: leads** (state and figures in `notes/problems/harmony-syntax.md`). In the
   order intended:
-  1. *Steedman's context-free version.* He writes that his 1984 rules only look
-     context-sensitive and that equivalent context-free rules exist (draft of 1999, pp. 3 and
-     11). State that version in our frame; prove or test that it gives the same sequences as
-     `Grammar/Steedman1984.lean`.
+  1. *Steedman's context-free version.* The language is context-free because it is finite
+     (`Grammar/Steedman1984Finite.lean`); his 1999 draft says equivalent context-free rules exist
+     and does not write them. Left: a context-free grammar of reasonable size for the same
+     sequences, tested against `Grammar/Steedman1984.lean`, and whether it can keep his trees.
   2. *HarmTrace's preferences as costs* (its Specs. 4–11 before 16–17), so that the cheapest tree
      of `Grammar/HarmTrace.lean` is the papers' tree.
   3. *2020 into 2011.* Does every piece of the 2020 grammar have a 2011 tree? A separating

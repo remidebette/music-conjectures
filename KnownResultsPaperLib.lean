@@ -5,6 +5,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordDiffCount
+public import KnownResultsPaperLib.Computability.FiniteLanguage
 
 /-!
 # KnownResultsPaperLib

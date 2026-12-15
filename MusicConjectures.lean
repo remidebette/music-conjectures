@@ -105,6 +105,7 @@ public import MusicConjectures.Grammar.GrammarContext
 public import MusicConjectures.Grammar.RohrmeierContext
 public import MusicConjectures.Grammar.Rohrmeier2011To2020
 public import MusicConjectures.Grammar.Steedman1984
+public import MusicConjectures.Grammar.Steedman1984Finite
 public import MusicConjectures.Grammar.HarmTrace
 public import MusicConjectures.Harmony.HarmonyClock
 public import MusicConjectures.Metre.FormClock

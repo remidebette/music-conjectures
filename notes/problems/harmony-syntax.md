@@ -468,14 +468,26 @@ quoted above reaches 63% of the spans, on a measure that differs from ours.
   HarmTrace are done).
 - HarmTrace's preferences as costs (Specs. 4–11 before 16–17), so that the cheapest tree is the
   papers' tree; its bound on Specs. 16–20.
-- Is Steedman's 1984 *language* context-free? Our module shows only that rules 3 to 6 are not
-  context-free *as written* and that the system is monotone; it claims nothing about the language.
-  Steedman later writes that the context-sensitive look of these rules is only apparent and that
-  strongly equivalent context-free rules exist, and replaces the grammar by a categorial one (M.
-  Steedman, "The blues and the abstract truth: music and mental models", draft of 5 November 1999,
-  pp. 3 and 11; announced there for A. Garnham and J. Oakhill (eds.), *Mental Models in Cognitive
-  Science*, Erlbaum). To do: state his context-free version in our frame and prove or test
-  that it gives the same sequences as the rewriting system.
+- Steedman's 1984 *language* is context-free, for a reason that says little
+  (`Grammar/Steedman1984Finite.lean`): rules 1 and 2 halve a chord's time down to the beat and no
+  rule adds a chord otherwise, so a sequence has at most 48 chords
+  (`length_le_of_mem_language`); on a finite note clock the sequences are finitely many
+  (`finite_language`) and a finite language is context-free (`isContextFree_language`). So the
+  context-sensitive look of rules 3 to 6 costs nothing in generative power, as Steedman later
+  says (M. Steedman, "The blues and the abstract truth: music and mental models", draft of 5
+  November 1999, pp. 3 and 11; announced there for A. Garnham and J. Oakhill (eds.), *Mental
+  Models in Cognitive Science*, Erlbaum). The draft does not write the equivalent context-free
+  rules it speaks of: it turns to a categorial grammar, which it calls unfinished. Still to do: a
+  context-free grammar of reasonable size for the same sequences (rules 3 to 6 rewrite a chord
+  from the chords next to it, which a finite-state pass over the core's sequences can do), and
+  whether it can keep his trees.
+  A first measure of that size (`scripts/steedman84_count.js`, a test bench, 12 notes, C major,
+  chords of two bars or one bar, before the realisations): with at most 6, 7, 8, 9 chords the
+  rules give 288, 8587, 154861 and 1845383 sequences, and the smallest deterministic automaton
+  that recognises them has 13, 49, 143 and 298 states over 18, 34, 47 and 53 chords. The
+  sequences multiply by about twelve for each chord added, the automaton grows by a hundred or
+  two states: the language has a short regular description, which nobody has written by hand
+  yet. Ten chords and more were not listed: nine already take 4.6 million forms.
 - Steedman 1984 with timed chords (bar lines in the input), and the rest of Coker's corpus (his
   Fig. 1), including the derivations that need enharmonic changes.
 - How the pile's single reading sits among the grammar's trees.
