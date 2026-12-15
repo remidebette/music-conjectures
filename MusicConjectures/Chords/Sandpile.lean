@@ -104,12 +104,11 @@ no critical group) nor Tau Ceti (which has the critical group as a `sorry` roadm
 * **Pattern 3 (`OneFactorTripled`, §2 corank-one proof `exists_inj_index_of_corank_one` and
   `oneFactorTripled_twelve`), plus `lapTriad_mul`:** ours (no published source found).
 
-**What remains open in Lean** (`OneFactorTripled` in general): the third pattern (the invariant
-factors of the triads are those of the notes with exactly one multiplied by three, stated as an
-embedding of index three); its proof on paper covers every note clock whose size is not divisible
-by `27`, and with finite checks every note clock whose size is not divisible by `3 ^ 6`
-(`notes/problems/sandpile-tonnetz.md`, "The factor three"); the general case (`27 ∣ n`,
-non-progression offsets) is open.
+**`OneFactorTripled` in general** (the invariant factors of the triads are those of the notes
+with exactly one multiplied by three, stated as an embedding of index three) is proved in
+`Chords/SandpileGeneral.lean` (`Sandpile.oneFactorTripled`), through Theorem H on `3^a` notes and
+the reduction of `notes/problems/sandpile-tonnetz.md`, §3 (`notes/problems/sandpile-conjecture-h.md`,
+"Lean").
 -/
 
 @[expose] public section
@@ -770,18 +769,15 @@ end TreeRatio
 
 /-! ### Pattern 3: corank-one embedding (`OneFactorTripled`) and 12-note Tonnetz -/
 
-/-- **Pattern 3, ours, proved in Lean for the corank-one shapes only** (`oneFactorTripled_of_gcd_eq`).
+/-- **Pattern 3, ours**, proved in Lean for every shape (`Sandpile.oneFactorTripled`, in
+`Chords/SandpileGeneral.lean`; the corank-one shapes first, `oneFactorTripled_of_gcd_eq`).
 On a note clock where the three offsets reach
 every note (the triad graph is connected), the critical group of the notes is isomorphic to a
 subgroup of index three of the critical group of the triads. For finite abelian groups this is
 the same as "the invariant factors of the triads are those of the notes with exactly one of them
 multiplied by three": a subgroup of index `p` of a finite abelian `p`-group has the type of the
 group with one box removed from its Young diagram, and conversely (the usual
-statement about Hall polynomials with a cyclic quotient of order `p`). The proof on paper covers
-every note clock whose size is not divisible by `27`, and with a finite exact computation (the note clocks
-of `27`, `81` and `243` notes, `scripts/sandpile.py --hard`) every note clock whose size is not
-divisible by `3 ^ 6` (`notes/problems/sandpile-tonnetz.md`, "The factor three"); the general case
-is open. -/
+statement about Hall polynomials with a cyclic quotient of order `p`). -/
 def OneFactorTripled : Prop :=
   ∀ (n : ℕ) [NeZero n] (c : Fin 3 → ZMod n),
     AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤ →
