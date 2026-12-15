@@ -258,17 +258,23 @@ for any number of degrees (`tetradNerveConverse_of_classes`): a chord is brought
 with `g` in a short list, the numbers of walks settle most of them, and the few classes left are
 compared two by two.
 
-A route for the chords with two notes half the note clock apart (not proved). Write `n = 2h` and the
-chord `{0, h, b, c}`, with `b`, `c` and `b - c` not in `{0, h}`. Modulo `h` it is a triad
-`{0, b, c}` with one note doubled, and the triad theorem (`nerveIso_iff_affineEquiv_triad`) gives the
-class of that triad if a nerve isomorphism keeps the pairs of blocks `x`, `x + h`. What is left is how
-`b` and `c` are lifted from `h` to `2h` degrees. Adding `h` to the chord moves both lifts at once,
-and adding `h` to the multiplier moves the odd ones, so at most one choice of two remains: `c - b`
-or `c - b + h`. The walks that only use the notes `b` and `c` close after as many steps as the order
-of `c - b`, and these two orders differ when the choice matters, unless 8 divides `n`. This would
-explain the exception in the theorem of Koike and Kovács. Computed (Python, not committed): for even
-`n` from 6 to 72 the class of the triad with its doubled note and the order of `c - b` determine the
-chord exactly when 8 does not divide `n`. Still to prove: that a nerve isomorphism keeps the pairs.
+**Proved here: chords with two notes half the note clock apart** (`TetradHalf.lean`,
+`affineEquiv_of_nerveIso_tetrad_half`), on `n = 2h` degrees with 8 not dividing `n`, for a chord
+`{0, h, b, c}` in which `h` is the only interval that occurs twice and `4 (c - b)` is not 0. A nerve
+isomorphism then keeps the pairs `x`, `x + h`, of degrees and of chords, so only the notes `0` and
+`h` can exchange their names. This gives the images of `b` and `c` up to adding `h`. Adding `h` to
+the chord moves both at once and adding `h` to the multiplier can move `c - b`, so at most one
+choice remains, between `c - b` and `c - b + h`. The walks that only use the notes `b` and `c` close
+after as many steps as the order of `c - b`, and these two orders differ when the choice matters,
+unless 8 divides `n` (`exists_unit_lift`). This is where the exception in the theorem of Koike and
+Kovács comes from, for these chords.
+
+Computed (Python, not committed): for even `n` from 6 to 72 the class of the triad `{0, b, c}` modulo
+`h`, with its note `0` marked, and the order of `c - b` determine the chord exactly when 8 does not
+divide `n`. This covers the half chords left out above too, where a nerve isomorphism is not yet
+known to keep the pairs. On the composite `n` up to 45 not divisible by 8, the criteria with walks of
+6 steps at most leave 212 classes with no period out of 1901, and 146 with this theorem: 46 with two
+notes half the note clock apart, 66 with two notes a third of it apart and 34 others.
 
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
 with a prime factor up to 23 that are not themselves prime (12 and 22 are done). There the relations between
