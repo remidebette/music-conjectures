@@ -6,6 +6,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 public import KnownResultsPaperLib.Combinatorics.Additive.SandsTwoPrimes
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocksSquares
 public import KnownResultsPaperLib.Combinatorics.Additive.SandsPrimePower
+public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocksSquareTwoPrimes
 public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
 public import KnownResultsPaperLib.Computability.FiniteLanguage
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem

@@ -303,16 +303,16 @@ de Bruijn and Lam–Leung) writes its indicator as `P` cosets of the subgroup of
 of order `q`, with nonnegative coefficients. `p q = p P + q Q` forces `P = 0` or `Q = 0`, so the
 voice is a union of cosets of one subgroup (`vadd_eq_self_of_eq_sum_stdFiber`).
 
-Not formalised: Thm 4 (`p² q r`) and Thm 5 (`p q r s`). Thm 2 now holds for every cycle (next
-section); what is left is the special pair of each.
+Thm 4 (`p² q r`) is proved in Lean (next sections). Not formalised: Thm 5 (`p q r s`); Thm 2
+holds for every cycle, so what is left there is its special pair.
 
 ### Sands' Thm 2 on every cycle, towards `p² q r` and `p q r s`
 
 Sands' Thms 4 and 5 need his Thm 2 for every cycle (a voice of prime-power size forces a
 periodic voice), plus one special pair each: voices of `p q` and `p r` onsets on `p² q r` pulses
 (pp. 75–78), and of `p q` and `r s` on `p q r s` (pp. 78–86). Neither special pair has a
-nonnegative fibre decomposition to lean on, since three or four primes divide the cycle. Those
-two pairs are the work left.
+nonnegative fibre decomposition to lean on, since three or four primes divide the cycle. The
+first is done (next section); the second is the work left.
 
 Thm 2 on `N = p^a n` (`p ∤ n`, `a ≥ 1`), `F ⊕ E = ℤ/N`, `|F|` dividing `p^a`, is proved in
 [`SandsPrimePower.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/SandsPrimePower.lean)
@@ -343,7 +343,7 @@ Steps 4 and 5 replace Sands' Lemma 2 (p. 68) and his count (pp. 72–73): his Le
 as a nonnegative sum of cosets of the two subgroups; the mixed difference gives the same split
 coset by coset, without the decomposition.
 
-#### A route for `p² q r` (Sands' Thm 4), not yet in Lean
+#### Our route for `p² q r` (Sands' Thm 4)
 
 Only voices of `p q` and `p r` onsets are left. Write `ℤ/N = ℤ/p² × ℤ/q × ℤ/r`. Our route, in
 place of Sands' pp. 75–78:
@@ -386,6 +386,14 @@ place of Sands' pp. 75–78:
        (`t_π(i) ≡ tᵢ + σ − σ'`), and back, moves `x` by `eᵢ − eⱼ`, with `eᵢ = tᵢ − t_π(i)`. The
        `eᵢ` are not all equal, or `T` would be kept by a shift of order `p²`, so these moves, all
        multiples of `p`, reach `x + p`: `A` repeats after `N/p`.
+
+In Lean:
+[`GoodClocksSquareTwoPrimes.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/GoodClocksSquareTwoPrimes.lean)
+(`isGoodClock_prime_sq_mul_prime_mul_prime`, `isGoodClock_sixty`; standard axioms only). Its
+tools: restricting a canon to the cosets of a subgroup (`isTiling_fiber`), slicing by a prime that
+does not divide one voice (`isTiling_image_filter`), the count of step 3
+(`mul_dvd_div_of_dvd_card_filter`) and the shift argument of the last case
+(`vadd_eq_self_of_move`).
 
 A computer check on 60 pulses (all 11,430,240 canons with voices of 6 and 10 onsets) agrees with
 every case: no canon has `Ā` only `q`-periodic and `B̄` only `r`-periodic, and each other case
