@@ -58,7 +58,7 @@ by the kernel, is in `MusicConjectures.VoiceToursTwelve` (and the 792 five-note 
 
 @[expose] public section
 
-namespace MusicConjectures.VoiceTours
+namespace VoiceTours
 
 open Finset
 
@@ -384,4 +384,4 @@ theorem HasTour.not_even {n k : ℕ} (h : HasTour n k) (h1 : 1 ≤ k) (h2 : k + 
   obtain ⟨j, rfl⟩ := hk
   exact no_tour_of_even _ _ ⟨m, rfl⟩ ⟨j, rfl⟩ (by omega) (by omega) h
 
-end MusicConjectures.VoiceTours
+end VoiceTours

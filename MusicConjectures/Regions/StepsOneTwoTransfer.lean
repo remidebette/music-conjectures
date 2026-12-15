@@ -6,7 +6,7 @@ public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 /-!
 # Steps 1 and 2 through the general transfer-matrix lemma
 
-`MusicConjectures.StepsOneTwo` counts the connected words of bits with a three-state automaton
+`StepsOneTwo` counts the connected words of bits with a three-state automaton
 read along the word (`st`), refined by the last bit into six states (`full`, moved by `Δ`). Here
 that automaton is written as a Mathlib `DFA` (`stepsDFA`), and the general lemma
 `DFA.isSolution_card_accepts` (`KnownResults.Combinatorics.Enumerative.TransferMatrix`) gives at
@@ -21,7 +21,7 @@ P. Raff, "Spanning trees in grid graphs", arXiv:0809.2551 (2008), Thm 6.1 and Co
 
 @[expose] public section
 
-namespace MusicConjectures.StepsOneTwo
+namespace StepsOneTwo
 
 instance : Fintype St :=
   ⟨{.conn, .split, .dead}, fun x => by cases x <;> simp⟩
@@ -96,4 +96,4 @@ theorem runCount_succ_isSolution_transfer :
 
 theorem stepsDFA_recurrence_order : stepsDFA.transferMatrix.charpolyRecurrence.order = 6 := rfl
 
-end MusicConjectures.StepsOneTwo
+end StepsOneTwo

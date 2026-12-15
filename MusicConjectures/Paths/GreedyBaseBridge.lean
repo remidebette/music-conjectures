@@ -21,7 +21,7 @@ Ours (no source): the statements in Lean and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.GreedyBaseBridge
+namespace GreedyBaseBridge
 
 open Finset
 
@@ -69,4 +69,4 @@ theorem greedy_sort_eq_greedyBase {α : Type*} [LinearOrder α] (P : BasePolymat
         simp [le_iff_lt_or_eq, show y ≠ x from fun h => hx (h ▸ hy)]
     rw [this, sub_self, Int.cast_zero]
 
-end MusicConjectures.GreedyBaseBridge
+end GreedyBaseBridge

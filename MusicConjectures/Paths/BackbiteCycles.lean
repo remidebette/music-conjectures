@@ -10,20 +10,20 @@ import all Mathlib.Data.List.Sort
 # The Hamiltonian cycles of the triads under P, L, R and of the notes by thirds
 
 **`card_hamCycles_plr`**: the 24 major and minor triads joined by P, L and R
-(`MusicConjectures.BackbiteTriads.plr`) have exactly **62** Hamiltonian cycles.
+(`BackbiteTriads.plr`) have exactly **62** Hamiltonian cycles.
 **`card_hamCycles_thirds`**: the 12 notes joined by minor and major thirds
-(`MusicConjectures.BackbiteNotes.thirds`) have exactly **126**. A cycle is counted once, as its
-set of edges (`MusicConjectures.HamCycles.hamCycles`), whatever its start and direction.
+(`BackbiteNotes.thirds`) have exactly **126**. A cycle is counted once, as its
+set of edges (`HamCycles.hamCycles`), whatever its start and direction.
 
 The same counts in Mathlib's words (`card_isHamiltonianCycle_plr`, `card_isHamiltonianCycle_thirds`):
 62 and 126 edge sets of closed walks `p` with `p.IsHamiltonianCycle`
-(`MusicConjectures.HamCycles.hamCycles_eq`), that is Mathlib's Hamiltonian cycles up to start and
+(`HamCycles.hamCycles_eq`), that is Mathlib's Hamiltonian cycles up to start and
 direction.
 
 Proof: the certificates already checked for the backbites list the Hamiltonian paths ending at
 one vertex (470 for the triads, 688 for the notes); the kernel (`decide +kernel`) counts the
 distinct edge sets among those whose ends are joined (124 and 252 of them, so each cycle twice,
-once per direction), and `MusicConjectures.HamCycles.card_hamCycles` proves that this is the
+once per direction), and `HamCycles.card_hamCycles` proves that this is the
 number of cycles. The counts agree with `scripts/backbite.py --cycles`, and with the paths whose
 ends are joined counted in `BackbiteTriads` and `BackbiteNotes`: 1488 = 62 · 24 and
 1512 = 126 · 12 (each cycle with one of its edges left out).
@@ -40,13 +40,13 @@ Ours: the count 126 for the notes by thirds, the Lean statements and the proofs.
 
 @[expose] public section
 
-namespace MusicConjectures.BackbiteCycles
+namespace BackbiteCycles
 
-open MusicConjectures.Backbite MusicConjectures.BackbiteCheck MusicConjectures.HamCycles List
+open Backbite BackbiteCheck HamCycles List
 
 section Triads
 
-open MusicConjectures.BackbiteTriads MusicConjectures.BackbiteTriadsData
+open BackbiteTriads BackbiteTriadsData
 
 set_option maxRecDepth 100000 in
 theorem keys_plr24 :
@@ -71,7 +71,7 @@ end Triads
 
 section Notes
 
-open MusicConjectures.BackbiteNotes MusicConjectures.BackbiteNotesData
+open BackbiteNotes BackbiteNotesData
 
 set_option maxRecDepth 100000 in
 theorem keys_thirds12 :
@@ -94,4 +94,4 @@ theorem card_isHamiltonianCycle_thirds :
 
 end Notes
 
-end MusicConjectures.BackbiteCycles
+end BackbiteCycles

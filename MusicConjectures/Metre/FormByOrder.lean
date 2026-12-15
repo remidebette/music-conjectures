@@ -1,9 +1,9 @@
 module
 
-public import MusicConjectures.Metre.FormByOrderChecks0
-public import MusicConjectures.Metre.FormByOrderChecks1
-public import MusicConjectures.Metre.FormByOrderChecks2
-public import MusicConjectures.Metre.FormByOrderChecks3
+public import MusicConjectures.Metre.FormByOrder.Checks0
+public import MusicConjectures.Metre.FormByOrder.Checks1
+public import MusicConjectures.Metre.FormByOrder.Checks2
+public import MusicConjectures.Metre.FormByOrder.Checks3
 
 /-!
 # The form examples on every note clock

@@ -29,7 +29,7 @@ and offering is the maintainer's decision. Exploration and our own conjectures s
   `KnownResultsPaperLib/`, and moves to `KnownResults/` when it no longer needs PaperLib. A
   first exploration that leans on our own definitions stays in `MusicConjectures/` and has a row
   below with the state "to port"; it moves when it no longer needs them. Files moved out of
-  `MusicConjectures/` keep their namespaces.
+  `MusicConjectures/` drop any `MusicConjectures.` prefix and use standalone or Mathlib-style namespaces.
 - **Before offering one**: search the target library again, read its contribution rules, and
   say in the offer that the Lean was written with AI models (Tau Ceti asks which ones).
 

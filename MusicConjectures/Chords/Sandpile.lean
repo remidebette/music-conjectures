@@ -84,7 +84,7 @@ bipartite block form and any `m` prime to `k`).
 
 @[expose] public section
 
-namespace MusicConjectures.Sandpile
+namespace Sandpile
 
 open Matrix
 
@@ -439,4 +439,4 @@ def OneFactorTripled : Prop :=
         Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
           f.range) = 3
 
-end MusicConjectures.Sandpile
+end Sandpile

@@ -5,7 +5,7 @@ public import MusicConjectures.Regions.FoldedGraph
 /-!
 # The converse of `allLinked_of_treeLike` fails for domains
 
-`allLinked_of_treeLike` (`MusicConjectures.FoldedGraph`): when `Γ` acts on `G` by automorphisms,
+`allLinked_of_treeLike` (`FoldedGraph`): when `Γ` acts on `G` by automorphisms,
 freely, with finitely many orbits, and the folded graph is tree-like, any two connected
 fundamental domains are linked by steps. For the spanning trees of the folded graph and their
 leaf exchanges the tree-like condition is also necessary (`treeLike_iff_linked`,
@@ -29,9 +29,9 @@ So whether the domains are all linked depends on more than the folded graph.
 
 @[expose] public section
 
-namespace MusicConjectures.DomainConverse
+namespace DomainConverse
 
-open MusicConjectures.Periodic MusicConjectures.LeafExchange
+open Regions.Periodic LeafExchange
 
 /-- A vertex of the ladder: a level over `ℤ` and one of four rows. -/
 structure Ladder where
@@ -148,7 +148,7 @@ def OK (h : Fin 4 → ℤ) : Prop :=
   (h 1 = h 0 ∨ h 1 = h 0 + 1) ∧ (h 2 = h 1 ∨ h 2 = h 1 + 1) ∧ (h 3 = h 2 ∨ h 3 = h 2 + 1)
 
 theorem isFundamentalDomain_dom (h : Fin 4 → ℤ) :
-    Periodic.IsFundamentalDomain (Multiplicative ℤ) (dom h) := by
+    Regions.Periodic.IsFundamentalDomain (Multiplicative ℤ) (dom h) := by
   rintro ⟨p, k⟩
   refine ⟨⟨h k, k⟩, ⟨⟨k, rfl⟩, Multiplicative.ofAdd (p - h k), by simp [ladder_smul]⟩, ?_⟩
   rintro d ⟨⟨j, rfl⟩, γ, hγ⟩
@@ -157,7 +157,7 @@ theorem isFundamentalDomain_dom (h : Fin 4 → ℤ) :
   rfl
 
 theorem isConnectedDomain_dom {h : Fin 4 → ℤ} (hok : OK h) :
-    Periodic.IsConnectedDomain ladder (Multiplicative ℤ) (dom h) := by
+    Regions.Periodic.IsConnectedDomain ladder (Multiplicative ℤ) (dom h) := by
   refine ⟨isFundamentalDomain_dom h, ?_⟩
   let v : Fin 4 → dom h := fun i => ⟨⟨h i, i⟩, i, rfl⟩
   have adj : ∀ i j : Fin 4, i.val + 1 = j.val → (h j = h i ∨ h j = h i + 1) →
@@ -178,13 +178,13 @@ theorem isConnectedDomain_dom {h : Fin 4 → ℤ} (hok : OK h) :
   exact ⟨fun x y => (hall x).symm.trans (hall y), ⟨v 0⟩⟩
 
 /-- A fundamental domain holds exactly one vertex in each row. -/
-theorem exists_row {D : Set Ladder} (hD : Periodic.IsFundamentalDomain (Multiplicative ℤ) D)
+theorem exists_row {D : Set Ladder} (hD : Regions.Periodic.IsFundamentalDomain (Multiplicative ℤ) D)
     (k : Fin 4) :
     ∃ d ∈ D, d.row = k := by
   obtain ⟨d, ⟨hd, γ, hγ⟩, -⟩ := hD ⟨0, k⟩
   exact ⟨d, hd, by simpa [ladder_smul] using congrArg Ladder.row hγ⟩
 
-theorem eq_of_row {D : Set Ladder} (hD : Periodic.IsFundamentalDomain (Multiplicative ℤ) D)
+theorem eq_of_row {D : Set Ladder} (hD : Regions.Periodic.IsFundamentalDomain (Multiplicative ℤ) D)
     {d e : Ladder} (hd : d ∈ D) (he : e ∈ D) (hk : d.row = e.row) : d = e :=
   hD.eq_of_smul hd he (Multiplicative.ofAdd (e.pos - d.pos)) (by
     obtain ⟨p, k⟩ := d
@@ -192,7 +192,7 @@ theorem eq_of_row {D : Set Ladder} (hD : Periodic.IsFundamentalDomain (Multiplic
     simp_all [ladder_smul])
 
 /-- Every connected domain is one of the `dom h` with `OK h`. -/
-theorem exists_dom {D : Set Ladder} (hD : Periodic.IsConnectedDomain ladder (Multiplicative ℤ) D) :
+theorem exists_dom {D : Set Ladder} (hD : Regions.Periodic.IsConnectedDomain ladder (Multiplicative ℤ) D) :
     ∃ h, D = dom h ∧ OK h := by
   choose r hrD hrk using exists_row hD.1
   have hv : ∀ k, r k = ⟨(r k).pos, k⟩ := fun k => by
@@ -241,7 +241,7 @@ theorem exists_dom {D : Set Ladder} (hD : Periodic.IsConnectedDomain ladder (Mul
 /-! ## All domains are linked -/
 
 /-- The connected domains, as the vertices of the graph of steps. -/
-abbrev CD := {D : Set Ladder // Periodic.IsConnectedDomain ladder (Multiplicative ℤ) D}
+abbrev CD := {D : Set Ladder // Regions.Periodic.IsConnectedDomain ladder (Multiplicative ℤ) D}
 
 /-- One step between connected domains. -/
 def R (A B : CD) : Prop := Step (Multiplicative ℤ) A.1 B.1
@@ -448,4 +448,4 @@ theorem allLinked_not_treeLike :
   ⟨actsByAutomorphisms_ladder, ladder_free, ladder_finite_orbits, ladder_connected,
     not_treeLike_ladder, allLinked_ladder⟩
 
-end MusicConjectures.DomainConverse
+end DomainConverse

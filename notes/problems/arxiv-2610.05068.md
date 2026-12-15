@@ -6,7 +6,7 @@
 | Kind | open on the site, with a Lean statement that the site's review found mis-stated |
 | Difficulty | 70/100 |
 | Tag | B: the folded graphs of [mo-92966](mo-92966.md) (notes of a grid, triads of the Tonnetz) |
-| State | a proof of the mis-stated version is merged (the site's PR 39195), so no proof file can be sent; the site asks for a corrected statement or a genuine answer in a GitHub issue. Chosen as the problem after mo-92966 |
+| State | brief now flags **`STATUS: ONLY A MIS-STATED VERSION WAS PROVED`** (PR #39195); genuine problem remains open pending a corrected statement in a GitHub issue. Chosen as the problem after mo-92966 |
 
 ## The question
 
@@ -428,7 +428,7 @@ proofs are ours.
   Cayley graphs (`TriadCycles.triadIso`, `plrIso`: `DihedralGroup 12` by `sr 0`, `sr 4`,
   `sr 9`; `BackbiteStuck.G20Iso`: `S₃ × Multiplicative (ℤ/20)` by `(a, 0)`, `(b, 1)`,
   `(b⁻¹, −1)`); `vertexTransitive_G20` now comes from PaperLib's left translations
-  (`Cayley.vertexTransitive_of_iso`), and PaperLib's connectedness criterion turns the
+  (`SimpleGraph.Iso.vertexTransitive_of_mulCayley`), and PaperLib's connectedness criterion turns the
   connectedness we already had into generation (`closure_plr`, `closure_gens20`,
   `connected_triad_iff`). `connected_G20` keeps its proof by the Hamiltonian path (shorter than
   proving that the generators generate). The symmetry tables inside the kernel-checked
