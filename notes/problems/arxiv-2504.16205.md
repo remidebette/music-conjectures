@@ -93,13 +93,16 @@ connected simple graphs. Cycles counted once, whatever their start and direction
 - Every row up to 16 notes has two offsets differing by a unit (each class contains 0 and 1), so
   `triad_isHamiltonian` covers all of them.
 - The first note clock with a connected triad graph where **no** two offsets differ by a unit:
-  **30 notes, offsets 0, 2, 5** (differences 2, 3, 5, each sharing a factor with 30). The script
-  finds a Hamiltonian cycle there (as Alspach–Zhang says it must); our proof does not reach it.
+  **30 notes, offsets 0, 2, 5** (differences 2, 3, 5, each sharing a factor with 30).
+- `KnownResults/Combinatorics/Graph/DihedralHamiltonian.lean` (via `BrickHamiltonian.lean`) now
+  formalizes Alspach and Zhang (1989), Theorem 3.1 (`DihedralGroup.isHamiltonian_mulCayley_of_card_three`
+  and `DihedralGroup.isHamiltonian_mulCayley_three_reflections`), and
+  `MusicConjectures/Paths/TriadCycles.lean` bridges it to every connected triad graph (`2 ≤ n`,
+  `triad_isHamiltonian_of_connected` / `triad_isHamiltonian_of_closure`) as well as the 30-note
+  non-unit case (`triad_thirty_isHamiltonian`).
 
 ## What could be done here
 
-- The 30-note case in Lean by one checked cycle (a `decide` on 60 vertices, cheap), then the
-  general case without a unit difference, which is Alspach–Zhang's argument (long).
 - The counts as a sequence (2 n triads, n notes): whether they are in the literature or the OEIS
   (the 62 at 12 notes is, above).
 

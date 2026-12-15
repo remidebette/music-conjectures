@@ -11,7 +11,7 @@ For a finite group `G` and Mathlib's Cayley graph `SimpleGraph.mulCayley S` (`u`
 `u * g`, `g ∈ S`), a coset path of the whole group (`IsCosetPath Γ ⊤ p`, steps in
 `S ∪ S⁻¹`) is a Hamiltonian path (`isHamiltonian_walkUpTo`). Left multiplication keeps the
 colour `{γ, γ⁻¹}` of every edge (PaperLib's automorphism `SimpleGraph.mulCayleyMulLeftIso`,
-`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`, AI-written, statement read), and over all `g ∈ G` an edge of colour `c` is met
+`PaperLib/Combinatorics/SimpleGraph/CayleyHamiltonian.lean`, AI-written), and over all `g ∈ G` an edge of colour `c` is met
 `3 − |c|` times for each step of colour `c` of the path: twice for an involution, once
 otherwise (`card_translates`). So a family of coset paths with multiplicities whose colour
 counts, weighted by `3 − |c|`, agree on every colour gives the site's statement of
@@ -25,11 +25,9 @@ coset walk through it needed a `Walk.copy` and more list lemmas than the two sho
 
 @[expose] public section
 
-namespace MusicConjectures.FairCayley
+namespace FairCayley
 
 open Finset SimpleGraph
-
-set_option linter.unusedSectionVars false
 
 /-- The walk through `f 0, f 1, …, f N`. -/
 def walkUpTo {V : Type*} {Gr : SimpleGraph V} (f : ℕ → V) :
@@ -60,6 +58,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 /-- The steps allowed in the Cayley graph of `S`. -/
 def steps (S : Set G) : Set G := {x | x ≠ 1 ∧ (x ∈ S ∨ x⁻¹ ∈ S)}
 
+omit [Fintype G] [DecidableEq G] in
 theorem adj_of_step {S : Set G} {u v : G} (h : u⁻¹ * v ∈ steps S) : (mulCayley S).Adj u v := by
   rw [mulCayley_adj']
   obtain ⟨h1, h2⟩ := h
@@ -73,6 +72,7 @@ noncomputable def cosetWalk {S : Set G} {p : ℕ → G} (hp : IsCosetPath (steps
     (mulCayley S).Walk (p 0) (p (Nat.card (⊤ : Subgroup G) - 1)) :=
   walkUpTo p _ fun i hi => adj_of_step (hp.step i (by omega))
 
+omit [DecidableEq G] in
 theorem card_top : Nat.card (⊤ : Subgroup G) = Fintype.card G := by
   rw [Subgroup.card_top, Nat.card_eq_fintype_card]
 
@@ -93,6 +93,7 @@ theorem isHamiltonian_cosetWalk {S : Set G} {p : ℕ → G} (hp : IsCosetPath (s
   rw [← List.mem_toFinset, hcard]
   exact mem_univ w
 
+omit [DecidableEq G] in
 theorem edges_cosetWalk {S : Set G} {p : ℕ → G} (hp : IsCosetPath (steps S) ⊤ p) :
     (cosetWalk hp).edges =
       (List.range (Fintype.card G - 1)).map fun i => s(p i, p (i + 1)) := by
@@ -241,4 +242,4 @@ theorem fair_of_cosetPaths (S : Finset G) {J : Type} [Fintype J] (p : J → ℕ 
   obtain ⟨j, hj⟩ := hm
   refine ⟨_, K, Fintype.card_pos_iff.2 ⟨⟨j, ⟨0, hj⟩, 1⟩⟩, hK, a', b', P', hH', hk⟩
 
-end MusicConjectures.FairCayley
+end FairCayley

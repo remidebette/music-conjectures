@@ -57,9 +57,9 @@ Mathlib results relied on: `SimpleGraph.Iso.connected_iff`, `SimpleGraph.Walk.Is
 
 @[expose] public section
 
-namespace MusicConjectures.StepsOneTwo
+namespace StepsOneTwo
 
-open MusicConjectures MusicConjectures.NoteGrid Pointwise
+open FundamentalDomains NoteGrid Pointwise
 
 /-! ### Values and rows -/
 
@@ -850,7 +850,7 @@ theorem card_nDom (m : ℕ) [NeZero m] :
 
 /-! ### Regions up to translation -/
 
-open MusicConjectures.Periodic in
+open Regions.Periodic in
 /-- **One region moved to `0` in each class up to translation.** -/
 theorem card_gDomClass_eq (m : ℕ) [NeZero m] :
     Nat.card (GDomClass (noteLattice m 1 2)) = Nat.card (NDom m) := by
@@ -909,7 +909,7 @@ whose cell `(a, b)` carries the note `a + 2b` of an `m`-note clock, the connecte
 fundamental domains up to translation number `I m + I (m - 2) + I (m - 4) + ...`, where
 `I = runCount` (`1, 1, 1, 3, 5, 9, 17, 31, ...`, each term the sum of the three before). -/
 theorem card_gDomClass (m : ℕ) [NeZero m] :
-    Nat.card (Periodic.GDomClass (noteLattice m 1 2)) =
+    Nat.card (Regions.Periodic.GDomClass (noteLattice m 1 2)) =
       ∑ k ∈ Finset.range ((m + 1) / 2), runCount (m - 2 * k) := by
   rw [card_gDomClass_eq, card_nDom]
 
@@ -918,4 +918,4 @@ example : ∑ k ∈ Finset.range ((5 + 1) / 2), runCount (5 - 2 * k) = 13 := by 
 example : ∑ k ∈ Finset.range ((7 + 1) / 2), runCount (7 - 2 * k) = 44 := by decide
 example : ∑ k ∈ Finset.range ((12 + 1) / 2), runCount (12 - 2 * k) = 926 := by decide
 
-end MusicConjectures.StepsOneTwo
+end StepsOneTwo

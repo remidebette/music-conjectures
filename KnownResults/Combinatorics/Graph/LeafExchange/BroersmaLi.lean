@@ -13,7 +13,7 @@ a finite connected multigraph `G : Graph α β` has all its spanning trees linke
 exactly when it is tree-like.
 
 The proof is carried over from multigraphs given by the ends of their edges, where the theorem is
-proved (`MusicConjectures.LeafExchange.treeLike_iff_linked`, in
+proved (`LeafExchange.treeLike_iff_linked`, in
 `KnownResults.Combinatorics.Graph.LeafExchange.Ends.TreeLikeNecessity`), through the same
 multigraph of the edges that are not loops as for Lovász's theorem (`Graph.endsOf`, in
 `KnownResults.Combinatorics.Graph.LeafExchange.Lovasz`):
@@ -26,7 +26,7 @@ multigraph of the edges that are not loops as for Lovász's theorem (`Graph.ends
 * the leaf exchanges between spanning trees are the same on both sides
   (`Graph.isLeafExchange_of_leafEx`, `Graph.leafEx_of_isLeafExchange`,
   `Graph.spanningTreesLinked_iff`), and a leaf exchange keeps a spanning tree there
-  (`MusicConjectures.LeafExchange.IsSTree.of_leafEx`).
+  (`LeafExchange.IsSTree.of_leafEx`).
 
 ## Main results
 
@@ -37,7 +37,7 @@ Source: H. Broersma, X. Li, *The connectivity of the leaf-exchange spanning tree
 graph*, Ars Combin. 43 (1996), 225-231, Theorem 1, p. 226, for simple graphs; the proofs for
 multigraphs used here are ours.
 
-Libraries used, statements read: Mathlib's `Graph` (`Graph.induce`, `Graph.deleteVerts`,
+Libraries used: Mathlib's `Graph` (`Graph.induce`, `Graph.deleteVerts`,
 `Graph.edgeCut`, `Graph.IsClosedSubgraph.mem_iff_of_isLink`); Tau Ceti's connectivity
 (`Graph.IsConnectedComponentOf`, `Graph.connectedComponentOf`,
 `Graph.mem_vertexSet_connectedComponentOf_iff`, `Graph.Reachable.edgeCut_nonempty`,
@@ -47,7 +47,7 @@ Libraries used, statements read: Mathlib's `Graph` (`Graph.induce`, `Graph.delet
 @[expose] public section
 
 open scoped Graph
-open MusicConjectures.LeafExchange
+open LeafExchange
 
 universe u v
 

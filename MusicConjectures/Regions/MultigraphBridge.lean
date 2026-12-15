@@ -12,7 +12,7 @@ import all TauCeti.Combinatorics.Graph.Connectivity.EdgeCut
 /-!
 # Our multigraphs as Mathlib's `Graph`, and what the libraries then give
 
-`MusicConjectures.LeafExchange` says connectivity of a multigraph `ends : E → Sym2 W` by closed
+`LeafExchange` says connectivity of a multigraph `ends : E → Sym2 W` by closed
 sets of vertices (`Spans`, `SepFree`, `TwoConn`), with no walks. Here the same multigraph is a
 Mathlib `Graph W E` (`toGraph`), and our notions are those of the libraries:
 
@@ -25,14 +25,14 @@ All three are instances of one fact: every set of vertices holding a vertex and 
 left by an edge exactly when all vertices reach each other (`forall_edgeCut_nonempty_iff`).
 
 PaperLib is still used for one thing: our spanning trees are PaperLib's trees (`isSTree_iff_isTree`,
-through `Graph.isTree_iff_connected_and_ncard_vertexSet_eq`), which `MusicConjectures.FoldedMatrixTree`
+through `Graph.isTree_iff_connected_and_ncard_vertexSet_eq`), which `FoldedMatrixTree`
 needs to reach PaperLib's matrix-tree theorem. Three facts first taken from PaperLib here are now
 proved without it in `KnownResults.Combinatorics.Graph.LeafExchange.Ends`, and their names here
 only point there: edges connecting a part `A` are at least `|A| − 1` (`card_le_on`), edges
 connecting all vertices hold a spanning tree (`exists_isSTree`), and a leaf exchange keeps a
 spanning tree (`IsSTree.leafEx`).
 
-Libraries used, statements read: Mathlib's `Graph` (`Graph.restrict`, `Graph.induce`,
+Libraries used: Mathlib's `Graph` (`Graph.restrict`, `Graph.induce`,
 `Graph.deleteVerts`, `Graph.edgeCut`); Tau Ceti's connectivity
 (`TauCeti/Combinatorics/Graph/Connectivity/Component.lean`: `Graph.Connected`,
 `Graph.connected_iff_forall_reachable`, `Graph.componentCount_eq_one_iff`;
@@ -45,7 +45,7 @@ reviewed only by agents): `PaperLib/Combinatorics/Graph/Tree.lean`
 
 @[expose] public section
 
-namespace MusicConjectures.LeafExchange
+namespace LeafExchange
 
 open scoped Graph
 

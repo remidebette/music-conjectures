@@ -41,7 +41,7 @@ one).
 * `isTiling_multiplesSet_one`, `isTiling_multiplesSet_of_coprime`: Lemma 9 p. 3, both halves,
   from PaperLib's `ZMod.isTiling_grid_zero_image_range` and Tijdeman's dilation theorem
   `ZMod.IsTiling.dilateSetNat_left` (`PaperLib/Combinatorics/IntegerTiling/`, `Tijdeman.lean`
-  and `SubgroupReduction.lean`; AI-written, agent-reviewed only, statements read for this use).
+  and `SubgroupReduction.lean`; AI-written, agent-reviewed only).
 * `jedrzejewskiRhythm`, `jedrzejewskiEntries`: `S` and `R` on a pulse cycle of `N` pulses.
 * `JedrzejewskiTheorem12`: Thm 12 as a statement. **Stated, not proved.**
 * `isVuzaCanon_jedrzejewski_seventyTwo`: the instance `p₁ = 2, p₂ = 3, n₁ = 2, n₂ = 3, n₃ = 2`
@@ -54,7 +54,7 @@ Ours: the Lean, the instance. The construction is Jedrzejewski's.
 
 open scoped Pointwise
 
-namespace MusicConjectures.TilingCanons
+namespace TilingCanons
 
 open ZMod
 
@@ -160,4 +160,4 @@ theorem isVuzaCanon_jedrzejewski_seventyTwo :
   · unfold IsPeriodic
     decide +kernel
 
-end MusicConjectures.TilingCanons
+end TilingCanons

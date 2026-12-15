@@ -24,6 +24,7 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Ring.RingNF
 public import MusicConjectures.Paths.FairClock
+public import MusicConjectures.Paths.FairMixture
 public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.Finset.Lattice.Lemmas
@@ -42,7 +43,7 @@ public import Mathlib.Tactic.Abel
 Gillibert's fair traversal question (Left to Solve `gillibert-fair-traversal`; L. Gillibert,
 "The Fair Traversal Conjecture", note of 17 November 2026, 2 pages): does every connected
 vertex-transitive graph have a nonempty list of Hamiltonian paths, repetitions allowed, using
-every edge equally often? `MusicConjectures.FairClock.fair_triad` answers yes for three moves;
+every edge equally often? `FairClock.fair_triad` answers yes for three moves;
 this file does it for **any set of moves**. See `notes/problems/gillibert-fair-traversal.md`.
 
 **Theorem** (`fair_moves`). On the note clock `ZMod n`, a move `x` joins the major triad on `r`
@@ -80,7 +81,7 @@ The same idea, "coset-prefix paths", is the paper proof G5 in
 [lnv-louis/math](https://github.com/lnv-louis/math), `programs/gillibert/RESULTS.md` (written by
 AI agents, not checked by us). The counts lie in the base polytope of the
 polymatroid `A ↦ 2n − c(A)` (J. Edmonds, 1970); the proof here does not use it.
-Nothing on fair traversals or nested snakes was found in Mathlib or PaperLib; the file uses Mathlib only, and `MusicConjectures.FairClock` for the symmetries
+Nothing on fair traversals or nested snakes was found in Mathlib or PaperLib; the file uses Mathlib only, and `FairClock` for the symmetries
 and `fin_of_family`.
 
 Ours (no source): the statement in Lean and the proof.
@@ -88,194 +89,7 @@ Ours (no source): the statement in Lean and the proof.
 
 @[expose] public section
 
-namespace MusicConjectures.FairMoves
-
-/-! ### The mixture of orderings -/
-
-section Mixture
-
-variable {α : Type} [DecidableEq α] (c : Finset α → ℕ)
-
-/-- How often an ordering of the moves uses move `x`: the drop of `c` when `x` joins the moves
-before it. -/
-def cntL (σ : List α) (x : α) : ℕ :=
-  c (σ.take (σ.idxOf x)).toFinset - c (σ.take (σ.idxOf x + 1)).toFinset
-
-variable {c}
-
-theorem take_subset_succ (σ : List α) (i : ℕ) :
-    (σ.take i).toFinset ⊆ (σ.take (i + 1)).toFinset := by
-  intro y hy
-  rw [List.mem_toFinset] at hy ⊢
-  rw [show σ.take i = (σ.take (i + 1)).take i by rw [List.take_take]; congr 1; omega] at hy
-  exact List.mem_of_mem_take hy
-
-theorem cntL_cast (hmono : ∀ A B : Finset α, A ⊆ B → c B ≤ c A) (σ : List α) (x : α) :
-    (cntL c σ x : ℚ) =
-      (c (σ.take (σ.idxOf x)).toFinset : ℚ) - c (σ.take (σ.idxOf x + 1)).toFinset := by
-  rw [cntL, Nat.cast_sub (hmono _ _ (take_subset_succ σ _))]
-
-theorem cntL_append_of_mem {σ : List α} {x : α} (w : α) (hx : x ∈ σ) :
-    cntL c (σ ++ [w]) x = cntL c σ x := by
-  have hlt := List.idxOf_lt_length_of_mem hx
-  simp only [cntL, List.idxOf_append, hx, ite_true]
-  rw [List.take_append_of_le_length (by omega), List.take_append_of_le_length (by omega)]
-
-theorem cntL_append_self {σ : List α} {w : α} (hw : w ∉ σ) :
-    cntL c (σ ++ [w]) w = c σ.toFinset - c (insert w σ.toFinset) := by
-  simp only [cntL, List.idxOf_append, hw, ite_false, List.idxOf_cons_self, zero_add]
-  rw [List.take_left', List.take_of_length_le (by simp)]
-  · simp [List.toFinset_append]
-  · rfl
-
-/-- **The mixture.** Suppose `c` is at least `1` on nonempty sets, antitone, and
-`2 |A| c(A) ≤ c(∅)`. Then for every nonempty `T` there are orderings of `T` with positive
-weights summing to `1` under which every move of `T` is used `(c ∅ − c T) / |T|` times on
-average. The weights are those of `scripts/fair_moves.py` (`mixture`): orderings ending in `w`
-weighted by `1 / (m_w − e_w)`. -/
-theorem mixture (hpos : ∀ A : Finset α, A.Nonempty → 1 ≤ c A)
-    (hmono : ∀ A B : Finset α, A ⊆ B → c B ≤ c A)
-    (hcard : ∀ A : Finset α, A.Nonempty → 2 * (A.card * c A) ≤ c ∅) :
-    ∀ T : Finset α, T.Nonempty →
-    ∃ (ι : Type) (_ : Fintype ι) (wt : ι → ℚ) (ord : ι → List α),
-      (∀ i, 0 < wt i ∧ (ord i).Nodup ∧ (ord i).toFinset = T ∧
-        ∑ x ∈ T, (cntL c (ord i) x : ℚ) = (c ∅ : ℚ) - c T) ∧
-      ∑ i, wt i = 1 ∧
-      ∀ x ∈ T, ∑ i, wt i * cntL c (ord i) x = ((c ∅ : ℚ) - c T) / T.card := by
-  intro T
-  induction T using Finset.strongInduction with
-  | H T ih =>
-  intro hT
-  rcases Nat.lt_or_ge T.card 2 with h1 | h2
-  · -- one move
-    obtain ⟨a, rfl⟩ : ∃ a, T = {a} :=
-      Finset.card_eq_one.1 (by have := hT.card_pos; omega)
-    refine ⟨Unit, inferInstance, fun _ => 1, fun _ => [a], fun _ => ⟨one_pos, by simp,
-      by simp, ?_⟩, by simp, ?_⟩
-    · simp [cntL_cast hmono]
-    · intro x hx
-      rw [Finset.mem_singleton] at hx
-      subst hx
-      simp [cntL_cast hmono]
-  · -- at least two moves: induction on `T` minus each move
-    have key : ∀ w : T, ∃ (ι : Type) (_ : Fintype ι) (wt : ι → ℚ) (ord : ι → List α),
-        (∀ i, 0 < wt i ∧ (ord i).Nodup ∧ (ord i).toFinset = T.erase w ∧
-          ∑ x ∈ T.erase w, (cntL c (ord i) x : ℚ) = (c ∅ : ℚ) - c (T.erase w)) ∧
-        ∑ i, wt i = 1 ∧
-        ∀ x ∈ T.erase w, ∑ i, wt i * cntL c (ord i) x =
-          ((c ∅ : ℚ) - c (T.erase w)) / (T.erase w).card := by
-      intro w
-      refine ih _ (Finset.erase_ssubset w.2) ?_
-      rw [← Finset.card_pos, Finset.card_erase_of_mem w.2]; omega
-    choose ι inst wt ord hP hS hC using key
-    set k := T.card with hk
-    have hk1 : ((T.card - 1 : ℕ) : ℚ) = (k : ℚ) - 1 := by
-      rw [Nat.cast_sub (by omega)]; simp [hk]
-    -- `e w`: uses of `w`; `m w`: uses of each other move
-    let e : T → ℚ := fun w => (c (T.erase w) : ℚ) - c T
-    let m : T → ℚ := fun w => ((c ∅ : ℚ) - c (T.erase w)) / ((k : ℚ) - 1)
-    have hgap : ∀ w : T, 0 < m w - e w := by
-      intro w
-      have hne : (T.erase w).Nonempty := by
-        rw [← Finset.card_pos, Finset.card_erase_of_mem w.2]; omega
-      have h1 := hcard _ hne
-      rw [Finset.card_erase_of_mem w.2] at h1
-      have h2p := hpos T hT
-      have h3 := hmono _ _ (Finset.erase_subset w.1 T)
-      have hk2 : (2 : ℚ) ≤ k := by exact_mod_cast h2
-      have h1' : 2 * (((k : ℚ) - 1) * c (T.erase w)) ≤ c ∅ := by
-        rw [← hk1]; exact_mod_cast h1
-      have h2' : (1 : ℚ) ≤ c T := by exact_mod_cast h2p
-      have h3' : (c T : ℚ) ≤ c (T.erase w) := by exact_mod_cast h3
-      simp only [m, e]
-      rw [sub_pos, lt_div_iff₀ (by linarith)]
-      nlinarith
-    let lam : T → ℚ := fun w => 1 / (m w - e w)
-    have hlam : ∀ w, 0 < lam w := fun w => by simp only [lam]; exact one_div_pos.2 (hgap w)
-    set Λ := ∑ w, lam w with hΛ
-    have hΛpos : 0 < Λ := Finset.sum_pos (fun w _ => hlam w) ⟨⟨_, hT.choose_spec⟩, by simp⟩
-    let wt' : (Σ w : T, ι w) → ℚ := fun p => lam p.1 / Λ * wt p.1 p.2
-    let ord' : (Σ w : T, ι w) → List α := fun p => ord p.1 p.2 ++ [p.1.1]
-    have hnotin : ∀ (w : T) (i : ι w), w.1 ∉ ord w i := by
-      intro w i h
-      rw [← List.mem_toFinset, (hP w i).2.2.1] at h
-      simp at h
-    have hmemT : ∀ (w : T) (i : ι w) (x : α), x ∈ T → x ≠ w.1 → x ∈ ord w i := by
-      intro w i x hx hxw
-      rw [← List.mem_toFinset, (hP w i).2.2.1]
-      exact Finset.mem_erase.2 ⟨hxw, hx⟩
-    have hcntw : ∀ (w : T) (i : ι w),
-        (cntL c (ord w i ++ [w.1]) w.1 : ℚ) = e w := by
-      intro w i
-      rw [cntL_append_self (hnotin w i), Nat.cast_sub, (hP w i).2.2.1, Finset.insert_erase w.2]
-      rw [(hP w i).2.2.1, Finset.insert_erase w.2]
-      exact hmono _ _ (Finset.erase_subset _ _)
-    -- every move is used `C` times
-    have htot : ∀ x ∈ T, ∑ p, wt' p * cntL c (ord' p) x =
-        (∑ w, lam w * m w - 1) / Λ := by
-      intro x hx
-      rw [Fintype.sum_sigma]
-      have hw : ∀ w : T, ∑ i, wt' ⟨w, i⟩ * cntL c (ord' ⟨w, i⟩) x =
-          lam w / Λ * (if w.1 = x then e w else m w) := by
-        intro w
-        simp only [wt', ord', mul_assoc, ← Finset.mul_sum]
-        congr 1
-        split_ifs with hwx
-        · subst hwx
-          simp only [hcntw, ← Finset.sum_mul, hS w, one_mul]
-        · simp only [cntL_append_of_mem _ (hmemT w _ x hx (Ne.symm hwx))]
-          rw [hC w x (Finset.mem_erase.2 ⟨Ne.symm hwx, hx⟩), Finset.card_erase_of_mem w.2, hk1]
-      rw [Finset.sum_congr rfl fun w _ => hw w]
-      have hsplit : ∑ w : T, lam w / Λ * (if w.1 = x then e w else m w) =
-          (∑ w, lam w * m w - lam ⟨x, hx⟩ * (m ⟨x, hx⟩ - e ⟨x, hx⟩)) / Λ := by
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨x, hx⟩),
-          ← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨x, hx⟩)]
-        rw [Finset.sum_congr rfl fun w hw => by
-          rw [ite_eq_right (fun h => (Finset.mem_erase.1 hw).1 (Subtype.ext h))]]
-        rw [ite_eq_left rfl, eq_div_iff hΛpos.ne', add_mul, Finset.sum_mul,
-          Finset.sum_congr rfl fun w _ => (show lam w / Λ * m w * Λ = lam w * m w by
-            field_simp),
-          show lam ⟨x, hx⟩ / Λ * e ⟨x, hx⟩ * Λ = lam ⟨x, hx⟩ * e ⟨x, hx⟩ by field_simp]
-        ring
-      rw [hsplit]
-      simp only [lam]
-      rw [one_div_mul_cancel (hgap _).ne']
-    -- the total is `c ∅ − c T`, so `C = (c ∅ − c T) / |T|`
-    have hsum' : ∑ p, wt' p = 1 := by
-      rw [Fintype.sum_sigma]
-      simp only [wt', ← Finset.mul_sum, hS, mul_one, ← Finset.sum_div, ← hΛ]
-      exact div_self hΛpos.ne'
-    have htel : ∀ p, ∑ x ∈ T, (cntL c (ord' p) x : ℚ) = (c ∅ : ℚ) - c T := by
-      rintro ⟨w, i⟩
-      simp only [ord']
-      rw [← Finset.add_sum_erase _ _ w.2, hcntw,
-        Finset.sum_congr rfl fun x hx => by
-          rw [cntL_append_of_mem _ (hmemT w i x (Finset.mem_erase.1 hx).2
-            (Finset.mem_erase.1 hx).1)],
-        (hP w i).2.2.2]
-      simp only [e]; ring
-    have hC' : ((c ∅ : ℚ) - c T) = k * ((∑ w, lam w * m w - 1) / Λ) := by
-      calc ((c ∅ : ℚ) - c T) = ∑ p, wt' p * ((c ∅ : ℚ) - c T) := by
-            rw [← Finset.sum_mul, hsum', one_mul]
-        _ = ∑ x ∈ T, ∑ p, wt' p * cntL c (ord' p) x := by
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun p _ => ?_
-            rw [← Finset.mul_sum, htel]
-        _ = _ := by
-            rw [Finset.sum_congr rfl htot, Finset.sum_const, nsmul_eq_mul]
-    refine ⟨Σ w : T, ι w, inferInstance, wt', ord', fun p => ⟨?_, ?_, ?_, htel p⟩, hsum', ?_⟩
-    · exact mul_pos (div_pos (hlam _) hΛpos) (hP _ _).1
-    · exact List.Nodup.append (hP _ _).2.1 (List.nodup_singleton _)
-        (List.disjoint_singleton.2 (hnotin _ _))
-    · simp only [ord', List.toFinset_append, (hP _ _).2.2.1]
-      ext y
-      by_cases hy : y = p.1.1 <;> simp [hy, p.1.2]
-    · intro x hx
-      rw [htot x hx, hC', mul_div_assoc]
-      have : (k : ℚ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
-      field_simp
-
-end Mixture
+namespace FairMoves
 
 /-! ### Nested snakes -/
 
@@ -619,7 +433,7 @@ theorem cntA_lower (j i : ℕ) (hi : i ≤ j) :
 theorem cntA_top (j : ℕ) : cntA s (j + 1) (j + 1) (Q s (j + 1) - 1) = q s j - 1 := by
   have hQ := Q_pos s j
   have hq := q_pos s j
-  have hends := MusicConjectures.FairClock.countP_ends (Q s j) (q s j) hQ
+  have hends := FairClock.countP_ends (Q s j) (q s j) hQ
   have hiff : ∀ a, mv s (j + 1) a = j + 1 ↔ (a + 1) % Q s j = 0 := by
     intro a
     rw [mv_succ]
@@ -1203,7 +1017,7 @@ theorem fair_moves (hS : S.Nonempty)
 
 end Assembly
 
-/-- The triad graph of `MusicConjectures.FairClock` is the graph of its set of offsets. -/
+/-- The triad graph of `FairClock` is the graph of its set of offsets. -/
 theorem triad_eq {n : ℕ} (c : Fin 3 → ZMod n) :
     FairClock.triad c = graph (Finset.univ.image c) := by
   have key : ∀ a b : ZMod n, (∃ i, b = a + c i) ↔ ∃ i, c i = b - a := fun a b =>
@@ -1234,7 +1048,7 @@ theorem fair_triad' {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
   rw [hx]
   exact add_mem (hmul _ _ h1) (hmul _ _ h2)
 
-/-- Three moves: the triad graphs of `MusicConjectures.FairClock`, again (P, L, R on 12 notes:
+/-- Three moves: the triad graphs of `FairClock`, again (P, L, R on 12 notes:
 offsets 0, 4, 9). -/
 example : ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod 12 × Bool)
       (P : ∀ i, (graph ({0, 4, 9} : Finset (ZMod 12))).Walk (a i) (b i)),
@@ -1251,4 +1065,4 @@ example : ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod 12 × B
   have := AddSubgroup.zsmul_mem _ h1 (x.val : ℤ)
   simpa using this
 
-end MusicConjectures.FairMoves
+end FairMoves

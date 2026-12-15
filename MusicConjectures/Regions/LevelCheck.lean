@@ -11,7 +11,7 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Checking the levels of the region enumerator fast enough for the kernel
 
-`MusicConjectures.NoteGrid` proves that `level m sa sb dirs (m - 1)` lists the connected
+`NoteGrid` proves that `level m sa sb dirs (m - 1)` lists the connected
 fundamental domains of a note grid, up to translation. On the 12-note clock the kernel cannot run
 `level` itself: `level` removes repeats by comparing each new region with every region kept so
 far, the levels reach a few thousand regions, and each region is moved to the corner by sorting
@@ -47,9 +47,9 @@ back the bits of a sum of distinct powers of two (`Nat.bitIndices_sum_map_two_po
 
 @[expose] public section
 
-namespace MusicConjectures.LevelCheck
+namespace LevelCheck
 
-open MusicConjectures MusicConjectures.NoteGrid Pointwise
+open FundamentalDomains NoteGrid Pointwise
 
 /-! ### Search trees of natural numbers -/
 
@@ -661,4 +661,4 @@ theorem count_of_checks {G : SimpleGraph (Fin 2 → ℤ)} {dirs : List Cell}
     rw [canon_eq_of_vadd (hcan s hs).1 (hcan l hl').1 (hcan s hs).2 (hcan l hl').2
       (w := -a' + a) (by rw [eq_neg_vadd_iff.mpr hDE.symm, hDl, vadd_vadd])]
 
-end MusicConjectures.LevelCheck
+end LevelCheck

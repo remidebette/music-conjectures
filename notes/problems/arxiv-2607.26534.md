@@ -66,5 +66,4 @@ Proved on the site. Out of core Lean (cyclotomic fields).
 
 ## Not verified
 
-- The 1504-line proof was read at the level of its outline and lemma statements (the dilation
-  lemma's statement in full); proofs of the lemmas were not followed line by line.
+- The 1504-line proof: its outline and the dilation lemma are summarised here.

@@ -68,14 +68,6 @@ theorem colourNotes :
 
 /-! ## Bass -/
 
-/-- A chord and the note in its bass. -/
-structure SlashChord (n : ℕ) where
-  chord : Chord n
-  bass : ZMod n
-  deriving DecidableEq
-
-def Chord.root' (c : Chord n) : SlashChord n := ⟨c, c.root⟩
-
 /-- Which chord note is in the bass (0 root, 1 third, 2 fifth, 3 seventh), or `none`. -/
 def SlashChord.inversion (s : SlashChord n) : Option ℕ :=
   ((Quality.chain s.chord.q).map fun p => s.chord.root + iv g p).idxOf? s.bass
@@ -160,15 +152,14 @@ def cadenceOf (k : Key n) (l : List (Chord n)) : Progression.Cadence :=
 
 /-- On 12 notes, the endings are those of `Form.lean`. -/
 theorem cadenceOf_twelve (k : Progression.Key) (l : List Progression.Chord) :
-    cadenceOf (7 : ZMod 12) ⟨k.tonic, k.mode⟩ (l.map ofTwelve) = Progression.cadenceOf k l := by
+    cadenceOf (7 : ZMod 12) k l = Progression.cadenceOf k l := by
   have h1 : iv (7 : ZMod 12) 1 = 7 := by decide
   have hm1 : iv (7 : ZMod 12) (-1) = 5 := by decide
   have h3 : iv (7 : ZMod 12) 3 = 9 := by decide
   have hm4 : iv (7 : ZMod 12) (-4) = 8 := by decide
   unfold cadenceOf Progression.cadenceOf
-  rw [← List.map_reverse]
   rcases l.reverse with _ | ⟨x, _ | ⟨y, rest⟩⟩ <;>
-    simp [h1, hm1, h3, hm4, ofTwelve, Key.isTonicLike, Progression.Key.isTonicLike]
+    simp [h1, hm1, h3, hm4, Key.isTonicLike, Progression.Key.isTonicLike]
 
 /-- A period: a half cadence, then an authentic cadence that closes. -/
 def IsPeriod (k : Key n) (a c : List (Chord n)) : Prop :=
