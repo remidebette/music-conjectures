@@ -103,6 +103,27 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 *(Outside this promising list, 14 tracked unsolved problems in `notes/candidates.md` / `notes/problems/` are deferred — surveys, crowded major open conjectures, pending PRs, or loose C-tag geometry — and the raw 953-problem scan has ~326 non-music keyword collisions such as canonical divisors or algebraic tori.)*
 
+- **Harmony grammars: leads** (state and figures in `notes/problems/harmony-syntax.md`). In the
+  order intended:
+  1. *Steedman's context-free version.* He writes that his 1984 rules only look
+     context-sensitive and that equivalent context-free rules exist (draft of 1999, pp. 3 and
+     11). State that version in our frame; prove or test that it gives the same sequences as
+     `Grammar/Steedman1984.lean`.
+  2. *HarmTrace's preferences as costs* (its Specs. 4–11 before 16–17), so that the cheapest tree
+     of `Grammar/HarmTrace.lean` is the papers' tree.
+  3. *2020 into 2011.* Does every piece of the 2020 grammar have a 2011 tree? A separating
+     sequence, if any, needs a proof like `last_chord` for the 2011 grammar.
+  4. *Ranking past 57%.* Deeper context gains about a point (two rules above). Leads not tried:
+     the form of the tune (repeated sections, which no rule cost sees); a choice of context made
+     on analyses other than the 150 it is scored on; the contexts for the 2011 grammar.
+  5. *The three analyses outside the extended grammar*, and whether the added diminished rules
+     hold on analyses not used to choose them.
+  6. *Smaller ones.* The Figure 9 steps of Rohrmeier 2020 in the 2011 module; Steedman 1984 with
+     timed chords and the rest of his corpus; Granroth-Wilding and Steedman's categorial grammar
+     in the same frame; how the pile's single reading sits among the grammar's trees.
+  7. *For Hearsight.* A tree display over a chord sequence, now that the parser picks a tree
+     that agrees with experts on 57% of the brackets.
+
 ## Open questions
 
 - Statements from the site's own repository (`lefttosolve2/open-math-agents`, module
