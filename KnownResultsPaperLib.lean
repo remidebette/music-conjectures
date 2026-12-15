@@ -4,6 +4,7 @@ public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
+public import KnownResultsPaperLib.Computability.FiniteLanguage
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
 public import KnownResultsPaperLib.Combinatorics.Additive.DifferenceSet
