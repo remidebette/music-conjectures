@@ -273,8 +273,11 @@ Computed (Python, not committed): for even `n` from 6 to 72 the class of the tri
 `h`, with its note `0` marked, and the order of `c - b` determine the chord exactly when 8 does not
 divide `n`. This covers the half chords left out above too, where a nerve isomorphism is not yet
 known to keep the pairs. On the composite `n` up to 45 not divisible by 8, the criteria with walks of
-6 steps at most leave 212 classes with no period out of 1901, and 146 with this theorem: 46 with two
-notes half the note clock apart, 66 with two notes a third of it apart and 34 others.
+6 steps at most leave 212 classes with no period out of 1901. This theorem settles 66 of them.
+`affineEquiv_of_nerveIso_tetrad_half_walks` asks less: the numbers of walks must tell `h` from the
+other intervals. It settles 24 more (walks of 8 steps at most). Of the 122 left, 22 have two notes
+half the note clock apart, 66 have two notes a third of it apart and 34 are others. Of the 22, 6
+have `4 (c - b) = 0`, and in the 16 others walks of 8 steps do not tell `h` from another interval.
 
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
 with a prime factor up to 23 that are not themselves prime (12 and 22 are done). There the relations between
