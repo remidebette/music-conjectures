@@ -106,6 +106,8 @@ public import MusicConjectures.Chords.TriadTheorem
 public import MusicConjectures.Chords.TriadThird
 public import MusicConjectures.Chords.HexRigidity
 public import MusicConjectures.Chords.NoteCounts
+public import MusicConjectures.Chords.PairCounts
+public import MusicConjectures.Chords.TetradPrime
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
 public import MusicConjectures.Harmony.ProgressionClock
