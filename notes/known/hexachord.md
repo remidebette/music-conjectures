@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | known result (crystallography 1944, music theory from 1955), formalised here |
-| Lean | [`KnownResults/Combinatorics/Additive/HexachordTheorem.lean`](../../KnownResults/Combinatorics/Additive/HexachordTheorem.lean); Fourier form and Lewin's theorem: [`KnownResults/Analysis/Fourier/ZModHexachord.lean`](../../KnownResults/Analysis/Fourier/ZModHexachord.lean); interval vector: [`KnownResults/Combinatorics/Additive/IntervalVector.lean`](../../KnownResults/Combinatorics/Additive/IntervalVector.lean) |
+| Lean | [`KnownResultsPaperLib/Combinatorics/Additive/HexachordTheorem.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/HexachordTheorem.lean); Fourier form and Lewin's theorem: [`KnownResults/Analysis/Fourier/ZModHexachord.lean`](../../KnownResults/Analysis/Fourier/ZModHexachord.lean); interval vector: [`KnownResultsPaperLib/Combinatorics/Additive/IntervalVector.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/IntervalVector.lean) |
 | Index row | [`README.md`](README.md) |
 | Anchors | [`../music-anchors/README.md`](../music-anchors/README.md), section "Hexachord theorem" |
 | Offered | no (offering it is the maintainer's decision) |
@@ -153,9 +153,10 @@ Searched (text search of the sources at the v4.36.0 tags):
 - **PaperLib** (v4.36.0): nothing named hexachord, homometric, Patterson or interval vector,
   but the general complement identity is there, for any finite additive group, on its own count
   of differences: `Finset.addDiffCount_compl_self_add_two_mul_card`
-  (`PaperLib/Combinatorics/DifferenceSet/Supplementary.lean`, for difference families). Ours stays
-  the Mathlib-only version; `KnownResultsPaperLib/Combinatorics/Additive/HexachordDiffCount.lean`
-  shows that each follows from the other. The Wiener–Khinchin identity on `ZMod ℓ` (the one-set
+  (`PaperLib/Combinatorics/DifferenceSet/Supplementary.lean`, for difference families). Our
+  statement on Mathlib's `addConvolution` is now proved by it (`addDiffCount_eq_addConvolution_neg`
+  translates the counts), so the file and the interval vector moved to `KnownResultsPaperLib`;
+  our own counting proof was removed. The Wiener–Khinchin identity on `ZMod ℓ` (the one-set
   form of Lewin's lemma) is `ZMod.dft_periodicAutocorr`
   (`PaperLib/Combinatorics/LegendrePair/Autocorrelation.lean`).
 - **Other provers**: a web search found no formalisation (Lean, Coq, Isabelle).
@@ -184,7 +185,7 @@ Written (CI is the build check; see the PR for its state):
   Amiot Def 1.26, both directions); `ZMod.eq_of_addConvolution_neg_eq` and
   `..._of_dft_ne_zero` (Lewin 1959 in Fourier form, every note clock; the translation into his five
   named properties on 12 notes is not written).
-- [`IntervalVector.lean`](../../KnownResults/Combinatorics/Additive/IntervalVector.lean):
+- [`IntervalVector.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/IntervalVector.lean):
   `Finset.intervalClassCount s d` (two-note subsets of `s` a class `±d` apart, any group);
   equal to the ordered count when `d ≠ -d`, half of it for the tritone-like `d = -d ≠ 0`;
   `Finset.intervalClassCount_compl_eq` (half the group: set and complement agree at every class
@@ -244,7 +245,7 @@ importable from `KnownResults`); (c) nothing found.
 | `ZMod.addConvolution_neg_self_eq_iff_norm_dft_eq`, `eq_of_addConvolution_neg_eq` | (c) | Use Mathlib's `ZMod.dft` as a `LinearEquiv` (injectivity) and `sq_eq_sq₀`, `mul_left_cancel₀`; nothing closer found. |
 | `Finset.intervalClassCount` (definition, via `powersetCard 2`) | (c) | No interval vector anywhere. Mathlib's `Finset.sym2` (`Mathlib/Data/Finset/Sym.lean`) is the other natural home for unordered pairs (it includes the diagonal); `powersetCard 2` was kept since it excludes the diagonal and `card_pair` fits. |
 | `intervalClassCount_eq_addConvolution_neg`, `two_mul_intervalClassCount_of_eq_neg` (45 and 55 lines) | (c) | Mathlib's `card_add_neg_eq_addConvolution_neg` is already used; no lemma relating ordered and unordered pairs at a given difference. |
-| `intervalClassCount_compl_*`, Blau's form | (c) | Built on our `HexachordTheorem.lean` (on `main`), itself on Mathlib's `addConvolution`. |
+| `intervalClassCount_compl_*`, Blau's form | (c) | Built on `HexachordTheorem.lean`, whose complement identity is PaperLib's. |
 | (on `main`, not in this PR) `addConvolution_neg_self_eq_card_filter`, `card_filter_add_mem` in `HexachordTheorem.lean` | (a) | Mathlib's `Finset.card_inter_vadd` (`Mathlib/Combinatorics/Additive/Convolution.lean` l. 46, additive form of `card_inter_smul`): `#(A ∩ (x +ᵥ B)) = A.addConvolution (-B) x`, so the interval content at `x` is the number of common notes of `s` and its transposition by `x` (Lewin's reading). The first lemma could be stated through it, and the second is close to `Finset.card_vadd_finset` (additive form of `card_smul_finset`, `Mathlib/Algebra/Group/Action/Pointwise/Finset.lean` l. 203). Left for a separate change on `main`. |
 
 Nothing in this PR depends on PaperLib. Class (b), found later: the complement identity

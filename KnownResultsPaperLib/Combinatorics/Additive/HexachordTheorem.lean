@@ -1,5 +1,6 @@
 module
 
+public import PaperLib.Combinatorics.DifferenceSet.Supplementary
 public import Mathlib.Combinatorics.Additive.Convolution
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.ZMod.Defs
@@ -22,8 +23,9 @@ ordered intervals `x` inside `s`. Music theory's interval vector counts unordere
 classes: for a class `k ≠ n/2` of the `n`-note clock its entry is this count at `k` (one ordered
 pair for each unordered one); for the half octave it is half the count.
 
-* `Finset.addConvolution_neg_self_eq_card_filter`: the count at `x` is the number of `b ∈ s` with
-  `x + b ∈ s` (the notes of `s` that the interval `x` takes back into `s`).
+* `Finset.addDiffCount_eq_addConvolution_neg`: PaperLib's count of differences
+  `Finset.addDiffCount A B x` (the pairs of `A × B` with difference `x`) is Mathlib's
+  `A.addConvolution (-B) x`.
 * `Finset.addConvolution_neg_compl_add`: for every finite group `G` (not necessarily
   commutative), every `s` and every `x`,
   `(sᶜ ⋆ -sᶜ)(x) + 2 |s| = |G| + (s ⋆ -s)(x)`, written in `ℕ` so that nothing is subtracted.
@@ -32,16 +34,13 @@ pair for each unordered one); for the half octave it is half the count.
 * `ZMod.addConvolution_neg_compl_eq`: the hexachord theorem on every even note clock `ZMod n`, for
   every set of `n / 2` notes (Babbitt's case: `n = 12`, six notes).
 
-The proof counts: the `x + b ∈ s` with `b` in `s` or not add up to `|s|` (translation is a
-bijection), and the `b ∉ s` with `x + b` in `s` or not add up to `|sᶜ|`.
-
-PaperLib (Google DeepMind's formal-papers, AI-written, not importable from `KnownResults`) has the
-same identity for every finite additive group, on its own count of differences:
-`Finset.addDiffCount_compl_self_add_two_mul_card` in
-[`PaperLib/Combinatorics/DifferenceSet/Supplementary.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/DifferenceSet/Supplementary.lean)
-(v4.36.0), stated for difference families. This file is the Mathlib-only version, on Mathlib's
-`addConvolution`; `KnownResultsPaperLib/Combinatorics/Additive/HexachordDiffCount.lean` shows that
-the two statements follow from each other.
+The complement identity is PaperLib's `Finset.addDiffCount_compl_self_add_two_mul_card`
+([`PaperLib/Combinatorics/DifferenceSet/Supplementary.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Combinatorics/DifferenceSet/Supplementary.lean),
+release v4.36.0; AI-written and agent-reviewed), stated there for difference families on its own
+count of differences, for every finite additive group. This file restates it on Mathlib's
+`addConvolution` and draws the music statements: the `b` that `x` takes into `s` split into
+those from `s` and those from its complement. The file moves to `KnownResults` once that lemma
+is in Tau Ceti or Mathlib.
 
 ## Sources
 
@@ -89,9 +88,8 @@ the two statements follow from each other.
   [jstor 842856](https://www.jstor.org/stable/842856), defines the interval function between two
   sets and is about recovering one set from it, not about complements (`ZModHexachord.lean`).
 
-The count in the proof below is Wilcox's (pp. 537-538) and Regener's (p. 203): the elements that
-`x` takes into `s` split into those from `s` and those from its complement. Written here for every
-finite group, not only `ℤ/12`.
+PaperLib's proof is the count of Wilcox (pp. 537-538) and Regener (p. 203), for every finite
+group, not only `ℤ/12`.
 -/
 
 @[expose] public section
@@ -102,66 +100,23 @@ namespace Finset
 
 variable {G : Type*} [AddGroup G] [DecidableEq G]
 
-/-- The interval function of `s` at `x` counts the `b ∈ s` that the interval `x` takes back into
-`s`: the pair `(x + b, b)` is the one of `s × s` whose difference is `x`. -/
-theorem addConvolution_neg_self_eq_card_filter (s : Finset G) (x : G) :
-    s.addConvolution (-s) x = (s.filter fun b => x + b ∈ s).card := by
-  -- Mathlib's `card_inter_vadd`: the count is `#(s ∩ (x +ᵥ s))`, the notes common to `s` and
-  -- its transposition by `x` (Lewin's reading); that set is `x +ᵥ` the filter.
-  rw [← card_inter_vadd, ← card_vadd_finset x (s.filter fun b => x + b ∈ s)]
-  congr 1
-  ext a
-  simp only [mem_inter, mem_vadd_finset, mem_filter, vadd_eq_add]
-  constructor
-  · rintro ⟨ha, b, hb, rfl⟩
-    exact ⟨b, ⟨hb, ha⟩, rfl⟩
-  · rintro ⟨b, ⟨hb, ha⟩, rfl⟩
-    exact ⟨ha, b, hb, rfl⟩
+/-- PaperLib's count of the differences `x` between `A` and `B` is Mathlib's convolution of `A`
+with `-B`. -/
+theorem addDiffCount_eq_addConvolution_neg (A B : Finset G) (x : G) :
+    addDiffCount A B x = A.addConvolution (-B) x := by
+  rw [addDiffCount_def]
+  exact card_add_neg_eq_addConvolution_neg A B x
 
 variable [Fintype G]
-
-/-- Translating by `x` is a bijection: as many `b` of the group are taken into `s` as `s` has
-elements. -/
-theorem card_filter_add_mem (s : Finset G) (x : G) :
-    (univ.filter fun b => x + b ∈ s).card = s.card := by
-  rw [← card_vadd_finset (-x) s]
-  congr 1
-  ext b
-  simp [mem_neg_vadd_finset_iff]
 
 /-- **The complement theorem** (Regener 1974, p. 204, and Wilcox, p. 538, on 12 notes; Amiot 2016,
 Thm 2.27 p. 41, for `ℤ_n`; Mandereau et al., Lemma 7.1 p. 14, for compact groups), for every
 finite group: the interval functions of a set and of its complement differ by
-`|G| - 2 |s|`, at every `x`. Written without subtraction. -/
+`|G| - 2 |s|`, at every `x`. Written without subtraction; PaperLib's
+`addDiffCount_compl_self_add_two_mul_card`. -/
 theorem addConvolution_neg_compl_add (s : Finset G) (x : G) :
     sᶜ.addConvolution (-sᶜ) x + 2 * s.card = Fintype.card G + s.addConvolution (-s) x := by
-  rw [addConvolution_neg_self_eq_card_filter sᶜ x, addConvolution_neg_self_eq_card_filter s x]
-  -- The `b` taken into `s` by `x`, split by whether `b` is in `s`.
-  have e1 : (univ.filter fun b => x + b ∈ s).filter (fun b => b ∈ s) =
-      s.filter fun b => x + b ∈ s := by
-    ext b
-    simp only [mem_filter, mem_univ, true_and]
-    exact and_comm
-  have e2 : (univ.filter fun b => x + b ∈ s).filter (fun b => ¬ b ∈ s) =
-      sᶜ.filter fun b => x + b ∈ s := by
-    ext b
-    simp only [mem_filter, mem_univ, true_and, mem_compl]
-    exact and_comm
-  have h1 : (s.filter fun b => x + b ∈ s).card + (sᶜ.filter fun b => x + b ∈ s).card =
-      (univ.filter fun b => x + b ∈ s).card := by
-    rw [← e1, ← e2]
-    exact card_filter_add_card_filter_not _
-  -- The `b` outside `s`, split by whether `x` takes them into `s`.
-  have e3 : (sᶜ.filter fun b => ¬ (x + b ∈ sᶜ)) = sᶜ.filter fun b => x + b ∈ s :=
-    filter_congr fun b _ => by simp
-  have h2 : (sᶜ.filter fun b => x + b ∈ sᶜ).card + (sᶜ.filter fun b => x + b ∈ s).card =
-      sᶜ.card := by
-    rw [← e3]
-    exact card_filter_add_card_filter_not _
-  have h3 : s.card + sᶜ.card = Fintype.card G := card_add_card_compl s
-  have h4 : (univ.filter fun b => x + b ∈ s).card = s.card := card_filter_add_mem s x
-  have h5 : (s.filter fun b => x + b ∈ s).card ≤ s.card := card_filter_le _ _
-  omega
+  simpa only [addDiffCount_eq_addConvolution_neg] using addDiffCount_compl_self_add_two_mul_card s x
 
 /-- **The hexachord theorem for any finite group**: a set holding half the group and its
 complement have the same interval function. -/

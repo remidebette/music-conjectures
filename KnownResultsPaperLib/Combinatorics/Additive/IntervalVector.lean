@@ -1,6 +1,6 @@
 module
 
-public import KnownResults.Combinatorics.Additive.HexachordTheorem
+public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fin.VecNotation
 
