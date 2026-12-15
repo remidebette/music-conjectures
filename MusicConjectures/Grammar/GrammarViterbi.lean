@@ -56,10 +56,11 @@ def VCell.closeUnary (idx : Index T S) (cost : S → List (Symbol T S) → ℕ) 
 /-- **The Viterbi chart**: `cells[i][j]` holds, for each symbol, the cheapest tree found over the
 symbols `i, …, j - 1`. Only the spans `(i, j)` of length two or more with `allowed i j` are
 filled: by default all of them; given the spans of a bracketing, the chart finds trees with those
-brackets only. -/
+brackets only. A rule laid over `(i, j)` also pays `pen i j k` at each place `k` where it cuts the
+span (nothing by default; `GrammarCut.lean`). -/
 def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
-    (cost : S → List (Symbol T S) → ℕ) (w : List T) (allowed : ℕ → ℕ → Bool := fun _ _ => true) :
-    Array (Array (VCell T S)) := Id.run do
+    (cost : S → List (Symbol T S) → ℕ) (w : List T) (allowed : ℕ → ℕ → Bool := fun _ _ => true)
+    (pen : ℕ → ℕ → ℕ → ℕ := fun _ _ _ => 0) : Array (Array (VCell T S)) := Id.run do
   let L := w.length
   let n := idx.un.size
   let empty : VCell T S := Array.replicate n none
@@ -79,11 +80,12 @@ def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
       for k in [i + 1:j] do
         let left := (cells.getD i #[]).getD k empty
         let right := (cells.getD k #[]).getD j empty
+        let pk := pen i j k
         for (B, kb, tb) in right.entries do
           for (A, X) in idx.bin.getD (idx.code B) [] do
             match left.getD (idx.code A) none with
             | some (_, ka, ta) =>
-              c := c.relax idx.code X (ka + kb + cost X [.nonterminal A, .nonterminal B])
+              c := c.relax idx.code X (ka + kb + pk + cost X [.nonterminal A, .nonterminal B])
                 (.binary X ta tb)
             | none => pure ()
       -- a surface symbol then a symbol: `X → a B`
@@ -91,7 +93,8 @@ def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
         for (B, kb, tb) in ((cells.getD (i + 1) #[]).getD j empty).entries do
           for (a', X) in idx.tbin.getD (idx.code B) [] do
             if a' = a then
-              c := c.relax idx.code X (kb + cost X [.terminal a, .nonterminal B])
+              c := c.relax idx.code X
+                (kb + pen i j (i + 1) + cost X [.terminal a, .nonterminal B])
                 (.node X [.term a, tb])
       for k1 in [i + 1:j] do
         for k2 in [k1 + 1:j] do
@@ -103,7 +106,8 @@ def viterbi (rhs : S → List (List (Symbol T S))) (idx : Index T S)
               match ca.getD (idx.code A) none, cb.getD (idx.code B) none with
               | some (_, ka, ta), some (_, kb, tb) =>
                 c := c.relax idx.code X
-                  (ka + kb + kc + cost X [.nonterminal A, .nonterminal B, .nonterminal C])
+                  (ka + kb + kc + pen i j k1 + pen i j k2 +
+                    cost X [.nonterminal A, .nonterminal B, .nonterminal C])
                   (.ternary X ta tb tc)
               | _, _ => pure ()
       cells := cells.modify i (·.set! j (VCell.closeUnary idx cost idx.syms.length c))

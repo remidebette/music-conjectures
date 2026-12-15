@@ -123,6 +123,8 @@ public import MusicConjectures.Grammar.GrammarOptimal
 public import MusicConjectures.Grammar.RohrmeierExtension
 public import MusicConjectures.Grammar.GrammarContext
 public import MusicConjectures.Grammar.RohrmeierContext
+public import MusicConjectures.Grammar.GrammarCut
+public import MusicConjectures.Grammar.RohrmeierCut
 public import MusicConjectures.Grammar.Rohrmeier2011To2020
 public import MusicConjectures.Grammar.Steedman1984
 public import MusicConjectures.Grammar.Steedman1984Finite
