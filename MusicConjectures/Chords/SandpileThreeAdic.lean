@@ -372,6 +372,184 @@ theorem X_mul_eisQ_dvd (hβ : β = 2 + 3 * γ) {g : ℤ_[3][X]} (h0 : g.coeff 0 
   obtain ⟨k', rfl⟩ := X_dvd_iff.mpr hk
   exact ⟨k', by ring⟩
 
+theorem toZModPow_eq_zero_iff (n : ℕ) (x : ℤ_[3]) :
+    PadicInt.toZModPow n x = 0 ↔ ∃ k, x = 3 ^ n * k := by
+  rw [← RingHom.mem_ker, PadicInt.ker_toZModPow, Ideal.mem_span_singleton']
+  constructor
+  · rintro ⟨k, rfl⟩; exact ⟨k, by push_cast; ring⟩
+  · rintro ⟨k, rfl⟩; exact ⟨k, by push_cast; ring⟩
+
+/-- The three coordinates of `T = ℤ₃[X]/(XQ, w)` on `3^(e+1)` notes: `(2m + y₀)/3 = m − βd`
+modulo `3^e`, `−(m + y₀) = 3βd − 2m` modulo `3^(e+2)`, and `y₁` modulo `3^(e+1)`, where `m = f(0)`,
+`f = (y₀ + y₁ X) + Q·(f /ₘ Q)` and `d` is the constant term of `f /ₘ Q`. -/
+noncomputable def notesPsi (e : ℕ) :
+    ℤ_[3][X] →+ ZMod (3 ^ e) × ZMod (3 ^ (e + 2)) × ZMod (3 ^ (e + 1)) where
+  toFun f :=
+    (PadicInt.toZModPow e (f.coeff 0 - β * (f /ₘ eisQ α β).coeff 0),
+     PadicInt.toZModPow (e + 2) (3 * β * (f /ₘ eisQ α β).coeff 0 - 2 * f.coeff 0),
+     PadicInt.toZModPow (e + 1) ((f %ₘ eisQ α β).coeff 1))
+  map_zero' := by simp
+  map_add' f g := by
+    simp only [add_divByMonic, add_modByMonic, coeff_add, Prod.mk_add_mk, ← map_add]
+    congr 2 <;> ring_nf
+
+variable {α β γ} in
+/-- `notesPsi` vanishes on the ideal `(XQ, w)`. -/
+theorem notesPsi_eq_zero (hβ : β = 2 + 3 * γ) (e : ℕ) {f : ℤ_[3][X]}
+    (hf : f ∈ Ideal.span {X * eisQ α β, geomW (3 ^ (e + 1))}) : notesPsi α β e f = 0 := by
+  obtain ⟨u, v, rfl⟩ := Ideal.mem_span_pair.mp hf
+  rw [map_add]
+  have hQ : notesPsi α β e (u * (X * eisQ α β)) = 0 := by
+    have h1 : u * (X * eisQ α β) /ₘ eisQ α β = u * X := by
+      rw [show u * (X * eisQ α β) = eisQ α β * (u * X) by ring,
+        mul_divByMonic_cancel_left _ (eisQ_monic α β)]
+    have h2 : u * (X * eisQ α β) %ₘ eisQ α β = 0 :=
+      (modByMonic_eq_zero_iff_dvd (eisQ_monic α β)).mpr ⟨u * X, by ring⟩
+    simp [notesPsi, h1, h2, mul_coeff_zero]
+  rw [hQ, zero_add]
+  obtain ⟨ρ, hρ, hW⟩ := mk_geomW hβ (e + 1) (by omega)
+  obtain ⟨s₀, s₁, hs⟩ := exists_coords α β (ρ * AdjoinRoot.mk _ v)
+  set f := v * geomW (3 ^ (e + 1))
+  have hmk : AdjoinRoot.mk (eisQ α β) f =
+      AdjoinRoot.of _ (3 ^ (e + 1) * s₀) + AdjoinRoot.of _ (3 ^ (e + 1) * s₁) *
+        AdjoinRoot.root _ := by
+    rw [map_mul, hW]
+    simp only [map_mul, map_pow, map_ofNat]
+    linear_combination (3 : AdjoinRoot (eisQ α β)) ^ (e + 1) * hs
+  obtain ⟨hy₀, hy₁⟩ := coords_unique α β ((mk_eq_coords α β f).symm.trans hmk)
+  have hred : PadicInt.toZMod s₀ = 2 * PadicInt.toZMod (v.coeff 0) := by
+    have := congrArg (redO α β) hs
+    rw [map_mul, hρ, redO_mk] at this
+    rw [this]
+    simp [redO, AdjoinRoot.lift_of, AdjoinRoot.lift_root]
+  have hf0 : f.coeff 0 = 3 ^ (e + 1) * v.coeff 0 := by
+    rw [mul_coeff_zero, geomW_coeff_zero]; push_cast; ring
+  have hd := coeff_zero_eq_modByMonic α β f
+  rw [hy₀] at hd
+  obtain ⟨k, hk⟩ := (toZMod_eq_zero_iff_three_dvd (v.coeff 0 + s₀)).mp (by
+    rw [map_add, hred]; ring_nf; rw [show (3 : ZMod 3) = 0 from rfl, mul_zero])
+  have hx1 : f.coeff 0 - β * (f /ₘ eisQ α β).coeff 0 = 3 ^ e * (2 * v.coeff 0 + s₀) := by
+    apply mul_left_cancel₀ (show (3 : ℤ_[3]) ≠ 0 by norm_num)
+    linear_combination hd + 2 * hf0
+  simp only [notesPsi, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Prod.mk_eq_zero]
+  refine ⟨(toZModPow_eq_zero_iff e _).mpr ⟨_, hx1⟩,
+    (toZModPow_eq_zero_iff (e + 2) _).mpr ⟨-k, ?_⟩,
+    (toZModPow_eq_zero_iff (e + 1) _).mpr ⟨s₁, hy₁⟩⟩
+  linear_combination -hd - hf0 - (3 : ℤ_[3]) ^ (e + 1) * hk
+
+variable {α β γ} in
+/-- The kernel of `notesPsi` is the ideal `(XQ, w)`: an `f` killed by `notesPsi` is
+`f(0) = 3^a m'`, `f(π) = 3^a y'` with `m' ≡ −y'₀ (mod 3)`, hence `w H` for the `H` with
+`H(0) = m'` and `H(π) = ρ⁻¹ y'`, up to a multiple of `XQ`. -/
+theorem mem_of_notesPsi_eq_zero (hβ : β = 2 + 3 * γ) (e : ℕ) {f : ℤ_[3][X]}
+    (hf : notesPsi α β e f = 0) : f ∈ Ideal.span {X * eisQ α β, geomW (3 ^ (e + 1))} := by
+  simp only [notesPsi, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Prod.mk_eq_zero] at hf
+  obtain ⟨h1, h2, h3⟩ := hf
+  obtain ⟨k₁, hk₁⟩ := (toZModPow_eq_zero_iff e _).mp h1
+  obtain ⟨k₂, hk₂⟩ := (toZModPow_eq_zero_iff (e + 2) _).mp h2
+  obtain ⟨k₃, hk₃⟩ := (toZModPow_eq_zero_iff (e + 1) _).mp h3
+  have hd := coeff_zero_eq_modByMonic α β f
+  obtain ⟨ρ, hρ, hW⟩ := mk_geomW hβ (e + 1) (by omega)
+  obtain ⟨σ, hσ⟩ := (isUnit_of_redO_ne_zero α β ρ (by rw [hρ]; decide)).exists_right_inv
+  set y' := AdjoinRoot.of (eisQ α β) (-k₁ - 6 * k₂) + AdjoinRoot.of _ k₃ * AdjoinRoot.root _
+  obtain ⟨P, hP⟩ := AdjoinRoot.mk_surjective (σ * y')
+  have hredσ : redO α β σ = 2 := by
+    have h := congrArg (redO α β) hσ
+    rw [map_mul, hρ, map_one] at h
+    have key : ∀ x : ZMod 3, 2 * x = 1 → x = 2 := by decide
+    exact key _ h
+  have hP0 : PadicInt.toZMod (P.coeff 0) = 2 * PadicInt.toZMod (-k₁ - 6 * k₂) := by
+    rw [← redO_mk, hP, map_mul, hredσ]
+    simp [y', redO, AdjoinRoot.lift_of, AdjoinRoot.lift_root]
+  obtain ⟨c', hc'⟩ := (toZMod_eq_zero_iff_three_dvd (k₁ + 3 * k₂ - P.coeff 0)).mp (by
+    rw [map_sub, hP0]
+    simp only [map_add, map_sub, map_mul, map_neg, map_ofNat]
+    generalize PadicInt.toZMod k₁ = x
+    generalize PadicInt.toZMod k₂ = y
+    revert x y
+    decide)
+  obtain ⟨b, hb⟩ := (isUnit_of_toZMod_ne_zero (x := β) (by
+    rw [toZMod_beta hβ]; decide)).exists_right_inv
+  set H := P + C (c' * b) * eisQ α β
+  have hH0 : H.coeff 0 = k₁ + 3 * k₂ := by
+    simp only [H, coeff_add, mul_coeff_zero, coeff_C_zero]
+    have : (eisQ α β).coeff 0 = 3 * β := by simp [eisQ]
+    rw [this]
+    linear_combination -hc' + 3 * c' * hb
+  have hmkH : AdjoinRoot.mk (eisQ α β) H = σ * y' := by
+    simp [H, hP, AdjoinRoot.mk_self]
+  have hg : X * eisQ α β ∣ f - H * geomW (3 ^ (e + 1)) := by
+    apply X_mul_eisQ_dvd α β γ hβ
+    · rw [coeff_sub, mul_coeff_zero, hH0, geomW_coeff_zero]
+      push_cast
+      linear_combination 3 * hk₁ + hk₂
+    · rw [map_sub, map_mul, hmkH, hW, mk_eq_coords α β f, hk₃]
+      have hy0 : (f %ₘ eisQ α β).coeff 0 = 3 ^ (e + 1) * (-k₁ - 6 * k₂) := by
+        linear_combination -hd - 3 * hk₁ - 2 * hk₂
+      rw [hy0]
+      simp only [y', map_mul, map_pow, map_ofNat]
+      linear_combination (-(3 : AdjoinRoot (eisQ α β)) ^ (e + 1) * y') * hσ
+  obtain ⟨k, hk⟩ := hg
+  exact Ideal.mem_span_pair.mpr ⟨k, H, by linear_combination -hk⟩
+
+variable {α β γ} in
+theorem notesPsi_surjective (hβ : β = 2 + 3 * γ) (e : ℕ) :
+    Function.Surjective (notesPsi α β e) := by
+  obtain ⟨b, hb⟩ := (isUnit_of_toZMod_ne_zero (x := β) (by
+    rw [toZMod_beta hβ]; decide)).exists_right_inv
+  have hlt (p : ℤ_[3][X]) (hp : p.degree ≤ 1) : p.degree < (eisQ α β).degree := by
+    rw [degree_eq_natDegree (eisQ_monic α β).ne_zero, eisQ_natDegree]
+    exact lt_of_le_of_lt hp (by norm_num)
+  have hΨ1 : notesPsi α β e 1 = (1, -2, 0) := by
+    have hd : (1 : ℤ_[3][X]) /ₘ eisQ α β = 0 :=
+      (divByMonic_eq_zero_iff (eisQ_monic α β)).mpr (hlt 1 (by rw [degree_one]; norm_num))
+    have hm : (1 : ℤ_[3][X]) %ₘ eisQ α β = 1 :=
+      (modByMonic_eq_self_iff (eisQ_monic α β)).mpr (hlt 1 (by rw [degree_one]; norm_num))
+    simp [notesPsi, hd, hm, map_ofNat, coeff_one]
+  have hΨX : notesPsi α β e X = (0, 0, 1) := by
+    have hd : (X : ℤ_[3][X]) /ₘ eisQ α β = 0 :=
+      (divByMonic_eq_zero_iff (eisQ_monic α β)).mpr (hlt X degree_X_le)
+    have hm : (X : ℤ_[3][X]) %ₘ eisQ α β = X :=
+      (modByMonic_eq_self_iff (eisQ_monic α β)).mpr (hlt X degree_X_le)
+    simp [notesPsi, hd, hm]
+  have hΨQ : notesPsi α β e (eisQ α β * C b) = (2, -3, 0) := by
+    have hd : eisQ α β * C b /ₘ eisQ α β = C b := mul_divByMonic_cancel_left _ (eisQ_monic α β)
+    have hm : eisQ α β * C b %ₘ eisQ α β = 0 :=
+      (modByMonic_eq_zero_iff_dvd (eisQ_monic α β)).mpr ⟨C b, rfl⟩
+    have h0 : (eisQ α β * C b).coeff 0 = 3 := by
+      rw [mul_coeff_zero, coeff_C_zero]; simp only [eisQ]; simp
+      linear_combination 3 * hb
+    simp only [notesPsi, AddMonoidHom.coe_mk, ZeroHom.coe_mk, hd, hm, h0, coeff_C_zero,
+      coeff_zero]
+    rw [show (3 : ℤ_[3]) - β * b = 2 by linear_combination -hb,
+      show 3 * β * b - 2 * 3 = (-3 : ℤ_[3]) by linear_combination 3 * hb]
+    simp [map_ofNat]
+  rintro ⟨x, y, z⟩
+  refine ⟨x.val • (eisQ α β * C b + eisQ α β * C b - 1 - 1 - 1) +
+    y.val • (eisQ α β * C b - 1 - 1) + z.val • X, ?_⟩
+  rw [map_add, map_add, map_nsmul, map_nsmul, map_nsmul, map_sub, map_sub, map_sub, map_add,
+    map_sub, map_sub, hΨ1, hΨX, hΨQ]
+  simp only [Prod.smul_mk, Prod.mk_add_mk, Prod.mk_sub_mk, nsmul_eq_mul]
+  have hx := ZMod.natCast_zmod_val x
+  have hy := ZMod.natCast_zmod_val y
+  have hz := ZMod.natCast_zmod_val z
+  refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;>
+    [linear_combination hx; linear_combination hy; linear_combination hz]
+
+variable {α β γ} in
+/-- **Step 3 of Theorem H**: on a note clock of `3^(e+1)` notes, the 3-part of the notes'
+sandpile group, `ℤ₃[X]/(XQ, w)`, is `Z/3^e × Z/3^(e+2) × Z/3^(e+1)`: the type
+`(a + 1, a, a − 1)` with `a = e + 1`. -/
+noncomputable def notesCoreEquiv (hβ : β = 2 + 3 * γ) (e : ℕ) :
+    (ℤ_[3][X] ⧸ (Ideal.span {X * eisQ α β, geomW (3 ^ (e + 1))}).toAddSubgroup) ≃+
+      ZMod (3 ^ e) × ZMod (3 ^ (e + 2)) × ZMod (3 ^ (e + 1)) :=
+  (QuotientAddGroup.quotientAddEquivOfEq (show
+      (Ideal.span {X * eisQ α β, geomW (3 ^ (e + 1))}).toAddSubgroup = (notesPsi α β e).ker by
+    ext f
+    rw [Submodule.mem_toAddSubgroup, AddMonoidHom.mem_ker]
+    exact ⟨notesPsi_eq_zero hβ e, mem_of_notesPsi_eq_zero hβ e⟩)).trans
+    (QuotientAddGroup.quotientKerEquivOfSurjective _ (notesPsi_surjective hβ e))
+
 end NotesCore
 
 end Sandpile
