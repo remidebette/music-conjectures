@@ -1,6 +1,11 @@
 module
 
 public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Polynomial.FieldDivision
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.RingTheory.PrincipalIdealDomain
 public import Mathlib.Algebra.Algebra.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Module.Torsion.Basic
@@ -68,6 +73,10 @@ and Sandpiles*, AMS 2018, Thm 2.33 p. 35 (pages of the authors' draft).
 * **`exists_inj_index_of_corank_one` and `oneFactorTripled_twelve` (§2 of Pattern 3):** whenever
   `B mod k` maps onto the sum-zero subspace over `ZMod k`, `K(L)` embeds as a subgroup of index
   `k` of `K(lapTriad k B)`, proving `OneFactorTripled` for the 12-note Tonnetz `![0, 4, 9]`.
+* **`oneFactorTripled_of_gcd_eq` (§2 for every corank-one shape):** on any note clock, if
+  `gcd(X ^ c₀ + X ^ c₁ + X ^ c₂, X ^ n - 1) = X - 1` over the field of three elements, pattern 3
+  holds for that shape (`oneFactorTripled_of_mem_span` with Bézout coefficients, which a
+  computation can supply for a given shape).
 
 ## Sources and attribution
 
@@ -761,7 +770,8 @@ end TreeRatio
 
 /-! ### Pattern 3: corank-one embedding (`OneFactorTripled`) and 12-note Tonnetz -/
 
-/-- **Pattern 3, ours, stated and not proved in Lean.** On a note clock where the three offsets reach
+/-- **Pattern 3, ours, proved in Lean for the corank-one shapes only** (`oneFactorTripled_of_gcd_eq`).
+On a note clock where the three offsets reach
 every note (the triad graph is connected), the critical group of the notes is isomorphic to a
 subgroup of index three of the critical group of the triads. For finite abelian groups this is
 the same as "the invariant factors of the triads are those of the notes with exactly one of them
@@ -1006,6 +1016,82 @@ theorem corank_one_of_mul_eq_shift_sub_one {n k : ℕ} [NeZero n] [NeZero k]
     simp [shift]
   rw [Pi.sub_apply, hshift, hz_step a]
 
+/-- Powers of the unit step: `shift 1 ^ m = shift m`. -/
+theorem shift_one_pow {n : ℕ} [NeZero n] (m : ℕ) : shift (1 : ZMod n) ^ m = shift (m : ZMod n) := by
+  induction m with
+  | zero => rw [pow_zero, Nat.cast_zero, shift_zero]
+  | succ m ih => rw [pow_succ, ih, shift_mul, Nat.cast_succ]
+
+/-- **Pattern 3 when the biadjacency matrix has corank one modulo three**, stated by a right
+inverse: if `biadj c * P = shift 1 - 1` over `ZMod 3`, the notes' sandpile group embeds as a
+subgroup of index three of the triads'. -/
+theorem oneFactorTripled_of_mul_eq_shift_sub_one {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
+    (hconn : AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤)
+    (P : Matrix (ZMod n) (ZMod n) (ZMod 3))
+    (hBP : (biadj c).map (Int.cast : ℤ → ZMod 3) * P =
+      (shift (1 : ZMod n)).map (Int.cast : ℤ → ZMod 3) - 1) :
+    ∃ f : Matrix.intCriticalGroup (lapNote c) →+
+        Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)),
+      Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
+        f.range) = 3 := by
+  have hL : (biadj c)ᵀ * biadj c + lapNote c = ((3 : ℤ) * 3) • 1 := by
+    rw [biadj_mul_add_lapNote, ← Nat.cast_smul_eq_nsmul ℤ]
+    norm_num
+  exact exists_inj_index_of_corank_one 3 (biadj c) (lapNote c) hL
+    (biadj_mulVec_one c) (biadj_transpose_mulVec_one c) (0 : ZMod n)
+    (det_submatrix_ne_lapNote_ne_zero c hconn)
+    (corank_one_of_mul_eq_shift_sub_one ((biadj c).map (Int.cast : ℤ → ZMod 3)) P hBP)
+
+open Polynomial in
+/-- **Pattern 3 for every shape of corank one modulo three**, by Bézout: if `X - 1` is a
+combination of `X ^ c₀ + X ^ c₁ + X ^ c₂` and `X ^ n - 1` over the field of three elements
+(the polynomial of the biadjacency matrix, `notes/problems/sandpile-tonnetz.md`, "The factor
+three", §2), the notes' sandpile group is a subgroup of index three of the triads'. -/
+theorem oneFactorTripled_of_mem_span {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
+    (hconn : AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤)
+    (h : (X - 1 : (ZMod 3)[X]) ∈
+      Ideal.span {∑ i, (X : (ZMod 3)[X]) ^ (c i).val, X ^ n - 1}) :
+    ∃ f : Matrix.intCriticalGroup (lapNote c) →+
+        Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)),
+      Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
+        f.range) = 3 := by
+  obtain ⟨p, q, hpq⟩ := Ideal.mem_span_pair.mp h
+  let φ := (Int.castRingHom (ZMod 3)).mapMatrix (m := ZMod n)
+  let s : Matrix (ZMod n) (ZMod n) (ZMod 3) := φ (shift 1)
+  have hφ : ∀ M : Matrix (ZMod n) (ZMod n) ℤ, φ M = M.map (Int.cast : ℤ → ZMod 3) := fun M => by
+    simp [φ, RingHom.mapMatrix_apply]
+  have hs : ∀ j : ZMod n, φ (shift j) = s ^ j.val := fun j => by
+    show φ (shift j) = φ (shift 1) ^ j.val
+    rw [← map_pow, shift_one_pow, ZMod.natCast_zmod_val]
+  have hb : aeval s (∑ i, (X : (ZMod 3)[X]) ^ (c i).val) = φ (biadj c) := by
+    simp only [map_sum, map_pow, aeval_X, biadj, hs]
+  have hn : aeval s ((X : (ZMod 3)[X]) ^ n - 1) = 0 := by
+    have hsn : s ^ n = 1 := by
+      show φ (shift 1) ^ n = 1
+      rw [← map_pow, shift_one_pow, ZMod.natCast_self, shift_zero, map_one]
+    rw [map_sub, map_pow, aeval_X, map_one, hsn, sub_self]
+  refine oneFactorTripled_of_mul_eq_shift_sub_one c hconn (aeval s p) ?_
+  rw [mul_comm p, mul_comm q] at hpq
+  have := congrArg (aeval s) hpq
+  rw [map_add, map_mul, map_mul, hb, hn, zero_mul, add_zero, map_sub, aeval_X, map_one] at this
+  rw [← hφ, ← hφ]
+  exact this
+
+open Polynomial in
+/-- The same, with the greatest common divisor: if `gcd(X ^ c₀ + X ^ c₁ + X ^ c₂, X ^ n - 1)` over
+the field of three elements is `X - 1` (the corank-one shapes, 1231 of the 1421 counted by
+`scripts/sandpile.py --factor 42`), pattern 3 holds. -/
+theorem oneFactorTripled_of_gcd_eq {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
+    (hconn : AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤)
+    (h : gcd (∑ i, (X : (ZMod 3)[X]) ^ (c i).val) (X ^ n - 1) = X - 1) :
+    ∃ f : Matrix.intCriticalGroup (lapNote c) →+
+        Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)),
+      Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
+        f.range) = 3 := by
+  refine oneFactorTripled_of_mem_span c hconn ?_
+  rw [← span_gcd, h]
+  exact Ideal.subset_span rfl
+
 /-- **Pattern 3 proved for the 12-note Tonnetz** (`c = ![0, 4, 9]`): the notes' sandpile group embeds
 as a subgroup of index 3 inside the triads' sandpile group. -/
 theorem oneFactorTripled_twelve :
@@ -1073,13 +1159,7 @@ theorem oneFactorTripled_twelve :
           s 1 - s 0 + (s 0 + s 0 + s 0) := by
       abel
     rw [hsum, h3, add_zero]
-  have hL : (biadj c)ᵀ * biadj c + lapNote c = ((3 : ℤ) * 3) • 1 := by
-    rw [biadj_mul_add_lapNote, ← Nat.cast_smul_eq_nsmul ℤ]
-    norm_num
-  exact exists_inj_index_of_corank_one 3 (biadj c) (lapNote c) hL
-    (biadj_mulVec_one c) (biadj_transpose_mulVec_one c) (0 : ZMod 12)
-    (det_submatrix_ne_lapNote_ne_zero c hconn)
-    (corank_one_of_mul_eq_shift_sub_one ((biadj c).map (Int.cast : ℤ → ZMod 3)) P hBP)
+  exact oneFactorTripled_of_mul_eq_shift_sub_one c hconn P hBP
 
 end CorankOne
 

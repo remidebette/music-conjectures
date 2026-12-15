@@ -583,7 +583,11 @@ identities, `cokerMap` and `critMap` (the induced maps), `cokerMap_cokerMap`, `c
 **`natCard_intCriticalGroup_lapTriad`**, **`det_submatrix_ne_lapNote_ne_zero`**, and **`threeTimes`**
 (pattern 1 on every connected note clock); **`exists_inj_index_of_corank_one`**,
 `corank_one_of_mul_eq_shift_sub_one`, and **`oneFactorTripled_twelve`** (§2 corank-one proof of
-pattern 3, including the 12-note Tonnetz); `OneFactorTripled` in general stated. Not attempted:
+pattern 3, including the 12-note Tonnetz); **`oneFactorTripled_of_gcd_eq`** (and
+`oneFactorTripled_of_mem_span`, `oneFactorTripled_of_mul_eq_shift_sub_one`, `shift_one_pow`): §2
+for every corank-one shape on every note clock, the polynomial of the biadjacency matrix
+evaluated at the unit step (Mathlib's `Polynomial.aeval`, `span_gcd`, `Ideal.mem_span_pair`);
+`OneFactorTripled` in general stated. Not attempted:
 §3 and §4 in Lean (3-adic group rings, Conjecture H on `27 ∣ n`), and the concrete twelve-note
 invariant factors by a Smith normal form certificate.
 
@@ -593,8 +597,8 @@ invariant factors by a Smith normal form certificate.
    computation of §4 should extend once `b` and `b*` are no longer the same up to a unit (the
    folded graph of §5 is the natural place to do it).
 2. Conjecture C beyond abelian groups.
-3. Generalize the corank-one §2 Lean proof (`exists_inj_index_of_corank_one`) across all shapes
-   where `gcd(1 + x^t + x^{t−f}, xⁿ − 1) = x − 1` mod 3, and formalize §3–§4 (3-adic reduction).
+3. Done for the corank-one shapes (`oneFactorTripled_of_gcd_eq`). Left: formalize §3–§4 (the
+   3-adic reduction), which covers the shapes of corank more than one.
 
 ## Library reuse check
 
