@@ -65,7 +65,7 @@ The hexagonal pads are not covered: `card_foldedTrees_grid` is stated for the sq
 
 @[expose] public section
 
-namespace MatrixTree
+namespace Regions.MatrixTree
 
 open LeafExchange
 open scoped Graph
@@ -206,7 +206,7 @@ end Laplacian
 
 section Folded
 
-open Periodic
+open Regions.Periodic
 open FundamentalDomains (grid)
 
 /-- **"Spanning trees of the folded graph = m · W", as a determinant.** On the square grid
@@ -295,7 +295,7 @@ end Twelve
 
 section TwelveFold
 
-open Periodic NoteGrid
+open Regions.Periodic NoteGrid
 open FundamentalDomains (grid)
 
 local notation "Γ12" => Multiplicative (noteLattice 12 4 3)
@@ -445,4 +445,4 @@ theorem sum_treeCount_twelve :
 
 end TwelveFold
 
-end MatrixTree
+end Regions.MatrixTree

@@ -49,7 +49,7 @@ statements here say only that swaps link them all.
 
 @[expose] public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open FundamentalDomains NoteGrid
 
@@ -283,4 +283,4 @@ theorem card_orbits_tonnetz :
 
 end Tonnetz
 
-end Periodic
+end Regions.Periodic

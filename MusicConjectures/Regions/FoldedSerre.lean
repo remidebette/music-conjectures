@@ -47,7 +47,7 @@ PaperLib v4.36.0): `quotient`, `quotientMap`, `quotientMap_mapE_eq_iff`,
 
 @[expose] public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open TauCeti TauCeti.SerreGraph SimpleGraph
 
@@ -117,7 +117,7 @@ theorem noInversion [IsCancelSMul Γ V] (h2 : ∀ γ : Γ, γ * γ = 1 → γ = 
   rw [h2 γ hγ, one_smul] at h1
   exact e.adj.ne h1
 
-end Periodic
+end Regions.Periodic
 
 end
 
@@ -128,7 +128,7 @@ stay private to this file (`import all`). -/
 
 public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open TauCeti TauCeti.SerreGraph SimpleGraph
 
@@ -226,6 +226,6 @@ theorem exists_smul_iff (f g : FEdge G Γ) {d e : G.Dart} (hd : d.edge = f.1) (h
     · refine ⟨γ, ?_⟩
       rw [← hd, ← he, ← dartSMul_edge hG γ d, ← hγ, dartSMul_symm, Dart.edge_symm]
 
-end Periodic
+end Regions.Periodic
 
 end

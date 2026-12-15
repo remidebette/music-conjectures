@@ -51,7 +51,7 @@ the sets of `k + 1` cells connected in `G` with different notes (`level_sound_of
 `level_complete_of`), so for `k = m - 1` exactly the fundamental domains connected in `G`
 (`isDomain_iff_level_of`), for every `m`, `sa`, `sb` with every note reached. Two touchings are
 used: the square grid (`squareDirs`; `isConnectedDomain_iff_level`) and the hexagonal pads
-(`Periodic.hexGrid`, the square steps and `±(1, 1)`; `hexDirs`, `adjDirs_hex`). The completeness proof removes a cell whose removal keeps the set
+(`Regions.Periodic.hexGrid`, the square steps and `±(1, 1)`; `hexDirs`, `adjDirs_hex`). The completeness proof removes a cell whose removal keeps the set
 connected: Mathlib's `SimpleGraph.Connected.exists_connected_induce_compl_singleton_of_finite_nontrivial`
 (a leaf of a spanning tree).
 
@@ -484,7 +484,7 @@ theorem isConnectedDomain_iff_level {m : ℕ} [NeZero m] {sa sb : ℤ}
 
 end NoteGrid
 
-namespace Periodic
+namespace Regions.Periodic
 
 open FundamentalDomains (grid grid_adj_add)
 
@@ -504,11 +504,11 @@ theorem hexGrid_adj_add {x y : Fin 2 → ℤ} (h : hexGrid.Adj x y) (a : Fin 2 �
     · exact Or.inl (by rw [h']; abel)
     · exact Or.inr (by rw [h']; abel)
 
-end Periodic
+end Regions.Periodic
 
 namespace NoteGrid
 
-open Periodic
+open Regions.Periodic
 
 /-! ### The hexagonal pads -/
 

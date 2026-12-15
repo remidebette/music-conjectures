@@ -45,7 +45,7 @@ Twelve notes:
 | the 24 triads under P, L, R | 156 008 448 | Z/2 × Z/2 × Z/8 × Z/736 × Z/6624 |
 | the 24 triads under L, R only (one cycle) | 24 | Z/24 |
 
-The square-pad count 367 500 agrees with `MusicConjectures.MatrixTree.det_lap12`, which the Lean
+The square-pad count 367 500 agrees with `Regions.MatrixTree.det_lap12`, which the Lean
 kernel checks from a triangular certificate, and with the closed form for circulant graphs
 (Y. Zhang, X. Yong, M. Golin, Discrete Math. 223 (2000), Lemma 1 p. 339): a cross-check of
 this script against something already proved here.

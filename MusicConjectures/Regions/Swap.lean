@@ -27,7 +27,7 @@ For a simple graph `G` on `V` and a group `Γ` acting on `V` by automorphisms of
 * **the bridge, step (i)** (`isConnectedDomain_treeOfRepsSet`): the vertices of a tree of
   representatives (`Prefunctor.IsCovering.treeOfReps`, lifted from any spanning tree of the
   quotient, an arborescence among the arrows of `Symmetrify (OrbQuiver G Γ)`) form a connected
-  fundamental domain in the sense of `Periodic.IsConnectedDomain`;
+  fundamental domain in the sense of `Regions.Periodic.IsConnectedDomain`;
 * its converse (`exists_treeOfRepsSet_eq`): every connected fundamental domain is the vertex set
   of a tree of representatives;
 * **step (ii)** (`pureSwap_treeOfRepsSet`): re-attaching a leaf of the spanning tree changes
@@ -42,7 +42,7 @@ the folded graph); see
 
 @[expose] public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open Quiver Function
 
@@ -314,4 +314,4 @@ theorem exists_treeOfRepsSet_eq (hG : ActsByAutomorphisms G Γ)
 
 end Converse
 
-end Periodic
+end Regions.Periodic

@@ -151,14 +151,14 @@ omit [NeZero n] in
 /-- **Every triad graph is vertex-transitive** (PaperLib's left translations). -/
 theorem vertexTransitive_triad (c : Fin 3 → ZMod n) (x y : ZMod n × Bool) :
     ∃ φ : triad c ≃g triad c, φ x = y :=
-  Cayley.vertexTransitive_of_iso (triadIso c) x y
+  SimpleGraph.Iso.vertexTransitive_of_mulCayley (triadIso c) x y
 
 omit [NeZero n] in
 /-- **A triad graph is connected exactly when its three reflections generate the dihedral
 group** (PaperLib's `SimpleGraph.connected_mulCayley_iff_closure_eq_top`). -/
 theorem connected_triad_iff (c : Fin 3 → ZMod n) :
     (triad c).Connected ↔ Subgroup.closure (triadGens c) = ⊤ :=
-  Cayley.connected_iff_of_iso (triadIso c)
+  SimpleGraph.Iso.connected_iff_closure_eq_top (triadIso c)
 
 theorem triadGens_plr : triadGens (n := 12) ![0, 4, 9] = {sr 0, sr 4, sr 9} := by
   ext g
@@ -172,12 +172,12 @@ def plrIso : BackbiteTriads.plr ≃g mulCayley ({sr 0, sr 4, sr 9} : Set (Dihedr
 /-- **P, L, R: any triad is taken to any other by a symmetry of the graph.** -/
 theorem vertexTransitive_plr (x y : ZMod 12 × Bool) :
     ∃ φ : BackbiteTriads.plr ≃g BackbiteTriads.plr, φ x = y :=
-  Cayley.vertexTransitive_of_iso plrIso x y
+  SimpleGraph.Iso.vertexTransitive_of_mulCayley plrIso x y
 
 /-- **The three reflections of P, L, R generate the dihedral group of order 24**: the graph is
 connected (it is Hamiltonian, `plr_isHamiltonian`). -/
 theorem closure_plr : Subgroup.closure ({sr 0, sr 4, sr 9} : Set (DihedralGroup 12)) = ⊤ :=
-  (Cayley.connected_iff_of_iso plrIso).mp plr_isHamiltonian.connected
+  (SimpleGraph.Iso.connected_iff_closure_eq_top plrIso).mp plr_isHamiltonian.connected
 
 end Dihedral
 

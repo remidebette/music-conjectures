@@ -45,7 +45,7 @@ of finite index), and `mo92966_main`, the statement kept for MathOverflow 92966
 
 @[expose] public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open FundamentalDomains (grid grid_adj_add Swap)
 
@@ -251,4 +251,4 @@ theorem mo92966_main : ∀ (n : ℕ) (L : AddSubgroup (Fin n → ℤ)), L.Finite
           Swap A.1 B.1) D E :=
   mo92966_of_allLinked fun _ L _ => allLinked_grid L
 
-end Periodic
+end Regions.Periodic

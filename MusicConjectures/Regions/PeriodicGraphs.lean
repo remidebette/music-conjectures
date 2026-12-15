@@ -74,7 +74,7 @@ Mathlib results relied on: `SimpleGraph.Connected.map`, `AddSubgroup.IsComplemen
 
 @[expose] public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open FundamentalDomains (grid grid_adj_add Swap image_add_eq_vadd isComplement_iff_existsUnique_sub_mem)
 open Pointwise
@@ -680,4 +680,4 @@ theorem not_general :
 
 end Comb
 
-end Periodic
+end Regions.Periodic

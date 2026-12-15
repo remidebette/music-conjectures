@@ -73,9 +73,9 @@ connected in the six-neighbour grid: a set of 96 of them such that every such do
 translate of exactly one. -/
 theorem count_seven_hex : ∃ F : Finset (Finset (Fin 2 → ℤ)), F.card = 96 ∧
     (∀ E ∈ F, FundamentalDomains.IsFundamentalDomain (noteLattice 7 2 1) E ∧
-      (Periodic.hexGrid.induce (E : Set (Fin 2 → ℤ))).Connected) ∧
+      (Regions.Periodic.hexGrid.induce (E : Set (Fin 2 → ℤ))).Connected) ∧
     ∀ D, FundamentalDomains.IsFundamentalDomain (noteLattice 7 2 1) D ∧
-      (Periodic.hexGrid.induce (D : Set (Fin 2 → ℤ))).Connected →
+      (Regions.Periodic.hexGrid.induce (D : Set (Fin 2 → ℤ))).Connected →
         ∃! E, E ∈ F ∧ ∃ a : Fin 2 → ℤ, D = a +ᵥ E := by
   rw [← length6]
   exact count_of_checks adjDirs_hex transInv_hex

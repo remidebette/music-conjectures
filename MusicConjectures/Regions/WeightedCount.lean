@@ -58,7 +58,7 @@ Mathlib results relied on: `SimpleGraph.isTree_iff_connected_and_card`, `Nat.car
 
 @[expose] public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open FundamentalDomains (grid vaddIso)
 open LeafExchange Pointwise
@@ -764,4 +764,4 @@ theorem card_foldedTrees_grid (hL : L.FiniteIndex)
 
 end Grid
 
-end Periodic
+end Regions.Periodic

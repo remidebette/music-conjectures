@@ -15,7 +15,7 @@ of cells carrying the note of `(0, 0)`, of index 7.
 
 - `main_seven`: the statement `main` of `notes/drafts/mo-92966.lean` for this subgroup, any two
   connected fundamental domains linked by one-cell swaps: a case of the general theorem
-  `Periodic.mo92966_main`. (Earlier it was proved on its own, by a
+  `Regions.Periodic.mo92966_main`. (Earlier it was proved on its own, by a
   certificate of swaps between the 44 regions checked by the kernel; the general theorem made
   that unnecessary.)
 - `count_seven`: up to translation there are exactly 44 connected fundamental domains, the count
@@ -47,7 +47,7 @@ instance finiteIndex_L7 : L7.FiniteIndex :=
 theorem main_seven : ∀ D E : {D : Finset (Fin 2 → ℤ) // IsConnectedDomain L7 D},
     Relation.ReflTransGen (fun A B : {D : Finset (Fin 2 → ℤ) // IsConnectedDomain L7 D} =>
       Swap A.1 B.1) D E :=
-  Periodic.mo92966_main 2 L7 inferInstance
+  Regions.Periodic.mo92966_main 2 L7 inferInstance
 
 theorem dirs_ok : dirsOK squareDirs = true := by decide +kernel
 

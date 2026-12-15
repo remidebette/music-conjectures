@@ -46,7 +46,7 @@ proved here again for this setting.
 
 @[expose] public section
 
-namespace Periodic
+namespace Regions.Periodic
 
 open LeafExchange
 
@@ -495,4 +495,4 @@ theorem periodic_main : ∀ (V Γ : Type) [Group Γ] [MulAction Γ V] (G : Simpl
     have := isCancelSMul_iff_eq_one_of_smul_eq.mpr hfree
     allLinked_of_noCutOrbit hG hfin hcut
 
-end Periodic
+end Regions.Periodic

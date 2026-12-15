@@ -26,7 +26,7 @@ Proved in this repository's library (not in this file): `main` for `n = 1`
 `(a, b)` with `2a + b ≡ 0 mod 7` (`SevenNotes.main_seven`).
 
 **Proved in general** (in the library, not in this file, which keeps its `sorry` as
-the site's format asks): `Periodic.mo92966_main`
+the site's format asks): `Regions.Periodic.mo92966_main`
 (`MusicConjectures/Regions/GridSwaps.lean`), for every `n` and every subgroup of finite index, axioms
 propext, Classical.choice, Quot.sound. `notes/drafts/mo-92966-check.lean` copies the definitions
 and `main` of this file unchanged and closes `main` with it. The argument is in

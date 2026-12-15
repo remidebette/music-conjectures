@@ -201,9 +201,9 @@ def G20Iso : G20 ≃g SimpleGraph.mulCayley gens20 where
     tauto
 
 /-- **Any vertex is moved to any other by a symmetry**: PaperLib's left translations of the
-Cayley graph (`Cayley.vertexTransitive_of_iso`). -/
+Cayley graph (`SimpleGraph.Iso.vertexTransitive_of_mulCayley`). -/
 theorem vertexTransitive_G20 (x y : S3 × ZMod 20) : ∃ φ : G20 ≃g G20, φ x = y :=
-  Cayley.vertexTransitive_of_iso G20Iso x y
+  SimpleGraph.Iso.vertexTransitive_of_mulCayley G20Iso x y
 
 /-! ### The copy on `Fin 120` -/
 
@@ -330,7 +330,7 @@ theorem connected_G20 : G20.Connected :=
 /-- **The three generators generate `S₃ × ℤ/20`**: `G20` is connected (PaperLib's
 `SimpleGraph.connected_mulCayley_iff_closure_eq_top`). -/
 theorem closure_gens20 : Subgroup.closure gens20 = ⊤ :=
-  (Cayley.connected_iff_of_iso G20Iso).mp connected_G20
+  (SimpleGraph.Iso.connected_iff_closure_eq_top G20Iso).mp connected_G20
 
 /-- **Our vertex-transitive conjecture is false**: `G20` is finite, connected and
 vertex-transitive, and backbites do not link all its Hamiltonian paths. -/
