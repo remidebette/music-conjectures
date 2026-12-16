@@ -3,27 +3,14 @@ module
 public import MusicConjectures.Chords.PairCounts
 
 /-!
-# Four-note chords on 19, 31 and other prime numbers of notes
+# The numbers of walks, computed all at once
 
-**On 19 degrees and on 31 degrees, two chords of four notes whose orbit covers have isomorphic
-nerves are affinely equivalent** (`tetradNerveConverse_nineteen`, `tetradNerveConverse_thirtyOne`).
-The same is proved on 5, 7, 11, 17, 23, 29, 41 and 43 degrees. `TetradUniform` completes the prime
-numbers.
+For four notes, the nerve determines a chord with no period when no exchange of two notes keeps the
+numbers of walks between notes (`pairRigid_of_swaps`, with `PairCounts`).
 
-These are cases of the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
-graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2). The proof is
-another one:
-
-* on a prime number of degrees every chord of four notes is an affine image of some `{0, 1, b, c}`;
-* for all of these but the images of one chord `T`, the numbers of walks between two notes show
-  that the chord is determined by its nerve (`PairCounts`). For four notes it is enough that no
-  exchange of two notes keeps the numbers (`pairRigid_of_swaps`);
-* two images of `T` are affinely equivalent, and an image of `T` cannot have the nerve of a chord
-  that is determined by its nerve without being equivalent to it.
-
-The numbers of walks are computed by Lean's kernel, all the intervals at once: the numbers of walks
-of `m` steps are the digits, in a large base `X`, of the `m`-th power of one number modulo
-`X ^ n - 1` (`walks_eq_digit`).
+Lean's kernel computes these numbers for all the intervals at once: the numbers of walks of `m`
+steps are the digits, in a large base `X`, of the `m`-th power of one number modulo `X ^ n - 1`
+(`walks_eq_digit`). `noSwap` is the test on these digits (`pairRigid_of_noSwap`).
 -/
 
 @[expose] public section
@@ -317,152 +304,5 @@ theorem pairRigid_of_noSwap (hn : 2 ≤ n) (X K : ℕ) (hX : 16 ^ K < X) {p q r 
             | exact hlk rfl
             | exact hjk rfl
             | simp_all))
-
-/-! ### A prime number of degrees -/
-
-/-- The statement for four notes on `n` degrees: two chords of four notes with isomorphic nerves
-are affinely equivalent. It fails when 8 divides `n`. -/
-def TetradNerveConverse (n : ℕ) : Prop :=
-  ∀ A B : Finset (ZMod n), A.card = 4 → B.card = 4 → NerveIso A B → AffineEquiv A B
-
-omit [NeZero n] in
-/-- When 4 is invertible on the number of degrees, a chord of four notes has no period. -/
-theorem injective_blocks_of_isUnit (h4 : IsUnit (4 : ZMod n)) {A : Finset (ZMod n)}
-    (hA : A.card = 4) : Function.Injective fun x : ZMod n => A.image (x - ·) := by
-  intro x y hxy
-  have h : ∀ z : ZMod n, ∑ w ∈ A.image (z - ·), w = 4 * z - ∑ a ∈ A, a := by
-    intro z
-    rw [sum_image fun a _ b _ hab => sub_right_injective hab, sum_sub_distrib, sum_const, hA,
-      nsmul_eq_mul]
-    rfl
-  have h' := congrArg (fun s : Finset (ZMod n) => ∑ w ∈ s, w) hxy
-  simp only [h] at h'
-  exact h4.mul_left_cancel (by linear_combination h')
-
-section Prime
-
-variable {p : ℕ} [Fact p.Prime]
-
-/-- On a prime number of degrees other than 2, a chord of four notes has no period. -/
-theorem injective_blocks_of_prime (hp : p ≠ 2) {A : Finset (ZMod p)} (hA : A.card = 4) :
-    Function.Injective fun x : ZMod p => A.image (x - ·) := by
-  have h4 : (4 : ZMod p) ≠ 0 := by
-    intro h0
-    have : ((2 ^ 2 : ℕ) : ZMod p) = 0 := by push_cast; exact h0
-    have := (ZMod.natCast_eq_zero_iff _ _).mp this
-    exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
-      ((Fact.out : p.Prime).dvd_of_dvd_pow this))
-  exact injective_blocks_of_isUnit h4.isUnit hA
-
-/-- On a prime number of degrees every chord of four notes is an affine image of some
-`{0, 1, b, c}`. -/
-theorem exists_affineEquiv_zero_one {A : Finset (ZMod p)} (hA : A.card = 4) :
-    ∃ b c : ZMod p, AffineEquiv A {0, 1, b, c} ∧ ({0, 1, b, c} : Finset (ZMod p)).card = 4 := by
-  obtain ⟨a, ha⟩ := card_pos.mp (by rw [hA]; norm_num : 0 < A.card)
-  have h3 : (A.erase a).card = 3 := by rw [card_erase_of_mem ha, hA]
-  obtain ⟨q, r, s, hqr, hqs, hrs, hE⟩ := card_eq_three.mp h3
-  have hA' : A = {a, q, r, s} := by rw [← hE, insert_erase ha]
-  have hqa : q - a ≠ 0 := by
-    have : q ∈ A.erase a := by rw [hE]; simp
-    exact sub_ne_zero.mpr (mem_erase.mp this).1
-  have himg : A.image (fun x => (q - a)⁻¹ * x + -((q - a)⁻¹ * a)) =
-      {0, 1, (q - a)⁻¹ * r + -((q - a)⁻¹ * a), (q - a)⁻¹ * s + -((q - a)⁻¹ * a)} := by
-    rw [hA']
-    simp only [image_insert, image_singleton]
-    congr 1
-    · ring
-    · congr 1
-      rw [← sub_eq_add_neg, ← mul_sub, inv_mul_cancel₀ hqa]
-  refine ⟨_, _, ⟨(q - a)⁻¹, q - a, _, inv_mul_cancel₀ hqa, himg⟩, ?_⟩
-  rw [← himg, card_image_of_injective, hA]
-  intro x y hxy
-  exact mul_left_cancel₀ (inv_ne_zero hqa) (add_right_cancel hxy)
-
-/-- **The computation that settles four notes on a prime number of degrees.** If the numbers of
-walks of at most `K` steps determine all the chords `{0, 1, b, c}` but the images of one chord `T`,
-two chords of four notes with isomorphic nerves are affinely equivalent. -/
-theorem tetradNerveConverse_of_check (hp : p ≠ 2) (X K : ℕ) (hX : 16 ^ K < X) (T : Finset (ZMod p))
-    (h : ∀ b c : ZMod p, ({0, 1, b, c} : Finset (ZMod p)).card = 4 →
-      noSwap X (walkCodes {0, 1, b, c} X K) 0 1 b c = true ∨
-        ∃ u t : ZMod p, u ≠ 0 ∧ ({0, 1, b, c} : Finset (ZMod p)).image (fun x => u * x + t) = T) :
-    TetradNerveConverse p := by
-  intro A B hA hB hAB
-  obtain ⟨b, c, hAD, hD⟩ := exists_affineEquiv_zero_one hA
-  obtain ⟨b', c', hBD, hD'⟩ := exists_affineEquiv_zero_one hB
-  have hN := (hAD.symm.nerveIso.trans hAB).trans hBD.nerveIso
-  have h2 := (Fact.out : p.Prime).two_le
-  have mid : AffineEquiv ({0, 1, b, c} : Finset (ZMod p)) {0, 1, b', c'} := by
-    rcases h b c hD with h₁ | ⟨u, t, hu, hT⟩
-    · exact affineEquiv_of_nerveIso_pairRigid (hD.trans hD'.symm)
-        (pairRigid_of_noSwap h2 X K hX hD h₁) (injective_blocks_of_prime hp hD) hN
-    rcases h b' c' hD' with h₁ | ⟨u', t', hu', hT'⟩
-    · exact (affineEquiv_of_nerveIso_pairRigid (hD'.trans hD.symm)
-        (pairRigid_of_noSwap h2 X K hX hD' h₁) (injective_blocks_of_prime hp hD') hN.symm).symm
-    · exact AffineEquiv.trans ⟨u, u⁻¹, t, mul_inv_cancel₀ hu, hT⟩
-        (AffineEquiv.symm ⟨u', u'⁻¹, t', mul_inv_cancel₀ hu', hT'⟩)
-  exact (hAD.trans mid).trans hBD.symm
-
-end Prime
-
-local instance : Fact (Nat.Prime 5) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 7) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 11) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 17) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 19) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 23) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 29) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 31) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 41) := ⟨by decide +kernel⟩
-local instance : Fact (Nat.Prime 43) := ⟨by decide +kernel⟩
-
-/-- On 5 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_five : TetradNerveConverse 5 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 13) 3 (by norm_num) {0, 1, 2, 3}
-    (by decide +kernel)
-
-/-- On 7 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_seven : TetradNerveConverse 7 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 13) 3 (by norm_num) {0, 1, 2, 4}
-    (by decide +kernel)
-
-/-- On 11 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_eleven : TetradNerveConverse 11 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 13) 3 (by norm_num) {0, 1, 2, 3}
-    (by decide +kernel)
-
-/-- On 17 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_seventeen : TetradNerveConverse 17 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 9) 2 (by norm_num) {0, 1, 4, 5}
-    (by decide +kernel)
-
-/-- **On 19 degrees the nerve determines every chord of four notes** up to an affine map. -/
-theorem tetradNerveConverse_nineteen : TetradNerveConverse 19 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 13) 3 (by norm_num) {0, 1, 3, 8}
-    (by decide +kernel)
-
-/-- On 23 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_twentyThree : TetradNerveConverse 23 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 13) 3 (by norm_num) {0, 1, 2, 3}
-    (by decide +kernel)
-
-/-- On 29 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_twentyNine : TetradNerveConverse 29 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 17) 4 (by norm_num) {0, 1, 9, 21}
-    (by decide +kernel)
-
-/-- **On 31 degrees the nerve determines every chord of four notes** up to an affine map. -/
-theorem tetradNerveConverse_thirtyOne : TetradNerveConverse 31 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 17) 4 (by norm_num) {0, 1, 5, 25}
-    (by decide +kernel)
-
-/-- On 41 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_fortyOne : TetradNerveConverse 41 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 21) 5 (by norm_num) {0, 1, 5, 37}
-    (by decide +kernel)
-
-/-- On 43 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_fortyThree : TetradNerveConverse 43 :=
-  tetradNerveConverse_of_check (by norm_num) (2 ^ 21) 5 (by norm_num) {0, 1, 6, 36}
-    (by decide +kernel)
 
 end OrbitCover
