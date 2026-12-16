@@ -19,8 +19,8 @@ a union of basic sets (`isArcTransitive_cayley_subgroup`) and in the quotient by
 
 **Sources.** I. Schur's theorem is H. Wielandt, *Finite Permutation Groups*, Academic Press, 1964,
 chapter IV, sections 21 to 24. The use for arc-transitive digraphs is in I. Kovács, "Classifying
-arc-transitive circulants", J. Algebraic Combin. 20 (2004) 353–358, Proposition 1, pp. 356–357. The Lean rests on
-PaperLib's Schur rings and Cayley digraphs (`PaperLib/Algebra/SchurRing/`,
+arc-transitive circulants", J. Algebraic Combin. 20 (2004) 353–358, Proposition 1, pp. 356–357.
+The Lean rests on PaperLib's Schur rings and Cayley digraphs (`PaperLib/Algebra/SchurRing/`,
 `PaperLib/Combinatorics/Digraph/Cayley.lean`, release v4.36.0; PaperLib is AI-written and
 agent-reviewed).
 -/
