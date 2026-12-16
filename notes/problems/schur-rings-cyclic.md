@@ -18,6 +18,7 @@ elements that keep it when they multiply it.
 | Prime order: every Schur ring is an orbit ring | `KnownResultsPaperLib/Algebra/SchurRing/CyclicPrime.lean`, `isOrbit_of_card_prime` |
 | Automorphisms permute the basic sets; two elements of the same order in one basic set are exchanged by an automorphism that keeps it | same file |
 | Schur's theorem on `p`-th powers, for `p` dividing the order | `KnownResultsPaperLib/Algebra/SchurRing/PrimePowerMap.lean`, `card_pow_eq_modEq` |
+| Primitive rings are trivial when the square of a prime divides the order (step 1 below) | `KnownResultsPaperLib/Algebra/SchurRing/CyclicPrimitive.lean`, `isTrivial_of_primitive` |
 
 ## Checked by computer
 
@@ -26,7 +27,7 @@ classification holds, and the radical of the basic set of a generator decides: i
 exactly for the wedge products, and when it is trivial the ring is trivial, an orbit ring or a tensor
 product.
 
-## A direct proof for powers of an odd prime (on paper, not in Lean)
+## A direct proof for powers of an odd prime (on paper; step 1 is in Lean)
 
 Let `G` be cyclic of order `p^k`, `P` its subgroup of order `p`, `x` a generator, `X` its basic set
 and `H` the automorphisms that keep `X`. The generators in `X` are the orbit `Hx`. For an A-set `D`,
@@ -62,6 +63,7 @@ A-subgroup.
 
 ## Left
 
-- The proof above in Lean.
+- Steps 2 and 3 above in Lean.
+- Primitive rings when the order is a product of distinct primes.
 - `p = 2`: the automorphisms do not form a cyclic group.
 - Several primes: where the tensor products come in.
