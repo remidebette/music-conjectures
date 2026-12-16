@@ -114,31 +114,21 @@ def swapIso (S : Set (ZMod n)) : cyclicHaar S ≃g cyclicHaar S where
       ring_nf
     · exact Iff.rfl
 
-/-- It is enough to turn the three neighbours of `0` by one symmetry. -/
-theorem isArcTransitive_of_rotation {c : Fin 3 → ZMod n}
-    (ψ : cyclicHaar (Set.range c) ≃g cyclicHaar (Set.range c)) (h0 : ψ (.inl 0) = .inl 0)
-    (h1 : ∀ s, ψ (.inr (c s)) = .inr (c (s + 1))) :
-    (cyclicHaar (Set.range c)).IsArcTransitive := by
-  have first : ∀ s, ∃ φ : cyclicHaar (Set.range c) ≃g cyclicHaar (Set.range c),
-      φ (.inl 0) = .inl 0 ∧ φ (.inr (c 0)) = .inr (c s) := by
-    intro s
-    fin_cases s
-    · exact ⟨RelIso.refl _, rfl, rfl⟩
-    · exact ⟨ψ, h0, h1 0⟩
-    · exact ⟨ψ.trans ψ, by simp [RelIso.trans_apply, h0], by
-        simp only [RelIso.trans_apply, h1]; rfl⟩
-  have up : ∀ x y, y - x ∈ Set.range c → ∃ φ : cyclicHaar (Set.range c) ≃g cyclicHaar (Set.range c),
-      φ (.inl 0) = .inl x ∧ φ (.inr (c 0)) = .inr y := by
-    rintro x y ⟨s, hs⟩
-    obtain ⟨φ, h2, h3⟩ := first s
+/-- It is enough to carry one neighbour of `0` to the others by symmetries that fix `0`. -/
+theorem isArcTransitive_of_neighbours {S : Set (ZMod n)} (a : ZMod n)
+    (first : ∀ s ∈ S, ∃ φ : cyclicHaar S ≃g cyclicHaar S,
+      φ (.inl 0) = .inl 0 ∧ φ (.inr a) = .inr s) : (cyclicHaar S).IsArcTransitive := by
+  have up : ∀ x y, y - x ∈ S → ∃ φ : cyclicHaar S ≃g cyclicHaar S,
+      φ (.inl 0) = .inl x ∧ φ (.inr a) = .inr y := by
+    intro x y hs
+    obtain ⟨φ, h2, h3⟩ := first _ hs
     refine ⟨φ.trans (affineIso 1 0 x (by simp)), ?_, ?_⟩
     · rw [RelIso.trans_apply, h2]
       exact congrArg Sum.inl (by simp)
     · rw [RelIso.trans_apply, h3]
-      exact congrArg Sum.inr (by rw [hs]; simp)
-  have all : ∀ u v, (cyclicHaar (Set.range c)).Adj u v →
-      ∃ φ : cyclicHaar (Set.range c) ≃g cyclicHaar (Set.range c),
-        φ (.inl 0) = u ∧ φ (.inr (c 0)) = v := by
+      exact congrArg Sum.inr (by simp)
+  have all : ∀ u v, (cyclicHaar S).Adj u v → ∃ φ : cyclicHaar S ≃g cyclicHaar S,
+      φ (.inl 0) = u ∧ φ (.inr a) = v := by
     rintro (x | x) (y | y) h
     · exact h.elim
     · exact up x y h
@@ -156,6 +146,19 @@ theorem isArcTransitive_of_rotation {c : Fin 3 → ZMod n}
   obtain ⟨φ', h4, h5⟩ := all u' v' h'
   exact ⟨φ.symm.trans φ', by simp [RelIso.trans_apply, ← h2, h4],
     by simp [RelIso.trans_apply, ← h3, h5]⟩
+
+/-- It is enough to turn the three neighbours of `0` by one symmetry. -/
+theorem isArcTransitive_of_rotation {c : Fin 3 → ZMod n}
+    (ψ : cyclicHaar (Set.range c) ≃g cyclicHaar (Set.range c)) (h0 : ψ (.inl 0) = .inl 0)
+    (h1 : ∀ s, ψ (.inr (c s)) = .inr (c (s + 1))) :
+    (cyclicHaar (Set.range c)).IsArcTransitive := by
+  refine isArcTransitive_of_neighbours (c 0) ?_
+  rintro _ ⟨s, rfl⟩
+  fin_cases s
+  · exact ⟨RelIso.refl _, rfl, rfl⟩
+  · exact ⟨ψ, h0, h1 0⟩
+  · exact ⟨ψ.trans ψ, by simp [RelIso.trans_apply, h0], by
+      simp only [RelIso.trans_apply, h1]; rfl⟩
 
 /-- The symmetry of the graph of `{0, 1, 3}` on 4 degrees (the cube) that turns the neighbours
 of `0`. -/
@@ -759,11 +762,11 @@ theorem eq_zero_of_rigid (hc : Function.Injective c)
 
 /-! ### Conversely -/
 
-/-- The equation gives a multiplier that turns the three degrees. -/
-theorem isArcTransitive_of_eq_zero {u v : ZMod n}
+/-- The equation gives an affine map that turns the three degrees. -/
+theorem exists_affine_of_eq_zero {u v : ZMod n}
     (hgen : u * (c 1 - c 0) + v * (c 2 - c 0) = 1)
     (h : (c 1 - c 0) ^ 2 - (c 1 - c 0) * (c 2 - c 0) + (c 2 - c 0) ^ 2 = 0) :
-    (cyclicHaar (Set.range c)).IsArcTransitive := by
+    ∃ (d : (ZMod n)ˣ) (z : ZMod n), ∀ s, d * c s + z = c (s + 1) := by
   -- `c 1 - c 0` is invertible
   obtain ⟨i, hi⟩ : ∃ i, i * (c 1 - c 0) = 1 :=
     ⟨u ^ 2 * (c 1 - c 0) + 2 * u * v * (c 2 - c 0) + v ^ 2 * (c 2 - c 1), by
@@ -775,16 +778,22 @@ theorem isArcTransitive_of_eq_zero {u v : ZMod n}
   have r3 : r * -(r + 1) = 1 := by
     linear_combination (r ^ 2 + r + 1) * hi - i * r * r1 - i * r2
   let d : (ZMod n)ˣ := ⟨r, -(r + 1), r3, by rw [mul_comm]; exact r3⟩
-  have hs : ∀ s, r * c s + (c 1 - r * c 0) = c (s + 1) := by
-    intro s
-    fin_cases s
-    · change r * c 0 + (c 1 - r * c 0) = c 1
-      ring
-    · change r * c 1 + (c 1 - r * c 0) = c 2
-      linear_combination r1
-    · change r * c 2 + (c 1 - r * c 0) = c 0
-      linear_combination r2
-  refine isArcTransitive_of_rotation (affineIso d (c 1 - r * c 0) 0 fun x => ?_) ?_ fun s => ?_
+  refine ⟨d, c 1 - r * c 0, fun s => ?_⟩
+  fin_cases s
+  · change r * c 0 + (c 1 - r * c 0) = c 1
+    ring
+  · change r * c 1 + (c 1 - r * c 0) = c 2
+    linear_combination r1
+  · change r * c 2 + (c 1 - r * c 0) = c 0
+    linear_combination r2
+
+/-- The equation is enough. -/
+theorem isArcTransitive_of_eq_zero {u v : ZMod n}
+    (hgen : u * (c 1 - c 0) + v * (c 2 - c 0) = 1)
+    (h : (c 1 - c 0) ^ 2 - (c 1 - c 0) * (c 2 - c 0) + (c 2 - c 0) ^ 2 = 0) :
+    (cyclicHaar (Set.range c)).IsArcTransitive := by
+  obtain ⟨d, z, hs⟩ := exists_affine_of_eq_zero hgen h
+  refine isArcTransitive_of_rotation (affineIso d z 0 fun x => ?_) ?_ fun s => ?_
   · constructor
     · rintro ⟨s, rfl⟩
       exact ⟨s + 1, (hs s).symm⟩
