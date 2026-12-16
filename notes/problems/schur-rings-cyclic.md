@@ -19,6 +19,7 @@ elements that keep it when they multiply it.
 | Automorphisms permute the basic sets; two elements of the same order in one basic set are exchanged by an automorphism that keeps it | same file |
 | Schur's theorem on `p`-th powers, for `p` dividing the order | `KnownResultsPaperLib/Algebra/SchurRing/PrimePowerMap.lean`, `card_pow_eq_modEq` |
 | Primitive rings are trivial when the square of a prime divides the order (step 1 below) | `KnownResultsPaperLib/Algebra/SchurRing/CyclicPrimitive.lean`, `isTrivial_of_primitive` |
+| Dense rings (every subgroup is an A-subgroup): each basic set is one orbit of the automorphisms that keep it | `KnownResultsPaperLib/Algebra/SchurRing/CyclicDense.lean`, `mem_basicSet_iff_of_isDense` |
 
 ## Checked by computer
 
@@ -61,9 +62,19 @@ A-subgroup.
   order at least `p²`, and `P` is in its radical. Every basic set outside `U` contains a generator, so
   it is an image of `X`, and the ring is a wedge product.
 
+## The general route
+
+Leung and Man's proof covers every order, so it is the one to follow for the rest.
+
+- **Dense rings** ("On Schur rings over cyclic groups, II", J. Algebra 183 (1996) 273–285). Each
+  basic set is an orbit (Proposition 2.2). The sum of the `n`-th roots of unity over an orbit is zero
+  exactly when the orbit is a union of cosets of a subgroup of prime order (Proposition 2.10). From
+  this, the basic set `D` of a generator decides: if `D` is such a union, the ring is a wedge product
+  (Theorem 3.4); if not, it is an orbit ring (Theorem 3.6).
+- **The other rings** ("On Schur rings over cyclic groups", Israel J. Math. 106 (1998)): a tensor
+  factor of rank 2 (Theorems 3.4 and 3.5) or a wedge product (Corollary 4.3, Theorem 4.5).
+
 ## Left
 
-- Steps 2 and 3 above in Lean.
+- The two parts of the general route in Lean; they contain steps 2 and 3 above.
 - Primitive rings when the order is a product of distinct primes.
-- `p = 2`: the automorphisms do not form a cyclic group.
-- Several primes: where the tensor products come in.
