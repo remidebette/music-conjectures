@@ -9,23 +9,27 @@ public import PaperLib.Algebra.SchurRing.Stabilizer
 # Primitive Schur rings over a cyclic group
 
 A Schur ring over `G` is *primitive* when `1` and `G` are the only subgroups that are unions of
-basic sets. **Over a cyclic group whose order is divisible by the square of a prime `p`, a primitive
-Schur ring in characteristic 0 is trivial**: all the elements but `1` form one basic set
-(`Algebra.SchurRing.isTrivial_of_primitive`).
+basic sets. **Over a cyclic group of composite order, a primitive Schur ring in characteristic 0 is
+trivial**: all the elements but `1` form one basic set
+(`Algebra.SchurRing.isTrivial_of_primitive_of_not_prime`).
 
-The proof looks at the subgroup `P` of order `p`.
+The proof looks at the subgroup `P` of order `p`, for a prime `p` that divides the order.
 
 * By Schur's theorem on `p`-th powers, a basic set is a union of cosets of `P` outside `P`
   (`mul_mem_basicSet_of_primitive`).
 * It meets `P` (`exists_pow_eq_one_of_primitive`), so all the basic sets but `{1}` are images of one
   another by automorphisms and have the same size.
-* In the product of a basic set with its inverse, an element of `P` has a large coefficient, so
-  every element does. This leaves no room for two basic sets.
+* If another prime `q` divides the order, a basic set has an element `y` of order `q`. It has then
+  `y * z` for `z` in `P`, and then `z`. So every basic set but `{1}` holds `P` without `1`
+  (`isTrivial_of_primitive_of_ne`).
+* If `p ^ 2` divides the order (`isTrivial_of_primitive`): in the product of a basic set with its
+  inverse, an element of `P` has a large coefficient, so every element does. This leaves no room
+  for two basic sets.
 
-**Sources.** The theorem, for every cyclic group of composite order, is due to I. Schur:
-H. Wielandt, *Finite Permutation Groups* (Academic Press, 1964), §25. The proof here is another one,
-for the orders that a square divides. The Lean rests on PaperLib's Schur rings
-(`PaperLib/Algebra/SchurRing/`, release v4.36.0; PaperLib is AI-written and agent-reviewed).
+**Sources.** The theorem is due to I. Schur: H. Wielandt, *Finite Permutation Groups* (Academic
+Press, 1964), §25. The proof here is another one for the orders that a square divides. The Lean
+rests on PaperLib's Schur rings (`PaperLib/Algebra/SchurRing/`, release v4.36.0; PaperLib is
+AI-written and agent-reviewed).
 -/
 
 @[expose] public section
@@ -231,5 +235,51 @@ theorem isTrivial_of_primitive (A : SchurRing F G) (hA : A.IsPrimitive) {p : ℕ
       _ ≤ ∑ h, c h := sum_le_sum_of_subset (subset_univ _)
   rw [hsum, ← hab] at hlow
   nlinarith
+
+/-- A primitive Schur ring over a cyclic group whose order has two distinct prime factors is
+trivial. -/
+theorem isTrivial_of_primitive_of_ne (A : SchurRing F G) (hA : A.IsPrimitive) {p q : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hpG : p ∣ Nat.card G) (hqG : q ∣ Nat.card G) :
+    A.IsTrivial := by
+  have hcop : p.Coprime q := (Nat.coprime_primes hp hq).mpr hpq
+  -- an element whose `p`-th and `q`-th powers are `1` is `1`
+  have hone : ∀ w : G, w ^ p = 1 → w ^ q = 1 → w = 1 := fun w h1 h2 => by
+    have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
+    rw [hcop.gcd_eq_one, Nat.dvd_one] at h
+    exact orderOf_eq_one_iff.mp h
+  have key : ∀ g : G, g ≠ 1 → ∀ z : G, z ^ p = 1 → z ≠ 1 → z ∈ A.basicSet g := by
+    intro g hg z hz hz1
+    obtain ⟨y, hy, hyq⟩ := A.exists_pow_eq_one_of_primitive hA hq hqG g
+    have hy1 := A.ne_one_of_mem_basicSet hg hy
+    have h1 := A.mul_mem_basicSet_of_primitive hA hp hpG hy (fun h => hy1 (hone y h hyq)) hz
+    have h2 : (y * z) ^ q ≠ 1 := by
+      rw [mul_pow, hyq, one_mul]
+      exact fun h => hz1 (hone z hz h)
+    have h3 := A.mul_mem_basicSet_of_primitive hA hq hqG h1 h2 (z := y⁻¹) (by
+      rw [inv_pow, hyq, inv_one])
+    rwa [mul_inv_cancel_comm] at h3
+  have := Fintype.ofFinite G
+  have := Fact.mk hp
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hpG
+  have hzp : z ^ p = 1 := hz ▸ pow_orderOf_eq_one z
+  have hz1 : z ≠ 1 := fun h => hp.one_lt.ne (by rw [← hz, h, orderOf_one])
+  have hz' : ∀ g : G, g ≠ 1 → A.basicSet z = A.basicSet g := fun g hg =>
+    A.basicSet_eq_of_mem (A.basicSet_mem g) (key g hg z hzp hz1)
+  rw [isTrivial_iff]
+  refine ⟨inferInstance, fun g hg x => ⟨A.ne_one_of_mem_basicSet hg, fun hx => ?_⟩⟩
+  rw [← hz' g hg, hz' x hx]
+  exact A.mem_basicSet_self x
+
+/-- **A primitive Schur ring over a cyclic group of composite order is trivial** (Schur). -/
+theorem isTrivial_of_primitive_of_not_prime (A : SchurRing F G) (hA : A.IsPrimitive)
+    (hG : ¬ (Nat.card G).Prime) (hG1 : Nat.card G ≠ 1) : A.IsTrivial := by
+  obtain ⟨p, hp, m, hm⟩ := Nat.exists_prime_and_dvd hG1
+  have hm1 : m ≠ 1 := fun h => hG (by rw [hm, h, mul_one]; exact hp)
+  obtain ⟨q, hq, hqm⟩ := Nat.exists_prime_and_dvd hm1
+  by_cases hpq : p = q
+  · subst hpq
+    exact A.isTrivial_of_primitive hA hp (by rw [hm, pow_two]; exact Nat.mul_dvd_mul_left p hqm)
+  · exact A.isTrivial_of_primitive_of_ne hA hp hq hpq (hm ▸ dvd_mul_right p m)
+      (hm ▸ hqm.mul_left p)
 
 end Algebra.SchurRing

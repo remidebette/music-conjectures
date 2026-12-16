@@ -11,6 +11,8 @@ public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
 public import KnownResultsPaperLib.Computability.FiniteLanguage
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrime
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrimitive
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicTrivialSplit
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicTrivialSubgroup
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicWedge
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicCharacter
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicCoprime

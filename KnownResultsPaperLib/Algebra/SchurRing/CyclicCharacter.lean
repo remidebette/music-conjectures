@@ -238,7 +238,7 @@ theorem mem_unitStabilizer {A : SchurRing F G} {x : G} {u : (ZMod (orderOf x))ˣ
     u ∈ A.unitStabilizer x ↔ x ^ (u : ZMod (orderOf x)).val ∈ A.basicSet x := Iff.rfl
 
 /-- The units that keep a free basic set form a free group. -/
-theorem IsFreeAt.unitStabilizer {A : SchurRing F G} (hA : A.IsDense) {x : G}
+theorem IsFreeAt.unitStabilizer {A : SchurRing F G} {x : G}
     (hfree : A.IsFreeAt x) : ZMod.IsFreeOrbit (A.unitStabilizer x) := by
   intro q d hd hq hqd hn u hu hu1
   have : NeZero (orderOf x) := ⟨(orderOf_pos x).ne'⟩
@@ -246,7 +246,7 @@ theorem IsFreeAt.unitStabilizer {A : SchurRing F G} (hA : A.IsDense) {x : G}
     obtain ⟨e, rfl⟩ := hqd
     exact ⟨e, by rw [hn, mul_assoc]⟩
   by_contra hne
-  refine hfree q hq ((dvd_mul_right q q).trans hqx) (isPeriodicAt_of_mem hA hq hqx
+  refine hfree q hq ((dvd_mul_right q q).trans hqx) (isPeriodicAt_of_mem hq hqx
     (z := x ^ (u : ZMod (orderOf x)).val * x⁻¹) ?_ ?_ ?_)
   · have h1 : (u : ZMod (orderOf x)).val ≡ 1 [MOD d] := by
       have h2 := congrArg Units.val hu1
@@ -299,7 +299,7 @@ theorem IsFreeAt.charSum_ne_zero {A : SchurRing F G} (hA : A.IsDense) {χ : G �
   have h := charSum_pow_unit hA χ (1 : (ZMod (orderOf x))ˣ)
   rw [pow_val_one] at h
   rw [h]
-  exact ZMod.orbitSum_ne_zero (isPrimitiveRoot_map hχ x) (hfree.unitStabilizer hA) 1
+  exact ZMod.orbitSum_ne_zero (isPrimitiveRoot_map hχ x) (hfree.unitStabilizer) 1
 
 /-- **An automorphism that keeps the character sum of a free basic set keeps this basic set.** -/
 theorem IsFreeAt.mem_of_charSum_eq {A : SchurRing F G} (hA : A.IsDense) {χ : G →* ℂ}
@@ -309,7 +309,7 @@ theorem IsFreeAt.mem_of_charSum_eq {A : SchurRing F G} (hA : A.IsDense) {χ : G 
   obtain ⟨w, hw⟩ := exists_unit_of_orderOf_eq (MulEquiv.orderOf_eq σ x)
   have h1 := charSum_pow_unit hA χ (1 : (ZMod (orderOf x))ˣ)
   rw [pow_val_one, ← h, hw, charSum_pow_unit hA χ w] at h1
-  have h2 := ZMod.mem_of_orbitSum_eq (isPrimitiveRoot_map hχ x) (hfree.unitStabilizer hA) h1.symm
+  have h2 := ZMod.mem_of_orbitSum_eq (isPrimitiveRoot_map hχ x) (hfree.unitStabilizer) h1.symm
   rw [inv_one, one_mul] at h2
   rw [hw]
   exact mem_unitStabilizer.mp h2
