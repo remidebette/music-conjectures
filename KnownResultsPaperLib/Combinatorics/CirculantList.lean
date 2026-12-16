@@ -98,8 +98,9 @@ theorem nonempty_iso_cons {U D : Type*} [Finite D] {A : Digraph U} {k d : ℕ} {
 end Iso
 
 /-- The last factors `Γ₀` of the list: connected circulants that are complete, or that are normal
-with the orbit of a generator under a group of automorphisms as connection set, and without periods.
--/ def IsBaseCirculant {G : Type*} [CommGroup G] (S : Set G) : Prop :=
+with the orbit of a generator under a group of automorphisms as connection set, and without
+periods. -/
+def IsBaseCirculant {G : Type*} [CommGroup G] (S : Set G) : Prop :=
   Subgroup.closure S = ⊤ ∧ 1 ∉ S ∧ (S = {1}ᶜ ∨ (IsNormalCayley S ∧ ¬ IsPeriodicSet S ∧
     ∃ (K : Subgroup (MulAut G)) (g : G), Subgroup.zpowers g = ⊤ ∧ S = {h | ∃ σ ∈ K, σ g = h}))
 
@@ -124,9 +125,9 @@ theorem IsBaseCirculant.isListedCirculant {S : Set G} (hS : IsBaseCirculant S) :
 
 /-- **The list of the arc-transitive circulants.** A connected Cayley digraph without loops of a
 finite cyclic group is arc-transitive if and only if it is isomorphic to a tensor product of
-complete digraphs on `n i > 3` vertices and of `Γ₀ lex E m`, where `Γ₀` is a complete or a normal circulant
-without periods, `E m` has `m` vertices and no arcs, and the `n i` and the order of `Γ₀` are
-pairwise coprime. -/
+complete digraphs on `n i > 3` vertices and of `Γ₀ lex E m`, where `Γ₀` is a complete or a
+normal circulant without periods, `E m` has `m` vertices and no arcs, and the `n i` and the order of
+`Γ₀` are pairwise coprime. -/
 theorem isArcTransitive_cayley_iff_isListedCirculant {S : Set G} (hgen : Subgroup.closure S = ⊤)
     (h1 : 1 ∉ S) : (cayley G S).IsArcTransitive ↔ IsListedCirculant S := by
   constructor
