@@ -2,14 +2,17 @@ module
 
 public import MusicConjectures.Chords.SmallOrder
 public import MusicConjectures.Chords.TetradClasses
+public import MusicConjectures.Chords.TriadTheorem
 
 /-!
 # Four-note chords with two notes half the note clock apart
 
-Let `n = 2 * h` with 8 not dividing `n`, and `A = {0, h, b, c}` a chord of four notes with no
-period. **If a nerve isomorphism keeps the pairs of degrees half the note clock apart, it sends `A`
-to an affine image of `A`** (`affineEquiv_of_half`). `TetradFamilies` proves that a nerve
-isomorphism always keeps these pairs.
+Let `n = 2 * h`, and `A = {0, h, b, c}` a chord of four notes with no period. **If a nerve
+isomorphism keeps the pairs of degrees half the note clock apart, it sends `A` to an affine image of
+`A` or of its half twin `{0, h, b, c + h}`** (`affineEquiv_or_halfTwins`). `TetradFamilies` proves
+that a nerve isomorphism always keeps these pairs. Conversely half twins have isomorphic nerves
+(`HalfTwins.nerveIso`), and they are affinely equivalent when 8 does not divide `n`
+(`HalfTwins.affineEquiv`).
 
 This is a case of the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
 graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), by another
@@ -18,11 +21,12 @@ proof, which shows where the number 8 comes from.
 * The two notes `0` and `h` keep their names, up to their exchange. The names of `b` and `c` are
   the same in all the chords that can be reached, when `4 * (c - b) ≠ 0`.
 * This gives the images of `b` and `c` up to adding `h`, and the number of steps after which the
-  interval `c - b` closes. When 8 does not divide `n`, that number settles the choice between an
-  interval and the same interval plus `h` (`exists_unit_lift`).
-* When `4 * (c - b) = 0` the notes `b` and `c` are a quarter apart. Up to an affine map the chord
-  depends only on `4 * b`, up to a unit (`affineEquiv_half_quarter`), and the isomorphism keeps the
-  number of steps after which `4 * b` closes (`exists_unit_of_steps`).
+  interval `c - b` closes. So a unit sends `c - b` to its image or to its image plus `h`: the first
+  gives an affine map, the second the half twin. When 8 does not divide `n`, the number of steps
+  settles the choice (`exists_unit_lift`).
+* When `4 * (c - b) = 0` the notes `b` and `c` are a quarter apart, and adding `h` to the quarter
+  turns it round. The isomorphism keeps the number of steps after which `4 * b` closes, which gives
+  the unit (`exists_unit_of_steps`).
 -/
 
 @[expose] public section
@@ -152,110 +156,172 @@ theorem exists_unit_lift (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {u v d d' : ZMod n} 
 
 end Arithmetic
 
-section Quarter
+/-! ### One note moved by half the note clock -/
 
-variable {h : ℕ} {q : ZMod n}
+/-- A unit leaves half the note clock in place. -/
+theorem mul_half {h : ℕ} (hn : n = 2 * h) {u v : ZMod n} (huv : u * v = 1) : u * h = h :=
+  (eq_zero_or_half hn (x := u * h) (by linear_combination u * half_add_half hn)).resolve_left
+    fun e => half_ne_zero hn (by linear_combination v * e - (h : ZMod n) * huv)
 
 omit [NeZero n] in
-theorem affineEquiv_half_shift (hn : n = 2 * h) (x y : ZMod n) :
-    AffineEquiv {0, (h : ZMod n), x, y} {0, (h : ZMod n), x + h, y + h} := by
-  refine ⟨1, 1, h, one_mul 1, ?_⟩
-  simp only [image_insert, image_singleton, one_mul, zero_add, half_add_half hn]
-  rw [insert_comm]
-
-/-- Exchange of the two directions of the quarter. -/
-theorem affineEquiv_half_neg (hn : n = 2 * h) (hq : 2 * q = h) (hhq : (h : ZMod n) * q = h)
-    (x : ZMod n) : AffineEquiv {0, (h : ZMod n), x, x + q} {0, (h : ZMod n), x, x - q} := by
+theorem HalfTwins.symm {A B : Finset (ZMod n)} (hAB : HalfTwins A B) : HalfTwins B A := by
+  obtain ⟨h, b, c, hn, H, hA, hB⟩ := hAB
   have oo := half_add_half hn
-  have hh : (h : ZMod n) * h = 0 := by linear_combination 2 * hhq - (h : ZMod n) * hq + oo
-  have key : AffineEquiv {0, (h : ZMod n), x, x + q}
-      {0, (h : ZMod n), x + h * x, x + h * x - q} := by
-    refine ⟨1 + h, 1 + h, 0, by linear_combination oo + hh, ?_⟩
-    simp only [image_insert, image_singleton, mul_zero, add_zero]
-    rw [show (1 + (h : ZMod n)) * h = h by linear_combination hh,
-      show (1 + (h : ZMod n)) * x = x + h * x by ring,
-      show (1 + (h : ZMod n)) * (x + q) = x + h * x - q by linear_combination hhq + hq + oo]
-  rcases eq_zero_or_half hn (x := (h : ZMod n) * x) (by linear_combination x * oo) with e | e
-  · rwa [e, add_zero] at key
-  · rw [e] at key
-    have := affineEquiv_half_shift hn (x + h) (x + h - q)
-    rw [show x + h + h = x by linear_combination oo,
-      show x + h - q + h = x - q by linear_combination oo] at this
-    exact key.trans this
+  have e : c + h + h = c := by linear_combination oo
+  refine ⟨h, b, c + h, hn, fun k => ?_, hB, by rwa [e]⟩
+  rw [show c + h - b = c - b + h by ring, show c - b + h + h = c - b by linear_combination oo]
+  exact (H k).symm
 
-theorem affineEquiv_half_steps (hn : n = 2 * h) (hq : 2 * q = h) (hhq : (h : ZMod n) * q = h)
-    (x : ZMod n) (j : ℕ) :
-    AffineEquiv {0, (h : ZMod n), x + j * q, x + j * q + q} {0, (h : ZMod n), x, x + q} := by
-  induction j with
-  | zero => simpa using AffineEquiv.refl _
-  | succ j ih =>
-    refine AffineEquiv.trans ?_ ih
-    have := affineEquiv_half_neg hn hq hhq (x + ((j + 1 : ℕ) : ZMod n) * q)
-    rw [pair_comm (x + ((j + 1 : ℕ) : ZMod n) * q) (_ - q),
-      show x + ((j + 1 : ℕ) : ZMod n) * q - q = x + j * q by push_cast; ring] at this
-    rwa [show x + j * q + q = x + ((j + 1 : ℕ) : ZMod n) * q by push_cast; ring]
+omit [NeZero n] in
+theorem HalfTwins.of_affineEquiv {A A' B : Finset (ZMod n)} (hA : AffineEquiv A A')
+    (hAB : HalfTwins A' B) : HalfTwins A B := by
+  obtain ⟨h, b, c, hn, H, hA', hB⟩ := hAB
+  exact ⟨h, b, c, hn, H, hA.trans hA', hB⟩
 
-/-- Two chords made of half the note clock and of a quarter are affinely equivalent when a unit
-sends `4 * b` to `4 * b'`, and 8 does not divide the number of degrees. -/
-theorem affineEquiv_half_quarter (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c b' c' : ZMod n}
-    (h₁ : 4 * (c - b) = 0) (h₂ : 2 * (c - b) ≠ 0) (h₁' : 4 * (c' - b') = 0)
-    (h₂' : 2 * (c' - b') ≠ 0) {u v : ZMod n} (huv : u * v = 1) (hu : u * (4 * b) = 4 * b') :
-    AffineEquiv {0, (h : ZMod n), b, c} {0, (h : ZMod n), b', c'} := by
+/-- When 8 does not divide the number of degrees, half twins are affinely equivalent. -/
+theorem HalfTwins.affineEquiv (h8 : ¬ 8 ∣ n) {A B : Finset (ZMod n)} (hAB : HalfTwins A B) :
+    AffineEquiv A B := by
+  obtain ⟨h, b, c, hn, H, hA, hB⟩ := hAB
+  refine hA.trans (AffineEquiv.trans ?_ hB.symm)
   have oo := half_add_half hn
-  obtain ⟨q, rfl⟩ : ∃ q, c = b + q := ⟨c - b, by ring⟩
-  obtain ⟨q', rfl⟩ : ∃ q, c' = b' + q := ⟨c' - b', by ring⟩
-  rw [add_sub_cancel_left] at h₁ h₂ h₁' h₂'
-  have hq : 2 * q = h :=
-    (eq_zero_or_half hn (x := 2 * q) (by linear_combination h₁)).resolve_left h₂
-  have hhq : (h : ZMod n) * q = h := by
-    refine (eq_zero_or_half hn (x := (h : ZMod n) * q)
-      (by linear_combination q * oo)).resolve_left fun e => ?_
-    -- otherwise the note clock has an interval of order eight
-    have ho := addOrderOf_two_pow (n := n) (k := 1) (x := q) (by rw [pow_one]; exact h₂)
-      (by linear_combination h₁)
-    obtain ⟨k, hk⟩ : 4 ∣ n := by
-      have := addOrderOf_dvd_card (x := q); rwa [ho, ZMod.card] at this
-    have hk' : ((k : ℕ) : ZMod n) * 4 = 0 := by
-      have : ((4 * k : ℕ) : ZMod n) = 0 := by rw [← hk]; exact ZMod.natCast_self n
-      push_cast at this; linear_combination this
-    have hhk : (h : ZMod n) = 2 * k := by
-      have : h = 2 * k := by omega
-      rw [this]; push_cast; ring
-    obtain ⟨j, hj, hkj⟩ := exists_mul_of_addOrderOf ho (x := (k : ZMod n))
-      (by push_cast; linear_combination hk')
-    have hkk : (h : ZMod n) * k = 0 := by rw [hkj]; linear_combination (j : ZMod n) * e
-    rcases Nat.even_or_odd' k with ⟨m, hm | hm⟩
-    · exact h8 ⟨m, by omega⟩
-    · have : (k : ZMod n) = 2 * m + 1 := by rw [hm]; push_cast; ring
-      exact half_ne_zero hn (by linear_combination hkk - (h : ZMod n) * this - (m : ZMod n) * oo)
-  have turn : ∀ (p x : ZMod n), 4 * p = 0 → 2 * p ≠ 0 →
-      AffineEquiv {0, (h : ZMod n), x, x + p} {0, (h : ZMod n), x, x + q} := by
-    intro p x hp hp'
-    rcases eq_or_neg_of_quadruple hp h₁ hp' h₂ with rfl | rfl
-    · exact AffineEquiv.refl _
-    · rw [← sub_eq_add_neg]; exact (affineEquiv_half_neg hn hq hhq x).symm
-  have huh : u * h = h := (eq_zero_or_half hn (x := u * h) (by linear_combination u * oo)
-    ).resolve_left fun e => half_ne_zero hn (by linear_combination v * e - (h : ZMod n) * huv)
-  have first : AffineEquiv {0, (h : ZMod n), b, b + q} {0, (h : ZMod n), u * b, u * b + u * q} := by
-    refine ⟨u, v, 0, huv, ?_⟩
-    simp only [image_insert, image_singleton, mul_zero, add_zero, huh, mul_add]
-  refine first.trans ((turn (u * q) (u * b) (by linear_combination u * h₁) fun e => h₂ ?_).trans
-    (AffineEquiv.trans ?_ (turn q' b' h₁' h₂').symm))
-  · linear_combination v * e - 2 * q * huv
-  · obtain ⟨j, -, hj⟩ := exists_mul_of_addOrderOf (N := 2 ^ (1 + 1)) (x := u * b - b')
-      (addOrderOf_two_pow (k := 1) (by rw [pow_one]; exact h₂) (by linear_combination h₁))
-      (by push_cast; linear_combination hu)
-    rw [show u * b = b' + j * q by linear_combination hj]
-    exact affineEquiv_half_steps hn hq hhq b' j
+  obtain ⟨w, z, hwz, hwd, hw⟩ := exists_unit_lift (u := 1) (v := 1) hn h8 (one_mul 1)
+    (by linear_combination -oo) H
+  have hwh := mul_half hn hwz
+  have hb : w * b = b ∨ w * b = b + h := by
+    rcases hw with rfl | rfl
+    · exact .inl (one_mul b)
+    · rcases eq_zero_or_half hn (x := (h : ZMod n) * b) (by linear_combination b * oo) with e | e
+      · exact .inl (by linear_combination e)
+      · exact .inr (by linear_combination e)
+  rcases hb with e | e
+  · refine ⟨w, z, 0, hwz, ?_⟩
+    simp only [image_insert, image_singleton, mul_zero, add_zero, hwh, e]
+    rw [show w * c = c + h by linear_combination hwd + e]
+  · refine ⟨w, z, h, hwz, ?_⟩
+    simp only [image_insert, image_singleton, mul_zero, zero_add, hwh, oo]
+    rw [insert_comm, show w * b + h = b by linear_combination e + oo,
+      show w * c + h = c + h by linear_combination hwd + e + oo]
 
-end Quarter
+/-- **Half twins have isomorphic nerves.** Go from a chord `x` to the chord `x + (c - b)`, and so
+on: one chord out of two moves by half the note clock. This closes up because an odd number of steps
+never leads back, not even up to half the note clock. -/
+theorem HalfTwins.nerveIso {A B : Finset (ZMod n)} (hAB : HalfTwins A B) : NerveIso A B := by
+  obtain ⟨h, b, c, hn, H, hA, hB⟩ := hAB
+  refine hA.nerveIso.trans (NerveIso.trans ?_ hB.symm.nerveIso)
+  have oo := half_add_half hn
+  have o0 := half_ne_zero hn
+  set d := c - b with hd
+  -- the even numbers of steps, up to half the note clock
+  let S : AddSubgroup (ZMod n) := AddSubgroup.closure {2 * d, (h : ZMod n)}
+  have hS : d ∉ S := by
+    intro hdS
+    obtain ⟨k, j, hkj⟩ := AddSubgroup.mem_closure_pair.mp hdS
+    rw [zsmul_eq_mul, zsmul_eq_mul] at hkj
+    have H' := H ((1 - 2 * k : ZMod n)).val
+    rw [ZMod.natCast_zmod_val] at H'
+    rcases eq_zero_or_half hn (x := (j : ZMod n) * h) (by linear_combination (j : ZMod n) * oo)
+      with e | e
+    · have := H'.mp (by linear_combination -hkj + e)
+      exact o0 (by linear_combination this + hkj - e + (k : ZMod n) * oo)
+    · have := H'.mpr (by linear_combination -hkj + e + oo - (k : ZMod n) * oo)
+      exact o0 (by linear_combination this + hkj - e)
+  have h2S : 2 * d ∈ S := AddSubgroup.subset_closure (by simp)
+  have hhS : (h : ZMod n) ∈ S := AddSubgroup.subset_closure (by simp)
+  -- all the numbers of steps
+  let G : AddSubgroup (ZMod n) := AddSubgroup.closure {d, (h : ZMod n)}
+  have hG : ∀ x ∈ G, x ∈ S ∨ x - d ∈ S := by
+    intro x hx
+    induction hx using AddSubgroup.closure_induction with
+    | mem x hx =>
+      rcases hx with rfl | rfl
+      · exact .inr (by simp)
+      · exact .inl hhS
+    | zero => exact .inl S.zero_mem
+    | add x y _ _ hx hy =>
+      rcases hx with hx | hx <;> rcases hy with hy | hy
+      · exact .inl (S.add_mem hx hy)
+      · exact .inr (by convert S.add_mem hx hy using 1; ring)
+      · exact .inr (by convert S.add_mem hx hy using 1; ring)
+      · exact .inl (by convert S.add_mem (S.add_mem hx hy) h2S using 1; ring)
+    | neg x _ hx =>
+      rcases hx with hx | hx
+      · exact .inl (S.neg_mem hx)
+      · exact .inr (by convert S.sub_mem (S.neg_mem hx) h2S using 1; ring)
+  have hdG : d ∈ G := AddSubgroup.subset_closure (by simp)
+  have hhG : (h : ZMod n) ∈ G := AddSubgroup.subset_closure (by simp)
+  let rep : ZMod n → ZMod n := fun x => (QuotientAddGroup.mk x : ZMod n ⧸ G).out
+  have rep_add : ∀ x, ∀ g ∈ G, rep (x + g) = rep x := by
+    intro x g hg
+    change (QuotientAddGroup.mk (x + g) : ZMod n ⧸ G).out = _
+    rw [QuotientAddGroup.mk_add_of_mem x hg]
+  have rep_mem : ∀ x, x - rep x ∈ G := by
+    intro x
+    have := QuotientAddGroup.eq.mp (QuotientAddGroup.out_eq' (QuotientAddGroup.mk x : ZMod n ⧸ G))
+    convert this using 1
+    change x - rep x = -rep x + x
+    ring
+  classical
+  let f : ZMod n → ZMod n := fun x => if x - rep x ∈ S then 0 else h
+  have f2 : ∀ x, f x + f x = 0 := by
+    intro x; simp only [f]; split_ifs
+    · exact add_zero 0
+    · exact oo
+  have fh : ∀ x, f (x + h) = f x := by
+    intro x
+    have : x + h - rep (x + h) ∈ S ↔ x - rep x ∈ S := by
+      rw [rep_add x _ hhG, show x + h - rep x = x - rep x + h by ring]
+      exact S.add_mem_cancel_right hhS
+    simp only [f, this]
+  have fd : ∀ x, f (x + d) = f x + h := by
+    intro x
+    have key : x + d - rep (x + d) ∈ S ↔ x - rep x ∉ S := by
+      rw [rep_add x _ hdG]
+      constructor
+      · intro m m'; exact hS (by convert S.sub_mem m m' using 1; ring)
+      · intro m
+        convert S.add_mem ((hG _ (rep_mem x)).resolve_left m) h2S using 1; ring
+    simp only [f, key]
+    by_cases m : x - rep x ∈ S
+    · simp [m]
+    · simp [m, oo]
+  have ff : ∀ x, f (x + f x) = f x := by
+    intro x
+    have : f x = 0 ∨ f x = h := by simp only [f]; split_ifs <;> simp
+    rcases this with e | e <;> rw [e]
+    · rw [add_zero, e]
+    · rw [fh, e]
+  let e : Equiv.Perm (ZMod n) := Function.Involutive.toPerm (fun x => x + f x) fun x => by
+    change x + f x + f (x + f x) = x
+    rw [ff, add_assoc, f2, add_zero]
+  have block : ∀ x, (({0, (h : ZMod n), b, c} : Finset (ZMod n)).image (x - ·)).map e.toEmbedding =
+      ({0, (h : ZMod n), b, c + h} : Finset (ZMod n)).image (x + f (x - b) - ·) := by
+    intro x
+    have e₁ : f (x - b) = f (x - c) + h := by rw [← fd]; congr 1; rw [hd]; ring
+    have e₂ : f (x - h) = f x := by rw [← fh (x - h), sub_add_cancel]
+    rw [map_eq_image, image_image]
+    simp only [image_insert, image_singleton, Function.comp, sub_zero]
+    change {x + f x, x - h + f (x - h), x - b + f (x - b), x - c + f (x - c)} = _
+    rw [e₂, show x - b + f (x - b) = x + f (x - b) - b by ring,
+      show x - c + f (x - c) = x + f (x - b) - (c + h) by linear_combination -e₁]
+    have f01 : ∀ z, f z = 0 ∨ f z = h := fun z => by simp only [f]; split_ifs <;> simp
+    have key : x + f x = x + f (x - b) ∨ x + f x = x + f (x - b) - h := by
+      rcases f01 x with m | m <;> rcases f01 (x - b) with m' | m' <;> rw [m, m']
+      · exact .inl rfl
+      · exact .inr (by ring)
+      · exact .inr (by linear_combination oo)
+      · exact .inl rfl
+    rcases key with m | m
+    · rw [show x - h + f x = x + f (x - b) - h by linear_combination m, m]
+    · rw [show x - h + f x = x + f (x - b) by linear_combination m - oo, m, insert_comm]
+  refine nerveIso_of_blocks e (fun x => ⟨_, block x⟩) fun y => ⟨y + f (y - b), ?_⟩
+  rw [block, show y + f (y - b) - b = y - b + f (y - b) by ring, ff, add_assoc, f2, add_zero]
 
 set_option maxHeartbeats 1600000 in
 -- one long proof: the renaming of the notes is followed from chord to chord
 /-- **A chord of four notes with two notes half the note clock apart is determined by the nerve of
-its cover up to an affine map**, when 8 does not divide the number of degrees, the chord has no
-period, and the isomorphism keeps the pairs of degrees half the note clock apart. -/
-theorem affineEquiv_of_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c : ZMod n}
+its cover up to an affine map and to the move of one note by half the note clock**, when the chord
+has no period and the isomorphism keeps the pairs of degrees half the note clock apart. -/
+theorem affineEquiv_or_halfTwins {h : ℕ} (hn : n = 2 * h) {b c : ZMod n}
     (hA : ({0, (h : ZMod n), b, c} : Finset (ZMod n)).card = 4)
     (hper : Function.Injective fun x : ZMod n => ({0, (h : ZMod n), b, c} : Finset _).image (x - ·))
     {B : Finset (ZMod n)} (hB : B.card = 4)
@@ -263,7 +329,7 @@ theorem affineEquiv_of_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c : 
     {Y : ZMod n → ZMod n}
     (hY : ∀ x, (({0, (h : ZMod n), b, c} : Finset (ZMod n)).image (x - ·)).map e.toEmbedding =
       B.image (Y x - ·)) (eo : ∀ x, e (x + h) = e x + h) :
-    AffineEquiv {0, (h : ZMod n), b, c} B := by
+    AffineEquiv {0, (h : ZMod n), b, c} B ∨ HalfTwins {0, (h : ZMod n), b, c} B := by
   set A : Finset (ZMod n) := {0, (h : ZMod n), b, c} with hAdef
   have oo := half_add_half hn
   have o0 := half_ne_zero hn
@@ -438,8 +504,38 @@ theorem affineEquiv_of_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c : 
       rw [e₁]
       refine ⟨stepd _ ih.1, ?_⟩
       rw [Yd _ ih.1, ih.2]; push_cast; ring
-  have mB : β ∈ B ∧ β + h ∈ B ∧ γ ∈ B ∧ δ ∈ B :=
-    ⟨rmem 0 m0, ro 0 ▸ rmem 0 mo, rmem 0 mb, rmem 0 mc⟩
+  -- a unit that sends `b` and `c'` to two names, up to half the note clock, gives an affine map
+  have fin : ∀ {u v : ZMod n}, u * v = 1 → ∀ {c' p q : ZMod n},
+      (p = γ ∧ q = δ ∨ p = δ ∧ q = γ) → (u * b = p - β ∨ u * b = p - β + h) →
+      u * c' = u * b + (q - p) → AffineEquiv {0, (h : ZMod n), b, c'} B := by
+    intro u v huv c' p q hpq hb hc
+    have huh := mul_half hn huv
+    have hBpq : ∀ y ∈ B, y = β ∨ y = β + h ∨ y = p ∨ y = q := by
+      intro y hy
+      rcases hpq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hBeq y hy
+      · rcases hBeq y hy with m | m | m | m <;> simp [m]
+    have hcard : ∀ t : ZMod n,
+        (({0, (h : ZMod n), b, c'} : Finset (ZMod n)).image (u * · + t)).card ≤ B.card :=
+      fun t => card_image_le.trans (card_le_four.trans hB.ge)
+    rcases hb with e' | e'
+    · refine ⟨u, v, β, huv, (eq_of_subset_of_card_le (fun y hy => ?_) (hcard β)).symm⟩
+      simp only [image_insert, image_singleton, mem_insert, mem_singleton]
+      rcases hBpq y hy with m | m | m | m
+      · exact .inl (by linear_combination m)
+      · exact .inr (.inl (by linear_combination m - huh))
+      · exact .inr (.inr (.inl (by linear_combination m - e')))
+      · exact .inr (.inr (.inr (by linear_combination m - hc - e')))
+    · refine ⟨u, v, β + h, huv, (eq_of_subset_of_card_le (fun y hy => ?_) (hcard (β + h))).symm⟩
+      simp only [image_insert, image_singleton, mem_insert, mem_singleton]
+      rcases hBpq y hy with m | m | m | m
+      · exact .inr (.inl (by linear_combination m - huh - oo))
+      · exact .inl (by linear_combination m)
+      · exact .inr (.inr (.inl (by linear_combination m - e' - oo)))
+      · exact .inr (.inr (.inr (by linear_combination m - hc - e' - oo)))
+  have twin : (∀ k : ℕ, (k : ZMod n) * (c - b) = 0 ↔ (k : ZMod n) * (c - b + h) = 0) →
+      AffineEquiv {0, (h : ZMod n), b, c + h} B → HalfTwins A B :=
+    fun H hAB => ⟨h, b, c, hn, H, AffineEquiv.refl _, hAB.symm⟩
   by_cases h₂ : 4 * (c - b) = 0
   · -- the notes `b` and `c` are a quarter apart
     have d₂ : 2 * (c - b) ≠ 0 := by
@@ -498,22 +594,37 @@ theorem affineEquiv_of_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c : 
         | succ m ih =>
           rw [show ((m + 1 : ℕ) : ZMod n) * b = m * b + b by push_cast; ring, q₂, ih]
           push_cast; ring)
-    refine (affineEquiv_half_quarter hn h8 h₂ d₂ (b' := γ - β) (c' := δ - β)
-      (by linear_combination d₄') (fun e => d₂' (by linear_combination e)) huv hu).trans
-      ⟨1, 1, β, one_mul 1, eq_of_subset_of_card_le ?_ ?_⟩
-    · simp only [image_insert, image_singleton, one_mul, zero_add, sub_add_cancel]
-      intro x hx
-      simp only [mem_insert, mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl | rfl
-      exacts [mB.1, add_comm β _ ▸ mB.2.1, mB.2.2.1, mB.2.2.2]
-    · rw [hB, card_image_of_injective _ fun x y hxy => by linear_combination hxy]
-      rw [← hB]
-      refine (card_le_card fun y hy => ?_).trans
-        (card_image_le (s := ({0, (h : ZMod n), γ - β, δ - β} : Finset (ZMod n))) (f := (· + β)))
-      simp only [image_insert, image_singleton, zero_add, sub_add_cancel, mem_insert, mem_singleton]
-      rcases hBeq y hy with m | m | m | m
-      exacts [.inl m, .inr (.inl (by rw [m, add_comm])), .inr (.inr (.inl m)),
-        .inr (.inr (.inr m))]
+    have dh : 2 * (c - b) = h :=
+      (eq_zero_or_half hn (x := 2 * (c - b)) (by linear_combination h₂)).resolve_left d₂
+    have dh' : 2 * (δ - γ) = h :=
+      (eq_zero_or_half hn (x := 2 * (δ - γ)) (by linear_combination d₄')).resolve_left d₂'
+    -- the unit sends `c - b` to either direction of the quarter, if `c` may move by `h`
+    have turn : ∀ p q : ZMod n, (p = γ ∧ q = δ ∨ p = δ ∧ q = γ) →
+        (u * b = p - β ∨ u * b = p - β + h) → AffineEquiv A B ∨ HalfTwins A B := by
+      intro p q hpq hb
+      have hs : 2 * (q - p) = h := by
+        rcases hpq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact dh'
+        · linear_combination -dh' - oo
+      rcases eq_or_neg_of_quadruple (x := u * (c - b)) (y := q - p)
+        (by linear_combination u * h₂) (by linear_combination 2 * hs + oo)
+        (fun m => d₂ (by linear_combination v * m - 2 * (c - b) * huv))
+        (fun m => o0 (by linear_combination m - hs)) with m | m
+      · exact .inl (fin huv hpq hb (by linear_combination m))
+      · refine .inr (twin (fun k => ?_) (fin huv hpq hb (by
+          linear_combination m + mul_half hn huv - hs)))
+        constructor
+        · intro e'; linear_combination -e' + k * dh + k * oo
+        · intro e'; linear_combination -e' + k * dh + k * oo
+    obtain ⟨j, hj, hj'⟩ := exists_mul_of_addOrderOf (N := 2 ^ (1 + 1)) (x := u * b - (γ - β))
+      (addOrderOf_two_pow (k := 1) (by rw [pow_one]; exact d₂') (by linear_combination d₄'))
+      (by push_cast; linear_combination hu)
+    norm_num at hj
+    interval_cases j
+    · exact turn γ δ (.inl ⟨rfl, rfl⟩) (.inl (by push_cast at hj'; linear_combination hj'))
+    · exact turn δ γ (.inr ⟨rfl, rfl⟩) (.inl (by push_cast at hj'; linear_combination hj'))
+    · exact turn γ δ (.inl ⟨rfl, rfl⟩) (.inr (by push_cast at hj'; linear_combination hj' + dh'))
+    · exact turn δ γ (.inr ⟨rfl, rfl⟩) (.inr (by push_cast at hj'; linear_combination hj' + dh'))
   have hδγ4 : 4 * (δ - γ) ≠ 0 := by
     intro e'
     have := (Ydk 4 0 rfl).2
@@ -581,44 +692,24 @@ theorem affineEquiv_of_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c : 
       constructor
       · intro m; linear_combination e₁.mp (by linear_combination m) - e₂
       · intro m; linear_combination e₁.mpr (by linear_combination m + e₂))
-  obtain ⟨w, z, hwz, hwd, hwu⟩ := exists_unit_lift (d := c - b) (d' := δ - γ) hn h8 huv
-    (by linear_combination hud) (fun k => by
-      have e₁ := (Ydk k 0 rfl).2
-      rw [zero_add] at e₁
-      constructor
-      · intro m; rw [m] at e₁; linear_combination -e₁
-      · intro m; rw [m, add_zero] at e₁; exact hinj e₁)
-  have hwb : 2 * (w * b) = 2 * (γ - β) := by
-    rcases hwu with rfl | rfl
-    · linear_combination hub
-    · linear_combination hub + b * oo
-  have hwo : w * h = h := by
-    refine (eq_zero_or_half hn (x := w * h) (by linear_combination w * oo)).resolve_left fun m => ?_
-    exact o0 (by linear_combination z * m - (h : ZMod n) * hwz)
-  have hwc : w * c = w * b + (δ - γ) := by linear_combination hwd
-  have winj : Function.Injective fun x : ZMod n => w * x := by
-    intro x y hxy
-    have hxy' : w * x = w * y := hxy
-    linear_combination z * hxy' - (x - y) * hwz
-  -- the affine map
-  have fin : ∀ t : ZMod n, (∀ a ∈ A, w * a + t ∈ B) → AffineEquiv A B := by
-    intro t ht
-    refine ⟨w, z, t, hwz, eq_of_subset_of_card_le (image_subset_iff.mpr ht) ?_⟩
-    rw [card_image_of_injective _ fun x y hxy => winj (add_right_cancel hxy), hA, hB]
-  rcases eq_zero_or_half hn (x := w * b - (γ - β)) (by linear_combination hwb) with m | m
-  · refine fin β fun a ha => ?_
-    simp only [hAdef, mem_insert, mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl | rfl
-    · simpa using mB.1
-    · rw [hwo, add_comm]; exact mB.2.1
-    · convert mB.2.2.1 using 1; linear_combination m
-    · convert mB.2.2.2 using 1; linear_combination hwc + m
-  · refine fin (β + h) fun a ha => ?_
-    simp only [hAdef, mem_insert, mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl | rfl
-    · simpa using mB.2.1
-    · convert mB.1 using 1; linear_combination hwo + oo
-    · convert mB.2.2.1 using 1; linear_combination m + oo
-    · convert mB.2.2.2 using 1; linear_combination hwc + m + oo
+  have steps : ∀ k : ℕ, (k : ZMod n) * (c - b) = 0 ↔ (k : ZMod n) * (δ - γ) = 0 := by
+    intro k
+    have e₁ := (Ydk k 0 rfl).2
+    rw [zero_add] at e₁
+    constructor
+    · intro m; rw [m] at e₁; linear_combination -e₁
+    · intro m; rw [m, add_zero] at e₁; exact hinj e₁
+  have hb : u * b = γ - β ∨ u * b = γ - β + h := by
+    rcases eq_zero_or_half hn (x := u * b - (γ - β)) (by linear_combination hub) with m | m
+    · exact .inl (by linear_combination m)
+    · exact .inr (by linear_combination m)
+  rcases eq_zero_or_half hn (x := u * (c - b) - (δ - γ)) (by linear_combination hud) with m | m
+  · exact .inl (fin huv (.inl ⟨rfl, rfl⟩) hb (by linear_combination m))
+  · have key : u * (c - b + h) = δ - γ := by linear_combination m + mul_half hn huv + oo
+    refine .inr (twin (fun k => (steps k).trans ?_) (fin huv (.inl ⟨rfl, rfl⟩) hb (by
+      linear_combination key)))
+    constructor
+    · intro e'; linear_combination v * e' + v * k * key - k * (c - b + h) * huv
+    · intro e'; linear_combination u * e' - k * key
 
 end OrbitCover

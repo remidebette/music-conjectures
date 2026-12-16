@@ -26,6 +26,14 @@ def TetradNerveConverse (n : ℕ) : Prop :=
 def Settled (A : Finset (ZMod n)) : Prop :=
   ∀ B : Finset (ZMod n), B.card = 4 → NerveIso A B → AffineEquiv A B
 
+/-- **Half twins**: up to affine maps, two chords `{0, h, b, c}` and `{0, h, b, c + h}`, where `h`
+is half the note clock and the intervals `c - b` and `c - b + h` close after the same numbers of
+steps. On 12 degrees `h` is the tritone: one note has moved by a tritone. -/
+def HalfTwins (A B : Finset (ZMod n)) : Prop :=
+  ∃ (h : ℕ) (b c : ZMod n), n = 2 * h ∧
+    (∀ k : ℕ, (k : ZMod n) * (c - b) = 0 ↔ (k : ZMod n) * (c - b + h) = 0) ∧
+    AffineEquiv A {0, (h : ZMod n), b, c} ∧ AffineEquiv B {0, (h : ZMod n), b, c + h}
+
 omit [NeZero n] in
 /-- A chord of four notes that no transposition leaves in place has no period. It is enough to
 look at the transpositions `t` with `4 * t = 0`. -/

@@ -192,19 +192,13 @@ theorem NerveIso.injective_blocks {A B : Finset (ZMod n)} (hAB : A.card = B.card
   exact fun x y hxy => card_image_iff.mp hc (mem_coe.mpr (mem_univ x))
     (mem_coe.mpr (mem_univ y)) hxy
 
-/-- To show that a chord `A` with no period is determined by its nerve, it is enough to compare it
-with the chords that contain `0`. -/
-theorem affineEquiv_of_forall_zero {A B : Finset (ZMod n)} (hAB : A.card = B.card)
+/-- A chord `B` with the same nerve as `A` can be moved so that one of its notes is `0`. -/
+theorem exists_zero_mem {A B : Finset (ZMod n)} (hAB : A.card = B.card)
     (hper : Function.Injective fun x : ZMod n => A.image (x - ·)) (h : NerveIso A B)
-    (H : ∀ C : Finset (ZMod n), (0 : ZMod n) ∈ C → C.card = A.card →
-      (Function.Injective fun x : ZMod n => C.image (x - ·)) → NerveIso C A → AffineEquiv C A) :
-    AffineEquiv A B := by
-  have hperB := h.injective_blocks hAB hper
-  rcases B.eq_empty_or_nonempty with rfl | ⟨b, hb⟩
-  · rw [card_empty, card_eq_zero] at hAB
-    subst hAB
-    exact AffineEquiv.refl _
-  -- move a note of `B` to `0`
+    (hB : B.Nonempty) :
+    ∃ C : Finset (ZMod n), AffineEquiv B C ∧ (0 : ZMod n) ∈ C ∧ C.card = A.card ∧
+      (Function.Injective fun x : ZMod n => C.image (x - ·)) ∧ NerveIso C A := by
+  obtain ⟨b, hb⟩ := hB
   have hBC : AffineEquiv B (B.image fun x => 1 * x + -b) := ⟨1, 1, -b, one_mul 1, rfl⟩
   have tinj : Function.Injective fun x : ZMod n => 1 * x + -b := by
     intro x y hxy
@@ -213,8 +207,22 @@ theorem affineEquiv_of_forall_zero {A B : Finset (ZMod n)} (hAB : A.card = B.car
   have hcard : (B.image fun x => 1 * x + -b).card = A.card := by
     rw [card_image_of_injective _ tinj, hAB]
   have hCA := hBC.symm.nerveIso.trans h.symm
-  exact (hBC.trans (H _ (mem_image.mpr ⟨b, hb, by ring⟩) hcard
-    (hCA.symm.injective_blocks hcard.symm hper) hCA)).symm
+  exact ⟨_, hBC, mem_image.mpr ⟨b, hb, by ring⟩, hcard,
+    hCA.symm.injective_blocks hcard.symm hper, hCA⟩
+
+/-- To show that a chord `A` with no period is determined by its nerve, it is enough to compare it
+with the chords that contain `0`. -/
+theorem affineEquiv_of_forall_zero {A B : Finset (ZMod n)} (hAB : A.card = B.card)
+    (hper : Function.Injective fun x : ZMod n => A.image (x - ·)) (h : NerveIso A B)
+    (H : ∀ C : Finset (ZMod n), (0 : ZMod n) ∈ C → C.card = A.card →
+      (Function.Injective fun x : ZMod n => C.image (x - ·)) → NerveIso C A → AffineEquiv C A) :
+    AffineEquiv A B := by
+  rcases B.eq_empty_or_nonempty with rfl | hB
+  · rw [card_empty, card_eq_zero] at hAB
+    subst hAB
+    exact AffineEquiv.refl _
+  obtain ⟨C, hBC, h0, hcard, hperC, hCA⟩ := exists_zero_mem hAB hper h hB
+  exact (hBC.trans (H C h0 hcard hperC hCA)).symm
 
 omit [NeZero n] in
 /-- The chord that a nerve isomorphism sends the chord `x` to is another one for another `x`. -/

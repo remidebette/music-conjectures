@@ -3,26 +3,33 @@ module
 public import MusicConjectures.Chords.TetradFamilies
 
 /-!
-# The nerve determines every four-note chord, when 8 does not divide the number of degrees
+# Which four-note chords have the same nerve
 
-**On every number `n` of degrees that is not a multiple of 8, two chords of four notes whose orbit
-covers have isomorphic nerves are affinely equivalent** (`tetradNerveConverse`). **On every multiple
-of 8 this fails** (`not_tetradNerveConverse`).
+**On every number of degrees, the orbit covers of two chords of four notes have isomorphic nerves
+exactly when the chords are affinely equivalent or half twins** (`nerveIso_tetrad_iff`): up to
+affine maps, `{0, h, b, c}` and `{0, h, b, c + h}`, where `h` is half the note clock and `c - b` and
+`c - b + h` close after the same numbers of steps (`HalfTwins`).
 
-The first half is in the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
-graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), who also
-describe the exceptions when 8 divides `n`. They go through the group of symmetries of the graph,
-and one of their cases rests on a classification of symmetric graphs. The proof here is another one:
+Half twins are affinely equivalent when 8 does not divide the number of degrees. So the nerve
+determines every chord of four notes up to an affine map exactly on the numbers of degrees that 8
+does not divide (`tetradNerveConverse_iff`).
 
-* the equalities between sums of three notes of a chord are those of one of 157 models
+This is the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar graphs", Ars
+Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), stated here without their
+assumption that the graph is connected, and with the exceptions described in another way. They go
+through the group of symmetries of the graph, and one of their cases rests on a classification of
+symmetric graphs. The proof here is another one:
+
+* the equalities between sums of three notes of a chord are those of one of 177 models
   (`TetradPatterns`);
-* for 129 of them the names of the notes cannot change from a chord to its neighbour, which settles
+* for 146 of them the names of the notes cannot change from a chord to its neighbour, which settles
   the chord (`TetradNames`);
-* the 28 others are chords with a period, with a half, three thirds or three quarters of the note
+* the 31 others are chords with a period, with a half, three thirds or three quarters of the note
   clock, and five small models (`TetradFamilies`).
 
 B. Wiedemann and M. E. Zieve ("Equivalence of sparse circulants: the bipartite Ádám problem",
-arXiv:0706.1567, Theorem 7.2, p. 16) prove the same when every prime factor of `n` is large enough.
+arXiv:0706.1567, Theorem 7.2, p. 16) prove that the nerve
+determines these chords when every prime factor of `n` is large enough.
 
 The counterexample on a multiple of 8 is the pair of chords `{0, 1, 2, 5}` and `{0, 1, 3, 4}` on 8
 degrees (`OrbitCover`), placed on `n = k * 8` degrees by multiplying the degrees by `k` (`spread`).
@@ -36,41 +43,51 @@ namespace OrbitCover
 
 variable {n : ℕ} [NeZero n]
 
-/-- A chord of four notes is settled, or it has one of the last eleven patterns and no period. -/
-theorem settled_or_last (h8 : ¬ 8 ∣ n) {A : Finset (ZMod n)} (hA : A.card = 4) :
-    Settled A ∨ (Function.Injective fun x : ZMod n => A.image (x - ·)) ∧
+/-- A chord of four notes is determined up to an affine map and to the move of one note by half the
+note clock, or it has one of the last eleven patterns and no period. -/
+theorem settled_or_last {A : Finset (ZMod n)} (hA : A.card = 4) :
+    (∀ B : Finset (ZMod n), B.card = 4 → NerveIso A B → AffineEquiv A B ∨ HalfTwins A B) ∨
+      (Function.Injective fun x : ZMod n => A.image (x - ·)) ∧
       ∃ s : Fin 4 → ZMod n, Function.Injective s ∧ univ.image s = A ∧
         ∃ W ∈ lastModels, SamePattern s W := by
   by_cases hper : Function.Injective fun x : ZMod n => A.image (x - ·)
   swap
-  · exact .inl (settled_of_period hA hper)
+  · exact .inl fun B hB hN => .inl (settled_of_period hA hper B hB hN)
   obtain ⟨s, hs, rfl⟩ : ∃ s : Fin 4 → ZMod n, Function.Injective s ∧ univ.image s = A := by
     let f := A.equivFinOfCardEq hA
     refine ⟨fun i => (f.symm i : ZMod n), fun i j h => f.symm.injective (Subtype.ext h), ?_⟩
     ext x
     simp only [mem_image, mem_univ, true_and]
     exact ⟨fun ⟨i, hi⟩ => hi ▸ (f.symm i).2, fun hx => ⟨f ⟨x, hx⟩, by simp⟩⟩
-  obtain ⟨W, hW, σ, hσ⟩ := exists_pattern h8 hs
+  obtain ⟨W, hW, σ, hσ⟩ := exists_pattern hs
   have hs' := hs.comp σ.injective
   have himg : univ.image (s ∘ σ) = univ.image s := by
     rw [← image_image, image_univ_of_surjective σ.surjective]
   rw [← himg] at hper ⊢
   simp only [patterns, List.mem_append] at hW
   rcases hW with ((((hW | hW) | hW) | hW) | hW) | hW
-  · exact .inl (settled_of_steady hs' hσ (steady_rigid W hW) hper)
-  · exact .inl (settled_of_halfModels h8 hs' hW hσ hper)
-  · exact .inl (settled_of_periodModels hs' hW hσ)
+  · exact .inl fun B hB hN => .inl (settled_of_steady hs' hσ (steady_rigid W hW) hper B hB hN)
+  · exact .inl fun B hB hN => affineEquiv_or_halfTwins_of_halfModels hs' hW hσ hper hB hN
+  · exact .inl fun B hB hN => .inl (settled_of_periodModels hs' hW hσ B hB hN)
   all_goals exact .inr ⟨hper, _, hs', rfl, W, by simp [lastModels, hW], hσ⟩
+
+/-- **Which chords of four notes have the same nerve**, on every number of degrees: the affine
+images of one another, and the half twins, `{0, h, b, c}` and `{0, h, b, c + h}` with `h` half the
+note clock. This is the theorem of Koike and Kovács (Theorem 1.1, p. 2), in another form and for
+all chords of four notes, connected or not. -/
+theorem nerveIso_tetrad_iff {A B : Finset (ZMod n)} (hA : A.card = 4) (hB : B.card = 4) :
+    NerveIso A B ↔ AffineEquiv A B ∨ HalfTwins A B := by
+  refine ⟨fun hN => ?_, fun h => h.elim AffineEquiv.nerveIso HalfTwins.nerveIso⟩
+  rcases settled_or_last hA with h | ⟨hper, t, ht, rfl, W', hW', h'⟩
+  · exact h B hB hN
+  rcases settled_or_last hB with h | ⟨-, s, hs, rfl, W, hW, h⟩
+  · exact (h _ hA hN.symm).imp AffineEquiv.symm HalfTwins.symm
+  · exact .inl (affineEquiv_of_lastModels hs ht hW hW' h h' hper hN)
 
 /-- **The nerve of the orbit cover determines every chord of four notes** up to an affine map, on
 every number of degrees that 8 does not divide. -/
-theorem tetradNerveConverse (h8 : ¬ 8 ∣ n) : TetradNerveConverse n := by
-  intro A B hA hB hN
-  rcases settled_or_last h8 hA with h | ⟨hper, t, ht, rfl, W', hW', h'⟩
-  · exact h B hB hN
-  rcases settled_or_last h8 hB with h | ⟨-, s, hs, rfl, W, hW, h⟩
-  · exact (h _ hA hN.symm).symm
-  · exact affineEquiv_of_lastModels hs ht hW hW' h h' hper hN
+theorem tetradNerveConverse (h8 : ¬ 8 ∣ n) : TetradNerveConverse n := fun _ _ hA hB hN =>
+  ((nerveIso_tetrad_iff hA hB).mp hN).elim id (HalfTwins.affineEquiv h8)
 
 /-! ### A smaller note clock inside a larger one -/
 

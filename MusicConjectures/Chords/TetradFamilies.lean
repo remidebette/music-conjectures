@@ -9,12 +9,12 @@ public import Mathlib.Tactic.NormNum.Prime
 # The four-note chords whose names can change
 
 `TetradNames` settles the chords in which the names of the notes cannot change from one chord of the
-cover to the next: 129 of the 157 patterns. This file settles the others.
+cover to the next: 146 of the 177 patterns. This file settles the others.
 
 * A chord with a period (3 patterns) is settled by `TetradPeriodic`.
-* With two notes half the note clock apart (14 patterns), only these two can exchange their names
+* With two notes half the note clock apart (17 patterns), only these two can exchange their names
   (`steady_half`). So a nerve isomorphism keeps the pairs of degrees half the note clock apart, and
-  `TetradHalf` applies (`settled_of_halfModels`).
+  `TetradHalf` applies (`affineEquiv_or_halfTwins_of_halfModels`).
 * For the other 11 patterns, two chords with isomorphic nerves have the same numbers of walks, which
   leaves three cases (`last_check`). Either both have the three thirds of the note clock, or both
   have three of its four quarters: the fourth note keeps its name, and the steps along it give the
@@ -82,10 +82,13 @@ set_option maxRecDepth 100000 in
 /-- Two notes half the note clock apart can only exchange their names. -/
 theorem steady_half : ∀ W ∈ halfModels, steady W ![0, 0, 1, 1] = true := by decide +kernel
 
-theorem settled_of_halfModels (h8 : ¬ 8 ∣ n) {s : Fin 4 → ZMod n} (hs : Function.Injective s)
+/-- A chord with two notes half the note clock apart is determined up to an affine map and to the
+move of one note by half the note clock. -/
+theorem affineEquiv_or_halfTwins_of_halfModels {s : Fin 4 → ZMod n} (hs : Function.Injective s)
     {W : ℕ × (Fin 4 → ℕ)} (hW : W ∈ halfModels) (h : SamePattern s W)
-    (hper : Function.Injective fun x : ZMod n => (univ.image s).image (x - ·)) :
-    Settled (univ.image s) := by
+    (hper : Function.Injective fun x : ZMod n => (univ.image s).image (x - ·))
+    {B : Finset (ZMod n)} (hB : B.card = 4) (hN : NerveIso (univ.image s) B) :
+    AffineEquiv (univ.image s) B ∨ HalfTwins (univ.image s) B := by
   have hcard := card_image_four hs
   have r : (2 * W.2 0 + W.2 2) % W.1 = (2 * W.2 1 + W.2 2) % W.1 := by
     clear h; revert W; decide
@@ -99,8 +102,10 @@ theorem settled_of_halfModels (h8 : ¬ 8 ∣ n) {s : Fin 4 → ZMod n} (hs : Fun
   have half : ∀ x : ZMod n, 2 * x = 0 → x ≠ 0 → x = m := fun x hx hx0 =>
     (eq_zero_or_half hm (by linear_combination hx)).resolve_left hx0
   have oo := half_add_half hm
-  intro B hB hN
-  refine affineEquiv_of_forall_zero (hcard.trans hB.symm) hper hN fun C h0 hCA hperC ⟨e, he⟩ => ?_
+  obtain ⟨C, hBC, h0, hCA, hperC, e, he⟩ :=
+    exists_zero_mem (hcard.trans hB.symm) hper hN (card_pos.mp (by omega))
+  suffices AffineEquiv C (univ.image s) ∨ HalfTwins C (univ.image s) from
+    this.imp (fun h => (hBC.trans h).symm) fun h => (h.of_affineEquiv hBC).symm
   choose Y hY using blocks_of_nerveIso hCA e he
   have hinj := rename_injective hperC hY
   -- two notes of `C` with the names `0` and `1` in the chord `z`
@@ -160,8 +165,8 @@ theorem settled_of_halfModels (h8 : ¬ 8 ∣ n) {s : Fin 4 → ZMod n} (hs : Fun
     simp only [Function.comp]; ring
   have hCC' : AffineEquiv C {0, (m : ZMod n), b - p, c - p} :=
     ⟨1, 1, -p, one_mul 1, by rw [← hC']; exact image_congr fun x _ => by ring⟩
-  refine hCC'.trans (affineEquiv_of_half hm h8 ?_ ?_ hcard hper (Y := fun x => Y (x + p)) ?_
-    fun x => (pair x).choose_spec.choose_spec.2.2.2)
+  refine (affineEquiv_or_halfTwins hm ?_ ?_ hcard hper (Y := fun x => Y (x + p)) ?_
+    fun x => (pair x).choose_spec.choose_spec.2.2.2).imp hCC'.trans (·.of_affineEquiv hCC')
   · rw [← hC', card_image_of_injective _ (sub_left_injective), hC4]
   · rw [← hC']; intro x y hxy
     simp only [blk] at hxy
