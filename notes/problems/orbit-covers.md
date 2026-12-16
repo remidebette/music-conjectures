@@ -169,25 +169,48 @@ No geometric treatment of the triads not in general position was found.
 
 ## Four-note chords
 
-`MusicConjectures/Chords/NerveInvariants.lean`, `TetradTwelve.lean`. For four notes the converse
-fails exactly when 8 divides the number of degrees (H. Koike and I. Kovács, "Isomorphic
-tetravalent cyclic Haar graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208,
-Theorem 1.1, p. 2, for connected graphs). **Proved here on 12 degrees**
-(`tetradNerveConverse_twelve`), by invariants and a finite check, not by their route through
-automorphism groups.
+For four notes the converse fails exactly when 8 divides the number of degrees (H. Koike and
+I. Kovács, "Isomorphic tetravalent cyclic Haar graphs", Ars Math. Contemp. 7 (2014), 215–235,
+arXiv:1212.3208, Theorem 1.1, p. 2, for connected graphs). **Proved here, for every number of
+degrees** (`TetradNerve.lean`, `tetradNerveConverse_iff`), not by their route through automorphism
+groups, where one case rests on a classification of symmetric graphs (§4). The proof goes through
+the equalities between sums of three notes:
 
-What a nerve isomorphism of two chords of the same size keeps, for chords of any size on any
-number of degrees (`NerveInvariants.lean`): it carries the blocks `x - A` of one cover onto the
-blocks of the other (`NerveIso.blocks_image`), so the number of blocks, every count of tuples of
-blocks sharing degrees in a given pattern (`NerveIso.tupleCount_share_eq`) and, for a chord with
-no period, the number of chords reached in `r` steps between chords sharing a number of degrees
-in a given set (`reach`, `NerveIso.card_reach_eq`) are the same.
+- An equality between two sums of three notes is a linear relation between the three intervals of
+  the chord, and there are 73 of them up to sign. `TetradPatterns.lean` searches all the ways they
+  can hold together (`exists_pattern`). When 8 does not divide the number of degrees, the chord has
+  the equalities of one of 157 models, from `{0, 1, 2, 3}` on 5 degrees to `{0, 1, 4, 12}` on 32.
+  The kernel runs the search in about a minute and a half.
+- A nerve isomorphism renames the notes of each chord of the cover. From a chord to its neighbours,
+  the renamings keep the numbers of walks of one and two steps between two notes, and fit together
+  on the rings of six (`TetradNames.lean`, `steady`). Both conditions depend on the equalities only,
+  so they are tried on the model. In 129 models only the identity is left, and an affine map sends
+  one chord onto the other (`settled_of_steady`).
+- The 28 models left are in `TetradFamilies.lean`. In 14 of them two notes are half the note clock
+  apart and only these two can exchange their names. In 3 the chord has a period. In 6 it has the
+  three thirds of the note clock, or three of its quarters, and the fourth note keeps its name, so
+  the steps along that note give the affine map. The last 5 are small models such as `{0, 1, 2, 4}`
+  on 7 degrees: two chords with the same one are multiples of two intervals of the same order.
+- On `n = 8k` degrees, `{0, k, 2k, 5k}` and `{0, k, 3k, 4k}` have isomorphic nerves and are not
+  affinely equivalent (`not_tetradNerveConverse`).
 
-On 12 degrees there are 21 affine classes of four-note chords (`tetradReps`, `tetrad_cover`), 18
-with no period. Five numbers of reached chords tell the 18 apart: two steps sharing 2, two steps
-sharing 0, two steps sharing 3, two steps sharing 0 or 2, three steps sharing 0. The three
-classes with a period are told apart by the number of blocks and the triples of blocks sharing
-two degrees two by two (`tetradFeat`, `tetradFeat_nodup`).
+Where 8 comes in: an interval of order eight is the only way for the search to leave a chord without
+a model; and with two notes half the note clock apart, in `{0, h, b, c}`, the nerve gives the images
+of `b` and `c` only up to adding `h`. The walks on `b` and `c` close after as many steps as the order
+of `c - b`, which settles the choice unless 8 divides `n` (`TetradHalf.lean`, `exists_unit_lift`).
+
+Chords that repeat when shifted are settled on every number of degrees, also the multiples of 8
+(`TetradPeriodic.lean`, `settled_of_period`). Up to a transposition such a chord is `{0, h, b, b + h}`,
+with `h` half the note clock. The nerve keeps the number of degrees that can be reached from 0, and
+this number gives `b` up to a unit and up to `h`.
+
+B. Wiedemann and M. E. Zieve ("Equivalence of sparse circulants: the bipartite Ádám problem",
+arXiv:0706.1567, Theorem 7.2, p. 16) prove the theorem for four notes when every prime factor of the
+number of degrees is large enough, through vanishing sums of roots of unity. No other proof for four
+notes was found (searched in December 2026).
+
+On 12 degrees there are exactly 21 affine classes of four-note chords (`TetradTwelve.lean`,
+`tetradReps`, `tetrad_cover`, `tetradReps_pairwise`), 18 with no period.
 
 Computed, not proved (Python, not committed):
 
@@ -196,15 +219,15 @@ Computed, not proved (Python, not committed):
 - On 12 degrees, counts of shared degrees on up to five blocks at a time leave one pair of classes
   together, `{0, 1, 4, 7}` and `{0, 1, 3, 9}`. In the first cover the blocks sharing no degree with
   a given one are a whole tone away and close into two rings of six; in the second they are a
-  fourth away and form one ring of twelve. That is why the proof counts reached chords.
+  fourth away and form one ring of twelve. This is the same phenomenon as on 44 degrees above.
 - The route of the triad theorem (the lattice wound onto the note clock) does not carry over
   cheaply: the lattice is of rank 3, every four-note chord on 12 degrees has a vanishing vector
   of squared length at most 8 where the directions have squared length 2, and the degenerate
   families are many.
-- For five notes on 12 degrees the same numbers of reached chords leave two pairs of classes
-  together among the 25 with no period; more invariants are needed there.
+- For five notes on 12 degrees the numbers of chords reached in two or three steps leave two pairs of
+  classes together among the 25 with no period; more invariants are needed there.
 
-### Towards every number of degrees
+### Chords of any size
 
 The proof of Koike and Kovács rests on classifications of symmetric graphs (edge-transitive
 bicirculants, arc-transitive dihedrants of valency 4) that no Lean library holds. Another route,
@@ -237,97 +260,6 @@ group of order `2p` differ by an automorphism of the group, and PaperLib has it 
 `DihedralGroup.isDCIGroup_of_prime`. On the reflections such an automorphism is an affine map.
 PaperLib also has Babai's criterion for any finite group
 (`Group.isDCIGroup_iff_forall_conj_leftMulSubgroup`) and Schur rings (`Algebra/SchurRing`).
-
-**Proved here: the theorem for all chords of four notes on every number of degrees that no prime up
-to 23 divides** (`TetradUniform.lean`, `tetradNerveConverse_of_primes`). Walks of one and two steps
-and rings of six only depend on which sums of three notes are equal. When the numbers from 1 to 27
-are invertible, these equalities are those of one of 26 chords of integers (`exists_sameSums`), and
-each of the 26 passes the third or the fourth test (`models_check`).
-
-Computed, not proved (Python, not committed): for 5 to 44 degrees, the multiples of 8 left out, the
-first and third cases together cover 1796 of the 2056 affine classes of four-note chords. The
-chords left have a period, or a symmetry that leaves a note in place, or numbers of walks that
-behave as if they had one (often with two notes half the note clock apart).
-
-With the fourth case, walks of two steps leave no chord on the primes from 29 to 53. On numbers of
-degrees with a small prime factor some chords are left whatever the length of the walks (6 steps at
-most were tried): on 50 degrees 19 classes of 254, on 35 degrees 4 of 76. Many have two notes half
-the note clock apart, or a third of it.
-
-**Proved here: 22 degrees** (`TetradClasses.lean`, `tetradNerveConverse_twentyTwo`), by a check written
-for any number of degrees (`tetradNerveConverse_of_classes`): a chord is brought to `{0, g, b, c}`
-with `g` in a short list, the numbers of walks settle most of them, and the few classes left are
-compared two by two.
-
-**Proved here: chords with two notes half the note clock apart** (`TetradHalf.lean`,
-`affineEquiv_of_nerveIso_tetrad_half`), on `n = 2h` degrees with 8 not dividing `n`, for a chord
-`{0, h, b, c}` in which `h` is the only interval that occurs twice and `4 (c - b)` is not 0. A nerve
-isomorphism then keeps the pairs `x`, `x + h`, of degrees and of chords, so only the notes `0` and
-`h` can exchange their names. This gives the images of `b` and `c` up to adding `h`. Adding `h` to
-the chord moves both at once and adding `h` to the multiplier can move `c - b`, so at most one
-choice remains, between `c - b` and `c - b + h`. The walks that only use the notes `b` and `c` close
-after as many steps as the order of `c - b`, and these two orders differ when the choice matters,
-unless 8 divides `n` (`exists_unit_lift`). This is where the exception in the theorem of Koike and
-Kovács comes from, for these chords.
-
-Computed (Python, not committed): for even `n` from 6 to 72 the class of the triad `{0, b, c}` modulo
-`h`, with its note `0` marked, and the order of `c - b` determine the chord exactly when 8 does not
-divide `n`. This covers the half chords left out above too, where a nerve isomorphism is not yet
-known to keep the pairs. On the composite `n` up to 45 not divisible by 8, the criteria with walks of
-6 steps at most leave 212 classes with no period out of 1901. This theorem settles 66 of them.
-`affineEquiv_of_nerveIso_tetrad_half_walks` asks less: the numbers of walks must tell `h` from the
-other intervals. It settles 24 more (walks of 8 steps at most). Of the 122 left, 22 have two notes
-half the note clock apart, 66 have two notes a third of it apart and 34 are others. Of the 22, 6
-have `4 (c - b) = 0`, and in the 16 others walks of 8 steps do not tell `h` from another interval.
-
-**Proved here: chords that contain all three thirds of the note clock** (`TetradThird.lean`,
-`settled_triangle`): on `n = 3t` degrees, for every `n`, the nerve determines `{0, t, 2t, c}`. Three
-chords of its cover have three degrees in common, and in a chord with no period this only happens
-with thirds (`three_shifts`), so a nerve isomorphism keeps them. The note `c` then keeps its name
-everywhere. This settles 21 of the 66 classes with two notes a third of the note clock apart, and
-leaves 101 classes on the composite `n` up to 45. In 42 of the other 45, walks of 8 steps at most
-tell the third from the other intervals (computed, not proved).
-
-**Proved here: chords with one pair of notes a third of the note clock apart**
-(`TetradThirdPair.lean`, `affineEquiv_of_nerveIso_thirdPair`): on `n = 3t` degrees, for every `n`, the
-nerve determines `{0, t, b, c}` when the chord has no period, the numbers of walks tell `t` and `-t`
-from the other intervals, at most two pairs of notes are `t` apart, and neither `2 (c - b)` nor
-`3 (c - b)` is 0. A nerve isomorphism sends thirds to thirds and keeps or reverses their direction,
-in the same way in all the chords that can be reached. So the renaming of the notes is constant.
-Folding the note clock in three and counting the steps of `c - b` is not enough here: up to three
-classes have the same fold and the same count.
-
-**Proved here: from a small note clock to its multiples** (`TetradSubgroup.lean`, `settled_spread`):
-if the nerve determines a chord of four notes `A` on `m` degrees, with 0 and 1 in `A`, it determines
-the chord `k A` on `k m` degrees. A nerve isomorphism restricts to the degrees that can be reached
-from 0, and a unit of `m` degrees is the remainder of a unit of `k m` degrees. For example
-`{0, 5, 10, 15}` on 25 degrees follows from `{0, 1, 2, 3}` on 5.
-
-**Proved here: 9, 25 and 27 degrees** (`TetradComposite.lean`, `tetradNerveConverse_nine`,
-`tetradNerveConverse_twentyFive`, `tetradNerveConverse_twentySeven`): on these note clocks the nerve
-determines every chord of four notes.
-
-**Proved here: chords that repeat when shifted** (`TetradPeriodic.lean`, `settled_of_period`): on
-every number of degrees, also the multiples of 8, the nerve determines a chord of four notes that a
-transposition other than 0 leaves in place. Up to a transposition it is `{0, h, b, b + h}`, with `h`
-half the note clock. The nerve keeps the number of degrees that can be reached from 0, and this
-number gives `b` up to a unit and up to `h`.
-
-**Proved here: 6, 18 and 26 degrees** (`TetradEven.lean`, `tetradNerveConverse_six`,
-`tetradNerveConverse_eighteen`, `tetradNerveConverse_twentySix`).
-
-Computed (Python, not committed), counting each class under every theorem above: on the composite
-`n` from 6 to 45 not divisible by 8, 35 of the 1901 classes are left. On 33, 34, 38 and 39 degrees
-none is left, but the theorem for these whole note clocks is not assembled in Lean yet.
-
-Computed (Python, not committed): the symmetries of the cover that fix a chord exchange its notes.
-In the 35 classes left, all four notes are exchanged in 14, three in 9, two pairs in 4, one pair in
-5 and none in 3. These are the cases of the proof of Koike and Kovács (§4, pp. 15–19).
-
-Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
-with a prime factor up to 23 that are not themselves prime (6, 9, 12, 18, 22, 25, 26 and 27 are
-done). There the relations between the notes are no longer those of a chord of integers, because an
-interval can vanish when it is multiplied by a small number.
 
 ## The category of chords
 
@@ -368,6 +300,91 @@ key stays cadential), and a reading on the degrees that the kernel can compute
 (`isCadential_image_iff`). A major key has 5 minimal cadential sets of triads in thirds and 3 of
 chords in fourths, on 12, 19, 24 and 31 notes alike. Not done: why the counts agree (the proof is
 one computation per note clock), and P's remark that cover morphisms do not carry cadential sets.
+
+With the 12 harmonic minor keys added to the 12 major ones (`SettlingKeys.lean`): 7 minimal sets of
+triads settle a major key and 14 a harmonic minor one; 13 and 9 with seventh chords. The diminished
+triad and the seventh chord on the fifth degree settle a major key alone among the major keys, and no
+longer do among the 24. A key whose chords all belong to another key is never settled
+(`not_settles_of_subset`).
+
+## Scales, modes, chords, altered notes and functions in one category
+
+P, §5 (pp. 33-69), stacks these layers by the Grothendieck construction. `HarmonicVocabulary.lean` has
+the whole stack for scales of `d` degrees on `N` notes, built on Mathlib's construction. Four points
+of the source had to be repaired:
+
+- **The maps between scales lose the degrees** (p. 33, formula 12 p. 19). Three sharp alterations in a
+  row bring C major back to the same notes with C moved to D, D to E, and so on
+  (`AlteredScales.sharp_three_cMajor`): the map is the identity, the shift of the modes is not.
+  Repaired by keeping the degrees; an alteration then extends in exactly one way to every key and
+  every mode (`existsUnique_alteration`).
+- **The families of alterations carried to another scale** (Definition 5.4 p. 54, formula 21 p. 57)
+  contain the identity only when the change of scale was in the family (`id_mem_transport_iff`).
+  Repaired by not asking for the identity.
+- **The functions of new altered chords** (p. 68) depend on whether one changes scale in one step or
+  in two (`extendPrinted_comp_ne`). Repaired by keeping the function of each chord apart from those
+  of its alterations (`Functions`).
+- **The bijection between the chords of two covers** (formula 25, p. 64) fails for the chord of all
+  seven degrees, whose cover is a single chord (`card_orbitCover_full_seven`). Repaired by naming a
+  chord by its degree (`degreeFunctor`).
+
+`secondary_dominant` is his Example 5.4 (p. 56): raising F in C major turns D minor into D major, a
+chord of G major.
+
+The minimal cadential sets are a functor on the keys and the transpositions (§5.3.4,
+`CadentialFunctor.lean`), and the maps between chord types do not carry them (his Example 5.3, p. 52,
+`quartal_not_cadential`). The stack restricts to a choice of modes, such as major and minor
+(§5.3.3.1, `selectedFunctor` in `ModalSystems.lean`).
+
+## Harmonic practices
+
+P, §6 (pp. 69-106), adds the chords in use, their functions and a grammar, for any scale and any chord
+type. `HarmonicPractice.lean` and `PracticeMorphism.lean` check these steps:
+
+- **The vocabulary is a disjoint union over the keys** (formula 29, p. 71), so no chord belongs to two
+  keys and there is no pivot chord (`sigma_pivot`). Formula 36 (p. 81) needs them. Repaired by
+  comparing chords as sets of notes.
+- **A chord read as a new tonic is said to fix the new key** (p. 87). It does exactly when no
+  transposition fixes the tonic chord (`existsUnique_key_iff`). It holds for the triads of the major
+  scale, and fails for the mode on the third degree of harmonic minor, whose augmented tonic triad
+  fits three keys (`three_keys_augmented`).
+- **Functions are given to pairs of an alteration and a degree** (formula 32, p. 76), then read on the
+  chords (p. 86). Two pairs can give one chord (`fifth_chord_two_alterations`), so the functions have
+  to agree on them.
+- **Combining two changes of system** (Definitions 6.7 and 6.8, pp. 94-97): the source does not say how
+  the rotations combine. Adding them fails (`not_modeMap_add`); `modeMap_comp` gives the rotation that
+  works. With it, the scale types with a chord type and a choice of modes form a category
+  (`ModalSystems.lean`).
+- **Progressions carry over.** A morphism of practices sends every progression of the first to a
+  progression of the second (`Practice.Morphism.generates`), for phrases, regions, functions and
+  chords. Secondary chords are outside it, and the example of the source shows why
+  (`secondary_not_carried`).
+- **Secondary chords and modulations carry over under one more condition** (`PracticeModulation.lean`,
+  `KeyedPractice.Morphism.generates`): when a chord of a key is the tonic chord of another key, its
+  image is the tonic chord of the image of that key. Transposing satisfies it (`transposeMorphism`).
+  The definition of morphisms in the source does not ask for it.
+
+- **Harmonic practices form a category, and the progressions they allow are a functor on it**
+  (`PracticeCategory.lean`, `progressions`).
+- **Altered chords in the grammar** (`AlteredPractice.lean`): `System.practice` builds the practice from
+  the modes, the chord type, the alterations and the functions, with chords as sets of notes. It is
+  the same in every key (`System.sameInEveryKey`). For the major and minor modes with the alterations
+  of his Example 6.1 (p. 72), it allows A, D, G, C in C major, all four major
+  (`secondary_dominant_allowed`).
+
+- **From a map of the degrees to a morphism of practices** (`SystemMorphism.lean`): a map of the modes,
+  tonics, altered degrees and functions that passes finite checks on one key gives his morphism of
+  practices (`System.Hom.inside`), and the one that also carries secondary chords, modulations and
+  pieces when it respects the tonic chords (`System.Hom.toMorphism`).
+- **His Example 6.9** (pp. 101-106), from major and minor to two modes of melodic minor: all his
+  checks hold (`melodicHom`), and the condition on tonic chords fails
+  (`not_homeCompatible_melodicHom`).
+- **His Example 6.6** (pp. 90-92): the progression of his Figure 19 is allowed
+  (`variations_allowed`), without the tenths he adds to two chords.
+
+A phrase may split into phrases, and a piece is one or more phrases in a row, each in its own key
+(p. 83, `KeyedPractice.pieces`); morphisms carry pieces too. The expansions of a region (formula 42,
+p. 85) are repaired in `FunctionalExpansion.lean`.
 
 ## The neutral scale between major and minor
 
@@ -416,7 +433,7 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
   does). The same paper has counterexamples for every larger size, and proves sizes 4 and 5 when
   all prime factors of `n` are large (§7, Theorem 7.2).
   So the converse holds for triads on every number of degrees. For four notes it fails exactly when
-  8 divides the number of degrees: H. Koike and I. Kovács, "Isomorphic tetravalent cyclic Haar
+  8 divides the number of degrees (proved here, `tetradNerveConverse_iff`): H. Koike and I. Kovács, "Isomorphic tetravalent cyclic Haar
   graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1 and the Remark
   after it (p. 2 of the arXiv version; for connected graphs, and for graph isomorphisms that may
   exchange the two sides, which changes nothing here since `-S` is an affine image of `S`). Our searches agree: no failure for triads on 3 to 12, 16, 19 and 24 degrees,

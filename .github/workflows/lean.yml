@@ -119,14 +119,17 @@ jobs:
       # (1 to 2 min alone, about 1.3 GB at most here) and twice the runner lost contact. Each is
       # built once,
       # under `time` for its memory and duration (the first one also pays about 2 min of Lake
-      # checking that the restored packages are up to date).
+      # checking that the restored packages are up to date). The four-note checks (Tetrad*, 1 to
+      # 2.5 min each on a desktop) were added after the runner lost contact while such checks were
+      # built with the rest of the library.
       - name: Build the heaviest checks one at a time
         if: steps.changes.outputs.lean == 'true'
         run: |
           set -o pipefail
           for m in KnownResults.Combinatorics.Graph.PLRHamiltonianCycles MusicConjectures.Grammar.Rohrmeier2011To2020 \
               MusicConjectures.Paths.BackbiteStuck MusicConjectures.Paths.BackbiteTriads MusicConjectures.Paths.BackbiteNotes \
-              MusicConjectures.Paths.FairTriads MusicConjectures.Regions.TwelveNotes; do
+              MusicConjectures.Paths.FairTriads MusicConjectures.Regions.TwelveNotes \
+              MusicConjectures.Chords.TetradTwelve MusicConjectures.Chords.TetradPatterns MusicConjectures.Chords.TetradNames; do
             echo "== $m"
             /usr/bin/time -f "$m: %e s, %M kB at most" lake build $m
           done
