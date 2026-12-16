@@ -10,6 +10,8 @@ public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocksSquareTwoPri
 public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
 public import KnownResultsPaperLib.Computability.FiniteLanguage
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrime
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrimitive
+public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
 public import KnownResultsPaperLib.Combinatorics.Additive.DifferenceSet
