@@ -19,6 +19,10 @@ public import KnownResultsPaperLib.Algebra.SchurRing.CyclicCoprime
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicDense
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicDenseOrbit
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicFree
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPeriodic
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicEight
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicNonDense
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicClassification
 public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector

@@ -25,6 +25,9 @@ elements that keep it when they multiply it.
 | Dense rings, `x` and `y` of coprime orders: an automorphism that keeps the basic set of `x * y` keeps that of `x`; being a union of cosets of the group of order `q` passes from `x * y` to `x`, and back when `q ^ 2` divides the order of `x` and `q` is prime to the number of units modulo that of `y` | `KnownResultsPaperLib/Algebra/SchurRing/CyclicCoprime.lean` |
 | **Dense rings, any order**: the orbit ring of a group of automorphisms, or a wedge product | `KnownResultsPaperLib/Algebra/SchurRing/CyclicDenseOrbit.lean`, `isOrbit_or_isWedgeProduct_of_isDense`; with `CyclicFree.lean`, `CyclicCharacter.lean` and `CyclicWedge.lean` |
 | A ring that is trivial on a subgroup `H ≠ 1` of composite order is trivial, a tensor product or a wedge product | `KnownResultsPaperLib/Algebra/SchurRing/CyclicTrivialSplit.lean`, `IsTrivialOn.isTrivial_or_isTensorProduct_or_isWedgeProduct`; with `CyclicTrivialSubgroup.lean` |
+| Rings with an A-subgroup of order 2, when the squares of a basic set of elements of order 8 times an odd number are periodic and the set is not: an A-subgroup of odd order contains the eighth powers | `KnownResultsPaperLib/Algebra/SchurRing/CyclicEight.lean`, `exists_odd_of_eight`; with `CyclicPeriodic.lean` |
+| Rings that are not dense, when every A-subgroup other than `1` contains one of prime order: wedge products | `KnownResultsPaperLib/Algebra/SchurRing/CyclicNonDense.lean`, `isWedgeProduct_of_not_isDense` |
+| **The classification**: every Schur ring over a finite cyclic group, in characteristic 0, is trivial, an orbit ring, a tensor product or a wedge product | `KnownResultsPaperLib/Algebra/SchurRing/CyclicClassification.lean`, `isTraditional_of_isCyclic` |
 
 ## Checked by computer
 
@@ -69,7 +72,7 @@ A-subgroup.
 
 ## The general route
 
-Leung and Man's proof covers every order, so it is the one to follow for the rest.
+Leung and Man's proof covers every order, so it is the one the Lean follows.
 
 - **Dense rings** ("On Schur rings over cyclic groups, II", J. Algebra 183 (1996) 273–285). Each
   basic set is an orbit (Proposition 2.2). The sum of the `n`-th roots of unity over an orbit is zero
@@ -81,5 +84,5 @@ Leung and Man's proof covers every order, so it is the one to follow for the res
 
 ## Left
 
-- The second part of the general route in Lean: rings for which some subgroup is not a union of basic
-  sets.
+Nothing for the classification itself. Possible next steps: the symmetric graphs on a circle
+(arc-transitive circulants), and Schur rings over dihedral groups.

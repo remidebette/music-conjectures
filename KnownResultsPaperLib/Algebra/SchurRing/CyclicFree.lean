@@ -199,6 +199,44 @@ theorem mul_mem_basicSet_of_pow_eq (A : SchurRing F G) {q : ℕ} (hq : q.Prime) 
   obtain ⟨e, he⟩ := h5
   rwa [he, pow_mul, hzq, one_pow, one_mul] at hmem
 
+/-- If the basic set of `u` has an element `y` with `y ^ p = z * u ^ p`, where `z ^ p = 1` and
+`z ≠ 1`, and `p ^ 3` divides the order of `u` (16 for `p = 2`), this basic set is periodic at `p`. -/
+theorem isPeriodicAt_of_pow_eq {A : SchurRing F G} {p : ℕ} (hp : p.Prime) {u y z : G}
+    (hy : y ∈ A.basicSet u) (hyz : y ^ p = z * u ^ p) (hz : z ^ p = 1) (hz1 : z ≠ 1)
+    (h3 : p * (p * p) ∣ orderOf u) (h16 : p = 2 → 16 ∣ orderOf u) : A.IsPeriodicAt p u := by
+  have hyu : (y * u⁻¹) ^ p = z := by rw [mul_pow, inv_pow, hyz, mul_inv_cancel_right]
+  have hzo : orderOf z = p := orderOf_eq_prime hz hz1 (hp := ⟨hp⟩)
+  have hoy : orderOf u = orderOf y := by
+    have hv : y * u⁻¹ ∈ Subgroup.zpowers (u ^ p) := by
+      rw [IsCyclic.mem_zpowers_iff_orderOf_dvd,
+        orderOf_pow_of_dvd hp.ne_zero ((dvd_mul_right _ _).trans h3)]
+      exact (orderOf_dvd_of_pow_eq_one (by rw [pow_mul, hyu, hz])).trans
+        (Nat.dvd_div_of_mul_dvd h3)
+    have hzy : z ∈ Subgroup.zpowers y := by
+      have h5 : z ∈ Subgroup.zpowers (u ^ (p * p)) := by
+        rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, hzo, orderOf_pow_of_dvd
+          (mul_ne_zero hp.ne_zero hp.ne_zero) ((dvd_mul_left _ _).trans h3)]
+        exact Nat.dvd_div_of_mul_dvd (by rwa [mul_comm])
+      have h6 : u ^ (p * p) = y ^ (p * p) := by
+        rw [pow_mul, pow_mul, hyz, mul_pow, hz, one_mul]
+      rw [h6] at h5
+      exact Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers y) _) h5
+    have hupy : u ^ p ∈ Subgroup.zpowers y := by
+      have h5 := Subgroup.pow_mem _ (Subgroup.mem_zpowers y) p
+      rw [hyz] at h5
+      exact (Subgroup.mul_mem_cancel_left _ hzy).mp h5
+    refine Nat.dvd_antisymm ?_ ?_ <;> rw [← IsCyclic.mem_zpowers_iff_orderOf_dvd]
+    · have h5 := Subgroup.zpowers_le.mpr hupy hv
+      rw [← Subgroup.inv_mem_iff]
+      exact (Subgroup.mul_mem_cancel_left _ (Subgroup.mem_zpowers y)).mp h5
+    · have h5 := Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers u) p) hv
+      exact (Subgroup.mul_mem_cancel_right _
+        (Subgroup.inv_mem _ (Subgroup.mem_zpowers u))).mp h5
+  obtain ⟨σ, hσu, hσ⟩ := A.exists_mulAut_of_mem_basicSet hy hoy
+  have h5 := A.mul_mem_basicSet_of_pow_eq hp hσ (v := y * u⁻¹)
+    (by rw [hσu, inv_mul_cancel_right]) hyu hz h3 h16
+  exact isPeriodicAt_of_mem hp ((dvd_mul_left _ _).trans h3) hz hz1 h5
+
 /-- If the basic set of `x` is free and `p ^ 2` divides the order of `x`, that of `x ^ p` is not
 periodic at the prime `q`, unless `q = p = 2` and the order of `x` is 8 times an odd number. -/
 theorem IsFreeAt.not_isPeriodicAt_pow {A : SchurRing F G} (hA : A.IsDense) {p : ℕ} (hp : p.Prime)
