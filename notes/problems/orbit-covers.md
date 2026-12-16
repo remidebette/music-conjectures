@@ -306,14 +306,23 @@ from 0, and a unit of `m` degrees is the remainder of a unit of `k m` degrees. F
 `tetradNerveConverse_twentyFive`, `tetradNerveConverse_twentySeven`): on these note clocks the nerve
 determines every chord of four notes.
 
+**Proved here: chords that repeat when shifted** (`TetradPeriodic.lean`, `settled_of_period`): on
+every number of degrees, also the multiples of 8, the nerve determines a chord of four notes that a
+transposition other than 0 leaves in place. Up to a transposition it is `{0, h, b, b + h}`, with `h`
+half the note clock. The nerve keeps the number of degrees that can be reached from 0, and this
+number gives `b` up to a unit and up to `h`.
+
+**Proved here: 6, 18 and 26 degrees** (`TetradEven.lean`, `tetradNerveConverse_six`,
+`tetradNerveConverse_eighteen`, `tetradNerveConverse_twentySix`).
+
 Computed (Python, not committed), counting each class under every theorem above: on the composite
-`n` from 6 to 45 not divisible by 8, 63 of the 1901 classes are left, 35 without a period and 28
-with one. On 6, 18, 26, 33, 34, 38 and 39 degrees none is left without a period.
+`n` from 6 to 45 not divisible by 8, 35 of the 1901 classes are left. On 33, 34, 38 and 39 degrees
+none is left, but the theorem for these whole note clocks is not assembled in Lean yet.
 
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
-with a prime factor up to 23 that are not themselves prime (9, 12, 22, 25 and 27 are done). There the relations between
-the notes are no longer those of a chord of integers, because an interval can vanish when it is
-multiplied by a small number.
+with a prime factor up to 23 that are not themselves prime (6, 9, 12, 18, 22, 25, 26 and 27 are
+done). There the relations between the notes are no longer those of a chord of integers, because an
+interval can vanish when it is multiplied by a small number.
 
 ## The category of chords
 
