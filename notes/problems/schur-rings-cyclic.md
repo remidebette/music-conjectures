@@ -18,7 +18,7 @@ elements that keep it when they multiply it.
 | Prime order: every Schur ring is an orbit ring | `KnownResultsPaperLib/Algebra/SchurRing/CyclicPrime.lean`, `isOrbit_of_card_prime` |
 | Automorphisms permute the basic sets; two elements of the same order in one basic set are exchanged by an automorphism that keeps it | same file |
 | Schur's theorem on `p`-th powers, for `p` dividing the order | `KnownResultsPaperLib/Algebra/SchurRing/PrimePowerMap.lean`, `card_pow_eq_modEq` |
-| Primitive rings are trivial when the square of a prime divides the order (step 1 below) | `KnownResultsPaperLib/Algebra/SchurRing/CyclicPrimitive.lean`, `isTrivial_of_primitive` |
+| Primitive rings over a cyclic group of composite order are trivial (it contains step 1 below) | `KnownResultsPaperLib/Algebra/SchurRing/CyclicPrimitive.lean`, `isTrivial_of_primitive_of_not_prime` |
 | Dense rings (every subgroup is an A-subgroup): each basic set is one orbit of the automorphisms that keep it | `KnownResultsPaperLib/Algebra/SchurRing/CyclicDense.lean`, `mem_basicSet_iff_of_isDense` |
 | The number of nonzero terms of a vanishing sum of `p ^ r`-th roots of unity is a multiple of `p` | `KnownResults/NumberTheory/ShortCyclotomicSum.lean`, `IsPrimitiveRoot.dvd_card_of_sum_eq_zero` |
 | The sum of the primitive roots of unity over a free orbit is not zero, and two free orbits of one group with the same sum are equal (Proposition 2.10 below) | `KnownResults/NumberTheory/OrbitSum.lean`, `ZMod.orbitSum_ne_zero`, `ZMod.mem_of_orbitSum_eq` |
@@ -82,4 +82,3 @@ Leung and Man's proof covers every order, so it is the one to follow for the res
 
 - The second part of the general route in Lean: rings for which some subgroup is not a union of basic
   sets.
-- Primitive rings when the order is a product of distinct primes.
