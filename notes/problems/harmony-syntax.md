@@ -393,8 +393,7 @@ between specifications, footnote 3's exception and the error correction.
 ## Costs that see the rhythm
 
 `scripts/jht_rhythm.js`, with the metrical strength of each chord from `scripts/jht_metre.py`; a
-test bench, **not certified** (a cost here depends on where a span is split, which the certified
-charts do not allow yet). The strength of a chord is 0 off the first beat of a bar, 1 on it, and one
+test bench, **not certified** (the certified run is below). The strength of a chord is 0 off the first beat of a bar, 1 on it, and one
 more for each time 2 divides the number of bars before it, 5 at most. Where a span is split in two,
 the chord that starts the second part is compared with the strongest chord the span could be split
 at; the cost is `-log₂` of how often the experts split at such a chord when they could. Over the
@@ -423,6 +422,18 @@ price of a skip are chosen inside the training tunes.
   strengths after it. In four tunes some leaves are not the treebank's first chords, and seven
   chords there get the strength 0. The experts saw the rhythm, or not, as they drew the trees;
   the figures say that their trees follow it, not why.
+
+**Certified.** `Grammar/GrammarCut.lean` lets a step over a span also pay a free number at each
+place where it cuts the span; `bestCut_optimal`: the tree returned is a cheapest one, rules and cuts
+together. `Grammar/RohrmeierCut.lean` joins this to the costs that see the rule above
+(`cheapestCut`). The theorem holds for any such numbers, so another reading of the rhythm needs no
+new proof. Measured by `scripts/TreebankRhythm.lean` (extended grammar, keys from the heads, five
+folds, each tree certified): **2720 of 3867 spans right, 70.3%** (by fold 70.0 71.7 70.2 72.1 67.4),
+against 2198 of 3867, 56.8%, for the certified run without the rhythm; 149 of 150 tunes parsed. The
+description of the cut and the weight of the rhythm were, for each fold, those the test bench had
+chosen inside the training tunes (`start` 1, `gap` 1, `start` 2, `start` 1, `start` 0.5); they were
+not chosen again with the certified parser. A tune of 12 chords takes about 25 seconds, one of 38
+about four minutes.
 
 ## What the 2020 grammar lacks for the experts' trees (`MusicConjectures/Grammar/RohrmeierExtension.lean`)
 
