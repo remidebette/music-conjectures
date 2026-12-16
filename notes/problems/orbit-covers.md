@@ -204,7 +204,130 @@ Computed, not proved (Python, not committed):
 - For five notes on 12 degrees the same numbers of reached chords leave two pairs of classes
   together among the 25 with no period; more invariants are needed there.
 
-Open: the theorem for four notes on every number of degrees not divisible by 8, in Lean.
+### Towards every number of degrees
+
+The proof of Koike and Kovács rests on classifications of symmetric graphs (edge-transitive
+bicirculants, arc-transitive dihedrants of valency 4) that no Lean library holds. Another route,
+for chords of any size with no period (`HexRigidity.lean`, `NoteCounts.lean`): a nerve isomorphism
+renames the notes of each chord of the cover, and if the renaming is the same on all the chords
+that can be joined, an affine map sends one chord onto the other (`affineEquiv_of_rename_const`).
+**Proved here**, three cases where it is the same:
+
+- `affineEquiv_of_nerveIso_hexRigid`: in every ring of six of the cover, opposite steps use the
+  same note. This is the general position.
+- `affineEquiv_of_nerveIso_noteCount`: the numbers of closed walks through each note
+  (`noteCount`) tell the notes of the chord apart. The dominant seventh on 31 degrees is an
+  example (`affineEquiv_of_nerveIso_seventh_thirtyOne`).
+- `affineEquiv_of_nerveIso_pairRigid` (`PairCounts.lean`): no permutation of the notes that leaves
+  one in place, other than the identity, keeps the numbers of walks between two notes
+  (`PairRigid`). This takes in symmetric chords, such as the minor seventh on 31 degrees, where the
+  symmetry leaves no note in place.
+
+- `affineEquiv_of_nerveIso_ringRigid` (`RingRigidity.lean`), a fourth case that joins the first and
+  the third: opposite steps use the same note in the rings of six whose opposite steps have the same
+  numbers of closed walks and whose opposite corners have the same numbers of walks between their
+  two notes (`RingRigid`). A nerve isomorphism sends each ring it uses to such a ring.
+
+**Proved here: chords of any size on a prime number of degrees** (`PrimeChords.lean`,
+`affineEquiv_of_nerveIso_prime`), from a theorem of PaperLib. The graph that joins the chords of the
+cover to their degrees is a Cayley graph of the dihedral group: the rotations are the degrees and
+the reflections are the chords. L. Babai (Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336,
+doi:10.1007/BF01895854) proved that for a prime `p` two isomorphic Cayley graphs of the dihedral
+group of order `2p` differ by an automorphism of the group, and PaperLib has it as
+`DihedralGroup.isDCIGroup_of_prime`. On the reflections such an automorphism is an affine map.
+PaperLib also has Babai's criterion for any finite group
+(`Group.isDCIGroup_iff_forall_conj_leftMulSubgroup`) and Schur rings (`Algebra/SchurRing`).
+
+**Proved here: the theorem for all chords of four notes on every number of degrees that no prime up
+to 23 divides** (`TetradUniform.lean`, `tetradNerveConverse_of_primes`). Walks of one and two steps
+and rings of six only depend on which sums of three notes are equal. When the numbers from 1 to 27
+are invertible, these equalities are those of one of 26 chords of integers (`exists_sameSums`), and
+each of the 26 passes the third or the fourth test (`models_check`).
+
+Computed, not proved (Python, not committed): for 5 to 44 degrees, the multiples of 8 left out, the
+first and third cases together cover 1796 of the 2056 affine classes of four-note chords. The
+chords left have a period, or a symmetry that leaves a note in place, or numbers of walks that
+behave as if they had one (often with two notes half the note clock apart).
+
+With the fourth case, walks of two steps leave no chord on the primes from 29 to 53. On numbers of
+degrees with a small prime factor some chords are left whatever the length of the walks (6 steps at
+most were tried): on 50 degrees 19 classes of 254, on 35 degrees 4 of 76. Many have two notes half
+the note clock apart, or a third of it.
+
+**Proved here: 22 degrees** (`TetradClasses.lean`, `tetradNerveConverse_twentyTwo`), by a check written
+for any number of degrees (`tetradNerveConverse_of_classes`): a chord is brought to `{0, g, b, c}`
+with `g` in a short list, the numbers of walks settle most of them, and the few classes left are
+compared two by two.
+
+**Proved here: chords with two notes half the note clock apart** (`TetradHalf.lean`,
+`affineEquiv_of_nerveIso_tetrad_half`), on `n = 2h` degrees with 8 not dividing `n`, for a chord
+`{0, h, b, c}` in which `h` is the only interval that occurs twice and `4 (c - b)` is not 0. A nerve
+isomorphism then keeps the pairs `x`, `x + h`, of degrees and of chords, so only the notes `0` and
+`h` can exchange their names. This gives the images of `b` and `c` up to adding `h`. Adding `h` to
+the chord moves both at once and adding `h` to the multiplier can move `c - b`, so at most one
+choice remains, between `c - b` and `c - b + h`. The walks that only use the notes `b` and `c` close
+after as many steps as the order of `c - b`, and these two orders differ when the choice matters,
+unless 8 divides `n` (`exists_unit_lift`). This is where the exception in the theorem of Koike and
+Kovács comes from, for these chords.
+
+Computed (Python, not committed): for even `n` from 6 to 72 the class of the triad `{0, b, c}` modulo
+`h`, with its note `0` marked, and the order of `c - b` determine the chord exactly when 8 does not
+divide `n`. This covers the half chords left out above too, where a nerve isomorphism is not yet
+known to keep the pairs. On the composite `n` up to 45 not divisible by 8, the criteria with walks of
+6 steps at most leave 212 classes with no period out of 1901. This theorem settles 66 of them.
+`affineEquiv_of_nerveIso_tetrad_half_walks` asks less: the numbers of walks must tell `h` from the
+other intervals. It settles 24 more (walks of 8 steps at most). Of the 122 left, 22 have two notes
+half the note clock apart, 66 have two notes a third of it apart and 34 are others. Of the 22, 6
+have `4 (c - b) = 0`, and in the 16 others walks of 8 steps do not tell `h` from another interval.
+
+**Proved here: chords that contain all three thirds of the note clock** (`TetradThird.lean`,
+`settled_triangle`): on `n = 3t` degrees, for every `n`, the nerve determines `{0, t, 2t, c}`. Three
+chords of its cover have three degrees in common, and in a chord with no period this only happens
+with thirds (`three_shifts`), so a nerve isomorphism keeps them. The note `c` then keeps its name
+everywhere. This settles 21 of the 66 classes with two notes a third of the note clock apart, and
+leaves 101 classes on the composite `n` up to 45. In 42 of the other 45, walks of 8 steps at most
+tell the third from the other intervals (computed, not proved).
+
+**Proved here: chords with one pair of notes a third of the note clock apart**
+(`TetradThirdPair.lean`, `affineEquiv_of_nerveIso_thirdPair`): on `n = 3t` degrees, for every `n`, the
+nerve determines `{0, t, b, c}` when the chord has no period, the numbers of walks tell `t` and `-t`
+from the other intervals, at most two pairs of notes are `t` apart, and neither `2 (c - b)` nor
+`3 (c - b)` is 0. A nerve isomorphism sends thirds to thirds and keeps or reverses their direction,
+in the same way in all the chords that can be reached. So the renaming of the notes is constant.
+Folding the note clock in three and counting the steps of `c - b` is not enough here: up to three
+classes have the same fold and the same count.
+
+**Proved here: from a small note clock to its multiples** (`TetradSubgroup.lean`, `settled_spread`):
+if the nerve determines a chord of four notes `A` on `m` degrees, with 0 and 1 in `A`, it determines
+the chord `k A` on `k m` degrees. A nerve isomorphism restricts to the degrees that can be reached
+from 0, and a unit of `m` degrees is the remainder of a unit of `k m` degrees. For example
+`{0, 5, 10, 15}` on 25 degrees follows from `{0, 1, 2, 3}` on 5.
+
+**Proved here: 9, 25 and 27 degrees** (`TetradComposite.lean`, `tetradNerveConverse_nine`,
+`tetradNerveConverse_twentyFive`, `tetradNerveConverse_twentySeven`): on these note clocks the nerve
+determines every chord of four notes.
+
+**Proved here: chords that repeat when shifted** (`TetradPeriodic.lean`, `settled_of_period`): on
+every number of degrees, also the multiples of 8, the nerve determines a chord of four notes that a
+transposition other than 0 leaves in place. Up to a transposition it is `{0, h, b, b + h}`, with `h`
+half the note clock. The nerve keeps the number of degrees that can be reached from 0, and this
+number gives `b` up to a unit and up to `h`.
+
+**Proved here: 6, 18 and 26 degrees** (`TetradEven.lean`, `tetradNerveConverse_six`,
+`tetradNerveConverse_eighteen`, `tetradNerveConverse_twentySix`).
+
+Computed (Python, not committed), counting each class under every theorem above: on the composite
+`n` from 6 to 45 not divisible by 8, 35 of the 1901 classes are left. On 33, 34, 38 and 39 degrees
+none is left, but the theorem for these whole note clocks is not assembled in Lean yet.
+
+Computed (Python, not committed): the symmetries of the cover that fix a chord exchange its notes.
+In the 35 classes left, all four notes are exchanged in 14, three in 9, two pairs in 4, one pair in
+5 and none in 3. These are the cases of the proof of Koike and Kovács (§4, pp. 15–19).
+
+Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
+with a prime factor up to 23 that are not themselves prime (6, 9, 12, 18, 22, 25, 26 and 27 are
+done). There the relations between the notes are no longer those of a chord of integers, because an
+interval can vanish when it is multiplied by a small number.
 
 ## The category of chords
 
