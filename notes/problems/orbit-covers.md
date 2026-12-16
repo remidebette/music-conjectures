@@ -296,12 +296,22 @@ in the same way in all the chords that can be reached. So the renaming of the no
 Folding the note clock in three and counting the steps of `c - b` is not enough here: up to three
 classes have the same fold and the same count.
 
+**Proved here: from a small note clock to its multiples** (`TetradSubgroup.lean`, `settled_spread`):
+if the nerve determines a chord of four notes `A` on `m` degrees, with 0 and 1 in `A`, it determines
+the chord `k A` on `k m` degrees. A nerve isomorphism restricts to the degrees that can be reached
+from 0, and a unit of `m` degrees is the remainder of a unit of `k m` degrees. For example
+`{0, 5, 10, 15}` on 25 degrees follows from `{0, 1, 2, 3}` on 5.
+
+**Proved here: 9, 25 and 27 degrees** (`TetradComposite.lean`, `tetradNerveConverse_nine`,
+`tetradNerveConverse_twentyFive`, `tetradNerveConverse_twentySeven`): on these note clocks the nerve
+determines every chord of four notes.
+
 Computed (Python, not committed), counting each class under every theorem above: on the composite
-`n` up to 45 not divisible by 8, 53 of the 1901 classes are left besides the chords with a period.
-On 6, 9, 18, 22, 27, 33, 34 and 38 degrees none is left besides those.
+`n` from 6 to 45 not divisible by 8, 63 of the 1901 classes are left, 35 without a period and 28
+with one. On 6, 18, 26, 33, 34, 38 and 39 degrees none is left without a period.
 
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
-with a prime factor up to 23 that are not themselves prime (12 and 22 are done). There the relations between
+with a prime factor up to 23 that are not themselves prime (9, 12, 22, 25 and 27 are done). There the relations between
 the notes are no longer those of a chord of integers, because an interval can vanish when it is
 multiplied by a small number.
 
