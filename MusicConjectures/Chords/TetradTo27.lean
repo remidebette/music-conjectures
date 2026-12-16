@@ -1,15 +1,20 @@
 module
 
 public import MusicConjectures.Chords.TetradCounts
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Four-note chords on 4 to 26 degrees
+# Four-note chords on at most 27 degrees
 
-On 4, 6, 9, 10, 12, 14, 15, 18, 20, 21, 22, 25 and 26 degrees, the nerve of the orbit cover
+On 4, 6, 9, 10, 12, 14, 15, 18, 20, 21, 22, 25, 26 and 27 degrees, the nerve of the orbit cover
 determines a chord of four notes up to an affine map, by the finite check
 `tetradNerveConverse_of_counts`. The lists are the chords with a period and the chords with no
-period that the check leaves, one in each affine class. The result is stated once for all numbers of
-degrees below 48 in `TetradBelow48`.
+period that the check leaves, one in each affine class.
+
+With the prime numbers of degrees (`tetradNerveConverse_prime`, by L. Babai's theorem), this settles
+the numbers of degrees up to 27 that 8 does not divide (`tetradNerveConverse_of_le`). All the larger
+numbers are in `TetradNerve`.
 -/
 
 @[expose] public section
@@ -191,5 +196,51 @@ theorem tetradNerveConverse_twentySix : TetradNerveConverse 26 :=
       {0, 2, 6, 18}, {0, 2, 6, 22}]
     (by decide +kernel) (settled_of_forall_period _ (by decide +kernel)) (by decide +kernel)
     (by decide +kernel)
+
+set_option maxHeartbeats 4000000 in
+/-- **On 27 degrees the nerve determines every chord of four notes** up to an affine map. -/
+theorem tetradNerveConverse_twentySeven : TetradNerveConverse 27 :=
+  tetradNerveConverse_of_counts (by norm_num) (2 ^ 17) 4 (by norm_num)
+    (2 ^ 5) 1 (by norm_num)
+    [1, 3, 9] 0 (by decide +kernel)
+    [1, 2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17, 19, 20, 22, 23, 25, 26]
+    (by decide +kernel)
+    []
+    [{0, 1, 9, 18}, {0, 3, 9, 18}]
+    (by decide +kernel) (settled_of_forall_period _ (by decide +kernel)) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **On at most 27 degrees, not a multiple of 8, the nerve determines every chord of four notes**
+up to an affine map. -/
+theorem tetradNerveConverse_of_le {n : ℕ} [NeZero n] (h8 : ¬ 8 ∣ n) (hn : n ≤ 27) :
+    TetradNerveConverse n := by
+  by_cases hp : n.Prime
+  · exact tetradNerveConverse_prime hp
+  by_cases h1 : n = 1
+  · intro A _ hA
+    have := card_le_univ A
+    rw [ZMod.card, hA] at this
+    omega
+  have h0 := NeZero.ne n
+  have hc : n = 4 ∨ n = 6 ∨ n = 9 ∨ n = 10 ∨ n = 12 ∨ n = 14 ∨ n = 15 ∨ n = 18 ∨ n = 20 ∨
+      n = 21 ∨ n = 22 ∨ n = 25 ∨ n = 26 ∨ n = 27 := by
+    interval_cases n <;> first | omega | exact absurd (by norm_num) hp
+  clear h0
+  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl
+  · exact tetradNerveConverse_four
+  · exact tetradNerveConverse_six
+  · exact tetradNerveConverse_nine
+  · exact tetradNerveConverse_ten
+  · exact tetradNerveConverse_twelve
+  · exact tetradNerveConverse_fourteen
+  · exact tetradNerveConverse_fifteen
+  · exact tetradNerveConverse_eighteen
+  · exact tetradNerveConverse_twenty
+  · exact tetradNerveConverse_twentyOne
+  · exact tetradNerveConverse_twentyTwo
+  · exact tetradNerveConverse_twentyFive
+  · exact tetradNerveConverse_twentySix
+  · exact tetradNerveConverse_twentySeven
 
 end OrbitCover

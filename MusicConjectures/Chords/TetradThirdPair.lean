@@ -15,8 +15,8 @@ graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p
 proof.
 
 * A nerve isomorphism sends thirds to thirds (`map_third`), and it either keeps or reverses their
-  direction. Two chords that share a degree have the same direction, or the other chord would contain
-  all three thirds. So the direction is the same in all the chords that can be reached.
+  direction. Two chords that share a degree have the same direction, or the other chord would
+  contain all three thirds. So the direction is the same in all the chords that can be reached.
 * The notes `0` and `t` then keep their names. So do `b` and `c`, and the renaming is constant.
 -/
 
@@ -50,28 +50,21 @@ theorem eq_of_double_eq_zero {a b : ZMod n} (ha : 2 * a = 0) (hb : 2 * b = 0) (h
 
 variable {t : ℕ}
 
-/-- A relabelling that keeps the numbers of walks sends thirds to thirds, when these numbers tell
-the third and its opposite from the other intervals. -/
-theorem map_third (hn : n = 3 * t) {A B : Finset (ZMod n)} (f : Equiv.Perm (ZMod n))
-    (hf : ∀ m x y, walks B m 0 (f y - f x) = walks A m 0 (y - x))
-    (h₁ : ∀ d : ZMod n, (∀ m, walks A m 0 d = walks A m 0 t) → d = t ∨ d = 2 * t) (x : ZMod n) :
+/-- A relabelling that keeps the numbers of walks sends thirds to thirds, when every degree `z`
+whose label is the reflection through `f u` of the label of a degree a third away from `u` is a
+third away from `u`. -/
+theorem map_third_of_reflect (hn : n = 3 * t) (f : Equiv.Perm (ZMod n))
+    (h₁ : ∀ u d z : ZMod n, (d = t ∨ d = 2 * t) → f z - f u = -(f (u + d) - f u) →
+      z - u = t ∨ z - u = 2 * t) (x : ZMod n) :
     3 * (f (x + t) - f x) = 0 := by
   have t3 := three_mul_third hn
   have t0 := third_ne_zero hn
-  have neg2 : ∀ m, walks A m 0 (2 * t : ZMod n) = walks A m 0 t := fun m => by
-    rw [← walks_neg A m (t : ZMod n)]; congr 1; linear_combination t3
   -- a degree a third away from `u`, reflected through `u`, is a third away from `u`
   have refl : ∀ u d : ZMod n, (d = t ∨ d = 2 * t) →
       2 * f u - f (u + d) = f (u + t) ∨ 2 * f u - f (u + d) = f (u + 2 * t) := by
     intro u d hd
     obtain ⟨z, hz⟩ := f.surjective (2 * f u - f (u + d))
-    have : z - u = t ∨ z - u = 2 * t := by
-      refine h₁ _ fun m => ?_
-      rw [← hf, hz, show 2 * f u - f (u + d) - f u = -(f (u + d) - f u) by ring, walks_neg, hf,
-        add_sub_cancel_left]
-      rcases hd with rfl | rfl
-      · rfl
-      · exact neg2 m
+    have : z - u = t ∨ z - u = 2 * t := h₁ u d z hd (by rw [hz]; ring)
     rw [← hz]
     rcases this with h | h
     · exact .inl (congrArg f (by linear_combination h))
@@ -95,19 +88,33 @@ theorem map_third (hn : n = 3 * t) {A B : Finset (ZMod n)} (f : Equiv.Perm (ZMod
     · linear_combination r₃ - r₁
     · exact absurd (by linear_combination r₃ + r₁) nqr
 
+/-- A relabelling that keeps the numbers of walks sends thirds to thirds, when these numbers tell
+the third and its opposite from the other intervals. -/
+theorem map_third (hn : n = 3 * t) {A B : Finset (ZMod n)} (f : Equiv.Perm (ZMod n))
+    (hf : ∀ m x y, walks B m 0 (f y - f x) = walks A m 0 (y - x))
+    (h₁ : ∀ d : ZMod n, (∀ m, walks A m 0 d = walks A m 0 t) → d = t ∨ d = 2 * t) (x : ZMod n) :
+    3 * (f (x + t) - f x) = 0 := by
+  refine map_third_of_reflect hn f (fun u d z hd hz => h₁ _ fun m => ?_) x
+  rw [← hf, hz, walks_neg, hf, add_sub_cancel_left]
+  rcases hd with rfl | rfl
+  · rfl
+  · rw [← walks_neg A m (t : ZMod n)]
+    congr 1
+    linear_combination three_mul_third hn
+
 set_option maxHeartbeats 1600000 in
 -- one long proof: the renaming of the notes is followed from chord to chord
 /-- **A chord of four notes with one pair of notes a third of the note clock apart is determined by
-the nerve of its cover up to an affine map**, when it has no period, the numbers of walks tell the
-third and its opposite from the other intervals, and neither `2 * (c - b)` nor `3 * (c - b)` is
-zero. -/
-theorem affineEquiv_of_nerveIso_thirdPair (hn : n = 3 * t) {b c : ZMod n}
+the nerve of its cover up to an affine map**, when it has no period, every relabelling that keeps
+the numbers of walks sends thirds to thirds, and neither `2 * (c - b)` nor `3 * (c - b)` is zero. -/
+theorem affineEquiv_of_nerveIso_thirdPair_of_map (hn : n = 3 * t) {b c : ZMod n}
     (hA : ({0, (t : ZMod n), b, c} : Finset (ZMod n)).card = 4)
     (hper : Function.Injective fun x : ZMod n => ({0, (t : ZMod n), b, c} : Finset _).image (x - ·))
     (hs : share {0, (t : ZMod n), b, c} 0 t ≤ 2)
-    (h₁ : ∀ d : ZMod n, (∀ m, walks {0, (t : ZMod n), b, c} m 0 d =
-      walks {0, (t : ZMod n), b, c} m 0 t) → d = t ∨ d = 2 * t)
-    (h₂ : 2 * (c - b) ≠ 0) (h₃ : 3 * (c - b) ≠ 0) {B : Finset (ZMod n)} (hB : B.card = 4)
+    {B : Finset (ZMod n)}
+    (h₁ : ∀ f : Equiv.Perm (ZMod n), (∀ m x y, walks B m 0 (f y - f x) =
+      walks {0, (t : ZMod n), b, c} m 0 (y - x)) → ∀ x, 3 * (f (x + t) - f x) = 0)
+    (h₂ : 2 * (c - b) ≠ 0) (h₃ : 3 * (c - b) ≠ 0) (hB : B.card = 4)
     (hN : NerveIso {0, (t : ZMod n), b, c} B) : AffineEquiv {0, (t : ZMod n), b, c} B := by
   set A : Finset (ZMod n) := {0, (t : ZMod n), b, c} with hAdef
   have t3 := three_mul_third hn
@@ -146,8 +153,8 @@ theorem affineEquiv_of_nerveIso_thirdPair (hn : n = 3 * t) {b c : ZMod n}
     congr 1
     rw [zero_sub, zero_sub, neg_neg, neg_neg]
     ring
-  have Y3 : ∀ x, 3 * (Y (x + t) - Y x) = 0 := map_third (B := B) hn Yp wY h₁
-  have e3 : ∀ x, 3 * (e (x + t) - e x) = 0 := map_third (B := B) hn e we h₁
+  have Y3 : ∀ x, 3 * (Y (x + t) - Y x) = 0 := h₁ Yp wY
+  have e3 : ∀ x, 3 * (e (x + t) - e x) = 0 := h₁ e we
   have Yn : ∀ x, Y (x + t) - Y x ≠ 0 := fun x h => t0 (by
     linear_combination hinj (sub_eq_zero.mp h))
   have en : ∀ x, e (x + t) - e x ≠ 0 := fun x h => t0 (by
@@ -409,5 +416,20 @@ theorem affineEquiv_of_nerveIso_thirdPair (hn : n = 3 * t) {b c : ZMod n}
   · rw [rt x hP.1, rt 0 Q0, r0 x hP.1]
   · exact hP.2
   · exact rc' x hP.1 hP.2
+
+/-- **A chord of four notes with one pair of notes a third of the note clock apart is determined by
+the nerve of its cover up to an affine map**, when it has no period, the numbers of walks tell the
+third and its opposite from the other intervals, and neither `2 * (c - b)` nor `3 * (c - b)` is
+zero. -/
+theorem affineEquiv_of_nerveIso_thirdPair (hn : n = 3 * t) {b c : ZMod n}
+    (hA : ({0, (t : ZMod n), b, c} : Finset (ZMod n)).card = 4)
+    (hper : Function.Injective fun x : ZMod n => ({0, (t : ZMod n), b, c} : Finset _).image (x - ·))
+    (hs : share {0, (t : ZMod n), b, c} 0 t ≤ 2)
+    (h₁ : ∀ d : ZMod n, (∀ m, walks {0, (t : ZMod n), b, c} m 0 d =
+      walks {0, (t : ZMod n), b, c} m 0 t) → d = t ∨ d = 2 * t)
+    (h₂ : 2 * (c - b) ≠ 0) (h₃ : 3 * (c - b) ≠ 0) {B : Finset (ZMod n)} (hB : B.card = 4)
+    (hN : NerveIso {0, (t : ZMod n), b, c} B) : AffineEquiv {0, (t : ZMod n), b, c} B :=
+  affineEquiv_of_nerveIso_thirdPair_of_map hn hA hper hs (fun f hf => map_third hn f hf h₁) h₂ h₃ hB
+    hN
 
 end OrbitCover

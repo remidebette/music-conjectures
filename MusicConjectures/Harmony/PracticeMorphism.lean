@@ -85,9 +85,10 @@ namespace Practice
 variable {F F' C C' : Type} [Fintype F] [Fintype F'] [Fintype C] [Fintype C']
 
 open Classical in
-/-- The rules of a practice: a phrase becomes a region, a region becomes two symbols or its
-function, and a function becomes one of its chords. -/
+/-- The rules of a practice: a phrase becomes a region or two phrases, a region becomes two symbols
+or its function, and a function becomes one of its chords. -/
 noncomputable def rules (P : Practice F C) : Finset (ContextFreeRule C (Level F)) :=
+  {⟨.phrase, [.nonterminal .phrase, .nonterminal .phrase]⟩} ∪
   P.start.image (fun α => ⟨.phrase, [.nonterminal (.region α)]⟩) ∪
   univ.image (fun α => ⟨.region α, [.nonterminal (.function α)]⟩) ∪
   P.expand.image (fun e => ⟨.region e.1, [.nonterminal e.2.1, .nonterminal e.2.2]⟩) ∪
@@ -115,9 +116,10 @@ theorem Morphism.rules_mem {P : Practice F C} {P' : Practice F' C'} (m : Morphis
     {r : ContextFreeRule C (Level F)} (hr : r ∈ P.rules) :
     ⟨r.input.map m.onFunctions, r.output.map (mapSymbol m.onChords (Level.map m.onFunctions))⟩ ∈
       P'.rules := by
-  simp only [rules, mem_union, mem_image, mem_filter, mem_univ, true_and] at hr ⊢
-  rcases hr with ((⟨α, hα, rfl⟩ | ⟨α, rfl⟩) | ⟨e, he, rfl⟩) | ⟨e, he, rfl⟩
-  · exact .inl (.inl (.inl ⟨_, m.start_mem α hα, rfl⟩))
+  simp only [rules, mem_union, mem_singleton, mem_image, mem_filter, mem_univ, true_and] at hr ⊢
+  rcases hr with (((rfl | ⟨α, hα, rfl⟩) | ⟨α, rfl⟩) | ⟨e, he, rfl⟩) | ⟨e, he, rfl⟩
+  · exact .inl (.inl (.inl (.inl rfl)))
+  · exact .inl (.inl (.inl (.inr ⟨_, m.start_mem α hα, rfl⟩)))
   · exact .inl (.inl (.inr ⟨_, rfl⟩))
   · exact .inl (.inr ⟨_, m.expand_mem e he, rfl⟩)
   · exact .inr ⟨(m.onFunctions e.1, m.onChords e.2), m.functions_mem _ _ he, rfl⟩
@@ -133,11 +135,11 @@ theorem Morphism.generates {P : Practice F C} {P' : Practice F' C'} (m : Morphis
 
 end Practice
 
-/-- In the example of the source, G–B–D is a transposition of C–E–G, and its image F–A–D–E is not a
-transposition of A–C–F–G, the image of C–E–G. -/
+/-- In the example of the source, G–B–D is a transposition of C–E–G, and its image F♯–A–D–E is not a
+transposition of A–C–F♯–G♯, the image of C–E–G. -/
 theorem secondary_not_carried :
     (∃ p : ZMod 12, translate p {0, 4, 7} = ({7, 11, 2} : Finset (ZMod 12))) ∧
-      ¬ ∃ p : ZMod 12, translate p {9, 0, 5, 7} = ({5, 9, 2, 4} : Finset (ZMod 12)) := by
+      ¬ ∃ p : ZMod 12, translate p {9, 0, 6, 8} = ({6, 9, 2, 4} : Finset (ZMod 12)) := by
   decide +kernel
 
 end HarmonicPractice

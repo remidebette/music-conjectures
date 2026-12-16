@@ -142,9 +142,10 @@ theorem card_closure_le_of_nerveIso {A B : Finset (ZMod n)} (hAB : A.card = B.ca
     sub_mem_closure_of_nerveIso hAB h0A e he a (AddSubgroup.subset_closure ha)
 
 /-- **If the nerve determines a chord of four notes on `m` degrees, it determines the same chord
-placed on `k * m` degrees.** -/
+placed on `k * m` degrees.** Moves by the notes of the chord have to reach every degree. -/
 theorem settled_spread {k m : ℕ} [NeZero m] (hn : n = k * m) {A : Finset (ZMod m)}
-    (h0 : (0 : ZMod m) ∈ A) (h1 : (1 : ZMod m) ∈ A) (hA : A.card = 4) (hs : Settled A) :
+    (h0 : (0 : ZMod m) ∈ A) (h1 : (1 : ZMod m) ∈ AddSubgroup.closure (A : Set (ZMod m)))
+    (hA : A.card = 4) (hs : Settled A) :
     Settled (A.image (spread n k)) := by
   have sinj := spread_injective (n := n) (k := k) (m := m) hn
   have s0 : spread n k (0 : ZMod m) = 0 := by simp [spread]
@@ -157,8 +158,15 @@ theorem settled_spread {k m : ℕ} [NeZero m] (hn : n = k * m) {A : Finset (ZMod
     intro B hB0 hB hN
     have hAB : A'.card = B.card := hcard.trans hB.symm
     -- the degrees reached by `A'` are the multiples of `k`
-    have hk : spread n k (1 : ZMod m) ∈ AddSubgroup.closure (A' : Set (ZMod n)) :=
-      AddSubgroup.subset_closure (mem_coe.mpr (mem_image_of_mem _ h1))
+    have push : ∀ j ∈ AddSubgroup.closure (A : Set (ZMod m)),
+        spread n k j ∈ AddSubgroup.closure (A' : Set (ZMod n)) := by
+      intro j hj
+      induction hj using AddSubgroup.closure_induction with
+      | mem a ha => exact AddSubgroup.subset_closure (mem_coe.mpr (mem_image_of_mem _ ha))
+      | zero => rw [s0]; exact zero_mem _
+      | add x y _ _ hx hy => rw [spread_add hn]; exact add_mem hx hy
+      | neg x _ hx => rw [← zero_sub, spread_sub hn, s0, zero_sub]; exact neg_mem hx
+    have hk := push 1 h1
     have e1 : spread n k (1 : ZMod m) = k := by
       have := spread_natCast hn 1
       rwa [Nat.cast_one, Nat.cast_one, mul_one] at this

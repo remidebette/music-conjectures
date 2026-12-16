@@ -16,6 +16,7 @@ tonic chord of `k'`, its image is the tonic chord of the image of `k'`**.
 
 * `KeyedPractice.Morphism.generates` : with it, every progression with secondary chords and
   modulations is sent to one the second practice allows.
+* `KeyedPractice.Morphism.pieces` : so is every piece made of several phrases.
 * `KeyedPractice.transposeMorphism` : transposing a practice that is the same in every key satisfies
   it.
 
@@ -91,6 +92,10 @@ noncomputable def grammar (P : KeyedPractice K F C) (k : K) : ContextFreeGrammar
   initial := .level k .phrase
   rules := P.finite_rules.toFinset
 
+/-- The pieces: one or more phrases in a row, each starting in its own key (rule 40, p. 83). -/
+noncomputable def pieces (P : KeyedPractice K F C) : Language (K × C) :=
+  (⨆ k, (P.grammar k).language) * KStar.kstar (⨆ k, (P.grammar k).language)
+
 /-- A morphism of practices over several keys. -/
 structure Morphism (P : KeyedPractice K F C) (P' : KeyedPractice K' F' C') where
   /-- The map of the keys. -/
@@ -141,21 +146,34 @@ theorem generates (m : Morphism P P') (k : K) {w : List (K × C)}
   rw [ContextFreeGrammar.mem_language_iff, List.map_map]
   exact key
 
+/-- **Pieces are carried too.** -/
+theorem pieces (m : Morphism P P') {w : List (K × C)} (hw : w ∈ P.pieces) :
+    w.map m.onPlayed ∈ P'.pieces := by
+  have le : Language.map m.onPlayed (⨆ k, (P.grammar k).language) ≤
+      ⨆ k, (P'.grammar k).language := by
+    rintro _ ⟨v, hv, rfl⟩
+    obtain ⟨k, hk⟩ := Language.mem_iSup.mp hv
+    exact Language.mem_iSup.mpr ⟨_, m.generates k hk⟩
+  have h : w.map m.onPlayed ∈ Language.map m.onPlayed P.pieces := ⟨w, hw, rfl⟩
+  rw [KeyedPractice.pieces, map_mul, Language.map_kstar] at h
+  exact mul_le_mul' le (kstar_mono le) h
+
 end Morphism
 
-/-- A practice is the same in every key when a transposition `t` carries the practice of `k` to that
-of `t + k`. -/
-structure SameInEveryKey [Add K] [VAdd K C] (P : KeyedPractice K F C) : Prop where
-  functions_vadd : ∀ t k c, (P.practice (t + k)).functions (t +ᵥ c) = (P.practice k).functions c
-  start_eq : ∀ t k, (P.practice (t + k)).start = (P.practice k).start
-  expand_eq : ∀ t k, (P.practice (t + k)).expand = (P.practice k).expand
-  vocabulary_vadd : ∀ t k, ∀ c ∈ P.vocabulary k, t +ᵥ c ∈ P.vocabulary (t + k)
-  home_vadd : ∀ t k, P.home (t + k) = t +ᵥ P.home k
+/-- A group `G` of transpositions moves the keys and the chords. A practice is the same in every key
+when each `t` carries the practice of a key `k` to that of `t +ᵥ k`. -/
+structure SameInEveryKey (G : Type*) [VAdd G K] [VAdd G C] (P : KeyedPractice K F C) : Prop where
+  functions_vadd : ∀ (t : G) k c, (P.practice (t +ᵥ k)).functions (t +ᵥ c) =
+    (P.practice k).functions c
+  start_eq : ∀ (t : G) k, (P.practice (t +ᵥ k)).start = (P.practice k).start
+  expand_eq : ∀ (t : G) k, (P.practice (t +ᵥ k)).expand = (P.practice k).expand
+  vocabulary_vadd : ∀ (t : G) k, ∀ c ∈ P.vocabulary k, t +ᵥ c ∈ P.vocabulary (t +ᵥ k)
+  home_vadd : ∀ (t : G) k, P.home (t +ᵥ k) = t +ᵥ P.home k
 
 /-- **Transposing** is a morphism: the key, the chords and the tonic chords move together. -/
-def transposeMorphism [Add K] [VAdd K C] {P : KeyedPractice K F C} (h : P.SameInEveryKey) (t : K) :
-    Morphism P P where
-  onKeys k := t + k
+def transposeMorphism {G : Type*} [VAdd G K] [VAdd G C] {P : KeyedPractice K F C}
+    (h : P.SameInEveryKey G) (t : G) : Morphism P P where
+  onKeys k := t +ᵥ k
   inside k :=
     { onFunctions := id
       onChords := fun c => t +ᵥ c

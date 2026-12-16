@@ -21,7 +21,7 @@ intervals with the same number of walks generate as many intervals on both sides
   between two notes settle a chord, or it is an affine image of a chord of a list, whose members
   have a period or have different `walkKey`s.
 
-The check is run in `TetradTo26`, `TetradTo30`, `TetradTo36`, `TetradTo44` and `TetradBelow48`.
+The check is run in `TetradTo27`.
 
 A step towards the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar graphs",
 Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), by another proof.
