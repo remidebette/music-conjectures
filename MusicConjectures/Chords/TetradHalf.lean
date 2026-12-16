@@ -6,9 +6,11 @@ public import MusicConjectures.Chords.TriadHalf
 /-!
 # Four-note chords with two notes half the note clock apart
 
-Let `n = 2 * h` with 8 not dividing `n`, and `A = {0, h, b, c}` a chord of four notes. **If half the
-note clock is the only interval that occurs twice in `A`, and `4 * (c - b) ≠ 0`, the nerve of the
-cover determines `A` up to an affine map** (`affineEquiv_of_nerveIso_tetrad_half`).
+Let `n = 2 * h` with 8 not dividing `n`, and `A = {0, h, b, c}` a chord of four notes with no
+period. **If the numbers of walks in the cover tell half the note clock from the other intervals,
+and `4 * (c - b) ≠ 0`, the nerve of the cover determines `A` up to an affine map**
+(`affineEquiv_of_nerveIso_tetrad_half_walks`). It is enough that half the note clock is the only
+interval that occurs twice in `A` (`affineEquiv_of_nerveIso_tetrad_half`).
 
 This is a case of the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
 graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), by another
@@ -142,26 +144,22 @@ theorem exists_unit_lift (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {u v d d' : ZMod n} 
 
 end Arithmetic
 
-/-- A relabelling that keeps the numbers of shared degrees keeps the pairs half the note clock
-apart, when no other interval is shared twice. -/
+/-- A relabelling that keeps the numbers of walks keeps the pairs half the note clock apart, when
+these numbers tell half the note clock from the other intervals. -/
 theorem map_add_half {h : ℕ} (hn : n = 2 * h) {A B : Finset (ZMod n)} (f : Equiv.Perm (ZMod n))
-    (hf : ∀ x y, share B 0 (f y - f x) = share A 0 (y - x)) (ho : 1 < share A 0 h)
-    (h₁ : ∀ d : ZMod n, d ≠ 0 → 1 < share A 0 d → d = h) (x : ZMod n) : f (x + h) = f x + h := by
+    (hf : ∀ m x y, walks B m 0 (f y - f x) = walks A m 0 (y - x))
+    (h₁ : ∀ d : ZMod n, (∀ m, walks A m 0 d = walks A m 0 h) → d = h) (x : ZMod n) :
+    f (x + h) = f x + h := by
   have o0 := half_ne_zero hn
-  have neg : ∀ d, share B 0 (-d) = share B 0 d := by
-    intro d
-    have := walks_neg B 1 d
-    simpa [walks] using this
-  have a₁ : 1 < share B 0 (f x - f (x + h)) := by
-    rw [← neg_sub, neg, hf, add_sub_cancel_left]; exact ho
+  have a₁ : ∀ m, walks B m 0 (f x - f (x + h)) = walks A m 0 h := by
+    intro m
+    rw [← neg_sub, walks_neg, hf, add_sub_cancel_left]
   obtain ⟨z, hz⟩ := f.surjective (2 * f x - f (x + h))
-  have a₂ : 1 < share A 0 (z - x) := by
-    rw [← hf, hz]; convert a₁ using 2; ring
+  have a₂ : ∀ m, walks A m 0 (z - x) = walks A m 0 h := by
+    intro m
+    rw [← hf, hz, ← a₁ m]; congr 1; ring
   have a₃ : f (x + h) ≠ f x := fun e => o0 (by linear_combination f.injective e)
-  have a₄ : z - x ≠ 0 := fun e => a₃ (by
-    rw [sub_eq_zero.mp e] at hz
-    linear_combination hz)
-  have a₅ : z = x + h := by linear_combination h₁ _ a₄ a₂
+  have a₅ : z = x + h := by linear_combination h₁ _ a₂
   rw [a₅] at hz
   rcases eq_zero_or_half hn (x := f (x + h) - f x) (by linear_combination hz) with e | e
   · exact absurd (sub_eq_zero.mp e) a₃
@@ -170,12 +168,14 @@ theorem map_add_half {h : ℕ} (hn : n = 2 * h) {A B : Finset (ZMod n)} (f : Equ
 set_option maxHeartbeats 1600000 in
 -- one long proof: the renaming of the notes is followed from chord to chord
 /-- **A chord of four notes with two notes half the note clock apart is determined by the nerve of
-its cover up to an affine map**, when 8 does not divide the number of degrees, half the note clock
-is the only interval that occurs twice, and `4 * (c - b) ≠ 0`. -/
-theorem affineEquiv_of_nerveIso_tetrad_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c : ZMod n}
-    (hA : ({0, (h : ZMod n), b, c} : Finset (ZMod n)).card = 4)
-    (ho : share {0, (h : ZMod n), b, c} 0 h = 2)
-    (h₁ : ∀ d : ZMod n, d ≠ 0 → d ≠ h → share {0, (h : ZMod n), b, c} 0 d ≤ 1)
+its cover up to an affine map**, when 8 does not divide the number of degrees, the chord has no
+period, the numbers of walks tell half the note clock from the other intervals, and
+`4 * (c - b) ≠ 0`. -/
+theorem affineEquiv_of_nerveIso_tetrad_half_walks {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n)
+    {b c : ZMod n} (hA : ({0, (h : ZMod n), b, c} : Finset (ZMod n)).card = 4)
+    (hper : Function.Injective fun x : ZMod n => ({0, (h : ZMod n), b, c} : Finset _).image (x - ·))
+    (h₁ : ∀ d : ZMod n, (∀ m, walks {0, (h : ZMod n), b, c} m 0 d =
+      walks {0, (h : ZMod n), b, c} m 0 h) → d = h)
     (h₂ : 4 * (c - b) ≠ 0) {B : Finset (ZMod n)} (hB : B.card = 4)
     (hN : NerveIso {0, (h : ZMod n), b, c} B) : AffineEquiv {0, (h : ZMod n), b, c} B := by
   set A : Finset (ZMod n) := {0, (h : ZMod n), b, c} with hAdef
@@ -186,38 +186,22 @@ theorem affineEquiv_of_nerveIso_tetrad_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 
   have mo : (h : ZMod n) ∈ A := by simp [hAdef]
   have mb : b ∈ A := by simp [hAdef]
   have mc : c ∈ A := by simp [hAdef]
-  have h₁' : ∀ d : ZMod n, d ≠ 0 → 1 < share A 0 d → d = h := fun d hd hlt => by
-    by_contra hne
-    exact absurd (h₁ d hd hne) (not_le.mpr hlt)
-  -- no period
-  have hper : Function.Injective fun x : ZMod n => A.image (x - ·) := by
-    intro x y hxy
-    by_contra hne
-    have h4 : share A 0 (y - x) = 4 := by
-      rw [← share_add A 0 (y - x) x, zero_add, sub_add_cancel, share]
-      have : A.image (x - ·) = A.image (y - ·) := hxy
-      rw [this, inter_self, card_image_of_injective _ sub_right_injective, hA]
-    have := h₁' _ (sub_ne_zero.mpr (Ne.symm hne)) (by omega)
-    rw [this] at h4
-    omega
   obtain ⟨e, he⟩ := hN
   choose Y hY using blocks_of_nerveIso (hA.trans hB.symm) e he
   have hinj := rename_injective hper hY
   let Yp : Equiv.Perm (ZMod n) := Equiv.ofBijective Y (Finite.injective_iff_bijective.mp hinj)
-  have walks1 : ∀ (C : Finset (ZMod n)) d, walks C 1 0 d = share C 0 d := fun C d => by simp [walks]
   -- the pairs half the note clock apart
   have Yo : ∀ x, Y (x + h) = Y x + h := by
-    refine map_add_half (B := B) hn Yp (fun x y => ?_) (by omega) h₁'
-    have := walks_rename_degree hY hinj 1 0 y x
-    rw [walks1, walks1, zero_add, zero_add] at this
+    refine map_add_half (B := B) hn Yp (fun m x y => ?_) h₁
+    have := walks_rename_degree hY hinj m 0 y x
+    rw [zero_add, zero_add] at this
     rw [← this]
     congr 1
     change Y y - Y x = _
     ring
   have eo : ∀ x, e (x + h) = e x + h := by
-    refine map_add_half (B := B) hn e (fun x y => ?_) (by omega) h₁'
-    have := walks_rename_chord hY hinj 1 0 (-x) (-y)
-    rw [walks1, walks1] at this
+    refine map_add_half (B := B) hn e (fun m x y => ?_) h₁
+    have := walks_rename_chord hY hinj m 0 (-x) (-y)
     rw [show y - x = -x - -y by ring, ← this]
     congr 1
     rw [zero_sub, zero_sub, neg_neg, neg_neg]
@@ -472,6 +456,39 @@ theorem affineEquiv_of_nerveIso_tetrad_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 
     · convert mB.1 using 1; linear_combination hwo + oo
     · convert mB.2.2.1 using 1; linear_combination m + oo
     · convert mB.2.2.2 using 1; linear_combination hwc + m + oo
+
+/-- The same when half the note clock is the only interval that occurs twice in the chord. -/
+theorem affineEquiv_of_nerveIso_tetrad_half {h : ℕ} (hn : n = 2 * h) (h8 : ¬ 8 ∣ n) {b c : ZMod n}
+    (hA : ({0, (h : ZMod n), b, c} : Finset (ZMod n)).card = 4)
+    (ho : share {0, (h : ZMod n), b, c} 0 h = 2)
+    (h₁ : ∀ d : ZMod n, d ≠ 0 → d ≠ h → share {0, (h : ZMod n), b, c} 0 d ≤ 1)
+    (h₂ : 4 * (c - b) ≠ 0) {B : Finset (ZMod n)} (hB : B.card = 4)
+    (hN : NerveIso {0, (h : ZMod n), b, c} B) : AffineEquiv {0, (h : ZMod n), b, c} B := by
+  set A : Finset (ZMod n) := {0, (h : ZMod n), b, c} with hAdef
+  have full : ∀ x y : ZMod n, A.image (x - ·) = A.image (y - ·) → share A x y = 4 := by
+    intro x y hxy
+    rw [share, hxy, inter_self, card_image_of_injective _ sub_right_injective, hA]
+  have h₁' : ∀ d : ZMod n, d ≠ 0 → share A 0 d = 2 → d = h := fun d hd he => by
+    by_contra hne
+    have := h₁ d hd hne
+    omega
+  refine affineEquiv_of_nerveIso_tetrad_half_walks hn h8 hA ?_ (fun d hd => ?_) h₂ hB hN
+  · intro x y hxy
+    by_contra hne
+    have h4 : share A 0 (y - x) = 4 := by
+      rw [← share_add A 0 (y - x) x, zero_add, sub_add_cancel]
+      exact full x y hxy
+    rcases eq_or_ne (y - x) h with e | e
+    · rw [e] at h4; omega
+    · have := h₁ _ (sub_ne_zero.mpr (Ne.symm hne)) e
+      omega
+  · have h1 := hd 1
+    simp only [walks, ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, ite_true] at h1
+    refine h₁' d ?_ (h1.trans ho)
+    rintro rfl
+    have := full 0 0 rfl
+    have h1' : share A 0 0 = share A 0 h := h1
+    omega
 
 /-- An example on 34 degrees: the chord `{0, 17, 1, 3}` is determined by the nerve of its cover. -/
 theorem affineEquiv_of_nerveIso_half_thirtyFour {B : Finset (ZMod 34)} (hB : B.card = 4)
