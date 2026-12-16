@@ -1,7 +1,8 @@
 module
 
+public import MusicConjectures.Chords.PrimeChords
 public import MusicConjectures.Chords.RingRigidity
-public import MusicConjectures.Chords.TetradPrime
+public import MusicConjectures.Chords.WalkCodes
 
 /-!
 # Four-note chords on a number of notes that is not prime

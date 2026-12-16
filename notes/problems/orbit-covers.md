@@ -223,25 +223,26 @@ that can be joined, an affine map sends one chord onto the other (`affineEquiv_o
   (`PairRigid`). This takes in symmetric chords, such as the minor seventh on 31 degrees, where the
   symmetry leaves no note in place.
 
-**Proved here: the theorem for all chords of four notes on 5, 7, 11, 17, 19, 23, 29, 31, 41 and 43
-degrees** (`TetradPrime.lean`, `tetradNerveConverse_nineteen`, `tetradNerveConverse_thirtyOne` and
-so on). On a prime number of degrees every chord of four notes is an affine image of some
-`{0, 1, b, c}`. On these numbers of degrees the third case settles all of them but the images of
-one chord, for instance `{0, 1, 5, 25}` on 31 degrees, and one chord left alone is settled by the
-others (`tetradNerveConverse_of_check`). The same check does not settle 13 and 37, where two
-classes are left.
-
 - `affineEquiv_of_nerveIso_ringRigid` (`RingRigidity.lean`), a fourth case that joins the first and
   the third: opposite steps use the same note in the rings of six whose opposite steps have the same
   numbers of closed walks and whose opposite corners have the same numbers of walks between their
   two notes (`RingRigid`). A nerve isomorphism sends each ring it uses to such a ring.
 
-**Proved here: the theorem for all chords of four notes on every prime number of degrees**
-(`TetradUniform.lean`, `tetradNerveConverse_prime`), and on every number of degrees that no prime up
-to 23 divides (`tetradNerveConverse_of_primes`). Walks of one and two steps and rings of six only
-depend on which sums of three notes are equal. When the numbers from 1 to 27 are invertible, these
-equalities are those of one of 26 chords of integers (`exists_sameSums`), and each of the 26 passes
-the third or the fourth test (`models_check`).
+**Proved here: chords of any size on a prime number of degrees** (`PrimeChords.lean`,
+`affineEquiv_of_nerveIso_prime`), from a theorem of PaperLib. The graph that joins the chords of the
+cover to their degrees is a Cayley graph of the dihedral group: the rotations are the degrees and
+the reflections are the chords. L. Babai (Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336,
+doi:10.1007/BF01895854) proved that for a prime `p` two isomorphic Cayley graphs of the dihedral
+group of order `2p` differ by an automorphism of the group, and PaperLib has it as
+`DihedralGroup.isDCIGroup_of_prime`. On the reflections such an automorphism is an affine map.
+PaperLib also has Babai's criterion for any finite group
+(`Group.isDCIGroup_iff_forall_conj_leftMulSubgroup`) and Schur rings (`Algebra/SchurRing`).
+
+**Proved here: the theorem for all chords of four notes on every number of degrees that no prime up
+to 23 divides** (`TetradUniform.lean`, `tetradNerveConverse_of_primes`). Walks of one and two steps
+and rings of six only depend on which sums of three notes are equal. When the numbers from 1 to 27
+are invertible, these equalities are those of one of 26 chords of integers (`exists_sameSums`), and
+each of the 26 passes the third or the fourth test (`models_check`).
 
 Computed, not proved (Python, not committed): for 5 to 44 degrees, the multiples of 8 left out, the
 first and third cases together cover 1796 of the 2056 affine classes of four-note chords. The
@@ -318,6 +319,10 @@ number gives `b` up to a unit and up to `h`.
 Computed (Python, not committed), counting each class under every theorem above: on the composite
 `n` from 6 to 45 not divisible by 8, 35 of the 1901 classes are left. On 33, 34, 38 and 39 degrees
 none is left, but the theorem for these whole note clocks is not assembled in Lean yet.
+
+Computed (Python, not committed): the symmetries of the cover that fix a chord exchange its notes.
+In the 35 classes left, all four notes are exchanged in 14, three in 9, two pairs in 4, one pair in
+5 and none in 3. These are the cases of the proof of Koike and Kovács (§4, pp. 15–19).
 
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
 with a prime factor up to 23 that are not themselves prime (6, 9, 12, 18, 22, 25, 26 and 27 are

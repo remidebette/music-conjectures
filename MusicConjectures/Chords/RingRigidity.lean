@@ -115,4 +115,12 @@ theorem affineEquiv_of_nerveIso_ringRigid {A B : Finset (ZMod n)} (hAB : A.card 
   have := const x hx 0 c hc
   rwa [zero_add] at this
 
+/-- **A chord with no period, in whose cover opposite steps of every ring of six use the same
+note, is determined by the nerve of its cover up to an affine map.** The size of the chord and the
+number of degrees are free. -/
+theorem affineEquiv_of_nerveIso_hexRigid {A B : Finset (ZMod n)} (hAB : A.card = B.card)
+    (hA : HexRigid A) (hper : Function.Injective fun x : ZMod n => A.image (x - ·))
+    (h : NerveIso A B) : AffineEquiv A B :=
+  affineEquiv_of_nerveIso_ringRigid hAB hA.ringRigid hper h
+
 end OrbitCover

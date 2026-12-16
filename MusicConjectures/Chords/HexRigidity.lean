@@ -13,13 +13,14 @@ after six steps the walk is closed, because `a - b + c - a + b - c = 0`. In such
 opposite steps use the same note.
 
 **If every ring of six in the cover of `A` is of this kind (`HexRigid A`) and `A` has no period,
-the nerve of the cover determines `A` up to an affine map** (`affineEquiv_of_nerveIso_hexRigid`).
+the nerve of the cover determines `A` up to an affine map** (`affineEquiv_of_nerveIso_hexRigid`,
+in `RingRigidity`).
 The size of the chord is free, and so is the number of degrees.
 
 The proof. A nerve isomorphism sends the rings of six of one cover to rings of six of the other.
 Opposite steps of the image use the same note, so the note by which a step is taken is renamed in
 the same way on opposite steps. This forces the renaming of notes to be the same on two chords
-that share a degree (`rename_step`), hence on all the chords that can be joined, and the
+that share a degree (`rename_step_of_hex`), hence on all the chords that can be joined, and the
 isomorphism then moves by constant steps.
 
 For four notes this covers the chords in general position. The theorem of H. Koike and I. Kovács
@@ -119,31 +120,6 @@ theorem rename_surj (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image 
   rw [h1, sub_sub_cancel]
 
 omit [NeZero n] in
-/-- The ring of six through the notes `a`, `b`, `c`: the note `c` has the same name in the chords
-`x` and `x - a + b`. -/
-theorem rename_hex (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image (Y x - ·))
-    (hinj : Function.Injective Y) (hB : HexRigid B) (x : ZMod n) {a b c : ZMod n}
-    (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    Y (x - a + b) - e (x - a + b - c) = Y x - e (x - c) := by
-  have m := fun y {a : ZMod n} (ha : a ∈ A) => rename_mem hY y ha
-  -- the two other chords of the ring, and its three degrees
-  have p₁ : x - a + b - b = x - a := by ring
-  have p₂ : x - c + b - a = x - a + b - c := by ring
-  have p₃ : x - c + b - b = x - c := by ring
-  have n₁ : x ≠ x - a + b := fun h => hab (by linear_combination h)
-  have n₂ : x - a + b ≠ x - c + b := fun h => hac (by linear_combination -h)
-  have n₃ : x - c + b ≠ x := fun h => hbc (by linear_combination h)
-  refine hB _ (m (x - a + b) hc) _ (m (x - c + b) ha) _ (m (x - c + b) hb) _ (m x hc) _ (m x ha) _
-    (m (x - a + b) hb) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · rw [p₂]; exact fun h => n₂ (hinj (sub_left_injective h))
-  · exact fun h => hab (rename_inj _ h)
-  · rw [p₃]; exact fun h => n₃ (hinj (sub_left_injective h))
-  · exact fun h => hac (rename_inj _ h).symm
-  · rw [p₁]; exact fun h => n₁ (hinj (sub_left_injective h))
-  · exact fun h => hbc (rename_inj _ h)
-  · rw [p₁, p₂, p₃]; ring
-
-omit [NeZero n] in
 /-- Two chords that share a degree rename the notes in the same way, as soon as rings of six do not
 change the name of a note. -/
 theorem rename_step_of_hex
@@ -183,14 +159,6 @@ theorem rename_step_of_hex
     · rw [← other t ht hat hbt] at hte
       exact absurd (rename_inj _ hte).symm hat
   · exact other c hc hac hbc
-
-omit [NeZero n] in
-/-- Two chords that share a degree rename the notes in the same way. -/
-theorem rename_step (hY : ∀ x, (A.image (x - ·)).map e.toEmbedding = B.image (Y x - ·))
-    (hinj : Function.Injective Y) (hB : HexRigid B) (x : ZMod n) {a b : ZMod n}
-    (ha : a ∈ A) (hb : b ∈ A) {c : ZMod n} (hc : c ∈ A) :
-    Y (x - a + b) - e (x - a + b - c) = Y x - e (x - c) :=
-  rename_step_of_hex hY hinj (fun x _ _ _ => rename_hex hY hinj hB x) x ha hb hc
 
 end Rename
 
@@ -259,57 +227,5 @@ theorem rename_injective {A B : Finset (ZMod n)} {e : Equiv.Perm (ZMod n)} {Y : 
   have h1 := hY x
   rw [hxx, ← hY x'] at h1
   exact map_injective _ h1
-
-/-! ### The theorem -/
-
-/-- **A chord with no period, in whose cover opposite steps of every ring of six use the same
-note, is determined by the nerve of its cover up to an affine map.** The size of the chord and the
-number of degrees are free. -/
-theorem affineEquiv_of_nerveIso_hexRigid {A B : Finset (ZMod n)} (hAB : A.card = B.card)
-    (hA : HexRigid A) (hper : Function.Injective fun x : ZMod n => A.image (x - ·))
-    (h : NerveIso A B) : AffineEquiv A B := by
-  refine affineEquiv_of_forall_zero hAB hper h fun C h0 hCA hperC ⟨e, he⟩ => ?_
-  choose Y hY using blocks_of_nerveIso hCA e he
-  have hinj := rename_injective hperC hY
-  have const : ∀ d ∈ AddSubgroup.closure (C : Set (ZMod n)), ∀ x, ∀ c ∈ C,
-      Y (x + d) - e (x + d - c) = Y x - e (x - c) := by
-    intro d hd
-    induction hd using AddSubgroup.closure_induction with
-    | mem a ha =>
-      intro x c hc
-      have := rename_step hY hinj hA x h0 (mem_coe.mp ha) hc
-      rwa [sub_zero] at this
-    | zero => intro x c _; rw [add_zero]
-    | add d d' _ _ ih ih' => intro x c hc; rw [← add_assoc, ih' _ c hc, ih x c hc]
-    | neg d _ ih =>
-      intro x c hc
-      have := ih (x + -d) c hc
-      rw [neg_add_cancel_right] at this
-      exact this.symm
-  refine affineEquiv_of_rename_const (Y := Y) he h0 fun x hx c hc => ?_
-  have := const x hx 0 c hc
-  rwa [zero_add] at this
-
-set_option synthInstance.maxSize 2000 in
-set_option synthInstance.maxHeartbeats 400000 in
-/-- The chord `{0, 1, 4, 5}` on 17 degrees satisfies the hypothesis. -/
-theorem hexRigid_seventeen : HexRigid ({0, 1, 4, 5} : Finset (ZMod 17)) := by
-  have key : ∀ s₁ ∈ ({0, 1, 4, 5} : Finset (ZMod 17)), ∀ s₂ ∈ ({0, 1, 4, 5} : Finset (ZMod 17)),
-      ∀ s₃ ∈ ({0, 1, 4, 5} : Finset (ZMod 17)), ∀ s₄ ∈ ({0, 1, 4, 5} : Finset (ZMod 17)),
-      ∀ s₅ ∈ ({0, 1, 4, 5} : Finset (ZMod 17)),
-        s₁ ≠ s₂ ∧ s₂ ≠ s₃ ∧ s₃ ≠ s₄ ∧ s₄ ≠ s₅ ∧ s₅ ≠ s₁ + s₃ + s₅ - s₂ - s₄ ∧
-          s₁ + s₃ + s₅ - s₂ - s₄ ≠ s₁ ∧
-          s₁ + s₃ + s₅ - s₂ - s₄ ∈ ({0, 1, 4, 5} : Finset (ZMod 17)) → s₁ = s₄ := by
-    decide +kernel
-  intro s₁ h₁ s₂ h₂ s₃ h₃ s₄ h₄ s₅ h₅ s₆ h₆ n₁ n₂ n₃ n₄ n₅ n₆ hs
-  have h6 : s₁ + s₃ + s₅ - s₂ - s₄ = s₆ := by rw [hs]; ring
-  exact key s₁ h₁ s₂ h₂ s₃ h₃ s₄ h₄ s₅ h₅
-    (by rw [h6]; exact ⟨n₁, n₂, n₃, n₄, n₅, n₆, h₆⟩)
-
-/-- For instance `{0, 1, 4, 5}` on 17 degrees, two steps of one degree three degrees apart: every
-chord of four notes whose cover has an isomorphic nerve is an affine image of it. -/
-theorem affineEquiv_of_nerveIso_seventeen {B : Finset (ZMod 17)} (hB : B.card = 4)
-    (h : NerveIso {0, 1, 4, 5} B) : AffineEquiv {0, 1, 4, 5} B :=
-  affineEquiv_of_nerveIso_hexRigid (by rw [hB]; decide) hexRigid_seventeen (by decide +kernel) h
 
 end OrbitCover

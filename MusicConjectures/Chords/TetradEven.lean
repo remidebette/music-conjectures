@@ -3,7 +3,6 @@ module
 public import MusicConjectures.Chords.TetradComposite
 public import MusicConjectures.Chords.TetradHalf
 public import MusicConjectures.Chords.TetradPeriodic
-public import MusicConjectures.Chords.TetradUniform
 
 /-!
 # Four-note chords on 6, 18 and 26 notes
@@ -89,7 +88,7 @@ theorem tetradNerveConverse_twentySix : TetradNerveConverse 26 := by
     settled_of_period (by decide +kernel) fun h => absurd (@h 0 13 (by decide +kernel)) (by decide)
   have s : Settled (({0, 1, 3, 9} : Finset (ZMod 13)).image (spread 26 2)) :=
     settled_spread (by norm_num) (by decide) (by decide) (by decide +kernel)
-      fun B hB hN => tetradNerveConverse_thirteen _ B (by decide +kernel) hB hN
+      fun B hB hN => tetradNerveConverse_prime (by decide +kernel) _ B (by decide +kernel) hB hN
   have e : ({0, 1, 3, 9} : Finset (ZMod 13)).image (spread 26 2) = {0, 2, 6, 18} := by
     decide +kernel
   rw [e] at s

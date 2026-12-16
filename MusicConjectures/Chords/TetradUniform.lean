@@ -1,14 +1,15 @@
 module
 
+public import MusicConjectures.Chords.PrimeChords
 public import MusicConjectures.Chords.RingRigidity
-public import MusicConjectures.Chords.TetradPrime
+public import MusicConjectures.Chords.WalkCodes
 
 /-!
-# Four-note chords on every prime number of notes
+# Four-note chords on the numbers of notes with no small prime factor
 
-**On every prime number of degrees, two chords of four notes whose orbit covers have isomorphic
-nerves are affinely equivalent** (`tetradNerveConverse_prime`). More generally this holds on every
-number of degrees that no prime number up to 23 divides (`tetradNerveConverse_of_primes`).
+**On every number of degrees that no prime number up to 23 divides, two chords of four notes whose
+orbit covers have isomorphic nerves are affinely equivalent** (`tetradNerveConverse_of_primes`). The
+prime numbers of degrees are in `PrimeChords`, for chords of any size.
 
 These are cases of the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
 graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2). The proof is
@@ -21,8 +22,6 @@ another one, and it treats all these numbers of degrees at once:
   three is a linear relation between the three intervals of the chord. Two independent relations
   fix the intervals up to a factor, and there are 73 relations up to sign, so the check is finite;
 * each of the 26 passes the test of `PairCounts` or the test of `RingRigidity` (`models_check`).
-
-The primes below 29 are done one by one, in `TetradPrime` and here for 13.
 -/
 
 @[expose] public section
@@ -510,7 +509,7 @@ theorem tetradNerveConverse_of_isUnit [NeZero n]
     have := hsum (t.symm i) (t.symm j) (t.symm k) (t.symm i') (t.symm j') (t.symm k')
     simpa only [Function.comp, key] using this
   have hper : Function.Injective fun x : ZMod n => (univ.image s).image (x - ·) :=
-    injective_blocks_of_isUnit (by exact_mod_cast hU 4 (by norm_num) (by norm_num)) hA
+    injective_blocks_of_isUnit_card (by rw [hA]; exact_mod_cast hU 4 (by norm_num) (by norm_num))
   rcases models_check W hW with h | h
   · exact affineEquiv_of_nerveIso_pairRigid (hA.trans hB.symm)
       (himg ▸ pairRigid_of_check hs' hsum' h) hper hAB
@@ -531,85 +530,5 @@ theorem tetradNerveConverse_of_primes [NeZero n] (h : ∀ q : ℕ, q.Prime → q
   omega
 
 end Uniform
-
-/-! ### Thirteen degrees, and every prime -/
-
-local instance : Fact (Nat.Prime 13) := ⟨by decide +kernel⟩
-
-/-- On 13 degrees the chord `{0, 1, 3, 11}` passes the test on rings of six. -/
-theorem ringRigid_thirteen : RingRigid ({0, 1, 3, 11} : Finset (ZMod 13)) := by
-  let T : Finset (ZMod 13) := {0, 1, 3, 11}
-  have h : ∀ s₁ ∈ T, ∀ s₂ ∈ T, ∀ s₃ ∈ T, ∀ s₄ ∈ T, ∀ s₅ ∈ T, s₁ ≠ s₂ ∧ s₂ ≠ s₃ ∧ s₃ ≠ s₄ ∧ s₄ ≠ s₅ ∧
-      s₅ ≠ s₁ + s₃ + s₅ - s₂ - s₄ ∧ s₁ + s₃ + s₅ - s₂ - s₄ ≠ s₁ ∧ s₁ + s₃ + s₅ - s₂ - s₄ ∈ T ∧
-      noteCount T 1 s₁ = noteCount T 1 s₄ ∧ noteCount T 1 s₂ = noteCount T 1 s₅ ∧
-      noteCount T 1 s₃ = noteCount T 1 (s₁ + s₃ + s₅ - s₂ - s₄) ∧
-      walks T 1 0 (s₁ - s₂) = walks T 1 0 (s₄ - s₅) ∧
-      walks T 1 0 (s₂ - s₃) = walks T 1 0 (s₅ - (s₁ + s₃ + s₅ - s₂ - s₄)) ∧
-      walks T 1 0 (s₃ - s₄) = walks T 1 0 (s₁ + s₃ + s₅ - s₂ - s₄ - s₁) → s₁ = s₄ := by
-    decide +kernel
-  intro s₁ h₁ s₂ h₂ s₃ h₃ s₄ h₄ s₅ h₅ s₆ h₆ n₁ n₂ n₃ n₄ n₅ n₆ hs k₁ k₂ k₃ w₁ w₂ w₃
-  obtain rfl : s₆ = s₁ + s₃ + s₅ - s₂ - s₄ := by linear_combination -hs
-  exact h s₁ h₁ s₂ h₂ s₃ h₃ s₄ h₄ s₅ h₅ ⟨n₁, n₂, n₃, n₄, n₅, n₆, h₆, k₁ 1, k₂ 1, k₃ 1, w₁ 1, w₂ 1,
-    w₃ 1⟩
-
-/-- On 13 degrees the nerve determines every chord of four notes up to an affine map. -/
-theorem tetradNerveConverse_thirteen : TetradNerveConverse 13 := by
-  have h : ∀ b c : ZMod 13, ({0, 1, b, c} : Finset (ZMod 13)).card = 4 →
-      noSwap (2 ^ 17) (walkCodes {0, 1, b, c} (2 ^ 17) 4) 0 1 b c = true ∨
-        (∃ u t : ZMod 13, u ≠ 0 ∧
-          ({0, 1, b, c} : Finset (ZMod 13)).image (fun x => u * x + t) = {0, 1, 3, 11}) ∨
-        ∃ u t : ZMod 13, u ≠ 0 ∧
-          ({0, 1, b, c} : Finset (ZMod 13)).image (fun x => u * x + t) = {0, 1, 3, 9} := by
-    decide +kernel
-  -- a chord is determined by its nerve, or it is an image of `{0, 1, 3, 9}`
-  have key : ∀ A : Finset (ZMod 13), A.card = 4 →
-      (∀ B : Finset (ZMod 13), B.card = 4 → NerveIso A B → AffineEquiv A B) ∨
-        AffineEquiv A {0, 1, 3, 9} := by
-    intro A hA
-    obtain ⟨b, c, hAD, hD⟩ := exists_affineEquiv_zero_one hA
-    rcases h b c hD with h₁ | ⟨u, t, hu, hT⟩ | ⟨u, t, hu, hT⟩
-    · refine .inl fun B hB hN => hAD.trans ?_
-      exact affineEquiv_of_nerveIso_pairRigid (hD.trans hB.symm)
-        (pairRigid_of_noSwap (by norm_num) _ 4 (by norm_num) hD h₁)
-        (injective_blocks_of_prime (by norm_num) hD) (hAD.symm.nerveIso.trans hN)
-    · have hAT : AffineEquiv A {0, 1, 3, 11} := hAD.trans ⟨u, u⁻¹, t, mul_inv_cancel₀ hu, hT⟩
-      have hT4 : ({0, 1, 3, 11} : Finset (ZMod 13)).card = 4 := by decide +kernel
-      refine .inl fun B hB hN => hAT.trans ?_
-      exact affineEquiv_of_nerveIso_ringRigid (hT4.trans hB.symm) ringRigid_thirteen
-        (injective_blocks_of_prime (by norm_num) hT4) (hAT.symm.nerveIso.trans hN)
-    · exact .inr (hAD.trans ⟨u, u⁻¹, t, mul_inv_cancel₀ hu, hT⟩)
-  intro A B hA hB hAB
-  rcases key A hA with h₁ | h₁
-  · exact h₁ B hB hAB
-  rcases key B hB with h₂ | h₂
-  · exact (h₂ A hA hAB.symm).symm
-  · exact h₁.trans h₂.symm
-
-/-- **On every prime number of degrees the nerve determines every chord of four notes** up to an
-affine map. -/
-theorem tetradNerveConverse_prime {p : ℕ} (hp : p.Prime) : TetradNerveConverse p := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  by_cases h : 29 ≤ p
-  · exact tetradNerveConverse_of_primes fun q hq hqp =>
-      ((Nat.prime_dvd_prime_iff_eq hq hp).mp hqp).symm ▸ h
-  have small : p < 4 → TetradNerveConverse p := fun hlt A _ hA _ _ => by
-    have := card_le_univ A
-    rw [ZMod.card, hA] at this
-    omega
-  have hlt : p < 29 := not_le.mp h
-  have cases : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 19 ∨ p = 23 := by
-    have : ∀ q < 29, q.Prime → q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 11 ∨ q = 13 ∨ q = 17 ∨ q = 19 ∨
-      q = 23 := by decide +kernel
-    exact this p hlt hp
-  rcases cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact small (by norm_num)
-  · exact small (by norm_num)
-  · exact tetradNerveConverse_five
-  · exact tetradNerveConverse_seven
-  · exact tetradNerveConverse_eleven
-  · exact tetradNerveConverse_thirteen
-  · exact tetradNerveConverse_seventeen
-  · exact tetradNerveConverse_nineteen
-  · exact tetradNerveConverse_twentyThree
 
 end OrbitCover

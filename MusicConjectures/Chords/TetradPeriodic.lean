@@ -30,21 +30,6 @@ namespace OrbitCover
 
 variable {n : ℕ} [NeZero n]
 
-/-- Two sets of notes that reach the same number of degrees reach the same degrees. -/
-theorem closure_eq_of_card_eq {S T : AddSubgroup (ZMod n)} (h : Nat.card S = Nat.card T) :
-    S = T := by
-  have key : ∀ R : AddSubgroup (ZMod n), (R : Set (ZMod n)) =
-      ((univ.filter fun x : ZMod n => Nat.card R • x = 0 : Finset (ZMod n)) : Set (ZMod n)) := by
-    intro R
-    refine Set.eq_of_subset_of_ncard_le (fun x hx => ?_) ?_ (Finset.finite_toSet _)
-    · rw [mem_coe, mem_filter]
-      have : Nat.card R • (⟨x, hx⟩ : R) = 0 := card_nsmul_eq_zero'
-      exact ⟨mem_univ _, congrArg Subtype.val this⟩
-    · rw [Set.ncard_coe_finset]
-      exact IsAddCyclic.card_nsmul_eq_zero_le Nat.card_pos
-  apply SetLike.coe_injective
-  rw [key S, key T, h]
-
 /-- A chord of four notes whose blocks repeat contains, with each note, the note half the note clock
 away. -/
 theorem exists_half_period {A : Finset (ZMod n)} (hA : A.card = 4)
@@ -140,9 +125,10 @@ theorem settled_of_period {A : Finset (ZMod n)} (hA : A.card = 4)
   have hN' : NerveIso {0, o', b, b + o'} {0, o', c, c + o'} :=
     hAb.symm.nerveIso.trans (hN.trans hBc.nerveIso)
   -- the two chords reach the same degrees
-  have hcl := closure_eq_of_card_eq (le_antisymm
-    (card_closure_le_of_nerveIso (cA.trans cB.symm) (by simp) hN')
-    (card_closure_le_of_nerveIso (cB.trans cA.symm) (by simp) hN'.symm))
+  have hcard := le_antisymm (card_closure_le_of_nerveIso (cA.trans cB.symm) (by simp) hN')
+    (card_closure_le_of_nerveIso (cB.trans cA.symm) (by simp) hN'.symm)
+  have hcl := le_antisymm (IsAddCyclic.addSubgroup_le_iff_card_dvd.mpr hcard.dvd)
+    (IsAddCyclic.addSubgroup_le_iff_card_dvd.mpr hcard.symm.dvd)
   -- a degree reached is a multiple of `b`, up to half the note clock
   have reach : ∀ b x : ZMod n,
       x ∈ AddSubgroup.closure (({0, o', b, b + o'} : Finset (ZMod n)) : Set (ZMod n)) →

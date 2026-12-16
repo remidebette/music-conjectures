@@ -60,7 +60,7 @@ theorem tetradNerveConverse_nine : TetradNerveConverse 9 := by
 theorem tetradNerveConverse_twentyFive : TetradNerveConverse 25 := by
   have h₁ : Settled (({0, 1, 2, 3} : Finset (ZMod 5)).image (spread 25 5)) :=
     settled_spread (by norm_num) (by decide) (by decide) (by decide +kernel)
-      fun B hB hN => tetradNerveConverse_five _ B (by decide +kernel) hB hN
+      fun B hB hN => tetradNerveConverse_prime Nat.prime_five _ B (by decide +kernel) hB hN
   have e : ({0, 1, 2, 3} : Finset (ZMod 5)).image (spread 25 5) = {0, 5, 10, 15} := by
     decide +kernel
   rw [e] at h₁
