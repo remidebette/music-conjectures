@@ -23,11 +23,13 @@ The proof looks at the subgroup `P` of order `p`, for a prime `p` that divides t
   `y * z` for `z` in `P`, and then `z`. So every basic set but `{1}` holds `P` without `1`
   (`isTrivial_of_primitive_of_ne`).
 * If `p ^ 2` divides the order (`isTrivial_of_primitive`): in the product of a basic set with its
-  inverse, an element of `P` has a large coefficient, so every element does. This leaves no room for two basic sets.
+  inverse, an element of `P` has a large coefficient, so every element does. This leaves no room
+  for two basic sets.
 
 **Sources.** The theorem is due to I. Schur: H. Wielandt, *Finite Permutation Groups* (Academic
 Press, 1964), §25. The proof here is another one for the orders that a square divides. The Lean
-rests on PaperLib's Schur rings (`PaperLib/Algebra/SchurRing/`, release v4.36.0; PaperLib is AI-written and agent-reviewed).
+rests on PaperLib's Schur rings (`PaperLib/Algebra/SchurRing/`, release v4.36.0; PaperLib is
+AI-written and agent-reviewed).
 -/
 
 @[expose] public section

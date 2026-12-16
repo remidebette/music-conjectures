@@ -256,7 +256,7 @@ theorem IsFreeAt.mulAut_pow_mem {A : SchurRing F G} (hA : A.IsDense) {p : ℕ} (
 theorem IsFreeAt.governs_pow {A : SchurRing F G} (hA : A.IsDense) {p : ℕ} (hp : p.Prime) {x : G}
     (hp2 : p * p ∣ orderOf x) (hfree : A.IsFreeAt x) : A.Governs x (x ^ p) := by
   refine ⟨fun σ hσ => hfree.mulAut_pow_mem hA hp hp2 hσ, fun w hw => ?_⟩
-  obtain ⟨y, hy, rfl⟩ := exists_pow_eq_of_mem_basicSet_pow hA hp hp2
+  obtain ⟨y, hy, rfl⟩ := exists_pow_eq_of_mem_basicSet_pow hp hp2
     (hfree p hp ((dvd_mul_right p p).trans hp2)) hw
   obtain ⟨σ, rfl, -⟩ := A.exists_mulAut_of_mem_basicSet hy (A.orderOf_eq_of_mem_basicSet hA hy).symm
   exact ⟨σ, hy, map_pow σ x p⟩

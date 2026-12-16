@@ -56,14 +56,32 @@ theorem mulAut_pow_mem_basicSet (A : SchurRing F G) {x : G} {σ : MulAut G}
 
 variable [CharZero F] [Finite G] [IsCyclic G]
 
+/-- Multiplying `x` by `w` keeps its order if `w ^ m = 1` and `m ^ 2` divides this order. -/
+theorem orderOf_mul_eq_of_pow_eq_one {x w : G} {m : ℕ} (hw : w ^ m = 1)
+    (hm : m * m ∣ orderOf x) : orderOf (w * x) = orderOf x := by
+  have hm0 : m ≠ 0 := by
+    rintro rfl
+    exact (orderOf_pos x).ne' (by simpa using hm)
+  have h1 : w ∈ Subgroup.zpowers (x ^ m) := by
+    rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, orderOf_pow_of_dvd hm0 ((dvd_mul_right m m).trans hm)]
+    exact (orderOf_dvd_of_pow_eq_one hw).trans (Nat.dvd_div_of_mul_dvd hm)
+  have h2 : w ∈ Subgroup.zpowers (w * x) := by
+    refine Subgroup.zpowers_le.mpr ?_ h1
+    have h3 := Subgroup.pow_mem _ (Subgroup.mem_zpowers (w * x)) m
+    rwa [mul_pow, hw, one_mul] at h3
+  refine Nat.dvd_antisymm ?_ ?_ <;> rw [← IsCyclic.mem_zpowers_iff_orderOf_dvd]
+  · exact Subgroup.mul_mem _ (Subgroup.zpowers_le.mpr
+      (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) m) h1) (Subgroup.mem_zpowers x)
+  · exact (Subgroup.mul_mem_cancel_left _ h2).mp (Subgroup.mem_zpowers _)
+
 /-- One element `z ≠ 1` with `z ^ q = 1` and `z * x` in the basic set of `x` is enough for this
 basic set to be periodic at `q`. -/
-theorem isPeriodicAt_of_mem {A : SchurRing F G} (hA : A.IsDense) {q : ℕ} (hq : q.Prime) {x z : G}
+theorem isPeriodicAt_of_mem {A : SchurRing F G} {q : ℕ} (hq : q.Prime) {x z : G}
     (hq2 : q * q ∣ orderOf x) (hz : z ^ q = 1) (hz1 : z ≠ 1) (hmem : z * x ∈ A.basicSet x) :
     A.IsPeriodicAt q x := by
   intro y hy
   obtain ⟨σ, hσx, hσ⟩ := A.exists_mulAut_of_mem_basicSet hmem
-    (A.orderOf_eq_of_mem_basicSet hA hmem).symm
+    (orderOf_mul_eq_of_pow_eq_one hz hq2).symm
   have hyz : y ∈ Subgroup.zpowers z := by
     rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, orderOf_eq_prime hz hz1 (hp := ⟨hq⟩)]
     exact orderOf_dvd_of_pow_eq_one hy
@@ -108,7 +126,7 @@ def IsFreeAt (A : SchurRing F G) (x : G) : Prop :=
 
 /-- If the basic set of `x` is not periodic at a prime `p` with `p ^ 2` dividing the order of `x`,
 the basic set of `x ^ p` holds only `p`-th powers of elements of that of `x`. -/
-theorem exists_pow_eq_of_mem_basicSet_pow {A : SchurRing F G} (hA : A.IsDense) {p : ℕ}
+theorem exists_pow_eq_of_mem_basicSet_pow {A : SchurRing F G} {p : ℕ}
     (hp : p.Prime) {x : G} (hp2 : p * p ∣ orderOf x) (hper : ¬ A.IsPeriodicAt p x) {w : G}
     (hw : w ∈ A.basicSet (x ^ p)) : ∃ y ∈ A.basicSet x, y ^ p = w := by
   classical
@@ -119,7 +137,7 @@ theorem exists_pow_eq_of_mem_basicSet_pow {A : SchurRing F G} (hA : A.IsDense) {
         ⟨mem_filter.mpr ⟨A.mem_basicSet_self x, rfl⟩, fun y hy => ?_⟩
       obtain ⟨hy, hyp⟩ := mem_filter.mp hy
       by_contra hne
-      refine hper (isPeriodicAt_of_mem hA hp hp2 (z := y * x⁻¹) ?_ ?_ ?_)
+      refine hper (isPeriodicAt_of_mem hp hp2 (z := y * x⁻¹) ?_ ?_ ?_)
       · rw [mul_pow, inv_pow, hyp, mul_inv_cancel]
       · exact fun h => hne (mul_inv_eq_one.mp h)
       · rwa [inv_mul_cancel_right]
@@ -129,6 +147,57 @@ theorem exists_pow_eq_of_mem_basicSet_pow {A : SchurRing F G} (hA : A.IsDense) {
   simp only [Set.mem_ofPred_eq] at h2
   obtain ⟨y, hy⟩ := card_ne_zero.mp fun h => h2 (h ▸ dvd_zero p)
   exact ⟨y, (mem_filter.mp hy).1, (mem_filter.mp hy).2⟩
+
+omit [CharZero F] in
+/-- Let an automorphism `σ` keep the basic set of `x` and multiply `x` by `v`, with `z = v ^ q` and
+`z ^ q = 1`. If `q ^ 3` divides the order of `x` (16 for `q = 2`), then `z * x` is in this basic
+set. -/
+theorem mul_mem_basicSet_of_pow_eq (A : SchurRing F G) {q : ℕ} (hq : q.Prime) {x v z : G}
+    {σ : MulAut G} (hσ : ∀ y, σ y ∈ A.basicSet x ↔ y ∈ A.basicSet x) (hv : σ x = v * x)
+    (hvz : v ^ q = z) (hzq : z ^ q = 1) (h3 : q * (q * q) ∣ orderOf x)
+    (hexc : q = 2 → 16 ∣ orderOf x) : z * x ∈ A.basicSet x := by
+  have hmem := A.mulAut_pow_mem_basicSet hσ q
+  obtain ⟨c, hc⟩ : ∃ c : ℕ, v = x ^ (q * c) ∧ (q = 2 → 2 ∣ c) := by
+    have hvo : v ^ (q * q) = 1 := by rw [pow_mul, hvz, hzq]
+    obtain ⟨d, hd, hd2⟩ : ∃ d : ℕ, (q * d) * (q * q) ∣ orderOf x ∧ (q = 2 → 2 ∣ d) := by
+      by_cases h2 : q = 2
+      · subst h2
+        exact ⟨2, hexc rfl, fun _ => dvd_rfl⟩
+      · exact ⟨1, by rwa [mul_one], fun h => absurd h h2⟩
+    have hd0 : q * d ≠ 0 := by
+      intro h
+      rw [h, zero_mul] at hd
+      exact (orderOf_pos x).ne' (Nat.eq_zero_of_zero_dvd hd)
+    have h4 : v ∈ Subgroup.zpowers (x ^ (q * d)) := by
+      rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, orderOf_pow_of_dvd hd0
+        ((dvd_mul_right _ _).trans hd)]
+      exact (orderOf_dvd_of_pow_eq_one hvo).trans (Nat.dvd_div_of_mul_dvd hd)
+    obtain ⟨i, hi⟩ := Submonoid.mem_powers_iff _ _ |>.mp (mem_powers_iff_mem_zpowers.mpr h4)
+    exact ⟨d * i, by rw [← hi, ← pow_mul, mul_assoc], fun h => (hd2 h).mul_right i⟩
+  obtain ⟨hc, hc2⟩ := hc
+  have hσv : σ v = z ^ c * v := by
+    conv_lhs => rw [hc, map_pow, hv, mul_pow, ← hc, pow_mul, hvz]
+  have hσz : σ z = z := by
+    rw [← hvz, map_pow, hσv, mul_pow, ← pow_mul, mul_comm c q, pow_mul, hzq, one_pow, one_mul]
+  have hn : ∀ n : ℕ, (σ ^ n) x = z ^ (c * ∑ i ∈ range n, i) * v ^ n * x := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_mul, map_pow, map_pow, hσz, hσv, hv,
+        sum_range_succ, mul_add, pow_add, mul_pow, ← pow_mul, pow_succ]
+      simp only [mul_assoc]
+  rw [hn, hvz] at hmem
+  have h5 : q ∣ c * ∑ i ∈ range q, i := by
+    rcases hq.eq_two_or_odd' with h2 | hodd
+    · exact (h2 ▸ hc2 h2 : q ∣ c).mul_right _
+    · refine Dvd.dvd.mul_left ?_ c
+      have h6 : q ∣ (∑ i ∈ range q, i) * 2 := by
+        rw [sum_range_id_mul_two]
+        exact dvd_mul_right _ _
+      exact (Nat.Coprime.dvd_of_dvd_mul_right (Nat.coprime_two_right.mpr hodd) h6)
+  obtain ⟨e, he⟩ := h5
+  rwa [he, pow_mul, hzq, one_pow, one_mul] at hmem
 
 /-- If the basic set of `x` is free and `p ^ 2` divides the order of `x`, that of `x ^ p` is not
 periodic at the prime `q`, unless `q = p = 2` and the order of `x` is 8 times an odd number. -/
@@ -148,7 +217,7 @@ theorem IsFreeAt.not_isPeriodicAt_pow {A : SchurRing F G} (hA : A.IsDense) {p : 
         (Nat.div_dvd_of_dvd hqx), Nat.div_div_self hqx (orderOf_pos x).ne']⟩
   have hzq : z ^ q = 1 := hz ▸ pow_orderOf_eq_one z
   have hz1 : z ≠ 1 := fun h => hq.one_lt.ne' (by rw [← hz, h, orderOf_one])
-  obtain ⟨y, hy, hyz⟩ := exists_pow_eq_of_mem_basicSet_pow hA hp hp2 (hfree p hp hpx) (hper z hzq)
+  obtain ⟨y, hy, hyz⟩ := exists_pow_eq_of_mem_basicSet_pow hp hp2 (hfree p hp hpx) (hper z hzq)
   obtain ⟨σ, rfl, hσ⟩ := A.exists_mulAut_of_mem_basicSet hy
     (A.orderOf_eq_of_mem_basicSet hA hy).symm
   obtain ⟨v, hv⟩ : ∃ v, σ x = v * x := ⟨σ x * x⁻¹, by rw [inv_mul_cancel_right]⟩
@@ -157,52 +226,11 @@ theorem IsFreeAt.not_isPeriodicAt_pow {A : SchurRing F G} (hA : A.IsDense) {p : 
     exact mul_right_cancel hyz
   have hmul : p * orderOf (x ^ p) = orderOf x := by rw [ho, Nat.mul_div_cancel' hpx]
   have hqq' : q * q ∣ orderOf x := hqq.trans (hmul ▸ dvd_mul_left _ _)
-  refine hfree q hq hqx (isPeriodicAt_of_mem hA hq hqq' hzq hz1 ?_)
+  refine hfree q hq hqx (isPeriodicAt_of_mem hq hqq' hzq hz1 ?_)
   have hmem := A.mulAut_pow_mem_basicSet hσ p
   rcases eq_or_ne q p with rfl | hqp
-  · -- `v` has order `q ^ 2`
-    obtain ⟨c, hc⟩ : ∃ c : ℕ, v = x ^ (q * c) ∧ (q = 2 → 2 ∣ c) := by
-      have h3 : q * (q * q) ∣ orderOf x := hmul ▸ Nat.mul_dvd_mul_left q hqq
-      have hvo : v ^ (q * q) = 1 := by rw [pow_mul, hvz, hzq]
-      obtain ⟨d, hd, hd2⟩ : ∃ d : ℕ, (q * d) * (q * q) ∣ orderOf x ∧ (q = 2 → 2 ∣ d) := by
-        by_cases h2 : q = 2
-        · subst h2
-          exact ⟨2, hexc rfl rfl h3, fun _ => dvd_rfl⟩
-        · exact ⟨1, by rwa [mul_one], fun h => absurd h h2⟩
-      have hd0 : q * d ≠ 0 := by
-        intro h
-        rw [h, zero_mul] at hd
-        exact (orderOf_pos x).ne' (Nat.eq_zero_of_zero_dvd hd)
-      have h4 : v ∈ Subgroup.zpowers (x ^ (q * d)) := by
-        rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, orderOf_pow_of_dvd hd0
-          ((dvd_mul_right _ _).trans hd)]
-        exact (orderOf_dvd_of_pow_eq_one hvo).trans (Nat.dvd_div_of_mul_dvd hd)
-      obtain ⟨i, hi⟩ := Submonoid.mem_powers_iff _ _ |>.mp (mem_powers_iff_mem_zpowers.mpr h4)
-      exact ⟨d * i, by rw [← hi, ← pow_mul, mul_assoc], fun h => (hd2 h).mul_right i⟩
-    obtain ⟨hc, hc2⟩ := hc
-    have hσv : σ v = z ^ c * v := by
-      conv_lhs => rw [hc, map_pow, hv, mul_pow, ← hc, pow_mul, hvz]
-    have hσz : σ z = z := by
-      rw [← hvz, map_pow, hσv, mul_pow, ← pow_mul, mul_comm c q, pow_mul, hzq, one_pow, one_mul]
-    have hn : ∀ n : ℕ, (σ ^ n) x = z ^ (c * ∑ i ∈ range n, i) * v ^ n * x := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih =>
-        rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_mul, map_pow, map_pow, hσz, hσv, hv,
-          sum_range_succ, mul_add, pow_add, mul_pow, ← pow_mul, pow_succ]
-        simp only [mul_assoc]
-    rw [hn, hvz] at hmem
-    have h5 : q ∣ c * ∑ i ∈ range q, i := by
-      rcases hq.eq_two_or_odd' with h2 | hodd
-      · exact (h2 ▸ hc2 h2 : q ∣ c).mul_right _
-      · refine Dvd.dvd.mul_left ?_ c
-        have h6 : q ∣ (∑ i ∈ range q, i) * 2 := by
-          rw [sum_range_id_mul_two]
-          exact dvd_mul_right _ _
-        exact (Nat.Coprime.dvd_of_dvd_mul_right (Nat.coprime_two_right.mpr hodd) h6)
-    obtain ⟨e, he⟩ := h5
-    rwa [he, pow_mul, hzq, one_pow, one_mul] at hmem
+  · exact A.mul_mem_basicSet_of_pow_eq hq hσ hv hvz hzq (hmul ▸ Nat.mul_dvd_mul_left q hqq)
+      fun h2 => hexc rfl h2 (by subst h2; exact hmul ▸ Nat.mul_dvd_mul_left 2 hqq)
   · -- `v ^ (p * q) = 1`, and the square of `p * q` divides the order of `x`
     have h3 : v ^ (p * q) = 1 := by rw [pow_mul, hvz, hzq]
     have h4 : (p * q) * (p * q) ∣ orderOf x := by

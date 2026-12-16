@@ -24,6 +24,7 @@ elements that keep it when they multiply it.
 | The sum of the primitive roots of unity over a free orbit is not zero, and two free orbits of one group with the same sum are equal (Proposition 2.10 below) | `KnownResults/NumberTheory/OrbitSum.lean`, `ZMod.orbitSum_ne_zero`, `ZMod.mem_of_orbitSum_eq` |
 | Dense rings, `x` and `y` of coprime orders: an automorphism that keeps the basic set of `x * y` keeps that of `x`; being a union of cosets of the group of order `q` passes from `x * y` to `x`, and back when `q ^ 2` divides the order of `x` and `q` is prime to the number of units modulo that of `y` | `KnownResultsPaperLib/Algebra/SchurRing/CyclicCoprime.lean` |
 | **Dense rings, any order**: the orbit ring of a group of automorphisms, or a wedge product | `KnownResultsPaperLib/Algebra/SchurRing/CyclicDenseOrbit.lean`, `isOrbit_or_isWedgeProduct_of_isDense`; with `CyclicFree.lean`, `CyclicCharacter.lean` and `CyclicWedge.lean` |
+| A ring that is trivial on a subgroup `H ≠ 1` of composite order is trivial, a tensor product or a wedge product | `KnownResultsPaperLib/Algebra/SchurRing/CyclicTrivialSplit.lean`, `IsTrivialOn.isTrivial_or_isTensorProduct_or_isWedgeProduct`; with `CyclicTrivialSubgroup.lean` |
 
 ## Checked by computer
 
