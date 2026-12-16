@@ -114,6 +114,8 @@ public import MusicConjectures.Chords.TetradClasses
 public import MusicConjectures.Chords.TetradHalf
 public import MusicConjectures.Chords.TetradThird
 public import MusicConjectures.Chords.TetradThirdPair
+public import MusicConjectures.Chords.TetradSubgroup
+public import MusicConjectures.Chords.TetradComposite
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
 public import MusicConjectures.Harmony.ProgressionClock
