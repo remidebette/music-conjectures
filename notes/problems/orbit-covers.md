@@ -279,6 +279,14 @@ other intervals. It settles 24 more (walks of 8 steps at most). Of the 122 left,
 half the note clock apart, 66 have two notes a third of it apart and 34 are others. Of the 22, 6
 have `4 (c - b) = 0`, and in the 16 others walks of 8 steps do not tell `h` from another interval.
 
+**Proved here: chords that contain all three thirds of the note clock** (`TetradThird.lean`,
+`settled_triangle`): on `n = 3t` degrees, for every `n`, the nerve determines `{0, t, 2t, c}`. Three
+chords of its cover have three degrees in common, and in a chord with no period this only happens
+with thirds (`three_shifts`), so a nerve isomorphism keeps them. The note `c` then keeps its name
+everywhere. This settles 21 of the 66 classes with two notes a third of the note clock apart, and
+leaves 101 classes on the composite `n` up to 45. In 42 of the other 45, walks of 8 steps at most
+tell the third from the other intervals (computed, not proved).
+
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
 with a prime factor up to 23 that are not themselves prime (12 and 22 are done). There the relations between
 the notes are no longer those of a chord of integers, because an interval can vanish when it is
