@@ -26,6 +26,7 @@ C: a figure at most). Statuses refreshed from Left to Solve.
 | [mo-92966](mo-92966.md) | Count the connected one-octave regions of a note grid | A | open, no statement, no attempt | A "one-octave hand shapes" figure; 747 square / 3487 hex regions on 12 (computed) |
 | [mo-75325](mo-75325.md) | Ordered interval groups folded by the octave: what is known? | A | open (literature request) | `shortestDistance` is the Lee distance; state it for any note clock |
 | [fuglede-dim-1](fuglede-dim-1.md) | Spectral sets of the line are exactly the tiles? | B | open, crowded, reduced to cyclic cores | Rhythmic canons: the 29 tiles of ℤ/12, all spectral (computed); `Symmetric.stacked` is the sum |
+| [symmetric-chords](symmetric-chords.md) | Which chords have all their notes interchangeable? (our own conjecture, not on Left to Solve) | B | open; 3 notes proved | On 12 and 24 notes, P, L and R are never interchangeable (proved) |
 | [mo-182266](mo-182266.md) | Bound the number of cyclic difference sets | solved | proved, PR #132810 (was B) | Flat-interval chords: none on 12 or 24 (11, 23 prime) |
 | [mo-473013](mo-473013.md) | Which Ã₂ elements come from straight lines across hexagons | B | open, Lean statement (PR #218714 pending) | Loose: pad geometry; pad reflections do not act on notes |
 | [lonely-runner](lonely-runner.md) | Each runner on a circle is once far from all others | B | open, very crowded | Loose: a polyrhythm pulse-cycle figure |
