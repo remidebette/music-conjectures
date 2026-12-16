@@ -20,6 +20,7 @@ elements that keep it when they multiply it.
 | Schur's theorem on `p`-th powers, for `p` dividing the order | `KnownResultsPaperLib/Algebra/SchurRing/PrimePowerMap.lean`, `card_pow_eq_modEq` |
 | Primitive rings are trivial when the square of a prime divides the order (step 1 below) | `KnownResultsPaperLib/Algebra/SchurRing/CyclicPrimitive.lean`, `isTrivial_of_primitive` |
 | Dense rings (every subgroup is an A-subgroup): each basic set is one orbit of the automorphisms that keep it | `KnownResultsPaperLib/Algebra/SchurRing/CyclicDense.lean`, `mem_basicSet_iff_of_isDense` |
+| Short sums of roots of unity do not vanish (for Proposition 2.10 below) | `KnownResults/NumberTheory/ShortCyclotomicSum.lean`, `IsPrimitiveRoot.le_card_of_sum_eq_zero` |
 
 ## Checked by computer
 
