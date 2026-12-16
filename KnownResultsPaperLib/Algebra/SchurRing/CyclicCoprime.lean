@@ -8,16 +8,16 @@ public import PaperLib.Algebra.SchurRing.BasicExt
 # Dense Schur rings over a cyclic group: elements of coprime orders
 
 Let `x` and `y` be elements of coprime orders of a finite commutative group with a Schur ring for
-which every subgroup is a union of basic sets. An element `x' * y'` of the basic set of `x * y`, with
-`x'` in the subgroup of `x` and `y'` in that of `y`, has `x'` in the basic set of `x`
-(`Algebra.SchurRing.mem_basicSet_of_mul_mem_of_coprime`). So an automorphism that keeps the basic set
-of `x * y` keeps that of `x`.
+which every subgroup is a union of basic sets. An element `x' * y'` of the basic set of `x * y`,
+with `x'` in the subgroup of `x` and `y'` in that of `y`, has `x'` in the basic set of `x`
+(`Algebra.SchurRing.mem_basicSet_of_mul_mem_of_coprime`). So an automorphism that keeps the basic
+set of `x * y` keeps that of `x`.
 
 A basic set is *periodic* for a prime `q` when it is a union of cosets of the group of the elements
 of order dividing `q` (`Algebra.SchurRing.IsPeriodicAt`). When `q` divides the order of `x`, the
-basic set of `x` is periodic if that of `x * y` is (`IsPeriodicAt.of_mul_coprime`). The converse holds
-over a cyclic group when `q ^ 2` divides the order of `x` and `q` is prime to the number of units
-modulo the order of `y` (`IsPeriodicAt.mul_coprime`).
+basic set of `x` is periodic if that of `x * y` is (`IsPeriodicAt.of_mul_coprime`). The converse
+holds over a cyclic group when `q ^ 2` divides the order of `x` and `q` is prime to the number of
+units modulo the order of `y` (`IsPeriodicAt.mul_coprime`).
 
 **Source.** K. H. Leung and S. H. Man, "On Schur rings over cyclic groups, II", J. Algebra 183
 (1996) 273–285, Proposition 3.1, pp. 280–281. The Lean rests on PaperLib's Schur rings
@@ -50,8 +50,8 @@ theorem eq_one_of_mem_zpowers_of_coprime {x y z : G} (h : (orderOf x).Coprime (o
   rw [h.gcd_eq_one, Nat.dvd_one] at h1
   exact orderOf_eq_one_iff.mp h1
 
-/-- **The part in the subgroup of `x` of an element of the basic set of `x * y`** is in the basic set
-of `x`, for `x` and `y` of coprime orders. -/
+/-- **The part in the subgroup of `x` of an element of the basic set of `x * y`** is in the basic
+set of `x`, for `x` and `y` of coprime orders. -/
 theorem mem_basicSet_of_mul_mem_of_coprime (A : SchurRing F G) (hA : A.IsDense) {x y x' y' : G}
     (h : (orderOf x).Coprime (orderOf y)) (hx' : x' ∈ Subgroup.zpowers x)
     (hy' : y' ∈ Subgroup.zpowers y) (hmem : x' * y' ∈ A.basicSet (x * y)) :
@@ -73,8 +73,8 @@ theorem mem_basicSet_of_mul_mem_of_coprime (A : SchurRing F G) (hA : A.IsDense) 
 
 variable [Finite G]
 
-/-- An automorphism that keeps the basic set of `x * y` keeps that of `x`, for `x` and `y` of coprime
-orders. -/
+/-- An automorphism that keeps the basic set of `x * y` keeps that of `x`, for `x` and `y` of
+coprime orders. -/
 theorem mulAut_mem_basicSet_of_coprime [IsCyclic G] (A : SchurRing F G) (hA : A.IsDense) {x y : G}
     (h : (orderOf x).Coprime (orderOf y)) {σ : MulAut G} (hσ : σ (x * y) ∈ A.basicSet (x * y)) :
     σ x ∈ A.basicSet x := by
@@ -86,8 +86,8 @@ theorem mulAut_mem_basicSet_of_coprime [IsCyclic G] (A : SchurRing F G) (hA : A.
 def IsPeriodicAt (A : SchurRing F G) (q : ℕ) (x : G) : Prop :=
   ∀ z : G, z ^ q = 1 → z * x ∈ A.basicSet x
 
-/-- If the basic set of `x * y` is periodic for `q`, so is that of `x`, when `q` divides the order of
-`x` and is prime to that of `y`. -/
+/-- If the basic set of `x * y` is periodic for `q`, so is that of `x`, when `q` divides the order
+of `x` and is prime to that of `y`. -/
 theorem IsPeriodicAt.of_mul_coprime [IsCyclic G] {A : SchurRing F G} (hA : A.IsDense) {q : ℕ}
     {x y : G} (h : (orderOf x).Coprime (orderOf y)) (hq : q ∣ orderOf x)
     (hper : A.IsPeriodicAt q (x * y)) : A.IsPeriodicAt q x := by

@@ -8,10 +8,10 @@ public import Mathlib.Data.ZMod.Units
 # Sums of roots of unity over an orbit
 
 Let `ζ` be a primitive `n`-th root of unity in characteristic 0 and `Δ` a group of units modulo `n`.
-The sum of `ζ ^ (σ * u)` for `u` in `Δ` runs over the orbit of `ζ ^ σ` (`ZMod.orbitSum`). The group is
-*free* when none of its elements but `1` is congruent to `1` modulo `n / q`, for a prime `q` whose
-square divides `n` (`ZMod.IsFreeOrbit`): then no orbit of primitive roots is a union of cosets of
-the group of the `q`-th roots of unity.
+The sum of `ζ ^ (σ * u)` for `u` in `Δ` runs over the orbit of `ζ ^ σ` (`ZMod.orbitSum`). The group
+is *free* when none of its elements but `1` is congruent to `1` modulo `n / q`, for a prime `q`
+whose square divides `n` (`ZMod.IsFreeOrbit`): then no orbit of primitive roots is a union of cosets
+of the group of the `q`-th roots of unity.
 
 **If `Δ` is free, its orbit sums are not zero** (`ZMod.orbitSum_ne_zero`), **and two orbits with the
 same sum are equal** (`ZMod.mem_of_orbitSum_eq`).
@@ -35,7 +35,8 @@ variable {L : Type*} [Field L] [CharZero L]
 
 open Classical in
 /-- The sum of `ζ ^ (σ * u)` over the `u` in `Δ`. -/
-noncomputable def orbitSum {n : ℕ} [NeZero n] (ζ : L) (Δ : Subgroup (ZMod n)ˣ) (σ : (ZMod n)ˣ) : L :=
+noncomputable def orbitSum {n : ℕ} [NeZero n] (ζ : L) (Δ : Subgroup (ZMod n)ˣ)
+    (σ : (ZMod n)ˣ) : L :=
   ∑ u ∈ {u | u ∈ Δ}, ζ ^ ((σ * u : (ZMod n)ˣ) : ZMod n).val
 
 /-- No element of `Δ` but `1` is congruent to `1` modulo `n / q`, when the square of the prime `q`

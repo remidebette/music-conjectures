@@ -11,8 +11,12 @@ public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
 public import KnownResultsPaperLib.Computability.FiniteLanguage
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrime
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrimitive
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicWedge
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicCharacter
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicCoprime
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicDense
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicDenseOrbit
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicFree
 public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector

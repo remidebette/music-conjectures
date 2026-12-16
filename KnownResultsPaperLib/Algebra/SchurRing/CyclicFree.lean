@@ -33,8 +33,8 @@ theorem mulAut_pow_apply {σ : MulAut G} {x w : G} (hx : σ x = w * x) (hw : σ 
   | zero => simp
   | succ n ih => rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_pow, hw, hx, pow_succ, mul_assoc]
 
-/-- An automorphism that multiplies `x` by `w` fixes `w` if `w ^ m = 1` and `m ^ 2` divides the order
-of `x`. -/
+/-- An automorphism that multiplies `x` by `w` fixes `w` if `w ^ m = 1` and `m ^ 2` divides the
+order of `x`. -/
 theorem mulAut_fixed [Finite G] [IsCyclic G] {σ : MulAut G} {x w : G} (hx : σ x = w * x) {m : ℕ}
     (hw : w ^ m = 1) (hm : m * m ∣ orderOf x) : σ w = w := by
   have hm0 : m ≠ 0 := by
@@ -56,8 +56,8 @@ theorem mulAut_pow_mem_basicSet (A : SchurRing F G) {x : G} {σ : MulAut G}
 
 variable [CharZero F] [Finite G] [IsCyclic G]
 
-/-- One element `z ≠ 1` with `z ^ q = 1` and `z * x` in the basic set of `x` is enough for this basic
-set to be periodic at `q`. -/
+/-- One element `z ≠ 1` with `z ^ q = 1` and `z * x` in the basic set of `x` is enough for this
+basic set to be periodic at `q`. -/
 theorem isPeriodicAt_of_mem {A : SchurRing F G} (hA : A.IsDense) {q : ℕ} (hq : q.Prime) {x z : G}
     (hq2 : q * q ∣ orderOf x) (hz : z ^ q = 1) (hz1 : z ≠ 1) (hmem : z * x ∈ A.basicSet x) :
     A.IsPeriodicAt q x := by
@@ -149,7 +149,8 @@ theorem IsFreeAt.not_isPeriodicAt_pow {A : SchurRing F G} (hA : A.IsDense) {p : 
   have hzq : z ^ q = 1 := hz ▸ pow_orderOf_eq_one z
   have hz1 : z ≠ 1 := fun h => hq.one_lt.ne' (by rw [← hz, h, orderOf_one])
   obtain ⟨y, hy, hyz⟩ := exists_pow_eq_of_mem_basicSet_pow hA hp hp2 (hfree p hp hpx) (hper z hzq)
-  obtain ⟨σ, rfl, hσ⟩ := A.exists_mulAut_of_mem_basicSet hy (A.orderOf_eq_of_mem_basicSet hA hy).symm
+  obtain ⟨σ, rfl, hσ⟩ := A.exists_mulAut_of_mem_basicSet hy
+    (A.orderOf_eq_of_mem_basicSet hA hy).symm
   obtain ⟨v, hv⟩ : ∃ v, σ x = v * x := ⟨σ x * x⁻¹, by rw [inv_mul_cancel_right]⟩
   have hvz : v ^ p = z := by
     rw [hv, mul_pow] at hyz

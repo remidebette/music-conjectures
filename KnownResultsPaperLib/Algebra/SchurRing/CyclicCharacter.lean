@@ -111,8 +111,8 @@ theorem charSum_mul_eq [CharZero F] [Finite G] (A : SchurRing F G) {χ ψ : G �
   · obtain ⟨hq', rfl⟩ := mem_filter.mp hq
     rw [h _ (mem_product.mp hq').1 _ (mem_product.mp hq').2]
 
-/-- If the character sums of the products of elements of two basic sets are zero, so is the product of
-the two character sums. -/
+/-- If the character sums of the products of elements of two basic sets are zero, so is the product
+of the two character sums. -/
 theorem charSum_mul_eq_zero [CharZero F] [Finite G] (A : SchurRing F G) {χ : G →* ℂ} {x y : G}
     (h : ∀ a ∈ A.basicSet x, ∀ b ∈ A.basicSet y, A.charSum χ (a * b) = 0) :
     A.charSum χ x * A.charSum χ y = 0 := by
@@ -152,7 +152,8 @@ variable [CharZero F] [Finite G] [IsCyclic G]
 theorem IsPeriodicAt.mul_mem {A : SchurRing F G} (hA : A.IsDense) {q : ℕ} {x y z : G}
     (hper : A.IsPeriodicAt q x) (hy : y ∈ A.basicSet x) (hz : z ^ q = 1) :
     z * y ∈ A.basicSet x := by
-  obtain ⟨σ, rfl, hσ⟩ := A.exists_mulAut_of_mem_basicSet hy (A.orderOf_eq_of_mem_basicSet hA hy).symm
+  obtain ⟨σ, rfl, hσ⟩ := A.exists_mulAut_of_mem_basicSet hy
+    (A.orderOf_eq_of_mem_basicSet hA hy).symm
   have h := (hσ _).mpr (hper (σ⁻¹ z) (by rw [← map_pow, hz, map_one]))
   rwa [map_mul, MulAut.apply_inv_self] at h
 

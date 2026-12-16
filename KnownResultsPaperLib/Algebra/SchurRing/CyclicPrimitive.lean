@@ -8,8 +8,8 @@ public import PaperLib.Algebra.SchurRing.Stabilizer
 /-!
 # Primitive Schur rings over a cyclic group
 
-A Schur ring over `G` is *primitive* when `1` and `G` are the only subgroups that are unions of basic
-sets. **Over a cyclic group whose order is divisible by the square of a prime `p`, a primitive
+A Schur ring over `G` is *primitive* when `1` and `G` are the only subgroups that are unions of
+basic sets. **Over a cyclic group whose order is divisible by the square of a prime `p`, a primitive
 Schur ring in characteristic 0 is trivial**: all the elements but `1` form one basic set
 (`Algebra.SchurRing.isTrivial_of_primitive`).
 
@@ -19,12 +19,12 @@ The proof looks at the subgroup `P` of order `p`.
   (`mul_mem_basicSet_of_primitive`).
 * It meets `P` (`exists_pow_eq_one_of_primitive`), so all the basic sets but `{1}` are images of one
   another by automorphisms and have the same size.
-* In the product of a basic set with its inverse, an element of `P` has a large coefficient, so every
-  element does. This leaves no room for two basic sets.
+* In the product of a basic set with its inverse, an element of `P` has a large coefficient, so
+  every element does. This leaves no room for two basic sets.
 
-**Sources.** The theorem, for every cyclic group of composite order, is due to I. Schur: H. Wielandt,
-*Finite Permutation Groups* (Academic Press, 1964), §25. The proof here is another one, for
-the orders that a square divides. The Lean rests on PaperLib's Schur rings
+**Sources.** The theorem, for every cyclic group of composite order, is due to I. Schur:
+H. Wielandt, *Finite Permutation Groups* (Academic Press, 1964), §25. The proof here is another one,
+for the orders that a square divides. The Lean rests on PaperLib's Schur rings
 (`PaperLib/Algebra/SchurRing/`, release v4.36.0; PaperLib is AI-written and agent-reviewed).
 -/
 

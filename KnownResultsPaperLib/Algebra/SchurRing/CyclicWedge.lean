@@ -110,8 +110,8 @@ theorem IsFreeAt.congr {A : SchurRing F G} {x y : G} (hfree : A.IsFreeAt x)
     (h : orderOf x = orderOf y) : A.IsFreeAt y :=
   fun q hq hqy hper => hfree q hq (h ▸ hqy) (hper.congr h.symm)
 
-/-- If the basic set of `x` is free, so is that of `x ^ d`, when `d` is odd and all its prime factors
-divide `orderOf x / d`. -/
+/-- If the basic set of `x` is free, so is that of `x ^ d`, when `d` is odd and all its prime
+factors divide `orderOf x / d`. -/
 theorem IsFreeAt.pow_of_dvd {A : SchurRing F G} (hA : A.IsDense) {x : G} (hfree : A.IsFreeAt x) :
     ∀ d : ℕ, d ∣ orderOf x → (∀ q : ℕ, q.Prime → q ∣ d → q ≠ 2 ∧ q ∣ orderOf x / d) →
       A.IsFreeAt (x ^ d) := by
@@ -153,8 +153,8 @@ theorem prime_dvd_prod_primes {s : Finset ℕ} (hs : ∀ q ∈ s, q.Prime) {r : 
   exact ⟨fun ⟨q, hq, h⟩ => (Nat.prime_dvd_prime_iff_eq hr (hs q hq)).mp h ▸ hq,
     fun h => ⟨r, h, dvd_rfl⟩⟩
 
-/-- **From the basic set of `u * v` to that of a power**, when all the primes of the order of `u * v`
-still divide the order of this power. -/
+/-- **From the basic set of `u * v` to that of a power**, when all the primes of the order of
+`u * v` still divide the order of this power. -/
 theorem IsPeriodicAt.pow_of_support {A : SchurRing F G} (hA : A.IsDense) {p r : ℕ} (hp : p.Prime)
     {u v : G} (hv : orderOf v = p ^ r) (hr : r ≠ 0) (hu : A.IsFreeAt u)
     (hlt : ∀ q : ℕ, q.Prime → q ∣ orderOf u → p < q) (hper : A.IsPeriodicAt p (u * v)) {d : ℕ}
@@ -253,9 +253,9 @@ theorem IsPeriodicAt.pow_of_support {A : SchurRing F G} (hA : A.IsDense) {p r : 
     exact (Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow h1)
   exact hfree q hq hqu (hqper.of_mul_coprime hA hcop' hqu)
 
-/-- **From the basic set of `u * v` to those of the elements whose order has the same power of `p`**.
-Here the order of `v` is a power of the prime `p`, that of `u` has only larger prime factors, and the
-basic set of `u` is free. -/
+/-- **From the basic set of `u * v` to those of the elements whose order has the same power of
+`p`**. Here the order of `v` is a power of the prime `p`, that of `u` has only larger prime factors,
+and the basic set of `u` is free. -/
 theorem IsPeriodicAt.of_not_dvd_div {A : SchurRing F G} (hA : A.IsDense) {p r : ℕ} (hp : p.Prime)
     {u v : G} (hv : orderOf v = p ^ r) (hr : r ≠ 0) (hu : A.IsFreeAt u)
     (hlt : ∀ q : ℕ, q.Prime → q ∣ orderOf u → p < q) (hper : A.IsPeriodicAt p (u * v)) {y : G}
@@ -327,8 +327,8 @@ theorem exists_mul_of_orderOf_eq_mul {x : G} {a b : ℕ} (h : orderOf x = a * b)
   exact ⟨τ y, τ z, by rw [MulEquiv.orderOf_eq, hy], by rw [MulEquiv.orderOf_eq, hz],
     by rw [← map_mul, hτ]⟩
 
-/-- Every number is a product of a number with only prime factors larger than `p`, a power of `p` and
-a number with only smaller prime factors. -/
+/-- Every number is a product of a number with only prime factors larger than `p`, a power of `p`
+and a number with only smaller prime factors. -/
 theorem exists_split_at_prime (p : ℕ) {n : ℕ} (hn : n ≠ 0) :
     ∃ m r l : ℕ, n = m * p ^ r * l ∧ (∀ q : ℕ, q.Prime → q ∣ m → p < q) ∧
       ∀ q : ℕ, q.Prime → q ∣ l → q < p := by
@@ -424,7 +424,8 @@ theorem IsPeriodicAt.of_max {A : SchurRing F G} (hA : A.IsDense) {p : ℕ} (hp :
   obtain ⟨y₁, y₂, hy₁, hy₂, hy₁₂⟩ := exists_mul_of_orderOf_eq_mul hyo hcop
   have huvo : orderOf (u * v) = m * p ^ r := by rw [huv, hx₁]
   have h1 : A.IsPeriodicAt p y₁ := by
-    refine IsPeriodicAt.of_not_dvd_div hA hp hv hr hufree (fun q hq h => hm q hq (hu ▸ h)) hpx₁ ?_ ?_
+    refine IsPeriodicAt.of_not_dvd_div hA hp hv hr hufree (fun q hq h => hm q hq (hu ▸ h)) hpx₁
+      ?_ ?_
     · rw [hy₁, huvo]
       exact ha
     · rw [hy₁, huvo]

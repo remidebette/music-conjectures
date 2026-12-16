@@ -23,6 +23,7 @@ elements that keep it when they multiply it.
 | The number of nonzero terms of a vanishing sum of `p ^ r`-th roots of unity is a multiple of `p` | `KnownResults/NumberTheory/ShortCyclotomicSum.lean`, `IsPrimitiveRoot.dvd_card_of_sum_eq_zero` |
 | The sum of the primitive roots of unity over a free orbit is not zero, and two free orbits of one group with the same sum are equal (Proposition 2.10 below) | `KnownResults/NumberTheory/OrbitSum.lean`, `ZMod.orbitSum_ne_zero`, `ZMod.mem_of_orbitSum_eq` |
 | Dense rings, `x` and `y` of coprime orders: an automorphism that keeps the basic set of `x * y` keeps that of `x`; being a union of cosets of the group of order `q` passes from `x * y` to `x`, and back when `q ^ 2` divides the order of `x` and `q` is prime to the number of units modulo that of `y` | `KnownResultsPaperLib/Algebra/SchurRing/CyclicCoprime.lean` |
+| **Dense rings, any order**: the orbit ring of a group of automorphisms, or a wedge product | `KnownResultsPaperLib/Algebra/SchurRing/CyclicDenseOrbit.lean`, `isOrbit_or_isWedgeProduct_of_isDense`; with `CyclicFree.lean`, `CyclicCharacter.lean` and `CyclicWedge.lean` |
 
 ## Checked by computer
 
@@ -79,5 +80,6 @@ Leung and Man's proof covers every order, so it is the one to follow for the res
 
 ## Left
 
-- The two parts of the general route in Lean; they contain steps 2 and 3 above.
+- The second part of the general route in Lean: rings for which some subgroup is not a union of basic
+  sets.
 - Primitive rings when the order is a product of distinct primes.
