@@ -11,6 +11,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
 public import KnownResultsPaperLib.Computability.FiniteLanguage
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrime
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrimitive
+public import KnownResultsPaperLib.Algebra.SchurRing.CyclicCoprime
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicDense
 public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
