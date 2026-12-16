@@ -26,6 +26,7 @@ public import KnownResultsPaperLib.Algebra.SchurRing.CyclicClassification
 public import KnownResultsPaperLib.Algebra.SchurRing.PermGroup
 public import KnownResultsPaperLib.Combinatorics.ArcTransitiveCirculant
 public import KnownResultsPaperLib.Combinatorics.NormalCirculant
+public import KnownResultsPaperLib.Combinatorics.CirculantList
 public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
