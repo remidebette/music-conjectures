@@ -23,6 +23,8 @@ public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPeriodic
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicEight
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicNonDense
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicClassification
+public import KnownResultsPaperLib.Algebra.SchurRing.PermGroup
+public import KnownResultsPaperLib.Combinatorics.ArcTransitiveCirculant
 public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
