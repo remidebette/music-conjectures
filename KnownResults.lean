@@ -3,6 +3,8 @@ module
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
+public import KnownResults.FieldTheory.Finite.FewSlopes
+public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
 public import KnownResults.Analysis.Fourier.ZModCirculant
 public import KnownResults.Combinatorics.Enumerative.ChordNecklaces
 public import KnownResults.Combinatorics.Graph.LeafExchange

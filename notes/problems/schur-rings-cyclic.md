@@ -29,6 +29,7 @@ elements that keep it when they multiply it.
 | Rings that are not dense, when every A-subgroup other than `1` contains one of prime order: wedge products | `KnownResultsPaperLib/Algebra/SchurRing/CyclicNonDense.lean`, `isWedgeProduct_of_not_isDense` |
 | **The classification**: every Schur ring over a finite cyclic group, in characteristic 0, is trivial, an orbit ring, a tensor product or a wedge product | `KnownResultsPaperLib/Algebra/SchurRing/CyclicClassification.lean`, `isTraditional_of_isCyclic` |
 | Arc-transitive circulants: complete, an orbit of automorphisms, a tensor product, or a lexicographic product by an empty digraph | `KnownResultsPaperLib/Combinatorics/ArcTransitiveCirculant.lean`, `Digraph.isArcTransitive_cayley_iff_of_isCyclic`; with `KnownResultsPaperLib/Algebra/SchurRing/PermGroup.lean` |
+| Kovács's sharper statement: complete, normal, a tensor product with a complete digraph on more than 3 vertices, or a lexicographic product by an empty digraph | `KnownResultsPaperLib/Combinatorics/NormalCirculant.lean`, `Digraph.isArcTransitive_cayley_iff_kovacs`; the normal case rests on `KnownResults/RingTheory/ZMod/DifferencesUpToMultipliers.lean` |
 
 ## Checked by computer
 
@@ -85,8 +86,6 @@ Leung and Man's proof covers every order, so it is the one the Lean follows.
 
 ## Left
 
-Nothing for the classification itself. For arc-transitive circulants, Kovács's statement is sharper:
-which orbits of automorphisms give a digraph whose automorphism group has the translations as a normal
-subgroup (S. Evdokimov and I. Ponomarenko, "Characterization of cyclotomic schemes and normal Schur
-rings over a cyclic group", Algebra i Analiz 14 (2002), no. 2). A possible next step after that: Schur
-rings over dihedral groups.
+Nothing for the classification itself, nor for Theorem 1 of Kovács on arc-transitive circulants. His
+Theorem 4, which applies Theorem 1 again and again to list them, is not written. A possible next step:
+Schur rings over dihedral groups.
