@@ -89,3 +89,10 @@ Leung and Man's proof covers every order, so it is the one the Lean follows.
 
 Nothing for the classification itself, nor for Theorems 1 and 4 of Kovács on arc-transitive circulants.
 A possible next step: Schur rings over dihedral groups.
+
+**With reflections.** No classification of all the arc-transitive Cayley graphs of dihedral groups is
+known. The case of three reflections, which contains the triad graphs, is proved:
+`KnownResults/Combinatorics/Graph/ArcTransitiveHaar.lean`, after D. Marušič and T. Pisanski, Croat.
+Chem. Acta 73 (2000) 969–981. The case of four reflections, for chords of four notes, is I. Kovács,
+B. Kuzman, A. Malnič, "On non-normal arc-transitive 4-valent dihedrants", Acta Math. Sinica (English
+Series) 26 (2010) 1485–1498, Theorem 1.1, pp. 1486–1487: not written.
