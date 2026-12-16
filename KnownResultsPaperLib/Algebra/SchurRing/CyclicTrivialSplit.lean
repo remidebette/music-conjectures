@@ -262,41 +262,7 @@ theorem IsTrivialOn.exists_mem_sup {A : SchurRing F G} {H : Subgroup G} (hH : A.
         rwa [h2] at h4
       have hux : A.basicSet u = A.basicSet x := A.basicSet_eq_of_mem (A.basicSet_mem x) hu
       obtain ⟨y, hy, hyz⟩ := hroot _ (hper w (A.mem_basicSet_self w) z₀ (hpmem z₀ hz₀p))
-      have hyu : (y * u⁻¹) ^ p = z₀ := by
-        rw [mul_pow, inv_pow, hyz, hw, mul_inv_cancel_right]
-      have hoy : orderOf u = orderOf y := by
-        have h4 : ∀ c : ℕ, c ≠ 0 → ∀ g : G, orderOf g ∣ p * p → c * (p * p) ∣ orderOf u →
-            g ∈ Subgroup.zpowers (u ^ c) := fun c hc g hg hcu => by
-          rw [IsCyclic.mem_zpowers_iff_orderOf_dvd,
-            orderOf_pow_of_dvd hc ((dvd_mul_right _ _).trans hcu)]
-          exact hg.trans (Nat.dvd_div_of_mul_dvd hcu)
-        have hv : y * u⁻¹ ∈ Subgroup.zpowers (u ^ p) := h4 p hp.ne_zero _
-          (orderOf_dvd_of_pow_eq_one (by rw [pow_mul, hyu, hz₀p])) h3
-        have hzy : z₀ ∈ Subgroup.zpowers y := by
-          have h5 : z₀ ∈ Subgroup.zpowers (u ^ (p * p)) := by
-            rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, hz₀, orderOf_pow_of_dvd
-              (mul_ne_zero hp.ne_zero hp.ne_zero) ((dvd_mul_left _ _).trans h3)]
-            exact Nat.dvd_div_of_mul_dvd (by rwa [mul_comm])
-          have h6 : u ^ (p * p) = y ^ (p * p) := by
-            rw [pow_mul, pow_mul, hyz, mul_pow, hz₀p, one_mul]
-          rw [h6] at h5
-          exact Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers y) _) h5
-        have hupy : u ^ p ∈ Subgroup.zpowers y := by
-          have h5 := Subgroup.pow_mem _ (Subgroup.mem_zpowers y) p
-          rw [hyz] at h5
-          exact (Subgroup.mul_mem_cancel_left _ hzy).mp h5
-        refine Nat.dvd_antisymm ?_ ?_ <;> rw [← IsCyclic.mem_zpowers_iff_orderOf_dvd]
-        · have h5 := Subgroup.zpowers_le.mpr hupy hv
-          rw [← Subgroup.inv_mem_iff]
-          exact (Subgroup.mul_mem_cancel_left _ (Subgroup.mem_zpowers y)).mp h5
-        · have h5 := Subgroup.zpowers_le.mpr
-            (Subgroup.pow_mem _ (Subgroup.mem_zpowers u) p) hv
-          exact (Subgroup.mul_mem_cancel_right _
-            (Subgroup.inv_mem _ (Subgroup.mem_zpowers u))).mp h5
-      obtain ⟨σ, hσu, hσ⟩ := A.exists_mulAut_of_mem_basicSet (hux ▸ hy) hoy
-      have h5 := A.mul_mem_basicSet_of_pow_eq hp hσ (v := y * u⁻¹)
-        (by rw [hσu, inv_mul_cancel_right]) hyu hz₀p h3 h16
-      have h6 := isPeriodicAt_of_mem hp ((dvd_mul_left _ _).trans h3) hz₀p hz₀1 h5 z hz
+      have h6 := isPeriodicAt_of_pow_eq hp (hux ▸ hy) hyz hz₀p hz₀1 h3 h16 z hz
       exact hzu (hux ▸ h6)
     · obtain ⟨a, b, ha, hb, hab⟩ := hsplit w hw1
       refine hcopow _ ha (hord a ?_)
