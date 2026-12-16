@@ -33,6 +33,7 @@ theorem tetradNerveConverse_six : TetradNerveConverse 6 := by
   have h₂ : Settled ({0, ((2 : ℕ) : ZMod 6), 2 * ((2 : ℕ) : ZMod 6), 1} : Finset (ZMod 6)) :=
     settled_triangle (by norm_num) (by decide +kernel)
   refine tetradNerveConverse_of_settled (by norm_num) (2 ^ 17) 4 (by norm_num) [1, 2] 3
+    (by decide +kernel) [1, 5]
     (by decide +kernel) [{0, 1, 3, 4}, {0, ((2 : ℕ) : ZMod 6), 2 * ((2 : ℕ) : ZMod 6), 1}]
     (by decide +kernel) ?_
   intro T hT
@@ -62,6 +63,7 @@ theorem tetradNerveConverse_eighteen : TetradNerveConverse 18 := by
       Settled ({0, ((6 : ℕ) : ZMod 18), 2 * ((6 : ℕ) : ZMod 18), c} : Finset (ZMod 18)) :=
     fun c hc => settled_triangle (by norm_num) hc
   refine tetradNerveConverse_of_settled (by norm_num) (2 ^ 17) 4 (by norm_num) [1, 2, 3, 6] 9
+    (by decide +kernel) [1, 5, 7, 11, 13, 17]
     (by decide +kernel) [{0, 1, 9, 10}, {0, 3, 9, 12}, {0, 1, 2, 10},
       {0, ((9 : ℕ) : ZMod 18), 17, 2}, {0, ((9 : ℕ) : ZMod 18), 17, 5},
       {0, ((6 : ℕ) : ZMod 18), 2 * ((6 : ℕ) : ZMod 18), 1},
@@ -113,6 +115,7 @@ theorem tetradNerveConverse_twentySix : TetradNerveConverse 26 := by
     settled_of_ringCodes (by norm_num) (2 ^ 17) 4 (by norm_num) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
   refine tetradNerveConverse_of_settled (by norm_num) (2 ^ 17) 4 (by norm_num) [1, 2] 13
+    (by decide +kernel) [1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25]
     (by decide +kernel) [{0, 1, 13, 14}, {0, 2, 6, 18}, {0, 1, 2, 14},
       {0, ((13 : ℕ) : ZMod 26), 1, 3}, {0, ((13 : ℕ) : ZMod 26), 25, 4}, {0, 1, 7, 20},
       {0, 1, 3, 9}, {0, 1, 5, 6}, {0, 2, 6, 22}] (by decide +kernel) ?_
