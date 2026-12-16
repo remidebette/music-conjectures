@@ -116,9 +116,13 @@ public import MusicConjectures.Chords.TetradHalf
 public import MusicConjectures.Chords.TetradThird
 public import MusicConjectures.Chords.TetradThirdPair
 public import MusicConjectures.Chords.TetradSubgroup
-public import MusicConjectures.Chords.TetradComposite
 public import MusicConjectures.Chords.TetradPeriodic
-public import MusicConjectures.Chords.TetradEven
+public import MusicConjectures.Chords.TetradCounts
+public import MusicConjectures.Chords.TetradTo26
+public import MusicConjectures.Chords.TetradTo30
+public import MusicConjectures.Chords.TetradTo36
+public import MusicConjectures.Chords.TetradTo44
+public import MusicConjectures.Chords.TetradBelow48
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
 public import MusicConjectures.Harmony.ProgressionClock

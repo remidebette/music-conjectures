@@ -1,21 +1,18 @@
 module
 
 public import MusicConjectures.Chords.PrimeChords
-public import MusicConjectures.Chords.RingRigidity
 public import MusicConjectures.Chords.WalkCodes
 
 /-!
-# Four-note chords on a number of notes that is not prime
+# Four-note chords on a number of notes that is not prime: a few classes are left
 
-**On 22 degrees, two chords of four notes whose orbit covers have isomorphic nerves are affinely
-equivalent** (`tetradNerveConverse_twentyTwo`). This is a case of the theorem of H. Koike and
-I. Kovács ("Isomorphic tetravalent cyclic Haar graphs", Ars Math. Contemp. 7 (2014), 215–235,
-arXiv:1212.3208, Theorem 1.1, p. 2), by another proof.
+When the number of degrees is not prime, an interval need not be invertible, so a chord is brought
+to some `{0, g, b, c}` with `g` in a short list (`exists_affineEquiv_normalForm`), and it can have a
+period. The numbers of walks between two notes settle most chords; the others are images of a few
+chords, which are compared two by two (`tetradNerveConverse_of_classes`).
 
-The check is written for any number of degrees (`tetradNerveConverse_of_classes`). When the number
-of degrees is not prime, an interval need not be invertible, so a chord is brought to some
-`{0, g, b, c}` with `g` in a short list, and it can have a period. The chords that the numbers of
-walks between two notes do not settle are images of a few chords, which are compared two by two.
+A step towards the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar graphs",
+Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), by another proof.
 -/
 
 @[expose] public section
@@ -72,34 +69,6 @@ theorem differ_eq_false (hn : 2 ≤ n) (X K : ℕ) (hX : 16 ^ K < X) {A : Finset
     exact lt_of_le_of_lt (Nat.pow_le_pow_right (by norm_num) hm') hX
   rw [← walks_eq_digit A X (m + 1) hn hX' d, ← walks_eq_digit A X (m + 1) hn hX' d', hd (m + 1)]
   simp
-
-/-- In the rings of six whose opposite corners have the same digits in the list `L`, opposite steps
-use the same note. -/
-def RingCodes (X : ℕ) (L : List ℕ) (A : Finset (ZMod n)) : Prop :=
-  ∀ s₁ ∈ A, ∀ s₂ ∈ A, ∀ s₃ ∈ A, ∀ s₄ ∈ A, ∀ s₅ ∈ A, s₁ ≠ s₂ ∧ s₂ ≠ s₃ ∧ s₃ ≠ s₄ ∧ s₄ ≠ s₅ ∧
-    s₅ ≠ s₁ + s₃ + s₅ - s₂ - s₄ ∧ s₁ + s₃ + s₅ - s₂ - s₄ ≠ s₁ ∧ s₁ + s₃ + s₅ - s₂ - s₄ ∈ A ∧
-    differ X L (s₁ - s₂).val (s₄ - s₅).val = false ∧
-    differ X L (s₂ - s₃).val (s₅ - (s₁ + s₃ + s₅ - s₂ - s₄)).val = false ∧
-    differ X L (s₃ - s₄).val (s₁ + s₃ + s₅ - s₂ - s₄ - s₁).val = false → s₁ = s₄
-
-instance (X : ℕ) (L : List ℕ) (A : Finset (ZMod n)) : Decidable (RingCodes X L A) := by
-  unfold RingCodes; infer_instance
-
-theorem ringRigid_of_codes (hn : 2 ≤ n) (X K : ℕ) (hX : 16 ^ K < X) {A : Finset (ZMod n)}
-    (hA : A.card = 4) (h : RingCodes X (walkCodes A X K) A) : RingRigid A := by
-  intro s₁ h₁ s₂ h₂ s₃ h₃ s₄ h₄ s₅ h₅ s₆ h₆ n₁ n₂ n₃ n₄ n₅ n₆ hs _ _ _ w₁ w₂ w₃
-  obtain rfl : s₆ = s₁ + s₃ + s₅ - s₂ - s₄ := by linear_combination -hs
-  exact h s₁ h₁ s₂ h₂ s₃ h₃ s₄ h₄ s₅ h₅ ⟨n₁, n₂, n₃, n₄, n₅, n₆, h₆,
-    differ_eq_false hn X K hX hA w₁, differ_eq_false hn X K hX hA w₂,
-    differ_eq_false hn X K hX hA w₃⟩
-
-/-- A chord of four notes with no period that passes the test on rings of six is determined by the
-nerve of its cover. -/
-theorem settled_of_ringCodes (hn : 2 ≤ n) (X K : ℕ) (hX : 16 ^ K < X) {A : Finset (ZMod n)}
-    (hA : A.card = 4) (hper : ∀ t : ZMod n, 4 * t = 0 → t ≠ 0 → A.image (t + ·) ≠ A)
-    (h : RingCodes X (walkCodes A X K) A) : Settled A := fun _ hB hN =>
-  affineEquiv_of_nerveIso_ringRigid (hA.trans hB.symm) (ringRigid_of_codes hn X K hX hA h)
-    (injective_blocks_of_forall hA hper) hN
 
 omit [NeZero n] in
 /-- If a unit carries every interval, but zero and one other interval `o`, into the list `G`, every
@@ -163,22 +132,5 @@ theorem tetradNerveConverse_of_classes (hn : 2 ≤ n) (X K : ℕ) (hX : 16 ^ K <
   · exact (hs A hA hAB.symm).symm
   · exact (hAT.trans (hL T hT T' hT' ((hAT.symm.nerveIso.trans hAB).trans hBT.nerveIso))).trans
       hBT.symm
-
-/-- **On 22 degrees the nerve determines every chord of four notes** up to an affine map. -/
-theorem tetradNerveConverse_twentyTwo : TetradNerveConverse 22 := by
-  have hs : Settled ({0, 1, 2, 12} : Finset (ZMod 22)) :=
-    settled_of_ringCodes (by norm_num) (2 ^ 21) 5 (by norm_num) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)
-  have h4 : ({0, 1, 11, 12} : Finset (ZMod 22)).card = 4 := by decide +kernel
-  have h4' : ({0, 1, 2, 12} : Finset (ZMod 22)).card = 4 := by decide +kernel
-  refine tetradNerveConverse_of_classes (by norm_num) (2 ^ 21) 5 (by norm_num) [1, 2] 11
-    (by decide +kernel) [{0, 1, 2, 12}, {0, 1, 11, 12}] (by decide +kernel) ?_
-  intro T hT T' hT' hN
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hT hT'
-  rcases hT with rfl | rfl <;> rcases hT' with rfl | rfl
-  · exact hs _ h4' hN
-  · exact hs _ h4 hN
-  · exact (hs _ h4 hN.symm).symm
-  · exact ⟨1, 1, 0, by decide, by decide +kernel⟩
 
 end OrbitCover
