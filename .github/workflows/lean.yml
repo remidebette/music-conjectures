@@ -129,7 +129,8 @@ jobs:
           for m in KnownResults.Combinatorics.Graph.PLRHamiltonianCycles MusicConjectures.Grammar.Rohrmeier2011To2020 \
               MusicConjectures.Paths.BackbiteStuck MusicConjectures.Paths.BackbiteTriads MusicConjectures.Paths.BackbiteNotes \
               MusicConjectures.Paths.FairTriads MusicConjectures.Regions.TwelveNotes \
-              MusicConjectures.Chords.TetradTwelve MusicConjectures.Chords.TetradPatterns MusicConjectures.Chords.TetradNames; do
+              MusicConjectures.Chords.TetradTwelve MusicConjectures.Chords.TetradPatterns MusicConjectures.Chords.TetradNames \
+              MusicConjectures.Chords.TetradTwentyFour; do
             echo "== $m"
             /usr/bin/time -f "$m: %e s, %M kB at most" lake build $m
           done

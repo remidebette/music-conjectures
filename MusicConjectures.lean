@@ -130,6 +130,7 @@ public import MusicConjectures.Chords.TetradPatterns
 public import MusicConjectures.Chords.TetradNames
 public import MusicConjectures.Chords.TetradFamilies
 public import MusicConjectures.Chords.TetradNerve
+public import MusicConjectures.Chords.TetradTwentyFour
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
 public import MusicConjectures.Harmony.ProgressionClock

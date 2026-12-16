@@ -75,12 +75,4 @@ theorem eq_or_neg_of_quadruple {x y : ZMod n} (hx : 4 * x = 0) (hy : 4 * y = 0) 
   · exact absurd (by push_cast; linear_combination hy) hx0
   · exact .inr (by push_cast; linear_combination hy)
 
-/-- When 8 does not divide the number of degrees, there is no interval of order eight. -/
-theorem four_mul_eq_zero (h8 : ¬ 8 ∣ n) {x : ZMod n} (hx : 8 * x = 0) : 4 * x = 0 := by
-  by_contra h
-  have := addOrderOf_dvd_card (x := x)
-  rw [addOrderOf_two_pow (k := 2) (fun e => h (by linear_combination e))
-    (by linear_combination hx), ZMod.card] at this
-  exact h8 this
-
 end OrbitCover

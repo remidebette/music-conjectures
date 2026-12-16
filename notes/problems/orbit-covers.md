@@ -171,22 +171,38 @@ No geometric treatment of the triads not in general position was found.
 
 For four notes the converse fails exactly when 8 divides the number of degrees (H. Koike and
 I. Kovács, "Isomorphic tetravalent cyclic Haar graphs", Ars Math. Contemp. 7 (2014), 215–235,
-arXiv:1212.3208, Theorem 1.1, p. 2, for connected graphs). **Proved here, for every number of
-degrees** (`TetradNerve.lean`, `tetradNerveConverse_iff`), not by their route through automorphism
-groups, where one case rests on a classification of symmetric graphs (§4). The proof goes through
-the equalities between sums of three notes:
+arXiv:1212.3208, Theorem 1.1, p. 2, for connected graphs). **Proved here, with the exact list of
+exceptions** (`TetradNerve.lean`, `nerveIso_tetrad_iff`). On every number of degrees, two chords of
+four notes have the same nerve exactly when, up to affine maps,
+
+- they are the same chord, or
+- they are `{0, h, b, c}` and `{0, h, b, c + h}`, with `h` half the note clock (a tritone on 12
+  degrees), and the intervals `c - b` and `c - b + h` close after the same numbers of steps
+  (`HalfTwins`). One note has moved by half the note clock.
+
+Pairs of the second kind are affinely equivalent when 8 does not divide the number of degrees, so
+the nerve then determines the chord (`tetradNerveConverse_iff`). On 24 degrees, the quarter tones,
+four pairs are left (`TetradTwentyFour.lean`, `nerveIso_twentyFour_iff`): `{0, 12, b, c}` and
+`{0, 12, b, c + 12}` for `(b, c)` = `(1, 11)`, `(1, 3)`, `(1, 7)` and `(3, 9)`.
+
+Koike and Kovács describe the exceptions in another way, for connected graphs: `{0, u, v, v + m}` and
+`{0, u + m, v, v + m}` on `n = 2m` degrees, with conditions on `u` and `v`. The two lists agree on
+every even number of degrees up to 64 (computed, not proved equal in Lean).
+
+Their route goes through automorphism groups, and one case rests on a classification of symmetric
+graphs (§4). The proof here goes through the equalities between sums of three notes:
 
 - An equality between two sums of three notes is a linear relation between the three intervals of
   the chord, and there are 73 of them up to sign. `TetradPatterns.lean` searches all the ways they
-  can hold together (`exists_pattern`). When 8 does not divide the number of degrees, the chord has
-  the equalities of one of 157 models, from `{0, 1, 2, 3}` on 5 degrees to `{0, 1, 4, 12}` on 32.
+  can hold together (`exists_pattern`). On every number of degrees, the chord has the equalities of
+  one of 177 models, from `{0, 1, 2, 3}` on 5 degrees to `{0, 1, 4, 12}` on 32.
   The kernel runs the search in about a minute and a half.
 - A nerve isomorphism renames the notes of each chord of the cover. From a chord to its neighbours,
   the renamings keep the numbers of walks of one and two steps between two notes, and fit together
   on the rings of six (`TetradNames.lean`, `steady`). Both conditions depend on the equalities only,
-  so they are tried on the model. In 129 models only the identity is left, and an affine map sends
+  so they are tried on the model. In 146 models only the identity is left, and an affine map sends
   one chord onto the other (`settled_of_steady`).
-- The 28 models left are in `TetradFamilies.lean`. In 14 of them two notes are half the note clock
+- The 31 models left are in `TetradFamilies.lean`. In 17 of them two notes are half the note clock
   apart and only these two can exchange their names. In 3 the chord has a period. In 6 it has the
   three thirds of the note clock, or three of its quarters, and the fourth note keeps its name, so
   the steps along that note give the affine map. The last 5 are small models such as `{0, 1, 2, 4}`
@@ -194,10 +210,11 @@ the equalities between sums of three notes:
 - On `n = 8k` degrees, `{0, k, 2k, 5k}` and `{0, k, 3k, 4k}` have isomorphic nerves and are not
   affinely equivalent (`not_tetradNerveConverse`).
 
-Where 8 comes in: an interval of order eight is the only way for the search to leave a chord without
-a model; and with two notes half the note clock apart, in `{0, h, b, c}`, the nerve gives the images
-of `b` and `c` only up to adding `h`. The walks on `b` and `c` close after as many steps as the order
-of `c - b`, which settles the choice unless 8 divides `n` (`TetradHalf.lean`, `exists_unit_lift`).
+Where 8 comes in: with two notes half the note clock apart, in `{0, h, b, c}`, the nerve gives the
+images of `b` and `c` only up to adding `h` (`TetradHalf.lean`, `affineEquiv_or_halfTwins`). The
+walks on `b` and `c` close after as many steps as the order of `c - b`, which settles the choice
+unless 8 divides `n` (`exists_unit_lift`). Conversely, move by `h` one chord out of two along the
+steps of `c - b`: this is an isomorphism onto the nerve of the twin (`HalfTwins.nerveIso`).
 
 Chords that repeat when shifted are settled on every number of degrees, also the multiples of 8
 (`TetradPeriodic.lean`, `settled_of_period`). Up to a transposition such a chord is `{0, h, b, b + h}`,
