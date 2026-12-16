@@ -287,6 +287,19 @@ everywhere. This settles 21 of the 66 classes with two notes a third of the note
 leaves 101 classes on the composite `n` up to 45. In 42 of the other 45, walks of 8 steps at most
 tell the third from the other intervals (computed, not proved).
 
+**Proved here: chords with one pair of notes a third of the note clock apart**
+(`TetradThirdPair.lean`, `affineEquiv_of_nerveIso_thirdPair`): on `n = 3t` degrees, for every `n`, the
+nerve determines `{0, t, b, c}` when the chord has no period, the numbers of walks tell `t` and `-t`
+from the other intervals, at most two pairs of notes are `t` apart, and neither `2 (c - b)` nor
+`3 (c - b)` is 0. A nerve isomorphism sends thirds to thirds and keeps or reverses their direction,
+in the same way in all the chords that can be reached. So the renaming of the notes is constant.
+Folding the note clock in three and counting the steps of `c - b` is not enough here: up to three
+classes have the same fold and the same count.
+
+Computed (Python, not committed), counting each class under every theorem above: on the composite
+`n` up to 45 not divisible by 8, 53 of the 1901 classes are left besides the chords with a period.
+On 6, 9, 18, 22, 27, 33, 34 and 38 degrees none is left besides those.
+
 Open: the theorem for four notes on the other numbers of degrees not divisible by 8, that is those
 with a prime factor up to 23 that are not themselves prime (12 and 22 are done). There the relations between
 the notes are no longer those of a chord of integers, because an interval can vanish when it is
