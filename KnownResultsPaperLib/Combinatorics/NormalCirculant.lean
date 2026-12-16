@@ -516,6 +516,32 @@ theorem cases_of_isArcTransitive {G : Type*} [CommGroup G] [Finite G] [IsCyclic 
 
 variable {G : Type*} [CommGroup G] [Finite G] [IsCyclic G]
 
+/-- If the connection set of an arc-transitive circulant is a union of cosets of some subgroup other
+than `1`, the circulant is the lexicographic product of a smaller one and an empty digraph. -/
+theorem exists_lexProd_of_isPeriodicSet {S : Set G} (hgen : Subgroup.closure S = ⊤) (h1 : 1 ∉ S)
+    (hS : (cayley G S).IsArcTransitive) {s : G} (hs : s ∈ S) (hper : IsPeriodicSet S) :
+    ∃ (H : Subgroup G) (T : Set (G ⧸ H)), H ≠ ⊥ ∧ H ≠ ⊤ ∧
+      (Subgroup.closure T = ⊤ ∧ 1 ∉ T ∧ (cayley (G ⧸ H) T).IsArcTransitive) ∧
+      Nonempty ((cayley G S).Iso ((cayley (G ⧸ H) T).lexProd (⊥ : Digraph H))) := by
+  obtain ⟨L, hL1, hL⟩ := hper
+  -- the subgroup of all the periods of `S`
+  let R : Subgroup G :=
+    { carrier := {l | ∀ x, x * l ∈ S ↔ x ∈ S}
+      one_mem' := fun x => by rw [mul_one]
+      mul_mem' := fun {a b} ha hb x => by rw [← mul_assoc, hb, ha]
+      inv_mem' := fun {a} ha x => by rw [← ha, inv_mul_cancel_right] }
+  have hLR : L ≤ R := fun l hl x =>
+    ⟨fun hx => by simpa using hL _ hx _ (L.inv_mem hl), fun hx => hL x hx l hl⟩
+  have hRA : (cayleySchurRing S).IsASubgroup R := by
+    intro l hl y hy x
+    obtain ⟨σ, hσ, hσ1, rfl⟩ := mem_ofPermGroup_basicSet.mp hy
+    have hσ' := mem_cayleyDigraphAut_iff.mp hσ (σ⁻¹ x⁻¹)
+    have h2 : σ (σ⁻¹ x⁻¹) = x⁻¹ := σ.apply_symm_apply _
+    rw [h2, inv_inv] at hσ'
+    rw [hσ', hl, ← mul_one (σ⁻¹ x⁻¹)⁻¹, ← hσ', hσ1, mul_one]
+  obtain ⟨T, hT⟩ := exists_lexProd hgen h1 hS hs hRA fun x hx l hl => (hl x).mpr hx
+  exact ⟨R, T, fun h => hL1 (le_bot_iff.mp (h ▸ hLR)), hT⟩
+
 /-- **Kovács's classification of arc-transitive circulants.** A connected Cayley digraph without
 loops of a finite cyclic group is arc-transitive if and only if it is complete, it is normal and its
 connection set is the orbit of a generator under a group of automorphisms, it is the tensor product
@@ -549,7 +575,7 @@ theorem isArcTransitive_cayley_iff_kovacs {S : Set G} (hgen : Subgroup.closure S
     have h2 : ∀ x : G, x = 1 := fun x => Subgroup.mem_bot.mp (hgen ▸ Subgroup.mem_top x)
     ext x
     simp [h2 x]
-  rcases cases_of_isArcTransitive hgen h1 hS with h | h | ⟨L, hL1, hL⟩ |
+  rcases cases_of_isArcTransitive hgen h1 hS with h | h | h |
     ⟨D, E, hDE, hDE', hD3, hE1, hDσ, hES, hexch⟩
   · exact Or.inl h
   · -- the automorphisms that fix `1` form a group of automorphisms of `G`
@@ -570,23 +596,7 @@ theorem isArcTransitive_cayley_iff_kovacs {S : Set G} (hgen : Subgroup.closure S
       obtain ⟨σ, -, rfl⟩ := hx
       exact IsCyclic.mem_zpowers_iff_orderOf_dvd.mpr (MulEquiv.orderOf_eq σ s).dvd
     · exact hSK
-  · -- the subgroup of all the periods of `S`
-    let R : Subgroup G :=
-      { carrier := {l | ∀ x, x * l ∈ S ↔ x ∈ S}
-        one_mem' := fun x => by rw [mul_one]
-        mul_mem' := fun {a b} ha hb x => by rw [← mul_assoc, hb, ha]
-        inv_mem' := fun {a} ha x => by rw [← ha, inv_mul_cancel_right] }
-    have hLR : L ≤ R := fun l hl x =>
-      ⟨fun hx => by simpa using hL _ hx _ (L.inv_mem hl), fun hx => hL x hx l hl⟩
-    have hRA : (cayleySchurRing S).IsASubgroup R := by
-      intro l hl y hy x
-      obtain ⟨σ, hσ, hσ1, rfl⟩ := mem_ofPermGroup_basicSet.mp hy
-      have hσ' := mem_cayleyDigraphAut_iff.mp hσ (σ⁻¹ x⁻¹)
-      have h2 : σ (σ⁻¹ x⁻¹) = x⁻¹ := σ.apply_symm_apply _
-      rw [h2, inv_inv] at hσ'
-      rw [hσ', hl, ← mul_one (σ⁻¹ x⁻¹)⁻¹, ← hσ', hσ1, mul_one]
-    obtain ⟨T, hT⟩ := exists_lexProd hgen h1 hS hs hRA fun x hx l hl => (hl x).mpr hx
-    exact Or.inr (Or.inr (Or.inr ⟨R, T, fun h => hL1 (le_bot_iff.mp (h ▸ hLR)), hT⟩))
+  · exact Or.inr (Or.inr (Or.inr (exists_lexProd_of_isPeriodicSet hgen h1 hS hs h)))
   · have hDA : (cayleySchurRing S).IsASubgroup D := by
       intro x hx y hy
       obtain ⟨σ, hσ, hσ1, rfl⟩ := mem_ofPermGroup_basicSet.mp hy
