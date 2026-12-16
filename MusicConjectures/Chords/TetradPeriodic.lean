@@ -1,7 +1,7 @@
 module
 
-public import MusicConjectures.Chords.TetradSubgroup
-public import MusicConjectures.Chords.TetradThirdPair
+public import MusicConjectures.Chords.SmallOrder
+public import MusicConjectures.Chords.TetradClasses
 
 /-!
 # Four-note chords that repeat when shifted
@@ -29,6 +29,57 @@ open Finset
 namespace OrbitCover
 
 variable {n : ℕ} [NeZero n]
+
+omit [NeZero n] in
+/-- If `Y` sends the intervals of a set `S` into a subgroup `H`, it sends there the intervals that
+`S` generates. -/
+theorem sub_mem_of_mem_closure {S : Set (ZMod n)} {H : AddSubgroup (ZMod n)} {Y : ZMod n → ZMod n}
+    (h : ∀ a ∈ S, ∀ x, Y (x + a) - Y x ∈ H) :
+    ∀ d ∈ AddSubgroup.closure S, ∀ x, Y (x + d) - Y x ∈ H := by
+  intro d hd
+  induction hd using AddSubgroup.closure_induction with
+  | mem a ha => exact h a ha
+  | zero => intro x; rw [add_zero, sub_self]; exact H.zero_mem
+  | add d d' _ _ ih ih' =>
+    intro x
+    have := H.add_mem (ih' (x + d)) (ih x)
+    rwa [sub_add_sub_cancel, add_assoc] at this
+  | neg d _ ih =>
+    intro x
+    have := H.neg_mem (ih (x + -d))
+    rwa [neg_add_cancel_right, neg_sub] at this
+
+/-- Then `S` generates no more intervals than there are in `H`. -/
+theorem card_closure_le {S : Set (ZMod n)} {H : AddSubgroup (ZMod n)} {Y : ZMod n → ZMod n}
+    (hinj : Function.Injective Y) (h : ∀ a ∈ S, ∀ x, Y (x + a) - Y x ∈ H) :
+    Nat.card (AddSubgroup.closure S) ≤ Nat.card H :=
+  Nat.card_le_card_of_injective
+    (fun d => ⟨Y (0 + d.1) - Y 0, sub_mem_of_mem_closure h d.1 d.2 0⟩) fun _ _ hdd =>
+      Subtype.ext (add_left_cancel (hinj (sub_left_injective (congrArg Subtype.val hdd))))
+
+omit [NeZero n] in
+/-- A nerve isomorphism sends the degrees reached from `0` by the notes of `A` to degrees reached
+from the image of `0` by the notes of `B`. -/
+theorem sub_mem_closure_of_nerveIso {A B : Finset (ZMod n)} (hAB : A.card = B.card)
+    (h0A : (0 : ZMod n) ∈ A) (e : Equiv.Perm (ZMod n))
+    (he : ∀ s : Finset (ZMod n), IsFace A s ↔ IsFace B (s.map e.toEmbedding)) :
+    ∀ d ∈ AddSubgroup.closure (A : Set (ZMod n)), ∀ x,
+      e (x + d) - e x ∈ AddSubgroup.closure (B : Set (ZMod n)) := by
+  choose Y hY using blocks_of_nerveIso hAB e he
+  refine sub_mem_of_mem_closure fun a ha x => ?_
+  have h₁ := AddSubgroup.subset_closure (mem_coe.mpr (rename_mem hY (x + a) h0A))
+  have h₂ := AddSubgroup.subset_closure (mem_coe.mpr (rename_mem hY (x + a) (mem_coe.mp ha)))
+  have := AddSubgroup.sub_mem _ h₂ h₁
+  rwa [sub_zero, add_sub_cancel_right, sub_sub_sub_cancel_left] at this
+
+/-- As many degrees are reached on both sides. -/
+theorem card_closure_le_of_nerveIso {A B : Finset (ZMod n)} (hAB : A.card = B.card)
+    (h0A : (0 : ZMod n) ∈ A) (h : NerveIso A B) :
+    Nat.card (AddSubgroup.closure (A : Set (ZMod n))) ≤
+      Nat.card (AddSubgroup.closure (B : Set (ZMod n))) := by
+  obtain ⟨e, he⟩ := h
+  exact card_closure_le e.injective fun a ha =>
+    sub_mem_closure_of_nerveIso hAB h0A e he a (AddSubgroup.subset_closure ha)
 
 /-- A chord of four notes whose blocks repeat contains, with each note, the note half the note clock
 away. -/

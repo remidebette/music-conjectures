@@ -1,25 +1,31 @@
 module
 
-public import MusicConjectures.Chords.TetradModels
-public import MusicConjectures.Chords.TetradTo27
+public import MusicConjectures.Chords.TetradFamilies
 
 /-!
 # The nerve determines every four-note chord, when 8 does not divide the number of degrees
 
 **On every number `n` of degrees that is not a multiple of 8, two chords of four notes whose orbit
-covers have isomorphic nerves are affinely equivalent** (`tetradNerveConverse`).
+covers have isomorphic nerves are affinely equivalent** (`tetradNerveConverse`). **On every multiple
+of 8 this fails** (`not_tetradNerveConverse`).
 
-This is one half of the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
-graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2); their other half
-describes the exceptions when 8 divides `n`. They go through the group of symmetries of the graph,
-and one of their cases rests on a classification of symmetric graphs. The proof here is another one,
-by the equalities between sums of three notes:
+The first half is in the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
+graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), who also
+describe the exceptions when 8 divides `n`. They go through the group of symmetries of the graph,
+and one of their cases rests on a classification of symmetric graphs. The proof here is another one:
 
-* on at most 27 degrees, by a finite check (`TetradTo27`);
-* for a chord whose intervals are all multiples of one step, with at most 27 multiples, by the chord
-  on fewer degrees (`settled_of_fewNotes`);
-* every other chord has one of 63 patterns (`TetradPatterns`), and each is settled
-  (`TetradModels`).
+* the equalities between sums of three notes of a chord are those of one of 157 models
+  (`TetradPatterns`);
+* for 129 of them the names of the notes cannot change from a chord to its neighbour, which settles
+  the chord (`TetradNames`);
+* the 28 others are chords with a period, with a half, three thirds or three quarters of the note
+  clock, and five small models (`TetradFamilies`).
+
+B. Wiedemann and M. E. Zieve ("Equivalence of sparse circulants: the bipartite Ádám problem",
+arXiv:0706.1567, Theorem 7.2, p. 16) prove the same when every prime factor of `n` is large enough.
+
+The counterexample on a multiple of 8 is the pair of chords `{0, 1, 2, 5}` and `{0, 1, 3, 4}` on 8
+degrees (`OrbitCover`), placed on `n = k * 8` degrees by multiplying the degrees by `k` (`spread`).
 -/
 
 @[expose] public section
@@ -30,112 +36,94 @@ namespace OrbitCover
 
 variable {n : ℕ} [NeZero n]
 
-/-- The degrees `spread n k j`, as a homomorphism. -/
-def spreadHom {k m : ℕ} [NeZero m] (hn : n = k * m) : ZMod m →+ ZMod n where
-  toFun := spread n k
-  map_zero' := by simp [spread]
-  map_add' := spread_add hn
-
-/-- **A chord whose intervals are all killed by a number up to 27 is settled**, when 8 does not
-divide the number of degrees: it is a chord on at most 27 degrees, spread out. -/
-theorem settled_of_fewNotes (h8 : ¬ 8 ∣ n) {s : Fin 4 → ZMod n} (hs : Function.Injective s)
-    (hfew : FewNotes s) : Settled (univ.image s) := by
-  -- read the chord from its first note
-  wlog h0 : s 0 = 0 generalizing s
-  · have := this (s := fun i => s i - s 0) (fun i j e => hs (sub_left_injective e))
-      (by
-        obtain ⟨K, hK0, hK, h⟩ := hfew
-        exact ⟨K, hK0, hK, fun i j => by linear_combination h i j⟩) (sub_self _)
-    rw [image_four] at this
-    exact settled_of_translate _ this
-  obtain ⟨K, hK0, hK, hkill⟩ := hfew
-  -- the degrees reached by the chord
-  set H := AddSubgroup.closure (Set.range s) with hH
-  set m := Nat.card H with hm
-  have hm0 : m ≠ 0 := Nat.card_pos.ne'
-  have : NeZero m := ⟨hm0⟩
-  have hdvd : m ∣ n := by
-    have := AddSubgroup.card_addSubgroup_dvd_card H
-    rwa [Nat.card_zmod] at this
-  have killH : ∀ x ∈ H, K • x = 0 := by
-    intro x hx
-    induction hx using AddSubgroup.closure_induction with
-    | mem a ha =>
-      obtain ⟨i, rfl⟩ := ha
-      have := hkill i 0
-      rwa [h0, sub_zero, ← nsmul_eq_mul] at this
-    | zero => exact smul_zero _
-    | add x y _ _ hx hy => rw [smul_add, hx, hy, add_zero]
-    | neg x _ hx => rw [smul_neg, hx, neg_zero]
-  have hm27 : m ≤ 27 := by
-    refine le_trans ?_ hK
-    have h₁ := IsAddCyclic.card_nsmul_eq_zero_le (α := ZMod n) (Nat.pos_of_ne_zero hK0)
-    have h₂ : Nat.card H ≤ Nat.card (univ.filter fun a : ZMod n => K • a = 0) :=
-      Nat.card_le_card_of_injective
-        (fun x => ⟨x.1, mem_filter.mpr ⟨mem_univ _, killH x.1 x.2⟩⟩)
-        fun x y e => Subtype.ext (Subtype.mk.inj e)
-    rw [Nat.card_eq_finsetCard] at h₂
-    exact h₂.trans h₁
-  obtain ⟨k, hk⟩ := hdvd
-  have hn : n = k * m := by rw [hk, mul_comm]
-  let φ := spreadHom hn
-  have φinj : Function.Injective φ := spread_injective hn
-  have onto : ∀ x ∈ H, ∃ j : ZMod m, φ j = x := by
-    intro x hx
-    refine exists_spread hn ?_
-    have h₁ : m • (⟨x, hx⟩ : H) = 0 := card_nsmul_eq_zero'
-    rw [← nsmul_eq_mul]
-    exact congrArg Subtype.val h₁
-  -- each multiple of the step is reached
-  have reach : ∀ j, φ j ∈ H := by
-    have hsub : (H : Set (ZMod n)) ⊆ Set.range φ := fun x hx => onto x hx
-    have heq : (H : Set (ZMod n)) = Set.range φ := by
-      refine Set.eq_of_subset_of_ncard_le hsub ?_ (Set.toFinite _)
-      rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, Nat.card_range_of_injective φinj,
-        Nat.card_zmod]
-      exact le_of_eq hm
-    exact fun j => by
-      have : φ j ∈ (H : Set (ZMod n)) := heq ▸ Set.mem_range_self j
-      exact this
-  choose j hj using fun i => onto (s i) (AddSubgroup.subset_closure (Set.mem_range_self i))
-  have jinj : Function.Injective j := fun a b e => hs (by rw [← hj, ← hj, e])
-  have himg : (univ.image j).image (spread n k) = univ.image s := by
-    rw [image_image]
-    exact image_congr fun i _ => hj i
-  have hcard : (univ.image j).card = 4 := by rw [card_image_of_injective _ jinj]; rfl
-  have hzero : j 0 = 0 := φinj (by rw [hj, h0, map_zero])
-  have hone : (1 : ZMod m) ∈ AddSubgroup.closure ((univ.image j : Finset _) : Set (ZMod m)) := by
-    have hmap : (AddSubgroup.closure ((univ.image j : Finset _) : Set (ZMod m))).map φ = H := by
-      rw [AddMonoidHom.map_closure, hH]
-      congr 1
-      ext x
-      simp only [coe_image, coe_univ, Set.image_univ, Set.mem_image, Set.mem_range]
-      constructor
-      · rintro ⟨_, ⟨i, rfl⟩, rfl⟩; exact ⟨i, (hj i).symm⟩
-      · rintro ⟨i, rfl⟩; exact ⟨_, ⟨i, rfl⟩, hj i⟩
-    obtain ⟨y, hy, hy'⟩ := AddSubgroup.mem_map.mp (hmap ▸ reach 1)
-    exact φinj hy' ▸ hy
-  rw [← himg]
-  refine settled_spread hn (mem_image.mpr ⟨0, mem_univ _, hzero⟩) hone hcard fun B hB hN => ?_
-  exact tetradNerveConverse_of_le (fun h => h8 (h.trans ⟨k, hk⟩)) hm27 _ B hcard hB hN
-
-/-- **The nerve of the orbit cover determines every chord of four notes** up to an affine map, on
-every number of degrees that 8 does not divide. -/
-theorem tetradNerveConverse (h8 : ¬ 8 ∣ n) : TetradNerveConverse n := by
-  intro A B hA hB hN
+/-- A chord of four notes is settled, or it has one of the last eleven patterns and no period. -/
+theorem settled_or_last (h8 : ¬ 8 ∣ n) {A : Finset (ZMod n)} (hA : A.card = 4) :
+    Settled A ∨ (Function.Injective fun x : ZMod n => A.image (x - ·)) ∧
+      ∃ s : Fin 4 → ZMod n, Function.Injective s ∧ univ.image s = A ∧
+        ∃ W ∈ lastModels, SamePattern s W := by
+  by_cases hper : Function.Injective fun x : ZMod n => A.image (x - ·)
+  swap
+  · exact .inl (settled_of_period hA hper)
   obtain ⟨s, hs, rfl⟩ : ∃ s : Fin 4 → ZMod n, Function.Injective s ∧ univ.image s = A := by
     let f := A.equivFinOfCardEq hA
     refine ⟨fun i => (f.symm i : ZMod n), fun i j h => f.symm.injective (Subtype.ext h), ?_⟩
     ext x
     simp only [mem_image, mem_univ, true_and]
     exact ⟨fun ⟨i, hi⟩ => hi ▸ (f.symm i).2, fun hx => ⟨f ⟨x, hx⟩, by simp⟩⟩
-  by_cases hfew : FewNotes s
-  · exact settled_of_fewNotes h8 hs hfew B hB hN
-  obtain ⟨W, hW, σ, hσ⟩ := (exists_pattern hs).resolve_left hfew
-  have := settled_of_samePattern h8 (hs.comp σ.injective)
-    (fun h => hfew (h.of_comp σ.surjective)) hW hσ
-  rw [← image_image, image_univ_of_surjective σ.surjective] at this
-  exact this B hB hN
+  obtain ⟨W, hW, σ, hσ⟩ := exists_pattern h8 hs
+  have hs' := hs.comp σ.injective
+  have himg : univ.image (s ∘ σ) = univ.image s := by
+    rw [← image_image, image_univ_of_surjective σ.surjective]
+  rw [← himg] at hper ⊢
+  simp only [patterns, List.mem_append] at hW
+  rcases hW with ((((hW | hW) | hW) | hW) | hW) | hW
+  · exact .inl (settled_of_steady hs' hσ (steady_rigid W hW) hper)
+  · exact .inl (settled_of_halfModels h8 hs' hW hσ hper)
+  · exact .inl (settled_of_periodModels hs' hW hσ)
+  all_goals exact .inr ⟨hper, _, hs', rfl, W, by simp [lastModels, hW], hσ⟩
+
+/-- **The nerve of the orbit cover determines every chord of four notes** up to an affine map, on
+every number of degrees that 8 does not divide. -/
+theorem tetradNerveConverse (h8 : ¬ 8 ∣ n) : TetradNerveConverse n := by
+  intro A B hA hB hN
+  rcases settled_or_last h8 hA with h | ⟨hper, t, ht, rfl, W', hW', h'⟩
+  · exact h B hB hN
+  rcases settled_or_last h8 hB with h | ⟨-, s, hs, rfl, W, hW, h⟩
+  · exact (h _ hA hN.symm).symm
+  · exact affineEquiv_of_lastModels hs ht hW hW' h h' hper hN
+
+/-! ### A smaller note clock inside a larger one -/
+
+section Spread
+
+variable {n k m : ℕ}
+
+/-- The note clock of `m` degrees inside the note clock of `n = k * m` degrees. -/
+def spread (n k : ℕ) {m : ℕ} (j : ZMod m) : ZMod n := k * (j.val : ZMod n)
+
+theorem mul_eq_zero_of (hn : n = k * m) : (k : ZMod n) * m = 0 := by
+  have : ((k * m : ℕ) : ZMod n) = 0 := by rw [← hn]; exact ZMod.natCast_self n
+  exact_mod_cast this
+
+theorem spread_natCast (hn : n = k * m) (a : ℕ) : spread n k (a : ZMod m) = k * (a : ZMod n) := by
+  rw [spread, ZMod.val_natCast]
+  have h : ((m * (a / m) + a % m : ℕ) : ZMod n) = a := by rw [Nat.div_add_mod]
+  push_cast at h
+  linear_combination (k : ZMod n) * h - ((a / m : ℕ) : ZMod n) * mul_eq_zero_of hn
+
+variable [NeZero m]
+
+theorem spread_add (hn : n = k * m) (i j : ZMod m) :
+    spread n k (i + j) = spread n k i + spread n k j := by
+  have : i + j = ((i.val + j.val : ℕ) : ZMod m) := by
+    push_cast; rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
+  rw [this, spread_natCast hn, spread, spread]; push_cast; ring
+
+theorem spread_sub (hn : n = k * m) (i j : ZMod m) :
+    spread n k (i - j) = spread n k i - spread n k j := by
+  have := spread_add hn (i - j) j
+  rw [sub_add_cancel] at this
+  rw [this, add_sub_cancel_right]
+
+theorem spread_mul (hn : n = k * m) [NeZero n] (U : ZMod n) (j : ZMod m) :
+    U * spread n k j = spread n k ((U.val : ZMod m) * j) := by
+  have : (U.val : ZMod m) * j = ((U.val * j.val : ℕ) : ZMod m) := by
+    push_cast; rw [ZMod.natCast_zmod_val j]
+  rw [this, spread_natCast hn, spread]; push_cast; rw [ZMod.natCast_zmod_val]; ring
+
+theorem spread_injective (hn : n = k * m) [NeZero n] :
+    Function.Injective (spread n k : ZMod m → ZMod n) := by
+  have hk : 0 < k := Nat.pos_of_ne_zero fun h => NeZero.ne n (by rw [hn, h, zero_mul])
+  intro i j hij
+  have lt : ∀ i : ZMod m, k * i.val < n := fun i => by
+    have := Nat.mul_lt_mul_of_pos_left (ZMod.val_lt i) hk
+    omega
+  have h : ((k * i.val : ℕ) : ZMod n) = ((k * j.val : ℕ) : ZMod n) := by
+    push_cast; exact hij
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (lt i), Nat.mod_eq_of_lt (lt j)] at h
+  exact ZMod.val_injective m (Nat.eq_of_mul_eq_mul_left hk h)
+
+end Spread
 
 /-! ### The multiples of 8 -/
 

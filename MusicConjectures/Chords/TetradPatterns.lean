@@ -1,21 +1,27 @@
 module
 
-public import MusicConjectures.Chords.TetradThirdPair
+public import MusicConjectures.Chords.SmallOrder
+public import Mathlib.Algebra.Order.Group.Abs
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Int.ModEq
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Tactic.FinCases
 
 /-!
 # The patterns of a four-note chord
 
-Which sums of three notes of a chord are equal? This file proves that on every number of degrees the
-answer is one of 63 (`exists_pattern`), unless the intervals of the chord are all multiples of one
-of at most 27 steps of the note clock: each of the 63 is the answer for a model, four integers read
-on a small note clock, from `0 1 2 3` on 13 degrees to `0 1 4 12` on 32 degrees.
+Which sums of three notes of a chord are equal? This file proves that on every number of degrees
+that 8 does not divide the answer is one of 157 (`exists_pattern`): each is the answer for a model,
+four integers read on a small note clock, from `0 1 2 3` on 5 degrees to `0 1 4 12` on 32 degrees.
 
 An equality between sums of three notes is a linear relation between the three intervals of the
-chord, and there are 73 of them up to sign (`halfRelations`). `search` decides
-them one after the other. It keeps the relations that hold, as the rows of a triangular matrix
-(`Lat`), the relations that do not, and the models that agree with both. A branch stops when a
-relation that should not hold is a combination of those that do, or when three independent relations
-hold. `search_sound` proves that the search forgets no chord, and the kernel runs it.
+chord, and there are 73 of them up to sign (`halfRelations`). `search` decides them one after the
+other. It keeps the relations that hold, as the rows of a triangular matrix (`Lat`), the relations
+that do not, and the models that agree with both. When no model is left, the relations contradict
+each other (`refuted`): one that should not hold is a combination of those that do, or the note
+clock would have too many intervals of order two or three, or one of order eight. `search_sound`
+proves that the search forgets no chord, and the kernel runs it.
 
 It is a step towards the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar
 graphs", Ars Math. Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), by another
@@ -110,14 +116,15 @@ structure Lat where
 /-- `v - q u` -/
 def subMul (v u : Vec) (q : ℤ) : Vec := (v.1 - q * u.1, v.2.1 - q * u.2.1, v.2.2 - q * u.2.2)
 
-/-- What is left of a relation after subtracting multiples of the rows. -/
-def Lat.reduce (H : Lat) (x : Vec) : Vec :=
-  let y := subMul x (H.a, H.b, H.c) (x.1 / H.a)
-  let z := subMul y (0, H.d, H.e) (y.2.1 / H.d)
-  subMul z (0, 0, H.f) (z.2.2 / H.f)
-
-/-- The relation is a combination of the rows. -/
-def Lat.mem (H : Lat) (x : Vec) : Bool := H.reduce x == (0, 0, 0)
+/-- The relation is a combination of the rows: subtract the multiples of each row in turn. -/
+def Lat.mem (H : Lat) (x : Vec) : Bool :=
+  let p := x.1 / H.a
+  x.1 == p * H.a &&
+    let y := x.2.1 - p * H.b
+    let q := y / H.d
+    y == q * H.d &&
+      let z := x.2.2 - p * H.c - q * H.e
+      z == z / H.f * H.f
 
 /-- Euclid's algorithm on two relations, for the coordinate `p`. -/
 def euclid (p : Vec → ℤ) : ℕ → Vec → Vec → Vec × Vec
@@ -131,31 +138,72 @@ def Lat.insert (H : Lat) (x : Vec) : Lat :=
   let t := euclid (·.2.2) 12 (0, 0, H.f) (if s.2.2.1 = 0 then s.2 else (0, 0, 0))
   ⟨r.1.1, r.1.2.1, r.1.2.2, s.1.2.1, s.1.2.2, t.1.2.2⟩
 
-/-- Three independent relations: the intervals are killed by the number `a d f`. -/
-def Lat.small (H : Lat) : Bool :=
-  let m := (H.a * H.d * H.f).natAbs
-  decide (m ≠ 0) && decide (m ≤ 27)
-
 /-! ### The models -/
 
-/-- The 63 models: a number of degrees and four integers. -/
+/-- Models whose notes keep their names from chord to chord. -/
+def rigidModels : List (ℕ × (Fin 4 → ℕ)) :=
+  [(6, ![0, 1, 2, 3]), (7, ![0, 1, 2, 3]), (9, ![0, 1, 2, 3]), (9, ![0, 1, 2, 4]),
+   (9, ![0, 1, 3, 4]), (10, ![0, 1, 2, 3]), (10, ![0, 1, 2, 4]), (10, ![0, 1, 2, 5]),
+   (10, ![0, 1, 2, 6]), (10, ![0, 1, 3, 4]), (10, ![0, 1, 3, 5]), (10, ![0, 1, 3, 8]),
+   (11, ![0, 1, 2, 4]), (11, ![0, 1, 2, 5]), (11, ![0, 1, 3, 4]), (12, ![0, 1, 2, 4]),
+   (12, ![0, 1, 2, 5]), (12, ![0, 1, 2, 6]), (12, ![0, 1, 3, 4]), (12, ![0, 1, 3, 5]),
+   (12, ![0, 1, 3, 9]), (12, ![0, 1, 3, 10]), (12, ![0, 1, 4, 5]), (13, ![0, 1, 2, 4]),
+   (13, ![0, 1, 2, 5]), (13, ![0, 1, 2, 6]), (13, ![0, 1, 3, 4]), (13, ![0, 1, 3, 11]),
+   (14, ![0, 1, 2, 5]), (14, ![0, 1, 2, 6]), (14, ![0, 1, 2, 7]), (14, ![0, 1, 3, 5]),
+   (14, ![0, 1, 3, 7]), (14, ![0, 1, 3, 8]), (14, ![0, 1, 3, 12]), (15, ![0, 1, 2, 5]),
+   (15, ![0, 1, 2, 6]), (15, ![0, 1, 2, 7]), (15, ![0, 1, 3, 6]), (15, ![0, 1, 3, 9]),
+   (15, ![0, 1, 3, 10]), (15, ![0, 1, 3, 11]), (15, ![0, 1, 3, 13]), (15, ![0, 1, 4, 5]),
+   (15, ![0, 1, 4, 10]), (17, ![0, 1, 2, 5]), (17, ![0, 1, 2, 6]), (17, ![0, 1, 2, 7]),
+   (17, ![0, 1, 2, 8]), (17, ![0, 1, 3, 7]), (17, ![0, 1, 3, 11]), (17, ![0, 1, 4, 5]),
+   (18, ![0, 1, 2, 6]), (18, ![0, 1, 2, 7]), (18, ![0, 1, 2, 8]), (18, ![0, 1, 3, 6]),
+   (18, ![0, 1, 3, 7]), (18, ![0, 1, 3, 8]), (18, ![0, 1, 3, 11]), (18, ![0, 1, 3, 12]),
+   (18, ![0, 1, 3, 15]), (18, ![0, 1, 4, 6]), (18, ![0, 1, 4, 10]), (18, ![0, 1, 5, 7]),
+   (19, ![0, 1, 2, 6]), (19, ![0, 1, 2, 8]), (19, ![0, 1, 3, 7]), (19, ![0, 1, 3, 8]),
+   (19, ![0, 1, 3, 12]), (19, ![0, 1, 3, 14]), (20, ![0, 1, 3, 7]), (20, ![0, 1, 3, 8]),
+   (20, ![0, 1, 3, 13]), (20, ![0, 1, 3, 14]), (20, ![0, 1, 3, 15]), (20, ![0, 1, 3, 16]),
+   (20, ![0, 1, 4, 8]), (20, ![0, 1, 4, 9]), (20, ![0, 1, 6, 12]), (21, ![0, 1, 2, 7]),
+   (21, ![0, 1, 3, 7]), (21, ![0, 1, 3, 8]), (21, ![0, 1, 3, 9]), (21, ![0, 1, 3, 14]),
+   (21, ![0, 1, 3, 15]), (21, ![0, 1, 3, 16]), (21, ![0, 1, 3, 17]), (21, ![0, 1, 4, 14]),
+   (21, ![0, 1, 4, 16]), (22, ![0, 1, 3, 7]), (22, ![0, 1, 3, 8]), (22, ![0, 1, 3, 9]),
+   (22, ![0, 1, 3, 10]), (22, ![0, 1, 3, 17]), (22, ![0, 1, 4, 14]), (23, ![0, 1, 3, 8]),
+   (23, ![0, 1, 3, 10]), (23, ![0, 1, 3, 18]), (24, ![0, 1, 4, 8]), (24, ![0, 1, 4, 9]),
+   (24, ![0, 1, 5, 18]), (25, ![0, 1, 3, 8]), (25, ![0, 1, 3, 9]), (25, ![0, 1, 3, 10]),
+   (25, ![0, 1, 3, 18]), (25, ![0, 1, 4, 16]), (26, ![0, 1, 3, 9]), (26, ![0, 1, 3, 11]),
+   (26, ![0, 1, 3, 17]), (26, ![0, 1, 3, 18]), (27, ![0, 1, 3, 9]), (27, ![0, 1, 3, 10]),
+   (27, ![0, 1, 3, 11]), (27, ![0, 1, 3, 12]), (27, ![0, 1, 3, 18]), (27, ![0, 1, 3, 21]),
+   (27, ![0, 1, 4, 9]), (27, ![0, 1, 4, 10]), (27, ![0, 1, 4, 22]), (28, ![0, 1, 3, 9]),
+   (28, ![0, 1, 3, 12]), (28, ![0, 1, 4, 12]), (30, ![0, 1, 3, 10]), (30, ![0, 1, 3, 13]),
+   (30, ![0, 1, 4, 11]), (30, ![0, 1, 4, 20]), (30, ![0, 1, 5, 12]), (30, ![0, 1, 5, 19]),
+   (32, ![0, 1, 4, 12])]
+
+/-- Models whose notes `0` and `1` are half the note clock apart. -/
+def halfModels : List (ℕ × (Fin 4 → ℕ)) :=
+  [(12, ![0, 6, 1, 5]), (12, ![1, 7, 0, 2]), (12, ![1, 7, 0, 3]), (14, ![4, 11, 0, 1]),
+   (18, ![0, 9, 1, 3]), (18, ![1, 10, 0, 3]), (18, ![1, 10, 0, 6]), (18, ![4, 13, 0, 1]),
+   (20, ![0, 10, 1, 3]), (20, ![1, 11, 0, 4]), (20, ![1, 11, 0, 5]), (24, ![0, 12, 1, 4]),
+   (24, ![1, 13, 0, 8]), (26, ![0, 13, 1, 4])]
+
+/-- Models that half the note clock leaves in place. -/
+def periodModels : List (ℕ × (Fin 4 → ℕ)) :=
+  [(4, ![0, 2, 1, 3]), (6, ![0, 3, 1, 4]), (10, ![0, 5, 1, 6])]
+
+/-- Models with three notes a third apart, the notes `0`, `1` and `2`. -/
+def triangleModels : List (ℕ × (Fin 4 → ℕ)) :=
+  [(6, ![0, 2, 4, 1]), (9, ![0, 3, 6, 1]), (12, ![0, 4, 8, 1])]
+
+/-- Models with three of the four quarters, the notes `1`, `0` and `2` in this order. -/
+def quarterModels : List (ℕ × (Fin 4 → ℕ)) :=
+  [(12, ![3, 0, 6, 1]), (12, ![4, 1, 7, 0]), (20, ![5, 0, 10, 1])]
+
+/-- The five small models left. -/
+def smallModels : List (ℕ × (Fin 4 → ℕ)) :=
+  [(5, ![0, 1, 2, 3]), (7, ![0, 1, 2, 4]), (13, ![0, 1, 3, 9]), (14, ![0, 1, 4, 6]),
+   (15, ![0, 1, 3, 7])]
+
+/-- The 157 models: a number of degrees and four integers. -/
 def patterns : List (ℕ × (Fin 4 → ℕ)) :=
-  [(13, ![0, 1, 2, 3]), (13, ![0, 1, 2, 4]), (13, ![0, 1, 3, 4]), (14, ![0, 1, 2, 7]),
-   (14, ![0, 1, 2, 8]), (14, ![0, 1, 3, 12]), (14, ![0, 1, 4, 11]), (14, ![0, 1, 7, 8]),
-   (15, ![0, 1, 4, 5]), (15, ![0, 1, 5, 6]), (15, ![0, 1, 5, 10]), (16, ![0, 1, 2, 5]),
-   (16, ![0, 1, 3, 5]), (16, ![0, 1, 4, 5]), (16, ![0, 1, 4, 8]), (16, ![0, 1, 4, 9]),
-   (17, ![0, 1, 2, 7]), (18, ![0, 1, 2, 7]), (18, ![0, 1, 3, 10]), (18, ![0, 1, 3, 11]),
-   (19, ![0, 1, 2, 6]), (19, ![0, 1, 2, 8]), (19, ![0, 1, 3, 12]), (20, ![0, 1, 3, 10]),
-   (20, ![0, 1, 3, 13]), (20, ![0, 1, 3, 16]), (20, ![0, 1, 4, 8]), (20, ![0, 1, 4, 9]),
-   (20, ![0, 1, 4, 11]), (20, ![0, 1, 6, 12]), (21, ![0, 1, 2, 7]), (21, ![0, 1, 4, 14]),
-   (22, ![0, 1, 3, 7]), (22, ![0, 1, 3, 10]), (22, ![0, 1, 4, 14]), (23, ![0, 1, 3, 18]),
-   (24, ![0, 1, 3, 10]), (24, ![0, 1, 3, 17]), (24, ![0, 1, 4, 8]), (24, ![0, 1, 4, 9]),
-   (24, ![0, 1, 4, 12]), (24, ![0, 1, 4, 13]), (24, ![0, 1, 4, 15]), (24, ![0, 1, 5, 18]),
-   (24, ![0, 1, 6, 8]), (24, ![0, 1, 8, 13]), (25, ![0, 1, 3, 8]), (25, ![0, 1, 3, 10]),
-   (25, ![0, 1, 3, 18]), (26, ![0, 1, 3, 11]), (26, ![0, 1, 3, 17]), (26, ![0, 1, 3, 18]),
-   (27, ![0, 1, 4, 10]), (28, ![0, 1, 3, 9]), (28, ![0, 1, 3, 12]), (28, ![0, 1, 4, 12]),
-   (30, ![0, 1, 3, 10]), (30, ![0, 1, 3, 13]), (30, ![0, 1, 4, 11]), (30, ![0, 1, 4, 20]),
-   (30, ![0, 1, 5, 12]), (30, ![0, 1, 5, 19]), (32, ![0, 1, 4, 12])]
+  rigidModels ++ halfModels ++ periodModels ++ triangleModels ++ quarterModels ++ smallModels
+
 /-- The models in all orders: the number of degrees and the three intervals from the last note. -/
 def allPatterns : List (ℤ × Vec) :=
   patterns.flatMap fun m => orders.map fun τ => ((m.1 : ℤ), gaps m.2 τ)
@@ -165,26 +213,33 @@ def agrees (m : ℤ × Vec) (x : Vec) : Bool := dot m.2 x % m.1 == 0
 
 /-! ### The search -/
 
-/-- The relations that hold make two notes equal: two intervals of order two, or two of order three
-that are neither equal nor opposite. -/
+/-- The relation is false: up to the rows and to its sign, it is one of those that do not hold. -/
+def Lat.refutes (H : Lat) (F : List Vec) (x : Vec) : Bool :=
+  F.any fun f => H.mem (subMul x f 1) || H.mem (subMul x f (-1))
+
+/-- What cannot happen on a note clock whose number of degrees 8 does not divide: an interval of
+order eight, two different intervals of order two, or two intervals of order three that are neither
+equal nor opposite. -/
 def torsion (H : Lat) (F : List Vec) : Bool :=
-  differences.any fun d => differences.any fun e =>
-    let m : Vec := subMul d e 1
-    let p : Vec := subMul d e (-1)
-    let m' : Vec := subMul e d 1
-    (F.contains m || F.contains m') &&
-      (H.mem (subMul d d (-1)) && H.mem (subMul e e (-1)) ||
-        F.contains p && H.mem (subMul d d (-2)) && H.mem (subMul e e (-2)))
+  let T := F.filter fun f => H.mem (subMul f f (-1))
+  let U := F.filter fun f => H.mem (subMul f f (-2))
+  (T.any fun f => halfRelations.any fun w => H.mem (subMul f w 4)) ||
+    (T.any fun d => T.any fun e => H.refutes F (subMul d e 1)) ||
+    U.any fun d => U.any fun e => H.refutes F (subMul d e 1) && H.refutes F (subMul d e (-1))
+
+/-- The relations that hold contradict those that do not. -/
+def refuted (H : Lat) (F : List Vec) : Bool := differences.any H.mem || F.any H.mem || torsion H F
 
 /-- Decide the relations of a list one after the other. `H` holds the relations that are true, `F`
-those that are false, and `C` the models that agree. -/
+those that are false, and `C` the models that agree. When no model is left, there should be a
+contradiction. -/
 def search : List Vec → Lat → List Vec → List (ℤ × Vec) → Bool
-  | [], H, F, C => H.small || !C.isEmpty || torsion H F
+  | [], H, F, C => !C.isEmpty || refuted H F
   | x :: xs, H, F, C =>
-    H.small ||
+    (C.isEmpty && refuted H F) ||
       if H.mem x then search xs H F (C.filter (agrees · x))
       else search xs H (x :: F) (C.filter fun m => !agrees m x) &&
-        (F.any (H.insert x).mem || search xs (H.insert x) F (C.filter (agrees · x)))
+        search xs (H.insert x) F (C.filter (agrees · x))
 
 /-- The sum of the squares of the four coefficients of a relation. -/
 def weight (x : Vec) : ℤ :=
@@ -193,8 +248,8 @@ def weight (x : Vec) : ℤ :=
 /-- The relations that are not differences of two notes have seven forms, up to the order of the
 notes: the square of their length, and one of them. -/
 def forms : List (ℤ × Vec) :=
-  [(8, 0, 0, 2), (6, 0, 1, -2), (4, 1, -1, -1), (18, 0, 0, 3), (14, 0, 1, -3), (12, 1, -3, 1),
-    (10, 1, -2, -1)]
+  [(6, 0, 1, -2), (14, 0, 1, -3), (10, 1, -2, -1), (4, 1, -1, -1), (8, 0, 0, 2), (18, 0, 0, 3),
+    (12, 1, -3, 1)]
 
 /-- The relations of one form. -/
 def ofWeight (w : ℤ) : List Vec := halfRelations.filter fun x => weight x == w
@@ -211,6 +266,7 @@ def searchAll : List (ℤ × Vec) → List (ℤ × Vec) → Bool
   | l, f :: r => searchForm l f r && searchAll (l ++ [f]) r
 
 set_option maxRecDepth 100000 in
+set_option maxHeartbeats 4000000 in
 theorem searchAll_forms : searchAll [] forms = true := by decide +kernel
 
 /-! ### The search forgets no chord -/
@@ -229,11 +285,19 @@ def Lat.Holds (H : Lat) (a : Fin 4 → ZMod n) : Prop :=
 
 theorem Lat.Holds.of_mem {H : Lat} {a : Fin 4 → ZMod n} (h : H.Holds a) {x : Vec}
     (hx : H.mem x = true) : eval a x = 0 := by
-  have h0 : eval a (H.reduce x) = 0 := by
-    rw [Lat.mem, beq_iff_eq] at hx
-    rw [hx]; simp [eval]
-  simp only [Lat.reduce, eval_subMul, h.1, h.2.1, h.2.2, mul_zero, sub_zero] at h0
-  exact h0
+  simp only [Lat.mem, Bool.and_eq_true, beq_iff_eq] at hx
+  obtain ⟨h₁, h₂, h₃⟩ := h
+  obtain ⟨e₁, e₂, e₃⟩ := hx
+  generalize x.1 / H.a = p at e₁ e₂ e₃
+  generalize (x.2.1 - p * H.b) / H.d = q at e₂ e₃
+  generalize (x.2.2 - p * H.c - q * H.e) / H.f = r at e₃
+  have e₁ := congrArg (Int.cast : ℤ → ZMod n) e₁
+  have e₂ := congrArg (Int.cast : ℤ → ZMod n) e₂
+  have e₃ := congrArg (Int.cast : ℤ → ZMod n) e₃
+  simp only [eval] at h₁ h₂ h₃ ⊢
+  push_cast at e₁ e₂ e₃ h₁ h₂ h₃
+  linear_combination a 0 * e₁ + a 1 * e₂ + a 2 * e₃ + (p : ZMod n) * h₁ + (q : ZMod n) * h₂ +
+    (r : ZMod n) * h₃
 
 theorem euclid_zero (a : Fin 4 → ZMod n) (p : Vec → ℤ) : ∀ (k : ℕ) (u v : Vec), eval a u = 0 →
     eval a v = 0 → eval a (euclid p k u v).1 = 0 ∧ eval a (euclid p k u v).2 = 0
@@ -294,113 +358,89 @@ theorem Lat.Holds.insert {H : Lat} {a : Fin 4 → ZMod n} (h : H.Holds a) {x : V
       (0, 0, (euclid (·.2.2) 12 (0, 0, H.f) (if S.2.2.1 = 0 then S.2 else (0, 0, 0))).1.2.2) from
       Prod.ext u₁.1 (Prod.ext u₂.1 rfl)] at this
 
-/-- The intervals are killed by a number between 1 and 27. -/
-def FewDegrees (a : Fin 4 → ZMod n) : Prop :=
-  ∃ k : ℕ, k ≠ 0 ∧ k ≤ 27 ∧ (k : ZMod n) * a 0 = 0 ∧ (k : ZMod n) * a 1 = 0 ∧ (k : ZMod n) * a 2 = 0
-
-theorem Lat.Holds.few {H : Lat} {a : Fin 4 → ZMod n} (h : H.Holds a) (hs : H.small = true) :
-    FewDegrees a := by
-  obtain ⟨h₁, h₂, h₃⟩ := h
-  simp only [Lat.small, Bool.and_eq_true, decide_eq_true_eq] at hs
-  simp only [eval] at h₁ h₂ h₃
-  push_cast at h₁ h₂ h₃
-  have nat : ∀ z : ZMod n, ((H.a * H.d * H.f : ℤ) : ZMod n) * z = 0 →
-      (((H.a * H.d * H.f).natAbs : ℕ) : ZMod n) * z = 0 := by
-    intro z hz
-    rcases Int.natAbs_eq (H.a * H.d * H.f) with h | h
-    · rwa [h, Int.cast_natCast] at hz
-    · rw [h, Int.cast_neg, Int.cast_natCast] at hz
-      linear_combination -hz
-  refine ⟨_, hs.1, hs.2, nat _ ?_, nat _ ?_, nat _ ?_⟩ <;> push_cast
-  · linear_combination (H.d * H.f : ZMod n) * h₁ - (H.b * H.f : ZMod n) * h₂ +
-      (H.b * H.e - H.c * H.d : ZMod n) * h₃
-  · linear_combination (H.a * H.f : ZMod n) * h₂ - (H.a * H.e : ZMod n) * h₃
-  · linear_combination (H.a * H.d : ZMod n) * h₃
-
 variable [NeZero n]
 
-/-- Two non-zero elements of order three are equal or opposite. -/
-theorem eq_or_neg_of_triple {x y : ZMod n} (hx : 3 * x = 0) (hy : 3 * y = 0) (hx0 : x ≠ 0)
-    (hy0 : y ≠ 0) : x = y ∨ x = -y := by
-  have h3 : 3 ∣ n := by
-    by_contra h
-    have : IsUnit (3 : ZMod n) := by
-      have := (ZMod.isUnit_iff_coprime 3 n).mpr ((Nat.prime_three.coprime_iff_not_dvd).mpr h)
-      exact_mod_cast this
-    exact hx0 (this.mul_right_eq_zero.mp hx)
-  obtain ⟨t, ht⟩ := h3
-  have t3 := three_mul_third ht
-  rcases (eq_third ht hx).resolve_left hx0 with h | h <;>
-    rcases (eq_third ht hy).resolve_left hy0 with h' | h'
-  · exact .inl (h.trans h'.symm)
-  · exact .inr (by rw [h, h']; linear_combination t3)
-  · exact .inr (by rw [h, h']; linear_combination t3)
-  · exact .inl (h.trans h'.symm)
+omit [NeZero n] in
+theorem Lat.Holds.ne_of_refutes {H : Lat} {F : List Vec} {a : Fin 4 → ZMod n} (h : H.Holds a)
+    (hF : ∀ x ∈ F, eval a x ≠ 0) {x : Vec} (hx : H.refutes F x = true) : eval a x ≠ 0 := by
+  intro h0
+  obtain ⟨f, hf, hx⟩ := List.any_eq_true.mp hx
+  rcases (Bool.or_eq_true _ _).mp hx with hx | hx
+  all_goals
+    have := h.of_mem hx
+    rw [eval_subMul, h0] at this
+    push_cast at this
+    exact hF f hf (by first | linear_combination this | linear_combination -this)
 
-theorem not_torsion {H : Lat} {F : List Vec} {a : Fin 4 → ZMod n} (h : H.Holds a)
-    (hF : ∀ x ∈ F, eval a x ≠ 0) (hd : ∀ d ∈ differences, eval a d ≠ 0) : torsion H F = false := by
+theorem not_refuted (h8 : ¬ 8 ∣ n) {H : Lat} {F : List Vec} {a : Fin 4 → ZMod n} (h : H.Holds a)
+    (hF : ∀ x ∈ F, eval a x ≠ 0) (hd : ∀ d ∈ differences, eval a d ≠ 0) : refuted H F = false := by
   rw [Bool.eq_false_iff]
   intro ht
-  simp only [torsion, List.any_eq_true, Bool.and_eq_true, Bool.or_eq_true,
-    List.contains_iff_mem] at ht
-  obtain ⟨d, hd', e, he', hm, ht⟩ := ht
-  have ne : eval a d ≠ eval a e := by
-    intro h0
-    rcases hm with hm | hm
-    · exact hF _ hm (by rw [eval_subMul, h0]; push_cast; ring)
-    · exact hF _ hm (by rw [eval_subMul, h0]; push_cast; ring)
-  rcases ht with ⟨h₁, h₂⟩ | ⟨⟨hp, h₁⟩, h₂⟩
-  · have h₁ := h.of_mem h₁
-    have h₂ := h.of_mem h₂
-    rw [eval_subMul] at h₁ h₂
+  -- multiples of a relation
+  have mul : ∀ {x y : Vec} (k : ℤ), H.mem (subMul x y k) = true → eval a x = k * eval a y := by
+    intro x y k hx
+    have := h.of_mem hx
+    rw [eval_subMul] at this
+    linear_combination this
+  simp only [refuted, torsion, List.any_eq_true, Bool.and_eq_true, Bool.or_eq_true,
+    List.mem_filter] at ht
+  rcases ht with (⟨x, hx, hm⟩ | ⟨x, hx, hm⟩) |
+    ((⟨f, ⟨hf, hf'⟩, w, -, hw⟩ | ⟨d, ⟨hd, hd'⟩, e, ⟨he, he'⟩, hde⟩) |
+      ⟨d, ⟨hd, hd'⟩, e, ⟨he, he'⟩, hde, hde'⟩)
+  · exact hd x hx (h.of_mem hm)
+  · exact hF x hx (h.of_mem hm)
+  · have h₁ := mul _ hf'
+    have h₂ := mul _ hw
     push_cast at h₁ h₂
-    exact ne (eq_of_double_eq_zero (by linear_combination h₁) (by linear_combination h₂) (hd d hd')
-      (hd e he'))
-  · have h₁ := h.of_mem h₁
-    have h₂ := h.of_mem h₂
-    rw [eval_subMul] at h₁ h₂
-    push_cast at h₁ h₂
-    rcases eq_or_neg_of_triple (by linear_combination h₁) (by linear_combination h₂) (hd d hd')
-      (hd e he') with h0 | h0
-    · exact ne h0
-    · exact hF _ hp (by rw [eval_subMul, h0]; push_cast; ring)
+    exact hF f hf (by
+      rw [h₂]; exact four_mul_eq_zero h8 (by linear_combination h₁ - 2 * h₂))
+  · have h₁ := mul _ hd'
+    have h₂ := mul _ he'
+    have h₃ := h.ne_of_refutes hF hde
+    rw [eval_subMul] at h₃
+    push_cast at h₁ h₂ h₃
+    exact h₃ (by
+      linear_combination eq_of_double_eq_zero (by linear_combination h₁) (by linear_combination h₂)
+        (hF d hd) (hF e he))
+  · have h₁ := mul _ hd'
+    have h₂ := mul _ he'
+    have h₃ := h.ne_of_refutes hF hde
+    have h₄ := h.ne_of_refutes hF hde'
+    rw [eval_subMul] at h₃ h₄
+    push_cast at h₁ h₂ h₃ h₄
+    rcases eq_or_neg_of_triple (by linear_combination h₁) (by linear_combination h₂) (hF d hd)
+      (hF e he) with h0 | h0
+    · exact h₃ (by linear_combination h0)
+    · exact h₄ (by linear_combination h0)
 
-/-- **The search forgets no chord.** If it succeeds, the intervals are killed by a number up to 27,
-or a model agrees with all the relations of the list. -/
-theorem search_sound {a : Fin 4 → ZMod n} (hd : ∀ d ∈ differences, eval a d ≠ 0) :
+/-- **The search forgets no chord.** If it succeeds, a model agrees with all the relations of the
+list. -/
+theorem search_sound (h8 : ¬ 8 ∣ n) {a : Fin 4 → ZMod n} (hd : ∀ d ∈ differences, eval a d ≠ 0) :
     ∀ (xs : List Vec) (H : Lat) (F : List Vec) (C : List (ℤ × Vec)), H.Holds a →
       (∀ x ∈ F, eval a x ≠ 0) → search xs H F C = true →
-      FewDegrees a ∨ ∃ m ∈ C, ∀ x ∈ xs, eval a x = 0 ↔ agrees m x = true
+      ∃ m ∈ C, ∀ x ∈ xs, eval a x = 0 ↔ agrees m x = true
   | [], H, F, C, hH, hF, h => by
-    rw [search, not_torsion hH hF hd, Bool.or_false, Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact .inl (hH.few h)
-    · cases C with
-      | nil => simp at h
-      | cons m C => exact .inr ⟨m, by simp, by simp⟩
+    rw [search, not_refuted h8 hH hF hd, Bool.or_false] at h
+    cases C with
+    | nil => simp at h
+    | cons m C => exact ⟨m, by simp, by simp⟩
   | x :: xs, H, F, C, hH, hF, h => by
-    rw [search, Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact .inl (hH.few h)
+    rw [search, not_refuted h8 hH hF hd, Bool.and_false, Bool.false_or] at h
     -- what a model that agrees with the rest of the list says of the whole list
     have next : ∀ (p : ℤ × Vec → Bool), (∀ m, p m = true → (eval a x = 0 ↔ agrees m x = true)) →
-        (FewDegrees a ∨ ∃ m ∈ C.filter p, ∀ y ∈ xs, eval a y = 0 ↔ agrees m y = true) →
-        FewDegrees a ∨ ∃ m ∈ C, ∀ y ∈ x :: xs, eval a y = 0 ↔ agrees m y = true := by
-      rintro p hp (h | ⟨m, hm, hxs⟩)
-      · exact .inl h
-      · obtain ⟨hm, hpm⟩ := List.mem_filter.mp hm
-        exact .inr ⟨m, hm, List.forall_mem_cons.mpr ⟨hp m hpm, hxs⟩⟩
+        (∃ m ∈ C.filter p, ∀ y ∈ xs, eval a y = 0 ↔ agrees m y = true) →
+        ∃ m ∈ C, ∀ y ∈ x :: xs, eval a y = 0 ↔ agrees m y = true := by
+      rintro p hp ⟨m, hm, hxs⟩
+      obtain ⟨hm, hpm⟩ := List.mem_filter.mp hm
+      exact ⟨m, hm, List.forall_mem_cons.mpr ⟨hp m hpm, hxs⟩⟩
     split_ifs at h with hx
     · have h0 := hH.of_mem hx
-      exact next _ (fun m hm => iff_of_true h0 hm) (search_sound hd xs H F _ hH hF h)
-    · rw [Bool.and_eq_true, Bool.or_eq_true] at h
+      exact next _ (fun m hm => iff_of_true h0 hm) (search_sound h8 hd xs H F _ hH hF h)
+    · rw [Bool.and_eq_true] at h
       by_cases h0 : eval a x = 0
-      · have hK := hH.insert h0
-        rcases h.2 with h' | h'
-        · obtain ⟨f, hf, hf'⟩ := List.any_eq_true.mp h'
-          exact absurd (hK.of_mem hf') (hF f hf)
-        · exact next _ (fun m hm => iff_of_true h0 hm) (search_sound hd xs _ F _ hK hF h')
-      · refine next _ (fun m hm => iff_of_false h0 ?_) (search_sound hd xs H (x :: F) _ hH
+      · exact next _ (fun m hm => iff_of_true h0 hm)
+          (search_sound h8 hd xs _ F _ (hH.insert h0) hF h.2)
+      · refine next _ (fun m hm => iff_of_false h0 ?_) (search_sound h8 hd xs H (x :: F) _ hH
           (List.forall_mem_cons.mpr ⟨h0, hF⟩) h.1)
         simpa using hm
 
@@ -470,30 +510,6 @@ theorem eval_differences {s : Fin 4 → ZMod n} (hs : Function.Injective s) :
 def SamePattern (s : Fin 4 → ZMod n) (m : ℕ × (Fin 4 → ℕ)) : Prop :=
   ∀ i j k i' j' k', s i + s j + s k = s i' + s j' + s k' ↔
     (m.2 i + m.2 j + m.2 k) % m.1 = (m.2 i' + m.2 j' + m.2 k') % m.1
-
-/-- All the intervals of the chord are killed by a number between 1 and 27. -/
-def FewNotes (s : Fin 4 → ZMod n) : Prop :=
-  ∃ k : ℕ, k ≠ 0 ∧ k ≤ 27 ∧ ∀ i j, (k : ZMod n) * (s i - s j) = 0
-
-theorem FewNotes.of_comp {s : Fin 4 → ZMod n} {τ : Fin 4 → Fin 4} (hτ : Function.Surjective τ)
-    (h : FewNotes (s ∘ τ)) : FewNotes s := by
-  obtain ⟨k, h0, hk, h⟩ := h
-  refine ⟨k, h0, hk, fun i j => ?_⟩
-  obtain ⟨i, rfl⟩ := hτ i
-  obtain ⟨j, rfl⟩ := hτ j
-  exact h i j
-
-theorem FewDegrees.fewNotes {s : Fin 4 → ZMod n} (h : FewDegrees (intervals s)) : FewNotes s := by
-  obtain ⟨k, h0, hk, h₀, h₁, h₂⟩ := h
-  simp only [intervals] at h₀ h₁ h₂
-  have h : ∀ i, (k : ZMod n) * (s i - s 3) = 0 := by
-    intro i
-    fin_cases i
-    · exact h₀
-    · exact h₁
-    · exact h₂
-    · simp
-  exact ⟨k, h0, hk, fun i j => by linear_combination h i - h j⟩
 
 /-- A chord that agrees with a model on the 73 relations has the same pattern, in some order. -/
 theorem samePattern_of_agrees {s : Fin 4 → ZMod n} {m : ℤ × Vec} (hm : m ∈ allPatterns)
@@ -573,10 +589,10 @@ theorem exists_first (a : Fin 4 → ZMod n) : ∀ r l : List (ℤ × Vec), searc
 
 variable [NeZero n]
 
-/-- **Every chord of four notes has the pattern of one of the 63 models**, in some order, or its
-intervals are killed by a number between 1 and 27. -/
-theorem exists_pattern {s : Fin 4 → ZMod n} (hs : Function.Injective s) :
-    FewNotes s ∨ ∃ p ∈ patterns, ∃ σ : Equiv.Perm (Fin 4), SamePattern (s ∘ σ) p := by
+/-- **Every chord of four notes has the pattern of one of the 157 models**, in some order, when 8
+does not divide the number of degrees. -/
+theorem exists_pattern (h8 : ¬ 8 ∣ n) {s : Fin 4 → ZMod n} (hs : Function.Injective s) :
+    ∃ p ∈ patterns, ∃ σ : Equiv.Perm (Fin 4), SamePattern (s ∘ σ) p := by
   have two : ∀ {s : Fin 4 → ZMod n}, Function.Injective s → NoForm (intervals s) 2 := by
     intro s hs x hx h0
     rcases weight_two x hx with h | h
@@ -607,28 +623,25 @@ theorem exists_pattern {s : Fin 4 → ZMod n} (hs : Function.Injective s) :
       · obtain ⟨g, hg, hy⟩ := List.mem_flatMap.mp hy
         exact (hno g hg).comp hτ y hy
     have h0 : (Lat.mk 0 0 0 0 0 0).Holds (intervals (s ∘ τ)) := by simp [Lat.Holds, eval]
-    rcases search_sound (eval_differences hs') _ _ _ _ (h0.insert hf0) hF hsearch with h | h
-    · exact .inl (h.fewNotes.of_comp bij.2)
-    · right
-      obtain ⟨m, hm, hmx⟩ := h
-      obtain ⟨hm, hmF⟩ := List.mem_filter.mp hm
-      rw [Bool.and_eq_true, List.all_eq_true] at hmF
-      obtain ⟨p, hp, σ, hσ⟩ := samePattern_of_agrees (s := s ∘ τ) hm (by
-        intro y hy
-        have neg : y ∈ ofWeight 2 ++ l.flatMap (fun g => ofWeight g.1) →
-            (eval (intervals (s ∘ τ)) y = 0 ↔ agrees m y = true) := fun h =>
-          iff_of_false (hF y h) (by simpa using hmF.2 y h)
-        have mem : ∀ {w}, weight y = w → y ∈ ofWeight w := fun h =>
-          List.mem_filter.mpr ⟨hy, beq_iff_eq.mpr h⟩
-        rcases weight_cases y hy with h | ⟨g, hg, h⟩
-        · exact neg (List.mem_append_left _ (mem h))
-        · rw [hl] at hg
-          rcases List.mem_append.mp hg with hg | hg
-          · exact neg (List.mem_append_right _ (List.mem_flatMap.mpr ⟨g, hg, mem h⟩))
-          · exact hmx y (List.mem_flatMap.mpr ⟨g, hg, mem h⟩))
-      exact ⟨p, hp, σ.trans (Equiv.ofBijective τ bij), hσ⟩
-  · right
-    obtain ⟨m, hm, h⟩ := exists_free_pattern
+    obtain ⟨m, hm, hmx⟩ :=
+      search_sound h8 (eval_differences hs') _ _ _ _ (h0.insert hf0) hF hsearch
+    obtain ⟨hm, hmF⟩ := List.mem_filter.mp hm
+    rw [Bool.and_eq_true, List.all_eq_true] at hmF
+    obtain ⟨p, hp, σ, hσ⟩ := samePattern_of_agrees (s := s ∘ τ) hm (by
+      intro y hy
+      have neg : y ∈ ofWeight 2 ++ l.flatMap (fun g => ofWeight g.1) →
+          (eval (intervals (s ∘ τ)) y = 0 ↔ agrees m y = true) := fun h =>
+        iff_of_false (hF y h) (by simpa using hmF.2 y h)
+      have mem : ∀ {w}, weight y = w → y ∈ ofWeight w := fun h =>
+        List.mem_filter.mpr ⟨hy, beq_iff_eq.mpr h⟩
+      rcases weight_cases y hy with h | ⟨g, hg, h⟩
+      · exact neg (List.mem_append_left _ (mem h))
+      · rw [hl] at hg
+        rcases List.mem_append.mp hg with hg | hg
+        · exact neg (List.mem_append_right _ (List.mem_flatMap.mpr ⟨g, hg, mem h⟩))
+        · exact hmx y (List.mem_flatMap.mpr ⟨g, hg, mem h⟩))
+    exact ⟨p, hp, σ.trans (Equiv.ofBijective τ bij), hσ⟩
+  · obtain ⟨m, hm, h⟩ := exists_free_pattern
     refine samePattern_of_agrees hm fun x hx => iff_of_false ?_ (by simp [h x hx])
     rcases weight_cases x hx with hw | ⟨f, hfm, hw⟩
     · exact two hs x (List.mem_filter.mpr ⟨hx, beq_iff_eq.mpr hw⟩)

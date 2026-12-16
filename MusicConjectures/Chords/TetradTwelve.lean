@@ -13,9 +13,9 @@ On 12 notes the chords of four notes fall into exactly 21 classes under the maps
 * `tetradReps_pairwise` : no two of them are affinely equivalent.
 
 By the theorem of H. Koike and I. Kovács ("Isomorphic tetravalent cyclic Haar graphs", Ars Math.
-Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), proved on 12 notes as
-`tetradNerveConverse_twelve` (`TetradTo27`), these are also the chord types that the nerve of the
-orbit cover tells apart. What the nerve keeps of a chord is which of its transpositions share notes,
+Contemp. 7 (2014), 215–235, arXiv:1212.3208, Theorem 1.1, p. 2), proved here as
+`tetradNerveConverse` (`TetradNerve`), these are also the chord types that the nerve of the orbit
+cover tells apart. What the nerve keeps of a chord is which of its transpositions share notes,
 without the names of the notes; this is enough to recover the chord type.
 -/
 

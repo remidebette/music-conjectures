@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Chords.HexRigidity
+public import MusicConjectures.Chords.TetradClasses
 public import PaperLib.Combinatorics.Digraph.CayleyIsomorphism.DihedralPrime
 
 /-!
@@ -156,11 +156,6 @@ theorem affineEquiv_of_nerveIso_prime {p : ℕ} (hp : p.Prime) {A B : Finset (ZM
   exact affineEquiv_of_mulAut h2 hA α hα
 
 /-! ### Four notes -/
-
-/-- The statement for four notes on `n` degrees: two chords of four notes with isomorphic nerves
-are affinely equivalent. It fails when 8 divides `n`. -/
-def TetradNerveConverse (n : ℕ) : Prop :=
-  ∀ A B : Finset (ZMod n), A.card = 4 → B.card = 4 → NerveIso A B → AffineEquiv A B
 
 /-- **On every prime number of degrees the nerve determines every chord of four notes** up to an
 affine map. -/
