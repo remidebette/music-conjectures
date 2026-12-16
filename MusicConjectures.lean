@@ -100,6 +100,7 @@ public import MusicConjectures.Harmony.AlteredChords
 public import MusicConjectures.Harmony.HarmonicVocabulary
 public import MusicConjectures.Harmony.HarmonicPractice
 public import MusicConjectures.Harmony.PracticeMorphism
+public import MusicConjectures.Harmony.PracticeModulation
 public import MusicConjectures.Microtonal.NeutralDeformation
 public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.CoverCategory

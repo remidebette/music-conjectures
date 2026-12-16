@@ -428,9 +428,13 @@ type. `HarmonicPractice.lean` and `PracticeMorphism.lean` check these steps:
   progression of the second (`Practice.Morphism.generates`), for phrases, regions, functions and
   chords. Secondary chords are outside it, and the example of the source shows why
   (`secondary_not_carried`).
+- **Secondary chords and modulations carry over under one more condition** (`PracticeModulation.lean`,
+  `KeyedPractice.Morphism.generates`): when a chord of a key is the tonic chord of another key, its
+  image is the tonic chord of the image of that key. Transposing satisfies it (`transposeMorphism`).
+  The definition of morphisms in the source does not ask for it.
 
 The expansions of a region (formula 42, p. 85) are repaired in `FunctionalExpansion.lean`. Not in Lean:
-the secondary chords, the modulations and the category of practices as a whole.
+the category of practices as a whole, and the altered chords inside the grammar.
 
 ## The neutral scale between major and minor
 
