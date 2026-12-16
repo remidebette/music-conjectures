@@ -373,6 +373,65 @@ key stays cadential), and a reading on the degrees that the kernel can compute
 chords in fourths, on 12, 19, 24 and 31 notes alike. Not done: why the counts agree (the proof is
 one computation per note clock), and P's remark that cover morphisms do not carry cadential sets.
 
+With the 12 harmonic minor keys added to the 12 major ones (`SettlingKeys.lean`): 7 minimal sets of
+triads settle a major key and 14 a harmonic minor one; 13 and 9 with seventh chords. The diminished
+triad and the seventh chord on the fifth degree settle a major key alone among the major keys, and no
+longer do among the 24. A key whose chords all belong to another key is never settled
+(`not_settles_of_subset`).
+
+## Scales, modes, chords, altered notes and functions in one category
+
+P, §5 (pp. 33-69), stacks these layers by the Grothendieck construction. `HarmonicVocabulary.lean` has
+the whole stack for scales of `d` degrees on `N` notes, built on Mathlib's construction. Four points
+of the source had to be repaired:
+
+- **The maps between scales lose the degrees** (p. 33, formula 12 p. 19). Three sharp alterations in a
+  row bring C major back to the same notes with C moved to D, D to E, and so on
+  (`AlteredScales.sharp_three_cMajor`): the map is the identity, the shift of the modes is not.
+  Repaired by keeping the degrees; an alteration then extends in exactly one way to every key and
+  every mode (`existsUnique_alteration`).
+- **The families of alterations carried to another scale** (Definition 5.4 p. 54, formula 21 p. 57)
+  contain the identity only when the change of scale was in the family (`id_mem_transport_iff`).
+  Repaired by not asking for the identity.
+- **The functions of new altered chords** (p. 68) depend on whether one changes scale in one step or
+  in two (`extendPrinted_comp_ne`). Repaired by keeping the function of each chord apart from those
+  of its alterations (`Functions`).
+- **The bijection between the chords of two covers** (formula 25, p. 64) fails for the chord of all
+  seven degrees, whose cover is a single chord (`card_orbitCover_full_seven`). Repaired by naming a
+  chord by its degree (`degreeFunctor`).
+
+`secondary_dominant` is his Example 5.4 (p. 56): raising F in C major turns D minor into D major, a
+chord of G major.
+
+Not in Lean: the cadential sets as a functor on this stack (§5.3.4) and the modal families
+(§5.3.3.1).
+
+## Harmonic practices
+
+P, §6 (pp. 69-106), adds the chords in use, their functions and a grammar, for any scale and any chord
+type. `HarmonicPractice.lean` and `PracticeMorphism.lean` check these steps:
+
+- **The vocabulary is a disjoint union over the keys** (formula 29, p. 71), so no chord belongs to two
+  keys and there is no pivot chord (`sigma_pivot`). Formula 36 (p. 81) needs them. Repaired by
+  comparing chords as sets of notes.
+- **A chord read as a new tonic is said to fix the new key** (p. 87). It does exactly when no
+  transposition fixes the tonic chord (`existsUnique_key_iff`). It holds for the triads of the major
+  scale, and fails for the mode on the third degree of harmonic minor, whose augmented tonic triad
+  fits three keys (`three_keys_augmented`).
+- **Functions are given to pairs of an alteration and a degree** (formula 32, p. 76), then read on the
+  chords (p. 86). Two pairs can give one chord (`fifth_chord_two_alterations`), so the functions have
+  to agree on them.
+- **Combining two changes of system** (Definitions 6.7 and 6.8, pp. 94-97): the source does not say how
+  the rotations combine. Adding them fails (`not_modeMap_add`); `modeMap_comp` gives the rotation that
+  works.
+- **Progressions carry over.** A morphism of practices sends every progression of the first to a
+  progression of the second (`Practice.Morphism.generates`), for phrases, regions, functions and
+  chords. Secondary chords are outside it, and the example of the source shows why
+  (`secondary_not_carried`).
+
+The expansions of a region (formula 42, p. 85) are repaired in `FunctionalExpansion.lean`. Not in Lean:
+the secondary chords, the modulations and the category of practices as a whole.
+
 ## The neutral scale between major and minor
 
 `MusicConjectures/Microtonal/NeutralDeformation.lean` (P, Definition 3.1, p. 15). On 24 notes the heptatonic

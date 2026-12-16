@@ -93,6 +93,13 @@ public import MusicConjectures.Harmony.ChordVocabulary
 public import MusicConjectures.Chords.OrbitCoverLibrary
 public import MusicConjectures.Microtonal.HalfTonnetz
 public import MusicConjectures.Harmony.CadentialSets
+public import MusicConjectures.Harmony.SettlingKeys
+public import MusicConjectures.Harmony.OrbitGroupoid
+public import MusicConjectures.Harmony.AlteredScales
+public import MusicConjectures.Harmony.AlteredChords
+public import MusicConjectures.Harmony.HarmonicVocabulary
+public import MusicConjectures.Harmony.HarmonicPractice
+public import MusicConjectures.Harmony.PracticeMorphism
 public import MusicConjectures.Microtonal.NeutralDeformation
 public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.CoverCategory
@@ -154,6 +161,7 @@ public import MusicConjectures.Harmony.EndingsByOrder
 public import MusicConjectures.Harmony.LerdahlClock
 public import MusicConjectures.Grammar.GreedyParse
 public import MusicConjectures.Harmony.LoopRotation
+public import MusicConjectures.Harmony.LoopHome
 public import MusicConjectures.Harmony.ClockByOrder
 public import MusicConjectures.Harmony.LerdahlMore
 public import MusicConjectures.Grammar.Ambiguity
