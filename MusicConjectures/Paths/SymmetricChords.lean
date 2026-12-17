@@ -28,9 +28,9 @@ connected, this is the only reason, except on a few numbers of notes `n` that de
 **Proved here**: the case of three notes (`primeChordConjecture_three`), where the exceptions are
 `n = 4`, `n = 8`, and `n = 7`, which has the affine reason too.
 
-**Not proved**: `p = 5`, which should follow from the classification of I. Antončič, A. Hujdurović
-and K. Kutnar, "A classification of pentavalent arc-transitive bicirculants", J. Algebraic Combin.
-41 (2015) 643–668 (the comparison is not done), and all `p ≥ 7`. Computed by
+**Not proved in Lean**: all `p ≥ 5`. `notes/problems/symmetric-chords.md` gives an argument for them
+that rests on published classifications; its steps that are ours are in `PrimeSymmetricChords.lean`.
+Computed by
 `scripts/symmetric_chords.js` and `scripts/symmetric_chords.py`, not proved: there is no
 counterexample for `p = 3` and `n ≤ 200`, `p = 5` and `n ≤ 100`, `p = 7` and `n ≤ 49`, `p = 11` and
 `n ≤ 26`, `p = 13` and `n ≤ 28`, and every exceptional `n` in these ranges does have a chord.
