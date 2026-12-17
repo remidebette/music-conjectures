@@ -240,7 +240,8 @@ theorem exists_renaming (hgen : AddSubgroup.closure {d | ∃ s ∈ S, ∃ t ∈ 
     ∃ (e : Equiv.Perm (ZMod n)) (Y : ZMod n → ZMod n), Function.Injective Y ∧ e 0 = 0 ∧
       Y (a - o) = b ∧ ∀ x, ((S.image (· - o)).image (x - ·)).map e.toEmbedding =
         S.image (Y x - ·) := by
-  have adj : ∀ {s}, s ∈ S → (cyclicHaar (S : Set (ZMod n))).Adj (.inl 0) (.inr s) := fun {s} hs => by
+  have adj : ∀ {s}, s ∈ S → (cyclicHaar (S : Set (ZMod n))).Adj (.inl 0) (.inr s) := by
+    intro s hs
     change s - 0 ∈ (S : Set (ZMod n)); rwa [sub_zero]
   obtain ⟨φ, h0, hab⟩ := h (adj ha) (adj hb)
   obtain ⟨hl, hr⟩ := keeps_sides hgen φ h0 ⟨a, ha⟩
@@ -485,8 +486,8 @@ theorem homogeneous_or_exceptional_of_smallModels (hs : Function.Injective s)
 /-! ### The theorem -/
 
 /-- **The four-note chords whose notes are all interchangeable**, on any number of notes: the
-affine maps that keep the chord carry any note to any other, or the chord is one of three exceptions,
-on 7, 13 and 14 notes. -/
+affine maps that keep the chord carry any note to any other, or the chord is one of three
+exceptions, on 7, 13 and 14 notes. -/
 theorem isArcTransitive_tetrad_iff {S : Finset (ZMod n)} (hS : S.card = 4)
     (hgen : AddSubgroup.closure {d | ∃ s ∈ S, ∃ t ∈ S, d = s - t} = ⊤) :
     (cyclicHaar (S : Set (ZMod n))).IsArcTransitive ↔
