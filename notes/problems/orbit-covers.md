@@ -47,8 +47,17 @@ says how to read a statement about the frame in each of them.
 
 PaperLib's necklaces: `ChordTypeCount.lean` proves that for `k` coprime to `n` the chord types
 number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic necklaces of weight
-`k` number the same (`card_aperiodic_necklaces_mul`). The bijection between the two (words are
-indexed by `Fin n`, ours by `ZMod n`) and the count when `k` and `n` share a factor are not done.
+`k` number the same (`card_aperiodic_necklaces_mul`). `ChordTypeNecklace.lean` gives the correspondence
+itself, for every `k` (`chordTypeEquiv`): the number of different transpositions of a chord is the
+period of its necklace (`card_orbitCover_eq_period`). So the number of types is known for every `k`
+(`mul_card_chordTypes`), and also how many have exactly `n / d` transpositions
+(`card_chordTypes_with_transpositions`): none unless `d` divides `k`. On 12 notes:
+
+| Notes | Types | 12 transpositions | fewer |
+| --- | --- | --- | --- |
+| 3 | 19 | 18 | 4: one (augmented triad) |
+| 4 | 43 | 40 | 6: two (one is the French sixth), 3: one (diminished seventh) |
+| 6 | 80 | 75 | 6: three, 4: one, 2: one (whole-tone scale) |
 
 ## The triad theorem by the rigidity of the Tonnetz
 
