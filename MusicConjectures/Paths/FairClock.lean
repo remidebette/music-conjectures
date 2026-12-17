@@ -1,5 +1,6 @@
 module
 
+public import MusicConjectures.Paths.MoveGraph
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Algebra.Order.Ring.Star
@@ -81,32 +82,22 @@ def triad : SimpleGraph (ZMod n × Bool) := SimpleGraph.fromRel (rel c)
 /-- The edge of move `i` at the major triad on `r`. -/
 def edge (i : Fin 3) (r : ZMod n) : Sym2 (ZMod n × Bool) := s((r, false), (r + c i, true))
 
-/-- The transpositions `(a, false)` and inversions `(a, true)`. -/
-def act (g : ZMod n × Bool) (x : ZMod n × Bool) : ZMod n × Bool :=
-  if g.2 then (g.1 - x.1, !x.2) else (x.1 + g.1, x.2)
-
 omit [NeZero n] in
-theorem act_injective (g : ZMod n × Bool) : Function.Injective (act g) := by
-  intro x y h
-  rcases g with ⟨a, _ | _⟩ <;> simp only [act, Bool.false_eq_true, ite_false, ite_true,
-    Prod.mk.injEq] at h
-  · exact Prod.ext (by simpa using h.1) h.2
-  · exact Prod.ext (by simpa using h.1) (by simpa using h.2)
+/-- The graph of three moves is the graph of the set of moves `{c 0, c 1, c 2}` (`MoveGraph`). -/
+theorem triad_eq [DecidableEq (ZMod n)] : triad c = FairMoves.graph (Finset.univ.image c) := by
+  have : rel c = FairMoves.rel (Finset.univ.image c) := by
+    ext x y
+    simp only [rel, FairMoves.rel, Finset.mem_image, Finset.mem_univ, true_and]
+    exact and_congr_right fun _ => and_congr_right fun _ =>
+      exists_congr fun i => ⟨fun h => by rw [h]; ring, fun h => by rw [h]; ring⟩
+  rw [triad, FairMoves.graph, this]
 
 omit [NeZero n] in
 theorem act_adj (g : ZMod n × Bool) {x y : ZMod n × Bool} (h : (triad c).Adj x y) :
     (triad c).Adj (act g x) (act g y) := by
-  have key : ∀ x y, rel c x y → rel c (act g x) (act g y) ∨ rel c (act g y) (act g x) := by
-    rintro ⟨r, b⟩ ⟨r', b'⟩ ⟨hb, hb', i, hi⟩
-    simp only at hb hb' hi; subst hb hb' hi
-    rcases g with ⟨a, _ | _⟩
-    · left; refine ⟨rfl, rfl, i, ?_⟩; simp [act]; ring
-    · right; refine ⟨rfl, rfl, i, ?_⟩; simp [act]; ring
-  rw [triad, SimpleGraph.fromRel_adj] at h ⊢
-  refine ⟨(act_injective g).ne h.1, ?_⟩
-  rcases h.2 with h | h
-  · exact key _ _ h
-  · exact (key _ _ h).symm
+  classical
+  rw [triad_eq] at h ⊢
+  exact FairMoves.act_adj _ g h
 
 /-- A symmetry as a graph map. -/
 def actHom (g : ZMod n × Bool) : triad c →g triad c where
@@ -115,94 +106,39 @@ def actHom (g : ZMod n × Bool) : triad c →g triad c where
 
 omit [NeZero n] in
 theorem act_edge (g : ZMod n × Bool) (i : Fin 3) (r : ZMod n) :
-    Sym2.map (act g) (edge c i r) = edge c i (if g.2 then g.1 - r - c i else r + g.1) := by
-  rcases g with ⟨a, _ | _⟩
-  · simp [edge, act]; ring
-  · simp [edge, act, Sym2.eq_swap]; ring
+    Sym2.map (act g) (edge c i r) = edge c i (if g.2 then g.1 - r - c i else r + g.1) :=
+  FairMoves.act_edge g (c i) r
 
 variable {c}
 
 omit [NeZero n] in
 theorem edge_inj (hc : Function.Injective c) {i j : Fin 3} {r r' : ZMod n}
-    (h : edge c i r = edge c j r') : i = j ∧ r = r' := by
-  rcases Sym2.eq_iff.1 h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · simp only [Prod.mk.injEq, and_true] at h1 h2
-    subst h1
-    exact ⟨hc (add_left_cancel h2), rfl⟩
-  · simp at h1
+    (h : edge c i r = edge c j r') : i = j ∧ r = r' :=
+  (FairMoves.edge_inj h).imp_left (hc ·)
 
 /-- Exactly two symmetries take an edge to another edge of the same move: one transposition,
 one inversion. -/
 theorem card_act_edge (hc : Function.Injective c) (i j : Fin 3) (r r' : ZMod n) :
     (Finset.univ.filter fun g => Sym2.map (act g) (edge c j r') = edge c i r).card =
       if j = i then 2 else 0 := by
-  simp only [act_edge]
-  split_ifs with hij
-  · subst hij
-    have : (Finset.univ.filter fun g : ZMod n × Bool =>
-        edge c j (if g.2 then g.1 - r' - c j else r' + g.1) = edge c j r) =
-        {(r - r', false), (r + r' + c j, true)} := by
-      ext ⟨a, b⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_singleton, Prod.mk.injEq]
-      constructor
-      · intro h
-        have := (edge_inj hc h).2
-        cases b
-        · left; simp at this; exact ⟨by rw [← this]; ring, rfl⟩
-        · right; simp at this; exact ⟨by rw [← this]; ring, rfl⟩
-      · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-        · simp
-        · simp; ring_nf
-    rw [this, Finset.card_pair]
-    simp
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro g _ h
-    exact hij (edge_inj hc h).1
+  have := FairMoves.card_act_edge (c i) (c j) r r'
+  simp only [hc.eq_iff] at this
+  exact this
 
 /-- The number of edges of move `i` in a list of edges. -/
 def countMove (c : Fin 3 → ZMod n) (i : Fin 3) (l : List (Sym2 (ZMod n × Bool))) : ℕ :=
   l.countP fun e => ∃ r, e = edge c i r
 
 
-omit [NeZero n] in
-theorem sym2_map_act_injective (g : ZMod n × Bool) : Function.Injective (Sym2.map (act g)) :=
-  Sym2.map.injective (act_injective g)
-
 /-- **Averaging**: over the `2n` symmetries, an edge of move `i` is met twice as often as the
 list has edges of move `i`. -/
-theorem card_mem_map (hc : Function.Injective c) (i : Fin 3) (r : ZMod n) :
-    ∀ L : List (Sym2 (ZMod n × Bool)), L.Nodup → (∀ e ∈ L, ∃ j r', e = edge c j r') →
-      (Finset.univ.filter fun g => edge c i r ∈ L.map (Sym2.map (act g))).card =
-        2 * countMove c i L
-  | [], _, _ => by simp [countMove]
-  | e' :: L, hnd, hL => by
-    obtain ⟨j, r', rfl⟩ := hL _ List.mem_cons_self
-    have ih := card_mem_map hc i r L (List.nodup_cons.1 hnd).2
-      (fun e he => hL e (List.mem_cons_of_mem _ he))
-    have hsplit : (Finset.univ.filter fun g =>
-        edge c i r ∈ (edge c j r' :: L).map (Sym2.map (act g))) =
-        (Finset.univ.filter fun g => Sym2.map (act g) (edge c j r') = edge c i r) ∪
-        (Finset.univ.filter fun g => edge c i r ∈ L.map (Sym2.map (act g))) := by
-      ext g; simp only [List.map_cons, List.mem_cons, Finset.mem_filter, Finset.mem_univ,
-        true_and, Finset.mem_union, eq_comm]
-    have hdisj : Disjoint
-        (Finset.univ.filter fun g => Sym2.map (act g) (edge c j r') = edge c i r)
-        (Finset.univ.filter fun g => edge c i r ∈ L.map (Sym2.map (act g))) := by
-      rw [Finset.disjoint_filter]
-      intro g _ h1 h2
-      obtain ⟨e'', he'', h3⟩ := List.mem_map.1 h2
-      have := sym2_map_act_injective g (h3.trans h1.symm)
-      subst this
-      exact (List.nodup_cons.1 hnd).1 he''
-    rw [hsplit, Finset.card_union_of_disjoint hdisj, ih, card_act_edge hc]
-    have hcl : (∃ r'', edge c j r' = edge c i r'') ↔ j = i :=
-      ⟨fun ⟨_, h⟩ => (edge_inj hc h).1, fun h => ⟨r', h ▸ rfl⟩⟩
-    have hcm : countMove c i (edge c j r' :: L) = countMove c i L + if j = i then 1 else 0 := by
-      simp only [countMove, List.countP_cons, hcl, decide_eq_true_eq]
-    rw [hcm]
-    split_ifs <;> omega
-
+theorem card_mem_map (_hc : Function.Injective c) (i : Fin 3) (r : ZMod n)
+    (L : List (Sym2 (ZMod n × Bool))) (hnd : L.Nodup) (hL : ∀ e ∈ L, ∃ j r', e = edge c j r') :
+    (Finset.univ.filter fun g => edge c i r ∈ L.map (Sym2.map (act g))).card =
+      2 * countMove c i L := by
+  have := FairMoves.card_mem_map (c i) r L hnd fun e he => by
+    obtain ⟨j, r', h⟩ := hL e he; exact ⟨c j, r', h⟩
+  exact this
 
 /-! ### Counting along `List.range` -/
 
@@ -571,12 +507,11 @@ theorem fin_of_family {V ι : Type*} [Fintype V] [DecidableEq V] [Fintype ι] {G
 omit [NeZero n] in
 theorem edge_of_adj {x y : ZMod n × Bool} (h : (triad c).Adj x y) :
     ∃ i r, s(x, y) = edge c i r := by
-  rw [triad, SimpleGraph.fromRel_adj] at h
-  rcases h.2 with ⟨hx, hy, i, hi⟩ | ⟨hx, hy, i, hi⟩
-  · refine ⟨i, x.1, ?_⟩
-    rw [edge, ← hx, ← hi, ← hy]
-  · refine ⟨i, y.1, ?_⟩
-    rw [edge, Sym2.eq_swap, ← hx, ← hi, ← hy]
+  classical
+  rw [triad_eq] at h
+  obtain ⟨_, hx, r, h⟩ := FairMoves.edge_of_adj _ h
+  obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hx
+  exact ⟨i, r, h⟩
 
 omit [NeZero n] in
 theorem walk_edges_form {u v : ZMod n × Bool} (p : (triad c).Walk u v) :
