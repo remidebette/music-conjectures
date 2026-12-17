@@ -237,7 +237,8 @@ corrects or adds to the notes above:
 
 Lean ([`KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean`](../../KnownResultsPaperLib/Combinatorics/Additive/VuzaConstruction.lean)):
 `jedrzejewskiRhythm`, `jedrzejewskiEntries` (his `S` and `R`), `jedrzejewskiTheorem12` (Thm 12 as
-stated, proved), `isVuzaCanon_jedrzejewski_seventyTwo` (the 72 instance, by `decide +kernel`).
+stated, proved), `isVuzaCanon_jedrzejewski_seventyTwo`, `isVuzaCanon_hundredEight`, `isVuzaCanon_hundredTwenty`
+(instances on 72, 108 and 120 pulses, from the general theorem).
 
 ### Proof of Thm 12 (ours)
 

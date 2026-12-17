@@ -26,8 +26,9 @@ depth 5.
 
 Also the counts (`card_hamPaths_thirds`, `card_endsJoined_thirds`): 4128 Hamiltonian paths (8256
 lists, each path read both ways), of which 1512 have their two ends joined; those are the 126
-Hamiltonian cycles with one of their 12 edges left out, which is said here but not proved (the
-count of cycles itself is not a theorem). They agree with `scripts/backbite.py --cycles`.
+Hamiltonian cycles with one of their 12 edges left out (the count 126 is
+`BackbiteCycles.card_hamCycles_thirds`; that each cycle gives 12 of these paths is said, not
+proved). They agree with `scripts/backbite.py --cycles`.
 
 Ours (no source): the statement in Lean and the proof.
 -/

@@ -85,7 +85,8 @@ theorem keyChords_major12 :
   decide +kernel
 
 /-- A key and its relative minor (the key read from its sixth degree, note 9) have the same
-triads: `Progression.sharedTriads_relative` says the same with roots and qualities. -/
+triads: `ProgressionClock.formHolds` says the same with roots and qualities, on every note clock
+whose generator goes round in at least 9 moves (`ProgressionClock.form_of_order`). -/
 theorem keyChords_relative :
     keyChords (fun i => major12 (i + 5) - 9) tertian 9 = keyChords major12 tertian 0 := by
   decide +kernel

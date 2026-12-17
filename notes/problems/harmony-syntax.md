@@ -621,8 +621,10 @@ which `y` waits for `x`; `pop` adds the cadential approaches of pop (plagal, ♭
 pushdown reading; `Closes` and `leftOpen` describe endings; a loop is read cyclically
 (`cyclicPairs`), and `homeScore` is our heuristic for the home a loop points to.
 
-Proved: the rules and the pile commute with transposition (`dep_transpose`,
-`pileOf_transpose`); the endings and loop scores of the page, by evaluation.
+Proved: the rules and the pile commute with transposition, on every note clock
+(`ProgressionClock.dep_transpose`, `ProgressionClock.pileOf_transpose`); the endings of the page
+on every note clock whose generator goes round in at least 4 moves
+(`ProgressionClock.endingsByOrder`); the loop scores by evaluation.
 
 `GreedySound` and `GreedyComplete` (the pile against the head-final grammar `Derives`) are
 proved in `MusicConjectures/Grammar/GreedyParse.lean`, for any relation of waiting: the pile closes on a

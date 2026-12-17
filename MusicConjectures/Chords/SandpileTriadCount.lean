@@ -579,18 +579,6 @@ theorem card_torsionBy_lapTriad_three_pow (e t t' : ℕ) (ht : t % 3 = 1) (ht' :
   rw [mul_comm] at this
   exact Nat.eq_of_mul_eq_mul_left (by positivity) this
 
-/-- **Pattern 3 on `3^(e+1)` notes** for the offsets `0, t, t'`, `t ≡ 1`, `t' ≡ 2 (mod 3)`: the
-notes' sandpile group embeds in the triads' group with index 3 (Theorem H with
-`Sandpile.oneFactorTripled_of_card_torsionBy`). -/
-theorem oneFactorTripled_three_pow (e t t' : ℕ) (ht : t % 3 = 1) (ht' : t' % 3 = 2) :
-    let c : Fin 3 → ZMod (3 ^ (e + 1)) := ![0, (t : ZMod (3 ^ (e + 1))), (t' : ZMod (3 ^ (e + 1)))]
-    ∃ f : Matrix.intCriticalGroup (lapNote c) →+
-        Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)),
-      Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
-        f.range) = 3 :=
-  oneFactorTripled_of_card_torsionBy _ e (card_torsionBy_lapTriad_three_pow e t t' ht ht')
-    (card_torsionBy_lapNote_three_pow e t t' ht ht')
-
 end Count
 
 end Sandpile

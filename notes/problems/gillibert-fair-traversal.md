@@ -271,16 +271,16 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    Hamiltonian paths, P, L, R counts 7, 8, 8 / 8, 7, 8 / 8, 8, 7, each with its 24 images under the
    transpositions and inversions: 72 paths, each of the 36 edges on 46 of them, checked by
    `decide +kernel` in about 20 s). It is now `fair_triad` on 12 notes, `plr` being the triad
-   graph of the offsets 0, 4, 9 (`plr_eq_triad`); the certificate was removed as a repeat.
+   graph of the offsets 0, 4, 9 (`TriadCycles.plr_eq_triad`); the certificate was removed as a repeat.
 2. **Done, now a corollary**: theorem `FairClock.fair_triad`: every triad graph on `ZMod n`
    (offsets `c : Fin 3 → ZMod n`, and `a (c 1 − c 0) + b (c 2 − c 0) = 1` for some a, b, which is
    gcd(n, c 1 − c 0, c 2 − c 0) = 1, the connected case) is fair, in the site's shape. It was
    first proved directly by the six snakes above (each leaving out the same move in every ring,
    the one leaving out move v taken λ_v times, λ_v the product of the two other numbers
    2n + 2 − 3d); it is now derived from `fair_moves` (`FairDihedralMoves.lean`, through
-   `triad_eq`), without asking the offsets to be distinct. The snake itself stays in
-   `FairClock.lean` (`snake_isHamiltonian`, used by `TriadCycles`). `triad ![0, 4, 9]` is
-   `BackbiteTriads.plr` (`FairTriads.plr_eq_triad`). Not proved: that every
+   `triad_eq`), without asking the offsets to be distinct. The snake was then removed from
+   `FairClock.lean` (`TriadCycles` gets its Hamiltonian cycles from Alspach–Zhang).
+   `triad ![0, 4, 9]` is `BackbiteTriads.plr` (`TriadCycles.plr_eq_triad`). Not proved: that every
    cubic Cayley graph of a dihedral group by three reflections is a triad graph, nor that the gcd
    condition is the same as connectedness.
 3. **Done, now a corollary**: theorem `FairMoves.fair_moves`: the same for **any set of moves**.

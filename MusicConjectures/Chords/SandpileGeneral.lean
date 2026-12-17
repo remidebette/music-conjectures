@@ -16,6 +16,8 @@ note clock of `N = 3^a` notes. There, by the order of `b = 1 + y^t + y^t'` at `y
   and a subgroup of index `p` of a finite abelian group moves one box of its Young diagram
   (`exists_box_of_injective`, below), which is the count the reduction needs.
 
+`oneFactorTripled_twelve` is the case of the 12-note Tonnetz, `c = ![0, 4, 9]`.
+
 A shape `c` is first brought to the offsets `0, t, t'` by a translation, which permutes the
 major triads and leaves the minor triads and the note graph alone.
 -/
@@ -405,5 +407,32 @@ theorem oneFactorTripled : OneFactorTripled := by
   have := tripled_add _ (c 0) (tripled_of_reaches t t' hR)
   rw [← hc] at this
   exact this
+
+/-- **Pattern 3 on the 12-note Tonnetz** (`c = ![0, 4, 9]`): the offsets reach every note, so by
+`oneFactorTripled` the notes' sandpile group embeds as a subgroup of index 3 inside the triads'
+sandpile group. -/
+theorem oneFactorTripled_twelve :
+    let c : Fin 3 → ZMod 12 := ![0, 4, 9]
+    AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤ ∧
+      ∃ f : Matrix.intCriticalGroup (lapNote c) →+
+          Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)),
+        Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
+          f.range) = 3 := by
+  intro c
+  have hconn : AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤ := by
+    rw [eq_top_iff]
+    intro x _
+    have h1 : (1 : ZMod 12) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} := by
+      have hc1 : (4 : ZMod 12) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} :=
+        AddSubgroup.subset_closure (by simp [c])
+      have hc2 : (9 : ZMod 12) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} :=
+        AddSubgroup.subset_closure (by simp [c])
+      have heq : (1 : ZMod 12) = (9 : ZMod 12) - ((4 : ZMod 12) + 4) := by decide
+      rw [heq]
+      exact sub_mem hc2 (add_mem hc1 hc1)
+    have hnat : (x.val • (1 : ZMod 12)) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} :=
+      nsmul_mem h1 x.val
+    simpa [nsmul_eq_mul, ZMod.natCast_zmod_val] using hnat
+  exact ⟨hconn, oneFactorTripled 12 c hconn⟩
 
 end Sandpile

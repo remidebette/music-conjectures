@@ -260,14 +260,29 @@ theorem mem_centralizer_tiGroup_iff {f : Perm (Triad n)} :
 
 /-! ### The 12-note triads: P, L, R and Hook's examples, in root coordinates -/
 
+/-- Hook's Schritt `k` in root coordinates is the UTT `⟨+, k, −k⟩`. -/
+theorem neoSchritt_eq (k : ZMod 12) :
+    NeoRiemannian.schritt k = (⟨false, k, -k⟩ : UTT 12).toPerm := by
+  refine Equiv.ext ?_
+  rintro ⟨a, _ | _⟩ <;> simp [NeoRiemannian.schritt, UTT.shift, sub_eq_add_neg]
+
+/-- Hook's Wechsel `k` in root coordinates is the UTT `⟨−, k, −k⟩`. -/
+theorem neoWechsel_eq (k : ZMod 12) :
+    NeoRiemannian.wechsel k = (⟨true, k, -k⟩ : UTT 12).toPerm := by
+  refine Equiv.ext ?_
+  rintro ⟨a, _ | _⟩ <;> simp [NeoRiemannian.wechsel, UTT.shift, sub_eq_add_neg]
+
 /-- `P = ⟨−, 0, 0⟩` (Hook §1.6 p. 64). -/
-theorem P_eq : NeoRiemannian.P = (⟨true, 0, 0⟩ : UTT 12).toPerm := by decide +kernel
+theorem P_eq : NeoRiemannian.P = (⟨true, 0, 0⟩ : UTT 12).toPerm := by
+  rw [NeoRiemannian.P, neoWechsel_eq, neg_zero]
 
 /-- `L = ⟨−, 4, 8⟩` (Hook §1.6 p. 64). -/
-theorem L_eq : NeoRiemannian.L = (⟨true, 4, 8⟩ : UTT 12).toPerm := by decide +kernel
+theorem L_eq : NeoRiemannian.L = (⟨true, 4, 8⟩ : UTT 12).toPerm := by
+  rw [NeoRiemannian.L, neoWechsel_eq]; rfl
 
 /-- `R = ⟨−, 9, 3⟩` (Hook §1.6 p. 64). -/
-theorem R_eq : NeoRiemannian.R = (⟨true, 9, 3⟩ : UTT 12).toPerm := by decide +kernel
+theorem R_eq : NeoRiemannian.R = (⟨true, 9, 3⟩ : UTT 12).toPerm := by
+  rw [NeoRiemannian.R, neoWechsel_eq]; rfl
 
 /-- The same move in every key: "up a fifth, same mode" is `T 7 = ⟨+, 7, 7⟩`, and Hook's
 dominant-type move `D = ⟨+, 5, 5⟩` is `T 5` (§1.6 p. 64); both are UTTs. -/
@@ -282,15 +297,11 @@ theorem mem_plrGroup_iff {f : Perm (Triad 12)} :
   constructor
   · rintro ⟨g, rfl⟩
     rcases g with k | k
-    · refine ⟨⟨false, k, -k⟩, ?_, rfl⟩
-      revert k; decide +kernel
-    · refine ⟨⟨true, k, -k⟩, ?_, rfl⟩
-      revert k; decide +kernel
+    · exact ⟨⟨false, k, -k⟩, (neoSchritt_eq k).symm, rfl⟩
+    · exact ⟨⟨true, k, -k⟩, (neoWechsel_eq k).symm, rfl⟩
   · rintro ⟨⟨_ | _, t, _⟩, rfl, h⟩ <;> simp only at h <;> subst h
-    · refine ⟨DihedralGroup.r t, ?_⟩
-      revert t; decide +kernel
-    · refine ⟨DihedralGroup.sr t, ?_⟩
-      revert t; decide +kernel
+    · exact ⟨DihedralGroup.r t, neoSchritt_eq t⟩
+    · exact ⟨DihedralGroup.sr t, neoWechsel_eq t⟩
 
 /-! ### The wreath product `ℤ/n ≀ ℤ/2`
 

@@ -192,9 +192,9 @@ section Examples
 /-- The chords of the examples, in C, on any clock: the root `p` generators up from C. -/
 def ch (p : ℤ) (q : Quality) : Chord n := ⟨iv g p, q⟩
 
-/-- The endings of `Progression.endings_close` and `endings_open` on a clock: authentic, plagal,
-Mixolydian (♭VII–I), Aeolian (♭VI–♭VII–I) and Lydian (II–IV–I) close in C major; the half and
-the deceptive cadences leave chords waiting. -/
+/-- The endings of `Progression.lean` on a clock: authentic, plagal, Mixolydian (♭VII–I), Aeolian
+(♭VI–♭VII–I) and Lydian (II–IV–I) close in C major; the half and the deceptive cadences leave
+chords waiting. -/
 def endingsHold (g : ZMod n) : Prop :=
   let k : Key n := ⟨0, .major⟩
   let C := ch g 0 .maj; let Dm7 := ch g 2 .min7; let G7 := ch g 1 .dom7; let F := ch g (-1) .maj

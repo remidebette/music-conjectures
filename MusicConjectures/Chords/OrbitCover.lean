@@ -44,15 +44,18 @@ cover of `A` when the translates `A + i`, `i ∈ s`, share a degree (`IsFace`). 
   the two kinds of triads on 7 degrees that no affine map relates.
 * `tertian_eq_image_chain` : the tertian triad in degree order is the shape `{0, 1, 4}` of
   `Pivots.lean` in chain-of-fifths order, through the unit 4.
-* `card_translationClasses_seven` : S, Theorem 3.1 (p. 10): five kinds of triad on 7 degrees up
-  to translation.
+* S, Theorem 3.1 (p. 10), five kinds of triad on 7 degrees up to translation, is
+  `card_chordTypes_seven` in `ChordTypeNecklace.lean`, from the count for every `n` and `k`.
 * `card_affineClasses_seven` : S, Theorem 4.1 (p. 14): two kinds up to affine maps.
 * `faceCount_tertian`, `faceCount_cluster` : the nerves of the two kinds have 7, 14, 7 and
   7, 21, 7 faces of 1, 2, 3 chords and none of 4 (S, p. 11).
 * `AffineEquiv.nerveIso` : affinely equivalent chords have isomorphic nerves (the easy direction
   of S, Corollary 4.1, p. 14, and of P, Theorem 4.1, p. 32).
-* `nerveIso_iff_affineEquiv_seven` : for triads on 7 degrees the converse holds too, through
-  `NerveIso.faceCount_eq` (isomorphic nerves have the same face counts) and the number of edges.
+* `affineEquiv_of_faceCount_two_seven` : on 7 degrees, triads whose nerves have the same number
+  of edges are affinely equivalent; with `NerveIso.faceCount_eq` (isomorphic nerves have the same
+  face counts) this gives the converse of S, Corollary 4.1 (p. 14) for triads on 7 degrees.
+  `TriadThird.lean` proves that converse on every number of degrees
+  (`nerveIso_iff_affineEquiv_triad`).
 * `affineEquiv_of_nerveIso_step` : the converse holds on every number of degrees when the
   isomorphism respects transposition.
 * `nerveIso_twentyFour`, `not_affineEquiv_twentyFour` : the converse also fails on 24 notes, for
@@ -205,12 +208,6 @@ def affineOrbit (A : Finset (ZMod n)) : Finset (Finset (ZMod n)) :=
   (univ.filter fun p : ZMod n × ZMod n × ZMod n => p.1 * p.2.1 = 1).image
     fun p => A.image fun x => p.1 * x + p.2.2
 
-/-- **S, Theorem 3.1 (p. 10).** The 35 triads on 7 degrees fall into five orbit covers: five
-kinds of triad up to translation. -/
-theorem card_translationClasses_seven :
-    (((univ : Finset (ZMod 7)).powersetCard 3).image orbitCover).card = 5 := by
-  decide +kernel
-
 /-- **S, Theorem 4.1 (p. 14).** Up to affine maps with invertible slope there are two kinds of
 triad on 7 degrees. -/
 theorem card_affineClasses_seven :
@@ -330,19 +327,13 @@ theorem NerveIso.faceCount_eq {A B : Finset (ZMod n)} (h : NerveIso A B) (k : �
     exact ⟨by rw [card_map]; exact ht.1, (he _).mpr (by rw [hmap]; exact ht.2)⟩
 
 /-- On 7 degrees two triads whose nerves have the same number of edges are affinely
-equivalent. -/
+equivalent. With `NerveIso.faceCount_eq` this is **S, Corollary 4.1 (p. 14), for triads on 7
+degrees**: isomorphic nerves force affinely equivalent triads. `TriadThird.lean` proves it on every
+number of degrees (`nerveIso_iff_affineEquiv_triad`). -/
 theorem affineEquiv_of_faceCount_two_seven :
     ∀ A ∈ (univ : Finset (ZMod 7)).powersetCard 3, ∀ B ∈ (univ : Finset (ZMod 7)).powersetCard 3,
       faceCount A 2 = faceCount B 2 → AffineEquiv A B := by
   decide +kernel
-
-/-- **S, Corollary 4.1 (p. 14), for triads on 7 degrees.** Two triads have isomorphic nerves if
-and only if an affine map with invertible slope sends one onto the other. -/
-theorem nerveIso_iff_affineEquiv_seven {A B : Finset (ZMod 7)} (hA : A.card = 3)
-    (hB : B.card = 3) : NerveIso A B ↔ AffineEquiv A B :=
-  ⟨fun h => affineEquiv_of_faceCount_two_seven A (mem_powersetCard.mpr ⟨subset_univ _, hA⟩) B
-      (mem_powersetCard.mpr ⟨subset_univ _, hB⟩) (h.faceCount_eq 2),
-    AffineEquiv.nerveIso⟩
 
 /-! ### The converse fails on 8 degrees -/
 
@@ -522,12 +513,9 @@ theorem nerveIso_iff_blocks {A B : Finset (ZMod n)} (hAB : A.card = B.card) :
 
 /-- The statement of Wiedemann and Zieve's Theorem 1.1, (2) ⇒ (1), for three notes, in the words
 of this file: on `n` degrees, two triads with isomorphic nerves are affinely equivalent. It is a
-theorem of theirs for every `n`. This file only states it and proves it for `n = 7`; it is proved
-for every `n`, by the Tonnetz, in `TriadThird` (`triadNerveConverse`). -/
+theorem of theirs for every `n`. This file only states it; it is proved for every `n`, by the
+Tonnetz, in `TriadThird` (`triadNerveConverse`). -/
 def TriadNerveConverse (n : ℕ) : Prop :=
   ∀ A B : Finset (ZMod n), A.card = 3 → B.card = 3 → NerveIso A B → AffineEquiv A B
-
-theorem triadNerveConverse_seven : TriadNerveConverse 7 :=
-  fun _ _ hA hB h => (nerveIso_iff_affineEquiv_seven hA hB).mp h
 
 end OrbitCover
