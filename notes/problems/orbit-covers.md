@@ -353,6 +353,22 @@ The minimal cadential sets are a functor on the keys and the transpositions (§5
 `quartal_not_cadential`). The stack restricts to a choice of modes, such as major and minor
 (§5.3.3.1, `selectedFunctor` in `ModalSystems.lean`).
 
+## Lowering and raising notes: the order of scales
+
+P, §3.3 (pp. 14-25), in `DeformationOrder.lean`. His statements hold as printed: sharp deformations are the
+flat ones in the reversed order (`gamma`, Proposition 3.1, p. 17), and going to the parallel minor comes back
+after 28 times (`addOrderOf_parallelMinor`, Example 3.2, p. 19). He leaves the deformations without a
+composition (p. 20), and two in a row need not make one: Lydian to Ionian and Ionian to Locrian do, Lydian to
+Locrian does not (`not_flat_lydian_locrian`). **Proved here, not in the source**: with the notes written on an
+endless keyboard, the scales reached by lowering notes one at a time are exactly the scales that are nowhere
+higher (`Scale.reflTransGen_lowerOne_iff`), so the arrows compose to an order. Any two scales with as many notes
+are joined by lowering then raising single notes (`Scale.connected`). Both ask that the scale leaves out some
+note. Of the 32 flat deformations of the major scale, 6 (the trivial one included) give a major scale again, one
+flat of the key signature at a time (`flat_major_iff`).
+
+Computed, not proved: his Figure 3 (p. 24), the scales of 7 notes with no step above three semitones, has 38
+scales up to transposition, joined in 117 pairs, and is connected with those scales alone.
+
 ## Harmonic practices
 
 P, §6 (pp. 69-106), adds the chords in use, their functions and a grammar, for any scale and any chord
@@ -410,7 +426,7 @@ neutral scale is halfway between the major scale and its parallel minor, degree 
 (`neutral_halfway`), each half a flat deformation; lowering only the third and seventh gives the
 fundamental scale of Arab theory. The neutral key has three minimal cadential sets of triads: the
 two triads with a 13-step fifth, each alone, and the neutral triads on the fourth and fifth degrees
-together (`minimalCadential_neutral`). Not done: P's order and quiver on deformations (§3.3.1–3.3.3).
+together (`minimalCadential_neutral`). The order of all deformations is above, under "Lowering and raising notes".
 
 ## A Tonnetz for 24 notes
 

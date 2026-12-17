@@ -98,6 +98,7 @@ public import MusicConjectures.Harmony.CadentialSets
 public import MusicConjectures.Harmony.SettlingKeys
 public import MusicConjectures.Harmony.OrbitGroupoid
 public import MusicConjectures.Harmony.AlteredScales
+public import MusicConjectures.Harmony.DeformationOrder
 public import MusicConjectures.Harmony.AlteredChords
 public import MusicConjectures.Harmony.HarmonicVocabulary
 public import MusicConjectures.Harmony.HarmonicPractice
