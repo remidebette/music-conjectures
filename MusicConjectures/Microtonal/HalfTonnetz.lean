@@ -56,17 +56,17 @@ namespace HalfTonnetz
 open Finset
 
 /-- The triangle pointing up at `x`. -/
-def up (u v x : ZMod 24) : Finset (ZMod 24) := {x, x + u, x + u + v}
+def up {n : ℕ} (u v x : ZMod n) : Finset (ZMod n) := {x, x + u, x + u + v}
 
 /-- The triangle pointing down at `x`. -/
-def down (u v x : ZMod 24) : Finset (ZMod 24) := {x, x + v, x + u + v}
+def down {n : ℕ} (u v x : ZMod n) : Finset (ZMod n) := {x, x + v, x + u + v}
 
 /-- The triangles of the Tonnetz with axes `u` and `v`. -/
-def triangles (u v : ZMod 24) : Finset (Finset (ZMod 24)) :=
+def triangles {n : ℕ} [NeZero n] (u v : ZMod n) : Finset (Finset (ZMod n)) :=
   univ.image (up u v) ∪ univ.image (down u v)
 
 /-- The edges of the Tonnetz with axes `u` and `v`. -/
-def edges (u v : ZMod 24) : Finset (Finset (ZMod 24)) :=
+def edges {n : ℕ} [NeZero n] (u v : ZMod n) : Finset (Finset (ZMod n)) :=
   univ.image (fun x => {x, x + u}) ∪ univ.image (fun x => {x, x + v}) ∪
     univ.image (fun x => {x, x + u + v})
 
@@ -84,9 +84,9 @@ theorem half_minor_third : (7 : ZMod 24) - 4 = 3 ∧ 2 * (3 : ZMod 24) = 6 := by
 
 /-! ### One torus on the 24 notes -/
 
-theorem card_triangles : (triangles 4 3).card = 48 := by decide +kernel
+theorem card_triangles : (triangles (4 : ZMod 24) 3).card = 48 := by decide +kernel
 
-theorem card_edges : (edges 4 3).card = 72 := by decide +kernel
+theorem card_edges : (edges (4 : ZMod 24) 3).card = 72 := by decide +kernel
 
 /-- The number of triangles that hold the two notes `x` and `y`. -/
 def trianglesOn (x y : ZMod 24) : ℕ :=

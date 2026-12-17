@@ -444,8 +444,25 @@ smallest steps the three directions are the whole tone 4, the neutral second 3 a
 third 7: one torus on all 24 notes, 72 edges, 48 triangles `{x, x+4, x+7}` and `{x, x+3, x+7}`.
 Every major and minor triad is a triangle of side two (`major_corners`, `minor_corners`), the
 neutral triad three notes in a row (`neutral_is_line`), the heptatonic neutral scale seven notes in
-a row (`neutralScale_is_row`). Not done: the same for 2k notes in general (halving the Tonnetz of
-k notes), and the chord complex of this torus through `OrbitCover.coverRel`.
+a row (`neutralScale_is_row`). Not done: the chord complex of this torus through `OrbitCover.coverRel`.
+
+**In every tuning** (`Microtonal/HalfTonnetzGeneral.lean`; ours, no source found). Take `m` notes, a major
+third of `T` steps and a minor third of `M`.
+
+- **`m` odd** (19, 31): every interval has exactly one half in the tuning (`exists_unique_half`), so the
+  half-size Tonnetz is already there. On 31 notes its steps are 5 and 4, and their sum is the neutral third
+  9, half the fifth 18 (`thirtyOne`). On 19 notes they are 3 and 12, so it exists but is spread out.
+- **`2 m` notes**: the thirds become `2 T` and `2 M`, and their halves are `T` or `T + m`, `M` or `M + m`
+  (`double_eq_iff`). So the half-size Tonnetz has the old step numbers, read on a note clock twice as long:
+  4, 3 and 7 on 24 notes. The lattice reaches all the notes unless both steps are even
+  (`half_reaches_iff`): the four choices work when `m` is even, three of them when `m` is odd, and the
+  fourth is the old Tonnetz again.
+- It is a torus as soon as the old one is: `n` notes, `3 n` edges, `2 n` triangles, two on each edge
+  (`card_triangles_general`, `card_edges_general`, `two_triangles_on_edge`, `SixNeighbours.of_cast`).
+- Doubling every interval turns it into the old Tonnetz (`image_double`). The heptatonic neutral scale,
+  played twice as wide, is a major scale (`neutralScale_double`).
+- With `k` times as many notes, the lattice of `a ≡ T` and `b ≡ M` modulo `m` reaches everything
+  exactly when no prime factor of `k` divides both steps (`fine_reaches_iff`).
 
 ## The converse of the nerve theorem
 
