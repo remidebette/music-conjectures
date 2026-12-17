@@ -59,16 +59,9 @@ theorem colourNote_dorian : differences .dorian .minor = [(5, 9)] := by decide
 theorem colourNote_phrygian : differences .phrygian .minor = [(1, 1)] := by decide
 
 /-- The family of the triad on degree `i` of a mode, built from scale thirds: `none` if it is
-not a major, minor or diminished triad. -/
-def triadFamily (m : Mode) (i : ℕ) : Option Family :=
-  let s := m.steps
-  let r := s.getD (i % 7) 0
-  let third := s.getD ((i + 2) % 7) 0 - r
-  let fifth := s.getD ((i + 4) % 7) 0 - r
-  if third = 4 ∧ fifth = 7 then some .major
-  else if third = 3 ∧ fifth = 7 then some .minor
-  else if third = 3 ∧ fifth = 6 then some .dim
-  else none
+not a major, minor or diminished triad (`ProgressionClock.triadFamily`, read on the chain of
+fifths). -/
+abbrev triadFamily (m : Mode) (i : ℕ) : Option Family := ProgressionClock.triadFamily m i
 
 /-- The seven triads of a mode, degree by degree. -/
 def triads (m : Mode) : List (Option Family) := (List.range 7).map (triadFamily m)

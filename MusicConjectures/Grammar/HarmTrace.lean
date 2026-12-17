@@ -132,9 +132,7 @@ def D (k : ZMod n) (m : Bool) (p : ℤ) (c : Cls) : Symbol (Chord n) (Sym n) :=
 /-- A category. -/
 def C (X : Cat) (k : ZMod n) (m : Bool) : Symbol (Chord n) (Sym n) := .nonterminal (.cat X k m)
 
-/-- All the qualities. -/
-def allQualities : List Quality :=
-  [.maj, .min, .dom7, .min7, .maj7, .dim, .hdim, .dim7, .sus4, .sus2, .six, .add9, .dom7sus4]
+export Progression (allQualities)
 
 /-- **The right sides**, Specs. 1–25. -/
 def rhs : Sym n → List (List (Symbol (Chord n) (Sym n)))

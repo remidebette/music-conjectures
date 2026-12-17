@@ -8,9 +8,10 @@ import KnownResultsPaperLib
 Run by CI (`lake env lean scripts/CheckAxioms.lean`): for every declaration of a module under
 `MusicConjectures`, `KnownResults` or `KnownResultsPaperLib`, collect the axioms it depends on, and fail if any is outside `propext`,
 `Classical.choice` and `Quot.sound`. This catches `sorry` (`sorryAx`) and `native_decide`
-(`Lean.ofReduceBool`) as well. `TwelveHex` and `BackbiteHex` are not imported (too heavy for
-CI); check them on a machine with enough memory (18 GB and 21 GB) with
-`#print axioms count_twelve_hex` and `#print axioms backbiteLinked_hex`.
+(`Lean.ofReduceBool`) as well. `TwelveHex`, `BackbiteHex` and `TwelveNotes` are not imported (too heavy for
+CI); check them on a machine with enough memory (18 GB and 21 GB for the first two) with
+`#print axioms count_twelve_hex`, `#print axioms backbiteLinked_hex` and
+`#print axioms TwelveNotes.count_twelve`.
 -/
 
 open Lean Elab Command

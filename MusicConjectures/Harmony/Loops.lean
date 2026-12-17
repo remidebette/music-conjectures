@@ -57,106 +57,33 @@ namespace Progression
 Taken from Hearsight's `MusicSpec/LoopShape.lean` (`strong`), on `ZMod 12`. -/
 def strong (a b : ZMod 12) : Bool := ([1, 2, 5, 7, 10, 11] : List (ZMod 12)).contains (b - a)
 
-theorem ite_eq_some_cases {c : Prop} [Decidable c] {e₁ e₂ : Option Rule} {r : Rule}
-    (h : (if c then e₁ else e₂) = some r) : (c ∧ e₁ = some r) ∨ (¬c ∧ e₂ = some r) := by
-  by_cases hc : c
-  · exact .inl ⟨hc, by simpa [hc] using h⟩
-  · exact .inr ⟨hc, by simpa [hc] using h⟩
-
-/-- Closes one branch of `settles_strong`. -/
-local macro "close" : tactic => `(tactic| first
-  | exact absurd rfl ‹_ ≠ Rule.prolongation›
-  | exact absurd rfl ‹_ ≠ Rule.lydianTwoFour›
-  | (obtain ⟨e, -⟩ := ‹_ = _ ∧ _›; rw [e]; decide)
-  | (obtain ⟨e1, -, e2, -⟩ := ‹_ = _ ∧ _ ∧ _ = _ ∧ _›; subst e1 e2; subst ‹_ - _ = _›; decide)
-  | (obtain ⟨e1, e2, -⟩ := ‹_ = _ ∧ _ = _ ∧ _›; subst e1 e2; subst ‹_ - _ = _›; decide))
-
 /-- **Settling steps are strong root moves** (in the sense of 12tone), except a prolongation
 (no move) and the pop II → IV (a minor third). -/
 theorem settles_strong (pop : Bool) (k : Key) (y x : Chord) (r : Rule)
     (h : dep pop k y x = some r) (h0 : r ≠ .prolongation) (h1 : r ≠ .lydianTwoFour) :
     strong y.root x.root = true := by
-  obtain ⟨t, m⟩ := k
-  obtain ⟨ry, qy⟩ := y
-  obtain ⟨rx, qx⟩ := x
-  simp only [dep] at h
-  have key : ∀ (a b : ZMod 12) (pop : Bool) (r : Rule),
-      depRel pop m (a - b) a b qy qx = some r → r ≠ .prolongation → r ≠ .lydianTwoFour →
-        ([1, 2, 5, 7, 10, 11] : List (ZMod 12)).contains (a - b) = true := by
-    intro a b pop r h h0 h1
-    unfold depRel at h
-    generalize hd : a - b = d at h ⊢
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨-, h⟩ | ⟨-, h⟩
-    swap
-    · cases h
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    rcases ite_eq_some_cases h with ⟨c, h⟩ | ⟨-, h⟩
-    · cases h; close
-    cases h
-  have := key (ry - t) (rx - t) pop r (by simpa [sub_sub_sub_cancel_right] using h) h0 h1
-  rw [sub_sub_sub_cancel_right] at this
-  have hs : ∀ d : ZMod 12, ([1, 2, 5, 7, 10, 11] : List (ZMod 12)).contains d = true →
-      ([1, 2, 5, 7, 10, 11] : List (ZMod 12)).contains (-d) = true := by decide
-  simpa [strong, neg_sub] using hs _ this
+  have hsym : ∀ a b : ZMod 12, ProgressionClock.strong (7 : ZMod 12) a b = strong b a := by decide
+  rw [← hsym]
+  exact ProgressionClock.settles_strong _ pop k y x r h h0 h1
 
 /-- The converse fails: C → G is a strong move and C does not wait for G. -/
 theorem strong_not_settles : strong C.root G.root = true ∧ dep true cMajor C G = none := by
   decide
 
 /-- The chords of a loop on which it rests, in the sense of 12tone: entered by a strong move,
-left by a weak one. -/
-def restsOn (l : List Chord) : List Chord :=
-  let n := l.length
-  (List.range n).filterMap fun i =>
-    let prev := l.getD ((i + n - 1) % n) C
-    let c := l.getD i C
-    let next := l.getD ((i + 1) % n) C
-    if strong prev.root c.root ∧ !strong c.root next.root then some c else none
+left by a weak one (`ProgressionClock.restsOn`). -/
+def restsOn (l : List Chord) : List Chord := ProgressionClock.restsOn (7 : ZMod 12) l
 
 /-- Hearsight's home rule as an ordered test, on one loop with durations: first the tonic chord
 that opens the loop, then the one that lasts longest, then the one most often reached from its V
 or its IV (any chord a fourth above, or a major chord a fifth above), and last `homeScoreCore`
-to choose the mode. Encoded as one integer, each cue far above the next. -/
+to choose the mode. Encoded as one integer, each cue far above the next
+(`ProgressionClock.orderedScore`). -/
 def orderedScore (k : Key) (l : List (Chord × ℕ)) : ℤ :=
-  let t := k.tonicChord
-  let opens : ℤ := match l.head? with | some p => if p.1 = t then 1 else 0 | none => 0
-  let lasts : ℤ := ((l.filter (·.1 = t)).map (·.2)).sum
-  let arrivals : ℤ := ((cyclicPairs (l.map Prod.fst)).filter fun p =>
-      p.2 = t ∧ (p.1.root - p.2.root = 5 ∨ (p.1.root - p.2.root = 7 ∧ p.1.q.family = .major))).length
-  opens * 1000000000 + lasts * 1000000 + arrivals * 1000 + homeScoreCore k (l.map Prod.fst)
+  ProgressionClock.orderedScore (7 : ZMod 12) k l
 
 /-- The key the ordered test picks. -/
-def orderedHome (l : List (Chord × ℕ)) : Option Key :=
-  allKeys.foldl (fun best k => match best with
-    | none => some k
-    | some bk => if orderedScore bk l < orderedScore k l then some k else some bk) none
+def orderedHome (l : List (Chord × ℕ)) : Option Key := ProgressionClock.orderedHome (7 : ZMod 12) l
 
 /-- The doo-wop loop C Am F G: all three readings agree on C. -/
 theorem dooWop_readings :
