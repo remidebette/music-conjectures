@@ -88,8 +88,8 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
     formula for m ≥ 4.
   - `HexWinding` and `HexOneTwoCells`: the key lemma, with a count along closed paths in place
     of the Jordan curve theorem.
-  - `HexOneTwoWords`, `HexOneTwoMachine`, `HexOneTwoTrack` and `HexOneTwoRegions`: words are
-    regions, so `card_hexClass_formula` holds.
+  - `HexOneTwoWords`, `HexOneTwoTrack` (the machine as a window machine of `SweepTrack`) and
+    `HexOneTwoRegions`: words are regions, so `card_hexClass_formula` holds.
 
   For the Tonnetz's steps 4 and 3 the same method, with exact turns in a window of 4 or 7
   values and no winding lemma, is proved for square pads: `Regions/SweepSquare.lean` gives

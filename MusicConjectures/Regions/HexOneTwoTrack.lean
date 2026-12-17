@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Regions.HexOneTwoMachine
+public import MusicConjectures.Regions.SweepStep
 
 /-!
 # Hexagonal pads, steps 1 and 2: the machine accepts exactly the connected words
@@ -8,15 +8,18 @@ public import MusicConjectures.Regions.HexOneTwoMachine
 For a word `w`, its cells (`cellSet w`, rows `rowFnW w`) are connected exactly when the machine
 of `HexOneTwo` accepts it, its first cell having the letter of place `0` (`accepts_iff_good`).
 
-The proof follows the word value by value (`inv_take`): after `c` letters, the state of the
-numbered machine describes the cells below `c` (`Inv`). A window says which of the last three
-values have a cell, their rows, and which of them are joined by cells below `c` (`Conn`); every
-cell below `c` is joined to one of them. The dead state says the word is not connected. Each
-move keeps this true: the facts about the moves are `spec_qstep` (checked by the kernel on the
-thirty states); a new cell joins exactly the pieces it touches (`conn_succ`); a piece that leaves
-the window can never be joined again, since cells touch only within three values; and a cell
-more than one turn away from a cell three values or less before it cannot be joined to it
-(`turn_le`, the key lemma).
+The proof is the one of `SweepTrack`, for every window machine: the thirty-state machine of
+`HexOneTwo` is such a machine. Its windows are windows of the sweep (`toSweep`), on the values
+with gaps `1`, `2`, `3`: cells touch when their rows differ by the `rise` of their gap
+(`tGraph_hexKappa`), and a new cell more than one turn away from a cell of the window stops the
+machine, as the key lemma `turn_le` allows (`okSound_hex`). The sweep's letter is the turn from
+the last cell, ours the place from where the new cell would touch it: the machine reads the
+sweep's letters through `hexLetter`, which knows the gap from its window, and the kernel checks
+its thirty states against the sweep's move (`sStep_ok`). A word of `HexOneTwo` read from its
+first cell on is a word of the sweep with the same cells, moved by the value of that cell, and
+the same rows (`sWord`, `turnF_sWord`, `mem_cellSet_sWord`).
+
+Ours (no source).
 -/
 
 @[expose] public section
@@ -25,81 +28,9 @@ namespace HexOneTwo
 
 open StepsOneTwo
 
-/-! ### Joining one more value -/
-
-section Join
-
-variable {V : Type*} {G : SimpleGraph V}
-
-theorem sstep_symm {S : Set V} {a b : V} (h : SStep G S a b) : SStep G S b a :=
-  ⟨h.2.1, h.1, h.2.2.symm⟩
-
-theorem rtg_symm {S : Set V} {a b : V} (h : Relation.ReflTransGen (SStep G S) a b) :
-    Relation.ReflTransGen (SStep G S) b a :=
-  by
-    induction h with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ st ih => exact Relation.ReflTransGen.head (sstep_symm st) ih
-
-theorem rtg_mono {S T : Set V} (hST : S ⊆ T) {a b : V}
-    (h : Relation.ReflTransGen (SStep G S) a b) : Relation.ReflTransGen (SStep G T) a b :=
-  by
-    induction h with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ st ih => exact ih.tail ⟨hST st.1, hST st.2.1, st.2.2⟩
-
-theorem rtg_mem {S : Set V} {a b : V} (h : Relation.ReflTransGen (SStep G S) a b) (ha : a ∈ S) :
-    b ∈ S := by
-  induction h with
-  | refl => exact ha
-  | tail _ h _ => exact h.2.1
-
-/-- What a new vertex `c` joins: `a` is joined in `S` to a neighbour of `c`. -/
-def JoinsTo (G : SimpleGraph V) (S : Set V) (c a : V) : Prop :=
-  ∃ t ∈ S, G.Adj t c ∧ Relation.ReflTransGen (SStep G S) a t
-
-/-- **Adding one vertex.** In `S` with a new vertex `c`, two vertices of `S` are joined when they
-were, or when both are joined to neighbours of `c`; a vertex of `S` is joined to `c` when it is
-joined to a neighbour of `c`. -/
-theorem rtg_insert {S : Set V} {c a : V} (ha : a ∈ S) {y : V}
-    (h : Relation.ReflTransGen (SStep G (insert c S)) a y) :
-    (y ∈ S ∧ (Relation.ReflTransGen (SStep G S) a y ∨ (JoinsTo G S c a ∧ JoinsTo G S c y))) ∨
-      (y = c ∧ JoinsTo G S c a) := by
-  induction h with
-  | refl => exact Or.inl ⟨ha, Or.inl Relation.ReflTransGen.refl⟩
-  | @tail y y' _ hst ih =>
-    obtain ⟨hy, hy', hadj⟩ := hst
-    rcases ih with ⟨hyS, hr | ⟨ja, jy⟩⟩ | ⟨rfl, ja⟩
-    · rcases Set.mem_insert_iff.1 hy' with rfl | hy'S
-      · exact Or.inr ⟨rfl, y, hyS, hadj, hr⟩
-      · exact Or.inl ⟨hy'S, Or.inl (hr.tail ⟨hyS, hy'S, hadj⟩)⟩
-    · rcases Set.mem_insert_iff.1 hy' with rfl | hy'S
-      · exact Or.inr ⟨rfl, ja⟩
-      · obtain ⟨t, ht, htc, hyt⟩ := jy
-        exact Or.inl ⟨hy'S, Or.inr ⟨ja, t, ht, htc,
-          Relation.ReflTransGen.head (sstep_symm ⟨hyS, hy'S, hadj⟩) hyt⟩⟩
-    · rcases Set.mem_insert_iff.1 hy' with rfl | hy'S
-      · exact Or.inr ⟨rfl, ja⟩
-      · exact Or.inl ⟨hy'S, Or.inr ⟨ja, y', hy'S, hadj.symm, Relation.ReflTransGen.refl⟩⟩
-
-theorem rtg_insert_of_joins {S : Set V} {c a : V} (h : JoinsTo G S c a) :
-    Relation.ReflTransGen (SStep G (insert c S)) a c := by
-  obtain ⟨t, ht, htc, hat⟩ := h
-  exact (rtg_mono (Set.subset_insert c S) hat).tail
-    ⟨Set.mem_insert_of_mem c ht, Set.mem_insert c S, htc⟩
-
-end Join
-
-/-! ### The cells below `c` -/
+/-! ### Words that describe a region -/
 
 variable (w : List Letter)
-
-/-- The cells of `w` below `c`. -/
-def Fc (c : ℕ) : Finset ℤ := (cellSet w).filter (· < (c : ℤ))
-
-/-- Two values are joined by cells of `w` below `c`. -/
-def Conn (c : ℕ) (a b : ℤ) : Prop :=
-  Relation.ReflTransGen (SStep (hGraph (rowFnW w)) (Fc w c : Set ℤ)) a b
 
 /-- The first cell of `w` has the letter of place `0`. -/
 def FirstOK : Prop :=
@@ -110,708 +41,518 @@ the letter of place `0`. -/
 def Good : Prop :=
   (cellSet w).Nonempty ∧ ((hGraph (rowFnW w)).induce (cellSet w : Set ℤ)).Connected ∧ FirstOK w
 
-/-- The value of slot `k` of the window after `c` letters. -/
-def slotVal (c : ℕ) (k : Fin 3) : ℤ := (c : ℤ) - 3 + (k : ℕ)
-
-/-- What a window after `c` letters says: which slots have cells, their rows, which are joined
-below `c`, and every cell below `c` joined to one of them. -/
-def InvWin (c : ℕ) (s : Option St) : Prop :=
-  (∀ k, pres s k = true ↔ slotVal c k ∈ Fc w c) ∧
-  (∀ k k', pres s k = true → pres s k' = true →
-    rowS s k - rowS s k' = rowFnW w (slotVal c k) - rowFnW w (slotVal c k')) ∧
-  (∀ k k', pres s k = true → pres s k' = true →
-    (sameS s k k' = true ↔ Conn w c (slotVal c k) (slotVal c k'))) ∧
-  (∀ z ∈ Fc w c, ∃ k, pres s k = true ∧ Conn w c z (slotVal c k)) ∧ FirstOK w
-
-/-- **What the state after `c` letters says about the cells below `c`.** -/
-def Inv (c : ℕ) (s : Option St) : Prop :=
-  match s with
-  | some .start => ∀ z ∈ cellSet w, (c : ℤ) ≤ z
-  | some .done => (Fc w c).Nonempty ∧ (∀ a ∈ Fc w c, ∀ b ∈ Fc w c, Conn w c a b) ∧
-      (∀ z ∈ Fc w c, z < (c : ℤ) - 3) ∧ FirstOK w
-  | some (.win _ _ _) => InvWin w c s
-  | none => ¬Good w
-
 variable {w}
-
-theorem mem_Fc {c : ℕ} {z : ℤ} : z ∈ Fc w c ↔ z ∈ cellSet w ∧ z < c := by
-  simp [Fc]
 
 theorem nonneg_of_mem {z : ℤ} (h : z ∈ cellSet w) : 0 ≤ z := (mem_cellSet.1 h).1
 
-theorem mem_Fc_succ {c : ℕ} {z : ℤ} : z ∈ Fc w (c + 1) ↔ z ∈ Fc w c ∨ (z = c ∧ IsCell w c) := by
-  rw [mem_Fc, mem_Fc]
-  constructor
-  · rintro ⟨hz, hlt⟩
-    by_cases h : z < c
-    · exact Or.inl ⟨hz, h⟩
-    · have hzc : z = c := by push_cast at hlt; omega
-      subst hzc
-      exact Or.inr ⟨rfl, natCast_mem_cellSet.1 hz⟩
-  · rintro (⟨hz, hlt⟩ | ⟨rfl, hc⟩)
-    · exact ⟨hz, by push_cast; omega⟩
-    · exact ⟨natCast_mem_cellSet.2 hc, by push_cast; omega⟩
+/-! ### The hexagonal pads as a sweep -/
 
-theorem Fc_succ_none {c : ℕ} (hc : ¬IsCell w c) : Fc w (c + 1) = Fc w c := by
-  ext z; rw [mem_Fc_succ]; tauto
+/-- Cells `d` values apart touch when their rows differ by `rise d`, for `d` = 1, 2, 3. -/
+def hexKappa (d : ℕ) : Option ℤ := if 1 ≤ d ∧ d ≤ 3 then some (rise d) else none
 
-theorem Fc_succ_some {c : ℕ} (hc : IsCell w c) :
-    (Fc w (c + 1) : Set ℤ) = insert (c : ℤ) (Fc w c : Set ℤ) := by
-  ext z; simp only [Finset.mem_coe, Set.mem_insert_iff, mem_Fc_succ]; tauto
+/-- A new cell may be at most one turn from where a cell `d` values before would touch it. -/
+def hexOk (d : ℕ) (t : ℤ) : Bool := decide (|t - rise d| ≤ 1)
 
-theorem not_mem_Fc_self {c : ℕ} : (c : ℤ) ∉ Fc w c := by simp [mem_Fc]
+theorem tGraph_hexKappa (β : ℤ → ℤ) : Regions.Sweep.tGraph hexKappa β = hGraph β := by
+  ext v u
+  show Regions.Sweep.TAdj hexKappa β v u ↔ HAdj β v u
+  unfold Regions.Sweep.TAdj HAdj Step hexKappa
+  rcases lt_trichotomy v u with h | rfl | h
+  · have e : (((u - v).toNat : ℕ) : ℤ) = u - v := Int.toNat_of_nonneg (by omega)
+    constructor
+    · rintro (⟨-, h2⟩ | ⟨h1, -⟩)
+      · split_ifs at h2 with h3
+        · simp only [Option.some.injEq] at h2
+          rw [e] at h2
+          exact ⟨⟨by omega, by omega, by omega⟩, h2.symm⟩
+      · omega
+    · rintro ⟨⟨-, -, h3⟩, h4⟩
+      left
+      refine ⟨h, ?_⟩
+      rw [ite_eq_left_of_eq_true _ _ (eq_true (by omega)), e, h4]
+  · simp
+  · have e : (((v - u).toNat : ℕ) : ℤ) = v - u := Int.toNat_of_nonneg (by omega)
+    constructor
+    · rintro (⟨h1, -⟩ | ⟨-, h2⟩)
+      · omega
+      · split_ifs at h2 with h3
+        · simp only [Option.some.injEq] at h2
+          rw [e] at h2
+          refine ⟨⟨by omega, by omega, by omega⟩, ?_⟩
+          rw [show u - v = -(v - u) by ring, rise_neg]
+          linarith
+    · rintro ⟨⟨-, h2, -⟩, h4⟩
+      right
+      refine ⟨h, ?_⟩
+      rw [ite_eq_left_of_eq_true _ _ (eq_true (by omega)), e]
+      rw [show u - v = -(v - u) by ring, rise_neg] at h4
+      congr 1
+      linarith
 
-theorem conn_refl {c : ℕ} (a : ℤ) : Conn w c a a := Relation.ReflTransGen.refl
+theorem kappaNear_hex : Regions.Sweep.KappaNear 2 hexKappa := by
+  intro d hd
+  simp only [hexKappa]
+  exact ite_eq_right_of_eq_false _ _ (eq_false (by omega))
 
-theorem Conn.symm {c : ℕ} {a b : ℤ} (h : Conn w c a b) : Conn w c b a := rtg_symm h
+theorem okSound_hex (B : ℕ) : Regions.Sweep.OkSound 2 hexKappa hexOk B := by
+  intro β F hc _ u hu v hv huv hvu
+  rw [tGraph_hexKappa] at hc
+  have := turn_le hc hu hv ⟨by omega, by omega, by omega⟩
+  simp only [hexOk, decide_eq_true_eq]
+  rwa [Int.toNat_of_nonneg (by omega)]
 
-theorem Conn.trans {c : ℕ} {a b d : ℤ} (h : Conn w c a b) (h' : Conn w c b d) : Conn w c a d :=
-  Relation.ReflTransGen.trans h h'
+/-! ### The machine as a sweep machine -/
 
-theorem Conn.mono {c c' : ℕ} (hcc : c ≤ c') {a b : ℤ} (h : Conn w c a b) : Conn w c' a b :=
-  rtg_mono (fun z hz => by
-    rw [Finset.mem_coe, mem_Fc] at hz ⊢; exact ⟨hz.1, by omega⟩) h
+/-- A state of the machine as a state of the sweep: `start` is never reached from a window. -/
+def toSweep : Option St → Option Regions.Sweep.St
+  | some (.win c₀ c₁ c₂) => some (.win [c₀, c₁, c₂])
+  | some .done => some .done
+  | _ => none
 
-theorem inv_of_isWin {c : ℕ} {s : Option St} (h : isWin s = true) : Inv w c s ↔ InvWin w c s := by
-  rcases s with _ | (_ | _ | _) <;> simp_all [isWin, Inv]
+/-- The numbered states, as states of the sweep. -/
+def sCode (i : Fin 30) : Option Regions.Sweep.St := toSweep (code i)
 
-/-! ### Slots -/
+/-- Values from the last cell of a window to the next value (`3` stands for `3` or more). -/
+def gapW : Option St → ℕ
+  | some (.win _ _ (some _)) => 1
+  | some (.win _ (some _) none) => 2
+  | _ => 3
 
-theorem slotVal_castSucc (c : ℕ) (a : Fin 2) : slotVal (c + 1) a.castSucc = slotVal c a.succ := by
-  simp only [slotVal, Fin.val_castSucc, Fin.val_succ]; push_cast; ring
+/-- The letter of the machine for the sweep's letter `x` (a turn `x - 1` from the last cell),
+from the state `i`; `none` when no letter of the machine has that turn. -/
+def hexLetter (i : Fin 30) : Regions.Sweep.Letter 4 → Option Letter
+  | none => some none
+  | some j =>
+    let p : ℤ := (j : ℤ) - rowsApart (gapW (code i))
+    if h : 0 ≤ p ∧ p ≤ 2 then some (some ⟨p.toNat, by omega⟩) else none
 
-theorem slotVal_two (c : ℕ) : slotVal (c + 1) 2 = c := by
-  simp only [slotVal]; push_cast; simp; ring
+/-- The machine reading the sweep's letters. -/
+def sStep (i : Fin 30) (x : Regions.Sweep.Letter 4) : Fin 30 :=
+  if i = 0 then 29 else match hexLetter i x with
+    | some y => qstep i y
+    | none => 29
 
-theorem slotVal_lt (c : ℕ) (k : Fin 3) : slotVal c k < c := by
-  have := k.isLt; simp only [slotVal]; omega
+/-- **Every move of the machine is the sweep's move** (checked by the kernel). -/
+theorem sStep_ok : ∀ (i : Fin 30) (x : Regions.Sweep.Letter 4),
+    Regions.Sweep.EquivB 2 (Regions.Sweep.stepS 2 1 hexKappa hexOk (sCode i) x)
+      (sCode (sStep i x)) = true := by
+  decide +kernel
 
-theorem slotVal_ge (c : ℕ) (k : Fin 3) : (c : ℤ) - 3 ≤ slotVal c k := by
-  simp only [slotVal]; omega
+theorem spec_sStep (i : Fin 30) (x : Regions.Sweep.Letter 4) :
+    Regions.Sweep.Spec 2 1 hexKappa hexOk (sCode i) x (sCode (sStep i x)) :=
+  Regions.Sweep.spec_of_equiv (Regions.Sweep.spec_stepS _ x) (sStep_ok i x)
 
-theorem exists_slotVal {c : ℕ} {z : ℤ} (h1 : (c : ℤ) - 3 ≤ z) (h2 : z < c) :
-    ∃ k : Fin 3, z = slotVal c k :=
-  ⟨⟨(z - (c - 3)).toNat, by omega⟩, by simp only [slotVal]; omega⟩
+theorem sStep_ne_zero : ∀ (i : Fin 30) (x : Regions.Sweep.Letter 4), sStep i x ≠ 0 := by
+  decide
 
-theorem slotVal_inj {c : ℕ} {k k' : Fin 3} (h : slotVal c k = slotVal c k') : k = k' := by
-  simp only [slotVal] at h; exact Fin.ext (by omega)
+theorem gapW_eq : ∀ i : Fin 30, gapW (code i) =
+    if Regions.Sweep.pres (sCode i) 2 then 1 else if Regions.Sweep.pres (sCode i) 1 then 2 else 3 := by
+  decide
 
-theorem le_lastK {s : Option St} {k : Fin 3} (h : pres s k = true) : k ≤ lastK s := by
-  unfold lastK
-  fin_cases k <;> split_ifs <;> simp_all
+/-- Out of the windows, a move does not depend on the letter, only on whether it is a cell. -/
+theorem sStep_of_not_win : ∀ i : Fin 30, i ≠ 0 → Regions.Sweep.isWin (sCode i) = false →
+    sStep i none = qstep i none ∧ ∀ (j : Fin 4) (p : Fin 3), sStep i (some j) = qstep i (some p) := by
+  decide
 
-theorem pres_lastK {s : Option St} (h : ∃ k, pres s k = true) : pres s (lastK s) = true := by
-  obtain ⟨k, hk⟩ := h
-  unfold lastK
-  fin_cases k <;> split_ifs <;> simp_all
+theorem accepting_iff : ∀ i : Fin 30, i ≠ 0 →
+    (acceptQ i = true ↔ Regions.Sweep.Accepting 2 (sCode i)) := by
+  unfold Regions.Sweep.Accepting
+  decide
 
-theorem rise_eq_rowsApart (k : Fin 3) : rise ((3 : ℤ) - (k : ℕ)) = rowsApart (3 - (k : ℕ)) := by
-  fin_cases k <;> decide
+theorem qstep_start_none : qstep 0 none = 0 := by decide
+theorem qstep_start_one : qstep 0 (some 1) = 27 := by decide
+theorem qstep_start_other : ∀ p : Fin 3, p ≠ 1 → qstep 0 (some p) = 29 := by decide
+theorem qstep_dead : ∀ x : Letter, qstep 29 x = 29 := by decide
 
-/-! ### The last cell of a window, and the row of a new cell -/
+theorem inv_start {B : ℕ} (ws : List (Regions.Sweep.Letter 4)) :
+    Regions.Sweep.Inv 2 1 hexKappa B ws 0 (sCode 27) :=
+  Regions.Sweep.inv_zero (by decide) (by decide) (by decide)
 
-theorem isCell_of_mem_Fc {c : ℕ} {z : ℤ} (h : z ∈ Fc w c) : 0 ≤ z ∧ IsCell w z.toNat ∧ z < c := by
-  rw [mem_Fc, mem_cellSet] at h; exact ⟨h.1.1, h.1.2, h.2⟩
+/-! ### Rows -/
 
-theorem lastCell_win {c : ℕ} (hc : c ≤ w.length) {s : Option St} (hI : InvWin w c s)
-    (hne : ∃ k, pres s k = true) :
-    lastCell (w.take c) =
-      some ((slotVal c (lastK s)).toNat, rowAt w (slotVal c (lastK s)).toNat) := by
-  set v := slotVal c (lastK s) with hv
-  have hvF : v ∈ Fc w c := (hI.1 _).1 (pres_lastK hne)
-  obtain ⟨hv0, hvc, hvlt⟩ := isCell_of_mem_Fc hvF
-  obtain ⟨h1, h2⟩ := lastCell_take w c hc
-  cases hL : lastCell (w.take c) with
-  | none => exact absurd hvc (h1.1 hL _ (by omega))
+theorem rowAt_succ_of_not {u : ℕ} (h : ¬IsCell w (u + 1)) : rowAt w (u + 1) = rowAt w u := by
+  unfold rowAt
+  rcases Nat.lt_or_ge (u + 1) w.length with hl | hl
+  · have hx : w[u + 1] = none := by
+      cases hx : w[u + 1] with
+      | none => rfl
+      | some p => exact absurd ⟨p, by rw [List.getElem?_eq_getElem hl, hx]⟩ h
+    have hlen : (w.take (u + 1)).length = u + 1 := by simp; omega
+    have ht : w.take (u + 1 + 1) = w.take (u + 1) ++ [none] := by
+      rw [List.take_add_one, List.getElem?_eq_getElem hl, hx]; rfl
+    rw [ht, lastCell_append, hlen]
+    rfl
+  · rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)]
+
+/-- A cell after the first: its row is the last row, moved by `rowsApart` of the gap and its
+place. -/
+theorem rowAt_step {k u : ℕ} (hk : IsCell w k) (hku : k ≤ u) {p : Fin 3}
+    (hp : w[u + 1]? = some (some p)) :
+    ∃ L, k ≤ L ∧ L ≤ u ∧ IsCell w L ∧ (∀ v, L < v → v < u + 1 → ¬IsCell w v) ∧
+      rowAt w u = rowAt w L ∧
+      rowAt w (u + 1) - rowAt w u = rowsApart (u + 1 - L) + ((p : ℤ) - 1) := by
+  have hlt : u + 1 < w.length := IsCell.lt (w := w) ⟨p, hp⟩
+  obtain ⟨h1, h2⟩ := lastCell_take w (u + 1) (by omega)
+  cases h : lastCell (w.take (u + 1)) with
+  | none => exact absurd hk ((h1.1 h) k (by omega))
   | some Lr =>
     obtain ⟨L, r⟩ := Lr
-    obtain ⟨hLc, hLcell, hgap, hr⟩ := h2 L r hL
-    have hvL : v.toNat ≤ L := by
-      by_contra hlt; exact hgap v.toNat (by omega) (by omega) hvc
-    have hLF : (L : ℤ) ∈ Fc w c := mem_Fc.2 ⟨natCast_mem_cellSet.2 hLcell, by omega⟩
-    have hge := slotVal_ge c (lastK s)
-    rw [← hv] at hge
-    obtain ⟨k, hk⟩ := exists_slotVal (c := c) (z := L) (by omega) (by omega)
-    have hkp : pres s k = true := (hI.1 k).2 (hk ▸ hLF)
-    have hkle := le_lastK hkp
-    have : (L : ℤ) ≤ v := by
-      rw [hk, hv]; simp only [slotVal]; have := Fin.le_def.1 hkle; omega
-    have hLv : L = v.toNat := by omega
-    subst hLv; subst hr; rfl
+    obtain ⟨hLu, hLc, hgap, rfl⟩ := h2 L r h
+    have hkL : k ≤ L := by
+      by_contra hc
+      exact hgap k (by omega) (by omega) hk
+    have hrow : rowAt w u = rowAt w L := by
+      have := lastCell_eq_of (l := w) (v := u + 1) (by omega) hLu hLc hgap
+      simp only [rowAt, this]; rfl
+    refine ⟨L, hkL, by omega, hLc, hgap, hrow, ?_⟩
+    rw [rowAt_next hp (by omega) hLc (fun v h1 h2 => hgap v h1 (by omega)), hrow]
+    ring
 
-/-- The row of a new cell, from the rows of the window. -/
-theorem row_new {c : ℕ} (hc : c < w.length) {p : Fin 3} (hx : w[c]? = some (some p))
-    {s : Option St} (hI : InvWin w c s) (hne : ∃ k, pres s k = true) {k : Fin 3}
-    (hk : pres s k = true) :
-    rowFnW w c - rowFnW w (slotVal c k) = rnS s p - rowS s k := by
-  have hlast := lastCell_win hc.le hI hne
-  have hrow := rowAt_cell hx
-  rw [hlast] at hrow
-  simp only [nextRow] at hrow
-  have h2 := hI.2.1 (lastK s) k (pres_lastK hne) hk
-  have hv0 : 0 ≤ slotVal c (lastK s) :=
-    (isCell_of_mem_Fc ((hI.1 _).1 (pres_lastK hne))).1
-  have hgap : c - (slotVal c (lastK s)).toNat = 3 - ((lastK s : Fin 3) : ℕ) := by
-    have := (lastK s).isLt; simp only [slotVal] at hv0 ⊢; omega
-  have hβc : rowFnW w (c : ℤ) = rowAt w c := by simp [rowFnW]
-  have hβv : rowFnW w (slotVal c (lastK s)) = rowAt w (slotVal c (lastK s)).toNat := rfl
-  rw [hgap] at hrow
-  rw [hβc, hrow, ← hβv]
-  unfold rnS
-  linarith
+/-! ### The word of the sweep -/
 
-/-- The new cell touches the cell of slot `k` exactly when it is where a touching cell would be. -/
-theorem hadj_new_iff {c : ℕ} (hc : c < w.length) {p : Fin 3} (hx : w[c]? = some (some p))
-    {s : Option St} (hI : InvWin w c s) (hne : ∃ k, pres s k = true) {k : Fin 3}
-    (hk : pres s k = true) :
-    HAdj (rowFnW w) (slotVal c k) c ↔ turnsS s p k = 0 := by
-  have hr := row_new hc hx hI hne hk
-  have hd : (c : ℤ) - slotVal c k = 3 - (k : ℕ) := by simp only [slotVal]; ring
-  have hrise := rise_eq_rowsApart k
-  unfold HAdj turnsS
-  rw [hd, hrise]
+/-- The sweep's letter of the value `k + 1 + v`: none, or its turn from the last cell, plus one. -/
+def sLetter (w : List Letter) (k v : ℕ) : Regions.Sweep.Letter 4 :=
+  if IsCell w (k + 1 + v) then
+    some ⟨(min 3 (max 0 (rowAt w (k + 1 + v) - rowAt w (k + v) + 1))).toNat, by omega⟩
+  else none
+
+/-- The word of the sweep for `w` read from its cell `k` on. -/
+def sWord (w : List Letter) (k : ℕ) : List (Regions.Sweep.Letter 4) :=
+  (List.range (w.length - (k + 1))).map (sLetter w k)
+
+theorem length_sWord (k : ℕ) : (sWord w k).length = w.length - (k + 1) := by simp [sWord]
+
+theorem getElem_sWord {k v : ℕ} (hv : v < (sWord w k).length) :
+    (sWord w k)[v] = sLetter w k v := by
+  simp [sWord]
+
+theorem isCellS_sWord {k v : ℕ} :
+    Regions.Sweep.IsCellS (sWord w k) v ↔ IsCell w (k + 1 + v) := by
   constructor
-  · rintro ⟨-, h⟩; linarith
-  · intro h
-    refine ⟨?_, by linarith⟩
-    unfold Step; have := k.isLt; simp only [slotVal]; omega
-
-/-- A value below `c` touching the new cell is in the window. -/
-theorem slot_of_hadj {c : ℕ} {t : ℤ} (ht : t ∈ Fc w c) (h : HAdj (rowFnW w) t c) :
-    ∃ k, t = slotVal c k := by
-  have := (isCell_of_mem_Fc ht).2.2
-  have h1 := h.1.2.2
-  exact exists_slotVal (by omega) this
-
-theorem fin3_last_cases (k : Fin 3) : (∃ a : Fin 2, k = a.castSucc) ∨ k = 2 := by
-  fin_cases k
-  · exact Or.inl ⟨0, rfl⟩
-  · exact Or.inl ⟨1, rfl⟩
-  · exact Or.inr rfl
-
-theorem fin3_zero_cases (k : Fin 3) : k = 0 ∨ ∃ a : Fin 2, k = a.succ := by
-  fin_cases k
-  · exact Or.inl rfl
-  · exact Or.inr ⟨0, rfl⟩
-  · exact Or.inr ⟨1, rfl⟩
-
-theorem conn_succ_none {c : ℕ} (hnc : ¬IsCell w c) {a b : ℤ} :
-    Conn w (c + 1) a b ↔ Conn w c a b := by
-  unfold Conn; rw [Fc_succ_none hnc]
-
-/-- A piece of the cells below `c` that stays below `c - 2`, while there is a cell outside it:
-when no later cell can touch it, the word is not connected. -/
-theorem not_good_of_piece {c : ℕ} {x y : ℤ} (hx : x ∈ Fc w c) (hy : y ∈ cellSet w)
-    (hxy : ¬Conn w c y x)
-    (hfar : ∀ a b, a ∈ Fc w c → Conn w c a x → b ∈ cellSet w → HAdj (rowFnW w) a b → b < c) :
-    ¬Good w := by
-  intro hg
-  refine not_connected_of_closed (G := hGraph (rowFnW w)) (S := (cellSet w : Set ℤ))
-    (K := {z | z ∈ Fc w c ∧ Conn w c z x}) (fun z hz => (mem_Fc.1 hz.1).1) ⟨hx, conn_refl x⟩
-    hy (fun hyK => hxy hyK.2) (fun a b ha hb hab => ?_) hg.2.1
-  have hbc := hfar a b ha.1 ha.2 hb hab
-  have hbF : b ∈ Fc w c := mem_Fc.2 ⟨hb, hbc⟩
-  exact ⟨hbF, (Relation.ReflTransGen.head (sstep_symm ⟨ha.1, hbF, hab⟩) ha.2 :)⟩
-
-/-- **A move by no cell from a window.** -/
-theorem inv_win_none {c : ℕ} (hx : w[c]? = some none) {s s' : Option St}
-    (hne : ∃ k, pres s k = true) (hspec : SpecNone s s') (hI : InvWin w c s) :
-    Inv w (c + 1) s' := by
-  have hnc : ¬IsCell w c := by rintro ⟨p, hp⟩; rw [hx] at hp; cases hp
-  have hF := Fc_succ_none (w := w) hnc
-  obtain ⟨hI1, hI2, hI3, hI4, hI5⟩ := hI
-  obtain ⟨hs1, hs2, hs3⟩ := hspec
-  by_cases h12 : pres s 1 = false ∧ pres s 2 = false
-  · rw [hs1 h12]
-    obtain ⟨k, hk⟩ := hne
-    have hk0 : ∀ k, pres s k = true → k = 0 := by
-      intro k hk; fin_cases k
-      · rfl
-      · simp_all
-      · simp_all
-    refine ⟨?_, ?_, ?_, hI5⟩
-    · rw [hF]; exact ⟨_, (hI1 k).1 hk⟩
-    · intro a ha b hb
-      rw [hF] at ha hb
-      rw [conn_succ_none hnc]
-      obtain ⟨ka, hka, ha'⟩ := hI4 a ha
-      obtain ⟨kb, hkb, hb'⟩ := hI4 b hb
-      rw [hk0 ka hka] at ha'; rw [hk0 kb hkb] at hb'
-      exact ha'.trans hb'.symm
-    · intro z hz
-      rw [hF] at hz
-      have hzc := (mem_Fc.1 hz).2
-      have h1 : z ≠ slotVal c 1 := fun e => by
-        have := (hI1 1).2 (e ▸ hz); simp_all
-      have h2 : z ≠ slotVal c 2 := fun e => by
-        have := (hI1 2).2 (e ▸ hz); simp_all
-      simp only [slotVal] at h1 h2
-      push_cast at h1 h2 ⊢
-      simp at h1 h2
-      omega
-  have h12' : pres s 1 = true ∨ pres s 2 = true := by
-    simp only [not_and_or, Bool.not_eq_false] at h12; exact h12
-  by_cases hkept : ∀ k, pres s k = true → keptS s k = true
-  · obtain ⟨hw', hp', hp2, hr', hsame'⟩ := hs2 h12' hkept
-    rw [inv_of_isWin hw']
-    have hpk : ∀ a : Fin 2, pres s' a.castSucc = true → pres s a.succ = true := fun a h => by
-      rw [← hp' a]; exact h
-    refine ⟨fun k => ?_, fun k k' hk hk' => ?_, fun k k' hk hk' => ?_, fun z hz => ?_, hI5⟩
-    · rcases fin3_last_cases k with ⟨a, rfl⟩ | rfl
-      · rw [hp' a, slotVal_castSucc, hF]; exact hI1 a.succ
-      · rw [hp2, slotVal_two, hF]; simp [not_mem_Fc_self]
-    · rcases fin3_last_cases k with ⟨a, rfl⟩ | rfl
-      · rcases fin3_last_cases k' with ⟨b, rfl⟩ | rfl
-        · rw [hr' a b hk hk', slotVal_castSucc, slotVal_castSucc]
-          exact hI2 _ _ (hpk a hk) (hpk b hk')
-        · rw [hp2] at hk'; cases hk'
-      · rw [hp2] at hk; cases hk
-    · rcases fin3_last_cases k with ⟨a, rfl⟩ | rfl
-      · rcases fin3_last_cases k' with ⟨b, rfl⟩ | rfl
-        · rw [hsame' a b, slotVal_castSucc, slotVal_castSucc, conn_succ_none hnc]
-          exact hI3 _ _ (hpk a hk) (hpk b hk')
-        · rw [hp2] at hk'; cases hk'
-      · rw [hp2] at hk; cases hk
-    · rw [hF] at hz
-      obtain ⟨k, hk, hzk⟩ := hI4 z hz
-      rcases fin3_zero_cases k with rfl | ⟨a, rfl⟩
-      · have hk0 := hkept 0 hk
-        unfold keptS at hk0
-        rcases Bool.or_eq_true_iff.1 hk0 with h | h
-        · have hp1 : pres s 1 = true := by unfold sameS at h; simp_all
-          refine ⟨(0 : Fin 2).castSucc, by rw [hp']; exact hp1, ?_⟩
-          rw [slotVal_castSucc, conn_succ_none hnc]
-          exact hzk.trans ((hI3 0 1 hk hp1).1 h)
-        · have hp1 : pres s 2 = true := by unfold sameS at h; simp_all
-          refine ⟨(1 : Fin 2).castSucc, by rw [hp']; exact hp1, ?_⟩
-          rw [slotVal_castSucc, conn_succ_none hnc]
-          exact hzk.trans ((hI3 0 2 hk hp1).1 h)
-      · refine ⟨a.castSucc, by rw [hp']; exact hk, ?_⟩
-        rw [slotVal_castSucc, conn_succ_none hnc]
-        exact hzk
-  · push Not at hkept
-    obtain ⟨k, hk, hkk⟩ := hkept
-    rw [hs3 h12' ⟨k, hk, by simpa using hkk⟩]
-    show ¬Good w
-    have hnot : ∀ j : Fin 3, j ≠ 0 → pres s j = true → ¬Conn w c (slotVal c j) (slotVal c k) := by
-      intro j hj0 hj hcj
-      have := (hI3 k j hk hj).2 hcj.symm
-      unfold keptS at hkk
-      fin_cases j
-      · exact hj0 rfl
-      · simp_all
-      · simp_all
-    have hlow : ∀ z, Conn w c z (slotVal c k) → z ∈ Fc w c → z ≤ (c : ℤ) - 3 := by
-      intro z hz hzF
-      have hzc := (mem_Fc.1 hzF).2
-      by_contra hlt
-      obtain ⟨j, rfl⟩ := exists_slotVal (c := c) (z := z) (by omega) hzc
-      have hj := (hI1 j).2 hzF
-      rcases fin3_zero_cases j with rfl | ⟨a, rfl⟩
-      · simp [slotVal] at hlt
-      · exact hnot a.succ (Fin.succ_ne_zero a) hj hz
-    have hfar : ∀ a b, a ∈ Fc w c → Conn w c a (slotVal c k) → b ∈ cellSet w →
-        HAdj (rowFnW w) a b → b < c := by
-      intro a b ha hak hb hab
-      by_contra hbc
-      have hbc' : b ≠ c := fun e => hnc (natCast_mem_cellSet.1 (e ▸ hb))
-      have := hlow a hak ha
-      have := hab.1.2.2
-      omega
-    rcases h12' with hp | hp
-    · exact not_good_of_piece ((hI1 k).1 hk) (mem_Fc.1 ((hI1 1).1 hp)).1
-        (hnot 1 (by decide) hp) hfar
-    · exact not_good_of_piece ((hI1 k).1 hk) (mem_Fc.1 ((hI1 2).1 hp)).1
-        (hnot 2 (by decide) hp) hfar
-
-/-! ### A move by a cell -/
-
-theorem sameS_comm (s : Option St) (k k' : Fin 3) : sameS s k k' = sameS s k' k := by
-  unfold sameS
-  cases pres s k <;> cases pres s k' <;> simp [eq_comm]
-
-theorem mem_of_conn {c : ℕ} {a b : ℤ} (h : Conn w c a b) (hab : a ≠ b) : a ∈ Fc w c := by
-  have := rtg_symm h
-  induction this with
-  | refl => exact absurd rfl hab
-  | tail _ st _ => exact st.2.1
-
-theorem conn_succ_some {c : ℕ} (hcell : IsCell w c) {a b : ℤ} :
-    Conn w (c + 1) a b ↔
-      Relation.ReflTransGen (SStep (hGraph (rowFnW w)) (insert (c : ℤ) (Fc w c : Set ℤ))) a b := by
-  unfold Conn; rw [Fc_succ_some hcell]
-
-/-- Two cells below `c`, with the cell `c`. -/
-theorem conn_pair {c : ℕ} (hcell : IsCell w c) {a b : ℤ} (ha : a ∈ Fc w c) (hb : b ∈ Fc w c) :
-    Conn w (c + 1) a b ↔ Conn w c a b ∨
-      (JoinsTo (hGraph (rowFnW w)) (Fc w c) c a ∧ JoinsTo (hGraph (rowFnW w)) (Fc w c) c b) := by
-  rw [conn_succ_some hcell]
-  constructor
-  · intro h
-    rcases rtg_insert (Finset.mem_coe.2 ha) h with ⟨-, h⟩ | ⟨rfl, -⟩
+  · rintro ⟨j, hj⟩
+    have hv : v < (sWord w k).length := by
+      by_contra h; rw [List.getElem?_eq_none (by omega)] at hj; cases hj
+    rw [List.getElem?_eq_getElem hv, getElem_sWord hv, sLetter] at hj
+    split_ifs at hj with h
     · exact h
-    · exact absurd hb not_mem_Fc_self
-  · rintro (h | ⟨ja, jb⟩)
-    · exact rtg_mono (Set.subset_insert _ _) h
-    · exact (rtg_insert_of_joins ja).trans (rtg_symm (rtg_insert_of_joins jb))
-
-/-- A cell below `c`, with the cell `c`. -/
-theorem conn_new {c : ℕ} (hcell : IsCell w c) {a : ℤ} (ha : a ∈ Fc w c) :
-    Conn w (c + 1) a c ↔ JoinsTo (hGraph (rowFnW w)) (Fc w c) c a := by
-  rw [conn_succ_some hcell]
-  constructor
+    · cases hj
   · intro h
-    rcases rtg_insert (Finset.mem_coe.2 ha) h with ⟨hc, -⟩ | ⟨-, h⟩
-    · exact absurd hc not_mem_Fc_self
-    · exact h
-  · exact rtg_insert_of_joins
+    have hv : v < (sWord w k).length := by
+      have := h.lt; rw [length_sWord]; omega
+    simp only [Regions.Sweep.IsCellS, List.getElem?_eq_getElem hv, getElem_sWord hv, sLetter, h,
+      ↓reduceIte, Option.some.injEq, exists_eq']
 
-theorem Fc_succ_lt {c : ℕ} {z : ℤ} (hz : z < c) : z ∈ Fc w (c + 1) ↔ z ∈ Fc w c := by
-  rw [mem_Fc_succ]; constructor
-  · rintro (h | ⟨rfl, -⟩); exact h; exact absurd hz (lt_irrefl _)
-  · exact Or.inl
-
-/-- The piece of slot `k` joins the new cell exactly when the machine says so. -/
-theorem joins_iff {c : ℕ} (hc : c < w.length) {p : Fin 3} (hx : w[c]? = some (some p))
-    {s : Option St} (hI : InvWin w c s) (hne : ∃ k, pres s k = true) {k : Fin 3}
-    (hk : pres s k = true) :
-    JoinsTo (hGraph (rowFnW w)) (Fc w c) c (slotVal c k) ↔ joinedS s p k = true := by
-  unfold joinedS
-  rw [decide_eq_true_iff]
-  constructor
-  · rintro ⟨t, ht, htc, hkt⟩
-    obtain ⟨j, rfl⟩ := slot_of_hadj ht htc
-    have hj := (hI.1 j).2 ht
-    exact ⟨j, hj, (hadj_new_iff hc hx hI hne hj).1 htc, (hI.2.2.1 j k hj hk).2 (Conn.symm hkt)⟩
-  · rintro ⟨j, hj, htj, hsj⟩
-    exact ⟨slotVal c j, (hI.1 j).1 hj, (hadj_new_iff hc hx hI hne hj).2 htj,
-      Conn.symm ((hI.2.2.1 j k hj hk).1 hsj)⟩
-
-/-- **A move by a cell from a window.** -/
-theorem inv_win_some {c : ℕ} (hc : c < w.length) {p : Fin 3} (hx : w[c]? = some (some p))
-    {s s' : Option St} (hne : ∃ k, pres s k = true) (hspec : SpecSome s p s')
-    (hI : InvWin w c s) : Inv w (c + 1) s' := by
-  have hcell : IsCell w c := ⟨p, hx⟩
-  have hcF : (c : ℤ) ∈ cellSet w := natCast_mem_cellSet.2 hcell
-  obtain ⟨hs1, hs2, hs3⟩ := hspec
-  have hturn : ∀ k, pres s k = true → rowFnW w c - rowFnW w (slotVal c k) -
-      rise (c - slotVal c k) = turnsS s p k := by
-    intro k hk
-    have hr := row_new hc hx hI hne hk
-    have hd : (c : ℤ) - slotVal c k = 3 - (k : ℕ) := by simp only [slotVal]; ring
-    rw [hd, rise_eq_rowsApart, hr]; unfold turnsS; ring
-  have hstep : ∀ k, Step (slotVal c k) c := by
-    intro k; unfold Step; have := k.isLt; simp only [slotVal]; omega
-  -- a cell more than one turn away
-  by_cases hfar : ∃ k, pres s k = true ∧ 1 < |turnsS s p k|
-  · rw [hs1 hfar]
-    show ¬Good w
-    intro hg
-    obtain ⟨k, hk, hk1⟩ := hfar
-    have := turn_le hg.2.1 (Finset.mem_coe.2 (mem_Fc.1 ((hI.1 k).1 hk)).1)
-      (Finset.mem_coe.2 hcF) (hstep k)
-    rw [hturn k hk] at this
+/-- The letters of the sweep have no clamping: the turn from the last cell is `-1` to `2`. -/
+theorem off_sLetter {k v : ℕ} (hk : IsCell w k) :
+    Regions.Sweep.off 1 (sLetter w k v) = rowAt w (k + 1 + v) - rowAt w (k + v) := by
+  unfold sLetter
+  split_ifs with h
+  · obtain ⟨p, hp⟩ := h
+    obtain ⟨L, -, hLu, -, -, -, hd⟩ := rowAt_step (u := k + v) hk (by omega)
+      (by rw [show k + v + 1 = k + 1 + v by ring]; exact hp)
+    rw [show k + v + 1 = k + 1 + v by ring] at hd
+    have hr : 0 ≤ rowsApart (k + 1 + v - L) ∧ rowsApart (k + 1 + v - L) ≤ 1 := by
+      unfold rowsApart; split_ifs <;> omega
+    have hp3 := p.isLt
+    simp only [Regions.Sweep.off]
     omega
-  push Not at hfar
-  obtain ⟨hI1, hI2, hI3, hI4, hI5⟩ := hI
-  have hI' : InvWin w c s := ⟨hI1, hI2, hI3, hI4, hI5⟩
-  -- a piece lost
-  by_cases hlost : ∃ k, pres s k = true ∧ keptS s k = false ∧ joinedS s p k = false
-  · rw [hs2 hfar hlost]
-    show ¬Good w
-    obtain ⟨k, hk, hkk, hkj⟩ := hlost
-    have hnot : ∀ j : Fin 3, j ≠ 0 → pres s j = true → ¬Conn w c (slotVal c j) (slotVal c k) := by
-      intro j hj0 hj hcj
-      have := (hI3 k j hk hj).2 hcj.symm
-      unfold keptS at hkk
-      fin_cases j
-      · exact hj0 rfl
-      · simp_all
-      · simp_all
-    have hlow : ∀ z, Conn w c z (slotVal c k) → z ∈ Fc w c → z ≤ (c : ℤ) - 3 := by
-      intro z hz hzF
-      have hzc := (mem_Fc.1 hzF).2
-      by_contra hlt
-      obtain ⟨j, rfl⟩ := exists_slotVal (c := c) (z := z) (by omega) hzc
-      have hj := (hI1 j).2 hzF
-      rcases fin3_zero_cases j with rfl | ⟨a, rfl⟩
-      · simp [slotVal] at hlt
-      · exact hnot a.succ (Fin.succ_ne_zero a) hj hz
-    have hnc : ¬Conn w c (c : ℤ) (slotVal c k) := fun h =>
-      not_mem_Fc_self (mem_of_conn h (ne_of_gt (slotVal_lt c k)))
-    refine not_good_of_piece ((hI1 k).1 hk) hcF hnc ?_
-    intro a b ha hak hb hab
-    by_contra hbc
-    rcases eq_or_lt_of_le (not_lt.1 hbc) with hbc | hbc
-    · subst hbc
-      have : JoinsTo (hGraph (rowFnW w)) (Fc w c) c (slotVal c k) :=
-        ⟨a, ha, hab, Conn.symm hak⟩
-      rw [joins_iff hc hx hI' hne hk, hkj] at this
-      cases this
-    · have := hlow a hak ha
-      have := hab.1.2.2
+  · simp only [Regions.Sweep.off]
+    have := rowAt_succ_of_not (w := w) (u := k + v)
+      (by rw [show k + v + 1 = k + 1 + v by ring]; exact h)
+    rw [show k + v + 1 = k + 1 + v by ring] at this
+    omega
+
+/-- **The turns of the sweep are the rows**, from the first cell on. -/
+theorem turnF_sWord {k : ℕ} (hk : IsCell w k) (h0 : rowAt w k = 0) :
+    ∀ v ≤ (sWord w k).length, Regions.Sweep.turnF 1 (sWord w k) v = rowAt w (k + v) := by
+  intro v
+  induction v with
+  | zero => intro _; simp [Regions.Sweep.turnF_zero, h0]
+  | succ v ih =>
+    intro hv
+    rw [Regions.Sweep.turnF_succ _ _ (by omega), ih (by omega), getElem_sWord (by omega),
+      off_sLetter hk]
+    rw [show k + (v + 1) = k + 1 + v by ring]
+    ring
+
+/-- **The cells of the sweep are the cells of `w`, moved by `k`.** -/
+theorem mem_cellSet_sWord {k : ℕ} (hk : IsCell w k) (hmin : ∀ u < k, ¬IsCell w u) {z : ℤ} :
+    z ∈ Regions.Sweep.cellSet (sWord w k) ↔ z + k ∈ cellSet w := by
+  rw [Regions.Sweep.mem_cellSet, mem_cellSet]
+  constructor
+  · rintro (rfl | ⟨h1, h2⟩)
+    · exact ⟨by omega, by simpa using hk⟩
+    · rw [isCellS_sWord] at h2
+      refine ⟨by omega, ?_⟩
+      convert h2 using 1
       omega
-  push Not at hlost
-  have hok : ∀ k, pres s k = true → keptS s k = true ∨ joinedS s p k = true := by
-    intro k hk
-    by_cases h : keptS s k = true
-    · exact Or.inl h
-    · exact Or.inr (by simpa using hlost k hk (by simpa using h))
-  obtain ⟨hw', hp', hp2, hr', hsame', hsame2, hsame22⟩ := hs3 hfar hok
-  rw [inv_of_isWin hw']
-  have hpk : ∀ a : Fin 2, pres s' a.castSucc = true → pres s a.succ = true := fun a h => by
-    rw [← hp' a]; exact h
-  have hslotF : ∀ a : Fin 2, slotVal (c + 1) a.castSucc ∈ Fc w (c + 1) ↔
-      slotVal c a.succ ∈ Fc w c := by
-    intro a; rw [slotVal_castSucc]; exact Fc_succ_lt (slotVal_lt c _)
-  have hrow2 : ∀ a : Fin 2, pres s' a.castSucc = true →
-      rowS s' a.castSucc - rowS s' 2 = rowFnW w (slotVal c a.succ) - rowFnW w c := by
-    intro a ha
-    rw [hr' a ha]
-    have := row_new hc hx hI' hne (hpk a ha)
-    linarith
-  have hJ : ∀ a : Fin 2, pres s a.succ = true →
-      (Conn w (c + 1) (slotVal c a.succ) c ↔ joinedS s p a.succ = true) := by
-    intro a ha
-    rw [conn_new hcell ((hI1 _).1 ha), joins_iff hc hx hI' hne ha]
-  refine ⟨fun k => ?_, fun k k' hk hk' => ?_, fun k k' hk hk' => ?_, fun z hz => ?_, hI5⟩
-  · rcases fin3_last_cases k with ⟨a, rfl⟩ | rfl
-    · rw [hp' a, hslotF a]; exact hI1 a.succ
-    · rw [hp2, slotVal_two]; simp only [true_iff]; exact mem_Fc.2 ⟨hcF, by push_cast; omega⟩
-  · rcases fin3_last_cases k with ⟨a, rfl⟩ | rfl
-    · rcases fin3_last_cases k' with ⟨b, rfl⟩ | rfl
-      · have h1 := hrow2 a hk
-        have h2 := hrow2 b hk'
-        rw [slotVal_castSucc, slotVal_castSucc]
-        linarith
-      · rw [slotVal_castSucc, slotVal_two]; exact hrow2 a hk
-    · rcases fin3_last_cases k' with ⟨b, rfl⟩ | rfl
-      · rw [slotVal_castSucc, slotVal_two]; have := hrow2 b hk'; linarith
-      · ring
-  · rcases fin3_last_cases k with ⟨a, rfl⟩ | rfl
-    · rcases fin3_last_cases k' with ⟨b, rfl⟩ | rfl
-      · rw [hsame' a b, slotVal_castSucc, slotVal_castSucc,
-          conn_pair hcell ((hI1 _).1 (hpk a hk)) ((hI1 _).1 (hpk b hk')),
-          joins_iff hc hx hI' hne (hpk a hk), joins_iff hc hx hI' hne (hpk b hk'),
-          ← hI3 _ _ (hpk a hk) (hpk b hk'), hpk a hk, hpk b hk']
-        simp
-      · rw [hsame2 a, slotVal_castSucc, slotVal_two, hJ a (hpk a hk), hpk a hk]
-        simp
-    · rcases fin3_last_cases k' with ⟨b, rfl⟩ | rfl
-      · rw [sameS_comm, hsame2 b, slotVal_castSucc, slotVal_two, hpk b hk']
-        simp only [Bool.true_and]
-        rw [← hJ b (hpk b hk')]
-        exact ⟨fun h => Conn.symm h, fun h => Conn.symm h⟩
-      · simp only [hsame22, slotVal_two, true_iff]; exact conn_refl _
-  · rcases mem_Fc_succ.1 hz with hz | ⟨rfl, -⟩
-    · obtain ⟨k, hk, hzk⟩ := hI4 z hz
-      rcases fin3_zero_cases k with rfl | ⟨a, rfl⟩
-      · rcases hok 0 hk with h | h
-        · unfold keptS at h
-          rcases Bool.or_eq_true_iff.1 h with h | h
-          · have hp1 : pres s 1 = true := by unfold sameS at h; simp_all
-            refine ⟨(0 : Fin 2).castSucc, by rw [hp']; exact hp1, ?_⟩
-            rw [slotVal_castSucc]
-            exact (hzk.trans ((hI3 0 1 hk hp1).1 h)).mono (Nat.le_succ c)
-          · have hp1 : pres s 2 = true := by unfold sameS at h; simp_all
-            refine ⟨(1 : Fin 2).castSucc, by rw [hp']; exact hp1, ?_⟩
-            rw [slotVal_castSucc]
-            exact (hzk.trans ((hI3 0 2 hk hp1).1 h)).mono (Nat.le_succ c)
-        · refine ⟨2, hp2, ?_⟩
-          rw [slotVal_two]
-          have : Conn w (c + 1) (slotVal c 0) c :=
-            (conn_new hcell ((hI1 0).1 hk)).2 ((joins_iff hc hx hI' hne hk).2 h)
-          exact (hzk.mono (Nat.le_succ c)).trans this
-      · refine ⟨a.castSucc, by rw [hp']; exact hk, ?_⟩
-        rw [slotVal_castSucc]
-        exact hzk.mono (Nat.le_succ c)
-    · exact ⟨2, hp2, by rw [slotVal_two]; exact conn_refl _⟩
-
-/-! ### Every move -/
-
-theorem rtg_of_connected {V : Type*} {G : SimpleGraph V} {S : Set V} (h : (G.induce S).Connected)
-    {a b : V} (ha : a ∈ S) (hb : b ∈ S) : Relation.ReflTransGen (SStep G S) a b := by
-  have hr := h.preconnected ⟨a, ha⟩ ⟨b, hb⟩
-  rw [SimpleGraph.reachable_iff_reflTransGen] at hr
-  have key : ∀ y : S, Relation.ReflTransGen (G.induce S).Adj ⟨a, ha⟩ y →
-      Relation.ReflTransGen (SStep G S) a y.1 := by
-    intro y hy
-    induction hy with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hst ih => exact ih.tail ⟨Subtype.prop _, Subtype.prop _, hst⟩
-  exact key ⟨b, hb⟩ hr
-
-theorem cell_ge_of_start {c : ℕ} (h : ∀ z ∈ cellSet w, (c : ℤ) ≤ z) {v : ℕ} (hv : IsCell w v) :
-    c ≤ v := by
-  have := h v (natCast_mem_cellSet.2 hv); omega
-
-/-- **Each move keeps `Inv`.** -/
-theorem inv_succ {c : ℕ} (hc : c < w.length) (i : Fin 30) (h : Inv w c (code i)) :
-    Inv w (c + 1) (code (qstep i w[c])) := by
-  have hspec := spec_qstep i w[c]
-  have hx : w[c]? = some w[c] := List.getElem?_eq_getElem hc
-  generalize code (qstep i w[c]) = s' at hspec ⊢
-  generalize hs : code i = s at h hspec
-  generalize w[c] = x at hspec hx
-  rcases s with _ | (_ | _ | ⟨c₀, c₁, c₂⟩)
-  · simp only [Spec] at hspec; subst hspec; exact h
-  · -- start
-    simp only [Inv] at h
-    rcases x with _ | p
-    · simp only [Spec] at hspec; subst hspec
-      intro z hz
-      have hz' := h z hz
-      have hzc : z ≠ c := by
-        rintro rfl
-        obtain ⟨q, hq⟩ := natCast_mem_cellSet.1 hz
-        rw [hx] at hq; cases hq
-      push_cast; omega
-    · simp only [Spec] at hspec
-      obtain ⟨h1, h2⟩ := hspec
-      by_cases hp : p = 1
-      · subst hp
-        obtain ⟨hw', hp0, hp1, hp2⟩ := h1 rfl
-        have hcell : IsCell w c := ⟨1, hx⟩
-        have hpres : ∀ k, pres s' k = true ↔ k = 2 := by
-          intro k; fin_cases k <;> simp_all
-        have hF : ∀ z, z ∈ Fc w (c + 1) ↔ z = c := by
-          intro z
-          rw [mem_Fc_succ]
-          constructor
-          · rintro (hz | ⟨rfl, -⟩)
-            · have := h z (mem_Fc.1 hz).1; have := (mem_Fc.1 hz).2; omega
-            · rfl
-          · rintro rfl; exact Or.inr ⟨rfl, hcell⟩
-        rw [inv_of_isWin hw']
-        refine ⟨fun k => ?_, fun k k' hk hk' => ?_, fun k k' hk hk' => ?_, fun z hz => ?_, ?_⟩
-        · rw [hpres, hF]
-          fin_cases k <;> simp [slotVal] <;> omega
-        · rw [(hpres k).1 hk, (hpres k').1 hk']; ring
-        · rw [(hpres k).1 hk, (hpres k').1 hk']
-          simp only [sameS, hp2, Bool.true_and, beq_self_eq_true, true_iff]
-          exact conn_refl _
-        · refine ⟨2, hp2, ?_⟩
-          rw [(hF z).1 hz, slotVal_two]; exact conn_refl _
-        · intro v q hv hbefore
-          have hvc : v = c := by
-            rcases Nat.lt_trichotomy v c with hlt | heq | hgt
-            · exact absurd (cell_ge_of_start h ⟨q, hv⟩) (by omega)
-            · exact heq
-            · exact absurd hcell (hbefore c hgt)
-          subst hvc
-          rw [hx] at hv
-          simpa using hv.symm
-      · rw [h2 hp]
-        show ¬Good w
-        rintro ⟨-, -, hfirst⟩
-        exact hp (hfirst c p hx fun u hu hcu => absurd (cell_ge_of_start h hcu) (by omega))
-  · -- done
-    obtain ⟨hne, hall, hlow, hfirst⟩ := h
-    rcases x with _ | p
-    · simp only [Spec] at hspec; subst hspec
-      have hnc : ¬IsCell w c := by rintro ⟨q, hq⟩; rw [hx] at hq; cases hq
-      rw [Inv, Fc_succ_none hnc]
-      refine ⟨hne, fun a ha b hb => (conn_succ_none hnc).2 (hall a ha b hb), fun z hz => ?_, hfirst⟩
-      have := hlow z hz; push_cast; omega
-    · simp only [Spec] at hspec; subst hspec
-      show ¬Good w
-      obtain ⟨a0, ha0⟩ := hne
-      have hcF : (c : ℤ) ∈ cellSet w := natCast_mem_cellSet.2 ⟨p, hx⟩
-      refine not_good_of_piece ha0 hcF
-        (fun h' => not_mem_Fc_self (mem_of_conn h' (by have := (mem_Fc.1 ha0).2; omega))) ?_
-      intro a b ha _ _ hab
-      have := hlow a ha
-      have := hab.1.2.2
+  · rintro ⟨h1, h2⟩
+    by_cases hz : z = 0
+    · exact Or.inl hz
+    · right
+      have hkz : k ≤ (z + k).toNat := by
+        by_contra hc; exact hmin _ (by omega) h2
+      refine ⟨by omega, ?_⟩
+      rw [isCellS_sWord]
+      convert h2 using 1
       omega
-  · -- window
-    have hI : InvWin w c (some (.win c₀ c₁ c₂)) := h
-    rcases x with _ | p
-    · exact inv_win_none hx hspec.1 hspec.2 hI
-    · exact inv_win_some hc hx hspec.1 hspec.2 hI
 
-/-- **The state after `c` letters says `Inv`.** -/
-theorem inv_take : ∀ c ≤ w.length, Inv w c (code (qDFA.eval (w.take c))) := by
+theorem le_length_of_mem {k : ℕ} {z : ℤ} (h : z ∈ Regions.Sweep.cellSet (sWord w k)) :
+    z.toNat ≤ (sWord w k).length := by
+  rcases Regions.Sweep.mem_cellSet.1 h with rfl | ⟨h1, h2⟩
+  · simp
+  · have := h2.lt; omega
+
+/-- **The cells of `w` are connected exactly when those of its sweep are.** -/
+theorem connected_sWord_iff {k : ℕ} (hk : IsCell w k) (hmin : ∀ u < k, ¬IsCell w u)
+    (h0 : rowAt w k = 0) :
+    ((Regions.Sweep.tGraph hexKappa (Regions.Sweep.turnZ 1 (sWord w k))).induce
+      (Regions.Sweep.cellSet (sWord w k) : Set ℤ)).Connected ↔
+      ((hGraph (rowFnW w)).induce (cellSet w : Set ℤ)).Connected := by
+  rw [tGraph_hexKappa]
+  have hrow : ∀ z ∈ Regions.Sweep.cellSet (sWord w k),
+      Regions.Sweep.turnZ 1 (sWord w k) z = rowFnW w (z + k) := by
+    intro z hz
+    have hz0 := Regions.Sweep.nonneg_of_mem_cellSet hz
+    rw [Regions.Sweep.turnZ, turnF_sWord hk h0 _ (le_length_of_mem hz), rowFnW]
+    congr 1; omega
+  let e : (Regions.Sweep.cellSet (sWord w k) : Set ℤ) ≃ (cellSet w : Set ℤ) :=
+    { toFun := fun z => ⟨z.1 + k, (mem_cellSet_sWord hk hmin).1 z.2⟩
+      invFun := fun z => ⟨z.1 - k, (mem_cellSet_sWord hk hmin).2 (by simp)⟩
+      left_inv := fun z => Subtype.ext (by simp)
+      right_inv := fun z => Subtype.ext (by simp) }
+  let iso : (hGraph (Regions.Sweep.turnZ 1 (sWord w k))).induce
+      (Regions.Sweep.cellSet (sWord w k) : Set ℤ) ≃g
+      (hGraph (rowFnW w)).induce (cellSet w : Set ℤ) :=
+    { e with
+      map_rel_iff' := by
+        intro a b
+        show HAdj (rowFnW w) (a.1 + k) (b.1 + k) ↔ HAdj (Regions.Sweep.turnZ 1 (sWord w k)) a.1 b.1
+        unfold HAdj Step
+        rw [← hrow _ a.2, ← hrow _ b.2]
+        constructor
+        · rintro ⟨⟨h1, h2, h3⟩, h4⟩
+          exact ⟨⟨by omega, by omega, by omega⟩, by rw [h4]; congr 1; ring⟩
+        · rintro ⟨⟨h1, h2, h3⟩, h4⟩
+          exact ⟨⟨by omega, by omega, by omega⟩, by rw [h4]; congr 1; ring⟩ }
+  exact iso.connected_iff
+
+/-! ### Following the word -/
+
+theorem evalQ_append_singleton (i : Fin 30) (l : List (Regions.Sweep.Letter 4))
+    (x : Regions.Sweep.Letter 4) :
+    Regions.Sweep.evalQ sStep i (l ++ [x]) = sStep (Regions.Sweep.evalQ sStep i l) x := by
+  simp [Regions.Sweep.evalQ, List.foldl_append]
+
+/-- **The machine reads `w` from its first cell as it reads the sweep's word.** -/
+theorem evalQ_sWord {k : ℕ} (hk : IsCell w k) (hmin : ∀ u < k, ¬IsCell w u) :
+    ∀ c ≤ (sWord w k).length, Regions.Sweep.evalQ sStep 27 ((sWord w k).take c) =
+      qDFA.evalFrom 27 ((w.drop (k + 1)).take c) := by
+  set ws := sWord w k
+  have hspec := spec_sStep
+  have hI := Regions.Sweep.inv_take (B := (Regions.Sweep.cellSet ws).card) (w := ws) spec_sStep
+    kappaNear_hex (okSound_hex _) (inv_start ws)
   intro c
   induction c with
-  | zero =>
-    intro _
-    simp only [List.take_zero]
-    show ∀ z ∈ cellSet w, ((0 : ℕ) : ℤ) ≤ z
-    intro z hz; exact_mod_cast nonneg_of_mem hz
+  | zero => intro _; rfl
   | succ c ih =>
     intro hc
-    have htake : w.take (c + 1) = w.take c ++ [w[c]] := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega)]; rfl
-    rw [htake, DFA.eval_append_singleton]
-    exact inv_succ (by omega) _ (ih (by omega))
+    have hcl : c < ws.length := by omega
+    have hwl : k + 1 + c < w.length := by rw [length_sWord] at hcl; omega
+    have htw : ws.take (c + 1) = ws.take c ++ [ws[c]] := by
+      rw [List.take_add_one, List.getElem?_eq_getElem hcl]; rfl
+    have htd : (w.drop (k + 1)).take (c + 1) = (w.drop (k + 1)).take c ++ [w[k + 1 + c]] := by
+      rw [List.take_add_one, List.getElem?_drop, List.getElem?_eq_getElem (by omega)]; rfl
+    rw [htw, htd, evalQ_append_singleton, ih (by omega), DFA.evalFrom_append_singleton]
+    show sStep _ ws[c] = qstep _ w[k + 1 + c]
+    have hI' := hI c hcl.le
+    rw [ih (by omega)] at hI'
+    set i := qDFA.evalFrom 27 ((w.drop (k + 1)).take c) with hi
+    have hi0 : i ≠ 0 := by
+      rw [← ih (by omega)]
+      cases c with
+      | zero => simp only [List.take_zero, Regions.Sweep.evalQ, List.foldl_nil]; decide
+      | succ c =>
+        have htw : ws.take (c + 1) = ws.take c ++ [ws[c]] := by
+          rw [List.take_add_one, List.getElem?_eq_getElem (by omega)]; rfl
+        rw [htw, evalQ_append_singleton]
+        exact sStep_ne_zero _ _
+    rw [getElem_sWord hcl]
+    by_cases hwin : Regions.Sweep.isWin (sCode i) = true
+    · -- a window: the gap of the state is the gap of the word
+      rw [Regions.Sweep.inv_of_isWin hwin] at hI'
+      obtain ⟨-, hpres, -⟩ := hI'
+      have hpres' : ∀ d : ℕ, d ≤ 2 → d ≤ c →
+          (Regions.Sweep.pres (sCode i) (2 - d) = true ↔ IsCell w (k + c - d)) := by
+        intro d hd hdc
+        have := hpres ⟨2 - d, by omega⟩
+        simp only [Regions.Sweep.slotVal] at this
+        rw [this, Regions.Sweep.mem_Fc, mem_cellSet_sWord hk hmin, mem_cellSet]
+        constructor
+        · rintro ⟨⟨-, h⟩, -⟩; convert h using 2; omega
+        · intro h; exact ⟨⟨by omega, by convert h using 2; omega⟩, by omega⟩
+      simp only [sStep, hi0, ↓reduceIte]
+      unfold sLetter
+      split_ifs with hcell
+      · obtain ⟨p, hp⟩ := hcell
+        obtain ⟨L, hkL, hLu, hLc, hgap, -, hd⟩ := rowAt_step (u := k + c) hk (by omega)
+          (by rw [show k + c + 1 = k + 1 + c by ring]; exact hp)
+        rw [show k + c + 1 = k + 1 + c by ring] at hd
+        have hrs : rowsApart (gapW (code i)) = rowsApart (k + 1 + c - L) := by
+          rw [gapW_eq]
+          by_cases h2 : L = k + c
+          · have hc0 : IsCell w (k + c - 0) := by rw [show k + c - 0 = L by omega]; exact hLc
+            rw [ite_eq_left_of_eq_true _ _ (eq_true ((hpres' 0 (by omega) (by omega)).2 hc0))]
+            congr 1; omega
+          · have hn0 : Regions.Sweep.pres (sCode i) (2 - 0) ≠ true := fun h =>
+              hgap (k + c - 0) (by omega) (by omega) ((hpres' 0 (by omega) (by omega)).1 h)
+            rw [ite_eq_right_of_eq_false _ _ (eq_false hn0)]
+            by_cases h1 : L = k + c - 1 ∧ 1 ≤ c
+            · have hc1 : IsCell w (k + c - 1) := by rw [show k + c - 1 = L by omega]; exact hLc
+              rw [ite_eq_left_of_eq_true _ _ (eq_true ((hpres' 1 (by omega) h1.2).2 hc1))]
+              unfold rowsApart; split_ifs <;> omega
+            · rw [ite_eq_right_of_eq_false]
+              · unfold rowsApart; split_ifs <;> omega
+              · apply eq_false
+                intro h
+                by_cases hc1 : 1 ≤ c
+                · exact hgap (k + c - 1) (by omega) (by omega)
+                    ((hpres' 1 (by omega) hc1).1 h)
+                · have := hpres ⟨1, by omega⟩
+                  simp only at this
+                  rw [this, Regions.Sweep.mem_Fc, Regions.Sweep.slotVal] at h
+                  have := Regions.Sweep.nonneg_of_mem_cellSet h.1
+                  omega
+        have hr : 0 ≤ rowsApart (k + 1 + c - L) ∧ rowsApart (k + 1 + c - L) ≤ 1 := by
+          unfold rowsApart; split_ifs <;> omega
+        have hp3 := p.isLt
+        have hwc : w[k + 1 + c] = some p := by
+          rw [List.getElem?_eq_getElem hwl] at hp; exact Option.some.inj hp
+        rw [hwc]
+        simp only [hexLetter, hrs]
+        split_ifs with hh
+        · dsimp only
+          congr 2
+          ext
+          simp only
+          omega
+        · exfalso; apply hh; omega
+      · have hwc : w[k + 1 + c] = none := by
+          cases hx : w[k + 1 + c] with
+          | none => rfl
+          | some p => exact absurd ⟨p, by rw [List.getElem?_eq_getElem hwl, hx]⟩ hcell
+        rw [hwc]
+        rfl
+    · -- done or dead: only whether there is a cell matters
+      obtain ⟨hn, hs⟩ := sStep_of_not_win i hi0 (by simpa using hwin)
+      unfold sLetter
+      split_ifs with hcell
+      · obtain ⟨p, hp⟩ := hcell
+        have hwc : w[k + 1 + c] = some p := by
+          rw [List.getElem?_eq_getElem hwl] at hp; exact Option.some.inj hp
+        rw [hwc]; exact hs _ _
+      · have hwc : w[k + 1 + c] = none := by
+          cases hx : w[k + 1 + c] with
+          | none => rfl
+          | some p => exact absurd ⟨p, by rw [List.getElem?_eq_getElem hwl, hx]⟩ hcell
+        rw [hwc]; exact hn
 
-/-! ### Accepted words -/
+theorem evalFrom_start_none : ∀ l : List Letter, (∀ x ∈ l, x = none) → qDFA.evalFrom 0 l = 0
+  | [], _ => rfl
+  | x :: l, h => by
+    rw [DFA.evalFrom_cons, h x List.mem_cons_self]
+    exact (congrArg (qDFA.evalFrom · l) qstep_start_none).trans
+      (evalFrom_start_none l fun y hy => h y (List.mem_cons_of_mem _ hy))
 
-/-- A window accepts when its cells are all of one piece (checked on the thirty states). -/
-theorem acceptQ_win : ∀ i : Fin 30, isWin (code i) = true →
-    (acceptQ i = true ↔ ∀ k k' : Fin 3, pres (code i) k = true → pres (code i) k' = true →
-      sameS (code i) k k' = true) := by
-  decide
+theorem evalFrom_dead : ∀ l : List Letter, qDFA.evalFrom 29 l = 29
+  | [] => rfl
+  | x :: l => by
+    rw [DFA.evalFrom_cons]
+    exact (congrArg (qDFA.evalFrom · l) (qstep_dead x)).trans (evalFrom_dead l)
 
-theorem exists_pres_win : ∀ i : Fin 30, isWin (code i) = true → ∃ k, pres (code i) k = true := by
-  decide
+/-- The machine reads the letters before the first cell, then that cell. -/
+theorem eval_split {k : ℕ} (hmin : ∀ u < k, ¬IsCell w u) {p : Fin 3}
+    (hp : w[k]? = some (some p)) :
+    qDFA.eval w = qDFA.evalFrom (qstep 0 (some p)) (w.drop (k + 1)) := by
+  have hkl : k < w.length := IsCell.lt (w := w) ⟨p, hp⟩
+  have hw : w = w.take k ++ some p :: w.drop (k + 1) := by
+    conv_lhs => rw [← List.take_append_drop k w]
+    rw [List.drop_eq_getElem_cons hkl]
+    rw [List.getElem?_eq_getElem hkl] at hp
+    rw [Option.some.inj hp]
+  have hnone : ∀ x ∈ w.take k, x = none := by
+    intro x hx
+    obtain ⟨u, hu, rfl⟩ := List.getElem_of_mem hx
+    simp only [List.length_take] at hu
+    rw [List.getElem_take]
+    cases hx : w[u] with
+    | none => rfl
+    | some q => exact (hmin u (by omega) ⟨q, by rw [List.getElem?_eq_getElem (by omega), hx]⟩).elim
+  show qDFA.evalFrom 0 w = _
+  conv_lhs => rw [hw]
+  rw [DFA.evalFrom_of_append, evalFrom_start_none _ hnone, DFA.evalFrom_cons]
+  rfl
 
-theorem Fc_length : Fc w w.length = cellSet w := by
-  ext z
-  rw [mem_Fc]
-  constructor
-  · exact fun h => h.1
-  · intro h
-    refine ⟨h, ?_⟩
-    have := (mem_cellSet.1 h)
-    have := this.2.lt
-    omega
-
-theorem connected_of_conn {F : Finset ℤ} {β : ℤ → ℤ} {a0 : ℤ} (ha0 : a0 ∈ F)
-    (h : ∀ a ∈ F, Relation.ReflTransGen (SStep (hGraph β) (F : Set ℤ)) a0 a) :
-    ((hGraph β).induce (F : Set ℤ)).Connected :=
-  connected_of_rtg (Finset.mem_coe.2 ha0) fun y hy => h y hy
+/-! ### The machine accepts the regions -/
 
 /-- **The machine accepts exactly the words that describe a region**: a cell, all cells
 connected, the first cell with the letter of place `0`. -/
 theorem accepts_iff_good (w : List Letter) : qDFA.eval w ∈ qDFA.accept ↔ Good w := by
-  have hI := inv_take (w := w) w.length le_rfl
-  rw [List.take_length] at hI
   show acceptQ (qDFA.eval w) = true ↔ Good w
-  have hacc := acceptQ_win (qDFA.eval w)
-  have hpres := exists_pres_win (qDFA.eval w)
-  unfold acceptQ at hacc ⊢
-  generalize code (qDFA.eval w) = s at hI hacc hpres ⊢
-  rcases s with _ | (_ | _ | ⟨c₀, c₁, c₂⟩)
-  · simp only [Option.any_none, Bool.false_eq_true, false_iff]; exact hI
-  · simp only [Option.any_some, accepting, Bool.false_eq_true, false_iff]
+  by_cases hne : ∃ v, IsCell w v
+  · classical
+    set k := Nat.find hne
+    have hk : IsCell w k := Nat.find_spec hne
+    have hmin : ∀ u < k, ¬IsCell w u := fun u hu => Nat.find_min hne hu
+    obtain ⟨p, hp⟩ := hk
+    have hfirst : ∀ (v : ℕ) (q : Fin 3), w[v]? = some (some q) → (∀ u < v, ¬IsCell w u) →
+        v = k ∧ q = p := by
+      intro v q hq hv
+      have hkv : k ≤ v := by
+        by_contra hc; exact hmin v (by omega) ⟨q, hq⟩
+      have : v = k := by
+        by_contra hc; exact hv k (by omega) ⟨p, hp⟩
+      subst this
+      rw [hp] at hq
+      exact ⟨rfl, (Option.some.inj (Option.some.inj hq)).symm⟩
+    rw [eval_split hmin hp]
+    by_cases hp1 : p = 1
+    · subst hp1
+      have h0 : rowAt w k = 0 := rowAt_first hp hmin
+      rw [qstep_start_one]
+      have hlen : (w.drop (k + 1)).length = (sWord w k).length := by
+        rw [length_sWord, List.length_drop]
+      have hrun := evalQ_sWord ⟨1, hp⟩ hmin _ le_rfl
+      rw [List.take_length, ← hlen, List.take_length] at hrun
+      rw [← hrun]
+      have hi0 : Regions.Sweep.evalQ sStep 27 (sWord w k) ≠ 0 := by
+        cases hws : sWord w k using List.reverseRecOn with
+        | nil => decide
+        | append_singleton l x _ =>
+          rw [Regions.Sweep.evalQ, List.foldl_append]; exact sStep_ne_zero _ _
+      rw [accepting_iff _ hi0, Regions.Sweep.accepting_iff_connected spec_sStep kappaNear_hex
+        (okSound_hex _) (inv_start _) le_rfl, connected_sWord_iff ⟨1, hp⟩ hmin h0]
+      refine ⟨fun h => ⟨⟨k, natCast_mem_cellSet.2 ⟨1, hp⟩⟩, h, fun v q hq hv => ?_⟩,
+        fun h => h.2.1⟩
+      exact (hfirst v q hq hv).2
+    · rw [qstep_start_other p hp1, evalFrom_dead]
+      have h29 : acceptQ 29 = false := by decide
+      rw [h29]
+      simp only [Bool.false_eq_true, false_iff]
+      rintro ⟨-, -, hf⟩
+      exact hp1 (hf k p hp hmin)
+  · have hnone : ∀ x ∈ w, x = none := by
+      intro x hx
+      obtain ⟨u, hu, rfl⟩ := List.getElem_of_mem hx
+      cases hx : w[u] with
+      | none => rfl
+      | some q => exact (hne ⟨u, q, by rw [List.getElem?_eq_getElem hu, hx]⟩).elim
+    show acceptQ (qDFA.evalFrom 0 w) = true ↔ _
+    rw [evalFrom_start_none w hnone]
+    have h0 : acceptQ 0 = false := by decide
+    rw [h0]
+    simp only [Bool.false_eq_true, false_iff]
     rintro ⟨⟨z, hz⟩, -⟩
-    have h1 := hI z hz
-    have h2 := (mem_cellSet.1 hz).2.lt
-    omega
-  · simp only [Option.any_some, accepting, true_iff]
-    obtain ⟨⟨a0, ha0⟩, hall, -, hfirst⟩ := hI
-    rw [Fc_length] at ha0 hall
-    refine ⟨⟨a0, ha0⟩, connected_of_conn ha0 fun a ha => ?_, hfirst⟩
-    have := hall a0 ha0 a ha
-    unfold Conn at this; rwa [Fc_length] at this
-  · have hI' : InvWin w w.length (some (.win c₀ c₁ c₂)) := hI
-    obtain ⟨hI1, -, hI3, hI4, hI5⟩ := hI'
-    rw [hacc rfl]
-    obtain ⟨k0, hk0⟩ := hpres rfl
-    constructor
-    · intro hsame
-      have hk0F := (hI1 k0).1 hk0
-      refine ⟨⟨_, Fc_length (w := w) ▸ hk0F⟩, ?_, hI5⟩
-      rw [← Fc_length (w := w)]
-      refine connected_of_conn hk0F fun a ha => ?_
-      obtain ⟨k, hk, hak⟩ := hI4 a ha
-      exact ((hI3 k0 k hk0 hk).1 (hsame k0 k hk0 hk)).trans hak.symm
-    · rintro ⟨-, hconn, -⟩ k k' hk hk'
-      rw [hI3 k k' hk hk']
-      unfold Conn
-      rw [Fc_length]
-      exact rtg_of_connected hconn (Finset.mem_coe.2 (Fc_length (w := w) ▸ (hI1 k).1 hk))
-        (Finset.mem_coe.2 (Fc_length (w := w) ▸ (hI1 k').1 hk'))
+    exact hne ⟨_, (mem_cellSet.1 hz).2⟩
 
 end HexOneTwo

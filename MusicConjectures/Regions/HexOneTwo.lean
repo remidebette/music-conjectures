@@ -81,7 +81,7 @@ Tau Ceti has the Lucas numbers (`lucas` is defined here) or `DFA.evalFrom_append
 ## Words are regions
 
 `hexCount m` counts the regions up to translation: `HexOneTwoRegions.card_hexClass`, with
-`card_hexClass_formula` for `m ≥ 4` (3320 on 12 notes). The proof is in five files.
+`card_hexClass_formula` for `m ≥ 4` (3320 on 12 notes). The proof is in four files.
 - `HexWinding`: along a closed path of values with steps of at most 3, the rows climbed add up to
   `-1`, `0` or `1` (`csum_closed`, `csum_path`). This replaces the Jordan curve theorem in step 2
   of the note.
@@ -89,10 +89,9 @@ Tau Ceti has the Lucas numbers (`lucas` is defined here) or `DFA.evalFrom_append
   apart are where touching cells would be, or one turn of `(2, -1)` away. Also: a region whose
   lowest value is `0` has its values below `3 m` (`lt_three_mul`).
 - `HexOneTwoWords`: the cells and rows a word describes.
-- `HexOneTwoMachine`: the moves of the numbered machine, stated for the proof and checked by the
-  kernel.
 - `HexOneTwoTrack`: the machine accepts exactly the words whose cells are connected
-  (`accepts_iff_good`).
+  (`accepts_iff_good`). The numbered machine is a window machine of `SweepTrack`, on a window of
+  three values; the kernel checks its moves against the sweep's (`sStep_ok`).
 - `HexOneTwoRegions`: a region gives a word and the word gives it back; translates give the same
   word.
 -/

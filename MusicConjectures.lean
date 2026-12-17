@@ -9,9 +9,9 @@ public import MusicConjectures.Regions.FoldedSerre
 public import MusicConjectures.Regions.GridSwaps
 public import MusicConjectures.Regions.HexOneTwo
 public import MusicConjectures.Regions.HexOneTwoCells
-public import MusicConjectures.Regions.HexOneTwoMachine
 public import MusicConjectures.Regions.HexOneTwoRegions
 public import MusicConjectures.Regions.HexOneTwoTrack
+public import MusicConjectures.Regions.JoinStep
 public import MusicConjectures.Regions.HexOneTwoWords
 public import MusicConjectures.Regions.HexWinding
 public import MusicConjectures.Regions.LevelCheck
