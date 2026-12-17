@@ -113,7 +113,8 @@ steps marked *Lean* are proved in `PrimeSymmetricChords.lean`. The rest is on pa
   prime valency `p ≥ 3` is a normal cover of `K_{p,p}`, of `K_{p+1}`, of `K_{p+1,p+1}` minus a perfect
   matching, of a graph `G(2q, p)` on `2q` vertices with `q` prime and `p` dividing `q − 1`, of the graph
   of points and hyperplanes of a projective space whose hyperplanes have `p` points, or of the Petersen
-  graph (`p = 3`) or the Clebsch graph (`p = 5`).
+  graph (`p = 3`) or the folded 5-cube (`p = 5`; 16 vertices. The corollary calls it the Clebsch graph,
+  a name the same paper gives to its complement in section 2.2).
 - **[J]** W. Jin, "Two-arc-transitive bicirculants", [arXiv:2211.14520](https://arxiv.org/abs/2211.14520),
   Theorem 1.1: the list of those where symmetries carry any path of two edges to any other. For graphs
   with a dihedral group as ours, it extends S. F. Du, A. Malnič, D. Marušič, J. Combin. Theory Ser. B 98
@@ -141,9 +142,10 @@ valency `p`, and read off `n`, half the number of vertices:
 The others have another valency (the complement of points and hyperplanes has valency `q^m`, not a
 prime for `m ≥ 2`) or are not bipartite.
 
-**Step 2. Otherwise**, let `N` be the normal subgroup given by [DGJ], and `N' = N ∩ A⁺`. If `N` mixes the
-two sides, the quotient by `N'` is the bipartite double of the quotient by `N`, which must not be
-bipartite for `Γ` to be connected. So `Γ` is a normal cover, by `N'`, of one of: `K_{p,p}`; `K_{p+1,p+1}`
+**Step 2. Otherwise**, let `N` be the normal subgroup given by [DGJ], and `N' = N ∩ A⁺`. If `N ≤ A⁺`, the
+quotient by `N' = N` is bipartite. If not, the quotient by `N'` is the bipartite double of the quotient
+by `N`; it is connected, so the quotient by `N` is not bipartite, and it is `K_{p+1}` or the folded
+5-cube. So `Γ` is a normal cover, by `N'`, of one of: `K_{p,p}`; `K_{p+1,p+1}`
 minus a matching; `G(2q, p)`; points and hyperplanes; for `p = 5`, the 5-cube.
 
 **Step 3. `N'` is made of transpositions.** Let `b` be the number of vertices on a side of the quotient.
@@ -157,26 +159,42 @@ symmetries in `M` that fix a vertex permute its neighbours transitively. They ar
 keep `S` (*Lean*: `NormalizesTranspositions.carries`), and since `p` is prime one of them goes round all
 the notes (*Lean*: `IsAffineHomogeneous.isAffineOrbit`): this is the affine reason
 (*Lean*: `isAffineOrbit_of_normalizes`). Let `H = A⁺ / N'`, acting on the quotient. The symmetries that
-fix a vertex act on its neighbours as in `Γ`, so in this step not 2-transitively.
+fix a vertex act on its neighbours as in `Γ`, so in this step not 2-transitively. `H` is faithful on the
+quotient: a symmetry that keeps every orbit of `N'` and fixes a vertex fixes its neighbours, hence all.
 
-- **`K_{p,p}`.** `p²` divides the order of `H`, which lies in `S_p × S_p`. So a Sylow `p`-subgroup of `H`
+- **`K_{p,p}`.** The group fixing a vertex is transitive on the whole other side, so `p²` divides the
+  order of `H`, which lies in `S_p × S_p`. So a Sylow `p`-subgroup of `H`
   that contains `C / N'` is `C_p × C_p`, which is abelian. Take for `M` its preimage.
 - **`K_{p+1,p+1}` minus a matching.** `H` is faithful and 2-transitive on one side, with a cyclic regular
   subgroup, of degree `p + 1`, not a prime. By [JL] it contains `A_{p+1}` or `PGL(2, p)` (for
   `(r^d − 1)/(r − 1) = p + 1`, `r` divides `p`). Then fixing a point leaves a 2-transitive group on the
   `p` others: excluded.
-- **`G(2q, p)`.** `H` is faithful on a side, of prime degree `q`. Inside `AGL(1, q)`, the subgroup
-  `C / N'` of order `q` is normal: take `M = A⁺`. Otherwise, by [JL], the group fixing a point has on the
-  other side either orbits of 1 and `q − 1` vertices, but `p` is neither; or, for `PSL(2, 11)`, of 5 and 6,
-  and it is `A_5`, 2-transitive on the 5; or, for `PGL(d, r)`, the hyperplanes through a point and the
-  others, and it is 2-transitive on the first, while the number of the others is a power of `r`, not a
-  prime for `d ≥ 3`. All excluded.
-- **Points and hyperplanes.** Two points are in `λ` common hyperplanes with `λ < p`, so `λ` is prime to
-  `p`, and a group transitive on the incident pairs is then primitive on points (P. Dembowski, *Finite
-  Geometries*, Springer, 1968, 2.3.7). [JL] applies and the two cases are as for `G(2q, p)`.
+- **`G(2q, p)`.** `H` is faithful on a side, since two vertices of the same side have different
+  neighbours. The degree `q` is prime, so [JL] applies. Inside `AGL(1, q)`, the subgroup `C / N'` of
+  order `q` is normal: take `M = A⁺`. Otherwise `H` is 2-transitive on each side. Look at the group
+  fixing a vertex `v`, and at its orbits on the other side, one of which is the `p` neighbours:
+  - if `H` acts in the same way on both sides, the orbits have 1 and `q − 1` vertices, and `p` is
+    neither;
+  - if not, `H` has two different actions of degree `q`. Among the groups of [JL] these are `PSL(2, 11)`
+    on 11, where the orbits have 5 and 6 vertices and the action on the 5 is that of `A_5`, 2-transitive;
+    and `PGL(d, r) ≤ H ≤ PΓL(d, r)` with `d ≥ 3`, on points and on hyperplanes. There the orbits are the
+    hyperplanes through a point, on which the action is 2-transitive, and the `r^(d−1)` others, not a
+    prime number.
+
+  All are excluded.
+- **Points and hyperplanes.** Say the hyperplanes have `p = 1 + q + ... + q^(m−1)` points, so that
+  `b = 1 + q p`, and let `λ < p` be the number of hyperplanes through two points. `H` is primitive on the
+  points. For let `D` be a block of imprimitivity with `v` in `D`. The `p` hyperplanes through `v` are
+  carried to each other by symmetries fixing `v`, so each has the same number `x` of points in `D`, and
+  `λ (|D| − 1) = p (x − 1)`. So `p` divides `|D| − 1`. As `b − 1 = q p`, it also divides `b / |D| − 1`. If
+  neither is zero, `b ≥ (1 + p)²`, but `b = 1 + q p < (1 + p)²`. So [JL] applies, and the cases are as for
+  `G(2q, p)`: here `b − 1 = q p` is not `p`, and `b` is not 6, the degree where the symmetric group has
+  a second action.
 
 So outside Step 1 the chord always has the affine reason. ∎
 
-**What to check first.** The lists of [DGJ] and [J] as quoted; the reading of `n` in Step 1; and, in
-Step 4, that the groups of [JL] have no other action of the same degree than those named. The result
-agrees with the computations above, which do not use it.
+**What it rests on.** The lists of [DGJ], [J] and [JL], and the known fact that the groups of [JL] have
+no other 2-transitive action of the same degree than those named. The steps were reread against the
+definitions in both papers. Three facts were also checked by computer: the orders of the symmetries
+of the 5-cube, the orbits of `PSL(2, 11)`, and the inequalities for projective spaces. The result agrees
+with the computations above, which do not use it. A specialist has not read it.
