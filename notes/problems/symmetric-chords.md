@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Id | ours; not found on Left to Solve or in formal-conjectures (searched 2026-12-17) |
-| Lean | `MusicConjectures/Paths/SymmetricChords.lean` (`SymmetricChords.PrimeChordConjecture`) |
+| Lean | `MusicConjectures/Paths/SymmetricChords.lean` (`SymmetricChords.PrimeChordConjecture`), `MusicConjectures/Paths/SymmetricTetrads.lean` (four notes) |
 | Kind | open |
 | Tag | B: chords, and the triad graph of P, L, R |
-| State | proved for 3 notes; 5 notes should follow from a published classification; open from 7 |
+| State | proved for 3 notes; four notes (not prime) solved in full; 5 notes should follow from a published classification; open from 7 |
 
 ## The general problem
 
@@ -37,7 +37,46 @@ Example: `{0, 1, 4}` on 13 notes. The map `x ↦ 3x + 1` goes `0 → 1 → 4 →
 **Why a prime number.** With a composite number of notes there are more reasons. A chord may be a
 product: on 28 notes, the product of a symmetric chord of 3 notes on 7 and one of 2 notes on 4 has 6
 notes. Multiplying an exceptional chord by `{0, 1}` on `l` notes, `l` coprime to `n`, gives infinitely
-many exceptions. We have no statement to propose there.
+many exceptions. We have no statement to propose there, but for four notes the answer is complete.
+
+## Four notes: the complete answer
+
+**Theorem** (`isArcTransitive_tetrad_iff`, proved). Let `S` be a chord of four notes whose intervals
+generate all `n` notes. Its notes are interchangeable exactly when
+
+- the affine maps `x ↦ r x + t` that keep the chord carry any of its notes to any other, or
+- `n` is 7, 13 or 14 and `S` is an affine image of `{0, 1, 2, 4}`, `{0, 1, 3, 9}` or `{0, 1, 4, 6}`.
+
+**On 12 notes** the connected ones are the transpositions of three chords
+(`isArcTransitive_twelve_iff`):
+
+| Chord | On C | What it is |
+|---|---|---|
+| `{0, 3, 4, 7}` | C E♭ E G | a triad with both its thirds |
+| `{0, 2, 3, 5}` | C D E♭ F | the first four notes of the Dorian mode |
+| `{0, 1, 6, 7}` | C D♭ F♯ G | two semitones a tritone apart |
+
+The diminished seventh chord `{0, 3, 6, 9}` and the French sixth `{0, 2, 6, 8}` are not connected, and
+have the affine reason too (`isAffineHomogeneous_twelve_iff`). The major, dominant and minor seventh
+chords do not have interchangeable notes (`not_isArcTransitive_sevenths`).
+
+Example: `x ↦ 5x + 4` keeps `{0, 3, 4, 7}`. It exchanges 0 with 4 and 3 with 7.
+
+**Source.** I. Kovács, B. Kuzman, A. Malnič, "On non-normal arc-transitive 4-valent dihedrants", Acta
+Math. Sinica (Engl. Ser.) 26 (2010) 1485–1498,
+[doi:10.1007/s10114-010-8271-8](https://doi.org/10.1007/s10114-010-8271-8), Theorem 1.1, pp. 1486–1487.
+They list the graphs where the transpositions are not a normal subgroup of the symmetries: the family
+`{0, 1, n/2, n/2 + 1}` and five graphs, on 5, 7, 13, 14 and 15 notes. The family and the graphs on 5 and
+15 notes have the affine reason as well, which leaves three exceptions.
+
+**Our proof is another one.** Theirs goes through permutation groups, covers, the list of the
+arc-transitive circulants and some computer algebra. Ours reuses the 177 patterns of four-note chords
+(`Chords/TetradPatterns.lean`), made for the theorem of Koike and Kovács on chords with the same nerve:
+in 146 of them every symmetry is affine, 3 have a period and affine maps enough, in 23 the numbers of
+walks tell two notes apart, and the 5 left are the five graphs of the list.
+
+**Computed as well** (not needed for the proof): the statement agrees with a search for symmetries on
+every chord of four notes, for `n` from 4 to 60.
 
 ## What supports it
 

@@ -130,7 +130,7 @@ jobs:
               MusicConjectures.Paths.BackbiteStuck MusicConjectures.Paths.BackbiteTriads MusicConjectures.Paths.BackbiteNotes \
               MusicConjectures.Paths.FairTriads MusicConjectures.Regions.TwelveNotes \
               MusicConjectures.Chords.TetradTwelve MusicConjectures.Chords.TetradPatterns MusicConjectures.Chords.TetradNames \
-              MusicConjectures.Chords.TetradTwentyFour; do
+              MusicConjectures.Chords.TetradTwentyFour MusicConjectures.Paths.SymmetricTetrads; do
             echo "== $m"
             /usr/bin/time -f "$m: %e s, %M kB at most" lake build $m
           done
