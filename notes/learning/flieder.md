@@ -164,7 +164,25 @@ low. All the steps above still work on it.
 **Question.** On 24 notes, how many steps is this neutral third, and what is it half of?
 *Answer: 7, half of the fifth (14).*
 
+## Step 9. Chords whose notes are all alike
+
+**Idea.** Join every transposition of a chord to the notes it contains. In some chords no note plays a
+special part in this network: a symmetry carries any note to any other. The reason is nearly always a
+map "multiply by `r`, then transpose" that keeps the chord. This step goes beyond the two papers.
+
+**Play.** C E♭ E G (both thirds at once), then C D E♭ F, then C D♭ F♯ G, then the diminished seventh
+C E♭ F♯ A. Compare with C E G B, where the notes are not alike.
+
+**Read.** [`../problems/symmetric-chords.md`](../problems/symmetric-chords.md). Lean:
+`Paths/SymmetricTetrads.lean` (`isArcTransitive_tetrad_iff`, `isArcTransitive_twelve_iff`).
+
+**Try.** Number C as 0. Multiply the notes of C E♭ E G by 5, add 4, and keep the remainder by 12: you
+find the same four notes, with C and E exchanged, and E♭ and G exchanged.
+
+**Question.** Which map keeps C E♭ E G and exchanges C with G? *Answer: the mirror `x ↦ 7 − x`, which
+also exchanges E♭ and E.*
+
 ## After that
 
 [`../problems/orbit-covers.md`](../problems/orbit-covers.md) has every statement with its Lean name. [`../problems/symmetric-chords.md`](../problems/symmetric-chords.md) has an open
-question that grew out of step 3.
+question that grew out of step 3 and is settled for chords of three and four notes.
