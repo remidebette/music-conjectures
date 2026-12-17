@@ -21,6 +21,10 @@ inductive Quality
   | sus4 | sus2 | six | add9 | dom7sus4
   deriving DecidableEq, Repr
 
+/-- All the qualities, in the order of `Quality`. -/
+def allQualities : List Quality :=
+  [.maj, .min, .dom7, .min7, .maj7, .dim, .hdim, .dim7, .sus4, .sus2, .six, .add9, .dom7sus4]
+
 /-- The three families a rule looks at: major-like, minor-like, diminished. -/
 inductive Family
   | major | minor | dim | sus

@@ -128,17 +128,8 @@ section Dihedral
 
 open DihedralGroup
 
-/-- The triads as the dihedral group: the major triad on `a` is the rotation `r (-a)`, the minor
-triad on `a` the reflection `sr a`. -/
-def triadEquiv : ZMod n × Bool ≃ DihedralGroup n where
-  toFun x := match x with
-    | (a, false) => r (-a)
-    | (a, true) => sr a
-  invFun g := match g with
-    | r i => (-i, false)
-    | sr i => (i, true)
-  left_inv := by rintro ⟨a, _ | _⟩ <;> simp
-  right_inv := by rintro (i | i) <;> simp
+/-! The triads as the dihedral group are `FairClock.triadEquiv`: the major triad on `a` is the
+rotation `r (-a)`, the minor triad on `a` the reflection `sr a`. -/
 
 /-- The three reflections `sr (c i)`. -/
 def triadGens (c : Fin 3 → ZMod n) : Set (DihedralGroup n) :=

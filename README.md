@@ -91,10 +91,10 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 | Folder | What |
 |---|---|
-| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
+| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), what a key hears written once for every note clock and taken at the fifth of 7 on 12 notes (`ClockReading`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
 | `Grammar/` | grammars of chord progressions: trees, a chart parser, Chomsky normal form and CYK, weighted trees and the cheapest one (`Grammar*`), the greedy pile as a parser (`GreedyParse`, `Ambiguity`), why harmony is more than finite-state (`HarmonySyntax`, `SyntaxDCFL`), Rohrmeier's 2011 and 2020 grammars, HarmTrace, Steedman's blues |
-| `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`), and both on every note clock (`MetreByOrder`, `FormByOrder`, `FormByOrder/*`) |
-| `Chords/` | sets of notes and their symmetries: the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
+| `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`, written once in `FormReading`), and both on every note clock (`MetreByOrder`, `FormByOrder`, `FormByOrder/*`) |
+| `Chords/` | sets of notes and their symmetries: the notes every encoding of a chord sounds, and the proof that the encodings agree (`ChordNotes`), the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
 | `Microtonal/` | 24 notes: the half Tonnetz, the neutral third, from major to minor through the neutral scale |
 | `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`, `Data/VoiceToursData`), voices in turn (`VoiceTurns`) |
 | `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`, `Data/*`, `TwelveHex/*`), steps 1 and 2 and tribonacci numbers, and on hexagonal pads a machine, a count along closed paths in place of the Jordan curve theorem and the count of regions (`HexOneTwo*`, `HexWinding`), the Tonnetz's steps 4 and 3 read along the values by a window machine, with the 747 regions of square pads again (`Sweep*`) |
@@ -158,6 +158,7 @@ Lean (via [elan](https://github.com/leanprover/elan)) and [uv](https://docs.astr
 ```
 lake exe cache get    # compiled Mathlib, PaperLib and their dependencies, several GB: once
 lake build            # the library, without the 3487 count: about 7 min after the cache
+lake build TwelveNotes  # the 747 count by levels, a cross-check of the sweep: about 5 min
 lake build TwelveHex  # the 3487 count: about 20 min more, up to 18 GB of memory
 lake build BackbiteHex  # backbites on hexagonal pads: about 4 min, up to 21 GB of memory
 uv run scripts/lts_scan.py
@@ -178,5 +179,6 @@ formal-conjectures keep their own header.
 `.github/workflows/lean.yml` runs when Lean files or the pins change: it fetches the caches of Mathlib and PaperLib,
 builds the default target (Lake rebuilds only what a change touches, the build being cached),
 compiles the drafts, and checks with `scripts/CheckAxioms.lean` that the library uses only
-`propext`, `Classical.choice` and `Quot.sound`. `TwelveHex` (about 18 GB of memory) and
-`BackbiteHex` (about 21 GB) are built by hand. `.github/workflows/scripts.yml` checks that the scripts compile when they change.
+`propext`, `Classical.choice` and `Quot.sound`. `TwelveHex` (about 18 GB of memory),
+`BackbiteHex` (about 21 GB) and `TwelveNotes` (the 747 count by levels, about 5 min; the default
+target proves it by the sweep, `SweepSquare`) are built by hand. `.github/workflows/scripts.yml` checks that the scripts compile when they change.

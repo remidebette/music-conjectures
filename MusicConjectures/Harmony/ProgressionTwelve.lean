@@ -33,10 +33,6 @@ theorem depRel_twelve : depRel (7 : ZMod 12) = Progression.depRel := rfl
 
 /-- **On 12 notes the piles are those of `Progression.lean`.** -/
 theorem pileOf_twelve (pop : Bool) (k : Progression.Key) (prog : List Progression.Chord) :
-    pileOf (7 : ZMod 12) pop k prog = Progression.pileOf pop k prog := by
-  have hw : waits (7 : ZMod 12) pop k = Progression.waits pop k := by
-    funext y x
-    simp [waits, dep, Progression.waits, Progression.dep, depRel_twelve]
-  rw [Progression.pileOf_eq, pileOf, hw]
+    pileOf (7 : ZMod 12) pop k prog = Progression.pileOf pop k prog := rfl
 
 end ProgressionClock
