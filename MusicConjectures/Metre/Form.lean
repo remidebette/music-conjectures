@@ -1,7 +1,7 @@
 module
 
 public import MusicConjectures.Harmony.Modulation
-public import MusicConjectures.Metre.Metre
+public import MusicConjectures.Metre.FormReading
 
 /-!
 # Song form: loop sections and goal-directed phrases, and the home heard through the metre
@@ -61,19 +61,15 @@ inductive Section
   | phrase (k : Key) (chords : List (Chord × ℕ))
 
 /-- The home score with the metre: `homeScoreCore` on the chords, plus, for each tonic chord, 2 per
-bar of `b` beats that it lasts, and 2 more if it starts the cycle. -/
+bar of `b` beats that it lasts, and 2 more if it starts the cycle
+(`ProgressionClock.timedHomeScore`). -/
 def timedHomeScore (b : ℕ) (k : Key) (l : List (Chord × ℕ)) : ℤ :=
-  homeScoreCore k (l.map Prod.fst) +
-    (l.map fun p => if p.1 = k.tonicChord then ((2 * p.2 / b : ℕ) : ℤ) else 0).sum +
-    (match l.head? with | some p => if p.1 = k.tonicChord then 2 else 0 | none => 0)
+  ProgressionClock.timedHomeScore (7 : ZMod 12) b k l
 
 /-- The key a timed loop points to. -/
 def timedHome (b : ℕ) (l : List (Chord × ℕ)) : Option Key :=
-  allKeys.foldl (fun best k => match best with
-    | none => some k
-    | some bk => if timedHomeScore b bk l < timedHomeScore b k l then some k else some bk) none
+  ProgressionClock.timedHome (7 : ZMod 12) b l
 
-/-- The subtonic shuttle C | B♭ in 4/4. -/
 theorem timedHome_subtonicShuttle :
     homeScore cMixolydian [C, Bb] < homeScore ⟨5, .major⟩ [C, Bb] ∧
       timedHome 4 [(C, 4), (Bb, 4)] = some cMixolydian := by
@@ -90,18 +86,11 @@ theorem timedHome_twoFiveOne :
 
 /-! ## The metre-weighted home -/
 
-/-- A chord stands for the tonic of `k` when it has its root and its family (Cmaj7 and C6 stand
-for C). -/
-def Key.isTonicLike (k : Key) (c : Chord) : Bool :=
-  c.root = k.tonic && c.q.family = k.mode.tonicFamily
-
 /-- The **metric mass** of the tonic of `k` in a loop with durations: the sum, over the beats on
-which a tonic-like chord sounds, of their metrical weight in a pulse cycle of `2 ^ n` beats
-(`Metre.weight`). It rewards both how long the tonic lasts and where it sounds: a chord held over
-the start of the cycle weighs most. -/
-def metricMass (n : ℕ) (k : Key) (l : List (Chord × ℕ)) : ℕ :=
-  ((l.zip (Metre.onsets 0 (l.map Prod.snd))).filter (fun p => k.isTonicLike p.1.1)).map
-    (fun p => ((List.range p.1.2).map fun j => Metre.weight n (p.2 + j)).sum) |>.sum
+which a tonic-like chord sounds (`Key.isTonicLike`: its root and its family, so Cmaj7 and C6 stand
+for C), of their metrical weight in a pulse cycle of `2 ^ n` beats (`Metre.weight`;
+`ProgressionClock.metricMass`). -/
+def metricMass (n : ℕ) (k : Key) (l : List (Chord × ℕ)) : ℕ := ProgressionClock.metricMass n k l
 
 /-- The home with the metre: first the metric mass of the tonic, then `homeScoreCore` to choose
 among keys with the same tonic (the mode). On the McGill Billboard labels (Hearsight's study of
@@ -109,13 +98,11 @@ among keys with the same tonic (the mode). On the McGill Billboard labels (Hears
 against 71–74 % for the time a chord lasts alone; inside the ordered test after "opens the
 section" both give 83–84 %. -/
 def metreHomeScore (n : ℕ) (k : Key) (l : List (Chord × ℕ)) : ℤ :=
-  (metricMass n k l : ℤ) * 1000 + homeScoreCore k (l.map Prod.fst)
+  ProgressionClock.metreHomeScore (7 : ZMod 12) n k l
 
 /-- The key the metre-weighted score picks. -/
 def metreHome (n : ℕ) (l : List (Chord × ℕ)) : Option Key :=
-  allKeys.foldl (fun best k => match best with
-    | none => some k
-    | some bk => if metreHomeScore n bk l < metreHomeScore n k l then some k else some bk) none
+  ProgressionClock.metreHome (7 : ZMod 12) n l
 
 /-- With the metre: the subtonic shuttle and the double plagal are heard in C Mixolydian, the
 ii–V–I loop in C major, the doo-wop loop in C, the singer/songwriter loop vi–IV–I–V in A minor
@@ -139,32 +126,18 @@ theorem metreHome_misses :
 
 /-! ## Phrase endings and the period -/
 
-/-- How a phrase ends. -/
-inductive Cadence | authentic | half | plagal | deceptive | other
-  deriving DecidableEq, Repr
-
-/-- The ending of a phrase in key `k`, from its last two chords: the tonic reached from a major
-chord on the dominant (authentic), the tonic reached from IV (plagal), the submediant (vi in
-major, ♭VI in minor) reached from the dominant (deceptive), or a stop on the dominant (half). -/
-def cadenceOf (k : Key) (l : List Chord) : Cadence :=
-  match l.reverse with
-  | x :: y :: _ =>
-    if k.isTonicLike x ∧ y.root - k.tonic = 7 ∧ y.q.family = .major then .authentic
-    else if k.isTonicLike x ∧ y.root - k.tonic = 5 then .plagal
-    else if y.root - k.tonic = 7 ∧ y.q.family = .major ∧
-        (x.root - k.tonic = 9 ∨ x.root - k.tonic = 8) then .deceptive
-    else if x.root - k.tonic = 7 ∧ x.q.family = .major then .half
-    else .other
-  | [x] => if x.root - k.tonic = 7 ∧ x.q.family = .major then .half else .other
-  | [] => .other
+/-- The ending of a phrase in key `k`, from its last two chords (`Cadence`): the tonic reached
+from a major chord on the dominant (authentic), the tonic reached from IV (plagal), the
+submediant (vi in major, ♭VI in minor) reached from the dominant (deceptive), or a stop on the
+dominant (half) (`ProgressionClock.cadenceOf`). -/
+def cadenceOf (k : Key) (l : List Chord) : Cadence := ProgressionClock.cadenceOf (7 : ZMod 12) k l
 
 /-- A **period**: an antecedent phrase ending with a half cadence, then a consequent ending with
 an authentic cadence that closes the pile. It is **parallel** when both start alike. -/
-def IsPeriod (k : Key) (a c : List Chord) : Prop :=
-  cadenceOf k a = .half ∧ cadenceOf k c = .authentic ∧ Closes false k c
+def IsPeriod (k : Key) (a c : List Chord) : Prop := ProgressionClock.IsPeriod (7 : ZMod 12) k a c
 
 instance (k : Key) (a c : List Chord) : Decidable (IsPeriod k a c) :=
-  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+  inferInstanceAs (Decidable (ProgressionClock.IsPeriod _ _ _ _))
 
 /-- The four endings, and what the pile makes of them: the authentic and the plagal cadence
 close; the half cadence and the deceptive cadence leave the dominant waiting. -/

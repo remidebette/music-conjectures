@@ -34,6 +34,13 @@ name = "KnownResults"
 [[lean_lib]]
 name = "KnownResultsPaperLib"
 
+# The count of 747 regions on square pads, first proof (by levels, about 5 min of kernel time):
+# kept as an independent check of `SweepSquare.count_twelve`, which proves the same statement in
+# about 30 s, so out of the default target. Build it with `lake build TwelveNotes`.
+[[lean_lib]]
+name = "TwelveNotes"
+roots = ["MusicConjectures.Regions.TwelveNotes"]
+
 # The count of 3487 regions on hexagonal pads: kernel checks of about 20 minutes and up to
 # 18 GB per module, so out of the default target. Build it with `lake build TwelveHex`.
 [[lean_lib]]

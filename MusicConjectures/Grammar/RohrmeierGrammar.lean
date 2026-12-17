@@ -199,9 +199,7 @@ def subs : Sym n → List (Sym n)
       Sym.deg 4 ⟨k.tonic + iv g (-3), false⟩] else [])
   | .chrom _ _ => []
 
-/-- All the qualities. -/
-def allQualities : List Quality :=
-  [.maj, .min, .dom7, .min7, .maj7, .dim, .hdim, .dim7, .sus4, .sus2, .six, .add9, .dom7sus4]
+export Progression (allQualities)
 
 /-- The symbols of the grammar's strings: chords on the surface, `Sym` inside. -/
 abbrev GSym (n : ℕ) := Symbol (Chord n) (Sym n)

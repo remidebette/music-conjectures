@@ -10,6 +10,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Sym.Sym2
@@ -732,5 +733,33 @@ example : ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod 12 × B
         ∀ e ∈ (triad ![0, 4, 9]).edgeSet,
           (Finset.univ.filter fun i => e ∈ (P i).edges).card = k :=
   fair_triad (by decide) ⟨1, 1, by decide⟩
+
+/-! ### The triads as the dihedral group -/
+
+section Dihedral
+
+open DihedralGroup
+
+omit [NeZero n] in
+/-- The triads as the dihedral group: the major triad on `a` is the rotation `r (-a)`, the minor
+triad on `a` the reflection `sr a`. `TriadCycles` reads the triad graphs as Cayley graphs through
+it; `FairDihedral.triadEquiv` is it after negating the root. -/
+def triadEquiv : ZMod n × Bool ≃ DihedralGroup n where
+  toFun x := match x with
+    | (a, false) => r (-a)
+    | (a, true) => sr a
+  invFun g := match g with
+    | r i => (-i, false)
+    | sr i => (i, true)
+  left_inv := by rintro ⟨a, _ | _⟩ <;> simp
+  right_inv := by rintro (i | i) <;> simp
+
+omit [NeZero n] in
+@[simp] theorem triadEquiv_major (a : ZMod n) : triadEquiv (a, false) = r (-a) := rfl
+
+omit [NeZero n] in
+@[simp] theorem triadEquiv_minor (a : ZMod n) : triadEquiv (a, true) = sr a := rfl
+
+end Dihedral
 
 end FairClock

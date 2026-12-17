@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Harmony.ProgressionClock
+public import MusicConjectures.Harmony.ClockReading
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Data.List.Rotate
 public import Mathlib.Algebra.Group.Basic
@@ -87,66 +87,41 @@ the fifth of 7 half steps. -/
 def depRel (pop : Bool) (m : Mode) (d ry rx : ZMod 12) (qy qx : Quality) : Option Rule :=
   ProgressionClock.depRel (7 : ZMod 12) pop m d ry rx qy qx
 
-/-- `dep pop k y x`: the rule, if any, by which `y` waits for the later chord `x` in key `k`. -/
-def dep (pop : Bool) (k : Key) (y x : Chord) : Option Rule :=
-  depRel pop k.mode (y.root - x.root) (y.root - k.tonic) (x.root - k.tonic) y.q x.q
+/-- `dep pop k y x`: the rule, if any, by which `y` waits for the later chord `x` in key `k`
+(`ProgressionClock.dep` with the fifth of 7 half steps). -/
+def dep (pop : Bool) (k : Key) (y x : Chord) : Option Rule := ProgressionClock.dep (7 : ZMod 12) pop k y x
 
 /-- **The rules commute with transposition.** -/
 theorem dep_transpose (pop : Bool) (k : Key) (t : ZMod 12) (y x : Chord) :
-    dep pop (k.transpose t) (y.transpose t) (x.transpose t) = dep pop k y x := by
-  simp [dep, ProgressionClock.Key.transpose, ProgressionClock.Chord.transpose, add_sub_add_right_eq_sub]
+    dep pop (k.transpose t) (y.transpose t) (x.transpose t) = dep pop k y x :=
+  ProgressionClock.dep_transpose _ pop k t y x
 
 /-! ## The pile -/
 
-/-- Settle the top of the pile (head of the list) by `x`, as long as the top may wait for `x`. -/
-def settle (pop : Bool) (k : Key) (x : Chord) : List Chord → List Chord
-  | [] => []
-  | s :: st => if (dep pop k s x).isSome then settle pop k x st else s :: st
+/-- The relation of waiting of the pile: `y` may wait for `x` by some rule. -/
+def waits (pop : Bool) (k : Key) (y x : Chord) : Bool := (dep pop k y x).isSome
 
-/-- One chord read: settle what it can, then wait on top. -/
-def step (pop : Bool) (k : Key) (st : List Chord) (x : Chord) : List Chord :=
-  x :: settle pop k x st
-
-/-- The pile after reading a whole progression, top first. -/
+/-- The pile after reading a whole progression, top first: each chord settles the top of the pile
+as long as the top may wait for it, then waits on top (`Pile.pileOf`). -/
 def pileOf (pop : Bool) (k : Key) (prog : List Chord) : List Chord :=
-  prog.foldl (step pop k) []
+  ProgressionClock.pileOf (7 : ZMod 12) pop k prog
 
 /-- The chords left waiting at the end, the tonic chord left out. -/
 def leftOpen (pop : Bool) (k : Key) (prog : List Chord) : List Chord :=
-  (pileOf pop k prog).filter (· ≠ k.tonicChord)
+  ProgressionClock.leftOpen (7 : ZMod 12) pop k prog
 
 /-- A progression closes when only the tonic chord is left. -/
 def Closes (pop : Bool) (k : Key) (prog : List Chord) : Prop :=
-  pileOf pop k prog = [k.tonicChord]
+  ProgressionClock.Closes (7 : ZMod 12) pop k prog
 
 instance (pop : Bool) (k : Key) (prog : List Chord) : Decidable (Closes pop k prog) :=
-  inferInstanceAs (Decidable (_ = _))
-
-theorem settle_transpose (pop : Bool) (k : Key) (t : ZMod 12) (x : Chord) (st : List Chord) :
-    settle pop (k.transpose t) (x.transpose t) (st.map (ProgressionClock.Chord.transpose t)) =
-      (settle pop k x st).map (ProgressionClock.Chord.transpose t) := by
-  induction st with
-  | nil => rfl
-  | cons s st ih =>
-    simp only [List.map_cons, settle, dep_transpose]
-    split <;> simp [ih]
-
-theorem foldl_step_transpose (pop : Bool) (k : Key) (t : ZMod 12) (prog st : List Chord) :
-    (prog.map (ProgressionClock.Chord.transpose t)).foldl (step pop (k.transpose t))
-        (st.map (ProgressionClock.Chord.transpose t)) =
-      (prog.foldl (step pop k) st).map (ProgressionClock.Chord.transpose t) := by
-  induction prog generalizing st with
-  | nil => rfl
-  | cons x prog ih =>
-    simp only [List.map_cons, List.foldl_cons]
-    rw [← ih]
-    simp [step, settle_transpose]
+  inferInstanceAs (Decidable (ProgressionClock.Closes _ _ _ _))
 
 /-- **The pile commutes with transposition**: a progression and its pile move together. -/
 theorem pileOf_transpose (pop : Bool) (k : Key) (t : ZMod 12) (prog : List Chord) :
     pileOf pop (k.transpose t) (prog.map (ProgressionClock.Chord.transpose t)) =
-      (pileOf pop k prog).map (ProgressionClock.Chord.transpose t) := by
-  exact foldl_step_transpose pop k t prog []
+      (pileOf pop k prog).map (ProgressionClock.Chord.transpose t) :=
+  ProgressionClock.pileOf_transpose _ pop k t prog
 
 /-! ## The grammar the pile is meant to parse -/
 
@@ -170,7 +145,7 @@ def GreedyComplete (pop : Bool) (k : Key) : Prop :=
 /-! ## Loops -/
 
 /-- The pairs of consecutive chords of a loop, the last one leading back to the first. -/
-def cyclicPairs (l : List Chord) : List (Chord × Chord) := l.zip (l.rotate 1)
+abbrev cyclicPairs (l : List Chord) : List (Chord × Chord) := ProgressionClock.cyclicPairs l
 
 /-- How many steps of a loop settle the chord before them (repeated chords left out). -/
 def resolutions (pop : Bool) (k : Key) (l : List Chord) : ℕ :=
@@ -180,40 +155,14 @@ def resolutions (pop : Bool) (k : Key) (l : List Chord) : ℕ :=
 def ResolutionsRotationInvariant : Prop :=
   ∀ pop k (l : List Chord) n, resolutions pop k (l.rotate n) = resolutions pop k l
 
-/-- The rules that make a strong cadence into the tonic: a dominant, a leading-tone chord or a
-tritone substitute. The pop approaches (plagal, ♭VII → I, …) and ii → V count as ordinary steps:
-weighing them as cadences let a ii–V–I loop in C score higher in D Dorian (Cmaj7 → Dm9 read as
-♭VII → i) or G Mixolydian (Dm → G read as a cadence). -/
-def Rule.isCadential : Rule → Bool
-  | .appliedDominant | .leadingTone | .tritoneSub => true
-  | _ => false
-
-/-- The part of the home score that ignores where the loop starts and ends, doubled to stay in
-integers: a strong cadence into the tonic chord 6, any other settling step 2 (the step from the
-last chord back to the first is one of the cyclic pairs); each chord in the scale 1, out of it
-−2; each tonic chord 1; and −1 for a mode other than major or minor, which the chords alone
-rarely establish. -/
-def homeScoreCore (k : Key) (l : List Chord) : ℤ :=
-  ((cyclicPairs l).map fun p =>
-      match dep true k p.1 p.2 with
-      | some r => if p.1 = p.2 then 0
-          else if p.2.root = k.tonic ∧ p.2.q.family = k.mode.tonicFamily ∧ r.isCadential then 6
-          else 2
-      | none => (0 : ℤ)).sum +
-    (l.map fun c =>
-      (if inScale k.mode (c.root - k.tonic) c.q then 1 else -2) +
-        (if c = k.tonicChord then 1 else (0 : ℤ))).sum +
-    (if k.mode = .major ∨ k.mode = .minor then 0 else -1)
+/-- The part of the home score that ignores where the loop starts and ends
+(`ProgressionClock.homeScoreCore`; strong cadences are `Rule.isCadential`). -/
+def homeScoreCore (k : Key) (l : List Chord) : ℤ := ProgressionClock.homeScoreCore (7 : ZMod 12) k l
 
 /-- The heuristic of the page for how much a loop, given as chords only, points to the tonic of
-`k` as home: `homeScoreCore`, plus 2 when the last chord is not the tonic and may wait for it
-(a loop written out usually ends where it turns back home). `Form.lean` replaces that last term
-by the metre when the durations are known. -/
-def homeScore (k : Key) (l : List Chord) : ℤ :=
-  homeScoreCore k l +
-    (match l.getLast? with
-      | some c => if c ≠ k.tonicChord ∧ (dep true k c k.tonicChord).isSome then 2 else 0
-      | none => 0)
+`k` as home (`ProgressionClock.homeScore`). `Form.lean` replaces its last term by the metre when
+the durations are known. -/
+def homeScore (k : Key) (l : List Chord) : ℤ := ProgressionClock.homeScore (7 : ZMod 12) k l
 
 /-! ## Examples in C (checked by evaluation) -/
 

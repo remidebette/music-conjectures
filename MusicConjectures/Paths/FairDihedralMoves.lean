@@ -23,16 +23,18 @@ open DihedralGroup Finset
 
 variable {n : ℕ} [NeZero n]
 
-/-- Major triad on `a` to the rotation `r a`, minor triad on `b` to the reflection `sr (−b)`. -/
-def triadEquiv : ZMod n × Bool ≃ DihedralGroup n where
-  toFun
-    | (a, false) => r a
-    | (b, true) => sr (-b)
-  invFun
-    | r a => (a, false)
-    | sr b => (-b, true)
-  left_inv := by rintro ⟨a, _ | _⟩ <;> simp
-  right_inv := by rintro (a | b) <;> simp
+/-- Major triad on `a` to the rotation `r a`, minor triad on `b` to the reflection `sr (−b)`:
+`FairClock.triadEquiv` after negating the root. -/
+def triadEquiv : ZMod n × Bool ≃ DihedralGroup n :=
+  (Equiv.prodCongr (Equiv.neg (ZMod n)) (Equiv.refl Bool)).trans FairClock.triadEquiv
+
+omit [NeZero n] in
+@[simp] theorem triadEquiv_major (a : ZMod n) : triadEquiv (a, false) = r a := by
+  simp [triadEquiv]
+
+omit [NeZero n] in
+@[simp] theorem triadEquiv_minor (b : ZMod n) : triadEquiv (b, true) = sr (-b) := by
+  simp [triadEquiv]
 
 /-- The reflections of a set of moves. -/
 def moveRefl (S : Finset (ZMod n)) : Finset (DihedralGroup n) := S.image fun x => sr (-x)
@@ -63,7 +65,7 @@ def movesIso (S : Finset (ZMod n)) :
   map_rel_iff' := by
     rintro ⟨a, _ | _⟩ ⟨b, _ | _⟩ <;>
       simp only [adj_moveRefl, FairMoves.graph, SimpleGraph.fromRel_adj, FairMoves.rel,
-        triadEquiv, Equiv.coe_fn_mk, inv_r, inv_sr, r_mul_r, r_mul_sr, sr_mul_r, sr_mul_sr,
+        triadEquiv_major, triadEquiv_minor, inv_r, inv_sr, r_mul_r, r_mul_sr, sr_mul_r, sr_mul_sr,
         mem_moveRefl, ne_eq, Prod.mk.injEq, reduceCtorEq, and_false, false_and, or_false,
         false_or, and_true, true_and, not_false_eq_true, Bool.false_eq_true, sr.injEq,
         exists_false]

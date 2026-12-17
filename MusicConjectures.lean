@@ -41,7 +41,6 @@ public import MusicConjectures.Regions.SweepCount
 public import MusicConjectures.Regions.SweepStep
 public import MusicConjectures.Regions.SweepRegions
 public import MusicConjectures.Regions.SweepSquare
-public import MusicConjectures.Regions.TwelveNotes
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
 public import MusicConjectures.Paths.Cayley
@@ -117,6 +116,7 @@ public import MusicConjectures.Microtonal.NeutralDeformation
 public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.ChordTypeNecklace
 public import MusicConjectures.Chords.CoverCategory
+public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration
 public import MusicConjectures.Chords.NerveBetti
 public import MusicConjectures.Chords.TriadEquallySpaced
@@ -142,6 +142,7 @@ public import MusicConjectures.Chords.TetradTwentyFour
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
 public import MusicConjectures.Harmony.ProgressionClock
+public import MusicConjectures.Harmony.ClockReading
 public import MusicConjectures.Harmony.ProgressionTwelve
 public import MusicConjectures.Grammar.RohrmeierGrammar
 public import MusicConjectures.Grammar.Rohrmeier2011
@@ -168,6 +169,7 @@ public import MusicConjectures.Grammar.HarmTraceWeight
 public import MusicConjectures.Grammar.GrammarSkip
 public import MusicConjectures.Harmony.HarmonyClock
 public import MusicConjectures.Metre.FormClock
+public import MusicConjectures.Metre.FormReading
 public import MusicConjectures.Harmony.EndingsByOrder
 public import MusicConjectures.Harmony.LerdahlClock
 public import MusicConjectures.Grammar.GreedyParse
@@ -196,8 +198,9 @@ spec (`MusicSpec`) already follows: a note clock of `n` notes is `ZMod n`, trans
 make `DihedralGroup n`. A definition taken from `MusicSpec` keeps its name, and its docstring says
 which file it comes from, so the two can be compared by hand.
 
-One module per problem or family of problems, imported here. Two exceptions have their own
-targets: the count of 3487 regions on hexagonal pads (`TwelveHex`,
+One module per problem or family of problems, imported here. Three exceptions have their own
+targets: the first proof of the 747 regions on square pads (`TwelveNotes`, `lake build
+TwelveNotes`: about 5 minutes of kernel time, a cross-check of `SweepSquare.count_twelve`), the count of 3487 regions on hexagonal pads (`TwelveHex`,
 `lake build TwelveHex`: its kernel checks take about 20 minutes and up to 18 GB), and backbites
 on the hexagonal pads (`BackbiteHex`, `lake build BackbiteHex`: about 4 minutes
 and 21 GB with its three check modules side by side).

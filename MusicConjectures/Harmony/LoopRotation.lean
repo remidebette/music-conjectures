@@ -35,7 +35,7 @@ theorem zip_rotate {α β : Type*} (l : List α) (l' : List β) (h : l.length = 
 
 theorem cyclicPairs_rotate (l : List Chord) (n : ℕ) :
     cyclicPairs (l.rotate n) = (cyclicPairs l).rotate n := by
-  unfold cyclicPairs
+  unfold cyclicPairs ProgressionClock.cyclicPairs
   rw [List.rotate_rotate, Nat.add_comm, ← List.rotate_rotate, zip_rotate _ _ (by simp)]
 
 /-- **The resolutions of a loop do not depend on where it starts.** -/

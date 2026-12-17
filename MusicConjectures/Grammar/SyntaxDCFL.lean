@@ -38,37 +38,21 @@ The automata are PaperLib's (see `Pile.lean`).
 
 namespace Progression
 
-instance : Fintype Chord :=
-  Fintype.ofEquiv (ZMod 12 × Quality)
-    ⟨fun p => ⟨p.1, p.2⟩, fun c => (c.root, c.q), fun _ => rfl, fun _ => rfl⟩
-
 variable (pop : Bool) (k : Key)
 
-/-- The relation of waiting of the pile: `y` may wait for `x` by some rule. -/
-def waits (y x : Chord) : Bool := (dep pop k y x).isSome
-
-theorem settle_eq (x : Chord) (st : List Chord) :
-    settle pop k x st = Pile.settle (waits pop k) x st := by
-  induction st with
-  | nil => rfl
-  | cons s st ih =>
-    by_cases h : (dep pop k s x).isSome <;> simp [settle, Pile.settle, waits, ih, h]
-
-/-- The pile of `Progression.lean` is the pile of `Pile.lean` for the relation `dep`. -/
+/-- The pile of `Progression.lean` is the pile of `Pile.lean` for the relation `dep`: by
+definition, since `Progression.pileOf` is `ProgressionClock.pileOf`. -/
 theorem pileOf_eq (prog : List Chord) : pileOf pop k prog = Pile.pileOf (waits pop k) prog := by
-  have : step pop k = Pile.step (waits pop k) := by
-    funext st x; simp only [step, Pile.step, settle_eq]
-  simp only [pileOf, Pile.pileOf, this]
+  rfl
 
 theorem closes_eq : {prog : List Chord | Closes pop k prog} =
-    {prog | Pile.pileOf (waits pop k) prog = [k.tonicChord]} := by
-  ext prog; simp only [Closes, pileOf_eq, Set.mem_ofPred_eq]
+    {prog | Pile.pileOf (waits pop k) prog = [k.tonicChord]} := rfl
 
 /-- **Closing progressions form a deterministic context-free language**, in every key, with or
 without the pop rules. -/
 theorem closes_isDeterministicContextFree :
-    Language.IsDeterministicContextFree ({prog : List Chord | Closes pop k prog} : Language Chord) := by
-  rw [closes_eq]; exact Pile.closes_isDeterministicContextFree _ _
+    Language.IsDeterministicContextFree ({prog : List Chord | Closes pop k prog} : Language Chord) :=
+  ProgressionClock.closes_isDeterministicContextFree _ pop k
 
 /-- Hence context-free. -/
 theorem closes_isContextFree :

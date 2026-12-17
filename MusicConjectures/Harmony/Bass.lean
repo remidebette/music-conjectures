@@ -42,35 +42,23 @@ abbrev SlashChord := ProgressionClock.SlashChord 12
 /-- Which chord note is in the bass: 0 root, 1 third, 2 fifth, 3 seventh; `none` if the bass is
 not a chord note (a pedal). -/
 def SlashChord.inversion (s : SlashChord) : Option ℕ :=
-  (s.chord.q.intervals.map (s.chord.root + ·)).idxOf? s.bass
+  ProgressionClock.SlashChord.inversion (7 : ZMod 12) s
 
 /-- `s` is a cadential six-four before `x`: a major triad in second inversion whose bass is the
 root of the major (dominant) chord `x`, a fifth above the triad's root. -/
 def isCadentialSixFour (s : SlashChord) (x : Chord) : Bool :=
-  s.chord.q = .maj && SlashChord.inversion s = some 2 && x.q.family = .major && x.root = s.bass &&
-    x.root = s.chord.root + 7
+  ProgressionClock.isCadentialSixFour (7 : ZMod 12) s x
 
-/-- The chords as heard: a cadential six-four is heard as the dominant that follows it; a chord
-over a bass note that is not one of its notes (a pedal) keeps its own name here (see
-`overPedal`). -/
-def reading : List SlashChord → List Chord
-  | [] => []
-  | [s] => [s.chord]
-  | s :: t :: rest =>
-      (if isCadentialSixFour s t.chord then t.chord else s.chord) :: reading (t :: rest)
+/-- The chords as heard: a cadential six-four is heard as the dominant that follows it. -/
+def reading (l : List SlashChord) : List Chord := ProgressionClock.reading (7 : ZMod 12) l
 
-/-- Read over a pedal: each chord whose bass is the pedal note `p` and that is not the pedal
-chord itself is heard as a prolongation of `pc` (the chord of the pedal). -/
+/-- Read over a pedal: each chord whose bass is the pedal note `p` is heard as a prolongation of
+`pc` (the chord of the pedal). -/
 def overPedal (p : ZMod 12) (pc : Chord) (prog : List SlashChord) : List Chord :=
-  prog.map fun s => if s.bass = p then pc else s.chord
+  ProgressionClock.overPedal p pc prog
 
 /-- How firmly a tonic chord is stated: 2 in root position, 1 in first inversion, 0 otherwise. -/
-def tonicWeight (k : Key) (s : SlashChord) : ℕ :=
-  if s.chord ≠ k.tonicChord then 0
-  else match SlashChord.inversion s with
-    | some 0 => 2
-    | some 1 => 1
-    | _ => 0
+def tonicWeight (k : Key) (s : SlashChord) : ℕ := ProgressionClock.tonicWeight (7 : ZMod 12) k s
 
 section Examples
 
@@ -86,23 +74,12 @@ theorem cadentialSixFour_closes :
   decide
 
 /-- A chord in root position has its root in the bass. -/
-theorem inversion_root' (c : Chord) : SlashChord.inversion c.root' = some 0 := by
-  obtain ⟨r, q⟩ := c
-  cases q <;> simp [SlashChord.inversion, ProgressionClock.Chord.root', Quality.intervals, List.idxOf?, List.findIdx?_cons]
+theorem inversion_root' (c : Chord) : SlashChord.inversion c.root' = some 0 :=
+  ProgressionClock.inversion_root' _ c
 
 /-- In root position nothing is reinterpreted. -/
-theorem reading_rootPosition (l : List Chord) : reading (l.map ProgressionClock.Chord.root') = l := by
-  induction l with
-  | nil => rfl
-  | cons c l ih =>
-    cases l with
-    | nil => rfl
-    | cons d l =>
-      simp only [List.map_cons] at ih ⊢
-      rw [reading, ih]
-      have h := inversion_root' c
-      simp only [ProgressionClock.Chord.root'] at h
-      simp [isCadentialSixFour, h, ProgressionClock.Chord.root']
+theorem reading_rootPosition (l : List Chord) : reading (l.map ProgressionClock.Chord.root') = l :=
+  ProgressionClock.reading_rootPosition _ l
 
 /-- A tonic pedal (C in the bass) under F and G: read over the pedal, the passage prolongs C and
 closes. -/
