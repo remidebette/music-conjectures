@@ -150,13 +150,8 @@ def chart : Chart (grid 2) kappa where
 theorem chart_note : chart.NoteOK 12 4 3 := fun x => by
   simp [chart, noteHom]
 
-theorem noteHom_surjective : Function.Surjective (noteHom 12 4 3) := by
-  intro z
-  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective z
-  refine ⟨toV (k, -k), ?_⟩
-  simp only [noteHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, toV_apply_zero, toV_apply_one]
-  congr 1
-  ring
+theorem noteHom_surjective : Function.Surjective (noteHom 12 4 3) :=
+  noteHom_surjective_of (p := 1) (q := -1) (by norm_num)
 
 /-- **The count on the 12-note clock, square touching** (the statement of
 `TwelveNotes.count_twelve`, proved by the sweep). Up to translation there are exactly 747

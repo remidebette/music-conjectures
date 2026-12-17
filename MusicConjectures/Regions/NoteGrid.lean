@@ -25,6 +25,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring.Basic
 public import Mathlib.Tactic.Ring.RingNF
@@ -223,12 +224,20 @@ theorem noteHom_toV_eq_iff (m : ℕ) (sa sb : ℤ) (c d : Cell) :
   simp only [noteHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, toV_apply_zero, toV_apply_one, noteZ]
   exact ZMod.intCast_eq_intCast_iff' _ _ _
 
+/-- Every note is reached when some combination of the two steps is one. -/
+theorem noteHom_surjective_of {m : ℕ} {sa sb p q : ℤ} (h : sa * p + sb * q = 1) :
+    Function.Surjective (noteHom m sa sb) := by
+  intro z
+  obtain ⟨n, rfl⟩ := ZMod.intCast_surjective z
+  refine ⟨toV (p * n, q * n), ?_⟩
+  simp only [noteHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, toV_apply_zero, toV_apply_one]
+  congr 1
+  linear_combination n * h
+
 /-- With `sb = 1` every note is reached. -/
 theorem noteHom_surjective (m : ℕ) [NeZero m] (sa : ℤ) :
-    Function.Surjective (noteHom m sa 1) := by
-  intro z
-  refine ⟨toV (0, (z.val : ℤ)), ?_⟩
-  simp [noteHom]
+    Function.Surjective (noteHom m sa 1) :=
+  noteHom_surjective_of (p := 0) (q := 1) (by ring)
 
 /-- The neighbours in `G` of a cell are the cell moved along one of `dirs`. -/
 def AdjDirs (G : SimpleGraph (Fin 2 → ℤ)) (dirs : List Cell) : Prop :=

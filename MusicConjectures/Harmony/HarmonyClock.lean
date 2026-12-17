@@ -52,9 +52,6 @@ theorem homeScoreCore_twelve (k : Progression.Key) (l : List Progression.Chord) 
 theorem homeScore_twelve (k : Progression.Key) (l : List Progression.Chord) :
     homeScore (7 : ZMod 12) k l = Progression.homeScore k l := rfl
 
-theorem strong_twelve : ∀ a b : ZMod 12, strong (7 : ZMod 12) a b = Progression.strong a b := by
-  decide
-
 /-! ## The metre-weighted home -/
 
 /-- The examples of `Form.metreHome_examples` on a clock: the shuttle I–♭VII and the double plagal

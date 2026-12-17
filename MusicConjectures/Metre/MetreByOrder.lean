@@ -96,12 +96,6 @@ theorem dep_along (pop : Bool) (k : Key (addOrderOf g)) (y x : Chord (addOrderOf
 
 variable (g)
 
-theorem mem_allKeys [NeZero n] (k : Key n) : k ∈ allKeys n := by
-  obtain ⟨t, m⟩ := k
-  simp only [allKeys, List.mem_flatMap]
-  refine ⟨t, ?_, by cases m <;> simp⟩
-  simpa using ⟨t.val, ZMod.val_lt t, (ZMod.natCast_zmod_val t).symm⟩
-
 theorem foldl_best {α : Type} (s : α → ℤ) (k : α) (L : List α) (b : Option α)
     (hb : ∀ x, b = some x → x ≠ k → s x < s k) (hk : k ∈ L ∨ b = some k)
     (hL : ∀ x ∈ L, x ≠ k → s x < s k) :

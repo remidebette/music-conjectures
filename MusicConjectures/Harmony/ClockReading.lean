@@ -94,6 +94,13 @@ def allKeys (n : ℕ) : List (Key n) :=
   (List.range n).flatMap fun t =>
     [Mode.major, .minor, .mixolydian, .dorian, .lydian, .phrygian].map fun m => ⟨(t : ZMod n), m⟩
 
+/-- Every key of the note clock is among `allKeys n`. -/
+theorem mem_allKeys [NeZero n] (k : Key n) : k ∈ allKeys n := by
+  obtain ⟨t, m⟩ := k
+  simp only [allKeys, List.mem_flatMap]
+  refine ⟨t, ?_, by cases m <;> simp⟩
+  simpa using ⟨t.val, ZMod.val_lt t, (ZMod.natCast_zmod_val t).symm⟩
+
 /-! ## The triads of a key -/
 
 /-- The family of the triad on degree `i` of a mode, from its scale thirds on the chain: the third

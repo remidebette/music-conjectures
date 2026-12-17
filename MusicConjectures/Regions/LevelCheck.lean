@@ -617,17 +617,6 @@ theorem regions_of_final {t : KTree} (hv : validAll t = true)
 
 /-! ### The count -/
 
-/-- Every note is reached when some combination of the two steps is one. -/
-theorem noteHom_surjective_of {m : ℕ} {sa sb p q : ℤ} (h : sa * p + sb * q = 1) :
-    Function.Surjective (noteHom m sa sb) := by
-  intro z
-  obtain ⟨n, rfl⟩ := ZMod.intCast_surjective z
-  refine ⟨toV (p * n, q * n), ?_⟩
-  simp only [noteHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, toV_apply_zero, toV_apply_one]
-  congr 1
-  linear_combination n * h
-
-
 /-- **The count up to translation from checked levels.** For a touching `G` invariant under
 translation with steps `dirs`: if the tree `t` lists exactly the regions of the last level of the
 enumerator, its keys are valid and increasing, then up to translation there are exactly as many
