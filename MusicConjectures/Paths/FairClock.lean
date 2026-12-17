@@ -32,8 +32,8 @@ public import Mathlib.Tactic.Zify
 
 On the note clock `ZMod n`, a move `i` joins the major triad on `r` (`(r, false)`) to the minor
 triad on `r + c i` (`(r + c i, true)`): the triad graph of three offsets `c` (`triad`). On 12 notes
-with offsets 0, 4, 9 this is the graph of P, L, R (`BackbiteTriads.plr`, checked by certificate
-in `FairTriads`). It is the graph of moves of `MoveGraph` for the set of the offsets
+with offsets 0, 4, 9 this is the graph of P, L, R (`BackbiteTriads.plr`,
+`FairTriads.plr_eq_triad`). It is the graph of moves of `MoveGraph` for the set of the offsets
 (`triad_eq`), so Gillibert's fair traversal question (Left to Solve `gillibert-fair-traversal`;
 see `notes/problems/gillibert-fair-traversal.md`) is answered for it by `FairClock.fair_triad`,
 derived in `FairDihedralMoves.lean` from the dihedral result `fair_dihedral`.

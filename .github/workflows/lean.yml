@@ -129,7 +129,6 @@ jobs:
           set -o pipefail
           for m in KnownResults.Combinatorics.Graph.PLRHamiltonianCycles MusicConjectures.Grammar.Rohrmeier2011To2020 \
               MusicConjectures.Paths.BackbiteStuck MusicConjectures.Paths.BackbiteTriads MusicConjectures.Paths.BackbiteNotes \
-              MusicConjectures.Paths.FairTriads \
               MusicConjectures.Chords.TetradTwelve MusicConjectures.Chords.TetradPatterns MusicConjectures.Chords.TetradNames \
               MusicConjectures.Chords.TetradTwentyFour MusicConjectures.Paths.SymmetricTetrads; do
             echo "== $m"
