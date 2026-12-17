@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Id | ours; not found on Left to Solve or in formal-conjectures (searched 2026-12-17) |
-| Lean | `MusicConjectures/Paths/SymmetricChords.lean` (`SymmetricChords.PrimeChordConjecture`), `MusicConjectures/Paths/SymmetricTetrads.lean` (four notes) |
-| Kind | open |
+| Lean | `MusicConjectures/Paths/SymmetricChords.lean` (`SymmetricChords.PrimeChordConjecture`), `MusicConjectures/Paths/SymmetricTetrads.lean` (four notes), `MusicConjectures/Paths/PrimeSymmetricChords.lean` (two steps for a prime number) |
+| Kind | conjecture, with an argument that rests on published classifications |
 | Tag | B: chords, and the triad graph of P, L, R |
-| State | proved for 3 notes; four notes (not prime) solved in full; 5 notes should follow from a published classification; open from 7 |
+| State | proved in Lean for 3 notes; four notes (not prime) solved in full, in Lean; for every prime from 5, an argument on paper from published theorems, below, not formalised and not yet checked by a specialist |
 
 ## The general problem
 
@@ -84,7 +84,9 @@ every chord of four notes, for `n` from 4 to 60.
   Acta 73 (2000) 969–981, Theorem 1 (`KnownResults/Combinatorics/Graph/ArcTransitiveHaar.lean`).
 - **5 notes**: I. Antončič, A. Hujdurović, K. Kutnar, J. Algebraic Combin. 41 (2015) 643–668,
   [doi:10.1007/s10801-014-0548-z](https://doi.org/10.1007/s10801-014-0548-z), classify the graphs, with
-  seven exceptions (they include graphs that are not of our kind). The comparison is not done.
+  seven exceptions. The list is quoted in Devillers, Giudici and Jin (below), Theorem 6.6. The graphs
+  in it that can come from a chord have `n` = 6, 12, 21 or 24, the four exceptional `n` of the
+  conjecture, or belong to the family of an affine map.
 - **Any prime**: A. Devillers, M. Giudici, W. Jin, "Arc-transitive bicirculants",
   [arXiv:1904.06467](https://arxiv.org/abs/1904.06467), Corollary 6.1, p. 19: such a graph is a normal
   cover of one in a short list. Which covers occur is not said: that is what the conjecture adds.
@@ -99,11 +101,82 @@ every chord of four notes, for `n` from 4 to 60.
 | 11 | 26 | 12, 24 | 12, 24, 60, 120 |
 | 13 | 28 | 14, 28 | 14, 28, 40, 42, 56, 84, 168 |
 
-## A possible way to a proof
+## An argument for every prime number of notes
 
-The symmetries that fix a vertex permute its `p` neighbours, and `p` is prime, so by a theorem of
-Burnside they act 2-transitively or as affine maps modulo `p`. In the first case the graph is
-2-arc-transitive, and W. Jin, "Two-arc-transitive bicirculants",
-[arXiv:2211.14520](https://arxiv.org/abs/2211.14520), lists those; the exceptional `n` should be read off
-that list. What would be left is to show, in the second case, that the `n` transpositions form a
-normal subgroup. None of this is checked.
+It rests on three published theorems, two of which use the classification of finite simple groups. The
+steps marked *Lean* are proved in `PrimeSymmetricChords.lean`. The rest is on paper only.
+
+**Theorems used.**
+
+- **[DGJ]** A. Devillers, M. Giudici, W. Jin, "Arc-transitive bicirculants",
+  [arXiv:1904.06467](https://arxiv.org/abs/1904.06467), Corollary 6.1: an arc-transitive bicirculant of
+  prime valency `p ≥ 3` is a normal cover of `K_{p,p}`, of `K_{p+1}`, of `K_{p+1,p+1}` minus a perfect
+  matching, of a graph `G(2q, p)` on `2q` vertices with `q` prime and `p` dividing `q − 1`, of the graph
+  of points and hyperplanes of a projective space whose hyperplanes have `p` points, or of the Petersen
+  graph (`p = 3`) or the Clebsch graph (`p = 5`).
+- **[J]** W. Jin, "Two-arc-transitive bicirculants", [arXiv:2211.14520](https://arxiv.org/abs/2211.14520),
+  Theorem 1.1: the list of those where symmetries carry any path of two edges to any other. For graphs
+  with a dihedral group as ours, it extends S. F. Du, A. Malnič, D. Marušič, J. Combin. Theory Ser. B 98
+  (2008) 1349–1372.
+- **[JL]** G. A. Jones, and C. H. Li, quoted as Lemma 2.9 of [DGJ]: a primitive group of degree `b` that
+  contains a cyclic regular subgroup is inside `AGL(1, b)` with `b` prime, or is 2-transitive and one of
+  `A_b`, `S_b`, a group between `PGL(d, r)` and `PΓL(d, r)`, or `PSL(2, 11)`, `M_11`, `M_23`.
+
+**Setting.** `p ≥ 5`, `Γ` the graph of `S`, `A` its symmetries, `A⁺` those that keep the two sides
+(chords and notes), `C` the `n` transpositions. `C` is cyclic and regular on each side.
+
+**Step 1. If paths of two edges are all alike**, `Γ` is in the list of [J]. Keep the bipartite graphs of
+valency `p`, and read off `n`, half the number of vertices:
+
+| In [J] | `n` | In the conjecture |
+|---|---|---|
+| `K_{p,p}` | `p` | `S` is all the notes: `x ↦ x + 1` |
+| `K_{p+1,p+1}` minus a matching | `p + 1` | `r = 1` |
+| points and hyperplanes | `1 + q + ... + q^m` | the second kind |
+| `X_1(4, p)` | `2(p + 1)` | `r = 2` |
+| `K_{p+1}^{2d}`, `AT_Q(1+p, 2d)`, `AT_D(1+p, 2d)` | `(p + 1) d`, `d` divides `p − 1` | `r = d` |
+| `Γ(2, p, r)` | `(p + 1) r`, `r` divides `p − 1` | the first kind |
+| `B(H(11))`, `p = 5` | 11 | computed: every symmetric chord of 5 notes on 11 is affine |
+
+The others have another valency (the complement of points and hyperplanes has valency `q^m`, not a
+prime for `m ≥ 2`) or are not bipartite.
+
+**Step 2. Otherwise**, let `N` be the normal subgroup given by [DGJ], and `N' = N ∩ A⁺`. If `N` mixes the
+two sides, the quotient by `N'` is the bipartite double of the quotient by `N`, which must not be
+bipartite for `Γ` to be connected. So `Γ` is a normal cover, by `N'`, of one of: `K_{p,p}`; `K_{p+1,p+1}`
+minus a matching; `G(2q, p)`; points and hyperplanes; for `p = 5`, the 5-cube.
+
+**Step 3. `N'` is made of transpositions.** Let `b` be the number of vertices on a side of the quotient.
+`N'` moves every vertex, so it has `n / b` elements. `C` acts on each side of the quotient as a cyclic
+transitive group, hence with `b` elements, and the kernel is the subgroup of `C` of order `n / b`, the
+same for both sides. So `C ∩ N'` has `n / b` elements and is all of `N'`. This excludes the 5-cube:
+`C / N'` would have an element of order 16 among its symmetries, whose orders are at most 12.
+
+**Step 4. It is enough to find** a group `M` with `C ≤ M ≤ A⁺`, where `C` is normal, such that the
+symmetries in `M` that fix a vertex permute its neighbours transitively. They are then affine maps that
+keep `S` (*Lean*: `NormalizesTranspositions.carries`), and since `p` is prime one of them goes round all
+the notes (*Lean*: `IsAffineHomogeneous.isAffineOrbit`): this is the affine reason
+(*Lean*: `isAffineOrbit_of_normalizes`). Let `H = A⁺ / N'`, acting on the quotient. The symmetries that
+fix a vertex act on its neighbours as in `Γ`, so in this step not 2-transitively.
+
+- **`K_{p,p}`.** `p²` divides the order of `H`, which lies in `S_p × S_p`. So a Sylow `p`-subgroup of `H`
+  that contains `C / N'` is `C_p × C_p`, which is abelian. Take for `M` its preimage.
+- **`K_{p+1,p+1}` minus a matching.** `H` is faithful and 2-transitive on one side, with a cyclic regular
+  subgroup, of degree `p + 1`, not a prime. By [JL] it contains `A_{p+1}` or `PGL(2, p)` (for
+  `(r^d − 1)/(r − 1) = p + 1`, `r` divides `p`). Then fixing a point leaves a 2-transitive group on the
+  `p` others: excluded.
+- **`G(2q, p)`.** `H` is faithful on a side, of prime degree `q`. Inside `AGL(1, q)`, the subgroup
+  `C / N'` of order `q` is normal: take `M = A⁺`. Otherwise, by [JL], the group fixing a point has on the
+  other side either orbits of 1 and `q − 1` vertices, but `p` is neither; or, for `PSL(2, 11)`, of 5 and 6,
+  and it is `A_5`, 2-transitive on the 5; or, for `PGL(d, r)`, the hyperplanes through a point and the
+  others, and it is 2-transitive on the first, while the number of the others is a power of `r`, not a
+  prime for `d ≥ 3`. All excluded.
+- **Points and hyperplanes.** Two points are in `λ` common hyperplanes with `λ < p`, so `λ` is prime to
+  `p`, and a group transitive on the incident pairs is then primitive on points (P. Dembowski, *Finite
+  Geometries*, Springer, 1968, 2.3.7). [JL] applies and the two cases are as for `G(2q, p)`.
+
+So outside Step 1 the chord always has the affine reason. ∎
+
+**What to check first.** The lists of [DGJ] and [J] as quoted; the reading of `n` in Step 1; and, in
+Step 4, that the groups of [JL] have no other action of the same degree than those named. The result
+agrees with the computations above, which do not use it.
