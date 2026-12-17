@@ -159,10 +159,20 @@ low. All the steps above still work on it.
 
 **Play.** Needs an instrument with quarter tones: the triad with a third halfway between major and minor.
 
-**Read.** P Def. 3.1 (p. 15). Lean: `Microtonal/NeutralDeformation.lean`, `Microtonal/HalfTonnetz.lean`.
+**Read.** P Def. 3.1 (p. 15). Lean: `Microtonal/NeutralDeformation.lean`, `Microtonal/HalfTonnetz.lean`,
+`Microtonal/HalfTonnetzGeneral.lean`.
+
+**See.** Draw the Tonnetz with steps half as long: 4, 3 and 7 quarter tones. Each major or minor triad is
+then a large triangle cut in four, and the neutral triad is the side that C major and C minor share, with
+the note in its middle. Play a pattern there, then double every interval: you hear it in the usual
+Tonnetz.
 
 **Question.** On 24 notes, how many steps is this neutral third, and what is it half of?
 *Answer: 7, half of the fifth (14).*
+
+**Question.** On 31 notes the fifth has 18 steps and the major third 10. Do you need more notes to halve
+them? *Answer: no, 9 and 5. With an odd number of notes every interval has its half already: 9 is a
+neutral third.*
 
 ## Step 9. Chords whose notes are all alike
 
