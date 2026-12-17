@@ -19,7 +19,8 @@ size: its steps are half a major third and half a minor third. This file does it
   when the Tonnetz of the thirds does (`half_reaches_of_odd`). On 31 notes its steps are 5, 4 and
   their sum, the neutral third 9 (`thirtyOne`).
 * **Twice as many notes.** An old note `x` is now `2 x`, and the thirds are `2 T` and `2 M`. Each
-  has two halves, `T` and `T + m`, `M` and `M + m` (`double_eq_iff`): four lattices. In other words the
+  has two halves, `T` and `T + m`, `M` and `M + m` (`double_eq_iff`): four lattices. In other
+  words the
   half-size Tonnetz has the same step numbers as the old one, read on a note clock twice as long.
   A lattice reaches all the notes unless both steps are even (`half_reaches_iff`). When `m` is even
   the four do (`half_reaches_of_even`); when `m` is odd three do, and the fourth one is the old
