@@ -315,8 +315,15 @@ here because every triangle has an edge in no other triangle (`ker_boundary_eq_b
 5.3, pp. 52–53). `IsCadential` on `keyChords`, `IsCadential.shift` (a cadential set moved to another
 key stays cadential), and a reading on the degrees that the kernel can compute
 (`isCadential_image_iff`). A major key has 5 minimal cadential sets of triads in thirds and 3 of
-chords in fourths, on 12, 19, 24 and 31 notes alike. Not done: why the counts agree (the proof is
-one computation per note clock), and P's remark that cover morphisms do not carry cadential sets.
+chords in fourths, on 12, 19, 24 and 31 notes alike.
+
+Why the counts agree (`CadentialFifths.lean`, ours): with tones of `a` steps and semitones of `b`, the major
+scale is seven fifths in a row, so the keys that hold a chord are neighbours on the line of fifths. F and Dm
+leave the flat side open, G and Em the sharp side, C and Am both, B° neither. So the key is settled by B°, or
+by one chord of the first pair with one of the second: 1 + 2 × 2. This holds in every tuning except when `b = a`
+(seven equal steps) and `b = 2a` (the diminished triad divides the octave in three); for the chords in
+fourths, except when `b = a` and `b = 3a`. Any tuning whose semitone is smaller than its tone has 5 and 3
+(`card_minimalCadential_of_lt`).
 
 With the 12 harmonic minor keys added to the 12 major ones (`SettlingKeys.lean`): 7 minimal sets of
 triads settle a major key and 14 a harmonic minor one; 13 and 9 with seventh chords. The diminished

@@ -78,13 +78,26 @@ chords of shape `{0, 1, 3}`? *Answer: 14, and all 21.*
 **Idea.** A set of chords is *cadential* when only one key holds them all. In C major the smallest such
 sets are B° alone, or one of F and Dm together with one of G and Em.
 
+**Why.** Put the keys in a row of fifths: B♭, F, C, G, D. A key is seven fifths in a row (F C G D A E B for C), so
+each chord leaves a short run of neighbouring keys open. F and Dm leave B♭, F, C; C and Am leave F, C, G; G and
+Em leave C, G, D; B° leaves C alone. C is settled when one chord closes each side. The argument never uses the
+number of notes, so it holds in every tuning whose semitone is smaller than its tone.
+
+**Careful.** The chords settle the seven notes, not the home. G, F and Dm leave only the notes of C major, and a
+piece that rests on G with those chords is in G Mixolydian. The home comes from where the music starts and rests,
+from the bass, and from how long each chord lasts. Play G F Dm G, then G F Dm C, and say which one sounds finished.
+
 **Play.** C, Am, Em: say which keys it could be in. Add F and say again.
 
 **Read.** P Def. 5.3 (p. 51), Example 5.3 (pp. 52–53); the notion is Mazzola's. Lean:
-`Harmony/CadentialSets.lean`, then `Harmony/SettlingKeys.lean` for major and harmonic minor together.
+`Harmony/CadentialSets.lean`, `Harmony/CadentialFifths.lean` for the reason, then `Harmony/SettlingKeys.lean`
+for major and harmonic minor together.
 
 **Question.** Do F and G settle C major? And if harmonic minor keys are allowed too?
 *Answer: yes; and still yes, since C harmonic minor has F minor.*
+
+**Question.** You hear Am and C, again and again. Which keys stay open, and which single triad would settle it on G?
+*Answer: F, C and G; D major, the only one of the three keys' triads that G alone has, besides B minor and F♯°.*
 
 ## Step 5. Altering notes, changing mode
 
