@@ -59,6 +59,7 @@ public import MusicConjectures.Paths.SymmetricTetrads
 public import MusicConjectures.Paths.PrimeSymmetricChords
 public import MusicConjectures.Paths.FairTriads
 public import MusicConjectures.Paths.FairClock
+public import MusicConjectures.Paths.MoveGraph
 public import MusicConjectures.Paths.FairMixture
 public import MusicConjectures.Paths.FairMoves
 public import MusicConjectures.Paths.FairCayley
