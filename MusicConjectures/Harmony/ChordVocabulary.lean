@@ -16,15 +16,13 @@ of D. Flieder, *Mathematical principles of a generalized tonal practice*, arXiv:
 Definition 6.2 (p. 72), without altered degrees; the chords two keys share (`pivotChords`) are his
 pivot chords (§5.3, pp. 50–54).
 
-Several earlier modules compute special cases of this, each in its own way. They are kept, and
-each is tied here to the one definition, so that a statement proved for `keyChords` can be read
-back in any of them:
+Several earlier modules compute special cases of this, each in its own way:
 
-* `Modulation.lean` (`Progression.pivots`, triads as root and quality on 12 notes):
-  `card_pivotChords_twelve_eq_pivots`.
-* `Pivots.lean` (`Pivots.shared`, triads as shapes `{0,1,4}`, `{0,3,4}`, `{0,3,6}` on the chain of
-  fifths): `card_pivotChords_twelve_eq_shared`, `card_pivotChords_nineteen_eq_shared`,
-  `card_pivotChords_thirtyOne_eq_shared`. The two orders, by degree and by fifths, are related by
+* `Modulation.lean` (`Progression.pivots`, triads as root and quality on 12 notes) and
+  `Pivots.lean` (`Pivots.shared`, triads as shapes `{0,1,4}`, `{0,3,4}`, `{0,3,6}` on the chain of
+  fifths, on 12, 19 and 31 notes): their counts of pivot chords are checked against
+  `pivotChords` in `ChordVocabularyTies.lean`, a cross-check off the default build
+  (`lake build CrossChecks`). The two orders, by degree and by fifths, are related by
   `OrbitCover.tertian_eq_image_chain`.
 * `Modes.lean` (the seven modes as rotations of one scale): a mode changes the tonic and not the
   set of chords, `orbitCover_translate` and `keyChords_relative`.
@@ -32,8 +30,7 @@ back in any of them:
   two chords of a kind): on the degrees this is `card_orbitCover_tertian`, the cover has as many
   chords as degrees, and `exists_unique_translate_tertian`.
 
-The counts below are computed by `decide` on each note clock; the general statement on every
-note clock is `Pivots.card_shared` on the chain.
+The general count of pivot chords on every note clock is `Pivots.card_shared` on the chain.
 -/
 
 @[expose] public section
@@ -90,37 +87,6 @@ whose generator goes round in at least 9 moves (`ProgressionClock.form_of_order`
 theorem keyChords_relative :
     keyChords (fun i => major12 (i + 5) - 9) tertian 9 = keyChords major12 tertian 0 := by
   decide +kernel
-
-/-- The number of triads C major shares with the major key on each note of the 12-note clock. -/
-theorem card_pivotChords_twelve :
-    (List.range 12).map (fun t => (pivotChords major12 tertian 0 (t : ZMod 12)).card) =
-      [7, 0, 2, 0, 0, 4, 0, 4, 0, 0, 2, 0] := by
-  decide +kernel
-
-/-- The same count as `Progression.pivots` of `Modulation.lean`. -/
-theorem card_pivotChords_twelve_eq_pivots :
-    (List.range 12).map (fun t => (pivotChords major12 tertian 0 (t : ZMod 12)).card) =
-      (List.range 12).map
-        (fun t => (Progression.pivots ⟨0, .major⟩ ⟨(t : ZMod 12), .major⟩).length) := by
-  rw [card_pivotChords_twelve, Progression.sharedTriads_major]
-
-/-- Keys counted by fifths (7 steps): the same count as `Pivots.shared` on the chain of fifths. -/
-theorem card_pivotChords_twelve_eq_shared :
-    (List.range 12).map (fun t => (pivotChords major12 tertian 0 ((t : ZMod 12) * 7)).card) =
-      (List.range 12).map (Pivots.shared 12 7 Pivots.triads) := by
-  rw [Pivots.shared_twelve]; decide +kernel
-
-/-- On 19 notes, keys counted by fifths (11 steps). -/
-theorem card_pivotChords_nineteen_eq_shared :
-    (List.range 19).map (fun t => (pivotChords major19 tertian 0 ((t : ZMod 19) * 11)).card) =
-      (List.range 19).map (Pivots.shared 19 7 Pivots.triads) := by
-  rw [Pivots.shared_nineteen]; decide +kernel
-
-/-- On 31 notes, keys counted by fifths (18 steps). -/
-theorem card_pivotChords_thirtyOne_eq_shared :
-    (List.range 31).map (fun t => (pivotChords major31 tertian 0 ((t : ZMod 31) * 18)).card) =
-      (List.range 31).map (Pivots.shared 31 7 Pivots.triads) := by
-  rw [Pivots.shared_thirtyOne]; decide +kernel
 
 /-! ### One transposition between two chords of a kind -/
 

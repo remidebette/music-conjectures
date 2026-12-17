@@ -161,6 +161,7 @@ lake build            # the library, without the 3487 count: about 7 min after t
 lake build TwelveNotes  # the 747 count by levels, a cross-check of the sweep: about 5 min
 lake build TwelveHex  # the 3487 count: about 20 min more, up to 18 GB of memory
 lake build BackbiteHex  # backbites on hexagonal pads: about 4 min, up to 21 GB of memory
+lake build CrossChecks  # cross-checks of general results (SevenHex, OrbitCoverSeven, ...)
 uv run scripts/lts_scan.py
 ```
 
@@ -181,4 +182,5 @@ builds the default target (Lake rebuilds only what a change touches, the build b
 compiles the drafts, and checks with `scripts/CheckAxioms.lean` that the library uses only
 `propext`, `Classical.choice` and `Quot.sound`. `TwelveHex` (about 18 GB of memory),
 `BackbiteHex` (about 21 GB) and `TwelveNotes` (the 747 count by levels, about 5 min; the default
-target proves it by the sweep, `SweepSquare`) are built by hand. `.github/workflows/scripts.yml` checks that the scripts compile when they change.
+target proves it by the sweep, `SweepSquare`) are built by hand, and so are the cross-checks
+(`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.

@@ -9,7 +9,7 @@ Run by CI (`lake env lean scripts/CheckAxioms.lean`): for every declaration of a
 `MusicConjectures`, `KnownResults` or `KnownResultsPaperLib`, collect the axioms it depends on, and fail if any is outside `propext`,
 `Classical.choice` and `Quot.sound`. This catches `sorry` (`sorryAx`) and `native_decide`
 (`Lean.ofReduceBool`) as well. `TwelveHex`, `BackbiteHex` and `TwelveNotes` are not imported (too heavy for
-CI); check them on a machine with enough memory (18 GB and 21 GB for the first two) with
+CI), nor the cross-checks of `CrossChecks` (`#print axioms` on them by hand); check them on a machine with enough memory (18 GB and 21 GB for the first two) with
 `#print axioms count_twelve_hex`, `#print axioms backbiteLinked_hex` and
 `#print axioms TwelveNotes.count_twelve`.
 -/

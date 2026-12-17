@@ -51,11 +51,11 @@ cover of `A` when the translates `A + i`, `i ∈ s`, share a degree (`IsFace`). 
   7, 21, 7 faces of 1, 2, 3 chords and none of 4 (S, p. 11).
 * `AffineEquiv.nerveIso` : affinely equivalent chords have isomorphic nerves (the easy direction
   of S, Corollary 4.1, p. 14, and of P, Theorem 4.1, p. 32).
-* `affineEquiv_of_faceCount_two_seven` : on 7 degrees, triads whose nerves have the same number
-  of edges are affinely equivalent; with `NerveIso.faceCount_eq` (isomorphic nerves have the same
-  face counts) this gives the converse of S, Corollary 4.1 (p. 14) for triads on 7 degrees.
-  `TriadThird.lean` proves that converse on every number of degrees
-  (`nerveIso_iff_affineEquiv_triad`).
+* The converse of S, Corollary 4.1 (p. 14), isomorphic nerves force affinely equivalent
+  chords, is proved for triads on every number of degrees in `TriadThird.lean`
+  (`nerveIso_iff_affineEquiv_triad`). On 7 degrees it is checked again by enumeration, and with
+  the edge count alone, in `OrbitCoverSeven.lean` (`affineEquiv_of_faceCount_two_seven`, a
+  cross-check off the default build: `lake build CrossChecks`).
 * `affineEquiv_of_nerveIso_step` : the converse holds on every number of degrees when the
   isomorphism respects transposition.
 * `nerveIso_twentyFour`, `not_affineEquiv_twentyFour` : the converse also fails on 24 notes, for
@@ -325,15 +325,6 @@ theorem NerveIso.faceCount_eq {A B : Finset (ZMod n)} (h : NerveIso A B) (k : �
     refine ⟨t.map e.symm.toEmbedding, ?_, hmap⟩
     simp only [mem_filter, mem_powersetCard, subset_univ, true_and]
     exact ⟨by rw [card_map]; exact ht.1, (he _).mpr (by rw [hmap]; exact ht.2)⟩
-
-/-- On 7 degrees two triads whose nerves have the same number of edges are affinely
-equivalent. With `NerveIso.faceCount_eq` this is **S, Corollary 4.1 (p. 14), for triads on 7
-degrees**: isomorphic nerves force affinely equivalent triads. `TriadThird.lean` proves it on every
-number of degrees (`nerveIso_iff_affineEquiv_triad`). -/
-theorem affineEquiv_of_faceCount_two_seven :
-    ∀ A ∈ (univ : Finset (ZMod 7)).powersetCard 3, ∀ B ∈ (univ : Finset (ZMod 7)).powersetCard 3,
-      faceCount A 2 = faceCount B 2 → AffineEquiv A B := by
-  decide +kernel
 
 /-! ### The converse fails on 8 degrees -/
 

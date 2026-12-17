@@ -69,17 +69,14 @@ def dist7 (Rx : Region) (x : Ch7) (Ry : Region) (y : Ch7) : Option ℕ := do
   let j₂ ← chordSteps Ry Ry.tonic (degreeOf Ry y.root)
   return (Rx.low - Ry.low).natAbs + (j₁ + j₂) + newNotes7 g Rx x Ry y
 
-/-- Fig. 16i, l, m from `I/I`, with the triad cases of `LerdahlClock` checked again through the
-new definition (Fig. 10). -/
+/-- Fig. 16i, l, m from `I/I`. (`LerdahlMoreFig10.lean`, off the default build, checks the triad
+cases of `LerdahlClock` again through `dist7`.) -/
 def moreHolds (g : ZMod n) : Prop :=
   let C : Region := ⟨0, false⟩
   let I : Ch7 := ⟨0, .maj, none⟩
   dist7 g C I ⟨-1, false⟩ ⟨0, .maj, some (-2)⟩ = some 5 ∧   -- (i) V⁷/IV = 1 + (1 + 1) + 2
     dist7 g C I C ⟨-1, .min, none⟩ = some 6 ∧               -- (l) iv/I = 0 + 1 + 5
-    dist7 g C I C ⟨-5, .maj, none⟩ = some 10 ∧              -- (m) ♭II/I = 0 + 2 + 8
-    ([⟨0, .maj, none⟩, ⟨2, .min, none⟩, ⟨4, .min, none⟩, ⟨-1, .maj, none⟩, ⟨1, .maj, none⟩,
-        ⟨3, .min, none⟩, ⟨5, .dim, none⟩].map (dist7 g C I C)) =
-      [some 0, some 8, some 7, some 5, some 5, some 7, some 8]
+    dist7 g C I C ⟨-5, .maj, none⟩ = some 10                -- (m) ♭II/I = 0 + 2 + 8
 
 instance (g : ZMod n) : Decidable (moreHolds g) := by unfold moreHolds; infer_instance
 
