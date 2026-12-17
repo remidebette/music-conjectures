@@ -114,6 +114,7 @@ public import MusicConjectures.Harmony.ModalSystems
 public import MusicConjectures.Harmony.SystemMorphism
 public import MusicConjectures.Microtonal.NeutralDeformation
 public import MusicConjectures.Chords.ChordTypeCount
+public import MusicConjectures.Chords.ChordTypeNecklace
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.CoverFibration
 public import MusicConjectures.Chords.NerveBetti

@@ -18,8 +18,8 @@ covers*, arXiv:2604.02373, Definition 3.2, p. 9), every cover has exactly `n` ch
 * `card_aperiodic_necklaces_mul` : the same number is the count of aperiodic binary necklaces of
   `n` beads with `k` beads set, by the formula proved in PaperLib (`card_weight_isAperiodic_mul`,
   `PaperLib/Combinatorics/Words/NecklacePeriod.lean`; PaperLib is AI-written and agent-reviewed).
-  A chord type is such a necklace (the beads set are its notes);
-  that correspondence is not stated in Lean, the two counts are shown equal.
+  A chord type is such a necklace (the beads set are its notes): the correspondence is
+  `chordTypeEquiv` in `ChordTypeNecklace.lean`, for every `k`.
 
 For every `k`, coprime to `n` or not, `KnownResults/Combinatorics/Enumerative/ChordNecklaces.lean`
 counts the chords up to transposition by Burnside's lemma
