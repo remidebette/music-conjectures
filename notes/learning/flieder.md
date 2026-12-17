@@ -99,6 +99,10 @@ F raised in C major turns Dm into D, a chord of G major.
 **Repair.** Three sharps in a row can bring C major back to the same notes with every degree moved by
 one, so the degrees have to be remembered, not only the notes (`sharp_three_cMajor`).
 
+**Order.** Lowering notes one at a time reaches every scale that is nowhere higher, and nothing else
+(`Harmony/DeformationOrder.lean`). Start from F Lydian and lower B, then E, A, D, G, C: you pass
+through the seven modes on F in order.
+
 **Question.** Which single note do you alter in C major to make the chord on the third degree major, and
 in which key is that chord the fifth degree? *Answer: G raised; A minor (harmonic), or A major.*
 
