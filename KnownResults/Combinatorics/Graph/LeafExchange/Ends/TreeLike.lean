@@ -43,8 +43,7 @@ trees are linked by leaf exchanges. Proof, our own, by cutting at cut vertices:
 
 Trees of a part are said inside the whole graph (`IsSTreeOn`, in
 `LeafExchange`); the edges of a tree of a part are counted by
-`card_le_on` (`MusicConjectures.MultigraphBridge`, proved in
-`KnownResults.Combinatorics.Graph.LeafExchange.Ends` as `card_le_of_spansOn`).
+`card_le_of_spansOn` (`KnownResults.Combinatorics.Graph.LeafExchange.Ends`).
 -/
 
 @[expose] public section

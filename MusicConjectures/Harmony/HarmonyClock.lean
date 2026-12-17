@@ -20,10 +20,10 @@ the 12-note files take those definitions with the fifth of 7. This file proves t
 * `metreHome` (`Form.lean`): the key a loop with durations points to, searched among the `6 n` keys
   of the clock; on 19 and 31 notes it finds the same homes as on 12 for the shuttle, the double
   plagal, the ii–V–I, the doo-wop loop, the singer/songwriter loop and the lament
-  (`metreHome_nineteen`, `metreHome_thirtyOne`);
+  (`metreHomes_of_order` in `MetreByOrder.lean`, for every clock);
 * the colour chords of `Colour.lean` (the 12-bar blues, sus chords, added sixths and ninths) and the
   characteristic cadence of each mode (`Modes.cadence_closes`) behave on 19 and 31 notes as on 12
-  (`colour_nineteen`, `colour_thirtyOne`).
+  (`colourByOrder` in `ClockByOrder.lean`, for every clock).
 
 The rest (modes, bass, sections, phrase endings, loop readings) is in `FormClock.lean`.
 -/
@@ -70,12 +70,6 @@ def metreHomesHold (g : ZMod n) : Prop :=
 
 instance (g : ZMod n) : Decidable (metreHomesHold g) := by unfold metreHomesHold; infer_instance
 
-theorem metreHome_twelve : metreHomesHold (7 : ZMod 12) := by decide +kernel
-
-theorem metreHome_nineteen : metreHomesHold (11 : ZMod 19) := by decide +kernel
-
-theorem metreHome_thirtyOne : metreHomesHold (18 : ZMod 31) := by decide +kernel
-
 /-! ## Colour chords and the modal cadences on a clock -/
 
 /-- `Colour.lean` and `Modes.cadence_closes` on a clock: the 12-bar blues ends on I7 with the
@@ -99,11 +93,5 @@ def colourHolds (g : ZMod n) : Prop :=
     Closes g true ⟨0, .lydian⟩ [C, D, F, C] ∧ Closes g true ⟨0, .phrygian⟩ [Cm, Db, Cm]
 
 instance (g : ZMod n) : Decidable (colourHolds g) := by unfold colourHolds; infer_instance
-
-theorem colour_twelve : colourHolds (7 : ZMod 12) := by decide +kernel
-
-theorem colour_nineteen : colourHolds (11 : ZMod 19) := by decide +kernel
-
-theorem colour_thirtyOne : colourHolds (18 : ZMod 31) := by decide +kernel
 
 end ProgressionClock

@@ -27,9 +27,9 @@ steps: a region is a window of 7 consecutive places, the chord circle is that wi
 its root, the place 4 above (major third) or 3 below (minor third) and the place 1 above (fifth),
 or 6 below (diminished fifth). So the definition below works on the chain of any generator `g`,
 notes compared on the clock through `iv g`. On 12 notes with the fifth it gives Lerdahl's values
-(Fig. 10 and Fig. 16, `lerdahl_twelve`); on 19 and 31 notes with their meantone fifths it gives
-the same numbers (`lerdahl_nineteen`, `lerdahl_thirtyOne`), and on 53 notes with its near-just
-fifth too (`lerdahl_fiftyThree`): the model is about the chain.
+(Fig. 10 and Fig. 16); on 19 and 31 notes with their meantone fifths it gives the same numbers,
+and on 53 notes with its near-just fifth too: the model is about the chain. `lerdahlByOrder`
+(`ClockByOrder.lean`) proves it for every generator going round in at least 11 moves.
 
 Left out here: chords with sevenths (Fig. 16i), borrowed chords (Fig. 16l–m), and the regional
 space beyond the circle of fifths (pp. 331–333; `LerdahlRegions.lean`).
@@ -128,17 +128,5 @@ def lerdahlHolds (g : ZMod n) : Prop :=
     dist g C I ⟨0, true⟩ ⟨0, .min⟩ = some 7                 -- (k) i/i = 3 + 0 + 4
 
 instance (g : ZMod n) : Decidable (lerdahlHolds g) := by unfold lerdahlHolds; infer_instance
-
-/-- On 12 notes with the fifth: Lerdahl's numbers. -/
-theorem lerdahl_twelve : lerdahlHolds (7 : ZMod 12) := by decide +kernel
-
-/-- On 19 notes with the meantone fifth (11 steps): the same numbers. -/
-theorem lerdahl_nineteen : lerdahlHolds (11 : ZMod 19) := by decide +kernel
-
-/-- On 31 notes with the meantone fifth (18 steps): the same numbers. -/
-theorem lerdahl_thirtyOne : lerdahlHolds (18 : ZMod 31) := by decide +kernel
-
-/-- On 53 notes with the near-just fifth (31 steps): the same numbers. -/
-theorem lerdahl_fiftyThree : lerdahlHolds (31 : ZMod 53) := by decide +kernel
 
 end LerdahlClock

@@ -27,10 +27,10 @@ left by an edge exactly when all vertices reach each other (`forall_edgeCut_none
 PaperLib is still used for one thing: our spanning trees are PaperLib's trees (`isSTree_iff_isTree`,
 through `Graph.isTree_iff_connected_and_ncard_vertexSet_eq`), which `FoldedMatrixTree`
 needs to reach PaperLib's matrix-tree theorem. Three facts first taken from PaperLib here are now
-proved without it in `KnownResults.Combinatorics.Graph.LeafExchange.Ends`, and their names here
-only point there: edges connecting a part `A` are at least `|A| − 1` (`card_le_on`), edges
-connecting all vertices hold a spanning tree (`exists_isSTree`), and a leaf exchange keeps a
-spanning tree (`IsSTree.leafEx`).
+proved without it in `KnownResults.Combinatorics.Graph.LeafExchange.Ends`: edges connecting a
+part `A` are at least `|A| − 1` (`card_le_of_spansOn`), edges connecting all vertices hold a
+spanning tree (`exists_isSTree_subset`), and a leaf exchange keeps a spanning tree
+(`IsSTree.of_leafEx`).
 
 Libraries used: Mathlib's `Graph` (`Graph.restrict`, `Graph.induce`,
 `Graph.deleteVerts`, `Graph.edgeCut`); Tau Ceti's connectivity
@@ -120,13 +120,6 @@ theorem restrict_edgeSet_eq {F : Graph W E} (hF : F ≤s toGraph ends) :
   Graph.ext (by rw [Graph.vertexSet_restrict, hF.vertexSet_eq]) fun e x y =>
     ⟨fun ⟨he, hxy⟩ => (hF.le.isLink_iff he).mpr hxy, fun hxy => ⟨hxy.edge_mem, hxy.mono hF.le⟩⟩
 
-/-- **Edges connecting all vertices hold a spanning tree**: now proved without PaperLib,
-`exists_isSTree_subset` in `KnownResults.Combinatorics.Graph.LeafExchange.Ends`; this name is kept
-for the files that use it. -/
-theorem exists_isSTree [Fintype W] [Nonempty W] {S : Set E} (h : Spans ends S) :
-    ∃ T : Finset E, (T : Set E) ⊆ S ∧ IsSTree ends T :=
-  exists_isSTree_subset h
-
 /-- `SepFree S`: the vertices outside `S` reach each other once `S` is deleted. -/
 theorem sepFree_iff (S : Set W) :
     SepFree ends S ↔ ∀ ⦃x y⦄, x ∉ S → y ∉ S → ((toGraph ends).deleteVerts S).Reachable x y := by
@@ -168,17 +161,3 @@ theorem SpansOn.connected {A : Set W} {T : Set E} (hA : A.Nonempty)
     h (X ∩ A) Set.inter_subset_right ⟨x, hxX, hxA⟩ ⟨y, hyA, fun h => hyX h.1⟩
   have hbA : b ∈ A := hT f hf b (by rw [hab]; exact Sym2.mem_mk_right _ _)
   exact ⟨f, a, b, ⟨⟨hf, hab⟩, ha.2, hbA⟩, ha.1, fun hbX => hb ⟨hbX, hbA⟩⟩
-
-/-- Edges connecting a part are at least its size minus one: now proved without PaperLib,
-`card_le_of_spansOn` in `KnownResults.Combinatorics.Graph.LeafExchange.Ends`; this name is kept
-for the files that use it. -/
-theorem card_le_on {A : Finset W} {T : Finset E} (hT : ∀ f ∈ T, Inside ends (A : Set W) f)
-    (h : SpansOn ends (A : Set W) (T : Set E)) : A.card ≤ T.card + 1 :=
-  card_le_of_spansOn hT h
-
-/-- **A leaf exchange keeps a spanning tree**: now proved without PaperLib, `IsSTree.of_leafEx` in
-`KnownResults.Combinatorics.Graph.LeafExchange.Ends`; this name is kept for the files that use
-it. -/
-theorem IsSTree.leafEx [Fintype W] [DecidableEq E] (hl : Loopless ends) {T T' : Finset E}
-    (hT : IsSTree ends T) (h : LeafEx ends T T') : IsSTree ends T' :=
-  hT.of_leafEx hl h

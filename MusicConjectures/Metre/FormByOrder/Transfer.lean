@@ -110,7 +110,7 @@ theorem Faithful.inScale_via (hf : Faithful φ g) (m : Mode) {x : ZMod a} (hx : 
   intro hj
   have hib := quality_chain_bound q i hi
   have hjb := (mode_chain_bound m j hj)
-  rw [eq_comm, ← eq_sub_iff_add_eq, iv_sub', eq_comm (a := iv 1 j), ← eq_sub_iff_add_eq, iv_sub']
+  rw [eq_comm, ← eq_sub_iff_add_eq, iv_sub, eq_comm (a := iv 1 j), ← eq_sub_iff_add_eq, iv_sub]
   have : |j - i| ≤ 15 := abs_le.2 ⟨by omega, by omega⟩
   exact hf.eq_iv hx _ (by omega)
 

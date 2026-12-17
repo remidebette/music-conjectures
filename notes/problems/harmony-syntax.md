@@ -745,7 +745,7 @@ colour chords and modal cadences behave as on 12 notes exactly when the generato
 least 3, and Lerdahl's values come out exactly when the order is at least 11. On 24 notes (quarter tones)
 the fifth of 14 steps has order 12: its chain is a copy of 12 notes that never reaches the
 quarter tones, and the endings, colour chords, Lerdahl's values and metre homes are those of 12
-(`twentyFour`, `metreHome_twentyFour`). `MusicConjectures/Harmony/LerdahlMore.lean`:
+(`twentyFour`; the metre homes by `metreHomes_of_order`, the order being 12). `MusicConjectures/Harmony/LerdahlMore.lean`:
 sevenths and borrowed chords (iv in major, the Neapolitan) in Lerdahl's distance, his Fig. 16i, l,
 m on 12 notes and the same on 19, 31 and 53. Not yet: his regional space (pp. 331–333).
 

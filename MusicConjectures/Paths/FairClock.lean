@@ -28,43 +28,31 @@ public import Mathlib.Tactic.Ring.RingNF
 public import Mathlib.Tactic.Zify
 
 /-!
-# Every triad graph is fair: snakes through rings
+# The triad graphs and their snakes through rings
 
-Gillibert's fair traversal question (Left to Solve `gillibert-fair-traversal`; L. Gillibert,
-"The Fair Traversal Conjecture", note of 17 November 2026, 2 pages): does every connected
-vertex-transitive graph have a nonempty list of Hamiltonian paths, repetitions allowed, using
-every edge equally often? See `notes/problems/gillibert-fair-traversal.md`, where the proof below
-is written on paper.
+On the note clock `ZMod n`, a move `i` joins the major triad on `r` (`(r, false)`) to the minor
+triad on `r + c i` (`(r + c i, true)`): the triad graph of three offsets `c` (`triad`). On 12 notes
+with offsets 0, 4, 9 this is the graph of P, L, R (`BackbiteTriads.plr`, checked by certificate
+in `FairTriads`). It is the graph of moves of `MoveGraph` for the set of the offsets
+(`triad_eq`), so Gillibert's fair traversal question (Left to Solve `gillibert-fair-traversal`;
+see `notes/problems/gillibert-fair-traversal.md`) is answered for it by `FairClock.fair_triad`,
+derived in `FairDihedralMoves.lean` from the dihedral result `fair_dihedral`.
 
-**Theorem** (`fair_triad`): yes for every triad graph. On the note clock `ZMod n`, a move `i` joins
-the major triad on `r` (`(r, false)`) to the minor triad on `r + c i` (`(r + c i, true)`); the
-three offsets `c` are distinct and generate the note clock (the graph is connected). On 12 notes with
-offsets 0, 4, 9 this is the graph of P, L, R (`BackbiteTriads.plr`, checked by
-certificate in `FairTriads`); every connected cubic Cayley graph of a dihedral
-group by three reflections is of this form (the note).
-
-The proof, all in this file:
+This file keeps the snake, which `TriadCycles` uses for Hamiltonian cycles:
 
 * *Rings and the snake* (`snake`, `snakeWalk`). Fix an ordered choice of moves `y, z, w`. From a
   minor triad, `y` then `z` moves by `s = c y − c z`; the `y`/`z` rings have `2m` triads,
   `m` the order of `s`, and there are `d = n / m` of them. The snake walks ring `k` from the
   minor triad on `k t` (`t = c w − c z`), all of it but its last step, then takes a `w` step to
   the next ring. It is a Hamiltonian path (`snake_isHamiltonian`: distinct rings are distinct
-  cosets because `s` and `t` generate the note clock, `ring_inj`) using `y` `n` times, `z` `n − d`
-  times and `w` `d − 1` times (`snake_counts`). The rings joined by `w` are the brick product of
-  B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral groups",
-  Ars Combin. 28 (1989) 101–108 (Def. 2.1 p. 102, used in the proof of Thm 3.1, pp. 106–107); the
-  counts and their use are ours.
-* *Averaging* (`card_mem_map`). The 12 transpositions and 12 inversions of the note clock (`act`,
-  `2n` in all) keep every move; exactly two of them take a given edge to another edge of the same
-  move (`card_act_edge`). So over all symmetries, a Hamiltonian path meets each edge of move `x`
-  twice as often as it uses `x`.
-* *The balance* (`total_eq`). The six snakes, the one leaving out move `v` taken `λ_v` times with
-  `λ_v` the product of the other two numbers `2n + 2 − 3 d` (`lam`), use the three moves equally
-  in total: this is the weighting `1 / (n + 1 − 3d/2)` of the note, denominators cleared. The
-  family (`fam`) is these snakes under all symmetries.
+  cosets because `s` and `t` generate the note clock, `ring_inj`). The rings joined by `w` are the
+  brick product of B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral
+  groups", Ars Combin. 28 (1989) 101–108 (Def. 2.1 p. 102, used in the proof of Thm 3.1,
+  pp. 106–107).
+* `fin_of_family`: a finite family of walks, reindexed by `Fin r` (used by `FairCayleyAverage`).
+* `triadEquiv`: the triads as the dihedral group.
 
-Ours (no source): the statement in Lean and the proof (the construction is the note's).
+Ours (no source): the statements in Lean and the proofs.
 -/
 
 @[expose] public section
@@ -92,95 +80,7 @@ theorem triad_eq [DecidableEq (ZMod n)] : triad c = FairMoves.graph (Finset.univ
       exists_congr fun i => ⟨fun h => by rw [h]; ring, fun h => by rw [h]; ring⟩
   rw [triad, FairMoves.graph, this]
 
-omit [NeZero n] in
-theorem act_adj (g : ZMod n × Bool) {x y : ZMod n × Bool} (h : (triad c).Adj x y) :
-    (triad c).Adj (act g x) (act g y) := by
-  classical
-  rw [triad_eq] at h ⊢
-  exact FairMoves.act_adj _ g h
-
-/-- A symmetry as a graph map. -/
-def actHom (g : ZMod n × Bool) : triad c →g triad c where
-  toFun := act g
-  map_rel' h := act_adj c g h
-
-omit [NeZero n] in
-theorem act_edge (g : ZMod n × Bool) (i : Fin 3) (r : ZMod n) :
-    Sym2.map (act g) (edge c i r) = edge c i (if g.2 then g.1 - r - c i else r + g.1) :=
-  FairMoves.act_edge g (c i) r
-
 variable {c}
-
-omit [NeZero n] in
-theorem edge_inj (hc : Function.Injective c) {i j : Fin 3} {r r' : ZMod n}
-    (h : edge c i r = edge c j r') : i = j ∧ r = r' :=
-  (FairMoves.edge_inj h).imp_left (hc ·)
-
-/-- Exactly two symmetries take an edge to another edge of the same move: one transposition,
-one inversion. -/
-theorem card_act_edge (hc : Function.Injective c) (i j : Fin 3) (r r' : ZMod n) :
-    (Finset.univ.filter fun g => Sym2.map (act g) (edge c j r') = edge c i r).card =
-      if j = i then 2 else 0 := by
-  have := FairMoves.card_act_edge (c i) (c j) r r'
-  simp only [hc.eq_iff] at this
-  exact this
-
-/-- The number of edges of move `i` in a list of edges. -/
-def countMove (c : Fin 3 → ZMod n) (i : Fin 3) (l : List (Sym2 (ZMod n × Bool))) : ℕ :=
-  l.countP fun e => ∃ r, e = edge c i r
-
-
-/-- **Averaging**: over the `2n` symmetries, an edge of move `i` is met twice as often as the
-list has edges of move `i`. -/
-theorem card_mem_map (_hc : Function.Injective c) (i : Fin 3) (r : ZMod n)
-    (L : List (Sym2 (ZMod n × Bool))) (hnd : L.Nodup) (hL : ∀ e ∈ L, ∃ j r', e = edge c j r') :
-    (Finset.univ.filter fun g => edge c i r ∈ L.map (Sym2.map (act g))).card =
-      2 * countMove c i L := by
-  have := FairMoves.card_mem_map (c i) r L hnd fun e he => by
-    obtain ⟨j, r', h⟩ := hL e he; exact ⟨c j, r', h⟩
-  exact this
-
-/-! ### Counting along `List.range` -/
-
-theorem countP_even (N : ℕ) : (List.range (2 * N)).countP (fun p => p % 2 = 0) = N := by
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    rw [show 2 * (N + 1) = 2 * N + 1 + 1 by ring, List.range_succ, List.range_succ,
-      List.countP_append, List.countP_append, ih]
-    simp only [List.countP_singleton, decide_eq_true_eq]
-    split_ifs <;> omega
-
-theorem countP_block (m : ℕ) (hm : 0 < m) :
-    (List.range m).countP (fun q => (q + 1) % m = 0) = 1 := by
-  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  rw [List.range_succ, List.countP_append, List.countP_eq_zero.2]
-  · simp
-  · intro q hq
-    have := List.mem_range.1 hq
-    simp only [decide_eq_true_eq]
-    rw [Nat.mod_eq_of_lt (by omega)]; omega
-
-theorem countP_ends (m D : ℕ) (hm : 0 < m) :
-    (List.range (m * D)).countP (fun p => (p + 1) % m = 0) = D := by
-  induction D with
-  | zero => simp
-  | succ D ih =>
-    rw [Nat.mul_succ, List.range_add, List.countP_append, ih, List.countP_map]
-    congr 1
-    refine (List.countP_congr ?_).trans (countP_block m hm)
-    intro q _
-    simp only [Function.comp, decide_eq_true_eq]
-    rw [show m * D + q + 1 = q + 1 + m * D by ring, Nat.add_mul_mod_self_left]
-
-theorem countP_split {α : Type*} (l : List α) (P Q : α → Prop) [DecidablePred P]
-    [DecidablePred Q] :
-    l.countP (fun a => P a) = l.countP (fun a => P a ∧ Q a) + l.countP (fun a => P a ∧ ¬Q a) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.countP_cons, ih, decide_eq_true_eq]
-    by_cases hP : P a <;> by_cases hQ : Q a <;> simp [hP, hQ] <;> omega
 
 /-! ### The snake -/
 
@@ -354,15 +254,6 @@ theorem support_snakeWalk (N : ℕ) :
     rw [snakeWalk, SimpleGraph.Walk.support_concat, ih]
     simp [List.range_succ]
 
-theorem edges_snakeWalk (N : ℕ) :
-    (snakeWalk c y z w N).edges =
-      (List.range N).map fun p => s(snake c y z w p, snake c y z w (p + 1)) := by
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    rw [snakeWalk, SimpleGraph.Walk.edges_concat, ih]
-    simp [List.range_succ]
-
 /-- **The snake goes through every triad once.** -/
 theorem snake_isHamiltonian (hst : ∃ a b : ZMod n, a * sOf c y z + b * tOf c z w = 1) :
     (snakeWalk c y z w (2 * n - 1)).IsHamiltonian := by
@@ -384,105 +275,11 @@ theorem snake_isHamiltonian (hst : ∃ a b : ZMod n, a * sOf c y z + b * tOf c z
   · rw [hs]; exact hnd
   · intro v; rw [hs]; exact hall v
 
-variable {c y z w}
-
-theorem countMove_snake (hc : Function.Injective c) (N : ℕ) (i : Fin 3) :
-    countMove c i (snakeWalk c y z w N).edges = (List.range N).countP (fun p => mv c y z w p = i) := by
-  rw [edges_snakeWalk, countMove, List.countP_map]
-  apply List.countP_congr
-  intro p _
-  simp only [Function.comp, decide_eq_true_eq, step_eq]
-  exact ⟨fun ⟨_, h⟩ => (edge_inj hc h).1, fun h => ⟨root c y z w p, h ▸ rfl⟩⟩
-
-theorem two_n_eq : 2 * mOf c y z * dOf c y z = 2 * n := by
-  rw [mul_assoc, m_mul_d]
-
-/-- **The moves of the snake**: `y` `n` times, `w` `d − 1` times, `z` `n − d` times. -/
-theorem snake_counts (hc : Function.Injective c) (hyz : y ≠ z) (hzw : z ≠ w) (hwy : w ≠ y) :
-    countMove c y (snakeWalk c y z w (2 * n - 1)).edges = n ∧
-    countMove c w (snakeWalk c y z w (2 * n - 1)).edges = dOf c y z - 1 ∧
-    countMove c z (snakeWalk c y z w (2 * n - 1)).edges = n - dOf c y z := by
-  have hn := NeZero.pos n
-  have hm := mOf_pos c y z
-  have hmd := m_mul_d c y z
-  have hd : 0 < dOf c y z := by
-    rcases Nat.eq_zero_or_pos (dOf c y z) with h | h
-    · rw [h] at hmd; omega
-    · exact h
-  have hev : ∀ p, (p + 1) % (2 * mOf c y z) = 0 → p % 2 = 1 := by
-    intro p h
-    have := Nat.dvd_trans (dvd_mul_right 2 (mOf c y z)) (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have hy : ∀ p, mv c y z w p = y ↔ p % 2 = 0 := by
-    intro p; unfold mv; split_ifs with h1 h2 <;> simp_all [Ne.symm hyz]
-  have hw : ∀ p, mv c y z w p = w ↔ (p + 1) % (2 * mOf c y z) = 0 := by
-    intro p; unfold mv; split_ifs with h1 h2
-    · simp only [hwy.symm, false_iff]; intro h; have := hev p h; omega
-    · simp [h2]
-    · simp [h2, hzw]
-  have hz : ∀ p, mv c y z w p = z ↔ ¬ p % 2 = 0 ∧ ¬ (p + 1) % (2 * mOf c y z) = 0 := by
-    intro p; unfold mv; split_ifs with h1 h2 <;> simp_all [Ne.symm hzw]
-  have hsplit : List.range (2 * n) = List.range (2 * n - 1) ++ [2 * n - 1] := by
-    rw [← List.range_succ]; congr 1; omega
-  have hcy : (List.range (2 * n - 1)).countP (fun p => p % 2 = 0) = n := by
-    have := countP_even n
-    rw [hsplit, List.countP_append] at this
-    simp only [List.countP_singleton, decide_eq_true_eq] at this
-    rw [ite_eq_right (by omega)] at this; omega
-  have hcw : (List.range (2 * n - 1)).countP (fun p => (p + 1) % (2 * mOf c y z) = 0) =
-      dOf c y z - 1 := by
-    have := countP_ends (2 * mOf c y z) (dOf c y z) (by omega)
-    rw [two_n_eq, hsplit, List.countP_append] at this
-    simp only [List.countP_singleton, decide_eq_true_eq] at this
-    rw [ite_eq_left (by rw [show 2 * n - 1 + 1 = 2 * mOf c y z * dOf c y z by
-      rw [two_n_eq]; omega]; exact Nat.mul_mod_right _ _)] at this
-    omega
-  have hlen := countP_split (List.range (2 * n - 1)) (fun _ => True) (fun p => p % 2 = 0)
-  have hlen2 := countP_split (List.range (2 * n - 1)) (fun p => ¬ p % 2 = 0)
-    (fun p => (p + 1) % (2 * mOf c y z) = 0)
-  simp only [true_and, decide_true, List.countP_true, List.length_range] at hlen
-  refine ⟨?_, ?_, ?_⟩
-  · rw [countMove_snake hc]; simp only [hy]; exact hcy
-  · rw [countMove_snake hc]; simp only [hw]; exact hcw
-  · rw [countMove_snake hc]; simp only [hz]
-    have h3 : (List.range (2 * n - 1)).countP (fun p => ¬ p % 2 = 0 ∧
-        (p + 1) % (2 * mOf c y z) = 0) = dOf c y z - 1 := by
-      rw [← hcw]; apply List.countP_congr; intro p _
-      simp only [decide_eq_true_eq]
-      exact ⟨fun h => h.2, fun h => ⟨by have := hev p h; omega, h⟩⟩
-    have hd2 : dOf c y z ≤ n :=
-      calc dOf c y z ≤ mOf c y z * dOf c y z := Nat.le_mul_of_pos_left _ hm
-        _ = n := hmd
-    omega
-
-omit [NeZero n] in
-theorem dOf_swap : dOf c z y = dOf c y z := by
-  simp only [dOf, mOf, sOf]
-  rw [← neg_sub, addOrderOf_neg]
-
-theorem two_d_le (hc : Function.Injective c) (hyz : y ≠ z) : 2 * dOf c y z ≤ n := by
-  have hmd := m_mul_d c y z
-  have hm2 : 2 ≤ mOf c y z := by
-    have hm := mOf_pos c y z
-    by_contra h
-    have h1 : mOf c y z = 1 := by omega
-    rw [mOf, AddMonoid.addOrderOf_eq_one_iff, sOf, sub_eq_zero] at h1
-    exact hyz (hc h1)
-  calc 2 * dOf c y z ≤ mOf c y z * dOf c y z := Nat.mul_le_mul_right _ hm2
-    _ = n := hmd
-
-theorem one_le_d : 1 ≤ dOf c y z := by
-  have hmd := m_mul_d c y z
-  have hn := NeZero.pos n
-  rcases Nat.eq_zero_or_pos (dOf c y z) with h | h
-  · rw [h] at hmd; omega
-  · exact h
-
 end
 
 end Snake
 
-/-! ### Assembly -/
+/-! ### Families of walks -/
 
 /-- From any finite family to one indexed by `Fin r`. -/
 theorem fin_of_family {V ι : Type*} [Fintype V] [DecidableEq V] [Fintype ι] {G : SimpleGraph V}
@@ -503,171 +300,6 @@ theorem fin_of_family {V ι : Type*} [Fintype V] [DecidableEq V] [Fintype ι] {G
     refine ⟨eq.symm j, ?_, by simp⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
     exact (key _ (by simp)).2 hj
-
-omit [NeZero n] in
-theorem edge_of_adj {x y : ZMod n × Bool} (h : (triad c).Adj x y) :
-    ∃ i r, s(x, y) = edge c i r := by
-  classical
-  rw [triad_eq] at h
-  obtain ⟨_, hx, r, h⟩ := FairMoves.edge_of_adj _ h
-  obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hx
-  exact ⟨i, r, h⟩
-
-omit [NeZero n] in
-theorem walk_edges_form {u v : ZMod n × Bool} (p : (triad c).Walk u v) :
-    ∀ e ∈ p.edges, ∃ j r', e = edge c j r' := by
-  intro e he
-  have := p.edges_subset_edgeSet he
-  induction e using Sym2.ind with
-  | _ x y => exact edge_of_adj ((SimpleGraph.mem_edgeSet _).1 this)
-
-/-- The ordered moves `(y, z, w)` of the six snakes. -/
-def tri : Fin 6 → Fin 3 × Fin 3 × Fin 3 :=
-  ![(0, 1, 2), (1, 0, 2), (0, 2, 1), (2, 0, 1), (1, 2, 0), (2, 1, 0)]
-
-variable (c)
-
-/-- The number of rings of the snakes that leave out move `v`. -/
-noncomputable def D (v : Fin 3) : ℕ := ![dOf c 1 2, dOf c 0 2, dOf c 0 1] v
-
-/-- The weight factor of move `v`: twice `n + 1 − 3d/2`. -/
-noncomputable def W (v : Fin 3) : ℕ := 2 * n + 2 - 3 * D c v
-
-/-- The number of copies of each snake that leaves out move `v`. -/
-noncomputable def lam (v : Fin 3) : ℕ := ![W c 1 * W c 2, W c 0 * W c 2, W c 0 * W c 1] v
-
-/-- The family: a snake `j`, a copy, a symmetry. -/
-abbrev Idx := Σ j : Fin 6, Fin (lam c (tri j).2.2) × (ZMod n × Bool)
-
-noncomputable def fam (i : Idx c) :
-    (triad c).Walk (act i.2.2 (snake c (tri i.1).1 (tri i.1).2.1 (tri i.1).2.2 0))
-      (act i.2.2 (snake c (tri i.1).1 (tri i.1).2.1 (tri i.1).2.2 (2 * n - 1))) :=
-  (snakeWalk c (tri i.1).1 (tri i.1).2.1 (tri i.1).2.2 (2 * n - 1)).map (actHom c i.2.2)
-
-/-- Uses of move `x` by snake `j`. -/
-noncomputable def cnt (j : Fin 6) (x : Fin 3) : ℕ :=
-  countMove c x (snakeWalk c (tri j).1 (tri j).2.1 (tri j).2.2 (2 * n - 1)).edges
-
-variable {c}
-
-omit [NeZero n] in
-theorem hst_tri (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1) (j : Fin 6) :
-    ∃ a b : ZMod n, a * sOf c (tri j).1 (tri j).2.1 + b * tOf c (tri j).2.1 (tri j).2.2 = 1 := by
-  obtain ⟨a, b, hab⟩ := hconn
-  fin_cases j <;> simp only [tri, sOf, tOf] <;> simp
-  · exact ⟨-a - b, b, by linear_combination hab⟩
-  · exact ⟨a, b, by linear_combination hab⟩
-  · exact ⟨-a - b, a, by linear_combination hab⟩
-  · exact ⟨b, a, by linear_combination hab⟩
-  · exact ⟨a, -a - b, by linear_combination hab⟩
-  · exact ⟨b, -a - b, by linear_combination hab⟩
-
-theorem fam_isHamiltonian (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1)
-    (i : Idx c) : (fam c i).IsHamiltonian :=
-  SimpleGraph.Walk.IsHamiltonian.map (Finite.injective_iff_bijective.1 (act_injective i.2.2))
-    (snake_isHamiltonian c _ _ _ (hst_tri hconn i.1))
-
-theorem card_fam (hc : Function.Injective c)
-    (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1) (x : Fin 3) (r : ZMod n) :
-    (Finset.univ.filter fun i : Idx c => edge c x r ∈ (fam c i).edges).card =
-      ∑ j : Fin 6, lam c (tri j).2.2 * (2 * cnt c j x) := by
-  rw [Finset.card_filter, Fintype.sum_sigma]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Fintype.sum_prod_type]
-  have he : ∀ q g, (fam c ⟨j, (q, g)⟩).edges =
-      (snakeWalk c (tri j).1 (tri j).2.1 (tri j).2.2 (2 * n - 1)).edges.map (Sym2.map (act g)) :=
-    fun q g => SimpleGraph.Walk.edges_map _ _
-  simp only [he, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  congr 1
-  rw [← Finset.card_filter]
-  exact card_mem_map hc x r _
-    (snake_isHamiltonian c _ _ _ (hst_tri hconn j)).isPath.edges_nodup (walk_edges_form _)
-
-theorem tri_ne : ∀ j : Fin 6, (tri j).1 ≠ (tri j).2.1 ∧ (tri j).2.1 ≠ (tri j).2.2 ∧
-    (tri j).2.2 ≠ (tri j).1 := by decide
-
-theorem tri_cover : ∀ (j : Fin 6) (x : Fin 3), x = (tri j).1 ∨ x = (tri j).2.1 ∨ x = (tri j).2.2 := by
-  decide
-
-omit [NeZero n] in
-theorem dOf_tri (j : Fin 6) : dOf c (tri j).1 (tri j).2.1 = D c (tri j).2.2 := by
-  fin_cases j <;> simp only [tri, D] <;> simp
-  · exact dOf_swap
-  · exact dOf_swap
-  · exact dOf_swap
-
-theorem cnt_eq (hc : Function.Injective c) (j : Fin 6) (x : Fin 3) :
-    cnt c j x = if x = (tri j).1 then n else if x = (tri j).2.2 then D c (tri j).2.2 - 1
-      else n - D c (tri j).2.2 := by
-  obtain ⟨h1, h2, h3⟩ := snake_counts hc (tri_ne j).1 (tri_ne j).2.1 (tri_ne j).2.2
-  rcases tri_cover j x with rfl | rfl | rfl
-  · rw [ite_eq_left rfl, cnt, h1]
-  · rw [ite_eq_right (tri_ne j).1.symm, ite_eq_right (tri_ne j).2.1, cnt, h3, dOf_tri]
-  · rw [ite_eq_right (tri_ne j).2.2, ite_eq_left rfl, cnt, h2, dOf_tri]
-
-theorem D_bounds (hc : Function.Injective c) (v : Fin 3) : 1 ≤ D c v ∧ 2 * D c v ≤ n := by
-  fin_cases v <;> simp only [D] <;> simp
-  · exact ⟨one_le_d, two_d_le hc (by decide)⟩
-  · exact ⟨one_le_d, two_d_le hc (by decide)⟩
-  · exact ⟨one_le_d, two_d_le hc (by decide)⟩
-
-/-- **The balance**: every move is used equally by the weighted family. -/
-theorem total_eq (hc : Function.Injective c) (x : Fin 3) :
-    ∑ j : Fin 6, lam c (tri j).2.2 * (2 * cnt c j x) =
-      ∑ j : Fin 6, lam c (tri j).2.2 * (2 * cnt c j 0) := by
-  simp only [cnt_eq hc, Fin.sum_univ_six]
-  obtain ⟨a0, b0⟩ := D_bounds hc 0
-  obtain ⟨a1, b1⟩ := D_bounds hc 1
-  obtain ⟨a2, b2⟩ := D_bounds hc 2
-  fin_cases x <;> simp [tri, lam, W] <;> zify [a0, a1, a2, b0, b1, b2,
-    show 3 * D c 0 ≤ 2 * n + 2 by omega, show 3 * D c 1 ≤ 2 * n + 2 by omega,
-    show 3 * D c 2 ≤ 2 * n + 2 by omega, show D c 0 ≤ n by omega, show D c 1 ≤ n by omega,
-    show D c 2 ≤ n by omega] <;> ring
-
-theorem W_pos (hc : Function.Injective c) (v : Fin 3) : 0 < W c v := by
-  have := D_bounds hc v
-  simp only [W]; omega
-
-theorem lam_pos (hc : Function.Injective c) (v : Fin 3) : 0 < lam c v := by
-  have := W_pos hc 0; have := W_pos hc 1; have := W_pos hc 2
-  fin_cases v <;> simp only [lam] <;> simp [*]
-
-/-- **Every triad graph is fair.** On the note clock `ZMod n`, with three distinct move offsets `c`
-(major triad on `r` joined to the minor triads on `r + c i`) and the graph connected
-(`hconn`: the differences of the offsets generate `ZMod n`, i.e. `gcd(n, c 1 − c 0, c 2 − c 0)
-= 1`), there is a nonempty list of Hamiltonian paths using every edge equally often, in the
-shape of the site's target for `gillibert-fair-traversal`. -/
-theorem fair_triad (hc : Function.Injective c)
-    (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1) :
-    ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod n × Bool)
-      (P : ∀ i, (triad c).Walk (a i) (b i)),
-      (∀ i, (P i).IsHamiltonian) ∧
-        ∀ e ∈ (triad c).edgeSet, (Finset.univ.filter fun i => e ∈ (P i).edges).card = k := by
-  obtain ⟨a', b', P', hH, hk⟩ := fin_of_family (G := triad c) _ _ (fam c)
-    (∑ j : Fin 6, lam c (tri j).2.2 * (2 * cnt c j 0)) (fam_isHamiltonian hconn) (by
-      intro e he
-      induction e using Sym2.ind with
-      | _ x y =>
-      obtain ⟨i, r, hxr⟩ := edge_of_adj ((SimpleGraph.mem_edgeSet _).1 he)
-      rw [hxr, card_fam hc hconn, total_eq hc])
-  refine ⟨_, _, ?_, ?_, a', b', P', hH, hk⟩
-  · exact Fintype.card_pos_iff.2 ⟨⟨0, ⟨0, lam_pos hc _⟩, (0, false)⟩⟩
-  · rw [Fin.sum_univ_succ]
-    have : 0 < lam c (tri 0).2.2 * (2 * cnt c 0 0) := by
-      rw [cnt_eq hc]
-      simp only [tri]
-      have := lam_pos hc 2
-      have := NeZero.pos n
-      simp [*]
-    omega
-
-/-- The hypotheses hold for the 24 triads of the 12-note clock under P, L, R. -/
-example : ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod 12 × Bool)
-      (P : ∀ i, (triad ![0, 4, 9]).Walk (a i) (b i)),
-      (∀ i, (P i).IsHamiltonian) ∧
-        ∀ e ∈ (triad ![0, 4, 9]).edgeSet,
-          (Finset.univ.filter fun i => e ∈ (P i).edges).card = k :=
-  fair_triad (by decide) ⟨1, 1, by decide⟩
 
 /-! ### The triads as the dihedral group -/
 

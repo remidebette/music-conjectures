@@ -278,7 +278,7 @@ def intMap (g : ZMod n) : ZMod 0 →+ ZMod n where
   map_zero' := by show iv g 0 = 0; simp [iv]
   map_add' x y := by
     show iv g ((x : ℤ) + (y : ℤ)) = iv g x + iv g y
-    exact (iv_add' g (x : ℤ) (y : ℤ)).symm
+    exact (iv_add g (x : ℤ) (y : ℤ)).symm
 
 /-- On a clock where `g` takes at least 46 moves to go round, the integers are read faithfully. -/
 theorem faithful_int (g : ZMod n) (h : 46 ≤ addOrderOf g) : Faithful (intMap g) g where
