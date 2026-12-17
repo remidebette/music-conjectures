@@ -106,6 +106,7 @@ public import MusicConjectures.Harmony.PracticeMorphism
 public import MusicConjectures.Harmony.PracticeModulation
 public import MusicConjectures.Harmony.PracticeCategory
 public import MusicConjectures.Harmony.AlteredPractice
+public import MusicConjectures.Harmony.CadentialFifths
 public import MusicConjectures.Harmony.CadentialFunctor
 public import MusicConjectures.Harmony.ModalSystems
 public import MusicConjectures.Harmony.SystemMorphism

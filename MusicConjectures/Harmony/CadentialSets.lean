@@ -24,7 +24,8 @@ Definition 5.3 (p. 51). Here it is stated for the vocabulary `OrbitCover.keyChor
 * `minimalCadential_tertian_twelve` : the five sets, in C major: the diminished triad alone, and
   one of F major or D minor with one of G major or E minor (given by the degrees of their roots).
 * The same counts on 19, 24 and 31 notes (`…_nineteen`, `…_twentyFour`, `…_thirtyOne`): they do
-  not depend on the note clock among these.
+  not depend on the note clock among these. `CadentialFifths.lean` proves it for every tuning, with
+  the reason.
 -/
 
 @[expose] public section
