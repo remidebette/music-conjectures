@@ -211,6 +211,21 @@ theorem jFun_reachesBound [NeZero c] (hd : 0 < d) (m : ℤ) :
   IsMaximallyEven.reachesBound hd (isCyclic_jFun (by exact_mod_cast hd) c m)
     (isMaximallyEven_jFun (by exact_mod_cast hd) c m)
 
+/-- The diatonic scale is the J-function chord `jFun 12 7 5`. -/
+theorem diatonic_reachesBound : MaximallyEvenReachesBound diatonic := by
+  have h : (fun j : Fin 7 => ((jFun 12 7 5 j : ℤ) : ZMod 12)) = diatonic := by decide
+  exact h ▸ jFun_reachesBound (by norm_num) 5
+
+/-- The pentatonic scale is the J-function chord `jFun 12 5 0`. -/
+theorem pentatonic_reachesBound : MaximallyEvenReachesBound pentatonic := by
+  have h : (fun j : Fin 5 => ((jFun 12 5 0 j : ℤ) : ZMod 12)) = pentatonic := by decide
+  exact h ▸ jFun_reachesBound (by norm_num) 0
+
+/-- The diminished seventh chord is the J-function chord `jFun 12 4 0`. -/
+theorem diminishedSeventh_reachesBound : MaximallyEvenReachesBound diminishedSeventh := by
+  have h : (fun j : Fin 4 => ((jFun 12 4 0 j : ℤ) : ZMod 12)) = diminishedSeventh := by decide
+  exact h ▸ jFun_reachesBound (by norm_num) 0
+
 /-! ### On the seven steps of a scale
 
 Read on the 7 steps of a diatonic scale, the triad is the J-function chord `jFun 7 3 0`

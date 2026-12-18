@@ -14,8 +14,11 @@ checks what the page shows about them:
 * `colourNote_*`: each mode differs from major or from natural minor in exactly one note, its
   **colour note**: Mixolydian ♭7 (te), Lydian ♯4 (fi), Dorian ♮6 (la), Phrygian ♭2 (ra).
 * `triads_*`: the triad families on the seven degrees of each mode.
-* `cadence_*`: the characteristic cadence of each mode closes the pile in that mode (pop rules):
-  V → I, ♭VI → ♭VII → i, ♭VII → I, IV → i, II → IV → I, ♭II → i.
+* The characteristic cadence of each mode closes the pile in that mode (pop rules): V → I,
+  ♭VI → ♭VII → i, ♭VII → I, IV → i, II → IV → I, ♭II → i. This is proved for every note clock,
+  as part of `ProgressionClock.colourHolds` (`ProgressionClock.colourByOrder`, `ClockByOrder.lean`:
+  whenever the generator goes round in at least 3 moves, so on 12 notes with the fifth of 7).
+* `cadence_holds_colourNote`: each of those cadences uses a chord holding the colour note.
 
 ## Sources
 
@@ -96,18 +99,8 @@ theorem triads_minor : triads .minor =
     [some .minor, some .dim, some .major, some .minor, some .minor, some .major, some .major] := by
   decide
 
-/-- **The characteristic cadence of each mode closes**, on C, with the pop rules. -/
-theorem cadence_closes :
-    Closes true ⟨0, .major⟩ [⟨0, .maj⟩, ⟨7, .maj⟩, ⟨0, .maj⟩] ∧
-    Closes true ⟨0, .minor⟩ [⟨0, .min⟩, ⟨8, .maj⟩, ⟨10, .maj⟩, ⟨0, .min⟩] ∧
-    Closes true ⟨0, .mixolydian⟩ [⟨0, .maj⟩, ⟨10, .maj⟩, ⟨0, .maj⟩] ∧
-    Closes true ⟨0, .dorian⟩ [⟨0, .min⟩, ⟨5, .maj⟩, ⟨0, .min⟩] ∧
-    Closes true ⟨0, .lydian⟩ [⟨0, .maj⟩, ⟨2, .maj⟩, ⟨5, .maj⟩, ⟨0, .maj⟩] ∧
-    Closes true ⟨0, .phrygian⟩ [⟨0, .min⟩, ⟨1, .maj⟩, ⟨0, .min⟩] := by
-  decide
-
-/-- Each of those cadences uses a chord holding the colour note: ♭VII holds te, IV in Dorian holds
-la, II holds fi, ♭II holds ra (as members of the chord, from the tonic 0). -/
+/-- The characteristic cadence of each mode uses a chord holding the colour note: ♭VII holds te,
+IV in Dorian holds la, II holds fi, ♭II holds ra (as members of the chord, from the tonic 0). -/
 theorem cadence_holds_colourNote :
     (10 : ZMod 12) ∈ Quality.maj.intervals.map (· + 10) ∧
     (9 : ZMod 12) ∈ Quality.maj.intervals.map (· + 5) ∧

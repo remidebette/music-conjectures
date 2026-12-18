@@ -281,9 +281,9 @@ invariant-factor relation between a bipartite graph and its two-move graph.
   projection of the triad graph is the note graph), pattern 1 proved (`ThreeTimes`, theorem
   `threeTimes`, via Schur complement `det_submatrix_ne_lapTriad`, `natCard_intCriticalGroup_lapTriad`,
   and connectedness `det_submatrix_ne_lapNote_ne_zero`), pattern 2 proved (`sameAwayFromThree`),
-  §2 of pattern 3 proved (`exists_inj_index_of_corank_one`, `corank_one_of_mul_eq_shift_sub_one`)
-  giving `OneFactorTripled` for the 12-note Tonnetz (`oneFactorTripled_twelve`), and general
-  `OneFactorTripled` stated (proved in `SandpileGeneral.lean`).
+  §2 of pattern 3 proved (`exists_inj_index_of_corank_one`, `corank_one_of_mul_eq_shift_sub_one`),
+  and general `OneFactorTripled` stated (proved in `SandpileGeneral.lean`, with the 12-note
+  Tonnetz as `oneFactorTripled_twelve`).
 * [`MusicConjectures/Chords/SandpileThreePart.lean`](../../MusicConjectures/Chords/SandpileThreePart.lean)
   and [`SandpileUlm.lean`](../../MusicConjectures/Chords/SandpileUlm.lean): Step 1 of Theorem H,
   the one-box embedding, and `OneFactorTripled` from the counts of elements killed by `3^j`.
@@ -330,7 +330,7 @@ Status in one line each (details below; "ours" means no source was found for it)
   brings it to the note clock of `3^a` notes, where §2 settles the shapes of corank one modulo
   three and Theorem H ([`sandpile-conjecture-h.md`](sandpile-conjecture-h.md); it was Conjecture
   H, and is now a theorem) the rest. In Lean: §2 for every shape of corank one
-  (`oneFactorTripled_of_gcd_eq`), and **`OneFactorTripled` for every note clock and every
+  (`oneFactorTripled_of_mem_span`), and **`OneFactorTripled` for every note clock and every
   connected shape** (`oneFactorTripled`, `SandpileGeneral.lean`).
 * **Scope**: pattern 3 is *not* a fact about cubic bipartite graphs, nor about bipartite double
   covers: it fails for the smallest cubic bipartite graph that is not vertex-transitive. It holds
@@ -657,11 +657,11 @@ identities, `cokerMap` and `critMap` (the induced maps), `cokerMap_cokerMap`, `c
 `BᵀB + L = k²`) and **`sameAwayFromThree`** (pattern 2 on every note clock); **`det_submatrix_ne_lapTriad`**,
 **`natCard_intCriticalGroup_lapTriad`**, **`det_submatrix_ne_lapNote_ne_zero`**, and **`threeTimes`**
 (pattern 1 on every connected note clock); **`exists_inj_index_of_corank_one`**,
-`corank_one_of_mul_eq_shift_sub_one`, and **`oneFactorTripled_twelve`** (§2 corank-one proof of
-pattern 3, including the 12-note Tonnetz); **`oneFactorTripled_of_gcd_eq`** (and
-`oneFactorTripled_of_mem_span`, `oneFactorTripled_of_mul_eq_shift_sub_one`, `shift_one_pow`): §2
-for every corank-one shape on every note clock, the polynomial of the biadjacency matrix
-evaluated at the unit step (Mathlib's `Polynomial.aeval`, `span_gcd`, `Ideal.mem_span_pair`);
+`corank_one_of_mul_eq_shift_sub_one` (§2 corank-one proof of pattern 3);
+**`oneFactorTripled_of_mem_span`** (and `oneFactorTripled_of_mul_eq_shift_sub_one`,
+`shift_one_pow`): §2 for every corank-one shape on every note clock, the polynomial of the
+biadjacency matrix evaluated at the unit step (Mathlib's `Polynomial.aeval`,
+`Ideal.mem_span_pair`);
 `OneFactorTripled` in general stated. Added for Theorem H: Step 1 as integer-polynomial
 congruences and the one-box embedding (`SandpileThreePart.lean`), and the group-theoretic end,
 `OneFactorTripled` from the counts of elements killed by `3^j` through PaperLib's Ulm invariants

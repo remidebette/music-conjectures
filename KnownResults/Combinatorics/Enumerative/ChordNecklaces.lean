@@ -61,10 +61,10 @@ on `ZMod n` and corollaries on note clocks of 7, 12, and 24 notes.
 
 ## Related files
 
-* `MusicConjectures/Chords/ChordTypeCount.lean` counts the same chord types when `k` is coprime
-  to `n` (D. Flieder's primitive covers, arXiv:2604.02373, Definition 3.2, p. 9), where every
-  class has `n` chords and the count is `C(n, k) / n`; the formula here covers every `k`. That
-  file also shows the coprime count equal to PaperLib's aperiodic necklaces of weight `k`.
+* `MusicConjectures/Chords/ChordTypeCount.lean` defines the same chord types as orbit covers
+  (D. Flieder's primitive covers, arXiv:2604.02373, Definition 3.2, p. 9), and
+  `ChordTypeNecklace.lean` counts them for every `k` with PaperLib's necklaces; when `k` is
+  coprime to `n` every class has `n` chords and the count is `C(n, k) / n`.
 -/
 
 @[expose] public section

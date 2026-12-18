@@ -41,6 +41,14 @@ name = "KnownResultsPaperLib"
 name = "TwelveNotes"
 roots = ["MusicConjectures.Regions.TwelveNotes"]
 
+# Cross-checks: statements the default target proves in general, checked again by enumeration
+# or through another definition, so out of the default target. Build them with
+# `lake build CrossChecks`.
+[[lean_lib]]
+name = "CrossChecks"
+roots = ["MusicConjectures.Regions.SevenHex", "MusicConjectures.Chords.OrbitCoverSeven",
+  "MusicConjectures.Harmony.ChordVocabularyTies", "MusicConjectures.Harmony.LerdahlMoreFig10"]
+
 # The count of 3487 regions on hexagonal pads: kernel checks of about 20 minutes and up to
 # 18 GB per module, so out of the default target. Build it with `lake build TwelveHex`.
 [[lean_lib]]

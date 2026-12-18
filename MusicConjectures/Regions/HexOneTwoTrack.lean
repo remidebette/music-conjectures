@@ -9,7 +9,7 @@ For a word `w`, its cells (`cellSet w`, rows `rowFnW w`) are connected exactly w
 of `HexOneTwo` accepts it, its first cell having the letter of place `0` (`accepts_iff_good`).
 
 The proof is the one of `SweepTrack`, for every window machine: the thirty-state machine of
-`HexOneTwo` is such a machine. Its windows are windows of the sweep (`toSweep`), on the values
+`HexOneTwo` is such a machine. Its states are windows of the sweep (`sCode`), on the values
 with gaps `1`, `2`, `3`: cells touch when their rows differ by the `rise` of their gap
 (`tGraph_hexKappa`), and a new cell more than one turn away from a cell of the window stops the
 machine, as the key lemma `turn_le` allows (`okSound_hex`). The sweep's letter is the turn from
@@ -103,27 +103,54 @@ theorem okSound_hex (B : ℕ) : Regions.Sweep.OkSound 2 hexKappa hexOk B := by
 
 /-! ### The machine as a sweep machine -/
 
-/-- A state of the machine as a state of the sweep: `start` is never reached from a window. -/
-def toSweep : Option St → Option Regions.Sweep.St
-  | some (.win c₀ c₁ c₂) => some (.win [c₀, c₁, c₂])
-  | some .done => some .done
-  | _ => none
+/-- The numbered states as windows of the sweep: the cells of the last three values, with
+their rows counted from the last cell and their pieces numbered in order (`none` for the start
+and for the dead state). -/
+def sCodes : List (Option Regions.Sweep.St) := [
+  none,
+  some (.win [some (-1, 0), some (-1, 0), some (0, 0)]),
+  some (.win [some (-1, 0), some (0, 0), some (0, 0)]),
+  some (.win [some (-1, 0), some (0, 0), none]),
+  some (.win [some (-1, 0), some (0, 1), none]),
+  some (.win [some (-1, 0), none, some (0, 0)]),
+  some (.win [some (-2, 0), some (-1, 0), some (0, 1)]),
+  some (.win [some (-2, 0), some (-1, 1), some (0, 1)]),
+  some (.win [some (-2, 0), some (-1, 1), some (0, 2)]),
+  some (.win [some (-2, 0), none, some (0, 1)]),
+  some (.win [some (0, 0), some (-1, 1), some (0, 0)]),
+  some (.win [some (0, 0), some (-1, 1), some (0, 1)]),
+  some (.win [some (0, 0), some (-1, 1), some (0, 2)]),
+  some (.win [some (0, 0), some (0, 0), some (0, 0)]),
+  some (.win [some (0, 0), some (0, 0), none]),
+  some (.win [some (0, 0), some (1, 0), some (0, 1)]),
+  some (.win [some (0, 0), some (1, 1), some (0, 0)]),
+  some (.win [some (0, 0), some (1, 1), some (0, 2)]),
+  some (.win [some (0, 0), none, some (0, 0)]),
+  some (.win [some (0, 0), none, some (0, 1)]),
+  some (.win [some (0, 0), none, none]),
+  some (.win [some (1, 0), some (0, 1), none]),
+  some (.win [none, some (-1, 0), some (0, 0)]),
+  some (.win [none, some (-1, 0), some (0, 1)]),
+  some (.win [none, some (0, 0), some (0, 0)]),
+  some (.win [none, some (0, 0), none]),
+  some (.win [none, some (1, 0), some (0, 1)]),
+  some (.win [none, none, some (0, 0)]),
+  some .done,
+  none]
 
-/-- The numbered states, as states of the sweep. -/
-def sCode (i : Fin 30) : Option Regions.Sweep.St := toSweep (code i)
+/-- The state numbered `i`, as a state of the sweep. -/
+def sCode (i : Fin 30) : Option Regions.Sweep.St := sCodes.getD i none
 
 /-- Values from the last cell of a window to the next value (`3` stands for `3` or more). -/
-def gapW : Option St → ℕ
-  | some (.win _ _ (some _)) => 1
-  | some (.win _ (some _) none) => 2
-  | _ => 3
+def gapW (i : Fin 30) : ℕ :=
+  if Regions.Sweep.pres (sCode i) 2 then 1 else if Regions.Sweep.pres (sCode i) 1 then 2 else 3
 
 /-- The letter of the machine for the sweep's letter `x` (a turn `x - 1` from the last cell),
 from the state `i`; `none` when no letter of the machine has that turn. -/
 def hexLetter (i : Fin 30) : Regions.Sweep.Letter 4 → Option Letter
   | none => some none
   | some j =>
-    let p : ℤ := (j : ℤ) - rowsApart (gapW (code i))
+    let p : ℤ := (j : ℤ) - rowsApart (gapW i)
     if h : 0 ≤ p ∧ p ≤ 2 then some (some ⟨p.toNat, by omega⟩) else none
 
 /-- The machine reading the sweep's letters. -/
@@ -143,10 +170,6 @@ theorem spec_sStep (i : Fin 30) (x : Regions.Sweep.Letter 4) :
   Regions.Sweep.spec_of_equiv (Regions.Sweep.spec_stepS _ x) (sStep_ok i x)
 
 theorem sStep_ne_zero : ∀ (i : Fin 30) (x : Regions.Sweep.Letter 4), sStep i x ≠ 0 := by
-  decide
-
-theorem gapW_eq : ∀ i : Fin 30, gapW (code i) =
-    if Regions.Sweep.pres (sCode i) 2 then 1 else if Regions.Sweep.pres (sCode i) 1 then 2 else 3 := by
   decide
 
 /-- Out of the windows, a move does not depend on the letter, only on whether it is a cell. -/
@@ -398,8 +421,8 @@ theorem evalQ_sWord {k : ℕ} (hk : IsCell w k) (hmin : ∀ u < k, ¬IsCell w u)
         obtain ⟨L, hkL, hLu, hLc, hgap, -, hd⟩ := rowAt_step (u := k + c) hk (by omega)
           (by rw [show k + c + 1 = k + 1 + c by ring]; exact hp)
         rw [show k + c + 1 = k + 1 + c by ring] at hd
-        have hrs : rowsApart (gapW (code i)) = rowsApart (k + 1 + c - L) := by
-          rw [gapW_eq]
+        have hrs : rowsApart (gapW i) = rowsApart (k + 1 + c - L) := by
+          unfold gapW
           by_cases h2 : L = k + c
           · have hc0 : IsCell w (k + c - 0) := by rw [show k + c - 0 = L by omega]; exact hLc
             rw [ite_eq_left_of_eq_true _ _ (eq_true ((hpres' 0 (by omega) (by omega)).2 hc0))]

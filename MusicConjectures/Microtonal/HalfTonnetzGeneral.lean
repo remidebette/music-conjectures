@@ -37,6 +37,9 @@ size: its steps are half a major third and half a minor third. This file does it
   the four lattices two by two. When `m` is odd only `1` fixes the old notes
   (`eq_one_of_fixes_old`).
 
+* **Twenty-four notes** (`halves`, `torus_twentyFour`, `major_minor_double`): the case
+  `m = 12` of `HalfTonnetz.lean`, from the general statements.
+
 The case of `k` times as many notes is the same: the lattice of `a ≡ T` and `b ≡ M` modulo `m`
 reaches the `k m` notes exactly when no prime factor of `k` divides both (`fine_reaches_iff`).
 
@@ -432,5 +435,36 @@ theorem card_edges_general (h : SixNeighbours u v) : (edges u v).card = 3 * n :=
   · exact fun e => h6 (by linear_combination e)
 
 end Surface
+
+/-! ### Twenty-four notes
+
+The case of `HalfTonnetz.lean`: 24 quarter tones, `m = 12`, fifth 14 and major third 8. -/
+
+/-- **The four ways to halve the fifth and the major third on 24 notes**: the half fifth is 7 or
+19 and the half major third 4 or 16 (`double_eq_iff`). -/
+theorem halves (h₁ h₂ : ZMod 24) :
+    (2 * h₁ = 14 ∧ 2 * h₂ = 8) ↔ ((h₁ = 7 ∨ h₁ = 19) ∧ (h₂ = 4 ∨ h₂ = 16)) := by
+  have e₁ := double_eq_iff (m := 12) h₁ 7
+  have e₂ := double_eq_iff (m := 12) h₂ 4
+  norm_num at e₁ e₂
+  exact and_congr e₁ e₂
+
+/-- **One torus on the 24 notes.** With the whole tone 4 and the neutral second 3 as steps, the
+six neighbours of a note are different, so the surface has 48 triangles and 72 edges
+(`card_triangles_general`, `card_edges_general`), two triangles on each edge
+(`two_triangles_on_edge`), and the neutral third 7 and the whole tone reach every note. -/
+theorem torus_twentyFour : SixNeighbours (4 : ZMod 24) 3 ∧ (triangles (4 : ZMod 24) 3).card = 48 ∧
+    (edges (4 : ZMod 24) 3).card = 72 ∧
+    AddSubgroup.closure {((7 : ℕ) : ZMod 24), ((4 : ℕ) : ZMod 24)} = ⊤ := by
+  have h : SixNeighbours (4 : ZMod 24) 3 := by unfold SixNeighbours; decide
+  exact ⟨h, card_triangles_general h, card_edges_general h,
+    (closure_pair_eq_top_iff 7 4).mpr (by decide)⟩
+
+/-- The major triad `{x, x + 8, x + 14}` and the minor triad `{x, x + 6, x + 14}` on 24 notes are
+the large triangles of the torus of steps 4 and 3, which `up_double` and `down_double` cut in four
+small ones. -/
+theorem major_minor_double (x : ZMod 24) :
+    up (2 * 4) (2 * 3) x = {x, x + 8, x + 14} ∧ down (2 * 4) (2 * 3) x = {x, x + 6, x + 14} := by
+  revert x; decide
 
 end HalfTonnetz

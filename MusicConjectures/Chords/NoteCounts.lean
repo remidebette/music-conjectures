@@ -17,6 +17,10 @@ by constant steps (`HexRigidity`).
 
 The size of the chord and the number of degrees are free. Symmetric chords escape: when an affine
 map of `A` onto itself exchanges two notes, these have the same numbers.
+
+On a prime number of degrees (31, say, where walks of one and two steps tell apart the four notes
+of the dominant seventh `{0, 10, 18, 26}`) `affineEquiv_of_nerveIso_prime` (`PrimeChords.lean`)
+settles every chord, with or without such counts.
 -/
 
 @[expose] public section
@@ -110,22 +114,5 @@ theorem affineEquiv_of_nerveIso_noteCount {A B : Finset (ZMod n)} (hAB : A.card 
   refine affineEquiv_of_rename_const (Y := Y) he h0 fun x _ c hc => ?_
   refine hA _ (rename_mem hY x hc) _ (rename_mem hY 0 hc) fun m => ?_
   rw [noteCount_rename hY hinj, noteCount_rename hY hinj]
-
-/-- The dominant seventh on 31 degrees, `{0, 10, 18, 26}`: walks of one step and of two steps tell
-its four notes apart. -/
-theorem noteCount_seventh_thirtyOne :
-    (({0, 10, 18, 26} : Finset (ZMod 31)).image fun a =>
-      (noteCount {0, 10, 18, 26} 1 a, noteCount {0, 10, 18, 26} 2 a)).card = 4 := by
-  decide +kernel
-
-/-- **On 31 degrees the dominant seventh is determined by the nerve of its cover**, up to an affine
-map. -/
-theorem affineEquiv_of_nerveIso_seventh_thirtyOne {B : Finset (ZMod 31)} (hB : B.card = 4)
-    (h : NerveIso {0, 10, 18, 26} B) : AffineEquiv {0, 10, 18, 26} B := by
-  have hcard : ({0, 10, 18, 26} : Finset (ZMod 31)).card = 4 := by decide
-  refine affineEquiv_of_nerveIso_noteCount (by rw [hB, hcard]) (fun a ha b hb hab => ?_)
-    (by decide +kernel) h
-  have hinj := card_image_iff.mp (noteCount_seventh_thirtyOne.trans hcard.symm)
-  exact hinj (mem_coe.mpr ha) (mem_coe.mpr hb) (Prod.ext (hab 1) (hab 2))
 
 end OrbitCover

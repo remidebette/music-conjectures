@@ -22,7 +22,7 @@ the 12-note files take those definitions with the fifth of 7. This file proves t
   plagal, the ii–V–I, the doo-wop loop, the singer/songwriter loop and the lament
   (`metreHomes_of_order` in `MetreByOrder.lean`, for every clock);
 * the colour chords of `Colour.lean` (the 12-bar blues, sus chords, added sixths and ninths) and the
-  characteristic cadence of each mode (`Modes.cadence_closes`) behave on 19 and 31 notes as on 12
+  characteristic cadence of each mode (`Modes.lean`) behave on 19 and 31 notes as on 12
   (`colourByOrder` in `ClockByOrder.lean`, for every clock).
 
 The rest (modes, bass, sections, phrase endings, loop readings) is in `FormClock.lean`.
@@ -54,7 +54,7 @@ theorem homeScore_twelve (k : Progression.Key) (l : List Progression.Chord) :
 
 /-! ## The metre-weighted home -/
 
-/-- The examples of `Form.metreHome_examples` on a clock: the shuttle I–♭VII and the double plagal
+/-- The loops of `Form.lean` with the metre, on a clock: the shuttle I–♭VII and the double plagal
 ♭VII–IV–I in C Mixolydian, the ii–V–I and the doo-wop loop in C major, vi–IV–I–V in A minor, the
 lament i–♭VII–♭VI–V in C minor. -/
 def metreHomesHold (g : ZMod n) : Prop :=
@@ -72,10 +72,10 @@ instance (g : ZMod n) : Decidable (metreHomesHold g) := by unfold metreHomesHold
 
 /-! ## Colour chords and the modal cadences on a clock -/
 
-/-- `Colour.lean` and `Modes.cadence_closes` on a clock: the 12-bar blues ends on I7 with the
-pop rules and leaves V7 waiting without them; sus chords prolong; an added sixth or ninth on the
-last tonic closes; the characteristic cadence of each mode (V–I, ♭VI–♭VII–i, ♭VII–I, IV–i in
-Dorian, II–IV–I, ♭II–i) closes. -/
+/-- The colour chords of `Colour.lean` and the modal cadences of `Modes.lean` on a clock: the
+12-bar blues ends on I7 with the pop rules and leaves V7 waiting without them; sus chords prolong;
+an added sixth or ninth on the last tonic closes; the characteristic cadence of each mode (V–I,
+♭VI–♭VII–i, ♭VII–I, IV–i in Dorian, II–IV–I, ♭II–i) closes. -/
 def colourHolds (g : ZMod n) : Prop :=
   let C := ch g 0 .maj; let Cm := ch g 0 .min; let C7 := ch g 0 .dom7; let F7 := ch g (-1) .dom7
   let G7 := ch g 1 .dom7; let Dm7 := ch g 2 .min7; let F := ch g (-1) .maj
