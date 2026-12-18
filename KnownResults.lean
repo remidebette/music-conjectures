@@ -1,6 +1,7 @@
 module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
+public import KnownResults.Computability.MinimalDFA
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
@@ -19,6 +20,7 @@ public import KnownResults.Combinatorics.Graph.Serre.TreeOfReps.Lift
 public import KnownResults.Quiver.TreeOfReps
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
 public import KnownResults.Combinatorics.MaximallyEven.Characterisation
+public import KnownResults.Combinatorics.MaximallyEven.Fourier
 public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
 public import KnownResults.Combinatorics.MaximallyEven.Myhill
 public import KnownResults.Combinatorics.MaximallyEven.Generated
