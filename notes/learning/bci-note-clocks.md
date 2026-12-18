@@ -1,0 +1,100 @@
+# Learning when the web of shared notes fixes a chord
+
+Start here to learn which note clocks let the web of shared notes between a chord's
+transpositions fix the chord, with a tutor (a person or a program) or alone. What is proved and
+what is computed is in [`../problems/bci-note-clocks.md`](../problems/bci-note-clocks.md), which is
+a reference, not an introduction. A small page to listen to the pairs of chords below is
+[`bci-web-demo.html`](bci-web-demo.html) (phone-friendly; recorded electric piano and other sounds, loaded from the web).
+
+The sources, read in this order:
+
+- **SAI**: A. Sattari, M. Arezoomand, M. A. Iranmanesh, "On BCI-groups and CI-groups",
+  [arXiv:2003.06624](https://arxiv.org/abs/2003.06624).
+- **DR**: T. Dobson, G. Robson, "On the BCI problem",
+  [arXiv:2411.07652](https://arxiv.org/abs/2411.07652).
+- **KK**: H. Koike, I. Kovács, "Isomorphic tetravalent cyclic Haar graphs",
+  [arXiv:1212.3208](https://arxiv.org/abs/1212.3208).
+
+## For the tutor
+
+- Take the steps in order. Each has an idea, something to play, where to read, the Lean file, and
+  a question with its answer. Move on when the question is answered without help.
+- Play first, name second: piano, guitar, or hexagonal pads; for 18 and 24 notes, the demo page.
+- Read the docstring of `MusicConjectures/Chords/BCINoteClocks.lean` before any proof, and never ask
+  the learner to read a proof.
+- What something sounds like is for the learner to say. Nothing here claims it.
+- Do not give the answer with the question.
+
+Notes are numbered from 0 = C on 12 notes; on 18 and 24 notes, from 0 = C in equal steps.
+
+## Step 1. The web of a chord
+
+**Idea.** Write a chord's 12 transpositions in one row and the 12 notes in another; join each
+transposition to the notes it holds. Two transpositions that share a note meet at that note. This
+is the web: for the C major triad, the transposition on F meets the one on C at the note C.
+
+**Play.** C major, then each major triad that shares a note with it, holding the shared note.
+
+**Read.** `notes/problems/orbit-covers.md` (the nerve of an orbit cover is the same web); DR
+Definition 1.3, p. 3 (the Haar graph). Lean: `nerveIso_iff_blocks` in `Chords/OrbitCover.lean`.
+
+**Question.** With how many major triads does C major share exactly one note, and with how many
+two? *Answer: six (E♭, E, F, G, A♭, A), and none.*
+
+## Step 2. What keeps the web
+
+**Idea.** Transposing a chord, inverting it, or multiplying every note by a number coprime to the
+note clock (on 12 notes by 5 or 7: the chromatic scale becomes the circle of fifths) renames the
+transpositions and the notes, and keeps the web. These are the affine maps `x ↦ u x + t`.
+
+**Play.** C–C♯–D, then multiply every note by 7: C–G–D.
+
+**Read.** SAI p. 2 (the definition of a BCI graph). Lean: `AffineEquiv.nerveIso`.
+
+**Question.** Multiply the major triad `{0, 4, 7}` by 5. Which chord comes out, and is its web
+the same? *Answer: `{0, 8, 11}`, the notes A♭ B C, a minor third and a half step; its web is the
+same as the major triad's.*
+
+## Step 3. On 12 notes the web fixes the chord
+
+**Idea.** On 12 notes no two chords share a web unless one is an affine image of the other: the
+web shows the chord up to transposition, inversion and the circle of fifths (computed for every
+chord; proved in Lean for three and four notes). The web sees more than interval content: the
+hexachords C C♯ D E F F♯ and C C♯ D D♯ E G♯ have the same interval content and different webs.
+
+**Play.** The two hexachords, as clusters and spread out.
+
+**Read.** SAI Theorem 4, p. 5, and Theorem 5, p. 8 (the cases known in print: primes, 4, 9 and
+twice a prime). Lean: `triadNerveConverse` (`Chords/TriadThird.lean`), `tetradNerveConverse`
+(`Chords/TetradNerve.lean`).
+
+**Question.** 12 is `4 · 3`. Is it covered by SAI's Theorems 4 and 5? *Answer: no; 12 is neither a
+power of a prime nor twice a prime. Here it rests on the computation.*
+
+## Step 4. Where it fails: 8, 18, 24
+
+**Idea.** On 8 notes, `{0, 1, 2, 5}` and `{0, 1, 3, 4}` share a web; spread out, so do chords on
+every multiple of 8, 24 among them. On 18 notes (third tones), `{0, 1, 4, 6, 12}` and
+`{0, 4, 6, 7, 12}` share a web: both hold `{0, 6, 12}`, and the second moves the note 1 by a third
+of the octave. 18 is the new case found here.
+
+**Play.** On the demo page: the two 18-note chords, then the two 24-note chords `{0, 1, 2, 13}` and
+`{0, 5, 7, 12}`.
+
+**Read.** KK Theorem 1.1, p. 2. Lean: `not_isBCI_of_eight_dvd`, `not_isBCI_eighteen`,
+`not_isBCI_twentyFour` in `Chords/BCINoteClocks.lean`.
+
+**Question.** Why is no multiple of 18 BCI? *Answer: a note clock inside a BCI note clock is BCI
+(`IsBCI.of_dvd`; SAI Lemma 1, p. 4), and 18 is not.*
+
+## Step 5. The conjecture
+
+**Idea.** BCI note clocks up to 30: all but 8, 16, 18, 24, 25, 27. Our conjecture: 9, and `k`,
+`2 k`, `4 k` with `k` odd and squarefree. The "only if" half is known but for 18 (BCI implies CI,
+SAI Theorem 1, p. 2, and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5). The "if" half is
+open beyond the cases of Step 3.
+
+**Read.** SAI Theorem 3, p. 5; DR Problem 2.13, p. 7. Lean: `BCINoteClockConjecture`.
+
+**Question.** Is 36 BCI? And 60? *Answer: 36 is not (a multiple of 18); 60 = 4 · 15 with 15 odd and
+squarefree, so the conjecture says yes, and nothing here proves it.*
