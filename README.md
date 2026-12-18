@@ -112,16 +112,34 @@ renames or hides one of them says so in its pull request.
 
 | Module | Declarations |
 |---|---|
-| `MusicConjectures.Harmony.Progression` | `Progression.Key`, `Progression.Chord`, `Progression.Rule`, `Progression.dep` |
-| `MusicConjectures.Harmony.Loops` | `Progression.strong`, `Progression.settles_strong` |
+| `MusicConjectures.Harmony.HarmonyBase` | `Progression.Rule` |
+| `MusicConjectures.Harmony.ProgressionClock` | `ProgressionClock.Chord`, `ProgressionClock.Key`, `ProgressionClock.dep` |
+| `MusicConjectures.Metre.FormReading` | `ProgressionClock.strong`, `ProgressionClock.strong_comm`, `ProgressionClock.settles_strong`, `ProgressionClock.restsOn` (must unfold) |
+| `MusicConjectures.Harmony.Loops` | `Progression.strong`, `ProgressionClock.strong_twelve` |
 | `MusicConjectures.Harmony.Pile` | `Pile.step`, `Pile.settle` (both must unfold), `Pile.pileOf` |
 | `MusicConjectures.Grammar.GreedyParse` | `Pile.Derives`, `Pile.greedy_sound`, `Pile.greedy_complete` |
-| `MusicConjectures.Harmony.WaitingClock` (planned link: Hearsight's `Waiting.dep` read on `ZMod n` is `WaitingClock.dep`) | `WaitingClock.Family`, `WaitingClock.Seventh`, `WaitingClock.Mode`, `WaitingClock.Rule`, `WaitingClock.Chord`, `WaitingClock.Key`, `WaitingClock.popSteps`, `WaitingClock.isAt`, `WaitingClock.inMode`, `WaitingClock.dep` (all must unfold), `WaitingClock.waits`, `WaitingClock.pileOf`, `WaitingClock.iv_natCast_eq_iff`, `WaitingClock.settles_strong`, `WaitingClock.closes_transpose`, `WaitingClock.closes_isDeterministicContextFree`; `ProgressionClock.iv`, `ProgressionClock.iv_sub`, `ProgressionClock.iv_add` |
-| `MusicConjectures.Harmony.WaitingClockEndings` (planned) | `WaitingClock.endingsHold`, `WaitingClock.endingsByOrder` |
-| `KnownResults.Combinatorics.MaximallyEven.Characterisation` | `jFun`, `IsMaximallyEven`, `isMaximallyEven_jFun` |
+| `MusicConjectures.Harmony.Pivots` | `Pivots.placements`, `Pivots.card_shared`, `Pivots.shared`, `Pivots.triads` |
+| `MusicConjectures.Harmony.LerdahlRegions` | `ProgressionClock.regionTable` (computed by the kernel) |
+| `MusicConjectures.Chords.FlipDistance` | `FlipDistance.flipGraph`, `FlipDistance.noteGraph`, `FlipDistance.plr`, `FlipDistance.flipGraph_dist_false_false`, `FlipDistance.flipGraph_dist_true_true`, `FlipDistance.exists_flipGraph_dist_false_true`, `FlipDistance.major_flipDist_le_four`, `FlipDistance.flipDist_le_five` |
+| `KnownResults.Combinatorics.MaximallyEven.Characterisation` | `jFun`, `IsMaximallyEven`, `isMaximallyEven_jFun`, `isCyclic_jFun` |
+| `KnownResults.Combinatorics.MaximallyEven.Myhill` | `HasMyhillProperty`, `IsMaximallyEven.hasMyhillProperty_iff` |
+| `KnownResults.Combinatorics.MaximallyEven.Generated` | `IsGeneratedBy`, `isGeneratedBy_jFun` |
+| `KnownResults.Combinatorics.VoiceLeading.Transposition` | `VoiceLeading.shortestDistance` |
+| `KnownResults.Combinatorics.VoiceLeading.Rotations` | `VoiceLeading.size3`, `VoiceLeading.bestRotation`, `VoiceLeading.crossedOrders`, `VoiceLeading.triads`, `VoiceLeading.rotationsSufficeFrom`, `VoiceLeading.rotationsSufficeTriads`, `VoiceLeading.rotationsSufficeTriads_eq_true` |
+| `KnownResults.GroupTheory.SpecificGroups.ChordDuality` | `ChordDuality.Chord`, `ChordDuality.wechsel`, `ChordDuality.transpose_apply` |
+| `KnownResults.GroupTheory.SpecificGroups.UniformTriadic` | `UniformTriadic.Triad`, `UniformTriadic.transpose`, `UniformTriadic.UTT` (its fields), `UniformTriadic.UTT.toPerm`, `UniformTriadic.exists_toPerm_eq_of_commute` |
+| `KnownResults.GroupTheory.SpecificGroups.NeoRiemannian` | `NeoRiemannian.Triad`, `NeoRiemannian.transpose`, `NeoRiemannian.invert`, `NeoRiemannian.P`, `NeoRiemannian.L`, `NeoRiemannian.R`, `NeoRiemannian.plrGroup`, `NeoRiemannian.tiHom_r`, `NeoRiemannian.tiHom_sr`, `NeoRiemannian.mem_tiGroup`, `NeoRiemannian.centralizer_plrGroup` |
+| `KnownResults.Combinatorics.Graph.PLRHamiltonianCycles` | `NeoRiemannian.plrGraph`, `NeoRiemannian.plrGraph_adj_iff`, `NeoRiemannian.card_isHamiltonianCycle_plrGraph` |
+| `MusicConjectures.Harmony.WaitingRules`, `MusicConjectures.Harmony.WaitingClock`, `MusicConjectures.Harmony.WaitingClockEndings` | `Pile.OnIntervals`, `Pile.pileOf_vadd`, `Pile.closes_vadd`, `Pile.resolutions`, `Pile.resolutions_rotate`, `Pile.resolutions_vadd`; `WaitingClock.Family`, `Seventh`, `Mode`, `Rule`, `Chord`, `Key`, `dep`, `popSteps`, `isAt`, `inMode`, `waits`, `pileOf`, `Closes`, `onIntervals`, `ruleMove`, `stepsBy`, `settles_strong`, `iv_natCast_eq_iff`, `endingsHold`, `leftOpen`, `endingsByOrder`, `endings_clocks` (all in the namespace `WaitingClock`) |
+| `KnownResults.GroupTheory.GroupAction.LimitedTransposition` | `AddAction.stabilizer_le_stabilizer_add`, `ZMod.vadd_finset_eq_self_iff_minimalPeriod_dvd`, `ZMod.minimalPeriod_vadd_finset_eq`, `ZMod.limitedTransposition_twelve`, `ZMod.vadd_finset_eq_self_iff_eq_zero_of_coprime`, `ZMod.add_mul_mem_of_mem`, `ZMod.forall_add_mul_mem_iff`, `ZMod.mem_stabilizer_toFinset_iff` |
+| `MusicConjectures.Regions.PadsAndTriads`, `MusicConjectures.Regions.SweepSquare` (and what they import) | `FundamentalDomains.IsConnectedDomain`, `FundamentalDomains.IsFundamentalDomain`, `FundamentalDomains.grid`, `NoteGrid.IsDomainOf`, `NoteGrid.toSet`, `NoteGrid.squareDirs`, `NoteGrid.hexDirs`, `NoteGrid.noteZ`, `NoteGrid.noteHom_toV_eq_iff`, `NoteGrid.isFundamentalDomain_ker_iff`, `Regions.Periodic.Step`, `Regions.Periodic.AllLinked`, `Regions.Periodic.hexGrid`, `Regions.Periodic.isFundamentalDomain_iff`, `Regions.Periodic.allLinked_grid`, `Regions.Periodic.allLinked_tonnetz_hex`, `Regions.Sweep.Square.count_twelve` |
 
-Planned: `KnownResults.GroupTheory.GroupAction.LimitedTransposition` (for `Symmetric.lean`), `Harmony.LerdahlClock`, `Harmony.LerdahlMore`, `Harmony.HarmonyClock`, `Metre.FormClock`,
-`Harmony.Pivots`, `Harmony.JazzClock`, `Harmony.ProgressionClock`.
+The definitions Hearsight compares with its own by the kernel (`decide`) must stay computable: the strong moves, the
+Wechsels and P, L, R, `Pivots.shared`, `regionTable`, `VoiceLeading.shortestDistance` and the list model of
+`Rotations.lean`.
+
+Planned: `Harmony.LerdahlClock`, `Harmony.LerdahlMore`, `Harmony.HarmonyClock`, `Metre.FormClock`,
+`Harmony.JazzClock`.
 
 ## Scripts
 
