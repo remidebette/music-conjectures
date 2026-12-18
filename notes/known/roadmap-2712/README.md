@@ -25,16 +25,16 @@ checked before relying on them.
 | 1.1 | regular languages are closed under concatenation and Kleene star | product and star constructions on ε-NFAs | have: PaperLib `Language.IsRegular.mul`, `IsRegular.kstar` (`Automata/KleeneClosure.lean`); cslib also |
 | 1.2 | the language of a regular expression is regular | induction on the expression with 1.1 | have: PaperLib `matches'_isRegular` |
 | 1.3 | every regular language over a finite alphabet is the language of a regular expression | state elimination (McNaughton–Yamada paths through states `< k`) | have: cslib `Cslib.Language.IsRegular.iff_regex` (`Computability/Languages/RegularLanguage.lean`), on Mathlib's `Language.IsRegular` and `RegularExpression`, through `nfa_eq_regex` |
-| 2.1 | accessible and reduced automata; a reduced accessible DFA is a reindexing of the quotient automaton | quotient by the Nerode congruence | partly: Mathlib `MyhillNerode` (left quotients), PaperLib Nerode congruence |
-| 2.2 | a minimal DFA exists, and it has as many states as the language has left quotients | the left-quotient automaton | partly: Mathlib `isRegular_iff_finite_range_leftQuotient` |
-| 2.3 | two minimal DFAs of one language are isomorphic | both are isomorphic to the left-quotient automaton | missing (check cslib's `MyhillNerode`) |
+| 2.1 | accessible and reduced automata; a reduced accessible DFA is a reindexing of the quotient automaton | quotient by the Nerode congruence | proved: `DFA.exists_reindex_eq_toDFA` (`KnownResults/Computability/MinimalDFA.lean`) |
+| 2.2 | a minimal DFA exists, and it has as many states as the language has left quotients | the left-quotient automaton | proved: `Language.exists_isMinimal`, `DFA.IsMinimal.card_eq`, `DFA.isMinimal_iff` (`MinimalDFA.lean`) |
+| 2.3 | two minimal DFAs of one language are isomorphic | both are isomorphic to the left-quotient automaton | proved: `DFA.IsMinimal.exists_reindex_eq`, `DFA.exists_reindex_eq_of_accepts_eq` (`MinimalDFA.lean`) |
 | 3.1 | every context-free language has a Chomsky normal form grammar (empty word apart) | remove ε- and unit rules, then split long rules | have: PaperLib `IsContextFree.exists_CNF` (`ContextFree/GreibachNormalForm.lean`) |
-| 3.2 | pumping lemma for context-free languages | a long word has a parse tree with a repeated nonterminal on one path | have (grammar form): PaperLib `pumping_lemma` (`ContextFree/Basic.lean`) |
-| 3.3 | `aⁿbⁿcⁿ` is not context-free | pumping | missing |
+| 3.2 | pumping lemma for context-free languages | a long word has a parse tree with a repeated nonterminal on one path | have (grammar form): PaperLib `pumping_lemma` (`ContextFree/Basic.lean`); on languages proved: `Language.IsContextFree.pumping` (`KnownResultsPaperLib/Computability/ContextFreePumping.lean`) |
+| 3.3 | `aⁿbⁿcⁿ` is not context-free | pumping | proved: `Language.not_isContextFree_anbncn` (`KnownResultsPaperLib/Computability/NotContextFreeABC.lean`) |
 | 4.1 | context-free languages are closed under union, concatenation and star | disjoint grammars with a new start symbol | have: PaperLib `Language.IsContextFree.add`, `.mul`, `.kstar` (`ContextFree/Closure.lean`) |
 | 4.2 | regular languages are context-free | a right-linear grammar from a DFA | have: PaperLib `IsRegular.isContextFree` |
 | 4.3 | context-free ∩ regular is context-free | product of a grammar (or PDA) with a DFA | have: PaperLib `IsContextFree.inf_isRegular` |
-| 4.4 | context-free languages are not closed under intersection or complement | `aⁿbⁿcᵐ ∩ aᵐbⁿcⁿ`, then De Morgan with 4.1 | missing (needs 3.3) |
+| 4.4 | context-free languages are not closed under intersection or complement | `aⁿbⁿcᵐ ∩ aᵐbⁿcⁿ`, then De Morgan with 4.1 | proved: `Language.exists_isContextFree_inf_not_isContextFree`, `Language.exists_isContextFree_compl_not_isContextFree` (`KnownResultsPaperLib/Computability/ContextFreeNotClosed.lean`) |
 
 Ours, for comparison: `MusicConjectures/Grammar/` proves harmony grammars context-free
 (`isContextFree_language`, `closes_isContextFree`), one deterministic context-free
