@@ -33,11 +33,16 @@ Only `propext`, `Classical.choice`, `Quot.sound`.
   notes, lengths in ratio two.
 - `flipGraph_dist_false_false`: `dist (a, false) (b, false) = 2 · dist a b` (Mathlib's
   `SimpleGraph.dist`; both `0` when unreachable).
+- `flipGraph_dist_true_true`: the same between two mirrors, `dist (c, true) (d, true) = 2 · dist c d`,
+  through the symmetry `negSwap` (`(x, b) ↦ (-x, !b)`) of the flip graph and `noteNeg` of the note graph.
+- The opposite kinds: `flipGraph_dist_false_true_le` (for each `k ∈ K`, at most
+  `2 · dist a (c - k) + 1`) and `exists_flipGraph_dist_false_true` (when reachable, some `k ∈ K`
+  reaches that bound: the distance is one more than twice the least note distance to a root
+  `c - k`).
 - On 12 notes: `major_flipDist_le_four` (every note is the sum of two intervals of the
-  triad, `sum_of_two_intervals`, by `decide`).
-
-Not written: the opposite-kind case as a theorem, and "every triad within five flips" for the
-mixed pairs (Hearsight's `every_triad_within_5`).
+  triad, `sum_of_two_intervals`, by `decide`), `mixed_flipDist_le_five`, and
+  `flipDist_le_five`: every triad is at most five flips from every other (Hearsight's
+  `every_triad_within_5`).
 
 ## Computed
 

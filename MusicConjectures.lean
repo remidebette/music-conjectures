@@ -172,6 +172,9 @@ public import MusicConjectures.Harmony.EndingsByOrder
 public import MusicConjectures.Harmony.LerdahlClock
 public import MusicConjectures.Grammar.GreedyParse
 public import MusicConjectures.Harmony.LoopRotation
+public import MusicConjectures.Harmony.WaitingRules
+public import MusicConjectures.Harmony.WaitingClock
+public import MusicConjectures.Harmony.WaitingClockEndings
 public import MusicConjectures.Harmony.LoopHome
 public import MusicConjectures.Harmony.ClockByOrder
 public import MusicConjectures.Harmony.LerdahlMore

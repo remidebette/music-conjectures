@@ -91,7 +91,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 | Folder | What |
 |---|---|
-| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), what a key hears written once for every note clock and taken at the fifth of 7 on 12 notes (`ClockReading`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
+| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), what a relation of waiting needs for the results about it, stated once for every relation that has it (`WaitingRules`), Hearsight's own rules on every note clock as a second instance, and their endings (`WaitingClock`, `WaitingClockEndings`), what a key hears written once for every note clock and taken at the fifth of 7 on 12 notes (`ClockReading`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
 | `Grammar/` | grammars of chord progressions: trees, a chart parser, Chomsky normal form and CYK, weighted trees and the cheapest one (`Grammar*`), the greedy pile as a parser (`GreedyParse`, `Ambiguity`), why harmony is more than finite-state (`HarmonySyntax`, `SyntaxDCFL`), Rohrmeier's 2011 and 2020 grammars, HarmTrace, Steedman's blues |
 | `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`, written once in `FormReading`), and both on every note clock (`MetreByOrder`, `FormByOrder`, `FormByOrder/*`) |
 | `Chords/` | sets of notes and their symmetries: the notes every encoding of a chord sounds, and the proof that the encodings agree (`ChordNotes`), the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
@@ -102,7 +102,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: an ordered path through the ideas of Flieder's two papers), `notes/candidates.md` (the Left to Solve problems kept), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: an ordered path through the ideas of Flieder's two papers), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
@@ -120,7 +120,7 @@ renames or hides one of them says so in its pull request.
 | `MusicConjectures.Grammar.GreedyParse` | `Pile.Derives`, `Pile.greedy_sound`, `Pile.greedy_complete` |
 | `MusicConjectures.Harmony.Pivots` | `Pivots.placements`, `Pivots.card_shared`, `Pivots.shared`, `Pivots.triads` |
 | `MusicConjectures.Harmony.LerdahlRegions` | `ProgressionClock.regionTable` (computed by the kernel) |
-| `MusicConjectures.Chords.FlipDistance` | `FlipDistance.flipGraph`, `FlipDistance.noteGraph`, `FlipDistance.plr`, `FlipDistance.flipGraph_dist_false_false`, `FlipDistance.major_flipDist_le_four` |
+| `MusicConjectures.Chords.FlipDistance` | `FlipDistance.flipGraph`, `FlipDistance.noteGraph`, `FlipDistance.plr`, `FlipDistance.flipGraph_dist_false_false`, `FlipDistance.flipGraph_dist_true_true`, `FlipDistance.exists_flipGraph_dist_false_true`, `FlipDistance.major_flipDist_le_four`, `FlipDistance.flipDist_le_five` |
 | `KnownResults.Combinatorics.MaximallyEven.Characterisation` | `jFun`, `IsMaximallyEven`, `isMaximallyEven_jFun`, `isCyclic_jFun` |
 | `KnownResults.Combinatorics.MaximallyEven.Myhill` | `HasMyhillProperty`, `IsMaximallyEven.hasMyhillProperty_iff` |
 | `KnownResults.Combinatorics.MaximallyEven.Generated` | `IsGeneratedBy`, `isGeneratedBy_jFun` |
@@ -130,14 +130,16 @@ renames or hides one of them says so in its pull request.
 | `KnownResults.GroupTheory.SpecificGroups.UniformTriadic` | `UniformTriadic.Triad`, `UniformTriadic.transpose`, `UniformTriadic.UTT` (its fields), `UniformTriadic.UTT.toPerm`, `UniformTriadic.exists_toPerm_eq_of_commute` |
 | `KnownResults.GroupTheory.SpecificGroups.NeoRiemannian` | `NeoRiemannian.Triad`, `NeoRiemannian.transpose`, `NeoRiemannian.invert`, `NeoRiemannian.P`, `NeoRiemannian.L`, `NeoRiemannian.R`, `NeoRiemannian.plrGroup`, `NeoRiemannian.tiHom_r`, `NeoRiemannian.tiHom_sr`, `NeoRiemannian.mem_tiGroup`, `NeoRiemannian.centralizer_plrGroup` |
 | `KnownResults.Combinatorics.Graph.PLRHamiltonianCycles` | `NeoRiemannian.plrGraph`, `NeoRiemannian.plrGraph_adj_iff`, `NeoRiemannian.card_isHamiltonianCycle_plrGraph` |
+| `MusicConjectures.Harmony.WaitingRules`, `MusicConjectures.Harmony.WaitingClock`, `MusicConjectures.Harmony.WaitingClockEndings` | `Pile.OnIntervals`, `Pile.pileOf_vadd`, `Pile.closes_vadd`, `Pile.resolutions`, `Pile.resolutions_rotate`, `Pile.resolutions_vadd`; `WaitingClock.Family`, `Seventh`, `Mode`, `Rule`, `Chord`, `Key`, `dep`, `popSteps`, `isAt`, `inMode`, `waits`, `pileOf`, `Closes`, `onIntervals`, `ruleMove`, `stepsBy`, `settles_strong`, `iv_natCast_eq_iff`, `endingsHold`, `leftOpen`, `endingsByOrder`, `endings_clocks` (all in the namespace `WaitingClock`) |
+| `KnownResults.GroupTheory.GroupAction.LimitedTransposition` | `AddAction.stabilizer_le_stabilizer_add`, `ZMod.vadd_finset_eq_self_iff_minimalPeriod_dvd`, `ZMod.minimalPeriod_vadd_finset_eq`, `ZMod.limitedTransposition_twelve`, `ZMod.vadd_finset_eq_self_iff_eq_zero_of_coprime`, `ZMod.add_mul_mem_of_mem`, `ZMod.forall_add_mul_mem_iff`, `ZMod.mem_stabilizer_toFinset_iff` |
+| `MusicConjectures.Regions.PadsAndTriads`, `MusicConjectures.Regions.SweepSquare` (and what they import) | `FundamentalDomains.IsConnectedDomain`, `FundamentalDomains.IsFundamentalDomain`, `FundamentalDomains.grid`, `NoteGrid.IsDomainOf`, `NoteGrid.toSet`, `NoteGrid.squareDirs`, `NoteGrid.hexDirs`, `NoteGrid.noteZ`, `NoteGrid.noteHom_toV_eq_iff`, `NoteGrid.isFundamentalDomain_ker_iff`, `Regions.Periodic.Step`, `Regions.Periodic.AllLinked`, `Regions.Periodic.hexGrid`, `Regions.Periodic.isFundamentalDomain_iff`, `Regions.Periodic.allLinked_grid`, `Regions.Periodic.allLinked_tonnetz_hex`, `Regions.Sweep.Square.count_twelve` |
 
 The definitions Hearsight compares with its own by the kernel (`decide`) must stay computable: the strong moves, the
 Wechsels and P, L, R, `Pivots.shared`, `regionTable`, `VoiceLeading.shortestDistance` and the list model of
 `Rotations.lean`.
 
 Planned: `Harmony.LerdahlClock`, `Harmony.LerdahlMore`, `Harmony.HarmonyClock`, `Metre.FormClock`,
-`Harmony.JazzClock`; the regions (`Regions.Sweep.Square.count_twelve`, `Regions.Periodic.mo92966_main`), once
-Hearsight's test of connection is proved correct.
+`Harmony.JazzClock`.
 
 ## Scripts
 
