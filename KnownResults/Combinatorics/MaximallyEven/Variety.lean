@@ -20,8 +20,10 @@ Sources:
   (1985) 249–270, https://doi.org/10.2307/843615 (journal pages): cardinality equals variety for
   the usual diatonic scale, Thm 1, p. 260;
 * E. Amiot, *Gammes bien réparties et transformée de Fourier discrète*, arXiv:math/0604210v1
-  (2006), Thm 12 (page to check): for a maximally even scale of `d` notes on a note clock of
-  `c` notes, with `d' = d / gcd(c, d)`, the runs of `n` steps take `min(n + 1, d')` forms.
+  (2006), Thm 12, p. 10 (whose general proof refers to J. Clough and J. Douthett, *Maximally even
+  sets*, J. Music Theory 35 (1991), Thm 1.10, p. 114): for a maximally even scale of `d` notes
+  on a note clock of `c` notes, with `d' = d / gcd(c, d)`, the runs of `n` steps take
+  `min(n + 1, d')` forms.
 
 Here, with the scales of `Defs.lean` (`a : ℤ → ℤ`, going round the note clock in `d` steps):
 

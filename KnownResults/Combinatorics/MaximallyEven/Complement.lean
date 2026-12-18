@@ -6,10 +6,11 @@ public import KnownResults.Combinatorics.MaximallyEven.CountSets
 # The notes left out by a maximally even scale form a maximally even scale
 
 J. Clough and J. Douthett, *Maximally even sets*, J. Music Theory 35 (1991) 93–173,
-https://doi.org/10.2307/843811, Thm 3.3 (page to check): the complement of a maximally even
-set of `d` pitch classes on a note clock of `c` notes is maximally even (of `c - d` pitch
-classes). Also E. Amiot, *David Lewin and maximally even sets*, J. Math. Music 1 (2007)
-157–172, arXiv:math/0604210, Thm 6 (page to check).
+https://doi.org/10.2307/843811, Thm 3.3, p. 150: the complement of a maximally even set of `d` pitch
+classes on a note clock of `c` notes is maximally even (of `c - d` pitch classes). Also E. Amiot,
+*Gammes bien réparties et transformée de Fourier discrète*, arXiv:math/0604210 (2006), Thm 6, p. 5,
+and its counterpart in E. Amiot, *David Lewin and maximally even sets*, J. Math. Music 1(3) (2007)
+157–172, doi:10.1080/17459730701654990, Prop. 3.2, p. 163.
 
 Here, with the scales of `Defs.lean` (`a : ℤ → ℤ` read upward without end) and their sets of
 notes `Set.range a` (as in `CountSets.lean`):

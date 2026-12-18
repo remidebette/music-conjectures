@@ -16,7 +16,8 @@ necklace. Here the correspondence is stated, and the chord types counted, for ev
   its necklace.
 * `card_chordTypes_eq_transpositionClassCount`, `mul_card_chordTypes` : the number of chord types,
   for every `k`, by the formula of `KnownResults/Combinatorics/Enumerative/ChordNecklaces.lean`;
-  `card_chordTypes_seven`, five triads on 7 degrees (Flieder, Theorem 3.1), is its case `n = 7`.
+  `card_chordTypes_seven`, five triads on 7 degrees (Flieder, Theorem 3.1, p. 10) and five
+  four-note chords (computed here: Flieder states only the triads), is its case `n = 7`.
 * `card_chordTypes_with_transpositions` : the number of chord types with exactly `n / d` different
   transpositions. There are none unless `d` divides `k`, and otherwise as many as there are types of
   `k / d` notes on `n / d` degrees with no symmetry, which Möbius inversion counts.
@@ -185,8 +186,10 @@ theorem mul_card_chordTypes (n k : ℕ) [NeZero n] :
       ∑ d ∈ n.divisors, if d ∣ k then Nat.totient d * (n / d).choose (k / d) else 0 := by
   rw [card_chordTypes_eq_transpositionClassCount, ChordNecklaces.mul_transpositionClassCount]
 
-/-- **D. Flieder, *A theory of scales and orbit covers*, arXiv:2604.02373, Theorem 3.1
-(p. 10).** On 7 degrees there are five types of triad, and five types of four-note chord. -/
+/-- On 7 degrees there are five types of triad (**D. Flieder, *A theory of scales and orbit covers*,
+arXiv:2604.02373, Theorem 3.1, p. 10**), and five types of four-note chord: Flieder states only the
+triads; the four-note count is computed here from `mul_card_chordTypes` (it is also the triad count
+again, by taking complements on 7 degrees). -/
 theorem card_chordTypes_seven : (chordTypes 7 3).card = 5 ∧ (chordTypes 7 4).card = 5 := by
   have h3 := mul_card_chordTypes 7 3
   have h4 := mul_card_chordTypes 7 4
