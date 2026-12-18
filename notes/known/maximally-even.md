@@ -110,7 +110,8 @@ The statements below are summaries written here.
 Searched again, wider: Mathlib, Tau Ceti and its roadmap repository, formal-papers,
 formal-conjectures (text of the sources at their main branches; pull requests by title).
 
-- **Tau Ceti roadmap PR 3456** (open, opened 2026-12-02 by another contributor):
+- **Tau Ceti roadmap PR 3456** (opened 2026-12-02 by another contributor; closed unmerged on
+  2026-12-17 by its author as outside Tau Ceti's scope, the branch kept so it can be reopened):
   https://github.com/TauCetiProject/TauCetiRoadmap/pull/3456, roadmap
   *MaximallyEvenSetsAndWellFormedScales*. Its Layer 1 is our work: maximal evenness on
   `Finset (ZMod c)` read as an endless note sequence, the J-representation (1.2), uniqueness up to
@@ -121,8 +122,11 @@ formal-conjectures (text of the sources at their main branches; pull requests by
   (Carey–Clampitt). Only statements with `sorry` there (`Suggested.lean`); no Lean proof of any of
   it found in Tau Ceti. Our files prove its 1.2 and the rotation half of 1.3 on another shape
   (`ℤ → ℤ` scales instead of `Finset (ZMod c)`), and the Myhill and generator facts it mentions
-  in passing (1.1, 3.1). So our natural venue is that roadmap: a bridge to its `noteSeq`/`jSet`
-  and the count would make Layer 1 complete. Offering is the maintainer's decision.
+  in passing (1.1, 3.1). It was our natural venue: a port of 1.2, 1.3, 2.1 (⇒) and 3.1 on its
+  exact statements and definitions, against Tau Ceti main, is in the maintainer's fork
+  (https://github.com/remidebette/TauCeti/pull/1), waiting for the roadmap to land. With the
+  roadmap closed, where to offer it (the roadmap reopened, Mathlib, or nowhere for now) is the
+  maintainer's decision.
 - **Tau Ceti main** (after our pin `d91980b`): the three-gap theorem for **every real** `α`,
   rational included (`TauCeti/Dynamics/Rotation/ThreeGap/`, Tau Ceti PRs 45756, 46921, 47588,
   merged 2026-11-26 to 2026-12-02). The three gap theorem on a finite cycle ℤ/c is therefore done
@@ -242,4 +246,4 @@ grep for `range_comp`, `range_inj`, `StrictMono`, `OrderIso` on `ℤ`, `rotate` 
 
 Tau Ceti (`v4.36.0`): nothing on maximally even sets, Christoffel or Sturmian words (its
 "Christoffel" hits are the Christoffel symbols of differential geometry); the roadmap's shapes
-(PR 3456) are as described above.
+(PR 3456, closed) are as described above.
