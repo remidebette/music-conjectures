@@ -29,6 +29,8 @@ public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
 public import KnownResults.Combinatorics.MaximallyEven.Count
 public import KnownResults.Combinatorics.MaximallyEven.CountSets
 public import KnownResults.Combinatorics.MaximallyEven.Mechanical
+public import KnownResults.Combinatorics.MaximallyEven.Preimage
+public import KnownResults.Combinatorics.MaximallyEven.IndicatorWord
 public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
 public import KnownResults.Combinatorics.VoiceLeading.SortedMatching
 public import KnownResults.Combinatorics.VoiceLeading.Transposition
