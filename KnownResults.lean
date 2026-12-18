@@ -25,6 +25,7 @@ public import KnownResults.Combinatorics.MaximallyEven.Generated
 public import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
 public import KnownResults.GroupTheory.SpecificGroups.ChordDuality
 public import KnownResults.GroupTheory.SpecificGroups.UniformTriadic
+public import KnownResults.GroupTheory.GroupAction.LimitedTransposition
 public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
 public import KnownResults.Combinatorics.MaximallyEven.Count
 public import KnownResults.Combinatorics.MaximallyEven.CountSets
