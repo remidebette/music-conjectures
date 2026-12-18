@@ -112,14 +112,32 @@ renames or hides one of them says so in its pull request.
 
 | Module | Declarations |
 |---|---|
-| `MusicConjectures.Harmony.Progression` | `Progression.Key`, `Progression.Chord`, `Progression.Rule`, `Progression.dep` |
-| `MusicConjectures.Harmony.Loops` | `Progression.strong`, `Progression.settles_strong` |
+| `MusicConjectures.Harmony.HarmonyBase` | `Progression.Rule` |
+| `MusicConjectures.Harmony.ProgressionClock` | `ProgressionClock.Chord`, `ProgressionClock.Key`, `ProgressionClock.dep` |
+| `MusicConjectures.Metre.FormReading` | `ProgressionClock.strong`, `ProgressionClock.strong_comm`, `ProgressionClock.settles_strong`, `ProgressionClock.restsOn` (must unfold) |
+| `MusicConjectures.Harmony.Loops` | `Progression.strong`, `ProgressionClock.strong_twelve` |
 | `MusicConjectures.Harmony.Pile` | `Pile.step`, `Pile.settle` (both must unfold), `Pile.pileOf` |
 | `MusicConjectures.Grammar.GreedyParse` | `Pile.Derives`, `Pile.greedy_sound`, `Pile.greedy_complete` |
-| `KnownResults.Combinatorics.MaximallyEven.Characterisation` | `jFun`, `IsMaximallyEven`, `isMaximallyEven_jFun` |
+| `MusicConjectures.Harmony.Pivots` | `Pivots.placements`, `Pivots.card_shared`, `Pivots.shared`, `Pivots.triads` |
+| `MusicConjectures.Harmony.LerdahlRegions` | `ProgressionClock.regionTable` (computed by the kernel) |
+| `MusicConjectures.Chords.FlipDistance` | `FlipDistance.flipGraph`, `FlipDistance.noteGraph`, `FlipDistance.plr`, `FlipDistance.flipGraph_dist_false_false`, `FlipDistance.major_flipDist_le_four` |
+| `KnownResults.Combinatorics.MaximallyEven.Characterisation` | `jFun`, `IsMaximallyEven`, `isMaximallyEven_jFun`, `isCyclic_jFun` |
+| `KnownResults.Combinatorics.MaximallyEven.Myhill` | `HasMyhillProperty`, `IsMaximallyEven.hasMyhillProperty_iff` |
+| `KnownResults.Combinatorics.MaximallyEven.Generated` | `IsGeneratedBy`, `isGeneratedBy_jFun` |
+| `KnownResults.Combinatorics.VoiceLeading.Transposition` | `VoiceLeading.shortestDistance` |
+| `KnownResults.Combinatorics.VoiceLeading.Rotations` | `VoiceLeading.size3`, `VoiceLeading.bestRotation`, `VoiceLeading.crossedOrders`, `VoiceLeading.triads`, `VoiceLeading.rotationsSufficeFrom`, `VoiceLeading.rotationsSufficeTriads`, `VoiceLeading.rotationsSufficeTriads_eq_true` |
+| `KnownResults.GroupTheory.SpecificGroups.ChordDuality` | `ChordDuality.Chord`, `ChordDuality.wechsel`, `ChordDuality.transpose_apply` |
+| `KnownResults.GroupTheory.SpecificGroups.UniformTriadic` | `UniformTriadic.Triad`, `UniformTriadic.transpose`, `UniformTriadic.UTT` (its fields), `UniformTriadic.UTT.toPerm`, `UniformTriadic.exists_toPerm_eq_of_commute` |
+| `KnownResults.GroupTheory.SpecificGroups.NeoRiemannian` | `NeoRiemannian.Triad`, `NeoRiemannian.transpose`, `NeoRiemannian.invert`, `NeoRiemannian.P`, `NeoRiemannian.L`, `NeoRiemannian.R`, `NeoRiemannian.plrGroup`, `NeoRiemannian.tiHom_r`, `NeoRiemannian.tiHom_sr`, `NeoRiemannian.mem_tiGroup`, `NeoRiemannian.centralizer_plrGroup` |
+| `KnownResults.Combinatorics.Graph.PLRHamiltonianCycles` | `NeoRiemannian.plrGraph`, `NeoRiemannian.plrGraph_adj_iff`, `NeoRiemannian.card_isHamiltonianCycle_plrGraph` |
+
+The definitions Hearsight compares with its own by the kernel (`decide`) must stay computable: the strong moves, the
+Wechsels and P, L, R, `Pivots.shared`, `regionTable`, `VoiceLeading.shortestDistance` and the list model of
+`Rotations.lean`.
 
 Planned: `Harmony.LerdahlClock`, `Harmony.LerdahlMore`, `Harmony.HarmonyClock`, `Metre.FormClock`,
-`Harmony.Pivots`, `Harmony.JazzClock`, `Harmony.ProgressionClock`.
+`Harmony.JazzClock`; the regions (`Regions.Sweep.Square.count_twelve`, `Regions.Periodic.mo92966_main`), once
+Hearsight's test of connection is proved correct.
 
 ## Scripts
 
