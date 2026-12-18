@@ -28,6 +28,7 @@ public import KnownResults.GroupTheory.SpecificGroups.UniformTriadic
 public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
 public import KnownResults.Combinatorics.MaximallyEven.Count
 public import KnownResults.Combinatorics.MaximallyEven.CountSets
+public import KnownResults.Combinatorics.MaximallyEven.Mechanical
 public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
 public import KnownResults.Combinatorics.VoiceLeading.SortedMatching
 public import KnownResults.Combinatorics.VoiceLeading.Transposition
