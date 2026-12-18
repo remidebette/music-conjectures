@@ -41,6 +41,7 @@ public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
+public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
 
 /-!
 # KnownResults

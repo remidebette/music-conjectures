@@ -58,18 +58,25 @@ same as the major triad's.*
 ## Step 3. On 12 notes the web fixes the chord
 
 **Idea.** On 12 notes no two chords share a web unless one is an affine image of the other: the
-web shows the chord up to transposition, inversion and the circle of fifths (computed for every
-chord; proved in Lean for three and four notes). The web sees more than interval content: the
+web shows the chord up to transposition, inversion and the circle of fifths (proved in Lean,
+`isBCI_twelve`, by a computation the kernel checks). The web sees more than interval content: the
 hexachords C C♯ D E F F♯ and C C♯ D D♯ E G♯ have the same interval content and different webs.
 
 **Play.** The two hexachords, as clusters and spread out.
 
 **Read.** SAI Theorem 4, p. 5, and Theorem 5, p. 8 (the cases known in print: primes, 4, 9 and
 twice a prime). Lean: `triadNerveConverse` (`Chords/TriadThird.lean`), `tetradNerveConverse`
-(`Chords/TetradNerve.lean`).
+(`Chords/TetradNerve.lean`); `isBCI_twelve` (`Chords/BCITwelve.lean`), with the invariant of
+`Chords/WebRefinement.lean`: mark a transposition, colour each block of the web from its
+transpositions and each transposition from its blocks, and repeat.
 
 **Question.** 12 is `4 · 3`. Is it covered by SAI's Theorems 4 and 5? *Answer: no; 12 is neither a
-power of a prime nor twice a prime. Here it rests on the computation.*
+power of a prime nor twice a prime. Here it rests on a computation, checked in Lean.*
+
+**Question.** The pentachords C C♯ D♯ F F♯ and C C♯ D E G have the same interval content. Are
+their webs the same? *Answer: no (they are different affine classes, and 12 is BCI); colour
+refinement from one marked transposition does not see the difference within three rounds, and
+marking a second one does.*
 
 ## Step 4. Where it fails: 8, 18, 24
 
@@ -95,14 +102,33 @@ outside the list has 8, 18, 27, `p²` or `9 p` notes inside it (`p ≥ 5` prime)
 has a pair of chords with one web. On `p²` notes: the multiples of `p` with `{1, 1 + p}`, and the
 multiples of `p` with `{1, 1 + 2 p}`; the renaming doubles each note's distance to its residue
 modulo `p`. (It was known before but for 18, by another road: BCI implies CI, SAI Theorem 1, p. 2,
-and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5.) The "if" half is open beyond the cases
-of Step 3.
+and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5.) The "if" half is known for the `n` with `gcd(n, φ(n)) = 1`
+(15, 33, 35, …), through Pálfy's theorem on structures with a cyclic automorphism. In Lean: every
+prime (`isBCI_prime`, `Chords/BCIPrime.lean`: Sylow's theorem makes the transpositions and their
+renamed copy conjugate), every twice an odd prime (`isBCI_twicePrime`, `Chords/BCITwicePrime.lean`:
+the same Sylow step on the even translations, and a count of the notes a bijection of order `p`
+fixes), and every BCI note clock up to 15 by computation (`Chords/BCISmall.lean`,
+`BCITwelve.lean`, `BCIFifteen.lean`). Open from 20 and 21 on.
+
+Which chords share a web? On the note clocks up to 27 that are not BCI, almost every pair is a
+*slide* (`nerveIso_slide_class`, `Chords/BCIWebMoves.lean`): keep a part of the chord that repeats
+under a step `(1 - u) d`, and stretch the other notes, all in one class modulo `d`, by `u` around
+their residue. Slides explain every pair on 8, 18, 25 and 27, all but one on 16 and all but nine on
+24 (`scripts/bci_web_moves.js`). For the ten pairs left, the renaming is affine on each class
+modulo 2 or 4 (`nerveIso_classAffine`), with different multipliers on different classes.
+
+**Question.** Why does the Sylow argument work on 13 notes and not on 26? *Answer: on 13 notes
+the transpositions form a group of order 13, and 13² does not divide 13!, so they are a Sylow
+subgroup of any group of renamings that contains them, and any two such subgroups are conjugate.
+On 26 notes the transpositions have order 26 and 13² divides 26!: nothing forces them to be
+Sylow.*
 
 **Read.** SAI Theorem 3, p. 5; DR Problem 2.13, p. 7. Lean: `BCINoteClockConjecture`;
 `IsBCI.eq_nine_or_exists`, `not_isBCI_sq`, `not_isBCI_nine_mul` (`Chords/BCISlides.lean`).
 
 **Question.** Is 36 BCI? And 60? *Answer: 36 is not (a multiple of 18); 60 = 4 · 15 with 15 odd and
-squarefree, so the conjecture says yes, and nothing here proves it.*
+squarefree, so the conjecture says yes, and nothing here proves it; `gcd(60, φ(60)) = 4`, so
+Pálfy's theorem does not either.*
 
 **Question.** On 49 notes, rename each note `r + 7 k` (`r` from 0 to 6) as `r + 14 k`. Where do the
 notes of the chord {multiples of 7, 1, 8} go, and is the renaming a multiplication followed by a

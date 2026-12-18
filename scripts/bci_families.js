@@ -1,5 +1,6 @@
 // Explicit pairs of chords with the same shared-note web on note clocks past 31 notes, for the
-// forbidden divisors of MusicConjectures/Chords/BCINoteClocks.lean (p², 9 p).
+// forbidden divisors of MusicConjectures/Chords/BCINoteClocks.lean (p², 9 p); and the class lists
+// of MusicConjectures/Chords/BCITwelve.lean.
 //
 // Usage:
 //   node scripts/bci_families.js iso N A B        chords as 0,1,4: the renaming of transpositions
@@ -7,6 +8,16 @@
 //   node scripts/bci_families.js sub N D K        every chord made of the multiples of N / D (a
 //                                                  sub-clock of D notes) and K more notes, one per
 //                                                  affine class: the pairs with one web
+//   node scripts/bci_families.js reps N           one chord in each affine class of each size up
+//                                                  to N / 2 (the lists of BCITwelve.lean for 12),
+//                                                  and the classes that chordSig of
+//                                                  MusicConjectures/Chords/WebRefinement.lean (same
+//                                                  hashes, in BigInt) fails to tell apart
+//   node scripts/bci_families.js lean MODULE NAME=N ...
+//                                                  the Lean module MusicConjectures.Chords.MODULE
+//                                                  proving IsBCI N as isBCI_NAME for each pair
+//                                                  (BCICompute.lean's recipe); stops if chordSig
+//                                                  does not tell the classes of some N apart
 // Same method as scripts/bci_note_clocks.js (refinement and individualisation), on arrays.
 'use strict';
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -114,5 +125,106 @@ if (require.main === module) {
     }
     console.log(`n=${n} sub-clock of ${d} notes + ${k}: ${cls.length} classes, ${groups.length} webs`);
     for (const g of groups) if (g.length > 1) console.log('  ' + g.map((C) => '{' + C.join(',') + '}').join(' ~ '));
+  } else if (cmd === 'reps' || cmd === 'lean') {
+    const P = (1n << 61n) - 1n, mix = (c) => (c * c * c + 3n * c + 11n) % P;
+    const tables = (n) => {
+      const blocks = (A) => {
+        const S = new Map();
+        for (let x = 0; x < n; x++) { const b = A.map((a) => mod(x - a, n)).sort((p, q) => p - q); S.set(b.join(), b); }
+        return [...S.values()];
+      };
+      // colourSig S r w K: r and w coloured 1 and 2, the rest 3, then K rounds
+      const colourSig = (S, r, w, K) => {
+        let pc = []; for (let t = 0; t < n; t++) pc.push(t === r ? 1n : t === w ? 2n : 3n);
+        for (let k = 0; k < K; k++) {
+          const bc = S.map((b) => b.reduce((acc, t) => acc + mix(pc[t]), 0n) % P);
+          pc = pc.map((c, t) => { let acc = 0n; S.forEach((b, i) => { if (b.includes(t)) acc += mix(bc[i]); }); return (c * 1000003n + acc) % P; });
+        }
+        return pc.reduce((acc, c) => acc + mix(c), 0n) % P;
+      };
+      const webSig = (S, K) => { let acc = 0n; for (let w = 0; w < n; w++) acc += mix(colourSig(S, 0, w, K)); return acc % P; };
+    const U = units(n), out = [];
+    for (let k = 1; k <= n / 2; k++) {
+      const cls = new Map();
+      const rec = (start, chosen) => {
+        if (chosen.length === k) { const C = canon(n, chosen, U); cls.set(C.join(), C); return; }
+        for (let i = start; i < n; i++) rec(i + 1, chosen.concat([i]));
+      };
+      rec(1, [0]);
+      const L = [...cls.values()].sort((a, b) => { for (let i = 0; i < k; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; });
+      const seen = new Map(), clash = [];
+      for (const C of L) {
+        const S = blocks(C), key = colourSig(S, 0, 0, 3) + ',' + webSig(S, 2);
+        if (seen.has(key)) clash.push('{' + seen.get(key) + '} {' + C.join(',') + '}'); else seen.set(key, C.join(','));
+      }
+      out.push({ k, L, clash });
+    }
+    return out;
+    };
+    if (cmd === 'reps') {
+      for (const { k, L, clash } of tables(n)) {
+        console.log(`size ${k}: ${L.length} classes; chordSig clashes: ${clash.length ? clash.join(' ') : 'none'}`);
+        console.log('  ' + L.map((C) => '{' + C.join(', ') + '}').join(', '));
+      }
+    } else {
+      const moduleName = N, pairs = process.argv.slice(4).map((t) => t.split('='));
+      const wrap = (items, indent) => {
+        const lines = []; let cur = indent + '[';
+        items.forEach((it, i) => {
+          const piece = it + (i < items.length - 1 ? ', ' : ']');
+          if (cur.length + piece.length > 100) { lines.push(cur.trimEnd()); cur = indent + ' '; }
+          cur += piece;
+        });
+        lines.push(cur);
+        return lines.join('\n');
+      };
+      const body = [];
+      for (const [name, nStr] of pairs) {
+        const m = Number(nStr), T = tables(m), U = [];
+        for (let u = 1; u < m; u++) if (gcd(u, m) === 1) U.push(u);
+        for (const { k, clash } of T) if (clash.length) { console.error(`n=${m} size ${k}: chordSig clashes ${clash[0]}`); process.exit(1); }
+        const Name = name[0].toUpperCase() + name.slice(1);
+        body.push(`/-! ### ${m} notes -/\n`);
+        for (const { k, L } of T) {
+          body.push(`/-- One chord of ${k} note${k > 1 ? 's' : ''} in each affine class on ${m} notes (${L.length}). -/`);
+          body.push(`def reps${Name}${k} : List (Finset (ZMod ${m})) :=`);
+          body.push(wrap(L.map((C) => '{' + C.join(', ') + '}'), '  ') + '\n');
+          body.push(`theorem reps${Name}${k}_cover :\n    coverCheck ${m} ${k} [${U.join(', ')}] reps${Name}${k} = true := by\n  decide +kernel\n`);
+          body.push(`theorem reps${Name}${k}_sig : (reps${Name}${k}.map chordSig).Nodup := by decide +kernel\n`);
+        }
+        const kmax = T.length;
+        body.push(`/-- **The note clock of ${m} notes is BCI.** -/`);
+        body.push(`theorem isBCI_${name} : IsBCI ${m} := by`);
+        body.push(`  have hU : ∀ u ∈ [${U.join(', ')}], Nat.Coprime u ${m} := by decide`);
+        body.push(`  refine isBCI_of_tables (fun u hu => (ZMod.isUnit_iff_coprime u ${m}).mpr (hU u hu)) ?_`);
+        body.push(`  intro k h1 h2`);
+        body.push(`  have hk : k ≤ ${kmax} := by omega`);
+        body.push(`  interval_cases k`);
+        for (const { k } of T) body.push(`  · exact ⟨_, reps${Name}${k}_cover, reps${Name}${k}_sig⟩`);
+        body.push('');
+      }
+      const list = pairs.map(([name, nStr]) => `\n* \`isBCI_${name}\`: ${nStr} notes`).join('');
+      console.log(`module
+
+public import MusicConjectures.Chords.BCICompute
+public import Mathlib.Tactic.IntervalCases
+
+/-!
+# Small BCI note clocks, by computation
+
+Generated by \`node scripts/bci_families.js lean ${moduleName} ${process.argv.slice(4).join(' ')}\`;
+do not edit by hand. The recipe of \`BCICompute\` (\`isBCI_of_tables\`): for each size up to half the
+notes, one chord in each affine class, a kernel check that every chord is an affine image of one
+of them, and a kernel check that \`chordSig\` tells them apart. Proved here:
+${list}
+-/
+
+@[expose] public section
+
+namespace OrbitCover
+
+${body.join('\n')}
+end OrbitCover`);
+    }
   }
 }

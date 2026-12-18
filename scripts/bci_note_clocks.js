@@ -173,7 +173,9 @@ let lastMap = null;
 
 // node scripts/bci_note_clocks.js iso N A B, chords as 0,1,4,6,12: prints the renaming e of the
 // transpositions (side 0) of an isomorphism, as the list e(0), ..., e(N - 1), if there is one.
-if (process.argv[2] === 'iso') {
+module.exports = { clock, isRep, invariants, isomorphic, popcount, gcd, lastMap: () => lastMap };
+
+if (require.main === module && process.argv[2] === 'iso') {
   const n = Number(process.argv[3]);
   const c = clock(n);
   const mask = (t) => t.split(',').map(Number).reduce((m, x) => (m | (1 << x)) >>> 0, 0);
@@ -182,7 +184,7 @@ if (process.argv[2] === 'iso') {
   process.exit(0);
 }
 
-for (let n = FROM; n <= TO; n++) {
+if (require.main === module) for (let n = FROM; n <= TO; n++) {
   const c = clock(n);
   const kmax = Math.min(Number.isFinite(KMAX) ? KMAX : n, Math.floor(n / 2));
   const reps = [];

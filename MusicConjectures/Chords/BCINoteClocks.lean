@@ -57,10 +57,16 @@ and Iranmanesh, Theorem 1, p. 2), and the cyclic CI groups are those of order 8,
 case", J. Combin. Theory Ser. A 72 (1995), 118–134, and "On Ádám's conjecture for circulant
 graphs", Discrete Math. 167 (1997), 497–510, as quoted in Sattari et al., Theorem 3, p. 5); 8 and
 18 are excluded here. The "if" half is known for the primes and 9 (Sattari et al., Theorem 4,
-p. 5, citing Arezoomand and Taeri), for `2 p` (Theorem 5, p. 8) and for 4. For the other `k`,
-`2 k`, `4 k` (15, 20, 21, 28, 30, …) it is open as far as the papers named here go; it is the cyclic
-case of Dobson and Robson's Problem 2.13. The "only if" half is proved in `BCISlides`, without
-Muzychuk's theorem, by a pair of chords on each note clock of `p²` or `9 p` notes.
+p. 5, citing Arezoomand and Taeri), for `2 p` (Theorem 5, p. 8) and for 4. It also holds when
+`gcd(n, φ(n)) = 1` (15, 33, 35, …): P. P. Pálfy, "Isomorphism problem for relational structures
+with a cyclic automorphism", European J. Combin. 8 (1987), 35–43, proves `ZMod n` CI for every
+relational structure then, and the blocks of a chord (`blocks`) are such a structure, kept by the
+translations, which a nerve isomorphism carries onto the blocks of the other chord
+(`NerveIso.blocks_image`). For the other `k`, `2 k`, `4 k` (20, 21, 28, 30, …) it is open as far
+as the papers named here go; it is the cyclic case of Dobson and Robson's Problem 2.13. The "only if" half is proved in `BCISlides`, without
+Muzychuk's theorem, by a pair of chords on each note clock of `p²` or `9 p` notes. Of the "if"
+half, the primes are proved in `BCIPrime` (Babai's argument), and 4, 6, 9, 10, 12, 14 and 15 by
+computation (`BCISmall`, `BCITwelve`, `BCIFifteen`).
 
 Musically: on 12 notes the web of shared notes between the transpositions of a chord pins the
 chord down, up to transposition, inversion and the multiplications by 5 and 7 (the circle of
