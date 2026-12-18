@@ -118,7 +118,7 @@ renames or hides one of them says so in its pull request.
 | `MusicConjectures.Grammar.GreedyParse` | `Pile.Derives`, `Pile.greedy_sound`, `Pile.greedy_complete` |
 | `KnownResults.Combinatorics.MaximallyEven.Characterisation` | `jFun`, `IsMaximallyEven`, `isMaximallyEven_jFun` |
 
-Planned: `Harmony.LerdahlClock`, `Harmony.LerdahlMore`, `Harmony.HarmonyClock`, `Metre.FormClock`,
+Planned: `KnownResults.GroupTheory.GroupAction.LimitedTransposition` (for `Symmetric.lean`), `Harmony.LerdahlClock`, `Harmony.LerdahlMore`, `Harmony.HarmonyClock`, `Metre.FormClock`,
 `Harmony.Pivots`, `Harmony.JazzClock`, `Harmony.ProgressionClock`.
 
 ## Scripts
