@@ -22,7 +22,7 @@ by `d` sends onto `d` consecutive residues. For the usual diatonic (`c = 12`, `d
 own inverse modulo `12`, and the scale is the seven notes that multiplication by `7` (a fifth)
 sends onto seven consecutive notes.
 
-The proof is ours. For the J-function of mode index `m` (`mem_range_jFun_iff`), write
+The proof is ours. For the J-function of mode index `m` (`mem_range_jFun_iff_modEq`), write
 `r = (c k + m) mod d`; then `d ⌊(c k + m) / d⌋ = c k + m - r`, and `r` is below `d` and congruent
 to `m` modulo `g`, so `d · J` lands, modulo `c`, on `m - r`, one of the `d / g` consecutive
 multiples of `g` ending at `g ⌊m / g⌋`. Conversely, if `d x = g (t + s) + c z` with
@@ -49,7 +49,7 @@ theorem IsMaximallyEven.comp_add (hme : IsMaximallyEven a) (t : ℤ) :
 
 /-- The notes of the J-function of mode index `m`: the `x` with `d x` congruent modulo `c` to one
 of the `d / g` consecutive multiples of `g` ending at `g ⌊m / g⌋`. -/
-theorem mem_range_jFun_iff (hd : 0 < d) (m x : ℤ) :
+theorem mem_range_jFun_iff_modEq (hd : 0 < d) (m x : ℤ) :
     x ∈ Set.range (jFun c d m) ↔ ∃ s : ℤ, 0 ≤ s ∧ s < d / Int.gcd c d ∧
       d * x ≡ Int.gcd c d * (m / Int.gcd c d - (d / Int.gcd c d - 1) + s) [ZMOD c] := by
   set g : ℤ := (Int.gcd c d : ℤ) with hg
@@ -112,7 +112,7 @@ theorem isMaximallyEven_iff_preimage (hd : 0 < d) (hdc : d ≤ c) (hc : IsCyclic
   · intro hme
     obtain ⟨m, hm⟩ := (isMaximallyEven_iff_exists_jFun hd hc).1 hme
     rw [show a = jFun c d m from funext hm]
-    exact ⟨_, mem_range_jFun_iff hd m⟩
+    exact ⟨_, mem_range_jFun_iff_modEq hd m⟩
   · rintro ⟨t, ht⟩
     have hg0 : (0 : ℤ) < Int.gcd c d := by exact_mod_cast Int.gcd_pos_of_ne_zero_right c hd.ne'
     set m := (Int.gcd c d : ℤ) * (t + (d / Int.gcd c d - 1)) with hm
@@ -122,7 +122,7 @@ theorem isMaximallyEven_iff_preimage (hd : 0 < d) (hdc : d ≤ c) (hc : IsCyclic
       strictMono_int_of_lt_succ fun i => jFun_lt_jFun_add_one hd hdc m i
     have hr : Set.range a = Set.range (jFun c d m) := by
       ext x
-      rw [ht x, mem_range_jFun_iff hd m x, hmg]
+      rw [ht x, mem_range_jFun_iff_modEq hd m x, hmg]
     obtain ⟨u, hu⟩ := (range_eq_range_iff_exists_add hJs hs).1 hr
     rw [show a = fun i => jFun c d m (i + u) from funext hu]
     exact (isMaximallyEven_jFun hd c m).comp_add u
