@@ -15,8 +15,8 @@ language of words, the step word is the lower mechanical word of slope `c / d`.
 
 Sources: E. Amiot, *Gammes bien réparties et transformée de Fourier discrète*,
 arXiv:math/0604210 (2006), proof of Thm 11, computes the steps of a maximally even scale as
-`⌊(k + 1) c / d⌋ - ⌊k c / d⌋` (page to check). E. D. Demaine et al., *The distance geometry of
-music*, Comput. Geom. 42 (2009), arXiv:0705.4085, Thm 4.1, property (⋆⋆) (page to check):
+`⌊(k + 1) c / d⌋ - ⌊k c / d⌋` (Thm 11, p. 9). E. D. Demaine et al., *The distance geometry of
+music*, Comput. Geom. 42 (2009), arXiv:0705.4085, Thm 4.1, p. 22, property (⋆⋆) (proof pp. 23–28):
 the sums of `ℓ` consecutive steps are `⌊ℓ c / d⌋` or `⌈ℓ c / d⌉`. The equivalence, stated for
 every real intercept, is target 2.1 of the closed Tau Ceti roadmap copied in
 `notes/known/roadmap-3456/`.

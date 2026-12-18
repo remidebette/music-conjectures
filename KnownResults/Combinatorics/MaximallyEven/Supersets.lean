@@ -5,10 +5,11 @@ public import KnownResults.Combinatorics.MaximallyEven.Complement
 /-!
 # How many maximally even scales of `c - d` notes contain a given one of `d` notes
 
-E. Amiot, *David Lewin and maximally even sets*, J. Math. Music 1 (2007) 157–172,
-arXiv:math/0604210, Prop. 2 (page to check): when `gcd(c, d) = 1` and `2 d ≤ c`, a maximally even
-set of `d` pitch classes on a note clock of `c` notes lies in exactly `c - 2 d + 1` maximally even
-sets of `c - d` pitch classes.
+E. Amiot, *Gammes bien réparties et transformée de Fourier discrète*, arXiv:math/0604210 (2006),
+Prop. 2, p. 7 (counterpart: E. Amiot, *David Lewin and maximally even sets*, J. Math. Music 1(3)
+(2007) 157–172, doi:10.1080/17459730701654990, Thm 5.2, p. 171): when `gcd(c, d) = 1` and `2 d ≤ c`,
+a maximally even set of `d` pitch classes on a note clock of `c` notes lies in exactly `c - 2 d + 1`
+maximally even sets of `c - d` pitch classes.
 
 Here (`ncard_maximallyEven_superset`), for every `gcd`: with `g = gcd(c, d)`, `1 ≤ d` and
 `2 d ≤ c`, the sets of notes of the maximally even scales of `c - d` notes that contain the notes
