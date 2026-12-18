@@ -35,10 +35,11 @@ so another run may print another tour).
   (1980) 29–41, p. 29: not Hamiltonian when n, k are both even
   or k = 2, n − 2 with n odd ≥ 7; Hamiltonian for k = 3, for k = 4 with n odd, for k = 5 with
   n ≠ 7.
-- **Why k = 2 fails to close** (our argument, to compare with the paper): a dyad of two
-  neighbouring notes {a, a + 1} has only two moves, so a closed tour uses both; following
-  these forced steps closes a ring through the dyads of span 1 and 2 only, which leaves out the
-  wider ones as soon as n ≥ 7.
+- **Why k = 2 fails to close** (our argument; Enns gives none, his Lemma 2 p. 154 only cites
+  Joichi–White): a dyad of two neighbouring notes {a, a + 1} has only two moves, so a closed
+  tour uses both; following these forced steps closes a ring through the dyads of span 1 and 2
+  only, which leaves out the wider ones as soon as n ≥ 6 (n = 6 is excluded anyway, both even).
+  Proved in Lean (`not_hasClosedTour_two`, section Lean).
 - **The parity half** (our argument; standard): when n is even, the parity of the sum of the
   notes is well defined and every move changes it (by 1 or n − 1). The graph is bipartite, so a
   tour needs the two sides to differ by at most one. The difference is ± the Gaussian binomial
@@ -219,6 +220,55 @@ Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
   (PaperLib's `tokenGraphComplIso`, through `voiceGraphComplIso`), and Mathlib's
   `Walk.isHamiltonian_map`, `Walk.IsHamiltonianCycle.map` carry the tour. So the closed tours of
   3 and 5 notes on 12 give those of 9 and 7 notes.
+- [`MusicConjectures/VoiceLeading/VoiceToursEnns.lean`](../../MusicConjectures/VoiceLeading/VoiceToursEnns.lean),
+  **Enns's theorems in part, for every note clock** (proofs ours):
+  - **`not_hasClosedTour_two`**: `6 ≤ n → ¬ HasClosedTour n 2`, by the forced steps above
+    (`adj_step_one`: `{a, a + 1}` has the two moves only; `near_closed`: in a closed tour, from a
+    dyad of span 1 or 2 the next one has span 1 or 2, through Mathlib's
+    `IsCycle.ncard_neighborSet_toSubgraph_eq_two`; then `{0, 3}` is never reached).
+    `not_hasClosedTour_sub_two` by complements.
+  - **`HasClosedTour.conditions`**: the whole "only if" of `EnnsClosedTours`
+    (`HasClosedTour.hasTour`, then `HasTour.not_even` and the above).
+  - `hasClosedTour_one`, `hasClosedTour_sub_one` (`n ≥ 3`), `hasTour_one`, `hasTour_sub_one`
+    (`n ≥ 2`): one voice round the note clock, from the list `{0}, {1}, …` (`hasClosedTour_of_list`,
+    and `hasTour_of_list`, the open version through PaperLib's
+    `exists_walk_isHamiltonian_of_chain`).
+  - **`hasTour_two_of_odd`**: `1 ≤ M → HasTour (2M + 1) 2`, Enns's construction for the dyads
+    (pp. 164–165; for n = 7 it prints his Fig. 8 step for step): step `t = 2n·j + 2i + p` is the
+    dyad `{i − j, i + j + 1 + p}` (`twoTour`); no dyad twice and every step a move are checked by
+    arithmetic on `j, i, p` (`natCast_eq_cases`: two numbers below `3n` naming the same note
+    differ by 0, n or 2n). `hasTour_sub_two_of_odd` by complements.
+  - **`ennsTours_of_small`**: `EnnsTours` for `k ≤ 2` or `k ≥ n − 2`.
+  - `#print axioms` of the main theorems: `propext`, `Classical.choice`, `Quot.sound`.
+- [`MusicConjectures/VoiceLeading/VoiceToursSmall.lean`](../../MusicConjectures/VoiceLeading/VoiceToursSmall.lean):
+  **`ennsTours_of_le_nine`**, **`ennsClosedTours_of_le_nine`**: both theorems, in full, for
+  `n ≤ 9`; the cases not covered above come from six closed tours (2 notes of 5; 3 notes of 6, 7,
+  8, 9; 4 notes of 9) printed by `voice_tours.py lean-small` into
+  [`Data/VoiceToursSmallData.lean`](../../MusicConjectures/VoiceLeading/Data/VoiceToursSmallData.lean)
+  and checked by `decide +kernel`, with their complements. **`hasClosedTour_two_iff`**: from 3
+  notes on, the dyads have a closed tour exactly on 3 and 5 notes. Build: `VoiceToursEnns` 9 s,
+  `VoiceToursSmallData` 5 s, `VoiceToursSmall` 10 s (one `lake build` on the Windows PC).
+- **Enns's step from `n − 2` notes to `n`** (December 2026; the joining is ours, see the last
+  section):
+  - [`VoiceToursLift.lean`](../../MusicConjectures/VoiceLeading/VoiceToursLift.lean), lists only:
+    `lift` lifts a closed tour run by run (`grid`: whole columns, a zigzag through the first two
+    when the parity asks); `lift_cchain` (every step a move), `lift_perm` (every cell once),
+    `lift_full_of_three`, `lift_full_of_two` (where a column is crossed whole), `CChain.orient`
+    (a chord with two neighbours put at the end), `path_of_full`, `CChain.join`.
+  - [`VoiceToursWindow.lean`](../../MusicConjectures/VoiceLeading/VoiceToursWindow.lean): the
+    window `m − 1, m, m + 1` of `m + 2` notes; `cell x r`, the moves between cells
+    (`cell_adj_cell`, `cell_adj_up`, `cell_exit`, `side_inj`), every chord with at most one window
+    note once (`nodup_flatMap_fib`, `exists_fib`), complements `co` for the others.
+  - [`VoiceToursSquare.lean`](../../MusicConjectures/VoiceLeading/VoiceToursSquare.lean):
+    **`hasClosedTour_add_two`**: `3 ≤ k ≤ m − 2`, closed tours of `G(m, k)` and `G(m, m + 2 − k)`
+    give one of `G(m + 2, k)`. The clusters `x = {m − k, …, m − 1}` and
+    `z = {m − 2, m − 1, 0, …, m − k − 1}` have two moves each (`x_adj`, `z_adj`), which puts their
+    columns whole in the lifts; the square `cross₁`, `cross₂` joins the two lifted tours.
+  - [`VoiceToursInduction.lean`](../../MusicConjectures/VoiceLeading/VoiceToursInduction.lean):
+    **`hasClosedTour_of_even`**, **`hasTour_of_even`** (every even note clock, every odd `k`);
+    **`ennsClosedTours_iff_four`**: `EnnsClosedTours ↔ ∀ n odd ≥ 11, HasClosedTour n 4`;
+    **`ennsTours_of_four`**. `hasClosedTour_of_four` is the induction.
+  - Build, one `lake build` of the four (Windows PC): `VoiceToursLift` 3 s, `VoiceToursWindow` 5 s, `VoiceToursSquare` 6 s, `VoiceToursInduction` 5 s.
 - [`MusicConjectures/VoiceLeading/VoiceToursTwelve.lean`](../../MusicConjectures/VoiceLeading/VoiceToursTwelve.lean):
   **`hasClosedTour_twelve_three`**, a closed tour of the 220 three-note chords of 12 notes,
   the tour printed by `voice_tours.py lean --n 12 --k 3` into
@@ -268,10 +318,60 @@ Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
 1. **Voices in turn.** Done in Lean for 3 voices (`VoiceTurns`). Left: the same for k voices; the small
    cases it leaves (7 voices on 10 and 12 notes, 9 voices on 12 to 16); even numbers of voices
    on odd note clocks.
-2. **Lean.** Done: the parity half for every note clock and the closed tours of 3 and 5 voices on
-   12 notes (section Lean above). Left: the k = 2
-   obstruction for every n ≥ 7; Enns's constructions (`EnnsTours`, `EnnsClosedTours`). Nobody's Lean found for
-   Enns's theorem (search not yet done for this point).
+2. **Lean.** Done: both "only if" halves for every note clock (parity, and the k = 2
+   obstruction); the "if" halves for one or two voices and their complements, for n ≤ 9 and
+   for every even n; the step from n − 2 notes to n; the closed tours of 3 and 5 voices on 12
+   notes (section Lean above). Left: closed tours of G(n, 4) for odd n ≥ 11 (Enns's Lemma 6),
+   which give both theorems in full (next section). Nobody's Lean found for Enns's theorem
+   (search not yet done for this point).
 3. **Left to Solve**: a faithful statement for mo-306781 (needs the go-ahead).
 4. **Hearsight**: a figure playing a closed tour of the 220 three-note chords on the Tonnetz or
    the pads (not started; not yet heard).
+
+## Enns's constructions: what is done, what is not, and why
+
+**Done** (December 2026, section Lean above). The step from `m` notes to `m + 2`
+(`hasClosedTour_add_two`), the induction on `n` from the small cases (`n ≤ 9`, one voice,
+complements), every even note clock in full, and the reduction of both theorems on odd note clocks
+to one family: closed tours of the four-note chords G(n, 4), n odd, n ≥ 11.
+
+How the step goes (ours; Enns, pp. 155–157 and 162–164, does it with Property C and his Lemma 8).
+The three notes m − 1, m, m + 1 of m + 2 notes are a window. The chords with at most one window
+note are the chords of G(m, k), each chord holding note m − 1 blown up into a column of three
+(that voice on m − 1, m or m + 1); the others are the complements of the same for
+G(m, m + 2 − k). A closed tour lifts run by run, with no condition on it: each run of blown-up
+chords is a grid of three rows entered and left on the outer rows; a grid of one column is never
+entered and left on the same row (the chords before and after would be the same). To join the two
+lifted tours we use clusters: a chord of k consecutive notes has only two moves, so a closed tour
+takes both. With x = {m − k, …, m − 1} in G(m, k) and z = {m − 2, m − 1, 0, …, m − k − 1} in
+G(m, m + 2 − k), the tours are forced around x and z so that their columns are crossed whole, and
+rows 1 and 2 of x and of the complement of z form a square (the voice on m − 2 steps to m − 1).
+Computed first in `voice_tours.py lift` and on random tours (81 cases, all joined), then proved
+for every m.
+
+**Not done, and why** (in case we change our mind):
+
+- **G(n, 4), n odd, n ≥ 11** (Enns's Lemma 6, pp. 158–160). The step cannot make them: it needs a
+  closed tour of G(n − 2, 2), and there is none from 7 notes on (`not_hasClosedTour_two`), nor of
+  G(n − 2, n − 4) by complements. With it, `ennsClosedTours_iff_four` and `ennsTours_of_four`
+  give both theorems in full; without it, they stay reduced. What we tried, and why it stopped:
+  - Joining a *tour* of the dyads instead of a closed one: the two ends of a lifted dyad tour
+    must meet a step of the lifted four-note tour in the right shape. The natural ends of
+    Enns's dyad tour (`twoTour`: {0, 1}, {0, 2}, … and the chords of largest span) do not fit
+   , and every cross move joins a middle cell of one lift to an outer cell of
+    the other, so two tours meeting at their natural ends fail by parity.
+  - Inserting the dyads through clusters: only dyads of span 1 and 3 can be reached that way;
+    a whole dyad path would need a tour of G(m, 2) whose first and second-to-last chords are
+    {c, c + 1} and {c, c + 3}. A search for m = 7 did not finish; whether one exists is open.
+  - Endpoint conditions for "tour + tour gives tour" (tested on small cases): fail already for
+    G(6, 3) from G(4, 3) and G(4, 1).
+  - Enns's own route: split G(n − 2, 2) into cycles of dyads of spans i + 1, i + 2
+    (i even ≤ 2⌊(n − 3)/4⌋), lift each, and join each to the lifted G(n − 2, 4) by squares found in
+    the part that came from the earlier lifts (his Property C and Figs. 3–5). This needs the
+    shape of the four-note tours carried along the induction, which our joining does not track:
+    a new induction of its own, the largest piece left. Not started.
+- **Tours on odd note clocks for even k ≥ 4** without closed tours: they also go through
+  G(n − 2, 4) (a tour step needs closed tours on n − 2 notes, so the same base).
+- **The script's `lift`** keeps its own grid (two columns at a time, the last by hand); the Lean
+  `grid` uses whole columns with one zigzag at the start, simpler to prove. Both pass the same
+  checks; they were not unified.

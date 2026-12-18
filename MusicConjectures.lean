@@ -72,6 +72,13 @@ public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 public import MusicConjectures.VoiceLeading.VoiceToursTwelve
 public import MusicConjectures.VoiceLeading.VoiceToursTwelveFive
 public import MusicConjectures.VoiceLeading.VoiceToursTokens
+public import MusicConjectures.VoiceLeading.VoiceToursEnns
+public import MusicConjectures.VoiceLeading.Data.VoiceToursSmallData
+public import MusicConjectures.VoiceLeading.VoiceToursSmall
+public import MusicConjectures.VoiceLeading.VoiceToursLift
+public import MusicConjectures.VoiceLeading.VoiceToursWindow
+public import MusicConjectures.VoiceLeading.VoiceToursSquare
+public import MusicConjectures.VoiceLeading.VoiceToursInduction
 public import MusicConjectures.VoiceLeading.VoiceTurns
 public import MusicConjectures.Chords.FlipDistance
 public import MusicConjectures.Grammar.HarmonySyntax
