@@ -21,8 +21,12 @@ heard, and this file adds three cases.
 **Statements.**
 * `cadentialSixFour_closes`: C F C/G G7 C closes when C/G is read with the dominant. Read
   naively as a tonic, the C/G settles the F early and the G7 has to start again.
-* `reading_rootPosition`: progressions in root position are read as they are.
-* `pedal_closes`: a tonic pedal under F and G closes on C.
+* Progressions in root position are read as they are, on every note clock
+  (`ProgressionClock.reading_rootPosition`, `ClockReading.lean`).
+* On every note clock whose generator goes round in at least 9 moves (`ProgressionClock.formHolds`,
+  `ProgressionClock.form_of_order` in `FormByOrder.lean`): a tonic pedal under F and G closes on C,
+  and the tonic weighs 2 in root position, 1 in first inversion (C/E, a fragile tonic), 0 in
+  second.
 
 ## Sources
 
@@ -71,26 +75,6 @@ theorem cadentialSixFour_closes :
     reading [C.root', F.root', ⟨C, 7⟩, G7.root', C.root'] = [C, F, G7, G7, C] ∧
       Closes false cMajor (reading [C.root', F.root', ⟨C, 7⟩, G7.root', C.root']) ∧
       pileOf false cMajor [C, F, C] ≠ pileOf false cMajor [C, F, G7] := by
-  decide
-
-/-- A chord in root position has its root in the bass. -/
-theorem inversion_root' (c : Chord) : SlashChord.inversion c.root' = some 0 :=
-  ProgressionClock.inversion_root' _ c
-
-/-- In root position nothing is reinterpreted. -/
-theorem reading_rootPosition (l : List Chord) : reading (l.map ProgressionClock.Chord.root') = l :=
-  ProgressionClock.reading_rootPosition _ l
-
-/-- A tonic pedal (C in the bass) under F and G: read over the pedal, the passage prolongs C and
-closes. -/
-theorem pedal_closes :
-    Closes false cMajor (overPedal 0 C [C.root', ⟨F, 0⟩, ⟨G, 0⟩, C.root']) := by
-  decide
-
-/-- The tonic in root position weighs 2, in first inversion (C/E, a fragile tonic) 1. -/
-theorem tonicWeight_examples :
-    tonicWeight cMajor C.root' = 2 ∧ tonicWeight cMajor ⟨C, 4⟩ = 1 ∧
-      tonicWeight cMajor ⟨C, 7⟩ = 0 := by
   decide
 
 end Examples

@@ -9,9 +9,9 @@ public import MusicConjectures.Regions.FoldedSerre
 public import MusicConjectures.Regions.GridSwaps
 public import MusicConjectures.Regions.HexOneTwo
 public import MusicConjectures.Regions.HexOneTwoCells
-public import MusicConjectures.Regions.HexOneTwoMachine
 public import MusicConjectures.Regions.HexOneTwoRegions
 public import MusicConjectures.Regions.HexOneTwoTrack
+public import MusicConjectures.Regions.JoinStep
 public import MusicConjectures.Regions.HexOneTwoWords
 public import MusicConjectures.Regions.HexWinding
 public import MusicConjectures.Regions.LevelCheck
@@ -29,7 +29,6 @@ public import MusicConjectures.Chords.SandpileTriadCount
 public import MusicConjectures.Chords.SandpileTriadThreeAdic
 public import MusicConjectures.Chords.SandpileThreePart
 public import MusicConjectures.Chords.SandpileUlm
-public import MusicConjectures.Regions.SevenHex
 public import MusicConjectures.Regions.SevenNotes
 public import MusicConjectures.Regions.StepsOneTwo
 public import MusicConjectures.Regions.StepsOneTwoGrid
@@ -60,8 +59,6 @@ public import MusicConjectures.Paths.PrimeSymmetricChords
 public import MusicConjectures.Paths.FairTriads
 public import MusicConjectures.Paths.FairClock
 public import MusicConjectures.Paths.MoveGraph
-public import MusicConjectures.Paths.FairMixture
-public import MusicConjectures.Paths.FairMoves
 public import MusicConjectures.Paths.FairCayley
 public import MusicConjectures.Paths.FairCayleyPaths
 public import MusicConjectures.Paths.FairCayleyAverage
@@ -204,7 +201,10 @@ targets: the first proof of the 747 regions on square pads (`TwelveNotes`, `lake
 TwelveNotes`: about 5 minutes of kernel time, a cross-check of `SweepSquare.count_twelve`), the count of 3487 regions on hexagonal pads (`TwelveHex`,
 `lake build TwelveHex`: its kernel checks take about 20 minutes and up to 18 GB), and backbites
 on the hexagonal pads (`BackbiteHex`, `lake build BackbiteHex`: about 4 minutes
-and 21 GB with its three check modules side by side).
+and 21 GB with its three check modules side by side). Cross-checks of statements proved in general here are a
+fourth target, `CrossChecks` (`lake build CrossChecks`): the 96 regions of `SevenHex` by
+enumeration (`HexOneTwoRegions.card_hexClassOf_seven_two_one` from the formula),
+`OrbitCoverSeven`, `ChordVocabularyTies` and `LerdahlMoreFig10`.
 -/
 
 @[expose] public section

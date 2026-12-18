@@ -33,7 +33,7 @@ F. Jedrzejewski, *On the enumeration of Vuza canons*, arXiv:1304.6609v2 (2014):
 
 The reading of `R` in `KnownResultsPaperLib.Combinatorics.Additive.TilingCanons` (taken from
 Amiot 2016 p. 69, where the operator is garbled) is this one with the indices 1 and 2 exchanged;
-`S` is symmetric in them, so both readings give Vuza canons (`isVuzaCanon_hundredEight` there was
+`S` is symmetric in them, so both readings give Vuza canons (`isVuzaCanon_hundredEight` below is
 built from the exchanged one).
 
 * `multiplesSet N k a`: `k Iₐ`, defined as PaperLib's dilation `ZMod.dilateSetNat k Iₐ`
@@ -50,8 +50,10 @@ built from the exchanged one).
   condition), so `isVuzaCanon_jedrzejewski`: `(S, R)` is a Vuza canon on every
   `N = n₁ n₂ n₃ p₁ p₂` with `p₁, p₂ ≥ 2`, every `nᵢ ≥ 2` and `n₁ p₁` prime to `n₂ p₂`, with no
   hypothesis on `R` (primality of `p₁, p₂` is not used).
-* `isVuzaCanon_jedrzejewski_seventyTwo`: the instance `p₁ = 2, p₂ = 3, n₁ = 2, n₂ = 3, n₃ = 2`
-  on 72 pulses, checked by the kernel.
+* `isVuzaCanon_jedrzejewski_seventyTwo`, `isVuzaCanon_hundredEight`,
+  `isVuzaCanon_hundredTwenty`: instances on 72, 108 and 120 pulses (the three smallest bad
+  orders), from `isVuzaCanon_jedrzejewski`; for 108 and 120 the kernel only checks that the
+  listed rhythm and entries are the construction's (`jedrzejewski_hundredEight`, ...).
 
 The proof does not go through Lemma 9. The tiling is shown pulse by pulse: residue modulo `n₃`
 picks the half of `R`, then division by a unit modulo `n₁` (or `n₂`) and a mixed-radix
@@ -591,14 +593,53 @@ theorem jedrzejewskiEntries_seventyTwo :
 
 /-- Thm 12 at its smallest instance, 72 pulses: a Vuza canon. -/
 theorem isVuzaCanon_jedrzejewski_seventyTwo :
-    IsVuzaCanon (jedrzejewskiRhythm 72 2 3 2 3 2) (jedrzejewskiEntries 72 2 3 2 3 2) := by
-  rw [jedrzejewskiRhythm_seventyTwo, jedrzejewskiEntries_seventyTwo]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [isTiling_iff_weightConv_setWeight, funext_iff]
-    decide +kernel
-  · unfold IsPeriodic
-    decide +kernel
-  · unfold IsPeriodic
-    decide +kernel
+    IsVuzaCanon (jedrzejewskiRhythm 72 2 3 2 3 2) (jedrzejewskiEntries 72 2 3 2 3 2) :=
+  isVuzaCanon_jedrzejewski (p₁ := 2) (p₂ := 3) (n₁ := 2) (n₂ := 3) (n₃ := 2) le_rfl (by norm_num)
+    le_rfl (by norm_num) le_rfl (by norm_num)
+
+/-! ### Vuza canons on 108 and 120 pulses
+
+The next two bad orders after 72. Both are Jedrzejewski's canons, read with the indices 1 and 2
+of `TilingCanons` exchanged (computed first by `scripts/canons.py --jedrzejewski`). -/
+
+/-- Rhythm of a Vuza canon on 108 pulses: Jedrzejewski's `S` with `p₁ = 3, p₂ = 2, n₁ = 3,
+n₂ = 2, n₃ = 3`. -/
+def vuzaRhythm108 : Finset (ZMod 108) := {0, 12, 24, 27, 39, 51}
+
+/-- Its entries, Jedrzejewski's `R`. -/
+def vuzaEntries108 : Finset (ZMod 108) :=
+  {0, 1, 2, 7, 8, 9, 18, 37, 38, 43, 44, 54, 63, 72, 73, 74, 79, 80}
+
+/-- Rhythm of a Vuza canon on 120 pulses: Jedrzejewski's `S` with `p₁ = 5, p₂ = 2, n₁ = 3,
+n₂ = 2, n₃ = 2`. -/
+def vuzaRhythm120 : Finset (ZMod 120) := {0, 8, 16, 30, 38, 46}
+
+/-- Its entries, Jedrzejewski's `R`. -/
+def vuzaEntries120 : Finset (ZMod 120) :=
+  {0, 1, 5, 6, 12, 18, 24, 25, 29, 49, 53, 60, 66, 72, 73, 77, 78, 84, 97, 101}
+
+theorem jedrzejewski_hundredEight : jedrzejewskiRhythm 108 3 2 3 2 3 = vuzaRhythm108 ∧
+    jedrzejewskiEntries 108 3 2 3 2 3 = vuzaEntries108 := by
+  decide +kernel
+
+theorem jedrzejewski_hundredTwenty : jedrzejewskiRhythm 120 5 2 3 2 2 = vuzaRhythm120 ∧
+    jedrzejewskiEntries 120 5 2 3 2 2 = vuzaEntries120 := by
+  decide +kernel
+
+theorem isVuzaCanon_hundredEight : IsVuzaCanon vuzaRhythm108 vuzaEntries108 := by
+  rw [← jedrzejewski_hundredEight.1, ← jedrzejewski_hundredEight.2]
+  exact isVuzaCanon_jedrzejewski (p₁ := 3) (p₂ := 2) (n₁ := 3) (n₂ := 2) (n₃ := 3) (by norm_num)
+    le_rfl (by norm_num) le_rfl (by norm_num) (by norm_num)
+
+theorem isVuzaCanon_hundredTwenty : IsVuzaCanon vuzaRhythm120 vuzaEntries120 := by
+  rw [← jedrzejewski_hundredTwenty.1, ← jedrzejewski_hundredTwenty.2]
+  exact isVuzaCanon_jedrzejewski (p₁ := 5) (p₂ := 2) (n₁ := 3) (n₂ := 2) (n₃ := 2) (by norm_num)
+    le_rfl (by norm_num) le_rfl le_rfl (by norm_num)
+
+theorem not_isGoodClock_hundredEight : ¬ IsGoodClock 108 :=
+  not_isGoodClock_iff.mpr ⟨_, _, isVuzaCanon_hundredEight⟩
+
+theorem not_isGoodClock_hundredTwenty : ¬ IsGoodClock 120 :=
+  not_isGoodClock_iff.mpr ⟨_, _, isVuzaCanon_hundredTwenty⟩
 
 end TilingCanons

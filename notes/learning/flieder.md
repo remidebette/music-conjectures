@@ -47,8 +47,8 @@ left. Thirds `{0,2,4}`, stacked fifths `{0,1,4}` and neighbours `{0,1,2}` are on
 
 **Play.** C–E–G, then C–G–D, then C–D–E: multiply the degrees by 2, then by 2 again.
 
-**Read.** S Thm 3.1 (p. 10), Thm 4.1 (p. 14). Lean: `card_translationClasses_seven`,
-`card_affineClasses_seven` in `Chords/OrbitCover.lean`.
+**Read.** S Thm 3.1 (p. 10), Thm 4.1 (p. 14). Lean: `card_chordTypes_seven` in
+`Chords/ChordTypeNecklace.lean`, `card_affineClasses_seven` in `Chords/OrbitCover.lean`.
 
 **Question.** Multiply `{0, 2, 4}` by 3. Which shape do you get?
 *Answer: `{0, 6, 5}`, three neighbours.*

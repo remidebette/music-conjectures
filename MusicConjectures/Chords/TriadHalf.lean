@@ -338,12 +338,4 @@ theorem affineEquiv_of_nerveIso_oneThree_any {A : Finset (ZMod n)} {t c a' b' : 
     obtain ⟨e, h⟩ := hT.nerveIso.trans hN
     exact hT.symm.trans (affineEquiv_of_nerveIso_oneThree hord e h)
 
-/-- On 12 notes: every triad that contains a tritone, such as `{0, 1, 6}`, is determined, up to
-affine maps, by the nerve of its cover among all triads. -/
-theorem affineEquiv_of_nerveIso_tritone_twelve {b a' b' : ZMod 12}
-    (hA : ({0, 6, b} : Finset (ZMod 12)).card = 3)
-    (hN : NerveIso ({0, 6, b} : Finset (ZMod 12)) {0, a', b'}) :
-    AffineEquiv ({0, 6, b} : Finset (ZMod 12)) {0, a', b'} :=
-  affineEquiv_of_nerveIso_half (by decide) (by decide) hA hN
-
 end OrbitCover

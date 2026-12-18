@@ -31,22 +31,14 @@ theorem iv_eq_iv (a b : ℤ) : iv g a = iv g b ↔ (addOrderOf g : ℤ) ∣ a - 
   have e : ∀ c : ℤ, iv g c = c • g := fun c => by simp [iv, zsmul_eq_mul]
   rw [e, e, addOrderOf_dvd_iff_zsmul_eq_zero, sub_zsmul, add_neg_eq_zero]
 
-theorem iv_zero' : iv g 0 = 0 := by simp [iv]
-
 theorem iv_eq_zero (a : ℤ) : iv g a = 0 ↔ (addOrderOf g : ℤ) ∣ a := by
-  rw [← iv_zero' g, iv_eq_iv, sub_zero]
+  rw [← iv_zero g, iv_eq_iv, sub_zero]
 
 theorem zero_eq_iv (a : ℤ) : 0 = iv g a ↔ (addOrderOf g : ℤ) ∣ a := by
   rw [eq_comm, iv_eq_zero]
 
-theorem iv_sub' (a b : ℤ) : iv g a - iv g b = iv g (a - b) := by simp [iv, sub_mul]
-
-theorem iv_add' (a b : ℤ) : iv g a + iv g b = iv g (a + b) := by simp [iv, add_mul]
-
-theorem neg_iv (a : ℤ) : -iv g a = iv g (-a) := by simp [iv]
-
 theorem sub_iv_eq_iv (a b c : ℤ) : iv g a - iv g b = iv g c ↔ (addOrderOf g : ℤ) ∣ a - b - c := by
-  rw [iv_sub', iv_eq_iv]
+  rw [iv_sub, iv_eq_iv]
 
 /-- A small difference that is not zero is not a multiple of a larger order. -/
 theorem not_dvd_small (k : ℤ) (h0 : k ≠ 0) (h1 : -(addOrderOf g : ℤ) < k)
@@ -57,7 +49,7 @@ theorem endings_of_large (hm : 31 ≤ addOrderOf g) : endingsHold g := by
   simp only [endingsHold, Closes, leftOpen, pileOf, Pile.pileOf, Pile.step, waits, dep, ch,
     Key.tonicChord, List.foldl, Pile.settle]
   simp (disch := omega) [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain,
-    iv_zero', iv_sub', iv_add', neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
+    iv_zero, iv_sub, iv_add, neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
     Quality.family, not_dvd_small g, List.filter_cons, Chord.mk.injEq]
 
 set_option maxHeartbeats 8000000 in
@@ -73,8 +65,8 @@ theorem endingsByOrder : EndingsByOrder := by
     interval_cases m <;>
     · simp only [endingsHold, Closes, leftOpen, pileOf, Pile.pileOf, Pile.step, waits, dep, ch,
         Key.tonicChord, List.foldl, Pile.settle]
-      simp [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain, iv_zero',
-        iv_sub', iv_add', neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
+      simp [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain, iv_zero,
+        iv_sub, iv_add, neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
         Quality.family, Chord.mk.injEq, h]
 
 end ProgressionClock

@@ -9,8 +9,8 @@ For a numbered machine whose moves follow `Spec` (checked by the kernel for each
 machine accepts a word with at most `B` cells exactly when its cells are connected
 (`accepting_iff_connected`).
 
-The proof follows the word value by value (`inv_take`), as `HexOneTwoTrack` does for a window
-of three values: after `c` letters the state describes the cells of value at most `c` (`Inv`).
+The proof follows the word value by value (`inv_take`); `HexOneTwoTrack` uses it for the
+thirty-state machine of the hexagonal pads, a window of three values. After `c` letters the state describes the cells of value at most `c` (`Inv`).
 A window gives, for each of the last `n + 1` values, whether it has a cell, its turn counted from
 the last cell, and which of them are joined by cells up to `c` (`Conn`); every cell up to `c` is
 joined to one of them. The dead state says the word is not connected, or has more than `B`

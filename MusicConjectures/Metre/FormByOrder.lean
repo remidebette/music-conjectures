@@ -11,7 +11,7 @@ public import MusicConjectures.Metre.FormByOrder.Checks3
 `FormClock.formHolds g` gathers 25 examples on a note clock with generator `g`: slash chords and
 the cadential six-four, pedals, the weight of a tonic by its inversion, pivot chords, a piece in
 sections, the implied home, the timed home, the four cadences, the period, and where a loop rests.
-They hold on 12, 19 and 31 notes (`form_twelve`, …). This file proves them on **every** clock
+This file proves them on **every** clock
 whose generator goes round in at least 9 moves (`form_of_order`); below 9 moves some fail.
 
 The argument reads a small clock inside the clock of `g`.

@@ -22,11 +22,11 @@ and the matching, the voices move at least the shortest distance from `0` to `k 
 steps is at least as long as its total. *Maximally even* chords (the notes spread as evenly as
 the note clock allows; Clough and Douthett) reach this bound for every `x`: for them, the voice
 leading to every transposition is as small as it can be for a chord of `k` notes. That half is
-stated here (`MaximallyEvenReachesBound`), checked by the kernel for the diatonic scale,
-the pentatonic scale and the diminished seventh chord on 12 notes; `scripts/voice_leading.py
-transpositions` checks it for every maximally even chord on every note clock up to 24 notes,
-and `EvenTransposition.lean` proves it for every maximally even chord on every note clock
-(`IsMaximallyEven.reachesBound`), with all voices moving one way.
+stated here (`MaximallyEvenReachesBound`); `EvenTransposition.lean` proves it for every
+maximally even chord on every note clock (`IsMaximallyEven.reachesBound`), with all voices moving
+one way, and reads it on the diatonic scale, the pentatonic scale and the diminished seventh chord
+on 12 notes (`diatonic_reachesBound`, ...); `scripts/voice_leading.py transpositions` checks it
+for every maximally even chord on every note clock up to 24 notes.
 
 ## Sources
 
@@ -110,15 +110,6 @@ def pentatonic : Fin 5 → ZMod 12 := ![0, 2, 4, 7, 9]
 
 /-- The diminished seventh chord C E♭ G♭ A. -/
 def diminishedSeventh : Fin 4 → ZMod 12 := ![0, 3, 6, 9]
-
-theorem diatonic_reachesBound : MaximallyEvenReachesBound diatonic := by
-  unfold MaximallyEvenReachesBound; decide +kernel
-
-theorem pentatonic_reachesBound : MaximallyEvenReachesBound pentatonic := by
-  unfold MaximallyEvenReachesBound; decide +kernel
-
-theorem diminishedSeventh_reachesBound : MaximallyEvenReachesBound diminishedSeventh := by
-  unfold MaximallyEvenReachesBound; decide +kernel
 
 /-- An uneven chord does not reach it: the major triad C E G, moved up a half step, needs
 three steps in all (each voice a half step), while `|3 · 1| = 3`; moved up a whole step it needs

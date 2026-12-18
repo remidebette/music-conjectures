@@ -6,9 +6,8 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Why a major key is settled by the same chords in every tuning
 
-`CadentialSets.lean` finds, by one computation per tuning, that a major key has 5 minimal cadential
-sets of triads and 3 of chords in fourths on 12, 19, 24 and 31 notes. Here is the reason, for every
-tuning with tones of `a` steps and diatonic semitones of `b` steps: 5 tones and 2 semitones, so
+A major key has 5 minimal cadential sets of triads and 3 of chords in fourths
+(`CadentialSets.lean`) on 12, 19, 24 and 31 notes alike. Here is the reason, for every tuning with tones of `a` steps and diatonic semitones of `b` steps: 5 tones and 2 semitones, so
 `5 * a + 2 * b` notes.
 
 **The seven notes of a major key are seven fifths in a row** (`majorKey_eq_fifths`): F C G D A E B,
@@ -27,6 +26,9 @@ the key alone, and the two outer chords among the others settle it together: `2 
 * `minimalCadential_tertian` : the five sets, whenever `b ≠ a` and `b ≠ 2 * a`.
 * `minimalCadential_quartal` : the three sets, whenever `b ≠ a` and `b ≠ 3 * a`.
 * `card_minimalCadential_of_lt` : 5 and 3 in every tuning whose semitone is smaller than its tone.
+* `major12_eq_majorKey`, `major19_eq_majorKey`, `major24_eq_majorKey`, `major31_eq_majorKey` : the
+  major scales on 12, 19, 24 and 31 notes are the tunings with tones and semitones of 2 and 1, 3
+  and 2, 4 and 2, 5 and 3 steps, so the three statements above hold for them.
 
 **Where it stops.** With `b = a` (7 equal steps) there is only one key. With `b = 2 * a` the
 diminished triad divides the octave in three equal parts, so it belongs to three keys; with
@@ -338,6 +340,24 @@ theorem card_minimalCadential_of_lt (hb : 0 < b) (h : b < a) [NeZero (5 * a + 2 
   rw [minimalCadential_tertian (by omega) hb (by omega) (by omega),
     minimalCadential_quartal (by omega) hb (by omega) (by omega)]
   decide
+
+/-! ### The tunings of `ChordVocabulary.lean` and `CadentialSets.lean` -/
+
+/-- The major scale on 12 notes: tones of 2 steps, semitones of 1. -/
+theorem major12_eq_majorKey : major12 = majorKey 2 1 := by
+  funext i; fin_cases i <;> rfl
+
+/-- The major scale on 19 notes: tones of 3 steps, semitones of 2. -/
+theorem major19_eq_majorKey : major19 = majorKey 3 2 := by
+  funext i; fin_cases i <;> rfl
+
+/-- The major scale on 24 notes: tones of 4 steps, semitones of 2. -/
+theorem major24_eq_majorKey : major24 = majorKey 4 2 := by
+  funext i; fin_cases i <;> rfl
+
+/-- The major scale on 31 notes: tones of 5 steps, semitones of 3. -/
+theorem major31_eq_majorKey : major31 = majorKey 5 3 := by
+  funext i; fin_cases i <;> rfl
 
 /-! ### Where it stops -/
 

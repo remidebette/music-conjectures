@@ -393,9 +393,6 @@ theorem index_noteLattice_12 : (noteLattice 12 4 3).index = 12 := by
     AddMonoidHom.range_eq_top.mpr fun z => ⟨rep z, noteHom_rep z⟩]
   simp
 
-instance : (noteLattice 12 4 3).FiniteIndex :=
-  ⟨by rw [index_noteLattice_12]; decide⟩
-
 theorem natCast_succ_ne_zero : ∀ i : Fin 11, ((i.val + 1 : ℕ) : ZMod 12) ≠ 0 := by
   decide
 

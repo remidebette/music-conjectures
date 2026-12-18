@@ -25,6 +25,6 @@ theorem lerdahl_orders_1_15 {n : ℕ} (g : ZMod n) (m : ℕ) (h : addOrderOf g =
   interval_cases m <;>
     · simp only [lerdahlHolds, dist, chordSteps, newNotes, levels, Region.places, Region.low, r7]
       simp (config := { decide := true }) [List.dedup_cons_of_mem, List.dedup_cons_of_notMem,
-        iv_zero', iv_eq_iv, iv_eq_zero, zero_eq_iv, Q.third, Q.fifth, h]
+        iv_zero, iv_eq_iv, iv_eq_zero, zero_eq_iv, Q.third, Q.fifth, h]
 
 end LerdahlClock

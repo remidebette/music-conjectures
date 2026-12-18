@@ -236,9 +236,6 @@ end Triads
 
 section Tonnetz
 
-instance finiteIndex_noteLattice_12 : (noteLattice 12 4 3).FiniteIndex :=
-  inferInstanceAs (noteHom 12 4 3).ker.FiniteIndex
-
 /-- **The 24 triads of the Tonnetz** (twelve notes, steps 4 and 3, triangles joined by P, L and
 R): any two connected regions holding each major and minor triad once are linked by steps. -/
 theorem allLinked_tonnetz_triads : AllLinked triads (Multiplicative (noteLattice 12 4 3)) :=

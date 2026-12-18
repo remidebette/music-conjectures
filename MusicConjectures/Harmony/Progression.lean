@@ -28,7 +28,8 @@ waiting chords". The words:
   of the page for the chord a loop points to as home; it is ours, not a theorem.
 
 Every rule is stated on intervals (the root of `y` from the root of `x` and from the tonic), so
-everything here commutes with transposition: `dep_transpose`, `pileOf_transpose`.
+everything here commutes with transposition, on every note clock:
+`ProgressionClock.dep_transpose`, `ProgressionClock.pileOf_transpose` (`ProgressionClock.lean`).
 
 ## Open questions, stated as `Prop`s
 
@@ -91,11 +92,6 @@ def depRel (pop : Bool) (m : Mode) (d ry rx : ZMod 12) (qy qx : Quality) : Optio
 (`ProgressionClock.dep` with the fifth of 7 half steps). -/
 def dep (pop : Bool) (k : Key) (y x : Chord) : Option Rule := ProgressionClock.dep (7 : ZMod 12) pop k y x
 
-/-- **The rules commute with transposition.** -/
-theorem dep_transpose (pop : Bool) (k : Key) (t : ZMod 12) (y x : Chord) :
-    dep pop (k.transpose t) (y.transpose t) (x.transpose t) = dep pop k y x :=
-  ProgressionClock.dep_transpose _ pop k t y x
-
 /-! ## The pile -/
 
 /-- The relation of waiting of the pile: `y` may wait for `x` by some rule. -/
@@ -116,12 +112,6 @@ def Closes (pop : Bool) (k : Key) (prog : List Chord) : Prop :=
 
 instance (pop : Bool) (k : Key) (prog : List Chord) : Decidable (Closes pop k prog) :=
   inferInstanceAs (Decidable (ProgressionClock.Closes _ _ _ _))
-
-/-- **The pile commutes with transposition**: a progression and its pile move together. -/
-theorem pileOf_transpose (pop : Bool) (k : Key) (t : ZMod 12) (prog : List Chord) :
-    pileOf pop (k.transpose t) (prog.map (ProgressionClock.Chord.transpose t)) =
-      (pileOf pop k prog).map (ProgressionClock.Chord.transpose t) :=
-  ProgressionClock.pileOf_transpose _ pop k t prog
 
 /-! ## The grammar the pile is meant to parse -/
 
@@ -188,19 +178,10 @@ def Ab : Chord := ⟨8, .maj⟩
 def Bb : Chord := ⟨10, .maj⟩
 def Eb : Chord := ⟨3, .maj⟩
 
-/-- Authentic, plagal, Mixolydian, Aeolian and Lydian endings close. -/
-theorem endings_close :
-    Closes false cMajor [C, Dm7, G7, C] ∧ Closes true cMajor [C, F, C] ∧
-      Closes true cMajor [C, F, Bb, C] ∧ Closes true cMajor [C, Ab, Bb, C] ∧
-      Closes true cMajor [C, D, F, C] := by
-  decide
-
-/-- The half cadence and the deceptive cadence leave chords waiting; the plagal ending needs the
-pop rules. -/
-theorem endings_open :
-    leftOpen true cMajor [C, F, G] = [G] ∧ leftOpen true cMajor [C, G7, Am] = [Am, G7] ∧
-      ¬ Closes false cMajor [C, F, C] := by
-  decide
+/-! The endings in C, for every note clock (`ProgressionClock.endingsByOrder`,
+`EndingsByOrder.lean`: whenever the generator goes round in at least 4 moves, so on 12 notes with
+the fifth of 7): authentic, plagal, Mixolydian, Aeolian and Lydian endings close; the half cadence
+and the deceptive cadence leave chords waiting; the plagal ending needs the pop rules. -/
 
 /-- The singer/songwriter loop (vi–IV–I–V) scores the same for C major and A minor, and the
 doo-wop loop (I–vi–IV–V) scores higher for C major. -/

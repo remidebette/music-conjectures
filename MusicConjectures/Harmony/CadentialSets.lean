@@ -18,14 +18,15 @@ Definition 5.3 (p. 51). Here it is stated for the vocabulary `OrbitCover.keyChor
 
 * `IsCadential.shift` : a cadential set moved to another key is cadential there (Flieder,
   Proposition 5.4, p. 52).
-* `card_minimalCadential_tertian_twelve`, `card_minimalCadential_quartal_twelve` : a major key on
-  12 notes has 5 minimal cadential sets of triads in thirds and 3 of chords in fourths (the two
-  covers of Flieder's Example 5.3, pp. 52–53; the counts are computed here).
-* `minimalCadential_tertian_twelve` : the five sets, in C major: the diminished triad alone, and
-  one of F major or D minor with one of G major or E minor (given by the degrees of their roots).
-* The same counts on 19, 24 and 31 notes (`…_nineteen`, `…_twentyFour`, `…_thirtyOne`): they do
-  not depend on the note clock among these. `CadentialFifths.lean` proves it for every tuning, with
-  the reason.
+* `minimalCadential_eq` : the minimal cadential sets read on the degrees, so the kernel can
+  compute them.
+
+A major key has 5 minimal cadential sets of triads in thirds and 3 of chords in fourths (the two
+covers of Flieder's Example 5.3, pp. 52–53): on 12, 19, 24 and 31 notes alike, and in every tuning
+whose semitone is smaller than its tone. `CadentialFifths.lean` proves it with the reason
+(`minimalCadential_tertian`, `minimalCadential_quartal`, `card_minimalCadential_of_lt`), and
+`major12_eq_majorKey` and its neighbours place the scales `major12`, `major19`, `major24` and
+`major31` among the tunings it covers.
 -/
 
 @[expose] public section
@@ -159,31 +160,5 @@ def quartal : Finset (ZMod 7) := {0, 3, 6}
 
 /-- The major scale on 24 notes: the 12-note one, every step doubled. -/
 def major24 : ZMod 7 → ZMod 24 := ![0, 4, 8, 10, 14, 18, 22]
-
-theorem card_minimalCadential_tertian_twelve : (minimalCadential major12 tertian).card = 5 := by
-  rw [minimalCadential_eq]; decide +kernel
-
-theorem card_minimalCadential_quartal_twelve : (minimalCadential major12 quartal).card = 3 := by
-  rw [minimalCadential_eq]; decide +kernel
-
-/-- In C major, by the degrees of the roots (0 is C): the triad on the seventh degree alone, and
-one of the triads on the fourth and second degrees with one of those on the fifth and third. -/
-theorem minimalCadential_tertian_twelve :
-    minimalCadential major12 tertian = {{6}, {3, 4}, {3, 2}, {1, 4}, {1, 2}} := by
-  rw [minimalCadential_eq]; decide +kernel
-
-/-! ### The same counts on 19, 24 and 31 notes -/
-
-theorem card_minimalCadential_nineteen :
-    (minimalCadential major19 tertian).card = 5 ∧ (minimalCadential major19 quartal).card = 3 := by
-  rw [minimalCadential_eq, minimalCadential_eq]; decide +kernel
-
-theorem card_minimalCadential_twentyFour :
-    (minimalCadential major24 tertian).card = 5 ∧ (minimalCadential major24 quartal).card = 3 := by
-  rw [minimalCadential_eq, minimalCadential_eq]; decide +kernel
-
-theorem card_minimalCadential_thirtyOne :
-    (minimalCadential major31 tertian).card = 5 ∧ (minimalCadential major31 quartal).card = 3 := by
-  rw [minimalCadential_eq, minimalCadential_eq]; decide +kernel
 
 end OrbitCover

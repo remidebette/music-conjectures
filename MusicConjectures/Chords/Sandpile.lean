@@ -70,13 +70,11 @@ and Sandpiles*, AMS 2018, Thm 2.33 p. 35 (pages of the authors' draft).
 * **`sameAwayFromThree` (`SameAwayFromThree`, Pattern 2):** away from the prime three, the two
   groups agree via `natCard_criticalGroup_nsmul_eq` (for any `k`-regular bipartite block form
   and any `m` prime to `k`).
-* **`exists_inj_index_of_corank_one` and `oneFactorTripled_twelve` (§2 of Pattern 3):** whenever
-  `B mod k` maps onto the sum-zero subspace over `ZMod k`, `K(L)` embeds as a subgroup of index
-  `k` of `K(lapTriad k B)`, proving `OneFactorTripled` for the 12-note Tonnetz `![0, 4, 9]`.
-* **`oneFactorTripled_of_gcd_eq` (§2 for every corank-one shape):** on any note clock, if
-  `gcd(X ^ c₀ + X ^ c₁ + X ^ c₂, X ^ n - 1) = X - 1` over the field of three elements, pattern 3
-  holds for that shape (`oneFactorTripled_of_mem_span` with Bézout coefficients, which a
-  computation can supply for a given shape).
+* **`exists_inj_index_of_corank_one` and `oneFactorTripled_of_mem_span` (§2 of Pattern 3):**
+  whenever `B mod k` maps onto the sum-zero subspace over `ZMod k`, `K(L)` embeds as a subgroup of
+  index `k` of `K(lapTriad k B)`; for the triads this holds when `X - 1` lies in the ideal of
+  `X ^ c₀ + X ^ c₁ + X ^ c₂` and `X ^ n - 1` over the field of three elements (the corank-one
+  shapes). `Chords/SandpileGeneral.lean` uses it on the corank-one part of every note clock.
 
 ## Sources and attribution
 
@@ -101,8 +99,8 @@ no critical group) nor Tau Ceti (which has the critical group as a `sorry` roadm
   for triads) this follows from D. Lorenzini, *Smith normal form and Laplacians*, *J. Combin.
   Theory Ser. B* 98 (2008) 1271–1300, Prop. 3.6 applied to `lapTriad_mul`; the prime `2` case
   and the unified two-map proof (`natCard_criticalGroup_nsmul_eq`) are ours.
-* **Pattern 3 (`OneFactorTripled`, §2 corank-one proof `exists_inj_index_of_corank_one` and
-  `oneFactorTripled_twelve`), plus `lapTriad_mul`:** ours (no published source found).
+* **Pattern 3 (`OneFactorTripled`, §2 corank-one proof `exists_inj_index_of_corank_one`), plus
+  `lapTriad_mul`:** ours (no published source found).
 
 **`OneFactorTripled` in general** (the invariant factors of the triads are those of the notes
 with exactly one multiplied by three, stated as an embedding of index three) is proved in
@@ -767,10 +765,10 @@ theorem threeTimes : ThreeTimes := by
 
 end TreeRatio
 
-/-! ### Pattern 3: corank-one embedding (`OneFactorTripled`) and 12-note Tonnetz -/
+/-! ### Pattern 3: corank-one embedding (`OneFactorTripled`) -/
 
 /-- **Pattern 3, ours**, proved in Lean for every shape (`Sandpile.oneFactorTripled`, in
-`Chords/SandpileGeneral.lean`; the corank-one shapes first, `oneFactorTripled_of_gcd_eq`).
+`Chords/SandpileGeneral.lean`; the corank-one shapes first, `oneFactorTripled_of_mem_span`).
 On a note clock where the three offsets reach
 every note (the triad graph is connected), the critical group of the notes is isomorphic to a
 subgroup of index three of the critical group of the triads. For finite abelian groups this is
@@ -1072,90 +1070,6 @@ theorem oneFactorTripled_of_mem_span {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
   rw [map_add, map_mul, map_mul, hb, hn, zero_mul, add_zero, map_sub, aeval_X, map_one] at this
   rw [← hφ, ← hφ]
   exact this
-
-open Polynomial in
-/-- The same, with the greatest common divisor: if `gcd(X ^ c₀ + X ^ c₁ + X ^ c₂, X ^ n - 1)` over
-the field of three elements is `X - 1` (the corank-one shapes, 1231 of the 1421 counted by
-`scripts/sandpile.py --factor 42`), pattern 3 holds. -/
-theorem oneFactorTripled_of_gcd_eq {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
-    (hconn : AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤)
-    (h : gcd (∑ i, (X : (ZMod 3)[X]) ^ (c i).val) (X ^ n - 1) = X - 1) :
-    ∃ f : Matrix.intCriticalGroup (lapNote c) →+
-        Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)),
-      Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
-        f.range) = 3 := by
-  refine oneFactorTripled_of_mem_span c hconn ?_
-  rw [← span_gcd, h]
-  exact Ideal.subset_span rfl
-
-/-- **Pattern 3 proved for the 12-note Tonnetz** (`c = ![0, 4, 9]`): the notes' sandpile group embeds
-as a subgroup of index 3 inside the triads' sandpile group. -/
-theorem oneFactorTripled_twelve :
-    let c : Fin 3 → ZMod 12 := ![0, 4, 9]
-    AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤ ∧
-      ∃ f : Matrix.intCriticalGroup (lapNote c) →+
-          Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)),
-        Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup (lapTriad (3 : ℤ) (biadj c)) ⧸
-          f.range) = 3 := by
-  intro c
-  have hconn : AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have h1 : (1 : ZMod 12) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} := by
-      have hc1 : (4 : ZMod 12) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} :=
-        AddSubgroup.subset_closure (by simp [c])
-      have hc2 : (9 : ZMod 12) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} :=
-        AddSubgroup.subset_closure (by simp [c])
-      have heq : (1 : ZMod 12) = (9 : ZMod 12) - ((4 : ZMod 12) + 4) := by decide
-      rw [heq]
-      exact sub_mem hc2 (add_mem hc1 hc1)
-    have hnat : (x.val • (1 : ZMod 12)) ∈ AddSubgroup.closure {c 1 - c 0, c 2 - c 0} :=
-      nsmul_mem h1 x.val
-    simpa [nsmul_eq_mul, ZMod.natCast_zmod_val] using hnat
-  refine ⟨hconn, ?_⟩
-  let s : ZMod 12 → Matrix (ZMod 12) (ZMod 12) (ZMod 3) := fun j =>
-    (shift j).map (Int.cast : ℤ → ZMod 3)
-  have hs_mul : ∀ a b : ZMod 12, s a * s b = s (a + b) := fun a b => by
-    ext i j
-    simp only [s, Matrix.mul_apply, Matrix.map_apply, ← Int.cast_mul, ← Int.cast_sum]
-    have h := congrFun (congrFun (shift_mul a b) i) j
-    simpa [Matrix.mul_apply] using congrArg (Int.cast : ℤ → ZMod 3) h
-  let P : Matrix (ZMod 12) (ZMod 12) (ZMod 3) :=
-    s 0 + s 1 + s 2 + s 3 - s 5 - s 6 - s 7
-  have hB_map : (biadj c).map (Int.cast : ℤ → ZMod 3) = s 0 + s 4 + s 9 := by
-    ext i j
-    simp [biadj, Fin.sum_univ_three, c, s]
-  have hs0 : s 0 = 1 := by
-    ext i j
-    simp only [s, shift_zero, Matrix.map_apply, Matrix.one_apply]
-    split_ifs <;> simp
-  have hBP : (biadj c).map (Int.cast : ℤ → ZMod 3) * P = s 1 - 1 := by
-    rw [hB_map]
-    dsimp [P]
-    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.mul_sub, hs_mul]
-    rw [show (0 : ZMod 12) + 0 = 0 from rfl, show (0 : ZMod 12) + 1 = 1 from rfl,
-      show (0 : ZMod 12) + 2 = 2 from rfl, show (0 : ZMod 12) + 3 = 3 from rfl,
-      show (0 : ZMod 12) + 5 = 5 from rfl, show (0 : ZMod 12) + 6 = 6 from rfl,
-      show (0 : ZMod 12) + 7 = 7 from rfl,
-      show (4 : ZMod 12) + 0 = 4 from rfl, show (4 : ZMod 12) + 1 = 5 from rfl,
-      show (4 : ZMod 12) + 2 = 6 from rfl, show (4 : ZMod 12) + 3 = 7 from rfl,
-      show (4 : ZMod 12) + 5 = 9 from rfl, show (4 : ZMod 12) + 6 = 10 from rfl,
-      show (4 : ZMod 12) + 7 = 11 from rfl,
-      show (9 : ZMod 12) + 0 = 9 from rfl, show (9 : ZMod 12) + 1 = 10 from rfl,
-      show (9 : ZMod 12) + 2 = 11 from rfl, show (9 : ZMod 12) + 3 = 0 from rfl,
-      show (9 : ZMod 12) + 5 = 2 from rfl, show (9 : ZMod 12) + 6 = 3 from rfl,
-      show (9 : ZMod 12) + 7 = 4 from rfl]
-    have h3 : (s 0 + s 0 + s 0 : Matrix (ZMod 12) (ZMod 12) (ZMod 3)) = 0 := by
-      rw [hs0]; ext i j; simp only [Matrix.add_apply, Matrix.one_apply, Matrix.zero_apply]
-      split_ifs <;> decide
-    rw [← hs0]
-    have hsum :
-        s 0 + s 4 + s 9 + (s 1 + s 5 + s 10) + (s 2 + s 6 + s 11) + (s 3 + s 7 + s 0) -
-            (s 5 + s 9 + s 2) - (s 6 + s 10 + s 3) - (s 7 + s 11 + s 4) =
-          s 1 - s 0 + (s 0 + s 0 + s 0) := by
-      abel
-    rw [hsum, h3, add_zero]
-  exact oneFactorTripled_of_mul_eq_shift_sub_one c hconn P hBP
 
 end CorankOne
 

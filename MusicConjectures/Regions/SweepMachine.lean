@@ -1,6 +1,7 @@
 module
 
-public import MusicConjectures.Regions.HexOneTwoTrack
+public import MusicConjectures.Regions.HexOneTwoWords
+public import MusicConjectures.Regions.JoinStep
 
 /-!
 # Regions read along the values: words, a window machine and what its moves must do

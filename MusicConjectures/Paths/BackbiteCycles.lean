@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteNotes
 public import MusicConjectures.Paths.HamCycles
+public import KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
 import all Mathlib.Data.List.Defs
 import all Mathlib.Data.List.Sort
 
@@ -20,21 +21,20 @@ The same counts in Mathlib's words (`card_isHamiltonianCycle_plr`, `card_isHamil
 (`HamCycles.hamCycles_eq`), that is Mathlib's Hamiltonian cycles up to start and
 direction.
 
-Proof: the certificates already checked for the backbites list the Hamiltonian paths ending at
-one vertex (470 for the triads, 688 for the notes); the kernel (`decide +kernel`) counts the
-distinct edge sets among those whose ends are joined (124 and 252 of them, so each cycle twice,
-once per direction), and `HamCycles.card_hamCycles` proves that this is the
-number of cycles. The counts agree with `scripts/backbite.py --cycles`, and with the paths whose
-ends are joined counted in `BackbiteTriads` and `BackbiteNotes`: 1488 = 62 · 24 and
-1512 = 126 · 12 (each cycle with one of its edges left out).
+For the notes by thirds the proof is a certificate: the one already checked for the backbites
+lists the 688 Hamiltonian paths ending at one vertex; the kernel (`decide +kernel`) counts the
+distinct edge sets among the 252 whose ends are joined (each cycle twice, once per direction), and
+`HamCycles.card_hamCycles` proves that this is the number of cycles. The count agrees with
+`scripts/backbite.py --cycles`, and with the paths whose ends are joined counted in
+`BackbiteNotes`: 1512 = 126 · 12 (each cycle with one of its edges left out).
 
-The number 62 is known: G. Albini and S. Antonini, "Hamiltonian cycles in the topological dual of
-the Tonnetz", in *Mathematics and Computation in Music* (MCM 2009), Springer CCIS 38 (2009) 1–10,
-§3 p. 5, found the 62 cycles by computer and sorted them into eight classes under the 24
-symmetries (pp. 6–7). That count is in the known-results library, with a proof of its own on
-Mathlib only (a search the kernel runs, proved complete):
-`KnownResults/Combinatorics/Graph/PLRHamiltonianCycles.lean`
-(`NeoRiemannian.card_isHamiltonianCycle_plrGraph`). Here it comes out of the backbite certificate.
+For the triads the number 62 is known: G. Albini and S. Antonini, "Hamiltonian cycles in the
+topological dual of the Tonnetz", in *Mathematics and Computation in Music* (MCM 2009), Springer
+CCIS 38 (2009) 1–10, §3 p. 5, found the 62 cycles by computer and sorted them into eight classes
+under the 24 symmetries (pp. 6–7). It is proved in the known-results library
+(`KnownResults/Combinatorics/Graph/PLRHamiltonianCycles.lean`,
+`NeoRiemannian.card_isHamiltonianCycle_plrGraph`), and taken from there (`plr_eq_plrGraph`); a
+second certificate for it from the backbite paths was removed as a repeat.
 Ours: the count 126 for the notes by thirds, the Lean statements and the proofs.
 -/
 
@@ -48,24 +48,25 @@ section Triads
 
 open BackbiteTriads BackbiteTriadsData
 
-set_option maxRecDepth 100000 in
-theorem keys_plr24 :
-    ((cert.paths.filter fun l => closedB cert l).map cycKey).dedup.length = 62 := by
+/-- `plr` is the known-results library's `NeoRiemannian.plrGraph`. -/
+theorem plr_eq_plrGraph : plr = NeoRiemannian.plrGraph := by
+  ext x y
+  revert x y
   decide +kernel
 
-/-- **The 24 triads under P, L, R have 62 Hamiltonian cycles.** -/
-theorem card_hamCycles_plr : Nat.card (hamCycles plr) = 62 := by
-  rw [← card_hamCycles_iso (SimpleGraph.Iso.comap encEquiv plr)]
-  exact (card_hamCycles adj_plr24 lev_plr24 (by norm_num)).trans keys_plr24
-
 /-- **62 Hamiltonian cycles of Mathlib** (`SimpleGraph.Walk.IsHamiltonianCycle`), up to start
-and direction (counted by their edge sets). -/
+and direction (counted by their edge sets): `NeoRiemannian.card_isHamiltonianCycle_plrGraph`. -/
 theorem card_isHamiltonianCycle_plr :
     Nat.card {s : Finset (Sym2 (ZMod 12 × Bool)) //
       ∃ (u : ZMod 12 × Bool) (p : plr.Walk u u), p.IsHamiltonianCycle ∧ p.edges.toFinset = s} =
       62 := by
-  rw [← card_hamCycles_plr, hamCycles_eq]
-  rfl
+  rw [plr_eq_plrGraph]
+  exact NeoRiemannian.card_isHamiltonianCycle_plrGraph
+
+/-- **The 24 triads under P, L, R have 62 Hamiltonian cycles.** -/
+theorem card_hamCycles_plr : Nat.card (hamCycles plr) = 62 := by
+  rw [hamCycles_eq]
+  exact card_isHamiltonianCycle_plr
 
 end Triads
 

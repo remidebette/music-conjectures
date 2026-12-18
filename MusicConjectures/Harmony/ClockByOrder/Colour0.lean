@@ -24,8 +24,8 @@ theorem colour_orders_1_15 {n : ℕ} (g : ZMod n) (m : ℕ) (h : addOrderOf g = 
   interval_cases m <;>
     · simp only [colourHolds, Closes, pileOf, Pile.pileOf, Pile.step, waits, dep, ch,
         Key.tonicChord, List.foldl, Pile.settle]
-      simp [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain, iv_zero',
-        iv_sub', iv_add', neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
+      simp [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain, iv_zero,
+        iv_sub, iv_add, neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
         Quality.family, h]
 
 end ProgressionClock

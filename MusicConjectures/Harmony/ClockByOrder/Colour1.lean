@@ -22,7 +22,7 @@ theorem colour_of_large {n : ℕ} (g : ZMod n) (hm : 31 ≤ addOrderOf g) : colo
   simp only [colourHolds, Closes, pileOf, Pile.pileOf, Pile.step, waits, dep, ch,
     Key.tonicChord, List.foldl, Pile.settle]
   simp (disch := omega) [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain,
-    iv_zero', iv_sub', iv_add', neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
+    iv_zero, iv_sub, iv_add, neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
     Quality.family, not_dvd_small g]
 
 set_option maxHeartbeats 64000000 in
@@ -32,8 +32,8 @@ theorem colour_orders_16_30 {n : ℕ} (g : ZMod n) (m : ℕ) (h : addOrderOf g =
   interval_cases m <;>
     · simp only [colourHolds, Closes, pileOf, Pile.pileOf, Pile.step, waits, dep, ch,
         Key.tonicChord, List.foldl, Pile.settle]
-      simp [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain, iv_zero',
-        iv_sub', iv_add', neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
+      simp [Pile.settle, waits, dep, depRel, inScale, Quality.chain, Mode.chain, iv_zero,
+        iv_sub, iv_add, neg_iv, iv_eq_iv, iv_eq_zero, zero_eq_iv, Mode.tonicFamily,
         Quality.family, h]
 
 end ProgressionClock
