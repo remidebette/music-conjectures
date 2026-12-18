@@ -113,6 +113,20 @@ instance (k : Key n) (a c : List (Chord n)) : Decidable (IsPeriod g k a c) :=
 step, a fourth or a fifth: the places `±5`, `±2`, `±1` of the chain. -/
 def strong (a b : ZMod n) : Bool := ([1, -1, 2, -2, 5, -5].map (iv g)).contains (b - a)
 
+/-- A strong move back is strong: the moves come in pairs `p`, `-p`. -/
+theorem strong_comm (a b : ZMod n) : strong g a b = strong g b a := by
+  have key : ∀ x : ZMod n, (([1, -1, 2, -2, 5, -5] : List ℤ).map (iv g)).contains x = true →
+      (([1, -1, 2, -2, 5, -5] : List ℤ).map (iv g)).contains (-x) = true := by
+    intro x hx
+    simp only [List.map_cons, List.map_nil, List.contains_cons, List.contains_nil, Bool.or_false,
+      Bool.or_eq_true, beq_iff_eq, iv] at hx ⊢
+    push_cast at hx ⊢
+    rcases hx with h | h | h | h | h | h <;> subst h <;> simp
+  have hn : a - b = -(b - a) := (neg_sub b a).symm
+  unfold strong
+  rw [hn]
+  exact Bool.eq_iff_iff.2 ⟨key _, fun h => by simpa using key _ h⟩
+
 /-! ## Settling steps are strong, on every clock -/
 
 theorem iv_sub (p q : ℤ) : iv g p - iv g q = iv g (p - q) := by

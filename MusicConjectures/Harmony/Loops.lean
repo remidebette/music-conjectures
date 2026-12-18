@@ -57,13 +57,18 @@ namespace Progression
 Taken from Hearsight's `MusicSpec/LoopShape.lean` (`strong`), on `ZMod 12`. -/
 def strong (a b : ZMod 12) : Bool := ([1, 2, 5, 7, 10, 11] : List (ZMod 12)).contains (b - a)
 
+/-- The table of strong moves is the clock's `strong` at the fifth of 7 (`FormReading.lean`),
+checked by the kernel on the 144 pairs. -/
+theorem _root_.ProgressionClock.strong_twelve :
+    ∀ a b : ZMod 12, ProgressionClock.strong (7 : ZMod 12) a b = strong a b := by
+  decide
+
 /-- **Settling steps are strong root moves** (in the sense of 12tone), except a prolongation
 (no move) and the pop II → IV (a minor third). -/
 theorem settles_strong (pop : Bool) (k : Key) (y x : Chord) (r : Rule)
     (h : dep pop k y x = some r) (h0 : r ≠ .prolongation) (h1 : r ≠ .lydianTwoFour) :
     strong y.root x.root = true := by
-  have hsym : ∀ a b : ZMod 12, ProgressionClock.strong (7 : ZMod 12) a b = strong b a := by decide
-  rw [← hsym]
+  rw [← ProgressionClock.strong_twelve, ProgressionClock.strong_comm]
   exact ProgressionClock.settles_strong _ pop k y x r h h0 h1
 
 /-- The converse fails: C → G is a strong move and C does not wait for G. -/
