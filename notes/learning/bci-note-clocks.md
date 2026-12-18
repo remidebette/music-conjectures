@@ -90,11 +90,22 @@ of the octave. 18 is the new case found here.
 ## Step 5. The conjecture
 
 **Idea.** BCI note clocks up to 30: all but 8, 16, 18, 24, 25, 27. Our conjecture: 9, and `k`,
-`2 k`, `4 k` with `k` odd and squarefree. The "only if" half is known but for 18 (BCI implies CI,
-SAI Theorem 1, p. 2, and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5). The "if" half is
-open beyond the cases of Step 3.
+`2 k`, `4 k` with `k` odd and squarefree. The "only if" half is proved in Lean: a note clock
+outside the list has 8, 18, 27, `p²` or `9 p` notes inside it (`p ≥ 5` prime), and each of those
+has a pair of chords with one web. On `p²` notes: the multiples of `p` with `{1, 1 + p}`, and the
+multiples of `p` with `{1, 1 + 2 p}`; the renaming doubles each note's distance to its residue
+modulo `p`. (It was known before but for 18, by another road: BCI implies CI, SAI Theorem 1, p. 2,
+and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5.) The "if" half is open beyond the cases
+of Step 3.
 
-**Read.** SAI Theorem 3, p. 5; DR Problem 2.13, p. 7. Lean: `BCINoteClockConjecture`.
+**Read.** SAI Theorem 3, p. 5; DR Problem 2.13, p. 7. Lean: `BCINoteClockConjecture`;
+`IsBCI.eq_nine_or_exists`, `not_isBCI_sq`, `not_isBCI_nine_mul` (`Chords/BCISlides.lean`).
 
 **Question.** Is 36 BCI? And 60? *Answer: 36 is not (a multiple of 18); 60 = 4 · 15 with 15 odd and
 squarefree, so the conjecture says yes, and nothing here proves it.*
+
+**Question.** On 49 notes, rename each note `r + 7 k` (`r` from 0 to 6) as `r + 14 k`. Where do the
+notes of the chord {multiples of 7, 1, 8} go, and is the renaming a multiplication followed by a
+transposition? *Answer: the multiples of 7 stay multiples of 7, 1 stays 1 and 8 = 1 + 7 goes to
+1 + 14 = 15: the chord becomes {multiples of 7, 1, 15}, the second chord of the pair. The renaming
+is not affine: it fixes 0 and 1, so it would have to be the identity, yet it moves 8.*

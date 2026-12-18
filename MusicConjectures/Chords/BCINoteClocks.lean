@@ -59,8 +59,8 @@ graphs", Discrete Math. 167 (1997), 497–510, as quoted in Sattari et al., Theo
 18 are excluded here. The "if" half is known for the primes and 9 (Sattari et al., Theorem 4,
 p. 5, citing Arezoomand and Taeri), for `2 p` (Theorem 5, p. 8) and for 4. For the other `k`,
 `2 k`, `4 k` (15, 20, 21, 28, 30, …) it is open as far as the papers named here go; it is the cyclic
-case of Dobson and Robson's Problem 2.13. Neither half is in Lean: the "only if" would need
-Muzychuk's theorem and the passage from Cayley graphs to Haar graphs.
+case of Dobson and Robson's Problem 2.13. The "only if" half is proved in `BCISlides`, without
+Muzychuk's theorem, by a pair of chords on each note clock of `p²` or `9 p` notes.
 
 Musically: on 12 notes the web of shared notes between the transpositions of a chord pins the
 chord down, up to transposition, inversion and the multiplications by 5 and 7 (the circle of

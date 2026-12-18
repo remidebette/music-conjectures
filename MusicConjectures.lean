@@ -117,6 +117,7 @@ public import MusicConjectures.Microtonal.NeutralDeformation
 public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.ChordTypeNecklace
 public import MusicConjectures.Chords.BCINoteClocks
+public import MusicConjectures.Chords.BCISlides
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration

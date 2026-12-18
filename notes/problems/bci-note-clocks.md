@@ -1,7 +1,8 @@
 # Which note clocks let the shared-note web fix every chord (BCI note clocks)
 
-Our own question, not on Left to Solve. Lean: `MusicConjectures/Chords/BCINoteClocks.lean`.
-Computation: `scripts/bci_note_clocks.js`. Learning path: [`../learning/bci-note-clocks.md`](../learning/bci-note-clocks.md).
+Our own question, not on Left to Solve. Lean: `MusicConjectures/Chords/BCINoteClocks.lean`,
+`MusicConjectures/Chords/BCISlides.lean`. Computation: `scripts/bci_note_clocks.js`,
+`scripts/bci_families.js`. Learning path: [`../learning/bci-note-clocks.md`](../learning/bci-note-clocks.md).
 Music: [`../music-anchors/bci-note-clocks.md`](../music-anchors/bci-note-clocks.md).
 
 ## The question in plain words
@@ -101,14 +102,47 @@ notes added, and the other chord moves one of those two notes by a third of the 
 **`ZMod n` is BCI exactly when `n = 9` or `n` is `k`, `2 k` or `4 k` with `k` odd and squarefree**
 (`BCINoteClockConjecture` in Lean).
 
-- *Only if.* Known but for 18: BCI implies CI (Theorem 1), Muzychuk's list of CI note clocks
-  leaves 8, 9 and 18 beyond the conjectured list, and 8 and 18 are not BCI (proved here). What is
-  ours is 18.
+- *Only if.* **Proved in Lean** (`IsBCI.eq_nine_or_exists`). Known before but for 18, by another
+  road: BCI implies CI (Theorem 1), and Muzychuk's list of CI note clocks leaves 8, 9 and 18 beyond
+  the conjectured list. The proof here uses neither: a note clock outside the list has 8, 18, 27,
+  `p²` or `9 p` notes inside it (`p ≥ 5` prime), and each of those has an explicit pair of chords
+  with the same web (next section). What is ours is 18, the two families and a proof that rests on
+  explicit renamings only.
 - *If.* Known for the primes, 4, 9 and `2 p`; computed for every such `n ≤ 30` (12, 15, 20, 21,
   28, 30 among them); open as far as the papers above go. It is the cyclic case of Dobson and
   Robson's Problem 2.13, and the BCI analogue of Muzychuk's theorem.
 
-## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`)
+## Sliding pairs: one family of examples for every `p`
+
+`scripts/bci_families.js sub N D K` lists, on `N` notes, the chords made of the multiples of
+`N / D` and `K` more notes, and groups those with one web. With two more notes:
+
+| N | classes | webs | pairs with one web |
+|---|---|---|---|
+| 25 | 4 | 3 | `{0,5,10,15,20} ∪ {1,6}`, `∪ {1,11}` |
+| 49 | 6 | 4 | `{multiples of 7} ∪ {1,8}`, `∪ {1,15}`, `∪ {1,22}` |
+| 121 | 10 | 6 | `{multiples of 11} ∪ {1,12}`, `∪ {1,23}`, …, `∪ {1,56}` |
+| 27 | 10 | 8 | `{0,1,4,9,18}`, `{0,1,3,10,19}`, `{0,1,6,10,19}` |
+| 45 | 25 | 23 | `{0,1,7,15,30}` with `{0,1,3,16,31}`; `{0,1,15,25,30}` with `{0,1,6,16,31}` |
+| 63 | 33 | 30 | three pairs, for instance `{0,1,4,21,42}` with `{0,1,6,22,43}` |
+
+Chords are shown by the script's representative of their affine class, so the subgroup may appear
+transposed (`{0,1,3,16,31}` is `{0,15,30} ∪ {2,44}` moved up one note).
+
+All are one shape. Let `H` be a subgroup inside the multiples of `d`, `j` a multiple of `d` and `u`
+a unit. The chords `H ∪ {1, 1 + j}` and `H ∪ {1, 1 + u j}` have the same web when `(1 - u) c ∈ H`
+for every multiple `c` of `d`: rename the note `r + d k` (`r` its residue modulo `d`) as
+`r + u d k`, and the transposition `x` as `slideMap u (x - 1) + 1`. The extra note slides from
+`1 + j` to `1 + u j` inside its class modulo `d`, and the subgroup does not notice. They are not
+affine images of each other when `(1 - u) j ≠ 0` and `(1 + u) j + u j² ≠ 0`, both checked by
+hand: an affine map must fix `H` and the two notes outside it.
+
+- `p²` notes: `H` the multiples of `p`, `d = j = p`, `u = 2`.
+- `9 p` notes: `H = {0, 3 p, 6 p}`, `d = 3`, `j = -3`, `u = 1 + p²` (`1` modulo `p`, `2` modulo 3).
+
+Both checked numerically for `p` up to 13 (169 and 117 notes) before the general proof.
+
+## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`)
 
 | Statement | Lean | State |
 |---|---|---|
@@ -120,7 +154,11 @@ notes added, and the other chord moves one of those two notes by a third of the 
 | 18, 25, 27 are not BCI | `not_isBCI_eighteen`, `not_isBCI_twentyFive`, `not_isBCI_twentySeven` | proved (`decide +kernel`, explicit renamings) |
 | No multiple of 8, 18, 25 or 27 is BCI | `not_isBCI_of_dvd_of_mem` | proved |
 | Complements (Sattari et al., Lemma 2) | `NerveIso.compl`, `AffineEquiv.compl` | proved |
-| The conjecture | `BCINoteClockConjecture` | stated |
+| A sliding pair has one web, and no affine map between its chords | `nerveIso_slide`, `not_affineEquiv_slide`, `not_isBCI_slide` | proved, for every `n` |
+| `p²` and `9 p` are not BCI, `p ≥ 5` prime | `not_isBCI_sq`, `not_isBCI_nine_mul` | proved |
+| **The "only if" half** | `IsBCI.eq_nine_or_exists` | proved (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
+| The conjecture is its "if" half | `bciNoteClockConjecture_iff` | proved |
+| The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half |
 
 **12 notes is BCI: computed, not proved in Lean.** The 95 affine classes up to 6 notes would each
 need a certificate that no other class has its web. The cheap invariants do not separate them: the
@@ -131,9 +169,8 @@ isomorphisms, or a certificate of non-isomorphism per pair, checked over all 409
 project of its own and was not started. Sizes 3 and 4 are proved (`triadNerveConverse`,
 `tetradNerveConverse`); sizes 9 and 8 follow from them through `NerveIso.compl` and `AffineEquiv.compl` (not written as a theorem).
 
-**Not in Lean.** BCI implies CI, Muzychuk's theorem, and any non-BCI note clock not divisible by 8,
-18, 25 or 27: 49, 121, … (`p²`) and 45, 63, 99, … (`9 p`), which the conjecture and the "only
-if" half say are not BCI.
+**Not in Lean.** BCI implies CI and Muzychuk's theorem; the proof of the "only if" half does not
+need them. Open: the "if" half, starting with 12.
 
 ## For Hearsight
 
