@@ -186,8 +186,9 @@ Weierstrass factor `Q` is needed. Files in `MusicConjectures/Chords/`:
 * `SandpileTriadThreeAdic.lean`, `SandpileTriadCount.lean`: the same for the triads, over pairs
   of polynomials. The 3-adic side (Step 4) is the factorization `G · L = diag(z², Q) · K` with
   `G`, `K` invertible modulo `z w` (`triadThreeAdicEquiv`); the counts are
-  `card_torsionBy_lapTriad_three_pow`, and `oneFactorTripled_three_pow` is Theorem H on `3^a`
-  notes.
+  `card_torsionBy_lapTriad_three_pow`, which with `oneFactorTripled_of_card_torsionBy` give
+  Theorem H on `3^a` notes (stated with a factor `n'` prime to 3 as
+  `oneFactorTripled_three_pow_mul`, `SandpileReduction.lean`).
 * `SandpileReduction.lean`: (R1) `one_mem_span_rowSum`; (R2) `index_sup_smulRange_mul`, the
   Chinese remainder theorem for quotients of a module; (R3) `index_span_quad_eq_index_det`; the
   reduction itself, `counts_mul_of_counts`: on `N n'` notes, `3 ∤ n'`, the two groups differ at 3

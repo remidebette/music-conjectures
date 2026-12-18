@@ -477,7 +477,7 @@ theorem cadence_bar_four :
   decide
 
 /-- **Arrivals alone do not settle vi–IV–I–V** (Am F C G). The metric mass of `Form.lean` hears
-A minor (`Form.metreHome_examples`). C major arrives after F (IV–I) on bar 3, but A minor also
+A minor (`ProgressionClock.metreHomes_of_order`). C major arrives after F (IV–I) on bar 3, but A minor also
 arrives after G (♭VII–i) as the loop comes round, on bar 1, the strongest beat. -/
 theorem arrival_not_mass :
     arrivals 7 [2, 2, 2, 2] 2 kC [(cAm, 4), (cF, 4), (cC, 4), (cG, 4)] = [8] ∧

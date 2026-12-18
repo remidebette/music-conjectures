@@ -353,7 +353,7 @@ theorem isSome_iff_mem_cellSet {n : ℕ} (w : Fin n → Letter) (i : Fin n) :
 theorem hexCount_cond_iff {m : ℕ} [NeZero m] (w : Fin (3 * m) → Letter) :
     ((∀ h : 0 < 3 * m, (w ⟨0, h⟩).isSome) ∧
       (∀ r : Fin m, (Finset.univ.filter fun k : Fin 3 => (w (pos k r)).isSome).card = 1) ∧
-      machine.eval (List.ofFn w) ∈ machine.accept) ↔
+      qDFA.eval (List.ofFn w) ∈ qDFA.accept) ↔
     (Good (List.ofFn w) ∧ (0 : ℤ) ∈ cellSet (List.ofFn w) ∧ (cellSet (List.ofFn w)).card = m ∧
       Set.InjOn (fun v : ℤ => (v : ZMod m)) (cellSet (List.ofFn w))) := by
   have hm : 0 < 3 * m := by have := NeZero.pos m; omega
@@ -363,7 +363,7 @@ theorem hexCount_cond_iff {m : ℕ} [NeZero m] (w : Fin (3 * m) → Letter) :
     have := this.2.lt
     simp at this; omega
   simp only [isSome_iff_mem_cellSet]
-  rw [oneEach_iff hlo hhi, machine_accepts_iff, accepts_iff_good]
+  rw [oneEach_iff hlo hhi, accepts_iff_good]
   constructor
   · rintro ⟨h0, h1, h2⟩
     exact ⟨h2, by simpa using h0 hm, h1⟩

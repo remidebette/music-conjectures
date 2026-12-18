@@ -10,8 +10,9 @@ public import Mathlib.Data.ZMod.ValMinAbs
 # The metre-weighted homes on every note clock
 
 `HarmonyClock.metreHome` picks, among all `6 n` keys of a clock of `n` notes, the key with the best
-metre-weighted score (`Form.lean`: the metric mass of the tonic chord, then the home score). On 12,
-19 and 31 notes it finds the same home for six loops (`metreHome_twelve`, …). This file proves it
+metre-weighted score (`Form.lean`: the metric mass of the tonic chord, then the home score). It finds the
+same home for six loops on 12, 19 and 31 notes, and on 24 notes with the fifth of 14 steps
+(order 12) though the keys searched include the 72 on quarter tones. This file proves it
 for every clock and every generator that goes round in at least 8 moves
 (`metreHomes_of_order`). Below 8 moves some of the six loops find another home (computed, not
 stated here).
@@ -610,7 +611,7 @@ theorem metreHomes_of_order [NeZero n] (h : 8 ≤ addOrderOf g) : metreHomesHold
   have e4 := metreHome_of_check (g := g) _ _ _ _ c4
   have e5 := metreHome_of_check (g := g) _ _ _ _ c5
   have e6 := metreHome_of_check (g := g) _ _ _ _ c6
-  simp only [iv_zero'] at e1 e2 e3 e4 e6
+  simp only [iv_zero] at e1 e2 e3 e4 e6
   exact ⟨e1, e2, e3, e4, e5, e6⟩
 
 end ProgressionClock

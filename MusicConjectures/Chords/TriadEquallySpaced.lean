@@ -19,8 +19,8 @@ argument of `TriadRigidity` does not apply. Here is the argument for this family
   are affinely equivalent. This closes every family where the chord lies on a line.
 * `affineEquiv_of_nerveIso_equallySpaced` : **if the nerve of `{0, a, 2a}` is isomorphic to the
   nerve of a triad, the two triads are affinely equivalent.**
-* `affineEquiv_of_nerveIso_twelve` : on 12 notes this covers `{0, 1, 2}`, `{0, 2, 4}`, the
-  diminished triad `{0, 3, 6}` and the augmented triad `{0, 4, 8}`.
+  On 12 notes this covers `{0, 1, 2}`, `{0, 2, 4}`, the diminished triad `{0, 3, 6}` and the
+  augmented triad `{0, 4, 8}` (`a` = 1, 2, 3, 4).
 
 The proof for `3a ≠ 0` reads two things off the nerve: that the second triad is equally spaced
 too, with a step `c`, and that `a` and `c` have the same order (the chords reached from one chord
@@ -404,22 +404,5 @@ theorem affineEquiv_of_nerveIso_equallySpaced {a a' b' : ZMod n} (ha : a ≠ 0) 
   by_cases h3 : a + a + a = 0
   · exact affineEquiv_of_nerveIso_equallySpaced_of_eq ha h3 e h
   · exact affineEquiv_of_nerveIso_equallySpaced_of_ne ha h2 h3 e h
-
-/-- On 12 notes: the chromatic cluster `{0, 1, 2}`, the whole-tone triad `{0, 2, 4}`, the
-diminished triad `{0, 3, 6}` and the augmented triad `{0, 4, 8}` are each determined, up to affine
-maps, by the nerve of their cover among all triads. -/
-theorem affineEquiv_of_nerveIso_twelve {a' b' : ZMod 12} (e : Equiv.Perm (ZMod 12)) :
-    ((∀ s : Finset (ZMod 12), IsFace {0, 1, 2} s ↔ IsFace {0, a', b'} (s.map e.toEmbedding)) →
-      AffineEquiv ({0, 1, 2} : Finset (ZMod 12)) {0, a', b'}) ∧
-    ((∀ s : Finset (ZMod 12), IsFace {0, 2, 4} s ↔ IsFace {0, a', b'} (s.map e.toEmbedding)) →
-      AffineEquiv ({0, 2, 4} : Finset (ZMod 12)) {0, a', b'}) ∧
-    ((∀ s : Finset (ZMod 12), IsFace {0, 3, 6} s ↔ IsFace {0, a', b'} (s.map e.toEmbedding)) →
-      AffineEquiv ({0, 3, 6} : Finset (ZMod 12)) {0, a', b'}) ∧
-    ((∀ s : Finset (ZMod 12), IsFace {0, 4, 8} s ↔ IsFace {0, a', b'} (s.map e.toEmbedding)) →
-      AffineEquiv ({0, 4, 8} : Finset (ZMod 12)) {0, a', b'}) :=
-  ⟨fun h => affineEquiv_of_nerveIso_equallySpaced (a := 1) (by decide) (by decide) e h,
-    fun h => affineEquiv_of_nerveIso_equallySpaced (a := 2) (by decide) (by decide) e h,
-    fun h => affineEquiv_of_nerveIso_equallySpaced (a := 3) (by decide) (by decide) e h,
-    fun h => affineEquiv_of_nerveIso_equallySpaced (a := 4) (by decide) (by decide) e h⟩
 
 end OrbitCover

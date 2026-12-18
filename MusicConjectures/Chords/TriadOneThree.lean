@@ -247,11 +247,4 @@ theorem affineEquiv_of_nerveIso_oneThree {a a' b' : ZMod n}
     have e3 : t + ((3 : ℕ) : ZMod n) * c = t + c + c + c := by push_cast; ring
     rw [hB, image_insert, image_insert, image_singleton, e0, e1, e3]
 
-/-- On 12 notes: `{0, 1, 3}` is determined, up to affine maps, by the nerve of its cover among
-all triads. -/
-theorem affineEquiv_of_nerveIso_oneThree_twelve {a' b' : ZMod 12} (e : Equiv.Perm (ZMod 12))
-    (h : ∀ s : Finset (ZMod 12), IsFace {0, 1, 3} s ↔ IsFace {0, a', b'} (s.map e.toEmbedding)) :
-    AffineEquiv ({0, 1, 3} : Finset (ZMod 12)) {0, a', b'} :=
-  affineEquiv_of_nerveIso_oneThree (a := 1) (by decide) e h
-
 end OrbitCover

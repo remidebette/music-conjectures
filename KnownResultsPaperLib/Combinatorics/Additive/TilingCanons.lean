@@ -73,18 +73,12 @@ the cyclic group).
   follows from A. D. Sands, Acta Math. Acad. Sci. Hungar. 8 (1957), Thm 2 p. 69, and from Vuza,
   part 1, Thm 2.1 p. 33, whose proof in part 4, pp. 292–294, also works with Fourier transforms);
   this proof is ours, built from Amiot's Thm 3.28 and Coven–Meyerowitz.
-* `isVuzaCanon_hundredEight`, `isVuzaCanon_hundredTwenty`: Vuza canons on 108 and 120 pulses, the
-  next two bad orders, from Jedrzejewski's construction: for `n = p₁ p₂ n₁ n₂ n₃` with
-  `gcd(n₁ p₁, n₂ p₂) = 1`, `S = p₂n₂n₃·{0..n₁−1} ⊕ p₁n₁n₃·{0..n₂−1}` tiles with
-  `R = ({1..n₃−1} ⊕ B) ∪ A`, where `A = n₂n₃·{0..p₂−1} ⊕ p₂n₁n₂n₃·{0..p₁−1}` and
-  `B = n₁n₃·{0..p₁−1} ⊕ p₁n₁n₂n₃·{0..p₂−1}` (Amiot 2016 p. 69; Gazette 106 p. 11, with a slightly
-  different hypothesis). One operator in `R` is hard to make out in the book; the union above is
-  our reading, and `scripts/canons.py --jedrzejewski` checks that
-  it gives Vuza canons on 72, 108, 120, 144, 168, 180 and 200 pulses (with `n₃ ≥ 2`). Only the two
-  instances are proved here, not the construction. Jedrzejewski's own statement (arXiv
-  1304.6609v2, Thm 12 p. 4) is this one with the indices 1 and 2 exchanged:
-  `KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction`. On 72 pulses it gives the rhythm
-  `{0, 8, 16, 18, 26, 34}` with entries `{0, 1, 5, 6, 12, 25, 29, 36, 42, 48, 49, 53}`.
+* Vuza canons on 108 and 120 pulses, the next two bad orders, come from Jedrzejewski's
+  construction (arXiv 1304.6609v2, Thm 12 p. 4; also Amiot 2016 p. 69, where one operator is hard
+  to make out): `KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction`
+  (`isVuzaCanon_hundredEight`, `isVuzaCanon_hundredTwenty`, `not_isGoodClock_hundredEight`,
+  `not_isGoodClock_hundredTwenty`). `scripts/canons.py --jedrzejewski` checks the construction
+  on 72, 108, 120, 144, 168, 180 and 200 pulses (with `n₃ ≥ 2`).
 * A Mathlib-only version of the 72-pulse canon is in `KnownResults`
   (`ZMod.exists_isComplement_aperiodic_seventyTwo`).
 * `isTiling_twelve`, `isPeriodic_twelve_entries`: a canon on 12 pulses, rhythm `{0, 2, 4}`,
@@ -268,48 +262,6 @@ theorem satisfiesT2_vuzaRhythm : SatisfiesT2 vuzaRhythm :=
 theorem satisfiesT2_vuzaEntries : SatisfiesT2 vuzaEntries :=
   isTiling_vuzaRhythm_vuzaEntries.satisfiesT2_right_of_card_primeFactors_le_two
     (by rw [card_vuzaEntries, primeFactors_twelve]; decide)
-
-/-! ### Vuza canons on 108 and 120 pulses (Jedrzejewski's construction) -/
-
-/-- Rhythm of a Vuza canon on 108 pulses: Jedrzejewski's `S` with `p₁ = 2, p₂ = 3, n₁ = 2,
-n₂ = 3, n₃ = 3` (computed by `scripts/canons.py --jedrzejewski`). -/
-def vuzaRhythm108 : Finset (ZMod 108) := {0, 12, 24, 27, 39, 51}
-
-/-- Its entries, Jedrzejewski's `R`. -/
-def vuzaEntries108 : Finset (ZMod 108) :=
-  {0, 1, 2, 7, 8, 9, 18, 37, 38, 43, 44, 54, 63, 72, 73, 74, 79, 80}
-
-/-- Rhythm of a Vuza canon on 120 pulses: Jedrzejewski's `S` with `p₁ = 2, p₂ = 5, n₁ = 2,
-n₂ = 3, n₃ = 2`. -/
-def vuzaRhythm120 : Finset (ZMod 120) := {0, 8, 16, 30, 38, 46}
-
-/-- Its entries, Jedrzejewski's `R`. -/
-def vuzaEntries120 : Finset (ZMod 120) :=
-  {0, 1, 5, 6, 12, 18, 24, 25, 29, 49, 53, 60, 66, 72, 73, 77, 78, 84, 97, 101}
-
-theorem isVuzaCanon_hundredEight : IsVuzaCanon vuzaRhythm108 vuzaEntries108 := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [isTiling_iff_weightConv_setWeight, funext_iff]
-    decide +kernel
-  · unfold IsPeriodic
-    decide +kernel
-  · unfold IsPeriodic
-    decide +kernel
-
-theorem isVuzaCanon_hundredTwenty : IsVuzaCanon vuzaRhythm120 vuzaEntries120 := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [isTiling_iff_weightConv_setWeight, funext_iff]
-    decide +kernel
-  · unfold IsPeriodic
-    decide +kernel
-  · unfold IsPeriodic
-    decide +kernel
-
-theorem not_isGoodClock_hundredEight : ¬ IsGoodClock 108 :=
-  not_isGoodClock_iff.mpr ⟨_, _, isVuzaCanon_hundredEight⟩
-
-theorem not_isGoodClock_hundredTwenty : ¬ IsGoodClock 120 :=
-  not_isGoodClock_iff.mpr ⟨_, _, isVuzaCanon_hundredTwenty⟩
 
 /-! ### A periodic canon on 12 pulses -/
 

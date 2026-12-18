@@ -23,13 +23,13 @@ count follows a recurrence of order 13", computed by `scripts/hex12_automaton.py
 This file is the finite half of that proof (the machine of step 3, and steps 4 and 5 of the
 note), independent of regions.
 
-* **The machine** (`St`, `step`, `accepting`, `machine`). Read a region along the values
-  `a + 2b`, one letter a value: no cell, or a cell at one of three places counted from where it
-  would touch the last cell (`Letter`). The machine keeps a window of the last three values,
-  with the row of each cell counted from the last one and which cells are already joined
-  (`pieces`), as `scripts/hex12_automaton.py` does; `none` is the dead state. It reaches 29
-  states; `codes` numbers them and `code_qstep` checks, in the kernel, that the numbered
-  machine `qDFA` moves as `machine` does.
+* **The machine** (`qDFA`, thirty numbered states, `qstep`, `acceptQ`). Read a region along the
+  values `a + 2b`, one letter a value: no cell, or a cell at one of three places counted from
+  where it would touch the last cell (`Letter`). Its states are windows of the last three
+  values, with the row of each cell counted from the last one and which cells are already joined,
+  as `scripts/hex12_automaton.py` computes them; state 29 is dead. `HexOneTwoTrack` reads each
+  state as a window of the sweep of `SweepTrack` and checks, in the kernel, that every move is
+  the sweep's move (`sStep_ok`).
 * **The count** (`hexCount m`): the words of length `3 m` on the four letters that the machine
   accepts, whose first letter is a cell, and with exactly one cell among the values `r`,
   `m + r`, `2 m + r` for each `r < m` (every note once: the values of a region lie in
@@ -108,127 +108,8 @@ open Finset
 the last cell. -/
 abbrev Letter := Option (Fin 3)
 
-/-- A cell of the window: its row, counted from the row of the last cell, and its piece. -/
-abbrev Cell := ℤ × ℕ
-
-/-- A state of the machine: before the first cell, after the region is complete, or a window
-of the last three values (each with a cell or not). -/
-inductive St where
-  | start
-  | done
-  | win (c₀ c₁ c₂ : Option Cell)
-  deriving DecidableEq
-
 /-- Rows between two touching cells whose values are `d` apart (`d` = 1, 2 or 3). -/
 def rowsApart (d : ℕ) : ℤ := if d = 1 then 0 else 1
-
-/-- The pieces of the cells of a window, in order. -/
-def pieces (c₀ c₁ c₂ : Option Cell) : List ℕ := [c₀, c₁, c₂].filterMap (Option.map Prod.snd)
-
-/-- A window put in normal form: rows counted from the last cell, pieces numbered in order of
-appearance. -/
-def norm (c₀ c₁ c₂ : Option Cell) : St :=
-  let last : ℤ := (([c₀, c₁, c₂].filterMap id).getLast?.map Prod.fst).getD 0
-  let names := (pieces c₀ c₁ c₂).eraseDups
-  let f : Option Cell → Option Cell := Option.map fun c => (c.1 - last, names.idxOf c.2)
-  .win (f c₀) (f c₁) (f c₂)
-
-/-- The row of the last cell of a window, and how many values before the next one it is. -/
-def lastRowGap (c₀ c₁ c₂ : Option Cell) : ℤ × ℕ :=
-  match c₂, c₁, c₀ with
-  | some c, _, _ => (c.1, 1)
-  | none, some c, _ => (c.1, 2)
-  | none, none, some c => (c.1, 3)
-  | none, none, none => (0, 1)
-
-/-- How many turns of `(2, -1)` a new cell in row `row` is from where a cell touching `c`
-(`d` values before it) would be. -/
-def turns (row : ℤ) (c : Cell) (d : ℕ) : ℤ := row - c.1 - rowsApart d
-
-/-- A new cell at place `p - 1` after a window. -/
-def stepWin (c₀ c₁ c₂ : Option Cell) (p : Fin 3) : Option St :=
-  let rd := lastRowGap c₀ c₁ c₂
-  let row := rd.1 + rowsApart rd.2 + ((p : ℤ) - 1)
-  let w : List (Option Cell × ℕ) := [(c₀, 3), (c₁, 2), (c₂, 1)]
-  let far := w.any fun cd => cd.1.any fun c => decide (1 < (turns row c cd.2).natAbs)
-  let joined : ℕ → Bool := fun π =>
-    w.any fun cd => cd.1.any fun c => c.2 == π && turns row c cd.2 == 0
-  let ps := pieces c₀ c₁ c₂
-  let fresh := ps.foldr max 0 + 1
-  let relabel : ℕ → ℕ := fun π => if joined π then fresh else π
-  let c₁' := c₁.map fun c => (c.1, relabel c.2)
-  let c₂' := c₂.map fun c => (c.1, relabel c.2)
-  let new : Option Cell := some (row, fresh)
-  if far then none
-  else if ps.all fun π => (pieces c₁' c₂' new).contains (relabel π) then some (norm c₁' c₂' new)
-  else none
-
-/-- One more value. `none` when no region can follow. -/
-def step : St → Letter → Option St
-  | .start, none => some .start
-  | .start, some p => if p = 1 then some (.win none none (some (0, 0))) else none
-  | .done, none => some .done
-  | .done, some _ => none
-  | .win c₀ c₁ c₂, none =>
-    if pieces c₁ c₂ none = [] then
-      if (pieces c₀ c₁ c₂).eraseDups.length = 1 then some .done else none
-    else if (pieces c₀ c₁ c₂).all fun π => (pieces c₁ c₂ none).contains π then
-      some (norm c₁ c₂ none)
-    else none
-  | .win c₀ c₁ c₂, some p => stepWin c₀ c₁ c₂ p
-
-/-- The states where the word read is a region: done, or a window of one piece. -/
-def accepting : St → Bool
-  | .start => false
-  | .done => true
-  | .win c₀ c₁ c₂ => (pieces c₀ c₁ c₂).eraseDups.length == 1
-
-/-- The machine, with `none` for the dead state. -/
-def machine : DFA Letter (Option St) where
-  step s x := s.bind (step · x)
-  start := some .start
-  accept := {s | s.any accepting}
-
-instance : DecidablePred (· ∈ machine.accept) := fun s =>
-  inferInstanceAs (Decidable (s.any accepting = true))
-
-/-! ### The same machine on thirty numbered states -/
-
-/-- The 29 states the machine reaches, and the dead state (number 29). -/
-def codes : List (Option St) := [
-  some .start,
-  some (.win (some (-1, 0)) (some (-1, 0)) (some (0, 0))),
-  some (.win (some (-1, 0)) (some (0, 0)) (some (0, 0))),
-  some (.win (some (-1, 0)) (some (0, 0)) none),
-  some (.win (some (-1, 0)) (some (0, 1)) none),
-  some (.win (some (-1, 0)) none (some (0, 0))),
-  some (.win (some (-2, 0)) (some (-1, 0)) (some (0, 1))),
-  some (.win (some (-2, 0)) (some (-1, 1)) (some (0, 1))),
-  some (.win (some (-2, 0)) (some (-1, 1)) (some (0, 2))),
-  some (.win (some (-2, 0)) none (some (0, 1))),
-  some (.win (some (0, 0)) (some (-1, 1)) (some (0, 0))),
-  some (.win (some (0, 0)) (some (-1, 1)) (some (0, 1))),
-  some (.win (some (0, 0)) (some (-1, 1)) (some (0, 2))),
-  some (.win (some (0, 0)) (some (0, 0)) (some (0, 0))),
-  some (.win (some (0, 0)) (some (0, 0)) none),
-  some (.win (some (0, 0)) (some (1, 0)) (some (0, 1))),
-  some (.win (some (0, 0)) (some (1, 1)) (some (0, 0))),
-  some (.win (some (0, 0)) (some (1, 1)) (some (0, 2))),
-  some (.win (some (0, 0)) none (some (0, 0))),
-  some (.win (some (0, 0)) none (some (0, 1))),
-  some (.win (some (0, 0)) none none),
-  some (.win (some (1, 0)) (some (0, 1)) none),
-  some (.win none (some (-1, 0)) (some (0, 0))),
-  some (.win none (some (-1, 0)) (some (0, 1))),
-  some (.win none (some (0, 0)) (some (0, 0))),
-  some (.win none (some (0, 0)) none),
-  some (.win none (some (1, 0)) (some (0, 1))),
-  some (.win none none (some (0, 0))),
-  some .done,
-  none]
-
-/-- The state numbered `i`. -/
-def code (i : Fin 30) : Option St := codes.getD i none
 
 /-- The moves of the numbered machine, for the letters none, place -1, place 0, place 1. -/
 def moves : List (List ℕ) := [
@@ -257,13 +138,9 @@ theorem qstep_eq_moves : ∀ (i : Fin 30) (x : Letter),
     (qstep i x : ℕ) = (moves.getD i []).getD (letterIdx x) 29 := by
   decide +kernel
 
-/-- The numbered machine moves as the machine. -/
-theorem code_qstep : ∀ (i : Fin 30) (x : Letter),
-    machine.step (code i) x = code (qstep i x) := by
-  decide +kernel
-
-/-- The numbered states that accept. -/
-def acceptQ (i : Fin 30) : Bool := (code i).any accepting
+/-- The numbered states that accept: the windows whose cells are all joined (1, 2, 3, 5, 13,
+14, 18, 20, 22, 24, 25, 27), and the state after a complete region (28). -/
+def acceptQ (i : Fin 30) : Bool := (458514478 : ℕ).testBit i
 
 /-- The numbered machine. -/
 def qDFA : DFA Letter (Fin 30) where
@@ -271,21 +148,8 @@ def qDFA : DFA Letter (Fin 30) where
   start := 0
   accept := {i | acceptQ i}
 
-theorem code_evalFrom (i : Fin 30) (l : List Letter) :
-    machine.evalFrom (code i) l = code (qDFA.evalFrom i l) := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    rw [DFA.evalFrom_cons, DFA.evalFrom_cons, code_qstep]
-    exact ih _
-
-theorem code_zero : code 0 = some .start := rfl
-
-theorem machine_accepts_iff (l : List Letter) :
-    machine.eval l ∈ machine.accept ↔ qDFA.eval l ∈ qDFA.accept := by
-  show machine.evalFrom (some .start) l ∈ _ ↔ _
-  rw [← code_zero, code_evalFrom]
-  rfl
+instance : DecidablePred (· ∈ qDFA.accept) := fun i =>
+  inferInstanceAs (Decidable (acceptQ i = true))
 
 /-! ### Which states reach which, which can still accept -/
 
@@ -497,7 +361,7 @@ def hexCount (m : ℕ) : ℕ :=
   (univ.filter fun w : Fin (3 * m) → Letter =>
     (∀ h : 0 < 3 * m, (w ⟨0, h⟩).isSome) ∧
     (∀ r : Fin m, (univ.filter fun k : Fin 3 => (w (pos k r)).isSome).card = 1) ∧
-    machine.eval (List.ofFn w) ∈ machine.accept).card
+    qDFA.eval (List.ofFn w) ∈ qDFA.accept).card
 
 /-- The word of a three-stretch word: the value `k m + r` reads the letter of `v r` for the
 stretch `k`. -/
@@ -554,8 +418,8 @@ theorem ofFn_toWord {m : ℕ} (v : Fin m → Fin 3 × Fin 3) :
   rfl
 
 theorem toWord_accepts {m : ℕ} (v : Fin m → Fin 3 × Fin 3) :
-    machine.eval (List.ofFn (toWord v)) ∈ machine.accept ↔ tri.eval (List.ofFn v) ∈ tri.accept := by
-  rw [machine_accepts_iff, ofFn_toWord, tri_accepts]
+    qDFA.eval (List.ofFn (toWord v)) ∈ qDFA.accept ↔ tri.eval (List.ofFn v) ∈ tri.accept := by
+  rw [ofFn_toWord, tri_accepts]
 
 /-- **The words are the three-stretch words** whose first letter puts a cell in the first
 stretch and that the three-stretch machine accepts. -/

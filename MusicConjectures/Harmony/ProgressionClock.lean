@@ -16,8 +16,8 @@ leading tone `5`, the minor seventh `-2`), and on a clock of `n` notes with gene
 On 12 notes with the fifth of 7 steps this is exactly the model of `Progression.lean`:
 `depRel_twelve` (the rules agree), `pileOf_twelve` (the piles agree). On the clocks of 19 and
 31 notes (fifths of 11 and 18 steps), the authentic, plagal, Mixolydian, Aeolian and Lydian
-endings close and the half and deceptive cadences stay open, as on 12 (`endings_nineteen`,
-`endings_thirtyOne`). The closing progressions form a deterministic context-free language on every
+endings close and the half and deceptive cadences stay open, as on 12 (`endingsByOrder`, in
+`EndingsByOrder.lean`, for every clock). The closing progressions form a deterministic context-free language on every
 clock (`closes_isDeterministicContextFree`, from `Pile.lean`), and the rules commute with
 transposition (`dep_transpose`, `pileOf_transpose`).
 
@@ -45,6 +45,14 @@ variable {n : ℕ}
 
 /-- The interval of `p` generators up, on a clock of `n` notes with generator `g`. -/
 def iv (g : ZMod n) (p : ℤ) : ZMod n := (p : ZMod n) * g
+
+theorem iv_zero (g : ZMod n) : iv g 0 = 0 := by simp [iv]
+
+theorem iv_sub (g : ZMod n) (a b : ℤ) : iv g a - iv g b = iv g (a - b) := by simp [iv, sub_mul]
+
+theorem iv_add (g : ZMod n) (a b : ℤ) : iv g a + iv g b = iv g (a + b) := by simp [iv, add_mul]
+
+theorem neg_iv (g : ZMod n) (a : ℤ) : -iv g a = iv g (-a) := by simp [iv]
 
 /-- The notes of a quality, from its root, as places on the chain of fifths. -/
 def Quality.chain : Quality → List ℤ
@@ -184,9 +192,9 @@ section Examples
 /-- The chords of the examples, in C, on any clock: the root `p` generators up from C. -/
 def ch (p : ℤ) (q : Quality) : Chord n := ⟨iv g p, q⟩
 
-/-- The endings of `Progression.endings_close` and `endings_open` on a clock: authentic, plagal,
-Mixolydian (♭VII–I), Aeolian (♭VI–♭VII–I) and Lydian (II–IV–I) close in C major; the half and
-the deceptive cadences leave chords waiting. -/
+/-- The endings of `Progression.lean` on a clock: authentic, plagal, Mixolydian (♭VII–I), Aeolian
+(♭VI–♭VII–I) and Lydian (II–IV–I) close in C major; the half and the deceptive cadences leave
+chords waiting. -/
 def endingsHold (g : ZMod n) : Prop :=
   let k : Key n := ⟨0, .major⟩
   let C := ch g 0 .maj; let Dm7 := ch g 2 .min7; let G7 := ch g 1 .dom7; let F := ch g (-1) .maj
@@ -198,14 +206,6 @@ def endingsHold (g : ZMod n) : Prop :=
     ¬ Closes g false k [C, F, C]
 
 instance (g : ZMod n) : Decidable (endingsHold g) := by unfold endingsHold; infer_instance
-
-theorem endings_twelve : endingsHold (7 : ZMod 12) := by decide
-
-/-- On 19 notes, with the fifth of 11 steps. -/
-theorem endings_nineteen : endingsHold (11 : ZMod 19) := by decide
-
-/-- On 31 notes, with the fifth of 18 steps. -/
-theorem endings_thirtyOne : endingsHold (18 : ZMod 31) := by decide
 
 /-- The endings hold exactly when the generator has additive order at least 4 (proved in
 `EndingsByOrder.lean`, `endingsByOrder`). -/

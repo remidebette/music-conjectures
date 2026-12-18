@@ -228,9 +228,6 @@ theorem card_le_card_group' (H : Subgroup G) : (Nat.card H : ℚ) ≤ Fintype.ca
 theorem rank_eq (A : Finset (Finset G)) :
     rank A = (Fintype.card G : ℚ) - Fintype.card G / Nat.card (gen A) := rfl
 
-theorem rank_mono' : ∀ A B : Finset (Finset G), A ⊆ B → rank A ≤ rank B :=
-  fun _ _ h => rank_mono h
-
 variable {ι : Type*} [DecidableEq ι]
 
 theorem greedy_nonneg {f : Finset ι → ℚ} (hf : ∀ A B, A ⊆ B → f A ≤ f B) (l : List ι) (x : ι) :
@@ -640,7 +637,7 @@ theorem W_of_list (hS : Subgroup.closure (S : Set (DihedralGroup n)) = ⊤)
   set E := colours S \ R with hE
   set N : ℚ := (Fintype.card (DihedralGroup n) : ℚ) with hN
   have hNpos : 0 < N := card_pos_N
-  refine ⟨fun c => greedy_nonneg (contract_mono rank_mono' E) τ c, ?_, ?_⟩
+  refine ⟨fun c => greedy_nonneg (contract_mono (fun _ _ h => rank_mono h) E) τ c, ?_, ?_⟩
   · rw [← hτR, sum_greedy _ hτ, hτR]
     simp only [contract, union_empty]
     rw [sdiff_union_rot, rank_top S hS, rank_eq]
@@ -788,7 +785,7 @@ theorem u_facts (hS : Subgroup.closure (S : Set (DihedralGroup n)) = ⊤)
     (2 ≤ (colours S \ rotColours S).card → ∀ c ∈ colours S \ rotColours S,
       u c ≤ ((Fintype.card (DihedralGroup n) : ℚ) / Nat.card (gen (rotColours S)) - 1) / 2) := by
   intro u
-  have hmono := contract_mono rank_mono' (rotColours S)
+  have hmono := contract_mono (fun _ _ h => rank_mono h) (rotColours S)
   have hsum : ∀ l : List (Finset (DihedralGroup n)), l.Nodup →
       l.toFinset = colours S \ rotColours S →
       ∑ c ∈ colours S \ rotColours S, greedy (contract rank (rotColours S)) l c =

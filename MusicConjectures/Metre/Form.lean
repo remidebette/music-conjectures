@@ -28,13 +28,19 @@ and the pile agrees: the first two close, the last two leave the dominant waitin
 is an antecedent ending with a half cadence and a consequent closing with an authentic one.
 
 **Statements.**
-* `timedHome_subtonicShuttle`, `timedHome_doublePlagal`, `timedHome_twoFiveOne`: the first,
-  simpler metre score.
-* `metreHome_examples`: with the metric mass, the subtonic shuttle and the double plagal are in C
-  Mixolydian, ii–V–I, doo-wop in C major, vi–IV–I–V in A minor, the lament in C minor.
+* `timedHome_subtonicShuttle`, `timedHome_twoFiveOne`: the first, simpler metre score. By it the
+  double plagal B♭ | F | C | C, the C held two bars, is in C Mixolydian too, on every note clock
+  whose generator goes round in at least 9 moves (`ProgressionClock.formHolds`,
+  `ProgressionClock.form_of_order` in `FormByOrder.lean`).
+* With the metric mass, the subtonic shuttle and the double plagal are in C Mixolydian, ii–V–I,
+  doo-wop in C major, vi–IV–I–V in A minor (it opens on Am: Open Music Theory calls it ambiguous
+  between I and vi), the lament in C minor: on every note clock whose generator goes round in at
+  least 8 moves (`ProgressionClock.metreHomes_of_order`, `MetreByOrder.lean`).
 * `metreHome_misses`: a home never played, or played last in a loop that opens elsewhere, is
   missed (F instead of C).
-* `cadences`, `period_example`, `cadence_weights`.
+* `cadences`, `cadence_weights`. The parallel period C F G | C F G7 C, and that the two phrases
+  swapped are not a period, hold on every note clock whose generator goes round in at least 9
+  moves (`ProgressionClock.form_of_order`).
 * `song_example`: a song whose verse loop points to A minor and whose chorus phrase closes in C
   major (an emergent tonic).
 
@@ -75,10 +81,6 @@ theorem timedHome_subtonicShuttle :
       timedHome 4 [(C, 4), (Bb, 4)] = some cMixolydian := by
   decide
 
-/-- The double plagal B♭ | F | C | C, the C held for the last two bars. -/
-theorem timedHome_doublePlagal : timedHome 4 [(Bb, 4), (F, 4), (C, 8)] = some cMixolydian := by
-  decide
-
 /-- The ii–V–I loop, two beats each, the tonic held a bar. -/
 theorem timedHome_twoFiveOne :
     timedHome 4 [(Dm7, 2), (G7, 2), (⟨0, .maj7⟩, 4)] = some cMajor := by
@@ -103,18 +105,6 @@ def metreHomeScore (n : ℕ) (k : Key) (l : List (Chord × ℕ)) : ℤ :=
 /-- The key the metre-weighted score picks. -/
 def metreHome (n : ℕ) (l : List (Chord × ℕ)) : Option Key :=
   ProgressionClock.metreHome (7 : ZMod 12) n l
-
-/-- With the metre: the subtonic shuttle and the double plagal are heard in C Mixolydian, the
-ii–V–I loop in C major, the doo-wop loop in C, the singer/songwriter loop vi–IV–I–V in A minor
-(it opens on Am: Open Music Theory calls it ambiguous between I and vi), the lament in C minor. -/
-theorem metreHome_examples :
-    metreHome 3 [(C, 4), (Bb, 4)] = some cMixolydian ∧
-      metreHome 4 [(Bb, 4), (F, 4), (C, 8)] = some cMixolydian ∧
-      metreHome 3 [(Dm7, 2), (G7, 2), (⟨0, .maj7⟩, 4)] = some cMajor ∧
-      metreHome 4 [(C, 4), (Am, 4), (F, 4), (G, 4)] = some cMajor ∧
-      metreHome 4 [(Am, 4), (F, 4), (C, 4), (G, 4)] = some aMinor ∧
-      metreHome 4 [(Cm, 4), (Bb, 4), (Ab, 4), (G, 4)] = some cMinor := by
-  decide
 
 /-- **What the metre cannot do.** When the home is never played (the absent tonic IV–ii–vi–V)
 or comes last in a loop that opens elsewhere (the hopscotch IV–V–vi–I), the metric mass goes to
@@ -146,12 +136,6 @@ theorem cadences :
       cadenceOf cMajor [C, F, C] = .plagal ∧ Closes true cMajor [C, F, C] ∧
       cadenceOf cMajor [C, F, G] = .half ∧ G ∈ leftOpen false cMajor [C, F, G] ∧
       cadenceOf cMajor [C, F, G7, Am] = .deceptive ∧ G7 ∈ leftOpen false cMajor [C, F, G7, Am] := by
-  decide
-
-/-- A parallel period: C F G (half cadence), then C F G7 C (authentic, closed). Swapping the two
-phrases is not a period. -/
-theorem period_example :
-    IsPeriod cMajor [C, F, G] [C, F, G7, C] ∧ ¬ IsPeriod cMajor [C, F, G7, C] [C, F, G] := by
   decide
 
 /-- The cadence of a four-bar phrase in 4/4 arrives on the downbeat of bar 4: weight 3 in a

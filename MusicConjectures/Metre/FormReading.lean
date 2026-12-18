@@ -129,9 +129,6 @@ theorem strong_comm (a b : ZMod n) : strong g a b = strong g b a := by
 
 /-! ## Settling steps are strong, on every clock -/
 
-theorem iv_sub (p q : ℤ) : iv g p - iv g q = iv g (p - q) := by
-  simp [iv, sub_mul]
-
 /-- Closes one branch of `settles_strong`. -/
 local macro "close" c:ident : tactic => `(tactic| first
   | exact absurd rfl ‹_ ≠ Rule.prolongation›

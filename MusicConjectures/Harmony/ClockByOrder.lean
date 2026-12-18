@@ -76,8 +76,4 @@ theorem twentyFour :
   exact ⟨(endingsByOrder 24 14).2 (by omega), (colourByOrder (14 : ZMod 24)).2 (by omega),
     (LerdahlClock.lerdahlByOrder (14 : ZMod 24)).2 (by omega)⟩
 
-/-- The homes found by the metre, on 24 notes: the same as on 12, though the keys searched
-include the 72 on quarter tones. -/
-theorem metreHome_twentyFour : metreHomesHold (14 : ZMod 24) := by decide +kernel
-
 end ProgressionClock

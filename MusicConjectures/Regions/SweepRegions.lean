@@ -424,9 +424,6 @@ theorem image_val_decode (w : List (Letter L)) : (decode C o w).image C.val = ce
   · rintro ⟨x, hx, rfl⟩; exact ((C.mem_cells).1 hx).1
   · intro hv; exact ⟨_, Finset.mem_image_of_mem _ hv, C.val_pos _ _⟩
 
-theorem turnZ_natCast' (w : List (Letter L)) (c : ℕ) : turnZ o w (c : ℤ) = turnF o w c := by
-  simp [turnZ]
-
 /-- **A word is given back by its cells.** -/
 theorem eq_of_decode_eq {w w' : List (Letter L)} (hl : w.length = w'.length)
     (h : decode C o w = decode C o w') : w = w' := by
@@ -448,7 +445,7 @@ theorem eq_of_decode_eq {w w' : List (Letter L)} (hl : w.length = w'.length)
       intro hc
       by_cases hcc : IsCellS w c
       · have := hturn _ (natCast_succ_mem_cellSet.2 hcc)
-        rwa [turnZ_natCast', turnZ_natCast'] at this
+        rwa [turnZ_natCast, turnZ_natCast] at this
       · have hn : w[c]'(by omega) = none := by
           by_contra hne
           obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.1 hne
