@@ -79,6 +79,7 @@ public import MusicConjectures.VoiceLeading.VoiceToursLift
 public import MusicConjectures.VoiceLeading.VoiceToursWindow
 public import MusicConjectures.VoiceLeading.VoiceToursSquare
 public import MusicConjectures.VoiceLeading.VoiceToursInduction
+public import MusicConjectures.VoiceLeading.VoiceToursFour
 public import MusicConjectures.VoiceLeading.VoiceTurns
 public import MusicConjectures.Chords.FlipDistance
 public import MusicConjectures.Grammar.HarmonySyntax

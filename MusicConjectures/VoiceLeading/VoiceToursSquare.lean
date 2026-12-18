@@ -26,6 +26,10 @@ Their rows `1` and `2` give the square: `x` on rows `1` and `2` is
 `1` are `{m - k, …, m - 3, m - 1, m}` and `{m - k, …, m - 3, m - 1, m + 1}`: the voice on `m - 2`
 steps to `m - 1` across.
 
+The join itself, `hasClosedTour_add_two_of_path`, takes any path through the complements from
+row `2` of `z` to its row `1`: the lift of one closed tour here, of several joined ones for the
+four-note chords (`VoiceToursFour`).
+
 Enns (*Discrete Math.* 122 (1993) 153–165) joins the two lifted tours through his "Property C"
 (p. 157) and builds the base cases `G(n, 4)` separately (Lemma 6 pp. 158–160); this way of joining
 at clusters, which needs no property carried along the induction, is ours.
@@ -235,24 +239,26 @@ theorem lift_facts {K : ℕ} {p : Chord m K} (hp : blown p = false) {t : List (C
 
 end Lift
 
-/-- **Enns's step from `m` notes to `m + 2`**, by two lifted closed tours joined at one square:
-closed tours of the `k`-note and of the `(m + 2 - k)`-note chords on `m` notes give one of the
-`k`-note chords on `m + 2` notes, for `3 ≤ k ≤ m - 2`. -/
-theorem hasClosedTour_add_two (hk3 : 3 ≤ k) (hkm : k + 2 ≤ m) (hA : HasClosedTour m k)
-    (hB : HasClosedTour m (m + 2 - k)) : HasClosedTour (m + 2) k := by
+/-- **A lifted closed tour and a path through the complements make a closed tour.** A closed
+tour of the `k`-note chords on `m` notes, and a path of moves through the cells of every
+`K`-note chord (`K = m + 2 - k`) from row `2` of the chord `z` to its row `1`, give a closed tour
+of the `k`-note chords on `m + 2` notes: lift the first, take complements of the second, and
+join them at the square of `x` and `z`. The path is the lift of one closed tour in
+`hasClosedTour_add_two`, and of several joined ones for the four-note chords
+(`VoiceToursFour`). -/
+theorem hasClosedTour_add_two_of_path {K : ℕ} (hk3 : 3 ≤ k) (hkm : k + 2 ≤ m)
+    (hKk : K + k = m + 2) (hA : HasClosedTour m k) {QB : List (Chord m K)} (hndB : QB.Nodup)
+    (hcovB : ∀ c, c ∈ QB) {z : Chord m K} (hz : z.1 = zSet m K) {PU : List (Chord (m + 2) K)}
+    (hPUc : List.IsChain (voiceGraph (m + 2) K).Adj (cell z 2 :: PU ++ [cell z 1]))
+    (hBp : List.Perm (cell z 2 :: PU ++ [cell z 1]) (QB.flatMap fib)) :
+    HasClosedTour (m + 2) k := by
   have hm : 3 ≤ m := by omega
-  obtain ⟨K, hK⟩ : ∃ K, K = m + 2 - k := ⟨_, rfl⟩
-  rw [← hK] at hB
-  have hKk : K + k = m + 2 := by omega
   have hkK : k + K = m + 2 := by omega
   have hK4 : 4 ≤ K := by omega
-  have hK1 : K + 1 ≤ m := by omega
   have symm : ∀ {n j : ℕ} (a b : Chord n j), (voiceGraph n j).Adj a b →
       (voiceGraph n j).Adj b a := fun _ _ h => h.symm
   let x : Chord m k := ⟨xSet m k, card_xSet (by omega)⟩
-  let z : Chord m K := ⟨zSet m K, card_zSet (by omega) hK1⟩
   have hxb : blown x = true := by simp [x, blown, xSet, val_top]; omega
-  have hzb : blown z = true := by simp [z, blown, zSet, val_top]; omega
   -- the `k`-note chords: their tour read as `u, …, v, x`
   obtain ⟨QA, hQA, hndA, hcovA, h3A⟩ := exists_cchain hA
   obtain ⟨u, v, M, hu, hv, hQ, hperm⟩ := hQA.orient symm hndA h3A (hcovA x)
@@ -277,6 +283,69 @@ theorem hasClosedTour_add_two (hk3 : 3 ≤ k) (hkm : k + 2 ≤ m) (hA : HasClose
   obtain ⟨Q₁, Q₂, e, he, hLeq⟩ := lift_full_of_two blown cell (fun y => cell y 0) side
     side_ne_one (p := u) hub (A := M) hvb hxb hside
   obtain ⟨PL, hPLc, hPLp⟩ := path_of_full symm hLc he (f := cell x) (by simpa using hLeq)
+  -- the square
+  have hPU' : List.IsChain (voiceGraph (m + 2) k).Adj
+      (co (cell z 2) hKk :: PU.map (fun c => co c hKk) ++ [co (cell z 1) hKk]) := by
+    have := (List.isChain_map (fun c => co c hKk)).2
+      (hPUc.imp fun a b h => co_adj (by omega) hKk h)
+    simpa using this
+  have hF := CChain.join hPLc hPU' (cross₁ hm hKk hk3 hK4 rfl hz)
+    (symm _ _ (cross₂ hm hKk hk3 hK4 rfl hz))
+  -- every chord once
+  set A := cell x 2 :: PL ++ [cell x 1] with hA'
+  set B := (cell z 2 :: PU ++ [cell z 1]).map (fun c => co c hKk) with hB'
+  have hFAB : cell x 2 :: PL ++ [cell x 1] ++ co (cell z 2) hKk :: PU.map (fun c => co c hKk) ++
+      [co (cell z 1) hKk] = A ++ B := by simp [hA', hB']
+  rw [hFAB] at hF
+  have hAp : List.Perm A (QA.flatMap fib) := (hPLp.trans hLp).trans (hperm.flatMap_right _)
+  have hmemA : ∀ c ∈ A, OneWindow (m := m) c.1 := by
+    intro c hc
+    obtain ⟨y, -, hy⟩ := List.mem_flatMap.1 (hAp.subset hc)
+    obtain ⟨r, rfl⟩ := mem_fib hy
+    exact oneWindow_cell y r
+  have hmemB : ∀ c ∈ B, ¬ OneWindow (m := m) c.1 := by
+    intro c hc
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hc
+    obtain ⟨y, -, hy⟩ := List.mem_flatMap.1 (hBp.subset hd)
+    obtain ⟨r, rfl⟩ := mem_fib hy
+    exact not_oneWindow_co hKk _ (oneWindow_cell y r) (by omega)
+  have hnd : (A ++ B).Nodup := by
+    rw [List.nodup_append]
+    refine ⟨hAp.nodup_iff.2 (nodup_flatMap_fib hndA),
+      ((hBp.nodup_iff.2 (nodup_flatMap_fib hndB)).map (co_injective hKk)), ?_⟩
+    rintro a ha b hb rfl
+    exact hmemB a hb (hmemA a ha)
+  have hcov : ∀ c, c ∈ A ++ B := by
+    intro c
+    by_cases hc : OneWindow (m := m) c.1
+    · obtain ⟨y, hy⟩ := exists_fib c hc
+      exact List.mem_append_left _ (hAp.symm.subset (List.mem_flatMap.2 ⟨y, hcovA y, hy⟩))
+    · have hd := oneWindow_co hkK c hc
+      obtain ⟨y, hy⟩ := exists_fib (co c hkK) hd
+      have := hBp.symm.subset (List.mem_flatMap.2 ⟨y, hcovB y, hy⟩)
+      refine List.mem_append_right _ (List.mem_map.2 ⟨_, this, ?_⟩)
+      exact co_co hkK hKk c
+  have hne := hF.ne_nil
+  refine hasClosedTour_of_list (A ++ B) hne hnd ?_ ?_ hF.isChain (hF.getLast_head hne)
+  · have : (A ++ B).toFinset = univ := eq_univ_of_forall fun c => List.mem_toFinset.2 (hcov c)
+    rw [← List.toFinset_card_of_nodup hnd, this, card_univ]
+  · simp [hA', hB']; omega
+
+/-- **Enns's step from `m` notes to `m + 2`**, by two lifted closed tours joined at one square:
+closed tours of the `k`-note and of the `(m + 2 - k)`-note chords on `m` notes give one of the
+`k`-note chords on `m + 2` notes, for `3 ≤ k ≤ m - 2`. -/
+theorem hasClosedTour_add_two (hk3 : 3 ≤ k) (hkm : k + 2 ≤ m) (hA : HasClosedTour m k)
+    (hB : HasClosedTour m (m + 2 - k)) : HasClosedTour (m + 2) k := by
+  have hm : 3 ≤ m := by omega
+  obtain ⟨K, hK⟩ : ∃ K, K = m + 2 - k := ⟨_, rfl⟩
+  rw [← hK] at hB
+  have hKk : K + k = m + 2 := by omega
+  have hK4 : 4 ≤ K := by omega
+  have hK1 : K + 1 ≤ m := by omega
+  have symm : ∀ {n j : ℕ} (a b : Chord n j), (voiceGraph n j).Adj a b →
+      (voiceGraph n j).Adj b a := fun _ _ h => h.symm
+  let z : Chord m K := ⟨zSet m K, card_zSet (by omega) hK1⟩
+  have hzb : blown z = true := by simp [z, blown, zSet, val_top]; omega
   -- the `K`-note chords: their tour read as `p, …, q, w, z, …`
   obtain ⟨QB, hQB, hndB, hcovB, h3B⟩ := exists_cchain hB
   obtain ⟨u', v', M', hu', hv', hQ', hperm'⟩ := hQB.orient symm hndB h3B (hcovB z)
@@ -341,54 +410,7 @@ theorem hasClosedTour_add_two (hk3 : 3 ≤ k) (hkm : k + 2 ≤ m) (hA : HasClose
   obtain ⟨R₁, R₂, e', he', hUeq⟩ := lift_full_of_three blown cell (fun y => cell y 0) side
     side_ne_one (p := p0) (A := M₃) (B := u' :: M₁) hqb hv'b hzb
   obtain ⟨PU, hPUc, hPUp⟩ := path_of_full symm hUc he' (f := cell z) (by simpa using hUeq)
-  -- the square
-  have hPU' : List.IsChain (voiceGraph (m + 2) k).Adj
-      (co (cell z 2) hKk :: PU.map (fun c => co c hKk) ++ [co (cell z 1) hKk]) := by
-    have := (List.isChain_map (fun c => co c hKk)).2
-      (hPUc.imp fun a b h => co_adj (by omega) hKk h)
-    simpa using this
-  have hF := CChain.join hPLc hPU' (cross₁ hm hKk hk3 hK4 rfl rfl)
-    (symm _ _ (cross₂ hm hKk hk3 hK4 rfl rfl))
-  -- every chord once
-  set A := cell x 2 :: PL ++ [cell x 1] with hA'
-  set B := (cell z 2 :: PU ++ [cell z 1]).map (fun c => co c hKk) with hB'
-  have hFAB : cell x 2 :: PL ++ [cell x 1] ++ co (cell z 2) hKk :: PU.map (fun c => co c hKk) ++
-      [co (cell z 1) hKk] = A ++ B := by simp [hA', hB']
-  rw [hFAB] at hF
-  have hAp : List.Perm A (QA.flatMap fib) := (hPLp.trans hLp).trans (hperm.flatMap_right _)
-  have hBp : List.Perm (cell z 2 :: PU ++ [cell z 1]) (QB.flatMap fib) :=
-    (hPUp.trans hUp).trans (hrotp.flatMap_right _)
-  have hmemA : ∀ c ∈ A, OneWindow (m := m) c.1 := by
-    intro c hc
-    obtain ⟨y, -, hy⟩ := List.mem_flatMap.1 (hAp.subset hc)
-    obtain ⟨r, rfl⟩ := mem_fib hy
-    exact oneWindow_cell y r
-  have hmemB : ∀ c ∈ B, ¬ OneWindow (m := m) c.1 := by
-    intro c hc
-    obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hc
-    obtain ⟨y, -, hy⟩ := List.mem_flatMap.1 (hBp.subset hd)
-    obtain ⟨r, rfl⟩ := mem_fib hy
-    exact not_oneWindow_co hKk _ (oneWindow_cell y r) (by omega)
-  have hnd : (A ++ B).Nodup := by
-    rw [List.nodup_append]
-    refine ⟨hAp.nodup_iff.2 (nodup_flatMap_fib hndA),
-      ((hBp.nodup_iff.2 (nodup_flatMap_fib hndB)).map (co_injective hKk)), ?_⟩
-    rintro a ha b hb rfl
-    exact hmemB a hb (hmemA a ha)
-  have hcov : ∀ c, c ∈ A ++ B := by
-    intro c
-    by_cases hc : OneWindow (m := m) c.1
-    · obtain ⟨y, hy⟩ := exists_fib c hc
-      exact List.mem_append_left _ (hAp.symm.subset (List.mem_flatMap.2 ⟨y, hcovA y, hy⟩))
-    · have hd := oneWindow_co hkK c hc
-      obtain ⟨y, hy⟩ := exists_fib (co c hkK) hd
-      have := hBp.symm.subset (List.mem_flatMap.2 ⟨y, hcovB y, hy⟩)
-      refine List.mem_append_right _ (List.mem_map.2 ⟨_, this, ?_⟩)
-      exact co_co hkK hKk c
-  have hne := hF.ne_nil
-  refine hasClosedTour_of_list (A ++ B) hne hnd ?_ ?_ hF.isChain (hF.getLast_head hne)
-  · have : (A ++ B).toFinset = univ := eq_univ_of_forall fun c => List.mem_toFinset.2 (hcov c)
-    rw [← List.toFinset_card_of_nodup hnd, this, card_univ]
-  · simp [hA', hB']; omega
+  exact hasClosedTour_add_two_of_path hk3 hkm hKk hA hndB hcovB (z := z) rfl hPUc
+    ((hPUp.trans hUp).trans (hrotp.flatMap_right _))
 
 end VoiceTours.Window

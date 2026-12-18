@@ -18,9 +18,8 @@ complements (`hasClosedTour_compl_iff`).
   more base, the four-note chords: Enns's two theorems follow from closed tours of the four-note
   chords on every odd note clock of 11 notes or more, and the closed-tour theorem is equivalent to it.
   The step cannot make these: it would need a closed tour of the dyads on `n - 2` notes, and there
-  is none (`not_hasClosedTour_two`). Enns builds them in his Lemma 6 (pp. 158–160), an induction
-  of its own on `G(n, 4)` that follows the shape of the tours it builds; that is not formalised
-  here.
+  is none (`not_hasClosedTour_two`). Enns builds them in his Lemma 6 (pp. 158–160), from the
+  dyads in blocks: `VoiceToursFour`, which proves both theorems.
 -/
 
 @[expose] public section

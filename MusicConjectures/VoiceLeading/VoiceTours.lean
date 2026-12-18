@@ -30,13 +30,14 @@ The question is solved by T. C. Enns, "Hamiltonian circuits and paths in subset 
 circular adjacency", *Discrete Math.* 122 (1993) 153–165: Thm 1 p. 154 (closed tours), Thm 2
 p. 164 (tours), Lemma 1 p. 154 (the case `n`, `k` both even, by the parity imbalance;
 `notes/problems/voice-leading-tours.md`). The statements are recorded below as definitions of
-propositions (`EnnsTours`, `EnnsClosedTours`), not proved in full: their "only if" halves are
+propositions (`EnnsTours`, `EnnsClosedTours`), proved in full in
+`MusicConjectures.VoiceToursFour` (`ennsTours`, `ennsClosedTours`): their "only if" halves are
 proved (here and in `MusicConjectures.VoiceToursEnns`), their "if" halves for one or two voices
 and their complements (`VoiceToursEnns`), for every note clock of at most 9 notes
 (`MusicConjectures.VoiceToursSmall`) and for every even note clock
 (`MusicConjectures.VoiceToursInduction`); on odd note clocks both come down to closed tours of
-the four-note chords (`ennsClosedTours_iff_four`, `ennsTours_of_four`), Enns's Lemma 6, not
-formalised.
+the four-note chords (`ennsClosedTours_iff_four`, `ennsTours_of_four`), Enns's Lemma 6, built
+in `VoiceToursFour` (`hasClosedTour_four_add_two`).
 
 What is proved here is the **parity half**, for every note clock:
 
@@ -99,25 +100,26 @@ def HasTour (n k : ℕ) : Prop :=
 def HasClosedTour (n k : ℕ) : Prop :=
   ∃ a, ∃ p : (voiceGraph n k).Walk a a, p.IsHamiltonianCycle
 
-/-! ### Enns's theorems, as statements (proved in part) -/
+/-! ### Enns's theorems, as statements (proved in `VoiceToursFour`) -/
 
-/-- **Enns, Thm 2 p. 164** (the Lean wording ours; proved in part): for `1 ≤ k ≤ n - 1`, the
+/-- **Enns, Thm 2 p. 164** (the Lean wording ours; proved, `ennsTours`): for `1 ≤ k ≤ n - 1`, the
 `k`-note chords on `n` notes have a tour iff `n` and `k` are not both even. The "only if" is
 `HasTour.not_even`; the "if" is proved for `k ≤ 2` or `k ≥ n - 2` (`ennsTours_of_small`,
 `VoiceToursEnns`), for `n ≤ 9` (`ennsTours_of_le_nine`, `VoiceToursSmall`) and for every even
 `n` (`hasTour_of_even`, `VoiceToursInduction`); for odd `n` it follows from closed tours of the
-four-note chords on odd note clocks of 11 notes or more (`ennsTours_of_four`), not yet proved. -/
+four-note chords on odd note clocks of 11 notes or more (`ennsTours_of_four`), proved in
+`VoiceToursFour`. -/
 def EnnsTours : Prop :=
   ∀ n k : ℕ, 1 ≤ k → k + 1 ≤ n → (HasTour n k ↔ ¬ (Even n ∧ Even k))
 
-/-- **Enns, Thm 1 p. 154** (the Lean wording ours; proved in part): for `1 ≤ k ≤ n - 1` and
+/-- **Enns, Thm 1 p. 154** (the Lean wording ours; proved, `ennsClosedTours`): for `1 ≤ k ≤ n - 1` and
 `n ≥ 3`, a closed tour exists iff `n` and `k` are not both even, and not `n ≥ 7` with `k = 2` or
 `k = n - 2`. The "only if" is `HasClosedTour.conditions` (`VoiceToursEnns`); the "if" is proved
 for `k = 1` and `k = n - 1` (`hasClosedTour_one`, `hasClosedTour_sub_one`), for `k = 2`
 (`hasClosedTour_two_iff`), for `n ≤ 9` (`ennsClosedTours_of_le_nine`, `VoiceToursSmall`) and for
 every even `n` (`hasClosedTour_of_even`, `VoiceToursInduction`); the whole statement is
 equivalent to closed tours of the four-note chords on odd note clocks of 11 notes or more
-(`ennsClosedTours_iff_four`), not yet proved. -/
+(`ennsClosedTours_iff_four`), proved in `VoiceToursFour`. -/
 def EnnsClosedTours : Prop :=
   ∀ n k : ℕ, 1 ≤ k → k + 1 ≤ n → 3 ≤ n →
     (HasClosedTour n k ↔ ¬ (Even n ∧ Even k) ∧ ¬ (7 ≤ n ∧ (k = 2 ∨ k + 2 = n)))

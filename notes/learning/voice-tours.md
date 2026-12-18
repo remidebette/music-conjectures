@@ -125,4 +125,5 @@ a multiple of 3.*
 ## After that
 
 [`../problems/voice-leading-tours.md`](../problems/voice-leading-tours.md) has every statement with its Lean
-name, the sources, and what is left: Enns's general construction is not yet in Lean.
+name and the sources. Enns's two theorems are now proved in Lean for every note clock (`ennsTours`,
+`ennsClosedTours`, `VoiceToursFour`).
