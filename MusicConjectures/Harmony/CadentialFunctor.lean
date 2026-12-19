@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Action
-public import MusicConjectures.Harmony.CadentialSets
+public import MusicConjectures.Harmony.CadentialFifths
 
 /-!
 # The chords that settle a key, as a functor on the keys
@@ -15,8 +15,9 @@ holds, and it is minimal when no smaller part of it is cadential.
 * `cadentialFunctor` : **the minimal cadential sets form a functor on the keys and the
   transpositions between them**.
 * `quartal_not_cadential` : they are not carried by the maps between chord types (Example 5.3,
-  p. 52). Multiplying the degrees by 5 turns triads into chords in fourths. The diminished triad
-  settles C major alone, and the chord in fourths it goes to does not.
+  p. 52), in every tuning of the major scale: multiplying the degrees by 5 turns triads into chords
+  in fourths. The diminished triad settles the key alone, and the chord in fourths it goes to does
+  not.
 -/
 
 @[expose] public section
@@ -77,13 +78,29 @@ def cadentialFunctor (σ : ZMod d → ZMod N) (A : Finset (ZMod d)) : Keys N ⥤
     rw [add_comm] at this
     exact this)
 
-/-- **The maps between chord types do not carry cadential sets.** On C major, multiplying the
-degrees by 5 turns the triads into chords in fourths, and the diminished triad, which settles the
-key alone, into a chord that other keys have. -/
-theorem quartal_not_cadential :
+/-- **The maps between chord types do not carry cadential sets.** In a major key of any tuning
+with tones of `a` steps and semitones of `b` (`b ≠ a`, `2 * a`, `3 * a`), multiplying the degrees
+by 5 turns the triads into chords in fourths, and the diminished triad, which settles the key
+alone, into a chord that other keys have. The 12-note case is `a = 2`, `b = 1`
+(`major12_eq_majorKey`). -/
+theorem quartal_not_cadential {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h1 : b ≠ a) (h2 : b ≠ 2 * a)
+    (h3 : b ≠ 3 * a) [NeZero (5 * a + 2 * b)] :
     tertian.image (fun x => 5 * x) = quartal ∧
-      CadentialDegrees major12 tertian {6} ∧
-      ¬ CadentialDegrees major12 quartal {5 * 6} := by
-  decide +kernel
+      CadentialDegrees (majorKey a b) tertian {6} ∧
+      ¬ CadentialDegrees (majorKey a b) quartal {5 * 6} := by
+  have ht := minimalCadential_tertian ha hb h1 h2
+  have hq := minimalCadential_quartal ha hb h1 h3
+  rw [minimalCadential_eq] at ht hq
+  refine ⟨by decide, (mem_filter.mp (ht ▸ (by simp : ({6} : Finset (ZMod 7)) ∈
+    ({{6}, {3, 4}, {3, 2}, {1, 4}, {1, 2}} : Finset (Finset (ZMod 7)))))).2.1, fun h => ?_⟩
+  have hS : ((5 * 6 : ZMod 7) : ZMod 7) = 2 := by decide
+  rw [hS] at h
+  by_cases h0 : CadentialDegrees (majorKey a b) quartal ∅
+  · have : (∅ : Finset (ZMod 7)) ∈ ({{0}, {3}, {4, 6}} : Finset (Finset (ZMod 7))) :=
+      hq ▸ mem_filter.mpr ⟨mem_powerset.mpr (empty_subset _), h0, by simp⟩
+    revert this; decide
+  · have : ({2} : Finset (ZMod 7)) ∈ ({{0}, {3}, {4, 6}} : Finset (Finset (ZMod 7))) :=
+      hq ▸ mem_filter.mpr ⟨mem_powerset.mpr (subset_univ _), h, by simpa using h0⟩
+    revert this; decide
 
 end OrbitCover
