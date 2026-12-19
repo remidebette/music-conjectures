@@ -52,6 +52,8 @@ What this script reports:
 * `--abelian`: cubic Haar graphs of non-cyclic abelian 3-groups `Z/3^i x Z/3^j` (offsets `0, g,
   h` generating the group) and their two-move graphs: the 3-parts of both groups, against the
   shape that Conjecture H2 of the note predicts (computed, not proved).
+* `--connecting`: towards H2, the rank of the connecting map of the note's item 5 at every
+  `r`, from the counts of both groups, and the part of it carried by the classes `(p, 0, 0)`.
 * `--double N`: the same order relation for random `k`-regular bipartite graphs, where the
   projection is the multigraph with Laplacian `k^2 I - B^T B` (`B` the biadjacency matrix): the
   order relation holds, pattern 3 does not, and pattern 2 holds only away from the primes
@@ -72,6 +74,7 @@ Usage:
     python scripts/sandpile.py --normalised 2 2
     python scripts/sandpile.py --counter
     python scripts/sandpile.py --abelian
+    python scripts/sandpile.py --connecting
 """
 
 from __future__ import annotations
@@ -894,6 +897,70 @@ def normalised(i: int, j: int) -> None:
           f" notes = (m+1, m, m-1, m-1, m-1) + B's tail: {types['notes'][1] == [m + 1, m, m - 1, m - 1, m - 1] + tail}")
 
 
+def log3_index(cols: list[list[int]], nrows: int, mod: int) -> int:
+    """`log_3` of the index in `Z^nrows` of the lattice spanned by `cols` and `mod Z^nrows`
+    (`mod` a power of 3), by a 3-adic Smith normal form modulo `mod`."""
+    work = [[c[i] % mod for c in cols] for i in range(nrows)]
+    ncols, total, top = len(cols), 0, valuation(mod, 3)
+    for step in range(nrows):
+        best = None
+        for i in range(step, nrows):
+            row = work[i]
+            for j in range(step, ncols):
+                if row[j]:
+                    v = valuation(row[j], 3)
+                    if best is None or v < best[0]:
+                        best = (v, i, j)
+                        if v == 0: break
+            if best and best[0] == 0: break
+        if best is None:
+            total += top * (nrows - step); break
+        v, i, j = best
+        work[step], work[i] = work[i], work[step]
+        for row in work: row[step], row[j] = row[j], row[step]
+        inv = pow(work[step][step] // 3**v, -1, mod)
+        work[step] = [x * inv % mod for x in work[step]]
+        for i2 in range(step + 1, nrows):
+            f = work[i2][step]
+            if f:
+                f //= 3**v
+                work[i2] = [(a - f * b) % mod for a, b in zip(work[i2], work[step])]
+        for j2 in range(step + 1, ncols):
+            f = work[step][j2]
+            if f:
+                f //= 3**v
+                for row in work[step:]:
+                    row[j2] = (row[j2] - f * row[step]) % mod
+        total += min(v, top)
+    return total
+def connecting_one(orders: tuple[int, int], g: tuple[int, int], h: tuple[int, int], rmax: int) -> None:
+    triads, notes = abelian_graphs(orders, g, h)
+    N2, _ = triads; n = N2 // 2
+    LG = laplacian(*triads); LH = laplacian(*notes)
+    B = [[LG[a][n + b] for b in range(n)] for a in range(n)]
+    c = n - rank_mod(B, 3)
+    print(f"Z/{orders[0]} x Z/{orders[1]}, g={g}, h={h}: n={n}, c={c}")
+    for r in range(1, rmax + 1):
+        mod = 3 ** (r + 1)
+        colsG = [[LG[i][j] for i in range(N2)] for j in range(N2)] + \
+                [[3**r if i == j else 0 for i in range(N2)] for j in range(N2)]
+        colsH = [[LH[i][j] for i in range(n)] for j in range(n)] + \
+                [[3**r if i == j else 0 for i in range(n)] for j in range(n)]
+        tG = log3_index(colsG, N2, mod); tH = log3_index(colsH, n, mod)
+        up = [[(3**(r-1) if i == n + j else 0) for i in range(N2)] for j in range(n)]
+        tG2 = log3_index(colsG + up, N2, mod)
+        print(f"  r = {r}: d_r - c = {tG - tH}, rank of the classes (p, 0, 0): {tG - tG2}")
+
+
+def connecting() -> None:
+    """Towards H2 (note, 5): the rank `d_r` of the connecting map, through
+    `d_r - c = log_3 |K(G)[3^r]| - log_3 |K(H)[3^r]|`, and the rank of its classes `(p, 0, 0)`,
+    whose images are the elements `3^(r-1) up(p)` of the triads' cokernel modulo `3^r`."""
+    for orders, g, h, rmax in [((3, 3), (1, 0), (0, 1), 4), ((9, 3), (1, 0), (0, 1), 5),
+                               ((9, 3), (1, 0), (2, 1), 5), ((9, 9), (1, 0), (0, 1), 6)]:
+        connecting_one(orders, g, h, rmax)
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -909,6 +976,7 @@ def main() -> None:
                         help="notes and triads of Z/3^I x Z/3^J inside the normalised ring")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
+    parser.add_argument("--connecting", action="store_true", help="H2: the rank of the connecting map")
     args = parser.parse_args()
     if args.table:
         table()
@@ -930,8 +998,11 @@ def main() -> None:
         counter()
     if args.abelian:
         abelian()
+    if args.connecting:
+        connecting()
     if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
-            or args.counter or args.abelian or args.rank_two or args.normalised):
+            or args.counter or args.abelian or args.rank_two or args.normalised
+            or args.connecting):
         parser.print_help()
 
 

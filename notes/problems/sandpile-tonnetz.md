@@ -600,6 +600,13 @@ notes' cokernels are `M` and `𝔸` modulo the relations of the group.
    variable is what Theorem H's valuations did; here the rank has to be found on the two
    branches of 4 at once, which is where the gluing enters.
 
+   `python scripts/sandpile.py --connecting` computes `d_r − c` from the counts of both groups,
+   and the rank of the classes `(p, 0, 0)` alone (their images are `3^(r−1) up(p)`, `up` of §1).
+   On `Z/3 × Z/3`, `Z/9 × Z/3` (two kinds of generating pairs) and `Z/9 × Z/9` the jump of `d_r`
+   is at `r = m`, as H₂ says. The classes `(p, 0, 0)` do not carry it: their rank starts at `c`
+   and falls (`9, 6, 3, 2, 1, 1` on `Z/9 × Z/9`, `r = 1, …, 6`), so from `r = 2` on the syzygy
+   classes `(0, u, v)` make up the difference. A proof has to follow those.
+
 A remark on the comparison itself: ordering the vertices as triads then notes,
 `L_G = [[3, −B], [−Bᵀ, 3]]`, and `L_H = 9 − BᵀB` is three times the Schur complement of `L_G`
 on the notes. Removing each triad and joining its three notes by a triangle is the star-triangle
