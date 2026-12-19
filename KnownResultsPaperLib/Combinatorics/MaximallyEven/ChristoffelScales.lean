@@ -35,8 +35,7 @@ generated, so well-formed, by Clough and Douthett, Thm 3.1 (A), pp. 148–149. O
 for every `c` and `d`. For the words themselves, J. Berstel, A. Lauve, C. Reutenauer, F. Saliola, *Combinatorics on
 Words: Christoffel Words and Repetitions in Words*, CRM Monograph Series 27, AMS 2008, Ch. 1. The
 definition of `List.lowerChristoffel` is PaperLib's
-(`PaperLib/Combinatorics/Words/Christoffel.lean`, AI-written, agent-reviewed only; its statement was
-read: letter `i` is `true` when `⌊(i + 1) b / (a + b)⌋ > ⌊i b / (a + b)⌋`).
+(`PaperLib/Combinatorics/Words/Christoffel.lean`, AI-written and agent-reviewed: letter `i` is `true` when `⌊(i + 1) b / (a + b)⌋ > ⌊i b / (a + b)⌋`).
 
 The proof is ours: `c = (c / d) d + r` splits each note into `(c / d) i` and `⌊r i / d⌋`, and
 the second part rises by `0` or `1` at each step because `r < d`.

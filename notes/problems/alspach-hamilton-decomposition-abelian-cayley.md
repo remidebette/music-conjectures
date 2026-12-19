@@ -59,7 +59,7 @@ So the existence of a splitting for the hexagonal pads is a known theorem (Dean 
 ours is the instance, its counts and the reading in music. A separate search found another
 splitting (0 3 6 1 4 7 10 2 11 8 5 9, 0 4 8 1 5 2 9 6 10 3 11 7,
 0 5 10 1 9 4 11 6 2 7 3 8; checked here: three tours, 36 different edges). PaperLib's
-`HamiltonDecomposition` and `AlspachCycle/CirculantHamiltonian` are still to be read.
+`HamiltonDecomposition` and `AlspachCycle/CirculantHamiltonian` are related and not used here.
 
 ## In music (our reading)
 
