@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One web, two chords</title>
+<style>
+  :root { --bg:#faf8f4; --ink:#1f1d1a; --muted:#6b665e; --line:#d9d3c7; --a:#c2532b; --b:#2b6cb0; --card:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17161a; --ink:#ece8e1; --muted:#a39d93; --line:#3a3740; --a:#f08a5d; --b:#6aa9f0; --card:#211f25; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 14px 48px; }
+  h1 { font-size: 1.45rem; margin: 4px 0 6px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin: 12px 0; }
+  .seg { display:flex; flex-wrap:wrap; gap:6px; }
+  .seg button, .btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius: 999px;
+    padding: 8px 14px; font: inherit; font-size: .95rem; cursor:pointer; min-height: 40px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.a { border-color: var(--a); color: var(--a); }
+  .btn.b { border-color: var(--b); color: var(--b); }
+  select { font: inherit; padding: 8px; border-radius: 10px; border:1px solid var(--line); background:var(--card); color:var(--ink); min-height:40px; }
+  .cards { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 10px; text-align:center; }
+  .card h2 { font-size: 1rem; margin: 2px 0 4px; }
+  .card .notes { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; }
+  .webbox { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 10px; margin-top: 12px; }
+  svg { width: 100%; height: auto; display:block; }
+  .verdict { font-weight: 600; margin: 10px 0 2px; }
+  #status { min-height: 1.4em; }
+  .legend span { display:inline-block; margin-right: 12px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:middle; margin-right:4px; }
+  footer { margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>One web, two chords</h1>
+  <p>Write the transpositions of a chord on an inner ring and the notes on an outer ring, and join each
+    transposition to the notes it holds: this is the chord's <b>web</b>. Transposing, inverting or
+    multiplying a chord (on 12 notes by 5 or 7, the circle of fifths) keeps the web. On 12 notes nothing
+    else does. On 18 and 24 notes, two chords that no such move relates can share a web.</p>
+
+  <div class="bar">
+    <div class="seg" id="cases" role="group" aria-label="Pairs of chords"></div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><h2 style="color:var(--a)">Chord A</h2><div id="clockA"></div><div class="notes" id="notesA"></div>
+      <button class="btn a" id="playA">Play A</button></div>
+    <div class="card"><h2 style="color:var(--b)">Chord B</h2><div id="clockB"></div><div class="notes" id="notesB"></div>
+      <button class="btn b" id="playB">Play B</button></div>
+  </div>
+
+  <div class="webbox">
+    <div class="bar" style="margin-top:0">
+      <div class="seg" id="views" role="group" aria-label="Which web">
+        <button data-v="A" aria-pressed="true">A's web</button>
+        <button data-v="B" aria-pressed="false">B's web</button>
+        <button data-v="R" aria-pressed="false">B's web, renamed</button>
+      </div>
+    </div>
+    <div id="web"></div>
+    <p class="muted">Inner ring: the transpositions (tap one to hear it). Outer ring: the notes.
+      "Renamed" places each transposition and note of B where the matching one of A is.</p>
+    <p class="verdict" id="verdict"></p>
+    <p class="muted" id="detail"></p>
+  </div>
+
+  <div class="bar">
+    <button class="btn" id="playAB">A then B</button>
+    <label>Sound <select id="sound"></select></label>
+  </div>
+  <p id="status" class="muted" role="status"></p>
+
+  <footer class="muted">
+    Samples: Fluid R3 GM (CC BY 3.0), one recorded note per semitone from
+    gleitz/midi-js-soundfonts; notes between two semitones are the nearest recording, tuned.
+    Lean: <code>MusicConjectures/Chords/BCINoteClocks.lean</code>; computation:
+    <code>scripts/bci_note_clocks.js</code>.
+  </footer>
+</main>
+<script>
+"use strict";
+// The pairs. e: the renaming of transpositions (B's transposition e(i) matches A's i), or null when
+// the webs differ.
+const CASES = [
+  { key: "24", label: "24 notes", n: 24, A: [0, 1, 2, 13], B: [0, 5, 7, 12],
+    e: (i) => (i % 2 === 0 ? i : (i + 18) % 24),
+    text: "Same web. The renaming keeps the even transpositions and moves the odd ones down 6 steps. " +
+      "No transposition, inversion or multiplication turns A into B (computed; on 24 notes Lean has " +
+      "such a pair of five notes, not_isBCI_twentyFour)." },
+  { key: "18", label: "18 notes", n: 18, A: [0, 1, 4, 6, 12], B: [0, 4, 6, 7, 12],
+    e: (i) => (i % 3 === 0 ? i : i % 3 === 1 ? (i + 15) % 18 : (34 - i) % 18),
+    text: "Same web: both hold the third-of-octave chord {0, 6, 12}, and B moves A's note 1 up by a third " +
+      "of the octave. No affine map turns A into B. Proved in Lean (not_isBCI_eighteen)." },
+  { key: "12s", label: "12 notes: same web", n: 12, A: [0, 4, 7], B: [0, 8, 11],
+    e: (i) => (5 * i) % 12,
+    text: "Same web, as it must: B is the major triad multiplied by 5 (the circle of fourths). " +
+      "On 12 notes this is the only way two chords share a web (computed for every chord)." },
+  { key: "12z", label: "12 notes: other web", n: 12, A: [0, 1, 2, 4, 5, 6], B: [0, 1, 2, 3, 4, 8],
+    e: null,
+    text: "Different webs, although each transposition shares as many notes with A as the same " +
+      "transposition shares with B (same interval content). No renaming matches the webs (computed)." },
+];
+
+const NAMES12 = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+let cur = CASES[0], view = "A";
+
+// ----- sound: recorded samples only, no synth -----
+const INSTRUMENTS = [
+  ["electric_piano_1", "Electric piano"], ["acoustic_grand_piano", "Piano"], ["vibraphone", "Vibraphone"],
+  ["acoustic_guitar_nylon", "Nylon guitar"], ["string_ensemble_1", "Strings"],
+];
+const BASE = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/";
+const FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+// the choice of sound is kept when the page may keep it (not in every sandbox)
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* not kept */ } } };
+let ctx = null, master = null, inst = store.get("bciDemo.sound") || INSTRUMENTS[0][0];
+const buffers = new Map();   // inst/midi -> Promise<AudioBuffer>
+const statusEl = document.getElementById("status");
+
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createDynamicsCompressor();
+    const g = ctx.createGain(); g.gain.value = 0.8;
+    master.connect(g); g.connect(ctx.destination);
+  }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function sample(midi) {
+  const k = inst + "/" + midi;
+  if (!buffers.has(k)) {
+    const url = BASE + inst + "-mp3/" + FLAT[midi % 12] + (Math.floor(midi / 12) - 1) + ".mp3";
+    buffers.set(k, fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((b) => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))));
+    buffers.get(k).catch(() => buffers.delete(k));
+  }
+  return buffers.get(k);
+}
+// pitch of note x on n notes, in semitones from MIDI 0, one octave from middle C
+const pitch = (n, x) => 60 + (12 * x) / n;
+async function playPitches(pitches, arpeggio) {
+  audio();
+  const label = INSTRUMENTS.find((p) => p[0] === inst)[1];
+  const t0 = setTimeout(() => { statusEl.textContent = "Loading the " + label.toLowerCase() + "…"; }, 300);
+  let bufs;
+  try {
+    bufs = await Promise.all(pitches.map((p) => sample(Math.round(p))));
+  } catch (err) {
+    clearTimeout(t0);
+    statusEl.textContent = "The recorded " + label.toLowerCase() + " could not be loaded (no connection?), so nothing plays.";
+    return 0;
+  }
+  clearTimeout(t0);
+  statusEl.textContent = "";
+  const now = ctx.currentTime + 0.03, len = 1.8, step = arpeggio ? 0.16 : 0;
+  pitches.forEach((p, i) => {
+    const src = ctx.createBufferSource(), g = ctx.createGain(), at = now + i * step;
+    src.buffer = bufs[i];
+    src.playbackRate.value = Math.pow(2, (p - Math.round(p)) / 12);   // quarter and third tones
+    g.gain.setValueAtTime(i === 0 ? 0.55 : 0.45, at);
+    g.gain.setValueAtTime(i === 0 ? 0.55 : 0.45, now + len);
+    g.gain.exponentialRampToValueAtTime(0.001, now + len + 0.35);
+    src.connect(g); g.connect(master);
+    src.start(at); src.stop(now + len + 0.4);
+  });
+  return len + 0.4;
+}
+const chordPitches = (n, chord, t = 0) => chord.map((a) => pitch(n, (a + t) % n)).sort((x, y) => x - y);
+async function playChord(which, t = 0) {
+  const ch = which === "A" ? cur.A : cur.B;
+  const d = await playPitches(chordPitches(cur.n, ch, t), false);
+  if (d) setTimeout(() => playPitches(chordPitches(cur.n, ch, t), true), (d + 0.1) * 1000);
+}
+
+// ----- drawing -----
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent) {
+  const e = document.createElementNS(SVGNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function noteName(n, x) {
+  if (n === 12) return NAMES12[x];
+  return String(x);
+}
+function drawClock(box, n, chord, color) {
+  box.innerHTML = "";
+  const s = el("svg", { viewBox: "-60 -60 120 120", role: "img", "aria-label": "note clock" }, box);
+  el("circle", { r: 44, fill: "none", stroke: css("--line") }, s);
+  for (let x = 0; x < n; x++) {
+    const a = (2 * Math.PI * x) / n - Math.PI / 2, on = chord.includes(x);
+    el("circle", { cx: 44 * Math.cos(a), cy: 44 * Math.sin(a), r: on ? 6 : 2.2,
+      fill: on ? color : css("--muted") }, s);
+    if (n === 12 || on) {
+      const t = el("text", { x: 55 * Math.cos(a), y: 55 * Math.sin(a) + 3, "text-anchor": "middle",
+        "font-size": 8, fill: on ? color : css("--muted") }, s);
+      t.textContent = noteName(n, x);
+    }
+  }
+  const pts = chord.slice().sort((p, q) => p - q).map((x) => {
+    const a = (2 * Math.PI * x) / n - Math.PI / 2; return 44 * Math.cos(a) + "," + 44 * Math.sin(a);
+  });
+  el("polygon", { points: pts.join(" "), fill: color, "fill-opacity": 0.12, stroke: color, "stroke-width": 1 }, s);
+}
+// the note renaming that goes with e: A's note x is held by the transpositions x - A; their images
+// under e are the transpositions holding one note y of B
+function noteMap(c) {
+  const n = c.n, f = [];
+  for (let x = 0; x < n; x++) {
+    const img = c.A.map((a) => c.e(((x - a) % n + n) % n)).sort((p, q) => p - q).join(",");
+    for (let y = 0; y < n; y++) {
+      const hold = c.B.map((b) => ((y - b) % n + n) % n).sort((p, q) => p - q).join(",");
+      if (hold === img) { f[x] = y; break; }
+    }
+  }
+  return f;
+}
+function drawWeb() {
+  const box = document.getElementById("web"), c = cur, n = c.n;
+  box.innerHTML = "";
+  const s = el("svg", { viewBox: "-160 -160 320 320", role: "img", "aria-label": "web of the chord" }, box);
+  const chord = view === "A" ? c.A : c.B, color = view === "A" ? css("--a") : css("--b");
+  // slot of B's transposition / note when renamed
+  let tSlot = (i) => i, nSlot = (x) => x;
+  if (view === "R" && c.e) {
+    const inv = [], f = noteMap(c), finv = [];
+    for (let i = 0; i < n; i++) inv[c.e(i)] = i;
+    for (let x = 0; x < n; x++) finv[f[x]] = x;
+    tSlot = (j) => inv[j]; nSlot = (y) => finv[y];
+  }
+  const P = (r, k) => { const a = (2 * Math.PI * k) / n - Math.PI / 2; return [r * Math.cos(a), r * Math.sin(a)]; };
+  const Ri = 70, Ro = 135;
+  for (let i = 0; i < n; i++) for (const a of chord) {
+    const [x1, y1] = P(Ri, tSlot(i)), [x2, y2] = P(Ro, nSlot((i + a) % n));
+    el("line", { x1, y1, x2, y2, stroke: color, "stroke-opacity": 0.35, "stroke-width": 1 }, s);
+  }
+  for (let x = 0; x < n; x++) {
+    const [px, py] = P(Ro, nSlot(x));
+    el("circle", { cx: px, cy: py, r: 4.5, fill: css("--card"), stroke: css("--ink"), "stroke-width": 1.2 }, s);
+    const [lx, ly] = P(Ro + 14, nSlot(x));
+    const t = el("text", { x: lx, y: ly + 3, "text-anchor": "middle", "font-size": 9, fill: css("--muted") }, s);
+    t.textContent = noteName(n, x);
+  }
+  for (let i = 0; i < n; i++) {
+    const [px, py] = P(Ri, tSlot(i));
+    const g = el("g", { style: "cursor:pointer", tabindex: 0, role: "button", "aria-label": "transposition " + i }, s);
+    el("circle", { cx: px, cy: py, r: 7, fill: color }, g);
+    const t = el("text", { x: px, y: py + 3, "text-anchor": "middle", "font-size": 7.5, fill: css("--card") }, g);
+    t.textContent = i;
+    const play = () => playPitches(chordPitches(n, chord, i), false);
+    g.addEventListener("click", play);
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); play(); } });
+  }
+  const v = document.getElementById("verdict");
+  v.textContent = c.e ? "The two webs are the same graph." : "The two webs are different graphs.";
+  document.getElementById("detail").textContent = c.text;
+  const rb = document.querySelector('#views button[data-v="R"]');
+  rb.disabled = !c.e; rb.style.opacity = c.e ? 1 : 0.4;
+}
+function render() {
+  drawClock(document.getElementById("clockA"), cur.n, cur.A, css("--a"));
+  drawClock(document.getElementById("clockB"), cur.n, cur.B, css("--b"));
+  const fmt = (ch) => "{" + ch.join(", ") + "}" + (cur.n === 12 ? " " + ch.map((x) => NAMES12[x]).join(" ") : "") +
+    " of " + cur.n;
+  document.getElementById("notesA").textContent = fmt(cur.A);
+  document.getElementById("notesB").textContent = fmt(cur.B);
+  if (view === "R" && !cur.e) view = "A";
+  document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
+  drawWeb();
+}
+
+// ----- controls -----
+const casesEl = document.getElementById("cases");
+CASES.forEach((c) => {
+  const b = document.createElement("button");
+  b.textContent = c.label; b.setAttribute("aria-pressed", String(c === cur));
+  b.addEventListener("click", () => {
+    cur = c; casesEl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+  casesEl.appendChild(b);
+});
+document.querySelectorAll("#views button").forEach((b) =>
+  b.addEventListener("click", () => { if (!b.disabled) { view = b.dataset.v; render(); } }));
+document.getElementById("playA").addEventListener("click", () => playChord("A"));
+document.getElementById("playB").addEventListener("click", () => playChord("B"));
+document.getElementById("playAB").addEventListener("click", async () => {
+  const d = await playPitches(chordPitches(cur.n, cur.A), false);
+  if (d) setTimeout(() => playPitches(chordPitches(cur.n, cur.B), false), (d + 0.1) * 1000);
+});
+const soundEl = document.getElementById("sound");
+INSTRUMENTS.forEach(([k, label]) => {
+  const o = document.createElement("option"); o.value = k; o.textContent = label; if (k === inst) o.selected = true;
+  soundEl.appendChild(o);
+});
+soundEl.addEventListener("change", () => { inst = soundEl.value; store.set("bciDemo.sound", inst); });
+render();
+</script>
+</body>
+</html>
