@@ -20,7 +20,7 @@ Ten targets as statements and one proof (4.2).
 | 2.2 | the same for the 0/1 indicator word | proved: `isMaximallyEven_tfae` (`IndicatorWord.lean`) |
 | 2.3 | complement; maximally even supersets | proved: `IsMaximallyEven.compl` (`Complement.lean`), `ncard_maximallyEven_superset` (`Supersets.lean`) |
 | 2.4 | cardinality equals variety | proved: `IsMaximallyEven.ncard_range_stepRun` (`Variety.lean`) |
-| 2.5 | the mechanical word gives a Lyndon word | partly: PaperLib `List.isLyndon_lowerChristoffel`; missing for our scales, 150–300 lines |
+| 2.5 | the mechanical word gives a Lyndon word | proved: `ChristoffelScales.isLyndon_lowerMechanical`, `ChristoffelScales.isLyndon_modeSteps_jFun_zero` (`LyndonStepWord.lean`) |
 | 3.1 | maximally even ⇔ preimage of an interval | proved: `isMaximallyEven_iff_preimage` (`Preimage.lean`) |
 | 3.2 | maximally even ⇔ largest Fourier coefficient at `d` | proved: `MaximallyEven.isMaximallyEven_iff_forall_norm_dft_le` (`Fourier.lean`) |
 | 4.2 | two-gap theorem | proved in the roadmap; blocked by the pin (needs Tau Ceti's `Rotation/ThreeGap`) |
