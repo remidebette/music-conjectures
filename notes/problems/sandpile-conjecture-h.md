@@ -194,7 +194,8 @@ Weierstrass factor `Q` is needed. Files in `MusicConjectures/Chords/`:
   reduction itself, `counts_mul_of_counts`: on `N n'` notes, `3 ∤ n'`, the two groups differ at 3
   as on `N` notes. `exists_injective_index_three` turns "one box moved" into the embedding.
 * `SandpileGeneral.lean`: a subgroup of index `p` of a finite abelian group moves one box
-  (`exists_box_of_injective`, by comparing `G[p^j]` with `G[p^j] ∩ H`); the cases of order one
+  (`AddCommGroup.exists_card_torsionBy_mul_eq_of_index_eq_prime`, a known result, in
+  `KnownResults/GroupTheory/FiniteAbelian/IndexPrimeOneBox.lean`); the cases of order one
   and `3 ∤ n` through §2 on `3^a` notes (`X_sub_one_mem_span_three_pow`); a translation of the
   shape (`tripled_add`); and `oneFactorTripled`.
 
@@ -215,7 +216,8 @@ was not needed in general (the Ulm invariants of PaperLib do it). About 3000 lin
 * I. G. Macdonald, *Symmetric Functions and Hall Polynomials*, 2nd ed., Oxford (1995), Ch. II,
   (3.1) p. 186 (the type of a subgroup and that of its quotient both fit inside the type of the
   group), with §1 p. 181 for the quotient's type and the order count (1.4): a quotient of order
-  `p` moves one box. `exists_box_of_injective` proves this case directly.
+  `p` moves one box. `KnownResults/GroupTheory/FiniteAbelian/IndexPrimeOneBox.lean` proves this case
+  directly.
 * D. B. Glass, C. Merino, *Critical groups of graphs with dihedral actions*, arXiv 1304.6011:
   Thm 1.3 pp. 2–3 and Thm 5.4 p. 13 (embeddings with cokernel `Z/n`, up to extension at the
   primes dividing `n`); no 3-part, and no comparison with the note graph.
