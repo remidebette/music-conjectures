@@ -26,8 +26,8 @@ ending at the major triad on 0, linked by a tree of depth 11.
 
 Also the counts (`card_hamPaths_plr`, `card_endsJoined_plr`): 5640 Hamiltonian paths (11280 lists,
 each path read both ways), of which 1488 have their two ends joined; those are the 62 Hamiltonian
-cycles with one of their 24 edges left out, which is said here but not proved (the count of
-cycles itself is not a theorem). The counts go from the 470 listed paths by the symmetries
+cycles with one of their 24 edges left out (the count 62 is
+`BackbiteCycles.card_hamCycles_plr`; that each cycle gives 24 of these paths is said, not proved). The counts go from the 470 listed paths by the symmetries
 (`BackbiteCheck.card_hamPaths`). They agree with `scripts/backbite.py --cycles`.
 
 Ours (no source): the statement in Lean and the proof.

@@ -36,8 +36,10 @@ and IV; inside the ordered test the arrival cue changes about one point either w
 F, and `homeScore` points to A minor (`absentTonic_readings`). On the double plagal B♭ F C C,
 the ordered test hears B♭ (it opens the loop; Hearsight's rule names a chord, the mode here is
 the one `homeScoreCore` prefers), the timed score of `Form.lean` hears C
-Mixolydian, as Open Music Theory does (`doublePlagal_readings`): the position cue, the best on
-real songs, is the one cue a loop written from another chord than its home gets wrong.
+Mixolydian, as Open Music Theory does (both on every note clock whose generator goes round in at
+least 9 moves: `ProgressionClock.formHolds`, `ProgressionClock.form_of_order` in
+`FormByOrder.lean`): the position cue, the best on real songs, is the one cue a loop written from
+another chord than its home gets wrong.
 
 ## Sources
 
@@ -102,13 +104,6 @@ theorem absentTonic_readings :
     restsOn [F, Dm, Am, G] = [F] ∧
       orderedHome [(F, 4), (Dm, 4), (Am, 4), (G, 4)] = some ⟨5, .lydian⟩ ∧
       impliedHome [F, Dm, Am, G] = some aMinor := by
-  decide
-
-/-- The double plagal B♭ F C C: the ordered test hears B♭ (Lydian), which opens it; the timed
-score hears C Mixolydian. -/
-theorem doublePlagal_readings :
-    orderedHome [(Bb, 4), (F, 4), (C, 8)] = some ⟨10, .lydian⟩ ∧
-      timedHome 4 [(Bb, 4), (F, 4), (C, 8)] = some cMixolydian := by
   decide
 
 end Progression

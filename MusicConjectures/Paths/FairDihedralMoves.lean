@@ -1,12 +1,17 @@
 module
 
 public import MusicConjectures.Paths.FairDihedral
-public import MusicConjectures.Paths.FairMoves
+public import MusicConjectures.Paths.MoveGraph
+public import MusicConjectures.Paths.FairClock
 
 /-!
 # The graphs of moves are dihedral Cayley graphs
 
-`fair_moves` (`FairMoves.lean`) again, now as a corollary of `fair_dihedral`: the graph joining
+**Every graph of moves is fair** (`FairMoves.fair_moves`), as a corollary of `fair_dihedral`:
+for every nonempty set `S` of moves whose differences generate the note clock, the graph of
+`MoveGraph` has a nonempty list of Hamiltonian paths using every edge equally often, in the
+shape of Left to Solve's `gillibert-fair-traversal`. Three moves (`FairClock.fair_triad`)
+follow, the offsets need not be distinct. The graph joining
 the major triad on `a` to the minor triads on `a + x`, `x ∈ S`, is the Cayley graph of
 `DihedralGroup n` for the reflections `sr (−x)`, by `(a, major) ↦ r a`, `(b, minor) ↦ sr (−b)`
 (`movesIso`); it is connected exactly when those reflections generate the group, which follows
@@ -115,7 +120,7 @@ theorem closure_moves {S : Finset (ZMod n)} (hS : S.Nonempty)
     rwa [r_mul_sr, show -x0 - (-x0 - b) = b by ring] at this
 
 /-- **`fair_moves` from `fair_dihedral`**: the same statement, through `movesIso`. -/
-theorem fair_moves' {S : Finset (ZMod n)} (hS : S.Nonempty)
+theorem _root_.FairMoves.fair_moves {S : Finset (ZMod n)} (hS : S.Nonempty)
     (hconn : AddSubgroup.closure (Set.image2 (· - ·) (S : Set (ZMod n)) S) = ⊤) :
     ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod n × Bool)
       (P : ∀ i, (FairMoves.graph S).Walk (a i) (b i)),
@@ -144,5 +149,31 @@ theorem fair_moves' {S : Finset (ZMod n)} (hS : S.Nonempty)
       refine ⟨_, h, ?_⟩
       induction e using Sym2.ind with
       | _ x y => simp
+
+
+/-- **Every triad graph is fair** (Gillibert's question for three moves): the triad graph of
+`FairClock` is the graph of moves of its three offsets (`FairClock.triad_eq`), so `fair_moves`
+applies. The offsets need not be distinct; the graph must be connected (`hconn`: the differences
+of the offsets generate `ZMod n`). -/
+theorem _root_.FairClock.fair_triad {n : ℕ} [NeZero n] (c : Fin 3 → ZMod n)
+    (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1) :
+    ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → ZMod n × Bool)
+      (P : ∀ i, (FairClock.triad c).Walk (a i) (b i)),
+      (∀ i, (P i).IsHamiltonian) ∧
+        ∀ e ∈ (FairClock.triad c).edgeSet,
+          (Finset.univ.filter fun i => e ∈ (P i).edges).card = k := by
+  rw [FairClock.triad_eq]
+  refine FairMoves.fair_moves ⟨c 0, by simp⟩ (eq_top_iff.2 fun x _ => ?_)
+  set C := AddSubgroup.closure (Set.image2 (· - ·)
+    ((Finset.univ.image c : Finset (ZMod n)) : Set (ZMod n)) (Finset.univ.image c))
+  have hmul : ∀ k g : ZMod n, g ∈ C → k * g ∈ C := fun k g hg => by
+    have := AddSubgroup.nsmul_mem C hg k.val
+    rwa [nsmul_eq_mul, ZMod.natCast_zmod_val] at this
+  have h1 : c 1 - c 0 ∈ C := AddSubgroup.subset_closure ⟨c 1, by simp, c 0, by simp, rfl⟩
+  have h2 : c 2 - c 0 ∈ C := AddSubgroup.subset_closure ⟨c 2, by simp, c 0, by simp, rfl⟩
+  obtain ⟨a, b, hab⟩ := hconn
+  have hx : x = x * a * (c 1 - c 0) + x * b * (c 2 - c 0) := by linear_combination -x * hab
+  rw [hx]
+  exact add_mem (hmul _ _ h1) (hmul _ _ h2)
 
 end FairDihedral

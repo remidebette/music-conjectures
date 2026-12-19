@@ -21,9 +21,8 @@ files on other clocks:
 * **Phrase endings** (`Form.lean`): the timed home, the cadence types, the period.
 * **Loop readings** (`Loops.lean`): where a loop rests, Hearsight's ordered home test.
 
-`formHolds g` gathers the examples of those files on a clock; they hold on 12, 19 and 31 notes
-(`form_twelve`, `form_nineteen`, `form_thirtyOne`), and on every clock whose generator goes
-round in at least 9 moves (`FormByOrder.lean`).
+`formHolds g` gathers the examples of those files on a clock; they hold on every clock whose generator goes
+round in at least 9 moves, so on 12, 19 and 31 notes (`form_of_order`, in `FormByOrder.lean`).
 -/
 
 @[expose] public section
@@ -98,11 +97,5 @@ def formHolds (g : ZMod n) : Prop :=
     orderedHome g [(Bb, 4), (F, 4), (C, 8)] = some ⟨iv g (-2), .lydian⟩
 
 instance (g : ZMod n) : Decidable (formHolds g) := by unfold formHolds; infer_instance
-
-theorem form_twelve : formHolds (7 : ZMod 12) := by decide +kernel
-
-theorem form_nineteen : formHolds (11 : ZMod 19) := by decide +kernel
-
-theorem form_thirtyOne : formHolds (18 : ZMod 31) := by decide +kernel
 
 end ProgressionClock

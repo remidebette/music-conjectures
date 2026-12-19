@@ -158,4 +158,35 @@ theorem rowAt_cell {w : List Letter} {c : ℕ} {p : Fin 3} (hc : w[c]? = some (s
   simp only [rowAt, htake, lastCell_append, hlen, upd]
   rfl
 
+/-! ### The rows a word gives -/
+
+theorem lastCell_eq_of {l : List Letter} {v L : ℕ} (hv : v ≤ l.length) (hL : L < v)
+    (hLc : IsCell l L) (hgap : ∀ u, L < u → u < v → ¬IsCell l u) :
+    lastCell (l.take v) = some (L, rowAt l L) := by
+  obtain ⟨h1, h2⟩ := lastCell_take l v hv
+  cases h : lastCell (l.take v) with
+  | none => exact absurd hLc (h1.1 h L hL)
+  | some Lr =>
+    obtain ⟨L', r'⟩ := Lr
+    obtain ⟨hL'v, hL'c, hgap', rfl⟩ := h2 L' r' h
+    have : L' = L := by
+      by_contra hne
+      rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
+      · exact hgap' L hlt hL hLc
+      · exact hgap L' hgt hL'v hL'c
+    subst this; rfl
+
+theorem rowAt_first {l : List Letter} {v : ℕ} {p : Fin 3} (hv : l[v]? = some (some p))
+    (hfirst : ∀ u < v, ¬IsCell l u) : rowAt l v = 0 := by
+  have hvl : v < l.length := IsCell.lt (w := l) ⟨p, hv⟩
+  rw [rowAt_cell hv, ((lastCell_take l v hvl.le).1).2 hfirst]
+  rfl
+
+theorem rowAt_next {l : List Letter} {v : ℕ} {p : Fin 3} (hv : l[v]? = some (some p)) {L : ℕ}
+    (hL : L < v) (hLc : IsCell l L) (hgap : ∀ u, L < u → u < v → ¬IsCell l u) :
+    rowAt l v = rowAt l L + rowsApart (v - L) + ((p : ℤ) - 1) := by
+  have hvl : v < l.length := IsCell.lt (w := l) ⟨p, hv⟩
+  rw [rowAt_cell hv, lastCell_eq_of hvl.le hL hLc hgap]
+  rfl
+
 end HexOneTwo

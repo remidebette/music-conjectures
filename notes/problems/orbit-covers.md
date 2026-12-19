@@ -16,12 +16,12 @@ triads. Its **nerve** records which chords share a degree.
 | A cover is PaperLib's development of a set | S Def. 3.1 | `OrbitCover.orbitCover_eq` | proved |
 | An automorphism is a cover morphism iff an affine map sends `A` into `B` | P Thm 5.1, p. 45 | `OrbitCover.isMorphism_addEquiv_iff` | proved, for automorphisms |
 | With every homomorphism allowed (P Def. 4.2) the "only if" fails | P Thm 5.1 | `OrbitCover.isMorphism_zero`, `not_affineInto_of_isMorphism` | counterexample |
-| Five kinds of triad on 7 degrees up to translation | S Thm 3.1, p. 10 | `card_translationClasses_seven` | proved |
+| Five kinds of triad on 7 degrees up to translation | S Thm 3.1, p. 10 | `card_chordTypes_seven` (case `n = 7` of `mul_card_chordTypes`) | proved |
 | Two kinds up to affine maps | S Thm 4.1, p. 14 | `card_affineClasses_seven` | proved |
 | Faces of the two nerves: 7, 14, 7 and 7, 21, 7 | S p. 11 | `faceCount_tertian`, `faceCount_cluster` | proved |
 | The second kind is the Fano plane | S p. 11 | `cluster_eq_translate_paley` (with PaperLib's `paleySevenDiffSet`) | proved |
 | Affinely equivalent chords have isomorphic nerves | S Cor. 4.1; P Thm 4.1, p. 32 | `AffineEquiv.nerveIso` | proved, every `n` |
-| Isomorphic nerves force affinely equivalent chords | same | `nerveIso_iff_affineEquiv_seven`; `nerveIso_eight`, `not_affineEquiv_eight` | proved for triads on 7 degrees; false on 8 degrees |
+| Isomorphic nerves force affinely equivalent chords | same | `nerveIso_iff_affineEquiv_triad` (every `n`; on 7 degrees also `affineEquiv_of_faceCount_two_seven`); `nerveIso_eight`, `not_affineEquiv_eight` | proved for triads on every `n`; false on 8 degrees for four notes |
 | Mode morphisms `j ↦ (m / gcd n m) j` form a category | P Def. 2.2, p. 10 | `ModeMorphism.modeHom_comp_ne` | false: 2 → 4 → 2 |
 | The pairs a region may expand to | P formula (42), p. 85 | `FunctionalExpansion.rule4_notMem_printed`, `rohrmeier_mem_repaired` | formula repaired |
 
@@ -45,12 +45,11 @@ says how to read a statement about the frame in each of them.
 | PaperLib `differenceSetDevelopment`, multipliers | development of a set in a group | the cover; affine maps of a chord onto itself | `orbitCover_eq`, `Finset.IsDifferenceSetMultiplier.affineEquiv_self` |
 | `Rohrmeier2011.lean` (`fnDegs`) | which degrees carry tonic, subdominant, dominant function | a function assignment on the cover (P Def. 5.6) | not written; that module belongs to the grammar work |
 
-PaperLib's necklaces: `ChordTypeCount.lean` proves that for `k` coprime to `n` the chord types
-number `n.choose k / n` (`card_chordTypes_mul`) and that PaperLib's aperiodic necklaces of weight
-`k` number the same (`card_aperiodic_necklaces_mul`). `ChordTypeNecklace.lean` gives the correspondence
-itself, for every `k` (`chordTypeEquiv`): the number of different transpositions of a chord is the
+PaperLib's necklaces: `ChordTypeNecklace.lean` gives the correspondence between chord types
+(`ChordTypeCount.lean`) and binary necklaces, for every `k` (`chordTypeEquiv`): the number of different transpositions of a chord is the
 period of its necklace (`card_orbitCover_eq_period`). So the number of types is known for every `k`
-(`mul_card_chordTypes`), and also how many have exactly `n / d` transpositions
+(`mul_card_chordTypes`; for `k` coprime to `n` it is `n.choose k / n`, and 5 triads on 7 degrees,
+`card_chordTypes_seven`), and also how many have exactly `n / d` transpositions
 (`card_chordTypes_with_transpositions`): none unless `d` divides `k`. On 12 notes:
 
 | Notes | Types | 12 transpositions | fewer |
@@ -108,16 +107,14 @@ are not tori.
   reached from one chord are those of its class modulo `a`, so `a` and `c` have the same order
   (`addOrderOf_le_of_steps`), hence differ by an invertible factor. When `3a = 0` every chord is
   repeated three times and the second triad divides the note clock in three as well. On 12 notes
-  this covers `{0, 1, 2}`, `{0, 2, 4}`, `{0, 3, 6}` and `{0, 4, 8}`
-  (`affineEquiv_of_nerveIso_twelve`).
+  this covers `{0, 1, 2}`, `{0, 2, 4}`, `{0, 3, 6}` and `{0, 4, 8}`.
 - **4: two notes half the note clock apart, `{0, h, b}`. Proved**
   (`MusicConjectures/Chords/TriadHalf.lean`, `affineEquiv_of_nerveIso_half`). The chords `x` and
   `x + h` share two degrees. Two chords of the second cover sharing two degrees make the second
   triad equally spaced (then the theorem for that family applies to it) or make it contain `h`
   too (`two_shifts_strong`). `h` is a multiple of `b` or of `b + h` (`half_mem_zmultiples`), so
   both triads can be written on a line; the third notes then have the same order, and the
-  invertible factor between them keeps `h`. On 12 notes: every triad with a tritone
-  (`affineEquiv_of_nerveIso_tritone_twelve`).
+  invertible factor between them keeps `h`. On 12 notes: every triad with a tritone.
 - **7: the shape `{0, a, 3a}`, `a` of order at least 7. Proved**
   (`MusicConjectures/Chords/TriadOneThree.lean`, `affineEquiv_of_nerveIso_oneThree`). Every chord
   still meets six chords, but the chords `x` and `x + a` have four common neighbours. In a triad
@@ -266,7 +263,7 @@ that can be joined, an affine map sends one chord onto the other (`affineEquiv_o
   same note. This is the general position.
 - `affineEquiv_of_nerveIso_noteCount`: the numbers of closed walks through each note
   (`noteCount`) tell the notes of the chord apart. The dominant seventh on 31 degrees is an
-  example (`affineEquiv_of_nerveIso_seventh_thirtyOne`).
+  example; on 31 degrees, a prime, `affineEquiv_of_nerveIso_prime` settles every chord anyway.
 - `affineEquiv_of_nerveIso_pairRigid` (`PairCounts.lean`): no permutation of the notes that leaves
   one in place, other than the identity, keeps the numbers of walks between two notes
   (`PairRigid`). This takes in symmetric chords, such as the minor seventh on 31 degrees, where the
@@ -450,8 +447,9 @@ together (`minimalCadential_neutral`). The order of all deformations is above, u
 triad a strip. Asking instead for a lattice that holds the 12-note Tonnetz at double size forces
 the steps to be half a fifth and half a major third: 7 or 19, and 4 or 16 (`halves`). With the
 smallest steps the three directions are the whole tone 4, the neutral second 3 and the neutral
-third 7: one torus on all 24 notes, 72 edges, 48 triangles `{x, x+4, x+7}` and `{x, x+3, x+7}`.
-Every major and minor triad is a triangle of side two (`major_corners`, `minor_corners`), the
+third 7: one torus on all 24 notes, 72 edges, 48 triangles `{x, x+4, x+7}` and `{x, x+3, x+7}`
+(`torus_twentyFour`). Every major and minor triad is a triangle of side two
+(`major_minor_double`, with `up_double`, `down_double`), the
 neutral triad three notes in a row (`neutral_is_line`), the heptatonic neutral scale seven notes in
 a row (`neutralScale_is_row`). Not done: the chord complex of this torus through `OrbitCover.coverRel`.
 

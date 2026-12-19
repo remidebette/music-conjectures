@@ -5,7 +5,7 @@
 | Id on Left to Solve | `arxiv-2504.16205` (nothing taken, nothing sent) |
 | Source | S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", arXiv:2504.16205 (v3), Conjecture 1 p. 2 |
 | Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/Paths/FairClock.lean`, `triad`) |
-| State here | proved in Lean for every triad graph with two moves differing by a unit of the note clock (`triad_isHamiltonian`); counts to 16 notes computed, not proved |
+| State here | proved in Lean for every connected triad graph (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
 
 ## The question (our words)
 
@@ -52,15 +52,18 @@ progression through every major and minor triad once that comes back to its firs
 
 ## Proved here (Lean, `MusicConjectures/Paths/TriadCycles.lean`)
 
-- **`triad_isHamiltonian`**: on any note clock of at least 2 notes, if two of the three moves differ
-  by a unit of the note clock, the triad graph is Hamiltonian (Mathlib's `SimpleGraph.IsHamiltonian`).
-  The two moves alternated go once round all 2n triads: it is the snake of
-  `MusicConjectures/Paths/FairClock.lean` when it is a single ring, closed by the move it started with.
-- **`plr_isHamiltonian`**: the 24 triads under P, L, R (L and R differ by 5, a unit mod 12): the
-  alternation L, R, L, R, ... is the cycle of fifths read on the triads.
+- **`triad_isHamiltonian`**: on any note clock of at least 2 notes, if the differences of the
+  offsets generate the note clock (`a (c 1 − c 0) + b (c 2 − c 0) = 1`, the connected case), the
+  triad graph is Hamiltonian (Mathlib's `SimpleGraph.IsHamiltonian`): the three reflections then
+  generate the dihedral group (`closure_triadGens`) and Alspach–Zhang (below) applies. It was
+  first proved only for two moves differing by a unit, by alternating them once round all 2n
+  triads (a snake of `FairClock`); that proof was removed as a special case.
+- **`plr_isHamiltonian`**: the 24 triads under P, L, R (`9 − 4 − 4 = 1`); one such cycle is the
+  alternation L, R, L, R, ..., the cycle of fifths read on the triads.
 - The number of Hamiltonian cycles there, **62** (the number G. Albini and S. Antonini found by
   computer, MCM 2009, CCIS 38, §3 p. 5), is proved too
-  (`MusicConjectures/Paths/BackbiteCycles.lean`, `card_hamCycles_plr`, cycles as edge sets).
+  (`KnownResults/Combinatorics/Graph/PLRHamiltonianCycles.lean`,
+  `NeoRiemannian.card_isHamiltonianCycle_plrGraph`).
 - **Cayley graphs**: every triad graph is Mathlib's `mulCayley` of `DihedralGroup n`
   by the three reflections `sr (c i)` (`triadIso`), so vertex-transitive
   (`vertexTransitive_triad`, PaperLib's translations) and connected exactly when the reflections
@@ -90,16 +93,15 @@ connected simple graphs. Cycles counted once, whatever their start and direction
 | 15 | 0 1 2: 18; 0 1 3: 140; 0 1 4: 128; 0 1 5: 172; 0 1 6: 162 |
 | 16 | 0 1 2: 18; 0 1 3: 262; 0 1 4: 160; 0 1 7: 138; 0 1 8: 384 |
 
-- Every row up to 16 notes has two offsets differing by a unit (each class contains 0 and 1), so
-  `triad_isHamiltonian` covers all of them.
+- Every row up to 16 notes has two offsets differing by a unit (each class contains 0 and 1).
 - The first note clock with a connected triad graph where **no** two offsets differ by a unit:
   **30 notes, offsets 0, 2, 5** (differences 2, 3, 5, each sharing a factor with 30).
 - `KnownResults/Combinatorics/Graph/DihedralHamiltonian.lean` (via `BrickHamiltonian.lean`) now
   formalizes Alspach and Zhang (1989), Theorem 3.1 (`DihedralGroup.isHamiltonian_mulCayley_of_card_three`
   and `DihedralGroup.isHamiltonian_mulCayley_three_reflections`), and
   `MusicConjectures/Paths/TriadCycles.lean` bridges it to every connected triad graph (`2 ≤ n`,
-  `triad_isHamiltonian_of_connected` / `triad_isHamiltonian_of_closure`) as well as the 30-note
-  non-unit case (`triad_thirty_isHamiltonian`).
+  `triad_isHamiltonian_of_connected` / `triad_isHamiltonian_of_closure` / `triad_isHamiltonian`),
+  the 30-note non-unit case included (`5 − 2 − 2 = 1`).
 
 ## What could be done here
 

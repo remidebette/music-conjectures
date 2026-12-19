@@ -16,8 +16,11 @@ folded onto the note clock). Then the fewest flips between two chords of the sam
 **twice** the fewest steps between their roots on that note graph. On 12 notes every root is
 within two steps of every other, so two major triads are at most four flips apart
 (`major_flipDist_le_four`); one more flip changes kind, which gives Hearsight's
-`every_triad_within_5` (there by `decide`; the mixed case is not written here). The equality
-holds on every note clock at once, 24 quarter tones included.
+`every_triad_within_5` (there by `decide`) for every pair of triads (`flipDist_le_five`). Between
+chords of the two kinds the count is one more than twice the note distance to the nearest root
+of a chord one flip away (`exists_flipGraph_dist_false_true`), and between two minor triads it
+is twice the note distance again (`flipGraph_dist_true_true`). The equalities hold on every note
+clock at once, 24 quarter tones included.
 
 **Statement.** In the coordinates of `ChordDuality` (`Chord n = ZMod n × Bool`, `(a, false)` the
 chord `a + S`, `(a, true)` its mirror `a - S`) the flips are Hook's Wechsel `wechsel k`, `k ∈ K`;
@@ -192,5 +195,106 @@ theorem major_flipDist_le_four (a b : ZMod 12) :
     (by simpa [plr] using h₁) (by simpa [plr] using h₂) (by simpa [plr] using h₃)
     (by simpa [plr] using h₄) e
   omega
+
+/-! ### Chords of the other kind, and two mirrors -/
+
+/-- Mirroring the notes and swapping the kinds, `(x, b) ↦ (-x, !b)`, keeps the flips: it is a
+symmetry of the flip graph. -/
+def negSwap : flipGraph K ≃g flipGraph K where
+  toFun x := (-x.1, !x.2)
+  invFun x := (-x.1, !x.2)
+  left_inv x := by simp
+  right_inv x := by simp
+  map_rel_iff' {x y} := by
+    obtain ⟨a, _ | _⟩ := x <;> obtain ⟨b, _ | _⟩ := y <;>
+      simp [flipGraph_adj_false, flipGraph_adj_true, sub_eq_add_neg, neg_eq_iff_eq_neg, add_comm]
+
+/-- Mirroring the notes keeps the note graph. -/
+def noteNeg : noteGraph K ≃g noteGraph K where
+  toFun u := -u
+  invFun u := -u
+  left_inv u := by simp
+  right_inv u := by simp
+  map_rel_iff' {u v} := by
+    simp only [Equiv.coe_fn_mk]
+    constructor
+    · rintro ⟨hne, k₁, h₁, k₂, h₂, e⟩
+      exact ⟨fun h => hne (by rw [h]), k₂, h₂, k₁, h₁, by linear_combination -e⟩
+    · rintro ⟨hne, k₁, h₁, k₂, h₂, e⟩
+      exact ⟨fun h => hne (neg_inj.mp h), k₂, h₂, k₁, h₁, by linear_combination -e⟩
+
+/-- **Between two mirrors** `c - S` and `d - S` the fewest flips is also twice the note distance. -/
+theorem flipGraph_dist_true_true (c d : ZMod n) :
+    (flipGraph K).dist (c, true) (d, true) = 2 * (noteGraph K).dist c d := by
+  have h := (negSwap (K := K)).dist_eq (-c, false) (-d, false)
+  have h' := (noteNeg (K := K)).dist_eq (-c) (-d)
+  simp only [negSwap, noteNeg, RelIso.coe_fn_mk, Equiv.coe_fn_mk, neg_neg, Bool.not_false] at h h'
+  rw [h, flipGraph_dist_false_false, h']
+
+/-- One flip more than a walk of notes: from `a + S` to the mirror `c - S` through `(c - k) + S`. -/
+theorem flipGraph_dist_false_true_le {a c k : ZMod n} (hk : k ∈ K)
+    (hr : (noteGraph K).Reachable a (c - k)) :
+    (flipGraph K).dist (a, false) (c, true) ≤ 2 * (noteGraph K).dist a (c - k) + 1 := by
+  obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_dist
+  obtain ⟨w, hw⟩ := exists_flipWalk p
+  have hlast : (flipGraph K).Adj (c - k, false) (c, true) :=
+    flipGraph_adj_false.mpr ⟨k, hk, by simp⟩
+  have := dist_le (w.concat hlast)
+  rw [Walk.length_concat] at this
+  omega
+
+/-- **Flip distance between chords of the two kinds**: from `a + S` to the mirror `c - S`, the
+fewest flips is one more than twice the fewest steps from `a` to some `c - k`, `k ∈ K` (the
+note of a chord `(c - k) + S` one flip from `c - S`), and no `k` does better. -/
+theorem exists_flipGraph_dist_false_true {a c : ZMod n}
+    (hr : (flipGraph K).Reachable (a, false) (c, true)) :
+    ∃ k ∈ K, (noteGraph K).Reachable a (c - k) ∧
+      (flipGraph K).dist (a, false) (c, true) = 2 * (noteGraph K).dist a (c - k) + 1 := by
+  obtain ⟨w, hw⟩ := hr.exists_walk_length_eq_dist
+  obtain ⟨k, hk, p, hp⟩ := (exists_noteWalk_aux w.reverse rfl).2 rfl
+  simp only [Walk.length_reverse] at hp
+  have hr' : (noteGraph K).Reachable a (c - k) := ⟨p.reverse⟩
+  have h1 := dist_le p.reverse
+  rw [Walk.length_reverse] at h1
+  simp only at h1
+  have h2 := flipGraph_dist_false_true_le hk hr'
+  exact ⟨k, hk, hr', by omega⟩
+
+/-- Two notes whose difference is a sum of two intervals of `K - K` are joined by a walk of at
+most two steps. -/
+theorem exists_noteWalk_le_two {u v : ZMod n} {k₁ k₂ k₃ k₄ : ZMod n} (h₁ : k₁ ∈ K) (h₂ : k₂ ∈ K)
+    (h₃ : k₃ ∈ K) (h₄ : k₄ ∈ K) (e : v - u = (k₁ - k₂) + (k₃ - k₄)) :
+    ∃ q : (noteGraph K).Walk u v, q.length ≤ 2 := by
+  have step : ∀ {x y : ZMod n} {l₁ l₂ : ZMod n}, l₁ ∈ K → l₂ ∈ K → y - x = l₁ - l₂ →
+      ∃ q : (noteGraph K).Walk x y, q.length ≤ 1 := by
+    intro x y l₁ l₂ hl₁ hl₂ hxy
+    by_cases h : x = y
+    · subst h; exact ⟨.nil, by simp⟩
+    · exact ⟨(show (noteGraph K).Adj x y from ⟨h, l₁, hl₁, l₂, hl₂, hxy⟩).toWalk, by simp⟩
+  obtain ⟨q₁, hq₁⟩ := step (x := u) (y := u + (k₁ - k₂)) h₁ h₂ (by ring)
+  obtain ⟨q₂, hq₂⟩ := step (x := u + (k₁ - k₂)) (y := v) h₃ h₄ (by linear_combination e)
+  exact ⟨q₁.append q₂, by rw [Walk.length_append]; omega⟩
+
+/-- **A major and a minor triad on 12 notes are at most five flips of P, L, R apart.** -/
+theorem mixed_flipDist_le_five (a c : ZMod 12) :
+    (flipGraph plr).dist (a, false) (c, true) ≤ 5 := by
+  obtain ⟨k₁, h₁, k₂, h₂, k₃, h₃, k₄, h₄, e⟩ := sum_of_two_intervals (c - 4 - a)
+  obtain ⟨q, hq⟩ := exists_noteWalk_le_two (K := plr) (u := a) (v := c - 4)
+    (by simpa [plr] using h₁) (by simpa [plr] using h₂) (by simpa [plr] using h₃)
+    (by simpa [plr] using h₄) e
+  have := flipGraph_dist_false_true_le (K := plr) (a := a) (c := c) (k := 4) (by simp [plr]) ⟨q⟩
+  have := dist_le q
+  omega
+
+/-- **Every triad on 12 notes is at most five flips of P, L, R from every other** (Hearsight's
+`every_triad_within_5`, there by `decide`): four between two of the same kind, five between a
+major and a minor one. -/
+theorem flipDist_le_five (x y : Chord 12) : (flipGraph plr).dist x y ≤ 5 := by
+  obtain ⟨a, _ | _⟩ := x <;> obtain ⟨b, _ | _⟩ := y
+  · have := major_flipDist_le_four a b; omega
+  · exact mixed_flipDist_le_five a b
+  · rw [dist_comm]; exact mixed_flipDist_le_five b a
+  · rw [flipGraph_dist_true_true, ← flipGraph_dist_false_false]
+    have := major_flipDist_le_four a b; omega
 
 end FlipDistance

@@ -219,6 +219,11 @@ def noteHom (m : ℕ) (sa sb : ℤ) : (Fin 2 → ℤ) →+ ZMod m where
 is reached. -/
 def noteLattice (m : ℕ) (sa sb : ℤ) : AddSubgroup (Fin 2 → ℤ) := (noteHom m sa sb).ker
 
+/-- The lattice of a note clock has finite index: the kernel of a map onto `ZMod m`. -/
+instance finiteIndex_noteLattice (m : ℕ) [NeZero m] (sa sb : ℤ) :
+    (noteLattice m sa sb).FiniteIndex :=
+  inferInstanceAs (noteHom m sa sb).ker.FiniteIndex
+
 theorem noteHom_toV_eq_iff (m : ℕ) (sa sb : ℤ) (c d : Cell) :
     noteHom m sa sb (toV c) = noteHom m sa sb (toV d) ↔ noteZ m sa sb c = noteZ m sa sb d := by
   simp only [noteHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, toV_apply_zero, toV_apply_one, noteZ]

@@ -1,6 +1,7 @@
 module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
+public import KnownResults.Computability.MinimalDFA
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
@@ -19,15 +20,23 @@ public import KnownResults.Combinatorics.Graph.Serre.TreeOfReps.Lift
 public import KnownResults.Quiver.TreeOfReps
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
 public import KnownResults.Combinatorics.MaximallyEven.Characterisation
+public import KnownResults.Combinatorics.MaximallyEven.Fourier
 public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
 public import KnownResults.Combinatorics.MaximallyEven.Myhill
 public import KnownResults.Combinatorics.MaximallyEven.Generated
 public import KnownResults.GroupTheory.SpecificGroups.NeoRiemannian
 public import KnownResults.GroupTheory.SpecificGroups.ChordDuality
 public import KnownResults.GroupTheory.SpecificGroups.UniformTriadic
+public import KnownResults.GroupTheory.GroupAction.LimitedTransposition
 public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
 public import KnownResults.Combinatorics.MaximallyEven.Count
 public import KnownResults.Combinatorics.MaximallyEven.CountSets
+public import KnownResults.Combinatorics.MaximallyEven.Mechanical
+public import KnownResults.Combinatorics.MaximallyEven.Preimage
+public import KnownResults.Combinatorics.MaximallyEven.IndicatorWord
+public import KnownResults.Combinatorics.MaximallyEven.Variety
+public import KnownResults.Combinatorics.MaximallyEven.Complement
+public import KnownResults.Combinatorics.MaximallyEven.Supersets
 public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
 public import KnownResults.Combinatorics.VoiceLeading.SortedMatching
 public import KnownResults.Combinatorics.VoiceLeading.Transposition

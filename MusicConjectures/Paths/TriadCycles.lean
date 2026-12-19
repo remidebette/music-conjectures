@@ -11,7 +11,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 /-!
-# Triad graphs with a ring round the whole note clock are Hamiltonian
+# Connected triad graphs are Hamiltonian
 
 The triad graphs of `FairClock` (on the note clock `ZMod n`, move `i` joins the major
 triad on `r` to the minor triad on `r + c i`) are bicirculants with no edge inside either half,
@@ -19,17 +19,22 @@ cyclic Haar graphs: the question of Left to Solve `arxiv-2504.16205` (every conn
 but a few exceptions is Hamiltonian; `notes/problems/arxiv-2504.16205.md`) asks for a Hamiltonian
 cycle in each of them.
 
-**`triad_isHamiltonian`**: if two of the three moves differ by a unit of the note clock
-(`c y - c z` invertible in `ZMod n`), the graph is Hamiltonian (Mathlib's
-`SimpleGraph.IsHamiltonian`). The two moves, alternated, go round a ring through all `2n` triads
-and close it: the ring is the snake of `FairClock` when it has a single ring
-(`snake_isHamiltonian` gives the path, the last triad is joined to the first by the move `z`), and
-Mathlib's `SimpleGraph.Walk.IsHamiltonian.isHamiltonian_of_adj` closes it.
+**`triad_isHamiltonian`**: if the differences of the offsets generate the note clock
+(`a (c 1 - c 0) + b (c 2 - c 0) = 1`, which is when the graph is connected), the graph is
+Hamiltonian (Mathlib's `SimpleGraph.IsHamiltonian`). The three reflections then generate the
+dihedral group (`closure_triadGens`), and every connected cubic Cayley graph of a dihedral group
+is Hamiltonian by B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral
+groups", *Ars Combinatoria* 28 (1989), 101–108, Theorem 3.1 (p. 105) (cited also in
+S. Bonvicini, T. Pisanski, and A. Žitnik, "All generalized rose window graphs are hamiltonian",
+[arXiv:2504.16205](https://arxiv.org/abs/2504.16205) (v3), Conjecture 1 & p. 2), formalized in
+`KnownResults.Combinatorics.Graph.DihedralHamiltonian` and bridged here as
+`triad_isHamiltonian_of_closure` and `triad_isHamiltonian_of_connected`. Two offsets differing by
+a unit is one case; the 30-note graph of offsets 0, 2, 5 (found by
+`scripts/bicirculant_cycles.py`) is connected with no two offsets differing by a unit.
 
-**`plr_isHamiltonian`**: on 12 notes, P, L and R: L and R differ by 5, a unit, so L, R, L, R, ...
-goes through the 24 triads (the cycle of fifths, read on the triads). The count of the cycles,
-62 (found by computer by G. Albini and S. Antonini, MCM 2009, CCIS 38, p. 5), is
-`BackbiteCycles.card_hamCycles_plr`.
+**`plr_isHamiltonian`**: on 12 notes, P, L and R (`plr_eq_triad`: the offsets 0, 4, 9). The count
+of the cycles, 62 (found by computer by G. Albini and S. Antonini, MCM 2009, CCIS 38, p. 5), is
+`NeoRiemannian.card_isHamiltonianCycle_plrGraph` in `KnownResults`.
 
 **Cayley graphs of dihedral groups** (`triadIso`): every triad graph is Mathlib's Cayley graph
 `SimpleGraph.mulCayley` of `DihedralGroup n` for the three reflections `sr (c i)`, the major triad
@@ -38,21 +43,11 @@ on `r` read as the rotation `r (-r)` and the minor triad on `r` as the reflectio
 (`Cayley`) give: a triad graph is vertex-transitive (`vertexTransitive_triad`),
 and connected exactly when its three reflections generate the dihedral group
 (`connected_triad_iff`). For P, L, R (`plrIso`, the reflections `sr 0`, `sr 4`, `sr 9` of
-`DihedralGroup 12`): vertex-transitive (`vertexTransitive_plr`), and since the graph is
-Hamiltonian, the three reflections generate the dihedral group of order 24 (`closure_plr`).
+`DihedralGroup 12`): vertex-transitive (`vertexTransitive_plr`), and the three reflections
+generate the dihedral group of order 24 (`closure_plr`).
 
-When no two moves differ by a unit (the first connected one is on 30 notes, offsets 0, 2, 5,
-found by `scripts/bicirculant_cycles.py`), every connected triad graph (`2 ≤ n`) is still
-Hamiltonian by B. Alspach and C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on dihedral
-groups", *Ars Combinatoria* 28 (1989), 101–108, Theorem 3.1 (p. 105) (cited also in
-S. Bonvicini, T. Pisanski, and A. Žitnik, "All generalized rose window graphs are hamiltonian",
-[arXiv:2504.16205](https://arxiv.org/abs/2504.16205) (v3), Conjecture 1 & p. 2), formalized in
-`KnownResults.Combinatorics.Graph.DihedralHamiltonian` and bridged here as
-`triad_isHamiltonian_of_closure`, `triad_isHamiltonian_of_connected`, and the 30-note theorem
-`triad_thirty_isHamiltonian`.
-
-Ours (no source): the unit-difference Hamiltonian cycles (`triad_isHamiltonian`) and the bridge
-from Alspach–Zhang (`triad_isHamiltonian_of_connected`, `triad_thirty_isHamiltonian`).
+Ours (no source): the bridge from Alspach–Zhang (`closure_triadGens`,
+`triad_isHamiltonian_of_connected`, `triad_isHamiltonian`).
 -/
 
 @[expose] public section
@@ -63,64 +58,12 @@ open FairClock SimpleGraph
 
 variable {n : ℕ} [NeZero n]
 
-/-- A unit of the note clock goes round the whole note clock. -/
-theorem addOrderOf_of_isUnit {s : ZMod n} (hs : IsUnit s) : addOrderOf s = n := by
-  obtain ⟨u, rfl⟩ := hs
-  apply Nat.dvd_antisymm
-  · have := addOrderOf_dvd_card (x := (u : ZMod n))
-    rwa [ZMod.card] at this
-  · have h1 : (addOrderOf (u : ZMod n) : ZMod n) * (u : ZMod n) = 0 := by
-      rw [← nsmul_eq_mul]; exact addOrderOf_nsmul_eq_zero _
-    have h2 : (addOrderOf (u : ZMod n) : ZMod n) = 0 := by
-      have := congrArg (· * ((u⁻¹ : (ZMod n)ˣ) : ZMod n)) h1
-      simpa [mul_assoc] using this
-    exact (ZMod.natCast_eq_zero_iff _ _).mp h2
-
-theorem length_snakeWalk (c : Fin 3 → ZMod n) (y z w : Fin 3) :
-    ∀ N, (snakeWalk c y z w N).length = N
-  | 0 => rfl
-  | N + 1 => by simp [snakeWalk, length_snakeWalk c y z w N]
-
-/-- **A triad graph is Hamiltonian when two of its moves differ by a unit of the note clock.** -/
-theorem triad_isHamiltonian (c : Fin 3 → ZMod n) (hn : 2 ≤ n) (y z : Fin 3)
-    (hs : IsUnit (c y - c z)) : (triad c).IsHamiltonian := by
-  have hm : mOf c y z = n := addOrderOf_of_isUnit hs
-  obtain ⟨u, hu⟩ := hs
-  have hp := snake_isHamiltonian c y z y
-    ⟨((u⁻¹ : (ZMod n)ˣ) : ZMod n), 0, by simp [sOf, ← hu]⟩
-  refine hp.isHamiltonian_of_adj ?_ (by rw [length_snakeWalk]; omega)
-  -- The first triad of the ring is the minor triad on `0`; the last, the major triad on
-  -- `-(n - 1) s - c y = s - c y = -c z`, joined to it by the move `z`.
-  have h0 : snake c y z y 0 = (0, true) := by simp [snake]
-  have hlast : snake c y z y (2 * n - 1) =
-      ((((n - 1 : ℕ) : ZMod n)) * -(c y - c z) - c y, false) := by
-    have hk : (2 * n - 1) / (2 * mOf c y z) = 0 := by rw [hm]; exact Nat.div_eq_of_lt (by omega)
-    have hj : (2 * n - 1) % (2 * mOf c y z) / 2 = n - 1 := by
-      rw [hm, Nat.mod_eq_of_lt (by omega)]; omega
-    have hodd : ¬ (2 * n - 1) % 2 = 0 := by omega
-    simp only [snake, hk, hj, hodd, ↓reduceIte, Nat.cast_zero, zero_mul, zero_sub, sOf]
-    congr 1
-    ring
-  rw [h0, hlast, triad, fromRel_adj]
-  refine ⟨by simp, Or.inr ⟨rfl, rfl, z, ?_⟩⟩
-  have hc : ((n - 1 : ℕ) : ZMod n) = -1 := by
-    rw [Nat.cast_sub (by omega), ZMod.natCast_self, Nat.cast_one, zero_sub]
-  rw [hc]
-  ring
-
 /-- P, L, R are the moves of offsets `0, 4, 9`. -/
 theorem plr_eq_triad : BackbiteTriads.plr = triad ![0, 4, 9] := by
   ext x y
   simp only [BackbiteTriads.plr, triad, fromRel_adj, BackbiteTriads.plrRel, rel,
-    Fin.exists_fin_succ, Fin.exists_fin_zero, Matrix.cons_val_zero, Matrix.cons_val_succ,
-    add_zero]
-  revert x y
-  decide
-
-/-- **The 24 triads under P, L, R are Hamiltonian**: L and R differ by `5`, a unit mod 12. -/
-theorem plr_isHamiltonian : BackbiteTriads.plr.IsHamiltonian := by
-  rw [plr_eq_triad]
-  refine triad_isHamiltonian _ (by norm_num) 1 2 ⟨⟨7, 7, by decide, by decide⟩, by decide⟩
+    Fin.exists_fin_succ, Fin.exists_fin_zero, Matrix.cons_val_zero, Matrix.cons_val_succ, add_zero,
+    or_false]
 
 /-! ### Triad graphs as Cayley graphs of dihedral groups -/
 
@@ -172,11 +115,6 @@ theorem vertexTransitive_plr (x y : ZMod 12 × Bool) :
     ∃ φ : BackbiteTriads.plr ≃g BackbiteTriads.plr, φ x = y :=
   SimpleGraph.Iso.vertexTransitive_of_mulCayley plrIso x y
 
-/-- **The three reflections of P, L, R generate the dihedral group of order 24**: the graph is
-connected (it is Hamiltonian, `plr_isHamiltonian`). -/
-theorem closure_plr : Subgroup.closure ({sr 0, sr 4, sr 9} : Set (DihedralGroup 12)) = ⊤ :=
-  (SimpleGraph.Iso.connected_iff_closure_eq_top plrIso).mp plr_isHamiltonian.connected
-
 /-- **Every triad graph (`2 ≤ n`) whose three reflections generate `DihedralGroup n` is
 Hamiltonian**, by Theorem 3.1 of Alspach and Zhang (1989). -/
 theorem triad_isHamiltonian_of_closure (hn : 2 ≤ n) (c : Fin 3 → ZMod n)
@@ -195,39 +133,57 @@ theorem triad_isHamiltonian_of_connected (hn : 2 ≤ n) (c : Fin 3 → ZMod n)
     (hconn : (triad c).Connected) : (triad c).IsHamiltonian :=
   triad_isHamiltonian_of_closure hn c ((connected_triad_iff c).mp hconn)
 
-/-- **The 30-note non-unit triad graph (offsets `0, 2, 5`) is Hamiltonian**: the reflections
-`sr 0`, `sr 2`, `sr 5` generate `DihedralGroup 30` (since `5 - 2 - 2 = 1`), so Alspach–Zhang
-gives a Hamiltonian cycle even though no two offsets differ by a unit of `ZMod 30`. -/
-theorem triad_thirty_isHamiltonian : (FairClock.triad (n := 30) ![0, 2, 5]).IsHamiltonian := by
-  refine triad_isHamiltonian_of_closure (by omega) ![0, 2, 5] ?_
-  rw [eq_top_iff]
-  intro g _
-  have h0 : sr (0 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) :=
-    Subgroup.subset_closure ⟨0, rfl⟩
-  have h2 : sr (2 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) :=
-    Subgroup.subset_closure ⟨1, rfl⟩
-  have h5 : sr (5 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) :=
-    Subgroup.subset_closure ⟨2, rfl⟩
-  have hr2 : r (2 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
-    simpa using Subgroup.mul_mem _ h0 h2
-  have hr5 : r (5 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
-    simpa using Subgroup.mul_mem _ h0 h5
-  have hr1 : r (1 : ZMod 30) ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
-    have hpow : r (5 : ZMod 30) * (r (2 : ZMod 30))⁻¹ * (r (2 : ZMod 30))⁻¹ = r (1 : ZMod 30) := by
-      simp [r.injEq]; ring
-    rw [← hpow]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hr5 (Subgroup.inv_mem _ hr2))
-      (Subgroup.inv_mem _ hr2)
-  have hr_all : ∀ k : ZMod 30, r k ∈ Subgroup.closure (triadGens (n := 30) ![0, 2, 5]) := by
+/-- **The three reflections generate the dihedral group when the differences of the offsets
+generate the note clock** (`a (c 1 - c 0) + b (c 2 - c 0) = 1`, the hypothesis of
+`FairClock.fair_triad`): `sr x * sr y = r (y - x)`, so the rotations by the differences are in
+the subgroup, hence the rotation by `1`, every rotation, and every reflection `r (c 0 - k) * sr (c 0)`. -/
+theorem closure_triadGens (c : Fin 3 → ZMod n)
+    (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1) :
+    Subgroup.closure (triadGens c) = ⊤ := by
+  set T := Subgroup.closure (triadGens c)
+  let K : AddSubgroup (ZMod n) :=
+    { carrier := {d | r d ∈ T}
+      add_mem' := fun {a b} ha hb => by
+        show r (a + b) ∈ T
+        rw [← r_mul_r]; exact T.mul_mem ha hb
+      zero_mem' := by show r 0 ∈ T; rw [← one_def]; exact T.one_mem
+      neg_mem' := fun {a} ha => by
+        show r (-a) ∈ T
+        rw [← inv_r]; exact T.inv_mem ha }
+  have hsr : ∀ i, sr (c i) ∈ T := fun i => Subgroup.subset_closure ⟨i, rfl⟩
+  have hd : ∀ i, c i - c 0 ∈ K := fun i => by
+    show r (c i - c 0) ∈ T
+    rw [← sr_mul_sr]; exact T.mul_mem (hsr 0) (hsr i)
+  have hmul : ∀ (a : ZMod n) {d}, d ∈ K → a * d ∈ K := fun a d hd => by
+    rw [← ZMod.natCast_zmod_val a, ← nsmul_eq_mul]; exact K.nsmul_mem hd _
+  have hall : ∀ k : ZMod n, k ∈ K := by
+    obtain ⟨a, b, hab⟩ := hconn
+    have h1 : (1 : ZMod n) ∈ K := hab ▸ K.add_mem (hmul a (hd 1)) (hmul b (hd 2))
     intro k
-    have hk : (r (1 : ZMod 30)) ^ k.val = r k := by simp [r_pow]
-    rw [← hk]
-    exact Subgroup.pow_mem _ hr1 k.val
-  rcases g with k | k
-  · exact hr_all k
-  · have hsr : r (-k) * sr (0 : ZMod 30) = sr k := by simp
-    rw [← hsr]
-    exact Subgroup.mul_mem _ (hr_all (-k)) h0
+    simpa using hmul k h1
+  rw [eq_top_iff]
+  rintro (k | k) -
+  · exact hall k
+  · have : r (c 0 - k) * sr (c 0) = sr k := by simp
+    rw [← this]; exact T.mul_mem (hall _) (hsr 0)
+
+/-- **A triad graph is Hamiltonian when the differences of its offsets generate the note
+clock**: `closure_triadGens` and Alspach–Zhang. This covers two offsets differing by a unit
+(`a = u⁻¹`, `b = 0`), and also the 30-note graph of offsets `0, 2, 5`, where no two differ by a
+unit (`5 - 2 - 2 = 1`). -/
+theorem triad_isHamiltonian (hn : 2 ≤ n) (c : Fin 3 → ZMod n)
+    (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1) :
+    (triad c).IsHamiltonian :=
+  triad_isHamiltonian_of_closure hn c (closure_triadGens c hconn)
+
+/-- **The 24 triads under P, L, R are Hamiltonian**: `9 - 4 - 4 = 1`. -/
+theorem plr_isHamiltonian : BackbiteTriads.plr.IsHamiltonian := by
+  rw [plr_eq_triad]
+  exact triad_isHamiltonian (by norm_num) _ ⟨-2, 1, by decide⟩
+
+/-- **The three reflections of P, L, R generate the dihedral group of order 24.** -/
+theorem closure_plr : Subgroup.closure ({sr 0, sr 4, sr 9} : Set (DihedralGroup 12)) = ⊤ :=
+  triadGens_plr ▸ closure_triadGens _ ⟨-2, 1, by decide⟩
 
 end Dihedral
 

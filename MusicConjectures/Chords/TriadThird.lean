@@ -388,11 +388,4 @@ theorem nerveIso_iff_affineEquiv_triad {A B : Finset (ZMod n)} (hA : A.card = 3)
     (hB : B.card = 3) : NerveIso A B ↔ AffineEquiv A B :=
   ⟨triadNerveConverse A B hA hB, AffineEquiv.nerveIso⟩
 
-/-- On 12 notes: a triad whose cover has the nerve of the cover of the major triad `{0, 4, 7}`
-is an affine image of it. -/
-theorem affineEquiv_of_nerveIso_major_twelve {B : Finset (ZMod 12)} (hB : B.card = 3)
-    (hN : NerveIso ({0, 4, 7} : Finset (ZMod 12)) B) :
-    AffineEquiv ({0, 4, 7} : Finset (ZMod 12)) B :=
-  triadNerveConverse _ _ (by decide) hB hN
-
 end OrbitCover
