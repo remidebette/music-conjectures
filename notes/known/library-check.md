@@ -70,4 +70,13 @@ The cyclic-group lemmas above were moved out of the PaperLib-dependent Schur rin
 need (`IsCyclic.mem_of_orderOf_dvd_card`, `Subgroup.eq_one_of_mem_zpowers_of_coprime`,
 `Subgroup.eq_of_mul_eq_mul_of_coprime`), so they can be offered on their own. AxiomMath/CFSG holds
 no file whose copy would remove more lines than it adds.
+
+General lemmas on finite abelian groups proved in `MusicConjectures/` for the sandpile groups, found neither in Mathlib nor in Tau Ceti nor in PaperLib at our pins.
+
+| Declaration | File | Statement |
+|---|---|---|
+| `AddCommGroup.card_torsionBy_prod` | `MusicConjectures/Chords/SandpileUlm.lean` | The number of elements of `A × B` killed by `n` is the product of those of `A` and `B`; it would sit next to Tau Ceti's `AddSubgroup.torsionByPiEquiv` |
+| `AddCommGroup.card_ulmSubgroup_mul_card_torsionBy` | `MusicConjectures/Chords/SandpileUlm.lean` | For a finite abelian `G`, `#(p^k G ∩ G[p]) · #G[p^k] = #G[p^(k+1)]`: the Ulm counts in general form, for PaperLib's `PrimaryUlm` area |
+| `AddCommGroup.ulmInvariant_eq_of_card_torsionBy_eq` | `MusicConjectures/Chords/SandpileUlm.lean` | Two finite abelian groups with as many elements killed by `p^j`, for every `j`, have the same Ulm–Kaplansky invariants at `p` (PaperLib's `PrimaryUlm` area) |
+
 Offering any of them is the maintainer's decision.

@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.Ideal.Quotient.Defs
 public import Mathlib.RingTheory.Ideal.Span
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Tactic.LinearCombination
+public import TauCeti.Data.ZMod.MulCastHom
 
 /-!
 # The 3-parts of the two sandpile groups on the note clocks of `3^a` notes: first steps
@@ -44,28 +45,6 @@ namespace Sandpile
 
 /-! ### The abstract group step: one box less is a subgroup of index `p` -/
 
-/-- Multiplication by `k` from `ZMod m` to `ZMod n`, `n = k * m`. -/
-def zmodMulHom (k m n : ℕ) (hn : n = k * m) : ZMod m →+ ZMod n :=
-  ZMod.lift m ⟨(k : ℤ) • Int.castAddHom (ZMod n), by
-    subst hn
-    simp only [AddMonoidHom.smul_apply, Int.coe_castAddHom, Int.cast_natCast, zsmul_eq_mul,
-      Int.cast_natCast]
-    exact_mod_cast ZMod.natCast_self (k * m)⟩
-
-theorem zmodMulHom_injective (k m n : ℕ) [NeZero k] [NeZero m] (hn : n = k * m) :
-    Function.Injective (zmodMulHom k m n hn) := by
-  rw [injective_iff_map_eq_zero]
-  intro x hx
-  have hxv : x = (((x.val : ℤ)) : ZMod m) := by simp
-  rw [hxv, zmodMulHom, ZMod.lift_coe] at hx
-  have hx' : ((k * x.val : ℕ) : ZMod n) = 0 := by
-    push_cast
-    simpa using hx
-  rw [ZMod.natCast_eq_zero_iff, hn] at hx'
-  have hdvd : m ∣ x.val := Nat.dvd_of_mul_dvd_mul_left (NeZero.pos k) hx'
-  rw [← ZMod.natCast_zmod_val x, ZMod.natCast_eq_zero_iff]
-  exact hdvd
-
 /-- **One box less.** For `p ≥ 1` and `b ≥ 0`, the group `Z/p^(b+2) × Z/p^(b+1) × Z/p^b` embeds
 in `Z/p^(b+2) × Z/p^(b+1) × Z/p^(b+1)` with a quotient of order `p` (the shapes
 `(a + 1, a, a − 1)` and `(a + 1, a, a)` with `a = b + 1`), in the form of
@@ -76,9 +55,8 @@ theorem exists_injective_zmod_prod_index (p b : ℕ) [NeZero p] :
       Function.Injective f ∧
         Nat.card ((ZMod (p ^ (b + 2)) × ZMod (p ^ (b + 1)) × ZMod (p ^ (b + 1))) ⧸ f.range) =
           p := by
-  have hn : p ^ (b + 1) = p * p ^ b := by rw [pow_succ, mul_comm]
-  let g := zmodMulHom p (p ^ b) (p ^ (b + 1)) hn
-  have hg : Function.Injective g := zmodMulHom_injective p (p ^ b) (p ^ (b + 1)) hn
+  let g := ZMod.mulCastHom p (pow_succ p b).symm
+  have hg : Function.Injective g := ZMod.mulCastHom_injective p _ (NeZero.ne p)
   let f := AddMonoidHom.prodMap (AddMonoidHom.id (ZMod (p ^ (b + 2))))
     (AddMonoidHom.prodMap (AddMonoidHom.id (ZMod (p ^ (b + 1)))) g)
   have hf : Function.Injective f := by

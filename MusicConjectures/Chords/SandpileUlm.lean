@@ -13,7 +13,7 @@ The last, purely group-theoretic step of Theorem H (`notes/problems/sandpile-con
 once the number of elements killed by every power of every prime is known for two finite abelian
 groups, an embedding of index `p` follows. The tool is the Ulm–Kaplansky invariant
 `AddCommGroup.ulmInvariant G p k` of PaperLib (`PaperLib/GroupTheory/FiniteAbelian/PrimaryUlm.lean`,
-AI-written and agent-reviewed; statements read): the number of cyclic summands `Z/p^(k+1)` of `G`,
+AI-written and agent-reviewed, release v4.36.0): the number of cyclic summands `Z/p^(k+1)` of `G`,
 and two finite abelian groups are isomorphic when all their invariants agree
 (`AddCommGroup.nonempty_addEquiv_iff_forall_prime_ulmInvariant_eq`). The classical source is
 I. Kaplansky, *Infinite Abelian Groups*, Univ. of Michigan Press, 1954 (revised 1969), §11 and
@@ -74,17 +74,6 @@ theorem card_ulmSubgroup_mul_card_torsionBy (G : Type*) [AddCommGroup G] [Finite
   rw [Nat.card_congr (QuotientAddGroup.quotientKerEquivRange f).toEquiv, hrange, hker] at this
   exact this.symm
 
-private lemma card_ulmSubgroup_eq_card_ulmQuotient_mul' {G : Type*} [AddCommGroup G]
-    (p k : ℕ) :
-    Nat.card (ulmSubgroup G p k) =
-      Nat.card (UlmQuotient G p k) * Nat.card (ulmSubgroup G p (k + 1)) := by
-  let N := (ulmSubgroup G p (k + 1)).addSubgroupOf (ulmSubgroup G p k)
-  have hsub : Nat.card N = Nat.card (ulmSubgroup G p (k + 1)) :=
-    Nat.card_congr ⟨fun x ↦ ⟨x.1.1, x.2⟩, fun y ↦ ⟨⟨y.1, ulmSubgroup_succ_le p k y.2⟩, y.2⟩,
-      fun _ ↦ rfl, fun _ ↦ rfl⟩
-  rw [← hsub]
-  exact AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup N
-
 /-- **Invariants from counts.** Two finite abelian groups with as many elements killed by `p^j`,
 for every `j`, have the same Ulm–Kaplansky invariants at `p`. -/
 theorem ulmInvariant_eq_of_card_torsionBy_eq {G H : Type*} [AddCommGroup G] [AddCommGroup H]
@@ -98,8 +87,8 @@ theorem ulmInvariant_eq_of_card_torsionBy_eq {G H : Type*} [AddCommGroup G] [Add
     have hH := card_ulmSubgroup_mul_card_torsionBy H p k
     rw [h (k + 1), ← hH, h k] at hG
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hG
-  have hG := card_ulmSubgroup_eq_card_ulmQuotient_mul' (G := G) p k
-  have hH := card_ulmSubgroup_eq_card_ulmQuotient_mul' (G := H) p k
+  have hG := card_ulmSubgroup_eq_card_ulmQuotient_mul (G := G) p k
+  have hH := card_ulmSubgroup_eq_card_ulmQuotient_mul (G := H) p k
   rw [hulm k, hH, hulm (k + 1)] at hG
   have hq : Nat.card (UlmQuotient G p k) = Nat.card (UlmQuotient H p k) :=
     (Nat.eq_of_mul_eq_mul_right Nat.card_pos hG).symm
@@ -139,6 +128,27 @@ end AddCommGroup
 namespace Sandpile
 
 open AddCommGroup
+
+/-- An embedding `f₀ : A → B` with `|B| = p |A|`, carried across `H ≃ Y × A` and `G ≃ Y × B`,
+embeds `H` in `G` with a quotient of order `p`. -/
+theorem exists_injective_index_of_addEquiv_prod {G H Y A B : Type*} [AddCommGroup G]
+    [AddCommGroup H] [AddCommGroup Y] [AddCommGroup A] [AddCommGroup B] [Finite Y] [Finite A]
+    (p : ℕ) (eH : H ≃+ Y × A) (eG : G ≃+ Y × B) (f₀ : A →+ B) (hf₀ : Function.Injective f₀)
+    (hcard₀ : Nat.card B = p * Nat.card A) :
+    ∃ f : H →+ G, Function.Injective f ∧ Nat.card (G ⧸ f.range) = p := by
+  let f : H →+ G :=
+    eG.symm.toAddMonoidHom.comp (((AddMonoidHom.id Y).prodMap f₀).comp eH.toAddMonoidHom)
+  have hf : Function.Injective f :=
+    eG.symm.injective.comp ((Function.injective_id.prodMap hf₀).comp eH.injective)
+  refine ⟨f, hf, ?_⟩
+  have hidx := f.range.index_mul_card
+  rw [← Nat.card_congr (AddMonoidHom.ofInjective hf).toEquiv, Nat.card_congr eG.toEquiv,
+    Nat.card_congr eH.toEquiv, Nat.card_prod, Nat.card_prod, hcard₀] at hidx
+  change f.range.index = p
+  have hpos : 0 < Nat.card Y * Nat.card A := Nat.mul_pos Nat.card_pos Nat.card_pos
+  apply Nat.eq_of_mul_eq_mul_right hpos
+  rw [hidx]
+  ring
 
 /-- **Index `p` from Ulm invariants** (ours). Let `G`, `H` be finite abelian groups with the same
 Ulm–Kaplansky invariants at every prime `q ≠ p`, and `E_G`, `E_H` finite `p`-groups (no
@@ -191,23 +201,7 @@ theorem exists_injective_index_of_ulmInvariant {G H EG EH : Type*} [AddCommGroup
     · simp [hqp, hEG q k hq hqp, hGH q k hq hqp]
   obtain ⟨eH⟩ := isoH'
   obtain ⟨eG⟩ := isoG
-  let g : Y × EH →+ Y × EG := AddMonoidHom.prodMap (AddMonoidHom.id Y) f₀
-  have hg : Function.Injective g := by
-    have hfun : ⇑g = Prod.map id f₀ := rfl
-    rw [hfun]
-    exact Function.injective_id.prodMap hf₀
-  let f : H →+ G := eG.symm.toAddMonoidHom.comp (g.comp eH.toAddMonoidHom)
-  have hf : Function.Injective f :=
-    eG.symm.injective.comp (hg.comp eH.injective)
-  refine ⟨f, hf, ?_⟩
-  have hidx := f.range.index_mul_card
-  rw [← Nat.card_congr (AddMonoidHom.ofInjective hf).toEquiv, Nat.card_congr eG.toEquiv,
-    Nat.card_congr eH.toEquiv, Nat.card_prod, Nat.card_prod, hcard₀] at hidx
-  change f.range.index = p
-  have hpos : 0 < Nat.card Y * Nat.card EH := Nat.mul_pos Nat.card_pos Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [hidx]
-  ring
+  exact exists_injective_index_of_addEquiv_prod p eH eG f₀ hf₀ hcard₀
 
 /-- **Pattern 3 from the two 3-parts.** On a note clock where the triads' sandpile group has the
 3-part `(b + 2, b + 1, b + 1)` and the notes' group `(b + 2, b + 1, b)` (given by the numbers of

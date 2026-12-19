@@ -17,7 +17,7 @@ Everything happens modulo `3^j`, where 3 is nilpotent.
 @[expose] public section
 
 open Polynomial AddCommGroup
-open scoped Matrix
+open scoped Matrix Pointwise
 
 namespace Sandpile
 
@@ -90,17 +90,10 @@ section CRT
 variable {S M : Type*} [CommRing S] [AddCommGroup M] [Module S M]
 
 /-- The multiples `a • M`. -/
-def smulRange (a : S) : Submodule S M where
-  carrier := {x | ∃ y, a • y = x}
-  add_mem' := by
-    rintro _ _ ⟨y, rfl⟩ ⟨z, rfl⟩
-    exact ⟨y + z, smul_add a y z⟩
-  zero_mem' := ⟨0, smul_zero a⟩
-  smul_mem' := by
-    rintro c _ ⟨y, rfl⟩
-    exact ⟨c • y, smul_comm a c y⟩
+def smulRange (a : S) : Submodule S M := a • ⊤
 
-theorem mem_smulRange {a : S} {x : M} : x ∈ smulRange (M := M) a ↔ ∃ y, a • y = x := Iff.rfl
+theorem mem_smulRange {a : S} {x : M} : x ∈ smulRange (M := M) a ↔ ∃ y, a • y = x := by
+  simp [smulRange, Submodule.mem_smul_pointwise_iff_exists]
 
 /-- **Chinese remainder theorem**: for `u a + v b = 1`, `M / (N + a b M)` has as many elements as
 `M / (N + a M) × M / (N + b M)`. -/
@@ -111,8 +104,8 @@ theorem index_sup_smulRange_mul (N : Submodule S M) {a b u v : S} (h : u * a + v
   let B := (N ⊔ smulRange b).toAddSubgroup
   let φ : M →+ (M ⧸ A) × (M ⧸ B) := (QuotientAddGroup.mk' A).prod (QuotientAddGroup.mk' B)
   have hsub {c d : S} : N ⊔ smulRange (c * d) ≤ N ⊔ smulRange (M := M) c := by
-    refine sup_le le_sup_left ?_
-    rintro _ ⟨y, rfl⟩
+    refine sup_le le_sup_left fun _ hx => ?_
+    obtain ⟨y, rfl⟩ := mem_smulRange.mp hx
     exact Submodule.mem_sup_right (mem_smulRange.mpr ⟨d • y, by simp [mul_smul]⟩)
   have hmul {c d : S} {x : M} (hx : x ∈ N ⊔ smulRange (M := M) d) :
       c • x ∈ N ⊔ smulRange (M := M) (c * d) := by
@@ -230,28 +223,6 @@ end Meet
 
 section Ulm
 
-/-- `x ↦ 3x` from `Z/3^b` into `Z/3^(b+1)`. -/
-noncomputable def mulThree (b : ℕ) : ZMod (3 ^ b) →+ ZMod (3 ^ (b + 1)) :=
-  ZMod.lift (3 ^ b) ⟨zmultiplesHom (ZMod (3 ^ (b + 1))) 3, by
-    have : ((3 ^ (b + 1) : ℕ) : ZMod (3 ^ (b + 1))) = 0 := ZMod.natCast_self _
-    rw [zmultiplesHom_apply, zsmul_eq_mul]
-    push_cast at this ⊢
-    rw [← pow_succ]
-    exact this⟩
-
-theorem mulThree_one (b : ℕ) : mulThree b 1 = 3 := by
-  rw [← Int.cast_one (R := ZMod (3 ^ b)), mulThree, ZMod.lift_coe]
-  simp
-
-theorem mulThree_injective (b : ℕ) : Function.Injective (mulThree b) := by
-  refine (injective_iff_map_eq_zero _).mpr fun x hx => ?_
-  obtain ⟨m, rfl⟩ := ZMod.natCast_zmod_surjective x
-  rw [← nsmul_one, map_nsmul, mulThree_one, nsmul_eq_mul] at hx
-  have h : ((m * 3 : ℕ) : ZMod (3 ^ (b + 1))) = 0 := by push_cast; exact hx
-  rw [ZMod.natCast_eq_zero_iff, pow_succ] at h
-  rw [ZMod.natCast_eq_zero_iff]
-  exact Nat.dvd_of_mul_dvd_mul_right (by norm_num) h
-
 universe u in
 /-- **One box moved at 3**: if, for every `j`, `G` and `H` have elements killed by `3^j` in
 the numbers of `H × Z/3^(b+1)` and `G × Z/3^b` (so the Young diagram of `G` at 3 is that of
@@ -320,19 +291,8 @@ theorem exists_injective_index_three {G H : Type u} [AddCommGroup G] [AddCommGro
     · rw [hGH q k hq hq3, hH]
       simp [hq3]
   obtain ⟨eG⟩ := eG
-  let g : Y × ZMod (3 ^ b) →+ Y × ZMod (3 ^ (b + 1)) := (AddMonoidHom.id Y).prodMap (mulThree b)
-  have hg : Function.Injective g := Function.injective_id.prodMap (mulThree_injective b)
-  let f : H →+ G := eG.symm.toAddMonoidHom.comp (g.comp eH.toAddMonoidHom)
-  have hf : Function.Injective f := eG.symm.injective.comp (hg.comp eH.injective)
-  refine ⟨f, hf, ?_⟩
-  have hidx := f.range.index_mul_card
-  rw [← Nat.card_congr (AddMonoidHom.ofInjective hf).toEquiv, Nat.card_congr eG.toEquiv,
-    Nat.card_congr eH.toEquiv, Nat.card_prod, Nat.card_prod, Nat.card_zmod, Nat.card_zmod] at hidx
-  change f.range.index = 3
-  have hpos : 0 < Nat.card Y * 3 ^ b := Nat.mul_pos Nat.card_pos (by positivity)
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [hidx]
-  ring
+  exact exists_injective_index_of_addEquiv_prod 3 eH eG (ZMod.mulCastHom 3 (pow_succ 3 b).symm)
+    (ZMod.mulCastHom_injective 3 _ three_ne_zero) (by rw [Nat.card_zmod, Nat.card_zmod, pow_succ'])
 
 end Ulm
 
@@ -355,7 +315,8 @@ theorem span_quad_eq_sup_smulRange (c : S) (p q : S × S) :
   · intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
     tauto
-  · rintro _ ⟨y, rfl⟩
+  · intro _ hx
+    obtain ⟨y, rfl⟩ := mem_smulRange.mp hx
     have : c • y = y.1 • ((c, 0) : S × S) + y.2 • (0, c) := by
       refine Prod.ext ?_ ?_ <;> simp [mul_comm]
     rw [this]
