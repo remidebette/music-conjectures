@@ -672,9 +672,10 @@ invariant factors by a Smith normal form certificate.
 
 ### 9. Next
 
-1. Done in Lean: `oneFactorTripled`. Left: offering the general lemmas upstream
-   (`exists_box_of_injective`, the Chinese remainder split `index_sup_smulRange_mul`, the `2 × 2`
-   row-sum lemma `index_span_quad_eq_index_det`).
+1. Done in Lean: `oneFactorTripled`. The one-box lemma is a known result, now in `KnownResults/`
+   (`notes/known/README.md`). Left: offering the two
+   general lemmas of ours upstream (the Chinese remainder split `index_sup_smulRange_mul`, the
+   `2 × 2` row-sum lemma `index_span_quad_eq_index_det`).
 2. Conjecture C beyond abelian groups, and abelian groups whose Sylow 3-subgroup is not cyclic.
 
 ## Library reuse check
