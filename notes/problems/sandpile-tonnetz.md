@@ -573,6 +573,33 @@ notes' cokernels are `M` and `𝔸` modulo the relations of the group.
    proper sublattice of that product, glued between the branches and between the orders `k`,
    and the types depend on the gluing, as the index-3 order did in Theorem H. H₂ stays open.
 
+5. **Pattern 3 as the rank of one map** (ours, proved on paper). Let `x = (3^r, ρ₁, ρ₂)`, `ρ₁, ρ₂`
+   the two relations of the group (`g^a h^b − 1` for a basis `(a, b)` of the lattice of relations;
+   `ω_j = h^(3^j) − 1` and `g^(3^i) − 1` for standard generators), `C = D₂/(x)`, and
+   `F = 𝔸/𝔫 = D₂/(3, b) = F₃[[z]]`. Tensor `0 → 𝔫 → 𝔸 → F → 0` with `C`.
+   * `𝔸` and `𝔫` are Cohen–Macaulay of dimension two (`𝔸 = D₂/(F)`; `𝔫 ≅ M` is free over
+     `ℤ₃[[z]]` by 1), and `x` is a system of three parameters on each, so their Koszul homology
+     vanishes above degree `3 − 2 = 1`: `Tor₂^{D₂}(𝔸, C) = Tor₂^{D₂}(𝔫, C) = 0`.
+   * On `F`, `3^r` acts as 0 and `ρ₁, ρ₂` as two power series in `z` whose ideal has colength
+     `c`, so `F ⊗ C` has dimension `c` and `Tor₁(F, C)` has dimension `2c` over `F₃`: the classes
+     `(p, 0, 0)` (`p` modulo the ideal) and the syzygies `(0, u, v)` of `(ρ̄₁, ρ̄₂)`.
+
+   The long exact sequence then ends with
+   `Tor₁(F, C) →δ 𝔫 ⊗ C → 𝔸 ⊗ C → F ⊗ C → 0`, and `𝔫 ⊗ C`, `𝔸 ⊗ C` are the triads' and the
+   notes' groups, each with one free `ℤ₃`, reduced modulo `3^r`. Counting,
+
+       log₃ |K(G)[3^r]| − log₃ |K(H)[3^r]|  =  d_r − c,     d_r = dim of the image of δ.
+
+   `δ` is explicit: a class `(φ₁, φ₂, φ₃)` lifts to `𝔸` and goes to `3^r φ̃₁ + ρ₁ φ̃₂ + ρ₂ φ̃₃`,
+   which lies in `𝔫`, taken modulo `(x)𝔫`; the classes `(p, 0, 0)` go to `3^r p̃`. So, by
+   `exists_injective_index_three` and the one-box lemma (`AddCommGroup.exists_card_torsionBy_mul_eq_of_index_eq_prime`),
+   **pattern 3 holds for `P` exactly when there is a `b` with `d_r = c` for `r ≤ b` and
+   `d_r = c + 1` for `r > b`**; H₂ says moreover `b = m − 1`. Pattern 1 (proved for every
+   graph) gives `d_r = c + 1` once `3^r` kills both groups. What is left is a rank of an explicit
+   map from a `2c`-dimensional space over `F₃`, at every `r`. The same bookkeeping on one
+   variable is what Theorem H's valuations did; here the rank has to be found on the two
+   branches of 4 at once, which is where the gluing enters.
+
 A remark on the comparison itself: ordering the vertices as triads then notes,
 `L_G = [[3, −B], [−Bᵀ, 3]]`, and `L_H = 9 − BᵀB` is three times the Schur complement of `L_G`
 on the notes. Removing each triad and joining its three notes by a triangle is the star-triangle
