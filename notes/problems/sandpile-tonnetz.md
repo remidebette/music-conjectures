@@ -586,7 +586,7 @@ equal to `m − 2ℓ` and `2·3^ℓ` parts equal to `m − 2ℓ − 1`. Checked 
 (3,1), (4,1), (2,2), (3,2), (4,2), (3,3). Other generating pairs give other tails (the six 1's of
 `Z/9 × Z/3` above).
 
-**The curve is rational** (ours, proved on paper; the last item is computed). The notes' curve
+**The curve is rational** (ours, proved on paper; item c is computed). The notes' curve
 `F = 0` of 4 is a cubic with a double point at `g = h = 1`, so it has a parameter: the slope
 `σ = s/z = (z₁ + z₂)/z₂` at that point. On the curve
 
@@ -629,6 +629,36 @@ c. **What is left** (computed, `python scripts/sandpile.py --normalised I J`, on
    `ℤ₃ ⊕ (m + 1, m, m, m − 1, m − 1)` for the line `ℤ₃·v`. For other generating pairs the
    relations `g^a h^c = 1` run over another lattice of exponents and the same three modules
    apply.
+
+d. **One side of the group can grow for free** (ours, proved on paper). Fix `j` and let
+   `N` be the notes' ring or the triads' module modulo `h^(3^j) = 1`: a free `ℤ₃`-module of rank
+   `2·3^j` on which the finite ring `R = 𝔸/(h^(3^j) − 1)` acts, and the group of
+   `Z/3^i × Z/3^j` is the torsion of `N / x_i N` with `x_i = g^(3^i) − 1`.
+
+   *Lemma.* If `x_i ∈ 3R`, then for every `i' ≥ i` the torsion of `N / x_{i'} N` has the parts
+   of the torsion of `N / x_i N`, each increased by `i' − i`, where the parts are counted with
+   their zeros up to the rank of `x_i` (here `2·3^j − 1`).
+
+   *Proof.* `x_{i+1} = (1 + x_i)³ − 1 = 3 x_i ε` with `ε = 1 + x_i + 3 (x_i/3)²`, a unit of `R`
+   because `R` is finite over `ℤ₃` and `ε ≡ 1` modulo `3R`. So `x_{i+1} N = 3 x_i N`. If `S` is the
+   saturation of `x_i N` in `N` and `S / x_i N = ⊕ Z/3^(a_k)` in a Smith basis, then
+   `S / 3 x_i N = ⊕ Z/3^(a_k + 1)`, and `S` is also the saturation of `3 x_i N`. ∎
+
+   *The hypothesis holds from `i = j` on.* Modulo 3, `R` is `F₃[[z, s]]/(s(s − τ), z^(3^j))` with
+   `τ = z²·(unit)` (1 above), and `x_i = (s − z)^(3^i) = s^(3^i) − z^(3^i)`. Here `z^(3^i) = 0`
+   for `i ≥ j`, and `s^n = τ^(n−1) s` is a multiple of `z^(2n−2)`, zero as soon as
+   `2·3^i − 2 ≥ 3^j`.
+
+   *Consequence.* For the standard generators, the 3-parts of the notes and of the triads of
+   `Z/3^i × Z/3^j`, `i ≥ j`, are those of `Z/3^j × Z/3^j` with `i − j` added to each of the
+   `2·3^j − 1` parts. The sharper form above and H₂ have exactly this shape, so for these
+   generators they hold for every `i ≥ j` once they hold for the square group `Z/3^j × Z/3^j`,
+   which is one exact computation for each `j`. Done for `j = 1, 2, 3` (the graphs' own Smith
+   forms for `j = 1, 2`, `--rank-two 3 3` and `--normalised 3 3` for `j = 3`): **H₂ and the
+   sharper form are proved for `Z/3^i × Z/3`, `Z/3^i × Z/9` and `Z/3^i × Z/27`, every `i ≥ j`,
+   standard generators.** What stays open is the square family `Z/3^j × Z/3^j` for `j ≥ 4`, where
+   the rank grows, and the other generating pairs. The same lemma applies to `𝔹`, and to
+   Theorem H's own setting.
 
 ### 7. The literature
 
