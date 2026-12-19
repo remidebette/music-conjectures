@@ -24,12 +24,22 @@ What this script does, all computed, nothing proved:
 - `lean`: closed tours of the k-note chords of n notes, printed as a Lean module of chords
   (`MusicConjectures/VoiceLeading/Data/VoiceToursData.lean`), which `VoiceToursTwelve` (3 notes)
   and `VoiceToursTwelveFive` (5 notes) have the kernel check move by move.
+- `lift`: a test of the induction planned for Enns's constructions (n to n + 2 notes, the
+  window of the three top notes; `notes/problems/voice-leading-tours.md`, Lean, plan): random
+  closed tours of k and k - 2 notes on n notes are lifted run by run to two cycles on n + 2
+  notes, checked to cover every chord once with every step a move, and the "squares" that
+  would join them into one closed tour are counted.
+- `lean-small`: the same for the small note clocks that `VoiceToursSmall` needs (closed tours
+  of 2 notes of 5, and of 3 or 4 notes of 6 to 9), printed as
+  `MusicConjectures/VoiceLeading/Data/VoiceToursSmallData.lean`.
 
 Usage:
     python scripts/voice_tours.py table [--max-n 12]
     python scripts/voice_tours.py round-robin [--k 3] [--max-n 9]
     python scripts/voice_tours.py show
     python scripts/voice_tours.py lean --n 12 --k 3 5 > MusicConjectures/VoiceLeading/Data/VoiceToursData.lean
+    python scripts/voice_tours.py lift [--max-n 11]
+    python scripts/voice_tours.py lean-small > MusicConjectures/VoiceLeading/Data/VoiceToursSmallData.lean
 """
 
 from __future__ import annotations
@@ -201,6 +211,109 @@ def lean(n: int, ks: list[int]) -> None:
     print("end VoiceToursData")
 
 
+def grid(length: int, e: int, f: int) -> list[tuple[int, int]]:
+    """A path through every cell of 3 rows (0, 1, 2) by `length` columns, from row e of the first
+    column to row f of the last (e, f in {0, 2}; not length 1 with e = f): two columns down and
+    up at a time, the last one to three columns by hand."""
+    o = 2 - e
+    if length == 0:
+        return []
+    if length == 1:
+        return [(0, e), (0, 1), (0, o)]
+    if length == 2 and e != f:
+        return [(0, e), (1, e), (1, 1), (0, 1), (0, o), (1, o)]
+    if length == 3 and e == f:
+        return [(0, e), (0, 1), (0, o), (1, o), (2, o), (2, 1), (1, 1), (1, e), (2, e)]
+    return [(0, e), (0, 1), (0, o), (1, o), (1, 1), (1, e)] + [
+        (c + 2, r) for c, r in grid(length - 2, e, f)]
+
+
+def lift_cycle(cycle: list[Chord], blown, side, cell, single) -> list[Chord]:
+    """Lift a closed tour run by run: a chord that is not `blown` up gives one chord, a run of
+    blown-up chords a 3-row grid entered and left on the rows `side` says."""
+    start = next(i for i, x in enumerate(cycle) if not blown(x))
+    c = cycle[start:] + cycle[:start]
+    out, i = [], 0
+    while i < len(c):
+        if not blown(c[i]):
+            out.append(single(c[i]))
+            i += 1
+            continue
+        j = i
+        while j < len(c) and blown(c[j]):
+            j += 1
+        run = c[i:j]
+        e, f = side(c[i - 1], c[i]), side(c[j % len(c)], c[j - 1])
+        out += [cell(run[col], row) for col, row in grid(len(run), e, f)]
+        i = j
+    return out
+
+
+def lift(max_n: int) -> None:
+    """Lift closed tours of k and k - 2 notes on n notes to n + 2 notes (top three notes
+    n - 1, n, n + 1 as one window), check the two cycles, count the joining squares."""
+    def moved(a: Chord, b: Chord) -> int:
+        return next(iter(a - b))
+    for n in range(5, max_n + 1):
+        for k in range(3, n):
+            if (n % 2 == 0 and k % 2 == 0) or k - 2 in (2, n - 2) and n >= 7 or k == n - 1:
+                continue
+            ch, ad = graph(n, k)
+            ch2, ad2 = graph(n, k - 2)
+            t1, t2 = closed_tour(ad, 200 * len(ad) ** 2), closed_tour(ad2, 200 * len(ad2) ** 2, 1)
+            if not (t1 and t2) or k in (2, n - 2) and n >= 7:
+                continue
+            top = [n - 1, n, n + 1]
+            low = lift_cycle(  # at most one voice in the window: k notes, the window as n - 1
+                [ch[i] for i in t1], lambda x: n - 1 in x,
+                lambda w, x: 0 if moved(w, x) == n - 2 else 2,
+                lambda x, r: (x - {n - 1}) | {top[r]}, lambda x: x)
+            high = lift_cycle(  # two or three voices in the window: k - 2 notes
+                [ch2[i] for i in t2], lambda y: n - 1 not in y,
+                lambda v, y: 0 if moved(y, v) == n - 2 else 2,
+                lambda y, r: y | [{n, n + 1}, {n - 1, n + 1}, {n - 1, n}][r],
+                lambda y: y | {n, n + 1})
+            big, _ = graph(n + 2, k)
+            index = {c: i for i, c in enumerate(big)}
+            _, adj = graph(n + 2, k)
+            ok = sorted(index[c] for c in low + high) == list(range(len(big))) and all(
+                index[b] in adj[index[a]] for cyc in (low, high)
+                for a, b in zip(cyc, cyc[1:] + cyc[:1]))
+            pos = {c: i for i, c in enumerate(high)}
+            squares = sum(
+                1 for a, b in zip(low, low[1:] + low[:1]) for c in adj[index[a]]
+                if big[c] in pos for d in adj[index[b]] if big[d] in pos
+                and abs(pos[big[c]] - pos[big[d]]) in (1, len(high) - 1))
+            print(f"n={n + 2} k={k}: lifts {'cover, every step a move' if ok else 'FAIL'};"
+                  f" {squares} squares")
+
+
+SMALL = [(5, 2), (6, 3), (7, 3), (8, 3), (9, 3), (9, 4)]
+
+
+def lean_small() -> None:
+    """A Lean module with one closed tour for each (n, k) of `SMALL`."""
+    print("module\n\npublic import Mathlib.Data.ZMod.Defs\npublic import Mathlib.Data.Finset.Insert\n")
+    print("/-!\n# Closed voice-leading tours on small note clocks, as data\n")
+    print("Printed by `python scripts/voice_tours.py lean-small` (a random backbite walk, seed 0,"
+          " each tour\nchecked move by move there first); checked by the kernel in"
+          " `MusicConjectures.VoiceToursSmall`.\n-/\n")
+    print("@[expose] public section\n\nnamespace VoiceToursData\n")
+    for n, k in SMALL:
+        chords, adj = graph(n, k)
+        tour = closed_tour(adj, 200 * len(adj) ** 2)
+        assert tour and is_closed_tour(adj, tour)
+        print(f"/-- A closed tour of the {len(tour)} chords of {k} notes on {n} notes. -/")
+        print(f"def tour{n}x{k} : List (Finset (ZMod {n})) := [")
+        items = ["{" + ", ".join(map(str, sorted(chords[i]))) + "}" for i in tour]
+        per = max(1, 96 // (len(items[0]) + 2))
+        for row in range(0, len(items), per):
+            end = "," if row + per < len(items) else "]"
+            print("  " + ", ".join(items[row:row + per]) + end)
+        print()
+    print("end VoiceToursData")
+
+
 def same_parity_gaps(n: int, k: int, parity: int) -> int:
     """Chords of k notes on n whose k gaps (round the note clock) all have the given parity."""
     return sum(1 for c in itertools.combinations(range(n), k)
@@ -247,6 +360,9 @@ def main() -> None:
     le = sub.add_parser("lean")
     le.add_argument("--n", type=int, default=12)
     le.add_argument("--k", type=int, nargs="+", default=[3])
+    sub.add_parser("lean-small")
+    li = sub.add_parser("lift")
+    li.add_argument("--max-n", type=int, default=11)
     args = parser.parse_args()
     if args.cmd == "table":
         table(args.max_n)
@@ -256,6 +372,10 @@ def main() -> None:
         round_robin_count(args.k, args.max_n)
     elif args.cmd == "lean":
         lean(args.n, args.k)
+    elif args.cmd == "lean-small":
+        lean_small()
+    elif args.cmd == "lift":
+        lift(args.max_n)
     else:
         show()
 
