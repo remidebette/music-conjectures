@@ -28,23 +28,7 @@ namespace Sandpile
 
 section Index
 
-variable {M G : Type*} [AddCommGroup M] [AddCommGroup G]
-
-/-- For `π : M → G` onto, `N G` has the index of `ker π + N M` in `M`. -/
-theorem index_nsmulSubgroup_eq_sup (π : M →+ G) (hπ : Function.Surjective π) (N : ℕ) :
-    (nsmulSubgroup G N).index = (π.ker ⊔ nsmulSubgroup M N).index := by
-  have : (nsmulSubgroup G N).comap π = π.ker ⊔ nsmulSubgroup M N := by
-    ext x
-    simp only [AddSubgroup.mem_comap, mem_nsmulSubgroup_iff, AddSubgroup.mem_sup,
-      AddMonoidHom.mem_ker]
-    constructor
-    · rintro ⟨y, hy⟩
-      obtain ⟨y, rfl⟩ := hπ y
-      exact ⟨x - N • y, by rw [map_sub, map_nsmul, hy, sub_self], N • y, ⟨y, rfl⟩,
-        sub_add_cancel x _⟩
-    · rintro ⟨a, ha, _, ⟨y, rfl⟩, rfl⟩
-      exact ⟨π y, by rw [map_add, ha, zero_add, map_nsmul]⟩
-  rw [← this, AddSubgroup.index_comap_of_surjective _ hπ]
+variable {M : Type*} [AddCommGroup M]
 
 /-- For `Φ : M → M'` onto with kernel `N M`, `K + N M` has in `M` the index of `Φ K` in `M'`. -/
 theorem index_sup_nsmulSubgroup_eq_map {M' : Type*} [AddCommGroup M'] (Φ : M →+ M')
@@ -61,34 +45,14 @@ section Span
 variable {A B : Type*} [CommRing A] [CommRing B]
 
 /-- The image of a span along a map `Φ` with `Φ (c • x) = σ c • Φ x`, `σ` onto, is the span of
-the image. -/
+the image: Mathlib's `Submodule.map_span` for `Φ` as a `σ`-semilinear map. -/
 theorem map_span_toAddSubgroup {M M' : Type*} [AddCommGroup M] [Module A M] [AddCommGroup M']
     [Module B M'] (σ : A →+* B) (hσ : Function.Surjective σ) (Φ : M →+ M')
     (hΦ : ∀ (c : A) (x : M), Φ (c • x) = σ c • Φ x) (s : Set M) :
     (Submodule.span A s).toAddSubgroup.map Φ = (Submodule.span B (Φ '' s)).toAddSubgroup := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Submodule.mem_toAddSubgroup] at hx
-    rw [Submodule.mem_toAddSubgroup]
-    induction hx using Submodule.span_induction with
-    | mem x hx => exact Submodule.subset_span ⟨x, hx, rfl⟩
-    | zero => simp
-    | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
-    | smul c x _ hx => rw [hΦ]; exact Submodule.smul_mem _ _ hx
-  · let S : Submodule B M' :=
-      { carrier := (Submodule.span A s).toAddSubgroup.map Φ
-        add_mem' := add_mem
-        zero_mem' := zero_mem _
-        smul_mem' := by
-          rintro d _ ⟨x, hx, rfl⟩
-          obtain ⟨c, rfl⟩ := hσ d
-          exact ⟨c • x, Submodule.smul_mem _ c hx, hΦ c x⟩ }
-    have : Submodule.span B (Φ '' s) ≤ S := by
-      rw [Submodule.span_le]
-      rintro _ ⟨x, hx, rfl⟩
-      exact ⟨x, Submodule.subset_span hx, rfl⟩
-    intro y hy
-    exact this hy
+  have : RingHomSurjective σ := ⟨hσ⟩
+  exact congrArg Submodule.toAddSubgroup
+    (Submodule.map_span (σ₁₂ := σ) { Φ with map_smul' := hΦ } s)
 
 /-- `φ` on both coordinates of a pair of polynomials. -/
 noncomputable def pairMap (φ : A →+* B) : A[X] × A[X] →+ B[X] × B[X] :=

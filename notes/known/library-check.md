@@ -45,3 +45,15 @@ When the pins move, these are to be compared with ours before anything of ours i
   `KnownResults/Combinatorics/Polymatroid/GreedyVertices.lean` (Mathlib and Tau Ceti only) fits it.
 
 Offering either is the maintainer's decision.
+
+## General group lemmas found nowhere else
+
+General lemmas on finite abelian groups proved in `MusicConjectures/` for the sandpile groups, found neither in Mathlib nor in Tau Ceti nor in PaperLib at our pins.
+
+| Declaration | File | Statement |
+|---|---|---|
+| `AddCommGroup.card_torsionBy_prod` | `MusicConjectures/Chords/SandpileUlm.lean` | The number of elements of `A × B` killed by `n` is the product of those of `A` and `B`; it would sit next to Tau Ceti's `AddSubgroup.torsionByPiEquiv` |
+| `AddCommGroup.card_ulmSubgroup_mul_card_torsionBy` | `MusicConjectures/Chords/SandpileUlm.lean` | For a finite abelian `G`, `#(p^k G ∩ G[p]) · #G[p^k] = #G[p^(k+1)]`: the Ulm counts in general form, for PaperLib's `PrimaryUlm` area |
+| `AddCommGroup.ulmInvariant_eq_of_card_torsionBy_eq` | `MusicConjectures/Chords/SandpileUlm.lean` | Two finite abelian groups with as many elements killed by `p^j`, for every `j`, have the same Ulm–Kaplansky invariants at `p` (PaperLib's `PrimaryUlm` area) |
+
+Offering any of them is the maintainer's decision.

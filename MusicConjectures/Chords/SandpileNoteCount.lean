@@ -36,15 +36,10 @@ variable {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 
 theorem index_nsmulSubgroup_congr (e : G ≃+ H) (N : ℕ) :
     (nsmulSubgroup G N).index = (nsmulSubgroup H N).index := by
-  have : nsmulSubgroup G N = (nsmulSubgroup H N).comap e.toAddMonoidHom := by
-    ext x
-    simp only [AddSubgroup.mem_comap, mem_nsmulSubgroup_iff, AddEquiv.coe_toAddMonoidHom]
-    constructor
-    · rintro ⟨y, rfl⟩
-      exact ⟨e y, (map_nsmul e N y).symm⟩
-    · rintro ⟨y, hy⟩
-      exact ⟨e.symm y, by rw [← e.symm_apply_apply x, ← hy, map_nsmul]⟩
-  rw [this, AddSubgroup.index_comap_of_surjective _ e.surjective]
+  rw [← AddSubgroup.index_map_equiv _ e]
+  congr 1
+  ext y
+  simp [mem_nsmulSubgroup_iff, e.surjective.exists]
 
 theorem index_nsmulSubgroup_prod (N : ℕ) :
     (nsmulSubgroup (G × H) N).index = (nsmulSubgroup G N).index * (nsmulSubgroup H N).index := by
@@ -66,6 +61,23 @@ theorem index_nsmulSubgroup_of_finite [Finite G] (N : ℕ) :
   have h2 := (nsmulSubgroup G N).card_mul_index
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h2.trans h1.symm)
 
+/-- For `π : M → G` onto, `N G` has the index of `ker π + N M` in `M`. -/
+theorem index_nsmulSubgroup_eq_sup {M : Type*} [AddCommGroup M] (π : M →+ G)
+    (hπ : Function.Surjective π) (N : ℕ) :
+    (nsmulSubgroup G N).index = (π.ker ⊔ nsmulSubgroup M N).index := by
+  have : (nsmulSubgroup G N).comap π = π.ker ⊔ nsmulSubgroup M N := by
+    ext x
+    simp only [AddSubgroup.mem_comap, mem_nsmulSubgroup_iff, AddSubgroup.mem_sup,
+      AddMonoidHom.mem_ker]
+    constructor
+    · rintro ⟨y, hy⟩
+      obtain ⟨y, rfl⟩ := hπ y
+      exact ⟨x - N • y, by rw [map_sub, map_nsmul, hy, sub_self], N • y, ⟨y, rfl⟩,
+        sub_add_cancel x _⟩
+    · rintro ⟨a, ha, _, ⟨y, rfl⟩, rfl⟩
+      exact ⟨π y, by rw [map_add, ha, zero_add, map_nsmul]⟩
+  rw [← this, AddSubgroup.index_comap_of_surjective _ hπ]
+
 end Index
 
 /-! ### Rings: `N (R/I)` and reduction modulo `N` -/
@@ -74,25 +86,18 @@ section Ring
 
 variable {R : Type*} [CommRing R]
 
+/-- `N R` is the ideal `(N)`. -/
+theorem nsmulSubgroup_eq_span (N : ℕ) :
+    nsmulSubgroup R N = (Ideal.span {(N : R)}).toAddSubgroup := by
+  ext x
+  rw [mem_nsmulSubgroup_iff, Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton']
+  simp only [nsmul_eq_mul, mul_comm]
+
 /-- For `π : R → G` onto with kernel `I`, `N G` has the index of `I + (N)` in `R`. -/
 theorem index_nsmulSubgroup_of_surjective {G : Type*} [AddCommGroup G] (π : R →+ G)
     (hπ : Function.Surjective π) (I : Ideal R) (hI : π.ker = I.toAddSubgroup) (N : ℕ) :
     (nsmulSubgroup G N).index = (I ⊔ Ideal.span {(N : R)}).toAddSubgroup.index := by
-  have : (nsmulSubgroup G N).comap π = (I ⊔ Ideal.span {(N : R)}).toAddSubgroup := by
-    ext x
-    have hmem (z : R) : π z = 0 ↔ z ∈ I := by
-      rw [← AddMonoidHom.mem_ker, hI, Submodule.mem_toAddSubgroup]
-    simp only [AddSubgroup.mem_comap, mem_nsmulSubgroup_iff, Submodule.mem_toAddSubgroup,
-      Submodule.mem_sup, Ideal.mem_span_singleton']
-    constructor
-    · rintro ⟨y, hy⟩
-      obtain ⟨y, rfl⟩ := hπ y
-      refine ⟨x - N • y, (hmem _).mp (by rw [map_sub, map_nsmul, hy, sub_self]), N • y,
-        ⟨y, by rw [nsmul_eq_mul, mul_comm]⟩, sub_add_cancel x _⟩
-    · rintro ⟨a, ha, _, ⟨r, rfl⟩, hx⟩
-      refine ⟨π r, ?_⟩
-      rw [← hx, ← map_nsmul, nsmul_eq_mul, map_add, (hmem a).mpr ha, zero_add, mul_comm]
-  rw [← this, AddSubgroup.index_comap_of_surjective _ hπ]
+  rw [index_nsmulSubgroup_eq_sup π hπ, hI, nsmulSubgroup_eq_span, Submodule.sup_toAddSubgroup]
 
 theorem index_toAddSubgroup_ker {S : Type*} [Ring S] (f : R →+* S)
     (hf : Function.Surjective f) : (RingHom.ker f).toAddSubgroup.index = Nat.card S := by
@@ -115,13 +120,6 @@ theorem index_sup_span_natCast {A B : Type*} [CommRing A] [CommRing B] (φ : A �
       Set.image_singleton, map_natCast]
   rw [← hker]
   exact index_toAddSubgroup_ker _ (Ideal.Quotient.mk_surjective.comp hm)
-
-/-- `N R` is the ideal `(N)`. -/
-theorem nsmulSubgroup_eq_span (N : ℕ) :
-    nsmulSubgroup R N = (Ideal.span {(N : R)}).toAddSubgroup := by
-  ext x
-  rw [mem_nsmulSubgroup_iff, Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton']
-  simp only [nsmul_eq_mul, mul_comm]
 
 theorem index_nsmulSubgroup_of_ker (N : ℕ) [NeZero N] (φ : R →+* ZMod N)
     (hφ : RingHom.ker φ = Ideal.span {(N : R)}) : (nsmulSubgroup R N).index = N := by

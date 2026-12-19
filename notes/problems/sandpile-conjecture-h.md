@@ -194,7 +194,8 @@ Weierstrass factor `Q` is needed. Files in `MusicConjectures/Chords/`:
   reduction itself, `counts_mul_of_counts`: on `N n'` notes, `3 ∤ n'`, the two groups differ at 3
   as on `N` notes. `exists_injective_index_three` turns "one box moved" into the embedding.
 * `SandpileGeneral.lean`: a subgroup of index `p` of a finite abelian group moves one box
-  (`exists_box_of_injective`, by comparing `G[p^j]` with `G[p^j] ∩ H`); the cases of order one
+  (`AddCommGroup.exists_box_of_injective`, by comparing `G[p^j]` with `G[p^j] ∩ H`, now in
+  `KnownResults/GroupTheory/FiniteAbelian/IndexPrimeOneBox.lean`); the cases of order one
   and `3 ∤ n` through §2 on `3^a` notes (`X_sub_one_mem_span_three_pow`); a translation of the
   shape (`tripled_add`); and `oneFactorTripled`.
 
