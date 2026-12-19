@@ -1,8 +1,8 @@
 module
 
+public import KnownResults.GroupTheory.SpecificGroups.CyclicMulAut
 public import PaperLib.Algebra.SchurRing.Abelian
 public import PaperLib.Algebra.SchurRing.Traditional
-public import Mathlib.Data.ZMod.Units
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
@@ -28,33 +28,13 @@ is Corollary 3.5 there, pp. 10–11. The Lean rests on PaperLib's Schur rings an
 theorem, `Algebra.SchurRing.isASet_zpow_image_of_coprime`
 (`PaperLib/Algebra/SchurRing/Abelian.lean`, release v4.36.0; PaperLib is AI-written and
 agent-reviewed).
+
+The group fact that an automorphism sends any element to any other of the same order
+(`IsCyclic.exists_mulAut_apply_eq`) is in
+`KnownResults/GroupTheory/SpecificGroups/CyclicMulAut.lean`.
 -/
 
 @[expose] public section
-
-/-- In a finite cyclic group an automorphism sends any element to any other of the same order. -/
-theorem IsCyclic.exists_mulAut_apply_eq {G : Type*} [CommGroup G] [Finite G] [IsCyclic G] {x y : G}
-    (h : orderOf x = orderOf y) : ∃ σ : MulAut G, σ x = y := by
-  have hy : y ∈ Subgroup.zpowers x := by
-    have hle : Subgroup.zpowers y ≤ Subgroup.zpowers x := by
-      rw [IsCyclic.subgroup_le_iff_card_dvd, Nat.card_zpowers, Nat.card_zpowers, h]
-    exact hle (Subgroup.mem_zpowers y)
-  obtain ⟨k, rfl⟩ := Submonoid.mem_powers_iff _ _ |>.mp (mem_powers_iff_mem_zpowers.mpr hy)
-  have hpos := orderOf_pos x
-  have hk : (orderOf x).Coprime k := by
-    rw [(isOfFinOrder_of_finite x).orderOf_pow] at h
-    rcases Nat.div_eq_self.mp h.symm with h | h
-    · omega
-    · exact h
-  have : NeZero (Nat.card G) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, hu⟩ := ZMod.unitsMap_surjective (orderOf_dvd_natCard x) (ZMod.unitOfCoprime k hk.symm)
-  have hu' : ((u : ZMod (Nat.card G)).val : ZMod (orderOf x)) = k := by
-    have := congrArg Units.val hu
-    rw [ZMod.unitsMap_val, ZMod.coe_unitOfCoprime] at this
-    rw [← this, ZMod.natCast_val]
-  refine ⟨MulEquiv.ofBijective (powMonoidHom (u : ZMod (Nat.card G)).val)
-    (powCoprime (ZMod.val_coe_unit_coprime u).symm).bijective, ?_⟩
-  exact pow_eq_pow_iff_modEq.mpr ((ZMod.natCast_eq_natCast_iff _ _ _).mp hu')
 
 namespace Algebra.SchurRing
 

@@ -1,5 +1,6 @@
 module
 
+public import KnownResults.GroupTheory.SpecificGroups.CyclicMulAut
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicFree
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import PaperLib.Algebra.SchurRing.Stabilizer
@@ -20,6 +21,11 @@ quotients of their elements in `H`, then in `P`, would give `H` and `P` the same
 **Source.** K. H. Leung and S. H. Man, "On Schur rings over cyclic groups", Israel J. Math. 106
 (1998) 251–267, Proposition 3.3 and Theorem 3.5, pp. 260–262. The Lean rests on PaperLib's Schur
 rings (`PaperLib/Algebra/SchurRing/`, release v4.36.0; PaperLib is AI-written and agent-reviewed).
+
+The automorphisms used (`IsCyclic.exists_mulAut_fix`, `IsCyclic.exists_mulAut_pow`),
+`IsCyclic.mem_of_orderOf_dvd_card`, `IsCyclic.coprime_card_of_inf_eq_bot` and the counting lemma
+`IsCyclic.not_dvd_card_filter_pow_eq` are in
+`KnownResults/GroupTheory/SpecificGroups/CyclicMulAut.lean`.
 -/
 
 @[expose] public section
@@ -49,70 +55,6 @@ theorem IsTrivialOn.inf_eq_bot_or_le {A : SchurRing F G} {H K : Subgroup G} (hH 
 
 variable [Finite G] [IsCyclic G]
 
-/-- In a finite cyclic group, an element whose order divides that of a subgroup is in it. -/
-theorem mem_of_orderOf_dvd_card {H : Subgroup G} {z : G} (h : orderOf z ∣ Nat.card H) : z ∈ H := by
-  rw [← Subgroup.zpowers_le, IsCyclic.subgroup_le_iff_card_dvd, Nat.card_zpowers]
-  exact h
-
-/-- In a finite cyclic group, two subgroups that meet in `1` have coprime orders. -/
-theorem coprime_card_of_inf_eq_bot {H K : Subgroup G} (h : K ⊓ H = ⊥) :
-    (Nat.card K).Coprime (Nat.card H) := by
-  refine Nat.Coprime.symm (Nat.coprime_of_dvd fun q hq hqH hqK => ?_)
-  have := Fact.mk hq
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' q (hqH.trans (Subgroup.card_subgroup_dvd_card H))
-  have h1 : z ∈ K ⊓ H :=
-    ⟨mem_of_orderOf_dvd_card (hz ▸ hqK), mem_of_orderOf_dvd_card (hz ▸ hqH)⟩
-  rw [h, Subgroup.mem_bot] at h1
-  rw [h1, orderOf_one] at hz
-  exact hq.one_lt.ne hz
-
-/-- If a finite set has `u` but not `z * u`, with `z ^ p = 1`, the number of its elements with the
-same `p`-th power as `u` is not a multiple of `p`. -/
-theorem not_dvd_card_pow_eq [DecidableEq G] {p : ℕ} (hp : p.Prime) {S : Finset G} {u z : G}
-    (hu : u ∈ S) (hz : z ^ p = 1) (hzu : z * u ∉ S) : ¬ p ∣ #{v ∈ S | v ^ p = u ^ p} := by
-  have := Fintype.ofFinite G
-  have hle : #{v : G | v ^ p = u ^ p} ≤ p := by
-    refine le_trans (card_le_card_of_injOn (fun v => v / u) (fun v hv => ?_)
-      fun v _ w _ h => div_left_injective h) (IsCyclic.card_pow_eq_one_le (α := G) hp.pos)
-    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hv ⊢
-    rw [div_pow, hv, div_self']
-  have hlt : #{v ∈ S | v ^ p = u ^ p} < #{v : G | v ^ p = u ^ p} := by
-    refine card_lt_card ((ssubset_iff_of_subset (filter_subset_filter _ (subset_univ _))).mpr
-      ⟨z * u, by simp [mul_pow, hz], fun h => hzu (mem_filter.mp h).1⟩)
-  exact Nat.not_dvd_of_pos_of_lt (card_pos.mpr ⟨u, mem_filter.mpr ⟨hu, rfl⟩⟩) (hlt.trans_le hle)
-
-/-- Two elements with orders dividing coprime numbers: an automorphism fixes the first and moves the
-second to any element of the same order. -/
-theorem exists_mulAut_fix {K : Subgroup G} {z z' : G} (h : (Nat.card K).Coprime (orderOf z))
-    (hz : orderOf z = orderOf z') : ∃ σ : MulAut G, (∀ k ∈ K, σ k = k) ∧ σ z = z' := by
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq K).mp inferInstance
-  have hgo : orderOf g = Nat.card K := by rw [← Nat.card_zpowers, hg]
-  have hc : (orderOf g).Coprime (orderOf z) := hgo ▸ h
-  obtain ⟨σ, hσ⟩ := IsCyclic.exists_mulAut_apply_eq (x := g * z) (y := g * z') (by
-    rw [(Commute.all g z).orderOf_mul_eq_mul_orderOf_of_coprime hc,
-      (Commute.all g z').orderOf_mul_eq_mul_orderOf_of_coprime (hz ▸ hc), hz])
-  have hzz : z' ∈ Subgroup.zpowers z := by rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, hz]
-  have h1 : σ g = g := eq_of_mul_eq_mul_of_coprime hc (IsCyclic.mulAut_mem_zpowers σ g)
-    (Subgroup.mem_zpowers g) (IsCyclic.mulAut_mem_zpowers σ z) hzz (by rw [← map_mul, hσ])
-  refine ⟨σ, fun k hk => ?_, ?_⟩
-  · rw [← hg] at hk
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
-    rw [map_zpow, h1]
-  · rw [map_mul, h1] at hσ
-    exact mul_left_cancel hσ
-
-/-- An automorphism that is the `p`-th power on a subgroup of order prime to `p`. -/
-theorem exists_mulAut_pow {K : Subgroup G} {p : ℕ} (h : (Nat.card K).Coprime p) :
-    ∃ σ : MulAut G, ∀ k ∈ K, σ k = k ^ p := by
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq K).mp inferInstance
-  have hgo : orderOf g = Nat.card K := by rw [← Nat.card_zpowers, hg]
-  obtain ⟨σ, hσ⟩ := IsCyclic.exists_mulAut_apply_eq (x := g) (y := g ^ p)
-    (Nat.Coprime.orderOf_pow (hgo ▸ h)).symm
-  refine ⟨σ, fun k hk => ?_⟩
-  rw [← hg] at hk
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
-  rw [map_zpow, hσ, ← zpow_natCast, ← zpow_natCast, zpow_comm]
-
 variable [CharZero F]
 
 /-- **A subgroup `K` next to a trivial subgroup `H` of composite order**: if `K` and `H` meet in
@@ -124,7 +66,7 @@ theorem IsTrivialOn.mul_mem_basicSet {A : SchurRing F G} {H K : Subgroup G}
     (hh1 : h ≠ 1) (hh' : h' ∈ H) (hh1' : h' ≠ 1) : k' * h' ∈ A.basicSet (k * h) := by
   classical
   have := Fintype.ofFinite G
-  have hcop := coprime_card_of_inf_eq_bot hKH
+  have hcop := IsCyclic.coprime_card_of_inf_eq_bot hKH
   have hone : ∀ g ∈ K, g ∈ H → g = 1 := fun g h1 h2 => by
     have h3 : g ∈ K ⊓ H := ⟨h1, h2⟩
     rwa [hKH, Subgroup.mem_bot] at h3
@@ -153,7 +95,7 @@ theorem IsTrivialOn.mul_mem_basicSet {A : SchurRing F G} {H K : Subgroup G}
   obtain ⟨p, hp, hpH⟩ := Nat.exists_prime_and_dvd hcard1
   have := Fact.mk hp
   have hpmem : ∀ z : G, z ^ p = 1 → z ∈ H := fun z hz =>
-    mem_of_orderOf_dvd_card ((orderOf_dvd_of_pow_eq_one hz).trans hpH)
+    IsCyclic.mem_of_orderOf_dvd_card ((orderOf_dvd_of_pow_eq_one hz).trans hpH)
   have hpK : (Nat.card K).Coprime p := hcop.coprime_dvd_right hpH
   obtain ⟨z₀, hz₀⟩ := exists_prime_orderOf_dvd_card' p
     (hpH.trans (Subgroup.card_subgroup_dvd_card H))
@@ -164,7 +106,7 @@ theorem IsTrivialOn.mul_mem_basicSet {A : SchurRing F G} {H K : Subgroup G}
       z * (a * b) ∉ A.basicSet w →
       b ^ p = 1 ∧ ¬ p ∣ #{v ∈ A.basicSet w | v ^ p = a ^ p} := by
     intro w hw a ha b hb hab z hz hzab
-    have h1 := not_dvd_card_pow_eq hp hab hz hzab
+    have h1 := IsCyclic.not_dvd_card_filter_pow_eq hp hab hz hzab
     let E : Set G := {g | ¬ p ∣ #{v ∈ A.basicSet w | v ^ p = g}}
     have hEset : A.IsASet E := A.isASet_card_pow_ne_zero hp (A.isASet_basicSet w)
     have hEle : ∀ g ∈ Subgroup.closure E, ∃ c ∈ K, ∃ d ∈ H, c ^ p * d ^ p = g := by
@@ -224,7 +166,7 @@ theorem IsTrivialOn.mul_mem_basicSet {A : SchurRing F G} {H K : Subgroup G}
       exact hCK c (hC w hw h3) (hkK c hc)
     obtain ⟨c, hc, d, hd, -, rfl⟩ := hC w hw hu
     obtain ⟨-, h1⟩ := hE w hw c hc d hd hu z hz hzu
-    obtain ⟨σ, hσ⟩ := exists_mulAut_pow hpK
+    obtain ⟨σ, hσ⟩ := IsCyclic.exists_mulAut_pow hpK
     have h2 : a ^ p ∈ A.basicSet (c ^ p) := by
       rw [← hσ a (hkK a ha), ← hσ c (hkK c hc), A.mulAut_mem_basicSet_iff,
         A.basicSet_eq_of_mem (A.basicSet_mem k) hc]
@@ -300,7 +242,7 @@ theorem IsTrivialOn.mul_mem_basicSet {A : SchurRing F G} {H K : Subgroup G}
       obtain ⟨z, hz, hz1, hzw⟩ := hmeet w hw a ha
       obtain ⟨z', hz', hz1', hzw'⟩ := hmeet w' hw' a ha
       have ho := orderOf_eq_prime hz hz1
-      obtain ⟨σ, hσ, hσz⟩ := exists_mulAut_fix (K := K) (z := z) (z' := z') (ho ▸ hpK)
+      obtain ⟨σ, hσ, hσz⟩ := IsCyclic.exists_mulAut_fix (K := K) (z := z) (z' := z') (ho ▸ hpK)
         (ho.trans (orderOf_eq_prime hz' hz1').symm)
       refine card_le_card_of_injOn σ (fun b hb => ?_) σ.injective.injOn
       obtain ⟨hb, hbw⟩ := mem_filter.mp (mem_coe.mp hb)

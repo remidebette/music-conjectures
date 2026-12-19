@@ -4,32 +4,29 @@ public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
-# A subgroup of prime index `p` moves one box of the Young diagram
+# A subgroup of prime index moves one box
 
-The **type** of a finite abelian `p`-group is the partition `λ = (λ₁ ≥ λ₂ ≥ ...)` with
-`G ≅ ⊕ Z/p^λᵢ`, drawn as a Young diagram (row `i` has `λᵢ` boxes); `|λ| = Σ λᵢ`, and `p^|λ|` is
-the order of the group. The number of elements killed by `p^j` is `p^(Σ min(λᵢ, j))`, so these
-counts, for all `j`, determine `λ`.
+Let `G` be a finite abelian group and `H` a subgroup of index `p`, `p` prime (here: an injective
+`f : H →+ G` whose image has index `p`). The type of the `p`-part of `G` (the partition given by
+the orders `p^λᵢ` of its cyclic summands, drawn as a Young diagram) is that of `H` with one box
+added to some row. In counts: there is a `b` such that, for every `j`, the number of elements of
+`G` killed by `p^j`, times `p^min(b, j)`, equals the same number for `H` times `p^min(b + 1, j)`.
+The row that grows has length `b` in `H` and `b + 1` in `G`.
 
-`AddCommGroup.exists_box_of_injective`: if `H` embeds in a finite abelian group `G` with a
-quotient of prime order `p`, there is a `b` such that, for every `j`,
-`|G[p^j]| · p^min(b, j) = |H[p^j]| · p^min(b + 1, j)` (`G[n]` the elements killed by `n`): the
-diagram of the `p`-part of `G` is that of `H` with one box added to a row of length `b`.
+* `AddCommGroup.exists_card_torsionBy_mul_eq_of_index_eq_prime`.
 
-## Source
+**Source.** I. G. Macdonald, *Symmetric Functions and Hall Polynomials*, 2nd ed., Oxford
+University Press, 1995, Ch. II, (3.1) p. 186: a subgroup of type `ν` and cotype `μ` (the type of
+the quotient, §1 p. 181) of a finite abelian `p`-group of type `λ` has `μ ⊂ λ` and `ν ⊂ λ`; with a
+quotient of order `p` the cotype is one box, and the orders (1.4) p. 181 give `|ν| = |λ| − 1`.
 
-I. G. Macdonald, *Symmetric Functions and Hall Polynomials*, 2nd ed., Oxford University Press
-(1995), chapter II, (3.1), p. 186: a subgroup of type `ν` and cotype `μ` (the type of the
-quotient) in a group of type `λ` has `ν ⊂ λ`; and p. 181, just after (1.4): `|λ|` is the length
-of the module, so `p^|λ|` is the order here. Finite abelian `p`-groups are Macdonald's case
-`o = ℤ_p`. The lemma follows from these: index `p` means cotype `(1)`, so `|ν| = |λ| − 1` with
-`ν ⊂ λ`, and the skew diagram `λ/ν` is one box. The Lean statement is for any finite abelian `G`
-(only its `p`-part matters) and says the one box through the counts `|G[p^j]|`.
-
-The proof here does not go through Hall polynomials: it compares `G[p^j]` with `G[p^j] ∩ H`,
-whose index is `1` or `p`, and takes `b + 1` to be the first `j` at which it is `p`.
+**How the Lean differs.** The statement is in counts of `p^j`-torsion rather than in partitions
+(the counts determine the type), `G` need not be a `p`-group, and the proof is direct: `G[p^j]` meets
+the subgroup in a subgroup of index 1 or `p`, and the index jumps from 1 to `p` at the first `j`
+where an element of `G[p^j]` leaves it.
 -/
 
 @[expose] public section
@@ -39,9 +36,8 @@ namespace AddCommGroup
 /-- **A subgroup of index `p` moves one box**: if `H` embeds in the finite abelian group `G`
 with a quotient of prime order `p`, there is a `b` such that for every `j`, `G` has as many
 elements killed by `p^j`, times `p^min(b, j)`, as `H` times `p^min(b + 1, j)`: the Young
-diagram of the `p`-part of `G` is that of `H` with one box added to a row of length `b`
-(Macdonald, *Symmetric Functions and Hall Polynomials*, 2nd ed., 1995, II (3.1) p. 186). -/
-theorem exists_box_of_injective {G H : Type*} [AddCommGroup G] [AddCommGroup H] [Finite G]
+diagram of the `p`-part of `G` is that of `H` with one box added to a row of length `b`. -/
+theorem exists_card_torsionBy_mul_eq_of_index_eq_prime {G H : Type*} [AddCommGroup G] [AddCommGroup H] [Finite G]
     {p : ℕ} (hp : p.Prime) (f : H →+ G) (hf : Function.Injective f)
     (hidx : Nat.card (G ⧸ f.range) = p) :
     ∃ b, ∀ j, Nat.card (AddSubgroup.torsionBy G ((p ^ j : ℕ) : ℤ)) * p ^ min b j =

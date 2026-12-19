@@ -40,4 +40,4 @@ interval of length at least 1/3 on which some point lands in [1/3, 2/3] modulo 1
 
 ## Not verified
 
-- d = 1 … 4 is the site's header. The open pull request was not read.
+- d = 1 … 4 is the site's header.

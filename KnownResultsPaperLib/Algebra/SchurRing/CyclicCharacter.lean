@@ -1,5 +1,6 @@
 module
 
+public import KnownResults.GroupTheory.SpecificGroups.CyclicMulAut
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicFree
 public import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -25,28 +26,16 @@ A product of two character sums is a combination of those of the products of ele
 (1996) 273–285, Proposition 2.10, pp. 278–279, and its use in the proofs of Lemmas 3.3 and 3.5,
 pp. 281–283. The Lean rests on PaperLib's Schur rings (`PaperLib/Algebra/SchurRing/`, release
 v4.36.0; PaperLib is AI-written and agent-reviewed).
+
+The injective homomorphism `χ` exists by `IsCyclic.exists_injective_complex`; the powers of `x` by
+units modulo its order come from `IsCyclic.exists_unit_of_orderOf_eq`,
+`IsCyclic.exists_mulAut_apply_eq_pow`, `pow_zmod_val_mul` and `pow_zmod_val_one`. All are in
+`KnownResults/GroupTheory/SpecificGroups/CyclicMulAut.lean`.
 -/
 
 @[expose] public section
 
 open Finset
-
-/-- A finite cyclic group has an injective homomorphism to the complex numbers. -/
-theorem IsCyclic.exists_injective_complex (G : Type*) [CommGroup G] [Finite G] [IsCyclic G] :
-    ∃ χ : G →* ℂ, Function.Injective χ := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := G)
-  have hn : Nat.card G ≠ 0 := Nat.card_pos.ne'
-  have hζ := Complex.isPrimitiveRoot_exp (Nat.card G) hn
-  have ho : orderOf g = Nat.card G := orderOf_eq_card_of_forall_mem_zpowers hg
-  obtain ⟨u, hu⟩ := hζ.isUnit hn
-  have huo : orderOf u = Nat.card G := by rw [← orderOf_units, hu, ← hζ.eq_orderOf]
-  let φ : G →* ℂˣ := monoidHomOfForallMemZpowers hg (g' := u) (by rw [huo, ho])
-  have hφ : φ g = u := monoidHomOfForallMemZpowers_apply_gen hg _
-  refine ⟨(Units.coeHom ℂ).comp φ, Units.val_injective.comp ?_⟩
-  refine (injective_iff_map_eq_one φ).mpr fun x hx => ?_
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg x)
-  rw [map_zpow, hφ, ← orderOf_dvd_iff_zpow_eq_one, huo, ← ho] at hx
-  exact orderOf_dvd_iff_zpow_eq_one.mp hx
 
 namespace Algebra.SchurRing
 
@@ -181,57 +170,26 @@ theorem IsPeriodicAt.charSum_eq_zero {A : SchurRing F G} (hA : A.IsDense) {χ : 
   have h3 : (χ z - 1) * A.charSum χ x = 0 := by rw [sub_mul, ← h2, one_mul, sub_self]
   exact (mul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr hz1)
 
-omit [Finite G] [IsCyclic G] in
-theorem pow_val_mul (x : G) (u v : (ZMod (orderOf x))ˣ) :
-    x ^ ((u * v : (ZMod (orderOf x))ˣ) : ZMod (orderOf x)).val =
-      (x ^ (u : ZMod (orderOf x)).val) ^ (v : ZMod (orderOf x)).val := by
-  rw [Units.val_mul, ZMod.val_mul, pow_mod_orderOf, pow_mul]
-
-omit [Finite G] [IsCyclic G] in
-theorem pow_val_one (x : G) :
-    x ^ ((1 : (ZMod (orderOf x))ˣ) : ZMod (orderOf x)).val = x := by
-  rw [Units.val_one, ← pow_mod_orderOf, ZMod.val_one_eq_one_mod, Nat.mod_mod, pow_mod_orderOf,
-    pow_one]
-
-/-- A unit modulo the order of `x` acts on `x` as an automorphism. -/
-theorem exists_mulAut_apply_eq_pow (x : G) (u : (ZMod (orderOf x))ˣ) :
-    ∃ σ : MulAut G, σ x = x ^ (u : ZMod (orderOf x)).val := by
-  refine IsCyclic.exists_mulAut_apply_eq ?_
-  rw [(isOfFinOrder_of_finite x).orderOf_pow, (ZMod.val_coe_unit_coprime u).symm.gcd_eq_one,
-    Nat.div_one]
-
-/-- An element of the same order as `x` is a power of `x` by a unit. -/
-theorem exists_unit_of_orderOf_eq {x y : G} (h : orderOf y = orderOf x) :
-    ∃ u : (ZMod (orderOf x))ˣ, y = x ^ (u : ZMod (orderOf x)).val := by
-  have hy : y ∈ Subgroup.zpowers x := IsCyclic.mem_zpowers_iff_orderOf_dvd.mpr h.dvd
-  obtain ⟨j, rfl⟩ := Submonoid.mem_powers_iff _ _ |>.mp (mem_powers_iff_mem_zpowers.mpr hy)
-  have hcop : j.Coprime (orderOf x) := by
-    rw [(isOfFinOrder_of_finite x).orderOf_pow] at h
-    rcases Nat.div_eq_self.mp h with h | h
-    · exact absurd h (orderOf_pos x).ne'
-    · exact Nat.coprime_comm.mp h
-  refine ⟨ZMod.unitOfCoprime j hcop, ?_⟩
-  rw [ZMod.coe_unitOfCoprime, ZMod.val_natCast, pow_mod_orderOf]
-
 /-- The units `u` modulo the order of `x` such that `x ^ u` is in the basic set of `x`. -/
 def unitStabilizer (A : SchurRing F G) (x : G) : Subgroup (ZMod (orderOf x))ˣ where
   carrier := {u | x ^ (u : ZMod (orderOf x)).val ∈ A.basicSet x}
   one_mem' := by
-    rw [Set.mem_ofPred_eq, pow_val_one]
+    rw [Set.mem_ofPred_eq, Units.val_one, pow_zmod_val_one]
     exact A.mem_basicSet_self x
   mul_mem' {u v} hu hv := by
     rw [Set.mem_ofPred_eq] at hu hv ⊢
-    obtain ⟨σ, hσ⟩ := exists_mulAut_apply_eq_pow x u
+    obtain ⟨σ, hσ⟩ := IsCyclic.exists_mulAut_apply_eq_pow x u
     have e : A.basicSet (σ x) = A.basicSet x :=
       A.basicSet_eq_of_mem (A.basicSet_mem x) (hσ ▸ hu)
-    rw [pow_val_mul, ← hσ, ← map_pow, ← e]
+    rw [Units.val_mul, pow_zmod_val_mul, ← hσ, ← map_pow, ← e]
     exact (A.mulAut_mem_basicSet_iff σ).mpr hv
   inv_mem' {u} hu := by
     rw [Set.mem_ofPred_eq] at hu ⊢
-    obtain ⟨σ, hσ⟩ := exists_mulAut_apply_eq_pow x u
+    obtain ⟨σ, hσ⟩ := IsCyclic.exists_mulAut_apply_eq_pow x u
     have e : A.basicSet (σ x) = A.basicSet x :=
       A.basicSet_eq_of_mem (A.basicSet_mem x) (hσ ▸ hu)
-    rw [← A.mulAut_mem_basicSet_iff σ, e, map_pow, hσ, ← pow_val_mul, mul_inv_cancel, pow_val_one]
+    rw [← A.mulAut_mem_basicSet_iff σ, e, map_pow, hσ, ← pow_zmod_val_mul, ← Units.val_mul,
+      mul_inv_cancel, Units.val_one, pow_zmod_val_one]
     exact A.mem_basicSet_self x
 
 theorem mem_unitStabilizer {A : SchurRing F G} {x : G} {u : (ZMod (orderOf x))ˣ} :
@@ -261,7 +219,7 @@ theorem IsFreeAt.unitStabilizer {A : SchurRing F G} {x : G}
   · intro h
     have h1 : x ^ (u : ZMod (orderOf x)).val =
         x ^ ((1 : (ZMod (orderOf x))ˣ) : ZMod (orderOf x)).val := by
-      rw [pow_val_one, ← mul_inv_eq_one, h]
+      rw [Units.val_one, pow_zmod_val_one, ← mul_inv_eq_one, h]
     exact hne (Units.ext (ZMod.val_injective _
       (pow_injOn_Iio_orderOf (ZMod.val_lt _) (ZMod.val_lt _) h1)))
   · rw [inv_mul_cancel_right]
@@ -272,7 +230,7 @@ theorem charSum_pow_unit {A : SchurRing F G} (hA : A.IsDense) (χ : G →* ℂ) 
     [NeZero (orderOf x)] (w : (ZMod (orderOf x))ˣ) :
     A.charSum χ (x ^ (w : ZMod (orderOf x)).val) = ZMod.orbitSum (χ x) (A.unitStabilizer x) w := by
   classical
-  obtain ⟨σ, hσ⟩ := exists_mulAut_apply_eq_pow x w
+  obtain ⟨σ, hσ⟩ := IsCyclic.exists_mulAut_apply_eq_pow x w
   rw [← hσ, charSum_mulAut, charSum, ZMod.orbitSum]
   symm
   refine sum_bij (fun u _ => x ^ (u : ZMod (orderOf x)).val)
@@ -281,35 +239,32 @@ theorem charSum_pow_unit {A : SchurRing F G} (hA : A.IsDense) (χ : G →* ℂ) 
     exact Units.ext (ZMod.val_injective _
       (pow_injOn_Iio_orderOf (ZMod.val_lt _) (ZMod.val_lt _) h))
   · intro y hy
-    obtain ⟨u, rfl⟩ := exists_unit_of_orderOf_eq (A.orderOf_eq_of_mem_basicSet hA hy)
+    obtain ⟨u, rfl⟩ := IsCyclic.exists_unit_of_orderOf_eq (A.orderOf_eq_of_mem_basicSet hA hy)
     exact ⟨u, mem_filter.mpr ⟨mem_univ _, hy⟩, rfl⟩
   · intro u _
     change _ = χ (σ (x ^ (u : ZMod (orderOf x)).val))
-    rw [map_pow, hσ, ← pow_val_mul, map_pow]
-
-omit [Finite G] [IsCyclic G] in
-theorem isPrimitiveRoot_map {χ : G →* ℂ} (hχ : Function.Injective χ) (x : G) :
-    IsPrimitiveRoot (χ x) (orderOf x) :=
-  (IsPrimitiveRoot.orderOf x).map_of_injective hχ
+    rw [map_pow, hσ, ← pow_zmod_val_mul, ← Units.val_mul, map_pow]
 
 /-- **The character sum of a free basic set is not zero.** -/
 theorem IsFreeAt.charSum_ne_zero {A : SchurRing F G} (hA : A.IsDense) {χ : G →* ℂ}
     (hχ : Function.Injective χ) {x : G} (hfree : A.IsFreeAt x) : A.charSum χ x ≠ 0 := by
   have : NeZero (orderOf x) := ⟨(orderOf_pos x).ne'⟩
   have h := charSum_pow_unit hA χ (1 : (ZMod (orderOf x))ˣ)
-  rw [pow_val_one] at h
+  rw [Units.val_one, pow_zmod_val_one] at h
   rw [h]
-  exact ZMod.orbitSum_ne_zero (isPrimitiveRoot_map hχ x) (hfree.unitStabilizer) 1
+  exact ZMod.orbitSum_ne_zero ((IsPrimitiveRoot.orderOf x).map_of_injective hχ)
+    hfree.unitStabilizer 1
 
 /-- **An automorphism that keeps the character sum of a free basic set keeps this basic set.** -/
 theorem IsFreeAt.mem_of_charSum_eq {A : SchurRing F G} (hA : A.IsDense) {χ : G →* ℂ}
     (hχ : Function.Injective χ) {x : G} (hfree : A.IsFreeAt x) {σ : MulAut G}
     (h : A.charSum χ (σ x) = A.charSum χ x) : σ x ∈ A.basicSet x := by
   have : NeZero (orderOf x) := ⟨(orderOf_pos x).ne'⟩
-  obtain ⟨w, hw⟩ := exists_unit_of_orderOf_eq (MulEquiv.orderOf_eq σ x)
+  obtain ⟨w, hw⟩ := IsCyclic.exists_unit_of_orderOf_eq (MulEquiv.orderOf_eq σ x)
   have h1 := charSum_pow_unit hA χ (1 : (ZMod (orderOf x))ˣ)
-  rw [pow_val_one, ← h, hw, charSum_pow_unit hA χ w] at h1
-  have h2 := ZMod.mem_of_orbitSum_eq (isPrimitiveRoot_map hχ x) (hfree.unitStabilizer) h1.symm
+  rw [Units.val_one, pow_zmod_val_one, ← h, hw, charSum_pow_unit hA χ w] at h1
+  have h2 := ZMod.mem_of_orbitSum_eq ((IsPrimitiveRoot.orderOf x).map_of_injective hχ)
+    hfree.unitStabilizer h1.symm
   rw [inv_one, one_mul] at h2
   rw [hw]
   exact mem_unitStabilizer.mp h2

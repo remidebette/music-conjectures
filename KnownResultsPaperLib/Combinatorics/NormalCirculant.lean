@@ -652,7 +652,7 @@ theorem isArcTransitive_cayley_iff_kovacs {S : Set G} (hgen : Subgroup.closure S
     · have h2 := hC.symm.index_eq_card
       rw [Subgroup.index] at h2
       rw [h2]
-      exact coprime_card_of_inf_eq_bot hDE
+      exact IsCyclic.coprime_card_of_inf_eq_bot hDE
     · have h2 := (QuotientGroup.mk' D).map_closure S
       rw [hgen, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective D)] at h2
       exact h2.symm

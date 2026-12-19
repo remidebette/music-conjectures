@@ -1,5 +1,6 @@
 module
 
+public import KnownResults.GroupTheory.SpecificGroups.CyclicMulAut
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicDense
 public import Mathlib.FieldTheory.Finite.Basic
 public import PaperLib.Algebra.SchurRing.BasicExt
@@ -22,33 +23,19 @@ units modulo the order of `y` (`IsPeriodicAt.mul_coprime`).
 **Source.** K. H. Leung and S. H. Man, "On Schur rings over cyclic groups, II", J. Algebra 183
 (1996) 273–285, Proposition 3.1, pp. 280–281. The Lean rests on PaperLib's Schur rings
 (`PaperLib/Algebra/SchurRing/`, release v4.36.0; PaperLib is AI-written and agent-reviewed).
+
+The group facts used here (`IsCyclic.mem_zpowers_iff_orderOf_dvd`, `IsCyclic.mulAut_mem_zpowers`,
+`Subgroup.eq_one_of_mem_zpowers_of_coprime`, `Subgroup.eq_of_mul_eq_mul_of_coprime`) are in
+`KnownResults/GroupTheory/SpecificGroups/CyclicMulAut.lean`.
 -/
 
 @[expose] public section
 
 open scoped Pointwise
 
-/-- In a finite cyclic group, the subgroup of `x` holds the elements whose order divides that of
-`x`. -/
-theorem IsCyclic.mem_zpowers_iff_orderOf_dvd {G : Type*} [CommGroup G] [Finite G] [IsCyclic G]
-    {x y : G} : y ∈ Subgroup.zpowers x ↔ orderOf y ∣ orderOf x := by
-  rw [← Subgroup.zpowers_le, IsCyclic.subgroup_le_iff_card_dvd, Nat.card_zpowers, Nat.card_zpowers]
-
-/-- An automorphism of a finite cyclic group sends an element to one of its powers. -/
-theorem IsCyclic.mulAut_mem_zpowers {G : Type*} [CommGroup G] [Finite G] [IsCyclic G]
-    (σ : MulAut G) (x : G) : σ x ∈ Subgroup.zpowers x := by
-  rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, MulEquiv.orderOf_eq]
-
 namespace Algebra.SchurRing
 
 variable {F G : Type*} [Field F] [CharZero F] [CommGroup G]
-
-/-- The subgroups of two elements of coprime orders meet in `1`. -/
-theorem eq_one_of_mem_zpowers_of_coprime {x y z : G} (h : (orderOf x).Coprime (orderOf y))
-    (hx : z ∈ Subgroup.zpowers x) (hy : z ∈ Subgroup.zpowers y) : z = 1 := by
-  have h1 := Nat.dvd_gcd (orderOf_dvd_of_mem_zpowers hx) (orderOf_dvd_of_mem_zpowers hy)
-  rw [h.gcd_eq_one, Nat.dvd_one] at h1
-  exact orderOf_eq_one_iff.mp h1
 
 /-- **The part in the subgroup of `x` of an element of the basic set of `x * y`** is in the basic
 set of `x`, for `x` and `y` of coprime orders. -/
@@ -62,7 +49,8 @@ theorem mem_basicSet_of_mul_mem_of_coprime (A : SchurRing F G) (hA : A.IsDense) 
     (Set.mul_mem_mul (A.mem_basicSet_self x) (Subgroup.mem_zpowers y)) hmem
   have hax : a ∈ Subgroup.zpowers x := hA (Subgroup.zpowers x) x (Subgroup.mem_zpowers x) ha
   have h2 : x' * a⁻¹ = 1 := by
-    refine eq_one_of_mem_zpowers_of_coprime h (Subgroup.mul_mem _ hx' (Subgroup.inv_mem _ hax)) ?_
+    refine Subgroup.eq_one_of_mem_zpowers_of_coprime h
+      (Subgroup.mul_mem _ hx' (Subgroup.inv_mem _ hax)) ?_
     have h3 : x' * a⁻¹ = c * y'⁻¹ := by
       rw [mul_inv_eq_iff_eq_mul, mul_right_comm, eq_mul_inv_iff_mul_eq, ← hac]
       exact mul_comm a c
@@ -100,17 +88,6 @@ theorem IsPeriodicAt.of_mul_coprime [IsCyclic G] {A : SchurRing F G} (hA : A.IsD
   rw [mul_assoc]
   exact hper z hz
 
-omit [Finite G] in
-/-- A product over two coprime orders determines its factors. -/
-theorem eq_of_mul_eq_mul_of_coprime {x y a a' c c' : G} (h : (orderOf x).Coprime (orderOf y))
-    (ha : a ∈ Subgroup.zpowers x) (ha' : a' ∈ Subgroup.zpowers x) (hc : c ∈ Subgroup.zpowers y)
-    (hc' : c' ∈ Subgroup.zpowers y) (e : a * c = a' * c') : a = a' := by
-  have h1 : a * a'⁻¹ = c' * c⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul, mul_right_comm, eq_mul_inv_iff_mul_eq, e, mul_comm]
-  exact mul_inv_eq_one.mp (eq_one_of_mem_zpowers_of_coprime h
-    (Subgroup.mul_mem _ ha (Subgroup.inv_mem _ ha'))
-    (h1 ▸ Subgroup.mul_mem _ hc' (Subgroup.inv_mem _ hc)))
-
 /-- If the basic set of `x` is periodic for a prime `q`, so is that of `x * y`, when `q ^ 2` divides
 the order of `x`, the orders are coprime and `q` is prime to the number of units modulo the order of
 `y`. -/
@@ -137,7 +114,8 @@ theorem IsPeriodicAt.mul_coprime [IsCyclic G] {A : SchurRing F G} (hA : A.IsDens
   obtain ⟨σ, rfl, hσ⟩ := A.exists_mulAut_of_mem_basicSet ha
     (A.orderOf_eq_of_mem_basicSet hA ha).symm
   have hσx : σ x = w * x := by
-    refine eq_of_mul_eq_mul_of_coprime (c := σ y) (c' := c⁻¹) h (IsCyclic.mulAut_mem_zpowers σ x)
+    refine Subgroup.eq_of_mul_eq_mul_of_coprime (c := σ y) (c' := c⁻¹) h
+      (IsCyclic.mulAut_mem_zpowers σ x)
       (Subgroup.mul_mem _ hwx (Subgroup.mem_zpowers x)) (IsCyclic.mulAut_mem_zpowers σ y)
       (Subgroup.inv_mem _ hc) ?_
     rw [← map_mul, eq_mul_inv_iff_mul_eq]

@@ -15,7 +15,7 @@ note clock of `N = 3^a` notes. There, by the order of `b = 1 + y^t + y^t'` at `y
 * order one (`t + t' ≢ 0`), or `a = 0`: `B` has corank one modulo 3 on `N` notes, so the notes'
   group is a subgroup of index 3 of the triads' group (`Sandpile.oneFactorTripled_of_mem_span`),
   and a subgroup of index `p` of a finite abelian group moves one box of its Young diagram
-  (`AddCommGroup.exists_box_of_injective`, in
+  (`AddCommGroup.exists_card_torsionBy_mul_eq_of_index_eq_prime`, a known result in
   `KnownResults/GroupTheory/FiniteAbelian/IndexPrimeOneBox.lean`), which is the count the
   reduction needs.
 
@@ -293,7 +293,7 @@ theorem tripled_of_reaches {n : ℕ} [NeZero n] (t t' : ℕ) (h : Reaches n t t'
       (X_sub_one_mem_span_three_pow a t t' (by tauto))
     have := Matrix.finite_intCriticalGroup (lapTriad (3 : ℤ)
       (biadj (![0, (t : ZMod (3 ^ a)), (t' : ZMod (3 ^ a))] : Fin 3 → ZMod (3 ^ a))))
-    obtain ⟨b, hb⟩ := exists_box_of_injective Nat.prime_three f hf hq
+    obtain ⟨b, hb⟩ := exists_card_torsionBy_mul_eq_of_index_eq_prime Nat.prime_three f hf hq
     obtain ⟨R, hR⟩ := exists_symbol_eq_X_sq_mul t t'
     exact oneFactorTripled_of_counts t t' b (counts_mul_of_counts (3 ^ a) n' t t' b hn'c R hR h hN hb)
 
