@@ -43,6 +43,9 @@ What this script reports:
 * `--rank-two I J`: the triads' 3-part for `Z/3^I x Z/3^J` with its two standard generators as
   offsets, by the two-by-two presentation over one cyclic group ring of the problem note
   ("Towards H₂"): much faster than the graph's own Laplacian, so it reaches `Z/81 x Z/9`.
+* `--normalised I J`: the same groups, and the notes', as cokernels on three lattices of the
+  normalisation of the notes' curve (the note, "The curve is rational"): the ring itself, the
+  notes' ring and the triads' module differ only by a condition at one point.
 * `--counter`: where pattern 3 fails (cubic bipartite graphs that are not Cayley graphs, the
   bipartite double covers of random cubic graphs, five-regular Haar graphs) and where it still
   holds (cubic Haar graphs of non-cyclic groups, cubic Cayley graphs by three involutions).
@@ -66,6 +69,7 @@ Usage:
     python scripts/sandpile.py --hard 4
     python scripts/sandpile.py --symbol 200
     python scripts/sandpile.py --rank-two 2 2
+    python scripts/sandpile.py --normalised 2 2
     python scripts/sandpile.py --counter
     python scripts/sandpile.py --abelian
 """
@@ -798,6 +802,98 @@ def rank_two(i: int, j: int) -> None:
           f" free rank one: {len(found) == size - 1}")
 
 
+def normalised(i: int, j: int) -> None:
+    """`Z/3^i x Z/3^j`, standard generators: the notes' and the triads' 3-parts from the
+    normalisation of the notes' curve (`notes/problems/sandpile-tonnetz.md`, "The curve is
+    rational"). With `z = h - 1` and `sigma = (g + h - 2) / z`, the ring `B` has basis `1, sigma`
+    over the power series in `z`, where `(2 + z) sigma^2 = (6 + z) sigma - 6`, and
+    `g = 1 + z (sigma - 1)`. Three modules, each free of rank two over the group ring of `Z/3^j`
+    once `h^(3^j) = 1`, and for each the cokernel of `g^(3^i) - 1`:
+
+    * `B` itself (basis `1, sigma`);
+    * the notes' ring: the elements of `B` that are a 3-adic integer modulo `z` (basis `1, z sigma`);
+    * the triads' module: those that are a 3-adic multiple of `v = 6 / sigma` modulo `z`
+      (basis `z, v`).
+
+    Cyclic convolutions modulo a power of 3 above every part."""
+    n = 3**j
+    exponent = i + j + 8
+    modulus = 3**exponent
+    Element = list[int]
+
+    def mul(a: Element, b: Element) -> Element:
+        out = [0] * n
+        for x, ax in enumerate(a):
+            if ax:
+                for y, by in enumerate(b):
+                    out[(x + y) % n] = (out[(x + y) % n] + ax * by) % modulus
+        return out
+
+    def add(a: Element, b: Element, scale: int = 1) -> Element:
+        return [(x + scale * y) % modulus for x, y in zip(a, b)]
+
+    def times(scale: int, a: Element) -> Element:
+        return [scale * x % modulus for x in a]
+
+    one = [1] + [0] * (n - 1)
+    zero = [0] * n
+    z = add([0, 1] + [0] * (n - 2), one, -1)
+    # 1 / (2 + z) = 1 / (1 + h): (1 + h)(1 - h + h^2 - ...) = 2 since h^n = 1 with n odd
+    half = pow(2, -1, modulus)
+    inverse = [half * (-1) ** k % modulus for k in range(n)]
+    slope = mul(add(times(6, one), z), inverse)  # (6 + z) / (2 + z)
+    z_slope, z_square = mul(z, slope), mul(mul(z, z), inverse)
+    # the matrix of t = z sigma on each basis: entry [row][column], columns the images
+    actions = {
+        "B": [[zero, times(-6, mul(z, inverse))], [z, z_slope]],
+        "notes": [[zero, times(-6, z_square)], [one, z_slope]],
+        "triads": [[z_slope, times(6, one)], [times(-1, z_square), zero]],
+    }
+    types: dict[str, tuple[int, list[int]]] = {}
+    for name, t in actions.items():
+        g = [[add(add(one, z, -1), t[0][0]), t[0][1]], [t[1][0], add(add(one, z, -1), t[1][1])]]
+
+        def product(a: list[list[Element]], b: list[list[Element]]) -> list[list[Element]]:
+            return [[add(mul(a[r][0], b[0][c]), mul(a[r][1], b[1][c])) for c in range(2)] for r in range(2)]
+
+        power = g
+        for _ in range(i):
+            power = product(product(power, power), power)
+        power[0][0], power[1][1] = add(power[0][0], one, -1), add(power[1][1], one, -1)
+        size = 2 * n
+        work = [[0] * size for _ in range(size)]
+        for r in range(2):
+            for c in range(2):
+                for x in range(n):
+                    for y in range(n):
+                        work[r * n + (x + y) % n][c * n + x] = power[r][c][y]
+        found: list[int] = []
+        for step in range(size):
+            v, r, c = min((valuation(work[r][c], 3) if work[r][c] else exponent, r, c)
+                          for r in range(step, size) for c in range(step, size))
+            if v >= exponent - 2:
+                break
+            work[step], work[r] = work[r], work[step]
+            for row in work:
+                row[step], row[c] = row[c], row[step]
+            unit_inverse = pow(work[step][step] // 3**v, -1, modulus)
+            work[step] = [x * unit_inverse % modulus for x in work[step]]
+            for r in range(step + 1, size):
+                if work[r][step]:
+                    factor = work[r][step] // 3**v
+                    work[r] = [(x - factor * y) % modulus for x, y in zip(work[r], work[step])]
+            found.append(v)
+        types[name] = (size - len(found), sorted((v for v in found if v > 0), reverse=True))
+    m = i + j
+    print(f"Z/{3**i} x Z/{n}, standard generators (free rank, 3-part):")
+    for name, (free, parts) in types.items():
+        print(f"  {name:6s} {free}  {parts}")
+    tail = types["B"][1][4:]
+    print(f"  B leads with (m, m, m-1, m-1): {types['B'][1][:4] == [m, m, m - 1, m - 1]};"
+          f" triads = (m+1, m, m, m-1, m-1) + B's tail: {types['triads'][1] == [m + 1, m, m, m - 1, m - 1] + tail};"
+          f" notes = (m+1, m, m-1, m-1, m-1) + B's tail: {types['notes'][1] == [m + 1, m, m - 1, m - 1, m - 1] + tail}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -809,6 +905,8 @@ def main() -> None:
     parser.add_argument("--symbol", type=int, metavar="N", help="the congruences behind Conjecture H")
     parser.add_argument("--rank-two", type=int, nargs=2, metavar=("I", "J"),
                         help="the triads' 3-part for Z/3^I x Z/3^J by the two-by-two presentation")
+    parser.add_argument("--normalised", type=int, nargs=2, metavar=("I", "J"),
+                        help="notes and triads of Z/3^I x Z/3^J inside the normalised ring")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
     args = parser.parse_args()
@@ -826,12 +924,14 @@ def main() -> None:
         symbol(args.symbol)
     if args.rank_two:
         rank_two(*args.rank_two)
+    if args.normalised:
+        normalised(*args.normalised)
     if args.counter:
         counter()
     if args.abelian:
         abelian()
     if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
-            or args.counter or args.abelian or args.rank_two):
+            or args.counter or args.abelian or args.rank_two or args.normalised):
         parser.print_help()
 
 

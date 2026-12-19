@@ -586,6 +586,50 @@ equal to `m − 2ℓ` and `2·3^ℓ` parts equal to `m − 2ℓ − 1`. Checked 
 (3,1), (4,1), (2,2), (3,2), (4,2), (3,3). Other generating pairs give other tails (the six 1's of
 `Z/9 × Z/3` above).
 
+**The curve is rational** (ours, proved on paper; the last item is computed). The notes' curve
+`F = 0` of 4 is a cubic with a double point at `g = h = 1`, so it has a parameter: the slope
+`σ = s/z = (z₁ + z₂)/z₂` at that point. On the curve
+
+    g = −(2σ − 3)(σ − 2)/σ,   h = (σ − 2)(σ − 3)/(σ(1 − σ)),   b = (2σ − 3)(σ − 3)/(1 − σ),
+
+all three with zeros and poles among the six points `0, 1, 2, 3, 3/2, ∞` (substitute and
+expand; the quadratic of 4 is `(2 + z)σ² − (6 + z)σ + 6 = 0` after dividing by `z²`). Three of
+the six points are 0 modulo 3, which is why the prime 3 is special.
+
+a. **A regular ring.** Let `𝔹 = ℤ₃[[z]][σ]`, with `u = σ` and `v = 6/σ = 6 + z − (2 + z)σ`. Then
+   `𝔹 = ℤ₃[[u, v]]/(uv − 6)`: the bounded functions on the ring-shaped region `1/3 < |σ| < 1`,
+   a regular local ring of dimension two in which `3 = uv/2`. In it
+
+       g = (4 − 2u)(1 − v/4),   h = (u − 2)(1 − v/2)/(1 − u),   b = u²·(unit),   b* = v²·(unit),
+
+   so `g` and `h` are each a function of `u` times a function of `v`, and the triads' Laplacian
+   `[[3, −b], [−b*, 3]]` is, up to a unit in each entry, the matrix with rows `(uv, u²)` and
+   `(v², uv)`. Modulo 3 the two branches of 1 are the lines `u = 0` and `v = 0`.
+b. **Notes and triads differ by a condition at one point.** `𝔹/z𝔹 = ℤ₃[σ]/(σ² − 3σ + 3)` is the
+   ring of integers `O` of `ℚ₃(√−3)`, an Eisenstein quadratic (J. S. Milne, *Algebraic Number Theory*, v3.08, Prop. 7.55 p. 129), with
+   `σ` and `v/2 = 3 − σ` its two conjugate uniformizers. The notes' ring is
+   `𝔸 = ℤ₃[[z]] ⊕ zσ ℤ₃[[z]]` (as `s = zσ`): the elements of `𝔹` whose value modulo `z` lies in
+   `ℤ₃ ⊂ O`. The triads' module of 2 is `𝔫 = 3ℤ₃[[z]] ⊕ zσ ℤ₃[[z]]` (as `s² ∈ 3ℤ₃[[z]] + sℤ₃[[z]]`), and
+   `σ⁻¹𝔫 = zℤ₃[[z]] ⊕ vℤ₃[[z]]`: the elements of `𝔹` whose value modulo `z` lies in `ℤ₃ v ⊂ O`.
+   So both sit in `𝔹` with quotient `ℤ₃`, on which `g` and `h` act trivially:
+
+       notes:  value at z = 0 in ℤ₃·1;        triads:  value at z = 0 in ℤ₃·v, v a uniformizer.
+
+   This is Theorem H's picture again (an order of index 3 against the maximal order), with the
+   maximal order replaced by a regular ring of dimension two.
+c. **What is left** (computed, `python scripts/sandpile.py --normalised I J`, on `(I, J)` =
+   (1,1), (2,1), (4,1), (2,2), (3,2), (3,3)). For `P = Z/3^i × Z/3^j` with its standard generators,
+   `𝔹/(g^(3^i) − 1, h^(3^j) − 1)` is `ℤ₃²` plus a finite group of type `(m, m, m − 1, m − 1)`
+   followed by the tail of the sharper form above, and the notes' and the triads' groups have that
+   same tail after `(m + 1, m, m − 1, m − 1, m − 1)` and `(m + 1, m, m, m − 1, m − 1)`. So H₂ for
+   these generators is two statements, neither proved: the type of that quotient of `𝔹`, a
+   question about the functions `g, h` of a on the ring-shaped region and the roots of unity
+   they take; and that the condition of b turns `ℤ₃² ⊕ (m, m, m − 1, m − 1)` into
+   `ℤ₃ ⊕ (m + 1, m, m − 1, m − 1, m − 1)` for the line `ℤ₃·1` and into
+   `ℤ₃ ⊕ (m + 1, m, m, m − 1, m − 1)` for the line `ℤ₃·v`. For other generating pairs the
+   relations `g^a h^c = 1` run over another lattice of exponents and the same three modules
+   apply.
+
 ### 7. The literature
 
 * V. Reiner, D. Tseng, arXiv 1301.2977v3: Thm 1.1 and 1.2 p. 3, Definition 7.2 and
