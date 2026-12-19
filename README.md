@@ -21,7 +21,8 @@ Three Lean libraries, by where a result can go next:
 | `KnownResultsPaperLib/` | the same, when the proof uses PaperLib (maximally even scales, rhythmic tiling canons) | Mathlib, Tau Ceti, PaperLib, `KnownResults` | moves to `KnownResults/` once the PaperLib lemmas it uses are upstream |
 | `MusicConjectures/` | the theory Hearsight uses (harmony, grammars of chord progressions, metre and form, voice leading, the Tonnetz), open problems and our own conjectures | anything | what Hearsight can use goes back by hand into `MusicSpec` and its guides; a conjecture or a solved open problem can become a statement for [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) or [Left to Solve](https://lefttosolve.com) |
 
-Also: `notes/` (one note per problem, the music anchors, the known results, what we sent to other
+Also: `CFSG/`, a slice of Axiom Math's CFSG formalisation copied unchanged (the Burnside–Schur
+theorem, Apache-2.0; `CFSG/README.md`), and `notes/` (one note per problem, the music anchors, the known results, what we sent to other
 libraries), `scripts/` (searches and enumerations in Python and C++, the generators of the data
 the kernel checks), `notes/drafts/` (Lean statements outside the library).
 
@@ -73,6 +74,11 @@ Music first, then the mathematics; the words are used in this sense throughout.
 - **Interval content, interval vector**: how many times each interval occurs between the notes
   of a chord (on 12 notes, the counts of the intervals 1 to 6, measured the shorter way round).
   Six notes and the six left out have the same (the hexachord theorem).
+- **Shared-note web** (cyclic Haar graph, bi-Cayley graph): the n transpositions of a chord on
+  one side, the n notes on the other, each transposition joined to the notes it holds. A note
+  clock is **BCI** when two chords with the same web are always affine images of each other
+  (x ↦ u x + t, u coprime to n): transposition, inversion and, on 12 notes, the circle of fifths
+  (Lean: `IsBCI`).
 - **Sandpile (critical) group**: for a graph of notes or chords, play the chip-firing game (a
   vertex holding as many chips as it has neighbours gives one to each): the stable positions it
   keeps coming back to form a finite abelian group, as large as the number of spanning trees. Here the graphs are the
@@ -94,7 +100,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 | `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), what a relation of waiting needs for the results about it, stated once for every relation that has it (`WaitingRules`), Hearsight's own rules on every note clock as a second instance, and their endings (`WaitingClock`, `WaitingClockEndings`), what a key hears written once for every note clock and taken at the fifth of 7 on 12 notes (`ClockReading`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
 | `Grammar/` | grammars of chord progressions: trees, a chart parser, Chomsky normal form and CYK, weighted trees and the cheapest one (`Grammar*`), the greedy pile as a parser (`GreedyParse`, `Ambiguity`), why harmony is more than finite-state (`HarmonySyntax`, `SyntaxDCFL`), Rohrmeier's 2011 and 2020 grammars, HarmTrace, Steedman's blues |
 | `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`, written once in `FormReading`), and both on every note clock (`MetreByOrder`, `FormByOrder`, `FormByOrder/*`) |
-| `Chords/` | sets of notes and their symmetries: the notes every encoding of a chord sounds, and the proof that the encodings agree (`ChordNotes`), the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
+| `Chords/` | sets of notes and their symmetries: the notes every encoding of a chord sounds, and the proof that the encodings agree (`ChordNotes`), the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, which note clocks let the shared-note web fix every chord (`BCINoteClocks`, the "only if" half of the conjecture in `BCISlides`, the "if" half for the primes in `BCIPrime`, for twice an odd prime in `BCITwicePrime`, primitive groups in `BCIPrimitive`, slides of a whole class in `BCIWebMoves`, and for 4, 6, 9, 10, 12, 14 and 15 by computation in `BCISmall`, `BCITwelve`, `BCIFifteen` (colour refinement of the web, `WebRefinement`; the recipe, `BCICompute`)), flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
 | `Microtonal/` | 24 notes: the half Tonnetz, the neutral third, from major to minor through the neutral scale |
 | `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`, `Data/VoiceToursData`, `Data/VoiceToursSmallData`; Enns's theorems in full: `VoiceToursEnns`, `VoiceToursSmall`, the step from `n − 2` notes to `n`: `VoiceToursLift`, `VoiceToursWindow`, `VoiceToursSquare`, `VoiceToursInduction`, and the four-note chords on odd note clocks: `VoiceToursFour`), voices in turn (`VoiceTurns`) |
 | `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`, `Data/*`, `TwelveHex/*`), steps 1 and 2 and tribonacci numbers, and on hexagonal pads a machine, a count along closed paths in place of the Jordan curve theorem and the count of regions (`HexOneTwo*`, `HexWinding`), the Tonnetz's steps 4 and 3 read along the values by a window machine, with the 747 regions of square pads again (`Sweep*`) |
@@ -102,7 +108,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, and through voice-leading tours, `voice-tours.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, and `bci-note-clocks.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
@@ -181,6 +187,7 @@ lake build            # the library, without the 3487 count: about 7 min after t
 lake build TwelveNotes  # the 747 count by levels, a cross-check of the sweep: about 5 min
 lake build TwelveHex  # the 3487 count: about 20 min more, up to 18 GB of memory
 lake build BackbiteHex  # backbites on hexagonal pads: about 4 min, up to 21 GB of memory
+lake build BCIFifteen  # 15 notes is BCI, by computation: about 2.5 min
 lake build CrossChecks  # cross-checks of general results (SevenHex, OrbitCoverSeven, ...)
 uv run scripts/lts_scan.py
 ```
@@ -193,7 +200,8 @@ against its pin before it is sent.
 ## Licence
 
 Apache License 2.0 (`LICENSE`), like formal-conjectures, PaperLib and Mathlib. Statements taken from
-formal-conjectures keep their own header.
+formal-conjectures keep their own header. The files under `CFSG/` are Axiom Math's, with their
+`LICENSE`.
 
 ## Continuous integration
 
@@ -202,5 +210,5 @@ builds the default target (Lake rebuilds only what a change touches, the build b
 compiles the drafts, and checks with `scripts/CheckAxioms.lean` that the library uses only
 `propext`, `Classical.choice` and `Quot.sound`. `TwelveHex` (about 18 GB of memory),
 `BackbiteHex` (about 21 GB) and `TwelveNotes` (the 747 count by levels, about 5 min; the default
-target proves it by the sweep, `SweepSquare`) are built by hand, and so are the cross-checks
+target proves it by the sweep, `SweepSquare`) and `BCIFifteen` (about 2.5 min) are built by hand, and so are the cross-checks
 (`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.

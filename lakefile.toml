@@ -1,5 +1,5 @@
 name = "music-conjectures"
-defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib"]
+defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "CFSG"]
 
 [leanOptions]
 autoImplicit = false
@@ -22,6 +22,13 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "MusicConjectures"
 
+# A slice of Axiom Math's CFSG formalisation (Apache-2.0), copied unchanged at the commit with our
+# pins: the Burnside–Schur theorem, Mathlib imports only (CFSG/README.md). The whole repository
+# is about 12 GB to clone, so it is not a [[require]].
+[[lean_lib]]
+name = "CFSG"
+globs = ["CFSG.Permutation.BurnsideSchur.+"]
+
 # Known results missing from Lean, written to be offered to a library later: Mathlib and
 # Tau Ceti only, never PaperLib, KnownResultsPaperLib or MusicConjectures (KnownResults.lean,
 # notes/known/README.md).
@@ -40,6 +47,12 @@ name = "KnownResultsPaperLib"
 [[lean_lib]]
 name = "TwelveNotes"
 roots = ["MusicConjectures.Regions.TwelveNotes"]
+
+# The note clock of 15 notes is BCI, by computation: kernel checks of about 2.5 min in all, so out
+# of the default target. Build it with `lake build BCIFifteen`.
+[[lean_lib]]
+name = "BCIFifteen"
+roots = ["MusicConjectures.Chords.BCIFifteen"]
 
 # Cross-checks: statements the default target proves in general, checked again by enumeration
 # or through another definition, so out of the default target. Build them with

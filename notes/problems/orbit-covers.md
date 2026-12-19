@@ -517,6 +517,11 @@ Computed, not proved (brute force in Python, not committed): no counterexample a
   `not_affineEquiv_twentyFour` (chords of 5 notes; a search finds 9 such pairs among the 294 affine
   classes of 5-note chords). On 12 notes a search over chords of 3 to 7 notes finds no
   counterexample; that is computed, not proved in Lean. Chords of 7 notes on 24 were not searched.
+- **Every chord at once: BCI note clocks.** For which `n` does the nerve fix every chord, of every
+  size? This is the BCI property of `ZMod n`; see [`bci-note-clocks.md`](bci-note-clocks.md)
+  (`MusicConjectures/Chords/BCINoteClocks.lean`): computed for every `n ≤ 30` (on 12 notes, every
+  size of chord: yes; on 18 notes: no, by a pair of chords of five notes), with our conjecture for
+  every `n`.
 - Betti numbers of the two nerves on 7 degrees (one loop, eight loops) with PaperLib's
   `AbstractSimplicialComplex.bettiNumber`.
 - The nerve of the 24 major and minor triads against the Tonnetz, through PaperLib's Dowker
