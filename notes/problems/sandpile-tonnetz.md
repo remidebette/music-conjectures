@@ -573,40 +573,6 @@ notes' cokernels are `M` and `𝔸` modulo the relations of the group.
    proper sublattice of that product, glued between the branches and between the orders `k`,
    and the types depend on the gluing, as the index-3 order did in Theorem H. H₂ stays open.
 
-5. **Pattern 3 as the rank of one map** (ours, proved on paper). Let `x = (3^r, ρ₁, ρ₂)`, `ρ₁, ρ₂`
-   the two relations of the group (`g^a h^b − 1` for a basis `(a, b)` of the lattice of relations;
-   `ω_j = h^(3^j) − 1` and `g^(3^i) − 1` for standard generators), `C = D₂/(x)`, and
-   `F = 𝔸/𝔫 = D₂/(3, b) = F₃[[z]]`. Tensor `0 → 𝔫 → 𝔸 → F → 0` with `C`.
-   * `𝔸` and `𝔫` are Cohen–Macaulay of dimension two (`𝔸 = D₂/(F)`; `𝔫 ≅ M` is free over
-     `ℤ₃[[z]]` by 1), and `x` is a system of three parameters on each, so their Koszul homology
-     vanishes above degree `3 − 2 = 1`: `Tor₂^{D₂}(𝔸, C) = Tor₂^{D₂}(𝔫, C) = 0`.
-   * On `F`, `3^r` acts as 0 and `ρ₁, ρ₂` as two power series in `z` whose ideal has colength
-     `c`, so `F ⊗ C` has dimension `c` and `Tor₁(F, C)` has dimension `2c` over `F₃`: the classes
-     `(p, 0, 0)` (`p` modulo the ideal) and the syzygies `(0, u, v)` of `(ρ̄₁, ρ̄₂)`.
-
-   The long exact sequence then ends with
-   `Tor₁(F, C) →δ 𝔫 ⊗ C → 𝔸 ⊗ C → F ⊗ C → 0`, and `𝔫 ⊗ C`, `𝔸 ⊗ C` are the triads' and the
-   notes' groups, each with one free `ℤ₃`, reduced modulo `3^r`. Counting,
-
-       log₃ |K(G)[3^r]| − log₃ |K(H)[3^r]|  =  d_r − c,     d_r = dim of the image of δ.
-
-   `δ` is explicit: a class `(φ₁, φ₂, φ₃)` lifts to `𝔸` and goes to `3^r φ̃₁ + ρ₁ φ̃₂ + ρ₂ φ̃₃`,
-   which lies in `𝔫`, taken modulo `(x)𝔫`; the classes `(p, 0, 0)` go to `3^r p̃`. So, by
-   `exists_injective_index_three` and the one-box lemma (`AddCommGroup.exists_card_torsionBy_mul_eq_of_index_eq_prime`),
-   **pattern 3 holds for `P` exactly when there is a `b` with `d_r = c` for `r ≤ b` and
-   `d_r = c + 1` for `r > b`**; H₂ says moreover `b = m − 1`. Pattern 1 (proved for every
-   graph) gives `d_r = c + 1` once `3^r` kills both groups. What is left is a rank of an explicit
-   map from a `2c`-dimensional space over `F₃`, at every `r`. The same bookkeeping on one
-   variable is what Theorem H's valuations did; here the rank has to be found on the two
-   branches of 4 at once, which is where the gluing enters.
-
-   `python scripts/sandpile.py --connecting` computes `d_r − c` from the counts of both groups,
-   and the rank of the classes `(p, 0, 0)` alone (their images are `3^(r−1) up(p)`, `up` of §1).
-   On `Z/3 × Z/3`, `Z/9 × Z/3` (two kinds of generating pairs) and `Z/9 × Z/9` the jump of `d_r`
-   is at `r = m`, as H₂ says. The classes `(p, 0, 0)` do not carry it: their rank starts at `c`
-   and falls (`9, 6, 3, 2, 1, 1` on `Z/9 × Z/9`, `r = 1, …, 6`), so from `r = 2` on the syzygy
-   classes `(0, u, v)` make up the difference. A proof has to follow those.
-
 A remark on the comparison itself: ordering the vertices as triads then notes,
 `L_G = [[3, −B], [−Bᵀ, 3]]`, and `L_H = 9 − BᵀB` is three times the Schur complement of `L_G`
 on the notes. Removing each triad and joining its three notes by a triangle is the star-triangle
@@ -693,6 +659,52 @@ d. **One side of the group can grow for free** (ours, proved on paper). Fix `j` 
    standard generators.** What stays open is the square family `Z/3^j × Z/3^j` for `j ≥ 4`, where
    the rank grows, and the other generating pairs. The same lemma applies to `𝔹`, and to
    Theorem H's own setting.
+
+e. **Pattern 3 as the rank of one map** (ours, proved on paper). Let `x = (3^r, ρ₁, ρ₂)`, `ρ₁, ρ₂`
+   the two relations of the group (`g^a h^c − 1` for the two vectors `(a, c)` of a basis of the
+   lattice of relations; `h^(3^j) − 1` and `g^(3^i) − 1` for standard generators), `C = D₂/(x)`, and
+   `Q = 𝔸/𝔫 = D₂/(3, b) = F₃[[z]]`. Tensor `0 → 𝔫 → 𝔸 → Q → 0` with `C`.
+   * `𝔸` and `𝔫` are Cohen–Macaulay of dimension two (`𝔸 = D₂/(F)`; `𝔫 ≅ M` is free over
+     `ℤ₃[[z]]` by 1 of "Towards H₂"), and `x` is a regular sequence of `D₂` whose quotient is finite, so `Tor^{D₂}(−, C)` is Koszul
+     homology on `x`, which vanishes above degree `3 − 2 = 1` on a module of depth two: `Tor₂^{D₂}(𝔸, C) = Tor₂^{D₂}(𝔫, C) = 0`.
+   * On `Q`, `3^r` acts as 0 and `ρ₁, ρ₂` as two power series in `z` whose ideal has colength
+     `c`, so `Q ⊗ C` has dimension `c` and `Tor₁(Q, C)` has dimension `2c` over `F₃`: the classes
+     `(p, 0, 0)` (`p` modulo the ideal) and the syzygies `(0, u, v)` of `(ρ̄₁, ρ̄₂)`.
+
+   The long exact sequence then ends with
+   `Tor₁(Q, C) →δ 𝔫 ⊗ C → 𝔸 ⊗ C → Q ⊗ C → 0`, and `𝔫 ⊗ C`, `𝔸 ⊗ C` are the triads' and the
+   notes' groups, each with one free `ℤ₃`, reduced modulo `3^r`. Counting,
+
+       log₃ |K(G)[3^r]| − log₃ |K(H)[3^r]|  =  d_r − c,     d_r = dim of the image of δ.
+
+   `δ` is explicit: a class `(φ₁, φ₂, φ₃)` lifts to `𝔸` and goes to `3^r φ̃₁ + ρ₁ φ̃₂ + ρ₂ φ̃₃`,
+   which lies in `𝔫`, taken modulo `(x)𝔫`; the classes `(p, 0, 0)` go to `3^r p̃`. So, by
+   `exists_injective_index_three` and the one-box lemma (`AddCommGroup.exists_card_torsionBy_mul_eq_of_index_eq_prime`),
+   **pattern 3 holds for `P` exactly when there is a `b` with `d_r = c` for `r ≤ b` and
+   `d_r = c + 1` for `r > b`**; H₂ says moreover `b = m − 1`. Pattern 1 (proved for every
+   graph) gives `d_r = c + 1` once `3^r` kills both groups. What is left is a rank of an explicit
+   map from a `2c`-dimensional space over `F₃`, at every `r`. The same bookkeeping on one
+   variable is what Theorem H's valuations did; here the rank has to be found on the two
+   branches of 4 of "Towards H₂" at once, which is where the gluing enters.
+
+   `python scripts/sandpile.py --connecting` computes `d_r − c` from the counts of both groups,
+   and the rank of the classes `(p, 0, 0)` alone (their images are `3^(r−1) up(p)`, `up` of §1).
+   On `Z/3 × Z/3`, `Z/9 × Z/3` (two kinds of generating pairs) and `Z/9 × Z/9` the jump of `d_r`
+   is at `r = m`, as H₂ says. The classes `(p, 0, 0)` do not carry it: their rank starts at `c`
+   and falls (`9, 6, 3, 2, 1, 1` on `Z/9 × Z/9`, `r = 1, …, 6`), so from `r = 2` on the syzygy
+   classes `(0, u, v)` make up the difference. A proof has to follow those.
+
+f. **The lemma of d for any generating pair** (ours; a sketch). Write the lattice of relations
+   `g^a h^c = 1` in Hermite form, with basis `(A, 0)` and `(B, C)`: `A C = 3^m`, so `A` and `C`
+   are powers of 3, and `0 ≤ B < A`. Put `R = 𝔸/(g^B h^C − 1)` in place of `𝔸/(h^(3^j) − 1)`
+   and `x = g^A − 1`. `R` is finite over `ℤ₃`: modulo 3, on each branch `s = 0`, `s = τ` the
+   last relation is a nonzero power series in `z`. So the proof of d goes through once `x ∈ 3R`, and multiplying `A` by 3 (with `B` and `C` kept) then adds 1 to every part. Modulo
+   3, `x = s^A − z^A` in `F₃[[z, s]]/(s(s − τ), (1 + s − z)^B (1 + z)^C − 1)`, so the threshold
+   depends on `(B, C)` through the order of the last relation on the two branches `s = 0` and
+   `s = τ`. Each family `(B, C)` then reduces to one exact computation past its threshold. This
+   says nothing about the square family of d, whose base grows with `j`, nor about the infinitely
+   many families `(B, C)` together; e does not either, as it stands: it turns each case into the
+   rank of one map, at every `r`, but gives no recursion in `j`.
 
 ### 7. The literature
 
