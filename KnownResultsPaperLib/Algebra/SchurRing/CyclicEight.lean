@@ -88,7 +88,7 @@ theorem exists_odd_of_eight {A : SchurRing F G} {Q : Subgroup G} (hQA : A.IsASub
     · exact h
   -- `{z}` is a basic set
   have hz_basic : ({z} : Finset G) ∈ A.basicSets := by
-    have hzQ : z ∈ Q := mem_of_orderOf_dvd_card (hQ ▸ hzo.dvd)
+    have hzQ : z ∈ Q := IsCyclic.mem_of_orderOf_dvd_card (hQ ▸ hzo.dvd)
     have hbas : A.basicSet z = {z} := by
       refine eq_singleton_iff_unique_mem.mpr ⟨A.mem_basicSet_self z, fun w hw => ?_⟩
       have hwQ : w ∈ Q := hQA z hzQ hw
@@ -203,13 +203,13 @@ theorem exists_odd_of_eight {A : SchurRing F G} {Q : Subgroup G} (hQA : A.IsASub
   have hKM : (Nat.card K).Coprime (orderOf w₀) := by
     rw [hK_card, hw₀o]
     exact (h2p.coprime_iff_not_dvd.mpr hM2).symm.pow_right e
-  obtain ⟨σ, hσK, hσw₀⟩ := exists_mulAut_fix hKM (Nat.Coprime.orderOf_pow hr_cop).symm
+  obtain ⟨σ, hσK, hσw₀⟩ := IsCyclic.exists_mulAut_fix hKM (Nat.Coprime.orderOf_pow hr_cop).symm
   have hσ_odd : ∀ x : G, ¬ 2 ∣ orderOf x → σ x = x := by
     intro x hx
     have hxG : orderOf x ∣ 2 ^ e * M := hGM ▸ orderOf_dvd_natCard x
     have hxcop : (orderOf x).Coprime (2 ^ e) := (h2p.coprime_iff_not_dvd.mpr hx).symm.pow_right e
     have hxM : orderOf x ∣ M := hxcop.dvd_of_dvd_mul_left hxG
-    exact hσK x (mem_of_orderOf_dvd_card (hK_card ▸ hxM))
+    exact hσK x (IsCyclic.mem_of_orderOf_dvd_card (hK_card ▸ hxM))
   have h8w₀ : 8 ∣ orderOf w₀ := by
     have hbG : 8 ∣ 2 ^ e * M := by rw [← hGM, ← hb]; exact orderOf_dvd_natCard b
     have h8M : Nat.Coprime 8 M := (h2p.coprime_iff_not_dvd.mpr hM2).pow_left 3
@@ -664,12 +664,12 @@ theorem exists_odd_of_eight {A : SchurRing F G} {Q : Subgroup G} (hQA : A.IsASub
     have hax_K : ax ∈ K := by
       have hxcop : (orderOf ax).Coprime (2 ^ e) :=
         (h2p.coprime_iff_not_dvd.mpr hax).symm.pow_right e
-      exact mem_of_orderOf_dvd_card
+      exact IsCyclic.mem_of_orderOf_dvd_card
         (hK_card ▸ hxcop.dvd_of_dvd_mul_left (hGM ▸ orderOf_dvd_natCard ax))
     have hay_K : ay ∈ K := by
       have hycop : (orderOf ay).Coprime (2 ^ e) :=
         (h2p.coprime_iff_not_dvd.mpr hay).symm.pow_right e
-      exact mem_of_orderOf_dvd_card
+      exact IsCyclic.mem_of_orderOf_dvd_card
         (hK_card ▸ hycop.dvd_of_dvd_mul_left (hGM ▸ orderOf_dvd_natCard ay))
     exact K.mul_mem hax_K hay_K
   refine ⟨Subgroup.closure T, A.isASubgroup_closure_of_isASet hTA, ?_, ?_⟩

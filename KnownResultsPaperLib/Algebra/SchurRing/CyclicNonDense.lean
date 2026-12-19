@@ -274,7 +274,7 @@ theorem isWedgeProduct_of_not_isDense {A : SchurRing F G} (hdense : ¬ A.IsDense
   obtain ⟨g, w, hw, hwg⟩ : ∃ g, ∃ w ∈ A.basicSet g, ¬ orderOf w ∣ orderOf g := by
     by_contra! h0
     exact hU fun x hx y hy =>
-      mem_of_orderOf_dvd_card ((h0 x y hy).trans (Subgroup.orderOf_dvd_natCard U hx))
+      IsCyclic.mem_of_orderOf_dvd_card ((h0 x y hy).trans (Subgroup.orderOf_dvd_natCard U hx))
   obtain ⟨p, a, hp, hpw, hpg⟩ : ∃ p a : ℕ, p.Prime ∧ p ^ (a + 1) ∣ orderOf w ∧
       p ^ a ∣ orderOf g ∧ ¬ p ^ (a + 1) ∣ orderOf g := by
     obtain ⟨p, k, hp, hk, hkg⟩ : ∃ p k : ℕ, p.Prime ∧ p ^ k ∣ orderOf w ∧ ¬ p ^ k ∣ orderOf g := by
@@ -303,7 +303,7 @@ theorem isWedgeProduct_of_not_isDense {A : SchurRing F G} (hdense : ¬ A.IsDense
     obtain ⟨j, x, y, hx, hy, hxy⟩ := exists_mul_eq_of_prime hp g
     have hgPR : g ∈ P ⊔ R := by
       rw [← hxy, mul_comm]
-      refine Subgroup.mul_mem_sup (mem_of_orderOf_dvd_card ?_) (hR.mpr hx)
+      refine Subgroup.mul_mem_sup (IsCyclic.mem_of_orderOf_dvd_card ?_) (hR.mpr hx)
       have h1 : ¬ p ^ (a + 1) ∣ p ^ j := by
         rw [← hy, ← pow_dvd_orderOf_mul_iff hp hx, mul_comm, hxy]; exact hpg.2
       have h2 : ¬ a + 1 ≤ j := fun h => h1 (pow_dvd_pow p h)

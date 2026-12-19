@@ -34,7 +34,7 @@ theorem IsPeriodicAt.of_mem {A : SchurRing F G} {Q : Subgroup G} {q : ℕ} (hQA 
   have := Fintype.ofFinite G
   have hmem : ∀ z : G, z ∈ Q ↔ z ^ q = 1 := fun z =>
     ⟨fun h => orderOf_dvd_iff_pow_eq_one.mp (hQ ▸ Q.orderOf_dvd_natCard h), fun h =>
-      mem_of_orderOf_dvd_card (hQ ▸ orderOf_dvd_of_pow_eq_one h)⟩
+      IsCyclic.mem_of_orderOf_dvd_card (hQ ▸ orderOf_dvd_of_pow_eq_one h)⟩
   let S : Finset G := {z | z ∈ Q}
   have hS : A.IsASet (S : Set G) := by
     have h : (S : Set G) = Q := by ext z; simp [S]
@@ -84,7 +84,7 @@ theorem isASet_pow_of_not_isPeriodicAt {A : SchurRing F G} {Q : Subgroup G} {q :
     rw [IsPeriodicAt, A.basicSet_eq_of_mem (A.basicSet_mem x) hv] at h1
     push Not at h1
     obtain ⟨z, hz, hzv⟩ := h1
-    exact not_dvd_card_pow_eq hq hv hz hzv
+    exact IsCyclic.not_dvd_card_filter_pow_eq hq hv hz hzv
   · intro hg
     obtain ⟨v, hv⟩ := card_ne_zero.mp fun h0 => hg (h0 ▸ dvd_zero q)
     exact ⟨v, mem_filter.mp hv⟩

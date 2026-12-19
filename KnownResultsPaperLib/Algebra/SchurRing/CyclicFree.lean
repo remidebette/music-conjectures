@@ -56,34 +56,20 @@ theorem mulAut_pow_mem_basicSet (A : SchurRing F G) {x : G} {σ : MulAut G}
 
 variable [CharZero F] [Finite G] [IsCyclic G]
 
-/-- Multiplying `x` by `w` keeps its order if `w ^ m = 1` and `m ^ 2` divides this order. -/
-theorem orderOf_mul_eq_of_pow_eq_one {x w : G} {m : ℕ} (hw : w ^ m = 1)
-    (hm : m * m ∣ orderOf x) : orderOf (w * x) = orderOf x := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact (orderOf_pos x).ne' (by simpa using hm)
-  have h1 : w ∈ Subgroup.zpowers (x ^ m) := by
-    rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, orderOf_pow_of_dvd hm0 ((dvd_mul_right m m).trans hm)]
-    exact (orderOf_dvd_of_pow_eq_one hw).trans (Nat.dvd_div_of_mul_dvd hm)
-  have h2 : w ∈ Subgroup.zpowers (w * x) := by
-    refine Subgroup.zpowers_le.mpr ?_ h1
-    have h3 := Subgroup.pow_mem _ (Subgroup.mem_zpowers (w * x)) m
-    rwa [mul_pow, hw, one_mul] at h3
-  refine Nat.dvd_antisymm ?_ ?_ <;> rw [← IsCyclic.mem_zpowers_iff_orderOf_dvd]
-  · exact Subgroup.mul_mem _ (Subgroup.zpowers_le.mpr
-      (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) m) h1) (Subgroup.mem_zpowers x)
-  · exact (Subgroup.mul_mem_cancel_left _ h2).mp (Subgroup.mem_zpowers _)
-
 /-- One element `z ≠ 1` with `z ^ q = 1` and `z * x` in the basic set of `x` is enough for this
 basic set to be periodic at `q`. -/
 theorem isPeriodicAt_of_mem {A : SchurRing F G} {q : ℕ} (hq : q.Prime) {x z : G}
     (hq2 : q * q ∣ orderOf x) (hz : z ^ q = 1) (hz1 : z ≠ 1) (hmem : z * x ∈ A.basicSet x) :
     A.IsPeriodicAt q x := by
   intro y hy
+  have hoz : orderOf z = q := orderOf_eq_prime hz hz1 (hp := ⟨hq⟩)
   obtain ⟨σ, hσx, hσ⟩ := A.exists_mulAut_of_mem_basicSet hmem
-    (orderOf_mul_eq_of_pow_eq_one hz hq2).symm
+    ((show Commute z x from (IsCyclic.commGroup (α := G)).mul_comm z x).orderOf_mul_eq_right_of_forall_prime_mul_dvd
+      (isOfFinOrder_of_finite x) fun p hp hpz => by
+        rw [hoz] at hpz ⊢
+        rwa [(Nat.prime_dvd_prime_iff_eq hp hq).mp hpz]).symm
   have hyz : y ∈ Subgroup.zpowers z := by
-    rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, orderOf_eq_prime hz hz1 (hp := ⟨hq⟩)]
+    rw [IsCyclic.mem_zpowers_iff_orderOf_dvd, hoz]
     exact orderOf_dvd_of_pow_eq_one hy
   obtain ⟨n, rfl⟩ := Submonoid.mem_powers_iff _ _ |>.mp (mem_powers_iff_mem_zpowers.mpr hyz)
   have h1 := A.mulAut_pow_mem_basicSet hσ n

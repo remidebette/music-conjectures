@@ -45,3 +45,29 @@ When the pins move, these are to be compared with ours before anything of ours i
   `KnownResults/Combinatorics/Polymatroid/GreedyVertices.lean` (Mathlib and Tau Ceti only) fits it.
 
 Offering either is the maintainer's decision.
+
+## General group lemmas found nowhere else
+
+A comparison of the general group-theory helpers under our Schur ring, circulant,
+neo-Riemannian and `ZMod` files with Mathlib, PaperLib, Tau Ceti and AxiomMath/CFSG (by name and
+statement search; CFSG was not downloaded) found the following with no counterpart. They are
+small lemmas that could be offered upward on their own, separately from the results they serve.
+
+| Declaration | File | Statement |
+|---|---|---|
+| `IsCyclic.exists_mulAut_apply_eq` | `KnownResults/GroupTheory/SpecificGroups/CyclicMulAut.lean` | in a finite cyclic group, two elements of the same order are exchanged by an automorphism |
+| `IsCyclic.mem_zpowers_iff_orderOf_dvd` | same file | in a cyclic group, `y` is a power of `x` exactly when its order divides that of `x` |
+| `IsCyclic.mulAut_mem_zpowers` | same file | an automorphism of a cyclic group sends `x` to a power of `x` |
+| `IsCyclic.exists_injective_complex` | same file | a finite cyclic group has an injective character into `ℂ` |
+| `IsCyclic.exists_mulAut_fix`, `IsCyclic.exists_mulAut_pow` (were `Algebra.SchurRing.exists_mulAut_fix`, `exists_mulAut_pow`) | same file | automorphisms of a cyclic group fixing a subgroup of coprime order, or acting on it as a given power |
+| `IsCyclic.coprime_card_of_inf_eq_bot` (was `Algebra.SchurRing.coprime_card_of_inf_eq_bot`) | same file | in a finite cyclic group, two subgroups that meet in `1` have coprime orders (Mathlib has the converse in any group, `Subgroup.inf_eq_bot_of_coprime`) |
+| `pow_zmod_val_mul`, `pow_zmod_val_one` (were `Algebra.SchurRing.pow_val_mul`, `pow_val_one`, on units only) | same file | in any monoid, `x ^ (a * b).val = (x ^ a.val) ^ b.val` and `x ^ (1 : ZMod (orderOf x)).val = x` for residues modulo the order of `x` |
+| `centralizer_range_eq_of_commute` | `KnownResults/GroupTheory/SpecificGroups/ChordDuality.lean` | two commuting transitive actions are each other's centralizer, with no finiteness (PaperLib's `eq_centralizer_of_isPretransitive_of_le_centralizer` asks for a finite faithful action) |
+| `one_add_pow_of_mul_self` | `KnownResults/RingTheory/ZMod/DifferencesUpToMultipliers.lean` | `(1 + z) ^ s = 1 + s * z` when `z * z = 0` |
+
+The cyclic-group lemmas above were moved out of the PaperLib-dependent Schur ring files into
+`KnownResults/GroupTheory/SpecificGroups/CyclicMulAut.lean` (Mathlib only), with the helpers they
+need (`IsCyclic.mem_of_orderOf_dvd_card`, `Subgroup.eq_one_of_mem_zpowers_of_coprime`,
+`Subgroup.eq_of_mul_eq_mul_of_coprime`), so they can be offered on their own. AxiomMath/CFSG holds
+no file whose copy would remove more lines than it adds.
+Offering any of them is the maintainer's decision.

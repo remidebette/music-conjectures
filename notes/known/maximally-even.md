@@ -101,7 +101,7 @@ The statements below are summaries written here.
   multiplicities). The rational case, the one of a finite note clock, is not there.
 - **Prismriver** (L. Aniva, C. Wang, FARM 2026, arXiv 2606.19936, https://codeberg.org/aniva/Prismriver):
   music theory in Lean 4; mentions Myhill's property in passing; no maximally even sets, scales
-  generated or three gaps (read the paper's text, not the code).
+  generated or three gaps.
 - **Coq**: M. Mayero, *The three gap theorem (Steinhaus conjecture)*, TYPES 1999,
   https://doi.org/10.1007/3-540-44557-9_10, arXiv cs/0609124 (irrational case).
 

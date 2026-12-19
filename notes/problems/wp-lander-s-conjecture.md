@@ -37,5 +37,4 @@ the difference set {0, 1, 2, 4, 5, 8, 10} (k = 7, λ = 3) has order 4; 15 and 4 
 
 ## Not verified
 
-- The Wikipedia page and the reduction steps were not read beyond the brief.
 - The ℤ/15 example was checked by a one-line Python count (every nonzero difference 3 times).
