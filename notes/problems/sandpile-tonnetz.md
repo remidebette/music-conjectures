@@ -551,6 +551,34 @@ notes' cokernels are `M` and `𝔸` modulo the relations of the group.
    the ranks but not the types: Theorem H needed the valuations of §4 on top of it, and H₂
    needs their two-variable analogue.
 
+4. **The curve in closed form, and its two branches.** With `g = 1 + z₁`, `h = 1 + z₂`,
+
+       g h (b b* − 9) = F(z₁, z₂) = 2(z₁² − z₁z₂ + z₂²) + z₁z₂(z₁ + z₂),
+
+   so `𝔸 = D₂/(F)`, and in the coordinates of 1 the curve is the quadratic
+   `(2 + z)s² − z(6 + z)s + 6z² = 0` in `s`. Put `h` at a root of unity `ζ` of order `3^k`,
+   `k ≥ 2`, so `z = ζ − 1` is a uniformizer of `O_k = ℤ₃[ζ]`, where 3 has valuation
+   `e = 2·3^(k−1)`. The sum of the two roots has valuation 2 and their product `e + 2`: the
+   Newton polygon has two slopes, both roots lie in `O_k`, with valuations 2 and `e` (the
+   branches `s = (unit) z²` and `s = 0` of 1, lifted). On either branch
+   `g h − 1 = s(1 + z) − z²` has valuation 2, hence `g = ζ⁻¹(1 + ε)` with `ε` of valuation 2,
+   and for `i ≥ k` the element `g^(3^i) − 1` has valuation `e(i − k + 2)`: cubing triples a
+   valuation below `e/2` and adds `e` to one above it, and `2·3^r` is never `e/2`. So over the
+   field of fractions the map `g^(3^i) − 1` of 1 is, at each of the `2·3^(k−1)` conjugates of
+   `ζ` and on each branch, multiplication by `3^(i−k+2)` times a unit. This explains the sizes
+   of the tail of the sharper form below: the `4·3^(k−1)` parts coming from the roots of unity of
+   order `3^k` are its `2·3^ℓ + 2·3^ℓ` parts with `ℓ = k − 1`. It does not give their values: if
+   `M` were the product of the rings `O_k` on the two branches, those parts would all equal
+   `i − k + 2` (twelve 2's on `Z/9 × Z/9`, where the group has six 2's and six 1's). `M` is a
+   proper sublattice of that product, glued between the branches and between the orders `k`,
+   and the types depend on the gluing, as the index-3 order did in Theorem H. H₂ stays open.
+
+A remark on the comparison itself: ordering the vertices as triads then notes,
+`L_G = [[3, −B], [−Bᵀ, 3]]`, and `L_H = 9 − BᵀB` is three times the Schur complement of `L_G`
+on the notes. Removing each triad and joining its three notes by a triangle is the star-triangle
+move of electrical networks, with conductance 1/3 on each new edge; the note graph is that
+network with every edge scaled by 3.
+
 **A sharper form for standard generators** (computed with `--rank-two`, not proved). For
 `P = Z/3^i × Z/3^j`, `i ≥ j ≥ 1`, `m = i + j`, `g` and `h` the standard generators, the triads'
 3-part is `(m + 1, m, m, m − 1, m − 1)` followed, for each `ℓ = 1, …, j − 1`, by `2·3^ℓ` parts
