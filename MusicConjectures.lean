@@ -118,6 +118,13 @@ public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.ChordTypeNecklace
 public import MusicConjectures.Chords.BCINoteClocks
 public import MusicConjectures.Chords.BCISlides
+public import MusicConjectures.Chords.BCICompute
+public import MusicConjectures.Chords.BCIPrime
+public import MusicConjectures.Chords.BCIPrimitive
+public import MusicConjectures.Chords.BCISmall
+public import MusicConjectures.Chords.BCITwelve
+public import MusicConjectures.Chords.BCITwicePrime
+public import MusicConjectures.Chords.BCIWebMoves
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration
