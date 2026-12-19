@@ -54,7 +54,8 @@ theorem governs_of_coprime {A : SchurRing F G} (hA : A.IsDense) {x y : G}
     Subgroup.inv_mem _ (Subgroup.mem_zpowers y), mul_inv_cancel_right x y⟩ hw
   obtain ⟨σ, rfl, -⟩ := A.exists_mulAut_of_mem_basicSet ha (A.orderOf_eq_of_mem_basicSet hA ha).symm
   refine ⟨σ, ha, ?_⟩
-  refine eq_of_mul_eq_mul_of_coprime (c := σ y) (c' := c⁻¹) h (IsCyclic.mulAut_mem_zpowers σ x)
+  refine Subgroup.eq_of_mul_eq_mul_of_coprime (c := σ y) (c' := c⁻¹) h
+    (IsCyclic.mulAut_mem_zpowers σ x)
     (hA (Subgroup.zpowers x) x (Subgroup.mem_zpowers x) hw) (IsCyclic.mulAut_mem_zpowers σ y)
     (Subgroup.inv_mem _ hc) ?_
   rw [← map_mul, eq_mul_inv_iff_mul_eq]

@@ -285,8 +285,8 @@ theorem isArcTransitive_cayley_iff_of_isCyclic {S : Set G} (hgen : Subgroup.clos
     exact IsCyclic.mem_zpowers_iff_orderOf_dvd.mpr (MulEquiv.orderOf_eq σ s).dvd
   · obtain ⟨H, K, S₁, S₂, e, hH1, hK1, -, -, he, hSe, ⟨-, h2⟩, ⟨-, h3⟩⟩ :=
       exists_factors hgen hS hs h
-    refine Or.inr (Or.inr (Or.inl ⟨H, K, S₁, S₂, hH1, hK1, coprime_card_of_inf_eq_bot ?_, h2, h3,
-      ⟨⟨e.symm.toEquiv, fun {a b} => ?_⟩⟩⟩))
+    refine Or.inr (Or.inr (Or.inl ⟨H, K, S₁, S₂, hH1, hK1,
+      IsCyclic.coprime_card_of_inf_eq_bot ?_, h2, h3, ⟨⟨e.symm.toEquiv, fun {a b} => ?_⟩⟩⟩))
     · refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
       have h2 : e (⟨x, hx.1⟩, 1) = e (1, ⟨x, hx.2⟩) := by rw [he, he]; simp
       exact congrArg Subtype.val (Prod.ext_iff.mp (e.injective h2)).1
