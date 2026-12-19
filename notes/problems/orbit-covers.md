@@ -363,7 +363,7 @@ chord of G major.
 
 The minimal cadential sets are a functor on the keys and the transpositions (§5.3.4,
 `CadentialFunctor.lean`), and the maps between chord types do not carry them (his Example 5.3, p. 52,
-`quartal_not_cadential`). The stack restricts to a choice of modes, such as major and minor
+`quartal_not_cadential`, in every tuning of the major scale). The stack restricts to a choice of modes, such as major and minor
 (§5.3.3.1, `selectedFunctor` in `ModalSystems.lean`).
 
 ## Lowering and raising notes: the order of scales
