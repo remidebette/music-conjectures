@@ -33,8 +33,10 @@ their order).
 
 **Sources.** Christoffel words are Lyndon words: J. Berstel, A. Lauve, C. Reutenauer,
 F. Saliola, *Combinatorics on Words: Christoffel Words and Repetitions in Words*, CRM Monograph
-Series 27, AMS (2008), Part I (the result that lower Christoffel words of coprime parameters are
-Lyndon). The proof here reduces to PaperLib's `List.isLyndon_lowerChristoffel`
+Series 27, AMS (2008), Theorem 6.4, p. 50 (a word is a Christoffel word exactly when it is a
+balanced Lyndon word; the direction used here, credited there to J. Berstel and A. de Luca, 1997),
+and the remark on p. 48 (a lower Christoffel word is the first row of its Burrows–Wheeler matrix,
+so the least of its conjugates). The proof here reduces to PaperLib's `List.isLyndon_lowerChristoffel`
 (`PaperLib/Combinatorics/Words/Lyndon.lean`, release v4.36.0; AI-written and agent-reviewed only:
 for `1 ≤ a`, `1 ≤ b` coprime, `List.IsLyndon (List.lowerChristoffel a b)`)
 through `ChristoffelScales.modeSteps_jFun_zero` (the steps are the Christoffel word with its letters
