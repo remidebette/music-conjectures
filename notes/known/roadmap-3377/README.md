@@ -18,6 +18,8 @@ universal algebras* (1970); G. Huet, *Confluent reductions*, J. ACM 27 (1980); S
 J.-J. Lévy on the lexicographic path order (1980). (Which theorem goes with which target: see the
 roadmap's README at the commit above.)
 
+Sources for what is proved here (printed pages): Klop 1990, Thm 2.1.1, p. 7, Tables 4 and 5, p. 8, Def. 2.2.1, 2.2.2 and Thm 2.2.3, p. 10; Klop 1987, §4, p. 23, Table 12, p. 25, Thms 4.1 and 4.2, p. 26.
+
 Its definitions (numbered 1.1, 2.1, 3.1, 4.1) are the one-step rewrite relation of a rule set on
 Mathlib's first-order terms, critical pairs, the lexicographic path order (the first and third
 copied from another roadmap, WellQuasiOrdersAndKruskal), and the ten group rules of Knuth and
@@ -31,13 +33,13 @@ checked before relying on them.
 
 | # | Target (our summary) | Planned route (our summary) | At our pin |
 |---|---|---|---|
-| 1.2 | two terms are equal by the equations used both ways exactly when they agree in every model of the equations (Birkhoff, in rewriting form) | soundness by induction on the conversion; completeness through the term model, the quotient by convertibility | partly: PaperLib `derives_iff_forall_modelsFinEquations` (`ModelTheory/UniversalAlgebra/EquationalBasis.lean`), for Birkhoff's derivation calculus, not for the conversion of a rewrite relation |
+| 1.2 | two terms are equal by the equations used both ways exactly when they agree in every model of the equations (Birkhoff, in rewriting form) | soundness by induction on the conversion; completeness through the term model, the quotient by convertibility | proved: `Computability.RewritingLambda.eqvGen_termRewriteStep_iff` (`KnownResultsPaperLib/Computability/TermRewriting/BirkhoffConversion.lean`), through PaperLib's congruence quotients; PaperLib's `derives_iff_forall_modelsFinEquations` is the same theorem for its derivation calculus |
 | 1.3 | Newman's lemma: a terminating, locally confluent relation is confluent | well-founded induction along the converse relation | have: cslib `LocallyConfluent.terminating_toConfluent` (`Foundations/Relation/Confluence.lean`); PaperLib `newmanLemma_confluent_of_sn_local` (`NewmanKnuthBendixRpo.lean`) |
 | 2.2 | critical pair lemma: local confluence of rewriting exactly when every critical pair is joinable | case analysis on where the two redexes sit: apart, nested inside a variable, or overlapping | have (for its own critical pairs, variables an infinite type): PaperLib `firstOrderCriticalPairs_joinable_iff_local` |
 | 2.3 | Knuth–Bendix criterion: a terminating rewrite relation is confluent exactly when every critical pair is joinable | 2.2 with Newman's lemma | have: PaperLib `knuthBendix_confluent_iff_criticalPairs_of_sn` |
 | 3.2 | for a strict precedence on symbols, the lexicographic path order is a strict order on terms | transitivity by induction on the sum of the three term sizes; irreflexivity by induction on the term | have: PaperLib `lpo_trans`, `lpo_irrefl` (also `wellFounded_lpo`) |
-| 4.2 | the ten group rules terminate and are confluent | termination by the path order with a precedence on the symbols; confluence by checking every critical pair (2.3) | missing (PaperLib has only small example systems, `exists_lpo_terminating_confluent_trs`) |
-| 4.3 | the word problem for groups: two group terms agree in every group exactly when they have a common reduct under the ten rules | 4.2 gives unique normal forms; Birkhoff's theorem (1.2) links them to the group axioms | missing; Tau Ceti has the free-group evaluation of group terms (`FirstOrder.Language.group.Term.realize_eq_lift`, `ModelTheory/Algebra/Group/TermWord.lean`), the semantic side |
+| 4.2 | the ten group rules terminate and are confluent | termination by the path order with a precedence on the symbols; confluence by checking every critical pair (2.3) | proved: `isStrongNormalizing_groupRules`, `isConfluent_groupRules` (`KnownResultsPaperLib/Computability/TermRewriting/GroupRules.lean`); confluence through the normal forms (terms of reduced words) rather than case by case on the critical pairs, which are then joinable by the Knuth–Bendix criterion (`allFirstOrderCriticalPairsJoinable_groupRules`) |
+| 4.3 | the word problem for groups: two group terms agree in every group exactly when they have a common reduct under the ten rules | 4.2 gives unique normal forms; Birkhoff's theorem (1.2) links them to the group axioms | proved: `group_identity_iff_joinable` (`KnownResultsPaperLib/Computability/TermRewriting/GroupWordProblem.lean`), through the free group on the variables |
 
 Nearby, not targets: PaperLib also has the string rewriting form of the critical pair theorem
 (`GroupTheory/Monoid/Rewriting/KnuthBendix.lean`) and further term rewriting files in
