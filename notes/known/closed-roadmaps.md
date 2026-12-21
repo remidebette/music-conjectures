@@ -10,6 +10,8 @@ back to Tau Ceti is the maintainer's decision.
 
 ### 3456, maximally even sets and well-formed scales (`roadmap-3456/`)
 
+Reopened since; kept here all the same (`notes/upstream.md`).
+
 Ten targets as statements and one proof (4.2).
 
 | # | Target | State |
