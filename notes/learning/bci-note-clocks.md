@@ -103,7 +103,10 @@ has a pair of chords with one web. On `p²` notes: the multiples of `p` with `{1
 multiples of `p` with `{1, 1 + 2 p}`; the renaming doubles each note's distance to its residue
 modulo `p`. (It was known before but for 18, by another road: BCI implies CI, SAI Theorem 1, p. 2,
 and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5.) The "if" half is known for the `n` with `gcd(n, φ(n)) = 1`
-(15, 33, 35, …), through Pálfy's theorem on structures with a cyclic automorphism. In Lean: every
+(15, 33, 35, …), through Pálfy's theorem on structures with a cyclic automorphism, and for the
+odd products of two or three distinct primes (21, 39, 105, …), through Morris's theorem that the
+dihedral groups of those orders twice over are DCI (J. Morris, arXiv:2311.12277, 2023, Theorem
+1.2, p. 2; the web is a Cayley graph of the dihedral group on its reflections). In Lean: every
 prime (`isBCI_prime`, `Chords/BCIPrime.lean`: Sylow's theorem makes the transpositions and their
 renamed copy conjugate), every twice an odd prime (`isBCI_twicePrime`, `Chords/BCITwicePrime.lean`:
 the same Sylow step on the even translations, and a count of the notes a bijection of order `p`

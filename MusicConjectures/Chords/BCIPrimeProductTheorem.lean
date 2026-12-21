@@ -24,7 +24,10 @@ point-symmetric structures", Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336,
 chords whose differences are all distinct (configurations), every cyclic group is BCI:
 K. Koike, I. Kovács, D. Marušič, M. Muzychuk, "Cyclic groups are CI-groups for balanced
 configurations", Des. Codes Cryptogr. 87 (2019), 1227–1235, arXiv:1511.07285, the main theorem
-(stated in the abstract, p. 1227).
+(stated in the abstract, p. 1227). For odd `q p` the theorem is known by another road: the web is
+a Cayley graph of the dihedral group of order `2 q p` on its reflections, and that group is DCI
+(J. Morris, "Dihedral groups of order 2pq or 2pqr are DCI", arXiv:2311.12277, 2023, Theorem 1.2,
+p. 2).
 -/
 
 @[expose] public section

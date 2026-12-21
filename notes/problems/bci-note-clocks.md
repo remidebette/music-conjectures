@@ -87,11 +87,18 @@ Pages are those of the arXiv versions where there is one.
 - D. Wiedemann, M. E. Zieve, "Equivalence of sparse circulants: the bipartite Ádám problem",
   arXiv:0706.1567, Theorem 1.1 (p. 2): chords of at most three notes always (in Lean here:
   `triadNerveConverse`).
+- J. Morris, "Dihedral groups of order 2pq or 2pqr are DCI", arXiv:2311.12277 (2023), Theorem
+  1.2 (p. 2): for distinct odd primes `p`, `q`, `r`, the dihedral groups of order `2 p q` and
+  `2 p q r` are DCI (two Cayley digraphs on the group are isomorphic only through an automorphism
+  of the group). The web of a chord on `n` notes is a Cayley graph of the dihedral group of order
+  `2 n` whose connection set is made of reflections, and the automorphisms of that group act on
+  the reflections as `x ↦ u x + t`: so every odd `q p` and every odd `q p r` (105, 165, …) is BCI.
 
 So the cyclic BCI groups are known to lie among the CI ones. Which of those are BCI was not found
-in these papers beyond the primes, 4, 9, `2 p` and, through Pálfy's theorem, the `n` with
-`gcd(n, φ(n)) = 1`. The products of two primes `q p` with `q` odd and `q | p - 1` (21, 39, 55, 57, …) were
-not among them; they are now proved here (`isBCI_primeProduct`, below).
+in these papers beyond the primes, 4, 9, `2 p`, through Pálfy's theorem the `n` with
+`gcd(n, φ(n)) = 1`, and through Morris's theorem the odd products of two or three distinct
+primes. `isBCI_primeProduct` (below) proves every `q p` in Lean, by an elementary argument of our
+own.
 
 ## Computed (`scripts/bci_note_clocks.js`, every chord, `n` = 3 to 30)
 
@@ -194,8 +201,9 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   `p²` or `9 p` notes inside it (`p ≥ 5` prime), and each of those has an explicit pair of chords
   with the same web (next section). What is ours is 18, the two families and a proof that rests on
   explicit renamings only.
-- *If.* Known for the primes, 4, 9, `2 p`, and the `n` with `gcd(n, φ(n)) = 1` (15, 33, 35, …;
-  Pálfy's theorem, above). **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
+- *If.* Known for the primes, 4, 9, `2 p`, the `n` with `gcd(n, φ(n)) = 1` (15, 33, 35, …;
+  Pálfy's theorem, above) and the odd products of two or three distinct primes (21, 39, 105, …;
+  Morris's theorem, above). **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
   every `2 p` with `p` an odd prime (`isBCI_twicePrime`, by our own argument, below), **every
   product `q p` of two distinct primes** (`isBCI_primeProduct`, our own argument, below: 15, 21,
   33, 35, 39, 51, 55, 57, …, and `2 p` again), and 4, 6, 9, 10, 12, 14 and 15 by computation
@@ -263,7 +271,7 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | Two primes, `p²` not dividing the block-keeping group: Sylow for `p`, then for `q` inside the bijections commuting with adding `q`, and Bézout | `exists_affine_of_not_sq_dvd` (`BCIPrimeProduct`) | proved |
 | Two primes `q < p`, `p²` dividing it: a skew fiber translation keeps the blocks, and the chord splits at most one class modulo `q` | `exists_skew_of_sq_dvd`, `isSplit_eq` (`BCIPrimeProductFiber`) | proved |
 | The fiber translations form a Sylow `p`-subgroup (order `p ^ q`); chords splitting at most one class, through Babai's DCI theorem on `ZMod q` (PaperLib) and the Chinese remainder theorem | `card_fib`, `exists_conj_fib`, `cols`, `exists_mul_of_iff`, `affineEquiv_of_cols` (`BCIPrimeProductSpecial`) | proved |
-| **Every `q p` is BCI** (`q < p` primes; 21, 39, 55, … new as far as the papers above go) | `isBCI_primeProduct` (`BCIPrimeProductTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
+| **Every `q p` is BCI** (`q < p` primes; the odd ones known through Morris, Theorem 1.2, p. 2) | `isBCI_primeProduct` (`BCIPrimeProductTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
 | The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for `4 p` and for products of three or more primes (20, 28, 30, 42, 44, …) |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
