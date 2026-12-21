@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Chords.BCIPrimeProductFiber
 public import Mathlib.Data.Nat.Choose.Factorization
 public import Mathlib.SetTheory.Cardinal.Finite
+public import PaperLib.Combinatorics.Digraph.CayleyIsomorphism.Basic
 
 /-!
 # Two primes: chords with at most one split class
@@ -319,5 +320,335 @@ theorem cols {f : Equiv.Perm (ZMod (q * p))}
         have := fib_sub_eq hf (x := f x) (y := f x + m • (k (f x) - f x))
           (by rw [map_add, map_nsmul, red_fib_sub hf, smul_zero, add_zero])
         linear_combination this
+
+/-! ### Residues modulo `p` -/
+
+/-- The residue modulo `p` of a note of `ZMod (q p)`. -/
+def redp : ZMod (q * p) →+* ZMod p := ZMod.castHom (dvd_mul_left p q) (ZMod p)
+
+/-- A note is fixed by its residues modulo `q` and modulo `p`. -/
+theorem eq_of_red_redp (hqp : q ≠ p) {x y : ZMod (q * p)} (h1 : red x = red y)
+    (h2 : redp x = redp y) : x = y := by
+  have hw : ((x - y).val : ZMod (q * p)) = x - y := ZMod.natCast_zmod_val _
+  have h1' : red (x - y) = 0 := by rw [map_sub, h1, sub_self]
+  have h2' : redp (x - y) = 0 := by rw [map_sub, h2, sub_self]
+  rw [← hw, map_natCast, ZMod.natCast_eq_zero_iff] at h1' h2'
+  have hcop : Nat.Coprime q p := (Nat.coprime_primes hq.out hp.out).mpr hqp
+  have := hcop.mul_dvd_of_dvd_of_dvd h1' h2'
+  rw [← ZMod.natCast_eq_zero_iff, hw, sub_eq_zero] at this
+  exact this
+
+/-- **The Chinese remainder theorem**: any residues modulo `q` and `p` are those of a note. -/
+theorem exists_red_redp (hqp : q ≠ p) (i : ZMod q) (j : ZMod p) :
+    ∃ x : ZMod (q * p), red x = i ∧ redp x = j := by
+  have hinj : Function.Injective fun x : ZMod (q * p) => (red x, redp x) := fun x y h =>
+    eq_of_red_redp hqp (congrArg Prod.fst h) (congrArg Prod.snd h)
+  have hbij := (Fintype.bijective_iff_injective_and_card _).mpr
+    ⟨hinj, by rw [Fintype.card_prod, ZMod.card, ZMod.card, ZMod.card]⟩
+  obtain ⟨x, hx⟩ := hbij.2 (i, j)
+  exact ⟨x, congrArg Prod.fst hx, congrArg Prod.snd hx⟩
+
+/-- A note with residue `0` modulo `p` times `q` is `0`. -/
+theorem mul_q_eq_zero {w : ZMod (q * p)} (h : redp w = 0) : w * q = 0 := by
+  have hw : ((w.val : ℕ) : ZMod (q * p)) = w := ZMod.natCast_zmod_val _
+  rw [← hw, map_natCast, ZMod.natCast_eq_zero_iff] at h
+  rw [← hw, ← Nat.cast_mul, ZMod.natCast_eq_zero_iff]
+  have := Nat.mul_dvd_mul_left q h
+  rwa [Nat.mul_comm q w.val] at this
+
+/-- A unit with given nonzero residues. -/
+theorem exists_unit (hqp : q ≠ p) {i : ZMod q} {j : ZMod p} (hi : i ≠ 0) (hj : j ≠ 0) :
+    ∃ U V : ZMod (q * p), red U = i ∧ redp U = j ∧ U * V = 1 := by
+  obtain ⟨U, hU1, hU2⟩ := exists_red_redp hqp i j
+  obtain ⟨V, hV1, hV2⟩ := exists_red_redp hqp i⁻¹ j⁻¹
+  refine ⟨U, V, hU1, hU2, eq_of_red_redp hqp ?_ ?_⟩
+  · rw [map_mul, map_one, hU1, hV1, mul_inv_cancel₀ hi]
+  · rw [map_mul, map_one, hU2, hV2, mul_inv_cancel₀ hj]
+
+/-- An affine map with invertible slope is injective. -/
+theorem injective_affine {n : ℕ} {U V b : ZMod n} (hUV : U * V = 1) :
+    Function.Injective fun x : ZMod n => U * x + b := by
+  intro x y h
+  simp only [add_left_inj] at h
+  have := congrArg (V * ·) h
+  simp only [← mul_assoc, mul_comm V U, hUV, one_mul] at this
+  exact this
+
+/-! ### Classes inside a set, meeting it, split by it -/
+
+/-- The class `i` lies inside `T`. -/
+def IsFull (T : Finset (ZMod (q * p))) (i : ZMod q) : Prop := ∀ z, red z = i → z ∈ T
+
+omit hp in
+theorem isFull_blk {A : Finset (ZMod (q * p))} {x : ZMod (q * p)} {c : ZMod q} :
+    IsFull (blk A x) c ↔ IsFull A (red x - c) := by
+  constructor
+  · intro h w hw
+    have := h (x - w) (by rw [map_sub, hw]; ring)
+    rwa [mem_blk, sub_sub_cancel] at this
+  · intro h z hz
+    rw [mem_blk]
+    exact h _ (by rw [map_sub, hz])
+
+omit hp in
+theorem isSplit_blk {A : Finset (ZMod (q * p))} {x : ZMod (q * p)} {c : ZMod q} :
+    IsSplit (blk A x) c ↔ IsSplit A (red x - c) := by
+  constructor
+  · rintro ⟨⟨a, ha, hac⟩, b, hb, hbc⟩
+    rw [mem_blk] at ha hb
+    exact ⟨⟨_, ha, by rw [map_sub, hac]⟩, _, hb, by rw [map_sub, hbc]⟩
+  · rintro ⟨⟨a, ha, hac⟩, b, hb, hbc⟩
+    refine ⟨⟨x - a, by rwa [mem_blk, sub_sub_cancel], ?_⟩, x - b, by
+      rwa [mem_blk, sub_sub_cancel], ?_⟩
+    · rw [map_sub, hac]; ring
+    · rw [map_sub, hbc]; ring
+
+section Transfer
+
+variable {f : Equiv.Perm (ZMod (q * p))} {ψ : ZMod q → ZMod q}
+  (hψ : ∀ z, red (f z) = ψ (red z)) (hψi : Function.Injective ψ)
+include hψ hψi
+
+omit hp in
+theorem isFull_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
+    IsFull T c ↔ IsFull (TwicePrime.act f T) (ψ c) := by
+  constructor
+  · intro h z hz
+    rw [TwicePrime.mem_act]
+    refine h _ (hψi ?_)
+    rw [← hψ, Equiv.apply_symm_apply, hz]
+  · intro h z hz
+    have := h (f z) (by rw [hψ, hz])
+    rwa [TwicePrime.mem_act, Equiv.symm_apply_apply] at this
+
+omit hp in
+theorem isSplit_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
+    IsSplit T c ↔ IsSplit (TwicePrime.act f T) (ψ c) := by
+  constructor
+  · rintro ⟨⟨a, ha, hac⟩, b, hb, hbc⟩
+    refine ⟨⟨f a, by rwa [TwicePrime.mem_act, Equiv.symm_apply_apply], by rw [hψ, hac]⟩, f b,
+      by rwa [TwicePrime.mem_act, Equiv.symm_apply_apply], by rw [hψ, hbc]⟩
+  · rintro ⟨⟨a, ha, hac⟩, b, hb, hbc⟩
+    rw [TwicePrime.mem_act] at ha hb
+    refine ⟨⟨_, ha, hψi ?_⟩, _, hb, hψi ?_⟩
+    · rw [← hψ, Equiv.apply_symm_apply, hac]
+    · rw [← hψ, Equiv.apply_symm_apply, hbc]
+
+end Transfer
+
+/-! ### Cayley digraphs on a prime number of classes -/
+
+omit hp in
+/-- **A bijection of `ZMod q` matching two difference relations is matched by a multiplication**,
+`q` prime: Babai's theorem that `ZMod q` is a DCI group. -/
+theorem exists_mul_of_iff {FA FB : ZMod q → Prop} (ψ : Equiv.Perm (ZMod q))
+    (h : ∀ z c, FA (z - c) ↔ FB (ψ z - ψ c)) :
+    ∃ u : ZMod q, u ≠ 0 ∧ ∀ i, FA i → FB (u * i) := by
+  let SA : Set (Multiplicative (ZMod q)) := {g | FA g.toAdd}
+  let SB : Set (Multiplicative (ZMod q)) := {g | FB g.toAdd}
+  let E : Multiplicative (ZMod q) ≃ Multiplicative (ZMod q) :=
+    Multiplicative.toAdd.trans (ψ.trans Multiplicative.ofAdd)
+  have iso : (Digraph.cayley _ SA).Iso (Digraph.cayley _ SB) := ⟨E, fun {a b} => by
+    simp only [Digraph.cayley_adj, SA, SB, Set.mem_ofPred_eq, toAdd_mul, toAdd_inv, E,
+      Equiv.trans_apply]
+    rw [neg_add_eq_sub, neg_add_eq_sub, h]
+    rfl⟩
+  obtain ⟨α, hα⟩ := Group.isDCIGroup_multiplicative_zmod_prime hq.out SA SB ⟨iso⟩
+  refine ⟨(α (Multiplicative.ofAdd 1)).toAdd, fun hu => ?_, fun i hi => ?_⟩
+  · have h1 : α (Multiplicative.ofAdd 1) = α 1 := by
+      rw [← ofAdd_toAdd (α _), hu, map_one]; rfl
+    have := congrArg Multiplicative.toAdd (α.injective h1)
+    exact one_ne_zero this
+  have hαi : α (Multiplicative.ofAdd i) =
+      Multiplicative.ofAdd ((α (Multiplicative.ofAdd 1)).toAdd * i) := by
+    conv_lhs => rw [← ZMod.natCast_zmod_val i, ← nsmul_one, ofAdd_nsmul, map_pow]
+    rw [← ofAdd_toAdd (α (Multiplicative.ofAdd 1) ^ i.val), toAdd_pow, nsmul_eq_mul,
+      ZMod.natCast_zmod_val, mul_comm]
+  have hmem : α (Multiplicative.ofAdd i) ∈ α '' SA := ⟨_, hi, rfl⟩
+  rw [hα, hαi] at hmem
+  exact hmem
+
+/-! ### Chords with at most one split class -/
+
+/-- **Two chords, the first with at most one split class, are affine images of each other if a
+bijection carries the blocks of one onto those of the other, sends classes into classes and is
+affine along each class.** With a split class, the classes inside the chords give isomorphic Cayley
+digraphs on `ZMod q` (`exists_mul_of_iff`) and the split class the slope modulo `p`; without one,
+the chords are unions of classes and the prime case `isBCI_prime` on `ZMod q` applies. -/
+theorem affineEquiv_of_cols (hqp : q ≠ p) {A B : Finset (ZMod (q * p))} (hAB : A.card = B.card)
+    (f : Equiv.Perm (ZMod (q * p))) (hf : permImg f (blocks A) = blocks B)
+    (hred : ∀ x y, red y = red x → red (f y) = red (f x))
+    (haff : ∀ x, ∃ d, red d = 0 ∧ d ≠ 0 ∧
+      ∀ m : ℕ, f (x + m • (q : ZMod (q * p))) = f x + m • d)
+    (hA : ∀ i i', IsSplit A i → IsSplit A i' → i = i') : AffineEquiv A B := by
+  -- classes go to classes
+  obtain ⟨ψ, hψdef⟩ : ∃ ψ : ZMod q → ZMod q, ∀ i, ψ i = red (f (lift i)) := ⟨_, fun _ => rfl⟩
+  have hψ : ∀ z, red (f z) = ψ (red z) := fun z => by
+    rw [hψdef]; exact hred _ _ (red_lift (p := p) _).symm
+  have hψs : Function.Surjective ψ := fun j =>
+    ⟨red (f.symm (lift j)), by rw [← hψ, Equiv.apply_symm_apply, red_lift]⟩
+  have hψb : Function.Bijective ψ := ⟨Finite.injective_iff_surjective.mpr hψs, hψs⟩
+  -- blocks go to blocks
+  have hblk : ∀ x, ∃ y, TwicePrime.act f (blk A x) = blk B y := by
+    intro x
+    have hmem : TwicePrime.act f (blk A x) ∈ permImg f (blocks A) :=
+      mem_image_of_mem _ (mem_image_of_mem _ (mem_univ x))
+    rw [hf] at hmem
+    obtain ⟨y, -, hy⟩ := mem_image.mp hmem
+    exact ⟨y, hy.symm⟩
+  have hblk' : ∀ y, ∃ x, TwicePrime.act f (blk A x) = blk B y := by
+    intro y
+    have hmem : blk B y ∈ blocks B := mem_image_of_mem _ (mem_univ y)
+    rw [← hf] at hmem
+    obtain ⟨s, hs, hsy⟩ := mem_image.mp hmem
+    obtain ⟨x, -, rfl⟩ := mem_image.mp hs
+    exact ⟨x, hsy⟩
+  have hfull : ∀ x y, TwicePrime.act f (blk A x) = blk B y →
+      ∀ c, IsFull A (red x - c) ↔ IsFull B (red y - ψ c) := by
+    intro x y hxy c
+    rw [← isFull_blk, ← isFull_blk, ← hxy]
+    exact isFull_act hψ hψb.1
+  have hsplit : ∀ x y, TwicePrime.act f (blk A x) = blk B y →
+      ∀ c, IsSplit A (red x - c) ↔ IsSplit B (red y - ψ c) := by
+    intro x y hxy c
+    rw [← isSplit_blk, ← isSplit_blk, ← hxy]
+    exact isSplit_act hψ hψb.1
+  by_cases hs : ∃ i₀, IsSplit A i₀
+  · obtain ⟨i₀, hi₀⟩ := hs
+    -- the split class of `B`
+    obtain ⟨y₀, hy₀⟩ := hblk (lift i₀)
+    obtain ⟨i₀', hi₀'⟩ : ∃ i₀' : ZMod q, i₀' = red y₀ - ψ 0 := ⟨_, rfl⟩
+    have hBi : ∀ j, IsSplit B j ↔ j = i₀' := by
+      intro j
+      constructor
+      · intro hj
+        obtain ⟨c, hc⟩ := hψs (red y₀ - j)
+        have h1 := (hsplit _ _ hy₀ c).mpr (by rw [hc, sub_sub_cancel]; exact hj)
+        have hc0 := hA _ _ h1 hi₀
+        rw [red_lift, sub_eq_self] at hc0
+        rw [hc0] at hc
+        rw [hi₀', hc]
+        ring
+      · rintro rfl
+        have := (hsplit _ _ hy₀ 0).mp (by rw [red_lift, sub_zero]; exact hi₀)
+        rwa [← hi₀'] at this
+    -- the split class of a block goes to that of its image
+    have hyx : ∀ x y, TwicePrime.act f (blk A x) = blk B y → red y = ψ (red x - i₀) + i₀' := by
+      intro x y hxy
+      have := (hsplit x y hxy (red x - i₀)).mp (by rw [sub_sub_cancel]; exact hi₀)
+      rw [hBi] at this
+      rw [← this]
+      ring
+    -- the classes inside: a Cayley digraph on `ZMod q`
+    have hrel : ∀ z c, IsFull A (z - c + i₀) ↔ IsFull B (ψ z - ψ c + i₀') := by
+      intro z c
+      obtain ⟨y, hy⟩ := hblk (lift (z + i₀))
+      have h1 := hfull _ _ hy c
+      rw [hyx _ _ hy, red_lift, add_sub_cancel_right] at h1
+      rw [show z - c + i₀ = z + i₀ - c by ring, h1,
+        show ψ z + i₀' - ψ c = ψ z - ψ c + i₀' by ring]
+    obtain ⟨u, hu0, hu⟩ := exists_mul_of_iff (FA := fun i => IsFull A (i + i₀))
+      (FB := fun i => IsFull B (i + i₀')) (Equiv.ofBijective ψ hψb) (fun z c => hrel z c)
+    -- along the split class: the slope modulo `p`
+    obtain ⟨d, hd0, hdne, hdm⟩ := haff 0
+    obtain ⟨m₀, hm₀⟩ := exists_nsmul_of_red_eq_zero hd0
+    have hD : redp (m₀ : ZMod (q * p)) ≠ 0 := by
+      intro h0
+      apply hdne
+      rw [hm₀, nsmul_eq_mul]
+      exact mul_q_eq_zero h0
+    obtain ⟨U, V, hU1, hU2, hUV⟩ := exists_unit hqp hu0 hD
+    have hUq : U * q = d := by
+      have : (U - m₀) * (q : ZMod (q * p)) = 0 := mul_q_eq_zero (by rw [map_sub, hU2, sub_self])
+      rw [hm₀, nsmul_eq_mul]
+      linear_combination this
+    refine ⟨U, V, y₀ - f 0 - U * lift i₀, hUV, eq_of_subset_of_card_le ?_ (by
+      rw [card_image_of_injective _ (injective_affine hUV), hAB])⟩
+    intro w hw
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hw
+    by_cases hai : red a = i₀
+    · obtain ⟨m, hm⟩ := exists_nsmul_of_red_eq_zero (d := lift i₀ - a)
+        (by rw [map_sub, red_lift, hai, sub_self])
+      have hfm : f (lift i₀ - a) = f 0 + U * (lift i₀ - a) := by
+        have := hdm m
+        rw [zero_add] at this
+        rw [hm, this, nsmul_eq_mul, nsmul_eq_mul, ← hUq]
+        ring
+      have hmem : f (lift i₀ - a) ∈ TwicePrime.act f (blk A (lift i₀)) := by
+        rw [TwicePrime.mem_act, Equiv.symm_apply_apply, mem_blk, sub_sub_cancel]
+        exact ha
+      rw [hy₀, mem_blk, hfm] at hmem
+      convert hmem using 1
+      ring
+    · have hfa : IsFull A (red a) := by
+        intro z hz
+        by_contra hzA
+        exact hai (hA _ _ ⟨⟨a, ha, rfl⟩, z, hzA, hz⟩ hi₀)
+      have h1 := hu (red a - i₀) (by show IsFull A (red a - i₀ + i₀); rwa [sub_add_cancel])
+      refine h1 _ ?_
+      have e1 := hyx _ _ hy₀
+      rw [red_lift, sub_self] at e1
+      have e2 := hψ 0
+      rw [map_zero (red (q := q) (p := p))] at e2
+      rw [map_add, map_sub, map_sub, map_mul, map_mul, hU1, e1, e2, red_lift]
+      ring
+  · -- no split class: the chords are unions of classes
+    push Not at hs
+    have hBs : ∀ j, ¬ IsSplit B j := by
+      intro j hj
+      obtain ⟨x, hx⟩ := hblk' 0
+      obtain ⟨c, hc⟩ := hψs (red (0 : ZMod (q * p)) - j)
+      exact hs _ ((hsplit x 0 hx c).mpr (by rw [hc, sub_sub_cancel]; exact hj))
+    have hunion : ∀ (C : Finset (ZMod (q * p))), (∀ j, ¬ IsSplit C j) →
+        (∀ a, a ∈ C ↔ red a ∈ univ.filter (fun i => lift i ∈ C)) ∧
+        ∀ i, IsFull C i ↔ i ∈ univ.filter (fun i => lift i ∈ C) := by
+      intro C hC
+      have h1 : ∀ a, a ∈ C ↔ red a ∈ univ.filter (fun i => lift i ∈ C) := by
+        intro a
+        rw [mem_filter, and_iff_right (mem_univ _)]
+        constructor
+        · intro ha
+          by_contra h
+          exact hC _ ⟨⟨a, ha, rfl⟩, _, h, red_lift _⟩
+        · intro h
+          by_contra ha
+          exact hC _ ⟨⟨_, h, red_lift _⟩, a, ha, rfl⟩
+      refine ⟨h1, fun i => ⟨fun h => ?_, fun h z hz => ?_⟩⟩
+      · rw [mem_filter]; exact ⟨mem_univ _, h _ (red_lift _)⟩
+      · rw [h1, hz]; exact h
+    obtain ⟨hAJ, hFJ⟩ := hunion A hs
+    obtain ⟨hBJ, hFJ'⟩ := hunion B hBs
+    set J := univ.filter (fun i => lift (p := p) i ∈ A)
+    set J' := univ.filter (fun i => lift (p := p) i ∈ B)
+    set Ψ := Equiv.ofBijective ψ hψb
+    have key : ∀ x y, TwicePrime.act f (blk A x) = blk B y →
+        (blk J (red x)).map Ψ.toEmbedding = blk J' (red y) := by
+      intro x y hxy
+      ext j
+      rw [mem_map_equiv, mem_blk, mem_blk, ← hFJ, ← hFJ', hfull x y hxy]
+      rw [show ψ (Ψ.symm j) = j from Ψ.apply_symm_apply j]
+    have hN : NerveIso J J' := by
+      refine nerveIso_of_blocks Ψ (fun x => ?_) (fun y => ?_)
+      · obtain ⟨y, hy⟩ := hblk (lift x)
+        refine ⟨red y, ?_⟩
+        have := key _ _ hy
+        rwa [red_lift] at this
+      · obtain ⟨x, hx⟩ := hblk' (lift y)
+        refine ⟨red x, ?_⟩
+        have := key _ _ hx
+        rwa [red_lift] at this
+    have hcard : J.card = J'.card := by
+      obtain ⟨y, hy⟩ := hblk 0
+      have := congrArg card (key _ _ hy)
+      rwa [card_map, card_blk, card_blk] at this
+    obtain ⟨u, v, b, huv, himg⟩ := isBCI_prime (p := q) J J' hcard hN
+    obtain ⟨U, V, hU1, -, hUV⟩ := exists_unit hqp (i := u) (j := 1)
+      (left_ne_zero_of_mul_eq_one huv) one_ne_zero
+    refine ⟨U, V, lift b, hUV, eq_of_subset_of_card_le ?_ (by
+      rw [card_image_of_injective _ (injective_affine hUV), hAB])⟩
+    intro w hw
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hw
+    rw [hBJ, ← himg, map_add, map_mul, hU1, red_lift]
+    exact mem_image_of_mem _ ((hAJ a).mp ha)
 
 end OrbitCover.PrimeProduct
