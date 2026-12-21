@@ -149,4 +149,114 @@ theorem exists_conj_fib' (hlt : q < p) (S S' : Finset (Finset (ZMod (q * p))))
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, x]
     group
 
+omit [NeZero q] hp in
+/-- Adding `c` carries the block at `x` to the block at `x + c`. -/
+theorem act_addRight_blk (A : Finset (ZMod (q * p))) (x c : ZMod (q * p)) :
+    TwicePrime.act (Equiv.addRight c) (blk A x) = blk A (x + c) := by
+  ext z
+  simp only [TwicePrime.mem_act, mem_blk, Equiv.addRight_symm, Equiv.coe_addRight]
+  rw [show x - (z + -c) = x + c - z by ring]
+
+omit [NeZero q] hp in
+/-- Adding a multiple of `q` is a fiber translation. -/
+theorem addRight_emb_mem_fib (m : ZMod p) :
+    Equiv.addRight (emb (q := q) m) ∈ (fib : Subgroup (Equiv.Perm (ZMod (q * p)))) := by
+  refine ⟨fun z => ?_, fun z => ?_⟩
+  · simp only [Equiv.coe_addRight, map_add, red_emb, add_zero]
+  · simp only [Equiv.coe_addRight]; ring
+
+/-- With a split class, the blocks at `x` plus distinct multiples of `q` are distinct. -/
+theorem blk_add_emb_injective {A : Finset (ZMod (q * p))} {j₀ : ZMod q} (hj₀ : IsSplit A j₀)
+    (x : ZMod (q * p)) : Function.Injective fun m : ZMod p => blk A (x + emb (q := q) m) := by
+  intro m m' h
+  have hd := eq_zero_of_isSplit hj₀ (d := emb (q := q) (m' - m)) (red_emb _) (fun b _ => by
+    have := congrArg (fun s => x + emb (q := q) m - b ∈ s) h
+    simp only [mem_blk] at this
+    rw [show x + emb (q := q) m - (x + emb (q := q) m - b) = b by ring,
+      show x + emb (q := q) m' - (x + emb (q := q) m - b) = b + emb (q := q) (m' - m) by
+        rw [show emb (q := q) m' = emb (q := q) (m' - m) + emb m by
+          rw [← emb_add, sub_add_cancel]]; ring] at this
+    exact iff_of_eq this)
+  rw [← emb_zero (q := q) (p := p)] at hd
+  exact (sub_eq_zero.mp (emb_injective hd)).symm
+
+/-- **A fiber translation keeping the blocks of a chord with a split class moves every block along
+its own classes, and all the split classes of the block by one amount.** -/
+theorem exists_emb_of_isSplit (hlt : q < p) {A : Finset (ZMod (q * p))}
+    {g : Equiv.Perm (ZMod (q * p))} (hg : g ∈ fib) (hgA : g ∈ keepGroup (blocks A))
+    {j₀ : ZMod q} (hj₀ : IsSplit A j₀) (x : ZMod (q * p)) :
+    ∃ m : ZMod p, ∀ j, IsSplit A j → ∀ a, red a = j → g (x - a) - (x - a) = emb m := by
+  set P := (fib : Subgroup (Equiv.Perm (ZMod (q * p)))) ⊓ keepGroup (blocks A)
+  have hPp : IsPGroup p P := isPGroup_fib.to_le inf_le_left
+  let _ : MulAction (Equiv.Perm (ZMod (q * p))) (Finset (ZMod (q * p))) :=
+    Finset.mulActionFinset
+  have hsm : ∀ (h : P) (s : Finset (ZMod (q * p))),
+      h • s = TwicePrime.act (h : Equiv.Perm (ZMod (q * p))) s := by
+    intro h s
+    show (h : Equiv.Perm (ZMod (q * p))) • s = _
+    rw [Finset.smul_finset_def, TwicePrime.act, Finset.map_eq_image]
+    rfl
+  have htr : ∀ m : ZMod p, Equiv.addRight (emb (q := q) m) ∈ P := fun m =>
+    ⟨addRight_emb_mem_fib m, blocks_image_add A _⟩
+  set O := MulAction.orbit P (blk A x)
+  set T := univ.image fun m : ZMod p => blk A (x + emb (q := q) m)
+  have hTcard : T.card = p := by
+    rw [card_image_of_injective _ (blk_add_emb_injective hj₀ x), card_univ, ZMod.card]
+  have hTO : (T : Set (Finset (ZMod (q * p)))) ⊆ O := by
+    intro s hs
+    obtain ⟨m, -, rfl⟩ := mem_image.mp hs
+    refine ⟨⟨_, htr m⟩, ?_⟩
+    change (⟨_, htr m⟩ : P) • blk A x = _
+    rw [hsm]
+    exact act_addRight_blk A x _
+  have hOB : O ⊆ (blocks A : Set (Finset (ZMod (q * p)))) := by
+    rintro s ⟨h, rfl⟩
+    change h • blk A x ∈ _
+    rw [hsm]
+    have hmem : TwicePrime.act (h : Equiv.Perm (ZMod (q * p))) (blk A x) ∈
+        permImg (h : Equiv.Perm (ZMod (q * p))) (blocks A) :=
+      mem_image_of_mem _ (mem_image_of_mem _ (mem_univ x))
+    rw [mem_keepGroup.mp h.2.2] at hmem
+    exact hmem
+  have hOfin : O.Finite := (blocks A).finite_toSet.subset hOB
+  have : Finite O := hOfin.to_subtype
+  obtain ⟨k, hk⟩ := hPp.card_orbit (blk A x)
+  rw [Nat.card_coe_set_eq] at hk
+  have hle : O.ncard ≤ q * p := by
+    calc O.ncard ≤ (blocks A : Set (Finset (ZMod (q * p)))).ncard :=
+          Set.ncard_le_ncard hOB (blocks A).finite_toSet
+      _ = (blocks A).card := Set.ncard_coe_finset _
+      _ ≤ (univ : Finset (ZMod (q * p))).card := card_image_le
+      _ = q * p := by rw [card_univ, ZMod.card]
+  have hge : p ≤ O.ncard := by
+    calc p = (T : Set (Finset (ZMod (q * p)))).ncard := by rw [Set.ncard_coe_finset, hTcard]
+      _ ≤ O.ncard := Set.ncard_le_ncard hTO hOfin
+  have hk1 : k = 1 := by
+    have h1 : p ^ 1 ≤ p ^ k := by rw [pow_one, ← hk]; exact hge
+    have h2 : p ^ k < p ^ 2 := by
+      rw [← hk]; calc O.ncard ≤ q * p := hle
+        _ < p * p := Nat.mul_lt_mul_of_pos_right hlt hp.out.pos
+        _ = p ^ 2 := (sq p).symm
+    have := (Nat.pow_le_pow_iff_right hp.out.one_lt).mp h1
+    have := (Nat.pow_lt_pow_iff_right hp.out.one_lt).mp h2
+    omega
+  have hOT : (T : Set (Finset (ZMod (q * p)))) = O :=
+    Set.eq_of_subset_of_ncard_le hTO (by rw [hk, hk1, pow_one, Set.ncard_coe_finset, hTcard])
+      hOfin
+  have hgO : TwicePrime.act g (blk A x) ∈ O := ⟨⟨g, hg, hgA⟩, hsm _ _⟩
+  rw [← hOT] at hgO
+  obtain ⟨m, -, hm⟩ := mem_image.mp (Finset.mem_coe.mp hgO)
+  refine ⟨m, fun j hj a ha => ?_⟩
+  have hd := eq_zero_of_isSplit hj (d := emb (q := q) m - (g (x - a) - (x - a)))
+    (by rw [map_sub, red_emb, red_fib_sub hg, sub_self]) (fun b hb => by
+      have hK : g (x - b) - (x - b) = g (x - a) - (x - a) :=
+        fib_sub_eq hg (by rw [map_sub, map_sub, hb, ha])
+      have h1 : b ∈ A ↔ g (x - b) ∈ TwicePrime.act g (blk A x) := by
+        rw [TwicePrime.mem_act, Equiv.symm_apply_apply, mem_blk, sub_sub_cancel]
+      rw [h1, ← hm, mem_blk,
+        show x + emb (q := q) m - g (x - b) = b + (emb (q := q) m - (g (x - a) - (x - a))) by
+          rw [← hK]; ring])
+  rw [sub_eq_zero] at hd
+  exact hd.symm
+
 end OrbitCover.PrimeProduct
