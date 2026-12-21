@@ -98,7 +98,7 @@ So the cyclic BCI groups are known to lie among the CI ones. Which of those are 
 in these papers beyond the primes, 4, 9, `2 p`, through Pálfy's theorem the `n` with
 `gcd(n, φ(n)) = 1`, and through Morris's theorem the odd products of two or three distinct
 primes. `isBCI_primeProduct` (below) proves every `q p` in Lean, by an elementary argument of our
-own.
+own, and `isBCI_fourP` every `4 p` (20, 28, 44, …), which was not found in these papers.
 
 ## Computed (`scripts/bci_note_clocks.js`, every chord, `n` = 3 to 30)
 
@@ -206,11 +206,12 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   Morris's theorem, above). **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
   every `2 p` with `p` an odd prime (`isBCI_twicePrime`, by our own argument, below), **every
   product `q p` of two distinct primes** (`isBCI_primeProduct`, our own argument, below: 15, 21,
-  33, 35, 39, 51, 55, 57, …, and `2 p` again), and 4, 6, 9, 10, 12, 14 and 15 by computation
-  (`isBCI_four` … `isBCI_fifteen`); so every such `n ≤ 19`, and 21, 22, 23, 26, 29. Computed for
-  every such `n ≤ 30`. Open in Lean: 20, 28, 30, then 42, 44, 52, … — the `4 p` and the products
-  of three or more primes (`2 q p`, `4 q p`, `q p r`, …). The first open as far as the papers
-  above go: 20, 28, 30, 42, 44. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
+  33, 35, 39, 51, 55, 57, …, and `2 p` again), **every `4 p` with `p ≥ 5` prime**
+  (`isBCI_fourP`, our own argument, below: 20, 28, 44, 52, …), and 4, 6, 9, 10, 12, 14 and 15 by
+  computation (`isBCI_four` … `isBCI_fifteen`); so every such `n ≤ 29`. Computed for every such
+  `n ≤ 30`. Open in Lean: the products of three or more primes (`2 q p`, `4 q p`, `q p r`, …):
+  30, 42, 60, 66, 70, …. The first not found in the papers above: 20, 28, 30, 42, 44; of these
+  this note proves the `4 p`. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
   BCI analogue of Muzychuk's theorem.
 
 ## Sliding pairs: one family of examples for every `p`
@@ -272,7 +273,11 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | Two primes `q < p`, `p²` dividing it: a skew fiber translation keeps the blocks, and the chord splits at most one class modulo `q` | `exists_skew_of_sq_dvd`, `isSplit_eq` (`BCIPrimeProductFiber`) | proved |
 | The fiber translations form a Sylow `p`-subgroup (order `p ^ q`); chords splitting at most one class, through Babai's DCI theorem on `ZMod q` (PaperLib) and the Chinese remainder theorem | `card_fib`, `exists_conj_fib`, `cols`, `exists_mul_of_iff`, `affineEquiv_of_cols` (`BCIPrimeProductSpecial`) | proved |
 | **Every `q p` is BCI** (`q < p` primes; the odd ones known through Morris, Theorem 1.2, p. 2) | `isBCI_primeProduct` (`BCIPrimeProductTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
-| The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for `4 p` and for products of three or more primes (20, 28, 30, 42, 44, …) |
+| Four times a prime, `p²` not dividing the block-keeping group: Sylow for `p`, then a second conjugation for the four classes | `exists_affine_four_of_not_sq_dvd` (`BCIFourP`) | proved |
+| `q < p`, any `q`: a `p`-group through adding `q` lies in the fiber translations; a fiber translation keeping the blocks moves the split classes of every block alike | `le_fib_of_isPGroup`, `exists_conj_fib'`, `exists_emb_of_isSplit` (`BCIFiberSylow`) | proved |
+| Four times a prime, `p²` dividing it: two split classes differ by `2`; with at most one, the endgame of `q p` (`ZMod 4` DCI and BCI, by computation); with two, the even notes reduce to `2 p` | `two_mul_sub_eq_zero`, `affineEquiv_of_cols'`, `affineEquiv_of_twoSplit` (`BCIFourPTwoSplit`) | proved |
+| **Every `4 p` is BCI** (`p ≥ 5` prime; 12 by computation) | `isBCI_fourP` (`BCIFourPTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
+| The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for products of three or more primes (30, 42, 60, 66, 70, …) |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
 by `node scripts/bci_families.js lean`). On 12 notes: The cheap invariants do not separate the 95
