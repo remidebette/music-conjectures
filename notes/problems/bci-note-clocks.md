@@ -80,13 +80,18 @@ Pages are those of the arXiv versions where there is one.
   one size is an isomorphism of these hypergraphs (`NerveIso.blocks_image`); Pálfy's theorem then
   gives a multiplication `x ↦ u x` carrying one family of blocks onto the other, so `-u A` is a
   translate of `-B`, and `B` is an affine image of `A`.
+- K. Koike, I. Kovács, D. Marušič, M. Muzychuk, "Cyclic groups are CI-groups for balanced
+  configurations", Des. Codes Cryptogr. 87 (2019), 1227–1235, arXiv:1511.07285, main theorem
+  (abstract, p. 1227): every cyclic group is BCI for chords whose differences are all distinct
+  (configurations). Not for all chords.
 - D. Wiedemann, M. E. Zieve, "Equivalence of sparse circulants: the bipartite Ádám problem",
   arXiv:0706.1567, Theorem 1.1 (p. 2): chords of at most three notes always (in Lean here:
   `triadNerveConverse`).
 
 So the cyclic BCI groups are known to lie among the CI ones. Which of those are BCI was not found
 in these papers beyond the primes, 4, 9, `2 p` and, through Pálfy's theorem, the `n` with
-`gcd(n, φ(n)) = 1`.
+`gcd(n, φ(n)) = 1`. The products of two primes `q p` with `q` odd and `q | p - 1` (21, 39, 55, 57, …) were
+not among them; they are now proved here (`isBCI_primeProduct`, below).
 
 ## Computed (`scripts/bci_note_clocks.js`, every chord, `n` = 3 to 30)
 
@@ -191,10 +196,13 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   explicit renamings only.
 - *If.* Known for the primes, 4, 9, `2 p`, and the `n` with `gcd(n, φ(n)) = 1` (15, 33, 35, …;
   Pálfy's theorem, above). **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
-  every `2 p` with `p` an odd prime (`isBCI_twicePrime`, by our own argument, below),
-  and 4, 6, 9, 10, 12, 14 and 15 by computation (`isBCI_four` … `isBCI_fifteen`); so every such
-  `n ≤ 15`. Computed for every such `n ≤ 30`. The first cases open as far as the papers above go:
-  20, 21, 28, 30, 39, 42, 44. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
+  every `2 p` with `p` an odd prime (`isBCI_twicePrime`, by our own argument, below), **every
+  product `q p` of two distinct primes** (`isBCI_primeProduct`, our own argument, below: 15, 21,
+  33, 35, 39, 51, 55, 57, …, and `2 p` again), and 4, 6, 9, 10, 12, 14 and 15 by computation
+  (`isBCI_four` … `isBCI_fifteen`); so every such `n ≤ 19`, and 21, 22, 23, 26, 29. Computed for
+  every such `n ≤ 30`. Open in Lean: 20, 28, 30, then 42, 44, 52, … — the `4 p` and the products
+  of three or more primes (`2 q p`, `4 q p`, `q p r`, …). The first open as far as the papers
+  above go: 20, 28, 30, 42, 44. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
   BCI analogue of Muzychuk's theorem.
 
 ## Sliding pairs: one family of examples for every `p`
@@ -227,7 +235,7 @@ hand: an affine map must fix `H` and the two notes outside it.
 
 Both checked numerically for `p` up to 13 (169 and 117 notes) before the general proof.
 
-## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`)
+## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`)
 
 | Statement | Lean | State |
 |---|---|---|
@@ -252,7 +260,11 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | Families of sets on `ZMod p` kept by translations: a bijection between two of them can be made affine (Babai) | `ZMod.exists_affine_of_perm_map_eq` (`KnownResults/GroupTheory/SpecificGroups/ZModCayleyPrime.lean`) | proved |
 | **Every prime is BCI** | `isBCI_prime` | proved |
 | **Every `2 p` is BCI** (`p` an odd prime; Sattari et al., Theorem 5, p. 8) | `isBCI_twicePrime` (`BCITwicePrime`) | proved, by our own argument: Sylow step, and a count of fixed notes |
-| The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for the `n` past 15 that are neither prime nor twice a prime |
+| Two primes, `p²` not dividing the block-keeping group: Sylow for `p`, then for `q` inside the bijections commuting with adding `q`, and Bézout | `exists_affine_of_not_sq_dvd` (`BCIPrimeProduct`) | proved |
+| Two primes `q < p`, `p²` dividing it: a skew fiber translation keeps the blocks, and the chord splits at most one class modulo `q` | `exists_skew_of_sq_dvd`, `isSplit_eq` (`BCIPrimeProductFiber`) | proved |
+| The fiber translations form a Sylow `p`-subgroup (order `p ^ q`); chords splitting at most one class, through Babai's DCI theorem on `ZMod q` (PaperLib) and the Chinese remainder theorem | `card_fib`, `exists_conj_fib`, `cols`, `exists_mul_of_iff`, `affineEquiv_of_cols` (`BCIPrimeProductSpecial`) | proved |
+| **Every `q p` is BCI** (`q < p` primes; 21, 39, 55, … new as far as the papers above go) | `isBCI_primeProduct` (`BCIPrimeProductTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
+| The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for `4 p` and for products of three or more primes (20, 28, 30, 42, 44, …) |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
 by `node scripts/bci_families.js lean`). On 12 notes: The cheap invariants do not separate the 95
@@ -276,8 +288,11 @@ a minute. A first version that ran through all numbers below `2^n` was about fou
 **Where the computation stops** (`node scripts/bci_families.js reps N` lists the classes and the
 clashes of the Lean signature). The invariant tells all classes apart up to 15 notes. On 20, 21 and
 22 it does not: on 20 (and 22), `{0, 1}` and `{0, 2}` clash (one cycle of `2 n` against two of
-`n`: two rounds of refinement are blind to cycle lengths), with further clashes at 4, 6, 8 and 10
-notes; on 21, one clash at 7 notes. More rounds would fix that, but the kernel cost is the wall:
+`n`: two rounds of refinement are blind to cycle lengths), with further clashes at every even
+size: 4 notes (`{0,1,5,10}`, `{0,1,5,15}`), 6, 8 and 10 (three pairs or more each, all chords
+holding a subgroup of order 4 or 5 or a union of its cosets); the odd sizes 3 to 9 are told apart.
+On 21, one clash, at 7 notes (`{0,1,3,4,6,10,15}`, `{0,1,3,4,7,9,16}`), the other sizes 1 to 10
+told apart; 21 is now proved in general (`isBCI_primeProduct`). More rounds would fix that, but the kernel cost is the wall:
 on 20 notes there are `2^18` chords holding 0 to run through against 160 affine maps (about 40
 times the work of 15) and 4332 classes to sign, each signature several seconds of kernel time;
 that is hours, against the minutes allowed for one check. Past 15, the "if" half needs proofs.
@@ -338,6 +353,39 @@ the `2 p` argument goes through unchanged (such a bijection translates each clas
 `m`, so it has order `1` or `p`). The case `p ∣ |G₀|` is settled for connected chords of fewer
 than `p` notes on any `n` (`eq_one_of_card_lt`), not for larger ones.
 
+**`q p` in Lean** (`BCIPrimeProduct*.lean`). Our own proof, for primes `q < p` (`q = 2` gives
+`2 p` again, by another road). Let `G` keep the blocks of `A` and `e` carry them onto those of `B`.
+
+- *`p²` does not divide `|G|`.* The Sylow `p`-subgroups of `G` have order `p`, so the renamed
+  translation by `q` is conjugate to a power of the translation by `q`; after that, the renamed unit
+  translation and the unit translation lie in the bijections `C` of `G` commuting with adding `q`.
+  `C` permutes the `q` classes modulo `q`, and an element fixing every class has order dividing `p`,
+  so `q²` does not divide `|C|` (`q!` is not divisible by `q²`); Sylow for `q` inside `C`, then
+  Bézout, makes the renamed unit translation a unit translation, and the bijection affine.
+  `q < p` is not used here.
+- *`p²` divides `|G|`.* A Sylow `p`-subgroup through adding `q` is larger than it; an element of
+  it outside the multiples of `q` and commuting with adding `q` (from its centre, or from the
+  subgroup itself if adding `q` is central) fixes every class modulo `q`, since its order is a power
+  of `p` and `p` does not divide `q!`. It is a *skew fiber translation*: `x ↦ x + k x`, `k x` a
+  multiple of `q` depending on the class of `x`, not constant. Comparing each block with its image
+  class by class, a split class (holding notes of the chord and notes outside it) forces `k` to be
+  periodic, and on `q` classes constant, unless there is at most one split class
+  (`isSplit_eq`). The same holds for `B`, whose group is conjugate to `G`.
+- *Chords splitting at most one class.* The fiber translations (`fib`, order `p ^ q`) then keep
+  the blocks of `B`, and are a Sylow `p`-subgroup of the bijections keeping them, since `p ^ q` is
+  the power of `p` in `(q p)!`. Sylow makes the bijection send adding `q` to a fiber translation:
+  it then sends classes to classes, through a bijection `ψ` of `ZMod q`, and is affine along each
+  class (`cols`). The classes inside a block go to the classes inside its image, and the split
+  class to the split class; so `ψ` is an isomorphism of Cayley digraphs on `ZMod q`, and Babai's
+  theorem (prime order groups are DCI; PaperLib's `Group.isDCIGroup_multiplicative_zmod_prime`,
+  AI-written and agent-reviewed) gives a multiplication `u` matching them. The slope of the
+  bijection along the split class gives the slope modulo `p`, and the Chinese remainder theorem an
+  affine map of `ZMod (q p)` carrying `A` onto `B`. Without a split class the chords are unions of
+  classes and `isBCI_prime` on `ZMod q` applies.
+
+What it does not reach: `4 p` (the classes modulo 4 are not of prime number, and 2² divides
+`4!`) and three or more prime factors.
+
 **Lean elsewhere.** PaperLib v4.36.0 (AI-written, agent-reviewed) has CI groups for Cayley digraphs
 in `PaperLib/Combinatorics/Digraph/CayleyIsomorphism/`: Babai's criterion and the prime case
 (`Basic.lean`), and `ZMod 8`, `ZMod 9`, `ZMod 18` are CI (`CyclicCI.lean`). It has nothing on Haar
@@ -348,9 +396,8 @@ families of subsets, which is what the web needs.
 need them. Pálfy's theorem is not in Lean either: its core is group theory (two regular cyclic
 subgroups of a permutation group of degree `n`, `gcd(n, φ(n)) = 1`, are conjugate in the group
 they generate), with Babai's lemma turning that into the CI property; a project of its own, not
-started. Open: the "if" half past 15 for the `n` that are not prime, starting with 20 and 21,
-and the infinite families (`2 p`, `4 p`, `p q`, and the rest of `k`, `2 k`, `4 k`), which need a
-proof, not a computation. The route through Schur rings that Muzychuk took for the CI
+started. Open: the "if" half for 20, 28, 30, 42, 44, …: the `4 p` and the products of three or
+more primes (the primes, `2 p` and `q p` are proved), which need a proof, not a computation. The route through Schur rings that Muzychuk took for the CI
 property of the squarefree `n` is not started either: it needs the theory of Schur rings over
 `ZMod n` (none in Mathlib), and its BCI analogue is not in the papers above.
 
@@ -362,4 +409,5 @@ fifths. On 24 notes it does not: `{0, 1, 2, 13}` and `{0, 5, 7, 12}` (and on 18 
 6, 12}` and `{0, 4, 6, 7, 12}`) are told apart by their sound but not by their web. A candidate
 for `MusicSpec`: the predicate `IsBCI` and the statement that 12 is BCI (`isBCI_twelve`); also
 every prime number of notes, such as 19 or 31 (`isBCI_prime`), twice a prime, such as 22 or 26
-(`isBCI_twicePrime`), and 15 (`isBCI_fifteen`).
+(`isBCI_twicePrime`), a product of two primes, such as 15 or 21 (`isBCI_primeProduct`), and 15
+(`isBCI_fifteen`).

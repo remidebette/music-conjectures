@@ -107,8 +107,12 @@ and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5.) The "if" half is kn
 prime (`isBCI_prime`, `Chords/BCIPrime.lean`: Sylow's theorem makes the transpositions and their
 renamed copy conjugate), every twice an odd prime (`isBCI_twicePrime`, `Chords/BCITwicePrime.lean`:
 the same Sylow step on the even translations, and a count of the notes a bijection of order `p`
-fixes), and every BCI note clock up to 15 by computation (`Chords/BCISmall.lean`,
-`BCITwelve.lean`, `BCIFifteen.lean`). Open from 20 and 21 on.
+fixes), every product of two primes `q < p` (`isBCI_primeProduct`,
+`Chords/BCIPrimeProductTheorem.lean`: the same Sylow step when `p²` does not divide the group of
+renamings; when it does, a renaming that slides each class modulo `q` by its own multiple of `q`
+leaves at most one class split, and such chords are matched class by class), and every BCI note
+clock up to 15 by computation (`Chords/BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`). Open
+from 20 on: 20, 28, 30, 42, 44, …
 
 Which chords share a web? On the note clocks up to 27 that are not BCI, almost every pair is a
 *slide* (`nerveIso_slide_class`, `Chords/BCIWebMoves.lean`): keep a part of the chord that repeats
