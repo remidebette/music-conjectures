@@ -374,6 +374,17 @@ theorem exists_unit (hqp : q ≠ p) {i : ZMod q} {j : ZMod p} (hi : i ≠ 0) (hj
   · rw [map_mul, map_one, hU1, hV1, mul_inv_cancel₀ hi]
   · rw [map_mul, map_one, hU2, hV2, mul_inv_cancel₀ hj]
 
+end QPrime
+
+/-- A unit with given residues, the first a unit, the second nonzero. -/
+theorem exists_unit' (hcop : Nat.Coprime q p) {i : ZMod q} {j : ZMod p} (hi : IsUnit i)
+    (hj : j ≠ 0) : ∃ U V : ZMod (q * p), red U = i ∧ redp U = j ∧ U * V = 1 := by
+  obtain ⟨U, hU1, hU2⟩ := exists_red_redp hcop i j
+  obtain ⟨V, hV1, hV2⟩ := exists_red_redp hcop i⁻¹ j⁻¹
+  refine ⟨U, V, hU1, hU2, eq_of_red_redp hcop ?_ ?_⟩
+  · rw [map_mul, map_one, hU1, hV1, ZMod.mul_inv_of_unit i hi]
+  · rw [map_mul, map_one, hU2, hV2, mul_inv_cancel₀ hj]
+
 /-- An affine map with invertible slope is injective. -/
 theorem injective_affine {n : ℕ} {U V b : ZMod n} (hUV : U * V = 1) :
     Function.Injective fun x : ZMod n => U * x + b := by
@@ -418,7 +429,7 @@ variable {f : Equiv.Perm (ZMod (q * p))} {ψ : ZMod q → ZMod q}
   (hψ : ∀ z, red (f z) = ψ (red z)) (hψi : Function.Injective ψ)
 include hψ hψi
 
-omit [NeZero q] hq hp in
+omit [NeZero q] hp in
 theorem isFull_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
     IsFull T c ↔ IsFull (TwicePrime.act f T) (ψ c) := by
   constructor
@@ -430,7 +441,7 @@ theorem isFull_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
     have := h (f z) (by rw [hψ, hz])
     rwa [TwicePrime.mem_act, Equiv.symm_apply_apply] at this
 
-omit [NeZero q] hq hp in
+omit [NeZero q] hp in
 theorem isSplit_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
     IsSplit T c ↔ IsSplit (TwicePrime.act f T) (ψ c) := by
   constructor
@@ -445,38 +456,6 @@ theorem isSplit_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
 
 end Transfer
 
-/-! ### Cayley digraphs on a prime number of classes -/
-
-omit hp in
-/-- **A bijection of `ZMod q` matching two difference relations is matched by a multiplication**,
-`q` prime: Babai's theorem that `ZMod q` is a DCI group. -/
-theorem exists_mul_of_iff {FA FB : ZMod q → Prop} (ψ : Equiv.Perm (ZMod q))
-    (h : ∀ z c, FA (z - c) ↔ FB (ψ z - ψ c)) :
-    ∃ u : ZMod q, u ≠ 0 ∧ ∀ i, FA i → FB (u * i) := by
-  let SA : Set (Multiplicative (ZMod q)) := {g | FA g.toAdd}
-  let SB : Set (Multiplicative (ZMod q)) := {g | FB g.toAdd}
-  let E : Multiplicative (ZMod q) ≃ Multiplicative (ZMod q) :=
-    Multiplicative.toAdd.trans (ψ.trans Multiplicative.ofAdd)
-  have iso : (Digraph.cayley _ SA).Iso (Digraph.cayley _ SB) := ⟨E, fun {a b} => by
-    simp only [Digraph.cayley_adj, SA, SB, Set.mem_ofPred_eq, toAdd_mul, toAdd_inv, E,
-      Equiv.trans_apply]
-    rw [neg_add_eq_sub, neg_add_eq_sub, h]
-    rfl⟩
-  obtain ⟨α, hα⟩ := Group.isDCIGroup_multiplicative_zmod_prime hq.out SA SB ⟨iso⟩
-  refine ⟨(α (Multiplicative.ofAdd 1)).toAdd, fun hu => ?_, fun i hi => ?_⟩
-  · have h1 : α (Multiplicative.ofAdd 1) = α 1 := by
-      rw [← ofAdd_toAdd (α _), hu, map_one]; rfl
-    have := congrArg Multiplicative.toAdd (α.injective h1)
-    exact one_ne_zero this
-  have hαi : α (Multiplicative.ofAdd i) =
-      Multiplicative.ofAdd ((α (Multiplicative.ofAdd 1)).toAdd * i) := by
-    conv_lhs => rw [← ZMod.natCast_zmod_val i, ← nsmul_one, ofAdd_nsmul, map_pow]
-    rw [← ofAdd_toAdd (α (Multiplicative.ofAdd 1) ^ i.val), toAdd_pow, nsmul_eq_mul,
-      ZMod.natCast_zmod_val, mul_comm]
-  have hmem : α (Multiplicative.ofAdd i) ∈ α '' SA := ⟨_, hi, rfl⟩
-  rw [hα, hαi] at hmem
-  exact hmem
-
 /-! ### Chords with at most one split class -/
 
 /-- **Two chords, the first with at most one split class, are affine images of each other if a
@@ -484,7 +463,10 @@ bijection carries the blocks of one onto those of the other, sends classes into 
 affine along each class.** With a split class, the classes inside the chords give isomorphic Cayley
 digraphs on `ZMod q` (`exists_mul_of_iff`) and the split class the slope modulo `p`; without one,
 the chords are unions of classes and the prime case `isBCI_prime` on `ZMod q` applies. -/
-theorem affineEquiv_of_cols (hqp : q ≠ p) {A B : Finset (ZMod (q * p))} (hAB : A.card = B.card)
+theorem affineEquiv_of_cols' (hcop : Nat.Coprime q p)
+    (hDCI : ∀ (FA FB : ZMod q → Prop) (ψ : Equiv.Perm (ZMod q)),
+      (∀ z c, FA (z - c) ↔ FB (ψ z - ψ c)) → ∃ u : ZMod q, IsUnit u ∧ ∀ i, FA i → FB (u * i))
+    (hBCI : IsBCI q) {A B : Finset (ZMod (q * p))} (hAB : A.card = B.card)
     (f : Equiv.Perm (ZMod (q * p))) (hf : permImg f (blocks A) = blocks B)
     (hred : ∀ x y, red y = red x → red (f y) = red (f x))
     (haff : ∀ x, ∃ d, red d = 0 ∧ d ≠ 0 ∧
@@ -556,8 +538,8 @@ theorem affineEquiv_of_cols (hqp : q ≠ p) {A B : Finset (ZMod (q * p))} (hAB :
       rw [hyx _ _ hy, red_lift, add_sub_cancel_right] at h1
       rw [show z - c + i₀ = z + i₀ - c by ring, h1,
         show ψ z + i₀' - ψ c = ψ z - ψ c + i₀' by ring]
-    obtain ⟨u, hu0, hu⟩ := exists_mul_of_iff (FA := fun i => IsFull A (i + i₀))
-      (FB := fun i => IsFull B (i + i₀')) (Equiv.ofBijective ψ hψb) (fun z c => hrel z c)
+    obtain ⟨u, hu0, hu⟩ := hDCI (fun i => IsFull A (i + i₀))
+      (fun i => IsFull B (i + i₀')) (Equiv.ofBijective ψ hψb) (fun z c => hrel z c)
     -- along the split class: the slope modulo `p`
     obtain ⟨d, hd0, hdne, hdm⟩ := haff 0
     obtain ⟨m₀, hm₀⟩ := exists_nsmul_of_red_eq_zero hd0
@@ -566,7 +548,7 @@ theorem affineEquiv_of_cols (hqp : q ≠ p) {A B : Finset (ZMod (q * p))} (hAB :
       apply hdne
       rw [hm₀, nsmul_eq_mul]
       exact mul_q_eq_zero h0
-    obtain ⟨U, V, hU1, hU2, hUV⟩ := exists_unit hqp hu0 hD
+    obtain ⟨U, V, hU1, hU2, hUV⟩ := exists_unit' hcop hu0 hD
     have hUq : U * q = d := by
       have : (U - m₀) * (q : ZMod (q * p)) = 0 := mul_q_eq_zero (by rw [map_sub, hU2, sub_self])
       rw [hm₀, nsmul_eq_mul]
@@ -650,15 +632,66 @@ theorem affineEquiv_of_cols (hqp : q ≠ p) {A B : Finset (ZMod (q * p))} (hAB :
       obtain ⟨y, hy⟩ := hblk 0
       have := congrArg card (key _ _ hy)
       rwa [card_map, card_blk, card_blk] at this
-    obtain ⟨u, v, b, huv, himg⟩ := isBCI_prime (p := q) J J' hcard hN
-    obtain ⟨U, V, hU1, -, hUV⟩ := exists_unit hqp (i := u) (j := 1)
-      (left_ne_zero_of_mul_eq_one huv) one_ne_zero
+    obtain ⟨u, v, b, huv, himg⟩ := hBCI J J' hcard hN
+    obtain ⟨U, V, hU1, -, hUV⟩ := exists_unit' hcop (i := u) (j := 1)
+      (IsUnit.of_mul_eq_one v huv) one_ne_zero
     refine ⟨U, V, lift b, hUV, eq_of_subset_of_card_le ?_ (by
       rw [card_image_of_injective _ (injective_affine hUV), hAB])⟩
     intro w hw
     obtain ⟨a, ha, rfl⟩ := mem_image.mp hw
     rw [hBJ, ← himg, map_add, map_mul, hU1, red_lift]
     exact mem_image_of_mem _ ((hAJ a).mp ha)
+
+section QPrime
+
+variable [hq : Fact q.Prime]
+
+/-! ### Cayley digraphs on a prime number of classes -/
+
+omit hp in
+/-- **A bijection of `ZMod q` matching two difference relations is matched by a multiplication**,
+`q` prime: Babai's theorem that `ZMod q` is a DCI group. -/
+theorem exists_mul_of_iff {FA FB : ZMod q → Prop} (ψ : Equiv.Perm (ZMod q))
+    (h : ∀ z c, FA (z - c) ↔ FB (ψ z - ψ c)) :
+    ∃ u : ZMod q, u ≠ 0 ∧ ∀ i, FA i → FB (u * i) := by
+  let SA : Set (Multiplicative (ZMod q)) := {g | FA g.toAdd}
+  let SB : Set (Multiplicative (ZMod q)) := {g | FB g.toAdd}
+  let E : Multiplicative (ZMod q) ≃ Multiplicative (ZMod q) :=
+    Multiplicative.toAdd.trans (ψ.trans Multiplicative.ofAdd)
+  have iso : (Digraph.cayley _ SA).Iso (Digraph.cayley _ SB) := ⟨E, fun {a b} => by
+    simp only [Digraph.cayley_adj, SA, SB, Set.mem_ofPred_eq, toAdd_mul, toAdd_inv, E,
+      Equiv.trans_apply]
+    rw [neg_add_eq_sub, neg_add_eq_sub, h]
+    rfl⟩
+  obtain ⟨α, hα⟩ := Group.isDCIGroup_multiplicative_zmod_prime hq.out SA SB ⟨iso⟩
+  refine ⟨(α (Multiplicative.ofAdd 1)).toAdd, fun hu => ?_, fun i hi => ?_⟩
+  · have h1 : α (Multiplicative.ofAdd 1) = α 1 := by
+      rw [← ofAdd_toAdd (α _), hu, map_one]; rfl
+    have := congrArg Multiplicative.toAdd (α.injective h1)
+    exact one_ne_zero this
+  have hαi : α (Multiplicative.ofAdd i) =
+      Multiplicative.ofAdd ((α (Multiplicative.ofAdd 1)).toAdd * i) := by
+    conv_lhs => rw [← ZMod.natCast_zmod_val i, ← nsmul_one, ofAdd_nsmul, map_pow]
+    rw [← ofAdd_toAdd (α (Multiplicative.ofAdd 1) ^ i.val), toAdd_pow, nsmul_eq_mul,
+      ZMod.natCast_zmod_val, mul_comm]
+  have hmem : α (Multiplicative.ofAdd i) ∈ α '' SA := ⟨_, hi, rfl⟩
+  rw [hα, hαi] at hmem
+  exact hmem
+
+/-- **Two chords, the first with at most one split class, are affine images of each other if a
+bijection carries the blocks of one onto those of the other, sends classes into classes and is
+affine along each class**, `q` prime. -/
+theorem affineEquiv_of_cols (hqp : q ≠ p) {A B : Finset (ZMod (q * p))} (hAB : A.card = B.card)
+    (f : Equiv.Perm (ZMod (q * p))) (hf : permImg f (blocks A) = blocks B)
+    (hred : ∀ x y, red y = red x → red (f y) = red (f x))
+    (haff : ∀ x, ∃ d, red d = 0 ∧ d ≠ 0 ∧
+      ∀ m : ℕ, f (x + m • (q : ZMod (q * p))) = f x + m • d)
+    (hA : ∀ i i', IsSplit A i → IsSplit A i' → i = i') : AffineEquiv A B :=
+  affineEquiv_of_cols' (coprime_of_ne hqp)
+    (fun FA FB ψ h => by
+      obtain ⟨u, hu0, hu⟩ := exists_mul_of_iff ψ h
+      exact ⟨u, (Ne.isUnit hu0), hu⟩)
+    isBCI_prime hAB f hf hred haff hA
 
 end QPrime
 
