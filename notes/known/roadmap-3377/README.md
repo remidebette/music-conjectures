@@ -52,4 +52,6 @@ order in which rules are applied does not change what can be reached in the end;
 that reduction toward a plainer progression always stops. With both, each progression has one
 normal form, and two progressions are related by the rules exactly when their normal forms agree.
 `MusicConjectures/Harmony/DeformationOrder.lean` already proves a joinability statement of this
-kind for its own one-step relation.
+kind for its own one-step relation. `MusicConjectures/Grammar/SteedmanReduction.lean` shows it for
+Steedman's rules 1 and 2 run backwards on the metric tree (one plainest form), and says why the
+whole grammar is not confluent forward and why rules 3 to 6 are not rules on terms.
