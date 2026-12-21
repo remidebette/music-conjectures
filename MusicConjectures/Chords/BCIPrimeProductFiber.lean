@@ -32,7 +32,7 @@ namespace OrbitCover.PrimeProduct
 
 open TwicePrime
 
-variable {q p : ℕ} [hq : Fact q.Prime] [hp : Fact p.Prime]
+variable {q p : ℕ} [NeZero q] [hp : Fact p.Prime]
 
 /-! ### Multiples of `q` -/
 
@@ -42,7 +42,7 @@ theorem exists_nsmul_of_red_eq_zero {d : ZMod (q * p)} (hd : red d = 0) :
   obtain ⟨m, hm⟩ := exists_nsmul_of_red_eq (x := 0) (y := d) (by rw [hd, map_zero])
   exact ⟨m, by rw [hm, zero_add]⟩
 
-omit hq hp in
+omit [NeZero q] hp in
 theorem p_nsmul_nsmul_q (m : ℕ) : p • (m • (q : ZMod (q * p))) = 0 := by
   rw [smul_smul, nsmul_eq_mul]
   push_cast
@@ -50,12 +50,11 @@ theorem p_nsmul_nsmul_q (m : ℕ) : p • (m • (q : ZMod (q * p))) = 0 := by
     ZMod.natCast_self, zero_mul]
 
 /-- A multiple of `q` that `q` kills is `0`. -/
-theorem eq_zero_of_q_nsmul (hqp : q ≠ p) {c : ZMod (q * p)} (hc : red c = 0) (hqc : q • c = 0) :
+theorem eq_zero_of_q_nsmul (hcop : Nat.Coprime q p) {c : ZMod (q * p)} (hc : red c = 0) (hqc : q • c = 0) :
     c = 0 := by
   obtain ⟨m, rfl⟩ := exists_nsmul_of_red_eq_zero hc
   have h1 := addOrderOf_dvd_of_nsmul_eq_zero hqc
   have h2 := addOrderOf_dvd_of_nsmul_eq_zero (p_nsmul_nsmul_q (q := q) (p := p) m)
-  have hcop : Nat.Coprime q p := (Nat.coprime_primes hq.out hp.out).mpr hqp
   have := Nat.dvd_gcd h1 h2
   rw [hcop.gcd_eq_one, Nat.dvd_one, AddMonoid.addOrderOf_eq_one_iff] at this
   exact this
@@ -71,8 +70,8 @@ theorem exists_nsmul_eq_of_ne {d h : ZMod (q * p)} (hd : red d = 0) (hd0 : d ≠
     · simpa using p_nsmul_nsmul_q (q := q) (p := p) 1
     · intro h0
       rw [ZMod.natCast_eq_zero_iff] at h0
-      have := Nat.le_of_dvd hq.out.pos h0
-      nlinarith [hp.out.two_le, hq.out.two_le]
+      have := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) h0
+      nlinarith [hp.out.two_le, Nat.pos_of_ne_zero (NeZero.ne q)]
   have hle : AddSubgroup.zmultiples d ≤ AddSubgroup.zmultiples (q : ZMod (q * p)) := by
     obtain ⟨m, rfl⟩ := exists_nsmul_of_red_eq_zero hd
     rw [AddSubgroup.zmultiples_le]
@@ -223,6 +222,10 @@ theorem eq_zero_of_isSplit {A : Finset (ZMod (q * p))} {i : ZMod q} (hi : IsSpli
   rw [show b = a + (b - a) by ring, hj]
   exact hall j
 
+section QPrime
+
+variable [hq : Fact q.Prime]
+
 /-- A function constant on the classes, with values multiples of `q`, whose differences along a
 step `δ` outside the multiples of `q` are constant, is constant. -/
 theorem const_of_periodic (hqp : q ≠ p) {k : ZMod (q * p) → ZMod (q * p)}
@@ -238,7 +241,7 @@ theorem const_of_periodic (hqp : q ≠ p) {k : ZMod (q * p) → ZMod (q * p)}
       ring
   have hc : c = 0 := by
     have hred : red (c) = 0 := by rw [← h 0, map_sub, hkred, hkred, sub_self]
-    refine eq_zero_of_q_nsmul hqp hred ?_
+    refine eq_zero_of_q_nsmul ((Nat.coprime_primes hq.out hp.out).mpr hqp) hred ?_
     rw [← hm q 0, hk 0 (0 + q • δ) (by
       rw [zero_add, map_nsmul, map_zero, nsmul_eq_mul, ZMod.natCast_self, zero_mul]), sub_self]
   intro y
@@ -367,5 +370,7 @@ theorem isSplit_eq (hqp : q ≠ p) {A : Finset (ZMod (q * p))} {s : Equiv.Perm (
       simp only [a, sub_sub_cancel] at hd
       rw [show z + (x' - x) = x' - (x - z) by ring]
       linear_combination -hd
+
+end QPrime
 
 end OrbitCover.PrimeProduct
