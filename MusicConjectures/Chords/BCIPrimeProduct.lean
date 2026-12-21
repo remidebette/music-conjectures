@@ -37,9 +37,9 @@ namespace OrbitCover.PrimeProduct
 
 open TwicePrime
 
-variable {q p : ℕ} [hq : Fact q.Prime] [hp : Fact p.Prime]
+variable {q p : ℕ} [NeZero q] [hp : Fact p.Prime]
 
-instance : NeZero (q * p) := ⟨Nat.mul_ne_zero hq.out.ne_zero hp.out.ne_zero⟩
+instance : NeZero (q * p) := ⟨Nat.mul_ne_zero (NeZero.ne q) hp.out.ne_zero⟩
 
 /-! ### Residues modulo `q` -/
 
@@ -66,13 +66,13 @@ theorem exists_nsmul_of_red_eq {x y : ZMod (q * p)} (h : red y = red x) :
   rw [nsmul_eq_mul, ← sub_eq_iff_eq_add', h2]
   push_cast; ring
 
-omit hp in
+omit [NeZero q] hp in
 theorem red_q : red (p := p) (q : ZMod (q * p)) = 0 := by
   rw [map_natCast, ZMod.natCast_self]
 
 /-! ### Bijections commuting with adding `q` -/
 
-omit hq hp in
+omit [NeZero q] hp in
 /-- A bijection that commutes with adding `q`. -/
 theorem step_q {g : Equiv.Perm (ZMod (q * p))}
     (hg : g ∈ Subgroup.centralizer {Equiv.addRight (q : ZMod (q * p))}) (x : ZMod (q * p)) :
@@ -113,17 +113,6 @@ theorem pow_p_eq_one {g : Equiv.Perm (ZMod (q * p))}
       ZMod.natCast_self, zero_mul]
   rw [hd, smul_smul, nsmul_eq_mul, Nat.cast_mul, h0, add_zero]
 
-/-! ### Counting -/
-
-/-- `q²` does not divide `q!`. -/
-theorem not_sq_dvd_factorial' : ¬ q ^ 2 ∣ q.factorial := by
-  intro h
-  have hq1 : q = (q - 1) + 1 := (Nat.succ_pred_eq_of_pos hq.out.pos).symm
-  rw [hq1, Nat.factorial_succ, ← hq1, pow_two] at h
-  have := Nat.dvd_of_mul_dvd_mul_left hq.out.pos h
-  have := (Nat.Prime.dvd_factorial hq.out).mp this
-  omega
-
 /-- The bijections of a subgroup `C` commuting with adding `q` act on the classes modulo `q`. -/
 abbrev classAction (C : Subgroup (Equiv.Perm (ZMod (q * p))))
     (hC : C ≤ Subgroup.centralizer {Equiv.addRight (q : ZMod (q * p))}) :
@@ -139,41 +128,6 @@ abbrev classAction (C : Subgroup (Equiv.Perm (ZMod (q * p))))
     rw [Subgroup.coe_mul, Equiv.Perm.mul_apply]
     exact red_apply_eq (hC c.2) (by rw [red_lift])
 
-/-- **The `q`-part of a group of bijections commuting with adding `q` is at most `q`.** -/
-theorem not_sq_dvd_card (hqp : q ≠ p) (C : Subgroup (Equiv.Perm (ZMod (q * p))))
-    (hC : C ≤ Subgroup.centralizer {Equiv.addRight (q : ZMod (q * p))}) :
-    ¬ q ^ 2 ∣ Nat.card C := by
-  let _inst : MulAction C (ZMod q) := classAction C hC
-  set π := MulAction.toPermHom C (ZMod q)
-  have hcard : Nat.card C = Nat.card (C ⧸ π.ker) * Nat.card π.ker :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange π).toEquiv] at hcard
-  have hrange : Nat.card π.range ∣ q.factorial := by
-    have := Subgroup.card_subgroup_dvd_card π.range
-    rwa [Nat.card_perm, Nat.card_zmod] at this
-  have hker : ¬ q ∣ Nat.card π.ker := by
-    intro h
-    obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' q h
-    have hfix : ∀ x, red (((g : C) : Equiv.Perm (ZMod (q * p))) x) = red x := by
-      intro x
-      have hπ : π (g : C) = 1 := g.2
-      have hi := congrArg (fun φ : Equiv.Perm (ZMod q) => φ (red x)) hπ
-      change red (((g : C) : Equiv.Perm (ZMod (q * p))) (lift (red x))) = red x at hi
-      rw [← hi]
-      exact red_apply_eq (hC (g : C).2) (by rw [red_lift])
-    have hpow := pow_p_eq_one (hC (g : C).2) hfix
-    have hgp : g ^ p = 1 := by
-      apply Subtype.ext; apply Subtype.ext
-      simpa using hpow
-    have := orderOf_dvd_of_pow_eq_one hgp
-    rw [hg] at this
-    exact hqp ((Nat.prime_dvd_prime_iff_eq hq.out hp.out).mp this)
-  intro h
-  rw [hcard] at h
-  have hcop : Nat.Coprime (q ^ 2) (Nat.card π.ker) :=
-    Nat.Coprime.pow_left 2 ((Nat.Prime.coprime_iff_not_dvd hq.out).mpr hker)
-  exact not_sq_dvd_factorial' (hcop.dvd_of_dvd_mul_right h |>.trans hrange)
-
 /-! ### The Sylow step -/
 
 /-- Adding `q` has order `p`. -/
@@ -187,23 +141,9 @@ theorem orderOf_addRight_q : orderOf (Equiv.addRight (q : ZMod (q * p))) = p := 
     have := congrArg (fun f : Equiv.Perm (ZMod (q * p)) => f 0) h
     simp only [Equiv.coe_addRight, zero_add, Equiv.Perm.coe_one, id_eq] at this
     rw [ZMod.natCast_eq_zero_iff] at this
-    have := Nat.le_of_dvd hq.out.pos this
-    have := Nat.le_mul_of_pos_right q hp.out.pos
-    nlinarith [hp.out.two_le, hq.out.two_le]
-
-/-- Adding `p` has order `q`. -/
-theorem orderOf_addRight_p : orderOf (Equiv.addRight (p : ZMod (q * p))) = q := by
-  refine orderOf_eq_prime ?_ ?_
-  · rw [addRight_pow]; ext x
-    simp only [Equiv.coe_addRight, nsmul_eq_mul, Equiv.Perm.coe_one, id_eq]
-    rw [show (q : ZMod (q * p)) * p = ((q * p : ℕ) : ZMod (q * p)) by push_cast; ring,
-      ZMod.natCast_self, add_zero]
-  · intro h
-    have := congrArg (fun f : Equiv.Perm (ZMod (q * p)) => f 0) h
-    simp only [Equiv.coe_addRight, zero_add, Equiv.Perm.coe_one, id_eq] at this
-    rw [ZMod.natCast_eq_zero_iff] at this
-    have := Nat.le_of_dvd hp.out.pos this
-    nlinarith [hp.out.two_le, hq.out.two_le]
+    have hq0 : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
+    have := Nat.le_of_dvd hq0 this
+    nlinarith [hp.out.two_le]
 
 /-- In a group whose order has `r` exactly once, two elements of order `r` generate conjugate
 subgroups. -/
@@ -230,8 +170,16 @@ theorem exists_conj_of_orderOf {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact 
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
   exact ⟨g, j, by simpa [MulAut.smul_def] using hgm⟩
 
-/-- **The Sylow step for two primes.** -/
-theorem exists_affine_of_not_sq_dvd (hqp : q ≠ p) (S S' : Finset (Finset (ZMod (q * p))))
+/-- **The Sylow step**, given the second conjugation: Babai's argument with the Sylow step
+for `p` done, provided every bijection of a group `C` commuting with adding `q`, containing
+adding `p`, that is a renamed adding `p`, is conjugate in `C` to a power of adding `p`. -/
+theorem exists_affine_of_conj (hcop : IsCoprime (q : ℤ) (p : ℤ))
+    (H2 : ∀ C : Subgroup (Equiv.Perm (ZMod (q * p))),
+      C ≤ Subgroup.centralizer {Equiv.addRight (q : ZMod (q * p))} →
+      Equiv.addRight (p : ZMod (q * p)) ∈ C → ∀ s ∈ C, ∀ f : Equiv.Perm (ZMod (q * p)),
+      s = f⁻¹ * Equiv.addRight (p : ZMod (q * p)) * f →
+      ∃ c ∈ C, ∃ i : ℤ, c * Equiv.addRight (p : ZMod (q * p)) ^ i * c⁻¹ = s)
+    (S S' : Finset (Finset (ZMod (q * p))))
     (hS : ∀ c, permImg (Equiv.addRight c) S = S) (hS' : ∀ c, permImg (Equiv.addRight c) S' = S')
     (e : Equiv.Perm (ZMod (q * p))) (he : permImg e S = S')
     (hsq : ¬ p ^ 2 ∣ Nat.card (keepGroup S)) :
@@ -300,19 +248,11 @@ theorem exists_affine_of_not_sq_dvd (hqp : q ≠ p) (S S' : Finset (Finset (ZMod
   have hτpC : τp ∈ C := ⟨hτpG, Subgroup.mem_centralizer_iff.mpr fun h hh => by
     rw [Set.mem_singleton_iff.mp hh]; ext x; simp [τq, τp]; ring⟩
   have hσpC : σ ^ p ∈ C := C.pow_mem hσC p
-  have hop : orderOf (⟨τp, hτpC⟩ : C) = q := by
-    rw [Subgroup.orderOf_mk]; exact orderOf_addRight_p
-  have hoσp : orderOf (⟨σ ^ p, hσpC⟩ : C) = q := by
-    rw [Subgroup.orderOf_mk, hσconj, ← hτp,
-      show f₁⁻¹ * τp * f₁ = MulAut.conj f₁⁻¹ τp by simp, MulEquiv.orderOf_eq]
-    exact orderOf_addRight_p
-  obtain ⟨c, i, hci⟩ := exists_conj_of_orderOf (not_sq_dvd_card hqp C hCc) hop hoσp
-  have hci' : (c : Equiv.Perm (ZMod (q * p))) * τp ^ i * (c : Equiv.Perm (ZMod (q * p)))⁻¹ =
-      σ ^ p := by
-    simpa using congrArg Subtype.val hci
-  set c' : Equiv.Perm (ZMod (q * p)) := c.1 with hc'
+  obtain ⟨c'', hc''C, i, hci'⟩ := H2 C hCc hτpC (σ ^ p) hσpC f₁
+    (by rw [hσconj, ← hτp])
+  set c' : Equiv.Perm (ZMod (q * p)) := c'' with hc'
   have hcq : τq * c' = c' * τq :=
-    Subgroup.mem_centralizer_iff.mp (hCc c.2) τq rfl
+    Subgroup.mem_centralizer_iff.mp (hCc hc''C) τq rfl
   set ρ : Equiv.Perm (ZMod (q * p)) := c'⁻¹ * σ * c' with hρ
   have hρconj : ∀ m : ℕ, ρ ^ m = c'⁻¹ * σ ^ m * c' := by
     intro m
@@ -326,8 +266,7 @@ theorem exists_affine_of_not_sq_dvd (hqp : q ≠ p) (S S' : Finset (Finset (ZMod
   have hρq : ρ ^ q = τq ^ j := by
     rw [hρconj, hσq, hcqj]
   -- Bezout
-  obtain ⟨a, b, hab⟩ : IsCoprime (q : ℤ) (p : ℤ) :=
-    Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hq.out hp.out).mpr hqp)
+  obtain ⟨a, b, hab⟩ := hcop
   have hρ1 : ρ = τq ^ (j * a) * τp ^ (i * b) := by
     calc ρ = ρ ^ ((a * q + b * p : ℤ)) := by rw [hab, zpow_one]
       _ = (ρ ^ q) ^ a * (ρ ^ p) ^ b := by
@@ -341,12 +280,101 @@ theorem exists_affine_of_not_sq_dvd (hqp : q ≠ p) (S S' : Finset (Finset (ZMod
     ring
   set f₂ : Equiv.Perm (ZMod (q * p)) := f₁ * c' with hf₂
   have hf₂S : permImg f₂ S = S' := by
-    rw [hf₂, permImg_mul, show permImg c' S = S from (inf_le_left : C ≤ G) c.2, hf₁S]
+    rw [hf₂, permImg_mul, show permImg c' S = S from (inf_le_left : C ≤ G) hc''C, hf₁S]
   have hstep : ∀ x, f₂ (x + k) = f₂ x + 1 := by
     intro x
     have h1 : f₂ * ρ = τ * f₂ := by rw [hf₂, hρ, hσ]; group
     have := congrArg (fun φ : Equiv.Perm (ZMod (q * p)) => φ x) h1
     simpa [Equiv.Perm.mul_apply, hρx, τ] using this
   exact ⟨f₂, hf₂S, affine_of_step f₂ k hstep⟩
+
+section QPrime
+
+variable [hq : Fact q.Prime]
+
+/-! ### Counting -/
+
+omit [NeZero q] in
+/-- `q²` does not divide `q!`. -/
+theorem not_sq_dvd_factorial' : ¬ q ^ 2 ∣ q.factorial := by
+  intro h
+  have hq1 : q = (q - 1) + 1 := (Nat.succ_pred_eq_of_pos hq.out.pos).symm
+  rw [hq1, Nat.factorial_succ, ← hq1, pow_two] at h
+  have := Nat.dvd_of_mul_dvd_mul_left hq.out.pos h
+  have := (Nat.Prime.dvd_factorial hq.out).mp this
+  omega
+
+/-- **The `q`-part of a group of bijections commuting with adding `q` is at most `q`.** -/
+theorem not_sq_dvd_card (hqp : q ≠ p) (C : Subgroup (Equiv.Perm (ZMod (q * p))))
+    (hC : C ≤ Subgroup.centralizer {Equiv.addRight (q : ZMod (q * p))}) :
+    ¬ q ^ 2 ∣ Nat.card C := by
+  let _inst : MulAction C (ZMod q) := classAction C hC
+  set π := MulAction.toPermHom C (ZMod q)
+  have hcard : Nat.card C = Nat.card (C ⧸ π.ker) * Nat.card π.ker :=
+    Subgroup.card_eq_card_quotient_mul_card_subgroup _
+  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange π).toEquiv] at hcard
+  have hrange : Nat.card π.range ∣ q.factorial := by
+    have := Subgroup.card_subgroup_dvd_card π.range
+    rwa [Nat.card_perm, Nat.card_zmod] at this
+  have hker : ¬ q ∣ Nat.card π.ker := by
+    intro h
+    obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' q h
+    have hfix : ∀ x, red (((g : C) : Equiv.Perm (ZMod (q * p))) x) = red x := by
+      intro x
+      have hπ : π (g : C) = 1 := g.2
+      have hi := congrArg (fun φ : Equiv.Perm (ZMod q) => φ (red x)) hπ
+      change red (((g : C) : Equiv.Perm (ZMod (q * p))) (lift (red x))) = red x at hi
+      rw [← hi]
+      exact red_apply_eq (hC (g : C).2) (by rw [red_lift])
+    have hpow := pow_p_eq_one (hC (g : C).2) hfix
+    have hgp : g ^ p = 1 := by
+      apply Subtype.ext; apply Subtype.ext
+      simpa using hpow
+    have := orderOf_dvd_of_pow_eq_one hgp
+    rw [hg] at this
+    exact hqp ((Nat.prime_dvd_prime_iff_eq hq.out hp.out).mp this)
+  intro h
+  rw [hcard] at h
+  have hcop : Nat.Coprime (q ^ 2) (Nat.card π.ker) :=
+    Nat.Coprime.pow_left 2 ((Nat.Prime.coprime_iff_not_dvd hq.out).mpr hker)
+  exact not_sq_dvd_factorial' (hcop.dvd_of_dvd_mul_right h |>.trans hrange)
+
+omit [NeZero q] in
+/-- Adding `p` has order `q`. -/
+theorem orderOf_addRight_p : orderOf (Equiv.addRight (p : ZMod (q * p))) = q := by
+  refine orderOf_eq_prime ?_ ?_
+  · rw [addRight_pow]; ext x
+    simp only [Equiv.coe_addRight, nsmul_eq_mul, Equiv.Perm.coe_one, id_eq]
+    rw [show (q : ZMod (q * p)) * p = ((q * p : ℕ) : ZMod (q * p)) by push_cast; ring,
+      ZMod.natCast_self, add_zero]
+  · intro h
+    have := congrArg (fun f : Equiv.Perm (ZMod (q * p)) => f 0) h
+    simp only [Equiv.coe_addRight, zero_add, Equiv.Perm.coe_one, id_eq] at this
+    rw [ZMod.natCast_eq_zero_iff] at this
+    have := Nat.le_of_dvd hp.out.pos this
+    nlinarith [hp.out.two_le, hq.out.two_le]
+
+/-- **The Sylow step for two primes.** -/
+theorem exists_affine_of_not_sq_dvd (hqp : q ≠ p) (S S' : Finset (Finset (ZMod (q * p))))
+    (hS : ∀ c, permImg (Equiv.addRight c) S = S) (hS' : ∀ c, permImg (Equiv.addRight c) S' = S')
+    (e : Equiv.Perm (ZMod (q * p))) (he : permImg e S = S')
+    (hsq : ¬ p ^ 2 ∣ Nat.card (keepGroup S)) :
+    ∃ f : Equiv.Perm (ZMod (q * p)), permImg f S = S' ∧
+      ∃ u v : ZMod (q * p), u * v = 1 ∧ ∀ x, f x = u * x + f 0 := by
+  refine exists_affine_of_conj
+    (Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hq.out hp.out).mpr hqp)) ?_
+    S S' hS hS' e he hsq
+  intro C hCc hτpC s hs f hsf
+  have hop : orderOf (⟨_, hτpC⟩ : C) = q := by
+    rw [Subgroup.orderOf_mk]; exact orderOf_addRight_p
+  have hos : orderOf (⟨s, hs⟩ : C) = q := by
+    rw [Subgroup.orderOf_mk, hsf,
+      show f⁻¹ * Equiv.addRight (p : ZMod (q * p)) * f =
+        MulAut.conj f⁻¹ (Equiv.addRight (p : ZMod (q * p))) by simp, MulEquiv.orderOf_eq]
+    exact orderOf_addRight_p
+  obtain ⟨c, i, hci⟩ := exists_conj_of_orderOf (not_sq_dvd_card hqp C hCc) hop hos
+  exact ⟨c, c.2, i, by simpa using congrArg Subtype.val hci⟩
+
+end QPrime
 
 end OrbitCover.PrimeProduct

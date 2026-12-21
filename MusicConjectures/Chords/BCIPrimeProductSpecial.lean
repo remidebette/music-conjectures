@@ -61,11 +61,11 @@ def fib : Subgroup (Equiv.Perm (ZMod (q * p))) where
       rw [hg2, ← Equiv.Perm.mul_apply, ← Equiv.Perm.mul_apply, mul_inv_cancel,
         Equiv.Perm.one_apply, Equiv.Perm.one_apply]
 
-omit hp in
+omit hq hp in
 theorem mem_fib {g : Equiv.Perm (ZMod (q * p))} :
     g ∈ fib ↔ (∀ x, red (g x) = red x) ∧ ∀ x, g (x + q) = g x + q := Iff.rfl
 
-omit hp in
+omit hq hp in
 theorem fib_le_centralizer : (fib : Subgroup (Equiv.Perm (ZMod (q * p)))) ≤
     Subgroup.centralizer {Equiv.addRight (q : ZMod (q * p))} := by
   intro g hg
@@ -409,7 +409,7 @@ variable {f : Equiv.Perm (ZMod (q * p))} {ψ : ZMod q → ZMod q}
   (hψ : ∀ z, red (f z) = ψ (red z)) (hψi : Function.Injective ψ)
 include hψ hψi
 
-omit hp in
+omit hq hp in
 theorem isFull_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
     IsFull T c ↔ IsFull (TwicePrime.act f T) (ψ c) := by
   constructor
@@ -421,7 +421,7 @@ theorem isFull_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
     have := h (f z) (by rw [hψ, hz])
     rwa [TwicePrime.mem_act, Equiv.symm_apply_apply] at this
 
-omit hp in
+omit hq hp in
 theorem isSplit_act {T : Finset (ZMod (q * p))} {c : ZMod q} :
     IsSplit T c ↔ IsSplit (TwicePrime.act f T) (ψ c) := by
   constructor
