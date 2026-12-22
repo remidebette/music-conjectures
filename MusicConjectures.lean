@@ -129,6 +129,10 @@ public import MusicConjectures.Chords.BCIPrimeProduct
 public import MusicConjectures.Chords.BCIPrimeProductFiber
 public import MusicConjectures.Chords.BCIPrimeProductSpecial
 public import MusicConjectures.Chords.BCIPrimeProductTheorem
+public import MusicConjectures.Chords.BCIFourP
+public import MusicConjectures.Chords.BCIFiberSylow
+public import MusicConjectures.Chords.BCIFourPTwoSplit
+public import MusicConjectures.Chords.BCIFourPTheorem
 public import MusicConjectures.Chords.BCIPrimitive
 public import MusicConjectures.Chords.BCISmall
 public import MusicConjectures.Chords.BCITwelve

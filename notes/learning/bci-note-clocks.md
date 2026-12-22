@@ -113,9 +113,12 @@ the same Sylow step on the even translations, and a count of the notes a bijecti
 fixes), every product of two primes `q < p` (`isBCI_primeProduct`,
 `Chords/BCIPrimeProductTheorem.lean`: the same Sylow step when `p²` does not divide the group of
 renamings; when it does, a renaming that slides each class modulo `q` by its own multiple of `q`
-leaves at most one class split, and such chords are matched class by class), and every BCI note
-clock up to 15 by computation (`Chords/BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`). Open
-from 20 on: 20, 28, 30, 42, 44, …
+leaves at most one class split, and such chords are matched class by class), every four times a
+prime `p ≥ 5` (`isBCI_fourP`, `Chords/BCIFourPTheorem.lean`: the same two cases; with four
+classes modulo 4 two split classes can remain, at distance 2, and then the even notes form a note
+clock of `2 p` notes where `isBCI_twicePrime` applies), and every BCI note clock up to 15 by
+computation (`Chords/BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`). Open from 30 on: the
+products of three or more primes, 30, 42, 60, 66, 70, …
 
 Which chords share a web? On the note clocks up to 27 that are not BCI, almost every pair is a
 *slide* (`nerveIso_slide_class`, `Chords/BCIWebMoves.lean`): keep a part of the chord that repeats
