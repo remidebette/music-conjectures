@@ -449,7 +449,9 @@ What this leaves:
    has a `G`-conjugate inside a minimal `L ≤ G`, with `T ≤ L ≤ Wr(T)` and `L` solvable. For
    `n = 2 m` the last block system is the cosets of the subgroup of order `m`, the parity classes:
    so `L` keeps even and odd notes as blocks, and `T_m` and the odd part of the conjugate of `C`
-   have the same orbits on the notes.
+   (odd order, so fixing both classes) have the same orbits on the notes. On the blocks they have
+   the same orbits too when `|A_0| ≠ |A_1|`, since a block of parity `δ` meets the notes of parity
+   `δ` in `|A_0|` notes and the others in `|A_1|`; when `|A_0| = |A_1|` this is not shown.
 
    This cannot prove too much: it holds for every circulant object, and gives an isomorphism
    inside `Wr(T)`, which is larger than the affine maps (for 8, 16, 18 the failing chords of the
