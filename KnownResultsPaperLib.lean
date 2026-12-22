@@ -47,6 +47,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
 public import KnownResultsPaperLib.Combinatorics.Additive.DifferenceSet
 public import KnownResultsPaperLib.Probability.SignalDetection.RocArea
 public import KnownResultsPaperLib.Probability.SignalDetection.GaussianRocArea
+public import KnownResultsPaperLib.Probability.SignalDetection.EnvelopeTest
 
 /-!
 # KnownResultsPaperLib
