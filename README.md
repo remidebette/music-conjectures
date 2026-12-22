@@ -181,6 +181,7 @@ generators print).
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
 | `scripts/loop_counts.py` | loops of chord-change rules counted by matrix powers, and the eigenvalues, for P, L, R and the strong root moves (checks `LoopCounts.lean`) |
+| `scripts/return_times.py` | mean return times of random chord progressions in exact fractions, by the first-step equations, and a rule pulling towards home (checks `ReturnTimes.lean`) |
 
 ## Setup
 
