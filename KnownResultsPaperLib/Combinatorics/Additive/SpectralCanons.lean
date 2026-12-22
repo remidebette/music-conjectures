@@ -11,25 +11,39 @@ A rhythm `A` of a rhythmic tiling canon on a pulse cycle of `n` pulses (`A ⊕ B
 is one half of Fuglede's conjecture on `ℤ/n` (tile implies spectral), here for two families of
 pulse cycles:
 
-* `isSpectral_of_isTiling_of_squarefree`: `n` square-free (6, 10, 15, 30, …). The tile then has a
-  subgroup of `ℤ/n` as a second voice, whose annihilator is a spectrum. The proof is PaperLib's
-  `ZMod.tileToSpectral_of_squarefree` (`PaperLibDropped/…/SpectralSet/Squarefree.lean`, a copy
-  of a module PaperLib dropped at v4.37; AI-written and agent-reviewed), which names Łaba and
-  Meyerowitz, and Shi (2019).
+* `isSpectral_of_isTiling_of_squarefree`: `n` square-free (6, 10, 15, 30, …). A tile then has the
+  subgroup `|A| ℤ/n` as a second voice, and the annihilator of that subgroup is a spectrum. The
+  proof is PaperLib's `ZMod.tileToSpectral_of_squarefree` (`PaperLibDropped/…/SpectralSet/
+  Squarefree.lean`, a copy of a module PaperLib dropped at v4.37; AI-written and
+  agent-reviewed).
 * `isSpectral_of_isTiling_of_card_primeFactors_le_two'`: `n` with at most two prime factors
   (every `p^k`, and 12, 24, 36, 72, …). The number of onsets divides `n`, so it has at most two
-  prime factors, and Łaba's corollary applies (`TilingCanons`, from Coven–Meyerowitz B2).
+  prime factors, and `TilingCanons.isSpectral_of_isTiling_of_card_primeFactors_le_two` applies.
 * `tileToSpectral_of_squarefree_or`: the two together, as a property of the pulse cycle.
 
-The smallest pulse cycle covered by neither is 60 = 2²·3·5; the pulse cycle of 72 of the
-Vuza canons has two prime factors, so its tiles are all spectral.
+The smallest length covered by neither is 60 = 2²·3·5. It is not open: R. D. Malikiosis, Forum
+Math. Sigma 10 (2022) e23, is reported to prove tile ⇒ spectral for `n = p₁^a p₂ ⋯ p_k`, which
+includes 60; it is only not proved here. The pulse cycle of 72 of the Vuza canons has two prime
+factors, so its tiles are all spectral.
+
+Only tile ⇒ spectral is proved here. The converse on square-free `n` is claimed by Tan and Zhang
+in the preprint https://arxiv.org/abs/2610.02218v1, Thm 1.1 p. 3.
 
 ## Sources
 
-Cited as the PaperLib module and `TilingCanons` name them; theorem and page to be added from the
-bibliography: I. Łaba, *The spectral set conjecture and multiplicative properties of roots of
-polynomials*, J. London Math. Soc. 65 (2002), Cor 1.6(i) p. 3; R. Shi, *Fuglede's conjecture
-holds on cyclic groups `ℤ_{pqr}`*, Discrete Analysis (2019).
+* Two prime factors: E. M. Coven and A. Meyerowitz, *Tiling the integers with translates of one
+  finite set*, https://arxiv.org/abs/math/9802122, Thm B1 and B2 p. 2 (a tile meets (T1), and
+  (T2) when its size has at most two prime factors); I. Łaba, *The spectral set conjecture and
+  multiplicative properties of roots of polynomials*, J. London Math. Soc. 65 (2002) 661–671,
+  https://doi.org/10.1112/S0024610702003149, Thm 1.5(i) p. 3 of https://arxiv.org/abs/math/0010169
+  ((T1) and (T2) give a spectrum). Both are stated for sets of integers; the forms on `ℤ/n`, where
+  (T1) and (T2) speak of the prime powers dividing `n`, are PaperLib's
+  (`ZMod.IsTiling.satisfiesT2_of_card_primeFactors_le_two`,
+  `ZMod.IsTiling.isSpectral_of_satisfiesT2`), used through `TilingCanons`.
+* Square-free: R. Shi, *Fuglede's conjecture holds on cyclic groups `ℤ_{pqr}`*, Discrete
+  Analysis 2019:14, https://arxiv.org/abs/1805.11261, Prop. 4.1 pp. 7–8 (on square-free `ℤ/n` a
+  set tiles exactly when it meets (T1) and (T2)), with Łaba 2002, Thm 1.5(i). Shi's Thm 1.3, the
+  full conjecture, is for `n = pqr` only.
 -/
 
 @[expose] public section

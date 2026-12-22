@@ -118,8 +118,8 @@ the cyclic group).
   of the pulse cycle spectral, so a rhythm that tiles and whose number of onsets has at most two
   prime factors is spectral. I. Łaba, *The spectral set conjecture and multiplicative properties
   of roots of polynomials*, J. London Math. Soc. 65 (2002) 661–671,
-  doi:10.1112/S0024610702003149, arXiv math/0010169, Thm 1.5(i) and Cor 1.6(i) p. 3, stated
-  there for finite sets of integers; ours, like PaperLib's, is the form on `ℤ/M`. The proof is
+  doi:10.1112/S0024610702003149, arXiv math/0010169, Thm 1.5(i) p. 3, stated
+  there for finite sets of integers (her Cor 1.6(i) is on the real line); ours, like PaperLib's, is the form on `ℤ/M`. The proof is
   PaperLib's:
   `ZMod.isSpectral_of_satisfiesT1_satisfiesT2` and `ZMod.IsTiling.isSpectral_of_satisfiesT2` in
   [`TileSpectrum.lean`](https://github.com/google-deepmind/formal-papers/blob/v4.36.0/PaperLib/Analysis/Fourier/SpectralMeasure/TileSpectrum.lean),
@@ -407,8 +407,8 @@ theorem isSpectral_of_isTiling_of_satisfiesT2 [NeZero n] {A B : Finset (ZMod n)}
   (isSpectral_iff_zmod_isSpectral A).mpr (h.isSpectral_of_satisfiesT2 hT2)
 
 /-- A rhythm that tiles the pulse cycle, with a number of onsets that has at most two prime
-factors, is spectral: Łaba 2002, Cor 1.6(i) p. 3, cyclic form (B2 of Coven–Meyerowitz gives
-(T2)). -/
+factors, is spectral: Coven–Meyerowitz Thm B2 p. 2 gives (T2), and Łaba 2002, Thm 1.5(i) p. 3, a
+spectrum; both in PaperLib's cyclic form. -/
 theorem isSpectral_of_isTiling_of_card_primeFactors_le_two [NeZero n] {A B : Finset (ZMod n)}
     (h : IsTiling A B) (hA : A.card.primeFactors.card ≤ 2) : TilingCanons.IsSpectral A :=
   isSpectral_of_isTiling_of_satisfiesT2 h (h.satisfiesT2_of_card_primeFactors_le_two hA)
