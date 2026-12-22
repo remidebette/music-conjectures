@@ -1062,6 +1062,212 @@ def torus_two_steps(top: int) -> None:
         print(line + "  (9 x relations of size a inside those of size a + 2)")
 
 
+def solve_mod(cols: Matrix, target: list[int], modulus: int) -> list[int] | None:
+    """A solution `y` of `sum y_j cols_j = target` modulo `modulus` (a power of 3), or `None`."""
+    rows, k = len(target), len(cols)
+    work = [[cols[j][i] % modulus for j in range(k)] + [target[i] % modulus] for i in range(rows)]
+    transform = [[int(i == j) for j in range(k)] for i in range(k)]
+    pivots: list[int] = []
+    for step in range(min(rows, k)):
+        entries = [(valuation(work[i][j], 3), i, j) for i in range(step, rows)
+                   for j in range(step, k) if work[i][j]]
+        if not entries:
+            break
+        v, i, j = min(entries)
+        work[step], work[i] = work[i], work[step]
+        for row in work:
+            row[step], row[j] = row[j], row[step]
+        for row in transform:
+            row[step], row[j] = row[j], row[step]
+        unit = pow(work[step][step] // 3**v, -1, modulus)
+        work[step] = [x * unit % modulus for x in work[step]]
+        for i2 in range(rows):
+            if i2 != step and work[i2][step]:
+                f = work[i2][step] // 3**v
+                work[i2] = [(a - f * b) % modulus for a, b in zip(work[i2], work[step])]
+        for j2 in range(step + 1, k):
+            f = work[step][j2] // 3**v
+            if f:
+                for row in work:
+                    row[j2] = (row[j2] - f * row[step]) % modulus
+                for row in transform:
+                    row[j2] = (row[j2] - f * row[step]) % modulus
+        pivots.append(v)
+    reduced = [0] * k
+    for i, v in enumerate(pivots):
+        if work[i][k] % 3**v:
+            return None
+        reduced[i] = work[i][k] // 3**v
+    if any(work[i][k] % modulus for i in range(len(pivots), rows)):
+        return None
+    return [sum(transform[i][j] * reduced[j] for j in range(k)) % modulus for i in range(k)]
+
+
+class TorusRing:
+    """`𝔹` modulo `h^n − 1` and `3^exponent`: pairs `(P₀, P₁)` meaning `P₀ + P₁σ`, each a
+    polynomial in `h` modulo `h^n − 1`, with `(2 + z)σ² = (6 + z)σ − 6` (`curve_modules`)."""
+
+    def __init__(self, n: int, exponent: int) -> None:
+        self.n, self.modulus = n, 3**exponent
+        half = pow(2, -1, self.modulus)
+        z = [self.modulus - 1, 1] + [0] * (n - 2)
+        self.inverse = [half * (-1) ** k % self.modulus for k in range(n)]  # 1 / (2 + z)
+        self.slope = self.pmul([(6 + x) % self.modulus if k == 0 else x for k, x in enumerate(z)], self.inverse)
+        self.z = (z, [0] * n)
+        self.g = self.add(self.const(1), self.mul(self.z, self.add(self.sigma(), self.const(1), -1)))
+        power, steps = self.g, 0
+        while power != self.const(1):
+            power, steps = self.power(power, 3), steps + 1
+        self.g_inverse = self.power(self.g, 3**steps - 1)
+
+    def pmul(self, a: list[int], b: list[int]) -> list[int]:
+        out = [0] * self.n
+        for i, x in enumerate(a):
+            if x:
+                for j, y in enumerate(b):
+                    if y:
+                        out[(i + j) % self.n] = (out[(i + j) % self.n] + x * y) % self.modulus
+        return out
+
+    def mul(self, a, b):
+        square = self.pmul(a[1], b[1])
+        first = [(x - 6 * y) % self.modulus for x, y in zip(self.pmul(a[0], b[0]), self.pmul(square, self.inverse))]
+        second = [(x + y + w) % self.modulus for x, y, w in
+                  zip(self.pmul(a[0], b[1]), self.pmul(a[1], b[0]), self.pmul(square, self.slope))]
+        return (first, second)
+
+    def add(self, a, b, scale: int = 1):
+        return tuple([(x + scale * y) % self.modulus for x, y in zip(p, q)] for p, q in zip(a, b))
+
+    def const(self, c: int):
+        return ([c % self.modulus] + [0] * (self.n - 1), [0] * self.n)
+
+    def h(self, k: int):
+        p = [0] * self.n
+        p[k % self.n] = 1
+        return (p, [0] * self.n)
+
+    def sigma(self):
+        return ([0] * self.n, [1] + [0] * (self.n - 1))
+
+    def power(self, a, e: int):
+        out = self.const(1)
+        while e:
+            if e & 1:
+                out = self.mul(out, a)
+            a, e = self.mul(a, a), e >> 1
+        return out
+
+    def geometric(self, base, count: int):
+        total, term = self.const(0), self.const(1)
+        for _ in range(count):
+            total, term = self.add(total, term), self.mul(term, base)
+        return total
+
+    def over_z(self, x: int, y: int):
+        """`(g^f − 1)/z` for `f = x + yω`, read as `g^(x − y) h^y` (any signs)."""
+        a, c = x - y, y
+        hz = self.geometric(self.h(1), c) if c >= 0 else self.add(
+            self.const(0), self.mul(self.h(c), self.geometric(self.h(1), -c)), -1)
+        step = self.add(self.sigma(), self.const(1), -1)  # (g − 1)/z
+        if a >= 0:
+            return self.add(self.mul(self.h(c), self.mul(step, self.geometric(self.g, a))), hz)
+        inner = self.add(hz, self.mul(step, self.geometric(self.g, -a)), -1)
+        return self.mul(self.power(self.g_inverse, -a), inner)
+
+    def matrix(self, a) -> Matrix:
+        """columns: `a` times the basis `h^k`, `h^k σ`"""
+        return [sum(self.mul(a, self.mul(self.h(k), s)), []) for s in (self.const(1), self.sigma())
+                for k in range(self.n)]
+
+
+def o_mul(a: tuple[int, int], b: tuple[int, int]) -> tuple[int, int]:
+    return a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0] - a[1] * b[1]
+
+
+def o_pi_valuation(a: tuple[int, int], cap: int) -> int:
+    """valuation at `π = 1 − ω` of `a ∈ O`, at most `cap`"""
+    v = 0
+    while v < cap and (a[0] + a[1]) % 3 == 0:
+        third = (a[0] + a[1]) // 3
+        a, v = (a[0] - third, third), v + 1
+    return v
+
+
+def o_mod_pi_power(a: tuple[int, int], k: int) -> tuple[int, ...]:
+    """the `π`-adic digits (0, 1, 2) of `a` modulo `π^k`"""
+    digits = []
+    for _ in range(k):
+        d = (a[0] + a[1]) % 3
+        digits.append(d)
+        a = (a[0] - d, a[1])
+        third = (a[0] + a[1]) // 3
+        a = (a[0] - third, third)
+    return tuple(digits)
+
+
+def torus_coordinates(top: int) -> None:
+    """The Tonnetz torus at odd levels `b ≤ top` (`notes/problems/sandpile-h2-torus.md`, §4″): in the
+    coordinates `(c̄·e₁, c̄·e₂)` of `S = I_b'/zI_b'`, the classes of `3^r x_k'` of level `b − r`
+    span `O(λ^r, o) + (0, π^r)` with `o ≡ −π^(r−1)` (odd `r`) or `0` (even `r`) after scaling the
+    first coordinate to `π^r`; the class `(P, q)` of `3^b` has `v(P) = b` and `v(πq + P) = b`;
+    and `3 ∈ I_1'`."""
+    exponent = 3 * top + 8
+    modulus = 3**exponent
+    centred = lambda u: u - modulus if u > modulus // 2 else u
+    pi, omega = (1, -1), (0, 1)
+
+    def pi_power(k: int) -> tuple[int, int]:
+        out = (1, 0)
+        for _ in range(k):
+            out = o_mul(out, pi)
+        return out
+
+    level_one = TorusRing(3, exponent)
+    gens = [level_one.over_z(*pi_power(1)), level_one.over_z(*o_mul(omega, pi_power(1)))]
+    print(f"3 in I_1': {solve_mod(level_one.matrix(gens[0]) + level_one.matrix(gens[1]), sum(level_one.const(3), []), modulus) is not None}")
+    for b in range(3, top + 1, 2):
+        (first, second), n = torus_relations(b)
+        ring = TorusRing(n, exponent)
+        relations = ring.matrix(ring.add(ring.mul(ring.power(ring.g, first), ring.h(second)), ring.const(1), -1))
+        e = pi_power(b)
+        x1, x2 = ring.over_z(*e), ring.over_z(*o_mul(omega, e))
+        omega_acts = ring.add(ring.const(1), ring.sigma(), -1)  # its value is ω
+        basis = [sum(t, []) for t in (x1, ring.mul(omega_acts, x1), x2, ring.mul(omega_acts, x2))]
+
+        def coordinates(element) -> tuple[tuple[int, int], tuple[int, int]]:
+            y = solve_mod(basis + relations, sum(element, []), modulus)
+            assert y is not None
+            p, q = (centred(y[0]), centred(y[1])), (centred(y[2]), centred(y[3]))
+            big = o_mul(omega, q)
+            return (p[0] + big[0], p[1] + big[1]), q
+
+        good = True
+        for r in range(1, b):
+            level = pi_power(b - r)
+            rows = [coordinates(ring.add(ring.const(0), ring.over_z(*f), 3**r)) for f in (level, o_mul(omega, level))]
+            (p1, q1), (p2, q2) = rows
+            # p2 = ω p1 exactly; the second generator is (0, q2 − ω q1)
+            tau = o_pi_valuation((q2[0] - o_mul(omega, q1)[0], q2[1] - o_mul(omega, q1)[1]), b)
+            # q₁ π^r / p₁ = q₁ conj(p₁) / (unit · conj(π)^r), with norm(p₁) = 3^r · unit
+            conj = (p1[0] - p1[1], -p1[1])
+            unit = (p1[0] ** 2 - p1[0] * p1[1] + p1[1] ** 2) // 3**r
+            normal = o_mul(q1, conj)
+            normal = (normal[0] * pow(unit, -1, modulus) % modulus, normal[1] * pow(unit, -1, modulus) % modulus)
+            for _ in range(r):  # divide by conj(π) = 3 / π
+                normal = o_mul(normal, pi)
+                assert normal[0] % 3 == 0 and normal[1] % 3 == 0
+                normal = (normal[0] // 3, normal[1] // 3)
+            want = (0,) * r if r % 2 == 0 else (0,) * (r - 1) + (2,)
+            ok = tau == r and o_mod_pi_power(normal, r) == want
+            good &= ok
+        P, q = coordinates(ring.const(3**b))
+        top_ok = (o_pi_valuation(P, b + 2) == b
+                  and o_pi_valuation((P[0] + o_mul(pi, q)[0], P[1] + o_mul(pi, q)[1]), b + 2) == b)
+        print(f"b = {b}: S_r of the predicted shape for r = 1, …, {b - 1}: {good}; "
+              f"the class of 3^b: v(P) = b and v(πq + P) = b: {top_ok}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1079,6 +1285,8 @@ def main() -> None:
                         help="the Tonnetz torus Z[w]/(1 - w)^a, a up to A: types and the step")
     parser.add_argument("--torus-two-steps", type=int, metavar="A",
                         help="the Tonnetz torus: nine times the relations of size a in those of size a + 2")
+    parser.add_argument("--torus-coordinates", type=int, metavar="B",
+                        help="the Tonnetz torus at odd levels up to B: the notes against the triads")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
     parser.add_argument("--connecting", action="store_true", help="H2: the rank of the connecting map")
@@ -1103,6 +1311,8 @@ def main() -> None:
         torus(args.torus)
     if args.torus_two_steps:
         torus_two_steps(args.torus_two_steps)
+    if args.torus_coordinates:
+        torus_coordinates(args.torus_coordinates)
     if args.counter:
         counter()
     if args.abelian:
@@ -1111,7 +1321,7 @@ def main() -> None:
         connecting()
     if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
             or args.counter or args.abelian or args.rank_two or args.normalised or args.torus
-            or args.connecting or args.torus_two_steps):
+            or args.connecting or args.torus_two_steps or args.torus_coordinates):
         parser.print_help()
 
 
