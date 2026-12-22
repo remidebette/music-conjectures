@@ -399,10 +399,19 @@ orbits. Lemma 2 needs only `m` odd, not squarefree.
 
 What this leaves:
 
-1. The odd parts. A four-orbit form of Kovács and Somlai's argument over `ZMod m`, or a Hall
-   subgroup argument inside `G`: `T_m` and `C^2` are both of odd order `m` with `m` squarefree.
-   Not every group with two such subgroups conjugates them (on two orbits, `ZMod p × ZMod p` holds
-   `(t, t)` and `(t, 2 t)`), so the proof has to use that the group is the group of a web.
+1. The odd parts. `T_m` and `C^2` both have odd squarefree order `m`. Not every group with two
+   such subgroups conjugates them (on two orbits, `ZMod p × ZMod p` holds `(t, t)` and `(t, 2 t)`),
+   so the proof has to use that the group is the group of a web. A Hall argument in `H = ⟨T, C⟩`
+   alone does not do it (`scripts/bci_2m_hall_probe.js`, the 400 chords on 30 of the table above
+   whose group has at most 20 000 elements, up to 20 subgroups `C` each): `H` was solvable with
+   `|H|` having `π(m)`-part exactly `m` (so `T_m`, `C^2` are Hall subgroups, conjugate) in 1581
+   cases, solvable with a larger `π(m)`-part in 676, and not solvable in 627 (for instance
+   `|H| = 360` inside `|G| = 720` for `[0,2,3,5,8,9,10,14,15,21,26,27]`, a kind-T chord with a
+   symmetric group on 5 or 6 points). The route is then Kovács and Somlai's: replace `G` by a
+   minimal overgroup of the adding maps that still holds a conjugate of `C`, show it solvable
+   (their Theorem 3.1, p. 5, covers squarefree degree, and the action on the notes has degree
+   `2 m`), and work with its Fitting subgroup as their Section 4 does for odd `n`; the four orbits
+   of `T_m` replace their two.
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).
 3. `n = 4 m`: Lemma 2 uses that the 2-part of `ZMod n` has order 2; for `4 m` the 2-part is
