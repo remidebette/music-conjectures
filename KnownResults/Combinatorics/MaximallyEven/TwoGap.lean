@@ -24,12 +24,24 @@ scale is *well-formed*, with a large and a small step) exactly when, for some `k
 `α` (Tau Ceti's `Real.convDen`, with `q₋₁ = 0`). Equivalently, `N ≥ 2` is a denominator
 `qₖ₋₁ + j qₖ`, `1 ≤ j ≤ aₖ₊₁`, of a convergent or semiconvergent of `α`. For the fifth these are
 `2, 3, 5, 7, 12, 17, 29, 41, 53, …`: the pentatonic, diatonic and chromatic scales among them.
+The statement holds for every `N`: for `N ≤ 1` there is at most one arc and no `k` qualifies.
 
-Sources, as roadmap 3456 names them: P. Alessandri and V. Berthé, *Three distance theorems and
-combinatorics on words*, Enseign. Math. 44 (1998) 103–132, §3, pp. 11–12; E. Clader and
-V. Jelmyer, *The two-step property and the mathematics of musical scale size*, arXiv:2512.09956v2,
-Thm 1; the musical statement goes back to N. Carey and D. Clampitt, *Aspects of well-formed
-scales*, Music Theory Spectrum 11 (1989).
+Sources:
+
+* V. T. Sós, *On the distribution mod 1 of the sequence nα*, Ann. Univ. Sci. Budapest. Eötvös
+  Sect. Math. 1 (1958) 127–134: Thm I pp. 128–129; the lengths (4.1) p. 131; the longest arc
+  vanishes exactly when `N + 1 = s_{ν+1}`, (4.2) p. 132; §5 p. 132 identifies the `s_ν` as the
+  denominators of the convergents and intermediate convergents. Her `N` leaves out the point `0`,
+  so she has `N + 1` points where we have `N`.
+* P. Alessandri and V. Berthé, *Three distance theorems and combinatorics on words*, Enseign.
+  Math. 44 (1998) 103–132, author copy https://www.irif.fr/~berthe/Articles/3d.pdf, theorem p. 11
+  and its precise form p. 12 (pages of the author copy): two lengths exactly when
+  `n + 1 = (m + 1) qₖ + qₖ₋₁` with `1 ≤ m ≤ cₖ₊₁`, for the `n + 1` points `i α`, `0 ≤ i ≤ n`;
+  equivalent to the statement here.
+* The musical case: E. Clader and V. Jelmyer, *The two-step property and the mathematics of
+  musical scale size*, https://arxiv.org/abs/2512.09956v2, Thm 1 p. 2 (for `α = log₂ 3`,
+  `n ≥ 2`), whose Remark 2 p. 2 credits N. Carey and D. Clampitt, *Aspects of well-formed
+  scales*, Music Theory Spectrum 11 (1989).
 
 The proof is copied, with only its namespace and imports changed, from the Tau Ceti roadmap pull
 request https://github.com/TauCetiProject/TauCetiRoadmap/pull/3456 (*Maximally even sets and
