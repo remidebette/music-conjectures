@@ -219,19 +219,97 @@ outside `U` a union of cosets of `L`) precisely when `G` is larger. The exceptio
 `p < m` chord above: its ring is cyclotomic (basic sets of sizes 1 and 4) but `G` has order 720,
 because the ring is only the 2-closure on the notes and is coarser than `G`.
 
-What a proof along this route needs:
+**The ring is not enough: two kinds of chords.** Two checks show that the Schur ring on the
+notes does not decide whether `G` is affine, even for `p > 2 q`:
 
-1. *Cyclotomic ⇒ affine:* when the ring is cyclotomic, `G` lies in the affine maps. This needs
-   the cyclotomic ring to be **normal** (its automorphism group inside the affine maps), which
-   fails for some cyclotomic rings (the 30 example); the criterion is S. Evdokimov and I. Ponomarenko,
-   "Characterization of cyclotomic schemes and normal Schur rings over a cyclic group", Algebra i
-   Analiz 14 (2002), no. 2, 11–55 (pages to add), and `NormalCirculant.lean` has the step
-   "an automorphism fixing 0 that keeps differences up to multipliers is a multiplication". With `G` affine, any isomorphism of webs composed
-   with a translation is affine, since `ZMod n` is the only regular cyclic subgroup of the
-   affine group for `n` squarefree (to check).
-2. *Generalized wreath ⇒ big fibre kernel:* translate `L < U` into a fibre kernel `K_r` with
-   `r²` dividing its order for a prime `r` dividing `|L|`, so that the coset reduction applies.
-3. *The coupling* (coloured statement) after the reduction.
+- On 42, the chord `[3,7,9,14,15,21,27,33,39]` has a cyclotomic ring (basic sets of sizes 1
+  and 6) and a group of order 30 240. In coordinates `ZMod 6 × ZMod 7` it is
+  `{1, 2} × {0} ∪ {3} × ZMod 7`: every fibre along `ZMod 7` is empty, the point `0`, or full, so
+  every permutation of the `ZMod 7` coordinate (applied to notes and blocks at once) keeps the
+  web. This is the normality failure of Evdokimov and Ponomarenko (the ring contains every unit
+  that is `1` modulo `n / p`), and the 30 example above is the same thing with `p = 5`. So
+  **"cyclotomic ⇒ affine" is false for `p > 2 q` as well**; step 1 below is replaced by
+  the kind T.
+- On 42, the chord `[2,4,7,8,16,22,32,35]` (group of order 2 016, affine part 252) is, in
+  `ZMod 2 × ZMod 3 × ZMod 7`, `{0} × {1, 2} × {1, 2, 4} ∪ {1} × {1, 2} × {0}`: the fibres along
+  `ZMod 7` are the Fano plane `{1, 2, 4}` or a point, and the group of the Fano plane's web
+  (order 168, acting 2-transitively on the seven points) acts on that coordinate. Its ring is a
+  generalized wreath product (`L` of order 2, `U` of order 6), but the chord has no wreath
+  structure of its own: the ring is coarser than the chord.
+
+So the reduction lemma is stated on the chord, not on the ring. Write `A` for the chord on
+`ZMod n`.
+
+- **Kind W** (wreath): subgroups `0 < L ≤ U < ZMod n` and a coset `t + U` such that `A` minus
+  `t + U` is a union of cosets of `L`.
+- **Kind T** (tensor): `n = d e` with `gcd(d, e) = 1` and `d ≥ 4`, and in the coordinates
+  `ZMod e × ZMod d` every fibre `{y : (k, y) ∈ A}` is empty, all of `ZMod d`, one set `R`, or
+  its complement, for one `R` whose web on `d` notes is larger than its affine part: a point
+  (group `Sym(d)`), or a cyclic difference set whose design is 2-transitive (the Fano plane on 7,
+  the projective plane on 13 for 78, the (11, 5, 2) biplane for 66; Kantor's list,
+  W. M. Kantor, "Classification of 2-transitive symmetric designs", Graphs Combin. 1 (1985),
+  165–166, main theorem, p. 165, of which the designs with a cyclic regular group on points are
+  the projective spaces and the 11-point biplane).
+
+**Easy half (proved).** Either kind makes `G` larger than its affine part.
+
+- *W:* let `K(U, L)` add an element `l_X ∈ L` on each coset `X` of `U`, the same `l_X` on the
+  notes of `X` and on the blocks `z - A` with `z ∈ X` (write a block by its `z`, as in the web:
+  note `y` lies in block `z` when `z - y ∈ A`). It keeps the web: when `z - y ∈ U` the two moves
+  are equal and the difference is kept; otherwise `z - y` changes by an element of `L`, and it
+  stays in `A` or out of it because `A` outside `t + U` (here `U`, after translating `A` by `-t`)
+  is a union of cosets of `L`. `K(U, L)` has `|L| ^ (n / |U|) ≥ |L|²` elements, and an element
+  moving a single coset of `U` fixes at least half the notes, so it is not affine.
+- *T:* a symmetry `σ` of the web of `R` (a bijection of the `d` notes and one of the `d` blocks)
+  acts on the `ZMod d` coordinate of notes and blocks; it keeps the relations "in `R`", "not in
+  `R`", "always" and "never", so it keeps the web of `A`, and it is not affine since `σ` is not.
+
+**Step 2, generalized wreath ⇒ big fibre kernel, is then immediate.** For a prime `r` dividing
+`|L|`, the elements of `K(U, L)` that add multiples of `n / r` keep every class modulo `n / r`,
+so they lie in the fibre kernel `K_r` and give `r ^ (n / |U|) ≥ r²` elements. More directly, the
+classes modulo `n / r` outside `t + U` are full or empty, so **the split classes lie in the
+coset `t + U`**: the coset structure of case B, for every prime `r` dividing `|L|`, without the
+skew-translation argument.
+
+**Hard half (tested, not proved): if `G` is larger than its affine part, `A` is of kind W or T.**
+`node scripts/bci_2qp_reduction.js scripts/bci_web_aut.js N SAMPLES seed` samples five families
+(classes modulo a divisor, kind-T fibres, nested wreaths, unions of orbits of a unit, random
+chords) and reports every chord whose group is larger than affine with neither kind, and every
+chord of either kind whose group is affine:
+
+| n | distinct chords | larger than affine: W | larger: T | affine | exceptions |
+|---|---|---|---|---|---|
+| 42 | 624 (seed 5) | 309 | 24 | 291 | 0 |
+| 42 | 800 (seed 21) | 395 | 38 | 367 | 0 |
+| 30 | 759 (seed 13) | 390 | 31 | 338 | 0 |
+| 66 | 441 (seed 7) | 224 | 13 | 204 | 0 |
+| 78 | 381 (seed 9, first 600 samples; the run is slow) | 193 | 18 | 170 | 0 |
+
+(Before kind T allowed difference sets, the first run on 42 flagged exactly the two Fano chords,
+`[2,4,7,8,16,22,32,35]` and `[1,10,11,14,20,23,25,26,28,29,34,37,38,40]`, both of order 2 016.)
+
+**Where this leaves the proof.** The two kinds are the two cases of Muzychuk's induction for
+circulants (J. Combin. Theory Ser. A 72 (1995), Section 3): kind T is his primitive base, where
+Burnside–Schur leaves a 2-transitive group of the `ZMod d` coordinate (Lemma 3.1), and kind W is
+his imprimitive step, where the kernel on a block system is large. What BCI needs is the
+two-sided form of his Theorem 3.2 (p. 124): *in a group of bijections of notes and of blocks
+that is the group of a web (so 2-closed on notes and blocks together) and contains the adding
+maps, every subgroup that adds like `ZMod n` on both sides (cyclic of order `n`, regular on the
+notes and on the blocks) is conjugate to the adding maps.* For squarefree `n` this would give
+BCI for every squarefree `n` at once, not only `2 q p`; it is not in the BCI literature listed in
+`bci-note-clocks.md` (Dobson and Robson, 2024, still ask which groups are BCI). So the plan
+becomes:
+
+1. *Kind T:* reduce to a coloured statement on `ZMod e` (three colours of fibre) and to the
+   uniqueness of `R` on `ZMod d` up to affine maps; for `R` a point this is trivial, for the
+   Fano plane and the 13-point plane it is a finite check.
+2. *Kind W:* the two-sided Theorem 3.2 by induction on `|G|`, following Muzychuk's imprimitive
+   step, with the coloured statement for the coupling of `A` inside `t + U` with the full cosets
+   of `L` outside it (for `2 q p` this is the coloured `q p` statement of case B, whose one-map
+   form is sketched above and whose four-map → one-map step is open).
+3. Both need the Sylow-type step that the conjugate of `K(U, L)` (or of the `ZMod d` symmetries)
+   inside the group of `B` can be moved back by `G(B)`; that is the open four-map → one-map
+   question again, now in its general form.
 
 This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, Theorem 3.2, p. 124)
 uses 2-closure throughout; his induction is on the order of a 2-closed group, and his composite
@@ -239,9 +317,17 @@ step (Theorem 3.6, pp. 131–134) shows the Schur ring is a tensor product.
 
 ## Next
 
-1. Settle the open step of case A: either prove that `C̄` is 2-closed (or that its 2-closure does
-   the job), or find a chord on 42 whose class group is the bad group of order 36; the latter
-   would not refute BCI but would show the two-step Sylow route cannot work alone.
-2. State and prove the coloured `q p` theorem for case B (`H = {0, 2, 4}` reduces to `3 p`,
-   `H = {0, 3}` to `2 p`); test it on 21, 33 and 14, 22 by computer.
-3. Only then Lean, for `m = 6`.
+What is proved on paper: Z6 is DCI and BCI; case B with `H = 0`; the one-map coloured `q p`
+statement (sketch); kinds W and T make the group larger than affine; kind W gives the big fibre
+kernel and puts the split classes in one coset. What is open, in one place: **the conjugation
+step** (the two-sided form of Muzychuk's Theorem 3.2), which appears as the four-map → one-map
+gap of case B, as the lifting lemma of case A, and as the transfer of kind W or T from `A` to a
+`B` with the same web.
+
+1. Prove or refute the hard half of the reduction lemma (`G` larger than affine ⇒ kind W or T)
+   by following Muzychuk's Section 3 with two fibres (notes and blocks).
+2. The conjugation step for kind W with `L` of prime order `r`: an `r`-group argument inside
+   `G(B)`, as Babai's step does for `L = P`.
+3. Kind T: the coloured statement on `ZMod e` and the uniqueness of `R` (finite checks).
+4. Lean only for the proved parts, on the maintainer's word: the easy half (kinds W and T
+   give a larger group), the coset structure from kind W, and the Z6 DCI check.
