@@ -510,8 +510,8 @@ What this leaves:
    least 6 have one common neighbour), hence every block and every odd note. Checked: faithful
    for the 4 such chords of the 30 sample.
 
-   *(ii b) A periodic half: breaks at a twist.* Step 2 fails (20 of 20 such chords on 30 are not
-   faithful on the even notes), but step 3 can be done twice. Let `Q` be the elements of `K` fixing
+   *(ii b) A periodic half: breaks at a twist.* Step 2 fails (none of the 45 chords of the 30 sample
+   with a periodic, empty or full half is faithful on the even notes), but step 3 can be done twice. Let `Q` be the elements of `K` fixing
    every even note. After step 3 on the even notes, the odd part `D` agrees with `T_m` there, so
    `D ≤ M = Q T_m`; Pálfy on the odd notes inside `M` (an element of `M` acts on the even notes
    as an element of `T_m`, which keeps the agreement) makes `D` agree with `T_m` on the odd notes
