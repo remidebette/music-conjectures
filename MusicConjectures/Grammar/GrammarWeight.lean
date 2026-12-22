@@ -1,10 +1,12 @@
 module
 
 public import MusicConjectures.Grammar.GrammarParse
-public import PaperLib.Computability.ContextFree.Weighted
+public import PaperLibDropped.Computability.ContextFree.Weighted
 public import Mathlib.Algebra.Tropical.Basic
-public import Mathlib.Data.ENat.Basic
-import all PaperLib.Computability.ContextFree.Weighted
+public import Mathlib.Data.ENat.Monoid
+public import Mathlib.Algebra.Tropical.Basic
+public import Mathlib.Data.ENat.Monoid
+import all PaperLibDropped.Computability.ContextFree.Weighted
 
 /-!
 # Weighted harmony trees: ranking readings by cost

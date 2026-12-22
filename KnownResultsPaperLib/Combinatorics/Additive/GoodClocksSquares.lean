@@ -133,7 +133,7 @@ theorem isPeriodic_of_cyclotomic_dvd_of_card_eq_mul [NeZero M] (hp : p.Prime) (h
 theorem factorization_pow_mul_pow_left (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (i j : ℕ) :
     (p ^ i * q ^ j).factorization p = i := by
   rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (pow_ne_zero _ hq.ne_zero),
-    Finsupp.add_apply, hp.factorization_pow, hq.factorization_pow, Finsupp.single_eq_same]
+    _root_.add_apply, hp.factorization_pow, hq.factorization_pow, Finsupp.single_eq_same]
   simp [Ne.symm hpq]
 
 /-- **Pulse cycles of `p² q²` pulses are good** (`p ≠ q` primes): every rhythmic tiling canon on

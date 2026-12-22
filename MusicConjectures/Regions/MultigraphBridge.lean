@@ -6,8 +6,8 @@ public import TauCeti.Combinatorics.Graph.Connectivity.Component
 public import KnownResults.Combinatorics.Graph.LeafExchange.Ends
 public import PaperLib.Combinatorics.Graph.Tree
 public import TauCeti.Combinatorics.Graph.Connectivity.CutVertex
-public import TauCeti.Combinatorics.Graph.Connectivity.EdgeCut
-import all TauCeti.Combinatorics.Graph.Connectivity.EdgeCut
+public import TauCeti.Combinatorics.Graph.Connectivity.EdgeCut.Basic
+import all TauCeti.Combinatorics.Graph.Connectivity.EdgeCut.Basic
 
 /-!
 # Our multigraphs as Mathlib's `Graph`, and what the libraries then give
@@ -36,7 +36,7 @@ Libraries used: Mathlib's `Graph` (`Graph.restrict`, `Graph.induce`,
 `Graph.deleteVerts`, `Graph.edgeCut`); Tau Ceti's connectivity
 (`TauCeti/Combinatorics/Graph/Connectivity/Component.lean`: `Graph.Connected`,
 `Graph.connected_iff_forall_reachable`, `Graph.componentCount_eq_one_iff`;
-`Connectivity/EdgeCut.lean`: `Graph.edgeCut_setOf_reachable`, `Graph.Reachable.edgeCut_nonempty`;
+`Connectivity/EdgeCut/Basic.lean`: `Graph.edgeCut_setOf_reachable`, `Graph.Reachable.edgeCut_nonempty`;
 `Connectivity/CutVertex.lean`: `Graph.IsCutVertex`, after Diestel, *Graph Theory*, 5th ed.,
 §1.4); PaperLib (google-deepmind/formal-papers, release v4.36.0, written by AI agents and
 reviewed only by agents): `PaperLib/Combinatorics/Graph/Tree.lean`
@@ -78,7 +78,7 @@ theorem vertexSet_toGraph : V(toGraph ends) = Set.univ :=
 @[simp]
 theorem edgeSet_toGraph : E(toGraph ends) = Set.univ :=
   Set.eq_univ_of_forall fun e =>
-    Sym2.ind (f := fun z => ∃ x y, z = s(x, y)) (fun x y => ⟨x, y, rfl⟩) (ends e)
+    Sym2.ind (motive := fun z => ∃ x y, z = s(x, y)) (fun x y => ⟨x, y, rfl⟩) (ends e)
 
 /-- In any multigraph, every set of vertices that holds a vertex and misses one is left by an
 edge exactly when all vertices reach each other. -/

@@ -15,7 +15,7 @@ also Joichi–White, *Discrete Math.* 31 (1980), for every `n` with
 Proof: the tour `VoiceToursData.tour12x3`, printed by `scripts/voice_tours.py lean` (a random
 backbite walk), is checked by the kernel (`decide +kernel`, no `native_decide`): every move, the
 move back to the start, no chord twice, 220 chords. `hasClosedTour_of_list` makes the cycle of
-Mathlib's walks, through PaperLib's `PaperLib.SimpleGraph.isHamiltonian_of_cyclic_chain`.
+Mathlib's walks, through `SimpleGraph.isHamiltonian_of_cyclic_chain` (`VoiceTours.lean`).
 -/
 
 @[expose] public section

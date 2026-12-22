@@ -73,10 +73,10 @@ theorem IsAffineHomogeneous.isAffineOrbit [NeZero n] {S : Set (ZMod n)}
   obtain ⟨r, t, hrt⟩ := σ.2
   have hord : orderOf (σ : Equiv.Perm S) = Fintype.card S := by rw [Subgroup.orderOf_coe, hσ]
   have hcyc := Equiv.Perm.isCycle_of_prime_order'' hp' hord
-  have hsupp : (σ : Equiv.Perm S).support = Finset.univ :=
+  have hsupp : (σ : Equiv.Perm S).supportFinset = Finset.univ :=
     Finset.eq_univ_of_card _ (by rw [← hcyc.orderOf, hord])
   have hmove : ∀ x : S, (σ : Equiv.Perm S) x ≠ x := fun x =>
-    Equiv.Perm.mem_support.mp (hsupp ▸ Finset.mem_univ x)
+    Equiv.Perm.mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ x)
   have iter : ∀ i : ℕ, (fun x => (r : ZMod n) * x + t)^[i] a =
       (((σ : Equiv.Perm S) ^ i) ⟨a, ha⟩ : S) := by
     intro i

@@ -343,7 +343,7 @@ theorem fends_rows (f : FEdge ladder (Multiplicative ℤ)) :
     ∃ i j : Fin 4, i.val + 1 = j.val ∧ (fends f = s(o i, o j)) := by
   obtain ⟨z, hz, -⟩ := f
   induction z using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     rw [SimpleGraph.mem_edgeSet, ladder_adj_iff] at hz
     simp only [fends, Sym2.map_mk, orb_eq]
     rcases hz with ⟨hr, -⟩ | ⟨hr, -⟩

@@ -2,6 +2,7 @@ module
 
 public import KnownResults.Combinatorics.MaximallyEven.Characterisation
 public import Mathlib.Data.Int.GCD
+public import Mathlib.Algebra.Ring.Divisibility.Basic
 
 /-!
 # One maximally even scale per note clock and size, up to transposition
