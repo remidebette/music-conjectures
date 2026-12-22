@@ -21,6 +21,7 @@ public import KnownResults.Quiver.TreeOfReps
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
 public import KnownResults.Combinatorics.MaximallyEven.Characterisation
 public import KnownResults.Combinatorics.MaximallyEven.Fourier
+public import KnownResults.Combinatorics.MaximallyEven.TwoGap
 public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
 public import KnownResults.Combinatorics.MaximallyEven.Myhill
 public import KnownResults.Combinatorics.MaximallyEven.Generated
