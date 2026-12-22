@@ -53,11 +53,11 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 - **Builds clean.** `lake build` passes on every commit; no `sorry` on `main` (work in progress
   goes on a branch). Proofs meant for Left to Solve use only `propext`, `Classical.choice` and
   `Quot.sound` (`#print axioms`).
-- **Pins move together.** `lean-toolchain` and the PaperLib `rev` in `lakefile.toml` (a release
-  tag of google-deepmind/formal-papers, which fixes Mathlib and Tau Ceti; a commit of its main
-  branch only until the next tag, as now) name the same
-  Lean version; change them in one commit, after `lake update` and a build. This
-  is Lean 4.37, ahead of Left to Solve (formal-conjectures at Lean 4.33.1): the commit it serves
+- **Pins move together.** `lean-toolchain` and the PaperLib `rev` in `lakefile.toml` name the
+  same Lean version; change them in one commit, after `lake update` and a build. The `rev` is a
+  release tag of google-deepmind/formal-papers when there is one for that Lean version, and
+  otherwise a commit of its main branch until the next tag (as now); it fixes Mathlib and Tau Ceti,
+  which come through it. This is Lean 4.37, ahead of Left to Solve (formal-conjectures at Lean 4.33.1): the commit it serves
   is only recorded (`left-to-solve-upstream`, the scan warns on a difference), and a proof meant
   for Left to Solve is checked against its pin separately before anything is sent.
 - **PaperLib first.** Before defining a graph notion or proving a general lemma, look in PaperLib
