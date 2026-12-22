@@ -104,6 +104,7 @@ public import MusicConjectures.Harmony.ChordVocabulary
 public import MusicConjectures.Chords.OrbitCoverLibrary
 public import MusicConjectures.Microtonal.HalfTonnetz
 public import MusicConjectures.Microtonal.HalfTonnetzGeneral
+public import MusicConjectures.Microtonal.FifthsSturmian
 public import MusicConjectures.Harmony.CadentialSets
 public import MusicConjectures.Harmony.SettlingKeys
 public import MusicConjectures.Harmony.OrbitGroupoid
