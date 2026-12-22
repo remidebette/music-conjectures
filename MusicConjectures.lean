@@ -87,6 +87,7 @@ public import MusicConjectures.Chords.FlipDistance
 public import MusicConjectures.Grammar.HarmonySyntax
 public import MusicConjectures.Harmony.HarmonyBase
 public import MusicConjectures.Harmony.Progression
+public import MusicConjectures.Harmony.ProgressionDistance
 public import MusicConjectures.Harmony.Modes
 public import MusicConjectures.Metre.Metre
 public import MusicConjectures.Harmony.Bass
