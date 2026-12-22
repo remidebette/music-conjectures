@@ -22,6 +22,9 @@ public import MusicConjectures.Regions.Swap
 public import MusicConjectures.Chords.Sandpile
 public import MusicConjectures.Chords.SandpileCirculant
 public import MusicConjectures.Chords.SandpileGeneral
+public import MusicConjectures.Chords.SandpileH2Chain
+public import MusicConjectures.Chords.SandpileH2Lattice
+public import MusicConjectures.Chords.SandpileH2Types
 public import MusicConjectures.Chords.SandpileLinkStep
 public import MusicConjectures.Chords.SandpileNoteCount
 public import MusicConjectures.Chords.SandpileReduction

@@ -37,7 +37,7 @@ milestones stand on their own:
 | E1 | Lemma 2 and Prop 1 (`x₂² ∈ J + 3𝔪`, so `Φ ∈ 3·unit + J`): torus §3, pairs §2 | B, C, A′ | orders of products on the branches, `uᵏvˡ ∈ 6^min(k,l)𝔹` | 300 |
 | E2 | Prop 2 (the steps for notes and triads): values at `z = 0` (torus §4: `(g^φ − 1)/z ↦ κφ`), `O = 𝔹/z𝔹`, the criterion `j̄₁ ∈ πO` / `3O` | B, C; `z` of order one on each branch | the map `𝔹 → O`, the syzygies of A | 400 |
 | E3 | Prop 3 (the counts): `|S/Λ| = |P|`, `|S/vΛ| = 3|S/Λ|`, `dim W′/3W′ = 2 + ℓ`, torsion of `Q_L(𝔸)` and `Q_L(M)` (torus §4″, "the two quotients") | Tau Ceti: Koszul complex (`KoszulComplex/`), `card_torsionBy_prod`; Mathlib: `Module.length`, `Submodule.index` | Koszul tensored with `O` for a pair (only `n = 2`, can be done by hand as in A); counting with `Nat.card` over finite quotients | 800–1200 |
-| F | Prop 4 and the assembly: lattices of `O ⊗ ℤ₃`, steps, a good parent, the chain to `π^mO`; the types and their H₂ shape | Mathlib: `Submodule` over `ℤ_[3]`, `Module.Free`, Smith normal form (`Basis.SmithNormalForm`) | valuations on `O ⊗ ℤ₃`, the chain by induction on the index, partitions as `Multiset ℕ` or counts | 500–800 |
+| F | Prop 4 and the assembly: the chain of index-3 steps from `L` to `π^mO`; counts along a chain of steps; the types of the torus levels and their H₂ shape | Mathlib: Cauchy (`exists_prime_addOrderOf_dvd_card'`), `AddSubgroup.relIndex`, `Int.quotientZMultiplesNatEquivZMod`, `Multiset` | **done, in abstract form**: `SandpileH2Lattice.lean` (the chain, for any `L ≤ N` with `3^k` cosets), `SandpileH2Chain.lean` (a step onto with kernel `Q′[3]` and as many parts raises every part: `card_torsionBy_chain_eq_typeCount`), `SandpileH2Types.lean` (`d_a`, `2d_m > d_m`, the torus types with `2d_a − 1` parts, their tails raised by `k` have H₂'s shape: `card_torsionBy_chain_triads`, `…_notes`). Left for the lattices of `O ⊗ ℤ₃` themselves (with C): `v₂ = m`, `v₁ ≥ m` along the chain | ~420 in all |
 | G | The graph side: the 3-part of the sandpile group of `(P; g, h)` is the torsion of `Q_L(𝔸)` (notes) and `Q_L(M)` (triads) (`sandpile-tonnetz.md` §6, "Setting") | here: `Sandpile.lean` (graphs on the note clock `Z/n` only), `SandpileCirculant.lean` (cokernels as quotients of `ℤ[y]`), `SandpileThreeAdic.lean` (Weierstrass over `ℤ₃`); PaperLib `criticalGroup` | the triad and note graphs on a rank-two group `P`; the Laplacian as multiplication in `ℤ[P]`; completion at 3 (only the counts modulo `3^j` are needed, as in `SandpileNoteCount.lean`); the identification of `ℤ₃[P]`'s notes' ring with `𝔸 ⊂ 𝔹` | 1500–2500 |
 
 ## The hard parts
@@ -60,6 +60,6 @@ milestones stand on their own:
 
 ## Order of work
 
-A, A′ (done) → F (independent, and states the target) → B → C → D → E1 → E2 → E3 → G. Each
+A, A′, F (done) → B → C → D → E1 → E2 → E3 → G. Each
 row ends in a statement that builds clean on its own; the conjecture-level theorem is stated
 only once E3 and G are proved.
