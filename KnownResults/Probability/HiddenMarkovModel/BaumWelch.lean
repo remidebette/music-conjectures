@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.BigOperators.Field
 public import KnownResults.Probability.HiddenMarkovModel.Backward
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Baum–Welch re-estimation does not decrease the likelihood
@@ -484,11 +485,6 @@ theorem likelihood_ofPMF :
     realPathWeight_nonneg init trans emit y n x]
   exact sum_congr rfl fun x _ ↦ jointDensity_ofPMF init trans emit y n x
 
-omit [DecidableEq S] [Fintype V] [DecidableEq V] [MeasurableSpace V] [DiscreteMeasurableSpace V] in
-theorem sum_toReal_PMF (q : PMF S) : ∑ s, (q s).toReal = 1 := by
-  rw [← toReal_sum fun s _ ↦ PMF.apply_ne_top q s, ← tsum_fintype (L := .unconditional S),
-    PMF.tsum_coe, toReal_one]
-
 /-- The row `c` divided by its total as a mass function, when `c` is nonnegative with a nonzero
 total; the old row `old` otherwise. -/
 def rowPMF {ι : Type*} [Fintype ι] (old : PMF ι) (c : ι → ℝ) : PMF ι :=
@@ -533,8 +529,8 @@ theorem likelihood_le_likelihood_baumWelch (hL : (ofPMF init trans emit).likelih
     simp
   rw [baumWelch, likelihood_ofPMF, likelihood_ofPMF]
   refine ofReal_le_ofReal (sum_pathWeight_le_of_reestimate (fun _ ↦ toReal_nonneg)
-    (sum_toReal_PMF init).le (fun _ _ ↦ toReal_nonneg) (fun s ↦ (sum_toReal_PMF (trans s)).le)
-    (fun _ _ ↦ toReal_nonneg) (fun s ↦ (sum_toReal_PMF (emit s)).le) hpos (fun s ↦ ?_)
+    (PMF.sum_toReal_eq_one init).le (fun _ _ ↦ toReal_nonneg) (fun s ↦ (PMF.sum_toReal_eq_one (trans s)).le)
+    (fun _ _ ↦ toReal_nonneg) (fun s ↦ (PMF.sum_toReal_eq_one (emit s)).le) hpos (fun s ↦ ?_)
     (fun _ _ ↦ toReal_nonneg) (fun s h s' ↦ ?_) (fun _ _ ↦ toReal_nonneg) (fun s h v ↦ ?_))
   · rw [rowPMF_apply_of_ne _ hI0 (hIsum ▸ hpos.ne'), toReal_ofReal
       (div_nonneg (hI0 s) (sum_nonneg fun s _ ↦ hI0 s))]

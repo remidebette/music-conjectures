@@ -194,7 +194,7 @@ theorem exists_skew_of_sq_dvd (hlt : q < p) (S : Finset (Finset (ZMod (q * p))))
     apply Subtype.ext
     rw [Subgroup.coe_pow]
     change s = τq ^ m
-    rw [addRight_pow]; ext x; rw [hall]; rfl
+    rw [Equiv.nsmul_addRight]; ext x; rw [hall]; rfl
   rw [this]
   exact Subgroup.pow_mem _ (Subgroup.mem_zpowers t) m
 

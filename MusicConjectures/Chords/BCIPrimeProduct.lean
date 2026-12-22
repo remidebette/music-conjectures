@@ -133,7 +133,7 @@ abbrev classAction (C : Subgroup (Equiv.Perm (ZMod (q * p))))
 /-- Adding `q` has order `p`. -/
 theorem orderOf_addRight_q : orderOf (Equiv.addRight (q : ZMod (q * p))) = p := by
   refine orderOf_eq_prime ?_ ?_
-  · rw [addRight_pow]; ext x
+  · rw [Equiv.nsmul_addRight]; ext x
     simp only [Equiv.coe_addRight, nsmul_eq_mul, Equiv.Perm.coe_one, id_eq]
     rw [show (p : ZMod (q * p)) * q = ((q * p : ℕ) : ZMod (q * p)) by push_cast; ring,
       ZMod.natCast_self, add_zero]
@@ -189,8 +189,8 @@ theorem exists_affine_of_conj (hcop : IsCoprime (q : ℤ) (p : ℤ))
   set τ := Equiv.addRight (1 : ZMod (q * p))
   set τq := Equiv.addRight (q : ZMod (q * p))
   set τp := Equiv.addRight (p : ZMod (q * p))
-  have hτq : τq = τ ^ q := by rw [addRight_pow]; simp [τq]
-  have hτp : τp = τ ^ p := by rw [addRight_pow]; simp [τp]
+  have hτq : τq = τ ^ q := by rw [Equiv.nsmul_addRight]; simp [τq]
+  have hτp : τp = τ ^ p := by rw [Equiv.nsmul_addRight]; simp [τp]
   have heinv : permImg e⁻¹ S' = S := by
     rw [← he, ← permImg_mul, inv_mul_cancel, permImg_one]
   have hconjmem : ∀ c, e⁻¹ * Equiv.addRight c * e ∈ G := by
@@ -275,7 +275,7 @@ theorem exists_affine_of_conj (hcop : IsCoprime (q : ℤ) (p : ℤ))
   set k : ZMod (q * p) := (j * a) • (q : ZMod (q * p)) + (i * b) • (p : ZMod (q * p))
   have hρx : ∀ x, ρ x = x + k := by
     intro x
-    rw [hρ1, Equiv.Perm.mul_apply, addRight_zpow, addRight_zpow]
+    rw [hρ1, Equiv.Perm.mul_apply, Equiv.zsmul_addRight, Equiv.zsmul_addRight]
     simp only [Equiv.coe_addRight, k]
     ring
   set f₂ : Equiv.Perm (ZMod (q * p)) := f₁ * c' with hf₂
@@ -343,7 +343,7 @@ omit [NeZero q] in
 /-- Adding `p` has order `q`. -/
 theorem orderOf_addRight_p : orderOf (Equiv.addRight (p : ZMod (q * p))) = q := by
   refine orderOf_eq_prime ?_ ?_
-  · rw [addRight_pow]; ext x
+  · rw [Equiv.nsmul_addRight]; ext x
     simp only [Equiv.coe_addRight, nsmul_eq_mul, Equiv.Perm.coe_one, id_eq]
     rw [show (q : ZMod (q * p)) * p = ((q * p : ℕ) : ZMod (q * p)) by push_cast; ring,
       ZMod.natCast_self, add_zero]
