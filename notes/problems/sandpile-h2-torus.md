@@ -226,6 +226,29 @@ This agrees with `--torus 6` (the inclusion for the notes at `a = 1, 3, 5`, not 
   from following the lattice `ℤ₃x₁' + ℤ₃x₂'` through the step of §3 for `W`; the difficulty is
   that `y_k' = A x'` has coefficients in `𝔹`, not in `ℤ₃`, so the notes' lattice at `a + 1` does
   not map into the one at `a`.
+* **What remains, as one statement** (ours; the reduction is proved on paper, the statement is
+  not). On every computed level `b = 1, …, 6` (`--torus 6`) the notes' type is the triads' with
+  one box taken from a part of length `b` (at `b = 2j`: `(2j+1, 2j, 2j, …)` becomes
+  `(2j+1, 2j, 2j−1, …)`). Given the triads (§4), the notes at every `b` are this statement, and
+  with §4′ it is needed at odd `b` only. In item e's terms: `d_r = c` for `r < b` and `c + 1` for
+  `r ≥ b`. In the quotient `W = Q_b(𝔹)` of the bullet below, with `S = I_b'/zI_b' ⊂ W` and the
+  lattices `Λ = ℤ₃x₁' + ℤ₃x₂'` (notes) and `vΛ` (triads) inside `S`: as `3^r(W/Λ) ≅ 3^rW/(3^rW ∩ Λ)`,
+  the statement is
+
+      log₃ [S_r : S_r ∩ vΛ] − log₃ [S_r : S_r ∩ Λ]  =  1 for r < b,  0 for r ≥ b,
+      where  S_r = S ∩ 3^r W.
+
+  And `S_r` is explicit: `S ∩ 3^rW` is the image of `I_b' ∩ 3^r𝔹 = 3^r (I_b' : 3^r)`, and
+  `(I_b' : 3^r) = I'_(b−r)` for `r < b` by §3. In the coordinates
+  `S ≅ O ⊕ O/π^b`, `(p, q) ↦ (p + ωq, q)` (the class of `p x₁' + q x₂'`), `Λ` is spanned by
+  `(1, 0)`, `(ω, 1)`, and `S_r` is the `O`-module spanned by the images of `3^r x_k'` of level
+  `b − r`, `k = 1, 2`: their first coordinates are `π^r` times units (their values over that of
+  `x₁'`), and everything rests on their second coordinates modulo `π^b`, the values of the
+  coefficients of `x₂'` when `3^r x_k'` of level `b − r` is written over `x₁'`, `x₂'` of level
+  `b`. These come from composing `r` steps of §3; for `r = 1` they are the `ᾱ₂` of §4 and §4′,
+  where the parity of `a` entered through the term `j̄₂ x̄_k'`. At `r = 0`, `S_0 = S` and the
+  indices are `b + 1` and `b`, as they should be. Following those coefficients through `r` steps,
+  to precision `π^b`, is the open part.
 * The other generating pairs, beyond what item d and its extension give.
 * Nothing here is in Lean.
 
