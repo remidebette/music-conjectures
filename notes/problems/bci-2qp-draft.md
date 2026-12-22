@@ -525,11 +525,42 @@ What this leaves:
    `14` in 4, all of order 2 (`λ ≡ ±1` on each prime of 15). In the one examined,
    `[0,2,5,10,15,25]` (`A_0 = {0,2,10}`, `A_1 = {0,5,10}`, `|G| = 3600`), `G` holds an element
    multiplying the even notes by `λ = 11` (`y ↦ 10 - 4 y`) and fixing the odd notes, which
-   conjugates `D` to `T_m`. **Why such an element exists in general is the open step of (ii b).**
-   Since `d t⁻¹` translates only the odd notes, `G` holds the translations of the odd notes alone by
-   `(λ - 1) ZMod m` (and of the even notes alone, composing with `T`): a wreath structure on the
-   primes where `λ ≢ 1`, so the next attempt is to split `ZMod m` by the Chinese remainder theorem
-   into the primes where `λ ≡ 1` and the others, and use the independent translations there.
+   conjugates `D` to `T_m`. It always exists when `gcd(m, φ(m)) = 1`:
+
+   *(ii b, closed) The multiplier.* Let `D = ⟨d⟩`, `d = (t_1, t_λ)`, `λ ≠ 1`, be the odd part of a
+   regular `C = ⟨c⟩ ≤ G`, and `P_ε` the group of periods of `A_ε` in `ZMod m`, `P = P_0 + P_1`.
+   - `d t_1⁻¹` translates the odd notes alone by `λ - 1`, so `G` holds the translations of the odd
+     notes alone by `H = (λ - 1) ZMod m`. Such a map fixes the even part `z - A_δ` of each block
+     `(δ, z)` and moves its odd part `z - A_(δ+1)` by `s ∈ H`; the image is a block of the same
+     parity (a block of the other parity would make `A_0`, `A_1` translates with the same nonzero
+     periods, and `A` periodic), which forces `s ∈ P`. So `H ≤ P`, and `λ ≡ 1` modulo `P`.
+   - `λ` is a multiplier of both halves: `c` sends the even part of a block, `z - A_δ`, to the odd
+     part `λ (z - A_δ) + a` of a block, a translate of `A_0` or `A_1`; it is one of `A_δ`, since
+     `P_0 ≠ P_1` (a prime of `H` lies in exactly one of them, else `A` has a period). Write
+     `λ A_ε = A_ε + α_ε`.
+   - `λ^r = 1` with `r = ord(λ)` gives `(1 + λ + ⋯ + λ^(r-1)) α_ε ∈ P_ε`, that is `r α_ε ∈ P`
+     modulo `P`. As `r` divides `φ(m)` and `gcd(m, φ(m)) = 1`, `r` is invertible modulo `m`, so
+     `α_ε ∈ P`.
+   - Let `μ` multiply the even notes by `λ` and fix the odd notes. It sends block `(δ, z)` to the
+     note set with even part `λ z - α_δ - A_δ` and odd part `z - A_(δ+1)`, which is the block
+     `(δ, z')` for any `z' ∈ (λ z - α_δ + P_δ) ∩ (z + P_(δ+1))`; that intersection is not empty
+     because `(λ - 1) z - α_δ ∈ H + P = P`. So `μ ∈ G`, and `μ d μ⁻¹ = (t_λ, t_λ) ∈ T_m`.
+
+   Checked (`scripts/bci_2m_multiplier.js`): on 30, all 22 twisted chords have `λ` a multiplier
+   of both halves and such a `μ` in `G`; on 66, the one twisted chord of 300 (`λ = 23`) as well;
+   on 70, no twisted chord among 300 (groups of at most 3000 elements).
+
+   **So, on paper: for `n = 2 m` with `m` odd and `gcd(m, φ(m)) = 1` (30, 66, 70, 102, 130, …),
+   every chord on `n` notes is an affine image of every chord with the same web.** For `A` without
+   a period: (1) a conjugate of `C` has odd part with the parity classes as note orbits
+   (Muzychuk–Ponomarenko); (2) Pálfy on the even notes inside `K`, then on the odd notes inside
+   `Q T_m`, brings the odd part to `{(t_a, t_(λ a))}`; (3) `μ` removes `λ`; (4) Lemma 2. A chord with
+   a period `U` reduces to `n / |U|`, which is again `m'` or `2 m'` with `m' | m` (Pálfy, or this
+   argument). With the step-2 faithfulness no longer needed, (F) and (ii a) become special cases
+   (there `Q = 1`, so `λ = 1` at once). What it rests on: Muzychuk's Theorems 1.8 and 4.9 (Discrete
+   Math. 197/198 (1999)), as Muzychuk and Ponomarenko state them (Theorem 2.1, p. 4), Pálfy's
+   theorem, and Babai's lemma. It agrees with the failures: 18 = 2·9 has `gcd(9, 6) = 3`.
+   Not covered: 42, 78 (3 divides `p - 1`) and `4 m`.
 
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).
