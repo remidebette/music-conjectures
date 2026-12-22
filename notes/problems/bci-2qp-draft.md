@@ -39,6 +39,22 @@ of full classes, against the same split part with every other full pattern of th
 about 9 600 pairs each on 30, 42, 66 and 78, from 1 450 to 2 080 with one web, **every one of them
 affine**. No counterexample.
 
+Exhaustive check (`node scripts/bci_2qp_coset_exhaustive.js scripts/bci_families.js N H [max split notes]`):
+every chord of at most `n/2` notes whose split classes are exactly a coset of `H`, up to affine
+maps, grouped by a colour-refinement invariant of the web; every pair sharing an invariant tested
+for a web isomorphism. No pair with the same web fails to be affine:
+
+| n | H | chords | affine classes | pairs tested | same web, not affine |
+|---|---|---|---|---|---|
+| 30 | {0,3} | all | | 2 | 0 |
+| 30 | {0,2,4} | 114 750 | 1 100 | 46 | 0 |
+| 42 | {0,3} | 137 298 | 1 180 | 32 | 0 |
+| 42 | {0,2,4} | 1 183 693 | 4 930 | 200 | 0 |
+| 66 | {0,3} | 1 177 935 | 3 546 | 128 | 0 |
+| 78 | {0,3} | 3 362 931 | 7 064 | 340 | 0 |
+
+(66 and 78 with `{0,2,4}` are too large for this loop: 33 and 39 split notes.)
+
 ## Case A: `p²` does not divide `|G|`: the obstacle
 
 Babai's Sylow step for `p` works as before. The second step needs, inside the centralizer `C` of
