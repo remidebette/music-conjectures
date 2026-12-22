@@ -81,14 +81,15 @@ def walkOf (l : List (ZMod 12)) (h0 : (l ++ [0]).head (by simp) = 0)
     (tour l).Walk 0 0 :=
   (Walk.ofSupport (l ++ [0]) (by simp) hch).copy h0 hl
 
-/-- The checks that make a closed list a Hamiltonian cycle subgraph. -/
-theorem isHamiltonianCycleSubgraph_tour (l : List (ZMod 12)) (h0 : (l ++ [0]).head (by simp) = 0)
+/-- The checks that make a closed list a Hamiltonian cycle subgraph of a graph `G` on the 12
+notes. -/
+theorem isHamiltonianCycleSubgraph_tour {G : SimpleGraph (ZMod 12)} (l : List (ZMod 12)) (h0 : (l ++ [0]).head (by simp) = 0)
     (hl : (l ++ [0]).getLast (by simp) = 0) (hch : (l ++ [0]).IsChain (tour l).Adj)
-    (hle : ∀ x y, (tour l).Adj x y → hexNotes.Adj x y)
+    (hle : ∀ x y, (tour l).Adj x y → G.Adj x y)
     (hcyc : (walkOf l h0 hl hch).edges.Nodup ∧ (walkOf l h0 hl hch).support.tail.Nodup ∧
       ∀ a, (walkOf l h0 hl hch).support.tail.count a = 1)
     (hedges : ∀ x y, (tour l).Adj x y ↔ s(x, y) ∈ (walkOf l h0 hl hch).edges) :
-    PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph hexNotes (tour l) := by
+    PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (tour l) := by
   have hne : walkOf l h0 hl hch ≠ Walk.nil := by
     intro h
     have := hcyc.2.2 0

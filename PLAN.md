@@ -11,7 +11,7 @@ The details of each line are in its problem's note and in `git log`.
 
 | Area | Where it stands |
 |---|---|
-| Set up | Lean 4.36 with Mathlib, Tau Ceti, cslib and PaperLib at their v4.36.0 releases. Left to Solve's formal-conjectures commit (`9097e2f`, Lean 4.33.1) is only recorded in `lakefile.toml`. Build and CI: README, "Setup" and "CI" |
+| Set up | Lean 4.37 with PaperLib at a commit of its main branch (`c7d2cca`) until its next release tag, and Mathlib and Tau Ceti at the versions it fixes; modules PaperLib dropped that we use are copied in `PaperLibDropped/`. Left to Solve's formal-conjectures commit (`9097e2f`, Lean 4.33.1) is only recorded in `lakefile.toml`. Build and CI: README, "Setup" and "CI" |
 | Collect and sort | 953 Left to Solve problems scanned (455 exact); kept candidates in `notes/candidates.md` and `notes/problems/README.md` |
 | mo-92966, one-octave regions | **Proved in Lean**: `main` for every n and every subgroup of finite index (`Regions/GridSwaps.lean`, `mo92966_main`), through the folded graph and its spanning trees; the general claim holds when the folded graph is tree-like (Broersma and Li's condition). The counts 44, 96, 747 and 3487 kernel-checked (`SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`), the weighted count by the matrix-tree theorem, steps (1, 2) by tribonacci numbers. Not sent to Left to Solve (the maintainer's decision). `notes/problems/mo-92966.md` |
 | arxiv-2610.05068, backbites | **Proved**: backbites link all Hamiltonian paths of the 24 triads, of the 12 notes by thirds and of the hexagonal pads (`Paths/Backbite*`), and the cycle counts 62 and 126. Our vertex-transitive conjecture is **false** (`Paths/BackbiteStuck.lean`). Kazazi's Conjecture 7.8 is stated, open. `notes/problems/arxiv-2610.05068.md` |
@@ -24,7 +24,7 @@ The details of each line are in its problem's note and in `git log`.
 
 ### 0. Set up
 
-- `lake exe cache get`, then `lake build`. the project is on Lean 4.36 with
+- `lake exe cache get`, then `lake build`. The project is on Lean 4.37 with
   PaperLib; a proof meant for Left to Solve is checked separately against the formal-conjectures
   commit the site serves (Lean 4.33.1) before anything is sent.
 - Proofs Left to Solve accepts may use only the axioms `propext`, `Classical.choice` and
