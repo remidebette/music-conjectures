@@ -406,8 +406,8 @@ What this leaves:
    whose group has at most 20 000 elements, up to 20 subgroups `C` each): `H` was solvable with
    `|H|` having `π(m)`-part exactly `m` (so `T_m`, `C^2` are Hall subgroups, conjugate) in 1581
    cases, solvable with a larger `π(m)`-part in 676, and not solvable in 627 (for instance
-   `|H| = 360` inside `|G| = 720` for `[0,2,3,5,8,9,10,14,15,21,26,27]`, a kind-T chord with a
-   symmetric group on 5 or 6 points). The route is then Kovács and Somlai's: replace `G` by a
+   `|H| = 360` inside `|G| = 720` for `[0,2,3,5,8,9,10,14,15,21,26,27]`; which kind that chord
+   is was not checked). The route is then Kovács and Somlai's: replace `G` by a
    minimal overgroup of the adding maps that still holds a conjugate of `C`, show it solvable
    (their Theorem 3.1, p. 5, covers squarefree degree, and the action on the notes has degree
    `2 m`), and work with its Fitting subgroup as their Section 4 does for odd `n`; the four orbits
