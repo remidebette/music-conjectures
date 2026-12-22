@@ -60,14 +60,14 @@ theorem triad_isArcTransitive_iff {c : Fin 3 → ZMod n} (hc : Function.Injectiv
       (n = 4 ∨ n = 8) ∧ ∃ z d, ({c 0, c 1, c 2} : Set (ZMod n)) = {z, z + d, z + 3 * d} := by
   rw [← isArcTransitive_cyclicHaar_iff (hc.ne (by decide)) (hc.ne (by decide)) (hc.ne (by decide))
     hgen]
-  exact ⟨fun h => h.of_iso (triadIsoCyclicHaar c).symm, fun h => h.of_iso (triadIsoCyclicHaar c)⟩
+  exact Iso.isArcTransitive_iff (triadIsoCyclicHaar c)
 
 /-- On an even number of notes other than 4 and 8, the three moves are never interchangeable. -/
 theorem not_isArcTransitive_triad_of_even (hn : 2 ∣ n) (h4 : n ≠ 4) (h8 : n ≠ 8)
     {c : Fin 3 → ZMod n} (hc : Function.Injective c)
     (hgen : AddSubgroup.closure {c 1 - c 0, c 2 - c 0} = ⊤) : ¬ (triad c).IsArcTransitive :=
   fun h => not_isArcTransitive_cyclicHaar_of_even hn h4 h8 (hc.ne (by decide)) (hc.ne (by decide))
-    (hc.ne (by decide)) hgen (h.of_iso (triadIsoCyclicHaar c).symm)
+    (hc.ne (by decide)) hgen ((Iso.isArcTransitive_iff (triadIsoCyclicHaar c)).mp h)
 
 /-- No symmetry of the graph of the 24 triads makes P, L and R interchangeable. -/
 theorem plr_not_isArcTransitive : ¬ (triad (![0, 4, 9] : Fin 3 → ZMod 12)).IsArcTransitive := by

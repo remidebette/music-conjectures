@@ -192,7 +192,7 @@ theorem IsExceptionalTetrad.isArcTransitive {S : Finset (ZMod n)} (h : IsExcepti
     simp only [exceptions, List.mem_cons, List.not_mem_nil, or_false] at hW
     rcases hW with rfl | rfl | rfl
     exacts [isArcTransitive_seven, isArcTransitive_thirteen, isArcTransitive_fourteen]
-  refine key.of_iso (affineIso r t 0 fun s => ?_).symm
+  refine (Iso.isArcTransitive_iff (affineIso r t 0 fun s => ?_).symm).mpr key
   simp only [model, mem_coe, mem_image, mem_univ, true_and, add_left_inj]
   exact exists_congr fun i => r.isUnit.mul_right_inj.symm
 

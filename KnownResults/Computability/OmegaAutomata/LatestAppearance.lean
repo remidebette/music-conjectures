@@ -45,21 +45,13 @@ namespace LatestAppearance
 variable {β : Type*} [DecidableEq β]
 
 /-- An element is among the first `n` entries of a list exactly when it is in the list and its
-first position is below `n`. -/
+first position is below `n`: Mathlib's `List.mem_take_iff_idxOf_lt`, without its membership
+hypothesis. -/
 theorem mem_take_iff_idxOf {l : List β} {n : ℕ} {c : β} :
     c ∈ l.take n ↔ c ∈ l ∧ l.idxOf c < n := by
-  have hl : l.idxOf c = (l.take n ++ l.drop n).idxOf c := by rw [List.take_append_drop]
-  constructor
-  · intro hc
-    refine ⟨List.mem_of_mem_take hc, ?_⟩
-    rw [hl, List.idxOf_append_of_mem hc]
-    exact lt_of_lt_of_le (List.idxOf_lt_length_of_mem hc) (List.length_take_le _ _)
-  · rintro ⟨hc, hlt⟩
-    by_contra hn
-    have h2 := List.idxOf_lt_length_of_mem hc
-    rw [hl, List.idxOf_append] at hlt h2
-    simp only [hn, ↓reduceIte, List.length_take] at hlt h2
-    omega
+  by_cases hc : c ∈ l
+  · simp [hc, List.mem_take_iff_idxOf_lt hc]
+  · exact iff_of_false (fun h => hc (List.mem_of_mem_take h)) (fun h => hc h.1)
 
 /-- In a list without repetitions, the entries before a member `b` are `idxOf b` many. -/
 theorem card_toFinset_take_idxOf {l : List β} (hl : l.Nodup) {b : β} (hb : b ∈ l) :

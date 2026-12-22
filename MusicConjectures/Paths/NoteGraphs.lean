@@ -4,15 +4,16 @@ public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.BackbiteNotes
 public import MusicConjectures.Paths.HexTours
 public import PaperLibDropped.Combinatorics.SimpleGraph.CayleyEdgeHamiltonian
+public import TauCeti.Combinatorics.SimpleGraph.Cayley.Constructions
 
 /-!
 # Note graphs are Hamiltonian: Marušič's theorem through PaperLib
 
 A **note graph** is a circulant graph of the note clock: the notes `ZMod n`, a note joined to the notes
 a step of `s` above or below (Mathlib's `SimpleGraph.circulantGraph s`). On an abelian group a
-circulant graph is a Cayley graph (`circulantGraph_eq_addCayley`: `u - v ∈ s` or `v - u ∈ s`, the
-same as `-u + v ∈ s` or `-v + u ∈ s`), which answers the TODO of Mathlib's
-`Mathlib/Combinatorics/SimpleGraph/Cayley.lean` for abelian groups.
+circulant graph is a Cayley graph (Tau Ceti's `TauCeti.circulantGraph_eq_addCayley`, in
+`TauCeti/Combinatorics/SimpleGraph/Cayley/Constructions.lean`: `u - v ∈ s` or `v - u ∈ s`, the
+same as `-u + v ∈ s` or `-v + u ∈ s`).
 
 **`circulantGraph_isHamiltonian`**: on a note clock of at least 3 notes, if the steps generate the
 note clock (`AddSubgroup.closure s = ⊤`; it suffices that `1` is a sum of steps and their negatives,
@@ -46,12 +47,6 @@ namespace NoteGraphs
 
 open SimpleGraph
 
-/-- **A circulant graph of an abelian group is its Cayley graph.** -/
-theorem circulantGraph_eq_addCayley {A : Type*} [AddCommGroup A] (s : Set A) :
-    circulantGraph s = addCayley s := by
-  ext u v
-  simp [addCayley_adj, neg_add_eq_sub, or_comm]
-
 variable {n : ℕ} [NeZero n]
 
 /-- Steps generate the note clock as soon as `1` is a sum of steps and their negatives. -/
@@ -66,14 +61,14 @@ omit [NeZero n] in
 /-- **A note graph is connected exactly when its steps generate the note clock** (PaperLib). -/
 theorem connected_circulantGraph_iff (s : Set (ZMod n)) :
     (circulantGraph s).Connected ↔ AddSubgroup.closure s = ⊤ := by
-  rw [circulantGraph_eq_addCayley, connected_addCayley_iff_closure_eq_top]
+  rw [TauCeti.circulantGraph_eq_addCayley, connected_addCayley_iff_closure_eq_top]
 
 /-- **A note graph whose steps generate the note clock is Hamiltonian** (Marušič's theorem, from
 PaperLib's `SimpleGraph.addCayley_isHamiltonian_of_connected`; AI-written and agent-reviewed). -/
 theorem circulantGraph_isHamiltonian (hn : 3 ≤ n) {s : Set (ZMod n)}
     (hs : AddSubgroup.closure s = ⊤) : (circulantGraph s).IsHamiltonian := by
   have hc := (connected_circulantGraph_iff s).mpr hs
-  rw [circulantGraph_eq_addCayley] at hc ⊢
+  rw [TauCeti.circulantGraph_eq_addCayley] at hc ⊢
   exact addCayley_isHamiltonian_of_connected (by rwa [ZMod.card]) hc
 
 /-- **Every step of a connected note graph lies in a tour.** On a note clock of at least 3 notes
@@ -90,7 +85,7 @@ theorem circulantGraph_exists_isHamiltonianCycle_mem_edges (hn : 3 ≤ n) {s : S
     (hs : AddSubgroup.closure s = ⊤) {x y : ZMod n} (hxy : (circulantGraph s).Adj x y) :
     ∃ (u : ZMod n) (C : (circulantGraph s).Walk u u), C.IsHamiltonianCycle ∧ s(x, y) ∈ C.edges := by
   have hc := (connected_circulantGraph_iff s).mpr hs
-  rw [circulantGraph_eq_addCayley] at hc hxy ⊢
+  rw [TauCeti.circulantGraph_eq_addCayley] at hc hxy ⊢
   exact addCayley_exists_isHamiltonianCycle_mem_edges hc (by rwa [ZMod.card]) hxy
 
 /-- `4 - 3 = 1`: steps containing 3 and 4 generate the 12-note clock. -/

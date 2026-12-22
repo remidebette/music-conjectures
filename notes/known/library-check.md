@@ -113,9 +113,36 @@ cslib) also covers, checked statement by statement:
 | Chomsky–Schützenberger representation | `KnownResultsPaperLib/Computability/ChomskySchutzenberger.lean` (464 lines, on PaperLib) | `Cslib.Language.isContextFree_iff_exists_dyckLanguage_inf_isRegular` | ours deleted (about 450 lines); `Language.isRegular_ne_nil` (13 lines) moved to `Shamir.lean` |
 | Parity games, positional determinacy | finite arenas, through PaperLib (#168) | `Cslib.Automata.Omega.ParityGame.positional_determinacy_of_prio_le`, any arena | used: roadmap 1.2 and 2.2 on every arena (`KnownResultsCslib/`) |
 | CYK recognition | `MusicConjectures/Grammar/GrammarCNF.lean` | `Cslib.Algorithms.Lean.CYK.cykRecognize` | kept: theirs is far too slow under `#eval` (section above) |
-| Minimal DFA, term rewriting, Viterbi, circulants | `KnownResults/` and `MusicConjectures/` | present, in another framework (other types, other statements) | kept: a bridge would save nothing |
+| Minimal DFA | `KnownResults/Computability/MinimalDFA.lean` (250 lines, on Mathlib's `DFA`) | `CslibFrontier/Foundations/Computability/MyhillNerodeMinimalDFAAndSyntacticMonoid.lean`, also on Mathlib's `DFA`: reachable reduced automata for one language are uniquely isomorphic (`existsUnique_iso_of_accepts_eq`, `existsUnique_iso_toDFA`), the state-count bound (`card_le_of_isReachable_isReduced`), `isReachable_toDFA`, `isReduced_toDFA` | same results (an earlier version of this note said another framework, wrongly); `KnownResults` may not import cslib-frontier, so using them means moving the file to `KnownResultsCslib`, keeping our `IsMinimal` part |
+| Pumping lemma, `aⁿbⁿcⁿ` | `KnownResultsPaperLib/Computability/ContextFreePumping.lean`, `NotContextFreeABC.lean` | `Cslib.ForMathlib.Language.IsContextFree.pumping_lemma` (constant at least 1, words of length at least `p`), `not_isContextFree_anbncn` (any three letters, `n ≥ 1`) in `Computability/Languages/ContextFreePumping.lean` | theirs more general, but `n ≥ 1` where ours takes `n ≥ 0` |
+| Term rewriting, Viterbi | `KnownResults/` and `MusicConjectures/` | present, in another framework (other types, other statements) | kept: a bridge would save nothing |
+| Circulant graphs as Cayley graphs | `MusicConjectures/Paths/NoteGraphs.lean` | not in cslib-frontier; Tau Ceti has `TauCeti.circulantGraph_eq_addCayley` (`Combinatorics/SimpleGraph/Cayley/Constructions.lean`) | used: ours deleted |
 | Weighted grammars, Varshamov–Tenengolts codes, Sturmian words, necklaces, chip-firing, difference sets | `KnownResults*/`, `MusicConjectures/` | no counterpart | kept |
 
 `PaperLibDropped/Computability/ContextFree/Weighted.lean` stays where it is: it is a credited copy of
 PaperLib code, kept apart so it can be deleted when PaperLib, Tau Ceti or Mathlib has it again, and
 folding it into `MusicConjectures/Grammar/GrammarWeight.lean` would lose that.
+
+## Reuse audit of main (313ef0b)
+
+Every declaration of `KnownResults/` (1,119), `KnownResultsPaperLib/` (638), `KnownResultsCslib/`
+(22), `MusicConjectures/` (5,112, default build) and `PaperLibDropped/` (1,832) was matched by the
+shape of its statement against all of Mathlib and the built modules of Tau Ceti, PaperLib, cslib
+and cslib-frontier (each candidate applied, not only compared), then by shared rare constants
+against the whole sources of Tau Ceti, PaperLib, cslib and cslib-frontier, the best candidates read
+by hand. Thirteen small lemmas were replaced by the library's (about 124 lines, listed in the pull
+request that did it). Found and kept:
+
+| Ours | Theirs | Why kept |
+|---|---|---|
+| `SimpleGraph.isHamiltonian_of_cyclic_chain` (`MusicConjectures/VoiceLeading/VoiceTours.lean`) | PaperLib `isHamiltonian_of_cyclic_chain` (`Combinatorics/SimpleGraph/HypercubeGray.lean`), back at our pin | its module pulls in heavy PaperLib modules into a Mathlib-only file, for about 15 lines |
+| `Language.IsDeterministicContextFree` (`MusicConjectures/Harmony/Pile.lean`) | PaperLib `Automata/Pushdown.lean`, cslib-frontier `Languages/DeterministicContextFree.lean` | each on its own automata; switching rewrites the automata of `SyntaxDCFL.lean` and `ProgressionClock.lean` |
+| `LeafExchange.toGraph` (`MusicConjectures/Regions/MultigraphBridge.lean`) | cslib-frontier `Cslib.Multigraph.toGraph` | the same definition, about 10 lines |
+| `SignalDetection.IsStatisticalTest` (`KnownResults/Probability/SignalDetection/Defs.lean`) | Tau Ceti `TauCeti.IsStatisticalTest`, word for word | the roadmap's statement file |
+| `shortestDistance`, `infOften` (`KnownResults/`) | PaperLib `ZMod.cyclicDist`, cslib `infOcc` | `KnownResults` imports neither |
+| `TilingCanons.primeFactors_twelve`, `sum_setWeight`, `SignalDetection.inner_eq_sum`; `liftDart` | the same, private in PaperLib; private in Tau Ceti | not reachable |
+| `Prefunctor.map_cast_heq`, `Metre.castHom_eq_zero_iff`, `DFA.finite_range_leftQuotient` | Tau Ceti `Prefunctor.map_congr_heq`, `ZMod.castHom_eq_zero_iff_dvd_val`; Mathlib `Language.IsRegular.finite_range_leftQuotient` (asks `Fintype`) | ours are two- or three-line wrappers; the calls would be longer |
+
+Not checked: the modules outside the default build (`TwelveNotes`, `BCIFifteen`, `CrossChecks`,
+`TwelveHex`, `BackbiteHex`); inductive types and structures (by name only); the unbuilt modules
+of Tau Ceti, PaperLib, cslib and cslib-frontier by statement (by source only).

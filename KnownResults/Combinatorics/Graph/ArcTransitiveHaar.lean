@@ -48,15 +48,6 @@ exceptions have an explicit symmetry. The counts are finite checks on lists of c
 
 namespace SimpleGraph
 
-/-- Arc-transitivity (Tau Ceti's `SimpleGraph.IsArcTransitive`) passes along an isomorphism. -/
-theorem IsArcTransitive.of_iso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-    (h : H.IsArcTransitive) (e : G ≃g H) : G.IsArcTransitive := by
-  rw [isArcTransitive_iff] at h ⊢
-  intro u v u' v' huv huv'
-  obtain ⟨φ, h1, h2⟩ := h (e.map_rel_iff.mpr huv) (e.map_rel_iff.mpr huv')
-  exact ⟨(e.trans φ).trans e.symm, by simp [RelIso.trans_apply, h1],
-    by simp [RelIso.trans_apply, h2]⟩
-
 variable {n : ℕ}
 
 /-- The cyclic Haar graph of `S`: two copies of `ZMod n`, with `x` in the first joined to `y` in the
@@ -829,7 +820,7 @@ theorem isArcTransitive_of_four_or_eight {u v : ZMod n}
     rcases hn with rfl | rfl
     · exact isArcTransitive_four
     · exact isArcTransitive_eight
-  refine base.of_iso (affineIso D z 0 fun x => ?_).symm
+  refine (Iso.isArcTransitive_iff (affineIso D z 0 fun x => ?_).symm).mpr base
   have hx : ∀ y, D * x + z = y ↔ (D : ZMod n) * x = y - z := fun y => eq_sub_iff_add_eq.symm
   have h3 : ∀ y, (D : ZMod n) * x = D * y ↔ x = y := fun y => D.isUnit.mul_right_inj
   rw [hzd]
