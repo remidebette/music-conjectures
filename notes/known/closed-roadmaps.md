@@ -25,7 +25,7 @@ Ten targets as statements and one proof (4.2).
 | 2.5 | the mechanical word gives a Lyndon word | proved: `ChristoffelScales.isLyndon_lowerMechanical`, `ChristoffelScales.isLyndon_modeSteps_jFun_zero` (`LyndonStepWord.lean`) |
 | 3.1 | maximally even ⇔ preimage of an interval | proved: `isMaximallyEven_iff_preimage` (`Preimage.lean`) |
 | 3.2 | maximally even ⇔ largest Fourier coefficient at `d` | proved: `MaximallyEven.isMaximallyEven_iff_forall_norm_dft_le` (`Fourier.lean`) |
-| 4.2 | two-gap theorem | proved in the roadmap; blocked by the pin (needs Tau Ceti's `Rotation/ThreeGap`) |
+| 4.2 | two-gap theorem | built here, `KnownResults/Combinatorics/MaximallyEven/TwoGap.lean` |
 
 ### 2712, formal languages and automata (`roadmap-2712/`)
 
