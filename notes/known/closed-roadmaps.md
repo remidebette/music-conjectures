@@ -56,7 +56,7 @@ Statements only (12 `sorry`).
 | 2.2 | substitution by context-free languages | proved: `Language.IsContextFree.subst` (`ContextFreeSubstitution.lean`) |
 | 2.3 | inverse homomorphic images | in PaperLib: `Language.IsContextFree.preimage_flatMap` |
 | 3.1 | Shamir's theorem | proved: `Language.IsContextFree.exists_shamir` (`Shamir.lean`); converse and iff over a finite alphabet, `Language.isContextFree_iff_exists_shamir` (`ShamirConverse.lean`) |
-| 3.2 | Chomsky–Schützenberger representation | proved: `Language.isContextFree_iff_exists_dyckLanguage_inf` (`ChomskySchutzenberger.lean`) |
+| 3.2 | Chomsky–Schützenberger representation | in cslib-frontier: `Cslib.Language.isContextFree_iff_exists_dyckLanguage_inf_isRegular` (our proof, deleted for it, was `Language.isContextFree_iff_exists_dyckLanguage_inf`) |
 | 4.1–4.3 | the hardest context-free language | proved: `Language.isContextFree_ndVersion`, `Language.exists_ndVersion_dyckLanguage_eq_preimage`, `Language.IsContextFree.exists_hardestLanguage`, `Language.isContextFree_of_hardestLanguage` (`HardestContextFree.lean`) |
 
 ## Looked at

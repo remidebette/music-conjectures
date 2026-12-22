@@ -12,7 +12,6 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SandsPrimePower
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocksSquareTwoPrimes
 public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
 public import KnownResultsPaperLib.Computability.FiniteLanguage
-public import KnownResultsPaperLib.Computability.ChomskySchutzenberger
 public import KnownResultsPaperLib.Computability.ContextFreeNotClosed
 public import KnownResultsPaperLib.Computability.ContextFreePumping
 public import KnownResultsPaperLib.Computability.ContextFreeSubstitution
