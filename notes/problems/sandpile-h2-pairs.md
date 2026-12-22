@@ -167,5 +167,5 @@ equal to 1 is ever added, and the types at `L` are those at `π^m O` raised by `
   inclusions themselves modulo a high power of 3 (scratch script, `curve_modules`): the step for
   `𝔹` holds exactly when `2d_(v₁) ≥ d_(v₂)`; for the notes the two failures beyond `𝔹`'s are
   `π²O → π³O` and `π⁴O → π⁵O`, where `2d_(v₁) = d_(v₂)`.
-* The Result against the graphs' own Smith forms for every non-cyclic lattice of index up to 81 (18 lattices, all agree), and up to 243 in progress:
-  `python scripts/sandpile.py --pairs`.
+* The Result against the graphs' own Smith forms for every non-cyclic lattice of index up to 243 (58 lattices, all agree):
+  `python scripts/sandpile.py --pairs 5`.
