@@ -24,8 +24,12 @@ infinitely often, the roadmap's by the *largest*: the priority `Ω v ≤ d` beco
 W. Zielonka, *Infinite games on finitely coloured graphs with applications to automata on infinite
 trees*, Theoretical Computer Science 200 (1998), https://doi.org/10.1016/S0304-3975(98)00009-7
 (positional determinacy of parity games, by the recursive algorithm PaperLib follows, after
-M. Cadilhac and G. A. Pérez, https://arxiv.org/abs/2204.06079); the roadmap cites S. Le Roux,
-https://arxiv.org/abs/1803.00655, Theorem 1, for the general case.
+M. Cadilhac and G. A. Pérez, https://arxiv.org/abs/2204.06079). E. Grädel, *Logic and Games*, lecture notes, RWTH Aachen, summer 2009,
+https://www.logic.rwth-aachen.de/files/LS/LS-chapter5.pdf,
+Theorem 2.4 p. 22 (positions may be infinite, finitely many priorities; there a player who
+cannot move loses, while here every vertex has a move). Zielonka and Grädel let the *least*
+priority seen infinitely often decide, the roadmap the *largest*. For infinite arenas the roadmap
+cites S. Le Roux, https://arxiv.org/abs/1803.00655, Theorem 3 p. 4.
 -/
 
 @[expose] public section

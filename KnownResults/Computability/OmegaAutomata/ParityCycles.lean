@@ -21,10 +21,15 @@ infinitely often; the largest of them, `p`, is reached at a vertex `q` visited i
 after the play has entered those vertices for good, and the stretch from one visit of `q` to the
 next has largest priority `p`.
 
+Every vertex of an `Arena` has a move (`Arena.serial`), so there are no dead ends to handle.
+
 ## Source
 
-T. Wilke, *ω-Automata*, https://arxiv.org/abs/1609.03062 (as the roadmap cites it, on parity
-conditions); the statement is the roadmap's (Brett Koonce, Apache-2.0); the proof is ours.
+E. Grädel, *Logic and Games*, lecture notes, RWTH Aachen, summer 2009,
+https://www.logic.rwth-aachen.de/files/LS/LS-chapter5.pdf, proof of Theorem 2.7, pp. 25–26 (with the strategy fixed, no losing cycle can be
+reached, on a finite graph); there the *least* priority seen infinitely often decides, here the
+*largest*, as in the roadmap. The statement is the roadmap's (Brett Koonce, Apache-2.0); the proof
+is ours.
 -/
 
 @[expose] public section

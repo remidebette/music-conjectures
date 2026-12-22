@@ -26,7 +26,9 @@ entries form `I`. So the largest priority seen infinitely often is `2 |I|` when 
 ## Source
 
 T. Wilke, *ω-Automata*, https://arxiv.org/abs/1609.03062, §4.5 p. 12 (the latest appearance
-record), as the roadmap cites it. The statement is the roadmap's (Brett Koonce, Apache-2.0); the
+record), as the roadmap cites it; E. Grädel, *Logic and Games*, lecture notes, RWTH Aachen, summer 2009,
+https://www.logic.rwth-aachen.de/files/LS/LS-chapter5.pdf, Lemma 3.39 and Theorem 3.40, p. 65
+(there the *least* priority decides, here the *largest*, as in the roadmap). The statement is the roadmap's (Brett Koonce, Apache-2.0); the
 proof is ours.
 -/
 

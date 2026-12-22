@@ -24,7 +24,12 @@ of finite parity games) gives the strategies.
 ## Source
 
 T. Wilke, *ω-Automata*, https://arxiv.org/abs/1609.03062, §4.5 p. 12 (the latest appearance
-record), as the roadmap cites it. The statement is the roadmap's (Brett Koonce, Apache-2.0); the
+record), as the roadmap cites it; E. Grädel, *Logic and Games*, lecture notes, RWTH Aachen, summer 2009,
+https://www.logic.rwth-aachen.de/files/LS/LS-chapter5.pdf, Theorem 3.40 p. 65 and Corollary 3.41
+p. 66 (there the *least* priority decides, here the *largest*). Grädel's bound is `(|C| + 1)!`
+for a game coloured by `C`, with a record that also stores a marker; here the colours are the
+vertices themselves and the position read in the record is recomputed from the current vertex
+rather than stored, so the memory is the `(card V)!` orderings alone. The statement is the roadmap's (Brett Koonce, Apache-2.0); the
 proof is ours.
 -/
 
