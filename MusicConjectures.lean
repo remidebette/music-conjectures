@@ -51,6 +51,7 @@ public import MusicConjectures.Chords.SandpileTriadThreeAdic
 public import MusicConjectures.Chords.SandpileThreePart
 public import MusicConjectures.Chords.SandpileUlm
 public import MusicConjectures.Chords.SandpileTorusColon
+public import MusicConjectures.Chords.SandpileTorusNotes
 public import MusicConjectures.Chords.SandpileTorusParts
 public import MusicConjectures.Chords.SandpileTorusSteps
 public import MusicConjectures.Chords.SandpileTorusTriads
