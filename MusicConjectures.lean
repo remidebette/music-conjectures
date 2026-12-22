@@ -29,6 +29,7 @@ public import MusicConjectures.Chords.SandpileCurveModules
 public import MusicConjectures.Chords.SandpileCurvePowers
 public import MusicConjectures.Chords.SandpileCurveRegular
 public import MusicConjectures.Chords.SandpileCurveRing
+public import MusicConjectures.Chords.SandpileCurveSplit
 public import MusicConjectures.Chords.SandpileCurveStep
 public import MusicConjectures.Chords.SandpileCurveUnits
 public import MusicConjectures.Chords.SandpileGeneral
