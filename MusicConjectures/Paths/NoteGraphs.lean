@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.BackbiteNotes
 public import MusicConjectures.Paths.HexTours
+public import PaperLibDropped.Combinatorics.SimpleGraph.CayleyEdgeHamiltonian
 
 /-!
 # Note graphs are Hamiltonian: Marušič's theorem through PaperLib
@@ -75,6 +76,23 @@ theorem circulantGraph_isHamiltonian (hn : 3 ≤ n) {s : Set (ZMod n)}
   rw [circulantGraph_eq_addCayley] at hc ⊢
   exact addCayley_isHamiltonian_of_connected (by rwa [ZMod.card]) hc
 
+/-- **Every step of a connected note graph lies in a tour.** On a note clock of at least 3 notes
+whose steps generate it, any two neighbouring notes are consecutive in some Hamiltonian cycle:
+each single interval move can be part of a tour through all the notes. Every edge of a connected
+Cayley graph of a finite abelian group of order at least 3 lies on a Hamiltonian cycle: when the
+graph is neither a cycle nor bipartite this follows from C. C. Chen and N. F. Quimpo (LNM 884
+(1981) 23–34, Thm 4 p. 33: a Hamiltonian path joins any two vertices), and the statement with
+the bipartite case is Thm 1.4.8 p. 8 of E. Westlund's thesis,
+https://doi.org/10.37099/mtu.dc.etds/206, attributed there to Chen and Quimpo. From PaperLib's
+`SimpleGraph.addCayley_exists_isHamiltonianCycle_mem_edges` (copied in `PaperLibDropped`, from a
+module PaperLib dropped at v4.37; AI-written and agent-reviewed). -/
+theorem circulantGraph_exists_isHamiltonianCycle_mem_edges (hn : 3 ≤ n) {s : Set (ZMod n)}
+    (hs : AddSubgroup.closure s = ⊤) {x y : ZMod n} (hxy : (circulantGraph s).Adj x y) :
+    ∃ (u : ZMod n) (C : (circulantGraph s).Walk u u), C.IsHamiltonianCycle ∧ s(x, y) ∈ C.edges := by
+  have hc := (connected_circulantGraph_iff s).mpr hs
+  rw [circulantGraph_eq_addCayley] at hc hxy ⊢
+  exact addCayley_exists_isHamiltonianCycle_mem_edges hc (by rwa [ZMod.card]) hxy
+
 /-- `4 - 3 = 1`: steps containing 3 and 4 generate the 12-note clock. -/
 theorem closure_of_three_four {s : Set (ZMod 12)} (h3 : (3 : ZMod 12) ∈ s)
     (h4 : (4 : ZMod 12) ∈ s) : AddSubgroup.closure s = ⊤ :=
@@ -86,6 +104,15 @@ theorem closure_of_three_four {s : Set (ZMod 12)} (h3 : (3 : ZMod 12) ∈ s)
 /-- **The 12 notes by thirds are Hamiltonian.** -/
 theorem thirds_isHamiltonian : BackbiteNotes.thirds.IsHamiltonian :=
   circulantGraph_isHamiltonian (by norm_num) (closure_of_three_four (by simp) (by simp))
+
+/-- **Every third lies in a tour of the 12 notes by thirds**: any move by a minor or a major third
+is part of a twelve-tone row that moves only by thirds. -/
+theorem thirds_exists_isHamiltonianCycle_mem_edges {x y : ZMod 12}
+    (hxy : BackbiteNotes.thirds.Adj x y) :
+    ∃ (u : ZMod 12) (C : BackbiteNotes.thirds.Walk u u), C.IsHamiltonianCycle ∧
+      s(x, y) ∈ C.edges :=
+  circulantGraph_exists_isHamiltonianCycle_mem_edges (by norm_num)
+    (closure_of_three_four (by simp) (by simp)) hxy
 
 /-- **The 12 notes of the hexagonal pads are Hamiltonian.** -/
 theorem hexNotes_isHamiltonian : HexTours.hexNotes.IsHamiltonian :=
