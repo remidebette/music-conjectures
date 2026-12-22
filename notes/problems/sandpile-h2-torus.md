@@ -16,7 +16,7 @@ sandpile group is
 as Conjecture H₂ and its sharper form say. With item d of "The curve is rational" this gives the
 triads of `Z/3^i × Z/3^j` for every `i ≥ j`. For the quotient of `𝔹` the same holds with
 `(2j, 2j, 2j − 1, 2j − 1)` in place of the first five parts. **The notes' half is not
-proved**: the argument works for them at every other step only (§5).
+proved**: their step holds from every odd `a` and fails, as a map, from every even `a` (§4′, §5).
 
 ## 1. The torus and its steps
 
@@ -150,18 +150,63 @@ so `j₁(0)c₁ + j₂(0)c₂ = 0`. And `c₁ = c₂`: by Lemma 1 the leading co
 that branch depends only on `f/3^t` modulo `π²` (`f` of valuation `2t + 1`) or modulo `π`
 (valuation `2t`), and `ωf ≡ f` modulo `π^(k+1)` when `f` has valuation `k`. ∎
 
-For the notes' line `ℤ₃·1` the same computation (`v̄` replaced by 1) asks for
-`β̄ ∈ π^(a+1) O`, one power more, for some choice of the splitting `x₂² = j + 3β`.
+## 4′. The step for the notes at odd `a`
+
+**Proposition** (ours, proved on paper). For `a ≥ 1`, `3 I_a 𝔸 ⊂ I_(a+1) 𝔸` holds if and only if
+`a` is odd. Hence for odd `a` the kernel of `Q_(a+1)(𝔸) → Q_a(𝔸)` is `Q_(a+1)(𝔸)[3]`, and the
+notes' parts at `a + 1` are those at `a` each increased by one, with `2(d_(a+1) − d_a)` new parts
+equal to 1.
+
+*The criterion.* `𝔸 = z𝔹 + ℤ₃[[z]]·1`, and `3 I_a z𝔹 ⊂ I_(a+1) z𝔹` by §3, so only
+`3x_k ∈ I_(a+1)𝔸` is to be shown. As in §4, with `v̄` replaced by 1, it holds if and only if, for
+some `t`, the values of `α₁ + ty₂'` and `α₂ − ty₁'` lie in `ℤ₃`; the first again forces the
+value of the second to be 1, so the condition is `ᾱ₂ ≡ 1` modulo `π^(a+1)`. One power of `π`
+more than for the triads, so the term `j̄₂ x̄_k'` of `ᾱ₂` (of valuation at least `a`) now counts:
+with `ε̄ = 1 + β̄` the condition is `β̄ + j̄₂ x̄_k' ∈ π^(a+1) O`. Write the values as
+`x̄₁' = κe`, `x̄₂' = κωe`, `Y = κπe` (`κ` the unit of the identification of §4, `e = π^a`) and
+use `3β̄ = −Y(j̄₁ + ωj̄₂)` and `3 = −ω²π²`: then `β̄ = κeω(j̄₁ + ωj̄₂)/π`, and for both `k` the
+condition becomes
+
+    j̄₁ + j̄₂ ∈ 3O,
+
+that is `j₁ + j₂ ∈ (3, z)`. Any splitting `x₂² = j₁y₁' + j₂y₂' + 3β` may be used: the criterion
+is an equivalence for each.
+
+*Reading it on the branches.* Modulo 3, `z ≡ v − u` (as `uv = 0`), so `𝔹/(3, z) = F₃[u]/(u²)`,
+and an element of `𝔹/3`, a pair of series `P(u)`, `R(v)` with `P(0) = R(0)`, lies in `(z)` if and
+only if `P(0) = 0` and `P'(0) + R'(0) = 0`. On the branch `v = 0`, modulo 3,
+`j₁y₁' + j₂y₂' = x₂²`. Here `y_k = g^f − 1` with `f` of 3-adic valuation `t = ⌊(a+1)/2⌋ ≥ 1`, so
+by Frobenius `y_k = (g^(f/3^t) − 1)^(3^t)` has no term between `u^(d')` and `u^(d' + 3^t)`: the
+two series `y₁'`, `y₂'` (that is `y_k / z`, `z ≡ −u/(1 − u)`) begin `c' u^(d'−1)(1 + p'u + …)` with
+the same `c'` (§4: `c₁ = c₂`) and the same `p'`. The coefficients of `u^(d'−1)` and `u^(d')` give
+`j₁(0) + j₂(0) = 0` and
+
+    c'·(linear coefficient of j₁ + j₂ on the branch) = coefficient of u^(d') in x₂².
+
+The same holds on the branch `u = 0`, with the same `c'` (the leading coefficients of `y_k` and of
+`z` both change sign between the branches, Lemma 1) and the same leading coefficient `b²` of `x₂²`
+(the square of `±b`). Now `x₂` has order exactly `d = d_a`. For odd `a`, `d' = 3^((a+1)/2) < 2d`,
+the right-hand sides vanish, and the condition holds. For even `a`, `d' = 2·3^(a/2) = 2d`, both
+right-hand sides are `b² ≠ 0`, the two linear coefficients add to `2b²/c' ≠ 0`, and the condition
+fails. ∎
+
+*The step.* The kernel `I_a𝔸 / I_(a+1)𝔸` then lies in the 3-torsion, and has the order of it:
+by the Koszul count of §4 (the index of `θ(O)` is now 1) the torsion of `Q_a(𝔸)` has `3^a` times
+the order of that of `Q_a(𝔹)`, so the kernel has `3^(2d' − 1)` elements; and `Q_b(𝔸)` has
+`2d_b − 1` parts for `b ≥ 2`, as its 3-part is `W/(ℤ₃x₁' + ℤ₃x₂')` (§5), where `x₁'` and `x₂'`
+have order `d_b − 1` and `x₁' − x₂'` order `d_(b+1) − 1 > d_b` on each branch, so that they span
+a line of `W/3W = 𝔹/(3, I_b)`, of dimension `2d_b` (§2).
+
+This agrees with `--torus 6` (the inclusion for the notes at `a = 1, 3, 5`, not at `a = 2, 4`).
 
 ## 5. What is not proved
 
-* **The notes.** For odd `a`, `3 I_a 𝔸 ⊂ I_(a+1) 𝔸` holds on every computed case, but the
-  reason is not written: the argument of §4 gives only `j₁(0) + j₂(0) = 0`, and for odd `a`
-  the element `y₁' − y₂'` has order at least `2d` on each branch (`y₁ − y₂` is `G₁G₂⁻¹(1 − G₂³)`,
-  of order `d_(a+2)`), so `j₁ = −j₂` a unit is not excluded by orders alone. For even `a` it fails
-  (`python scripts/sandpile.py --torus 6`: False at `a = 2, 4`), although the notes' types follow
-  the same step on every computed case from `a = 2` on. So the notes' half of H₂, and with it
-  the comparison of Conjecture C for these groups, is still open.
+* **The notes, from even `a` to `a + 1`.** §4′ gives the notes' step from every odd `a`, so
+  `Z/3^j × Z/3^j` follows from the odd torus `a = 2j − 1` (that is `Z/3^j × Z/3^(j−1)` with two
+  generators of order `3^j`). The step from even `a` is still open: there the natural kernel is
+  not killed by 3 (§4′), although the notes' types follow the step on every computed case. So the
+  notes' half of H₂, and with it the comparison of Conjecture C for these groups, is still open;
+  what is missing is one step in two.
 * **Notes and triads in one quotient** (ours, proved on paper; a reformulation, not a proof of
   the notes' step). `𝔸 = z𝔹 + ℤ₃[[z]]·1` and `M = z𝔹 + ℤ₃[[z]]·v` are extensions of the trivial
   module `ℤ₃` by `z𝔹 ≅ 𝔹`. The Koszul sequence of `x₁, x₂` on `0 → z𝔹 → N → ℤ₃ → 0` has
