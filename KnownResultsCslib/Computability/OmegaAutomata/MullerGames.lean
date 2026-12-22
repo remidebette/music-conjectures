@@ -1,6 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Computability.OmegaAutomata.MemoryDeterminacy
+public import KnownResultsCslib.Computability.OmegaAutomata.MemoryDeterminacy
 public import KnownResults.Computability.OmegaAutomata.LatestAppearance
 public import Mathlib.Data.List.Permutation
 public import Mathlib.Data.Fintype.Card
@@ -18,8 +18,8 @@ The memory is the latest appearance record of the vertices (an ordering of all o
 recently visited first: `(card V)!` orderings); with the priorities of
 `OmegaAutomata.parityWins_latestAppearance_iff` the Muller condition becomes a parity condition
 on the product of the arena with the memory, and
-`OmegaAutomata.Arena.exists_determinacy_memory` (which rests on PaperLib's positional determinacy
-of finite parity games) gives the strategies.
+`OmegaAutomata.Arena.exists_determinacy_memory` (which rests on cslib-frontier's positional determinacy
+of parity games) gives the strategies.
 
 ## Source
 
@@ -79,7 +79,7 @@ theorem exists_determinacy_muller {V : Type u} [Finite V] (G : Arena V) (F : Set
       memRun, L]⟩
     have hr : ∀ k, r (k + 1) = π k :: (r k).erase (π k) := fun k => rfl
     exact parityWins_latestAppearance_iff F π r hr₀ hr
-  obtain ⟨nxt₀, nxt₁, h⟩ := G.exists_determinacy_memory m₀ upd pr
+  obtain ⟨nxt₀, nxt₁, h⟩ := G.exists_determinacy_memory m₀ upd pr (Set.finite_range _).bddAbove
   rw [hW] at h
   exact ⟨nxt₀, nxt₁, h⟩
 

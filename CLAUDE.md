@@ -59,9 +59,14 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   otherwise a commit of its main branch until the next tag (as now); it fixes Mathlib and Tau Ceti,
   which come through it. This is Lean 4.37, ahead of Left to Solve (formal-conjectures at Lean 4.33.1): the commit it serves
   is only recorded (`left-to-solve-upstream`, the scan warns on a difference), and a proof meant
-  for Left to Solve is checked against its pin separately before anything is sent.
-- **PaperLib first.** Before defining a graph notion or proving a general lemma, look in PaperLib
-  (and Mathlib); use it where it exists. PaperLib is AI-written and only agent-reviewed: check
+  for Left to Solve is checked against its pin separately before anything is sent. The
+  cslib-frontier `rev` (a commit of its main branch; it brings cslib) moves with them: it must
+  name the same Lean version and the same Mathlib commit as PaperLib (`lake-manifest.json`).
+- **Libraries first.** Before defining a notion or proving a general lemma, look in Mathlib,
+  Tau Ceti, PaperLib, cslib and cslib-frontier; use it where it exists (cslib-frontier holds much
+  of the automata, grammar and parity-game material). Check its full statement, hypotheses and
+  `#print axioms` before relying on it, and keep ours only where it is more general.
+- **PaperLib.** It is AI-written and only agent-reviewed: check
   the statement you rely on, and cite it (file, declaration, release) as AI-written and
   agent-reviewed, without saying in the repository that it was read. It may hold
   `@[megatheorem]` axioms: anything that depends on one fails `scripts/CheckAxioms.lean` and is
@@ -71,12 +76,18 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   statements change; copy into `PaperLibDropped/` (credited, its README updated) only what has
   none, and delete a copy as soon as PaperLib, Tau Ceti or Mathlib has it.
 - **Known results apart.** A result already in the literature that was not found in Lean does
-  not go in `MusicConjectures/`. There are three libraries:
+  not go in `MusicConjectures/`. There are four libraries:
   - `KnownResults/`: known results ready to offer to Tau Ceti; Mathlib and Tau Ceti only (never
-    PaperLib, `KnownResultsPaperLib` or `MusicConjectures`; CI checks).
+    PaperLib, cslib, cslib-frontier, the other two known-result libraries or `MusicConjectures`;
+    CI checks).
   - `KnownResultsPaperLib/`: known results built on PaperLib (it may also import `KnownResults`,
-    never `MusicConjectures`; CI checks), offered once their PaperLib dependencies are upstream
-    in Tau Ceti or Mathlib; the file then moves to `KnownResults/`.
+    never cslib, `KnownResultsCslib` or `MusicConjectures`; CI checks), offered once their
+    PaperLib dependencies are upstream in Tau Ceti or Mathlib; the file then moves to
+    `KnownResults/`.
+  - `KnownResultsCslib/`: known results built on cslib or cslib-frontier (it may also import
+    `KnownResults`, never PaperLib, `PaperLibDropped`, `KnownResultsPaperLib` or
+    `MusicConjectures`; CI checks), offered once what they use from those is upstream in Tau Ceti
+    or Mathlib (or offered to cslib itself); the file then moves to `KnownResults/`.
   - `MusicConjectures/`: exploration and conjectures, any import, in topic folders (Harmony,
     Grammar, Metre, Chords, Microtonal, VoiceLeading, Regions, Paths; README, "Layout"). A new
     file goes in the folder of its topic. Namespaces: a general lemma about a Mathlib object goes in
@@ -84,7 +95,7 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
     its topic as prefix (`Regions.Periodic`, `Regions.MatrixTree`), so it cannot clash with
     Mathlib or PaperLib later.
 
-  In both known-result libraries: one result per file, in the folder of its field (the same
+  In the known-result libraries: one result per file, in the folder of its field (the same
   folders), Mathlib's names, the source named with theorem and pages. Add its row to
   `notes/known/README.md` in the same change. Offering one to Tau Ceti or anyone else is the
   maintainer's decision, result by result.
