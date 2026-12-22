@@ -42,12 +42,12 @@ accepted; the same chords without their final tonic, or reversed, are tested too
 def rec20 (name : String) (w : List (ProgressionClock.Chord 12)) (k : RohrmeierGrammar.Key 12) :
     IO Unit :=
   IO.println s!"2020 {name} {w.map chordName}: {GrammarTree.recognise (RohrmeierGrammar.rhs g)
-    (syms2020 12) (.deg 0 k) w}"
+    (.deg 0 k) w}"
 
 def rec11 (name : String) (w : List (ProgressionClock.Chord 12)) (k : RohrmeierGrammar.Key 12) :
     IO Unit :=
   IO.println s!"2011 {name} {w.map chordName}: {GrammarTree.recognise (Rohrmeier2011.rhs g)
-    (syms2011 12) (.piece k) w}"
+    (.piece k) w}"
 
 #eval do
   for (name, t, k) in [("Fig. 4 right", fig4b g, K g 0 false), ("Fig. 6", fig6 g, K g 2 true),

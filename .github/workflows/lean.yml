@@ -20,6 +20,7 @@ on:
       - "KnownResultsPaperLib.lean"
       - "KnownResultsCslib/**"
       - "KnownResultsCslib.lean"
+      - ".github/heavy-checks.txt"
       - "CFSG/**"
       - "PaperLibDropped/**"
       - "notes/drafts/**.lean"
@@ -47,7 +48,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != pull_request ]; then echo lean=true >> "$GITHUB_OUTPUT"; exit 0; fi
           base=${{ github.event.pull_request.base.sha }}
-          if git diff --name-only "$base" HEAD -- 'MusicConjectures/' 'MusicConjectures.lean' 'KnownResults/' 'KnownResults.lean' 'KnownResultsPaperLib/' 'KnownResultsPaperLib.lean' 'KnownResultsCslib/' 'KnownResultsCslib.lean' 'CFSG/' 'PaperLibDropped/' 'notes/drafts/*.lean' 'scripts/*.lean' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' '.github/workflows/lean.yml' | grep -q .; then
+          if git diff --name-only "$base" HEAD -- 'MusicConjectures/' 'MusicConjectures.lean' 'KnownResults/' 'KnownResults.lean' 'KnownResultsPaperLib/' 'KnownResultsPaperLib.lean' 'KnownResultsCslib/' 'KnownResultsCslib.lean' 'CFSG/' 'PaperLibDropped/' 'notes/drafts/*.lean' 'scripts/*.lean' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' '.github/workflows/lean.yml' '.github/heavy-checks.txt' | grep -q .; then
             echo lean=true >> "$GITHUB_OUTPUT"
           else
             echo lean=false >> "$GITHUB_OUTPUT"; echo "No Lean file or pin changed: nothing to build."
@@ -114,24 +115,29 @@ jobs:
 
       # Restore `.lake` (packages and our built modules). Only pushes to main save it (last step):
       # pull requests read main's cache, and saving 4-5 GB on every PR run took 2 min and pushed
-      # main's entry out of the 10 GB the repository may keep.
+      # main's entry out of the 10 GB the repository may keep. The key starts with the toolchain
+      # alone, then the toolchain and manifest: a change of pins on the same Lean version (a new
+      # PaperLib or cslib-frontier commit) still restores the packages built for the old pins, and
+      # Lake rebuilds only what changed, instead of compiling PaperLib from source again.
       - name: Restore Lake packages and build
         id: lake-cache
         if: steps.changes.outputs.lean == 'true'
         uses: actions/cache/restore@v5
         with:
           path: .lake
-          key: lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          key: lake-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: |
-            lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+            lake-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+            lake-${{ hashFiles('lean-toolchain') }}-
 
       # The download caches of Mathlib, Tau Ceti and PaperLib (in ~/.cache) are not kept, so
       # `cache get` downloaded about 138,000 files (3.5 min) on every run. With a restored `.lake`
-      # for the same pins the packages are already built: fetch only on a miss.
+      # for the same pins the packages are already built: fetch only when no `.lake` for the same
+      # manifest was found (a miss, or a match on the toolchain alone: Mathlib may have moved).
       # Its parallel downloads run without retries and once hung for the whole 2 h of the job:
       # stop it after 20 min (it takes about 4).
       - name: Fetch the Mathlib cache
-        if: steps.changes.outputs.lean == 'true' && steps.lake-cache.outputs.cache-matched-key == ''
+        if: steps.changes.outputs.lean == 'true' && !startsWith(steps.lake-cache.outputs.cache-matched-key, format('lake-{0}-{1}-', hashFiles('lean-toolchain'), hashFiles('lean-toolchain', 'lake-manifest.json')))
         timeout-minutes: 20
         run: lake exe cache get
 
@@ -144,15 +150,30 @@ jobs:
       # checking that the restored packages are up to date). The four-note checks (Tetrad*, 1 to
       # 2.5 min each on a desktop) were added after the runner lost contact while such checks were
       # built with the rest of the library.
+      #
+      # What they import (PaperLib, cslib-frontier and our own modules, compiled from source when
+      # the pins changed) is built first, in a step of its own, check by check, so that each heavy
+      # check then really runs alone: before, the first check was built side by side with all of
+      # PaperLib it needed, and twice the runner lost contact about 47 min into this step.
+      - name: Build what the heaviest checks import
+        if: steps.changes.outputs.lean == 'true'
+        run: |
+          set -o pipefail
+          heavy="$(tr -s ' \n' ' ' < .github/heavy-checks.txt)"
+          for m in $heavy; do
+            deps=""
+            for d in $(sed -nE 's/^(public )?import (all )?([A-Za-z0-9_.]+).*/\3/p' "$(echo "$m" | tr . /).lean"); do
+              case " $heavy " in *" $d "*) ;; *) deps="$deps $d" ;; esac
+            done
+            echo "== imports of $m:$deps"
+            /usr/bin/time -f "imports of $m: %e s, %M kB at most" lake build $deps
+          done
+
       - name: Build the heaviest checks one at a time
         if: steps.changes.outputs.lean == 'true'
         run: |
           set -o pipefail
-          for m in KnownResults.Combinatorics.Graph.PLRHamiltonianCycles MusicConjectures.Grammar.Rohrmeier2011To2020 \
-              MusicConjectures.Paths.BackbiteStuck MusicConjectures.Paths.BackbiteTriads MusicConjectures.Paths.BackbiteNotes \
-              MusicConjectures.Chords.TetradTwelve MusicConjectures.Chords.TetradPatterns MusicConjectures.Chords.TetradNames \
-              MusicConjectures.Chords.TetradTwentyFour MusicConjectures.Paths.SymmetricTetrads \
-              MusicConjectures.Chords.BCISmall MusicConjectures.Chords.BCITwelve; do
+          for m in $(cat .github/heavy-checks.txt); do
             echo "== $m"
             /usr/bin/time -f "$m: %e s, %M kB at most" lake build $m
           done

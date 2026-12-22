@@ -34,7 +34,7 @@ def runS (name : String) (e : Ex) : IO Unit := do
 #eval do
   for (name, e) in [("(1)", ex1), ("(2)", ex2), ("(8)", ex8), ("(15)", ex15), ("(24)", ex24),
       ("Fig. 1 (b)", figB)] do
-    IO.println s!"Steedman core recognises {name}: {GrammarTree.recognise (coreRhs g) (syms 12)
+    IO.println s!"Steedman core recognises {name}: {GrammarTree.recognise (coreRhs g)
       (.start (iv g 0) false) (e.chords g)}"
 
 /-! ## HarmTrace -/
@@ -82,7 +82,7 @@ def recH (name : String) (t : HarmTrace.PTree 12) (m : Bool) : IO Unit := do
     [("", t.yield), (" without its last chord", t.yield.dropLast), (" reversed", t.yield.reverse)]
   for (v, w) in ws do
     IO.println s!"HarmTrace recognises {name}{v}: {GrammarTree.recognise (HarmTrace.rhs g)
-      (HarmTrace.syms 12) (.cat .piece (iv g 0) m) w}"
+      (.cat .piece (iv g 0) m) w}"
 
 #eval recH "report Fig. 1" (HarmTrace.Examples.report1 g) false
 #eval recH "report Fig. 2" (HarmTrace.Examples.report2 g) false

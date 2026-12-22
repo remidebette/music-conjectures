@@ -572,16 +572,11 @@ theorem mem_syms [NeZero n] (X : CSym n) : X ∈ syms n := by
     exact List.mem_flatMap.2 ⟨i, List.mem_range.2 hi, List.mem_flatMap.2 ⟨a, hb a,
       List.mem_flatMap.2 ⟨b, hb b, List.mem_map.2 ⟨d, hb d, rfl⟩⟩⟩⟩
 
-theorem nil_notMem_coreRhs (X : CSym n) : [] ∉ coreRhs g X := by
-  cases X with
-  | chord c l => simp only [coreRhs]; split_ifs <;> simp
-  | _ => simp [coreRhs]
-
 /-- **The core is decided**: the recogniser of `GrammarCNF.lean` accepts a chord sequence exactly
 when the context-free core derives it from `S12(m)` in the key of tonic `k`. -/
 theorem recognise_iff [NeZero n] (k : ZMod n) (m : Bool) (w : List (Chord n)) :
-    GrammarTree.recognise (coreRhs g) (syms n) (.start k m) w = true ↔ w ∈ (core g k m).language :=
-  GrammarTree.recognise_iff mem_syms (nil_notMem_coreRhs g) _ w
+    GrammarTree.recognise (coreRhs g) (.start k m) w = true ↔ w ∈ (core g k m).language :=
+  GrammarTree.recognise_iff _ _ w
 
 /-! ## Steedman's derivations, checked
 

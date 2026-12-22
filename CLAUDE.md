@@ -44,7 +44,7 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 - **Builds fast.** Import the Mathlib modules a file uses, never `import Mathlib` whole (Mathlib's
   `-Dweak.linter.minImports=true` lists them). No `set_option maxHeartbeats 0`: measure with
   `#count_heartbeats in` and set about twice that. A kernel check of more than a minute or a few
-  GB joins CI's "heaviest checks one at a time" list, or full rebuilds stall the runner. Measure
+  GB joins CI's "heaviest checks one at a time" list (`.github/heavy-checks.txt`), or full rebuilds stall the runner. Measure
   memory with CI's `time -f` lines, not by summing processes on a shared PC. CI checks the first
   two.
 - **Hearsight imports some modules.** README, "Used by Hearsight", lists them with the

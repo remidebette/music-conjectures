@@ -251,18 +251,12 @@ theorem mem_syms [NeZero n] (X : Sym n) : X ∈ syms n := by
     exact List.mem_append.2 (.inr (List.mem_flatMap.2 ⟨i, List.mem_range.2 hi,
       List.mem_map.2 ⟨c, hc c, rfl⟩⟩))
 
-theorem nil_notMem_rhs (X : Sym n) : [] ∉ rhs g X := by
-  cases X with
-  | cat X k m => cases X <;> cases m <;> simp [rhs]
-  | deg m r c => simp only [rhs]; cases c <;> cases m <;> simp [allQualities, Cls.admits]
-  | rep r c => simp only [rhs]; cases c <;> simp [allQualities, Cls.admits]
-
 /-- **HarmTrace's language is decided**: the recogniser accepts a chord sequence exactly when the
 grammar derives it as a piece in the key of tonic `k`. -/
 theorem recognise_iff [NeZero n] (k : ZMod n) (m : Bool) (w : List (Chord n)) :
-    GrammarTree.recognise (rhs g) (syms n) (.cat .piece k m) w = true ↔
+    GrammarTree.recognise (rhs g) (.cat .piece k m) w = true ↔
       w ∈ (grammar g k m).language :=
-  GrammarTree.recognise_iff mem_syms (nil_notMem_rhs g) _ w
+  GrammarTree.recognise_iff _ _ w
 
 /-! ## The papers' trees, on the chain of fifths from C (`0`) -/
 

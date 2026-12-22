@@ -37,7 +37,7 @@ namespace GrammarTree
 variable {T S : Type} [DecidableEq T] [DecidableEq S]
 
 /-- The grammar with right sides `rhs` and start symbol `s₀`, on finitely many symbols. -/
-noncomputable def grammarOf [Fintype S] (rhs : S → List (List (Symbol T S))) (s₀ : S) :
+def grammarOf [Fintype S] (rhs : S → List (List (Symbol T S))) (s₀ : S) :
     ContextFreeGrammar T where
   NT := S
   initial := s₀
