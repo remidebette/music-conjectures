@@ -152,8 +152,8 @@ theorem isCircSymbol_shift (s : ZMod n) : IsCircSymbol (shift s) (X ^ (-s).val) 
     funext a
     rw [Matrix.mulVec, dotProduct,
       Finset.sum_eq_single_of_mem (a + s) (Finset.mem_univ _) fun b _ hb => by
-        simp [shift, hb]]
-    simp [shift]
+        simp [shift_apply, hb]]
+    simp [shift_apply]
   rw [hv, toPoly_apply, toPoly_apply, Finset.mul_sum, map_sum, map_sum,
     ← (Equiv.subRight s).sum_comp]
   refine Finset.sum_congr rfl fun a _ => ?_

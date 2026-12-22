@@ -21,11 +21,13 @@ public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Data.Rat.Cast.Defs
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.LinearAlgebra.Matrix.Circulant
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.RingTheory.Coprime.Basic
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
 public import PaperLib.LinearAlgebra.Matrix.CofactorCriticalGroup
 public import PaperLib.Combinatorics.ChipFiring.CriticalGroup
@@ -160,32 +162,33 @@ section Clock
 
 variable {n : ℕ} [NeZero n]
 
-/-- The matrix of the step `s` on the note clock: the note `a` joined to the note `a + s`. -/
+/-- The matrix of the step `s` on the note clock: the note `a` joined to the note `a + s`. It is
+Mathlib's circulant matrix (`Matrix.circulant`) of the indicator of `−s`. -/
 def shift (s : ZMod n) : Matrix (ZMod n) (ZMod n) ℤ :=
-  Matrix.of fun a b => if b = a + s then 1 else 0
+  Matrix.circulant (Pi.single (-s) 1)
+
+omit [NeZero n] in
+theorem shift_apply (s a b : ZMod n) : shift s a b = if b = a + s then 1 else 0 := by
+  rw [shift, Matrix.circulant_apply, Pi.single_apply]
+  exact if_congr ⟨fun h => by linear_combination -h, fun h => by linear_combination -h⟩ rfl rfl
 
 omit [NeZero n] in
 theorem shift_zero : shift (0 : ZMod n) = 1 := by
-  ext a b
-  simp only [shift, Matrix.of_apply, Matrix.one_apply, add_zero]
-  by_cases h : b = a
-  · rw [ite_eq_left h, ite_eq_left h.symm]
-  · rw [ite_eq_right h, ite_eq_right fun ha => h ha.symm]
+  rw [shift, neg_zero, Matrix.circulant_single_one]
 
 omit [NeZero n] in
 theorem shift_transpose (s : ZMod n) : (shift s)ᵀ = shift (-s) := by
-  ext a b
-  simp only [Matrix.transpose_apply, shift, Matrix.of_apply]
-  by_cases h : a = b + s
-  · rw [ite_eq_left h, ite_eq_left (show b = a + -s by rw [h]; abel)]
-  · rw [ite_eq_right h, ite_eq_right (show ¬ b = a + -s from fun hb => h (by rw [hb]; abel))]
+  rw [shift, shift, Matrix.transpose_circulant, neg_neg]
+  congr 1
+  ext i
+  simp only [Pi.single_apply, neg_eq_iff_eq_neg, neg_neg]
 
 theorem shift_mul (s t : ZMod n) : shift s * shift t = shift (s + t) := by
   ext a b
   rw [Matrix.mul_apply,
     Finset.sum_eq_single_of_mem (a + s) (Finset.mem_univ _) fun x _ hx => by
-      simp only [shift, Matrix.of_apply, ite_eq_right hx, zero_mul]]
-  simp [shift, add_assoc]
+      simp only [shift_apply, ite_eq_right hx, zero_mul]]
+  simp [shift_apply, add_assoc]
 
 /-- The biadjacency matrix of the triad graph: the three offsets from a major triad to the minor
 triads sharing two of its notes. -/
@@ -598,8 +601,8 @@ theorem shift_mulVec_one (s : ZMod n) : shift s *ᵥ (fun _ => 1) = fun _ => 1 :
   ext a
   rw [Matrix.mulVec, dotProduct,
     Finset.sum_eq_single_of_mem (a + s) (Finset.mem_univ _) fun b _ hb => by
-      simp [shift, hb]]
-  simp [shift]
+      simp [shift_apply, hb]]
+  simp [shift_apply]
 
 theorem biadj_mulVec_one (c : Fin 3 → ZMod n) :
     biadj c *ᵥ (fun _ => 1) = (3 : ℤ) • (fun _ => 1) := by
@@ -625,8 +628,8 @@ private theorem two_mul_dotProduct_lapNote (c : Fin 3 → ZMod n) (v : ZMod n �
     refine Finset.sum_congr rfl fun x _ => ?_
     rw [Matrix.mulVec, dotProduct,
       Finset.sum_eq_single_of_mem (x + s) (Finset.mem_univ _) fun b _ hb => by
-        simp [shift, hb]]
-    simp [shift]
+        simp [shift_apply, hb]]
+    simp [shift_apply]
   have hsum_sq : ∀ s : ZMod n, ∑ x : ZMod n, v (x + s) ^ 2 = ∑ x : ZMod n, v x ^ 2 := fun s =>
     Equiv.sum_comp (Equiv.addRight s) (fun y => v y ^ 2)
   have hlap : v ⬝ᵥ (lapNote c *ᵥ v) =
@@ -1006,8 +1009,8 @@ theorem corank_one_of_mul_eq_shift_sub_one {n k : ℕ} [NeZero n] [NeZero k]
   have hshift : ((shift (1 : ZMod n)).map (Int.cast : ℤ → ZMod k) *ᵥ z) a = z (a + 1) := by
     rw [Matrix.mulVec, dotProduct,
       Finset.sum_eq_single_of_mem (a + 1) (Finset.mem_univ _) fun b _ hb => by
-        simp [shift, hb]]
-    simp [shift]
+        simp [shift_apply, hb]]
+    simp [shift_apply]
   rw [Pi.sub_apply, hshift, hz_step a]
 
 /-- Powers of the unit step: `shift 1 ^ m = shift m`. -/
