@@ -20,6 +20,16 @@ of steps adding up to `y - x` (the word length of `y - x`).
 
 This is the word metric of a Cayley graph, specialised to circulant graphs (Mathlib's
 `circulantGraph` is the Cayley graph of the steps and their negatives). The proof is ours.
+
+## Sources
+
+M. Hamann, *Geometric Group Theory*, lecture notes, Universität Hamburg, 2022/23,
+https://www.math.uni-hamburg.de/home/hamann/Lehre/GeoGrTh/GeoGrThEn.pdf: §1.2 p. 7 (Cayley
+graphs, edges `(g, g s)`), §3.1 p. 33 (the word metric) and Remark 3.1.1 (the word distance of
+`g` and `h` is the least number of generators and inverses whose product is `g⁻¹ h`). On an
+abelian group the side of the multiplication does not matter. In music: J. Hook, *Exploring
+Musical Spaces*, Oxford University Press 2023, §12.3 pp. 497–499 (word-length distance on a
+Cayley diagram, with the neo-Riemannian distance for `P`, `L`, `R`).
 -/
 
 @[expose] public section
