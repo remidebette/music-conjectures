@@ -13,12 +13,13 @@ literature, with the heavy libraries Hearsight does not carry.
 
 ## What is here
 
-Three Lean libraries, by where a result can go next:
+Four Lean libraries, by where a result can go next:
 
 | Library | What | Builds on | Where it can go |
 |---|---|---|---|
 | `KnownResults/` | results already in the literature and not found in Lean (the hexachord theorem, Lovász's leaf exchanges, Serre's trees of representatives, ...) | Mathlib and Tau Ceti only | offered to [Tau Ceti](https://github.com/TauCetiProject) or Mathlib, result by result; index in `notes/known/README.md` |
 | `KnownResultsPaperLib/` | the same, when the proof uses PaperLib (maximally even scales, rhythmic tiling canons) | Mathlib, Tau Ceti, PaperLib, `KnownResults` | moves to `KnownResults/` once the PaperLib lemmas it uses are upstream |
+| `KnownResultsCslib/` | the same, when the proof uses [cslib](https://github.com/leanprover/cslib) or [cslib-frontier](https://github.com/cslib-community/cslib-frontier) (determinacy of parity, memory and Muller games) | Mathlib, Tau Ceti, cslib, cslib-frontier, `KnownResults` | moves to `KnownResults/` once what it uses is upstream, or offered to cslib |
 | `MusicConjectures/` | the theory Hearsight uses (harmony, grammars of chord progressions, metre and form, voice leading, the Tonnetz), open problems and our own conjectures | anything | what Hearsight can use goes back by hand into `MusicSpec` and its guides; a conjecture or a solved open problem can become a statement for [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) or [Left to Solve](https://lefttosolve.com) |
 
 Also: `CFSG/`, a slice of Axiom Math's CFSG formalisation copied unchanged (the Burnside–Schur

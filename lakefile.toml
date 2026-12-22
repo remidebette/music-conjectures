@@ -1,5 +1,5 @@
 name = "music-conjectures"
-defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "CFSG", "PaperLibDropped"]
+defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "KnownResultsCslib", "CFSG", "PaperLibDropped"]
 
 [leanOptions]
 autoImplicit = false
@@ -20,6 +20,14 @@ relaxedAutoImplicit = false
 name = "PaperLib"
 git = "https://github.com/google-deepmind/formal-papers.git"
 rev = "c7d2ccac2252417a1f0333e2fd45dbbc3eb2f823"
+
+# cslib-frontier (cslib-community, Apache-2.0): cslib's staging library, at a commit of its main
+# branch on Lean 4.37.0 with the same Mathlib as PaperLib (v4.37.0). It brings cslib with it.
+# Used by KnownResultsCslib and MusicConjectures. Move it with the other pins.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "96b06e67e8a5dcd1771cd5309f6c91213673b139"
 
 [[lean_lib]]
 name = "MusicConjectures"
@@ -48,6 +56,13 @@ name = "KnownResults"
 # uses are in Tau Ceti or Mathlib (KnownResultsPaperLib.lean, notes/known/README.md).
 [[lean_lib]]
 name = "KnownResultsPaperLib"
+
+# Known results missing from Lean whose proofs use cslib or cslib-frontier: Mathlib, Tau Ceti,
+# cslib, cslib-frontier and KnownResults, never PaperLib, KnownResultsPaperLib or
+# MusicConjectures. A file moves to KnownResults once what it uses from them is in Tau Ceti or
+# Mathlib (KnownResultsCslib.lean, notes/known/README.md).
+[[lean_lib]]
+name = "KnownResultsCslib"
 
 # The count of 747 regions on square pads, first proof (by levels, about 5 min of kernel time):
 # kept as an independent check of `SweepSquare.count_twelve`, which proves the same statement in

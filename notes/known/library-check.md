@@ -82,3 +82,23 @@ General lemmas on finite abelian groups proved in `MusicConjectures/` for the sa
 | `AddCommGroup.ulmInvariant_eq_of_card_torsionBy_eq` | `MusicConjectures/Chords/SandpileUlm.lean` | Two finite abelian groups with as many elements killed by `p^j`, for every `j`, have the same Ulm–Kaplansky invariants at `p` (PaperLib's `PrimaryUlm` area) |
 
 Offering any of them is the maintainer's decision.
+
+## cslib-frontier's CYK recogniser against `GrammarCNF`
+
+cslib-frontier (commit 96b06e67) has a proved CYK recogniser for any Mathlib
+`ContextFreeGrammar`, `Cslib.Algorithms.Lean.CYK.cykRecognize` with `cykRecognize_eq_true_iff`
+(only the standard axioms). A version of `MusicConjectures/Grammar/GrammarCNF.lean` that defined
+`recognise` as `cykRecognize (grammarOf rhs s₀)` built (about 45 lines instead of about 700), but
+it is far too slow under `#eval`, where the demo scripts use the recogniser:
+
+| Run (`lean` on the file, this PC) | Our table (`GrammarCNF` on main) | `cykRecognize` |
+|---|---|---|
+| `scripts/SteedmanHarmTraceDemo.lean`, whole | 4.7 s, 773 MB | stopped after 95 min of CPU |
+| Steedman core, example (1) alone, the conversion to normal form computed once | — | not done after 7 min |
+| `scripts/RohrmeierParseDemo.lean`, recogniser part | 2045 s, 802 MB | not run |
+
+The grammar of Steedman's core has 960 rules over 480 nonterminals; the conversion to a proper
+grammar is quick (no nullable symbol), so the time goes into `cyk` itself: its table is a chain of
+closures (`setCell`), each lookup walks it, and each cell scans every rule of the normal form.
+`GrammarCNF.lean` stays as it is: its correctness proof is what makes the evaluated table
+trustworthy. A faster recogniser in cslib-frontier (an array table) would let us replace it.
