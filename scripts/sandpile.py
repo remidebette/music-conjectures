@@ -1268,6 +1268,72 @@ def torus_coordinates(top: int) -> None:
               f"the class of 3^b: v(P) = b and v(πq + P) = b: {top_ok}")
 
 
+def lattice_graphs(lattice: tuple[int, int, int]):
+    """The triads' and notes' graphs of `Z^2/L`, `L` with Hermite basis `(A, 0), (B, C)`,
+    with `g, h` the images of `(1, 0), (0, 1)`: `abelian_graphs` for any generating pair."""
+    big_a, big_b, big_c = lattice
+
+    def reduce(x: int, y: int) -> tuple[int, int]:
+        k = y // big_c
+        return ((x - k * big_b) % big_a, y - k * big_c)
+
+    elements = [(x, y) for x in range(big_a) for y in range(big_c)]
+    index = {e: i for i, e in enumerate(elements)}
+    n = len(elements)
+    offsets = [(0, 0), (1, 0), (0, 1)]
+    triads = (2 * n, [(index[r], n + index[reduce(r[0] + c[0], r[1] + c[1])])
+                      for r in elements for c in offsets])
+    steps = [(offsets[j][0] - offsets[i][0], offsets[j][1] - offsets[i][1])
+             for i in range(3) for j in range(i + 1, 3)]
+    notes = (n, [(index[r], index[reduce(r[0] + t[0], r[1] + t[1])]) for r in elements for t in steps])
+    return triads, notes
+
+
+def eisenstein_valuation(x: int, y: int) -> int:
+    """The `pi`-adic valuation of `x + y(1 + w)` in `Z[w]`, `pi = 1 - w` (nonzero argument)."""
+    a, b = x + y, y   # a + b w
+    v = 0
+    while (a + b) % 3 == 0:   # divisible by pi: (a + b w) / (1 - w) = ((2a - b) + (a + b) w) / 3
+        a, b = (2 * a - b) // 3, (a + b) // 3
+        v += 1
+    return v
+
+
+def hermite_lattices(size: int) -> list[tuple[int, int, int]]:
+    """The lattices of index `size` (a power of 3) in `Z^2`, in Hermite form `(A, B, C)`."""
+    found, big_a = [], 1
+    while big_a <= size:
+        found += [(big_a, big_b, size // big_a) for big_b in range(big_a)]
+        big_a *= 3
+    return found
+
+
+def pairs(top: int) -> None:
+    """Item f, `notes/problems/sandpile-h2-pairs.md`: for every non-cyclic lattice of relations
+    of index 3^n, n <= top, the triads' and notes' 3-parts are those of the torus level
+    m = v(L) (the valuation of `L` in `Z[w]`) with every part increased by n - m."""
+    torus_types: dict[int, tuple[list[int], list[int]]] = {}
+    failures = []
+    for n in range(2, top + 1):
+        for lattice in hermite_lattices(3**n):
+            big_a, big_b, big_c = lattice
+            if big_a % 3 or big_b % 3 or big_c % 3:
+                continue   # cyclic group
+            m = min(eisenstein_valuation(big_a, 0), eisenstein_valuation(big_b, big_c))
+            triads, notes = lattice_graphs(lattice)
+            found = (p_type(*triads, 3), p_type(*notes, 3))
+            if m == n:
+                torus_types[m] = found
+            base = torus_types[m]
+            predicted = ([x + n - m for x in base[0]], [x + n - m for x in base[1]])
+            ok = predicted == found and one_box_more(found[1], found[0])
+            if not ok:
+                failures.append(lattice)
+            print(f"n = {n}, L = {lattice}, m = {m}: triads {found[0]}, notes {found[1]}, "
+                  f"as level {m} raised by {n - m}: {ok}", flush=True)
+    print("failures:", failures if failures else "none")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1287,6 +1353,8 @@ def main() -> None:
                         help="the Tonnetz torus: nine times the relations of size a in those of size a + 2")
     parser.add_argument("--torus-coordinates", type=int, metavar="B",
                         help="the Tonnetz torus at odd levels up to B: the notes against the triads")
+    parser.add_argument("--pairs", type=int, metavar="N",
+                        help="every generating pair of a non-cyclic 3-group of order up to 3^N")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
     parser.add_argument("--connecting", action="store_true", help="H2: the rank of the connecting map")
@@ -1313,6 +1381,8 @@ def main() -> None:
         torus_two_steps(args.torus_two_steps)
     if args.torus_coordinates:
         torus_coordinates(args.torus_coordinates)
+    if args.pairs:
+        pairs(args.pairs)
     if args.counter:
         counter()
     if args.abelian:
@@ -1321,7 +1391,7 @@ def main() -> None:
         connecting()
     if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
             or args.counter or args.abelian or args.rank_two or args.normalised or args.torus
-            or args.connecting or args.torus_two_steps or args.torus_coordinates):
+            or args.connecting or args.torus_two_steps or args.torus_coordinates or args.pairs):
         parser.print_help()
 
 
