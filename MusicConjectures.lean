@@ -44,6 +44,7 @@ public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
 public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.NoteGraphs
+public import MusicConjectures.Paths.NoteDistances
 public import MusicConjectures.Paths.BackbiteNotes
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
@@ -51,6 +52,7 @@ public import MusicConjectures.Paths.BackbiteKeys
 public import MusicConjectures.Paths.HamCycles
 public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
+public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords
@@ -126,6 +128,14 @@ public import MusicConjectures.Chords.BCINoteClocks
 public import MusicConjectures.Chords.BCISlides
 public import MusicConjectures.Chords.BCICompute
 public import MusicConjectures.Chords.BCIPrime
+public import MusicConjectures.Chords.BCIPrimeProduct
+public import MusicConjectures.Chords.BCIPrimeProductFiber
+public import MusicConjectures.Chords.BCIPrimeProductSpecial
+public import MusicConjectures.Chords.BCIPrimeProductTheorem
+public import MusicConjectures.Chords.BCIFourP
+public import MusicConjectures.Chords.BCIFiberSylow
+public import MusicConjectures.Chords.BCIFourPTwoSplit
+public import MusicConjectures.Chords.BCIFourPTheorem
 public import MusicConjectures.Chords.BCIPrimitive
 public import MusicConjectures.Chords.BCISmall
 public import MusicConjectures.Chords.BCITwelve
