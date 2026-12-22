@@ -200,8 +200,11 @@ check; pages to add when it is used.
 **The Schur ring of a web group, checked.** The group `G` of the web, restricted to the notes,
 contains the adding maps as a regular subgroup, so the orbits of the stabilizer of note 0 form a
 Schur ring over `ZMod n` (Schur's theorem; Wielandt, *Finite Permutation Groups*, Academic Press
-1964, Theorem 24.1). In Lean this is `PermGroup`'s Schur ring of a permutation group, and the
-Leung–Man classification is in `KnownResultsPaperLib`. Computed for the sampled chords
+1964, Theorem 24.1). In Lean the classification of Schur rings over cyclic groups is
+`Algebra.SchurRing.isTraditional_of_isCyclic` (`KnownResultsPaperLib/Algebra/SchurRing/CyclicClassification.lean`),
+and `KnownResultsPaperLib/Combinatorics/NormalCirculant.lean` already runs the same case split on
+the Schur ring of the group of a circulant (`cayleySchurRing`), with
+`ZMod.eq_self_of_sub_eq_mul_sub` for the orbit case. Computed for the sampled chords
 (`node scripts/bci_2qp_schur.js scripts/bci_web_aut.js N 800`):
 
 | n | `G` affine only, ring cyclotomic | `G` larger, ring a generalized wreath product | `G` larger, ring cyclotomic |
@@ -220,8 +223,10 @@ What a proof along this route needs:
 
 1. *Cyclotomic ⇒ affine:* when the ring is cyclotomic, `G` lies in the affine maps. This needs
    the cyclotomic ring to be **normal** (its automorphism group inside the affine maps), which
-   fails for some cyclotomic rings (the 30 example); a criterion for normality is in the work of
-   Evdokimov and Ponomarenko, pages to add. With `G` affine, any isomorphism of webs composed
+   fails for some cyclotomic rings (the 30 example); the criterion is S. Evdokimov and I. Ponomarenko,
+   "Characterization of cyclotomic schemes and normal Schur rings over a cyclic group", Algebra i
+   Analiz 14 (2002), no. 2, 11–55 (pages to add), and `NormalCirculant.lean` has the step
+   "an automorphism fixing 0 that keeps differences up to multipliers is a multiplication". With `G` affine, any isomorphism of webs composed
    with a translation is affine, since `ZMod n` is the only regular cyclic subgroup of the
    affine group for `n` squarefree (to check).
 2. *Generalized wreath ⇒ big fibre kernel:* translate `L < U` into a fibre kernel `K_r` with
