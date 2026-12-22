@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.BigOperators.Field
+public import KnownResults.Probability.HiddenMarkovModel.Backward
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Baum–Welch re-estimation does not decrease the likelihood
@@ -25,6 +27,15 @@ the paths through it), the row cannot be normalized, and the old row is kept.
 * `sum_pathWeight_le_reestimate`: the same for the Baum–Welch step itself, which keeps the old row
   where the count is zero; `sum_reestTrans`, `sum_reestEmit`, `sum_reestInit`: it gives stochastic
   rows again.
+* On Tau Ceti's hidden Markov models (`TauCeti.HMM.ofPMF`, finite states and observation values):
+  `TauCeti.HMM.likelihood_ofPMF` (the likelihood is the real one, as an extended real),
+  `TauCeti.HMM.baumWelch` (the step, again a `TauCeti.HMM`) and
+  `TauCeti.HMM.likelihood_le_likelihood_baumWelch`: the re-estimated model gives the observations
+  at least the old likelihood.
+* The expected counts are forward–backward products (`HiddenMarkovModel/Backward.lean`):
+  `ofReal_initCount`, `ofReal_emitCount`, and `baumWelch_init`: the re-estimated initial law is the
+  smoothing law at time `0`. The transition counts would need the pair probabilities `ξₜ`
+  (Rabiner's (36)–(38)), not defined here.
 
 ## Proof
 
@@ -36,8 +47,8 @@ inequality for each row gives `Q(λ, λ) ≤ Q(λ, λ')`; no maximum is needed. 
 logarithm, `log u ≤ u - 1` with `u = P(x, y | λ') / P(x, y | λ)`, then gives
 `P(y | λ') - P(y | λ) ≥ Q(λ, λ') - Q(λ, λ) ≥ 0`.
 
-The parameters are real here; `pathWeight` is the same product as Tau Ceti's
-`TauCeti.HMM.jointDensity` for the model of these matrices with the counting measure on `V`. Gibbs'
+The proof works with real parameters; `TauCeti.HMM.jointDensity_ofPMF` identifies `pathWeight`
+with Tau Ceti's joint density of the model `ofPMF`, read in the reals. Gibbs'
 inequality is in Mathlib for measures (`InformationTheory.KullbackLeibler`); the finite form for
 one row of counts against a subprobability row is proved here directly.
 
@@ -415,3 +426,181 @@ theorem sum_pathWeight_le_reestimate
   · simp [reestEmit, h]
 
 end HiddenMarkovModel.BaumWelch
+
+/-! ### Tau Ceti's hidden Markov models -/
+
+namespace TauCeti.HMM
+
+open HiddenMarkovModel.BaumWelch ENNReal
+
+variable {S V : Type*} [Fintype S] [Fintype V] [DecidableEq S] [DecidableEq V]
+  [MeasurableSpace V] [DiscreteMeasurableSpace V]
+  (init : PMF S) (trans : S → PMF S) (emit : S → PMF V) (y : ℕ → V) (n : ℕ)
+
+/-- The real path weight of the model `ofPMF init trans emit`: its parameters read in the
+reals. -/
+abbrev realPathWeight (x : Fin (n + 1) → S) : ℝ :=
+  pathWeight y n (fun s ↦ (init s).toReal) (fun s s' ↦ (trans s s').toReal)
+    (fun s v ↦ (emit s v).toReal) x
+
+omit [Fintype S] [Fintype V] [DecidableEq S] [DecidableEq V] [MeasurableSpace V]
+  [DiscreteMeasurableSpace V] in
+theorem realPathWeight_nonneg (x : Fin (n + 1) → S) : 0 ≤ realPathWeight init trans emit y n x :=
+  pathWeight_nonneg (fun _ ↦ toReal_nonneg) (fun _ _ ↦ toReal_nonneg) (fun _ _ ↦ toReal_nonneg) x
+
+omit [Fintype S] [Fintype V] [DecidableEq S] [DecidableEq V] in
+theorem jointDensity_ofPMF (x : Fin (n + 1) → S) :
+    (ofPMF init trans emit).jointDensity (fun i ↦ x (Fin.clamp i n)) y n =
+      ENNReal.ofReal (realPathWeight init trans emit y n x) := by
+  have hc : ∀ t : Fin (n + 1), Fin.clamp (t : ℕ) n = t := fun t ↦
+    Fin.ext (by simp [Fin.clamp, Nat.min_eq_left (Nat.le_of_lt_succ t.2)])
+  have hc0 : Fin.clamp 0 n = 0 := Fin.ext (by simp [Fin.clamp])
+  have hcs : ∀ t : Fin n, Fin.clamp ((t : ℕ) + 1) n = t.succ := fun t ↦
+    Fin.ext (by simp [Fin.clamp])
+  have hcc : ∀ t : Fin n, Fin.clamp (t : ℕ) n = t.castSucc := fun t ↦
+    Fin.ext (by simp [Fin.clamp])
+  have h0 : ∀ i : Fin (n + 1), (0 : ℝ) ≤ (emit (x i) (y i)).toReal := fun _ ↦ toReal_nonneg
+  have h1 : ∀ i : Fin n, (0 : ℝ) ≤ (trans (x i.castSucc) (x i.succ)).toReal := fun _ ↦
+    toReal_nonneg
+  rw [realPathWeight, pathWeight, ofReal_mul (by positivity), ofReal_mul (by positivity),
+    ofReal_prod_of_nonneg fun i _ ↦ h0 i, ofReal_prod_of_nonneg fun i _ ↦ h1 i,
+    jointDensity_def, ← Fin.prod_univ_eq_prod_range]
+  simp only [ofReal_toReal (PMF.apply_ne_top _ _), Fin.prod_univ_succ (n := n), prod_mul_distrib,
+    coe_ofPMF_dens, ofPMF_init, ofPMF_trans, hc0, hcs, hcc, Fin.val_succ, Fin.val_zero]
+  ring
+
+omit [Fintype V] [DecidableEq S] [DecidableEq V] in
+theorem likelihood_ofPMF :
+    (ofPMF init trans emit).likelihood y n =
+      ENNReal.ofReal (∑ x, realPathWeight init trans emit y n x) := by
+  rw [likelihood_eq_tsum, tsum_fintype, ofReal_sum_of_nonneg fun x _ ↦
+    realPathWeight_nonneg init trans emit y n x]
+  exact sum_congr rfl fun x _ ↦ jointDensity_ofPMF init trans emit y n x
+
+omit [DecidableEq S] [Fintype V] [DecidableEq V] [MeasurableSpace V] [DiscreteMeasurableSpace V] in
+theorem sum_toReal_PMF (q : PMF S) : ∑ s, (q s).toReal = 1 := by
+  rw [← toReal_sum fun s _ ↦ PMF.apply_ne_top q s, ← tsum_fintype (L := .unconditional S),
+    PMF.tsum_coe, toReal_one]
+
+/-- The row `c` divided by its total as a mass function, when `c` is nonnegative with a nonzero
+total; the old row `old` otherwise. -/
+def rowPMF {ι : Type*} [Fintype ι] (old : PMF ι) (c : ι → ℝ) : PMF ι :=
+  if h : (∀ i, 0 ≤ c i) ∧ ∑ i, c i ≠ 0 then
+    PMF.ofFintype (fun i ↦ ENNReal.ofReal (c i / ∑ j, c j)) (by
+      rw [← ofReal_sum_of_nonneg fun i _ ↦ div_nonneg (h.1 i) (sum_nonneg fun j _ ↦ h.1 j),
+        ← Finset.sum_div, div_self h.2, ofReal_one])
+  else old
+
+theorem rowPMF_apply_of_ne {ι : Type*} [Fintype ι] (old : PMF ι) {c : ι → ℝ}
+    (hc : ∀ i, 0 ≤ c i) (h : ∑ i, c i ≠ 0) (i : ι) :
+    rowPMF old c i = ENNReal.ofReal (c i / ∑ j, c j) := by
+  simp [rowPMF, hc, h]
+
+theorem rowPMF_apply_of_eq {ι : Type*} [Fintype ι] (old : PMF ι) {c : ι → ℝ}
+    (h : ∑ i, c i = 0) : rowPMF old c = old := by
+  simp [rowPMF, h]
+
+/-- **One Baum–Welch step** on a hidden Markov model with finitely many states and observation
+values: initial law, transitions and emissions are the expected counts under the model, each row
+divided by its total, with the old row where the total is zero (Rabiner's (40a)–(40c)). -/
+def baumWelch : HMM S V :=
+  ofPMF (rowPMF init (initCount n (realPathWeight init trans emit y n)))
+    (fun s ↦ rowPMF (trans s) (transCount n (realPathWeight init trans emit y n) s))
+    (fun s ↦ rowPMF (emit s) (emitCount y n (realPathWeight init trans emit y n) s))
+
+/-- **Baum–Welch does not decrease the likelihood** (Rabiner's (42), p. 265), for a hidden Markov
+model of Tau Ceti with finitely many states and observation values, when the observations have
+nonzero likelihood. -/
+theorem likelihood_le_likelihood_baumWelch (hL : (ofPMF init trans emit).likelihood y n ≠ 0) :
+    (ofPMF init trans emit).likelihood y n ≤ (baumWelch init trans emit y n).likelihood y n := by
+  set p := realPathWeight init trans emit y n with hp
+  have hp0 : ∀ x, 0 ≤ p x := realPathWeight_nonneg init trans emit y n
+  have hpos : 0 < ∑ x, p x := by
+    rw [likelihood_ofPMF] at hL
+    exact ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hL)
+  have hI0 : ∀ s, 0 ≤ initCount n p s := fun s ↦
+    sum_nonneg fun x _ ↦ by split_ifs <;> simp [hp0 x]
+  have hIsum : ∑ s, initCount n p s = ∑ x, p x := by
+    simp only [initCount]
+    rw [sum_comm]
+    simp
+  rw [baumWelch, likelihood_ofPMF, likelihood_ofPMF]
+  refine ofReal_le_ofReal (sum_pathWeight_le_of_reestimate (fun _ ↦ toReal_nonneg)
+    (sum_toReal_PMF init).le (fun _ _ ↦ toReal_nonneg) (fun s ↦ (sum_toReal_PMF (trans s)).le)
+    (fun _ _ ↦ toReal_nonneg) (fun s ↦ (sum_toReal_PMF (emit s)).le) hpos (fun s ↦ ?_)
+    (fun _ _ ↦ toReal_nonneg) (fun s h s' ↦ ?_) (fun _ _ ↦ toReal_nonneg) (fun s h v ↦ ?_))
+  · rw [rowPMF_apply_of_ne _ hI0 (hIsum ▸ hpos.ne'), toReal_ofReal
+      (div_nonneg (hI0 s) (sum_nonneg fun s _ ↦ hI0 s))]
+  · rw [rowPMF_apply_of_ne _ (transCount_nonneg hp0 s) h, toReal_ofReal
+      (div_nonneg (transCount_nonneg hp0 s s') (sum_nonneg fun _ _ ↦ transCount_nonneg hp0 s _))]
+  · rw [rowPMF_apply_of_ne _ (emitCount_nonneg hp0 s) h, toReal_ofReal
+      (div_nonneg (emitCount_nonneg hp0 s v) (sum_nonneg fun _ _ ↦ emitCount_nonneg hp0 s _))]
+
+/-! ### The expected counts are forward–backward products -/
+
+omit [Fintype V] [DecidableEq V] in
+/-- The weight of the paths through `s` at time `t` is `αₜ(s) βₜ(s)` (Rabiner's (27), before
+dividing by the likelihood). -/
+theorem ofReal_sum_ite_realPathWeight (t : Fin (n + 1)) (s : S) :
+    ENNReal.ofReal (∑ x : Fin (n + 1) → S, if x t = s then realPathWeight init trans emit y n x
+      else 0) =
+      (ofPMF init trans emit).forward y t s * (ofPMF init trans emit).backward y n t s := by
+  rw [forward_mul_backward_eq_tsum _ y (Nat.le_of_lt_succ t.2), tsum_fintype,
+    ofReal_sum_of_nonneg fun x _ ↦ by split_ifs <;> simp [realPathWeight_nonneg]]
+  refine sum_congr rfl fun x _ ↦ ?_
+  simp only [Fin.eta]
+  split_ifs
+  · exact (jointDensity_ofPMF init trans emit y n x).symm
+  · exact ofReal_zero
+
+omit [Fintype V] [DecidableEq V] in
+/-- The expected number of paths starting at `s` is `α₀(s) β₀(s)`. -/
+theorem ofReal_initCount (s : S) :
+    ENNReal.ofReal (initCount n (realPathWeight init trans emit y n) s) =
+      (ofPMF init trans emit).forward y 0 s * (ofPMF init trans emit).backward y n 0 s :=
+  ofReal_sum_ite_realPathWeight init trans emit y n 0 s
+
+omit [Fintype V] in
+/-- The expected number of emissions of `v` in `s` is the sum of `αₜ(s) βₜ(s)` over the times
+`t ≤ n` with `y t = v`. -/
+theorem ofReal_emitCount (s : S) (v : V) :
+    ENNReal.ofReal (emitCount y n (realPathWeight init trans emit y n) s v) =
+      ∑ t : Fin (n + 1), if y t = v then
+        (ofPMF init trans emit).forward y t s * (ofPMF init trans emit).backward y n t s
+      else 0 := by
+  have hp0 := realPathWeight_nonneg init trans emit y n
+  have : emitCount y n (realPathWeight init trans emit y n) s v = ∑ t : Fin (n + 1),
+      if y t = v then ∑ x : Fin (n + 1) → S, (if x t = s then realPathWeight init trans emit y n x
+        else 0) else 0 := by
+    rw [emitCount, sum_comm]
+    refine sum_congr rfl fun t _ ↦ ?_
+    split_ifs with hv
+    · exact sum_congr rfl fun x _ ↦ by split_ifs <;> simp_all
+    · exact sum_eq_zero fun x _ ↦ by simp [hv]
+  rw [this, ofReal_sum_of_nonneg fun t _ ↦ by
+    split_ifs
+    · exact sum_nonneg fun x _ ↦ by split_ifs <;> simp [hp0 x]
+    · exact le_rfl]
+  refine sum_congr rfl fun t _ ↦ ?_
+  split_ifs
+  · exact ofReal_sum_ite_realPathWeight init trans emit y n t s
+  · exact ofReal_zero
+
+/-- **The re-estimated initial law is the smoothing law at time `0`** (Rabiner's (40a)). -/
+theorem baumWelch_init (hL : (ofPMF init trans emit).likelihood y n ≠ 0) (s : S) :
+    (baumWelch init trans emit y n).init s = (ofPMF init trans emit).smoothing y n 0 s := by
+  set p := realPathWeight init trans emit y n
+  have hp0 : ∀ x, 0 ≤ p x := realPathWeight_nonneg init trans emit y n
+  have hI0 : ∀ s, 0 ≤ initCount n p s := fun s ↦
+    sum_nonneg fun x _ ↦ by split_ifs <;> simp [hp0 x]
+  have hIsum : ∑ s, initCount n p s = ∑ x, p x := by
+    simp only [initCount]
+    rw [sum_comm]
+    simp
+  have hpos : 0 < ∑ x, p x := by
+    rw [likelihood_ofPMF] at hL
+    exact ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 hL)
+  rw [baumWelch, ofPMF_init, rowPMF_apply_of_ne _ hI0 (hIsum ▸ hpos.ne'), smoothing,
+    ofReal_div_of_pos (hIsum ▸ hpos), ofReal_initCount, hIsum, likelihood_ofPMF]
+
+end TauCeti.HMM
