@@ -4,6 +4,7 @@ public import KnownResults.Probability.SignalDetection.LikelihoodRatio
 public import TauCeti.Probability.Distributions.Gaussian.Quantile
 public import TauCeti.Probability.Distributions.Gaussian.Transforms
 public import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
+public import TauCeti.Statistics.Testing.NeymanPearson
 
 /-!
 # The matched-filter test is most powerful
@@ -24,11 +25,9 @@ distribution function:
 
 The laws come from Tau Ceti's `TauCeti.Probability.map_inner_multivariateGaussian`. Optimality is
 the Neyman–Pearson argument with the likelihood ratio of target 1.1: the ratio
-`exp (T x - d² / 2)` exceeds `k = exp (τ - d² / 2)` exactly where the test rejects, so
-`(1_{T > τ} - φ) (ratio - k) ≥ 0` pointwise. PaperLib has the general lemma
-(`ProbabilityTheory.isMostPowerfulTest_npTest`, AI-written and agent-reviewed) with densities
-taken against `P₀ + P₁`; here the density against `N(0, S)` is already explicit, so the argument is
-run directly.
+`exp (T x - d² / 2)` exceeds `k = exp (τ - d² / 2)` exactly where the test rejects,
+and Tau Ceti's Neyman–Pearson lemma (`TauCeti.integral_le_of_neyman_pearson`) applies, with
+`N(0, S)` as reference measure.
 
 ## Source
 
@@ -133,70 +132,39 @@ private theorem integral_thresholdIndicator (P : Measure (EuclideanSpace ℝ ι)
   rw [← integral_indicator_one (measurableSet_lt measurable_const (measurable_matchedFilter s))]
   rfl
 
-/-- The Neyman–Pearson step: a randomized test that rejects noise no more often than the
-threshold test `1_{T > τ}` detects the signal no more often. -/
+/-- The Neyman–Pearson step, by Tau Ceti's `TauCeti.integral_le_of_neyman_pearson` with the noise
+law as reference measure: a randomized test that rejects noise no more often than the threshold
+test `1_{T > τ}` detects the signal no more often. -/
 private theorem integral_le_of_level (hS : S.PosDef) (s : EuclideanSpace ℝ ι) (τ : ℝ)
     {ψ : EuclideanSpace ℝ ι → ℝ} (hψ : IsStatisticalTest ψ)
     (hlevel : ∫ x, ψ x ∂multivariateGaussian 0 S ≤
       (multivariateGaussian 0 S).real {x | τ < matchedFilter S s x}) :
     ∫ x, ψ x ∂multivariateGaussian s S ≤
       (multivariateGaussian s S).real {x | τ < matchedFilter S s x} := by
-  obtain ⟨hφm, hφ⟩ := hψ
+  obtain ⟨hac, hrn⟩ := rnDeriv_multivariateGaussian_shift hS s
   set P₀ := multivariateGaussian 0 S
   set P₁ := multivariateGaussian s S
-  have : P₁.HaveLebesgueDecomposition P₀ := Measure.haveLebesgueDecomposition_of_sigmaFinite _ _
-  set T := matchedFilter S s
   set e := ⟪s, S⁻¹.toEuclideanLin s⟫
-  set A := {x | τ < T x}
-  set k := exp (τ - e / 2)
-  have hA : MeasurableSet A := measurableSet_lt measurable_const (measurable_matchedFilter s)
-  obtain ⟨hac, hrn⟩ := rnDeriv_multivariateGaussian_shift hS s
-  set g : EuclideanSpace ℝ ι → ℝ := fun x => A.indicator 1 x - ψ x
-  have hgm : Measurable g := (measurable_one.indicator hA).sub hφm
-  have hgb : ∀ x, ‖g x‖ ≤ 1 := fun x => by
-    have h0 := (hφ x).1
-    have h1 := (hφ x).2
-    by_cases hx : x ∈ A
-    · have : g x = 1 - ψ x := by simp [g, hx]
-      rw [this, Real.norm_eq_abs, abs_le]; constructor <;> linarith
-    · have : g x = -ψ x := by simp [g, hx]
-      rw [this, Real.norm_eq_abs, abs_le]; constructor <;> linarith
-  have hgi : ∀ P : Measure (EuclideanSpace ℝ ι), [IsFiniteMeasure P] → Integrable g P :=
-    fun P _ => (integrable_const (1 : ℝ)).mono' hgm.aestronglyMeasurable (.of_forall hgb)
-  have hψi : ∀ P : Measure (EuclideanSpace ℝ ι), [IsFiniteMeasure P] → Integrable ψ P :=
-    fun P _ => (integrable_const (1 : ℝ)).mono' hφm.aestronglyMeasurable
-      (.of_forall fun x => by
-        rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [(hφ x).1, (hφ x).2])
-  -- the detection gap is `∫ ratio * g` against noise
-  have hgap : ∫ x, g x ∂P₁ = ∫ x, (P₁.rnDeriv P₀ x).toReal * g x ∂P₀ :=
-    (integral_toReal_rnDeriv_mul hac).symm
-  have hRgi : Integrable (fun x => (P₁.rnDeriv P₀ x).toReal * g x) P₀ :=
-    (integrable_toReal_rnDeriv_mul_iff hac).2 (hgi P₁)
-  -- pointwise, `ratio * g ≥ k * g`
-  have hpt : ∀ᵐ x ∂P₀, k * g x ≤ (P₁.rnDeriv P₀ x).toReal * g x := by
-    filter_upwards [hrn] with x hx
-    rw [hx, ENNReal.toReal_ofReal (exp_pos _).le]
-    have hφx := hφ x
-    by_cases hxA : x ∈ A
-    · have : g x = 1 - ψ x := by simp [g, hxA]
-      have hτ : τ < T x := hxA
-      rw [this]
-      exact mul_le_mul_of_nonneg_right (exp_le_exp.2 (by simp only [T] at hτ; linarith))
-        (by linarith [hφx.2])
-    · have : g x = -ψ x := by simp [g, hxA]
-      have hτ : ¬ τ < T x := hxA
-      rw [this, mul_neg, mul_neg, neg_le_neg_iff]
-      exact mul_le_mul_of_nonneg_right (exp_le_exp.2 (by simp only [T] at hτ; linarith))
-        hφx.1
-  have hmono := integral_mono_ae ((hgi P₀).const_mul k) hRgi hpt
-  rw [integral_const_mul, ← hgap] at hmono
-  have hint : ∀ (P : Measure (EuclideanSpace ℝ ι)) [IsFiniteMeasure P],
-      ∫ x, g x ∂P = P.real A - ∫ x, ψ x ∂P := fun P _ => by
-    simp only [g]
-    rw [integral_sub (f := A.indicator 1) ((integrable_const (1 : ℝ)).indicator hA) (hψi P),
-      integral_indicator_one hA]
-  rw [hint P₀, hint P₁] at hmono
-  nlinarith [exp_pos (τ - e / 2), mul_nonneg (exp_pos (τ - e / 2)).le (sub_nonneg.2 hlevel)]
+  set φ : EuclideanSpace ℝ ι → ℝ := fun x ↦ if τ < matchedFilter S s x then 1 else 0
+  have hA : MeasurableSet {x | τ < matchedFilter S s x} :=
+    measurableSet_lt measurable_const (measurable_matchedFilter s)
+  have h₀ : TauCeti.HasDensity P₀ P₀ fun _ ↦ (1 : ℝ) :=
+    ⟨measurable_const, .of_forall fun _ ↦ zero_le_one, by simp⟩
+  have h₁ : TauCeti.HasDensity P₁ P₀ fun x ↦ exp (matchedFilter S s x - e / 2) := by
+    refine ⟨((measurable_matchedFilter s).sub_const _).exp, .of_forall fun _ ↦ (exp_pos _).le, ?_⟩
+    have : P₁.HaveLebesgueDecomposition P₀ := Measure.haveLebesgueDecomposition_of_sigmaFinite _ _
+    rw [← Measure.withDensity_rnDeriv_eq _ _ hac]
+    exact withDensity_congr_ae hrn
+  have hφ : TauCeti.IsStatisticalTest φ :=
+    .mk (Measurable.ite hA measurable_const measurable_const) fun x ↦ by
+      simp only [φ]; split_ifs <;> simp
+  rw [← integral_thresholdIndicator] at hlevel ⊢
+  refine TauCeti.integral_le_of_neyman_pearson P₀ P₁ P₀ h₀ h₁ (k := exp (τ - e / 2)) hφ
+    (.mk hψ.1 hψ.2) (.of_forall fun x ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩) hlevel
+  · rw [mul_one, exp_lt_exp] at h
+    simp [show τ < matchedFilter S s x by linarith]
+  · rw [mul_one, exp_lt_exp] at h
+    simp [show ¬ τ < matchedFilter S s x by linarith]
 
 /-- **Target 1.2 of roadmap 3425.** The matched-filter threshold test has false-alarm
 probability `Φ (-τ/d)` and detection probability `Φ (d - τ/d)`, and no test of no larger
