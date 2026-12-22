@@ -95,12 +95,15 @@ and by the linkage of complete intersections
 *Proof.* `G₂ = α(u)β(v)` with `α, β` power series, so
 `x₂ = [α(u)β(0) − 1] + α(0)[β(v) − β(0)] + (α(u) − α(0))(β(v) − β(0))`. By Lemma 1 the first two
 brackets are `p(u) = 3p̃(u) + u^d r(u)` and `q(v) = 3q̃(v) + v^d r̃(v)` with `d = d_a ≥ 2`, and
-the last term is a multiple of `uv = 6` whose coefficient has `α'(0) ≡ 0` modulo 3: it lies in
-`9𝔹 ⊂ 3𝔪`. Squaring, and using `u^k v^l ∈ 6^(min(k, l)) 𝔹`, every term of `x₂²` lies in `3𝔪`
+the last term is `6·A(u)B(v)` with `A = (α − α(0))/u`, `B = (β − β(0))/v`, where
+`A(0) = α'(0) ≡ 0` modulo 3 (the bracket in `u` has order `d ≥ 2` modulo 3 and `β(0)` is a
+unit): so `A ∈ (3, u) ⊂ 𝔪` and the term lies in `6𝔪 ⊂ 3𝔪`. Squaring, and using `u^k v^l ∈ 6^(min(k, l)) 𝔹`, every term of `x₂²` lies in `3𝔪`
 except `u^(2d) r² + v^(2d) r̃²`. On the other side `y₁'` has order exactly `d' − 1` on each
-branch, `d' = d_(a+1) ≥ 3`, so `u y₁' ≡ (unit)·u^(d')` modulo `3𝔪` (the part in `v` is
-multiplied by `uv = 6` and still lies in `𝔪`), and by successive approximation
-`u^(d') ∈ J + 3𝔪`; the same for `v`. As `2d ≥ d'`, `x₂² ∈ J + 3𝔪`: `x₂² = j + 3β` with `β ∈ 𝔪`,
+branch, `d' = d_(a+1) ≥ 3`, so `u y₁' ≡ (unit)·u^(d')` modulo `3𝔪`: write
+`y₁' = c + uF(u) + vG(v)` (every element of `𝔹` has this form, as `uv = 6`); then
+`u y₁' = cu + u²F(u) + 6G(v)`, the part in `u` is `3φ(u) + u^(d')ρ(u)` with `φ(0) = 0` and `ρ` a
+unit, and `G(0) ≡ 0` modulo 3 because `y₁'` has order `d' − 1 ≥ 2` on the branch `u = 0`, so
+`6G(v) ∈ 3𝔪`. Hence `u^(d') ∈ J + 3𝔪`; the same for `v`. As `2d ≥ d'`, `x₂² ∈ J + 3𝔪`: `x₂² = j + 3β` with `β ∈ 𝔪`,
 and `Δ = G₂⁻¹(3(1 + x₂ + β) + j)`. ∎
 
 Therefore `(J : 3) = (J : Δ) = I_a'`, that is `(I_(a+1) : 3) = I_a` in `𝔹`: the Theorem for
@@ -128,27 +131,51 @@ order `d'` (Lemma 1). So the kernel and the 3-torsion have the same order, and t
 `M` is the inclusion `3 I_a M ⊂ I_(a+1) M`.
 
 **The inclusion** (`a ≥ 2`). For `n ∈ z𝔹` it follows from §3. For `n = v`, write
-`3x_k' = α₁y₁' + α₂y₂'` in `𝔹` from §3 (`α₁ = ε⁻¹(G₂ + 1 − j₁x_k')`, `α₂ = ε⁻¹(G₂⁻¹ − j₂x_k')` for
-`k = 1`, where `Δ = G₂⁻¹(3ε + j₁y₁' + j₂y₂')`, `ε = 1 + x₂ + β`). The pair `(α₁, α₂)` may be
+`3x_k' = α₁y₁' + α₂y₂'` in `𝔹` from §3: with `Δ = G₂⁻¹(3ε + j₁y₁' + j₂y₂')`, `ε = 1 + x₂ + β`,
+and the adjugate (`Δx₁' = (G₂ + 1)y₁' + G₂⁻¹y₂'`, `Δx₂' = −G₂²y₁' + G₂⁻¹y₂'`),
+`α₁ = ε⁻¹(G₂(G₂ + 1) − j₁x₁')`, `α₂ = ε⁻¹(1 − j₂x₁')` for `k = 1` and
+`α₁ = −ε⁻¹(G₂³ + j₁x₂')`, `α₂ = ε⁻¹(1 − j₂x₂')` for `k = 2`. The pair `(α₁, α₂)` may be
 changed by `t(y₂', −y₁')`, and `3x_k v ∈ I_(a+1)M` as soon as, for some `t`, the values of
-`α₁v + ty₂'` and `α₂v − ty₁'` lie on `ℤ₃v̄`. The values of `y₂'` and `y₁'` differ by the unit
-`ω`, so this is one linear condition, solvable with `t ∈ 𝔹` exactly when the value of `α₂` lies
-in `ℤ₃ + π^a O`, that is when `β̄ ∈ ℤ₃ + π^a O`. Now `x₂` vanishes at `z = 0`, so
-`0 = 3β̄ + j̄₁ȳ₁' + j̄₂ȳ₂'` and `β̄ ∈ π^(a−1) O`. For odd `a`, `π^(a−1)O = 3^((a−1)/2) O ⊂ ℤ₃ + π^a O`.
-For even `a`, `d' = 2d`, the two sides of `x₂² ≡ j₁y₁' + j₂y₂'` have orders `2d` and `2d − 1`
-on a branch, so `j₁(0)c₁ + j₂(0)c₂ = 0` for the leading coefficients `c_k` of `y_k'`; these are
-equal (the exponents `π` and `ωπ` are `(2, −1)` and `(−1, 2)`, both with `c₀ ≡ −1` in Lemma 1),
-so `j̄₁ + ωj̄₂ ∈ πO` and `β̄ ∈ π^a O`. ∎
+`α₁v + ty₂'` and `α₂v − ty₁'` lie on `ℤ₃v̄`. Write `Y = ȳ₁'`, so `ȳ₂' = ωY`
+(the values are the exponents `πe` and `ωπe`, up to one unit), and `v̄` has valuation one. The
+second condition says `t̄Y = (ᾱ₂ − λ)v̄` for some `λ ∈ ℤ₃`; the first then says
+`ᾱ₁ + ωᾱ₂ − ωλ ∈ ℤ₃`, where `ᾱ₁ + ωᾱ₂ = 3x̄_k'/Y` is `3/π = 2 + ω` for `k = 1` and
+`ω(2 + ω) = ω − 1` for `k = 2`: both force `λ = 1`. So the condition is `ᾱ₂ ∈ 1 + π^a O`, and
+as `Ḡ₂ = 1`, `x̄₂ = 0` and `x̄_k' ∈ π^a O`, `ᾱ₂ ≡ (1 + β̄)⁻¹` modulo `π^a`: it is
+**`β̄ ∈ π^a O`**. Now `x₂` vanishes at `z = 0`, so `0 = 3β̄ + j̄₁ȳ₁' + j̄₂ȳ₂'`, that is
+`3β̄ = −Y(j̄₁ + ωj̄₂)`, and it is enough that `j̄₁ + ωj̄₂ ∈ πO`, that is
+`j₁(0) + j₂(0) = 0` in `𝔹/𝔪 = F₃`. On the branch `v = 0` modulo 3, `j₁y₁' + j₂y₂' ≡ x₂²` has
+order `2d ≥ d'`, while `y₁'` and `y₂'` have order `d' − 1` with leading coefficients `c₁`, `c₂`,
+so `j₁(0)c₁ + j₂(0)c₂ = 0`. And `c₁ = c₂`: by Lemma 1 the leading coefficient of `g^f − 1` on
+that branch depends only on `f/3^t` modulo `π²` (`f` of valuation `2t + 1`) or modulo `π`
+(valuation `2t`), and `ωf ≡ f` modulo `π^(k+1)` when `f` has valuation `k`. ∎
 
-For the notes' line `ℤ₃·1` the same computation asks for `β̄ ∈ ℤ₃ + π^(a+1) O`, one power more.
+For the notes' line `ℤ₃·1` the same computation (`v̄` replaced by 1) asks for
+`β̄ ∈ π^(a+1) O`, one power more, for some choice of the splitting `x₂² = j + 3β`.
 
 ## 5. What is not proved
 
-* **The notes.** For odd `a` the stronger condition holds (`2d > d'`, so `j₁, j₂ ∈ 𝔪² + 3𝔹` and
-  `β̄ ∈ π^(a+1) O`), and `3 I_a 𝔸 ⊂ I_(a+1) 𝔸`. For even `a` it fails
+* **The notes.** For odd `a`, `3 I_a 𝔸 ⊂ I_(a+1) 𝔸` holds on every computed case, but the
+  reason is not written: the argument of §4 gives only `j₁(0) + j₂(0) = 0`, and for odd `a`
+  the element `y₁' − y₂'` has order at least `2d` on each branch (`y₁ − y₂` is `G₁G₂⁻¹(1 − G₂³)`,
+  of order `d_(a+2)`), so `j₁ = −j₂` a unit is not excluded by orders alone. For even `a` it fails
   (`python scripts/sandpile.py --torus 6`: False at `a = 2, 4`), although the notes' types follow
   the same step on every computed case from `a = 2` on. So the notes' half of H₂, and with it
   the comparison of Conjecture C for these groups, is still open.
+* **Notes and triads in one quotient** (ours, proved on paper; a reformulation, not a proof of
+  the notes' step). `𝔸 = z𝔹 + ℤ₃[[z]]·1` and `M = z𝔹 + ℤ₃[[z]]·v` are extensions of the trivial
+  module `ℤ₃` by `z𝔹 ≅ 𝔹`. The Koszul sequence of `x₁, x₂` on `0 → z𝔹 → N → ℤ₃ → 0` has
+  connecting map `ℤ₃² → Q_a(z𝔹) ≅ Q_a(𝔹)` sending the two basis vectors to `x₁·1 / z = x₁'` and
+  `x₂'` for the notes, to `x₁'v` and `x₂'v` for the triads. Hence, with `W = Q_a(𝔹)`,
+
+      notes:  W / (ℤ₃x₁' + ℤ₃x₂'),       triads:  W / (ℤ₃vx₁' + ℤ₃vx₂'),
+
+  are the whole 3-parts (each `N` adds one free `ℤ₃`). The two lattices lie in
+  `I_a'/zI_a' ≅ O ⊕ O/π^a O`, they span it together (as `ℤ₃ + ℤ₃v̄ = O`), and the quotients of
+  it by each have orders `3^a` and `3^(a+1)`: the groups `C` of §4. The notes' step would follow
+  from following the lattice `ℤ₃x₁' + ℤ₃x₂'` through the step of §3 for `W`; the difficulty is
+  that `y_k' = A x'` has coefficients in `𝔹`, not in `ℤ₃`, so the notes' lattice at `a + 1` does
+  not map into the one at `a`.
 * The other generating pairs, beyond what item d and its extension give.
 * Nothing here is in Lean.
 
@@ -163,6 +190,8 @@ For the notes' line `ℤ₃·1` the same computation asks for `β̄ ∈ ℤ₃ +
 ## Sources
 
 * The linkage of complete intersections used in §3: for regular sequences `y = A x` in a
-  Gorenstein local ring, `(y) : (x) = (y, det A)` and `(y) : (y, det A) = (x)`.
+  Gorenstein local ring, `(y) : (x) = (y, det A)` and `(y) : (y, det A) = (x)`. A source with
+  theorem and page is still to be added (the classical reference is C. Peskine, L. Szpiro,
+  "Liaison des variétés algébriques I", Invent. Math. 26, 1974).
 * J. S. Milne, *Algebraic Number Theory*, v3.08, Prop. 7.55 p. 129, for `O` as the ring of
   integers of `ℚ₃(√−3)`.
