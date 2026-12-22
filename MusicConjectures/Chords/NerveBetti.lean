@@ -116,8 +116,8 @@ theorem ker_boundary_eq_bot_of_free {ι : Type*} [LinearOrder ι] {K : AbstractS
   have h0 : (TauCeti.OrderedSimplicialChain.boundary (K := K) R m z) (c.face j) = 0 := by
     rw [LinearMap.mem_ker.mp hz]; rfl
   rw [TauCeti.OrderedSimplicialChain.boundary, Finsupp.linearCombination_apply, Finsupp.sum,
-    Finsupp.finsetSum_apply, Finset.sum_eq_single c] at h0
-  · rw [Finsupp.smul_apply, TauCeti.OrderedSimplicialChain.boundaryCell_apply_face,
+    _root_.sum_apply, Finset.sum_eq_single c] at h0
+  · rw [_root_.smul_apply, TauCeti.OrderedSimplicialChain.boundaryCell_apply_face,
       smul_eq_mul] at h0
     have hu : (-1 : R) ^ (j : ℕ) * (-1 : R) ^ (j : ℕ) = 1 := by
       rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
@@ -125,11 +125,11 @@ theorem ker_boundary_eq_bot_of_free {ι : Type*} [LinearOrder ι] {K : AbstractS
     simp only [mul_assoc, hu, mul_one, zero_mul] at this
     simpa using this
   · intro c' _ hc'
-    rw [Finsupp.smul_apply,
+    rw [_root_.smul_apply,
       TauCeti.OrderedSimplicialChain.boundaryCell_apply_eq_zero_of_not_subset R c' (c.face j)
         (fun hsub => hc' (hfree c' hsub)), smul_zero]
   · intro hc
-    rw [Finsupp.notMem_support_iff.mp hc, zero_smul, Finsupp.zero_apply]
+    rw [Finsupp.notMem_support_iff.mp hc, zero_smul, _root_.zero_apply]
 
 /-- In both nerves every triangle has an edge that lies in no other triangle. -/
 theorem free_edge_seven : ∀ A ∈ ({tertian, cluster} : Finset (Finset (ZMod 7))),

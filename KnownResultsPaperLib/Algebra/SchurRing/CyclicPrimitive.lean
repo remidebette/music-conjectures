@@ -34,6 +34,8 @@ AI-written and agent-reviewed).
 
 @[expose] public section
 
+open scoped Pointwise
+
 open Finset
 
 namespace Algebra.SchurRing
@@ -60,7 +62,7 @@ theorem mul_mem_basicSet_of_primitive (A : SchurRing F G) (hA : A.IsPrimitive) {
     rw [Subgroup.closure_le]
     intro h hh
     obtain ⟨u, hu⟩ : (({u ∈ A.basicSet g | u ^ p = h} : Finset G)).Nonempty := by
-      rw [nonempty_iff_ne_empty]; intro h0
+      rw [← ne_empty_iff_nonempty]; intro h0
       exact hh (by rw [h0, card_empty]; exact dvd_zero p)
     exact ⟨u, (mem_filter.mp hu).2⟩
   have hbot : Subgroup.closure E = ⊥ := by
@@ -102,15 +104,21 @@ theorem exists_pow_eq_one_of_primitive (A : SchurRing F G) (hA : A.IsPrimitive) 
   have := Fact.mk hp
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hpG
   have hzp : z ^ p = 1 := hz ▸ pow_orderOf_eq_one z
-  have hmem : z ∈ finsetLeftStabilizer (A.basicSet g) := fun x hx => by
-    rw [mul_comm]; exact A.mul_mem_basicSet_of_primitive hA hp hpG hx (h x hx) hzp
-  rcases hA _ (A.isASubgroup_finsetLeftStabilizer (A.basicSet_nonempty g) (A.isASet_basicSet g))
+  classical
+  have hmem : z ∈ MulAction.stabilizer G (A.basicSet g) :=
+    MulAction.mem_stabilizer_finset_iff_smul_finset_subset.mpr fun y hy => by
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_smul_finset.mp hy
+      rw [smul_eq_mul, mul_comm]
+      exact A.mul_mem_basicSet_of_primitive hA hp hpG hx (h x hx) hzp
+  rcases hA _ (A.isASubgroup_stabilizer_finset (A.basicSet_nonempty g) (A.isASet_basicSet g))
     with hb | ht
   · rw [hb, Subgroup.mem_bot] at hmem
     rw [hmem, orderOf_one] at hz
     exact hp.one_lt.ne hz
-  · have h1 : g⁻¹ ∈ finsetLeftStabilizer (A.basicSet g) := ht ▸ Subgroup.mem_top _
-    have h2 := h1 g (A.mem_basicSet_self g)
+  · have h1 : g⁻¹ ∈ MulAction.stabilizer G (A.basicSet g) := ht ▸ Subgroup.mem_top _
+    have h2 : g⁻¹ * g ∈ A.basicSet g := by
+      have := Finset.smul_mem_smul_finset (a := g⁻¹) (A.mem_basicSet_self g)
+      rwa [MulAction.mem_stabilizer_iff.mp h1] at this
     rw [inv_mul_cancel] at h2
     exact h 1 h2 (one_pow p)
 

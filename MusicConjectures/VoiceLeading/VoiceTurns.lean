@@ -1,6 +1,10 @@
 module
 
 public import MusicConjectures.VoiceLeading.VoiceTours
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Voices in turn: no round-robin tour of three voices, except perhaps on eleven notes

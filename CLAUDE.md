@@ -54,9 +54,10 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   goes on a branch). Proofs meant for Left to Solve use only `propext`, `Classical.choice` and
   `Quot.sound` (`#print axioms`).
 - **Pins move together.** `lean-toolchain` and the PaperLib `rev` in `lakefile.toml` (a release
-  tag of google-deepmind/formal-papers, which fixes Mathlib, Tau Ceti and cslib) name the same
+  tag of google-deepmind/formal-papers, which fixes Mathlib and Tau Ceti; a commit of its main
+  branch only until the next tag, as now) name the same
   Lean version; change them in one commit, after `lake update` and a build. This
-  is Lean 4.36, ahead of Left to Solve (formal-conjectures at Lean 4.33.1): the commit it serves
+  is Lean 4.37, ahead of Left to Solve (formal-conjectures at Lean 4.33.1): the commit it serves
   is only recorded (`left-to-solve-upstream`, the scan warns on a difference), and a proof meant
   for Left to Solve is checked against its pin separately before anything is sent.
 - **PaperLib first.** Before defining a graph notion or proving a general lemma, look in PaperLib
@@ -64,7 +65,11 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   the statement you rely on, and cite it (file, declaration, release) as AI-written and
   agent-reviewed, without saying in the repository that it was read. It may hold
   `@[megatheorem]` axioms: anything that depends on one fails `scripts/CheckAxioms.lean` and is
-  not allowed here.
+  not allowed here. PaperLib drops any module none of its papers imports, and a refactor can drop declarations
+  from a module it keeps: when looking for a notion, also search earlier releases (the `v4.36.0`
+  tag and before). Build on the current release's code where a counterpart exists, even if the
+  statements change; copy into `PaperLibDropped/` (credited, its README updated) only what has
+  none, and delete a copy as soon as PaperLib, Tau Ceti or Mathlib has it.
 - **Known results apart.** A result already in the literature that was not found in Lean does
   not go in `MusicConjectures/`. There are three libraries:
   - `KnownResults/`: known results ready to offer to Tau Ceti; Mathlib and Tau Ceti only (never

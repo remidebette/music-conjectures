@@ -110,7 +110,7 @@ theorem IsPrimitiveRoot.coeff_add_of_sum_eq_zero {p s m : ℕ} (hp : p.Prime) {�
   let f : ℚ⟮η⟯[X] := ∑ j ∈ range (p ^ (s + 1)), monomial j (β j)
   have hfc : ∀ j < p ^ (s + 1), f.coeff j = β j := fun j hj => by
     simp only [f, finsetSum_coeff, coeff_monomial, Finsupp.single_apply]
-    rw [sum_ite_eq' (range (p ^ (s + 1))) j β, ite_eq_left (mem_range.mpr hj)]
+    rw [sum_ite_eq (range (p ^ (s + 1))) j β, ite_eq_left (mem_range.mpr hj)]
   have hdeg : f.degree < (p ^ (s + 1) : ℕ) := by
     refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe _)).mpr ?_)
     exact fun j hj => (degree_monomial_le _ _).trans_lt (by exact_mod_cast mem_range.mp hj)

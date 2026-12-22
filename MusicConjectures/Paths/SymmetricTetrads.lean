@@ -95,7 +95,8 @@ theorem carries_of_maps {S : Finset (ZMod n)} {a b : ZMod n} (r : (ZMod n)ˣ) (t
 theorem IsAffineHomogeneous.isArcTransitive [NeZero n] {S : Set (ZMod n)}
     (h : IsAffineHomogeneous S) : (cyclicHaar S).IsArcTransitive := by
   rcases S.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · rintro (x | x) (y | y) _ _ h <;> exact absurd h (by simp [cyclicHaar])
+  · rw [isArcTransitive_iff]
+    rintro (x | x) (y | y) _ _ h <;> exact absurd h (by simp [cyclicHaar])
   refine isArcTransitive_of_neighbours a fun s hs => ?_
   obtain ⟨r, t, rfl, hr⟩ := h a ha s hs
   exact ⟨affineIso r t 0 hr, congrArg Sum.inl (by simp), congrArg Sum.inr (add_zero _)⟩
@@ -243,7 +244,7 @@ theorem exists_renaming (hgen : AddSubgroup.closure {d | ∃ s ∈ S, ∃ t ∈ 
   have adj : ∀ {s}, s ∈ S → (cyclicHaar (S : Set (ZMod n))).Adj (.inl 0) (.inr s) := by
     intro s hs
     change s - 0 ∈ (S : Set (ZMod n)); rwa [sub_zero]
-  obtain ⟨φ, h0, hab⟩ := h (adj ha) (adj hb)
+  obtain ⟨φ, h0, hab⟩ := isArcTransitive_iff.mp h (adj ha) (adj hb)
   obtain ⟨hl, hr⟩ := keeps_sides hgen φ h0 ⟨a, ha⟩
   choose f hf using hl
   choose g hg using hr

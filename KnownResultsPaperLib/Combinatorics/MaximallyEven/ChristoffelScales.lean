@@ -163,7 +163,7 @@ theorem modeSteps_eq_rotate {c : ℤ} {d : ℕ} {a : ℤ → ℤ} (hc : Maximall
     have key : stepAt a (s + (i : ℤ)) =
         stepAt a (0 + (((i + (s % (d : ℤ)).toNat) % d : ℕ) : ℤ)) := by
       have hcast : (((i + (s % (d : ℤ)).toNat) % d : ℕ) : ℤ) = ((i : ℤ) + s % d) % d := by
-        rw [Int.natCast_mod, Nat.cast_add, Int.toNat_of_nonneg hs0]
+        rw [Int.natCast_emod, Nat.cast_add, Int.toNat_of_nonneg hs0]
       rw [hcast, zero_add]
       have e := MaximallyEven.emod_add_mul_ediv' ((i : ℤ) + s % d) d
       have es := MaximallyEven.emod_add_mul_ediv' s d

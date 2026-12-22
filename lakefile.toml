@@ -1,12 +1,14 @@
 name = "music-conjectures"
-defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "CFSG"]
+defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "CFSG", "PaperLibDropped"]
 
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
 
-# Mathlib, Tau Ceti, cslib and Google DeepMind's PaperLib (the shared library of formal-papers),
-# all at their v4.36.0 releases, so PaperLib's graph theory (coverings, token graphs, the
+# Mathlib, Tau Ceti and Google DeepMind's PaperLib (the shared library of formal-papers), at
+# Lean 4.37. PaperLib is pinned to a commit of its main branch, after its v4.37.0 release, that
+# reinstates modules this repository uses ("PaperLib: reinstate downstream-used modules"); move
+# to the next release tag when it appears. Mathlib and Tau Ceti are those of its v4.37.0 release, so PaperLib's graph theory (coverings, token graphs, the
 # matrix-tree theorem) can be used and what we prove can be offered back to it.
 #
 # Left to Solve still checks proofs against formal-conjectures at the commit below (Lean 4.33.1).
@@ -17,7 +19,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "PaperLib"
 git = "https://github.com/google-deepmind/formal-papers.git"
-rev = "v4.36.0"
+rev = "c7d2ccac2252417a1f0333e2fd45dbbc3eb2f823"
 
 [[lean_lib]]
 name = "MusicConjectures"
@@ -28,6 +30,12 @@ name = "MusicConjectures"
 [[lean_lib]]
 name = "CFSG"
 globs = ["CFSG.Permutation.BurnsideSchur.+"]
+
+# Declarations this repository uses that PaperLib dropped at release v4.37.0 (it keeps only what
+# its papers import): credited copies from its v4.36.0 tag (Apache-2.0), trimmed to what we use,
+# to be deleted as PaperLib, Tau Ceti or Mathlib gains them (PaperLibDropped/README.md).
+[[lean_lib]]
+name = "PaperLibDropped"
 
 # Known results missing from Lean, written to be offered to a library later: Mathlib and
 # Tau Ceti only, never PaperLib, KnownResultsPaperLib or MusicConjectures (KnownResults.lean,

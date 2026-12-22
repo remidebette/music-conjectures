@@ -119,13 +119,14 @@ theorem det_circulantMatrix {N : ℕ} [NeZero N] (S : Finset (ZMod N)) :
           (e.symm : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ)) =
         (Matrix.diagonal d).toLin' := by
     refine LinearMap.ext fun w => funext fun k => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Matrix.toLin'_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     change dft (circulantMatrix S *ᵥ e.symm w) k = (Matrix.diagonal d *ᵥ w) k
     rw [dft_circulantMatrix_mulVec]
     have hw : dft (e.symm w) = w := e.apply_symm_apply w
     rw [hw, Matrix.mulVec_diagonal]
   have hdet := congrArg LinearMap.det hconj
-  rw [LinearMap.det_conj, LinearMap.det_toLin', LinearMap.det_toLin', Matrix.det_diagonal] at hdet
+  rw [LinearMap.det_conj, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.det_mulVecLin,
+    Matrix.det_mulVecLin, Matrix.det_diagonal] at hdet
   rw [hdet]
   exact Fintype.prod_equiv (Equiv.neg (ZMod N)) _ _ fun k => by rfl
 

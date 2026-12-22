@@ -45,6 +45,7 @@ theorem exists_symbol_eq_X_sq_mul (t t' : ℕ) :
     rw [← map_pow]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
   have hpow (k : ℕ) : (Ideal.Quotient.mk J X + 1) ^ k = 1 + k * Ideal.Quotient.mk J X := by
+    generalize Ideal.Quotient.mk J X = x at hx ⊢
     induction k with
     | zero => simp
     | succ k ih =>
@@ -55,6 +56,7 @@ theorem exists_symbol_eq_X_sq_mul (t t' : ℕ) :
       (X + 1) ^ (t + t')) - 9 * (X + 1) ^ (t + t') ∈ J := by
     refine Ideal.Quotient.eq_zero_iff_mem.mp ?_
     simp only [map_sub, map_mul, map_add, map_pow, map_one, map_ofNat, hpow]
+    generalize Ideal.Quotient.mk J X = x at hx ⊢
     push_cast
     linear_combination 2 * ((t : ℤ[X] ⧸ J) + t') ^ 2 * hx
   obtain ⟨R, hR⟩ := Ideal.mem_span_singleton'.mp hmem

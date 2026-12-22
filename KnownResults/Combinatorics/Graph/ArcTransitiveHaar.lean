@@ -10,6 +10,7 @@ public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
+public import TauCeti.Combinatorics.SimpleGraph.Transitive
 
 /-!
 # The arc-transitive cyclic Haar graphs of valency three
@@ -47,12 +48,10 @@ exceptions have an explicit symmetry. The counts are finite checks on lists of c
 
 namespace SimpleGraph
 
-/-- Any arc (ordered pair of neighbours) can be carried to any other by an automorphism. -/
-def IsArcTransitive {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∀ ⦃u v u' v' : V⦄, G.Adj u v → G.Adj u' v' → ∃ φ : G ≃g G, φ u = u' ∧ φ v = v'
-
+/-- Arc-transitivity (Tau Ceti's `SimpleGraph.IsArcTransitive`) passes along an isomorphism. -/
 theorem IsArcTransitive.of_iso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (h : H.IsArcTransitive) (e : G ≃g H) : G.IsArcTransitive := by
+  rw [isArcTransitive_iff] at h ⊢
   intro u v u' v' huv huv'
   obtain ⟨φ, h1, h2⟩ := h (e.map_rel_iff.mpr huv) (e.map_rel_iff.mpr huv')
   exact ⟨(e.trans φ).trans e.symm, by simp [RelIso.trans_apply, h1],
@@ -141,6 +140,7 @@ theorem isArcTransitive_of_neighbours {S : Set (ZMod n)} (a : ZMod n)
       · rw [RelIso.trans_apply, h3]
         exact congrArg Sum.inl (neg_neg y)
     · exact h.elim
+  rw [isArcTransitive_iff]
   intro u v u' v' h h'
   obtain ⟨φ, h2, h3⟩ := all u v h
   obtain ⟨φ', h4, h5⟩ := all u' v' h'
@@ -404,7 +404,7 @@ theorem walk₆ (w : ZMod n ⊕ ZMod n) (i j k l m o : Fin 3) :
 /-- In an arc-transitive graph there are as many rings of 4 through each edge. -/
 theorem count₄_le (hc : Function.Injective c) (h : (cyclicHaar (Set.range c)).IsArcTransitive)
     (i j : Fin 3) : ((table₄ i).map (ind c)).sum ≤ ((table₄ j).map (ind c)).sum := by
-  obtain ⟨φ, h0, hij⟩ := h (adj_iff (u := .inl 0).mpr ⟨i, rfl⟩) (adj_iff.mpr ⟨j, rfl⟩)
+  obtain ⟨φ, h0, hij⟩ := isArcTransitive_iff.mp h (adj_iff (u := .inl 0).mpr ⟨i, rfl⟩) (adj_iff.mpr ⟨j, rfl⟩)
   obtain ⟨ρ, h1, h2, h3⟩ := exists_rename hc φ
   have hρ : ρ (.inl 0) i = j := nb_injective hc (.inl 0) (by rw [← hij, h2, h0])
   rw [← map_key₄, ← map_key₄, ← card_filter_eq, ← card_filter_eq]
@@ -432,7 +432,7 @@ theorem count₄_le (hc : Function.Injective c) (h : (cyclicHaar (Set.range c)).
 /-- In an arc-transitive graph there are as many rings of 6 through each edge. -/
 theorem count₆_le (hc : Function.Injective c) (h : (cyclicHaar (Set.range c)).IsArcTransitive)
     (i j : Fin 3) : ((table₆ i).map (ind c)).sum ≤ ((table₆ j).map (ind c)).sum := by
-  obtain ⟨φ, h0, hij⟩ := h (adj_iff (u := .inl 0).mpr ⟨i, rfl⟩) (adj_iff.mpr ⟨j, rfl⟩)
+  obtain ⟨φ, h0, hij⟩ := isArcTransitive_iff.mp h (adj_iff (u := .inl 0).mpr ⟨i, rfl⟩) (adj_iff.mpr ⟨j, rfl⟩)
   obtain ⟨ρ, h1, h2, h3⟩ := exists_rename hc φ
   have hρ : ρ (.inl 0) i = j := nb_injective hc (.inl 0) (by rw [← hij, h2, h0])
   rw [← map_key₆, ← map_key₆, ← card_filter_eq, ← card_filter_eq]
@@ -738,7 +738,7 @@ theorem eq_zero_of_rigid (hc : Function.Injective c)
   have key : ∀ j : Fin 3, ∃ (π : Fin 3 → Fin 3) (r : ZMod n), Function.Injective π ∧ π 0 = j ∧
       r * (c 1 - c 0) = c (π 1) - c (π 0) ∧ r * (c 2 - c 0) = c (π 2) - c (π 0) := by
     intro j
-    obtain ⟨φ, h0, hj⟩ := h (adj_iff (u := .inl 0).mpr ⟨0, rfl⟩) (adj_iff.mpr ⟨j, rfl⟩)
+    obtain ⟨φ, h0, hj⟩ := isArcTransitive_iff.mp h (adj_iff (u := .inl 0).mpr ⟨0, rfl⟩) (adj_iff.mpr ⟨j, rfl⟩)
     obtain ⟨ρ, h1, h2, h3⟩ := exists_rename hc φ
     obtain ⟨r, hr⟩ := exists_mul (rename_const hrig h1 h2 h3) h2 h0 hgen
     exact ⟨ρ (.inl 0), r, h1 _, nb_injective hc (.inl 0) (by rw [← hj, h2, h0]), hr⟩

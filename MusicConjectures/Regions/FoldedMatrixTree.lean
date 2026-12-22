@@ -17,7 +17,7 @@ public import MusicConjectures.Regions.MultigraphBridge
 public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Regions.NoteGrid
-public import PaperLib.Combinatorics.MatrixTree.Multigraph
+public import PaperLib.Combinatorics.ElectricalNetwork.SpanningTrees
 import all PaperLib.Combinatorics.Graph.Tree
 
 /-!
@@ -32,19 +32,18 @@ multigraph are a determinant (Kirchhoff, 1847), so `W` is a determinant divided 
 **The bridge** (`natCard_isSTree`, `det_lap_eq`). Our multigraphs are maps `ends : E → Sym2 W`
 with spanning trees `IsSTree` (`LeafExchange`): edge sets that connect all
 vertices, with one edge less than there are vertices. `toGraph ends` is the same multigraph as a
-Mathlib `Graph W E` (`MusicConjectures.MultigraphBridge`); the `IsSTree` sets are in bijection with its spanning trees in PaperLib's
-sense (`Graph.spanningTreeFinset`, a spanning subgraph that is connected and has no cycle),
-through `Graph.restrict` and PaperLib's `Graph.isTree_iff_connected_and_ncard_vertexSet_eq`.
-Then PaperLib's matrix-tree theorem for multigraphs,
-`Graph.det_submatrix_ne_weightedLapMatrix_eq_spanningTreeSum` with unit weights, gives
+Mathlib `Graph W E` (`MusicConjectures.MultigraphBridge`); the `IsSTree` sets are in bijection with its spanning-tree edge
+sets in PaperLib's sense (`Graph.spanningTreeSets`: edge sets whose restriction is a spanning
+subgraph that is connected and has no cycle), through `Graph.restrict`. Then PaperLib's
+matrix-tree theorem for multigraphs, `Graph.det_reducedLaplacian_one` (unit weights), gives
 `det_lap_eq`: deleting one row and column of the Laplacian `lap ends` leaves a matrix whose
 determinant is the number of `IsSTree` sets.
 
-PaperLib (google-deepmind/formal-papers, release v4.36.0, file
-`PaperLib/Combinatorics/MatrixTree/Multigraph.lean`, with the trees of
+PaperLib (google-deepmind/formal-papers, release v4.37.0, file
+`PaperLib/Combinatorics/ElectricalNetwork/SpanningTrees.lean`, with the trees of
 `PaperLib/Combinatorics/Graph/Tree.lean`) is written by AI agents and reviewed only by agents;
-what its statements say is what is stated above. Its proof goes
-through the Cauchy–Binet formula for an oriented incidence matrix.
+what its statements say is what is stated above. Its proof goes by deletion and contraction of
+an edge.
 
 **On the grid** (`index_mul_sum_treeCount_eq_det`): `m · W` is the determinant of the reduced
 Laplacian of the folded multigraph (`qends`).
@@ -77,26 +76,18 @@ variable {W : Type u} {E : Type v} {ends : E → Sym2 W}
 /-- **The bridge.** The spanning trees of `ends` (`IsSTree`) are as many as PaperLib's spanning
 trees of the Mathlib multigraph `toGraph ends`. -/
 theorem natCard_isSTree [Fintype W] [Finite E] [Nonempty W] :
-    Nat.card {T : Finset E // IsSTree ends T} = (toGraph ends).spanningTreeFinset.card := by
+    Nat.card {T : Finset E // IsSTree ends T} = (toGraph ends).spanningTreeCount := by
   classical
-  have : Fintype E := Fintype.ofFinite E
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  refine Finset.card_bij (fun T _ => (toGraph ends).restrict (T : Set E)) ?_ ?_ ?_
-  · intro T hT
-    rw [Finset.mem_filter] at hT
-    exact (Graph.mem_spanningTreeFinset _).mpr
-      ⟨Graph.restrict_isSpanningSubgraph _ _, (isSTree_iff_isTree T).mp hT.2⟩
-  · intro T₁ _ T₂ _ h
-    have h' := congrArg Graph.edgeSet h
-    simp only [Graph.edgeSet_restrict, edgeSet_toGraph, Set.univ_inter] at h'
-    exact Finset.coe_injective h'
-  · intro S hS
-    have hS := (Graph.mem_spanningTreeFinset _).mp hS
-    have hres : (toGraph ends).restrict
-        ((Finset.univ.filter (· ∈ E(S)) : Finset E) : Set E) = S := by
-      simpa using restrict_edgeSet_eq hS.isSpanningSubgraph
-    refine ⟨_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, hres⟩
-    rw [isSTree_iff_isTree, hres]
+  rw [Graph.spanningTreeCount_def, ← Nat.card_coe_set_eq]
+  refine Nat.card_congr (Equiv.ofBijective
+    (fun T => ⟨(T.1 : Set E), by simp [edgeSet_toGraph], (Graph.isSpanningTree_def _ _).mpr
+      ⟨Graph.restrict_isSpanningSubgraph _ _, (isSTree_iff_isTree T.1).mp T.2⟩⟩) ⟨?_, ?_⟩)
+  · intro T₁ T₂ h
+    exact Subtype.ext (Finset.coe_injective (congrArg Subtype.val h))
+  · rintro ⟨S, -, hS⟩
+    have hfin : S.Finite := Set.toFinite S
+    refine ⟨⟨hfin.toFinset, (isSTree_iff_isTree _).mpr ?_⟩, Subtype.ext (by simp)⟩
+    rw [Set.Finite.coe_toFinset]
     exact hS.isTree
 
 /-! ### The Laplacian -/
@@ -133,28 +124,27 @@ theorem isNonloopAt_toGraph {e : E} {u : W} :
     exact Sym2.mk_isDiag_iff.mpr rfl
 
 omit [DecidableEq W] in
-theorem sum_ite_one (q p : E → Prop) [DecidablePred p] (hq : ∀ e, q e ↔ p e) :
-    ∑ e : E(toGraph ends), @ite ℤ (q e.1) (Classical.propDecidable _) 1 0 =
+theorem finsum_ite_one (q p : E → Prop) [DecidablePred p] (hq : ∀ e, q e ↔ p e) :
+    ∑ᶠ e ∈ E(toGraph ends), @ite ℤ (q e) (Classical.propDecidable _) 1 0 =
       ((Finset.univ.filter p).card : ℤ) := by
-  rw [Finset.card_filter]
+  rw [edgeSet_toGraph, finsum_mem_univ, finsum_eq_sum_of_fintype, Finset.card_filter]
   push_cast
-  exact Fintype.sum_equiv (Equiv.subtypeUnivEquiv fun e => edgeSet_toGraph ▸ Set.mem_univ e)
-    _ _ fun e => by by_cases hp : p e.1 <;> simp [hp, hq]
+  exact Finset.sum_congr rfl fun e _ => by by_cases hp : p e <;> simp [hp, hq]
 
 /-- PaperLib's weighted Laplacian of `toGraph ends`, unit weights, is `lap ends`. -/
-theorem weightedLapMatrix_toGraph [Fintype W] :
-    (toGraph ends).weightedLapMatrix (fun _ => (1 : ℤ)) =
+theorem weightedLaplacian_toGraph :
+    (toGraph ends).weightedLaplacian (fun _ => (1 : ℤ)) =
       (lap ends).submatrix Subtype.val Subtype.val := by
   ext u v
   rw [Matrix.submatrix_apply]
   by_cases huv : u = v
   · subst huv
-    rw [Graph.weightedLapMatrix_apply_same, lap, ite_eq_left (c := u.1 = u.1) rfl]
-    exact sum_ite_one (fun e => (toGraph ends).IsNonloopAt e u.1)
+    rw [Graph.weightedLaplacian_apply_self, lap, ite_eq_left (c := u.1 = u.1) rfl]
+    exact finsum_ite_one (fun e => (toGraph ends).IsNonloopAt e u.1)
       (fun e => u.1 ∈ ends e ∧ ¬ (ends e).IsDiag) fun e => isNonloopAt_toGraph
-  · rw [Graph.weightedLapMatrix_apply_of_ne _ _ huv, lap,
+  · rw [Graph.weightedLaplacian_apply_of_ne _ _ huv, lap,
       ite_eq_right (c := u.1 = v.1) (Subtype.coe_ne_coe.mpr huv)]
-    exact congrArg Neg.neg (sum_ite_one (fun e => (toGraph ends).IsLink e u.1 v.1)
+    exact congrArg Neg.neg (finsum_ite_one (fun e => (toGraph ends).IsLink e u.1 v.1)
       (fun e => ends e = s(u.1, v.1)) fun e => Iff.rfl)
 
 /-- **Kirchhoff's theorem for `ends`.** Deleting the row and column of any vertex `v₀` from the
@@ -163,9 +153,8 @@ PaperLib's multigraph matrix-tree theorem through `natCard_isSTree`. -/
 theorem det_lap_eq [Fintype W] [Nonempty W] (v₀ : W) :
     ((lap ends).submatrix (Subtype.val : {v // v ≠ v₀} → W) Subtype.val).det =
       Nat.card {T : Finset E // IsSTree ends T} := by
-  have h := (toGraph ends).det_submatrix_ne_weightedLapMatrix_eq_spanningTreeSum
-    (fun _ => (1 : ℤ)) ⟨v₀, Set.mem_univ _⟩
-  rw [Graph.spanningTreeSum_one, ← natCard_isSTree, weightedLapMatrix_toGraph,
+  have h := (toGraph ends).det_reducedLaplacian_one (R := ℤ) ⟨v₀, Set.mem_univ _⟩
+  rw [← natCard_isSTree, Graph.reducedLaplacian_def, weightedLaplacian_toGraph,
     Matrix.submatrix_submatrix] at h
   rw [← h]
   let σ : {v : V(toGraph ends) // v ≠ ⟨v₀, Set.mem_univ _⟩} ≃ {v : W // v ≠ v₀} :=
@@ -377,7 +366,7 @@ theorem gq_surjective : Function.Surjective gq := by
   obtain ⟨f, rfl⟩ := qmk_surjective q
   obtain ⟨z, hz, hnd⟩ := f
   induction z using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     obtain ⟨-, ⟨i, rfl⟩ | ⟨i, rfl⟩⟩ := (SimpleGraph.fromRel_adj _ _ _).mp
       (show (SimpleGraph.fromRel fun x y : Fin 2 → ℤ => ∃ i, y = x + Pi.single i 1).Adj a b from hz)
     · exact exists_gq a i _ rfl
