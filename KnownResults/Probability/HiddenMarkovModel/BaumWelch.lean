@@ -57,8 +57,15 @@ one row of counts against a subprobability row is proved here directly.
 L. R. Rabiner, *A tutorial on hidden Markov models and selected applications in speech
 recognition*, Proc. IEEE 77 (1989), https://doi.org/10.1109/5.18626: the re-estimation formulas
 (40a)–(40c), the auxiliary function (41) and the inequality (42), p. 265, stated there without
-proof; Rabiner credits the result to Baum and his colleagues (L. E. Baum, T. Petrie, G. Soules,
-N. Weiss, Ann. Math. Statist. 41 (1970), https://doi.org/10.1214/aoms/1177697196). The argument
+proof; Rabiner credits the result to Baum and his colleagues. L. E. Baum, T. Petrie, G. Soules,
+N. Weiss, *A maximization technique occurring in the statistical analysis of probabilistic
+functions of Markov chains*, Ann. Math. Statist. 41(1) (1970) 164–171,
+https://doi.org/10.1214/aoms/1177697196: Theorem 2.1, p. 165, with its proof (if their auxiliary
+function `Q(λ, λ̄)` is at least `Q(λ, λ)`, then `P(λ̄) ≥ P(λ)`), and pp. 170–171 for the explicit
+re-estimation formulas in the discrete case. Ours differs from theirs in three ways: their `Q` is
+not normalised (it is the likelihood times Rabiner's (41)); they assume positive densities, while
+the argument here works on the support and allows zeros; and their chain starts at an unobserved
+state `x₀`, while in Rabiner's model, used here, the first state already emits. The argument
 through the auxiliary function is sketched in F. Yang, S. Balakrishnan, M. J. Wainwright,
 *Statistical and computational guarantees for the Baum–Welch algorithm*,
 https://arxiv.org/abs/1512.08269v1, §2.2 p. 6, the lower bound (9) and the M-step (10). The proofs
