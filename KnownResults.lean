@@ -4,6 +4,7 @@ public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Computability.MinimalDFA
 public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Computability.OmegaAutomata.Defs
+public import KnownResults.Computability.OmegaAutomata.ParityHierarchy
 public import KnownResults.Computability.OmegaAutomata.UltimatelyPeriodic
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
