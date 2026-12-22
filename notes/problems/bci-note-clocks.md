@@ -276,7 +276,7 @@ hand: an affine map must fix `H` and the two notes outside it.
 
 Both checked numerically for `p` up to 13 (169 and 117 notes) before the general proof.
 
-## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`, `BCITwoQP.lean`)
+## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`, `BCITwoQP.lean`, `BCITwoM.lean`)
 
 | Statement | Lean | State |
 |---|---|---|
@@ -311,6 +311,7 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | **Every `4 p` is BCI** (`p ≥ 5` prime; 12 by computation) | `isBCI_fourP` (`BCIFourPTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
 | `2 q p` (42, 66, 78, …), pieces: `ZMod 6` DCI by computation; a chord periodic outside a subgroup (kind W) or built on a smaller chord along a coprime factor (kind T) has a non-affine web symmetry; kind W puts the split cosets in the subgroup. Plan and tests: `notes/problems/bci-2qp-draft.md` | `z6_dci`, `dci_six`, `exists_nonaffine_of_isWreath`, `mem_of_isSplit`, `keepsWeb_prodMap_of_isTensor`, `not_affine_of_crt` (`BCITwoQP`) | proved |
 | Two-sided conjugacy of the copies of `ZMod n` in the group of a web (two-sided form of Muzychuk's Theorem 3.2), for squarefree `n` | `WebConjugacy`, `squarefreeWebConjugacyConjecture` (`BCITwoQP`) | stated; open |
+| `2 m`, `m` odd: the multiplier that removes a twist keeps the web, given `λ` a multiplier of both halves and a target for each block; `r α ∈ P` gives `α ∈ P` for `r` prime to `m` (draft, case (ii b)) | `keepsWeb_twistMul`, `exists_target`, `mem_of_nsmul_mem` (`BCITwoM`) | proved |
 | The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for products of three or more primes (30, 42, 60, 66, 70, …) |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
