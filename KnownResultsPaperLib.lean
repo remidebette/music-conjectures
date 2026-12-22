@@ -2,6 +2,7 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 public import KnownResultsPaperLib.Combinatorics.Additive.SandsTwoPrimes
