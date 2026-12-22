@@ -2,6 +2,7 @@ module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Computability.MinimalDFA
+public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
