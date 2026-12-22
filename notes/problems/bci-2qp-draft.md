@@ -532,8 +532,9 @@ What this leaves:
    - `d t_1⁻¹` translates the odd notes alone by `λ - 1`, so `G` holds the translations of the odd
      notes alone by `H = (λ - 1) ZMod m`. Such a map fixes the even part `z - A_δ` of each block
      `(δ, z)` and moves its odd part `z - A_(δ+1)` by `s ∈ H`; the image is a block of the same
-     parity (a block of the other parity would make `A_0`, `A_1` translates with the same nonzero
-     periods, and `A` periodic), which forces `s ∈ P`. So `H ≤ P`, and `λ ≡ 1` modulo `P`.
+     parity (a block of the other parity makes `A_0`, `A_1` translates: with a nonzero common
+     period `A` would be periodic, and without one (ii a) gives `Q = 1`, so `λ = 1`), which forces
+     `s ∈ P`. So `H ≤ P`, and `λ ≡ 1` modulo `P`.
    - `λ` is a multiplier of both halves: `c` sends the even part of a block, `z - A_δ`, to the odd
      part `λ (z - A_δ) + a` of a block, a translate of `A_0` or `A_1`; it is one of `A_δ`, since
      `P_0 ≠ P_1` (a prime of `H` lies in exactly one of them, else `A` has a period). Write
