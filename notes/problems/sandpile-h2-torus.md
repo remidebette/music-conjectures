@@ -176,7 +176,8 @@ condition becomes
 that is `j₁ + j₂ ∈ (3, z)`. Any splitting `x₂² = j₁y₁' + j₂y₂' + 3β` may be used: the criterion
 is an equivalence for each.
 
-*Reading it on the branches.* Modulo 3, `z ≡ v − u` (as `uv = 0`), so `𝔹/(3, z) = F₃[u]/(u²)`,
+*Reading it on the branches.* Modulo 3, `z = (v − u)/(1 − u)`, a unit times `v − u` (as `uv = 0`),
+so `𝔹/(3, z) = F₃[u]/(u²)`,
 and an element of `𝔹/3`, a pair of series `P(u)`, `R(v)` with `P(0) = R(0)`, lies in `(z)` if and
 only if `P(0) = 0` and `P'(0) + R'(0) = 0`. On the branch `v = 0`, modulo 3,
 `j₁y₁' + j₂y₂' = x₂²`. Here `y_k = g^f − 1` with `f` of 3-adic valuation `t = ⌊(a+1)/2⌋ ≥ 1`, so
