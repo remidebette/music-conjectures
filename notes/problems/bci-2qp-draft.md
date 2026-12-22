@@ -434,6 +434,34 @@ What this leaves:
    questions. Their Remark (p. 10) shows the need for solvability with the incidence graph of a
    projective plane, which is the web of a difference set (on 7 notes, the set `R` of our Fano
    chords).
+   *What the circulant-object theory gives, and why it is not enough by itself.* M. Muzychuk and
+   I. Ponomarenko, "Testing isomorphism of circulant objects in polynomial time", arXiv:1812.06246
+   (J. Combin. Theory Ser. A 169 (2020) 105128), Theorem 2.1 (p. 4, collecting Theorems 1.8 and
+   4.9 of Muzychuk, Discrete Math. 197/198 (1999) 589–606, without proof): for a cyclic group of
+   order `n = p_1 ⋯ p_d` (`p_1 ≥ … ≥ p_d`), every group minimal for their order `≼` (p. 3) among
+   the overgroups of the translations is solvable, and the cosets of the subgroups of orders
+   `p_1 ⋯ p_i` are block systems of it. Corollary 2.4 (p. 5) puts every such minimal group inside
+   an iterated wreath product `Wr(C)` of the groups `AGL(1, p_i)`, where all regular cyclic
+   subgroups are conjugate (Lemma 2.3, p. 5). None of this needs `n` squarefree. For a chord
+   without a period the web group `G` is faithful on the notes (two blocks with the same notes
+   differ by a period), so it is the group of a circulant object (the family of blocks) on `n`
+   notes, and the proof of their Theorem 1.1 (p. 6) applies inside `G`: every regular cyclic `C`
+   has a `G`-conjugate inside a minimal `L ≤ G`, with `T ≤ L ≤ Wr(T)` and `L` solvable. For
+   `n = 2 m` the last block system is the cosets of the subgroup of order `m`, the parity classes:
+   so `L` keeps even and odd notes as blocks, and `T_m` and the odd part of the conjugate of `C`
+   have the same orbits on the notes.
+
+   This cannot prove too much: it holds for every circulant object, and gives an isomorphism
+   inside `Wr(T)`, which is larger than the affine maps (for 8, 16, 18 the failing chords of the
+   table above are circulant objects as well). What is left is where the web enters: inside
+   `L`, conjugate the odd part of `C` to `T_m`. Seen from `T_m`, the web is four webs over
+   `ZMod m` around a 4-cycle of orbits, `N_0 – B_0 – N_1 – B_1 – N_0`, carrying `A_0`, `A_1`,
+   `A_0`, `A_1` (`N_ε`, `B_δ` the notes and blocks of parity `ε`, `δ`). On each edge of the cycle
+   the two odd parts are conjugate by the odd squarefree result (Kovács and Somlai); the question
+   is whether the four conjugating maps can be chosen to agree at the four vertices, a holonomy
+   around the cycle. Lemma 2 is the case where the odd parts already coincide, and there the
+   holonomy is killed by halving (`β = (a - b)/2`), which uses `m` odd.
+
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).
 3. `n = 4 m`: Lemma 2 uses that the 2-part of `ZMod n` has order 2; for `4 m` the 2-part is
