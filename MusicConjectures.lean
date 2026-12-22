@@ -103,6 +103,7 @@ public import MusicConjectures.Chords.OrbitCover
 public import MusicConjectures.Chords.NerveInvariants
 public import MusicConjectures.Chords.TetradTwelve
 public import MusicConjectures.Harmony.ModeMorphism
+public import MusicConjectures.Grammar.FunctionCounts
 public import MusicConjectures.Grammar.FunctionalExpansion
 public import MusicConjectures.Harmony.ChordVocabulary
 public import MusicConjectures.Chords.OrbitCoverLibrary
