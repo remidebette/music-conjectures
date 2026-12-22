@@ -24,6 +24,7 @@ public import MusicConjectures.Chords.SandpileCirculant
 public import MusicConjectures.Chords.SandpileBranchOrder
 public import MusicConjectures.Chords.SandpileCurveChain
 public import MusicConjectures.Chords.SandpileCurveCounts
+public import MusicConjectures.Chords.SandpileCurveFree
 public import MusicConjectures.Chords.SandpileCurveLevels
 public import MusicConjectures.Chords.SandpileCurveModules
 public import MusicConjectures.Chords.SandpileCurvePowers
