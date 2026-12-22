@@ -21,9 +21,8 @@ pulse cycles:
   prime factors, and `TilingCanons.isSpectral_of_isTiling_of_card_primeFactors_le_two` applies.
 * `tileToSpectral_of_squarefree_or`: the two together, as a property of the pulse cycle.
 
-The smallest length covered by neither is 60 = 2²·3·5. It is not open: R. D. Malikiosis, Forum
-Math. Sigma 10 (2022) e23, is reported to prove tile ⇒ spectral for `n = p₁^a p₂ ⋯ p_k`, which
-includes 60; it is only not proved here. The pulse cycle of 72 of the Vuza canons has two prime
+The smallest length covered by neither is 60 = 2²·3·5. It is not open: Malikiosis (below),
+Thm 1.5 p. 3, covers `n = p₁^a p₂ ⋯ p_k`, which includes 60; it is only not proved here. The pulse cycle of 72 of the Vuza canons has two prime
 factors, so its tiles are all spectral.
 
 Only tile ⇒ spectral is proved here. The converse on square-free `n` is claimed by Tan and Zhang
@@ -36,8 +35,10 @@ in the preprint https://arxiv.org/abs/2610.02218v1, Thm 1.1 p. 3.
   (T2) when its size has at most two prime factors); I. Łaba, *The spectral set conjecture and
   multiplicative properties of roots of polynomials*, J. London Math. Soc. 65 (2002) 661–671,
   https://doi.org/10.1112/S0024610702003149, Thm 1.5(i) p. 3 of https://arxiv.org/abs/math/0010169
-  ((T1) and (T2) give a spectrum). Both are stated for sets of integers; the forms on `ℤ/n`, where
-  (T1) and (T2) speak of the prime powers dividing `n`, are PaperLib's
+  ((T1) and (T2) give a spectrum), the origin. The step "(T1) and (T2) give a spectrum" stated in
+  `ℤ/n` itself: R. D. Malikiosis, *On the structure of spectral and tiling subsets of cyclic
+  groups*, Forum Math. Sigma 10 (2022) e23, https://doi.org/10.1017/fms.2022.14, Thm 3.5(II)
+  p. 7. The Lean forms on `ℤ/n` are PaperLib's
   (`ZMod.IsTiling.satisfiesT2_of_card_primeFactors_le_two`,
   `ZMod.IsTiling.isSpectral_of_satisfiesT2`), used through `TilingCanons`.
 * Square-free: R. Shi, *Fuglede's conjecture holds on cyclic groups `ℤ_{pqr}`*, Discrete
