@@ -391,6 +391,8 @@ keeps `A_1` under adding. Let `β = (a - b) / 2` (`m` is odd), and `g` add `0` t
 The four shifts between note and block orbits are `β`, `β + b - a = -(a - b)/2` (both keep
 `A_0`) and `β + b = (a + b)/2`, `β - a = -(a + b)/2` (both keep `A_1`), so `g ∈ G`; `g τ g⁻¹ = c`
 and `g` commutes with `T_m`, so `g` conjugates the adding maps to `C`.
+In Lean (`Chords/BCITwoM.lean`): the periods from `c` (`periods_of_keepsWeb_classSwap`), `g`
+keeps the web (`keepsWeb_lemma2`) and conjugates adding `m` to `c` (`classShift_conj_add`).
 
 So for `n = 2 m` the two-sided statement reduces to: *the odd parts `C^2` and `T_m` are conjugate
 in `G`.* These are cyclic of order `m`, each with two orbits of notes and two of blocks; the web
@@ -408,6 +410,8 @@ What this leaves:
    and `C'^2` are then Hall `π(m)`-subgroups of `H`, conjugate in `H` by P. Hall's theorem (as
    Kovács and Somlai use it, Lemma 4.4, p. 11, citing Gorenstein, *Finite groups*, Theorem 6.1.4);
    conjugating `C'` so that its odd part is `T_m`, Lemma 2 applies.
+   In Lean, the group step: `exists_conj_eq_of_coprime` (`Chords/BCITwoM.lean`), from PaperLib's
+   Hall conjugacy theorem.
 
    For `H = ⟨T, C⟩` itself this often fails (`scripts/bci_2m_hall_probe.js`, the 400 chords on 30
    of the table above whose group has at most 20 000 elements, up to 20 subgroups `C` each): `H`

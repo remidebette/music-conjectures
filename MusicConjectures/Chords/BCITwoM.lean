@@ -4,6 +4,7 @@ public import MusicConjectures.Chords.BCITwoQP
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.NormNum
+public import PaperLib.GroupTheory.Finite.Hall.Solvable
 
 /-!
 # BCI for `2 m` notes: the multiplier that removes a twist
@@ -21,9 +22,12 @@ It also proves the web part of the draft's Lemma 2 (the odd part decides): an el
 swapping the two classes by `a` on the notes and `b` on the blocks gives the periods `b - a` of
 `A_0` and `a + b` of `A_1` (`periods_of_keepsWeb_classSwap`); then the class shifts by `0`, `a`
 on the notes and `β`, `β + b` on the blocks, `β` half of `a - b`, keep the web
-(`keepsWeb_lemma2`) and conjugate adding `m` to that swap (`classShift_conj_add`). Lemma 3 (the
-Hall step) is not here: it rests on P. Hall's theorem on the conjugacy of Hall subgroups of a
-solvable group, which Mathlib does not have.
+(`keepsWeb_lemma2`) and conjugate adding `m` to that swap (`classShift_conj_add`). For Lemma 3 (the
+Hall step) it proves the group step (`exists_conj_eq_of_coprime`): in a finite solvable group, two
+subgroups of order `m` with `m` prime to their index are conjugate. This is P. Hall's conjugacy
+theorem (Gorenstein, *Finite groups*, Theorem 6.1.4), taken from PaperLib
+(`Subgroup.IsHallPiSubgroup.exists_conj_eq`, `PaperLib/GroupTheory/Finite/Hall/Solvable.lean`,
+formal-papers commit `c7d2cca`), which is AI-written and agent-reviewed.
 
 The notes and blocks are `ZMod 2 × D` (by the Chinese remainder theorem, `ZMod (2 m)` for `m`
 odd, with `D = ZMod m`); the half `A_ε` of a chord `A` is `{x | (ε, x) ∈ A}`.
@@ -195,5 +199,23 @@ theorem classShift_conj_add (a : D) (y : ZMod 2 × D) :
   · simp [classShift, classSwap]
   · have : (1 : ZMod 2) + 1 = 0 := by decide
     simp [classShift, classSwap, this]
+
+/-! ### Lemma 3: the group step -/
+
+open Pointwise in
+/-- **Lemma 3, the group step** (P. Hall's conjugacy theorem, from PaperLib): in a finite solvable
+group `X`, two subgroups of order `m`, with `m` prime to their index, are conjugate. In the draft,
+`X = ⟨T, C'⟩` and the subgroups are the odd parts `T_m` and `C'^2`. -/
+theorem exists_conj_eq_of_coprime {X : Type*} [Group X] [Finite X] [Group.IsSolvable X]
+    {m : ℕ} {D₁ D₂ : Subgroup X} (h₁ : Nat.card D₁ = m) (h₂ : Nat.card D₂ = m)
+    (hc₁ : m.Coprime D₁.index) (hc₂ : m.Coprime D₂.index) :
+    ∃ g : X, MulAut.conj g • D₁ = D₂ := by
+  have hall : ∀ D : Subgroup X, Nat.card D = m → m.Coprime D.index →
+      D.IsHallPiSubgroup {p | p ∣ m} := by
+    intro D hD hc
+    refine ⟨isPiGroup_iff_prime_dvd_card.mpr fun p _ hp => hD ▸ hp,
+      D.index_ne_zero_of_finite, fun p hp hpm hpi => ?_⟩
+    exact hp.not_dvd_one (by rw [← hc.gcd_eq_one]; exact Nat.dvd_gcd hpm hpi)
+  exact (hall D₁ h₁ hc₁).exists_conj_eq (hall D₂ h₂ hc₂)
 
 end OrbitCover.TwoQP
