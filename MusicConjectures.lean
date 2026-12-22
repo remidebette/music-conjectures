@@ -53,6 +53,7 @@ public import MusicConjectures.Chords.SandpileUlm
 public import MusicConjectures.Chords.SandpileTorusColon
 public import MusicConjectures.Chords.SandpileTorusParts
 public import MusicConjectures.Chords.SandpileTorusSteps
+public import MusicConjectures.Chords.SandpileTorusTriads
 public import MusicConjectures.Regions.SevenNotes
 public import MusicConjectures.Regions.StepsOneTwo
 public import MusicConjectures.Regions.StepsOneTwoGrid
