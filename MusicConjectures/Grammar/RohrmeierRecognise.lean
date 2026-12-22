@@ -6,11 +6,11 @@ public import MusicConjectures.Grammar.GrammarCNF
 /-!
 # Deciding Rohrmeier's languages
 
-The complete recogniser of `GrammarCNF.lean` (cslib-frontier's Chomsky normal form and CYK) applied to
+The complete recogniser of `GrammarCNF.lean` (Chomsky normal form and the CYK table) applied to
 Rohrmeier's 2020 grammar of jazz harmony and to his 2011 grammar, on any finite note clock: it says
 of any chord sequence whether the grammar derives it in a key, and is proved right both ways
-(`recognise2020_iff`, `recognise2011_iff`). `syms2020` and `syms2011` list all their symbols
-(`mem_syms2020`, `mem_syms2011`), for the parsers that need such a list.
+(`recognise2020_iff`, `recognise2011_iff`). Both grammars have no empty right side, and
+`syms2020`, `syms2011` list all their symbols.
 
 `scripts/RohrmeierParseDemo.lean` runs it on the chords of his figures, all accepted, and on
 sequences that are not in the language.
@@ -56,18 +56,29 @@ theorem mem_syms2011 (X : Rohrmeier2011.Sym n) : X ∈ syms2011 n := by
 
 variable (g : ZMod n)
 
+omit [NeZero n] in
+theorem nil_notMem_rhs2020 (X : RohrmeierGrammar.Sym n) : [] ∉ RohrmeierGrammar.rhs g X := by
+  simp [RohrmeierGrammar.rhs]
+
+omit [NeZero n] in
+theorem nil_notMem_rhs2011 (X : Rohrmeier2011.Sym n) : [] ∉ Rohrmeier2011.rhs g X := by
+  cases X with
+  | fn f k => cases f <;> simp [Rohrmeier2011.rhs]
+  | region R k => cases R <;> simp [Rohrmeier2011.rhs]
+  | _ => simp [Rohrmeier2011.rhs]
+
 /-- **Rohrmeier's 2020 language is decided**: the recogniser accepts a chord sequence exactly when
 his grammar derives it in the key `k`. -/
 theorem recognise2020_iff (k : RohrmeierGrammar.Key n) (w : List (Chord n)) :
-    recognise (RohrmeierGrammar.rhs g) (.deg 0 k) w = true ↔
+    recognise (RohrmeierGrammar.rhs g) (syms2020 n) (.deg 0 k) w = true ↔
       w ∈ (RohrmeierGrammar.grammar g k).language :=
-  recognise_iff _ _ w
+  recognise_iff mem_syms2020 (nil_notMem_rhs2020 g) _ w
 
 /-- **Rohrmeier's 2011 language is decided**: the recogniser accepts a chord sequence exactly when
 his 2011 grammar derives it as a piece in the key `k`. -/
 theorem recognise2011_iff (k : RohrmeierGrammar.Key n) (w : List (Chord n)) :
-    recognise (Rohrmeier2011.rhs g) (.piece k) w = true ↔
+    recognise (Rohrmeier2011.rhs g) (syms2011 n) (.piece k) w = true ↔
       w ∈ (Rohrmeier2011.grammar g k).language :=
-  recognise_iff _ _ w
+  recognise_iff mem_syms2011 (nil_notMem_rhs2011 g) _ w
 
 end RohrmeierParse

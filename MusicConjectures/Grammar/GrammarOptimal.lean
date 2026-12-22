@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Grammar.GrammarViterbi
+public import MusicConjectures.Grammar.GrammarCNF
 
 /-!
 # The cheapest tree, certified
@@ -25,23 +26,6 @@ the table's entry for the start symbol over the whole word. Then the tree is **t
 namespace GrammarTree
 
 variable {T S : Type} [DecidableEq T] [DecidableEq S]
-
-/-- The words of a span: the `l` symbols of `w` from position `i`. -/
-abbrev sub (w : List T) (i l : ℕ) : List T := (w.drop i).take l
-
-omit [DecidableEq T] in
-theorem length_sub {w : List T} {i l : ℕ} (h : i + l ≤ w.length) : (sub w i l).length = l := by
-  simp [sub]; omega
-
-omit [DecidableEq T] in
-theorem sub_one {w : List T} {i : ℕ} (h : i < w.length) : sub w i 1 = [w[i]] := by
-  simp only [sub]; rw [List.drop_eq_getElem_cons h, List.take_succ_cons, List.take_zero]
-
-omit [DecidableEq T] in
-theorem sub_split {w : List T} {i k l : ℕ} (hk : k ≤ l) :
-    sub w i l = sub w i k ++ sub w (i + k) (l - k) := by
-  simp only [sub]
-  conv_lhs => rw [show l = k + (l - k) by omega, List.take_add, List.drop_drop]
 
 /-- A bound table: for a symbol and a span, a cost or `⊤`. -/
 abbrev Bound (S : Type) := S → ℕ → ℕ → ℕ∞
