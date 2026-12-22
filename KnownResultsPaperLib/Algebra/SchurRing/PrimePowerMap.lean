@@ -47,7 +47,7 @@ theorem coeff_simpleQuantity_pow_prime {p : ℕ} (hp : p.Prime) (D : Finset G) (
     exact sum_congr rfl fun y _ => by rw [MonoidAlgebra.single_pow, one_pow]
   have h2 := congrArg (fun a => a.coeff h) h1
   rw [← mapRingHom_simpleQuantity (Int.castRingHom (ZMod p)), ← map_pow, MonoidAlgebra.coeff_mapRingHom] at h2
-  simpa [MonoidAlgebra.coeff_sum, Finsupp.single_apply] using h2
+  simpa [MonoidAlgebra.coeff_sum, Finsupp.single_apply, eq_comm] using h2
 
 /-- **Schur's theorem on `p`-th powers**: modulo `p`, the number of elements of `D` with `p`-th
 power `g` is the same for all `g` of one basic set. -/

@@ -52,7 +52,14 @@ the two concatenate (`BasePolytope.greedy_append`). Monotonicity of `f` is not n
 
 Searched: Mathlib has matroids but no polymatroids or submodular set functions; Tau
 Ceti has submodularity on a lattice (`TauCeti.IsSubmodular`, `TauCeti/Order/Lattice/Submodular.lean`),
-used here on `Finset ι`. PaperLib v4.36.0 (not importable here) has integer polymatroids
+used here on `Finset ι`. Tau Ceti also has the base polytope over `ℝ` on a finite type with
+`f ∅ = 0` (`TauCeti.basePolytope`, `Combinatorics/Optimization/BasePolytope.lean`): its greedy
+vertices are its marginal vectors (`TauCeti.marginalVector_mem_basePolytope`, our
+`isBase_greedy`), and Weber's inclusion (`TauCeti.core_subset_convexHull_range_marginalVector`,
+`GameTheory/Cooperative/Weber.lean`) gives our main theorem over `ℝ`, through
+`TauCeti.basePolytope_eq_neg_core`. Its proof separates by a hyperplane, so it holds over `ℝ`
+only; the fair-path files need convex combinations with rational weights and the version with a
+tight set first, so they keep this file. PaperLib v4.36.0 (not importable here) has integer polymatroids
 (`PaperLib/Combinatorics/Polymatroid/`): base polymatroids `BasePolymatroid` with their bases,
 Edmonds' greedy base for a linear order (`BasePolymatroid.greedyBase`, `isBase_greedyBase`, in
 `Equiv.lean`), tightness along chains, and the rank as the largest sum over bases
@@ -335,7 +342,7 @@ private theorem exists_boundary_ray {f : Finset ι → 𝕜} {E : Finset ι} {y 
   have hzt : ∑ a ∈ A₀, z a = f A₀ - f ∅ := by
     rw [hzsum]; simp only [t, ρ]; field_simp; ring
   have hA₀ne : A₀.Nonempty := by
-    rw [nonempty_iff_ne_empty]; rintro rfl; simp at hA₀
+    rw [← ne_empty_iff_nonempty]; rintro rfl; simp at hA₀
   have hA₀ne' : A₀ ≠ E := by
     rintro rfl; have := hA₀.2; rw [hy.2, hvB.2] at this; exact lt_irrefl _ this
   have hyeq : y = v + t⁻¹ • (z - v) := by

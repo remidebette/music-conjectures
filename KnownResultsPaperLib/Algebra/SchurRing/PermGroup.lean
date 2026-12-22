@@ -108,7 +108,7 @@ theorem mem_span_stabOrbit {P : Subgroup (Equiv.Perm G)} {α : MonoidAlgebra F G
     exact hα g _ hne.choose_spec
   have hsum : α = ∑ D ∈ univ.image (stabOrbitFinset P), c D • simpleQuantity F D := by
     ext x
-    rw [MonoidAlgebra.coeff_sum, Finset.sum_apply',
+    rw [MonoidAlgebra.coeff_sum, _root_.sum_apply,
       sum_eq_single (stabOrbitFinset P x) (fun D hD hne => ?_)
         fun h => absurd (mem_image_of_mem _ (mem_univ x)) h]
     · simp [coeff_simpleQuantity, hself x, hc x]

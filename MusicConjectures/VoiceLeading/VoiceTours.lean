@@ -12,7 +12,6 @@ public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.Ring.Basic
 public import Mathlib.Tactic.Ring.RingNF
-public import PaperLib.Combinatorics.SimpleGraph.HypercubeGray
 
 /-!
 # Voice-leading tours: every chord once, one voice a half step at a time
@@ -163,11 +162,41 @@ theorem hasClosedTour_iff_isHamiltonian {n k : ℕ} [NeZero n]
     (h : Fintype.card (Chord n k) ≠ 1) : HasClosedTour n k ↔ (voiceGraph n k).IsHamiltonian :=
   ⟨fun hc _ => hc, fun hG => hG h⟩
 
+/-- A list of all the vertices, each once, consecutive ones adjacent, is a Hamiltonian walk
+(Mathlib's `SimpleGraph.Walk.ofSupport`). -/
+theorem _root_.SimpleGraph.Walk.isHamiltonian_ofSupport {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+    {l : List V} (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj) (hmem : ∀ v, v ∈ l) :
+    (SimpleGraph.Walk.ofSupport l hne hch).IsHamiltonian := by
+  rw [SimpleGraph.Walk.isHamiltonian_iff_isPath_and_forall_mem_support, SimpleGraph.Walk.isPath_def,
+    SimpleGraph.Walk.support_ofSupport]
+  exact ⟨hnd, hmem⟩
+
+/-- Such a list, at least 3 long and with its last vertex adjacent to its first, makes the graph
+Hamiltonian. -/
+theorem _root_.SimpleGraph.isHamiltonian_of_cyclic_chain {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} {l : List V} (hne : l ≠ []) (hnd : l.Nodup) (hch : l.IsChain G.Adj)
+    (hmem : ∀ v, v ∈ l) (h3 : 3 ≤ l.length) (hla : G.Adj (l.getLast hne) (l.head hne)) :
+    G.IsHamiltonian := by
+  let p := SimpleGraph.Walk.ofSupport l hne hch
+  let c : G.Walk (l.getLast hne) (l.getLast hne) := SimpleGraph.Walk.cons hla p
+  have htail : c.tail = p.copy (by simp [c]) rfl := by simp [c]
+  have hc : c.IsHamiltonianCycle := by
+    refine ⟨SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length.mpr ⟨?_, ?_⟩, ?_⟩
+    · rw [htail, SimpleGraph.Walk.isPath_copy, SimpleGraph.Walk.isPath_def, SimpleGraph.Walk.support_ofSupport]
+      exact hnd
+    · have := congrArg List.length (SimpleGraph.Walk.support_ofSupport hne hch)
+      simp only [SimpleGraph.Walk.length_support] at this
+      show 3 ≤ (SimpleGraph.Walk.ofSupport l hne hch).length + 1
+      omega
+    · rw [htail, SimpleGraph.Walk.isHamiltonian_copy]
+      exact SimpleGraph.Walk.isHamiltonian_ofSupport hne hnd hch hmem
+  exact hc.isHamiltonian
+
 /-- **A closed tour from a printed list**: a list of the chords, each once, as many as there are
 chords (at least 3), consecutive ones joined by a move and the last joined to the first. The list
-becomes a cycle through PaperLib's `PaperLib.SimpleGraph.isHamiltonian_of_cyclic_chain` (module
-`PaperLib.Combinatorics.SimpleGraph.HypercubeGray`, google-deepmind/formal-papers v4.36.0;
-AI-written, reviewed only by agents). Every hypothesis can
+becomes a cycle through `SimpleGraph.isHamiltonian_of_cyclic_chain`, on Mathlib's
+`SimpleGraph.Walk.ofSupport` (a lemma of PaperLib v4.36.0, `HypercubeGray.lean`, AI-written and
+agent-reviewed, rewritten here since PaperLib dropped it). Every hypothesis can
 be checked by `decide` on a concrete list. -/
 theorem hasClosedTour_of_list {n k : ℕ} [NeZero n] (l : List (Chord n k)) (hne : l ≠ [])
     (hnd : l.Nodup) (hlen : l.length = Fintype.card (Chord n k)) (h3 : 3 ≤ l.length)
@@ -180,7 +209,7 @@ theorem hasClosedTour_of_list {n k : ℕ} [NeZero n] (l : List (Chord n k)) (hne
     rw [← List.mem_toFinset, this]
     exact Finset.mem_univ v
   exact (hasClosedTour_iff_isHamiltonian (by omega)).2
-    (PaperLib.SimpleGraph.isHamiltonian_of_cyclic_chain hne hnd hch hmem h3 hla)
+    (SimpleGraph.isHamiltonian_of_cyclic_chain hne hnd hch hmem h3 hla)
 
 
 /-! ### The parity of a chord -/

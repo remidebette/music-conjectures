@@ -44,6 +44,7 @@ public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
 public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.NoteGraphs
+public import MusicConjectures.Paths.NoteDistances
 public import MusicConjectures.Paths.BackbiteNotes
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
@@ -51,6 +52,7 @@ public import MusicConjectures.Paths.BackbiteKeys
 public import MusicConjectures.Paths.HamCycles
 public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
+public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords

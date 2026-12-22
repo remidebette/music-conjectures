@@ -2,6 +2,7 @@ module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Computability.MinimalDFA
+public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
@@ -21,6 +22,7 @@ public import KnownResults.Quiver.TreeOfReps
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
 public import KnownResults.Combinatorics.MaximallyEven.Characterisation
 public import KnownResults.Combinatorics.MaximallyEven.Fourier
+public import KnownResults.Combinatorics.MaximallyEven.TwoGap
 public import KnownResults.Combinatorics.MaximallyEven.Uniqueness
 public import KnownResults.Combinatorics.MaximallyEven.Myhill
 public import KnownResults.Combinatorics.MaximallyEven.Generated
@@ -53,6 +55,12 @@ public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
 public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
+public import KnownResults.Probability.SignalDetection.LikelihoodRatio
+public import KnownResults.Probability.SignalDetection.MatchedFilterTest
+public import KnownResults.Probability.SignalDetection.MatchedFilterDeflection
+public import KnownResults.Probability.SignalDetection.GaussianROC
+public import KnownResults.Probability.SignalDetection.PhaseMaximum
+public import KnownResults.Probability.SignalDetection.PhaseAverage
 
 /-!
 # KnownResults

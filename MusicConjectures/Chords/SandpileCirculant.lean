@@ -54,7 +54,7 @@ theorem coeff_toPoly (v : ZMod n → ℤ) (k : ℕ) :
     · rw [ZMod.val_cast_of_lt hk, coeff_monomial_same]
     · rw [coeff_monomial, Finsupp.single_apply, ite_eq_right_iff.mpr]
       intro h
-      exact absurd (by rw [← h, ZMod.natCast_zmod_val]) hb
+      exact absurd (by rw [h, ZMod.natCast_zmod_val]) hb
   · refine Finset.sum_eq_zero fun b _ => ?_
     rw [coeff_monomial, Finsupp.single_apply, ite_eq_right_iff.mpr]
     intro h

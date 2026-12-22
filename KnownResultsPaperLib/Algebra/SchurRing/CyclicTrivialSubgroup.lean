@@ -30,6 +30,8 @@ The automorphisms used (`IsCyclic.exists_mulAut_fix`, `IsCyclic.exists_mulAut_po
 
 @[expose] public section
 
+open scoped Pointwise
+
 open Finset
 
 namespace Algebra.SchurRing
@@ -154,14 +156,19 @@ theorem IsTrivialOn.mul_mem_basicSet {A : SchurRing F G} {H K : Subgroup G}
     obtain ⟨u, hu, z, hz, hzu⟩ : ∃ u ∈ A.basicSet w, ∃ z : G, z ^ p = 1 ∧
         z * u ∉ A.basicSet w := by
       by_contra! h0
-      have h1 : z₀ ∈ finsetLeftStabilizer (A.basicSet w) ⊓ H :=
-        ⟨fun u hu => h0 u hu z₀ hz₀p, hpmem z₀ hz₀p⟩
-      have h2 := (hH.inf_eq_bot_or_le (A.isASubgroup_finsetLeftStabilizer (A.basicSet_nonempty w)
+      classical
+      have h1 : z₀ ∈ MulAction.stabilizer G (A.basicSet w) ⊓ H :=
+        ⟨MulAction.mem_stabilizer_finset_iff_smul_finset_subset.mpr fun y hy => by
+          obtain ⟨u, hu, rfl⟩ := Finset.mem_smul_finset.mp hy
+          exact h0 u hu z₀ hz₀p, hpmem z₀ hz₀p⟩
+      have h2 := (hH.inf_eq_bot_or_le (A.isASubgroup_stabilizer_finset (A.basicSet_nonempty w)
         (A.isASet_basicSet w))).resolve_left fun h3 => hz₀1 (by
           rwa [h3, Subgroup.mem_bot] at h1)
       have hw0 := hw
       obtain ⟨c, hc, d, hd, -, hcd⟩ := hw0
-      have h3 := h2 (H.inv_mem hd) w (A.mem_basicSet_self w)
+      have h3 : d⁻¹ * w ∈ A.basicSet w := by
+        have := Finset.smul_mem_smul_finset (a := d⁻¹) (A.mem_basicSet_self w)
+        rwa [MulAction.mem_stabilizer_iff.mp (h2 (H.inv_mem hd))] at this
       rw [show d⁻¹ * w = c by rw [← hcd, mul_comm c d, inv_mul_cancel_left]] at h3
       exact hCK c (hC w hw h3) (hkK c hc)
     obtain ⟨c, hc, d, hd, -, rfl⟩ := hC w hw hu

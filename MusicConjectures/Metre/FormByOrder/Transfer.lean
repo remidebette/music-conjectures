@@ -356,8 +356,7 @@ theorem Faithful.triads_via (hf : Faithful φ g) (k : Key a) :
     Key.triads g (Key.via φ k) = (Key.triads 1 k).map (Chord.via φ) := by
   unfold Key.triads
   rw [List.map_filterMap]
-  apply List.filterMap_congr
-  intro i _
+  refine List.filterMap_congr rfl fun i _ => ?_
   cases h : triadFamily k.mode i <;> simp [h, Key.via, Chord.via, map_add, hf.map_iv]
 
 theorem near_triads {k : Key a} (hk : Near 6 k.tonic) : ∀ c ∈ Key.triads 1 k, NearC c := by
@@ -487,8 +486,7 @@ theorem Faithful.restsOn_via (hf : Faithful φ g) (l : List (Chord a)) (hl : ∀
   have d : (⟨0, .maj⟩ : Chord n) = Chord.via φ ⟨0, .maj⟩ := by simp [Chord.via]
   simp only [List.length_map, d, list_getD_map]
   rw [List.map_filterMap]
-  apply List.filterMap_congr
-  intro i _
+  refine List.filterMap_congr rfl fun i _ => ?_
   have e := fun i j => hf.strong_via (near_getD hl i) (near_getD hl j)
   simp only [Chord.via] at e ⊢
   simp only [e]

@@ -5,6 +5,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.List.Range
 public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Enns's theorems: the half that says no, and one or two voices
@@ -313,9 +315,8 @@ theorem HasClosedTour.conditions {n k : ℕ} (h : HasClosedTour n k) (h1 : 1 ≤
 /-! ### Tours from printed lists -/
 
 /-- **A tour from a list**: a list of the chords, each once, as many as there are chords,
-consecutive ones joined by a move (PaperLib's `exists_walk_isHamiltonian_of_chain`, module
-`PaperLib.Combinatorics.SimpleGraph.HypercubeGray`, google-deepmind/formal-papers v4.36.0;
-AI-written, reviewed only by agents). -/
+consecutive ones joined by a move (`SimpleGraph.Walk.isHamiltonian_ofSupport`, on Mathlib's
+`SimpleGraph.Walk.ofSupport`). -/
 theorem hasTour_of_list {n k : ℕ} [NeZero n] (l : List (Chord n k)) (hne : l ≠ [])
     (hnd : l.Nodup) (hlen : l.length = Fintype.card (Chord n k))
     (hch : l.IsChain (voiceGraph n k).Adj) : HasTour n k := by
@@ -325,7 +326,7 @@ theorem hasTour_of_list {n k : ℕ} [NeZero n] (l : List (Chord n k)) (hne : l �
     intro v
     rw [← List.mem_toFinset, this]
     exact Finset.mem_univ v
-  exact ⟨_, _, PaperLib.SimpleGraph.exists_walk_isHamiltonian_of_chain hne hnd hch hmem⟩
+  exact ⟨_, _, _, SimpleGraph.Walk.isHamiltonian_ofSupport hne hnd hch hmem⟩
 
 /-- **One voice, a tour** on every note clock of 2 notes or more. -/
 theorem hasTour_one {n : ℕ} (hn : 2 ≤ n) : HasTour n 1 := by

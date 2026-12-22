@@ -111,7 +111,7 @@ theorem sum_lt_sum_of_threshold {B T : Finset ι} (hBT : B.card = T.card) (hne :
   have e2 := sum_inter_add_sum_sdiff T B r
   rw [inter_comm] at e2
   have hnon : (B \ T).Nonempty := by
-    rw [nonempty_iff_ne_empty]
+    rw [← ne_empty_iff_nonempty]
     intro h
     rw [sdiff_eq_empty_iff_subset] at h
     exact hne (eq_of_subset_of_card_le h hBT.ge)
