@@ -21,6 +21,14 @@ name = "PaperLib"
 git = "https://github.com/google-deepmind/formal-papers.git"
 rev = "c7d2ccac2252417a1f0333e2fd45dbbc3eb2f823"
 
+# cslib-frontier (cslib-community, Apache-2.0): cslib's staging library, at a commit of its main
+# branch on Lean 4.37.0 with the same Mathlib as PaperLib (v4.37.0). It brings cslib with it.
+# Used for its parity games on arbitrary arenas. Move it with the other pins.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "96b06e67e8a5dcd1771cd5309f6c91213673b139"
+
 [[lean_lib]]
 name = "MusicConjectures"
 
