@@ -24,7 +24,9 @@ for (const A of chords) {
   const { order, gens } = autGroup(n, A); if (order > BigInt(CAP)) { bump('skipped'); continue; }
   const G = closure(gens, CAP);
   const K = G.filter((g) => { const e = g[0] % 2; for (let x = 0; x < n; x += 2) if (g[x] % 2 !== e) return false; return true; });
-  if (F) { const faithful = K.filter((g) => { for (let x = 0; x < n; x += 2) if (g[x] !== x) return false; return true; }).length === 1; bump(faithful ? 'F: faithful on even notes' : 'F: NOT faithful'); } else bump('not F');
+  const why = F ? 'F' : !A0.length || !A1.length || A0.length === m || A1.length === m ? 'half empty or full' : periodic(A0) || periodic(A1) ? 'half periodic' : 'A_1 a translate of A_0';
+  const faithful = K.filter((g) => { for (let x = 0; x < n; x += 2) if (g[x] !== x) return false; return true; }).length === 1;
+  bump(why + (faithful ? ': faithful on even notes' : ': NOT faithful'));
   // (P)
   let bad = 0, cnt = 0;
   for (const c of G) {

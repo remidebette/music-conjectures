@@ -496,8 +496,40 @@ What this leaves:
 
    Left for `2 m`: (i) `gcd(m, φ(m)) > 1`, as 42 and 78, where step 3 needs the web, not only
    the group, since `ZMod 21` and `ZMod 39` are not CI for all relational structures; (ii) the
-   chords outside (F): `A_0` or `A_1` periodic in `ZMod m` (kind W with `L` inside the odd part)
-   or `A_1 = A_0 + s` with `s ≠ 0`.
+   chords outside (F). A chord with a period reduces to a smaller note clock (a chord with the
+   same web has the same period, the webs of the quotients correspond, and a unit of the quotient
+   lifts), so take `A` aperiodic in `ZMod n`.
+
+   *(ii a) `A_1 = A_0 + s`, `s ≠ 0`, `A_0` aperiodic: closes.* Step 2 still holds. Label a block
+   by its parts on the even and on the odd notes: block `(0, z)` has parts `z - A_0` and
+   `z - s - A_0`, block `(1, z)` has `z - s - A_0` and `z - A_0`. So the blocks are the edges
+   `a — a - s` and `a — a + s` of a bipartite graph on two copies of `ZMod m` (the labels `a`,
+   `b` of the translates of `A_0`), each label on one side has the two neighbours `a ± s`, and
+   the graph is a union of cycles of length `2 ord(s) ≥ 6` (`m` odd). An element fixing the even
+   notes fixes every `a`, so it fixes every `b` (two consecutive `a` on a cycle of length at
+   least 6 have one common neighbour), hence every block and every odd note. Checked: faithful
+   for the 4 such chords of the 30 sample.
+
+   *(ii b) A periodic half: breaks at a twist.* Step 2 fails (20 of 20 such chords on 30 are not
+   faithful on the even notes), but step 3 can be done twice. Let `Q` be the elements of `K` fixing
+   every even note. After step 3 on the even notes, the odd part `D` agrees with `T_m` there, so
+   `D ≤ M = Q T_m`; Pálfy on the odd notes inside `M` (an element of `M` acts on the even notes
+   as an element of `T_m`, which keeps the agreement) makes `D` agree with `T_m` on the odd notes
+   too, as subgroups. Since `G` is faithful on the notes, what is left is a *twist*:
+   `D = {(t_a on even notes, t_(λ a) on odd notes)}` for a unit `λ` of `ZMod m`. If `D = ⟨c^2⟩`
+   with `c` regular, `c` sends the even notes to the odd ones by `y ↦ λ y + a` and back by
+   `y ↦ λ⁻¹ y + b`, and `τ c` keeps both classes, multiplying by `λ` on one and `λ⁻¹` on the
+   other; conjugating `D` by `(τ c)^j` turns `λ` into `λ^(1 - 2 j)`, which removes the twist when
+   `λ` has odd order, not otherwise. On 30 (`scripts/bci_2m_twist.js`, chords of the sample whose
+   group has at most 5000 elements) twists with `λ ≠ 1` occur: `λ = 11` in 13 chords, `4` in 5,
+   `14` in 4, all of order 2 (`λ ≡ ±1` on each prime of 15). In the one examined,
+   `[0,2,5,10,15,25]` (`A_0 = {0,2,10}`, `A_1 = {0,5,10}`, `|G| = 3600`), `G` holds an element
+   multiplying the even notes by `λ = 11` (`y ↦ 10 - 4 y`) and fixing the odd notes, which
+   conjugates `D` to `T_m`. **Why such an element exists in general is the open step of (ii b).**
+   Since `d t⁻¹` translates only the odd notes, `G` holds the translations of the odd notes alone by
+   `(λ - 1) ZMod m` (and of the even notes alone, composing with `T`): a wreath structure on the
+   primes where `λ ≢ 1`, so the next attempt is to split `ZMod m` by the Chinese remainder theorem
+   into the primes where `λ ≡ 1` and the others, and use the independent translations there.
 
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).
