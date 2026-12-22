@@ -63,6 +63,22 @@ The bad group of order 36 is **not 2-closed**: its 2-closure is `S3 ≀ Z2`, of 
   permutation of the classes keeping the orbitals of `C̄` lifts to the notes when a `ZMod p`-valued
   cocycle on pairs of classes is a coboundary; that is the point to settle.
 
+The class group acts on twelve points: six classes of notes and six classes of blocks (the
+blocks `x - A` grouped by `x` modulo `m`), adding `1` acting on both. With the bad group of order 36
+on the notes and the same group, relabelled by a power of `x ↦ x + 1`, on the blocks (the six
+relabellings that keep the group and adding `1`), the 2-closure on the twelve points has order 72
+in every case (`node scripts/bci_2qp_twist.js`, about 2 min). So **if the class group on the
+twelve points is 2-closed, the bad group cannot occur** (for these block actions; other
+actions of the group on the blocks, not conjugate inside `Sym(6)`, are not checked yet).
+
+The remaining lemma is then a lifting statement. Write each element of `C` as a permutation `ḡ`
+of the twelve classes with offsets `a_g(i) ∈ ZMod p` (as `C` commutes with adding `m`). A
+permutation `h̄` keeping the orbitals of `C̄` lifts to an element of `C^(2) = C` when offsets
+`b(i)` exist with `b(j) - b(i)` equal to the offset difference of an element of `C` that sends
+`(i, j)` like `h̄`, on every pair of classes where the orbital of `C` is a matching (the stabilizer
+adds no offset). This is a `ZMod p` cochain problem on that graph of pairs: it is solvable when
+the given differences add up to `0` around every cycle. Not settled.
+
 This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, Theorem 3.2, p. 124)
 uses 2-closure throughout; his induction is on the order of a 2-closed group, and his composite
 step (Theorem 3.6, pp. 131–134) shows the Schur ring is a tensor product.
