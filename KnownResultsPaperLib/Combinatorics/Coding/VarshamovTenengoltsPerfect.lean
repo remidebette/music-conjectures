@@ -45,7 +45,7 @@ and Theorem 2.1 p. 6, proof pp. 6–7 (pages of the Russian original; English tr
 Math. Appl. 2(3) (1992) 241–258, https://doi.org/10.1515/dma.1992.2.3.241). The construction is
 also in N. J. A. Sloane, *On single-deletion-correcting codes*,
 https://arxiv.org/abs/math/0207197v1, Definition 2.1 p. 3 and p. 7. Single-deletion correction
-is Levenshtein's 1965 theorem (V. I. Levenshtein, Dokl. Akad. Nauk SSSR (1965),
+is Levenshtein's 1965 theorem (V. I. Levenshtein, Dokl. Akad. Nauk SSSR 163(4) (1965) 845–848,
 https://www.mathnet.ru/eng/dan31411, Theorem 1 p. 847), proved in PaperLib. The proof here is ours.
 
 Related results already in PaperLib (AI-written, agent-reviewed): the size of an insertion ball,
