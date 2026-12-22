@@ -54,7 +54,8 @@ picks out a class that this coset reaches.
 **Proof of the one-map coloured statement (sketch).** Take the *one-map* form: the coloured
 structure `X_A` on notes and blocks of `ZMod (3 p)` with two relations, the web of `A'`
 (`y ∈ z - A'`) and the class pairing (`π y = π z`), and a single pair (bijection of notes,
-bijection of blocks) from `X_A` to `X_B` where the class pairing goes to `π y = π z + c`. Let
+bijection of blocks) from `X_A` to `X_B`, where `X_B` pairs `y` with `z` when `π z - π y = c`
+(the 6p web gives exactly this pairing between notes of one parity and blocks of the other). Let
 `K ≤ G(A')` be the group of `X_A`; it contains the adding maps of `ZMod (3 p)`.
 
 1. *No skew fiber translation.* All three classes of `A'` are split (`{0, 2, 4}` is generated
@@ -69,10 +70,11 @@ bijection of blocks) from `X_A` to `X_B` where the class pairing goes to `π y =
    inverse (the obstacle of order 36 needs six classes). Every conjugating element is taken in
    `K`, so the map obtained is an affine map `y ↦ u y + b` that is still an isomorphism
    `X_A → X_B`.
-3. *Reading off the colour.* An affine map sends the note `y` and the block `z` with
-   `π y = π z` to `u y + b` and `u z + b`, whose classes differ by `0`; keeping the pairing up to
-   `c` forces `c = 0` on that side, that is the class shift `b̄` matches the shift of `F`. So
-   `u A' + b = B'` and `b ≡ c` modulo 3, as wanted.
+3. *Reading off the colour.* An affine map renames the note `y` as `u y + b` and the block
+   `z - A'` as `(u z + 2 b) - B'` (as `u (z - A') + b = (u z + 2 b) - B'`). A pair with
+   `π z - π y = d` goes to a pair with difference `ū d + b̄`, so the pairing `d = 0` of `X_A`
+   goes to `d = b̄`; keeping it as the pairing `d = c` of `X_B` is exactly `b ≡ c` modulo 3. So
+   `u A' + b = B'` and `b ≡ c`, as wanted.
 
 So the coloured theorem holds in its one-map form, by the `q p` proof run in `K`; a Lean
 version would reuse `exists_conj_fib'` and `exists_affine_of_conj` with `K` in place of the
