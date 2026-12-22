@@ -35,9 +35,9 @@ on `n` from the Markov property of the pair chain (`jointLaw_map_prefix_succ`).
 ## Source
 
 L. R. Rabiner, *A tutorial on hidden Markov models and selected applications in speech
-recognition*, Proc. IEEE 77 (1989), https://doi.org/10.1109/5.18626, eq. (27) p. 263, where
-`γ_t(i)` is the probability of being in state `i` at time `t` given the observations. The proofs
-are ours.
+recognition*, Proc. IEEE 77 (1989), https://doi.org/10.1109/5.18626, eqs. (26)–(27) p. 263, where
+`γ_t(i)` is the probability of being in state `i` at time `t` given the observations. The proofs,
+and the almost-sure statements, are ours.
 -/
 
 @[expose] public section

@@ -22,16 +22,19 @@ Several paths may tie; `viterbiPath` is one of them, and statements meant to be 
 that choice are about the set `IsMostProbablePath`. That the most probable paths are those of
 largest conditional probability given the observations is `HiddenMarkovModel/Posterior.lean`.
 
-A most probable path need not pass, at each time, through the state of largest smoothing
-probability at that time (`HiddenMarkovModel/Backward.lean`): the first maximizes over whole
-paths, the second over the state at one time with the others summed out.
+A most probable path is a different object from the sequence of states of largest smoothing
+probability at each time (`HiddenMarkovModel/Backward.lean`): the first maximizes over whole
+paths, the second over the state at one time with the others summed out. Rabiner notes that the
+second may not be a valid path at all when a transition has probability zero; that the two can
+differ in general is our remark.
 
 ## Source
 
 L. R. Rabiner, *A tutorial on hidden Markov models and selected applications in speech
 recognition*, Proc. IEEE 77 (1989), https://doi.org/10.1109/5.18626: the Viterbi algorithm,
-eqs. (30)–(35) p. 264, and the difference with the states individually most likely,
-p. 263. The proofs are ours. cslib-frontier's `Viterbi.lean` decodes a trellis of given costs;
+eqs. (30)–(35) p. 264. The states individually most likely are eq. (29) p. 263; Rabiner
+remarks (p. 264, first paragraph) that their sequence may not even be a valid path when some
+transition has probability zero. The proofs are ours. cslib-frontier's `Viterbi.lean` decodes a trellis of given costs;
 this is the max-product recursion on a probabilistic model.
 -/
 

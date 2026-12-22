@@ -32,8 +32,9 @@ The proof goes through a forward variable with a weight `g u s` at each time and
 
 L. R. Rabiner, *A tutorial on hidden Markov models and selected applications in speech
 recognition*, Proc. IEEE 77 (1989), https://doi.org/10.1109/5.18626: the backward variable,
-eqs. (23)–(25) p. 263, and the smoothing probabilities, eqs. (26)–(27) p. 263. The proofs are
-ours.
+eqs. (23)–(25) p. 263, and the probability `γ_t(i)` of the state at time `t` given the
+observations: definition (26), formula (27) and sum to one (28), p. 263. The name "smoothing"
+and the condition that the likelihood be nonzero and finite are ours. The proofs are ours.
 -/
 
 @[expose] public section
