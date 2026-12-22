@@ -23,6 +23,7 @@ public import MusicConjectures.Chords.Sandpile
 public import MusicConjectures.Chords.SandpileCirculant
 public import MusicConjectures.Chords.SandpileBranchOrder
 public import MusicConjectures.Chords.SandpileCurveLevels
+public import MusicConjectures.Chords.SandpileCurveModules
 public import MusicConjectures.Chords.SandpileCurvePowers
 public import MusicConjectures.Chords.SandpileCurveRegular
 public import MusicConjectures.Chords.SandpileCurveRing
