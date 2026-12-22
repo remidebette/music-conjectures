@@ -43,12 +43,21 @@ What this script reports:
 * `--rank-two I J`: the triads' 3-part for `Z/3^I x Z/3^J` with its two standard generators as
   offsets, by the two-by-two presentation over one cyclic group ring of the problem note
   ("Towards H₂"): much faster than the graph's own Laplacian, so it reaches `Z/81 x Z/9`.
+* `--normalised I J`: the same groups, and the notes', as cokernels on three lattices of the
+  normalisation of the notes' curve (the note, "The curve is rational"): the ring itself, the
+  notes' ring and the triads' module differ only by a condition at one point.
+* `--torus A`: the groups `Z[w]/(1 - w)^a` for `a` up to `A` (`w` a cube root of unity; the
+  square groups are the even `a`), where one step multiplies the group by 3: the types, the
+  step that `notes/problems/sandpile-h2-torus.md` proves for the triads, and the inclusion it
+  rests on.
 * `--counter`: where pattern 3 fails (cubic bipartite graphs that are not Cayley graphs, the
   bipartite double covers of random cubic graphs, five-regular Haar graphs) and where it still
   holds (cubic Haar graphs of non-cyclic groups, cubic Cayley graphs by three involutions).
 * `--abelian`: cubic Haar graphs of non-cyclic abelian 3-groups `Z/3^i x Z/3^j` (offsets `0, g,
   h` generating the group) and their two-move graphs: the 3-parts of both groups, against the
   shape that Conjecture H2 of the note predicts (computed, not proved).
+* `--connecting`: towards H2, the rank of the connecting map of the note's item 5 at every
+  `r`, from the counts of both groups, and the part of it carried by the classes `(p, 0, 0)`.
 * `--double N`: the same order relation for random `k`-regular bipartite graphs, where the
   projection is the multigraph with Laplacian `k^2 I - B^T B` (`B` the biadjacency matrix): the
   order relation holds, pattern 3 does not, and pattern 2 holds only away from the primes
@@ -66,8 +75,11 @@ Usage:
     python scripts/sandpile.py --hard 4
     python scripts/sandpile.py --symbol 200
     python scripts/sandpile.py --rank-two 2 2
+    python scripts/sandpile.py --normalised 2 2
+    python scripts/sandpile.py --torus 6
     python scripts/sandpile.py --counter
     python scripts/sandpile.py --abelian
+    python scripts/sandpile.py --connecting
 """
 
 from __future__ import annotations
@@ -76,6 +88,7 @@ import argparse
 import random
 import sys
 from collections import Counter
+from collections.abc import Callable
 from math import comb, gcd, prod
 
 Matrix = list[list[int]]
@@ -798,6 +811,257 @@ def rank_two(i: int, j: int) -> None:
           f" free rank one: {len(found) == size - 1}")
 
 
+def curve_modules(n: int, modulus: int) -> dict[str, Callable[[int, int], Matrix]]:
+    """The three lattices of the normalisation of the notes' curve
+    (`notes/problems/sandpile-tonnetz.md`, "The curve is rational"), each modulo `h^n = 1`
+    (`n` a power of 3): for each, the function `(a, c) -> ` matrix of `g^a h^c - 1`, of size
+    `2n`, modulo `modulus`.
+
+    With `z = h - 1` and `sigma = (g + h - 2) / z`, the ring `B` has basis `1, sigma` over the
+    power series in `z`, where `(2 + z) sigma^2 = (6 + z) sigma - 6`, and `g = 1 + z (sigma - 1)`.
+
+    * `B` itself (basis `1, sigma`);
+    * the notes' ring: the elements of `B` that are a 3-adic integer modulo `z` (basis `1, z sigma`);
+    * the triads' module: those that are a 3-adic multiple of `v = 6 / sigma` modulo `z`
+      (basis `z, v`)."""
+    Element = list[int]
+
+    def mul(a: Element, b: Element) -> Element:
+        out = [0] * n
+        for x, ax in enumerate(a):
+            if ax:
+                for y, by in enumerate(b):
+                    out[(x + y) % n] = (out[(x + y) % n] + ax * by) % modulus
+        return out
+
+    def add(a: Element, b: Element, scale: int = 1) -> Element:
+        return [(x + scale * y) % modulus for x, y in zip(a, b)]
+
+    def times(scale: int, a: Element) -> Element:
+        return [scale * x % modulus for x in a]
+
+    one = [1] + [0] * (n - 1)
+    zero = [0] * n
+    z = add([0, 1] + [0] * (n - 2), one, -1)
+    # 1 / (2 + z) = 1 / (1 + h): (1 + h)(1 - h + h^2 - ...) = 2 since h^n = 1 with n odd
+    half = pow(2, -1, modulus)
+    inverse = [half * (-1) ** k % modulus for k in range(n)]
+    slope = mul(add(times(6, one), z), inverse)  # (6 + z) / (2 + z)
+    z_slope, z_square = mul(z, slope), mul(mul(z, z), inverse)
+    # the matrix of t = z sigma on each basis: entry [row][column], columns the images
+    actions = {
+        "B": [[zero, times(-6, mul(z, inverse))], [z, z_slope]],
+        "notes": [[zero, times(-6, z_square)], [one, z_slope]],
+        "triads": [[z_slope, times(6, one)], [times(-1, z_square), zero]],
+    }
+
+    def product(a: list[list[Element]], b: list[list[Element]]) -> list[list[Element]]:
+        return [[add(mul(a[r][0], b[0][c]), mul(a[r][1], b[1][c])) for c in range(2)] for r in range(2)]
+
+    def operator(t: list[list[Element]]) -> Callable[[int, int], Matrix]:
+        g = [[add(add(one, z, -1), t[0][0]), t[0][1]], [t[1][0], add(add(one, z, -1), t[1][1])]]
+
+        def minus_one(a: int, c: int) -> Matrix:
+            power, base, left = [[one, zero], [zero, one]], g, a
+            while left:
+                if left & 1:
+                    power = product(power, base)
+                base, left = product(base, base), left >> 1
+            shift = [int(k == c % n) for k in range(n)]
+            power = [[mul(power[r][col], shift) for col in range(2)] for r in range(2)]
+            power[0][0], power[1][1] = add(power[0][0], one, -1), add(power[1][1], one, -1)
+            out = [[0] * (2 * n) for _ in range(2 * n)]
+            for r in range(2):
+                for col in range(2):
+                    for x in range(n):
+                        for y in range(n):
+                            out[r * n + (x + y) % n][col * n + x] = power[r][col][y]
+            return out
+
+        return minus_one
+
+    return {name: operator(t) for name, t in actions.items()}
+
+
+def three_adic_parts(matrix: Matrix, exponent: int, right: Matrix | None = None) -> tuple[int, list[int], bool]:
+    """Smith form of a square matrix over the 3-adic integers, known modulo `3^exponent`: the
+    number of zero invariants, the positive valuations of the others (largest first), and, when
+    `right` is given, whether every column of `right` lies in the column span of `matrix`."""
+    modulus = 3**exponent
+    size = len(matrix)
+    work = [row[:] + (right[r][:] if right else []) for r, row in enumerate(matrix)]
+    found: list[int] = []
+    inside = True
+    for step in range(size):
+        v, r, c = min((valuation(work[r][c], 3) if work[r][c] else exponent, r, c)
+                      for r in range(step, size) for c in range(step, size))
+        if v >= exponent - 6:
+            break
+        work[step], work[r] = work[r], work[step]
+        for row in work:
+            row[step], row[c] = row[c], row[step]
+        unit_inverse = pow(work[step][step] // 3**v, -1, modulus)
+        work[step] = [x * unit_inverse % modulus for x in work[step]]
+        for r in range(size):
+            if r != step and work[r][step]:
+                factor = work[r][step] // 3**v
+                work[r] = [(x - factor * y) % modulus for x, y in zip(work[r], work[step])]
+        if any(x and valuation(x, 3) < v for x in work[step][size:]):
+            inside = False
+        found.append(v)
+    for r in range(len(found), size):
+        if any(x and valuation(x, 3) < exponent - 8 for x in work[r][size:]):
+            inside = False
+    return size - len(found), sorted((v for v in found if v > 0), reverse=True), inside
+
+
+def normalised(i: int, j: int) -> None:
+    """`Z/3^i x Z/3^j`, standard generators: the notes' and the triads' 3-parts as the cokernels
+    of `g^(3^i) - 1` on the lattices of `curve_modules`, modulo `h^(3^j) = 1`."""
+    n = 3**j
+    exponent = i + j + 14
+    types = {name: three_adic_parts(minus_one(3**i, 0), exponent)[:2]
+             for name, minus_one in curve_modules(n, 3**exponent).items()}
+    m = i + j
+    print(f"Z/{3**i} x Z/{n}, standard generators (free rank, 3-part):")
+    for name, (free, parts) in types.items():
+        print(f"  {name:6s} {free}  {parts}")
+    tail = types["B"][1][4:]
+    print(f"  B leads with (m, m, m-1, m-1): {types['B'][1][:4] == [m, m, m - 1, m - 1]};"
+          f" triads = (m+1, m, m, m-1, m-1) + B's tail: {types['triads'][1] == [m + 1, m, m, m - 1, m - 1] + tail};"
+          f" notes = (m+1, m, m-1, m-1, m-1) + B's tail: {types['notes'][1] == [m + 1, m, m - 1, m - 1, m - 1] + tail}")
+
+
+def log3_index(cols: list[list[int]], nrows: int, mod: int) -> int:
+    """`log_3` of the index in `Z^nrows` of the lattice spanned by `cols` and `mod Z^nrows`
+    (`mod` a power of 3), by a 3-adic Smith normal form modulo `mod`."""
+    work = [[c[i] % mod for c in cols] for i in range(nrows)]
+    ncols, total, top = len(cols), 0, valuation(mod, 3)
+    for step in range(nrows):
+        best = None
+        for i in range(step, nrows):
+            row = work[i]
+            for j in range(step, ncols):
+                if row[j]:
+                    v = valuation(row[j], 3)
+                    if best is None or v < best[0]:
+                        best = (v, i, j)
+                        if v == 0: break
+            if best and best[0] == 0: break
+        if best is None:
+            total += top * (nrows - step); break
+        v, i, j = best
+        work[step], work[i] = work[i], work[step]
+        for row in work: row[step], row[j] = row[j], row[step]
+        inv = pow(work[step][step] // 3**v, -1, mod)
+        work[step] = [x * inv % mod for x in work[step]]
+        for i2 in range(step + 1, nrows):
+            f = work[i2][step]
+            if f:
+                f //= 3**v
+                work[i2] = [(a - f * b) % mod for a, b in zip(work[i2], work[step])]
+        for j2 in range(step + 1, ncols):
+            f = work[step][j2]
+            if f:
+                f //= 3**v
+                for row in work[step:]:
+                    row[j2] = (row[j2] - f * row[step]) % mod
+        total += min(v, top)
+    return total
+
+
+def connecting_one(orders: tuple[int, int], g: tuple[int, int], h: tuple[int, int], rmax: int) -> None:
+    triads, notes = abelian_graphs(orders, g, h)
+    N2, _ = triads; n = N2 // 2
+    LG = laplacian(*triads); LH = laplacian(*notes)
+    B = [[LG[a][n + b] for b in range(n)] for a in range(n)]
+    c = n - rank_mod(B, 3)
+    print(f"Z/{orders[0]} x Z/{orders[1]}, g={g}, h={h}: n={n}, c={c}")
+    for r in range(1, rmax + 1):
+        mod = 3 ** (r + 1)
+        colsG = [[LG[i][j] for i in range(N2)] for j in range(N2)] + \
+                [[3**r if i == j else 0 for i in range(N2)] for j in range(N2)]
+        colsH = [[LH[i][j] for i in range(n)] for j in range(n)] + \
+                [[3**r if i == j else 0 for i in range(n)] for j in range(n)]
+        tG = log3_index(colsG, N2, mod); tH = log3_index(colsH, n, mod)
+        up = [[(3**(r-1) if i == n + j else 0) for i in range(N2)] for j in range(n)]
+        tG2 = log3_index(colsG + up, N2, mod)
+        print(f"  r = {r}: d_r - c = {tG - tH}, rank of the classes (p, 0, 0): {tG - tG2}")
+
+
+def connecting() -> None:
+    """Towards H2 (note, 5): the rank `d_r` of the connecting map, through
+    `d_r - c = log_3 |K(G)[3^r]| - log_3 |K(H)[3^r]|`, and the rank of its classes `(p, 0, 0)`,
+    whose images are the elements `3^(r-1) up(p)` of the triads' cokernel modulo `3^r`."""
+    for orders, g, h, rmax in [((3, 3), (1, 0), (0, 1), 4), ((9, 3), (1, 0), (0, 1), 5),
+                               ((9, 3), (1, 0), (2, 1), 5), ((9, 9), (1, 0), (0, 1), 6)]:
+        connecting_one(orders, g, h, rmax)
+
+
+def torus_relations(a: int) -> tuple[tuple[int, int], int]:
+    """The group `Z[w]/(1 - w)^a` (`w` a cube root of unity) with offsets `0, 1, 1 + w`: the
+    relation `g^A h^C = 1` that goes with `h^n = 1`, as `((A, C), n)`. For even `a` it is the
+    square group with its standard generators."""
+    half = a // 2
+    return ((3**half, 0), 3**half) if a % 2 == 0 else ((3**half, 3**half), 3 ** (half + 1))
+
+
+def torus(top: int) -> None:
+    """The Tonnetz torus `Z[w]/(1 - w)^a`, `a = 1 .. top` (`notes/problems/sandpile-h2-torus.md`):
+    the 3-parts of the three lattices, against the step the note proves (every part one more,
+    and `2 (d' - d)` new parts equal to 1), and whether three times the relations of size `a`
+    lie in those of size `a + 1` (which is what gives that step)."""
+    def reach(a: int) -> int:
+        return 3 ** (a // 2) * (1 if a % 2 == 0 else 2)
+
+    exponent = top + 16
+    modulus = 3**exponent
+    previous: dict[str, list[int]] = {}
+    for a in range(1, top + 1):
+        (first, second), n = torus_relations(a)
+        modules = curve_modules(n, modulus)
+        print(f"a = {a}: Z[w]/(1 - w)^{a}, {3**a} notes")
+        for name, minus_one in modules.items():
+            free, parts, _ = three_adic_parts(minus_one(first, second), exponent)
+            line = f"  {name:6s} free {free}, parts {dict(sorted(Counter(parts).items(), reverse=True))}"
+            if name in previous:
+                step = sorted([p + 1 for p in previous[name]] + [1] * (2 * (reach(a) - reach(a - 1))),
+                              reverse=True)
+                line += f"; the step from a = {a - 1}: {parts == step}"
+            previous[name] = parts
+            if a < top:
+                (next_first, next_second), next_n = torus_relations(a + 1)
+                above = curve_modules(next_n, modulus)[name]
+                target = above(next_first, next_second)
+                # generators of the relations of size a, read modulo h^next_n = 1
+                inside = all(
+                    three_adic_parts(target, exponent, [[3 * x % modulus for x in row] for row in above(p, q)])[2]
+                    for p, q in ((first, second), (0, n)))
+                line += f"; 3 x relations inside those of a = {a + 1}: {inside}"
+            print(line)
+
+
+def torus_two_steps(top: int) -> None:
+    """The Tonnetz torus, two steps at once (`notes/problems/sandpile-h2-torus.md`, §5): whether
+    nine times the relations of size `a` lie in those of size `a + 2`, for the three lattices.
+    For the notes it fails at even `a`, so the step from even `a` cannot be had through the
+    natural map `Q_(a+2) -> Q_a` either."""
+    exponent = top + 18
+    modulus = 3**exponent
+    for a in range(1, top - 1):
+        (first, second), n = torus_relations(a)
+        (next_first, next_second), next_n = torus_relations(a + 2)
+        line = f"a = {a}:"
+        for name in ("B", "notes", "triads"):
+            above = curve_modules(next_n, modulus)[name]
+            target = above(next_first, next_second)
+            inside = all(
+                three_adic_parts(target, exponent, [[9 * x % modulus for x in row] for row in above(p, q)])[2]
+                for p, q in ((first, second), (0, n)))
+            line += f"  {name} {inside}"
+        print(line + "  (9 x relations of size a inside those of size a + 2)")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -809,8 +1073,15 @@ def main() -> None:
     parser.add_argument("--symbol", type=int, metavar="N", help="the congruences behind Conjecture H")
     parser.add_argument("--rank-two", type=int, nargs=2, metavar=("I", "J"),
                         help="the triads' 3-part for Z/3^I x Z/3^J by the two-by-two presentation")
+    parser.add_argument("--normalised", type=int, nargs=2, metavar=("I", "J"),
+                        help="notes and triads of Z/3^I x Z/3^J inside the normalised ring")
+    parser.add_argument("--torus", type=int, metavar="A",
+                        help="the Tonnetz torus Z[w]/(1 - w)^a, a up to A: types and the step")
+    parser.add_argument("--torus-two-steps", type=int, metavar="A",
+                        help="the Tonnetz torus: nine times the relations of size a in those of size a + 2")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
+    parser.add_argument("--connecting", action="store_true", help="H2: the rank of the connecting map")
     args = parser.parse_args()
     if args.table:
         table()
@@ -826,12 +1097,21 @@ def main() -> None:
         symbol(args.symbol)
     if args.rank_two:
         rank_two(*args.rank_two)
+    if args.normalised:
+        normalised(*args.normalised)
+    if args.torus:
+        torus(args.torus)
+    if args.torus_two_steps:
+        torus_two_steps(args.torus_two_steps)
     if args.counter:
         counter()
     if args.abelian:
         abelian()
+    if args.connecting:
+        connecting()
     if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
-            or args.counter or args.abelian or args.rank_two):
+            or args.counter or args.abelian or args.rank_two or args.normalised or args.torus
+            or args.connecting or args.torus_two_steps):
         parser.print_help()
 
 
