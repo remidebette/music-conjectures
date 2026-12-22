@@ -57,6 +57,7 @@ public import KnownResults.Probability.HiddenMarkovModel.Backward
 public import KnownResults.Probability.HiddenMarkovModel.Viterbi
 public import KnownResults.Probability.HiddenMarkovModel.Posterior
 public import KnownResults.Probability.HiddenMarkovModel.Symmetry
+public import KnownResults.Probability.HiddenMarkovModel.BaumWelch
 
 /-!
 # KnownResults
