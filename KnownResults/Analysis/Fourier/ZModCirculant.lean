@@ -1,10 +1,7 @@
 module
 
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
-public import Mathlib.Analysis.Fourier.ZMod
-public import Mathlib.LinearAlgebra.Determinant
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import TauCeti.Analysis.Fourier.ZMod.Matrix
 
 /-!
 # Circulant matrices on `ℤ/N`: determinant, Fourier eigenvalues, and periodicity
@@ -35,20 +32,15 @@ discrete Fourier transform `ZMod.dft` (`ZMod.dft_circulantMatrix_mulVec`), with 
 
 ## Lean: what exists
 
-* Mathlib provides `Matrix.circulant` (`Mathlib/LinearAlgebra/Matrix/Circulant.lean`) and
-  `ZMod.dft` (`Mathlib/Analysis/Fourier/ZMod.lean`), without DFT diagonalization or determinant
-  factorization for circulant matrices; Tau Ceti has neither.
-* PaperLib (v4.36.0, AI-written and agent-reviewed, not importable from `KnownResults`) formalizes
-  DFT eigenvalues and unitary circulant diagonalization over `Fin N` in
-  `PaperLib/LinearAlgebra/Matrix/CirculantDFT.lean` (`Matrix.dftCirculantEigenvalue`,
-  `Matrix.dftMatrix`) and `PaperLib/LinearAlgebra/Matrix/CirculantSpectral.lean`.
+* Mathlib provides `Matrix.circulant` and `ZMod.dft`, with `ZMod.dft_comp_neg`.
+* Tau Ceti diagonalizes every complex circulant on `ZMod N` by the Fourier matrix
+  (`TauCeti.dftMatrix_mul_circulant`) and computes its determinant, characteristic polynomial and
+  spectrum (`TauCeti.det_circulant`, `TauCeti.isUnit_circulant_iff`, `TauCeti.spectrum_circulant`,
+  in `TauCeti/Analysis/Fourier/ZMod/Matrix.lean`). The first two results here are read off from
+  them through `circulantMatrix_eq_circulant`.
 
-PaperLib's statements are on `Fin N` with explicit exponentials; using them here would need a
-translation from `ZMod N` to `Fin N` and from `ZMod.stdAddChar` to `Complex.exp`, so this file
-stays on Mathlib's `ZMod.dft`.
-
-Ours: the standalone Mathlib-only `ZMod.dft` diagonalization and determinant characterization on
-`ZMod N`, yielding the `mo-98958` subgroup singularity statement as a corollary.
+Ours: the `{0, 1}`-matrix of a chord in the orientation `h - g ∈ S`, and the singularity of the
+circulant matrix of a periodic chord or of a subgroup other than `{0}`, the `mo-98958` statement.
 -/
 
 @[expose] public section
@@ -62,73 +54,35 @@ and `0` otherwise. -/
 def circulantMatrix {N : ℕ} [NeZero N] (S : Finset (ZMod N)) : Matrix (ZMod N) (ZMod N) ℂ :=
   Matrix.of fun g h => if h - g ∈ S then 1 else 0
 
+/-- `circulantMatrix S` is Mathlib's `Matrix.circulant` of the indicator of `-S`: its entry
+`(g, h)` depends only on `g - h`. -/
+theorem circulantMatrix_eq_circulant {N : ℕ} [NeZero N] (S : Finset (ZMod N)) :
+    circulantMatrix S =
+      Matrix.circulant fun x => (S : Set (ZMod N)).indicator (1 : ZMod N → ℂ) (-x) := by
+  ext g h
+  simp [circulantMatrix, Matrix.circulant_apply, Set.indicator_apply]
+
 /-- Circulant multiplication acts diagonally in Fourier space: the `k`-th DFT coefficient of
-`circulantMatrix S *ᵥ v` is `dft 1_S (-k) * dft v k`. -/
+`circulantMatrix S *ᵥ v` is `dft 1_S (-k) * dft v k`. From Tau Ceti's
+`TauCeti.dftMatrix_mul_circulant`. -/
 theorem dft_circulantMatrix_mulVec {N : ℕ} [NeZero N] (S : Finset (ZMod N))
     (v : ZMod N → ℂ) (k : ZMod N) :
     dft (circulantMatrix S *ᵥ v) k =
       dft ((S : Set (ZMod N)).indicator (1 : ZMod N → ℂ)) (-k) * dft v k := by
-  simp only [dft_apply, Matrix.mulVec, dotProduct, circulantMatrix, Matrix.of_apply,
-    ite_mul, one_mul, zero_mul, smul_eq_mul, Set.indicator_apply, Finset.mem_coe,
-    Pi.one_apply, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_mem, Finset.univ_inter]
-  calc
-    ∑ g : ZMod N, stdAddChar (-(g * k)) * ∑ h : ZMod N, (if h - g ∈ S then v h else 0)
-        = ∑ g : ZMod N, ∑ h : ZMod N,
-            if h - g ∈ S then stdAddChar (-(g * k)) * v h else 0 := by
-          refine Finset.sum_congr rfl fun g _ => ?_
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun h _ => by split_ifs <;> simp
-    _ = ∑ h : ZMod N, ∑ g : ZMod N,
-            if h - g ∈ S then stdAddChar (-(g * k)) * v h else 0 := Finset.sum_comm
-    _ = ∑ h : ZMod N, ∑ x ∈ S, stdAddChar (-((h - x) * k)) * v h := by
-          refine Finset.sum_congr rfl fun h _ => ?_
-          rw [← Finset.sum_filter]
-          refine Finset.sum_bij (fun g _ => h - g) ?_ ?_ ?_ ?_
-          · intro g hg
-            exact (Finset.mem_filter.mp hg).2
-          · intro g₁ _ g₂ _ h12
-            exact sub_right_inj.mp h12
-          · intro x hx
-            refine ⟨h - x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
-            · rw [sub_sub_cancel]; exact hx
-            · rw [sub_sub_cancel]
-          · intro g _
-            rw [sub_sub_cancel]
-    _ = (∑ x ∈ S, stdAddChar (-(x * -k))) * ∑ h : ZMod N, stdAddChar (-(h * k)) * v h := by
-          rw [Finset.sum_mul]
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun x _ => ?_
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun h _ => ?_
-          rw [← mul_assoc]
-          congr 1
-          rw [← AddChar.map_add_eq_mul]
-          congr 1
-          ring
+  have h := congrArg (fun M => (M *ᵥ v) k)
+    (TauCeti.dftMatrix_mul_circulant
+      fun x => (S : Set (ZMod N)).indicator (1 : ZMod N → ℂ) (-x))
+  simp only [← Matrix.mulVec_mulVec, TauCeti.dftMatrix_mulVec, Matrix.mulVec_diagonal] at h
+  rw [circulantMatrix_eq_circulant, h, dft_comp_neg]
 
 /-- **Determinant of a circulant matrix on `ℤ/N`.** `(circulantMatrix S).det` equals the product
-of the discrete Fourier transform of `1_S` over all frequencies `k : ZMod N`. -/
+of the discrete Fourier transform of `1_S` over all frequencies `k : ZMod N`. From Tau Ceti's
+`TauCeti.det_circulant`. -/
 theorem det_circulantMatrix {N : ℕ} [NeZero N] (S : Finset (ZMod N)) :
     (circulantMatrix S).det =
       ∏ k : ZMod N, dft ((S : Set (ZMod N)).indicator (1 : ZMod N → ℂ)) k := by
-  let e : (ZMod N → ℂ) ≃ₗ[ℂ] (ZMod N → ℂ) := dft
-  let d : ZMod N → ℂ := fun k => dft ((S : Set (ZMod N)).indicator (1 : ZMod N → ℂ)) (-k)
-  have hconj :
-      (e : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ)) ∘ₗ (circulantMatrix S).toLin' ∘ₗ
-          (e.symm : (ZMod N → ℂ) →ₗ[ℂ] (ZMod N → ℂ)) =
-        (Matrix.diagonal d).toLin' := by
-    refine LinearMap.ext fun w => funext fun k => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
-    change dft (circulantMatrix S *ᵥ e.symm w) k = (Matrix.diagonal d *ᵥ w) k
-    rw [dft_circulantMatrix_mulVec]
-    have hw : dft (e.symm w) = w := e.apply_symm_apply w
-    rw [hw, Matrix.mulVec_diagonal]
-  have hdet := congrArg LinearMap.det hconj
-  rw [LinearMap.det_conj, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.det_mulVecLin,
-    Matrix.det_mulVecLin, Matrix.det_diagonal] at hdet
-  rw [hdet]
-  exact Fintype.prod_equiv (Equiv.neg (ZMod N)) _ _ fun k => by rfl
+  rw [circulantMatrix_eq_circulant, TauCeti.det_circulant, dft_comp_neg]
+  exact Fintype.prod_equiv (Equiv.neg (ZMod N)) _ _ fun k => rfl
 
 /-- **Invertibility criterion:** the circulant matrix of `S` is invertible iff no Fourier
 coefficient of `1_S` vanishes. -/
