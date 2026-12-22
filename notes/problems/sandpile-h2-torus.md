@@ -157,8 +157,9 @@ that branch depends only on `f/3^t` modulo `π²` (`f` of valuation `2t + 1`) or
 
 **Proposition** (ours, proved on paper). For `a ≥ 1`, `3 I_a 𝔸 ⊂ I_(a+1) 𝔸` holds if and only if
 `a` is odd. Hence for odd `a` the kernel of `Q_(a+1)(𝔸) → Q_a(𝔸)` is `Q_(a+1)(𝔸)[3]`, and the
-notes' parts at `a + 1` are those at `a` each increased by one, with `2(d_(a+1) − d_a)` new parts
-equal to 1.
+notes' parts at `a + 1` are those at `a` each increased by one, then parts equal to 1 up to
+`2d_(a+1) − 1` parts in all: `2(d_(a+1) − d_a)` new ones for odd `a ≥ 3`, three at `a = 1`
+(where the notes have two parts, not `2d_1 − 1 = 3`).
 
 *The criterion.* `𝔸 = z𝔹 + ℤ₃[[z]]·1`, and `3 I_a z𝔹 ⊂ I_(a+1) z𝔹` by §3, so only
 `3x_k ∈ I_(a+1)𝔸` is to be shown. As in §4, with `v̄` replaced by 1, it holds if and only if, for
@@ -209,10 +210,11 @@ This agrees with `--torus 6` (the inclusion for the notes at `a = 1, 3, 5`, not 
 `(2j + 1, 2j, 2j, …)` and the notes `(2j + 1, 2j, 2j − 1, …)`, with the same parts after the
 fifth: the Result.
 
-At `b = 1` (three notes) the graphs' own Smith forms give `(2, 1)` and `(2, 1, 1)`. §4′ and §4
-carry the statement from every odd `b` to `b + 1`: they add one to every part of both groups, then
-parts equal to 1 until each has `2d_(b+1) − 1` parts. So what is to be proved is the statement
-at odd `b ≥ 3`, from the triads (§4). The proof does not follow the lattice of the notes through a
+At `b = 1` (three notes) and `b = 2` (nine notes) the graphs' own Smith forms give `(2, 1)`
+against `(2, 1, 1)`, and `(3, 2, 1, 1, 1)` against `(3, 2, 2, 1, 1)` (§1). For odd `b ≥ 3`, §4′
+and §4 carry the statement to `b + 1`: they add one to every part of both groups, then parts
+equal to 1 until each has `2d_(b+1) − 1` parts. So what is to be proved is the statement at odd
+`b ≥ 3`, from the triads (§4). The proof does not follow the lattice of the notes through a
 step; it compares the
 two groups at the same level, inside one quotient of `𝔹`.
 
@@ -228,7 +230,10 @@ connecting map `ℤ₃² → Q_b(z𝔹) ≅ Q_b(𝔹)` sending the two basis vec
 `S = I_b'/zI_b' ⊂ W`. As `3^r(W/Λ) ≅ 3^rW/(3^rW ∩ Λ)` and `3^rW ∩ Λ = S_r ∩ Λ` with
 `S_r = S ∩ 3^rW`, the difference `D_r = log₃|3^r T_b| − log₃|3^r N_b|` is
 
-    D_r = log₃ [S_r + vΛ : vΛ] − log₃ [S_r + Λ : Λ].
+    D_r = log₃ [S_r + vΛ : vΛ] − log₃ [S_r + Λ : Λ]
+
+(`3^rW` is infinite, as `W` has free rank 2, but `[3^rW : S_r]` is finite, as `W/S = 𝔹/I_b'` is,
+and it is the same for both lattices, so it cancels).
 
 The Proposition says `D_r = 1` for `r < b` and `D_r = 0` for `r ≥ b` (`log₃|3^{r−1}X| − log₃|3^rX|`
 counts the parts of `X` of length at least `r`). `D_0 = 1` by the orders (§4).
@@ -238,7 +243,7 @@ determined by the values `c̄ = (c̄₁, c̄₂) ∈ O²`, up to the syzygy `(x�
 `e₁ = (1, ω)`, `e₂ = (0, 1)`, the map `c̄ ↦ (c̄·e₁, c̄·e₂)` identifies `S` with `O ⊕ O/π^b`
 (`O`-linearly; the first coordinate is the value of the element over that of `x₁'`, the syzygy
 goes to `(0, π^b·unit)`). In these coordinates `Λ` is spanned over `ℤ₃` by `(1, 0)` and `(ω, 1)`:
-it is the graph of `φ : O → O/π^b`, `φ(s + tω) = t`. And `v` acts on `S` as `v̄ = πμ`, `μ` a unit,
+it is the graph of `φ : O → O/π^b`, `φ(s + tω) = t`. And `v` acts on `S` as `v̄ = πθ`, `θ` a unit,
 so `vΛ` is the graph of `ψ(w) = v̄φ(w/v̄)` on `v̄O`.
 
 *The steps are triangular.* For `a ≥ 1`, §3 and §4 write `3x'` at level `a` over `x'` at level
@@ -269,10 +274,11 @@ even `r`. So
 `O/π^b` through `(x, y) ↦ y − φ(x)` and `y − ψ(x)`; so the two indices are the orders of the
 images of `S_r` under these maps. Both images contain `π^r O/π^b`, and only their classes modulo
 `π^r` count. Note `φ(πy) = 2t − s ≡ −ȳ` modulo 3 for `y = s + tω` (`ȳ` its class modulo `π`).
-For even `r = 2m`: `y − φ(x)` gives `−3^mφ(x) ≡ 0`, and `y − ψ(x)` gives
-`−πμ3^(m−1)φ(λx/μ)`, which takes the value `π^(r−1)` times every element of `ℤ₃`: `D_r = 1`.
-For odd `r`: `y − φ(x)` gives `−3^m(x + φ(πx)) ≡ −3^m(x̄ − x̄) = 0`, and `y − ψ(x)` gives
-`−3^m x − 3^mπμφ(x/μ) ≡ −3^m x`: again `D_r = 1`.
+For even `r = 2m` (`π^r = 3^m(−ω)^m`; units are dropped where only images matter, as `x`
+runs over `O`): `y − φ(x)` gives `−3^mφ(x) ≡ 0`, and `y − ψ(x)` gives `−πθ3^(m−1)φ(λx/θ)`, which
+takes the value `π^(r−1)` times every element of `ℤ₃`: `D_r = 1`. For odd `r`: `y − φ(x)` gives
+`−3^m(x + φ(πx)) ≡ −3^m(x̄ − x̄) = 0`, and `y − ψ(x)` gives `−3^m x − 3^mπθφ(x/θ) ≡ −3^m x`:
+again `D_r = 1`.
 
 *Level one.* `3 ∈ I_1'`, and `z ∉ I_1'`. At level 0, `x₁' = σ − 1` and `x₂' = (g^ω − 1)/z`
 are units, with values `κ` and `κω`; at level 1, from §3,
@@ -287,7 +293,7 @@ first generator gives `σ = 3 + z`, `zσ = −3` gives `z² + 3z + 3 = 0`, and t
 `(2 + z)σ² = (6 + z)σ − 6` of `𝔹` becomes `(3 + z)z(z + 4) + 6 = 0`, that is
 `−3(z + 4) + 6 = −3(z + 2) = 0`. As `z + 2 = 1 + h` is a unit, `3 ∈ I_1'`. And `𝔹 → F₃[z]/(z²)`,
 `z ↦ z`, `σ ↦ z`, respects the relation of `𝔹` and kills both generators
-(`3z − 2z² = 0`, `3 − 3z = 0`), so `z ∉ I_1'`.
+(`3z − 3 = 0`, `3 − 3z = 0`), so `z ∉ I_1'`.
 
 *The top, `r ≥ b`* (`b = 2m + 1 ≥ 3`). `3I_a' ⊂ I'_(a+1)` (§3), so `3^b ∈ I_b'`, and
 `S_b = 3^bW = O·[3^b]`. Write `3 = γ₁x₁' + γ₂x₂'` at level 1. Then `3^b = 3^(b−1)·3` has
@@ -299,12 +305,15 @@ the corner of `T_1 ⋯ T_(b−1)` in `π^(b−1)O`:
 
 * `3^(b+1) N_b = 0`: `3S_b` lies in `Λ`, as `φ(3xP) ∈ 3^(m+1)ℤ₃ ⊂ π^bO` and `3q ∈ π^b O`.
 * `|3^b N_b| = 3`: the image of `S_b` under `y − φ(x)` is that of `x ↦ xq − φ(xP)`, which is
-  `3^m(x q₀ − φ(πεx))` with `P = 3^mπε`, `q = 3^m q₀`, and so modulo `π^b` it is `3^m x̄(q̄₀ + ε̄)`:
+  `3^m(x q₀ − φ(πηx))` with `P = 3^mπη`, `q = 3^m q₀`, and so modulo `π^b` it is `3^m x̄(q̄₀ + η̄)`:
   it is not zero exactly when `πq + P ∉ π^(b+1)O`. Here
-  `(πq + P)/π^b ≡ γ̄₂ + (3/π²)(λ/π)^(b−1)/κ ≡ γ̄₂ − κ⁻¹` modulo `π`. And `γ̄₂ ≢ κ⁻¹`: from
-  `3(1 + x₂) = Φ − x₂²` at level 0, `γ̄₂ = κ⁻¹ + s` where `x₂² = ρ₁y₁' + ρ₂y₂'` with
-  `ρ̄ = s(ω, −1)`; if `s ∈ πO`, a syzygy makes `ρ̄ = 0`, so `x₂² ∈ zI_1'`, so `z x₂'² ∈ I_1'`
-  and `z ∈ I_1'`, which is false.
+  `(πq + P)/π^b ≡ γ̄₂ + (3/π²)(λ/π)^(b−1)/κ ≡ γ̄₂ − κ⁻¹` modulo `π` (here `b` odd is used).
+  `γ̄₂` modulo `π` does not depend on the decomposition of 3, as the syzygy `(y₂', −y₁')` changes
+  it by `κπO`. And `γ̄₂ ≢ κ⁻¹`: at level 0, `3(1 + x₂) = Φ − x₂²`, and `Φ, 3 ∈ I_1'`, so
+  `x₂² ∈ I_1'`; write `x₂² = ρ₁y₁' + ρ₂y₂'`. As `x̄₂ = 0`, `ρ̄₁ȳ₁' + ρ̄₂ȳ₂' = 0`, so
+  `ρ̄ = c(ω, −1)` for some `c ∈ O`, and `γ̄₂ = κ⁻¹ + c` (the coefficient of `y₂'` in `Φ` is
+  `1/x₁'`, of value `κ⁻¹`). If `c ∈ πO`, a syzygy makes `ρ̄ = 0`, so `x₂² ∈ zI_1'`, so
+  `z x₂'² ∈ I_1'` and `z ∈ I_1'` (`x₂'` is a unit), which is false.
 
 The triads have one part `b + 1` (§1), so `3^bT_b = Z/3` and `3^(b+1)T_b = 0`: `D_b = 0` and
 `D_r = 0` for `r > b`. ∎
