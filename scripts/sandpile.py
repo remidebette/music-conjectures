@@ -1041,6 +1041,27 @@ def torus(top: int) -> None:
             print(line)
 
 
+def torus_two_steps(top: int) -> None:
+    """The Tonnetz torus, two steps at once (`notes/problems/sandpile-h2-torus.md`, §5): whether
+    nine times the relations of size `a` lie in those of size `a + 2`, for the three lattices.
+    For the notes it fails at even `a`, so the step from even `a` cannot be had through the
+    natural map `Q_(a+2) -> Q_a` either."""
+    exponent = top + 18
+    modulus = 3**exponent
+    for a in range(1, top - 1):
+        (first, second), n = torus_relations(a)
+        (next_first, next_second), next_n = torus_relations(a + 2)
+        line = f"a = {a}:"
+        for name in ("B", "notes", "triads"):
+            above = curve_modules(next_n, modulus)[name]
+            target = above(next_first, next_second)
+            inside = all(
+                three_adic_parts(target, exponent, [[9 * x % modulus for x in row] for row in above(p, q)])[2]
+                for p, q in ((first, second), (0, n)))
+            line += f"  {name} {inside}"
+        print(line + "  (9 x relations of size a inside those of size a + 2)")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1056,6 +1077,8 @@ def main() -> None:
                         help="notes and triads of Z/3^I x Z/3^J inside the normalised ring")
     parser.add_argument("--torus", type=int, metavar="A",
                         help="the Tonnetz torus Z[w]/(1 - w)^a, a up to A: types and the step")
+    parser.add_argument("--torus-two-steps", type=int, metavar="A",
+                        help="the Tonnetz torus: nine times the relations of size a in those of size a + 2")
     parser.add_argument("--counter", action="store_true", help="where pattern 3 fails or holds")
     parser.add_argument("--abelian", action="store_true", help="non-cyclic abelian 3-groups (H2)")
     parser.add_argument("--connecting", action="store_true", help="H2: the rank of the connecting map")
@@ -1078,6 +1101,8 @@ def main() -> None:
         normalised(*args.normalised)
     if args.torus:
         torus(args.torus)
+    if args.torus_two_steps:
+        torus_two_steps(args.torus_two_steps)
     if args.counter:
         counter()
     if args.abelian:
@@ -1086,7 +1111,7 @@ def main() -> None:
         connecting()
     if not (args.table or args.survey or args.double or args.factor or args.hard or args.symbol
             or args.counter or args.abelian or args.rank_two or args.normalised or args.torus
-            or args.connecting):
+            or args.connecting or args.torus_two_steps):
         parser.print_help()
 
 

@@ -204,9 +204,14 @@ This agrees with `--torus 6` (the inclusion for the notes at `a = 1, 3, 5`, not 
 * **The notes, from even `a` to `a + 1`.** §4′ gives the notes' step from every odd `a`, so
   `Z/3^j × Z/3^j` follows from the odd torus `a = 2j − 1` (that is `Z/3^j × Z/3^(j−1)` with two
   generators of order `3^j`). The step from even `a` is still open: there the natural kernel is
-  not killed by 3 (§4′), although the notes' types follow the step on every computed case. So the
-  notes' half of H₂, and with it the comparison of Conjecture C for these groups, is still open;
-  what is missing is one step in two.
+  not killed by 3 (§4′), although the notes' types follow the step on every computed case.
+  Two steps at once do not help: `9 I_a 𝔸 ⊄ I_(a+2) 𝔸` at `a = 2, 4` (`--torus-two-steps 6`),
+  while it holds for `𝔹` and the triads at every computed `a`; had it held, its kernel would have
+  been `Q_(a+2)(𝔸)[9]` by orders, and the odd step from `a + 1` would have given the even one. So
+  no natural map does it: what remains is to read the type of `Q_(a+1)(𝔸)` off invariants, such
+  as the rank `d_r` of item e of `sandpile-tonnetz.md`, which compares the notes' `3^r`-torsion
+  with the triads'. The notes' half of H₂, and with it the comparison of Conjecture C for these
+  groups, is still open; what is missing is one step in two.
 * **Notes and triads in one quotient** (ours, proved on paper; a reformulation, not a proof of
   the notes' step). `𝔸 = z𝔹 + ℤ₃[[z]]·1` and `M = z𝔹 + ℤ₃[[z]]·v` are extensions of the trivial
   module `ℤ₃` by `z𝔹 ≅ 𝔹`. The Koszul sequence of `x₁, x₂` on `0 → z𝔹 → N → ℤ₃ → 0` has
@@ -230,6 +235,8 @@ This agrees with `--torus 6` (the inclusion for the notes at `a = 1, 3, 5`, not 
   Theorem holds for `𝔹` and the triads from `a = 1` on, for the notes from `a = 2` on; three
   times the relations of size `a` lie in those of size `a + 1` for `𝔹` and the triads at every
   `a ≤ 5`, for the notes at `a = 1, 3, 5` only.
+* `python scripts/sandpile.py --torus-two-steps 6`: nine times the relations of size `a` lie in
+  those of size `a + 2` for `𝔹` and the triads at `a = 1, …, 4`, for the notes at odd `a` only.
 * `python scripts/sandpile.py --normalised 3 3` and `--rank-two 3 3`: the Result at `j = 3`.
 
 ## Sources
