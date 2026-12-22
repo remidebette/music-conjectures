@@ -52,7 +52,7 @@ function autGroup(n, A, colour) {
   }
   return { order, gens };
 }
-module.exports = { autGroup, haar };
+module.exports = { autGroup, haar, refine, search };
 if (require.main === module) {
   const n = +process.argv[2], N = +process.argv[3]; let seed = +(process.argv[4] || 1);
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);

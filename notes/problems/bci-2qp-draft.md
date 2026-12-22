@@ -197,6 +197,37 @@ kernel, and the cyclotomic case gives a group inside the affine maps. Whether it
 group of a web (which acts on notes and blocks, not on one copy of `ZMod n`) is the point to
 check; pages to add when it is used.
 
+**The Schur ring of a web group, checked.** The group `G` of the web, restricted to the notes,
+contains the adding maps as a regular subgroup, so the orbits of the stabilizer of note 0 form a
+Schur ring over `ZMod n` (Schur's theorem; Wielandt, *Finite Permutation Groups*, Academic Press
+1964, Theorem 24.1). In Lean this is `PermGroup`'s Schur ring of a permutation group, and the
+Leung–Man classification is in `KnownResultsPaperLib`. Computed for the sampled chords
+(`node scripts/bci_2qp_schur.js scripts/bci_web_aut.js N 800`):
+
+| n | `G` affine only, ring cyclotomic | `G` larger, ring a generalized wreath product | `G` larger, ring cyclotomic |
+|---|---|---|---|
+| 42 | 80 | 87 (27 of them not faithful on the notes) | 0 |
+| 30 | 94 | 128 (39 not faithful) | 1 |
+
+"Not faithful" means some symmetry moves only blocks (equal blocks, when the chord repeats under
+some adding map). On 42 the dichotomy matches exactly: the ring is cyclotomic precisely when `G`
+is affine, and a generalized wreath product (subgroups `L < U` of `ZMod n`, every basic set
+outside `U` a union of cosets of `L`) precisely when `G` is larger. The exception on 30 is the
+`p < m` chord above: its ring is cyclotomic (basic sets of sizes 1 and 4) but `G` has order 720,
+because the ring is only the 2-closure on the notes and is coarser than `G`.
+
+What a proof along this route needs:
+
+1. *Cyclotomic ⇒ affine:* when the ring is cyclotomic, `G` lies in the affine maps. This needs
+   the cyclotomic ring to be **normal** (its automorphism group inside the affine maps), which
+   fails for some cyclotomic rings (the 30 example); a criterion for normality is in the work of
+   Evdokimov and Ponomarenko, pages to add. With `G` affine, any isomorphism of webs composed
+   with a translation is affine, since `ZMod n` is the only regular cyclic subgroup of the
+   affine group for `n` squarefree (to check).
+2. *Generalized wreath ⇒ big fibre kernel:* translate `L < U` into a fibre kernel `K_r` with
+   `r²` dividing its order for a prime `r` dividing `|L|`, so that the coset reduction applies.
+3. *The coupling* (coloured statement) after the reduction.
+
 This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, Theorem 3.2, p. 124)
 uses 2-closure throughout; his induction is on the order of a 2-closed group, and his composite
 step (Theorem 3.6, pp. 131–134) shows the Schur ring is a tensor product.
