@@ -55,6 +55,12 @@ public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
 public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
+public import KnownResults.Probability.SignalDetection.LikelihoodRatio
+public import KnownResults.Probability.SignalDetection.MatchedFilterTest
+public import KnownResults.Probability.SignalDetection.MatchedFilterDeflection
+public import KnownResults.Probability.SignalDetection.GaussianROC
+public import KnownResults.Probability.SignalDetection.PhaseMaximum
+public import KnownResults.Probability.SignalDetection.PhaseAverage
 
 /-!
 # KnownResults
