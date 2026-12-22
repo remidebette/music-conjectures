@@ -25,6 +25,7 @@ public import MusicConjectures.Chords.SandpileBranchOrder
 public import MusicConjectures.Chords.SandpileCurveChain
 public import MusicConjectures.Chords.SandpileCurveCounts
 public import MusicConjectures.Chords.SandpileCurveFree
+public import MusicConjectures.Chords.SandpileCurveGraphs
 public import MusicConjectures.Chords.SandpileGroupGraphs
 public import MusicConjectures.Chords.SandpileCurveLevels
 public import MusicConjectures.Chords.SandpileCurveModules
@@ -33,6 +34,7 @@ public import MusicConjectures.Chords.SandpileCurveRegular
 public import MusicConjectures.Chords.SandpileCurveRing
 public import MusicConjectures.Chords.SandpileCurveSplit
 public import MusicConjectures.Chords.SandpileCurveStep
+public import MusicConjectures.Chords.SandpileCurveTheta
 public import MusicConjectures.Chords.SandpileCurveUnits
 public import MusicConjectures.Chords.SandpileGeneral
 public import MusicConjectures.Chords.SandpileH2Chain
