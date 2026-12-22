@@ -70,17 +70,18 @@ theorem closure_offs_eq_top {π : ℤ × ℤ →+ P} (hπ : Function.Surjective 
   refine add_mem (zsmul_mem (subset_closure ?_) _) (zsmul_mem (subset_closure ?_) _) <;>
     simp [offs]
 
+/-- `3^a ℤ² ⊂ π^a O`. -/
+theorem three_pow_smul_mem_level (a : ℕ) (x : ℤ × ℤ) : 3 ^ a • x ∈ level a := by
+  induction a with
+  | zero => exact mem_level_iff.2 ⟨x, by simp [mulPiPow]⟩
+  | succ a ih =>
+    rw [pow_succ', mul_nsmul']
+    exact three_smul_mem_level_succ ih
+
 omit [Fintype P] [DecidableEq P] in
 theorem three_pow_smul_mem_ker {m k : ℕ} {L : AddSubgroup (ℤ × ℤ)}
     (hk : L.relIndex (level m) = 3 ^ k) (x : ℤ × ℤ) : 3 ^ (m + k) • x ∈ L := by
-  have hx : ∀ a, 3 ^ a • x ∈ level a := by
-    intro a
-    induction a with
-    | zero => exact mem_level_iff.2 ⟨x, by simp [mulPiPow]⟩
-    | succ a ih =>
-      rw [pow_succ', mul_nsmul']
-      exact three_smul_mem_level_succ ih
-  have := AddSubgroup.nsmul_relIndex_mem L (hx m)
+  have := AddSubgroup.nsmul_relIndex_mem L (three_pow_smul_mem_level m x)
   rw [hk, ← mul_nsmul, ← pow_add] at this
   exact this
 

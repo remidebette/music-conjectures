@@ -50,6 +50,7 @@ public import MusicConjectures.Chords.SandpileTriadCount
 public import MusicConjectures.Chords.SandpileTriadThreeAdic
 public import MusicConjectures.Chords.SandpileThreePart
 public import MusicConjectures.Chords.SandpileUlm
+public import MusicConjectures.Chords.SandpileTorusParts
 public import MusicConjectures.Chords.SandpileTorusSteps
 public import MusicConjectures.Regions.SevenNotes
 public import MusicConjectures.Regions.StepsOneTwo
