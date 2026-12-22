@@ -52,7 +52,14 @@ the two concatenate (`BasePolytope.greedy_append`). Monotonicity of `f` is not n
 
 Searched: Mathlib has matroids but no polymatroids or submodular set functions; Tau
 Ceti has submodularity on a lattice (`TauCeti.IsSubmodular`, `TauCeti/Order/Lattice/Submodular.lean`),
-used here on `Finset ι`. PaperLib v4.36.0 (not importable here) has integer polymatroids
+used here on `Finset ι`. Tau Ceti also has the base polytope over `ℝ` on a finite type with
+`f ∅ = 0` (`TauCeti.basePolytope`, `Combinatorics/Optimization/BasePolytope.lean`): its greedy
+vertices are its marginal vectors (`TauCeti.marginalVector_mem_basePolytope`, our
+`isBase_greedy`), and Weber's inclusion (`TauCeti.core_subset_convexHull_range_marginalVector`,
+`GameTheory/Cooperative/Weber.lean`) gives our main theorem over `ℝ`, through
+`TauCeti.basePolytope_eq_neg_core`. Its proof separates by a hyperplane, so it holds over `ℝ`
+only; the fair-path files need convex combinations with rational weights and the version with a
+tight set first, so they keep this file. PaperLib v4.36.0 (not importable here) has integer polymatroids
 (`PaperLib/Combinatorics/Polymatroid/`): base polymatroids `BasePolymatroid` with their bases,
 Edmonds' greedy base for a linear order (`BasePolymatroid.greedyBase`, `isBase_greedyBase`, in
 `Equiv.lean`), tightness along chains, and the rank as the largest sum over bases
