@@ -74,7 +74,10 @@ by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
   from a module it keeps: when looking for a notion, also search earlier releases (the `v4.36.0`
   tag and before). Build on the current release's code where a counterpart exists, even if the
   statements change; copy into `PaperLibDropped/` (credited, its README updated) only what has
-  none, and delete a copy as soon as PaperLib, Tau Ceti or Mathlib has it.
+  none, and delete a copy as soon as PaperLib, Tau Ceti or Mathlib has it. The default target
+  builds only the copies we import (`PaperLibDropped.lean`); the others are in the on-demand
+  target `PaperLibDroppedUnused` (`PaperLibDroppedUnused.lean`), and a copy moves from that root
+  to `PaperLibDropped.lean` when something starts using it.
 - **Known results apart.** A result already in the literature that was not found in Lean does
   not go in `MusicConjectures/`. There are four libraries:
   - `KnownResults/`: known results ready to offer to Tau Ceti; Mathlib and Tau Ceti only (never

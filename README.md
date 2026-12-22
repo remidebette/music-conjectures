@@ -24,7 +24,8 @@ Four Lean libraries, by where a result can go next:
 
 Also: `CFSG/`, a slice of Axiom Math's CFSG formalisation copied unchanged (the Burnside–Schur
 theorem, Apache-2.0; `CFSG/README.md`), `PaperLibDropped/`, credited copies of modules PaperLib dropped at release
-v4.37.0 and did not reinstate, which we use or which may serve us, to delete once upstream has them
+v4.37.0 and did not reinstate, which we use or which may serve us (those not used yet are out of the
+default target, in `PaperLibDroppedUnused`), to delete once upstream has them
 (`PaperLibDropped/README.md`), and `notes/` (one note per problem, the music anchors, the known results, what we sent to other
 libraries), `scripts/` (searches and enumerations in Python and C++, the generators of the data
 the kernel checks), `notes/drafts/` (Lean statements outside the library).
@@ -192,6 +193,7 @@ lake build TwelveHex  # the 3487 count: about 20 min more, up to 18 GB of memory
 lake build BackbiteHex  # backbites on hexagonal pads: about 4 min, up to 21 GB of memory
 lake build BCIFifteen  # 15 notes is BCI, by computation: about 2.5 min
 lake build CrossChecks  # cross-checks of general results (SevenHex, OrbitCoverSeven, ...)
+lake build PaperLibDroppedUnused  # the copies of dropped PaperLib code nothing uses yet: about 5 min on one core
 uv run scripts/lts_scan.py
 ```
 
@@ -215,4 +217,5 @@ compiles the drafts, and checks with `scripts/CheckAxioms.lean` that the library
 `propext`, `Classical.choice` and `Quot.sound`. `TwelveHex` (about 18 GB of memory),
 `BackbiteHex` (about 21 GB) and `TwelveNotes` (the 747 count by levels, about 5 min; the default
 target proves it by the sweep, `SweepSquare`) and `BCIFifteen` (about 2.5 min) are built by hand, and so are the cross-checks
-(`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.
+(`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`), and so are
+the copies of `PaperLibDropped/` that nothing uses yet (`PaperLibDroppedUnused`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.
