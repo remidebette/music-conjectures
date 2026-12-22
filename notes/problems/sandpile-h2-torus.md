@@ -325,7 +325,11 @@ This agrees with `--torus-coordinates 7`, which computes the classes of `3^r x_k
 ## 5. What is not proved
 
 * The other generating pairs, beyond what item d and its extension give.
-* Lean: the linkage of §3 and the step it gives (`sandpile-h2-lean.md`, rows A and A′); the rest is planned there.
+* Lean: all of it is now formalised (`sandpile-h2-lean.md`): the torus types at every level are
+  `Sandpile.CurveRing.card_torsionBy_quot_v_level` (triads, `SandpileTorusTriads.lean`) and
+  `Sandpile.CurveRing.card_torsionBy_quot_one_level` (notes, §4″ in `SandpileTorusCoords.lean`
+  and `SandpileTorusOdd.lean`), and H₂ for every generating pair is `Sandpile.sandpile_h2`
+  (`SandpileH2.lean`).
 
 ## Checks
 

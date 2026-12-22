@@ -496,11 +496,14 @@ a finite group by three involutions (the even subgroup has index two), `K(H)` is
 subgroup of index three of `K(G)`, `H` the two-move graph on the even subgroup. The triad graphs
 are the case of the dihedral groups (Alspach and Zhang, as above): there it is proved in Lean
 (`oneFactorTripled`). §3, §4 and Theorem H prove it on paper for the generalized dihedral groups
-of abelian groups whose Sylow 3-subgroup is cyclic, and `sandpile-h2-torus.md` for
-`Z/3^i × Z/3^j` with its standard generators. Open: the other abelian groups whose Sylow
-3-subgroup is not cyclic, and groups that are not generalized dihedral.
+of abelian groups whose Sylow 3-subgroup is cyclic, and H₂ below (proved on paper in
+`sandpile-h2-torus.md` and `sandpile-h2-pairs.md`, and in Lean for the 3-groups themselves,
+`Sandpile.sandpile_h2`) with the reduction (R1)–(R3) of §3 (on paper) for those whose Sylow
+3-subgroup is not cyclic. Open: groups that are not generalized dihedral.
 
-**Conjecture H₂** (ours; computed, not proved). Let `P` be an abelian 3-group of rank two and
+**Conjecture H₂** (ours; now a theorem: on paper in `sandpile-h2-torus.md` and
+`sandpile-h2-pairs.md`, in Lean as `Sandpile.sandpile_h2`, `MusicConjectures/Chords/SandpileH2.lean`,
+with the tail read from the lattice of `(g, h)` in `Sandpile.sandpile_h2_of_level`). Let `P` be an abelian 3-group of rank two and
 order `3^m`, and `0, g, h` offsets with `g, h` generating `P`. Then the 3-part of the triads'
 group (the Haar graph of `P`) has type `(m + 1, m, m, m − 1, m − 1)` followed by a list of smaller
 parts in which each value occurs a multiple of six times, and the 3-part of the notes' group (the
@@ -572,7 +575,9 @@ notes' cokernels are `M` and `𝔸` modulo the relations of the group.
    `M` were the product of the rings `O_k` on the two branches, those parts would all equal
    `i − k + 2` (twelve 2's on `Z/9 × Z/9`, where the group has six 2's and six 1's). `M` is a
    proper sublattice of that product, glued between the branches and between the orders `k`,
-   and the types depend on the gluing, as the index-3 order did in Theorem H. H₂ stays open.
+   and the types depend on the gluing, as the index-3 order did in Theorem H. This route stops
+   here; H₂ is proved through the levels of the Tonnetz torus (`sandpile-h2-torus.md`,
+   `sandpile-h2-pairs.md`; in Lean `Sandpile.sandpile_h2`).
 
 A remark on the comparison itself: ordering the vertices as triads then notes,
 `L_G = [[3, −B], [−Bᵀ, 3]]`, and `L_H = 9 − BᵀB` is three times the Schur complement of `L_G`
