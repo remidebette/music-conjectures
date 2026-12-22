@@ -653,11 +653,14 @@ d. **One side of the group can grow for free** (ours, proved on paper). Fix `j` 
    `Z/3^i × Z/3^j`, `i ≥ j`, are those of `Z/3^j × Z/3^j` with `i − j` added to each of the
    `2·3^j − 1` parts. The sharper form above and H₂ have exactly this shape, so for these
    generators they hold for every `i ≥ j` once they hold for the square group `Z/3^j × Z/3^j`,
-   which is one exact computation for each `j`. Done for `j = 1, 2, 3` (the graphs' own Smith
-   forms for `j = 1, 2`, `--rank-two 3 3` and `--normalised 3 3` for `j = 3`): **H₂ and the
-   sharper form are proved for `Z/3^i × Z/3`, `Z/3^i × Z/9` and `Z/3^i × Z/27`, every `i ≥ j`,
-   standard generators.** What stays open is the square family `Z/3^j × Z/3^j` for `j ≥ 4`, where
-   the rank grows, and the other generating pairs. The same lemma applies to `𝔹`, and to
+   which is one exact computation for each `j`. Done for `j = 1, …, 6` (the graphs' own Smith
+   forms for `j = 1, 2`, `--rank-two 3 3` and `--normalised J J` for `j = 3, …, 6`; `j = 5` takes
+   under a minute, `j = 6` about twenty): **H₂ and the sharper form are proved for `Z/3^i × Z/3^j`, `1 ≤ j ≤ 6`, every
+   `i ≥ j`, standard generators.** The computation is exact: it works modulo `3^(m+8)`, every
+   part found is at most `m + 1`, and the one pivot at or above `3^(m+6)` is the free `ℤ₃` that
+   a connected graph's group carries, so no part is cut off. What stays open is the square family
+   `Z/3^j × Z/3^j` for `j ≥ 7` (one computation each, with no step from `j` to `j + 1` yet), and
+   the other generating pairs (f). The same lemma applies to `𝔹`, and to
    Theorem H's own setting.
 
 e. **Pattern 3 as the rank of one map** (ours, proved on paper). Let `x = (3^r, ρ₁, ρ₂)`, `ρ₁, ρ₂`
