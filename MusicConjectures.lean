@@ -21,7 +21,9 @@ public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.Swap
 public import MusicConjectures.Chords.Sandpile
 public import MusicConjectures.Chords.SandpileCirculant
+public import MusicConjectures.Chords.SandpileBranchOrder
 public import MusicConjectures.Chords.SandpileCurveRing
+public import MusicConjectures.Chords.SandpileCurveUnits
 public import MusicConjectures.Chords.SandpileGeneral
 public import MusicConjectures.Chords.SandpileH2Chain
 public import MusicConjectures.Chords.SandpileH2Lattice
