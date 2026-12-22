@@ -37,6 +37,7 @@ public import MusicConjectures.Chords.SandpileCurveStep
 public import MusicConjectures.Chords.SandpileCurveTheta
 public import MusicConjectures.Chords.SandpileCurveUnits
 public import MusicConjectures.Chords.SandpileGeneral
+public import MusicConjectures.Chords.SandpileH2Assembly
 public import MusicConjectures.Chords.SandpileH2Chain
 public import MusicConjectures.Chords.SandpileH2Lattice
 public import MusicConjectures.Chords.SandpileH2Types
