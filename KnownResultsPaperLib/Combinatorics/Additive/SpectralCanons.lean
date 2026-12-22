@@ -1,50 +1,49 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
-public import PaperLibDropped.Combinatorics.Additive.SpectralSet.Squarefree
 
 /-!
-# Every canon rhythm is spectral on square-free pulse cycles and on cycles with two primes
+# Both voices of a canon are spectral when at most two primes divide both sizes
 
-A rhythm `A` of a rhythmic tiling canon on a pulse cycle of `n` pulses (`A ⊕ B = ℤ/n`) is
-*spectral* (`TilingCanons.IsSpectral`) when `|A|` frequencies are pairwise orthogonal on it. This
-is one half of Fuglede's conjecture on `ℤ/n` (tile implies spectral), here for two families of
-pulse cycles:
+A rhythmic tiling canon on a pulse cycle of `n` pulses is a pair of sets `A ⊕ B = ℤ/n`: the
+rhythm `A` and the entries `B`. A set is *spectral* (`TilingCanons.IsSpectral`) when as many
+frequencies as it has elements are pairwise orthogonal on it. Tile ⇒ spectral is one half of
+Fuglede's conjecture on `ℤ/n`.
 
-* `isSpectral_of_isTiling_of_squarefree`: `n` square-free (6, 10, 15, 30, …). A tile then has the
-  subgroup `|A| ℤ/n` as a second voice, and the annihilator of that subgroup is a spectrum. The
-  proof is PaperLib's `ZMod.tileToSpectral_of_squarefree` (`PaperLibDropped/…/SpectralSet/
-  Squarefree.lean`, a copy of a module PaperLib dropped at v4.37; AI-written and
-  agent-reviewed).
-* `isSpectral_of_isTiling_of_card_primeFactors_le_two'`: `n` with at most two prime factors
-  (every `p^k`, and 12, 24, 36, 72, …). The number of onsets divides `n`, so it has at most two
-  prime factors, and `TilingCanons.isSpectral_of_isTiling_of_card_primeFactors_le_two` applies.
-* `tileToSpectral_of_squarefree_or`: the two together, as a property of the pulse cycle.
+* `isSpectral_of_isTiling_of_card_primeFactors_gcd_le_two`: if at most two primes divide both
+  `|A|` and `|B|`, then `A` and `B` are both spectral. This is the most general statement here.
+* `isSpectral_of_isTiling_of_card_sq_primeFactors_le_two`: so tile ⇒ spectral holds on every
+  pulse cycle `n` that has at most two primes `p` with `p² ∣ n`. A prime dividing both sizes
+  divides `n = |A| |B|` twice. This covers square-free `n` (6, 10, 30, …), `n` with two prime
+  factors (every `p^k`, 12, 72, …), and 60, 180, 360, … (two squared primes).
 
-The smallest length covered by neither is 60 = 2²·3·5. It is not open: Malikiosis (below),
-Thm 1.5 p. 3, covers `n = p₁^a p₂ ⋯ p_k`, which includes 60; it is only not proved here. The pulse cycle of 72 of the Vuza canons has two prime
-factors, so its tiles are all spectral.
+Pulse cycles with three squared primes, from `2²·3²·5² = 900` on, are not covered by the results
+cited here.
 
-Only tile ⇒ spectral is proved here. The converse on square-free `n` is claimed by Tan and Zhang
-in the preprint https://arxiv.org/abs/2610.02218v1, Thm 1.1 p. 3.
+The proofs are PaperLib's (AI-written and agent-reviewed): the condition (T2) of Coven and
+Meyerowitz for both voices (`ZMod.IsTiling.satisfiesT2_of_card_primeFactors_gcd_le_two`,
+`PaperLib/Combinatorics/IntegerTiling/Tijdeman.lean`, by induction on the primes of `n` through
+Tijdeman's dilation theorem and the subgroup reduction), then a spectrum from (T1) and (T2)
+(`ZMod.IsTiling.isSpectral_of_satisfiesT2`), used through
+`TilingCanons.isSpectral_of_isTiling_of_satisfiesT2`.
 
 ## Sources
 
-* Two prime factors: E. M. Coven and A. Meyerowitz, *Tiling the integers with translates of one
-  finite set*, https://arxiv.org/abs/math/9802122, Thm B1 and B2 p. 2 (a tile meets (T1), and
-  (T2) when its size has at most two prime factors); I. Łaba, *The spectral set conjecture and
-  multiplicative properties of roots of polynomials*, J. London Math. Soc. 65 (2002) 661–671,
-  https://doi.org/10.1112/S0024610702003149, Thm 1.5(i) p. 3 of https://arxiv.org/abs/math/0010169
-  ((T1) and (T2) give a spectrum), the origin. The step "(T1) and (T2) give a spectrum" stated in
-  `ℤ/n` itself: R. D. Malikiosis, *On the structure of spectral and tiling subsets of cyclic
-  groups*, Forum Math. Sigma 10 (2022) e23, https://doi.org/10.1017/fms.2022.14, Thm 3.5(II)
-  p. 7. The Lean forms on `ℤ/n` are PaperLib's
-  (`ZMod.IsTiling.satisfiesT2_of_card_primeFactors_le_two`,
-  `ZMod.IsTiling.isSpectral_of_satisfiesT2`), used through `TilingCanons`.
-* Square-free: R. Shi, *Fuglede's conjecture holds on cyclic groups `ℤ_{pqr}`*, Discrete
-  Analysis 2019:14, https://arxiv.org/abs/1805.11261, Prop. 4.1 pp. 7–8 (on square-free `ℤ/n` a
-  set tiles exactly when it meets (T1) and (T2)), with Łaba 2002, Thm 1.5(i). Shi's Thm 1.3, the
-  full conjecture, is for `n = pqr` only.
+* I. Łaba, I. Londner, *Combinatorial and harmonic-analytic methods for integer tilings*, Forum
+  Math. Pi 10 (2022), https://doi.org/10.1017/fmp.2022.3, Cor. 6.2, p. 26 of
+  https://arxiv.org/abs/2106.14042v3 (at most two primes dividing both `|A|` and `|B|` give (T2)
+  for both), by Thm 6.1 p. 25 (subgroup reduction). The base case is E. M. Coven and
+  A. Meyerowitz, *Tiling the integers with translates of one finite set*,
+  https://arxiv.org/abs/math/9802122, Thm B1 and B2 p. 2.
+* (T1) and (T2) give a spectrum: I. Łaba, *The spectral set conjecture and multiplicative
+  properties of roots of polynomials*, J. London Math. Soc. 65 (2002) 661–671,
+  https://doi.org/10.1112/S0024610702003149, Thm 1.5(i) p. 3 of https://arxiv.org/abs/math/0010169,
+  the origin; stated in `ℤ/n` itself: R. D. Malikiosis, *On the structure of spectral and tiling
+  subsets of cyclic groups*, Forum Math. Sigma 10 (2022) e23,
+  https://doi.org/10.1017/fms.2022.14, Thm 3.5(II) p. 7. Malikiosis's Thm 1.5 p. 3
+  (`n = p^a q₁ ⋯ q_k`) is a special case of the first item.
+* Only tile ⇒ spectral is proved here. The converse on square-free `n` is claimed by Tan and
+  Zhang in the preprint https://arxiv.org/abs/2610.02218v1, Thm 1.1 p. 3.
 -/
 
 @[expose] public section
@@ -53,43 +52,42 @@ namespace TilingCanons
 
 open ZMod
 
-variable {n : ℕ}
+variable {n : ℕ} [NeZero n]
 
-/-- PaperLib's tiles: a rhythm that tiles the pulse cycle with some set of entries is a
-translational tile of `ZMod n`. -/
-theorem isTranslationalTile_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) :
-    PaperLib.AddCommGroup.IsTranslationalTile A :=
-  ⟨B, (isTiling_iff_isComplement A B).mp h⟩
+/-- **Two common primes.** In a canon `A ⊕ B = ℤ/n` where at most two primes divide both `|A|`
+and `|B|`, the rhythm and the entries are both spectral. -/
+theorem isSpectral_of_isTiling_of_card_primeFactors_gcd_le_two {A B : Finset (ZMod n)}
+    (h : IsTiling A B) (hgcd : (Nat.gcd A.card B.card).primeFactors.card ≤ 2) :
+    TilingCanons.IsSpectral A ∧ TilingCanons.IsSpectral B := by
+  obtain ⟨hA, hB⟩ := h.satisfiesT2_of_card_primeFactors_gcd_le_two hgcd
+  exact ⟨isSpectral_of_isTiling_of_satisfiesT2 h hA, isSpectral_of_isTiling_of_satisfiesT2 h.symm hB⟩
 
-variable [NeZero n]
+/-- **Pulse cycles with at most two squared primes.** If at most two primes `p` have `p² ∣ n`
+(square-free `n`, `n` with two prime factors, 60, 180, 360, …), every rhythm that tiles the
+pulse cycle is spectral, and so are its entries. -/
+theorem isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
+    (hn : (n.primeFactors.filter fun p => p ^ 2 ∣ n).card ≤ 2) {A B : Finset (ZMod n)}
+    (h : IsTiling A B) : TilingCanons.IsSpectral A ∧ TilingCanons.IsSpectral B := by
+  refine isSpectral_of_isTiling_of_card_primeFactors_gcd_le_two h ((Finset.card_le_card ?_).trans hn)
+  intro p hp
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  have hdA := (Nat.dvd_of_mem_primeFactors hp).trans (Nat.gcd_dvd_left _ _)
+  have hdB := (Nat.dvd_of_mem_primeFactors hp).trans (Nat.gcd_dvd_right _ _)
+  have hmul : A.card * B.card = n := h.card_mul_card
+  refine Finset.mem_filter.2 ⟨Nat.mem_primeFactors.2 ⟨hpp, hmul ▸ dvd_mul_of_dvd_left hdA _,
+    NeZero.ne n⟩, ?_⟩
+  rw [← hmul, sq]
+  exact mul_dvd_mul hdA hdB
 
-/-- PaperLib's spectral sets of `ZMod n` are spectral rhythms in the sense of `TilingCanons`. -/
-theorem isSpectral_of_isSpectralSet {A : Finset (ZMod n)}
-    (h : PaperLib.AddCommGroup.IsSpectralSet A) : TilingCanons.IsSpectral A := by
-  obtain ⟨Λ, -, hc, hΛ⟩ := PaperLib.ZMod.isSpectralSet_iff_exists_isCyclicSpectrum.mp h
-  refine ⟨Λ, hc.symm, fun l hl l' hl' hne => ?_⟩
-  simpa only [mul_comm] using hΛ l hl l' hl' hne
-
-/-- **Canons on a square-free pulse cycle.** Every rhythm that tiles a pulse cycle of square-free
-length is spectral. -/
+/-- Square-free pulse cycles (6, 10, 15, 30, …): every rhythm that tiles is spectral. -/
 theorem isSpectral_of_isTiling_of_squarefree (hn : Squarefree n) {A B : Finset (ZMod n)}
-    (h : IsTiling A B) : TilingCanons.IsSpectral A :=
-  isSpectral_of_isSpectralSet <|
-    (PaperLib.ZMod.tileToSpectral_of_squarefree hn) A (isTranslationalTile_of_isTiling h)
-
-/-- **Canons on a pulse cycle with at most two prime factors** (every prime power among them).
-Every rhythm that tiles it is spectral. -/
-theorem isSpectral_of_isTiling_of_card_primeFactors_le_two' (hn : n.primeFactors.card ≤ 2)
-    {A B : Finset (ZMod n)} (h : IsTiling A B) : TilingCanons.IsSpectral A := by
-  refine isSpectral_of_isTiling_of_card_primeFactors_le_two h ?_
-  have hdvd : A.card ∣ n := by
-    simpa [ZMod.card] using (isTranslationalTile_of_isTiling h).card_dvd
-  exact (Finset.card_le_card (Nat.primeFactors_mono hdvd (NeZero.ne n))).trans hn
-
-/-- Tile implies spectral on `ℤ/n` when `n` is square-free or has at most two prime factors. -/
-theorem tileToSpectral_of_squarefree_or (hn : Squarefree n ∨ n.primeFactors.card ≤ 2)
-    {A B : Finset (ZMod n)} (h : IsTiling A B) : TilingCanons.IsSpectral A :=
-  hn.elim (isSpectral_of_isTiling_of_squarefree · h)
-    (isSpectral_of_isTiling_of_card_primeFactors_le_two' · h)
+    (h : IsTiling A B) : TilingCanons.IsSpectral A := by
+  refine (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two ?_ h).1
+  have : (n.primeFactors.filter fun p => p ^ 2 ∣ n) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    intro p hp hsq
+    have := (Nat.squarefree_iff_prime_squarefree.1 hn) p (Nat.prime_of_mem_primeFactors hp)
+    exact this (by rwa [sq] at hsq)
+  simp [this]
 
 end TilingCanons
