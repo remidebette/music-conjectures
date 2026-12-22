@@ -14,8 +14,9 @@ rule `A → a` or `A → B C`) and runs the Cocke–Younger–Kasami algorithm o
 Younger 1967; Hopcroft, Motwani and Ullman, *Introduction to Automata Theory, Languages, and
 Computation*, 3rd ed., Pearson, 2006: the normal form in §7.1.5, CYK in §7.4.4). The table and its
 proof follow cslib-frontier's CYK (`CslibFrontier/Algorithms/Lean/CYK/Basic.lean`, Samuel
-Schlesinger, 2026), which cannot be imported next to PaperLib's parse trees: both libraries declare
-`ContextFreeGrammar.derives_append_iff`.
+Schlesinger, 2026). Up to PaperLib v4.36.0 the two could not be imported together (both declared
+`ContextFreeGrammar.derives_append_iff`); from v4.37.0 PaperLib's is private and cslib-frontier's
+is `Cslib.ForMathlib.ContextFreeGrammar.derives_append_iff`, so they now can.
 
 **The normal form.** A nonterminal of the new grammar is a list of old symbols, standing for their
 concatenation (so `[X]` stands for `X`). Its rules (`cnfRules`):

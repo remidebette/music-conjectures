@@ -36,7 +36,7 @@ Statements only (20 `sorry`).
 | 1.1 | regular languages closed under concatenation and star | in PaperLib: `Language.IsRegular.mul`, `.kstar` |
 | 1.2 | a regular expression's language is regular | in PaperLib: `matches'_isRegular` |
 | 1.3 | regular ⇒ some regular expression | in cslib: `Cslib.Language.IsRegular.iff_regex`, on Mathlib's `Language.IsRegular` and `RegularExpression` |
-| 2.1–2.3 | minimal automaton: existence, size, uniqueness | proved: `DFA.exists_reindex_eq_of_accepts_eq`, `DFA.isMinimal_iff`, `DFA.IsMinimal.card_eq`, `DFA.IsMinimal.exists_reindex_eq`, `Language.exists_isMinimal` (`KnownResults/Computability/MinimalDFA.lean`, Mathlib only) |
+| 2.1–2.3 | minimal automaton: existence, size, uniqueness | proved: `DFA.exists_reindex_eq_of_accepts_eq`, `DFA.isMinimal_iff`, `DFA.IsMinimal.card_eq`, `DFA.IsMinimal.exists_reindex_eq`, `Language.exists_isMinimal` (`KnownResultsCslib/Computability/MinimalDFA.lean`, on cslib-frontier's Myhill–Nerode file) |
 | 3.1 | Chomsky normal form | in PaperLib: `Language.IsContextFree.exists_CNF` |
 | 3.2 | pumping lemma | in PaperLib on grammars (`ContextFreeGrammar.pumping_lemma`); on languages proved: `Language.IsContextFree.pumping` (`KnownResultsPaperLib/Computability/ContextFreePumping.lean`) |
 | 3.3 | `aⁿbⁿcⁿ` is not context-free | proved: `Language.not_isContextFree_anbncn` (`NotContextFreeABC.lean`) |
@@ -56,7 +56,7 @@ Statements only (12 `sorry`).
 | 2.2 | substitution by context-free languages | proved: `Language.IsContextFree.subst` (`ContextFreeSubstitution.lean`) |
 | 2.3 | inverse homomorphic images | in PaperLib: `Language.IsContextFree.preimage_flatMap` |
 | 3.1 | Shamir's theorem | proved: `Language.IsContextFree.exists_shamir` (`Shamir.lean`); converse and iff over a finite alphabet, `Language.isContextFree_iff_exists_shamir` (`ShamirConverse.lean`) |
-| 3.2 | Chomsky–Schützenberger representation | proved: `Language.isContextFree_iff_exists_dyckLanguage_inf` (`ChomskySchutzenberger.lean`) |
+| 3.2 | Chomsky–Schützenberger representation | in cslib-frontier: `Cslib.Language.isContextFree_iff_exists_dyckLanguage_inf_isRegular` (our proof, deleted for it, was `Language.isContextFree_iff_exists_dyckLanguage_inf`) |
 | 4.1–4.3 | the hardest context-free language | proved: `Language.isContextFree_ndVersion`, `Language.exists_ndVersion_dyckLanguage_eq_preimage`, `Language.IsContextFree.exists_hardestLanguage`, `Language.isContextFree_of_hardestLanguage` (`HardestContextFree.lean`) |
 
 ## Looked at

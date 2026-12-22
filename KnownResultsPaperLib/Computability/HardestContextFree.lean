@@ -3,6 +3,7 @@ module
 public import KnownResultsPaperLib.Computability.Shamir
 public import KnownResultsPaperLib.Computability.ContextFreeSubstitution
 public import Mathlib.Basic.Countable.Defs
+public import Mathlib.Data.Fintype.Option
 
 import KnownResultsPaperLib.Computability.FiniteLanguage
 import Mathlib.Data.Set.Finite.Range

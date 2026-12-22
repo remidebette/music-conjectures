@@ -13,17 +13,19 @@ literature, with the heavy libraries Hearsight does not carry.
 
 ## What is here
 
-Three Lean libraries, by where a result can go next:
+Four Lean libraries, by where a result can go next:
 
 | Library | What | Builds on | Where it can go |
 |---|---|---|---|
 | `KnownResults/` | results already in the literature and not found in Lean (the hexachord theorem, Lovász's leaf exchanges, Serre's trees of representatives, ...) | Mathlib and Tau Ceti only | offered to [Tau Ceti](https://github.com/TauCetiProject) or Mathlib, result by result; index in `notes/known/README.md` |
 | `KnownResultsPaperLib/` | the same, when the proof uses PaperLib (maximally even scales, rhythmic tiling canons) | Mathlib, Tau Ceti, PaperLib, `KnownResults` | moves to `KnownResults/` once the PaperLib lemmas it uses are upstream |
+| `KnownResultsCslib/` | the same, when the proof uses [cslib](https://github.com/leanprover/cslib) or [cslib-frontier](https://github.com/cslib-community/cslib-frontier) (determinacy of parity, memory and Muller games) | Mathlib, Tau Ceti, cslib, cslib-frontier, `KnownResults` | moves to `KnownResults/` once what it uses is upstream, or offered to cslib |
 | `MusicConjectures/` | the theory Hearsight uses (harmony, grammars of chord progressions, metre and form, voice leading, the Tonnetz), open problems and our own conjectures | anything | what Hearsight can use goes back by hand into `MusicSpec` and its guides; a conjecture or a solved open problem can become a statement for [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) or [Left to Solve](https://lefttosolve.com) |
 
 Also: `CFSG/`, a slice of Axiom Math's CFSG formalisation copied unchanged (the Burnside–Schur
 theorem, Apache-2.0; `CFSG/README.md`), `PaperLibDropped/`, credited copies of modules PaperLib dropped at release
-v4.37.0 and did not reinstate, which we use or which may serve us, to delete once upstream has them
+v4.37.0 and did not reinstate, which we use or which may serve us (those not used yet are out of the
+default target, in `PaperLibDroppedUnused`), to delete once upstream has them
 (`PaperLibDropped/README.md`), and `notes/` (one note per problem, the music anchors, the known results, what we sent to other
 libraries), `scripts/` (searches and enumerations in Python and C++, the generators of the data
 the kernel checks), `notes/drafts/` (Lean statements outside the library).
@@ -178,6 +180,8 @@ generators print).
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
+| `scripts/loop_counts.py` | loops of chord-change rules counted by matrix powers, and the eigenvalues, for P, L, R and the strong root moves (checks `LoopCounts.lean`) |
+| `scripts/return_times.py` | mean return times of random chord progressions in exact fractions, by the first-step equations, and a rule pulling towards home (checks `ReturnTimes.lean`) |
 
 ## Setup
 
@@ -191,6 +195,7 @@ lake build TwelveHex  # the 3487 count: about 20 min more, up to 18 GB of memory
 lake build BackbiteHex  # backbites on hexagonal pads: about 4 min, up to 21 GB of memory
 lake build BCIFifteen  # 15 notes is BCI, by computation: about 2.5 min
 lake build CrossChecks  # cross-checks of general results (SevenHex, OrbitCoverSeven, ...)
+lake build PaperLibDroppedUnused  # the copies of dropped PaperLib code nothing uses yet: about 5 min on one core
 uv run scripts/lts_scan.py
 ```
 
@@ -214,4 +219,5 @@ compiles the drafts, and checks with `scripts/CheckAxioms.lean` that the library
 `propext`, `Classical.choice` and `Quot.sound`. `TwelveHex` (about 18 GB of memory),
 `BackbiteHex` (about 21 GB) and `TwelveNotes` (the 747 count by levels, about 5 min; the default
 target proves it by the sweep, `SweepSquare`) and `BCIFifteen` (about 2.5 min) are built by hand, and so are the cross-checks
-(`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.
+(`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`), and so are
+the copies of `PaperLibDropped/` that nothing uses yet (`PaperLibDroppedUnused`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.

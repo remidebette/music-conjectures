@@ -155,12 +155,12 @@ theorem exists_diffCount_eq_of_isPreprimitive {A : Finset (ZMod n)} (hn : ¬ n.P
   have hmem : ∀ k ∈ K, ∃ c : ZMod n, k = Equiv.addRight c := by
     intro k hk
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
-    exact ⟨_, addRight_zpow 1 j⟩
+    exact ⟨_, Equiv.zsmul_addRight 1 j⟩
   have hKG : K ≤ G := (Subgroup.zpowers_le).mpr (blocks_image_add A 1)
   have : MulAction.IsPretransitive K (ZMod n) := ⟨fun x y => by
     refine ⟨⟨(Equiv.addRight (1 : ZMod n)) ^ ((y - x).val : ℤ), Subgroup.zpow_mem_zpowers _ _⟩, ?_⟩
     change ((Equiv.addRight (1 : ZMod n)) ^ ((y - x).val : ℤ)) x = y
-    rw [addRight_zpow, Equiv.coe_addRight, zsmul_one, Int.cast_natCast, ZMod.natCast_zmod_val]
+    rw [Equiv.zsmul_addRight, Equiv.coe_addRight, zsmul_one, Int.cast_natCast, ZMod.natCast_zmod_val]
     show x + (y - x) = y
     ring⟩
   have hK : ∀ x : ZMod n, MulAction.stabilizer K x = ⊥ := by

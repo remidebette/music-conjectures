@@ -15,6 +15,14 @@ languages, with one constant for both bounds. It is used for `aⁿ bⁿ cⁿ`
 Computation* (Addison-Wesley, 1979), Lemma 6.1, p. 127. The Lean rests on PaperLib's
 `ContextFreeGrammar.pumping_lemma` (`PaperLib/Computability/ContextFree/Basic.lean`, release
 v4.36.0; PaperLib is AI-written and agent-reviewed).
+
+cslib-frontier proves the same lemma (`Cslib.ForMathlib.Language.IsContextFree.pumping_lemma`,
+`CslibFrontier/Computability/Languages/ContextFreePumping.lean`) and that `aⁿ⁺¹bⁿ⁺¹cⁿ⁺¹` is not
+context-free over any alphabet. They are not used here: that module imports
+`CslibFrontier/Computability/Languages/LanguageHom.lean`, whose `Language.subst` and
+`Language.mem_subst` clash with ours in `ContextFreeSubstitution.lean`, so the two cannot be
+imported together (as `scripts/CheckAxioms.lean` does); and `ContextFreeNotClosed.lean`, on
+PaperLib, uses `NotContextFreeABC.lean`, which a cslib-based library could not offer it.
 -/
 
 @[expose] public section

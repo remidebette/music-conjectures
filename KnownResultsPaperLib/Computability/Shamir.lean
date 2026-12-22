@@ -1,6 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Computability.ChomskySchutzenberger
+public import PaperLib.Computability.ContextFree.Closure
 public import PaperLib.Computability.ContextFree.Dyck
 public import PaperLib.Computability.ContextFree.GreibachNormalForm
 
@@ -50,8 +50,8 @@ The Lean rests on PaperLib (release v4.36.0; PaperLib is AI-written and agent-re
 `ContextFreeGrammar.languageAt`, `mem_languageAt_iff`, `language_eq_languageAt_initial`,
 `derives_append_iff`, `derives_nil_iff` and `derives_terminal_iff` (`PaperLib/Computability/ContextFree/Basic.lean`);
 `Language.IsContextFree.inf_isRegular` (`PaperLib/Computability/ContextFree/Closure.lean`).
-From this repository: `Language.isRegular_ne_nil`
-(`KnownResultsPaperLib/Computability/ChomskySchutzenberger.lean`).
+The regularity of the nonempty words, `Language.isRegular_ne_nil`, is proved here (found neither in
+Mathlib nor in PaperLib).
 -/
 
 @[expose] public section
@@ -59,6 +59,22 @@ From this repository: `Language.isRegular_ne_nil`
 universe u
 
 open RestrictedDyckMonoid ContextFreeGrammar
+
+namespace Language
+
+/-- The nonempty words form a regular language. -/
+theorem isRegular_ne_nil (β : Type*) : IsRegular ({w | w ≠ []} : Language β) := by
+  refine ⟨Bool, inferInstance, ⟨fun _ _ ↦ true, false, {true}⟩, ?_⟩
+  have key : ∀ l : List β, List.foldl (fun (_ : Bool) (_ : β) ↦ true) true l = true := by
+    intro l; induction l <;> simp_all
+  ext w
+  cases w with
+  | nil => exact ⟨fun h ↦ (by cases h), fun h ↦ absurd rfl h⟩
+  | cons x l =>
+    simp only [DFA.mem_accepts, DFA.eval, DFA.evalFrom, List.foldl_cons, key]
+    exact ⟨fun _ ↦ List.cons_ne_nil x l, fun _ ↦ rfl⟩
+
+end Language
 
 namespace Shamir
 

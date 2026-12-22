@@ -3,6 +3,7 @@ module
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.Combinatorics.MaximallyEven.Preimage
 public import Mathlib.Algebra.Order.Round
+public import Mathlib.Analysis.Normed.Ring.Finite
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
@@ -335,10 +336,6 @@ theorem sum_preimageSet (hg : Nat.gcd c d = g) (hc : c = g * c') (hd : d = g * d
     ring
   simp only [h, sum_const, card_range, nsmul_eq_mul]
 
-theorem norm_stdAddChar (j : ZMod c) : ‖ZMod.stdAddChar j‖ = 1 := by
-  rw [ZMod.stdAddChar_apply]
-  exact Circle.norm_coe _
-
 theorem stdAddChar_neg_natCast_ne_one {n : ℕ} (hn : 0 < n) (hnc : n < c) :
     ZMod.stdAddChar (-(n : ZMod c)) ≠ 1 := by
   intro h
@@ -363,7 +360,7 @@ theorem norm_sum_preimageSet (hg : Nat.gcd c d = g) (hc : c = g * c') (hd : d = 
     ‖∑ x ∈ preimageSet c d t, ZMod.stdAddChar (-(x * (d : ZMod c)))‖ =
       ‖∑ x ∈ preimageSet c d u, ZMod.stdAddChar (-(x * (d : ZMod c)))‖ := by
   rw [sum_preimageSet hg hc hd hg0 hdc hcop hy, sum_preimageSet hg hc hd hg0 hdc hcop hy,
-    norm_mul, norm_mul, norm_mul, norm_mul, norm_stdAddChar, norm_stdAddChar]
+    norm_mul, norm_mul, norm_mul, norm_mul, AddChar.norm_apply, AddChar.norm_apply]
 
 /-- Moving `t` by one turns the coefficient by `e(-g / c) ≠ 1`, so it changes. -/
 theorem sum_preimageSet_add_one_ne (hg : Nat.gcd c d = g) (hc : c = g * c') (hd : d = g * d')
@@ -382,7 +379,7 @@ theorem sum_preimageSet_add_one_ne (hg : Nat.gcd c d = g) (hc : c = g * c') (hd 
   rw [hχ] at h
   have hg' : (g : ℂ) ≠ 0 := by exact_mod_cast hg0.ne'
   have hχ0 : ZMod.stdAddChar (-((g * t : ℤ) : ZMod c)) ≠ 0 := by
-    rw [← norm_ne_zero_iff, norm_stdAddChar]
+    rw [← norm_ne_zero_iff, AddChar.norm_apply]
     exact one_ne_zero
   have hG := geom_sum_stdAddChar_ne_zero (c := c) hd hd0 hdc'
   have hω := stdAddChar_neg_natCast_ne_one (c := c) hg0

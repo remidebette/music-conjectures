@@ -16,6 +16,8 @@ public import Mathlib.Order.Filter.Finite
 public import Mathlib.Data.Fintype.Lattice
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Basic.Finite.Prod
+public import Mathlib.Data.Set.Finite.Lemmas
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Parity conditions and game arenas
@@ -74,7 +76,31 @@ def WinsFrom (G : Arena V) (W : Set (ℕ → V)) (i : Fin 2) (σ : V → V) (v :
     ∀ π : ℕ → V, G.IsPlay π → π 0 = v →
       (∀ n, G.owner (π n) = i → π (n + 1) = σ (π n)) → π ∈ W
 
+/-- 2.0 of roadmap 3371: the strategy of player `i` with memory `M`, initial memory `m₀`, update
+`upd` and choice `nxt` wins `W` from `v`: `nxt m u` is a move whenever `i` owns `u`, and every
+play `π` from `v` lies in `W` when, with `μ 0 = m₀` and `μ (n + 1) = upd (μ n) (π n)`, it moves to
+`nxt (μ n) (π n)` at each vertex `π n` of `i`. -/
+def WinsFromWithMemory (G : Arena V) (W : Set (ℕ → V)) (i : Fin 2) {M : Type*} (m₀ : M)
+    (upd : M → V → M) (nxt : M → V → V) (v : V) : Prop :=
+  (∀ m u, G.owner u = i → G.Move u (nxt m u)) ∧
+    ∀ (π : ℕ → V) (μ : ℕ → M), G.IsPlay π → π 0 = v → μ 0 = m₀ →
+      (∀ n, μ (n + 1) = upd (μ n) (π n)) →
+      (∀ n, G.owner (π n) = i → π (n + 1) = nxt (μ n) (π n)) → π ∈ W
+
 end Arena
+
+/-- If a sequence takes the value `P` infinitely often and is eventually at most `P`, it meets
+the parity condition of player `i` exactly when `P` has the parity of `i`. -/
+theorem parityWins_iff_of_frequently_of_eventually {c : ℕ → ℕ} {P : ℕ}
+    (h1 : ∃ᶠ n in atTop, c n = P) (h2 : ∀ᶠ n in atTop, c n ≤ P) (i : Fin 2) :
+    ParityWins i c ↔ P % 2 = i.val := by
+  constructor
+  · rintro ⟨p, hp, hfp, hep⟩
+    obtain ⟨n, hn1, hn2⟩ := (hfp.and_eventually h2).exists
+    obtain ⟨n', hn1', hn2'⟩ := (h1.and_eventually hep).exists
+    rwa [show P = p by omega]
+  · intro hP
+    exact ⟨P, hP, h1, h2⟩
 
 /-- The values a sequence takes infinitely often. -/
 def infOften {τ : Type*} (r : ℕ → τ) : Set τ :=
@@ -126,6 +152,33 @@ theorem parityWins_comp_iff (f : τ → ℕ) (r : ℕ → τ) (i : Fin 2) :
     simpa [hn] using hle
   · intro h
     exact (eventually_mem_infOften r).mono fun n hn => h _ hn
+
+/-- Along a sequence in a finite type, the parity condition is decided by one number: the largest
+value of `f` on the elements seen infinitely often. -/
+theorem exists_parityWins_comp_iff (f : τ → ℕ) (r : ℕ → τ) :
+    ∃ P, ∀ i : Fin 2, ParityWins i (f ∘ r) ↔ P % 2 = i.val := by
+  have hne : (infOften r).Nonempty :=
+    let ⟨n, hn⟩ := (eventually_mem_infOften r).exists; ⟨_, hn⟩
+  have hfin := Set.toFinite (infOften r)
+  obtain ⟨q₀, hq₀, hmax⟩ := Finset.exists_max_image hfin.toFinset f (hfin.toFinset_nonempty.2 hne)
+  rw [Set.Finite.mem_toFinset] at hq₀
+  replace hmax : ∀ q ∈ infOften r, f q ≤ f q₀ := fun q hq => hmax q (hfin.mem_toFinset.2 hq)
+  refine ⟨f q₀, fun i => ?_⟩
+  rw [parityWins_comp_iff]
+  constructor
+  · rintro ⟨p, hp, ⟨q, hq, rfl⟩, hle⟩
+    rwa [← le_antisymm (hmax q hq) (hle q₀ hq₀)]
+  · intro h
+    exact ⟨f q₀, h, ⟨q₀, hq₀, rfl⟩, hmax⟩
+
+/-- Along a sequence in a finite type, player `1` wins the parity condition exactly when player `0`
+does not. -/
+theorem parityWins_one_comp_iff_not (f : τ → ℕ) (r : ℕ → τ) :
+    ParityWins 1 (f ∘ r) ↔ ¬ ParityWins 0 (f ∘ r) := by
+  obtain ⟨P, hP⟩ := exists_parityWins_comp_iff f r
+  rw [hP, hP]
+  simp only [Fin.val_zero, Fin.val_one]
+  omega
 
 end InfOften
 
