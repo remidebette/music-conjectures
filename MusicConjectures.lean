@@ -22,8 +22,11 @@ public import MusicConjectures.Regions.Swap
 public import MusicConjectures.Chords.Sandpile
 public import MusicConjectures.Chords.SandpileCirculant
 public import MusicConjectures.Chords.SandpileBranchOrder
+public import MusicConjectures.Chords.SandpileCurveLevels
+public import MusicConjectures.Chords.SandpileCurvePowers
 public import MusicConjectures.Chords.SandpileCurveRegular
 public import MusicConjectures.Chords.SandpileCurveRing
+public import MusicConjectures.Chords.SandpileCurveStep
 public import MusicConjectures.Chords.SandpileCurveUnits
 public import MusicConjectures.Chords.SandpileGeneral
 public import MusicConjectures.Chords.SandpileH2Chain
