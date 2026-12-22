@@ -34,6 +34,24 @@ classes must be matched by the map that the even part already fixes. What closes
 classes (the full classes of the other coset), the bijection keeping both. Babai's DCI theorem on
 `ZMod 3` holds for coloured digraphs, so the `q p` proof should run with colours.
 
+**The coloured statement, made precise** (case `H = {0, 2, 4}`; `{0, 3}` is the same with the
+roles of 2 and 3 swapped). By the Chinese remainder theorem write a note of `ZMod (6 p)` as
+`(ε, y)` with `ε ∈ ZMod 2` and `y ∈ ZMod (3 p)`, and `π : ZMod (3 p) → ZMod 3` for the class map.
+The chord is `A = {0} × A' ∪ {1} × π⁻¹ F` with `A' ⊆ ZMod (3 p)` (the split part) and
+`F ⊆ ZMod 3` (the full odd classes). The note `(ε, y)` lies in the block `(δ, z) - A` exactly when
+
+- `ε = δ` and `y ∈ z - A'` (the web of `A'`), or
+- `ε = δ + 1` and `π z - π y ∈ F` (the web of `F` on three notes, lifted through `π`).
+
+So the web of `A` is **two copies of the web of `A'`**, one per parity, **joined crosswise by
+the lifted web of `F`**. Up to complement and translation `F` is empty, full, or `{0}`, and only
+`{0}` is not already handled by the `3 p` theorem. What is to be shown: if a bijection of notes and
+one of blocks keep both relations from `(A', {0})` to `(B', {c})`, then some affine map
+`y ↦ u y + b` of `ZMod (3 p)` with `u A' + b = B'` also has `b ≡ c` modulo 3. The affine maps
+from `A'` to `B'` form a coset of the affine stabilizer of `A'`; the point is that the colour
+picks out a class that this coset reaches. Not proved yet; the `q p` proof should carry it, since
+every map it builds is class-compatible.
+
 Probe (`node scripts/bci_2qp_coupling.js N 2000`): chords with split classes in `{0, 2, 4}` or `{0, 3}` and a random pattern
 of full classes, against the same split part with every other full pattern of the same size;
 about 9 600 pairs each on 30, 42, 66 and 78, from 1 450 to 2 080 with one web, **every one of them
