@@ -95,6 +95,7 @@ public import MusicConjectures.Harmony.Colour
 public import MusicConjectures.Harmony.Modulation
 public import MusicConjectures.Metre.Form
 public import MusicConjectures.Harmony.LoopCounts
+public import MusicConjectures.Harmony.LoopNecklaces
 public import MusicConjectures.Harmony.Loops
 public import MusicConjectures.Harmony.ReturnTimes
 public import MusicConjectures.Harmony.Pivots
