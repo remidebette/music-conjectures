@@ -46,7 +46,7 @@ for a web isomorphism. No pair with the same web fails to be affine:
 
 | n | H | chords | affine classes | pairs tested | same web, not affine |
 |---|---|---|---|---|---|
-| 30 | {0,3} | all | | 2 | 0 |
+| 30 | {0,3} | 7 950 | 168 | 2 | 0 |
 | 30 | {0,2,4} | 114 750 | 1 100 | 46 | 0 |
 | 42 | {0,3} | 137 298 | 1 180 | 32 | 0 |
 | 42 | {0,2,4} | 1 183 693 | 4 930 | 200 | 0 |
