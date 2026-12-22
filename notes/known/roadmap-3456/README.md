@@ -1,9 +1,11 @@
-# Tau Ceti roadmap 3456: maximally even sets and well-formed scales (closed)
+# Tau Ceti roadmap 3456: maximally even sets and well-formed scales (closed, then reopened)
 
 The Tau Ceti roadmap pull request https://github.com/TauCetiProject/TauCetiRoadmap/pull/3456
 (*MaximallyEvenSetsAndWellFormedScales*, by Brett Koonce, branch
 `maximally-even-sets-well-formed-scales` of brettkoonce/TauCetiRoadmap, last head `f330626`) was
-closed unmerged by its author as outside Tau Ceti's scope, with the branch kept. Its
+closed unmerged by its author as outside Tau Ceti's scope, with the branch kept, then reopened by
+the author, its scope left to the other maintainers. The author wrote that we may use its code
+and text as we like, and that this copy and its credit are fine as they are (`notes/upstream.md`). Its
 `Suggested.lean` is copied in this folder under its Apache-2.0 licence, not built here: it holds the
 target statements (with `sorry`) and the one proof, 4.2. Its README is not copied; below, in our
 words, are its targets, how it planned to prove them, and where we stand. Numbers are the
