@@ -150,6 +150,22 @@ permutation `h̄` keeping the orbitals of `C̄` lifts to an element of `C^(2) = 
 adds no offset). This is a `ZMod p` cochain problem on that graph of pairs: it is solvable when
 the given differences add up to `0` around every cycle. Not settled.
 
+**Data from the groups of webs** (`scripts/bci_web_aut.js` computes the order of the group of
+a web by orbits along a base; `bci_2qp_aut_sample.js` samples chords built from classes modulo a
+divisor, each class empty, full or random; `bci_2qp_centralizer.js` enumerates small groups and
+the class group of the centralizer of adding 6):
+
+- Case A is **not** trivial: on 42 about a third of the sampled structured chords with `49 ∤ |G|`
+  have a group larger than its affine part (orders 126, 168, 252, 2 688, … and very large ones
+  from wreath-like symmetries); on 30 likewise. Random unstructured chords never do (287 of 287
+  on 42 are affine only).
+- For every such group small enough to enumerate (up to 200 000 elements: 6 on 42, 2 on 66),
+  the class group of the centralizer has order 6, 18 or 24 and is **never** the bad group of
+  order 36; every 6-cycle in it is conjugate to a power of `x ↦ x + 1`.
+
+So the obstacle has not been met on an actual chord, but the sample of small non-affine groups is
+thin, and the large ones (where the group is a wreath-like product) are not covered.
+
 This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, Theorem 3.2, p. 124)
 uses 2-closure throughout; his induction is on the order of a 2-closed group, and his composite
 step (Theorem 3.6, pp. 131–134) shows the Schur ring is a tensor product.
