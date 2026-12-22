@@ -166,6 +166,37 @@ the class group of the centralizer of adding 6):
 So the obstacle has not been met on an actual chord, but the sample of small non-affine groups is
 thin, and the large ones (where the group is a wreath-like product) are not covered.
 
+**Where the extra symmetries come from: fibre kernels.** For a prime `r` dividing `n`, let `K_r`
+be the subgroup of `G` keeping every class modulo `n / r` (of notes and of blocks); it contains
+the `r` adding maps of multiples of `n / r`. On the sampled structured chords
+(`node scripts/bci_2qp_fibre_kernel.js scripts/bci_web_aut.js N 1500`):
+
+| n | groups larger than affine | some `K_r > r` | some `r²` divides `|K_r|` | split classes mod `n/r` in a coset |
+|---|---|---|---|---|
+| 42 | 87 | 87 | 87 | 87 |
+| 30 | 131 | 131 | 130 | 130 |
+
+The one exception on 30 (`[0,2,6,8,12,14,18,20,23,24,26,28]`, group of order 720) is a `p < m`
+note clock (5 < 6), outside the `p > 2 q` family here. Examples on 42: `[3,6,8,29,30]` (order
+168) keeps the classes modulo 21, with one full pair `{8, 29}` and three split classes
+`{3, 6, 9}` inside the coset `3 ZMod 21`; `[2,3,4,9,10,16,17,18,23,24,25,30,31,32,37,38,41]`
+(order 126) keeps the classes modulo 14, five full and two split.
+
+This suggests the **reduction lemma** to prove: *if the group of the web of `A` on `2 q p` notes
+is larger than its affine part, then for some prime `r` dividing `n`, `r²` divides `|K_r|`.*
+Then for `r = 2, 3` every element of order `r` in `K_r` is a fibre translation (on a fibre of
+2 or 3 notes the only `r`-cycles are adding `± n / r`), so `K_r` holds a skew fibre translation
+and the split classes modulo `n / r` lie in a coset of a proper subgroup
+(`BCIFiberSylow`, which does not need `r` to be large); for `r = p` it is case B. Either way
+`A` is built from a smaller note clock, and the coupling between its split part and its full
+classes is the coloured statement above. The lemma has the shape of the Schur ring dichotomy
+over cyclic groups (a Schur ring over `ZMod n` is a tensor product, a generalized wreath product,
+or cyclotomic up to small cases: Leung and Man, J. Algebra 183 (1996) and 197 (1997); Evdokimov
+and Ponomarenko for its use on CI questions): the generalized wreath case is exactly a big fibre
+kernel, and the cyclotomic case gives a group inside the affine maps. Whether it applies to the
+group of a web (which acts on notes and blocks, not on one copy of `ZMod n`) is the point to
+check; pages to add when it is used.
+
 This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, Theorem 3.2, p. 124)
 uses 2-closure throughout; his induction is on the order of a 2-closed group, and his composite
 step (Theorem 3.6, pp. 131–134) shows the Schur ring is a tensor product.

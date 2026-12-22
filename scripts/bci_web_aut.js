@@ -31,8 +31,8 @@ function search(g, ca, cb, budget) {
   return null;
 }
 // |Aut| and a set of generators (transversal elements)
-function autGroup(n, A) {
-  const g = haar(n, A); const V = 2 * n; let c = []; for (let x = 0; x < V; x++) c.push(x < n ? 0 : 1);
+function autGroup(n, A, colour) {
+  const g = haar(n, A); const V = 2 * n; let c = []; for (let x = 0; x < V; x++) c.push(colour ? colour(x) : x < n ? 0 : 1);
   refine(g, c, c.slice()); c = c.slice(); { const d = c.slice(); refine(g, c, d); }
   let order = 1n; const gens = [];
   for (;;) {
