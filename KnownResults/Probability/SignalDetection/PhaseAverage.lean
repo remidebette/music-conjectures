@@ -25,7 +25,14 @@ over a whole period leaves the integral unchanged, and Tau Ceti's
 
 ## Source
 
-The roadmap's target 4.1 (Brett Koonce, Apache-2.0); it gives no page for it. The proofs are ours.
+P. Schniter, *ECE 806*, handout "noncoherentAM4",
+https://phil-schniter.web.app/ee806/handouts/noncoherentAM4.pdf, slide 10: the likelihood ratio
+averaged over a uniform phase is an exponential times `I₀`; with `a = b` and
+`r = √(y_c² + y_s²)/(σ² b)` in its notation it is `exp(−a²/2) I₀(a r)`. Also *EE 527*, Iowa State
+University, Spring 2008, handout 5c,
+https://home.engineering.iastate.edu/~namrata/EE527_Spring08/l5c.pdf, pp. 3–8, the ratio with
+`I₀` on p. 7. The statement is the roadmap's target 4.1 (Brett Koonce, Apache-2.0); the proofs are
+ours.
 -/
 
 @[expose] public section

@@ -22,9 +22,11 @@ the defect `⟪w, S w⟫ ⟪q, S q⟫ - ⟪q, S w⟫²` is `⟪w, S w⟫ ⟪e, S
 
 ## Source
 
-R. Nowak, *ECE 830 Statistical Signal Processing*, University of Wisconsin–Madison, Fall 2011,
-Lecture 6, Lemma 1 (as the roadmap cites it). The statement is the roadmap's (Brett Koonce,
-Apache-2.0); the proof is ours.
+R. Vio and P. Andreani, arXiv 2107.09378v1, https://arxiv.org/abs/2107.09378, §4 pp. 2–3,
+eq. (24): the matched filter maximizes the signal-to-noise ratio, which for a known mean shift is
+the deflection. They obtain it by a constrained minimization; the proof here, by the Cauchy–Schwarz
+inequality for the inner product `⟪S⁻¹ ·, ·⟫`, is ours. The statement is the roadmap's
+(Brett Koonce, Apache-2.0).
 -/
 
 @[expose] public section

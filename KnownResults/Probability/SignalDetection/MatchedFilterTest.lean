@@ -32,9 +32,15 @@ run directly.
 
 ## Source
 
-J. Neyman and E. S. Pearson, *On the problem of the most efficient tests of statistical
-hypotheses*, Phil. Trans. R. Soc. A 231 (1933), https://doi.org/10.1098/rsta.1933.0009, for the
-lemma. The statements are the roadmap's (Brett Koonce, Apache-2.0); the proofs are ours.
+J. Neyman and E. S. Pearson, *On the problem of the most efficient tests of statistical hypotheses*,
+Phil. Trans. R. Soc. A 231 (1933), https://doi.org/10.1098/rsta.1933.0009, for the lemma. R. Nowak,
+*ECE 830 Statistical Signal Processing*, University of Wisconsin–Madison, Fall 2011, Lecture 6,
+https://nowak.ece.wisc.edu/ece830/ece830_fall11_lecture6.pdf: Lemma 1 (Neyman–Pearson) p. 2 and the
+detection probability p. 4; R. Nowak, *ECE 830 Statistical Signal Processing*, University of
+Wisconsin–Madison, Fall 2011, Lecture 8,
+https://nowak.ece.wisc.edu/ece830/ece830_fall11_lecture8.pdf: the matched filter, §1 and §1.1 p. 1,
+and its detection probability, §1.3 p. 2. The statements are the roadmap's (Brett Koonce,
+Apache-2.0); the proofs are ours.
 -/
 
 @[expose] public section

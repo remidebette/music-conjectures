@@ -20,9 +20,9 @@ for the symmetric `S⁻¹`.
 
 ## Source
 
-R. Nowak, *ECE 830 Statistical Signal Processing*, University of Wisconsin–Madison, Fall 2010,
-Lecture 8, §1 (as the roadmap cites it). The statement is the roadmap's (Brett Koonce,
-Apache-2.0); the proof is ours.
+R. Nowak, *ECE 830 Statistical Signal Processing*, University of Wisconsin–Madison, Fall 2011,
+Lecture 6, https://nowak.ece.wisc.edu/ece830/ece830_fall11_lecture6.pdf: the likelihood ratio, §1.1
+pp. 3–4. The statement is the roadmap's (Brett Koonce, Apache-2.0); the proof is ours.
 -/
 
 @[expose] public section
