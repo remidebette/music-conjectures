@@ -15,7 +15,8 @@ Fuglede's conjecture on `ℤ/n`.
 * `isSpectral_of_isTiling_of_card_sq_primeFactors_le_two`: so tile ⇒ spectral holds on every
   pulse cycle `n` that has at most two primes `p` with `p² ∣ n`. A prime dividing both sizes
   divides `n = |A| |B|` twice. This covers square-free `n` (6, 10, 30, …), `n` with two prime
-  factors (every `p^k`, 12, 72, …), and 60, 180, 360, … (two squared primes).
+  factors (every `p^k`, 12, 72, …), and 60, 180, 360, … (two squared primes). Coprime sizes,
+  and sizes with at most two prime factors, are the special cases of the first item.
 
 Pulse cycles with three squared primes, from `2²·3²·5² = 900` on, are not covered by the results
 cited here.
@@ -78,16 +79,5 @@ theorem isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
     NeZero.ne n⟩, ?_⟩
   rw [← hmul, sq]
   exact mul_dvd_mul hdA hdB
-
-/-- Square-free pulse cycles (6, 10, 15, 30, …): every rhythm that tiles is spectral. -/
-theorem isSpectral_of_isTiling_of_squarefree (hn : Squarefree n) {A B : Finset (ZMod n)}
-    (h : IsTiling A B) : TilingCanons.IsSpectral A := by
-  refine (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two ?_ h).1
-  have : (n.primeFactors.filter fun p => p ^ 2 ∣ n) = ∅ := by
-    rw [Finset.filter_eq_empty_iff]
-    intro p hp hsq
-    have := (Nat.squarefree_iff_prime_squarefree.1 hn) p (Nat.prime_of_mem_primeFactors hp)
-    exact this (by rwa [sq] at hsq)
-  simp [this]
 
 end TilingCanons
