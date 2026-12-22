@@ -4,6 +4,10 @@ public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Computability.MinimalDFA
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.UltimatelyPeriodic
+public import KnownResults.Computability.OmegaAutomata.UniformPositional
+public import KnownResults.Computability.OmegaAutomata.ParityCycles
+public import KnownResults.Computability.OmegaAutomata.LatestAppearance
+public import KnownResults.Computability.OmegaAutomata.MullerToParity
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
