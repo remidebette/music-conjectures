@@ -464,6 +464,41 @@ What this leaves:
    around the cycle. Lemma 2 is the case where the odd parts already coincide, and there the
    holonomy is killed by halving (`β = (a - b)/2`), which uses `m` odd.
 
+   *The holonomy closes when `gcd(m, φ(m)) = 1`* (30, 66, 70, 102, …; not 42 or 78, where 3
+   divides `p - 1`). Assume (F): `A_0` and `A_1` are aperiodic in `ZMod m` and `A_1` is not a
+   translate of `A_0`. Then for every regular cyclic `C ≤ G`, `C` is conjugate in `G` to `T`.
+
+   1. *Same note orbits.* By the step above (Muzychuk–Ponomarenko, Theorem 2.1, p. 4), a
+      conjugate `C'` of `C` lies in a group `L ≤ G` keeping the two parity classes of notes as
+      blocks; its odd part `C'^2` has odd order, so fixes both classes, and its orbits on the
+      notes are the two classes, as for `T_m`.
+   2. *Faithful on the even notes.* Let `K ≤ G` keep both parity classes of notes. An element of
+      `K` fixing every even note fixes every block: block `(δ, z)` meets the even notes in
+      `z - A_δ`, and under (F) these `2 m` sets are distinct. It then fixes every odd note, whose
+      blocks `(δ, z)`, `z - y ∈ A_(δ - 1)`, determine it because `A` is aperiodic in `ZMod n`
+      (which (F) implies: a period `(0, s)` would be one of `A_0`, a period `(1, s)` would make
+      `A_1 = A_0 + s`).
+   3. *Pálfy on `m` points.* `T_m` and `C'^2` lie in `K` and act on the `m` even notes as regular
+      cyclic groups. Every permutation group on `m` points is the group of a relational structure
+      (its orbits on `m`-tuples), so by Pálfy's theorem (European J. Combin. 8 (1987) 35–43, main
+      theorem; see `bci-note-clocks.md`) and Babai's lemma, when `gcd(m, φ(m)) = 1` any two
+      regular cyclic subgroups of a permutation group of degree `m` are conjugate in it. So some
+      `k ∈ K` makes `(C'^2)^k` and `T_m` agree on the even notes, and by 2 they are equal.
+   4. *Lemma 2* then conjugates `C'^k` to `T`.
+
+   With Babai's lemma this proves, for `gcd(m, φ(m)) = 1`: *a chord `A` on `2 m` notes
+   satisfying (F) is an affine image of every chord with the same web.* It rests on Muzychuk's
+   Theorem 1.8 and 4.9 (Discrete Math. 197/198 (1999)) as Muzychuk and Ponomarenko quote them,
+   and on Pálfy's theorem. Checked (`scripts/bci_2m_parity_check.js`, the mixed chords of the
+   table above whose group has at most 20 000 elements, up to 20 subgroups `C` each): step 1 held
+   for every `C` (256 chords on 30, 245 on 42), and under (F) the faithfulness of step 2 held for
+   all 207 chords on 30 and 189 on 42; 49 and 56 chords fail (F).
+
+   Left for `2 m`: (i) `gcd(m, φ(m)) > 1`, as 42 and 78, where step 3 needs the web, not only
+   the group, since `ZMod 21` and `ZMod 39` are not CI for all relational structures; (ii) the
+   chords outside (F): `A_0` or `A_1` periodic in `ZMod m` (kind W with `L` inside the odd part)
+   or `A_1 = A_0 + s` with `s ≠ 0`.
+
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).
 3. `n = 4 m`: Lemma 2 uses that the 2-part of `ZMod n` has order 2; for `4 m` the 2-part is
