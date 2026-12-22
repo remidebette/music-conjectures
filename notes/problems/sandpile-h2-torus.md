@@ -1,0 +1,168 @@
+# The Tonnetz torus: Conjecture H₂ for the triads of the square groups
+
+This note continues `sandpile-tonnetz.md` (§6, "Towards H₂" and "The curve is rational") and
+uses its notation: `P` an abelian 3-group with generators `g, h`, the triad graph with offsets
+`0, g, h`, `z = h − 1`, `s = g + h − 2`, `σ = s/z`, the regular ring
+`𝔹 = ℤ₃[[u, v]]/(uv − 6)` with `u = σ`, `v = 6/σ`, its maximal ideal `𝔪 = (u, v)`, the notes'
+ring `𝔸` and the triads' module `M` inside it.
+
+**Result** (ours, proved on paper below, with the checks listed at the end). For
+`P = Z/3^j × Z/3^j` with its standard generators, every `j ≥ 1`, the 3-part of the triads'
+sandpile group is
+
+    (2j + 1, 2j, 2j, 2j − 1, 2j − 1), then for ℓ = 1, …, j − 1:
+    2·3^ℓ parts equal to 2j − 2ℓ and 2·3^ℓ parts equal to 2j − 2ℓ − 1,
+
+as Conjecture H₂ and its sharper form say. With item d of "The curve is rational" this gives the
+triads of `Z/3^i × Z/3^j` for every `i ≥ j`. For the quotient of `𝔹` the same holds with
+`(2j, 2j, 2j − 1, 2j − 1)` in place of the first five parts. **The notes' half is not
+proved**: the argument works for them at every other step only (§5).
+
+## 1. The torus and its steps
+
+The triad graph of `Z/3^j × Z/3^j` is the hexagonal tiling of a torus, the Tonnetz itself with
+`3^j` notes along each side, and it has a symmetry of order three that the rectangle groups
+lack. Let `ω` be a cube root of unity, `O = ℤ[ω]`, `π = 1 − ω` (so `π² = −3ω`), and let the
+exponents be elements of `O`: `g^(a + c(1 + ω)) := g^a h^c`. The offsets `0, 1, 1 + ω` are
+turned into one another by `x ↦ ωx + 1`. For `a ≥ 0` let
+
+    L_a = π^a O,    P_a = O / L_a  (3^a elements),    I_a = (g^e − 1 : e ∈ L_a).
+
+`P_(2j)` is `Z/3^j × Z/3^j` with its standard generators, and `P_(2j+1)` is
+`Z/3^(j+1) × Z/3^j` with two generators of order `3^(j+1)`. One step `a → a + 1` multiplies the
+group by 3 only, where a step between squares multiplies it by 9.
+
+For a module `N` over the power series in `g − 1, h − 1` write `Q_a(N) = N / I_a N`; its
+torsion is the group of the note for `P_a`. Put `d_a = 3^(a/2)` for even `a` and
+`2·3^((a−1)/2)` for odd `a`.
+
+**Theorem.** For `N = 𝔹` and every `a ≥ 1`, and for `N = M` and every `a ≥ 2`, the kernel of
+`Q_(a+1)(N) → Q_a(N)` is exactly the 3-torsion `Q_(a+1)(N)[3]`. Hence the parts of
+`Q_(a+1)(N)` are those of `Q_a(N)` each increased by one, and `2(d_(a+1) − d_a)` new parts
+equal to 1.
+
+The second sentence follows from the first: `Q_a ≅ Q_(a+1)/Q_(a+1)[3] ≅ 3Q_(a+1)`, and the
+number of parts of `Q_(a+1)` is its number of generators minus its free rank, which §2 and §4
+give as `2d_(a+1) − 2` for `𝔹` and `2d_(a+1) − 1` for `M`. Starting from `Z/3 × Z/3`
+(`a = 2`: `(2, 2, 1, 1)` for `𝔹`, `(3, 2, 2, 1, 1)` for the triads, the graph's own Smith form),
+the parts born at the step into `a = 2k + 1` and into `a = 2k + 2` number `2·3^k` each, and at
+`a = 2j` they have grown to `2j − 2k` and `2j − 2k − 1`: the Result.
+
+## 2. The branches modulo 3
+
+`𝔹/3 = F₃[[u, v]]/(uv)`: a function is a pair of power series, in `u` on the branch `v = 0`
+and in `v` on the branch `u = 0`, with the same constant term. By item a of "The curve is
+rational", `g = (4 − 2u)(1 − v/4)` and `h = (u − 2)(1 − v/2)/(1 − u)`, so on the two branches
+
+    g^a h^c ≡ (1 + u)^(a+c) (1 − u)^(−c)    and    g^a h^c ≡ (1 − v)^a (1 + v)^c.
+
+*Lemma 1.* For `e ∈ L_a ∖ L_(a+1)`, `g^e − 1` vanishes to order exactly `d_a` on each branch,
+and its two leading coefficients are opposite.
+
+*Proof.* Write `e = 3^t e₀` with `e₀ = a₀ + c₀(1 + ω)` not divisible by 3; cubing is the
+Frobenius map modulo 3, so it is enough to treat `t = 0`. If `a₀ ≢ c₀` modulo 3 (`e₀` a unit of
+`O`) the linear terms are `(a₀ − c₀)u` and `(c₀ − a₀)v`. If `a₀ ≡ c₀` (`e₀` divisible by `π`
+once), `a₀ = c₀ + 3k` and the two series are `((1 + u)²/(1 − u))^(c₀) (1 + u³)^k = 1 + c₀u² + …`
+and `(1 − v²)^(c₀)(1 − v³)^k = 1 − c₀v² + …`. ∎
+
+So `𝔹/(3, I_a)` has dimension `2d_a`: the ideal contains every pair of orders above `d_a`, and
+one more dimension goes because all leading terms are proportional. `Q_a(𝔹)` has free rank two
+(`I_a ⊂ z𝔹` and `𝔹/z𝔹 = O`), hence `2d_a − 2` parts.
+
+Also `z = (2u + v − 6)/(1 − u)`, of order one on each branch.
+
+## 3. The step for `𝔹`
+
+Let `e = π^a`, `G₁ = g^e`, `G₂ = g^(ωe)`, `x_k = G_k − 1`: these generate `I_a`, and
+`y₁ = g^(πe) − 1 = G₁G₂⁻¹ − 1`, `y₂ = g^(ωπe) − 1 = G₁G₂² − 1` generate `I_(a+1)`. Before any
+relation,
+
+    y₁ = G₂⁻¹ x₁ − G₂⁻¹ x₂,    y₂ = G₂² x₁ + (G₂ + 1) x₂,
+
+a matrix of determinant `Δ = G₂⁻¹(1 + G₂ + G₂²) = G₂⁻¹(3 + 3x₂ + x₂²)`.
+
+In `𝔹` all four are multiples of `z`; write `x_k = z x_k'`, `y_k = z y_k'`, `I_a' = (x₁', x₂')`,
+`J = I_(a+1)' = (y₁', y₂')`, with the same matrix. Both ideals are primary to `𝔪`: a prime
+dividing `x₁'` and `x₂'` would give a point in characteristic 0 where `g` and `h` are roots of
+unity on the notes' curve, and the only one is `g = h = 1`, where `x₁'` takes the value of `e`
+(§4), not zero. So `I_a'` and `J` are generated by regular sequences in a regular local ring,
+and by the linkage of complete intersections
+
+    (J : I_a') = J + (Δ),    (J : (J + (Δ))) = I_a'.
+
+*Lemma 2.* For `a ≥ 1`, `x₂² ∈ J + 3𝔪`. Hence `Δ ≡ 3·(unit)` modulo `J`.
+
+*Proof.* `G₂ = α(u)β(v)` with `α, β` power series, so
+`x₂ = [α(u)β(0) − 1] + α(0)[β(v) − β(0)] + (α(u) − α(0))(β(v) − β(0))`. By Lemma 1 the first two
+brackets are `p(u) = 3p̃(u) + u^d r(u)` and `q(v) = 3q̃(v) + v^d r̃(v)` with `d = d_a ≥ 2`, and
+the last term is a multiple of `uv = 6` whose coefficient has `α'(0) ≡ 0` modulo 3: it lies in
+`9𝔹 ⊂ 3𝔪`. Squaring, and using `u^k v^l ∈ 6^(min(k, l)) 𝔹`, every term of `x₂²` lies in `3𝔪`
+except `u^(2d) r² + v^(2d) r̃²`. On the other side `y₁'` has order exactly `d' − 1` on each
+branch, `d' = d_(a+1) ≥ 3`, so `u y₁' ≡ (unit)·u^(d')` modulo `3𝔪` (the part in `v` is
+multiplied by `uv = 6` and still lies in `𝔪`), and by successive approximation
+`u^(d') ∈ J + 3𝔪`; the same for `v`. As `2d ≥ d'`, `x₂² ∈ J + 3𝔪`: `x₂² = j + 3β` with `β ∈ 𝔪`,
+and `Δ = G₂⁻¹(3(1 + x₂ + β) + j)`. ∎
+
+Therefore `(J : 3) = (J : Δ) = I_a'`, that is `(I_(a+1) : 3) = I_a` in `𝔹`: the Theorem for
+`𝔹`.
+
+## 4. The step for the triads
+
+`M` is the set of elements of `𝔹` whose value in `O = 𝔹/z𝔹` lies on the line `ℤ₃v̄`
+(item b), so `z𝔹 ⊂ M`, `M = z𝔹 + vℤ₃[[z]]`, and `𝔹/M ≅ ℤ₃` with `g, h` acting trivially.
+The value of `(g^f − 1)/z` in `O` is the exponent `f` itself, up to the identification
+`a + c(1+ω) ↦ a(σ̄ − 1) + c` (as `g − 1 = z(σ − 1)`, `h − 1 = z`, and `σ̄ − 1` is a primitive
+sixth root of unity): the values of `x_k'` generate `π^a O` and those of `y_k'` generate
+`π^(a+1) O`.
+
+**Orders.** The Koszul complex of `x₁, x₂` on `0 → M → 𝔹 → ℤ₃ → 0` gives
+
+    0 → ℤ₃²/θ(π^a O) → Q_a(M) → Q_a(𝔹) → ℤ₃ → 0,
+
+where `H₁` of `𝔹` is `O` (the pairs `(x₂'n, −x₁'n)` modulo `z`) and `θ : O → ℤ₃²` reads the
+two values modulo the line; `θ(O)` has index 3 for the line `ℤ₃v̄`. So the torsion of `Q_a(M)`
+has `3^(a+1)` times the order of the torsion of `Q_a(𝔹)`, the kernel of
+`Q_(a+1)(M) → Q_a(M)` has `3^(2d' − 1)` elements, and `Q_(a+1)(M)` has `2d' − 1` parts: modulo
+3 the triads' matrix is `[[0, −b], [−b*, 0]]`, and `F₃[P]/(b)` is the branch `u = 0` cut at
+order `d'` (Lemma 1). So the kernel and the 3-torsion have the same order, and the Theorem for
+`M` is the inclusion `3 I_a M ⊂ I_(a+1) M`.
+
+**The inclusion** (`a ≥ 2`). For `n ∈ z𝔹` it follows from §3. For `n = v`, write
+`3x_k' = α₁y₁' + α₂y₂'` in `𝔹` from §3 (`α₁ = ε⁻¹(G₂ + 1 − j₁x_k')`, `α₂ = ε⁻¹(G₂⁻¹ − j₂x_k')` for
+`k = 1`, where `Δ = G₂⁻¹(3ε + j₁y₁' + j₂y₂')`, `ε = 1 + x₂ + β`). The pair `(α₁, α₂)` may be
+changed by `t(y₂', −y₁')`, and `3x_k v ∈ I_(a+1)M` as soon as, for some `t`, the values of
+`α₁v + ty₂'` and `α₂v − ty₁'` lie on `ℤ₃v̄`. The values of `y₂'` and `y₁'` differ by the unit
+`ω`, so this is one linear condition, solvable with `t ∈ 𝔹` exactly when the value of `α₂` lies
+in `ℤ₃ + π^a O`, that is when `β̄ ∈ ℤ₃ + π^a O`. Now `x₂` vanishes at `z = 0`, so
+`0 = 3β̄ + j̄₁ȳ₁' + j̄₂ȳ₂'` and `β̄ ∈ π^(a−1) O`. For odd `a`, `π^(a−1)O = 3^((a−1)/2) O ⊂ ℤ₃ + π^a O`.
+For even `a`, `d' = 2d`, the two sides of `x₂² ≡ j₁y₁' + j₂y₂'` have orders `2d` and `2d − 1`
+on a branch, so `j₁(0)c₁ + j₂(0)c₂ = 0` for the leading coefficients `c_k` of `y_k'`; these are
+equal (the exponents `π` and `ωπ` are `(2, −1)` and `(−1, 2)`, both with `c₀ ≡ −1` in Lemma 1),
+so `j̄₁ + ωj̄₂ ∈ πO` and `β̄ ∈ π^a O`. ∎
+
+For the notes' line `ℤ₃·1` the same computation asks for `β̄ ∈ ℤ₃ + π^(a+1) O`, one power more.
+
+## 5. What is not proved
+
+* **The notes.** For odd `a` the stronger condition holds (`2d > d'`, so `j₁, j₂ ∈ 𝔪² + 3𝔹` and
+  `β̄ ∈ π^(a+1) O`), and `3 I_a 𝔸 ⊂ I_(a+1) 𝔸`. For even `a` it fails
+  (`python scripts/sandpile.py --torus 6`: False at `a = 2, 4`), although the notes' types follow
+  the same step on every computed case from `a = 2` on. So the notes' half of H₂, and with it
+  the comparison of Conjecture C for these groups, is still open.
+* The other generating pairs, beyond what item d and its extension give.
+* Nothing here is in Lean.
+
+## Checks
+
+* `python scripts/sandpile.py --torus 6`: for `a = 1, …, 6` the three types; the step of the
+  Theorem holds for `𝔹` and the triads from `a = 1` on, for the notes from `a = 2` on; three
+  times the relations of size `a` lie in those of size `a + 1` for `𝔹` and the triads at every
+  `a ≤ 5`, for the notes at `a = 1, 3, 5` only.
+* `python scripts/sandpile.py --normalised 3 3` and `--rank-two 3 3`: the Result at `j = 3`.
+
+## Sources
+
+* The linkage of complete intersections used in §3: for regular sequences `y = A x` in a
+  Gorenstein local ring, `(y) : (x) = (y, det A)` and `(y) : (y, det A) = (x)`.
+* J. S. Milne, *Algebraic Number Theory*, v3.08, Prop. 7.55 p. 129, for `O` as the ring of
+  integers of `ℚ₃(√−3)`.
