@@ -51,6 +51,7 @@ public import MusicConjectures.Paths.BackbiteKeys
 public import MusicConjectures.Paths.HamCycles
 public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
+public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords
