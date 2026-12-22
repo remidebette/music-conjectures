@@ -10,7 +10,7 @@ License.
 -/
 module
 
-public import Mathlib.Computability.DFA
+public import KnownResults.Computability.OmegaAutomata.Defs
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Finite
 public import Mathlib.Data.Fintype.Lattice
@@ -34,8 +34,7 @@ run of the product automaton has entered its states of `x` for good, then repeat
 from one visit of a state to a later visit of it that meets every state of that set.
 
 **`DFA.parityLanguage_eq_of_ultimatelyPeriodic`** is the case of parity conditions, target 3.2
-of the Tau Ceti roadmap 3371 (`notes/known/roadmap-3371/`). The definitions `ParityWins`,
-`dfaRun`, `parityLanguage` and the statement of 3.2 are copied from that roadmap's
+of the Tau Ceti roadmap 3371 (`notes/known/roadmap-3371/`). The definitions `dfaRun`, `parityLanguage` and the statement of 3.2 are copied from that roadmap's
 `Suggested.lean` (Brett Koonce, Apache-2.0, https://github.com/TauCetiProject/TauCetiRoadmap/pull/3371,
 commit `c772262`), where the statement was a `sorry`; the proof is ours.
 
@@ -52,18 +51,13 @@ by such a word follows by Boolean closure; the direct construction here needs ne
 
 @[expose] public section
 
-open Filter
+open Filter OmegaAutomata
 
 namespace DFA
 
 universe u v w
 
 variable {α : Type u} {σ : Type v} {σ' : Type w}
-
-/-- 1.0 of roadmap 3371: the parity condition of player `i`: among the values that `c` takes
-infinitely often there is a largest one, `p`, and `p % 2 = i`. -/
-def ParityWins (i : Fin 2) (c : ℕ → ℕ) : Prop :=
-  ∃ p : ℕ, p % 2 = i.val ∧ (∃ᶠ n in atTop, c n = p) ∧ ∀ᶠ n in atTop, c n ≤ p
 
 /-- 2.0 of roadmap 3371: the run of the automaton `A` on the infinite word `x`: its value at `n`
 is the state reached after reading the first `n` letters. -/
@@ -74,10 +68,6 @@ def dfaRun (A : DFA α σ) (x : ℕ → α) (n : ℕ) : σ :=
 priorities `Ω`: the words whose run satisfies the parity condition of player `0`. -/
 def parityLanguage (A : DFA α σ) (Ω : σ → ℕ) : Set (ℕ → α) :=
   {x | ParityWins 0 fun n ↦ Ω (dfaRun A x n)}
-
-/-- The values a sequence takes infinitely often. -/
-def infOften {τ : Type*} (r : ℕ → τ) : Set τ :=
-  {q | ∃ᶠ n in atTop, r n = q}
 
 /-- An infinite word is ultimately periodic: from some point on it repeats with period `p > 0`. -/
 def IsUltimatelyPeriodic (x : ℕ → α) : Prop :=
@@ -90,54 +80,6 @@ theorem dfaRun_succ (A : DFA α σ) (x : ℕ → α) (n : ℕ) :
   rw [dfaRun, dfaRun, List.ofFn_succ', List.concat_eq_append, eval_append_singleton]
   rfl
 
-section InfOften
-
-variable {τ : Type*} [Finite τ]
-
-/-- A sequence in a finite type is eventually in the set of its values taken infinitely often. -/
-theorem eventually_mem_infOften (r : ℕ → τ) : ∀ᶠ n in atTop, r n ∈ infOften r := by
-  have h : ∀ q : τ, ∀ᶠ n in atTop, r n = q → q ∈ infOften r := fun q => by
-    by_cases hq : q ∈ infOften r
-    · exact Eventually.of_forall fun _ _ => hq
-    · have : ∀ᶠ n in atTop, ¬ r n = q := not_frequently.mp hq
-      exact this.mono fun n hn heq => absurd heq hn
-  exact (eventually_all.2 h).mono fun n hn => hn _ rfl
-
-/-- A property met infinitely often by a sequence in a finite type is met by one of its values
-taken infinitely often. -/
-theorem exists_mem_infOften_of_frequently {r : ℕ → τ} {P : τ → Prop}
-    (h : ∃ᶠ n in atTop, P (r n)) : ∃ q ∈ infOften r, P q := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨n, hn, hmem⟩ := (h.and_eventually (eventually_mem_infOften r)).exists
-  exact hne _ hmem hn
-
-/-- The values taken infinitely often by `f ∘ r` are the images of those of `r`. -/
-theorem infOften_comp {β : Type*} (f : τ → β) (r : ℕ → τ) :
-    infOften (f ∘ r) = f '' infOften r := by
-  ext b
-  constructor
-  · intro hb
-    obtain ⟨q, hq, hqb⟩ := exists_mem_infOften_of_frequently (P := fun q => f q = b) hb
-    exact ⟨q, hq, hqb⟩
-  · rintro ⟨q, hq, rfl⟩
-    exact hq.mono fun n hn => by simp [hn]
-
-/-- The parity condition on `f ∘ r` depends only on the values `r` takes infinitely often. -/
-theorem parityWins_comp_iff (f : τ → ℕ) (r : ℕ → τ) (i : Fin 2) :
-    ParityWins i (f ∘ r) ↔
-      ∃ p, p % 2 = i.val ∧ (∃ q ∈ infOften r, f q = p) ∧ ∀ q ∈ infOften r, f q ≤ p := by
-  refine exists_congr fun p => and_congr Iff.rfl (and_congr ⟨fun h => ?_, ?_⟩ ⟨fun h => ?_, ?_⟩)
-  · exact exists_mem_infOften_of_frequently (P := fun q => f q = p) h
-  · rintro ⟨q, hq, hqp⟩
-    exact hq.mono fun n hn => by simp [hn, hqp]
-  · intro q hq
-    obtain ⟨n, hn, hle⟩ := (hq.and_eventually h).exists
-    simpa [hn] using hle
-  · intro h
-    exact (eventually_mem_infOften r).mono fun n hn => h _ hn
-
-end InfOften
 
 /-- The run of a transition function from a start state on an infinite word. -/
 def runFrom {τ : Type*} (step : τ → α → τ) (q₀ : τ) (x : ℕ → α) : ℕ → τ
