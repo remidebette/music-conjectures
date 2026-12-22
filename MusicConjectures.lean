@@ -104,6 +104,7 @@ public import MusicConjectures.Harmony.ChordVocabulary
 public import MusicConjectures.Chords.OrbitCoverLibrary
 public import MusicConjectures.Microtonal.HalfTonnetz
 public import MusicConjectures.Microtonal.HalfTonnetzGeneral
+public import MusicConjectures.Microtonal.FifthsSturmian
 public import MusicConjectures.Harmony.CadentialSets
 public import MusicConjectures.Harmony.SettlingKeys
 public import MusicConjectures.Harmony.OrbitGroupoid
@@ -190,6 +191,7 @@ public import MusicConjectures.Grammar.Rohrmeier2011To2020
 public import MusicConjectures.Grammar.Steedman1984
 public import MusicConjectures.Grammar.Steedman1984Finite
 public import MusicConjectures.Grammar.SteedmanReduction
+public import MusicConjectures.Grammar.SteedmanTermination
 public import MusicConjectures.Grammar.HarmTrace
 public import MusicConjectures.Grammar.HarmTraceWeight
 public import MusicConjectures.Grammar.GrammarSkip
@@ -210,6 +212,7 @@ public import MusicConjectures.Grammar.Ambiguity
 public import MusicConjectures.Harmony.JazzClock
 public import MusicConjectures.Harmony.GollinClock
 public import MusicConjectures.Harmony.JazzRules
+public import MusicConjectures.Harmony.KeyFindingTransposition
 public import MusicConjectures.Microtonal.NeutralThird
 public import MusicConjectures.Harmony.LerdahlRegions
 public import MusicConjectures.Metre.MetreByOrder
