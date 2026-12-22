@@ -9,8 +9,15 @@ This library holds copies from the `v4.36.0` tag (Apache-2.0; AI-written and age
 file naming its source in a comment after `module`. They are copied whole, except
 `Weighted.lean`, trimmed to what we use; the only changes are imports and fixes for Lean 4.37
 (renamed or deprecated Mathlib lemmas, a moved Tau Ceti module). A file here imports only
-PaperLib, Tau Ceti, Mathlib and other files here (CI checks), and `scripts/CheckAxioms.lean`
-checks it. **Delete a file as soon as PaperLib, Tau Ceti or Mathlib has its content**, and point
+PaperLib, Tau Ceti, Mathlib and other files here (CI checks).
+
+Only the copies our libraries use are in the default target, through `PaperLibDropped.lean`:
+`Weighted`, `CayleyEdgeHamiltonian` and `SturmianRotation` (they import no other file here), and
+`scripts/CheckAxioms.lean` checks them. The other 28, kept for later use, are in the on-demand
+target `PaperLibDroppedUnused` (`PaperLibDroppedUnused.lean`): CI neither builds nor checks them
+(they cost about 160 s of build on one core, plus 140 s for 63 PaperLib modules only they
+import). Build them with `lake build PaperLibDroppedUnused`; a module that starts using one moves
+it from `PaperLibDroppedUnused.lean` to `PaperLibDropped.lean`. **Delete a file as soon as PaperLib, Tau Ceti or Mathlib has its content**, and point
 its users there.
 
 Before a dropped module was copied, the current libraries were searched for a counterpart; these
@@ -32,4 +39,5 @@ were not copied because one exists: `IntegerTiling/NewmanTijdeman` (PaperLib
 | `Combinatorics/Words/{SturmianRotation, BalancedFrequency, StandardSequence, Trapezoidal}.lean` | 3,436 | Sturmian words as rotation codings, Hubert's frequency lemma, standard sequences and central words, trapezoidal words; `SturmianRotation` used by `KnownResultsPaperLib/Combinatorics/Words/RotationSturmian.lean`; for maximally even scales and Christoffel words (`ChristoffelScales`) |
 | `Combinatorics/SimpleGraph/ForwardingIndex/{PropertyStar, Routing, Circulant}.lean` | 3,126 | circulant graphs as additive Cayley graphs, their distances and routings; for distances on note graphs |
 
-27,102 lines in all. Used today: `Weighted.lean` (47 lines) and `CayleyEdgeHamiltonian.lean`.
+27,102 lines in all. Used today, and in the default target: `Weighted.lean` (47 lines),
+`CayleyEdgeHamiltonian.lean` and `SturmianRotation.lean`.

@@ -41,9 +41,16 @@ globs = ["CFSG.Permutation.BurnsideSchur.+"]
 
 # Declarations this repository uses that PaperLib dropped at release v4.37.0 (it keeps only what
 # its papers import): credited copies from its v4.36.0 tag (Apache-2.0), trimmed to what we use,
-# to be deleted as PaperLib, Tau Ceti or Mathlib gains them (PaperLibDropped/README.md).
+# to be deleted as PaperLib, Tau Ceti or Mathlib gains them (PaperLibDropped/README.md). The
+# default target builds the three we use (PaperLibDropped.lean) and what they import.
 [[lean_lib]]
 name = "PaperLibDropped"
+
+# The other 28 copies of PaperLibDropped, kept for later use: about 160 s of build on one core,
+# plus 140 s for 63 PaperLib modules only they import, so out of the default target. Build them
+# with `lake build PaperLibDroppedUnused`.
+[[lean_lib]]
+name = "PaperLibDroppedUnused"
 
 # Known results missing from Lean, written to be offered to a library later: Mathlib and
 # Tau Ceti only, never PaperLib, KnownResultsPaperLib or MusicConjectures (KnownResults.lean,
