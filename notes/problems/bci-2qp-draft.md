@@ -159,7 +159,7 @@ the class group of the centralizer of adding 6):
   have a group larger than its affine part (orders 126, 168, 252, 2 688, … and very large ones
   from wreath-like symmetries); on 30 likewise. Random unstructured chords never do (287 of 287
   on 42 are affine only).
-- For every such group small enough to enumerate (up to 200 000 elements: 6 on 42, 2 on 66),
+- For every such group small enough to enumerate (up to 200 000 elements: 5 chords on 42, 2 on 66),
   the class group of the centralizer has order 6, 18 or 24 and is **never** the bad group of
   order 36; every 6-cycle in it is conjugate to a power of `x ↦ x + 1`.
 
