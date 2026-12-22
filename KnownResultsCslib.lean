@@ -1,5 +1,6 @@
 module
 
+public import KnownResultsCslib.Computability.CyclicEditDistance
 public import KnownResultsCslib.Computability.MinimalDFA
 public import KnownResultsCslib.Computability.OmegaAutomata.PositionalDeterminacy
 public import KnownResultsCslib.Computability.OmegaAutomata.MemoryDeterminacy

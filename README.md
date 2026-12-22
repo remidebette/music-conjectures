@@ -180,6 +180,7 @@ generators print).
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
+| `scripts/progression_distance.py` | edit distance and cyclic edit distance between chord progressions, by brute force: one-sided rotation and the triangle inequality on short words, examples on the P, L, R graph (checks `ProgressionDistance.lean`, `CyclicEditDistance.lean`) |
 
 ## Setup
 
