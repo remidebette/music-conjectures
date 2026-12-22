@@ -267,7 +267,7 @@ hand: an affine map must fix `H` and the two notes outside it.
 
 Both checked numerically for `p` up to 13 (169 and 117 notes) before the general proof.
 
-## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`)
+## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`, `BCITwoQP.lean`)
 
 | Statement | Lean | State |
 |---|---|---|
@@ -300,6 +300,8 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | `q < p`, any `q`: a `p`-group through adding `q` lies in the fiber translations; a fiber translation keeping the blocks moves the split classes of every block alike | `le_fib_of_isPGroup`, `exists_conj_fib'`, `exists_emb_of_isSplit` (`BCIFiberSylow`) | proved |
 | Four times a prime, `p²` dividing it: two split classes differ by `2`; with at most one, the endgame of `q p` (`ZMod 4` DCI and BCI, by computation); with two, the even notes reduce to `2 p` | `two_mul_sub_eq_zero`, `affineEquiv_of_cols'`, `affineEquiv_of_twoSplit` (`BCIFourPTwoSplit`) | proved |
 | **Every `4 p` is BCI** (`p ≥ 5` prime; 12 by computation) | `isBCI_fourP` (`BCIFourPTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
+| `2 q p` (42, 66, 78, …), pieces: `ZMod 6` DCI by computation; a chord periodic outside a subgroup (kind W) or built on a smaller chord along a coprime factor (kind T) has a non-affine web symmetry; kind W puts the split cosets in the subgroup. Plan and tests: `notes/problems/bci-2qp-draft.md` | `z6_dci`, `dci_six`, `exists_nonaffine_of_isWreath`, `mem_of_isSplit`, `keepsWeb_prodMap_of_isTensor`, `not_affine_of_crt` (`BCITwoQP`) | proved |
+| Two-sided conjugacy of the copies of `ZMod n` in the group of a web (two-sided form of Muzychuk's Theorem 3.2), for squarefree `n` | `WebConjugacy`, `squarefreeWebConjugacyConjecture` (`BCITwoQP`) | stated; open |
 | The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for products of three or more primes (30, 42, 60, 66, 70, …) |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written

@@ -251,18 +251,25 @@ So the reduction lemma is stated on the chord, not on the ring. Write `A` for th
   165–166, main theorem, p. 165, of which the designs with a cyclic regular group on points are
   the projective spaces and the 11-point biplane).
 
-**Easy half (proved).** Either kind makes `G` larger than its affine part.
+**Easy half (proved; in Lean in `Chords/BCITwoQP.lean`).** Either kind makes `G` larger than
+its affine part.
 
 - *W:* let `K(U, L)` add an element `l_X ∈ L` on each coset `X` of `U`, the same `l_X` on the
   notes of `X` and on the blocks `z - A` with `z ∈ X` (write a block by its `z`, as in the web:
   note `y` lies in block `z` when `z - y ∈ A`). It keeps the web: when `z - y ∈ U` the two moves
   are equal and the difference is kept; otherwise `z - y` changes by an element of `L`, and it
   stays in `A` or out of it because `A` outside `t + U` (here `U`, after translating `A` by `-t`)
-  is a union of cosets of `L`. `K(U, L)` has `|L| ^ (n / |U|) ≥ |L|²` elements, and an element
-  moving a single coset of `U` fixes at least half the notes, so it is not affine.
+  is a union of cosets of `L`. `K(U, L)` has `|L| ^ (n / |U|) ≥ |L|²` elements. Not all of them
+  need be outside the affine maps: on 4 notes, adding 2 on the odd notes is `x ↦ 3 x`. But when
+  `U` has at least three cosets, adding `l ≠ 0` on one coset `g + U` alone is not affine: an
+  affine map fixing `0` fixes a subgroup of notes, here one holding `U`, a third coset `h + U`
+  and `g - h + U`, so also `g`, which is moved. (With two cosets, an affine `x ↦ u x` with
+  `u - 1` killing `U` needs `u = 1 + n/2` to be a unit, so `4 | n`; for `2 q p` the case does not
+  arise.) In Lean: `exists_nonaffine_of_isWreath` (`Chords/BCITwoQP.lean`).
 - *T:* a symmetry `σ` of the web of `R` (a bijection of the `d` notes and one of the `d` blocks)
   acts on the `ZMod d` coordinate of notes and blocks; it keeps the relations "in `R`", "not in
-  `R`", "always" and "never", so it keeps the web of `A`, and it is not affine since `σ` is not.
+  `R`", "always" and "never", so it keeps the web of `A`, and it is not affine since `σ` is not
+  (`keepsWeb_prodMap_of_isTensor`, `KeepsWeb.comap`, `not_affine_of_crt`).
 
 **Step 2, generalized wreath ⇒ big fibre kernel, is then immediate.** For a prime `r` dividing
 `|L|`, the elements of `K(U, L)` that add multiples of `n / r` keep every class modulo `n / r`,
@@ -329,5 +336,7 @@ gap of case B, as the lifting lemma of case A, and as the transfer of kind W or 
 2. The conjugation step for kind W with `L` of prime order `r`: an `r`-group argument inside
    `G(B)`, as Babai's step does for `L = P`.
 3. Kind T: the coloured statement on `ZMod e` and the uniqueness of `R` (finite checks).
-4. Lean only for the proved parts, on the maintainer's word: the easy half (kinds W and T
-   give a larger group), the coset structure from kind W, and the Z6 DCI check.
+4. In Lean (`Chords/BCITwoQP.lean`): the easy half (`exists_nonaffine_of_isWreath`,
+   `keepsWeb_prodMap_of_isTensor`, `not_affine_of_crt`), the coset structure from kind W
+   (`mem_of_isSplit`), Z6 DCI (`z6_dci`, `dci_six`), and the open statement as a definition
+   (`WebConjugacy`, `squarefreeWebConjugacyConjecture`), not proved.
