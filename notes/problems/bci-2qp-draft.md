@@ -346,16 +346,29 @@ were conjugate to it. The kind-T chords `[3,7,9,14,15,21,27,33,39]` and the two 
 and the exception on 30, pass in full.
 
 **Odd squarefree `n` is known.** I. Kovács and G. Somlai, "Dihedral groups of square-free order
-are DCI-groups", arXiv:2509.02778 (2025), Theorem 1.3 (Section 1): for `n > 1` odd and
-squarefree, the dihedral group of order `2 n` is DCI. The web of `A` is the Cayley graph of that
-group on the reflections `r^a s`, `a ∈ A`, and its automorphisms send `r^a s` to `r^(u a + c) s`;
-so every odd squarefree `n` is BCI (105, 165, 1155, …; Morris had two and three primes). This is
-a preprint. It says nothing about even `n`: there the dihedral group is not DCI (central and
-non-central involutions; Dobson, Muzychuk and Spiga, "Generalised dihedral CI-groups", Ars Math.
-Contemp. 22 (2022) #P2.07, as Kovács and Somlai quote it in Section 1), and its CI property for
-`n` = 30 or 42 was not found anywhere. Their proof assumes `n` odd throughout Sections 3 and 4.
-What is open is therefore `n = 2 m` and `n = 4 m` with `m` odd and squarefree, a product of at
-least two primes: 30, 42, 60, 66, 70, 78, 84, ….
+are DCI-groups", arXiv:2509.02778 (2025), Theorem 1.3 (p. 2): for `n > 1` odd and squarefree,
+the dihedral group of order `2 n` is DCI. The web of `A` is the Cayley graph of that group on the
+reflections `r^a s`, `a ∈ A`, and its automorphisms send `r^a s` to `r^(u a + c) s`; so every odd
+squarefree `n` is BCI (105, 165, 1155, …; Morris had two and three primes). This is a preprint.
+It does not reach even `n`: Kovács and Somlai remark (p. 1, after their Theorem 1.2, which quotes
+Dobson, Muzychuk and Spiga) that a non-abelian dihedral group of order `2 n` with `n` even is not
+DCI, having involutions inside and outside its centre; its CI property for `n` = 30 or 42 was not
+found anywhere. Their Theorem 3.1 (p. 5) allows any squarefree degree and Lemma 3.2 only needs
+`4` not to divide it, but the regular action for `n = 2 m` has degree `4 m`, which is not
+squarefree; Section 4 assumes `n` odd and squarefree (p. 9). What is open is therefore `n = 2 m`
+and `n = 4 m` with `m` odd and squarefree, a product of at least two primes: 30, 42, 60, 66, 70,
+78, 84, ….
+
+*Coloured form (derived here from their statements, the proof not checked line by line).* Their
+Theorem 2.3 (p. 4) gives the CI property of the Schur ring of every minimal group, in their sense
+(p. 4), containing the right translations of the dihedral group. Let `K` be the group of a
+coloured Cayley digraph of it; `K` is 2-closed. Take a minimal group `G ≤ K` complete in `K` (p. 4):
+every regular copy of the dihedral group in `K` that is conjugate to the translations in the
+symmetric group is conjugate in `K` into `G`. The 2-closure of `G` lies in `K` and has the same
+Schur ring, so by Hirasaka and Muzychuk's Theorem 2.6 (as Kovács and Somlai quote it, p. 4) the
+regular copies are conjugate there, hence in `K`; Babai's lemma (as quoted there, p. 4) gives CI for
+coloured Cayley digraphs. In particular every odd squarefree `m` is BCI for pairs of chords (one
+affine map taking `A_0` to `B_0` and `A_1` to `B_1`), which is the hypothesis of Lemma 1 below.
 
 **Even `n = 2 m`, `m` odd: two lemmas.** Write `ZMod n = ZMod 2 × ZMod m` and `A_ε` for the
 residues `x` with `(ε, x) ∈ A`. Note `(ε, y)` lies in block `(δ, z)` iff `z - y ∈ A_(δ - ε)`.
@@ -390,9 +403,8 @@ What this leaves:
    subgroup argument inside `G`: `T_m` and `C^2` are both of odd order `m` with `m` squarefree.
    Not every group with two such subgroups conjugates them (on two orbits, `ZMod p × ZMod p` holds
    `(t, t)` and `(t, 2 t)`), so the proof has to use that the group is the group of a web.
-2. Lemma 1's hypothesis: BCI for pairs of chords on odd squarefree `m`. It follows from the
-   dihedral result if Kovács and Somlai's argument gives CI for coloured Cayley graphs (their
-   method goes through Schur rings, which usually does); not yet checked.
+2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
+   Kovács and Somlai's theorem, above (derived, to be checked against their proof).
 3. `n = 4 m`: Lemma 2 uses that the 2-part of `ZMod n` has order 2; for `4 m` the 2-part is
    `ZMod 4` and a second step is needed (the `4 p` proof does it for one prime).
 

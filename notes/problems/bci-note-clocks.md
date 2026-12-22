@@ -94,10 +94,11 @@ Pages are those of the arXiv versions where there is one.
   `2 n` whose connection set is made of reflections, and the automorphisms of that group act on
   the reflections as `x ↦ u x + t`: so every odd `q p` and every odd `q p r` (105, 165, …) is BCI.
 - I. Kovács, G. Somlai, "Dihedral groups of square-free order are DCI-groups", arXiv:2509.02778
-  (2025, preprint), Theorem 1.3 (Section 1): for `n > 1` odd and squarefree the dihedral group of
+  (2025, preprint), Theorem 1.3 (p. 2): for `n > 1` odd and squarefree the dihedral group of
   order `2 n` is DCI. By the same reflection argument as for Morris's theorem, every odd
-  squarefree `n` is BCI (105, 165, 1155, …). Their proof assumes `n` odd throughout; for even `n`
-  the dihedral group is not DCI, and its CI property for `n` = 30 or 42 was not found.
+  squarefree `n` is BCI (105, 165, 1155, …). For even `n > 2` the dihedral group is not DCI (their
+  remark, p. 1); its CI property for `n` = 30 or 42 was not found, and their Section 4 assumes `n`
+  odd (p. 9). `bci-2qp-draft.md` derives from their Theorem 2.3 (p. 4) the coloured form used there.
 - E. Dobson, "On the Cayley isomorphism problem", Discrete Math. 247 (2002), 107–116,
   Theorem 22 (pp. 114–115): for `n = q₁ ⋯ q_s` a product of distinct primes with
   `gcd(n, φ(n)) = 1`, a prime `p` dividing `φ(n)` with `p < q₁` and `p q₁ ⋯ q_i < q_{i+1}`, and
