@@ -325,7 +325,7 @@ This agrees with `--torus-coordinates 7`, which computes the classes of `3^r x_k
 ## 5. What is not proved
 
 * The other generating pairs, beyond what item d and its extension give.
-* Nothing here is in Lean.
+* Lean: the linkage of §3 and the step it gives (`sandpile-h2-lean.md`, rows A and A′); the rest is planned there.
 
 ## Checks
 
