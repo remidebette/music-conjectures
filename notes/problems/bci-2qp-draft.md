@@ -401,17 +401,39 @@ What this leaves:
 
 1. The odd parts. `T_m` and `C^2` both have odd squarefree order `m`. Not every group with two
    such subgroups conjugates them (on two orbits, `ZMod p × ZMod p` holds `(t, t)` and `(t, 2 t)`),
-   so the proof has to use that the group is the group of a web. A Hall argument in `H = ⟨T, C⟩`
-   alone does not do it (`scripts/bci_2m_hall_probe.js`, the 400 chords on 30 of the table above
-   whose group has at most 20 000 elements, up to 20 subgroups `C` each): `H` was solvable with
-   `|H|` having `π(m)`-part exactly `m` (so `T_m`, `C^2` are Hall subgroups, conjugate) in 1581
-   cases, solvable with a larger `π(m)`-part in 676, and not solvable in 627 (for instance
-   `|H| = 360` inside `|G| = 720` for `[0,2,3,5,8,9,10,14,15,21,26,27]`; which kind that chord
-   is was not checked). The route is then Kovács and Somlai's: replace `G` by a
-   minimal overgroup of the adding maps that still holds a conjugate of `C`, show it solvable
-   (their Theorem 3.1, p. 5, covers squarefree degree, and the action on the notes has degree
-   `2 m`), and work with its Fitting subgroup as their Section 4 does for odd `n`; the four orbits
-   of `T_m` replace their two.
+   so the proof has to use that the group is the group of a web.
+
+   *Lemma 3 (Hall step).* If some conjugate `C' = C^g` (`g ∈ G`) makes `H = ⟨T, C'⟩` solvable
+   with the `π(m)`-part of `|H|` equal to `m`, then `C` is conjugate to `T` in `G`. Indeed `T_m`
+   and `C'^2` are then Hall `π(m)`-subgroups of `H`, conjugate in `H` by P. Hall's theorem (as
+   Kovács and Somlai use it, Lemma 4.4, p. 11, citing Gorenstein, *Finite groups*, Theorem 6.1.4);
+   conjugating `C'` so that its odd part is `T_m`, Lemma 2 applies.
+
+   For `H = ⟨T, C⟩` itself this often fails (`scripts/bci_2m_hall_probe.js`, the 400 chords on 30
+   of the table above whose group has at most 20 000 elements, up to 20 subgroups `C` each): `H`
+   was solvable with `π(m)`-part `m` in 1581 cases, solvable with a larger part in 676, and not
+   solvable in 627 (for instance `|H| = 360` inside `|G| = 720` for
+   `[0,2,3,5,8,9,10,14,15,21,26,27]`). But a conjugate always did
+   (`scripts/bci_2m_hall_conjugate.js`, exact derived series): on 30, all 2084 subgroups `C`
+   tested (chords whose group has at most 1500 elements, up to 20 each) have a conjugate `C'`
+   with `⟨T, C'⟩` solvable and of `π(m)`-part `m`; on 42, all 2583 (group at most 2000 elements).
+
+   So what is left for `2 m` is **the Hall claim**: every regular cyclic `C` has a `G`-conjugate
+   `C'` with `⟨T, C'⟩` solvable of `π(m)`-part `m`. Kovács and Somlai's Sections 3 and 4 suggest
+   the proof. Their Theorem 3.1 (p. 5), after Muzychuk (Discrete Math. 197/198 (1999), Theorem
+   1.8, as they quote it, p. 5), makes the minimal overgroups of a regular dihedral group of
+   squarefree degree solvable, and Proposition 3.7 (p. 8) then uses a Hall subgroup of odd order
+   to make the orbits of the odd part a block system. Here: the web group is faithful on the notes
+   when `A` is not periodic (two blocks with the same notes differ by a period of `A`), so it is a
+   group of squarefree degree `2 m` holding the regular cyclic `T`; the overgroups to minimise are
+   those into which every regular cyclic `C` (on notes and blocks) can be conjugated. Their
+   proofs only move such subgroups by conjugation, and a smaller family of subgroups to move makes
+   minimality easier, not harder; whether Theorem 3.1 and Lemma 3.2 go through for this family,
+   and whether solvability then gives a `π(m)`-part `m` (their Lemma 4.4 (i), p. 11, gets the odd
+   primes of `|G|` right, not their exponents; their Case 1, p. 10, allows `p²`), are the next
+   questions. Their Remark (p. 10) shows the need for solvability with the incidence graph of a
+   projective plane, which is the web of a difference set (on 7 notes, the set `R` of our Fano
+   chords).
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).
 3. `n = 4 m`: Lemma 2 uses that the 2-part of `ZMod n` has order 2; for `4 m` the 2-part is
