@@ -23,7 +23,7 @@ were not copied because one exists: `IntegerTiling/NewmanTijdeman` (PaperLib
 | File (under `PaperLibDropped/`) | Lines | What it is for |
 |---|---|---|
 | `Computability/ContextFree/Weighted.lean` | 47 | weights of derivations of a context-free grammar; used by `MusicConjectures/Grammar/GrammarWeight.lean` |
-| `Combinatorics/Additive/SpectralSet/{Defs, Fourier, Cyclic, Squarefree, PGroup}.lean` | 2,848 | Fuglede's conjecture on finite abelian groups: spectral sets of `ZMod N` and cyclotomic divisibility, Łaba's prime-order theorem, tiles are spectral when `N` is square-free, the p-group conjecture; for rhythmic canons (`TilingCanons`) |
+| `Combinatorics/Additive/SpectralSet/{Defs, Fourier, Cyclic, Squarefree, PGroup}.lean` | 2,848 | Fuglede's conjecture on finite abelian groups: spectral sets of `ZMod N` and cyclotomic divisibility, Łaba's prime-order theorem, tiles are spectral when `N` is square-free, the p-group conjecture; for rhythmic canons; `Squarefree` is used by `KnownResultsPaperLib/Combinatorics/Additive/SpectralCanons.lean` |
 | `Combinatorics/IntegerTiling/{SaturatingSet, CofiberShift, FiberAssignment}.lean` | 3,018 | saturating sets, cofibred structures and fibre assignments of tilings of `ZMod M` (Łaba–Londner); for canons whose period has three prime factors |
 | `Combinatorics/IntegerTiling/JointTiling/{Defs, AmenableSaturation, Dilation, FullPeriodicity}.lean` | 3,744 | joint co-tilings of abelian groups and of `ℤ^d`, their dilation and periodicity; toward canons in which several rhythms tile together |
 | `Combinatorics/Digraph/CayleyIsomorphism/{CyclicCI, Primary, SmallGroups, ExtendedDihedral, ExtendedDihedralBlocks, ExtendedDihedralThree, ExtendedDihedralPrime}.lean` | 6,803 | the CI property of `C_8`, `C_9`, `C_18`, of small and primary groups, and of extended dihedral groups; for chord classes on note clocks that are not of prime size (`PrimeChords`, the BCI files) |
@@ -32,4 +32,4 @@ were not copied because one exists: `IntegerTiling/NewmanTijdeman` (PaperLib
 | `Combinatorics/Words/{SturmianRotation, BalancedFrequency, StandardSequence, Trapezoidal}.lean` | 3,436 | Sturmian words as rotation codings, Hubert's frequency lemma, standard sequences and central words, trapezoidal words; for maximally even scales and Christoffel words (`ChristoffelScales`) |
 | `Combinatorics/SimpleGraph/ForwardingIndex/{PropertyStar, Routing, Circulant}.lean` | 3,126 | circulant graphs as additive Cayley graphs, their distances and routings; for distances on note graphs |
 
-27,102 lines in all, 47 of them used today (`Weighted.lean`).
+27,102 lines in all. Used today: `Weighted.lean` (47 lines), and `SpectralSet/Squarefree` with the `SpectralSet` files it imports.
