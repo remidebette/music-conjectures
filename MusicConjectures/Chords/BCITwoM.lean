@@ -17,6 +17,14 @@ the two facts the draft derives: `λ` is a multiplier of both halves of the chor
 translations `α_ε`, and each block has a target block (`exists_target`, from `(λ - 1) z - α_δ`
 lying in the sum of the period groups of the halves).
 
+It also proves the web part of the draft's Lemma 2 (the odd part decides): an element of order 2
+swapping the two classes by `a` on the notes and `b` on the blocks gives the periods `b - a` of
+`A_0` and `a + b` of `A_1` (`periods_of_keepsWeb_classSwap`); then the class shifts by `0`, `a`
+on the notes and `β`, `β + b` on the blocks, `β` half of `a - b`, keep the web
+(`keepsWeb_lemma2`) and conjugate adding `m` to that swap (`classShift_conj_add`). Lemma 3 (the
+Hall step) is not here: it rests on P. Hall's theorem on the conjugacy of Hall subgroups of a
+solvable group, which Mathlib does not have.
+
 The notes and blocks are `ZMod 2 × D` (by the Chinese remainder theorem, `ZMod (2 m)` for `m`
 odd, with `D = ZMod m`); the half `A_ε` of a chord `A` is `{x | (ε, x) ∈ A}`.
 -/
@@ -86,5 +94,106 @@ theorem mem_of_nsmul_mem {m r : ℕ} [NeZero m] (hr : r.Coprime m) {P : AddSubgr
       one_mul]
   rw [this]
   exact P.nsmul_mem h _
+
+/-! ### Lemma 2: the odd part decides -/
+
+/-- Adding `s ε` on the class `ε` (notes or blocks), keeping each class. -/
+def classShift (s : ZMod 2 → D) (y : ZMod 2 × D) : ZMod 2 × D := (y.1, y.2 + s y.1)
+
+/-- **Class shifts keep the web** when the shift between each note class `e` and block class `δ`,
+`t δ - s e`, is a period of the half `A_(δ - e)` they meet in. -/
+theorem keepsWeb_classShift {A : Set (ZMod 2 × D)} {s t : ZMod 2 → D}
+    (h : ∀ e δ, IsHalfPeriod A (δ - e) (t δ - s e)) :
+    KeepsWeb A (classShift s) (classShift t) := by
+  rintro ⟨e, y⟩ ⟨δ, z⟩
+  have e1 : classShift t (δ, z) - classShift s (e, y) = (δ - e, z - y + (t δ - s e)) := by
+    ext
+    · rfl
+    · simp only [classShift, Prod.snd_sub]; abel
+  rw [e1, Prod.mk_sub_mk, ← h e δ (z - y)]
+
+/-- The swap of the two classes with shifts: `(0, y) ↦ (1, y + a)` and `(1, y) ↦ (0, y - a)`. This
+is the form of the element of order 2 of a regular cyclic subgroup whose odd part is the adding
+maps of odd order (draft, Lemma 2). -/
+def classSwap (a : D) (y : ZMod 2 × D) : ZMod 2 × D :=
+  if y.1 = 0 then (1, y.2 + a) else (0, y.2 - a)
+
+private theorem zmod2_cases (e : ZMod 2) : e = 0 ∨ e = 1 := by
+  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) e with h | h <;> simp [h]
+
+/-- **The swap gives the periods**: if the swaps by `a` on the notes and `b` on the blocks keep
+the web, then `b - a` is a period of `A_0` and `a + b` one of `A_1`. -/
+theorem periods_of_keepsWeb_classSwap {A : Set (ZMod 2 × D)} {a b : D}
+    (h : KeepsWeb A (classSwap a) (classSwap b)) :
+    IsHalfPeriod A 0 (b - a) ∧ IsHalfPeriod A 1 (a + b) := by
+  constructor
+  · intro x
+    have := h ((0 : ZMod 2), 0) ((0 : ZMod 2), x)
+    have e1 : classSwap b ((0 : ZMod 2), x) - classSwap a ((0 : ZMod 2), 0) = (0, x + (b - a)) := by
+      ext <;> simp [classSwap]; abel
+    rw [e1] at this
+    simpa using this
+  · intro x
+    have := h ((1 : ZMod 2), -x) ((0 : ZMod 2), 0)
+    have e0 : ((0 : ZMod 2), (0 : D)) - ((1 : ZMod 2), -x) = (1, x) := by ext <;> simp
+    have e1 : classSwap b ((0 : ZMod 2), 0) - classSwap a ((1 : ZMod 2), -x) = (1, x + (a + b)) := by
+      ext <;> simp [classSwap]; abel
+    rw [e0, e1] at this
+    exact this
+
+/-- Periods of a half are closed under multiples. -/
+theorem IsHalfPeriod.nsmul {A : Set (ZMod 2 × D)} {ε : ZMod 2} {p : D}
+    (hp : IsHalfPeriod A ε p) (k : ℕ) : IsHalfPeriod A ε (k • p) := by
+  induction k with
+  | zero => intro x; simp
+  | succ k ih => intro x; rw [succ_nsmul, ← add_assoc, ih x, hp (x + k • p)]
+
+/-- Periods of a half are closed under negation. -/
+theorem IsHalfPeriod.neg {A : Set (ZMod 2 × D)} {ε : ZMod 2} {p : D}
+    (hp : IsHalfPeriod A ε p) : IsHalfPeriod A ε (-p) := by
+  intro x; rw [hp (x + -p), neg_add_cancel_right]
+
+/-- **Lemma 2 (the odd part decides), the web part.** In a group where halving is possible
+(`h2`, for instance `ZMod m` with `m` odd: `s = (m + 1) / 2`), if the swaps by `a` on the notes
+and `b` on the blocks keep the web, then so do the class shifts `g`: `0` and `a` on the two note
+classes, `β` and `β + b` on the two block classes, `β` the half of `a - b`. -/
+theorem keepsWeb_lemma2 {A : Set (ZMod 2 × D)} {a b : D} {s : ℕ}
+    (h2 : ∀ x : D, s • (x + x) = x) (h : KeepsWeb A (classSwap a) (classSwap b)) :
+    KeepsWeb A (classShift fun e => if e = 0 then 0 else a)
+      (classShift fun δ => if δ = 0 then s • (a - b) else s • (a - b) + b) := by
+  obtain ⟨h0, h1⟩ := periods_of_keepsWeb_classSwap h
+  set β := s • (a - b)
+  have hβ : β + β = a - b := by
+    simp only [β, ← nsmul_add]; exact h2 (a - b)
+  -- `β` is a period of `A_0`, `β + b` one of `A_1`
+  have p0 : IsHalfPeriod A 0 β := by
+    have := (h0.neg).nsmul s; rwa [neg_sub] at this
+  have p1 : IsHalfPeriod A 1 (β + b) := by
+    have e : β + b = s • (a + b) := by
+      rw [← h2 (β + b)]; congr 1; rw [show β + b + (β + b) = (β + β) + b + b by abel, hβ]; abel
+    rw [e]; exact h1.nsmul s
+  have ha : a = β + β + b := by rw [hβ]; abel
+  apply keepsWeb_classShift
+  intro e δ
+  rcases zmod2_cases e with rfl | rfl <;> rcases zmod2_cases δ with rfl | rfl
+  · simpa using p0
+  · simpa using p1
+  · convert p1.neg using 2
+    · decide
+    · simp only [ite_true, one_ne_zero, ite_false]; rw [ha]; abel
+  · convert p0.neg using 2
+    · decide
+    · simp only [one_ne_zero, ite_false]; rw [ha]; abel
+
+/-- **Lemma 2, the conjugation.** The class shifts of `keepsWeb_lemma2` conjugate adding `(1, 0)`
+(adding `m`, on notes) to the swap by `a`. -/
+theorem classShift_conj_add (a : D) (y : ZMod 2 × D) :
+    classShift (fun e => if e = 0 then 0 else a) (y + (1, 0)) =
+      classSwap a (classShift (fun e => if e = 0 then 0 else a) y) := by
+  obtain ⟨e, y⟩ := y
+  rcases zmod2_cases e with rfl | rfl
+  · simp [classShift, classSwap]
+  · have : (1 : ZMod 2) + 1 = 0 := by decide
+    simp [classShift, classSwap, this]
 
 end OrbitCover.TwoQP

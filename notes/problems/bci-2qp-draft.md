@@ -442,16 +442,19 @@ What this leaves:
    the overgroups of the translations is solvable, and the cosets of the subgroups of orders
    `p_1 ⋯ p_i` are block systems of it. Corollary 2.4 (p. 5) puts every such minimal group inside
    an iterated wreath product `Wr(C)` of the groups `AGL(1, p_i)`, where all regular cyclic
-   subgroups are conjugate (Lemma 2.3, p. 5). None of this needs `n` squarefree. For a chord
+   subgroups are conjugate (Lemma 2.3, p. 5). Their `≼` (p. 3) is a preorder, not required to
+   compare a group with its subgroups only; the sense used here: take `L ≤ G` minimal under
+   inclusion among the overgroups of `T` with `L ≼ G`. As `≼` is transitive, a subgroup
+   `L' ≤ L` with `L' ≼ L` has `L' ≼ G`, so `L` is `≼`-minimal, and conjugating inside `G` keeps
+   the conjugate in `G` (to be checked against Muzychuk's Theorem 1.8 itself). For a chord
    without a period the web group `G` is faithful on the notes (two blocks with the same notes
    differ by a period), so it is the group of a circulant object (the family of blocks) on `n`
    notes, and the proof of their Theorem 1.1 (p. 6) applies inside `G`: every regular cyclic `C`
    has a `G`-conjugate inside a minimal `L ≤ G`, with `T ≤ L ≤ Wr(T)` and `L` solvable. For
    `n = 2 m` the last block system is the cosets of the subgroup of order `m`, the parity classes:
    so `L` keeps even and odd notes as blocks, and `T_m` and the odd part of the conjugate of `C`
-   (odd order, so fixing both classes) have the same orbits on the notes. On the blocks they have
-   the same orbits too when `|A_0| ≠ |A_1|`, since a block of parity `δ` meets the notes of parity
-   `δ` in `|A_0|` notes and the others in `|A_1|`; when `|A_0| = |A_1|` this is not shown.
+   (odd order, so fixing both classes) have the same orbits on the notes, which is all that is
+   used below, `G` being faithful on the notes.
 
    This cannot prove too much: it holds for every circulant object, and gives an isomorphism
    inside `Wr(T)`, which is larger than the affine maps (for 8, 16, 18 the failing chords of the
@@ -520,7 +523,8 @@ What this leaves:
    with `c` regular, `c` sends the even notes to the odd ones by `y ↦ λ y + a` and back by
    `y ↦ λ⁻¹ y + b`, and `τ c` keeps both classes, multiplying by `λ` on one and `λ⁻¹` on the
    other; conjugating `D` by `(τ c)^j` turns `λ` into `λ^(1 - 2 j)`, which removes the twist when
-   `λ` has odd order, not otherwise. On 30 (`scripts/bci_2m_twist.js`, chords of the sample whose
+   `λ` has odd order, not otherwise (superseded by the multiplier below, which removes every
+   twist). On 30 (`scripts/bci_2m_twist.js`, chords of the sample whose
    group has at most 5000 elements) twists with `λ ≠ 1` occur: `λ = 11` in 13 chords, `4` in 5,
    `14` in 4, all of order 2 (`λ ≡ ±1` on each prime of 15). In the one examined,
    `[0,2,5,10,15,25]` (`A_0 = {0,2,10}`, `A_1 = {0,5,10}`, `|G| = 3600`), `G` holds an element
@@ -529,6 +533,8 @@ What this leaves:
 
    *(ii b, closed) The multiplier.* Let `D = ⟨d⟩`, `d = (t_1, t_λ)`, `λ ≠ 1`, be the odd part of a
    regular `C = ⟨c⟩ ≤ G`, and `P_ε` the group of periods of `A_ε` in `ZMod m`, `P = P_0 + P_1`.
+   Note that `gcd(m, φ(m)) = 1` makes `m` squarefree (`p^2 | m` gives `p | φ(m)`), so a subgroup
+   of `ZMod m` is the sum of its parts of prime order.
    - `d t_1⁻¹` translates the odd notes alone by `λ - 1`, so `G` holds the translations of the odd
      notes alone by `H = (λ - 1) ZMod m`. Such a map fixes the even part `z - A_δ` of each block
      `(δ, z)` and moves its odd part `z - A_(δ+1)` by `s ∈ H`; the image is a block of the same
@@ -537,15 +543,22 @@ What this leaves:
      `s ∈ P`. So `H ≤ P`, and `λ ≡ 1` modulo `P`.
    - `λ` is a multiplier of both halves: `c` sends the even part of a block, `z - A_δ`, to the odd
      part `λ (z - A_δ) + a` of a block, a translate of `A_0` or `A_1`; it is one of `A_δ`, since
-     `P_0 ≠ P_1` (a prime of `H` lies in exactly one of them, else `A` has a period). Write
-     `λ A_ε = A_ε + α_ε`.
-   - `λ^r = 1` with `r = ord(λ)` gives `(1 + λ + ⋯ + λ^(r-1)) α_ε ∈ P_ε`, that is `r α_ε ∈ P`
-     modulo `P`. As `r` divides `φ(m)` and `gcd(m, φ(m)) = 1`, `r` is invertible modulo `m`, so
-     `α_ε ∈ P`.
+     `P_0 ≠ P_1`: the subgroup of order `p` of `H`, for a prime `p` of `H` (one exists, as
+     `λ ≠ 1`), lies in `P` (`m` squarefree), so in `P_0` or `P_1`, and not in both, else `A` has
+     a period; and `λ A_(δ')` has period group `λ P_(δ') = P_(δ')`. Write `λ A_ε = A_ε + α_ε`
+     (`α_ε` is defined modulo `P_ε`).
+   - `λ^r = 1` with `r = ord(λ)`: applying `λ` `r` times gives `(1 + λ + ⋯ + λ^(r-1)) α_ε ∈ P_ε`.
+     Since `(1 + λ + ⋯ + λ^(r-1)) - r = (λ - 1) + ⋯ + (λ^(r-1) - 1)` lies in `(λ - 1) ZMod m =
+     H ≤ P`, `r α_ε ∈ P`. As `r` divides `φ(m)` and `gcd(m, φ(m)) = 1`, `r` is invertible modulo
+     `m`, so `α_ε ∈ P`.
    - Let `μ` multiply the even notes by `λ` and fix the odd notes. It sends block `(δ, z)` to the
      note set with even part `λ z - α_δ - A_δ` and odd part `z - A_(δ+1)`, which is the block
      `(δ, z')` for any `z' ∈ (λ z - α_δ + P_δ) ∩ (z + P_(δ+1))`; that intersection is not empty
-     because `(λ - 1) z - α_δ ∈ H + P = P`. So `μ ∈ G`, and `μ d μ⁻¹ = (t_λ, t_λ) ∈ T_m`.
+     because `(λ - 1) z - α_δ ∈ H + P = P`, and `z'` is unique because `P_0 ∩ P_1 = 0` (`A`
+     aperiodic), so `μ` is a bijection of the blocks. So `μ ∈ G`, and `μ d μ⁻¹ = (t_λ, t_λ) ∈ T_m`;
+     Lemma 2 applies to `μ C μ⁻¹`. In Lean (`Chords/BCITwoM.lean`): `μ` keeps the web given the
+     multipliers and targets (`keepsWeb_twistMul`, `exists_target`), and `r α ∈ P` gives `α ∈ P`
+     (`mem_of_nsmul_mem`).
 
    Checked (`scripts/bci_2m_multiplier.js`): on 30, all 22 twisted chords have `λ` a multiplier
    of both halves and such a `μ` in `G`; on 66, the one twisted chord of 300 (`λ = 23`) as well;
@@ -556,11 +569,22 @@ What this leaves:
    a period: (1) a conjugate of `C` has odd part with the parity classes as note orbits
    (Muzychuk–Ponomarenko); (2) Pálfy on the even notes inside `K`, then on the odd notes inside
    `Q T_m`, brings the odd part to `{(t_a, t_(λ a))}`; (3) `μ` removes `λ`; (4) Lemma 2. A chord with
-   a period `U` reduces to `n / |U|`, which is again `m'` or `2 m'` with `m' | m` (Pálfy, or this
-   argument). With the step-2 faithfulness no longer needed, (F) and (ii a) become special cases
+   a period `U` reduces to `n / |U|`, which is again `m'` or `2 m'` with `m' | m`, and
+   `gcd(m', φ(m')) = 1` as `φ(m') | φ(m)`: odd `m'` by Pálfy, `2 m'` by this argument, by induction
+   on `n`. (A web isomorphism keeps twin blocks, so the other chord has the same period group; the
+   quotient webs correspond, and the units of `ZMod n` map onto those of `ZMod (n / |U|)`.) With the step-2 faithfulness no longer needed, (F) and (ii a) become special cases
    (there `Q = 1`, so `λ = 1` at once). What it rests on: Muzychuk's Theorems 1.8 and 4.9 (Discrete
    Math. 197/198 (1999)), as Muzychuk and Ponomarenko state them (Theorem 2.1, p. 4), Pálfy's
-   theorem, and Babai's lemma. It agrees with the failures: 18 = 2·9 has `gcd(9, 6) = 3`.
+   theorem, and Babai's lemma (for webs: an isomorphism swapping notes and blocks takes `A` to
+   `-A`, an affine image). Where it fails for 18 = 2·9, as it must: the witness `{0,1,4,6,12}` has
+   halves `A_0 = {0,3,4,6}`, `A_1 = {1}` in `ZMod 9`, aperiodic and of different sizes, so steps
+   (1) and (4) hold for it; step (2) fails, since `ZMod 9` is not CI for all relational structures
+   (`gcd(9, 6) = 3`). The multiplier step would fail too: the subgroups of `ZMod 9` form a chain,
+   so its subgroup of order 3 lies in every nonzero period group, and `r` can be 3.
+   The whole section was read by an independent referee (an agent given only this text and the
+   cited statements); its repairs are in: the minimality in `G`, `m` squarefree in the multiplier
+   step, the sum `1 + ⋯ + λ^(r-1)`, the uniqueness of `z'`, the induction on periods, and the place
+   where 18 fails.
    Not covered: 42, 78 (3 divides `p - 1`) and `4 m`.
 
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
