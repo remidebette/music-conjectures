@@ -22,13 +22,15 @@ Three Lean libraries, by where a result can go next:
 | `MusicConjectures/` | the theory Hearsight uses (harmony, grammars of chord progressions, metre and form, voice leading, the Tonnetz), open problems and our own conjectures | anything | what Hearsight can use goes back by hand into `MusicSpec` and its guides; a conjecture or a solved open problem can become a statement for [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) or [Left to Solve](https://lefttosolve.com) |
 
 Also: `CFSG/`, a slice of Axiom Math's CFSG formalisation copied unchanged (the Burnside–Schur
-theorem, Apache-2.0; `CFSG/README.md`), and `notes/` (one note per problem, the music anchors, the known results, what we sent to other
+theorem, Apache-2.0; `CFSG/README.md`), `PaperLibDropped/`, credited copies of modules PaperLib dropped at release
+v4.37.0 and did not reinstate, which we use or which may serve us, to delete once upstream has them
+(`PaperLibDropped/README.md`), and `notes/` (one note per problem, the music anchors, the known results, what we sent to other
 libraries), `scripts/` (searches and enumerations in Python and C++, the generators of the data
 the kernel checks), `notes/drafts/` (Lean statements outside the library).
 
 ## Why apart from Hearsight
 
-- **Different libraries.** This repository builds on Lean 4.36 with Mathlib and PaperLib;
+- **Different libraries.** This repository builds on Lean 4.37 with Mathlib and PaperLib;
   `MusicSpec` is core Lean 4.36 with no dependencies. Nothing here imports it.
 - **Different weight.** Mathlib and PaperLib are several GB and long builds; Hearsight's checks
   stay fast.
@@ -192,7 +194,8 @@ lake build CrossChecks  # cross-checks of general results (SevenHex, OrbitCoverS
 uv run scripts/lts_scan.py
 ```
 
-`lean-toolchain` and the PaperLib release in `lakefile.toml` (Lean 4.36) move together. Left to
+`lean-toolchain` and the PaperLib release in `lakefile.toml` (Lean 4.37; for now a commit of
+PaperLib's main branch, until its next release tag) move together. Left to
 Solve still checks proofs against formal-conjectures at Lean 4.33.1: `lakefile.toml` records the
 commit it serves, the scan warns when that changes, and a proof meant for the site is checked
 against its pin before it is sent.

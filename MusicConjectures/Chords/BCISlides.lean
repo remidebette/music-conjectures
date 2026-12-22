@@ -5,6 +5,7 @@ public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.LinearCombination
+public import TauCeti.Data.ZMod.GCD
 
 /-!
 # The "only if" half of the BCI note clock conjecture
@@ -54,11 +55,8 @@ chords on each forbidden note clock, so the whole half rests on explicit renamin
 
 open Finset
 
-/-- A residue of `ZMod n` reduces to zero modulo `d ∣ n` exactly when `d` divides its value. -/
-theorem ZMod.castHom_eq_zero_iff_dvd_val {n d : ℕ} [NeZero n] (hd : d ∣ n) (a : ZMod n) :
-    ZMod.castHom hd (ZMod d) a = 0 ↔ d ∣ a.val := by
-  conv_lhs => rw [← ZMod.natCast_zmod_val a]
-  rw [map_natCast, ZMod.natCast_eq_zero_iff]
+-- A residue of `ZMod n` reduces to zero modulo `d ∣ n` exactly when `d` divides its value:
+-- Tau Ceti's `ZMod.castHom_eq_zero_iff_dvd_val` (`TauCeti/Data/ZMod/GCD.lean`).
 
 namespace OrbitCover
 

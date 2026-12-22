@@ -125,7 +125,7 @@ theorem smul_mem_fedge (hG : ActsByAutomorphisms G Γ) (γ : Γ) {z : Sym2 V}
   refine ⟨?_, by rw [Sym2.map_map, orb_comp_smul]; exact hz.2⟩
   obtain ⟨h1, -⟩ := hz
   induction z using Sym2.ind with
-  | h x y => rw [Sym2.map_mk]; exact hG γ x y h1
+  | mk x y => rw [Sym2.map_mk]; exact hG γ x y h1
 
 /-- An edge of the folded graph moved by `γ`. -/
 def FEdge.smul (hG : ActsByAutomorphisms G Γ) (γ : Γ) (f : FEdge G Γ) : FEdge G Γ :=
@@ -180,7 +180,7 @@ include hD hH in
 theorem fedge_of_le {z : Sym2 D} (hz : z ∈ H.edgeSet) :
     z.map Subtype.val ∈ G.edgeSet ∧ ¬ ((z.map Subtype.val).map (orb Γ)).IsDiag := by
   induction z using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     have hab : H.Adj a b := hz
     have hG : G.Adj a.1 b.1 := SimpleGraph.induce_adj.mp (hH hab)
     refine ⟨by simpa using hG, ?_⟩
@@ -404,7 +404,7 @@ theorem fold_treeOf {D : Set V} {T : Finset (QEdge G Γ)} (hD : QTreeOfReps D T)
   · intro hq
     obtain ⟨⟨z, hz⟩, rfl⟩ := (mem_fold hD.1 (treeOf_le D T)).mp hq
     induction z using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       obtain ⟨f, hfT, hf⟩ := id hz
       have e : toF hD.1 (treeOf_le D T) ⟨s(a, b), hz⟩ = f := Subtype.ext (by rw [hf]; rfl)
       rw [e]

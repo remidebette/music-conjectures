@@ -335,7 +335,7 @@ private theorem exists_boundary_ray {f : Finset ι → 𝕜} {E : Finset ι} {y 
   have hzt : ∑ a ∈ A₀, z a = f A₀ - f ∅ := by
     rw [hzsum]; simp only [t, ρ]; field_simp; ring
   have hA₀ne : A₀.Nonempty := by
-    rw [nonempty_iff_ne_empty]; rintro rfl; simp at hA₀
+    rw [← ne_empty_iff_nonempty]; rintro rfl; simp at hA₀
   have hA₀ne' : A₀ ≠ E := by
     rintro rfl; have := hA₀.2; rw [hy.2, hvB.2] at this; exact lt_irrefl _ this
   have hyeq : y = v + t⁻¹ • (z - v) := by

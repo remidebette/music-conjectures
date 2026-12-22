@@ -125,6 +125,14 @@ public import MusicConjectures.Chords.BCINoteClocks
 public import MusicConjectures.Chords.BCISlides
 public import MusicConjectures.Chords.BCICompute
 public import MusicConjectures.Chords.BCIPrime
+public import MusicConjectures.Chords.BCIPrimeProduct
+public import MusicConjectures.Chords.BCIPrimeProductFiber
+public import MusicConjectures.Chords.BCIPrimeProductSpecial
+public import MusicConjectures.Chords.BCIPrimeProductTheorem
+public import MusicConjectures.Chords.BCIFourP
+public import MusicConjectures.Chords.BCIFiberSylow
+public import MusicConjectures.Chords.BCIFourPTwoSplit
+public import MusicConjectures.Chords.BCIFourPTheorem
 public import MusicConjectures.Chords.BCIPrimitive
 public import MusicConjectures.Chords.BCISmall
 public import MusicConjectures.Chords.BCITwelve
@@ -179,6 +187,7 @@ public import MusicConjectures.Grammar.RohrmeierCut
 public import MusicConjectures.Grammar.Rohrmeier2011To2020
 public import MusicConjectures.Grammar.Steedman1984
 public import MusicConjectures.Grammar.Steedman1984Finite
+public import MusicConjectures.Grammar.SteedmanReduction
 public import MusicConjectures.Grammar.HarmTrace
 public import MusicConjectures.Grammar.HarmTraceWeight
 public import MusicConjectures.Grammar.GrammarSkip

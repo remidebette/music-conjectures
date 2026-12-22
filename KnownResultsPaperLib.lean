@@ -18,6 +18,9 @@ public import KnownResultsPaperLib.Computability.HardestContextFree
 public import KnownResultsPaperLib.Computability.Shamir
 public import KnownResultsPaperLib.Computability.ShamirConverse
 public import KnownResultsPaperLib.Computability.NotContextFreeABC
+public import KnownResultsPaperLib.Computability.TermRewriting.BirkhoffConversion
+public import KnownResultsPaperLib.Computability.TermRewriting.GroupRules
+public import KnownResultsPaperLib.Computability.TermRewriting.GroupWordProblem
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrime
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicPrimitive
 public import KnownResultsPaperLib.Algebra.SchurRing.CyclicTrivialSplit

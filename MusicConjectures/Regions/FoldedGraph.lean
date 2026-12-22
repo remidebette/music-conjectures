@@ -176,7 +176,7 @@ theorem exists_treeOfReps [DecidableEq (FEdge G Γ)] {D : Set V} (hD : IsConnect
       ¬ ((z.map Subtype.val).map (orb Γ)).IsDiag := by
     intro z hz
     induction z using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       have hab : F.Adj a b := hz
       have hG : G.Adj a.1 b.1 := SimpleGraph.induce_adj.mp (hF hab)
       refine ⟨by simpa using hG, ?_⟩

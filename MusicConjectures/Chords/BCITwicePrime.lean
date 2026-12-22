@@ -702,10 +702,10 @@ theorem false_of_card_eq (hp2 : p ≠ 2) {A : Finset (ZMod (2 * p))}
       exact this
     omega
   have hFge : p ≤ F.card := by
-    have hmod := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := g)
+    have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := g)
       (by rw [pow_one, hgp])
-    have hsupp : g.supportᶜ = F := by
-      ext x; simp [F, Equiv.Perm.mem_support]
+    have hsupp : g.supportFinsetᶜ = F := by
+      ext x; simp [F, Equiv.Perm.mem_supportFinset_iff]
     rw [hsupp, ZMod.card] at hmod
     have hdvd : p ∣ F.card := by
       have h := hmod
@@ -947,10 +947,10 @@ theorem period_eq_zero (hp2 : p ≠ 2) {A : Finset (ZMod (2 * p))} (hspan : span
           right_inv := fun x => Subtype.ext (by simp [add_assoc, hpp]) }
       have hσ2 : σ ^ 2 ^ 1 = 1 := by
         ext x; simp [σ, sq, add_assoc, hpp]
-      have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) hσ2
-      have hsupp : σ.supportᶜ = ∅ := by
+      have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) hσ2
+      have hsupp : σ.supportFinsetᶜ = ∅ := by
         ext x
-        simp only [mem_compl, Equiv.Perm.mem_support, ne_eq, not_not, notMem_empty, iff_false]
+        simp only [mem_compl, Equiv.Perm.mem_supportFinset_iff, ne_eq, not_not, notMem_empty, iff_false]
         intro hx
         have := congrArg Subtype.val hx
         simp only [σ, Equiv.coe_fn_mk] at this

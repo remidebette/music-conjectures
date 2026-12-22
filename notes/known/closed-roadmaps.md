@@ -10,6 +10,8 @@ back to Tau Ceti is the maintainer's decision.
 
 ### 3456, maximally even sets and well-formed scales (`roadmap-3456/`)
 
+Reopened since; kept here all the same (`notes/upstream.md`).
+
 Ten targets as statements and one proof (4.2).
 
 | # | Target | State |
@@ -61,7 +63,7 @@ Statements only (12 `sorry`).
 
 | PR | Subject | Relevance here |
 |---|---|---|
-| 3377 | term rewriting and completion | kept in `roadmap-3377/`: 4 targets in PaperLib or cslib (Newman's lemma, critical pairs, Knuth–Bendix criterion, path order), Birkhoff partly, the group rules and the word problem for groups missing; confluence of chord-progression rewriting rules |
+| 3377 | term rewriting and completion | kept in `roadmap-3377/`: 4 targets in PaperLib or cslib (Newman's lemma, critical pairs, Knuth–Bendix criterion, path order), Birkhoff in rewriting form, the ten group rules (termination, confluence) and the word problem for groups proved here (`KnownResultsPaperLib/Computability/TermRewriting/`); confluence of chord-progression rewriting rules |
 | 3371 | ω-automata and parity games | kept in `roadmap-3371/`: positional and finite-memory determinacy partly in PaperLib (finite arenas), parity hierarchy partly in cslib, 6 targets missing; looping progressions read forever |
 | 3425 | signal detection in Gaussian noise | kept in `roadmap-3425/`: Gaussian ROC area in PaperLib, Neyman–Pearson and the Marcum function partly, the phase-averaged and phase-maximised likelihood ratios missing; the matched filter, for Hearsight's Transcriptor |
 | 3311 | expander graphs | superseded: its author resubmitted it as Part II, merged as roadmap PR 3460 (beside 3069, spectral graph theory); nothing to keep. Of possible use for the spectral gap of Tonnetz-like Cayley graphs |

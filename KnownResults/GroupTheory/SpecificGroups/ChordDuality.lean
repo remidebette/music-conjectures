@@ -760,6 +760,7 @@ theorem map_dualGroup_twelve :
     toTriad_wechsel_seven, toTriad_wechsel_eleven]
   ext f
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  tauto
+  exact ⟨fun h => h.elim (Or.inr ∘ Or.inr) (Or.imp_right Or.inl),
+    fun h => h.elim (Or.inr ∘ Or.inl) (Or.elim · (Or.inr ∘ Or.inr) Or.inl)⟩
 
 end ChordDuality

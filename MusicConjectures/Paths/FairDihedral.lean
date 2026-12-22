@@ -1035,7 +1035,7 @@ theorem fair_dihedral
       simp only [hx, hc, hc', ↓reduceIte]
       exact (hWout c hcR).symm
   · -- the mixture
-    have hRne : Finset.Nonempty ℛ := nonempty_iff_ne_empty.2 hR0
+    have hRne : Finset.Nonempty ℛ := ne_empty_iff_nonempty.1 hR0
     set m : ℚ := (Nat.card (gen ℛ) : ℚ) with hm
     set h : ℚ := (Nat.card (gen (𝒞 \ ℛ)) : ℚ) with hh
     have hmpos : 0 < m := by rw [hm]; exact_mod_cast Nat.card_pos

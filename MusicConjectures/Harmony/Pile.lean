@@ -1,7 +1,8 @@
 module
 
-public import PaperLib.Computability.Automata.Pushdown
-import all PaperLib.Computability.Automata.Pushdown
+public import PaperLib.Computability.Automata.PushdownAutomata
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # A pile of waiting chords, on any set of chords, is a deterministic pushdown reading
@@ -16,7 +17,7 @@ for which. This file states it once, for any type `α` of chords and any relatio
   pile is exactly `[t]` (`t`, the tonic chord: the progression closes).
 
 **Statements.**
-* `machine_language`: the machine accepts exactly the progressions whose pile ends as `[t]`.
+* `machine_accepts`: the machine accepts exactly the progressions whose pile ends as `[t]`.
 * `closes_isDeterministicContextFree`, `closes_isContextFree`: on a finite set of chords, those
   progressions form a deterministic context-free language, for every relation.
 
@@ -24,19 +25,80 @@ So every model of harmony that reads a progression with such a pile, on any note
 rules, has a deterministic context-free language of closing progressions:
 `SyntaxDCFL.lean` (12 notes), `ProgressionClock.lean` (any note clock and generator).
 
-The automata are PaperLib's (`PaperLib/Computability/Automata/Pushdown.lean`, AI-written and
-agent-reviewed only: a deterministic pushdown automaton looks at
-its state and the top of its stack and either moves without reading or reads one symbol, with
-one stack operation; a word is accepted when some run reads all of it and stops in an accepting
-state; `Language.IsDeterministicContextFree` asks for finitely many states and stack symbols).
+The automata are PaperLib's (`PaperLib/Computability/Automata/PushdownAutomata.lean`, release
+v4.37.0, AI-written and agent-reviewed): a pushdown automaton looks at its state and the top of
+its stack, pops it, and pushes a word, reading one symbol or none; a word is accepted when some
+run reads all of it and stops in an accepting state. PaperLib proves that a language accepted by
+one with finitely many states, stack symbols and moves is context-free
+(`Language.IsPDARecognizable.isContextFree`). Determinism (`PushdownAutomaton.IsDeterministic`:
+at most one move from each configuration) and deterministic context-free languages
+(`Language.IsDeterministicContextFree`) are defined here, as Hopcroft and Ullman do.
 
 ## Sources
 
 * J. E. Hopcroft and J. D. Ullman, *Introduction to Automata Theory, Languages, and
-  Computation*, Addison-Wesley, 1979, Ch. 10 (deterministic pushdown automata).
+  Computation*, Addison-Wesley, 1979, Ch. 10, §10.1, p. 234 (deterministic pushdown automata).
 -/
 
 @[expose] public section
+
+/-! ## Deterministic pushdown automata -/
+
+namespace Language.PushdownAutomaton
+
+variable {β Q Γ : Type*}
+
+/-- A pushdown automaton is **deterministic** when, in each state and with each top of stack, it
+has at most one move for each input (or none read), and no move reading a symbol when it has a
+move reading none (Hopcroft and Ullman, §10.1, p. 234). -/
+def IsDeterministic (P : PushdownAutomaton β Q Γ) : Prop :=
+  ∀ q g, (∀ a, (P.step q a g).Subsingleton) ∧
+    ((P.step q none g).Nonempty → ∀ a, P.step q (some a) g = ∅)
+
+variable {P : PushdownAutomaton β Q Γ}
+
+/-- A deterministic automaton has at most one move from each configuration. -/
+theorem IsDeterministic.step_unique (hP : P.IsDeterministic) {c c₁ c₂ : Q × List β × List Γ}
+    (h₁ : P.Step c c₁) (h₂ : P.Step c c₂) : c₁ = c₂ := by
+  cases h₁ with
+  | eps h =>
+    cases h₂ with
+    | eps h' => cases (hP _ _).1 none h h'; rfl
+    | read h' => simp [(hP _ _).2 ⟨_, h⟩] at h'
+  | read h =>
+    cases h₂ with
+    | eps h' => simp [(hP _ _).2 ⟨_, h'⟩] at h
+    | read h' => cases (hP _ _).1 _ h h'; rfl
+
+/-- In a deterministic automaton, a run that ends where no move is possible continues every other
+run from the same start. -/
+theorem IsDeterministic.steps_of_stuck (hP : P.IsDeterministic) {c c₁ c₂ : Q × List β × List Γ}
+    (h₁ : P.Steps c c₁) (h₂ : P.Steps c c₂) (hs : ∀ c', ¬ P.Step c₂ c') : P.Steps c₁ c₂ := by
+  rw [PushdownAutomaton.steps_def] at *
+  induction h₁ using Relation.ReflTransGen.head_induction_on generalizing c₂ with
+  | refl => exact h₂
+  | head hab _ ih =>
+    rcases Relation.ReflTransGen.cases_head h₂ with rfl | ⟨c', h1, h2⟩
+    · exact absurd hab (hs _)
+    · rw [hP.step_unique hab h1] at ih
+      exact ih h2 hs
+
+end Language.PushdownAutomaton
+
+/-- A language is **deterministic context-free** when a deterministic pushdown automaton with
+finitely many states and stack symbols accepts it by final state. -/
+def Language.IsDeterministicContextFree {β : Type*} (L : Language β) : Prop :=
+  ∃ (Q Γ : Type) (_ : Fintype Q) (_ : Fintype Γ) (P : Language.PushdownAutomaton β Q Γ),
+    P.IsDeterministic ∧ P.accepts = L
+
+/-- Over a finite alphabet, a deterministic context-free language is context-free (through
+PaperLib's `Language.IsPDARecognizable.isContextFree`). -/
+theorem Language.IsDeterministicContextFree.isContextFree {β : Type*} [Finite β]
+    {L : Language β} (hL : L.IsDeterministicContextFree) : L.IsContextFree := by
+  obtain ⟨Q, Γ, _, _, P, hP, rfl⟩ := hL
+  refine Language.IsPDARecognizable.isContextFree ?_
+  rw [Language.isPDARecognizable_def]
+  exact ⟨Q, Γ, inferInstance, inferInstance, P, fun q a g => Set.Subsingleton.finite ((hP q g).1 a), rfl⟩
 
 namespace Pile
 
@@ -95,102 +157,121 @@ instance [Fintype α] : Fintype (St α) :=
      fun | .inl _ => rfl | .inr _ => rfl,
      fun | .idle _ => rfl | .pending _ => rfl⟩
 
-open Computability
+open Language
 
 variable [DecidableEq α] (t : α)
 
-/-- The pile as a deterministic pushdown automaton, accepting when the pile is `[t]`. -/
-def machine : DeterministicPushdownAutomaton α (St α) α where
+/-- The pile as a pushdown automaton, accepting when the pile is `[t]`. Its stack is the pile
+over a bottom marker `none`. -/
+def machine : PushdownAutomaton α (St α) (Option α) where
   start := .idle false
-  accept
-    | .idle b => b
-    | .pending _ => false
+  initStack := none
+  accept := {.idle true}
   step
-    | .idle _, _ => .inr fun x => (.pending x, .stay)
-    | .pending x, none => .inl (.idle (decide (x = t)), .push x)
-    | .pending x, some s =>
-        if waits s x then .inl (.pending x, .pop) else .inl (.idle false, .push x)
+    | .idle _, some x, g => {(.pending x, [g])}
+    | .idle _, none, _ => ∅
+    | .pending _, some _, _ => ∅
+    | .pending x, none, none => {(.idle (decide (x = t)), [some x, none])}
+    | .pending x, none, some s =>
+        if waits s x then {(.pending x, [])} else {(.idle false, [some x, some s])}
+
+/-- The stack of the machine holding the pile `st`. -/
+def enc (st : List α) : List (Option α) := st.map some ++ [none]
+
+/-- The machine is deterministic. -/
+theorem machine_isDeterministic : (machine waits t).IsDeterministic := by
+  intro q g
+  refine ⟨fun a => ?_, fun hε a => ?_⟩
+  · rcases q with b | x <;> rcases a with _ | a <;> rcases g with _ | s <;>
+      simp only [machine] <;> try split
+    all_goals simp
+  · rcases q with b | x <;> simp_all [machine]
 
 /-- Settling: from `pending x` over the pile `st`, the machine pops what `x` settles and pushes
 `x`. -/
 theorem steps_settle (x : α) (w : List α) (st : List α) :
-    (machine waits t).Steps (.pending x, w, st)
-      (.idle (decide (step waits st x = [t])), w, step waits st x) := by
+    (machine waits t).Steps (.pending x, w, enc st)
+      (.idle (decide (step waits st x = [t])), w, enc (step waits st x)) := by
+  rw [PushdownAutomaton.steps_def]
   induction st with
   | nil =>
     apply Relation.ReflTransGen.single
-    refine DeterministicPushdownAutomaton.Step.eps (op := .push x) ?_ rfl
-    simp [machine, step, settle]
+    have := PushdownAutomaton.Step.eps (P := machine waits t) (w := w) (s := [])
+      (q := .pending x) (g := none) (q' := .idle (decide (x = t))) (γ := [some x, none])
+      (by simp [machine])
+    simpa [step, settle, enc] using this
   | cons s st ih =>
     by_cases h : waits s x
-    · refine Relation.ReflTransGen.head (b := (.pending x, w, st)) ?_ ?_
-      · refine DeterministicPushdownAutomaton.Step.eps (op := .pop) ?_ rfl
-        simp [machine, h]
+    · refine Relation.ReflTransGen.head (b := (St.pending x, w, enc st)) ?_ ?_
+      · have := PushdownAutomaton.Step.eps (P := machine waits t) (w := w) (s := enc st)
+          (q := .pending x) (g := some s) (q' := .pending x) (γ := []) (by simp [machine, h])
+        simpa [enc] using this
       · have e : step waits (s :: st) x = step waits st x := by simp [step, settle, h]
         rw [e]; exact ih
     · apply Relation.ReflTransGen.single
-      have e : step waits (s :: st) x = x :: s :: st := by simp [step, settle, h]
-      refine DeterministicPushdownAutomaton.Step.eps (op := .push x) ?_ (by rw [e]; rfl)
-      simp [machine, h, e]
+      have := PushdownAutomaton.Step.eps (P := machine waits t) (w := w) (s := enc st)
+        (q := .pending x) (g := some s) (q' := .idle false) (γ := [some x, some s])
+        (by simp [machine, h])
+      simpa [step, settle, h, enc] using this
+
+/-- Reading one chord: the machine holds it, the stack unchanged. -/
+theorem step_read (b : Bool) (x : α) (w : List α) (st : List α) :
+    (machine waits t).Step (.idle b, x :: w, enc st) (.pending x, w, enc st) := by
+  cases st with
+  | nil =>
+    simpa [enc] using PushdownAutomaton.Step.read (P := machine waits t) (w := w) (s := [])
+      (q := .idle b) (a := x) (g := none) (q' := .pending x) (γ := [none]) (by simp [machine])
+  | cons s st =>
+    simpa [enc] using PushdownAutomaton.Step.read (P := machine waits t) (w := w)
+      (s := enc st) (q := .idle b) (a := x) (g := some s) (q' := .pending x) (γ := [some s])
+      (by simp [machine])
 
 /-- Reading a whole progression from the pile `st`. -/
 theorem steps_run (prog : List α) (w : List α) (st : List α) :
-    (machine waits t).Steps (.idle (decide (st = [t])), prog ++ w, st)
-      (.idle (decide (prog.foldl (step waits) st = [t])), w, prog.foldl (step waits) st) := by
+    (machine waits t).Steps (.idle (decide (st = [t])), prog ++ w, enc st)
+      (.idle (decide (prog.foldl (step waits) st = [t])), w,
+        enc (prog.foldl (step waits) st)) := by
+  rw [PushdownAutomaton.steps_def]
   induction prog generalizing st with
   | nil => exact Relation.ReflTransGen.refl
   | cons x prog ih =>
-    refine Relation.ReflTransGen.head (b := (.pending x, prog ++ w, st)) ?_ ?_
-    · exact DeterministicPushdownAutomaton.Step.read (f := fun x => (St.pending x, StackOp.stay))
-        (by simp [machine]) rfl
-    · exact (steps_settle waits t x _ st).trans (ih _)
+    refine Relation.ReflTransGen.head (b := (St.pending x, prog ++ w, enc st)) ?_ ?_
+    · exact step_read waits t _ x _ st
+    · rw [← PushdownAutomaton.steps_def] at ih ⊢
+      exact (steps_settle waits t x _ st).trans (ih _)
 
 /-- A configuration waiting for a chord, with nothing left to read, cannot move. -/
-theorem idle_stuck (b : Bool) (st : List α) (c : DeterministicPushdownAutomaton.Cfg α (St α) α) :
-    ¬ (machine waits t).Step (.idle b, [], st) c := by
+theorem idle_stuck (b : Bool) (stk : List (Option α)) (c : St α × List α × List (Option α)) :
+    ¬ (machine waits t).Step (.idle b, [], stk) c := by
   intro h
   cases h with
   | eps hstep => simp [machine] at hstep
 
-/-- In a deterministic machine, a run that ends where no move is possible continues every other
-run from the same start. -/
-theorem steps_to_stuck {β Q Γ : Type*} (M : DeterministicPushdownAutomaton β Q Γ)
-    {c c₁ c₂ : DeterministicPushdownAutomaton.Cfg β Q Γ}
-    (h₁ : M.Steps c c₁) (h₂ : M.Steps c c₂) (hs : ∀ c', ¬ M.Step c₂ c') : M.Steps c₁ c₂ := by
-  induction h₁ using Relation.ReflTransGen.head_induction_on generalizing c₂ with
-  | refl => exact h₂
-  | head hab _ ih =>
-    rcases Relation.ReflTransGen.cases_head h₂ with rfl | ⟨c', h1, h2⟩
-    · exact absurd hab (hs _)
-    · rw [← M.step_deterministic hab h1] at h2
-      exact ih h2 hs
-
 /-- **The machine reads exactly the progressions whose pile ends as `[t]`.** -/
-theorem machine_language :
-    (machine waits t).language = {prog : List α | pileOf waits prog = [t]} := by
+theorem machine_accepts :
+    (machine waits t).accepts = {prog : List α | pileOf waits prog = [t]} := by
   ext prog
-  rw [DeterministicPushdownAutomaton.mem_language_iff, DeterministicPushdownAutomaton.accepts_iff]
+  rw [PushdownAutomaton.mem_accepts_iff]
   change _ ↔ pileOf waits prog = [t]
   have run := steps_run waits t prog [] []
   simp only [List.append_nil] at run
   have hstart : (machine waits t).start = .idle (decide (([] : List α) = [t])) := by
     simp [machine]
-  rw [hstart]
+  have hinit : [(machine waits t).initStack] = enc [] := rfl
+  rw [hstart, hinit]
   constructor
-  · rintro ⟨q, stk, hrun, hacc⟩
-    cases q with
-    | pending x => simp [machine] at hacc
-    | idle b =>
-      have h := steps_to_stuck _ hrun run (idle_stuck waits t _ _)
-      rcases Relation.ReflTransGen.cases_head h with e | ⟨c', h1, _⟩
-      · simp only [machine] at hacc
-        simp only [Prod.mk.injEq, St.idle.injEq] at e
-        unfold pileOf
-        simpa [hacc] using e.1.symm
-      · exact absurd h1 (idle_stuck waits t _ _ _)
+  · rintro ⟨q, hacc, stk, hrun⟩
+    obtain rfl : q = .idle true := hacc
+    have h := (machine_isDeterministic waits t).steps_of_stuck hrun run (idle_stuck waits t _ _)
+    rw [PushdownAutomaton.steps_def] at h
+    rcases Relation.ReflTransGen.cases_head h with e | ⟨c', h1, _⟩
+    · simp only [Prod.mk.injEq, St.idle.injEq] at e
+      unfold pileOf
+      simpa using e.1.symm
+    · exact absurd h1 (idle_stuck waits t _ _ _)
   · intro hc
-    refine ⟨_, _, run, ?_⟩
     have : prog.foldl (step waits) [] = [t] := hc
+    refine ⟨_, ?_, _, run⟩
     simp [machine, this]
 
 /-- **Closing progressions form a deterministic context-free language**, on any finite set of
@@ -198,8 +279,8 @@ chords, for any relation of waiting. -/
 theorem closes_isDeterministicContextFree [Fintype α] :
     Language.IsDeterministicContextFree
       ({prog : List α | pileOf waits prog = [t]} : Language α) :=
-  ⟨inferInstance, St α, α, inferInstance, inferInstance, inferInstance, inferInstance,
-    machine waits t, machine_language waits t⟩
+  ⟨St α, Option α, inferInstance, inferInstance, machine waits t,
+    machine_isDeterministic waits t, machine_accepts waits t⟩
 
 /-- Hence context-free. -/
 theorem closes_isContextFree [Fintype α] :

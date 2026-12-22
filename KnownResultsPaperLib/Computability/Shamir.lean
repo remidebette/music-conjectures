@@ -125,6 +125,29 @@ end Stack
 
 variable {α : Type u} {g : ContextFreeGrammar α}
 
+/-- A derivation from a concatenation splits into derivations from the two parts. PaperLib had
+it as `ContextFreeGrammar.derives_append_iff` up to release v4.36.0; from v4.37.0 it is private
+there (`Computability/ContextFree/GreibachNormalForm.lean`), so it is proved again here, from
+PaperLib's `produces_append_iff`. -/
+private theorem derives_append_iff {s₁ s₂ t : List (Symbol α g.NT)} :
+    g.Derives (s₁ ++ s₂) t ↔ ∃ t₁ t₂, t = t₁ ++ t₂ ∧ g.Derives s₁ t₁ ∧ g.Derives s₂ t₂ := by
+  constructor
+  · intro h
+    suffices ∀ v, g.Derives v t → ∀ a b, v = a ++ b →
+        ∃ t₁ t₂, t = t₁ ++ t₂ ∧ g.Derives a t₁ ∧ g.Derives b t₂ from this _ h _ _ rfl
+    intro v hv
+    induction hv using Relation.ReflTransGen.head_induction_on with
+    | refl => exact fun a b hab => ⟨a, b, hab, .refl _, .refl _⟩
+    | head hprod _ ih =>
+      rintro a b rfl
+      rcases produces_append_iff.mp hprod with ⟨a', rfl, ha⟩ | ⟨b', rfl, hb⟩
+      · obtain ⟨t₁, t₂, ht, h₁, h₂⟩ := ih a' b rfl
+        exact ⟨t₁, t₂, ht, Relation.ReflTransGen.head ha h₁, h₂⟩
+      · obtain ⟨t₁, t₂, ht, h₁, h₂⟩ := ih a b' rfl
+        exact ⟨t₁, t₂, ht, h₁, Relation.ReflTransGen.head hb h₂⟩
+  · rintro ⟨t₁, t₂, rfl, h₁, h₂⟩
+    exact (h₁.append_right s₂).trans (h₂.append_left t₁)
+
 /-- The bracket word of a rule `A → a B₁ ⋯ Bₖ`: close `A`, then open `Bₖ`, …, `B₁`. -/
 def code {N : Type*} (A : N) (Bs : List N) : List (N ⊕ N) :=
   .inr A :: (Bs.map .inl).reverse

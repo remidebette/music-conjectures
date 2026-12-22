@@ -25,6 +25,8 @@ tensor product if `K * H` is the whole group, and a wedge product if not.
 
 @[expose] public section
 
+open scoped Pointwise
+
 open Finset
 
 namespace Algebra.SchurRing
@@ -110,12 +112,17 @@ theorem IsTrivialOn.exists_mem_sup {A : SchurRing F G} {H : Subgroup G} (hH : A.
   -- an element `u` of the basic set of `x` whose coset for the order `p` is not inside
   obtain ⟨u, hu, z, hz, hzu⟩ : ∃ u ∈ A.basicSet x, ∃ z : G, z ^ p = 1 ∧ z * u ∉ A.basicSet x := by
     by_contra! h0
-    have h1 : z₀ ∈ finsetLeftStabilizer (A.basicSet x) ⊓ H :=
-      ⟨fun u hu => h0 u hu z₀ hz₀p, hpmem z₀ hz₀p⟩
-    have h2 := (hH.inf_eq_bot_or_le (A.isASubgroup_finsetLeftStabilizer (A.basicSet_nonempty x)
+    classical
+    have h1 : z₀ ∈ MulAction.stabilizer G (A.basicSet x) ⊓ H :=
+      ⟨MulAction.mem_stabilizer_finset_iff_smul_finset_subset.mpr fun y hy => by
+        obtain ⟨u, hu, rfl⟩ := Finset.mem_smul_finset.mp hy
+        exact h0 u hu z₀ hz₀p, hpmem z₀ hz₀p⟩
+    have h2 := (hH.inf_eq_bot_or_le (A.isASubgroup_stabilizer_finset (A.basicSet_nonempty x)
       (A.isASet_basicSet x))).resolve_left fun h3 => hz₀1 (by rwa [h3, Subgroup.mem_bot] at h1)
     obtain ⟨u, hu, h, hh, hhu⟩ := hx
-    exact hhu (h2 hh u hu)
+    have := Finset.smul_mem_smul_finset (a := h) hu
+    rw [MulAction.mem_stabilizer_iff.mp (h2 hh)] at this
+    exact hhu this
   let E : Set G := {g | ¬ p ∣ #{v ∈ A.basicSet x | v ^ p = g}}
   have hE : A.IsASet E := A.isASet_card_pow_ne_zero hp (A.isASet_basicSet x)
   have hmemE : ∀ v ∈ A.basicSet x, ∀ z : G, z ^ p = 1 → z * v ∉ A.basicSet x → v ^ p ∈ E :=

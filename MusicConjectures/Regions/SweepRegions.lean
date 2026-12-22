@@ -336,9 +336,9 @@ theorem foldl_stepC (hm : 0 < m) (w : List (Letter L)) :
             constructor
             · rintro (⟨h1, h2⟩ | rfl)
               · exact ⟨h1, Or.inr h2⟩
-              · exact ⟨hb0, Or.inl (Int.natCast_mod _ _).symm⟩
+              · exact ⟨hb0, Or.inl (Int.natCast_emod _ _).symm⟩
             · rintro ⟨h1, h2 | h2⟩
-              · right; have := Int.natCast_mod (w.length + 1) m; omega
+              · right; have := Int.natCast_emod (w.length + 1) m; omega
               · exact Or.inl ⟨h1, h2⟩
       · have hsub : (cellSet w : Set ℤ) ⊆ cellSet (w ++ [some j]) := by
           rw [cellSet_append_some]; exact Finset.coe_subset.2 (Finset.subset_insert _ _)

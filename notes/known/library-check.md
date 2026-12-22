@@ -1,8 +1,10 @@
 # Library check: PaperLib and Tau Ceti past our pins
 
-Our pins are the v4.36.0 releases (PaperLib, and through it Mathlib, Tau Ceti and cslib). This
-note lists what the main branches of PaperLib and Tau Ceti hold beyond those pins that touches
-this repository: what a pin move would break, what we could use, and where our results fit.
+This note was written against the v4.36.0 releases (PaperLib, and through it Mathlib, Tau Ceti
+and cslib). Since the move to Lean 4.37 our pin is a commit of PaperLib's main branch until its
+next release tag, with Mathlib and Tau Ceti at the versions it fixes; PaperLib no longer brings
+cslib. The note lists what the main branches of PaperLib and Tau Ceti held beyond the v4.36.0 pins
+that touches this repository: what a pin move would break, what we could use, and where our results fit.
 Nothing here has been offered anywhere.
 
 ## Found at our pins (PaperLib v4.36.0), now used or cited
