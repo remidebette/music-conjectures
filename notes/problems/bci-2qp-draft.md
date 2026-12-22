@@ -49,8 +49,43 @@ the lifted web of `F`**. Up to complement and translation `F` is empty, full, or
 one of blocks keep both relations from `(A', {0})` to `(B', {c})`, then some affine map
 `y ↦ u y + b` of `ZMod (3 p)` with `u A' + b = B'` also has `b ≡ c` modulo 3. The affine maps
 from `A'` to `B'` form a coset of the affine stabilizer of `A'`; the point is that the colour
-picks out a class that this coset reaches. Not proved yet; the `q p` proof should carry it, since
-every map it builds is class-compatible.
+picks out a class that this coset reaches.
+
+**Proof of the one-map coloured statement (sketch).** Take the *one-map* form: the coloured
+structure `X_A` on notes and blocks of `ZMod (3 p)` with two relations, the web of `A'`
+(`y ∈ z - A'`) and the class pairing (`π y = π z`), and a single pair (bijection of notes,
+bijection of blocks) from `X_A` to `X_B` where the class pairing goes to `π y = π z + c`. Let
+`K ≤ G(A')` be the group of `X_A`; it contains the adding maps of `ZMod (3 p)`.
+
+1. *No skew fiber translation.* All three classes of `A'` are split (`{0, 2, 4}` is generated
+   by any two of its elements, and a single split class is `H = 0`). A skew fiber translation in
+   `K ≤ G(A')` would put the split classes in a coset of a proper subgroup of `ZMod 3`
+   (`BCIFiberSylow`), so there is none, and `p²` does not divide `|K|`
+   (`exists_skew_of_sq_dvd`, which works in any group of block-keeping maps containing the
+   adding maps).
+2. *Case A of `q p` inside `K`.* The Sylow step for `p` and the conjugation of the 3-cycle in
+   the group induced on the three classes go through: the subgroups of `Sym(3)` containing a
+   3-cycle are `A3` and `S3`, and in both every 3-cycle is conjugate to `x ↦ x + 1` or its
+   inverse (the obstacle of order 36 needs six classes). Every conjugating element is taken in
+   `K`, so the map obtained is an affine map `y ↦ u y + b` that is still an isomorphism
+   `X_A → X_B`.
+3. *Reading off the colour.* An affine map sends the note `y` and the block `z` with
+   `π y = π z` to `u y + b` and `u z + b`, whose classes differ by `0`; keeping the pairing up to
+   `c` forces `c = 0` on that side, that is the class shift `b̄` matches the shift of `F`. So
+   `u A' + b = B'` and `b ≡ c` modulo 3, as wanted.
+
+So the coloured theorem holds in its one-map form, by the `q p` proof run in `K`; a Lean
+version would reuse `exists_conj_fib'` and `exists_affine_of_conj` with `K` in place of the
+group of the web.
+
+**What remains for case B (`H = {0, 2, 4}`): reducing to one map.** An isomorphism of the
+`6 p` webs gives, after the parity split, **four** maps: `(φ₀, ψ₀)` and `(φ₁, ψ₁)` keep the
+two copies of the web of `A'`, while `(φ₀, ψ₁)` and `(φ₁, ψ₀)` keep the class pairing. The
+one-map form needs `φ₀ = φ₁` and `ψ₀ = ψ₁` up to the group, that is an isomorphism of the
+`6 p` webs commuting with adding `3 p`. Equivalently: `f ∘ (+3p) ∘ f⁻¹` is conjugate to
+`+3p` in the group of the web of `B` (a Sylow 2 question in a group whose 2-part can be
+large, since full classes give many automorphisms). **Open.** `H = {0, 3}` has the same gap
+with `+2p` and Sylow 3.
 
 Probe (`node scripts/bci_2qp_coupling.js N 2000`): chords with split classes in `{0, 2, 4}` or `{0, 3}` and a random pattern
 of full classes, against the same split part with every other full pattern of the same size;
