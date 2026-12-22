@@ -45,7 +45,7 @@ The Lean rests on PaperLib (release v4.36.0; PaperLib is AI-written and agent-re
 `Language.IsContextFree.exists_shamir` (`KnownResultsPaperLib/Computability/Shamir.lean`);
 `Language.isRegular_cons_none_map_some`
 (`KnownResultsPaperLib/Computability/HardestContextFree.lean`); `Language.isRegular_ne_nil`
-(`KnownResultsPaperLib/Computability/ChomskySchutzenberger.lean`).
+(`KnownResultsPaperLib/Computability/Shamir.lean`).
 -/
 
 @[expose] public section

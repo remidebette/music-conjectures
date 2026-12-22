@@ -102,3 +102,20 @@ grammar is quick (no nullable symbol), so the time goes into `cyk` itself: its t
 closures (`setCell`), each lookup walks it, and each cell scans every rule of the normal form.
 `GrammarCNF.lean` stays as it is: its correctness proof is what makes the evaluated table
 trustworthy. A faster recogniser in cslib-frontier (an array table) would let us replace it.
+
+## What cslib-frontier could replace (commit 96b06e67)
+
+Each topic of the known-result libraries and of `MusicConjectures/` that cslib-frontier (with
+cslib) also covers, checked statement by statement:
+
+| Topic | Ours | cslib-frontier | Outcome |
+|---|---|---|---|
+| Chomsky–Schützenberger representation | `KnownResultsPaperLib/Computability/ChomskySchutzenberger.lean` (464 lines, on PaperLib) | `Cslib.Language.isContextFree_iff_exists_dyckLanguage_inf_isRegular` | ours deleted (about 450 lines); `Language.isRegular_ne_nil` (13 lines) moved to `Shamir.lean` |
+| Parity games, positional determinacy | finite arenas, through PaperLib (#168) | `Cslib.Automata.Omega.ParityGame.positional_determinacy_of_prio_le`, any arena | used: roadmap 1.2 and 2.2 on every arena (`KnownResultsCslib/`) |
+| CYK recognition | `MusicConjectures/Grammar/GrammarCNF.lean` | `Cslib.Algorithms.Lean.CYK.cykRecognize` | kept: theirs is far too slow under `#eval` (section above) |
+| Minimal DFA, term rewriting, Viterbi, circulants | `KnownResults/` and `MusicConjectures/` | present, in another framework (other types, other statements) | kept: a bridge would save nothing |
+| Weighted grammars, Varshamov–Tenengolts codes, Sturmian words, necklaces, chip-firing, difference sets | `KnownResults*/`, `MusicConjectures/` | no counterpart | kept |
+
+`PaperLibDropped/Computability/ContextFree/Weighted.lean` stays where it is: it is a credited copy of
+PaperLib code, kept apart so it can be deleted when PaperLib, Tau Ceti or Mathlib has it again, and
+folding it into `MusicConjectures/Grammar/GrammarWeight.lean` would lose that.
