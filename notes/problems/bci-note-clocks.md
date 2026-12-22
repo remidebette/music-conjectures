@@ -93,6 +93,11 @@ Pages are those of the arXiv versions where there is one.
   of the group). The web of a chord on `n` notes is a Cayley graph of the dihedral group of order
   `2 n` whose connection set is made of reflections, and the automorphisms of that group act on
   the reflections as `x ↦ u x + t`: so every odd `q p` and every odd `q p r` (105, 165, …) is BCI.
+- I. Kovács, G. Somlai, "Dihedral groups of square-free order are DCI-groups", arXiv:2509.02778
+  (2025, preprint), Theorem 1.3 (Section 1): for `n > 1` odd and squarefree the dihedral group of
+  order `2 n` is DCI. By the same reflection argument as for Morris's theorem, every odd
+  squarefree `n` is BCI (105, 165, 1155, …). Their proof assumes `n` odd throughout; for even `n`
+  the dihedral group is not DCI, and its CI property for `n` = 30 or 42 was not found.
 - E. Dobson, "On the Cayley isomorphism problem", Discrete Math. 247 (2002), 107–116,
   Theorem 22 (pp. 114–115): for `n = q₁ ⋯ q_s` a product of distinct primes with
   `gcd(n, φ(n)) = 1`, a prime `p` dividing `φ(n)` with `p < q₁` and `p q₁ ⋯ q_i < q_{i+1}`, and
@@ -226,7 +231,8 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   explicit renamings only.
 - *If.* Known for the primes, 4, 9, `2 p`, the `n` with `gcd(n, φ(n)) = 1` (15, 33, 35, …;
   Pálfy's theorem, above) and the odd products of two or three distinct primes (21, 39, 105, …;
-  Morris's theorem, above). **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
+  Morris's theorem, above), and every odd squarefree `n` (Kovács and Somlai's preprint, above).
+  **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
   every `2 p` with `p` an odd prime (`isBCI_twicePrime`, by our own argument, below), **every
   product `q p` of two distinct primes** (`isBCI_primeProduct`, our own argument, below: 15, 21,
   33, 35, 39, 51, 55, 57, …, and `2 p` again), **every `4 p` with `p ≥ 5` prime**
@@ -234,7 +240,9 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   computation (`isBCI_four` … `isBCI_fifteen`); so every such `n ≤ 29`. Computed for every such
   `n ≤ 30`. Open in Lean: the products of three or more primes (`2 q p`, `4 q p`, `q p r`, …):
   30, 42, 60, 66, 70, …. The first not found in the papers above: 20, 28, 30, 42, 44; of these
-  this note proves the `4 p`. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
+  this note proves the `4 p`. With Kovács and Somlai, what remains open is `2 m` and `4 m` for `m` odd,
+  squarefree and with at least two prime factors; `bci-2qp-draft.md` reduces `2 m` to a statement
+  about the odd part of the web group. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
   BCI analogue of Muzychuk's theorem.
 
 ## Sliding pairs: one family of examples for every `p`

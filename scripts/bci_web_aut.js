@@ -30,27 +30,29 @@ function search(g, ca, cb, budget) {
   for (let y = 0; y < V; y++) { if (cb[y] !== cell) continue; const na = ca.slice(), nb = cb.slice(); na[x] = fresh; nb[y] = fresh; if (!refine(g, na, nb)) continue; const r = search(g, na, nb, budget); if (r) return r; }
   return null;
 }
-// |Aut| and a set of generators (transversal elements)
+// |Aut|, a set of generators, and the levels of a stabilizer chain: levels[i] holds, for the
+// stabilizer of the first i base points, one element taking base point i to each point of its orbit
+// (the identity included), so every element of the group is levels[0][j0] o levels[1][j1] o ...
 function autGroup(n, A, colour) {
   const g = haar(n, A); const V = 2 * n; let c = []; for (let x = 0; x < V; x++) c.push(colour ? colour(x) : x < n ? 0 : 1);
   refine(g, c, c.slice()); c = c.slice(); { const d = c.slice(); refine(g, c, d); }
-  let order = 1n; const gens = [];
+  let order = 1n; const gens = [], levels = []; const idp = []; for (let x = 0; x < V; x++) idp.push(x);
   for (;;) {
     const size = new Map(); for (const x of c) size.set(x, (size.get(x) || 0) + 1);
     let cell = -1, best = Infinity; for (const [col, s] of size) if (s > 1 && s < best) { best = s; cell = col; }
     if (cell < 0) break;
-    const v = c.indexOf(cell), fresh = Math.max(...c) + 1; let orbit = 0;
+    const v = c.indexOf(cell), fresh = Math.max(...c) + 1; let orbit = 0; const level = [];
     for (let w = 0; w < V; w++) {
       if (c[w] !== cell) continue;
-      if (w === v) { orbit++; continue; }
+      if (w === v) { orbit++; level.push(idp); continue; }
       const na = c.slice(), nb = c.slice(); na[v] = fresh; nb[w] = fresh;
       if (!refine(g, na, nb)) continue;
-      const f = search(g, na, nb, { left: 2e5 }); if (f) { orbit++; gens.push(f); }
+      const f = search(g, na, nb, { left: 2e5 }); if (f) { orbit++; gens.push(f); level.push(f); }
     }
-    order *= BigInt(orbit);
+    order *= BigInt(orbit); levels.push(level);
     const nc = c.slice(); nc[v] = fresh; const d = nc.slice(); refine(g, nc, d); c = nc;
   }
-  return { order, gens };
+  return { order, gens, levels };
 }
 module.exports = { autGroup, haar, refine, search };
 if (require.main === module) {

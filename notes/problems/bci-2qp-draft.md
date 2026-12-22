@@ -322,6 +322,80 @@ This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, T
 uses 2-closure throughout; his induction is on the order of a 2-closed group, and his composite
 step (Theorem 3.6, pp. 131–134) shows the Schur ring is a tensor product.
 
+## The two-sided statement, tested; odd `n` known; even `n = 2 m` reduced to the odd part
+
+**Tested.** `scripts/bci_web_conjugacy.js` lists the group `G` of the web of a chord, finds its
+cyclic subgroups that are regular on the notes and on the blocks, and checks that each is
+conjugate in `G` to the adding maps (`WebConjugacy` in `BCITwoQP.lean`). When `G` has more than
+a cap of elements it draws uniform elements from a stabilizer chain instead, and for each regular
+one checks that the chord seen from it is an affine image of `A` (Babai's lemma); sampling can
+miss a failure but not invent one. The checker fails where it must: every chord on 8 notes
+(8 failures out of 63), samples on 16 and 24, and the known witnesses `{0,1,4,6,12}` on 18,
+`{0,1,2,13}` on 24, `{0,1,4,9,18}` on 27. It passes on 6, 9, 10 (every chord) and 12.
+
+| `n` | chords (seed 5, mixed samplers) | listed in full | sampled | failures |
+|---|---|---|---|---|
+| 30 | 400 | 285 | 115 (100 000 draws each) | 0 |
+| 42 | 400 | 274 | 126 (100 000 draws each) | 0 |
+| 66 | 200 (cap 100 000) | 113 | 87 (40 000 draws each) | 0 |
+| 70 | 200 (cap 100 000) | 114 | 86 (40 000 draws each) | 0 |
+| 78 | 200 (cap 100 000) | 116 | 84 (40 000 draws each) | 0 |
+
+Every sampled chord met regular subgroups other than the adding maps, and all of them
+were conjugate to it. The kind-T chords `[3,7,9,14,15,21,27,33,39]` and the two Fano chords on 42,
+and the exception on 30, pass in full.
+
+**Odd squarefree `n` is known.** I. Kovács and G. Somlai, "Dihedral groups of square-free order
+are DCI-groups", arXiv:2509.02778 (2025), Theorem 1.3 (Section 1): for `n > 1` odd and
+squarefree, the dihedral group of order `2 n` is DCI. The web of `A` is the Cayley graph of that
+group on the reflections `r^a s`, `a ∈ A`, and its automorphisms send `r^a s` to `r^(u a + c) s`;
+so every odd squarefree `n` is BCI (105, 165, 1155, …; Morris had two and three primes). This is
+a preprint. It says nothing about even `n`: there the dihedral group is not DCI (central and
+non-central involutions; Dobson, Muzychuk and Spiga, "Generalised dihedral CI-groups", Ars Math.
+Contemp. 22 (2022) #P2.07, as Kovács and Somlai quote it in Section 1), and its CI property for
+`n` = 30 or 42 was not found anywhere. Their proof assumes `n` odd throughout Sections 3 and 4.
+What is open is therefore `n = 2 m` and `n = 4 m` with `m` odd and squarefree, a product of at
+least two primes: 30, 42, 60, 66, 70, 78, 84, ….
+
+**Even `n = 2 m`, `m` odd: two lemmas.** Write `ZMod n = ZMod 2 × ZMod m` and `A_ε` for the
+residues `x` with `(ε, x) ∈ A`. Note `(ε, y)` lies in block `(δ, z)` iff `z - y ∈ A_(δ - ε)`.
+Let `τ` add `(1, 0)` (adding `m`), and `T_m` the adding maps of odd order (adding `(0, s)`).
+
+*Lemma 1 (lifting).* If bijections `h` of the notes `ZMod m` and `h'` of the blocks keep both
+webs, `A_0` and `A_1`, then `(ε, y) ↦ (ε, h y)` on notes and `(δ, z) ↦ (δ, h' z)` on blocks keep
+the web of `A`. So if `ZMod m` is BCI for pairs of chords (one affine map `x ↦ u x + t` taking
+`A_0` to `B_0` and `A_1` to `B_1` whenever one pair of bijections takes both webs to both), then
+two chords on `n` notes whose webs correspond by such a lifted pair are affine images
+(multiplier `(1, u)`, shift `(0, t)`).
+
+*Lemma 2 (the odd part decides).* Let `C ≤ G` be cyclic of order `n`, regular on notes and on
+blocks, with the same odd part as the adding maps (`C^2 = T_m`). Then `C` is conjugate to the
+adding maps in `G`. Proof: `C = T_m × ⟨c⟩` with `c` of order 2. It commutes with `T_m` and swaps
+the two `T_m`-orbits on each side, so `c` sends `(0, y) ↦ (1, y + a)`, `(1, y) ↦ (0, y - a)` on
+notes and the same with some `b` on blocks. As `c` keeps the web, `b - a` keeps `A_0` and `a + b`
+keeps `A_1` under adding. Let `β = (a - b) / 2` (`m` is odd), and `g` add `0` to the notes
+`(0, y)`, `a` to the notes `(1, y)`, `β` to the blocks `(0, z)` and `β + b` to the blocks `(1, z)`.
+The four shifts between note and block orbits are `β`, `β + b - a = -(a - b)/2` (both keep
+`A_0`) and `β + b = (a + b)/2`, `β - a = -(a + b)/2` (both keep `A_1`), so `g ∈ G`; `g τ g⁻¹ = c`
+and `g` commutes with `T_m`, so `g` conjugates the adding maps to `C`.
+
+So for `n = 2 m` the two-sided statement reduces to: *the odd parts `C^2` and `T_m` are conjugate
+in `G`.* These are cyclic of order `m`, each with two orbits of notes and two of blocks; the web
+of `A` seen from `T_m` is four webs over `ZMod m` (`A_0` twice, `A_1` twice) between the four
+orbits. Lemma 2 needs only `m` odd, not squarefree.
+
+What this leaves:
+
+1. The odd parts. A four-orbit form of Kovács and Somlai's argument over `ZMod m`, or a Hall
+   subgroup argument inside `G`: `T_m` and `C^2` are both of odd order `m` with `m` squarefree.
+   Not every group with two such subgroups conjugates them (on two orbits, `ZMod p × ZMod p` holds
+   `(t, t)` and `(t, 2 t)`), so the proof has to use that the group is the group of a web.
+2. Lemma 1's hypothesis: BCI for pairs of chords on odd squarefree `m`. It follows from the
+   dihedral result if Kovács and Somlai's argument gives CI for coloured Cayley graphs (their
+   method goes through Schur rings, which usually does); not yet checked.
+3. `n = 4 m`: Lemma 2 uses that the 2-part of `ZMod n` has order 2; for `4 m` the 2-part is
+   `ZMod 4` and a second step is needed (the `4 p` proof does it for one prime).
+
 ## Next
 
 What is proved on paper: Z6 is DCI and BCI; case B with `H = 0`; the one-map coloured `q p`
