@@ -36,7 +36,7 @@ Statements only (20 `sorry`).
 | 1.1 | regular languages closed under concatenation and star | in PaperLib: `Language.IsRegular.mul`, `.kstar` |
 | 1.2 | a regular expression's language is regular | in PaperLib: `matches'_isRegular` |
 | 1.3 | regular ⇒ some regular expression | in cslib: `Cslib.Language.IsRegular.iff_regex`, on Mathlib's `Language.IsRegular` and `RegularExpression` |
-| 2.1–2.3 | minimal automaton: existence, size, uniqueness | proved: `DFA.exists_reindex_eq_of_accepts_eq`, `DFA.isMinimal_iff`, `DFA.IsMinimal.card_eq`, `DFA.IsMinimal.exists_reindex_eq`, `Language.exists_isMinimal` (`KnownResults/Computability/MinimalDFA.lean`, Mathlib only) |
+| 2.1–2.3 | minimal automaton: existence, size, uniqueness | proved: `DFA.exists_reindex_eq_of_accepts_eq`, `DFA.isMinimal_iff`, `DFA.IsMinimal.card_eq`, `DFA.IsMinimal.exists_reindex_eq`, `Language.exists_isMinimal` (`KnownResultsCslib/Computability/MinimalDFA.lean`, on cslib-frontier's Myhill–Nerode file) |
 | 3.1 | Chomsky normal form | in PaperLib: `Language.IsContextFree.exists_CNF` |
 | 3.2 | pumping lemma | in PaperLib on grammars (`ContextFreeGrammar.pumping_lemma`); on languages proved: `Language.IsContextFree.pumping` (`KnownResultsPaperLib/Computability/ContextFreePumping.lean`) |
 | 3.3 | `aⁿbⁿcⁿ` is not context-free | proved: `Language.not_isContextFree_anbncn` (`NotContextFreeABC.lean`) |

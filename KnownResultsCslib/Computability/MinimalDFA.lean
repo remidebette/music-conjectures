@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Computability.MyhillNerode
+public import CslibFrontier.Foundations.Computability.MyhillNerodeMinimalDFAAndSyntacticMonoid
 public import Mathlib.Data.Set.Finite.Range
 public import Mathlib.SetTheory.Cardinal.NatCard
 
@@ -12,22 +12,22 @@ letter from its start state and accepts it when it stops in an accepting state. 
 language** of a state `s` (`DFA.acceptsFrom M s`) is the set of words accepted when reading
 starts at `s`.
 
-* `DFA.IsAccessible M`: every state is reached from the start state by some word.
-* `DFA.IsReduced M`: distinct states have distinct future languages.
+* `DFA.IsReachable M` (cslib-frontier): every state is reached from the start state by some word.
+* `DFA.IsReduced M` (cslib-frontier): distinct states have distinct future languages.
 * `DFA.IsMinimal M`: `M` has finitely many states and no automaton for the same language has
   fewer.
 
 The results:
 
-* `DFA.exists_reindex_eq_toDFA`: an accessible reduced automaton for `L` is the automaton of
+* `DFA.exists_reindex_eq_toDFA`: a reachable reduced automaton for `L` is the automaton of
   left quotients of `L` (Mathlib's `Language.toDFA`) after a renaming of its states. No
   finiteness is needed.
-* `DFA.exists_reindex_eq_of_accepts_eq`: two accessible reduced automata for the same language
+* `DFA.exists_reindex_eq_of_accepts_eq`: two reachable reduced automata for the same language
   are the same automaton up to a renaming of states: an equivalence of states that carries start
   state, transitions and accepting states (`DFA.reindex`).
 * `DFA.card_range_leftQuotient_le`: an automaton with finitely many states for `L` has at least
   as many states as `L` has left quotients.
-* `DFA.isMinimal_iff`: a finite automaton is minimal exactly when it is accessible and reduced;
+* `DFA.isMinimal_iff`: a finite automaton is minimal exactly when it is reachable and reduced;
   `DFA.IsMinimal.card_eq` gives its number of states, `Nat.card (Set.range L.leftQuotient)`;
   `Language.isMinimal_toDFA` and `Language.exists_isMinimal` give one for each regular language;
   `DFA.IsMinimal.exists_reindex_eq`: two minimal automata for one language are isomorphic.
@@ -44,7 +44,13 @@ Theorem 3.10 (the minimum-state automaton of a regular set is unique up to renam
 p. 67. The originals are A. Nerode, "Linear automaton transformations", Proc. AMS 9 (1958), and
 J. Myhill, "Finite automata and the representation of events", WADD TR-57-624 (1957).
 The Lean builds on Mathlib's `Mathlib/Computability/MyhillNerode.lean` (`Language.leftQuotient`,
-`Language.toDFA`, `Language.leftQuotient_accepts_apply`) and `DFA.reindex`.
+`Language.toDFA`) and `DFA.reindex`, and on cslib-frontier's
+`CslibFrontier/Foundations/Computability/MyhillNerodeMinimalDFAAndSyntacticMonoid.lean`
+(AI-written): `DFA.IsReachable`, `DFA.IsReduced`, `DFA.Iso`, `DFA.existsUnique_iso_toDFA`,
+`DFA.existsUnique_iso_of_accepts_eq`, `DFA.card_le_of_isReachable_isReduced`,
+`Language.isReachable_toDFA` and `Language.isReduced_toDFA`. What is ours: the statements as a
+renaming of states (`DFA.reindex`), the count of states by left quotients, and `DFA.IsMinimal`
+with its characterisation.
 -/
 
 @[expose] public section
@@ -55,85 +61,45 @@ namespace DFA
 
 variable {α : Type u} {σ : Type v} {τ : Type w}
 
-/-- Every state is reached from the start state by some word. -/
-def IsAccessible (M : DFA α σ) : Prop :=
-  Function.Surjective M.eval
+private theorem eq_of_step_start_accept {M N : DFA α τ} (h₁ : M.step = N.step)
+    (h₂ : M.start = N.start) (h₃ : M.accept = N.accept) : M = N := by
+  cases M; cases N; cases h₁; cases h₂; cases h₃; rfl
 
-/-- Distinct states have distinct future languages. -/
-def IsReduced (M : DFA α σ) : Prop :=
-  Function.Injective M.acceptsFrom
+/-- An isomorphism of automata is a renaming of states: `DFA.reindex` along its bijection gives
+the other automaton. -/
+theorem Iso.reindex_eq {M : DFA α σ} {N : DFA α τ} (e : Iso M N) : reindex e.toEquiv M = N := by
+  refine eq_of_step_start_accept ?_ ?_ ?_
+  · funext t a
+    obtain ⟨s, rfl⟩ := e.toEquiv.surjective t
+    rw [reindex_apply_step, Equiv.symm_apply_apply, e.map_step]
+  · rw [reindex_apply_start, e.map_start]
+  · ext t
+    obtain ⟨s, rfl⟩ := e.toEquiv.surjective t
+    rw [reindex_apply_accept, Set.mem_preimage, Equiv.symm_apply_apply, e.map_accept]
 
-/-- The future language of the state reached by `x` from `s` is the left quotient by `x` of the
-future language of `s`. -/
-theorem acceptsFrom_evalFrom (M : DFA α σ) (s : σ) (x : List α) :
-    M.acceptsFrom (M.evalFrom s x) = (M.acceptsFrom s).leftQuotient x := by
-  ext y
-  simp [mem_acceptsFrom, evalFrom_of_append]
-
-theorem nil_mem_acceptsFrom (M : DFA α σ) (s : σ) : [] ∈ M.acceptsFrom s ↔ s ∈ M.accept :=
-  Iff.rfl
-
-theorem reindex_trans {σ' : Type*} (M : DFA α σ) (g : σ ≃ τ) (h : τ ≃ σ') :
-    reindex (g.trans h) M = reindex h (reindex g M) :=
-  rfl
-
-/-- The renaming of states of an accessible automaton onto the left quotients of its language:
-a state goes to its future language. It is a bijection when the automaton is also reduced. -/
-def toLeftQuotient (M : DFA α σ) (hA : M.IsAccessible) (s : σ) :
-    Set.range M.accepts.leftQuotient :=
-  ⟨M.acceptsFrom s, by
-    obtain ⟨x, rfl⟩ := hA s
-    exact ⟨x, Language.leftQuotient_accepts_apply M x⟩⟩
-
-theorem toLeftQuotient_bijective (M : DFA α σ) (hA : M.IsAccessible) (hR : M.IsReduced) :
-    Function.Bijective (M.toLeftQuotient hA) := by
-  refine ⟨fun s t h ↦ hR (congrArg Subtype.val h), ?_⟩
-  rintro ⟨_, x, rfl⟩
-  exact ⟨M.eval x, Subtype.ext (Language.leftQuotient_accepts_apply M x).symm⟩
-
-/-- An accessible reduced automaton is the automaton of left quotients of its language after a
+/-- A reachable reduced automaton is the automaton of left quotients of its language after a
 renaming of states (Hopcroft–Ullman 1979, Theorem 3.10, p. 67). No finiteness is assumed. -/
-theorem exists_reindex_eq_toDFA (M : DFA α σ) (hA : M.IsAccessible) (hR : M.IsReduced) :
-    ∃ e : σ ≃ Set.range M.accepts.leftQuotient, reindex e M = M.accepts.toDFA := by
-  set e := Equiv.ofBijective _ (M.toLeftQuotient_bijective hA hR)
-  have he : ∀ s, (e s).val = M.acceptsFrom s := fun _ ↦ rfl
-  refine ⟨e, ?_⟩
-  have hstep : (reindex e M).step = M.accepts.toDFA.step := by
-    funext t a
-    obtain ⟨s, rfl⟩ := e.surjective t
-    apply Subtype.ext
-    rw [reindex_apply_step, Equiv.symm_apply_apply, Language.step_toDFA, he, he,
-      ← evalFrom_singleton, acceptsFrom_evalFrom]
-  have hstart : (reindex e M).start = M.accepts.toDFA.start :=
-    Subtype.ext (by rw [reindex_apply_start, Language.start_toDFA, he]; rfl)
-  have haccept : (reindex e M).accept = M.accepts.toDFA.accept := by
-    ext t
-    obtain ⟨s, rfl⟩ := e.surjective t
-    rw [reindex_apply_accept, Set.mem_preimage, Equiv.symm_apply_apply,
-      Language.mem_accept_toDFA, he, nil_mem_acceptsFrom]
-  cases h : reindex e M
-  cases h' : M.accepts.toDFA
-  rw [h, h'] at hstep hstart haccept
-  simp_all
+theorem exists_reindex_eq_toDFA (M : DFA α σ) (hA : M.IsReachable) (hR : M.IsReduced) :
+    ∃ e : σ ≃ Set.range M.accepts.leftQuotient, reindex e M = M.accepts.toDFA :=
+  let ⟨e, _⟩ := (existsUnique_iso_toDFA hA hR rfl).exists
+  ⟨e.toEquiv, e.reindex_eq⟩
 
 /-- `exists_reindex_eq_toDFA` for a language named in advance. -/
 theorem exists_reindex_eq_toDFA_of_accepts_eq {L : Language α} (M : DFA α σ)
-    (hA : M.IsAccessible) (hR : M.IsReduced) (hL : M.accepts = L) :
+    (hA : M.IsReachable) (hR : M.IsReduced) (hL : M.accepts = L) :
     ∃ e : σ ≃ Set.range L.leftQuotient, reindex e M = L.toDFA := by
   subst hL
   exact M.exists_reindex_eq_toDFA hA hR
 
-/-- Two accessible reduced automata for the same language are the same automaton up to a
+/-- Two reachable reduced automata for the same language are the same automaton up to a
 renaming of states: some bijection of states carries start state, transitions and accepting
 states of one onto the other (Hopcroft–Ullman 1979, Theorem 3.10, p. 67). No finiteness is
 assumed. -/
-theorem exists_reindex_eq_of_accepts_eq {M : DFA α σ} {N : DFA α τ} (hMA : M.IsAccessible)
-    (hMR : M.IsReduced) (hNA : N.IsAccessible) (hNR : N.IsReduced)
-    (h : M.accepts = N.accepts) : ∃ e : σ ≃ τ, reindex e M = N := by
-  obtain ⟨e₁, h₁⟩ := M.exists_reindex_eq_toDFA_of_accepts_eq hMA hMR h
-  obtain ⟨e₂, h₂⟩ := N.exists_reindex_eq_toDFA hNA hNR
-  refine ⟨e₁.trans e₂.symm, ?_⟩
-  rw [reindex_trans, h₁, ← h₂, ← symm_reindex, Equiv.symm_apply_apply]
+theorem exists_reindex_eq_of_accepts_eq {M : DFA α σ} {N : DFA α τ} (hMA : M.IsReachable)
+    (hMR : M.IsReduced) (hNA : N.IsReachable) (hNR : N.IsReduced)
+    (h : M.accepts = N.accepts) : ∃ e : σ ≃ τ, reindex e M = N :=
+  let ⟨e, _⟩ := (existsUnique_iso_of_accepts_eq M N hMA hMR hNA hNR h).exists
+  ⟨e.toEquiv, e.reindex_eq⟩
 
 /-! ### Counting states -/
 
@@ -148,11 +114,11 @@ theorem card_range_leftQuotient_le [Finite σ] (M : DFA α σ) :
   rw [Nat.card_coe_set_eq, range_leftQuotient_accepts, ← Set.ncard_univ]
   exact (Set.ncard_image_le).trans (Set.ncard_le_ncard (Set.subset_univ _))
 
-/-- A finite automaton with as many states as its language has left quotients is accessible and
+/-- A finite automaton with as many states as its language has left quotients is reachable and
 reduced. -/
-theorem isAccessible_isReduced_of_card_eq [Finite σ] (M : DFA α σ)
+theorem isReachable_isReduced_of_card_eq [Finite σ] (M : DFA α σ)
     (h : Nat.card σ = Nat.card (Set.range M.accepts.leftQuotient)) :
-    M.IsAccessible ∧ M.IsReduced := by
+    M.IsReachable ∧ M.IsReduced := by
   rw [Nat.card_coe_set_eq, range_leftQuotient_accepts, ← Set.ncard_univ] at h
   have h₁ : (Set.range M.eval).ncard ≤ (Set.univ : Set σ).ncard :=
     Set.ncard_le_ncard (Set.subset_univ _)
@@ -162,11 +128,6 @@ theorem isAccessible_isReduced_of_card_eq [Finite σ] (M : DFA α σ)
   refine ⟨Set.range_eq_univ.mp hrange, ?_⟩
   rw [hrange] at h
   exact Set.injOn_univ.mp ((Set.ncard_image_iff).mp h.symm)
-
-/-- An accessible reduced automaton has as many states as its language has left quotients. -/
-theorem card_eq_of_isAccessible_of_isReduced (M : DFA α σ) (hA : M.IsAccessible)
-    (hR : M.IsReduced) : Nat.card σ = Nat.card (Set.range M.accepts.leftQuotient) :=
-  Nat.card_congr (Equiv.ofBijective _ (M.toLeftQuotient_bijective hA hR))
 
 /-! ### Minimal automata -/
 
@@ -192,13 +153,14 @@ theorem IsMinimal.card_eq [Finite σ] {M : DFA α σ} (hM : M.IsMinimal) :
   have := M.finite_range_leftQuotient.to_subtype
   exact le_antisymm (hM.card_le _ (Language.accepts_toDFA _)) M.card_range_leftQuotient_le
 
-/-- A finite automaton is minimal exactly when it is accessible and reduced. -/
+/-- A finite automaton is minimal exactly when it is reachable and reduced. -/
 theorem isMinimal_iff [Finite σ] (M : DFA α σ) :
-    M.IsMinimal ↔ M.IsAccessible ∧ M.IsReduced := by
-  refine ⟨fun hM ↦ M.isAccessible_isReduced_of_card_eq hM.card_eq,
+    M.IsMinimal ↔ M.IsReachable ∧ M.IsReduced := by
+  refine ⟨fun hM ↦ M.isReachable_isReduced_of_card_eq hM.card_eq,
     fun ⟨hA, hR⟩ n N h ↦ ?_⟩
-  rw [M.card_eq_of_isAccessible_of_isReduced hA hR, ← h]
-  exact N.card_range_leftQuotient_le.trans_eq (Nat.card_fin n)
+  have := Fintype.ofFinite σ
+  rw [Nat.card_eq_fintype_card, ← Fintype.card_fin n]
+  exact card_le_of_isReachable_isReduced M N hA hR h.symm
 
 /-- Uniqueness of the minimal automaton: two minimal automata for the same language are the same
 automaton up to a renaming of states (Hopcroft–Ullman 1979, Theorem 3.10, p. 67). -/
@@ -214,32 +176,9 @@ namespace Language
 
 variable {α : Type u} {L : Language α}
 
-/-- In the automaton of left quotients, reading `x` from the quotient `s` leads to the left
-quotient of `s` by `x`. -/
-theorem val_evalFrom_toDFA (s : Set.range L.leftQuotient) (x : List α) :
-    (L.toDFA.evalFrom s x).val = s.val.leftQuotient x := by
-  induction x generalizing s with
-  | nil => rfl
-  | cons a x ih =>
-    rw [DFA.evalFrom_cons, ih, step_toDFA, ← leftQuotient_append]
-    rfl
-
-/-- In the automaton of left quotients, the future language of a state is the state itself. -/
-theorem acceptsFrom_toDFA (s : Set.range L.leftQuotient) : L.toDFA.acceptsFrom s = s.val := by
-  ext y
-  rw [DFA.mem_acceptsFrom, mem_accept_toDFA, val_evalFrom_toDFA, mem_leftQuotient,
-    List.append_nil]
-
-theorem isAccessible_toDFA : L.toDFA.IsAccessible := by
-  rintro ⟨_, x, rfl⟩
-  exact ⟨x, Subtype.ext (val_evalFrom_toDFA _ x)⟩
-
-theorem isReduced_toDFA : L.toDFA.IsReduced := fun s t h ↦
-  Subtype.ext (by rwa [acceptsFrom_toDFA, acceptsFrom_toDFA] at h)
-
 /-- The automaton of left quotients of a regular language is minimal. -/
 theorem isMinimal_toDFA [Finite (Set.range L.leftQuotient)] : L.toDFA.IsMinimal :=
-  (DFA.isMinimal_iff _).mpr ⟨isAccessible_toDFA, isReduced_toDFA⟩
+  (DFA.isMinimal_iff _).mpr ⟨L.isReachable_toDFA, L.isReduced_toDFA⟩
 
 /-- Every regular language is accepted by a minimal automaton. -/
 theorem exists_isMinimal (h : L.IsRegular) :
