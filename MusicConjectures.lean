@@ -117,6 +117,7 @@ public import MusicConjectures.Chords.FlipDistance
 public import MusicConjectures.Grammar.HarmonySyntax
 public import MusicConjectures.Harmony.HarmonyBase
 public import MusicConjectures.Harmony.Progression
+public import MusicConjectures.Harmony.ProgressionDistance
 public import MusicConjectures.Harmony.Modes
 public import MusicConjectures.Metre.Metre
 public import MusicConjectures.Harmony.Bass
@@ -124,6 +125,7 @@ public import MusicConjectures.Harmony.Colour
 public import MusicConjectures.Harmony.Modulation
 public import MusicConjectures.Metre.Form
 public import MusicConjectures.Harmony.LoopCounts
+public import MusicConjectures.Harmony.LoopNecklaces
 public import MusicConjectures.Harmony.Loops
 public import MusicConjectures.Harmony.ReturnTimes
 public import MusicConjectures.Harmony.Pivots
@@ -131,6 +133,7 @@ public import MusicConjectures.Chords.OrbitCover
 public import MusicConjectures.Chords.NerveInvariants
 public import MusicConjectures.Chords.TetradTwelve
 public import MusicConjectures.Harmony.ModeMorphism
+public import MusicConjectures.Grammar.FunctionCounts
 public import MusicConjectures.Grammar.FunctionalExpansion
 public import MusicConjectures.Harmony.ChordVocabulary
 public import MusicConjectures.Chords.OrbitCoverLibrary
