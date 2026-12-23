@@ -41,9 +41,10 @@ Details are in the section "The two-sided statement" below.
      - The diagonal case occurs (6 chords on 42). For `q = 3` a proof shows that the class
        vanishes for every regular element. A third referee found that it holds with repairs.
        So **BCI holds for chords on `n = 6p`** (42, 78, 114, …), given the cited theorems.
-     - For every odd `q < p`, a direct proof builds an automorphism that kills the class.
-       It held on 110, 130 and 182 (330 chords, about 360,000 regular elements). It awaits a
-       second referee. If it holds, BCI holds for chords on every `n = 2qp`.
+     - For every odd `q < p`, a direct proof builds an automorphism that kills the class. An
+       adversarial referee found that it holds with minor repairs. Tests on 110, 130 and 182
+       gave no failure. So **BCI holds for chords on every `n = 2qp`**, given the cited
+       theorems.
      - Open: three odd primes.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
@@ -2151,8 +2152,29 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                   110, 2/4 on 182) occurred, all in case (b).
                 - Limits: large groups were sampled, and elements that are not affine on the
                   fibres were skipped, as the Sylow step is not re-tested here.
-            - **Still open:** a second referee of the proof for every `q`, and three odd
-              primes.
+            - *Adversarial referee of the proof for every `q`:* holds with minor repairs.
+              1. Case (b) must also treat a NC half whose slices are all empty or full. There
+                 are two components at level `p`, and `λ = 1` may fail. `Ψ` needs only the
+                 kinds to be symmetric, and they are. This case is frequent (3024 `Ψ` on 110),
+                 and all passed.
+              2. In (b), `Ψ` acts on note class 1 with `(m_0, k_0)`, `k_0 = b_{η'} − a_0`, and
+                 on block class `1 + η'`, the one reached through the NC half. The other
+                 pairing does not make the multipliers 1.
+              3. Case (c) needs `λ_0 λ_1 = 1` (the twist lemma's step 2), kind invariance
+                 (so that every slice is non-trivial and step 3 applies), and `q ≠ p`.
+              4. `q < p` is used only in (b), through `p ∤ ord(m)`. It is given, since DMMS
+                 takes `p` the largest prime.
+              5. Elements not affine in `y` were conjugated by elements of `L` that fix the
+                 `q`-blocks. All 3238 became affine and passed.
+              - *Its own test* (a checker written afresh, which also checks the intermediate
+                claims): 270 chords on 110 (about 95,000 regular elements, about 11,400 `Ψ`)
+                and 30 on 130. There was no failure of any kind. About 640 elements of the
+                anti-diagonal type on 110 all fell in case (b). No element reached case (c)
+                with `m = −1`, as the proof predicts.
+            - **So, with the chain above and the cited theorems, BCI holds for chords on every
+              `n = 2qp`** (`q < p` odd primes; 30, 42, 66, 70, 78, 102, 110, …), as two
+              referees have read the general step. It is not yet formalised.
+            - **Still open:** three odd primes.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
