@@ -1866,36 +1866,58 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
         - So condition (ii), *in its weak form* (only images of regular `C' ≤ L`), is the open
           step again. It held in every test, these 8 included.
         - Lemma 1 (decomposability) is still open as well.
-      - **Why the bad subgroups do not lift** (2026-12-23, on paper; to be refereed). Take the
-        chord `[6,11,20,21,28,29,31,33,34,36,37,38]` on 42.
-        - `|L| = 126`. An element `g ∈ L` acting on the fibres as `(+1 on notes, +5 on
-          blocks)` is the affine map `x ↦ 25x + 19` on notes and `x ↦ 25x + 29` on blocks.
-        - Its multiplier on the `Z_7` coordinate is `25 ≡ 4`, of order 3, so `g^6 = id`. Every
-          lift `g k` (`k ∈ K = T_7`) has `(g k)^6` equal to `k` summed with weights
-          `1 + 4 + ⋯ + 4^5 ≡ 0`, which is the identity. So no lift is regular.
-        - This is the fibre lemma's geometric sum, one level up.
-      - *The mechanism in general.* Let `c' ∈ L` be regular.
-        1. By the Sylow step, conjugate in `K` so that `C'_p ≤ P'`. Then `c'` normalises
-           `P'` and acts affinely on the fibres in the coordinates of `P'`.
-        2. The multiplier is constant along each component: the edge identity, with slices
-           that have no translation symmetry.
-        3. Let `h = c'^{r'}` be the first power mapping a component `Γ` to itself, with
-           multiplier `λ`. If `λ ≠ 1`, `c'^{n/p} = h^s` either is not a translation (when
-           `λ^s ≠ 1`, so it fixes a point) or is the identity (when `λ^s = 1`, by the
-           geometric sum). Either way `c'` is not regular. **So `λ = 1`.**
-        4. With `λ = 1`, `h` translates each fibre of `Γ` by some `a_F`, and moves the
-           fibres by `c̄'^{r'}`. Say this shifts note–block differences `δ` by `e`. The edge
-           identity gives `X_{δ+e} = X_δ + (a_{F'} − a_F)`, where the shift depends only on `δ`
-           (the slices have no translation symmetry).
-        5. Around closed walks of `Γ` these shifts sum to 0. They therefore extend to an
-           additive map on a group of order prime to `p`, so they are one constant `c`.
-        6. Then `A + (e, c) = A` in `Z_{n/p} × Z_p`. **By aperiodicity, `e = 0` and `c = 0`.**
-        - So `c̄'^{r'}` shifts notes and blocks of `Γ` alike. When `r'` is prime to `q`,
-          this rules out the one-sided twist `(α, β)` with `α ≠ β` at level `q`. In the
-          example `K = T_7` is one component, so `r' = 1`.
-        - **The gap:** when `q | r'`, step 6 gives nothing at level `q`. This happens when
-          `c'` permutes the `p`-components in orbits of length divisible by `q`. Then the
-          one-sided twist has to be ruled out by comparing different components. Not done.
+      - **Why the bad subgroups do not lift: the twist lemma** (2026-12-23, on paper; a cold
+        referee found it holds with repairs, applied here, and that the gap first named is not
+        real).
+        - *Example.* On 42, the chord `[6,11,20,21,28,29,31,33,34,36,37,38]` has `|L| = 126`
+          and `K = T_7`. An element of `L` acting on the fibres as `(+1 on notes, +5 on
+          blocks)` is `x ↦ 25x + 19` on notes and `x ↦ 25x + 29` on blocks. Its multiplier on
+          `Z_7` is `4`, and a regular lift would need multiplier 1 (step 3 below).
+        - **Twist lemma.** Let `A` be aperiodic and `c' ∈ L` regular. Suppose `c'` acts on the
+          note fibres as `u ↦ u + α` and on the block fibres as `v ↦ v + β`, with
+          `α, β ∈ Z_{n/p}`. Then `α = β`.
+        - *Proof.*
+          1. *`C'_p ≤ K`.* `c'` is an `n`-cycle keeping the fibre partition, so it permutes
+             the `n/p` fibres of each side cyclically. So `g = c'^{n/p}` fixes every fibre,
+             and its orbits are the fibres.
+             - `K = ∏_Γ K_Γ`, with `K_Γ ≤ Sym(p)` (faithfulness), so `P'` is a Sylow
+               `p`-subgroup of `K`.
+             - Conjugate in `K` so that `g ∈ P'`. This keeps `c'` regular and does not
+               change its action on the fibres.
+             - `g` has no fixed point, so it is non-trivial on every component, and `P'` is
+               the only Sylow `p`-subgroup containing it. `c'` centralises `g` and normalises
+               `K`, so it normalises `P'`. Hence `c'(x + s) = c'(x) + λ_Γ s` on the fibres of
+               each component, in the `Z_p` coordinate.
+          2. *`λ = 1`.* Let `h = c'^{r'}` be the first power mapping `Γ` to itself, with
+             multiplier `λ` (the product of the `λ_Γ` along the orbit). `h` centralises `g`,
+             and conjugation by `h` multiplies `g|_Γ ≠ 0` by `λ`. So `λ = 1`.
+          3. *A period.* Now `h` translates each fibre of `Γ` by some `a_F`, and shifts
+             note–block differences by `e = r'(β − α)`. The edge identity gives
+             `X_{δ+e} = X_δ + (a_{F'} − a_F)`. The shift depends only on `δ`, since a
+             non-trivial slice has no translation symmetry. Trivial slices stay trivial of
+             the same kind, so the identity holds for all `δ`.
+          4. *The shift is constant.* `φ(d) = a_{u+d} − a_u` is a homomorphism from
+             `H = ⟨D − D⟩` (the components are the cosets of `H`) to `Z_p`. `|H|` divides
+             `n/p`, which is prime to `p`, so `φ = 0` and the shift is one constant `c`.
+          5. So `A + (e, c) = A`, and aperiodicity gives `e = r'(β − α) = 0`.
+          6. *Conclusion.* `c'` maps the component of note `u` to that of note `u + α`, so
+             `β − α ∈ H`. `α` generates `Z_{n/p}`, so `r' = [Z_{n/p} : H]`. Since `n/p` is
+             squarefree, `gcd(r', |H|) = 1`, and `r'(β − α) = 0` forces `β = α`. ∎
+        - The referee tested this on 42 in three families of 60 aperiodic chords each,
+          including 3 components with `q | r'`. No regular element of `L` acted on the fibres
+          by translations with `α ≠ β`.
+      - **Consequence: (H) is not needed in the quotient.** Run the fibre lemma inside `L/K` at
+        the level `q`.
+        - Without (H), every step except the `p`-part step still holds. The referee of the
+          coloured fibre lemma checked this, block-only components included.
+        - That step now gives only this: `C̄'` is conjugate in `L/K` to `⟨t̄_{q'} x⟩` with `x`
+          a pair of translations, one on note components and one on block components. So
+          `C̄'` is conjugate to a group acting on the fibres by translations, possibly
+          different on the two sides.
+        - Lift the conjugator to `L`. The twist lemma then makes the two translations equal,
+          so the group is `T̄`.
+        - **So for `n = 2qp` the route now rests on one lemma: decomposability of `L/K` for
+          its own components at level `q`.**
         - For more primes, both are needed at every odd level. Nothing has been tested with
           three or more odd primes.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
