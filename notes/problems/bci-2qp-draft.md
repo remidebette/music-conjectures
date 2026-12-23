@@ -967,6 +967,52 @@ So the induction must keep the coset shift: `K_0` alone has twisted subgroups th
   case `k = 2`, where `Sym(2)` leaves no room for a twist on the quotient, may be the place to
   start.
 
+**A coloured structure over `ZMod m`?** One could read `K` on `Ω` as a two-fibre structure over
+`ZMod m`, with colours indexed by pairs of cosets, and apply the induction hypothesis to it. Its
+automorphism group is the pointwise stabiliser of the coset system, which is `K_0` on all `2 k`
+cosets. That is the third test above, and it fails in 40 of 80 cases. The group `C_K(c_k)` would
+keep the shift, but using it needs `c_k` conjugate to `t_k` first. Sylow gives that only when
+`k ∤ |K_0|`, and that is the first bullet of "The `m`-part".
+
+### Lemma 2: `k` odd prime and `k^2` dividing `|K^δ|`
+
+If `k^2 | |K^δ|`, the kernel of `K^δ` on the note cosets contains `(1, c)`, a `k`-cycle on the
+block cosets. Composing with the diagonal `(c, c)` gives `(c, 1)` as well, so `K^δ` contains
+`P = C_k × C_k`. Both projections of `K^δ` have prime degree. By Burnside's theorem each is either
+2-transitive or lies in `AGL(1, k)`.
+
+A regular-on-both subgroup maps to some `⟨(c^a, c^b)⟩`. Conjugation in `K` induces conjugation in
+`K^δ`, so lemma 2 holds exactly when the normaliser of `P` in `K^δ` carries every slope `b / a`
+that occurs to the slope 1. If `K^δ = P`, no slope moves at all: a regular `n`-cycle of slope
+`λ ≠ 1` would then be a counterexample to two-fibre conjugacy.
+
+The coupling is equidistributed modulo `k`, because the incidence counts between cosets are
+invariant under `(1, c)`. So I tested chords balanced modulo `k`: 60 aperiodic chords on 15
+balanced modulo 3. None has `k^2 | |K^δ|` (25 have quotient `C_3`, 35 have `C_3` Sylow). No
+example of this case is known. Open: prove that it cannot happen, or that the slopes are
+carried.
+
+### Lemma 3: `k` composite, the tool fails
+
+Muzychuk's Theorem 3.6 rests on Schur's multiplier theorem: `x ↦ u x` (for `u` prime to `n`)
+permutes the basic sets of the Schur ring. The analogue for the coupling would say that the
+multiplier permutes the coupling basic sets, the orbits on the blocks of the stabiliser of note
+0. This analogue is **false** (`scripts/bci_coupling_multipliers.js`):
+
+| `n` | sample | not permuted |
+|---|---|---|
+| 15 | 60 chords balanced mod 3 | 25 |
+| 30 | 150 chords | 64 |
+| 30 | 80 structures | 35 |
+| 42 | 150 chords | 57 |
+
+So the coupling has no multiplier theorem, and the proof of Theorem 3.6 cannot be copied onto the
+coupling. On the notes and on the blocks separately, Theorem 3.6 still holds: each side's Schur
+ring is a tensor product with the trivial ring on `C_k`. What is missing is that the coupling is
+trivial on `C_k` too. The samples always give a diagonal `S_k` (30: 3, 42: 16, 66: 1), and they are
+the chords with a rank-2 factor. For these chords the Sylow-fibre step is the other route; it
+closed the 42 and 66 cases.
+
 So the two-fibre induction removes break points 1 and 3, and replaces break point 2 by three
 precise lemmas (the last three items). For chords, the composite case is the rank-2 factor case
 met before (the Sylow-fibre step).
