@@ -1164,21 +1164,57 @@ The end of the proof is where the twist is removed. There `S_2 = S_1` on `C` and
 dihedral involution.
 
 **The imprimitivity sequence.** Dobson–Morris–Muzychuk–Spiga (arXiv:2602.08802), Corollary 5.6,
-p. 16, gives it after conjugating `R_2` inside `H`. It applies to `R ∈ 𝓡` (Definition 2.6, p. 4)
-with `|Aut(R_2)|` (`R_2` a Sylow 2-subgroup) prime to the odd part:
-- *`n` odd*: `R_1 = D_{2n} = Z_n ⋊ Z_2`, and `|Aut(Z_2)| = 1`. Covered: Kovács–Somlai's theorem
-  again.
-- *`n = 2 m`, `m` odd*: `R_1 = D_{4m} ≅ Z_m ⋊ Z_2^2`, and `|Aut(Z_2^2)| = 6`. Covered when
-  `3 ∤ m`.
+p. 16, gives it for regular groups `R ∈ 𝓡` (Definition 2.6, p. 4), `n` odd:
+- (a) `Z_n × R_2`, a direct product, with `R_2` from a short list of 2-groups;
+- (b) `Z_n ⋊ ⟨y⟩`, with `o(y) ∈ {2, 4, 8}`, `y` not central and `y^2` central.
 
-The open point is that the sequence ends in a system of two blocks, which must be the sides and
-not one of the other two. Corollary 5.6 does not say which.
+For odd `n`, `D_{2n}` is of type (b). For `n = 2m`, `D_{4m} ≅ D_{2m} × Z_2` is **not in `𝓡`**: its
+Sylow 2-subgroup `Z_2^2` is not cyclic, and it is not a direct factor. Dobson–Morris's Theorem
+8.1 (4), which lists `D_{k_1} × C_{2k_2}`, seems to rest on the same misreading, and it feeds their
+wrong Theorem 8.6 (4).
 
-**If that point holds, BCI holds for `n = 2 m` with `3 ∤ m`:** 10, 14, 22, 26, 34, 38, 46, 70, 110,
-130, 170, 190, …. Our `2 m` theorem (`gcd(m, φ(m)) = 1`) covers 30, 66, 102, 138, …, where `3 | m`
-is allowed. Together they leave open `n = 2 m` with `3 | m` and `gcd(m, φ(m)) > 1`: 42, 78, 114,
-186, 210, 222, …. Here `m` is divisible by 3 and shares a prime with `φ(m)`: a prime `≡ 1 (mod 3)`, or two
-primes `p | q - 1`, as in `m = 165` (`5 | 10`).
+**Adapting Theorem 5.4 to `R = D_{4m}`** (on paper, to be checked). The subgroups and quotients of
+`D_{4m}` are `Z_d`, `Z_{2d}`, `D_{2d}` and `D_{4d}`, for `d | m`. This family is closed under both,
+and each member either contains a semiregular cyclic subgroup with two orbits or is abelian.
+That is what Proposition 3.5 (p. 6) needs. Proposition 5.1 (p. 11) and Lemmas 4.3–4.5 are stated
+for general groups, or use only `R_p ⊴ R`.
+
+The cases of the proof (pp. 12–15), with `p` the largest prime of `m` and `B` a minimal block
+system of `⟨R, T⟩`, with blocks of size `k`:
+- *`k` has an odd prime factor.* Proposition 5.1 and the induction, as in the paper.
+- *`k = 2`, `B` not normal for `R`* (cosets of a reflection). As in Case 1 of the paper.
+  - `⟨r⟩ ≅ Z_{2m}` is regular on the `2m` blocks, so Muzychuk 1999 Theorem 4.9 applies: the
+    degree `2m` is squarefree.
+  - Then Sylow and Lemma 4.5 finish, with `k = 2 < p`.
+- *`k = 4`, `B` not normal* (cosets of `⟨s, z⟩`, where `z = r^m` is central). Then `z` lies in
+  `fix_R(B)`, so `fix_G(B) ≠ 1`, and its orbits refine `B`. This contradicts minimality, as in
+  the paper's own argument for `k = 4, 8`.
+- *`k = 2`, `B` normal for `R`* (the orbits of `⟨z⟩`, the pairs `{y, y + m}` on each side).
+  - The paper uses that if `X ⊴ R`, every subgroup of order `|X|` is normal. That fails in
+    `D_{4m}`, where a reflection subgroup is not normal. So `T_{B}` could be a reflection of `T`,
+    and this case is new.
+  - **For webs it cannot occur.** The blocks lie inside the sides, and `T` and `C` both keep the
+    sides, so `T_{B}` lies in `C`. It is then cyclic and normal.
+  - The rest is as in Case 2, with `k = 2 < p`.
+
+The condition "`|Aut(R_2)|` prime to `n`" is used only for blocks of size 8 and 16 (Case 2,
+`k > 4`), which do not occur for `D_{4m}`. So for webs **no condition `3 ∤ m` is needed.**
+
+The iteration (Corollary 5.6) removes the odd primes, largest first, through normal block systems
+whose blocks lie inside the sides. On the 4 blocks that remain, the side-preserving subgroup is
+normal and its orbits are the sides. So the sequence can be taken to end at the sides.
+
+**If both this adaptation and Dobson–Morris Theorem 8.4 hold** (with the sides as `B_n`), then BCI
+holds for every `n = 2m` with `m` odd and squarefree. Together with Kovács–Somlai, that is every
+squarefree `n`. This is a strong claim resting on two papers' proofs, and one of them has a known
+slip, so it must be checked line by line before anything else is built on it. It agrees with
+every computation so far.
+
+**Test of the first step** (`scripts/bci_dmms_step.js`). Take every regular dihedral
+`R_2 = ⟨C, σ⟩` in `Aut(web)`. Is there a `g ∈ ⟨R_1, R_2⟩` such that the orbits of the subgroup of
+order `p` of `T` form a block system of `⟨R_1, R_2^g⟩`?
+- 30 (`p = 5`): yes, for every `R_2` (8 to 800 of them per web) in 39 webs. 21 webs had groups
+  above `10^5` elements and were skipped.
 
 So the two-fibre induction removes break points 1 and 3, and replaces break point 2 by three
 precise lemmas (the last three items). For chords, the composite case is the rank-2 factor case
