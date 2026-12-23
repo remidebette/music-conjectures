@@ -1,7 +1,8 @@
 # Every chord on 210 notes is BCI
 
-On paper; each piece refereed; end-to-end referee's gaps repaired, repairs not yet refereed; not
-yet tested by computer.
+On paper; each piece refereed; the end-to-end referee's gaps repaired and the repairs refereed,
+proved modulo six one-sentence fixes listed under "Referee" at the end; not yet tested by
+computer.
 
 This note gathers into one argument the pieces for `n = 210` worked out in `bci-2qp-draft.md`.
 Nothing here is new beyond that file; it states each step once, in its corrected form.
@@ -715,5 +716,27 @@ and by section 3 every chord on 210 is BCI, given the cited results. ∎
 ## Referee
 
 A cold end-to-end referee found six gaps and five slips; they are repaired in the text above.
-The repairs await a referee.
+A second referee checked the repairs.
+
+- **Cleared:**
+  - G1, the correction in the six-component case. It is path-independent: `θ` depends only on
+    the pair of components, its factors have multiplier 1, so the shifts add along any cycle
+    and sum to 0.
+  - Lemma 4.4, Lemma 4.5, Lemmas 6.2 and 6.3.
+  - Using Lemma 6.2 before section 6, which is not circular.
+  - The citations.
+- **Hold, with these small fixes still to write:**
+  1. Line 372: Lemma 4.2 reaches `Δ` through `c̄'`, so `Δ` has one multiplier on each
+     component.
+  2. Line 423, the `Δ_5` bullet under Gap A: equalise the two `x`-shifts that meet on `M` in
+     each layer. `Δ_5^2` fixes every `p`-fibre, and a NC slice on `V` gives
+     `2(ξ' − ξ) = 0`.
+  3. Lines 461–466: when `H_p = Z_30`, Lemma 4.5's hypothesis must hold on every class of the
+     `p`-component. It does, by the same Lemma 4.4 argument for every row of `N*`.
+  4. Line 467: read "`3(θ, C) ∈ Per(A_{κ,w})`, so `(θ, C) ∈ Per`", not "`3(θ, C) = 0`".
+  5. Line 472: the layer map of `c'^2` is fixed-point-free because `c'^{42}` fixes no
+     `p`-fibre.
+  6. Lines 250–252, Lemma 4.3 under Gap A: take `Φ` from a single `s`.
+- Also worth one sentence: integer representatives of `u ∈ Z_6` are fixed in `θ_{a,b}`, since
+  `c'^6 ≠ id`.
 
