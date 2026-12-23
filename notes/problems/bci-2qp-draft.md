@@ -657,8 +657,18 @@ What this leaves:
    (`scripts/bci_fibre_step.js`) on the 14 chords whose group has at most 2·10^5 elements: `7^2 ∤
    |G|` for all 15, and `X̄` (of order 12 in 12 of them, 24 and 720 in the others) is faithful on the
    note cosets and 2-closed there, hence not the exception, and its regular cyclic subgroups are
-   conjugate to `T̄`. So these 14 are proved, given Muzychuk's theorem for the others; the 15th
-   (`|G| = 1959552`) is not checked.
+   conjugate to `T̄`. The 15th (`|G| = 1959552`, kind W) is done with
+   `scripts/bci_fibre_quotient.js`, which computes `X̄` from the fibres without listing `G` (the
+   pairs `(σ, σ')` for which the shift equations have a solution, found by potentials; it agrees with
+   the listing on the others: orders 12, 12, 720, 24): `X̄` is the cyclic group of order 6 itself.
+   So all 15 non-2-closed chords of the 42 sample are proved, given Muzychuk's theorem (for `X̄` of
+   order 12, 24, 720 on six points) and the degree-6 computation.
+
+   The hypotheses of the step: `d` prime with `gcd(e, d) = 1`, so `e` is invertible modulo `d`
+   (automatic for squarefree `n`, so no squarefree `n` is excluded), and `d^2 ∤ |G|`, a condition on
+   the chord, not on `n`; it held for every one of the 15 (and fails, for example, for a chord whose
+   web has a symmetry acting by independent translations on two cosets of order `d`, as kind W
+   with `L` of order `d` gives).
 
    *What is still open on 42.* Whether every chord that is not 2-closed on the notes has `7^2 ∤ |G|`
    and a good `X̄` (or, more strongly, is of kind T or kind W): seen on all 15 examples, not proved.
