@@ -2504,6 +2504,28 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               9. `Ψ` normalises `P*`, and the class computation is right for `q = 3`.
               10. **"Whenever `r ∤ p − 1`" overclaims.** It should read "`q = 3` and
                   `r ∤ p − 1`", since `m = −1` and exponent 2 are used throughout.
+            - **Referee finding 1: the mixed-half lemma under Gap A** (on paper, not yet
+              refereed).
+              - *Setting:* the row sets are `A_{η, w} = ({0} × X_w) ∪ (S'_w × Z_7)`. Under
+                Gap A a pair of `p`-fibres is non-trivial only at equal `s`, and its graph is
+                `x' − x ∈ X_w`.
+              - *(1) A mixed half is constant as sets.*
+                - Images of non-trivial pairs are non-trivial, so every `X_u` is non-trivial,
+                  with `X_{π_y(w)} = λ_F X_w + const`.
+                - Within one layer the notes of one class and the blocks of the other form a
+                  single complete piece, so `λ` does not depend on `y`. This is where the
+                  `p`-gauge problem goes away: no component spanning several layers is
+                  needed.
+                - Then `X_u = Y + τ(u)`. A character argument over `Z_3 × Z_3` with values in
+                  `F_7` (off-axis frequencies, `M ≠ M'`) gives `τ = 0`.
+                - `S'_w` is constant, because the layer maps agree on notes and blocks within
+                  each non-trivial pair.
+                - If every `X_w` is trivial, the same argument runs on `Z_5`. That assumes
+                  `c'` is affine in `s` on each `rp`-fibre, as obstacle 1 step 1 gives.
+              - *(2) Two constant halves give the period `(0, 1, 0, 0)`.*
+              - It uses Gap A, `M ≠ M'` and `q ≠ p, r`. It does not use `q = 3` or
+                `r ∤ p − 1`, so it looks like the general Gap A version.
+              - It assumes `c'` is affine on each `p`-fibre (the draft's conjugation in `K`).
             - **Obstacle 3 for 210** (on paper, not yet refereed).
               - *Setup:* `H = ⟨N* − N*⟩`, with `c = [Z_6 : H]` components. `j` is one value per
                 component, and `μ_Γ = j_{Γ+1} / j_Γ`.
@@ -2533,8 +2555,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - "`g` constant on classes" in one sub-case;
                 - a referee of the new step in `c = 2`.
             - **Still open:** three odd primes, which needs:
-              - for 210: referees of obstacle 3, and of the Gap A versions of the mixed-half
-                lemma (finding 1 above);
+              - for 210: referees of obstacle 3 and of the Gap A mixed-half lemma;
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
                 (first possible at 330);
