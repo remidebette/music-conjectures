@@ -33,10 +33,13 @@ Details are in the section "The two-sided statement" below.
    in "Dobson–Morris Theorem 8.4 applied to webs".
 3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
    item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
-   - For `n = 2qp` that route now rests on one condition, weaker than decomposability, which
-     is false in general (one chord on 42). In the multiplier group `Q` of the kernel of `L/K`
-     on the `q`-blocks, `ker(1 + φ) = (1 − φ) Q`. The only case it can fail is a diagonal `Q`
-     with the multiplier `−1`, never met in any test.
+   - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
+     step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.
+     - Regularity kills it on every component fixed by `t̄`.
+     - It is open for a pair of components swapped by `t̄` whose `Q` is `t̄`-stable but not a
+       product (diagonal or anti-diagonal), a case never met in any test.
+     - Decomposability, asked for earlier, is false in general (one chord on 42) and not
+       needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
        twisted family, some with two components.
      - The twist lemma removed the need for (H) in the quotient.
@@ -1975,10 +1978,50 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - the class step is empty;
                 - the `p`-part step gives a pair of translations, and the twist lemma applies.
               - BCI holds for that chord.
-            - **So what `n = 2qp` needs is weaker than decomposability:** in the multiplier
-              group `Q = K̄'/P*`, `ker(1 + φ) = (1 − φ) Q`. This holds when `Q` is induced or
-              trivial. The open case is a `Q` that is diagonal across two swapped components,
-              with the multiplier `−1`. It was never met.
+            - **What `n = 2qp` needs** (corrected by a cold end-to-end referee): only that
+              *the class of the regular `c̄'` vanishes*.
+              - The identity `ker(1 + φ) = (1 − φ) Q` that an earlier version asked for is
+                too strong. It fails for a component fixed by `φ`, where
+                `ker(1 + φ) = M[2] ∋ −1` but `(1 − φ) Q = 1`.
+              - There the class is still killed, by the regularity argument. With the common
+                centre, `c̄'^2` is `y ↦ λ^2 y + (1 + λ) κ`, which is the identity when `λ = −1`.
+                That argument needs only that `k̄` keeps the orbital slices.
+              - The open case is a pair of components swapped by `φ` whose `Q` is
+                `φ`-stable but not induced. Examples are the diagonal `{(a, a)}`, with
+                obstruction `−1`, and the anti-diagonal `{(a, a^{-1})}`, with `H^1 = M/M^2`.
+                Neither occurred in any test.
+              - **A regular `c' ∈ L` whose image is `t̄·(−1 on the q-coordinate)` does exist**
+                (referee). On 42 = `Z_2 × Z_3 × Z_7`, take
+                `A = {0} × Z_3 × {0,1,3} ∪ {1} × {1,2} × Z_7`, and on both sides
+                `c'(ε, y, x) = (ε + 1, −y + a_ε, x + 1)`. Here `(a_0, a_1) = (0, 1)` on notes and
+                `(1, 0)` on blocks.
+                - There `Q` is a product, so the class is zero and the chord is BCI.
+                - So the twist lemma's argument cannot rule out the `−1` image from aperiodicity
+                  alone. A proof must use how `Q` is tied across the two components through
+                  the level `p`.
+            - **The chain for `n = 2qp`** (read end to end by the same referee). Each link
+              holds except the open step.
+              1. Periodic chords reduce to aperiodic ones on divisors (section "Periodic
+                 chords"). This uses Kovács–Somlai for odd divisors and this chain for `2q`
+                 and `2p`.
+              2. `R_1 = ⟨T, d⟩` and `R_2 = ⟨C', σ⟩` are regular `D_{4m}` with common sides
+                 (Babai).
+              3. The DMMS first step gives `g` with `B_p` a block system of `⟨R_1, R_2^g⟩`,
+                 so `C'^g ≤ L`.
+              4. In `L̂/K̂`, the images are regular `D_{4q}` (`R ∩ K̂ = R_p`). DMMS again
+                 makes the `q`-blocks common, and then `c̄' = t̄ k̄` with `k̄` in the kernel.
+              5. Inside `L/K` at level `q`: faithfulness, the unique Sylow `P*`, the
+                 normaliser, the class step (**open in the swapped non-induced case**), and
+                 Schur–Zassenhaus. This leaves translations `(1, a)` on note fibres and
+                 `(1, b)` on block fibres.
+              6. Lift the conjugator to `L`. The twist lemma gives `a = b`.
+              7. Take a power, then apply the fibre lemma in `L` with the non-affine
+                 reduction. Fix a side swap with `d`.
+              - Cited: DMMS (Theorem 5.4 and its lemmas), Muzychuk 1999 Theorems 1.8 and 4.9
+                with Lemma 4.8 (CFSG), Schur–Zassenhaus (PaperLib's Hall conjugacy,
+                AI-written and agent-reviewed), Shapiro's lemma, Babai's lemma, and
+                Kovács–Somlai. Also used: the normaliser of a `p`-cycle in `Sym(p)` is
+                `AGL(1, p)`.
             - Not yet attempted: the case of three odd primes, and coloured webs as a proxy
               for a second level.
         - For more primes, both are needed at every odd level. Nothing has been tested with
