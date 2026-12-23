@@ -2564,6 +2564,18 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                  `rp`-fibres and `Hom(Z_3, Z_5) = 0`.
               - It uses only `q` odd prime, `m = −1`, `r` invertible mod `q`, and
                 `Hom(Z_q, Z_p) = Hom(Z_q, Z_r) = 0`, so it looks general.
+            - *Adversarial referee of case (c) under Gap A:* holds, with minor repairs.
+              1. "`σ` is a translation" needs only that `σ` is fixed-point-free. An affine
+                 map with multiplier `≠ 1` has a fixed point, which `σ^q` would share. So no
+                 condition such as `μ^q ≠ 1` is needed, and it survives `q | r − 1`.
+              2. Write the cocycle step: the shift does not depend on `y`, and
+                 `C − C(0) ∈ Hom(Z_3, Z_7) = 0`.
+              3. "`c'^{42}` does not fix layers": `c'^k` fixes a layer iff `30 | k`.
+              4. Step 3 must be written out: kind invariance at level `r`, connectedness,
+                 the commuting argument, and the empty/full branch.
+              5. Regularity gives `u ≠ 0` directly.
+              6. The claim is general *under Gap A*. It needs only `q, r, p` distinct, that
+                 `c̄'^{2q}` fixes the classes, and the two normalisations.
             - **Obstacle 3 for 210** (on paper, not yet refereed).
               - *Setup:* `H = ⟨N* − N*⟩`, with `c = [Z_6 : H]` components. `j` is one value per
                 component, and `μ_Γ = j_{Γ+1} / j_Γ`.
@@ -2655,7 +2667,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - (F2) and the cocycle identity, on a 210 chord with `c = 6`, `B ≠ ∅` and a
                   non-square `λ`.
             - **Still open:** three odd primes, which needs:
-              - for 210: referees of obstacle 3 as written out, and of case (c) under Gap A;
+              - for 210: a referee of obstacle 3 as written out;
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
                 (first possible at 330);
