@@ -1866,6 +1866,36 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
         - So condition (ii), *in its weak form* (only images of regular `C' ≤ L`), is the open
           step again. It held in every test, these 8 included.
         - Lemma 1 (decomposability) is still open as well.
+      - **Why the bad subgroups do not lift** (2026-12-23, on paper; to be refereed). Take the
+        chord `[6,11,20,21,28,29,31,33,34,36,37,38]` on 42.
+        - `|L| = 126`. An element `g ∈ L` acting on the fibres as `(+1 on notes, +5 on
+          blocks)` is the affine map `x ↦ 25x + 19` on notes and `x ↦ 25x + 29` on blocks.
+        - Its multiplier on the `Z_7` coordinate is `25 ≡ 4`, of order 3, so `g^6 = id`. Every
+          lift `g k` (`k ∈ K = T_7`) has `(g k)^6` equal to `k` summed with weights
+          `1 + 4 + ⋯ + 4^5 ≡ 0`, which is the identity. So no lift is regular.
+        - This is the fibre lemma's geometric sum, one level up.
+      - *The mechanism in general.* Let `c' ∈ L` be regular.
+        1. By the Sylow step, conjugate in `K` so that `C'_p ≤ P'`. Then `c'` normalises
+           `P'` and acts affinely on the fibres in the coordinates of `P'`.
+        2. The multiplier is constant along each component: the edge identity, with slices
+           that have no translation symmetry.
+        3. Let `h = c'^{r'}` be the first power mapping a component `Γ` to itself, with
+           multiplier `λ`. If `λ ≠ 1`, `c'^{n/p} = h^s` either is not a translation (when
+           `λ^s ≠ 1`, so it fixes a point) or is the identity (when `λ^s = 1`, by the
+           geometric sum). Either way `c'` is not regular. **So `λ = 1`.**
+        4. With `λ = 1`, `h` translates each fibre of `Γ` by some `a_F`, and moves the
+           fibres by `c̄'^{r'}`. Say this shifts note–block differences `δ` by `e`. The edge
+           identity gives `X_{δ+e} = X_δ + (a_{F'} − a_F)`, where the shift depends only on `δ`
+           (the slices have no translation symmetry).
+        5. Around closed walks of `Γ` these shifts sum to 0. They therefore extend to an
+           additive map on a group of order prime to `p`, so they are one constant `c`.
+        6. Then `A + (e, c) = A` in `Z_{n/p} × Z_p`. **By aperiodicity, `e = 0` and `c = 0`.**
+        - So `c̄'^{r'}` shifts notes and blocks of `Γ` alike. When `r'` is prime to `q`,
+          this rules out the one-sided twist `(α, β)` with `α ≠ β` at level `q`. In the
+          example `K = T_7` is one component, so `r' = 1`.
+        - **The gap:** when `q | r'`, step 6 gives nothing at level `q`. This happens when
+          `c'` permutes the `p`-components in orbits of length divisible by `q`. Then the
+          one-sided twist has to be ruled out by comparing different components. Not done.
         - For more primes, both are needed at every odd level. Nothing has been tested with
           three or more odd primes.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
