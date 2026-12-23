@@ -1797,7 +1797,22 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
       - *What remains.* (H) for the orbitals of each image group, at each level: some
         note–block orbital slice must be non-trivial for the prime of that level. Without
         it the components lie inside one side and `C_P(t_{q'}) = Z_q × Z_q`. This is not
-        proved. The tests follow.
+        proved.
+      - *Test of (H) for the image group's own orbitals* (`scripts/bci_lift_conj.js`, env
+        `HCHECK`), at the next prime `q`:
+        - 30 (`p = 5`, `q = 3`): 289 hold, 10 fail;
+        - 42 (`p = 7`, `q = 3`): 346 hold, 13 fail;
+        - 70 (`p = 7`, `q = 5`): 105 of 105 hold.
+        - **Every failure was a periodic chord** whose period group has order `q` (period 10
+          on 30, period 14 on 42). Periodic chords reduce to aperiodic ones on a divisor
+          (section "Periodic chords"), so they need no (H).
+        - So in every test, (H) held for aperiodic chords.
+      - *The last level*, the prime 2, from blocks of size `m` to the sides, needs no (H). A
+        regular cyclic group of order 2 on each side is unique.
+      - **For `n = 2qp` the route then rests on one lemma:** for an aperiodic chord, the
+        orbitals of `L/K` (with `p` the largest prime) are not invariant under `+(n/p)/q` on
+        note–block pairs. It held in every test. For more primes, the same is needed at every
+        odd level.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
       2-closures. His Proposition 4.1 (p. 597) says that the action of a `≼`-minimal group on
       an invariant block system is again `≼`-minimal. That would give the passage to quotients
