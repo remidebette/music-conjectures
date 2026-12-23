@@ -5,6 +5,7 @@ public import MusicConjectures.Chords.SandpileNoteCount
 public import Mathlib.Analysis.Normed.Group.Ultra
 public import Mathlib.RingTheory.Filtration
 public import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
+public import TauCeti.NumberTheory.Padics.PadicInt.Basic
 
 /-!
 # H₂: `Q_L(N)` is `ℤ₃` plus a finite group
@@ -19,7 +20,7 @@ kernel on `Q_L(N)` is killed by a power of 3, hence finite once `Q_L(N)/3^J` is.
 On the way:
 
 * `Sandpile.CurveRing.exists_sum`, `eq_zero_of_forall_three_pow`: `𝔹` is 3-adically complete
-  (sums `∑ 3^i y_i` are taken coefficientwise in `ℤ₃`, `PadicInt.summable_pow_mul`) and
+  (sums `∑ 3^i y_i` are taken coefficientwise in `ℤ₃`, Tau Ceti's `PadicInt.summable_pow_mul`) and
   separated (Krull's intersection theorem, Mathlib's `Ideal.iInf_pow_eq_bot_of_isLocalRing`;
   M. F. Atiyah and I. G. Macdonald, *Introduction to Commutative Algebra*, Addison-Wesley 1969,
   Cor. 10.20 p. 110).
@@ -39,15 +40,6 @@ open PowerSeries AddCommGroup
 namespace PadicInt
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem summable_pow_mul (c : ℕ → ℤ_[p]) : Summable fun i => (p : ℤ_[p]) ^ i * c i := by
-  apply NonarchimedeanAddGroup.summable_of_tendsto_cofinite_zero
-  rw [Nat.cofinite_eq_atTop]
-  refine squeeze_zero_norm (fun i => ?_)
-    (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg (p : ℤ_[p])) (by
-      rw [norm_p]; exact inv_lt_one_of_one_lt₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt)))
-  rw [norm_mul, norm_pow]
-  exact mul_le_of_le_one_right (by positivity) (norm_le_one _)
 
 theorem tsum_pow_mul_eq (c : ℕ → ℤ_[p]) (J : ℕ) :
     ∑' i, (p : ℤ_[p]) ^ i * c i = ∑ i ∈ Finset.range J, (p : ℤ_[p]) ^ i * c i +

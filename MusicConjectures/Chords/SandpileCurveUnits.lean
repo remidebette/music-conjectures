@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Chords.SandpileBranchOrder
+public import TauCeti.NumberTheory.Padics.PadicInt.Basic
 
 /-!
 # H₂: `g` and `h` in `𝔹`, and Lemma 1
@@ -36,11 +37,7 @@ namespace Sandpile
 namespace CurveRing
 
 /-- `2` is a unit of `ℤ₃`. -/
-theorem isUnit_two_padic : IsUnit (2 : ℤ_[3]) := by
-  by_contra h
-  have : (2 : ℤ_[3]) ∈ IsLocalRing.maximalIdeal ℤ_[3] := h
-  rw [← PadicInt.ker_toZMod, RingHom.mem_ker, map_ofNat] at this
-  exact absurd this (by decide)
+theorem isUnit_two_padic : IsUnit (2 : ℤ_[3]) := PadicInt.isUnit_two (by norm_num)
 
 /-- `1/2` in `ℤ₃`. -/
 noncomputable def half : ℤ_[3] := (isUnit_two_padic.unit⁻¹ : ℤ_[3]ˣ)

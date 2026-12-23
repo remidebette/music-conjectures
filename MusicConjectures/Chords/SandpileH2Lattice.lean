@@ -4,6 +4,7 @@ public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Tactic.IntervalCases
+public import TauCeti.GroupTheory.SpecificGroups.Cyclic.Index
 
 /-!
 # H₂: from any lattice to a level of the torus by steps of index three
@@ -22,6 +23,8 @@ row F).
 * `Sandpile.exists_chain_relIndex_eq_three`: the chain.
 
 Ours (elementary; the step is the proof of Proposition 4: an element of order 3 in `N / L`).
+The step uses Tau Ceti's `AddSubgroup.relIndex_sup_zmultiples_eq_of_isLeast_nsmul_mem`
+(`TauCeti/GroupTheory/SpecificGroups/Cyclic/Index.lean`).
 -/
 
 @[expose] public section
@@ -35,50 +38,16 @@ variable {G : Type*} [AddCommGroup G]
 /-- **One step up.** If `w ∉ L` and `3 w ∈ L`, then `L` has index 3 in `L + ℤ w`. -/
 theorem relIndex_sup_zmultiples_eq_three {L : AddSubgroup G} {w : G} (hw : w ∉ L)
     (h3 : (3 : ℤ) • w ∈ L) : L.relIndex (L ⊔ zmultiples w) = 3 := by
-  set M := L ⊔ zmultiples w
-  have hmem (c : ℤ) : c • w ∈ L ↔ (3 : ℤ) ∣ c := by
-    constructor
-    · intro hc
-      have hr : (c % 3) • w ∈ L := by
-        have : (c % 3) • w = c • w - (c / 3) • ((3 : ℤ) • w) := by
-          rw [smul_smul, ← sub_smul]; congr 1; omega
-        rw [this]; exact L.sub_mem hc (L.zsmul_mem h3 _)
-      have h0 : 0 ≤ c % 3 := Int.emod_nonneg c (by norm_num)
-      have h2 : c % 3 < 3 := Int.emod_lt_of_pos c (by norm_num)
-      interval_cases hcr : c % 3
-      · exact Int.dvd_of_emod_eq_zero hcr
-      · exact absurd (by simpa using hr) hw
-      · refine absurd ?_ hw
-        have : w = (3 : ℤ) • w - (2 : ℤ) • w := by rw [← sub_smul]; norm_num
-        rw [this]; exact L.sub_mem h3 hr
-    · rintro ⟨d, rfl⟩
-      rw [mul_comm, ← smul_smul]
-      exact L.zsmul_mem h3 d
-  have hwM : w ∈ M := mem_sup_right (mem_zmultiples w)
-  let f : ℤ →+ M ⧸ L.addSubgroupOf M :=
-    (QuotientAddGroup.mk' _).comp (zmultiplesHom M ⟨w, hwM⟩)
-  have hf : Function.Surjective f := by
-    intro q
-    induction q using QuotientAddGroup.induction_on with
-    | H m =>
-      obtain ⟨y, hy, z, hz, hyz⟩ := mem_sup.1 m.2
-      obtain ⟨c, rfl⟩ := mem_zmultiples_iff.1 hz
-      refine ⟨c, ?_⟩
-      change ((QuotientAddGroup.mk' _) (c • (⟨w, hwM⟩ : M)) : M ⧸ L.addSubgroupOf M) = _
-      rw [QuotientAddGroup.mk'_apply, QuotientAddGroup.eq, mem_addSubgroupOf]
-      have : (↑(-(c • (⟨w, hwM⟩ : M)) + m) : G) = y := by
-        simp only [coe_add, coe_neg, coe_zsmul]
-        rw [← hyz, add_comm y, neg_add_cancel_left]
-      rw [this]; exact hy
-  have hker : f.ker = zmultiples ((3 : ℕ) : ℤ) := by
-    ext c
-    rw [AddMonoidHom.mem_ker, Int.mem_zmultiples_iff]
-    change ((QuotientAddGroup.mk' _) (c • (⟨w, hwM⟩ : M)) : M ⧸ L.addSubgroupOf M) = 0 ↔ _
-    rw [QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff, mem_addSubgroupOf, coe_zsmul]
-    exact_mod_cast hmem c
-  rw [relIndex, index_eq_card,
-    ← Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective f hf).toEquiv, hker,
-    Nat.card_congr (Int.quotientZMultiplesNatEquivZMod 3).toEquiv, Nat.card_zmod]
+  have h3' : 3 • w ∈ L := by exact_mod_cast h3
+  refine L.relIndex_sup_zmultiples_eq_of_isLeast_nsmul_mem (by simp [AddSubgroup.normalizer_eq_top])
+    ⟨⟨by norm_num, h3'⟩, fun i ⟨hi, hiL⟩ => ?_⟩
+  by_contra! hlt
+  interval_cases i
+  · exact hw (by simpa using hiL)
+  · refine hw ?_
+    have : w = 3 • w - 2 • w := by
+      rw [show (3 : ℕ) = 2 + 1 from rfl, add_nsmul, one_nsmul, add_sub_cancel_left]
+    rw [this]; exact L.sub_mem h3' hiL
 
 /-- **The chain of Proposition 4.** If `L ≤ N` with `3^k` cosets, there are subgroups
 `N = c 0 ≥ c 1 ≥ ⋯ ≥ c k = L`, all containing `L`, each of index 3 in the one before. -/
