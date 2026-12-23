@@ -1730,7 +1730,22 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     the induction then needs is weaker: **every element of `⟨R̄_1, R̄_2⟩^(2)` lifts to `M`**, so
     that the conjugacy found on the fibres takes place in `M_0/K` (`M_0` the side-keeping part).
     - On the two chords above (with `p = 3` on 30 and `p = 7` on 70), `M_0/K` is 2-closed.
-    - Test: `scripts/bci_lift_minimal.js`. Wider runs are below.
+    - Test (`scripts/bci_lift_minimal.js`). For every regular dihedral `R_2` in `Aut(web)`,
+      find the DMMS conjugator `g` in `⟨R_1, R_2⟩`, form `M`, and check that `M_0/K` is
+      2-closed and that `C̄` is conjugate to `T̄` in it.
+      - On 30 (60 chords, 39 below the cap; 468 groups `R_2`), with `p = 5` and with `p = 3`:
+        `M_0/K` was 2-closed every time, and `C̄ ~ T̄` every time.
+      - On 42 with `p = 7` (40 chords, 28 below the cap; 1891 groups `R_2`): the same.
+      - So the minimal form survives where the full form failed, for the largest prime and
+        for `p = 3` alike.
+  - **Where the lift stands: two precise open steps.** The induction runs on coloured webs
+    whose group is `M = ⟨R_1, R_2⟩^(2)`, with two regular dihedral groups sharing the sides.
+    1. *Lifting:* for `p` the largest prime, `M_0/K` is 2-closed on the fibres. Equivalently,
+       every element of `⟨R̄_1, R̄_2⟩^(2)` lifts to `M`. This held in every test.
+    2. *(H) in the quotient:* the quotient's cross colours are not invariant under
+       `+(n/p)/q`, for `q` the next prime. Otherwise the fibre lemma fails there (referee's
+       counterexample above), and a separate argument is needed, perhaps a coloured version
+       of the reduction for periodic chords. This is not yet tested.
 - ~~condition (i)~~: removed by the Sylow reduction above (refereed, with repairs).
 - ~~periodic chords~~: they reduce to aperiodic chords on a divisor (section "Periodic chords").
 
