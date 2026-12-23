@@ -1325,6 +1325,37 @@ with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k 
   1995 if the side group were 2-closed, but the radical case is exactly where it is not.
   Theorem 8.2 is the paper's way through this point.
 
+**Where the repair stands: the switching of primes** (2026-12-23, on paper).
+- *What would finish the proof.* After the DMMS step, `T` and `C'` agree (same orbits) for every
+  `d` in one chain of divisors of `2m`, ending at the sides. Suppose a re-minimised `G_0`
+  (solvable by Lemma 3.7) admitted the orbits of `T_d` on the side `C` for **every** `d | 2m`.
+  Then Dobson–Morris Lemma 3.3 (p. 6: a solvable group of almost squarefree degree that admits
+  blocks of every size has only one regular cyclic subgroup) would give `C'^C = T^C`. Then, if
+  the same holds on `C'`, the last part of the proof of Theorem 8.4 (which holds for webs)
+  conjugates `C'` to `T`.
+- *What is needed for that: switching adjacent primes.* Let `B_k ≺ B_{kp} ≺ B_{kpq}` be steps of
+  the chain. Switching means also admitting `B_{kq}`. Dobson–Morris Corollary 6.2 (p. 14) gives
+  it in a fully switchable group in three cases:
+  - when the lower prime is the smaller one (`p < q`);
+  - under a Sylow condition;
+  - under a centrality condition on the block.
+  From a chain with the primes ascending, the case `p < q` alone would reach every order. But
+  the chain we get (DMMS, as in Muzychuk 1999 Theorem 4.9) has the **largest** prime in the
+  smallest blocks, so every switch needed is of the kind `p > q`, where only the Sylow and
+  centrality conditions help.
+- **This is a real obstacle, not a missing calculation.** Switching `p > q` is the point where
+  the cyclic theory needs 2-closure (Muzychuk 1995), and for webs the group on one side is not
+  2-closed in the radical case. Dobson–Morris Theorem 8.2 is the paper's argument for this
+  point, through the 5/2-closure, and it is the step we could not verify (the switchability of
+  the smaller group `⟨ρ_1, R_2⟩`).
+  - We expect the Sylow condition holds when `q ∤ p − 1`, which is how the hypothesis
+    `gcd(m, φ(m)) = 1` of our `2m` theorem would enter. This is not checked.
+  - So the open cases (42, 78, …, with a pair `q | p − 1`) are exactly where the switch is not
+    automatic.
+- *Termination, revisited.* The switches made by Theorem 8.2 are one-sided (on `C`). That is why
+  they can be lost (see the second pass above). Carrying a switch from `C` to `C'` needs the
+  reflection `τ_1^{-1} τ_2'` to keep the new partition.
+
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
    sides) is not affected.
