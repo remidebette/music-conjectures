@@ -7,7 +7,7 @@ drift is the displacement between its start and its end.
 
 Counts closed walks from C major, and how many drift, for two move sets:
 P, L, R (two common notes) and any move keeping at least one common note.
-Checks MusicConjectures/Microtonal/CommaDrift.lean, whose word statements are proved by decide.
+Checks MusicConjectures/PureTuning/CommaDrift.lean, whose word statements are proved by decide.
 
 Run: python scripts/comma_drift.py
 """

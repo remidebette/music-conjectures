@@ -138,7 +138,7 @@ public import MusicConjectures.Grammar.FunctionCounts
 public import MusicConjectures.Grammar.FunctionalExpansion
 public import MusicConjectures.Harmony.ChordVocabulary
 public import MusicConjectures.Chords.OrbitCoverLibrary
-public import MusicConjectures.Microtonal.CommaDrift
+public import MusicConjectures.PureTuning.CommaDrift
 public import MusicConjectures.Microtonal.HalfTonnetz
 public import MusicConjectures.Microtonal.HalfTonnetzGeneral
 public import MusicConjectures.Microtonal.FifthsSturmian
