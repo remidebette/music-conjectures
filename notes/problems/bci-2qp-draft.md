@@ -2540,6 +2540,30 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 (c), with both halves NC and `m = −1`, uses one `λ` across the half, which is
                 the `p`-gauge problem under Gap A. It is not yet rewritten under Gap A. It
                 probably closes inside one complete layer piece, the same way.
+            - **Case (c) of obstacle 2 under Gap A, for 210** (on paper, not yet refereed).
+              One power `g = c'^{10}` does the work of the two reflections and of
+              `λ_0 λ_1 = 1`.
+              0. `c'^2` shifts the rows of one half `κ` by `u' − u ≠ 0`, the "one of `δb ± δa`
+                 is non-zero" step. So `g` shifts `w` by a generator of `Z_3`.
+              1. `g` keeps kinds, so the set of rows with a non-trivial `p`-slice is `∅` or all
+                 of `Z_3`. The mixed sub-cases cannot occur.
+              2. *All `X_w` non-trivial.* Work in one layer piece (`K_{3,3}` of non-trivial
+                 pairs).
+                 - The `x`-multiplier is one `λ` per piece, and the layer maps agree.
+                 - The layer map of `c'^2` is a non-zero translation, so `g` fixes every
+                   layer.
+                 - `c'^{30}` translates each `p`-fibre by a constant `e` on the piece, and `g`
+                   commutes with it, so `g` has `x`-multiplier 1. This is the twist lemma's
+                   step 2 in local form.
+                 - Then `X_{w+v} = X_w + C`, where `C` is constant because
+                   `Hom(Z_3, Z_7) = 0`, and `3C = 0`. The layer rows are kept since `g` fixes
+                   the layers.
+                 - So the half is constant: a contradiction.
+              3. *All `X_w` trivial.* Either every row is empty or full and the kinds are
+                 constant, or the same argument runs one level up, with `c'^{42}` on the
+                 `rp`-fibres and `Hom(Z_3, Z_5) = 0`.
+              - It uses only `q` odd prime, `m = −1`, `r` invertible mod `q`, and
+                `Hom(Z_q, Z_p) = Hom(Z_q, Z_r) = 0`, so it looks general.
             - **Obstacle 3 for 210** (on paper, not yet refereed).
               - *Setup:* `H = ⟨N* − N*⟩`, with `c = [Z_6 : H]` components. `j` is one value per
                 component, and `μ_Γ = j_{Γ+1} / j_Γ`.
@@ -2601,7 +2625,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               8. Every `Ψ` built here normalises `P*` and lies in the right group.
             - **Still open:** three odd primes, which needs:
               - for 210: obstacle 3 written out in full (the cases `c = 2` and `c = 6`, and
-                the Gap A form of the multiplier-product step), and case (c) of obstacle 2
+                the Gap A form of the multiplier-product step), and a referee of case (c)
                 under Gap A;
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
