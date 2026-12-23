@@ -2473,14 +2473,41 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                   - No multiplier group `M` is needed.
                 - If every NC row meets `V` trivially, the `d`-part of `Δ_5` or of `Δ` is
                   enough.
-              - *So for 210 obstacle 2 is closed on paper* (and, by the same arguments,
-                whenever `r ∤ p − 1`).
+              - *Case (b) of obstacle 2 for 210 closes on paper.* The same arguments work
+                when `q = 3` and `r ∤ p − 1`; the reliance on `q = 3` is the referee's
+                finding 10 below.
               - Still to check: a second referee, especially of "the `x`-shift depends only
                 on the `s`-difference, hence constant". Also that `Ψ` normalises `P*`
                 (sketched, in the form accepted at `2qp`).
+            - *Adversarial referee of these items for 210 (on paper):* (a) and (b) hold with
+              minor repairs. Findings:
+              1. **Scope (major).** The item treats only case (b) of obstacle 2. Under Gap A,
+                 the `p`-half of the mixed-half lemma and "two constant halves give a period"
+                 must be revisited. For `q = 3` they probably close layer by layer (a
+                 homomorphism `Z_3 → Z_7` is 0), but that line is not written. So "obstacle 2
+                 closed for 210" does not stand yet.
+              2. Checked: `j_0 ≠ 0`; the `x`-shift step (`5·const = 0` in `Z_7`); `Ψ` is an
+                 automorphism. The order-4 remark is unused; `μ = −1` is covered by the
+                 two-component argument.
+              3. The `p`-components in (a) may split along `y`. The conclusion holds because,
+                 outside Gap A, `H_p ⊇ 0 × Z_5`. (a) must also say why Gap A cannot occur in
+                 its two-component case.
+              4. The one-component case of (a) needs the shifts of `Δ` to be one constant on
+                 `M`. Two reflections of the NC half give it.
+              5. Rows in `N* \ N` force `μ = ±1`; no harm, but say so.
+              6. `μ = 1` with two components: `|AGL(1, p)| = p(p − 1)` is prime to `r` exactly
+                 when `r ∤ p − 1`. Write the iteration out.
+              7. Main sub-case of (b): the `x`-shifts are constant only within each layer,
+                 which is all `Ψ` needs. The `B × Z_7` edges are safe.
+              8. Last sub-case of (b): `Δ_5` fails there, since `c'^5` need not fix `s`. Use
+                 the `d`-part of `Δ`, in two cases.
+              9. `Ψ` normalises `P*`, and the class computation is right for `q = 3`.
+              10. **"Whenever `r ∤ p − 1`" overclaims.** It should read "`q = 3` and
+                  `r ∤ p − 1`", since `m = −1` and exponent 2 are used throughout.
             - **Still open:** three odd primes, which needs:
-              - in obstacle 2: a referee of the two items above, and the spiral case
-                `r | p − 1` (first possible at 330);
+              - in obstacle 2: the Gap A versions of the mixed-half lemma and of "two constant
+                halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
+                (first possible at 330);
               - obstacle 3, the middle-level multipliers.
               Also open: `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
