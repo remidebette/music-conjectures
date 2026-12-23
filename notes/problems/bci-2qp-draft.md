@@ -1399,8 +1399,10 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
 
   Since `b` and `b'` are free, whenever `u(a) ≠ u(a')` the slice `{b : (a' − a, b, γ) ∈ A}` must
   be empty or all of `Z_p`. So `f` keeps the web exactly when `A` is a union of cosets of the
-  subgroup of order `p` between the classes where `u` differs. Inside a class (`a = a'`) the
-  condition is `u(a) X = X` on each slice `X`.
+  subgroup of order `p` between the classes where `u` differs. Between classes where `u` takes the
+  same value `v`, the condition is `v S + β(a') − β(a) = S` for the slice `S` at `a' − a`, so the
+  shifts matter. Inside a class (`a = a'`) it is `u(a) X = X` on each slice `X`. (This `f` uses
+  the same shift on notes and blocks, which is a special case of the kernel `K` below.)
 
   This is the generalized-wreath (radical) structure, and these fibrewise multipliers are the
   extra automorphisms it creates. On 30, `q = 2` and `p = 3`, with `u = (1, −1)`, and
@@ -1425,90 +1427,79 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   - Also `(t̄ q)^{n/p} = t̄^{n/p} N(q)` with `N(q) = q · φ(q) ⋯ φ^{n/p−1}(q)`, and `c'^{n/p} ∈ P`.
     So `N(q) = 1`.
   - The **obstruction** is therefore the class of `q` in `H^1(⟨φ⟩, Q) = ker N / (1 − φ) Q`.
-  - This group is killed by `n/p` and by the exponent of `Q`, which divides `p − 1`. **So it is
-    zero when `gcd(n/p, p − 1) = 1`**, the condition behind our `2m` theorem (`gcd(m, φ(m)) = 1`).
-    In the open cases a nonzero class needs a prime `q | gcd(n/p, p − 1)`, the hard switch (on 42:
-    `q = 3`, `p = 7`).
-- *Once the class is zero.* Lift the conjugating element from `Q` to `K`. Then `c'` is
-  conjugate in `⟨t⟩ K` to an element `t x` with `x ∈ P`.
-  - `X = ⟨t⟩ P` has the normal Sylow `p`-subgroup `P' = P ⟨t_p⟩ = P`, since `t_p` generates
-    `T_p ≤ P`. So `X = P ⋊ ⟨t_{p'}⟩`.
-  - `(t x)_{p'}` and `t_{p'}` generate complements of `P` in `X`. These are conjugate by an
-    element of `P` (Schur–Zassenhaus, coprime orders), so after one more conjugation the
-    `p'`-part of `c'` is `t_{p'}^j` for some `j` prime to `n/p`. Replacing `c'` by a generator
-    of the same group, take `j = 1`.
-  - Then `c'_p` commutes with `t_{p'}`, so `c'_p ∈ C_P(t_{p'})`, and `c'_p` has the fibres as
-    its orbits. Elements of `C_P(t_{p'})` are translation functions on the fibres that are
-    constant along the `⟨t_{p'}⟩`-orbits of fibres. But `t_{p'}` is transitive on the fibres of
-    each side (it acts as `t` on the fibre quotient, whose order `n/p` is prime to `p`). So
-    `c'_p` translates every note fibre by one amount `α` and every block fibre by one amount
-    `β`, with `α, β ≠ 0`.
-  - The web relation between a note fibre and a block fibre joined by a non-trivial slice forces
-    `α = β`: a common shift of a non-trivial slice by `β − α` must keep it, and only `0` does.
-    So `c'_p = t_p^{e}` for some `e ≠ 0`, `⟨c'⟩ = ⟨t_{p'}⟩ × ⟨t_p⟩ = T`, and we are done.
-  - This is the coprime step of Lemma 1 in this setting: it needs only Schur–Zassenhaus (as in
-    `exists_conj_eq_of_coprime`, `BCITwoM.lean`, from PaperLib's Hall conjugacy theorem,
-    AI-written and agent-reviewed) and aperiodicity of `A`.
-- *Fibre groups that are not affine (open).* For an aperiodic chord every fibre has a
+  - This group is killed by `n/p` and by the exponent of `Q`, which divides `p − 1`. For
+    `n = 2m` and odd `p`, both are even, so this bound alone never gives 0. (An earlier version
+    of this note linked it to `gcd(m, φ(m)) = 1`; that was wrong, and the referee caught it.)
+    What does make it vanish is regularity, below.
+- *Once the class is zero.* Lift the conjugating element from `Q` to `K`; any lift works. Then
+  `c'` is conjugate in `⟨t⟩ K` to an element `t x` with `x ∈ P`.
+  - `t_p` generates `T_p ≤ P`, so `X = ⟨t⟩ P = P ⋊ ⟨t_{p'}⟩`.
+  - `⟨(t x)_{p'}⟩` and `⟨t_{p'}⟩` are complements of `P` in `X`. By Schur–Zassenhaus (coprime
+    orders) they are conjugate by an element of `P`. That element conjugates `(t x)_{p'}`
+    itself to `t_{p'}`, since both are `≡ t_{p'}` modulo `P`.
+  - After this, `c'_p` commutes with `t_{p'}`. Now `P = ∏_Γ Z_p`, with one translation per
+    component (by the common-centre fact below, the shifts are one per component). `t_{p'}`
+    moves the components of an orbit and does not change the `p`-coordinate. So
+    `C_P(t_{p'}) = T_p`, hence `c'_p ∈ T_p` and `⟨c'⟩ = T`.
+  - This uses only Schur–Zassenhaus (cf. `exists_conj_eq_of_coprime` in `BCITwoM.lean`, from
+    PaperLib's Hall conjugacy theorem, AI-written and agent-reviewed) and the structure of `P`.
+- *Fibre groups that are not affine (open).* `K^F` contains `T_p`, so by Burnside it is
+  either inside `AGL(1, p)` or 2-transitive. In the 2-transitive case each non-trivial slice is
+  - a single point or its complement (then `K^F` can be `S_p`), or
+  - a cyclic difference set with a 2-transitive design (Singer `PG(d, q)` with `p` prime: 7, 13,
+    31, …; or the Paley `(11, 5, 2)`), or its complement.
+
+  The common-centre condition must still hold. For an aperiodic chord every fibre has a
   non-trivial slice: slices depend only on `δ`, so a fibre without one would make `A` a union of
   cosets of order `p`. Joined fibres carry a Haar graph of `X_δ` on `Z_p`. Its group is affine
   except for difference-set slices, for instance `X = {1,2,4}` on 7 (the Fano plane), where
   `PSL(3,2)` acts 2-transitively on points and lines.
-  - The test above meets this case: `|K| = 28224 = 168^2` is two copies of `PSL(3,2)`, one per
-    component, and there was no counterexample.
+  - The test above meets this case on 42: `|K| = 28224 = 168^2` is two copies of `PSL(3,2)`
+    (Fano slices), and `|K| = 5040^2` comes from single-point slices. There was no counterexample
+    among those that could be listed.
   - Here the argument above does not apply, because `P` and `Q` are no longer defined. The
     natural route is Singer cycles: the regular cyclic subgroups of `PSL(d, q)` acting on points
     and on hyperplanes. This is the corrected Lemma 3 again (`K^δ` on Jones's list).
 - *The structure of `Q` from the chord (slice criterion above).*
   - A multiplier function `u` (with suitable shifts) lies in `K` exactly when, for each pair of
     fibres (note fibre, block fibre) whose chord slice is neither empty nor full, `u` takes the
-    same value on both, and that value keeps the slice up to a shift.
-  - So `Q = ∏_Γ M_Γ`: one group `M_Γ ≤ Z_p^×` for each connected component `Γ` of the graph on
-    fibres joined by non-trivial slices.
+    same value `v` on both, and the shifts satisfy `v X_δ + (shift difference) = X_δ`.
+  - *Common centre* (referee). For `v ≠ 1` the shift difference on an edge is forced to be
+    `(1 − v) c_δ`, where `c_δ` is the unique point fixed by the stabiliser of `X_δ` in
+    `AGL(1, p)`. Around a cycle these differences sum to 0. So `δ ↦ c_δ` extends to an additive
+    map on `⟨D − D⟩`, whose order is prime to `p`, so it is constant. **So a multiplier `v ≠ 1`
+    exists on a component only if all its slices share one centre `c`.** Conjugating by the
+    translation by `c` on the `p`-coordinate (an element of `T`) then centres every slice at 0.
+  - So `Q = ∏_Γ M_Γ`, one group `M_Γ ≤ Z_p^×` per connected component `Γ` of the graph on fibres
+    joined by non-trivial slices. `M_Γ` is the set of `v` that keep every slice about the common
+    centre, and it is trivial if the centres differ. The factors are independent, since the
+    slices between components are trivial, and all `M_Γ` are equal, since components are
+    translates of each other.
   - `φ` permutes the components. By Shapiro's lemma, `H^1(⟨φ⟩, Q)` is the sum over the orbits
     of components of `Hom(Z_s, M_Γ)`, where `s` is the order of the stabiliser of `Γ`.
   - This can be nonzero, so for `K` alone the class does not always vanish.
 - **What the tests say.** On 42 (11 cases) and 30 (3 cases), every `C'` that `H` does not
   conjugate to `T` is conjugated in `⟨T, C', K⟩`, with no reflections needed. So in these
-  examples the class vanishes inside `K`. Those chords have non-trivial slices only for
-  `δ ≡ 0 (mod 3)` (on 42), so `s ≤ 2` and `gcd(s, |M|) = 1`: `H^1 = 0`, as Shapiro predicts.
+  examples the class vanishes inside `K`, as the next items explain.
 - **Where a nonzero class can live.** We need non-trivial slices on a set `D` of residues mod
   `n/p` whose differences generate a subgroup of order `s` with `gcd(s, |M|) > 1`. On 42
   (`n/p = 6`, `p = 7`) take `D = {0, 2}` with slices in Z_7 that are unions of `{0}`,
   `{1,2,4}` and `{3,5,6}`. Then `s = 3` and `M = ⟨2⟩` of order 3, so `H^1 = Z_3`.
-- **Regularity kills the class (on paper, in the centred case).** Let `Γ` be a component, `r'`
+- **Regularity kills the class** (on paper; checked by the referee). Let `Γ` be a component, `r'`
   the number of components in its `φ`-orbit, and `s = (n/p)/r'`.
-  - `c'^{r'}` maps `Γ` to itself. On each fibre of `Γ` it acts with the same multiplier `λ`, the
-    product of the values of `u` on the components visited, and `λ` represents the class.
-  - Suppose the shifts of `k` are constant on each component. This holds when the non-trivial
-    slices are kept by the multipliers with no shift, for instance when they are all centred
-    at 0. Then each step of `c'^{r'}` has the same translation `τ`.
-  - So on a fibre, `c'^{n/p} = (c'^{r'})^s` is `b ↦ λ^s b + τ (1 + λ + ⋯ + λ^{s−1})`.
-  - Regularity needs this to be a non-trivial translation: `λ^s = 1` and a nonzero sum. If
-    `λ ≠ 1` with `λ^s = 1`, the sum is `(λ^s − 1)/(λ − 1) = 0`, so the map is the identity, a
-    contradiction. So `λ = 1` and the class vanishes.
-  - Example: on 42 with `u = (2, 1)` on the two components, `c'^6` fixes `(0, 0)` whatever the
-    shifts, because `1 + 2 + 4 ≡ 0 (mod 7)`. No regular `c'` carries the nonzero class.
-  - **The general (uncentred) case, on paper.**
-    - *Centres.* Take a non-trivial slice `X ⊂ Z_p`. The affine maps that keep it contain no
-      translation, so they form a cyclic group of multipliers that fixes a single point: the
-      centre `z_δ` of the slice.
-    - *Edges.* Let `f(y) = λ y + a` on one fibre and `g(z) = λ z + b` on a fibre joined to it by
-      `X_δ`. If they keep the relation, then `λ X_δ + (b − a) = X_δ`, so `b − a = (1 − λ) z_δ`.
-    - *A centre system.* Put `h = c'^{r'}`, which maps `Γ` to itself with multiplier `λ` on each
-      fibre. Sum the edge identity of `h` around a cycle of `Γ`. The left sides telescope to 0,
-      so `(1 − λ) Σ ± z_δ = 0`, and when `λ ≠ 1`, `Σ ± z_δ = 0`. So there are points `w_G`, one
-      per fibre of `Γ`, with `w_{G_2} − w_{G_1} = z_δ` on every edge. They are unique up to one
-      common constant, since `Γ` is connected.
-    - *`h` keeps the centre system.* By the edge identity, `h(w_{G_2}) − h(w_{G_1}) = λ z_δ +
-      (1 − λ) z_δ = z_δ`, so `h` maps the centre system to a centre system. Hence
-      `h(w_G) = w_{G + r'} + κ` with one `κ` for all of `Γ`.
-    - *Conclusion.* In the coordinates `y = x − w_G`, `h` acts as `y ↦ λ y + κ` on every fibre.
-      So `c'^{n/p} = h^s` is `y ↦ y + κ (1 + λ + ⋯ + λ^{s−1}) = y` whenever `λ ≠ 1` and
-      `λ^s = 1`. That contradicts regularity, so `λ = 1` on every component.
-    - *So the class vanishes* whenever every fibre group is affine, with no hypothesis on
-      centres. This uses that `λ_Γ` is the Shapiro image of the class, which the referee is
-      checking.
+  - `c'^{r'}` maps `Γ` to itself, with the same multiplier `λ` on each of its fibres: the
+    product of the values of `u` on the components visited. `λ` is the Shapiro image of the
+    class.
+  - If `λ ≠ 1`, the common-centre fact applies. In centred coordinates the shifts are one per
+    component, so each step of `c'^{r'}` has the same translation `κ`. (A direct proof of this
+    step, through a "centre system" carried by `c'^{r'}`, is in the history of this file.)
+  - So on a fibre, `c'^{n/p} = (c'^{r'})^s` is `y ↦ λ^s y + κ (1 + λ + ⋯ + λ^{s−1})`.
+  - Regularity needs this to be a non-trivial translation, so `λ^s = 1` and the sum is nonzero.
+    But if `λ ≠ 1` and `λ^s = 1`, the sum is `(λ^s − 1)/(λ − 1) = 0`, and the map is the
+    identity, a contradiction.
+  - **So when every fibre group is affine, every regular `c' = t k` has class 0.**
+  - Example: on 42 with `u = (2, 1)` on the two components, `c'^6` fixes a point of the fibre,
+    because `1 + 2 + 4 ≡ 0 (mod 7)`. The shifts are forced, not free.
 - **Test** (`scripts/bci_kernel_twist.js`). For each `k ∈ K` such that `c' = t∘k` is regular,
   read off the chord `A'` along `c'` and check that `A' = uA + b`.
   - 42, `p = 7`, 324 chords with `D = {0, 2}`, including slices centred at different points: no
