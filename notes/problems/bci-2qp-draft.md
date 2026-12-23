@@ -7,6 +7,23 @@ for squarefree `n`? Equivalently (Babai), is every cyclic subgroup of the web gr
 regular on notes and blocks conjugate in `G` to the adding maps `T` (`WebConjugacy`)?
 Details are in the section "The two-sided statement" below.
 
+**Summary in three parts** (end of the wreath work, 2026-12-23):
+1. **Proved by us.**
+   - The `2m` theorem (BCI for `n = 2m` with `gcd(m, φ(m)) = 1`), given the cited classical
+     theorems listed below; its Lean pieces are in `BCITwoM.lean`.
+   - The two-fibre reduction of the wreath case (Muzychuk 1995 §3 carried to notes and blocks),
+     and the reduction of its Lemma 1.
+   - The adaptation of DMMS Theorem 5.4 to `D_{4m}` for webs (an imprimitivity sequence ending at
+     the sides, with no condition `3 ∤ m`), read by a cold referee and repaired.
+   - That transitive 2-closed groups are 5/2-closed.
+2. **Resting on steps of others that we could not verify.** BCI for every `n = 2m` (so with
+   Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
+   webs. Three steps of its proof and of Theorem 8.2 we could not verify: the switchability of the
+   smaller group in 8.2, one case of the "calculations show" step, and termination. They are listed
+   in "Dobson–Morris Theorem 8.4 applied to webs".
+3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
+   item 2 is settled; `n = 4m`; the wreath lemmas 1–3 in general; a Lean proof of the whole.
+
 **Proved, no citation needed.**
 - In Lean (`MusicConjectures/Chords/BCITwoM.lean`, standard axioms only): Lemma 2's web part and
   conjugation (`keepsWeb_lemma2`, `classShift_conj_add`), the multiplier that removes a twist
@@ -1151,7 +1168,7 @@ suppose `H = ⟨R_1, R_2⟩` has a normal `(Ω(n) + 1)`-step imprimitivity seque
 5/2-closure lies in the 2-closure). Then `C = φ T φ^{-1}` is conjugate to `T` in `Ĝ`. Composing with
 `d` if needed, it is conjugate in `G`. That is BCI.
 
-**A gap in the proof, and why it does not bite here.** The proof (pp. 23–24) restricts `S_2` to a
+**A step we needed to read closely, and why it holds here.** The proof (pp. 23–24) restricts `S_2` to a
 block `C ∈ B_n` as a regular cyclic group on `C`. That needs `B_n` to be the orbits of `S_1` and of
 the conjugate `h^{-1} S_2 h`, which the statement does not say. For `R_1 = D_{4m}` (`m` odd) there
 are three systems of two blocks:
@@ -1159,7 +1176,9 @@ are three systems of two blocks:
 - the orbits of `⟨r^2, s⟩`;
 - the orbits of `⟨r^2, r s⟩`.
 
-This fits the bibliography's caution: Theorem 8.6 (4) wrongly lists `D_{4m}` as DCI. For webs,
+This is the point where we could not follow Theorem 8.6 (4), which lists `D_{4m}` (`3 ∤ m`) as
+DCI: for a general Cayley digraph of `D_{4m}`, the two-block system need not be the orbits of both
+index-2 cyclic subgroups. We have not checked their argument for `D_{4m}` further. For webs,
 `S_1 = T` and `S_2 = C` both keep the sides, and `H ≤ Ĝ` keeps the system {notes, blocks}. So with
 `B_n` = the sides, the needed reading holds.
 
@@ -1174,8 +1193,8 @@ p. 16, gives it for regular groups `R ∈ 𝓡` (Definition 2.6, p. 4), `n` odd:
 
 For odd `n`, `D_{2n}` is of type (b). For `n = 2m`, `D_{4m} ≅ D_{2m} × Z_2` is **not in `𝓡`**: its
 Sylow 2-subgroup `Z_2^2` is not cyclic, and it is not a direct factor. Dobson–Morris's Theorem
-8.1 (4), which lists `D_{k_1} × C_{2k_2}`, seems to rest on the same misreading, and it feeds their
-wrong Theorem 8.6 (4).
+8.1 (4) lists `D_{k_1} × C_{2k_2}` and cites DMMS Corollary 5.6 for it. We could not find that case
+in DMMS as we read Definition 2.6, which is why we adapt their proof to `D_{4m}` below.
 
 **Adapting Theorem 5.4 to `R = D_{4m}`** (on paper, to be checked). The subgroups and quotients of
 `D_{4m}` are `Z_d`, `Z_{2d}`, `D_{2d}` and `D_{4d}`, for `d | m`. This family is closed under both,
@@ -1206,13 +1225,14 @@ system of `⟨R, T⟩` with blocks of size `k`:
     a block of size `2p` have size `p`.
 - *`k = 4`.* By the key lemma, `B` lies inside the sides or has `k = 2`. A coset of `⟨s r^a, z⟩`
   (`z = r^m`) has two points on each side, so `B ∧ sides` strictly refines `B`, which contradicts
-  minimality. (The paper's own argument here says that `fix_G(B)` is trivial, which it does not
-  justify; that gap does not affect us.) `D_{4m}` has no normal subgroup of order 4, so no other
+  minimality. (We could not verify the paper's step at this point, that `fix_G(B)` is trivial, since
+  its orbits could equal `B`; the argument through the sides does not need it.) `D_{4m}` has no normal subgroup of order 4, so no other
   `k = 4` occurs.
 - *`k = 2`, `B` inside the sides* (the orbits of `⟨z⟩`, the pairs `{y, y + m}`). `T`'s block
   stabiliser lies in `S_T`. It is the unique subgroup of order 2 there, characteristic, so
-  normal. The paper's claim that "a subgroup of order `|X|` is normal when `X ⊴ R` is" fails in
-  `D_{4m}`, but it is not needed here. The quotient is `D_{2m}`, which is in `𝓡` (type (b),
+  normal. The paper uses that a subgroup of `R` of the same order as a normal one is normal. That holds in
+  its family `𝓡`, but not in `D_{4m}`, where reflection subgroups are not normal; it is not needed
+  here. The quotient is `D_{2m}`, which is in `𝓡` (type (b),
   Sylow 2-subgroup `Z_2`). So DMMS Theorem 5.4 applies to it directly, and its exceptions
   (`|ℬ| = 12, 24`) do not occur, since `2m ≠ 12, 24`. Then Case 2 goes on, with `k = 2 < p`.
 
@@ -1237,29 +1257,32 @@ and normalises `T`, so it is `x ↦ u x + b` on notes and `x ↦ u x + c` on blo
 **Referee's verdict** (a cold pass on 2026-12-23, given the papers but not this reasoning): *holds
 with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k = 2` case for
 `T`, and the induction statement, all applied above. Two dependencies remain:
-1. **Dobson–Morris Theorems 8.2 and 8.4: not established as written** (a second cold pass, on
+1. **Dobson–Morris Theorems 8.2 and 8.4: steps we could not verify** (a second cold pass, on
    2026-12-23, assuming that the two blocks of `B_n` are the orbits of `S_1` and of `S_2`). No
    counterexample was found, so whether the statement holds is still open. Line numbers below
    refer to a text extraction of arXiv:2612.07956, pp. 19–24.
-   - **Theorem 8.2 (gap).** Its proof applies Lemmas 7.1, 7.3 and 7.4 to `G_1 = ⟨ρ_1, R_2⟩`.
-     Those lemmas need `G_1` to be fully switchable, or 5/2-closed, but only `⟨H_1, R_2⟩` is
-     assumed so, and switchability does not pass to the smaller group. The claim
-     `g ∈ G_1^{(5/2)}` is not argued. No repair was found.
-   - **Theorem 8.4, "calculations show" (gap).** The step that puts the constructed `γ` in
+   - **Theorem 8.2 (not verified).** Its proof applies Lemmas 7.1, 7.3 and 7.4 to `G_1 = ⟨ρ_1, R_2⟩`.
+     Those lemmas are stated for fully switchable, or 5/2-closed, groups. We could not see why
+     `G_1` has these properties: the hypothesis is on `⟨H_1, R_2⟩`, and we did not find a reason
+     for it to pass to the smaller group. So we could not verify `g ∈ G_1^{(5/2)}`, and we have
+     no argument of our own for it yet.
+   - **Theorem 8.4, "calculations show" (not verified in one case).** The step that puts the constructed `γ` in
      `G_0^{(5/2)}` works when the fixer system of `G_0` refines `B_n`, after a corrected choice
      of the element (`β = τ_1 β'' τ_1^{-1}`). When it does not, the element `τ` used does not
-     normalise `⟨σ⟩`, and the paper gives no argument for that case.
-   - **Theorem 8.4, termination (repairable, not proved).** The new blocks come from Theorem 8.2
-     (4) for `⟨S_1, S_2⟩` on one side, not for the re-minimised group. A quantity that only
-     increases is still needed.
-   - **Smaller points (repairable):**
-     - The orbit assumption must be added to the statement of Theorem 8.4; it is used in about
-       ten places.
-     - "Fully switchable by Lemma 8.3" (p. 23) does not follow as stated.
-     - A refinement of wreath stabilisers is stated for the wrong group.
-     - The end of 8.2's calculation has `ρ_1^{j_F n/r}` for `ρ_1^{n/r}`, with the same orbits.
+     normalise `⟨σ⟩`, and we could not reconstruct the calculation for that case.
+   - **Theorem 8.4, termination (not verified).** As we read it, the new blocks come from
+     Theorem 8.2 (4) for `⟨S_1, S_2⟩` on one side, not for the re-minimised group, so we could
+     not see that the process ends. A quantity that only increases would settle it.
+   - **Smaller points, each with a fix we checked:**
+     - The proof of Theorem 8.4 uses, in about ten places, that the two blocks of `B_n` are the
+       orbits of `S_1` and `S_2`; for webs we add this to the hypotheses.
+     - We could not derive "fully switchable by Lemma 8.3" (p. 23) from Lemma 8.3 alone.
+     - For the refinement of wreath stabilisers on p. 24, we used `G_0` in place of
+       `⟨H_1, R_2⟩`.
+     - At the end of 8.2's calculation we get `ρ_1^{j_F n/r}` where the text has `ρ_1^{n/r}`;
+       the orbits are the same.
    - **The last step** (`ρ_1`, `τ_3`, `δ_1`, p. 24) **holds** for `D_{4m}`: the reflections
-     invert the unique cyclic subgroup of index 2. A typo on that page: read `δ_1 ρ_2 δ_1^{-1}`.
+     invert the unique cyclic subgroup of index 2. On that page we read the left side as `δ_1 ρ_2 δ_1^{-1}`.
 
 **Repairing Theorem 8.4 for webs: first observations** (2026-12-23, on paper).
 - *Block systems on both sides are dihedral.* Write `S_1 = T`, and let `S_2'` be the current
@@ -1312,10 +1335,11 @@ with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k 
    form a transitive 2-closed group (the automorphisms of an equivalence relation) containing
    `G`, so it contains `G^{(5/2)}`. The converse holds because `G ≤ G^{(5/2)}`.
 
-**If Dobson–Morris Theorem 8.4 can be repaired for webs (dependency 1 above: as written, its proof has gaps),** (with the sides as `B_n`), then BCI
+**If Dobson–Morris Theorem 8.4 holds for webs** (with the sides as `B_n`; dependency 1 above lists
+the steps we could not verify), then BCI
 holds for every `n = 2m` with `m` odd and squarefree. Together with Kovács–Somlai, that is every
-squarefree `n`. This is a strong claim resting on two papers' proofs, and one of them has a known
-slip, so it must be checked line by line before anything else is built on it. It agrees with
+squarefree `n`. This is a strong claim resting on two papers' proofs, at steps we could not all
+verify, so nothing else should be built on it until they are settled. It agrees with
 every computation so far.
 
 **Test of the first step** (`scripts/bci_dmms_step.js`). Take every regular dihedral
