@@ -708,6 +708,41 @@ What this leaves:
    2 is 2-closed on the notes, or reduces; and the Sylow-fibre step when `d^2` divides `|G|` or
    `d < n/d`.
 
+   *More data, and the radical case.* The same classification on 30 (1000 chords), 66 (400):
+   - 66: 5 chords not 2-closed, all with a rank-2 coordinate `ZMod 11`, built on the Paley biplane
+     (fibres translates of the quadratic residues `{1,3,4,5,9}` or of their complement;
+     `|G| = 1320` in four, 7920 in one). `11 > 6` and `11^2 ∤ |G|`, and `scripts/bci_fibre_quotient.js`
+     closes all 5 (`X̄` of order 12, faithful on the note cosets): proved, given Muzychuk.
+   - 30: 5 not 2-closed; 4 with a rank-2 coordinate (`ZMod 5`, or `ZMod 3` and `ZMod 5`), and **one
+     with none**: `[0,1,10,17,19,20,23]` (`|G| = 2160`, 2-closure about `1.45 · 10^10`), whose
+     Schur ring is a generalized wreath product with `L` of order 3 (halves `A_0 = {0,5,10}`, the
+     subgroup of order 3 of `ZMod 15`, and `A_1 = {1,2,4,8}`). So "not 2-closed ⇒ a rank-2
+     coordinate" is false; the radical case is real. (30 itself is covered by the `2 m` theorem, and
+     the chord passes the conjugacy checker.)
+
+   For the radical case the natural induction passes to the cosets of `L`: if they are blocks of `G`
+   on the notes and on the blocks, `G` acts on the quotient web on `n / |L|` notes, coloured by
+   `|A ∩ (z - y + L)|`, and a coloured form of the statement on `n / |L|` would conjugate the image of
+   `C` to that of `T`; then `C` lies in `K T`, `K` the kernel on the cosets, and one needs the
+   conjugacy inside `K T` (Muzychuk's Proposition 3.2, p. 124, shows `K T` is 2-closed when `G` is;
+   here `G` is not, so this kernel step has to use the web). Tested
+   (`scripts/bci_web_quotient.js`, 300 chords of the 42 sample, groups of at most `10^5`
+   elements), it **breaks in two places before the kernel step**:
+   1. The cosets of `L` need not be blocks on the block side: in 30 of the 50 wreath conditions
+      found, they are blocks on the notes (as `L` is a subgroup of the Schur ring) but not on the
+      blocks. Then one must pass to the Schur ring of `G` on the blocks and find an `L` that works
+      on both sides, or use the blocks' own radical.
+   2. Where they are blocks on both sides, the image `Ḡ` was the full group of the coloured quotient
+      web in 19 of 20 cases, but not in one: `[0,3,6,8,9,12,14,15,18,20,21,23,24,27,30,32,33,36,38,39]`,
+      `L` of order 2, `|Ḡ| = 1029` against `3.8 · 10^11` for the full group. There the induction
+      hypothesis gives a conjugating element in the wrong group.
+   And the statement has to be carried in coloured form (multiplicities on the quotient), which is
+   what Muzychuk's 2-closed setting gives for free.
+
+   So (a) stands as: proved when the radical is trivial (2-closed, or a rank-2 coordinate handed to
+   the Sylow-fibre step, under its two hypotheses); open when the radical is not trivial, at the two
+   points above and at the kernel step.
+
    Safety net: the chords of the samples whose group is above the cap, checked by sampling
    (`scripts/bci_web_conjugacy.js`, 40000 draws each from a stabilizer chain): 42, 111 chords, 0
    failures; 78, 31 chords, 0 failures. For 78 = 6·13 the sample found no non-2-closed chord, but the analogue there is
