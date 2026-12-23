@@ -1524,7 +1524,7 @@ refereed).
   - `K = ∏_Γ N_Γ`: a map acting independently on each component keeps the web, because the
     slices between components are trivial.
   - Each `N_Γ` embeds in `Sym(p)`, so `p` divides `|N_Γ|` exactly once.
-- *Sylow.* `c'` acts on the fibres as `t`, so `c'_p = c'^{n/p·(…)}` fixes every fibre and lies
+- *Sylow.* `c'` acts on the fibres as `t`, so `c'_p`, a power of `c'^{n/p}`, fixes every fibre and lies
   in `K`. Its restriction to `Γ` has order `p`, so it generates a Sylow `p`-subgroup of `N_Γ`, as
   does `t_p|_Γ`. Conjugate them component by component, by some `κ = ∏ κ_Γ ∈ K`. Now
   `c'_p|_Γ ∈ ⟨t_p|_Γ⟩` for every `Γ`.
