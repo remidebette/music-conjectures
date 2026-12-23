@@ -29,7 +29,7 @@ for (const A of lines) {
     const cl = autGroup(orb, W, [...Array(W).keys()].map((u) => (u < N ? 0 : 1))).order;
     add(cl === BigInt(Q.length) ? 'L/K 2-closed' : 'L/K NOT 2-closed'); if (cl !== BigInt(Q.length)) console.log('NOT2CLOSED', JSON.stringify(A), Q.length, String(cl));
   }
-  if (process.env.HCHECK) { // (H) for L/K at the next prime q, with the orbitals of L/K itself; and is its kernel on q-blocks a product over components?
+  if (process.env.HCHECK) { // (H) for L/K at the next prime q, with the orbitals of L/K itself: are its note–block orbitals (from note fibre 0) invariant under +N/q on the block coordinate?
     const orb = new Array(W * W).fill(-1); let c = 0;
     for (let i = 0; i < W; i++) for (let j = 0; j < W; j++) if (orb[i * W + j] < 0) { for (const g of Q) orb[g[i] * W + g[j]] = c; c++; }
     let q = 0; for (let r = 3; r <= N; r += 2) if (N % r === 0 && [...Array(r).keys()].slice(2).every((s) => r % s)) q = r;
