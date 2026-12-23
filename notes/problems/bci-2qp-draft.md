@@ -299,7 +299,7 @@ chord of either kind whose group is affine:
 circulants (J. Combin. Theory Ser. A 72 (1995), Section 3): kind T is his primitive base, where
 Burnside–Schur leaves a 2-transitive group of the `ZMod d` coordinate (Lemma 3.1), and kind W is
 his imprimitive step, where the kernel on a block system is large. What BCI needs is the
-two-sided form of his Theorem 3.2 (p. 124): *in a group of bijections of notes and of blocks
+two-sided form of his Theorem 3.2 (p. 123): *in a group of bijections of notes and of blocks
 that is the group of a web (so 2-closed on notes and blocks together) and contains the adding
 maps, every subgroup that adds like `ZMod n` on both sides (cyclic of order `n`, regular on the
 notes and on the blocks) is conjugate to the adding maps.* For squarefree `n` this would give
@@ -318,7 +318,7 @@ becomes:
    inside the group of `B` can be moved back by `G(B)`; that is the open four-map → one-map
    question again, now in its general form.
 
-This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, Theorem 3.2, p. 124)
+This is where Muzychuk's proof (J. Combin. Theory Ser. A 72 (1995), Section 3, Theorem 3.2, p. 123)
 uses 2-closure throughout; his induction is on the order of a 2-closed group, and his composite
 step (Theorem 3.6, pp. 131–134) shows the Schur ring is a tensor product.
 
@@ -590,6 +590,49 @@ What this leaves:
    step, the sum `1 + ⋯ + λ^(r-1)`, the uniqueness of `z'`, the induction on periods, and the place
    where 18 fails.
    Not covered: 42, 78 (3 divides `p - 1`) and `4 m`.
+
+   **42 and 78: the web in place of Pálfy, through 2-closure.** Both uses of
+   `gcd(m, φ(m)) = 1` fail for `m = 21, 39`. A route that needs no such condition, and no parity
+   argument: for `A` without a period, `G` is faithful on the notes, so if `G` *restricted to the
+   notes is 2-closed* (equal to the automorphism group of its orbitals on pairs of notes),
+   Muzychuk's Theorem 3.2 (J. Combin. Theory Ser. A 72 (1995), p. 123: for squarefree `n`, in a
+   2-closed group on `ZMod n` any two regular cyclic subgroups are conjugate) conjugates the
+   restriction of `C` to that of `T` inside `G` on the notes; lifting the conjugating element
+   (faithfulness), `C` and `T` are conjugate in `G`. This holds for every squarefree `n`, not only
+   `2 m`. So the two-sided statement is open only for chords whose web group is **not 2-closed on
+   the notes**, and that is where the web itself has to replace Pálfy.
+
+   Tested (`scripts/bci_web_twoclosure.js`: orbitals of `G` on pairs of notes, then the order of
+   their automorphism group; chords without a period whose web is connected, groups of at most
+   10^8 elements; mixed samplers):
+
+   | `n` | chords | 2-closed on the notes | not 2-closed | skipped (periodic / disconnected / large group) |
+   |---|---|---|---|---|
+   | 30 | 60 | 47 | 0 connected (2 disconnected) | 10 / – / 1 |
+   | 42 | 1500 | 1013 | 15 | 137 / 224 / 111 |
+   | 78 | 200 | 135 | 0 | 19 / – / 46 |
+
+   (A disconnected web, `A` in a coset of a proper subgroup, reduces to that subgroup's note
+   clock; the 30 and first 42 runs counted those among the non-2-closed.) Of the 15 on 42, 14 are
+   **built on the Fano chord of `ZMod 7`**: writing `ZMod 42 = ZMod 6 × ZMod 7`, each nonempty
+   fibre over `ZMod 6` is a line of the Fano plane (a translate of `{0,1,3}` or of `-{0,1,3}`) or
+   the complement of one, for example `[0,10,17,22,24,28,29,35,36]` (`|G| = 2016`, 2-closure
+   60480) and `[0,1,4,7,9,16,24,31,33,36,39,40]` (`|G| = 504`, fibres `{0,1,3}` and
+   `{2,4,5} = 5 - {0,1,3}`, a twisted tensor). The group of the Fano web on the `ZMod 7`
+   coordinate is `PSL(3, 2)`, 2-transitive on 7 points, whose 2-closure is `S_7`: that is what
+   breaks 2-closure. The fifteenth, `[0,3,7,8,10,17,22,24,28,31,35,36,38]` (`|G| = 1959552`, 2-closure
+   250822656), has `ZMod 7` fibres `{0,1,3}`, `{0,3}`, `{1,3}`, `{3}` (subsets of one line) and
+   `ZMod 3` fibres empty, full or the complement of a point. All 15 pass the conjugacy checker (the
+   42 runs above).
+
+   **Where 42 stands.** Closed for every tested chord whose web group is 2-closed on the notes; open
+   for chords built on the Fano plane (kind T and its twisted form, plan item 1 above: a finite
+   check on `ZMod 7` plus a coloured statement on `ZMod 6`) and for the one exception, which needs
+   to be understood. For 78 = 6·13 the sample found no non-2-closed chord, but the analogue there is
+   the 13-point plane (`{0,1,3,9}` in `ZMod 13`) on the `ZMod 13` coordinate, which the samplers
+   rarely draw. Twelve chords built on it (each fibre over `ZMod 6` empty, a translate of
+   `{0,1,3,9}` or of its negative, or a complement) are all 2-closed on the notes (one is
+   disconnected), so on this evidence 78 has no chord left open.
 
 2. Lemma 1's hypothesis, BCI for pairs of chords on odd squarefree `m`: from the coloured form of
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).

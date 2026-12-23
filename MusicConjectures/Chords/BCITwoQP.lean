@@ -289,7 +289,7 @@ end TensorZMod
 of `n`-cycles keeping the web of `A` (a copy of `ZMod n` acting regularly on notes and on blocks
 inside the group of the web) is conjugate, by a symmetry of the web, to adding a unit `k` on both
 sides. This is the two-sided form of Muzychuk's Theorem 3.2 (J. Combin. Theory Ser. A 72 (1995),
-p. 124), whose one-sided form is about 2-closed groups on one copy of `ZMod n`. -/
+p. 123), whose one-sided form is about 2-closed groups on one copy of `ZMod n`. -/
 def WebConjugacy (n : ℕ) [NeZero n] : Prop :=
   ∀ (A : Finset (ZMod n)) (σ τ : Equiv.Perm (ZMod n)),
     KeepsWeb (A : Set (ZMod n)) σ τ → σ.IsCycle → σ.supportFinset = univ → τ.IsCycle →
