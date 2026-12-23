@@ -1694,7 +1694,23 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     on 30 with `p = 5`, and 80 + 324 on 42 with `p = 7`. With `p = 3` on 30 it fails in 3 of 53
     chords (for instance `[0,1,2,6,7,14,19,25]`, with `|L/K| = 40` against 240 for its
     2-closure), though (ii) still holds there. So the lemma, if true, uses that `p` is the
-    largest prime. We have no proof of it yet. **This is now the one open step.**
+    largest prime. We have no proof of it yet.
+  - *The lemma is false as stated, even for `p` the largest prime.* On 70 with `p = 7`, take the
+    chord `[0,1,2,15,29,44,56,57]`. Its slices are single points on the eight `δ (mod 10)` with
+    `δ ≢ 3 (mod 5)`, copied from the failing chord on 30 with `p = 3`.
+    - `|L| = 280` and `L/K = AGL(1, 10)`, of order 40.
+    - `AGL(1, 10) = Z_2 × AGL(1, 5)` acts on `Z_2 × Z_5`, and `AGL(1, 5)` is 2-transitive. So
+      the 2-closure of `L/K` contains `Z_2 × S_5`, of order 240.
+    - The orbitals see pairs of fibres. Whether a fibre permutation lifts depends on the
+      *monodromy* of the single-point matchings around cycles of fibres, which pairs do not
+      see.
+    - (ii) still holds there: every regular cyclic subgroup of `L/K` is conjugate to `T̄`.
+  - *The minimal group.* Replace `Aut(web)` by `M = ⟨R_1, R_2^g⟩^(2)`, where `g` is the DMMS
+    conjugator. `M` is the group of a coloured web (its orbital colouring) and keeps `B_p`. What
+    the induction then needs is weaker: **every element of `⟨R̄_1, R̄_2⟩^(2)` lifts to `M`**, so
+    that the conjugacy found on the fibres takes place in `M_0/K` (`M_0` the side-keeping part).
+    - On the two chords above (with `p = 3` on 30 and `p = 7` on 70), `M_0/K` is 2-closed.
+    - Test: `scripts/bci_lift_minimal.js`. Wider runs are below.
 - ~~condition (i)~~: removed by the Sylow reduction above (refereed, with repairs).
 - ~~periodic chords~~: they reduce to aperiodic chords on a divisor (section "Periodic chords").
 
