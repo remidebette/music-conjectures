@@ -2433,9 +2433,54 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                  Ryabov on decomposable Schur rings (exact statement and page not checked).
                  It is stated for the CI property of Cayley graphs, so it would need a Haar
                  analogue.
+            - **Items 3 and 6 for 210** (`q = 3, r = 5, p = 7`; on paper, not yet refereed).
+              For `q = 3` only `m = −1` matters, so `o = 2`. `M = N_1 ∪ 𝔅_{η''}` is the
+              moved set (`η''` the CN half with row `Y`, `η'` the NC half), and every edge
+              between `M` and the rest is a `Y`-edge.
+              - *(a) `Y = S_0 × Z_7`.*
+                - `μ S_0 + c = S_0`, so `μ` of order 4 forces `S_0` to be a point or its
+                  complement.
+                - If some NC row is in `N`, there is one `r`-component, so `μ = 1`. Then
+                  `θ = 0`, and `Ψ = Δ` on `M` (with `Δ = c'τ^{-1}`), followed by one
+                  `s`-translation, works.
+                - If no NC row is in `N`, there are two components with multipliers
+                  `(μ, μ^{-1})`, which no element of `⟨c', τ⟩` removes. Instead:
+                  - `c'^6` shifts `s` by `j_0` and `μ j_0` on the two components, with
+                    `x`-multiplier 1. So a NC row is shifted by `(μ − 1) j_0 ≠ 0` when
+                    `μ ≠ 1`.
+                  - The `x`-shift is then affine in the `s`-difference, hence constant
+                    (`Hom(Z_5, Z_7) = 0`). `5e = 0` gives `e = 0`, so the NC rows are
+                    constant in `s`.
+                  - Then `Ψ` (the `y`- and `x`-parts of `Δ` on `M`, `s` unchanged) is an
+                    automorphism.
+                  - If `μ = 1`, `Δ^2` gives either `θ = 0` or rows constant in `s`. Its
+                    `x`-multiplier has order dividing 6, prime to 5, so no spiral closes.
+                - Uses: `r` prime to `2q`, and `r ∤ p − 1`. A kind function invariant under
+                  `s ↦ −s` never needs to be excluded.
+              - *(b) Gap A: the non-trivial slices only on the layer `s = 0`.*
+                - If `Y ∩ V` is trivial, `Y = S_0 × Z_7` and (a) applies. In the two-component
+                  case `A` would have an `x`-period.
+                - If `Y ∩ V` is non-trivial and some NC row meets `V` non-trivially, then
+                  there is one `r`-component, `μ = 1`, and `c'` permutes the five layers
+                  cyclically.
+                  - Lemma 1' at `p` gives multiplier 1 for `c'^5` on a layer. So
+                    `Δ_5 = c'^5 τ^{-5}` fixes `s` and every class, with `y`-multiplier `−1`
+                    and `x`-multiplier 1.
+                  - The `Y ∩ V`-edges make the `x`-shifts constant on each side, and `Δ_5^2`
+                    forces them equal.
+                  - `Ψ` = the `d`-part of `Δ_5` on `M`, identity elsewhere: an automorphism
+                    with `y`-multiplier `−1` on `M`, which kills the class.
+                  - No multiplier group `M` is needed.
+                - If every NC row meets `V` trivially, the `d`-part of `Δ_5` or of `Δ` is
+                  enough.
+              - *So for 210 obstacle 2 is closed on paper* (and, by the same arguments,
+                whenever `r ∤ p − 1`).
+              - Still to check: a second referee, especially of "the `x`-shift depends only
+                on the `s`-difference, hence constant". Also that `Ψ` normalises `P*`
+                (sketched, in the form accepted at `2qp`).
             - **Still open:** three odd primes, which needs:
-              - in obstacle 2: `μ^o = 1` in the `S_0 × Z_p` sub-case, Gap A with a general
-                multiplier group, and the spiral case `r | p − 1` (first possible at 330);
+              - in obstacle 2: a referee of the two items above, and the spiral case
+                `r | p − 1` (first possible at 330);
               - obstacle 3, the middle-level multipliers.
               Also open: `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
