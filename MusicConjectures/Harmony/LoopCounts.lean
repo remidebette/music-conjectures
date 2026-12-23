@@ -58,7 +58,7 @@ https://ronny.cswp.cs.technion.ac.il/wp-content/uploads/sites/54/2016/05/chapter
 (the paths of length `l` from `u` to `v` number `(A^l) u v`, the cycles with a marked start
 `trace (A^l)`), Theorem 3.3, p. 72 (Perron–Frobenius), Theorem 3.4, p. 72 (the capacity of an
 irreducible constrained system is the log of the Perron eigenvalue). Their capacity takes the log
-to base 2; the entropy here takes the natural log. In music, D. Wixey and R. Sturman, "A
+to base 2; the entropy here takes the natural log. In music, S. Wixey and R. Sturman, "A
 graph-theoretic approach to efficient voice-leading", arXiv:1602.04137 (v1), p. 7, count the
 progressions of length `k` between two triads by `(A^k) i j`.
 

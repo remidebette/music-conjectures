@@ -63,7 +63,7 @@ name was used before for another graph, with French sixths). S. Cannas and M. An
 a whole step: `graph` is its subgraph of the 96 half-step edges, and their other 36 edges are 24
 between minor and major sevenths and 12 between dominant and half-diminished sevenths
 (`graphWide`). The moves by kind: S. Cannas, S. Antonini, L. Pernazza, MCM 2017, 13–25,
-pp. 18–21. A drill in one direction for triads: J. Wixey, R. Sturman, arXiv:1602.04137,
+pp. 18–21. A drill in one direction for triads: S. Wixey, R. Sturman, arXiv:1602.04137,
 Definition 11, p. 9, and p. 10. A positive eigenvector gives the Perron eigenvalue: A. E.
 Brouwer, W. H. Haemers, *Spectra of Graphs* (author draft, 2011), Theorem 2.2.1 (iv), p. 22;
 equitable partitions, §2.3 and Lemma 2.3.1, p. 24.
