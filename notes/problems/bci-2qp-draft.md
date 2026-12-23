@@ -1754,6 +1754,50 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
        - Without (H), the conclusion fails even for groups: in the referee's example,
          `⟨c'⟩ = {(+k, +7k)}` is conjugate to `T` by `z ↦ 13 z` on blocks only, and that map
          is not in the group.
+    - **A route with no lifting step** (2026-12-23, on paper; to be refereed). The fibre lemma
+      need not be applied to a 2-closed group. Run it inside the image group itself.
+      - *Decomposable groups.* Call a group `G` on notes ⊔ blocks *decomposable* for a block
+        system `𝓑` (inside the sides, made of `T`-orbits) if the kernel `K_𝓑` of `G` on `𝓑` is
+        the direct product of its restrictions to the components. Here the components are
+        those of the graph on blocks joined by a non-trivial orbital slice of `G`.
+        - `Aut(web)`, and any 2-closed group, is decomposable for every such `𝓑`: between
+          components the slices are empty or full, so a map acting on one component alone
+          keeps every orbital.
+      - *Decomposability passes to quotients.* Let `G` be decomposable for `B_p` and `B_{pq}`,
+        `L` the stabiliser of `B_p`, and `K` its kernel. The kernel of `L/K` on the `q`-blocks
+        of fibres is `(K_{pq} ∩ L) K / K`.
+        - Restricting an element of `K_{pq} ∩ L` to one component (identity elsewhere) gives
+          an element of `G`, by decomposability, and it still keeps `B_p`.
+        - So `K_{pq} ∩ L`, and its image, are products over the components.
+        - The same holds at every level of the DMMS chain.
+      - *What the fibre lemma uses of `K`.*
+        - Its elements keep the orbital slices of `G`. This is true for any group, since `G`
+          keeps its own orbitals, and every orbital is `T`-invariant.
+        - Faithfulness on one fibre per component: through a non-trivial orbital slice, as
+          before.
+        - `K` is a product over components, so `P' ≤ G` (the restrictions of `t_q`) and
+          `Q = K'/P'` is an induced module. That gives Shapiro's lemma and the `λ` argument.
+        - The class is then zero in `H^1(⟨φ⟩, Q_G)`, and its coboundary is realised in `G`.
+        - Schur–Zassenhaus happens inside `⟨t⟩ P' ≤ G`.
+        - So the conjugator lies in `⟨t⟩ K ≤ G`, and **no lift is needed.** On the 70 chord,
+          the conjugators are taken in `AGL(1, 10)` itself, not in its 2-closure.
+      - *The scheme* (induction on the number of primes). The statement: for a group `Ĝ`
+        whose side-keeping part `G` is decomposable at every level, and which contains
+        `R_1, R_2` regular dihedral with common sides, `C'` is conjugate to `T` in `G`.
+        - Proof step. The DMMS first step gives `g` with `B_p` a block system of
+          `⟨R_1, R_2^g⟩`.
+        - The images of `R_1, R_2^g` in `L̂/K̂` are regular dihedral on the fibres, and
+          `L̂/K̂` is decomposable again. So by induction `C̄'^g ~ T̄` in `L/K`.
+        - Any element of `L/K` lifts to `L` by definition, so `C'` is conjugate in `L` to a
+          group acting on the fibres as `T`.
+        - The fibre lemma in `L` finishes. `L` is decomposable, its kernel is `K`, and (H)
+          passes from `G` to `L`, since finer orbitals keep a non-trivial slice.
+        - The conjugator lies in `G` at every step. The earlier lifting problem came only from
+          looking for it in a 2-closure.
+      - *What remains.* (H) for the orbitals of each image group, at each level: some
+        note–block orbital slice must be non-trivial for the prime of that level. Without
+        it the components lie inside one side and `C_P(t_{q'}) = Z_q × Z_q`. This is not
+        proved. The tests follow.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
       2-closures. His Proposition 4.1 (p. 597) says that the action of a `≼`-minimal group on
       an invariant block system is again `≼`-minimal. That would give the passage to quotients

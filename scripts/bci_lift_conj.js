@@ -29,6 +29,12 @@ for (const A of lines) {
     const cl = autGroup(orb, W, [...Array(W).keys()].map((u) => (u < N ? 0 : 1))).order;
     add(cl === BigInt(Q.length) ? 'L/K 2-closed' : 'L/K NOT 2-closed'); if (cl !== BigInt(Q.length)) console.log('NOT2CLOSED', JSON.stringify(A), Q.length, String(cl));
   }
+  if (process.env.HCHECK) { // (H) for L/K at the next prime q, with the orbitals of L/K itself; and is its kernel on q-blocks a product over components?
+    const orb = new Array(W * W).fill(-1); let c = 0;
+    for (let i = 0; i < W; i++) for (let j = 0; j < W; j++) if (orb[i * W + j] < 0) { for (const g of Q) orb[g[i] * W + g[j]] = c; c++; }
+    let q = 0; for (let r = 3; r <= N; r += 2) if (N % r === 0 && [...Array(r).keys()].slice(2).every((s) => r % s)) q = r;
+    if (q) { const sh = N / q; let inv3 = true; for (let j = 0; j < N; j++) if (orb[N + j] !== orb[N + ((j + sh) % N)]) inv3 = false; add(inv3 ? '(H) FAILS for L/K at q=' + q : '(H) holds for L/K at q=' + q); if (inv3) console.log('HFAIL', JSON.stringify(A)); }
+  }
   const tq = [...Array(W).keys()].map((F) => (F < N ? (F + 1) % N : N + ((F - N + 1) % N)));
   const tK = cycKey(tq, N); const conjKeys = new Set(Q.map((g) => cycKey(comp(comp(g, tq), inv(g)), N)));
   const seen = new Set(); let bad = [];
