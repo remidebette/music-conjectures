@@ -46,8 +46,8 @@ Details are in the section "The two-sided statement" below.
        gave no failure. So **BCI holds for chords on every `n = 2qp`**, given the cited
        theorems.
      - Three odd primes: for 210 a clean proof text is in `bci-210-proof.md`. A cold
-       end-to-end referee found it proved modulo six repairable gaps, given the citations; the
-       gaps are listed in that file. Before that, a proof existed only in pieces on paper. Each piece (equal
+       end-to-end referee found it proved modulo six repairable gaps, given the citations. The
+       repairs are written into that file and await a referee. Before that, a proof existed only in pieces on paper. Each piece (equal
        translations handed up, the bottom class step, the middle class step) was read by an
        adversarial referee and holds with repairs. The new steps are not yet tested by
        computer. In general, the spiral case `r | p − 1` (first at 330) and the case

@@ -1,8 +1,7 @@
 # Every chord on 210 notes is BCI
 
-On paper; each piece refereed; not yet tested by computer. A cold end-to-end referee found it
-**proved modulo six repairable gaps, given the citations** (section "End-to-end referee" at the
-end). Those gaps are not yet written into the text.
+On paper; each piece refereed; end-to-end referee's gaps repaired, repairs not yet refereed; not
+yet tested by computer.
 
 This note gathers into one argument the pieces for `n = 210` worked out in `bci-2qp-draft.md`.
 Nothing here is new beyond that file; it states each step once, in its corrected form.
@@ -29,8 +28,8 @@ is the set `z − A`). The two copies are the *sides*.
 `C' = φ^{-1} T φ ≤ G` is cyclic and regular on both sides. Suppose `γ ∈ G` has `γ C' γ^{-1} = T`.
 Then `φ γ^{-1}` keeps the sides and normalises `T`, so it is `y ↦ u y + b` on notes and
 `z ↦ u z + c` on blocks, with one `u` since `T` acts by the same generator on both sides. Hence
-`B = uA + (c − b)`. If a conjugator `γ ∈ Ĝ` swaps the sides, `γ d` keeps them and still
-conjugates `C'` to `T`. So (cited result 5):
+`B = uA + (c − b)`. If a conjugator `γ ∈ Ĝ` swaps the sides, `dγ` keeps them and still
+conjugates `C'` to `T`, as `d` normalises `T`. So (cited result 5):
 
 > `n` is BCI as soon as, for every chord `A`, every cyclic `C' ≤ G` regular on both sides is
 > conjugate to `T` in `Ĝ`.
@@ -82,7 +81,21 @@ Chinese remainders, on both sides,
    is BCI (the web is a Cayley graph of `D_{2n}` on reflections).
 7. **The normaliser of a `p`-cycle** in `Sym(p)` is `AGL(1, p)`; Sylow's theorems.
 8. **The `2m` theorem** of `bci-2qp-draft.md` ("The two-sided statement"): BCI for `n = 2m`,
-   `m` odd squarefree, `gcd(m, φ(m)) = 1`, given the results cited there.
+   `m` odd squarefree, `gcd(m, φ(m)) = 1`, given the results cited there, among them 9 and 10.
+9. **Pálfy.** P. P. Pálfy, "Isomorphism problem for relational structures with a cyclic
+   automorphism", European J. Combin. 8 (1987), 35–43, main theorem: when
+   `gcd(m, φ(m)) = 1`, any two regular cyclic subgroups of a permutation group of degree `m`
+   are conjugate in it (with Babai's lemma). Used through the `2m` theorem.
+10. **Muzychuk–Ponomarenko.** M. Muzychuk, I. Ponomarenko, "Testing isomorphism of circulant
+    objects in polynomial time", J. Combin. Theory Ser. A 169 (2020), 105128
+    (arXiv:1812.06246), Theorem 2.1 (p. 4), which collects Muzychuk 1999 Theorems 1.8 and 4.9.
+    Used through the `2m` theorem.
+11. **The `6p` result** of `bci-2qp-draft.md` ("The class step for `q = 3`, every `p ≥ 5`",
+    with the chain of block systems before it): BCI for `n = 6p`, given the results cited there.
+    Used for the divisor 42.
+12. **Restriction–corestriction.** For a subgroup of index `k` of a finite group acting on an
+    abelian group `Q`, corestriction after restriction is multiplication by `k` on `H^1`; so
+    restriction is injective on `H^1` when `k` is prime to `|Q|`.
 
 ## 3. Reduction to aperiodic chords
 
@@ -99,9 +112,10 @@ Let `E = {e : A + e = A}`, of order `e_0 > 1`, and `π : Z_n → Z_{n/e_0}`. The
   and `b̄` to `b`. As `u'E = E`, `u'A + b = π^{-1}(uĀ + b̄) = B`.
 
 The divisors: odd ones by Kovács–Somlai (6); `2, 6, 10, 14, 30, 70` by the `2m` theorem (8)
-(`gcd(m, φ(m)) = 1` for `m = 1, 3, 5, 7, 15, 35`); `42 = 2 · 3 · 7` by sections 4, 5 and 8
-below with the middle prime removed (no `s`-coordinate, rows are slices in `Z_7`, and the pair
-of translations from level `q` goes straight to the twist lemma). It remains to treat an
+(`gcd(m, φ(m)) = 1` for `m = 1, 3, 5, 7, 15, 35`); `42 = 2 · 3 · 7` by the `6p` result (11),
+which is sections 4, 5 and 8 below with the middle prime removed (no `s`-coordinate, rows are
+slices in `Z_7`, and the pair of translations from level `q` goes straight to the twist
+lemma). It remains to treat an
 **aperiodic** chord `A` on 210.
 
 ## 4. The chain of block systems
@@ -121,8 +135,8 @@ subgroup with two orbits, which is what Proposition 3.5 needs. Induct on `m`.
 - *Block size `k` with an odd prime factor.* The block lies inside a side, its stabiliser is
   `Z_k`, and the block group is primitive of squarefree degree with a regular cyclic subgroup.
   Proposition 3.5 leaves `A_k`, `S_k` or its case (6), and Proposition 5.1 applies: its proof
-  uses only that the Sylow `p`-subgroup is normal in `R` (it lies in `S`) and Lemmas 4.3 (3),
-  (4) and 4.4. Then the induction, on the quotient.
+  uses only that the Sylow `p`-subgroup is normal in `R` (it lies in `S`) and DMMS Lemmas 4.3
+  (3), (4) and 4.4. Then the induction, on the quotient.
 - *`k = 2`, blocks crossing the sides.* The block stabiliser in `R'` swaps the sides, so meets
   `S'` trivially, and `S`, `S'` are regular on the `2m` blocks. Conjugating into a
   `≼`-minimal subgroup, Muzychuk 1999 Theorem 4.9 (through Lemma 4.8, any degree) gives, for
@@ -131,7 +145,7 @@ subgroup with two orbits, which is what Proposition 3.5 needs. Induct on `m`.
   which is characteristic in `S ⊴ R`; likewise for `R'^g`. So the union, with blocks of size
   `2p`, is a block system of `⟨R, R'^g⟩`. On a block of size `2p` the orbits of a Sylow
   `p`-subgroup `P` have size a power of `p`, at most `2p < p^2`, and each contains an orbit of
-  size `p` of the subgroup of order `p` of `R`; Lemma 4.5 then makes the conjugation.
+  size `p` of the subgroup of order `p` of `R`; DMMS Lemma 4.5 then makes the conjugation.
 - *`k = 2`, blocks inside the sides* (pairs `{y, y + m}`). The block stabiliser in `R'` is the
   subgroup of order 2 of `S'`, characteristic, so normal. The quotient is `D_{2m}`, of DMMS's
   type (b), and Theorem 5.4 applies to it directly; its exceptions (12 and 24 blocks) do not
@@ -160,10 +174,12 @@ quotient is realised by an element of `L_1 ≤ G`.
 
 **The fibre step, in general form.** At a level with prime `ℓ` and fibres of `ℓ` points, let
 `X` be the group acting, `K_X` its kernel on the fibres, and suppose `c̄' = t̄ k̄`, `k̄ ∈ K_X`.
-1. *Faithfulness.* An element of `K_X` trivial on one fibre is trivial on every fibre joined
-   to it by a non-trivial slice: the neighbourhoods `z − X` must be kept, and a non-trivial
-   subset of `Z_ℓ` has no translation symmetry. So `K_X` acts on each component through any
-   one of its fibres, inside `Sym(ℓ)`, and `ℓ` divides the order of each factor once.
+1. *Faithfulness* (at level `p` only). An element of `K_X` trivial on one fibre is trivial on
+   every fibre joined to it by a non-trivial slice: the neighbourhoods `z − X` must be kept,
+   and a non-trivial subset of `Z_ℓ` has no translation symmetry. So `K_X` acts on each
+   component through any one of its fibres, inside `Sym(ℓ)`, and `ℓ` divides the order of each
+   factor once. Steps 2–5 do not use it: at every level `K_X` fixes every fibre, so it embeds
+   in `∏_F Sym(F)`, and that is all step 2 needs.
 2. *Sylow.* `g = c̄'^{n_X/ℓ}` (`n_X` the number of points per side) fixes every fibre and is an
    `ℓ`-cycle on each, with no fixed point. A Sylow `ℓ`-subgroup of `∏ Sym(ℓ)` containing `g`
    projects into `⟨g|_F⟩` on each factor, so `P* = K_X ∩ ∏_F ⟨g|_F⟩` is the only Sylow
@@ -207,18 +223,78 @@ right side lives on the frequencies `(−ψ, ψ)`, `(0, ψ)` and `(ψ, 0)`; a no
 `ψ` of `σ'` gives `(−μψ, μ'ψ)` on the left, which is none of these when `μ ≠ μ'`. So `σ'` is
 constant, then so is `σ`, and `D ∉ N*`: a contradiction. ∎
 
-**Lemma 4.3 (row lemma).** For a row `D` with a non-trivial slice and its image row `D'` under
-`c̄'` (from a given pair of `rp`-fibres), `A_{D'} = Φ(A_D)` with
-`Φ ∈ AGL(1, 5) × AGL(1, 7)`. So `c'` carries the *kind of a row* (its orbit under that group)
-along.
+**Lemma 4.3 (row lemma).** For any row `D` and its image row `D'` under `c̄'` (from a given
+pair of `rp`-fibres), `A_{D'} = Φ(A_D)` with `Φ ∈ AGL(1, 5) × AGL(1, 7)`. So `c'` carries the
+*kind of a row* (its orbit under that group) along, and `D' ∉ N*` when `D ∉ N*`.
 
-*Proof.* If `D ∉ N*`, `A_D = Z_5 × X` and the `x`-map of one pair of `p`-fibres gives `Φ`. If
-`D ∈ N*`, `μ = μ'` by Lemma 4.2. For a non-trivial position `e`, the shift `g'_{s+e} − g_s` does
-not depend on `s` (no translation symmetry), call it `ψ(e)`; the `x`-multiplier is one value
-on the pairs concerned (outside Gap A the `p`-component of `(d, s)` contains every `(d, s')`;
-under Gap A there is one non-trivial position per row). With two non-trivial positions
-`e ≠ e'`, `g'(u + e − e') − g'(u)` is constant in `u`, so `g'` is affine from `Z_5` to `Z_7`,
-hence constant, and `ψ` is constant. In every case `Φ = (e ↦ μe + c, x ↦ λx + ψ)`. ∎
+*Proof.* Let the pair be the note `rp`-fibre `d` and the block `rp`-fibre `d + D`, with
+`s`-maps `s ↦ μs + σ`, `s ↦ μ's + σ'`, and `x`-maps `x ↦ λ_s x + g(s)`, `x ↦ λ'_s x + g'(s)`
+on their `p`-fibres. The slice at `e = s' − s` goes to the position `μ's' − μs + c`
+(`c = σ' − σ`), and the `x`-maps carry it to a slice of the same kind.
+- *Only trivial slices*, `A_D = S × Z_7`. If `μ = μ'` the position is `μe + c`, and
+  `A_{D'} = (μS + c) × Z_7`. If `μ ≠ μ'`, for fixed `e` the position `μ'e + (μ' − μ)s + c`
+  runs over `Z_5` as `s` varies, so every slice of `D'` has the kind of `A_{D, e}`, for every
+  `e`: `S` is `∅` or `Z_5`, and `A_{D'} = A_D`.
+- *`D ∉ N*` with a non-trivial slice*, `A_D = Z_5 × X`. Every `p`-fibre of `d` is joined to
+  every `p`-fibre of `d + D` by `X`, and a non-trivial slice is kept by `x ↦ λx + g`,
+  `x ↦ λ'x + g'` only if `λ = λ'`; so there is one multiplier `λ`. Every position of `D'` is
+  reached, so its slices are translates `λX + f(v)`, and (no translation symmetry)
+  `f(μ's' − μs + c) = g'(s') − g(s)` for all `s, s'`. If `μ = μ'`, put `s' = s + e`: `e = 0`
+  gives `g' = g + f(c)`, so `g(s + e) − g(s)` does not depend on `s`, `g` is a homomorphism
+  plus a constant, and `Hom(Z_5, Z_7) = 0` makes `g`, then `f`, constant. If `μ ≠ μ'`, expand
+  in characters of `Z_5 × Z_5` with values in `F_{7^4}` as in Lemma 4.2: the right side lives
+  on `(ψ, 0)` and `(0, ψ)`, a frequency `ψ ≠ 0` of `f` gives `(−μψ, μ'ψ)` on the left, so `f`
+  is constant. Either way `A_{D'} = Z_5 × (λX + f)`.
+- *`D ∈ N*` with a non-trivial slice.* `μ = μ'` by Lemma 4.2. For a non-trivial position `e`,
+  the shift `g'(s + e) − g(s)` does not depend on `s` (no translation symmetry), call it
+  `ψ(e)`; the `x`-multiplier is one value on the pairs concerned (outside Gap A the
+  `p`-component of `(d, s)` contains every `(d, s')`; under Gap A there is one non-trivial
+  position per row). With two non-trivial positions `e ≠ e'`, `g'(u + e − e') − g'(u)` is
+  constant in `u`, so `g'` is affine from `Z_5` to `Z_7`, hence constant, and `ψ` is
+  constant. So `Φ = (e ↦ μe + c, x ↦ λx + ψ)`. ∎
+
+**Lemma 4.4 (one `s`-shift between two rows).** Let `D` be a row in `N*` and `D''` a row. For
+`i = 1, 2` let `ζ_i` be a web automorphism that keeps the `p`- and `rp`-fibres, is affine in
+`x` on `p`-fibres, and maps a note `rp`-fibre `f_i` and a block `rp`-fibre `b_i` with
+`A_{b_i − f_i} = A_D` onto a pair whose row is `A_{D''}`, by `s ↦ μs + a_i` and
+`s ↦ μs + a'_i` (one `μ` for both maps and both `i`). Then `a'_1 − a_1 = a'_2 − a_2`.
+Taking `ζ_2 = id`: an automorphism that fixes `f` and `f + D` and acts on them by
+`s`-translations `a`, `a'` has `a = a'`.
+
+*Proof.* `ζ_i` carries the slice of `D` at `e` onto the slice of `D''` at `μe + θ_i`,
+`θ_i = a'_i − a_i`, keeping its kind. Let `δ = μ^{-1}(θ_1 − θ_2)`; as `μ(e + δ) + θ_2 = μe + θ_1`,
+the slices of `D` at `e` and `e + δ` have one kind, for every `e`. Suppose `δ ≠ 0`. It
+generates `Z_5`, so all slices of `D` have one kind, and `D ∈ N*` rules out a trivial one:
+every slice is non-trivial. Then all `p`-fibres of `f_i` and `b_i` are joined, so `ζ_i` has
+one `x`-multiplier `λ_i` on them (as in Lemma 4.3), and the slice of `D''` at `μe + θ_i` is
+`λ_i A_{D, e} + (g'_i(s + e) − g_i(s))`. As in Lemma 4.3 (`μ = μ'`), `Hom(Z_5, Z_7) = 0` makes
+the shift a constant `C_i`. Comparing `ζ_1` at `e` with `ζ_2` at `e + δ`,
+`A_{D, e+δ} = φ(A_{D, e})` for all `e`, with `φ(x) = λ_2^{-1}(λ_1 x + C_1 − C_2)` in
+`AGL(1, 7)`. Five steps return to `e`, so `φ^5` keeps every slice. If `φ` is a translation by
+`c`, `φ^5` is the translation by `5c`, which keeps a non-trivial set only if `c = 0`. Otherwise
+`φ` has a multiplier `≠ 1`, a fixed point, and order dividing 6, so `φ = (φ^5)^5`
+(`25 ≡ 1 mod 6`) keeps every slice. In both cases `A_{D, e+δ} = A_{D, e}`, and `D` is constant
+in `s`: a contradiction. So `δ = 0`. ∎
+
+This is the *spiral argument*: an `s`-shift between two rows cannot close up into a spiral,
+because `r = 5` is prime to `p − 1 = 6`, the order of `Z_7^×`.
+
+**Lemma 4.5 (one `x`-shift per class).** Let `ζ` be a web automorphism that keeps the classes
+and the `p`-fibres, and has `x`-multiplier 1 on a `p`-component `Π`: `x ↦ x + ξ_F` on its
+`p`-fibres `F`. Suppose the translation that carries each non-trivial slice of `Π` onto its
+image depends only on the position of the slice and on the class of its note fibre. Then `ξ`
+is one constant on the note `p`-fibres of `Π` in each class, and one on its block `p`-fibres
+in each class.
+
+*Proof.* Across a non-trivial slice from the note fibre `F` (class `ε`) to the block fibre
+`F + δ`, `ξ_{F+δ} − ξ_F = c_ε(δ)` by hypothesis. Call `v ∈ H_p` *even* if it lies in
+`0 × Z_15 ⊂ Z_2 × Z_15 = Z_30`, so that it keeps the class. A path of non-trivial slices from
+`F` to `F + v` (one exists, the note fibres of `Π` being a coset of `H_p`), translated by an
+even `u ∈ H_p`, is a path from `F + u` to `F + u + v` through the same positions and classes,
+so `χ(v) = ξ_{F+v} − ξ_F` does not depend on `F` within a class. For even `v` it is additive,
+so `χ ∈ Hom(H_p ∩ (0 × Z_15), Z_7) = 0`, the group having order dividing 15. For two block
+fibres `F'`, `F' + v` of one class, take a note fibre `F` joined to `F'` at a position `δ`;
+then `F + v` is joined to `F' + v` at `δ`, and `ξ_{F'+v} − ξ_{F'} = ξ_{F+v} − ξ_F = 0`. ∎
 
 ## 5. Level `q = 3` (bottom)
 
@@ -277,34 +353,69 @@ class-fixing bijection keeps them. `Ψ` has `y`-multiplier `−1` exactly on the
 the class dies.
 
 **Case (b): one half CN, with row `Y`, the other (`η'`) NC.** Let `M` be note class 1 with
-the block class `1 + η'` joined to it by the NC half. Every edge between `M` and the rest is a
-`Y`-edge, and `Y`-edges do not see `y` (the half is constant). On `M`, `Δ` induces a symmetry
-of the NC half, `A_{η', −w + k} = Φ(A_{η', w})` with `Φ` from Lemma 4.3. `Ψ` is the `y`-part of
-`Δ` on `M`, with the `s`-part of `Δ` kept when `Y = Z_5 × X_Y` and the `x`-part kept when
-`Y = S_0 × Z_7` (each kept part is invisible to `Y`-edges), and the identity elsewhere. `Ψ` is
-an automorphism iff the dropped parts of `Φ` are trivial. Write `Per(Y)` for the translation
-symmetries of `Y`; it is `0`, `Z_5 × 0` or `0 × Z_7`.
-- *The order argument.* A dropped part of `Φ` with multiplier 1 is a translation `δ`, and
-  `Φ^2` goes with `w ↦ w` (the reflection has order `o = 2`), so `2δ` fixes the rows and
-  `δ = 0`, as 2 is prime to 5 and 7.
-- *`Per(Y) = 0`.* `Y ∈ N*`, so the `s`-multiplier is fixed along the `Y`-rows by Lemma 4.2.
-  The `x`-multiplier of `Φ` is 1 by the twist lemma's step 2 (section 8) when the NC half
-  lies in one `p`-component. If every slice of the NC half is empty or full, two
-  `p`-components may occur and the multiplier need not be 1; then only kinds matter for
-  `Ψ`, and they are symmetric (Lemma 4.3). The order argument removes the shifts.
-- *`Y = Z_5 × X_Y`.* Keep the `s`-part, drop the `x`-part; as in the previous item.
-- *`Y = S_0 × Z_7`, outside Gap A.* `Y ∈ N*` (its kind is not constant in `s`), so the
-  `s`-multiplier is one value along the `Y`-rows. If some NC row is in `N*`, then `H = Z_6`
-  (rows of both parities), there is one `r`-component and `μ = 1`. The two reflections of
-  the NC half (from `Δ` on `M` and on the other pair of classes) make the `s`-shift of `Δ` one
-  constant `θ` on `M`, and `Ψ = tr_{−θ} ∘ Δ` on `M` (an `s`-translation on notes and blocks of
-  `M` alike) keeps the `Y`-edges. If no NC row is in `N*`, the NC rows are `Z_5 × X_w` and do
-  not see `s`: `Ψ` = the `y`- and `x`-parts of `Δ` on `M`, `s` unchanged. Both use that
-  `r = 5` is prime to `2q` and `r ∤ p − 1 = 6`: an iterate of `Δ` has `x`-multiplier of order
-  dividing 6, prime to 5, so no `s`-spiral closes.
+the block class `1 + η' = η` joined to it by the NC half. The edges inside `M` are those of the
+NC half. Every edge between `M` and the rest is a `Y`-edge (note class 1 to block class
+`1 + η`, note class 0 to block class `η`), and `Y`-edges do not see `y` (the half is constant).
+`Δ` fixes each class and reflects `y` on it, so it carries the edges of a pair of
+`rp`-fibres with row `D` onto those of a pair whose row depends only on `D` and the class;
+`Δ^2` fixes every `rp`-fibre. Write `Per(Y)` for the translation symmetries of `Y`; it is `0`,
+`Z_5 × 0` or `0 × Z_7`.
+
+`Ψ` will be `Δ` on `M` with some of its parts (`s`, `x`) replaced by the identity, and the
+identity elsewhere. It keeps the edges outside `M`, and it keeps the `Y`-edges when the parts it
+keeps are invisible to `Y` (the `y`-part always is). On `M`, `Ψ = T ∘ Δ` with `T` undoing the
+dropped parts, and `T` keeps the edges inside `M` when each dropped part is either invisible
+to the NC rows or one translation of its coordinate on all of `M` (notes and blocks alike).
+Three facts give dropped parts of these two sorts.
+- *(S) The `s`-part.* Suppose `Y ∈ N*`. The rows of half `η` are all `Y`, so note class `ε`
+  and block class `ε + η` lie in one `r`-component, where `Δ` has one `s`-multiplier `μ`
+  (Lemma 4.2). For a note `rp`-fibre `f` of class `ε` and a block `rp`-fibre `b` of class
+  `ε + η`, `Δ` carries the `Y`-row of `(f, b)` onto the `Y`-row of `(Δf, Δb)`, by `s ↦ μs + σ_f`
+  and `s ↦ μs + σ'_b`. By Lemma 4.4, `σ'_b − σ_f` is the same for all such pairs; so `σ` is one
+  value on each note class and on each block class. If moreover `μ = 1` and some NC row `D` is
+  in `N*`: `Δ^2` fixes the `rp`-fibres of `M` and acts on them by the `s`-translations `2σ_1`
+  (note class 1) and `2σ'_η` (block class `η`), which `D` joins, so Lemma 4.4 gives
+  `2σ_1 = 2σ'_η` and `σ_1 = σ'_η`: the `s`-part of `Δ` on `M` is one translation.
+- *(X) The `x`-part.* Suppose `Δ` has `x`-multiplier 1 and there is one `p`-component. The
+  translation carrying a non-trivial slice to its image depends only on its position and its
+  class: for rows outside `N*` the slice does not depend on `s`, and for rows in `N*` the
+  position moves by `e ↦ μe + (σ'_{class} − σ_{class})` once (S) holds. By Lemma 4.5 the
+  `x`-shift of `Δ` is one value on each class. `Δ^{40}` fixes every `p`-fibre (`Δ^2` fixes the
+  `rp`-fibres and is affine in `s` on each, of order dividing 20) with `x`-shifts `40ξ_1` and
+  `40ξ'_η` on the two classes of `M`; if the NC half has a non-trivial slice, it lies between
+  them, so `40(ξ'_η − ξ_1) = 0` and `ξ'_η = ξ_1`: the `x`-part of `Δ` on `M` is one translation.
+- *(M) The multipliers.* With one `r`-component, the `s`-multiplier of `c̄'` is 1 (Lemma 6.2,
+  whose proof uses only the normalisations of section 4), so that of `Δ` is too. With one
+  `p`-component, the `x`-multiplier of `c'` is 1 (the twist lemma's step 2, section 8), so
+  that of `Δ` is too.
+
+The sub-cases (outside Gap A first; Gap A in its own bullets):
+- *`Per(Y) = 0`, outside Gap A.* `Y ∈ N*` and `Y` has a non-trivial slice. `Ψ` = the `y`-part
+  of `Δ` on `M`.
+  - *`s`.* If some NC row is in `N*`, then `N*` has rows of both halves, `H = Z_6`, there is
+    one `r`-component, and (M), (S) make the `s`-part one translation on `M`. Otherwise the NC
+    rows are `Z_5 × X_w` and do not see `s`.
+  - *`x`.* If the NC half has a non-trivial slice, then `H_p = Z_30`: `H_p ⊇ 0 × Z_5` outside
+    Gap A, and `π(H_p)` holds `0 × Z_3` (the `Y`-rows, at every `w`) and an odd element (the
+    NC half). There is one `p`-component, and (M), (S) (first part), (X) make the `x`-part one
+    translation on `M`. Otherwise the NC rows are `S_w × Z_7` and do not see `x`.
+- *`Y = S_0 × Z_7`* (`S_0` non-trivial; this item does not use Gap A either way). `Y ∈ N*`,
+  and `Y` does not see `x`. `Ψ` = the `y`- and `x`-parts of `Δ` on `M`, `s` unchanged. If some
+  NC row is in `N*`, there is one `r`-component, and (M), (S) make the `s`-part one translation
+  `θ` on `M`: `Ψ = tr_{−θ} ∘ Δ` on `M`. Otherwise the NC rows are `Z_5 × X_w` and do not see
+  `s`.
+- *`Y = Z_5 × X_Y`* (`X_Y` non-trivial, so never under Gap A). `Y` does not see `s`. `Ψ` = the
+  `y`- and `s`-parts of `Δ` on `M`, `x` unchanged. If the NC half has a non-trivial slice,
+  there is one `p`-component as in the first item, and `Δ` has `x`-multiplier 1 by (M). `Y`
+  joins every note `p`-fibre of class `ε` to every block `p`-fibre of class `ε + η` by the
+  slice `X_Y`, which `Δ` carries to `X_Y`; as `X_Y` has no translation symmetry, the `x`-shift
+  of `Δ` is one value on note class `ε` and block class `ε + η` together. The `Δ^{40}` step of
+  (X) makes the two values met on `M` equal. Otherwise the NC rows are `S_w × Z_7` and do not
+  see `x`.
 - *Gap A: non-trivial slices only on the layer `V = {s = 0}`.*
-  - If `Y ∩ V` is trivial, `Y = S_0 × Z_7` and the previous item applies; in its
-    two-component branch `A` would have an `x`-period, so that branch is empty.
+  - If `Y ∩ V` is trivial, `Y = S_0 × Z_7` and the item for it applies; its second branch
+    is empty here, since NC rows `Z_5 × X_w` would have `X_w` trivial, every slice of `A`
+    would be trivial, and `A` would have an `x`-period.
   - If `Y ∩ V` is non-trivial and some NC row meets `V` non-trivially, there is one
     `r`-component, `μ = 1`, and `c'` permutes the five layers cyclically. The telescoping
     product at level `p` (Lemma 6.2 below, read at `p`) gives multiplier 1 for `c'^5` on a
@@ -318,15 +429,43 @@ symmetries of `Y`; it is `0`, `Z_5 × 0` or `0 × Z_7`.
 
 In each sub-case `Ψ` fixes the classes, is affine in `y`, normalises `P*`, and kills the class.
 
-**Case (c): both halves NC.** Both are non-mixed and `m = −1`. Under `c'^2` (which fixes the
-classes) the rows of half 0 move by `±(δb − δa)` and those of half 1 by `±(δb + δa)`, with
-`δa = a_1 − a_0 ≠ 0`, `δb = b_1 − b_0 ≠ 0`; as 3 is odd, one of these is non-zero. Call that
-half `κ` and its shift `u ≠ 0`.
-- *Outside Gap A.* Half `κ` has two distinct reflections, hence the symmetry
-  `A_{κ, w + u} = Φ(A_{κ, w})`. By kind invariance every slice concerned is non-trivial, so
-  Lemma 4.3 applies; the multipliers of `Φ` are 1 (`λ_0 λ_1 = 1` by the twist lemma's step 2,
-  and Lemma 4.2 for `s`). Applying it three times, `3` times its shift is 0 in `Z_5 × Z_7`, so
-  the shift is 0 and the half is constant: a contradiction.
+**Case (c): both halves NC.** Both are non-mixed and `m = −1`. Let `δa = a_1 − a_0` and
+`δb = b_1 − b_0`, both non-zero. `c'^2` fixes the classes and maps the note fibre `(ε, y)` to
+`(ε, y ± δa)` and the block fibre `(ε, y)` to `(ε, y ± δb)`, with sign `+` for `ε = 0`. So it
+moves the rows of half 0 by `±(δb − δa)` and those of half 1 by `±(δb + δa)`. As
+`δa, δb ∈ {±1}`, exactly one of `δb − δa`, `δb + δa` is zero. Call `κ` the half whose rows
+move, and `u ≠ 0` the move of its rows from note class 0: `c'^2` carries the row `w` of each
+pair `(f, b)` of note class 0 and block class `κ` onto the row `w + u` of `(c'^2 f, c'^2 b)`.
+- *Outside Gap A.* By Lemma 4.3 these maps keep kinds, and `u` generates `Z_3`, so all rows of
+  `κ` have one kind; not all empty or all full, since `κ` is not constant. One coordinate is
+  argued at a time.
+  - *Multipliers.* If the rows of `κ` are in `N*`, then `H ⊇ 0 × Z_3`, there are at most two
+    `r`-components, `c̄'` permutes them, and `c̄'^2` maps each to itself with `s`-multiplier
+    `μ_0 μ_1 = 1` (or `μ^2 = 1` with one component), by Lemma 6.2. If they have non-trivial
+    slices, then `H_p ⊇ 0 × Z_5` (outside Gap A, or automatically for rows `Z_5 × X`) and
+    `π(H_p) ⊇ 0 × Z_3`, so there are at most two `p`-components and `c'^2` has `x`-multiplier
+    `λ_0 λ_1 = 1` by the twist lemma's step 2.
+  - *Rows `S_w × Z_7`*, `S_w` non-trivial (so in `N*`). Let `σ(y)`, `σ'(y)` be the `s`-shifts of
+    `c'^2` on the note fibre `(0, y)` and the block fibre `(κ, y)`. Lemma 4.4, for the pairs
+    with row `w`, gives `σ'(y + w) − σ(y) = θ(w)` independent of `y`. Then `w = 0` gives
+    `σ' = σ + θ(0)`, so `σ(y + w) − σ(y)` does not depend on `y`, and `Hom(Z_3, Z_5) = 0` makes
+    `σ`, then `θ`, constant. So `S_{w + u} = S_w + θ` for every `w`; three steps give `3θ = 0`,
+    so `θ = 0` and the half is constant: a contradiction.
+  - *Rows `Z_5 × X_w`*, `X_w` non-trivial. As in (F1) of section 7: `c'^2` (`x`-multiplier 1)
+    carries `X_w`, between the `p`-fibres `(0, y, s)` and `(κ, y + w, s')`, onto `X_{w + u}` for
+    all `s, s'`, and a non-trivial set has no translation symmetry; so its `x`-shift is a
+    constant `ξ(y)` on the note fibre `(0, y)` and `ξ'(y)` on the block fibre `(κ, y)`, with
+    `X_{w + u} = X_w + (ξ'(y + w) − ξ(y))`. The shift is unique, so it is a function `C(w)`, and
+    as above `Hom(Z_3, Z_7) = 0` makes `ξ` and `C` constant. Three steps give `3C = 0`, so
+    `C = 0`: a contradiction.
+  - *Rows in `N*` with a non-trivial slice.* The `s`-shifts are constant as for `S_w × Z_7`:
+    one value `σ` on note class 0 and `σ + θ` on block class `κ`. The positions then move by a
+    rule depending only on the class, so Lemma 4.5 (`x`-multiplier 1, one `p`-component
+    holding both classes) makes the `x`-shift one value on each class, and their difference
+    `C` is constant (`Hom(Z_3 × Z_5, Z_7) = 0` is what Lemma 4.5 uses). So
+    `A_{κ, w + u} = A_{κ, w} + (θ, C)` for every `w`, as trivial slices are kept by any
+    translation. Three steps give `3(θ, C) = 0` in `Z_5 × Z_7`, so the half is constant: a
+    contradiction.
 - *Under Gap A.* Let `g = c'^{10}`; it shifts `w` on half `κ` by a generator of `Z_3`.
   1. `g` keeps kinds, so the rows of `κ` with a non-trivial `p`-slice are none or all.
   2. *All `X_w` non-trivial.* In one layer piece (the complete set of non-trivial pairs) the
@@ -358,23 +497,40 @@ the normalisations of section 4, which keep this action).
 2. *`N*` is invariant under `D ↦ D + β − α`.* `c'` moves `d` by `α` on notes and `β` on
    blocks, so it carries row `D` to row `D + β − α`, by a product map `Φ` (Lemma 4.3); if the
    image were constant in `s`, so would `D` be. Hence `β − α ∈ ⟨N* − N*⟩ = H`.
-3. *`β − α ∈ π(H_p)`*, `π` the projection to `Z_6`. A `p`-component has note fibres `u + H_p`
-   and block fibres `u + v + H_p`; `c'` maps it to the component with note fibres
-   `u + (α, σ) + H_p` and block fibres `u + v + (β, σ') + H_p`. All components are translates
-   of one another, so `(β − α, σ' − σ) ∈ H_p`.
+3. *`β − α ∈ π(H_p)`*, `π` the projection to `Z_6`. `A` has a non-trivial slice (otherwise it
+   has the period `(0, 0, 1)`), at a position `v`. A `p`-component has note fibres `u + H_p` and
+   block fibres `u + v + H_p`, whose projections to `Z_6` are `π(u) + π(H_p)` and
+   `π(u) + π(v) + π(H_p)`. `c'` carries non-trivial slices to non-trivial slices, so it maps
+   each component onto a component, with note fibres `u' + H_p` and block fibres
+   `u' + v + H_p`; on the `Z_6`-coordinate it adds `α` on notes and `β` on blocks. So
+   `π(u') ∈ π(u) + α + π(H_p)` and `π(u') ∈ π(u) + β + π(H_p)`, and `β − α ∈ π(H_p)`. Only the
+   `Z_6`-coordinate of `c'` is used; on `Z_5` it is only affine.
 
 **Lemma 6.2 (telescoping).** `c̄'^6` fixes every `rp`-fibre and, after the normalisation in
-`K_2`, is an `s`-translation `j_Γ ≠ 0`, one value on each `r`-component `Γ` (Lemma 4.2).
-Conjugation by `c̄'` gives `μ_Γ j_Γ = j_{c̄'Γ}`, so `μ_Γ = j_{c̄'Γ}/j_Γ`, and the product of the
-`μ` around the orbit of components (there is one, since `α` generates `Z_6`) is 1. The same
-holds at level `p` for the `x`-multipliers, with `c'^{30}`.
+`K_2`, acts on each as an `s`-translation `j_d ≠ 0` (it lies in the Sylow 5-subgroup through
+`t̄_5`, made of translations). For `D ∈ N*`, Lemma 4.4 (with `ζ_2 = id`) applied to `c'^6` on
+the note fibre `d` and the block fibre `d + D` gives `j_d = j_{d+D}`; so `j` is one value `j_Γ`
+on each `r`-component `Γ`. `c̄'` commutes with `c̄'^6` and has one `s`-multiplier `μ_Γ` on `Γ`
+(Lemma 4.2), so `μ_Γ j_Γ = j_{c̄'Γ}`, and the product of the `μ` around each orbit of
+components is 1 (after section 5 there is one orbit, since `α` generates `Z_6`). At level `p`,
+`c'^{30}` fixes every `p`-fibre and, after the normalisation in `K_1`, is a translation
+`ρ_F ≠ 0` on each; across a non-trivial slice `ρ_F = ρ_{F'}` (no translation symmetry), so `ρ`
+is one value on each `p`-component, and in the same way the product of the `x`-multipliers of
+`c'` around each orbit of `p`-components is 1.
 
 **Lemma 6.3.** Let `R_r = [Z_6 : H]` and `R_p = [Z_30 : H_p] = [Z_6 : π(H_p)] · [Z_5 : H_5]`
-(`H_p = H_6 × H_5`), and `R = lcm(R_r, R_p)`. Then `h = c'^R` maps every component, at both
-levels, to itself with multiplier 1 (Lemma 6.2). On one component its `s`-shift is `κ` on the
-note fibres and `κ + θ` on the block fibres, independent of `d` within the component (along a
-row of `N*` by Lemma 4.3; for a row of translates the extra shift `c` satisfies `5c = 0` in
-`Z_7`). Across components, `κ_{c̄'Γ} = μ_Γ κ_Γ`; only the within-component form is used.
+(`H_p = H_6 × H_5`), and `R = lcm(R_r, R_p)`. `⟨c'⟩` is cyclic and transitive on the
+components of each level, hence regular on them, so `h = c'^R` maps every component, at both
+levels, to itself, with multiplier 1 (Lemma 6.2). So `h` is an `s`-translation on each
+`rp`-fibre, by `κ_d` on the note fibre `d` and `κ'_b` on the block fibre `b`, and an
+`x`-translation on each `p`-fibre. *Within an `r`-component these shifts are constant.* For
+`D ∈ N*`, `h` carries the row `D` of every pair `(d, d + D)` onto the row `D + R(β − α)` of
+`(d + Rα, d + D + Rβ)`, so by Lemma 4.4 `θ_D = κ'_{d+D} − κ_d` does not depend on `d`. For
+`D_1, D_2 ∈ N*` the block fibre `d + D_1` is also `d' + D_2` with `d' = d + D_1 − D_2`, so
+`κ_{d'} − κ_d = θ_{D_1} − θ_{D_2}`. Hence `v ↦ κ_{d+v} − κ_d` does not depend on `d`, is
+additive on `H`, and lies in `Hom(H, Z_5) = 0` (`|H|` divides 6). So `κ_d` is one value `κ` on
+the note fibres of the component; then `θ_{D_1} = θ_{D_2} = θ`, and `κ' = κ + θ` on its block
+fibres. Across components, `κ_{c̄'Γ} = μ_Γ κ_Γ`; only the within-component form is used.
 
 **Key step.** `h^5` has `s`-shift `5κ = 0`, so on `Z_30` it acts by the pair of translations
 `(5Rα, 0)` on notes and `(5Rβ, 0)` on blocks, with `x`-multiplier 1. Run the twist lemma's
@@ -393,13 +549,15 @@ Used: aperiodicity, regularity, the pair of translations from level `q`, and `N*
 ## 7. Level `r = 5` (middle)
 
 **Setting.** In `G_1`, `c̄' = t̄ k̄` with `k̄ ∈ K_2`. The fibre step at `ℓ = 5`: `P*_r` is the
-Sylow 5-subgroup of `K_2` through `c̄'^6` (unique since `5^2 ∤ 5!`), and `c̄'` maps the
-`rp`-fibre `d` to `d + 1` by `s ↦ μ_d s + σ_d`. Let `c = [Z_6 : H]` be the number of
-`r`-components `Γ_u`. The multipliers form `Q ≤ (Z_4)^c`, a 2-group. The acting group is
+Sylow 5-subgroup of `K_2` through `c̄'^6` (the only one containing it, by fibre step 2), and
+`c̄'` maps the `rp`-fibre `d` to `d + 1` by `s ↦ μ_d s + σ_d`. Let `c = [Z_6 : H]` be the number
+of `r`-components `Γ_u`. The multipliers form `Q ≤ (Z_4)^c`, a 2-group. The acting group is
 `⟨c̄'⟩/⟨c̄'^6⟩ ≅ Z_6` (as `c̄'^6 ∈ P*_r`); restriction to `⟨c̄'^3⟩` (index 3, prime to `|Q|`)
-is injective on `H^1`. The class vanishes iff some `Ψ ∈ L_1` fixing every `rp`-fibre,
-affine in `s`, has `s`-multipliers `ν · j^{-1}` with `ν` constant on orbits; for `c = 2` this
-means some element of `Q` has ratio `μ^{±1}` between the two components. Rows outside `N*`
+is injective on `H^1` (cited result 12). Let `j_Γ` be the translation of `c̄'^6` on `Γ`
+(Lemma 6.2), so that `μ_Γ = j_{Γ+1}/j_Γ`. The class vanishes iff some `Ψ ∈ L_1` fixing every
+`rp`-fibre, affine in `s`, has `s`-multiplier `ν_Γ / j_Γ` on each `Γ`, with `ν` constant on
+orbits; for `c = 2` this means some element of `Q` has ratio `μ^{±1}` between the two
+components. Rows outside `N*`
 are `Z_5 × X` and do not see `s`. Write `Δ_k = c'^k t^{-k}`; it fixes every class `d`.
 
 **(F1).** If a row `D ∉ N*` has a non-trivial slice `X`, a class-fixing automorphism with
@@ -435,17 +593,44 @@ has order `o | 4`, and `o f = 0` gives `f = 0` (7 is odd and prime to 4).
   `j_0/j_u` on `Γ_u`, as required.
   1. If `B = ∅`, or the row `D_0` has only trivial slices, `Φ_0` (respectively its
      `(d, s)`-part) is an automorphism.
-  2. Otherwise the joining rows see `x`, and the pieces of `Φ_0` must agree on `x`. Let
-     `θ_{a,b} = c'^a t^{b−a} c'^{-b}`; it maps `Γ_b` to itself, and on `Γ_a ∪ Γ_b`,
-     `Φ_0 = (t^a c'^{-a}) ∘ (id on Γ_a, θ_{a,b} on Γ_b)`. `θ_{a,b}` has `x`-multiplier 1 (the
-     twist lemma's step 2: `c'` and `t` permute the `p`-components alike, since
-     `H_p ⊇ 0 × Z_5` when `B ≠ ∅`), and its `x`-shift `ε_{a,b}` is one constant per
-     `p`-component. From `θ_{a,b} θ_{b,c} = θ_{a,c}`, `ε_{a,b} = τ_b − τ_a` with
-     `τ_u = ε_{u_0, u}`, in each `p`-component. Take `Ψ = Φ_0 ∘ tr_{−τ_u}` on `Γ_u`, the
-     translation acting on notes and blocks of `Γ_u` alike. On `Γ_a ∪ Γ_b` it is
-     `t^a c'^{-a}` after `(tr_{−τ_a}, θ_{a,b} tr_{−τ_b})`, whose `x`-shifts differ by
-     `ε_{a,b} − τ_b + τ_a = 0` (`θ` has multiplier 1 and commutes with translations). So
-     `Ψ` keeps the joining rows, and it has the same `s`-multipliers as `Φ_0`.
+  2. Otherwise `B ≠ ∅` and `D_0` has a non-trivial slice; the joining rows see `x`, and the
+     pieces of `Φ_0` must agree on `x`. A `B`-row has non-trivial slices at every `s`, so
+     `H_p ⊇ 0 × Z_5`, and `H_6 = π(H_p)` is generated by the differences `D − D_0`, `D ∈ B`.
+     - *Joins and clusters.* `Γ_a` and `Γ_b` are *joined* when a row `D ∈ B` runs from the
+       note fibre of one to the block fibre of the other: `a + D = b + D_0` (or the same with
+       `a`, `b` exchanged). Then `b − a = ±(D − D_0) ∈ H_6`. A *cluster* is a connected set of
+       components under joins: the `Γ_u` with `u` in one coset of `H_6`, the shadow on the
+       `rp`-fibres of one `p`-component. Between components that are not joined, in
+       particular between clusters, every slice is trivial.
+     - *The maps `θ`.* For a joined pair let `θ_{a,b} = c'^a t^{b−a} c'^{-b}`. It fixes every
+       `rp`-fibre (`c'` and `t` both add 1 to `d`), and on `Γ_a ∪ Γ_b`,
+       `Φ_0 = (t^a c'^{-a}) ∘ (id on Γ_a, θ_{a,b} on Γ_b)`. Its `x`-multiplier on a
+       `p`-component is the product of those of `c'` over `b − a` consecutive components
+       (or its inverse); as `b − a ∈ H_6`, this is a whole number of turns of the orbit of
+       `p`-components, so it is 1 (Lemma 6.2 at level `p`). Its `x`-shift `ε_{a,b}` is one
+       constant on the cluster: by (F1), on each `B`-pair of `rp`-fibres it is constant in
+       `s` and the same on both fibres (`θ_{a,b}` carries each `B`-row to itself); on each
+       `Γ_d`, `θ_{a,b}` induces `A_{D_0, φ(e)} = A_{D_0, e} + κ_d` on the non-trivial
+       positions, with `φ ∈ AGL(1, 5)` its `s`-part (one multiplier, Lemma 4.2) and `κ_d` the
+       difference of its shifts on the block and note fibre; `ord(φ)` divides 20, and
+       `ord(φ) κ_d = 0` in `Z_7` gives `κ_d = 0`. The cluster is connected under these
+       relations.
+     - *`τ`, path-independent.* In each cluster fix `u_0`, put `τ_{u_0} = 0`, and along a path
+       of joins set `τ_b = τ_a + ε_{a,b}` at each step. For a cycle of joins
+       `u_0, u_1, …, u_k = u_0`, the exact identity `θ_{a,b} θ_{b,c} = θ_{a,c}` telescopes:
+       `θ_{u_0,u_1} θ_{u_1,u_2} ⋯ θ_{u_{k−1},u_k} = c'^{u_0} c'^{−u_0} = id`. Each factor has
+       `x`-multiplier 1, fixes the `rp`-fibres and shifts `x` by one constant on the cluster,
+       so the shifts add: `Σ ε_{u_{i−1}, u_i} = 0`. The cycle formed by a join and its reverse
+       gives `θ_{a,b} θ_{b,a} = id`, so `ε_{b,a} = −ε_{a,b}`, and a join may be read in either
+       direction. So `τ` is well defined, and `ε_{a,b} = τ_b − τ_a` for every join.
+     - *`Ψ`.* Take `Ψ = Φ_0 ∘ tr_{−τ_u}` on `Γ_u`, the `x`-translation acting on the note and
+       block fibres of `Γ_u` alike, so that `Ψ` keeps the `D_0`-edges of `Γ_u`. For a join,
+       on `Γ_a ∪ Γ_b`, `Ψ = (t^a c'^{-a}) ∘ (tr_{−τ_a} on Γ_a, θ_{a,b} tr_{−τ_b} on Γ_b)`. The
+       second map has `x`-multiplier 1 and the `x`-shifts `−τ_a` and `ε_{a,b} − τ_b`, which are
+       equal; as `B`-rows do not see `s`, it keeps the `B`-edges in both directions, and
+       `t^a c'^{-a}` is an automorphism. Edges with only trivial slices, in particular those
+       between clusters, are kept by any map keeping the `rp`-fibres, so clusters need no
+       matching. `Ψ` has the `s`-multipliers of `Φ_0`.
 
   The split is exhaustive. Every `Ψ` above fixes every `rp`-fibre, is affine in `s`,
   normalises `P*_r` and lies in `L_1`.
@@ -527,68 +712,8 @@ product swaps the sides, compose with `d`, which normalises `T`.
 every aperiodic chord on 210. By Babai's lemma (section 1) every aperiodic chord on 210 is BCI,
 and by section 3 every chord on 210 is BCI, given the cited results. ∎
 
-## End-to-end referee
+## Referee
 
-A cold reading of this file as one text found no counterexample and no step that fails. Six gaps
-remain, each repairable in a few lines with tools already used here: the spiral argument, `Hom`
-between coprime cyclic groups, and restricting to pairs of rows that are joined.
-
-**Gaps.**
-
-- **G1 (section 7, `c = 6`, step 2).** "`θ_{a,b}` has `x`-multiplier 1 by the twist lemma's
-  step 2" holds only when `b ≡ a` modulo the number of `p`-components. Step 2 controls products
-  over a whole orbit, and `3` components can occur.
-  - Repair: use `θ_{a,b}` only for pairs joined by a `B`-row. These have `b − a ∈ H_6`, hence
-    multiplier 1.
-  - Define `τ` along `B`-paths in each cluster. Edges between clusters have trivial slices.
-- **G2 (case (b), `Per(Y) = 0`).** "The `s`-multiplier is fixed along the `Y`-rows" does not
-  give multiplier 1. Use the dichotomy of the `S_0 × Z_7` item:
-  - either a NC row is in `N*`, so there is one `r`-component and `μ = 1`;
-  - or the NC rows are `Z_5 × X` and do not see `s`.
-  The `x`-multiplier claim holds outside Gap A only; say so.
-- **G3 (the order argument and "two reflections make the `s`-shift one constant").** Lemma 4.3
-  gives a shift that depends on the pair of fibres. The real mechanism:
-  - `Δ` maps the `Y`-rows to themselves;
-  - a `Y`-row has no `s`-translation symmetry, and an `s`-spiral cannot close (`5 ∤ 6`);
-  - so the shift is constant on each class, and a symmetry of a NC row then gives `δ = 0`.
-- **G4 (Lemmas 6.2 and 6.3).** Lemma 4.2 concerns multipliers, not translation amounts. That
-  the translations are constant on a component needs two facts: the `s`-shift between two rows
-  is unique (the spiral argument), and `Hom(H, Z_5) = 0`.
-- **G5 (case (c) outside Gap A).** The shift may depend on `y` and `w`.
-  - Use `Hom(Z_3, Z_5 × Z_7) = 0` before "3·shift = 0".
-  - Rows of the form `S × Z_7` or `Z_5 × X` must be argued on one coordinate.
-  - `λ_0 λ_1 = 1` needs at most two `p`-components, which holds when the half has non-trivial
-    slices.
-- **G6 (Lemma 4.3).**
-  - For `D ∉ N*`, show that the image row is constant in `s`, in one line.
-  - Extend the statement to rows whose slices are all trivial, which are used later.
-
-**Wording.**
-
-- W1: line 30 should read `dγ`, not `γd`.
-- W2: the uniqueness of the Sylow subgroup at level `r` comes from fibre step 2, not from
-  `5^2 ∤ 5!`.
-- W3: section 6 step 3 treats `c'` as a translation of `Z_30`. Only the `Z_6` projection is used,
-  and it holds.
-- W4: one garbled line in case (c). Also, `j` is used for two things in section 7.
-- W5: faithfulness in fibre step (1) holds at level `p` and is not needed at levels `q` and `r`.
-
-**Checked and holding:**
-
-- the fibre step at the quotient levels: `P*` is unique without decomposability;
-- case (c) under Gap A, step 3, with `c'^{14}` and `c'^{42}`;
-- Lemmas 4.2 and 5.1, with the fields `F_{7^4}` and `F_25`;
-- case (b), `Y = S_0 × Z_7`, with `N*`;
-- section 6's key step;
-- section 7, `c = 1, 2, 3`;
-- F1 and F2;
-- the twist lemma, the fibre lemma and the assembly.
-
-**Dependencies to add to section 2.**
-
-- Pálfy (European J. Combin. 8, 1987) and Muzychuk–Ponomarenko (J. Combin. Theory Ser. A 169,
-  2020, Theorem 2.1), both used through the `2m` theorem.
-- The draft's `6p` result, for the divisor 42.
-- Restriction–corestriction: restriction to a subgroup of index prime to `|Q|` is injective on
-  `H^1`.
+A cold end-to-end referee found six gaps and five slips; they are repaired in the text above.
+The repairs await a referee.
 
