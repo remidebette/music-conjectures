@@ -1575,6 +1575,21 @@ refereed).
   (`|K| = 168^2`) and found no counterexample. The kernels with single-point slices
   (`|K| = 5040^2`) are too large to list.
 
+**Periodic chords** (2026-12-23, on paper). Let `E = {s : A + s = A}` be the period group of `A`,
+of order `e > 1`, and `π : Z_n → Z_{n/e}`, so that `A = π^{-1}(Ā)` with `Ā` aperiodic.
+- Two notes have the same neighbourhood exactly when they differ by an element of `E`, and the
+  same holds for blocks. So the twin classes of the web are the cosets of `E`, and the web of
+  `A` collapses onto the web of `Ā`, with each vertex blown up `e` times.
+- If the web of `B` is isomorphic to that of `A` (sides kept), the twin classes correspond. So
+  `B` has a period group of order `e`, `B = π^{-1}(B̄)`, and the webs of `Ā` and `B̄` are
+  isomorphic.
+- By BCI on `n/e` for aperiodic chords, `B̄ = u Ā + b̄`. Since `n` is squarefree, `e` and `n/e`
+  are coprime. Choose `u' ≡ u (mod n/e)` and `u' ≡ 1 (mod e)` (Chinese remainders), and `b`
+  with `π(b) = b̄`. Then `u' A + b = π^{-1}(u Ā + b̄) = B`.
+- **So BCI on squarefree `n` for all chords follows from BCI for aperiodic chords on every
+  divisor of `n`.** For odd divisors this is Kovács–Somlai; for even divisors `2m'` it is the
+  route above. This closes the scope gap for periodic chords, given the aperiodic case.
+
 **Assembly: the fibre lemma and what it leaves** (2026-12-23; read by a second cold referee,
 "holds with repairs", repairs applied).
 
@@ -1615,7 +1630,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     `v X_δ + s`.
   - BCI for webs coloured that way is a different statement from BCI for chords.
 - ~~condition (i)~~: removed by the Sylow reduction above (to be refereed).
-- **periodic chords**, which this route does not address.
+- ~~periodic chords~~: they reduce to aperiodic chords on a divisor (section "Periodic chords").
 
 The Dobson–Morris route (Theorem 8.4, above) would give the conjugacy directly, but it is not
 used here, since we could not verify the steps listed there. Its switching steps play the role
