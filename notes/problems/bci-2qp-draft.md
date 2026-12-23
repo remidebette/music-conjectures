@@ -33,9 +33,10 @@ Details are in the section "The two-sided statement" below.
    in "Dobson–Morris Theorem 8.4 applied to webs".
 3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
    item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
-   - For `n = 2qp` that route now rests on one lemma: **decomposability**. The kernel of `L/K`
-     on the `q`-blocks must be the product of its restrictions to the components of `L/K`
-     itself.
+   - For `n = 2qp` that route now rests on one condition, weaker than decomposability, which
+     is false in general (one chord on 42). In the multiplier group `Q` of the kernel of `L/K`
+     on the `q`-blocks, `ker(1 + φ) = (1 − φ) Q`. The only case it can fail is a diagonal `Q`
+     with the multiplier `−1`, never met in any test.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
        twisted family, some with two components.
      - The twist lemma removed the need for (H) in the quotient.
@@ -1961,6 +1962,23 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               - The twist lemma's argument (multiplier on the `p`-coordinate, then a period)
                 is the natural tool. In every test, `K̄` was a product, so this case was never
                 met.
+            - **Decomposability itself is false** (search with the referee's `dec.js`).
+              - The search covered 150 + 150 + 80 chords on 42 and 40 on 78. All were
+                decomposable except one.
+              - The exception is `[2,3,4,6,9,11,13,14,16,17,23,25,27,30,31,36,37,38,39,40,41]`
+                on 42, which is in the twisted family.
+                - `|L| = 378`, `|L/K| = 54`, and the kernel on the `q`-blocks has order 27.
+                - There are four components, one per `q`-block, and a product would have
+                  order 81.
+              - The fibre lemma in `L/K` still works there:
+                - the kernel is a 3-group, so `P*` is all of it and `Q = 1`;
+                - the class step is empty;
+                - the `p`-part step gives a pair of translations, and the twist lemma applies.
+              - BCI holds for that chord.
+            - **So what `n = 2qp` needs is weaker than decomposability:** in the multiplier
+              group `Q = K̄'/P*`, `ker(1 + φ) = (1 − φ) Q`. This holds when `Q` is induced or
+              trivial. The open case is a `Q` that is diagonal across two swapped components,
+              with the multiplier `−1`. It was never met.
             - Not yet attempted: the case of three odd primes, and coloured webs as a proxy
               for a second level.
         - For more primes, both are needed at every odd level. Nothing has been tested with
