@@ -54,8 +54,9 @@ an Eulerian circuit of the directed changes (Tau Ceti's `ArrowWalk.IsEulerianCir
 ## References
 
 * D. Grinberg, *An introduction to graph theory*, arXiv:2308.04512v3: Theorem 4.7.2(a), p. 131
-  (Euler, directed); Theorem 5.9.1, p. 209 (BEST); Theorems 5.14.7, p. 231, and 5.14.8, p. 234
-  (matrix-tree); Theorem 5.15.1, p. 252 (Cayley).
+  (Euler, directed); Theorem 5.9.1, p. 209 (BEST); Theorem 5.14.7, p. 231
+  (matrix-tree, directed); Theorem 5.14.8, p. 234 (Cayley); Theorem 5.15.1, p. 252 (matrix-tree,
+  undirected).
 * R. P. Stanley, *Topics in Algebraic Combinatorics*, author version (2013): Theorem 10.1,
   p. 190; Theorem 10.2, p. 191; Corollary 10.5, p. 194.
 * T. van Aardenne-Ehrenfest, N. G. de Bruijn, "Circuits and trees in oriented linear graphs",
@@ -63,7 +64,8 @@ an Eulerian circuit of the directed changes (Tau Ceti's `ArrowWalk.IsEulerianCir
 * C. Thomassen, *J. Combin. Theory Ser. B* 50 (1990) 198–207, Theorem 3.3 (when a graph has a
   drill that never steps straight back; it gives one for every change between `k ≥ 5`
   chords); also quoted in J. Rus, arXiv:1403.5806, Theorem 1.2, p. 3.
-* J. Wixey, R. Sturman, arXiv:1602.04137, §3.2, pp. 9–10 (the sign argument).
+* S. Wixey, R. Sturman, arXiv:1602.04137, §3.2, pp. 9–10 (in music, each progression between
+  two triads once, undirected: every triad needs an even number of neighbours).
 -/
 
 @[expose] public section
@@ -495,7 +497,7 @@ theorem sign_next {next : Perm G.Dart} (hn : 2 ≤ #G.edgeFinset) (h : IsReturnF
   simp
 
 /-- **No drill that never steps straight back when every chord has three changes and the
-number of edges is even** (Wixey and Sturman's sign argument): the turns are even (each is a
+number of edges is even** (a sign argument): the turns are even (each is a
 turn of three), turning round has the sign of the number of edges, and one cycle through
 an even number of changes is odd. -/
 theorem odd_card_edgeFinset {next : Perm G.Dart} (h3 : ∀ v, G.degree v = 3)

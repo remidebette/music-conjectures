@@ -132,6 +132,7 @@ public import MusicConjectures.Harmony.LoopNecklaces
 public import MusicConjectures.Harmony.Loops
 public import MusicConjectures.Harmony.ReturnTimes
 public import MusicConjectures.Harmony.PLRDistance
+public import MusicConjectures.Harmony.SeventhChords
 public import MusicConjectures.Harmony.Pivots
 public import MusicConjectures.Chords.OrbitCover
 public import MusicConjectures.Chords.NerveInvariants
