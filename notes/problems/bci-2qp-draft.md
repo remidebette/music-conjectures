@@ -1178,7 +1178,7 @@ not one of the other two. Corollary 5.6 does not say which.
 130, 170, 190, …. Our `2 m` theorem (`gcd(m, φ(m)) = 1`) covers 30, 66, 102, 138, …, where `3 | m`
 is allowed. Together they leave open `n = 2 m` with `3 | m` and `gcd(m, φ(m)) > 1`: 42, 78, 114,
 186, 210, 222, …. Here `m` is divisible by 3 and shares a prime with `φ(m)`: a prime `≡ 1 (mod 3)`, or two
-primes `p | q - 1`, as in `m = 105` (`3 | 6`) or `m = 165` (`5 | 10`).
+primes `p | q - 1`, as in `m = 165` (`5 | 10`).
 
 So the two-fibre induction removes break points 1 and 3, and replaces break point 2 by three
 precise lemmas (the last three items). For chords, the composite case is the rank-2 factor case
