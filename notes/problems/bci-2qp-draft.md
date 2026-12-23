@@ -2526,6 +2526,20 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               - It uses Gap A, `M ≠ M'` and `q ≠ p, r`. It does not use `q = 3` or
                 `r ∤ p − 1`, so it looks like the general Gap A version.
               - It assumes `c'` is affine on each `p`-fibre (the draft's conjugation in `K`).
+            - *Referee of the Gap A mixed-half lemma (on paper):* it holds, with minor
+              repairs. The six points were checked.
+              - Write the functional equation with the constant from `λY = Y + c_λ`. The
+                conclusion is "`τ` constant", not "`τ = 0`".
+              - For general `q`, use a field with `q`-th roots of unity. The `Z_5` sub-case
+                needs `F_25`, since `F_5` has no cube roots of unity.
+              - Write out the lines for "`S'_w` constant" (one layer bijection `σ`) and for the
+                period `(0, 1, 0, 0)`.
+              - State the order of the normalisations: in `K_2` first (affine in `s`), then in
+                `K_1` (affine in `x`).
+              - **Scope (major):** for `q = 3` a mixed half closes by this lemma. But case
+                (c), with both halves NC and `m = −1`, uses one `λ` across the half, which is
+                the `p`-gauge problem under Gap A. It is not yet rewritten under Gap A. It
+                probably closes inside one complete layer piece, the same way.
             - **Obstacle 3 for 210** (on paper, not yet refereed).
               - *Setup:* `H = ⟨N* − N*⟩`, with `c = [Z_6 : H]` components. `j` is one value per
                 component, and `μ_Γ = j_{Γ+1} / j_Γ`.
@@ -2587,8 +2601,8 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               8. Every `Ψ` built here normalises `P*` and lies in the right group.
             - **Still open:** three odd primes, which needs:
               - for 210: obstacle 3 written out in full (the cases `c = 2` and `c = 6`, and
-                the Gap A form of the multiplier-product step), and a referee of the Gap A
-                mixed-half lemma;
+                the Gap A form of the multiplier-product step), and case (c) of obstacle 2
+                under Gap A;
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
                 (first possible at 330);
