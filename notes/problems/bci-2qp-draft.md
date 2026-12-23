@@ -1386,6 +1386,8 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
     and the identity on the other coordinates and classes. That is the fibrewise multiplier
     predicted below, with `u(0) = 4` and `u(1) = u(2) = 1`.
 - 78, and the unstructured 42 sample: running.
+- First DMMS step, smaller samples (groups up to `2·10^4`): it holds for every `R_2` on 42 (5
+  webs), on 70 (6 webs) and on 110 (6 webs). Larger groups were skipped (7 on 42, 6 on 70).
 - **When such a map keeps the web (on paper).** Write `Z_n = Z_q × Z_p × Z_r` (Chinese
   remainders, `r = n/(pq)`) and take `f(a, b, c) = (a, u(a) b + β(a), c)`. This map is
   multiplication by `u(a) ∈ Z_p^×` on the `p`-coordinate, depending on the class `a` mod `q`, used
@@ -1439,11 +1441,36 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   - `φ` permutes the components. By Shapiro's lemma, `H^1(⟨φ⟩, Q)` is the sum over the orbits
     of components of `Hom(Z_s, M_Γ)`, where `s` is the order of the stabiliser of `Γ`.
   - This can be nonzero, so for `K` alone the class does not always vanish.
-- **What the tests say next.** On 42 (11 cases) and 30 (3 cases), every `C'` that `H` does not
-  conjugate to `T` is conjugated in `⟨H, K⟩`. The extra elements needed are the reflections:
-  `σ` inverts `c'` and `d` inverts `t`. They act on `H^1` and should kill the class; this is the
-  cohomological form of "the dihedral form removes the twist" (tested above). **This last
-  step is not proved.** It is the precise form of the hard switch for webs.
+- **What the tests say.** On 42 (11 cases) and 30 (3 cases), every `C'` that `H` does not
+  conjugate to `T` is conjugated in `⟨T, C', K⟩`, with no reflections needed. So in these
+  examples the class vanishes inside `K`. Those chords have non-trivial slices only for
+  `δ ≡ 0 (mod 3)` (on 42), so `s ≤ 2` and `gcd(s, |M|) = 1`: `H^1 = 0`, as Shapiro predicts.
+- **Where a nonzero class can live.** We need non-trivial slices on a set `D` of residues mod
+  `n/p` whose differences generate a subgroup of order `s` with `gcd(s, |M|) > 1`. On 42
+  (`n/p = 6`, `p = 7`) take `D = {0, 2}` with slices in Z_7 that are unions of `{0}`,
+  `{1,2,4}` and `{3,5,6}`. Then `s = 3` and `M = ⟨2⟩` of order 3, so `H^1 = Z_3`.
+- **Regularity kills the class (on paper, in the centred case).** Let `Γ` be a component, `r'`
+  the number of components in its `φ`-orbit, and `s = (n/p)/r'`.
+  - `c'^{r'}` maps `Γ` to itself. On each fibre of `Γ` it acts with the same multiplier `λ`, the
+    product of the values of `u` on the components visited, and `λ` represents the class.
+  - Suppose the shifts of `k` are constant on each component. This holds when the non-trivial
+    slices are kept by the multipliers with no shift, for instance when they are all centred
+    at 0. Then each step of `c'^{r'}` has the same translation `τ`.
+  - So on a fibre, `c'^{n/p} = (c'^{r'})^s` is `b ↦ λ^s b + τ (1 + λ + ⋯ + λ^{s−1})`.
+  - Regularity needs this to be a non-trivial translation: `λ^s = 1` and a nonzero sum. If
+    `λ ≠ 1` with `λ^s = 1`, the sum is `(λ^s − 1)/(λ − 1) = 0`, so the map is the identity, a
+    contradiction. So `λ = 1` and the class vanishes.
+  - Example: on 42 with `u = (2, 1)` on the two components, `c'^6` fixes `(0, 0)` whatever the
+    shifts, because `1 + 2 + 4 ≡ 0 (mod 7)`. No regular `c'` carries the nonzero class.
+  - *Open:* the general case, where slices are centred at different points and the shifts change
+    linearly along a component. Then the translations of the steps differ, and the sum need not
+    vanish.
+- **Test** (`scripts/bci_kernel_twist.js`). For each `k ∈ K` such that `c' = t∘k` is regular,
+  read off the chord `A'` along `c'` and check that `A' = uA + b`.
+  - 42, `p = 7`, 324 chords with `D = {0, 2}`, including slices centred at different points: no
+    counterexample in the 312 whose kernel could be listed.
+  - Sizes: 216 chords with `|K| = 49` (translations only), 72 with `|K| = 441` (the order-3
+    multipliers, 126 regular `t∘k` each), and 24 with `|K| = 28224`.
 
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
