@@ -1928,6 +1928,25 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
           - A proof would use that `L` is 2-closed, as the stabiliser of `B_p` in `Aut(web)`.
             Its kernel on the `pq`-blocks then splits over `L`'s components. What is missing is
             the case where a component of `L` splits into several components of `L/K`.
+          - *What the fibre lemma in `L/K` really uses of decomposability* (on paper, not yet
+            refereed). Write `K̄` for the kernel on the `q`-blocks and `Γ_i` for the
+            components of `L/K`.
+            - `K̄ ≤ ∏ N_{Γ_i}` with `N_{Γ_i} ≤ Sym(q)`, faithfully. This needs only the
+              orbitals of `L/K`, not a product.
+            - Let `g ∈ K̄` have no fixed point. A `q`-subgroup of `∏ N_{Γ_i}` containing `g`
+              projects into `⟨g|_{Γ_i}⟩` in each factor. So `P* = K̄ ∩ ∏ ⟨g|_{Γ_i}⟩` is the
+              only Sylow `q`-subgroup of `K̄` containing `g`.
+            - So the Sylow step and "`c̄'` normalises `P*`" hold without decomposability:
+              conjugate `c̄'_q` into the Sylow subgroup that contains `t̄_q`.
+            - For `n = 2qp`, `t̄_{q'}` swaps the two `q`-blocks of each side. So any element of
+              `P*` that commutes with it is a pair (one translation on notes, one on blocks),
+              whatever `P*` is. The twist lemma then applies.
+            - **What still uses the product** is the class step. It needs Shapiro's lemma for
+              `Q = K̄'/P*`, so `Q` must be induced from one component. If `K̄` is only a
+              subdirect product, `Q` may be a diagonal subgroup, and the `λ` argument must be
+              redone for it.
+            - Not yet attempted: the case of three odd primes, and coloured webs as a proxy
+              for a second level.
         - For more primes, both are needed at every odd level. Nothing has been tested with
           three or more odd primes.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
