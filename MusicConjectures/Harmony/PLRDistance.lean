@@ -86,10 +86,6 @@ def plrDist (x y : ZMod 12 × Bool) : ℕ :=
 /-- The P, L, R graph on 12 notes, as a triad graph. -/
 abbrev plr : SimpleGraph (ZMod 12 × Bool) := FairClock.triad ![0, 4, 9]
 
-instance : DecidableRel plr.Adj := fun x y => by
-  unfold plr FairClock.triad FairClock.rel
-  infer_instance
-
 /-- **The table is the P, L, R distance.** -/
 theorem dist_plr_eq (x y : ZMod 12 × Bool) : plr.dist x y = plrDist x y :=
   SimpleGraph.dist_eq_of_forall_adj (by decide) (by decide) (by decide) x y

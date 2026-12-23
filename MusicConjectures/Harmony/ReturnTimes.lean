@@ -50,20 +50,12 @@ open scoped ENNReal
 
 variable {n : ℕ} [NeZero n]
 
-omit [NeZero n] in
-/-- With three different offsets the triad graph is regular of degree three. -/
-theorem isRegularOfDegree_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c)
-    [Fintype (ZMod n)] [DecidableRel (FairClock.triad c).Adj] :
-    (FairClock.triad c).IsRegularOfDegree 3 := fun x => by
-  rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
-  exact LoopCounts.card_triad_adj hc x
-
 /-- On a connected triad graph with three different offsets, the random walk returns to any triad
 after `2 n` changes on average. -/
 theorem returnTime_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c)
     (hG : (FairClock.triad c).Connected) [DecidableRel (FairClock.triad c).Adj]
     (x : ZMod n × Bool) : returnTime (randomWalk (FairClock.triad c)) x = 2 * n := by
-  rw [returnTime_randomWalk_of_isRegularOfDegree hG (isRegularOfDegree_triad hc) three_pos]
+  rw [returnTime_randomWalk_of_isRegularOfDegree hG (LoopCounts.isRegularOfDegree_triad hc) three_pos]
   simp [ZMod.card, mul_comm]
 
 /-- P, L and R on 12 notes (`BackbiteTriads.plr`, equal to this graph by

@@ -153,14 +153,6 @@ open LoopCounts
 
 variable {n : ℕ} [NeZero n]
 
-instance (c : Fin 3 → ZMod n) : DecidableRel (FairClock.triad c).Adj := by
-  unfold FairClock.triad FairClock.rel
-  infer_instance
-
-theorem card_adj_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c) (x : ZMod n × Bool) :
-    Fintype.card {y // (FairClock.triad c).Adj x y} = 3 := by
-  rw [← Nat.card_eq_fintype_card]; exact card_triad_adj hc x
-
 /-- **Drills on triad graphs**: with three different moves that link all triads of a note clock
 of `n` notes, a drill plays `6n` changes. -/
 theorem exists_drill_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c)
@@ -172,7 +164,9 @@ theorem exists_drill_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c)
     fun u v => (SimpleGraph.reachable_iff_reflTransGen u v).1 (hG u v)
   refine ⟨s, p, hp, ?_⟩
   rw [length_drill hp]
-  simp only [card_adj_triad hc, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
+  have h3 : ∀ v, Fintype.card {w // (FairClock.triad c).Adj v w} = 3 := fun v => by
+    rw [← Nat.card_eq_fintype_card]; exact card_triad_adj hc v
+  simp only [h3, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
     ZMod.card, Fintype.card_bool, smul_eq_mul]
   ring
 
@@ -192,8 +186,7 @@ are `2n` triads. -/
 theorem not_isEulerian_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c) (hn : 2 ≤ n)
     {u v : ZMod n × Bool} (p : (FairClock.triad c).Walk u v) : ¬ p.IsEulerian := by
   intro hp
-  have hdeg : ∀ x, (FairClock.triad c).degree x = 3 := fun x => by
-    rw [← SimpleGraph.card_neighborSet_eq_degree]; exact card_adj_triad hc x
+  have hdeg : ∀ x, (FairClock.triad c).degree x = 3 := isRegularOfDegree_triad hc
   have hodd : Fintype.card {x | Odd ((FairClock.triad c).degree x)} = 2 * n := by
     simp only [hdeg, show Odd 3 by decide, Set.ofPred_true]
     simp [ZMod.card]
@@ -215,7 +208,8 @@ theorem card_drills_plr {s t : ZMod 12 × Bool}
   have hc : Function.Injective (![0, 4, 9] : Fin 3 → ZMod 12) := by decide
   have hout :
       ∀ v, outDegree (Change (FairClock.triad (![0, 4, 9] : Fin 3 → ZMod 12)).Adj) v = 3 :=
-    fun v => (outDegree_change _ v).trans (card_adj_triad hc v)
+    fun v => (outDegree_change _ v).trans
+      (by rw [← Nat.card_eq_fintype_card]; exact card_triad_adj hc v)
   rw [ArrowWalk.card_isEulerianCircuit_head_eq (inDegree_eq_outDegree fun _ _ h => h.symm)
     (fun v => by rw [hout]; omega) e]
   simp only [hout]
@@ -545,8 +539,7 @@ theorem not_isReturnFreeDrill_triad {n : ℕ} [NeZero n] {c : Fin 3 → ZMod n}
     (hc : Function.Injective c) (hn : Even n) (next : Perm (FairClock.triad c).Dart) :
     ¬ IsReturnFreeDrill next := by
   intro h
-  have hdeg : ∀ x, (FairClock.triad c).degree x = 3 := fun x => by
-    rw [← SimpleGraph.card_neighborSet_eq_degree]; exact card_adj_triad hc x
+  have hdeg : ∀ x, (FairClock.triad c).degree x = 3 := LoopCounts.isRegularOfDegree_triad hc
   have hsum := (FairClock.triad c).sum_degrees_eq_twice_card_edges
   simp only [hdeg, Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card,
     Fintype.card_bool, smul_eq_mul] at hsum

@@ -170,15 +170,6 @@ open LoopCounts
 
 variable {n : ℕ} [NeZero n]
 
-local instance (c : Fin 3 → ZMod n) : DecidableRel (FairClock.triad c).Adj := by
-  unfold FairClock.triad FairClock.rel
-  infer_instance
-
-theorem isRegularOfDegree_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c) :
-    (FairClock.triad c).IsRegularOfDegree 3 := fun x => by
-  rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
-  exact card_triad_adj hc x
-
 /-- On a triad graph, from a change, `2 ^ m` walks of `m` more changes never step straight
 back. -/
 theorem sum_card_nonBacktrackingDartSeq_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c)
