@@ -18,8 +18,8 @@ Details are in the section "The two-sided statement" below.
   `d^2 ∤ |G|`: reduces to the quotient group on `ZMod e`); if `-A` is a union of orbits of a note
   stabilizer, `G` is 2-closed on the notes. Read by an independent referee agent (2m part).
 
-**Proved given cited theorems** (Muzychuk 1995 Theorem 3.2; Muzychuk 1999 Theorems 1.8 and 4.9 as
-Muzychuk–Ponomarenko state them; Pálfy 1987; Babai's lemma; Kovács–Somlai 2025; Evdokimov–Ponomarenko
+**Proved given cited theorems** (Muzychuk 1995 Theorem 3.2; Muzychuk, Discrete Math. 197/198 (1999)
+589–606, doi:10.1016/S0012-365X(98)00264-7, Theorem 1.8 p. 593 and Theorem 4.9 p. 603; Pálfy 1987; Babai's lemma; Kovács–Somlai 2025; Evdokimov–Ponomarenko
 2013 Theorems 4.1–4.2).
 - Odd squarefree `n`: BCI (Kovács–Somlai).
 - `n = 2 m`, `m` odd, `gcd(m, φ(m)) = 1` (30, 66, 70, 102, 130, …): BCI for every chord.
@@ -501,8 +501,12 @@ What this leaves:
    chords).
    *What the circulant-object theory gives, and why it is not enough by itself.* M. Muzychuk and
    I. Ponomarenko, "Testing isomorphism of circulant objects in polynomial time", arXiv:1812.06246
-   (J. Combin. Theory Ser. A 169 (2020) 105128), Theorem 2.1 (p. 4, collecting Theorems 1.8 and
-   4.9 of Muzychuk, Discrete Math. 197/198 (1999) 589–606, without proof): for a cyclic group of
+   (J. Combin. Theory Ser. A 169 (2020) 105128), Theorem 2.1 (p. 4), which collects Theorem 1.8
+   (p. 593: `≼`-minimal groups containing a regular cyclic group are solvable, in any degree) and
+   Theorem 4.9 (p. 603: a chain of block systems with prime ratios, the largest prime in the
+   smallest blocks) of Muzychuk, Discrete Math. 197/198 (1999) 589–606,
+   doi:10.1016/S0012-365X(98)00264-7 (`≼` defined p. 593; minimality passes to block quotients,
+   Proposition 4.1, p. 598): for a cyclic group of
    order `n = p_1 ⋯ p_d` (`p_1 ≥ … ≥ p_d`), every group minimal for their order `≼` (p. 3) among
    the overgroups of the translations is solvable, and the cosets of the subgroups of orders
    `p_1 ⋯ p_i` are block systems of it. Corollary 2.4 (p. 5) puts every such minimal group inside
@@ -511,7 +515,7 @@ What this leaves:
    compare a group with its subgroups only; the sense used here: take `L ≤ G` minimal under
    inclusion among the overgroups of `T` with `L ≼ G`. As `≼` is transitive, a subgroup
    `L' ≤ L` with `L' ≼ L` has `L' ≼ G`, so `L` is `≼`-minimal, and conjugating inside `G` keeps
-   the conjugate in `G` (to be checked against Muzychuk's Theorem 1.8 itself). For a chord
+   the conjugate in `G`, as in Muzychuk's definition of `≼` (p. 593). For a chord
    without a period the web group `G` is faithful on the notes (two blocks with the same notes
    differ by a period), so it is the group of a circulant object (the family of blocks) on `n`
    notes, and the proof of their Theorem 1.1 (p. 6) applies inside `G`: every regular cyclic `C`
@@ -1183,8 +1187,10 @@ The cases of the proof (pp. 12–15), with `p` the largest prime of `m` and `B` 
 system of `⟨R, T⟩`, with blocks of size `k`:
 - *`k` has an odd prime factor.* Proposition 5.1 and the induction, as in the paper.
 - *`k = 2`, `B` not normal for `R`* (cosets of a reflection). As in Case 1 of the paper.
-  - `⟨r⟩ ≅ Z_{2m}` is regular on the `2m` blocks, so Muzychuk 1999 Theorem 4.9 applies: the
-    degree `2m` is squarefree.
+  - `⟨r⟩ ≅ Z_{2m}` is regular on the `2m` blocks, a single orbit, as Muzychuk's statements need.
+    Conjugating into a `≼`-minimal subgroup, Muzychuk 1999 Theorem 4.9 (p. 603) gives blocks of
+    size `p`, the largest prime of `2m` (its proof uses Lemma 4.8, p. 602, with `p ∤ q - 1` for
+    every prime `q | 2m`). This is the step that DMMS cite as [15, Theorem 4.9] in Case 1.
   - Then Sylow and Lemma 4.5 finish, with `k = 2 < p`.
 - *`k = 4`, `B` not normal* (cosets of `⟨s, z⟩`, where `z = r^m` is central). Then `z` lies in
   `fix_R(B)`, so `fix_G(B) ≠ 1`, and its orbits refine `B`. This contradicts minimality, as in
