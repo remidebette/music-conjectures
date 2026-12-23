@@ -1685,8 +1685,28 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     - The DMMS step is pure group theory.
     - The fibre lemma with the Sylow step uses only the full kernel of a 2-closed group on the
       fibres: products over components, faithfulness through a non-trivial slice, the edge
-      identity, the common centre, and regularity. Each of these reads the same with several
-      colours, including colours inside a side. This is on paper and not yet refereed.
+      identity, the common centre, and regularity. With several colours, including colours
+      inside a side, a cold referee found that most of it carries over, **but not verbatim**:
+      - *(H) is needed:* some note–block slice of some colour must be non-trivial, that is,
+        the cross colours are not invariant under `+n/p`. Without (H), no component meets
+        both sides. Then `C_P(t_{p'}) = Z_p × Z_p`, and the conclusion itself fails.
+        - Counterexample on 30 with `p = 5`. Colour note pairs and block pairs by whether
+          `y − x = 6`, and note–block pairs by whether `(z − y) mod 6 ∈ {0, 1}`.
+        - Then `c'` = `+1` on notes and `+7` on blocks is regular and lies in `t K`. But it is
+          conjugate to no generator of `T` in the full group, even with side swaps: `c'^6` is
+          `+6` on notes and `+12` on blocks.
+        - In the one-chord case, (H) is aperiodicity.
+      - Under (H), faithfulness, `K = ∏_Γ N_Γ`, the Sylow step and the constant multiplier on
+        a component hold.
+        - The common centre holds too: note–note and block–block centres are 0, and the cross
+          centres are constant.
+        - Regularity and the `p`-part step hold.
+      - Self-slices (a fibre to itself) are trivial for the component graph. They only force a
+        centre of 0 when `v ≠ 1`.
+      - Tests by the referee, drawing `k ∈ K` and testing `c' = t k`. On cross-aperiodic
+        coloured webs (166 on 30, 66 on 42; about 9000 regular `c'`): no failure. On
+        cross-periodic ones, 3 of 14 webs on 42 fail.
+      - So the induction must also show that (H) holds for each quotient it meets.
     - So BCI on `n = 2m` would follow, by induction on the number of primes, from one lemma:
       **when `p` is the largest prime, `L/K` is 2-closed.** That lemma would also be needed for
       coloured webs, since the induction passes through them.
