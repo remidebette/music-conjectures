@@ -38,9 +38,9 @@ Details are in the section "The two-sided statement" below.
      - Regularity kills it on every component fixed by `t̄`.
      - It is open for a pair of components swapped by `t̄` whose `Q` is `t̄`-stable but not a
        product (diagonal or anti-diagonal).
-     - The diagonal case occurs (6 chords on 42). A second referee gave a proof that the class
-       vanishes for every regular element when `q = 3`, so BCI would follow for `n = 6p`
-       (42, 78, 114, …). It awaits a third, independent check.
+     - The diagonal case occurs (6 chords on 42). For `q = 3` a proof shows that the class
+       vanishes for every regular element. A third referee found that it holds with repairs.
+       So **BCI holds for chords on `n = 6p`** (42, 78, 114, …), given the cited theorems.
      - Open: `q ≥ 5` (the anti-diagonal case), and three odd primes.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
@@ -2076,8 +2076,32 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - 289 chords had elements of class `−1` in the quotient. In all of them one
                   half was constant, and in 244 the partial reflection was checked to be an
                   automorphism.
-              - **If this holds, BCI for chords on `n = 6p` (42, 78, 114, …) follows from the
-                chain above** (with DMMS and Muzychuk's theorems as cited).
+              - *Third referee (adversarial): holds with repairs.*
+                1. Regularity: on each parity the map is `y ↦ m y + a_ε` with one `m`
+                   (`Sym(3) = AGL(1, 3)`, and the 6-cycle condition gives `m_0 m_1 = 1`). For
+                   `m = −1` regularity means `a_1 ≠ a_0`. For `m = +1` it means
+                   `a_0 + a_1 ≠ 0`, and the class is 0 at once.
+                2. The `q`-blocks need not be `L`-invariant. It is enough that `c̄'` and `t̄`
+                   keep them, which the DMMS step in the quotient gives. `P*`, `Q` and `φ` live
+                   in the stabiliser of the `q`-blocks.
+                3. Mixed `m`: `λ = 1` comes from the twist lemma's step 2 when there are 1 or 2
+                   components at level `p`. With 3 or 6, each half has at most one non-trivial
+                   slice, and the kinds alone give the contradiction.
+                4. Step 4 of the `m = −1` case: `λ = 1` holds only when `ν` has a non-trivial
+                   slice, and then there is one component at level `p`. If `ν` is trivial,
+                   `κ` is constant by `λ_0 λ_1 = 1` alone, `ν` is symmetric automatically, and
+                   the partial reflection still exists.
+                5. The class formalism: cocycles satisfy `z·φ(z) = 1`, coboundaries are
+                   `u·φ(u)^{-1}`. This is harmless for `q = 3`, since `Q` has exponent 2. A
+                   component fixed by `φ` is handled apart, by the regularity argument.
+                - *Its own test* (a checker written afresh): 503 aperiodic chords on 42 (3406
+                  regular images) and 185 on 78 (1204), in seven families. There were 0
+                  images not conjugate to a pair of equal translations, 0 with mixed `m`, and
+                  0 regular lifts with `α ≠ β`. On the draft's diagonal chord, the 6 bad
+                  elements of `L/K` were found again, and none lifts.
+              - **So, with the chain above and the cited theorems (DMMS, Muzychuk 1999 Theorems
+                1.8 and 4.9, CFSG), BCI holds for chords on `n = 6p`** (42, 78, 114, …), as
+                three referees have read it. It is not yet formalised.
             - **Still open:** the anti-diagonal case `M/M^2` for `q > 3` (`n = 2qp` with
               `q ≥ 5`, such as 110 or 130), and three odd primes.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
