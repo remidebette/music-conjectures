@@ -1438,7 +1438,8 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
     orders) they are conjugate by an element of `P`. That element conjugates `(t x)_{p'}`
     itself to `t_{p'}`, since both are `≡ t_{p'}` modulo `P`.
   - After this, `c'_p` commutes with `t_{p'}`. Now `P = ∏_Γ Z_p`, with one translation per
-    component (by the common-centre fact below, the shifts are one per component). `t_{p'}`
+    component, the same on its note and block fibres: for multiplier 1, `X + d = X` with `X` a
+    non-trivial slice forces `d = 0`. `t_{p'}`
     moves the components of an orbit and does not change the `p`-coordinate. So
     `C_P(t_{p'}) = T_p`, hence `c'_p ∈ T_p` and `⟨c'⟩ = T`.
   - This uses only Schur–Zassenhaus (cf. `exists_conj_eq_of_coprime` in `BCITwoM.lean`, from
@@ -1468,8 +1469,10 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
     `(1 − v) c_δ`, where `c_δ` is the unique point fixed by the stabiliser of `X_δ` in
     `AGL(1, p)`. Around a cycle these differences sum to 0. So `δ ↦ c_δ` extends to an additive
     map on `⟨D − D⟩`, whose order is prime to `p`, so it is constant. **So a multiplier `v ≠ 1`
-    exists on a component only if all its slices share one centre `c`.** Conjugating by the
-    translation by `c` on the `p`-coordinate (an element of `T`) then centres every slice at 0.
+    exists on a component only if all its slices share one centre `c`.** Then all note shifts on
+    the component are equal, which is all the computation below uses. (Centring is not needed;
+    relabelling the blocks alone, `z ↦ z − c̃`, would replace `A` by `A − c̃`, with the same BCI
+    status.)
   - So `Q = ∏_Γ M_Γ`, one group `M_Γ ≤ Z_p^×` per connected component `Γ` of the graph on fibres
     joined by non-trivial slices. `M_Γ` is the set of `v` that keep every slice about the common
     centre, and it is trivial if the centres differ. The factors are independent, since the
@@ -1490,8 +1493,8 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   - `c'^{r'}` maps `Γ` to itself, with the same multiplier `λ` on each of its fibres: the
     product of the values of `u` on the components visited. `λ` is the Shapiro image of the
     class.
-  - If `λ ≠ 1`, the common-centre fact applies. In centred coordinates the shifts are one per
-    component, so each step of `c'^{r'}` has the same translation `κ`. (A direct proof of this
+  - If `λ ≠ 1`, the common-centre fact applies: the note shifts are equal along a component, so
+    on note fibres each step of `c'^{r'}` has the same translation `κ`. (A direct proof of this
     step, through a "centre system" carried by `c'^{r'}`, is in the history of this file.)
   - So on a fibre, `c'^{n/p} = (c'^{r'})^s` is `y ↦ λ^s y + κ (1 + λ + ⋯ + λ^{s−1})`.
   - Regularity needs this to be a non-trivial translation, so `λ^s = 1` and the sum is nonzero.
@@ -1507,38 +1510,51 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   - Sizes: 216 chords with `|K| = 49` (translations only), 72 with `|K| = 441` (the order-3
     multipliers, 126 regular `t∘k` each), and 24 with `|K| = 28224`.
 
-**Assembly: the fibre lemma and what it leaves** (2026-12-23).
+**Assembly: the fibre lemma and what it leaves** (2026-12-23; read by a second cold referee,
+"holds with repairs", repairs applied).
 
-*Fibre lemma* (on paper; referee pending). Let `A` be an aperiodic chord on squarefree `n`, `p | n`
-prime, and `L ⊵ K` as in "The fibre step as a cohomology class", with every fibre group `K^F`
-affine. Let `C' ≤ L` be regular on both sides, with the fibres as the orbits of its subgroup of
-order `p`, and acting on the fibres as `T` does. Then `C'` is conjugate to `T` in `⟨t⟩ K`.
+*Fibre lemma* (refereed twice). Let `A` be an aperiodic chord on squarefree `n` and `p | n` prime.
+Let `L` be the full stabiliser of the fibre partition `B_p` in the side-keeping web group, and
+`K` its full kernel. Suppose every fibre group `K^F` is affine. Let `C' ≤ L` be regular on both
+sides, with the fibres as the orbits of its subgroup of order `p`, and acting on the fibres as
+`T` does. Then `C'` is conjugate to `T` in `⟨t⟩ K`.
 
-*Consequence* (conditional). Let `p` be the largest prime of `n`.
-- By the first step of the DMMS adaptation, every regular dihedral `R_2` can be conjugated in
-  `⟨R_1, R_2⟩` so that `C'_p` has the fibres as orbits. Then `C' ≤ L`, since `C'` keeps the
-  orbits of its own normal subgroup.
-- Suppose also that `C̄'` is conjugate to `T̄` **in `L/K`**. Choose the generator `c'^i` with
-  `i ≡ j^{-1} (mod n/p)` and `i ≡ 1 (mod p)`. It acts on the fibres as `t`, and the fibre lemma
-  applies.
-- So BCI holds for `A` whenever:
-  - (i) the fibre groups are affine;
-  - (ii) regular cyclic subgroups of `L/K` that come from `L` are conjugate in `L/K`.
+*Consequence* (conditional), for an aperiodic `A` on `n = 2m`, `m > 1` odd and squarefree, with
+`p` the largest prime of `m` (only the DMMS step uses that `p` is the largest).
+1. *The dihedral groups.* Write `C'` in its own coordinates as the web of a chord `A'` (Babai).
+   The map `i ↦ −i` that swaps the sides is then a web automorphism inverting `C'`. So
+   `R_2 = ⟨C', σ⟩` is regular dihedral of order `2n`, and likewise `R_1 = ⟨T, d⟩`.
+2. *The first step* (**assumed; it rests on the DMMS adaptation, still to be checked**): there is
+   `g ∈ ⟨R_1, R_2⟩` such that `⟨R_1, R_2^g⟩` has a block system with blocks of size `p` inside
+   the sides. A cyclic group has one block system of each size, so these blocks are the orbits of
+   `T_p` and of `(C'^g)_p`. Conjugation keeps the sides partition, so `C'^g` keeps the sides,
+   and `C'^g ≤ L`. Write `C'` for `C'^g`.
+3. *The lift* (**assumed: condition (ii)**): `C̄'` is conjugate to `T̄` in `L/K`.
+   - Conjugate `C'` by a lift `h ∈ L`. This keeps `B_p`, so `C'_p` still has the fibres as
+     orbits.
+   - `C' ∩ K = C'_p`, so `C̄'` has order `n/p`, and `h^{-1} c' h ≡ t^j` on the fibres with `j`
+     prime to `n/p`.
+   - Take `i` prime to `n` with `i j ≡ 1 (mod n/p)`. Then `(h^{-1} c' h)^i` acts on the fibres
+     as `t`.
+4. *The fibre lemma* (condition (i): affine fibres) gives `γ` in the web group with
+   `C'^γ = T`. If `γ` swaps the sides, use `γ d` instead: `d` normalises `T`.
+5. Babai's lemma then gives `A' = u A + b`.
 
-*What (ii) is.* It is the old break point 2 (the "lift"). `L/K` is the group that `L` induces
-on the fibres, and it can be much smaller than the group of the coloured quotient web: 1029
-elements against `3.8·10^11` in the 42 example. Induction on `n/p` gives conjugacy in the
-quotient web's group, not in `L/K`.
-- (ii) holds when `L/K` is the whole group of the quotient web and BCI holds for coloured webs
-  on `n/p`.
-- In general it does not follow from the fibre lemma, which is a statement about the bottom
-  level of a 2-closed group only. It uses that the kernel is the full product of its components'
-  multiplier groups, which images do not keep.
+*What remains,* for BCI on every aperiodic `A` with `n = 2m`:
+- **the DMMS adaptation**, which gives step 2 (marked "to be checked" above);
+- **condition (ii)**, the lift from `L/K`. This is the old break point 2: `L/K` can be much
+  smaller than the group of the coloured quotient web (1029 against `3.8·10^11` on 42).
+  - For (ii) to follow from "`L/K` is the whole coloured quotient group" plus induction, the
+    colours must be the `AGL(1, p)`-orbits of the slices `X_δ`, since `L` moves `X_δ` to
+    `v X_δ + s`.
+  - BCI for webs coloured that way is a different statement from BCI for chords.
+- **condition (i)**: the fibres whose group is 2-transitive. Their slices are a single point
+  or a Singer or Paley difference set, or the complement of one.
+- **periodic chords**, which this route does not address.
 
-*Status.* For webs, the twist on the smallest fibres (the hard switch, `q | p − 1`) is settled in
-the affine case. What remains for BCI on every `n = 2m`:
-- the lift (ii);
-- the non-affine fibres (Singer cycles in `PSL(d, q)`, corrected Lemma 3).
+The Dobson–Morris route (Theorem 8.4, above) would give the conjugacy directly, but it is not
+used here, since we could not verify the steps listed there. Its switching steps play the role
+that (ii) plays here.
 
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
