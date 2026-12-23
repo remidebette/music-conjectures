@@ -1261,6 +1261,24 @@ with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k 
    - **The last step** (`ρ_1`, `τ_3`, `δ_1`, p. 24) **holds** for `D_{4m}`: the reflections
      invert the unique cyclic subgroup of index 2. A typo on that page: read `δ_1 ρ_2 δ_1^{-1}`.
 
+**Repairing Theorem 8.4 for webs: first observations** (2026-12-23, on paper).
+- *Block systems on both sides are dihedral.* Write `S_1 = T`, and let `S_2'` be the current
+  conjugate of `C`. Suppose, for some `d | 2m`, the orbits of the subgroups of order `d` of `S_1`
+  and of `S_2'` agree on **both** sides. Those subgroups are characteristic in the cyclic groups,
+  so they are normal in `R_1` and in `R_2'`. So their common orbits form a block system of
+  `⟨R_1, R_2'⟩`, not only of `⟨S_1, S_2'⟩`. On both sides, the blocks of the cyclic pair and
+  of the dihedral pair are the same.
+- *Why termination fails, made precise.* Theorem 8.2 (4) produces agreements on **one** side only
+  (the side `C`). The next round conjugates by an `h' ∈ ⟨R_1, R_2'⟩` to re-minimise. If `h'`
+  swaps the sides, a one-sided agreement on `C` is carried to `C'`, where `S_1` and `S_2'` need
+  not agree, and it can be lost.
+- *Candidate increasing quantity:* the set of pairs `(d, side)` on which `S_1` and `S_2'` agree.
+  It increases strictly in each round of Theorem 8.2. It is kept by any re-minimising `h'` that
+  keeps the sides and normalises `S_1`'s subgroups, which is the case for `h' ∈ T ⋊ ⟨multipliers⟩`
+  inside the group. **The open question is whether minimality (DM Corollary 5.6, Lemma 5.5) can
+  be reached by such an `h'`.** Lemma 5.5 produces its `γ` by Sylow-type switching between pairs
+  of primes, which keeps the sides but need not normalise `S_1`.
+
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
    sides) is not affected.
