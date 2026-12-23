@@ -2382,8 +2382,34 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                    are constant in `s`, so the dilation matters only on rows in `N*`.
                 - Case (b)'s order argument and the period from two constant halves are fine
                   where the lemma applies.
+            - **Obstacle 2's gaps, attacked** (on paper, not yet refereed).
+              - *Reduction:* in case (b) the only edges between the moved set and the rest are
+                the edges of the constant non-trivial half, with row `Y`. So `Ψ` may drop the
+                `s`-part, the `x`-part, or both, according to the translation symmetries
+                `Per(Y)`, which are `0`, `Z_r × 0`, `0 × Z_p` or everything.
+              - *Gap B (`r`-multipliers varying along `w`):* closed in every sub-case except
+                one.
+                - `Y = Z_r × X_Y`: keep the `s`-part of `c'` and drop its `x`-part.
+                - `Y = S_0 × Z_p`: drop the `s`-part. A no-`s`-shift lemma gives `θ = 0`
+                  when the `p`-multiplier of the iterate is 1, or has order prime to `r`.
+                - **Left:** `r | p − 1` with "spiral" rows `X_σ = f^σ(X_0)`, `f` affine of
+                  order divisible by `r`. One common spiral is sketched; several are open.
+              - *Gap A (single-slice rows):* `H_p ∩ (0 × Z_r) = 0` holds exactly when all the
+                non-trivial `p`-slices sit at one position of `s`.
+                - The chord is then a generalised wreath product, `A = (B × Z_p) ∪ A'` with
+                  `A'` on one layer: the web is `r` copies of `web(A')` plus complete
+                  bipartite blocks.
+                - Case (b) is closed there when `gcd(r, p − 1) = 1` and the stabilisers' multiplier group is
+                  trivial. The general multiplier group is sketched.
+                - **Left:** `r | p − 1` with layer multipliers of order `r`, the same spiral
+                  phenomenon.
+                - Another route, sketched: reduce the wreath product to BCI on `Z_{2qp}` and on `Z_{2qr}`
+                  (both covered by the `2qp` result), glued by CRT. It needs the layers to be
+                  invariant, which is open.
+              - *So the configuration left in obstacle 2 is `r | p − 1`.* The first `n` where it
+                can occur is `330 = 2·3·5·11`, not 210 (`5 ∤ 6`).
             - **Still open:** three odd primes, which needs:
-              - obstacle 2's two gaps (single-slice rows; `r`-multipliers varying along `w`);
+              - a referee of the gap repairs, and the spiral case `r | p − 1` in obstacle 2;
               - obstacle 3, the middle-level multipliers.
               Also open: `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
