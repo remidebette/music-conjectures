@@ -99,6 +99,7 @@ public import MusicConjectures.Paths.FairDihedralPaths
 public import MusicConjectures.Paths.FairDihedralMix
 public import MusicConjectures.Paths.FairDihedral
 public import MusicConjectures.Paths.FairDihedralMoves
+public import MusicConjectures.Paths.ChangeDrills
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 public import MusicConjectures.VoiceLeading.VoiceToursTwelve
