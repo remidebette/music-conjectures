@@ -1,5 +1,63 @@
 # Draft: BCI for `2 q p` note clocks (42, 66, 78, …), paper first
 
+## Current state (2026-12-23), in five minutes
+
+The question: is every chord on `n` notes an affine image of every chord with the same web (BCI),
+for squarefree `n`? Equivalently (Babai), is every cyclic subgroup of the web group `G` that is
+regular on notes and blocks conjugate in `G` to the adding maps `T` (`WebConjugacy`)?
+Details are in the section "The two-sided statement" below.
+
+**Proved, no citation needed.**
+- In Lean (`MusicConjectures/Chords/BCITwoM.lean`, standard axioms only): Lemma 2's web part and
+  conjugation (`keepsWeb_lemma2`, `classShift_conj_add`), the multiplier that removes a twist
+  keeps the web (`keepsWeb_twistMul`, `exists_target`), `r α ∈ P ⇒ α ∈ P` for `r` prime to `m`, and
+  Lemma 3's group step (`exists_conj_eq_of_coprime`, from PaperLib's Hall conjugacy theorem,
+  AI-written and agent-reviewed).
+- On paper: Lemma 2 (for `n = 2 m`, `m` odd, the odd part decides); case (ii a) (faithfulness
+  by the cycle argument); the multiplier step; the Sylow-fibre step (`n = e d`, `d` prime,
+  `d^2 ∤ |G|`: reduces to the quotient group on `ZMod e`); if `-A` is a union of orbits of a note
+  stabilizer, `G` is 2-closed on the notes. Read by an independent referee agent (2m part).
+
+**Proved given cited theorems** (Muzychuk 1995 Theorem 3.2; Muzychuk 1999 Theorems 1.8 and 4.9 as
+Muzychuk–Ponomarenko state them; Pálfy 1987; Babai's lemma; Kovács–Somlai 2025; Evdokimov–Ponomarenko
+2013 Theorems 4.1–4.2).
+- Odd squarefree `n`: BCI (Kovács–Somlai).
+- `n = 2 m`, `m` odd, `gcd(m, φ(m)) = 1` (30, 66, 70, 102, 130, …): BCI for every chord.
+- Any squarefree `n`: every chord whose web group is 2-closed on the notes (Muzychuk 1995).
+- Any squarefree `n`: if the Schur ring of `G` on the notes has trivial radical and no rank-2
+  factor, `G` is 2-closed, so the previous line applies.
+- On 42 and 66, every non-2-closed chord of the samples (15 on 42: Fano plane or kind W; 5 on 66:
+  Paley biplane), through the Sylow-fibre step.
+
+**Proved by computation.** Of the 9 subgroups of `S_6` containing the 6-cycle, all but one (order
+36) have conjugate regular cyclic subgroups (`scripts/bci_adam_small.js`); the quotient checks of
+the 20 chords above (`scripts/bci_fibre_quotient.js`, `bci_fibre_step.js`).
+
+**Tested, no failure** (`scripts/bci_web_conjugacy.js`): 30, 42 (400 chords each), 66, 70, 78
+(200 each), and the chords with groups above `10^8` elements by sampling (42: 111, 78: 31). The
+2-closure classification (`scripts/bci_web_twoclosure.js`): 30 (1000 chords), 42 (1500), 66 (400),
+70 (400), 78 (200).
+
+**Open.**
+- The radical case (Schur ring a generalized wreath product): the cosets of `L` may not be blocks
+  on the block side; the image on the cosets may be smaller than the group of the coloured quotient
+  web; and the kernel step inside `K T` (Muzychuk's Proposition 3.2 needs 2-closure).
+- The Sylow-fibre step when `d^2` divides `|G|`, or when `d < n/d` (then `d^2 ∤ |G|` is not
+  automatic): the 5 non-2-closed chords of the 70 sample (rank 2 on `ZMod 7`, `7 < 10`) and 4 of
+  the 30 sample (on `ZMod 5`) are of this kind; 30 is covered by the `2 m` theorem, 70 too.
+- `n = 4 m`.
+- A Lean proof of the assembled argument; Muzychuk, Pálfy and Babai are not in Lean.
+
+**Counterexamples to intermediate claims.**
+- `[0,1,10,17,19,20,23]` on 30: not 2-closed on the notes, with no rank-2 coordinate (radical case).
+- `[0,3,6,8,9,12,14,15,18,20,21,23,24,27,30,32,33,36,38,39]` on 42, `L` of order 2: the image
+  on the cosets (1029 elements) is not the group of the coloured quotient web (`3.8 · 10^11`).
+- On 42, 30 of 50 wreath conditions have cosets of `L` that are not blocks on the block side.
+- On 30, twists `λ` of order 2 (11, 4, 14): conjugating by powers of `τ c` cannot remove them
+  (the multiplier does).
+- The order-36 subgroup of `S_6`: regular cyclic subgroups not all conjugate.
+- `{0,1,4,6,12}` on 18 (`gcd(9, 6) = 3`): fails at the Pálfy step, as the theory says it must.
+
 Status: **draft, not proved**. A plan for `n = m p` with `m = 2 q` (`q` an odd prime) and `p > m`
 a prime: 42 = 6·7, 66 = 6·11, 78 = 6·13, 110 = 10·11, …. 30 = 6·5 and 70 = 10·7 have `p < m`
 and are left for later. Words as in `bci-note-clocks.md`: the classes are the residues modulo `m`
