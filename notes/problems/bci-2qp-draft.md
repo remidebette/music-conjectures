@@ -1754,7 +1754,8 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
        - Without (H), the conclusion fails even for groups: in the referee's example,
          `⟨c'⟩ = {(+k, +7k)}` is conjugate to `T` by `z ↦ 13 z` on blocks only, and that map
          is not in the group.
-    - **A route with no lifting step** (2026-12-23, on paper; to be refereed). The fibre lemma
+    - **A route with no lifting step** (2026-12-23, on paper; a cold referee found it holds with
+      repairs, applied here). The fibre lemma
       need not be applied to a 2-closed group. Run it inside the image group itself.
       - *Decomposable groups.* Call a group `G` on notes ⊔ blocks *decomposable* for a block
         system `𝓑` (inside the sides, made of `T`-orbits) if the kernel `K_𝓑` of `G` on `𝓑` is
@@ -1768,30 +1769,46 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
         of fibres is `(K_{pq} ∩ L) K / K`.
         - Restricting an element of `K_{pq} ∩ L` to one component (identity elsewhere) gives
           an element of `G`, by decomposability, and it still keeps `B_p`.
-        - So `K_{pq} ∩ L`, and its image, are products over the components.
-        - The same holds at every level of the DMMS chain.
+        - So `K_{pq} ∩ L`, and its image, are products over `G`'s components at level `pq`.
+        - **This is not yet decomposability of `L/K`** (referee). Its own components, read
+          from the orbitals of `L/K` on fibres, are never coarser than `G`'s. Restrict
+          `t^{n/(pq)}` to one `G`-component: it lies in `G`, keeps `B_p`, and moves fibres on
+          that component only, so the slices of `L/K` between different `G`-components are
+          trivial.
+          - They can be finer: a `G`-slice can be non-trivial on points while every pair of
+            fibres meets it. The fibre lemma in `L/K` needs the product over the finer ones.
+          - So decomposability of each quotient for its own components is a hypothesis to be
+            proved. The referee's test held in all 145 random chords (60 on 30, 60 on 42, 25 on
+            70), though with only a few `q`-blocks these hardly exercise splitting.
       - *What the fibre lemma uses of `K`.*
         - Its elements keep the orbital slices of `G`. This is true for any group, since `G`
           keeps its own orbitals, and every orbital is `T`-invariant.
         - Faithfulness on one fibre per component: through a non-trivial orbital slice, as
           before.
-        - `K` is a product over components, so `P' ≤ G` (the restrictions of `t_q`) and
-          `Q = K'/P'` is an induced module. That gives Shapiro's lemma and the `λ` argument.
+        - `K` is a product over components, so `P' ≤ G` (the restrictions of `t^{n/p}`), and
+          `Q = K'/P'`, defined inside `G`, is an induced module. `K'` lies in the affine maps
+          with one multiplier per component. The converse (that every such map is in `G`)
+          fails for groups that are not 2-closed, and the proof does not use it. That gives Shapiro's lemma and the `λ` argument.
         - The class is then zero in `H^1(⟨φ⟩, Q_G)`, and its coboundary is realised in `G`.
         - Schur–Zassenhaus happens inside `⟨t⟩ P' ≤ G`.
         - So the conjugator lies in `⟨t⟩ K ≤ G`, and **no lift is needed.** On the 70 chord,
-          the conjugators are taken in `AGL(1, 10)` itself, not in its 2-closure.
-      - *The scheme* (induction on the number of primes). The statement: for a group `Ĝ`
-        whose side-keeping part `G` is decomposable at every level, and which contains
-        `R_1, R_2` regular dihedral with common sides, `C'` is conjugate to `T` in `G`.
+          the conjugators are taken in the image group of order 40 itself (`Z_10 ⋊ Z_10^×`), not in
+          its 2-closure.
+      - *The scheme* (induction on the number of primes). The statement: let `Ĝ`
+        contain `R_1, R_2` regular dihedral with common sides, and let its side-keeping part
+        `G` be decomposable, for its own components, at every level of the chain of residue
+        classes. Suppose also that (H) holds at every odd level. Then `C'` is conjugate to `T`
+        in `G`.
         - Proof step. The DMMS first step gives `g` with `B_p` a block system of
           `⟨R_1, R_2^g⟩`.
         - The images of `R_1, R_2^g` in `L̂/K̂` are regular dihedral on the fibres, and
           `L̂/K̂` is decomposable again. So by induction `C̄'^g ~ T̄` in `L/K`.
         - Any element of `L/K` lifts to `L` by definition, so `C'` is conjugate in `L` to a
           group acting on the fibres as `T`.
-        - The fibre lemma in `L` finishes. `L` is decomposable, its kernel is `K`, and (H)
-          passes from `G` to `L`, since finer orbitals keep a non-trivial slice.
+        - The fibre lemma in `L` finishes. The kernel of `L` on `B_p` is `K`. (H) passes from
+          `G` to `L`, since finer orbitals keep a non-trivial slice. `L`'s components equal
+          `G`'s, by the translation argument above at level `p`. If the conjugator swaps sides,
+          multiply it by `d`, or by `d̄` in a quotient.
         - The conjugator lies in `G` at every step. The earlier lifting problem came only from
           looking for it in a 2-closure.
       - *What remains.* (H) for the orbitals of each image group, at each level: some
@@ -1809,10 +1826,15 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
         - So in every test, (H) held for aperiodic chords.
       - *The last level*, the prime 2, from blocks of size `m` to the sides, needs no (H). A
         regular cyclic group of order 2 on each side is unique.
-      - **For `n = 2qp` the route then rests on one lemma:** for an aperiodic chord, the
-        orbitals of `L/K` (with `p` the largest prime) are not invariant under `+(n/p)/q` on
-        note–block pairs. It held in every test. For more primes, the same is needed at every
-        odd level.
+      - **For `n = 2qp` the route then rests on two lemmas,** both of which held in every test:
+        1. *Decomposability:* the kernel of `L/K` on the `q`-blocks is a product over the
+           components of `L/K` itself.
+        2. *(H) in the quotient:* for an aperiodic chord, the note–block orbitals of `L/K`
+           (with `p` the largest prime) are not invariant under `+(n/p)/q` on the block
+           coordinate.
+        - At the top level, (H) for the web itself is aperiodicity.
+        - For more primes, both are needed at every odd level. Nothing has been tested with
+          three or more odd primes.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
       2-closures. His Proposition 4.1 (p. 597) says that the action of a `≼`-minimal group on
       an invariant block system is again `≼`-minimal. That would give the passage to quotients
