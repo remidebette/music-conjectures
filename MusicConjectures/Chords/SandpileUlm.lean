@@ -24,7 +24,7 @@ cyclic summands).
 * `AddCommGroup.card_ulmSubgroup_mul_card_torsionBy`: `|p^k G ∩ G[p]| · |G[p^k]| = |G[p^(k+1)]|`.
 * `AddCommGroup.ulmInvariant_eq_of_card_torsionBy_eq`: equal counts of the elements killed by
   the powers of `p` give equal invariants at `p`.
-* `Sandpile.exists_injective_index_of_counts`: if `G` and `H` have the same counts at every prime
+* `Sandpile.exists_injective_index_of_ulmInvariant`: if `G` and `H` have the same counts at every prime
   `q ≠ p`, and at `p` the counts of `E_G` and `E_H` where `E_H` embeds in `E_G` with index `p`,
   then `H` embeds in `G` with index `p`.
 
