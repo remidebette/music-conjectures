@@ -2324,9 +2324,46 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               full multiplier group, and `M^{c̄'}` the multipliers constant on each orbit. In
               words: some scaling by `j^{-1}`, up to a constant on each orbit, must be a web
               automorphism. Open.
-            - **Still open:** three odd primes. That needs obstacle 1 when every row has
-              constant kind (`N = ∅`), obstacle 2 posed and proved, and obstacle 3. Also open:
-              `n = 4m`, and Lean.
+            - **Obstacle 1 for every aperiodic chord** (on paper, not yet refereed).
+              - Replace `N` by `N*`, the rows that are not constant in `s` *as sets*. `G_1`
+                sees only kinds, but `c'` acts on the actual slices, so the stronger set can
+                be used.
+              - *Steps:*
+                1. The normalisation at level `r` needs no `N`. `c̄'^{2qp}` is an `r`-cycle
+                   on each `r`-block, so the Sylow `r`-subgroup of the kernel that contains
+                   it is unique.
+                2. Lemma 1 holds for `N*`. Either the row has slices that are not translates
+                   of each other, and the covering argument applies. Or the row is
+                   `Y_D + σ_D(t)`, and a character argument over `Z_r × Z_r` in
+                   characteristic `p` gives `μ = μ'`.
+                3. `N*` is invariant under `D ↦ D + β − α`, so `β − α ∈ ⟨N* − N*⟩`.
+                4. `N* = ∅` gives the period `(0, 1, 0)` of `A`.
+                5. The key step runs unchanged, so `α = β`.
+              - The families feared before do not survive. `σ_D` affine in `s` is a
+                homomorphism `Z_r → Z_p`, hence 0. Slices `ω^s Y_D` fall under the covering
+                argument.
+            - **Obstacle 2, posed and mostly proved** (on paper, not yet refereed).
+              - *Row lemma:* for a row `D` with a non-trivial slice,
+                `A_{c̄'D} = Φ(A_D)` with `Φ ∈ AGL(1, r) × AGL(1, p)`. So the level-`q`
+                "kind" of a row is its orbit under that group.
+              - *Halves and types:* a half is CT, CN or NC on the row sets `A_{η, w}`.
+              - *Proved:*
+                - the mixed-half lemma (characters of `Z_q × Z_q`, in characteristic `r` for
+                  one coordinate and `p` for the other);
+                - two constant halves give the period `(0, 1, 0, 0)`;
+                - case (a).
+              - *Proved except for one gap:* cases (b) and (c).
+                - In (b), `o = ord(m)` divides `q − 1`, which is prime to `r` and `p`.
+                - In (c), `μ_0 μ_1 = 1` (Lemma 1' with `N*`) excludes a symmetry of order `q`
+                  when `q | r − 1`.
+              - **Gap:** `λ = 1` when the `p`-components split along `s`, which happens
+                when every relevant row has a single non-trivial `p`-slice. This is the
+                analogue of the referee's repair 1 at `2qp`.
+            - **Still open:** three odd primes, which needs:
+              - a referee of the two items above;
+              - the single-slice gap in obstacle 2;
+              - obstacle 3, the middle-level multipliers.
+              Also open: `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
