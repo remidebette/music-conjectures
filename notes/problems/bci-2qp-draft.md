@@ -1516,6 +1516,39 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   - Sizes: 216 chords with `|K| = 49` (translations only), 72 with `|K| = 441` (the order-3
     multipliers, 126 regular `t∘k` each), and 24 with `|K| = 28224`.
 
+**Assembly: the fibre lemma and what it leaves** (2026-12-23).
+
+*Fibre lemma* (on paper; referee pending). Let `A` be an aperiodic chord on squarefree `n`, `p | n`
+prime, and `L ⊵ K` as in "The fibre step as a cohomology class", with every fibre group `K^F`
+affine. Let `C' ≤ L` be regular on both sides, with the fibres as the orbits of its subgroup of
+order `p`, and acting on the fibres as `T` does. Then `C'` is conjugate to `T` in `⟨t⟩ K`.
+
+*Consequence* (conditional). Let `p` be the largest prime of `n`.
+- By the first step of the DMMS adaptation, every regular dihedral `R_2` can be conjugated in
+  `⟨R_1, R_2⟩` so that `C'_p` has the fibres as orbits. Then `C' ≤ L`, since `C'` keeps the
+  orbits of its own normal subgroup.
+- Suppose also that `C̄'` is conjugate to `T̄` **in `L/K`**. Choose the generator `c'^i` with
+  `i ≡ j^{-1} (mod n/p)` and `i ≡ 1 (mod p)`. It acts on the fibres as `t`, and the fibre lemma
+  applies.
+- So BCI holds for `A` whenever:
+  - (i) the fibre groups are affine;
+  - (ii) regular cyclic subgroups of `L/K` that come from `L` are conjugate in `L/K`.
+
+*What (ii) is.* It is the old break point 2 (the "lift"). `L/K` is the group that `L` induces
+on the fibres, and it can be much smaller than the group of the coloured quotient web: 1029
+elements against `3.8·10^11` in the 42 example. Induction on `n/p` gives conjugacy in the
+quotient web's group, not in `L/K`.
+- (ii) holds when `L/K` is the whole group of the quotient web and BCI holds for coloured webs
+  on `n/p`.
+- In general it does not follow from the fibre lemma, which is a statement about the bottom
+  level of a 2-closed group only. It uses that the kernel is the full product of its components'
+  multiplier groups, which images do not keep.
+
+*Status.* For webs, the twist on the smallest fibres (the hard switch, `q | p − 1`) is settled in
+the affine case. What remains for BCI on every `n = 2m`:
+- the lift (ii);
+- the non-affine fibres (Singer cycles in `PSL(d, q)`, corrected Lemma 3).
+
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
    sides) is not affected.
