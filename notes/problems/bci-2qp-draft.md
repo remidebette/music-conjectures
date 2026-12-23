@@ -1669,6 +1669,32 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     - So (ii) is not a BCI statement for one coloured quotient web. The next candidate is a
       quotient web with its slices up to affine maps, together with the constraint that the
       multipliers agree along each component.
+  - *Test of (ii) itself* (`scripts/bci_lift_conj.js`). For each chord, list every cyclic
+    subgroup of `L/K` that is regular on both sides of the fibres, and check that it is
+    conjugate to `T̄` in `L/K`. This is stronger than (ii), which needs it only for the images of
+    regular `C' ≤ L`.
+    - On 30 with `p = 5`: 60 of 60 chords pass. With `p = 3`: 53 of 53 pass (7 groups above
+      the cap).
+    - On 42 with `p = 7`: 79 of 79 pass (80 chords, 1 above the cap), and 324 of 324 pass with
+      `D = {0, 2}`. **So (ii) held in every case tested.**
+  - *A route to (ii): 2-closed quotients.* Suppose `L/K` is 2-closed on the fibres, that is,
+    the full group of its orbital colouring. Then `L/K` is the group of a *coloured web* on
+    `n/p`, with colours on note pairs, block pairs and note–block pairs, all invariant under
+    `T̄`. The whole argument may then be run again inside it:
+    - The regular dihedral groups are the images of `R_1` and `R_2^g`, which keep `B_p`.
+    - The DMMS step is pure group theory.
+    - The fibre lemma with the Sylow step uses only the full kernel of a 2-closed group on the
+      fibres: products over components, faithfulness through a non-trivial slice, the edge
+      identity, the common centre, and regularity. Each of these reads the same with several
+      colours, including colours inside a side. This is on paper and not yet refereed.
+    - So BCI on `n = 2m` would follow, by induction on the number of primes, from one lemma:
+      **when `p` is the largest prime, `L/K` is 2-closed.** That lemma would also be needed for
+      coloured webs, since the induction passes through them.
+  - *Test of 2-closure.* `L/K` was 2-closed in every case with `p` the largest prime: 60 of 60
+    on 30 with `p = 5`, and 80 + 324 on 42 with `p = 7`. With `p = 3` on 30 it fails in 3 of 53
+    chords (for instance `[0,1,2,6,7,14,19,25]`, with `|L/K| = 40` against 240 for its
+    2-closure), though (ii) still holds there. So the lemma, if true, uses that `p` is the
+    largest prime. We have no proof of it yet. **This is now the one open step.**
 - ~~condition (i)~~: removed by the Sylow reduction above (refereed, with repairs).
 - ~~periodic chords~~: they reduce to aperiodic chords on a divisor (section "Periodic chords").
 
