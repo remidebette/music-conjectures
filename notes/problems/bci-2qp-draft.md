@@ -1237,11 +1237,33 @@ and normalises `T`, so it is `x ↦ u x + b` on notes and `x ↦ u x + c` on blo
 **Referee's verdict** (a cold pass on 2026-12-23, given the papers but not this reasoning): *holds
 with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k = 2` case for
 `T`, and the induction statement, all applied above. Two dependencies remain:
-1. **Dobson–Morris Theorem 8.2**, and the computations inside the proof of Theorem 8.4 (p. 24),
-   are not checked yet. Their `D_{4m}` error comes from two places:
-   - Theorem 8.4's proof uses that the final two blocks are the orbits of `S_1` and `S_2`, which
-     the statement does not require. For webs it holds, since the sides are the orbits of both.
-   - Theorem 8.1 (4) attributes `D_{4m}` to DMMS Corollary 5.6, which does not cover it.
+1. **Dobson–Morris Theorems 8.2 and 8.4: not established as written** (a second cold pass, on
+   2026-12-23, assuming that the two blocks of `B_n` are the orbits of `S_1` and of `S_2`). No
+   counterexample was found, so whether the statement holds is still open. Line numbers below
+   refer to a text extraction of arXiv:2612.07956, pp. 19–24.
+   - **Theorem 8.2 (gap).** Its proof applies Lemmas 7.1, 7.3 and 7.4 to `G_1 = ⟨ρ_1, R_2⟩`.
+     Those lemmas need `G_1` to be fully switchable, or 5/2-closed, but only `⟨H_1, R_2⟩` is
+     assumed so, and switchability does not pass to the smaller group. The claim
+     `g ∈ G_1^{(5/2)}` is not argued. No repair was found.
+   - **Theorem 8.4, "calculations show" (gap).** The step that puts the constructed `γ` in
+     `G_0^{(5/2)}` works when the fixer system of `G_0` refines `B_n`, after a corrected choice
+     of the element (`β = τ_1 β'' τ_1^{-1}`). When it does not, the element `τ` used does not
+     normalise `⟨σ⟩`, and the paper gives no argument for that case.
+   - **Theorem 8.4, termination (repairable, not proved).** The new blocks come from Theorem 8.2
+     (4) for `⟨S_1, S_2⟩` on one side, not for the re-minimised group. A quantity that only
+     increases is still needed.
+   - **Smaller points (repairable):**
+     - The orbit assumption must be added to the statement of Theorem 8.4; it is used in about
+       ten places.
+     - "Fully switchable by Lemma 8.3" (p. 23) does not follow as stated.
+     - A refinement of wreath stabilisers is stated for the wrong group.
+     - The end of 8.2's calculation has `ρ_1^{j_F n/r}` for `ρ_1^{n/r}`, with the same orbits.
+   - **The last step** (`ρ_1`, `τ_3`, `δ_1`, p. 24) **holds** for `D_{4m}`: the reflections
+     invert the unique cyclic subgroup of index 2. A typo on that page: read `δ_1 ρ_2 δ_1^{-1}`.
+
+   So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
+   **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
+   sides) is not affected.
 2. **"The 5/2-closure lies in the 2-closure"** (Dobson–Morris p. 3) — **now proved here.** The
    source is T. Dobson, "Towards inductive proofs in algebraic combinatorics", arXiv:2305.11689
    v1: Theorem 3.6, p. 9, and the remarks on p. 6 and after Example 3.7, p. 10. The definitions
@@ -1272,7 +1294,7 @@ with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k 
    form a transitive 2-closed group (the automorphisms of an equivalence relation) containing
    `G`, so it contains `G^{(5/2)}`. The converse holds because `G ≤ G^{(5/2)}`.
 
-**If both this adaptation and Dobson–Morris Theorem 8.4 hold (dependency 1 above),** (with the sides as `B_n`), then BCI
+**If Dobson–Morris Theorem 8.4 can be repaired for webs (dependency 1 above: as written, its proof has gaps),** (with the sides as `B_n`), then BCI
 holds for every `n = 2m` with `m` odd and squarefree. Together with Kovács–Somlai, that is every
 squarefree `n`. This is a strong claim resting on two papers' proofs, and one of them has a known
 slip, so it must be checked line by line before anything else is built on it. It agrees with
