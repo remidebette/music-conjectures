@@ -2283,6 +2283,36 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               - Open: `N = ∅`. A suggested route is `c'^{r'_p}`, which keeps the slices up to
                 translation, rerun with that finer colouring. It is stuck when every row is a
                 set of translates `Y_D + σ_D(s)`.
+            - *Adversarial referee of obstacle 1 by powers (on paper): holds with minor
+              repairs.*
+              1. The normalisation uses the product argument (unique Sylow subgroup through a
+                 fixed-point-free element) run in `G_1`, where components are joined by rows
+                 in `N`. It holds because a non-constant kind function on `Z_r` has no period.
+                 Say in which group each step runs.
+              2. Lemma 1 is correct. It also follows from the normalisation,
+                 `μ_Γ = e_{c̄'Γ} / e_Γ`. Lemma 1' is a telescoping product: there is one orbit
+                 of components at each level, since `α` generates `Z_{2q}`.
+              3. Lemma 2 overclaims. The `s`-shift is independent of `d` only within a
+                 component; across components `κ_{c̄'Γ} = μ_Γ κ_Γ`. The proof needs only the
+                 within-component form. The twist lemma's step 2 at level `p` uses nothing
+                 specific to `2qp`.
+              4. The key step is correct. `β − α ∈ π(H_p)` needs its own line: `c̄'` moves the
+                 `d`-coordinate by `α` on notes and `β` on blocks, so it maps cosets to
+                 cosets. Write out `ℓ_p = [Z_{2q} : π(H_p)]·[Z_r : H_p ∩ Z_r]` for the gcd
+                 argument.
+              5. `N ≠ ∅` is used exactly once, to get `β − α ∈ H_r`. With `N = ∅`, `2q`
+                 divides `R`, and the period found is zero. List also aperiodicity,
+                 regularity, and the translation pair handed up from level `q`.
+              6. The "relative twist lemma" and "residual case" passages above are superseded
+                 for `N ≠ ∅`. The remaining case is `N = ∅` only, and the tests listed there
+                 should be aimed at `N = ∅` chords.
+              - Obstacle 2 is a plan, not yet well posed. On the `rp`-fibres `c'` is two-step
+                affine, so "constant up to one translation" needs a definition, and "which
+                object is expanded" in each characteristic must be said. It inherits the
+                `N = ∅` gap.
+              - Obstacle 3's reformulation is correct but nearly a restatement. With `N ≠ ∅`
+                it reads `j ∈ Q · Z_r^×`. It is sufficient, not necessary, for BCI, since a
+                conjugator from outside the kernel could also kill the class.
             - **Obstacle 2, sketched.**
               - Run the character argument on the actual row sets in `Z_r × Z_p`, coordinate
                 by coordinate, in characteristics `r` and `p`. Then a mixed half is constant
@@ -2294,8 +2324,9 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               full multiplier group, and `M^{c̄'}` the multipliers constant on each orbit. In
               words: some scaling by `j^{-1}`, up to a constant on each orbit, must be a web
               automorphism. Open.
-            - **Still open:** three odd primes (obstacle 1 when `N = ∅`, obstacle 2 in detail,
-              obstacle 3), `n = 4m`, and Lean.
+            - **Still open:** three odd primes. That needs obstacle 1 when every row has
+              constant kind (`N = ∅`), obstacle 2 posed and proved, and obstacle 3. Also open:
+              `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
