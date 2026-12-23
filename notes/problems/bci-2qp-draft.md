@@ -1945,6 +1945,22 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               `Q = K̄'/P*`, so `Q` must be induced from one component. If `K̄` is only a
               subdirect product, `Q` may be a diagonal subgroup, and the `λ` argument must be
               redone for it.
+            - *The class step for `n = 2qp`, worked out.* `c̄' = t̄ k̄`, with `k̄` normalising
+              `P*`, and `φ` (conjugation by `t̄`) acts on `Q` as an involution, swapping the
+              two `q`-blocks of each side.
+              - `c̄'^2` centralises `c̄'_q`, which is non-trivial on every component. So the
+                multiplier of `c̄'^2` is 1, and the class lies in `ker N`, with `N = 1 + φ`.
+              - When `Q` is induced (decomposability), `ker N = (1 − φ) Q`, and the class is
+                zero.
+              - If `Q` were the diagonal `{(b, b)}` of `M × M`, then `(1 − φ) Q = 1` while
+                `ker N` contains `(−1, −1)`. `H^1 = Z_2` could then be non-zero, carried by
+                the multiplier `−1` on the `q`-coordinate.
+              - **So the precise obstacle is:** rule out a regular `c' ∈ L` whose image is
+                `t̄ · (−1 on the q-coordinate)` when `K̄` is diagonal across the two swapped
+                components, or prove decomposability.
+              - The twist lemma's argument (multiplier on the `p`-coordinate, then a period)
+                is the natural tool. In every test, `K̄` was a product, so this case was never
+                met.
             - Not yet attempted: the case of three odd primes, and coloured webs as a proxy
               for a second level.
         - For more primes, both are needed at every odd level. Nothing has been tested with
