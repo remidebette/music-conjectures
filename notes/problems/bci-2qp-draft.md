@@ -916,6 +916,57 @@ the order of `K^δ` by Schreier–Sims). On chords of 30 (182) and 42 (178), and
   every time). Open on paper: the multiplier theorem for coupling sets, which have no product of
   their own.
 
+### Lemma 1: the quotient is `C_k`, tested and reduced (2026-12-23)
+
+Setting: `k` is prime, `n = k m` with `gcd(k, m) = 1`, `δ` is the block system with the fewest
+blocks, and `K^δ = C_k`. Let `K_0` be the kernel of `K` on the `2 k` cosets. By the Chinese
+remainder theorem, an `n`-cycle `c` is `c_k c_m`, a part of order `k` and a part of order `m`,
+and `c_m` is a power of `c^k`. The same holds for `t = t_k t_m`.
+
+**Reduction (proved).** If `⟨c_m⟩` is conjugate in `K` to `⟨t_m⟩`, then `⟨c⟩` is conjugate to `T`.
+1. Conjugate so that `⟨c_m⟩ = ⟨t_m⟩`. Then `c_k` lies in `X = C_K(t_m)`.
+2. `X` acts on the orbits of `⟨t_m⟩`, which are the cosets. There it lies in `K^δ = C_k`. So
+   `c_k = x t_k^j` with `j ≠ 0` and `x ∈ A = C_{K_0}(t_m)`.
+3. `A` centralises a group that is regular on each coset, so `A` is a group of translations, one
+   on each coset: an abelian group of order prime to `k`. Conjugation by `t_k^j` permutes the
+   cosets, and `σ` below is that action of `⟨t_k^j⟩` on `A`.
+4. `c_k` has order `k`, so `x σ(x) ⋯ σ^{k-1}(x) = 1`. Since `gcd(|A|, k) = 1`, `H^1(⟨σ⟩, A) = 0`.
+   So `x = y σ(y)^{-1}` for some `y ∈ A`, and then `y^{-1} c_k y = t_k^j`.
+5. `y` commutes with `t_m`. So `y^{-1} ⟨c⟩ y = ⟨t_k^j⟩ × ⟨t_m⟩ = T`.
+
+Step 4 is the coprime cocycle argument of the Sylow-fibre step, now in `K` itself. So lemma 1
+comes down to the `m`-parts.
+
+**Muzychuk's route (Theorems 3.4–3.5) does not carry over as it stands.** It applies the
+induction hypothesis to a group on one coset, which on `Ω` would be a group on some cosets of
+notes and of blocks. Every such choice fails on samples (`scripts/bci_twofibre.js`, `RESTRICT`;
+`scripts/bci_multifibre.js`):
+- *Note coset 0 with block coset 0.* The group of the restricted structure can fail conjugacy:
+  7 structures on 6 to 42, all of them faithful at the top. This is the twist, one level down:
+  faithfulness is lost.
+- *Note coset 0 with block coset `d`* (coupling `cH(d + k x)`). On random structures some `d`
+  always works. Structures on 30 built so that each slice of the coupling has its own period
+  (`k = 2`, `m = 15`; slices periodic modulo 5 and modulo 3) have no good `d`: 6 of 71.
+- *`K_0` on all `2 k` cosets at once* (subgroups regular on every coset, conjugate in `K_0` to
+  `⟨t^k⟩`). This fails in 40 of 80 of those structures on 30. In all of them, though, the powers
+  `c^k` of the `n`-cycles of `K` are conjugate in `K_0`. The one exception is a structure that is
+  not faithful at the top, and it fails there too.
+
+So the induction must keep the coset shift: `K_0` alone has twisted subgroups that come from no
+`n`-cycle. The reduction above keeps it, and what is left is the `m`-part.
+
+**The `m`-part.**
+- *`k ∤ |K_0|`* (equivalently `k^2 ∤ |K|`): `⟨c_k⟩` and `⟨t_k⟩` are Sylow subgroups, so they are
+  conjugate. This is then the Sylow-fibre step with `d = k`. It closes once the quotient of
+  `C_K(t_k)` on the `⟨t_k⟩`-orbits (a two-fibre group on `m`) has the conjugacy property. By
+  induction that holds if this quotient is 2-closed and faithful. `C_K(t_k)` itself is 2-closed,
+  as the intersection of `K` with a centraliser in the symmetric group. Its quotient is not known
+  to be. Open.
+- *`k | |K_0|`*: common. On the structures on 30 it happens in 46 of 80. On the chords of 42 with
+  `k = 2` it happens in 42 of 108. Open: neither Sylow nor the restricted induction applies. The
+  case `k = 2`, where `Sym(2)` leaves no room for a twist on the quotient, may be the place to
+  start.
+
 So the two-fibre induction removes break points 1 and 3, and replaces break point 2 by three
 precise lemmas (the last three items). For chords, the composite case is the rank-2 factor case
 met before (the Sylow-fibre step).

@@ -37,6 +37,7 @@ function autGroup(M, V, c0) {
     order *= BigInt(level.length); levels.push(level); const nc = c.slice(); nc[v] = fresh; refine(nc, nc.slice()); c = nc; }
   return { order, levels, gens };
 }
+if (require.main !== module) { module.exports = { autGroup, comp }; return; }
 // the structure as colour functions, and its matrix
 function matrix(S) { const V = 2 * n, M = new Array(V * V); const md = (x) => ((x % n) + n) % n;
   for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) { M[x * V + y] = S.cN[md(y - x)]; M[(n + x) * V + n + y] = 1000 + S.cB[md(y - x)]; M[x * V + n + y] = 2000 + S.cH[md(y - x)]; M[(n + y) * V + x] = 3000 + S.cH[md(y - x)]; }
@@ -136,7 +137,7 @@ else if (MODE === 'random') {
 } else if (MODE.startsWith('blocks')) {
   // BLOCKS: the quotient on the system with fewest blocks, for chords (blocks:file) or structured
   const list = [];
-  if (MODE.startsWith('blocks:')) for (const line of require('fs').readFileSync(MODE.slice(7), 'utf8').trim().split('\n').slice(0, COUNT)) list.push(chordS(JSON.parse(line)));
+  if (MODE.startsWith('blocks:')) for (const line of require('fs').readFileSync(MODE.slice(7), 'utf8').trim().split('\n').slice(0, COUNT)) { const v = JSON.parse(line); list.push(Array.isArray(v) ? chordS(v) : v); }
   else { const aper = (f) => { for (let p = 1; p < n; p++) if (n % p === 0 && f.every((v, x) => v === f[(x + p) % n])) return false; return true; };
     const divs = []; for (let q = 1; q <= n; q++) if (n % q === 0) divs.push(q);
     const piece = () => { const q1 = divs[Math.floor(rnd() * divs.length)], q2 = divs[Math.floor(rnd() * divs.length)]; const g1 = [...Array(q1)].map(() => (rnd() < 0.6 ? 0 : 1)), g2 = [...Array(q2)].map(() => (rnd() < 0.7 ? 0 : 1)); return [...Array(n).keys()].map((x) => g1[x % q1] * 2 + g2[x % q2]); };
@@ -146,6 +147,15 @@ else if (MODE === 'random') {
     if (per(S.cH)) continue;
     let key; if (!r.k) key = 'no common block system (notes ' + r.notes + ', blocks ' + r.blocks + ')'; else { const kk = BigInt(r.k), qo = BigInt(r.quotientOrder);
       const prime = [...Array(r.k).keys()].slice(2).every((d) => r.k % d); key = 'k ' + r.k + (prime ? ' prime' : ' composite') + ': ' + (qo === kk ? 'quotient = C_k' : (prime ? (qo % (kk * kk) === 0n ? 'k^2 divides' : 'C_k Sylow') : 'quotient ' + r.quotientOrder + ' on sides ' + r.onNoteCosets + ',' + r.onBlockCosets)); }
+    if (process.env.RESTRICT && key.includes('quotient = C_k') && n / r.k > 1) {
+      // lemma 1: the structure on note coset 0 and block coset 0 (the multiples of k), on n / k
+      // RESTRICT=all: also note coset 0 with block coset d, for every d (coupling cH(d + k x))
+      const k = r.k, m = n / k; const ds = process.env.RESTRICT === 'all' ? [...Array(k).keys()] : [0]; const parts = []; let o = null;
+      for (const d of ds) { const R = { cN: [], cB: [], cH: [] }; for (let x = 0; x < m; x++) { R.cN.push(S.cN[k * x]); R.cB.push(S.cB[k * x]); R.cH.push(S.cH[(d + k * x) % n]); }
+        const res = require('child_process').execFileSync(process.execPath, [__filename, String(m), 'struct:' + JSON.stringify(R)], { env: { ...process.env, VERBOSE: '1' } }).toString().trim().split('\n')[0];
+        const od = JSON.parse(res); if (d === 0) o = od; parts.push('d' + d + (od.fails ? ' FAILS' : ' ok') + (od.faithful[0] && od.faithful[1] ? ' faithful' : '')); }
+      key += ' | restricted on ' + m + ': ' + (ds.length > 1 ? parts.map((x) => x.replace(/d[0-9]+/, 'd')).sort().join(', ') + (parts.some((x) => !x.includes('FAILS')) ? ' (some d ok)' : ' (NO d ok)') : 'faithful ' + o.faithful + ', ' + (o.fails ? 'FAILS' : 'conjugate'));
+      if (o.fails && !tally[key]) console.log('  example', JSON.stringify(S)); }
     tally[key] = (tally[key] || 0) + 1; if (process.env.VERBOSE) console.log(key, JSON.stringify(S.cH)); }
   console.log(n, tally); process.exit(0);
 } else if (MODE.startsWith('struct:')) out.push(check(JSON.parse(MODE.slice(7)), 'structure'));
