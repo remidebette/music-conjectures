@@ -1183,34 +1183,70 @@ and each member either contains a semiregular cyclic subgroup with two orbits or
 That is what Proposition 3.5 (p. 6) needs. Proposition 5.1 (p. 11) and Lemmas 4.3–4.5 are stated
 for general groups, or use only `R_p ⊴ R`.
 
-The cases of the proof (pp. 12–15), with `p` the largest prime of `m` and `B` a minimal block
-system of `⟨R, T⟩`, with blocks of size `k`:
-- *`k` has an odd prime factor.* Proposition 5.1 and the induction, as in the paper.
-- *`k = 2`, `B` not normal for `R`* (cosets of a reflection). As in Case 1 of the paper.
-  - `⟨r⟩ ≅ Z_{2m}` is regular on the `2m` blocks, a single orbit, as Muzychuk's statements need.
-    Conjugating into a `≼`-minimal subgroup, Muzychuk 1999 Theorem 4.9 (p. 603) gives blocks of
-    size `p`, the largest prime of `2m` (its proof uses Lemma 4.8, p. 602, with `p ∤ q - 1` for
-    every prime `q | 2m`). This is the step that DMMS cite as [15, Theorem 4.9] in Case 1.
-  - Then Sylow and Lemma 4.5 finish, with `k = 2 < p`.
-- *`k = 4`, `B` not normal* (cosets of `⟨s, z⟩`, where `z = r^m` is central). Then `z` lies in
-  `fix_R(B)`, so `fix_G(B) ≠ 1`, and its orbits refine `B`. This contradicts minimality, as in
-  the paper's own argument for `k = 4, 8`.
-- *`k = 2`, `B` normal for `R`* (the orbits of `⟨z⟩`, the pairs `{y, y + m}` on each side).
-  - The paper uses that if `X ⊴ R`, every subgroup of order `|X|` is normal. That fails in
-    `D_{4m}`, where a reflection subgroup is not normal. So `T_{B}` could be a reflection of `T`,
-    and this case is new.
-  - **For webs it cannot occur.** The blocks lie inside the sides, and `T` and `C` both keep the
-    sides, so `T_{B}` lies in `C`. It is then cyclic and normal.
-  - The rest is as in Case 2, with `k = 2 < p`.
+The statement proved by induction: `R ≅ T ≅ D_{4d}`, with `d > 1` odd and squarefree, regular on
+`X`, and with index-2 cyclic subgroups `S_R`, `S_T` that have the same two orbits, the sides. This
+hypothesis passes to the quotients and to conjugates by `g ∈ ⟨R, T⟩`. **Key lemma** (referee):
+the sides are a block system of `G = ⟨R, T⟩`. So for any block system `B` of `G`, the meet
+`B ∧ sides` is one too, and a minimal `B` either lies inside the sides, or has `k = 2`, with each
+block meeting each side once.
 
-The condition "`|Aut(R_2)|` prime to `n`" is used only for blocks of size 8 and 16 (Case 2,
-`k > 4`), which do not occur for `D_{4m}`. So for webs **no condition `3 ∤ m` is needed.**
+The cases of the proof (pp. 12–15), with `p` the largest prime of `m` and `B` a minimal block
+system of `⟨R, T⟩` with blocks of size `k`:
+- *`k` has an odd prime factor.* Proposition 5.1 and the induction, as in the paper. Proposition
+  5.1 is stated for `R ∈ 𝓡`, but its proof uses only that `R_p ⊴ R` (here `R_p ≤ ⟨r⟩`) and that
+  block stabilisers satisfy Proposition 3.5. Here they are `Z_k`, `Z_2^2`, `D_k` or `D_{4d}`, each
+  abelian or holding a cyclic subgroup with two orbits.
+- *`k = 2`, the blocks crossing the sides* (for `R`, cosets of a reflection).
+  - `T`'s block stabiliser swaps the sides, so it meets `S_T` trivially. So `S_R` and `S_T` are
+    both regular on the `2m` blocks: one orbit, as Muzychuk's statements need.
+  - Conjugating into a `≼`-minimal subgroup, Muzychuk 1999 Theorem 4.9 (p. 603, through Lemma
+    4.8, p. 602, any degree) gives blocks of size `p`, the largest prime of `2m`, which is odd.
+    This is the step that DMMS cite as [15, Theorem 4.9].
+  - Then Sylow and Lemma 4.5 finish. DMMS's "`|P| < p²`" is used to say that the `P`-orbits on
+    a block of size `2p` have size `p`.
+- *`k = 4`.* By the key lemma, `B` lies inside the sides or has `k = 2`. A coset of `⟨s r^a, z⟩`
+  (`z = r^m`) has two points on each side, so `B ∧ sides` strictly refines `B`, which contradicts
+  minimality. (The paper's own argument here says that `fix_G(B)` is trivial, which it does not
+  justify; that gap does not affect us.) `D_{4m}` has no normal subgroup of order 4, so no other
+  `k = 4` occurs.
+- *`k = 2`, `B` inside the sides* (the orbits of `⟨z⟩`, the pairs `{y, y + m}`). `T`'s block
+  stabiliser lies in `S_T`. It is the unique subgroup of order 2 there, characteristic, so
+  normal. The paper's claim that "a subgroup of order `|X|` is normal when `X ⊴ R` is" fails in
+  `D_{4m}`, but it is not needed here. The quotient is `D_{2m}`, which is in `𝓡` (type (b),
+  Sylow 2-subgroup `Z_2`). So DMMS Theorem 5.4 applies to it directly, and its exceptions
+  (`|ℬ| = 12, 24`) do not occur, since `2m ≠ 12, 24`. Then Case 2 goes on, with `k = 2 < p`.
+
+DMMS use "`|Aut(R_2)|` prime to `n`" only in Case 2, for `k = 4` and `k = 8, 16` (p. 14). For
+webs these cases do not occur, so **no condition `3 ∤ m` is needed for webs.** The only way 3
+could enter is a non-normal `k = 4` with `A_4` or `S_4` on a block, and the sides close that
+route. Without the sides hypothesis, the claim is not proved.
 
 The iteration (Corollary 5.6) removes the odd primes, largest first, through normal block systems
 whose blocks lie inside the sides. On the 4 blocks that remain, the side-preserving subgroup is
 normal and its orbits are the sides. So the sequence can be taken to end at the sides.
+- Each system is the orbits of `Z_d ≤ S_R` and of the matching `Z_d ≤ S_T`, so it is normal for
+  the final `H`. That is the hypothesis of Dobson–Morris Lemma 3.7.
+- Later conjugators lie in groups that already keep the earlier systems.
+- The sequence has `Ω(m) + 2 = Ω(2m) + 1` steps, as Theorem 8.4 needs.
 
-**If both this adaptation and Dobson–Morris Theorem 8.4 hold** (with the sides as `B_n`), then BCI
+**The end of the argument (Babai).** Suppose `γ` conjugates `S_2 = C` to `T`. If `γ` swaps the
+sides, replace it by `γ τ` with `τ ∈ R_1 \ T`: `τ` normalises `T`. The result keeps the sides
+and normalises `T`, so it is `x ↦ u x + b` on notes and `x ↦ u x + c` on blocks, with the same
+`u`, since `T` acts by the same generator on both sides. So `A = u A' + (c - b)`.
+
+**Referee's verdict** (a cold pass on 2026-12-23, given the papers but not this reasoning): *holds
+with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k = 2` case for
+`T`, and the induction statement, all applied above. Two dependencies remain:
+1. **Dobson–Morris Theorem 8.2**, and the computations inside the proof of Theorem 8.4 (p. 24),
+   are not checked yet. Their `D_{4m}` error comes from two places:
+   - Theorem 8.4's proof uses that the final two blocks are the orbits of `S_1` and `S_2`, which
+     the statement does not require. For webs it holds, since the sides are the orbits of both.
+   - Theorem 8.1 (4) attributes `D_{4m}` to DMMS Corollary 5.6, which does not cover it.
+2. **"The 5/2-closure lies in the 2-closure"** (Dobson–Morris p. 3, attributed to Dobson,
+   arXiv:2305.11689) is stated without proof there. We need it so that `Aut(web)` contains
+   `H^{(5/2)}`. To check in that paper.
+
+**If both this adaptation and Dobson–Morris Theorem 8.4 hold, given the two dependencies above,** (with the sides as `B_n`), then BCI
 holds for every `n = 2m` with `m` odd and squarefree. Together with Kovács–Somlai, that is every
 squarefree `n`. This is a strong claim resting on two papers' proofs, and one of them has a known
 slip, so it must be checked line by line before anything else is built on it. It agrees with
