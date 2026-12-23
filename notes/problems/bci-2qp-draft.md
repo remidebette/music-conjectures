@@ -2655,9 +2655,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - (F2) and the cocycle identity, on a 210 chord with `c = 6`, `B ≠ ∅` and a
                   non-square `λ`.
             - **Still open:** three odd primes, which needs:
-              - for 210: referees of obstacle 3 as written out (the cases `c = 2` and `c = 6`, and
-                the Gap A form of the multiplier-product step), and a referee of case (c)
-                under Gap A;
+              - for 210: referees of obstacle 3 as written out, and of case (c) under Gap A;
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
                 (first possible at 330);
