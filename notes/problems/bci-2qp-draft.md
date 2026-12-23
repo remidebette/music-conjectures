@@ -2265,8 +2265,37 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - a census of the kinds that are periodic in `Z_6`;
                 - whether the twisted quotient elements all have such chords;
                 - whether `Ψ` exists for the regular elements of those chords.
-            - **Still open:** three odd primes (obstacle 1 reduced to building `Ψ`; obstacles
-              2 and 3), `n = 4m`, and Lean.
+            - **Obstacle 1 by powers of `c'`** (on paper, not yet refereed). Here `N` is the
+              set of rows of non-constant kind, and `H_r = ⟨N − N⟩`.
+              1. *Lemma 1:* for `D ∈ N`, `μ'_{d+D} = μ_d`, since otherwise the row `D` would
+                 have constant kind. So the multipliers are constant on each `r`-component and
+                 equal on notes and blocks.
+              2. *Lemma 1':* the product of `μ` around an orbit of components is 1, since
+                 `c̄'^{2q}` is one translation per component.
+              3. *Lemma 2:* `h = c'^R`, with `R` the lcm of the two orbit lengths, has
+                 multiplier 1 at levels `r` and `p`. Its `s`-shifts are `κ` on notes and
+                 `κ + θ` on blocks, independent of `d`.
+              4. *Key step:* `h^r` acts on `Z_{2qr}` by a pair of translations. The twist
+                 lemma's steps 3–5 on the actual slices give the period `(rR(β − α), 0, c)` of
+                 `A`. Since `β − α ∈ H_r ∩ π(H_p)` and `2q` is squarefree, `α = β`.
+              - **So obstacle 1 holds whenever some row has a kind that is not constant**,
+                with no hypothesis on periods of the kinds.
+              - Open: `N = ∅`. A suggested route is `c'^{r'_p}`, which keeps the slices up to
+                translation, rerun with that finer colouring. It is stuck when every row is a
+                set of translates `Y_D + σ_D(s)`.
+            - **Obstacle 2, sketched.**
+              - Run the character argument on the actual row sets in `Z_r × Z_p`, coordinate
+                by coordinate, in characteristics `r` and `p`. Then a mixed half is constant
+                up to one translation, and two constant halves give a true period.
+              - Cases (a) and (c) carry over. In case (b), `o | q − 1` is prime to `rp`.
+              - Not checked in detail.
+            - **Obstacle 3, reformulated** (proved): the class vanishes iff `j ∈ Q · M^{c̄'}`.
+              Here `j` is the vector of the component translations of `c̄'^{2q}`, `M` the
+              full multiplier group, and `M^{c̄'}` the multipliers constant on each orbit. In
+              words: some scaling by `j^{-1}`, up to a constant on each orbit, must be a web
+              automorphism. Open.
+            - **Still open:** three odd primes (obstacle 1 when `N = ∅`, obstacle 2 in detail,
+              obstacle 3), `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
