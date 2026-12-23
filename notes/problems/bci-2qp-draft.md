@@ -1200,7 +1200,8 @@ Sylow 2-subgroup `Z_2^2` is not cyclic, and it is not a direct factor. Dobson–
 8.1 (4) lists `D_{k_1} × C_{2k_2}` and cites DMMS Corollary 5.6 for it. We could not find that case
 in DMMS as we read Definition 2.6, which is why we adapt their proof to `D_{4m}` below.
 
-**Adapting Theorem 5.4 to `R = D_{4m}`** (on paper, to be checked). The subgroups and quotients of
+**Adapting Theorem 5.4 to `R = D_{4m}`** (on paper; checked line by line by a cold referee,
+2026-12-23: the first step holds with the repairs listed after this paragraph). The subgroups and quotients of
 `D_{4m}` are `Z_d`, `Z_{2d}`, `D_{2d}` and `D_{4d}`, for `d | m`. This family is closed under both,
 and each member either contains a semiregular cyclic subgroup with two orbits or is abelian.
 That is what Proposition 3.5 (p. 6) needs. Proposition 5.1 (p. 11) and Lemmas 4.3–4.5 are stated
@@ -1252,6 +1253,36 @@ normal and its orbits are the sides. So the sequence can be taken to end at the 
   the final `H`. That is the hypothesis of Dobson–Morris Lemma 3.7.
 - Later conjugators lie in groups that already keep the earlier systems.
 - The sequence has `Ω(m) + 2 = Ω(2m) + 1` steps, as Theorem 8.4 needs.
+
+**Line-by-line check: repairs** (third cold referee; it found no fatal error).
+1. *Statement of the induction.* For `R ≅ T ≅ D_{4d}`, with `d > 1` odd and squarefree, both
+   acting regularly and with common sides, there is `g ∈ ⟨R, T⟩` such that `Orb(R_p)` (`p` the
+   largest prime of `d`) is a normal block system of `⟨R, T^g⟩`.
+   - The hypothesis passes to quotients by odd-order systems inside the sides, which give
+     `D_{4d/q}` with the sides kept. The quotient by `⟨z⟩` is `D_{2m}`, which is handled by DMMS
+     Theorem 5.4 directly.
+   - On the quotient, the system of size `p` is `Orb((R_p)^C)`, since `D_{4d}` has a unique
+     subgroup of order `p`. That is what Lemma 4.5 needs.
+   - A minimal block system exists because the sides are a non-trivial one.
+2. *The crossing case.* Muzychuk's theorem gives the system `C/B` for `⟨S_R, S_T^g⟩` only (DMMS
+   skip the same step). It is `R^B`-invariant: a regular cyclic group has one system with blocks
+   of size `p`, the orbits of its subgroup of order `p`, which is characteristic in
+   `S_R^B ⊴ R^B`. The same holds for `T^g`. So `C`, with blocks of size `2p`, is a block system of
+   `⟨R, T^g⟩`.
+3. *Orbits of size `p`.* DMMS's "`|P| < p²`" is not true as written. The right reason: the
+   `P`-orbits have size a power of `p`, at most `2p < p²`, and each contains an `R_p`-orbit of
+   size `p`. Lemma 4.5 then does the conjugation itself.
+4. *Odd `k`.* A minimal block with an odd prime factor lies inside the sides, so its stabiliser
+   is `Z_k` with `k` squarefree; the other groups listed above cannot occur. The block group is
+   primitive of squarefree degree and contains a regular cyclic subgroup. Proposition 3.5's
+   cases (1)–(5) are excluded, and only `A_k`, `S_k` or case (6) remain. The `A_k` branch of
+   Proposition 5.1 transfers (Lemmas 4.3 (4), 4.4, 4.3 (3)).
+5. *`k = 4` is redundant.* `R_{B} ≤ S_R` has order dividing `2m`, so `k = 4, 8, 16` never occur.
+   The sentence on how 3 could enter is speculative.
+6. *`D_{2m}`.* DMMS's proof for it uses only the odd-`k` case and Case 1 with `k = 2`, both
+   checked here. Its centre is trivial, so Case 2 and the doubtful steps are never reached.
+7. *Small points.* In the subgroup list, `d = 1` is allowed (`Z_2`, `D_4`). Read "acting
+   regularly" for the two-orbit cyclic subgroup.
 
 **The end of the argument (Babai).** Suppose `γ` conjugates `S_2 = C` to `T`. If `γ` swaps the
 sides, replace it by `γ τ` with `τ ∈ R_1 \ T`: `τ` normalises `T`. The result keeps the sides
@@ -1558,7 +1589,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
 1. *The dihedral groups.* Write `C'` in its own coordinates as the web of a chord `A'` (Babai).
    The map `i ↦ −i` that swaps the sides is then a web automorphism inverting `C'`. So
    `R_2 = ⟨C', σ⟩` is regular dihedral of order `2n`, and likewise `R_1 = ⟨T, d⟩`.
-2. *The first step* (**assumed; it rests on the DMMS adaptation, still to be checked**): there is
+2. *The first step* (from the DMMS adaptation, checked line by line with repairs): there is
    `g ∈ ⟨R_1, R_2⟩` such that `⟨R_1, R_2^g⟩` has a block system with blocks of size `p` inside
    the sides. A cyclic group has one block system of each size, so these blocks are the orbits of
    `T_p` and of `(C'^g)_p`. Conjugation keeps the sides partition, so `C'^g` keeps the sides,
@@ -1575,7 +1606,8 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
 5. Babai's lemma then gives `A' = u A + b`.
 
 *What remains,* for BCI on every aperiodic `A` with `n = 2m`:
-- **the DMMS adaptation**, which gives step 2 (marked "to be checked" above);
+- ~~the DMMS adaptation~~: the first step was checked line by line (repairs applied). Only
+  Muzychuk 1999 Theorems 1.8 and 4.9 (CFSG) and DMMS's general lemmas are cited;
 - **condition (ii)**, the lift from `L/K`. This is the old break point 2: `L/K` can be much
   smaller than the group of the coloured quotient web (1029 against `3.8·10^11` on 42).
   - For (ii) to follow from "`L/K` is the whole coloured quotient group" plus induction, the
