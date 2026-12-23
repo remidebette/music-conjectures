@@ -496,10 +496,14 @@ a finite group by three involutions (the even subgroup has index two), `K(H)` is
 subgroup of index three of `K(G)`, `H` the two-move graph on the even subgroup. The triad graphs
 are the case of the dihedral groups (Alspach and Zhang, as above): there it is proved in Lean
 (`oneFactorTripled`). §3, §4 and Theorem H prove it on paper for the generalized dihedral groups
-of abelian groups whose Sylow 3-subgroup is cyclic. Open: abelian groups whose Sylow 3-subgroup
-is not cyclic, and groups that are not generalized dihedral.
+of abelian groups whose Sylow 3-subgroup is cyclic, and H₂ below (proved on paper in
+`sandpile-h2-torus.md` and `sandpile-h2-pairs.md`, and in Lean for the 3-groups themselves,
+`Sandpile.sandpile_h2`) with the reduction (R1)–(R3) of §3 (on paper) for those whose Sylow
+3-subgroup is not cyclic. Open: groups that are not generalized dihedral.
 
-**Conjecture H₂** (ours; computed, not proved). Let `P` be an abelian 3-group of rank two and
+**Conjecture H₂** (ours; now a theorem: on paper in `sandpile-h2-torus.md` and
+`sandpile-h2-pairs.md`, in Lean as `Sandpile.sandpile_h2`, `MusicConjectures/Chords/SandpileH2.lean`,
+with the tail read from the lattice of `(g, h)` in `Sandpile.sandpile_h2_of_level`). Let `P` be an abelian 3-group of rank two and
 order `3^m`, and `0, g, h` offsets with `g, h` generating `P`. Then the 3-part of the triads'
 group (the Haar graph of `P`) has type `(m + 1, m, m, m − 1, m − 1)` followed by a list of smaller
 parts in which each value occurs a multiple of six times, and the 3-part of the notes' group (the
@@ -571,7 +575,9 @@ notes' cokernels are `M` and `𝔸` modulo the relations of the group.
    `M` were the product of the rings `O_k` on the two branches, those parts would all equal
    `i − k + 2` (twelve 2's on `Z/9 × Z/9`, where the group has six 2's and six 1's). `M` is a
    proper sublattice of that product, glued between the branches and between the orders `k`,
-   and the types depend on the gluing, as the index-3 order did in Theorem H. H₂ stays open.
+   and the types depend on the gluing, as the index-3 order did in Theorem H. This route stops
+   here; H₂ is proved through the levels of the Tonnetz torus (`sandpile-h2-torus.md`,
+   `sandpile-h2-pairs.md`; in Lean `Sandpile.sandpile_h2`).
 
 A remark on the comparison itself: ordering the vertices as triads then notes,
 `L_G = [[3, −B], [−Bᵀ, 3]]`, and `L_H = 9 − BᵀB` is three times the Schur complement of `L_G`
@@ -658,9 +664,11 @@ d. **One side of the group can grow for free** (ours, proved on paper). Fix `j` 
    under a minute, `j = 6` about twenty): **H₂ and the sharper form are proved for `Z/3^i × Z/3^j`, `1 ≤ j ≤ 6`, every
    `i ≥ j`, standard generators.** The computation is exact: it works modulo `3^(m+8)`, every
    part found is at most `m + 1`, and the one pivot at or above `3^(m+6)` is the free `ℤ₃` that
-   a connected graph's group carries, so no part is cut off. What stays open is the square family
-   `Z/3^j × Z/3^j` for `j ≥ 7` (one computation each, with no step from `j` to `j + 1` yet), and
-   the other generating pairs (f). The same lemma applies to `𝔹`, and to
+   a connected graph's group carries, so no part is cut off. The square family
+   `Z/3^j × Z/3^j` is now proved on paper for every `j` in `sandpile-h2-torus.md` (the Tonnetz
+   torus, one step of index 3 at a time: the triads by a step, the notes by comparison with the
+   triads at each level), so H₂ and the sharper form hold for `Z/3^i × Z/3^j`, every `i ≥ j ≥ 1`,
+   standard generators. What stays open is the other generating pairs (f). The same lemma applies to `𝔹`, and to
    Theorem H's own setting.
 
 e. **Pattern 3 as the rank of one map** (ours, proved on paper). Let `x = (3^r, ρ₁, ρ₂)`, `ρ₁, ρ₂`
