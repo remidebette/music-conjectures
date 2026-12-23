@@ -23,6 +23,8 @@ Details are in the section "The two-sided statement" below.
    - The line-by-line check of the DMMS first step for webs.
    - Periodic chords reduce to aperiodic ones on a divisor.
    - A route with no lifting step: the fibre lemma run inside the image groups.
+   - The twist lemma: a regular element of `L` that acts on the fibres by translations acts
+     alike on notes and blocks (for aperiodic chords).
    - Each of these was read by a cold referee and repaired.
 2. **Resting on steps of others that we could not verify.** BCI for every `n = 2m` (so with
    Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
@@ -31,12 +33,14 @@ Details are in the section "The two-sided statement" below.
    in "Dobson–Morris Theorem 8.4 applied to webs".
 3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
    item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
-   - That route reduces BCI to the lift from `L/K` in its weak form: only images of regular
-     `C' ≤ L` must be conjugate to `T̄`. This held in every test.
-   - Running the route inside `L/K` alone fails. (H) can fail in the quotient for aperiodic
-     chords on 42, and `L/K` then has regular cyclic subgroups that are not conjugate to `T̄`
-     and do not lift. BCI still holds there.
-   - Decomposability of `L/K` is also unproved.
+   - For `n = 2qp` that route now rests on one lemma: **decomposability**. The kernel of `L/K`
+     on the `q`-blocks must be the product of its restrictions to the components of `L/K`
+     itself.
+     - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
+       twisted family, some with two components.
+     - The twist lemma removed the need for (H) in the quotient.
+   - With more odd primes, decomposability is needed at every level, and the twist lemma
+     must be checked there. Nothing has been tested with three or more odd primes.
 
    Also open: `n = 4m`; the wreath lemmas 1–3 in general; a Lean proof of the whole.
 
@@ -1918,6 +1922,12 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
           so the group is `T̄`.
         - **So for `n = 2qp` the route now rests on one lemma: decomposability of `L/K` for
           its own components at level `q`.**
+          - The referee's test (`referee8/dec.js`), run also on 40 chords of the twisted family
+            on 42, held every time. In 4 of them `L/K` has two components on the four
+            `q`-blocks, with a kernel of order 9.
+          - A proof would use that `L` is 2-closed, as the stabiliser of `B_p` in `Aut(web)`.
+            Its kernel on the `pq`-blocks then splits over `L`'s components. What is missing is
+            the case where a component of `L` splits into several components of `L/K`.
         - For more primes, both are needed at every odd level. Nothing has been tested with
           three or more odd primes.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
