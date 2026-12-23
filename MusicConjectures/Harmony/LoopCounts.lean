@@ -24,6 +24,9 @@ topological entropy of the shift on the infinite progressions the rules allow (P
   to every chord (itself included) by one change or more (`Relation.TransGen R`). Then the freedom
   is `log λ`, `λ` the Perron eigenvalue of `M` (PaperLib's
   `Dynamics.coverEntropy_oneSidedShift_markovSubshift`, used as it is).
+* `Dynamics.ruelleEigenvalue_eq_of_mulVec`, `Dynamics.coverEntropy_markovSubshift_of_mulVec`:
+  a nonnegative nonzero vector `v` with `M v = μ v` gives `λ = μ` and the freedom `log μ`
+  (`SeventhChords` uses it with `μ = 3√2`);
 * `Dynamics.ruelleEigenvalue_eq_of_regular`, `Dynamics.coverEntropy_markovSubshift_of_regular`:
   when every chord has exactly `d` allowed successors, `λ = d` and the freedom is `log d`.
 
@@ -171,20 +174,37 @@ theorem isIrreducible_markovAdjMatrix_iff [Fintype A] :
   obtain ⟨q, hq⟩ := h.connected a b
   exact of_path q hq
 
+/-- **A positive eigenvector gives the Perron eigenvalue**: if a nonnegative, nonzero vector `v`
+satisfies `M v = μ v` for the irreducible matrix `M` of `R`, then `μ` is its Perron eigenvalue. -/
+theorem ruelleEigenvalue_eq_of_mulVec [Fintype A] [Nonempty A]
+    (hM : (markovAdjMatrix R).IsIrreducible)
+    {v : A → ℝ} {μ : ℝ} (hv : 0 ≤ v) (hv0 : v ≠ 0) (h : markovAdjMatrix R *ᵥ v = μ • v) :
+    ruelleEigenvalue hM 0 = μ :=
+  (eq_ruelleEigenvalue_of_mulVec_eq_smul_of_nonneg hM 0 hv hv0
+    (by rwa [ruelleMatrix_zero_potential])).symm
+
+/-- **The freedom from a positive eigenvector**: under the hypotheses of
+`ruelleEigenvalue_eq_of_mulVec`, the freedom of the rules is `log μ`. -/
+theorem coverEntropy_markovSubshift_of_mulVec [Fintype A] [Nonempty A] [UniformSpace A]
+    [DiscreteUniformity A] (hM : (markovAdjMatrix R).IsIrreducible) {v : A → ℝ} {μ : ℝ}
+    (hv : 0 ≤ v) (hv0 : v ≠ 0) (h : markovAdjMatrix R *ᵥ v = μ • v) :
+    coverEntropy oneSidedShift (markovSubshift R) = ENNReal.log (ENNReal.ofReal μ) := by
+  rw [coverEntropy_oneSidedShift_markovSubshift hM, ruelleEigenvalue_eq_of_mulVec R hM hv hv0 h]
+
 /-- **Regular rules have the Perron eigenvalue `d`**: if every chord has exactly `d` allowed
 successors, the Perron eigenvalue of the irreducible matrix of `R` is `d` (the all-ones vector is a
 positive eigenvector). -/
 theorem ruelleEigenvalue_eq_of_regular [Fintype A] [Nonempty A] (hM : (markovAdjMatrix R).IsIrreducible) {d : ℕ}
     (hd : ∀ a, Nat.card {b // R a b} = d) : ruelleEigenvalue hM 0 = d := by
   classical
-  refine (eq_ruelleEigenvalue_of_mulVec_eq_smul_of_nonneg hM 0 (v := fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) (fun h ↦ one_ne_zero (congrFun h (Classical.arbitrary A))) ?_).symm
-  · ext a
-    rw [ruelleMatrix_zero_potential, mulVec, dotProduct]
-    simp only [mul_one, Pi.smul_apply, smul_eq_mul]
-    rw [← hd a, Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter, Nat.cast_sum]
-    refine Finset.sum_congr rfl fun b _ ↦ ?_
-    by_cases h : R a b <;> simp [h]
+  refine ruelleEigenvalue_eq_of_mulVec R hM (v := fun _ ↦ 1) (fun _ ↦ zero_le_one)
+    (fun h ↦ one_ne_zero (congrFun h (Classical.arbitrary A))) ?_
+  ext a
+  rw [mulVec, dotProduct]
+  simp only [mul_one, Pi.smul_apply, smul_eq_mul]
+  rw [← hd a, Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter, Nat.cast_sum]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  by_cases h : R a b <;> simp [h]
 
 /-- **The freedom of regular rules is `log d`**: if the rules are irreducible and every chord has
 exactly `d` allowed successors, the topological entropy of the allowed infinite progressions is
