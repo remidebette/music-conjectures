@@ -2554,8 +2554,41 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - that each `Ψ` lies in the group where `Q` is computed;
                 - "`g` constant on classes" in one sub-case;
                 - a referee of the new step in `c = 2`.
+            - *Adversarial referee of obstacle 3 for 210 (on paper):* a sound outline, not
+              yet a proof.
+              1. The setup holds, read correctly.
+                 - `j` is constant on components, and `μ_Γ = j_{Γ+1}/j_Γ`.
+                 - The acting group is `⟨c̄'⟩/⟨c̄'^6⟩ ≅ Z_6`, because `c̄'^6 ∈ P*`.
+                 - Restriction to `⟨c̄'^3⟩` is injective on `H^1`, since the index 3 is prime
+                   to `|Q|`. Say it that way, rather than as `H^1(⟨c̄'^2⟩, Q)` "removing" the
+                   rest.
+              2. `c = 1` and `c = 3` hold.
+              3. `c = 2`: the class dies iff some element of `Q` has ratio `μ`. `Δ` on both
+                 components gives only the ratio `μ^{-2}`, so a map on one component is
+                 essential. The multiplier-product step has the right indices, and it is a
+                 symmetry of row `D`.
+              4. **Major:** that step assumes `t` does not depend on `s`. Under Gap A, with
+                 `H_p = {(0,0), (3,0)}`, the product `t_{(3, s_3)} / t_{(0, s)}` need not be 1.
+                 Treat Gap A separately there.
+              5. The "Tool" is too strong. A pure dilation on one component is an automorphism
+                 only if:
+                 - its `x`-multiplier is 1;
+                 - it is a symmetry of every `N*`-row in the component;
+                 - its centres are consistent around the component's cycles.
+                 These come for free when `Ψ` is a part of `Δ` or `Δ_3`.
+              6. **Major:** the `c = 2` sub-cases are not written out, nor `H_t` other than
+                 `{0, 3}`.
+              7. **Major:** `c = 6` is only a sketch.
+                 - Rows between components that depend on `x` make the untwisting maps
+                   clash.
+                 - Suggested route: let `S ≤ Z_4` be the `μ` with `(μ, 1)` a symmetry of
+                   `A_{D_0}`. Then `S^6 ≤ Q` is induced, and one asks whether the `μ_d` can be
+                   brought into `S` modulo `M^{c̄'}`.
+              8. Every `Ψ` built here normalises `P*` and lies in the right group.
             - **Still open:** three odd primes, which needs:
-              - for 210: referees of obstacle 3 and of the Gap A mixed-half lemma;
+              - for 210: obstacle 3 written out in full (the cases `c = 2` and `c = 6`, and
+                the Gap A form of the multiplier-product step), and a referee of the Gap A
+                mixed-half lemma;
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
                 (first possible at 330);
