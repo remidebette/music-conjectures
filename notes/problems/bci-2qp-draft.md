@@ -1745,7 +1745,20 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     2. *(H) in the quotient:* the quotient's cross colours are not invariant under
        `+(n/p)/q`, for `q` the next prime. Otherwise the fibre lemma fails there (referee's
        counterexample above), and a separate argument is needed, perhaps a coloured version
-       of the reduction for periodic chords. This is not yet tested.
+       of the reduction for periodic chords.
+       - *Test* (same script). (H) for the orbital colouring of `M_0/K` at the next prime
+         held every time: on 30 and 42 with `q = 3`, and on 70 (`p = 7`, the chords of the
+         `AGL(1, 10)` family) with `q = 5`.
+       - In the same runs, `M_0/K` was always 2-closed and `C̄ ~ T̄`, including the 70 chord
+         where the full `L/K` is not 2-closed.
+       - Without (H), the conclusion fails even for groups: in the referee's example,
+         `⟨c'⟩ = {(+k, +7k)}` is conjugate to `T` by `z ↦ 13 z` on blocks only, and that map
+         is not in the group.
+    - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
+      2-closures. His Proposition 4.1 (p. 597) says that the action of a `≼`-minimal group on
+      an invariant block system is again `≼`-minimal. That would give the passage to quotients
+      for free, but it concerns one regular cyclic orbit, and how to adapt it to two sides is
+      open.
 - ~~condition (i)~~: removed by the Sylow reduction above (refereed, with repairs).
 - ~~periodic chords~~: they reduce to aperiodic chords on a divisor (section "Periodic chords").
 

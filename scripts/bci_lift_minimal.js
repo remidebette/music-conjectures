@@ -39,7 +39,10 @@ for (const A of lines) {
     const OQ = orbitals(Q, W); const cl = autGroup(OQ, W, [...Array(W).keys()].map((u) => OQ[u * W + u] * 2 + (u < N ? 0 : 1))).order;
     const tq = onFibres(t), cq = onFibres(c2); const tK = cycKey(tq, N); const conj = Q.some((h) => cycKey(comp(comp(h, cq), inv(h)), N) === tK);
     const r = (cl === BigInt(Q.length) ? 'M0/K 2-closed' : 'M0/K NOT 2-closed') + (conj ? ', C̄ ~ T̄' : ', C̄ NOT ~ T̄ in M0/K');
-    res[r] = (res[r] || 0) + 1; }
+    // (H) at the next level: q the largest odd prime of N; are the cross orbitals of M0/K not invariant under +N/q?
+    let hTag = ''; { let q = 0; for (let r = 3; r <= N; r += 2) if (N % r === 0 && [...Array(r).keys()].slice(2).every((s) => r % s)) q = r;
+      if (q) { const sh = N / q; const c3 = (j) => OQ[0 * W + N + j]; let inv3 = true; for (let j = 0; j < N; j++) if (c3(j) !== c3((j + sh) % N)) inv3 = false; hTag = inv3 ? ', (H) FAILS at q=' + q : ', (H) holds at q=' + q; } }
+    res[r + hTag] = (res[r + hTag] || 0) + 1; }
   add(JSON.stringify(res)); if (process.env.DUMP) console.log(JSON.stringify(A), JSON.stringify(res));
 }
 console.log(n, p, tally);
