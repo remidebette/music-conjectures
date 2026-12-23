@@ -37,7 +37,11 @@ Details are in the section "The two-sided statement" below.
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.
      - Regularity kills it on every component fixed by `t̄`.
      - It is open for a pair of components swapped by `t̄` whose `Q` is `t̄`-stable but not a
-       product (diagonal or anti-diagonal), a case never met in any test.
+       product (diagonal or anti-diagonal).
+     - The diagonal case occurs (6 chords on 42). There every regular element of `L` has class
+       0, and a proof covers the family those chords belong to: one half of the chord has
+       equal slices. Open still: halves whose slices are only affine images of each other,
+       and the anti-diagonal case for `q > 3`.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
@@ -1999,23 +2003,62 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - So the twist lemma's argument cannot rule out the `−1` image from aperiodicity
                   alone. A proof must use how `Q` is tied across the two components through
                   the level `p`.
-            - *Where a tie can come from* (on paper, not yet refereed).
-              - Let `L_q ≤ L` fix every `pq`-block. It is 2-closed: it is `L` intersected with
-                the automorphisms of the colouring by `pq`-blocks.
-              - A 2-closed group is the product of its restrictions to the components of its
-                graph of non-trivial orbitals. Between orbits in different components, every
-                orbital is the full product of the two orbits, which any product of
-                restrictions keeps. So the product lies in the 2-closure, which is the group.
-              - Apply this to `L_q` and to `K`. Then `K̄ = L_q/K` is a product over the
-                components of `L_q`.
-              - So two components `Γ` and `t̄Γ` of `L/K` can be tied only inside one component
-                of `L_q`. The link must be an orbital of `L_q` between a `pq`-block of `Γ` and
-                one of `t̄Γ` that is non-trivial on notes and blocks but full on `p`-fibres.
-                That is the mechanism of the one non-decomposable chord.
-              - Further search: none of 60 single-point chords on 42 (`sp42`), 80 of the
-                degenerate family (`hq42`), or 40 twisted chords on 78 was non-decomposable.
-                All 40 chords on 42 built to tie two components through full `p`-slices
-                were products, and all their regular subgroups of `L/K` lift.
+            - *Where a tie can come from* (refereed).
+              - `L_q`, the subgroup fixing every `pq`-block, is 2-closed. Its orbits are the
+                four `pq`-blocks, since `⟨t^2⟩ ≤ L_q`. A 2-closed group is the product of its
+                restrictions to the components of its graph of non-trivial orbitals. So
+                `K̄ = L_q/K` is a product over the components of `L_q`.
+              - **This says little.** `L_q` has one component as soon as both halves
+                `A ∩ 2Z` and `A ∩ (2Z + 1)` are non-trivial, and that holds for every chord
+                met so far. A tie may also run along a path through other `pq`-blocks.
+            - **The open case does occur** (referee's search, scripts in its scratch folder).
+              - On 42 there are 6 chords where `Q` is diagonal across a swapped pair,
+                `Q = {(1,1,1,1), (−1,−1,−1,−1)}`. One of them is `[0,11,13,14,19,23,28,29,31]`.
+              - In each, `L/K` has 6 regular elements with class `−1`, so the quotient alone
+                cannot kill the class.
+              - But every regular `c' ∈ L` (36 each) has class 0, and BCI holds.
+            - **Mechanism, and a proof for that family** (`q = 3`, any `p`). Found by the
+              referee and not yet checked by a second one.
+              - *The family:* one half (parity `η'`) has the same non-trivial slice `S` at all
+                three `y`, which ties the `p`-coordinates of `Γ` and `t̄Γ`. The other half has
+                a non-trivial slice.
+              - *The proof:*
+                1. Conjugate in `K` so that `c'` is affine on each fibre.
+                2. The `S`-edges join every note fibre of one parity to every block fibre of
+                   the other. `S` has no translation symmetry, so the shifts are constant on
+                   each half and the multipliers agree.
+                3. The other half gives one multiplier `λ` and one shift.
+                4. Comparing the two block halves, with 2 invertible mod `p`, gives one
+                   affine map `x ↦ λx + α` for all of `c'`.
+                5. Regularity of `c'^6` forces `λ = 1`, and then all shifts vanish.
+                6. So `c̄'`, a reflection on the `q`-coordinate, keeps the other half's
+                   slices as sets.
+                7. Then the partial reflection (on the two `pq`-blocks of `Γ`, `x` unchanged,
+                   identity on `t̄Γ`) is a web automorphism in `L_q`.
+                8. This puts `(−1, +1)` into `Q`, which contradicts diagonality.
+              - Regular elements of class `−1`, built to make unions of orbits into chords
+                (19 cases on 42), always gave a product `Q`. 40 chords on 78 gave no diagonal
+                `Q`.
+            - **The precise obstacle now.**
+              - A tie full on fibres in general gives slices that are affine images of each
+                other, `X_{(η', y)} = m_y S + c_y`, not equal ones, and step 2 can then fail.
+                One test family with `m` of order 3 gave no diagonal `Q`.
+              - For `q > 3` the anti-diagonal case `M/M^2` has not been looked at.
+              - The statement to aim for: after conjugation in `K`, a regular `c'` of class
+                `−1` has a `p`-part that is one translation. Then the partial reflection lies
+                in `L_q`.
+            - **Three odd primes: what the `2qp` chain used** (referee's list).
+              - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
+                one gets one translation per `t̄`-orbit of components. The twist lemma must be
+                stated for several values.
+              - *The class step:* `H^1` of `Z_ℓ` for each orbit of components of length `ℓ`.
+                The non-induced `Q` on an orbit is the open case.
+              - *Regularity on fixed components:* goes through with `c̄'^ℓ`.
+              - *The `q = 3` shortcuts* (`P*` normal) do not hold for larger `q`. Uniqueness of
+                the Sylow subgroup through `c̄'_q` is still needed.
+              - *DMMS step 4:* it must be iterated level by level, since the quotients are
+                `D_{4m'}` with `m'` composite.
+              - *The twist lemma:* `gcd(r', |H|) = 1` still holds, since `n` is squarefree.
             - **The chain for `n = 2qp`** (read end to end by the same referee). Each link
               holds except the open step.
               1. Periodic chords reduce to aperiodic ones on divisors (section "Periodic
