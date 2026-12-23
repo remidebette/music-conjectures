@@ -16,17 +16,27 @@ Details are in the section "The two-sided statement" below.
    - The adaptation of DMMS Theorem 5.4 to `D_{4m}` for webs (an imprimitivity sequence ending at
      the sides, with no condition `3 ∤ m`), read by a cold referee and repaired.
    - That transitive 2-closed groups are 5/2-closed.
-   - The fibre lemma (section "Assembly"): on the `p`-fibres of a web with affine fibre groups,
-     a regular cyclic `C'` that acts on the fibres as `T` is conjugate to `T`. This settles the
-     "hard switch" (`q | p − 1`) at the bottom level. Two cold referees checked it, with repairs.
+   - The fibre lemma (section "Assembly"), with no affine hypothesis (Sylow reduction), and
+     its form for coloured webs under (H). It says: on the `p`-fibres, a regular cyclic `C'`
+     that acts on the fibres as `T` is conjugate to `T`. This settles the "hard switch"
+     (`q | p − 1`) at the bottom level.
+   - The line-by-line check of the DMMS first step for webs.
+   - Periodic chords reduce to aperiodic ones on a divisor.
+   - A route with no lifting step: the fibre lemma run inside the image groups.
+   - Each of these was read by a cold referee and repaired.
 2. **Resting on steps of others that we could not verify.** BCI for every `n = 2m` (so with
    Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
    webs. Three steps of its proof and of Theorem 8.2 we could not verify: the switchability of the
    smaller group in 8.2, one case of the "calculations show" step, and termination. They are listed
    in "Dobson–Morris Theorem 8.4 applied to webs".
 3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
-   item 2 is settled; or unless the fibre route closes: it needs the DMMS first step, the lift
-   from `L/K` (old break point 2) and the 2-transitive fibre cases (section "Assembly"); `n = 4m`; the wreath lemmas 1–3 in general; a Lean proof of the whole.
+   item 2 is settled, or unless the fibre route closes. For `n = 2qp` that route rests on two
+   lemmas, both of which held in every test (section "A route with no lifting step"):
+   - decomposability of `L/K` for its own components;
+   - (H) in the quotient for aperiodic chords.
+
+   With more odd primes, the same two lemmas are needed at every level. Also open: `n = 4m`;
+   the wreath lemmas 1–3 in general; a Lean proof of the whole.
 
 **Proved, no citation needed.**
 - In Lean (`MusicConjectures/Chords/BCITwoM.lean`, standard axioms only): Lemma 2's web part and
