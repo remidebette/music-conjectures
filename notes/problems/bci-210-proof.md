@@ -1,8 +1,6 @@
 # Every chord on 210 notes is BCI
 
-On paper; each piece refereed; the end-to-end referee's gaps repaired and the repairs refereed,
-proved modulo six one-sentence fixes listed under "Referee" at the end; not yet tested by
-computer.
+Proved on paper, refereed; not tested by computer.
 
 This note gathers into one argument the pieces for `n = 210` worked out in `bci-2qp-draft.md`.
 Nothing here is new beyond that file; it states each step once, in its corrected form.
@@ -248,9 +246,10 @@ on their `p`-fibres. The slice at `e = s' − s` goes to the position `μ's' −
   is constant. Either way `A_{D'} = Z_5 × (λX + f)`.
 - *`D ∈ N*` with a non-trivial slice.* `μ = μ'` by Lemma 4.2. For a non-trivial position `e`,
   the shift `g'(s + e) − g(s)` does not depend on `s` (no translation symmetry), call it
-  `ψ(e)`; the `x`-multiplier is one value on the pairs concerned (outside Gap A the
-  `p`-component of `(d, s)` contains every `(d, s')`; under Gap A there is one non-trivial
-  position per row). With two non-trivial positions `e ≠ e'`, `g'(u + e − e') − g'(u)` is
+  `ψ(e)`. Outside Gap A the `x`-multiplier is one value on the pairs concerned, since the
+  `p`-component of `(d, s)` contains every `(d, s')`. Under Gap A there is one non-trivial
+  position per row: take `Φ` from that single position, so only one `x`-multiplier enters. With two
+  non-trivial positions `e ≠ e'`, `g'(u + e − e') − g'(u)` is
   constant in `u`, so `g'` is affine from `Z_5` to `Z_7`, hence constant, and `ψ` is
   constant. So `Φ = (e ↦ μe + c, x ↦ λx + ψ)`. ∎
 
@@ -370,7 +369,11 @@ to the NC rows or one translation of its coordinate on all of `M` (notes and blo
 Three facts give dropped parts of these two sorts.
 - *(S) The `s`-part.* Suppose `Y ∈ N*`. The rows of half `η` are all `Y`, so note class `ε`
   and block class `ε + η` lie in one `r`-component, where `Δ` has one `s`-multiplier `μ`
-  (Lemma 4.2). For a note `rp`-fibre `f` of class `ε` and a block `rp`-fibre `b` of class
+  (Lemma 4.2). Lemma 4.2 is stated for `c̄'`, but it reaches `Δ`. Since `t` has
+  `s`-multiplier 1, `Δ`'s multiplier on note class `ε` and block class `ε + η` is that of
+  `c̄'` on note class `ε − 1` and block class `ε − 1 + η`. These two lie in one
+  `r`-component, so the multiplier is one value `μ`. For a note `rp`-fibre `f` of class `ε` and a
+  block `rp`-fibre `b` of class
   `ε + η`, `Δ` carries the `Y`-row of `(f, b)` onto the `Y`-row of `(Δf, Δb)`, by `s ↦ μs + σ_f`
   and `s ↦ μs + σ'_b`. By Lemma 4.4, `σ'_b − σ_f` is the same for all such pairs; so `σ` is one
   value on each note class and on each block class. If moreover `μ = 1` and some NC row `D` is
@@ -421,8 +424,13 @@ The sub-cases (outside Gap A first; Gap A in its own bullets):
     `r`-component, `μ = 1`, and `c'` permutes the five layers cyclically. The telescoping
     product at level `p` (Lemma 6.2 below, read at `p`) gives multiplier 1 for `c'^5` on a
     layer. So `Δ_5 = c'^5 t^{−5}` fixes `s` and every class, with `y`-multiplier `−1` and
-    `x`-multiplier 1. The `Y ∩ V`-edges make its `x`-shifts constant within each layer, which
-    is all `Ψ` needs. `Ψ` = the `d`-part of `Δ_5` on `M`, the identity elsewhere: an
+    `x`-multiplier 1. The `Y ∩ V`-edges make its `x`-shifts constant within each layer on each pair
+    (note class `ε`, block class `ε + η`). But `M` pairs note class 1 with block class `η`,
+    which lie in different `Y`-pieces, so two values `ξ` and `ξ'` meet on `M` in each layer.
+    `Δ_5^2` fixes every `p`-fibre and shifts `x` by `2ξ` and `2ξ'` there. The NC slice on `V`
+    between note class 1 and block class `η` is a non-trivial set with no translation
+    symmetry, so `2(ξ' − ξ) = 0`, and `ξ = ξ'` because 7 is odd. Equality layer by layer is
+    all `Ψ` needs. `Ψ` = the `d`-part of `Δ_5` on `M`, the identity elsewhere: an
     automorphism with `y`-multiplier `−1` on `M`. The `B × Z_7` edges of the wreath form
     `A = (B × Z_7) ∪ (A ∩ V)` are kept.
   - If every NC row meets `V` trivially, `c'^5` need not fix `s`; use the `d`-part of `Δ`
@@ -460,18 +468,25 @@ pair `(f, b)` of note class 0 and block class `κ` onto the row `w + u` of `(c'^
     as above `Hom(Z_3, Z_7) = 0` makes `ξ` and `C` constant. Three steps give `3C = 0`, so
     `C = 0`: a contradiction.
   - *Rows in `N*` with a non-trivial slice.* The `s`-shifts are constant as for `S_w × Z_7`:
-    one value `σ` on note class 0 and `σ + θ` on block class `κ`. The positions then move by a
-    rule depending only on the class, so Lemma 4.5 (`x`-multiplier 1, one `p`-component
+    one value `σ` on note class 0 and `σ + θ` on block class `κ`. When `H_p = Z_30` the
+    `p`-component also holds note class 1 and block class `1 − κ`; the same Lemma 4.4
+    argument, applied to every row of `N*` in both halves, makes the `s`-shifts constant on
+    those classes too. So on every class of the `p`-component the positions move by a rule
+    depending only on the class, and Lemma 4.5 (`x`-multiplier 1, one `p`-component
     holding both classes) makes the `x`-shift one value on each class, and their difference
     `C` is constant (`Hom(Z_3 × Z_5, Z_7) = 0` is what Lemma 4.5 uses). So
     `A_{κ, w + u} = A_{κ, w} + (θ, C)` for every `w`, as trivial slices are kept by any
-    translation. Three steps give `3(θ, C) = 0` in `Z_5 × Z_7`, so the half is constant: a
-    contradiction.
+    translation. Three steps give `3(θ, C) ∈ Per(A_{κ, w})`, the group of translations of
+    `Z_5 × Z_7` that keep `A_{κ, w}`. Its order is prime to 3, so `(θ, C) ∈ Per(A_{κ, w})`, and
+    `A_{κ, w + u} = A_{κ, w}`. So the half is constant: a contradiction.
 - *Under Gap A.* Let `g = c'^{10}`; it shifts `w` on half `κ` by a generator of `Z_3`.
   1. `g` keeps kinds, so the rows of `κ` with a non-trivial `p`-slice are none or all.
   2. *All `X_w` non-trivial.* In one layer piece (the complete set of non-trivial pairs) the
      `x`-multiplier is one value and the layer maps agree. The layer map of `c'^2` is
-     fixed-point-free; an affine map of `Z_5` with multiplier `≠ 1` has a fixed point, which
+     fixed-point-free. If it fixed a layer, `c'^{42} = (c'^2)^{21}` would fix that layer and
+     the class of each of its `p`-fibres, hence a `p`-fibre. But `c'^{42}` acts on the 30-cycle
+     of `p`-fibres as `c'^{12}`, which fixes none. An affine map of `Z_5` with multiplier `≠ 1` has
+     a fixed point, which
      its powers share, so it is a translation of `Z_5`, and `g = (c'^2)^5` fixes every layer.
      `c'^{30}` translates each `p`-fibre of the piece by one constant, and
      `g` commutes with it, so `g` has `x`-multiplier 1. Then `X_{w + v} = X_w + C`; the shift
@@ -603,7 +618,9 @@ has order `o | 4`, and `o f = 0` gives `f = 0` (7 is odd and prime to 4).
        components under joins: the `Γ_u` with `u` in one coset of `H_6`, the shadow on the
        `rp`-fibres of one `p`-component. Between components that are not joined, in
        particular between clusters, every slice is trivial.
-     - *The maps `θ`.* For a joined pair let `θ_{a,b} = c'^a t^{b−a} c'^{-b}`. It fixes every
+     - *The maps `θ`.* For a joined pair let `θ_{a,b} = c'^a t^{b−a} c'^{-b}`. The exponents are the
+       integer representatives `0, …, 5` of `a, b ∈ Z_6`, fixed once, since `c'^6 ≠ id`. It fixes
+       every
        `rp`-fibre (`c'` and `t` both add 1 to `d`), and on `Γ_a ∪ Γ_b`,
        `Φ_0 = (t^a c'^{-a}) ∘ (id on Γ_a, θ_{a,b} on Γ_b)`. Its `x`-multiplier on a
        `p`-component is the product of those of `c'` over `b − a` consecutive components
@@ -725,18 +742,13 @@ A second referee checked the repairs.
   - Lemma 4.4, Lemma 4.5, Lemmas 6.2 and 6.3.
   - Using Lemma 6.2 before section 6, which is not circular.
   - The citations.
-- **Hold, with these small fixes still to write:**
-  1. Line 372: Lemma 4.2 reaches `Δ` through `c̄'`, so `Δ` has one multiplier on each
-     component.
-  2. Line 423, the `Δ_5` bullet under Gap A: equalise the two `x`-shifts that meet on `M` in
-     each layer. `Δ_5^2` fixes every `p`-fibre, and a NC slice on `V` gives
-     `2(ξ' − ξ) = 0`.
-  3. Lines 461–466: when `H_p = Z_30`, Lemma 4.5's hypothesis must hold on every class of the
-     `p`-component. It does, by the same Lemma 4.4 argument for every row of `N*`.
-  4. Line 467: read "`3(θ, C) ∈ Per(A_{κ,w})`, so `(θ, C) ∈ Per`", not "`3(θ, C) = 0`".
-  5. Line 472: the layer map of `c'^2` is fixed-point-free because `c'^{42}` fixes no
-     `p`-fibre.
-  6. Lines 250–252, Lemma 4.3 under Gap A: take `Φ` from a single `s`.
-- Also worth one sentence: integer representatives of `u ∈ Z_6` are fixed in `θ_{a,b}`, since
-  `c'^6 ≠ id`.
+- **Hold, with six small fixes.** They are now written into the text:
+  - Lemma 4.2 reaches `Δ`;
+  - the equalisation through `Δ_5^2` under Gap A;
+  - Lemma 4.5's hypothesis on every class of a `p`-component;
+  - `3(θ, C) ∈ Per`;
+  - the layer map of `c'^2` has no fixed point;
+  - Lemma 4.3 under Gap A, with `Φ` from a single position.
+
+  Also written in: the integer representatives in `θ_{a,b}`.
 
