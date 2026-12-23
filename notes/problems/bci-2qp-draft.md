@@ -1999,6 +1999,23 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - So the twist lemma's argument cannot rule out the `−1` image from aperiodicity
                   alone. A proof must use how `Q` is tied across the two components through
                   the level `p`.
+            - *Where a tie can come from* (on paper, not yet refereed).
+              - Let `L_q ≤ L` fix every `pq`-block. It is 2-closed: it is `L` intersected with
+                the automorphisms of the colouring by `pq`-blocks.
+              - A 2-closed group is the product of its restrictions to the components of its
+                graph of non-trivial orbitals. Between orbits in different components, every
+                orbital is the full product of the two orbits, which any product of
+                restrictions keeps. So the product lies in the 2-closure, which is the group.
+              - Apply this to `L_q` and to `K`. Then `K̄ = L_q/K` is a product over the
+                components of `L_q`.
+              - So two components `Γ` and `t̄Γ` of `L/K` can be tied only inside one component
+                of `L_q`. The link must be an orbital of `L_q` between a `pq`-block of `Γ` and
+                one of `t̄Γ` that is non-trivial on notes and blocks but full on `p`-fibres.
+                That is the mechanism of the one non-decomposable chord.
+              - Further search: none of 60 single-point chords on 42 (`sp42`), 80 of the
+                degenerate family (`hq42`), or 40 twisted chords on 78 was non-decomposable.
+                All 40 chords on 42 built to tie two components through full `p`-slices
+                were products, and all their regular subgroups of `L/K` lift.
             - **The chain for `n = 2qp`** (read end to end by the same referee). Each link
               holds except the open step.
               1. Periodic chords reduce to aperiodic ones on divisors (section "Periodic
