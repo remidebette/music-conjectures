@@ -2623,8 +2623,39 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                    `A_{D_0}`. Then `S^6 ≤ Q` is induced, and one asks whether the `μ_d` can be
                    brought into `S` modulo `M^{c̄'}`.
               8. Every `Ψ` built here normalises `P*` and lies in the right group.
+            - **Obstacle 3 for 210, written out** (on paper, not yet refereed).
+              - *Conventions:* `Δ_k = c'^k T^{-k}` fixes every class. The class vanishes iff
+                some class-fixing `Ψ ∈ L` has `s`-multipliers `ν·j^{-1}`. For `c = 2` this means
+                some element of `Q` has ratio `μ^{±1}`.
+              - *(F1):* if a row `D ∉ N*` has a non-trivial slice, then a class-fixing
+                automorphism with `x`-multiplier 1 has `x`-shifts that do not depend on `s`.
+              - *(F2):* a symmetry `(a_s, ξ ↦ ξ + f)` of a row in `N*` with a non-trivial slice
+                has `f = 0`, and `a_s` is not a non-zero translation.
+              - *`c = 2`:* the rows of `N*` have one parity, and rows of the other parity join
+                the two components. Let `B` be the joining rows with a non-trivial slice.
+                - (i) `B = ∅`: `Ψ = Δ` on one component. Gap A forces this sub-case, so the
+                  multiplier-product step (finding 4) is never needed.
+                - (ii) `B ≠ ∅`, with only trivial slices inside the components: the
+                  `(d, s)`-part of `Δ`.
+                - (iii) Otherwise: `c'^3` fixes each `p`-component, so `Δ_3` has
+                  `x`-multiplier 1. With (F1) and (F2), the `(d, s)`-part of `Δ_3` on one
+                  component works. The three conditions of finding 5 hold.
+              - *`c = 6`:* untwist by `Φ_0 = T^u c'^{-u}` on `Γ_u`.
+                - `B = ∅`, or `D_0` with only trivial slices: `Φ_0`, or its `(d, s)`-part.
+                - Otherwise the rows between components that depend on `x` are corrected.
+                  The mismatch is the `x`-shift of `θ_{a,b} = c'^a T^{b−a} c'^{-b}`, which is
+                  one constant per `p`-component. The cocycle `θ_{a,b} θ_{b,c} = θ_{a,c}`
+                  makes it a coboundary `τ_b − τ_a`. Then a uniform `x`-translation on each
+                  component fixes it.
+                - The referee's `S`-route is not needed. On its own it stops when some
+                  symmetry of `A_{D_0}` has a non-square `x`-multiplier.
+              - *To check:*
+                - a referee;
+                - "WLOG `α = 1`" (sketched);
+                - (F2) and the cocycle identity, on a 210 chord with `c = 6`, `B ≠ ∅` and a
+                  non-square `λ`.
             - **Still open:** three odd primes, which needs:
-              - for 210: obstacle 3 written out in full (the cases `c = 2` and `c = 6`, and
+              - for 210: referees of obstacle 3 as written out (the cases `c = 2` and `c = 6`, and
                 the Gap A form of the multiplier-product step), and a referee of case (c)
                 under Gap A;
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
