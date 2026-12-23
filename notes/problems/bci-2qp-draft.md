@@ -1356,6 +1356,26 @@ with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k 
   they can be lost (see the second pass above). Carrying a switch from `C` to `C'` needs the
   reflection `τ_1^{-1} τ_2'` to keep the new partition.
 
+**Conjugacy inside `⟨R_1, R_2⟩` and its 2-closure, tested** (`scripts/bci_conj_in_H.js`,
+2026-12-23). For every regular dihedral `R_2 = ⟨C, σ⟩` of `Aut(web)`, we checked whether `⟨C⟩`
+is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and otherwise in `H^{(2)}`.
+- On 30, 39 webs (groups up to `5·10^4`; 21 skipped): conjugate in `H` in 35 webs. In the other 4
+  it fails for some `R_2` (3 of 60, or 15 of 30). There `T` and `C` agree for `d = 3, 5, 15`
+  (and sometimes 6) but not for 2 or 10. In every such case `|H^{(2)}| = 2 |H|`, and `C` is
+  conjugate to `T` in `H^{(2)}`.
+  - Example: the chord `[0,1,3,8,11,12,13,16,18,21,23,24,26,28]`, with `|H| = 360`.
+- The radical-case chord `[0,1,10,17,19,20,23]` on 30: all 18 `R_2` are conjugate in `H`.
+- **The switching element is a class-affine map.** In the example, an element of `H^{(2)} \ H`
+  is, on both sides,
+  - `x ↦ x + 7` on even `x`;
+  - `x ↦ 11 x − 3` on odd `x`.
+
+  Here `11 ≡ 1 (mod 10)` and `11 ≡ −1 (mod 3)`: it inverts the 3-part on one parity class only.
+  This is the class-affine renaming of Lemma 2 (`keepsWeb_lemma2`, `classShift_conj_add` in
+  `BCITwoM.lean`), a map we already know keeps the web. So on 30 the closure needed beyond `H` is
+  supplied by Lemma 2's maps.
+- 42 and 78: running.
+
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
    sides) is not affected.
