@@ -1843,6 +1843,27 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
            (with `p` the largest prime) are not invariant under `+(n/p)/q` on the block
            coordinate.
         - At the top level, (H) for the web itself is aperiodicity.
+      - **Lemma 2 is false.** On 42 (`p = 7`, `q = 3`), take an aperiodic chord whose slices
+        along each class mod 2 of `δ ∈ Z_6` are affine images of one another:
+        `X_{δ+2} = λ X_δ + τ_{δ mod 2}`, with `λ ∈ {2, 4}` of order 3.
+        - One example is `[6,11,20,21,28,29,31,33,34,36,37,38]`, with slices `{1,6}`, `{2,3}`,
+          `{3,6}`, `{0,5}`, `{0,6}`, `{1,4}` on `δ = 0, …, 5`. Its differences have gcd 1, so
+          its web is connected.
+        - In 8 of 80 random chords of this family, (H) fails for `L/K`.
+        - In those 8, `L/K` has regular cyclic subgroups that are **not** conjugate to `T̄`.
+          None of them is the image of a regular `C' ≤ L`.
+        - BCI still holds for all 8 (`scripts/bci_web_conjugacy.js`: 8 checked, 0 failures).
+        - In the degenerate case where all odd slices are empty, the chord lies in `2 Z_42`.
+          There (H) fails in 80 of 80.
+        - Earlier tests missed this family because random chords rarely have such slices.
+      - **What this means for the route.** Running the induction inside `L/K` alone is not
+        enough. When (H) fails in the quotient, the quotient group has regular cyclic subgroups
+        that are not conjugate to `T̄`. The proof must show that they do not come from a regular
+        `C' ≤ L`. That information is at the level of `p`: aperiodicity of `A` and the slices
+        themselves.
+        - So condition (ii), *in its weak form* (only images of regular `C' ≤ L`), is the open
+          step again. It held in every test, these 8 included.
+        - Lemma 1 (decomposability) is still open as well.
         - For more primes, both are needed at every odd level. Nothing has been tested with
           three or more odd primes.
     - *A possible alternative class.* Muzychuk 1999 works with `≼`-minimal groups rather than
