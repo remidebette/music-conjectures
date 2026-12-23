@@ -1,4 +1,4 @@
-# The Tonnetz torus: Conjecture H₂ for the triads of the square groups
+# The Tonnetz torus: Conjecture H₂ for the square groups
 
 This note continues `sandpile-tonnetz.md` (§6, "Towards H₂" and "The curve is rational") and
 uses its notation: `P` an abelian 3-group with generators `g, h`, the triad graph with offsets
@@ -13,10 +13,13 @@ sandpile group is
     (2j + 1, 2j, 2j, 2j − 1, 2j − 1), then for ℓ = 1, …, j − 1:
     2·3^ℓ parts equal to 2j − 2ℓ and 2·3^ℓ parts equal to 2j − 2ℓ − 1,
 
-as Conjecture H₂ and its sharper form say. With item d of "The curve is rational" this gives the
-triads of `Z/3^i × Z/3^j` for every `i ≥ j`. For the quotient of `𝔹` the same holds with
-`(2j, 2j, 2j − 1, 2j − 1)` in place of the first five parts. **The notes' half is not
-proved**: their step holds from every odd `a` and fails, as a map, from every even `a` (§4′, §5).
+and the 3-part of the notes' group is the same with `(2j + 1, 2j, 2j − 1, 2j − 1, 2j − 1)` in
+place of the first five parts: one box less, in the third row. So Conjecture H₂ and its sharper
+form hold for these groups, and with them pattern 3 and Conjecture C. With item d of "The curve
+is rational" this gives `Z/3^i × Z/3^j` for every `i ≥ j`. For the quotient of `𝔹` the same holds
+with `(2j, 2j, 2j − 1, 2j − 1)` in place of the first five parts. The triads go up one level at a
+time (§3, §4); the notes do so only from odd levels (§4′), and at odd levels they are read off the
+triads instead (§4″).
 
 ## 1. The torus and its steps
 
@@ -154,8 +157,9 @@ that branch depends only on `f/3^t` modulo `π²` (`f` of valuation `2t + 1`) or
 
 **Proposition** (ours, proved on paper). For `a ≥ 1`, `3 I_a 𝔸 ⊂ I_(a+1) 𝔸` holds if and only if
 `a` is odd. Hence for odd `a` the kernel of `Q_(a+1)(𝔸) → Q_a(𝔸)` is `Q_(a+1)(𝔸)[3]`, and the
-notes' parts at `a + 1` are those at `a` each increased by one, with `2(d_(a+1) − d_a)` new parts
-equal to 1.
+notes' parts at `a + 1` are those at `a` each increased by one, then parts equal to 1 up to
+`2d_(a+1) − 1` parts in all: `2(d_(a+1) − d_a)` new ones for odd `a ≥ 3`, three at `a = 1`
+(where the notes have two parts, not `2d_1 − 1 = 3`).
 
 *The criterion.* `𝔸 = z𝔹 + ℤ₃[[z]]·1`, and `3 I_a z𝔹 ⊂ I_(a+1) z𝔹` by §3, so only
 `3x_k ∈ I_(a+1)𝔸` is to be shown. As in §4, with `v̄` replaced by 1, it holds if and only if, for
@@ -172,7 +176,8 @@ condition becomes
 that is `j₁ + j₂ ∈ (3, z)`. Any splitting `x₂² = j₁y₁' + j₂y₂' + 3β` may be used: the criterion
 is an equivalence for each.
 
-*Reading it on the branches.* Modulo 3, `z ≡ v − u` (as `uv = 0`), so `𝔹/(3, z) = F₃[u]/(u²)`,
+*Reading it on the branches.* Modulo 3, `z = (v − u)/(1 − u)`, a unit times `v − u` (as `uv = 0`),
+so `𝔹/(3, z) = F₃[u]/(u²)`,
 and an element of `𝔹/3`, a pair of series `P(u)`, `R(v)` with `P(0) = R(0)`, lies in `(z)` if and
 only if `P(0) = 0` and `P'(0) + R'(0) = 0`. On the branch `v = 0`, modulo 3,
 `j₁y₁' + j₂y₂' = x₂²`. Here `y_k = g^f − 1` with `f` of 3-adic valuation `t = ⌊(a+1)/2⌋ ≥ 1`, so
@@ -193,62 +198,132 @@ fails. ∎
 *The step.* The kernel `I_a𝔸 / I_(a+1)𝔸` then lies in the 3-torsion, and has the order of it:
 by the Koszul count of §4 (the index of `θ(O)` is now 1) the torsion of `Q_a(𝔸)` has `3^a` times
 the order of that of `Q_a(𝔹)`, so the kernel has `3^(2d' − 1)` elements; and `Q_b(𝔸)` has
-`2d_b − 1` parts for `b ≥ 2`, as its 3-part is `W/(ℤ₃x₁' + ℤ₃x₂')` (§5), where `x₁'` and `x₂'`
+`2d_b − 1` parts for `b ≥ 2`, as its 3-part is `W/(ℤ₃x₁' + ℤ₃x₂')` (§4″), where `x₁'` and `x₂'`
 have order `d_b − 1` and `x₁' − x₂'` order `d_(b+1) − 1 > d_b` on each branch, so that they span
 a line of `W/3W = 𝔹/(3, I_b)`, of dimension `2d_b` (§2).
 
 This agrees with `--torus 6` (the inclusion for the notes at `a = 1, 3, 5`, not at `a = 2, 4`).
 
+## 4″. The notes at every level
+
+**Proposition** (ours, proved on paper). For every `b ≥ 1`, the 3-part of the notes' group of
+`P_b` is the triads' with one box taken from a part of length `b`. At `b = 2j` the triads begin
+`(2j + 1, 2j, 2j, …)` and the notes `(2j + 1, 2j, 2j − 1, …)`, with the same parts after the
+fifth: the Result.
+
+At `b = 1` (three notes) and `b = 2` (nine notes) the graphs' own Smith forms give `(2, 1)`
+against `(2, 1, 1)`, and `(3, 2, 1, 1, 1)` against `(3, 2, 2, 1, 1)` (§1). For odd `b ≥ 3`, §4′
+and §4 carry the statement to `b + 1`: they add one to every part of both groups, then parts
+equal to 1 until each has `2d_(b+1) − 1` parts. So what is to be proved is the statement at odd
+`b ≥ 3`, from the triads (§4). The proof does not follow the lattice of the notes through a
+step; it compares the
+two groups at the same level, inside one quotient of `𝔹`.
+
+*The two quotients.* `𝔸 = z𝔹 + ℤ₃[[z]]·1` and `M = z𝔹 + ℤ₃[[z]]·v` are extensions of the trivial
+module `ℤ₃` by `z𝔹 ≅ 𝔹`. The Koszul sequence of `x₁, x₂` on `0 → z𝔹 → N → ℤ₃ → 0` has
+connecting map `ℤ₃² → Q_b(z𝔹) ≅ Q_b(𝔹)` sending the two basis vectors to `x₁·1 / z = x₁'` and
+`x₂'` for the notes, to `x₁'v` and `x₂'v` for the triads. Hence, with `W = Q_b(𝔹)`, the
+3-parts are
+
+    notes:  N_b = W / Λ,    triads:  T_b = W / vΛ,    Λ = ℤ₃x₁' + ℤ₃x₂'
+
+(each `N` adds one free `ℤ₃`, and `W/Λ`, `W/vΛ` are finite). Both lattices lie in
+`S = I_b'/zI_b' ⊂ W`. As `3^r(W/Λ) ≅ 3^rW/(3^rW ∩ Λ)` and `3^rW ∩ Λ = S_r ∩ Λ` with
+`S_r = S ∩ 3^rW`, the difference `D_r = log₃|3^r T_b| − log₃|3^r N_b|` is
+
+    D_r = log₃ [S_r + vΛ : vΛ] − log₃ [S_r + Λ : Λ]
+
+(`3^rW` is infinite, as `W` has free rank 2, but `[3^rW : S_r]` is finite, as `W/S = 𝔹/I_b'` is,
+and it is the same for both lattices, so it cancels).
+
+The Proposition says `D_r = 1` for `r < b` and `D_r = 0` for `r ≥ b` (`log₃|3^{r−1}X| − log₃|3^rX|`
+counts the parts of `X` of length at least `r`). `D_0 = 1` by the orders (§4).
+
+*Coordinates on `S`.* An element `c₁x₁' + c₂x₂'` of `I_b'` (`c_k ∈ 𝔹`) has its class in `S`
+determined by the values `c̄ = (c̄₁, c̄₂) ∈ O²`, up to the syzygy `(x̄₂', −x̄₁')O`. With the columns
+`e₁ = (1, ω)`, `e₂ = (0, 1)`, the map `c̄ ↦ (c̄·e₁, c̄·e₂)` identifies `S` with `O ⊕ O/π^b`
+(`O`-linearly; the first coordinate is the value of the element over that of `x₁'`, the syzygy
+goes to `(0, π^b·unit)`). In these coordinates `Λ` is spanned over `ℤ₃` by `(1, 0)` and `(ω, 1)`:
+it is the graph of `φ : O → O/π^b`, `φ(s + tω) = t`. And `v` acts on `S` as `v̄ = πθ`, `θ` a unit,
+so `vΛ` is the graph of `ψ(w) = v̄φ(w/v̄)` on `v̄O`.
+
+*The steps are triangular.* For `a ≥ 1`, §3 and §4 write `3x'` at level `a` over `x'` at level
+`a + 1` with the matrix of values
+
+    Mat_a = ε̄⁻¹ (M₀ − κπ^a e₁ jᵀ),    M₀ = [[2, 1], [−1, 1]],    j = (j̄₁, j̄₂),
+
+since the column of values of `x₁', x₂'` is `κπ^a e₁`. Now `M₀e₁ = λe₁` with `λ = 2 + ω = 3/π`,
+`M₀e₂ = e₁ + πe₂`, and `κπ^a(j̄₁ + ωj̄₂) = −λβ̄` (§4), so `Mat_a e₁ = λe₁` exactly and
+`Mat_a e₂ = μ_a e₁ + ν_a e₂` with `μ_a = ε̄⁻¹(1 − κπ^a j̄₂) ≡ 1` and `ν_a = π/ε̄` (`ε̄ ≡ 1` modulo
+`π^a`, as `j̄₁ + j̄₂ ∈ πO`, §4). In the basis `e₁, e₂`,
+
+    Mat_a = E T_a E⁻¹,    T_a = [[λ, μ_a], [0, ν_a]],    E = [e₁ e₂] (determinant 1).
+
+*`S_r` for `r < b`.* By §3, `(I_b' : 3^r) = I'_(b−r)`, so `S_r` is the image of `3^r I'_(b−r)`:
+the `O`-span of the classes of `3^r x_k'` of level `b − r`, whose coefficient rows are the rows
+of `Mat_(b−r) ⋯ Mat_(b−1)`. Their coordinates are the rows of that product times `E`, that is of
+`E·T_(b−r) ⋯ T_(b−1)`, which span the same module as the rows of `T_(b−r) ⋯ T_(b−1)`. That product
+is upper triangular with diagonal `λ^r = 3^r/π^r` and `π^r·(unit)`, and corner
+`Σ λ^(k) μ (Π ν)`, `r` terms of valuation `r − 1`; as `λ/π = −ω² ≡ −1` and `μ ≡ ν/π ≡ 1` modulo
+`π`, the corner is `π^(r−1)(1 − 1 + 1 − ⋯)`: of valuation `r − 1` for odd `r`, at least `r` for
+even `r`. So
+
+    S_r = π^r S                                     for even r,
+    S_r = {(3^m π x, −3^m x + π^r y) : x, y ∈ O}    for odd r = 2m + 1.
+
+*The count for `1 ≤ r < b`.* `S_r ⊂ v̄O ⊕ O/π^b`, and `S/Λ`, `(v̄O ⊕ O/π^b)/vΛ` are both
+`O/π^b` through `(x, y) ↦ y − φ(x)` and `y − ψ(x)`; so the two indices are the orders of the
+images of `S_r` under these maps. Both images contain `π^r O/π^b`, and only their classes modulo
+`π^r` count. Note `φ(πy) = 2t − s ≡ −ȳ` modulo 3 for `y = s + tω` (`ȳ` its class modulo `π`).
+For even `r = 2m` (`π^r = 3^m(−ω)^m`; units are dropped where only images matter, as `x`
+runs over `O`): `y − φ(x)` gives `−3^mφ(x) ≡ 0`, and `y − ψ(x)` gives `−πθ3^(m−1)φ(λx/θ)`, which
+takes the value `π^(r−1)` times every element of `ℤ₃`: `D_r = 1`. For odd `r`: `y − φ(x)` gives
+`−3^m(x + φ(πx)) ≡ −3^m(x̄ − x̄) = 0`, and `y − ψ(x)` gives `−3^m x − 3^mπθφ(x/θ) ≡ −3^m x`:
+again `D_r = 1`.
+
+*Level one.* `3 ∈ I_1'`, and `z ∉ I_1'`. At level 0, `x₁' = σ − 1` and `x₂' = (g^ω − 1)/z`
+are units, with values `κ` and `κω`; at level 1, from §3,
+`y₁' = G₂⁻¹(x₁' − x₂')` and `y₂' = Φ x₁' − G₂(G₂ + 1) y₁'` with `Φ = 1 + G₂ + G₂²`, and
+`G₂ − g = x₂ − x₁ ∈ zI_1'`. So, as `g^ω = g⁻¹h` gives `x₂' = g⁻¹(2 − σ)`,
+
+    I_1' = (g(σ − 1) + σ − 2,  1 + g + g²).
+
+Modulo `I_1'`: `(g − 1)² = −3g`, that is `z²(σ − 1)² = −3g`, while the first generator says
+`z(σ − 1)² = 3 − 2σ`; so `z(3 − 2σ) = −3g`, which with `g = 1 + zσ − z` is `zσ = −3`. Then the
+first generator gives `σ = 3 + z`, `zσ = −3` gives `z² + 3z + 3 = 0`, and the relation
+`(2 + z)σ² = (6 + z)σ − 6` of `𝔹` becomes `(3 + z)z(z + 4) + 6 = 0`, that is
+`−3(z + 4) + 6 = −3(z + 2) = 0`. As `z + 2 = 1 + h` is a unit, `3 ∈ I_1'`. And `𝔹 → F₃[z]/(z²)`,
+`z ↦ z`, `σ ↦ z`, respects the relation of `𝔹` and kills both generators
+(`3z − 3 = 0`, `3 − 3z = 0`), so `z ∉ I_1'`.
+
+*The top, `r ≥ b`* (`b = 2m + 1 ≥ 3`). `3I_a' ⊂ I'_(a+1)` (§3), so `3^b ∈ I_b'`, and
+`S_b = 3^bW = O·[3^b]`. Write `3 = γ₁x₁' + γ₂x₂'` at level 1. Then `3^b = 3^(b−1)·3` has
+coefficient row `γ̄ Mat_1 ⋯ Mat_(b−1)`, and coordinates
+`(γ̄·e₁, γ̄·e₂) T_1 ⋯ T_(b−1) = (P, q)` with `γ̄·e₁ = 3/(κπ)` (values) and, `b − 1` being even,
+the corner of `T_1 ⋯ T_(b−1)` in `π^(b−1)O`:
+
+    P = 3^b/(κπ^b),    q ≡ π^(b−1) γ̄₂ (unit ≡ 1)   modulo π^b.
+
+* `3^(b+1) N_b = 0`: `3S_b` lies in `Λ`, as `φ(3xP) ∈ 3^(m+1)ℤ₃ ⊂ π^bO` and `3q ∈ π^b O`.
+* `|3^b N_b| = 3`: the image of `S_b` under `y − φ(x)` is that of `x ↦ xq − φ(xP)`, which is
+  `3^m(x q₀ − φ(πηx))` with `P = 3^mπη`, `q = 3^m q₀`, and so modulo `π^b` it is `3^m x̄(q̄₀ + η̄)`:
+  it is not zero exactly when `πq + P ∉ π^(b+1)O`. Here
+  `(πq + P)/π^b ≡ γ̄₂ + (3/π²)(λ/π)^(b−1)/κ ≡ γ̄₂ − κ⁻¹` modulo `π` (here `b` odd is used).
+  `γ̄₂` modulo `π` does not depend on the decomposition of 3, as the syzygy `(y₂', −y₁')` changes
+  it by `κπO`. And `γ̄₂ ≢ κ⁻¹`: at level 0, `3(1 + x₂) = Φ − x₂²`, and `Φ, 3 ∈ I_1'`, so
+  `x₂² ∈ I_1'`; write `x₂² = ρ₁y₁' + ρ₂y₂'`. As `x̄₂ = 0`, `ρ̄₁ȳ₁' + ρ̄₂ȳ₂' = 0`, so
+  `ρ̄ = c(ω, −1)` for some `c ∈ O`, and `γ̄₂ = κ⁻¹ + c` (the coefficient of `y₂'` in `Φ` is
+  `1/x₁'`, of value `κ⁻¹`). If `c ∈ πO`, a syzygy makes `ρ̄ = 0`, so `x₂² ∈ zI_1'`, so
+  `z x₂'² ∈ I_1'` and `z ∈ I_1'` (`x₂'` is a unit), which is false.
+
+The triads have one part `b + 1` (§1), so `3^bT_b = Z/3` and `3^(b+1)T_b = 0`: `D_b = 0` and
+`D_r = 0` for `r > b`. ∎
+
+This agrees with `--torus-coordinates 7`, which computes the classes of `3^r x_k'` of level
+`b − r` and of `3^b` in these coordinates at `b = 3, 5, 7`, and with `--torus 6` for the types.
+
 ## 5. What is not proved
 
-* **The notes, from even `a` to `a + 1`.** §4′ gives the notes' step from every odd `a`, so
-  `Z/3^j × Z/3^j` follows from the odd torus `a = 2j − 1` (that is `Z/3^j × Z/3^(j−1)` with two
-  generators of order `3^j`). The step from even `a` is still open: there the natural kernel is
-  not killed by 3 (§4′), although the notes' types follow the step on every computed case.
-  Two steps at once do not help: `9 I_a 𝔸 ⊄ I_(a+2) 𝔸` at `a = 2, 4` (`--torus-two-steps 6`),
-  while it holds for `𝔹` and the triads at every computed `a`; had it held, its kernel would have
-  been `Q_(a+2)(𝔸)[9]` by orders, and the odd step from `a + 1` would have given the even one. So
-  no natural map does it: what remains is to read the type of `Q_(a+1)(𝔸)` off invariants, such
-  as the rank `d_r` of item e of `sandpile-tonnetz.md`, which compares the notes' `3^r`-torsion
-  with the triads'. The notes' half of H₂, and with it the comparison of Conjecture C for these
-  groups, is still open; what is missing is one step in two.
-* **Notes and triads in one quotient** (ours, proved on paper; a reformulation, not a proof of
-  the notes' step). `𝔸 = z𝔹 + ℤ₃[[z]]·1` and `M = z𝔹 + ℤ₃[[z]]·v` are extensions of the trivial
-  module `ℤ₃` by `z𝔹 ≅ 𝔹`. The Koszul sequence of `x₁, x₂` on `0 → z𝔹 → N → ℤ₃ → 0` has
-  connecting map `ℤ₃² → Q_a(z𝔹) ≅ Q_a(𝔹)` sending the two basis vectors to `x₁·1 / z = x₁'` and
-  `x₂'` for the notes, to `x₁'v` and `x₂'v` for the triads. Hence, with `W = Q_a(𝔹)`,
-
-      notes:  W / (ℤ₃x₁' + ℤ₃x₂'),       triads:  W / (ℤ₃vx₁' + ℤ₃vx₂'),
-
-  are the whole 3-parts (each `N` adds one free `ℤ₃`). The two lattices lie in
-  `I_a'/zI_a' ≅ O ⊕ O/π^a O`, they span it together (as `ℤ₃ + ℤ₃v̄ = O`), and the quotients of
-  it by each have orders `3^a` and `3^(a+1)`: the groups `C` of §4. The notes' step would follow
-  from following the lattice `ℤ₃x₁' + ℤ₃x₂'` through the step of §3 for `W`; the difficulty is
-  that `y_k' = A x'` has coefficients in `𝔹`, not in `ℤ₃`, so the notes' lattice at `a + 1` does
-  not map into the one at `a`.
-* **What remains, as one statement** (ours; the reduction is proved on paper, the statement is
-  not). On every computed level `b = 1, …, 6` (`--torus 6`) the notes' type is the triads' with
-  one box taken from a part of length `b` (at `b = 2j`: `(2j+1, 2j, 2j, …)` becomes
-  `(2j+1, 2j, 2j−1, …)`). Given the triads (§4), the notes at every `b` are this statement, and
-  with §4′ it is needed at odd `b` only. In item e's terms: `d_r = c` for `r < b` and `c + 1` for
-  `r ≥ b`. In the quotient `W = Q_b(𝔹)` of the bullet below, with `S = I_b'/zI_b' ⊂ W` and the
-  lattices `Λ = ℤ₃x₁' + ℤ₃x₂'` (notes) and `vΛ` (triads) inside `S`: as `3^r(W/Λ) ≅ 3^rW/(3^rW ∩ Λ)`,
-  the statement is
-
-      log₃ [S_r : S_r ∩ vΛ] − log₃ [S_r : S_r ∩ Λ]  =  1 for r < b,  0 for r ≥ b,
-      where  S_r = S ∩ 3^r W.
-
-  And `S_r` is explicit: `S ∩ 3^rW` is the image of `I_b' ∩ 3^r𝔹 = 3^r (I_b' : 3^r)`, and
-  `(I_b' : 3^r) = I'_(b−r)` for `r < b` by §3. In the coordinates
-  `S ≅ O ⊕ O/π^b`, `(p, q) ↦ (p + ωq, q)` (the class of `p x₁' + q x₂'`), `Λ` is spanned by
-  `(1, 0)`, `(ω, 1)`, and `S_r` is the `O`-module spanned by the images of `3^r x_k'` of level
-  `b − r`, `k = 1, 2`: their first coordinates are `π^r` times units (their values over that of
-  `x₁'`), and everything rests on their second coordinates modulo `π^b`, the values of the
-  coefficients of `x₂'` when `3^r x_k'` of level `b − r` is written over `x₁'`, `x₂'` of level
-  `b`. These come from composing `r` steps of §3; for `r = 1` they are the `ᾱ₂` of §4 and §4′,
-  where the parity of `a` entered through the term `j̄₂ x̄_k'`. At `r = 0`, `S_0 = S` and the
-  indices are `b + 1` and `b`, as they should be. Following those coefficients through `r` steps,
-  to precision `π^b`, is the open part.
 * The other generating pairs, beyond what item d and its extension give.
 * Nothing here is in Lean.
 
@@ -261,6 +336,9 @@ This agrees with `--torus 6` (the inclusion for the notes at `a = 1, 3, 5`, not 
 * `python scripts/sandpile.py --torus-two-steps 6`: nine times the relations of size `a` lie in
   those of size `a + 2` for `𝔹` and the triads at `a = 1, …, 4`, for the notes at odd `a` only.
 * `python scripts/sandpile.py --normalised 3 3` and `--rank-two 3 3`: the Result at `j = 3`.
+* `python scripts/sandpile.py --torus-coordinates 7`: `3 ∈ I_1'`; at `b = 3, 5, 7`, the classes
+  of `3^r x_k'` of level `b − r` span the `S_r` of §4″ for `r = 1, …, b − 1`, and the class of
+  `3^b` has the two valuations of §4″ (the check fails if the sign of the corner is changed).
 
 ## Sources
 
