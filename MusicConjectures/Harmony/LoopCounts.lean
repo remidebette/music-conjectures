@@ -252,6 +252,14 @@ theorem card_triad_adj {c : Fin 3 → ZMod n} (hc : Function.Injective c) (x : Z
         simp [f, hy2, hi]
   rw [← Nat.card_eq_of_bijective f hf, Nat.card_eq_fintype_card, Fintype.card_fin]
 
+omit [NeZero n] in
+/-- With three different offsets the triad graph is regular of degree three. -/
+theorem isRegularOfDegree_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c)
+    [Fintype (ZMod n)] [DecidableRel (FairClock.triad c).Adj] :
+    (FairClock.triad c).IsRegularOfDegree 3 := fun x => by
+  rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
+  exact card_triad_adj hc x
+
 /-- A connected triad graph with three different offsets has an irreducible matrix. -/
 theorem isIrreducible_triad {c : Fin 3 → ZMod n} (hc : Function.Injective c)
     (hG : (FairClock.triad c).Connected) :

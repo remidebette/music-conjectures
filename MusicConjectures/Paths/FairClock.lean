@@ -60,6 +60,11 @@ def rel (x y : ZMod n × Bool) : Prop := x.2 = false ∧ y.2 = true ∧ ∃ i, y
 /-- The triad graph of the note clock `ZMod n` with move offsets `c`. -/
 def triad : SimpleGraph (ZMod n × Bool) := SimpleGraph.fromRel (rel c)
 
+omit [NeZero n] in
+instance : DecidableRel (triad c).Adj := by
+  unfold triad rel
+  infer_instance
+
 /-- The edge of move `i` at the major triad on `r`. -/
 def edge (i : Fin 3) (r : ZMod n) : Sym2 (ZMod n × Bool) := s((r, false), (r + c i, true))
 

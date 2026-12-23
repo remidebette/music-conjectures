@@ -99,6 +99,7 @@ public import MusicConjectures.Paths.FairDihedralPaths
 public import MusicConjectures.Paths.FairDihedralMix
 public import MusicConjectures.Paths.FairDihedral
 public import MusicConjectures.Paths.FairDihedralMoves
+public import MusicConjectures.Paths.ChangeDrills
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 public import MusicConjectures.VoiceLeading.VoiceToursTwelve
@@ -125,6 +126,7 @@ public import MusicConjectures.Harmony.Colour
 public import MusicConjectures.Harmony.Modulation
 public import MusicConjectures.Metre.Form
 public import MusicConjectures.Harmony.LoopCounts
+public import MusicConjectures.Harmony.NoStepBack
 public import MusicConjectures.Harmony.LoopNecklaces
 public import MusicConjectures.Harmony.Loops
 public import MusicConjectures.Harmony.ReturnTimes
