@@ -36,7 +36,7 @@ for (const A of lines) {
     if (process.env.KER) { // is <C> conjugate to T in <H, K_p>, K_p the kernel of Aut(web) on the orbits of T_p (p = KER)?
       const pp = +process.env.KER; const vcol = id.map((u) => (u < n ? u % (n / pp) : n + ((u - n) % (n / pp))));
       const Kp = autGroup(M, V, vcol); const HK = closure([t, d, c, sg, ...Kp.gens]);
-      const okK = HK ? HK.some((g) => cycKey(comp(comp(inv(g), c), g)) === tK) : null; add('conj in <H, K_' + pp + '>: ' + okK + (HK ? ' |<H,K>| ' + HK.length + ' |K| ' + Kp.order : ''));
+      const okK = HK ? HK.some((g) => cycKey(comp(comp(inv(g), c), g)) === tK) : null; const TK = closure([t, c, ...Kp.gens]); const okT = TK ? TK.some((g) => cycKey(comp(comp(inv(g), c), g)) === tK) : null; add('conj in <T, C, K_' + pp + '> (no reflections): ' + okT); add('conj in <H, K_' + pp + '>: ' + okK + (HK ? ' |<H,K>| ' + HK.length + ' |K| ' + Kp.order : ''));
     } else add('NOT in H^(2) (or H^(2) above cap): ' + JSON.stringify(A) + ' |H| ' + H.length + ' |H2| ' + A2.order);
   }
   add('|Aut| ' + Ah.order + ': in H ' + nIn + ', only in H^(2) ' + n2 + ', H above cap ' + big + ' of ' + SAMP + ', |H| in ' + JSON.stringify([...sizes].sort((a, b) => a - b).slice(0, 6)));
