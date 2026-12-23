@@ -2226,7 +2226,47 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                   (3234 and 1854 in two tie families). As on 42, none is regular upstairs.
                 - Limits: samples only, `Ψ` not built at level `r`, and no `n` with
                   `q | r − 1` tested.
-            - **Still open:** three odd primes (the obstacles above), `n = 4m`, and Lean.
+            - *Referee of this three-prime text* (on paper; no tests were run in that pass).
+              It holds as an outline, with these findings:
+              1. "The `p`-part step still gives one pair" holds only if the bottom level hands
+                 up `α = β`. It belongs to obstacle 1, not to what carries over.
+                 - The older list above ("an `r`-cycle … several values") is superseded.
+              2. At level `r`, `G_1` keeps only the *kind* of each slice (its class under
+                 `AGL(1, p)`), not the slice. Components, Sylow elements and `λ = 1` must be
+                 defined through the rows `d` whose kind is not constant in `s`. With that
+                 definition they hold.
+              3. The DMMS iteration is correct. It uses the `D_{4d}` adaptation for composite
+                 `d`, and the conjugator lies in `⟨R_1, R_2^g⟩`, which keeps `B_p`.
+              4. Checked: inflation–restriction when `q ∤ r − 1`, Shapiro's lemma after the
+                 constant-trivial classes, and the `x`-shift homomorphism in `Ψ`.
+            - **Obstacle 1, top-down (referee's attempt).**
+              - *A top-down invariant is circular.* Conjugations must run coarse to fine, and
+                the twist lemma at `p` needs as hypothesis the output of the whole induction.
+              - *A relative twist lemma at `r`* (proved on paper). Let `c̄' ∈ G_1` be regular,
+                acting on the `r`-blocks by `+α` on notes and `+β` on blocks. Suppose some row
+                has a kind that is not constant, and the kinds on `Z_{2q} × Z_r` have no
+                period whose `Z_{2q}` part is non-zero. Then `α = β`.
+                - *Proof outline:* the twist lemma's steps, run on kinds. The period is
+                  `(r'(β − α), c)`, and `gcd(r', |H_r|) = 1`.
+                - So in the quotient, twisted regular elements need chords whose kinds are
+                  periodic in the `Z_{2q}` direction. The 3234 and 1854 twisted elements seen
+                  on 210 should all be of that kind; this is not yet checked.
+              - *The residual case* (kinds periodic in `Z_{2q}`, or no row with non-constant
+                kind) reduces to one construction.
+                - Find `Ψ ∈ L` fixing the `r`-blocks that makes the `r`-multipliers of `c'`
+                  equal to 1 on each component, while `c'` shifts the classes by `β − α`.
+                - Then a power of `c'` acts on the `p`-fibres by a pair of translations, and
+                  the twist lemma's steps give a period of `A` with `M(β − α) = 0`.
+                - Then `β − α ∈ H_r ∩ π(H_p)` forces `α = β`. No Schur–Zassenhaus is needed.
+                - **That construction of `Ψ` is the precise remaining obstacle 1.** A partial
+                  multiplier on one component needs `X_{d, νs} = X_{d, s}`, which fails in
+                  general.
+              - *Tests still to run on 210:*
+                - a census of the kinds that are periodic in `Z_6`;
+                - whether the twisted quotient elements all have such chords;
+                - whether `Ψ` exists for the regular elements of those chords.
+            - **Still open:** three odd primes (obstacle 1 reduced to building `Ψ`; obstacles
+              2 and 3), `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
