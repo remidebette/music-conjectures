@@ -2359,9 +2359,31 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               - **Gap:** `λ = 1` when the `p`-components split along `s`, which happens
                 when every relevant row has a single non-trivial `p`-slice. This is the
                 analogue of the referee's repair 1 at `2qp`.
+            - *Adversarial referee of these two items (on paper).*
+              - **Obstacle 1: holds with minor repairs.**
+                1. Step 1: `c̄'^{2q}` already fixes each `r`-block and is an `r`-cycle on it.
+                   The Sylow subgroup is unique because `r^2 ∤ r!`, and the conjugator in
+                   `K_2` keeps `α`, `β` and the level-`q` data.
+                2. Step 2 must state that `λ` is constant in `s` across the pair of blocks. It
+                   is, because a row in `N*` of constant kind has every slice non-trivial.
+                   Without that, dilates `ω^t Y` would not be ruled out.
+                3. Step 3 needs a line: the image of a row in `N*` is again non-constant (a
+                   frequency argument).
+                4. Step 5: re-prove Lemma 2's within-component `s`-shift for rows of
+                   translates (`rc = 0` in `Z_p`).
+              - **Obstacle 2: well posed, not mostly proved.** Two major gaps:
+                1. *The single-slice gap is wider.* When every row has at most one non-trivial
+                   slice, the `p`-gauge does not separate. The `p`-coordinate half of the
+                   mixed-half lemma fails, and with it "two constant halves give a period".
+                   The condition is better stated as `H_p ∩ ({0} × Z_r) = 0`.
+                2. *The `r`-multipliers may vary along `w`* when few rows are in `N*`. Then
+                   `μ_0 μ_1` need not be 1, and the symmetry in (b) may carry a dilation in
+                   `s` that `o δ = 0` does not remove. A possible repair: rows outside `N*`
+                   are constant in `s`, so the dilation matters only on rows in `N*`.
+                - Case (b)'s order argument and the period from two constant halves are fine
+                  where the lemma applies.
             - **Still open:** three odd primes, which needs:
-              - a referee of the two items above;
-              - the single-slice gap in obstacle 2;
+              - obstacle 2's two gaps (single-slice rows; `r`-multipliers varying along `w`);
               - obstacle 3, the middle-level multipliers.
               Also open: `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
