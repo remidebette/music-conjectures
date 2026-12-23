@@ -45,7 +45,9 @@ Details are in the section "The two-sided statement" below.
        adversarial referee found that it holds with minor repairs. Tests on 110, 130 and 182
        gave no failure. So **BCI holds for chords on every `n = 2qp`**, given the cited
        theorems.
-     - Open: three odd primes.
+     - Open: three odd primes. An attempt on 210 gives the general step and three precise
+       obstacles: a twist lemma for `rp`-fibres, the bottom class step with coloured data,
+       and two multiplier cases at the middle level. In samples on 210, nothing failed.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
@@ -2174,7 +2176,57 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
             - **So, with the chain above and the cited theorems, BCI holds for chords on every
               `n = 2qp`** (`q < p` odd primes; 30, 42, 66, 70, 78, 102, 110, …), as two
               referees have read the general step. It is not yet formalised.
-            - **Still open:** three odd primes.
+            - **Three odd primes, `n = 2qrp` with `q < r < p`** (first open case 210). This is
+              an attempt, not a proof.
+              - *The general step.* Let `L_1` stabilise the `p`-fibres, `G_1 = L_1/K_1` on
+                `Z_{2qr}`, `L_2 ≤ G_1` stabilise the `r`-blocks, and `G_2 = L_2/K_2` on
+                `Z_{2q}`.
+                - `G_1` is not the group of a web, only of a coloured structure. It has regular
+                  cyclic subgroups that are not conjugate to `T̄`, so the induction cannot be
+                  stated in the quotients alone.
+                - What is needed: for every regular `C' ≤ L_1`, its image in each `G_j` is
+                  conjugate, by a conjugator that lifts, to translations of `Z_{n/P_j}`, where
+                  `P_j` is the fibre size (one value on notes, one on blocks). At the top the
+                  twist lemma makes them equal.
+              - *What carries over unchanged:*
+                - the DMMS step, iterated (`p`, then `r`, then `q`);
+                - faithfulness, the unique Sylow subgroup and the normaliser;
+                - `λ = 1` around each orbit, and regularity on fixed components;
+                - the twist lemma at `p`;
+                - the final fibre lemma.
+                - The `p`-part step still gives one pair: `t̄_{r'}` is a `2q`-cycle on the
+                  `r`-blocks of each side.
+              - *The class step at level `r`, partly generalised.*
+                - The halves become the `2q` residue classes.
+                - Classes that are constant and trivial split the `r`-blocks into components,
+                  and Shapiro's lemma reduces to one orbit.
+                - With one non-constant class, `Ψ(w, z, x) = (w, μ_w z + k_w, x)` works. The
+                  `x`-shift is a homomorphism from a group of order prime to `p`, hence zero.
+                - With several non-constant classes, `Ψ` needs `π = ∏ m_i = 1` over one period.
+                - When `q ∤ r − 1`, inflation–restriction reduces the class to a `Z_2`-class.
+              - **Precise obstacles:**
+                1. At level `r` the bottom level hands up a pair of translations on the
+                   `rp`-fibres, possibly different on notes and blocks.
+                   - Either a twist lemma for `rp`-fibres is needed, where `c'` is only
+                     two-step affine and the twist lemma's step 3 fails;
+                   - or level `r` must be run twisted. Then the class step must be redone and
+                     Schur–Zassenhaus loses its reference element.
+                2. The class step at level `q` with `rp`-fibre data: the "mixed half is
+                   constant" lemma must be redone for coloured slices over `Z_r`.
+                3. At level `r`: `π = −1` with several non-constant classes and several
+                   components at level `p`, and `π` of order `q` when `q | r − 1` (first at
+                   `462 = 2·3·7·11`).
+              - *Tests on 210.* The group of a chord takes about 1.3 s to compute;
+                enumerating groups is too slow.
+                - 320 structured chords in six families; 123 had a group larger than `T`.
+                  About 52,000 regular elements were sampled.
+                - Babai's criterion failed 0 times, the twist lemma at `p` had 0 violations,
+                  and 0 regular elements acted on the classes mod 6 as a twisted pair.
+                - Quotient elements regular on `Z_30` but twisted on `Z_6` were frequent
+                  (3234 and 1854 in two tie families). As on 42, none is regular upstairs.
+                - Limits: samples only, `Ψ` not built at level `r`, and no `n` with
+                  `q | r − 1` tested.
+            - **Still open:** three odd primes (the obstacles above), `n = 4m`, and Lean.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
