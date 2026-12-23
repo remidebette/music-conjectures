@@ -30,13 +30,15 @@ Details are in the section "The two-sided statement" below.
    smaller group in 8.2, one case of the "calculations show" step, and termination. They are listed
    in "Dobson–Morris Theorem 8.4 applied to webs".
 3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
-   item 2 is settled, or unless the fibre route closes. For `n = 2qp` that route rests on two
-   lemmas, both of which held in every test (section "A route with no lifting step"):
-   - decomposability of `L/K` for its own components;
-   - (H) in the quotient for aperiodic chords.
+   item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
+   - That route reduces BCI to the lift from `L/K` in its weak form: only images of regular
+     `C' ≤ L` must be conjugate to `T̄`. This held in every test.
+   - Running the route inside `L/K` alone fails. (H) can fail in the quotient for aperiodic
+     chords on 42, and `L/K` then has regular cyclic subgroups that are not conjugate to `T̄`
+     and do not lift. BCI still holds there.
+   - Decomposability of `L/K` is also unproved.
 
-   With more odd primes, the same two lemmas are needed at every level. Also open: `n = 4m`;
-   the wreath lemmas 1–3 in general; a Lean proof of the whole.
+   Also open: `n = 4m`; the wreath lemmas 1–3 in general; a Lean proof of the whole.
 
 **Proved, no citation needed.**
 - In Lean (`MusicConjectures/Chords/BCITwoM.lean`, standard axioms only): Lemma 2's web part and
