@@ -184,6 +184,7 @@ generators print).
 | `scripts/chord_counts.py` | counts of tonic, subdominant and dominant in the phrases of the region level of Rohrmeier's 2011 grammar, listed up to 9 functions (checks `FunctionCounts.lean`); exploration of the counts of degrees under the diatonic-fifth rule |
 | `scripts/comma_drift.py` | chord loops on the unrolled Tonnetz: how many loops of P, L, R moves, or of moves keeping a note, drift and by how much (checks `CommaDrift.lean`) |
 | `scripts/loop_counts.py` | loops of chord-change rules counted by matrix powers, also up to their starting chord (Burnside, and by listing them), and the eigenvalues, for P, L, R and the strong root moves (checks `LoopCounts.lean`, `LoopNecklaces.lean`) |
+| `scripts/no_step_back.py` | closed walks of P, L, R that never step straight back, by powers of the Hashimoto matrix, against all closed walks; the growth over two steps (checks `NoStepBack.lean`) |
 | `scripts/progression_distance.py` | edit distance and cyclic edit distance between chord progressions, by brute force: one-sided rotation and the triangle inequality on short words, examples on the P, L, R graph (checks `ProgressionDistance.lean`, `CyclicEditDistance.lean`) |
 | `scripts/return_times.py` | mean return times of random chord progressions in exact fractions, by the first-step equations, and a rule pulling towards home (checks `ReturnTimes.lean`) |
 
