@@ -503,7 +503,10 @@ abelian group of notes `P` and every pair of steps generating it. The proof is t
 (R1)–(R3) of §3 to the quotient of `P` by its elements of order prime to 3, done in the group ring
 `(ZMod 3^j)[P]` with the idempotent of that subgroup, and then `oneFactorTripled` when the
 quotient is cyclic and H₂ below (`Sandpile.sandpile_h2`) when it is not
-([`sandpile-c-lean.md`](sandpile-c-lean.md)). Open: groups that are not generalized dihedral.
+([`sandpile-c-lean.md`](sandpile-c-lean.md)). **Beyond those groups Conjecture C is false**: the
+smallest counterexample in `--cayley` has order 36 (even subgroup `Z/3 × S₃`), and `A₅ × Z/2` is
+another. What the data supports instead (Conjecture C₃, for even subgroups that are 3-groups, and
+a reduction to them) is in [`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md).
 
 **Conjecture H₂** (ours; now a theorem: on paper in `sandpile-h2-torus.md` and
 `sandpile-h2-pairs.md`, in Lean as `Sandpile.sandpile_h2`, `MusicConjectures/Chords/SandpileH2.lean`,
@@ -839,8 +842,9 @@ invariant factors by a Smith normal form certificate.
    (`notes/known/README.md`). Left: offering the two
    general lemmas of ours upstream (the Chinese remainder split `index_sup_smulRange_mul`, the
    `2 × 2` row-sum lemma `index_span_quad_eq_index_det`).
-2. Conjecture C beyond generalized dihedral groups (for abelian groups of notes it is
-   `Sandpile.tripled_of_closure_eq_top`, §6).
+2. Conjecture C₃ of [`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md) (pattern 3 when the
+   even subgroup is a 3-group). Conjecture C itself is a theorem for abelian groups of notes
+   (`Sandpile.tripled_of_closure_eq_top`) and false beyond them (§6).
 
 ## Library reuse check
 

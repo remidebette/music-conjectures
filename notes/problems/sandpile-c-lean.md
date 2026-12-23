@@ -46,4 +46,5 @@ groups agree (`natCard_criticalGroup_nsmul_eq`).
 | C4 | (R3) on `R (1 − e)`, and the identity of counts | C1–C3 | done: `exists_card_torsionBy_eq_mul` |
 | C5 | The final theorem, from `sandpile_h2` and `oneFactorTripled` on `P₃` | C4 | done: `tripled_map`, `tripled_of_closure_eq_top` |
 
-Not in this plan: groups that are not generalized dihedral (open on paper too).
+Not in this plan: groups that are not generalized dihedral. There Conjecture C fails in general
+([`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md)).
