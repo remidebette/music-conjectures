@@ -1134,6 +1134,52 @@ The corrected lemma 3: the cyclic subgroups of `K^δ` regular on both sides are 
 - In each case `K^δ` may be a subdirect product rather than a diagonal. In the dihedral form the
   swap ties the two sides.
 
+### Dobson–Morris Theorem 8.4 applied to webs (2026-12-23)
+
+Statement: Dobson–Morris, "Using a new class of group closure on the Cayley isomorphism problem",
+arXiv:2612.07956, Theorem 8.4, p. 23. Let `R_1 ≅ R_2` be transitive of degree `2n` (`n`
+squarefree or twice squarefree), with semiregular cyclic subgroups `S_1`, `S_2` of index 2, and
+suppose `H = ⟨R_1, R_2⟩` has a normal `(Ω(n) + 1)`-step imprimitivity sequence ending in a system
+`B_n` of two blocks of size `n`. Then `S_2` is conjugate to `S_1` in the 5/2-closure of `H`.
+
+**Application.** Take `R_1 = ⟨T, d⟩` and `R_2 = φ R_1 φ^{-1}` for a web isomorphism `φ`. Both lie in
+`Ĝ = Aut(web)`, which is 2-closed, so it contains `H^{(5/2)}` (the authors note on p. 3 that the
+5/2-closure lies in the 2-closure). Then `C = φ T φ^{-1}` is conjugate to `T` in `Ĝ`. Composing with
+`d` if needed, it is conjugate in `G`. That is BCI.
+
+**A gap in the proof, and why it does not bite here.** The proof (pp. 23–24) restricts `S_2` to a
+block `C ∈ B_n` as a regular cyclic group on `C`. That needs `B_n` to be the orbits of `S_1` and of
+the conjugate `h^{-1} S_2 h`, which the statement does not say. For `R_1 = D_{4m}` (`m` odd) there
+are three systems of two blocks:
+- the orbits of `⟨r⟩`;
+- the orbits of `⟨r^2, s⟩`;
+- the orbits of `⟨r^2, r s⟩`.
+
+This fits the bibliography's caution: Theorem 8.6 (4) wrongly lists `D_{4m}` as DCI. For webs,
+`S_1 = T` and `S_2 = C` both keep the sides, and `H ≤ Ĝ` keeps the system {notes, blocks}. So with
+`B_n` = the sides, the needed reading holds.
+
+The end of the proof is where the twist is removed. There `S_2 = S_1` on `C` and `S_2 = S_1^i` on
+`C'`. They correct `i` with the elements of `R_1 \ S_1`, which all invert `S_1`: this is the
+dihedral involution.
+
+**The imprimitivity sequence.** Dobson–Morris–Muzychuk–Spiga (arXiv:2602.08802), Corollary 5.6,
+p. 16, gives it after conjugating `R_2` inside `H`. It applies to `R ∈ 𝓡` (Definition 2.6, p. 4)
+with `|Aut(R_2)|` (`R_2` a Sylow 2-subgroup) prime to the odd part:
+- *`n` odd*: `R_1 = D_{2n} = Z_n ⋊ Z_2`, and `|Aut(Z_2)| = 1`. Covered: Kovács–Somlai's theorem
+  again.
+- *`n = 2 m`, `m` odd*: `R_1 = D_{4m} ≅ Z_m ⋊ Z_2^2`, and `|Aut(Z_2^2)| = 6`. Covered when
+  `3 ∤ m`.
+
+The open point is that the sequence ends in a system of two blocks, which must be the sides and
+not one of the other two. Corollary 5.6 does not say which.
+
+**If that point holds, BCI holds for `n = 2 m` with `3 ∤ m`:** 10, 14, 22, 26, 34, 38, 46, 70, 110,
+130, 170, 190, …. Our `2 m` theorem (`gcd(m, φ(m)) = 1`) covers 30, 66, 102, 138, …, where `3 | m`
+is allowed. Together they leave open `n = 2 m` with `3 | m` and `gcd(m, φ(m)) > 1`: 42, 78, 114,
+186, 210, 222, …. Here `m` is divisible by 3 and shares a prime with `φ(m)`: a prime `≡ 1 (mod 3)`, or two
+primes `p | q - 1`, as in `m = 105` (`3 | 6`) or `m = 165` (`5 | 10`).
+
 So the two-fibre induction removes break points 1 and 3, and replaces break point 2 by three
 precise lemmas (the last three items). For chords, the composite case is the rank-2 factor case
 met before (the Sylow-fibre step).
