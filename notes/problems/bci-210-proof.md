@@ -1,6 +1,8 @@
 # Every chord on 210 notes is BCI
 
-On paper; each piece refereed; not yet tested by computer.
+On paper; each piece refereed; not yet tested by computer. A cold end-to-end referee found it
+**proved modulo six repairable gaps, given the citations** (section "End-to-end referee" at the
+end). Those gaps are not yet written into the text.
 
 This note gathers into one argument the pieces for `n = 210` worked out in `bci-2qp-draft.md`.
 Nothing here is new beyond that file; it states each step once, in its corrected form.
@@ -524,3 +526,69 @@ product swaps the sides, compose with `d`, which normalises `T`.
 **Conclusion.** Every cyclic `C' ≤ G` regular on both sides is conjugate to `T` in `Ĝ`, for
 every aperiodic chord on 210. By Babai's lemma (section 1) every aperiodic chord on 210 is BCI,
 and by section 3 every chord on 210 is BCI, given the cited results. ∎
+
+## End-to-end referee
+
+A cold reading of this file as one text found no counterexample and no step that fails. Six gaps
+remain, each repairable in a few lines with tools already used here: the spiral argument, `Hom`
+between coprime cyclic groups, and restricting to pairs of rows that are joined.
+
+**Gaps.**
+
+- **G1 (section 7, `c = 6`, step 2).** "`θ_{a,b}` has `x`-multiplier 1 by the twist lemma's
+  step 2" holds only when `b ≡ a` modulo the number of `p`-components. Step 2 controls products
+  over a whole orbit, and `3` components can occur.
+  - Repair: use `θ_{a,b}` only for pairs joined by a `B`-row. These have `b − a ∈ H_6`, hence
+    multiplier 1.
+  - Define `τ` along `B`-paths in each cluster. Edges between clusters have trivial slices.
+- **G2 (case (b), `Per(Y) = 0`).** "The `s`-multiplier is fixed along the `Y`-rows" does not
+  give multiplier 1. Use the dichotomy of the `S_0 × Z_7` item:
+  - either a NC row is in `N*`, so there is one `r`-component and `μ = 1`;
+  - or the NC rows are `Z_5 × X` and do not see `s`.
+  The `x`-multiplier claim holds outside Gap A only; say so.
+- **G3 (the order argument and "two reflections make the `s`-shift one constant").** Lemma 4.3
+  gives a shift that depends on the pair of fibres. The real mechanism:
+  - `Δ` maps the `Y`-rows to themselves;
+  - a `Y`-row has no `s`-translation symmetry, and an `s`-spiral cannot close (`5 ∤ 6`);
+  - so the shift is constant on each class, and a symmetry of a NC row then gives `δ = 0`.
+- **G4 (Lemmas 6.2 and 6.3).** Lemma 4.2 concerns multipliers, not translation amounts. That
+  the translations are constant on a component needs two facts: the `s`-shift between two rows
+  is unique (the spiral argument), and `Hom(H, Z_5) = 0`.
+- **G5 (case (c) outside Gap A).** The shift may depend on `y` and `w`.
+  - Use `Hom(Z_3, Z_5 × Z_7) = 0` before "3·shift = 0".
+  - Rows of the form `S × Z_7` or `Z_5 × X` must be argued on one coordinate.
+  - `λ_0 λ_1 = 1` needs at most two `p`-components, which holds when the half has non-trivial
+    slices.
+- **G6 (Lemma 4.3).**
+  - For `D ∉ N*`, show that the image row is constant in `s`, in one line.
+  - Extend the statement to rows whose slices are all trivial, which are used later.
+
+**Wording.**
+
+- W1: line 30 should read `dγ`, not `γd`.
+- W2: the uniqueness of the Sylow subgroup at level `r` comes from fibre step 2, not from
+  `5^2 ∤ 5!`.
+- W3: section 6 step 3 treats `c'` as a translation of `Z_30`. Only the `Z_6` projection is used,
+  and it holds.
+- W4: one garbled line in case (c). Also, `j` is used for two things in section 7.
+- W5: faithfulness in fibre step (1) holds at level `p` and is not needed at levels `q` and `r`.
+
+**Checked and holding:**
+
+- the fibre step at the quotient levels: `P*` is unique without decomposability;
+- case (c) under Gap A, step 3, with `c'^{14}` and `c'^{42}`;
+- Lemmas 4.2 and 5.1, with the fields `F_{7^4}` and `F_25`;
+- case (b), `Y = S_0 × Z_7`, with `N*`;
+- section 6's key step;
+- section 7, `c = 1, 2, 3`;
+- F1 and F2;
+- the twist lemma, the fibre lemma and the assembly.
+
+**Dependencies to add to section 2.**
+
+- Pálfy (European J. Combin. 8, 1987) and Muzychuk–Ponomarenko (J. Combin. Theory Ser. A 169,
+  2020, Theorem 2.1), both used through the `2m` theorem.
+- The draft's `6p` result, for the divisor 42.
+- Restriction–corestriction: restriction to a subgroup of index prime to `|Q|` is injective on
+  `H^1`.
+
