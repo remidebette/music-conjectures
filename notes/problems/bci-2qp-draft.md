@@ -45,9 +45,11 @@ Details are in the section "The two-sided statement" below.
        adversarial referee found that it holds with minor repairs. Tests on 110, 130 and 182
        gave no failure. So **BCI holds for chords on every `n = 2qp`**, given the cited
        theorems.
-     - Open: three odd primes. An attempt on 210 gives the general step and three precise
-       obstacles: a twist lemma for `rp`-fibres, the bottom class step with coloured data,
-       and two multiplier cases at the middle level. In samples on 210, nothing failed.
+     - Three odd primes: for 210 a proof now exists on paper. Each piece (equal
+       translations handed up, the bottom class step, the middle class step) was read by an
+       adversarial referee and holds with repairs. The new steps are not yet tested by
+       computer. In general, the spiral case `r | p − 1` (first at 330) and the case
+       `q | r − 1` (first at 462) remain open.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
@@ -2666,8 +2668,36 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
                 - "WLOG `α = 1`" (sketched);
                 - (F2) and the cocycle identity, on a 210 chord with `c = 6`, `B ≠ ∅` and a
                   non-square `λ`.
+            - *Adversarial referee of obstacle 3 as written out:* holds, with repairs.
+              1. **The `c = 6` correction formula is wrong as written (moderate).** With
+                 `tr_{z_u} ∘ Φ_0` the condition is `λ_a^{-1}(z_b − z_a) + ε_{a,b} = 0`. Here
+                 `λ_a` is the `x`-multiplier of `T^a c'^{-a}`, so `z_u = τ_u` fails in
+                 general.
+                 - Fix: pre-compose, `Φ_0 ∘ tr_{−τ_u}`, which works because `θ` has
+                   multiplier 1 and commutes with translations. Or take `z_u = −λ_u τ_u`.
+                 - The translation acts on notes and blocks of `Γ_u` alike.
+              2. The coboundary is taken in each `p`-component, with `τ_u = ε_{u_0, u}`.
+              3. "`θ` has `x`-multiplier 1" uses the twist lemma's step 2. That needs `c'` and
+                 `T` to permute the `p`-components alike, which holds because
+                 `H_p ⊇ 0 × Z_5` when `B ≠ ∅`.
+              4. F1 gives more than stated: the shifts are constant and equal across a
+                 `B`-row pair. Add that `B` reaches every `r`-block.
+              5. F2 holds; say that it needs `f` independent of `s`, which F1 gives.
+              6. `c = 2` holds in all three sub-cases. (i) does not need Gap A.
+              7. "WLOG `α = 1`": `α ∈ {1, 5}`. Use `Δ_k = c'^k T^{-kα}`, or relabel by
+                 `x ↦ −x`.
+              8. Each `Ψ` lies in the right group, and the case split for `c = 6` is
+                 exhaustive.
+            - **So for 210 every piece has now been read by an adversarial referee**, all on
+              paper, each holding with repairs:
+              - obstacle 1;
+              - obstacle 2 (mixed halves, cases (a) to (c), Gap A);
+              - obstacle 3.
+              If they hold, **BCI holds for chords on 210**, given the cited theorems and the
+              iterated DMMS step. The new steps have not been tested by computer.
             - **Still open:** three odd primes, which needs:
-              - for 210: a referee of obstacle 3 as written out;
+              - for 210: the repairs written into the text, and tests of the new steps (the
+                census on 210 awaits the maintainer's word);
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
                 (first possible at 330);
