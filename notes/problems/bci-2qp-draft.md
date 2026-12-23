@@ -1375,6 +1375,23 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   `BCITwoM.lean`), a map we already know keeps the web. So on 30 the closure needed beyond `H` is
   supplied by Lemma 2's maps.
 - 42 and 78: running.
+- **When such a map keeps the web (on paper).** Write `Z_n = Z_q × Z_p × Z_r` (Chinese
+  remainders, `r = n/(pq)`) and take `f(a, b, c) = (a, u(a) b + β(a), c)`. This map is
+  multiplication by `u(a) ∈ Z_p^×` on the `p`-coordinate, depending on the class `a` mod `q`, used
+  on both sides. For `f` to keep the web we need, for all `a ≠ a'`, every `γ`, and every
+  `b, b'`:
+
+  `(a' − a, b' − b, γ) ∈ A ⇔ (a' − a, u(a') b' − u(a) b + β(a') − β(a), γ) ∈ A`.
+
+  Since `b` and `b'` are free, whenever `u(a) ≠ u(a')` the slice `{b : (a' − a, b, γ) ∈ A}` must
+  be empty or all of `Z_p`. So `f` keeps the web exactly when `A` is a union of cosets of the
+  subgroup of order `p` between the classes where `u` differs. Inside a class (`a = a'`) the
+  condition is `u(a) X = X` on each slice `X`.
+
+  This is the generalized-wreath (radical) structure, and these fibrewise multipliers are the
+  extra automorphisms it creates. On 30, `q = 2` and `p = 3`, with `u = (1, −1)`, and
+  `2 | 3 − 1`: the hard kind of switch, done by such a map. Expected on 42: `q = 3`, `p = 7`,
+  with `u` of order 3 in `Z_7^×`.
 
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
