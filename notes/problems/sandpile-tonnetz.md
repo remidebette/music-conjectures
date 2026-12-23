@@ -495,11 +495,18 @@ what makes it work. (Musically: `X` is the Tonnetz folded along a mirror; see th
 a finite group by three involutions (the even subgroup has index two), `K(H)` is isomorphic to a
 subgroup of index three of `K(G)`, `H` the two-move graph on the even subgroup. The triad graphs
 are the case of the dihedral groups (Alspach and Zhang, as above): there it is proved in Lean
-(`oneFactorTripled`). §3, §4 and Theorem H prove it on paper for the generalized dihedral groups
-of abelian groups whose Sylow 3-subgroup is cyclic, and H₂ below (proved on paper in
-`sandpile-h2-torus.md` and `sandpile-h2-pairs.md`, and in Lean for the 3-groups themselves,
-`Sandpile.sandpile_h2`) with the reduction (R1)–(R3) of §3 (on paper) for those whose Sylow
-3-subgroup is not cyclic. Open: groups that are not generalized dihedral.
+(`oneFactorTripled`). **For every generalized dihedral group of a finite abelian group it is now
+a theorem in Lean**: `Sandpile.tripled_of_closure_eq_top` (written out as
+`Sandpile.oneFactorTripled_of_addCommGroup`,
+[`SandpileAbelian.lean`](../../MusicConjectures/Chords/SandpileAbelian.lean)), for every finite
+abelian group of notes `P` and every pair of steps generating it. The proof is the reduction
+(R1)–(R3) of §3 to the quotient of `P` by its elements of order prime to 3, done in the group ring
+`(ZMod 3^j)[P]` with the idempotent of that subgroup, and then `oneFactorTripled` when the
+quotient is cyclic and H₂ below (`Sandpile.sandpile_h2`) when it is not
+([`sandpile-c-lean.md`](sandpile-c-lean.md)). **Beyond those groups Conjecture C is false**: the
+smallest counterexample in `--cayley` has order 36 (even subgroup `Z/3 × S₃`), and `A₅ × Z/2` is
+another. It fails even when the even subgroup is a 3-group, from order 162 on (`--three-groups`):
+see [`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md), with a reduction to the 3-group case.
 
 **Conjecture H₂** (ours; now a theorem: on paper in `sandpile-h2-torus.md` and
 `sandpile-h2-pairs.md`, in Lean as `Sandpile.sandpile_h2`, `MusicConjectures/Chords/SandpileH2.lean`,
@@ -835,7 +842,9 @@ invariant factors by a Smith normal form certificate.
    (`notes/known/README.md`). Left: offering the two
    general lemmas of ours upstream (the Chinese remainder split `index_sup_smulRange_mul`, the
    `2 × 2` row-sum lemma `index_span_quad_eq_index_det`).
-2. Conjecture C beyond abelian groups, and abelian groups whose Sylow 3-subgroup is not cyclic.
+2. Which pairs of a non-abelian 3-group give pattern 3 ([`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md);
+   where it holds the shape is that of H₂). Conjecture C itself is a theorem for abelian groups
+   of notes (`Sandpile.tripled_of_closure_eq_top`) and false beyond them (§6), even for 3-groups.
 
 ## Library reuse check
 

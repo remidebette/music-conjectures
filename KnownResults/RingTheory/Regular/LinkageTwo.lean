@@ -27,9 +27,8 @@ on a theme of Wiebe", arXiv:math/0703880 (2007), Proposition 1.2 p. 4, for seque
 length `n` and `y` completely sequent (which a regular sequence is). A published form:
 H. Wiebe, "Über homologische Invarianten lokaler Ringe", Math. Ann. 179 (1969) 257–274, Satz 2.
 
-**How the Lean differs.** Only `n = 2`, with the matrix written by its entries, and the first
-identity asks for `x` to be regular as well (the source needs only `y`); the second needs only
-`y`. The proofs are direct, with the adjugate of `A` and the relations of a regular pair
+**How the Lean differs.** Only `n = 2`, with the matrix written by its entries. The first
+identity needs only `y` to be regular; the second asks for `x` to be regular as well. The proofs are direct, with the adjugate of `A` and the relations of a regular pair
 (`p y₁ + q y₂ = 0` forces `(p, q) = t (y₂, −y₁)`), instead of the Koszul complexes of the source.
 -/
 

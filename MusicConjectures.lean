@@ -20,6 +20,7 @@ public import MusicConjectures.Regions.PadsAndTriads
 public import MusicConjectures.Regions.PeriodicGraphs
 public import MusicConjectures.Regions.Swap
 public import MusicConjectures.Chords.Sandpile
+public import MusicConjectures.Chords.SandpileAbelian
 public import MusicConjectures.Chords.SandpileCirculant
 public import MusicConjectures.Chords.SandpileBranchOrder
 public import MusicConjectures.Chords.SandpileCurveChain
