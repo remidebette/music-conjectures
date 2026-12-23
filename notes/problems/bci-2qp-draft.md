@@ -1514,6 +1514,36 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   - Sizes: 216 chords with `|K| = 49` (translations only), 72 with `|K| = 441` (the order-3
     multipliers, 126 regular `t∘k` each), and 24 with `|K| = 28224`.
 
+**Fibres that are not affine: reduction to the affine case** (2026-12-23, on paper; not yet
+refereed).
+- *The kernel acts on one fibre faithfully.* Let `g ∈ K` be trivial on a note fibre `F`, and
+  let `F'` be a block fibre joined to `F` by a non-trivial slice `X`. Then the neighbourhoods
+  `z − X` (`z ∈ F'`) must be kept, so `g(z) − X = z − X`, and `g(z) = z`, since `X` has no
+  translation symmetry. Along `Γ` this shows that `K` acts faithfully on the fibres of each
+  component through any one of them.
+  - `K = ∏_Γ N_Γ`: a map acting independently on each component keeps the web, because the
+    slices between components are trivial.
+  - Each `N_Γ` embeds in `Sym(p)`, so `p` divides `|N_Γ|` exactly once.
+- *Sylow.* `c'` acts on the fibres as `t`, so `c'_p = c'^{n/p·(…)}` fixes every fibre and lies
+  in `K`. Its restriction to `Γ` has order `p`, so it generates a Sylow `p`-subgroup of `N_Γ`, as
+  does `t_p|_Γ`. Conjugate them component by component, by some `κ = ∏ κ_Γ ∈ K`. Now
+  `c'_p|_Γ ∈ ⟨t_p|_Γ⟩` for every `Γ`.
+- *Into the normaliser.* Let `P' = ∏_Γ ⟨t_p|_Γ⟩ ≤ K` (one translation per component). Write
+  `c' = t k`. From `c' c'_p c'^{-1} = c'_p`, each `k_Γ` maps `⟨t_p|_Γ⟩` to itself, so `k`
+  normalises `P'`, and `c' ∈ ⟨t⟩ K'` with `K' = N_K(P') = ∏_Γ N_{N_Γ}(⟨t_p|_Γ⟩)`.
+  - `K'` acts on each fibre inside `AGL(1, p)`, coupled along each component.
+  - Its translations are `P'`.
+  - The coupling across a slice obeys the same edge identity, with a centre `z_δ`. For a
+    single-point slice the centre is the point. For a Singer or Paley slice it is the point
+    fixed by the multipliers that keep it.
+- *Conclusion.* The proof of the fibre lemma (class, common centre, regularity, `p`-part) uses
+  only this structure of `⟨t⟩ K'`, so it applies, and `C'` is conjugate to `T` in `⟨t⟩ K`.
+  **So condition (i) (affine fibres) can be dropped.** It is not even needed that `K^F` be
+  2-transitive: Sylow conjugacy in `N_Γ ≤ Sym(p)` is enough.
+- *Checks.* On 42, the kernel-twist search covered the 24 chords with Fano slices
+  (`|K| = 168^2`) and found no counterexample. The kernels with single-point slices
+  (`|K| = 5040^2`) are too large to list.
+
 **Assembly: the fibre lemma and what it leaves** (2026-12-23; read by a second cold referee,
 "holds with repairs", repairs applied).
 
@@ -1540,7 +1570,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
      prime to `n/p`.
    - Take `i` prime to `n` with `i j ≡ 1 (mod n/p)`. Then `(h^{-1} c' h)^i` acts on the fibres
      as `t`.
-4. *The fibre lemma* (condition (i): affine fibres) gives `γ` in the web group with
+4. *The fibre lemma* (affine fibres, or any fibres by the reduction above) gives `γ` in the web group with
    `C'^γ = T`. If `γ` swaps the sides, use `γ d` instead: `d` normalises `T`.
 5. Babai's lemma then gives `A' = u A + b`.
 
@@ -1552,8 +1582,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     colours must be the `AGL(1, p)`-orbits of the slices `X_δ`, since `L` moves `X_δ` to
     `v X_δ + s`.
   - BCI for webs coloured that way is a different statement from BCI for chords.
-- **condition (i)**: the fibres whose group is 2-transitive. Their slices are a single point
-  or a Singer or Paley difference set, or the complement of one.
+- ~~condition (i)~~: removed by the Sylow reduction above (to be refereed).
 - **periodic chords**, which this route does not address.
 
 The Dobson–Morris route (Theorem 8.4, above) would give the conjugacy directly, but it is not
