@@ -1302,6 +1302,29 @@ with repairs*. The repairs are the key lemma, the `k = 4` case, the crossing `k 
   be reached by such an `h'`.** Lemma 5.5 produces its `γ` by Sylow-type switching between pairs
   of primes, which keeps the sides but need not normalise `S_1`.
 
+**Second pass at the repair** (2026-12-23, on paper).
+- *The re-minimising element can be taken to keep the sides.* Every candidate group
+  `⟨R_1, h^{-1} R_2' h⟩` (`h ∈ H`) conjugated by `τ_1 ∈ R_1 \ S_1` is again a candidate:
+  `τ_1^{-1} ⟨R_1, X⟩ τ_1 = ⟨R_1, τ_1^{-1} X τ_1⟩`, and `h τ_1 ∈ H`. Conjugation by `τ_1`
+  normalises `R_1`, so it keeps every property that is defined from the pair `(R_1, X)`
+  inside `H`: minimality, solvability (Lemma 3.7) and full switchability (Definition 5.4). So if
+  `h'` swaps the sides, `h' τ_1` can be used instead, and it keeps them. This answers the first
+  half of the termination question.
+- *What is left of termination.* Theorem 8.2 (4) gives new blocks for the cyclic pair
+  `⟨S_1, S_2'⟩` on the side `C` only. A side-keeping `h' ∈ G_1` keeps the block systems of
+  `G_1`, but a partition of `C` that is a block system of the cyclic pair and not of `G_1` can
+  still be moved, so the gain can be lost. By the first observation above, it is kept when
+  it also holds on `C'`. The open step is therefore: **show that a one-sided gain on `C` can be
+  carried to `C'`**, for instance through the reflection `τ_1^{-1} τ_2'`, which fixes both sides.
+  Lemma 8.3 relates the blocks of `⟨S_1, S_2', τ_1^{-1} τ_2'⟩^C` to those of `G_1`, but Theorem 8.2
+  (4) concerns `⟨S_1, S_2'⟩^C`, which is smaller.
+- *Why the core step is hard.* After the DMMS step, `T` and `C'` have the same orbits for every
+  subgroup order, on both sides. What the last part of Theorem 8.4's proof (which holds for webs)
+  needs is that they are **equal on each side**. Passing from the same orbits to equal groups,
+  within `Aut(web)`, is the twist problem once more: on one side it would follow from Muzychuk
+  1995 if the side group were 2-closed, but the radical case is exactly where it is not.
+  Theorem 8.2 is the paper's way through this point.
+
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
    sides) is not affected.
