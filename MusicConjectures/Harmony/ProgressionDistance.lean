@@ -31,6 +31,7 @@ triads, the distance in the triad graph (`chordCosts_dist`).
   keeps them (`cyclicEditDist_map_iso`), and transposing two progressions by the same interval
   does too (`transpose`, `cyclicEditDist_transpose`).
 
+`PLRDistance.lean` computes the P, L, R distance and checks examples by kernel computation.
 `scripts/progression_distance.py` computes examples on the P, L, R graph by brute force over
 rotations, and checks on all short words that rotating one side is enough and that the triangle
 inequality holds.

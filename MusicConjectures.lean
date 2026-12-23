@@ -100,6 +100,7 @@ public import MusicConjectures.Paths.FairDihedralPaths
 public import MusicConjectures.Paths.FairDihedralMix
 public import MusicConjectures.Paths.FairDihedral
 public import MusicConjectures.Paths.FairDihedralMoves
+public import MusicConjectures.Paths.ChangeDrills
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 public import MusicConjectures.VoiceLeading.VoiceToursTwelve
@@ -126,9 +127,11 @@ public import MusicConjectures.Harmony.Colour
 public import MusicConjectures.Harmony.Modulation
 public import MusicConjectures.Metre.Form
 public import MusicConjectures.Harmony.LoopCounts
+public import MusicConjectures.Harmony.NoStepBack
 public import MusicConjectures.Harmony.LoopNecklaces
 public import MusicConjectures.Harmony.Loops
 public import MusicConjectures.Harmony.ReturnTimes
+public import MusicConjectures.Harmony.PLRDistance
 public import MusicConjectures.Harmony.Pivots
 public import MusicConjectures.Chords.OrbitCover
 public import MusicConjectures.Chords.NerveInvariants
@@ -138,6 +141,7 @@ public import MusicConjectures.Grammar.FunctionCounts
 public import MusicConjectures.Grammar.FunctionalExpansion
 public import MusicConjectures.Harmony.ChordVocabulary
 public import MusicConjectures.Chords.OrbitCoverLibrary
+public import MusicConjectures.PureTuning.CommaDrift
 public import MusicConjectures.Microtonal.HalfTonnetz
 public import MusicConjectures.Microtonal.HalfTonnetzGeneral
 public import MusicConjectures.Microtonal.FifthsSturmian
