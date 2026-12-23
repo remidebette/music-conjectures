@@ -1080,6 +1080,60 @@ All three are about the part of `𝒜` outside the rotations. Kovács–Somlai's
 (Lemmas 4.1–4.4) would give all three in the form "`p ∤ |quotient|`", provided Theorem 3.1 holds
 in degree `4 m`.
 
+### The dihedral form removes the twist (tested), and lemma 3 corrected (2026-12-23)
+
+**Only dihedral `C` are needed.** BCI never needs conjugacy of an arbitrary cyclic `C ≤ K`. Let `φ`
+be a web isomorphism from the web of `B` to the web of `A`. The group `C = φ T φ^{-1}` comes with
+`φ d_B φ^{-1}`, an involution of `Ĝ = Aut(web)` that swaps the sides and inverts `C`. So the target
+is the dihedral one, as in Dobson–Morris (arXiv:2612.07956, Theorem 8.4, p. 23). There, `R_1 = ⟨T, d⟩`
+and `R_2 = ⟨C, σ⟩` are regular dihedral subgroups of `Ĝ`.
+
+**Test** (`scripts/bci_dihedral_conj.js`). I took self-dual structures, with `cB(x) = cN(-x)` and
+the coupling symmetric, and computed the full group `Â`, in which the sides may be swapped. For
+every cyclic `C ≤ K` regular on both sides, I checked conjugacy to `T`, both for every such `C` and
+for those `C` that some side-swapping involution of `Â` inverts:
+
+| `n` | structures | some `C` not conjugate | dihedral `C` not conjugate |
+|---|---|---|---|
+| 6 | 200 | 13 | 0 |
+| 10 | 150 | 17 | 0 |
+| 14 | 100 | 0 | 0 |
+| 15 | 150 | 8 | 0 |
+| 21 | 100 | 18 | 0 |
+
+The failures without the involution are the twists of the non-faithful structures. None of them
+is inverted by a swap. So the dihedral form needs no faithfulness hypothesis. This is the form in
+which the induction should run: the twist `(t_a, t_{λ a})` is inverted by a swap only if `λ` is
+compatible with it.
+
+**Lemma 3 is false as stated** (bibliography thread). Take `n = 255 = 17 · 15` and
+`K = C_17 × PGL(4, 2)`, acting on `ZMod 17` × the points of `PG(3, 2)` and `ZMod 17` × its
+planes. The coupling comes from the `(15, 7, 3)` difference set `{0,1,2,4,5,8,10}` of a Singer
+cycle. Here `k = 15`, and `K^δ ≅ PGL(4, 2) ≅ A_8` acts inequivalently on the two sides (points and
+planes). I checked this on paper:
+- `K` is the automorphism group of the product structure, so it is 2-closed.
+- `K` is faithful on each side.
+- The blocks of size 17 are the ones with the fewest classes, 15 of them.
+- Singer cycles are conjugate in `PGL(4, 2)`, so two-fibre conjugacy holds there. Only lemma 3
+  fails.
+
+**Lemma 3, corrected.** For composite `k`, `K^δ` is primitive on each side, by the choice of the
+fewest blocks. It contains a regular cyclic group of composite degree, so by Burnside–Schur it is
+2-transitive on each side. Then, by the classification of 2-transitive groups with a regular
+cyclic subgroup (Jones 2002, which rests on the classification of finite simple groups; listed
+in Kovács–Somlai Theorem 3.5, p. 6), each side is one of:
+- `S_k`, or `A_k` for `k` odd;
+- `PGL(d, q) ≤ · ≤ PΓL(d, q)` with `k = (q^d − 1)/(q − 1)`, on points, or on hyperplanes on the
+  other side.
+
+The corrected lemma 3: the cyclic subgroups of `K^δ` regular on both sides are conjugate in
+`K^δ` to the image of `T`. To check case by case:
+- `S_k` and `A_k`: `k`-cycles generate conjugate subgroups. For `A_k` this needs an odd
+  permutation in the normaliser `ZMod k ⋊ (ZMod k)^×`.
+- Projective: Singer subgroups are conjugate in `PGL(d, q)`.
+- In each case `K^δ` may be a subdirect product rather than a diagonal. In the dihedral form the
+  swap ties the two sides.
+
 So the two-fibre induction removes break points 1 and 3, and replaces break point 2 by three
 precise lemmas (the last three items). For chords, the composite case is the rank-2 factor case
 met before (the Sylow-fibre step).
