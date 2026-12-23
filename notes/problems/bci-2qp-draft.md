@@ -1374,11 +1374,23 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   This is the class-affine renaming of Lemma 2 (`keepsWeb_lemma2`, `classShift_conj_add` in
   `BCITwoM.lean`), a map we already know keeps the web. So on 30 the closure needed beyond `H` is
   supplied by Lemma 2's maps.
-- 42 and 78: running.
+- **42, the hard switch `q = 3 | p − 1 = 6`** (`scripts/bci_conj_in_H_rand.js`, which takes
+  `R_2 = x^{-1} R_1 x` for random `x ∈ Aut(web)`, since the groups are too large to list).
+  - *Chords built to carry an order-3 multiplier on `Z_7`* (`u : Z_3 → ⟨2⟩ ≤ Z_7^×`; slices
+    between classes full or empty, slices within a class unions of `{0}, {1,2,4}, {3,5,6}`).
+  - *Result:* on the two webs with `|Aut| = 222264`, `C` is conjugate to `T` in `H` in 7 of 30
+    samples, and in `H^{(2)}` but not in `H` in the other 23. There was no sample where neither
+    holds. Here `|H|` is 4116 or 37044; four webs with larger groups were skipped.
+  - *The switching element:* an element of `H^{(2)} \ H` that keeps the sides is, on both sides,
+    multiplication by `4` (of order 3 in `Z_7^×`) on the `Z_7`-coordinate for `x ≡ 0 (mod 3)`,
+    and the identity on the other coordinates and classes. That is the fibrewise multiplier
+    predicted below, with `u(0) = 4` and `u(1) = u(2) = 1`.
+- 78, and the unstructured 42 sample: running.
 - **When such a map keeps the web (on paper).** Write `Z_n = Z_q × Z_p × Z_r` (Chinese
   remainders, `r = n/(pq)`) and take `f(a, b, c) = (a, u(a) b + β(a), c)`. This map is
   multiplication by `u(a) ∈ Z_p^×` on the `p`-coordinate, depending on the class `a` mod `q`, used
-  on both sides. For `f` to keep the web we need, for all `a ≠ a'`, every `γ`, and every
+  on both sides. (In the 42 example `u` is not a homomorphism: any function `Z_q → Z_p^×` is
+  allowed.) For `f` to keep the web we need, for all `a ≠ a'`, every `γ`, and every
   `b, b'`:
 
   `(a' − a, b' − b, γ) ∈ A ⇔ (a' − a, u(a') b' − u(a) b + β(a') − β(a), γ) ∈ A`.
@@ -1390,7 +1402,7 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
 
   This is the generalized-wreath (radical) structure, and these fibrewise multipliers are the
   extra automorphisms it creates. On 30, `q = 2` and `p = 3`, with `u = (1, −1)`, and
-  `2 | 3 − 1`: the hard kind of switch, done by such a map. Expected on 42: `q = 3`, `p = 7`,
+  `2 | 3 − 1`: the hard kind of switch, done by such a map. Found on 42 (above): `q = 3`, `p = 7`,
   with `u` of order 3 in `Z_7^×`.
 
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
@@ -1461,3 +1473,4 @@ gap of case B, as the lifting lemma of case A, and as the transfer of kind W or 
    `keepsWeb_prodMap_of_isTensor`, `not_affine_of_crt`), the coset structure from kind W
    (`mem_of_isSplit`), Z6 DCI (`z6_dci`, `dci_six`), and the open statement as a definition
    (`WebConjugacy`, `squarefreeWebConjugacyConjecture`), not proved.
+
