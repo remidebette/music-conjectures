@@ -41,7 +41,10 @@ Details are in the section "The two-sided statement" below.
      - The diagonal case occurs (6 chords on 42). For `q = 3` a proof shows that the class
        vanishes for every regular element. A third referee found that it holds with repairs.
        So **BCI holds for chords on `n = 6p`** (42, 78, 114, …), given the cited theorems.
-     - Open: `q ≥ 5` (the anti-diagonal case), and three odd primes.
+     - For every odd `q < p`, a direct proof builds an automorphism that kills the class.
+       It held on 110, 130 and 182 (330 chords, about 360,000 regular elements). It awaits a
+       second referee. If it holds, BCI holds for chords on every `n = 2qp`.
+     - Open: three odd primes.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
@@ -2102,8 +2105,54 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               - **So, with the chain above and the cited theorems (DMMS, Muzychuk 1999 Theorems
                 1.8 and 4.9, CFSG), BCI holds for chords on `n = 6p`** (42, 78, 114, …), as
                 three referees have read it. It is not yet formalised.
-            - **Still open:** the anti-diagonal case `M/M^2` for `q > 3` (`n = 2qp` with
-              `q ≥ 5`, such as 110 or 130), and three odd primes.
+            - **The class step for every odd `q < p`** (a direct proof, not yet checked by a
+              second referee).
+              - *The idea:* for every regular `c' ∈ L`, build a web automorphism `Ψ ∈ L` that
+                fixes the `q`-blocks, is affine in `y`, normalises `P*`, and whose conjugation
+                makes both multipliers 1. So the class is a coboundary, whatever the shape of
+                `Q`.
+              - *Setting:* `c̄'` is `(ε, y) ↦ (ε + 1, m_ε y + a_ε)` on note fibres and
+                `(m'_ε, b_ε)` on block fibres. After conjugation in `K`, `c'` is
+                `x ↦ λ_Γ x + g_F` on each fibre.
+              1. **Regularity:** `m_0 m_1 = 1` and `m'_0 m'_1 = 1`. Half 0 is *mixed* if
+                 `m ≠ m'`, and half 1 if `m ≠ m'^{-1}`.
+              2. **A mixed half is constant.** All its slices have one kind and are translates
+                 `Y + τ(d)`. Expanding the edge relation in characters of `Z_q × Z_q`, over a
+                 field of characteristic `p` with `q`-th roots of unity, puts off-axis
+                 frequencies on one side only, so `τ` is constant.
+              3. **A non-mixed half has an affine symmetry**
+                 `X_{η, m w + k} = λ X_{η, w} + ψ(w)`. If all its slices are non-trivial, `ψ`
+                 is a homomorphism `Z_q → Z_p`, hence constant.
+              4. **Cases.** Each half is constant and trivial (CT), constant and non-trivial
+                 (CN), or not constant (NC). Two constant halves give a period.
+                 - (a) *One half CT:* `Ψ = c' ∘ t` on one note class and the block class it
+                   joins, identity elsewhere.
+                 - (b) *One half CN, the other NC:* with `λ = 1` (one component at level `p`),
+                   the shift `δ` of the symmetry satisfies `o δ = 0` with `o = ord(m)`
+                   dividing `q − 1 < p`, so `δ = 0`. `Ψ` is `y ↦ m y` on one note class and
+                   `y ↦ m y + k` on the block class it joins, with `x` unchanged. This covers
+                   the anti-diagonal type (`m' = m^{-1} ≠ m`).
+                 - (c) *Both halves NC:* both are non-mixed, so `m^2 = 1`. If `m = −1`, at
+                   least one of `δb ± δa` is non-zero (`q` odd). That half has two distinct
+                   reflections, hence a translation symmetry, hence is constant: a
+                   contradiction.
+              - *Uses:* `q < p` (in (b): `o` is prime to `p`), `p ≠ q`, `q` odd, the twist
+                lemma's step 2, the Sylow and normaliser steps, and the DMMS step in the
+                quotient.
+              - *Tests* (a checker written afresh: classify the halves, build `Ψ`, check that
+                it is an automorphism and that it makes the multipliers 1, check Babai's
+                criterion):
+                - 110: 240 aperiodic chords, about 220,000 regular elements, about 29,700
+                  `Ψ` verified;
+                - 130: 60 chords, about 89,000 regular elements, about 11,000 `Ψ`;
+                - 182: 30 chords, about 50,000 regular elements, about 3,500 `Ψ`;
+                - 42: validation.
+                - No failure of any kind. Multiplier pairs of the anti-diagonal type (2/3 on
+                  110, 2/4 on 182) occurred, all in case (b).
+                - Limits: large groups were sampled, and elements that are not affine on the
+                  fibres were skipped, as the Sylow step is not re-tested here.
+            - **Still open:** a second referee of the proof for every `q`, and three odd
+              primes.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
