@@ -622,13 +622,52 @@ What this leaves:
    coordinate is `PSL(3, 2)`, 2-transitive on 7 points, whose 2-closure is `S_7`: that is what
    breaks 2-closure. The fifteenth, `[0,3,7,8,10,17,22,24,28,31,35,36,38]` (`|G| = 1959552`, 2-closure
    250822656), has `ZMod 7` fibres `{0,1,3}`, `{0,3}`, `{1,3}`, `{3}` (subsets of one line) and
-   `ZMod 3` fibres empty, full or the complement of a point. All 15 pass the conjugacy checker (the
+   `ZMod 3` fibres empty, full or the complement of a point: it is of kind W, with `U` of order 6
+   and `L` of order 3 (outside the multiples of 7, `A` is a union of cosets of `{0, 14, 28}`). All 15 pass the conjugacy checker (the
    42 runs above).
 
    **Where 42 stands.** Closed for every tested chord whose web group is 2-closed on the notes; open
-   for chords built on the Fano plane (kind T and its twisted form, plan item 1 above: a finite
-   check on `ZMod 7` plus a coloured statement on `ZMod 6`) and for the one exception, which needs
-   to be understood. For 78 = 6·13 the sample found no non-2-closed chord, but the analogue there is
+   for chords built on the Fano plane (kind T and its twisted form) and for one chord of kind W.
+
+   *The Sylow-fibre step.* Let `n = e d` with `d` prime, `gcd(e, d) = 1`, and `d^2 ∤ |G|`. Then the
+   `d`-part of a regular cyclic `C ≤ G` and that of `T` (adding multiples of `e`, call it `T_d`) are
+   Sylow `d`-subgroups, so after conjugating `C` in `G`, `C ≥ T_d`, and `C` lies in the centralizer
+   `X` of `T_d` in `G`. `X` permutes the `e` cosets of the subgroup of order `d` on each side, and on
+   each coset it commutes with the regular action of `T_d`, so acts there by a translation: an
+   element of `X` is `(σ, t)` on notes, `(σ', t')` on blocks, `σ, σ'` permutations of `ZMod e`,
+   `t, t'` maps `ZMod e → ZMod d`; with `F_k ⊆ ZMod d` the fibre of `A` over `k ∈ ZMod e`, it keeps
+   the web iff `F_(σ' k' - σ k) = F_(k' - k) + t(k) - t'(k')` for all `k, k'`. Let `X̄` be the image
+   of `X` on the cosets (pairs `(σ, σ')`).
+   1. If `C̄` and `T̄` are conjugate in `X̄`, then after a second conjugation `C = ⟨T_d, c⟩` with
+      `c = (k ↦ k + 1, t_c)` on notes and `(k' ↦ k' + 1, t'_c)` on blocks.
+   2. As `c` keeps the web, `t_c(k) = t'_c(k + δ)` for every `δ` with `F_δ` neither empty nor full
+      (a proper subset of `ZMod d`, `d` prime, has no period). Let `t_0` be the mean of `t_c`
+      (`e` is invertible modulo `d`), `s(k) = Σ_(j < k) (t_0 - t_c(j))`, and `s'(k + δ) = s(k)` for one
+      such `δ`; for a second one, `δ_2`, `t_c` has period `δ_2 - δ` and the sums over a period
+      equal `t_0` times its length, so `s'` is well defined. Then `g = (id, s)`, `(id, s')` keeps the
+      web and conjugates `c` to adding `(1, t_0)`, an element of `T` of order `n`. So `C` is
+      conjugate to `T`.
+
+   So, when `d^2 ∤ |G|`, the two-sided statement on `n` reduces to the regular cyclic subgroups of
+   `X̄` on `ZMod e`. For `e = 6` this is a finite question (`scripts/bci_adam_small.js`): of the 9
+   subgroups of `S_6` containing the 6-cycle, all but one have their regular cyclic subgroups
+   conjugate; the exception has order 36 (an index-2 subgroup of `S_3 ≀ S_2`, keeping the two
+   classes of 3, with no element of order 4). So for `n = 42`: if `7^2 ∤ |G|`, `X̄` is faithful on
+   the six note cosets and is not that group of order 36, `C` is conjugate to `T`. Checked
+   (`scripts/bci_fibre_step.js`) on the 14 chords whose group has at most 2·10^5 elements: `7^2 ∤
+   |G|` for all 15, and `X̄` (of order 12 in 12 of them, 24 and 720 in the others) is faithful on the
+   note cosets and 2-closed there, hence not the exception, and its regular cyclic subgroups are
+   conjugate to `T̄`. So these 14 are proved, given Muzychuk's theorem for the others; the 15th
+   (`|G| = 1959552`) is not checked.
+
+   *What is still open on 42.* Whether every chord that is not 2-closed on the notes has `7^2 ∤ |G|`
+   and a good `X̄` (or, more strongly, is of kind T or kind W): seen on all 15 examples, not proved.
+   What a 2-closure element breaks is the blocks: it keeps every orbital of `G` on pairs of notes,
+   so every circulant digraph `Cay(ZMod n, S)` with `S` a union of orbits of the stabilizer of note
+   0, but not the family of translates of `-A`; when `-A` is itself such a union, the 2-closure
+   keeps the blocks (the out-neighbourhoods of `Cay(ZMod n, -A)`) and `G` is 2-closed on the notes.
+   So a non-2-closed `G` has `-A` not a union of orbits of the stabilizer of a note, which is the
+   lead for the structure theorem. For 78 = 6·13 the sample found no non-2-closed chord, but the analogue there is
    the 13-point plane (`{0,1,3,9}` in `ZMod 13`) on the `ZMod 13` coordinate, which the samplers
    rarely draw. Twelve chords built on it (each fibre over `ZMod 6` empty, a translate of
    `{0,1,3,9}` or of its negative, or a complement) are all 2-closed on the notes (one is
