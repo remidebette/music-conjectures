@@ -1629,6 +1629,20 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     colours must be the `AGL(1, p)`-orbits of the slices `X_δ`, since `L` moves `X_δ` to
     `v X_δ + s`.
   - BCI for webs coloured that way is a different statement from BCI for chords.
+  - *Test* (`scripts/bci_lift_quotient.js`). Compare `|L/K|` with the group of the quotient web
+    on `n/p`, coloured by the slices up to translation (T) or up to affine maps (A).
+    - On 30 (`p = 5`, 60 chords), `L/K` equals the T-coloured group in 48 and the A-coloured
+      one in 47.
+    - On 42 (`p = 7`, 80 chords), it equals the T-coloured group in 66 and the A-coloured one in
+      58.
+    - `L/K` is never larger than the A-coloured group. It is larger than the T-coloured group in
+      4 chords on each `n`, where `L` turns one slice into an affine image of another.
+    - It is strictly smaller than both in 8 chords on 30 and 10 on 42. Neither colouring
+      describes `L/K` in general: the slices are coupled across components by the common
+      multiplier.
+    - So (ii) is not a BCI statement for one coloured quotient web. The next candidate is a
+      quotient web with its slices up to affine maps, together with the constraint that the
+      multipliers agree along each component.
 - ~~condition (i)~~: removed by the Sylow reduction above (to be refereed).
 - ~~periodic chords~~: they reduce to aperiodic chords on a divisor (section "Periodic chords").
 
