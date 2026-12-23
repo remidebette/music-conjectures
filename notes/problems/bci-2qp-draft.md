@@ -38,10 +38,10 @@ Details are in the section "The two-sided statement" below.
      - Regularity kills it on every component fixed by `t̄`.
      - It is open for a pair of components swapped by `t̄` whose `Q` is `t̄`-stable but not a
        product (diagonal or anti-diagonal).
-     - The diagonal case occurs (6 chords on 42). There every regular element of `L` has class
-       0, and a proof covers the family those chords belong to: one half of the chord has
-       equal slices. Open still: halves whose slices are only affine images of each other,
-       and the anti-diagonal case for `q > 3`.
+     - The diagonal case occurs (6 chords on 42). A second referee gave a proof that the class
+       vanishes for every regular element when `q = 3`, so BCI would follow for `n = 6p`
+       (42, 78, 114, …). It awaits a third, independent check.
+     - Open: `q ≥ 5` (the anti-diagonal case), and three odd primes.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
@@ -2039,14 +2039,47 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               - Regular elements of class `−1`, built to make unions of orbits into chords
                 (19 cases on 42), always gave a product `Q`. 40 chords on 78 gave no diagonal
                 `Q`.
-            - **The precise obstacle now.**
-              - A tie full on fibres in general gives slices that are affine images of each
-                other, `X_{(η', y)} = m_y S + c_y`, not equal ones, and step 2 can then fail.
-                One test family with `m` of order 3 gave no diagonal `Q`.
-              - For `q > 3` the anti-diagonal case `M/M^2` has not been looked at.
-              - The statement to aim for: after conjugation in `K`, a regular `c'` of class
-                `−1` has a `p`-part that is one translation. Then the partial reflection lies
-                in `L_q`.
+            - *Second referee of the 8 steps:* holds with repairs.
+              - Step 5 does not exclude `λ = −1`, since `c'^6` can then still be a `p`-cycle.
+                Use the twist lemma's step 2 instead: `c'` centralises the non-zero uniform
+                translation `c'^6`, so `λ = 1`.
+              - Step 4: with `λ = 1`, the `S`-edges give `κ = 0`. On the other half,
+                `X_{(η, β−d)} = X_{(η, d)} + τ` at `d` and at `β − d` gives `2τ = 0`.
+              - Step 7 was checked for every kind of edge.
+              - Step 8 is stronger than stated. With `u = (−1 on Γ, +1 on t̄Γ) ∈ Q`,
+                `u·φ(u)` is the class, so the class is a coboundary whatever the shape of `Q`.
+            - **The class step for `q = 3`, every `p ≥ 5`** (the second referee's proof; not
+              yet checked by a third).
+              - *Setting:* `c̄'` acts as `(ε, y) ↦ (ε + 1, m_n y + a_ε)` on notes and with
+                `(m_b, b_ε)` on blocks. Regularity gives `a_1 ≠ a_0` and `b_1 ≠ b_0`.
+              - *`m_n ≠ m_b` is impossible.* Under `c'^2` the slices of each half shift by an
+                amount that is affine in `d`. That is a homomorphism `Z_3 → Z_p`, hence zero,
+                so every half is constant. Then `A` has the period `(0, 1, 0)`.
+              - *`m_n = m_b = −1`.*
+                1. Half `η` keeps its kinds of slice under `d ↦ β_{ε,η} − d`. The two values of
+                   `β` differ by `δa − δb` on one half and `δa + δb` on the other, and exactly
+                   one of these is zero. Call `κ` the half with two distinct reflections and
+                   `ν` the other.
+                2. `κ` is constant: two reflections give a translation, then the same
+                   homomorphism argument applies.
+                3. If `κ` is trivial, `L_q` splits over the two parities, `Q` is induced, and
+                   the class is zero.
+                4. If `κ = S` is non-trivial, `λ = 1` and `ν` is exactly symmetric, by the
+                   repaired steps 4–6. The partial reflection then lies in `L_q`, and the class
+                   is zero.
+              - *Conclusion:* for `q = 3`, that is `n = 6p`, the class step holds for every
+                regular `c'`. No decomposability and no condition on `Q` are needed. It uses
+                that `Sym(3) = AGL(1, 3)` and that `p ≠ 3` is odd.
+              - *Tests:* about 1150 aperiodic chords on 42 and 150 on 78, in families that
+                include the affine-image ties.
+                - No regular element of `L` had a non-zero class, and none had `m_n ≠ m_b`.
+                - 289 chords had elements of class `−1` in the quotient. In all of them one
+                  half was constant, and in 244 the partial reflection was checked to be an
+                  automorphism.
+              - **If this holds, BCI for chords on `n = 6p` (42, 78, 114, …) follows from the
+                chain above** (with DMMS and Muzychuk's theorems as cited).
+            - **Still open:** the anti-diagonal case `M/M^2` for `q > 3` (`n = 2qp` with
+              `q ≥ 5`, such as 110 or 130), and three odd primes.
             - **Three odd primes: what the `2qp` chain used** (referee's list).
               - *The p-part step:* `t̄_{q'}` becomes an `r`-cycle on `r` blocks per side, and
                 one gets one translation per `t̄`-orbit of components. The twist lemma must be
