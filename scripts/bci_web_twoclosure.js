@@ -60,6 +60,16 @@ for (const A of chords) {
   const { order: o, gens } = autGroup(n, A); if (o > CAP) { bump('|G| above cap'); continue; }
   const M = orbitals(gens.map((g) => g.slice(0, n)));
   const o2 = order(M);
+  // coprime factors d of n on which the Schur ring of G on the notes is trivial (rank 2): every
+  // basic set (orbit of the stabilizer of note 0) is a union of classes "same E-part, Z_d-part
+  // zero" or "same E-part, Z_d-part nonzero"
+  const triv = [];
+  for (let dd = 3; dd < n; dd++) { if (n % dd || gcd(dd, n / dd) !== 1) continue; const e = n / dd;
+    let ok = true; for (let x = 0; x < n && ok; x++) for (let y = 0; y < n && ok; y++) {
+      if (x % e !== y % e || (x % dd === 0) !== (y % dd === 0)) continue; if (M[x] !== M[y]) ok = false; }
+    if (ok) triv.push(dd); }
+  const tag = triv.length ? ', trivial on Z' + triv.join(',Z') : ', no trivial coprime factor';
+  bump((o2 === o ? '2-closed' : 'not 2-closed') + tag);
   if (o2 === o) bump('2-closed on notes'); else { bump('not 2-closed'); if (bad.length < 100) bad.push([JSON.stringify(A), String(o), String(o2)]); }
 }
 console.log(n, st); for (const b of bad) console.log('  not 2-closed:', b.join('  |G| '));

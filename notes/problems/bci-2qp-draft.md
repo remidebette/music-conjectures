@@ -677,7 +677,40 @@ What this leaves:
    0, but not the family of translates of `-A`; when `-A` is itself such a union, the 2-closure
    keeps the blocks (the out-neighbourhoods of `Cay(ZMod n, -A)`) and `G` is 2-closed on the notes.
    So a non-2-closed `G` has `-A` not a union of orbits of the stabilizer of a note, which is the
-   lead for the structure theorem. For 78 = 6·13 the sample found no non-2-closed chord, but the analogue there is
+   lead for the structure theorem.
+
+   *Toward the structure theorem, through Schur rings.* Let `𝒜` be the Schur ring of `G` on the
+   notes (its basic sets are the orbits of the stabilizer `G_0` of note 0), so that `G^(2) =
+   Aut(𝒜)`. By Evdokimov and Ponomarenko (*Schurity of S-rings over a cyclic group and generalized
+   wreath product of permutation groups*, St. Petersburg Math. J. 24 (2013), arXiv:1012.5393,
+   Theorem 4.1, p. 12, from their earlier Corollaries 5.5 and 6.4), a Schur ring over a cyclic group
+   either has a nontrivial radical, and is then a nontrivial generalized wreath product, or has a
+   trivial radical, and is then a tensor product of a normal Schur ring and Schur rings of rank 2;
+   a normal one is cyclotomic (their Theorem 4.2, p. 13).
+   - *Trivial radical, no factor of rank 2: `G` is 2-closed.* Then `𝒜` is normal, `Aut(𝒜)` lies in
+     the affine group and its stabilizer `K` of 0 is a group of multipliers; `G_0 ≤ K` is one too,
+     with the same orbits. A group of multipliers acts freely on the units, so the orbit of 1 gives
+     `|G_0| = |K|`, and `G = G^(2)`.
+   - *A factor of rank 2 on a coprime coordinate `ZMod d`* (each basic set a union of the classes
+     "given part in `ZMod (n/d)`, part in `ZMod d` zero" and "…, nonzero"): then `G^(2)` contains
+     `Sym(ZMod d)` acting on that coordinate, and the chord can remember what the Schur ring
+     forgets: a 2-transitive design on `ZMod d` (the Fano plane for `d = 7`). If moreover
+     `Aut(𝒜)` is the product of the automorphism groups of the two factors (to be checked; true when
+     `𝒜` is exactly the tensor product and the 2-closure of a product is the product of the
+     2-closures), then for `d` prime and `d > n/d`, `d^2 ∤ |G|`, and the Sylow-fibre step applies with
+     its quotient on `ZMod (n/d)`.
+   - *Nontrivial radical:* a generalized wreath product, the Schur-ring form of kind W. Open.
+
+   Checked on the 42 sample (`scripts/bci_web_twoclosure.js`, which also reports the coprime
+   coordinates on which `𝒜` has rank 2): all 15 non-2-closed chords have such a coordinate (`ZMod 7`
+   in 14, `ZMod 3` in the kind W one), and all 837 chords with none are 2-closed. So the open part of
+   the structure theorem is: a generalized wreath product (nontrivial radical) with no factor of rank
+   2 is 2-closed on the notes, or reduces; and the Sylow-fibre step when `d^2` divides `|G|` or
+   `d < n/d`.
+
+   Safety net: the chords of the samples whose group is above the cap, checked by sampling
+   (`scripts/bci_web_conjugacy.js`, 40000 draws each from a stabilizer chain): 42, 111 chords, 0
+   failures; 78, 31 chords, 0 failures. For 78 = 6·13 the sample found no non-2-closed chord, but the analogue there is
    the 13-point plane (`{0,1,3,9}` in `ZMod 13`) on the `ZMod 13` coordinate, which the samplers
    rarely draw. Twelve chords built on it (each fibre over `ZMod 6` empty, a translate of
    `{0,1,3,9}` or of its negative, or a complement) are all 2-closed on the notes (one is
