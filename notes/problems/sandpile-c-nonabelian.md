@@ -5,8 +5,8 @@ Cayley graph by three involutions. Pattern 3 says that `K(H)` is a subgroup of i
 where `K` is the sandpile group, `G` the Cayley graph and `H` its two-move graph. For the generalized
 dihedral groups of finite abelian groups it is now a theorem in Lean
 (`Sandpile.tripled_of_closure_eq_top`, [`sandpile-c-lean.md`](sandpile-c-lean.md)). This note
-records what happens beyond them. In short, **Conjecture C is false in general**, and the data
-supports a narrower statement.
+records what happens beyond them. In short, **Conjecture C is false in general**, even when
+the even subgroup is a 3-group.
 
 ## Setting
 
@@ -55,9 +55,9 @@ killed by `B` is constant on the cosets of `O³(E)`.
   anyway: corank 2 against 1 (`E = S₃` and `E = S₄`), and 3 against 1 (`E = Z/3 × S₃`). So the
   condition is not necessary. In the survey the extra corank is 1 or 2 where the pattern holds,
   and 3 or 4 where it fails.
-* **Even subgroup a 3-group.** Pattern 3 holds on all the non-abelian 3-groups tried, chosen by
-  hand because `S₆` has none of them: the Heisenberg group of order 27, with the steps `x, y` and
-  `x, y²` and the involution `(a, b) ↦ (−a, b)` on `(Z/3)²`; and `Z/3 ≀ Z/3` of order 81.
+* **Even subgroup a 3-group.** `S₆` has none of them; three triples chosen by hand hold (the
+  Heisenberg group of order 27 with the steps `x, y` and `x, y²`; `Z/3 ≀ Z/3` of order 81). The
+  complete count below shows that this was luck.
 
 ## What is proved (on paper, ours)
 
@@ -83,42 +83,117 @@ killed by `B` is constant on the cosets of `O³(E)`.
   (R1) shows that `β` is not zero there. On a module of higher dimension, `β` can have a kernel,
   and the survey's failures are of that kind.
 
-## The conjecture the data supports
+## Even subgroups that are 3-groups (`python scripts/sandpile.py --three-groups 5`)
 
-**Conjecture C₃** (ours): if the even subgroup `E` is a 3-group, pattern 3 holds. With the
-reduction above it gives pattern 3 whenever `E` has a normal 3-complement and the corank condition
-holds (69 of 69 cases in the survey). For abelian `E` it is the Lean theorem. Without the condition,
-pattern 3 can fail, even when `E` has a normal 3-complement (`E = A₄ × Z/2`).
+The natural narrower guess, which an earlier version of this note stated as Conjecture C₃, was
+pattern 3 whenever `E` is a 3-group. **It is false**, from `|E| = 81` on.
 
-## What the 𝔹 method of H₂ would need for C₃
+**Which groups occur.** `Γ = E ⋊ <σ>`, where `E` is a 3-group with a generating pair `x, y` and
+`σ` is an automorphism of `E` of order 2 that inverts both: then `σ, xσ, yσ` are three
+involutions generating `Γ`, the even subgroup is `E`, and every case arises this way (with
+`x = s₂s₁`, `y = s₃s₁` and `σ` the conjugation by `s₁`). So `E` has two generators, and the
+pair, not only the group, has to be inverted. `--three-groups K` finds every such pair up to
+order `3^K`. A pair is a normal subgroup `S` of the free group on `x, y` with a 3-group as
+quotient and `σ(S) = S`. Each comes from one of order `3^(k−1)` by a central step of order 3,
+inside the Frattini subgroup (an `s₁`-stable subgroup of order 3 of the centre always exists).
+These steps are the quotients of the 3-covering group by a hyperplane of its multiplicator,
+found by Reidemeister–Schreier rewriting. Pairs are then taken up to the six relabellings of
+the three involutions, and the groups `E` up to isomorphism.
+
+| `\|E\|` | pairs | groups `E` | triples (non-abelian `E`) | pattern 3 holds | fails |
+|---|---|---|---|---|---|
+| 27 | 41 | 3 (one non-abelian: the Heisenberg group of exponent 3) | 1 | 1 | 0 |
+| 81 | 161 | 8 (five non-abelian) | 12 | 9 | **3** |
+| 243 | 606 | 21 (18 non-abelian) | 55 | 17 | **38** |
+
+The abelian groups are the Lean theorem and are not recomputed at order 243. The other group
+of order 27, `Z/9 ⋊ Z/3`, never occurs: no automorphism inverts a generating pair of it.
+
+* **A smallest counterexample**, `|Γ| = 162`: `E = ⟨a, b | a³ = b⁹ = 1, [a, b] central of
+  order 3⟩` with the offsets `1, ab, b⁻¹`. The 3-part of `K(G)` has type
+  `(5, 4⁶, 3⁸, 2¹², 1²)` and that of `K(H)` has type `(5³, 4⁵, 3⁹, 2⁴, 1⁸)`, so `K(H)` has more
+  elements of order `3⁵` than `K(G)` and is not a subgroup. With the offsets `1, a, b`, the same
+  group satisfies pattern 3. The wreath product `Z/3 ≀ Z/3` fails for two of its three triples,
+  including one with `x` of order 3, `y` of order 9 and `y³` a commutator. One of these failures
+  is checked again with the exact integer Smith form of both Laplacians.
+* **Holding means the H₂ shape.** In each of the 27 non-abelian triples where pattern 3 holds,
+  the parts have the shape of H₂: triads `(m + 1, m, m, m − 1, m − 1)` and notes
+  `(m + 1, m, m − 1, m − 1, m − 1)`, for `|E| = 3^m`, followed by the same tail. Where it fails,
+  the embedding itself fails. Either the notes have three or four parts `m + 1`, or the heads
+  are those of H₂ and the tails differ. So in the data, the 3-parts are either exactly those of a
+  non-cyclic abelian group of the same order or not related by an index-3 inclusion at all.
+* **No criterion by the group alone.** Six groups have triples of both kinds: the two groups of
+  order 81 above, and four of exponent 27 at order 243, where the failing triples are exactly those
+  whose three steps `x`, `y`, `yx⁻¹` all have order 27. At order 243 every group of exponent 9
+  fails for all its triples except one, the group of maximal class with 170 elements of order 3,
+  where both triples hold. The corank of `B` modulo 3 does not separate the cases either (corank 18 occurs on both sides at
+  order 243).
+
+What the data supports, then, is only this. Pattern 3 holds when `|E| ≤ 27`. It holds for every
+abelian `E` (the theorem). Whenever it holds, the shape is that of H₂. Conjecture C′ (pattern 3
+under the corank condition) is false too, since for a 3-group the condition is empty. The
+reduction above still holds: it turns any case with a normal 3-complement into a 3-group case,
+which can then go either way.
+
+## Why the 𝔹 method of H₂ does not carry over
 
 For abelian `P` of rank two, `sandpile-tonnetz.md` ("Towards H₂") works in
 `D₂ = Z₃[[z₁, z₂]]`, with `g = 1 + z₁` and `h = 1 + z₂` commuting. The notes' ring is
 `𝔸 = D₂/(F)`, where `F` comes from `b b* − 9` and `F = 0` is a rational curve. `𝔹 = Z₃[[u, v]]/(uv − 6)`
 is the regular ring of functions on its two branches, and the notes and the triads are two orders
-inside `𝔹`, of index 3 at one point. The proof of H₂ itself goes through the levels of the
-Tonnetz torus, one step of index 3 at a time. A non-abelian 3-group `E` breaks each of these steps:
+inside `𝔹`, of index 3 at one point. The failures above show that nothing of the kind can hold for
+every 3-group. They also show where each step breaks:
 
 1. **No curve.** `g` and `h` no longer commute, so `b b* − 9` does not cut out a curve in a
    commutative ring. The notes' cokernel is `Z₃[[E]]/Z₃[[E]](9 − β^∨β)`, a quotient by a
-   one-sided ideal of a non-commutative completed group ring. The analogue of `𝔸` would have to
-   be found representation by representation. Every irreducible representation of a 3-group is
-   induced from a character of dimension one of a subgroup (monomial). There `ρ(β)` is a `d × d`
-   matrix over a ring of the abelian kind, and the curve becomes the determinant
-   `det(ρ(β^∨)ρ(β) − 9) = 0`, which has no reason to be rational or to have two smooth branches.
+   one-sided ideal of a non-commutative completed group ring. On an irreducible representation
+   `ρ` of dimension `d > 1` (induced from a character of a subgroup, as for every 3-group), the
+   curve becomes the determinant `det(ρ(β^∨)ρ(β) − 9) = 0`, which has no reason to be rational or
+   to have two smooth branches. The counterexamples have more parts than the H₂ shape, which is
+   what blocks of size `d > 1` would add.
 2. **No Tonnetz plane.** For abelian `P` the graph is a quotient of the infinite Tonnetz, the
    Haar graph of `Z²`, and the levels are sublattices of `Z²`. For non-abelian `E` the universal
-   cover is the cubic tree, and the levels would be normal subgroups of the free product
-   `Z/2 * Z/2 * Z/2`. The index-3 steps still exist: `E/Φ(E)` is `(Z/3)²` with `s₁` acting by
-   `−1`, so every subgroup of index 3 containing the Frattini subgroup `Φ(E)` is stable under
-   `s₁`. But a step from one such quotient to the next has no lattice geometry to follow.
+   cover is the cubic tree, and the levels are the normal subgroups of the free group found
+   above. The index-3 steps exist, central and `s₁`-stable, but the property is not inherited
+   along them: the group of order 81 above is a central step from the Heisenberg group of order
+   27 (where pattern 3 holds) and fails.
 3. **Gluing between representations.** In the abelian case the hard part was already the
    gluing of `M` between the two branches and between the orders of the roots of unity (item 4
-   of "Towards H₂"). With representations of several dimensions that gluing would run between
-   blocks of different sizes.
+   of "Towards H₂"). With representations of several dimensions that gluing runs between blocks
+   of different sizes, and the data shows it can fail.
 
-So the 𝔹 method does not carry over as it stands. A proof of C₃ would more likely follow the
-index-3 induction of `sandpile-h2-torus.md`, done with group rings instead of lattices: compare
-`Γ` with the quotient by a central subgroup of order 3 of `E`, stable under `s₁` and so normal in
-`Γ`. Such a subgroup always exists: the centre of `E` is not trivial, and `s₁` fixes a line in
-its elements of order 3, since an involution of a vector space over `F₃` is diagonalizable.
+An open question that remains: which pairs `(E, x, y)` give pattern 3? The data suggests a
+condition on the pair, perhaps on how `β = 1 + x + y` acts on the representations of
+dimension 3, rather than on the group.
+
+## For a literature check
+
+Search terms:
+* critical group (or sandpile group, Jacobian) of a Cayley graph of a non-abelian group, of a
+  `p`-group, of a dihedral or generalized dihedral group;
+* critical group of a bipartite double cover, of a regular cover, of a Haar graph (bi-Cayley
+  graph); "line graph" and "medial graph" critical groups (the two-move graph is a two-step graph
+  of a cubic graph);
+* Iwasawa theory of graphs for non-abelian `p`-adic Lie towers (non-commutative Iwasawa theory of
+  graph towers); Jacobians of `Z_p`-towers and their `μ`, `λ` invariants;
+* Smith normal form of `9 − B^T B` and of `[[3, −B], [−B^T, 3]]` for a group-ring element `B`;
+* chip-firing on Cayley graphs of non-abelian groups (`p`-ranks, the corank of the adjacency
+  matrix modulo `p`).
+
+We found no published statement of pattern 3 for non-abelian groups. The nearest leads:
+
+* J. Machacek, "The critical group of a line graph: the bipartite case", honours thesis,
+  University of Minnesota, 2011
+  (<https://www-users.cse.umn.edu/~reiner/HonorsTheses/Machacek_thesis.pdf>), Prop. 20 p. 11:
+  for a connected `d`-regular bipartite graph, the critical group maps onto `Z/d`; Props 22–24
+  p. 12: every perfect matching gives the same class, killed by `d`. For `d = 3` this gives a
+  map from `K(G)` onto `Z/3` whose kernel has the order of `K(H)`. A test for the data above:
+  is that kernel isomorphic to `K(H)` exactly where pattern 3 holds?
+* A. Berget, A. Manion, M. Maxwell, A. Potechin and V. Reiner, "The critical group of a line
+  graph", arXiv:0904.1246, Thm 1.3 p. 4, Thm 1.5 p. 5 and Cor. 2.6 p. 8 (duality between kernel
+  and cokernel for adjoint maps).
+* Orders and abelian or dihedral cases: Mizuno, arXiv:2503.19641, Thm 1.1 p. 2 (orders, any
+  Galois group); Glass and Merino, arXiv:1304.6011, Thm 1.3 p. 3 (a dihedral action and a
+  subgroup with quotient `Z/n`); Ray, arXiv:2504.09236, Thm 3.2 p. 6 (generating sets closed
+  under conjugation); Estélyi, Karabáš, Mednykh and Nedela, arXiv:2206.01469, Cor. 4.6 p. 11;
+  Vetluzhskikh and Zakharov, arXiv:2409.04629, Thm 1.1 p. 2 (abelian groups).

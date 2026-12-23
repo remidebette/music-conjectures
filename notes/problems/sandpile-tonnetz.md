@@ -505,8 +505,8 @@ abelian group of notes `P` and every pair of steps generating it. The proof is t
 quotient is cyclic and H₂ below (`Sandpile.sandpile_h2`) when it is not
 ([`sandpile-c-lean.md`](sandpile-c-lean.md)). **Beyond those groups Conjecture C is false**: the
 smallest counterexample in `--cayley` has order 36 (even subgroup `Z/3 × S₃`), and `A₅ × Z/2` is
-another. What the data supports instead (Conjecture C₃, for even subgroups that are 3-groups, and
-a reduction to them) is in [`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md).
+another. It fails even when the even subgroup is a 3-group, from order 162 on (`--three-groups`):
+see [`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md), with a reduction to the 3-group case.
 
 **Conjecture H₂** (ours; now a theorem: on paper in `sandpile-h2-torus.md` and
 `sandpile-h2-pairs.md`, in Lean as `Sandpile.sandpile_h2`, `MusicConjectures/Chords/SandpileH2.lean`,
@@ -842,9 +842,9 @@ invariant factors by a Smith normal form certificate.
    (`notes/known/README.md`). Left: offering the two
    general lemmas of ours upstream (the Chinese remainder split `index_sup_smulRange_mul`, the
    `2 × 2` row-sum lemma `index_span_quad_eq_index_det`).
-2. Conjecture C₃ of [`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md) (pattern 3 when the
-   even subgroup is a 3-group). Conjecture C itself is a theorem for abelian groups of notes
-   (`Sandpile.tripled_of_closure_eq_top`) and false beyond them (§6).
+2. Which pairs of a non-abelian 3-group give pattern 3 ([`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md);
+   where it holds the shape is that of H₂). Conjecture C itself is a theorem for abelian groups
+   of notes (`Sandpile.tripled_of_closure_eq_top`) and false beyond them (§6), even for 3-groups.
 
 ## Library reuse check
 
