@@ -1545,35 +1545,56 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   - Sizes: 216 chords with `|K| = 49` (translations only), 72 with `|K| = 441` (the order-3
     multipliers, 126 regular `t∘k` each), and 24 with `|K| = 28224`.
 
-**Fibres that are not affine: reduction to the affine case** (2026-12-23, on paper; not yet
-refereed).
+**Fibres that are not affine: reduction to the affine case** (2026-12-23, on paper; a cold
+referee found it holds with repairs, applied here, and found no counterexample).
+Each fibre is identified with `Z_p` through the coordinate `b` (Chinese remainders).
 - *The kernel acts on one fibre faithfully.* Let `g ∈ K` be trivial on a note fibre `F`, and
-  let `F'` be a block fibre joined to `F` by a non-trivial slice `X`. Then the neighbourhoods
-  `z − X` (`z ∈ F'`) must be kept, so `g(z) − X = z − X`, and `g(z) = z`, since `X` has no
-  translation symmetry. Along `Γ` this shows that `K` acts faithfully on the fibres of each
-  component through any one of them.
-  - `K = ∏_Γ N_Γ`: a map acting independently on each component keeps the web, because the
-    slices between components are trivial.
+  let `F'` be a block fibre joined to `F` by a non-trivial slice `X`. The neighbourhoods
+  `z − X` (`z ∈ F'`) must be kept, so `g(z) − X = z − X`. A non-trivial `X ⊂ Z_p` has no
+  translation symmetry, since its stabiliser is a proper subgroup of `Z_p`, so `g(z) = z`. The
+  same works from block fibres back to note fibres, and along `Γ`. So `K` acts faithfully on
+  the fibres of each component through any one of them.
+  - `K = ∏_Γ N_Γ`: an empty or full slice is kept by any map that fixes the fibres, so a map
+    acting independently on each component keeps the web.
   - Each `N_Γ` embeds in `Sym(p)`, so `p` divides `|N_Γ|` exactly once.
-- *Sylow.* `c'` acts on the fibres as `t`, so `c'_p`, a power of `c'^{n/p}`, fixes every fibre and lies
-  in `K`. Its restriction to `Γ` has order `p`, so it generates a Sylow `p`-subgroup of `N_Γ`, as
-  does `t_p|_Γ`. Conjugate them component by component, by some `κ = ∏ κ_Γ ∈ K`. Now
-  `c'_p|_Γ ∈ ⟨t_p|_Γ⟩` for every `Γ`.
-- *Into the normaliser.* Let `P' = ∏_Γ ⟨t_p|_Γ⟩ ≤ K` (one translation per component). Write
-  `c' = t k`. From `c' c'_p c'^{-1} = c'_p`, each `k_Γ` maps `⟨t_p|_Γ⟩` to itself, so `k`
-  normalises `P'`, and `c' ∈ ⟨t⟩ K'` with `K' = N_K(P') = ∏_Γ N_{N_Γ}(⟨t_p|_Γ⟩)`.
-  - `K'` acts on each fibre inside `AGL(1, p)`, coupled along each component.
-  - Its translations are `P'`.
-  - The coupling across a slice obeys the same edge identity, with a centre `z_δ`. For a
-    single-point slice the centre is the point. For a Singer or Paley slice it is the point
-    fixed by the multipliers that keep it.
-- *Conclusion.* The proof of the fibre lemma (class, common centre, regularity, `p`-part) uses
-  only this structure of `⟨t⟩ K'`, so it applies, and `C'` is conjugate to `T` in `⟨t⟩ K`.
-  **So condition (i) (affine fibres) can be dropped.** It is not even needed that `K^F` be
-  2-transitive: Sylow conjugacy in `N_Γ ≤ Sym(p)` is enough.
-- *Checks.* On 42, the kernel-twist search covered the 24 chords with Fano slices
-  (`|K| = 168^2`) and found no counterexample. The kernels with single-point slices
-  (`|K| = 5040^2`) are too large to list.
+- *Sylow.* `c'^{n/p}` has order `p`, fixes every fibre, and generates the order-`p` subgroup of
+  `C'`. As `C'` is semiregular, it is a `p`-cycle on each fibre, so it lies in `K`.
+  - Its restriction to `Γ` generates a Sylow `p`-subgroup of `N_Γ`, as does `t_p|_Γ`.
+  - Conjugate them component by component, by some `κ = ∏ κ_Γ ∈ K`.
+  - `κ c' κ^{-1} = t (t^{-1} κ t) k κ^{-1}`, and `t` normalises `K`. So the new `c'` is again
+    `t k'` with `k' ∈ K`, and the fibre lemma's hypotheses still hold.
+  - Now `c'^{n/p}|_Γ ∈ ⟨t_p|_Γ⟩` for every `Γ`.
+- *Into the normaliser.* Let `P' = ∏_Γ ⟨t_p|_Γ⟩ ≤ K`, with one translation per component.
+  - `t` commutes with `t_p` and permutes the components, so `t^{-1} P' t = P'`.
+  - Write `c' = t k` and `c_p = c'^{n/p}`. From `c' c_p c'^{-1} = c_p` we get
+    `k c_p k^{-1} = t^{-1} c_p t`, which is in `P'` and non-trivial on each component. So each
+    `k_Γ` normalises `⟨t_p|_Γ⟩`, and `k ∈ K' = N_K(P')`. `t` normalises `K'`, so `⟨t⟩ K'` is a
+    group containing `c'`.
+- *`K'` is the affine part of `K`:* `K' = K ∩ ∏_F AGL(1, p)`.
+  - (⊆) The normaliser of a `p`-cycle in `Sym(p)` is `AGL(1, p)`.
+  - (⊇) Across a non-trivial slice `X`, multipliers `v ≠ v'` on the two fibres would give
+    `v' X + (v' − v) b + c = X` for every `b`, so `X` would be translation-invariant. So the
+    multiplier is constant on a component, and the element normalises `P'`.
+  - The translations of `K'` are exactly `P'`, by faithfulness.
+- *Centres.* For any non-trivial `X`, its stabiliser in `AGL(1, p)` meets the translations
+  trivially. So it is a cyclic complement, hence a point stabiliser (Schur–Zassenhaus), and it
+  fixes a unique point: the centre of `X`. For a single-point slice the centre is the point.
+  The block-fibre centre minus the note-fibre centre is the centre of `X`.
+- *Conclusion.* The fibre lemma's proof (class, common centre, regularity, `p`-part) uses only
+  the group `⟨t⟩ K'` described above: the largest affine fibre-fixing group, with translations
+  `P'`. So it applies to `⟨t⟩ K'`, and `C'` is conjugate to `T` in `⟨t⟩ K`. **So the affine
+  hypothesis can be dropped.** Neither 2-transitivity nor the list of 2-transitive groups is
+  needed: Sylow conjugacy in `N_Γ ≤ Sym(p)` is enough.
+- *Checks.*
+  - The referee built `K` component by component and drew `k ∈ K`. Whenever `c' = k t` was
+    regular, it looked for `κ ∈ K` with `κ c' κ^{-1}` a generator of `T`.
+  - On 42 (`p = 7`), it tested single-point slices, Fano slices and mixtures, with 300 draws
+    per chord and 44 to 265 regular `c'` each: no failure.
+  - It also tested all chords up to affine equivalence on 10 (`p = 5`) and 15 (`p = 5` and
+    `p = 3`): no failure.
+  - `|K| = 5040^2` occurs only when the single-point matchings compose to the identity around
+    every cycle. Otherwise the composite (the monodromy) is a non-trivial translation, and `|K|`
+    is `7`, `7^2` or `7^3`.
 
 **Periodic chords** (2026-12-23, on paper). Let `E = {s : A + s = A}` be the period group of `A`,
 of order `e > 1`, and `π : Z_n → Z_{n/e}`, so that `A = π^{-1}(Ā)` with `Ā` aperiodic.
@@ -1581,14 +1602,19 @@ of order `e > 1`, and `π : Z_n → Z_{n/e}`, so that `A = π^{-1}(Ā)` with `Ā
   same holds for blocks. So the twin classes of the web are the cosets of `E`, and the web of
   `A` collapses onto the web of `Ā`, with each vertex blown up `e` times.
 - If the web of `B` is isomorphic to that of `A` (sides kept), the twin classes correspond. So
-  `B` has a period group of order `e`, `B = π^{-1}(B̄)`, and the webs of `Ā` and `B̄` are
-  isomorphic.
-- By BCI on `n/e` for aperiodic chords, `B̄ = u Ā + b̄`. Since `n` is squarefree, `e` and `n/e`
-  are coprime. Choose `u' ≡ u (mod n/e)` and `u' ≡ 1 (mod e)` (Chinese remainders), and `b`
-  with `π(b) = b̄`. Then `u' A + b = π^{-1}(u Ā + b̄) = B`.
+  `B` has a period group of order `e`, which is `E` again (`Z_n` has one subgroup of each order).
+  So `B = π^{-1}(B̄)`, the isomorphism induces a side-keeping isomorphism of the quotient webs,
+  and `B̄` is aperiodic.
+- By BCI on `n/e` for aperiodic chords, `B̄ = u Ā + b̄`. Lift `u` to a unit `u'` of `Z_n`
+  (the map `Z_n^× → Z_{n/e}^×` is onto for every `n`), and take `b` with `π(b) = b̄`. Since
+  `u' E = E`, Then `u' A + b = π^{-1}(u Ā + b̄) = B`.
 - **So BCI on squarefree `n` for all chords follows from BCI for aperiodic chords on every
-  divisor of `n`.** For odd divisors this is Kovács–Somlai; for even divisors `2m'` it is the
-  route above. This closes the scope gap for periodic chords, given the aperiodic case.
+  divisor of `n`.** No induction is needed, and squarefreeness is not used here.
+  - For odd `n`, Kovács–Somlai (cited in full above) already covers every chord. The web is the
+    Cayley graph of `D_{2n}` on the reflections `τ r^a`, `a ∈ A`. Automorphisms of `D_{2n}` send
+    `τ r^a` to `τ r^{ua+b}`. A side-keeping web isomorphism is in particular an isomorphism of
+    these Cayley graphs, so DCI gives BCI.
+  - For even divisors `2m'` the aperiodic case is the route above. This closes the scope gap for periodic chords, given the aperiodic case.
 
 **Assembly: the fibre lemma and what it leaves** (2026-12-23; read by a second cold referee,
 "holds with repairs", repairs applied).
@@ -1643,7 +1669,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
     - So (ii) is not a BCI statement for one coloured quotient web. The next candidate is a
       quotient web with its slices up to affine maps, together with the constraint that the
       multipliers agree along each component.
-- ~~condition (i)~~: removed by the Sylow reduction above (to be refereed).
+- ~~condition (i)~~: removed by the Sylow reduction above (refereed, with repairs).
 - ~~periodic chords~~: they reduce to aperiodic chords on a divisor (section "Periodic chords").
 
 The Dobson–Morris route (Theorem 8.4, above) would give the conjugacy directly, but it is not
