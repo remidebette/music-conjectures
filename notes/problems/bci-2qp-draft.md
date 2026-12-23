@@ -39,9 +39,12 @@ the 20 chords above (`scripts/bci_fibre_quotient.js`, `bci_fibre_step.js`).
 70 (400), 78 (200).
 
 **Open.**
-- The radical case (Schur ring a generalized wreath product): the cosets of `L` may not be blocks
-  on the block side; the image on the cosets may be smaller than the group of the coloured quotient
-  web; and the kernel step inside `K T` (Muzychuk's Proposition 3.2 needs 2-closure).
+- The radical case (Schur ring a generalized wreath product). Run on notes and blocks together
+  (section "The wreath case on notes and blocks together"), the three break points become: the
+  quotient with `K^δ = C_k` (Muzychuk's Theorems 3.4–3.5 on two fibres, where faithfulness can
+  be lost one level down); `k^2 | |K^δ|` for odd prime `k` (never seen); and the diagonal `S_k`
+  for composite `k` (always seen). Blocks on one side are blocks on the other (duality), and
+  Proposition 3.2 holds on the `2 n` points.
 - The Sylow-fibre step when `d^2` divides `|G|`, or when `d < n/d` (then `d^2 ∤ |G|` is not
   automatic): the 5 non-2-closed chords of the 70 sample (rank 2 on `ZMod 7`, `7 < 10`) and 4 of
   the 30 sample (on `ZMod 5`) are of this kind; 30 is covered by the `2 m` theorem, 70 too.
@@ -813,6 +816,109 @@ What this leaves:
    Kovács and Somlai's theorem, above (derived, to be checked against their proof).
 3. `n = 4 m`: Lemma 2 uses that the 2-part of `ZMod n` has order 2; for `4 m` the 2-part is
    `ZMod 4` and a second step is needed (the `4 p` proof does it for one prime).
+
+## The wreath case on notes and blocks together (2026-12-23)
+
+The radical case broke at three points when the induction ran on the notes alone (see "the
+radical-case induction" above). Here the induction runs on all `2 n` points, `Ω` = notes ⊔
+blocks, following Muzychuk 1995 §3 (J. Combin. Theory Ser. A 72, pp. 123–127). The web group `G`
+is the full automorphism group of a coloured structure on `Ω`, so it is 2-closed on `Ω` even when
+it is not 2-closed on the notes.
+
+**The statement for groups.** A *two-fibre group* is a group `K` of permutations of `Ω` that keeps
+the notes and the blocks, contains the adding maps `T` and is 2-closed on `Ω`. Two-fibre
+conjugacy for `n`: every cyclic subgroup of `K` regular on the notes and on the blocks is
+conjugate in `K` to `T`. A chord's web group is a two-fibre group, so two-fibre conjugacy gives
+BCI by Babai's lemma.
+
+**It is false as it stands, even for squarefree `n`.** Take a structure whose coupling (the
+colour of the pair note `y`, block `z`, a function of `z - y`) is constant. Then `K` is a product
+of a group on the notes and a group on the blocks, and the pairs `(t_a, t_{λ a})` with `λ` a unit
+are regular on both sides without being conjugate to `T`. The same happens when the coupling has
+a period. `scripts/bci_twofibre.js` (`structured` mode) found such failures on 6, 14, 15, 21 and
+30. The extra hypothesis that removes them:
+- *faithful*: only the identity of `K` fixes every note, and only the identity fixes every block.
+
+In every sample the failures are exactly the structures that are not faithful. Faithfulness
+passes to subgroups, so it survives the step from `K` to `K_0 T` below.
+
+**Self-duality.** For a chord, the map `d` (note `y` ↦ block `-y`, block `z` ↦ note `-z`) keeps
+the web: `z - y ∈ A` iff `(-y) - (-z) ∈ A`. So `d` normalises `G`, and `d t_a d = t_{-a}`. The
+subgroups the induction passes to (`K_0 T`, the quotients) are again normalised by `d` (or its
+image), because the block systems used are `d`-invariant.
+
+**Tested** (`scripts/bci_twofibre.js`, regular subgroups listed when `|K| ≤ 20000`, else 20000
+random elements; coupling aperiodic):
+- the counts of structures, with 0 failures in every case:
+  - 6: 400;
+  - 10: 300;
+  - 14: 80;
+  - 15: 80;
+  - 21: 80;
+  - 30: 380;
+  - 42: 150;
+  - 66: 60.
+- non-squarefree `n`, where it must fail and does:
+  - 8: 7 of 60;
+  - 16: 10 of 60;
+  - 18: 2 of 60;
+  - chords `[0,1,2,5]` on 8 and `{0,1,4,6,12}` on 18.
+- quotients, 48 of them: the 2-closures of the images of the web groups of the 40 chords on 30
+  and 42 with a common subgroup `L` (block system on both sides), on the cosets. All pass, and all
+  have an aperiodic coupling. They include `[0,1,10,17,19,20,23]` on 30 (`L` of order 3: image of
+  order 240 on 10 + 10 points) and the 42 exception with `|Ḡ| = 1029`, which passes as it is.
+
+**The three break points.**
+1. *Cosets that are blocks on the notes but not on the blocks.* For chords this cannot happen:
+   `d` carries a block system on the notes to one on the blocks, and `d (L + y) = L - y`. The
+   earlier count (30 of 50) came from wreath conditions `L < U` where `L` was not a subgroup of the
+   Schur ring. When `L` and `U` must be (`scripts/bci_web_radicals.js`), the chords with a wreath
+   condition on the notes have one on the blocks with the same `L`: 114 of 114 (42: 17, 30: 97).
+2. *The image too small.* The image `Ḡ` is not needed to be the group of a quotient web. Muzychuk
+   chooses the block system with the fewest blocks `k`, and then needs nothing from the quotient
+   but its own conjugacy property (Sylow when `k` is prime, `S_k` when `k` is composite). See
+   below.
+3. *Proposition 3.2* (`G_0 C_n` is 2-closed, p. 124). Its proof uses only two things: that
+   `(K_0 T)^{(2)} ≤ K` keeps `δ`, and that the image of `T` on the blocks of `δ` is 2-closed. On
+   `Ω` that image is `C_k` acting regularly on the `k` note cosets and on the `k` block cosets.
+   This group is 2-closed. An element of its 2-closure keeps the orbital `(x, x + 1)` on the note
+   cosets, so it is a translation there. It also keeps each crossing orbital `(x, x + j)`, so it is
+   the same translation on the block cosets. So Proposition 3.2 holds on `Ω`. Theorem 3.3 (pass
+   from `K` to `K_0 T`, by induction on `|K|`) then holds word for word, given the conjugacy
+   property of the quotient `K^δ`.
+
+**The quotient on the fewest blocks**, computed with `scripts/bci_twofibre.js` (`blocks` mode;
+the order of `K^δ` by Schreier–Sims). On chords of 30 (182) and 42 (178), and on structures on
+6, 10, 15, 21, 42 and 66:
+- composite `k` (6, on 30, 42, 66): `K^δ` is `S_6` acting diagonally (order 720, the same on both
+  sides). Its regular-on-both cyclic subgroups are `⟨(σ, σ)⟩`, all conjugate.
+- odd prime `k`: `K^δ = C_k`, or `C_k` is a Sylow subgroup of `K^δ`. In no case does `k^2`
+  divide `|K^δ|`.
+- `k = 2`: `k^2` divides `|K^δ|` in a few cases, which is harmless: `Sym(2) × Sym(2)` has only one
+  subgroup regular on both sides.
+
+**What is left on paper.**
+- *`k` odd prime, `k^2 ∤ |K^δ|`, `K^δ > C_k`*: done. `K^δ` has the conjugacy property by Sylow,
+  and Theorem 3.3 applies.
+- *`k` odd prime, `k^2` dividing `|K^δ|`*: never seen. A lift of `(1, c)` fixes every note coset
+  and turns the block cosets. So every coupling colour is equidistributed modulo `k`. Open: rule
+  this out, or show that the normaliser of a Sylow subgroup reaches every slope `λ`.
+- *`K^δ = C_k`*: Muzychuk's Theorems 3.4–3.5 (pp. 126–130), the explicit wreath structure
+  `[a, α]` and the conjugation of n-cycles through products `α(1) α(a) ⋯`. On `Ω` this needs the
+  induction hypothesis for the structure on one note coset and one block coset. That restricted
+  group is 2-closed and self-dual, but it need not be faithful. This is the twist again, one level
+  down. Open.
+- *`k` composite*: Muzychuk's Theorem 3.6 is a statement about the Schur ring on the notes. Its
+  proof uses only Schur ring tools (multipliers, Lemmas 2.1–2.2), so it holds for `K` restricted
+  to the notes, 2-closed or not. It gives the rank-2 factor `C_k`, and `K` restricted to each side
+  lies in `S_k × (…)`. Muzychuk's Theorem 3.7 (`G^δ = S_k`) uses `G = Aut(V)` on the notes; on
+  `Ω` it needs the coupling to be trivial on `C_k` as well. The samples say it is (diagonal `S_6`
+  every time). Open on paper: the multiplier theorem for coupling sets, which have no product of
+  their own.
+
+So the two-fibre induction removes break points 1 and 3, and replaces break point 2 by three
+precise lemmas (the last three items). For chords, the composite case is the rank-2 factor case
+met before (the Sylow-fibre step).
 
 ## Next
 
