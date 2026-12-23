@@ -1405,6 +1405,46 @@ is conjugate to `T` in `H = ⟨R_1, R_2⟩` itself, with no closure taken, and o
   `2 | 3 − 1`: the hard kind of switch, done by such a map. Found on 42 (above): `q = 3`, `p = 7`,
   with `u` of order 3 in `Z_7^×`.
 
+**The fibre step as a cohomology class** (2026-12-23, on paper; not refereed).
+- *Setting.* `p | n` prime. `B_p` is the partition of the `2n` points into `p`-fibres (the orbits of
+  `T_p`, on both sides). `L` is the subgroup of `Aut(web)` that keeps the sides and permutes the
+  fibres, and `K ⊴ L` is the kernel on the fibres. `L` and `K` are 2-closed: they are the
+  automorphism groups of the web with the relation "same fibre" added, and with each fibre
+  coloured apart, respectively. Suppose `C'` has `B_p` as the orbits of its subgroup of order
+  `p`, and acts on the fibres as `T` does, so `c' = t k` with `k ∈ K`.
+- *Suppose `K^F ≤ AGL(1, p)` on every fibre `F`* (the solvable case). Then:
+  - `P = K ∩ (translations on every fibre)` is the normal Sylow `p`-subgroup of `K`, elementary
+    abelian, and contains `T_p` and `C'_p`.
+  - `Q = K / P` embeds in `∏_F Z_p^×`: it is the group of **multiplier functions** `u` of `K`.
+  - `t` acts on `Q` by the shift `φ` of the fibres.
+- *Conjugating by `Q`.* For `r ∈ Q`, `r^{-1} t̄ r = t̄ · φ(r)^{-1} r`. So `t̄ q` is conjugate to
+  `t̄` by an element of `Q` if and only if `q ∈ (1 − φ) Q`.
+  - Also `(t̄ q)^{n/p} = t̄^{n/p} N(q)` with `N(q) = q · φ(q) ⋯ φ^{n/p−1}(q)`, and `c'^{n/p} ∈ P`.
+    So `N(q) = 1`.
+  - The **obstruction** is therefore the class of `q` in `H^1(⟨φ⟩, Q) = ker N / (1 − φ) Q`.
+  - This group is killed by `n/p` and by the exponent of `Q`, which divides `p − 1`. **So it is
+    zero when `gcd(n/p, p − 1) = 1`**, the condition behind our `2m` theorem (`gcd(m, φ(m)) = 1`).
+    In the open cases a nonzero class needs a prime `q | gcd(n/p, p − 1)`, the hard switch (on 42:
+    `q = 3`, `p = 7`).
+- *Once the class is zero.* `c'` is conjugate by `Q` into `t P`. In `⟨t⟩ P = P ⋊ ⟨t_{p'}⟩` the
+  `p'`-parts are conjugate (Schur–Zassenhaus). The `p`-parts then lie in `C_P(t_{p'})`, which is
+  abelian of order prime to the `p'`-part, and are handled by the coprime step of Lemma 1. (To be
+  written out.)
+- *The structure of `Q` from the chord (slice criterion above).*
+  - A multiplier function `u` (with suitable shifts) lies in `K` exactly when, for each pair of
+    fibres (note fibre, block fibre) whose chord slice is neither empty nor full, `u` takes the
+    same value on both, and that value keeps the slice up to a shift.
+  - So `Q = ∏_Γ M_Γ`: one group `M_Γ ≤ Z_p^×` for each connected component `Γ` of the graph on
+    fibres joined by non-trivial slices.
+  - `φ` permutes the components. By Shapiro's lemma, `H^1(⟨φ⟩, Q)` is the sum over the orbits
+    of components of `Hom(Z_s, M_Γ)`, where `s` is the order of the stabiliser of `Γ`.
+  - This can be nonzero, so for `K` alone the class does not always vanish.
+- **What the tests say next.** On 42 (11 cases) and 30 (3 cases), every `C'` that `H` does not
+  conjugate to `T` is conjugated in `⟨H, K⟩`. The extra elements needed are the reflections:
+  `σ` inverts `c'` and `d` inverts `t`. They act on `H^1` and should kill the class; this is the
+  cohomological form of "the dihedral form removes the twist" (tested above). **This last
+  step is not proved.** It is the precise form of the hard switch for webs.
+
    So the D_{4m} route reduces BCI for `n = 2m` to Dobson–Morris Theorem 8.4 for webs, which is
    **not proved**. The adaptation of DMMS Theorem 5.4 (the imprimitivity sequence ending at the
    sides) is not affected.

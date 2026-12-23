@@ -32,7 +32,12 @@ for (const A of lines) {
       const ps = [2, 3, 5, 7, 11, 13].filter((q) => n % q === 0); const e = ex.find((h) => h.slice(0, n).every((y, i) => y === h[n + i] - n)) || ex[0];
       const desc = ps.map((pp) => { const by = {}; for (let y = 0; y < n; y++) { const k = ps.filter((q) => q !== pp).map((q) => y % q).join(','); const v = [e[y] % pp, e[(y + n / pp) % n] % pp]; by[k] = by[k] || new Set(); by[k].add(md(v[1] - v[0]) % pp); } return pp + ':' + JSON.stringify(Object.fromEntries(Object.entries(by).slice(0, 8).map(([k, v]) => [k, [...v]]))); });
       console.log('extra side-keeping elt (same on both sides: ' + e.slice(0, n).every((y, i) => y === e[n + i] - n) + '), multiplier on each p-coordinate by the other coordinates:', desc.join('  ')); }
-    if (g2) n2++; else add('NOT in H^(2) (or H^(2) above cap): ' + JSON.stringify(A) + ' |H| ' + H.length + ' |H2| ' + A2.order);
+    if (g2) n2++;
+    if (process.env.KER) { // is <C> conjugate to T in <H, K_p>, K_p the kernel of Aut(web) on the orbits of T_p (p = KER)?
+      const pp = +process.env.KER; const vcol = id.map((u) => (u < n ? u % (n / pp) : n + ((u - n) % (n / pp))));
+      const Kp = autGroup(M, V, vcol); const HK = closure([t, d, c, sg, ...Kp.gens]);
+      const okK = HK ? HK.some((g) => cycKey(comp(comp(inv(g), c), g)) === tK) : null; add('conj in <H, K_' + pp + '>: ' + okK + (HK ? ' |<H,K>| ' + HK.length + ' |K| ' + Kp.order : ''));
+    } else add('NOT in H^(2) (or H^(2) above cap): ' + JSON.stringify(A) + ' |H| ' + H.length + ' |H2| ' + A2.order);
   }
   add('|Aut| ' + Ah.order + ': in H ' + nIn + ', only in H^(2) ' + n2 + ', H above cap ' + big + ' of ' + SAMP + ', |H| in ' + JSON.stringify([...sizes].sort((a, b) => a - b).slice(0, 6)));
 }
