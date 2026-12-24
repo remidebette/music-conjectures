@@ -1,0 +1,229 @@
+# /// script
+# requires-python = ">=3.10"
+# ///
+"""Six neighbours in a product of two note clocks: what all the theorems in Lean settle together.
+
+The choices: three steps, up to sign, none its own opposite, that generate Z_m x Z_n, m dividing n,
+m >= 2 (for m = 1 the group is a note clock, and SixWalks.lean settles every choice). Each function
+below states the hypotheses of the theorems of one file of MusicConjectures/Paths, tried with every
+order of the three steps. A choice is settled when one of them holds.
+
+The last two functions are theorems proved in Lean on another branch, not merged here: they are
+counted apart.
+
+Computation of hypotheses, not proof. Usage:
+    python scripts/alspach_groups.py 72
+"""
+import sys
+from collections import Counter
+from functools import cached_property
+from itertools import combinations, permutations
+
+from alspach_even_order import bipartite, even_lines, odd_order, one_side, sides, straight
+from alspach_index_two import Place, Product
+
+
+class Choice:
+    """The steps s, r, t in this order, with the numbers that the theorems use."""
+
+    def __init__(self, g: Product, mult: dict[Place, frozenset], steps: tuple[Place, ...]) -> None:
+        self.g, self.mult, (self.s, self.r, self.t) = g, mult, steps
+        self.order = len(mult[self.s])
+        self.index = g.size // self.order
+
+    def pair(self, p: Place, q: Place) -> int:
+        """The size of the subgroup of p and q."""
+        return len(self.mult[p]) * len(self.mult[q]) // len(self.mult[p] & self.mult[q])
+
+    @cached_property
+    def four(self) -> bool:
+        """r, -r, t, -t are different modulo s."""
+        g, r, t = self.g, self.r, self.t
+        return not {g.add(r, r), g.add(t, t), g.add(r, t), g.add(r, g.times(-1, t))} & self.mult[self.s]
+
+    @cached_property
+    def outside(self) -> bool:
+        return self.r not in self.mult[self.s] and self.t not in self.mult[self.s]
+
+    @cached_property
+    def sides(self) -> set:
+        return sides(self.g, self.s, self.r, self.t)
+
+    @cached_property
+    def layers(self) -> tuple[int, int, int, int, bool, int, int]:
+        """The layers of r and t: x of them, N places in each; x s has n classes and the order o in a layer;
+        whether r and t change side and x s does not; the numbers of classes of r and of t in a layer."""
+        g, size = self.g, self.pair(self.r, self.t)
+        x = g.size // size
+        top = g.times(x, self.s)
+        o = len(g.multiples(top))
+        side, stack = {(0, 0): 0}, [(0, 0)]
+        two = True
+        while stack:
+            p = stack.pop()
+            for u in (self.r, self.t):
+                q = g.add(p, u)
+                if q not in side:
+                    side[q] = 1 - side[p]
+                    stack.append(q)
+                elif side[q] == side[p]:
+                    two = False
+        return x, size, size // o, o, two and side[top] == 0, size // len(self.mult[self.r]), \
+            size // len(self.mult[self.t])
+
+
+def generator(c: Choice) -> bool:
+    return c.index == 1
+
+
+def index_two(c: Choice) -> bool:
+    return c.index == 2 and c.pair(c.r, c.t) == c.g.size and not (
+        len(c.mult[c.r]) * 2 == c.g.size == len(c.mult[c.t]) * 2)
+
+
+def order_six(c: Choice) -> bool:
+    """{a, b, 2 b} with b of order 6; here b = r, 2 b = t, a = s."""
+    g = c.g
+    double = g.times(2, c.r)
+    return len(c.mult[c.r]) == 6 and c.t in (double, g.times(-1, double)) and \
+        c.s not in c.mult[c.r] and c.order > 3
+
+
+def layers(c: Choice) -> bool:
+    x, size, n, o, flat, i, j = c.layers
+    if x < 3:
+        return False
+    if size >= 17 and (n % 2 and n <= x or n < x and not flat):
+        return True
+    if (size >= 17 or 2 * x - 2 <= n) and x <= n and (
+            n % 2 and n <= 2 * x - 1 and o >= 3 or n % 2 == 0 and n <= 2 * x - 2 and o >= 5 and not flat):
+        return True
+    return x % 2 == 1 and size >= 17 and i % 2 == j % 2 == 1 and flat and n % 2 == 0 and n <= x + 1
+
+
+def odd_index(c: Choice) -> bool:
+    if c.index % 2 == 0 or not c.outside:
+        return False
+    return c.order % 2 == 1 and c.index >= 7 or any(
+        side in c.sides and c.index >= least
+        for side, least in (((1, 0, 0), 3), ((1, 1, 0), 5), ((1, 0, 1), 5), ((1, 1, 1), 7)))
+
+
+def even(c: Choice, least: int) -> bool:
+    return c.order % 2 == 0 and c.index % 2 == 0 and c.index >= least and c.four
+
+
+def beside_odd_index(c: Choice) -> bool:
+    return even(c, 8) and c.g.size // len(c.mult[c.r]) % 2 == 1
+
+
+def one_zigzag(c: Choice) -> bool:
+    back = c.g.times(-1, c.t)
+    return even(c, 8) and any(straight(c.g, c.s, u, v) for w in (c.t, back) for u, v in ((c.r, w), (w, c.r)))
+
+
+def not_bipartite(c: Choice) -> bool:
+    return even(c, 8) and c.order >= 6 and not bipartite(c.g, c.s, c.r, c.t)
+
+
+def one_square(c: Choice) -> bool:
+    return even(c, 6) and any(f(c.g, c.s, c.r, c.t, c.pair) for f in (even_lines, odd_order, one_side))
+
+
+def elsewhere_odd_order(c: Choice) -> bool:
+    g = c.g
+    near = {g.add(c.r, c.t), g.add(c.r, g.times(-1, c.t))} & c.mult[c.s]
+    if c.order % 2 == 0 or not c.outside:
+        return False
+    return c.index >= 7 and c.four or c.index >= 6 and bool(near)
+
+
+def elsewhere_index_two(c: Choice) -> bool:
+    return c.index == 2 and all(2 * len(c.mult[p]) == c.g.size for p in (c.r, c.t)) and \
+        c.r not in c.mult[c.s]
+
+
+HERE = {
+    "DeanSix.lean: a step that generates": generator,
+    "IndexTwoGroups.lean: a step of index 2": index_two,
+    "SixLayers.lean: a, b, 2b with b of order 6": order_six,
+    "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
+    "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
+    "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
+    "LiftedStraight.lean: one straight zigzag": one_zigzag,
+    "LiftedOddRing.lean: the classes not bipartite": not_bipartite,
+    "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
+}
+ELSEWHERE = {
+    "a step of odd order and index 7 or more (6 if r = t or -t there)": elsewhere_odd_order,
+    "three steps of index 2": elsewhere_index_two,
+}
+
+
+def reason(cs: list[Choice]) -> str:
+    """What kind of choice is left."""
+    big = [c for c in cs if even(c, 8)]
+    if big:
+        if all({(1, 1, 0), (1, 0, 1)} <= c.sides for c in big):
+            return "even order and index >= 8, four classes: three parity types"
+        return "even order and index >= 8, four classes: other"
+    if any(c.four and c.index >= 8 for c in cs):
+        return "index >= 8, four classes, odd order or odd index"
+    if any(c.four for c in cs):
+        return f"four classes, index {max(c.index for c in cs if c.four)} at most"
+    return "no step with four different classes modulo it"
+
+
+def choices(top: int):
+    for m in range(2, top + 1):
+        for n in range(m, top // m + 1, m):
+            g = Product(m, n)
+            steps = [p for p in ((x, y) for x in range(m) for y in range(n))
+                     if g.times(-1, p) != p and p <= g.times(-1, p)]
+            mult = {p: frozenset(g.multiples(p)) for p in steps}
+            spans: dict[tuple[Place, Place], frozenset] = {}
+            for p, q in combinations(steps, 2):
+                spans[p, q] = frozenset(g.add(x, y) for x in mult[p] for y in mult[q])
+            for p, q, r in combinations(steps, 3):
+                both = spans[p, q]
+                if len(both) < g.size:
+                    x, o = r, 1
+                    while x not in both:
+                        x, o = g.add(x, r), o + 1
+                    if o * len(both) < g.size:
+                        continue
+                yield [Choice(g, mult, steps) for steps in permutations((p, q, r))]
+
+
+def main() -> None:
+    top = int(sys.argv[1]) if len(sys.argv) > 1 else 72
+    count: Counter = Counter()
+    left: Counter = Counter()
+    for cs in choices(top):
+        count["choices"] += 1
+        here = [name for name, f in HERE.items() if any(f(c) for c in cs)]
+        there = [name for name, f in ELSEWHERE.items() if any(f(c) for c in cs)]
+        count.update(here)
+        if len(here) == 1:
+            count["only " + here[0]] += 1
+        if here:
+            continue
+        count["left"] += 1
+        count.update("of those left, " + name for name in there)
+        if not there:
+            count["left without those either"] += 1
+            left[reason(cs)] += 1
+    print(f"products of two note clocks, up to {top} elements:")
+    print(f"{count['choices']:7d}  choices")
+    for name in HERE:
+        print(f"{count[name]:7d}  {name} ({count['only ' + name]} by this alone)")
+    print(f"{count['left']:7d}  left")
+    for name in ELSEWHERE:
+        print(f"{count['of those left, ' + name]:7d}  of those left, on another branch: {name}")
+    print(f"{count['left without those either']:7d}  left without those either:")
+    for name, k in left.most_common():
+        print(f"{k:7d}    {name}")
+
+
+if __name__ == "__main__":
+    main()

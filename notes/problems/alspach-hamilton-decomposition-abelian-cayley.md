@@ -306,6 +306,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     On a line of even length some place is touched by no switch, and following `t` from there shows the same.
   - *Count* (`scripts/alspach_even_order.py 72`): 3 994 and 4 712 of the 10 564 choices of the items above, 3 150
     of them not settled by those.
+- **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
+  hypotheses, not proof). Of the 48 648 choices of three steps, 28 909 are settled and 19 739 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 515 of these, which
+  leaves 13 224:
+  - 11 238 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it. In 3 733 of them, a step has index 6 or more.
+  - 1 236 with a step of even order and even index 8 or more, the kinds listed below but for some that another
+    theorem settles.
+  - 750 with four different classes only modulo steps of index 6 or less.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
