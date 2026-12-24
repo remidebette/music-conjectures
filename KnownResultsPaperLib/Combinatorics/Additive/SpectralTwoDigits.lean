@@ -876,6 +876,103 @@ theorem erasure (hrow : RowOrth A B x y (1 + 1) z w) (hcol : RowOrth B A y x (1 
 
 end Erasure
 
+/-! ### Proposition 7: two rows that a common complement could collide on -/
+
+section Collision
+
+/-- After the erasure: the values of `x` on the rows left are distinct, and they form a spectral
+pair in `ℤ/b` with the values of `y` on the columns left (Lemma 1 of `SpectralUnusedPrimePower`,
+as `p ∤ c`). -/
+theorem isSpectralPair_image {A' : Finset ι} {B' : Finset κ} {c : ℕ} (hp2 : p ≠ 2)
+    (hcA : A'.card = c) (hcB : B'.card = c) (hc : ¬ p ∣ c) {z' : ι → ZMod (p ^ 1)}
+    {w' : κ → ZMod (p ^ 1)} (hrow : RowOrth A' B' x y 1 z' w') :
+    Set.InjOn x A' ∧ ZMod.IsSpectralPair (A'.image x) (B'.image y) := by
+  classical
+  have hcard : A'.card = B'.card := by rw [hcA, hcB]
+  have hc0 : c ≠ 0 := fun h => hc (h ▸ dvd_zero p)
+  have hsumA := sum_cc_eq_zero hp2 (by rw [hcA]; exact hc) hcard 1 z' w' hrow
+  have hsumB := sum_cc_eq_zero hp2 (by rw [hcB]; exact hc) hcard.symm 1 w' z'
+    (rowOrth_swap hcard hrow)
+  have hinjA : Set.InjOn x A' := by
+    intro a ha a' ha' hxx
+    by_contra haa
+    have h := hsumA a ha a' ha' haa
+    simp only [cc, hxx, sub_self, zero_mul, AddChar.map_zero_eq_one, Finset.sum_const,
+      nsmul_eq_mul, mul_one, Nat.cast_eq_zero, hcB] at h
+    exact hc0 h
+  have hinjB : Set.InjOn y B' := by
+    intro β hβ β' hβ' hyy
+    by_contra hbb
+    have h := hsumB β hβ β' hβ' hbb
+    simp only [cc, hyy, sub_self, zero_mul, AddChar.map_zero_eq_one, Finset.sum_const,
+      nsmul_eq_mul, mul_one, Nat.cast_eq_zero, hcA] at h
+    exact hc0 h
+  refine ⟨hinjA, ZMod.isSpectralPair_iff.2 ⟨?_, ?_⟩⟩
+  · rw [Finset.card_image_of_injOn hinjA, Finset.card_image_of_injOn hinjB, hcard]
+  · intro l₁ hl₁ l₂ hl₂ hne
+    obtain ⟨β, hβ, rfl⟩ := Finset.mem_image.1 hl₁
+    obtain ⟨β', hβ', rfl⟩ := Finset.mem_image.1 hl₂
+    have hbb : β ≠ β' := fun h => hne (by rw [h])
+    rw [Finset.sum_image hinjA, ← hsumB β hβ β' hβ' hbb]
+    exact Finset.sum_congr rfl fun a _ => by rw [cc, mul_comm]
+
+/-- **Proposition 7, level 1 in the columns.** Two rows whose values of `z` are equal or in
+different classes modulo `p` lie in one set of `x` values that is spectral, with the fixed
+spectrum given by the columns with `w ≡ 0` modulo `p`. -/
+theorem exists_isSpectralPair_of_pureOne_right (hrow : RowOrth A B x y (1 + 1) z w)
+    (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ} (hA : A.card = p * c) (hB : B.card = p * c)
+    (hc : ¬ p ∣ c) (hb : b < p * c) (hp2 : p ≠ 2) (hpB : PureOne B w) {a a' : ι} (ha : a ∈ A)
+    (ha' : a' ∈ A) (haa : a ≠ a') (hz : z a = z a' ∨ (z a).val % p ≠ (z a').val % p) :
+    ∃ X : Finset (ZMod b), x a ∈ X ∧ x a' ∈ X ∧ x a ≠ x a' ∧
+      ZMod.IsSpectralPair X ((B.filter fun β => (w β).val % p = 0).image y) := by
+  classical
+  set ρ : ℕ → ZMod (p ^ (1 + 1)) := fun α =>
+    if α = (z a).val % p then z a else if α = (z a').val % p then z a' else ((α : ℕ) : ZMod _)
+  have hρ : ∀ α < p, (ρ α).val % p = α := by
+    intro α hα
+    simp only [ρ]
+    split_ifs with h1 h2
+    · exact h1.symm
+    · exact h2.symm
+    · rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le hα (Nat.le_self_pow (by norm_num) p)),
+        Nat.mod_eq_of_lt hα]
+  have haK : a ∈ keptRows A z ρ := Finset.mem_filter.2 ⟨ha, by simp [ρ]⟩
+  have ha'K : a' ∈ keptRows A z ρ := by
+    refine Finset.mem_filter.2 ⟨ha', ?_⟩
+    simp only [ρ]
+    rcases hz with h | h
+    · rw [ite_eq_left (by rw [h]), h]
+    · rw [ite_eq_right (Ne.symm h), ite_true]
+  obtain ⟨hcA, hcB, hrow'⟩ := erasure hrow hcol hA hB hc hb hp2 hpB hρ hp.out.pos
+  obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcA hcB hc hrow'
+  exact ⟨_, Finset.mem_image_of_mem _ haK, Finset.mem_image_of_mem _ ha'K,
+    fun h => haa (hinj haK ha'K h), hsp⟩
+
+/-- **Proposition 7, level 1 in the rows.** Two rows whose values of `z` agree modulo `p` lie in
+one set of `x` values that is spectral, with a fixed spectrum. -/
+theorem exists_isSpectralPair_of_pureOne_left (hrow : RowOrth A B x y (1 + 1) z w)
+    (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ} (hA : A.card = p * c) (hB : B.card = p * c)
+    (hc : ¬ p ∣ c) (hb : b < p * c) (hp2 : p ≠ 2) (hpA : PureOne A z) {a a' : ι} (ha : a ∈ A)
+    (ha' : a' ∈ A) (haa : a ≠ a') (hz : (z a).val % p = (z a').val % p) :
+    ∃ X : Finset (ZMod b), x a ∈ X ∧ x a' ∈ X ∧ x a ≠ x a' ∧
+      ZMod.IsSpectralPair X ((keptRows B w (fun α => ((α : ℕ) : ZMod (p ^ (1 + 1))))).image y) := by
+  classical
+  have hρ : ∀ α < p, (((α : ℕ) : ZMod (p ^ (1 + 1)))).val % p = α := fun α hα => by
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le hα (Nat.le_self_pow (by norm_num) p)),
+      Nat.mod_eq_of_lt hα]
+  obtain ⟨hcB, hcA, hrow'⟩ := erasure hcol hrow hB hA hc hb hp2 hpA hρ
+    (Nat.mod_lt (z a).val hp.out.pos)
+  have hrow'' := rowOrth_swap (by rw [hcB, hcA]) hrow'
+  obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcA hcB hc hrow''
+  have haK : a ∈ A.filter fun a'' => (z a'').val % p = (z a).val % p :=
+    Finset.mem_filter.2 ⟨ha, rfl⟩
+  have ha'K : a' ∈ A.filter fun a'' => (z a'').val % p = (z a).val % p :=
+    Finset.mem_filter.2 ⟨ha', hz.symm⟩
+  exact ⟨_, Finset.mem_image_of_mem _ haK, Finset.mem_image_of_mem _ ha'K,
+    fun h => haa (hinj haK ha'K h), hsp⟩
+
+end Collision
+
 end TwoDigits
 
 end TilingCanons
