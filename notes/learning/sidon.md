@@ -76,6 +76,9 @@ p. 107 (note clocks, Singer's sets). Lean:
 - `KnownResults/Combinatorics/Additive/SidonLargeSubgroup.lean`: from a subgroup or a quotient to the group.
 - `KnownResultsPaperLib/Combinatorics/Additive/ParabolaSidon.lean`: the points `(x, x²)` over a finite
   field of odd characteristic.
+- `KnownResults/Combinatorics/Additive/SidonCubes.lean`: the points `(x, x³)` in characteristic two.
+- `KnownResultsPaperLib/Combinatorics/Additive/SidonElementary.lean`: so `F × F` has one of size `#F` for
+  every finite field `F`, and a group with `p x = 0` for every `x` has one with `n ≤ p #S ^ 2`.
 
 **Repair.** Green defines a Sidon set by "each sum is made at most once", which also forbids
 `a + a = b + b`. Read that way, his question has a trivial answer, no: in a group where every element is
