@@ -121,6 +121,15 @@ def same_class(c: Choice) -> bool:
         c.order % 2 == 1 or g.multiples(c.s).index(g.times(c.index, c.r)) % 2 == 1)
 
 
+def same_class_even(c: Choice) -> bool:
+    """The shift is even, and so is the multiple of s between the two steps."""
+    if c.order % 2 or c.order < 4 or c.index % 2 or c.index < 6:
+        return False
+    g, line = c.g, c.g.multiples(c.s)
+    near = {g.add(c.r, c.t), g.add(c.r, g.times(-1, c.t))} & c.mult[c.s]
+    return line.index(g.times(c.index, c.r)) % 2 == 0 and any(line.index(x) % 2 == 0 for x in near)
+
+
 def beside_odd_index(c: Choice) -> bool:
     return even(c, 8) and c.g.size // len(c.mult[c.r]) % 2 == 1
 
@@ -158,6 +167,7 @@ HERE = {
     "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
     "LiftedSameClass.lean: r = t or -t modulo s": same_class,
+    "LiftedSameClassEven.lean: the same, even shifts": same_class_even,
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,

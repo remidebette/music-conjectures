@@ -313,11 +313,22 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   of `s`. Three Hamilton cycles, by the same proof as on note clocks: the two tours are `0, r, 2 r, …` and `0, t, 2 t, …`.
   The unconfirmed preprint claims it too. *Count* (`scripts/alspach_groups.py 72`): 1 383 choices, 954 of them
   settled by no other theorem here.
+- **The same, even shifts** (`LiftedSameClassEven.lean`, `LiftedTours.isHamiltonDecomposableInto_of_same_class_even`
+  and `..._of_opposite_class_even`). `s` has even order 4 or more and even index `d ≥ 6`; `d r` and one of `r - t`,
+  `r + t` are even multiples of `s`; the same six different elements. Three Hamilton cycles. The first tour exchanges with
+  `s` in the gaps 2 to `d - 2`, an odd number of them; the first exchange cuts off a closed tour of six places.
+  One square of `r` and `t`, at one height, joins it again, and the second tour passes the two edges of that square
+  the same way because `r - t` is an even multiple. The unconfirmed preprint claims it too. *Count*
+  (`scripts/alspach_groups.py 72`): 1 882 choices, 542 of them settled by no other theorem here.
+  - *What it does not reach.* When `r - t` is an odd multiple of `s` and the shifts are even, the second tour passes
+    every square of `r` and `t` in opposite ways, so one square would cut it in two. This pattern fails there. 1 196 choices
+    are of this kind. A computer search found three tours in each small case it tried (order 4, 6, 8, index 6 or 8), so the
+    pattern fails and not the statement.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 29 863 are settled and 18 785 are left. Two theorems
+  hypotheses, not proof). Of the 48 648 choices of three steps, 30 405 are settled and 18 243 are left. Two theorems
   proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 269 of these, which
-  leaves 12 516:
-  - 10 530 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  leaves 11 974:
+  - 9 988 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
   - 1 236 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
   - 750 with four different classes only modulo steps of index 6 or less.
