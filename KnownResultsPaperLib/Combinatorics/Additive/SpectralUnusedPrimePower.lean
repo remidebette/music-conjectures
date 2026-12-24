@@ -859,6 +859,61 @@ theorem injOn_modB_of_not_dvd_pow {X Y : Finset (ZMod (p ^ e * b))}
   exact hk (dvd_card_of_modB_eq_zero_pow (sub_ne_zero.2 hne) (by rw [map_sub, hyy, sub_self])
     (h y hy y' hy' hne))
 
+/-- The orthogonality of the rows of `X` over `Y` in `ℤ/p^e b`, in coordinates, for every twist
+`u` prime to `p`: the columns carry the inverses of `b` and `p ^ e` (`invB`, `invP`). -/
+theorem rowOrth_coords (hpb : p.Coprime b) {X Y : Finset (ZMod (p ^ e * b))}
+    (ho : ∀ s ∈ X, ∀ s' ∈ X, s ≠ s' → ∑ t ∈ Y, stdAddChar (t * (s - s')) = 0) :
+    RowOrth X Y (modB (p ^ e) b) (fun t => modB (p ^ e) b t * (invP (p ^ e) b : ZMod b)) e
+      (modP (p ^ e) b) (fun t => modP (p ^ e) b t * (invB p e b : ZMod (p ^ e))) := by
+  have hpb' : (p ^ e).Coprime b := hpb.pow_left e
+  intro u hu a ha a' ha' haa
+  obtain ⟨U, hUp, hUb⟩ : ∃ U, U ≡ u [MOD p ^ e] ∧ U ≡ 1 [MOD b] :=
+    ⟨_, (Nat.chineseRemainder hpb' u 1).2⟩
+  have hcop : U.Coprime (p ^ e * b) := by
+    refine Nat.Coprime.mul_right ?_ ?_
+    · rw [Nat.Coprime, hUp.gcd_eq]
+      exact Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hu).symm
+    · rw [Nat.Coprime, hUb.gcd_eq, Nat.gcd_one_left]
+  have hU1 : modP (p ^ e) b (U : ZMod (p ^ e * b)) = (u : ZMod (p ^ e)) := by
+    rw [map_natCast]
+    exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUp
+  have hU2 : modB (p ^ e) b (U : ZMod (p ^ e * b)) = 1 := by
+    rw [map_natCast, ← Nat.cast_one]
+    exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUb
+  have h0 := sum_stdAddChar_mul_natCast_mul hcop (ho a ha a' ha' haa)
+  rw [← h0]
+  refine Finset.sum_congr rfl fun β _ => ?_
+  rw [stdAddChar_eq_mul hpb, cc]
+  simp only [map_mul, map_sub, hU1, hU2]
+  congr 1 <;> congr 1 <;> ring
+
+/-- The same with the inverses on the rows. -/
+theorem rowOrth_coords' (hpb : p.Coprime b) {X Y : Finset (ZMod (p ^ e * b))}
+    (ho : ∀ s ∈ X, ∀ s' ∈ X, s ≠ s' → ∑ t ∈ Y, stdAddChar (t * (s - s')) = 0) :
+    RowOrth X Y (fun t => modB (p ^ e) b t * (invP (p ^ e) b : ZMod b)) (modB (p ^ e) b) e
+      (fun t => modP (p ^ e) b t * (invB p e b : ZMod (p ^ e))) (modP (p ^ e) b) := by
+  have hpb' : (p ^ e).Coprime b := hpb.pow_left e
+  intro u hu a ha a' ha' haa
+  obtain ⟨U, hUp, hUb⟩ : ∃ U, U ≡ u [MOD p ^ e] ∧ U ≡ 1 [MOD b] :=
+    ⟨_, (Nat.chineseRemainder hpb' u 1).2⟩
+  have hcop : U.Coprime (p ^ e * b) := by
+    refine Nat.Coprime.mul_right ?_ ?_
+    · rw [Nat.Coprime, hUp.gcd_eq]
+      exact Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hu).symm
+    · rw [Nat.Coprime, hUb.gcd_eq, Nat.gcd_one_left]
+  have hU1 : modP (p ^ e) b (U : ZMod (p ^ e * b)) = (u : ZMod (p ^ e)) := by
+    rw [map_natCast]
+    exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUp
+  have hU2 : modB (p ^ e) b (U : ZMod (p ^ e * b)) = 1 := by
+    rw [map_natCast, ← Nat.cast_one]
+    exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUb
+  have h0 := sum_stdAddChar_mul_natCast_mul hcop (ho a ha a' ha' haa)
+  rw [← h0]
+  refine Finset.sum_congr rfl fun β _ => ?_
+  rw [stdAddChar_eq_mul hpb, cc]
+  simp only [map_mul, map_sub, hU1, hU2]
+  congr 1 <;> congr 1 <;> ring
+
 /-- **The image modulo `b` of a spectral set of `ℤ/p^e b` is spectral**, if `p` is odd and does
 not divide its size. -/
 theorem isSpectral_image_modB_pow (hp2 : p ≠ 2) (hpb : p.Coprime b)
@@ -874,29 +929,8 @@ theorem isSpectral_image_modB_pow (hp2 : p ≠ 2) (hpb : p.Coprime b)
   -- the coordinates
   set v := (invB p e b : ZMod (p ^ e))
   set v' := (invP (p ^ e) b : ZMod b)
-  have hrow : RowOrth A B (modB (p ^ e) b) (fun β => modB (p ^ e) b β * v') e
-      (modP (p ^ e) b) (fun β => modP (p ^ e) b β * v) := by
-    intro u hu a ha a' ha' haa
-    obtain ⟨U, hUp, hUb⟩ : ∃ U, U ≡ u [MOD p ^ e] ∧ U ≡ 1 [MOD b] :=
-      ⟨_, (Nat.chineseRemainder hpb' u 1).2⟩
-    have hcop : U.Coprime (p ^ e * b) := by
-      refine Nat.Coprime.mul_right ?_ ?_
-      · rw [Nat.Coprime, hUp.gcd_eq]
-        exact Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hu).symm
-      · rw [Nat.Coprime, hUb.gcd_eq, Nat.gcd_one_left]
-    have hU1 : modP (p ^ e) b (U : ZMod (p ^ e * b)) = (u : ZMod (p ^ e)) := by
-      rw [map_natCast]
-      exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUp
-    have hU2 : modB (p ^ e) b (U : ZMod (p ^ e * b)) = 1 := by
-      rw [map_natCast, ← Nat.cast_one]
-      exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUb
-    have h0 := sum_stdAddChar_mul_natCast_mul hcop
-      (h.symm.sum_stdAddChar_sub_eq_zero ha ha' haa)
-    rw [← h0]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    rw [stdAddChar_eq_mul hpb, cc]
-    simp only [map_mul, map_sub, hU1, hU2]
-    congr 1 <;> congr 1 <;> ring
+  have hrow := rowOrth_coords hpb (X := A) (Y := B) fun s hs s' hs' hne =>
+    h.symm.sum_stdAddChar_sub_eq_zero hs hs' hne
   have hsum := sum_cc_eq_zero hp2 hk h.card_eq e _ _ hrow
   set w : ZMod b := v'
   have hw : IsUnit w := by

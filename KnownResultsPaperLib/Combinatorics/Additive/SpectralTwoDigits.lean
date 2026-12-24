@@ -923,7 +923,7 @@ theorem exists_isSpectralPair_of_pureOne_right (hrow : RowOrth A B x y (1 + 1) z
     (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ} (hA : A.card = p * c) (hB : B.card = p * c)
     (hc : ¬ p ∣ c) (hb : b < p * c) (hp2 : p ≠ 2) (hpB : PureOne B w) {a a' : ι} (ha : a ∈ A)
     (ha' : a' ∈ A) (haa : a ≠ a') (hz : z a = z a' ∨ (z a).val % p ≠ (z a').val % p) :
-    ∃ X : Finset (ZMod b), x a ∈ X ∧ x a' ∈ X ∧ x a ≠ x a' ∧
+    ∃ X : Finset (ZMod b), X.card = c ∧ x a ∈ X ∧ x a' ∈ X ∧ x a ≠ x a' ∧
       ZMod.IsSpectralPair X ((B.filter fun β => (w β).val % p = 0).image y) := by
   classical
   set ρ : ℕ → ZMod (p ^ (1 + 1)) := fun α =>
@@ -945,8 +945,8 @@ theorem exists_isSpectralPair_of_pureOne_right (hrow : RowOrth A B x y (1 + 1) z
     · rw [ite_eq_right (Ne.symm h), ite_true]
   obtain ⟨hcA, hcB, hrow'⟩ := erasure hrow hcol hA hB hc hb hp2 hpB hρ hp.out.pos
   obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcA hcB hc hrow'
-  exact ⟨_, Finset.mem_image_of_mem _ haK, Finset.mem_image_of_mem _ ha'K,
-    fun h => haa (hinj haK ha'K h), hsp⟩
+  exact ⟨_, by rw [Finset.card_image_of_injOn hinj, hcA], Finset.mem_image_of_mem _ haK,
+    Finset.mem_image_of_mem _ ha'K, fun h => haa (hinj haK ha'K h), hsp⟩
 
 /-- **Proposition 7, level 1 in the rows.** Two rows whose values of `z` agree modulo `p` lie in
 one set of `x` values that is spectral, with a fixed spectrum. -/
@@ -954,7 +954,7 @@ theorem exists_isSpectralPair_of_pureOne_left (hrow : RowOrth A B x y (1 + 1) z 
     (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ} (hA : A.card = p * c) (hB : B.card = p * c)
     (hc : ¬ p ∣ c) (hb : b < p * c) (hp2 : p ≠ 2) (hpA : PureOne A z) {a a' : ι} (ha : a ∈ A)
     (ha' : a' ∈ A) (haa : a ≠ a') (hz : (z a).val % p = (z a').val % p) :
-    ∃ X : Finset (ZMod b), x a ∈ X ∧ x a' ∈ X ∧ x a ≠ x a' ∧
+    ∃ X : Finset (ZMod b), X.card = c ∧ x a ∈ X ∧ x a' ∈ X ∧ x a ≠ x a' ∧
       ZMod.IsSpectralPair X ((keptRows B w (fun α => ((α : ℕ) : ZMod (p ^ (1 + 1))))).image y) := by
   classical
   have hρ : ∀ α < p, (((α : ℕ) : ZMod (p ^ (1 + 1)))).val % p = α := fun α hα => by
@@ -968,8 +968,8 @@ theorem exists_isSpectralPair_of_pureOne_left (hrow : RowOrth A B x y (1 + 1) z 
     Finset.mem_filter.2 ⟨ha, rfl⟩
   have ha'K : a' ∈ A.filter fun a'' => (z a'').val % p = (z a).val % p :=
     Finset.mem_filter.2 ⟨ha', hz.symm⟩
-  exact ⟨_, Finset.mem_image_of_mem _ haK, Finset.mem_image_of_mem _ ha'K,
-    fun h => haa (hinj haK ha'K h), hsp⟩
+  exact ⟨_, by rw [Finset.card_image_of_injOn hinj, hcA], Finset.mem_image_of_mem _ haK,
+    Finset.mem_image_of_mem _ ha'K, fun h => haa (hinj haK ha'K h), hsp⟩
 
 end Collision
 
