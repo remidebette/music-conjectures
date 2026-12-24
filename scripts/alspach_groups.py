@@ -134,11 +134,19 @@ def whole_same_class(c: Choice) -> bool:
                for e in (1, -1))
 
 
-def whole_square(c: Choice) -> bool:
+def whole_zigzag(c: Choice) -> bool:
+    """One of the two others, v, has order 2 modulo s; e is the index of the subgroup of s and v."""
     g, m = c.g, c.mult[c.s]
-    return (c.order >= 3 and g.times(2, c.r) in m and g.times(2, c.t) in m
-            and not {c.r, c.t, g.add(c.r, c.t)} & m
-            and any(prime_shift(c, a, b) for a, b in ((2, 2), (2, -2), (2, 0), (0, 2))))
+    if c.order < 3:
+        return False
+    for v, along in ((c.t, True), (c.r, False)):
+        if v in m or g.times(2, v) not in m:
+            continue
+        e = c.index // 2
+        ways = ((e, e - 2 * j) for j in range(e + 1))
+        if e >= 2 and any(prime_shift(c, *(way if along else way[::-1])) for way in ways):
+            return True
+    return False
 
 
 def beside_odd_index(c: Choice) -> bool:
@@ -179,7 +187,7 @@ HERE = {
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
     "LiftedSameClass, ...Even, ...All.lean: r = t or -t modulo s": same_class,
     "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
-    "LiftedWhole.lean: one whole tour, 2r and 2t multiples of s": whole_square,
+    "LiftedWhole.lean: one whole tour, 2t a multiple of s": whole_zigzag,
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,
