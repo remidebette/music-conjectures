@@ -55,17 +55,7 @@ private theorem pathOn_of_dart {v : V} (c : G.Walk v v) (hc : c.IsCycle) (hxy : 
   | nil => simp at hd'
   | @cons _ w _ h p =>
     obtain ⟨hp, hnot⟩ := (Walk.cons_isCycle_iff p h).1 hc'
-    have hw : w = y := by
-      rw [Walk.darts_cons, List.mem_cons] at hd'
-      rcases hd' with e | e
-      · exact (congrArg (fun d : G.Dart => d.snd) e).symm
-      · exfalso
-        have h1 : x ∈ p.support.dropLast := by
-          rw [← p.map_fst_darts]
-          exact List.mem_map_of_mem (f := fun d : G.Dart => d.fst) e
-        have h2 := hp.support_nodup
-        rw [← List.dropLast_append_getLast p.support_ne_nil, p.getLast_support] at h2
-        exact (List.nodup_append.1 h2).2.2 x h1 x (by simp) rfl
+    have hw : w = y := by simpa using hc'.isPath_dropLast.snd_eq_of_mem_darts hd' rfl
     subst hw
     refine ⟨p, hp, fun v => ?_, fun e => ?_⟩
     · rw [Set.mem_ofPred_eq, ← hs v, Walk.support_cons, List.mem_cons]

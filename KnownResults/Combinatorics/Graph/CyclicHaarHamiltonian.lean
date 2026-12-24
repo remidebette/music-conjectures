@@ -10,6 +10,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.RingTheory.Coprime.Lemmas
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.LinearCombination
+public import TauCeti.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Connected cyclic Haar graphs modulo a number with at most three prime factors are Hamiltonian
@@ -141,18 +142,13 @@ theorem exists_cast_ne {S : Set (ZMod n)} (hconn : (cyclicHaar S).Connected)
     have := hall _ h
     rw [ZMod.cast_sub hpn] at this
     linear_combination -this
-  have hadj : ∀ u v, (cyclicHaar S).Adj u v → f u = f v := by
+  have hadj : ∀ ⦃u v⦄, (cyclicHaar S).Adj u v → f u = f v := by
     rintro (a | a) (b | b) h
     · exact h.elim
     · exact key a b h
     · exact (key b a h).symm
     · exact h.elim
-  have hwalk : ∀ u v, (cyclicHaar S).Walk u v → f u = f v := fun u v w => by
-    induction w with
-    | nil => rfl
-    | cons h _ ih => exact (hadj _ _ h).trans ih
-  obtain ⟨w⟩ := hconn.preconnected (.inl 0) (.inl 1)
-  have := hwalk _ _ w
+  have := (hconn.preconnected (.inl 0) (.inl 1)).apply_eq_apply hadj
   simp [f, ZMod.cast_one hpn] at this
 
 /-- Two residues with no common prime factor with `n` have a combination equal to `1`. -/

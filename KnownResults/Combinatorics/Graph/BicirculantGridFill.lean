@@ -192,8 +192,8 @@ end Grown
 namespace SpokeRing
 
 /-- The multiples of `a` in `K`. -/
-private theorem nsmul_mem_iff (k : ℕ) : k • a ∈ K ↔ addOrderOf (a : ZMod n ⧸ K) ∣ k := by
-  rw [addOrderOf_dvd_iff_nsmul_eq_zero, ← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff]
+private theorem nsmul_mem_iff (k : ℕ) : k • a ∈ K ↔ addOrderOf (a : ZMod n ⧸ K) ∣ k :=
+  (QuotientAddGroup.addOrderOf_mk_dvd_iff_nsmul_mem K a k).symm
 
 private theorem sub_mem_iff {i j : ℕ} (hij : i ≤ j) : j • a - i • a ∈ K ↔ addOrderOf (a : ZMod n ⧸ K) ∣ j - i := by
   rw [← nsmul_mem_iff, sub_nsmul _ hij, sub_eq_add_neg]
