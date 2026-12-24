@@ -620,3 +620,29 @@ configuration is: `H_k` misses `Z_{p_{k−1}}`, so the chord is a generalised wr
 - **Gap 2.** With the rule for representatives, `θ` had multiplier 1 at the levels the `B`-rows
   see, and its shifts were constant modulo `Per(X)` on every `B`-pair: 78,750 pairs on 2310.
 
+## R1 and Gap 1 for `k = 4`
+
+The attack is written out in `bci-2m-r1-gap1.md`, on paper and not refereed.
+
+**R1 is proved for `k = 4`, and it closes Gap R there.**
+- The `y_4`-multiplier is constant on cosets of a group `L`. `L` is the whole group unless the
+  slice sees `y_4` at one fixed `y_3`-difference, and that "locally nested" case is covered by
+  `bci-2m-nga.md`.
+- The shifts are constant, by `Hom = 0` and a power that is a pure translation.
+- So Lemmas 4.2*, 4.4* and 6.2* hold at level 2 in every configuration for `k = 4`.
+
+**Gap 1 is narrowed to one statement, `(S_Δ)`.**
+- **Ratio form.** The class dies with any `Ψ` that fixes the classes and has `y`-multipliers
+  `u` off `M` and `m·u` on `M`.
+- **Odd `ord(m)` is closed:** take `Ψ = Δ^j` on the whole web, with `2j ≡ 1`.
+- **No harmless failures are possible here.** A failure of the ratio form would be a BCI
+  counterexample candidate.
+- **The multipliers are removed by `Δ_N`** (`N = p_2 ⋯ p_{k−1}`) at every level seen by `Y`.
+- **`(S_Δ)`:** for each level `l` seen by `Y`, the level-`l` part of `Δ` on `M` lies in the
+  group of maps that change only `y_l` and keep every row of the non-constant half.
+  - Given `(S_Δ)`, `Δ` on `M` with every level seen by `Y` dropped kills the class. That matches
+    the tests.
+  - Proved for `l = 2`, and for `l = 4` in the global configuration.
+  - Open when `H_l` misses `Z_{p_2}` and the non-constant rows see `l` at several intermediate
+    tuples.
+
