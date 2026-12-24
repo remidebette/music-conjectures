@@ -199,9 +199,10 @@ theorem of_whole [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3 
   rw [← hG, sup_assoc, sup_adj, ← h3]
   simp [Fin.exists_fin_two]
 
-/-- **Two bundles**, whatever their numbers of tours. -/
-theorem isHamiltonDecomposableInto_of_tours [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')
-    (hd : d % 2 = 1) (h7 : 7 ≤ d) (hm : m % 2 = 1) (hm3 : 3 ≤ m)
+/-- **Two bundles**, each with an odd number of tours. -/
+theorem isHamiltonDecomposableInto_of_odd_tours [Finite A] (T : Tour s m d p c)
+    (T' : Tour s m d q c') (hd : d % 2 = 1) (h7 : 7 ≤ d) (hm3 : 3 ≤ m) (o₁ : Int.gcd c m % 2 = 1)
+    (o₂ : Int.gcd c' m % 2 = 1)
     (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
@@ -209,7 +210,18 @@ theorem isHamiltonDecomposableInto_of_tours [Finite A] (T : Tour s m d p c) (T' 
   · exact of_whole T T' (by omega) hm3 g₁ D hG
   by_cases g₂ : Int.gcd c' m = 1
   · exact of_whole T' T (by omega) hm3 g₂ D.symm (by rw [sup_comm (graph s q)]; exact hG)
-  exact isHamiltonDecomposableInto_of_bundles T T' hd h7 hm g₁ g₂ D hG
+  exact isHamiltonDecomposableInto_of_bundles T T' hd h7 (by omega) o₁ o₂ g₁ g₂ D hG
+
+/-- **Two bundles**, `s` of odd order. -/
+theorem isHamiltonDecomposableInto_of_tours [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')
+    (hd : d % 2 = 1) (h7 : 7 ≤ d) (hm : m % 2 = 1) (hm3 : 3 ≤ m)
+    (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  have odd : ∀ c : ℤ, Int.gcd c m % 2 = 1 := fun c => by
+    have h2 : Int.gcd c m ∣ m := by exact_mod_cast Int.gcd_dvd_right c (m : ℤ)
+    exact Nat.odd_iff.1 ((Nat.odd_iff.2 hm).of_dvd_nat h2)
+  exact isHamiltonDecomposableInto_of_odd_tours T T' hd h7 hm3 (odd c) (odd c') D hG
 
 /-! ### Tours from the quotient -/
 

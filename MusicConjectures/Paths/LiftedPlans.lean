@@ -166,26 +166,22 @@ theorem gcd_sign {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : Int.gcd (ε * c) m = In
 
 /-- Two bundles, three places in a row of the second well placed for the first. -/
 theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d % 2 = 1) (h7 : 7 ≤ d)
-    (hm : m % 2 = 1) (g₁ : Int.gcd c m ≠ 1) (g₂ : Int.gcd c' m ≠ 1)
-    (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+    (m0 : 0 < m) (o₁ : Int.gcd c m % 2 = 1) (o₂ : Int.gcd c' m % 2 = 1) (g₁ : Int.gcd c m ≠ 1)
+    (g₂ : Int.gcd c' m ≠ 1) (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {τ η : ℤ → ℤ}
     (hτ : ∀ i, q i = pt s p (τ i) (η i)) (P : Path d τ) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
   obtain ⟨i, ε, ε', X, Y, hε, hε', ⟨n, hn⟩, ⟨n', hn'⟩, hXY⟩ := P
-  have odd : ∀ {c : ℤ}, Int.gcd c m ≠ 1 → ∃ k, 1 ≤ k ∧ 2 * k < m ∧ Int.gcd c m = 2 * k + 1 ∧
+  have odd : ∀ {c : ℤ}, Int.gcd c m % 2 = 1 → Int.gcd c m ≠ 1 → ∃ k, 1 ≤ k ∧ 2 * k < m ∧ Int.gcd c m
+      = 2 * k + 1 ∧
       (2 * k + 1) ∣ m := by
-    intro c h1
+    intro c h4 h1
     have h2 : Int.gcd c m ∣ m := by exact_mod_cast Int.gcd_dvd_right c (m : ℤ)
-    have h3 := Nat.le_of_dvd (by omega) h2
-    have h4 : Int.gcd c m % 2 = 1 := by
-      obtain ⟨r, hr⟩ := h2
-      rcases Nat.mod_two_eq_zero_or_one (Int.gcd c m) with h | h
-      · rw [hr, Nat.mul_mod, h] at hm; simp at hm
-      · exact h
-    refine ⟨Int.gcd c m / 2, by omega, by omega, by omega, ?_⟩
-    rwa [show 2 * (Int.gcd c m / 2) + 1 = Int.gcd c m by omega]
-  obtain ⟨k, k1, k2, k3, k4⟩ := odd g₁
-  obtain ⟨j, j1, j2, j3, -⟩ := odd g₂
+    have h3 := Nat.le_of_dvd m0 h2
+    have h5 : 2 * (Int.gcd c m / 2) + 1 = Int.gcd c m := by omega
+    exact ⟨Int.gcd c m / 2, by omega, by omega, by omega, by rwa [h5]⟩
+  obtain ⟨k, k1, k2, k3, k4⟩ := odd o₁ g₁
+  obtain ⟨j, j1, j2, j3, j4⟩ := odd o₂ g₂
   -- the first tour, read so that the place `i` of the second is in the column 2
   obtain ⟨T₁, G₁⟩ := T.read hε (τ i - 2 * ε) 0
   set p' := fun n => p (ε * n + (τ i - 2 * ε)) + (0 : ℤ) • s with hp'
@@ -207,7 +203,9 @@ theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d %
   obtain ⟨y₀, rfl⟩ : ∃ x : ℕ, Y = x := ⟨Y.toNat, by omega⟩
   obtain ⟨w, hw⟩ := at' (i + ε') (x + 2) n (by push_cast; linarith)
   obtain ⟨b, hb⟩ := at' (i + 2 * ε') (y₀ + 2) n' (by push_cast; linarith)
-  obtain ⟨z, h, e, e', hh, he, he', H⟩ := exists_heights hm k1 k4 j1 j2 a b
+  obtain ⟨z, h, e, e', hh, he, he', H⟩ := (Nat.mod_two_eq_zero_or_one m).elim
+    (fun hm => exists_heights_even hm m0 k1 k4 j4 a b)
+    fun hm => exists_heights hm k1 k4 j1 j2 a b
   have g₁' : Int.gcd (ε * c) m = 2 * k + 1 := by rw [gcd_sign hε, k3]
   have hc : ((2 * k + 1 : ℕ) : ℤ) ∣ ε * c := by rw [← g₁']; exact Int.gcd_dvd_left _ _
   have go : ∀ {q' : ℤ → A} {c'' : ℤ}, Tour s m d q' c'' → graph s q' = graph s q →
@@ -254,7 +252,8 @@ theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d %
 
 /-- **Two bundles joined.** -/
 theorem isHamiltonDecomposableInto_of_bundles [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')
-    (hd : d % 2 = 1) (h7 : 7 ≤ d) (hm : m % 2 = 1) (g₁ : Int.gcd c m ≠ 1) (g₂ : Int.gcd c' m ≠ 1)
+    (hd : d % 2 = 1) (h7 : 7 ≤ d) (m0 : 0 < m) (o₁ : Int.gcd c m % 2 = 1)
+    (o₂ : Int.gcd c' m % 2 = 1) (g₁ : Int.gcd c m ≠ 1) (g₂ : Int.gcd c' m ≠ 1)
     (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
@@ -270,8 +269,9 @@ theorem isHamiltonDecomposableInto_of_bundles [Finite A] (T : Tour s m d p c) (T
       (d : ℤ) ∣ i - i' := by
     intro p c T i i' y h
     exact T.inj (y := 0) (y' := y) (by rw [← h]; simp [pt])
-  have hp := of_path T T' hd h7 hm g₁ g₂ D hG hτ
-  have hq := of_path T' T hd h7 hm g₂ g₁ D.symm (G := G) (by rw [sup_comm (graph s q)]; exact hG) hκ
+  have hp := of_path T T' hd h7 m0 o₁ o₂ g₁ g₂ D hG hτ
+  have hq := of_path T' T hd h7 m0 o₂ o₁ g₂ g₁ D.symm (G := G) (by rw [sup_comm (graph s q)]; exact
+      hG) hκ
   refine (exists_path hd h7 (τ := τ) (κ := κ) (fun i => ?_) (fun i h => ?_) fun i j => ?_).elim hp
       hq
   · refine T.inj (y := η (i + d) - c') (y' := η i) ?_

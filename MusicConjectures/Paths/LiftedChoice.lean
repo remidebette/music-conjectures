@@ -252,4 +252,31 @@ theorem exists_heights {m k j : ℕ} (hm : m % 2 = 1) (hk : 1 ≤ k) (hkm : (2 *
       obtain ⟨z, h, e, e', r1, r2, r3, r4⟩ := use0 u₀ v h5 h6 h7 h8
       exact ⟨z, h, e, e', r1, r2, r3, Or.inl r4⟩
 
+/-- Free heights, `m` even: the second bundle has even heights where the first has odd ones. -/
+theorem exists_heights_even {m k j : ℕ} (hm : m % 2 = 0) (m0 : 0 < m) (hk : 1 ≤ k)
+    (hkm : (2 * k + 1) ∣ m) (hjm : (2 * j + 1) ∣ m) (a b : ℤ) :
+    ∃ (z h : ℤ) (e e' : ℕ), ((2 * k + 1 : ℕ) : ℤ) ∣ h ∧ e < k ∧ e' < k ∧
+      (((∀ y, Od m k y → ¬ Ev m j (y - (a + z))) ∧ ∀ y, Od m j (y - (b + z)) →
+          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e')) ∨
+        ((∀ y, Od m k y → ¬ Od m j (y - (a + z))) ∧ ∀ y, Ev m j (y - (b + z)) →
+          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e'))) := by
+  have twice : ∀ {l : ℕ}, (2 * l + 1) ∣ m → 2 * (2 * l + 1) ≤ m := by
+    rintro l ⟨w, hw⟩
+    have h1 : w ≠ 0 := by rintro rfl; omega
+    have h2 : w ≠ 1 := by rintro rfl; omega
+    rw [hw, mul_comm]
+    exact Nat.mul_le_mul_left _ (by omega)
+  have k1 := twice hkm
+  have j1 := twice hjm
+  have h2m : (2 : ℤ) ∣ m := by exact_mod_cast Nat.dvd_of_mod_eq_zero hm
+  refine ⟨(b - a) % 2 - b, -((2 * k + 1 : ℕ) : ℤ), 0, 0, (Int.dvd_neg).2 (dvd_refl _), hk, hk,
+    Or.inl ⟨?_, ?_⟩⟩
+  · rintro y ⟨i, -, h4⟩ ⟨i', -, h5⟩
+    have h6 := h2m.trans h4
+    have h7 := h2m.trans h5
+    omega
+  · rintro y ⟨i, hi, h4⟩
+    constructor <;> intro h5 <;> have h6 := Int.dvd_sub h5 h4 <;>
+      have := small h6 (by push_cast; omega) (by push_cast; omega) <;> push_cast at this <;> omega
+
 end LiftedTours

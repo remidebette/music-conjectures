@@ -101,6 +101,9 @@ public import MusicConjectures.Paths.OddNoteClock
 public import MusicConjectures.Paths.ZigzagRows
 public import MusicConjectures.Paths.LiftedZigzag
 public import MusicConjectures.Paths.LiftedEven
+public import MusicConjectures.Paths.BlockRows
+public import MusicConjectures.Paths.LiftedBlock
+public import MusicConjectures.Paths.LiftedParity
 public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
 public import MusicConjectures.Paths.WindowFamilies1
