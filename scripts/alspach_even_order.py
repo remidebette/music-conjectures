@@ -17,6 +17,11 @@ have even index 8 or more, those of r have odd index, and r, -r, t, -t are diffe
    `MusicConjectures/Paths/LiftedStraight.lean` (one straight zigzag) for some order and signs of r, t.
    Walks its two tours and checks that they meet each class once and share out the edges.
 
+4. Those that satisfy the conditions of `MusicConjectures/Paths/LiftedOddRing.lean` (s of order 6 or
+   more, the graph of the classes modulo s not bipartite), and those that neither covers. Draws the
+   exchanges of that file on small grids and checks that the first bundle and the step s are each
+   left as one tour.
+
 Computation, not proof. Usage:
     python scripts/alspach_even_order.py 72
 """
@@ -98,6 +103,67 @@ def possible(g: Product, s: Place, r: Place, t: Place) -> bool:
     return not any(value(h, s) and value(h, r) == value(h, t) for h in homs)
 
 
+def bipartite(g: Product, s: Place, r: Place, t: Place) -> bool:
+    """Some homomorphism to Z_2 sends s to 0 and r, t to 1."""
+    homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
+    value = lambda h, p: (h[0] * p[0] + h[1] * p[1]) % 2
+    return any(not value(h, s) and value(h, r) and value(h, t) for h in homs)
+
+
+def heights(a: int, g: int) -> int:
+    """`heights` of `MusicConjectures/Paths/OddRingRows.lean`."""
+    return (0, 2, 1, 3)[g - a] if a <= g < a + 4 else 1 - g % 2
+
+
+def parts(nodes: list[Place], edges: list[tuple[Place, Place]]) -> int:
+    root = {x: x for x in nodes}
+
+    def find(x: Place) -> Place:
+        while root[x] != x:
+            root[x] = root[root[x]]
+            x = root[x]
+        return x
+
+    for x, y in edges:
+        root[find(x)] = find(y)
+    return sum(find(x) == x for x in nodes)
+
+
+def ring_grids() -> int:
+    """The exchanges of `LiftedOddRing.lean` on grids of d columns and m heights: the first bundle
+    comes back c higher; the last edge of the second goes from the column 0 to the column x, b
+    higher."""
+    done = 0
+    for m, d in ((6, 6), (6, 8), (8, 10)):
+        nodes = [(g, y) for g in range(d) for y in range(m)]
+        for x in range(2, d - 1, 2):
+            for b in range(m):
+                a = x - 1 if b % 2 == 0 else x - 3
+                if a < 1 or a + 5 > d:  # then the first tour is read in the other direction
+                    a = d - x - 1 if b % 2 == 0 else d - x - 3
+                    assert a >= 1 and a + 5 <= d
+                    continue
+                singles = [(g, heights(a, g)) for g in range(1, d - 1)]
+                first = [(0, y) for y in range(1, m, 2)] + [(d - 1, y) for y in range(0, m, 2)]
+                first += singles + [(g + 1, y) for g, y in singles]
+                second = [(0, y) for y in range(0, m, 2)]
+                second += [(x, y) for y in range(m) if (y - b) % 2]
+                assert len(set(first + second)) == len(first) + len(second)
+                given = {(g, z) for g, y in singles for z in (y, y + 1)}
+                up = lambda v: (v, (v[0], (v[1] + 1) % m))
+                across = lambda v: (v, (v[0] + 1, v[1]))
+                bundle = [across(v) for v in nodes if v[0] < d - 1 and v not in given]
+                assert parts(nodes, bundle + [up(v) for v in first]) == 1
+                for c in range(0, m, 2):
+                    rest = [up(v) for v in nodes if v not in first and v not in second]
+                    rest += [across(v) for v in given]
+                    rest += [((d - 1, y), (0, (y + c) % m)) for y in range(m)]
+                    rest += [((0, y), (x, (y + b) % m)) for y in range(m)]
+                    assert parts(nodes, rest) == 1
+                    done += 1
+    return done
+
+
 def straight(g: Product, s: Place, r: Place, t: Place) -> bool:
     """The conditions of `isHamiltonDecomposableInto_of_straight`; checks the two tours if they hold."""
     mult = g.multiples(s)
@@ -138,6 +204,7 @@ def straight(g: Product, s: Place, r: Place, t: Place) -> bool:
 
 def main() -> None:
     top = int(sys.argv[1]) if len(sys.argv) > 1 else 48
+    print(f"{ring_grids()} grids with the exchanges of LiftedOddRing.lean checked")
     count: Counter[str] = Counter()
     rng = random.Random(1)
     for m in range(2, top + 1):
@@ -171,10 +238,17 @@ def main() -> None:
                     count["no step of odd index, not settled by the theorems listed"] += 1
                     free = any(possible(g, *x) for x in even)
                     count["no step of odd index, an odd shift not excluded"] += free
-                    if any(straight(g, s, u, v) for s, r, t in even
-                           for w in (t, g.times(-1, t)) for u, v in ((r, w), (w, r))):
-                        assert free
-                        count["no step of odd index, by one straight zigzag"] += 1
+                    zigzag = any(straight(g, s, u, v) for s, r, t in even
+                                 for w in (t, g.times(-1, t)) for u, v in ((r, w), (w, r)))
+                    assert free or not zigzag
+                    ring = any(len(mult[s]) >= 6 and not bipartite(g, s, r, t) for s, r, t in even)
+                    count["no step of odd index, by one straight zigzag"] += zigzag
+                    count["no step of odd index, the classes not bipartite"] += ring
+                    count["no step of odd index, by neither"] += not (zigzag or ring)
+                    if not (zigzag or ring):
+                        four_high = any(not bipartite(g, *x) for x in even)
+                        why = "s of order 4 only" if four_high else "the classes always bipartite"
+                        count[f"no step of odd index, by neither: {why}"] += 1
                 if not case:
                     continue
                 count["in the case"] += 1

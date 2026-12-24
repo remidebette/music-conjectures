@@ -259,6 +259,24 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Count* (the same script): no step of odd index and none of the theorems named above, 10 564 choices. For
     3 766 of them an odd shift is not excluded, and the straight zigzag settles 2 014; the script walks both
     tours.
+- **A step of even order and even index, the classes not bipartite** (`LiftedOddRing.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_not_bipartite`), in any finite commutative group. `s` has even
+  order 6 or more and even index 8 or more, `r`, `-r`, `t`, `-t` are different modulo `s`, the three generate
+  the group, and no homomorphism to `ZMod 2` sends `s` to 0 and both `r` and `t` to 1: three Hamilton cycles.
+  Nothing is asked of the shifts, which can both be even. Also a case of Westlund 2014, Theorem 3.4 p. 119,
+  with our own proof, and also claimed by the unconfirmed preprint.
+  - *Why it was missing.* When both shifts are even and the graph of the classes modulo `s` is bipartite, all the
+    closed tours can be directed so that every exchange with `s` keeps the directions, and the count of tours
+    then has the wrong parity (as in "Parity, and one exchange more" below). When that graph is not bipartite, some
+    edge of the second tour joins two places of the first an even number of steps apart, and the directions
+    do not fit there.
+  - *What works.* Each tour gives away one whole gap, as for an odd number of classes (`LiftedZigzag.lean`). The
+    first also makes one exchange in every other gap but one. The columns of `s` are then joined in a ring with
+    an odd number of columns. Each is two arcs, which trade places from one column to the next, so an odd
+    ring makes one tour (`OddRingRows.lean`). The heights are 0 and 1 in turn, but 0, 2, 1, 3 at the place
+    where the second tour comes in; this is where the order 6 is used.
+  - *Count* (`scripts/alspach_even_order.py 72`): 4 848 of the 10 564 choices of the item above, 4 032 of them
+    not settled by the straight zigzag. The script also draws the exchanges on 150 small grids.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -418,11 +436,13 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Parity with `b` or `c` of even index in `H`*: our tour of a layer with the pair of edges needs
     both odd.
   - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
-  - *A step `s` of even order and even index, no step of odd index.* The two shifts then have the same parity.
-    When some homomorphism to `ZMod 2` sends `s` to 1 and `r`, `t` to the same value, both are always even,
-    and another idea is needed. Otherwise the straight zigzag of `LiftedStraight.lean` settles some choices. A
-    way to try for the others (not proved): a closed zigzag of steps `±r` and `t` in turn that goes round the
-    classes and makes an odd number of steps `s`, then switched squares to join the tours.
+  - *A step `s` of even order and even index, no step of odd index.* `LiftedStraight.lean` and
+    `LiftedOddRing.lean` leave 4 518 choices up to 72 elements (`scripts/alspach_even_order.py 72`; the theorems on
+    layers may settle some). In 2 626 the graph of the classes is bipartite for every such `s`: exchanges
+    with `s` alone then need an odd shift, which a zigzag through the classes may give in 1 304 of them, and
+    is excluded in the 1 322 others. In 1 892 the only steps `s` with classes that are not bipartite have order
+    4: the heights 0, 2, 1, 3 do not fit, and no choice of heights with the same exchanges does on 6 or 8
+    classes (searched by computer, not proved).
   - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
     neighbours never include one (it would make their number odd), but a product can have two.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is

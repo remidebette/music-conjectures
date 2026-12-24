@@ -102,8 +102,10 @@ public import MusicConjectures.Paths.LiftedPlans
 public import MusicConjectures.Paths.LiftedOdd
 public import MusicConjectures.Paths.LiftedOddStep
 public import MusicConjectures.Paths.LiftedStraight
+public import MusicConjectures.Paths.LiftedOddRing
 public import MusicConjectures.Paths.OddNoteClock
 public import MusicConjectures.Paths.ZigzagRows
+public import MusicConjectures.Paths.OddRingRows
 public import MusicConjectures.Paths.LiftedZigzag
 public import MusicConjectures.Paths.LiftedEven
 public import MusicConjectures.Paths.BlockRows
