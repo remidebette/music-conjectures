@@ -88,7 +88,10 @@ public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
 public import MusicConjectures.Paths.IndexTwo
 public import MusicConjectures.Paths.IndexTwoColumns
+public import MusicConjectures.Paths.IndexTwoEven
+public import MusicConjectures.Paths.IndexTwoGroups
 public import MusicConjectures.Paths.IndexTwoNoteClock
+public import MusicConjectures.Paths.IndexTwoPairs
 public import MusicConjectures.Paths.IndexTwoRows
 public import MusicConjectures.Paths.LiftedTours
 public import MusicConjectures.Paths.LiftedRows

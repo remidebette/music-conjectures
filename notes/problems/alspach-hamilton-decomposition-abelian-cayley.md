@@ -213,7 +213,24 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   (`IndexTwoRows.lean`). In a finite commutative group, `IndexTwo.isHamiltonDecomposableInto` asks more than
   Westlund 2012: a step `r` or `t` that is not a multiple of `s` must make an odd number of tours, and
   the group must not have 12 elements. On note clocks the first always holds, and 12 notes are in
-  `AllLayouts.lean`.
+  `AllLayouts.lean`. The item below drops both conditions.
+- **A step of index 2 in any finite commutative group** (`IndexTwoGroups.lean`,
+  `IndexTwo.isHamiltonDecomposableInto_of_index_two`). `±s`, `±a`, `±b` are six different elements, `s`
+  alone makes two tours, `a` and `b` generate the group: three Hamilton cycles, unless `a` alone and `b`
+  alone make two tours each as well. This is Westlund 2012, Main result p. 3229, but for the case left
+  out, with our own proof; the preprint of Peng and Wu above claims all of it, and is unconfirmed.
+  - *What was missing* (`IndexTwoEven.lean`, `hasCross_of_even`): `a` and `b` both make an even number of
+    tours, one of them 4 or more. Then the switches of `FourNeighbours.lean` never give the exchange.
+    Each of the two tours that share out the edges of `a` and `b` runs along its step where a
+    homomorphism to `ZMod 2` is 0 and against it where it is 1, whatever squares are switched
+    (`IndexTwoPairs.lean`, `dir_of_next`), and with those switches `s` turns every edge.
+  - *What works.* Two switched squares `s` apart, if only one of `a` and `b` leaves the multiples of `s`;
+    `s + b` or `s - b` apart, if both do. Zigzags and a staircase fill all gaps between the columns but
+    two. A switch at the height that this asks for cuts the tour across the columns in two parts, and a
+    switch in the last gap, where the parts meet, joins them again (`exists_two_switches`).
+  - *Count* (`scripts/alspach_index_two.py 72`). Of the 48 648 choices of three steps on products of two
+    note clocks up to 72 elements, 4 235 are in the case that was missing; the script builds the two
+    tours and finds the exchange for each.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -372,6 +389,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     gap cuts the tour instead of turning it.
   - *Parity with `b` or `c` of even index in `H`*: our tour of a layer with the pair of edges needs
     both odd.
+  - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
   - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
     neighbours never include one (it would make their number odd), but a product can have two.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
