@@ -69,8 +69,8 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | Orders | Source | Among 12, 16, 24, 48, 72, 96, 144 |
 |---|---|---|
 | p^k | I. Łaba, J. London Math. Soc. 65 (2002), Thm 1.5(ii), Cor. 1.6(ii) p. 3; in Lean here, `SpectralPrimePower.lean` | 16 |
-| p^n q | R. D. Malikiosis, M. N. Kolountzakis, Discrete Analysis 2017:12, Thm 1.2 p. 2; in Lean here by another proof, `SpectralPrimePowerMulPrime.lean` | 12, 24, 48, 96 |
-| p^n q² | G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, Analysis & PDE 13 (2020), Thm 2.5, 2.6 p. 5 of arXiv 1807.02844v3 | 12, 24, 48, 72, 96, 144 |
+| p^n q | R. D. Malikiosis, M. N. Kolountzakis, Discrete Analysis 2017:12, Thm 1.2 p. 2; in Lean here, `SpectralPrimePowerMulPrime.lean`, by steps of the next row | 12, 24, 48, 96 |
+| p^n q² | G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, Analysis & PDE 13 (2020), Thm 2.5, 2.6 p. 5 of arXiv 1807.02844v3; in Lean here, `SpectralPrimePowerMulPrimeSq.lean` | 12, 24, 48, 72, 96, 144 |
 | p^m q^n when p < q and (m ≤ 9 or n ≤ 6), or p^(m-2) < q⁴ | R. D. Malikiosis, Forum Math. Sigma 10 (2022) e23, Thm 1.4 p. 3 | all but 16 |
 | p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 | all |
 | square-free | preprint: Tan, Zhang, arXiv:2610.02218v1, Thm 1.1 p. 3 | none |
@@ -79,15 +79,69 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 - **In Lean, elsewhere** (not built here): `kbtit25/fuglede-zp2q2r-lean` (orders p²q²r, so 180 and
   252), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and
   formal-papers-2026 `arxiv/2610.02218` (square-free), `asim-v/fuglede-z180-formal` (180). None was
-  found that states 72 or 144 for every size.
-- **The first order outside these families** is 360 = 2³·3²·5 (`fuglede_small.js --orders 1000`: 360,
-  504, 540, 600, …). 180 and 252, of the form p²q²r, rest on Lean proofs that are not refereed.
+  found that states 72 or 144 for every size; both are proved here.
+- **The first order outside these families** is 360 = 2³·3²·5, then 504, 540, 600, 720, …
+  (`fuglede_small.js --orders 1000`). It depends on what is counted: with articles and preprints on
+  paper only, the first is 180 = 2²·3²·5, then 252, 360, 396, …; 180 and 252, of the form p²q²r, rest on
+  Lean proofs that are not refereed. 360 has the form p³q²r; Uyar's Thm C (two repeated primes) would
+  need 3 > 2³ there, and T. Fallon, G. Kiss, A. Mayeli, G. Somlai, arXiv:2308.16277v4, only treat
+  p²q²r with r > p²q².
 - **Tile ⇒ spectral** for every cyclic order is claimed in the preprint W. Hu et al.,
   arXiv:2609.14026v2, Thm 1.1 and Cor. 1.2.
 - **Reach of the enumeration.** Its cost doubles with each pulse: 36 took about a minute, and 48 is
   4096 times that. The zero sets alone do not settle an order: 78 of 256 on 36, 131 of 512 on 48
   and 665 of 2048 on 72 have the numbers a spectral set that does not tile would need. On 36 the
   enumeration shows that no set has them.
+
+## From the three cases to all orders p^a q^b
+
+What the Lean proofs for p^k, p^k q and p^k q² share, and where they stop. This is a plan, not a result;
+the last rows of the table above say what is published or claimed for all p^a q^b. In what follows A is
+spectral on n = p^a q^b pulses, with spectrum B, and shorter cycles are taken as settled.
+
+**Already proved for every a and b** (in `KnownResultsPaperLib/Combinatorics/Additive/`):
+
+- If B lies in one class modulo p or q, or A repeats after n/p or n/q pulses, a shorter cycle decides
+  (`exists_isTiling_of_spectrum_class`, `exists_isTiling_of_periodic`; these need no hypothesis on n).
+- Otherwise Φ_n divides the mask of A, and Φ_p and Φ_q divide that of B, so pq divides the number of
+  onsets (`cyclotomic_dvd_of_not_class`, `periodic_or_cyclotomic_dvd`).
+- If q^b divides the number of onsets, or p^a does (exchange p and q), A tiles
+  (`exists_isTiling_of_pow_dvd_card`).
+
+So what is left is a number of onsets with at least one and fewer than a factors p, and at least one and
+fewer than b factors q. For b = 1 nothing is left: that is the whole proof for p^k q.
+
+**What b = 2 adds.** Exactly one factor q is missing. Two facts, whether Φ_{p^a} and whether Φ_{p^a q}
+divide the mask of A, give four cases. Three of them end at once; in the fourth A and B are both made
+q times larger, which supplies the missing factor (`exists_isTiling_of_enlarge`).
+
+**What blocks b ≥ 3.** The first length of this kind is 216 = 2³·3³.
+
+- *More cases.* The facts to know are which of Φ_{p^a}, Φ_{p^a q}, …, Φ_{p^a q^(b-1)} divide the mask of
+  A. "All" gives a repetition after n/p, and "none" gives the same contradiction as before. The mixed
+  patterns, two for b = 2, are 2^b − 2, and each needs its own argument.
+- *More than one missing factor.* One enlargement supplies one factor q. With two or more missing it
+  would have to be repeated, and the larger pair must again satisfy what the next enlargement needs.
+- *The step that allows the enlargement.* For b = 2, points of B that agree modulo q agree modulo q²
+  because Φ_{p^a q} does not divide the mask of A. For b ≥ 3 that says nothing about differences
+  divisible by q² and not by q³, and so on.
+- *Nothing smaller to test on.* The enumeration stops at 36 pulses, far below 216.
+
+**Two published routes past this**, both preprints:
+
+- Fan, Kiss, arXiv:2612.15147v1, Thm 1.2, replace "spectral" by a weaker property, *pd-tiling*: a
+  nonnegative, positive-definite weight in place of the set of entries. It survives deleting one base-q
+  digit, so a counterexample gives a smaller one, and no size has to be adjusted. The proof counts
+  points in classes, with the four-term relation used here.
+- Song, Wang, arXiv:2611.38476v1, Thm 1, start from Malikiosis 2022, Thm 10.9, and use orthogonal
+  projections with rational weights, their denominators, and field degrees of roots of unity.
+
+**The shorter one in Lean**, from what is here, is Fan–Kiss. Its steps: pd-tiling and its averaging
+(§2); all tiles sharing one weight share a set of entries (Lemma 3.1); restriction to a subgroup and
+deletion of a digit (§4); where the weight can live (Thm 5.1, Lemma 5.3); the digit is determined
+(Thm 6.1, the longest step); assembly (§7). It rests on one outside theorem not found in PaperLib: for a
+tile, Φ_{p^i q^j} divides the mask only if Φ_{p^i} or Φ_{q^j} does (G. Kiss, I. Łaba, C. Marshall,
+G. Somlai, Adv. Math. 494 (2026), Thm 9.4, as cited there).
 
 ## State of the reduction R1 on Left to Solve
 
@@ -108,9 +162,12 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 - Proved: a nonempty rhythm on `p ^ k` pulses tiles exactly when it is spectral
   (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePower.lean`).
 - Proved: the same on `p ^ k * q` pulses, `p ≠ q` primes, so on 12, 24, 48 and 96
-  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePowerMulPrime.lean`; the proof, not
-  the one of Malikiosis and Kolountzakis, is outlined at the top of the file).
-- Next, not started: orders p^n q², for 72 and 144.
+  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePowerMulPrime.lean`; the proof,
+  not the one of Malikiosis and Kolountzakis, is outlined at the top of the file).
+- Proved: the same on `p ^ k * q ^ 2` pulses, so on 36, 72 and 144
+  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePowerMulPrimeSq.lean`, after Kiss,
+  Malikiosis, Somlai and Vizer). With the two cases before, this settles 12, 16, 24, 36, 48, 72, 96
+  and 144 in Lean.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 

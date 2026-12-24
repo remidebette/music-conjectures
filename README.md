@@ -113,7 +113,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, and `bci-note-clocks.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, through canons that fill the pulse cycle, `tiling-canons.md`, and `bci-note-clocks.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
