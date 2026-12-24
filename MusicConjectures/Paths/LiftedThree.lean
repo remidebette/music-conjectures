@@ -11,8 +11,8 @@ each gap of the ring is crossed three times. Give the three steps of each gap to
 each: every tour goes once round the ring and comes back `c i` times `g` higher. If the three
 numbers `c i` are prime to the order of `g`, the tours are three Hamilton cycles.
 
-* **`LiftedTours.isHamiltonDecomposableInto_of_three`**: `g` has index `d ≥ 3`. `π j i` is the step
-  that the tour `i` takes in the gap `j`. `g` does not need to be a step.
+* **`LiftedTours.isHamiltonDecomposableInto_of_three_tours`**: `g` has index `d ≥ 3`. `π j i` is the
+  step that the tour `i` takes in the gap `j`. `g` does not need to be a step.
 * `isHamiltonDecomposableInto_of_three_steps`: the same for steps `s`, `r`, `t`.
 
 The preprint of Q. Peng and P. Wu (December 2026, zenodo.25071137), unconfirmed, claims these cases.
@@ -29,7 +29,7 @@ universe v
 variable {A : Type v} [AddCommGroup A] {g : A}
 
 /-- **Three whole tours kept by one translation.** -/
-theorem isHamiltonDecomposableInto_of_three [Finite A] {u : Fin 3 → A} {d : ℕ}
+theorem isHamiltonDecomposableInto_of_three_tours [Finite A] {u : Fin 3 → A} {d : ℕ}
     (hd : (AddSubgroup.zmultiples g).index = d) (d3 : 3 ≤ d)
     (gen : AddSubgroup.closure {g, u 0} = ⊤) (same : ∀ i, u i - u 0 ∈ AddSubgroup.zmultiples g)
     (inj : Function.Injective u) (opp : ∀ i k, u i + u k ≠ 0) (π : ℕ → Equiv.Perm (Fin 3))
@@ -136,7 +136,7 @@ theorem isHamiltonDecomposableInto_of_three_steps [Finite A] {s r t : A} {d : �
     simp [eq_comm]
     tauto
   rw [e]
-  refine isHamiltonDecomposableInto_of_three hd d3 gen (fun i => ?_) (fun i k h => ?_)
+  refine isHamiltonDecomposableInto_of_three_tours hd d3 gen (fun i => ?_) (fun i k h => ?_)
     (fun i k => ?_) π hc co
   · fin_cases i
     exacts [by simp, hr, ht]
