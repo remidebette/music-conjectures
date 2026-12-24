@@ -387,4 +387,26 @@ theorem isHamiltonDecomposableInto_of_generator {A : Type*} [AddCommGroup A] [Fi
   · rw [Set.pair_comm]
     exact isHamiltonDecomposableInto_multiples hc l0 h k2 l1 k1
 
+/-! ### Examples: 12 and 24 notes with steps 3, 4, 7, and 36 notes with steps 1, 4, 6 -/
+
+example : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+    (circulantGraph {(7 : ZMod 12), 3, 4}) 3 :=
+  isHamiltonDecomposableInto_of_generator
+    (by exact_mod_cast zmultiples_natCast_eq_top (n := 12) (m := 7) (by decide))
+    ⟨by decide, by decide, by decide, by decide⟩ (by decide) (by decide) (by decide) (by decide)
+
+example : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+    (circulantGraph {(7 : ZMod 24), 3, 4}) 3 :=
+  isHamiltonDecomposableInto_of_generator
+    (by exact_mod_cast zmultiples_natCast_eq_top (n := 24) (m := 7) (by decide))
+    ⟨by decide, by decide, by decide, by decide⟩ (by decide) (by decide) (by decide) (by decide)
+
+/-- Here 4 and 6 together reach only every second note, so `isHamiltonDecomposableInto_three` does
+not apply. -/
+example : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+    (circulantGraph {(1 : ZMod 36), 4, 6}) 3 :=
+  isHamiltonDecomposableInto_of_generator
+    (by exact_mod_cast zmultiples_natCast_eq_top (n := 36) (m := 1) (by decide))
+    ⟨by decide, by decide, by decide, by decide⟩ (by decide) (by decide) (by decide) (by decide)
+
 end ColourSwitch

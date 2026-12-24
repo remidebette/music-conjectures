@@ -166,7 +166,14 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
 - The counts 24 and 171 888 by certificate: not done (not cheap: 14 306 tours to list and
   their triples to check).
 - **One construction for a family not covered**, such as steps 2, 3, 6 on `6m` notes. (Claimed by the
-  first preprint above, with every other case of 6 neighbours.)
+  first preprint above, with every other case of 6 neighbours.) A candidate, computed and not proved in
+  Lean (`scripts/alspach_window.py`): colour each edge by its step, then exchange colours only on edges
+  that start in the first 12 places (20 edges change). This gives three tours on 18 notes, and the same
+  20 changes were checked on `6m` notes for `m` from 3 to 300. The reason: 6 notes added outside the
+  window bring every strand back to its place mod 2, 3 or 6. So a Lean proof needs one finite check
+  and that remark. The same kind of pattern was found for 75 of the 79 cases of the table, each
+  repeating every lcm of the steps; for the other four (30: 2, 5, 10; 42: 2, 7, 14 and 3, 7, 14;
+  54: 2, 9, 18) a short search found none, which says nothing about them.
 - ~~**Dean 2006 in full**~~: **done** (`DeanSix.lean`, see "Proved in Lean here").
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 
