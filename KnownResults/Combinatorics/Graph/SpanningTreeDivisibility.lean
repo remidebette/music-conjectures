@@ -36,13 +36,17 @@ A graph is *vertex-transitive* when its symmetries carry any vertex to any other
 The triangular prism (`n = 6`, `τ = 75`) shows that some hypothesis is needed.
 
 **Sources.** The last statement is the Tree Divisibility Conjecture of L. Gillibert, *The Tree
-Divisibility Conjecture* (note written with an AI model, 2026), Conjecture 1,
-https://github.com/Gillibert/ConjecturesGillibert/blob/main/tree_divisibility_conjecture.tex;
-`n ∣ 2 τ` is its Proposition 1, proved there with Sylow subgroups. The proof below of both is that
-of yxchen-leo for Left to Solve (`gillibert-tree-divisibility`, statement by cenyejinxi),
-https://github.com/lefttosolve2/open-math-agents/pull/347547, file
-`proofs/gillibert-tree-divisibility.lean`, Apache-2.0. The original asks for a connected graph;
-a graph that is not connected has `τ = 0`, so only a vertex is asked for here.
+Divisibility Conjecture* (note written with an AI model, 2026, unrefereed, 3 pp.), Conjecture 1,
+p. 1,
+https://github.com/Gillibert/ConjecturesGillibert/blob/main/build/tree_divisibility_conjecture.pdf.
+`n ∣ 2 τ`, for every `n`, is Proposition 1 of that note, p. 1, proved there with Sylow subgroups;
+its Theorem 1, p. 2, proves the conjecture for the Cayley graphs of abelian groups. The proof below
+of the conjecture and of Proposition 1 is that of yxchen-leo for Left to Solve
+(`gillibert-tree-divisibility`), https://github.com/lefttosolve2/open-math-agents/pull/347547, file
+`proofs/gillibert-tree-divisibility.lean`; the statement is by cenyejinxi,
+https://github.com/lefttosolve2/open-math-agents/pull/346155; both Apache-2.0. The original asks
+for a connected graph; a graph that is not connected has `τ = 0`, so only a vertex is asked for
+here.
 
 **The proof.** Fix a vertex `v`. Take a spanning tree `T` and an edge `vx` of the graph that `T`
 leaves out. The path of `T` from `v` to `x` starts with an edge `vy`; exchange `vy` for `vx`. This
