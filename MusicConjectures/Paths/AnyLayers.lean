@@ -43,6 +43,7 @@ open SimpleGraph Strands Layers
 universe u
 
 variable {T : Type u} {m : ℕ} {C : Bool → SimpleGraph T} {s : T} {c : T → T} {δ : T → Bool}
+  {B : Finset T} {W : Option (T × T)}
 
 /-! ### Labels and directions -/
 
@@ -96,8 +97,8 @@ variable [AddCommGroup T]
 
 /-- The first cycle merges tours in the lowest gaps. -/
 theorem Stage.merges (hC : (C false).Connected) {k l : ℕ} (hl : l ≤ m) (j : ℕ)
-    (H : Stage C m s k l c δ) (h1 : j < count c) (h2 : k + j ≤ l) :
-    ∃ c' δ', Stage C m s (k + j) l c' δ' ∧ count c' + j = count c := by
+    (H : Stage C m B W s k l c δ) (h1 : j < count c) (h2 : k + j ≤ l) :
+    ∃ c' δ', Stage C m B W s (k + j) l c' δ' ∧ count c' + j = count c := by
   induction j with
   | zero => exact ⟨c, δ, H, rfl⟩
   | succ j ih =>
@@ -107,8 +108,8 @@ theorem Stage.merges (hC : (C false).Connected) {k l : ℕ} (hl : l ≤ m) (j : 
     exact ⟨_, _, H'.merge (by omega) hl false hpq hc, by have := count_glue hc; omega⟩
 
 omit [Fintype T] [DecidableEq T] in
-theorem Stage.dir {k l : ℕ} (H : Stage C m s k l c δ) (t : T) : δ (t + s) = δ t :=
-  let ⟨_, _, _, L, _⟩ := H; L.dir t
+theorem Stage.dir {k l : ℕ} (H : Stage C m B W s k l c δ) (t : T) : δ (t + s) = δ t :=
+  let ⟨_, _, _, L, _, _⟩ := H; L.dir t
 
 omit [AddCommGroup T] in
 theorem two_labels (h : count c = 2) {p q : T} (hpq : c p ≠ c q) (t : T) :
@@ -153,10 +154,10 @@ def Blocked (C : Bool → SimpleGraph T) (s : T) : Prop :=
   ∃ δ : T → Bool, (∀ t, δ (t + s) = δ t) ∧ ∀ r, Alternates (C r) δ
 
 /-- One exchange that merges and one that is neutral. -/
-theorem Stage.last {k l : ℕ} (H : Stage C m s k l c δ) (h2 : count c = 2) (hkl : k + 1 < l)
+theorem Stage.last {k l : ℕ} (H : Stage C m ∅ none s k l c δ) (h2 : count c = 2) (hkl : k + 1 < l)
     (hl : l ≤ m) {r r' : Bool} {p q : T} (hC : (C r).Adj p q) (hpq : c p ≠ c q)
     (hn : ¬ Alternates (C r') (turned c δ p q)) :
-    Ready C m s (bif r' then (bif r then k else k + 1) else (bif r then k else k + 1) + 1)
+    Ready C m ∅ none s (bif r' then (bif r then k else k + 1) else (bif r then k else k + 1) + 1)
       (bif r' then (bif r then l - 1 else l) - 1 else (bif r then l - 1 else l)) := by
   unfold Alternates at hn
   push Not at hn
@@ -166,8 +167,8 @@ theorem Stage.last {k l : ℕ} (H : Stage C m s k l c δ) (h2 : count c = 2) (hk
 
 /-- **An even number of tours, an odd number of gaps.** -/
 theorem ready_even_odd (hC : ∀ r, (C r).Connected) (hB : ¬ Blocked C s) {k : ℕ}
-    (H : Stage C m s k m c δ) (h2 : count c = 2) (hk : k + 1 < m) : Ready C m s (k + 1) (m - 1) :=
-    by
+    (H : Stage C m ∅ none s k m c δ) (h2 : count c = 2) (hk : k + 1 < m) :
+    Ready C m ∅ none s (k + 1) (m - 1) := by
   have h2' : ¬ ∀ t t', c t = c t' := fun h => by have := count_le_one.2 h; omega
   obtain ⟨p, q, hpq, hc⟩ := exists_cross (hC false) h2'
   obtain ⟨p', q', hpq', hc'⟩ := exists_cross (hC true) h2'
@@ -198,8 +199,8 @@ theorem ready_even_odd (hC : ∀ r, (C r).Connected) (hB : ¬ Blocked C s) {k : 
 /-- **An even number of tours, an even number of gaps**: both exchanges with the same cycle, unless
 the two cycles ask for directions that differ on one of the two tours. -/
 theorem ready_even_even (hC : ∀ r, (C r).Connected) (hB : ¬ Blocked C s) {k : ℕ}
-    (H : Stage C m s k m c δ) (h2 : count c = 2) (hk : k + 1 < m) :
-    Ready C m s (k + 2) m ∨ Ready C m s k (m - 2) ∨ ((∃ u v, δ u ≠ δ v) ∧
+    (H : Stage C m ∅ none s k m c δ) (h2 : count c = 2) (hk : k + 1 < m) :
+    Ready C m ∅ none s (k + 2) m ∨ Ready C m ∅ none s k (m - 2) ∨ ((∃ u v, δ u ≠ δ v) ∧
       ∃ α β, Alternates (C false) α ∧ Alternates (C true) β ∧
         ∀ u v, (α u ^^ β u) = (α v ^^ β v) ↔ c u = c v) := by
   have h2' : ¬ ∀ t t', c t = c t' := fun h => by have := count_le_one.2 h; omega
@@ -248,8 +249,8 @@ theorem ready_even_even (hC : ∀ r, (C r).Connected) (hB : ¬ Blocked C s) {k :
 theorem exists_ready (hC : ∀ r, (C r).Connected) (h1 : ∀ t, c (t + s) = c t)
     (h2 : ∀ t t', c t = c t' → ∃ k : ℕ, t' = t + k • s) (hm : 2 ≤ m) (hn : 2 ≤ count c)
     (h : (count c % 2 = 1 ∧ count c ≤ m + 1) ∨ (count c ≤ m ∧ ¬ Blocked C s)) :
-    ∃ k l, Ready C m s k l ∧ k ≤ m ∧ l ≤ m ∧ (m - k) % 2 = 0 ∧ l % 2 = 0 := by
-  have H : Stage C m s 0 m c fun _ => false := Stage.start h1 h2
+    ∃ k l, Ready C m ∅ none s k l ∧ k ≤ m ∧ l ≤ m ∧ (m - k) % 2 = 0 ∧ l % 2 = 0 := by
+  have H : Stage C m ∅ none s 0 m c fun _ => false := Stage.start h1 h2
   rcases Nat.mod_two_eq_zero_or_one (count c) with ho | ho
   · obtain ⟨h3, hB⟩ := h.resolve_left (by omega)
     rcases Nat.mod_two_eq_zero_or_one m with hm2 | hm2
@@ -262,8 +263,8 @@ theorem exists_ready (hC : ∀ r, (C r).Connected) (h1 : ∀ t, c (t + s) = c t)
         have H₁ := H₀.merge (by omega) le_rfl false hpq hc
         simp only [Bool.cond_false] at H₁
         have e₁ := count_glue hc
-        have done : ∀ k, k + 2 = count c → ∀ {c' δ'}, Stage C m s k m c' δ' → count c' = 2 →
-            (∃ k l, Ready C m s k l ∧ k ≤ m ∧ l ≤ m ∧ (m - k) % 2 = 0 ∧ l % 2 = 0) ∨
+        have done : ∀ k, k + 2 = count c → ∀ {c' δ'}, Stage C m ∅ none s k m c' δ' → count c' = 2 →
+            (∃ k l, Ready C m ∅ none s k l ∧ k ≤ m ∧ l ≤ m ∧ (m - k) % 2 = 0 ∧ l % 2 = 0) ∨
               ∃ α β, Alternates (C false) α ∧ Alternates (C true) β ∧
                 ∀ u v, (α u ^^ β u) = (α v ^^ β v) ↔ c' u = c' v := by
           intro k hk c' δ' H' e'
@@ -372,6 +373,62 @@ theorem exists_hom {p q s : A} (hpq : AddSubgroup.closure {p, q} = ⊤) {δ : A 
     rw [zero_add] at this
     simp [this]
 
+theorem exists_nsmul_neg [Finite A] (t s : A) : ∃ k : ℕ, t = t + s + k • s := by
+  obtain ⟨k, hk⟩ := (AddSubmonoid.mem_multiples_iff _ _).1 (mem_multiples_iff_mem_zmultiples.2
+    ((AddSubgroup.zmultiples s).neg_mem (AddSubgroup.mem_zmultiples s)))
+  exact ⟨k, by rw [hk]; abel⟩
+
+/-- Labels for the steep tours at the start: the classes of the multiples of `s`. -/
+theorem exists_labels [Fintype A] [DecidableEq A] (s : A) :
+    ∃ c : A → A, count c = (AddSubgroup.zmultiples s).index ∧
+      ∀ t t', c t = c t' ↔ ∃ k : ℕ, t' = t + k • s := by
+  let c : A → A := fun t => (QuotientAddGroup.mk t : A ⧸ AddSubgroup.zmultiples s).out
+  refine ⟨c, ?_, fun t t' => ?_⟩
+  · have : Finset.univ.image c = Finset.univ.image
+        (Quotient.out : A ⧸ AddSubgroup.zmultiples s → A) := by
+      ext y
+      simp only [Finset.mem_image, Finset.mem_univ, true_and, c]
+      constructor
+      · rintro ⟨t, rfl⟩; exact ⟨_, rfl⟩
+      · rintro ⟨z, rfl⟩
+        obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective z
+        exact ⟨t, rfl⟩
+    rw [count, this, Finset.card_image_of_injective _ Quotient.out_injective, Finset.card_univ,
+      AddSubgroup.index, ← Nat.card_eq_fintype_card]
+    rfl
+  · have h : c t = c t' ↔ (QuotientAddGroup.mk t : A ⧸ AddSubgroup.zmultiples s) =
+        QuotientAddGroup.mk t' := Quotient.out_injective.eq_iff
+    rw [h, QuotientAddGroup.eq, ← mem_multiples_iff_mem_zmultiples, AddSubmonoid.mem_multiples_iff]
+    constructor
+    · rintro ⟨k, hk⟩; exact ⟨k, by rw [hk]; abel⟩
+    · rintro ⟨k, rfl⟩; exact ⟨k, by abel⟩
+
+open ColourSwitch in
+/-- Two Hamilton cycles on a layer that share out its edges. -/
+theorem exists_two_cycles [Finite A] {p q : A} (st : Steps p q)
+    (hpq : AddSubgroup.closure {p, q} = ⊤) : ∃ C : Bool → SimpleGraph A,
+      (∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {p, q}) (C r)) ∧
+        Disjoint (C false) (C true) ∧ C false ⊔ C true = circulantGraph {p, q} := by
+  obtain ⟨D, hD⟩ := PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.1
+    (isHamiltonDecomposableInto_two st hpq)
+  obtain ⟨h1, h2, h3⟩ := PaperLib.SimpleGraph.isHamiltonDecomposition_iff.1 hD
+  refine ⟨fun r => D (bif r then 1 else 0), fun r => h1 _, h2 (by decide), ?_⟩
+  rw [← h3]
+  ext v w
+  simp [Fin.exists_fin_two]
+
+open ColourSwitch in
+theorem exists_hom_of_blocked [Finite A] {p q s : A} {C : Bool → SimpleGraph A} (st : Steps p q)
+    (hpq : AddSubgroup.closure {p, q} = ⊤) (hsup : C false ⊔ C true = circulantGraph {p, q})
+    (h : Blocked C s) : ∃ φ : A →+ ZMod 2, φ p = 1 ∧ φ q = 1 ∧ φ s = 0 := by
+  obtain ⟨δ, d1, d2⟩ := h
+  have alt' : ∀ t u, (circulantGraph {p, q}).Adj t u → δ u ≠ δ t := fun t u htu => by
+    rw [← hsup, sup_adj] at htu
+    rcases htu with k | k
+    exacts [(d2 _ _ _ k).symm, (d2 _ _ _ k).symm]
+  exact exists_hom hpq d1 (fun t => alt' _ _ (by simp [circulantGraph_adj, st.left_ne]))
+    (fun t => alt' _ _ (by simp [circulantGraph_adj, st.symm.left_ne]))
+
 open ColourSwitch in
 /-- **Layers of any size.** `x ≥ 3` layers of 17 places or more, each with the steps `p` and `q`,
 that lead back to the first layer moved by `s`. The steep steps alone make as many tours as `s` has
@@ -388,53 +445,16 @@ theorem layered_any [Finite A] {p q s : A} (st : Steps p q)
   classical
   have := Fintype.ofFinite A
   obtain ⟨m, rfl⟩ : ∃ m, x = m + 1 := ⟨x - 1, by omega⟩
-  obtain ⟨D, hD⟩ := PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.1
-    (isHamiltonDecomposableInto_two st hpq)
-  obtain ⟨h1, h2, h3⟩ := PaperLib.SimpleGraph.isHamiltonDecomposition_iff.1 hD
-  let C : Bool → SimpleGraph A := fun r => D (bif r then 1 else 0)
-  have hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {p, q}) (C r) :=
-    fun r => h1 _
-  have hd : Disjoint (C false) (C true) := h2 (by decide)
-  have hsup : C false ⊔ C true = circulantGraph {p, q} := by
-    rw [← h3]
-    ext v w
-    simp [C, Fin.exists_fin_two]
-  let c : A → A := fun t => (QuotientAddGroup.mk t : A ⧸ AddSubgroup.zmultiples s).out
-  have hc : ∀ t t', c t = c t' ↔
-      (QuotientAddGroup.mk t : A ⧸ AddSubgroup.zmultiples s) = QuotientAddGroup.mk t' :=
-    fun t t' => Quotient.out_injective.eq_iff
-  have hcount : count c = (AddSubgroup.zmultiples s).index := by
-    have : Finset.univ.image c = Finset.univ.image
-        (Quotient.out : A ⧸ AddSubgroup.zmultiples s → A) := by
-      ext y
-      simp only [Finset.mem_image, Finset.mem_univ, true_and, c]
-      constructor
-      · rintro ⟨t, rfl⟩; exact ⟨_, rfl⟩
-      · rintro ⟨z, rfl⟩
-        obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective z
-        exact ⟨t, rfl⟩
-    rw [count, this, Finset.card_image_of_injective _ Quotient.out_injective, Finset.card_univ,
-      AddSubgroup.index, ← Nat.card_eq_fintype_card]
-    rfl
+  obtain ⟨C, hC, hd, hsup⟩ := exists_two_cycles st hpq
+  obtain ⟨c, hcount, hc⟩ := exists_labels s
   have way : (count c % 2 = 1 ∧ count c ≤ m + 1) ∨ (count c ≤ m ∧ ¬ Blocked C s) := by
     rw [hcount]
     rcases h with h | ⟨h, hφ⟩
     · exact Or.inl ⟨Nat.odd_iff.1 h.1, h.2⟩
-    refine Or.inr ⟨by omega, ?_⟩
-    rintro ⟨δ, d1, d2⟩
-    have alt' : ∀ t u, (circulantGraph {p, q}).Adj t u → δ u ≠ δ t := fun t u htu => by
-      rw [← hsup, sup_adj] at htu
-      rcases htu with k | k
-      exacts [(d2 _ _ _ k).symm, (d2 _ _ _ k).symm]
-    exact hφ (exists_hom hpq d1
-      (fun t => alt' _ _ (by simp [circulantGraph_adj, st.left_ne]))
-      (fun t => alt' _ _ (by simp [circulantGraph_adj, st.symm.left_ne])))
+    exact Or.inr ⟨by omega, fun h => hφ (exists_hom_of_blocked st hpq hsup h)⟩
   obtain ⟨k, l, R, k1, l1, k2, l2⟩ := exists_ready (s := s) (fun r => (hC r).connected)
-    (fun t => (hc _ _).2 (QuotientAddGroup.eq.2 (by simp))) (fun t t' ht => by
-      have := QuotientAddGroup.eq.1 ((hc _ _).1 ht)
-      obtain ⟨k, hk⟩ := (AddSubmonoid.mem_multiples_iff _ _).1
-        (mem_multiples_iff_mem_zmultiples.2 this)
-      exact ⟨k, by rw [hk]; abel⟩) (show 2 ≤ m by omega) (by omega) way
+    (fun t => (hc _ _).2 (exists_nsmul_neg t s)) (fun t t' => (hc t t').1)
+    (show 2 ≤ m by omega) (by omega) way
   rw [← hsup]
   exact R.isHamiltonDecomposableInto hC hd (by rwa [← Nat.card_eq_fintype_card]) (by omega) k1 l1
     k2 l2
@@ -534,6 +554,37 @@ theorem exists_iso_of_subgroup [Finite A] {a b c : A} {H : AddSubgroup A}
       · exact Or.inl (by rw [up' h]; simp)
 
 open ColourSwitch in
+/-- The passage from the group to the layers, with the steps `b`, `c` and the shift `x a` seen in
+the subgroup. -/
+theorem exists_layers [Finite A] {a b c : A} {H : AddSubgroup A} (st : Steps b c)
+    (hH : AddSubgroup.closure {b, c} = H) (hg : AddSubgroup.closure {a, b, c} = ⊤)
+    (hx : 2 ≤ H.index) : ∃ b' c' s : H, (b' : A) = b ∧ (c' : A) = c ∧ (s : A) = H.index • a ∧
+      Steps b' c' ∧ AddSubgroup.closure {b', c'} = ⊤ ∧
+      (∀ t : H, (AddSubgroup.zmultiples (t : A)).relIndex H = (AddSubgroup.zmultiples t).index) ∧
+      Nonempty ((flat (circulantGraph {b', c'}) H.index ⊔ steep (Equiv.addRight s) H.index) ≃g
+        circulantGraph {a, b, c}) := by
+  have hbH : b ∈ H := hH ▸ AddSubgroup.subset_closure (by simp)
+  have hcH : c ∈ H := hH ▸ AddSubgroup.subset_closure (by simp)
+  have inj : ∀ {t t' : H}, t = t' ↔ (t : A) = t' := Subtype.ext_iff
+  refine ⟨⟨b, hbH⟩, ⟨c, hcH⟩, ⟨_, H.nsmul_index_mem a⟩, rfl, rfl, rfl, ⟨?_, ?_, ?_, ?_⟩, ?_,
+    fun t => ?_, exists_iso_of_subgroup hH hg hx _ _ _ rfl rfl rfl st.left_ne st.symm.left_ne⟩
+  · exact fun h => st.left (inj.1 h)
+  · exact fun h => st.right (inj.1 h)
+  · exact fun h => st.ne (inj.1 h)
+  · exact fun h => st.ne_neg (inj.1 h)
+  · rw [eq_top_iff]
+    rintro ⟨t, ht⟩ -
+    have : (AddSubgroup.closure {(⟨b, hbH⟩ : H), ⟨c, hcH⟩}).map H.subtype = H := by
+      rw [AddMonoidHom.map_closure, Set.image_pair]; exact hH
+    obtain ⟨t', h1, h2⟩ := this.symm ▸ ht
+    rwa [show (⟨t, ht⟩ : H) = t' from Subtype.ext h2.symm]
+  · rw [AddSubgroup.relIndex]
+    congr 1
+    ext t
+    simp only [AddSubgroup.mem_addSubgroupOf, AddSubgroup.mem_zmultiples_iff, Subtype.ext_iff,
+      AddSubgroup.coe_zsmul]
+
+open ColourSwitch in
 /-- **Six neighbours, layers of any size.** `a`, `b`, `c` generate a finite commutative group, `b`
 and `c` reach a subgroup `H` of 17 elements or more, and there are `x ≥ 3` classes of `H`. Alone,
 the step `a` makes as many tours as `x a` has classes in `H`. If they are an odd number, `x` at
@@ -550,14 +601,9 @@ theorem isHamiltonDecomposableInto_of_layers [Finite A] {a b c : A} {H : AddSubg
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c}) 3 := by
   have hbH : b ∈ H := hH ▸ AddSubgroup.subset_closure (by simp)
   have hcH : c ∈ H := hH ▸ AddSubgroup.subset_closure (by simp)
-  obtain ⟨s, hs⟩ : ∃ s : H, (s : A) = H.index • a := ⟨⟨_, H.nsmul_index_mem a⟩, rfl⟩
-  have hidx : (AddSubgroup.zmultiples (H.index • a)).relIndex H =
-      (AddSubgroup.zmultiples s).index := by
-    rw [AddSubgroup.relIndex, ← hs]
-    congr 1
-    ext t
-    simp only [AddSubgroup.mem_addSubgroupOf, AddSubgroup.mem_zmultiples_iff, Subtype.ext_iff,
-      AddSubgroup.coe_zsmul]
+  obtain ⟨b', c', s, hb, hc, hs, st', cl, hi, ⟨ψ⟩⟩ := exists_layers st hH hg (by omega)
+  have hidx := hi s
+  rw [hs] at hidx
   have haH : a ∉ H := fun h => by
     have : AddSubgroup.closure {a, b, c} ≤ H := by
       rw [AddSubgroup.closure_le]
@@ -567,28 +613,15 @@ theorem isHamiltonDecomposableInto_of_layers [Finite A] {a b c : A} {H : AddSubg
     rw [this, AddSubgroup.index_top] at hx
     omega
   rcases Nat.lt_or_ge 1 ((AddSubgroup.zmultiples s).index) with hn | hn
-  · obtain ⟨φ⟩ := exists_iso_of_subgroup hH hg (by omega) ⟨b, hbH⟩ ⟨c, hcH⟩ s rfl rfl hs
-      st.left_ne st.symm.left_ne
-    refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff φ).1 ?_
-    have inj : ∀ {t t' : H}, t = t' ↔ (t : A) = t' := Subtype.ext_iff
-    refine layered_any ⟨?_, ?_, ?_, ?_⟩ ?_ hx hN hn ?_
-    · exact fun h => st.left (inj.1 h)
-    · exact fun h => st.right (inj.1 h)
-    · exact fun h => st.ne (inj.1 h)
-    · exact fun h => st.ne_neg (inj.1 h)
-    · rw [eq_top_iff]
-      rintro ⟨t, ht⟩ -
-      have : (AddSubgroup.closure {(⟨b, hbH⟩ : H), ⟨c, hcH⟩}).map H.subtype = H := by
-        rw [AddMonoidHom.map_closure, Set.image_pair]; exact hH
-      obtain ⟨t', h1, h2⟩ := this.symm ▸ ht
-      rwa [show (⟨t, ht⟩ : H) = t' from Subtype.ext h2.symm]
-    · rw [hidx] at h
-      refine h.imp_right fun ⟨h1, h2⟩ => ⟨h1, fun ⟨φ, f1, f2, f3⟩ => h2 ⟨φ, ?_, ?_⟩⟩
-      · rintro t (ht | ht)
-        · rw [show t = ⟨b, hbH⟩ from Subtype.ext ht, f1]
-        · rw [show t = ⟨c, hcH⟩ from Subtype.ext ht, f2]
-      · intro t ht
-        rw [show t = s from Subtype.ext (ht.trans hs.symm), f3]
+  · refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).1 ?_
+    rw [hidx] at h
+    refine layered_any st' cl hx hN hn (h.imp_right fun ⟨h1, h2⟩ =>
+      ⟨h1, fun ⟨φ, f1, f2, f3⟩ => h2 ⟨φ, ?_, ?_⟩⟩)
+    · rintro t (ht | ht)
+      · rw [show t = b' from Subtype.ext (ht.trans hb.symm), f1]
+      · rw [show t = c' from Subtype.ext (ht.trans hc.symm), f2]
+    · intro t ht
+      rw [show t = s from Subtype.ext (ht.trans hs.symm), f3]
   · -- `a` goes all round: Dean's theorem
     have hn1 : (AddSubgroup.zmultiples s).index = 1 := by
       have := AddSubgroup.index_ne_zero_of_finite (H := AddSubgroup.zmultiples s)
@@ -611,17 +644,51 @@ theorem isHamiltonDecomposableInto_of_layers [Finite A] {a b c : A} {H : AddSubg
     · exact fun h => haH (by rw [eq_neg_of_add_eq_zero_left h]; exact H.neg_mem hbH)
     · exact fun h => haH (by rw [eq_neg_of_add_eq_zero_left h]; exact H.neg_mem hcH)
 
+/-! ### Note clocks -/
+
 open ColourSwitch in
-/-- **The same on a note clock of `x N` notes**, `x ≥ 3` and `N ≥ 17`: steps `a`, `x p` and `x q`,
-where `a` and `x` have no common factor, nor have `p`, `q` and `N`. Alone, `a` makes `gcd a N`
-tours. If `gcd a N` is odd and at most `x`, or below `x` and `p` or `q` is even, there are three
-Hamilton cycles. (If `gcd a N = 1` the step `a` goes all round, and Dean's theorem applies.) -/
-theorem isHamiltonDecomposableInto_clock {a x N p q : ℕ} (hx : 3 ≤ x) (hN : 17 ≤ N)
-    (hax : Nat.gcd a x = 1) (hp : 0 < p) (hpq : p < q) (hq : 2 * q < N)
-    (hg : Nat.gcd (Nat.gcd p q) N = 1) (h2 : 2 ≤ Nat.gcd a N)
-    (h : (Odd (Nat.gcd a N) ∧ Nat.gcd a N ≤ x) ∨ (Nat.gcd a N < x ∧ (Even p ∨ Even q))) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {(a : ZMod (x * N)),
-      ((x * p : ℕ) : ZMod (x * N)), ((x * q : ℕ) : ZMod (x * N))}) 3 := by
+theorem steps_natCast {N p q : ℕ} (hp : 0 < p) (hpq : p < q) (hq : 2 * q < N) :
+    Steps (p : ZMod N) (q : ZMod N) := by
+  have nz : ∀ m : ℕ, 0 < m → m < N → (m : ZMod N) ≠ 0 := fun m h1 h2 h =>
+    absurd (Nat.le_of_dvd h1 ((ZMod.natCast_eq_zero_iff m N).1 h)) (by omega)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [← Nat.cast_add]; exact nz _ (by omega) (by omega)
+  · rw [← Nat.cast_add]; exact nz _ (by omega) (by omega)
+  · intro h
+    refine nz (q - p) (by omega) (by omega) ?_
+    rw [Nat.cast_sub hpq.le, h, sub_self]
+  · rw [← Nat.cast_add]; exact nz _ (by omega) (by omega)
+
+theorem index_zmultiples_natCast {a N : ℕ} (hN : 0 < N) :
+    (AddSubgroup.zmultiples (a : ZMod N)).index = Nat.gcd a N := by
+  have h1 := (AddSubgroup.zmultiples (a : ZMod N)).index_mul_card
+  rw [Nat.card_zmultiples, ZMod.addOrderOf_coe a (by omega), Nat.card_zmod, Nat.gcd_comm] at h1
+  have h3 : 0 < N / Nat.gcd a N :=
+    Nat.div_pos (Nat.le_of_dvd (by omega) (Nat.gcd_dvd_right a N)) (Nat.gcd_pos_of_pos_right a hN)
+  refine Nat.eq_of_mul_eq_mul_right h3 ?_
+  rw [h1, Nat.mul_div_cancel' (Nat.gcd_dvd_right a N)]
+
+theorem map_natCast_even {N : ℕ} (φ : ZMod N →+ ZMod 2) {k : ℕ} (hk : Even k) :
+    φ (k : ZMod N) = 0 := by
+  obtain ⟨k, rfl⟩ := hk
+  rw [Nat.cast_add, map_add]
+  exact (by decide : ∀ z : ZMod 2, z + z = 0) _
+
+open ColourSwitch in
+theorem closure_natCast {N p q : ℕ} (hN : 0 < N) (hg : Nat.gcd (Nat.gcd p q) N = 1) :
+    AddSubgroup.closure {(p : ZMod N), (q : ZMod N)} = ⊤ := by
+  have : NeZero N := ⟨by omega⟩
+  have := closure_eq_top (A := ZMod N) (c := 1) (M := N) (p := p) (q := q) ?_ (by simp) hg
+  · simpa using this
+  · simpa using zmultiples_natCast_eq_top (n := N) (m := 1) (Nat.coprime_one_left N)
+
+open ColourSwitch in
+/-- The layers of a note clock of `x N` notes with the steps `a`, `x p`, `x q`. -/
+theorem exists_iso_clock {a x N p q : ℕ} (hx : 3 ≤ x) (hN : 0 < N) (hax : Nat.gcd a x = 1)
+    (hp : 0 < p) (hpq : p < q) (hq : 2 * q < N) :
+    Nonempty ((flat (circulantGraph {(p : ZMod N), (q : ZMod N)}) x ⊔
+      steep (Equiv.addRight (a : ZMod N)) x) ≃g circulantGraph {(a : ZMod (x * N)),
+        ((x * p : ℕ) : ZMod (x * N)), ((x * q : ℕ) : ZMod (x * N))}) := by
   have : NeZero N := ⟨by omega⟩
   have hpos : 0 < x * N := Nat.mul_pos (by omega) (by omega)
   have : NeZero (x * N) := ⟨hpos.ne'⟩
@@ -652,37 +719,30 @@ theorem isHamiltonDecomposableInto_clock {a x N p q : ℕ} (hx : 3 ≤ x) (hN : 
   have e : ∀ m : ℕ, m • (x : ZMod (x * N)) = ((x * m : ℕ) : ZMod (x * N)) := fun m => by
     rw [nsmul_eq_mul, Nat.cast_mul]; exact mul_comm _ _
   rw [e, e] at φ
+  exact ⟨φ⟩
+
+open ColourSwitch in
+/-- **The same on a note clock of `x N` notes**, `x ≥ 3` and `N ≥ 17`: steps `a`, `x p` and `x q`,
+where `a` and `x` have no common factor, nor have `p`, `q` and `N`. Alone, `a` makes `gcd a N`
+tours. If `gcd a N` is odd and at most `x`, or below `x` and `p` or `q` is even, there are three
+Hamilton cycles. (If `gcd a N = 1` the step `a` goes all round, and Dean's theorem applies.) -/
+theorem isHamiltonDecomposableInto_clock {a x N p q : ℕ} (hx : 3 ≤ x) (hN : 17 ≤ N)
+    (hax : Nat.gcd a x = 1) (hp : 0 < p) (hpq : p < q) (hq : 2 * q < N)
+    (hg : Nat.gcd (Nat.gcd p q) N = 1) (h2 : 2 ≤ Nat.gcd a N)
+    (h : (Odd (Nat.gcd a N) ∧ Nat.gcd a N ≤ x) ∨ (Nat.gcd a N < x ∧ (Even p ∨ Even q))) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {(a : ZMod (x * N)),
+      ((x * p : ℕ) : ZMod (x * N)), ((x * q : ℕ) : ZMod (x * N))}) 3 := by
+  obtain ⟨φ⟩ := exists_iso_clock hx (by omega) hax hp hpq hq
   refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff φ).1 ?_
-  have nz : ∀ m : ℕ, 0 < m → m < N → (m : ZMod N) ≠ 0 := fun m h1 h2 h =>
-    absurd (Nat.le_of_dvd h1 ((ZMod.natCast_eq_zero_iff m N).1 h)) (by omega)
-  have st : Steps (p : ZMod N) (q : ZMod N) := by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [← Nat.cast_add]; exact nz _ (by omega) (by omega)
-    · rw [← Nat.cast_add]; exact nz _ (by omega) (by omega)
-    · intro h
-      refine nz (q - p) (by omega) (by omega) ?_
-      rw [Nat.cast_sub hpq.le, h, sub_self]
-    · rw [← Nat.cast_add]; exact nz _ (by omega) (by omega)
-  have hidx : (AddSubgroup.zmultiples (a : ZMod N)).index = Nat.gcd a N := by
-    have h1 := (AddSubgroup.zmultiples (a : ZMod N)).index_mul_card
-    rw [Nat.card_zmultiples, ZMod.addOrderOf_coe a (by omega), Nat.card_zmod, Nat.gcd_comm] at h1
-    have h3 : 0 < N / Nat.gcd a N :=
-      Nat.div_pos (Nat.le_of_dvd (by omega) (Nat.gcd_dvd_right a N)) (by omega)
-    refine Nat.eq_of_mul_eq_mul_right h3 ?_
-    rw [h1, Nat.mul_div_cancel' (Nat.gcd_dvd_right a N)]
-  refine layered_any st ?_ hx (by rwa [Nat.card_zmod]) (by rwa [hidx]) ?_
-  · have := closure_eq_top (A := ZMod N) (c := 1) (M := N) (p := p) (q := q) ?_ (by simp) hg
-    · simpa using this
-    · simpa using zmultiples_natCast_eq_top (n := N) (m := 1) (Nat.coprime_one_left N)
-  · rw [hidx]
-    refine h.imp_right fun ⟨h1, h3⟩ => ⟨h1, fun ⟨φ, f1, f2, _⟩ => ?_⟩
-    have ev : ∀ m : ℕ, Even m → φ (m : ZMod N) = 0 := by
-      rintro _ ⟨k, rfl⟩
-      rw [Nat.cast_add, map_add]
-      exact (by decide : ∀ z : ZMod 2, z + z = 0) _
-    rcases h3 with h3 | h3
-    · rw [ev p h3] at f1; exact absurd f1 (by decide)
-    · rw [ev q h3] at f2; exact absurd f2 (by decide)
+  have : NeZero N := ⟨by omega⟩
+  have hidx := index_zmultiples_natCast (a := a) (N := N) (by omega)
+  refine layered_any (steps_natCast hp hpq hq) (closure_natCast (by omega) hg) hx
+    (by rwa [Nat.card_zmod]) (by rwa [hidx]) ?_
+  rw [hidx]
+  refine h.imp_right fun ⟨h1, h3⟩ => ⟨h1, fun ⟨φ, f1, f2, _⟩ => ?_⟩
+  rcases h3 with h3 | h3
+  · rw [map_natCast_even φ h3] at f1; exact absurd f1 (by decide)
+  · rw [map_natCast_even φ h3] at f2; exact absurd f2 (by decide)
 
 /-- For example steps 2, 9 and 12 on 54 notes: `x = 3`, `N = 18`, two tours. -/
 example : PaperLib.SimpleGraph.IsHamiltonDecomposableInto

@@ -98,6 +98,10 @@ public import MusicConjectures.Paths.SixLayers
 public import MusicConjectures.Paths.Strands
 public import MusicConjectures.Paths.LayerStages
 public import MusicConjectures.Paths.AnyLayers
+public import MusicConjectures.Paths.TourDirection
+public import MusicConjectures.Paths.ColumnTours
+public import MusicConjectures.Paths.WrapLayers
+public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords

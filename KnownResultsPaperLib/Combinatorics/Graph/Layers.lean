@@ -485,45 +485,58 @@ def steep' (s : T) (x : ℕ) (h₁ : ∀ g, p₁ g ≠ q₁ g) (h₂ : ∀ g, p�
   (steep (Equiv.addRight s) x \ taken p₁ q₁ x ⊔ given p₁ q₁ h₁ x) \ taken p₂ q₂ x ⊔
     given p₂ q₂ h₂ x
 
+/-- A step up that is not taken stays in the steep colour. -/
+theorem steep'_vert (hx : 2 ≤ x) {g : ℕ} (hg : g + 1 < x) {t : T} (t1 : t ≠ p₁ g) (t2 : t ≠ q₁ g)
+    (t3 : t ≠ p₂ g) (t4 : t ≠ q₂ g) :
+    (steep' s x h₁ h₂).Adj (⟨g, by omega⟩, t) (⟨g + 1, hg⟩, t) := by
+  have ht : ∀ {p q : ℕ → T}, t ≠ p g → t ≠ q g →
+      ¬ (taken p q x).Adj (⟨g, by omega⟩, t) (⟨g + 1, hg⟩, t) := by
+    rintro p q h1 h2 ⟨-, g', -, h3, h4⟩
+    simp only at h3 h4
+    obtain rfl : g' = g := by omega
+    tauto
+  exact Or.inl ⟨Or.inl ⟨steep_adj_of_up hx (Or.inl ⟨rfl, rfl⟩), ht t1 t2⟩, ht t3 t4⟩
+
+/-- The edge given by the first cycle in the gap `g`, on both sides of the gap. -/
+theorem steep'_one {g i : ℕ} (hg : g + 1 < x) (hi : i < x) (h : i = g ∨ i = g + 1) :
+    (steep' s x h₁ h₂).Adj (⟨i, hi⟩, p₁ g) (⟨i, hi⟩, q₁ g) :=
+  Or.inl ⟨Or.inr ⟨rfl, g, hg, h, Or.inl ⟨rfl, rfl⟩⟩, fun h => h₁ g h.1⟩
+
+/-- The edge given by the second cycle in the gap `g`, on both sides of the gap. -/
+theorem steep'_two {g i : ℕ} (hg : g + 1 < x) (hi : i < x) (h : i = g ∨ i = g + 1) :
+    (steep' s x h₁ h₂).Adj (⟨i, hi⟩, p₂ g) (⟨i, hi⟩, q₂ g) :=
+  Or.inr ⟨rfl, g, hg, h, Or.inl ⟨rfl, rfl⟩⟩
+
+/-- The steps from the last layer back to the first are not taken. -/
+theorem steep'_wrap (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x) (t : T) :
+    (steep' s x h₁ h₂).Adj (⟨x - 1, by omega⟩, t) (⟨0, by omega⟩, t + s) := by
+  have ht : ∀ {p q : ℕ → T}, ¬ (taken p q x).Adj (⟨x - 1, by omega⟩, t) (⟨0, by omega⟩, t + s) :=
+    fun ⟨h, g, _, h', _⟩ => hs.elim (fun k => k (by simpa using h)) fun k => by
+      simp only at h'; omega
+  exact Or.inl ⟨Or.inl ⟨steep_adj_of_up hx (Or.inr ⟨by simp only; omega, rfl, rfl⟩), ht⟩, ht⟩
+
 /-- The components of the steep colour satisfy `Joined`. -/
 theorem joined (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x) : Joined (fun i t => if h : i < x then
     (steep' s x h₁ h₂).connectedComponentMk (⟨i, h⟩, t) else
       (steep' s x h₁ h₂).connectedComponentMk (⟨0, by omega⟩, t)) x s p₁ q₁ p₂ q₂ where
   vert g hg t t1 t2 t3 t4 := by
     simp only [hg, show g < x by omega, dite_true]
-    refine ConnectedComponent.sound (Adj.reachable ?_)
-    have ht : ∀ {p q : ℕ → T}, t ≠ p g → t ≠ q g →
-        ¬ (taken p q x).Adj (⟨g, by omega⟩, t) (⟨g + 1, hg⟩, t) := by
-      rintro p q h1 h2 ⟨-, g', -, h3, h4⟩
-      simp only at h3 h4
-      obtain rfl : g' = g := by omega
-      tauto
-    exact Or.inl ⟨Or.inl ⟨steep_adj_of_up hx (Or.inl ⟨rfl, rfl⟩), ht t1 t2⟩, ht t3 t4⟩
+    exact ConnectedComponent.sound (steep'_vert hx hg t1 t2 t3 t4).reachable
   one g hg := by
     simp only [show g < x by omega, dite_true]
-    refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨Or.inr ?_, ?_⟩))
-    · exact ⟨rfl, g, hg, Or.inl rfl, Or.inl ⟨rfl, rfl⟩⟩
-    · rintro ⟨h, -⟩; exact h₁ g h
+    exact ConnectedComponent.sound (steep'_one hg _ (Or.inl rfl)).reachable
   one' g hg := by
     simp only [hg, dite_true]
-    refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨Or.inr ?_, ?_⟩))
-    · exact ⟨rfl, g, hg, Or.inr rfl, Or.inl ⟨rfl, rfl⟩⟩
-    · rintro ⟨h, -⟩; exact h₁ g h
+    exact ConnectedComponent.sound (steep'_one hg _ (Or.inr rfl)).reachable
   two g hg := by
     simp only [show g < x by omega, dite_true]
-    exact ConnectedComponent.sound (Adj.reachable
-      (Or.inr ⟨rfl, g, hg, Or.inl rfl, Or.inl ⟨rfl, rfl⟩⟩))
+    exact ConnectedComponent.sound (steep'_two hg _ (Or.inl rfl)).reachable
   two' g hg := by
     simp only [hg, dite_true]
-    exact ConnectedComponent.sound (Adj.reachable
-      (Or.inr ⟨rfl, g, hg, Or.inr rfl, Or.inl ⟨rfl, rfl⟩⟩))
+    exact ConnectedComponent.sound (steep'_two hg _ (Or.inr rfl)).reachable
   wrap t := by
     simp only [show x - 1 < x by omega, show 0 < x by omega, dite_true]
-    refine ConnectedComponent.sound (Adj.reachable ?_)
-    have ht : ∀ {p q : ℕ → T}, ¬ (taken p q x).Adj (⟨x - 1, by omega⟩, t) (⟨0, by omega⟩, t + s) :=
-      fun ⟨h, g, _, h', _⟩ => hs.elim (fun k => k (by simpa using h)) fun k => by
-        simp only at h'; omega
-    exact Or.inl ⟨Or.inl ⟨steep_adj_of_up hx (Or.inr ⟨by simp only; omega, rfl, rfl⟩), ht⟩, ht⟩
+    exact ConnectedComponent.sound (steep'_wrap hx hs t).reachable
 
 /-- If the components of the steep colour are all one, it is connected. -/
 theorem steep'_connected (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x)
@@ -545,23 +558,59 @@ theorem exchange_edge {A B S g h t u : Prop} (hg : g → A) (hh : h → B) (ht :
       (((A ∧ ¬ g ∨ t) ∨ (B ∧ ¬ h ∨ u) ∨ ((S ∧ ¬ t ∨ g) ∧ ¬ u ∨ h)) ↔ A ∨ B ∨ S) := by
   by_cases A <;> by_cases B <;> by_cases S <;> simp_all <;> grind
 
-/-- **Joining the layers.** Two Hamilton cycles `C₁`, `C₂` without a common edge on `T`, copied on
-`x` layers, and the steps up through the layers: if the exchanges at `p₁ q₁` (first cycle) and
-`p₂ q₂` (second) leave the steep colour in one piece, there are three Hamilton cycles. -/
-theorem isHamiltonDecomposableInto [Finite T] {G C₁ C₂ : SimpleGraph T}
+/-- Three graphs of degree two without a common edge, each connected, are three Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_three {V : Type*} [Finite V] [Nonempty V]
+    {G K₁ K₂ K₃ : SimpleGraph V} (e₁ : ∀ v, (K₁.neighborSet v).encard = 2)
+    (e₂ : ∀ v, (K₂.neighborSet v).encard = 2) (e₃ : ∀ v, (K₃.neighborSet v).encard = 2)
+    (D12 : Disjoint K₁ K₂) (D13 : Disjoint K₁ K₃) (D23 : Disjoint K₂ K₃)
+    (U : ∀ v w, (K₁.Adj v w ∨ K₂.Adj v w ∨ K₃.Adj v w) ↔ G.Adj v w) (c₁ : K₁.Connected)
+    (c₂ : K₂.Connected) (c₃ : K₃.Connected) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  have ham : ∀ {K : SimpleGraph V}, K ≤ G → (∀ v, (K.neighborSet v).encard = 2) → K.Connected →
+      PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G K := fun h1 h2 h3 =>
+    PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
+      ⟨inferInstance, inferInstance, ⟨h1, h2⟩, h3⟩
+  refine PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.2
+    ⟨![K₁, K₂, K₃], PaperLib.SimpleGraph.isHamiltonDecomposition_iff.2 ⟨?_, ?_, ?_⟩⟩
+  · intro i
+    fin_cases i
+    · exact ham (fun v w h => (U v w).1 (Or.inl h)) e₁ c₁
+    · exact ham (fun v w h => (U v w).1 (Or.inr (Or.inl h))) e₂ c₂
+    · exact ham (fun v w h => (U v w).1 (Or.inr (Or.inr h))) e₃ c₃
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl hij
+      | exact D12
+      | exact D13
+      | exact D23
+      | exact D12.symm
+      | exact D13.symm
+      | exact D23.symm
+  · ext v w
+    rw [← U v w]
+    simp only [iSup_adj, Fin.exists_fin_succ, IsEmpty.exists_iff, or_false]
+    exact Iff.rfl
+
+/-- The three colours after the exchanges: every place has two neighbours in each, no edge is in
+two of them, and together they are the whole graph. -/
+theorem colours [Finite T] {G C₁ C₂ : SimpleGraph T}
     (hC₁ : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G C₁)
     (hC₂ : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G C₂) (hd : Disjoint C₁ C₂)
     (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x) (a₁ : ∀ g, C₁.Adj (p₁ g) (q₁ g))
     (a₂ : ∀ g, C₂.Adj (p₂ g) (q₂ g))
     (n₁ : ∀ g, s(p₁ g, q₁ g) ≠ s(p₁ (g + 1), q₁ (g + 1)))
     (n₂ : ∀ g, s(p₂ g, q₂ g) ≠ s(p₂ (g + 1), q₂ (g + 1)))
-    (n : ∀ g, p₁ g ≠ p₂ g ∧ p₁ g ≠ q₂ g ∧ q₁ g ≠ p₂ g ∧ q₁ g ≠ q₂ g)
-    (key : ∀ {α : Type u} (F : ℕ → T → α), Joined F x s p₁ q₁ p₂ q₂ →
-      ∃ M, ∀ i < x, ∀ t, F i t = M) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
-      (flat (C₁ ⊔ C₂) x ⊔ steep (Equiv.addRight s) x) 3 := by
-  have h₁ : ∀ g, p₁ g ≠ q₁ g := fun g => (a₁ g).ne
-  have h₂ : ∀ g, p₂ g ≠ q₂ g := fun g => (a₂ g).ne
+    (n : ∀ g, p₁ g ≠ p₂ g ∧ p₁ g ≠ q₂ g ∧ q₁ g ≠ p₂ g ∧ q₁ g ≠ q₂ g) :
+    ((∀ v, ((flat C₁ x \ given p₁ q₁ h₁ x ⊔ taken p₁ q₁ x).neighborSet v).encard = 2) ∧
+      (∀ v, ((flat C₂ x \ given p₂ q₂ h₂ x ⊔ taken p₂ q₂ x).neighborSet v).encard = 2) ∧
+      ∀ v, ((steep' s x h₁ h₂).neighborSet v).encard = 2) ∧
+    (Disjoint (flat C₁ x \ given p₁ q₁ h₁ x ⊔ taken p₁ q₁ x)
+        (flat C₂ x \ given p₂ q₂ h₂ x ⊔ taken p₂ q₂ x) ∧
+      Disjoint (flat C₁ x \ given p₁ q₁ h₁ x ⊔ taken p₁ q₁ x) (steep' s x h₁ h₂) ∧
+      Disjoint (flat C₂ x \ given p₂ q₂ h₂ x ⊔ taken p₂ q₂ x) (steep' s x h₁ h₂)) ∧
+    ∀ v w, ((flat C₁ x \ given p₁ q₁ h₁ x ⊔ taken p₁ q₁ x).Adj v w ∨
+      (flat C₂ x \ given p₂ q₂ h₂ x ⊔ taken p₂ q₂ x).Adj v w ∨ (steep' s x h₁ h₂).Adj v w) ↔
+        (flat (C₁ ⊔ C₂) x ⊔ steep (Equiv.addRight s) x).Adj v w := by
   set S := steep (Equiv.addRight s) x
   have e : ∀ {C}, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G C →
       ∀ v : Fin x × T, ((flat C x).neighborSet v).encard = 2 := fun hC v => by
@@ -594,12 +643,6 @@ theorem isHamiltonDecomposableInto [Finite T] {G C₁ C₂ : SimpleGraph T}
   have hG : ∀ v w, (flat (C₁ ⊔ C₂) x ⊔ S).Adj v w ↔
       (flat C₁ x).Adj v w ∨ (flat C₂ x).Adj v w ∨ S.Adj v w := fun v w => by
     simp only [flat, sup_adj]; tauto
-  have ham : ∀ {K : SimpleGraph (Fin x × T)}, K ≤ flat (C₁ ⊔ C₂) x ⊔ S →
-      (∀ v, (K.neighborSet v).encard = 2) → K.Connected →
-      PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (flat (C₁ ⊔ C₂) x ⊔ S) K :=
-    fun h1 h2 h3 =>
-      PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
-        ⟨inferInstance, ⟨(⟨0, by omega⟩, 0)⟩, ⟨h1, h2⟩, h3⟩
   have pt := fun v w => exchange_edge (@g1 v w) (@g2 v w) (@t1 v w) (@t2 v w)
     (fun h => (disjoint_left.1 t12) v w h.1 h.2) (fun h => (disjoint_left.1 d12) v w h.1 h.2)
     (fun h => (disjoint_left.1 (dS C₁)) v w h.1 h.2)
@@ -612,33 +655,34 @@ theorem isHamiltonDecomposableInto [Finite T] {G C₁ C₂ : SimpleGraph T}
   have D23 : Disjoint (flat C₂ x \ given p₂ q₂ h₂ x ⊔ taken p₂ q₂ x) (steep' s x h₁ h₂) :=
     disjoint_left.2 fun v w => (pt v w).2.2.1
   have U := fun v w => (pt v w).2.2.2.trans (hG v w).symm
-  refine PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.2
-    ⟨![flat C₁ x \ given p₁ q₁ h₁ x ⊔ taken p₁ q₁ x, flat C₂ x \ given p₂ q₂ h₂ x ⊔ taken p₂ q₂ x,
-      steep' s x h₁ h₂], PaperLib.SimpleGraph.isHamiltonDecomposition_iff.2 ⟨?_, ?_, ?_⟩⟩
-  · intro i
-    fin_cases i
-    · refine ham (fun v w h => (U v w).1 (Or.inl h)) (fun v => ?_) (connected_joined hC₁ hx a₁)
-      · exact (encard_exchange (dS C₁) g1 t1 v (encard_given_eq_taken n₁ v)).trans (e hC₁ v)
-    · refine ham (fun v w h => (U v w).1 (Or.inr (Or.inl h))) (fun v => ?_)
-        (connected_joined hC₂ hx a₂)
-      · exact (encard_exchange (dS C₂) g2 t2 v (encard_given_eq_taken n₂ v)).trans (e hC₂ v)
-    · refine ham (fun v w h => (U v w).1 (Or.inr (Or.inr h))) (fun v => ?_)
-        (steep'_connected hx hs key)
-      · exact ((encard_exchange d' t2' g2 v (encard_given_eq_taken n₂ v).symm).trans
-          (encard_exchange (dS C₁).symm t1 g1 v (encard_given_eq_taken n₁ v).symm)).trans (eS v)
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> first
-      | exact absurd rfl hij
-      | exact D12
-      | exact D13
-      | exact D23
-      | exact D12.symm
-      | exact D13.symm
-      | exact D23.symm
-  · ext v w
-    rw [← U v w]
-    simp only [iSup_adj, Fin.exists_fin_succ, IsEmpty.exists_iff, or_false]
-    exact Iff.rfl
+  exact ⟨⟨fun v => (encard_exchange (dS C₁) g1 t1 v (encard_given_eq_taken n₁ v)).trans (e hC₁ v),
+      fun v => (encard_exchange (dS C₂) g2 t2 v (encard_given_eq_taken n₂ v)).trans (e hC₂ v),
+      fun v => ((encard_exchange d' t2' g2 v (encard_given_eq_taken n₂ v).symm).trans
+        (encard_exchange (dS C₁).symm t1 g1 v (encard_given_eq_taken n₁ v).symm)).trans (eS v)⟩,
+    ⟨D12, D13, D23⟩, U⟩
+
+/-- **Joining the layers.** Two Hamilton cycles `C₁`, `C₂` without a common edge on `T`, copied on
+`x` layers, and the steps up through the layers: if the exchanges at `p₁ q₁` (first cycle) and
+`p₂ q₂` (second) leave the steep colour in one piece, there are three Hamilton cycles. -/
+theorem isHamiltonDecomposableInto [Finite T] {G C₁ C₂ : SimpleGraph T}
+    (hC₁ : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G C₁)
+    (hC₂ : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G C₂) (hd : Disjoint C₁ C₂)
+    (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x) (a₁ : ∀ g, C₁.Adj (p₁ g) (q₁ g))
+    (a₂ : ∀ g, C₂.Adj (p₂ g) (q₂ g))
+    (n₁ : ∀ g, s(p₁ g, q₁ g) ≠ s(p₁ (g + 1), q₁ (g + 1)))
+    (n₂ : ∀ g, s(p₂ g, q₂ g) ≠ s(p₂ (g + 1), q₂ (g + 1)))
+    (n : ∀ g, p₁ g ≠ p₂ g ∧ p₁ g ≠ q₂ g ∧ q₁ g ≠ p₂ g ∧ q₁ g ≠ q₂ g)
+    (key : ∀ {α : Type u} (F : ℕ → T → α), Joined F x s p₁ q₁ p₂ q₂ →
+      ∃ M, ∀ i < x, ∀ t, F i t = M) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (flat (C₁ ⊔ C₂) x ⊔ steep (Equiv.addRight s) x) 3 := by
+  have h₁ : ∀ g, p₁ g ≠ q₁ g := fun g => (a₁ g).ne
+  have h₂ : ∀ g, p₂ g ≠ q₂ g := fun g => (a₂ g).ne
+  obtain ⟨⟨e₁, e₂, e₃⟩, ⟨D12, D13, D23⟩, U⟩ :=
+    colours (h₁ := h₁) (h₂ := h₂) hC₁ hC₂ hd hx hs a₁ a₂ n₁ n₂ n
+  have : Nonempty (Fin x × T) := ⟨(⟨0, by omega⟩, 0)⟩
+  exact isHamiltonDecomposableInto_three e₁ e₂ e₃ D12 D13 D23 U (connected_joined hC₁ hx a₁)
+    (connected_joined hC₂ hx a₂) (steep'_connected hx hs key)
 
 end three
 
