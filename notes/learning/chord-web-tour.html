@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tour of a chord's web</title>
+<meta name="claude:search" content="A playable music figure: a chord's web joins each transposition of the chord to the notes it holds, drawn as two rings. Press play to hear a closed tour that visits every transposition and every note once, each chord handing one held note to the next. Works for chords on 12 notes and a quarter-tone chord on 24 notes, with recorded electric piano, piano, guitar and strings. Also called a Hamiltonian cycle of a cyclic Haar graph.">
+<style>
+  :root { --bg:#f7f5f0; --ink:#1d1b18; --muted:#6a655c; --line:#d8d2c5; --card:#fffdf9;
+          --chord:#b8492a; --note:#22638f; --tour:#b8492a; --done:#d9a441; --soft:#efe9dc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151418; --ink:#ece8e0; --muted:#a09a90; --line:#38353e; --card:#1f1d23;
+            --chord:#f0895c; --note:#6db1e6; --tour:#f0895c; --done:#e2b65a; --soft:#28262d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 14px 56px; }
+  h1 { font-size: 1.5rem; margin: 4px 0 6px; letter-spacing: -.01em; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin: 12px 0; }
+  .seg { display:flex; flex-wrap:wrap; gap:6px; }
+  button { font: inherit; }
+  .seg button, .btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius: 999px;
+    padding: 8px 14px; font-size: .95rem; cursor:pointer; min-height: 42px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.go { background: var(--chord); border-color: var(--chord); color: #fff; font-weight: 600; padding: 8px 22px; }
+  @media (prefers-color-scheme: dark) { .btn.go { color: #1a1206; } }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .keys { display:grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 8px 0 2px; }
+  .keys button { border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius: 9px;
+    padding: 0; min-height: 42px; font-size: .82rem; cursor:pointer; }
+  .keys button[aria-pressed="true"] { background: var(--note); border-color: var(--note); color: #fff; font-weight: 600; }
+  select, input[type=range] { font: inherit; }
+  select { padding: 8px; border-radius: 10px; border:1px solid var(--line); background:var(--card); color:var(--ink); min-height:42px; }
+  .box { background: var(--card); border:1px solid var(--line); border-radius: 16px; padding: 10px; margin-top: 12px; }
+  svg { width: 100%; height: auto; display:block; touch-action: manipulation; }
+  .now { text-align:center; min-height: 3.2em; }
+  .now b { font-size: 1.25rem; }
+  .legend span { display:inline-block; margin-right: 14px; white-space: nowrap; }
+  .dot { display:inline-block; width:11px; height:11px; border-radius:50%; vertical-align:-1px; margin-right:5px; }
+  .dot.n { background: var(--card); border: 2px solid var(--note); }
+  .dot.c { background: var(--chord); }
+  .strip { display:flex; flex-wrap:wrap; gap: 4px 2px; align-items:center; margin-top: 8px; font-size: .9rem; }
+  .strip .c { border:1px solid var(--line); border-radius: 8px; padding: 3px 7px; background: var(--soft); cursor:pointer; color: var(--ink); min-height: 30px; }
+  .strip .c.on { background: var(--chord); border-color: var(--chord); color:#fff; }
+  .strip .l { color: var(--note); padding: 0 3px; font-size: .82rem; }
+  .strip .l.on { font-weight: 700; text-decoration: underline; }
+  #status { min-height: 1.4em; }
+  .verdict { font-weight: 600; margin: 8px 0 2px; }
+  details { margin-top: 18px; }
+  summary { cursor:pointer; color: var(--muted); list-style: none; display:inline-flex; align-items:center; gap:6px; }
+  summary::-webkit-details-marker { display:none; }
+  summary .i { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1px solid var(--muted); font-style: italic; font-family: Georgia, serif; font-size:.85rem; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; }
+  a { color: var(--note); }
+  label.inl { display:inline-flex; align-items:center; gap:6px; font-size:.92rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>A tour of a chord's web</h1>
+  <p>Take a chord and move it to every starting note: these are its <b>transpositions</b>. Put them
+    on the inner ring and the notes on the outer ring, and join each transposition to the notes it
+    holds. That is the chord's <b>web</b>.</p>
+  <p>A <b>closed tour</b> walks the web through every transposition and every note exactly once
+    and returns to its start: each chord hands one held note to the next chord. Press play and
+    listen for that held note.</p>
+
+  <div class="bar"><div class="seg" id="presets" role="group" aria-label="Chord"></div></div>
+  <div id="custom">
+    <div class="keys" id="keys" role="group" aria-label="Notes of the chord"></div>
+    <p class="muted" style="margin-top:2px">Tap notes to build your own chord on 12 notes.</p>
+  </div>
+
+  <div class="box">
+    <div class="now" id="now" aria-live="polite"></div>
+    <div id="web"></div>
+    <p class="muted legend"><span><i class="dot c"></i>a transposition of the chord (tap to hear it)</span>
+      <span><i class="dot n"></i>a note</span></p>
+    <p class="verdict" id="verdict"></p>
+    <p class="muted" id="detail"></p>
+    <div class="strip" id="strip"></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn go" id="play">Play the tour</button>
+    <button class="btn" id="step">Next step</button>
+    <label class="inl">Speed <input type="range" id="speed" min="40" max="140" value="72" aria-label="Speed"></label>
+    <label class="inl">Sound <select id="sound"></select></label>
+  </div>
+  <p id="status" class="muted" role="status"></p>
+
+  <details>
+    <summary><span class="i">i</span> What is proved, and sources</summary>
+    <p class="muted">A web is <b>connected</b> when you can walk from any transposition to any other
+      through shared notes. Proved in Lean: on any <b>note clock</b> (the notes of one octave, counted
+      round), every connected web has a closed tour (<code>ChordWeb.web_isHamiltonian_of_connected</code>, in
+      <code>MusicConjectures/Paths/ChordWebTours.lean</code>). For fewer than 210 notes, so for 12 and 24, a short proof picks three notes of the chord
+      that already connect the web and walks their smaller web.</p>
+    <p class="muted">The two tours marked "checked in Lean" are checked there step by step
+      (<code>isTour_seventh</code>, <code>isTour_neutralSeventh</code>). Tours of other chords are
+      found by this page as you tap.</p>
+    <p class="muted"><b>Sources.</b> S. Bonvicini, T. Pisanski, A. Žitnik, "All generalized rose
+      window graphs are hamiltonian", <a href="https://arxiv.org/abs/2504.16205">arXiv:2504.16205</a>,
+      Proposition 5.1, p. 17 (the statement, where the web is called a cyclic Haar graph and a closed
+      tour a Hamiltonian cycle). B. Alspach, C.-Q. Zhang, "Hamilton cycles in cubic Cayley graphs on
+      dihedral groups", Ars Combinatoria 28 (1989), Theorem 3.1, p. 105 (chords of three notes).
+      Whether every connected web has a tour on every note clock is part of Conjecture 1, p. 2, of
+      the first paper.</p>
+    <p class="muted"><b>Sounds.</b> Recorded notes from the FluidR3 GM sound set (Frank Wen, MIT
+      licence), one per semitone; quarter tones are the nearest recording, tuned.</p>
+  </details>
+</main>
+<script>
+"use strict";
+const NAMES12 = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const mod = (x, n) => ((x % n) + n) % n;
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+
+// Presets. roots/links: a tour checked in Lean (chord on roots[i] holds links[i], and so does the
+// chord on roots[i+1]).
+const PRESETS = [
+  { key: "dom7", label: "C7", n: 12, S: [0, 4, 7, 10], suffix: "7", lean: "isTour_seventh",
+    roots: [0, 5, 11, 2, 4, 9, 3, 6, 8, 1, 7, 10], links: [0, 3, 9, 2, 4, 7, 1, 6, 8, 11, 5, 10] },
+  { key: "maj", label: "C major", n: 12, S: [0, 4, 7], suffix: "" },
+  { key: "m7", label: "Cm7", n: 12, S: [0, 3, 7, 10], suffix: "m7" },
+  { key: "dim7", label: "C°7", n: 12, S: [0, 3, 6, 9], suffix: "°7" },
+  { key: "q24", label: "Quarter tones (24 notes)", n: 24, S: [0, 7, 14, 20], suffix: "", lean: "isTour_neutralSeventh",
+    roots: [0, 17, 11, 18, 4, 21, 15, 22, 8, 1, 19, 2, 12, 5, 23, 6, 16, 9, 3, 10, 20, 13, 7, 14],
+    links: [0, 7, 1, 18, 4, 11, 5, 22, 8, 15, 9, 2, 12, 19, 13, 6, 16, 23, 17, 10, 20, 3, 21, 14] },
+];
+
+// ----- the web and its tours -----
+// pieces of the web: gcd of the note clock and the differences of the chord's notes
+function pieces(n, S) { return S.slice(1).reduce((g, s) => gcd(g, mod(s - S[0], n)), n); }
+// a closed tour by search: chords and notes alternate; fewest ways onward first
+function findTour(n, S) {
+  if (S.length < 2 || pieces(n, S) !== 1) return null;
+  const usedC = new Array(n).fill(false), usedN = new Array(n).fill(false), roots = [0], links = [];
+  usedC[0] = true;
+  let budget = 400000;
+  const waysFromNote = (x) => S.reduce((k, s) => k + (usedC[mod(x - s, n)] ? 0 : 1), 0);
+  const waysFromChord = (r) => S.reduce((k, s) => k + (usedN[mod(r + s, n)] ? 0 : 1), 0);
+  function fromChord(r) {
+    if (--budget < 0) return false;
+    const notes = S.map((s) => mod(r + s, n)).filter((x) => !usedN[x]);
+    if (roots.length === n) {                 // last note must lead back to the first chord
+      for (const x of notes) if (S.some((s) => mod(x - s, n) === roots[0])) { links.push(x); return true; }
+      return false;
+    }
+    notes.sort((a, b) => waysFromNote(a) - waysFromNote(b));
+    for (const x of notes) {
+      usedN[x] = true; links.push(x);
+      const next = S.map((s) => mod(x - s, n)).filter((c) => !usedC[c]).sort((a, b) => waysFromChord(a) - waysFromChord(b));
+      for (const c of next) {
+        usedC[c] = true; roots.push(c);
+        if (fromChord(c)) return true;
+        usedC[c] = false; roots.pop();
+      }
+      usedN[x] = false; links.pop();
+    }
+    return false;
+  }
+  return fromChord(0) ? { roots, links } : null;
+}
+
+// ----- state -----
+let cur = null;          // { n, S, suffix, lean, roots, links } (roots null when there is no tour)
+let pos = -1;            // step along the tour: 2i = chord i, 2i + 1 = held note i; -1 = not started
+let playing = false, timer = null, touched = null;   // touched: a chord tapped outside the tour
+function setChord(p, n, S, suffix) {
+  stop();
+  const sorted = S.slice().sort((a, b) => a - b);
+  cur = { n, S: sorted, suffix: suffix || "", lean: null, roots: null, links: null, preset: p ? p.key : null };
+  if (p && p.roots) { cur.roots = p.roots; cur.links = p.links; cur.lean = p.lean; }
+  else { const t = findTour(n, sorted); if (t) { cur.roots = t.roots; cur.links = t.links; } }
+  pos = -1; touched = null;
+  render();
+}
+
+// ----- sound: recorded samples only -----
+const INSTRUMENTS = [
+  ["electric_piano_1", "Electric piano"], ["acoustic_grand_piano", "Piano"],
+  ["acoustic_guitar_nylon", "Guitar"], ["string_ensemble_1", "Strings"],
+];
+const WEB_SAMPLES = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/";
+const FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* not kept */ } } };
+let ctx = null, master = null, inst = store.get("webTour.sound");
+if (!INSTRUMENTS.some((p) => p[0] === inst)) inst = INSTRUMENTS[0][0];
+const buffers = new Map(), live = new Set();
+const statusEl = document.getElementById("status");
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createDynamicsCompressor();
+    const g = ctx.createGain(); g.gain.value = 0.85;
+    master.connect(g); g.connect(ctx.destination);
+  }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function sample(midi) {
+  const k = inst + "/" + midi;
+  if (!buffers.has(k)) {
+    const file = inst + "-mp3/" + FLAT[midi % 12] + (Math.floor(midi / 12) - 1) + ".mp3";
+    const get = (base) => fetch(base + file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    // the recordings stored beside the page, or the same files on the web when the page stands alone
+    const p = get("samples/").catch(() => get(WEB_SAMPLES))
+      .then((b) => new Promise((ok, no) => audio().decodeAudioData(b, ok, no)));
+    buffers.set(k, p);
+    p.catch(() => buffers.delete(k));
+  }
+  return buffers.get(k);
+}
+const instLabel = () => INSTRUMENTS.find((p) => p[0] === inst)[1].toLowerCase();
+// voices: [{ p: pitch in semitones (MIDI, may be fractional), g: level, at: delay in s }]
+async function playVoices(voices, len) {
+  audio();
+  const t0 = setTimeout(() => { statusEl.textContent = "Loading the " + instLabel() + "…"; }, 350);
+  let bufs;
+  try { bufs = await Promise.all(voices.map((v) => sample(Math.round(v.p)))); }
+  catch (err) {
+    clearTimeout(t0);
+    statusEl.textContent = "The recorded " + instLabel() + " could not be loaded, so nothing plays. Check the connection and try again.";
+    return false;
+  }
+  clearTimeout(t0); statusEl.textContent = "";
+  const now = ctx.currentTime + 0.03;
+  voices.forEach((v, i) => {
+    const src = ctx.createBufferSource(), g = ctx.createGain(), at = now + (v.at || 0);
+    src.buffer = bufs[i];
+    src.playbackRate.value = Math.pow(2, (v.p - Math.round(v.p)) / 12);
+    g.gain.setValueAtTime(v.g, at);
+    g.gain.setValueAtTime(v.g, now + len);
+    g.gain.exponentialRampToValueAtTime(0.001, now + len + 0.3);
+    src.connect(g); g.connect(master);
+    src.start(at); src.stop(now + len + 0.35);
+    live.add(g); src.onended = () => live.delete(g);
+  });
+  return true;
+}
+function hush() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  live.forEach((g) => { try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.03); } catch (e) { /* ended */ } });
+}
+// every chord sits inside one octave from middle C, so a held note is the same key in both chords
+const pitchOf = (x) => 60 + (12 * x) / cur.n;
+function chordVoices(r, hold) {
+  const v = cur.S.map((s) => mod(r + s, cur.n)).sort((a, b) => a - b)
+    .map((x) => ({ p: pitchOf(x), g: x === hold ? 0.62 : 0.36 }));
+  v.push({ p: 48 + (12 * r) / cur.n, g: 0.42 });            // the chord's own starting note, below
+  return v;
+}
+
+// ----- drawing -----
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent, text) {
+  const e = document.createElementNS(SVGNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const noteName = (x) => (cur.n === 12 ? NAMES12[x] : String(x));
+const chordName = (r) => (cur.n === 12 ? NAMES12[r] + cur.suffix : "on " + r);
+const RI = 78, RO = 138;
+const P = (rad, k) => { const a = (2 * Math.PI * k) / cur.n - Math.PI / 2; return [rad * Math.cos(a), rad * Math.sin(a)]; };
+
+function drawWeb() {
+  const box = document.getElementById("web"), n = cur.n, S = cur.S;
+  box.innerHTML = "";
+  const s = el("svg", { viewBox: "-170 -170 340 340", role: "img", "aria-label": "The web of the chord: transpositions inside, notes outside" }, box);
+  const big = n === 12;
+  // which chord and note are lit
+  let litC = null, litN = null, heldNotes = [];
+  if (touched !== null) { litC = touched; heldNotes = S.map((x) => mod(touched + x, n)); }
+  else if (pos >= 0 && cur.roots) {
+    const i = Math.floor(pos / 2);
+    if (pos % 2 === 0) { litC = cur.roots[i]; heldNotes = S.map((x) => mod(litC + x, n)); if (i > 0 || pos > 0) litN = null; }
+    else { litN = cur.links[i]; }
+  }
+  // the web, faint
+  for (let r = 0; r < n; r++) for (const a of S) {
+    const [x1, y1] = P(RI, r), [x2, y2] = P(RO, mod(r + a, n));
+    el("line", { x1, y1, x2, y2, stroke: css("--muted"), "stroke-opacity": 0.22, "stroke-width": 0.8 }, s);
+  }
+  // the tour: all of it thin, the part walked so far thick
+  if (cur.roots) {
+    const pts = [];
+    for (let i = 0; i < n; i++) { pts.push(P(RI, cur.roots[i])); pts.push(P(RO, cur.links[i])); }
+    pts.push(P(RI, cur.roots[0]));
+    el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: css("--tour"),
+      "stroke-width": 1.6, "stroke-opacity": 0.55, "stroke-linejoin": "round" }, s);
+    if (pos > 0) {
+      el("polyline", { points: pts.slice(0, Math.min(pos, 2 * n) + 1).map((p) => p.join(",")).join(" "), fill: "none",
+        stroke: css("--done"), "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+    }
+  }
+  // notes, outer ring
+  for (let x = 0; x < n; x++) {
+    const [px, py] = P(RO, x), on = x === litN, held = heldNotes.includes(x);
+    const g = el("g", { style: "cursor:pointer", tabindex: 0, role: "button", "aria-label": "note " + noteName(x) }, s);
+    el("circle", { cx: px, cy: py, r: 18, fill: "transparent" }, g);
+    el("circle", { cx: px, cy: py, r: on ? (big ? 12 : 8) : (big ? 9.5 : 6), fill: on ? css("--note") : held ? css("--soft") : css("--card"),
+      stroke: css("--note"), "stroke-width": on || held ? 2.6 : 1.5 }, g);
+    const [lx, ly] = P(RO + (big ? 21 : 17), x);
+    el("text", { x: lx, y: ly + (big ? 4 : 3), "text-anchor": "middle", "font-size": big ? 11.5 : 8,
+      "font-weight": on || held ? 700 : 400, fill: on || held ? css("--note") : css("--muted") }, s, noteName(x));
+    const play = () => playVoices([{ p: pitchOf(x), g: 0.6 }], 1.1);
+    g.addEventListener("click", play);
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); play(); } });
+  }
+  // transpositions, inner ring
+  for (let r = 0; r < n; r++) {
+    const [px, py] = P(RI, r), on = r === litC;
+    const g = el("g", { style: "cursor:pointer", tabindex: 0, role: "button", "aria-label": "the chord " + chordName(r) }, s);
+    el("circle", { cx: px, cy: py, r: 16, fill: "transparent" }, g);
+    el("circle", { cx: px, cy: py, r: on ? (big ? 15 : 9.5) : (big ? 12.5 : 7), fill: css("--chord"),
+      stroke: on ? css("--ink") : "none", "stroke-width": 2.2, "fill-opacity": on ? 1 : 0.8 }, g);
+    el("text", { x: px, y: py + (big ? 3.4 : 2.6), "text-anchor": "middle", "font-size": big ? (cur.suffix.length > 1 ? 7.6 : 9.5) : 7,
+      "font-weight": 600, fill: css("--card"), "pointer-events": "none" }, g, big ? chordName(r) : String(r));
+    const tap = () => { stop(); touched = r; render(); playVoices(chordVoices(r, null), 1.5); };
+    g.addEventListener("click", tap);
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tap(); } });
+  }
+}
+
+function spell(r) { return cur.S.map((x) => noteName(mod(r + x, cur.n))).join(" "); }
+function renderNow() {
+  const now = document.getElementById("now"), n = cur.n;
+  if (touched !== null) { now.innerHTML = "<b>" + chordName(touched) + "</b><br><span class='muted'>holds " + spell(touched) + "</span>"; return; }
+  if (!cur.roots) { now.innerHTML = "<span class='muted'>No tour to play for this chord.</span>"; return; }
+  if (pos < 0) { now.innerHTML = "<span class='muted'>" + n + " chords, " + n + " notes, one loop.</span>"; return; }
+  const i = Math.floor(pos / 2) % n;
+  if (pos >= 2 * n) { now.innerHTML = "<b>" + chordName(cur.roots[0]) + "</b><br><span class='muted'>back home: every chord and every note was visited once</span>"; return; }
+  if (pos % 2 === 0) now.innerHTML = "<b>" + chordName(cur.roots[i]) + "</b><br><span class='muted'>holds " + spell(cur.roots[i]) + "</span>";
+  else now.innerHTML = "<b style='color:var(--note)'>" + noteName(cur.links[i]) + "</b><br><span class='muted'>held from " +
+    chordName(cur.roots[i]) + " into " + chordName(cur.roots[(i + 1) % n]) + "</span>";
+}
+function renderStrip() {
+  const strip = document.getElementById("strip"); strip.innerHTML = "";
+  if (!cur.roots) return;
+  const n = cur.n;
+  for (let i = 0; i <= n; i++) {
+    const b = document.createElement("button");
+    b.className = "c" + (touched === null && pos === 2 * i ? " on" : ""); b.textContent = chordName(cur.roots[i % n]);
+    b.addEventListener("click", () => { stop(); touched = null; pos = 2 * i; render(); sound(); });
+    strip.appendChild(b);
+    if (i < n) {
+      const l = document.createElement("span");
+      l.className = "l" + (touched === null && pos === 2 * i + 1 ? " on" : ""); l.textContent = noteName(cur.links[i]) + " →";
+      strip.appendChild(l);
+    }
+  }
+}
+function renderText() {
+  const v = document.getElementById("verdict"), d = document.getElementById("detail"), n = cur.n, k = cur.S.length;
+  const g = k >= 2 ? pieces(n, cur.S) : n;
+  if (k < 2) { v.textContent = "Pick at least two notes."; d.textContent = "One note alone joins each transposition to a single note: nothing to walk."; }
+  else if (g !== 1) {
+    v.textContent = "No tour: this web falls into " + g + " separate pieces.";
+    d.textContent = "Every step between two notes of this chord is a multiple of " + g + (n === 12 ? " half steps" : " steps") +
+      ", so shared notes never lead out of one piece. Tap a chord and follow its notes to see it.";
+  } else if (cur.lean) {
+    v.textContent = "A closed tour, checked in Lean.";
+    d.textContent = "The thick line grows as you play. Each chord is joined to the next by the note written between them." +
+      (n === 24 ? " Here the octave has 24 quarter-tone steps, numbered from 0 = C, and the chord is 0, 7, 14, 20: three stacked neutral thirds (7 steps, between a minor and a major third)." : "");
+  } else if (cur.roots) {
+    v.textContent = "A closed tour, found by this page.";
+    d.textContent = "Lean proves that one exists for every connected web on " + n + " notes; this one comes from a search in your browser.";
+  } else { v.textContent = "The search gave up on this chord."; d.textContent = "A tour exists (proved in Lean), but this page did not find it in time."; }
+  document.getElementById("play").disabled = !cur.roots;
+  document.getElementById("step").disabled = !cur.roots;
+}
+function render() {
+  document.querySelectorAll("#presets button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === cur.preset)));
+  document.getElementById("custom").style.display = cur.n === 12 ? "" : "none";
+  document.querySelectorAll("#keys button").forEach((b) => b.setAttribute("aria-pressed", String(cur.n === 12 && cur.S.includes(+b.dataset.x))));
+  drawWeb(); renderNow(); renderStrip(); renderText();
+  document.getElementById("play").textContent = playing ? "Stop" : "Play the tour";
+}
+
+// ----- playing the tour -----
+const beat = () => 60 / +document.getElementById("speed").value;
+// sound of the current step; returns its length in seconds
+function sound() {
+  const n = cur.n, i = Math.floor(pos / 2) % n, b = beat();
+  if (pos % 2 === 0) {
+    const hold = pos >= 2 * n ? null : cur.links[i];
+    playVoices(chordVoices(cur.roots[i], hold), pos >= 2 * n ? 2.6 * b : 1.9 * b);
+    return pos >= 2 * n ? 0 : 1.5 * b;
+  }
+  playVoices([{ p: pitchOf(cur.links[i]), g: 0.6 }], 0.9 * b);
+  return 0.75 * b;
+}
+function advance() {
+  touched = null;
+  pos = pos >= 2 * cur.n ? 0 : pos + 1;
+  render();
+  return sound();
+}
+function loop() {
+  const d = advance();
+  if (pos >= 2 * cur.n) { playing = false; render(); return; }
+  timer = setTimeout(loop, d * 1000);
+}
+function stop() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  if (playing) { playing = false; hush(); }
+}
+document.getElementById("play").addEventListener("click", () => {
+  if (playing) { stop(); render(); return; }
+  if (!cur.roots) return;
+  audio(); playing = true; touched = null;
+  if (pos >= 2 * cur.n) pos = -1;
+  loop();
+});
+document.getElementById("step").addEventListener("click", () => { if (!cur.roots) return; stop(); advance(); });
+
+// ----- controls -----
+const presetsEl = document.getElementById("presets");
+PRESETS.forEach((p) => {
+  const b = document.createElement("button");
+  b.textContent = p.label; b.dataset.k = p.key;
+  b.addEventListener("click", () => setChord(p, p.n, p.S, p.suffix));
+  presetsEl.appendChild(b);
+});
+const keysEl = document.getElementById("keys");
+NAMES12.forEach((name, x) => {
+  const b = document.createElement("button");
+  b.textContent = name; b.dataset.x = x; b.setAttribute("aria-label", "note " + name);
+  b.addEventListener("click", () => {
+    const S = cur.n === 12 ? cur.S.slice() : [];
+    const at = S.indexOf(x);
+    if (at >= 0) S.splice(at, 1); else S.push(x);
+    S.sort((a, c) => a - c);
+    const p = PRESETS.find((q) => q.n === 12 && q.S.join() === S.join());
+    setChord(p || null, 12, S, p ? p.suffix : "");
+    if (S.length) playVoices(S.map((y) => ({ p: 60 + y, g: 0.4 })), 1.0);
+  });
+  keysEl.appendChild(b);
+});
+const soundEl = document.getElementById("sound");
+INSTRUMENTS.forEach(([k, label]) => {
+  const o = document.createElement("option"); o.value = k; o.textContent = label; if (k === inst) o.selected = true;
+  soundEl.appendChild(o);
+});
+soundEl.addEventListener("change", () => { inst = soundEl.value; store.set("webTour.sound", inst); });
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render());
+setChord(PRESETS[0], PRESETS[0].n, PRESETS[0].S, PRESETS[0].suffix);
+</script>
+</body>
+</html>

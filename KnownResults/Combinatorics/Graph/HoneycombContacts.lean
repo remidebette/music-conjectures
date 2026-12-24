@@ -52,7 +52,9 @@ squares (`PaperLib/Combinatorics/Grid/HararyHarborth.lean`), not for triangles.
 ## Sources
 
 * F. Harary, H. Harborth, "Extremal animals", *J. Combin. Inform. System Sci.* 1 (1976), no. 1,
-  1–8: the least perimeter, for connected sets of triangles, squares and hexagons.
+  1–8: Theorem 4, p. 4, the least number of sides of `N` triangles joined along sides,
+  `N + ⌈(N + √(6 N)) / 2⌉`, each side counted once; so the most shared sides is the number here
+  (equations (4), p. 2, and (21), p. 4).
 * G. Malen, É. Roldán, R. Toalá-Enríquez, "Extremal {p, q}-animals", *Ann. Comb.* 27 (2023),
   169–209, doi:10.1007/s00026-022-00631-1; arXiv:2109.05331v1, Corollary 1.8, p. 6 (numbering of
   arXiv v1): the formula for `N` triangles, credited there to Harary and Harborth.
@@ -656,7 +658,8 @@ theorem contacts_eq_ncard (S : Finset Vertex) :
   · exact absurd (h1.1.symm.trans h2.2.1) (by decide)
 
 /-- **The largest number of edges among `N` vertices of the honeycomb lattice** is
-`2 N - ⌈(N + √(6 N)) / 2⌉` (F. Harary, H. Harborth, 1976, for connected sets). -/
+`2 N - ⌈(N + √(6 N)) / 2⌉` (F. Harary, H. Harborth, 1976, Theorem 4, p. 4, for
+connected sets). -/
 theorem isGreatest_ncard_edgeSet_induce (N : ℕ) :
     IsGreatest {e | ∃ S : Finset Vertex, #S = N ∧
       (graph.induce (S : Set Vertex)).edgeSet.ncard = e}
