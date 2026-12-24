@@ -11,7 +11,9 @@ cycle and from the second one, each arc ending on the note where the next one st
 
 * `SimpleGraph.arcNote`: the note at place `i` of one of the two cycles.
 * **`SimpleGraph.isHamiltonian_of_arcs`**: arcs that share no place, cover both cycles, and match at their ends give a
-  Hamilton cycle. Only inequalities between places, and one equation between notes for each pair of ends, are left to check.
+  Hamilton cycle.
+* **`SimpleGraph.isHamiltonian_of_table`**: the same from a table of places `i + j * K` and `i * C + j`, for `b = K • a` and
+  `a = C • b`. Only linear inequalities and a finite check are left.
 
 **Source.** Ours. The idea to follow the outer and inner edges between the vertices where the cycle turns is that of
 S. Bonvicini and T. Pisanski, "A novel characterization of cubic Hamiltonian graphs via the associated quartic graphs",
@@ -131,5 +133,138 @@ theorem isHamiltonian_of_arcs [NeZero n] (hn : 2 ≤ n) (ha : IsUnit a) (hb : Is
   have h1 : s(x 0, y l) ∈ w.edges := by rw [Sym2.eq_swap]; exact (hwE _).2 h
   have := hw.length_eq_one_of_mem_edges h1
   omega
+
+/-- The place described by `(i, j, w)`: the note `i • a + j • b`, on the first cycle at `i + j * K + w * n` when
+`b = K • a`, on the second one at `i * C + j + w * n` when `a = C • b`. -/
+def tablePlace (n K C : ℤ) (e : Bool) (x : ℤ × ℤ × ℤ) : ℤ :=
+  bif e then x.1 * C + x.2.1 + x.2.2 * n else x.1 + x.2.1 * K + x.2.2 * n
+
+private theorem arcNote_tablePlace {K C : ℤ} (hK : (b : ZMod n) = K * a) (hC : a = C * b) {e : Bool} {x : ℤ × ℤ × ℤ}
+    (hx : 0 ≤ tablePlace n K C e x) : arcNote a b e (tablePlace n K C e x).toNat = x.1 * a + x.2.1 * b := by
+  have h : (((tablePlace n K C e x).toNat : ℤ) : ZMod n) = (tablePlace n K C e x : ℤ) := by rw [Int.toNat_of_nonneg hx]
+  rw [Int.cast_natCast] at h
+  rw [arcNote, nsmul_eq_mul, h]
+  cases e
+  · simp only [tablePlace, Bool.cond_false, Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, mul_zero,
+      add_zero, add_mul]
+    rw [mul_assoc, ← hK]
+  · simp only [tablePlace, Bool.cond_true, Int.cast_add, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, mul_zero,
+      add_zero, add_mul]
+    rw [mul_assoc, ← hC]
+
+/-- **A Hamilton cycle from a table.** On each cycle, `L e` lists the `2 * M` places where arcs start (even) and end (odd),
+in order; `r t` and `f t` say which arc comes at time `t`, and whether it is followed backwards. The arcs of the first cycle
+come at even times. -/
+theorem isHamiltonian_of_table [NeZero n] (hn : 2 ≤ n) (ha : IsUnit a) (hb : IsUnit b) {K C : ℤ}
+    (hK : (b : ZMod n) = K * a) (hC : a = C * b) {M : ℕ} (hM : 0 < M) (L : Bool → ℕ → ℤ × ℤ × ℤ) (r : ℕ → ℕ)
+    (f : ℕ → Bool) (h0 : ∀ e, 0 ≤ tablePlace n K C e (L e 0))
+    (harc : ∀ e, ∀ s < M, tablePlace n K C e (L e (2 * s)) ≤ tablePlace n K C e (L e (2 * s + 1)))
+    (hnext : ∀ e, ∀ s < M - 1, tablePlace n K C e (L e (2 * s + 2)) = tablePlace n K C e (L e (2 * s + 1)) + 1)
+    (hlast : ∀ e, tablePlace n K C e (L e 0) + n = tablePlace n K C e (L e (2 * M - 1)) + 1)
+    (hr : ∀ t < 2 * M, r t < M) (hinj : ∀ t' < 2 * M, ∀ t < t', t % 2 = t' % 2 → r t ≠ r t')
+    (hsurj : ∀ s < M, (∃ t < 2 * M, t % 2 = 0 ∧ r t = s) ∧ ∃ t < 2 * M, t % 2 = 1 ∧ r t = s)
+    (hadj : ∀ t < 2 * M, ∀ t' < 2 * M, t' = (t + 1) % (2 * M) →
+      (fun x : ℤ × ℤ × ℤ => (x.1, x.2.1)) (L (t % 2 == 1) (2 * r t + bif f t then 0 else 1)) =
+        (fun x : ℤ × ℤ × ℤ => (x.1, x.2.1)) (L (t' % 2 == 1) (2 * r t' + bif f t' then 1 else 0))) :
+    (bicirculant {a} {0} {b}).IsHamiltonian := by
+  let P : Bool → ℕ → ℤ := fun e i => tablePlace n K C e (L e i)
+  -- the places increase
+  have hup : ∀ e j, j < M → P e 0 ≤ P e (2 * j) ∧ ∀ i < j, P e (2 * i + 1) < P e (2 * j) := fun e j => by
+    induction j with
+    | zero => exact fun _ => ⟨le_rfl, fun i hi => absurd hi (by omega)⟩
+    | succ j ih =>
+      intro hj
+      obtain ⟨h1, h2⟩ := ih (by omega)
+      have h3 : P e (2 * (j + 1)) = P e (2 * j + 1) + 1 := hnext e j (by omega)
+      have h4 : P e (2 * j) ≤ P e (2 * j + 1) := harc e j (by omega)
+      refine ⟨by omega, fun i hi => ?_⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h5 | rfl
+      · have := h2 i h5; omega
+      · omega
+  have htop : ∀ e s, s < M → P e (2 * s + 1) + 1 ≤ P e 0 + n := fun e s hs => by
+    have h1 : P e 0 + n = P e (2 * M - 1) + 1 := hlast e
+    rcases Nat.lt_or_ge s (M - 1) with h2 | h2
+    · have h3 := (hup e (M - 1) (by omega)).2 s h2
+      have h4 : P e (2 * (M - 1)) ≤ P e (2 * (M - 1) + 1) := harc e (M - 1) (by omega)
+      rw [show 2 * (M - 1) + 1 = 2 * M - 1 by omega] at h4
+      omega
+    · rw [show 2 * s + 1 = 2 * M - 1 by omega]; omega
+  have hpos : ∀ e s, s < M → 0 ≤ P e (2 * s) ∧ P e (2 * s) ≤ P e (2 * s + 1) := fun e s hs => by
+    have h1 : 0 ≤ P e 0 := h0 e
+    have := (hup e s hs).1
+    exact ⟨by omega, harc e s hs⟩
+  have hside : ∀ t, ((t + 1) % 2 == 1) = !(t % 2 == 1) := fun t => by
+    rcases Nat.mod_two_eq_zero_or_one t with h | h <;> simp [Nat.add_mod, h]
+  have hnote : ∀ t < 2 * M, ∀ t' < 2 * M, t' = (t + 1) % (2 * M) →
+      arcNote a b (t % 2 == 1) (bif f t then (P (t % 2 == 1) (2 * r t)).toNat else (P (t % 2 == 1) (2 * r t + 1)).toNat) =
+      arcNote a b (t' % 2 == 1)
+        (bif f t' then (P (t' % 2 == 1) (2 * r t' + 1)).toNat else (P (t' % 2 == 1) (2 * r t')).toNat) :=
+    fun t ht t' ht' h => by
+      have h1 := hadj t ht t' ht' h
+      have h2 := hpos (t % 2 == 1) (r t) (hr t ht)
+      have h3 := hpos (t' % 2 == 1) (r t') (hr t' ht')
+      have key : ∀ {e e' : Bool} {x x' : ℤ × ℤ × ℤ}, 0 ≤ tablePlace n K C e x → 0 ≤ tablePlace n K C e' x' →
+          (x.1, x.2.1) = (x'.1, x'.2.1) →
+          arcNote a b e (tablePlace n K C e x).toNat = arcNote a b e' (tablePlace n K C e' x').toNat := by
+        intro e e' x x' h4 h5 h6
+        obtain ⟨h7, h8⟩ := Prod.mk.inj h6
+        rw [arcNote_tablePlace hK hC h4, arcNote_tablePlace hK hC h5, h7, h8]
+      cases h7 : f t <;> cases h8 : f t' <;> simp only [h7, h8, Bool.cond_false, Bool.cond_true] at h1 ⊢
+      · exact key (h2.1.trans h2.2) h3.1 h1
+      · exact key (h2.1.trans h2.2) (h3.1.trans h3.2) h1
+      · exact key h2.1 h3.1 h1
+      · exact key h2.1 (h3.1.trans h3.2) h1
+  refine isHamiltonian_of_arcs hn ha hb (l := 2 * M - 1) (e := fun t => t % 2 == 1) (f := f)
+    (p := fun t => (P (t % 2 == 1) (2 * r t)).toNat) (q := fun t => (P (t % 2 == 1) (2 * r t + 1)).toNat)
+    (fun e => (P e 0).toNat) (fun t ht => ?_) (fun t t' h1 h2 h3 => ?_) (fun c i h1 h2 => ?_) (fun t ht => ?_) ?_
+  · have h1 := hr t (by omega)
+    have h2 := hpos (t % 2 == 1) _ h1
+    have h3 := htop (t % 2 == 1) _ h1
+    have h4 := (hup (t % 2 == 1) _ h1).1
+    have h5 : 0 ≤ P (t % 2 == 1) 0 := h0 _
+    refine ⟨?_, ?_, ?_⟩ <;> omega
+  · have h4 : t % 2 = t' % 2 := by
+      rcases Nat.mod_two_eq_zero_or_one t with h | h <;> rcases Nat.mod_two_eq_zero_or_one t' with h' | h' <;>
+        simp [h, h'] at h3 ⊢
+    simp only [← h3]
+    have h5 := hr t (by omega)
+    have h6 := hr t' (by omega)
+    have h7 := hpos (t % 2 == 1) _ h5
+    have h8 := hpos (t % 2 == 1) _ h6
+    rcases Nat.lt_or_gt_of_ne (hinj t' (by omega) t h1 h4) with h9 | h9
+    · have := (hup (t % 2 == 1) _ h6).2 _ h9; left; omega
+    · have := (hup (t % 2 == 1) _ h5).2 _ h9; right; omega
+  · -- the arc that holds a place
+    have h5 : 0 ≤ P c 0 := h0 _
+    have h3 : ∀ j, j < M → (∃ s ≤ j, P c (2 * s) ≤ i ∧ i ≤ P c (2 * s + 1)) ∨ P c (2 * j + 1) < i := fun j => by
+      induction j with
+      | zero =>
+        intro _
+        rcases le_or_gt (i : ℤ) (P c (2 * 0 + 1)) with h | h
+        · exact .inl ⟨0, le_rfl, by simp only [Nat.mul_zero]; omega, h⟩
+        · exact .inr h
+      | succ j ih =>
+        intro hj
+        rcases ih (by omega) with ⟨s, h6, h7⟩ | h6
+        · exact .inl ⟨s, by omega, h7⟩
+        · have h7 : P c (2 * (j + 1)) = P c (2 * j + 1) + 1 := hnext c j (by omega)
+          rcases le_or_gt (i : ℤ) (P c (2 * (j + 1) + 1)) with h | h
+          · exact .inl ⟨j + 1, le_rfl, by omega, h⟩
+          · exact .inr h
+    have h4 : P c 0 + n = P c (2 * M - 1) + 1 := hlast c
+    rcases h3 (M - 1) (by omega) with ⟨s, h6, h7, h8⟩ | h6
+    · have h9 : ∃ t < 2 * M, (t % 2 == 1) = c ∧ r t = s := by
+        cases c
+        · obtain ⟨t, h, h', h''⟩ := (hsurj s (by omega)).1; exact ⟨t, h, by simp [h'], h''⟩
+        · obtain ⟨t, h, h', h''⟩ := (hsurj s (by omega)).2; exact ⟨t, h, by simp [h'], h''⟩
+      obtain ⟨t, h, rfl, rfl⟩ := h9
+      refine ⟨t, by omega, rfl, ?_, ?_⟩ <;> omega
+    · rw [show 2 * (M - 1) + 1 = 2 * M - 1 by omega] at h6
+      omega
+  · exact ⟨hside t, hnote t (by omega) (t + 1) (by omega) (Nat.mod_eq_of_lt (by omega)).symm⟩
+  · refine ⟨?_, hnote (2 * M - 1) (by omega) 0 (by omega) ?_⟩
+    · have : (2 * M - 1) % 2 = 1 := by omega
+      simp [this]
+    · rw [Nat.sub_add_cancel (by omega), Nat.mod_self]
 
 end SimpleGraph
