@@ -16,7 +16,7 @@ every coset of `N` once and its product generates `N` (so `N` is cyclic), then t
 translated on the left by the `j`-th power of the product, which runs through `N`.
 
 Source: D. Witte, J. A. Gallian, *A survey: Hamiltonian cycles in Cayley graphs*, Discrete
-Mathematics 51 (1984), 293–304, §2.2.
+Mathematics 51 (1984), 293–304, §2.2, p. 294.
 
 * `FactorGroupLemma.lift w L`: the sequence of vertices, for a word given by its partial products
   `w 0 = 1, w 1, …, w L`; its steps (`lift_step`), its period (`lift_add_card`), and that it
@@ -108,7 +108,7 @@ open FactorGroupLemma
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
-/-- **The Factor Group Lemma** (Witte and Gallian 1984, §2.2). Let `w 0 = 1, w 1, …, w L` be the
+/-- **The Factor Group Lemma** (Witte and Gallian 1984, §2.2, p. 294). Let `w 0 = 1, w 1, …, w L` be the
 partial products of a word in the generators `S` and their inverses, with `L` the index of a
 normal subgroup `N`. If `w 0, …, w (L - 1)` lie in different cosets of `N` and `w L` generates
 `N`, then the Cayley graph of `S` is Hamiltonian. -/

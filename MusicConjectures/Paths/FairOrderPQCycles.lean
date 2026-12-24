@@ -14,7 +14,7 @@ An element outside `N` has order `q` (`IsPQ.pow_eq_one`).
 
 For `d`, `s` outside `N` in different subgroups of order `q`, the Factor Group Lemma
 (`KnownResults/Combinatorics/Graph/FactorGroupLemma.lean`; D. Witte, J. A. Gallian, Discrete Math.
-51 (1984) 293–304, §2.2) lifts two words of `q` generators to Hamiltonian cycles:
+51 (1984) 293–304, §2.2, p. 294) lifts two words of `q` generators to Hamiltonian cycles:
 
 * `exists_cycle_two`: with `s ≡ dᵏ` modulo `N`, `1 ≤ k ≤ q - 1`, the word
   `d^(q-1-k) s d^-(k-1) s`; it uses `d` or `d⁻¹` `q - 2` times and `s` twice;

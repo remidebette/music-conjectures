@@ -390,10 +390,10 @@ turning order below.
 smallest is S = {n, c} with n of order p and c of order q, of degree 4.
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
-are compared in exact fractions, and for orders 21, 39 and 55 the cover is counted edge by edge).
+are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is counted edge by edge).
 
 1. *Lifted cycles* (the Factor Group Lemma: D. Witte, J. A. Gallian, A survey: Hamiltonian
-   cycles in Cayley graphs, Discrete Math. 51 (1984) 293–304, §2.2). If a word w of q generators
+   cycles in Cayley graphs, Discrete Math. 51 (1984) 293–304, §2.2, p. 294). If a word w of q generators
    visits each coset of N once and its product π is not the identity, then w repeated p times is
    a Hamiltonian cycle: π lies in N, so it generates N, and the j-th copy of w is the first one
    translated on the left by πʲ, which runs through N.
@@ -474,9 +474,22 @@ For q = 3 the line holds one class (a = 1), so with the lemma every generating s
 
 *For q ≥ 5, what was tried.* The construction above needs three step sizes with one the
 difference of the other two, which three consecutive powers of r give only when r² + r + 1 = 0.
-A plain search finds a turning order for q = 5, p ≤ 31 and q = 7, p ≤ 43 (larger p not decided
-by that search, none refuted). Two exponents only (steps ±1 and ±r alternately) are not enough:
-that fails for p = 31, r = 4.
+Two exponents only (steps ±1 and ±r alternately) are not enough: that fails for p = 31, r = 4.
+
+*Turning orders found by search: every order pq below 2000.* For q ≥ 5 a turning order is found,
+and then tested from the definition alone, for every residue t of order q modulo p, for 33 of
+the 35 orders pq < 2000 with q ≥ 5 and q dividing p − 1: all from 55 = 11 · 5 to 1655 = 331 · 5,
+and 1703, 1711 and 1751 ([`scripts/fair_pq_turning.py`](../../scripts/fair_pq_turning.py)). For
+1673 = 239 · 7 and 1967 = 281 · 7 the search was stopped before it had one for every t. With
+`fair_order_pq_of_turning` this settles those groups one by one (the Lean check of the tables is
+not done yet). The search grows a path of residues from both ends and, when no new residue fits,
+rotates it: the end is joined to a residue inside the path and the step after that residue is
+dropped, which reverses the tail (the rotation of L. Pósa, *Hamiltonian circuits in random
+graphs*, Discrete Math. 14 (1976) 359–364, here allowed only when the exponents on both sides of
+the new step still differ by one). Short runs repeated from other seeds do better than
+one long run; some residues need a thousand runs (t = 114 modulo 197), most a handful. This is
+a list of cases: no rule that gives a turning order for every p is known, and the search is of
+no use for p in the thousands.
 
 *A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
@@ -504,9 +517,10 @@ r² in a special position modulo p.
 
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. With two or more
-classes cʲ in S, a coset can be walked whole between any two of its levels (a circulant of odd
-order and degree at least 4 is Hamilton-connected: Chen and Quimpo, to be cited with its
-theorem once checked), so the paths through the line first then only need consecutive steps
+classes cʲ in S, a coset can be walked whole between any two of its levels (a connected Cayley
+graph of an abelian group that has degree at least 3 and is not bipartite is Hamilton-connected:
+the theorem of Chen and Quimpo, as stated in B. Alspach, T. D. Parsons, *On Hamiltonian cycles
+in metacirculant graphs*, Ann. Discrete Math. 15 (1982) 1–7, Theorem 2, p. 3), so the paths through the line first then only need consecutive steps
 ±rᵏ of different exponents, the rule of the case q = 3, instead of exponents that differ by 1;
 the line classes must still be used equally, which is not worked out. Neither version is
 proved for q ≥ 5.
@@ -519,6 +533,47 @@ to control that order, or use only squares that meet four cycles.
 A more rigid variant fails outright: choosing, for whole cosets of ⟨cn⁻¹⟩, the
 edge n in place of c (each vertex has one outgoing edge) is too coarse for q = 5, already at
 p = 41.
+
+### Sources
+
+- Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in
+  Cayley graphs*, Discrete Math. 46 (1983) 49–54, Theorem 3.3, p. 51 (a semidirect product of a
+  cyclic group of prime order by an abelian group of odd order;
+  [doi:10.1016/0012-365X(83)90269-8](https://doi.org/10.1016/0012-365X(83)90269-8)), and
+  E. Durnberger, *Connected Cayley graphs of semi-direct products of cyclic groups of prime order
+  by abelian groups are hamiltonian*, Discrete Math. 46 (1983) 55–68, Theorem 3.1, p. 58
+  ([doi:10.1016/0012-365X(83)90270-4](https://doi.org/10.1016/0012-365X(83)90270-4)). Both lift
+  cycles of the quotient, as the lifted cycles above do; neither says how often each generator
+  is used, which is what fairness needs. For the metacirculant graphs on m n vertices, m odd and
+  n prime, Cayley or not: B. Alspach, T. D. Parsons, *On Hamiltonian cycles in metacirculant
+  graphs*, Ann. Discrete Math. 15 (1982) 1–7, Theorem 1, p. 3
+  ([doi:10.1016/S0304-0208(08)73249-3](https://doi.org/10.1016/S0304-0208(08)73249-3)).
+- The Factor Group Lemma: D. Witte, J. A. Gallian, *A survey: Hamiltonian cycles in Cayley
+  graphs*, Discrete Math. 51 (1984) 293–304, §2.2, p. 294
+  ([doi:10.1016/0012-365X(84)90010-4](https://doi.org/10.1016/0012-365X(84)90010-4)); with
+  numbers in K. Kutnar, D. Marušič, D. W. Morris, J. Morris, P. Šparl, *Hamiltonian cycles in
+  Cayley graphs whose order has few prime factors*, Ars Math. Contemp. 5 (2012) 27–71
+  ([arXiv:1009.5795](https://arxiv.org/abs/1009.5795)), p. 6: Corollary 2.8 (a cyclic normal
+  subgroup), Lemma 2.6 (a cyclic subgroup that need not be normal) and Corollary 2.9 (a
+  subgroup of prime order and a quotient cycle through a double edge). The last two are the
+  ones for the line ⟨c⟩, which is not normal: a Hamiltonian cycle of the quotient by ⟨c⟩ (the
+  graph on ℤ/p with x joined to x + 1 and to rx) lifts when its product generates ⟨c⟩.
+- Generators used a prescribed number of times: S. J. Curran, J. A. Gallian, *Hamiltonian cycles
+  and paths in Cayley graphs and digraphs: a survey*, Discrete Math. 156 (1996) 1–18, Theorem 3,
+  p. 3, for abelian groups only. Nothing was found for the non-abelian groups of order pq.
+- Joining cycles along a tree: H. H. Glover, D. Marušič, *Hamiltonicity of cubic Cayley graphs*,
+  J. Eur. Math. Soc. 9 (2007) 775–787, Theorem 1.1 and Section 2
+  ([arXiv:math/0508647](https://arxiv.org/abs/math/0508647), pp. 2–7): a Hamiltonian cycle as
+  the boundary of a tree of faces of a map of the graph. Their groups have even order, so only
+  the method carries over to the squares above. Later: H. H. Glover, K. Kutnar, A. Malnič,
+  D. Marušič, *Hamilton cycles in (2, odd, 3)-Cayley graphs*, Proc. London Math. Soc. 104 (2012)
+  1171–1197, Theorem 1.1, p. 1172.
+- Alternating cycles joined by alternating 4-cycles: A. Contreras-Balbuena, H. Galeana-Sánchez,
+  I. A. Goldfeder, *Alternating Hamiltonian cycles in 2-edge-colored multigraphs*, Discrete
+  Math. Theor. Comput. Sci. 21:1 (2019) #12 ([arXiv:1810.04372](https://arxiv.org/abs/1810.04372)),
+  Theorem 3, p. 3. Its hypothesis (Definition 2, p. 3) asks for an alternating 4-cycle through
+  every alternating path of three edges; here the shortest alternating cycles have 8 edges, so
+  the theorem does not apply and only the way of joining is shared.
 
 ## What could be done next
 

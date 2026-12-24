@@ -33,7 +33,7 @@ of `e` for one of `s` closes the gap. The colours in `N` follow from the paths t
 coset of `N`.
 
 Ours (no source): the theorem, the statements in Lean and the proofs. The cycles come from the
-Factor Group Lemma (D. Witte, J. A. Gallian, Discrete Math. 51 (1984) 293–304, §2.2).
+Factor Group Lemma (D. Witte, J. A. Gallian, Discrete Math. 51 (1984) 293–304, §2.2, p. 294).
 -/
 
 @[expose] public section
