@@ -121,7 +121,7 @@ on blocks), and the `Δ^5` repair.
 ## 5. Results
 
 Two rounds of six processes (each about 13 minutes), seeds 101–114, 205, 306, 407, 508, 609,
-701–706; outputs in `scratchpad/runs/`, merged in `scratchpad/merged.txt`.
+701–706; the run outputs are not kept in the repository.
 
 - **4,821 aperiodic chords**, 737 of them with group `T` alone; 3,471 checked exhaustively
   (every regular cyclic subgroup), the rest with 2,000 sampled regular elements; **4.41 million
@@ -138,8 +138,8 @@ Two rounds of six processes (each about 13 minutes), seeds 101–114, 205, 306, 
   5,772 regular elements with `σ_1 ≠ σ_0`; the 210 map (`Δ` on `M` with its `s`-part dropped
   class by class) is not an automorphism for 5,755 of them. **`Ψ = Δ^5` on `M` is an
   automorphism for all 13,436 elements of the sub-case** (all 5,772 with `σ_1 ≠ σ_0` included).
-  Example chord (`spBsym`, `|G| = 217,800`, `σ_1 = 0`, `σ_0 = 4`): in `scratchpad/runs/r5_9.txt`,
-  first `step210S` line.
+  Example chord (`spBsym`, `|G| = 217,800`, `σ_1 = 0`, `σ_0 = 4`): in the run of seed 9, family
+  `spBsym`, first `step210S` line.
 - Thin coverage: `random`, `nested` (all 196 chords have group `T`); `kindper`, `symm`, `six`,
   `spsym`, `sptie`, `spall` (14–36 chords each, many with group `T` or skipped); 42 chords
   skipped by the group's time or node budget (very symmetric ones, e.g. orbits of multipliers

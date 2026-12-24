@@ -123,10 +123,8 @@ opposite parity, which need not be 1.
 
 ## 3. Computer tests
 
-Script: `scripts/bci_462_census.js` (worktree `out/wt-bci3p`, adapted from
-`bci_210_census.js`; read-only, uncommitted). Raw outputs in
-`C:/Users/remid/AppData/Local/Temp/claude/s/746145511958/scratchpad/r462/run*.txt`; merge with
-`node scripts/bci_462_census.js merge FILE...`.
+Script: `scripts/bci_462_census.js` (adapted from `bci_210_census.js`; read-only). Run outputs are
+not kept in the repository; merge them with `node scripts/bci_462_census.js merge FILE...`.
 
 Families: as at 210 (random, nested, symc, c1/c2/c3/c6, gapA, six, mixed, kindper, orbit, symm,
 tw7), plus, aimed at `q | r − 1`:
