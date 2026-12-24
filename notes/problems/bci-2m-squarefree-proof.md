@@ -676,3 +676,37 @@ are known to be constant.
 - (K) with deeper nests;
 - `6.2*` and `4.4*` above each level.
 
+## `k = 4`: the last pieces, and the proof order
+
+The last pieces are written out in `bci-2m-k4-rest.md`, on paper and not refereed.
+
+- **Lemma T (any `k`).** A row is constant in `y_l` exactly when every twin class of its note
+  fibre meets every finer fibre. This gives "constant rows stay constant" at every level, with no
+  extra hypothesis.
+- **(K) holds in every configuration.** The argument takes a Sylow `q`-subgroup of the group of
+  automorphisms of the half whose fibre maps are unitriangular. It covers Lemma 5.1 and case (c).
+- **Gap 2 at `|W| = 1` holds for every `H_4`.** `θ` acts above level 2 by one element of
+  `Z_{p_4} ≀ Z_{p_3}` on each fibre. A coprime-order argument makes it stabilise every slice, and
+  the edge check of section 7 runs.
+- **The added line in R1, step 3,** is needed and is harmless.
+
+**So BCI holds for every `n = 2·p_1p_2p_3p_4` on paper, given the cited results.** It is not yet
+refereed end to end. The proof order:
+1. Reduction and divisors, by the `2qrp` theorem (section 3).
+2. Chain and normal form (section 4).
+3. Row calculus at levels 3 and 4 (section 7), and at level 2 (`bci-2m-r1-gap1.md`, R1;
+   `bci-2m-nga.md`).
+4. Bottom level:
+   - case (a) (section 8.4);
+   - Lemma 5.1 and case (c) by (K);
+   - case (b) by `bci-2m-gap1-k4.md`.
+5. Equal translations (8.3).
+6. Level 2, with Gap 2.
+7. Level 3: `2qrp`, section 7.
+8. Top level and assembly.
+
+**For `k ≥ 5`:**
+- Gap R in shift form at levels `2 ≤ j ≤ k − 2`;
+- Gap 2 at `i ≤ k − 3`;
+- the multiplier lemmas, which are all that (K) and Gap 1 need.
+
