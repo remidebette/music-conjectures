@@ -178,6 +178,8 @@ generators print).
 | `scripts/backbite_keys.py` | prints the keyed certificate and its check modules for the hexagonal pads; nothing in it is trusted |
 | `scripts/alspach_tours.py` | the tours of the Lean construction for four and six neighbours, note by note (`notes/learning/alspach-tours.json`) |
 | `scripts/alspach_window.py` | one finite pattern of colour exchanges that gives three tours on a whole family of note clocks, such as steps 2, 3, 6 on `6m` notes; `--lean` prints it for `Paths/WindowTours.lean`, which proves that it repeats |
+| `scripts/alspach_families.py` | writes `Paths/WindowFamilies*.lean` from `scripts/alspach_patterns.json`, checks that they contain the uncovered cases up to 60 notes, and counts what stays uncovered (`--count`) |
+| `scripts/alspach_stretch.py` | which of those patterns also stretch in their largest step (computation, not proof) |
 | `scripts/alspach_six.py` | three closed tours that share out the edges of a note graph with six neighbours, for every choice of steps on note clocks and products of two, and which published theorem covers each (Alspach's conjecture; computation, not proof) |
 | `scripts/symmetric_chords.js`, `scripts/symmetric_chords.py` | test of our conjecture on the chords whose notes are all interchangeable (`Paths/SymmetricChords`): candidates, then which are symmetric (enumeration, not proof) |
 | `scripts/bicirculant_cycles.py` | Hamiltonian cycles of the triad graphs (cyclic Haar graphs) of the note clocks of 3 to 16 notes, one per class of offsets, and the first note clock where no two offsets differ by a unit (enumeration, not proof) |

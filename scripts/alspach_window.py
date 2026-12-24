@@ -75,8 +75,8 @@ def search(n, steps, rounds=200, seed=0):
     return None
 
 
-def lean(n, steps, changes):
-    """The pattern as a Lean statement, with one tour of each colour."""
+def tours_of(n, steps, changes):
+    """The closed tour of each colour, from 0."""
     tours = []
     for c in range(len(steps)):
         near = {x: [] for x in range(n)}
@@ -91,6 +91,12 @@ def lean(n, steps, changes):
             before, y = x, near[x][1] if near[x][0] == before else near[x][0]
             tour.append(y)
         tours.append(tour)
+    return tours
+
+
+def lean(n, steps, changes):
+    """The pattern as a Lean statement, with one tour of each colour."""
+    tours = tours_of(n, steps, changes)
     rows = [(i, x, c) for (i, x), c in sorted(changes.items())]
     w = 1 + max(x for _, x, _ in rows)
     return (f"theorem pattern : Pattern !{list(steps)} {n} {w}\n    {rows}\n    !["

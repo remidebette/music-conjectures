@@ -21,6 +21,7 @@ notes bring every strand back to its place.
 * **`isHamiltonDecomposableInto_two_three_six`**: steps 2, 3, 6 on `6 m` notes, `m ≥ 3`.
 * **`isHamiltonDecomposableInto_three_four_six`**: steps 3, 4, 6 on `12 m` notes, `m ≥ 2`.
 
+More families are in `WindowFamilies1.lean` to `WindowFamilies6.lean` (generated).
 `scripts/alspach_window.py` finds patterns and prints them in this form (`--lean`).
 
 These are cases of Alspach's conjecture (B. Alspach, Research problem 59, Discrete Math. 50
@@ -323,6 +324,19 @@ theorem Pattern.isHamiltonDecomposableInto {s : Fin k → ℕ} {n W : ℕ}
   · exact opp _ _ _ _ h1 h2
   · exact opp _ _ _ _ h2 h1
   · obtain rfl := same _ _ _ _ h1 h2; exact hcd (h1'.symm.trans h2')
+
+/-- The same for three steps `a`, `b`, `c` that divide `L`: every note clock of `n`, `n + L`,
+`n + 2 L`, … notes. -/
+theorem Pattern.three {a b c n W L : ℕ} {ch : List (Fin 3 × ℕ × Fin 3)} {t : Fin 3 → List ℕ}
+    (P : Pattern ![a, b, c] n W ch t) (hL : a ∣ L ∧ b ∣ L ∧ c ∣ L) {N : ℕ} (hN : n ≤ N)
+    (hd : L ∣ N - n) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (circulantGraph {(a : ZMod N), (b : ZMod N), (c : ZMod N)}) 3 := by
+  have := P.isHamiltonDecomposableInto hN (by
+    simp only [Fin.forall_fin_succ]
+    simpa using ⟨hL.1.trans hd, hL.2.1.trans hd, hL.2.2.trans hd⟩)
+  convert this using 2
+  ext x; simp [Fin.exists_fin_succ, eq_comm]
 
 /-! ### Two families -/
 

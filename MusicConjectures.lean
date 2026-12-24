@@ -85,6 +85,12 @@ public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
 public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
+public import MusicConjectures.Paths.WindowFamilies1
+public import MusicConjectures.Paths.WindowFamilies2
+public import MusicConjectures.Paths.WindowFamilies3
+public import MusicConjectures.Paths.WindowFamilies4
+public import MusicConjectures.Paths.WindowFamilies5
+public import MusicConjectures.Paths.WindowFamilies6
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords
