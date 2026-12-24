@@ -158,6 +158,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   `gcd(a, b, c, n) = 1`: `circulantGraph {a, b, c}` on `ZMod n` splits into three Hamilton cycles.
   `isHamiltonDecomposableInto_of_sixSteps` says it for elements of `ZMod n`: `±a`, `±b`, `±c` six different
   elements that generate. No other hypothesis; axioms `propext`, `Classical.choice`, `Quot.sound`.
+  `exists_three_hamiltonian_cycles` (`SixWalks.lean`) states it with Mathlib's notions only: three
+  Hamiltonian cycles as closed walks, no edge on two of them, every edge on one.
   - *What is known.* For an odd `n` this is Dean 2007. For an even `n` the published pieces are Dean 2006 and
     Westlund 2012 and 2014 (the join is in the item on `NoteClockSix.lean` below, and for the rest the
     theorems on layers here). The preprint of Peng and Wu above claims the wider statement, for every finite

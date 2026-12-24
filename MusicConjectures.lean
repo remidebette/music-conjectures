@@ -114,6 +114,7 @@ public import MusicConjectures.Paths.LiftedEvenIndex
 public import MusicConjectures.Paths.LiftedSameClass
 public import MusicConjectures.Paths.NinetyLayouts
 public import MusicConjectures.Paths.EvenNoteClock
+public import MusicConjectures.Paths.SixWalks
 public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
 public import MusicConjectures.Paths.WindowFamilies1
