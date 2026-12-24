@@ -501,6 +501,31 @@ the two are searched together). This is
 a list of cases: no rule that gives a turning order for every p is known, and the search is of
 no use for p in the thousands.
 
+*Three step sizes are enough, by search (not proved).* A turning order seems to exist with the
+exponent kept in 0, 1, 2, without going round modulo q: the steps are ±1, ±t, ±t², and every
+second step is ±t. The order q of t then plays no part, and the statement is about any residue:
+
+> for p prime and t with t² ≠ ±1 modulo p, ℤ/p has an order of all its residues whose steps are
+> alternately ±t and one of ±1, ±t².
+
+It gives a turning order for every q ≥ 5 (and q = 3), so it would settle every group of order pq.
+When t² = −1 there are only two step sizes and no such order was found; t then has order 4,
+which does not occur here. Divided by t, the steps are alternately ±1 and one of ±t, ±1/t. The
+steps ±1 pair the residues as dominoes {1, 2}, {3, 4}, …, {p − 2, p − 1}, with 0 last, and the
+other steps are edges of the grid of ℤ/p with the two directions t and 1/t. So the order exists
+exactly when that grid, less one residue (the hole, where the order starts), has a tiling by
+dominoes along t or 1/t which, with the first dominoes, makes one path from the hole to 0. A
+search on tilings (flip two parallel dominoes, or slide the hole, when this does not raise the
+number of loops) finds such a tiling, tested from the definition, for every t and every prime
+p ≤ 401 (3,494 residues up to t → −t and t → 1/t); from 409 to 523 it has left 6 of 2,307
+undecided, (431, 12), (433, 12), (439, 32), (457, 40), (499, 10) and (523, 28), which decides
+nothing ([`scripts/fair_pq_three_steps.py`](../../scripts/fair_pq_three_steps.py); the script
+runs the primes below a bound, 80 by default). A simple
+rule is not enough: the tiling by t alone, with pairs of parallel dominoes flipped once to join
+loops, gives one loop for 78% of the residues up to p = 200; and with the hole kept next to 0,
+flips alone reach one loop for about 90% of them (p = 13, t = 2 is not among them, though it
+has an order with the hole elsewhere). No pattern that repeats row by row has been identified.
+
 *A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
 on the line (m ≤ (q − 1)/2), mixing the paths through N first with other Hamiltonian paths of
