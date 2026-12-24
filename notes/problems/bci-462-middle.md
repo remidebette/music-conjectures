@@ -69,7 +69,7 @@ Legend: **=** unchanged; **#** only the numerals change (listed); **X** fails as
 
 So exactly one step breaks: the level-`r` class step for `c = 3`. Everything else is numerals.
 
-## 2. Repair of §7, case `c = 3` (proved on paper here, refereed, fixes written in; tested, section 3)
+## 2. Repair of §7, case `c = 3` (on paper, refereed, fixes written in; tested, section 3)
 
 Setting after §6: `c'` acts on the `rp`-fibres as `t` (`d ↦ d + 1` on both sides), is affine in
 `s` on each `rp`-fibre and in `x` on each `p`-fibre (normalisations of §4), `N* = {D_0, D_0 + 3}`,
