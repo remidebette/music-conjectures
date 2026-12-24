@@ -1,16 +1,20 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**On paper; not yet refereed; tests pending.**
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except for one
+premise of Gap 2 not re-derived in four places (the multiplier-1 rule of 8.2; see "Repairs written
+in"). Refereed end to end; the repairs are written in but not yet refereed; tested on 2310 and
+2730 with no failure. `k ≥ 5`: open (see the last sections).**
 
-This note tries to write the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
+This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
-step per level. It is an honest audit as much as a proof: **the induction does not close as
-written.** The skeleton (reduction, chain, fibre steps, normalisations, the class step of a
-generic level in its group part, the equal translations, the top level) holds for every `k`;
-the *row calculus* that the 2qrp text uses at its two lower levels holds for every `k` at the
-level just below the top, and at lower levels only under a condition stated in section 7. Two
-gaps are named exactly in section 9. For `k ≤ 3` nothing here is new: the text then reads as
-`bci-2qrp-proof.md`, and the gaps do not arise (section 9 says why).
+step per level. Sections 1–12 are the first audit. The skeleton (reduction, chain, fibre steps,
+normalisations, the class step of a generic level in its group part, the equal translations,
+the top level) holds for every `k`; the *row calculus* that the 2qrp text uses at its two lower
+levels holds for every `k` at the level just below the top, and at lower levels only under a
+condition stated in section 7; the gaps are named in section 9. *Superseded for `k = 4`:* the
+later sections, and the notes they point to, close those gaps there (proof order in "`k = 4`:
+the last pieces"); for `k ≥ 5` they stay open. For `k ≤ 3` nothing here is new: the text then
+reads as `bci-2qrp-proof.md`, and the gaps do not arise (section 9 says why).
 
 ## 1. Statement, coordinates, levels
 
@@ -56,8 +60,9 @@ A slice row `X ⊂ Z_{M_{>i}}` sees coordinate `j > i` iff some position inside 
 row inside `X` is constant in its first coordinate.
 
 **Theorem (target).** For every odd squarefree `m`, every chord on `n = 2m` notes is BCI,
-given the results cited in section 2. *Status:* proved here for `k ≤ 3` (by citation); for
-`k ≥ 4` reduced to the two statements of section 9.
+given the results cited in section 2. *Status:* `k ≤ 3` by citation; `k = 4` proved on paper
+(later sections; proof order in "`k = 4`: the last pieces"); `k ≥ 5` open, with the gaps of
+section 9 in their `k ≥ 5` form (last sections).
 
 ## 2. Cited results
 
@@ -344,24 +349,33 @@ twist lemma (8.1). For `i ≤ k − 2`:
 
 ### 8.3 Equal translations at a level `i ≤ k − 2`
 
-**Claim.** `α_i = β_i`. The difference `δ = β_i − α_i` lies in the `Z_{p_i}`-factor.
+**Claim.** `α_i = β_i`. Let `δ = β_i − α_i ∈ Z_{2m_{≤i}}`. For `i ≥ 2`, `α_i ≡ β_i`
+(mod `2m_{<i}`), so `δ` lies in the `Z_{p_i}`-factor. For `i = 1` that congruence is empty, and
+`δ ∈ Z_2 × Z_{p_1}` may have both coordinates non-zero. So run the steps coordinatewise: call a
+prime `ℓ` of `2m_{≤i}` *active* when the `Z_ℓ`-coordinate of `δ` is not 0 (for `i ≥ 2` only
+`p_i` can be).
 1. `N*_l ≠ ∅` for every `l` (else `A` has the period `e_l`).
 2. `δ ∈ π(H_l)` for every `l > i` (2qrp section 6, items 2–3: `c'` maps `l`-components onto
    `l`-components, adding `α_i` on note positions and `β_i` on block positions below level
-   `i + 1`); so if `δ ≠ 0`, every `H_l`, `l > i`, contains `Z_{p_i}` (by (H)), and every
-   component count at levels `> i` is prime to `p_i`.
+   `i + 1`). By (H) `H_l` is a product of coordinate subgroups, so is `π(H_l)`, and
+   `π(H_l) ⊇ Z_ℓ` gives `H_l ⊇ Z_ℓ`: for each active `ℓ`, every `H_l`, `l > i`, contains `Z_ℓ`,
+   and every component count at levels `> i` is prime to `ℓ`.
 3. `h = c'^R`, `R` the lcm of the orbit lengths of `⟨c'⟩` on components at levels `i+1..k`,
    fixes every component with all multipliers 1 (6.2*_l). Its level-`l` shifts are constant
    on note fibres of each `l`-component (2qrp Lemma 6.3: 4.4*_l for multiplier 1, then
    `Hom(H_l, Z_{p_l}) = 0`).
 4. `g = h^{M'}`, `M' = p_{i+1} ⋯ p_{k−1}`, has zero shifts at levels `i+1..k−1` and acts on
    `Z_{2m/p_k}` by `(RM'α_i, 0)` on notes and `(RM'β_i, 0)` on blocks, multiplier 1 at `k`.
-   The twist lemma's steps 3–5 give the period `(RM'δ, 0, …, 0, c)` of `A`, so `RM'δ = 0`;
-   `R` and `M'` are prime to `p_i`, hence `δ = 0`. ∎
+   The twist lemma's steps 3–5 give the period `(RM'δ, 0, …, 0, c)` of `A`, so `RM'δ = 0`,
+   one coordinate at a time. `R` is prime to every active `ℓ` (`⟨c'⟩` is regular on the
+   components, so its orbit lengths divide the component counts, step 2), and `M'` has none of
+   the primes of `2m_{≤i}`; so an active coordinate of `δ` would be 0. No prime is active, and
+   `δ = 0`. ∎
 
 **Proved given 6.2*_l and 4.4*_l (multiplier-1 form) for `l > i`.** For `i = k − 2` this needs
 them at `l = k − 1, k` only: proved. The 2qrp section 6 is the case `i = 1`, written there
-with `β − α ∈ Z_{2q}` (the bottom is special only in that `α ≡ β (mod 1)` is empty).
+with `β − α ∈ Z_{2q}` (the bottom is special only in that `α ≡ β (mod 1)` is empty, so `δ` has a
+`Z_2`- and a `Z_{p_1}`-coordinate; its "order prime to `rR`" is the coordinatewise step above).
 
 ### 8.4 The bottom level
 
@@ -493,7 +507,10 @@ should be built to carry a known regular non-standard element.
 
 ## 12. Status
 
-- **Proved here** (on paper, not refereed): the reduction and the divisors by induction
+*Superseded:* this is the status when sections 1–11 were written. For `k = 4` see the top of the
+note and the later sections; for `k ≥ 5` the last sections.
+
+- **Proved here** (on paper, not refereed then): the reduction and the divisors by induction
   (section 3); the chain, fibre step and normal form for every `k`; Lemma 4.3w (wreath form);
   the row calculus at levels `k − 1` and `k` (by reading the 2qrp text with
   `Z_{2m_{<k−1}}` for `Z_{2q}`); the product fact (H); the top level (twist and fibre lemmas);
@@ -503,9 +520,11 @@ should be built to carry a known regular non-standard element.
   everything but Lemma 5.1, case (b), case (c); the "iff" of gap 1.
 - **Sketched:** case (c) at the bottom with `c'^{2N}`; the representative rule in full.
 - **Gaps:** R (`(C_j)` for `2 ≤ j ≤ k − 2`), 1 (bottom case (b) with several components at a
-  seen level `l ≥ 3`), 2 (shifts of `θ` at levels `≥ i + 2`). So **`(BCI_4)` is not proved**:
-  at `k = 4` gap R sits at level 2, gap 1 at levels 3–4 of the bottom, gap 2 at level 2.
-- **Not done:** a referee; tests (section 11); the citations themselves.
+  seen level `l ≥ 3`), 2 (shifts of `θ` at levels `≥ i + 2`). So `(BCI_4)` was not proved at
+  that point (superseded: closed in the later sections): at `k = 4` gap R sits at level 2, gap 1
+  at levels 3–4 of the bottom, gap 2 at level 2.
+- **Not done then:** a referee; tests (section 11), both done since (below); the citations
+  themselves.
 
 ## First census on 2310
 
@@ -662,7 +681,8 @@ The argument:
    `Ψ = Δ'^x ∘ Ψ_M` with `x = (1 − e)/2`.
 4. Then `Ψ` has `y`-multiplier ratio `m`, so the class dies, also when `ord(m)` is even.
 
-**Left for `k = 4`:**
+**Left for `k = 4`** (both done since, in `bci-2m-k4-rest.md`; the R1 line became the reordered
+R1 Step 3):
 - statement (K) in nested configurations: an element that moves a half's rows makes the half
   constant. This is the core of Lemma 5.1 and of case (c);
 - one check in Gap 2 at `|W| = 1` when `H_4 ⊇ Z_{p_3}`.
@@ -690,8 +710,8 @@ The last pieces are written out in `bci-2m-k4-rest.md`, on paper and not referee
   the edge check of section 7 runs.
 - **The added line in R1, step 3,** is needed and is harmless.
 
-**So BCI holds for every `n = 2·p_1p_2p_3p_4` on paper, given the cited results.** It is not yet
-refereed end to end. The proof order:
+**So BCI holds for every `n = 2·p_1p_2p_3p_4` on paper, given the cited results.** It has since
+been refereed end to end (next section). The proof order:
 1. Reduction and divisors, by the `2qrp` theorem (section 3).
 2. Chain and normal form (section 4).
 3. Row calculus at levels 3 and 4 (section 7), and at level 2 (`bci-2m-r1-gap1.md`, R1;
@@ -745,3 +765,33 @@ written:
    `bci-2m-gap1-k4.md`.
 7. Give Lemma T's one-line proof.
 
+**Repairs written in** (not refereed):
+1. R1 Step 3 in the order (i)–(iv): `bci-2m-r1-gap1.md`, R1 Step 3; `bci-2m-k4-rest.md`,
+   section 3.
+2. Gap 2 split over every row constant in `y_2` with a non-trivial slice (shapes S, T, R; cases
+   I–III), with the period claim of the "all `Z_{p_3} × S`" branch proved by counting rows:
+   `bci-2m-k4-rest.md`, section 2. It rests on the multiplier-1 premise of section 8.2 (the
+   rule), which that section lists where it was not re-derived.
+3. Section 8.3 run coordinatewise, so that `i = 1` is covered.
+4. R1 Step 2: subgroups of `Z_{p_2} × Z_{p_3}` are products of coordinate subgroups.
+5. Clusters at level 2: `bci-2m-k4-rest.md`, section 2.
+6. Stale statements marked superseded: top of this note, the theorem's status, section 12, the
+   "`k = 4`" sections above; `bci-2m-gap1-k4.md`, sections 4–6, now point to
+   `bci-2m-k4-rest.md`.
+7. Lemma T: twin classes are the cosets of `Per(A_D)`, `bci-2m-k4-rest.md`, section 0.
+
+## Tests of the Gap 1 constructions on 2310 and 2730
+
+`scripts/bci_2m_sdelta.js` builds chords in case (b), with `m = −1`, from a uniform map `κ` that
+fixes the classes. The families vary the multipliers at levels 3 and 4: `±1`, product 1 or not,
+of order 5 (2310) or 3 (2730), and depending on `y_2`, on `y_3`, or on both.
+- There were 1,556 instances on 2310 and 1,100 on 2730. 266 of them are the open configuration:
+  `H_l` misses `Z_{p_2}`, and the non-constant rows see `l` at 2 to 5 intermediate tuples.
+- `(S_Δ)` held in every instance, although some multiplier at a level seen by `Y` was not 1 in
+  about 80% of them.
+- `Δ` on `M` with the levels seen by `Y` dropped killed the class every time.
+- The `Ψ` of `bci-2m-gap1-k4.md` was checked on 1,008 instances. It is an automorphism, fixes
+  the classes, has ratio `m`, and kills the class in every one.
+- The probe proposed in `bci-2m-r1-gap1.md` behaved as predicted: `Δ` fails, the constructions
+  work.
+- Babai found no failure in more than 2,700 elements.

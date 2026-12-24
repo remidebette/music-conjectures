@@ -1,4 +1,7 @@
-# (S_Delta) and Gap 1 at k = 4 (on paper, not refereed)
+# (S_Delta) and Gap 1 at k = 4 (on paper)
+
+Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md). Sections 4-6 now
+point to bci-2m-k4-rest.md.
 
 Notation of bci-2m-squarefree-proof.md, bci-2m-nga.md, bci-2m-r1-gap1.md. k = 4,
 n = 2 q p2 p3 p4, V = Z_{p2} x Z_{p3} x Z_{p4}. Case (b) at the bottom: half eta CN with row Y,
@@ -79,7 +82,7 @@ mu = 1 because c'^{2q} is a non-zero translation). So Delta_N fixes every y2-lay
 for e = 1 then says h_1(a) = h'_eta(a) for the level-4 shifts in each layer a. This is not
 derived here, and it is not needed.
 
-## 4. Lemma 5.1 at k = 4 (outline)
+## 4. Lemma 5.1 at k = 4: the zeta (proof in bci-2m-k4-rest.md)
 
 Mixed half eta: Delta has y1-multipliers alpha != alpha' on its two classes. c'^2 has y1-maps that
 are translations delta, delta' != 0. If delta != delta', take zeta = c'^2; otherwise take
@@ -89,41 +92,21 @@ classes and moves the rows of the half by u != 0. This is the core statement of 
 (K) If a class-fixing zeta in {c'^2, Delta c'^2 Delta^{-1}} moves row w of a half to row w + u,
 u != 0, then the half is constant.
 
-Proof outside nesting:
-1. One W-kind for all rows (u generates Z_q).
-2. A power zeta^{2N}, with exponent prime to q, has multiplier 1 at the seen levels, where
-   H_l contains 0 x Z_q. By D_NC applied to the half, only seen levels matter.
-3. R1 gives one translation per pair: R_{w+u'} = R_w + v(y, w).
-4. Hom(Z_q, Z_{p_l}) = 0 coordinatewise makes v constant. q steps then give qv in Per, so v is
-   in Per by (P2), and the rows are equal.
+Its proof is bci-2m-k4-rest.md section 1, in every configuration (nested, doubly nested and
+locally nested). The outline that stood here (steps 1-4 outside nesting, layer by layer for
+nested rows) is superseded by it and removed.
 
-Nested rows (the y3-dependent lambda_y of nga 2(b)): steps 3-4 must run layer by layer, with
-the 2qrp Gap-A "unit slope" step. This is written in outline only. The doubly nested case
-(H_4 misses Z_{p2} and Z_{p3}) should be written out. Case (c) is (K) for c'^2.
+## 5. Gap 2, |W| = 1, H_4 containing Z_{p3} (superseded)
 
-## 5. Gap 2, |W| = 1, H_4 containing Z_{p3}
+Superseded by bci-2m-k4-rest.md section 2: the nested slice ({w} x S) u (T x Z_{p4}) has shape S
+there, theta does not depend on y2 above level 2, and the assembly needs no frames. The frame
+sketch and the "not checked" item that stood here are removed.
 
-B-row Z_{p2} x X, X = ({w} x S) u (T x Z_{p4}). theta (unitriangular above level 2, fixing the
-pair) must send the only non-trivial y3-difference w to itself. So the y3-shifts are one value
-sigma on both fibres. S aperiodic gives h'(s', y3 + w) = h(s, y3) for all s, s', y3. On the
-pair, theta is therefore
-  eps = (y3 + sigma, y4 + h(y3)) on notes, and tau_w eps tau_w^{-1} on blocks.
-This is the nga 2(e) group Q, with a y3-frame shift w.
+## 6. Status of k = 4 (superseded)
 
-Cluster assembly, sketched: put offsets o on the 2-fibres of a cluster with
-o(f') - o(f) = w on each B-edge. Either the frames are consistent, and the 2qrp section 7 runs
-with Q in frame coordinates; or a cycle has holonomy c != 0, then h(y + c) = h(y), so h is
-constant and the |W| >= 2 argument applies.
-
-Not checked: the N*_2-pairs inside a cluster whose y4-slices sit at y3-differences other than
-the frame's. theta moves y2 there, and the ord(phi) argument meets h as a function.
-
-## 6. Status of k = 4
-
-Closed: gap R (R1); Gap 1 (sections 1-3); the generic-level parts listed in section 12.
-Remaining: (K) in nested configurations (for Lemma 5.1 and case (c)), and the cluster check of
-Gap 2 (section 5). So BCI_4 is not yet proved on paper, but what remains is narrow and has
-no known obstruction.
+Superseded by bci-2m-k4-rest.md section 4: (K) and the Gap 2 cluster check are written there, so
+BCI_4 is proved on paper given the cited results (refereed end to end; the repairs are not
+refereed). What this note proves (Gap 1, sections 1-3) is unchanged.
 
 ## 7. What remains for k >= 5
 

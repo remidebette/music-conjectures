@@ -1,4 +1,8 @@
-# R1 and Gap 1 for k = 4, on paper (not refereed)
+# R1 and Gap 1 for k = 4, on paper
+
+Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md). Steps 2 and 3 of R1
+were rewritten after that referee (its repair of Step 3); the rewrite is not refereed. The Gap 1
+part below is superseded by bci-2m-gap1-k4.md.
 
 Notation of bci-2m-squarefree-proof.md and bci-2m-nga.md. k = 4, primes q = p1 < p2 < p3 < p4.
 
@@ -14,21 +18,54 @@ gives kappa_s = kappa'_{s+e}: one kappa on the pair.
 
 Step 2 (level-4 multipliers). Note 4-fibre (s,y) is joined non-trivially to block (s+e, y+d) iff
 d in W_e; across such a join lambda is equal (top level). So lambda is constant on cosets of
-L = < (e,d) - (e',d') : d in W_e, d' in W_{e'} > <= Z_{p2} x Z_{p3}. L projects onto Z_{p2};
-Hom(Z_{p2}, Z_{p3}) = 0, so L is everything or Z_{p2} x 0, the latter iff W_e = {w} with w
-independent of e ("locally nested"). In R1 (singletons w_e varying) L is everything: one lambda.
+L = < (e,d) - (e',d') : d in W_e, d' in W_{e'} > <= Z_{p2} x Z_{p3}. This group is cyclic of
+squarefree order, so its subgroups are products of coordinate subgroups: 0, Z_{p2} x 0,
+0 x Z_{p3} and everything. L projects onto Z_{p2} (take e != e'), so L is Z_{p2} x 0 or
+everything. It is Z_{p2} x 0 iff d = d' for all such pairs, i.e. W_e = {w} with w independent of
+e ("locally nested"). Otherwise (R1: singletons w_e that vary; or |W_e| >= 2) L is everything,
+and lambda is one value on the pair.
 
-Step 3 (shifts, L everything). The translation carrying lambda S_{e,d} onto its target row is
-unique, so g'(P + (e,d)) - g(P) = C(e,d); hence chi(v) = g(P+v) - g(P) does not depend on P for v
-in the difference set, extends to a homomorphism L -> Z_{p4}, which is 0 (|L| | p2 p3). So g, g', C
-are constant. y3-shifts beta_{s,e} = b'_{s+e} - b_s: two pair maps carrying X_e to one target
-(Lemma 4.3 at level 3) differ by psi in Stab(X_e) with y3-part a translation t and y4-multiplier 1
-(one lambda); psi^{p4} is the y3-translation p4 t, and X_e sees y3, so t = 0. (This avoids the
-trap p3 | p4 - 1, where X_e could be a y3-spiral.) So beta depends on e only; Hom makes it constant.
-Result: one product map Phi = (kappa . + beta) x (lambda . + C), X_{nu e + delta} = Phi(X_e) for
-all e. Shapes S x Z_{p4}, Z_{p3} x R: the same argument on one coordinate. Locally nested: nga 2(b)
-verbatim (a family Phi_y with common y3-part); that argument is local and never uses "H_4 misses
-Z_{p3}".
+Step 3 (shifts, L everything), in four steps whose order matters. Main case: X_e sees y3 and
+y4, so W_e is non-empty and Per(X_e) = 0 (a product of coordinate subgroups missing both). By
+Step 1, kappa_s = kappa'_{s+e} for all s, e, so kappa is one value; by Step 2 so is lambda.
+(i) At fixed (s, e) the shift does not depend on y. For d in W_e the level-4 row S_{e,d} between
+  the 4-fibres (s, y) and (s+e, y+d) goes to the level-4 row of the image pair at y2-difference
+  nu'(s+e) + a' - nu s - a and y3-difference kappa d + beta_{s,e}, beta_{s,e} = b'_{s+e} - b_s;
+  neither depends on y. The image is lambda S_{e,d} + C(s,e,y,d), C(s,e,y,d) = g'_{s+e,y+d} -
+  g_{s,y}. A non-empty, non-full subset of Z_{p4} has no period, so this translation is unique:
+  C(s,e,y,d) = C(s,e,d).
+(ii) g depends on s only. Let d in W_e, d' in W_{e'}, s' = s + e - e'. The block 4-fibre
+  (s+e, y+d) is also (s'+e', (y+d-d') + d'), and the two expressions of g' there give
+  g_{s',y+d-d'} - g_{s,y} = C(s,e,d) - C(s',e',d'), independent of y. So each generator
+  v = (e-e', d-d') of L moves (s, y) to (s, y) + v and changes g by an amount that depends on s
+  and v, not on y. L is everything, so a sum of generators is (0, t) with t != 0; walking along
+  it from (s, y) gives g_{s,y+t} - g_{s,y} = K(s), independent of y. Over the cycle y, y + t,
+  ..., y + p3 t = y the steps sum to 0, so p3 K(s) = 0 in Z_{p4}, K(s) = 0, and g_{s,y} = h(s).
+  Then g'_{s+e,y+d} = h(s) + C(s,e,d) for every block 4-fibre (choose e, then d in W_e): g' =
+  h'(s'), and C(s,e,d) = h'(s+e) - h(s) =: C(s,e).
+(iii) beta depends on e only. Here nu = nu': in every use zeta acts on the pair by
+  y2-translations (zeta = c'^{2p1}, or a power of c' with multiplier 1 at level 2); rows
+  constant in y2 with nu != nu' are Step 5. By (i)-(ii) the pair map at (s, e) is
+  Phi_{s,e}(d, w) = (kappa d + beta_{s,e}, lambda w + C(s,e)), the same for every y and y4, and
+  for fixed e all of them carry X_e onto one target, the slice of the image row at
+  nu e + (a' - a). For s, s' put psi = Phi_{s',e}^{-1} Phi_{s,e}. It stabilises X_e and is
+  (d, w) -> (d + t, w + c) with t = (beta_{s,e} - beta_{s',e})/kappa and
+  c = (C(s,e) - C(s',e))/lambda. Its y4-part is a constant translation: this is where (ii) is
+  used. So psi^{p4} is the y3-translation by p4 t, (p4 t, 0) is in Per(X_e), and X_e sees y3:
+  p4 t = 0, t = 0. Then psi is the y4-translation by c, and X_e sees y4: c = 0. So
+  beta_{s,e} = beta_e and C(s,e) = C_e.
+(iv) Hom = 0 makes everything constant. From b'_{s+e} = b_s + beta_e for all s, e,
+  b_{s+u} - b_s = beta_{u+e} - beta_e does not depend on s, so u -> b_{s+u} - b_s is a
+  homomorphism Z_{p2} -> Z_{p3}, hence 0: b is constant, then b'_{s'} = b + beta_{s'-s} for all
+  s makes beta and b' constant. Likewise h, h' and C, with Hom(Z_{p2}, Z_{p4}) = 0.
+Why the order: before (ii), psi's y4-part would be z -> z + g~(y + t) - g~(y), a shear, and a
+sheared X_e can be stabilised by such a psi with t != 0 (bci-2m-k4-rest.md section 3). Since
+psi is a translation, the trap p3 | p4 - 1 (X_e a y3-spiral) does not arise.
+Result: one product map Phi = (kappa . + beta) x (lambda . + C) with X*_{nu e + delta} = Phi(X_e)
+for all e, X* the slices of the image row (X* = X when zeta fixes the pair), delta = a' - a.
+Shapes S x Z_{p4}, Z_{p3} x R: the same steps on the one coordinate seen. Locally nested: nga
+2(b) verbatim (a family Phi_y with common y3-part); that argument is local and never uses "H_4
+misses Z_{p3}".
 
 Step 4 (no spiral exception for zeta = c'^{2p1}). All 3-fibres of the pair lie in one 3-component
 (every slice sees y3); zeta commutes with c'^{2p1p2}, a translation constant on components:

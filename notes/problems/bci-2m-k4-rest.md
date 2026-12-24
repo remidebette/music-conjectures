@@ -1,4 +1,8 @@
-# The rest of k = 4: (K), the Gap 2 cluster check, the R1 line (on paper, not refereed)
+# The rest of k = 4: (K), the Gap 2 cluster check, the R1 order (on paper)
+
+Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md). Lemma T's proof,
+section 2 and section 3 were rewritten after that referee, with its repairs; the rewrite is not
+refereed.
 
 Notation of bci-2m-squarefree-proof.md, bci-2m-nga.md, bci-2m-r1-gap1.md, bci-2m-gap1-k4.md.
 k = 4, n = 2 q p2 p3 p4, V = Z_{p2} x Z_{p3} x Z_{p4}, coordinates above level 1 written
@@ -10,11 +14,10 @@ Let F be a note l-fibre and F' a block l-fibre, joined by the level-l row A_D. C
 F'-twins when they have the same neighbours in F'. Then: A_D is constant in y_l iff every F'-twin
 class of F meets every (l+1)-fibre of F.
 
-Proof. If A_D = Z_{p_l} x X, the points (s, z) and (s', z) are twins. Conversely, let (0, z) be a
-  twin
-of (1, z*). Comparing neighbourhoods slice by slice gives A_{D,e} = A_{D,e-1} + c for every e, with
-c = z* - z. After p_l steps, p_l c is in Per(A_{D,0}). By (P2), c is in Per(A_{D,0}), so all slices
-are equal. QED
+Proof. Read F and F' in the coordinates (y_l, ..., y_k). The neighbours of P in F' are P + A_D,
+so P, P' are twins iff P' - P is in Per(A_D): the twin classes are the cosets of Per(A_D). Per(A_D)
+is a product of coordinate subgroups (squarefree-proof section 1), so a coset meets every
+(l+1)-fibre (every value of y_l) iff Z_{p_l} is in Per(A_D), i.e. iff A_D is constant in y_l. QED
 
 The criterion uses only edges and the l- and (l+1)-fibres. So **every automorphism that keeps the
 fibre systems maps N*_l-pairs to N*_l-pairs, and maps rows that see y_l to rows that see y_l**, for
@@ -67,74 +70,152 @@ zeta of gap1-k4 section 4. Case (c) is (K) for c'^2. For general k, (K) needs on
 
 ## 2. Gap 2 at level i = 2: the cluster check
 
-theta = theta_{a,b} fixes every 2-fibre and has multiplier 1 at levels 3 and 4 on the fibres of a
-cluster K (by the rule; when H_4 contains Z_{p3}, theta F stays in the 4-component of F, since the
-B-row gives H_4 ⊇ Z_{p2}). On a fibre f, theta acts by s -> phi_f(s), x -> x + b_f(s),
-z -> z + c_f(s, x).
+*Clusters at level 2.* Call a row D in Z_{2q} non-trivial when some slice A_{D,e} is neither
+empty nor full, and let Nt be the set of non-trivial rows. Join the note 2-fibre f to the block
+2-fibre f + D for every D in Nt (non-trivial slices give the edges); a *cluster* is a connected
+part of this graph. So:
+- the note fibres of a cluster form a coset of <Nt - Nt>;
+- every row of Nt joins each note fibre f of a cluster to the block fibre f + D of the same
+  cluster, and each block fibre g to g - D: every fibre of a cluster lies on a pair joined by
+  each row of Nt;
+- between two different clusters every slice is empty or full.
+At k = 3 a non-trivial slice in Z_p sees x, so <Nt - Nt> = pi(H_p) and these are the clusters of
+2qrp section 7 (the rp-fibres of one p-component).
 
-*|W| = 1.* The B-row is Z_{p2} x X with X = ({w} x S) u (T x Z_{p4}). Its y3 kind pattern is not
-constant, so b_g(s') - b_f(s) = 0. S has no period, so c_g(s', x + w) = c_f(s, x) for all
-s, s', x. Every fibre of K lies on a pair joined by this B-row. So on every f in K, theta acts
-above level 2 by eps_f : (x, z) -> (x + sigma_f, z + h_f(x)), and **eps_f does not depend on y2**.
+*Premise (section 8.2, the rule).* For components Gamma_a, Gamma_b meeting one cluster K,
+theta = theta_{a,b} fixes every 2-fibre, has one y2-multiplier mu on the two fibres of each
+N*_2-pair (4.2*_2), and has multiplier 1 at levels 3 and 4 on the fibres of K. On a fibre f of K
+it acts by s -> phi_f(s), x -> x + b_f(s), z -> z + c_f(s, x). Each case below says which part
+of the premise it uses; see the end of this section for what was not re-derived.
 
-Let G_K be the group of families (pi_f), f in K, with pi_f in Q = Z_{p4} wr Z_{p3}, that keep
-every edge inside K when applied with y2 left fixed. Claim: (eps_f) is in G_K.
-- *Rows constant in y2.* theta keeps their edges, and they do not see y2.
-- *N*_2-pairs (f, g).* theta carries A_e to A_{phi(e)} by Phi_x(d, z~) = (d + beta,
-  z~ + h_g(x + d) - h_f(x)), for every x. Phi_x does not depend on s or e, so
-  A_{phi^j(e)} = Phi_x^j(A_e). With o = ord(phi), which divides p2(p2 - 1), Phi_x^o is in
-  Stab(A_e). Since ord(Phi_x) divides p3 p4, which is prime to o, Phi_x itself is in Stab(A_e),
-  for every x and every e. This is the 2qrp argument (ord(phi) kappa_d = 0) with the group Q in
-  place of Z_p. Where the y4-slices sit does not matter, nor does H_4.
+*What is needed* (2qrp section 7). A group G of families (pi_f), f in K, acting above level 2
+with y2 left fixed and keeping every edge inside K, such that the above-2 part eps_{a,b}(K) of
+theta_{a,b} on K is a family in G and these parts compose exactly. Then put
+tau_u(K) = eps_{a_K,u}(K) and Psi = Phi_0 o tau_u(K)^{-1} on the fibres of Gamma_u inside K, as
+below. Let Ct be the set of rows constant in y2 with a non-trivial slice: the B-rows and the
+other rows Z_{p2} x X, X non-trivial, inside components (2qrp section 7, "other rows Z_r x X").
+Ct is in Nt and contains B, which is not empty in this branch.
 
+*Twin step.* Let f, g in K be joined by a row Z_{p2} x X of Ct. The neighbours of (s, x, z) in g
+are Z_{p2} x ((x, z) + X), so the g-twin classes of f are the sets Z_{p2} x ((x, z) + Per(X))
+(Lemma T). theta fixes f and g, so it maps twin classes to twin classes: the class of
+(x + b_f(s), z + c_f(s, x)) modulo Per(X) does not depend on s. Per(X) is a product of
+coordinate subgroups and X is neither empty nor full, so X has one of three shapes:
+- shape S: X sees y3 and y4, Per(X) = 0; then b_f(s) and c_f(s, x) do not depend on s;
+- shape T: X = T x Z_{p4}, Per(X) = 0 x Z_{p4}; then b_f(s) does not depend on s;
+- shape R: X = Z_{p3} x R, Per(X) = Z_{p3} x 0; the class of (x, z) is Z_{p3} x {z}, so
+  c_f(s, x) depends on neither s nor x.
+The same holds on g. Each row of Ct joins every fibre of K, so on every fibre of K the
+conclusion holds for every shape that occurs in Ct. The nested slice of the |W| = 1 case,
+({w} x S) u (T x Z_{p4}) with 0 not in T, has shape S, and so does a sheared slice (seeing y3 and
+y4 with y4-rows that are translates of one row). Every row of Ct has one of the three shapes,
+so the three cases below are exhaustive.
+
+*Case I: Ct has a row of shape S, or rows of both shapes T and R.* On every fibre f of K, theta
+acts above level 2 by eps_f : (x, z) -> (x + sigma_f, z + h_f(x)), and **eps_f does not depend
+on y2** (with shapes T and R together, h_f is a constant). Uses the premise at levels 3 and 4.
+Let G_K be the families (pi_f), pi_f in Q = Z_{p4} wr Z_{p3}, keeping every edge inside K with y2
+left fixed. Claim: (eps_f) is in G_K.
+- *Rows of Ct.* theta keeps their edges, and they do not see y2.
+- *Empty or full slices.* Kept by any family with y2 fixed.
+- *N*_2-pairs (f, g).* theta carries A_e to A_{phi(e)}, phi(e) = mu e + const, by
+  Phi_x(d, w) = (d + beta, w + h_g(x + d) - h_f(x)), beta = sigma_g - sigma_f, for every x.
+  Phi_x does not depend on s, e or z, so A_{phi^j(e)} = Phi_x^j(A_e). With o = ord(phi), which
+  divides p2(p2 - 1), Phi_x^o is in Stab(A_e). Phi_x is unitriangular on Z_{p3} x Z_{p4}, so its
+  order divides p3 p4, prime to o; so Phi_x itself is in Stab(A_e), for every x and every e.
+  This is the 2qrp argument (ord(phi) kappa_d = 0) with the group Q in place of Z_p.
 Because eps does not depend on y2, the above-2 parts compose exactly:
-eps_{a,e}(K) = eps_{a,b}(K) eps_{b,e}(K). Put tau_u(K) = eps_{a_K,u}(K), which is in G_K. Then
-eps_{a,b} = tau_a^-1 tau_b. Define Psi = Phi_0 o tau_u(K)^-1 on the fibres of Gamma_u inside K.
-- *Edges inside Gamma_u.* tau^-1 is in G_K, and Phi_0 is an automorphism.
+eps_{a,e}(K) = eps_{a,b}(K) eps_{b,e}(K).
+
+*Case II: every row of Ct has shape T x Z_{p4}.* The twin step gives b_f(s) = sigma_f on every
+fibre of K, and with the premise at level 3 theta acts on y3 by x -> x + sigma_f. The rows of
+Ct, B-rows included, see only y3, so correct by y3-translations: G3_K is the families (sigma_f)
+of y3-translations, y2 and y4 left fixed, keeping every edge inside K. Claim: (sigma_f) is in
+G3_K.
+- *Rows of Ct.* theta keeps them, so x' - x + sigma_g - sigma_f is in T iff x' - x is; T has no
+  period, so sigma_f = sigma_g on their pairs.
+- *Empty or full slices.* Kept.
+- *N*_2-pairs (f, g), beta = sigma_g - sigma_f.* Needed: (beta, 0) in Per(A_e) for every e. If
+  no slice A_e sees y3 this holds. Otherwise take e with (D, e) in N*_3. With N2 = p2(p2 - 1),
+  theta^{N2} fixes every 3-fibre (phi_f, phi_g are in AGL(1, p2)) and acts on the note 3-fibre
+  (f, s) and the block 3-fibre (g, s + e) by the y3-translations N2 sigma_f and N2 sigma_g.
+  Lemma 4.4*_3 (level k - 1: the 2qrp Lemma 4.4' read at level 3) gives N2 sigma_f = N2 sigma_g,
+  and p3 does not divide N2 (p3 > p2), so beta = 0. Its hypothesis, "A_e has an empty or full
+  y4-row, or p3 does not divide the order of the level-4 multiplier of theta^{N2} on the pair",
+  holds when p3 does not divide p4 - 1, and otherwise by the premise at level 4.
+The y3-parts are constants, so they compose exactly.
+
+*Case III: every row of Ct has shape Z_{p3} x R.* The twin step gives c_f(s, x) = h_f, one
+constant on each fibre f of K, and with the premise at level 4 theta acts on y4 by
+z -> z + h_f. The rows of Ct see only y4, so correct by y4-translations: G4_K is the families
+(h_f) of y4-translations, y2 and y3 left fixed, keeping every edge inside K. Claim: (h_f) is in
+G4_K.
+- *Rows of Ct.* h_f = h_g on their pairs, as R has no period.
+- *Empty or full slices.* Kept.
+- *N*_2-pairs (f, g), gamma = h_g - h_f.* Needed: (0, gamma) in Per(A_e) for every e. Let
+  Rows(e) be the set of y4-rows A_e(d) = {w : (d, w) in A_e}, d in Z_{p3}: at most p3 subsets of
+  Z_{p4}. theta maps the 4-fibres (f, s, x) and (g, s + e, x + d) to a pair at y2-difference
+  phi(e) = mu e + const and some y3-difference d*, and adds h_f, h_g to y4; so
+  A_{phi(e)}(d*) = A_e(d) + gamma. For fixed (s, x), d -> d* is a bijection of Z_{p3} (theta is
+  a bijection between the 4-fibres of the two 3-fibres), so Rows(phi(e)) = Rows(e) + gamma, and
+  Rows(phi^j(e)) = Rows(e) + j gamma. With o = ord(phi), which divides p2(p2 - 1),
+  Rows(e) = Rows(e) + o gamma. If gamma != 0, o gamma generates Z_{p4} (p4 > p2), so Rows(e) is
+  closed under every translation of Z_{p4}. A non-empty, non-full subset of Z_{p4} has p4
+  distinct translates, more than p3 >= |Rows(e)|. So every y4-row of A_e is empty or full,
+  0 x Z_{p4} is in Per(A_e), and so is (0, gamma). If gamma = 0 there is nothing to prove.
+  Level 3 of theta is not used: neither B-rows nor rows of Ct see y3, and d* plays no role.
+The y4-parts are constants, so they compose exactly.
+
+*Assembly, in each case* (G = G_K, G3_K or G4_K). From theta_{a_K,a} theta_{a,b} = theta_{a_K,b}
+and exact composition, eps_{a,b} = tau_a^{-1} tau_b, with tau_u = tau_u(K) in G. Define
+Psi = Phi_0 o tau_u(K)^{-1} on the fibres of Gamma_u inside K.
+- *Edges inside Gamma_u, within K.* tau^{-1} is in G, and Phi_0 is an automorphism.
 - *B-edges between f in Gamma_a and g in Gamma_b.* Write Psi on f u g as
-  (t^{a'} c'^{-a'}) o [ (tau_a^-1)_f on f, (theta_{a,b} tau_b^-1)_g on g ]. The above-2 part of
-  the bracket is the family tau_a^-1, which is in G_K. Its y2-part does not matter, since B-rows do
-  not see y2.
-- *Everything else* is as in the 2qrp text, section 7.
+  (t^{a'} c'^{-a'}) o [ (tau_a^{-1})_f on f, (theta_{a,b} tau_b^{-1})_g on g ]. The part of the
+  bracket that the B-row sees is the family tau_a^{-1} (in Case I the above-2 part; in Case II
+  the y3-part; in Case III the y4-part), which is in G. The rest (y2, and the coordinate not seen
+  in Cases II and III) does not matter, since B-rows do not see it.
+- *Edges between clusters* (empty or full slices) and *everything else*: as in 2qrp section 7.
 
 The frames of gap1-k4 section 5 are not needed.
 
-*The other B-shapes, so the case split is complete.* If some B-row gives y2-independence of both
-parts, the argument above applies (each B-row joins every fibre). Otherwise every B-row has the
-shape T x Z_{p4}, or every B-row has the shape Z_{p3} x S.
-- *All B-rows T x Z_{p4}.* Correct by y3-translations only. Across an N*_2-pair, theta^{N2}, with
-  N2 = p2(p2 - 1), fixes the 3-fibres and acts on them by the y3-translations N2 sigma_f and
-  N2 sigma_g. Lemma 4.4*_3 (level k - 1, with multiplier ratio 1) gives beta = 0 wherever the
-  level-3 row A_e sees y3. Elsewhere (beta, 0) is in Per(A_e).
-- *All B-rows Z_{p3} x S.* The y4-shifts are constant. The y3-translation orbits of the slices are
-  moved by (0, gamma). Since o is prime to p4, some (beta', gamma) is in Per(A_e). Per(A_e) is a
-  product of coordinate subgroups, so (0, gamma) is in Per(A_e).
-- *Translation regime (|W| >= 2, delta_1 != 0; referee).* A_{phi(e)} = A_e + (beta, gamma). By
-  (P2), (beta, gamma) is in Per(A_e).
+**Gap 2 closes at k = 4 in each case of the split, given the premise.**
 
-**Gap 2 is closed at k = 4.**
+*Not re-derived here.* The premise is the multiplier-1 statement of section 8.2 (the rule),
+taken as proved there. Its proof at level l needs theta F in the l-component of F, and
+F_2 - F_1 in H_l, i.e. the components meeting one cluster in one coset of H_2 + pi(H_l). The
+first holds at l = 3 when a B-row sees y3 (H_3 contains Z_{p2}), and at l = 4 when a B-row sees
+y4 at every y3-difference (Case III), or when H_4 contains Z_{p3}, or when theta does not move y3.
+Not re-checked here: a level that no B-row sees (Case I when its shape-S row lies inside a
+component; Case II at level 4, used only when p3 | p4 - 1); l = 4 when theta moves y3 and H_4
+misses Z_{p3} (the setting of nga 2(e), which uses the same premise); and the coset condition
+for clusters defined by connectivity, when no row inside a component sees l.
 
-## 3. The line for R1, Step 3
+## 3. The order of R1, Step 3 (referee's repair, now written in r1-gap1)
 
-Step 3 first makes g, g' and C constant. After that, the two pair maps share the y4-part
-lambda z~ + C, so psi has y4-part equal to the identity. Then psi is the y3-translation by t, and
-psi^{p4} = p4 t. Since psi stabilises X_e, t is in Per(X_e). Because X_e sees y3, t = 0.
+The first version of R1, Step 3 was circular: it took the y4-shift translation C as a function of
+(e, d) alone before knowing that the y3-shifts beta_{s,e} do not depend on s. It is now written
+in r1-gap1 in the order (i) C does not depend on y at fixed (s, e); (ii) g = h(s), g' = h'(s'),
+from a loop of generators of L with non-zero net y3-shift; (iii) the maps psi between pair maps
+with one target have constant y4-part, so psi^{p4} gives t = 0 and beta depends on e only;
+(iv) Hom = 0 makes everything constant.
 
-The line is harmless because the order of the steps already gives it. It is also needed: if the
-y4-shift g(x) of psi were not constant, a sheared X_e = {z - g~(x) in S} would be stabilised by
-psi = (x + t, z + g~(x + t) - g~(x)) with t != 0.
+Step (ii) must come before (iii): if the y4-shift g~(x) of psi were not constant, a sheared
+X_e = {z - g~(x) in S} would be stabilised by psi = (x + t, z + g~(x + t) - g~(x)) with t != 0.
 
 ## 4. Verdict
 
 All pieces at k = 4 are written on paper, so BCI for every n = 2 p1 p2 p3 p4 is proved on paper
-from the cited results. Two of the arguments (sections 1 and 2) are new and have not been
-refereed. Proof order:
+from the cited results. The whole was refereed end to end (last section of
+bci-2m-squarefree-proof.md); the referee's repairs are written in (r1-gap1 Steps 2-3, section 2
+here, Lemma T's proof, squarefree-proof section 8.3) and are not yet refereed. Section 2 rests on
+the premise of section 8.2 as stated there. Proof order:
 1. Reduction, and the divisors through BCI_3 (2qrp): squarefree-proof section 3.
 2. Chain, fibre step, normal form, Lemma 4.3w: section 4.
 3. Row calculus at levels 3 and 4: section 7.
-4. Row calculus at level 2: r1-gap1 R1 (with the line of section 3 here) and nga section 2.
+4. Row calculus at level 2: r1-gap1 R1 and nga section 2.
 5. Bottom level: section 8.4 (unchanged parts, case (a)); Lemma 5.1 and case (c) by (K) (here,
-   section 1, with gap1-k4 section 4); case (b) by gap1-k4 sections 1-3.
+   section 1, with the zeta of gap1-k4 section 4); case (b) by gap1-k4 sections 1-3.
 6. Equal translations at i = 1: section 8.3, with the referee's repairs.
 7. Level-2 class step: section 8.2. Gap 2 by the referee's analysis, nga 2(e), and section 2 here.
    Then section 8.3 at i = 2.
