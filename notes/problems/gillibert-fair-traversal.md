@@ -340,10 +340,66 @@ here; what moves is the list of families. None of the following was checked by u
 
 What no source above covers, to our knowledge: a family of non-nilpotent groups of odd order,
 the first being the non-abelian groups of order pq (ℤ/p ⋊ ℤ/q, q odd dividing p − 1; order 21 is
-inside the census, by search). Our machinery applies as it stands for the polytope side
-(`FairCayley.rank_submodular` and `GreedyVertices` hold for any finite group; with no involution
-the fair vector is the uniform one, which lies in the base polytope); what is missing is a
-Hamiltonian path for each greedy vertex when the first subgroup is a non-normal ℤ/q.
+inside the census, by search). The next section settles them except for one kind of generating set.
+
+## Groups of order pq (our proof on paper, not in Lean; one case open)
+
+G = ℤ/p ⋊ ℤ/q with p, q odd primes, q dividing p − 1: the maps x ↦ rⁱx + a of ℤ/p, r of order q.
+N is the normal subgroup of order p (the translations). An element outside N has order q; two
+of them are **on one line** when they generate the same subgroup of order q (there are p lines).
+There is no involution, so every colour class {s, s⁻¹} has pq edges and a traversal is fair when
+its paths, taken with all their left translates, use every class equally often: it is enough to
+find Hamiltonian paths or cycles with rational weights whose weighted colour counts are equal
+(a cycle stands for the pq paths got by removing one edge).
+
+**Theorem.** Let S generate G. If the generators outside N do not all lie on one line, the
+Cayley graph of S has a fair traversal. (Generators in N are allowed.)
+
+**Open case.** All generators outside N on one line, which forces a generator in N: the
+smallest is S = {n, c} with n of order p and c of order q, of degree 4.
+
+*Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
+are compared in exact fractions, and for orders 21, 39 and 55 the cover is counted edge by edge).
+
+1. *Lifted cycles* (the Factor Group Lemma: D. Witte, J. A. Gallian, A survey: Hamiltonian
+   cycles in Cayley graphs, Discrete Math. 51 (1984) 293–304, §2.2). If a word w of q generators
+   visits each coset of N once and its product π is not the identity, then w repeated p times is
+   a Hamiltonian cycle: π lies in N, so it generates N, and the j-th copy of w is the first one
+   translated on the left by πʲ, which runs through N.
+2. *Two generators on different lines.* Let d, s be outside N on different lines, s ≡ dᵏ modulo
+   N with 1 ≤ k ≤ q − 2 (take s⁻¹ when k = q − 1), and write s = dᵏν, ν ≠ 1 in N. If k = 1 the
+   word d^(q−1) s has product d⁻¹s = ν ≠ 1. Otherwise d^(q−1−k) · s · d^−(k−1) · s visits
+   the cosets 0, …, q−1−k, then q−1 down to q−k, then 0, and its product is ν′ν with ν′ a
+   conjugate of ν by a power of d: ν′ = ν^ρ with ρ of odd order q, so ρ ≠ −1 and the product is not 1.
+   The cycle has q − 1 or q − 2 edges of d in each word, and 1 or 2 of s: it is **heavy in d**.
+   Exchanging the roles gives the cycle heavy in s.
+3. *A line and one more.* Let A be a classes on one line (a ≤ (q − 1)/2) and s off the line.
+   For d in A let x_d ∈ {q − 1, q − 2} and y_d ∈ {1, 2} be the numbers of d-edges per word in the
+   cycles heavy in d and heavy in s. Give them weights w_d and w′_d with
+   w_d x_d + w′_d y_d = q/(a + 1) for every d and total weight 1; then s also gets q/(a + 1).
+   The totals W_d = w_d + w′_d can be any numbers between q/((a+1)x_d) and q/((a+1)y_d), and
+   they must sum to 1. The upper bounds sum to at least aq/(2(a+1)) ≥ 1. The lower bounds sum to
+   at most 1: for a ≤ (q − 3)/2 because aq ≤ (a + 1)(q − 2); for a = (q − 1)/2 the line is full,
+   one of its classes is ≡ s^±1 modulo N and has x_d = q − 1, and
+   1/(q−1) + (q−3)/(2(q−2)) ≤ (q+1)/(2q) (cross-multiplied, the two sides differ by 2).
+4. *No generator in N.* With l classes on at least two lines: if one class b stands alone
+   against a single line, this is step 3. Otherwise use the sets (line ∪ {b}), b off the line,
+   each with the weights of step 3, the sets of a line of t classes sharing a total weight
+   proportional to (l − t)/(l − t − 1): every class is then covered equally.
+5. *Generators in N.* Let m classes lie in N and l outside, k = m + l. For n in N and s outside,
+   the path that walks each coset of N by n and steps by s between cosets has q(p − 1) edges of
+   n and q − 1 of s. Averaged over n and s, with weight λ = m(pq − 1)/(kq(p − 1)), together with
+   the cycles of step 4 with weight 1 − λ, every class gets (pq − 1)/k. λ < 1 because
+   m(q − 1) < lq(p − 1) (m ≤ (p − 1)/2). ∎
+
+*The open case, what was tried.* With one line outside N the lifted cycles do not exist (every
+word of step 1 has product 1). The rank polytope route asks, for the order "c first", for a
+path through the p cosets of ⟨c⟩ that walks each coset whole. Writing the elements as (a, i),
+this is a walk on ℤ/p whose steps are ±rⁱ, the exponent i changing by ±1 at each step, that
+visits every residue once. A plain search finds one for q = 3, p ≤ 37; q = 5, p ≤ 31; q = 7,
+p ≤ 43 (larger p not decided by that search, none refuted). Using two exponents only (steps ±1
+and ±r alternately) is not enough: it fails for p = 37, r = 10 and p = 31, r = 4. A weaker
+target suffices for S = {n, c}: one Hamiltonian path with at most (pq − 1)/2 edges of n.
 
 ## What could be done next
 
