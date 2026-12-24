@@ -8,6 +8,8 @@ public import KnownResults.Combinatorics.Additive.SidonNoteClock
 public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
 public import KnownResults.Combinatorics.Additive.SidonCubes
 public import KnownResults.Combinatorics.Additive.SidonBox
+public import KnownResults.Combinatorics.Additive.SidonWittTwo
+public import KnownResults.Combinatorics.Additive.SidonClocksOfFour
 public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Combinatorics.Graph.CirculantCokernel
 public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel

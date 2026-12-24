@@ -1,0 +1,108 @@
+# Which abelian groups the Sidon cases leave open (Green 31, abelian version)
+
+Left to Solve: [Green31…abelian](https://lefttosolve.com/p/Green31.green_31.variants.abelian).
+Lean: `MusicConjectures/Chords/GreenSidon.lean` (the bridge) and the `Sidon*` files of
+`KnownResults/Combinatorics/Additive/`.
+Learning path: [`../learning/sidon.md`](../learning/sidon.md).
+
+## The question in plain words
+
+Take a finite abelian group `G` of order `n`. A **Sidon set** in `G` is a set where two sums
+`a + b` and `c + d` are equal only for the same pair. On a note clock, it is a chord where no
+interval comes back. B. Green asks if every `G` has a Sidon set of at least `0.01 √n` elements
+(*100 open problems*, problem 31).
+
+## What the Lean files prove
+
+`GreenSidon.abelianStatement_of` gives the statement for `G` when one of these is true:
+
+1. `n ≤ 562 500 000 000`.
+2. `n ≤ 1250 · e`, where `e` is the exponent of `G`.
+3. `G` is a product of at most 11 cyclic groups.
+4. `p • x = 0` for all `x`, for a prime `p ≤ 10 000`.
+5. `G` is `F × F` for a finite field `F`.
+6. `G` is `(ℤ / 4) ^ m`, a product of clocks of four notes.
+
+Case 6 uses Witt vectors of length two over a field `F` with `2 ^ m` elements. This group is
+`(ℤ / 4) ^ m`. The Teichmüller lifts `τ x = (x, 0)` add as `τ a + τ b = (a + b, a b)`. The sum and
+the product fix the pair `{a, b}`, so the `2 ^ m` lifts form a Sidon set (`SidonWittTwo.lean`,
+`SidonClocksOfFour.lean`).
+
+## The groups left
+
+A group is left when all six conditions are false. Condition 3 is false exactly when some prime
+`p` has `p`-rank at least 12, that is, `G` holds `(ℤ / p) ^ 12`. So `p ^ 12` divides `n`.
+
+- **The smallest order left is `562 500 001 792 = 2 ^ 11 · 274 658 204`.** It is the first
+  multiple of `2 ^ 12` above the bound of condition 1. One group of this order is left:
+  `(ℤ / 2) ^ 11 × ℤ / 274 658 204`. Its 2-rank is 12, its exponent is `n / 2048`, and it is not
+  elementary.
+- **Elementary groups.** `(ℤ / p) ^ k` is left only for `p > 10 000` and `k` odd, `k ≥ 13`. An
+  even `k` is condition 5, `k ≤ 11` is condition 3.
+- **Bounded exponent.** These families stay open in the literature:
+  - `(ℤ / 4) ^ a × (ℤ / 2) ^ b` with `a` and `b` both large. For `b ≤ 13`, the quotient
+    `(ℤ / 4) ^ a` and the transfer of Babai–Sós Corollary 5.7 give the statement on paper. The
+    bridge does not have this case.
+  - `(ℤ / p²) ^ k` for a prime `p ≥ 5`.
+  - `(ℤ / 8) ^ k`.
+
+  In these groups no relative difference set with parameters `(n, n, n, 1)` exists (Zhou; Pott,
+  Schmidt and Zhou). That rules out the analogue of the Teichmüller set, not a Sidon set of
+  `c √n` elements.
+
+All the orders left are above `5.6 · 10¹¹`. No computation can check the statement there group by
+group. A proof for these groups needs a new construction, not a larger search.
+
+## Computations (not in Lean)
+
+- `(ℤ / 9) ^ m` has a Sidon set of `(3 ^ m + 1) / 2` elements: half of the Teichmüller set of the
+  Galois ring `GR(9, m)`, one of each pair `a`, `−a`. Checked by computer for `m ≤ 4`. Not found
+  in the literature.
+- The same half set is not a Sidon set for `p ≥ 5`.
+- The largest Sidon set in `(ℤ / 5) ^ 3` has 9 elements (exhaustive search).
+
+## Where the constants come from
+
+The limits 11 and 1250 follow from two constants of the proofs.
+
+| Limit | Comes from | Proof |
+| --- | --- | --- |
+| 11 cyclic factors | `N ≤ 4 · #A²` for a Sidon set `A ⊆ [0, N)` of integers, and a loss of 2 for each factor | `Nat.exists_isSidon_subset_range`, `SidonBox.lean` |
+| `1250 · e` | `m ≤ 8 · #S²` on a note clock of `m` notes; `10 000 / 8 = 1250` | `ZMod.exists_isBabaiSosSidon_le_eight_mul_sq`, `SidonNoteClock.lean` |
+
+Both constants come from Bertrand's postulate: a prime `q` with `√N ≤ q ≤ 2 √N`. A prime closer to
+`√N` turns `4` into `1 + ε` and `8` into `2 + ε`. That moves the limits to about 13 factors and
+`5000 · e`. Mathlib has no theorem on primes in short intervals, so the files keep Bertrand.
+Either way the region left stays infinite: the loss of 2 for each factor stays.
+
+## Open questions for this project
+
+1. **Products.** Is there a product rule: a Sidon set in `G` and one in `H` give one in `G × H`
+   with a loss that does not grow with the number of factors? Such a rule removes the limit of
+   11 factors.
+2. **Rank 12 at the prime 2.** Is there a direct construction for `(ℤ / 2) ^ 11 × ℤ / m`, from a
+   Sidon set in `ℤ / m` and the cube set of `SidonCubes.lean`?
+3. **Mixed clocks of four and two.** `(ℤ / 4) ^ a × (ℤ / 2) ^ b` is the simplest family left. Is
+   there a Sidon set of `c √n` elements with `c` independent of `a` and `b`?
+4. **Clocks of nine.** Does the half Teichmüller set of `GR(9, m)` stay a Sidon set for every `m`?
+   A proof adds `(ℤ / 9) ^ m` to the bridge.
+
+## Sources
+
+- B. Green, *100 open problems*, problem 31.
+- L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
+  Combin. 6 (1985), 101–114: Proposition 5.1 p. 106 (`F × F`), Corollary 5.4 p. 107
+  (`(ℤ / m) ^ k`), Remarks 5.5–5.6 p. 107 (note clocks), Corollary 5.7 p. 107 (transfer).
+- S. Eberhard, F. Manners, *The apparent structure of dense Sidon sets*, Electron. J. Combin.
+  30(1) (2023), [arXiv:2107.05744](https://arxiv.org/abs/2107.05744), p. 8: a Sidon set of
+  `2 ^ d` elements in `C₄ ^ d`.
+- C. Kaspers, A. Pott, J. Combin. Des. 27 (2019),
+  [arXiv:1807.02055](https://arxiv.org/abs/1807.02055), Proposition 5.8 pp. 15–16: the
+  Teichmüller set of `GR(4, r)` is a `(2 ^ r, 2 ^ r, 2 ^ r, 1)` relative difference set relative
+  to `2 GR(4, r)`.
+- A. R. Hammons, P. V. Kumar, A. R. Calderbank, N. J. A. Sloane, P. Solé, *The `ℤ₄`-linearity of
+  Kerdock, Preparata, Goethals, and related codes*, IEEE Trans. Inform. Theory 40 (1994),
+  301–319: properties (P1)–(P3) of the Teichmüller set.
+- Y. Zhou, J. Combin. Des., [arXiv:1211.2942](https://arxiv.org/abs/1211.2942), Theorem 1.1 p. 2.
+- A. Pott, K.-U. Schmidt, Y. Zhou, survey, [arXiv:1401.3294](https://arxiv.org/abs/1401.3294),
+  Theorem 3.4 p. 5.
