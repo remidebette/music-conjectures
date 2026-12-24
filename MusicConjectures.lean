@@ -2,6 +2,7 @@ module
 
 public import MusicConjectures.Regions.FundamentalDomains
 public import MusicConjectures.Regions.NoteGrid
+public import MusicConjectures.Regions.OneOctave
 public import MusicConjectures.Regions.DomainConverse
 public import MusicConjectures.Regions.FoldedGraph
 public import MusicConjectures.Regions.FoldedMatrixTree
@@ -38,6 +39,7 @@ public import MusicConjectures.Chords.SandpileCurveStep
 public import MusicConjectures.Chords.SandpileCurveTheta
 public import MusicConjectures.Chords.SandpileCurveUnits
 public import MusicConjectures.Chords.SandpileGeneral
+public import MusicConjectures.Chords.SandpileTemperament
 public import MusicConjectures.Chords.SandpileH2
 public import MusicConjectures.Chords.SandpileH2Assembly
 public import MusicConjectures.Chords.SandpileH2Examples
@@ -52,6 +54,7 @@ public import MusicConjectures.Chords.SandpileThreeAdic
 public import MusicConjectures.Chords.SandpileTriadCount
 public import MusicConjectures.Chords.SandpileTriadThreeAdic
 public import MusicConjectures.Chords.SandpileThreePart
+public import MusicConjectures.Chords.SandpileTreeDivisibility
 public import MusicConjectures.Chords.SandpileUlm
 public import MusicConjectures.Chords.SandpileTorusColon
 public import MusicConjectures.Chords.SandpileTorusCoords
@@ -200,6 +203,7 @@ public import MusicConjectures.Chords.TriadOneThree
 public import MusicConjectures.Chords.TriadRigidity
 public import MusicConjectures.Chords.TriadTheorem
 public import MusicConjectures.Chords.TriadThird
+public import MusicConjectures.Chords.TriadClusters
 public import MusicConjectures.Chords.HexRigidity
 public import MusicConjectures.Chords.NoteCounts
 public import MusicConjectures.Chords.PairCounts

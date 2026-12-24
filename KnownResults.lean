@@ -2,6 +2,8 @@ module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Combinatorics.Graph.CirculantDistance
+public import KnownResults.Combinatorics.Graph.CirculantCokernel
+public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.ParityHierarchy
 public import KnownResults.Computability.OmegaAutomata.UltimatelyPeriodic
@@ -56,9 +58,11 @@ public import KnownResults.Combinatorics.VoiceLeading.EvenTransposition
 public import KnownResults.Combinatorics.VoiceLeading.DominantResolution
 public import KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
 public import KnownResults.Combinatorics.Graph.BrickHamiltonian
+public import KnownResults.Combinatorics.Graph.HoneycombContacts
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
 public import KnownResults.Combinatorics.Graph.FactorGroupLemma
+public import KnownResults.Combinatorics.Graph.SpanningTreeDivisibility
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
