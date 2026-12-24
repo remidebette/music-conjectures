@@ -5,6 +5,7 @@ public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
 public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePower
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrime
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 public import KnownResultsPaperLib.Combinatorics.Additive.SandsTwoPrimes

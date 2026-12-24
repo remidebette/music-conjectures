@@ -69,7 +69,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | Orders | Source | Among 12, 16, 24, 48, 72, 96, 144 |
 |---|---|---|
 | p^k | I. Łaba, J. London Math. Soc. 65 (2002), Thm 1.5(ii), Cor. 1.6(ii) p. 3; in Lean here, `SpectralPrimePower.lean` | 16 |
-| p^n q | R. D. Malikiosis, M. N. Kolountzakis, Discrete Analysis 2017:12, Thm 1.2 p. 2 | 12, 24, 48, 96 |
+| p^n q | R. D. Malikiosis, M. N. Kolountzakis, Discrete Analysis 2017:12, Thm 1.2 p. 2; in Lean here by another proof, `SpectralPrimePowerMulPrime.lean` | 12, 24, 48, 96 |
 | p^n q² | G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, Analysis & PDE 13 (2020), Thm 2.5, 2.6 p. 5 of arXiv 1807.02844v3 | 12, 24, 48, 72, 96, 144 |
 | p^m q^n when p < q and (m ≤ 9 or n ≤ 6), or p^(m-2) < q⁴ | R. D. Malikiosis, Forum Math. Sigma 10 (2022) e23, Thm 1.4 p. 3 | all but 16 |
 | p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 | all |
@@ -107,7 +107,10 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
   `decide` can run, and would not close H2.
 - Proved: a nonempty rhythm on `p ^ k` pulses tiles exactly when it is spectral
   (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePower.lean`).
-- Next, not started: orders p^n q (12, 24, 48, 96), then 72.
+- Proved: the same on `p ^ k * q` pulses, `p ≠ q` primes, so on 12, 24, 48 and 96
+  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePowerMulPrime.lean`; the proof, not
+  the one of Malikiosis and Kolountzakis, is outlined at the top of the file).
+- Next, not started: orders p^n q², for 72 and 144.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
