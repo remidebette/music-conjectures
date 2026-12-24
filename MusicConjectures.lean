@@ -53,6 +53,7 @@ public import MusicConjectures.Chords.SandpileThreeAdic
 public import MusicConjectures.Chords.SandpileTriadCount
 public import MusicConjectures.Chords.SandpileTriadThreeAdic
 public import MusicConjectures.Chords.SandpileThreePart
+public import MusicConjectures.Chords.SandpileTreeDivisibility
 public import MusicConjectures.Chords.SandpileUlm
 public import MusicConjectures.Chords.SandpileTorusColon
 public import MusicConjectures.Chords.SandpileTorusCoords
@@ -193,6 +194,7 @@ public import MusicConjectures.Chords.TriadOneThree
 public import MusicConjectures.Chords.TriadRigidity
 public import MusicConjectures.Chords.TriadTheorem
 public import MusicConjectures.Chords.TriadThird
+public import MusicConjectures.Chords.TriadClusters
 public import MusicConjectures.Chords.HexRigidity
 public import MusicConjectures.Chords.NoteCounts
 public import MusicConjectures.Chords.PairCounts
