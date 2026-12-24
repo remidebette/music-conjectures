@@ -5,7 +5,7 @@
 | Id on Left to Solve | `arxiv-2504.16205` (nothing taken, nothing sent) |
 | Source | S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", arXiv:2504.16205 (v3), Conjecture 1 p. 2 |
 | Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/Paths/FairClock.lean`, `triad`) |
-| State here | proved in Lean for the cyclic Haar graphs (webs of chords) of any valence when n has at most three distinct prime factors, so on every note clock of fewer than 210 notes (`web_isHamiltonian`, the source's Proposition 5.1), and for every connected triad graph (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
+| State here | proved in Lean for the cyclic Haar graphs (webs of chords) of any valence, on every note clock (`web_isHamiltonian_of_connected`, after Chen et al.; the source's Proposition 5.1, for at most three distinct prime factors, is `web_isHamiltonian`), so for every connected triad graph too (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
 
 Learning path: [`../learning/chord-web-tours.md`](../learning/chord-web-tours.md), with a page to play the tours, [`../learning/chord-web-tour.html`](../learning/chord-web-tour.html).
 
@@ -90,9 +90,18 @@ before.
   every interval of the chord (`scripts/web_tours.py`): `isTour_seventh`, the dominant seventh chord
   {0, 4, 7, 10} on 12 notes, through the roots 0 5 11 2 4 9 3 6 8 1 7 10; `isTour_neutralSeventh`, the
   chord {0, 7, 14, 20} on 24 notes.
-- Not reached: four prime factors. On 210 notes no three notes of {0, 6, 20, 195} generate, though
-  its web is connected; n is even there, so Alspach, Chen and Dean's theorem (above) gives the tour
-  on paper. For odd n the first number with four prime factors is 1155.
+- **`SimpleGraph.isHamiltonian_cyclicHaar_of_connected`** (`CyclicHaarAll.lean`), on chords
+  **`web_isHamiltonian_of_connected`**: every connected web, on any number of notes. It follows Chen et al.
+  (above) with changes that also cover even n: a count of cyclic permutations (`CyclicCut.hasManyCuts`) gives
+  the paths that are joined. The kernel checks the count up to 1440000, by a table below 2000 and by an
+  estimate checked on ranges above; from there on the estimate is proved. For
+  their count, for odd modulus (Proposition 3.2, p. 5), we could not verify display (18), p. 9, and so
+  Lemma 3.5 and display (19), pp. 8–10, because summation by parts gives us Φ(n) = φ(1) + … + φ(n) where
+  the display has φ(n). Our proof uses Φ(n) there, with a sharper bound for the remainder; and numbers of
+  cosets that are coprime in pairs take the place of odd order.
+- Where three offsets do not suffice: on 210 notes no three notes of {0, 6, 20, 195} generate, though its
+  web is connected. For even n Alspach, Chen and Dean's theorem (above) gives the tour on paper; the first
+  odd number with four prime factors is 1155.
 - Axioms: `propext`, `Classical.choice`, `Quot.sound`.
 
 ## Proved here (Lean, `MusicConjectures/Paths/TriadCycles.lean`)
