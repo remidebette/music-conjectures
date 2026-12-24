@@ -571,3 +571,32 @@ coordinate (sketched).
 - On 2310 a counterexample to NGA would be a chord with such a row at level 2, together with a
   regular `c'` for which `c'^{30}` has a level-4 multiplier or shift that varies with `y_3`.
 
+## Lemma NGA, attacked
+
+The attack is written out in `bci-2m-nga.md`, on paper and not refereed.
+
+**NGA as stated is false, harmlessly.** Let `φ_g` add `g(y_{k−1})` to `y_k`, and take
+`c' = t φ_g` with `Σ g = 0`.
+- `c'` is regular, and `c'^6` has a level-4 shift on 2310 that varies with `y_3`.
+- `c'` is conjugate to `t`, so this is no BCI counterexample. NGA has to be stated relative to
+  such coboundaries.
+
+**What the proofs need is proved for `k = 4`, at level 2, in the global configuration.** That
+configuration is: `H_k` misses `Z_{p_{k−1}}`, so the chord is a generalised wreath product over
+`ker(y_{k−1})`.
+- There is one product map per row. Its level-`k` multiplier may vary with `y`, as the example
+  above shows, but that does no harm.
+- Lemmas 4.4*, 6.2* and 4.2* hold at that level, with no spiral exception for powers of `c'`.
+  So `(C_{k−2})` holds.
+- Gap 2 with `|W| = 1` closes. The part of `θ` above level `i` lies in `Z_{p_k} ≀ Z_{p_{k−1}}`,
+  and the edge check of section 7 runs with that group in place of `Z_p`.
+
+**Residuals for `k = 4`:**
+- **R1 (mixed case).** A slice sees `y_k` at one `y_{k−1}` value, but `H_k` contains
+  `Z_{p_{k−1}}`. Then the target difference varies, and the argument for the case outside nested
+  Gap A is needed.
+- **Gap 1 (bottom level, case (b)).** The level-`l` multipliers of `Δ` on `M` need not be 1. The
+  example has `m = 1`, so it is not a case-(b) counterexample, and the case `m ≠ 1` is open.
+
+**For `k ≥ 5` (R2):** deeper nests, where a stabiliser is no longer a group of translations.
+
