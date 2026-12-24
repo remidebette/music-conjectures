@@ -26,6 +26,10 @@ namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V} {X Y : Set V} {E F : Set (Sym2 V)} {x y x' y' : V}
 
+/-- The same path, with another description of its vertices. -/
+theorem PathOn.congr (h : PathOn G X E x y) (hXY : ∀ v, v ∈ Y ↔ v ∈ X) : PathOn G Y E x y := by
+  rwa [Set.ext hXY]
+
 /-- Two disjoint paths, joined by an edge from the end of the first to the start of the second. -/
 theorem PathOn.join (h : PathOn G X E x y) (h' : PathOn G Y F x' y') (hXY : Disjoint X Y)
     (hy : G.Adj y x') : PathOn G (X ∪ Y) (E ∪ F ∪ {s(y, x')}) x y' := by
@@ -44,20 +48,20 @@ theorem PathOn.join (h : PathOn G X E x y) (h' : PathOn G Y F x' y') (hXY : Disj
 variable {Z : ℕ → Set V} {a b a' b' : ℕ → V} {l : ℕ}
 
 /-- **The row without its last part.** Part `j` is left at `a j` and `b j`, and part `j + 1` entered at `a' (j + 1)` and
-`b' (j + 1)`. -/
-theorem exists_pathOn_strands (hZ : ∀ i j, i < j → j ≤ l → Disjoint (Z i) (Z j))
-    (h0 : ∃ E, PathOn G (Z 0) E (a 0) (b 0))
+`b' (j + 1)`. The edges of the first part and the joining edges are kept. -/
+theorem exists_pathOn_strands {E₀ : Set (Sym2 V)} (hZ : ∀ i j, i < j → j ≤ l → Disjoint (Z i) (Z j))
+    (h0 : PathOn G (Z 0) E₀ (a 0) (b 0))
     (hmid : ∀ j, 0 < j → j ≤ l → ∃ X Y E F, X ∪ Y = Z j ∧ Disjoint X Y ∧
       PathOn G X E (a' j) (a j) ∧ PathOn G Y F (b' j) (b j))
     (ha : ∀ j < l, G.Adj (a j) (a' (j + 1))) (hb : ∀ j < l, G.Adj (b j) (b' (j + 1))) :
-    ∃ E, PathOn G {v | ∃ j ≤ l, v ∈ Z j} E (a l) (b l) := by
+    ∃ E, PathOn G {v | ∃ j ≤ l, v ∈ Z j} E (a l) (b l) ∧ E₀ ⊆ E ∧
+      ∀ j < l, s(a j, a' (j + 1)) ∈ E ∧ s(b j, b' (j + 1)) ∈ E := by
   induction l with
   | zero =>
-    obtain ⟨E, h⟩ := h0
     have : {v | ∃ j ≤ 0, v ∈ Z j} = Z 0 := by ext v; simp
-    exact ⟨E, this ▸ h⟩
+    exact ⟨E₀, this ▸ h0, subset_rfl, fun j hj => absurd hj (by omega)⟩
   | succ l ih =>
-    obtain ⟨E, hE⟩ := ih (fun i j hij hj => hZ i j hij (by omega)) (fun j h1 h2 => hmid j h1 (by omega))
+    obtain ⟨E, hE, hE0, hEj⟩ := ih (fun i j hij hj => hZ i j hij (by omega)) (fun j h1 h2 => hmid j h1 (by omega))
       (fun j hj => ha j (by omega)) (fun j hj => hb j (by omega))
     obtain ⟨X, Y, E1, E2, hXY, hdis, hX, hY⟩ := hmid (l + 1) (by omega) le_rfl
     have hD : Disjoint {v | ∃ j ≤ l, v ∈ Z j} (X ∪ Y) := hXY ▸
@@ -78,25 +82,30 @@ theorem exists_pathOn_strands (hZ : ∀ i j, i < j → j ≤ l → Disjoint (Z i
       · rintro (⟨j, hj, hv⟩ | hv)
         · exact ⟨j, by omega, hv⟩
         · exact ⟨l + 1, le_rfl, hv⟩
-    exact ⟨_, hun ▸ h2⟩
+    rw [← hun] at h2
+    refine ⟨_, h2, fun e he => .inl (.inr (.inl (.inl (hE0 he)))), fun j hj => ?_⟩
+    rcases Nat.lt_or_ge j l with h | h
+    · exact ⟨.inl (.inr (.inl (.inl (hEj j h).1))), .inl (.inr (.inl (.inl (hEj j h).2)))⟩
+    · obtain rfl : j = l := by omega
+      exact ⟨.inr Sym2.eq_swap, .inl (.inr (.inr rfl))⟩
 
 /-- **A cycle through a row of parts.** The first and the last part each have a path through all their vertices, the
-others are covered by two disjoint strands, and the ends match. -/
-theorem exists_cycleOn_strands (hZ : ∀ i j, i < j → j ≤ l + 1 → Disjoint (Z i) (Z j))
-    (h0 : ∃ E, PathOn G (Z 0) E (a 0) (b 0))
+others are covered by two disjoint strands, and the ends match. The edges of the first and the last part, and the
+joining edges, are kept. -/
+theorem exists_cycleOn_strands {E₀ F : Set (Sym2 V)} (hZ : ∀ i j, i < j → j ≤ l + 1 → Disjoint (Z i) (Z j))
+    (h0 : PathOn G (Z 0) E₀ (a 0) (b 0))
     (hmid : ∀ j, 0 < j → j ≤ l → ∃ X Y E F, X ∪ Y = Z j ∧ Disjoint X Y ∧
       PathOn G X E (a' j) (a j) ∧ PathOn G Y F (b' j) (b j))
-    (hlast : ∃ E, PathOn G (Z (l + 1)) E (a' (l + 1)) (b' (l + 1)))
+    (hlast : PathOn G (Z (l + 1)) F (a' (l + 1)) (b' (l + 1)))
     (ha : ∀ j ≤ l, G.Adj (a j) (a' (j + 1))) (hb : ∀ j ≤ l, G.Adj (b j) (b' (j + 1)))
     (hne : a' (l + 1) ≠ b' (l + 1)) :
-    ∃ E, CycleOn G {v | ∃ j ≤ l + 1, v ∈ Z j} E ∧
-      s(a l, a' (l + 1)) ∈ E ∧ s(b l, b' (l + 1)) ∈ E := by
-  obtain ⟨E, hE⟩ := exists_pathOn_strands (l := l) (fun i j hij hj => hZ i j hij (by omega)) h0 hmid
+    ∃ E, CycleOn G {v | ∃ j ≤ l + 1, v ∈ Z j} E ∧ E₀ ⊆ E ∧ F ⊆ E ∧
+      ∀ j ≤ l, s(a j, a' (j + 1)) ∈ E ∧ s(b j, b' (j + 1)) ∈ E := by
+  obtain ⟨E, hE, hE0, hEj⟩ := exists_pathOn_strands (l := l) (fun i j hij hj => hZ i j hij (by omega)) h0 hmid
     (fun j hj => ha j hj.le) (fun j hj => hb j hj.le)
-  obtain ⟨F, hF⟩ := hlast
   have hD : Disjoint {v | ∃ j ≤ l, v ∈ Z j} (Z (l + 1)) :=
     Set.disjoint_left.2 fun v ⟨j, hj, hv⟩ hv' => Set.disjoint_left.1 (hZ j (l + 1) (by omega) le_rfl) hv hv'
-  have hc := hE.cycleOn hF hD (ha l le_rfl) (hb l le_rfl) (.inr hne)
+  have hc := hE.cycleOn hlast hD (ha l le_rfl) (hb l le_rfl) (.inr hne)
   have hun : {v | ∃ j ≤ l + 1, v ∈ Z j} = {v | ∃ j ≤ l, v ∈ Z j} ∪ Z (l + 1) := by
     ext v
     constructor
@@ -109,6 +118,10 @@ theorem exists_cycleOn_strands (hZ : ∀ i j, i < j → j ≤ l + 1 → Disjoint
       · exact ⟨j, by omega, hv⟩
       · exact ⟨l + 1, le_rfl, hv⟩
   rw [← hun] at hc
-  exact ⟨_, hc, .inr (by simp), .inr (by simp)⟩
+  refine ⟨_, hc, fun e he => .inl (.inl (hE0 he)), fun e he => .inl (.inr he), fun j hj => ?_⟩
+  rcases Nat.lt_or_ge j l with h | h
+  · exact ⟨.inl (.inl (hEj j h).1), .inl (.inl (hEj j h).2)⟩
+  · obtain rfl : j = l := by omega
+    exact ⟨.inr (by simp), .inr (by simp)⟩
 
 end SimpleGraph
