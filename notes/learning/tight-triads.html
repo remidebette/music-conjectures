@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tightest triad families</title>
+<meta name="claude:search" content="A playable Tonnetz figure: tap major and minor triads to build a family and count how many pairs are one P, L or R move apart, against the best possible number. Switch between the open plane and the Tonnetz closed on 12 notes, load a ring, a hexatonic or an octatonic loop, and hear the family walked chord by chord on a recorded piano. Also known as extremal animals on the triangular grid, or neo-Riemannian triad clusters.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181c,#eef0f2);--mute:light-dark(#59616b,#a3abb5);--line:light-dark(#cfd5dc,#363c44);--cell:light-dark(#f2f4f6,#1c2025);--maj:light-dark(#f6a821,#f4ae36);--min:light-dark(#3f86e0,#5b9bee);--on:light-dark(#15181c,#0f1113);--go:light-dark(#15181c,#eef0f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 16px 56px}
+h1{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.08;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:28px 0 4px}
+p{margin:8px 0;max-width:66ch}
+.mute{color:var(--mute);font-size:.94rem}
+button,select{font:inherit;color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.row button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#play{background:var(--go);color:var(--bg);border-color:var(--go);font-weight:700;padding-inline:22px}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--min);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#score{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:14px 0 0}
+#score b{font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+#verdict{font-weight:600;min-height:1.5em;margin:4px 0 6px}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.t{fill:var(--cell);stroke:var(--line);stroke-width:1;cursor:pointer}
+.t.on.M{fill:var(--maj)}.t.on.m{fill:var(--min)}
+.t.now{stroke:var(--ink);stroke-width:5}
+.cn{font-weight:700;text-anchor:middle;pointer-events:none;fill:var(--mute);font-size:15px}
+.cn.m{font-size:12.5px}
+.cn.on{fill:var(--on)}
+.nd{fill:var(--bg);stroke:var(--line)}
+.nn{font-size:11px;text-anchor:middle;pointer-events:none;fill:var(--mute)}
+.lk{stroke:var(--on);stroke-width:4;stroke-linecap:round;pointer-events:none}
+label{display:block;margin-top:10px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+#say{min-height:1.5em}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;min-height:32px;color:var(--mute)}
+a{color:inherit}
+code{overflow-wrap:anywhere;font-size:.88em}
+</style>
+</head>
+<body>
+<main>
+<h1>Tightest triad families</h1>
+<p>Each triangle is a chord: its corners are its three notes. Two triangles that share a side share two notes, so one is a <b>P</b>, <b>L</b> or <b>R</b> move from the other. That is a <b>link</b>. For a given number of chords, how many links can you get?</p>
+
+<div class="row" role="group" aria-label="Tonnetz">
+  <button id="open" aria-pressed="true">Open plane</button>
+  <button id="closed" aria-pressed="false">Closed on 12 notes</button>
+</div>
+<p class="mute" id="modeText"></p>
+
+<div id="score" aria-live="polite"></div>
+<p id="verdict"></p>
+<svg id="fig" role="group" aria-label="Tonnetz: tap a chord to add or remove it"></svg>
+
+<div class="row">
+  <button id="play">Play the family</button>
+  <button id="undo">Undo</button>
+  <button id="clear">Clear</button>
+</div>
+<p id="say" class="mute" role="status"></p>
+
+<label for="n">Show a tightest family of <b id="nv">6</b> chords</label>
+<input id="n" type="range" min="1" max="24" value="6">
+<div class="row" id="presets" role="group" aria-label="Families to try"></div>
+
+<h2>Try this</h2>
+<p>Load the <b>hexatonic loop</b>, six chords joined by L and P in turn. In the open plane it is a strip with 5 links. Now choose <b>Closed on 12 notes</b>: the last chord meets the first, and there are 6. Play both the loop and the <b>ring around C</b>. In the ring, every chord holds the note C; in the loop, no note stays for all six.</p>
+
+<details>
+<summary>What is proved, and sources</summary>
+<p class="mute"><b>Open plane.</b> The notes go on for ever in every direction, and two chords in different places count as different even when they have the same name. The most links among N chords is exactly 2N − ⌈(N + √(6N))/2⌉, whether or not the family is in one piece. Proved in Lean, in <code>MusicConjectures/Chords/TriadClusters.lean</code> (music-conjectures).</p>
+<p class="mute"><b>Closed on 12 notes.</b> There are only 24 chords, and every copy of a chord lights up together. The best numbers were found by a computer check of all 16,777,216 families; they are not proved in Lean. From 9 chords on, the closed Tonnetz beats the open plane: 10 links against 9.</p>
+<p class="mute"><b>Sources.</b> F. Harary and H. Harborth, “Extremal animals”, <i>J. Combin. Inform. System Sci.</i> 1 (1976), 1–8. G. Malen, É. Roldán and R. Toalá-Enríquez, “Extremal {p,q}-animals”, <i>Ann. Comb.</i> 27 (2023), 169–209, <a href="https://arxiv.org/abs/2109.05331">arXiv:2109.05331</a>, Corollary 1.8, p. 6 (the least outline of N triangles, from which the formula follows). The even case is <a href="https://oeis.org/A263135">OEIS A263135</a>, first proved in Lean for <a href="https://lefttosolve.com/p/oeis-a263135">Left to Solve</a>.</p>
+<p class="mute"><b>Sound.</b> Recorded piano from the FluidR3 GM sound set (Frank Wen, MIT licence).</p>
+</details>
+</main>
+<script>
+{
+"use strict";
+const $ = (id) => document.getElementById(id);
+const mod = (a, n) => ((a % n) + n) % n;
+const NAMES = ["C","D♭","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
+// Best families on 12 notes: [links, chords as bits], bit r = major on r, bit 12 + r = minor on r.
+const FOLD = [[0,0],[0,1],[1,4097],[2,4105],[3,4361],[4,36937],[6,594057],[7,594073],[8,209171],[10,1153305],[11,1153369],[13,1677721],[15,3355443],[16,3355451],[17,1816987],[19,3390267],[20,2848699],[22,3652475],[24,7272303],[25,3668863],[27,7305215],[29,7337983],[31,8386559],[33,8388607],[36,16777215]];
+
+// ----- the grid: a note (x, y) sounds 7x + 4y; right = fifth, up = major third -----
+const pc = (x, y) => mod(7 * x + 4 * y, 12);
+const inside = ([x, y]) => Math.max(Math.abs(x), Math.abs(y), Math.abs(x + y)) <= 3;
+const key = (t) => t.join(",");
+const corners = ([u, x, y]) => u ? [[x+1,y],[x,y+1],[x+1,y+1]] : [[x,y],[x+1,y],[x,y+1]];
+const around = ([u, x, y]) => u ? [[0,x,y],[0,x,y+1],[0,x+1,y]] : [[1,x,y],[1,x,y-1],[1,x-1,y]];
+const chord = ([u, x, y]) => u ? 12 + pc(x, y + 1) : pc(x, y);
+const label = (c) => NAMES[c % 12] + (c > 11 ? "m" : "");
+const tones = (c) => [0, c > 11 ? 3 : 4, 7].map((i) => (c + i) % 12);
+const U = 56, H = U * Math.sqrt(3) / 2;
+const at = ([x, y]) => [(x + y / 2) * U, -y * H];
+const mid = (t) => corners(t).map(at).reduce((a, b) => [a[0] + b[0] / 3, a[1] + b[1] / 3], [0, 0]);
+const TRI = [], NOTE = [];
+for (let y = -4; y < 4; y++) for (let x = -4; x < 4; x++) {
+  for (const u of [0, 1]) if (corners([u, x, y]).every(inside)) TRI.push([u, x, y]);
+}
+for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (inside([x, y])) NOTE.push([x, y]);
+const byKey = new Map(TRI.map((t) => [key(t), t]));
+const dist = (t) => Math.hypot(...mid(t));
+
+// ----- best numbers -----
+const best = (n) => { let k = 0; while (2 * k < n || (2 * k - n) ** 2 < 6 * n) k++; return 2 * n - k; };
+// The spiral: the ring of six chords around a note, then the rings around the notes beside it.
+const spiral = (() => {
+  const ring = (n) => [[0,0,0],[1,-1,0],[0,-1,0],[1,-1,-1],[0,0,-1],[1,0,-1]].map(([u,x,y]) => [u, x + n[0], y + n[1]]);
+  const out = [], has = new Set();
+  for (const n of [[0,0],[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]]) {
+    const r = ring(n);
+    let left = r.filter((t) => !has.has(key(t)));
+    while (left.length) {
+      const t = left.find((t) => around(t).some((s) => has.has(key(s)))) || left[0];
+      out.push(t); has.add(key(t)); left = left.filter((s) => s !== t);
+    }
+  }
+  return out;
+})();
+
+// ----- state: open plane = places, closed = chord numbers -----
+let closed = false, fam = [], past = [], playing = 0, now = null;
+const idOf = (t) => closed ? chord(t) : key(t);
+const placeOf = (c) => TRI.filter((t) => chord(t) === c).sort((a, b) => dist(a) - dist(b))[0];
+const nbrs = (id) => closed
+  ? [0, 4, 9].map((o) => id < 12 ? 12 + (id + o) % 12 : mod(id - 12 - o, 12))
+  : around(byKey.get(id)).map(key);
+const chordOf = (id) => closed ? id : chord(byKey.get(id));
+const links = () => { const s = new Set(fam); let k = 0; for (const f of fam) for (const g of nbrs(f)) if (s.has(g)) k++; return k / 2; };
+
+const PRE = [
+  ["Ring around C", spiral.slice(0, 6)],
+  ["Hexatonic loop", [[0,0,-1],[1,0,-1],[0,0,0],[1,0,0],[0,0,1],[1,0,1]]],
+  ["Octatonic loop", [[0,-2,2],[1,-2,1],[0,-1,1],[1,-1,0],[0,0,0],[1,0,-1],[0,1,-1],[1,1,-2]]],
+];
+
+function draw() {
+  const s = new Set(fam), on = (t) => s.has(idOf(t));
+  const w = 6 * U + 34, h = 6 * H + 34;
+  let o = "";
+  for (const t of TRI) {
+    const c = chord(t), m = mid(t), l = on(t) ? " on" : "";
+    const pts = corners(t).map((p) => at(p).map((v) => v.toFixed(1)).join()).join(" ");
+    o += `<polygon class="t ${t[0] ? "m" : "M"}${l}${now === idOf(t) ? " now" : ""}" data-k="${key(t)}" points="${pts}" tabindex="0" role="button" aria-pressed="${on(t)}" aria-label="${label(c)}"/>`;
+  }
+  for (const t of TRI) if (!t[0] && on(t)) for (const r of around(t)) if (byKey.has(key(r)) && on(r)) {
+    const a = mid(t), b = mid(r), f = (p, q, i) => (p[i] * .63 + q[i] * .37).toFixed(1);
+    o += `<line class="lk" x1="${f(a,b,0)}" y1="${f(a,b,1)}" x2="${f(b,a,0)}" y2="${f(b,a,1)}"/>`;
+  }
+  for (const t of TRI) { const m = mid(t); o += `<text class="cn${t[0] ? " m" : ""}${on(t) ? " on" : ""}" x="${m[0].toFixed(1)}" y="${(m[1] + 5).toFixed(1)}">${label(chord(t))}</text>`; }
+  for (const p of NOTE) { const [x, y] = at(p); o += `<circle class="nd" cx="${x}" cy="${y.toFixed(1)}" r="10"/><text class="nn" x="${x}" y="${(y + 4).toFixed(1)}">${NAMES[pc(...p)]}</text>`; }
+  const svg = $("fig"), f = document.activeElement?.dataset?.k;
+  svg.setAttribute("viewBox", `${-w / 2} ${-h / 2} ${w} ${h}`);
+  svg.innerHTML = o;
+  if (f) svg.querySelector(`[data-k="${f}"]`)?.focus({ preventScroll: true });
+
+  const n = fam.length, k = links();
+  if (n) { $("n").value = n; $("nv").textContent = n; }
+  const top = n ? (closed ? FOLD[n][0] : best(n)) : 0;
+  $("score").innerHTML = `<span><b>${n}</b> chord${n === 1 ? "" : "s"}</span><span><b>${k}</b> link${k === 1 ? "" : "s"}</span><span class="mute">best possible: ${top}</span>`;
+  $("verdict").textContent = !n ? "Tap a chord to start." : k === top ? "As tight as it can be." : `${top - k} short of the best.`;
+  $("open").setAttribute("aria-pressed", !closed); $("closed").setAttribute("aria-pressed", closed);
+  $("modeText").textContent = closed
+    ? "Twelve notes, 24 chords. The edges join up, so every copy of a chord is the same chord and lights up with it."
+    : "The Tonnetz unrolled for ever: a chord met again further on counts as another chord. The figure shows its middle.";
+  $("undo").disabled = !past.length; $("clear").disabled = !n; $("play").disabled = !n;
+  $("play").textContent = playing ? "Stop" : "Play the family";
+}
+function set(next) { stop(); past.push([closed, fam]); fam = next; draw(); }
+const load = (ts) => set([...new Set(ts.map(idOf))]);
+function showBest(n) { $("nv").textContent = n; closed ? set([...Array(24).keys()].filter((c) => FOLD[n][1] >> c & 1)) : load(spiral.slice(0, n)); }
+function mode(c) {
+  if (c === closed) return;
+  stop(); past.push([closed, fam]);
+  const from = fam.map((id) => closed ? placeOf(id) : byKey.get(id));
+  closed = c; fam = [...new Set(from.map(idOf))]; draw();
+}
+
+// ----- sound: recorded piano -----
+let ctx, out; const buf = new Map(), live = new Set();
+const WEB = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/acoustic_grand_piano-mp3/";
+const FLAT = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+function audio() {
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createDynamicsCompressor(); out.connect(ctx.destination); }
+  if (ctx.state === "suspended") ctx.resume();
+}
+function sample(m) {
+  if (!buf.has(m)) {
+    const file = FLAT[m % 12] + (Math.floor(m / 12) - 1) + ".mp3", get = (base) => fetch(base + file).then((r) => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); });
+    // The recordings beside the page, or the same files on the web when the page stands alone.
+    const p = get("piano/").catch(() => get(WEB)).then((b) => new Promise((y, n) => ctx.decodeAudioData(b, y, n)));
+    buf.set(m, p); p.catch(() => buf.delete(m));
+  }
+  return buf.get(m);
+}
+function hush() { for (const g of live) { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, ctx.currentTime, .04); } live.clear(); }
+let hand = null;
+// Close voicings between C3 and C5; each chord takes the one nearest to the hand before it.
+function voice(c, fresh) {
+  const t = tones(c), all = [];
+  for (let low = 50; low <= 63; low++) { const i = t.indexOf(low % 12); if (i < 0) continue; const v = [low]; for (const j of [1, 2]) { let p = v[j-1] + 1; while (p % 12 !== t[(i + j) % 3]) p++; v.push(p); } all.push(v); }
+  const ref = fresh || !hand ? [60, 64, 67] : hand;
+  const cost = (v) => v.reduce((s, p, i) => s + Math.abs(p - ref[i]), 0);
+  return hand = all.sort((a, b) => cost(a) - cost(b))[0];
+}
+async function strike(c, len, fresh) {
+  audio();
+  const v = voice(c, fresh); let b;
+  try { b = await Promise.all(v.map(sample)); } catch { $("say").textContent = "The recorded piano could not be loaded. Check the connection and try again."; return false; }
+  hush();
+  const t0 = ctx.currentTime + .02;
+  b.forEach((x, i) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = x; g.gain.setValueAtTime(.55, t0); g.gain.setValueAtTime(.55, t0 + len); g.gain.exponentialRampToValueAtTime(.001, t0 + len + .35); s.connect(g); g.connect(out); s.start(t0); s.stop(t0 + len + .4); live.add(g); s.onended = () => live.delete(g); });
+  return true;
+}
+// A walk through the family: by links alone when one is found, otherwise with as few jumps as we find.
+function walk() {
+  const s = new Set(fam), nb = new Map(fam.map((f) => [f, nbrs(f).filter((g) => s.has(g))]));
+  let budget = 60000, longest = [];
+  const go = (path, seen) => {
+    if (path.length > longest.length) longest = [...path];
+    if (path.length === fam.length) return true;
+    if (budget-- < 0) return false;
+    const free = (g) => nb.get(g).filter((h) => !seen.has(h)).length;
+    for (const g of nb.get(path.at(-1)).filter((g) => !seen.has(g)).sort((a, b) => free(a) - free(b))) {
+      seen.add(g); path.push(g); if (go(path, seen)) return true; path.pop(); seen.delete(g);
+    }
+    return false;
+  };
+  for (const f of [...fam].sort((a, b) => nb.get(a).length - nb.get(b).length)) if (go([f], new Set([f]))) return longest;
+  const seen = new Set(longest), res = [...longest];
+  while (res.length < fam.length) {
+    const nx = nb.get(res.at(-1)).find((g) => !seen.has(g)) ?? fam.find((g) => !seen.has(g));
+    seen.add(nx); res.push(nx);
+  }
+  return res;
+}
+const move = (a, b) => { if (!nbrs(a).includes(b)) return "jump"; const x = chordOf(a), y = chordOf(b), [M, m] = x < 12 ? [x, y - 12] : [y, x - 12]; return { 0: "P", 4: "L", 9: "R" }[mod(m - M, 12)]; };
+function stop() { if (playing) { playing = 0; now = null; if (ctx) hush(); } $("say").textContent = ""; }
+async function play() {
+  if (playing) { stop(); draw(); return; }
+  const me = playing = Date.now(), w = walk(), LEN = .95;
+  audio(); $("say").textContent = "Loading the piano…";
+  if (nbrs(w.at(-1)).includes(w[0]) && w.length > 2) w.push(w[0]);
+  for (let i = 0; i < w.length && playing === me; i++) {
+    if (!await strike(chordOf(w[i]), LEN, i === 0)) { playing = 0; now = null; draw(); return; }
+    if (playing !== me) { hush(); return; }
+    now = w[i]; draw();
+    $("say").textContent = (i ? label(chordOf(w[i-1])) + (move(w[i-1], w[i]) === "jump" ? " jumps to " : ` to ${label(chordOf(w[i]))}: `) + (move(w[i-1], w[i]) === "jump" ? label(chordOf(w[i])) : move(w[i-1], w[i])) : "Start on " + label(chordOf(w[i])));
+    await new Promise((r) => setTimeout(r, LEN * 1000));
+  }
+  if (playing === me) { playing = 0; now = null; draw(); }
+}
+
+const tap = (e) => {
+  const k = e.target.dataset?.k; if (!k) return;
+  const id = idOf(byKey.get(k)), had = fam.includes(id);
+  set(had ? fam.filter((f) => f !== id) : [...fam, id]);
+  if (!had) strike(chordOf(id), 1.4, true);
+};
+$("fig").addEventListener("click", tap);
+$("fig").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(e); } });
+$("open").onclick = () => mode(false); $("closed").onclick = () => mode(true);
+$("play").onclick = play; $("clear").onclick = () => set([]);
+$("undo").onclick = () => { stop(); [closed, fam] = past.pop(); draw(); };
+$("n").oninput = (e) => showBest(+e.target.value);
+$("presets").innerHTML = PRE.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
+$("presets").onclick = (e) => { const i = e.target.dataset.i; if (i) load(PRE[i][1]); };
+fam = spiral.slice(0, 6).map(key); draw();
+window.tightTriads = { TRI, chord, spiral, best, FOLD, around, key, state: () => [closed, fam, links()], walk, move };
+}
+</script>
+</body>
+</html>
