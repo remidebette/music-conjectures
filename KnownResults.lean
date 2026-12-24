@@ -81,6 +81,7 @@ public import KnownResults.Combinatorics.Graph.CutSmallPart2
 public import KnownResults.Combinatorics.Graph.CutSmallPart3
 public import KnownResults.Combinatorics.Graph.CutSmallCheck
 public import KnownResults.Combinatorics.Graph.CyclicHaarAll
+public import KnownResults.Combinatorics.Graph.Bicirculant
 public import KnownResults.Combinatorics.Graph.HaarInduction
 public import KnownResults.Combinatorics.Graph.HaarCovering
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix

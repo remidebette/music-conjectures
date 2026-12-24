@@ -99,6 +99,13 @@ before.
   Lemma 3.5 and display (19), pp. 8–10, because summation by parts gives us Φ(n) = φ(1) + … + φ(n) where
   the display has φ(n). Our proof uses Φ(n) there, with a sharper bound for the remainder; and numbers of
   cosets that are coprime in pairs take the place of odd order.
+- **Towards all bicirculants**: `SimpleGraph.isHamiltonian_bicirculant_of_connected` (`Bicirculant.lean`), when
+  the spokes (the edges between the two orbits) connect the graph; so for orbits of prime size with at least two
+  spokes at each vertex. When they do not connect it, S. Bonvicini, T. Pisanski and A. Žitnik (preprint,
+  arXiv:2604.21607, v1) prove the conjecture for at most three spokes (Theorem 1.1, p. 3), and for four or more
+  provided that every connected cyclic Haar graph of valence at least 4 is Hamiltonian (Theorem 1.3, p. 3, proof
+  pp. 21–22), which is what is proved here. The two together would settle the question on paper; that part is not
+  formalized and we have not checked it.
 - Where three offsets do not suffice: on 210 notes no three notes of {0, 6, 20, 195} generate, though its
   web is connected. For even n Alspach, Chen and Dean's theorem (above) gives the tour on paper; the first
   odd number with four prime factors is 1155.
