@@ -100,6 +100,7 @@ public import MusicConjectures.Paths.LiftedChoice
 public import MusicConjectures.Paths.LiftedJoin
 public import MusicConjectures.Paths.LiftedPlans
 public import MusicConjectures.Paths.LiftedOdd
+public import MusicConjectures.Paths.LiftedOddStep
 public import MusicConjectures.Paths.OddNoteClock
 public import MusicConjectures.Paths.ZigzagRows
 public import MusicConjectures.Paths.LiftedZigzag

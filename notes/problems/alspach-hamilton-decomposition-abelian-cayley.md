@@ -231,6 +231,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Count* (`scripts/alspach_index_two.py 72`). Of the 48 648 choices of three steps on products of two
     note clocks up to 72 elements, 4 235 are in the case that was missing; the script builds the two
     tours and finds the exchange for each.
+- **A step of even order and even index beside a step of odd index, in any finite commutative group**
+  (`LiftedOddStep.lean`, `LiftedTours.isHamiltonDecomposableInto_of_even_order`). `s` has even order and its
+  multiples have even index 8 or more, the multiples of `r` have odd index, `r`, `-r`, `t`, `-t` are
+  different modulo `s`, and the three generate the group: three Hamilton cycles. This is a case of
+  Westlund 2014, Theorem 3.4 p. 119, with our own proof; the preprint of Peng and Wu above claims all of it,
+  and is unconfirmed.
+  - *Why.* The exchanges of the two items on even `n` need one bundle whose shift is odd. The bundle of the
+    colour of `r` always has one, whatever squares are switched: with an even shift, a labelling modulo 2 that
+    goes up with `s` could be constant on it, and its changes along `r` would add up to 0; but they add up
+    to 1 round each of an odd number of cosets.
+  - *What it covers.* With `s` as above, some step has odd index exactly when the elements whose order is a
+    power of 2 form a cyclic group.
+  - *Count* (`scripts/alspach_even_order.py 72`): 1 476 of the same 48 648 choices, none of them covered by
+    the theorem on a step of index 2, or by those on a step of odd order or a step that generates.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -390,6 +404,9 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Parity with `b` or `c` of even index in `H`*: our tour of a layer with the pair of edges needs
     both odd.
   - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
+  - *A step `s` of even order and even index, no step of odd index.* The two shifts then have the same parity.
+    When some homomorphism to `ZMod 2` sends `s` to 1 and `r`, `t` to the same value, both are always even,
+    and another idea is needed. Otherwise two odd shifts must be found by the choice of the switches.
   - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
     neighbours never include one (it would make their number odd), but a product can have two.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
