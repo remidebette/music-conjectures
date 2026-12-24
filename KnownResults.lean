@@ -98,6 +98,8 @@ public import KnownResults.Combinatorics.Graph.BicirculantFive
 public import KnownResults.Combinatorics.Graph.BicirculantGridFill
 public import KnownResults.Combinatorics.Graph.BicirculantTwoSpokes
 public import KnownResults.Combinatorics.Graph.IGraphPart
+public import KnownResults.Combinatorics.Graph.IGraphStrands
+public import KnownResults.Combinatorics.Graph.IGraphUnits
 public import KnownResults.Combinatorics.Graph.IGraphArcs
 public import KnownResults.Combinatorics.Graph.IGraphCoprime
 public import KnownResults.Combinatorics.Graph.BicirculantOneSpoke

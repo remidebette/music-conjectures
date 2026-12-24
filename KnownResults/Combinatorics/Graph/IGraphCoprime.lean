@@ -83,7 +83,7 @@ theorem isHamiltonian_igraph_swap [NeZero n] (hn : 2 ≤ n) (h : (bicirculant {b
   obtain ⟨v, p, hp⟩ := h (by rw [Fintype.card_sum, ZMod.card]; omega)
   exact ⟨_, p.map (igraphSwap b a).toHom, hp.map (igraphSwap b a).bijective⟩
 
-private theorem tableOne [NeZero n] (ha : IsUnit a) (hb : IsUnit b) {K C : ℤ} (hK : (b : ZMod n) = K * a)
+theorem tableOne [NeZero n] (ha : IsUnit a) (hb : IsUnit b) {K C : ℤ} (hK : (b : ZMod n) = K * a)
     (hC : a = C * b) (h1 : 3 ≤ K) (h2 : 3 * K + 1 ≤ n) (h3 : 3 ≤ C) (h4 : 3 * C + 1 ≤ n) :
     (bicirculant {a} {0} {b}).IsHamiltonian :=
   isHamiltonian_of_lists (by omega) ha hb hK hC 6
