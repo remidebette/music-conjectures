@@ -1,6 +1,7 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralEqualProjections
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.LinearAlgebra.Projection
 
@@ -26,6 +27,13 @@ the rows and the columns.
   the columns; so no value repeats in a class, and the Gram matrix of a class of rows over a class
   of columns has squared norm `k ≤ b` (the Fourier bound of `SpectralLevelMatching.lean`), against
   `b < p c`.
+
+**Lemma 5, for two digits** (`Qc_eq_of_not_pureOne`). When level 1 is in the columns, let `Q_t`
+be the sum of `C(a, a', β)` over the columns with `w ≡ t` modulo `p`, for two rows of one class
+modulo `p` of the rows. Then the `Q_t` are all equal. Off the blocks (rows with different `z`) it
+is the child test; on the blocks it is Lemma 4 (`SpectralEqualProjections.lean`), with
+`∑_t D_t = k` from the orthogonality of the rows, and `D_t ≤ b < k` from the Fourier bound, as
+no value of `x` repeats in a block and no value of `y` in a class of columns (Uyar's bound (11)).
 -/
 
 @[expose] public section
@@ -332,6 +340,302 @@ theorem pureOne_iff_not_pureOne (hrow : RowOrth A B x y (1 + 1) z w)
     have := card_le_of_mult hrow hcol ha₀c hβ₀c hMA hMB
     rw [hA] at this
     lia
+
+/-! ### Lemma 5: the sums over the classes of the columns -/
+
+variable (B x y w) in
+/-- The sum of `C(a, a', β)` over the columns with `w ≡ t` modulo `p`. -/
+noncomputable def Qc (t : ℕ) (a a' : ι) : ℂ :=
+  ∑ β ∈ B.filter (fun β => (w β).val % p = t), cc x y a a' β
+
+theorem sum_Qc (a a' : ι) :
+    ∑ t ∈ Finset.range p, Qc B x y w t a a' = ∑ β ∈ B, cc x y a a' β := by
+  unfold Qc
+  exact Finset.sum_fiberwise_of_maps_to (fun β _ => Finset.mem_range.2 (Nat.mod_lt _ hp.out.pos)) _
+
+omit hp in
+theorem Qc_eq_Qj {t : ℕ} (ht : t < p) (a a' : ι) :
+    Qc B x y w t a a' = Qj B x y w 1 ((t : ℕ) : ZMod (p ^ (1 + 1))) a a' := by
+  unfold Qc Qj
+  have h1 : ((t : ℕ) : ZMod (p ^ (1 + 1))).val % p ^ 1 = t := by
+    rw [ZMod.val_natCast, pow_one, Nat.mod_eq_of_lt (lt_of_lt_of_le ht
+      (Nat.le_self_pow (by norm_num) p)), Nat.mod_eq_of_lt ht]
+  rw [h1, pow_one]
+
+/-- **Off the blocks.** Two rows of one class modulo `p` with different `z`: the sums over the
+classes of columns are all equal. -/
+theorem Qc_eq_of_z_ne (hrow : RowOrth A B x y (1 + 1) z w) {a a' : ι} (ha : a ∈ A) (ha' : a' ∈ A)
+    (hcl : (z a).val % p = (z a').val % p) (hz : z a ≠ z a') {t s : ℕ} (ht : t < p) (hs : s < p) :
+    Qc B x y w t a a' = Qc B x y w s a a' := by
+  have haa : a ≠ a' := fun h => hz (by rw [h])
+  obtain ⟨d, hd⟩ := (mod_eq_iff_dvd _ _).1 hcl
+  have hdp : ¬ p ∣ d := by
+    rintro ⟨e, rfl⟩
+    have h1 := (z a - z a').val_lt
+    rw [hd, show p ^ (1 + 1) = p * p by ring] at h1
+    have h2 : e = 0 := by
+      by_contra he
+      have : p * p ≤ p * (p * e) :=
+        Nat.mul_le_mul_left p (Nat.le_mul_of_pos_right p (Nat.pos_of_ne_zero he))
+      lia
+    exact hz (sub_eq_zero.1 ((ZMod.val_eq_zero _).1 (by rw [hd, h2]; simp)))
+  have hd' : (z a - z a').val = p ^ (1 + 1 - 1) * d := by rw [hd]; simp
+  have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
+  have key : ∀ r < p, (p : ℂ) * Qc B x y w r a a' = ∑ β ∈ B, cc x y a a' β := by
+    intro r hr
+    rw [Qc_eq_Qj hr, mul_Qj_eq hrow ha ha' haa le_rfl (by norm_num) hd' hdp]
+    unfold Qj
+    simp only [Nat.sub_self, pow_zero, Nat.mod_one, Finset.filter_true]
+  exact mul_left_cancel₀ hp0 ((key t ht).trans (key s hs).symm)
+
+/-- On a block, the full sum is the orthogonality of the rows. -/
+theorem sum_cc_of_z_eq [DecidableEq ι] (hrow : RowOrth A B x y (1 + 1) z w) {a a' : ι} (ha : a ∈ A)
+    (ha' : a' ∈ A) (hz : z a = z a') :
+    ∑ β ∈ B, cc x y a a' β = if a = a' then (B.card : ℂ) else 0 := by
+  split_ifs with haa
+  · subst haa
+    simp [cc]
+  · have h := hrow 1 (Nat.Prime.not_dvd_one hp.out) a ha a' ha' haa
+    simpa [hz] using h
+
+theorem gram_colClass_eq_Qc {a a' : ι} (hcl : (z a).val % p = (z a').val % p) {t : ℕ}
+    (ht : t < p) :
+    gram (x := x) (y := y) z w (colClass B w ((t : ℕ) : ZMod (p ^ (1 + 1)))) a a' =
+      stdAddChar ((z a - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1)))) * Qc B x y w t a a' := by
+  have h1 : ((t : ℕ) : ZMod (p ^ (1 + 1))).val % p = t := by
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le ht (Nat.le_self_pow (by norm_num) p)),
+      Nat.mod_eq_of_lt ht]
+  rw [gram, Qc, colClass, h1, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun β hβ => ?_
+  have hr : red p 1 (w β - ((t : ℕ) : ZMod (p ^ (1 + 1)))) = 0 := by
+    rw [red_eq_zero_iff, pow_one]
+    exact (mod_eq_iff_dvd _ _).1 (by rw [(Finset.mem_filter.1 hβ).2, h1])
+  have h2 : (z a - z a') * (w β - ((t : ℕ) : ZMod (p ^ (1 + 1)))) = 0 :=
+    mul_eq_zero_of_low_of_red ((low_eq_zero_iff _).2 ((mod_eq_iff_dvd _ _).1 hcl)) hr
+  rw [show (z a - z a') * w β = (z a - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1))) by
+    linear_combination h2]
+
+/-- **`Q_t² = k Q_t`** on a class of rows modulo `p`. -/
+theorem sum_Qc_mul_Qc (hrow : RowOrth A B x y (1 + 1) z w) (hcol : RowOrth B A y x (1 + 1) w z)
+    {α : ℕ} {a a' : ι} (ha : a ∈ rowClass A z α) (ha' : a' ∈ rowClass A z α) {t : ℕ}
+    (ht : t < p) :
+    ∑ a'' ∈ rowClass A z α, Qc B x y w t a a'' * Qc B x y w t a'' a' =
+      A.card * Qc B x y w t a a' := by
+  have hcl : ∀ {a₁ a₂}, a₁ ∈ rowClass A z α → a₂ ∈ rowClass A z α →
+      (z a₁).val % p = (z a₂).val % p := fun h1 h2 => by
+    rw [(Finset.mem_filter.1 h1).2, (Finset.mem_filter.1 h2).2]
+  have h := sum_gram_rowClass (x := x) (y := y) hrow hcol ((t : ℕ) : ZMod (p ^ (1 + 1))) ha ha'
+  rw [gram_colClass_eq_Qc (hcl ha ha') ht,
+    Finset.sum_congr rfl fun a'' ha'' => by
+      rw [gram_colClass_eq_Qc (hcl ha ha'') ht, gram_colClass_eq_Qc (hcl ha'' ha') ht]] at h
+  have h2 : ∀ a'', stdAddChar ((z a - z a'') * ((t : ℕ) : ZMod (p ^ (1 + 1)))) *
+      Qc B x y w t a a'' * (stdAddChar ((z a'' - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1)))) *
+        Qc B x y w t a'' a') = stdAddChar ((z a - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1)))) *
+          (Qc B x y w t a a'' * Qc B x y w t a'' a') := fun a'' => by
+    rw [show (z a - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1))) =
+      (z a - z a'') * ((t : ℕ) : ZMod (p ^ (1 + 1))) +
+        (z a'' - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1))) by ring, AddChar.map_add_eq_mul]
+    ring
+  rw [Finset.sum_congr rfl fun a'' _ => h2 a'', ← Finset.mul_sum, mul_left_comm] at h
+  exact mul_left_cancel₀ (stdAddChar_ne_zero _) h
+
+section MatrixPart
+
+open Matrix
+open scoped ComplexOrder
+
+/-- Two different rows with the same `z` and `x` cannot both be in a spectral pair. -/
+theorem x_ne_of_z_eq (hrow : RowOrth A B x y (1 + 1) z w) (hB : B.card ≠ 0) {a a' : ι}
+    (ha : a ∈ A) (ha' : a' ∈ A) (haa : a ≠ a') (hz : z a = z a') : x a ≠ x a' := by
+  intro hx
+  have h := hrow 1 (Nat.Prime.not_dvd_one hp.out) a ha a' ha' haa
+  simp only [hz, sub_self, mul_zero, zero_mul, AddChar.map_zero_eq_one, cc, hx,
+    Finset.sum_const, nsmul_eq_mul, mul_one, Nat.cast_eq_zero] at h
+  exact hB h
+
+/-- **Lemma 5, for two digits**, when level 1 is not in the rows. On every block of rows (one
+value of `z`), the sums over the classes modulo `p` of the columns are all equal. -/
+theorem Qc_eq_of_not_pureOne (hrow : RowOrth A B x y (1 + 1) z w)
+    (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ} (hA : A.card = p * c) (hB : B.card = p * c)
+    (hc : ¬ p ∣ c) (hb : b < p * c) (hp2 : p ≠ 2) (hpA : ¬ PureOne A z) {a a' : ι}
+    (ha : a ∈ A) (ha' : a' ∈ A) (hz : z a = z a') {t s : ℕ} (ht : t < p) (hs : s < p) :
+    Qc B x y w t a a' = Qc B x y w s a a' := by
+  classical
+  have hc0 : c ≠ 0 := fun h => hc (h ▸ dvd_zero p)
+  have hB0 : B.card ≠ 0 := by rw [hB]; exact mul_ne_zero hp.out.ne_zero hc0
+  have hA0 : A.card ≠ 0 := by rw [hA]; exact mul_ne_zero hp.out.ne_zero hc0
+  set S := rowClass A z ((z a).val % p)
+  have haS : a ∈ S := Finset.mem_filter.2 ⟨ha, rfl⟩
+  have ha'S : a' ∈ S := Finset.mem_filter.2 ⟨ha', by rw [hz]⟩
+  have hSA : ∀ i : S, (i : ι) ∈ A := fun i => (Finset.mem_filter.1 i.2).1
+  have hScl : ∀ i j : S, (z i).val % p = (z j).val % p := fun i j => by
+    rw [(Finset.mem_filter.1 i.2).2, (Finset.mem_filter.1 j.2).2]
+  let D : ℕ → Matrix S S ℂ := fun t => Matrix.of fun i j =>
+    if z i = z j then Qc B x y w t i j else 0
+  let E : S → S → ℂ := fun i j => if z i = z j then 0 else Qc B x y w 0 i j
+  have hQ : ∀ t < p, ∀ i j : S, Qc B x y w t i j = D t i j + E i j := by
+    intro t ht i j
+    simp only [D, E, Matrix.of_apply]
+    split_ifs with hij
+    · simp
+    · rw [zero_add, Qc_eq_of_z_ne hrow (hSA i) (hSA j) (hScl i j) hij ht hp.out.pos]
+  have hT : 3 ≤ (Finset.range p).card := by
+    rw [Finset.card_range]
+    have := hp.out.two_le
+    lia
+  have hH : ∀ t ∈ Finset.range p, (D t).IsHermitian := by
+    intro t _
+    ext i j
+    simp only [Matrix.conjTranspose_apply, D, Matrix.of_apply, RCLike.star_def]
+    split_ifs with h1 h2 h2
+    · simp only [Qc, map_sum, conj_cc]
+    · exact absurd h1.symm h2
+    · exact absurd h2.symm h1
+    · simp
+  -- `k D_t - D_t² = Z` with `Z` the diagonal part of `E²`
+  let Z : Matrix S S ℂ := Matrix.of fun i j =>
+    if z i = z j then ∑ l ∈ Finset.univ.filter (fun l : S => z l ≠ z i), E i l * E l j else 0
+  have hZ : ∀ t ∈ Finset.range p, ((A.card : ℝ) : ℂ) • D t - D t * D t = Z := by
+    intro t ht
+    have ht' := Finset.mem_range.1 ht
+    ext i j
+    simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, smul_eq_mul, D, Z,
+      Matrix.of_apply, Complex.ofReal_natCast]
+    by_cases hij : z i = z j
+    · simp only [ite_eq_left hij]
+      have hsq := sum_Qc_mul_Qc hrow hcol i.2 j.2 ht'
+      rw [← Finset.sum_coe_sort S] at hsq
+      rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun l : S => z l = z i)] at hsq
+      have h1 : ∑ l ∈ Finset.univ.filter (fun l : S => z l = z i),
+          Qc B x y w t i l * Qc B x y w t l j =
+            ∑ l : S, (if z i = z l then Qc B x y w t i l else 0) *
+              (if z l = z j then Qc B x y w t l j else 0) := by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun l _ => ?_
+        by_cases hl : z l = z i
+        · rw [ite_eq_left hl, ite_eq_left hl.symm, ite_eq_left (hl.trans hij)]
+        · rw [ite_eq_right hl, ite_eq_right (Ne.symm hl), zero_mul]
+      have h2 : ∑ l ∈ Finset.univ.filter (fun l : S => ¬ z l = z i),
+          Qc B x y w t i l * Qc B x y w t l j =
+            ∑ l ∈ Finset.univ.filter (fun l : S => z l ≠ z i), E i l * E l j := by
+        refine Finset.sum_congr rfl fun l hl => ?_
+        have hl' := (Finset.mem_filter.1 hl).2
+        rw [hQ t ht' i l, hQ t ht' l j]
+        simp only [D, E, Matrix.of_apply, ite_eq_right (Ne.symm hl'), ite_eq_right (fun h : z l = z j => hl' (h.trans hij.symm))]
+        ring
+      rw [h1, h2] at hsq
+      linear_combination -hsq
+    · simp only [hij, ite_false, mul_zero, zero_sub, neg_eq_zero]
+      refine Finset.sum_eq_zero fun l _ => ?_
+      by_cases h1 : z i = z l
+      · rw [ite_eq_right (fun h2 => hij (h1.trans h2)), mul_zero]
+      · rw [ite_eq_right h1, zero_mul]
+  -- `∑_t D_t = k`
+  have hsumD : ∑ t ∈ Finset.range p, D t = ((A.card : ℝ) : ℂ) • (1 : Matrix S S ℂ) := by
+    ext i j
+    rw [Matrix.sum_apply, Matrix.smul_apply, Matrix.one_apply]
+    simp only [D, Matrix.of_apply]
+    by_cases hij : z i = z j
+    · simp only [hij, ite_true]
+      rw [sum_Qc, sum_cc_of_z_eq hrow (hSA i) (hSA j) hij, hB, ← hA]
+      by_cases h : i = j
+      · subst h; simp
+      · rw [ite_eq_right (fun h' => h (Subtype.ext h')), ite_eq_right h, smul_zero]
+    · simp only [hij, ite_false, Finset.sum_const_zero]
+      rw [ite_eq_right (fun h => hij (by rw [h])), smul_zero]
+  have hsum : ∀ v : S → ℂ, RCLike.re (star v ⬝ᵥ ((∑ t ∈ Finset.range p, D t) *ᵥ v)) ≤
+      (A.card : ℝ) * RCLike.re (star v ⬝ᵥ v) := by
+    intro v
+    rw [hsumD, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul,
+      RCLike.re_to_complex, RCLike.re_to_complex, Complex.re_ofReal_mul]
+  -- `D_t < k`: the Fourier bound on each block
+  have hlt : ∀ t ∈ Finset.range p, ∀ v : S → ℂ, v ≠ 0 →
+      RCLike.re (star v ⬝ᵥ (D t *ᵥ v)) < (A.card : ℝ) * RCLike.re (star v ⬝ᵥ v) := by
+    intro t ht v hv
+    have ht' := Finset.mem_range.1 ht
+    set Bt := B.filter (fun β => (w β).val % p = t)
+    set F : ZMod (p ^ (1 + 1)) → κ → ℂ := fun g β =>
+      ∑ j ∈ Finset.univ.filter (fun j : S => z j = g), v j * stdAddChar (-(x j * y β))
+    have hform : star v ⬝ᵥ (D t *ᵥ v) =
+        ∑ g : ZMod (p ^ (1 + 1)), ∑ β ∈ Bt, ((‖F g β‖ ^ 2 : ℝ) : ℂ) := by
+      have hc' : ∀ g β, ((‖F g β‖ ^ 2 : ℝ) : ℂ) = ∑ i ∈ Finset.univ.filter (fun i : S => z i = g),
+          ∑ j ∈ Finset.univ.filter (fun j : S => z j = g),
+            star (v i) * (stdAddChar (x i * y β) * stdAddChar (-(x j * y β))) * v j := by
+        intro g β
+        push_cast
+        rw [← Complex.mul_conj', mul_comm, map_sum, Finset.sum_mul_sum]
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+        rw [map_mul, ← AddChar.map_neg_eq_conj, neg_neg, RCLike.star_def]
+        ring
+      simp only [hc']
+      rw [Finset.sum_comm]
+      simp only [Finset.sum_comm (s := Bt)]
+      rw [dotProduct]
+      rw [← Finset.sum_fiberwise Finset.univ (fun i : S => z i)]
+      refine Finset.sum_congr rfl fun g _ => Finset.sum_congr rfl fun i hi => ?_
+      have hig := (Finset.mem_filter.1 hi).2
+      rw [Matrix.mulVec, dotProduct, Finset.mul_sum, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      simp only [D, Matrix.of_apply, Qc, cc]
+      by_cases hj : z j = g
+      · rw [ite_eq_left (hig.trans hj.symm), ite_eq_left hj, Finset.sum_mul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun β _ => ?_
+        rw [show (x i - x j) * y β = x i * y β + -(x j * y β) by ring, AddChar.map_add_eq_mul]
+        simp only [Pi.star_apply]
+        ring
+      · rw [ite_eq_right (fun h => hj (h.symm.trans hig)), ite_eq_right hj]
+        simp
+    have hbound : ∀ g : ZMod (p ^ (1 + 1)), ∑ β ∈ Bt, ‖F g β‖ ^ 2 ≤
+        b * ∑ j ∈ Finset.univ.filter (fun j : S => z j = g), ‖v j‖ ^ 2 := by
+      intro g
+      have h := sum_norm_sq_le Bt (Finset.univ.filter (fun j : S => z j = g)) y
+        (fun j : S => -x j) (MA := 1) (MB := 1) ?_ ?_ v
+      · simp only [Nat.cast_one, mul_one] at h
+        refine le_trans (le_of_eq ?_) h
+        refine Finset.sum_congr rfl fun β _ => ?_
+        congr 2
+        exact Finset.sum_congr rfl fun j _ => by rw [mul_neg, mul_comm (y β)]; ring
+      · intro s'
+        refine Finset.card_le_one.2 fun β hβ β' hβ' => ?_
+        by_contra hbb
+        obtain ⟨⟨hβB, hβcl⟩, hβs⟩ := Finset.mem_filter.1 hβ |>.imp_left Finset.mem_filter.1
+        obtain ⟨⟨hβ'B, hβ'cl⟩, hβ's⟩ := Finset.mem_filter.1 hβ' |>.imp_left Finset.mem_filter.1
+        exact x_ne_of_not_pureOne hcol hA0 hpA hβB hβ'B hbb (by rw [hβcl, hβ'cl])
+          (by rw [hβs, hβ's])
+      · intro s'
+        refine Finset.card_le_one.2 fun i hi j hj => ?_
+        by_contra hij
+        obtain ⟨hig, his⟩ := Finset.mem_filter.1 hi |>.imp_left (Finset.mem_filter.1 · |>.2)
+        obtain ⟨hjg, hjs⟩ := Finset.mem_filter.1 hj |>.imp_left (Finset.mem_filter.1 · |>.2)
+        exact x_ne_of_z_eq hrow hB0 (hSA i) (hSA j) (fun h => hij (Subtype.ext h))
+          (hig.trans hjg.symm) (neg_injective (his.trans hjs.symm))
+    have hre : RCLike.re (star v ⬝ᵥ (D t *ᵥ v)) ≤ b * RCLike.re (star v ⬝ᵥ v) := by
+      rw [hform, map_sum]
+      simp only [map_sum, RCLike.re_to_complex, Complex.ofReal_re]
+      have h1 : (star v ⬝ᵥ v).re = ∑ g : ZMod (p ^ (1 + 1)),
+          ∑ j ∈ Finset.univ.filter (fun j : S => z j = g), ‖v j‖ ^ 2 := by
+        rw [Finset.sum_fiberwise Finset.univ (fun j : S => z j), dotProduct, Complex.re_sum]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [Pi.star_apply, RCLike.star_def, mul_comm, Complex.mul_conj']
+        norm_cast
+      rw [h1, Finset.mul_sum]
+      exact Finset.sum_le_sum fun g _ => by simpa using hbound g
+    have hpos : 0 < RCLike.re (star v ⬝ᵥ v) := by
+      rcases (EqualProjections.re_star_dotProduct_self_nonneg v).lt_or_eq with h | h
+      · exact h
+      · exfalso
+        apply hv
+        refine dotProduct_star_self_eq_zero.1 (Complex.ext (by simpa using h.symm) ?_)
+        have := (RCLike.nonneg_iff.1 (dotProduct_star_self_nonneg v)).2
+        simpa using this
+    have hbk : (b : ℝ) < A.card := by rw [hA]; exact_mod_cast hb
+    nlinarith
+  have heq := EqualProjections.eq_of_sum_le (Finset.range p) hT D Z hH hZ hsum hlt t
+    (Finset.mem_range.2 ht) s (Finset.mem_range.2 hs)
+  have := congrFun (congrFun heq ⟨a, haS⟩) ⟨a', ha'S⟩
+  simpa [D, hz] using this
+
+end MatrixPart
 
 end TwoDigits
 
