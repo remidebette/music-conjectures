@@ -179,6 +179,7 @@ generators print).
 | `scripts/symmetric_chords.js`, `scripts/symmetric_chords.py` | test of our conjecture on the chords whose notes are all interchangeable (`Paths/SymmetricChords`): candidates, then which are symmetric (enumeration, not proof) |
 | `scripts/bicirculant_cycles.py` | Hamiltonian cycles of the triad graphs (cyclic Haar graphs) of the note clocks of 3 to 16 notes, one per class of offsets, and the first note clock where no two offsets differ by a unit (enumeration, not proof) |
 | `scripts/web_tours.py` | tours of the web of a chord that repeat a short pattern and use every interval of the chord (prints the two of `ChordWebTours.lean`), and the three-note step of the proof on small note clocks (enumeration, not proof) |
+| `scripts/cut_blocks.py` | writes the two tables of `KnownResults/Combinatorics/Graph/` that the proof for every connected chord web checks (`CutBlocksData.lean`, `CutRangeData.lean`); nothing in it is trusted |
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |

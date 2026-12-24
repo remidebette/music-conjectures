@@ -94,10 +94,9 @@
   <details>
     <summary><span class="i">i</span> What is proved, and sources</summary>
     <p class="muted">A web is <b>connected</b> when you can walk from any transposition to any other
-      through shared notes. Proved in Lean: on a <b>note clock</b> (the notes of one octave, counted
-      round) of fewer than 210 notes, so on 12 and on 24, every connected web has a closed tour
-      (<code>ChordWeb.web_isHamiltonian_twelve</code>, <code>web_isHamiltonian_twentyFour</code>, in
-      <code>MusicConjectures/Paths/ChordWebTours.lean</code>). The proof picks three notes of the chord
+      through shared notes. Proved in Lean: on any <b>note clock</b> (the notes of one octave, counted
+      round), every connected web has a closed tour (<code>ChordWeb.web_isHamiltonian_of_connected</code>, in
+      <code>MusicConjectures/Paths/ChordWebTours.lean</code>). For fewer than 210 notes, so for 12 and 24, a short proof picks three notes of the chord
       that already connect the web and walks their smaller web.</p>
     <p class="muted">The two tours marked "checked in Lean" are checked there step by step
       (<code>isTour_seventh</code>, <code>isTour_neutralSeventh</code>). Tours of other chords are

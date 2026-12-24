@@ -110,16 +110,19 @@ neutral third alone already reaches every note.*
 ## Step 6. Where three notes stop being enough
 
 **Idea.** The argument of step 4 needs one step of the chord for each prime dividing the size of
-the note clock, and picks at most two steps. With three primes a little more care still works (the
-Lean theorem covers every note clock of fewer than 210 notes). With four primes it fails: on 210
+the note clock, and picks at most two steps. With three primes a little more care still works, so it
+covers every note clock of fewer than 210 notes. With four primes this argument fails: on 210
 notes (2 × 3 × 5 × 7) the chord 0, 6, 20, 195 has a connected web, but any three of its notes
-leave it in pieces.
+leave it in pieces. The tour is still there: a longer proof, which joins paths through parts of the web, gives one
+for every connected web on every note clock.
 
-**Read.** BPŽ2 Theorem 1.5, p. 3, and p. 24 for the first cases not settled there; BPŽ Conjecture
+**Read.** Lean: `ChordWeb.web_isHamiltonian_of_connected`, and the docstrings of
+`KnownResults/Combinatorics/Graph/CyclicHaarAll.lean` and `HaarPaths.lean`. BPŽ2 Theorem 1.5, p. 3, and p. 24 for the first cases not settled there; BPŽ Conjecture
 1, p. 2, for the question in full. Even note clocks are settled by B. Alspach, C. C. Chen, M. Dean,
 *Ars Math. Contemp.* 3 (2010), Theorem 1.8, p. 31. A preprint, J. Chen, J. Ou, Y.-L. Qin, B. Xia,
-K. Yuan, [arXiv:1810.13311](https://arxiv.org/abs/1810.13311), Theorem 1.3, p. 2, claims a tour
-for every connected web on every note clock.
+K. Yuan, [arXiv:1810.13311](https://arxiv.org/abs/1810.13311), states a tour for every connected web on
+every note clock (Theorem 1.3, p. 2); the Lean proof follows its strategy, with the changes listed in the
+[problem note](../problems/arxiv-2504.16205.md).
 
 **Question.** For 0, 6, 20, 195 on 210 notes, which prime divides every step among 0, 6, 20? Among
 0, 6, 195? Among 0, 20, 195? Among 6, 20, 195? *Answer: 2; 3; 5; 7 (the steps there are 14, 189
