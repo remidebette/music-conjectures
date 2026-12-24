@@ -9,10 +9,12 @@ Cut open, the steps up are 2 n ends joined in pairs. This script looks for excha
 gaps (a base) and for a block of two gaps that leaves the pairs as they are: the block can then be
 repeated, so one search serves every number of layers of the same parity. When parity forbids one
 exchange for each gap (n even, both steps odd, s even), one more is made from the last layer back
-to the first, at an edge that one tour runs the same way in both places.
+to the first, at an edge that one tour runs the same way in both places. With an even number of
+layers that edge must be run in opposite ways: `flipped` finds splits that have one.
 
     python scripts/alspach_small_layers.py           search all shapes, print the layers of a base
     python scripts/alspach_small_layers.py --lean     write MusicConjectures/Paths/SmallLayers*.lean
+    python scripts/alspach_small_layers.py --even     write only SmallLayersEven.lean
 
 The choice of exchanges is random; LayerBases.lean says what the kernel checks of each answer.
 """
@@ -82,6 +84,11 @@ def same_way(run, u, v, s):
     return (at[v] - at[u]) % n == (at[(v + s) % n] - at[(u + s) % n]) % n
 
 
+def opposite(run, u, v, s):
+    n, at = len(run), {t: i for i, t in enumerate(run)}
+    return s % n != 0 and (at[v] - at[u]) % n == (at[(u + s) % n] - at[(v + s) % n]) % n
+
+
 def attempt(n, s, x, runs, blocked, rng):
     """Exchanges in the x - 1 gaps, joining two of the steep tours whenever possible: the gaps and
     the edge of the last gap (or None), if one steep tour is left."""
@@ -115,7 +122,7 @@ def attempt(n, s, x, runs, blocked, rng):
     if blocked:
         cycle = label()[0]
         ways = [(a, b) for a, b in zip(runs[0], runs[0][1:] + runs[0][:1])
-                if same_way(runs[0], a, b, s)]
+                if (same_way if x % 2 else opposite)(runs[0], a, b, s)]
         u, v = w = rng.choice([y for y in ways if cycle[y[0]] != cycle[y[1]]] or ways)
         top = (x - 1) * n
         cut(top + u, (u + s) % n)
@@ -215,6 +222,47 @@ def search(n, p, q, s, odd, rng):
     raise SystemExit(f"nothing found for {n, p, q, s, odd}")
 
 
+def flipped(n, p, q, runs, rng):
+    """The same split after one to three squares change colour, if both tours stay whole."""
+    cycles = [{edge(a, b) for a, b in zip(r, r[1:] + r[:1])} for r in runs]
+    for _ in range(rng.choice((1, 1, 2, 3))):
+        y, d = rng.randrange(n), rng.choice((q, -q))
+        flat = {edge(y, (y + p) % n), edge((y + d) % n, (y + p + d) % n)}
+        up = {edge(y, (y + d) % n), edge((y + p) % n, (y + p + d) % n)}
+        for i in (0, 1):
+            if flat <= cycles[i] and up <= cycles[1 - i]:
+                cycles[i], cycles[1 - i] = cycles[i] - flat | up, cycles[1 - i] - up | flat
+                break
+    out = [run_of(n, y) for y in cycles]
+    return out if all(len(r) == n for r in out) else None
+
+
+def search_even(n, p, q, s, rng):
+    """A certificate for the fewest layers, an even number, when parity forbids one exchange for each
+    gap: one more is made in the last gap."""
+    pool = splits(n, p, q) if n <= 8 else [
+        [run_of(n, y) for y in t] for t in (two_tours(n, p, q, rng) for _ in range(40)) if t]
+    pool += [y for y in (flipped(n, p, q, r, rng) for r in pool[:40] for _ in range(12)) if y]
+    pool += [r[::-1] for r in pool]
+    pool = [r for r in pool if any(
+        opposite(r[0], a, b, s) for a, b in zip(r[0], r[0][1:] + r[0][:1]))]
+    x = 4
+    while gcd(s, n) > 2 * x - 1:
+        x += 2
+    for _ in range(20000):
+        runs = rng.choice(pool)
+        found = attempt(n, s, x, runs, True, rng)
+        if found:
+            gaps, w = found
+            ends = [(i + n) % (2 * n) for i in range(2 * n)]
+            for y in gaps:
+                ends = cap(ends, n, y)
+            more = block(ends, n, runs, gaps[-1], w)
+            if more:
+                return runs, gaps, more, w, ends
+    raise SystemExit(f"nothing found for {n, p, q, s}, an even number of layers")
+
+
 HEAD = """module
 
 public import MusicConjectures.Paths.LayerTable
@@ -245,7 +293,7 @@ def wrapped(text):
     return "\n".join(lines + [line.rstrip()])
 
 
-def lean(n, certificates):
+def lean(n, certificates, kind=""):
     out = []
     for i, (p, q, s, (runs, gaps, more, w, ends)) in enumerate(certificates):
         def show(y):
@@ -258,13 +306,56 @@ def lean(n, certificates):
                    f"\nprivate theorem ok{n}_{i} : c{n}_{i}.Ok := by decide +kernel\n")
     names = wrapped("[" + ", ".join(f"c{n}_{i}" for i in range(len(certificates))) + "]")
     oks = wrapped(", ".join(f"ok{n}_{i}" for i in range(len(certificates))) + ", by simp⟩")
-    out.append(f"\n/-- **Layers of {n} notes.** -/\ntheorem settles_{n} : Settles {n} := by\n"
-               f"  refine settles_of (L :=\n{names}) ?_\n    (by decide +kernel)\n"
+    first = " (by decide)" if kind else ""
+    out.append(f"\n/-- **Layers of {n} notes.** -/\n"
+               f"theorem settles{kind}_{n} : Settles{kind} {n} := by\n"
+               f"  refine settles{kind}_of{first} (L :=\n{names}) ?_\n    (by decide +kernel)\n"
                f"  simp only [List.forall_mem_cons]\n  exact ⟨\n{oks}\n")
     return "".join(out)
 
 
+EVEN = """module
+
+public import MusicConjectures.Paths.LayerTable
+
+/-!
+# An even number of layers with four neighbours each, where parity asks for one exchange more
+
+Generated by `scripts/alspach_small_layers.py --lean`; do not edit.
+
+`settlesEven_N`: an even number of layers of `N` notes, four or more, with two odd steps and an even
+shift, gives three Hamilton cycles (`SettlesEven`, `LayerTable.lean`), for `N` from 8 to 16. Each
+certificate has the two tours of a layer, the edges exchanged in the first gaps, a block of two gaps
+that can be repeated, and the edge exchanged in the last gap (`LayerBases.lean`).
+-/
+
+@[expose] public section
+
+namespace LayerStages
+"""
+
+
+def even():
+    rng = random.Random(5)
+    text = EVEN
+    for n in range(8, 17, 2):
+        certificates = []
+        for (p, q), s in shapes(n):
+            if p % 2 and q % 2 and s % 2 == 0 and s:
+                found = search_even(n, p, q, s, rng)
+                certificates.append((p, q, s, found))
+                print(f"{n} notes, steps {p} {q}, shift {s}, one exchange more:",
+                      f"from {len(found[1]) + 1} layers")
+        text += lean(n, certificates, "Even")
+    if len(sys.argv) > 1:
+        path = Path(__file__).resolve().parent.parent / "MusicConjectures" / "Paths"
+        (path / "SmallLayersEven.lean").write_text(
+            text + "\nend LayerStages\n", encoding="utf-8", newline="\n")
+
+
 def main():
+    if "--even" in sys.argv:
+        return even()
     rng = random.Random(7)
     root = Path(__file__).resolve().parent.parent / "MusicConjectures" / "Paths"
     for k, sizes in enumerate(FILES, 1):
@@ -283,6 +374,7 @@ def main():
         if "--lean" in sys.argv:
             path = root / f"SmallLayers{k}.lean"
             path.write_text(text + "\nend LayerStages\n", encoding="utf-8", newline="\n")
+    even()
 
 
 if __name__ == "__main__":

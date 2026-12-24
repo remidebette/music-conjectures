@@ -204,11 +204,11 @@ theorem Good.isHamiltonDecomposableInto [Finite T] {G : SimpleGraph T} (H : Good
 theorem Good.isHamiltonDecomposableInto_wrap [Finite T] {G : SimpleGraph T} {u v : T}
     {f : ℕ → T} {N : ℕ} (H : Good C m {u + s, v + s} (some (u, v)) s e)
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
-    (hd : Disjoint (C false) (C true)) (hm : 2 ≤ m) (hm2 : m % 2 = 0) (R : IsRun (C false) f N)
-    (d1 : Dir f N u v) (d2 : Dir f N (u + s) (v + s)) :
+    (hd : Disjoint (C false) (C true)) (hm : 2 ≤ m) (R : IsRun (C false) f N) (d1 : Dir f N u v)
+    (d2 : m % 2 = 0 ∧ Dir f N (u + s) (v + s) ∨ m % 2 = 1 ∧ Dir f N (v + s) (u + s)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (C false ⊔ C true) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 3 :=
-  H.fit.state.isHamiltonDecomposableInto_wrap hC hd hm hm2 H.full H.last H.last'
+  H.fit.state.isHamiltonDecomposableInto_wrap hC hd hm H.full H.last H.last'
     (H.fit.state.one H.tied) R d1 d2
 
 end LayerStages
@@ -643,13 +643,14 @@ namespace Cert
 
 variable (K : Cert)
 
-/-- The edge exchanged in the last gap is run in the same direction on both sides, and is not
-exchanged in the gap next to it. -/
+/-- The edge exchanged in the last gap is run in the same direction on both sides when the number of
+layers is odd, in opposite ones when it is even, and is not exchanged in the gap next to it. -/
 def wrapOk : Bool :=
   match K.w with
   | none => true
   | some (u, v) => decide (u < K.N ∧ v < K.N) && runs K.N K.r0 u v &&
-      runs K.N K.r0 ((u + K.s) % K.N) ((v + K.s) % K.N) && K.base.length % 2 == 0 &&
+      (bif K.base.length % 2 == 0 then runs K.N K.r0 ((u + K.s) % K.N) ((v + K.s) % K.N) else
+        runs K.N K.r0 ((v + K.s) % K.N) ((u + K.s) % K.N)) &&
       (K.base.getLast?.all fun y => !sameEdge y.1 (u, v)) &&
       (K.block.getLast?.all fun y => !sameEdge y.1 (u, v)) &&
       (K.base.head?.all fun y => [y.1, y.2].all fun z =>
@@ -942,7 +943,7 @@ theorem Ok.fit (h : K.Ok) (j : ℕ) :
       · exact h.adj_of_onRun (r := false) (ok g hg).1.1.1.1.1.2
       · exact h.adj_of_onRun (r := true) (ok g hg).1.1.1.1.2
     · simp only [wrapOk, h2, Bool.and_eq_true] at hw
-      exact (h.isRun false).adj_of_dir (dir_of_runs (r := false) hw.1.1.1.1.1.2)
+      exact (h.isRun false).adj_of_dir (dir_of_runs (r := false) hw.1.1.1.1.2)
   · intro r g p q p' q' h1 h2
     rcases table_some h1 with ⟨hg, e⟩ | ⟨rfl, rfl, -⟩
     · rcases table_some h2 with ⟨hg', e'⟩ | ⟨rfl, -⟩
@@ -976,7 +977,7 @@ theorem Ok.fit (h : K.Ok) (j : ℕ) :
       · simp only [wrapOk, h3, Bool.and_eq_true, decide_eq_true_eq] at hw
         have l : (K.gaps j).getLast? = some (K.gaps j)[g] := by
           rw [List.getLast?_eq_getElem?, ← hg', Nat.add_sub_cancel, List.getElem?_eq_getElem hg]
-        have := sameEdge_of ⟨b.1, b.2.1⟩ (y := (u, v)) hw.1.1.1.1.1.1 e
+        have := sameEdge_of ⟨b.1, b.2.1⟩ (y := (u, v)) hw.1.1.1.1.1 e
         rcases h.last_gaps j with h4 | h4 <;> rw [l] at h4
         · have h5 := hw.1.1.2
           rw [← h4] at h5; simp [this] at h5
@@ -1081,12 +1082,12 @@ theorem Ok.good (h : K.Ok) (j : ℕ) : Good K.tour (K.gaps j).length K.above
     · rcases table_some h2 with ⟨hg, -⟩ | ⟨-, rfl, u, v, h3, rfl, rfl⟩
       · exact absurd hg (lt_irrefl _)
       · simp only [wrapOk, h3, Bool.and_eq_true, decide_eq_true_eq] at hw
-        have b := hw.1.1.1.1.1.1
+        have b := hw.1.1.1.1.1
         have n := h1 u v h3
         exact ⟨fun h' => n.1 (cast_inj ht b.1 h'), fun h' => n.2 (cast_inj ht b.2 h')⟩
   · simp only [wrapOk, h1, Bool.and_eq_true, decide_eq_true_eq] at hw
     have := L.wpair false u v (by simp [table, h1, note])
-    exact ⟨hw.1.1.1.1.1.1.1, hw.1.1.1.1.1.1.2, this.1, by push_cast; exact this.2⟩
+    exact ⟨hw.1.1.1.1.1.1, hw.1.1.1.1.1.2, this.1, by push_cast; exact this.2⟩
 
 /-- **A certificate gives three Hamilton cycles**, on the layers of its base and any even number of
 layers more. -/
@@ -1108,10 +1109,15 @@ theorem Ok.isHamiltonDecomposableInto (h : K.Ok) (j : ℕ) :
       simp [above, hw]
     rw [ha, hw] at H
     have hw' := h.2.2.2.2.2.1
-    simp only [wrapOk, hw, Bool.and_eq_true, beq_iff_eq] at hw'
-    exact H.isHamiltonDecomposableInto_wrap h.isHamiltonianCycleSubgraph h.disjoint (by omega)
-      (by omega) (h.isRun false) (dir_of_runs (r := false) hw'.1.1.1.1.1.2)
-      (by simpa using dir_of_runs (r := false) hw'.1.1.1.1.2)
+    simp only [wrapOk, hw, Bool.and_eq_true] at hw'
+    refine H.isHamiltonDecomposableInto_wrap h.isHamiltonianCycleSubgraph h.disjoint (by omega)
+      (h.isRun false) (dir_of_runs (r := false) hw'.1.1.1.1.2) ?_
+    have hr := hw'.1.1.1.2
+    rcases Nat.mod_two_eq_zero_or_one K.base.length with h3 | h3
+    · rw [h3] at hr
+      exact Or.inl ⟨by omega, by simpa using dir_of_runs (r := false) hr⟩
+    · rw [h3] at hr
+      exact Or.inr ⟨by omega, by simpa using dir_of_runs (r := false) hr⟩
 
 end Cert
 

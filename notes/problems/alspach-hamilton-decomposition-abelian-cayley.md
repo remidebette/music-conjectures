@@ -359,14 +359,25 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   patterns on `ZMod 2 × ZMod 4`, found by a search, are in the file, with the three elements that must generate the
   multiples of `g`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 923
   choices, 321 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
-  of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. In the 448 choices left with a step
-  of index 2 and only even shifts, another way is needed where the group has no such quotient.
+  of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. The choices with a step of
+  index 2 and only even shifts need another way where the group has no such quotient (next item).
+- **An even number of layers, one exchange more, in any finite commutative group** (`EvenLayers.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_layers_even`; `SmallLayersGroup.lean`,
+  `isHamiltonDecomposableInto_of_small_layers_even`). `b` and `c` stay in a layer `H`, with `x` layers, and `a` goes from
+  layer to layer. When `x` is even and a homomorphism `H → ZMod 2` sends `b`, `c` to 1 and `x a` to 0, one exchange of
+  each colour in each gap leaves an even number of tours of `a`. One exchange more in the last gap mends that. The
+  first colour stays in one piece if the two edges of this exchange are passed in opposite ways in the layer. If
+  `b` and `c` each go all round `H`, one switched square in the layer gives such edges (`OppositePair.lean`). For
+  layers of 17 places or more, `x a` must have index 2 in `H` and `b`, `c` must each generate `H`; for cyclic layers of 8 to
+  16 places the kernel checks certificates, and only `x a = 0` is left out. The unconfirmed preprint claims these
+  cases too. *Count* (`scripts/alspach_groups.py 72`): 952 choices, 340 of them settled by no other theorem here.
+  *What is left of this kind*: two layers only (96 choices), and `b`, `c` of index 2 in the layer (20 choices).
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 42 541 are settled and 6 107 are left. Two theorems
+  hypotheses, not proof). Of the 48 648 choices of three steps, 42 881 are settled and 5 767 are left. Two theorems
   proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 320 of these, which
-  leaves 787:
-  - 623 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 164 with a step of even order and even index 8 or more, the kinds listed below but for some that another
+  leaves 447:
+  - 291 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  - 156 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
@@ -545,7 +556,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
 - **Up to 200 notes** (`scripts/alspach_layers.py --count 200`): the refereed theorems compared leave
   3 269 choices, and the theorems on layers settle all: 3 090 with `g ≤ x`, 175 by two merges in a gap,
   4 with small layers. No shape is left, so the window families have nothing to take away.
-- **Parity, and one exchange more** (in Lean for odd `x`: `WrapLayers.lean`; why the others fail is on paper). `x` layers of `N` notes, `N`
+- **Parity, and one exchange more** (in Lean: `WrapLayers.lean` for odd `x`, `EvenLayers.lean` for even `x`; why the others fail is on paper). `x` layers of `N` notes, `N`
   even, both steps odd in the layer, the shift `s` (the sum of `x` steps `a`) even.
   - *Why the exchanges fail.* Direct every step `a` up from an even place and down from an odd place.
     This fits across the last gap too, because `s` is even. An exchange takes away the steps `a` at two

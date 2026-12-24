@@ -12,7 +12,11 @@ public import MusicConjectures.Paths.SmallLayouts
 * `settles_of`: a list of certificates (`LayerBases.lean`) settles `N` if every choice of the two
   steps and the shift is a multiple of one of them. The kernel checks this (`covered`).
 
-`SmallLayers1.lean` and the files after it are the lists for 5 to 16 notes.
+* `SettlesEven N`, `settlesEven_of`: the same for the case that parity forbids there, with an even
+  number of layers and one exchange more; only a shift by a multiple of `N` is left out.
+
+`SmallLayers1.lean` and the files after it are the lists for 5 to 16 notes, and
+`SmallLayersEven.lean` those of the second kind.
 -/
 
 @[expose] public section
@@ -81,26 +85,16 @@ def covered (N : ℕ) (L : List Cert) : Bool :=
         (N % 2 == 0 && p % 2 == 1 && q % 2 == 1 && s % 2 == 0 && b == 0) ||
           L.any (serves N p q s b)
 
-theorem settles_of {N : ℕ} {L : List Cert} (hL : ∀ K ∈ L, K.Ok) (h : covered N L = true) :
-    Settles N := by
-  intro p q s x hx hp hpq hq hg h2 hsx hb
-  have hN : 0 < N := by omega
+/-- **A certificate that serves** the steps and the shift gives three Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_serves {N p q s x : ℕ} {L : List Cert} (hN : 0 < N)
+    (hx : 3 ≤ x) (hsx : Nat.gcd s N ≤ 2 * x - 1) (hL : ∀ K ∈ L, K.Ok)
+    (h : L.any (serves N p q (s % N) (x % 2)) = true) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (flat (circulantGraph {(p : ZMod N), (q : ZMod N)}) x ⊔
+        steep (Equiv.addRight (s : ZMod N)) x) 3 := by
   have : NeZero N := ⟨hN.ne'⟩
   have gs : Nat.gcd (s % N) N = Nat.gcd s N :=
     (Nat.mod_modEq s N).gcd_eq
-  have h := List.all_eq_true.1 h q (List.mem_range.2 (by omega))
-  simp only [Bool.or_eq_true, decide_eq_true_eq] at h
-  have h := List.all_eq_true.1 (h.resolve_left (by omega)) p (List.mem_range.2 hpq)
-  simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at h
-  have h := List.all_eq_true.1 (h.resolve_left (by omega)) (s % N)
-    (List.mem_range.2 (Nat.mod_lt _ hN))
-  simp only [Bool.or_eq_true, decide_eq_true_eq, gs] at h
-  have h := List.all_eq_true.1 (h.resolve_left (by omega)) (x % 2)
-    (List.mem_range.2 (Nat.mod_lt _ (by omega)))
-  simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h
-  have h := h.resolve_left fun ⟨⟨⟨⟨n1, n2⟩, n3⟩, n4⟩, n5⟩ => hb ⟨Nat.even_iff.2 n1,
-    Nat.odd_iff.2 n2, Nat.odd_iff.2 n3, Nat.even_iff.2 (by
-      rwa [Nat.mod_mod_of_dvd _ (Nat.dvd_of_mod_eq_zero n1)] at n4), Nat.even_iff.2 n5⟩
   obtain ⟨K, hK, h⟩ := List.any_eq_true.1 h
   simp only [serves, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.any_eq_true, List.mem_range, gs] at h
@@ -140,5 +134,60 @@ theorem settles_of {N : ℕ} {L : List Cert} (hL : ∀ K ∈ L, K.Ok) (h : cover
     (by rw [hv, ← hus]; simp)
   exact (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).2
     (ok.isHamiltonDecomposableInto j)
+
+theorem settles_of {N : ℕ} {L : List Cert} (hL : ∀ K ∈ L, K.Ok) (h : covered N L = true) :
+    Settles N := by
+  intro p q s x hx hp hpq hq hg h2 hsx hb
+  have hN : 0 < N := by omega
+  have gs : Nat.gcd (s % N) N = Nat.gcd s N :=
+    (Nat.mod_modEq s N).gcd_eq
+  have h := List.all_eq_true.1 h q (List.mem_range.2 (by omega))
+  simp only [Bool.or_eq_true, decide_eq_true_eq] at h
+  have h := List.all_eq_true.1 (h.resolve_left (by omega)) p (List.mem_range.2 hpq)
+  simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at h
+  have h := List.all_eq_true.1 (h.resolve_left (by omega)) (s % N)
+    (List.mem_range.2 (Nat.mod_lt _ hN))
+  simp only [Bool.or_eq_true, decide_eq_true_eq, gs] at h
+  have h := List.all_eq_true.1 (h.resolve_left (by omega)) (x % 2)
+    (List.mem_range.2 (Nat.mod_lt _ (by omega)))
+  simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+  have h := h.resolve_left fun ⟨⟨⟨⟨n1, n2⟩, n3⟩, n4⟩, n5⟩ => hb ⟨Nat.even_iff.2 n1,
+    Nat.odd_iff.2 n2, Nat.odd_iff.2 n3, Nat.even_iff.2 (by
+      rwa [Nat.mod_mod_of_dvd _ (Nat.dvd_of_mod_eq_zero n1)] at n4), Nat.even_iff.2 n5⟩
+  exact isHamiltonDecomposableInto_of_serves hN hx hsx hL h
+
+/-- The case left out of `Settles`, but for a shift by a multiple of `N`: `N` even, `p` and `q` odd,
+an even shift `s` and an even number of layers. -/
+def SettlesEven (N : ℕ) : Prop :=
+  ∀ p q s x : ℕ, 3 ≤ x → Even x → 0 < p → p < q → 2 * q < N → Nat.gcd (Nat.gcd p q) N = 1 →
+    Odd p → Odd q → Even s → ¬ N ∣ s → Nat.gcd s N ≤ 2 * x - 1 →
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (flat (circulantGraph {(p : ZMod N), (q : ZMod N)}) x ⊔
+        steep (Equiv.addRight (s : ZMod N)) x) 3
+
+/-- Every such choice is served. -/
+def coveredEven (N : ℕ) (L : List Cert) : Bool :=
+  (List.range N).all fun q => decide (N ≤ 2 * q) || q % 2 == 0 || (List.range q).all fun p =>
+    p % 2 == 0 || Nat.gcd (Nat.gcd p q) N != 1 || (List.range N).all fun s =>
+      s % 2 == 1 || s == 0 || L.any (serves N p q s 0)
+
+theorem settlesEven_of {N : ℕ} {L : List Cert} (hN2 : Even N) (hL : ∀ K ∈ L, K.Ok)
+    (h : coveredEven N L = true) : SettlesEven N := by
+  intro p q s x hx hx2 hp hpq hq hg op oq es ns hsx
+  have hN : 0 < N := by omega
+  rw [Nat.odd_iff] at op oq
+  have es' : s % N % 2 = 0 := by
+    rw [Nat.mod_mod_of_dvd _ hN2.two_dvd]; exact Nat.even_iff.1 es
+  have ns' : s % N ≠ 0 := fun h => ns (Nat.dvd_of_mod_eq_zero h)
+  have h := List.all_eq_true.1 h q (List.mem_range.2 (by omega))
+  simp only [Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+  have h := List.all_eq_true.1 (h.resolve_left (by omega)) p (List.mem_range.2 hpq)
+  simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at h
+  have h := List.all_eq_true.1 (h.resolve_left (by omega)) (s % N)
+    (List.mem_range.2 (Nat.mod_lt _ hN))
+  simp only [Bool.or_eq_true, beq_iff_eq] at h
+  have h := h.resolve_left (by omega)
+  rw [← Nat.even_iff.1 hx2] at h
+  exact isHamiltonDecomposableInto_of_serves hN hx hsx hL h
 
 end LayerStages

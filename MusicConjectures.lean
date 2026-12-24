@@ -77,6 +77,7 @@ public import MusicConjectures.Regions.SweepSquare
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
 public import MusicConjectures.Paths.Cayley
+public import MusicConjectures.Paths.EvenLayers
 public import MusicConjectures.Paths.NoteGraphs
 public import MusicConjectures.Paths.NoteDistances
 public import MusicConjectures.Paths.BackbiteNotes
@@ -104,6 +105,7 @@ public import MusicConjectures.Paths.LiftedOdd
 public import MusicConjectures.Paths.LiftedOddStep
 public import MusicConjectures.Paths.LiftedStraight
 public import MusicConjectures.Paths.LiftedOddRing
+public import MusicConjectures.Paths.OppositePair
 public import MusicConjectures.Paths.SingleSwitchRows
 public import MusicConjectures.Paths.LiftedSwitch
 public import MusicConjectures.Paths.LiftedSwitchGroup
@@ -154,6 +156,7 @@ public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable
 public import MusicConjectures.Paths.SmallLayers
+public import MusicConjectures.Paths.SmallLayersEven
 public import MusicConjectures.Paths.SmallLayersGroup
 public import MusicConjectures.Paths.NoteClockSix
 public import MusicConjectures.Paths.TriadCycles

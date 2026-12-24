@@ -121,15 +121,15 @@ variable {T : Type u} {m : ℕ}
 
 /-- The layers `0, …, m` each hold a copy of the closed run `f`. The copy on the layer `i` is cut at
 the edges `P i, Q i` and `P (i + 1), Q (i + 1)`, and joined to the next at the ends of the latter.
-All edges are passed from `P` to `Q`. With `m` even, one join from the last layer back to the first
-makes all one. -/
+All edges are passed from `P` to `Q`. One join from the last layer back to the first makes all one:
+from `P` to `P` with `m` even, from `P` to `Q` with `m` odd. -/
 theorem wrap_const {D : SimpleGraph T} {f : ℕ → T} {N : ℕ} (R : IsRun D f N) {P Q : ℕ → T}
     (dir : ∀ j ≤ m + 1, Dir f N (P j) (Q j)) {α : Type*} {F : ℕ → T → α}
     (hflat : ∀ i ≤ m, ∀ t t', D.Adj t t' → s(t, t') ≠ s(P i, Q i) →
       s(t, t') ≠ s(P (i + 1), Q (i + 1)) → F i t = F i t')
     (vP : ∀ i < m, F i (P (i + 1)) = F (i + 1) (P (i + 1)))
     (vQ : ∀ i < m, F i (Q (i + 1)) = F (i + 1) (Q (i + 1)))
-    (hw : F m (P (m + 1)) = F 0 (P 0)) (hm : m % 2 = 0) :
+    (hw : m % 2 = 0 ∧ F m (P (m + 1)) = F 0 (P 0) ∨ m % 2 = 1 ∧ F m (P (m + 1)) = F 0 (Q 0)) :
     ∀ i ≤ m, ∀ t, F i t = F 0 (P 0) := by
   have p1 : ∀ i ≤ m, F i (Q i) = F i (P (i + 1)) := fun i hi =>
     R.piece (dir i (by omega)) (dir (i + 1) (by omega)) (hflat i hi)
@@ -152,7 +152,10 @@ theorem wrap_const {D : SimpleGraph T} {f : ℕ → T} {N : ℕ} (R : IsRun D f 
         exact ⟨by rw [← d, b, h4], by rw [← c, ← a, h3]⟩
       · obtain ⟨h3, h4⟩ := h1 (by omega)
         exact ⟨by rw [← d, b, h4], by rw [← c, ← a, h3]⟩
-  have e : F 0 (Q 0) = F 0 (P 0) := by rw [← ((key m le_rfl).1 hm).1, p1 m le_rfl, hw]
+  have e : F 0 (Q 0) = F 0 (P 0) := by
+    rcases hw with ⟨hm, hw⟩ | ⟨hm, hw⟩
+    · rw [← ((key m le_rfl).1 hm).1, p1 m le_rfl, hw]
+    · rw [← ((key m le_rfl).2 hm).1, p1 m le_rfl, hw]
   intro i hi t
   have h1 : F i (Q i) = F 0 (P 0) ∧ F i (P i) = F 0 (P 0) := by
     obtain ⟨k1, k2⟩ := key i hi
@@ -182,14 +185,15 @@ theorem connected_of_const {K : SimpleGraph (Fin (m + 1) × T)}
     ⟨(0, 0)⟩⟩
 
 /-- **All exchanges made, one more in the last gap, one steep tour**: three Hamilton cycles, if the
-number of layers is odd and the two edges of the last exchange are passed the same way round. -/
+two edges of the last exchange are passed the same way round and the number `m + 1` of layers is
+odd, or if they are passed in opposite ways and it is even. -/
 theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : SimpleGraph T}
     {u v : T} {f : ℕ → T} {N : ℕ} (S : State C m {u + s, v + s} e σ)
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
-    (hd : Disjoint (C false) (C true)) (hm : 2 ≤ m) (hm2 : m % 2 = 0)
+    (hd : Disjoint (C false) (C true)) (hm : 2 ≤ m)
     (full : ∀ r, ∀ g < m, e r g ≠ none) (w1 : e false m = some (u, v)) (w2 : e true m = none)
     (h1 : One (up m s) σ) (R : IsRun (C false) f N) (d1 : Dir f N u v)
-    (d2 : Dir f N (u + s) (v + s)) :
+    (d2 : m % 2 = 0 ∧ Dir f N (u + s) (v + s) ∨ m % 2 = 1 ∧ Dir f N (v + s) (u + s)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (C false ⊔ C true) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 3 := by
   obtain ⟨p, q, at', adj, turn, apart⟩ := S.exists_edges hm full
@@ -198,7 +202,13 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
   obtain ⟨⟨e₁, e₂, e₃⟩, ⟨D12, D13, D23⟩, U⟩ := colours (h₁ := n₁) (h₂ := n₂) (x := m + 1) (s := s)
     (hC false) (hC true) hd (by omega) (Or.inr (by omega)) (adj _) (adj _) (turn _) (turn _) apart
   have uv := R.adj_of_dir d1
-  have uv' := R.adj_of_dir d2
+  have uv' : (C false).Adj (u + s) (v + s) := by
+    rcases d2 with ⟨-, d2⟩ | ⟨-, d2⟩
+    exacts [R.adj_of_dir d2, (R.adj_of_dir d2).symm]
+  obtain ⟨u', v', d3, e3, d4⟩ : ∃ u' v', Dir f N u' v' ∧ s(u', v') = s(u + s, v + s) ∧
+      (m % 2 = 0 ∧ u + s = u' ∨ m % 2 = 1 ∧ u + s = v') := by
+    rcases d2 with ⟨h, d2⟩ | ⟨h, d2⟩
+    exacts [⟨_, _, d2, rfl, Or.inl ⟨h, rfl⟩⟩, ⟨_, _, d2, Sym2.eq_swap, Or.inr ⟨h, rfl⟩⟩]
   -- the two edges of the last exchange are still in the first colour
   have last : ∀ g < m, g + 1 = m → s(u, v) ≠ s(p false g, q false g) := fun g hg h h' => by
     subst h; exact S.turn (at' false g hg) w1 h'.symm
@@ -235,10 +245,10 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
       rcases R.dir_or (adj false g) with h | h
       exacts [⟨_, _, h, rfl⟩, ⟨_, _, h, Sym2.eq_swap⟩]
     choose P' Q' hD hE using hdir
-    let P : ℕ → T := fun j => if j = 0 then u + s else if j = m + 1 then u else P' (j - 1)
-    let Q : ℕ → T := fun j => if j = 0 then v + s else if j = m + 1 then v else Q' (j - 1)
-    have P0 : P 0 = u + s := by simp [P]
-    have Q0 : Q 0 = v + s := by simp [Q]
+    let P : ℕ → T := fun j => if j = 0 then u' else if j = m + 1 then u else P' (j - 1)
+    let Q : ℕ → T := fun j => if j = 0 then v' else if j = m + 1 then v else Q' (j - 1)
+    have P0 : P 0 = u' := by simp [P]
+    have Q0 : Q 0 = v' := by simp [Q]
     have Pm : P (m + 1) = u := by simp [P]
     have Qm : Q (m + 1) = v := by simp [Q]
     have Pg : ∀ g < m, P (g + 1) = P' g := fun g hg => by simp [P, hg.ne]
@@ -258,7 +268,7 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
       fun g => by rcases Sym2.eq_iff.1 (hE g) with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2]
     refine connected_of_const (wrap_const (m := m) R (P := P) (Q := Q) (fun j hj => ?_)
       (F := fun i t => K.connectedComponentMk (pt m i t)) (fun i hi t t' h h2 h3 => ?_)
-      (fun i hi => ?_) (fun i hi => ?_) ?_ hm2)
+      (fun i hi => ?_) (fun i hi => ?_) ?_)
     · rcases Nat.eq_zero_or_pos j with rfl | h0
       · rwa [P0, Q0]
       · obtain ⟨g, rfl⟩ : ∃ g, j = g + 1 := ⟨j - 1, by omega⟩
@@ -280,11 +290,13 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
         · obtain ⟨rfl, k⟩ := same le_rfl h
           rw [Pm, Qm] at h3; exact h3 k
         · obtain ⟨rfl, k⟩ := same (Nat.zero_le _) h
-          rw [P0, Q0] at h2; exact h2 k
+          rw [P0, Q0, e3] at h2; exact h2 k
     · rw [Pg i hi]; exact vert i hi _ (ends i).1
     · rw [Qg i hi]; exact vert i hi _ (ends i).2
-    · rw [Pm, P0]
-      exact ConnectedComponent.sound (Adj.reachable (Or.inr (sq_adj.2 ⟨Or.inl rfl, m0⟩)))
+    · have h : K.connectedComponentMk (pt m m u) = K.connectedComponentMk (pt m 0 (u + s)) :=
+        ConnectedComponent.sound (Adj.reachable (Or.inr (sq_adj.2 ⟨Or.inl rfl, m0⟩)))
+      rw [Pm, P0, Q0]
+      exact d4.imp (fun ⟨h1, h2⟩ => ⟨h1, h2 ▸ h⟩) fun ⟨h1, h2⟩ => ⟨h1, h2 ▸ h⟩
   · -- the steep colour
     set K := steep' s (m + 1) n₁ n₂ \ sq (pt m m u) (pt m 0 (u + s)) (pt m m v) (pt m 0 (v + s)) ⊔
       sq (pt m m u) (pt m m v) (pt m 0 (u + s)) (pt m 0 (v + s))
@@ -380,7 +392,8 @@ theorem layered_wrap [Finite A] {p q s : A} (st : Steps p q)
   obtain ⟨e, σ, S, h1, full, w1, w2⟩ := (H'.ready (count_le_one.1 (by omega))).full hC
     (by rwa [← Nat.card_eq_fintype_card]) Finset.card_le_two (by omega) le_rfl (by omega) (by omega)
   rw [← hsup]
-  exact S.isHamiltonDecomposableInto_wrap hC hd (by omega) (by omega) full w1 w2 h1 R d1 d2
+  exact S.isHamiltonDecomposableInto_wrap hC hd (by omega) full w1 w2 h1 R d1
+    (Or.inl ⟨by omega, d2⟩)
 
 open ColourSwitch in
 /-- **Six neighbours, one exchange more.** `a`, `b`, `c` generate a finite commutative group; `b`
