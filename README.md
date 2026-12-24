@@ -179,7 +179,8 @@ generators print).
 | `scripts/alspach_tours.py` | the tours of the Lean construction for four and six neighbours, note by note (`notes/learning/alspach-tours.json`) |
 | `scripts/alspach_window.py` | one finite pattern of colour exchanges that gives three tours on a whole family of note clocks, such as steps 2, 3, 6 on `6m` notes; `--lean` prints it for `Paths/WindowTours.lean`, which proves that it repeats |
 | `scripts/alspach_layouts.py` | writes `Paths/Layouts*.lean`: three tours for each choice of steps on up to 36 notes that has no step going all round, up to multiplication by a unit |
-| `scripts/alspach_layers.py` | how far joining layers settles three steps when two of them stay in a part of the notes (computation, not proof); `--count` counts the choices that `Paths/AnyLayers.lean` proves |
+| `scripts/alspach_layers.py` | how far joining layers settles three steps when two of them stay in a part of the notes (computation, not proof); `--count` counts the choices that the theorems on layers in `Paths/` settle, `--rule` lists the shapes they do not |
+| `scripts/alspach_small_layers.py` | writes `Paths/SmallLayers1.lean` to `4`: for layers of 5 to 16 notes, exchanges that repeat every second gap (`Paths/LayerBases.lean` says what the kernel checks) |
 | `scripts/alspach_wrap.py` | the choices of three steps where joining layers is stopped by parity: one exchange more, across the last gap, gives three tours (computation, not proof) |
 | `scripts/alspach_families.py` | writes `Paths/WindowFamilies*.lean` and `Paths/UncoveredCases.lean` from `scripts/alspach_patterns.json`, checks that they contain the uncovered cases up to 60 notes, and counts what stays uncovered (`--count`) |
 | `scripts/alspach_stretch.py` | which of those patterns also stretch in their largest step (computation, not proof) |

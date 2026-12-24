@@ -384,8 +384,8 @@ theorem layered_wrap [Finite A] {p q s : A} (st : Steps p q)
 
 open ColourSwitch in
 /-- **Six neighbours, one exchange more.** `a`, `b`, `c` generate a finite commutative group; `b`
-and `c` reach a subgroup `H` of 17 elements or more, with an odd number `x ≥ 3` of classes. In `H`, the
-multiples of `b` and those of `c` have an odd number of classes, and a homomorphism to `ZMod 2`
+and `c` reach a subgroup `H` of 17 elements or more, with an odd number `x ≥ 3` of classes. In `H`,
+the multiples of `b` and those of `c` have an odd number of classes, and a homomorphism to `ZMod 2`
 sends `b` and `c` to 1 and `x a` to 0. If `a` alone makes an even number of tours, `x + 1` at most,
 the graph splits into three Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_layers_wrap [Finite A] {a b c : A} {H : AddSubgroup A}

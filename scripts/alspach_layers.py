@@ -14,14 +14,17 @@ that last case each exchange changes the number of cycles by exactly one, so it 
     python scripts/alspach_layers.py            all layers of 5 to 14 notes, 2 to 6 of them
     python scripts/alspach_layers.py --cases 100   the uncovered choices up to 100 notes
     python scripts/alspach_layers.py --count 200   how many of them the theorems in Lean settle
+    python scripts/alspach_layers.py --rule 60     the shapes, with x >= 3, that they do not settle
 
-AnyLayers.lean proves part of the rule, for any two tours of a layer: x >= 3, layers of 17 notes or
-more, and the steps a form an odd number of cycles, x at most, or fewer than x without the parity
-obstruction. --count applies its hypotheses; it draws nothing at random.
+In Lean, for x >= 3: SmallLayers.lean (the steps a form x cycles at most, or 2 x - 1 at most with
+layers of 16 notes at most), WrapLayers.lean (one exchange more, where parity is in the way) and
+DoubleLayers.lean (more than x cycles). --count and --rule apply their hypotheses; they draw nothing
+at random.
 """
 
 import random
 import sys
+from collections import Counter
 from math import gcd
 
 from alspach_families import uncovered
@@ -152,36 +155,66 @@ def layers_of(m, t):
             yield m // x, b // x, c // x, t[i] % (m // x), x
 
 
-def proved(n, p, q, s, x, least=17):
-    """The hypotheses of isHamiltonDecomposableInto_clock in AnyLayers.lean."""
+def proved(n, p, q, s, x):
+    """The theorem in Lean whose hypotheses hold for a note clock with these layers, or None."""
     g = gcd(s, n)
-    return x >= 3 and n >= least and g > 1 and (
-        g % 2 == 1 and g <= x or g < x and not parity(n, p, q, s))
+    if x < 3:
+        return None
+    if g <= x:
+        return "x cycles at most"
+    if n <= 16:
+        return "small layers" if g <= 2 * x - 1 else None
+    if g % 2 == 0 and p % 2 == q % 2 == 1:
+        return "one exchange more" if x % 2 and g <= x + 1 else None
+    if g <= 2 * x - 1 - (g % 2 == 0) and n >= (5 if g % 2 == 0 else 3) * g:
+        return "two merges in a gap"
+    return None
 
 
 def count(top):
-    names = ["all", "AnyLayers", "with SixLayers and AllLayouts too", "left", "of these: parity",
-             "layers under 17", "3 layers, 4 tours", "other"]
-    n = dict.fromkeys(names, 0)
+    n, left = Counter(), []
     for m in range(8, top + 1, 2):
         for o in uncovered(m):
-            ways = list(layers_of(m, min(o)))
             n["all"] += 1
-            a = any(proved(*y) for y in ways)
-            n["AnyLayers"] += a
-            if a or m <= 36 or any(y[0] == 6 for y in ways):
-                n["with SixLayers and AllLayouts too"] += 1
-                continue
-            n["left"] += 1
-            free = [y for y in ways if not parity(*y[:4])]
-            n["of these: parity" if not free else "layers under 17" if any(
-                proved(*y, least=0) for y in free) else "3 layers, 4 tours" if any(
-                y[4] == 3 and gcd(y[3], y[0]) == 4 for y in free) else "other"] += 1
+            ways = list(layers_of(m, min(o)))
+            by = [proved(*y) for y in ways]
+            if any(by):
+                n[min(filter(None, by))] += 1
+            elif any(y[0] == 6 for y in ways):
+                n["SixLayers"] += 1
+            elif m <= 36:
+                n["AllLayouts"] += 1
+            else:
+                n["left"] += 1
+                left.append((m, min(o), [(y[0], y[4], gcd(y[3], y[0])) for y in ways]))
     print(f"up to {top} notes:", ", ".join(f"{k} {v}" for k, v in n.items()))
+    for m, t, ways in left:
+        print(f"  {m} notes, steps {t}: (notes in a layer, layers, cycles of a) {ways}")
+
+
+def rule(top):
+    """Note clocks, 3 layers or more, 2 x - 1 cycles at most: what no theorem above settles."""
+    left = Counter()
+    for n in range(5, top + 1):
+        for x in range(3, n + 1):
+            for s in range(n):
+                g = gcd(s, n)
+                if gcd(g, x) > 1 or g > 2 * x - 1:
+                    continue
+                for kind, p, q in (("p, q odd", 1, 3), ("p or q even", 1, 2)):
+                    if n % 2 and kind == "p, q odd":
+                        continue
+                    if 2 * q < n and not proved(n, p, q, s, x):
+                        left[n, x, g, kind] = 1
+    for n, x, g, kind in left:
+        print(f"{n} notes in a layer, {x} layers, {g} cycles, {kind}")
 
 
 def main():
     rng = random.Random(7)
+    if "--rule" in sys.argv:
+        rule(int(sys.argv[-1]))
+        return
     if "--count" in sys.argv:
         count(int(sys.argv[-1]))
         return

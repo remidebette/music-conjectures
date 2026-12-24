@@ -102,6 +102,10 @@ public import MusicConjectures.Paths.TourDirection
 public import MusicConjectures.Paths.ColumnTours
 public import MusicConjectures.Paths.WrapLayers
 public import MusicConjectures.Paths.DoubleLayers
+public import MusicConjectures.Paths.LayerBases
+public import MusicConjectures.Paths.LayerTable
+public import MusicConjectures.Paths.SmallLayers
+public import MusicConjectures.Paths.NoteClockSix
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords
