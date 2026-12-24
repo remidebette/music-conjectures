@@ -1,7 +1,8 @@
 # Every chord on `2qrp` notes is BCI (`q < r < p` odd primes)
 
 **On paper. A cold adversarial end-to-end referee found it proved given the citations; its
-wording fixes are written in. Tests by computer pending.**
+wording fixes are written in. Tested by computer on every divisibility case, with no failure
+(section "Tests by computer").**
 
 This note writes the proof of `bci-210-proof.md` for every `n = 2qrp`, with the numbers
 symbolic, and builds in the two repairs found since: the spiral case `r | p − 1`
@@ -757,7 +758,7 @@ Meeting points:
 
 ## 13. Status
 
-- **Proved on paper here (not refereed):** the theorem for every `n = 2qrp`, given the cited
+- **Proved on paper here (refereed end to end):** the theorem for every `n = 2qrp`, given the cited
   results, by the argument of sections 3–8: the 210 proof with the numbers made symbolic, the
   330 repair (Lemma 4.4', Lemma 6.2's line, `Δ^j`), the 462 repair (section 7, with the
   general rule for representatives and per-cluster `τ`), and a level `q` for any odd `q`
@@ -770,9 +771,7 @@ Meeting points:
   (section 11, item 5); case (b) item 4, second bullet, written out here more fully than in the
   210 text; Lemma 4.1 for large `m` (not re-checked beyond DMMS). The cited results, in
   particular the `2qp` result (11), carry the divisors `2qr`, `2qp`, `2rp`.
-- **Tests pending.** None of 510, 546, 770, 910, 930, 1218, 1806 has been run. The census
-  scripts (`scripts/bci_210_census.js`, `bci_330_census.js`, `bci_462_census.js`) are written
-  for `q = 3`; a test for `q = 5` needs the level-`q` code generalised.
+- **Tests:** done; see the section "Tests by computer"
 
 ## Referee
 
@@ -820,4 +819,59 @@ written into the body (1: section 5, case (b) item 4; 2: section 4, "Normalisati
 
 Not checked: the citations themselves, especially the `2qp` result for the divisors `2qr`, `2qp`
 and `2rp`, and DMMS inside Lemma 4.1 for large `m`.
+
+## Tests by computer
+
+`scripts/bci_2qrp_census.js Q R P FAMILIES COUNT SAMPLES SEED SECONDS` is a read-only census
+for any `n = 2qrp`, with modes `list`, `validate` and `merge`.
+
+**Families.** Those of the 210, 330 and 462 censuses, and also:
+- spiral rows along `s` when `r | p − 1`;
+- rows tied along `y` when `q | p − 1`;
+- middle multipliers of order `q` when `q | r − 1`;
+- `ymul`, chords closed under `x ↦ ux` with `u ≢ 1 (mod q)`, which aims at the level-`q` step.
+
+**Checks.**
+- Babai's criterion for every regular element. The coset is listed whole when it is small;
+  otherwise it is sampled.
+- The twist lemma, section 6, `m_0 m_1 = 1`, Lemmas 4.2, 4.3, 4.4' and 5.1, Lemma 6.2, and
+  the fibre lemma.
+- The middle untwisting for `c ∈ {2, q, 2q}`, over every choice of representatives.
+- The level-`q` step for any `q`: it looks for `Ψ` among `Δ`, `Δ^j` and `Δ_r` and checks that
+  the one found is a web automorphism.
+
+**Validation.** On 210, 1,132 chords and 252,683 regular elements gave no failure, and the
+group orders agreed with `bci_web_aut.js`.
+
+**Runs.** Time-limited runs, about 5 CPU-hours in all:
+
+| `n` | `q \| r−1` | `q \| p−1` | `r \| p−1` | chords | regular elements |
+|---|---|---|---|---|---|
+| 330 | | | yes | 500 | 70,614 |
+| 462 | yes | | | 341 | 10,828 |
+| 510 | | | | 584 | 48,739 |
+| 546 | yes | yes | | 604 | 21,668 |
+| 930 | | yes | yes | 519 | 76,511 |
+| 1218 | yes | | yes | 191 | 7,543 |
+| 1806 | yes | yes | yes | 163 | 9,121 |
+| 770 (`q = 5`) | | yes | | 603 | 90,644 |
+| 910 (`q = 5`) | yes | yes | | 208 | 26,316 |
+| 3410 (`q = 5`) | yes | yes | | 50 | 3,323 |
+
+**Results.**
+- **No failure** of Babai's criterion at any `n`, so no BCI counterexample, and no failure of
+  any lemma checked.
+- At level `q` a `Ψ` was always found, `Δ` itself sufficing, including the 60 tests with
+  `o = 4` at `q = 5`.
+- The spiral exception to Lemma 4.4 occurred only where `r | p − 1`, as Lemma 4.4' allows.
+- At 462, 3 of the 71 checks of the middle untwisting needed representatives other than
+  `u' = u`.
+- At `q = 5`, the 210 form of Lemma 5.2 (`m = m'`) fails, as expected: it is not a general
+  claim. Each half with `m ≠ m'` was constant, as Lemma 5.1 requires.
+
+**Limits.**
+- At `q = 5`, about 6,500 elements that keep the classes but are not affine in `y` were not put
+  in normal form. They were tested by Babai's criterion only.
+- 1–6% of chords were skipped by the search budget, and 23% at 3410, where the results are thin.
+- The cited results are not tested.
 

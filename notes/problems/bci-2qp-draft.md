@@ -67,7 +67,13 @@ Details are in the section "The two-sided statement" below.
          - A census of 384,000 regular elements found no failure.
        - 330 and 462 are proved by adapting the 210 proof, but neither has a clean proof text
          of its own.
-       - The general `n = 2qrp`, and more primes, remain open.
+       - **Every `n = 2qrp`:** a clean general proof is in `bci-2qrp-proof.md`, with the
+         numbers symbolic and the 330 and 462 repairs built in.
+         - A cold adversarial referee read it end to end and found it proved given the
+           citations; its wording fixes are written in.
+         - A census (`scripts/bci_2qrp_census.js`) on the smallest `n` for every divisibility
+           case (510, 546, 930, 1218, 1806) and for `q = 5` (770, 910, 3410) found no failure.
+       - Four or more odd primes remain open.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
