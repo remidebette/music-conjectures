@@ -442,6 +442,34 @@ only guards are that agreement and the Dirac and Ore columns never failing, as t
 conjecture demands. About ten hours of one core for 10 vertices; 11 vertices (about a
 thousand million graphs) is out of reach of this program as written.
 
+### Past 10 vertices: chosen graphs, no counterexample
+
+All graphs on 11 vertices are too many for the program, so three kinds of graphs were chosen
+where a counterexample seemed most likely. In each, backbites link all Hamiltonian paths of
+every graph that has either hypothesis.
+
+- **Regular graphs of degree under n/2** (`geng -c -dk -Dk`): every connected one with 11
+  vertices (degree 4), 12 (degrees 3, 4, 5), 13 (degrees 4, 6) and 14 (degrees 3, 4, 5),
+  3 936 440 graphs. Their closure adds no edge. Only 25 have the crossing property (4 and 1
+  on 12 vertices for degrees 4 and 5, 1 on 13 for degree 6, 1, 14 and 4 on 14 for degrees
+  3, 4, 5): the property is rare under Dirac's bound, and is not kept when edges are added.
+- **Symmetric graphs of degree under n/2** (`scripts/backbite_strong_samples.py symmetric`):
+  the connected note graphs of the note clocks of 11 to 15 notes, every set of steps, and the
+  Cayley graphs of the dihedral groups of order 12 and 14 by any reflections and rotations
+  (the chord graphs and their kin): 492 graphs with a Hamiltonian path, 107 of them with
+  the crossing property. So the crossing statement does say something about vertex-transitive
+  graphs of small degree, where our own wider conjecture failed; on these 107 it holds.
+- **Graphs with as few edges as a hypothesis allows.** From the complete graph, edges are
+  taken away in a random order while the hypothesis stays. Complete closure
+  (`backbite_strong_samples.py closure`): 30 000 samples each on 11, 12 and 13 vertices,
+  3 000 on 14, 2 000 on 15, 500 on 16; none of them has the crossing property, so the two
+  statements do not follow from one another on these. Crossing
+  (`scripts/backbite_crossing_minimal.cpp`): 2 000 samples on 11 vertices, 300 on 12, 14 on
+  13; every one of them has a complete closure, and most satisfy Ore's condition (1 313, 221
+  and 11), where the proved conjecture already applies.
+
+Samples are random and not sorted up to isomorphism: this is a search, not a census.
+
 **On the music graphs** (`scripts/backbite_crossing.py`): the hexagonal pads have the crossing
 property (steps 3, 4, 7: degree 6 on 12 notes, so by the count above; the program finds a crossing on each of
 the 311 592 paths). The other two do not: 744 of the 4 128 paths of the 12 notes by thirds
@@ -462,9 +490,11 @@ into a loop; on the square pads and among the chords, some rows and tours are fu
    its proof method (reach one fixed path) is the natural one to try.
 3. For the site: a corrected Lean statement of the conjecture (minimum degree at least n/2), by
    GitHub issue, on the maintainer's go-ahead only.
-4. The two stronger statements of the section above: a counterexample search past 10 vertices
-   among graphs chosen for it (regular, or vertex-transitive, of degree just under n/2), or a
-   proof of the crossing statement by the outside proof's method (not attempted).
+4. The two stronger statements of the section above: a proof, since the searches found
+   nothing. A first question the samples raise: does a graph that loses the crossing property
+   with any edge taken away always have a complete closure? (So on every sample; not so for
+   graphs with the property in general, by the regular ones.) If so, the crossing statement
+   for such graphs would follow from the closure statement.
 
 ## In the community's Lean libraries (PaperLib v4.36.0)
 

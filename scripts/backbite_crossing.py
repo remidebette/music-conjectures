@@ -43,7 +43,7 @@ def count(n, adj):
 
 
 def note_graph(n, steps):
-    """Notes of a clock of n notes, two notes joined when they differ by one of the steps."""
+    """Notes of a note clock of n notes, two notes joined when they differ by one of the steps."""
     return [{(i + d) % n for d in steps} | {(i - d) % n for d in steps} for i in range(n)]
 
 
