@@ -2,6 +2,8 @@ module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Combinatorics.Graph.CirculantDistance
+public import KnownResults.Combinatorics.Graph.CirculantCokernel
+public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.ParityHierarchy
 public import KnownResults.Computability.OmegaAutomata.UltimatelyPeriodic

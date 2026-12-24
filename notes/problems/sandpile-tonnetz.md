@@ -311,9 +311,12 @@ invariant-factor relation between a bipartite graph and its two-move graph.
    `Matrix.det_fromBlocks₁₁`) and PaperLib's cofactor isomorphism
    (`Matrix.intCriticalGroupEquivIntCokernelSubmatrixNe`), together with connectedness
    nonsingularity of the reduced note-graph Laplacian (`det_submatrix_ne_lapNote_ne_zero`).
-3. The twelve-note groups by the kernel: a Smith normal form certificate for the 11 × 11 and
-   23 × 23 reduced Laplacians, checked as `det_lap12` already is, gives the two rows of the table
-   above as theorems rather than as a script's output.
+3. The twelve-note groups by the kernel. Done for the notes, in
+   [`SandpileTemperament.lean`](../../MusicConjectures/Chords/SandpileTemperament.lean)
+   (`nonempty_twelve`): named along the chain of fifths, the note graph has steps 1, 3, 4, so an
+   8 × 8 companion matrix `C` is enough, and it is the same for every meantone tuning (`Cⁿ − I` on
+   `n` notes). For the triads, a Smith normal form certificate of the 23 × 23 reduced Laplacian
+   would still do it.
 4. Nothing has been sent to Left to Solve; it needs the maintainer's go-ahead, and the site must
    be read from a machine that can reach it.
 
