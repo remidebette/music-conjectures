@@ -123,6 +123,22 @@ before.
   odd number with four prime factors is 1155.
 - Axioms: `propext`, `Classical.choice`, `Quot.sound`.
 
+## Against the site's version of Lean
+
+The proof here is for this repository's Lean and Mathlib; the site is served by formal-conjectures on Lean and Mathlib
+4.33.1. The names the proof uses were compared with Mathlib at that tag; it was **not compiled** there. The proof of the
+conjecture is 55 files, about 17,400 lines. To port:
+
+- **Renamed since**: `ite_eq_left`, `ite_eq_right` (there `if_pos`, `if_neg`), in 10 files.
+- **Newer than 4.33.1 in Mathlib**, to replace or copy: `Walk.isHamiltonianCycle_iff_isCycle_and_forall_mem_support`,
+  `Walk.isHamiltonianCycle_iff_isHamiltonian_tail_and_le_card`, `Walk.IsHamiltonian.isHamiltonian_of_adj`,
+  `Equiv.Perm.supportFinset`, `Nat.totient_mul_of_dvd`, in 7 files.
+- **Tau Ceti**, which formal-conjectures does not import: arc-transitive graphs (`ArcTransitiveHaar.lean`) and one bound on
+  sums of numbers of divisors (`TauCeti.NumberTheory.ArithmeticFunction.DivisorBounds`); both would be copied with
+  their proofs.
+- Every Mathlib module imported here exists at that tag. What a tactic finds by itself (`simp`, `omega`) can only be checked
+  by compiling.
+
 ## Proved here (Lean, `MusicConjectures/Paths/TriadCycles.lean`)
 
 - **`triad_isHamiltonian`**: on any note clock of at least 2 notes, if the differences of the
