@@ -62,16 +62,10 @@ theorem diffSpan_sup_eq_top (hs : s ∈ S) (hconn : (bicirculant R S T).Connecte
       rcases h.2 with h | h
       · exact hR _ (.inr h)
       · rw [← neg_sub]; exact L.neg_mem (hR _ (.inr h))
-  have hwalk : ∀ u v, (bicirculant R S T).Walk u v → f v - f u ∈ L := by
-    intro u v p
-    induction p with
-    | nil => simp
-    | cons h _ ih =>
-      have := L.add_mem ih (hadj _ _ h)
-      rwa [sub_add_sub_cancel] at this
   refine top_unique fun x _ => ?_
-  obtain ⟨p⟩ := hconn.preconnected (.inl 0) (.inl x)
-  simpa [f] using hwalk _ _ p
+  have := (hconn.preconnected (.inl x) (.inl 0)).apply_eq_apply (f := fun u => (f u : ZMod n ⧸ L))
+    fun u v h => QuotientAddGroup.eq_iff_sub_mem.2 (hadj _ _ h.symm)
+  simpa [f] using QuotientAddGroup.eq_iff_sub_mem.1 this
 
 /-- Two steps that are not zero and are their own opposites are equal: both are half the circle. -/
 theorem eq_of_eq_neg [NeZero n] {x y : ZMod n} (hx : x ≠ 0) (hy : y ≠ 0) (hx' : x = -x) (hy' : y = -y) :
