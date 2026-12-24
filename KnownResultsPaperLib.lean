@@ -40,6 +40,10 @@ public import KnownResultsPaperLib.Algebra.SchurRing.PermGroup
 public import KnownResultsPaperLib.Combinatorics.ArcTransitiveCirculant
 public import KnownResultsPaperLib.Combinatorics.NormalCirculant
 public import KnownResultsPaperLib.Combinatorics.CirculantList
+public import KnownResultsPaperLib.Combinatorics.Graph.SwitchedTorus
+public import KnownResultsPaperLib.Combinatorics.Graph.ColourSwitch
+public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighbours
+public import KnownResultsPaperLib.Combinatorics.Graph.SixNeighbours
 public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector

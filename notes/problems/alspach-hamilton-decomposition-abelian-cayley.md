@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`; open batch PR #223471 covers k = 2, k ≥ 3 remains open) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`); nothing sent |
+| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round and the two others generate, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `SixNeighbours.lean`). Note clocks of 7 to 60 notes computed (`scripts/alspach_six.py`). Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -19,9 +19,10 @@ M. Maheo, "Hamiltonian decomposition of Cayley graphs of degree 4", J. Combin. T
 
 On the site: the Lean statement asks, for a finite abelian group, a symmetric set
 S of 2k elements without 0 and a connected Cayley graph, for k Hamiltonian cycles (Mathlib
-walks) with no edge in two of them and every edge in one. Another contributor's notes there say
-a reduction was sent that proves the case of 2 neighbours and isolates the case of 4 (the 1989
-theorem, not formalized) and the open case of 6 and more. Not checked by us. Our hexagonal pads have 6 neighbours, the first case not settled in general.
+walks) with no edge in two of them and every edge in one. In the repository
+that collects its answers (lefttosolve2/open-math-agents), the merged PR #262949 has a Lean 4.33.1
+proof for 4 neighbours, steps equal to their own opposite included (not compiled here). Our
+hexagonal pads have 6 neighbours, the first case that the journals do not settle in general.
 
 ### What is known
 
@@ -31,7 +32,9 @@ theorem, not formalized) and the open case of 6 and more. Not checked by us. Our
   cases of 6 (J. Liu, extended by E. Westlund). Their own theorem is for infinite graphs.
 - D. Bryant and M. Dean, J. Combin. Theory Ser. B 114 (2015),
   [doi](https://doi.org/10.1016/j.jctb.2015.05.007), arXiv:1408.5211, pp. 2-3: settled up to 5
-  neighbours; many cases of 6 (M. Dean 2006, 2007; Westlund 2012, 2014; Westlund, Liu and
+  neighbours (4: also G. Fan, D. R. Lick and J. Liu, Discrete Math. 158 (1996) 49-62, Theorem 3.6
+  p. 56, with the cases where a step is its own opposite); many cases of 6 (M. Dean 2006, 2007;
+  Westlund 2012, 2014; Westlund, Liu and
   Kreher 2009); groups of order p and p². Their main result: without commutativity it fails,
   for infinitely many Cayley graphs with 6 neighbours. They also report S. Wagon's check, which
   they repeated, that every connected vertex-transitive graph up to 31 vertices has a Hamilton
@@ -41,6 +44,18 @@ theorem, not formalized) and the open case of 6 and more. Not checked by us. Our
   circulant with 6 neighbours on an **odd** number of vertices; extended to every abelian group
   of odd order by E. E. Westlund, J. Liu and D. L. Kreher, Discrete Math. 309 (2009) 5106-5110.
   Not our 12.
+- **Two preprints of December 2026 claim more; they are not refereed, and we know of no confirmation.**
+  - Q. Peng and P. Wu, "Hamilton decompositions of six-regular abelian Cayley graphs" (14 December
+    2026), Theorem 1: every connected case with 6 neighbours. Their Lean package (repository
+    `zxcipo753/alspach-six-regular-abelian-cayley`) proves this statement from five published
+    theorems taken as hypotheses (4 neighbours; odd order; Dean 2006; Westlund 2012 and 2014). We
+    did not compile it or check its proofs.
+  - P. Wu and Q. Peng, "Hamilton decompositions of abelian Cayley graphs in all even valencies"
+    (13 December 2026), Theorem A: every even number of neighbours from 4 on, when at most one step
+    (counted with its opposite) can be left out with the rest still generating the group.
+
+  Below, "not covered" means: by no published theorem in this list. If the first preprint is right,
+  nothing with 6 neighbours is left open.
 - **Our graph is covered, twice**:
   - M. Dean, "On Hamilton cycle decomposition of 6-regular circulant graphs", Graphs Combin. 22
     (2006) 331-340,
@@ -59,7 +74,26 @@ So the existence of a splitting for the hexagonal pads is a known theorem (Dean 
 ours is the instance, its counts and the reading in music. A separate search found another
 splitting (0 3 6 1 4 7 10 2 11 8 5 9, 0 4 8 1 5 2 9 6 10 3 11 7,
 0 5 10 1 9 4 11 6 2 7 3 8; checked here: three tours, 36 different edges). PaperLib's
-`HamiltonDecomposition` and `AlspachCycle/CirculantHamiltonian` are related and not used here.
+`AlspachCycle/CirculantHamiltonian` has the case of 4 neighbours on an odd number of notes; it is not
+used here.
+
+**Tonnetz steps are always covered.** With steps `a`, `b`, `a + b` that generate the note clock, any two
+of them give the third. An odd number of notes is Dean 2007; a step that goes all round is Dean
+2006; otherwise the three steps reach parts of the note clock whose indices are at least 2 and have
+no common factor two by two, so one of them is at least 5 and Westlund 2014, Theorem 3.4, applies to it.
+
+## Proved in Lean here
+
+- **Four neighbours** (`FourNeighbours.lean`, `isHamiltonDecomposableInto_two`): any finite commutative
+  group, any `a`, `b` that generate it with `a`, `-a`, `b`, `-b` different. This is Bermond, Favaron and
+  Maheo's theorem without the steps equal to their own opposite. The proof is our own: lay the
+  group out in columns, exchange the two colours on one square per gap between columns, at heights
+  0, 1, 0, 1, … then 0, 1, 2, …, and follow the ends (`SwitchedTorus.lean`).
+- **Six neighbours, one step all round** (`SixNeighbours.lean`, `isHamiltonDecomposableInto_three`):
+  `c` generates the group, and so do `a` and `b` together. A part of Dean 2006.
+- **Tonnetz steps** (`isHamiltonDecomposableInto_tonnetz`): `a`, `b`, `a + b`, one of them going all
+  round. So on every note clock with a prime number of notes (19 or 31, say), and for steps 3, 4 and 7 on
+  the 12 notes and on every note clock of at least 15 notes that is not a multiple of 42.
 
 ## In music (our reading)
 
@@ -86,6 +120,34 @@ as three melodies with no interval between two given notes repeated.
 - To try on the pads (not yet heard): play the three rows one after the other; every pair of
   neighbouring pads is crossed once in all.
 
+### Six neighbours on every note clock of 7 to 60 notes
+
+`scripts/alspach_six.py` takes every choice of three steps, none its own opposite, that generates the
+note clock (up to multiplication by a unit), says which published theorem covers it, and looks for three
+tours by random colour switches; each answer is checked again from scratch.
+
+- **Note clocks**: 4 504 step sets, all split into three tours. 79 of them are not covered.
+- **Products of two note clocks**, up to 48 elements: 7 890 step sets, all split; 1 425 not covered
+  (some are the same graph in other names: symmetries are only partly removed).
+- The 79 cases not covered:
+
+| Notes | Steps |
+|---|---|
+| 18 | 2, 3, 6 |
+| 24 | 2, 3, 6; 2, 3, 9; 3, 4, 6 |
+| 30 | 2, 3, 6; 2, 3, 9; 2, 3, 12; 2, 5, 10; 2, 6, 9; 2, 9, 12; 3, 5, 10 |
+| 36 | 2, 3, 6; 2, 3, 15; 3, 4, 6 |
+| 40 | 2, 5, 10; 2, 5, 15; 4, 5, 10 |
+| 42 | 2, 3, 6; 2, 3, 9; 2, 3, 12; 2, 3, 15; 2, 3, 18; 2, 6, 9; 2, 6, 15; 2, 7, 14; 2, 9, 12; 2, 9, 15; 2, 9, 18; 2, 12, 15; 2, 15, 18; 3, 7, 14 |
+| 48 | 2, 3, 6; 2, 3, 9; 2, 3, 15; 2, 3, 18; 2, 3, 21; 2, 6, 9; 2, 9, 15; 2, 9, 18; 3, 4, 6; 3, 4, 18 |
+| 50 | 2, 5, 10; 2, 5, 15; 2, 5, 20; 2, 10, 15; 2, 15, 20 |
+| 54 | 2, 3, 6; 2, 3, 12; 2, 3, 15; 2, 3, 21; 2, 3, 24; 2, 6, 15; 2, 6, 21; 2, 9, 18; 2, 12, 15; 2, 12, 21; 2, 15, 21; 2, 15, 24; 2, 21, 24 |
+| 56 | 2, 7, 14; 2, 7, 21; 4, 7, 14 |
+| 60 | 2, 3, 6; 2, 3, 9; 2, 3, 18; 2, 3, 21; 2, 3, 27; 2, 5, 10; 2, 5, 25; 2, 6, 9; 2, 9, 18; 2, 9, 21; 3, 4, 6; 3, 4, 18; 3, 5, 10; 3, 5, 25; 3, 6, 8; 3, 8, 18; 4, 5, 10 |
+
+The cases on 18, 24 and 30 notes are settled by the computation up to 31 vertices that Bryant and Dean
+report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look like one family.
+
 ## What could be done here
 
 - ~~**A checked instance in Lean**~~: **done** (`MusicConjectures/Paths/HexTours.lean`).
@@ -99,8 +161,9 @@ as three melodies with no interval between two given notes repeated.
   (`BackbiteCycles.lean`, `card_hamCycles_thirds`).
 - The counts 24 and 171 888 by certificate: not done (not cheap: 14 306 tours to list and
   their triples to check).
-- **Other note clocks**: 24 notes with the steps of the quarter-tone pads; which step sets of small
-  note clocks have a decomposition containing a one-step tour.
+- **One construction for a family not covered**, such as steps 2, 3, 6 on `6m` notes. (Claimed by the
+  first preprint above, with every other case of 6 neighbours.)
+- **Dean 2006 in full**: one step goes all round, and the two others need not generate.
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 
 ## Not verified
