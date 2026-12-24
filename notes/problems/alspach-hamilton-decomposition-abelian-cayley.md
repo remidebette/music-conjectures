@@ -372,24 +372,27 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
 
   | Elements, at most | Choices | Settled | Left | Left, of odd order |
   |---|---|---|---|---|
-  | 48 | 7 890 | 2 024 | 5 866 | 849 |
-  | 72 | 48 648 | 17 267 | 31 381 | 1 713 |
+  | 48 | 7 890 | 2 784 | 5 106 | 849 |
+  | 72 | 48 648 | 21 655 | 26 993 | 1 713 |
 
   All 7 890 choices up to 48 elements split by computer (`scripts/alspach_six.py`); the published theorems compared cover
   all but 1 425 of them.
   - *What holds already in any finite commutative group.* A step `s` of odd order and index 7 or more, with four
     different neighbours modulo `s` (`LiftedOddOrder.lean`, `isHamiltonDecomposableInto_of_odd_order`), or index 6 or
     more when `r = ±t` modulo `s` (`isHamiltonDecomposableInto_of_odd_order_same`); `s` of odd index on which a map to `ZMod 2`
-    is 1 (`LiftedEven.lean`, `LiftedParity.lean`); layers of 17 elements or more; a step of order 6 and its double.
+    is 1 (`LiftedEven.lean`, `LiftedParity.lean`); layers of 17 elements or more; a step of order 6 and its double;
+    three steps of index 2, `b` not a multiple of `a` (`IndexTwoAll.lean`, `isHamiltonDecomposableInto_of_three`).
   - *Missing, by size* (choices left up to 72 elements, by the step `s` of largest index `d`):
     1. **`s` of even order and even index `d ≥ 6`**, `r`, `-r`, `t`, `-t` different modulo `s`: 9 928 with `d ≥ 8`, 1 358 with
-       `d = 6`. For `d ≥ 8` the exchanges are in Lean for any group as soon as one bundle has an odd
-       number of tours and the other an odd number or an even shift (`LiftedTwoOdd.lean`, `LiftedLong.lean`). What is
-       missing is the parity of the shifts: `ShiftParity.lean` and `OddSplit.lean` ask that `r` and `t` be multiples of
-       one element that goes through all classes, which a product need not have. If a map to
-       `ZMod 2` takes `s` to 1, the two shifts have an even sum, so a sharing with both odd has to be found.
+       `d = 6`. The exchanges of `LiftedTwoOdd.lean` and `LiftedLong.lean` need a sharing of the classes modulo `s` in which
+       one shift at least is odd. On paper (not in Lean), there is none if a map to `ZMod 2` takes `s` to 1 and
+       `r` and `t` to the same value. By search, up to 40 elements, there is one in every other case. With
+       that sharing in Lean 4 362 choices would be settled (steps in any order, `d ≥ 8`); 8 654 others have such a step
+       `s` only with `d = 6` or with that map in the way, and need another idea.
     2. *`s` of index 2, 3, 4 or 5*, the largest of the three: nothing is lifted. On note clocks another step or the
-       layers do it; in a product all three can be small, as on 3 × 3 or 5 × 5 elements.
+       layers do it; in a product all three can be small, as on 3 × 3 or 5 × 5 elements. *Three steps of index 2* are
+       settled (`IndexTwoAll.lean`): 4 388 choices, by three switches and one exchange. A step of index 2 next to
+       two steps that generate the group, one of them at least of index 4 or more, is left: 4 235 choices.
     3. *`2r` or `2t` a multiple of `s`*, `d ≥ 6`: the web modulo `s` then has steps equal to their own opposite, which
        our theorem on four neighbours leaves out.
     4. *`r = ±t` modulo `s`, `s` of even order*, `d ≥ 8`: 1 666. The same parity as in 1.
@@ -400,7 +403,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
        layer with the pair of edges needs both odd.
     7. *The counting* of `exists_few_tours`, which finds a step with few enough tours for the layers, uses that common
        factors describe the parts a step reaches; that is particular to note clocks.
-  - *Reachable next*: 1 with `d ≥ 8`, since only the choice of the sharing is missing. A group of odd order has
+  - *Reachable next*: a step of index 2 next to two that generate the group. A group of odd order has
     only 2 left (indices 3 and 5; Westlund, Liu and Kreher 2009 treat them).
   - *A step equal to its own opposite* is excluded everywhere here. On a note clock six neighbours never
     include one (it would make their number odd), but a product can have two.

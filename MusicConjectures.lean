@@ -87,6 +87,7 @@ public import MusicConjectures.Paths.HamCycles
 public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
 public import MusicConjectures.Paths.IndexTwo
+public import MusicConjectures.Paths.IndexTwoAll
 public import MusicConjectures.Paths.IndexTwoColumns
 public import MusicConjectures.Paths.IndexTwoNoteClock
 public import MusicConjectures.Paths.IndexTwoRows

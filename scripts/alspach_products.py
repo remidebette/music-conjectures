@@ -129,9 +129,15 @@ def index_two(g, s, a, b):
     return "index two (IndexTwo)"
 
 
+def three_index_two(g, s, a, b):
+    if any(2 * len(g.multiples(x)) != g.n for x in (s, a, b)) or b in g.multiples(a):
+        return None
+    return "three steps of index two (IndexTwoAll)"
+
+
 def settled(g, t):
     ways = [(t[0], t[1], t[2]), (t[1], t[0], t[2]), (t[2], t[0], t[1])]
-    for rule in (lifted, index_two, layers, order_six):
+    for rule in (lifted, index_two, three_index_two, layers, order_six):
         for w in ways:
             if name := rule(g, *w):
                 return name
