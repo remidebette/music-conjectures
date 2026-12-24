@@ -10,6 +10,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulP
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrimeSq
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralReduction
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
+public import KnownResultsPaperLib.Combinatorics.Additive.TilingTwoPrimeDivisor
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocks
 public import KnownResultsPaperLib.Combinatorics.Additive.SandsTwoPrimes
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocksSquares
