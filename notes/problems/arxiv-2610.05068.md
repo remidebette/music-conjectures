@@ -172,8 +172,13 @@ Web searches. Everything below is what the pages found say of themselves.
   [an issue of 28 November](https://github.com/the-arma-of-owl/kazazi-backbite-asymptotic/issues/1).
   Computer-assisted (a reduction to 3 304 finite cases), with Lean 4 and Mathlib theorems
   (`Kazazi.kazazi_conjecture_7_8`) said to use only the standard axioms. The page says itself:
-  produced and reviewed by AI only, no human has checked it, nothing submitted. **Not verified
-  here**: not built, and whether its Lean statement says what the paper says is not checked.
+  produced and reviewed by AI only, no human has checked it, nothing submitted. Its status file
+  describes the Lean theorem as covering every finite graph with `card V ≤ 2 * degree v`, a
+  path and its reverse counted as one, with no `sorry` and no `native_decide`. **Not built
+  here.** The proof goes by induction on the missing edges, from the complete graph down: the
+  step (taking one edge away keeps the paths linked) is cut into 3 304 finite cases, each
+  settled by a derivation found by computer. The same folder leaves two stronger statements
+  open: see "Two stronger statements" below.
 - **An asymptotic form** (minimum degree at least (1/2 + γ)n, n large): E. Çam,
   [`the-arma-of-owl/kazazi-backbite-asymptotic`](https://github.com/the-arma-of-owl/kazazi-backbite-asymptotic),
   public since 26 November 2026, said formalised in Lean; also A. Garib (27 November, named
@@ -399,6 +404,54 @@ proofs are ours.
 - **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
   `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
 
+## Two stronger statements, tested here to 10 vertices (`scripts/backbite_strong.cpp`)
+
+The degree condition of Conjecture 7.8 has two well-known consequences. Each alone is a
+weaker hypothesis, and the author of the proof above asks whether it is enough (folder `kazazi-backbite-conjecture` of
+[`Estereg/math-results`](https://github.com/Estereg/math-results)); both are open.
+
+- **Crossing.** Call a crossing of a Hamiltonian path w₁ … wₙ an index i with w₁ next to
+  wᵢ₊₁ and wₙ next to wᵢ: the two ends are neighbours, or one backbite makes them so. The
+  hypothesis: *every* Hamiltonian path has a crossing. When the degrees of the two ends add up
+  to at least n a crossing exists by counting (the argument of Ore's theorem: O. Ore, "Note on
+  Hamilton circuits", Amer. Math. Monthly 67 (1960) p. 55), so Dirac's and Ore's conditions
+  give it.
+- **Closure.** The hypothesis: the closure of the graph is complete (J. A. Bondy, V. Chvátal,
+  "A method in graph theory", Discrete Math. 15 (1976) 111–135: join two non-neighbours whose
+  degrees add up to at least n, again and again). Dirac's and Ore's conditions give it in one round.
+
+Asked in both cases: are all Hamiltonian paths linked by backbites?
+
+What the program finds, on every connected graph of each size (nauty's `geng`; for 10
+vertices the 2-connected graphs with degrees at least 2, which loses no graph with either
+hypothesis, since both give a Hamiltonian cycle):
+
+| vertices | graphs with a Hamiltonian path | Dirac | Ore | complete closure | crossing | not linked, among the last two |
+|---|---|---|---|---|---|---|
+| 5 | 18 | 3 | 5 | 7 | 7 | 0 |
+| 6 | 91 | 19 | 21 | 45 | 32 | 0 |
+| 7 | 734 | 29 | 68 | 352 | 113 | 0 |
+| 8 | 10 030 | 424 | 503 | 5 540 | 730 | 0 |
+| 9 | 248 427 | 1 165 | 4 942 | 157 016 | 6 274 | 0 |
+| 10 | 9 707 466 (of 9 743 542 read) | 108 376 | 128 361 | 8 298 805 | 145 343 | 0 |
+
+So **no counterexample to either statement up to 10 vertices**. The author's own pages report
+the crossing statement to 9 vertices and a part of 10, and the closure statement to 8; the
+crossing counts to 9 above agree with theirs. One program, no second implementation: the
+only guards are that agreement and the Dirac and Ore columns never failing, as the proved
+conjecture demands. About ten hours of one core for 10 vertices; 11 vertices (about a
+thousand million graphs) is out of reach of this program as written.
+
+**On the music graphs** (`scripts/backbite_crossing.py`): the hexagonal pads have the crossing
+property (steps 3, 4, 7: degree 6 on 12 notes, so by the count above; the program finds a crossing on each of
+the 311 592 paths). The other two do not: 744 of the 4 128 paths of the 12 notes by thirds
+have no crossing, and 2 760 of the 5 640 tours of the 24 triads. Their degrees (4 and 3) are
+too small for the closure to add any edge. So Theorems A and B above (triads and thirds,
+linked) follow from neither statement, nor from the conjecture: they are results about
+sparse symmetric graphs, where our wider conjecture failed on 120 vertices. Musically: on the
+hexagonal pads, any row of the 12 notes is at most one backbite away from a row that closes
+into a loop; on the square pads and among the chords, some rows and tours are further.
+
 ## What could be proved here
 
 1. ~~The 24 triads, the 12 notes on square pads and on hexagonal pads, by the kernel~~: done, see
@@ -409,6 +462,9 @@ proofs are ours.
    its proof method (reach one fixed path) is the natural one to try.
 3. For the site: a corrected Lean statement of the conjecture (minimum degree at least n/2), by
    GitHub issue, on the maintainer's go-ahead only.
+4. The two stronger statements of the section above: a counterexample search past 10 vertices
+   among graphs chosen for it (regular, or vertex-transitive, of degree just under n/2), or a
+   proof of the crossing statement by the outside proof's method (not attempted).
 
 ## In the community's Lean libraries (PaperLib v4.36.0)
 
