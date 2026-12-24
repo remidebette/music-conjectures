@@ -359,7 +359,7 @@ What no source above covers, to our knowledge: a family of non-nilpotent groups 
 the first being the non-abelian groups of order pq (ℤ/p ⋊ ℤ/q, q odd dividing p − 1; order 21 is
 inside the census, by search). The next section settles them except for one kind of generating set.
 
-## Groups of order pq (our proof, in Lean; one case open)
+## Groups of order pq (our proof; in Lean except the last step for q = 3; one case open for q ≥ 5)
 
 G = ℤ/p ⋊ ℤ/q with p, q odd primes, q dividing p − 1: the maps x ↦ rⁱx + a of ℤ/p, r of order q.
 N is the normal subgroup of order p (the translations). An element outside N has order q; two
@@ -372,7 +372,11 @@ find Hamiltonian paths or cycles with rational weights whose weighted colour cou
 **Theorem.** Let S generate G. If the generators outside N do not all lie on one line, the
 Cayley graph of S has a fair traversal. (Generators in N are allowed.)
 
-**Open case.** All generators outside N on one line, which forces a generator in N: the
+**Theorem for q = 3 (on paper and by script, not in Lean).** Every connected Cayley graph of a
+non-abelian group of order 3p has a fair traversal: the remaining case is settled by the
+turning order below.
+
+**Open case (q ≥ 5).** All generators outside N on one line, which forces a generator in N: the
 smallest is S = {n, c} with n of order p and c of order q, of degree 4.
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
@@ -409,14 +413,60 @@ are compared in exact fractions, and for orders 21, 39 and 55 the cover is count
    the cycles of step 4 with weight 1 − λ, every class gets (pq − 1)/k. λ < 1 because
    m(q − 1) < lq(p − 1) (m ≤ (p − 1)/2). ∎
 
-*The open case, what was tried.* With one line outside N the lifted cycles do not exist (every
-word of step 1 has product 1). The rank polytope route asks, for the order "c first", for a
-path through the p cosets of ⟨c⟩ that walks each coset whole. Writing the elements as (a, i),
-this is a walk on ℤ/p whose steps are ±rⁱ, the exponent i changing by ±1 at each step, that
-visits every residue once. A plain search finds one for q = 3, p ≤ 37; q = 5, p ≤ 31; q = 7,
-p ≤ 43 (larger p not decided by that search, none refuted). Using two exponents only (steps ±1
-and ±r alternately) is not enough: it fails for p = 37, r = 10 and p = 31, r = 4. A weaker
-target suffices for S = {n, c}: one Hamiltonian path with at most (pq − 1)/2 edges of n.
+### One line outside N
+
+With one line outside N the lifted cycles do not exist (every word of step 1 has product 1).
+Let the line be ⟨c⟩, with a classes on it, and m classes in N. The path "through N first"
+(step 5) is heavy in a class of N. A path **through the line first** walks each of the p cosets
+g⟨c⟩ whole (q − 1 edges of one class d of the line) and changes coset by n or n⁻¹ (p − 1
+edges). With both kinds, averaged over n and d, the equal counts are a mixture with weights in
+[0, 1], because mp(q − 1) ≥ a(p − 1) and m(q − 1) ≤ aq(p − 1). So the case is settled as soon as
+the paths through the line first exist.
+
+Write the elements (x, i) (the map y ↦ rⁱy + x) and n = (1, 0). The coset of (x, i) is named by
+x, and (x, i)·n^±1 lies in the coset x ± rⁱ. A coset entered at layer i is left at layer i ± 1
+after its q − 1 edges. So a path through the line first is exactly
+
+> **a turning order of ℤ/p**: an order x₀, …, x_(p−1) of ℤ/p whose steps are x_(k+1) − x_k = ±r^(i_k)
+> with i_(k+1) = i_k ± 1 modulo q.
+
+**Lemma (q = 3).** For p ≡ 1 mod 3 and r² + r + 1 ≡ 0 mod p, ℤ/p has a turning order: steps
+±1, ±r, ±r², never two in a row on the same of these three axes. (ℤ/p is the triangular grid
+ℤ[ω] folded by a prime of norm p, and the order is a path through all its points that turns at
+every step.) Built by `turning_order` in `scripts/fair_pq.py`; checked for every p < 3000.
+
+*Proof.* Let t be r or r², and m its inverse modulo p, taken in [2, p − 2]; 1 + t = −t² is on the
+third axis. Write every x as κt with 0 ≤ κ < p: z = 0 (κ = 0), the **bottoms** (κ odd), the
+**tops** (κ even, κ ≥ 2). x + 1 has index κ + m. Rule: a top steps by −t to the bottom κ − 1; a
+bottom x steps by 1 + t to the top above x + 1 when x + 1 is a bottom, and by +1 otherwise
+(x + 1 is then a top, or z). Two steps in a row are never on one axis, since every second step
+is −t and the others are not, except at z if z is passed by +1 twice.
+
+From the top κ = 2j, two steps lead to the top 2j′: with w = 2j − 1 + m, the bottom's right
+neighbour has index w or w − p, and the next top is that index rounded up to an even number.
+- m even: j′ = j + m/2 (w < p) or j + m/2 − (p + 1)/2: the rotation by m/2 of ℤ/((p+1)/2), z
+  being j = 0 (z steps by +1 to the top m).
+- m odd: j′ = j + (m − 1)/2 or that minus (p − 1)/2: the rotation by (m − 1)/2 of ℤ/((p−1)/2) on
+  j = 1, …, (p − 1)/2, and z is never met.
+
+So the rule moves the points round d cycles, d the gcd of the rotation step and its modulus,
+and the tops of one cycle are the j of one class modulo d. The tops j and j + 1 lie one above the
+other: the top 2j, plus t, is the bottom 2j + 1 under the top 2j + 2. Walk the cycles one after
+the other: enter a cycle at a bottom 2j + 1, follow the rule all the way round to the top
+2j + 2 just above it, step by +t to the bottom 2j + 3 of the next class. The step +t comes after
+a step by 1 + t or +1 and is followed by one, so the path still turns everywhere.
+- m even: start at z + 1 (the top m), walk the cycle of z round to z, step +t to the bottom
+  κ = 1, and go on through the tops j = 1, …, d − 1.
+- m odd: start at the bottom under the top j = (p − 1)/2 − d + 1, go through d classes up to the
+  top κ = p − 1, and step +t to z. ∎
+
+For q = 3 the line holds one class (a = 1), so with the lemma every generating set is covered.
+
+*For q ≥ 5, what was tried.* The construction above needs three step sizes with one the
+difference of the other two, which three consecutive powers of r give only when r² + r + 1 = 0.
+A plain search finds a turning order for q = 5, p ≤ 31 and q = 7, p ≤ 43 (larger p not decided
+by that search, none refuted). Two exponents only (steps ±1 and ±r alternately) are not enough:
+that fails for p = 31, r = 4.
 
 ## What could be done next
 

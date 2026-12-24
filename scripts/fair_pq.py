@@ -23,8 +23,10 @@ Method (notes/problems/gillibert-fair-traversal.md, "Groups of order pq"):
 * Paths through N first. For n in N and s outside: walk a coset of N with n, step by s, q times.
 * The weights are explicit (functions `line_and_one`, `outside`, `mixture`).
 
-Limit: when all the generators outside N lie on one line (so S also has generators in N), the
-lifted cycles do not exist and the script refuses; that case is open here.
+* One line outside N (so S also has generators in N): the lifted cycles do not exist. For q = 3
+  the paths "through the line first" are built from an order of Z/p that turns at every step
+  (`turning_order`, `line_first_path`); the line must be the subgroup {(0, i)}. For q > 3 that
+  case is open and the script refuses.
 
 Usage:
     python scripts/fair_pq.py                # a few sets on orders 21, 39, 55, 203
@@ -37,7 +39,7 @@ import argparse
 import random
 import sys
 from fractions import Fraction
-from itertools import combinations
+from math import gcd
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -99,6 +101,73 @@ def n_first_path(G: Group, n, s):
     word = (([n] * (G.p - 1) + [s]) * G.q)[:-1]
     assert len(set(G.walk(word))) == G.order, "not a Hamiltonian path"
     return word
+
+
+def turning_order(p: int, t: int):
+    """Z/p in an order where each step is ±1, ±t or ±t², never twice the same of the three (t³ = 1, t ≠ 1).
+
+    Write x = κ t (0 ≤ κ < p). Odd κ are "bottoms", even κ ≥ 2 "tops", κ = 0 is the point z.
+    A top steps down by −t to the bottom κ − 1; a bottom x steps by 1 + t = −t² to the top
+    x + 1 + t when x + 1 is a bottom, and by +1 otherwise. On the tops κ = 2j this is the rotation
+    j ↦ j + m/2 of Z/((p+1)/2) (m = 1/t even; z is j = 0) or j ↦ j + (m−1)/2 of Z/((p−1)/2)
+    (m odd; z is left out). Its d cycles are the classes of j modulo d; the tops j, j + 1 lie
+    one above the other, so a step +t from a top leads to the next class: the cycles are walked
+    one after the other, and z is the first point of the order (m even) or its last (m odd).
+    """
+    m = pow(t, -1, p)
+    succ = {}
+    for kappa in range(1, p):
+        if kappa % 2 == 0:
+            succ[kappa] = kappa - 1
+        else:
+            v = (kappa + m) % p
+            succ[kappa] = v + 1 if v % 2 == 1 else v
+    if m % 2 == 0:
+        succ[0] = m  # z steps by +1; its cycle is walked first, from z + 1 round to z
+        cur, last = m, None
+    else:
+        d = gcd((m - 1) // 2, (p - 1) // 2)
+        cur, last = p - 2 * d, 0  # the bottom under the top j = (p-1)/2 - d + 1; z comes last
+    order: list = []
+    while len(order) < p - (last is not None):
+        start = cur
+        while True:
+            order.append(cur)
+            cur = succ[cur]
+            if cur == start:
+                break
+        cur = (order[-1] + 1) % p  # the step +t, from a top (or from z) to the bottom above
+    if last is not None:
+        order.append(last)
+    order = [k * t % p for k in order]
+    assert sorted(order) == list(range(p))
+    axis = {1: 0, p - 1: 0, t: 1, p - t: 1, t * t % p: 2, p - t * t % p: 2}
+    steps = [axis[(b - a) % p] for a, b in zip(order, order[1:])]
+    assert all(x != y for x, y in zip(steps, steps[1:]))
+    return order
+
+
+def line_first_path(G: Group, n, c):
+    """For q = 3: the Hamiltonian path that walks each coset of ⟨c⟩ whole (2 edges of c) and
+    changes coset by n^±1 (p − 1 edges). The element (a, l) steps by n^±1 to the coset
+    a ± r^l n₀, so the cosets are met in the order of `turning_order`, scaled by n₀: a coset is
+    entered on the layer of one step and left on the layer of the next, which differ."""
+    assert G.q == 3 and n[1] == 0 and n[0] != 0 and c[0] == 0 and c[1] != 0
+    order = [a * n[0] % G.p for a in turning_order(G.p, G.r)]
+    how = {}
+    for layer in range(3):
+        how[G.pw[layer] * n[0] % G.p] = (layer, n)
+        how[-G.pw[layer] * n[0] % G.p] = (layer, G.inv(n))
+    steps = [how[(b - a) % G.p] for a, b in zip(order, order[1:])]
+    start = (order[0], (steps[0][0] + 1) % 3)
+    word, layer = [], start[1]
+    for target, step in steps:
+        gen = c if (layer + 2 * c[1]) % 3 == target else G.inv(c)  # the long way round
+        word += [gen, gen, step]
+        layer = target
+    word += [c, c]
+    assert len(set(G.walk(word, start))) == G.order, "not a Hamiltonian path"
+    return word, start
 
 
 def line_and_one(G: Group, A, s):
@@ -163,17 +232,36 @@ def mixture(G: Group, S):
     out = [c for c in classes if c[1] != 0]
     Nm1 = G.order - 1
     k, m, l = len(classes), len(in_n), len(out)
-    fam = []  # (weight, word, kind); a cycle stands for its pq paths: counts times (pq - 1) / pq
+    fam = []  # (weight, word, kind, start); a cycle stands for its pq paths: counts times (pq - 1) / pq
+    if len({G.line(s) for s in out}) == 1:
+        # one line outside N: only for q = 3, where the line holds one class c. Paths through N
+        # first (3(p-1) edges of n, 2 of c) and through ⟨c⟩ first (p-1 of n, 2p of c).
+        assert G.q == 3, "all generators outside N on one line and q > 3: open case"
+        (c,) = out
+        c = c if c[0] == 0 else None
+        assert c is not None, "put the line on the subgroup {(0, i)} (conjugate the set)"
+        lam = (Fraction(m * Nm1, k * (G.p - 1)) - 1) / 2
+        assert 0 <= lam <= 1
+        for n in in_n:
+            fam.append((lam / m, n_first_path(G, n, c), "path", (0, 0)))
+            word, start = line_first_path(G, n, c)
+            fam.append(((1 - lam) / m, word, "path", start))
+        total = {x: Fraction(0) for x in classes}
+        for w, word, _, _ in fam:
+            for x, v in G.counts(word).items():
+                total[x] += w * v
+        assert all(v == Fraction(Nm1, k) for v in total.values()), total
+        return fam, classes
     lam = Fraction(m * Nm1, k * G.q * (G.p - 1))
     assert 0 <= lam < 1
     for n in in_n:
         for s in out:
-            fam.append((lam / (m * l), n_first_path(G, n, s), "path"))
+            fam.append((lam / (m * l), n_first_path(G, n, s), "path", (0, 0)))
     for w, cyc in outside(G, out):
         # `outside` gives 1 per class with cycles; as paths each class gets (pq - 1) / pq per unit
-        fam.append(((1 - lam) * w * Fraction(Nm1, l) * Fraction(G.order, Nm1), cyc, "cycle"))
+        fam.append(((1 - lam) * w * Fraction(Nm1, l) * Fraction(G.order, Nm1), cyc, "cycle", (0, 0)))
     total = {c: Fraction(0) for c in classes}
-    for w, word, kind in fam:
+    for w, word, kind, _ in fam:
         scale = Fraction(Nm1, G.order) if kind == "cycle" else 1
         for c, v in G.counts(word).items():
             total[c] += w * scale * v
@@ -185,7 +273,7 @@ def edge_cover(G: Group, fam):
     """Cover of every edge by all left translates, counted directly (small groups only)."""
     elems = [(a, i) for a in range(G.p) for i in range(G.q)]
     cover: dict = {}
-    for w, word, kind in fam:
+    for w, word, kind, _ in fam:
         if kind == "cycle":  # its pq paths: each edge of the cycle is on pq - 1 of them
             w = w * Fraction(G.order - 1, G.order)
         for g in elems:
@@ -204,6 +292,8 @@ def random_set(G: Group, rng):
         out = {G.cls(x) for x in S if x[1] != 0}
         if len({G.line(x) for x in out}) >= 2:
             return S
+        if G.q == 3 and len(out) == 1 and any(x[1] == 0 for x in S):
+            return [x if x[1] == 0 else (0, x[1]) for x in S]
 
 
 def main():
@@ -224,7 +314,8 @@ def main():
                     done += 1
         print(f"{done} random generating sets, orders up to {args.survey}: equal counts on all classes")
         return
-    for p, q, S in [(7, 3, [(0, 1), (1, 1)]), (7, 3, [(1, 0), (0, 1), (1, 2), (3, 1)]),
+    for p, q, S in [(7, 3, [(1, 0), (0, 1)]), (13, 3, [(1, 0), (5, 0), (0, 1)]), (19, 3, [(2, 0), (0, 2)]),
+                    (7, 3, [(0, 1), (1, 1)]), (7, 3, [(1, 0), (0, 1), (1, 2), (3, 1)]),
                     (13, 3, [(0, 1), (1, 1), (2, 0)]), (11, 5, [(0, 1), (0, 2), (1, 3)]),
                     (11, 5, [(0, 1), (1, 1), (2, 2), (3, 0), (5, 0)]), (29, 7, [(0, 1), (0, 2), (0, 3), (1, 5), (4, 0)])]:
         G = Group(p, q)
