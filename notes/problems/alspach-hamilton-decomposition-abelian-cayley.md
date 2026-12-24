@@ -405,6 +405,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 
   The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py`): 606 choices on products of two note
   clocks, all settled by another theorem too, and 2 084 on products of three, settled by no other theorem here.
+- **Layers with two steps of different even index, in any finite commutative group** (`SquarePairs.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_layers_index_ne`). `b` and `c` have even indices in the layer `H`, not the same
+  one. For `x` even, `x a` is an even multiple of `b` plus an even multiple of `c`; for `x` odd, an odd multiple of each. The
+  bounds are those of the item above: `2 x` tours at most, `x a` of order 3 or more. The tour that follows `c` crosses each switched
+  square twice, in opposite ways, so two squares `x a - c` or `x a + c` apart give the pair of edges (`pair_of_squares`).
+  `IndexTwoEven.lean` already puts two squares at a chosen difference. This settles the odd multiples that `EvenColumns.lean`
+  does not reach, but for equal indices. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72 3`):
+  1 620 choices on products of three note clocks, settled by no other theorem here.
 - **Small layers that are not cyclic, in any finite commutative group** (`SmallLayersGroup.lean`,
   `LayerStages.isHamiltonDecomposableInto_of_pair_layers`). The layer `H` is `ZMod k × ZMod M` with `(k, M)` one of (2, 4), (2, 6),
   (2, 8), (4, 4), (2, 10), and there are `x ≥ 3` layers. Any two steps that generate `H` serve, unless `2 x a = 0`; there the search
@@ -418,11 +426,11 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   choice is left there, once the two branches are together:
   - The count is for three steps with six different neighbours in products of two note clocks. Steps equal to their own
     opposite are not in it.
-  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): of 11 488 choices, 4 688 are settled and 6 800 are
+  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): of 11 488 choices, 6 308 are settled and 5 180 are
     left. The two theorems of the other branch settle none of these. In all of them, for each choice of the two steps that stay in
     the layer, a homomorphism to `ZMod 2` stands in the way. 1 792 are on `ZMod 4 × ZMod 4 × ZMod 4`, where the three steps are
-    a basis: 4 layers, and 16 tours of the third step. The 5 008 others
-    all have two layers for some order of the steps; in 3 384 of them, both steps of such a layer have index 4 or more.
+    a basis: 4 layers, and 16 tours of the third step. In the 3 388 others,
+    for every order of the steps with `x ≥ 2`, the third step makes more than `2 x` tours, or `x a` is 0 or its own opposite.
   - *Larger groups, a random sample*: of 15 394 choices in products of 73 to 144 elements, 39 are left with all these
     theorems. In most of them, `x a` is an odd multiple of both `b` and `c` in three layers, or the third step makes
     too many tours in few layers.

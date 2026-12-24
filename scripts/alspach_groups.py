@@ -162,6 +162,19 @@ def wrap_double(c: Choice) -> bool:
     return i % 2 == j % 2 == 0 and any(g.add(top, p) in twice for p in g.multiples(g.times(2, c.r)))
 
 
+def index_ne(c: Choice) -> bool:
+    """x layers, r and t of two different even indices in the layer, 2 x tours at most; x s an even multiple of r plus
+    an even multiple of t if x is even, an odd multiple of each if x is odd."""
+    x, size, n, o, _, i, j = c.layers
+    if x < 2 or i % 2 or j % 2 or i == j or n > 2 * x or o < 3 or size < 17 and n < 2 * x:
+        return False
+    g, top = c.g, c.g.times(x, c.s)
+    if x % 2:
+        top = g.add(top, g.add(c.r, c.t))
+    twice = frozenset(g.multiples(g.times(2, c.t)))
+    return any(g.add(top, p) in twice for p in g.multiples(g.times(2, c.r)))
+
+
 def two_layers(c: Choice) -> bool:
     """Two layers of 19 places or more, two tours of s, and r or t in the half of 2 s."""
     x, size, n, _, flat, _, _ = c.layers
@@ -365,6 +378,7 @@ HERE = {
     "SmallLayersGroup.lean: layers of 8, 12, 16 or 20 places, not cyclic": pair_layers,
     "EvenColumns.lean: an odd number of layers, one exchange more, r and t of even index": wrap_even,
     "ThreeSquares.lean: layers, one exchange more, tours up to twice the layers": wrap_double,
+    "SquarePairs.lean: layers, r and t of two different even indices, tours up to twice the layers": index_ne,
     "TwoLayers.lean: two layers, two tours of s, r or t in the half of 2 s": two_layers,
     "EvenLayers, SmallLayersGroup.lean: an even number of layers, one exchange more": even_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,

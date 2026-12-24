@@ -156,6 +156,7 @@ public import MusicConjectures.Paths.TwoLayers
 public import MusicConjectures.Paths.WrapLayers
 public import MusicConjectures.Paths.WrapDouble
 public import MusicConjectures.Paths.ThreeSquares
+public import MusicConjectures.Paths.SquarePairs
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable
