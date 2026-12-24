@@ -163,6 +163,8 @@ generators print).
 | `scripts/tight_triads.py` | the most P, L, R links among N of the 24 triads on 12 notes, by going through every family |
 | `scripts/tonnetz_regions.py` | count the connected one-octave regions of a note grid (small case of mo-92966) |
 | `scripts/domain_swaps.py` | test on small subgroups that one-cell swaps link all connected fundamental domains (mo-92966) |
+| `scripts/sidon_search.c` | largest Sidon sets in the sense of Babai and Sós in `(ℤ/q)^k`: local search, and exact search for small groups (Green 31) |
+| `scripts/sidon_teichmuller25.py` | the Teichmüller set of `GR(25, m)`: shared sums, Sidon subsets, the half set (Green 31) |
 | `scripts/domain_converse.py` | domains of a graph unfolded from a multigraph with offsets in ℤ, joined by swaps: is the tree-like condition needed for domains? (no: `--example path-equal`) |
 | `scripts/gen_level_trees.py` | prints the levels of the enumerator as Lean search trees with witnesses (the `*Data.lean` files); the kernel checks them, nothing in it is trusted |
 | `scripts/periodic_swaps.py` | test the general swap claim on square, hexagonal, king and triangle patterns of small note grids |

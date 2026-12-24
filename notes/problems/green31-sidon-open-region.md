@@ -76,7 +76,64 @@ group. A proof for these groups needs a new construction, not a larger search.
 - The same half set is not a Sidon set for `p ≥ 5`. The proof of case 7 shows why: for `p = 3` the
   carry is `-s P`, with `s = a + b` and `P = a b`, so `s ≠ 0` and the carry fix `P`. For `p = 5`
   the carry is `-s P (s ^ 2 - P)`, a quadratic in `P`: two products can give the same carry.
-- The largest Sidon set in `(ℤ / 5) ^ 3` has 9 elements (exhaustive search).
+- The largest Sidon set in `(ℤ / 5) ^ 3` has 9 elements (exact search, `scripts/sidon_search.c exact 5 3 10 1`: no set of 10).
+
+### Note clocks of 25 notes
+
+`(ℤ / 25) ^ k` is open only for `k ≥ 12`: for `k ≤ 11` it is case 3. The searches below look at
+small `k`, to see whether the size `c √n` survives where the half Teichmüller set fails. They
+give lower bounds, not maxima. Scripts: `scripts/sidon_search.c` (local search, and an exact
+search for small groups) and `scripts/sidon_teichmuller25.py`.
+
+| Group | `√n` | Largest Sidon set found | Ratio | How |
+| --- | --- | --- | --- | --- |
+| `ℤ / 25` | 5 | 5, and no 6 | 1 | exact search |
+| `(ℤ / 5) ^ 2` | 5 | 5, and no 6 | 1 | exact search |
+| `(ℤ / 9) ^ 2` | 9 | 8, and no 9 | 0.89 | exact search |
+| `(ℤ / 9) ^ 3` | 27 | 21 | 0.78 | local search; case 7 gives 14 |
+| `(ℤ / 5) ^ 4` | 25 | 21 | 0.84 | local search; `F × F` gives 25 |
+| `(ℤ / 25) ^ 2` | 25 | 20 | 0.80 | local search |
+| `(ℤ / 25) ^ 3` | 125 | 66 | 0.53 | local search |
+
+- The row `(ℤ / 5) ^ 4` calibrates the local search: it misses the known 25 by 4 at this size.
+  So the 20 and 66 are lower bounds, and the true maxima can be larger.
+- A Sidon set of `n` elements has distinct differences, so its size `t` satisfies
+  `t (t - 1) ≤ n - 1`. That bounds the size by about `√n`: 25 for `(ℤ / 25) ^ 2`, 125 for
+  `(ℤ / 25) ^ 3`.
+- The Teichmüller set of `GR(25, m)` (Witt vectors of length two over `F_{5 ^ m}`):
+
+  | `m` | Lifts | Half set Sidon? | Largest Sidon subset found by a greedy choice |
+  | --- | --- | --- | --- |
+  | 1 | 5 | yes, 3 elements | 3 |
+  | 2 | 25 | no: 6 sums are made twice | 13 |
+  | 3 | 125 | no: 148 sums are made twice | 43 |
+
+  Its Sidon subsets fall from `0.6 √n` to `0.34 √n`, and the search finds larger sets elsewhere
+  in the group. The lifts are not the way to `(ℤ / 25) ^ k`.
+- These numbers do not decide the question. Nothing here suggests that `c √n` fails for
+  `(ℤ / 25) ^ k`, but the drop from `0.80` to `0.53` between `k = 2` and `k = 3` is at least
+  partly the search losing power, as the calibration row shows.
+
+Computed, not proved:
+
+- **Shared sums of the lifts.** Write `s = w + w'` and `P = w w'` in `F_{5 ^ m}`. The carry is
+  `-s P (s ^ 2 - P)`, so two pairs share a sum exactly when `w + w' = v + v' = s ≠ 0` and
+  `w w' + v v' = s ^ 2`. This follows from the carry: `P (s ^ 2 - P) = P' (s ^ 2 - P')` gives
+  `P = P'` or `P + P' = s ^ 2`. It was checked on all shared sums for `m = 1, 2`.
+- **Subgroups of powers, with 0.** The fourth powers, with 0, form a Sidon set in `(ℤ / 25) ^ 3`
+  (32 elements), and the sixth powers in `(ℤ / 49) ^ 3` (58 elements). The fourth powers fail in
+  `(ℤ / 25) ^ 5`. No subgroup of small index works for `p = 5, m = 4`, nor for `p = 7, 11, 13,
+  17` with `m = 3, 4`.
+- **Sections.** A set `{τ(w) + p φ(w)}`, with `φ` quadratic, is never a Sidon set on the whole
+  field, for any `p`: for each pair of differences, some sum `s` makes them collide.
+- **Exact maxima.**
+  - `(ℤ / 8) ^ 2` has at most 8 elements, which is `√n`. A set of 8 is unique up to invertible
+    affine maps (1536 sets that contain 0). One of them is `(0, 0), (0, 1), (0, 4), (1, 0),
+    (2, 1), (2, 3), (4, 7), (5, 4)`. It uses the allowed case `2 a = 2 b`, so it is not a Sidon
+    set in the strict sense.
+  - `(ℤ / 9) ^ 2` has at most 8, as the exact search above also finds.
+- **Note clocks of eight notes.** The Teichmüller set of `GR(8, m)` is a Sidon set of `2 ^ m`
+  elements, against `√n = 2 ^ (1.5 m)`. The set `T + 2 T` is not a Sidon set.
 
 ## Where the constants come from
 
@@ -103,8 +160,10 @@ Either way the region left stays infinite: the loss of 2 for each factor stays.
    there a Sidon set of `c √n` elements with `c` independent of `a` and `b`? Case 8 lifts the set
    of the quotient `(ℤ / 4) ^ a`, and loses a factor `2 ^ (b / 2)`. That loss stops it at
    `b = 13`.
-4. **Clocks of nine.** Answered: the half Teichmüller set of `GR(9, m)` is a Sidon set for every
-   `m` (case 7). The next family is `(ℤ / 25) ^ m`, where this set fails.
+4. **Note clocks of nine notes.** Answered: the half Teichmüller set of `GR(9, m)` is a Sidon set for every
+   `m` (case 7). The next family is `(ℤ / 25) ^ m`, where this set fails. The searches of
+   "Note clocks of 25 notes" find sets of `0.80 √n` and `0.53 √n` elements for `m = 2, 3`, not
+   from the lifts.
 
 ## Sources
 
