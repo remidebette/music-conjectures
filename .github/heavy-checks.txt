@@ -10,3 +10,6 @@ MusicConjectures.Chords.TetradTwentyFour
 MusicConjectures.Paths.SymmetricTetrads
 MusicConjectures.Chords.BCISmall
 MusicConjectures.Chords.BCITwelve
+KnownResults.Combinatorics.Graph.CutSmallPart1
+KnownResults.Combinatorics.Graph.CutSmallPart2
+KnownResults.Combinatorics.Graph.CutSmallPart3

@@ -100,7 +100,7 @@ Fuglede on ℤₙ for chosen n; a Lean statement for mo-92966; one Golomb or Sid
 
 ### Solved Left to Solve proofs worth adapting
 
-- **Five to take first** (`notes/candidates.md`, "What the proved statements say"): `gillibert-tree-divisibility`, `oeis-a263135`, `mo-484430`, `mo-92966`, `mo-233632`.
+- **Taken** (`notes/candidates.md`, "What the proved statements say"): `gillibert-tree-divisibility`, `oeis-a263135`, `mo-484430`, `mo-92966`, `mo-233632`.
 - **`mo-481931` (PR `#143095`, tilings in finite non-abelian groups):** adapt finite-group tiling lemmas into `KnownResults/Combinatorics/Additive/` and generalize cyclic rhythmic canons (`TilingCanons.lean`) to groups such as `DihedralGroup n`.
 - **Candidate solved problems to adapt into `KnownResults/` (from the latest scan):** `mo-264072` & `mo-182266` (difference bases and difference sets), `arxiv-2603.15830` (equidistribution of chord subset sums), `mo-98958` (circulant `{0, 1}`-matrices on `ZMod N`), `oeis-a032191` (Burnside chord/necklace enumeration), and dihedral / palindromic necklace counts (`oeis-a236283`, `oeis-a236332`, `oeis-a185378`, `oeis-a185376`).
 
