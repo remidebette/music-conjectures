@@ -506,3 +506,28 @@ should be built to carry a known regular non-standard element.
   seen level `l ≥ 3`), 2 (shifts of `θ` at levels `≥ i + 2`). So **`(BCI_4)` is not proved**:
   at `k = 4` gap R sits at level 2, gap 1 at levels 3–4 of the bottom, gap 2 at level 2.
 - **Not done:** a referee; tests (section 11); the citations themselves.
+
+## First census on 2310
+
+`scripts/bci_2m_census.js P1,…,Pk FAMILIES COUNT SAMPLES SEED SECONDS` is a read-only census for
+any number of odd primes. On 42, 210 and 330 it agrees with the earlier scripts.
+
+On 2310 = 2·3·5·7·11, where 3 | 7 − 1 and 5 | 11 − 1:
+- 751 chords in 12 families, including spiral rows, rows tied along `y`, wreath forms, multiplier
+  orbits, mixed halves, and coloured lifts of chords on 210.
+- 22,399 regular elements.
+
+**Checks:**
+- Babai's criterion;
+- equal translations handed up at each level, with the twist lemma at the top;
+- `m_0 m_1 = 1`;
+- the row lemma, Lemma 4.2 and Lemma 4.4' at each level.
+
+**Results:**
+- No failure of any check.
+- Lemma 4.4' met 14,647 exceptions, all at level 5, where `5 | 11 − 1` allows them.
+- 79 chords were skipped because their groups were too slow to compute.
+
+**Not yet probed:** the gaps of section 9. That needs compatibility `(C_2)`, the search for `Ψ`
+in Gap 1, and the shifts of `θ` in Gap 2.
+
