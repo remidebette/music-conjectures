@@ -531,3 +531,43 @@ On 2310 = 2·3·5·7·11, where 3 | 7 − 1 and 5 | 11 − 1:
 **Not yet probed:** the gaps of section 9. That needs compatibility `(C_2)`, the search for `Ψ`
 in Gap 1, and the shifts of `θ` in Gap 2.
 
+## Adversarial referee of the gaps
+
+A cold referee read this note on paper. Its verdict: **the induction stalls as written for
+`k ≥ 4`.** It sharpened the gaps.
+
+**The proved parts hold, with repairs:**
+- the period groups (products of coordinate subgroups), the reduction, the chain, Lemma 4.3w,
+  `Φ_0` and the rule for representatives;
+- Lemma 6.2* needs one reason: a transitive cyclic group acts regularly;
+- 8.3, step 3, needs two changes:
+  - *`R` prime to `p_i`:* `⟨c'⟩` is regular on the `l`-components, whose number is prime to
+    `p_i`;
+  - *zero shifts of `g`:* use orbit sums instead of Lemma 6.3.
+
+**Gap 2 closes at `i = k − 2`, except in one sub-case.** `θ_{a,b}` is an automorphism fixing both
+`i`-fibres, and its maps on the two coordinates above are unitriangular. Let `W` be the set of
+inner positions where the slice is non-trivial.
+- If `δ_1 ≠ 0`, then `W` is everything, and a homomorphism `Z_{p_{k−1}} → Z_{p_k}` must be 0.
+- If `δ_1 = 0` and `|W| ≥ 2`, then `λ` is periodic modulo a prime, hence constant.
+
+So the shifts are constant modulo `Per(X)`, except when `|W| = 1`.
+
+**`(C_j)` as stated is false as a statement about maps.** Take a slice
+`X = ({0} × S) ∪ (T × Z_b)` with `0 ∉ T` and `S = −S`, and a multiplier `±1` that varies. It
+meets every edge condition, but no single map carries `X` for all pairs. Whether a chord with a
+regular `c'` realises it is not known. Outside nested Gap A, `(C_j)` plausibly holds coordinate by
+coordinate (sketched).
+
+**Gap 1 is the same configuration at the bottom level.**
+
+**The missing statement, Lemma NGA (nested Gap A).** Let `ζ` be `c'^{2m_{<j}}`, or a power of
+`c'` with multiplier 1 at the levels `≥ j`. Let `D ∈ N*_j` have a slice that sees a coordinate
+`l ≥ j + 2` at exactly one value of the intermediate coordinates, where `H_l` misses some
+`Z_{p_{l'}}` with `j < l' < l`. Then the level-`l` multiplier and shift of `ζ` on the
+`(j+1)`-fibres of a joined pair do not depend on the intermediate coordinates.
+- With NGA, `(C_j)` holds in the form the proofs need, Gap 2 closes, and Gap 1 reduces to NGA at
+  the bottom level.
+- On 2310 a counterexample to NGA would be a chord with such a row at level 2, together with a
+  regular `c'` for which `c'^{30}` has a level-4 multiplier or shift that varies with `y_3`.
+
