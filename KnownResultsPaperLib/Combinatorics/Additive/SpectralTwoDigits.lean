@@ -1,7 +1,7 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralEqualProjections
+public import KnownResults.Analysis.Matrix.EqualProjections
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.LinearAlgebra.Projection
 
@@ -31,7 +31,7 @@ the rows and the columns.
 **Lemma 5, for two digits** (`Qc_eq_of_not_pureOne`). When level 1 is in the columns, let `Q_t`
 be the sum of `C(a, a', β)` over the columns with `w ≡ t` modulo `p`, for two rows of one class
 modulo `p` of the rows. Then the `Q_t` are all equal. Off the blocks (rows with different `z`) it
-is the child test; on the blocks it is Lemma 4 (`SpectralEqualProjections.lean`), with
+is the child test; on the blocks it is Lemma 4 (`KnownResults/Analysis/Matrix/EqualProjections.lean`), with
 `∑_t D_t = k` from the orthogonality of the rows, and `D_t ≤ b < k` from the Fourier bound, as
 no value of `x` repeats in a block and no value of `y` in a class of columns (Uyar's bound (11)).
 -/

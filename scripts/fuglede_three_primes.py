@@ -16,6 +16,11 @@ for n with prime factors p, each with exponent e = v_p(n) and cofactor r = n / p
   above this bound has no spectral rhythm.
 * `class p`: r divides k. Then every class modulo r holds p^m onsets, and (T1) and (T2) hold
   (`cyclotomic_dvd_class`, the same file; there for r a prime power).
+* `digits p`: p odd with p^2 exactly in n, k = p c with p ∤ c and r < p c. Two digits base p:
+  the levels of the pair match, a digit is erased, and the rhythm tiles with a complement
+  C_J × D, if every set of size c with a given spectrum in Z/r has a common complement D
+  (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4 and Proposition 7, a preprint;
+  `SpectralTwoDigitsTiling.lean`; the complements in Z/10 and Z/20 are in `SpectralNinety.lean`).
 * `full`: k = n.
 
 The sizes that no step settles are printed as open, with the steps that would cover them.
@@ -79,6 +84,12 @@ def analyse(n):
                 r = n // p ** e
                 if p > 2 and k % p and settled(r):
                     step = (f"drop {p}", f"e = {e}")
+                    break
+        if step is None:
+            for p, e in sorted(f.items()):
+                r = n // p ** e
+                if p > 2 and e == 2 and k % p == 0 and (k // p) % p and r < k:
+                    step = (f"digits {p}", f"c = {k // p}, Z/{r}")
                     break
         out[k] = step or ("open", "")
     return out

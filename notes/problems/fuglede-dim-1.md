@@ -189,16 +189,26 @@ is proved with the equal splitting of a node, without the bound on its level.
   Zhang for square-free orders, both preprints). Two steps, each in its own
   file: an odd prime once in the order and prime to the size is removed (`SpectralUnusedPrime.lean`,
   Uyar's Lemma 1 for `n = 1`), and a size divisible by the cofactor of `p ^ a` gives (T1) and (T2)
-  (`SpectralCofactorClasses.lean`). The first length not reached is 90 = 2·3²·5.
-- **Next: 90 and 180.** Known, unrefereed elsewhere (180: `asim-v/fuglede-z180-formal`,
-  `kbtit25/fuglede-zp2q2r-lean`; Uyar, Thm B covers the sizes 15). `scripts/fuglede_three_primes.py`
-  lists what the steps above leave. Removing an odd prime power that does not divide the size
-  is proved for every power (`SpectralUnusedPrimePower.lean`, Uyar's Lemma 1, by induction on the
-  power), which settles every size on 90 but 15, and on 180 but 15 and 30. Two pieces are missing:
-  - 15 onsets on 90 and on 180: 2 does not divide the size, so both members of the pair map one
-    to one into ℤ/45, and the sums over the two classes modulo 2 must vanish apart (Uyar, §5.2,
-    the case `b = 2 s`);
-  - 30 onsets on 180: one digit erased (Uyar, §4, Lemmas 4 to 6), as 20 < 3·10.
+  (`SpectralCofactorClasses.lean`).
+- Proved: the same on 90 = 2·3²·5 pulses (`KnownResultsPaperLib/Combinatorics/Additive/
+  SpectralNinety.lean`, `fugledeOnClock_ninety`). Known: 90 has the form p^n q r (Zhang,
+  Combinatorica 44 (2024)). The proof follows Uyar instead (§§3-4, Proposition 7, a preprint,
+  not refereed), for two base-p digits:
+  - an odd prime power that does not divide the size is removed (`SpectralUnusedPrimePower.lean`,
+    Uyar's Lemma 1 for every power, by induction on the power): every size of 90 but 15;
+  - 15 onsets: p = 3, k = 3·5, cofactor 10 < 15. Level 1 belongs to exactly one member of the
+    pair (Lemmas 2-3); the sums over a class of frequencies are then equal on each block (Lemmas
+    4-5, `KnownResults/Analysis/Matrix/EqualProjections.lean`); a digit is erased (Lemma 6), and two onsets that a
+    complement C_J × {0, 5} could make collide stay in one spectral set of ℤ/10 (Proposition 7):
+    `SpectralTwoDigits.lean`, `SpectralTwoDigitsTiling.lean`.
+- Proved: on 180 = 2²·3²·5 pulses, a spectral rhythm of 30 onsets tiles
+  (`exists_isTiling_of_card_eq_thirty`, the same route with cofactor 20 < 30 and the complements
+  {0, 5} or {0, 10} of ℤ/20). With the steps above, every other size of 180 but 15 is settled too
+  (`scripts/fuglede_three_primes.py`), but the theorem for all of 180 is not written here.
+- **Open here: 15 onsets on 180.** Uyar's route needs cofactor < p c: 20 is not below 15 (p = 3),
+  nor 36 (p = 5), and his Theorems B and C do not reach 180. 180 is known, unrefereed elsewhere
+  (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300, the script leaves also
+  21 onsets on 252 and 15, 45 on 270.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 

@@ -8,7 +8,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 
 Let `k > 0` and let `D_t`, for `t` in a set of at least 3 indices, be Hermitian matrices with
 `k D_t - D_t² = Z` for one matrix `Z`, with `∑_t D_t ≤ k` and every `D_t < k` as quadratic forms.
-Then all the `D_t` are equal (`TilingCanons.EqualProjections.eq_of_sum_le`).
+Then all the `D_t` are equal (`Matrix.EqualProjections.eq_of_sum_le`).
 
 In Uyar's setting `Q_t = D_t + E` are `k` times orthogonal projections, `D_t` their parts on the
 diagonal blocks and `E` the common rest, and `Z` is the diagonal part of `E²`: the lemma says that
@@ -27,11 +27,11 @@ splits instead along the eigenspaces of `Z`.
 
 @[expose] public section
 
-namespace TilingCanons
+namespace Matrix
 
 namespace EqualProjections
 
-open Matrix Unitary
+open Unitary
 open scoped ComplexOrder MatrixOrder
 
 variable {n τ : Type*} [Fintype n] [DecidableEq n]
@@ -171,7 +171,7 @@ theorem eq_of_sum_le (T : Finset τ) (hT : 3 ≤ T.card) (D : τ → Matrix n n 
         · simp [hij]]
       rw [map_sub, map_smul, map_one]
     rw [h1]
-    simp only [conjStarAlgAut_apply, isUnit_coe.posSemidef_star_right_conjugate_iff,
+    simp only [conjStarAlgAut_apply, (Matrix.IsUnit.posSemidef_star_right_conjugate_iff Unitary.isUnit_coe),
       posSemidef_diagonal_iff, Function.comp_apply]
     intro i
     have := heig t ht i
@@ -204,4 +204,4 @@ theorem eq_of_sum_le (T : Finset τ) (hT : 3 ≤ T.card) (D : τ → Matrix n n 
 
 end EqualProjections
 
-end TilingCanons
+end Matrix
