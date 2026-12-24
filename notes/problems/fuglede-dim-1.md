@@ -75,6 +75,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 p. 3; in Lean here, `SpectralTwoPrimes.lean`, after Fan and Kiss | all |
 | square-free | preprint: Tan, Zhang, arXiv:2610.02218v1, Thm 1.1 p. 3 | none |
 | p^n m, m square-free | A. Uyar, doi:10.5281/zenodo.25109611, Thm A p. 1, with a Lean proof (`aliuyar1234/fuglede-cyclic-pnm-lean4`) | 12, 16, 24, 48, 96 |
+| p^a q r, q and r odd | a case of the row above; in Lean here, `SpectralThreePrimes.lean`, by Uyar's Lemma 1 p. 4 for a prime once in the order and a count of the classes modulo the cofactor | none (30, 60, 42, 105, 120, …) |
 
 - **In Lean, elsewhere** (not built here): `kbtit25/fuglede-zp2q2r-lean` (orders p²q²r, so 180 and
   252), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and
@@ -181,7 +182,22 @@ is proved with the equal splitting of a node, without the bound on its level.
   Malikiosis, Somlai and Vizer).
 - Proved: the same on every cycle whose length has at most two prime factors, so all p^a q^b
   (`KnownResultsPaperLib/Combinatorics/Additive/SpectralTwoPrimes.lean`, after Fan and Kiss). It
-  contains the three cases before, whose proofs are shorter. The first length it does not reach is 30.
+  contains the three cases before, whose proofs are shorter.
+- Proved: the same on `p ^ a * q * r` pulses, three different primes with `q` and `r` odd, so on
+  30 and 60 (`KnownResultsPaperLib/Combinatorics/Additive/SpectralThreePrimes.lean`). Known
+  (Uyar, Thm A; Tan and Zhang for square-free orders), both preprints. Two steps, each in its own
+  file: an odd prime once in the order and prime to the size is removed (`SpectralUnusedPrime.lean`,
+  Uyar's Lemma 1 for `n = 1`), and a size divisible by the cofactor of `p ^ a` gives (T1) and (T2)
+  (`SpectralCofactorClasses.lean`). The first length not reached is 90 = 2·3²·5.
+- **Next: 90 and 180.** Known, unrefereed elsewhere (180: `asim-v/fuglede-z180-formal`,
+  `kbtit25/fuglede-zp2q2r-lean`; Uyar, Thm B covers the sizes 15). `scripts/fuglede_three_primes.py`
+  lists what the steps above leave. Three pieces are missing:
+  - removing 3 when it is squared in the order and does not divide the size (Uyar's Lemma 1 for
+    `n = 2`: one more step, where the sum over a class of the spectrum is a projection);
+  - 15 onsets on 90 and on 180: 2 does not divide the size, so both members of the pair map one
+    to one into ℤ/45, and the sums over the two classes modulo 2 must vanish apart (Uyar, §5.2,
+    the case `b = 2 s`);
+  - 30 onsets on 180: one digit erased (Uyar, §4, Lemmas 4 to 6), as 20 < 3·10.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
