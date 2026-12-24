@@ -175,10 +175,11 @@ AI agents, merged 2026-11-30; not checked by us), states:
   each edge twice, the perfect 1-factorization case below; in Lean for prime n by flash631 on the
   site, `CyclicShiftFairness.fair_shift_graph`, any number of shifts).
 
-So `fair_triad` is, as far as we found, the first Lean theorem for all triad graphs at once, on
-the graph as a triad graph, from one construction; each graph was already covered in Lean (up to
-an isomorphism nobody formalised) except those composite note clocks where every pair of moves makes
-one ring. Nothing in Mathlib, Tau Ceti, PaperLib or formal-conjectures.
+So `fair_triad` states the result for all triad graphs at once, on the graph as a triad graph,
+from one construction. It is not the first Lean proof that covers them: every triad graph is a
+Cayley graph of a dihedral group, and M.-C. Kao's Lean development (below, "The general problem")
+proves the conjecture for every connected Cayley graph of a generalized dihedral group. Nothing in
+Mathlib, Tau Ceti, PaperLib or formal-conjectures.
 
 Earlier findings: nothing on fair or edge-balanced Hamiltonian families before
 Gillibert in the published literature. The nearest notion: *balanced Gray codes*, Hamiltonian
@@ -310,6 +311,39 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
 
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
+
+## The general problem: where it stands
+
+The conjecture asks for every connected vertex-transitive graph. It implies that each of them has
+a Hamiltonian path (Lovász's problem, 1970, open), so a full proof is out of reach of the methods
+here; what moves is the list of families. None of the following was checked by us.
+
+- **M.-C. Kao**, [koolkao/gillibert-fair-traversal-abelian](https://github.com/koolkao/gillibert-fair-traversal-abelian)
+  (written with AI models, Lean 4 with Mathlib, its `NOTE.md` and `README.md`): Lean-checked for
+  every connected Cayley graph of a finite abelian group, of a generalized dihedral group (so of
+  every dihedral group, `FTDihedral.lean`, `main_dihedralGroup_cayley`) and of Mathlib's dicyclic
+  groups, of the extensions of an abelian group A by an element acting as a power map x ↦ kx under
+  a condition on k (semidihedral and modular groups among them); closure under Cartesian products;
+  the generalized Petersen graphs GP(m, k) with k² ≡ 1, with k² ≡ −1 and m even, and GP(10, 2),
+  with infinite families of the remaining case (k² ≡ −1, m odd), which stays open in general.
+  **This covers our `fair_dihedral` and `fair_moves`**, by another construction (two families of
+  snake paths blended, like ours) and on its own model of the groups; ours is on Mathlib's
+  `DihedralGroup` and `mulCayley`, through the rank polytope of `GreedyVertices.lean`.
+- **lnv-louis/math**, `programs/gillibert/RESULTS.md` (AI agents; paper proofs, exact certificates,
+  Lean for some components only): every connected vertex-transitive graph of 2 to 47 vertices;
+  a reduction (a graph is fair when each edge lies in the same positive number of fair spanning
+  subgraphs); all Iwasawa groups (any two subgroups permute: abelian and Dedekind groups among
+  them); dihedral and generalized dicyclic groups; the alternating group A4; all groups of order
+  p³, p⁴, p⁵; all groups of order 64. It records that the rank polytope argument fails on a
+  two-colour Cayley graph of A4.
+- The site holds a proof for edge-transitive graphs; the general statement is open there.
+
+What no source above covers, to our knowledge: a family of non-nilpotent groups of odd order,
+the first being the non-abelian groups of order pq (ℤ/p ⋊ ℤ/q, q odd dividing p − 1; order 21 is
+inside the census, by search). Our machinery applies as it stands for the polytope side
+(`FairCayley.rank_submodular` and `GreedyVertices` hold for any finite group; with no involution
+the fair vector is the uniform one, which lies in the base polytope); what is missing is a
+Hamiltonian path for each greedy vertex when the first subgroup is a non-normal ℤ/q.
 
 ## What could be done next
 
