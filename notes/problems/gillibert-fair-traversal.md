@@ -500,7 +500,23 @@ when it is stuck, finds a tree for every prime below 260 for q = 5 and 7 and bel
 q = 11, each path checked ([`scripts/fair_pq_squares.py`](../../scripts/fair_pq_squares.py)):
 nothing blocks the method there, and nothing is proved by it. Periodic choices (the same
 pattern of squares repeated along one direction) do not work in general: they need 1, r and
-r² in a special position modulo p. A more rigid variant fails outright: choosing, for whole cosets of ⟨cn⁻¹⟩, the
+r² in a special position modulo p. 
+
+*Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
+(m = 1), so the bound 2/(q + 1) only binds when S has many classes there. With two or more
+classes cʲ in S, a coset can be walked whole between any two of its levels (a circulant of odd
+order and degree at least 4 is Hamilton-connected: Chen and Quimpo, to be cited with its
+theorem once checked), so the paths through the line first then only need consecutive steps
+±rᵏ of different exponents, the rule of the case q = 3, instead of exponents that differ by 1;
+the line classes must still be used equally, which is not worked out. Neither version is
+proved for q ≥ 5.
+
+*Squares that do not meet four different cycles.* Exchanging the edges of a square whose four
+c-edges lie on fewer than four cycles of the current 2-factor can join or split cycles,
+depending on the order in which those edges come along a cycle; with two of them on one cycle
+and the others on two more, the result is one cycle or two. So a proof by joining cycles has
+to control that order, or use only squares that meet four cycles.
+A more rigid variant fails outright: choosing, for whole cosets of ⟨cn⁻¹⟩, the
 edge n in place of c (each vertex has one outgoing edge) is too coarse for q = 5, already at
 p = 41.
 
