@@ -77,6 +77,7 @@ public import MusicConjectures.Regions.SweepSquare
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
 public import MusicConjectures.Paths.Cayley
+public import MusicConjectures.Paths.EvenColumns
 public import MusicConjectures.Paths.EvenLayers
 public import MusicConjectures.Paths.NoteGraphs
 public import MusicConjectures.Paths.NoteDistances

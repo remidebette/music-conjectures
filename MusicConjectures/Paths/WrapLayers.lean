@@ -356,14 +356,13 @@ section group
 variable {A : Type u} [AddCommGroup A]
 
 open ColourSwitch ColumnTours in
-/-- **Layers, one exchange more.** An odd number `x ≥ 3` of layers of 17 places or more, each with
-the steps `p` and `q`, that lead back to the first layer moved by `s`. The multiples of `p` and of
-`q` have an odd number of classes, a homomorphism to `ZMod 2` sends `p` and `q` to 1 and `s` to 0,
-and the steep steps alone make an even number of tours, `x + 1` at most. Then there are three
-Hamilton cycles. -/
-theorem layered_wrap [Finite A] {p q s : A} (st : Steps p q)
-    (hpq : AddSubgroup.closure {p, q} = ⊤) {x : ℕ} (hx : 3 ≤ x) (hx2 : Odd x) (hA : 17 ≤ Nat.card A)
-    (op : Odd (AddSubgroup.zmultiples p).index) (oq : Odd (AddSubgroup.zmultiples q).index)
+/-- **Layers, one exchange more, from a pair of edges.** An odd number `x ≥ 3` of layers of 17
+places or more, each with the steps `p` and `q`, that lead back to the first layer moved by `s`. In
+two Hamilton cycles of a layer, `s` takes an edge of the first to one passed the same way round. A
+homomorphism to `ZMod 2` sends `p` and `q` to 1 and `s` to 0, and the steep steps alone make an even
+number of tours, `x + 1` at most. Then there are three Hamilton cycles. -/
+theorem layered_wrap_of_pair [Finite A] {p q s : A} (hp : HasPair p q s) {x : ℕ} (hx : 3 ≤ x)
+    (hx2 : Odd x) (hA : 17 ≤ Nat.card A)
     {φ : A →+ ZMod 2} (φp : φ p = 1) (φq : φ q = 1) (φs : φ s = 0)
     (hn : Even (AddSubgroup.zmultiples s).index) (hnx : (AddSubgroup.zmultiples s).index ≤ x + 1) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
@@ -374,7 +373,7 @@ theorem layered_wrap [Finite A] {p q s : A} (st : Steps p q)
   rw [Nat.odd_iff] at hx2
   rw [Nat.even_iff] at hn
   have hn0 := AddSubgroup.index_ne_zero_of_finite (H := AddSubgroup.zmultiples s)
-  obtain ⟨C, hC, hd, hsup, f, N, u, v, R, d1, d2⟩ := exists_hasPair st hpq op oq φp φq s
+  obtain ⟨C, hC, hd, hsup, f, N, u, v, R, d1, d2⟩ := hp
   obtain ⟨c, hcount, hc⟩ := exists_labels s
   have uv := R.adj_of_dir d1
   have hφ : φ v ≠ φ u := by
@@ -402,6 +401,18 @@ theorem layered_wrap [Finite A] {p q s : A} (st : Steps p q)
   rw [← hsup]
   exact S.isHamiltonDecomposableInto_wrap hC hd (Or.inl (by omega)) full w1 w2 h1 R d1
     (Or.inl ⟨by omega, d2⟩)
+
+open ColourSwitch ColumnTours in
+/-- **Layers, one exchange more.** The same where the multiples of `p` and of `q` have an odd number
+of classes: there is such a pair of edges. -/
+theorem layered_wrap [Finite A] {p q s : A} (st : Steps p q)
+    (hpq : AddSubgroup.closure {p, q} = ⊤) {x : ℕ} (hx : 3 ≤ x) (hx2 : Odd x) (hA : 17 ≤ Nat.card A)
+    (op : Odd (AddSubgroup.zmultiples p).index) (oq : Odd (AddSubgroup.zmultiples q).index)
+    {φ : A →+ ZMod 2} (φp : φ p = 1) (φq : φ q = 1) (φs : φ s = 0)
+    (hn : Even (AddSubgroup.zmultiples s).index) (hnx : (AddSubgroup.zmultiples s).index ≤ x + 1) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (flat (circulantGraph {p, q}) x ⊔ steep (Equiv.addRight s) x) 3 :=
+  layered_wrap_of_pair (exists_hasPair st hpq op oq φp φq s) hx hx2 hA φp φq φs hn hnx
 
 open ColourSwitch in
 /-- **Six neighbours, one exchange more.** `a`, `b`, `c` generate a finite commutative group; `b`

@@ -133,6 +133,17 @@ def even_layers(c: Choice) -> bool:
     return x >= 4 and 8 <= size <= 16 and n <= 2 * x - 1 and cyclic_layer(c)
 
 
+def wrap_even(c: Choice) -> bool:
+    """An odd number of layers of 17 places or more, where parity asks for one exchange more, r and t of even index in
+    the layer, and x s an even multiple of r plus an even multiple of t."""
+    x, size, n, _, flat, i, j = c.layers
+    if x < 3 or x % 2 == 0 or size < 17 or not flat or n % 2 or n > x + 1 or i % 2 or j % 2:
+        return False
+    g, top = c.g, c.g.times(x, c.s)
+    twice = frozenset(g.multiples(g.times(2, c.t)))
+    return any(g.add(top, p) in twice for p in g.multiples(g.times(2, c.r)))
+
+
 def two_layers(c: Choice) -> bool:
     """Two layers of 19 places or more, two tours of s, and r or t in the half of 2 s."""
     x, size, n, _, flat, _, _ = c.layers
@@ -313,6 +324,7 @@ HERE = {
     "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
     "SmallLayersGroup.lean: cyclic layers of 5 to 16 places": small_layers,
     "SmallLayersGroup.lean: layers of 8, 12, 16 or 20 places, not cyclic": pair_layers,
+    "EvenColumns.lean: an odd number of layers, one exchange more, r and t of even index": wrap_even,
     "TwoLayers.lean: two layers, two tours of s, r or t in the half of 2 s": two_layers,
     "EvenLayers, SmallLayersGroup.lean: an even number of layers, one exchange more": even_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,

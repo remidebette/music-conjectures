@@ -358,7 +358,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   one element `g` as kernel, if each walk comes back `c g` higher with `c` prime to the order of `g`. Three
   patterns on `ZMod 2 × ZMod 4`, found by a search, are in the file, with the three elements that must generate the
   multiples of `g`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 923
-  choices, 29 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
+  choices, 9 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
   of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. The choices with a step of
   index 2 and only even shifts need another way where the group has no such quotient (next item).
 - **An even number of layers, one exchange more, in any finite commutative group** (`EvenLayers.lean`,
@@ -372,6 +372,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   16 places the kernel checks certificates, and only `x a = 0` is left out. The unconfirmed preprint claims these
   cases too. *Count* (`scripts/alspach_groups.py 72`): 4 612 choices, 3 716 of them settled by no other theorem here,
   with the next item. *What is left of this kind*: none of the choices counted.
+- **An odd number of layers, steps of even index, in any finite commutative group** (`EvenColumns.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_layers_wrap_even`). `WrapLayers.lean` needs `b` and `c` with an odd number of classes in
+  the layer `H`. Here both numbers are even, and `x a` is an even multiple of `b` plus an even multiple of `c`. Then `x a` goes
+  an even number of columns to the right, to a column passed the same way round, and the exchange in the last gap works.
+  `H` has 17 places or more, and `a` alone makes an even number of tours, `x + 1` at most. The unconfirmed preprint claims
+  these cases too. *Count* (`scripts/alspach_groups.py 72`): 108 choices, 4 of them settled by no other theorem here. Its weight is
+  in larger groups (last lines of the count below). *What it does not reach*: `x a` an odd multiple of both, where the two
+  columns are passed in opposite ways.
 - **Two layers, in any finite commutative group.** When `H` has two classes and `a` alone makes two tours, few
   exchanges are needed, and `H` can be small.
   - `EvenLayers.lean`, the theorem of the item above, now takes `x = 2` with 8 places or more. It also takes `b` and `c` that make
@@ -388,16 +396,16 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   found nothing. The kernel checks 52 certificates, up to automorphisms of `H` (`LayerTablePair.lean`,
   `scripts/alspach_pair_layers.py`). The checker of `LayerBases.lean` now works for any finite commutative group with
   numbered places (`Coding`). The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 092
-  choices, 247 of them settled by no other theorem here.
+  choices, 199 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 47 008 are settled and 1 640 are left. Two theorems
+  hypotheses, not proof). Of the 48 648 choices of three steps, 47 012 are settled and 1 636 are left. Two theorems
   proved on another branch (a step of odd order and even index; three steps of index 2) settle 1 588 of these, which
-  leaves 52:
-  - 4 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 48 with a step of even order and even index 8 or more, one of the kinds listed below.
-
-  All 52 are in groups of 72 elements, with three layers of 24 places or two layers of 36. The third step makes 12
-  tours in the three layers, or 6 in the two, for 48 of them: more than the exchanges between the layers can join.
+  leaves 48:
+  - All 48 are in groups of 72 elements. There are three layers of 24 places where the third step makes 12 tours, or two
+    layers of 36 where it makes 6: more than the exchanges between the layers can join.
+  - *Larger groups, a random sample*: of 15 394 choices in products of 73 to 144 elements, 39 are left with all these
+    theorems. In most of them, `x a` is an odd multiple of both `b` and `c` in three layers, or the third step makes
+    too many tours in few layers.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
