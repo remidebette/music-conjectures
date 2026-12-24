@@ -415,7 +415,10 @@ weaker hypothesis, and the author of the proof above asks whether it is enough (
   hypothesis: *every* Hamiltonian path has a crossing. When the degrees of the two ends add up
   to at least n a crossing exists by counting (the argument of Ore's theorem: O. Ore, "Note on
   Hamilton circuits", Amer. Math. Monthly 67 (1960) p. 55), so Dirac's and Ore's conditions
-  give it.
+  give it. Proved in Lean (`MusicConjectures/Paths/BackbiteCrossing.lean`:
+  `crossingProperty_of_ore`, `crossingProperty_of_dirac`), with the 12 notes on hexagonal pads
+  as a case (`crossingProperty_hexNotes`: six neighbours, half of the notes). Whether the
+  crossing property links the paths stays open.
 - **Closure.** The hypothesis: the closure of the graph is complete (J. A. Bondy, V. Chvátal,
   "A method in graph theory", Discrete Math. 15 (1976) 111–135: join two non-neighbours whose
   degrees add up to at least n, again and again). Dirac's and Ore's conditions give it in one round.

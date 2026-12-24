@@ -73,6 +73,7 @@ public import MusicConjectures.Regions.SweepRegions
 public import MusicConjectures.Regions.SweepSquare
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
+public import MusicConjectures.Paths.BackbiteCrossing
 public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.NoteGraphs
 public import MusicConjectures.Paths.NoteDistances
