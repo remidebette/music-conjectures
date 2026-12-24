@@ -221,12 +221,40 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   each. `AnyLayers.lean`, with `SixLayers.lean` and `AllLayouts.lean`, settles 1 911. The families of
   `WindowTours.lean` settle some of the other 1 358, which are of three kinds:
   - 1 025 stopped by parity: a layer has an even number of notes, both its steps are odd in the layer,
-    and `x` steps `a` come back moved by an even number. Another kind of exchange is needed.
+    and `x` steps `a` come back moved by an even number. See "Parity" below.
   - 177 with 3 layers where the steps `a` alone make 4 tours: all four exchanges are needed for the
-    merging, two of them in each gap. `scripts/alspach_layers.py` finds them, a proof needs a choice
+    merging, two of them in each gap. `scripts/alspach_layers.py` finds exchanges for all of them; a proof needs a choice
     that keeps the two in a gap apart.
   - 156 with layers of 8 to 16 notes, too small for the count in `exists_three`. The same script finds
     exchanges for them too.
+- **Parity, and one exchange more** (our argument, on paper, not in Lean). `x` layers of `N` notes, `N`
+  even, both steps odd in the layer, the shift `s` (the sum of `x` steps `a`) even.
+  - *Why the exchanges fail.* Direct every step `a` up from an even place and down from an odd place.
+    This fits across the last gap too, because `s` is even. An exchange takes away the steps `a` at two
+    places `t`, `t'` of a gap and puts in the edge `t t'` in both layers. The edge joins an even place to
+    an odd one, so one of the two steps goes up and the other down, and the new edges can be directed
+    to fit. In a set of closed tours, an exchange that keeps all directions always joins two tours or cuts one: the
+    number changes by exactly one. It starts at `gcd(s, N)`, which is even, and there are `2(x - 1)`
+    exchanges. So it stays even and never reaches 1. More exchanges in the same gaps do not help: the
+    same argument in the two other colours shows that each needs `x - 1` exchanges plus an even number.
+  - *What works.* Let one of the two colours have an exchange in the last gap as well, from layer `x - 1`
+    back to layer 0. That is `2x - 1` exchanges, an odd number, so parity allows 1. That colour is by then
+    one tour, which runs through the layers in alternate directions. If `x` is odd, the first and the
+    last layer are run the same way. If moreover the edges `t t'` and `t + s, t' + s` are
+    run the same way in the tour of the layer, the exchange turns one part around and leaves one tour.
+    On a note clock `x` is always odd here: `a` is even, and shares no factor with `x`.
+  - *Evidence.* `scripts/alspach_wrap.py 200` finds such exchanges for all 1 028 choices up to 200 notes
+    where every pair of steps is stopped by parity (each answer is three tours, checked again). In all
+    of them some pair has `gcd(s, N) ≤ 2x`, the bound for `2x - 1` exchanges. A proof needs a
+    tour of the layer with such a pair of edges, and room for the other exchanges.
+  - *Not Westlund's obstacle.* E. E. Westlund (thesis *Hamilton decompositions of 6-regular abelian Cayley
+    graphs*, Michigan Tech 2010, Open Problems 1 and 2, pp. 65-66; 2014, p. 119) divides the group by
+    **one** step `c`, and needs the two others to give four different neighbours in the quotient.
+    Problem 2 is when this fails for each step: twice another step is a multiple of `c`. Problem 1 is
+    when `c` has index three, and stays unsolved if another step has odd index. We divide by **two** steps, so the
+    quotient is a cycle, whatever the steps, and what can fail is the parity above. In the 3 269
+    choices every step `c` has one of the two defects. All 1 028 stopped by parity have only the first; 69
+    others have a step of the second kind.
 - ~~**Dean 2006 in full**~~: **done** (`DeanSix.lean`, see "Proved in Lean here").
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 
