@@ -37,6 +37,8 @@ Details are in the section "The two-sided statement" below.
    item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
    Now open only when `m` has five or more prime factors (first 2·3·5·7·11·13 = 30030); the
    progress on the smaller cases follows.
+   For five or more, `bci-2m-k5.md` (on paper, not refereed) proves the row calculus at every
+   level (Lemma S) and reduces what is left to one part of the class step, (O\*) there.
    - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.
      - Regularity kills it on every component fixed by `t̄`.

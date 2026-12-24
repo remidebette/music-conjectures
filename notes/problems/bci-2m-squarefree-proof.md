@@ -3,7 +3,8 @@
 **`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results. Refereed: sections 1–12
 end to end by a first referee, then Lemma H, (O2) and (O4) by a second; the repairs made between
 the two (to Gap 1, (K), Lemma T and R1) were checked only in part (next paragraph). Tested on
-2310, 2730, 6006 and 6090 with no failure. `k ≥ 5`: open.**
+2310, 2730, 6006 and 6090 with no failure. `k ≥ 5`: open; reduced in `bci-2m-k5.md` (on paper,
+not refereed) to one part of the class step at the levels `2 ≤ i ≤ k − 3`, (O\*) there.**
 
 *What was refereed.* The first referee read the `k = 4` proof end to end ("Adversarial referee of
 the `k = 4` proof" below). The second read Lemma H and (O2) (`bci-2m-o123.md`) and (O4)
@@ -934,3 +935,17 @@ closed.
    - `Z_{p_3} ⊄ H_4`: (O4) (`bci-2m-o4.md`; some slice of the cluster sees `y_4`, as an aperiodic
      chord has `N*_4` non-empty), in three subcases by where 4 lies: in `L_in` only, in `L_B`
      only, in both (`bci-2m-o4.md` section 2).
+
+## `k ≥ 5`
+
+The working is in `bci-2m-k5.md`, on paper and not refereed.
+- **Lemma S** proves 6.2\*, 4.2\* and 4.4\* (unitriangular form) at every level, by a Sylow argument
+  as in (K) and a downward induction on the level. This is the part of Gap R that the later steps
+  use; at `k = 4` it also re-proves the conclusion of R1 without its case split.
+- With it, (K), Gap 1, Lemma 5.1, case (c) and the equal translations hold for every `k`, and so do
+  the class steps at levels `k − 1` and `k − 2`.
+- At a level `2 ≤ i ≤ k − 3` the class step closes when the cluster sees at most two levels above
+  `i` (Lemma R), and under the condition (H\*) with `L_B ⊆ L_in` (Lemma H\*, the general Lemma H).
+- **Open:** (O\*), a cluster seeing three or more levels above `i` with a nest or with a level that
+  only joining rows see. For `k = 5` this is the only open step, at level 2. Tests on 30030
+  (`scripts/bci_2m_k5.js`) found no failure.
