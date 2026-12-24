@@ -245,6 +245,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     power of 2 form a cyclic group.
   - *Count* (`scripts/alspach_even_order.py 72`): 1 476 of the same 48 648 choices, none of them covered by
     the theorem on a step of index 2, or by those on a step of odd order or a step that generates.
+- **A step of even order and even index, by one straight zigzag** (`LiftedStraight.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_straight`), in any finite commutative group, with no step of odd
+  index needed. `s` is as in the item above, and `r`, `-r`, `t`, `-t` are different modulo `s`. Let `g = r + t`,
+  and let `k` be the index of the subgroup `D` of `s` and `g`. If `k r - g` with `s`, and `k t - g` with `s`,
+  give all of `D`, and the first tour below has an odd shift: three Hamilton cycles. Also a case of Westlund
+  2014, Theorem 3.4 p. 119, with our own proof, and also claimed by the unconfirmed preprint.
+  - *Why.* Switching squares, as in `FourNeighbours.lean`, cannot give an odd shift when no step has odd
+    index: round a square the changes of a labelling modulo 2 add up to 0, so no switch changes the parity of
+    a shift, and it stays that of the multiples of `r`, which is even. Exchange the two colours along the
+    zigzag `r`, `t`, `r`, `t`, … through `D` instead. The two bundles then have a formula: the place `i` is
+    `(i + 1) r - ⌊i/k⌋ g` in one and `i t - ⌊i/k⌋ g` in the other.
+  - *Count* (the same script): no step of odd index and none of the theorems named above, 10 564 choices. For
+    3 766 of them an odd shift is not excluded, and the straight zigzag settles 2 014; the script walks both
+    tours.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -406,11 +420,9 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
   - *A step `s` of even order and even index, no step of odd index.* The two shifts then have the same parity.
     When some homomorphism to `ZMod 2` sends `s` to 1 and `r`, `t` to the same value, both are always even,
-    and another idea is needed. Otherwise two odd shifts must be found. Switching squares, as in
-    `FourNeighbours.lean`, cannot give them: round a square the changes of a labelling modulo 2 add up to 0, so
-    no switch changes the parity of a shift, and it stays that of the multiples of `r`, which is even. A way
-    to try (not proved): first exchange the two colours along a closed zigzag of steps `±r` and `t` in turn that
-    goes round the classes and makes an odd number of steps `s`, then switch squares to join the tours.
+    and another idea is needed. Otherwise the straight zigzag of `LiftedStraight.lean` settles some choices. A
+    way to try for the others (not proved): a closed zigzag of steps `±r` and `t` in turn that goes round the
+    classes and makes an odd number of steps `s`, then switched squares to join the tours.
   - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
     neighbours never include one (it would make their number odd), but a product can have two.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is

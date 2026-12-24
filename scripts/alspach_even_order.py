@@ -13,6 +13,10 @@ have even index 8 or more, those of r have odd index, and r, -r, t, -t are diffe
    squares modulo s until both colours are one tour, and checks that the tour of the colour of r
    makes an odd number of steps s in all.
 
+3. The same steps s, when no step has odd index: how many choices satisfy the conditions of
+   `MusicConjectures/Paths/LiftedStraight.lean` (one straight zigzag) for some order and signs of r, t.
+   Walks its two tours and checks that they meet each class once and share out the edges.
+
 Computation, not proof. Usage:
     python scripts/alspach_even_order.py 72
 """
@@ -87,6 +91,51 @@ def odd_shift(g: Product, s: Place, r: Place, t: Place, rng: random.Random) -> b
     return None
 
 
+def possible(g: Product, s: Place, r: Place, t: Place) -> bool:
+    """No homomorphism to Z_2 sends s to 1 and r, t to the same value (it makes every shift even)."""
+    homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
+    value = lambda h, p: (h[0] * p[0] + h[1] * p[1]) % 2
+    return not any(value(h, s) and value(h, r) == value(h, t) for h in homs)
+
+
+def straight(g: Product, s: Place, r: Place, t: Place) -> bool:
+    """The conditions of `isHamiltonDecomposableInto_of_straight`; checks the two tours if they hold."""
+    mult = g.multiples(s)
+    level = {x: i for i, x in enumerate(mult)}
+    d = g.size // len(mult)
+
+    def spanned(u: Place) -> set[Place]:
+        return {g.add(x, y) for x in mult for y in g.multiples(u)}
+
+    diag = g.add(r, t)
+    part = spanned(diag)
+    k = g.size // len(part)
+    back = g.times(-1, diag)
+    if any(spanned(g.add(g.times(k, u), back)) != part for u in (r, t)):
+        return False
+    shift = g.add(g.times(d, r), g.times(-(d // k), diag))
+    if level[shift] % 2 == 0:
+        return False
+    rep = {}
+    for x in ((i, j) for i in range(g.m) for j in range(g.n)):
+        if x not in rep:
+            rep.update({g.add(x, y): x for y in mult})
+    edges: list[tuple[Place, str]] = []
+    for u, v, start, name, other in ((r, t, r, "r", "t"), (t, r, (0, 0), "t", "r")):
+        x, seen = start, []
+        for i in range(d):
+            seen.append(rep[x])
+            if (i + 1) % k:
+                edges.append((rep[x], name))
+                x = g.add(x, u)
+            else:
+                x = g.add(x, g.times(-1, v))
+                edges.append((rep[x], other))
+        assert len(set(seen)) == d and rep[x] == rep[start]
+    assert len(set(edges)) == 2 * d
+    return True
+
+
 def main() -> None:
     top = int(sys.argv[1]) if len(sys.argv) > 1 else 48
     count: Counter[str] = Counter()
@@ -115,6 +164,17 @@ def main() -> None:
                         (tuple(tr[:i] + tr[i + 1:]), tuple(tr[:i] + tr[i + 1:])[::-1])
                         if len(mult[s]) % 2 == 0 and index[s] % 2 == 0 and index[s] >= 8
                         and index[r] % 2 and four(g, s, r, t)]
+                even = [(s, r, t) for i, s in enumerate(tr) for r, t in (tuple(tr[:i] + tr[i + 1:]),)
+                        if len(mult[s]) % 2 == 0 and index[s] % 2 == 0 and index[s] >= 8
+                        and index[r] % 2 == 0 and index[t] % 2 == 0 and four(g, s, r, t)]
+                if even and not case and not settled(g, index, span, tr):
+                    count["no step of odd index, not settled by the theorems listed"] += 1
+                    free = any(possible(g, *x) for x in even)
+                    count["no step of odd index, an odd shift not excluded"] += free
+                    if any(straight(g, s, u, v) for s, r, t in even
+                           for w in (t, g.times(-1, t)) for u, v in ((r, w), (w, r))):
+                        assert free
+                        count["no step of odd index, by one straight zigzag"] += 1
                 if not case:
                     continue
                 count["in the case"] += 1
