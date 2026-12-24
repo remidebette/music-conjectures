@@ -445,39 +445,27 @@ theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd :
 
 end quotient
 
-/-- **Odd order, odd index.** -/
-theorem isHamiltonDecomposableInto_of_odd_index [Finite A] {s r t : A}
-    (gen : AddSubgroup.closure {s, r, t} = ⊤) (hs : addOrderOf s % 2 = 1)
-    (hd : (AddSubgroup.zmultiples s).index % 2 = 1) (h7 : 7 ≤ (AddSubgroup.zmultiples s).index)
-    (s0 : s ≠ 0) (hr : r ∉ AddSubgroup.zmultiples s) (ht : t ∉ AddSubgroup.zmultiples s)
-    (h1 : r ≠ t) (h2 : r + t ≠ 0) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
+/-- **Two steps give two bundles.** Three steps `s`, `r`, `t` that generate the group, neither `2 r`
+nor `2 t` among the multiples of `s`: the edges of `r` and `t` are two bundles of tours modulo
+`s`. -/
+theorem exists_tours [Finite A] {s r t : A} (gen : AddSubgroup.closure {s, r, t} = ⊤)
+    (h3 : 3 ≤ (AddSubgroup.zmultiples s).index) (hr : r + r ∉ AddSubgroup.zmultiples s)
+    (ht : t + t ∉ AddSubgroup.zmultiples s) (h1 : r ≠ t) (h2 : r + t ≠ 0) :
+    ∃ p c q c', Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index p c ∧
+      Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index q c' ∧
+      Disjoint (graph s p) (graph s q) ∧ graph s p ⊔ graph s q = circulantGraph {r, t} := by
   set d := (AddSubgroup.zmultiples s).index with hd'
   have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d := rfl
   have order : ∀ y : ℤ, y • s = 0 ↔ ((addOrderOf s : ℕ) : ℤ) ∣ y := fun y =>
     addOrderOf_dvd_iff_zsmul_eq_zero.symm
-  have hm : 3 ≤ addOrderOf s := by
-    have : addOrderOf s ≠ 1 := fun h => s0 (AddMonoid.addOrderOf_eq_one_iff.1 h)
-    omega
   have c0 : ∀ {x : A}, cls s x = 0 ↔ x ∈ AddSubgroup.zmultiples s := fun {x} =>
     QuotientAddGroup.eq_zero_iff x
-  have twice : ∀ {x : A}, x ∉ AddSubgroup.zmultiples s → cls s x + cls s x ≠ 0 := by
-    intro x hx h
-    have h3 : addOrderOf (cls s x) ∣ 2 := addOrderOf_dvd_of_nsmul_eq_zero (by rw [two_nsmul]; exact
-        h)
-    have h4 : addOrderOf (cls s x) ∣ d := hN ▸ addOrderOf_dvd_natCard _
-    have h5 : addOrderOf (cls s x) ∣ 1 := by
-      have := Nat.dvd_gcd h3 h4
-      rwa [Nat.coprime_two_left.2 (Nat.odd_iff.2 hd)] at this
-    exact hx (c0.1 (AddMonoid.addOrderOf_eq_one_iff.1 (Nat.dvd_one.1 h5)))
-  have r0 : r ≠ 0 := fun h => hr (h ▸ zero_mem _)
-  have t0 : t ≠ 0 := fun h => ht (h ▸ zero_mem _)
-  have split : ∀ {r t : A}, circulantGraph {s, r, t} = circulantGraph {r, t} ⊔ circulantGraph {s} :=
-      by
-    intro r t
-    ext x y
-    simp only [sup_adj, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-    tauto
+  have twice : ∀ {x : A}, x + x ∉ AddSubgroup.zmultiples s → cls s x + cls s x ≠ 0 :=
+    fun h h' => h (c0.1 h')
+  have hr0 : r ∉ AddSubgroup.zmultiples s := fun h => hr (add_mem h h)
+  have ht0 : t ∉ AddSubgroup.zmultiples s := fun h => ht (add_mem h h)
+  have r0 : r ≠ 0 := fun h => hr0 (h ▸ zero_mem _)
+  have t0 : t ≠ 0 := fun h => ht0 (h ▸ zero_mem _)
   have gen' : AddSubgroup.closure {cls s r, cls s t} = ⊤ := by
     have h3 := congrArg (AddSubgroup.map (QuotientAddGroup.mk' (AddSubgroup.zmultiples s))) gen
     rw [AddMonoidHom.map_closure, AddSubgroup.map_top_of_surjective _
@@ -532,7 +520,7 @@ theorem isHamiltonDecomposableInto_of_odd_index [Finite A] {s r t : A}
       rw [add_right_comm (i • u), sub_add_eq_add_sub]
     have G₁ := adj r0 T
     have G₂ := adj t0 T'
-    refine isHamiltonDecomposableInto_of_tours T T' hd h7 hs hm ?_ ?_
+    refine ⟨_, c, _, c', T, T', ?_, ?_⟩
     · rw [G₁, G₂, disjoint_left]
       intro x x' h h'
       rw [step_adj r0] at h
@@ -555,13 +543,11 @@ theorem isHamiltonDecomposableInto_of_odd_index [Finite A] {s r t : A}
     obtain ⟨C, hC, hD, hS⟩ := LayerStages.exists_two_cycles st gen'
     obtain ⟨p, c, T, G₁⟩ := exists_tour order (by omega) hN st (hC false)
     obtain ⟨q, c', T', G₂⟩ := exists_tour order (by omega) hN st (hC true)
-    refine isHamiltonDecomposableInto_of_tours T T' hd h7 hs hm ?_ ?_
+    refine ⟨p, c, q, c', T, T', ?_, ?_⟩
     · rw [disjoint_left] at hD ⊢
       intro x x' h h'
       exact hD _ _ ((G₁ x x').1 h).2 ((G₂ x x').1 h').2
-    · rw [split]
-      congr 1
-      ext x x'
+    · ext x x'
       rw [sup_adj, G₁, G₂, ← and_or_left, ← sup_adj, hS]
       refine ⟨fun h => h.1, fun h => ⟨h, ?_⟩⟩
       rw [circulantGraph_adj] at h ⊢
@@ -572,10 +558,43 @@ theorem isHamiltonDecomposableInto_of_odd_index [Finite A] {s r t : A}
         · exact Or.inr (congrArg (cls s) h)
       have h4 := h.2.imp h3 h3
       refine ⟨fun h5 => ?_, h4⟩
-      have z1 : cls s r ≠ 0 := fun h => hr (c0.1 h)
-      have z2 : cls s t ≠ 0 := fun h => ht (c0.1 h)
+      have z1 : cls s r ≠ 0 := fun h => hr0 (c0.1 h)
+      have z2 : cls s t ≠ 0 := fun h => ht0 (c0.1 h)
       rw [h5, sub_self] at h4
       rcases h4 with (h | h) | (h | h)
       exacts [z1 h.symm, z2 h.symm, z1 h.symm, z2 h.symm]
+
+theorem circulantGraph_split {s r t : A} :
+    circulantGraph {s, r, t} = circulantGraph {r, t} ⊔ circulantGraph {s} := by
+  ext x y
+  simp only [sup_adj, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
+  tauto
+
+/-- With an odd index, twice an element is a multiple of `s` only when the element is. -/
+theorem add_self_mem [Finite A] {s x : A} (hd : (AddSubgroup.zmultiples s).index % 2 = 1)
+    (h : x + x ∈ AddSubgroup.zmultiples s) : x ∈ AddSubgroup.zmultiples s := by
+  have c0 : ∀ {x : A}, cls s x = 0 ↔ x ∈ AddSubgroup.zmultiples s := fun {x} =>
+    QuotientAddGroup.eq_zero_iff x
+  have h3 : addOrderOf (cls s x) ∣ 2 :=
+    addOrderOf_dvd_of_nsmul_eq_zero (by rw [two_nsmul]; exact c0.2 h)
+  have h4 : addOrderOf (cls s x) ∣ (AddSubgroup.zmultiples s).index := addOrderOf_dvd_natCard _
+  have h5 : addOrderOf (cls s x) ∣ 1 := by
+    have := Nat.dvd_gcd h3 h4
+    rwa [Nat.coprime_two_left.2 (Nat.odd_iff.2 hd)] at this
+  exact c0.1 (AddMonoid.addOrderOf_eq_one_iff.1 (Nat.dvd_one.1 h5))
+
+/-- **Odd order, odd index.** -/
+theorem isHamiltonDecomposableInto_of_odd_index [Finite A] {s r t : A}
+    (gen : AddSubgroup.closure {s, r, t} = ⊤) (hs : addOrderOf s % 2 = 1)
+    (hd : (AddSubgroup.zmultiples s).index % 2 = 1) (h7 : 7 ≤ (AddSubgroup.zmultiples s).index)
+    (s0 : s ≠ 0) (hr : r ∉ AddSubgroup.zmultiples s) (ht : t ∉ AddSubgroup.zmultiples s)
+    (h1 : r ≠ t) (h2 : r + t ≠ 0) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
+  have hm : 3 ≤ addOrderOf s := by
+    have : addOrderOf s ≠ 1 := fun h => s0 (AddMonoid.addOrderOf_eq_one_iff.1 h)
+    omega
+  obtain ⟨p, c, q, c', T, T', D, hG⟩ := exists_tours gen (by omega)
+    (fun h => hr (add_self_mem hd h)) (fun h => ht (add_self_mem hd h)) h1 h2
+  exact isHamiltonDecomposableInto_of_tours T T' hd h7 hs hm D (by rw [hG, circulantGraph_split])
 
 end LiftedTours
