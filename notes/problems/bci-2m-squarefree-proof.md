@@ -600,3 +600,23 @@ configuration is: `H_k` misses `Z_{p_{k−1}}`, so the chord is a generalised wr
 
 **For `k ≥ 5` (R2):** deeper nests, where a stabiliser is no longer a group of translations.
 
+## Tests of the gaps on 2310 and 2730
+
+`scripts/bci_2m_gaps.js` builds chords that carry a known regular `c'`: either `π t π^{-1}` with
+`π` uniform, or `t κ`. It found no BCI failure in 3,422 chords and 10,584 regular elements on
+2310, or in 408 chords and 1,530 elements on 2730.
+
+- **NGA as stated is false**, as `bci-2m-nga.md` predicts.
+  - In the NGA family, the shift of `c'^{30}` depends on `y_3` for most elements, including
+    elements conjugate to `T`.
+  - Every such element passes Babai's criterion, so NGA can hold at best after conjugation.
+- **Level 2.**
+  - Lemmas 6.2*, 4.2* held everywhere, and `c'` maps `N*_2`-pairs to `N*_2`-pairs.
+  - `(C_2)` in its strict form fails whenever slices see `y_4`; the lemmas it was meant to give
+    still held.
+- **Gap 1.** Route (i) failed in every several-component case (222 on 2310). But `Ψ = Δ` on `M`,
+  with its parts at some levels `≥ 2` dropped, killed the class in every instance. This points to
+  the construction to prove.
+- **Gap 2.** With the rule for representatives, `θ` had multiplier 1 at the levels the `B`-rows
+  see, and its shifts were constant modulo `Per(X)` on every `B`-pair: 78,750 pairs on 2310.
+
