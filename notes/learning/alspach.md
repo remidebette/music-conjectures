@@ -131,6 +131,31 @@ with six neighbours. They are not refereed, and we know of no confirmation.
 **Question.** Why does the method of step 4 not work here? *Answer: it needs a step that goes through all the
 notes. Here 2 closes after 9 notes, 3 after 6 and 6 after 3.*
 
+## Step 7. On 12 and 24 notes, every choice of three steps works
+
+**Idea.** On a piano or a guitar, choose any three steps. Two things are asked. The six moves (each step up
+and down) must lead to six different notes: so the tritone is out, since up or down it is the same note.
+And the steps together must reach every note: on 24 notes, 2, 4 and 6 would not do, they stay on every
+second note. Then the moves can always be shared out among three tours, on 12 notes, on 24 (the quarter
+tones), and on every number of notes from 7 to 36. This is proved, not only computed.
+
+Most choices need no search: one of the steps goes round all the notes, as the fifth does, and step 4
+applies. For the others the proof holds three written-out tours, and the computer checks them move by move.
+
+**Play.** On 12 notes, take steps 2, 3 and 4: whole tones and both thirds, no fifth and no semitone. None of
+them goes round alone (2 closes after 6 notes, 3 after 4, 4 after 3), and three tours exist all the same:
+
+- C D E C♯ E♭ F G A B A♭ F♯ B♭
+- C E♭ F♯ D F A C♯ B G B♭ A♭ E
+- C A♭ F C♯ B♭ D B E♭ G E F♯ A
+
+**Read.** Lean, in `MusicConjectures/Paths/`: `Layouts1.lean` (`layouts_12`), `Layouts2.lean` (`layouts_24`),
+`AllLayouts.lean` (`layouts_le_thirtySix`, for 7 to 36 notes). `SmallLayouts.lean` says what is asked of
+the three steps (`SixSteps`).
+
+**Question.** On 12 notes, which steps go round all the notes by themselves? *Answer: the semitone and
+the fifth; a fourth is a fifth the other way. So the only choice that needs tours of its own is 2, 3, 4.*
+
 ## After that
 
 The problem note has every statement with its Lean name, the table of cases not covered, and
