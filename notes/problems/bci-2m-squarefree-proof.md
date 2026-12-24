@@ -710,3 +710,38 @@ refereed end to end. The proof order:
 - Gap 2 at `i ≤ k − 3`;
 - the multiplier lemmas, which are all that (K) and Gap 1 need.
 
+## Adversarial referee of the `k = 4` proof
+
+A cold referee read the `k = 4` proof as one text, in the order above, on paper. Its verdict:
+**proved modulo two repairable gaps, given the citations.** The newest arguments hold as
+written:
+- Lemma T: twin classes are the cosets of `Per(A_D)`;
+- (K), by the Sylow subgroup;
+- Gap 1's `Ψ`;
+- the global configuration;
+- level 3 and the top level.
+
+**Gaps:**
+1. **The steps of R1, step 3, are in a circular order.** The referee worked a repair through:
+   1. At fixed `(s, e)` the shift does not depend on `y`.
+   2. A loop in `s` gives `g = h(s)`.
+   3. The pair maps `ψ` have a constant `y_4`-part, so `ψ^{p_4}` gives `t = 0`.
+   4. `Hom = 0` then makes everything constant.
+2. **The case split over `B`-shapes in Gap 2 is incomplete.**
+   - It must run over every row constant in `y_2` with a non-trivial slice inside a cluster, as
+     section 7 of `2qrp` does. A sheared row then gives `y_2`-independence.
+   - The mixed case is trivially covered.
+   - The branch "all `Z_{p_3} × S`" needs its justification written out.
+
+**Minor errors:**
+3. In 8.3, "`δ` lies in the `Z_{p_i}`-factor" is false at `i = 1`. Run the step one coordinate at
+   a time.
+4. In R1, the reason "`L` is everything or `Z_{p_2} × 0`" should be that subgroups are products
+   of coordinate subgroups.
+
+**Wording:**
+5. Define a cluster at level 2.
+6. Remove the stale "does not close" statements and the superseded sections of
+   `bci-2m-gap1-k4.md`.
+7. Give Lemma T's one-line proof.
+
