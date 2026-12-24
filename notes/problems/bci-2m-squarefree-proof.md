@@ -1,9 +1,9 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except one
-configuration of Gap 2, (O4) (`bci-2m-o123.md`): level 4 seen in a cluster only through slices
-nested at one common `y_3`-value. Refereed end to end; the later repairs, including Lemma H, are
-not yet refereed; tested on 2310, 2730 and 6090 with no failure. `k ≥ 5`: open.**
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results. The last configuration
+of Gap 2, (O4), is closed in `bci-2m-o4.md`. Refereed end to end; the later repairs, including
+Lemma H and (O4), are proved on paper, not refereed; tested on 2310, 2730, 6006 and 6090 with no
+failure. `k ≥ 5`: open.**
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
@@ -893,8 +893,13 @@ The working is in `bci-2m-o123.md`, on paper and not refereed.
   - It re-proves Cases I–III, (C1), (C2), (R**) and (C*) in one stroke.
 - **(O2)** closes under (H4). The parts at a level no inside row sees are taken from the note
   side.
-- **Left:**
-  - **(O4):** level 4 is seen only through slices nested at one common `y_3`-value, so `c'` may
-    have `y_4`-multipliers that vary with `y_3`, and `N` is not normal;
-  - **a check:** that the glued `Ψ` lies in `L^{(k)}`.
+- **(O4), closed in `bci-2m-o4.md`** (on paper, not refereed). Level 4 is seen only through
+  slices nested at one common `y_3`-difference, so `N` need not be normal and Lemma H does not
+  apply. No group is needed there: `Ψ = Φ_0 ∘ M_u^{-1}`, where `M_u` fixes `y_2`, takes the
+  whole `y_3`-part of `θ` from one base of the cluster and the whole `y_4`-part from one base of
+  each class of components joined by rows that see `y_4`. The `y_4`-shear this mixing creates is
+  harmless, because `y_4` is seen only between paired layers, which `M_u` moves by one shift.
+- **The check holds:** both glued `Ψ` (Lemma H's and the one for (O4)) are uniform on every
+  fibre and keep every edge, so they lie in `L^{(k)}` (`bci-2m-o4.md`, section 3).
+- **Left:** a referee of Lemma H, of (O4) and of the repairs written since the last referee.
 
