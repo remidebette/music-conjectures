@@ -17,7 +17,7 @@ Cayley graph with a nonempty list of Hamiltonian paths using every edge equally 
 **Theorem** (`fair_order_pq_of_turning`). The same for any `q`, if `ℤ/p` has a turning order
 (`TurningOrder.HasTurningOrder`) for every `t ≠ 1` with `t ^ q = 1`. That hypothesis is proved for
 `q = 3` (`TurningOrder.hasTurningOrder_three`) and open in general for `q ≥ 5`;
-`FairOrderPQSmall.lean` proves it for `p q < 1000`, from tables.
+`FairOrderPQSmall.lean` proves it for `p q < 2000`, from tables.
 
 Proof. For `c` outside `N` and `n ≠ 1` in `N`, the elements are `n ^ x * c ^ i`, `x` modulo `p`, `i`
 modulo `q`, and `c ^ i * n = n ^ (r ^ i) * c ^ i` for some `r`. From `n ^ x * c ^ i` a step `n` or

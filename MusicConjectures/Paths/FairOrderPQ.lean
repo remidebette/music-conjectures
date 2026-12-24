@@ -18,7 +18,7 @@ edge equally often. The elements of order `q` are those outside the normal subgr
 `p`. Two of them in different subgroups of order `q` generate `G`, so the hypothesis contains that
 `S` generates `G`. The remaining generating sets (all the generators outside `N` in one subgroup
 of order `q`, and one at least in `N`) are treated in `FairOrderThreePrime.lean`: settled for
-`q = 3`, open in general for `q ≥ 5` (`FairOrderPQSmall.lean`: settled for `p q < 1000`).
+`q = 3`, open in general for `q ≥ 5` (`FairOrderPQSmall.lean`: settled for `p q < 2000`).
 
 No model of `G` is chosen: the proof works with a map `φ` onto `ℤ/q` of kernel `N` (`IsPQ`), which
 every such group has (`exists_isPQ`).

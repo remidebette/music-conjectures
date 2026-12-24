@@ -13,23 +13,24 @@ path it adds a residue not yet used when one fits; otherwise it rotates the path
 to a residue inside the path and drop the step after it, which reverses the tail: L. Pósa,
 Hamiltonian circuits in random graphs, Discrete Math. 14 (1976) 359-364), allowed when the
 exponents on both sides of the new step still differ by one; when nothing fits it drops a few
-residues. The search is random with a fixed seed, so a run repeats.
+residues. The search is random with a fixed seed, so a run repeats. Each residue gets 200 long
+runs, then short runs by the thousand: many short runs do better than a few long ones. A turning
+order for t is one for 1/t with the exponents negated, so the short runs try both.
 `check` then tests the result from the definition alone, without the search's data.
 
 Limits. A finite list of orders, not a proof for every p; the search is slow or fails for p in
-the thousands, and some residues need a thousand runs. Whether a turning order exists for every
-p, q and t is open.
+the thousands, and some residues need ten thousand runs (100 modulo 239). Whether a turning
+order exists for every p, q and t is open.
 
 `--lean` prints the tables as a Lean module; the kernel tests them again in
 `MusicConjectures/Paths/FairOrderPQSmall.lean`, without this script.
 
 Usage:
     uv run scripts/fair_pq_turning.py              # every order p q < 1000 with q >= 5 (45 s)
-    uv run scripts/fair_pq_turning.py 2000         # ... below 2000 (an hour or more; 1673 and
-                                                   # 1967 may end without one for every t)
+    uv run scripts/fair_pq_turning.py 2000         # ... below 2000 (35 orders, about an hour)
     uv run scripts/fair_pq_turning.py 60 --show    # print the orders found
     uv run scripts/fair_pq_turning.py 1000 --json out/turning.json   # save them
-    uv run scripts/fair_pq_turning.py 1000 --lean MusicConjectures/Paths/Data/TurningOrderData.lean
+    uv run scripts/fair_pq_turning.py 2000 --lean MusicConjectures/Paths/Data/TurningOrderData.lean
 """
 
 from __future__ import annotations
@@ -125,13 +126,29 @@ def search(p: int, q: int, t: int, seed: int, steps: int) -> tuple[list[int], li
     return (xs, es) if len(xs) == p else None
 
 
-def turning_order(p: int, q: int, t: int, tries: int = 3000) -> tuple[list[int], list[int]] | None:
-    for seed in range(1, tries + 1):
-        found = search(p, q, t, seed, 300 * p)
-        if found:
-            assert check(p, q, t, *found), (p, q, t)
-            return found
-    return None
+Order = tuple[list[int], list[int]]
+
+
+def mirror(q: int, order: Order) -> Order:
+    """A turning order for t read as one for 1/t: the same residues, the exponents negated."""
+    return order[0], [-e % q for e in order[1]]
+
+
+def turning_order(p: int, q: int, t: int, inverse: Order | None = None) -> Order | None:
+    """Long runs first; then the order known for 1/t, or short runs for t and 1/t in turn."""
+    found = next(filter(None, (search(p, q, t, seed, 300 * p) for seed in range(1, 201))), None)
+    if found is None and inverse is not None:
+        found = mirror(q, inverse)
+    if found is None:
+        for seed in range(1, 40001):
+            found = search(p, q, t, seed, 30 * p)
+            if found is None and (other := search(p, q, pow(t, -1, p), seed, 30 * p)):
+                found = mirror(q, other)
+            if found:
+                break
+    if found:
+        assert check(p, q, t, *found), (p, q, t)
+    return found
 
 
 def lean_module(bound: int, saved: dict[tuple[int, int, int], tuple[list[int], list[int]]]) -> str:
@@ -174,7 +191,7 @@ def main() -> None:
     for n, p, q in cases:
         missing = []
         for t in roots(p, q):
-            found = turning_order(p, q, t)
+            found = turning_order(p, q, t, saved.get((p, q, pow(t, -1, p))))
             if found is None:
                 missing.append(t)
                 continue

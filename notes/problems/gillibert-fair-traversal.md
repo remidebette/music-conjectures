@@ -336,8 +336,8 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    one lemma on the cycles of a rotation (`exists_cycles_walk`). The path through the line first is
    `IsPQ.exists_path_line`, for every q; the mixture is again by `fair_of_dual`.
 
-7. **Done**: `MusicConjectures/Paths/FairOrderPQSmall.lean`, theorem `fair_order_pq_of_lt_thousand`:
-   the same for every order pq < 1000, q < p odd primes. For q ≥ 5 the turning orders come from
+7. **Done**: `MusicConjectures/Paths/FairOrderPQSmall.lean`, theorem `fair_order_pq_of_lt_two_thousand`:
+   the same for every order pq < 2000, q < p odd primes. For q ≥ 5 the turning orders come from
    tables found by search (section "One line outside N") and tested by the kernel;
    `TurningOrderTable.lean` proves that the test is enough.
 
@@ -391,7 +391,7 @@ Cayley graph of S has a fair traversal. (Generators in N are allowed.)
 non-abelian group of order 3p has a fair traversal: the remaining case is settled by the
 turning order below.
 
-**Open case (q ≥ 5, pq > 1000).** All generators outside N on one line, which forces a generator
+**Open case (q ≥ 5, pq > 2000).** All generators outside N on one line, which forces a generator
 in N: the smallest is S = {n, c} with n of order p and c of order q, of degree 4.
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
@@ -482,21 +482,22 @@ difference of the other two, which three consecutive powers of r give only when 
 Two exponents only (steps ±1 and ±r alternately) are not enough: that fails for p = 31, r = 4.
 
 *Turning orders found by search: every order pq below 2000.* For q ≥ 5 a turning order is found,
-and then tested from the definition alone, for every residue t of order q modulo p, for 33 of
-the 35 orders pq < 2000 with q ≥ 5 and q dividing p − 1: all from 55 = 11 · 5 to 1655 = 331 · 5,
-and 1703, 1711 and 1751 ([`scripts/fair_pq_turning.py`](../../scripts/fair_pq_turning.py)). For
-1673 = 239 · 7 and 1967 = 281 · 7 the search was stopped before it had one for every t. With
-`fair_order_pq_of_turning` this settles those groups one by one. Checked in Lean: the 19 orders
-below 1000, from 55 to 979 = 89 · 11 (`Paths/FairOrderPQSmall.lean`: the kernel tests the tables of
-`Paths/Data/TurningOrderData.lean`, about 1.5 s). So every generating set of every non-abelian group
-of order pq < 1000, q < p odd primes, is fair (`fair_order_pq_of_lt_thousand`; order 55 alone:
-`fair_order_fifty_five`). The 14 orders found between 1000 and 2000 are tested by the script only.
+and then tested from the definition alone, for every residue t of order q modulo p, for each of
+the 35 orders pq < 2000 with q ≥ 5 and q dividing p − 1, from 55 = 11 · 5 to 1967 = 281 · 7
+([`scripts/fair_pq_turning.py`](../../scripts/fair_pq_turning.py)). With
+`fair_order_pq_of_turning` this settles those groups one by one, and Lean checks all 35
+(`Paths/FairOrderPQSmall.lean`: the kernel tests the tables of
+`Paths/Data/TurningOrderData.lean`). So every generating set of every non-abelian group of
+order pq < 2000, q < p odd primes, is fair (`fair_order_pq_of_lt_two_thousand`; order 55 alone:
+`fair_order_fifty_five`).
 The search grows a path of residues from both ends and, when no new residue fits,
 rotates it: the end is joined to a residue inside the path and the step after that residue is
 dropped, which reverses the tail (the rotation of L. Pósa, *Hamiltonian circuits in random
 graphs*, Discrete Math. 14 (1976) 359–364, here allowed only when the exponents on both sides of
 the new step still differ by one). Short runs repeated from other seeds do better than
-one long run; some residues need a thousand runs (t = 114 modulo 197), most a handful. This is
+one long run; most residues need a handful of runs, a few need thousands (t = 100 modulo 239
+more than eleven thousand; a turning order for t is one for 1/t with the exponents negated, so
+the two are searched together). This is
 a list of cases: no rule that gives a turning order for every p is known, and the search is of
 no use for p in the thousands.
 

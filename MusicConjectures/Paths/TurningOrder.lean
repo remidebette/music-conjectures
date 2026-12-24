@@ -19,7 +19,7 @@ each residue once, by such steps, and never steps twice in a row along the same 
 
 `HasTurningOrder` states the notion for steps `± tⁱ`, `i` modulo any `q`, with `i` moving by one
 each time; for `q = 3` that is the above (`hasTurningOrder_three`). For `q ≥ 5` it is open in
-general; `FairOrderPQSmall.lean` has it for `p q < 1000`, from tables.
+general; `FairOrderPQSmall.lean` has it for `p q < 2000`, from tables.
 
 Proof (`notes/problems/gillibert-fair-traversal.md`, "One line outside N"). Write the residues as
 `κ t`, and pair each *bottom* `2j - 1` with the *top* `2j` above it. With `m = 1/t`, adding `1` or
