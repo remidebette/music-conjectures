@@ -1,10 +1,9 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except one residual
-of Gap 2, (R**) (`bci-2m-rstar.md`): in a mixed cluster, the shift defects of `θ` across the
-joining rows must lie in the period of every slice inside the components. That is proved when the
-multiplier order divides `p_2(p_2 − 1)`, but not in general. Refereed end to end; the repairs are
-written in but not yet refereed; tested on 2310, 2730 and 6090 with no failure. `k ≥ 5`:
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except three
+configurations of Gap 2 in mixed clusters (`bci-2m-rss.md`, (O1)–(O3): a shear, a level the
+joining rows see but no inside row does, a spiral at level 3). Refereed end to end; the later
+repairs are not yet refereed; tested on 2310, 2730 and 6090 with no failure. `k ≥ 5`:
 open.**
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
@@ -859,4 +858,25 @@ The working is in `bci-2m-rstar.md`, on paper and not refereed.
   is the Case II argument with `N_2 ≡ 0 mod ord(λ_j)`. It holds when `ord(λ_j)` divides
   `p_2(p_2 − 1)`, which includes `λ = −1`, though that is not yet written out as a proof. It is
   not proved for a general order.
+
+## (R**) closed without a shear
+
+The working is in `bci-2m-rss.md`, on paper and not refereed.
+- **The route via powers of `θ` gives nothing.** When `λ^N = 1` and `λ ≠ 1`, `θ^N` is the identity
+  on `y_j`.
+- **The base drops out.** `Φ_a θ_{a,u} = t^{u'} c'^{−u'}`, so `λ_j` stays inside `Φ_0` and needs no
+  correction.
+- **An explicit coboundary** comes from a base in the `j`-class, by Lemma Theta. A power of
+  `θ_{a_C,u}` that fixes `y_2` and acts by translations puts the differences in the period of
+  every inside slice.
+- **Result.** (R**) holds for every order of `λ_j`, under three conditions:
+  - no shear: `θ`'s `y_4`-part does not depend on `y_3`;
+  - `p_j ∤ ord(λ_l)`;
+  - every level the joining rows see is also seen inside.
+
+  The (R*) shape on 2310 is covered.
+- **Left:**
+  - (O1), a shear with joining rows of shapes S and T;
+  - (O2), a level the joining rows see but no inside row does;
+  - (O3), a spiral at level 3 (`p_3 | ord(λ_4)`, first at 6090).
 
