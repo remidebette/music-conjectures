@@ -187,5 +187,8 @@ only.
 - **Residual risk.**
   - The divisor 110 rests on the `2qp` result with `q = 5 | p − 1 = 10`. The `q | p − 1` part of
     that proof deserves a separate look before the 330 result is stated firmly.
+    *Done afterwards.* A check on paper found no step of the `2qp` proof that needs
+    `q ∤ p − 1`. Tests with spiral families on 42, 110 and 310 (`scripts/bci_2qp_spiral.js`)
+    found no failure, so 110 is a sound divisor.
   - Lemma 4.1 at `m = 165` was not re-checked.
 

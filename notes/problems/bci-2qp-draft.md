@@ -45,16 +45,29 @@ Details are in the section "The two-sided statement" below.
        adversarial referee found that it holds with minor repairs. Tests on 110, 130 and 182
        gave no failure. So **BCI holds for chords on every `n = 2qp`**, given the cited
        theorems.
-     - Three odd primes: for 210 a clean proof text is in `bci-210-proof.md`. A cold
-       end-to-end referee found it proved modulo six repairable gaps, given the citations. The
-       repairs are written in and refereed. The six small fixes it asked for are written in.
-       Status: proved on paper, refereed. Tested by computer, with no failure:
-       a census of 8,728 chords and 2.8 million regular elements, and the proof's own maps
-       built and checked on 84 chords. Before that, a proof existed only in pieces on paper. Each piece (equal
-       translations handed up, the bottom class step, the middle class step) was read by an
-       adversarial referee and holds with repairs. The new steps are not yet tested by
-       computer. In general, the spiral case `r | p − 1` (first at 330) and the case
-       `q | r − 1` (first at 462) remain open.
+     - The `2qp` result also stands when `q | p − 1`. A check on paper found no step that
+       needs `q ∤ p − 1`. In case (c), the multiplier 1 comes from `λ_A λ_B = 1`, even with
+       two `p`-components. A test of spiral families (`scripts/bci_2qp_spiral.js`: 42, 110,
+       310; about 2 million regular elements) found no failure.
+     - Three odd primes:
+       - **210:** a clean proof text in `bci-210-proof.md`.
+         - It was refereed piece by piece, then end to end, then its repairs.
+         - Status: proved on paper, refereed.
+         - Tested by computer with no failure: a census of 8,728 chords and 2.8 million
+           regular elements, and the proof's own maps built and checked on 84 chords.
+       - **330**, the spiral case `r | p − 1`: `bci-330-spiral.md`.
+         - Lemma 4.4 is false there; it is repaired, and one step is replaced by `Δ^5`.
+         - A referee found that BCI holds given the cited results and the `2qp` result for 110.
+         - A census of 4.4 million regular elements found no BCI failure.
+       - **462**, the case `q | r − 1`: `bci-462-middle.md`.
+         - Only the middle step with three components breaks; it is repaired by a general
+           untwisting.
+         - A referee found that BCI holds given the cited results, with three small fixes
+           still to write in.
+         - A census of 384,000 regular elements found no failure.
+       - 330 and 462 are proved by adapting the 210 proof, but neither has a clean proof text
+         of its own.
+       - The general `n = 2qrp`, and more primes, remain open.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
