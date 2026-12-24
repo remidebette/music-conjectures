@@ -338,7 +338,8 @@ theorem one_or_one [Finite A] (hj : Joining σ) (h1 : One π σ) (hab : a ≠ b)
       not_or] at hu he
     have h := hP.2 e
     rwa [exch_of_ne (by grind) (by grind), exch_of_ne (by grind) (by grind)] at h
-  have mid : ∀ {P : A × Bool → Bool}, (∀ e, P (tie π e) = P e) → ∀ x, P (π x, false) = P (x, true) :=
+  have mid : ∀ {P : A × Bool → Bool}, (∀ e, P (tie π e) = P e) → ∀ x, P (π x, false) = P (x, true)
+      :=
     fun hP x => hP (x, true)
   by_contra hcon
   simp only [not_or, One, not_forall] at hcon
@@ -384,7 +385,8 @@ theorem one_or_one [Finite A] (hj : Joining σ) (h1 : One π σ) (hab : a ≠ b)
       simp only [o1 e he, o2 e he])
   rw [Finset.sum_product] at par
   simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
-    Fintype.univ_bool, reduceCtorEq, not_or, hab, hac, hbc, hab', hac', hbc', s1.symm, s2.symm, s3.symm, s4.symm,
+    Fintype.univ_bool, reduceCtorEq, not_or, hab, hac, hbc, hab', hac', hbc', s1.symm, s2.symm,
+    s3.symm, s4.symm,
     s5.symm, s6.symm, s7.symm, s8.symm, s9.symm, not_false_eq_true, and_self, m1, m2] at par
   have full : ∀ {R : A × Bool → Bool}, (∀ e, R (tie π e) = R e) →
       (∀ e : A × Bool, e.1 ∉ [a, b, c, π a, π b, π c] → R (σ e) = R e) →

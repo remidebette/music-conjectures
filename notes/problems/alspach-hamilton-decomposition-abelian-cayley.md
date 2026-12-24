@@ -129,6 +129,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   `isHamiltonDecomposableInto_of_order_six`; on a note clock, steps `a`, `x`, `2x` on `6x` notes with `a`
   and `x` without a common factor). The multiples of `b` make layers of 6 notes; the exchanges
   between layers repeat every second layer. No step needs to go all round.
+- **Layers of any size** (`AnyLayers.lean`, `isHamiltonDecomposableInto_of_layers`, for any finite
+  commutative group). Two of the steps, `b` and `c`, reach a subgroup `H` of 17 elements or more with
+  `x ≥ 3` classes, the layers. The steps `a` alone make `g` tours, one for each
+  class of `x a` in `H`. If `g` is odd and `g ≤ x`, or if `g < x` and no homomorphism from `H` to `ZMod 2` sends `b`, `c` to
+  1 and `x a` to 0, there are three tours. On a note clock of `x N` notes with steps `a`, `x p`, `x q`:
+  `g = gcd(a, N)`, and it is enough that `p` or `q` is even (`isHamiltonDecomposableInto_clock`).
+  - The proof is ours, on top of Dean's layers: exchanges first merge the tours of `a`; then the gaps
+    are filled two at a time, because for three notes in a row on a tour one of the two orders of
+    exchange always keeps one tour (`Strands.one_or_one`). Any two tours of a layer serve.
+  - Up to 200 notes it settles 1 874 of the 3 269 choices that the refereed theorems compared leave
+    (`scripts/alspach_layers.py --count 200`, the count is the script's).
 
 ## In music (our reading)
 
@@ -205,18 +216,17 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - A limit of any fixed pattern: when a step `s` has `gcd(s, n) > 1`, its colour starts as `gcd(s, n)`
     closed tours, and each must lose an edge. So a fixed list of changes can only serve step sets
     whose gcds with `n` stay bounded; a theorem for all steps needs a block of changes that repeats.
-- **Layers of any size.** All 3 269 choices up to 200 notes that the refereed theorems compared leave
+- **Layers: what is left.** All 3 269 choices up to 200 notes that the refereed theorems compared leave
   have two steps that span a proper subgroup, so they are made of `x ≥ 2` layers with four neighbours
-  each, and the third step `a` leads from layer to layer. Dean's construction then asks that `x - 1`
-  exchanges with each of the two tours of a layer leave the steps `a` in one tour.
-  `scripts/alspach_layers.py` suggests when they can (a computation, not a proof):
-  - `x ≥ 3`, and the steps `a` alone make at most `2x - 1` tours: found in every case tried;
-  - except when a layer has an even number of notes, both its steps are odd in the layer, and `x` steps
-    `a` come back moved by an even number: each exchange then changes the number of tours by exactly
-    one, so it stays even and never reaches 1. This way of joining cannot work there.
-
-  The rule settles 2 241 of the 3 269; the other 1 028 are stopped by parity and need another kind of
-  exchange. A proof for any two tours of a layer would be a theorem for a whole class.
+  each. `AnyLayers.lean`, with `SixLayers.lean` and `AllLayouts.lean`, settles 1 911. The families of
+  `WindowTours.lean` settle some of the other 1 358, which are of three kinds:
+  - 1 025 stopped by parity: a layer has an even number of notes, both its steps are odd in the layer,
+    and `x` steps `a` come back moved by an even number. Another kind of exchange is needed.
+  - 177 with 3 layers where the steps `a` alone make 4 tours: all four exchanges are needed for the
+    merging, two of them in each gap. `scripts/alspach_layers.py` finds them, a proof needs a choice
+    that keeps the two in a gap apart.
+  - 156 with layers of 8 to 16 notes, too small for the count in `exists_three`. The same script finds
+    exchanges for them too.
 - ~~**Dean 2006 in full**~~: **done** (`DeanSix.lean`, see "Proved in Lean here").
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 

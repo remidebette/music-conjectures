@@ -179,7 +179,7 @@ generators print).
 | `scripts/alspach_tours.py` | the tours of the Lean construction for four and six neighbours, note by note (`notes/learning/alspach-tours.json`) |
 | `scripts/alspach_window.py` | one finite pattern of colour exchanges that gives three tours on a whole family of note clocks, such as steps 2, 3, 6 on `6m` notes; `--lean` prints it for `Paths/WindowTours.lean`, which proves that it repeats |
 | `scripts/alspach_layouts.py` | writes `Paths/Layouts*.lean`: three tours for each choice of steps on up to 36 notes that has no step going all round, up to multiplication by a unit |
-| `scripts/alspach_layers.py` | how far joining layers, as in `Paths/SixLayers.lean`, settles three steps when two of them stay in a part of the notes (computation, not proof) |
+| `scripts/alspach_layers.py` | how far joining layers settles three steps when two of them stay in a part of the notes (computation, not proof); `--count` counts the choices that `Paths/AnyLayers.lean` proves |
 | `scripts/alspach_families.py` | writes `Paths/WindowFamilies*.lean` and `Paths/UncoveredCases.lean` from `scripts/alspach_patterns.json`, checks that they contain the uncovered cases up to 60 notes, and counts what stays uncovered (`--count`) |
 | `scripts/alspach_stretch.py` | which of those patterns also stretch in their largest step (computation, not proof) |
 | `scripts/alspach_six.py` | three closed tours that share out the edges of a note graph with six neighbours, for every choice of steps on note clocks and products of two, and which published theorem covers each (Alspach's conjecture; computation, not proof) |

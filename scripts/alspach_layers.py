@@ -13,6 +13,11 @@ that last case each exchange changes the number of cycles by exactly one, so it 
 
     python scripts/alspach_layers.py            all layers of 5 to 14 notes, 2 to 6 of them
     python scripts/alspach_layers.py --cases 100   the uncovered choices up to 100 notes
+    python scripts/alspach_layers.py --count 200   how many of them the theorems in Lean settle
+
+AnyLayers.lean proves part of the rule, for any two tours of a layer: x >= 3, layers of 17 notes or
+more, and the steps a form an odd number of cycles, x at most, or fewer than x without the parity
+obstruction. --count applies its hypotheses; it draws nothing at random.
 """
 
 import random
@@ -137,8 +142,49 @@ def parity(n, p, q, s):
     return n % 2 == 0 and p % 2 == q % 2 == 1 and s % 2 == 0
 
 
+def layers_of(m, t):
+    """The ways to cut the choice t on m notes into layers: notes in a layer, its two steps, the
+    shift, the number of layers."""
+    for i in range(3):
+        b, c = (t[j] for j in range(3) if j != i)
+        x = gcd(gcd(b, c), m)
+        if x > 1:
+            yield m // x, b // x, c // x, t[i] % (m // x), x
+
+
+def proved(n, p, q, s, x, least=17):
+    """The hypotheses of isHamiltonDecomposableInto_clock in AnyLayers.lean."""
+    g = gcd(s, n)
+    return x >= 3 and n >= least and g > 1 and (
+        g % 2 == 1 and g <= x or g < x and not parity(n, p, q, s))
+
+
+def count(top):
+    names = ["all", "AnyLayers", "with SixLayers and AllLayouts too", "left", "of these: parity",
+             "layers under 17", "3 layers, 4 tours", "other"]
+    n = dict.fromkeys(names, 0)
+    for m in range(8, top + 1, 2):
+        for o in uncovered(m):
+            ways = list(layers_of(m, min(o)))
+            n["all"] += 1
+            a = any(proved(*y) for y in ways)
+            n["AnyLayers"] += a
+            if a or m <= 36 or any(y[0] == 6 for y in ways):
+                n["with SixLayers and AllLayouts too"] += 1
+                continue
+            n["left"] += 1
+            free = [y for y in ways if not parity(*y[:4])]
+            n["of these: parity" if not free else "layers under 17" if any(
+                proved(*y, least=0) for y in free) else "3 layers, 4 tours" if any(
+                y[4] == 3 and gcd(y[3], y[0]) == 4 for y in free) else "other"] += 1
+    print(f"up to {top} notes:", ", ".join(f"{k} {v}" for k, v in n.items()))
+
+
 def main():
     rng = random.Random(7)
+    if "--count" in sys.argv:
+        count(int(sys.argv[-1]))
+        return
     if "--cases" in sys.argv:
         total = done = blocked = 0
         left = []
