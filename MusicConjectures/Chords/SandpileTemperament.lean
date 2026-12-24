@@ -2,7 +2,9 @@ module
 
 public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel
 public import MusicConjectures.Chords.SandpileGeneral
+public import PaperLib.LinearAlgebra.Matrix.CompanionMatrix
 public import PaperLib.LinearAlgebra.Matrix.CriticalGroup
+import TauCeti.Algebra.Ring.Pi
 
 /-!
 # The note graph along a chain of one interval
@@ -54,9 +56,9 @@ variable {n : ℕ} [NeZero n]
 noncomputable def chainPoly (t s : ℕ) : ℤ[X] :=
   (1 + X ^ t + X ^ (t + s)) * (1 + X ^ s + X ^ (t + s)) - 9 * X ^ (t + s)
 
-/-- The matrix of the chain: it does not depend on the number of notes. -/
+/-- The matrix of the chain, a companion matrix: it does not depend on the number of notes. -/
 noncomputable def chainMatrix (t s : ℕ) : Matrix (Fin (2 * (t + s))) (Fin (2 * (t + s))) ℤ :=
-  companionMatrix (chainPoly t s) (2 * (t + s))
+  PaperLib.Matrix.companion (2 * (t + s)) (chainPoly t s)
 
 theorem noteSymbol_eq (t s : ℕ) : noteSymbol t (t + s) = X ^ t * chainPoly t s := by
   rw [noteSymbol, chainPoly]
@@ -81,6 +83,20 @@ theorem chainPoly_monic {t s : ℕ} (ht : 0 < t) (hs : 0 < s) :
   exact ⟨monic_of_natDegree_le_of_coeff_eq_one _ hdeg h1,
     natDegree_eq_of_le_of_coeff_ne_zero hdeg (by rw [h1]; exact one_ne_zero)⟩
 
+/-- The cokernel of `q` in the companion matrix of `g`, for PaperLib's companion matrix, whose size
+is given apart from `g`. -/
+private theorem nonempty_intCokernel_aeval_companion {g : ℤ[X]} (hg : g.Monic) (q : ℤ[X]) {d : ℕ}
+    (hd : g.natDegree = d) :
+    Nonempty (Matrix.intCokernel (aeval (PaperLib.Matrix.companion d g) q) ≃+
+      ℤ[X] ⧸ Ideal.span {g, q}) := by
+  subst hd
+  have h : PaperLib.Matrix.companion g.natDegree g = g.companion := by
+    ext i j
+    rw [PaperLib.Matrix.companion_apply, companion_apply]
+    split_ifs <;> first | rfl | omega
+  rw [h]
+  exact ⟨(cokernelAevalCompanionMatrixEquiv hg q).toAddEquiv⟩
+
 /-- The note graph of the offsets `0, t, t + s`, from the matrix of the chain. -/
 theorem nonempty_intCokernel_lapNote_offsets {t s : ℕ} (ht : 0 < t) (hs : 0 < s) :
     Nonempty (Matrix.intCokernel (lapNote ![0, (t : ZMod n), ((t + s : ℕ) : ZMod n)]) ≃+
@@ -94,13 +110,12 @@ theorem nonempty_intCokernel_lapNote_offsets {t s : ℕ} (ht : 0 < t) (hs : 0 < 
     refine span_pair_eq_of_mk (u := X ^ (-(t : ZMod n)).val) (v := X ^ t) ?_ ?_
     · rw [noteSymbol_eq, ← mul_assoc, map_mul, map_mul, hu, one_mul]
     · rw [noteSymbol_eq]
-  have hC : chainMatrix t s ^ n - 1 =
-      aeval (companionMatrix (chainPoly t s) (2 * (t + s))) (X ^ n - 1 : ℤ[X]) := by
-    simp [chainMatrix]
+  have hC : chainMatrix t s ^ n - 1 = aeval (chainMatrix t s) (X ^ n - 1 : ℤ[X]) := by simp
+  obtain ⟨e⟩ := nonempty_intCokernel_aeval_companion hg (X ^ n - 1) hd
   rw [hC]
   refine ⟨(intCokernelEquivOfIsCircSymbol (isCircSymbol_lapNote _)).trans
     ((Ideal.quotEquivOfEq ((span_lapNote_eq t (t + s)).trans hspan)).toAddEquiv.trans
-      (cokernelAevalCompanionMatrixEquiv hg hd (X ^ n - 1)).symm.toAddEquiv)⟩
+      e.symm)⟩
 
 /-! ### Renaming the notes along a chain -/
 
@@ -183,8 +198,8 @@ theorem chainMatrix_three_one : chainMatrix 3 1 = meantoneMatrix := by
     rw [chainPoly, show (C 6 : ℤ[X]) = 6 from rfl]
     ring
   refine Matrix.ext fun (i : Fin 8) (j : Fin 8) => ?_
-  change companionMatrix (chainPoly 3 1) 8 i j = _
-  rw [companionMatrix_apply, h]
+  change PaperLib.Matrix.companion 8 (chainPoly 3 1) i j = _
+  rw [PaperLib.Matrix.companion_apply, h]
   simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow, coeff_one]
   fin_cases i <;> fin_cases j <;> simp [meantoneMatrix]
 
@@ -244,30 +259,18 @@ theorem certificate12 :
 
 /-- A product of cyclic groups does not see its trivial factors: `e` lists the positions of the
 others. -/
-private theorem nonempty_pi_zmod {ι κ : Type*} [Fintype κ] [DecidableEq ι] (d : ι → ℤ)
-    (m : κ → ℕ) (e : κ → ι) (he : Function.Injective e) (hm : ∀ j, (d (e j)).natAbs = m j)
-    (h0 : ∀ j, d (e j) ≠ 0) (h1 : ∀ i, d i ≠ 0 → (∃ j, e j = i) ∨ (d i).natAbs = 1) :
+private theorem nonempty_pi_zmod {ι κ : Type*} (d : ι → ℤ) (m : κ → ℕ) (e : κ → ι)
+    (he : Function.Injective e) (hm : ∀ j, (d (e j)).natAbs = m j) (h0 : ∀ j, d (e j) ≠ 0)
+    (hm1 : ∀ j, m j ≠ 1) (h1 : ∀ i, d i ≠ 0 → (∃ j, e j = i) ∨ (d i).natAbs = 1) :
     Nonempty ((∀ i : {i : ι // d i ≠ 0}, ZMod (d i.val).natAbs) ≃+ ∀ j, ZMod (m j)) := by
-  classical
-  let F : (∀ i : {i : ι // d i ≠ 0}, ZMod (d i.val).natAbs) →+ ∀ j, ZMod (m j) :=
-    { toFun := fun f j => ZMod.ringEquivCongr (hm j) (f ⟨e j, h0 j⟩)
-      map_zero' := by ext j; simp
-      map_add' := fun f g => by ext j; simp }
-  have hF (f) (j) : F f j = ZMod.ringEquivCongr (hm j) (f ⟨e j, h0 j⟩) := rfl
-  refine ⟨AddEquiv.ofBijective F ⟨?_, fun y => ?_⟩⟩
-  · rw [injective_iff_map_eq_zero]
-    intro f hf
-    funext ⟨i, hi⟩
-    obtain ⟨j, rfl⟩ | h := h1 i hi
-    · have := congrFun hf j
-      rwa [hF, Pi.zero_apply, map_eq_zero_iff _ (RingEquiv.injective _)] at this
-    · have : Subsingleton (ZMod (d i).natAbs) := by rw [h]; infer_instance
-      exact Subsingleton.elim _ _
-  · refine ⟨∑ j, Pi.single ⟨e j, h0 j⟩ ((ZMod.ringEquivCongr (hm j)).symm (y j)), ?_⟩
-    funext j
-    rw [hF, Finset.sum_apply, Finset.sum_eq_single_of_mem j (Finset.mem_univ _) fun k _ hk =>
-      Pi.single_eq_of_ne (fun h => hk (he (congrArg Subtype.val h)).symm) _, Pi.single_eq_same,
-      RingEquiv.apply_symm_apply]
+  let A (i : {i : ι // d i ≠ 0}) : Type := ZMod (d i.val).natAbs
+  let ε : κ ≃ {i // Nontrivial (A i)} := Equiv.ofBijective
+    (fun j => ⟨⟨e j, h0 j⟩, ZMod.nontrivial_iff.2 (hm j ▸ hm1 j)⟩)
+    ⟨fun i j h => he (congrArg (·.1.1) h), fun ⟨⟨i, hi⟩, h⟩ => by
+      obtain ⟨j, rfl⟩ := (h1 i hi).resolve_right (ZMod.nontrivial_iff.1 h)
+      exact ⟨j, rfl⟩⟩
+  exact ⟨((RingEquiv.piNontrivial A).trans ((RingEquiv.piCongrLeft (fun i => A i.1) ε).symm.trans
+    (RingEquiv.piCongrRight fun j => ZMod.ringEquivCongr (hm j)))).toAddEquiv⟩
 
 /-- **The sandpile group of the note graph on twelve notes** is
 `Z/2 × Z/2 × Z/8 × Z/736 × Z/2208`. -/
@@ -276,7 +279,7 @@ theorem nonempty_twelve :
       (∀ j : Fin 5, ZMod (![2, 2, 8, 736, 2208] j))) := by
   obtain ⟨e⟩ := nonempty_meantone (n := 12) ⟨7, 7, by decide, by decide⟩ (t := 4) (by decide)
   obtain ⟨e'⟩ := nonempty_pi_zmod factors12 ![2, 2, 8, 736, 2208] ![2, 3, 4, 5, 6]
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
   have hU : IsUnit left12.det :=
     Matrix.isUnit_det_of_right_inverse (B := left12Inv) (by decide +kernel)
   have hV : IsUnit right12.det :=

@@ -8,6 +8,8 @@ public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel
 public import Mathlib.Combinatorics.SimpleGraph.Circulant
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.Circulant
+import TauCeti.Algebra.MonoidAlgebra.Circulant
 
 /-!
 # The Laplacian of a circulant graph from a small matrix
@@ -32,8 +34,8 @@ trees, Kirchhoff index, and Jacobians", Russian Math. Surveys 78(3) (2023), Theo
 The statement and the proof follow the Lean files of Left to Solve problem `mo-484430`
 (https://mathoverflow.net/questions/484430; https://github.com/lefttosolve2/open-math-agents,
 Apache-2.0), which compare the two cokernels through one quotient of `ℤ[X]`. Here that step is
-`Polynomial.cokernelAevalCompanionMatrixEquiv`, on Mathlib's basis of `ℤ[X] / (g)`, and the
-Laplacian is Mathlib's `lapMatrix` of `circulantGraph`. Both halves of the problem's statement are
+`Polynomial.cokernelAevalCompanionMatrixEquiv`, on Mathlib's basis of `ℤ[X] / (g)` and Tau Ceti's
+companion matrix, and the Laplacian is Mathlib's `lapMatrix` of `circulantGraph`. Both halves of the problem's statement are
 here, the general jumps and the cycle, for this Laplacian.
 -/
 
@@ -43,24 +45,14 @@ open Matrix Polynomial Finset
 
 namespace SimpleGraph
 
-variable (n : ℕ) [NeZero n]
+variable {n : ℕ} [NeZero n]
 
-/-- The cyclic shift of `ℤ^(ℤ/n)`: it sends the basis vector `b` to `b + 1`. -/
-def cyclicShift : Matrix (ZMod n) (ZMod n) ℤ := .of fun a b => if a = b + 1 then 1 else 0
-
-variable {n}
-
-theorem cyclicShift_pow_apply (k : ℕ) (a b : ZMod n) :
-    (cyclicShift n ^ k) a b = if a = b + k then 1 else 0 := by
-  induction k generalizing a b with
-  | zero => simp [Matrix.one_apply]
-  | succ k ih =>
-    rw [pow_succ, Matrix.mul_apply, Finset.sum_eq_single (b + 1)]
-    · rw [ih]
-      simp [cyclicShift, add_assoc, add_comm (1 : ZMod n)]
-    · intro c _ hc
-      simp [cyclicShift, hc]
-    · simp
+/-- The powers of the cyclic shift `circulant (Pi.single 1 1)`, which sends the basis vector `b` to
+`b + 1`. -/
+theorem circulant_single_one_pow (k : ℕ) :
+    circulant (Pi.single (1 : ZMod n) (1 : ℤ)) ^ k = circulant (Pi.single (k : ZMod n) 1) := by
+  rw [← AddMonoidAlgebra.leftMulMatrix_basis_single, ← map_pow, AddMonoidAlgebra.single_pow,
+    one_pow, nsmul_one, AddMonoidAlgebra.leftMulMatrix_basis_single]
 
 /-- The Laplacian of the circulant graph with jumps `S`, as a polynomial in the shift:
 `2 |S| - ∑ (X^j + X^(n - j))`. -/
@@ -111,7 +103,7 @@ open scoped Classical in
 theorem lapMatrix_circulantGraph {r : ℕ} {S : Finset ℕ} (hS : ∀ j ∈ S, 0 < j ∧ j ≤ r)
     (hn : 2 * r < n) :
     (circulantGraph ((↑) '' (S : Set ℕ) : Set (ZMod n))).lapMatrix ℤ =
-      aeval (cyclicShift n) (circulantPoly n S) := by
+      aeval (circulant (Pi.single (1 : ZMod n) (1 : ℤ))) (circulantPoly n S) := by
   set G := circulantGraph ((↑) '' (S : Set ℕ) : Set (ZMod n))
   have h0 : (0 : ZMod n) ∉ ((↑) '' (S : Set ℕ) : Set (ZMod n)) := by
     rintro ⟨j, hj, h⟩
@@ -144,8 +136,8 @@ theorem lapMatrix_circulantGraph {r : ℕ} {S : Finset ℕ} (hS : ∀ j ∈ S, 0
   congr 1
   · rw [hdeg, smul_eq_mul, mul_ite, mul_one, mul_zero]
   · refine Finset.sum_congr rfl fun j hj => ?_
-    simp only [map_add, map_pow, aeval_X, Matrix.add_apply, cyclicShift_pow_apply, hpow hj,
-      sub_eq_iff_eq_add']
+    simp only [map_add, map_pow, aeval_X, Matrix.add_apply, circulant_single_one_pow,
+      circulant_apply, Pi.single_apply, hpow hj]
 
 theorem jumpPoly_monic {r : ℕ} {S : Finset ℕ} (hr : r ∈ S) (hS : ∀ j ∈ S, 0 < j ∧ j ≤ r) :
     (jumpPoly r S).Monic ∧ (jumpPoly r S).natDegree = 2 * r := by
@@ -194,14 +186,17 @@ theorem span_circulantPoly {r : ℕ} {S : Finset ℕ} (hS : ∀ j ∈ S, 0 < j �
   · exact ⟨1, 0, by ring⟩
 
 /-- The cyclic shift is the companion matrix of `Xⁿ - 1`. -/
-theorem cyclicShift_eq_submatrix :
-    ∃ e : ZMod n ≃ Fin n, cyclicShift n = (companionMatrix (X ^ n - 1 : ℤ[X]) n).submatrix e e := by
+theorem circulant_single_one_eq_submatrix :
+    ∃ e : ZMod n ≃ Fin (X ^ n - 1 : ℤ[X]).natDegree,
+      circulant (Pi.single 1 1) = (X ^ n - 1 : ℤ[X]).companion.submatrix e e := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
-  refine ⟨Equiv.refl _, ?_⟩
+  have hd : (X ^ (m + 1) - 1 : ℤ[X]).natDegree = m + 1 := natDegree_X_pow_sub_C (a := (1 : ℤ))
+  refine ⟨finCongr hd.symm, ?_⟩
   ext a b
-  change (if a = b + 1 then (1 : ℤ) else 0) =
-    if (Fin.val b) + 1 = m + 1 then -(X ^ (m + 1) - 1 : ℤ[X]).coeff (Fin.val a)
-      else if (Fin.val a) = (Fin.val b) + 1 then 1 else 0
+  simp only [circulant_apply, Pi.single_apply, sub_eq_iff_eq_add', submatrix_apply,
+    companion_apply, hd]
+  change (if a = b + 1 then (1 : ℤ) else 0) = if Fin.val a = Fin.val b + 1 then 1
+    else if Fin.val b + 1 = m + 1 then -(X ^ (m + 1) - 1 : ℤ[X]).coeff (Fin.val a) else 0
   have ha : Fin.val a ≠ m + 1 := a.isLt.ne
   have hab : a = b + 1 ↔ Fin.val a = Fin.val (b + 1) := Fin.ext_iff
   have hv (c : Fin (m + 1)) : (c + 1).val = if c.val + 1 = m + 1 then 0 else c.val + 1 := by
@@ -211,58 +206,56 @@ theorem cyclicShift_eq_submatrix :
   rw [if_congr (hab.trans (by rw [hb])) rfl rfl]
   split_ifs <;> simp_all [coeff_X_pow, coeff_one]
 
+/-- Renaming the basis does not change the cokernel. -/
+private theorem nonempty_cokernel_submatrix {ι κ : Type*} [Fintype ι] [Fintype κ] (e : ι ≃ κ)
+    (M : Matrix κ κ ℤ) :
+    Nonempty (((ι → ℤ) ⧸ LinearMap.range (M.submatrix e e).mulVecLin) ≃ₗ[ℤ]
+      (κ → ℤ) ⧸ LinearMap.range M.mulVecLin) := by
+  refine ⟨(Submodule.Quotient.equiv _ _ (LinearEquiv.funCongrLeft ℤ ℤ e) ?_).symm⟩
+  rw [mulVecLin_submatrix, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top]
+  · rfl
+  · exact LinearMap.range_eq_top.2 (LinearEquiv.funCongrLeft ℤ ℤ e.symm).surjective
+
 open scoped Classical in
 /-- **The Laplacian of a circulant graph from a small matrix** (Mednykh and Mednykh, 2023,
 Theorem 11.1 p. 537): for jumps `S` with largest jump `r` and `2 r < n`, the cokernel of the
-`n × n` Laplacian is the cokernel of `Cⁿ - 1`, with `C` the `2 r × 2 r` companion matrix of
-`jumpPoly r S`. -/
+`n × n` Laplacian is the cokernel of `Cⁿ - 1`, with `C` the companion matrix of `jumpPoly r S`, of
+size `2 r` (`jumpPoly_monic`). -/
 theorem nonempty_lapMatrix_circulantGraph_cokernel_equiv {r : ℕ} {S : Finset ℕ} (hr : r ∈ S)
     (hS : ∀ j ∈ S, 0 < j ∧ j ≤ r) (hn : 2 * r < n) :
     Nonempty (((ZMod n → ℤ) ⧸ LinearMap.range
         ((circulantGraph ((↑) '' (S : Set ℕ) : Set (ZMod n))).lapMatrix ℤ).mulVecLin) ≃ₗ[ℤ]
-      (Fin (2 * r) → ℤ) ⧸ LinearMap.range
-        (companionMatrix (jumpPoly r S) (2 * r) ^ n - 1).mulVecLin) := by
-  obtain ⟨e, he⟩ := cyclicShift_eq_submatrix (n := n)
-  obtain ⟨hg, hd⟩ := jumpPoly_monic hr hS
-  have hc : (X ^ n - 1 : ℤ[X]).Monic := monic_X_pow_sub_one (NeZero.ne n)
-  have hcd : (X ^ n - 1 : ℤ[X]).natDegree = n := by
-    simpa using natDegree_X_pow_sub_C (n := n) (a := (1 : ℤ))
+      (Fin (jumpPoly r S).natDegree → ℤ) ⧸ LinearMap.range
+        ((jumpPoly r S).companion ^ n - 1).mulVecLin) := by
+  obtain ⟨e, he⟩ := circulant_single_one_eq_submatrix (n := n)
   have hL : (circulantGraph ((↑) '' (S : Set ℕ) : Set (ZMod n))).lapMatrix ℤ =
-      (aeval (companionMatrix (X ^ n - 1 : ℤ[X]) n) (circulantPoly n S)).submatrix e e := by
+      (aeval (X ^ n - 1 : ℤ[X]).companion (circulantPoly n S)).submatrix e e := by
     rw [lapMatrix_circulantGraph hS hn, he]
     exact aeval_algHom_apply (Matrix.reindexAlgEquiv ℤ ℤ e.symm).toAlgHom
-      (companionMatrix (X ^ n - 1 : ℤ[X]) n) (circulantPoly n S)
-  have hC : companionMatrix (jumpPoly r S) (2 * r) ^ n - 1 =
-      aeval (companionMatrix (jumpPoly r S) (2 * r)) (X ^ n - 1 : ℤ[X]) := by simp
-  refine ⟨(Submodule.Quotient.equiv _ _ (LinearEquiv.funCongrLeft ℤ ℤ e.symm) ?_).trans
-    ((cokernelAevalCompanionMatrixEquiv hc hcd (circulantPoly n S)).trans
+      (X ^ n - 1 : ℤ[X]).companion (circulantPoly n S)
+  have hC : (jumpPoly r S).companion ^ n - 1 =
+      aeval (jumpPoly r S).companion (X ^ n - 1 : ℤ[X]) := by simp
+  obtain ⟨e'⟩ := nonempty_cokernel_submatrix e
+    (aeval (X ^ n - 1 : ℤ[X]).companion (circulantPoly n S))
+  rw [hL, hC]
+  exact ⟨e'.trans
+    ((cokernelAevalCompanionMatrixEquiv (monic_X_pow_sub_one (NeZero.ne n)) _).trans
       ((Ideal.quotientEquivAlgOfEq ℤ (span_circulantPoly hS (by omega))).toLinearEquiv.trans
-        (hC ▸ (cokernelAevalCompanionMatrixEquiv hg hd (X ^ n - 1)).symm)))⟩
-  rw [hL]
-  ext v
-  simp only [Submodule.mem_map, LinearMap.mem_range, mulVecLin_apply, exists_exists_eq_and]
-  constructor
-  · rintro ⟨w, rfl⟩
-    exact ⟨w ∘ e.symm, by
-      ext i
-      simp [Matrix.submatrix_mulVec_equiv, LinearMap.funLeft_apply, LinearEquiv.funCongrLeft]⟩
-  · rintro ⟨w, rfl⟩
-    exact ⟨w ∘ e, by
-      ext i
-      simp [Matrix.submatrix_mulVec_equiv, LinearMap.funLeft_apply, LinearEquiv.funCongrLeft,
-        Function.comp_assoc]⟩
+        (cokernelAevalCompanionMatrixEquiv (jumpPoly_monic hr hS).1 _).symm))⟩
 
 /-- For the single jump `1`, `Cⁿ - 1` has the entries `± n`. -/
-private theorem companionMatrix_jumpPoly_one_pow (k : ℕ) :
-    companionMatrix (jumpPoly 1 {1}) 2 ^ k = !![1 - (k : ℤ), -k; k, 1 + k] := by
-  have hC : companionMatrix (jumpPoly 1 {1}) 2 = !![0, -1; 1, 2] := by
+private theorem companion_jumpPoly_one_pow (e : Fin 2 ≃ Fin (jumpPoly 1 {1}).natDegree)
+    (he : ∀ i, (e i : ℕ) = i) (k : ℕ) :
+    ((jumpPoly 1 {1}).companion ^ k).submatrix e e = !![1 - (k : ℤ), -k; k, 1 + k] := by
+  have hd : (jumpPoly 1 {1}).natDegree = 2 := (jumpPoly_monic (by simp) (by simp)).2
+  have hC : (jumpPoly 1 {1}).companion.submatrix e e = !![0, -1; 1, 2] := by
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [companionMatrix_apply, jumpPoly, coeff_X_pow, coeff_X, coeff_one]
+    rw [submatrix_apply, companion_apply, he, he, hd]
+    fin_cases i <;> fin_cases j <;> simp [jumpPoly, coeff_X_pow, coeff_X, coeff_one]
   induction k with
   | zero => ext i j; fin_cases i <;> fin_cases j <;> simp
   | succ k ih =>
-    rw [pow_succ, ih, hC]
+    rw [pow_succ, ← submatrix_mul_equiv _ _ _ e, ih, hC]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
@@ -275,6 +268,9 @@ theorem nonempty_lapMatrix_circulantGraph_one_cokernel_equiv (hn : 3 ≤ n) :
           ℤ).mulVecLin) ≃ₗ[ℤ] ℤ × ZMod n) := by
   obtain ⟨e⟩ := nonempty_lapMatrix_circulantGraph_cokernel_equiv (n := n) (r := 1) (S := {1})
     (by simp) (by simp) (by omega)
+  have hd : (jumpPoly 1 {1}).natDegree = 2 := (jumpPoly_monic (by simp) (by simp)).2
+  let ε : Fin 2 ≃ Fin (jumpPoly 1 {1}).natDegree := finCongr hd.symm
+  obtain ⟨e'⟩ := nonempty_cokernel_submatrix ε ((jumpPoly 1 {1}).companion ^ n - 1)
   let φ : (Fin 2 → ℤ) →ₗ[ℤ] ℤ × ZMod n :=
     LinearMap.prod ((LinearMap.proj 0 : (Fin 2 → ℤ) →ₗ[ℤ] ℤ) + LinearMap.proj 1)
       ((Int.castAddHom (ZMod n)).toIntLinearMap ∘ₗ (LinearMap.proj 0 : (Fin 2 → ℤ) →ₗ[ℤ] ℤ))
@@ -282,9 +278,10 @@ theorem nonempty_lapMatrix_circulantGraph_one_cokernel_equiv (hn : 3 ≤ n) :
   have hsurj : Function.Surjective φ := by
     rintro ⟨a, k⟩
     exact ⟨![k.val, a - k.val], by rw [hφ]; simp⟩
-  refine ⟨e.trans ((Submodule.quotEquivOfEq _ _ ?_).trans (φ.quotKerEquivOfSurjective hsurj))⟩
-  change LinearMap.range (companionMatrix (jumpPoly 1 {1}) 2 ^ n - 1).mulVecLin = _
-  rw [companionMatrix_jumpPoly_one_pow]
+  refine ⟨e.trans (e'.symm.trans
+    ((Submodule.quotEquivOfEq _ _ ?_).trans (φ.quotKerEquivOfSurjective hsurj)))⟩
+  rw [submatrix_sub, Pi.sub_apply, Pi.sub_apply, submatrix_one_equiv,
+    companion_jumpPoly_one_pow ε fun _ => rfl]
   ext v
   rw [LinearMap.mem_ker, hφ, LinearMap.mem_range, Prod.mk_eq_zero,
     ZMod.intCast_zmod_eq_zero_iff_dvd]
