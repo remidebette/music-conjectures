@@ -646,3 +646,33 @@ The attack is written out in `bci-2m-r1-gap1.md`, on paper and not refereed.
   - Open when `H_l` misses `Z_{p_2}` and the non-constant rows see `l` at several intermediate
     tuples.
 
+## Gap 1 for `k = 4`, closed by another `Ψ`
+
+The argument is written out in `bci-2m-gap1-k4.md`, on paper and not refereed. It does not prove
+`(S_Δ)`; it builds a different `Ψ`. Notation:
+- `Δ' = Δ_N`;
+- `L_Y` is the set of levels seen by `Y`, and `L_NC` the set seen by a non-constant row;
+- `L1 = L_Y ∩ L_NC` and `L0 = L_Y \ L_NC`.
+
+The argument:
+1. The `L1`-part of `Δ'` on each class of `M` is one map: this descends through `Y` and through
+   the non-constant rows.
+2. It has multiplier 1 at the levels in `L1`. So it has odd order dividing `e = ∏_{l ∈ L1} p_l`.
+3. Let `Ψ_M` be `Δ'^e` on `M` with its `L0`-coordinates put back, and the identity off `M`. Let
+   `Ψ = Δ'^x ∘ Ψ_M` with `x = (1 − e)/2`.
+4. Then `Ψ` has `y`-multiplier ratio `m`, so the class dies, also when `ord(m)` is even.
+
+**Left for `k = 4`:**
+- statement (K) in nested configurations: an element that moves a half's rows makes the half
+  constant. This is the core of Lemma 5.1 and of case (c);
+- one check in Gap 2 at `|W| = 1` when `H_4 ⊇ Z_{p_3}`.
+
+**One line to add to R1, step 3:** `ψ^{p_4}` is a `y_3`-translation only once the `y_4`-shifts
+are known to be constant.
+
+**For `k ≥ 5`:**
+- Gap R in shift form at levels `2 ≤ j ≤ k − 2`, with deeper nests;
+- Gap 2 at `i ≤ k − 3`, a cocycle on two or more intermediate coordinates;
+- (K) with deeper nests;
+- `6.2*` and `4.4*` above each level.
+
