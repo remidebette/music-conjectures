@@ -1,9 +1,9 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except Gap 2 in
-"mixed" clusters, where a joining row misses a level the proof uses (`bci-2m-k4-rest.md`, 2a,
-item 6). Refereed end to end; the repairs are written in but not yet refereed; tested on 2310 and
-2730 with no failure. `k ≥ 5`: open (see the last sections).**
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except one residual
+of Gap 2, (R*): a prime dividing both the level-2 order of `θ` and one of its multipliers at a
+level a joining row sees (`bci-2m-mixed.md`). Refereed end to end; the repairs are written in but
+not yet refereed; tested on 2310 and 2730 with no failure. `k ≥ 5`: open.**
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
@@ -807,3 +807,18 @@ of order 5 (2310) or 3 (2730), and depending on `y_2`, on `y_3`, or on both.
 - The probe proposed in `bci-2m-r1-gap1.md` behaved as predicted: `Δ` fails, the constructions
   work.
 - Babai found no failure in more than 2,700 elements.
+
+## Mixed clusters
+
+The attack is written out in `bci-2m-mixed.md`, on paper and not refereed.
+- **One base per cluster.** Take `Ψ = Φ_a ∘ Ξ_u`, with `Ξ_u` a power of `θ_{a,u}` that has the
+  same `y_2`-part, keeps the edges inside the component, and is the identity modulo the period of
+  every `B`-row. Then the `B`-edges are kept with no condition on multipliers.
+- **Such a power exists** exactly when `gcd(ord φ, ord e) = 1`, where `φ` is the `y_2`-part of
+  `θ` and `e` its map modulo the periods of the `B`-rows.
+- **Case (i)**, where `p_3 | p_4 − 1`, closes.
+- **Residual (R*).** There is a prime `ℓ` (2 is always possible) that divides both `ord φ` and
+  the order of a multiplier of `θ` at a level seen by a `B`-row, for every base.
+- **Chord shape on 2310** for a test: a single `N*_2` row with a shape-S slice, and two
+  `B`-rows. `c'` has multipliers of order 4 at level 2 and `±1` at levels 3 and 4.
+
