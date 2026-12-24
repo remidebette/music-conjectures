@@ -6,14 +6,14 @@ public import KnownResults.Combinatorics.Graph.IGraphPart
 # A Hamilton cycle of an I-graph from a list of arcs
 
 When both steps `a` and `b` of an I-graph generate everything, each copy of the notes is one cycle: `0, a, 2a, …` in the
-first copy and `0, b, 2b, …` in the second one. A Hamilton cycle is then a closed row of arcs, taken in turn from the first
-cycle and from the second one, each arc ending on the note where the next one starts.
+first copy and `0, b, 2b, …` in the second one. A Hamilton cycle is then a closed row of arcs, taken in turn from the
+first cycle and from the second one, each arc ending on the note where the next one starts.
 
 * `SimpleGraph.arcNote`: the note at place `i` of one of the two cycles.
 * **`SimpleGraph.isHamiltonian_of_arcs`**: arcs that share no place, cover both cycles, and match at their ends give a
   Hamilton cycle.
-* **`SimpleGraph.isHamiltonian_of_table`**: the same from a table of places `i + j * K` and `i * C + j`, for `b = K • a` and
-  `a = C • b`. Only linear inequalities and a finite check are left.
+* **`SimpleGraph.isHamiltonian_of_table`**: the same from a table of places `i + j * K` and `i * C + j`, for `b = K • a`
+  and `a = C • b`. Only linear inequalities and a finite check are left.
 
 **Source.** Ours. The idea to follow the outer and inner edges between the vertices where the cycle turns is that of
 S. Bonvicini and T. Pisanski, "A novel characterization of cubic Hamiltonian graphs via the associated quartic graphs",
@@ -101,7 +101,8 @@ theorem isHamiltonian_of_arcs [NeZero n] (hn : 2 ≤ n) (ha : IsUnit a) (hb : Is
     cases c
     · exact sub_eq_zero.2 h.symm
     · exact sub_eq_zero.2 h
-  obtain ⟨E, hE, -⟩ := PathOn.chain hD (fun t t' h1 h2 => Set.disjoint_left.2 fun v ⟨i, h3, h4, h5⟩ ⟨j, h6, h7, h8⟩ => by
+  obtain ⟨E, hE, -⟩ := PathOn.chain hD (fun t t' h1 h2 => Set.disjoint_left.2 fun v ⟨i, h3, h4, h5⟩ ⟨j, h6, h7,
+      h8⟩ => by
       obtain ⟨w1, w2, w3⟩ := hwin t (by omega)
       obtain ⟨w4, w5, w6⟩ := hwin t' h2
       obtain ⟨h9, rfl⟩ := arcVertex_inj ha hb (m := m (e t)) (h5.trans h8.symm) fun h => by
@@ -152,9 +153,9 @@ private theorem arcNote_tablePlace {K C : ℤ} (hK : (b : ZMod n) = K * a) (hC :
       add_zero, add_mul]
     rw [mul_assoc, ← hC]
 
-/-- **A Hamilton cycle from a table.** On each cycle, `L e` lists the `2 * M` places where arcs start (even) and end (odd),
-in order; `r t` and `f t` say which arc comes at time `t`, and whether it is followed backwards. The arcs of the first cycle
-come at even times. -/
+/-- **A Hamilton cycle from a table.** On each cycle, `L e` lists the `2 * M` places where arcs start (even) and end
+(odd), in order; `r t` and `f t` say which arc comes at time `t`, and whether it is followed backwards. The arcs of the
+first cycle come at even times. -/
 theorem isHamiltonian_of_table [NeZero n] (hn : 2 ≤ n) (ha : IsUnit a) (hb : IsUnit b) {K C : ℤ}
     (hK : (b : ZMod n) = K * a) (hC : a = C * b) {M : ℕ} (hM : 0 < M) (L : Bool → ℕ → ℤ × ℤ × ℤ) (r : ℕ → ℕ)
     (f : ℕ → Bool) (h0 : ∀ e, 0 ≤ tablePlace n K C e (L e 0))
@@ -196,7 +197,8 @@ theorem isHamiltonian_of_table [NeZero n] (hn : 2 ≤ n) (ha : IsUnit a) (hb : I
   have hside : ∀ t, ((t + 1) % 2 == 1) = !(t % 2 == 1) := fun t => by
     rcases Nat.mod_two_eq_zero_or_one t with h | h <;> simp [Nat.add_mod, h]
   have hnote : ∀ t < 2 * M, ∀ t' < 2 * M, t' = (t + 1) % (2 * M) →
-      arcNote a b (t % 2 == 1) (bif f t then (P (t % 2 == 1) (2 * r t)).toNat else (P (t % 2 == 1) (2 * r t + 1)).toNat) =
+      arcNote a b (t % 2 == 1) (bif f t then (P (t % 2 == 1) (2 * r t)).toNat else (P (t % 2 == 1)
+          (2 * r t + 1)).toNat) =
       arcNote a b (t' % 2 == 1)
         (bif f t' then (P (t' % 2 == 1) (2 * r t' + 1)).toNat else (P (t' % 2 == 1) (2 * r t')).toNat) :=
     fun t ht t' ht' h => by

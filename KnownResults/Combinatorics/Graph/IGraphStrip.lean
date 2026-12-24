@@ -7,17 +7,17 @@ public import Mathlib.GroupTheory.Index
 # I-graphs with an even number of outer cycles
 
 An I-graph with steps `a` and `b` is a set of outer cycles (the cosets of `⟨a⟩`) crossed by its inner cycles. Take three
-neighbouring lines of the inner copy, through `x`, `x + a` and `x + 2a`, and climb along `b`. On two rows one above the other,
-exchange the unit square between two of the three lines: the two outer cycles then join these lines, one at its foot and one
-at its top. Doing this for the first and second line, then the second and third, and so on in turn, uses all the outer cycles,
-two by two, and the ends of the three lines stay joined in one of two ways only.
+neighbouring lines of the inner copy, through `x`, `x + a` and `x + 2a`, and climb along `b`. On two rows one above the
+other, exchange the unit square between two of the three lines: the two outer cycles then join these lines, one at its
+foot and one at its top. Doing this for the first and second line, then the second and third, and so on in turn, uses
+all the outer cycles, two by two, and the ends of the three lines stay joined in one of two ways only.
 
 * **`SimpleGraph.strip`**: the two ways, for any number of pairs of rows, in any graph with such rows and lines.
-* **`SimpleGraph.isHamiltonian_of_even_index`**: an I-graph is Hamiltonian when `b` generates everything and the number of
-  outer cycles is even.
+* **`SimpleGraph.isHamiltonian_of_even_index`**: an I-graph is Hamiltonian when `b` generates everything and the number
+  of outer cycles is even.
 
-**Source.** Ours. The statement is part of the theorem on I-graphs of S. Bonvicini and T. Pisanski, "A novel characterization
-of cubic Hamiltonian graphs via the associated quartic graphs", *Ars Math. Contemp.* 12 (2017), 1–24.
+**Source.** Ours. The statement is part of the theorem on I-graphs of S. Bonvicini and T. Pisanski, "A novel
+characterization of cubic Hamiltonian graphs via the associated quartic graphs", *Ars Math. Contemp.* 12 (2017), 1–24.
 -/
 
 @[expose] public section
@@ -51,7 +51,8 @@ theorem Route.isHamiltonian_of_closed [Fintype V] [DecidableEq V] {u : V} {S : S
   cases p with
   | nil => rw [Walk.length_nil] at h1; omega
   | cons huv q =>
-    refine Route.isHamiltonian (S := Set.univ) ⟨q, by rw [Walk.length_cons] at h1; omega, fun x _ => ?_⟩ (fun _ => trivial)
+    refine Route.isHamiltonian (S := Set.univ) ⟨q, by rw [Walk.length_cons] at h1; omega,
+        fun x _ => ?_⟩ (fun _ => trivial)
       huv h3
     have := h2 x (hS x)
     rw [Walk.support_cons, List.mem_cons] at this
@@ -64,10 +65,10 @@ def ThreeRoutes (G : SimpleGraph V) (u u' v v' w w' : V) (M : ℕ) (S : Set V) :
   ∃ m₁ m₂ m₃ S₁ S₂ S₃, Route G u u' m₁ S₁ ∧ Route G v v' m₂ S₂ ∧ Route G w w' m₃ S₃ ∧ m₁ + m₂ + m₃ = M ∧
     S ⊆ S₁ ∪ S₂ ∪ S₃
 
-/-- **The ladder.** `P c j` is the note of line `c` on row `j`; row `j` has a route from line `c` to line `c + 1` through
-`m` vertices that visits `row j`. After an odd number of pairs of rows, the feet of lines 0 and 1 are joined, so are their
-tops, and line 2 goes through; after an even number, the feet of lines 0 and 1 are joined, the tops of lines 1 and 2, and the
-foot of line 2 goes to the top of line 0. -/
+/-- **The ladder.** `P c j` is the note of line `c` on row `j`; row `j` has a route from line `c` to line `c + 1`
+through `m` vertices that visits `row j`. After an odd number of pairs of rows, the feet of lines 0 and 1 are joined, so
+are their tops, and line 2 goes through; after an even number, the feet of lines 0 and 1 are joined, the tops of lines 1
+and 2, and the foot of line 2 goes to the top of line 0. -/
 theorem strip {P : ℕ → ℕ → V} {row : ℕ → Set V} {m : ℕ} (hP : ∀ c < 3, ∀ j, G.Adj (P c j) (P c (j + 1)))
     (hrow : ∀ j, ∀ c < 2, Route G (P c j) (P (c + 1) j) m (row j ∪ {P c j, P (c + 1) j})) (i : ℕ) :
     ThreeRoutes G (P 0 0) (P 1 0) (P 2 0) (P 2 (4 * i + 1)) (P 0 (4 * i + 1)) (P 1 (4 * i + 1)) ((4 * i + 2) * (m + 1))
@@ -81,7 +82,8 @@ theorem strip {P : ℕ → ℕ → V} {row : ℕ → Set V} {m : ℕ} (hP : ∀ 
       {v | ∃ j < l + 3, v ∈ row j ∨ ∃ c < 3, P c j = v} := by
     rintro l ⟨m₁, m₂, m₃, S₁, S₂, S₃, h1, h2, h3, h4, h5⟩
     refine ⟨_, _, _, _, _, _, h1, ((((h2.join (hP 2 (by omega) l) (hrow (l + 1) 1 (by omega)).symm).join
-      (hP 1 (by omega) l).symm h3.symm).join (hP 0 (by omega) l) (.single _)).join (hP 0 (by omega) (l + 1)) (.single _)),
+      (hP 1 (by omega) l).symm h3.symm).join (hP 0 (by omega) l) (.single _)).join (hP 0 (by
+          omega) (l + 1)) (.single _)),
       hrow (l + 2) 1 (by omega), by
         have h6 : (l + 3) * (m + 1) = (l + 1) * (m + 1) + 2 * m + 2 := by ring
         rw [h6, ← h4]; ring, ?_⟩
@@ -196,7 +198,8 @@ theorem route_row [NeZero n] (ha : a ≠ 0) (y : ZMod n) :
   obtain ⟨p, h3, h4⟩ := h2
   refine ⟨p, by omega, ?_⟩
   rintro v (⟨i, rfl⟩ | rfl | rfl)
-  · refine h4 _ (.inl (.inr ⟨(i + (addOrderOf a - 1)) % addOrderOf a, by have := Nat.mod_lt (i + (addOrderOf a - 1)) hs; omega, ?_⟩))
+  · refine h4 _ (.inl (.inr ⟨(i + (addOrderOf a - 1)) % addOrderOf a,
+      by have := Nat.mod_lt (i + (addOrderOf a - 1)) hs; omega, ?_⟩))
     rw [mod_addOrderOf_nsmul, add_nsmul, add_assoc, add_comm a, add_assoc, ← succ_nsmul, Nat.sub_add_cancel hs,
       addOrderOf_nsmul_eq_zero, add_zero]
   · exact h4 _ (.inl (.inl rfl))
@@ -212,7 +215,8 @@ theorem exists_grid [NeZero n] (hab : AddSubgroup.closure {a, b} = ⊤) (z : ZMo
   have h1 : H.index • b ∈ H := AddSubgroup.nsmul_index_mem H b
   have h2 : (x • a + y • b) - (y % H.index).toNat • b ∈ H := by
     have h3 : (x • a + y • b) - (y % H.index).toNat • b = x • a + (y / H.index) • (H.index • b) := by
-      rw [← natCast_zsmul _ (y % H.index).toNat, Int.toNat_of_nonneg (Int.emod_nonneg _ hpos.ne'), Int.emod_def, sub_smul,
+      rw [← natCast_zsmul _ (y % H.index).toNat, Int.toNat_of_nonneg (Int.emod_nonneg _ hpos.ne'), Int.emod_def,
+          sub_smul,
         ← natCast_zsmul b H.index, smul_smul, mul_comm (y / _)]
       abel
     rw [h3]
@@ -237,7 +241,8 @@ theorem isHamiltonian_of_even_index [NeZero n] (hb : IsUnit b) (ha : a ≠ -a)
   wlog hC : ∃ C : ℕ, 2 * C ≤ n ∧ a = (C : ℤ) * b generalizing a with H
   · obtain ⟨C, h1, h2⟩ := exists_natCast_mul hb a
     have h3 : a = -((C : ℤ) * b) := h2.resolve_left fun h => hC ⟨C, h1, h⟩
-    have h4 := H (a := -a) (by rwa [neg_neg, ne_comm]) (by rwa [AddSubgroup.zmultiples_neg]) ⟨C, h1, by rw [h3, neg_neg]⟩
+    have h4 := H (a := -a) (by rwa [neg_neg, ne_comm]) (by
+        rwa [AddSubgroup.zmultiples_neg]) ⟨C, h1, by rw [h3, neg_neg]⟩
     rwa [bicirculant_neg_left] at h4
   obtain ⟨C, hC2, hC⟩ := hC
   have hCb : a = C • b := by rw [hC, nsmul_eq_mul]; push_cast; rfl
@@ -339,7 +344,8 @@ theorem isHamiltonian_of_even_index [NeZero n] (hb : IsUnit b) (ha : a ≠ -a)
   have l0 := link 0 (C - (t - 1)) (by omega)
   have l1 := link 1 (C - (t - 1)) (by omega)
   have hcount : ∀ m₁ m₂ m₃ : ℕ, 0 < m₁ → 0 < m₂ → 0 < m₃ → m₁ + m₂ + m₃ = t * (addOrderOf a + 2 + 1) →
-      m₁ + m₂ + m₃ + (C - (t - 1) + 1) + (C - (t - 1) + 1) + (n - (2 * C + (t - 1)) + 1) - 6 = 2 * n := fun _ _ _ _ _ _ h => by
+      m₁ + m₂ + m₃ + (C - (t - 1) + 1) + (C - (t - 1) + 1) + (n - (2 * C + (t - 1)) + 1) - 6 = 2 * n
+          := fun _ _ _ _ _ _ h => by
     have h1 : t * (addOrderOf a + 2 + 1) = addOrderOf a * t + 3 * t := by ring
     rw [hst] at h1
     omega

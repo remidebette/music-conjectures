@@ -7,16 +7,16 @@ public import Mathlib.Data.ZMod.ValMinAbs
 /-!
 # Generalized Petersen graphs whose two steps both generate: all of them
 
-For an I-graph on `n` notes whose steps `a` and `b` both generate everything, `isHamiltonian_of_coprime` covers `n ≥ 24` when
-neither step is one to four times the other, up to sign. Here are the rest: those multiples, by strands that repeat (one table
-for each class of `n` modulo 6 or 8), and `n < 24`, by a list of cycles, one for each graph.
+For an I-graph on `n` notes whose steps `a` and `b` both generate everything, `isHamiltonian_of_coprime` covers `n ≥ 24`
+when neither step is one to four times the other, up to sign. Here are the rest: those multiples, by strands that repeat
+(one table for each class of `n` modulo 6 or 8), and `n < 24`, by a list of cycles, one for each graph.
 
-* **`SimpleGraph.isHamiltonian_of_isUnit`**: such an I-graph is Hamiltonian unless `n` is 5 modulo 6 and one step is twice the
-  other, up to sign.
+* **`SimpleGraph.isHamiltonian_of_isUnit`**: such an I-graph is Hamiltonian unless `n` is 5 modulo 6 and one step is
+  twice the other, up to sign.
 
-**Source.** B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory Ser. B* 34 (1983),
-293–312, as stated in S. Bonvicini and T. Pisanski, *Ars Math. Contemp.* 12 (2017), 1–24, Theorem 1.1, p. 2. The proof is ours;
-its tables were found by a computer search and are checked by the kernel.
+**Source.** B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory Ser. B* 34
+(1983), 293–312, as stated in S. Bonvicini and T. Pisanski, *Ars Math. Contemp.* 12 (2017), 1–24, Theorem 1.1, p. 2. The
+proof is ours; its tables were found by a computer search and are checked by the kernel.
 -/
 
 @[expose] public section
@@ -37,8 +37,8 @@ private def moves (k : ℤ) : ℕ → ℕ → Bool × ℤ → List (Bool × ℤ)
       | _ => (x.1, x.2 - bif x.1 then k else 1)
     y :: moves k m (c / 3) y
 
-/-- `(n, k, w, code)`: a Hamilton cycle of the generalized Petersen graph on `n` notes with step `k`, which goes round `w`
-times. -/
+/-- `(n, k, w, code)`: a Hamilton cycle of the generalized Petersen graph on `n` notes with step `k`, which goes round
+`w` times. -/
 private def smallCycles : List (ℕ × ℕ × ℤ × ℕ) :=
   [(3, 1, 0, 660), (4, 1, 1, 2460), (5, 1, 0, 58440), (6, 1, 1, 199290), (6, 2, 1, 514767), (7, 1, 0, 4777500),
    (7, 2, 0, 2199936), (7, 3, 0, 4319112), (8, 1, 1, 16142520), (8, 2, 1, 16319694), (8, 3, 1, 30670788),
@@ -86,7 +86,8 @@ private instance (e : ℕ × ℕ × ℤ × ℕ) : Decidable (SmallGood e) := by 
 private theorem smallCycles_good : ∀ e ∈ smallCycles, SmallGood e := by decide +kernel
 
 private theorem smallCycles_all : ∀ n < 24, ∀ k < 12,
-    (0 < k ∧ 2 * k < n ∧ ¬ (n % 6 = 5 ∧ (k = 2 ∨ 2 * k + 1 = n))) → ∃ e ∈ smallCycles, e.1 = n ∧ e.2.1 = k := by decide +kernel
+    (0 < k ∧ 2 * k < n ∧ ¬ (n % 6 = 5 ∧ (k = 2 ∨ 2 * k + 1 = n))) → ∃ e ∈ smallCycles, e.1 = n ∧ e.2.1 = k := by
+        decide +kernel
 
 private theorem small_of_mem [NeZero n] (ha : IsUnit a) {k : ℕ} (hb : b = (k : ℤ) * a)
     (h : ∃ e ∈ smallCycles, e.1 = n ∧ e.2.1 = k) : (bicirculant {a} {0} {b}).IsHamiltonian := by
@@ -270,7 +271,8 @@ private theorem step4_6 [NeZero n] (ha : IsUnit a) (hb : b = (4 : ℤ) * a) {q :
     (by decide +kernel) (by omega) (by omega) (by omega) hn
 
 /-- One step is one to four times the other. -/
-theorem isHamiltonian_of_step_le_four [NeZero n] (h24 : 24 ≤ n) (ha : IsUnit a) {k : ℕ} (hb : b = (k : ℤ) * a) (h0 : 0 < k)
+theorem isHamiltonian_of_step_le_four [NeZero n] (h24 : 24 ≤ n) (ha : IsUnit a) {k : ℕ} (hb : b = (k : ℤ) * a)
+    (h0 : 0 < k)
     (h4 : k ≤ 4) (h2 : k = 2 → n % 6 ≠ 5) : (bicirculant {a} {0} {b}).IsHamiltonian := by
   interval_cases k
   · exact step1_0 ha (by simpa using hb) (q := n) (by omega) (by omega)
@@ -293,7 +295,8 @@ theorem isHamiltonian_of_step_le_four [NeZero n] (h24 : 24 ≤ n) (ha : IsUnit a
   · have hb' : b = (4 : ℤ) * a := by simpa using hb
     rcases eq_or_ne n 24 with rfl | h24'
     · exact small_of_mem ha hb (by decide +kernel)
-    rcases (by omega : n % 8 = 0 ∨ n % 8 = 1 ∨ n % 8 = 2 ∨ n % 8 = 3 ∨ n % 8 = 4 ∨ n % 8 = 5 ∨ n % 8 = 6 ∨ n % 8 = 7) with
+    rcases (by omega : n % 8 = 0 ∨ n % 8 = 1 ∨ n % 8 = 2 ∨ n % 8 = 3 ∨ n % 8 = 4 ∨ n % 8 = 5 ∨ n % 8 = 6 ∨ n % 8 = 7)
+        with
       h | h | h | h | h | h | h | h
     · exact step4_16 ha hb' (q := n / 8 - 2) (by omega) (by omega)
     · exact step4_9 ha hb' (q := n / 8 - 1) (by omega) (by omega)
@@ -311,7 +314,8 @@ theorem isHamiltonian_of_step_le_four [NeZero n] (h24 : 24 ≤ n) (ha : IsUnit a
       have hu : IsUnit b := by
         have : IsUnit (((2 * m + 2 : ℤ) : ZMod (8 * m + 7)) * b) := h3 ▸ ha
         exact isUnit_of_mul_isUnit_right this
-      exact tableOne ha hu (K := 4) (C := 2 * m + 2) hb' h3 (by omega) (by push_cast; omega) (by omega) (by push_cast; omega)
+      exact tableOne ha hu (K := 4) (C := 2 * m + 2) hb' h3 (by omega) (by push_cast; omega) (by omega) (by
+          push_cast; omega)
 
 /-! ### All of them -/
 
@@ -336,42 +340,54 @@ theorem exists_natCast_mul [NeZero n] (ha : IsUnit a) (b : ZMod n) :
   · right
     rw [← neg_mul, ← Int.cast_neg, ← h, h1]
 
+private theorem half [NeZero n] {k : ℕ} (hb' : b ≠ -b) (h1 : 2 * k ≤ n) (h2 : b = (k : ℤ) * a ∨ b = -((k : ℤ) * a)) :
+    0 < k ∧ 2 * k < n := by
+  refine ⟨Nat.pos_of_ne_zero fun h => hb' ?_, lt_of_le_of_ne h1 fun h => hb' ?_⟩
+  · subst h
+    have : b = 0 := by simpa using h2
+    rw [this, neg_zero]
+  · have h3 : (2 * (k : ZMod n)) = 0 := by
+      exact_mod_cast (congrArg (Nat.cast : ℕ → ZMod n) h).trans (ZMod.natCast_self n)
+    rcases h2 with h2 | h2 <;> rw [h2] <;> push_cast
+    · linear_combination a * h3
+    · linear_combination -a * h3
+
+private theorem sign [NeZero n] {c : ZMod n} (h : b = c ∨ b = -c) (h' : (bicirculant {a} {0} {c}).IsHamiltonian) :
+    (bicirculant {a} {0} {b}).IsHamiltonian := by
+  rcases h with rfl | rfl
+  · exact h'
+  · rwa [bicirculant_neg_right]
+
+/-- Fewer than 24 notes, when the outer step generates. -/
+theorem isHamiltonian_of_lt [NeZero n] (h24 : n < 24) (ha : IsUnit a) (hb' : b ≠ -b) (hne : ¬ IsExceptional n a b) :
+    (bicirculant {a} {0} {b}).IsHamiltonian := by
+  obtain ⟨k, hk, hk'⟩ := exists_natCast_mul ha b
+  obtain ⟨hk0, hk2⟩ := half hb' hk hk'
+  refine sign hk' (small_of_mem ha rfl (smallCycles_all n h24 k (by omega) ⟨hk0, hk2, fun ⟨h5, h6⟩ => hne ⟨h5, ?_⟩⟩))
+  rcases h6 with rfl | h6
+  · left; simpa [two_nsmul, two_mul] using hk'
+  · right
+    have h7 : 2 * (k : ZMod n) + 1 = 0 := by
+        exact_mod_cast (congrArg (Nat.cast : ℕ → ZMod n) h6).trans (ZMod.natCast_self n)
+    rcases hk' with h | h
+    · right; rw [h, two_nsmul]; push_cast; linear_combination a * h7
+    · left; rw [h, two_nsmul]; push_cast; linear_combination a * h7
+
 /-- **An I-graph whose steps both generate is Hamiltonian**, apart from the exceptions. -/
 theorem isHamiltonian_of_isUnit [NeZero n] (ha : IsUnit a) (hb : IsUnit b) (ha' : a ≠ -a) (hb' : b ≠ -b)
     (hne : ¬ IsExceptional n a b) : (bicirculant {a} {0} {b}).IsHamiltonian := by
-  have sign : ∀ {a b c : ZMod n}, b = c ∨ b = -c → (bicirculant {a} {0} {c}).IsHamiltonian →
-      (bicirculant {a} {0} {b}).IsHamiltonian := fun h h' => by
-    rcases h with rfl | rfl
-    · exact h'
-    · rwa [bicirculant_neg_right]
   have n3 : 3 ≤ n := by
     rcases (by have := NeZero.pos n; omega : n = 1 ∨ n = 2 ∨ 3 ≤ n) with rfl | rfl | h
     · exact absurd (Subsingleton.elim _ _) ha'
     · exact absurd (ZMod.neg_eq_self_mod_two a).symm ha'
     · exact h
   have : Fact (1 < n) := ⟨by omega⟩
-  -- a multiple that is neither `0` nor its own opposite
-  have half : ∀ {a b : ZMod n} {k : ℕ}, IsUnit b → b ≠ -b → 2 * k ≤ n → (b = (k : ℤ) * a ∨ b = -((k : ℤ) * a)) →
-      0 < k ∧ 2 * k < n := fun {a b k} hb hb' h1 h2 => by
-    refine ⟨Nat.pos_of_ne_zero fun h => ?_, lt_of_le_of_ne h1 fun h => hb' ?_⟩
-    · subst h; exact hb.ne_zero (by simpa using h2)
-    · have h3 : (2 * (k : ZMod n)) = 0 := by exact_mod_cast (congrArg (Nat.cast : ℕ → ZMod n) h).trans (ZMod.natCast_self n)
-      rcases h2 with h2 | h2 <;> rw [h2] <;> push_cast
-      · linear_combination a * h3
-      · linear_combination -a * h3
   obtain ⟨k, hk, hk'⟩ := exists_natCast_mul ha b
   obtain ⟨c, hc, hc'⟩ := exists_natCast_mul hb a
-  obtain ⟨hk0, hk2⟩ := half hb hb' hk hk'
-  obtain ⟨hc0, hc2⟩ := half ha ha' hc hc'
+  obtain ⟨hk0, hk2⟩ := half hb' hk hk'
+  obtain ⟨hc0, hc2⟩ := half ha' hc hc'
   rcases lt_or_ge n 24 with h24 | h24
-  · refine sign hk' (small_of_mem ha rfl (smallCycles_all n h24 k (by omega) ⟨hk0, hk2, fun ⟨h5, h6⟩ => hne ⟨h5, ?_⟩⟩))
-    rcases h6 with rfl | h6
-    · left; simpa [two_nsmul, two_mul] using hk'
-    · right
-      have h7 : 2 * (k : ZMod n) + 1 = 0 := by exact_mod_cast (congrArg (Nat.cast : ℕ → ZMod n) h6).trans (ZMod.natCast_self n)
-      rcases hk' with h | h
-      · right; rw [h, two_nsmul]; push_cast; linear_combination a * h7
-      · left; rw [h, two_nsmul]; push_cast; linear_combination a * h7
+  · exact isHamiltonian_of_lt h24 ha hb' hne
   rcases le_or_gt k 4 with k4 | k4
   · refine sign hk' (isHamiltonian_of_step_le_four h24 ha rfl hk0 k4 fun h h5 => hne ⟨h5, .inl ?_⟩)
     subst h; simpa [two_nsmul, two_mul] using hk'
@@ -381,7 +397,8 @@ theorem isHamiltonian_of_isUnit [NeZero n] (ha : IsUnit a) (hb : IsUnit b) (ha' 
     subst h; simpa [two_nsmul, two_mul] using hc'
   -- the general case, with `C` or `n - C`
   refine sign hk' ?_
-  have hbu : IsUnit ((k : ℤ) * a : ZMod n) := by rcases hk' with h | h <;> [exact h ▸ hb; exact (IsUnit.neg_iff _).1 (h ▸ hb)]
+  have hbu : IsUnit ((k : ℤ) * a : ZMod n) := by
+      rcases hk' with h | h <;> [exact h ▸ hb; exact (IsUnit.neg_iff _).1 (h ▸ hb)]
   obtain ⟨C, hC, hC5, hCn⟩ : ∃ C : ℤ, a = C * ((k : ℤ) * a) ∧ 5 ≤ C ∧ C + 5 ≤ n := by
     have h1 : a = (c : ℤ) * ((k : ℤ) * a) ∨ a = -((c : ℤ) * ((k : ℤ) * a)) := by
       rcases hc' with h | h <;> rcases hk' with h' | h' <;> rw [h'] at h

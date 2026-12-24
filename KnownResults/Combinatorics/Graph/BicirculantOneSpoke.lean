@@ -5,19 +5,20 @@ public import KnownResults.Combinatorics.Graph.IGraphPart
 /-!
 # Bicirculants from I-graphs
 
-**`SimpleGraph.isHamiltonian_bicirculant_of_igraph`**: if the theorem on I-graphs holds (`SimpleGraph.IGraphTheorem`), then
-every connected bicirculant with one spoke at each vertex and the same number of steps in its two copies, at least one, has
-a Hamilton cycle, unless it is `G(n, 2)` with `n ≡ 5 (mod 6)`.
+**`SimpleGraph.isHamiltonian_bicirculant_of_igraph`**: if the theorem on I-graphs holds (`SimpleGraph.IGraphTheorem`),
+then every connected bicirculant with one spoke at each vertex and the same number of steps in its two copies, at least
+one, has a Hamilton cycle, unless it is `G(n, 2)` with `n ≡ 5 (mod 6)`.
 
-One step of each copy gives an I-graph on a part of the notes. If one choice of the two steps gives a Hamiltonian one, all
-the other steps can be added to its cycle. If no choice does, the steps are linked by doublings: `a`, `c` in the first
-copy and `b`, `d` in the second one are such that `b = ±2a`, `c = ±2b`, `d = ±2c`, `a = ±2d`, so `15a = 0` or `17a = 0`, and only
-17 notes are possible (`SimpleGraph.addOrderOf_eq_seventeen`). When half the circle is a step, a path is enough.
+One step of each copy gives an I-graph on a part of the notes. If one choice of the two steps gives a Hamiltonian one,
+all the other steps can be added to its cycle. If no choice does, the steps are linked by doublings: `a`, `c` in the
+first copy and `b`, `d` in the second one are such that `b = ±2a`, `c = ±2b`, `d = ±2c`, `a = ±2d`, so `15a = 0` or `17a
+= 0`, and only 17 notes are possible (`SimpleGraph.addOrderOf_eq_seventeen`). When half the circle is a step, a path is
+enough.
 
 **Source.** S. Bonvicini, T. Pisanski and A. Žitnik, "On the Hamiltonian bicirculants", preprint,
-[arXiv:2510.23420](https://arxiv.org/abs/2510.23420) (v1), Proposition 4.1, pp. 13–15, for the statement. We could not verify the
-paths used there between two vertices of the second copy of `G(n, 2)` (p. 14), because an exhaustive search found none between
-some of them for `n = 11`;
+[arXiv:2510.23420](https://arxiv.org/abs/2510.23420) (v1), Proposition 4.1, pp. 13–15, for the statement. We could not
+verify the paths used there between two vertices of the second copy of `G(n, 2)` (p. 14), because an exhaustive search
+found none between some of them for `n = 11`;
 the choice of another pair of steps is used here instead and needs no such path.
 -/
 
@@ -178,7 +179,8 @@ private theorem exists_other [NeZero n] {P : Set (ZMod n)} (h0 : 0 ∉ P) (hP : 
   · exact ⟨x, hx.1, hx', key x hx⟩
 
 /-- **One spoke at each vertex**, from the theorem on I-graphs. -/
-theorem isHamiltonian_bicirculant_of_igraph [NeZero n] (hI : IGraphTheorem) (hR : ∀ x ∈ R, -x ∈ R) (hT : ∀ x ∈ T, -x ∈ T)
+theorem isHamiltonian_bicirculant_of_igraph [NeZero n] (hI : IGraphTheorem) (hR : ∀ x ∈ R, -x ∈ R) (hT : ∀ x ∈ T,
+    -x ∈ T)
     (hR0 : 0 ∉ R) (hT0 : 0 ∉ T) (hcard : R.ncard = T.ncard) (hne : R.Nonempty)
     (hconn : (bicirculant R {s} T).Connected)
     (hex : ¬ ∃ a b, R = {a, -a} ∧ T = {b, -b} ∧ IsExceptional n a b) : (bicirculant R {s} T).IsHamiltonian := by

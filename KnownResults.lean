@@ -103,6 +103,10 @@ public import KnownResults.Combinatorics.Graph.IGraphStrip
 public import KnownResults.Combinatorics.Graph.IGraphUnits
 public import KnownResults.Combinatorics.Graph.IGraphArcs
 public import KnownResults.Combinatorics.Graph.IGraphCoprime
+public import KnownResults.Combinatorics.Graph.IGraphPattern
+public import KnownResults.Combinatorics.Graph.IGraphInsert
+public import KnownResults.Combinatorics.Graph.IGraphFrame
+public import KnownResults.Combinatorics.Graph.IGraphOdd
 public import KnownResults.Combinatorics.Graph.BicirculantOneSpoke
 public import KnownResults.Combinatorics.Graph.BicirculantConjecture
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix

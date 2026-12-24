@@ -6,19 +6,20 @@ public import Mathlib.Tactic.IntervalCases
 /-!
 # Generalized Petersen graphs whose two steps generate: Hamilton cycles from nine tables
 
-Take an I-graph on `n` notes with steps `a` and `b`, where `b = K • a` and `a = C • b`: both steps generate everything, and
-`K * C = 1` modulo `n`. The outer cycle and the inner cycle are changed on three or four unit squares, whose corners are the
-notes `x`, `x + a`, `x + b`, `x + a + b`: the four sides leave the two cycles, and the four spokes come in. For well-chosen
-squares the result is one cycle.
+Take an I-graph on `n` notes with steps `a` and `b`, where `b = K • a` and `a = C • b`: both steps generate everything,
+and `K * C = 1` modulo `n`. The outer cycle and the inner cycle are changed on three or four unit squares, whose corners
+are the notes `x`, `x + a`, `x + b`, `x + a + b`: the four sides leave the two cycles, and the four spokes come in. For
+well-chosen squares the result is one cycle.
 
-Which squares do depends on the order of their corners on the two cycles, so on the sizes of `K / n` and `C / n` only. Nine
-orders are enough, one table for each.
+Which squares do depends on the order of their corners on the two cycles, so on the sizes of `K / n` and `C / n` only.
+Nine orders are enough, one table for each.
 
-* **`SimpleGraph.isHamiltonian_of_coprime`**: the I-graph is Hamiltonian if `n ≥ 24`, `5 ≤ K < n / 2` and `5 ≤ C ≤ n - 5`.
+* **`SimpleGraph.isHamiltonian_of_coprime`**: the I-graph is Hamiltonian if `n ≥ 24`, `5 ≤ K < n / 2` and `5 ≤ C ≤ n -
+  5`.
 
 **Source.** Ours; the tables were found by a computer search and are checked by the kernel. The statement is part of the
-theorem of B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory Ser. B* 34 (1983),
-293–312, as stated in S. Bonvicini and T. Pisanski, *Ars Math. Contemp.* 12 (2017), 1–24, Theorem 1.1, p. 2.
+theorem of B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory Ser. B* 34
+(1983), 293–312, as stated in S. Bonvicini and T. Pisanski, *Ars Math. Contemp.* 12 (2017), 1–24, Theorem 1.1, p. 2.
 -/
 
 @[expose] public section
@@ -34,7 +35,8 @@ private theorem isHamiltonian_of_lists [NeZero n] (hn : 2 ≤ n) (ha : IsUnit a)
     (h : ∀ e, (0 ≤ tablePlace n K C e (tableList O I e 0) ∧
       tablePlace n K C e (tableList O I e 0) + n = tablePlace n K C e (tableList O I e (2 * M - 1)) + 1) ∧
       (∀ s < M, tablePlace n K C e (tableList O I e (2 * s)) ≤ tablePlace n K C e (tableList O I e (2 * s + 1))) ∧
-      ∀ s < M - 1, tablePlace n K C e (tableList O I e (2 * s + 2)) = tablePlace n K C e (tableList O I e (2 * s + 1)) + 1)
+      ∀ s < M - 1, tablePlace n K C e (tableList O I e (2 * s + 2)) = tablePlace n K C e (tableList O I e
+          (2 * s + 1)) + 1)
     (hr : 0 < M ∧ (∀ t < 2 * M, (r.getD t (0, false)).1 < M) ∧
       (∀ t' < 2 * M, ∀ t < t', t % 2 = t' % 2 → (r.getD t (0, false)).1 ≠ (r.getD t' (0, false)).1) ∧
       (∀ s < M, (∃ t < 2 * M, t % 2 = 0 ∧ (r.getD t (0, false)).1 = s) ∧
@@ -46,7 +48,8 @@ private theorem isHamiltonian_of_lists [NeZero n] (hn : 2 ≤ n) (ha : IsUnit a)
           (2 * (r.getD t' (0, false)).1 + bif (r.getD t' (0, false)).2 then 1 else 0))) :
     (bicirculant {a} {0} {b}).IsHamiltonian :=
   isHamiltonian_of_table hn ha hb hK hC hr.1 (tableList O I) (fun t => (r.getD t (0, false)).1)
-    (fun t => (r.getD t (0, false)).2) (fun e => (h e).1.1) (fun e => (h e).2.1) (fun e => (h e).2.2) (fun e => (h e).1.2)
+    (fun t => (r.getD t (0, false)).2) (fun e => (h e).1.1) (fun e => (h e).2.1) (fun e => (h e).2.2) (fun e =>
+        (h e).1.2)
     hr.2.1 hr.2.2.1 hr.2.2.2.1 hr.2.2.2.2
 
 /-- The inequalities of a table, place by place. -/
@@ -211,7 +214,8 @@ theorem isHamiltonian_of_coprime [NeZero n] (hn : 24 ≤ n) (ha : IsUnit a) (hb 
     (h4 : C + 5 ≤ n) : (bicirculant {a} {0} {b}).IsHamiltonian := by
   have hCK : (n : ℤ) ∣ C * K - 1 := by rwa [mul_comm]
   -- the two cycles exchanged, and both turned round
-  have swap : (bicirculant {b} {0} {a}).IsHamiltonian → (bicirculant {a} {0} {b}).IsHamiltonian := isHamiltonian_igraph_swap (by omega)
+  have swap : (bicirculant {b} {0} {a}).IsHamiltonian → (bicirculant {a} {0} {b}).IsHamiltonian
+      := isHamiltonian_igraph_swap (by omega)
   have hneg : (bicirculant {-b} {0} {a}).IsHamiltonian → (bicirculant {a} {0} {b}).IsHamiltonian := fun h =>
     swap (by rwa [bicirculant_neg_left] at h)
   have hK' : a = ((n : ℤ) - C : ℤ) * -b := by push_cast; rw [ZMod.natCast_self]; linear_combination hC

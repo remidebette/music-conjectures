@@ -5,10 +5,10 @@ public import KnownResults.Combinatorics.Graph.IGraphCoprime
 /-!
 # Generalized Petersen graphs with a fixed step: a Hamilton cycle from repeating strands
 
-Fix `k` and let `n = q * L + g` grow with `q`. A **strand** is a path of outer notes `(false, z)` and inner notes `(true, z)`
-that goes from a note to the same note `L` steps higher; repeated `q` times it runs along nearly the whole graph. A few
-strands side by side, followed upwards or downwards, and a few fixed notes that join their ends, give a Hamilton cycle for
-all `q` at once.
+Fix `k` and let `n = q * L + g` grow with `q`. A **strand** is a path of outer notes `(false, z)` and inner notes
+`(true, z)` that goes from a note to the same note `L` steps higher; repeated `q` times it runs along nearly the whole
+graph. A few strands side by side, followed upwards or downwards, and a few fixed notes that join their ends, give a
+Hamilton cycle for all `q` at once.
 
 The proof counts: a closed walk of `2 * n` steps that visits all `2 * n` vertices visits each once. So only the steps,
 the number of notes and the covering are checked, on finite data, by the kernel.
@@ -16,8 +16,8 @@ the number of notes and the covering are checked, on finite data, by the kernel.
 * **`SimpleGraph.isHamiltonian_of_strands`**: the Hamilton cycle for all large `n` in one class modulo `L`.
 * **`SimpleGraph.isHamiltonian_of_list`**: the Hamilton cycle for one `n`, from the list of its notes.
 
-**Source.** Ours. It is used for cases of the theorem of B. Alspach, "The classification of Hamiltonian generalized Petersen
-graphs", *J. Combin. Theory Ser. B* 34 (1983), 293–312.
+**Source.** Ours. It is used for cases of the theorem of B. Alspach, "The classification of Hamiltonian generalized
+Petersen graphs", *J. Combin. Theory Ser. B* 34 (1983), 293–312.
 -/
 
 @[expose] public section
@@ -46,7 +46,8 @@ theorem Route.join {u v w x : V} {m m' : ℕ} {S S' : Set V} (h : Route G u v m 
   rw [Walk.mem_support_append_iff, Walk.support_cons, List.mem_cons]
   exact hy.elim (fun h => .inl (h2 y h)) fun h => .inr (.inr (h2' y h))
 
-theorem Route.isHamiltonian [Fintype V] [DecidableEq V] {u v : V} {S : Set V} (h : Route G u v (Fintype.card V) S) (hS : ∀ x, x ∈ S)
+theorem Route.isHamiltonian [Fintype V] [DecidableEq V] {u v : V} {S : Set V} (h : Route G u v (Fintype.card V) S)
+    (hS : ∀ x, x ∈ S)
     (huv : G.Adj v u) (h3 : 3 ≤ Fintype.card V) : G.IsHamiltonian := by
   obtain ⟨p, h1, h2⟩ := h
   refine fun _ => ⟨v, .cons huv p, ?_⟩
@@ -82,7 +83,8 @@ theorem Route.ofList {P : Type*} (φ : P → V) {R : P → P → Prop} (hR : ∀
 
 end Route
 
-/-- One step in a generalized Petersen graph, on whole numbers: a spoke, or `1` on the outer side, `k` on the inner side. -/
+/-- One step in a generalized Petersen graph, on whole numbers: a spoke, or `1` on the outer side, `k` on the inner
+side. -/
 def Step (k : ℤ) (x y : Bool × ℤ) : Prop :=
   (x.1 ≠ y.1 ∧ x.2 = y.2) ∨
     x.1 = y.1 ∧ (y.2 = x.2 + (bif x.1 then k else 1) ∨ x.2 = y.2 + (bif x.1 then k else 1))
@@ -295,9 +297,9 @@ theorem route_strands [NeZero n] {a b : ZMod n} {k L g : ℤ}
     · exact h2 v (.inl hv)
     · exact h2 v (.inr ⟨U', hU', hv⟩)
 
-/-- What the kernel checks: the steps, the number of notes, and the covering. In the window of `n` places from `-A`, the places
-from `B` on are on strands by their residue modulo `L`; each lower one is a joining note, or on a strand counted from the
-bottom, or on one counted from the top, at most `Q` periods away. -/
+/-- What the kernel checks: the steps, the number of notes, and the covering. In the window of `n` places from `-A`, the
+places from `B` on are on strands by their residue modulo `L`; each lower one is a joining note, or on a strand counted
+from the bottom, or on one counted from the top, at most `Q` periods away. -/
 def StrandsGood (k : ℤ) (L g A B Q : ℕ) (T : Strand) (l : List Strand) : Prop :=
   (∀ U ∈ T :: l, U.Good k L g) ∧ ((T :: l).IsChain fun U U' => Step k (U.finish L g) (U'.start L g)) ∧
   Step k ((l.getLastD T).finish L g) (T.start L g) ∧
@@ -315,7 +317,8 @@ instance (k : ℤ) (L g A B Q : ℕ) (T : Strand) (l : List Strand) : Decidable 
 
 /-- **A Hamilton cycle from repeating strands.** -/
 theorem isHamiltonian_of_strands [NeZero n] {a b : ZMod n} (ha : IsUnit a) {k : ℤ} (hb : b = k * a) (h1 : 0 < k)
-    (h2 : k < n) (h3 : 2 ≤ n) {L g A B Q : ℕ} (T : Strand) (l : List Strand) (h : StrandsGood k L g A B Q T l) (hL : 0 < L)
+    (h2 : k < n) (h3 : 2 ≤ n) {L g A B Q : ℕ} (T : Strand) (l : List Strand) (h : StrandsGood k L g A B Q T l)
+        (hL : 0 < L)
     {q : ℕ} (hq : 0 < q) (hQ : Q ≤ q) (hn : n = q * L + g) : (bicirculant {a} {0} {b}).IsHamiltonian := by
   obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩ := h
   have hadj := place_adj ha hb h1 h2 h3
