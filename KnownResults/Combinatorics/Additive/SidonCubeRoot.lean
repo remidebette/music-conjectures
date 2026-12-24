@@ -35,9 +35,9 @@ Main statements:
 
 * L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
   Combin. 6 (1985), 101–114, [doi:10.1016/S0195-6698(85)80001-9](https://doi.org/10.1016/S0195-6698(85)80001-9),
-  Definition 1.1 p. 102 for the notion, Theorem 4.2 p. 105 for the cube-root bound (from
-  Proposition 4.1 p. 105), Remark 3.3 p. 104 for the upper bound. The proof here is another one: the
-  choice in distinct cosets of `2 G` and the constants are written here.
+  Definition 1.1 p. 102 for the notion, Remark 3.3 p. 104 for the upper bound. Babai and Sós obtain
+  the cube-root order for all groups by a counting argument over random subsets (Proposition 4.1
+  and Theorem 4.2, p. 105); here two greedy choices are compared.
 * B. Green, *100 open problems*, problem 31, for the question with `0.01 √n`.
 
 ## Lean: what exists
