@@ -406,7 +406,11 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
   - *A step `s` of even order and even index, no step of odd index.* The two shifts then have the same parity.
     When some homomorphism to `ZMod 2` sends `s` to 1 and `r`, `t` to the same value, both are always even,
-    and another idea is needed. Otherwise two odd shifts must be found by the choice of the switches.
+    and another idea is needed. Otherwise two odd shifts must be found. Switching squares, as in
+    `FourNeighbours.lean`, cannot give them: round a square the changes of a labelling modulo 2 add up to 0, so
+    no switch changes the parity of a shift, and it stays that of the multiples of `r`, which is even. A way
+    to try (not proved): first exchange the two colours along a closed zigzag of steps `±r` and `t` in turn that
+    goes round the classes and makes an odd number of steps `s`, then switch squares to join the tours.
   - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
     neighbours never include one (it would make their number odd), but a product can have two.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
