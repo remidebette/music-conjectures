@@ -336,6 +336,11 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    one lemma on the cycles of a rotation (`exists_cycles_walk`). The path through the line first is
    `IsPQ.exists_path_line`, for every q; the mixture is again by `fair_of_dual`.
 
+7. **Done**: `MusicConjectures/Paths/FairOrderPQSmall.lean`, theorem `fair_order_pq_of_lt_thousand`:
+   the same for every order pq < 1000, q < p odd primes. For q ≥ 5 the turning orders come from
+   tables found by search (section "One line outside N") and tested by the kernel;
+   `TurningOrderTable.lean` proves that the test is enough.
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -386,8 +391,8 @@ Cayley graph of S has a fair traversal. (Generators in N are allowed.)
 non-abelian group of order 3p has a fair traversal: the remaining case is settled by the
 turning order below.
 
-**Open case (q ≥ 5).** All generators outside N on one line, which forces a generator in N: the
-smallest is S = {n, c} with n of order p and c of order q, of degree 4.
+**Open case (q ≥ 5, pq > 1000).** All generators outside N on one line, which forces a generator
+in N: the smallest is S = {n, c} with n of order p and c of order q, of degree 4.
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
 are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is counted edge by edge).
@@ -481,8 +486,12 @@ and then tested from the definition alone, for every residue t of order q modulo
 the 35 orders pq < 2000 with q ≥ 5 and q dividing p − 1: all from 55 = 11 · 5 to 1655 = 331 · 5,
 and 1703, 1711 and 1751 ([`scripts/fair_pq_turning.py`](../../scripts/fair_pq_turning.py)). For
 1673 = 239 · 7 and 1967 = 281 · 7 the search was stopped before it had one for every t. With
-`fair_order_pq_of_turning` this settles those groups one by one (the Lean check of the tables is
-not done yet). The search grows a path of residues from both ends and, when no new residue fits,
+`fair_order_pq_of_turning` this settles those groups one by one. Checked in Lean: the 19 orders
+below 1000, from 55 to 979 = 89 · 11 (`Paths/FairOrderPQSmall.lean`: the kernel tests the tables of
+`Paths/Data/TurningOrderData.lean`, about 1.5 s). So every generating set of every non-abelian group
+of order pq < 1000, q < p odd primes, is fair (`fair_order_pq_of_lt_thousand`; order 55 alone:
+`fair_order_fifty_five`). The 14 orders found between 1000 and 2000 are tested by the script only.
+The search grows a path of residues from both ends and, when no new residue fits,
 rotates it: the end is joined to a residue inside the path and the step after that residue is
 dropped, which reverses the tail (the rotation of L. Pósa, *Hamiltonian circuits in random
 graphs*, Discrete Math. 14 (1976) 359–364, here allowed only when the exponents on both sides of

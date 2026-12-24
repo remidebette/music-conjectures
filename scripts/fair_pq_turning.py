@@ -20,12 +20,16 @@ Limits. A finite list of orders, not a proof for every p; the search is slow or 
 the thousands, and some residues need a thousand runs. Whether a turning order exists for every
 p, q and t is open.
 
+`--lean` prints the tables as a Lean module; the kernel tests them again in
+`MusicConjectures/Paths/FairOrderPQSmall.lean`, without this script.
+
 Usage:
     uv run scripts/fair_pq_turning.py              # every order p q < 1000 with q >= 5 (45 s)
     uv run scripts/fair_pq_turning.py 2000         # ... below 2000 (an hour or more; 1673 and
                                                    # 1967 may end without one for every t)
     uv run scripts/fair_pq_turning.py 60 --show    # print the orders found
     uv run scripts/fair_pq_turning.py 1000 --json out/turning.json   # save them
+    uv run scripts/fair_pq_turning.py 1000 --lean MusicConjectures/Paths/Data/TurningOrderData.lean
 """
 
 from __future__ import annotations
@@ -33,7 +37,30 @@ from __future__ import annotations
 import json
 import random
 import sys
+import textwrap
 from pathlib import Path
+
+
+LEAN_HEADER = """module
+
+public import Mathlib.Data.Nat.Notation
+
+/-!
+# Turning orders of `ℤ/p`, as data
+
+Printed by `scripts/fair_pq_turning.py {bound} --lean PATH` (a random search with fixed seeds, each
+order tested there first); tested by the kernel in `MusicConjectures.Paths.FairOrderPQSmall`. A
+table `table_p_q` has one entry `(t, xs, es)` for each residue `t ≠ 1` with `t ^ q = 1` modulo `p`:
+`xs` holds the residues in order, `es` the exponents `e` of the steps `± t ^ e`
+(`TurningOrder.check`).
+
+Ours (no source): the tables.
+-/
+
+@[expose] public section
+
+namespace TurningOrderData
+"""
 
 
 def is_prime(n: int) -> bool:
@@ -107,6 +134,30 @@ def turning_order(p: int, q: int, t: int, tries: int = 3000) -> tuple[list[int],
     return None
 
 
+def lean_module(bound: int, saved: dict[tuple[int, int, int], tuple[list[int], list[int]]]) -> str:
+    """The tables as a Lean data module, read by `MusicConjectures/Paths/FairOrderPQSmall.lean`."""
+
+    def numbers(name: str, ns: list[int]) -> str:
+        return textwrap.fill(f"{name}[{', '.join(map(str, ns))}]", 98, initial_indent="    ",
+                             subsequent_indent="      ", break_on_hyphens=False)
+
+    pairs = sorted({(p, q) for p, q, _ in saved}, key=lambda pq: pq[0] * pq[1])
+    out = [LEAN_HEADER.format(bound=bound)]
+    for p, q in pairs:
+        out.append(f"/-- Turning orders of `ℤ/{p}` with exponents modulo `{q}`. -/")
+        out.append(f"def table_{p}_{q} : List (ℕ × List ℕ × List ℕ) := [")
+        rows = [
+            f"  ({t},\n{numbers('', xs)},\n{numbers('', es)})"
+            for (p1, q1, t), (xs, es) in sorted(saved.items()) if (p1, q1) == (p, q)
+        ]
+        out.append(",\n".join(rows) + "]\n")
+    out.append(f"/-- All the tables: `p`, `q` and the turning orders, `p q < {bound}`. -/")
+    out.append("def tables : List (ℕ × ℕ × List (ℕ × List ℕ × List ℕ)) := [")
+    out.append(",\n".join(f"  ({p}, {q}, table_{p}_{q})" for p, q in pairs) + "]\n")
+    out.append("end TurningOrderData\n")
+    return "\n".join(out)
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     args = sys.argv[1:]
@@ -118,7 +169,7 @@ def main() -> None:
         for p in range(q + 1, bound // q + 1)
         if is_prime(p) and p % q == 1
     )
-    saved: dict[str, dict[str, list[int]]] = {}
+    saved: dict[tuple[int, int, int], tuple[list[int], list[int]]] = {}
     failed = []
     for n, p, q in cases:
         missing = []
@@ -127,7 +178,7 @@ def main() -> None:
             if found is None:
                 missing.append(t)
                 continue
-            saved[f"{p},{q},{t}"] = {"residues": found[0], "exponents": found[1]}
+            saved[p, q, t] = found
             if "--show" in args:
                 print(f"p = {p}, q = {q}, t = {t}")
                 print("  residues ", *found[0])
@@ -138,7 +189,13 @@ def main() -> None:
     if "--json" in args:
         path = Path(args[args.index("--json") + 1])
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(saved))
+        path.write_text(json.dumps({
+            f"{p},{q},{t}": {"residues": xs, "exponents": es}
+            for (p, q, t), (xs, es) in saved.items()
+        }))
+    if "--lean" in args and not failed:
+        path = Path(args[args.index("--lean") + 1])
+        path.write_text(lean_module(bound, saved), encoding="utf-8", newline="\n")
     print(f"{len(cases)} orders below {bound}, {len(failed)} residues without a turning order")
     sys.exit(1 if failed else 0)
 
