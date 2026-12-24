@@ -91,6 +91,11 @@ public import KnownResults.Combinatorics.Graph.StrandRow
 public import KnownResults.Combinatorics.Graph.SpokeRing
 public import KnownResults.Combinatorics.Graph.BicirculantRows
 public import KnownResults.Combinatorics.Graph.BicirculantEvenRows
+public import KnownResults.Combinatorics.Graph.RingGrowth
+public import KnownResults.Combinatorics.Graph.BicirculantGrid
+public import KnownResults.Combinatorics.Graph.BicirculantNine
+public import KnownResults.Combinatorics.Graph.BicirculantFive
+public import KnownResults.Combinatorics.Graph.BicirculantGridFill
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum

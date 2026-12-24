@@ -283,6 +283,15 @@ theorem mem_cell_window (h : SpokeRing S K s N w) (m : ℕ) (v : ZMod n ⊕ ZMod
   · rintro ⟨i, -, -, h1⟩
     exact ⟨i, h1⟩
 
+theorem ringAt_adj_place (h : SpokeRing S K s N w) (R T : Set (ZMod n)) (c : ZMod n) (hj : j = i + 1 ∨ j = i + N - 1) :
+    (bicirculant R S T).Adj (ringAt w c i) (ringAt w c j) := by
+  rcases hj with rfl | rfl
+  · exact h.ringAt_adj R T c i
+  · have h4 := h.four_le
+    have h1 := (h.ringAt_adj R T c (i + N - 1)).symm
+    rwa [show i + N - 1 + 1 = i + N by omega,
+      show ringAt w c (i + N) = ringAt w c i from (h.ringAt_eq_iff).2 (by simp)] at h1
+
 theorem isLeft_ringAt (h : SpokeRing S K s N w) (hi : Even i) : (ringAt w c i).isLeft := by
   obtain ⟨x, hx⟩ := h.exists_inl hi
   rw [hx]; rfl
