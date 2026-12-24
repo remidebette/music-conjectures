@@ -495,10 +495,12 @@ a + rᵏ + rᵏ⁺¹, a + rᵏ⁺¹ with the c-edges between levels k and k + 1,
 two levels commute. So any tree of alternating cycles, closed by one open alternating path,
 gives a Hamiltonian path with at most 4(p − 1)/3 edges of n, within the bound for every q ≥ 5.
 What is missing is a rule that builds such a tree for every p and r: two squares that share a
-coset must be of different levels, and squares chosen at random get stuck
-([`scripts/fair_pq_squares.py`](../../scripts/fair_pq_squares.py) finds a path for every prime
-below 100 for q = 5 and 7, each checked, and fails on many larger ones, which says nothing
-about them). A more rigid variant fails outright: choosing, for whole cosets of ⟨cn⁻¹⟩, the
+coset must be of different levels. A search that chooses squares at random, and drops a few
+when it is stuck, finds a tree for every prime below 260 for q = 5 and 7 and below 340 for
+q = 11, each path checked ([`scripts/fair_pq_squares.py`](../../scripts/fair_pq_squares.py)):
+nothing blocks the method there, and nothing is proved by it. Periodic choices (the same
+pattern of squares repeated along one direction) do not work in general: they need 1, r and
+r² in a special position modulo p. A more rigid variant fails outright: choosing, for whole cosets of ⟨cn⁻¹⟩, the
 edge n in place of c (each vertex has one outgoing edge) is too coarse for q = 5, already at
 p = 41.
 

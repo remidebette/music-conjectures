@@ -11,15 +11,15 @@ Such a path is built here by joining the p cycles:
     form a cycle of length 8; exchanging its c-edges for its n-edges joins four cycles into one
     when they were four different cycles;
   - one open path that alternates c-edges and n-edges through the cycles that remain.
-Squares are chosen at random, so a failure of this search says nothing: it finds a path for
-every prime below 100 (q = 5, 7), and gets stuck on many larger ones. No rule that works for
-every p is known.
+Squares are chosen at random, and when the choice is stuck a few are dropped and chosen again,
+so a failure of this search says nothing. It finds a path for every prime below 260 (q = 5, 7)
+and below 340 (q = 11). No rule that works for every p is known.
 
 Usage:
     python3 scripts/fair_pq_squares.py            # q = 5 and 7, p < 100, each path checked
-    python3 scripts/fair_pq_squares.py Q PMAX
+    python3 scripts/fair_pq_squares.py Q PMAX     # with the drop-and-refill search (slow)
 """
-import sys, random
+import sys, random, time
 def order_q(p,q):
     for g in range(2,p):
         r=pow(g,(p-1)//q,p)
@@ -115,6 +115,65 @@ def solve(p,q,r,rng,tries=30):
         res=verify(p,q,used,nedges,path,R)
         if res is not None and res*(q+1)<=2*(p*q-1): return res
     return None
+def squares_of(p,q,R):
+    out=[]
+    for a in range(p):
+        for k in range(q):
+            k1=(k+1)%q
+            for s1 in (1,-1):
+                for s2 in (1,-1):
+                    x2=(a+s1*R[k])%p; x3=(x2+s2*R[k1])%p; x4=(a+s2*R[k1])%p
+                    out.append((k,(a,x2,x3,x4)))
+    # dedupe by vertex set and type
+    seen={}; 
+    for k,xs in out: seen.setdefault((k,frozenset(xs)),(k,xs))
+    return list(seen.values())
+def state(p,q,chosen):
+    par=list(range(p))
+    def f(x):
+        while par[x]!=x: par[x]=par[par[x]]; x=par[x]
+        return x
+    used=[set() for _ in range(p)]; ned=[]
+    for k,xs in chosen:
+        k1=(k+1)%q; x1,x2,x3,x4=xs
+        for x in xs: used[x].add(k)
+        for x in xs[1:]: par[f(x)]=f(x1)
+        ned+=[((x1,k),(x2,k)),((x2,k1),(x3,k1)),((x3,k),(x4,k)),((x4,k1),(x1,k1))]
+    return par,f,used,ned
+def fill(p,q,chosen,allsq,rng):
+    par,f,used,ned=state(p,q,chosen)
+    nedset=set(frozenset(e) for e in ned)
+    comps=p-3*len(chosen)
+    order=allsq[:]; rng.shuffle(order)
+    for k,xs in order:
+        if comps<4: break
+        if any(k in used[x] for x in xs): continue
+        if len({f(x) for x in xs})<4: continue
+        k1=(k+1)%q; x1,x2,x3,x4=xs
+        es=[frozenset(((x1,k),(x2,k))),frozenset(((x2,k1),(x3,k1))),frozenset(((x3,k),(x4,k))),frozenset(((x4,k1),(x1,k1)))]
+        if any(e in nedset for e in es): continue
+        chosen.append((k,xs)); nedset.update(es)
+        for x in xs: used[x].add(k)
+        for x in xs[1:]: par[f(x)]=f(x1)
+        comps-=3
+    return comps
+def solve_local(p,q,r,rng,tlimit=20):
+    R=[pow(r,k,p) for k in range(q)]
+    allsq=squares_of(p,q,R); chosen=[]; t0=time.time()
+    comps=fill(p,q,chosen,allsq,rng)
+    while time.time()-t0<tlimit:
+        if comps<=6:
+            par,f,used,ned=state(p,q,chosen)
+            path=[] if comps==1 else endgame(p,q,comps,used,f,R,budget=20000)
+            if path is not None:
+                res=verify(p,q,used,ned,path,R)
+                if res is not None and res*(q+1)<=2*(p*q-1): return res
+        # kick
+        trial=chosen[:]; rng.shuffle(trial); trial=trial[rng.randint(1,4):]
+        c2=fill(p,q,trial,allsq,rng)
+        if c2<=comps: chosen,comps=trial,c2
+    return None
+
 def main():
     args = sys.argv[1:]
     cases = [(int(args[0]), int(args[1]))] if args else [(5, 100), (7, 100)]
@@ -125,9 +184,9 @@ def main():
             if p % q != 1 or any(p % d == 0 for d in range(2, int(p ** .5) + 1)):
                 continue
             r0 = order_q(p, q)
-            for j in range(1, q):
+            for j in range(1, (q + 1) // 2):  # r and 1/r give the same graph
                 r = pow(r0, j, p)
-                res = solve(p, q, r, rng, tries=400)
+                res = solve(p, q, r, rng, tries=400) if not args else solve_local(p, q, r, rng)
                 assert res is not None, f"no path found for p={p}, q={q}, r={r}"
                 worst = max(worst, res * (q + 1) / (2 * (p * q - 1)))
         print(f"q={q}, p<{pmax}: a path within the bound for every r; largest share of the bound {worst:.3f}")
