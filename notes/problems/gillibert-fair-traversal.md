@@ -478,6 +478,30 @@ A plain search finds a turning order for q = 5, p ≤ 31 and q = 7, p ≤ 43 (la
 by that search, none refuted). Two exponents only (steps ±1 and ±r alternately) are not enough:
 that fails for p = 31, r = 4.
 
+*A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
+order asks for far more than the mixture needs. With a classes of generators in N and m classes
+on the line (m ≤ (q − 1)/2), mixing the paths through N first with other Hamiltonian paths of
+Cay(G; n, c) balances the colours as soon as those paths have a share of n-edges at most
+a/(a + m), so at most 2/(q + 1) in the worst case: it is enough to have, for every r of order q,
+a Hamiltonian path of Cay(G; n, c) with at most 2(pq − 1)/(q + 1) edges of n. A path through the
+line first has p − 1 of them, about half of what is allowed.
+
+Write the elements (a, k), with c: (a, k) → (a, k + 1) and n: (a, k) → (a + rᵏ, k); the cosets
+of ⟨c⟩ are p cycles of length q. A cycle of the graph that alternates c-edges and n-edges and
+meets j cosets, one c-edge in each, joins j of these cycles into one when its c-edges are
+exchanged for its n-edges (the j cycles being different ones). For q ≥ 5 there is no such cycle
+through 2 or 3 cosets, and there is always one through 4: the *square* a, a + rᵏ,
+a + rᵏ + rᵏ⁺¹, a + rᵏ⁺¹ with the c-edges between levels k and k + 1, because the translations at
+two levels commute. So any tree of alternating cycles, closed by one open alternating path,
+gives a Hamiltonian path with at most 4(p − 1)/3 edges of n, within the bound for every q ≥ 5.
+What is missing is a rule that builds such a tree for every p and r: two squares that share a
+coset must be of different levels, and squares chosen at random get stuck
+([`scripts/fair_pq_squares.py`](../../scripts/fair_pq_squares.py) finds a path for every prime
+below 100 for q = 5 and 7, each checked, and fails on many larger ones, which says nothing
+about them). A more rigid variant fails outright: choosing, for whole cosets of ⟨cn⁻¹⟩, the
+edge n in place of c (each vertex has one outgoing edge) is too coarse for q = 5, already at
+p = 41.
+
 ## What could be done next
 
 - Lean: the link `triad ![0, 4, 9] = plr`; connectedness iff the gcd condition.
