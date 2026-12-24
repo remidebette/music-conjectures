@@ -58,6 +58,7 @@ public import KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
 public import KnownResults.Combinatorics.Graph.BrickHamiltonian
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
+public import KnownResults.Combinatorics.Graph.CyclicHaarHamiltonian
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum

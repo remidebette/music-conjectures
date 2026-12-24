@@ -5,7 +5,7 @@
 | Id on Left to Solve | `arxiv-2504.16205` (nothing taken, nothing sent) |
 | Source | S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", arXiv:2504.16205 (v3), Conjecture 1 p. 2 |
 | Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/Paths/FairClock.lean`, `triad`) |
-| State here | proved in Lean for every connected triad graph (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
+| State here | proved in Lean for the cyclic Haar graphs (webs of chords) of any valence when n has at most three distinct prime factors, so on every note clock of fewer than 210 notes (`web_isHamiltonian`, the source's Proposition 5.1), and for every connected triad graph (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
 
 ## The question (our words)
 
@@ -24,8 +24,32 @@ minors), and no edge stays inside an orbit: the graph is a bicirculant, a **cycl
 It is bipartite, so never one of the exceptions GP(m, 2) with m odd. A Hamiltonian cycle is a
 progression through every major and minor triad once that comes back to its first chord.
 
+More generally a chord S of any size gives its **web**: each of its n transpositions joined to the
+notes it holds (`FairMoves.graph S`), the cyclic Haar graph H(n; S). A Hamiltonian cycle is a tour
+through every transposition and every note once, each chord reached by a note it shares with the one
+before.
+
 ## What is known
 
+- **At most three prime factors.** A connected cyclic Haar graph H(m; S) with |S| ≥ 4 is Hamiltonian
+  when m is a product of at most three prime powers: the source, Proposition 5.1, p. 17, repeated
+  as Lemma 5.1, p. 16 of S. Bonvicini, T. Pisanski and A. Žitnik, "On the hamiltonian bicirculants",
+  arXiv:2510.23420 (v1). Three offsets are found whose differences generate, and Alspach–Zhang (below)
+  applies. This is what is proved here in Lean.
+- **Everything reduces to cyclic Haar graphs.** S. Bonvicini, T. Pisanski and A. Žitnik, "On the
+  hamiltonicity problem of bicirculants: a reduction to cyclic Haar graphs", arXiv:2604.21607: a
+  connected bicirculant with at most three edges from each vertex to the other orbit is Hamiltonian
+  but for the known exceptions (Theorem 1.1, p. 3), and if every connected cyclic Haar graph of
+  valence at least 4 is Hamiltonian, so is every connected bicirculant with at least four such edges
+  (Theorem 1.3, p. 3). Their Theorem 1.5, p. 3 settles, for at least four such edges, every even
+  m < 9240 and, when those edges form a connected graph, every odd m < 3465. Among the first cases left
+  open (p. 24): m = 3465 with offsets {0, 35, 77, 275}.
+- **A preprint claims the rest.** J. Chen, J. Ou, Y.-L. Qin, B. Xia and K. Yuan, "Hamilton cycles in
+  generalized dihedral Cayley graphs and digraphs", arXiv:1810.13311 (v3), Theorem 1.3, p. 2, claims
+  a directed Hamilton cycle in every connected Cayley digraph on a generalized dihedral group of
+  order at least 4. With its Lemma 2.2(a), p. 3 (a Haar graph of an abelian group is such a Cayley
+  graph), that would cover every connected cyclic Haar graph. It is a claim of a preprint, not
+  checked here.
 - Cyclic Haar graphs with three offsets are cubic Cayley graphs of dihedral groups (the reflections
   r ↦ c − r generate them), and B. Alspach and C.-Q. Zhang (Ars Combin. 28 (1989), Theorem 3.1
   p. 105) proved every cubic Cayley graph of
@@ -35,7 +59,7 @@ progression through every major and minor triad once that comes back to its firs
   of Cayley graphs of dihedral groups, done by Alspach and Zhang, so that all connected cubic
   bicirculants are covered; it also recalls that whether every Cayley graph of a dihedral group
   is Hamiltonian is not known.
-- Stronger, for even note clocks: a connected Cayley graph of valency at least 3 on a
+- Stronger, for even note clocks and a chord of any size: a connected Cayley graph of valency at least 3 on a
   generalized dihedral group whose order is divisible by 4 is Hamilton-laceable when bipartite
   (B. Alspach, C. C. Chen and M. Dean, "Hamilton paths in Cayley graphs on generalized dihedral
   groups", Ars Math. Contemp. 3 (2010) 29–47, Thm 1.8, p. 31). The triad graphs are bipartite
@@ -49,6 +73,25 @@ progression through every major and minor triad once that comes back to its firs
   authors: D. Witte and J. A. Gallian, Discrete Math. 51 (1984), p. 295; PaperLib names it after
   Marušič), not dihedral ones, so it does not give the triad
   graphs a cycle; its translations and connectedness criterion are used for them (below).
+
+## Proved here (Lean): the web of a chord of any size
+
+- **`SimpleGraph.isHamiltonian_cyclicHaar`**
+  (`KnownResults/Combinatorics/Graph/CyclicHaarHamiltonian.lean`): for n ≥ 2 with at most three
+  distinct prime factors, every connected cyclic Haar graph modulo n is Hamiltonian, whatever the
+  number of offsets. It is the source's Proposition 5.1, p. 17, with its proof;
+  `isHamiltonian_cyclicHaar_of_lt` is the case n < 210.
+- **`web_isHamiltonian`**, `web_isHamiltonian_of_lt`, `web_isHamiltonian_twelve`,
+  `web_isHamiltonian_twentyFour` (`MusicConjectures/Paths/ChordWebTours.lean`): the same read on
+  chords.
+- **Two tours written out** and checked by the kernel, each a pattern of four chords repeated that uses
+  every interval of the chord (`scripts/web_tours.py`): `isTour_seventh`, the dominant seventh chord
+  {0, 4, 7, 10} on 12 notes, through the roots 0 5 11 2 4 9 3 6 8 1 7 10; `isTour_neutralSeventh`, the
+  chord {0, 7, 14, 20} on 24 notes.
+- Not reached: four prime factors. On 210 notes no three notes of {0, 6, 20, 195} generate, though
+  its web is connected; n is even there, so Alspach, Chen and Dean's theorem (above) gives the tour
+  on paper. For odd n the first number with four prime factors is 1155.
+- Axioms: `propext`, `Classical.choice`, `Quot.sound`.
 
 ## Proved here (Lean, `MusicConjectures/Paths/TriadCycles.lean`)
 
@@ -110,6 +153,5 @@ connected simple graphs. Cycles counted once, whatever their start and direction
 
 ## Not verified
 
-The site's page and
-Lean statement; the counts (one program, checked only at 12 notes, offsets 0 1 4, by the Lean
+The counts (one program, checked only at 12 notes, offsets 0 1 4, by the Lean
 count of 62, which is also Albini and Antonini's).
