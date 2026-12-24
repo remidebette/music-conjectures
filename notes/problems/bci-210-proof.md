@@ -244,14 +244,15 @@ on their `p`-fibres. The slice at `e = s' − s` goes to the position `μ's' −
   in characters of `Z_5 × Z_5` with values in `F_{7^4}` as in Lemma 4.2: the right side lives
   on `(ψ, 0)` and `(0, ψ)`, a frequency `ψ ≠ 0` of `f` gives `(−μψ, μ'ψ)` on the left, so `f`
   is constant. Either way `A_{D'} = Z_5 × (λX + f)`.
-- *`D ∈ N*` with a non-trivial slice.* `μ = μ'` by Lemma 4.2. For a non-trivial position `e`,
-  the shift `g'(s + e) − g(s)` does not depend on `s` (no translation symmetry), call it
-  `ψ(e)`. Outside Gap A the `x`-multiplier is one value on the pairs concerned, since the
-  `p`-component of `(d, s)` contains every `(d, s')`. Under Gap A there is one non-trivial
-  position per row: take `Φ` from that single position, so only one `x`-multiplier enters. With two
-  non-trivial positions `e ≠ e'`, `g'(u + e − e') − g'(u)` is
-  constant in `u`, so `g'` is affine from `Z_5` to `Z_7`, hence constant, and `ψ` is
-  constant. So `Φ = (e ↦ μe + c, x ↦ λx + ψ)`. ∎
+- *`D ∈ N*` with a non-trivial slice.* `μ = μ'` by Lemma 4.2. Outside Gap A the `x`-multiplier is
+  one value on the pairs concerned, since the `p`-component of `(d, s)` contains every
+  `(d, s')`. For a non-trivial position `e`, the shift `g'(s + e) − g(s)` then does not depend
+  on `s` (no translation symmetry); call it `ψ(e)`. With two non-trivial positions `e ≠ e'`,
+  `g'(u + e − e') − g'(u)` is constant in `u`, so `g'` is affine from `Z_5` to `Z_7`, hence
+  constant, and `ψ` is constant. So `Φ = (e ↦ μe + c, x ↦ λx + ψ)`. Under Gap A there is one
+  non-trivial position per row, but it still gives five pairs of `p`-fibres, one for each `s`,
+  and their `x`-multipliers may differ. Take `Φ` from one of these pairs. Then
+  `A_{D'} = Φ(A_D)`, because the trivial slices are kept by any map of `x`. ∎
 
 **Lemma 4.4 (one `s`-shift between two rows).** Let `D` be a row in `N*` and `D''` a row. For
 `i = 1, 2` let `ζ_i` be a web automorphism that keeps the `p`- and `rp`-fibres, is affine in
@@ -427,7 +428,9 @@ The sub-cases (outside Gap A first; Gap A in its own bullets):
     `x`-multiplier 1. The `Y ∩ V`-edges make its `x`-shifts constant within each layer on each pair
     (note class `ε`, block class `ε + η`). But `M` pairs note class 1 with block class `η`,
     which lie in different `Y`-pieces, so two values `ξ` and `ξ'` meet on `M` in each layer.
-    `Δ_5^2` fixes every `p`-fibre and shifts `x` by `2ξ` and `2ξ'` there. The NC slice on `V`
+    On each class `Δ_5` acts on `y` by a reflection `y ↦ −y + α`, an involution. So
+    `Δ_5^2` has no `y`-shift; as `Δ_5` fixes `s`, `Δ_5^2` fixes every `p`-fibre and shifts `x` by
+    `2ξ` and `2ξ'` there. The NC slice on `V`
     between note class 1 and block class `η` is a non-trivial set with no translation
     symmetry, so `2(ξ' − ξ) = 0`, and `ξ = ξ'` because 7 is odd. Equality layer by layer is
     all `Ψ` needs. `Ψ` = the `d`-part of `Δ_5` on `M`, the identity elsewhere: an
@@ -477,14 +480,16 @@ pair `(f, b)` of note class 0 and block class `κ` onto the row `w + u` of `(c'^
     `C` is constant (`Hom(Z_3 × Z_5, Z_7) = 0` is what Lemma 4.5 uses). So
     `A_{κ, w + u} = A_{κ, w} + (θ, C)` for every `w`, as trivial slices are kept by any
     translation. Three steps give `3(θ, C) ∈ Per(A_{κ, w})`, the group of translations of
-    `Z_5 × Z_7` that keep `A_{κ, w}`. Its order is prime to 3, so `(θ, C) ∈ Per(A_{κ, w})`, and
+    `Z_5 × Z_7` that keep `A_{κ, w}`. 3 is a unit modulo 35: `(θ, C) = 12 · 3(θ, C)`, as `36 ≡ 1
+    (mod 35)`. So `(θ, C) ∈ Per(A_{κ, w})`, and
     `A_{κ, w + u} = A_{κ, w}`. So the half is constant: a contradiction.
 - *Under Gap A.* Let `g = c'^{10}`; it shifts `w` on half `κ` by a generator of `Z_3`.
   1. `g` keeps kinds, so the rows of `κ` with a non-trivial `p`-slice are none or all.
   2. *All `X_w` non-trivial.* In one layer piece (the complete set of non-trivial pairs) the
      `x`-multiplier is one value and the layer maps agree. The layer map of `c'^2` is
-     fixed-point-free. If it fixed a layer, `c'^{42} = (c'^2)^{21}` would fix that layer and
-     the class of each of its `p`-fibres, hence a `p`-fibre. But `c'^{42}` acts on the 30-cycle
+     fixed-point-free. If it fixed a layer, `c'^{42} = (c'^2)^{21}` would fix that layer. It
+     also acts trivially on the 6-cycle of `rp`-fibres (`6 | 42`), so it would fix that layer
+     of every `rp`-fibre, hence a `p`-fibre. But `c'^{42}` acts on the 30-cycle
      of `p`-fibres as `c'^{12}`, which fixes none. An affine map of `Z_5` with multiplier `≠ 1` has
      a fixed point, which
      its powers share, so it is a translation of `Z_5`, and `g = (c'^2)^5` fixes every layer.
