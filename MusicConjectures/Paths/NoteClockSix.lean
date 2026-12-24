@@ -16,13 +16,13 @@ note graph splits into three Hamilton cycles, unless one of these holds.
   117–132, Theorem 3.4 (1) p. 119. The proofs there are for an even number of notes (Remark 5.14);
   for an odd number, see M. Dean, J. Combin. Des. 15 (2007) 91–97.
 
-`IndexTwoNoteClock.lean` proves the first case, so that only the second is left. These theorems are
-cited, not proved in this file. Together with them, this file gives three Hamilton cycles
-for every connected circulant graph with six neighbours, a case of Alspach's conjecture (Research
-problem 59, Discrete Math. 50 (1984) 115). D. Bryant and M. Dean, J. Combin. Theory Ser. B 114
-(2015) 237–246, p. 2, report a computation for graphs of up to 31 vertices. The preprint of Q. Peng
-and P. Wu (December 2026) claims the wider statement, for every finite commutative group; it is not
-refereed and we know of no confirmation. Nothing here uses it.
+`IndexTwoNoteClock.lean` proves the first case, and `OddNoteClock.lean` the second for an odd number
+of notes. These theorems are cited, not proved in this file. Together with them, this file gives
+three Hamilton cycles for every connected circulant graph with six neighbours, a case of Alspach's
+conjecture (Research problem 59, Discrete Math. 50 (1984) 115). D. Bryant and M. Dean, J. Combin.
+Theory Ser. B 114 (2015) 237–246, p. 2, report a computation for graphs of up to 31 vertices. The
+preprint of Q. Peng and P. Wu (December 2026) claims the wider statement, for every finite
+commutative group; it is not refereed and we know of no confirmation. Nothing here uses it.
 
 The proof counts common factors. Two of the steps have a common factor `x` with `n`, and the third
 makes `d` closed tours alone. When neither case above applies, some choice of the two has `x ≥ 3`

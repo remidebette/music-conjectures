@@ -87,6 +87,14 @@ public import MusicConjectures.Paths.IndexTwo
 public import MusicConjectures.Paths.IndexTwoColumns
 public import MusicConjectures.Paths.IndexTwoNoteClock
 public import MusicConjectures.Paths.IndexTwoRows
+public import MusicConjectures.Paths.LiftedTours
+public import MusicConjectures.Paths.LiftedRows
+public import MusicConjectures.Paths.LiftedColumns
+public import MusicConjectures.Paths.LiftedChoice
+public import MusicConjectures.Paths.LiftedJoin
+public import MusicConjectures.Paths.LiftedPlans
+public import MusicConjectures.Paths.LiftedOdd
+public import MusicConjectures.Paths.OddNoteClock
 public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
 public import MusicConjectures.Paths.WindowFamilies1

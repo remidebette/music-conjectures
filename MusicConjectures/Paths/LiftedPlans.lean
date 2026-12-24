@@ -1,0 +1,310 @@
+module
+
+public import MusicConjectures.Paths.LiftedJoin
+
+/-!
+# Any two lifted tours can be joined
+
+`isHamiltonDecomposableInto_of_bundles`: two tours modulo the step `s`, with an odd number `d ≥ 7`
+of classes, `s` of odd order, and more than one closed tour in each bundle. The two bundles and the
+step `s` split into three Hamilton cycles.
+
+`LiftedChoice.lean` chooses three places in a row of one tour and the heights; here the gaps of the
+other tour are listed: `planA` when the three places are at the columns 2, `x` and `Y`, with `Y` odd
+and `Y < x`, and `planB` when they are at the columns 2, 3 and 4.
+-/
+
+@[expose] public section
+
+namespace LiftedTours
+
+open SimpleGraph Layers
+
+universe v
+
+variable {A : Type v} [AddCommGroup A] {s : A} {m d k : ℕ} {c c' h : ℤ} {p q : ℤ → A}
+
+/-- The heights of `planA`. -/
+def rA (h : ℤ) (e e' Y g : ℕ) : ℤ :=
+  h + 2 * (if g < Y then e else e' : ℕ) + (if g % 2 = 1 then 0 else 1)
+
+/-- The state of `planA`. -/
+def stA (e e' x Y g : ℕ) : Option ℕ :=
+  if (g = x ∧ x % 2 = 1) ∨ (g ≠ x ∧ g % 2 = 0 ∧ 4 ≤ g) then some (if g < Y then e else e') else none
+
+/-- The gaps `3` to `x - 2` and `x + 1` to `d - 1`, an odd gap first and the even one after it. -/
+theorem planA {e e' x Y : ℕ} (hd : d % 2 = 1) (hY : Y % 2 = 1) (Y3 : 3 ≤ Y) (hYx : Y < x) (hx : x <
+    d)
+    (hkm : (2 * k + 1) ∣ m) (hk : 2 * k < m) (he : e < k) (he' : e' < k)
+    (hh : ((2 * k + 1 : ℕ) : ℤ) ∣ h) (hc : ((2 * k + 1 : ℕ) : ℤ) ∣ c) :
+    Plan m d k c h e e' x Y 3 (x - 1) (x + 1) (rA h e e' Y) (stA e e' x Y) := by
+  have ek : ∀ g, (if g < Y then e else e') < k := fun g => by split <;> assumption
+  have next : ∀ g, (g + 1 < Y ↔ g < Y) →
+      (if g + 1 < Y then e else e') = if g < Y then e else e' := fun g hg => by simp only [hg]
+  exact {
+    lo3 := le_rfl
+    loY := Y3
+    Yhi := by omega
+    hiu := by omega
+    ud := by omega
+    hid := by omega
+    x3 := by omega
+    xd := hx
+    xY := by omega
+    cover := fun g hg => by omega
+    free := by unfold Used; omega
+    st2 := ite_eq_right (by omega)
+    std := ite_eq_right (by omega)
+    tr := fun g h2 hg => by
+      by_cases hU : Used d 3 (x - 1) (x + 1) g
+      · have hU' := hU
+        unfold Used at hU'
+        rcases Nat.mod_two_eq_zero_or_one g with h1 | h1
+        · rw [show stA e e' x Y g = some (if g < Y then e else e') from ite_eq_left (by omega),
+            show stA e e' x Y (g + 1) = none from ite_eq_right (by omega)]
+          refine Trans.second _ (ek g) fun y => ?_
+          simp only [hU, true_and, rA, ite_eq_right (show ¬ g % 2 = 1 by omega)]
+        · rw [show stA e e' x Y g = none from ite_eq_right (by omega),
+            show stA e e' x Y (g + 1) = some (if g < Y then e else e') from
+              (ite_eq_left (by omega)).trans (congrArg some (next g (by omega)))]
+          refine Trans.first _ (ek g) fun y => ?_
+          simp only [hU, true_and, rA, ite_eq_left h1, add_zero]
+      · have hU' := hU
+        unfold Used at hU'
+        have h3 : stA e e' x Y (g + 1) = stA e e' x Y g := by
+          by_cases h1 : (g = x ∧ x % 2 = 1) ∨ (g ≠ x ∧ g % 2 = 0 ∧ 4 ≤ g)
+          · exact (ite_eq_left (by omega)).trans
+              ((congrArg some (next g (by omega))).trans (ite_eq_left h1).symm)
+          · exact (ite_eq_right (by omega)).trans (ite_eq_right h1).symm
+        rw [h3]
+        exact Trans.idle _ fun y h' => hU h'.1
+    side := fun g _ _ h' => by
+      unfold rA at h'
+      have := small h' (by split_ifs <;> omega) (by split_ifs <;> omega)
+      split_ifs at this <;> omega
+    wrap := fun hU i hi h' => by
+      have h1 : ((2 * k + 1 : ℕ) : ℤ) ∣ (m : ℤ) := Int.natCast_dvd_natCast.2 hkm
+      have h2 := Int.dvd_sub (Int.dvd_sub (h1.trans h') hh) hc
+      unfold Used at hU
+      have h3 := ek (d - 1)
+      rw [rA, ite_eq_right (show ¬ (d - 1) % 2 = 1 by omega)] at h2
+      generalize (if d - 1 < Y then e else e') = e₀ at h2 h3
+      have := small h2 (by omega) (by omega)
+      omega
+    below := fun hY' => by
+      rw [rA, ite_eq_left (show Y - 1 < Y by omega), ite_eq_right (show ¬ (Y - 1) % 2 = 1 by omega)]
+    above := fun _ => by
+      rw [rA, ite_eq_right (lt_irrefl Y), ite_eq_left hY, add_zero] }
+
+/-- The heights of `planB`. -/
+def rB (h : ℤ) (e' g : ℕ) : ℤ := h + 2 * e' + (if g % 2 = 0 then 0 else 1)
+
+/-- The state of `planB`. -/
+def stB (d e' g : ℕ) : Option ℕ := if g % 2 = 1 ∧ 5 ≤ g ∧ g < d then some e' else none
+
+/-- The gaps `4` to `d - 2`, an even gap first and the odd one after it. -/
+theorem planB {e e' : ℕ} (hd : d % 2 = 1) (h5 : 5 ≤ d) (hk : 2 * k < m) (he' : e' < k) :
+    Plan m d k c h e e' 3 4 4 (d - 1) d (rB h e') (stB d e') where
+  lo3 := by omega
+  loY := le_rfl
+  Yhi := by omega
+  hiu := by omega
+  ud := le_rfl
+  hid := by omega
+  x3 := le_rfl
+  xd := by omega
+  xY := by omega
+  cover g hg := by omega
+  free := by unfold Used; omega
+  st2 := ite_eq_right (by omega)
+  std := ite_eq_right (by omega)
+  tr g h2 hg := by
+    by_cases hU : Used d 4 (d - 1) d g
+    · have hU' := hU
+      unfold Used at hU'
+      rcases Nat.mod_two_eq_zero_or_one g with h1 | h1
+      · rw [show stB d e' g = none from ite_eq_right (by omega),
+          show stB d e' (g + 1) = some e' from ite_eq_left (by omega)]
+        refine Trans.first _ he' fun y => ?_
+        simp only [hU, true_and, rB, ite_eq_left h1, add_zero]
+      · rw [show stB d e' g = some e' from ite_eq_left (by omega),
+          show stB d e' (g + 1) = none from ite_eq_right (by omega)]
+        refine Trans.second _ he' fun y => ?_
+        simp only [hU, true_and, rB, ite_eq_right (show ¬ g % 2 = 0 by omega)]
+    · have hU' := hU
+      unfold Used at hU'
+      rw [show stB d e' g = none from ite_eq_right (by omega),
+        show stB d e' (g + 1) = none from ite_eq_right (by omega)]
+      exact Trans.idle _ fun y h' => hU h'.1
+  side g _ _ h' := by
+    unfold rB at h'
+    have := small h' (by split_ifs <;> omega) (by split_ifs <;> omega)
+    split_ifs at this <;> omega
+  wrap hU := by unfold Used at hU; omega
+  below h' := by omega
+  above _ := by simp [rB]
+
+/-! ### Reading a tour from another place -/
+
+/-- Read from the place `u`, forwards or backwards, and `z` steps higher. -/
+theorem Tour.read (T : Tour s m d p c) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (u z : ℤ) :
+    Tour s m d (fun n => p (ε * n + u) + z • s) (ε * c) ∧
+      graph s (fun n => p (ε * n + u) + z • s) = graph s p := by
+  rcases hε with rfl | rfl
+  · simp only [one_mul]
+    exact ⟨(T.move u).lift z, by rw [graph_lift, graph_move]⟩
+  · have e : (fun n : ℤ => p (-1 * n + u) + z • s) = fun n => (fun i => p (-i)) (n + -u) + z • s :=
+      by
+      funext n; congr 2; ring
+    rw [e, neg_one_mul]
+    exact ⟨(T.flip.move (-u)).lift z, by
+      rw [graph_lift]
+      exact (graph_move (p := fun i => p (-i)) (-u)).trans graph_flip⟩
+
+theorem gcd_sign {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : Int.gcd (ε * c) m = Int.gcd c m := by
+  rcases hε with rfl | rfl <;> simp
+
+/-- Two bundles, three places in a row of the second well placed for the first. -/
+theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d % 2 = 1) (h7 : 7 ≤ d)
+    (hm : m % 2 = 1) (g₁ : Int.gcd c m ≠ 1) (g₂ : Int.gcd c' m ≠ 1)
+    (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {τ η : ℤ → ℤ}
+    (hτ : ∀ i, q i = pt s p (τ i) (η i)) (P : Path d τ) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  obtain ⟨i, ε, ε', X, Y, hε, hε', ⟨n, hn⟩, ⟨n', hn'⟩, hXY⟩ := P
+  have odd : ∀ {c : ℤ}, Int.gcd c m ≠ 1 → ∃ k, 1 ≤ k ∧ 2 * k < m ∧ Int.gcd c m = 2 * k + 1 ∧
+      (2 * k + 1) ∣ m := by
+    intro c h1
+    have h2 : Int.gcd c m ∣ m := by exact_mod_cast Int.gcd_dvd_right c (m : ℤ)
+    have h3 := Nat.le_of_dvd (by omega) h2
+    have h4 : Int.gcd c m % 2 = 1 := by
+      obtain ⟨r, hr⟩ := h2
+      rcases Nat.mod_two_eq_zero_or_one (Int.gcd c m) with h | h
+      · rw [hr, Nat.mul_mod, h] at hm; simp at hm
+      · exact h
+    refine ⟨Int.gcd c m / 2, by omega, by omega, by omega, ?_⟩
+    rwa [show 2 * (Int.gcd c m / 2) + 1 = Int.gcd c m by omega]
+  obtain ⟨k, k1, k2, k3, k4⟩ := odd g₁
+  obtain ⟨j, j1, j2, j3, -⟩ := odd g₂
+  -- the first tour, read so that the place `i` of the second is in the column 2
+  obtain ⟨T₁, G₁⟩ := T.read hε (τ i - 2 * ε) 0
+  set p' := fun n => p (ε * n + (τ i - 2 * ε)) + (0 : ℤ) • s with hp'
+  have ε2 : ε * ε = 1 := by rcases hε with rfl | rfl <;> rfl
+  have at' : ∀ (l : ℤ) (g : ℕ) (r : ℤ), ε * (τ l - τ i) - (g - 2) = d * r →
+      ∃ a, ∀ y, pt s q l y = pt s p' g (y + a) := by
+    intro l g r h1
+    have h2 : τ l = ε * g + (τ i - 2 * ε) + (ε * r) * d := by
+      linear_combination ε * h1 - (τ l - τ i) * ε2
+    refine ⟨η l + ε * r * c, fun y => ?_⟩
+    have h3 := hτ l
+    rw [h2, T.pt_shift] at h3
+    simp only [pt, hp'] at h3 ⊢
+    rw [h3]; module
+  obtain ⟨a, ha⟩ := at' i 2 0 (by simp)
+  have X0 : 1 ≤ X := by omega
+  have Y0 : 1 ≤ Y := by omega
+  obtain ⟨x, rfl⟩ : ∃ x : ℕ, X = x := ⟨X.toNat, by omega⟩
+  obtain ⟨y₀, rfl⟩ : ∃ x : ℕ, Y = x := ⟨Y.toNat, by omega⟩
+  obtain ⟨w, hw⟩ := at' (i + ε') (x + 2) n (by push_cast; linarith)
+  obtain ⟨b, hb⟩ := at' (i + 2 * ε') (y₀ + 2) n' (by push_cast; linarith)
+  obtain ⟨z, h, e, e', hh, he, he', H⟩ := exists_heights hm k1 k4 j1 j2 a b
+  have g₁' : Int.gcd (ε * c) m = 2 * k + 1 := by rw [gcd_sign hε, k3]
+  have hc : ((2 * k + 1 : ℕ) : ℤ) ∣ ε * c := by rw [← g₁']; exact Int.gcd_dvd_left _ _
+  have go : ∀ {q' : ℤ → A} {c'' : ℤ}, Tour s m d q' c'' → graph s q' = graph s q →
+      Int.gcd c'' m = 2 * j + 1 → (∀ y, pt s q' 1 y = pt s p' (x + 2 : ℕ) (y + (w + z))) →
+      ((∀ y, pt s q' 0 y = pt s p' 2 (y + (a + z))) ∧
+        (∀ y, pt s q' 2 y = pt s p' (y₀ + 2 : ℕ) (y + (b + z))) ∧
+        (∀ y, Od m k y → ¬ Ev m j (y - (a + z))) ∧ ∀ y, Od m j (y - (b + z)) →
+          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e')) ∨
+      ((∀ y, pt s q' 2 y = pt s p' 2 (y + (a + z))) ∧
+        (∀ y, pt s q' 0 y = pt s p' (y₀ + 2 : ℕ) (y + (b + z))) ∧
+        (∀ y, Od m k y → ¬ Od m j (y - (a + z))) ∧ ∀ y, Ev m j (y - (b + z)) →
+          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e')) →
+      PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+    intro q' c'' T₂ G₂ g₂' q1 hq
+    have D' : Disjoint (graph s p') (graph s q') := by rw [G₁, G₂]; exact D
+    have hG' : graph s p' ⊔ graph s q' ⊔ circulantGraph {s} = G := by rw [G₁, G₂]; exact hG
+    rcases hXY with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2⟩
+    · exact isHamiltonDecomposableInto_of_plan T₁ T₂ (by omega) (by omega) k1 j1 k2 j2 g₁' g₂' hh
+        (planA hd (by omega) (by omega) (by omega) (by omega) k4 k2 he he' hh hc) D' hG' q1 hq
+    · obtain rfl : x = 1 := by omega
+      obtain rfl : y₀ = 2 := by omega
+      exact isHamiltonDecomposableInto_of_plan T₁ T₂ (by omega) (by omega) k1 j1 k2 j2 g₁' g₂' hh
+        (planB (e := e) hd (by omega) k2 he') D' hG' q1 hq
+  have lifted : ∀ (l : ℤ) (g : ℕ) (a : ℤ), (∀ y, pt s q l y = pt s p' g (y + a)) →
+      ∀ y, q l + z • s + y • s = pt s p' g (y + (a + z)) := by
+    intro l g a h1 y
+    have := h1 (y + z)
+    rw [show y + z + a = y + (a + z) by ring] at this
+    rw [← this, pt]; module
+  rcases H with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · obtain ⟨T₂, G₂⟩ := T'.read hε' i z
+    refine go T₂ G₂ (by rw [gcd_sign hε', j3]) ?_ (Or.inl ⟨?_, ?_, h1, h2⟩)
+    · intro y; rw [← lifted _ _ _ hw]; simp only [pt]; congr 3; ring
+    · intro y; have := lifted _ _ _ ha y; push_cast at this; rw [← this]; simp only [pt]
+      congr 3; ring
+    · intro y; rw [← lifted _ _ _ hb]; simp only [pt]; congr 3; ring
+  · have hε₂ : -ε' = 1 ∨ -ε' = -1 := by omega
+    obtain ⟨T₂, G₂⟩ := T'.read hε₂ (i + 2 * ε') z
+    refine go T₂ G₂ (by rw [gcd_sign hε₂, j3]) ?_ (Or.inr ⟨?_, ?_, h1, h2⟩)
+    · intro y; rw [← lifted _ _ _ hw]; simp only [pt]; congr 3; ring
+    · intro y; have := lifted _ _ _ ha y; push_cast at this; rw [← this]; simp only [pt]
+      congr 3; ring
+    · intro y; rw [← lifted _ _ _ hb]; simp only [pt]; congr 3; ring
+
+/-- **Two bundles joined.** -/
+theorem isHamiltonDecomposableInto_of_bundles [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')
+    (hd : d % 2 = 1) (h7 : 7 ≤ d) (hm : m % 2 = 1) (g₁ : Int.gcd c m ≠ 1) (g₂ : Int.gcd c' m ≠ 1)
+    (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  choose τ η hτ using fun i => T.surj (q i)
+  choose κ θ hκ using fun i => T'.surj (p i)
+  -- the class modulo `s`
+  have cl : ∀ {p : ℤ → A} {c : ℤ}, Tour s m d p c → ∀ {i i' : ℤ}, (d : ℤ) ∣ i - i' →
+      ∃ y, p i = pt s p i' y := by
+    rintro p c T i i' ⟨n, hn⟩
+    obtain rfl : i = i' + n * d := by linarith
+    exact ⟨n * c, by rw [T.shift_int, pt]⟩
+  have two : ∀ {p : ℤ → A} {c : ℤ}, Tour s m d p c → ∀ {i i' y : ℤ}, p i = pt s p i' y →
+      (d : ℤ) ∣ i - i' := by
+    intro p c T i i' y h
+    exact T.inj (y := 0) (y' := y) (by rw [← h]; simp [pt])
+  have hp := of_path T T' hd h7 hm g₁ g₂ D hG hτ
+  have hq := of_path T' T hd h7 hm g₂ g₁ D.symm (G := G) (by rw [sup_comm (graph s q)]; exact hG) hκ
+  refine (exists_path hd h7 (τ := τ) (κ := κ) (fun i => ?_) (fun i h => ?_) fun i j => ?_).elim hp
+      hq
+  · refine T.inj (y := η (i + d) - c') (y' := η i) ?_
+    have h1 := hτ (i + d)
+    rw [T'.shift, hτ i] at h1
+    simp only [pt] at h1 ⊢
+    rw [sub_smul, ← add_sub_assoc, ← h1, add_sub_cancel_right]
+  · obtain ⟨n, hn⟩ := h
+    have h1 := hτ (i + 1)
+    rw [show τ (i + 1) = τ i + n * d by linarith, T.pt_shift] at h1
+    have h2 : q (i + 1) = pt s q i (η (i + 1) + n * c - η i) := by
+      rw [h1]
+      have := hτ i
+      simp only [pt] at this ⊢
+      rw [this]; module
+    have := small (two T' h2) (by omega) (by omega)
+    omega
+  · constructor
+    · rintro ⟨n, hn⟩
+      have h1 := hτ i
+      rw [show τ i = j + n * d by linarith, T.pt_shift] at h1
+      refine two T' (y := θ j + (η i + n * c)) ?_
+      rw [h1]
+      have := hκ j
+      simp only [pt] at this ⊢
+      rw [this]; module
+    · rintro ⟨n, hn⟩
+      have h1 := hκ j
+      rw [show κ j = i + (-n) * d by linarith, T'.pt_shift] at h1
+      refine dvd_sub_comm.1 (two T (y := η i + (θ j + -n * c')) ?_)
+      rw [h1]
+      have := hτ i
+      simp only [pt] at this ⊢
+      rw [this]; module
+
+end LiftedTours

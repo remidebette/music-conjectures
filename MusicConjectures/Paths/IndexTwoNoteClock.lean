@@ -20,7 +20,7 @@ The first two are cases of a theorem of E. E. Westlund, Discrete Math. 312 (2012
 result p. 3229, which asks nothing of the numbers of tours of `a` and `b`; the proof here is ours
 (`IndexTwo.lean`). The case that the third leaves out is E. E. Westlund, Discrete Math. 331 (2014)
 117–132, Theorem 3.4 (1) p. 119, for an even number of notes, and M. Dean, J. Combin. Des. 15 (2007)
-91–97, for an odd number; they are cited, not proved here.
+91–97, for an odd number; they are cited, not proved here. `OddNoteClock.lean` proves the second.
 -/
 
 @[expose] public section
