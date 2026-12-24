@@ -112,6 +112,7 @@ public import MusicConjectures.Paths.ShiftParity
 public import MusicConjectures.Paths.OddSplit
 public import MusicConjectures.Paths.LiftedEvenIndex
 public import MusicConjectures.Paths.LiftedSameClass
+public import MusicConjectures.Paths.LiftedOddOrder
 public import MusicConjectures.Paths.NinetyLayouts
 public import MusicConjectures.Paths.EvenNoteClock
 public import MusicConjectures.Paths.SixWalks

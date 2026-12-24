@@ -160,6 +160,9 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   elements that generate. No other hypothesis; axioms `propext`, `Classical.choice`, `Quot.sound`.
   `exists_three_hamiltonian_cycles` (`SixWalks.lean`) states it with Mathlib's notions only: three
   Hamiltonian cycles as closed walks, no edge on two of them, every edge on one.
+  - *An independent check.* `scripts/alspach_audit.py` follows the cases of the proof without reading Lean: up to 160 notes
+    each of the 2 945 074 choices falls in one. For examples of each case it builds three tours, by lifting and exchanges
+    where the proof does (places searched at random), and checks them from scratch.
   - *What is known.* For an odd `n` this is Dean 2007. For an even `n` the published pieces are Dean 2006 and
     Westlund 2012 and 2014 (the join is in the item on `NoteClockSix.lean` below, and for the rest the
     theorems on layers here). The preprint of Peng and Wu above claims the wider statement, for every finite
@@ -363,20 +366,68 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     more, `g > x`, and the order `N / g` is small, or parity is in the way with `g > x + 1`
     (`scripts/alspach_layers.py --rule 40` lists them). Each choice of steps with such layers is settled by
     another pair of its steps, or by the lifted tours.
-- **What other finite commutative groups still need.** The theorems for layers of 17 elements or more
-  hold in any of them. Missing:
-  - *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same
-    way; only cyclic layers are in the table, and the statement is for note clocks.
-  - *Parity with an even number of layers.* On a note clock `x` is then always odd. In a product it can be
-    even; the first and the last layer are then run in opposite directions, and the exchange in the last
-    gap cuts the tour instead of turning it.
-  - *Parity with `b` or `c` of even index in `H`*: our tour of a layer with the pair of edges needs
-    both odd.
-  - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
-    neighbours never include one (it would make their number odd), but a product can have two.
-  - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
-    particular to note clocks. Of the products of two note clocks up to 48 elements, 1 425 choices are
-    not covered by the refereed theorems compared; how many our theorems settle was not counted.
+- **What finite commutative groups that are not cyclic still need.** `scripts/alspach_products.py` takes every
+  choice of three steps, none its own opposite, on a product of two note clocks that is not one note clock (all
+  choices up to sign, symmetric ones included), and looks for a theorem here whose hypotheses hold.
+
+  | Elements, at most | Choices | Settled | Left | Left, of odd order |
+  |---|---|---|---|---|
+  | 48 | 7 890 | 2 024 | 5 866 | 849 |
+  | 72 | 48 648 | 17 267 | 31 381 | 1 713 |
+
+  All 7 890 choices up to 48 elements split by computer (`scripts/alspach_six.py`); the published theorems compared cover
+  all but 1 425 of them.
+  - *What holds already in any finite commutative group.* A step `s` of odd order and index 7 or more, with four
+    different neighbours modulo `s` (`LiftedOddOrder.lean`, `isHamiltonDecomposableInto_of_odd_order`), or index 6 or
+    more when `r = ±t` modulo `s` (`isHamiltonDecomposableInto_of_odd_order_same`); `s` of odd index on which a map to `ZMod 2`
+    is 1 (`LiftedEven.lean`, `LiftedParity.lean`); layers of 17 elements or more; a step of order 6 and its double.
+  - *Missing, by size* (choices left up to 72 elements, by the step `s` of largest index `d`):
+    1. **`s` of even order and even index `d ≥ 6`**, `r`, `-r`, `t`, `-t` different modulo `s`: 9 928 with `d ≥ 8`, 1 358 with
+       `d = 6`. For `d ≥ 8` the exchanges are in Lean for any group as soon as one bundle has an odd
+       number of tours and the other an odd number or an even shift (`LiftedTwoOdd.lean`, `LiftedLong.lean`). What is
+       missing is the parity of the shifts: `ShiftParity.lean` and `OddSplit.lean` ask that `r` and `t` be multiples of
+       one element that goes through all classes, which a product need not have. If a map to
+       `ZMod 2` takes `s` to 1, the two shifts have an even sum, so a sharing with both odd has to be found.
+    2. *`s` of index 2, 3, 4 or 5*, the largest of the three: nothing is lifted. On note clocks another step or the
+       layers do it; in a product all three can be small, as on 3 × 3 or 5 × 5 elements.
+    3. *`2r` or `2t` a multiple of `s`*, `d ≥ 6`: the web modulo `s` then has steps equal to their own opposite, which
+       our theorem on four neighbours leaves out.
+    4. *`r = ±t` modulo `s`, `s` of even order*, `d ≥ 8`: 1 666. The same parity as in 1.
+    5. *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same
+       way; only cyclic layers are in the table, and the statement is for note clocks.
+    6. *Parity with an even number of layers.* On a note clock `x` is then always odd. In a product it can be
+       even, and our exchange in the last gap (`WrapLayers.lean`) needs an odd number. And *parity with `b` or `c` of even index in `H`*: our tour of a
+       layer with the pair of edges needs both odd.
+    7. *The counting* of `exists_few_tours`, which finds a step with few enough tours for the layers, uses that common
+       factors describe the parts a step reaches; that is particular to note clocks.
+  - *Reachable next*: 1 with `d ≥ 8`, since only the choice of the sharing is missing. A group of odd order has
+    only 2 left (indices 3 and 5; Westlund, Liu and Kreher 2009 treat them).
+  - *A step equal to its own opposite* is excluded everywhere here. On a note clock six neighbours never
+    include one (it would make their number odd), but a product can have two.
+- **How far the site's statement is.** The problem on Left to Solve asks for every finite commutative group and every
+  even number of neighbours. Its smallest open step about six neighbours takes all products of note clocks of prime
+  power size, steps equal to their own opposite included. The theorem here gives the products that are one
+  note clock, so it does not close that step. `exists_walks` (`SixWalks.lean`) turns our decompositions into closed
+  walks, the shape of its conclusion.
+- **A port to Lean 4.33.1**, the site's version, was not tried. The theorem uses 62 modules here (about 25 000 lines),
+  and 4 of PaperLib and 11 of Tau Ceti, which the site does not have, for one equivalence: a Hamiltonian cycle is a
+  connected subgraph where each note has two neighbours. That would be proved apart from them; the rest is a matter of names
+  that changed in Mathlib.
+- **What the kernel checks by computation** for the theorem on six neighbours, with the time to check the whole file on one
+  desktop:
+
+  | File (`MusicConjectures/Paths/` unless said) | `decide +kernel` | Seconds | What is checked |
+  |---|---|---|---|
+  | `Layouts1.lean` to `Layouts6.lean` | 22, 15, 10, 28, 9, 23 | 6, 6, 6, 15, 6, 14 | explicit tours, up to 36 notes |
+  | `SmallLayers1.lean` to `SmallLayers4.lean` | 58, 60, 86, 41 | 7, 17, 26, 16 | layers of 5 to 16 notes |
+  | `NinetyLayouts.lean` | 3 | 14 | explicit tours of three graphs on 90 notes |
+  | `EvenNoteClock.lean` | 1 | 5 | the choices left on 90 notes are those three, up to a unit |
+  | `WPath.lean` (`KnownResultsPaperLib/Combinatorics/Graph/`) | 2 | 6 | W-paths in short columns |
+  | `WindowTours.lean` | 2 | 4 | the patterns of steps 2, 3, 6 and 3, 4, 6 |
+  | `AnyLayers.lean`, `DoubleLayers.lean` | 2, 1 | 5, 5 | identities between truth values |
+
+  The times are for one run of each file, some with other work on the machine, and include loading the imports. No file
+  takes a minute. Small facts proved by a plain `decide` are not listed.
 - **Up to 200 notes** (`scripts/alspach_layers.py --count 200`): the refereed theorems compared leave
   3 269 choices, and the theorems on layers settle all: 3 090 with `g ≤ x`, 175 by two merges in a gap,
   4 with small layers. No shape is left, so the window families have nothing to take away.
