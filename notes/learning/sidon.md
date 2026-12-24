@@ -69,6 +69,8 @@ p. 107 (note clocks, Singer's sets). Lean:
   keeps equal sums equal.
 - `KnownResults/Combinatorics/Additive/SidonGreedy.lean`: a group of odd order `n` has one with
   `n ≤ #S ^ 3`.
+- `KnownResults/Combinatorics/Additive/SidonCubeRoot.lean`: every group has one with `3 n ≤ 4 #S ^ 3`, so
+  Green's `0.01 √n` is reached for `n` up to `5.625 · 10¹¹`.
 - `KnownResultsPaperLib/Combinatorics/Additive/ParabolaSidon.lean`: the points `(x, x²)` over a finite
   field of odd characteristic.
 
