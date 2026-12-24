@@ -17,6 +17,9 @@ each residue once, by such steps, and never steps twice in a row along the same 
 
 **Theorem** (`exists_turning_order`). There is one for every odd `p > 1` and every such `t`.
 
+`HasTurningOrder` states the notion for steps `± tⁱ`, `i` modulo any `q`, with `i` moving by one
+each time; for `q = 3` that is the above (`hasTurningOrder_three`). For `q ≥ 5` it is open.
+
 Proof (`notes/problems/gillibert-fair-traversal.md`, "One line outside N"). Write the residues as
 `κ t`, and pair each *bottom* `2j - 1` with the *top* `2j` above it. With `m = 1/t`, adding `1` or
 `1 + t` to a bottom leads to a top, and on the numbers `j` this is a rotation of `ℤ/H`, with `H` =
@@ -34,6 +37,15 @@ Ours (no source): the statement and the proof. Used for the groups of order `3p`
 @[expose] public section
 
 namespace TurningOrder
+
+/-- **A turning order** of `ℤ/p` for a residue `t` and an exponent modulo `q`: the residues
+`x 0, …, x (p - 1)` are all different, the step from `x k` to `x (k + 1)` is `± t ^ l (k + 1)`, and
+the exponent `l` moves by `1` or `-1` modulo `q` each time. (In use `t ^ q = 1`.) -/
+def HasTurningOrder (p q : ℕ) (t : ZMod p) : Prop :=
+  ∃ (x : ℕ → ZMod p) (l : ℕ → ZMod q), (∀ i < p, ∀ j < p, x i = x j → i = j) ∧
+    (∀ k, l (k + 1) = l k + 1 ∨ l (k + 1) = l k - 1) ∧
+    ∀ k, k + 1 < p → x (k + 1) = x k + t ^ (l (k + 1)).val ∨
+      x (k + 1) = x k - t ^ (l (k + 1)).val
 
 /-- **The cycles of a rotation, one after the other.** The rotation by `s` of the residues below
 `H` has `d = gcd s H` cycles. The walk `a 0, b 0 = a 1, b 1 = a 2, …` follows the rotation from `o`
@@ -313,5 +325,12 @@ theorem exists_turning_order {p : ℕ} (hp : Odd p) (hp1 : 1 < p) (t : ZMod p)
         rcases hstep (k / 2) (by omega) with h5 | h5
         · right; rw [h5]; ring
         · left; rw [h5]; push_cast; ring
+
+/-- **For `q = 3` there is always a turning order.** -/
+theorem hasTurningOrder_three {p : ℕ} (hp : Odd p) (hp1 : 1 < p) (t : ZMod p)
+    (ht : t ^ 2 + t + 1 = 0) : HasTurningOrder p 3 t := by
+  obtain ⟨x, l, hx, hl, hs⟩ := exists_turning_order hp hp1 t ht
+  have h3 : ∀ a b : ZMod 3, a ≠ b → b = a + 1 ∨ b = a - 1 := by decide
+  exact ⟨x, l, hx, fun k => h3 _ _ (hl k), hs⟩
 
 end TurningOrder

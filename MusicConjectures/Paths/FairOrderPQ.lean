@@ -17,7 +17,8 @@ of order `q`, the Cayley graph `mulCayley S` has a nonempty list of Hamiltonian 
 edge equally often. The elements of order `q` are those outside the normal subgroup `N` of order
 `p`. Two of them in different subgroups of order `q` generate `G`, so the hypothesis contains that
 `S` generates `G`. The remaining generating sets (all the generators outside `N` in one subgroup
-of order `q`, and one at least in `N`) are open.
+of order `q`, and one at least in `N`) are treated in `FairOrderThreePrime.lean`: settled for
+`q = 3`, open for `q ≥ 5`.
 
 No model of `G` is chosen: the proof works with a map `φ` onto `ℤ/q` of kernel `N` (`IsPQ`), which
 every such group has (`exists_isPQ`).
@@ -199,6 +200,16 @@ theorem sum_outside_nonpos (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2
     have hL3' : 2 * (L.card : ℚ) + 3 ≤ q := by exact_mod_cast hL3
     nlinarith [mul_le_mul_of_nonneg_right hL3' hA.le]
 
+omit [Fintype G] in
+/-- The sum of a weighting `F` of the colours along a cycle or path that uses two colours. -/
+theorem sum_colours_two (S : Finset G) (F : Finset G → ℚ) (g g' : G) (u v : ℚ) (m : Finset G → ℕ)
+    (hg : ({g, g⁻¹} : Finset G) ∈ colours S) (hg' : ({g', g'⁻¹} : Finset G) ∈ colours S)
+    (hm : ∀ x ∈ colours S,
+      (m x : ℚ) = u * (if g ∈ x then 1 else 0) + v * (if g' ∈ x then 1 else 0)) :
+    ∑ x ∈ colours S, (m x : ℚ) * F x = u * F {g, g⁻¹} + v * F {g', g'⁻¹} := by
+  rw [← sum_colours_mem S F hg, ← sum_colours_mem S F hg', mul_sum, mul_sum, ← sum_add_distrib]
+  exact sum_congr rfl fun x hx => by rw [hm x hx]; ring
+
 /-- **The theorem, for a map onto `ℤ/q`.** -/
 theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2) (S : Finset G)
     (hline : ¬ ∃ H : Subgroup G, Nat.card H = q ∧ ∀ s ∈ S, φ s ≠ 1 → s ∈ H) :
@@ -242,14 +253,6 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
     by_contra hcon
     obtain ⟨p', hp', hpos⟩ := exists_path_of_cycle hc hG1 _ F (not_le.1 hcon)
     exact absurd hpos (not_lt.2 (hno p' hp'))
-  -- the sum along a cycle or path that uses two colours
-  have hsum : ∀ (g g' : G) (u v : ℚ) (m : Finset G → ℕ), ({g, g⁻¹} : Finset G) ∈ colours S →
-      ({g', g'⁻¹} : Finset G) ∈ colours S →
-      (∀ x ∈ colours S, (m x : ℚ) = u * (if g ∈ x then 1 else 0) + v * (if g' ∈ x then 1 else 0)) →
-      ∑ x ∈ colours S, (m x : ℚ) * F x = u * F {g, g⁻¹} + v * F {g', g'⁻¹} := by
-    intro g g' u v m hg hg' hm
-    rw [← sum_colours_mem S F hg, ← sum_colours_mem S F hg', mul_sum, mul_sum, ← sum_add_distrib]
-    exact sum_congr rfl fun x hx => by rw [hm x hx]; ring
   have hppos : (0 : ℚ) < p := by exact_mod_cast hp.pos
   let O := (colours S).filter fun c => ∀ x ∈ c, φ x ≠ 1
   let M := (colours S).filter fun c => ¬ ∀ x ∈ c, φ x ≠ 1
@@ -274,7 +277,7 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
         (hO _ hs s (hself s)) hds (hΓ _ (hOS hd) _ (hself d)) (hΓ _ (hOS hd) _ (hself' d))
         (hΓ _ (hOS hs) _ (hself s))
       have h1 := hcyc c hc
-      rw [hsum d s (p * (q - 2)) (p * 2) _ (hOS hd) (hOS hs) fun x hx => by
+      rw [sum_colours_two S F d s (p * (q - 2)) (p * 2) _ (hOS hd) (hOS hs) fun x hx => by
         rw [hcnt x (inv_mem_colour hx)]; push_cast [Nat.cast_sub hq1]; ring] at h1
       by_contra hcon
       nlinarith [mul_pos hppos (not_le.1 hcon)]
@@ -282,7 +285,7 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
       obtain ⟨c, hc, hcnt⟩ := h.exists_cycle_one hp (Γ := Γ) (hO _ hd d (hself d)) hφ hne
         (hΓ _ (hOS hd) _ (hself d)) (hΓ _ (hOS hs) _ (hself s))
       have h1 := hcyc c hc
-      rw [hsum d s (p * (q - 1)) p _ (hOS hd) (hOS hs) fun x _ => by
+      rw [sum_colours_two S F d s (p * (q - 1)) p _ (hOS hd) (hOS hs) fun x _ => by
         rw [hcnt x]; push_cast [Nat.cast_sub hq0]; ring] at h1
       by_contra hcon
       nlinarith [mul_pos hppos (not_le.1 hcon)]
@@ -311,7 +314,7 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
     obtain ⟨w, hw, hcnt⟩ := h.exists_path_ker hp (Γ := Γ) (hMker _ hm n (hself n)) hn1
       (hO _ hc s (hself s)) (hΓ _ (hMS hm) _ (hself n)) (hΓ _ (hOS hc) _ (hself s))
     have h1 := hno w hw
-    rwa [hsum n s (q * (p - 1)) (q - 1) _ (hMS hm) (hOS hc) fun x _ => by
+    rwa [sum_colours_two S F n s (q * (p - 1)) (q - 1) _ (hMS hm) (hOS hc) fun x _ => by
       rw [hcnt x]; push_cast [Nat.cast_sub hq0, Nat.cast_sub hp.pos]; ring] at h1
   have hdouble : (O.card : ℚ) * (q * (p - 1)) * ∑ m ∈ M, F m +
       M.card * (q - 1) * ∑ c ∈ O, F c ≤ 0 := by

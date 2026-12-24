@@ -326,6 +326,16 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    `FairOrderPQCycles.lean` (the words of step 2 and the paths of step 5, with their counts; the
    word d^(q−1−k) s d^−(k−1) s is used for every k from 1 to q − 1).
 
+6. **Done**: `MusicConjectures/Paths/FairOrderThreePrime.lean`, theorem `fair_order_three_mul_prime`:
+   for a non-abelian group G of order 3p, p > 3 prime, and any `S : Finset G` that generates G,
+   `mulCayley S` is fair. It follows from `fair_order_pq_of_turning`, the same for any order pq
+   (q ≠ 2) under one hypothesis: ℤ/p has a turning order (`HasTurningOrder`, section "One line
+   outside N") for every t ≠ 1 with t^q = 1. `TurningOrder.lean` proves that hypothesis for q = 3
+   (`exists_turning_order`, for every odd p > 1 and t with t² + t + 1 = 0, p prime or not): the
+   Lean proof writes the order as bottom, top, bottom, top, …, which treats m even and m odd with
+   one lemma on the cycles of a rotation (`exists_cycles_walk`). The path through the line first is
+   `IsPQ.exists_path_line`, for every q; the mixture is again by `fair_of_dual`.
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -359,7 +369,7 @@ What no source above covers, to our knowledge: a family of non-nilpotent groups 
 the first being the non-abelian groups of order pq (ℤ/p ⋊ ℤ/q, q odd dividing p − 1; order 21 is
 inside the census, by search). The next section settles them except for one kind of generating set.
 
-## Groups of order pq (our proof; in Lean except the last step for q = 3; one case open for q ≥ 5)
+## Groups of order pq (our proof, in Lean; one case open for q ≥ 5)
 
 G = ℤ/p ⋊ ℤ/q with p, q odd primes, q dividing p − 1: the maps x ↦ rⁱx + a of ℤ/p, r of order q.
 N is the normal subgroup of order p (the translations). An element outside N has order q; two
@@ -372,7 +382,7 @@ find Hamiltonian paths or cycles with rational weights whose weighted colour cou
 **Theorem.** Let S generate G. If the generators outside N do not all lie on one line, the
 Cayley graph of S has a fair traversal. (Generators in N are allowed.)
 
-**Theorem for q = 3 (on paper and by script, not in Lean).** Every connected Cayley graph of a
+**Theorem for q = 3 (`fair_order_three_mul_prime`).** Every connected Cayley graph of a
 non-abelian group of order 3p has a fair traversal: the remaining case is settled by the
 turning order below.
 
