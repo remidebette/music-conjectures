@@ -291,13 +291,82 @@ theorem State.const (S : State C m B e σ) (h1 : One (up m s) σ) {α : Type*} (
   simpa using this
 
 omit [AddCommGroup T] in
+/-- With 8 notes or more, two other edges with four different ends. -/
+theorem exists_spare [Finite T] (hD : ∀ r v, ((C r).neighborSet v).encard = 2) (hT : 8 ≤ Nat.card T)
+    (p q : Bool → T) : ∃ p' q' : Bool → T, (∀ r, (C r).Adj (p' r) (q' r)) ∧
+      (∀ r, s(p r, q r) ≠ s(p' r, q' r)) ∧ p' false ≠ p' true ∧ p' false ≠ q' true ∧
+        q' false ≠ p' true ∧ q' false ≠ q' true := by
+  classical
+  have := Fintype.ofFinite T
+  rw [Nat.card_eq_fintype_card] at hT
+  have nb : ∀ r v, ∃ x y, x ≠ y ∧ ∀ w, (C r).Adj v w ↔ w = x ∨ w = y := fun r v => by
+    obtain ⟨x, y, hxy, h⟩ := Set.encard_eq_two.1 (hD r v)
+    exact ⟨x, y, hxy, fun w => by rw [← mem_neighborSet, h]; simp⟩
+  have pick : ∀ F : Finset T, F.card ≤ 6 → ∃ x, x ∉ F := fun F hF => by
+    by_contra h
+    push Not at h
+    have : F = Finset.univ := Finset.eq_univ_iff_forall.2 h
+    rw [this, Finset.card_univ] at hF
+    omega
+  obtain ⟨x, hx⟩ := pick {p false, q false} (Finset.card_le_two.trans (by omega))
+  obtain ⟨y, _, -, hy⟩ := nb false x
+  have hxy := (hy y).2 (Or.inl rfl)
+  obtain ⟨x₁, x₂, -, h1⟩ := nb true x
+  obtain ⟨z, hz⟩ := pick {p true, q true, x, y, x₁, x₂} Finset.card_le_six
+  obtain ⟨w₁, w₂, h2, h3⟩ := nb true z
+  obtain ⟨w, hw, hwy⟩ : ∃ w, (C true).Adj z w ∧ w ≠ y := by
+    by_cases h : w₁ = y
+    exacts [⟨w₂, (h3 _).2 (Or.inr rfl), fun k => h2 (h.trans k.symm)⟩,
+      ⟨w₁, (h3 _).2 (Or.inl rfl), h⟩]
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx hz
+  have hwx : w ≠ x := by
+    rintro rfl
+    rcases (h1 z).1 hw.symm with h | h
+    exacts [hz.2.2.2.2.1 h, hz.2.2.2.2.2 h]
+  refine ⟨fun r => bif r then z else x, fun r => bif r then w else y, ?_, ?_, Ne.symm hz.2.2.1,
+    hwx.symm, Ne.symm hz.2.2.2.1, hwy.symm⟩
+  · rintro (_ | _)
+    exacts [hxy, hw]
+  · rintro (_ | _) h <;> rcases Sym2.eq_iff.1 h with ⟨h4, h5⟩ | ⟨h4, h5⟩ <;>
+      simp only [Bool.cond_true, Bool.cond_false] at h4 h5 <;> tauto
+
+/-- Three layers or more, or two layers of 8 notes or more that `s` moves. -/
+def Room (m : ℕ) (s : T) : Prop := 2 ≤ m ∨ m = 1 ∧ s ≠ 0 ∧ 8 ≤ Nat.card T
+
+theorem Room.pos (h : Room m s) : 1 ≤ m := by rcases h with h | h <;> omega
+
+theorem Room.moves (h : Room m s) : s ≠ 0 ∨ 3 ≤ m + 1 := by
+  rcases h with h | h
+  exacts [Or.inr (by omega), Or.inl h.2.1]
+
 /-- The edges exchanged, as functions of the gap; after the last gap, the last two in turn. -/
-theorem State.exists_edges (S : State C m B e σ) (hm : 2 ≤ m) (full : ∀ r, ∀ g < m, e r g ≠ none) :
+theorem State.exists_edges [Finite T] (S : State C m B e σ) (hm : Room m s)
+    (hD : ∀ r v, ((C r).neighborSet v).encard = 2) (full : ∀ r, ∀ g < m, e r g ≠ none) :
     ∃ p q : Bool → ℕ → T, (∀ r, ∀ g < m, e r g = some (p r g, q r g)) ∧
       (∀ r g, (C r).Adj (p r g) (q r g)) ∧
       (∀ r g, s(p r g, q r g) ≠ s(p r (g + 1), q r (g + 1))) ∧
       ∀ g, p false g ≠ p true g ∧ p false g ≠ q true g ∧ q false g ≠ p true g ∧
         q false g ≠ q true g := by
+  rcases hm with hm | ⟨rfl, -, hT⟩
+  swap
+  · have ex : ∀ r, ∃ p q, e r 0 = some (p, q) := fun r => by
+      obtain ⟨⟨p, q⟩, h⟩ := Option.ne_none_iff_exists'.1 (full r 0 one_pos)
+      exact ⟨p, q, h⟩
+    choose p q hpq using ex
+    obtain ⟨p', q', h1, h2, h3⟩ := exists_spare hD hT p q
+    refine ⟨fun r g => if g % 2 = 0 then p r else p' r, fun r g => if g % 2 = 0 then q r else q' r,
+      fun r g h => ?_, fun r g => ?_, fun r g => ?_, fun g => ?_⟩
+    · obtain rfl : g = 0 := by omega
+      exact hpq r
+    · dsimp only
+      split_ifs
+      exacts [S.adj (hpq r), h1 r]
+    · rcases Nat.mod_two_eq_zero_or_one g with h | h
+      · simpa [h, Nat.add_mod] using h2 r
+      · simpa [h, Nat.add_mod] using (h2 r).symm
+    · dsimp only
+      split_ifs
+      exacts [S.apart (hpq false) (hpq true), h3]
   have ex : ∀ r g, ∃ p q, e r (fold m g) = some (p, q) := fun r g => by
     obtain ⟨⟨p, q⟩, h⟩ := Option.ne_none_iff_exists'.1 (full r _ (fold_lt hm g))
     exact ⟨p, q, h⟩
@@ -314,12 +383,15 @@ theorem State.exists_edges (S : State C m B e σ) (hm : 2 ≤ m) (full : ∀ r, 
 /-- **All exchanges made, one steep tour**: three Hamilton cycles. -/
 theorem State.isHamiltonDecomposableInto [Finite T] {G : SimpleGraph T} (S : State C m B e σ)
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
-    (hd : Disjoint (C false) (C true)) (hm : 2 ≤ m) (full : ∀ r, ∀ g < m, e r g ≠ none)
+    (hd : Disjoint (C false) (C true)) (hm : Room m s) (full : ∀ r, ∀ g < m, e r g ≠ none)
     (hw : ∀ r, e r m = none) (h1 : One (up m s) σ) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (C false ⊔ C true) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 3 := by
-  obtain ⟨p, q, at', adj, turn, apart⟩ := S.exists_edges hm full
-  refine Layers.isHamiltonDecomposableInto (hC false) (hC true) hd (by omega) (Or.inr (by omega))
+  have m1 := hm.pos
+  obtain ⟨p, q, at', adj, turn, apart⟩ := S.exists_edges hm (fun r v =>
+    (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
+      (hC r)).2.2.1.2 v) full
+  refine Layers.isHamiltonDecomposableInto (hC false) (hC true) hd (by omega) hm.moves
     (p₁ := p false) (q₁ := q false) (p₂ := p true) (q₂ := q true) (adj _) (adj _) (turn _) (turn _)
     apart ?_
   intro α F J
@@ -559,7 +631,7 @@ theorem Ready.isHamiltonDecomposableInto [Fintype T] [DecidableEq T] {G : Simple
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (C false ⊔ C true) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 3 := by
   obtain ⟨e, σ, S, h1, full, w1, w2⟩ := R.full hC hT (by simp) hk hl hk2 hl2
-  exact S.isHamiltonDecomposableInto hC hd hm full (by rintro (_ | _) <;> assumption) h1
+  exact S.isHamiltonDecomposableInto hC hd (Or.inl hm) full (by rintro (_ | _) <;> assumption) h1
 
 /-! ### One steep tour less, or the same number -/
 

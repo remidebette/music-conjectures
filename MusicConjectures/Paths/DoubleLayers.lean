@@ -478,7 +478,8 @@ theorem layered_double [Finite A] {p q s : A} (st : Steps p q)
         (fun g h5 h6 => none' g h5 (by omega))
       rwa [k] at this
   rw [← hsup]
-  refine S'.isHamiltonDecomposableInto hC hd (by omega) (fun r g hg => ?_) (fun r => ?_) h1'
+  refine S'.isHamiltonDecomposableInto hC hd (Or.inl (by omega)) (fun r g hg => ?_)
+    (fun r => ?_) h1'
   · by_cases h' : r = true ∧ d ≤ g ∧ g < l
     · obtain ⟨rfl, h5, h6⟩ := h'; exact g1 g h5 h6
     · rw [g2 r g h']

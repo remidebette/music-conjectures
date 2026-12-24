@@ -190,17 +190,20 @@ odd, or if they are passed in opposite ways and it is even. -/
 theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : SimpleGraph T}
     {u v : T} {f : ℕ → T} {N : ℕ} (S : State C m {u + s, v + s} e σ)
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
-    (hd : Disjoint (C false) (C true)) (hm : 2 ≤ m)
+    (hd : Disjoint (C false) (C true)) (hm : Room m s)
     (full : ∀ r, ∀ g < m, e r g ≠ none) (w1 : e false m = some (u, v)) (w2 : e true m = none)
     (h1 : One (up m s) σ) (R : IsRun (C false) f N) (d1 : Dir f N u v)
     (d2 : m % 2 = 0 ∧ Dir f N (u + s) (v + s) ∨ m % 2 = 1 ∧ Dir f N (v + s) (u + s)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (C false ⊔ C true) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 3 := by
-  obtain ⟨p, q, at', adj, turn, apart⟩ := S.exists_edges hm full
+  have m1 := hm.pos
+  obtain ⟨p, q, at', adj, turn, apart⟩ := S.exists_edges hm (fun r v =>
+    (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
+      (hC r)).2.2.1.2 v) full
   have n₁ : ∀ g, p false g ≠ q false g := fun g => (adj _ g).ne
   have n₂ : ∀ g, p true g ≠ q true g := fun g => (adj _ g).ne
   obtain ⟨⟨e₁, e₂, e₃⟩, ⟨D12, D13, D23⟩, U⟩ := colours (h₁ := n₁) (h₂ := n₂) (x := m + 1) (s := s)
-    (hC false) (hC true) hd (by omega) (Or.inr (by omega)) (adj _) (adj _) (turn _) (turn _) apart
+    (hC false) (hC true) hd (by omega) hm.moves (adj _) (adj _) (turn _) (turn _) apart
   have uv := R.adj_of_dir d1
   have uv' : (C false).Adj (u + s) (v + s) := by
     rcases d2 with ⟨-, d2⟩ | ⟨-, d2⟩
@@ -226,7 +229,7 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
     exact h' g (by omega) h2 (Sym2.eq_iff.2 h3)
   have wr : ∀ t, (steep' s (m + 1) n₁ n₂).Adj (pt m m t) (pt m 0 (t + s)) := fun t => by
     rw [pt_eq (by omega), pt_eq (by omega)]
-    exact steep'_wrap (by omega) (Or.inr (by omega)) t
+    exact steep'_wrap (by omega) hm.moves t
   have m0 : ∀ {t t' : T}, pt m m t ≠ pt m 0 t' := fun h => by
     have := ((pt_inj le_rfl (Nat.zero_le _)).1 h).1; omega
   have : Nonempty (Fin (m + 1) × T) := ⟨(0, 0)⟩
@@ -302,33 +305,38 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
       sq (pt m m u) (pt m m v) (pt m 0 (u + s)) (pt m 0 (v + s))
     have old : ∀ {g g' t t'}, g ≤ m → g' ≤ m →
         (steep' s (m + 1) n₁ n₂).Adj (pt m g t) (pt m g' t') →
-        ((g = m ∧ g' = 0 → t ≠ u ∧ t ≠ v) ∧ ¬ (g = 0 ∧ g' = m)) →
+        ((g = m ∧ g' = 0 → t ≠ u ∧ t ≠ v) ∧ (g = 0 ∧ g' = m → t ≠ t' + s)) →
         K.connectedComponentMk (pt m g t) = K.connectedComponentMk (pt m g' t') := by
       intro g g' t t' hg hg' h h'
       refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨h, ?_⟩))
       rw [sq_adj]
       rintro ⟨h | h, -⟩ <;> rcases Sym2.eq_iff.1 h with ⟨h2, h3⟩ | ⟨h2, h3⟩ <;>
         have h2 := (pt_inj (by omega) (by omega)).1 h2 <;>
-        have h3 := (pt_inj (by omega) (by omega)).1 h3 <;> tauto
+        have h3 := (pt_inj (by omega) (by omega)).1 h3 <;> grind
     refine connected_of_const fun i hi t => S.const h1
       (fun i t => K.connectedComponentMk (pt m i t)) (fun g hg t ht => ?_)
       (fun r g hg p' q' h => ?_) (fun t ht => ?_) (fun r p' q' h => ?_) hi t
     · have h1 := ht false _ _ (at' _ g hg)
       have h2 := ht true _ _ (at' _ g hg)
-      refine old (by omega) (by omega) ?_ (by omega)
+      refine old (by omega) (by omega) ?_ ⟨fun h => by omega, fun h k => ?_⟩
+      swap
+      · rcases hm.moves with h' | h'
+        exacts [h' (by simpa using k), by omega]
       rw [pt_eq (by omega), pt_eq (by omega)]
       exact steep'_vert (by omega) (by omega) h1.1 h1.2 h2.1 h2.2
     · rw [at' r g hg] at h
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h
       cases r
-      · constructor <;> refine old (by omega) (by omega) ?_ (by omega) <;> rw [pt_eq (by omega),
+      · constructor <;> refine old (by omega) (by omega) ?_
+          ⟨fun h => by omega, fun h => by omega⟩ <;> rw [pt_eq (by omega),
           pt_eq (by omega)]
         exacts [steep'_one (by omega) _ (Or.inl rfl), steep'_one (by omega) _ (Or.inr rfl)]
-      · constructor <;> refine old (by omega) (by omega) ?_ (by omega) <;> rw [pt_eq (by omega),
+      · constructor <;> refine old (by omega) (by omega) ?_
+          ⟨fun h => by omega, fun h => by omega⟩ <;> rw [pt_eq (by omega),
           pt_eq (by omega)]
         exacts [steep'_two (by omega) _ (Or.inl rfl), steep'_two (by omega) _ (Or.inr rfl)]
-    · exact old le_rfl (Nat.zero_le _) (wr t) ⟨fun _ => ht false _ _ w1, by omega⟩
+    · exact old le_rfl (Nat.zero_le _) (wr t) ⟨fun _ => ht false _ _ w1, fun h => by omega⟩
     · cases r
       · rw [w1] at h
         simp only [Option.some.injEq, Prod.mk.injEq] at h
@@ -392,7 +400,7 @@ theorem layered_wrap [Finite A] {p q s : A} (st : Steps p q)
   obtain ⟨e, σ, S, h1, full, w1, w2⟩ := (H'.ready (count_le_one.1 (by omega))).full hC
     (by rwa [← Nat.card_eq_fintype_card]) Finset.card_le_two (by omega) le_rfl (by omega) (by omega)
   rw [← hsup]
-  exact S.isHamiltonDecomposableInto_wrap hC hd (by omega) full w1 w2 h1 R d1
+  exact S.isHamiltonDecomposableInto_wrap hC hd (Or.inl (by omega)) full w1 w2 h1 R d1
     (Or.inl ⟨by omega, d2⟩)
 
 open ColourSwitch in

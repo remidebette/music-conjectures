@@ -10,6 +10,10 @@ turn, and those of `b`, are two Hamilton cycles that share out the edges. Exchan
 `a` of one square with its two sides `b`: both cycles stay in one piece, and an arc of the first is
 now passed backwards. So a move `s`, other than 0, `a` and `-a`, takes some edge of the first cycle
 to one that is passed in the opposite way (`exists_opposite`).
+
+If the multiples of `a` are half of the group, and those of `b` another half, one switched square
+joins the two tours of `a`. One is then passed upwards and the other downwards (`dir_two`), so a
+move `s` from one half to the other serves (`exists_opposite_two`).
 -/
 
 @[expose] public section
@@ -197,5 +201,114 @@ theorem exists_opposite [Finite A] (st : Steps a b) (ga : AddSubgroup.zmultiples
     rcases opp i k h3 h4 h5 h6 with ⟨d1, d2⟩ | ⟨d1, d2⟩
     · exact ⟨_, _, R, d2, by rwa [e1, e2]⟩
     · exact ⟨_, _, R, d2, by rwa [e1, e2]⟩
+
+/-! ### Two columns -/
+
+/-- In two columns joined by one switch, edges of different columns are passed in opposite ways. -/
+theorem dir_two [Finite A] {L c : ℤ} {w : ℕ → ℤ} (G : Grid a b L 1 c) (st : Steps a b)
+    {f : ℕ → A} {N : ℕ} (R : IsRun (switched a b (Grid.corners a b 1 w)) f N) {y y' : ℤ}
+    (h : ¬ L ∣ y - w 0) (h' : ¬ L ∣ y' - w 0) :
+    (Dir f N (place a b 0 y) (place a b 0 (y + 1)) ∧
+      Dir f N (place a b 1 (y' + 1)) (place a b 1 y')) ∨
+    (Dir f N (place a b 0 (y + 1)) (place a b 0 y) ∧
+      Dir f N (place a b 1 y') (place a b 1 (y' + 1))) := by
+  have h3 := G.three_le
+  have e0 : ∀ {j}, ¬ L ∣ j - w 0 → (switched a b (Grid.corners a b 1 w)).Adj (place a b 0 j)
+      (place a b 0 (j + 1)) := fun h => adj_column G st (by omega) (fun _ => h) (by omega)
+  have e1 : ∀ {j}, ¬ L ∣ j - w 0 → (switched a b (Grid.corners a b 1 w)).Adj (place a b 1 j)
+      (place a b 1 (j + 1)) := fun h => adj_column G st le_rfl (by omega)
+    (fun _ => by simpa using h)
+  refine R.dir_of_piece (e0 h) (e1 h').symm (fun k => ?_) fun F hF => ?_
+  · rw [Sym2.eq_swap (a := place a b 1 (y' + 1))] at k
+    exact absurd (edge_place G (by omega) le_rfl k).1 (by omega)
+  have c0 := two_cuts (g := fun j => F (place a b 0 j)) (L := L)
+    (fun j => by simp only [G.place_period]) (by omega) (x := y) (y := w 0) fun j k1 k2 =>
+      propext (hF _ _ (e0 k2) (fun k => k1 (edge_place G (by omega) (by omega) k).2) fun k => by
+        rw [Sym2.eq_swap (a := place a b 1 (y' + 1))] at k
+        exact absurd (edge_place G (by omega) le_rfl k).1 (by omega))
+  have c1 := two_cuts (g := fun j => F (place a b 1 j)) (L := L)
+    (fun j => by simp only [G.place_period]) (by omega) (x := y') (y := w 0) fun j k1 k2 =>
+      propext (hF _ _ (e1 k2) (fun k => absurd (edge_place G le_rfl (by omega) k).1 (by omega))
+        fun k => by
+          rw [Sym2.eq_swap (a := place a b 1 (y' + 1))] at k
+          exact k1 (edge_place G le_rfl le_rfl k).2)
+  have side : F (place a b 0 (w 0)) ↔ F (place a b 1 (w 0)) := by
+    rw [show place a b 1 (w 0) = place a b 0 (w 0) + b from (Grid.place_add_right 0 _).symm]
+    refine hF _ _ (adj_right st (Or.inl ⟨0, one_pos, rfl⟩)) ?_ ?_
+    · rw [← Grid.place_add_left]; exact edge_ne st _ _
+    · rw [Sym2.eq_swap (a := place a b 1 (y' + 1)), ← Grid.place_add_left]; exact edge_ne st _ _
+  exact (iff_of_eq c0).trans (side.trans (iff_of_eq c1).symm)
+
+/-- **A pair of edges passed in opposite ways**, when the multiples of each step are half of the
+group, not the same half, and `s` is not in that of `a`. -/
+theorem exists_opposite_two [Finite A] (st : Steps a b) (hab : AddSubgroup.closure {a, b} = ⊤)
+    (ha : (AddSubgroup.zmultiples a).index = 2) (hb : (AddSubgroup.zmultiples b).index = 2)
+    {s : A} (hs : s ∉ AddSubgroup.zmultiples a) :
+    ∃ C : Bool → SimpleGraph A,
+      (∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {a, b}) (C r)) ∧
+      Disjoint (C false) (C true) ∧ C false ⊔ C true = circulantGraph {a, b} ∧
+      ∃ f N u v, IsRun (C false) f N ∧ Dir f N u v ∧ Dir f N (v + s) (u + s) := by
+  obtain ⟨L, H, c, G, i1⟩ := exists_grid_index st hab
+  obtain rfl : H = 1 := by omega
+  obtain ⟨L', H', c', G', i2⟩ := exists_grid_index st.symm (by rwa [Set.pair_comm])
+  obtain rfl : H' = 1 := by omega
+  have hL := G.three_le
+  -- `a` is not in the half of `b`
+  have na : a ∉ AddSubgroup.zmultiples b := fun h => by
+    have : AddSubgroup.closure {a, b} ≤ AddSubgroup.zmultiples b := by
+      rw [AddSubgroup.closure_le]
+      rintro x (rfl | rfl)
+      exacts [h, AddSubgroup.mem_zmultiples _]
+    rw [hab, top_le_iff] at this
+    rw [this, AddSubgroup.index_top] at hb
+    omega
+  have even : ∀ k : ℤ, k • a ∈ AddSubgroup.zmultiples b → k % 2 = 0 := fun k hk => by
+    by_contra h
+    refine na ?_
+    have h2 : (k / 2) • (2 • a) ∈ AddSubgroup.zmultiples b :=
+      AddSubgroup.zsmul_mem _ (AddSubgroup.two_smul_mem_of_index_two hb a) _
+    have := sub_mem hk h2
+    rwa [← natCast_zsmul, smul_smul, ← sub_smul, show k - k / 2 * ((2 : ℕ) : ℤ) = 1 by
+      push_cast; omega, one_smul] at this
+  have hL2 := even L (by rw [G.period]; exact zero_mem _)
+  have hc2 := even c (by rw [← G.wrap]; exact AddSubgroup.nsmul_mem_zmultiples b _)
+  have g2 : Int.gcd c L = 2 :=
+    Nat.dvd_antisymm (G.gcd_dvd G') (Int.natCast_dvd_natCast.1 (Int.dvd_coe_gcd
+      (Int.dvd_of_emod_eq_zero hc2) (Int.dvd_of_emod_eq_zero hL2)))
+  have main : ∀ {b' : A} {c' : ℤ}, Grid a b' L 1 c' → Steps a b' → ∀ {w}, Grid.GoodAt a b' 1 w →
+      ∃ C : Bool → SimpleGraph A,
+      (∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {a, b'}) (C r)) ∧
+      Disjoint (C false) (C true) ∧ C false ⊔ C true = circulantGraph {a, b'} ∧
+      ∃ f N u v, IsRun (C false) f N ∧ Dir f N u v ∧ Dir f N (v + s) (u + s) := by
+    intro b' c' G st w hS
+    have e := sup_switched (S := Grid.corners a b' 1 w) st
+    have key : ∀ {K}, K ≤ circulantGraph {a, b'} → (∀ x, (K.neighborSet x).encard = 2) →
+        K.Connected → PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {a, b'}) K :=
+      fun h1 h2 h3 =>
+        PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
+        ⟨‹_›, inferInstance, ⟨h1, h2⟩, h3⟩
+    have k1 := key (e ▸ le_sup_left) (encard_neighborSet st hS.1) hS.2.1
+    have k2 := key (e ▸ le_sup_right) (encard_neighborSet st.symm hS.1.symm) hS.2.2
+    obtain ⟨f, N, R⟩ := exists_isRun k1
+    refine ⟨fun r => bif r then switched b' a (Grid.corners a b' 1 w) else
+      switched a b' (Grid.corners a b' 1 w), ?_, disjoint_switched st, e, f, N, ?_⟩
+    · rintro (_ | _)
+      exacts [k1, k2]
+    obtain ⟨j, hj, k, rfl⟩ := G.surj s
+    obtain rfl : j = 1 := by
+      by_contra h
+      obtain rfl : j = 0 := by omega
+      exact hs ⟨k, by simp [place]⟩
+    obtain ⟨y, h1, h2, -⟩ := exists_free (L := L) (by omega) (w 0) (w 0 - k) 0
+    have add : ∀ y, place a b' 0 y + place a b' 1 k = place a b' 1 (y + k) := fun y => by
+      simp only [place, add_smul]; abel
+    rcases dir_two G st R h1 (y' := y + k) (fun h => h2 (by convert h using 1; ring)) with
+      ⟨d1, d2⟩ | ⟨d1, d2⟩
+    · exact ⟨_, _, R, d1, by rwa [add, add, add_right_comm]⟩
+    · exact ⟨_, _, R, d1, by rwa [add, add, add_right_comm]⟩
+  rcases G.openShape st (by omega) (by omega) with ⟨w, -, h⟩ | ⟨w, -, h⟩
+  · exact main G st h
+  · have := main G.neg st.neg h
+    rwa [circulantGraph_neg] at this
 
 end ColumnTours

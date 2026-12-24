@@ -124,11 +124,19 @@ def small_layers(c: Choice) -> bool:
 
 def even_layers(c: Choice) -> bool:
     """An even number of layers, where parity asks for one exchange more: 8 to 16 places, the layer cyclic, or 17
-    and more, r and t each going all round it, and two tours of s."""
+    and more (8 for two layers), two tours of s, and r and t each making one tour of it, or each two."""
     x, size, n, _, flat, i, j = c.layers
-    if x < 4 or x % 2 or not flat or n % 2 or n == size:
+    if x % 2 or not flat or n % 2 or n == size:
         return False
-    return 8 <= size <= 16 and n <= 2 * x - 1 and cyclic_layer(c) or size >= 17 and n == 2 and i == j == 1
+    if n == 2 and i == j <= 2 and size >= (8 if x == 2 else 17):
+        return True
+    return x >= 4 and 8 <= size <= 16 and n <= 2 * x - 1 and cyclic_layer(c)
+
+
+def two_layers(c: Choice) -> bool:
+    """Two layers of 19 places or more, two tours of s, and r or t in the half of 2 s."""
+    x, size, n, _, flat, _, _ = c.layers
+    return x == n == 2 and size >= 19 and not flat
 
 
 def pair_layers(c: Choice) -> bool:
@@ -305,6 +313,7 @@ HERE = {
     "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
     "SmallLayersGroup.lean: cyclic layers of 5 to 16 places": small_layers,
     "SmallLayersGroup.lean: layers of 8, 12, 16 or 20 places, not cyclic": pair_layers,
+    "TwoLayers.lean: two layers, two tours of s, r or t in the half of 2 s": two_layers,
     "EvenLayers, SmallLayersGroup.lean: an even number of layers, one exchange more": even_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
     "LiftedSameClass, ...Even, ...All.lean: r = t or -t modulo s": same_class,

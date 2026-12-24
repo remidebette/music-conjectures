@@ -321,7 +321,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     fails. Instead the first tour takes `r` everywhere but `t` in one gap, and the second the others. With `d t = c' s`, the
     shifts are `c - z` and `c' + z`, both odd, and the first proof applies. Here the three steps are of different parity types (three different
     nonzero classes modulo the doubles), so an odd shift does help in that kind of choice.
-  - *Count* (`scripts/alspach_groups.py 72`): 5 180 choices, 2 692 of them settled by no other theorem here.
+  - *Count* (`scripts/alspach_groups.py 72`): 5 180 choices, 724 of them settled by no other theorem here.
 - **Small index: one bundle that is a single tour, in any finite commutative group** (`LiftedWhole.lean`). If `r` and
   `t` make two bundles of tours modulo `s`, and the shift of one generates the multiples of `s`, that bundle is one
   Hamilton cycle and the other splits with `s` into two (`of_whole`, in the library before). No exchange is needed, so the
@@ -333,7 +333,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     not, and `s` and `t` generate a subgroup of index `e ≥ 2`. The classes make `e` lines of two. The first tour takes `t`
     and `r` in turn, with `-t` for `t` on `j` of the lines, and the second takes `r` where the first takes `t`.
     `e r + (e - 2 j) t = c s` with `c` prime to `m`, for some `j` from 0 to `e`. The index is `2 e`.
-  - The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 8 467 and 10 087 choices, 2 436 and 5 800
+  - The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 8 467 and 10 087 choices, 1 260 and 364
     settled by no other theorem here.
   - *What it does not reach.* When `c` always has a common factor with `m`, or `r` or `t` is a multiple of `s`, or none of the
     steps is in a special place modulo another. In 148 choices more, of index 12 or 16, a search found one whole tour of
@@ -343,7 +343,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   so they serve in any group when the layer is cyclic. The steps are `a`, `p e` and `q e`; `e` has order `N` from 5 to 16;
   the multiples of `e` are one layer of `x ≥ 3`; `x a = r e`, and the steps `a` make `gcd(r, N)` tours, from 2 to `2 x - 1`.
   Three Hamilton cycles, unless `N`, `r`, `x` are even and `p`, `q` odd. The unconfirmed preprint claims these cases too.
-  *Count* (`scripts/alspach_groups.py 72`): 5 195 choices, 764 of them settled by no other theorem here.
+  *Count* (`scripts/alspach_groups.py 72`): 5 195 choices, 398 of them settled by no other theorem here.
 - **Three whole tours kept by one translation, in any finite commutative group** (`LiftedThree.lean`,
   `LiftedTours.isHamiltonDecomposableInto_of_three_steps`). The three steps, up to sign, are in one class modulo an element
   `g` of index `d ≥ 3`, and this class generates the others; `g` does not need to be a step. The classes make a ring of `d`
@@ -358,7 +358,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   one element `g` as kernel, if each walk comes back `c g` higher with `c` prime to the order of `g`. Three
   patterns on `ZMod 2 × ZMod 4`, found by a search, are in the file, with the three elements that must generate the
   multiples of `g`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 923
-  choices, 305 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
+  choices, 29 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
   of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. The choices with a step of
   index 2 and only even shifts need another way where the group has no such quotient (next item).
 - **An even number of layers, one exchange more, in any finite commutative group** (`EvenLayers.lean`,
@@ -370,8 +370,18 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   `b` and `c` each go all round `H`, one switched square in the layer gives such edges (`OppositePair.lean`). For
   layers of 17 places or more, `x a` must have index 2 in `H` and `b`, `c` must each generate `H`; for cyclic layers of 8 to
   16 places the kernel checks certificates, and only `x a = 0` is left out. The unconfirmed preprint claims these
-  cases too. *Count* (`scripts/alspach_groups.py 72`): 952 choices, 332 of them settled by no other theorem here.
-  *What is left of this kind*: two layers only (96 choices).
+  cases too. *Count* (`scripts/alspach_groups.py 72`): 4 612 choices, 3 716 of them settled by no other theorem here,
+  with the next item. *What is left of this kind*: none of the choices counted.
+- **Two layers, in any finite commutative group.** When `H` has two classes and `a` alone makes two tours, few
+  exchanges are needed, and `H` can be small.
+  - `EvenLayers.lean`, the theorem of the item above, now takes `x = 2` with 8 places or more. It also takes `b` and `c` that make
+    two tours each in `H`: one switched square joins the two tours of `b`, so one is passed upwards and the other downwards
+    (`OppositePair.lean`, `exists_opposite_two`).
+  - `TwoLayers.lean`, `LayerStages.isHamiltonDecomposableInto_of_two_layers`: `b` or `c` is a multiple of `2 a`, and `H` has 19 places or
+    more. One exchange joins the two tours of `a`; a second one, between two places of the same tour, keeps it whole.
+
+  The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 5 959 choices for the second
+  theorem, 496 of them settled by no other theorem here.
 - **Small layers that are not cyclic, in any finite commutative group** (`SmallLayersGroup.lean`,
   `LayerStages.isHamiltonDecomposableInto_of_pair_layers`). The layer `H` is `ZMod k × ZMod M` with `(k, M)` one of (2, 4), (2, 6),
   (2, 8), (4, 4), (2, 10), and there are `x ≥ 3` layers. Any two steps that generate `H` serve, unless `2 x a = 0`; there the search
@@ -380,15 +390,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   numbered places (`Coding`). The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 092
   choices, 247 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 43 128 are settled and 5 520 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 320 of these, which
-  leaves 200:
-  - 100 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 100 with a step of even order and even index 8 or more, the kinds listed below but for some that another
-    theorem settles.
+  hypotheses, not proof). Of the 48 648 choices of three steps, 47 008 are settled and 1 640 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle 1 588 of these, which
+  leaves 52:
+  - 4 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  - 48 with a step of even order and even index 8 or more, one of the kinds listed below.
 
-  By layers: 148 of the 200 have only two layers whichever step goes between them (or one, when two steps
-  generate the group), and 52 have three layers of 24 places.
+  All 52 are in groups of 72 elements, with three layers of 24 places or two layers of 36. The third step makes 12
+  tours in the three layers, or 6 in the two, for 48 of them: more than the exchanges between the layers can join.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless

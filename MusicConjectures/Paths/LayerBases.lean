@@ -198,7 +198,7 @@ theorem Good.isHamiltonDecomposableInto [Finite T] {G : SimpleGraph T} (H : Good
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (C false ⊔ C true) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 3 := by
   classical
-  exact H.fit.state.isHamiltonDecomposableInto hC hd hm H.full
+  exact H.fit.state.isHamiltonDecomposableInto hC hd (Or.inl hm) H.full
     (by rintro (_ | _); exacts [H.last, H.last']) (H.fit.state.one H.tied)
 
 theorem Good.isHamiltonDecomposableInto_wrap [Finite T] {G : SimpleGraph T} {u v : T}
@@ -208,7 +208,7 @@ theorem Good.isHamiltonDecomposableInto_wrap [Finite T] {G : SimpleGraph T} {u v
     (d2 : m % 2 = 0 ∧ Dir f N (u + s) (v + s) ∨ m % 2 = 1 ∧ Dir f N (v + s) (u + s)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (C false ⊔ C true) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 3 :=
-  H.fit.state.isHamiltonDecomposableInto_wrap hC hd hm H.full H.last H.last'
+  H.fit.state.isHamiltonDecomposableInto_wrap hC hd (Or.inl hm) H.full H.last H.last'
     (H.fit.state.one H.tied) R d1 d2
 
 end LayerStages

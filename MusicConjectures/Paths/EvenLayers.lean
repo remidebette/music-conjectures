@@ -18,11 +18,11 @@ changes the number of tours by one, up or down.
   (`one_of_crossed`). An even number of gaps is then left for each colour, and they are filled two
   at a time.
 
-* `layered_even`: an even number `x ≥ 4` of layers of 17 places or more, from a pair of edges of the
-  first colour that are passed in opposite ways.
+* `layered_even`: an even number of layers of 17 places or more, or two layers of 8 places or more,
+  from a pair of edges of the first colour that are passed in opposite ways.
 * **`isHamiltonDecomposableInto_of_layers_even`**: `a`, `b`, `c` generate a finite commutative
-  group, `b` and `c` each reach the same subgroup of 17 elements or more, with an even number
-  `x ≥ 4` of classes, and `a` alone makes two tours. `OppositePair.lean` finds the two edges.
+  group, `b` and `c` reach a subgroup of that size with an even number of classes, where they make
+  one tour each, or two each, and `a` alone makes two tours. `OppositePair.lean` finds the edges.
 
 The construction is that of `WrapLayers.lean`, which names its sources; the crossed exchanges are
 our own. The preprint of Q. Peng and P. Wu (December 2026, zenodo.25071137), unconfirmed, claims
@@ -187,12 +187,14 @@ theorem one_of_crossed (S : State C m B e σ) (hm : 1 ≤ m) {u v a b : T} {N i 
 
 /-! ### The theorem in the layers -/
 
-/-- **An even number of layers.** `x ≥ 4` layers of 17 places or more, that lead back to the first
-layer moved by `s`; the multiples of `s` have two classes. The four neighbours in the layer change
-the class, and split in two Hamilton cycles; the first has an edge `u v` that `s` takes to an edge
-passed in the opposite way. Then there are three Hamilton cycles. -/
-theorem layered_even [Finite T] {G : SimpleGraph T} (hm : 3 ≤ m) (hm2 : m % 2 = 1)
-    (hT : 17 ≤ Nat.card T) (hs : (AddSubgroup.zmultiples s).index = 2)
+/-- **An even number of layers**, of 17 places or more, or two layers of 8 places or more, that
+lead back to the first layer moved by `s`; the multiples of `s` have two classes. The four
+neighbours in the layer change the class, and split in two Hamilton cycles; the first has an edge
+`u v` that `s` takes to an edge passed in the opposite way. Then there are three Hamilton cycles.
+-/
+theorem layered_even [Finite T] {G : SimpleGraph T} (hm2 : m % 2 = 1)
+    (hm : 3 ≤ m ∧ 17 ≤ Nat.card T ∨ m = 1 ∧ 8 ≤ Nat.card T)
+    (hs : (AddSubgroup.zmultiples s).index = 2)
     (cross : ∀ {x y}, G.Adj x y → y - x ∉ AddSubgroup.zmultiples s)
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : Disjoint (C false) (C true)) {f : ℕ → T} {N : ℕ} {u v : T} (R : IsRun (C false) f N)
@@ -231,6 +233,10 @@ theorem layered_even [Finite T] {G : SimpleGraph T} (hm : 3 ≤ m) (hm2 : m % 2 
       (by simp [h1, h2])
     rwa [← sub_eq_add_neg] at this
   have hvu := cr uv
+  have s0 : s ≠ 0 := by
+    rintro rfl
+    rw [AddSubgroup.zmultiples_zero_eq_bot, AddSubgroup.index_bot] at hs
+    omega
   -- the two exchanges in the first gap
   obtain ⟨b, hb, hbv⟩ : ∃ b, (C false).Adj (u + s) b ∧ b ≠ v + s := by
     obtain ⟨x, y, hxy, h⟩ := Set.encard_eq_two.1 (hD false (u + s))
@@ -270,7 +276,13 @@ theorem layered_even [Finite T] {G : SimpleGraph T} (hm : 3 ≤ m) (hm2 : m % 2 
   have S2 := S1.put (r := false) (g := 0) (p := u + s) (q := b)
     (by simp [put, show (0 : ℕ) ≠ m by omega]) (by simp [put]) (Nat.zero_le _) hb
     (fun _ _ => by simp [hbv, hb.ne'])
-    (by simp [put, show (1 : ℕ) ≠ m by omega])
+    (fun g' p' q' _ h => by
+      have h : g' = m ∧ u = p' ∧ v = q' := by simpa [put] using h
+      rw [← h.2.1, ← h.2.2]
+      intro h'
+      rcases Sym2.eq_iff.1 h' with ⟨k, -⟩ | ⟨k, -⟩
+      · exact s0 (by simpa using k)
+      · exact hvu (by rw [← k, add_sub_cancel_left]; exact AddSubgroup.mem_zmultiples s))
   have S3 := S2.put (r := true) (g := 0) (p := a) (q := v + s) (by simp [put])
     (fun p' q' h => by
       have h : u + s = p' ∧ b = q' := by simpa [put] using h
@@ -290,6 +302,12 @@ theorem layered_even [Finite T] {G : SimpleGraph T} (hm : 3 ≤ m) (hm2 : m % 2 
     (by simp [put, show m ≠ 0 by omega]) (by simp [put, show m ≠ 0 by omega])
     (by simp [put]) (by simp [put])
     (fun r g h1 h2 => by simp [put, h1.ne', h2.ne])
+  rcases hm with ⟨hm, hT⟩ | ⟨rfl, hT⟩
+  swap
+  · refine S3.isHamiltonDecomposableInto_wrap hC hd (Or.inr ⟨rfl, s0, hT⟩) (fun r g hg => ?_)
+      (by simp [put]) (by simp [put]) h3 R d1 (Or.inr ⟨rfl, d2⟩)
+    obtain rfl : g = 0 := by omega
+    cases r <;> simp [put]
   -- the other gaps
   have hT' : 17 ≤ Fintype.card T := by rwa [← Nat.card_eq_fintype_card]
   obtain ⟨e₁, σ₁, S₁, h₁, f₁, o₁⟩ := S3.fill (hD false) hT' Finset.card_le_two ((m - 1) / 2) 1 h3
@@ -299,8 +317,8 @@ theorem layered_even [Finite T] {G : SimpleGraph T} (hm : 3 ≤ m) (hm2 : m % 2 
     (by omega) fun g h1 h2 => by
       rw [o₁ _ _ (by simp)]
       simp [put, show g ≠ 0 by omega]
-  refine S₂.isHamiltonDecomposableInto_wrap hC hd (by omega) (fun r g hg => ?_) ?_ ?_ h₂ R d1
-    (Or.inr ⟨hm2, d2⟩)
+  refine S₂.isHamiltonDecomposableInto_wrap hC hd (Or.inl (by omega)) (fun r g hg => ?_) ?_ ?_ h₂
+    R d1 (Or.inr ⟨hm2, d2⟩)
   · rcases Nat.eq_zero_or_pos g with rfl | h0
     · rw [o₂ _ _ (by omega), o₁ _ _ (by omega)]
       cases r <;> simp [put]
@@ -316,23 +334,20 @@ theorem layered_even [Finite T] {G : SimpleGraph T} (hm : 3 ≤ m) (hm2 : m % 2 
 
 open ColourSwitch ColumnTours in
 /-- **Six neighbours, an even number of layers, two steep tours.** `a`, `b`, `c` generate a finite
-commutative group. The multiples of `b`, and those of `c`, are the same subgroup `H` of 17 elements
-or more, with an even number `x ≥ 4` of classes. The multiples of `x a` have two classes in `H`, and
-hold neither `b` nor `c`. Then the graph splits into three Hamilton cycles. -/
+commutative group. `b` and `c` reach a subgroup `H` with an even number `x` of classes: 17
+elements or more, or 8 or more if `x = 2`. In `H`, the multiples of `b` and those of `c` have one
+class each, or two each. The multiples of `x a` have two classes in `H`, and hold neither `b` nor
+`c`. Then the graph splits into three Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_layers_even {A : Type u} [AddCommGroup A] [Finite A]
-    {a b c : A} {H : AddSubgroup A} (st : Steps b c) (hb : AddSubgroup.zmultiples b = H)
-    (hc : AddSubgroup.zmultiples c = H) (hg : AddSubgroup.closure {a, b, c} = ⊤)
-    (hx : 4 ≤ H.index) (hx2 : Even H.index) (hN : 17 ≤ Nat.card H)
+    {a b c : A} {H : AddSubgroup A} (st : Steps b c) (hH : AddSubgroup.closure {b, c} = H)
+    (hg : AddSubgroup.closure {a, b, c} = ⊤) (hx2 : Even H.index)
+    (hx : 4 ≤ H.index ∧ 17 ≤ Nat.card H ∨ H.index = 2 ∧ 8 ≤ Nat.card H)
+    (hbc : (AddSubgroup.zmultiples b).relIndex H = 1 ∧ (AddSubgroup.zmultiples c).relIndex H = 1 ∨
+      (AddSubgroup.zmultiples b).relIndex H = 2 ∧ (AddSubgroup.zmultiples c).relIndex H = 2)
     (hs : (AddSubgroup.zmultiples (H.index • a)).relIndex H = 2)
     (nb : b ∉ AddSubgroup.zmultiples (H.index • a))
     (nc : c ∉ AddSubgroup.zmultiples (H.index • a)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c}) 3 := by
-  have hH : AddSubgroup.closure {b, c} = H := by
-    refine le_antisymm ((AddSubgroup.closure_le _).2 ?_) ?_
-    · rintro x (rfl | rfl)
-      exacts [hb ▸ AddSubgroup.mem_zmultiples _, hc ▸ AddSubgroup.mem_zmultiples _]
-    · rw [← hb, AddSubgroup.zmultiples_le]
-      exact AddSubgroup.subset_closure (by simp)
   obtain ⟨b', c', s, eb, ec, es, st', cl, hidx, ⟨ψ⟩⟩ := exists_layers st hH hg (by omega)
   refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).1 ?_
   rw [← es, hidx] at hs
@@ -342,9 +357,6 @@ theorem isHamiltonDecomposableInto_of_layers_even {A : Type u} [AddCommGroup A] 
     exact h ⟨k, by simpa [es] using congrArg (Subtype.val) hk⟩
   have nb' := back b' (by rwa [eb])
   have nc' := back c' (by rwa [ec])
-  have all : ∀ t : H, AddSubgroup.zmultiples (t : A) = H → AddSubgroup.zmultiples t = ⊤ := by
-    intro t h
-    rw [← AddSubgroup.index_eq_one, ← hidx, h, AddSubgroup.relIndex_self]
   have cross : ∀ {x y}, (circulantGraph {b', c'}).Adj x y → y - x ∉ AddSubgroup.zmultiples s := by
     intro x y h
     rw [circulantGraph_adj] at h
@@ -353,17 +365,26 @@ theorem isHamiltonDecomposableInto_of_layers_even {A : Type u} [AddCommGroup A] 
       rcases h with h | h <;> rw [h] <;> assumption
     · rcases h with h | h <;> rw [h] <;> assumption
   have ms := AddSubgroup.mem_zmultiples s
-  obtain ⟨C, hC, hd, hsup, f, N, u, v, R, d1, d2⟩ := exists_opposite st' (all b' (by rwa [eb]))
-    (all c' (by rwa [ec])) (s := s)
-    (by
+  rw [← eb, ← ec, hidx, hidx] at hbc
+  obtain ⟨C, hC, hd, hsup, f, N, u, v, R, d1, d2⟩ : ∃ C : Bool → SimpleGraph H,
+      (∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {b', c'}) (C r)) ∧
+      Disjoint (C false) (C true) ∧ C false ⊔ C true = circulantGraph {b', c'} ∧
+      ∃ f N u v, IsRun (C false) f N ∧ Dir f N u v ∧ Dir f N (v + s) (u + s) := by
+    rcases hbc with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · refine exists_opposite st' (AddSubgroup.index_eq_one.1 h1) (AddSubgroup.index_eq_one.1 h2) ?_
+        (fun h => nb' (h ▸ ms)) (fun h => nb' (neg_mem_iff.1 (h ▸ ms)))
       rintro rfl
-      have h1 : Nat.card H = 2 := by
-        rw [← hs, AddSubgroup.zmultiples_zero_eq_bot, AddSubgroup.index_bot]
-      omega)
-    (fun h => nb' (h ▸ ms)) (fun h => nb' (neg_mem_iff.1 (h ▸ ms)))
+      rw [AddSubgroup.zmultiples_zero_eq_bot, AddSubgroup.index_bot] at hs
+      omega
+    · refine exists_opposite_two st' cl h1 h2 fun h => nb' ?_
+      have le : AddSubgroup.zmultiples s ≤ AddSubgroup.zmultiples b' :=
+        AddSubgroup.zmultiples_le.2 h
+      have h3 := AddSubgroup.relIndex_mul_index le
+      rw [h1, hs] at h3
+      exact AddSubgroup.relIndex_eq_one.1 (by omega) (AddSubgroup.mem_zmultiples b')
   obtain ⟨m, hm⟩ : ∃ m, H.index = m + 1 := ⟨H.index - 1, by omega⟩
   rw [Nat.even_iff] at hx2
   rw [hm, ← hsup]
-  exact layered_even (by omega) (by omega) hN hs cross hC hd R d1 d2
+  exact layered_even (by omega) (by omega) hs cross hC hd R d1 d2
 
 end LayerStages
