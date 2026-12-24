@@ -1,8 +1,8 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except for one
-premise of Gap 2 not re-derived in four places (the multiplier-1 rule of 8.2; see "Repairs written
-in"). Refereed end to end; the repairs are written in but not yet refereed; tested on 2310 and
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except Gap 2 in
+"mixed" clusters, where a joining row misses a level the proof uses (`bci-2m-k4-rest.md`, 2a,
+item 6). Refereed end to end; the repairs are written in but not yet refereed; tested on 2310 and
 2730 with no failure. `k ≥ 5`: open (see the last sections).**
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
@@ -770,8 +770,20 @@ written:
    section 3.
 2. Gap 2 split over every row constant in `y_2` with a non-trivial slice (shapes S, T, R; cases
    I–III), with the period claim of the "all `Z_{p_3} × S`" branch proved by counting rows:
-   `bci-2m-k4-rest.md`, section 2. It rests on the multiplier-1 premise of section 8.2 (the
-   rule), which that section lists where it was not re-derived.
+   `bci-2m-k4-rest.md`, section 2. Its multiplier-1 premise (the rule of section 8.2) is
+   treated in section 2a there:
+   - Lemma Theta: with representatives `u' ≡ 0` at `p_2, p_3, p_4` and at the primes of `2q`
+     whose factor lies in `H_2`, `θ_{a,b}` keeps every `l`-component and has level-`l`
+     multiplier 1 whenever `b − a ∈ H_2 + π(H_l)`. So "`θ` moves `y_3` while `H_4` misses
+     `Z_{p_3}`" does not arise.
+   - The power `θ^M` (`M ≡ 0 mod p_2(p_2 − 1)`, `M ≡ 1 mod p_3 p_4`) keeps the edges inside
+     the components, replacing the `N*_2`-pair arguments. The premise is then needed only at the
+     levels seen both inside the components and by a `B`-row. This closes Case II at level 4
+     for all primes, and the coset condition at a level no inside row sees.
+   - Case I with an inside shape-S row is closed when every `B`-row sees every level used, or
+     in product form when `p_3 ∤ p_4 − 1`.
+   - **Open:** clusters with mixed `B`-rows (2a, item 6). These are: `p_3 | p_4 − 1` in product
+     form (first at 6090); or a shape-S `B`-row whose two levels come from different bases.
 3. Section 8.3 run coordinatewise, so that `i = 1` is covered.
 4. R1 Step 2: subgroups of `Z_{p_2} × Z_{p_3}` are products of coordinate subgroups.
 5. Clusters at level 2: `bci-2m-k4-rest.md`, section 2.

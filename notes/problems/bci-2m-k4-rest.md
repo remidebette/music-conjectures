@@ -86,7 +86,8 @@ At k = 3 a non-trivial slice in Z_p sees x, so <Nt - Nt> = pi(H_p) and these are
 theta = theta_{a,b} fixes every 2-fibre, has one y2-multiplier mu on the two fibres of each
 N*_2-pair (4.2*_2), and has multiplier 1 at levels 3 and 4 on the fibres of K. On a fibre f of K
 it acts by s -> phi_f(s), x -> x + b_f(s), z -> z + c_f(s, x). Each case below says which part
-of the premise it uses; see the end of this section for what was not re-derived.
+of the premise it uses; section 2a proves the premise where it is needed and shows where it is
+not, and item 4 there replaces the N*_2-pair arguments of the three cases.
 
 *What is needed* (2qrp section 7). A group G of families (pi_f), f in K, acting above level 2
 with y2 left fixed and keeping every edge inside K, such that the above-2 part eps_{a,b}(K) of
@@ -179,17 +180,105 @@ Psi = Phi_0 o tau_u(K)^{-1} on the fibres of Gamma_u inside K.
 
 The frames of gap1-k4 section 5 are not needed.
 
-**Gap 2 closes at k = 4 in each case of the split, given the premise.**
+**Gap 2 closes at k = 4 in each case of the split, given the premise. Section 2a proves what is
+needed of the premise in every configuration but the mixed ones of 2a, item 6.**
 
-*Not re-derived here.* The premise is the multiplier-1 statement of section 8.2 (the rule),
-taken as proved there. Its proof at level l needs theta F in the l-component of F, and
-F_2 - F_1 in H_l, i.e. the components meeting one cluster in one coset of H_2 + pi(H_l). The
-first holds at l = 3 when a B-row sees y3 (H_3 contains Z_{p2}), and at l = 4 when a B-row sees
-y4 at every y3-difference (Case III), or when H_4 contains Z_{p3}, or when theta does not move y3.
-Not re-checked here: a level that no B-row sees (Case I when its shape-S row lies inside a
-component; Case II at level 4, used only when p3 | p4 - 1); l = 4 when theta moves y3 and H_4
-misses Z_{p3} (the setting of nga 2(e), which uses the same premise); and the coset condition
-for clusters defined by connectivity, when no row inside a component sees l.
+## 2a. The premise (the multiplier-1 rule of section 8.2), on paper, not refereed
+
+Notation. Components Gamma_u at level 2 are the cosets u + H_2 of Z_{2q}. For l in {3, 4},
+c_l = [Z_{2 m_{<l}} : H_l] is the number of note l-components and rho = rho^(l) the translation
+of c'^{2 m_{<l}} on an l-fibre, one value on each l-component (6.2*_l, proved at l = 3, 4). The
+multiplier of c'^k on an l-fibre F is rho(c'^k F)/rho(F) for every integer k; that of t is 1.
+L_in is the set of levels l >= 3 seen by a slice of a row inside a component (in D_0 + H_2),
+L_B the set seen by a B-row, and Lc = L_in cap L_B. In this branch some N*_2-row D_N has a
+non-trivial slice, so L_in is not empty, D_N is in Nt, and D_0 = D_N may be taken.
+
+1. *Representatives.* Only u' mod 2q is constrained (u' in u + H_2 mod 2q, for the
+   y2-multipliers of Phi_0). Take u' = 0 mod p2 p3 p4, and u' = 0 mod each prime of 2q whose
+   factor lies in H_2 (Chinese remainders). Then delta = b' - a' is 0 at p2, p3, p4, and its
+   2q-coordinate lies in pi(H_l) as soon as b - a lies in H_2 + pi(H_l): check prime by prime,
+   all these groups being products of coordinate subgroups. One choice serves both levels.
+
+2. *Lemma Theta.* If b - a lies in H_2 + pi(H_l), then theta_{a,b} maps every l-fibre of the web
+   into its own l-component and has level-l multiplier 1 on it.
+   Proof. By item 1, delta read in Z_{2 m_{<l}} lies in H_l, which is the subgroup of index c_l
+   of a cyclic group: c_l divides delta. Write theta = c'^{a'} omega c'^{-a'}, omega =
+   t^delta c'^{-delta}. t^delta adds delta to positions, so it fixes every l-component. <c'> is
+   transitive on note l-fibres, so on the c_l note l-components, and a transitive abelian group
+   is regular: c'^delta fixes every l-component too. So omega fixes them, with multiplier
+   rho(c'^{-delta} G)/rho(G) = 1 on every G. c'^{a'} permutes the components, so the multiplier
+   of theta on F is [rho(theta F)/rho(omega c'^{-a'} F)] [rho(c'^{-a'} F)/rho(F)] = 1. QED
+   So "theta F in the l-component of F", left unchecked in section 8.2, is automatic, and only
+   the coset condition remains. *Place (3) does not arise:* if H_4 misses Z_{p3} and b - a is in
+   H_2 + pi(H_4), theta keeps every 4-component, which fixes y3, so theta does not move y3 (in
+   nga 2(e), sigma = 0 for such pairs).
+
+3. *Components of a cluster.* Every row of Nt lies in D_N + H_2 or is a B-row, so the
+   components meeting K lie in one coset of H_2 + <B - D_N>. If l is in L_in and a B-row D_B
+   sees l, take D' inside a component with a slice seeing l: D_B - D' is in pi(H_l) and
+   D' - D_N in H_2. So components joined by a chain of B-rows that see l (l in L_in) lie in one
+   coset of H_2 + pi(H_l), and Lemma Theta applies to them.
+
+4. *The power theta^M replaces the N*_2-pair arguments.* Fix M = 0 mod p2(p2 - 1) and
+   M = 1 mod p3 p4 (coprime, as p3, p4 > p2). theta acts on the y2 of each 2-fibre by an element
+   of AGL(1, p2), so theta^M fixes every 3-fibre: an automorphism with y2 fixed, keeping every
+   edge. Let eps be the part of theta on the coordinates of L_B; by the twin step it does not
+   depend on y2 (Case I: on (x, z); shape T: the y3-part; shape R: the y4-part, constant in x).
+   So the L_B-part of theta^M is eps^M, and eps^M = eps when eps has multiplier 1 at the levels
+   of L_B (it lies in Z_{p3}, Z_{p4} or Q, of exponent dividing p3 p4).
+   On the fibres of Gamma_u in K let tau_u act on the coordinates of L_B by eps_{a_K,u}, on
+   those of L_in outside L_B by theta_{a_K,u}^M, and by the identity elsewhere (built level by
+   level, it is a bijection of each 2-fibre). Psi = Phi_0 o tau_u^{-1} as in section 2.
+   - *Edges inside Gamma_u, within K.* Such rows see y2 and levels of L_in only. If eps^M = eps
+     on the coordinates of Lc, tau_u agrees there with theta_{a_K,u}^M, which also fixes y2, so
+     tau_u keeps these edges. (When Lc = {4} and L_B = {3, 4}, the rows inside see y4 and not
+     y3 and join every fibre of K, so the y4-part of theta does not depend on y3, and the
+     y4-coordinate alone is a well-defined part.) No N*_2-pair argument is used: no Lemma
+     4.4*_3 with its level-4 hypothesis, no row counting.
+   - *B-edges.* The L_B-parts compose exactly (they do not depend on y2, theta fixes the
+     2-fibres), so the bracket of section 2 acts on the coordinates of L_B of f and g as the
+     automorphism theta_{a_K,a}^{-1} does, and a B-row sees nothing else. Its multipliers at
+     the levels of L_B outside L_in do not matter.
+   So the premise is needed only at the levels of Lc, for the pairs (a_K, u).
+
+5. *Closed configurations.*
+   - (C1) *Every B-row of K sees every level of Lc.* By item 3 and Lemma Theta, theta_{a_K,u}
+     has multiplier 1 at each level of Lc for every u meeting K; item 4 applies. This covers
+     B-rows of one shape, and **place (2)**: in Case II the B-rows have shape T, Lc is in {3},
+     level 4 is never used, whatever the primes. It also covers **place (4)** as stated: a level
+     that no row inside a component sees is not in Lc, and its multiplier is not needed.
+   - (C2) *theta's y4-part does not depend on y3 on K (true when a row of Nt has a slice
+     Z_{p3} x R), L_B in L_in, and p3 does not divide p4 - 1.* Bases per level: for l in L_B the
+     l-class of u is the set of components joined to it by B-rows seeing l, with a base a_{C_l};
+     tau_u acts on y_l by the y_l-part of theta_{a_{C_l(u)},u}, a translation by item 3 and
+     Lemma Theta, and these compose exactly within each class. To check an edge (inside, or a
+     B-edge, whose two components lie in one l-class for each l it sees), use
+     theta_1 = theta_{a_{C_3},.}^{M_1}, M_1 = 0 mod p2(p2 - 1)(p4 - 1), M_1 = 1 mod p3, which
+     exists as p3 does not divide p4 - 1: an automorphism with y2 fixed acting by translations,
+     so its pair of shift differences (beta, gamma') lies in the period of the slice, hence
+     (beta, 0) does (a product of coordinate subgroups). theta_2^{M_2} with
+     M_2 = 0 mod p2(p2 - 1) p3(p3 - 1), M_2 = 1 mod p4 gives (0, gamma) likewise, for all
+     primes. So the translations (beta, gamma) of tau keep the edge. The same holds when
+     L_B is not in L_in but no B-row has shape S: at a level outside L_in take the base a_K
+     (exact composition suffices there, as nothing inside sees it).
+   **Place (1)** (Case I with its shape-S row inside a component, so L_in = {3, 4}) is closed
+   by (C1) when every B-row sees both levels of L_B, and by (C2) otherwise when p3 does not
+   divide p4 - 1 and theta's y4-part does not depend on y3.
+
+6. *Open (mixed B-rows).* Some B-row of K misses a level of Lc, and
+   - (i) p3 | p4 - 1 in the setting of (C2): the power theta_1^{M_1} cannot remove a level-4
+     multiplier of order divisible by p3 while keeping the y3-shift (a level-3 spiral, as at 330,
+     now inside theta_{a_{C_3},u}); smallest n with p3 | p4 - 1 is 6090 = 2 3 5 7 29; or
+   - (ii) a B-row of shape S whose two levels take their parts from different bases: B-rows of
+     shapes S and T with theta's y4-part depending on y3 and 4 in L_in, or a level of L_B outside
+     L_in together with a B-row of shape S. Then the y3- and y4-parts on that row come from two
+     automorphisms with different multipliers and are not separated by a power (2 divides both
+     p3 - 1 and p4 - 1). Possible for any n, e.g. 2310.
+   Lemma Theta gives multiplier 1 only when b - a is in H_2 + pi(H_l); outside that the
+   multiplier is a ratio of rho-values on different l-components, which nothing above forces
+   to be 1. No counterexample was looked for. The Gap 2 test (squarefree-proof, tests on 2310 and
+   2730) found constant shifts on 78,750 B-pairs; whether its chords had mixed B-rows is not
+   recorded, and it had no p3 | p4 - 1.
 
 ## 3. The order of R1, Step 3 (referee's repair, now written in r1-gap1)
 
@@ -205,11 +294,12 @@ X_e = {z - g~(x) in S} would be stabilised by psi = (x + t, z + g~(x + t) - g~(x
 
 ## 4. Verdict
 
-All pieces at k = 4 are written on paper, so BCI for every n = 2 p1 p2 p3 p4 is proved on paper
-from the cited results. The whole was refereed end to end (last section of
+All pieces at k = 4 are written on paper except one: BCI for every n = 2 p1 p2 p3 p4 is proved on
+paper from the cited results for every chord whose level-2 clusters avoid the mixed B-rows of
+section 2a, item 6 (for those, Gap 2 is open). The whole was refereed end to end (last section of
 bci-2m-squarefree-proof.md); the referee's repairs are written in (r1-gap1 Steps 2-3, section 2
-here, Lemma T's proof, squarefree-proof section 8.3) and are not yet refereed. Section 2 rests on
-the premise of section 8.2 as stated there. Proof order:
+here, Lemma T's proof, squarefree-proof section 8.3) and are not yet refereed, nor is section 2a,
+which replaces the premise of section 8.2 by Lemma Theta and the power theta^M. Proof order:
 1. Reduction, and the divisors through BCI_3 (2qrp): squarefree-proof section 3.
 2. Chain, fibre step, normal form, Lemma 4.3w: section 4.
 3. Row calculus at levels 3 and 4: section 7.
@@ -217,7 +307,7 @@ the premise of section 8.2 as stated there. Proof order:
 5. Bottom level: section 8.4 (unchanged parts, case (a)); Lemma 5.1 and case (c) by (K) (here,
    section 1, with the zeta of gap1-k4 section 4); case (b) by gap1-k4 sections 1-3.
 6. Equal translations at i = 1: section 8.3, with the referee's repairs.
-7. Level-2 class step: section 8.2. Gap 2 by the referee's analysis, nga 2(e), and section 2 here.
-   Then section 8.3 at i = 2.
+7. Level-2 class step: section 8.2. Gap 2 by the referee's analysis, nga 2(e), and sections 2
+   and 2a here (open in the mixed configurations of 2a, item 6). Then section 8.3 at i = 2.
 8. Level 3 (k - 1): 2qrp section 7 read with Z_{2 q p2}.
 9. Top level: twist lemma and fibre lemma, section 8.1. Assembly: section 8.5 and Babai.
