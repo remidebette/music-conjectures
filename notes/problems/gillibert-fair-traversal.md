@@ -309,6 +309,23 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    being the Cayley graph of the reflections `sr (−x)` (`movesIso`). About 2900 lines; axioms
    `propext`, `Classical.choice`, `Quot.sound` (`#print axioms`, `scripts/CheckAxioms.lean`).
 
+5. **Done**: `MusicConjectures/Paths/FairOrderPQ.lean`, theorem `fair_order_pq` (section "Groups of
+   order pq" below): for a non-abelian group G of order pq, q < p primes, q ≠ 2, and
+   `S : Finset G` whose elements of order q do not all lie in one subgroup of order q,
+   `mulCayley S` is fair, in the site's shape. No model of G is chosen: the proof uses a map onto
+   ℤ/q with kernel N, which every such G has (`exists_isPQ`). That `S` generates G follows from
+   the hypothesis and is not asked. The Lean proof differs from the paper one in its steps 3 to 5:
+   the weights are not written down, their existence comes from Farkas' lemma (Tau Ceti's), so it
+   is enough that a weighting F of the colours with sum at most 0 along every Hamiltonian path has
+   total at most 0. With d the colour where F is largest and s the one where it is largest off the
+   line of d, the cycle heavy in d gives (q − 2)F(d) + 2F(s) ≤ 0, which is enough except when s is
+   alone and the line of d is full; there the generator e of that line with e ≡ s modulo N gives
+   (q − 1)F(e) + F(s) ≤ 0, and the two together are enough. The files:
+   `KnownResults/Combinatorics/Graph/FactorGroupLemma.lean` (the Factor Group Lemma);
+   `FairCayleyDual.lean` (`fair_of_dual`, for any finite group, and `exists_path_of_cycle`);
+   `FairOrderPQCycles.lean` (the words of step 2 and the paths of step 5, with their counts; the
+   word d^(q−1−k) s d^−(k−1) s is used for every k from 1 to q − 1).
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -342,7 +359,7 @@ What no source above covers, to our knowledge: a family of non-nilpotent groups 
 the first being the non-abelian groups of order pq (ℤ/p ⋊ ℤ/q, q odd dividing p − 1; order 21 is
 inside the census, by search). The next section settles them except for one kind of generating set.
 
-## Groups of order pq (our proof on paper, not in Lean; one case open)
+## Groups of order pq (our proof, in Lean; one case open)
 
 G = ℤ/p ⋊ ℤ/q with p, q odd primes, q dividing p − 1: the maps x ↦ rⁱx + a of ℤ/p, r of order q.
 N is the normal subgroup of order p (the translations). An element outside N has order q; two
