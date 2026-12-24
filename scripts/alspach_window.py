@@ -8,8 +8,10 @@ going through lcm(a, b, c) of them brings every strand back to the place, mod it
 
     python scripts/alspach_window.py                 check the pattern for steps 2, 3, 6 on 6 m notes
     python scripts/alspach_window.py 2,3,9 24        search a pattern for steps 2, 3, 9 from 24 notes
+    python scripts/alspach_window.py 2,3,9 24 --lean  the same, printed for WindowTours.Pattern
 
-A computation, not a proof in Lean.
+The search is a computation; MusicConjectures/Paths/WindowTours.lean proves that a pattern repeats, and
+checks the patterns written there.
 """
 
 import math
@@ -73,14 +75,37 @@ def search(n, steps, rounds=200, seed=0):
     return None
 
 
+def lean(n, steps, changes):
+    """The pattern as a Lean statement, with one tour of each colour."""
+    tours = []
+    for c in range(len(steps)):
+        near = {x: [] for x in range(n)}
+        for i, s in enumerate(steps):
+            for x in range(n):
+                if changes.get((i, x), i) == c:
+                    near[x].append((x + s) % n)
+                    near[(x + s) % n].append(x)
+        tour, before = [0], None
+        while len(tour) < n:
+            x = tour[-1]
+            before, y = x, near[x][1] if near[x][0] == before else near[x][0]
+            tour.append(y)
+        tours.append(tour)
+    rows = [(i, x, c) for (i, x), c in sorted(changes.items())]
+    w = 1 + max(x for _, x, _ in rows)
+    return (f"theorem pattern : Pattern !{list(steps)} {n} {w}\n    {rows}\n    !["
+            + ",\n      ".join(map(str, tours)) + "] := by\n  constructor <;> decide +kernel")
+
+
 def main():
-    if len(sys.argv) == 3:
+    if len(sys.argv) in (3, 4):
         steps, n = tuple(int(s) for s in sys.argv[1].split(",")), int(sys.argv[2])
         changes = search(n, steps)
         if changes is None:
             print("no pattern found (this proves nothing)")
             return
-        print(sorted((i, x, c) for (i, x), c in changes.items()))
+        print(lean(n, steps, changes) if "--lean" in sys.argv else
+              sorted((i, x, c) for (i, x), c in changes.items()))
         sizes = 20
     else:
         steps, n, sizes = (2, 3, 6), 18, 298

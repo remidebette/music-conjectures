@@ -98,6 +98,13 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 - **Tonnetz steps** (`isHamiltonDecomposableInto_tonnetz`): `a`, `b`, `a + b`, one of them going all
   round. So on every note clock with a prime number of notes (19 or 31, say), and for steps 3, 4 and 7 on
   the 12 notes and on every note clock of at least 15 notes that is not a multiple of 42.
+- **Two families with no step that goes all round** (`MusicConjectures/Paths/WindowTours.lean`): steps 2,
+  3, 6 on `6m` notes for `m ≥ 3`, and steps 3, 4, 6 on `12m` notes for `m ≥ 2`. Colour each edge by
+  its step and change the colour of a few edges that start in a window of the first places;
+  `Pattern.isHamiltonDecomposableInto` proves that one check on `n` notes settles every longer note clock
+  whose extra notes are a common multiple of the steps. On up to 60 notes, neither family is covered by
+  the refereed theorems compared here. Up to 31 notes there is the computation reported by Bryant and
+  Dean, and the first preprint above, unconfirmed, claims every case with 6 neighbours.
 
 ## In music (our reading)
 
@@ -165,15 +172,12 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   (`BackbiteCycles.lean`, `card_hamCycles_thirds`).
 - The counts 24 and 171 888 by certificate: not done (not cheap: 14 306 tours to list and
   their triples to check).
-- **One construction for a family not covered**, such as steps 2, 3, 6 on `6m` notes. (Claimed by the
-  first preprint above, with every other case of 6 neighbours.) A candidate, computed and not proved in
-  Lean (`scripts/alspach_window.py`): colour each edge by its step, then exchange colours only on edges
-  that start in the first 12 places (20 edges change). This gives three tours on 18 notes, and the same
-  20 changes were checked on `6m` notes for `m` from 3 to 300. The reason: 6 notes added outside the
-  window bring every strand back to its place mod 2, 3 or 6. So a Lean proof needs one finite check
-  and that remark. The same kind of pattern was found for 75 of the 79 cases of the table, each
-  repeating every lcm of the steps; for the other four (30: 2, 5, 10; 42: 2, 7, 14 and 3, 7, 14;
-  54: 2, 9, 18) a short search found none, which says nothing about them.
+- ~~**One construction for a family not covered**~~: **done** for two families (`WindowTours.lean`, see
+  "Proved in Lean here").
+- **More patterns for `WindowTours.lean`.** A pattern was found by computer for 75 of the 79 cases of the
+  table (not proved, except the two families above); each needs only its certificate
+  (`scripts/alspach_window.py`, option `--lean`). For the other four (30: 2, 5, 10; 42: 2, 7, 14 and
+  3, 7, 14; 54: 2, 9, 18) a short search found none, which says nothing about them.
 - ~~**Dean 2006 in full**~~: **done** (`DeanSix.lean`, see "Proved in Lean here").
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 
