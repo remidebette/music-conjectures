@@ -26,6 +26,8 @@ Details are in the section "The two-sided statement" below.
    - The twist lemma: a regular element of `L` that acts on the fibres by translations acts
      alike on notes and blocks (for aperiodic chords).
    - Each of these was read by a cold referee and repaired.
+   - BCI for every `n = 2qp`, every `n = 2qrp` and every `n = 2·p1p2p3p4` (four odd primes),
+     on paper, given the cited results (item 3 below has the details and what was refereed).
 2. **Resting on steps of others that we could not verify.** BCI for every `n = 2m` (so with
    Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
    webs. Three steps of its proof and of Theorem 8.2 we could not verify: the switchability of the
@@ -33,6 +35,8 @@ Details are in the section "The two-sided statement" below.
    in "Dobson–Morris Theorem 8.4 applied to webs".
 3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
    item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
+   Now open only when `m` has five or more prime factors (first 2·3·5·7·11·13 = 30030); the
+   progress on the smaller cases follows.
    - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.
      - Regularity kills it on every component fixed by `t̄`.
@@ -73,9 +77,15 @@ Details are in the section "The two-sided statement" below.
            citations; its wording fixes are written in.
          - A census (`scripts/bci_2qrp_census.js`) on the smallest `n` for every divisibility
            case (510, 546, 930, 1218, 1806) and for `q = 5` (770, 910, 3410) found no failure.
-       - Four odd primes: proved on paper except one residual of Gap 2, (R**), and tested
-         on 2310, 2730 and 6090 with no failure (`bci-2m-squarefree-proof.md`). Five or more
-         remain open.
+       - **Four odd primes** (`n = 2·p1p2p3p4`, first 2310): proved on paper given the cited
+         results (`bci-2m-squarefree-proof.md`, with Lemma H and (O2) in `bci-2m-o123.md` and
+         (O4) in `bci-2m-o4.md`).
+         - Refereed: the main text end to end by one referee; Lemma H, (O2) and (O4) by a
+           second, who found no mathematical gap there. The repairs made between the two
+           referees were checked only in part; the main text says which ("What was refereed").
+         - Tested on 2310, 2730, 6006 and 6090 with no failure; `H_2 ≠ 0` is not tested at
+           level 2.
+         - Five or more odd primes remain open.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the

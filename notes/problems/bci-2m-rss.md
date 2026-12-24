@@ -1,4 +1,10 @@
-# (R**) at k = 4: the residual dissolves, and where the method still stops (on paper, not refereed)
+# (R**) at k = 4: the residual dissolves, and where the method still stops (on paper)
+
+**Superseded by Lemma H (bci-2m-o123.md, section 2)**, which closes (R**) and (O1)-(O3) with no
+(NS) and no (P); (O4) is closed in bci-2m-o4.md. Kept for the record. Limitation found by the
+second referee: the step of section 2 marked below needs (P) and the power zeta^M of section 3
+when j = 3 and the row has shape S. The final chain uses only section 1 here (Phi_0 does not
+depend on the base), which that limitation does not touch.
 
 Notation of bci-2m-k4-rest.md sections 2, 2a; bci-2m-mixed.md; bci-2m-rstar.md.
 K a cluster, Gamma_u the level-2 components meeting K, representatives u' by the rule (2a item 1),
@@ -37,7 +43,11 @@ j = 3; for j = 4 assume (NS) below).
 Put kappa^{(j)}_f = s^{(j)}_f(theta_{a_C,u}) for f in Gamma_u, u in C.
 Check on a B-pair (f, g) of a row X seeing j: theta_{a_C,b} = theta_{a_C,u} theta_{u,b} on g, shifts
 add: s_g(theta_{a_C,b}) = s_g(theta_{a_C,u}) + s_g(theta_{u,b}). A map with multiplier 1 keeping
-the pair (f, g) of X has equal y_j-shifts on f and g (the y_j-part of X has no period at j). So
+the pair (f, g) of X has equal y_j-shifts on f and g (the y_j-part of X has no period at j).
+[Limitation: for j = 3 and a shape-S row this is false when p3 | ord(lambda_4): a spiral row
+X(d + beta) = lambda X(d) + gamma is kept by a map with y3-multiplier 1, y3-shift difference
+beta != 0 and level-4 multiplier lambda of order p3. The step then needs (P) and the power zeta^M
+of section 3, which removes lambda; Lemma H avoids it.] So
 s_g(theta_{a_C,u}) = s_f(theta_{a_C,u}) and s_g(theta_{u,b}) = s_f(theta_{u,b}) =: sigma, and
 kappa_g - kappa_f = sigma: the bracket acts on y_j of f and g by the same translation -kappa_f.
   Kept.
@@ -101,6 +111,8 @@ On 2730 (13 - 1 = 12): an order-3 multiplier is prime to p2(p2 - 1) = 20, so it 
 
 ## 5. Verdict
 
-(R**) is proved on paper (sections 1-3) in the no-shear configurations, for every order of lambda_j.
-k = 4 is NOT yet proved in full: (O1), (O2) and (O3) remain, each outside both (C2)-with-(P) and
-mixed.md (C*). Nothing here is refereed.
+(R**) is proved on paper here (sections 1-3) in the no-shear configurations, under (P) at the step
+of section 2 marked above. (O1)-(O3) were left by this note; they are closed by Lemma H and (O2) in
+bci-2m-o123.md, and (O4) in bci-2m-o4.md, so k = 4 is proved on paper given the cited results
+(status in bci-2m-squarefree-proof.md). A second referee read this note with those: its only
+mathematical point is the limitation of section 2.

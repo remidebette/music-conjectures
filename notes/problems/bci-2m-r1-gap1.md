@@ -1,7 +1,8 @@
 # R1 and Gap 1 for k = 4, on paper
 
 Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md). Steps 2 and 3 of R1
-were rewritten after that referee (its repair of Step 3); the rewrite is not refereed. The Gap 1
+were rewritten after that referee (its repair of Step 3); a second referee checked R1 Steps 2-4,
+and its one added line is in Step 3. The Gap 1
 part below is superseded by bci-2m-gap1-k4.md.
 
 Notation of bci-2m-squarefree-proof.md and bci-2m-nga.md. k = 4, primes q = p1 < p2 < p3 < p4.
@@ -25,7 +26,10 @@ everything. It is Z_{p2} x 0 iff d = d' for all such pairs, i.e. W_e = {w} with 
 e ("locally nested"). Otherwise (R1: singletons w_e that vary; or |W_e| >= 2) L is everything,
 and lambda is one value on the pair.
 
-Step 3 (shifts, L everything), in four steps whose order matters. Main case: X_e sees y3 and
+Step 3 (shifts, L everything), in four steps whose order matters. All slices X_e see the same
+levels: by Lemma T (bci-2m-k4-rest.md section 0) zeta preserves which levels a slice sees, and
+zeta permutes the slices of the row transitively. ("One W-kind" alone does not give it: a shear
+can turn shape R into shape S.) Main case: X_e sees y3 and
 y4, so W_e is non-empty and Per(X_e) = 0 (a product of coordinate subgroups missing both). By
 Step 1, kappa_s = kappa'_{s+e} for all s, e, so kappa is one value; by Step 2 so is lambda.
 (i) At fixed (s, e) the shift does not depend on y. For d in W_e the level-4 row S_{e,d} between

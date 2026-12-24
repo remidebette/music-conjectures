@@ -1,8 +1,9 @@
 # The rest of k = 4: (K), the Gap 2 cluster check, the R1 order (on paper)
 
 Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md). Lemma T's proof,
-section 2 and section 3 were rewritten after that referee, with its repairs; the rewrite is not
-refereed.
+section 2 and section 3 were rewritten after that referee, with its repairs. A second referee
+checked Lemma T, section 2 (the twin step) and section 2a items 1-3; it did not recheck (K)
+(section 1).
 
 Notation of bci-2m-squarefree-proof.md, bci-2m-nga.md, bci-2m-r1-gap1.md, bci-2m-gap1-k4.md.
 k = 4, n = 2 q p2 p3 p4, V = Z_{p2} x Z_{p3} x Z_{p4}, coordinates above level 1 written
@@ -265,7 +266,8 @@ non-trivial slice, so L_in is not empty, D_N is in Nt, and D_0 = D_N may be take
    by (C1) when every B-row sees both levels of L_B, and by (C2) otherwise when p3 does not
    divide p4 - 1 and theta's y4-part does not depend on y3.
 
-6. *Open (mixed B-rows).* Some B-row of K misses a level of Lc, and
+6. *Mixed B-rows (left open here; closed by Lemma H and (O2) in bci-2m-o123.md, and by (O4) in
+   bci-2m-o4.md).* Some B-row of K misses a level of Lc, and
    - (i) p3 | p4 - 1 in the setting of (C2): the power theta_1^{M_1} cannot remove a level-4
      multiplier of order divisible by p3 while keeping the y3-shift (a level-3 spiral, as at 330,
      now inside theta_{a_{C_3},u}); smallest n with p3 | p4 - 1 is 6090 = 2 3 5 7 29; or
@@ -276,7 +278,8 @@ non-trivial slice, so L_in is not empty, D_N is in Nt, and D_0 = D_N may be take
      p3 - 1 and p4 - 1). Possible for any n, e.g. 2310.
    Lemma Theta gives multiplier 1 only when b - a is in H_2 + pi(H_l); outside that the
    multiplier is a ratio of rho-values on different l-components, which nothing above forces
-   to be 1. No counterexample was looked for. The Gap 2 test (squarefree-proof, tests on 2310 and
+   to be 1. (Not a counterexample: these configurations are closed in bci-2m-o123.md and
+   bci-2m-o4.md, with no condition on the primes.) The Gap 2 test (squarefree-proof, tests on 2310 and
    2730) found constant shifts on 78,750 B-pairs; whether its chords had mixed B-rows is not
    recorded, and it had no p3 | p4 - 1.
 
@@ -294,12 +297,13 @@ X_e = {z - g~(x) in S} would be stabilised by psi = (x + t, z + g~(x + t) - g~(x
 
 ## 4. Verdict
 
-All pieces at k = 4 are written on paper except one: BCI for every n = 2 p1 p2 p3 p4 is proved on
-paper from the cited results for every chord whose level-2 clusters avoid the mixed B-rows of
-section 2a, item 6 (for those, Gap 2 is open). The whole was refereed end to end (last section of
+All pieces at k = 4 are written on paper: BCI for every n = 2 p1 p2 p3 p4 is proved on paper from
+the cited results. The mixed B-rows of section 2a, item 6, are closed by Lemma H and (O2)
+(bci-2m-o123.md) and by (O4) (bci-2m-o4.md). The whole was refereed end to end (last section of
 bci-2m-squarefree-proof.md); the referee's repairs are written in (r1-gap1 Steps 2-3, section 2
-here, Lemma T's proof, squarefree-proof section 8.3) and are not yet refereed, nor is section 2a,
-which replaces the premise of section 8.2 by Lemma Theta and the power theta^M. Proof order:
+here, Lemma T's proof, squarefree-proof section 8.3). A second referee checked Lemma T, section 2
+and section 2a items 1-3 here and R1 Steps 2-4, besides Lemma H, (O2) and (O4); what it did not
+recheck is listed in squarefree-proof, "What was refereed". Proof order:
 1. Reduction, and the divisors through BCI_3 (2qrp): squarefree-proof section 3.
 2. Chain, fibre step, normal form, Lemma 4.3w: section 4.
 3. Row calculus at levels 3 and 4: section 7.
@@ -308,6 +312,7 @@ which replaces the premise of section 8.2 by Lemma Theta and the power theta^M. 
    section 1, with the zeta of gap1-k4 section 4); case (b) by gap1-k4 sections 1-3.
 6. Equal translations at i = 1: section 8.3, with the referee's repairs.
 7. Level-2 class step: section 8.2. Gap 2 by the referee's analysis, nga 2(e), and sections 2
-   and 2a here (open in the mixed configurations of 2a, item 6). Then section 8.3 at i = 2.
+   and 2a here; the mixed configurations of 2a, item 6, by bci-2m-o123.md (Lemma H, (O2)) and
+   bci-2m-o4.md ((O4)). Then section 8.3 at i = 2.
 8. Level 3 (k - 1): 2qrp section 7 read with Z_{2 q p2}.
 9. Top level: twist lemma and fibre lemma, section 8.1. Assembly: section 8.5 and Babai.

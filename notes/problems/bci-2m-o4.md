@@ -1,6 +1,6 @@
-# (O4) at k = 4: one base per level, with the whole unitriangular part (on paper, not refereed)
+# (O4) at k = 4: one base per level, with the whole unitriangular part (on paper, refereed)
 
-**Status: on paper, not refereed.** With this note Gap 2 at level 2 is closed at k = 4 in every
+**Status: on paper; a second referee read it with bci-2m-o123.md and found no gap.** With this note Gap 2 at level 2 is closed at k = 4 in every
 configuration: Lemma H (bci-2m-o123.md) where (H4) holds, the construction below in (O4). Tests:
 section 5.
 
@@ -126,8 +126,8 @@ left in bci-2m-o123.md.
   seen level-4 row to be symmetric under the ratio. Not used above; it explains why the controls
   of section 5 pass in family C.
 - bci-2m-rstar.md, Lemma E (b): "P - (b' - u') lies in Z_{p2} x (pi-part of H_2) inside H_j"
-  assumes H_2 inside pi(H_j) (or b - u in H_2 + pi(H_j), which is Lemma Theta). It holds in the
-  test shapes (H_2 = 0); in general it is not shown. Lemma E is used by neither Lemma H, nor rss
+  assumes H_2 inside pi(H_j) (or b - u in H_2 + pi(H_j), which is Lemma Theta). It holds for j in
+  L_in; in general it is false (counterexample on 2310 in bci-2m-rstar.md, j outside L_in). Lemma E is used by neither Lemma H, nor rss
   sections 1-3, nor this note.
 
 ## 5. Tests (scripts/bci_2m_o4.js)

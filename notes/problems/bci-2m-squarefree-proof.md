@@ -1,9 +1,19 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results. The last configuration
-of Gap 2, (O4), is closed in `bci-2m-o4.md`. Refereed end to end; the later repairs, including
-Lemma H and (O4), are proved on paper, not refereed; tested on 2310, 2730, 6006 and 6090 with no
-failure. `k ≥ 5`: open.**
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results. Refereed: sections 1–12
+end to end by a first referee, then Lemma H, (O2) and (O4) by a second; the repairs made between
+the two (to Gap 1, (K), Lemma T and R1) were checked only in part (next paragraph). Tested on
+2310, 2730, 6006 and 6090 with no failure. `k ≥ 5`: open.**
+
+*What was refereed.* The first referee read the `k = 4` proof end to end ("Adversarial referee of
+the `k = 4` proof" below). The second read Lemma H and (O2) (`bci-2m-o123.md`) and (O4)
+(`bci-2m-o4.md`) with the notes they rest on, and found no mathematical gap in them; its repairs
+are written in (wording in `bci-2m-o123.md`, the limitation of `bci-2m-rss.md` section 2, Lemma E
+(b) restricted in `bci-2m-rstar.md`, one line in R1 Step 3). Of the intermediate repairs it
+checked Lemma T, `bci-2m-k4-rest.md` section 2 (the twin step) and section 2a items 1–3, and R1
+Steps 2–4 (`bci-2m-r1-gap1.md`); it only skimmed section 8.3 and `bci-2m-nga.md` section 2. It
+did not recheck the chain, the normal form, (K), Gap 1 (`bci-2m-gap1-k4.md`), the twist and fibre
+lemmas (relying on the first referee there), and nothing for `H_2 ≠ 0` was tested by computer.
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
@@ -846,8 +856,11 @@ failure.
 ## (R*) refined to (R**)
 
 The working is in `bci-2m-rstar.md`, on paper and not refereed.
-- **Lemma E holds.** The ends of a joining row lie in one component, and `θ` has equal multipliers
-  at both ends. This is the observation the tests made.
+- **Lemma E, part (a), holds:** the ends of a joining row lie in one component. **Part (b)**,
+  equal multipliers of `θ` at both ends, holds for a level seen inside the components (by Lemma
+  Theta) and is **false** in general: a later referee found a counterexample on 2310 at a level
+  no inside row sees (`bci-2m-rstar.md`, checked by `scripts/bci_2m_lemma_e.js`). Nothing in the
+  final chain uses (b).
 - **"Multiplier 1 at every level a joining row sees" is false** for a single base per cluster. In
   the (R*) shape, `θ_{a,a+1}` has level-3 multiplier `−1`, and no one base works at both levels.
 - **The working correction** of the tests keeps `θ`'s `y_3`-part and adjusts only `y_4` and the
@@ -901,5 +914,23 @@ The working is in `bci-2m-o123.md`, on paper and not refereed.
   harmless, because `y_4` is seen only between paired layers, which `M_u` moves by one shift.
 - **The check holds:** both glued `Ψ` (Lemma H's and the one for (O4)) are uniform on every
   fibre and keep every edge, so they lie in `L^{(k)}` (`bci-2m-o4.md`, section 3).
-- **Left:** a referee of Lemma H, of (O4) and of the repairs written since the last referee.
+- **Refereed since:** Lemma H, (O2) and (O4) by a second referee, no mathematical gap; the
+  intermediate repairs only in part ("What was refereed", top of this note). Tests of Lemma H and
+  (O2): `scripts/bci_2m_lemma_h.js` (`bci-2m-o123.md` section 5).
 
+## Case tree at level 2 (`k = 4`)
+
+How the class step at level 2 (section 8.2) splits, cluster by cluster, and where each branch is
+closed.
+1. *One level-2 component:* the multiplier `ρ_0/ρ_Γ` is 1 and the class is 0.
+2. *`B` empty* (every row joining two components has empty or full slices): `Ψ = Φ_0`.
+3. *`B` non-empty, and no `N*_2`-row has a non-trivial slice:* `Ψ` is `Φ_0` on `(D, y_2)` and the
+   identity above.
+4. *Otherwise:* some `N*_2`-row has a non-trivial slice, so `L_in` is not empty, and `L_B` is not
+   empty (`B`-rows have non-trivial slices; `bci-2m-k4-rest.md` section 2a).
+   - `Z_{p_3} ⊂ H_4`, so (H4) holds (`bci-2m-o123.md` section 1):
+     - `L_B ⊂ L_in`: Lemma H (`bci-2m-o123.md` section 2);
+     - `L_B ⊄ L_in`: then `L_in ≠ {3, 4}`, so `|L_in| = 1`: (O2) (`bci-2m-o123.md` section 3).
+   - `Z_{p_3} ⊄ H_4`: (O4) (`bci-2m-o4.md`; some slice of the cluster sees `y_4`, as an aperiodic
+     chord has `N*_4` non-empty), in three subcases by where 4 lies: in `L_in` only, in `L_B`
+     only, in both (`bci-2m-o4.md` section 2).
