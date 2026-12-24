@@ -73,7 +73,9 @@ Details are in the section "The two-sided statement" below.
            citations; its wording fixes are written in.
          - A census (`scripts/bci_2qrp_census.js`) on the smallest `n` for every divisibility
            case (510, 546, 930, 1218, 1806) and for `q = 5` (770, 910, 3410) found no failure.
-       - Four or more odd primes remain open.
+       - Four odd primes: proved on paper except one residual of Gap 2, (R**), and tested
+         on 2310, 2730 and 6090 with no failure (`bci-2m-squarefree-proof.md`). Five or more
+         remain open.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the

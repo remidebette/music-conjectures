@@ -1,9 +1,11 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
 **`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except one residual
-of Gap 2, (R*): a prime dividing both the level-2 order of `θ` and one of its multipliers at a
-level a joining row sees (`bci-2m-mixed.md`). Refereed end to end; the repairs are written in but
-not yet refereed; tested on 2310 and 2730 with no failure. `k ≥ 5`: open.**
+of Gap 2, (R**) (`bci-2m-rstar.md`): in a mixed cluster, the shift defects of `θ` across the
+joining rows must lie in the period of every slice inside the components. That is proved when the
+multiplier order divides `p_2(p_2 − 1)`, but not in general. Refereed end to end; the repairs are
+written in but not yet refereed; tested on 2310, 2730 and 6090 with no failure. `k ≥ 5`:
+open.**
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
@@ -842,4 +844,19 @@ failure.
   - `⟨c'⟩` is conjugate to `⟨t⟩` in all 42 chords. So (R*) is a gap in the method, not a
     counterexample.
 - **Babai** found no failure in any element.
+
+## (R*) refined to (R**)
+
+The working is in `bci-2m-rstar.md`, on paper and not refereed.
+- **Lemma E holds.** The ends of a joining row lie in one component, and `θ` has equal multipliers
+  at both ends. This is the observation the tests made.
+- **"Multiplier 1 at every level a joining row sees" is false** for a single base per cluster. In
+  the (R*) shape, `θ_{a,a+1}` has level-3 multiplier `−1`, and no one base works at both levels.
+- **The working correction** of the tests keeps `θ`'s `y_3`-part and adjusts only `y_4` and the
+  translations. It is forced by the mirror-image slices along `φ`-orbits.
+- **The residual (R**).** The `y_j`-shift defects across joining rows are a coboundary
+  `κ_b − κ_u`, and each `κ_u` must lie in the period of every slice inside the components. That
+  is the Case II argument with `N_2 ≡ 0 mod ord(λ_j)`. It holds when `ord(λ_j)` divides
+  `p_2(p_2 − 1)`, which includes `λ = −1`, though that is not yet written out as a proof. It is
+  not proved for a general order.
 
