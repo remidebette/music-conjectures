@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round and the two others generate, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `SixNeighbours.lean`). Note clocks of 7 to 60 notes computed (`scripts/alspach_six.py`). Nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `DeanSix.lean`). Note clocks of 7 to 60 notes computed (`scripts/alspach_six.py`). Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -89,8 +89,12 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   Maheo's theorem without the steps equal to their own opposite. The proof is our own: lay the
   group out in columns, exchange the two colours on one square per gap between columns, at heights
   0, 1, 0, 1, … then 0, 1, 2, …, and follow the ends (`SwitchedTorus.lean`).
-- **Six neighbours, one step all round** (`SixNeighbours.lean`, `isHamiltonDecomposableInto_three`):
-  `c` generates the group, and so do `a` and `b` together. A part of Dean 2006.
+- **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
+  `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
+  p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into
+  two tours (four neighbours), and the layers are joined by exchanges along a W-path, a path
+  of four edges that uses both colours (`WPath.lean`, `Layers.lean`). The easier case where `a` and `b`
+  generate the group together is `SixNeighbours.lean`, `isHamiltonDecomposableInto_three`.
 - **Tonnetz steps** (`isHamiltonDecomposableInto_tonnetz`): `a`, `b`, `a + b`, one of them going all
   round. So on every note clock with a prime number of notes (19 or 31, say), and for steps 3, 4 and 7 on
   the 12 notes and on every note clock of at least 15 notes that is not a multiple of 42.
@@ -163,17 +167,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   their triples to check).
 - **One construction for a family not covered**, such as steps 2, 3, 6 on `6m` notes. (Claimed by the
   first preprint above, with every other case of 6 neighbours.)
-- **Dean 2006 in full**: one step `c` goes all round, and the two others `a`, `b` need not generate. A plan,
-  not proved. The multiples of `a` and `b` together split the note clock into `m` equal layers, each moved to
-  the next by `c`; each layer splits into two tours by the theorem for four neighbours (no step is its own
-  opposite there). Join the layers of each colour by one exchange with the edges of `c` in each of the
-  `m - 1` gaps, so that the edges of `c` stay one cycle.
-  - With `m` even the choice reduces to one edge of each colour that share no note and do not cross in the
-    order given by `m` steps `c`; such a pair always exists (argued on paper). With `m` odd it reduces to
-    two gaps.
-  - Repeating the pattern over many gaps needs a neighbouring edge in each colour. Checked by computer for
-    layers of 5 to 16 notes with a decomposition of `alspach_tours.py`, for up to six gaps: choices exist
-    for every pair of steps except on layers of 5 notes, where another pattern is needed.
+- ~~**Dean 2006 in full**~~: **done** (`DeanSix.lean`, see "Proved in Lean here").
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 
 ## Not verified

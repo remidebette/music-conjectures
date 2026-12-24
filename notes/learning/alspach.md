@@ -11,7 +11,9 @@ note once? Asked by B. Alspach in 1984.
 - **BD**: D. Bryant and M. Dean, J. Combin. Theory Ser. B 114 (2015) 237–246,
   [arXiv:1408.5211](https://arxiv.org/abs/1408.5211)
 
-The summaries are our own words.
+The summaries are our own words. Something to play:
+[Rows that use every neighbour pair once](https://claude.ai/artifact/PGZMhGoQ1sn8Gx3XMCqCBt),
+a page of hexagonal pads with four views, called below by their names.
 [`../problems/alspach-hamilton-decomposition-abelian-cayley.md`](../problems/alspach-hamilton-decomposition-abelian-cayley.md)
 says what is proved, what is only computed and what is only claimed. It is a reference, not an
 introduction.
@@ -36,7 +38,7 @@ numbered C = 0, C♯ = 1, …, B = 11. The tours below, and some on 18 and 24 no
 steps, up or down, leads from one to the other. Every note then has four neighbours. A *tour* plays all
 the notes once, moves only between neighbours, and ends one move away from where it began.
 
-**Play.** C E♭ G♭ B♭ D♭ A F D B G E A♭, and back to C. Every move is a third.
+**Play.** View "Thirds only", row 1: C E♭ G♭ B♭ D♭ A F D B G E A♭, and back to C. Every move is a third.
 
 **Read.** BD, pp. 2–3 of the arXiv version, for the question in general. Lean: `MusicConjectures/Paths/ThirdsTours.lean`.
 
@@ -48,7 +50,7 @@ many does one tour use? *Answer: 24, two for each note; a tour uses 12, half of 
 **Idea.** A tour leaves 12 thirds unused. Sometimes the unused ones form a tour too. Then the two tours
 *share out* the thirds: each third is played exactly once in the two rows together.
 
-**Play.** The tour of step 1, then C E D♭ F A♭ B E♭ G B♭ D G♭ A.
+**Play.** View "Thirds only", row 1 again, then row 2: C E D♭ F A♭ B E♭ G B♭ D G♭ A.
 
 **Read.** Lean: `MusicConjectures/Paths/ThirdsTours.lean` (`isHamiltonDecomposition_thirds`).
 
@@ -84,12 +86,14 @@ make one circle of the major thirds on 12 notes? *Answer: three, since there are
 **Idea.** Add the fifth as a third step. Every note now has six neighbours, so three tours are needed. The
 fifth goes through all 12 notes by itself: that is one tour. The thirds are already shared out in two.
 
-**Play.** C G D A E B F♯ C♯ G♯ D♯ A♯ F, then the two tours of step 2. Every pair of neighbouring pads is
-crossed once in all.
+**Play.** View "Fifths, then thirds": row 1 is C G D A E B F♯ C♯ G♯ D♯ A♯ F, rows 2 and 3 share the thirds.
+Then view "Three mixed rows", where each row mixes fifths and thirds. In both views every pair of
+neighbouring pads is crossed once in all.
 
 **Read.** D, Main Theorem p. 331: three tours exist as soon as one step goes through all the notes. Lean:
-`SixNeighbours.lean` (`isHamiltonDecomposableInto_three`), where the two other steps must also reach every
-note together. Dean's theorem does not ask that.
+`SixNeighbours.lean` (`isHamiltonDecomposableInto_three`) when the two other steps reach every note
+together, as the thirds do; `DeanSix.lean` (`isHamiltonDecomposableInto_of_generator`) without that
+condition. The mixed rows are in `MusicConjectures/Paths/HexTours.lean`.
 
 **Question.** On 24 notes with steps 3, 4 and 7, which step goes through all the notes by itself?
 *Answer: 7 only; 3 closes after 8 notes and 4 after 6.*
@@ -100,7 +104,8 @@ note together. Dean's theorem does not ask that.
 fifth. So any two of the three steps give the third. It is then enough that one of them goes through
 all the notes.
 
-**Play.** On an instrument with 19 or 31 notes to the octave: go round by minor thirds, then by major
+**Play.** View "Quarter tones, 24 notes": 3 + 4 = 7 again, and only row 1, by sevens, uses a single step.
+On an instrument with 19 or 31 notes to the octave: go round by minor thirds, then by major
 thirds, then by fifths. Each goes through all the notes.
 
 **Read.** Lean: `SixNeighbours.lean` (`isHamiltonDecomposableInto_tonnetz`,
@@ -128,5 +133,5 @@ notes. Here 2 closes after 9 notes, 3 after 6 and 6 after 3.*
 
 ## After that
 
-The problem note has every statement with its Lean name, the table of cases not covered, and a plan for
-the rest of Dean's theorem.
+The problem note has every statement with its Lean name, the table of cases not covered, and
+what could be done next.

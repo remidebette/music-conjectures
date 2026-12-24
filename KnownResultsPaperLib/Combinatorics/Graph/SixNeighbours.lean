@@ -19,8 +19,8 @@ public import Mathlib.Tactic.NormNum.Prime
 
 These are cases of the theorem of M. Dean, *On Hamilton cycle decomposition of 6-regular circulant
 graphs*, Graphs Combin. 22 (2006) 331–340, Main Theorem p. 331, which asks only that one step
-generates the group. It is **not** proved here in full: when `c` generates the group but `a` and
-`b` together do not, his theorem holds and ours says nothing.
+generates the group. When `a` and `b` together do not generate it, his construction is needed: it is
+in `DeanSix.lean`, which proves the theorem in full.
 
 The proof is short once four neighbours are settled (`FourNeighbours.lean`): the steps `±c` alone
 are one Hamilton cycle, and `isHamiltonDecomposableInto_insert` adds it to a decomposition of the

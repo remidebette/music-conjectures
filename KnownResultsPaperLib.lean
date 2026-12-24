@@ -44,6 +44,10 @@ public import KnownResultsPaperLib.Combinatorics.Graph.SwitchedTorus
 public import KnownResultsPaperLib.Combinatorics.Graph.ColourSwitch
 public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighbours
 public import KnownResultsPaperLib.Combinatorics.Graph.SixNeighbours
+public import KnownResultsPaperLib.Combinatorics.Graph.Layers
+public import KnownResultsPaperLib.Combinatorics.Graph.WPath
+public import KnownResultsPaperLib.Combinatorics.Graph.CirculantSix
+public import KnownResultsPaperLib.Combinatorics.Graph.DeanSix
 public import KnownResultsPaperLib.Algebra.SchurRing.PrimePowerMap
 public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
