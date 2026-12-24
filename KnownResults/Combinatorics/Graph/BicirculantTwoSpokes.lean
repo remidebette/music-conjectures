@@ -43,7 +43,7 @@ private theorem diffSpan_neg (S : Set (ZMod n)) : HaarPath.diffSpan (-S) = HaarP
   rwa [neg_neg] at this
 
 /-- In a connected bicirculant the differences of the spokes and the steps generate everything. -/
-private theorem diffSpan_sup_eq_top (hs : s ∈ S) (hconn : (bicirculant R S T).Connected) :
+theorem diffSpan_sup_eq_top (hs : s ∈ S) (hconn : (bicirculant R S T).Connected) :
     HaarPath.diffSpan S ⊔ AddSubgroup.closure (R ∪ T) = ⊤ := by
   set L := HaarPath.diffSpan S ⊔ AddSubgroup.closure (R ∪ T) with hL
   have hR : ∀ x ∈ R ∪ T, x ∈ L := fun x hx => AddSubgroup.mem_sup_right (AddSubgroup.subset_closure hx)
@@ -74,7 +74,7 @@ private theorem diffSpan_sup_eq_top (hs : s ∈ S) (hconn : (bicirculant R S T).
   simpa [f] using hwalk _ _ p
 
 /-- Two steps that are not zero and are their own opposites are equal: both are half the circle. -/
-private theorem eq_of_eq_neg [NeZero n] {x y : ZMod n} (hx : x ≠ 0) (hy : y ≠ 0) (hx' : x = -x) (hy' : y = -y) :
+theorem eq_of_eq_neg [NeZero n] {x y : ZMod n} (hx : x ≠ 0) (hy : y ≠ 0) (hx' : x = -x) (hy' : y = -y) :
     x = y := by
   have h1 := ((ZMod.neg_eq_self_iff x).1 hx'.symm).resolve_left hx
   have h2 := ((ZMod.neg_eq_self_iff y).1 hy'.symm).resolve_left hy
