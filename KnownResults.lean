@@ -82,8 +82,11 @@ public import KnownResults.Combinatorics.Graph.CutSmallPart3
 public import KnownResults.Combinatorics.Graph.CutSmallCheck
 public import KnownResults.Combinatorics.Graph.CyclicHaarAll
 public import KnownResults.Combinatorics.Graph.Bicirculant
+public import KnownResults.Combinatorics.Graph.BicirculantGluing
+public import KnownResults.Combinatorics.Graph.BicirculantHalfStep
 public import KnownResults.Combinatorics.Graph.HaarInduction
 public import KnownResults.Combinatorics.Graph.HaarCovering
+public import KnownResults.Combinatorics.Graph.MergeCycles
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
