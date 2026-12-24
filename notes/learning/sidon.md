@@ -81,6 +81,10 @@ p. 107 (note clocks, Singer's sets). Lean:
 - `KnownResultsPaperLib/Combinatorics/Additive/ParabolaSidon.lean`: the points `(x, x²)` over a finite
   field of odd characteristic.
 - `KnownResults/Combinatorics/Additive/SidonCubes.lean`: the points `(x, x³)` in characteristic two.
+- `KnownResults/Combinatorics/Additive/SidonWittTwo.lean` and `SidonClocksOfFour.lean`: the Teichmüller
+  lifts of Witt vectors of length two, a Sidon set of `2 ^ m` elements in `(ℤ / 4) ^ m`.
+- `MusicConjectures/Chords/SidonClocksOfNine.lean`: half of the Teichmüller lifts in characteristic
+  three, a Sidon set of `(3 ^ m + 1) / 2` elements in `(ℤ / 9) ^ m`.
 - `KnownResultsPaperLib/Combinatorics/Additive/SidonElementary.lean`: so `F × F` has one of size `#F` for
   every finite field `F`, and a group with `p x = 0` for every `x` has one with `n ≤ p #S ^ 2`.
 

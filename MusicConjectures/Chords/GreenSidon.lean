@@ -21,6 +21,7 @@ public import KnownResults.Combinatorics.Additive.SidonCubeRoot
 public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
 public import KnownResults.Combinatorics.Additive.SidonNoteClock
 public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
+public import MusicConjectures.Chords.SidonClocksOfNine
 
 /-!
 # Green's problem 31 for abelian groups: the cases proved here
@@ -42,9 +43,12 @@ question is whether it holds for every `G`, and that is open (B. Green, *100 ope
 * `p x = 0` for every `x`, with `p ≤ 10000` prime (`abelianStatement_of_prime_nsmul`);
 * `G` is `F × F` for a finite field `F` (`abelianStatement_of_addEquiv_prod_self`);
 * `G` is a product `(ℤ / 4) ^ m` of clocks of four notes, through the Teichmüller set of Witt
-  vectors of length two (`abelianStatement_of_addEquiv_pi_zmod_four`).
+  vectors of length two (`abelianStatement_of_addEquiv_pi_zmod_four`);
+* `G` is a product `(ℤ / 9) ^ m` of clocks of nine notes, through half of the Teichmüller set in
+  characteristic three (`abelianStatement_of_addEquiv_pi_zmod_nine`). This construction was not
+  found in the literature.
 
-`abelianStatement_of` gathers the six cases.
+`abelianStatement_of` gathers the seven cases.
 
 ## Sources
 
@@ -136,20 +140,40 @@ theorem abelianStatement_of_addEquiv_pi_zmod_four {m : ℕ} (e : G ≃+ (Fin m �
   push_cast at this ⊢
   linarith
 
+/-- Every product of clocks of nine notes, `(ℤ / 9) ^ m`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_nine {m : ℕ} (e : G ≃+ (Fin m → ZMod 9)) :
+    AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, h⟩ := exists_isBabaiSosSidon_pi_zmod_nine m
+  have he : Function.Injective e.symm := e.symm.injective
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective e.symm he, ?_⟩
+  have hc : Nat.card G = (3 ^ m) ^ 2 := by
+    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card,
+      Fintype.card_fin, ← pow_mul, mul_comm, pow_mul]
+    norm_num
+  rw [card_image_of_injective _ he, hc, Nat.cast_pow, Real.sqrt_sq (by positivity)]
+  have h' : (2 : ℝ) * #S = (3 : ℝ) ^ m + 1 := by exact_mod_cast h
+  have : (0 : ℝ) ≤ (3 : ℝ) ^ m := by positivity
+  push_cast
+  linarith
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
     (∃ k ≤ 11, ∃ m : Fin k → ℕ, Nonempty (G ≃+ ((i : Fin k) → ZMod (m i)))) ∨
     (∃ p, p.Prime ∧ p ≤ 10000 ∧ ∀ x : G, p • x = 0) ∨
     (∃ (F : Type) (_ : Field F) (_ : Finite F), Nonempty (G ≃+ F × F)) ∨
-    ∃ m, Nonempty (G ≃+ (Fin m → ZMod 4))) :
+    (∃ m, Nonempty (G ≃+ (Fin m → ZMod 4))) ∨
+    ∃ m, Nonempty (G ≃+ (Fin m → ZMod 9))) :
     AbelianStatement G := by
-  rcases h with h | h | ⟨k, hk, m, ⟨e⟩⟩ | ⟨p, hp, hp', hG⟩ | ⟨F, _, _, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩
+  rcases h with h | h | ⟨k, hk, m, ⟨e⟩⟩ | ⟨p, hp, hp', hG⟩ | ⟨F, _, _, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩ |
+    ⟨m, ⟨e⟩⟩
   · exact abelianStatement_of_card_le h
   · exact abelianStatement_of_card_le_exponent h
   · exact abelianStatement_of_addEquiv_pi_zmod hk m e
   · exact abelianStatement_of_prime_nsmul hp hp' hG
   · exact abelianStatement_of_addEquiv_prod_self F e
   · exact abelianStatement_of_addEquiv_pi_zmod_four e
+  · exact abelianStatement_of_addEquiv_pi_zmod_nine e
 
 end GreenSidon

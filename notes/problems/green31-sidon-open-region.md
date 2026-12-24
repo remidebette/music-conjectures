@@ -22,15 +22,23 @@ interval comes back. B. Green asks if every `G` has a Sidon set of at least `0.0
 4. `p • x = 0` for all `x`, for a prime `p ≤ 10 000`.
 5. `G` is `F × F` for a finite field `F`.
 6. `G` is `(ℤ / 4) ^ m`, a product of clocks of four notes.
+7. `G` is `(ℤ / 9) ^ m`, a product of clocks of nine notes.
 
 Case 6 uses Witt vectors of length two over a field `F` with `2 ^ m` elements. This group is
 `(ℤ / 4) ^ m`. The Teichmüller lifts `τ x = (x, 0)` add as `τ a + τ b = (a + b, a b)`. The sum and
 the product fix the pair `{a, b}`, so the `2 ^ m` lifts form a Sidon set (`SidonWittTwo.lean`,
 `SidonClocksOfFour.lean`).
 
+Case 7 uses Witt vectors of length two over a field `F` with `3 ^ m` elements, written out in
+`MusicConjectures/Chords/SidonClocksOfNine.lean`. The carry of a sum is `-a₀ b₀ (a₀ + b₀)`, and the
+group is `(ℤ / 9) ^ m`. The lifts add as `τ a + τ b = (a + b, -a b (a + b))`. A sum `a + b ≠ 0`
+and the carry give the product, so the pair. The sum `0` gives only `b = -a`. So keep one element
+of each pair `{x, -x}`, and `0`: the lifts of this half set form a Sidon set of `(3 ^ m + 1) / 2`
+elements. This construction was not found in the literature.
+
 ## The groups left
 
-A group is left when all six conditions are false. Condition 3 is false exactly when some prime
+A group is left when all seven conditions are false. Condition 3 is false exactly when some prime
 `p` has `p`-rank at least 12, that is, `G` holds `(ℤ / p) ^ 12`. So `p ^ 12` divides `n`.
 
 - **The smallest order left is `562 500 001 792 = 2 ^ 11 · 274 658 204`.** It is the first
@@ -55,10 +63,11 @@ group. A proof for these groups needs a new construction, not a larger search.
 
 ## Computations (not in Lean)
 
-- `(ℤ / 9) ^ m` has a Sidon set of `(3 ^ m + 1) / 2` elements: half of the Teichmüller set of the
-  Galois ring `GR(9, m)`, one of each pair `a`, `−a`. Checked by computer for `m ≤ 4`. Not found
-  in the literature.
-- The same half set is not a Sidon set for `p ≥ 5`.
+- The half Teichmüller set of `GR(9, m)` was first checked by computer for `m ≤ 4`. It is now
+  case 7, proved for every `m`.
+- The same half set is not a Sidon set for `p ≥ 5`. The proof of case 7 shows why: for `p = 3` the
+  carry is `-s P`, with `s = a + b` and `P = a b`, so `s ≠ 0` and the carry fix `P`. For `p = 5`
+  the carry is `-s P (s ^ 2 - P)`, a quadratic in `P`: two products can give the same carry.
 - The largest Sidon set in `(ℤ / 5) ^ 3` has 9 elements (exhaustive search).
 
 ## Where the constants come from
@@ -84,8 +93,8 @@ Either way the region left stays infinite: the loss of 2 for each factor stays.
    Sidon set in `ℤ / m` and the cube set of `SidonCubes.lean`?
 3. **Mixed clocks of four and two.** `(ℤ / 4) ^ a × (ℤ / 2) ^ b` is the simplest family left. Is
    there a Sidon set of `c √n` elements with `c` independent of `a` and `b`?
-4. **Clocks of nine.** Does the half Teichmüller set of `GR(9, m)` stay a Sidon set for every `m`?
-   A proof adds `(ℤ / 9) ^ m` to the bridge.
+4. **Clocks of nine.** Answered: the half Teichmüller set of `GR(9, m)` is a Sidon set for every
+   `m` (case 7). The next family is `(ℤ / 25) ^ m`, where this set fails.
 
 ## Sources
 
