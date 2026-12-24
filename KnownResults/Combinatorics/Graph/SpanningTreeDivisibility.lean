@@ -16,6 +16,7 @@ public import TauCeti.Combinatorics.SimpleGraph.Transitive
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TauCeti.Combinatorics.SimpleGraph.Connectivity.Connected
 import TauCeti.Combinatorics.SimpleGraph.Finite
 
 /-!
@@ -67,18 +68,14 @@ variable {V : Type*} {T G : SimpleGraph V} {v x y z : V}
 
 /-! ### Exchanging an edge at `v` -/
 
-/-- The edges of `T` away from `v`, on the same vertices. -/
-private def away (T : SimpleGraph V) (v : V) : SimpleGraph V where
-  Adj a b := T.Adj a b ∧ a ≠ v ∧ b ≠ v
-  symm := by constructor; rintro a b ⟨h, ha, hb⟩; exact ⟨h.symm, hb, ha⟩
-  loopless := by constructor; intro a h; exact h.1.ne rfl
-
-private theorem away_le (T : SimpleGraph V) (v y : V) : away T v ≤ T \ edge v y := by
-  rintro a b ⟨h, ha, hb⟩
+private theorem deleteIncidenceSet_le_sdiff_edge (T : SimpleGraph V) (v y : V) :
+    T.deleteIncidenceSet v ≤ T \ edge v y := by
+  intro a b h
+  obtain ⟨h, ha, hb⟩ := deleteIncidenceSet_adj.1 h
   exact ⟨h, by simp [edge_adj, ha, hb]⟩
 
 private theorem exists_branch (ht : T.IsTree) (hne : x ≠ v) :
-    ∃ y, T.Adj v y ∧ (away T v).Reachable y x := by
+    ∃ y, T.Adj v y ∧ (T.deleteIncidenceSet v).Reachable y x := by
   have h := (reachable_iff_reflTransGen v x).mp (ht.connected v x)
   induction h with
   | refl => exact (hne rfl).elim
@@ -87,37 +84,18 @@ private theorem exists_branch (ht : T.IsTree) (hne : x ≠ v) :
     · subst a
       exact ⟨b, e, Reachable.rfl⟩
     obtain ⟨y, hy, h⟩ := ih ha
-    exact ⟨y, hy, h.trans (Adj.reachable (G := away T v) ⟨e, ha, hne⟩)⟩
-
-private theorem edge_le_of_adj (h : T.Adj v y) : edge v y ≤ T := by
-  intro a b he
-  rcases (edge_adj _ _ _ _).mp he with ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, _⟩
-  · exact h
-  · exact h.symm
+    exact ⟨y, hy, h.trans ((deleteIncidenceSet_adj.2 ⟨e, ha, hne⟩).reachable)⟩
 
 private theorem not_reachable_sdiff_edge (ht : T.IsTree) (hy : T.Adj v y) :
-    ¬ (T \ edge v y).Reachable v y := by
-  have hh : ((T \ edge v y) ⊔ edge v y).IsAcyclic := by
-    rw [sdiff_sup_cancel (edge_le_of_adj hy)]
-    exact ht.isAcyclic
-  intro h
-  have := (isAcyclic_sup_fromEdgeSet_iff.mp hh).2 h
-  simp [sdiff_adj, edge_adj, hy.ne] at this
+    ¬ (T \ edge v y).Reachable v y :=
+  isBridge_iff.1 (isAcyclic_iff_forall_adj_isBridge.1 ht.isAcyclic hy)
 
 private theorem branch_unique (ht : T.IsTree) (hy : T.Adj v y) (hz : T.Adj v z)
-    (h : (away T v).Reachable y z) : y = z := by
+    (h : (T.deleteIncidenceSet v).Reachable y z) : y = z := by
   by_contra hn
   have h1 : (T \ edge v y).Adj v z := ⟨hz, by simp [edge_adj, Ne.symm hn, hy.ne]⟩
-  exact not_reachable_sdiff_edge ht hy (h1.reachable.trans (h.symm.mono (away_le T v y)))
-
-private theorem connected_of_adj_reachable {T' : SimpleGraph V} (ht : T.Connected)
-    (h : ∀ ⦃a b⦄, T.Adj a b → T'.Reachable a b) : T'.Connected := by
-  refine @Connected.mk _ _ ?_ ht.nonempty
-  intro a b
-  have w := (reachable_iff_reflTransGen a b).mp (ht a b)
-  induction w with
-  | refl => exact .rfl
-  | tail _ e ih => exact ih.trans (h e)
+  exact not_reachable_sdiff_edge ht hy
+    (h1.reachable.trans (h.symm.mono (deleteIncidenceSet_le_sdiff_edge T v y)))
 
 /-- `T` with the edge `vy` exchanged for `vx`. -/
 private def exchange (T : SimpleGraph V) (v x y : V) : SimpleGraph V := (T \ edge v y) ⊔ edge v x
@@ -125,17 +103,17 @@ private def exchange (T : SimpleGraph V) (v x y : V) : SimpleGraph V := (T \ edg
 private theorem exchange_adj (h : v ≠ x) : (exchange T v x y).Adj v x :=
   Or.inr ((edge_adj _ _ _ _).mpr ⟨Or.inl ⟨rfl, rfl⟩, h⟩)
 
-private theorem away_exchange (T : SimpleGraph V) (v x y : V) :
-    away (exchange T v x y) v = away T v := by
+private theorem deleteIncidenceSet_exchange (T : SimpleGraph V) (v x y : V) :
+    (exchange T v x y).deleteIncidenceSet v = T.deleteIncidenceSet v := by
   ext a b
-  change ((exchange T v x y).Adj a b ∧ a ≠ v ∧ b ≠ v) ↔ T.Adj a b ∧ a ≠ v ∧ b ≠ v
   by_cases ha : a = v <;> by_cases hb : b = v <;>
-    simp [exchange, sup_adj, sdiff_adj, edge_adj, ha, hb]
+    simp [deleteIncidenceSet_adj, exchange, sup_adj, sdiff_adj, edge_adj, ha, hb]
 
 private theorem isTree_exchange (ht : T.IsTree) (hy : T.Adj v y) (hx : v ≠ x)
-    (h : (away T v).Reachable y x) : (exchange T v x y).IsTree := by
-  have u := h.mono (away_le T v y)
-  refine ⟨connected_of_adj_reachable ht.connected ?_, ?_⟩
+    (h : (T.deleteIncidenceSet v).Reachable y x) : (exchange T v x y).IsTree := by
+  have u := h.mono (deleteIncidenceSet_le_sdiff_edge T v y)
+  refine ⟨@Connected.mk _ _ (fun a b => (ht.connected a b).of_forall_adj_reachable ?_)
+    ht.connected.nonempty, ?_⟩
   · have hxy : (exchange T v x y).Reachable v y :=
       (exchange_adj hx).reachable.trans (u.symm.mono le_sup_left)
     intro a b hab
@@ -149,38 +127,32 @@ private theorem isTree_exchange (ht : T.IsTree) (hy : T.Adj v y) (hx : v ≠ x)
 
 private theorem exchange_exchange (hy : T.Adj v y) (hx : ¬ T.Adj v x) :
     exchange (exchange T v x y) v y x = T := by
-  have hd : Disjoint T (edge v x) := by
-    refine disjoint_iff_inf_le.mpr ?_
-    rintro a b ⟨hab, hh⟩
-    rcases (edge_adj _ _ _ _).mp hh with ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, _⟩
-    · exact (hx hab).elim
-    · exact (hx hab.symm).elim
   unfold exchange
   rw [sup_sdiff_distrib, sdiff_self, sup_bot_eq,
-    (hd.mono_left (sdiff_le (a := T) (b := edge v y))).sdiff_eq_left,
-    sdiff_sup_cancel (edge_le_of_adj hy)]
+    (((disjoint_edge _).2 hx).mono_left (sdiff_le (a := T) (b := edge v y))).sdiff_eq_left,
+    sdiff_sup_cancel ((edge_le_iff _).2 (.inr hy))]
 
 open Classical in
 /-- The neighbour of `v` through which the tree `T` reaches `x`. -/
 private noncomputable def firstNeighbor (T : SimpleGraph V) (v x : V) : V :=
-  if h : ∃ y, T.Adj v y ∧ (away T v).Reachable y x then h.choose else v
+  if h : ∃ y, T.Adj v y ∧ (T.deleteIncidenceSet v).Reachable y x then h.choose else v
 
 private theorem firstNeighbor_spec (ht : T.IsTree) (hx : v ≠ x) :
-    T.Adj v (firstNeighbor T v x) ∧ (away T v).Reachable (firstNeighbor T v x) x := by
+    T.Adj v (firstNeighbor T v x) ∧ (T.deleteIncidenceSet v).Reachable (firstNeighbor T v x) x := by
   rw [firstNeighbor, dite_eq_left (exists_branch ht hx.symm)]
   exact (exists_branch ht hx.symm).choose_spec
 
 private theorem exchange_spec (ht : T.IsTree) (hsub : T ≤ G) (hx : G.Adj v x)
-    (hmiss : ¬ T.Adj v x) (hy : T.Adj v y) (h : (away T v).Reachable y x) :
+    (hmiss : ¬ T.Adj v x) (hy : T.Adj v y) (h : (T.deleteIncidenceSet v).Reachable y x) :
     exchange T v x y ≤ G ∧ (exchange T v x y).IsTree ∧ ¬ (exchange T v x y).Adj v y ∧
       firstNeighbor (exchange T v x y) v y = x ∧ y ≠ x := by
   have ne : y ≠ x := fun e => hmiss (e ▸ hy)
   have hS := isTree_exchange ht hy hx.ne h
-  refine ⟨sup_le (sdiff_le.trans hsub) (edge_le_of_adj hx), hS, ?_, ?_, ne⟩
+  refine ⟨sup_le (sdiff_le.trans hsub) ((edge_le_iff _).2 (.inr hx)), hS, ?_, ?_, ne⟩
   · simp [exchange, sup_adj, sdiff_adj, edge_adj, hy.ne, hx.ne, ne]
   · obtain ⟨ha, hb⟩ := firstNeighbor_spec hS hy.ne
     refine branch_unique hS ha (exchange_adj hx.ne) (hb.trans ?_)
-    rw [away_exchange]
+    rw [deleteIncidenceSet_exchange]
     exact h
 
 /-! ### Spanning trees as graphs, and the pairing -/
@@ -192,25 +164,31 @@ variable [Fintype V]
 open Classical in
 /-- The spanning trees of `G` as graphs; Tau Ceti's `spanningTrees` holds their edge sets. -/
 private noncomputable def treeGraphs (G : SimpleGraph V) : Finset (SimpleGraph V) :=
-  {T | T ≤ G ∧ T.IsTree}
+  G.spanningTrees.image fun F : Finset (Sym2 V) => fromEdgeSet (F : Set (Sym2 V))
 
 private theorem mem_treeGraphs : T ∈ treeGraphs G ↔ T ≤ G ∧ T.IsTree := by
-  simp [treeGraphs]
+  classical
+  simp only [treeGraphs, mem_image, mem_spanningTrees]
+  constructor
+  · rintro ⟨F, ⟨hF, ht⟩, rfl⟩
+    exact ⟨(fromEdgeSet_le _).2 (Set.sdiff_subset.trans fun e he => mem_edgeFinset.1 (hF he)), ht⟩
+  · rintro ⟨hG, ht⟩
+    exact ⟨T.edgeFinset, mem_spanningTrees.1 (ht.edgeFinset_mem_spanningTrees hG), by simp⟩
+
+omit [Fintype V] in
+private theorem injOn_fromEdgeSet (G : SimpleGraph V) [Fintype G.edgeSet] :
+    Set.InjOn (fun F : Finset (Sym2 V) => fromEdgeSet (F : Set (Sym2 V))) G.spanningTrees := by
+  intro F hF F' hF' h
+  have key {F : Finset (Sym2 V)} (hF : F ∈ G.spanningTrees) :
+      (fromEdgeSet (F : Set (Sym2 V))).edgeSet = F :=
+    edgeSet_fromEdgeSet_of_subset fun e he => mem_edgeFinset.1 ((mem_spanningTrees.1 hF).1 he)
+  exact coe_injective ((key hF).symm.trans ((congrArg edgeSet h).trans (key hF')))
 
 private theorem card_treeGraphs (G : SimpleGraph V) [Fintype G.edgeSet] :
     #(treeGraphs G) = G.numSpanningTrees := by
   classical
-  rw [numSpanningTrees_def]
-  refine card_bij' (fun T _ => T.edgeFinset) (fun F _ => fromEdgeSet (F : Set (Sym2 V)))
-    (fun T hT => ?_) (fun F hF => ?_) (fun T _ => ?_) (fun F hF => ?_)
-  · exact (mem_treeGraphs.1 hT).2.edgeFinset_mem_spanningTrees (mem_treeGraphs.1 hT).1
-  · rw [mem_spanningTrees] at hF
-    exact mem_treeGraphs.2 ⟨(fromEdgeSet_le _).2
-      (Set.sdiff_subset.trans fun e he => mem_edgeFinset.1 (hF.1 he)), hF.2⟩
-  · simp
-  · rw [mem_spanningTrees] at hF
-    apply coe_injective
-    rw [coe_edgeFinset, edgeSet_fromEdgeSet_of_subset fun e he => mem_edgeFinset.1 (hF.1 he)]
+  rw [numSpanningTrees_def, ← card_image_of_injOn (injOn_fromEdgeSet G), treeGraphs]
+  congr!
 
 /-- The number of spanning trees counts the graphs `T ≤ G` on the same vertices that are trees
 (the count used in the original statement). -/
@@ -277,17 +255,13 @@ at `v` that a spanning tree leaves out add up, over the spanning trees, to an ev
 theorem even_sum_degree_sub_degree (G : SimpleGraph V) [Fintype G.edgeSet] (v : V) :
     Even (∑ F ∈ G.spanningTrees,
       (G.degree v - (fromEdgeSet (F : Set (Sym2 V))).degree v)) := by
-  convert even_sum_sub G v using 1
-  refine sum_bij' (fun F _ => fromEdgeSet (F : Set (Sym2 V))) (fun T _ => T.edgeFinset)
-    (fun F hF => ?_) (fun T hT => ?_) (fun F hF => ?_) (fun T _ => ?_) (fun F _ => by congr!)
-  · rw [mem_spanningTrees] at hF
-    exact mem_treeGraphs.2 ⟨(fromEdgeSet_le _).2
-      (Set.sdiff_subset.trans fun e he => mem_edgeFinset.1 (hF.1 he)), hF.2⟩
-  · exact (mem_treeGraphs.1 hT).2.edgeFinset_mem_spanningTrees (mem_treeGraphs.1 hT).1
-  · rw [mem_spanningTrees] at hF
-    apply coe_injective
-    rw [coe_edgeFinset, edgeSet_fromEdgeSet_of_subset fun e he => mem_edgeFinset.1 (hF.1 he)]
-  · simp
+  have h := even_sum_sub G v
+  have e : treeGraphs G = G.spanningTrees.image fun F : Finset (Sym2 V) =>
+      fromEdgeSet (F : Set (Sym2 V)) := by
+    rw [treeGraphs]
+    congr!
+  rw [e, sum_image (injOn_fromEdgeSet G)] at h
+  convert h
 
 /-! ### Vertex-transitive graphs -/
 

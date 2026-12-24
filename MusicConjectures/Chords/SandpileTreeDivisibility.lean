@@ -2,6 +2,7 @@ module
 
 public import KnownResults.Combinatorics.Graph.SpanningTreeDivisibility
 public import MusicConjectures.Chords.SandpileGroupGraphs
+public import MusicConjectures.Harmony.LoopCounts
 public import MusicConjectures.Paths.TriadCycles
 import TauCeti.Combinatorics.SimpleGraph.LapMatrix.MatrixTree
 
@@ -84,11 +85,8 @@ open Matrix FairClock
 variable {n : ℕ} [NeZero n]
 
 /-- Major triads on the left, minor triads on the right. -/
-private def sideEquiv (n : ℕ) : ZMod n ⊕ ZMod n ≃ ZMod n × Bool where
-  toFun := Sum.elim (·, false) (·, true)
-  invFun x := if x.2 then .inr x.1 else .inl x.1
-  left_inv x := by cases x <;> simp
-  right_inv x := by rcases x with ⟨a, _ | _⟩ <;> simp
+private def sideEquiv (n : ℕ) : ZMod n ⊕ ZMod n ≃ ZMod n × Bool :=
+  (Equiv.boolProdEquivSum _).symm.trans (Equiv.prodComm _ _)
 
 omit [NeZero n] in
 private theorem biadj_apply (c : Fin 3 → ZMod n) (hc : Function.Injective c) (a b : ZMod n) :
@@ -110,22 +108,6 @@ private theorem not_adj_same (c : Fin 3 → ZMod n) (a b : ZMod n) (s : Bool) :
     ¬ (triad c).Adj (a, s) (b, s) := by
   cases s <;> simp [triad, rel]
 
-private theorem degree_triad (c : Fin 3 → ZMod n) (hc : Function.Injective c)
-    (x : ZMod n × Bool) : (triad c).degree x = 3 := by
-  obtain ⟨a, _ | _⟩ := x
-  · have h : (triad c).neighborFinset (a, false) = Finset.univ.image fun i => (a + c i, true) := by
-      ext ⟨b, _ | _⟩
-      · simp [not_adj_same]
-      · simp [adj_major_minor, eq_comm]
-    rw [← card_neighborFinset_eq_degree, h, Finset.card_image_of_injective _ fun i j hij =>
-      hc (add_left_cancel (congrArg Prod.fst hij)), Finset.card_univ, Fintype.card_fin]
-  · have h : (triad c).neighborFinset (a, true) = Finset.univ.image fun i => (a - c i, false) := by
-      ext ⟨b, _ | _⟩
-      · simp [(triad c).adj_comm (a, true), adj_major_minor, sub_eq_iff_eq_add]
-      · simp [not_adj_same]
-    rw [← card_neighborFinset_eq_degree, h, Finset.card_image_of_injective _ fun i j hij =>
-      hc (sub_right_injective (congrArg Prod.fst hij)), Finset.card_univ, Fintype.card_fin]
-
 /-- **The matrix `lapTriad` is the Laplacian of the triad graph** when the three offsets are
 different (equal offsets give a double edge, which the simple graph `triad c` forgets). Rows and
 columns are matched by `Sum.elim (·, false) (·, true)`: major triads left, minor triads right. -/
@@ -135,8 +117,8 @@ theorem lapMatrix_triad_apply (c : Fin 3 → ZMod n) (hc : Function.Injective c)
       lapTriad (3 : ℤ) (biadj c) x y := by
   rcases x with a | a <;> rcases y with b | b <;>
     simp [lapMatrix, degMatrix, lapTriad, Matrix.diagonal_apply, Matrix.ofNat_apply,
-      degree_triad c hc, not_adj_same, adj_major_minor, biadj_apply c hc,
-      (triad c).adj_comm (a, true)]
+      (LoopCounts.isRegularOfDegree_triad hc).degree_eq, not_adj_same, adj_major_minor,
+      biadj_apply c hc, (triad c).adj_comm (a, true)]
 
 /-- When the differences of the offsets reach every note, the triad graph is connected. -/
 theorem connected_triad_of_closure (c : Fin 3 → ZMod n)
@@ -154,7 +136,7 @@ theorem natCard_intCriticalGroup_lapTriad_eq_numSpanningTrees (c : Fin 3 → ZMo
   have hM : lapTriad (3 : ℤ) (biadj c) =
       ((triad c).lapMatrix ℤ).submatrix (sideEquiv n) (sideEquiv n) := by
     ext x y
-    exact (lapMatrix_triad_apply c hc x y).symm
+    rcases x with a | a <;> rcases y with b | b <;> exact (lapMatrix_triad_apply c hc _ _).symm
   let q : ZMod n ⊕ ZMod n := .inl 0
   have hdet : ((lapTriad (3 : ℤ) (biadj c)).submatrix
       (Subtype.val : {x // x ≠ q} → _) Subtype.val).det = (triad c).numSpanningTrees := by
