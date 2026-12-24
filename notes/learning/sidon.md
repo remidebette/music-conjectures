@@ -71,6 +71,9 @@ p. 107 (note clocks, Singer's sets). Lean:
   `n ≤ #S ^ 3`.
 - `KnownResults/Combinatorics/Additive/SidonCubeRoot.lean`: every group has one with `3 n ≤ 4 #S ^ 3`, so
   Green's `0.01 √n` is reached for `n` up to `5.625 · 10¹¹`.
+- `KnownResults/Combinatorics/Additive/SidonNoteClock.lean`: every note clock has one with `n ≤ 8 #S ^ 2`, so
+  `0.01 √n` is reached for every `n`. The notes of a small clock are read on a large one.
+- `KnownResults/Combinatorics/Additive/SidonLargeSubgroup.lean`: from a subgroup or a quotient to the group.
 - `KnownResultsPaperLib/Combinatorics/Additive/ParabolaSidon.lean`: the points `(x, x²)` over a finite
   field of odd characteristic.
 

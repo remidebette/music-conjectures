@@ -4,6 +4,9 @@ public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Combinatorics.Additive.BabaiSosSidon
 public import KnownResults.Combinatorics.Additive.SidonGreedy
 public import KnownResults.Combinatorics.Additive.SidonCubeRoot
+public import KnownResults.Combinatorics.Additive.SidonNoteClock
+public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
+public import KnownResults.Combinatorics.Additive.SidonCubes
 public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.ParityHierarchy

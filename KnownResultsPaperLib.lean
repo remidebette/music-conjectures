@@ -45,6 +45,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.HexachordTheorem
 public import KnownResultsPaperLib.Combinatorics.Additive.IntervalVector
 public import KnownResultsPaperLib.Combinatorics.Additive.DifferenceSet
 public import KnownResultsPaperLib.Combinatorics.Additive.ParabolaSidon
+public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
 public import KnownResultsPaperLib.Combinatorics.Coding.VarshamovTenengoltsPerfect
 public import KnownResultsPaperLib.Probability.SignalDetection.RocArea
 public import KnownResultsPaperLib.Probability.SignalDetection.GaussianRocArea
