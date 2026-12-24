@@ -20,6 +20,12 @@ precise statement is (O\*), section 4. For `k = 5` this is the only open step, a
 tests (section 6) found no BCI failure and no failure of the constructions. They are weak where
 they matter most: section 6 says why.
 
+**Narrowed by `bci-2m-ostar.md` (on paper, not refereed):** Lemma C closes (O\*) on every cluster
+where no level of `L_c = L_in ∩ L_B` carries a bad multiplier (in particular where every joining
+row sees every level of `L_c`), whatever (H\*) and `L_B` do; Lemma F closes the clusters with one
+non-global level at the top of `L_c` surrounded by nests. What is open is (O\*\*) there (for `k = 5`
+its rows 8a–8d). Its tests on 30030 break the map on `y_2` alone and found no BCI failure.
+
 Notation of `bci-2m-squarefree-proof.md` (sections 1, 4, 6–8), `bci-2m-k4-rest.md` (sections 0,
 2, 2a), `bci-2m-o123.md` and `bci-2m-o4.md`. `V_i = Z_{p_{i+1}} × ⋯ × Z_{p_k}` are the
 coordinates above level `i`. A *cluster* at level `i` and the rows `Nt`, `Ct`, `B` are as at level
@@ -229,6 +235,8 @@ of (H\*). **No condition on the primes.** At `k = 4`, `i = 2` this is Lemma H: `
    - (4b) `|L_K| ≥ 3`, (H\*) holds and `L_B ⊆ L_in`: Lemma H\*;
    - (4c) `|L_K| ≥ 3`, (H\*) holds and `L_B ⊄ L_in`: (O2\*), **open**;
    - (4d) `|L_K| ≥ 3` and (H\*) fails: (O4\*), **open**.
+   (4c and 4d are closed by Lemma C of `bci-2m-ostar.md` when `L_c` has no bad level, and by its
+   Lemma F in one more case; what remains is (O\*\*) there, on paper, not refereed.)
 
 `|L_K| ≥ 3` needs three levels above `i`, so `i ≤ k − 3`. For `k = 5` the open branches occur
 exactly at `i = 2` with `L_K = {3, 4, 5}`. For `k ≥ 6` they occur at every `2 ≤ i ≤ k − 3`, for
@@ -375,7 +383,8 @@ satisfy (H\*) and 2 fail it at 5/4. `N53B` and `O2a` have `L_B ⊄ L_in`. No `S`
 the per-level recipe, no Babai failure. `Φ_0` alone (`id`) failed in 8 elements of `N53B` and
 `O2a`.
 
-What the tests do not cover:
+What the tests do not cover (the tests of `bci-2m-ostar.md` section 7 repair the first item, and its
+section 8 says why `N53` probably had no joint `y_4`–`y_5` structure):
 - In every chord the control `oneBase` worked as well. With `H_2 = 0` and the base `a = 0`, that
   control is the map `Φ_0` on `y_2` with the identity above, branch 3 of the case tree. So these
   chords are symmetric enough that a pure `y_2`-map already kills the class, and the psi checks only

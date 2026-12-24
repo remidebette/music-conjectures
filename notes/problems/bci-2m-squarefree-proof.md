@@ -6,7 +6,8 @@ translations (section 8.3) in a new form, repair A, that is not yet refereed. Re
 between the two (to Gap 1, (K), Lemma T and R1) were checked only in part (next paragraph).
 Tested on 2310, 2730, 6006 and 6090 with no failure. `k ≥ 5`: open at (O\*) only (`bci-2m-k5.md`,
 section 4: one part of the class step at the levels `2 ≤ i ≤ k − 3`); the rest of the reduction
-there was read by a later referee (its section 9).**
+there was read by a later referee (its section 9). (O\*) is narrowed to (O\*\*) by
+`bci-2m-ostar.md` (Lemmas C and F, on paper, not refereed); `k = 5` is not closed.**
 
 *What was refereed.* The first referee read the `k = 4` proof end to end ("Adversarial referee of
 the `k = 4` proof" below). The second read Lemma H and (O2) (`bci-2m-o123.md`) and (O4)
