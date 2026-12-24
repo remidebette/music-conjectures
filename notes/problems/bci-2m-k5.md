@@ -1,9 +1,14 @@
 # BCI for `n = 2m` with `k ≥ 5` odd primes: what the `k = 4` proof needs, and what is left
 
-**Status: on paper, not refereed. `k ≥ 5` stays open.** Proved here, for every `k`:
+**Status: on paper. A referee read Lemma S, Lemma H\*, (K) and Gap 1 for every `k` and found
+that they hold; Lemma R it checked only at the points where it could break (section 9). `k = 4`
+is proved on paper given the cited results, with the equal translations in their new form
+(repair A, main text 8.3) not yet refereed. `k ≥ 5` is open at (O\*) only.** Proved here, for
+every `k`:
 - Lemma S: the multiplier half of the row calculus (6.2\*\_j, 4.2\*\_j, 4.4\*\_j) at every level.
   It replaces R1 and Lemma NGA, and it is the only part of Gap R that the later steps use.
-- (K), Gap 1, Lemma 5.1, case (c) and the equal translations, given Lemma S.
+- (K), Gap 1, Lemma 5.1, case (c) and the equal translations (repair A, main text 8.3, not yet
+  refereed), given Lemma S.
 - The class steps at levels `k − 1` and `k − 2`.
 - At a level `2 ≤ i ≤ k − 3`, the class step when the cluster sees at most two levels above `i`
   (Lemma R), or when it satisfies the condition (H\*) and every level a joining row sees is also
@@ -34,7 +39,7 @@ needs for every `k`, and its status here.
 | Lemma T; the twin step | `bci-2m-k4-rest.md` 0, 2 | none | as stated | proved (any `k`) |
 | (K): Lemma 5.1 and case (c) | `bci-2m-k4-rest.md` 1 | `N = p2 p3`; 6.2\*, 4.2\* at levels 2, 3, 4 | `N = p_2 ⋯ p_{k−1}`; Lemma S at the levels in `L` | **proved with that change** |
 | Gap 1 (bottom, case (b)) | `bci-2m-gap1-k4.md` 1–3 | 4.2\*, 6.2\* at levels 2, 3, 4; `N = p2 p3` | `N = p_2 ⋯ p_{k−1}`; Lemma S at the levels in `L1`; `e = ∏_{l∈L1} p_l` | **proved with that change** |
-| Equal translations (8.3) | main text 8.3 | 6.2\*\_l, 4.4\*\_l (multiplier 1) for `l > i` | the same, from Lemma S (b) | **proved with that change** |
+| Equal translations (8.3) | main text 8.3 | the earlier form: 6.2\*\_l, 4.4\*\_l (multiplier 1) for `l > i`, with a gap at `l ≥ i + 2` | repair A (main text 8.3): 6.2\*\_i for `i ≥ 2`; (K) and Lemma 5.2 for `i = 1` | **proved by repair A** (not yet refereed) |
 | Class step at level `k − 1` | `2qrp` section 7 | none (slices in `Z_{p_k}`) | as stated | proved (main text) |
 | Class step at level `k − 2` | `bci-2m-k4-rest.md` 2, 2a; `bci-2m-o123.md`; `bci-2m-o4.md` | positions `Z_{2q}` | positions `Z_{2m_{<k−2}}`, `π = {p_{k−1}, p_k}` | **proved by reading** (section 5) |
 | Class step at level `2 ≤ i ≤ k − 3`, cluster sees `≤ 2` levels above `i` | — | — | Lemma R (section 3) | **proved** |
@@ -48,8 +53,9 @@ needs for every `k`, and its status here.
 
 **Lemma S.** Let `j ≥ 2`, `f` a note `j`-fibre, `D ∈ N*_j`, and `ζ` a uniform web automorphism
 fixing `f` and the block fibre `f + D`, acting on their `y_j` by translations `a` and `a'`. Write
-the slices of `D` as `X_e ⊂ V_j`, `e ∈ Z_{p_j}`.
-- (a) If `a ≠ a'`, every slice `X_e` sees the same set `L_D` of levels.
+the slices of `D` as `X_e ⊂ V_j`, `e ∈ Z_{p_j}`, and `L_D` for the set of levels `l > j` seen
+by some slice of `D`.
+- (a) If `a ≠ a'`, every slice `X_e` sees exactly the levels of `L_D`.
 - (b) If `ζ` has multiplier 1 at every level `l ∈ L_D`, on every `l`-fibre inside `f` and inside
   `f + D`, then `a = a'`.
 
@@ -85,6 +91,17 @@ blocks) with `(s, v) ~ (s', v')` iff `v' − v ∈ X̄_{s'−s}`.
    of `Γ̄`: `X̄_e = X̄_{e+u}`, hence `X_e = X_{e+u}` for every `e`. Then `D` is constant in `y_j`,
    against `D ∈ N*_j`. ∎
 
+*Extension: the two-map form.* The proof of (b) uses `ζ` only as an automorphism of the abstract
+pair graph `Γ(A_D)` (notes and blocks `Z_{p_j} × V_j`, edges given by the slices of `D`) of the
+stated affine form. So it also gives the two-map form of `2qrp` Lemma 4.4′: let `ζ_1`, `ζ_2` be
+uniform, each carrying a pair with row `D ∈ N*_j` onto a pair with one row `D″`, acting on `y_j`
+by `s ↦ μs + a_i` (notes) and `s ↦ μs + a'_i` (blocks) with one `μ`, and with all multipliers 1
+at the levels of `L_D` on the fibres of these pairs. Then `a'_1 − a_1 = a'_2 − a_2`. Apply (b) to
+`ι'ζ_2^{-1}ιζ_1`, with `ι` (from the image pair of `ζ_1` to that of `ζ_2`) and `ι'` (from the
+source pair of `ζ_2` to that of `ζ_1`) the identifications of pairs with equal rows by their
+coordinates: an automorphism of `Γ(A_D)` acting on `y_j` by the translations `μ^{-1}(a_1 − a_2)`
+and `μ^{-1}(a'_1 − a'_2)`, with multipliers 1 at `L_D`.
+
 **Corollary (6.2\*\_j, 4.2\*\_j, 4.4\*\_j at every level).** By downward induction on `j`, for
 `j = k, k − 1, …, 2`:
 - *6.2\*\_j.* `ζ = c'^{2m_{<j}}` fixes every `j`-fibre and is a translation `ρ_F ≠ 0` of `y_j` on
@@ -101,7 +118,8 @@ blocks) with `(s, v) ~ (s', v')` iff `v' − v ∈ X̄_{s'−s}`.
   `f + D` by `Na ≠ Na'` (`N` prime to `p_j`). This contradicts (b).
 - *4.2\*\_j.* `μ_F = ρ_{c'F}/ρ_F`. `c'` maps `N*_j`-pairs to `N*_j`-pairs (Lemma T), and `ρ` is
   constant across them, so `μ` is too.
-- *4.4\*\_j for unitriangular elements* (what 8.3 and the `2qrp` Lemma 6.3 use): this is (b).
+- *4.4\*\_j for unitriangular elements*: this is (b), and its two-map form is the extension
+  above. (The earlier 8.3 used it through the `2qrp` Lemma 6.3; repair A uses only 6.2\*\_i.)
 
 *What this replaces.* At `k = 4` it gives R1's conclusion (4.2\*\_2, 4.4\*\_2, 6.2\*\_2) with no
 case split: no shapes, no subgroup `L`, no locally nested case, no order of the steps of R1
@@ -110,8 +128,9 @@ and spirals `p_j | p_l − 1` for any `l > j`: in (b) only the multipliers at th
 enter, and `ζ^N` makes them 1. *Not proved, and as far as I can see not used:* the strict (C\_j)
 of the main text, section 9 (one product map across a row, the shift half). The later steps use
 6.2\*, 4.2\*, 4.4\* (unitriangular form), Lemma T and the twin step only: (K) and Gap 1 say so
-themselves (`bci-2m-k4-rest.md` 1, `bci-2m-gap1-k4.md` 3); Lemma H, (O2), (O4), Cases I–III and
-2a use Lemma Theta (6.2\*), 4.2\* and the twin step. A referee should check this reading.
+themselves (`bci-2m-k4-rest.md` 1, `bci-2m-gap1-k4.md` 3); Lemma H, (O2), (O4) and 2a items 1–3
+use Lemma Theta (6.2\*), 4.2\* and the twin step. A referee checked this reading (section 9); its
+correction, that Cases I–III are not in the chain, is in section 5.
 
 **The steps that used the multiplier lemmas, for every `k`.**
 - *(K).* Step 2 with `N = p_2 ⋯ p_{k−1}`: for `l ∈ L`, `H_l ⊇ Z_q`, so `c_l` divides
@@ -123,8 +142,11 @@ themselves (`bci-2m-k4-rest.md` 1, `bci-2m-gap1-k4.md` 3); Lemma H, (O2), (O4), 
   order dividing `e = ∏_{l∈L1} p_l` (its `e_{<l}`-th power is the identity below `l` and a
   translation by a function of the lower coordinates at `l`). The construction of
   `bci-2m-gap1-k4.md` section 3 runs with this `e`, `x = (1 − e)/2`. **Proved.**
-- *Equal translations (8.3).* Its input is 6.2\*\_l and 4.4\*\_l for multiplier-1 elements,
-  `l > i`: Lemma S. **Proved** (the rest of 8.3 was written for every `k`).
+- *Equal translations (8.3).* Repair A (main text 8.3): for `i ≥ 2`, `c'^{2m_{<i}}` translates
+  `y_i` by one constant on all note fibres and one on all block fibres, and 6.2\*\_i (Lemma S)
+  makes them equal; for `i = 1`, (K) for `c'^2` and Lemma 5.2. **Proved** for every `k`, not yet
+  refereed. (The earlier form, through `2qrp` Lemma 6.3 at every level `l > i`, is unproved at
+  `l ≥ i + 2`: main text 8.3, superseded remark.)
 
 ## 3. The class step at a level `i ≤ k − 3`: what is proved
 
@@ -197,6 +219,21 @@ and goes to the quotient. `N` is a group for any choice of the `P_l`, and normal
 of (H\*). **No condition on the primes.** At `k = 4`, `i = 2` this is Lemma H: `P_3 = 1`,
 `P_4` the Sylow `p3`-subgroup, (H\*) is (H4).
 
+**The case tree per cluster at level `i`** (`2 ≤ i ≤ k − 2`; the referee's form). For a cluster
+`K` at level `i`:
+1. one level-`i` component: the class is 0 on `K`;
+2. `B = ∅`: `Ψ = Φ_0`;
+3. no `N*_i`-row with a non-trivial slice: `Ψ` is `Φ_0` on `(D, y_i)` and the identity above;
+4. otherwise (branch 4):
+   - (4a) `|L_K| ≤ 2`: Lemma R (at level `k − 1`, by `2qrp` section 7);
+   - (4b) `|L_K| ≥ 3`, (H\*) holds and `L_B ⊆ L_in`: Lemma H\*;
+   - (4c) `|L_K| ≥ 3`, (H\*) holds and `L_B ⊄ L_in`: (O2\*), **open**;
+   - (4d) `|L_K| ≥ 3` and (H\*) fails: (O4\*), **open**.
+
+`|L_K| ≥ 3` needs three levels above `i`, so `i ≤ k − 3`. For `k = 5` the open branches occur
+exactly at `i = 2` with `L_K = {3, 4, 5}`. For `k ≥ 6` they occur at every `2 ≤ i ≤ k − 3`, for
+clusters with `|L_K| ≥ 3` in 4c or 4d.
+
 ## 4. What is open: (O\*), and its two parts
 
 **(O\*)** Let `2 ≤ i ≤ k − 3`, and `K` a cluster at level `i` in branch 4 (`B ≠ ∅`, an
@@ -247,12 +284,41 @@ sheared between `y_4` and `y_5`, `y_5` is nested over `y_3`, and the 4- and 5-cl
 `c'` whose level-5 multipliers vary with `y_3`. The tests built shapes of this kind (family `N53`,
 section 6) and found BCI holding and the construction working. I have no candidate counterexample.
 
+**Partial results on (O\*)** (the referee's; on paper, not refereed). Write
+`L_out = L_K \ L_in`.
+- (i) *An inside level is never sheared over an outside one.* Every row inside a component lies
+  in `Nt`, so it joins every note fibre of `K` to a block fibre of `K`, and every fibre of `K`
+  lies on a pair of each such row. An automorphism fixing the `i`-fibres maps the twin classes
+  of a fibre for these rows (Lemma T: the cosets of `Per(A_D)`) to twin classes, hence the
+  cosets of their intersection `P_in` to cosets of `P_in`. Each `Per(A_D)` is a product of
+  coordinate subgroups, an `N*_i`-row inside has `Z_{p_i} ⊄ Per(A_D)`, and a level `l > i` lies
+  outside every `Per(A_D)` of an inside row exactly when `l ∈ L_in`; so the quotient by `P_in`
+  has the coordinates `y_i` and `L_in`. So the `(y_i, L_in)`-part of every element of `G` on
+  `K` does not depend on the `L_out`-coordinates (nor on those outside `L_K`). (Checked again
+  here: it is the argument of Step 0, section 3, for the inside rows alone.)
+- (ii) *Sketch, for (O2\*).* Under (H\*), let `ξ_u` be as in Lemma H\*. On a block fibre `g`
+  of `Γ_b` take the `(y_i, L_in)`-part of `ξ_b` (well defined by (i)) and the `L_out`-part of
+  `ξ_u`, for a note component `Γ_u` joined to `g` by a `B`-row that sees a level of
+  `L_B \ L_in`. This keeps every `B`-edge provided
+  (U) every `B`-row of `K` that sees a level of `L_B \ L_in` comes into a given block fibre from
+  a single note component.
+  So (O2\*) reduces to the case of several such sources at one block fibre.
+- (iii) *Sketch, for (O4\*).* `G` is solvable (it lies in an iterated wreath product of affine
+  groups). Let `G_0` be its elements with trivial `y_i`-part; `G/G_0` is a `π'`-group (it embeds in a
+  product of copies of `AGL(1, p_i)`, whose primes are at most `p_i`). So a Hall `π'`-subgroup `C` of `G` satisfies `C·G_0 = G`,
+  with no use of (H\*). Take `ξ_u ∈ C ∩ θ_{a,u} G_0` as in Lemma H\*. What remains is that
+  `e_X(c)`, `c = ξ_u^{-1} ξ_b`, lies in a `π`-group, i.e. that the `π'`-parts of the multipliers of
+  `c` at the levels seen by `X` vanish. A nest can break this: the multipliers of `c` at a nested
+  level may vary with the coarser level and carry `π'`-parts.
+
 ## 5. The class step at level `k − 2`
 
 At level `i = k − 2` the cluster sees at most the two levels `k − 1`, `k`, so Lemma R applies.
-It reads the `k = 4` level-2 package with positions `Z_{2m_{<k−2}}`:
-- Lemma H, (O2), (O4);
-- Cases I–III and 2a of `bci-2m-k4-rest.md`, with `M ≡ 0 mod p_{k−2}(p_{k−2} − 1)`.
+It reads the `k = 4` level-2 package with positions `Z_{2m_{<k−2}}`: Lemma H, (O2), (O4) and
+items 1–3 of `bci-2m-k4-rest.md` section 2a (representatives, Lemma Theta, components of a
+cluster). Cases I–III of section 2 there are not in the chain: Case II cites Lemma 4.4\*\_3 in a
+form that tolerates spirals, which Lemma S does not give below level `k − 1`, and Lemma H
+re-proves those cases.
 
 So for `k = 5` the class steps at levels 3 and 4 are proved, and only level 2 has the open part
 (O\*). For `k ≥ 6` the open part sits at every level `2 ≤ i ≤ k − 3`. In each case it is open only
@@ -325,7 +391,7 @@ What the tests do not cover:
 ## 7. Verdict
 
 The analytic gap that looked hardest for `k ≥ 5`, the row calculus at the middle levels, closes
-in the form the proof uses (Lemma S), if Lemma S survives a referee. What remains is
+in the form the proof uses (Lemma S), which a referee found to hold (section 9). What remains is
 combinatorial: the class step for clusters that see three or more levels above `i` with nests or
 with levels seen only by joining rows. Lemma H\* and Lemma R cover the rest of the case tree.
 `k = 5` is reduced to (O\*) at level 2. I would not call the general theorem within reach yet.
@@ -334,10 +400,24 @@ keeps sheared slices, and I have neither.
 
 ## 8. Remarks on the existing notes
 
-- `bci-2m-o123.md` section 1: the normality of `N` is justified by "as `n` fixes 3-fibres". An
-  element of `N` has level-3 multiplier 1 but may translate `y_3`, so it need not fix 3-fibres.
-  The conclusion holds for the right reason: under (H4) the level-4 multiplier of `w` depends only
-  on the fibre and `y_2`, and `n` fixes `y_2`. (Or, as in Lemma H\*, `N` is a kernel.)
+- *Withdrawn.* An earlier version of this note said that the reason "as `n` fixes 3-fibres" in
+  `bci-2m-o123.md` section 1 was false. It is right: a 3-fibre is the set with `(ε, y_1, y_2)`
+  fixed, an element of `N` fixes `y_2`, so it fixes every 3-fibre (as a set) while translating
+  `y_3` inside it.
 - Main text, section 9, and `bci-2m-gap1-k4.md` section 7 list "Gap R in shift form" as needed
   for `k ≥ 5`. By the reading of section 2 above, the shift form is not used downstream. Lemma S
   gives the multiplier form.
+
+## 9. Referee
+
+A referee read this note on paper. What it found:
+- **Lemma S, Lemma H\*, (K) and Gap 1, for every `k`: they hold.** Its wording repairs are
+  written in: `L_D` defined for every `D` (Lemma S), the two-map form (extension after Lemma S),
+  the package of section 5, the withdrawn remark of section 8.
+- **Lemma R** was checked only at the points where it could break, not line by line.
+- **Equal translations (main text 8.3): a gap**, also at `k = 4`. The earlier step 3 used `2qrp`
+  Lemma 6.3 at every level above `i`, which is unproved at `l ≥ i + 2`. Its repair A is written
+  into the main text, 8.3, and is **not yet refereed**. At `k = 3` the `2qrp` text has no such gap
+  (main text 8.3, superseded remark).
+- The case tree of section 3 and the partial results on (O\*) of section 4 are its; (i) is
+  checked, (ii) and (iii) are sketches.

@@ -1,10 +1,12 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results. Refereed: sections 1–12
-end to end by a first referee, then Lemma H, (O2) and (O4) by a second; the repairs made between
-the two (to Gap 1, (K), Lemma T and R1) were checked only in part (next paragraph). Tested on
-2310, 2730, 6006 and 6090 with no failure. `k ≥ 5`: open; reduced in `bci-2m-k5.md` (on paper,
-not refereed) to one part of the class step at the levels `2 ≤ i ≤ k − 3`, (O\*) there.**
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, with the equal
+translations (section 8.3) in a new form, repair A, that is not yet refereed. Refereed: sections
+1–12 end to end by a first referee, then Lemma H, (O2) and (O4) by a second; the repairs made
+between the two (to Gap 1, (K), Lemma T and R1) were checked only in part (next paragraph).
+Tested on 2310, 2730, 6006 and 6090 with no failure. `k ≥ 5`: open at (O\*) only (`bci-2m-k5.md`,
+section 4: one part of the class step at the levels `2 ≤ i ≤ k − 3`); the rest of the reduction
+there was read by a later referee (its section 9).**
 
 *What was refereed.* The first referee read the `k = 4` proof end to end ("Adversarial referee of
 the `k = 4` proof" below). The second read Lemma H and (O2) (`bci-2m-o123.md`) and (O4)
@@ -15,6 +17,10 @@ checked Lemma T, `bci-2m-k4-rest.md` section 2 (the twin step) and section 2a it
 Steps 2–4 (`bci-2m-r1-gap1.md`); it only skimmed section 8.3 and `bci-2m-nga.md` section 2. It
 did not recheck the chain, the normal form, (K), Gap 1 (`bci-2m-gap1-k4.md`), the twist and fibre
 lemmas (relying on the first referee there), and nothing for `H_2 ≠ 0` was tested by computer.
+A later referee, reading `bci-2m-k5.md`, found that the earlier section 8.3 was unproved at a
+level `l ≥ i + 2` (at `k = 4`: `i = 1`, `l = 3`); 8.3 is now repair A, which uses only 6.2\*\_i, (K)
+and Lemma 5.2. **Repair A is not yet refereed.** The same referee read Lemma S, Lemma H\*, (K) and
+Gap 1 for every `k` and found that they hold (`bci-2m-k5.md`, section 9).
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
@@ -187,7 +193,8 @@ Each item: the 2qrp step; how it uses three levels; its generic form; status her
   `2^{k−1}` products, and (M) fails at levels `≥ 3`. **Gap 1** (§9).
 - *§5 case (c).* At most two components; component counts unbounded. Sketched (§8.4).
 - *§6 equal translations.* Telescoping at `r` and `p`, `h^r`; telescoping at every level
-  above, `h^{M'}`. Proved given 6.2* and 4.4* above (§8.3).
+  above, `h^{M'}`. Proved given 6.2* and 4.4* above (§8.3). *Superseded:* that form has a gap at
+  levels `≥ i + 2`; §8.3 now uses 6.2*_i only (`i ≥ 2`) and (K) (`i = 1`), repair A.
 - *§7 middle class step, `Φ_0`.* Components of one level; unchanged at level `i`. Proved given
   6.2*_i.
 - *§7, `B ≠ ∅`: `θ_{a,b}`, the rule, `τ` per cluster.* One level above (`p`); all levels above
@@ -360,33 +367,62 @@ twist lemma (8.1). For `i ≤ k − 2`:
 
 ### 8.3 Equal translations at a level `i ≤ k − 2`
 
-**Claim.** `α_i = β_i`. Let `δ = β_i − α_i ∈ Z_{2m_{≤i}}`. For `i ≥ 2`, `α_i ≡ β_i`
-(mod `2m_{<i}`), so `δ` lies in the `Z_{p_i}`-factor. For `i = 1` that congruence is empty, and
-`δ ∈ Z_2 × Z_{p_1}` may have both coordinates non-zero. So run the steps coordinatewise: call a
-prime `ℓ` of `2m_{≤i}` *active* when the `Z_ℓ`-coordinate of `δ` is not 0 (for `i ≥ 2` only
-`p_i` can be).
-1. `N*_l ≠ ∅` for every `l` (else `A` has the period `e_l`).
-2. `δ ∈ π(H_l)` for every `l > i` (2qrp section 6, items 2–3: `c'` maps `l`-components onto
-   `l`-components, adding `α_i` on note positions and `β_i` on block positions below level
-   `i + 1`). By (H) `H_l` is a product of coordinate subgroups, so is `π(H_l)`, and
-   `π(H_l) ⊇ Z_ℓ` gives `H_l ⊇ Z_ℓ`: for each active `ℓ`, every `H_l`, `l > i`, contains `Z_ℓ`,
-   and every component count at levels `> i` is prime to `ℓ`.
-3. `h = c'^R`, `R` the lcm of the orbit lengths of `⟨c'⟩` on components at levels `i+1..k`,
-   fixes every component with all multipliers 1 (6.2*_l). Its level-`l` shifts are constant
-   on note fibres of each `l`-component (2qrp Lemma 6.3: 4.4*_l for multiplier 1, then
-   `Hom(H_l, Z_{p_l}) = 0`).
-4. `g = h^{M'}`, `M' = p_{i+1} ⋯ p_{k−1}`, has zero shifts at levels `i+1..k−1` and acts on
-   `Z_{2m/p_k}` by `(RM'α_i, 0)` on notes and `(RM'β_i, 0)` on blocks, multiplier 1 at `k`.
-   The twist lemma's steps 3–5 give the period `(RM'δ, 0, …, 0, c)` of `A`, so `RM'δ = 0`,
-   one coordinate at a time. `R` is prime to every active `ℓ` (`⟨c'⟩` is regular on the
-   components, so its orbit lengths divide the component counts, step 2), and `M'` has none of
-   the primes of `2m_{≤i}`; so an active coordinate of `δ` would be 0. No prime is active, and
-   `δ = 0`. ∎
+*Repair A (on paper, not yet refereed).* This argument replaces the one of the earlier text,
+kept below as a superseded remark. It needs no `h`, `R`, `M'` and no 2qrp Lemma 6.3.
 
-**Proved given 6.2*_l and 4.4*_l (multiplier-1 form) for `l > i`.** For `i = k − 2` this needs
-them at `l = k − 1, k` only: proved. The 2qrp section 6 is the case `i = 1`, written there
-with `β − α ∈ Z_{2q}` (the bottom is special only in that `α ≡ β (mod 1)` is empty, so `δ` has a
-`Z_2`- and a `Z_{p_1}`-coordinate; its "order prime to `rR`" is the coordinatewise step above).
+**Claim.** `α_i = β_i`. Let `δ = β_i − α_i ∈ Z_{2m_{≤i}}`. Here `c'` is the element given by the
+fibre step at level `i` (end of 8.2), with the normalisations above level `i` redone (section 6;
+they keep the action on `Z_{2m_{≤i}}`): it is regular, uniform at every level `> i`, and acts on
+the positions `Z_{2m_{≤i}}` of the `(i+1)`-fibres by `+α_i` on notes and `+β_i` on blocks. Item 4
+of `(IH_i)` (6.2\*\_j) is a property of every regular `c'` in normal form, so it holds for this
+`c'`.
+
+*`i ≥ 2`.* `α_i ≡ β_i ≡ 1 (mod 2m_{<i})`, so `δ` lies in the `Z_{p_i}`-factor. Write `α_{p_i}`,
+`β_{p_i}` for the `Z_{p_i}`-coordinates of `α_i`, `β_i`. In `Z_{2m_{≤i}} = Z_{2m_{<i}} × Z_{p_i}`,
+`2m_{<i} α_i = (0, 2m_{<i} α_{p_i})`. So `ζ = c'^{2m_{<i}}` fixes every `i`-fibre and translates
+`y_i` by the constant `2m_{<i} α_{p_i}` on every note `i`-fibre and by `2m_{<i} β_{p_i}` on every
+block `i`-fibre: these are the values `ρ^{(i)}` of 6.2\*\_i. By 6.2\*\_i, `ρ^{(i)}` is one value
+across every `N*_i`-pair `(f, f + D)`. `N*_i ≠ ∅`: otherwise every row at level `i` is constant
+in `y_i` and `A` has the period `e_i` (the unit of the `Z_{p_i}`-factor), against aperiodicity.
+So `2m_{<i} α_{p_i} = 2m_{<i} β_{p_i}`, and as `2m_{<i}` is a unit mod `p_i`, `δ = 0`.
+Where 6.2\*\_i comes from: for every `k`, Lemma S and its corollary (`bci-2m-k5.md`, section 2).
+At `k = 4` 8.3 is used at `i = 1` and `i = 2` only (level `3 = k − 1` hands its translations to
+the twist lemma, 8.1); 6.2\*\_2 is R1 Step 4 (`bci-2m-r1-gap1.md`, with `bci-2m-nga.md` 2(c) in
+the locally nested case), and Lemma S re-proves it.
+
+*`i = 1`.* `α_1` and `β_1` generate `Z_{2p_1}` (`⟨c'⟩` is transitive on the note and on the block
+2-fibres), so both are odd: the `Z_2`-coordinate of `δ` is 0. Write `α`, `β` for their
+`Z_{p_1}`-coordinates. `c'^2` acts on `Z_{2p_1}` by `+2α_1 = (0, 2α)` on notes and `(0, 2β)` on
+blocks: it fixes the classes and translates `y_1` by `2α` on both note classes and by `2β` on both
+block classes. Suppose `2α ≠ 2β`. Then (K) (`bci-2m-k4-rest.md`, section 1; for `k ≥ 5`
+`bci-2m-k5.md`, section 2), applied with `ζ = c'^2`, note class 0 and block class `κ`, for
+`κ = 0` and for `κ = 1` (translations `2α` and `2β`, `u = 2β − 2α ≠ 0`), makes both halves
+constant, which Lemma 5.2 excludes (the period `((0, 1), 0, …, 0)`). So `2α = 2β`, `α = β` (`p_1`
+odd), and `δ = 0`. ∎
+
+**Proved given 6.2\*\_i (for `i ≥ 2`) and (K) with Lemma 5.2 (for `i = 1`).** For `k = 3` this is
+not needed: the 2qrp section 6 is sound as written (remark below).
+
+*Superseded remark: the earlier argument, and why it was replaced.* The earlier text ran these
+steps coordinatewise over the *active* primes of `2m_{≤i}`: (1) `N*_l ≠ ∅` for every `l`;
+(2) `δ ∈ π(H_l)` for every `l > i`, so every `H_l` contains `Z_ℓ` for each active `ℓ`; (3)
+`h = c'^R`, `R` the lcm of the orbit lengths of `⟨c'⟩` on the components at levels `i+1..k`, fixes
+every component with all multipliers 1, and its level-`l` shifts are constant on the note fibres
+of each `l`-component, "by 2qrp Lemma 6.3: 4.4\*\_l for multiplier 1, then `Hom(H_l, Z_{p_l}) = 0`";
+(4) `g = h^{M'}`, `M' = p_{i+1} ⋯ p_{k−1}`, has zero shifts at levels `i+1..k−1`, and the twist
+lemma's steps 3–5 give the period `(RM'δ, 0, …, 0, c)`, so `δ = 0`. Step 3 is unproved at a level
+`l ≥ i + 2`. Lemma 6.3 needs `h` to carry the pairs `(F, F + D)`, `D ∈ N*_l`, to pairs with **one**
+image row. At `l = i + 1` it does (`h` acts on `Z_{2m_{≤i}}` by the constants `Rα_i`, `Rβ_i`). At
+`l ≥ i + 2` the image row of a pair depends also on the shifts of `h` at levels `i+1..l−1` on the
+note `(l−1)`-fibre and on the block `(l−1)`-fibre, and these two fibres need not lie in one
+`(l−1)`-component, so the image row can vary with `F`. This can already happen at `k = 4`, `i = 1`,
+`l = 3`. Step 4 inherits the gap (the shifts of `g` are orbit sums of those of `h`, zero only if
+these are constant). The first referee's repair ("zero shifts of `g`: use orbit sums instead of
+Lemma 6.3", section "Adversarial referee of the gaps") was never written in; repair A makes it
+unnecessary. *At `k = 3`* (2qrp section 6, `i = 1`) Lemma 6.3 is used only at level `r = i + 1`,
+where the image row is the one row `D + R(β − α)`, and the top level `p` is reached through the
+twist lemma applied to `h^r`, whose `s`-shift is the orbit sum `rκ = 0` of a shift constant on
+each `r`-component. So the 2qrp text has no such gap.
 
 ### 8.4 The bottom level
 
@@ -570,7 +606,7 @@ A cold referee read this note on paper. Its verdict: **the induction stalls as w
 - the period groups (products of coordinate subgroups), the reduction, the chain, Lemma 4.3w,
   `Φ_0` and the rule for representatives;
 - Lemma 6.2* needs one reason: a transitive cyclic group acts regularly;
-- 8.3, step 3, needs two changes:
+- 8.3, step 3, needs two changes (superseded: 8.3 is now repair A, which needs neither):
   - *`R` prime to `p_i`:* `⟨c'⟩` is regular on the `l`-components, whose number is prime to
     `p_i`;
   - *zero shifts of `g`:* use orbit sums instead of Lemma 6.3.
@@ -731,7 +767,7 @@ been refereed end to end (next section). The proof order:
    - case (a) (section 8.4);
    - Lemma 5.1 and case (c) by (K);
    - case (b) by `bci-2m-gap1-k4.md`.
-5. Equal translations (8.3).
+5. Equal translations (8.3; now repair A, not yet refereed).
 6. Level 2, with Gap 2.
 7. Level 3: `2qrp`, section 7.
 8. Top level and assembly.
@@ -938,7 +974,9 @@ closed.
 
 ## `k ≥ 5`
 
-The working is in `bci-2m-k5.md`, on paper and not refereed.
+The working is in `bci-2m-k5.md`, on paper. A referee read Lemma S, Lemma H\*, (K) and Gap 1
+for every `k` and found that they hold; it checked Lemma R only at the points where it could break,
+and found the gap in the earlier 8.3 that repair A closes (`bci-2m-k5.md`, section 9).
 - **Lemma S** proves 6.2\*, 4.2\* and 4.4\* (unitriangular form) at every level, by a Sylow argument
   as in (K) and a downward induction on the level. This is the part of Gap R that the later steps
   use; at `k = 4` it also re-proves the conclusion of R1 without its case split.

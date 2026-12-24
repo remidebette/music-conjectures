@@ -37,8 +37,9 @@ Details are in the section "The two-sided statement" below.
    item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
    Now open only when `m` has five or more prime factors (first 2·3·5·7·11·13 = 30030); the
    progress on the smaller cases follows.
-   For five or more, `bci-2m-k5.md` (on paper, not refereed) proves the row calculus at every
-   level (Lemma S) and reduces what is left to one part of the class step, (O\*) there.
+   For five or more, `bci-2m-k5.md` (on paper) proves the row calculus at every level (Lemma S)
+   and leaves open one part of the class step only, (O\*) there; a referee read Lemma S, Lemma
+   H\*, (K) and Gap 1 for every `k` and found that they hold.
    - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.
      - Regularity kills it on every component fixed by `t̄`.
@@ -81,7 +82,9 @@ Details are in the section "The two-sided statement" below.
            case (510, 546, 930, 1218, 1806) and for `q = 5` (770, 910, 3410) found no failure.
        - **Four odd primes** (`n = 2·p1p2p3p4`, first 2310): proved on paper given the cited
          results (`bci-2m-squarefree-proof.md`, with Lemma H and (O2) in `bci-2m-o123.md` and
-         (O4) in `bci-2m-o4.md`).
+         (O4) in `bci-2m-o4.md`), with the equal translations (section 8.3 there) in a new
+         form, repair A, that is not yet refereed: a referee found the earlier form unproved
+         at the levels two or more above the step.
          - Refereed: the main text end to end by one referee; Lemma H, (O2) and (O4) by a
            second, who found no mathematical gap there. The repairs made between the two
            referees were checked only in part; the main text says which ("What was refereed").

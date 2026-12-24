@@ -310,9 +310,9 @@ recheck is listed in squarefree-proof, "What was refereed". Proof order:
 4. Row calculus at level 2: r1-gap1 R1 and nga section 2.
 5. Bottom level: section 8.4 (unchanged parts, case (a)); Lemma 5.1 and case (c) by (K) (here,
    section 1, with the zeta of gap1-k4 section 4); case (b) by gap1-k4 sections 1-3.
-6. Equal translations at i = 1: section 8.3, with the referee's repairs.
+6. Equal translations at i = 1: section 8.3, now repair A (by (K) and Lemma 5.2; not yet refereed).
 7. Level-2 class step: section 8.2. Gap 2 by the referee's analysis, nga 2(e), and sections 2
    and 2a here; the mixed configurations of 2a, item 6, by bci-2m-o123.md (Lemma H, (O2)) and
-   bci-2m-o4.md ((O4)). Then section 8.3 at i = 2.
+   bci-2m-o4.md ((O4)). Then section 8.3 at i = 2 (repair A, by 6.2*_2).
 8. Level 3 (k - 1): 2qrp section 7 read with Z_{2 q p2}.
 9. Top level: twist lemma and fibre lemma, section 8.1. Assembly: section 8.5 and Babai.
