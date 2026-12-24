@@ -1,10 +1,9 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except three
-configurations of Gap 2 in mixed clusters (`bci-2m-rss.md`, (O1)–(O3): a shear, a level the
-joining rows see but no inside row does, a spiral at level 3). Refereed end to end; the later
-repairs are not yet refereed; tested on 2310, 2730 and 6090 with no failure. `k ≥ 5`:
-open.**
+**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, except one
+configuration of Gap 2, (O4) (`bci-2m-o123.md`): level 4 seen in a cluster only through slices
+nested at one common `y_3`-value. Refereed end to end; the later repairs, including Lemma H, are
+not yet refereed; tested on 2310, 2730 and 6090 with no failure. `k ≥ 5`: open.**
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
@@ -879,4 +878,23 @@ The working is in `bci-2m-rss.md`, on paper and not refereed.
   - (O1), a shear with joining rows of shapes S and T;
   - (O2), a level the joining rows see but no inside row does;
   - (O3), a spiral at level 3 (`p_3 | ord(λ_4)`, first at 6090).
+
+## Lemma H: a Hall complement closes (O1)–(O3)
+
+The working is in `bci-2m-o123.md`, on paper and not refereed.
+- **The setting.** `G` is the restriction to a cluster of the elements of `⟨c', t⟩` that fix every
+  2-fibre. Its subgroup `N` consists of the elements with `y_2` fixed, level-3 multiplier 1, and
+  level-4 multipliers in the Sylow `p_3`-subgroup.
+- **Condition (H4):** the `y_4`-multipliers are constant on the 3-fibres of the cluster. Under it,
+  `N` is a normal Hall `{p_3, p_4}`-subgroup, and Schur–Zassenhaus gives a complement `C`.
+- **Lemma H.** Let `ξ_u` be the element of `C` in `θ_{a,u} N`, and `Ψ = Φ_a ∘ ξ_u`. Then
+  `Ψ` keeps every joining edge.
+  - It closes (O1), the shear, and (O3), the spiral at 6090.
+  - It re-proves Cases I–III, (C1), (C2), (R**) and (C*) in one stroke.
+- **(O2)** closes under (H4). The parts at a level no inside row sees are taken from the note
+  side.
+- **Left:**
+  - **(O4):** level 4 is seen only through slices nested at one common `y_3`-value, so `c'` may
+    have `y_4`-multipliers that vary with `y_3`, and `N` is not normal;
+  - **a check:** that the glued `Ψ` lies in `L^{(k)}`.
 
