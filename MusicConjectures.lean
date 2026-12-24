@@ -2,6 +2,7 @@ module
 
 public import MusicConjectures.Regions.FundamentalDomains
 public import MusicConjectures.Regions.NoteGrid
+public import MusicConjectures.Regions.OneOctave
 public import MusicConjectures.Regions.DomainConverse
 public import MusicConjectures.Regions.FoldedGraph
 public import MusicConjectures.Regions.FoldedMatrixTree
