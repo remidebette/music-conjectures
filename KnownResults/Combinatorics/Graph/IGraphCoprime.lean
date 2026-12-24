@@ -17,9 +17,10 @@ Nine orders are enough, one table for each.
 * **`SimpleGraph.isHamiltonian_of_coprime`**: the I-graph is Hamiltonian if `n ≥ 24`, `5 ≤ K < n / 2` and `5 ≤ C ≤ n -
   5`.
 
-**Source.** Ours; the tables were found by a computer search and are checked by the kernel. The statement is part of the
-theorem of B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory Ser. B* 34
-(1983), 293–312, as stated in S. Bonvicini and T. Pisanski, *Ars Math. Contemp.* 12 (2017), 1–24, Theorem 1.1, p. 2.
+**Source.** Ours; the tables were found by a computer search and are checked by the kernel. The statement is part of
+the theorem of K. Bannai, "Hamiltonian cycles in generalized Petersen graphs", *J. Combin. Theory Ser. B* 24 (1978),
+181–188, as stated in B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory
+Ser. B* 34 (1983), 293–312, Theorem 1, p. 294.
 -/
 
 @[expose] public section

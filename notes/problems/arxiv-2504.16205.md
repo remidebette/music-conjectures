@@ -111,8 +111,9 @@ before.
   (`BicirculantHalfStep.lean`).
 - **One spoke at each vertex**: `SimpleGraph.iGraphTheorem` (`IGraphHamiltonian.lean`): every connected I-graph is
   Hamiltonian, except G(n, 2) with n ≡ 5 (mod 6). This is known: B. Alspach, J. Combin. Theory Ser. B 34 (1983), 293–312,
-  for the generalized Petersen graphs, and S. Bonvicini and T. Pisanski, Ars Math. Contemp. 12 (2017), 1–24, for the
-  others. The proof here is ours and relies on none of their
+  Theorem 3, p. 294, for the generalized Petersen graphs, and S. Bonvicini and T. Pisanski, Ars Math. Contemp. 12 (2017), 1–24, for the
+  others. Alspach's second exception, GP(n, n/2) with n divisible by 4 and at least 8, does not arise in the conjecture:
+  its outer vertices have three neighbours and its inner ones two, so it is not regular. The proof here is ours and relies on none of their
   results; one part takes up an idea of the second paper (Theorem 2.2 and Section 6, pp. 15–20). A cycle is drawn on a small window of notes by the edges it leaves
   out, the kernel checks the drawing, and the drawing grows by four rows or four columns at a time. More steps are then
   added as in arXiv:2510.23420, Proposition 4.1, pp. 13–15 (`BicirculantOneSpoke.lean`).

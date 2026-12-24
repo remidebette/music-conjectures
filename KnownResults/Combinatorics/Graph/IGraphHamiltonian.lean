@@ -14,10 +14,15 @@ The numbers of outer and inner cycles have no common factor. Either both are 1 a
 is even and the other is 1, or, up to exchanging the two copies, the first is odd and at least 3.
 
 **Source.** For the generalized Petersen graphs: B. Alspach, "The classification of Hamiltonian generalized Petersen
-graphs", Journal of Combinatorial Theory, Series B 34 (1983), 293–312. For I-graphs: S. Bonvicini and T. Pisanski, "A
-novel characterization of cubic Hamiltonian graphs via the associated quartic graphs", Ars Mathematica Contemporanea 12
-(2017), 1–24, Theorems 1.1 and 1.2, p. 2. The result is known; the proof here is ours and relies on none of their
-results. One part of it, `IGraphArcs.lean`, takes up an idea of the second paper (Theorem 2.2 and Section 6, pp. 15–20).
+graphs", Journal of Combinatorial Theory, Series B 34 (1983), 293–312, Theorem 3, p. 294: `GP(n, k)` is Hamiltonian
+unless (i) it is a `GP(n, 2)` with `n` congruent to 5 modulo 6, or (ii) it is `GP(n, n/2)` with `n` divisible by 4 and
+at least 8. In (ii) an outer vertex has three neighbours and an inner one only two: here `b = -b`, which the
+hypotheses of `IGraphTheorem` leave out. When both steps generate, the theorem is due to K. Bannai, "Hamiltonian
+cycles in generalized Petersen graphs", Journal of Combinatorial Theory, Series B 24 (1978), 181–188 (Alspach's
+Theorem 1, p. 294). For I-graphs: S. Bonvicini and T. Pisanski, "A novel characterization of cubic Hamiltonian graphs
+via the associated quartic graphs", Ars Mathematica Contemporanea 12 (2017), 1–24, Theorems 1.1 and 1.2, p. 2. The
+result is known; the proof here is ours and relies on none of their results. One part of it, `IGraphArcs.lean`, takes
+up an idea of the second paper (Theorem 2.2 and Section 6, pp. 15–20).
 -/
 
 @[expose] public section

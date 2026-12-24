@@ -14,9 +14,10 @@ when neither step is one to four times the other, up to sign. Here are the rest:
 * **`SimpleGraph.isHamiltonian_of_isUnit`**: such an I-graph is Hamiltonian unless `n` is 5 modulo 6 and one step is
   twice the other, up to sign.
 
-**Source.** B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory Ser. B* 34
-(1983), 293–312, as stated in S. Bonvicini and T. Pisanski, *Ars Math. Contemp.* 12 (2017), 1–24, Theorem 1.1, p. 2. The
-proof is ours; its tables were found by a computer search and are checked by the kernel.
+**Source.** K. Bannai, "Hamiltonian cycles in generalized Petersen graphs", *J. Combin. Theory Ser. B* 24 (1978),
+181–188, as stated in B. Alspach, "The classification of Hamiltonian generalized Petersen graphs", *J. Combin. Theory
+Ser. B* 34 (1983), 293–312, Theorem 1, p. 294. The proof is ours; its tables were found by a computer search and are
+checked by the kernel.
 -/
 
 @[expose] public section
