@@ -69,7 +69,7 @@ Legend: **=** unchanged; **#** only the numerals change (listed); **X** fails as
 
 So exactly one step breaks: the level-`r` class step for `c = 3`. Everything else is numerals.
 
-## 2. Repair of §7, case `c = 3` (proved on paper here, not refereed; tested, section 3)
+## 2. Repair of §7, case `c = 3` (proved on paper here, refereed, fixes written in; tested, section 3)
 
 Setting after §6: `c'` acts on the `rp`-fibres as `t` (`d ↦ d + 1` on both sides), is affine in
 `s` on each `rp`-fibre and in `x` on each `p`-fibre (normalisations of §4), `N* = {D_0, D_0 + 3}`,
@@ -80,8 +80,14 @@ fixing every `rp`-fibre, affine in `s`, has `s`-multiplier `ν/j_Γ` on `Γ` (`�
 The construction is the one of §7 `c = 6`, run for any `c`, with a choice of representatives.
 
 1. *Representatives.* Choose integers `u' ∈ {0, …, 5}`, `u' ≡ u (mod 3)`, such that
-   `b' − a' ∈ π(H_p)` for all `a, b`: if `3 ∈ π(H_p)` any choice; otherwise
-   `π(H_p) ≤ {0, 2, 4}` and take `u'` even (`0, 4, 2`).
+   `b' − a' ∈ π(H_p)` for all `a, b`. The choice matters only in the main case of step 2
+   (`B ≠ ∅` and an `N*`-row `D_N` with a non-trivial slice), the only place where the maps `θ`
+   of step 3 are used. There `π(H_p)` contains `D − D_N` for `D ∈ B`. As `D` joins two
+   different components, `D ∉ D_N + H = D_N + {0, 3}`, so `D − D_N` is non-zero mod 3 and
+   `π(H_p) ⊇ {0, 2, 4}`. So either `3 ∈ π(H_p)`, then `π(H_p) = Z_6` and any choice works; or
+   `π(H_p) = {0, 2, 4}`, and the representatives are taken even (`0, 4, 2`). (With
+   `π(H_p) = {0, 3}` alone the choice "any" would fail, but this does not occur in the main
+   case.)
 2. `Φ_0 = t^{u'} c'^{−u'}` on `Γ_u`. It fixes every `rp`-fibre; `c'^{−u'}` carries `Γ_u` to `Γ_0`
    with multiplier `j_0/j_u` (telescoping), `t` has multiplier 1: so `Φ_0` has the required
    multipliers, whatever `u'`. Edges inside `Γ_u` are kept (restriction of an automorphism that
@@ -104,8 +110,11 @@ The construction is the one of §7 `c = 6`, run for any `c`, with a choice of re
      across an `N*`-pair with a non-trivial slice, `θ` induces `A_{D, φ(e)} = A_{D, e} + κ` with
      `φ ∈ AGL(1, 7)`, `ord(φ) | 42`, so `κ = 0` (`11 ∤ 42`). These joins connect each cluster, so
      the shift is one value `ε_{a,b}(K)` on each cluster `K`.
-4. *Correction.* Put `τ_u(K) = ε_{0,u}(K)`. From `θ_{0,a} θ_{a,b} = θ_{0,b}` (multiplier 1,
-   constant shifts on `rp`-fibres) `ε_{a,b}(K) = τ_b(K) − τ_a(K)`: no path argument is needed.
+4. *Correction.* In each cluster `K` fix a base component `Γ_{a_K}` meeting `K` (here
+   `a_K = 0` serves for every cluster: the note fibres `0` and `3` of `Γ_0` meet both cosets of
+   `{0, 2, 4}`), and put `τ_u(K) = ε_{a_K,u}(K)` for each `Γ_u` meeting `K`. From
+   `θ_{a_K,a} θ_{a,b} = θ_{a_K,b}` (multiplier 1, constant shifts on `rp`-fibres)
+   `ε_{a,b}(K) = τ_b(K) − τ_a(K)`: no path argument is needed.
    `Ψ = Φ_0 ∘ tr_{−τ_u(K)}` on `Γ_u ∩ K`. A `B`-edge between `Γ_a ∩ K` and `Γ_b ∩ K` is kept:
    after `(t^{a'}c'^{−a'})^{−1}` the two ends are translated in `x` by `−τ_a(K)` and
    `ε_{a,b}(K) − τ_b(K)`, equal, and `B`-rows do not see `s`. Edges between different clusters,
@@ -113,13 +122,38 @@ The construction is the one of §7 `c = 6`, run for any `c`, with a choice of re
    Edges inside `Γ_u ∩ K` are kept (one `x`-translation on notes and blocks). `Ψ` has the
    multipliers of `Φ_0`, fixes every `rp`-fibre, is affine in `s`, lies in `L_1`: the class dies.
 
-The same text covers `c = 6` (no choice: `u' = u`; there the cluster correction is the `τ` of the
-210 proof) and `c = 2` (alternative to the `Δ` maps). It never uses the order of `μ`, so it also
-removes the need for restriction–corestriction (cited result 12) at level `r`.
+**The general rule** (for any number `c` of components). Steps 1 and 4 as written are for
+`c = 3`. For any `c`, `θ_{a,b}` needs `b' − a' ∈ π(H_p)` only when `Γ_a` and `Γ_b` meet a common
+cluster, and `τ` needs a base component in each cluster. Both can always be arranged. Two
+components meet a common cluster iff `b − a ∈ H + π(H_p)`. In each coset `C` of `H + π(H_p)`
+fix one coset `P_C` of `π(H_p)`; every coset of `H` inside `C` meets `P_C`, so each component in
+`C` has a representative `u'` with `u' mod 6 ∈ P_C`, and then `b' − a' ∈ π(H_p)` for any two of
+them. One representative per component (not per cluster) is used, so that `Φ_0` is one
+automorphism on all of `Γ_u`. With this rule the text also covers:
+- `c = 2`: when `π(H_p) = {0, 3}` the representatives must be `0` and `3` (the `Δ_3` of the
+  210 proof);
+- `c = 6`: no choice (`u' = u`), and `τ` is based at one component in each cluster (the `τ` of
+  the 210 proof).
 
-Subtle point to referee: in step 1, when `3 ∉ π(H_p)`, the representatives must be even; with
-`u' = u` (`0, 1, 2`) the multiplier of `θ_{0,1}` is the ratio of `ρ` between two `p`-components of
+462 does not need these two, since the 210 arguments for `c = 2` and `c = 6` carry over
+unchanged. The construction never uses the order of `μ`, so it also removes the need for
+restriction–corestriction (cited result 12) at level `r`.
+
+Subtle point: in step 1, when `3 ∉ π(H_p)`, the representatives must be even; with `u' = u`
+(`0, 1, 2`) the multiplier of `θ_{0,1}` is the ratio of `ρ` between two `p`-components of
 opposite parity, which need not be 1.
+
+**What the case split uses of `c'`.**
+- *`c'` acts on the `rp`-fibres as `t`* (from §6): so `c'` maps `Γ_u` onto `Γ_{u+1}`, `Φ_0` and
+  `θ_{a,b}` fix every `rp`-fibre, and the identity `t^{a'} c'^{−a'} θ_{a,b} = t^{b'} c'^{−b'}`
+  holds. It is used in step 2 (`Φ_0` maps `Γ_u` onto itself) and in steps 3 and 4.
+- *Affine in `s` on each `rp`-fibre* (normalisation in `K_2`): for the multipliers `μ_Γ`,
+  `j_Γ` and the telescoping in step 2; for the `(d, s)`-part of `Φ_0` in step 2; and in step 3,
+  where `θ_{a,b}` has one `s`-multiplier on an `N*`-pair (Lemma 4.2, which holds for any web
+  automorphism affine in `s` and `x`) and its `s`-part `φ` lies in `AGL(1, 7)`.
+- *Affine in `x` on each `p`-fibre* (normalisation in `K_1`): for the `x`-multiplier of
+  `θ_{a,b}` through `ρ` (step 3), for (F1) (which needs `x`-multiplier 1 and constant shifts),
+  and for the shifts adding under composition in step 4.
 
 ## 3. Computer tests
 
@@ -168,9 +202,10 @@ and the divisors are not tested.
 
 ## 4. Status
 
-- **Proved on paper (here, not refereed):** the audit of section 1 (every step except §7 `c = 3`
-  carries over with the numerals listed); the repair of §7 `c = 3` (section 2), which also gives
-  a uniform proof for `c = 2, 6`.
+- **Proved on paper (here, refereed; the referee's three fixes are written in):** the audit of
+  section 1 (every step except §7 `c = 3` carries over with the numerals listed); the repair of
+  §7 `c = 3` (section 2), which with the general rule of section 2 also gives a uniform proof
+  for `c = 2, 6`.
 - **Sketched:** nothing else is needed for 462 if the audit is right. The audit of Lemma 5.1
   under Gap A for an order-3 `μ` (section 1) is short and should be refereed.
 - **Open / to do:** a cold referee of section 1 and section 2 (especially the choice of
@@ -203,7 +238,9 @@ section 7, case `c = 3`, is the only step that breaks.
 - The telescoping is exact with fixed representatives.
 - `Ψ` is an automorphism, and the case split is exhaustive.
 
-**Fixes.**
+**Fixes.** All three are now written into section 2: fix 1 in its step 1, fix 2 in its step 4
+and the paragraph "The general rule", fix 3 in the paragraph "What the case split uses of
+`c'`".
 
 1. *Step 1's justification.* "Any choice works when `3 ∈ π(H_p)`" holds only because, in the
    main case, `π(H_p)` contains `D − D_N` for `D ∈ B`, where `D_N` is the `N*`-row with a
