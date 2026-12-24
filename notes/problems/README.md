@@ -22,13 +22,13 @@ C: a figure at most). Statuses refreshed from Left to Solve.
 
 | Id | The question, in one line | Tag | State | Use for Hearsight |
 |---|---|---|---|---|
-| [mo-92966](mo-92966.md) | Count the connected one-octave regions of a note grid | solved | solved on the site, PR #194870; our own reading proved here (`mo92966_main`), not compared | A "one-octave hand shapes" figure; 747 square / 3487 hex regions on 12 (computed) |
-| [mo-75325](mo-75325.md) | Ordered interval groups folded by the octave: what is known? | solved | solved on the site, PR #312289 | `shortestDistance` is the Lee distance; state it for any note clock |
+| [mo-92966](mo-92966.md) | Count the connected one-octave regions of a note grid | solved | formal statement proved on the site, its match with the question under review there, PR #194870; our own reading proved here (`mo92966_main`), not compared | A "one-octave hand shapes" figure; 747 square / 3487 hex regions on 12 (computed) |
+| [mo-75325](mo-75325.md) | Ordered interval groups folded by the octave: what is known? | solved | formal statement proved on the site, its match with the question under review there, PR #312289 | `shortestDistance` is the Lee distance; state it for any note clock |
 | [fuglede-dim-1](fuglede-dim-1.md) | Spectral sets of the line are exactly the tiles? | B | open; steps H1 and H3 proved, H2 and H4 open | Rhythmic canons: the 29 tiles of ℤ/12, all spectral (computed); `Symmetric.stacked` is the sum |
 | [symmetric-chords](symmetric-chords.md) | Which chords have all their notes interchangeable? (our own conjecture, not on Left to Solve) | B | open; 3 notes proved | On 12 and 24 notes, P, L and R are never interchangeable (proved) |
 | [bci-note-clocks](bci-note-clocks.md) | Which note clocks let the web of shared notes fix every chord? (our own conjecture, not on Left to Solve) | B | open; the "only if" half proved (explicit pairs on 8, 18, 27, p², 9p), the "if" half proved for the primes, twice the odd primes and every n ≤ 15, every n ≤ 30 computed | On 12 notes the web of a chord's transpositions shows the chord; on 18 and 24 it does not |
 | [mo-182266](mo-182266.md) | Bound the number of cyclic difference sets | solved | proved, PR #132810 (was B) | Flat-interval chords: none on 12 or 24 (11, 23 prime) |
-| [mo-473013](mo-473013.md) | Which Ã₂ elements come from straight lines across hexagons | solved | solved on the site, PR #295501 | Loose: pad geometry; pad reflections do not act on notes |
+| [mo-473013](mo-473013.md) | Which Ã₂ elements come from straight lines across hexagons | solved | formal statement proved on the site, its match with the question under review there, PR #295501 | Loose: pad geometry; pad reflections do not act on notes |
 | [lonely-runner](lonely-runner.md) | Each runner on a circle is once far from all others | B | open, very crowded | Loose: a polyrhythm pulse-cycle figure |
 | [oeis-a401165](oeis-a401165.md) | Every planar difference set is Singer's | B | open, too hard as stated | "Every interval once" chords on 7, 12, 13 |
 | [mo-334883](mo-334883.md) | Shortest weighted Golomb rulers | solved | proved, `proofs/mo-334883.lean` (was B) | None (loose) |
@@ -37,14 +37,14 @@ C: a figure at most). Statuses refreshed from Left to Solve.
 | [gillibert-fair-traversal](gillibert-fair-traversal.md) | Does every vertex-transitive graph have Hamiltonian paths using every edge equally? | B | open (implies Lovász); added | Every triad graph on every note clock is fair (our snakes; proof on paper, checked to 150 notes) |
 | [alspach-hamilton-decomposition-abelian-cayley](alspach-hamilton-decomposition-abelian-cayley.md) | Does every connected Cayley graph of an abelian group split into Hamiltonian cycles? | B | open for 6 neighbours and more; the site marks the step before it proved | Three twelve-tone rows sharing out the hexagonal pads' 36 neighbour pairs (proved in Lean, `HexTours.lean`; known by Dean 2006) |
 | [arxiv-2504.16205](arxiv-2504.16205.md) | Is every connected bicirculant Hamiltonian, but for known exceptions? | B | open on the site; claimed in a preprint (arXiv:1810.13311 v3), not confirmed | Every triad graph with two moves a unit apart closes into a tour through all triads (proved in Lean, `TriadCycles.lean`) |
-| [mo-233632](mo-233632.md) | How hard is it to decide that a shape tiles by a lattice | solved | solved on the site, PR #180751 | Which layouts make a given pad patch one octave |
-| [mo-133946](https://lefttosolve.com/p/mo-133946) | Periodic plane tilings by k squares of prescribed sizes | solved | solved on the site, PR #178685 | Beside mo-92966 (tilings of the plane) |
-| [oeis-a263135](https://lefttosolve.com/p/oeis-a263135) | Maximum neighbour contacts on vertices of a hexagonal tiling | solved | solved on the site, PR #109736 | Hexagonal pad geometry (`Pads.lean`) |
-| [mo-406910](mo-406910.md) | Index-p sublattices of ℤ² equidistributed as p grows? | solved | solved on the site, PR #336902 | Background only |
-| [mo-475817](mo-475817.md) | Lonely runners on a sphere | solved | solved on the site, PR #149271 | None |
+| [mo-233632](mo-233632.md) | How hard is it to decide that a shape tiles by a lattice | solved | formal statement proved on the site, its match with the question under review there, PR #180751 | Which layouts make a given pad patch one octave |
+| [mo-133946](https://lefttosolve.com/p/mo-133946) | Periodic plane tilings by k squares of prescribed sizes | solved | formal statement proved on the site, its match with the question under review there, PR #178685 | Beside mo-92966 (tilings of the plane) |
+| [oeis-a263135](https://lefttosolve.com/p/oeis-a263135) | Maximum neighbour contacts on vertices of a hexagonal tiling | solved | formal statement proved on the site, its match with the question under review there, PR #109736 | Hexagonal pad geometry (`Pads.lean`) |
+| [mo-406910](mo-406910.md) | Index-p sublattices of ℤ² equidistributed as p grows? | solved | formal statement proved on the site, its match with the question under review there, PR #336902 | Background only |
+| [mo-475817](mo-475817.md) | Lonely runners on a sphere | solved | formal statement proved on the site, its match with the question under review there, PR #149271 | None |
 | [arxiv-2111.13688](arxiv-2111.13688.md) | A bound on how long until a runner is lonely | C | open, contains the lonely runner | None beyond the polyrhythm figure |
 | [mo-350448](mo-350448.md) | Largest Sidon sets of finite groups about the square root of the order? | C | open (Babai–Sós) | Chords with no interval twice: 4 notes on 12, 5 on 24 (computed); a Sidon set is a looser thing |
-| [wp-lander-s-conjecture](wp-lander-s-conjecture.md) | Difference sets force non-cyclic Sylow subgroups | solved | solved on the site, PR #330482 | Background only |
+| [wp-lander-s-conjecture](wp-lander-s-conjecture.md) | Difference sets force non-cyclic Sylow subgroups | refuted | formal statement **refuted** on the site, under review there, PR #330482 | Background only |
 | [mo-326691](mo-326691.md) | Necklaces with the top letter at a given place | C | open; only a mis-stated version proved (PR #87338) | Little |
 | [arxiv-1801.02164](arxiv-1801.02164.md) | A × B spectral iff A and B are | solved | marked known/solved on the site (was C) | None |
 | [mo-484430](sandpile-tonnetz.md) | Jacobian / sandpile groups of Cayley graphs | solved | proved, PR #245473 | Sandpile groups of note and triad Tonnetz graphs (`Chords/Sandpile.lean`) |
