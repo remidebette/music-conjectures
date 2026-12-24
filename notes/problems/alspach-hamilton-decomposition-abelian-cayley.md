@@ -306,30 +306,27 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     On a line of even length some place is touched by no switch, and following `t` from there shows the same.
   - *Count* (`scripts/alspach_even_order.py 72`): 3 994 and 4 712 of the 10 564 choices of the items above, 3 150
     of them not settled by those.
-- **Two steps in the same class modulo the third, in any finite commutative group** (`LiftedSameClass.lean`,
-  `LiftedTours.isHamiltonDecomposableInto_of_same_class_group` and `..._of_opposite_class_group`). The multiples of
+- **Two steps in the same class modulo the third, in any finite commutative group** (`LiftedSameClassAll.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_same_class_modulo` and `..._of_opposite_class_modulo`). The multiples of
   `s` have even index `d ≥ 6`, `s` has order 3 or more, `r - t` or `r + t` is a multiple of `s`, `±s`, `±r`, `±t`
-  are six different elements that generate the group. If the order of `s` is even, `d r` must be an odd multiple
-  of `s`. Three Hamilton cycles, by the same proof as on note clocks: the two tours are `0, r, 2 r, …` and `0, t, 2 t, …`.
-  The unconfirmed preprint claims it too. *Count* (`scripts/alspach_groups.py 72`): 1 383 choices, 954 of them
-  settled by no other theorem here.
-- **The same, even shifts** (`LiftedSameClassEven.lean`, `LiftedTours.isHamiltonDecomposableInto_of_same_class_even`
-  and `..._of_opposite_class_even`). `s` has even order 4 or more and even index `d ≥ 6`; `d r` and one of `r - t`,
-  `r + t` are even multiples of `s`; the same six different elements. Three Hamilton cycles. The first tour exchanges with
-  `s` in the gaps 2 to `d - 2`, an odd number of them; the first exchange cuts off a closed tour of six places.
-  One square of `r` and `t`, at one height, joins it again, and the second tour passes the two edges of that square
-  the same way because `r - t` is an even multiple. The unconfirmed preprint claims it too. *Count*
-  (`scripts/alspach_groups.py 72`): 1 882 choices, 542 of them settled by no other theorem here.
-  - *What it does not reach.* When `r - t` is an odd multiple of `s` and the shifts are even, the second tour passes
-    every square of `r` and `t` in opposite ways, so one square would cut it in two. This pattern fails there. 1 196 choices
-    are of this kind. A computer search found three tours in each small case it tried (order 4, 6, 8, index 6 or 8), so the
-    pattern fails and not the statement.
+  are six different elements that generate the group. Three Hamilton cycles. The unconfirmed preprint claims it too. The two
+  tours go through the classes in the same order. If the order of `s` is odd, any shift does. If it is even, write `d r = c s` and
+  `r - t = z s`:
+  - *`c` odd* (`LiftedSameClass.lean`): the tours `0, r, 2 r, …` and `0, t, 2 t, …`, by the same proof as on note clocks.
+  - *`c` and `z` even* (`LiftedSameClassEven.lean`): the same tours. The first exchanges with `s` in the gaps 2 to
+    `d - 2`, an odd number of them; the first exchange cuts off a closed tour of six places. One square of `r` and
+    `t`, at one height, joins it again, and the second tour passes the two edges of that square the same way since `z` is even.
+  - *`c` even, `z` odd* (`LiftedSameClassAll.lean`): one square always cuts the second tour in two, so that pattern
+    fails. Instead the first tour takes `r` everywhere but `t` in one gap, and the second the others. With `d t = c' s`, the
+    shifts are `c - z` and `c' + z`, both odd, and the first proof applies. Here the three steps are of different parity types (three different
+    nonzero classes modulo the doubles), so an odd shift does help in that kind of choice.
+  - *Count* (`scripts/alspach_groups.py 72`): 5 180 choices, 2 692 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 30 405 are settled and 18 243 are left. Two theorems
+  hypotheses, not proof). Of the 48 648 choices of three steps, 31 601 are settled and 17 047 are left. Two theorems
   proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 269 of these, which
-  leaves 11 974:
-  - 9 988 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 1 236 with a step of even order and even index 8 or more, the kinds listed below but for some that another
+  leaves 10 778:
+  - 9 368 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  - 660 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
   - 750 with four different classes only modulo steps of index 6 or less.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
@@ -496,6 +493,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     (`scripts/alspach_even_order.py 72`; the theorems on layers may settle some).
     - In 1 044, `s`, `r` and `t` are three different elements, none 0, of the group modulo its doubles. No square
       passed the same way was found by computer in any choice tried, so an odd shift seems needed.
+      When `r - t` or `r + t` is a multiple of one of the steps, of index 6 or more, `LiftedSameClassAll.lean` gives one: 468 of
+      the 1 044 are left (`scripts/alspach_groups.py 72`).
     - In the other 324, one square at a single height was found by computer in the choices tried. In 260 no
       homomorphism to `ZMod 2` sends `s` to 1. In 56, `b` above is larger than `a`. In 8 the three steps change
       side, and `r` and `t` give 4 lines of length 3.
