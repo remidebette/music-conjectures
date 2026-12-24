@@ -22,6 +22,9 @@ have even index 8 or more, those of r have odd index, and r, -r, t, -t are diffe
    exchanges of that file on small grids and checks that the first bundle and the step s are each
    left as one tour.
 
+5. Those that satisfy the conditions of `MusicConjectures/Paths/LiftedSwitchGroup.lean` (a homomorphism
+   to Z_2 sends the three steps to 1; s, r and s, t each span a subgroup of odd index), and what is left.
+
 Computation, not proof. Usage:
     python scripts/alspach_even_order.py 72
 """
@@ -108,6 +111,14 @@ def bipartite(g: Product, s: Place, r: Place, t: Place) -> bool:
     homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
     value = lambda h, p: (h[0] * p[0] + h[1] * p[1]) % 2
     return any(not value(h, s) and value(h, r) and value(h, t) for h in homs)
+
+
+def odd_lines(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
+    """The conditions of `isHamiltonDecomposableInto_of_odd_lines`, but the four different classes."""
+    homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
+    value = lambda h, p: (h[0] * p[0] + h[1] * p[1]) % 2
+    side = any(value(h, s) and value(h, r) and value(h, t) for h in homs)
+    return side and g.size // pair(s, r) % 2 == 1 and g.size // pair(s, t) % 2 == 1
 
 
 def heights(a: int, g: int) -> int:
@@ -244,11 +255,13 @@ def main() -> None:
                     ring = any(len(mult[s]) >= 6 and not bipartite(g, s, r, t) for s, r, t in even)
                     count["no step of odd index, by one straight zigzag"] += zigzag
                     count["no step of odd index, the classes not bipartite"] += ring
-                    count["no step of odd index, by neither"] += not (zigzag or ring)
-                    if not (zigzag or ring):
+                    lines = any(odd_lines(g, *x, span) for x in even)
+                    count["no step of odd index, an odd number of lines both ways"] += lines
+                    if not (zigzag or ring or lines):
+                        count["no step of odd index, left"] += 1
                         four_high = any(not bipartite(g, *x) for x in even)
                         why = "s of order 4 only" if four_high else "the classes always bipartite"
-                        count[f"no step of odd index, by neither: {why}"] += 1
+                        count[f"no step of odd index, left: {why}"] += 1
                 if not case:
                     continue
                 count["in the case"] += 1

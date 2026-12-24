@@ -148,8 +148,8 @@ theorem encard_across (hd : 3 ≤ d) (hm : 3 ≤ m)
 
 end adj
 
-/-- **Two bundles and what they give and take.** -/
-theorem isHamiltonDecomposableInto_of_exchanges [Finite A] {q : ℤ → A} {c' : ℤ}
+/-- Two bundles and what they give and take; then the first gives `R₂` to the second for `P₂`. -/
+theorem isHamiltonDecomposableInto_of_exchanges_switch [Finite A] {q : ℤ → A} {c' : ℤ}
     (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3 ≤ d) (hm : 3 ≤ m) {R P R' P' : SimpleGraph
         A}
     (l1 : R ≤ graph s p) (l2 : P ≤ circulantGraph {s}) (l1' : R' ≤ graph s q)
@@ -158,7 +158,10 @@ theorem isHamiltonDecomposableInto_of_exchanges [Finite A] {q : ℤ → A} {c' :
     (H' : ∀ v, (R'.neighborSet v).encard = (P'.neighborSet v).encard)
     {G : SimpleGraph A} (D : Disjoint (graph s p) (graph s q))
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) (D' : Disjoint P P')
-    (c₁ : (graph s p \ R ⊔ P).Connected) (c₂ : (graph s q \ R' ⊔ P').Connected)
+    {R₂ P₂ : SimpleGraph A} (l₂ : R₂ ≤ graph s p \ R ⊔ P) (l₂' : P₂ ≤ graph s q \ R' ⊔ P')
+    (H₂ : ∀ v, (R₂.neighborSet v).encard = (P₂.neighborSet v).encard)
+    (c₁ : ((graph s p \ R ⊔ P) \ R₂ ⊔ P₂).Connected)
+    (c₂ : ((graph s q \ R' ⊔ P') \ P₂ ⊔ R₂).Connected)
     (c₃ : ((circulantGraph {s} \ P ⊔ R) \ P' ⊔ R').Connected) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
   set F : SimpleGraph A := circulantGraph {s}
@@ -181,19 +184,47 @@ theorem isHamiltonDecomposableInto_of_exchanges [Finite A] {q : ℤ → A} {c' :
       · exact D _ _ h.1 h'
       · exact dF' _ _ h' (l2 h)
     · exact dp _ _ h h'
+  have D₁₂ : Disjoint (graph s p \ R ⊔ P) (graph s q \ R' ⊔ P') := dK.mono_right (e2 ▸ le_sup_left)
+  have D₃ : Disjoint ((graph s p \ R ⊔ P) ⊔ (graph s q \ R' ⊔ P')) (F' \ P' ⊔ R') :=
+    disjoint_sup_left.2 ⟨dK.mono_right (e2 ▸ le_sup_right), disjoint_exchange dq l1' l3⟩
+  rw [← sup_exchange l₂ l₂'] at D₃
   refine isHamiltonDecomposableInto_three
-    (fun v => (encard_exchange dF l1 l2 v (H v)).trans (encard_graph T hd v))
-    (fun v => (encard_exchange dq l1' l3 v (H' v)).trans (encard_graph T' hd v))
+    (fun v => (encard_exchange D₁₂ l₂ l₂' v (H₂ v)).trans
+      ((encard_exchange dF l1 l2 v (H v)).trans (encard_graph T hd v)))
+    (fun v => (encard_exchange D₁₂.symm l₂' l₂ v (H₂ v).symm).trans
+      ((encard_exchange dq l1' l3 v (H' v)).trans (encard_graph T' hd v)))
     (fun v => (encard_exchange dq.symm l3 l1' v (H' v).symm).trans
       ((encard_exchange dF.symm l2 l1 v (H v).symm).trans (encard_step T hm v)))
-    (dK.mono_right (e2 ▸ le_sup_left)) (dK.mono_right (e2 ▸ le_sup_right))
-    (disjoint_exchange dq l1' l3) (fun x y => ?_) c₁ c₂ c₃
+    (disjoint_exchange D₁₂ l₂ l₂') (disjoint_sup_left.1 D₃).1 (disjoint_sup_left.1 D₃).2
+    (fun x y => ?_) c₁ c₂ c₃
+  have h0 : ((graph s p \ R ⊔ P) \ R₂ ⊔ P₂).Adj x y ∨ ((graph s q \ R' ⊔ P') \ P₂ ⊔ R₂).Adj x y ↔
+      (graph s p \ R ⊔ P).Adj x y ∨ (graph s q \ R' ⊔ P').Adj x y := by
+    rw [← sup_adj, ← sup_adj, sup_exchange l₂ l₂']
   have h1 : (graph s p \ R ⊔ P).Adj x y ∨ F'.Adj x y ↔
       (graph s p).Adj x y ∨ F.Adj x y := by rw [← sup_adj, ← sup_adj, e1]
   have h2 : (graph s q \ R' ⊔ P').Adj x y ∨
       (F' \ P' ⊔ R').Adj x y ↔ (graph s q).Adj x y ∨ F'.Adj x y := by
     rw [← sup_adj, ← sup_adj, e2]
-  rw [← hG, h2, or_left_comm, h1, sup_adj, sup_adj, or_left_comm, or_assoc]
+  rw [← or_assoc, h0, or_assoc, ← hG, h2]
+  rw [or_left_comm, h1, sup_adj, sup_adj, or_left_comm, or_assoc]
+
+/-- **Two bundles and what they give and take.** -/
+theorem isHamiltonDecomposableInto_of_exchanges [Finite A] {q : ℤ → A} {c' : ℤ}
+    (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3 ≤ d) (hm : 3 ≤ m) {R P R' P' : SimpleGraph
+        A}
+    (l1 : R ≤ graph s p) (l2 : P ≤ circulantGraph {s}) (l1' : R' ≤ graph s q)
+    (l2' : P' ≤ circulantGraph {s})
+    (H : ∀ v, (R.neighborSet v).encard = (P.neighborSet v).encard)
+    (H' : ∀ v, (R'.neighborSet v).encard = (P'.neighborSet v).encard)
+    {G : SimpleGraph A} (D : Disjoint (graph s p) (graph s q))
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) (D' : Disjoint P P')
+    (c₁ : (graph s p \ R ⊔ P).Connected) (c₂ : (graph s q \ R' ⊔ P').Connected)
+    (c₃ : ((circulantGraph {s} \ P ⊔ R) \ P' ⊔ R').Connected) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  refine isHamiltonDecomposableInto_of_exchanges_switch T T' hd hm l1 l2 l1' l2' H H' D hG D'
+    (R₂ := ⊥) (P₂ := ⊥) bot_le bot_le (fun _ => rfl) ?_ ?_ c₃
+  · rwa [sdiff_bot, sup_bot_eq]
+  · rwa [sdiff_bot, sup_bot_eq]
 
 /-! ### One gap given away -/
 
@@ -303,6 +334,26 @@ theorem deg (hd : 3 ≤ d) (g : ℕ) (hg : g < d) (y : ℤ) :
     by_cases h1 : B g y <;> by_cases h2 : B g (y - 1) <;> by_cases h3 : B (g - 1) y <;>
       by_cases h4 : B (g - 1) (y - 1) <;> simp_all [ind]
 
+/-- An edge of the tour that is not given is kept. -/
+theorem rung (T : Tour s m d p c) (hd : 3 ≤ d) {g : ℕ} (hg : g + 1 < d) {y : ℤ} (h1 : ¬ B g y)
+    (h2 : ¬ B g (y - 1)) : (graph s p \ across s p (squares d c (gives d B)) ⊔
+      along s p (squares d c (takes d B))).Adj (pt s p g y) (pt s p (g + 1 : ℕ) y) := by
+  refine Or.inl ⟨by push_cast; exact (graph_adj T hd).2 (Or.inl rfl), fun h' => ?_⟩
+  push_cast at h'
+  rcases (across_adj T P.gives_per hd).1 h' with ⟨h3, -⟩ | ⟨-, h3⟩
+  · rcases (squares_nat (by omega) y).1 h3 with h3 | h3 | h3
+    exacts [by omega, h1 h3, h2 h3]
+  · have := T.pt_ne hd (g - 1) y y (k := 2) (by omega) (by omega) (by omega)
+    rw [show (g : ℤ) - 1 + 2 = g + 1 by ring] at this
+    exact this h3
+
+/-- An edge of `s` that is taken is there. -/
+theorem post (T : Tour s m d p c) (hd : 3 ≤ d) (hm : m % 2 = 0) (h4 : 4 ≤ m) {g : ℕ} (hg : g < d)
+    {y : ℤ} (h : takes d B g y) : (graph s p \ across s p (squares d c (gives d B)) ⊔
+      along s p (squares d c (takes d B))).Adj (pt s p g y) (pt s p g (y + 1)) :=
+  Or.inr ((along_adj T (P.takes_per hm) (by omega) (by omega)).2
+    (Or.inl ⟨(squares_nat hg y).2 h, rfl⟩))
+
 /-- A bundle with one gap given away is one tour, if its rows are joined. -/
 theorem connected_of_rows (T : Tour s m d p c) (hd : 3 ≤ d) (hm : m % 2 = 0) (h4 : 4 ≤ m)
     (rows : ∀ {α : Type v} {β : ℕ → ℤ → α}, (∀ g y y', (m : ℤ) ∣ y - y' → β g y = β g y') →
@@ -316,20 +367,10 @@ theorem connected_of_rows (T : Tour s m d p c) (hd : 3 ≤ d) (hm : m % 2 = 0) (
   set G := graph s p \ across s p (squares d c (gives d B)) ⊔ along s p (squares d c (takes d B))
   have post : ∀ g < d, ∀ y, takes d B g y →
       G.connectedComponentMk (pt s p g y) = G.connectedComponentMk (pt s p g (y + 1)) :=
-    fun g hg y h => ConnectedComponent.sound (Adj.reachable (Or.inr
-      ((along_adj T (P.takes_per hm) (by omega) (by omega)).2
-        (Or.inl ⟨(squares_nat hg y).2 h, rfl⟩))))
+    fun g hg y h => ConnectedComponent.sound (P.post T hd hm h4 hg h).reachable
   have key := rows (β := fun g y => G.connectedComponentMk (pt s p g y))
     (fun g y y' h' => by simp only [T.pt_eq.2 h'])
-    (fun g hg y h1 h2 => ConnectedComponent.sound (Adj.reachable (Or.inl
-      ⟨by push_cast; exact (graph_adj T hd).2 (Or.inl rfl), fun h' => by
-        push_cast at h'
-        rcases (across_adj T P.gives_per hd).1 h' with ⟨h3, -⟩ | ⟨-, h3⟩
-        · rcases (squares_nat (by omega) y).1 h3 with h3 | h3 | h3
-          exacts [by omega, h1 h3, h2 h3]
-        · have := T.pt_ne hd (g - 1) y y (k := 2) (by omega) (by omega) (by omega)
-          rw [show (g : ℤ) - 1 + 2 = g + 1 by ring] at this
-          exact this h3⟩)))
+    (fun g hg y h1 h2 => ConnectedComponent.sound (P.rung T hd (by omega) h1 h2).reachable)
     (fun g hg y h => ⟨post g (by omega) y (Or.inr (Or.inr (Or.inl h))),
       post (g + 1) (by omega) y (Or.inr (Or.inr (Or.inr ⟨by omega, by simpa using h⟩)))⟩)
     (fun y h => post 0 (by omega) y (Or.inl ⟨rfl, h⟩))
@@ -435,15 +476,24 @@ theorem takes_of_adj (T : Tour s m d p c) {V : ℕ → ℤ → Prop}
     exact absurd h this
 
 /-- Joining, for any exchanges `B` of the first tour, if the rows and the columns are joined. The
-last edge of the second tour goes from the column 0 of the first to its column `X`. -/
-theorem isHamiltonDecomposableInto_of_rows_columns [Finite A] (T : Tour s m d p c)
+last edge of the second tour goes from the column 0 of the first to its column `X`. The first tour
+gives `R₂` to the second for `P₂`. -/
+theorem isHamiltonDecomposableInto_of_rows_columns_switch [Finite A] (T : Tour s m d p c)
     (T' : Tour s m d q c') (hd3 : 3 ≤ d) (hm : m % 2 = 0) (h4 : 4 ≤ m)
     (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {X : ℕ} {b : ℤ} (X1 : 1 ≤ X)
     (Xd : X + 1 < d) (q0 : ∀ y, pt s q (d - 1 : ℕ) y = pt s p (0 : ℕ) y)
     (qX : ∀ y, pt s q (0 : ℕ) y = pt s p X (y + b)) {B : ℕ → ℤ → Prop} (S : Exchanges m d B)
-    (rows : (graph s p \ across s p (squares d c (gives d B)) ⊔
-      along s p (squares d c (takes d B))).Connected)
+    {R₂ P₂ : SimpleGraph A}
+    (l₂ : R₂ ≤ graph s p \ across s p (squares d c (gives d B)) ⊔
+      along s p (squares d c (takes d B)))
+    (l₂' : P₂ ≤ graph s q \ across s q (squares d c' (gives d fun _ _ => False)) ⊔
+      along s q (squares d c' (takes d fun _ _ => False)))
+    (H₂ : ∀ v, (R₂.neighborSet v).encard = (P₂.neighborSet v).encard)
+    (rows : ((graph s p \ across s p (squares d c (gives d B)) ⊔
+      along s p (squares d c (takes d B))) \ R₂ ⊔ P₂).Connected)
+    (rows' : ((graph s q \ across s q (squares d c' (gives d fun _ _ => False)) ⊔
+      along s q (squares d c' (takes d fun _ _ => False))) \ P₂ ⊔ R₂).Connected)
     (free : ∀ y, B X y ∨ B (X - 1) y → (y - b) % 2 = 0)
     (cols : ∀ {α : Type v} {ρ : ℕ → ℤ → α}, (∀ g y y', (m : ℤ) ∣ y - y' → ρ g y = ρ g y') →
       (∀ g < d, ∀ y, g + 1 < d → gives d B g y → ρ g y = ρ (g + 1) y) →
@@ -515,11 +565,11 @@ theorem isHamiltonDecomposableInto_of_rows_columns [Finite A] (T : Tour s m d p 
     · exact meet v h1 h2
     · refine meet (v - s) ?_ ?_ <;> rw [sub_add_cancel]
       exacts [h1.symm, h2.symm]
-  refine isHamiltonDecomposableInto_of_exchanges T T' hd3 hm3 (R := R) (P := P) (R' := R')
+  refine isHamiltonDecomposableInto_of_exchanges_switch T T' hd3 hm3 (R := R) (P := P) (R' := R')
     (P' := P') across_le lP across_le lP'
     (encard_across T S.gives_per (S.takes_per hm) hd3 hm3 (S.deg hd3))
     (encard_across T' S'.gives_per (S'.takes_per hm) hd3 hm3 (S'.deg hd3)) D hG D'
-    rows (S'.connected T' hd3 hm h4) ?_
+    l₂ l₂' H₂ rows rows' ?_
   -- the columns
   set K := (circulantGraph {s} \ P ⊔ R) \ P' ⊔ R'
   let ρ : ℕ → ℤ → K.ConnectedComponent := fun g y => K.connectedComponentMk (pt s p g y)
@@ -564,6 +614,29 @@ theorem isHamiltonDecomposableInto_of_rows_columns [Finite A] (T : Tour s m d p 
     have := Int.emod_lt_of_pos i (show (0 : ℤ) < d by omega); omega
   rw [T.pt_mod (by omega) i, T.pt_mod (by omega) i']
   exact ConnectedComponent.exact ((final _ (low i) _).trans (final _ (low i') _).symm)
+
+/-- Joining, for any exchanges `B` of the first tour, if the rows and the columns are joined. The
+last edge of the second tour goes from the column 0 of the first to its column `X`. -/
+theorem isHamiltonDecomposableInto_of_rows_columns [Finite A] (T : Tour s m d p c)
+    (T' : Tour s m d q c') (hd3 : 3 ≤ d) (hm : m % 2 = 0) (h4 : 4 ≤ m)
+    (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {X : ℕ} {b : ℤ} (X1 : 1 ≤ X)
+    (Xd : X + 1 < d) (q0 : ∀ y, pt s q (d - 1 : ℕ) y = pt s p (0 : ℕ) y)
+    (qX : ∀ y, pt s q (0 : ℕ) y = pt s p X (y + b)) {B : ℕ → ℤ → Prop} (S : Exchanges m d B)
+    (rows : (graph s p \ across s p (squares d c (gives d B)) ⊔
+      along s p (squares d c (takes d B))).Connected)
+    (free : ∀ y, B X y ∨ B (X - 1) y → (y - b) % 2 = 0)
+    (cols : ∀ {α : Type v} {ρ : ℕ → ℤ → α}, (∀ g y y', (m : ℤ) ∣ y - y' → ρ g y = ρ g y') →
+      (∀ g < d, ∀ y, g + 1 < d → gives d B g y → ρ g y = ρ (g + 1) y) →
+      (∀ g < d, ∀ y, ¬ takes d B g y → ¬ (g = 0 ∧ y % 2 = 0 ∨ g = X ∧ (y - b) % 2 = 1) →
+        ρ g y = ρ g (y + 1)) →
+      (∀ y, ρ (d - 1) y = ρ 0 (y + c)) → (∀ y, ρ 0 y = ρ X (y + (c' + b))) →
+      ∀ g ≤ d - 1, ∀ y, ρ g y = ρ 0 0) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  refine isHamiltonDecomposableInto_of_rows_columns_switch T T' hd3 hm h4 D hG X1 Xd q0 qX S
+    (R₂ := ⊥) (P₂ := ⊥) bot_le bot_le (fun _ => rfl) ?_ ?_ free cols
+  · rwa [sdiff_bot, sup_bot_eq]
+  · rw [sdiff_bot, sup_bot_eq]; exact singles_none.connected T' hd3 hm h4
 
 /-- **Joining, the first tour well read.** The last edge of the second tour goes from the column 0
 of the first to its column `X`. -/
