@@ -1,5 +1,6 @@
 module
 
+public import KnownResults.Combinatorics.Graph.CyclicHaarAll
 public import KnownResults.Combinatorics.Graph.CyclicHaarHamiltonian
 public import MusicConjectures.Paths.MoveGraph
 
@@ -18,6 +19,7 @@ start: each chord is reached by a note it shares with the chord before, and no n
 * **`web_isHamiltonian`**: if `n` has at most three distinct prime factors and the web is connected,
   it has a tour. `web_isHamiltonian_of_lt`: so on every note clock of fewer than 210 notes;
   `web_isHamiltonian_twelve`, `web_isHamiltonian_twentyFour`.
+* **`web_isHamiltonian_of_connected`**: every connected web has a tour, on any number of notes.
 * `isTour_seventh`: a tour for the dominant seventh chord `{0, 4, 7, 10}` on 12 notes, and
   `isTour_neutralSeventh`: one for `{0, 7, 14, 20}` on 24 notes (a neutral third, a fifth and a
   minor seventh). Both repeat a pattern of four chords and use every interval of the chord; found by
@@ -29,7 +31,9 @@ generalized rose window graphs are hamiltonian",
 `KnownResults/Combinatorics/Graph/CyclicHaarHamiltonian.lean` from B. Alspach and C.-Q. Zhang, Ars
 Combin. 28 (1989), Theorem 3.1, p. 105; for even `n` it also follows from B. Alspach, C. C. Chen and
 M. Dean, Ars Math. Contemp. 3 (2010), Theorem 1.8, p. 31. It is a case of their Conjecture 1, p. 2
-(`notes/problems/arxiv-2504.16205.md`). Ours (no source): reading it on chords, and the two tours.
+(`notes/problems/arxiv-2504.16205.md`). With no condition on `n` it follows J. Chen, J. Ou, Y.-L. Qin,
+B. Xia and K. Yuan, preprint, [arXiv:1810.13311](https://arxiv.org/abs/1810.13311) (v3), Theorem 4.2,
+pp. 17–18, formalized in `KnownResults/Combinatorics/Graph/CyclicHaarAll.lean`. Ours (no source): reading it on chords, and the two tours.
 -/
 
 @[expose] public section
@@ -73,6 +77,14 @@ theorem web_isHamiltonian (hn : 2 ≤ n) (hcard : n.primeFactors.card ≤ 3) {S 
 theorem web_isHamiltonian_of_lt (hn : 2 ≤ n) (h210 : n < 210) {S : Finset (ZMod n)}
     (hconn : (FairMoves.graph S).Connected) : (FairMoves.graph S).IsHamiltonian :=
   web_isHamiltonian hn (Nat.card_primeFactors_le_three_of_lt n h210) hconn
+
+/-- **Every connected web of chords has a tour**, on any number of notes. -/
+theorem web_isHamiltonian_of_connected (hn : 2 ≤ n) {S : Finset (ZMod n)}
+    (hconn : (FairMoves.graph S).Connected) : (FairMoves.graph S).IsHamiltonian := by
+  have e := webIsoCyclicHaar S
+  obtain ⟨u, w, hw⟩ := isHamiltonian_cyclicHaar_of_connected hn (e.connected_iff.1 hconn)
+    (by rw [Fintype.card_sum, ZMod.card]; omega)
+  exact (hw.map (f := e.symm.toHom) e.symm.bijective).isHamiltonian
 
 end
 

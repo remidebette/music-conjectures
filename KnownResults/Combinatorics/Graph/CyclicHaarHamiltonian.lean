@@ -224,15 +224,11 @@ open CyclicHaar DihedralGroup
 
 variable [NeZero n]
 
-/-- **A connected cyclic Haar graph modulo a number with at most three prime factors is
-Hamiltonian** (Bonvicini, Pisanski and Žitnik, arXiv:2504.16205, Proposition 5.1, p. 17). -/
-theorem isHamiltonian_cyclicHaar (hn : 2 ≤ n) (hcard : n.primeFactors.card ≤ 3)
-    {S : Set (ZMod n)} (hconn : (cyclicHaar S).Connected) : (cyclicHaar S).IsHamiltonian := by
-  obtain ⟨x, hx, y, hy, z, hz, h⟩ := exists_three hn hcard hconn
-  have hcomb : ∃ a b : ZMod n, a * (y - x) + b * (z - x) = 1 :=
-    exists_combination fun p hp hpn ⟨h1, h2⟩ => h p hp hpn (by
-      rw [ZMod.cast_sub hpn, sub_eq_zero] at h1 h2
-      exact ⟨h1, h2⟩)
+/-- **Three offsets whose differences have a combination equal to `1` give a Hamiltonian cycle**
+(Alspach and Zhang, Theorem 3.1, p. 105, read on cyclic Haar graphs). The three may repeat. -/
+theorem isHamiltonian_cyclicHaar_of_combination (hn : 2 ≤ n) {S : Set (ZMod n)} {x y z : ZMod n}
+    (hx : x ∈ S) (hy : y ∈ S) (hz : z ∈ S)
+    (hcomb : ∃ a b : ZMod n, a * (y - x) + b * (z - x) = 1) : (cyclicHaar S).IsHamiltonian := by
   have hC := isHamiltonian_mulCayley_three_reflections hn ![x, y, z]
     (closure_three_reflections ![x, y, z] hcomb)
   have himg : (sr '' {x, y, z} : Set (DihedralGroup n)) = {sr x, sr y, sr z} := by
@@ -243,6 +239,16 @@ theorem isHamiltonian_cyclicHaar (hn : 2 ≤ n) (hcard : n.primeFactors.card ≤
     rw [himg] at e
     exact (hw.map (f := e.toHom) e.bijective).isHamiltonian
   exact hT.mono (cyclicHaar_mono (by simp [Set.insert_subset_iff, hx, hy, hz]))
+
+/-- **A connected cyclic Haar graph modulo a number with at most three prime factors is
+Hamiltonian** (Bonvicini, Pisanski and Žitnik, arXiv:2504.16205, Proposition 5.1, p. 17). -/
+theorem isHamiltonian_cyclicHaar (hn : 2 ≤ n) (hcard : n.primeFactors.card ≤ 3)
+    {S : Set (ZMod n)} (hconn : (cyclicHaar S).Connected) : (cyclicHaar S).IsHamiltonian := by
+  obtain ⟨x, hx, y, hy, z, hz, h⟩ := exists_three hn hcard hconn
+  refine isHamiltonian_cyclicHaar_of_combination hn hx hy hz
+    (exists_combination fun p hp hpn ⟨h1, h2⟩ => h p hp hpn ?_)
+  rw [ZMod.cast_sub hpn, sub_eq_zero] at h1 h2
+  exact ⟨h1, h2⟩
 
 theorem _root_.Nat.card_primeFactors_le_three_of_lt : ∀ n < 210, n.primeFactors.card ≤ 3 := by
   decide +kernel
