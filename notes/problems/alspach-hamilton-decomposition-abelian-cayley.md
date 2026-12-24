@@ -337,14 +337,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *What it does not reach.* When `c` always has a common factor with `m`, or `r` or `t` is a multiple of `s`, or none of the
     steps is in a special place modulo another. In 148 choices more, of index 12 or 16, a search found one whole tour of
     another shape.
+- **Small cyclic layers, in any finite commutative group** (`SmallLayersGroup.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_small_layers`). The certificates of `SmallLayers.lean` speak of one layer,
+  so they serve in any group when the layer is cyclic. The steps are `a`, `p e` and `q e`; `e` has order `N` from 5 to 16;
+  the multiples of `e` are one layer of `x ≥ 3`; `x a = r e`, and the steps `a` make `gcd(r, N)` tours, from 2 to `2 x - 1`.
+  Three Hamilton cycles, unless `N`, `r`, `x` are even and `p`, `q` odd. The unconfirmed preprint claims these cases too.
+  *Count* (`scripts/alspach_groups.py 72`): 5 195 choices, 764 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 39 837 are settled and 8 811 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 047 of these, which
-  leaves 2 764:
-  - 2 014 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 240 with a step of even order and even index 8 or more, the kinds listed below but for some that another
+  hypotheses, not proof). Of the 48 648 choices of three steps, 40 601 are settled and 8 047 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 833 of these, which
+  leaves 2 214:
+  - 1 648 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  - 176 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
-  - 510 with four different classes only modulo steps of index 6 or less.
+  - 390 with four different classes only modulo steps of index 6 or less.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -497,7 +503,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
 - **What other finite commutative groups still need.** The theorems for layers of 17 elements or more
   hold in any of them. Missing:
   - *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same
-    way; only cyclic layers are in the table, and the statement is for note clocks.
+    way; only cyclic layers are in the table. `SmallLayersGroup.lean` states it for any group.
   - *Parity with an even number of layers.* On a note clock `x` is then always odd. In a product it can be
     even; the first and the last layer are then run in opposite directions, and the exchange in the last
     gap cuts the tour instead of turning it.

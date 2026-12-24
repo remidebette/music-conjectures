@@ -152,6 +152,7 @@ public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable
 public import MusicConjectures.Paths.SmallLayers
+public import MusicConjectures.Paths.SmallLayersGroup
 public import MusicConjectures.Paths.NoteClockSix
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.ChordWebTours

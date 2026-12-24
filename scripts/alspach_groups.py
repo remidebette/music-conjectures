@@ -102,6 +102,22 @@ def layers(c: Choice) -> bool:
     return x % 2 == 1 and size >= 17 and i % 2 == j % 2 == 1 and flat and n % 2 == 0 and n <= x + 1
 
 
+def small_layers(c: Choice) -> bool:
+    """The layer of r and t is cyclic, with 5 to 16 places."""
+    x, size, n, _, flat, _, _ = c.layers
+    if x < 3 or not 5 <= size <= 16 or not 2 <= n <= 2 * x - 1 or flat and x % 2 == 0 and n % 2 == 0:
+        return False
+    g, layer = c.g, {(0, 0)}
+    stack = [(0, 0)]
+    while stack:
+        p = stack.pop()
+        for u in (c.r, c.t):
+            if (q := g.add(p, u)) not in layer:
+                layer.add(q)
+                stack.append(q)
+    return any(len(g.multiples(p)) == size for p in layer)
+
+
 def odd_index(c: Choice) -> bool:
     if c.index % 2 == 0 or not c.outside:
         return False
@@ -184,6 +200,7 @@ HERE = {
     "IndexTwoGroups.lean: a step of index 2": index_two,
     "SixLayers.lean: a, b, 2b with b of order 6": order_six,
     "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
+    "SmallLayersGroup.lean: cyclic layers of 5 to 16 places": small_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
     "LiftedSameClass, ...Even, ...All.lean: r = t or -t modulo s": same_class,
     "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
