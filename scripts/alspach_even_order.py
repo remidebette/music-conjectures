@@ -23,7 +23,9 @@ have even index 8 or more, those of r have odd index, and r, -r, t, -t are diffe
    left as one tour.
 
 5. Those that satisfy the conditions of `MusicConjectures/Paths/LiftedSwitchGroup.lean` (a homomorphism
-   to Z_2 sends the three steps to 1; s, r and s, t each span a subgroup of odd index), and what is left.
+   to Z_2 sends the three steps to 1) or of `MusicConjectures/Paths/LiftedOneSide.lean` (one sends s to 1
+   and r, t to 0), and what is left. Three parity types: s, r and t are three different elements, none 0,
+   of the group modulo its doubles.
 
 Computation, not proof. Usage:
     python scripts/alspach_even_order.py 72
@@ -113,12 +115,26 @@ def bipartite(g: Product, s: Place, r: Place, t: Place) -> bool:
     return any(not value(h, s) and value(h, r) and value(h, t) for h in homs)
 
 
-def odd_lines(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
-    """The conditions of `isHamiltonDecomposableInto_of_odd_lines`, but the four different classes."""
+def sides(g: Product, *steps: Place) -> set:
+    """The values on the steps of the homomorphisms to Z_2."""
     homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
-    value = lambda h, p: (h[0] * p[0] + h[1] * p[1]) % 2
-    side = any(value(h, s) and value(h, r) and value(h, t) for h in homs)
-    return side and g.size // pair(s, r) % 2 == 1 and g.size // pair(s, t) % 2 == 1
+    return {tuple((a * x + b * y) % 2 for x, y in steps) for a, b in homs}
+
+
+def even_lines(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
+    """`isHamiltonDecomposableInto_of_even_lines` or `..._of_odd_lines`, but the four different classes."""
+    if (1, 1, 1) not in sides(g, s, r, t):
+        return False
+    a, b, order = g.size // pair(s, r), g.size // pair(s, t), len(g.multiples(s))
+    return a % 2 == b % 2 == 1 or any(
+        j % 2 == 1 and j <= i and g.size // i // order % 2 == 0 for i, j in ((a, b), (b, a)))
+
+
+def one_side(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
+    """The conditions of `isHamiltonDecomposableInto_of_one_side`, but the four different classes."""
+    a, b = g.size // pair(s, r), g.size // pair(s, t)
+    return (1, 0, 0) in sides(g, s, r, t) and any(
+        j % 2 == 1 and j <= i and i >= 2 for i, j in ((a, b), (b, a)))
 
 
 def heights(a: int, g: int) -> int:
@@ -255,9 +271,13 @@ def main() -> None:
                     ring = any(len(mult[s]) >= 6 and not bipartite(g, s, r, t) for s, r, t in even)
                     count["no step of odd index, by one straight zigzag"] += zigzag
                     count["no step of odd index, the classes not bipartite"] += ring
-                    lines = any(odd_lines(g, *x, span) for x in even)
-                    count["no step of odd index, an odd number of lines both ways"] += lines
-                    if not (zigzag or ring or lines):
+                    lines = any(even_lines(g, *x, span) for x in even)
+                    count["no step of odd index, three steps that change side"] += lines
+                    one = any(one_side(g, *x, span) for x in even)
+                    count["no step of odd index, only s changes side"] += one
+                    if not (zigzag or ring or lines or one):
+                        three = all({(1, 1, 0), (1, 0, 1)} <= sides(g, *x) for x in even)
+                        count["no step of odd index, left: three parity types"] += three
                         count["no step of odd index, left"] += 1
                         four_high = any(not bipartite(g, *x) for x in even)
                         why = "s of order 4 only" if four_high else "the classes always bipartite"

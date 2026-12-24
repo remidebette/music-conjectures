@@ -277,24 +277,32 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     where the second tour comes in; this is where the order 6 is used.
   - *Count* (`scripts/alspach_even_order.py 72`): 4 848 of the 10 564 choices of the item above, 4 032 of them
     not settled by the straight zigzag. The script also draws the exchanges on 150 small grids.
-- **Three steps that change side** (`LiftedSwitchGroup.lean`,
-  `LiftedTours.isHamiltonDecomposableInto_of_odd_lines`), in any finite commutative group. A homomorphism to
-  `ZMod 2` sends `s`, `r` and `t` to 1, so the graph with six neighbours is bipartite. The multiples of `s`
-  have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are different modulo `s`, the three generate the
-  group, and the subgroups of `s, r` and of `s, t` have odd index: three Hamilton cycles. The order of `s` can
-  be 4. Also a case of Westlund 2014, Theorem 3.4 p. 119, when the index is 8 or more, with our own proof, and
-  also claimed by the unconfirmed preprint.
-  - *Why it was missing.* Both shifts are always even here, and when the classes are bipartite no exchange with `s`
+- **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOneSide.lean`), in any finite
+  commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
+  different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
+  that of `s, t`. Three Hamilton cycles when `b` is odd, `b ≤ a`, and one of these holds:
+  - a homomorphism to `ZMod 2` sends the three steps to 1, and `a` is odd or the order of `r` modulo `s` is even
+    (`isHamiltonDecomposableInto_of_even_lines`; with `a` and `b` odd, `..._of_odd_lines` needs no order between
+    them);
+  - a homomorphism to `ZMod 2` sends `s` to 1 and `r`, `t` to 0, and `a ≥ 2`
+    (`isHamiltonDecomposableInto_of_one_side`).
+
+  The order of `s` can be 4. Also cases of Westlund 2014, Theorem 3.4 p. 119, when the index is 8 or more, with
+  our own proof, and also claimed by the unconfirmed preprint.
+  - *Why it was missing.* Both shifts are always even here, and when the graph of the classes is bipartite no exchange with `s`
     alone can leave three closed tours, by the parity of the item above.
   - *What works.* The two bundles also exchange the edges of **one** square of steps `r` and `t`, at one height
     only (`LiftedSwitch.lean`). If the second tour passes its two edges of the square the same way, it stays one
     tour, and the first can then take one exchange with `s` that has no partner. That exchange, put
     beside the square, cuts off a closed tour of four places, and the square joins it to the rest.
-  - *Why there is such a square.* Lay the classes out in lines of the step `r`. The tour runs through the lines in
-    turn, one up and the next down. With an odd number of lines it runs the same way in the last and in the
-    first, so any square between these two will do, if no switch is made there.
-  - *Count* (`scripts/alspach_even_order.py 72`): 1 994 of the 10 564 choices of the items above, 1 538 of them
-    not settled by those.
+  - *Why there is such a square.* Lay the classes out in lines of the step `r`, with one switch between each line
+    and the next, and none between the last and the first. If the three steps change side, the tour of the colour
+    of `r` works: it runs through the lines in turn, one up and the next down, and one step `s` higher the other
+    way. If only `s` does, the tour of the colour of `t` works: it crosses from the last line to the first at each
+    place, and two crossings next to each other go the same way. They cannot alternate on a line of odd length.
+    On a line of even length some place is touched by no switch, and following `t` from there shows the same.
+  - *Count* (`scripts/alspach_even_order.py 72`): 3 402 and 4 712 of the 10 564 choices of the items above, 2 894
+    of them not settled by those.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -455,14 +463,13 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     both odd.
   - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
   - *A step `s` of even order and even index, no step of odd index.* `LiftedStraight.lean`,
-    `LiftedOddRing.lean` and `LiftedSwitchGroup.lean` leave 2 980 choices up to 72 elements
+    `LiftedOddRing.lean`, `LiftedSwitchGroup.lean` and `LiftedOneSide.lean` leave 1 624 choices up to 72 elements
     (`scripts/alspach_even_order.py 72`; the theorems on layers may settle some).
-    In 1 304 the graph of the classes is bipartite for every such `s`, and an odd shift is not excluded. In 1 676
-    the only steps `s` with classes that are not bipartite have order 4: the heights 0, 2, 1, 3 do not fit, and
-    no choice of heights with the same exchanges does on 6 or 8 classes (searched by computer, not proved).
-    One square at a single height was found by computer in every choice tried of both kinds, unless `s`, `r`
-    and `t` are three different elements, none 0, of the group modulo its doubles. A square passed the same way
-    seems then not to exist, and an odd shift is needed.
+    - In 1 044, `s`, `r` and `t` are three different elements, none 0, of the group modulo its doubles. No square
+      passed the same way was found by computer in any choice tried, so an odd shift seems needed.
+    - In the other 580, one square at a single height was found by computer in the choices tried. In 264 the three
+      steps change side, but the order of `r` modulo `s` is odd. In 260 no homomorphism to `ZMod 2` sends `s` to
+      1. In 56, `b` above is larger than `a`.
   - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
     neighbours never include one (it would make their number odd), but a product can have two.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is

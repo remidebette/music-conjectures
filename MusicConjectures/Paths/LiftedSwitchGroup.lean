@@ -4,7 +4,7 @@ public import MusicConjectures.Paths.LiftedOddStep
 public import MusicConjectures.Paths.LiftedSwitch
 
 /-!
-# Three steps that change side, the lines of classes odd in number
+# Three steps that change side
 
 A finite commutative group with a homomorphism to `ZMod 2` that sends the three steps `s`, `r`, `t`
 to 1: the graph with six neighbours is bipartite.
@@ -13,13 +13,17 @@ to 1: the graph with six neighbours is bipartite.
   place along the second, with `f (f x + s) = x + s` (so it runs the other way one step `s` higher).
   If `f` adds `r` at two places `v` and `v + t`, and the first tour joins `v` to `v + t` and `v + r`
   to `v + t + r`, one square at a single height leaves three closed tours (`LiftedSwitch.lean`).
-* `isHamiltonDecomposableInto_of_open`: the classes are laid out in lines of the step `r`, an odd
-  number of them, with one square switched between each line and the next and none between the last
-  and the first (`FourNeighbours.lean`). The tour runs through the lines in turn, up and down, so it
-  runs the same way in the last and in the first: `f` exists.
-* **`isHamiltonDecomposableInto_of_odd_lines`**: `r`, `-r`, `t`, `-t` are different modulo `s`,
-  whose multiples have even index, and the subgroups of `s, r` and of `s, t` have odd index. Then
-  the graph of the three steps splits into three Hamilton cycles.
+* `isHamiltonDecomposableInto_of_open`: the classes are laid out in lines of the step `r`, of even
+  length, with one square switched between each line and the next and none between the last and the
+  first (`FourNeighbours.lean`), and `t` leads from the last line to the first an odd number of
+  places along. The tour runs through the lines in turn, up and down, and one step `s` higher it
+  runs the other way. So it passes the squares between the last line and the first the same way.
+* **`isHamiltonDecomposableInto_of_even_lines`**: `r`, `-r`, `t`, `-t` are different modulo `s`,
+  whose multiples have even index, 6 or more. The order of `r` modulo `s` is even, and the subgroup
+  of `s, t` has odd index, not larger than that of `s, r`. Then the graph of the three steps splits
+  into three Hamilton cycles.
+* **`isHamiltonDecomposableInto_of_odd_lines`**: so it does when the subgroups of `s, r` and of
+  `s, t` have odd index.
 
 This is a case of E. E. Westlund, Discrete Math. 331 (2014) 117–132, Theorem 3.4 p. 119, when the
 index is 8 or more; the proof is ours.
@@ -119,26 +123,39 @@ theorem exists_reading (T : Tour s m d q c) (hd : 3 ≤ d) (hc : c % 2 = 0)
     · simp only [zero_smul, add_zero]
       rw [all]; congr 1; ring
 
+/-- Going `y` steps `s` up changes side `y` times. -/
+theorem side_add {F : A → ZMod 2} (Fs : ∀ x, F (x + s) = F x + 1) (x : A) (y : ℤ) :
+    F (x + y • s) = F x + y := by
+  have nat : ∀ (n : ℕ) x, F (x + (n : ℤ) • s) = F x + n := by
+    intro n
+    induction n with
+    | zero => intro x; simp
+    | succ n ih => intro x; push_cast; rw [add_smul, one_smul, ← add_assoc, Fs, ih, add_assoc]
+  obtain ⟨n, rfl | rfl⟩ := y.eq_nat_or_neg
+  · simpa using nat n x
+  · have := nat n (x + (-(n : ℤ)) • s)
+    rw [add_assoc, ← add_smul, neg_add_cancel, zero_smul, add_zero] at this
+    rw [this]; push_cast; ring
+
 /-- The side of a place of a tour whose steps all change side. -/
-theorem side_pt {G : SimpleGraph A} (T : Tour s m d p c) (hd : 3 ≤ d) (φ : A →+ ZMod 2)
-    (hs : φ s = 1) (hG : graph s p ≤ G) (step : ∀ x y, G.Adj x y → φ y = φ x + 1) (i y : ℤ) :
-    φ (pt s p i y) = φ (p 0) + i + y := by
-  have flip : ∀ {a b : ZMod 2}, a = b + 1 → b = a + 1 := by decide
-  have next : ∀ i, φ (p (i + 1)) = φ (p i) + 1 := fun i => by
-    have := step _ _ (hG ((graph_adj T hd (i := i) (y := 0)).2 (Or.inl rfl)))
+theorem side_pt (T : Tour s m d p c) (hd : 3 ≤ d) {F : A → ZMod 2} (Fs : ∀ x, F (x + s) = F x + 1)
+    (step : ∀ x y, (graph s p).Adj x y → F y = F x + 1) (i y : ℤ) :
+    F (pt s p i y) = F (p 0) + i + y := by
+  have next : ∀ i, F (p (i + 1)) = F (p i) + 1 := fun i => by
+    have := step _ _ ((graph_adj T hd (i := i) (y := 0)).2 (Or.inl rfl))
     simpa [pt] using this
-  have nat : ∀ (n : ℕ) i, φ (p (i + n)) = φ (p i) + n := by
+  have nat : ∀ (n : ℕ) i, F (p (i + n)) = F (p i) + n := by
     intro n i
     induction n with
     | zero => simp
     | succ n ih => push_cast; rw [← add_assoc, next, ih, add_assoc]
-  have h : φ (p i) = φ (p 0) + i := by
+  have h : F (p i) = F (p 0) + i := by
     obtain ⟨n, rfl | rfl⟩ := i.eq_nat_or_neg
     · simpa using nat n 0
     · have := nat n (-(n : ℤ))
       rw [neg_add_cancel] at this
       rw [this]; push_cast; ring
-  rw [pt, map_add, map_zsmul, hs, h, zsmul_one]
+  rw [pt, side_add Fs, h]
 
 /-- **One square at a single height, found from the next place along the second tour.** -/
 theorem isHamiltonDecomposableInto_of_next [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')
@@ -146,34 +163,15 @@ theorem isHamiltonDecomposableInto_of_next [Finite A] (T : Tour s m d p c) (T' :
     (D : Disjoint (graph s p) (graph s q)) (hG : graph s p ⊔ graph s q = circulantGraph {r, t})
     (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s)
     (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s)
-    (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 1) (φt : φ t = 1)
+    (ec : c % 2 = 0) (ec' : c' % 2 = 0) {F : A → ZMod 2} (Fs : ∀ x, F (x + s) = F x + 1)
+    (Fp : ∀ x y, (graph s p).Adj x y → F y = F x + 1)
     (fa : ∀ x, (graph s q).Adj x (f x)) (ff : ∀ x, f (f x) ≠ x) (fs : ∀ x, f (f x + s) = x + s)
     {v : A} (f₁ : f v = v + r) (f₂ : f (v + t) = v + t + r) (b₁ : (graph s p).Adj v (v + t))
-    (b₂ : (graph s p).Adj (v + r) (v + t + r)) :
+    (b₂ : (graph s p).Adj (v + r) (v + t + r)) (Fv : F (f (v + r)) = F (v + r) + 1) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   have hA := apart_of_steps D hG hr ht h1 h2
-  have step : ∀ x y, (circulantGraph {r, t}).Adj x y → φ y = φ x + 1 := by
-    intro x y h
-    have flip : ∀ {a b : ZMod 2}, a - b = 1 → b = a + 1 := by decide
-    have two : ∀ {a b : ZMod 2}, a - b = 1 → a = b + 1 := by decide
-    rw [circulantGraph_adj] at h
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
-    rcases h.2 with (h | h) | (h | h) <;> have h := congrArg φ h <;> rw [map_sub] at h
-    exacts [flip (h.trans φr), flip (h.trans φt), two (h.trans φr), two (h.trans φt)]
-  have cast : ∀ i : ℤ, (i : ZMod 2) = 0 ↔ i % 2 = 0 := fun i => by
-    rw [ZMod.intCast_zmod_eq_zero_iff_dvd]; exact Int.dvd_iff_emod_eq_zero
-  have even : ∀ {p : ℤ → A} {c : ℤ}, Tour s m d p c → graph s p ≤ circulantGraph {r, t} →
-      c % 2 = 0 := by
-    intro p c T h
-    have e := side_pt T (by omega) φ φs h step (0 + 1 * d) 0
-    rw [T.pt_shift, side_pt T (by omega) φ φs h step] at e
-    have e' : ((c - d : ℤ) : ZMod 2) = 0 := by push_cast; push_cast at e; linear_combination e
-    have := (cast _).1 e'
-    omega
-  have lp : graph s p ≤ circulantGraph {r, t} := hG ▸ le_sup_left
-  have lq : graph s q ≤ circulantGraph {r, t} := hG ▸ le_sup_right
   -- the second tour goes from `v` to `v + r` at the end
-  obtain ⟨q₁, c₁, T₂, G₂, ec₁, q2, fw⟩ := exists_reading T' (by omega) (even T' lq) fa ff fs v
+  obtain ⟨q₁, c₁, T₂, G₂, ec₁, q2, fw⟩ := exists_reading T' (by omega) ec' fa ff fs v
     ((d - 2 : ℕ) : ℤ)
   have q1 : q₁ ((d - 1 : ℕ) : ℤ) = v + r := by
     rw [← f₁, ← q2, fw]; congr 1; omega
@@ -187,21 +185,20 @@ theorem isHamiltonDecomposableInto_of_next [Finite A] (T : Tour s m d p c) (T' :
     rw [show pt s q₁ k y = q₁ k + s + (y - 1) • s by simp only [pt]; module, h4]
     simp only [pt]; module
   -- the first tour goes from `v + r` to `v + t + r`
-  obtain ⟨p₁, c₀, T₁, G₁, p0, p1⟩ : ∃ (p₁ : ℤ → A) (c₀ : ℤ), Tour s m d p₁ c₀ ∧
-      graph s p₁ = graph s p ∧ p₁ 0 = v + r ∧ p₁ 1 = v + t + r := by
+  obtain ⟨p₁, c₀, T₁, G₁, ec₀, p0, p1⟩ : ∃ (p₁ : ℤ → A) (c₀ : ℤ), Tour s m d p₁ c₀ ∧
+      graph s p₁ = graph s p ∧ c₀ % 2 = 0 ∧ p₁ 0 = v + r ∧ p₁ 1 = v + t + r := by
     obtain ⟨i, y, hv⟩ := T.surj (v + r)
     have b := b₂
     rw [hv, graph_adj T (by omega)] at b
     rcases b with b | b
     · obtain ⟨T₁, G₁⟩ := T.read (Or.inl rfl) i y
-      refine ⟨_, _, T₁, G₁, ?_, ?_⟩
+      refine ⟨_, _, T₁, G₁, by omega, ?_, ?_⟩
       · rw [hv]; simp [pt]
       · rw [b, pt]; congr 2; ring
     · obtain ⟨T₁, G₁⟩ := T.read (Or.inr rfl) i y
-      refine ⟨_, _, T₁, G₁, ?_, ?_⟩
+      refine ⟨_, _, T₁, G₁, by omega, ?_, ?_⟩
       · rw [hv]; simp [pt]
       · rw [b, pt]; congr 2; ring
-  have ec₀ := even T₁ (G₁ ▸ lp)
   have low : ∀ i : ℤ, (i % d).toNat < d := fun i => by
     have := Int.emod_lt_of_pos i (show (0 : ℤ) < d by omega); omega
   have mul2 : ∀ {a c : ℤ}, c % 2 = 0 → (a * c) % 2 = 0 := fun h => by rw [Int.mul_emod, h]; simp
@@ -328,13 +325,15 @@ theorem isHamiltonDecomposableInto_of_next [Finite A] (T : Tour s m d p c) (T' :
       · have := T₁.pt_shift (-1) ((d - 1 : ℕ) : ℤ) 0
         rw [show (0 : ℤ) - 1 = ((d - 1 : ℕ) : ℤ) + -1 * d by omega, this]
         simp only [pt]; module
-    · have a1 := side_pt T₁ (by omega) φ φs (G₁ ▸ lp) step X b
-      have a2 := side_pt T₂ (by omega) φ φs (G₂ ▸ lq) step ((d - 1 : ℕ) : ℤ) 0
+    · have a1 := side_pt T₁ (by omega) Fs (G₁ ▸ Fp) X b
       rw [← hw, p0] at a1
-      rw [show pt s q₁ ((d - 1 : ℕ) : ℤ) 0 = v + r by simp [pt, q1], a1] at a2
-      have e : ((X + b + (d - 1 : ℕ) : ℤ) : ZMod 2) = 0 := by
-        push_cast; push_cast at a2; linear_combination -a2
-      have := (cast _).1 e
+      have a2 : F (q₁ 0) = F (v + r) + 1 := by
+        rw [← Fv, ← q1, fw, show ((d - 1 : ℕ) : ℤ) + 1 = 0 + 1 * d by omega, T₂.shift_int,
+          side_add Fs, one_mul, (ZMod.intCast_zmod_eq_zero_iff_dvd c₁ 2).2 (by omega), add_zero]
+      rw [a2] at a1
+      have e : ((X + b - 1 : ℤ) : ZMod 2) = 0 := by
+        push_cast at a1 ⊢; linear_combination -a1
+      have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).1 e
       omega
   rw [circulantGraph_split]
   refine isHamiltonDecomposableInto_of_switch T₁ T₂ hd hd6 hm h4 ec₀ ec₁ (by rwa [G₁, G₂])
@@ -495,7 +494,60 @@ theorem nextPlace_ne (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : 
 
 end lines
 
-/-- **An odd number of lines, the squares between the last and the first not switched.** -/
+/-! ### What the statements for a group give -/
+
+/-- A step that changes side has even order; if it is not its own opposite, the order is 4 or
+more. -/
+theorem order_of_side [Finite A] (φ : A →+ ZMod 2) (φs : φ s = 1) (s2 : s + s ≠ 0) :
+    addOrderOf s % 2 = 0 ∧ 4 ≤ addOrderOf s := by
+  have hm : addOrderOf s % 2 = 0 := by
+    have h := congrArg φ (addOrderOf_nsmul_eq_zero s)
+    rw [map_nsmul, φs, map_zero, nsmul_eq_mul, mul_one, ZMod.natCast_eq_zero_iff] at h
+    exact Nat.mod_eq_zero_of_dvd h
+  have p := addOrderOf_pos s
+  have : addOrderOf s ≠ 2 := fun h => s2 (by
+    have := addOrderOf_nsmul_eq_zero s; rwa [h, two_nsmul] at this)
+  omega
+
+/-- The steps modulo `s`. -/
+theorem steps_of_closure (gen : AddSubgroup.closure {s, r, t} = ⊤)
+    (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s)
+    (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s) :
+    Steps (cls s r) (cls s t) ∧ AddSubgroup.closure {cls s r, cls s t} = ⊤ := by
+  have c0 : ∀ {x : A}, cls s x = 0 → x ∈ AddSubgroup.zmultiples s := fun {x} =>
+    (QuotientAddGroup.eq_zero_iff x).1
+  refine ⟨⟨fun h => hr (c0 h), fun h => ht (c0 h), fun h => h1 (c0 (sub_eq_zero.2 h)),
+    fun h => h2 (c0 h)⟩, ?_⟩
+  have s0 : (QuotientAddGroup.mk' (AddSubgroup.zmultiples s)) s = 0 :=
+    (QuotientAddGroup.eq_zero_iff s).2 (AddSubgroup.mem_zmultiples s)
+  have h3 := congrArg (AddSubgroup.map (QuotientAddGroup.mk' (AddSubgroup.zmultiples s))) gen
+  rw [AddMonoidHom.map_closure, AddSubgroup.map_top_of_surjective _
+    (QuotientAddGroup.mk'_surjective _), Set.image_insert_eq, Set.image_pair, s0,
+    AddSubgroup.closure_insert_zero] at h3
+  exact h3
+
+/-- The number of lines of the step `u`, modulo `s`. -/
+theorem index_zmultiples_cls (u : A) : (AddSubgroup.zmultiples (cls s u)).index =
+    (AddSubgroup.closure {s, u}).index := by
+  have s0 : (QuotientAddGroup.mk' (AddSubgroup.zmultiples s)) s = 0 :=
+    (QuotientAddGroup.eq_zero_iff s).2 (AddSubgroup.mem_zmultiples s)
+  have h3 : AddSubgroup.map (QuotientAddGroup.mk' (AddSubgroup.zmultiples s))
+      (AddSubgroup.closure {s, u}) = AddSubgroup.zmultiples (cls s u) := by
+    rw [AddMonoidHom.map_closure, Set.image_pair, s0, AddSubgroup.closure_insert_zero]
+    exact (AddSubgroup.zmultiples_eq_closure _).symm
+  rw [← h3]
+  refine AddSubgroup.index_map_eq _ (QuotientAddGroup.mk'_surjective _) ?_
+  rw [QuotientAddGroup.ker_mk', AddSubgroup.zmultiples_le]
+  exact AddSubgroup.subset_closure (by simp)
+
+/-- The step `-t` gives the same graph as `t`. -/
+theorem circulantGraph_neg_right : circulantGraph {s, r, t} = circulantGraph {s, r, -t} := by
+  ext x y
+  simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
+  have : ∀ x y : A, x - y = -t ↔ y - x = t := fun x y => by rw [← neg_sub, neg_inj]
+  rw [this, this]; tauto
+
+/-- **Lines of even length, the squares between the last and the first not switched.** -/
 theorem isHamiltonDecomposableInto_of_open [Finite A]
     (hm : addOrderOf s % 2 = 0) (h4 : 4 ≤ addOrderOf s)
     (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (hd6 : 6 ≤ (AddSubgroup.zmultiples s).index)
@@ -503,7 +555,7 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
     (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s)
     (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 1) (φt : φ t = 1) {L c : ℤ} {H : ℕ} {w : ℕ → ℤ}
     (G : Grid (cls s r) (cls s t) L H c) (good : Grid.GoodAt (cls s r) (cls s t) H w)
-    (eH : H % 2 = 0) (eL : L % 2 = 0) (oc : c % 2 = 1) :
+    (eL : L % 2 = 0) (oc : c % 2 = 1) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   have c0 : ∀ {x : A}, cls s x = 0 → x ∈ AddSubgroup.zmultiples s := fun {x} =>
     (QuotientAddGroup.eq_zero_iff x).1
@@ -641,10 +693,33 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
   have line_r : ∀ {x : A}, cls s x = ColourSwitch.place (cls s r) (cls s t) H (j + 1) ∨
       cls s x = ColourSwitch.place (cls s r) (cls s t) H (j - 1) → ¬ M x := by
     rintro x (h | h) <;> change ¬ cls s x ∈ S <;> rw [h, mem le_rfl] <;> omega
-  refine isHamiltonDecomposableInto_of_next T T' hd hd6 hm h4 D hG hr ht h1 h2 φ φs φr φt
-    (f := nextPlace r t M F) fa (nextPlace_ne Mr Fr Ft' (fun h => hr (h ▸ zero_mem _))
+  have step : ∀ x y, (circulantGraph {r, t}).Adj x y → φ y = φ x + 1 := by
+    intro x y h
+    have flip : ∀ {a b : ZMod 2}, a - b = 1 → b = a + 1 := by decide
+    have two : ∀ {a b : ZMod 2}, a - b = 1 → a = b + 1 := by decide
+    rw [circulantGraph_adj] at h
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
+    rcases h.2 with (h | h) | (h | h) <;> have h := congrArg φ h <;> rw [map_sub] at h
+    exacts [flip (h.trans φr), flip (h.trans φt), two (h.trans φr), two (h.trans φt)]
+  have φs' : ∀ x, φ (x + s) = φ x + 1 := fun x => by rw [map_add, φs]
+  have even : ∀ {p : ℤ → A} {c : ℤ}, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index p c →
+      graph s p ≤ circulantGraph {r, t} → c % 2 = 0 := by
+    intro p c T h
+    have e := side_pt T (by omega) φs' (fun x y a => step x y (h a))
+      (0 + 1 * (AddSubgroup.zmultiples s).index) 0
+    rw [T.pt_shift, side_pt T (by omega) φs' (fun x y a => step x y (h a))] at e
+    have e' : ((c - (AddSubgroup.zmultiples s).index : ℤ) : ZMod 2) = 0 := by
+      push_cast; push_cast at e; linear_combination e
+    have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).1 e'
+    omega
+  have lp : graph s p ≤ circulantGraph {r, t} := hG ▸ le_sup_left
+  have lq : graph s q ≤ circulantGraph {r, t} := hG ▸ le_sup_right
+  refine isHamiltonDecomposableInto_of_next T T' hd hd6 hm h4 D hG hr ht h1 h2 (even T lp)
+    (even T' lq) φs' (fun x y a => step x y (lp a)) (f := nextPlace r t M F) fa
+    (nextPlace_ne Mr Fr Ft' (fun h => hr (h ▸ zero_mem _))
       (fun h => ht (h ▸ zero_mem _)) (fun h => h1 (by rw [h, sub_self]; exact zero_mem _))
       fun h => h2 (h ▸ zero_mem _)) (nextPlace_add Ms Mr Mt Fs Fr Ft') (v := v) ?_ ?_ ?_ ?_
+    (step _ _ (lq (fa _)))
   · simp only [nextPlace, Fv, m1, m2, ite_true, ite_false]
   · simp only [nextPlace, Fvt, m3, add_sub_cancel_right, m1, ite_true, ite_false]
   · refine (ep _ _).2 ⟨at' v, adj_left st.symm m1 ?_⟩
@@ -654,46 +729,49 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
     have e2 : ¬ cls s (v + r) - cls s r ∈ S := by rw [cadd, add_sub_cancel_right]; exact m1
     exact (ep _ _).2 ⟨at' _, adj_left st.symm e1 e2⟩
 
-/-- The same, from the layout of the classes in lines. -/
-theorem isHamiltonDecomposableInto_of_grid [Finite A]
-    (hm : addOrderOf s % 2 = 0) (h4 : 4 ≤ addOrderOf s)
-    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (hd6 : 6 ≤ (AddSubgroup.zmultiples s).index)
+/-- **Three steps that change side, lines of even length.** The subgroup of `s, t` has odd index, not
+larger than that of `s, r`, and the order of `r` modulo `s` is even. -/
+theorem isHamiltonDecomposableInto_of_even_lines [Finite A]
+    (gen : AddSubgroup.closure {s, r, t} = ⊤) (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 1)
+    (φt : φ t = 1) (s2 : s + s ≠ 0) (hd : (AddSubgroup.zmultiples s).index % 2 = 0)
+    (hd6 : 6 ≤ (AddSubgroup.zmultiples s).index) (hL : addOrderOf (cls s r) % 2 = 0)
+    (ot : (AddSubgroup.closure {s, t}).index % 2 = 1)
+    (le : (AddSubgroup.closure {s, t}).index ≤ (AddSubgroup.closure {s, r}).index)
     (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s)
-    (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s)
-    (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 1) (φt : φ t = 1) {L c : ℤ} {H : ℕ}
-    (st : Steps (cls s r) (cls s t)) (G : Grid (cls s r) (cls s t) L H c)
-    (hH : (AddSubgroup.zmultiples (cls s r)).index = H + 1) (eH : H % 2 = 0)
-    (og : Int.gcd c L % 2 = 1) (hgH : Int.gcd c L ≤ H + 1) :
+    (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
+  obtain ⟨hm, h4⟩ := order_of_side φ φs s2
+  obtain ⟨st, gen'⟩ := steps_of_closure gen hr ht h1 h2
+  obtain ⟨L, H, c, G, hH⟩ := exists_grid_index st gen'
+  obtain ⟨L', H', c', G', hH'⟩ := exists_grid_index st.symm (by rwa [Set.pair_comm])
+  rw [index_zmultiples_cls] at hH hH'
+  have g1 := G.gcd_dvd G'
+  rw [← hH'] at g1
+  have g2 := Nat.le_of_dvd (by omega) g1
+  have og : Int.gcd c L % 2 = 1 := by
+    obtain ⟨k, hk⟩ := g1
+    rcases Nat.mod_two_eq_zero_or_one (Int.gcd c L) with h | h
+    · rw [hk, Nat.mul_mod, h] at ot; omega
+    · exact h
   have eL : L % 2 = 0 := by
-    have e1 := AddSubgroup.card_mul_index (AddSubgroup.zmultiples (cls s r))
-    rw [Nat.card_zmultiples, hH] at e1
-    have e2 : (addOrderOf (cls s r) * (H + 1)) % 2 = 0 := by rw [e1]; exact hd
-    have e3 : addOrderOf (cls s r) % 2 = 0 := by
-      rcases Nat.mod_two_eq_zero_or_one (addOrderOf (cls s r)) with h | h
-      · exact h
-      · rw [Nat.mul_mod, h, show (H + 1) % 2 = 1 by omega] at e2; omega
-    have e4 := (show (2 : ℤ) ∣ addOrderOf (cls s r) by
-      exact_mod_cast Nat.dvd_of_mod_eq_zero e3).trans
-      (addOrderOf_dvd_iff_zsmul_eq_zero.2 G.period)
+    have := (show (2 : ℤ) ∣ addOrderOf (cls s r) by
+      exact_mod_cast Nat.dvd_of_mod_eq_zero hL).trans (addOrderOf_dvd_iff_zsmul_eq_zero.2 G.period)
     omega
   have oc : c % 2 = 1 := by
     by_contra h
     have : ((2 : ℕ) : ℤ) ∣ Int.gcd c L :=
       Int.dvd_coe_gcd (by push_cast; omega) (by push_cast; omega)
     omega
-  rcases G.openShape st hgH (by omega) with ⟨w, -, good⟩ | ⟨w, -, good⟩
-  · exact isHamiltonDecomposableInto_of_open hm h4 hd hd6 hr ht h1 h2 φ φs φr φt G good eH eL oc
-  · have e : circulantGraph {s, r, t} = circulantGraph {s, r, -t} := by
-      ext x y
-      simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-      have : ∀ x y : A, x - y = -t ↔ y - x = t := fun x y => by rw [← neg_sub, neg_inj]
-      rw [this, this]; tauto
-    rw [e]
-    refine isHamiltonDecomposableInto_of_open (t := -t) hm h4 hd hd6 hr
-      (fun h => ht (by have := neg_mem h; convert this using 1; abel)) (by rwa [sub_neg_eq_add])
-      (by rwa [← sub_eq_add_neg]) φ φs φr (by rw [map_neg, φt]; decide) (c := -c) G.neg good eH eL
-      (by omega)
+  rcases Nat.mod_two_eq_zero_or_one H with eH | oH
+  · rcases G.openShape st (by omega) (by omega) with ⟨w, -, good⟩ | ⟨w, -, good⟩
+    · exact isHamiltonDecomposableInto_of_open hm h4 hd hd6 hr ht h1 h2 φ φs φr φt G good eL oc
+    · rw [circulantGraph_neg_right (t := t)]
+      refine isHamiltonDecomposableInto_of_open (t := -t) hm h4 hd hd6 hr
+        (fun h => ht (by have := neg_mem h; convert this using 1; abel)) (by rwa [sub_neg_eq_add])
+        (by rwa [← sub_eq_add_neg]) φ φs φr (by rw [map_neg, φt]; decide) (c := -c) G.neg good eL
+        (by omega)
+  · exact isHamiltonDecomposableInto_of_open hm h4 hd hd6 hr ht h1 h2 φ φs φr φt G
+      (G.good_odd st rfl og oH (by omega)) eL oc
 
 /-- **Three steps that change side, an odd number of lines both ways.** -/
 theorem isHamiltonDecomposableInto_of_odd_lines [Finite A]
@@ -705,57 +783,20 @@ theorem isHamiltonDecomposableInto_of_odd_lines [Finite A]
     (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s)
     (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
-  have hm : addOrderOf s % 2 = 0 := by
-    have h := congrArg φ (addOrderOf_nsmul_eq_zero s)
-    rw [map_nsmul, φs, map_zero, nsmul_eq_mul, mul_one, ZMod.natCast_eq_zero_iff] at h
-    exact Nat.mod_eq_zero_of_dvd h
-  have h4 : 4 ≤ addOrderOf s := by
-    have p := addOrderOf_pos s
-    have : addOrderOf s ≠ 2 := fun h => s2 (by
-      have := addOrderOf_nsmul_eq_zero s; rwa [h, two_nsmul] at this)
-    omega
-  have c0 : ∀ {x : A}, cls s x = 0 → x ∈ AddSubgroup.zmultiples s := fun {x} =>
-    (QuotientAddGroup.eq_zero_iff x).1
-  have st : Steps (cls s r) (cls s t) := ⟨fun h => hr (c0 h), fun h => ht (c0 h),
-    fun h => h1 (c0 (sub_eq_zero.2 h)), fun h => h2 (c0 h)⟩
-  have s0 : (QuotientAddGroup.mk' (AddSubgroup.zmultiples s)) s = 0 :=
-    (QuotientAddGroup.eq_zero_iff s).2 (AddSubgroup.mem_zmultiples s)
-  have gen' : AddSubgroup.closure {cls s r, cls s t} = ⊤ := by
-    have h3 := congrArg (AddSubgroup.map (QuotientAddGroup.mk' (AddSubgroup.zmultiples s))) gen
-    rw [AddMonoidHom.map_closure, AddSubgroup.map_top_of_surjective _
-      (QuotientAddGroup.mk'_surjective _), Set.image_insert_eq, Set.image_pair, s0,
-      AddSubgroup.closure_insert_zero] at h3
-    exact h3
-  -- the number of lines
-  have lines : ∀ u : A, (AddSubgroup.zmultiples (cls s u)).index =
-      (AddSubgroup.closure {s, u}).index := fun u => by
-    have h3 : AddSubgroup.map (QuotientAddGroup.mk' (AddSubgroup.zmultiples s))
-        (AddSubgroup.closure {s, u}) = AddSubgroup.zmultiples (cls s u) := by
-      rw [AddMonoidHom.map_closure, Set.image_pair, s0, AddSubgroup.closure_insert_zero]
-      exact (AddSubgroup.zmultiples_eq_closure _).symm
-    rw [← h3]
-    refine AddSubgroup.index_map_eq _ (QuotientAddGroup.mk'_surjective _) ?_
-    rw [QuotientAddGroup.ker_mk', AddSubgroup.zmultiples_le]
-    exact AddSubgroup.subset_closure (by simp)
-  obtain ⟨L, H, c, G, hH⟩ := exists_grid_index st gen'
-  obtain ⟨L', H', c', G', hH'⟩ := exists_grid_index st.symm (by rwa [Set.pair_comm])
-  have a1 : (H + 1) % 2 = 1 := by rw [← hH, lines]; exact or
-  have a2 : (H' + 1) % 2 = 1 := by rw [← hH', lines]; exact ot
-  have odd : ∀ {g n : ℕ}, g ∣ n → n % 2 = 1 → g % 2 = 1 := by
-    rintro g _ ⟨k, rfl⟩ h
-    rcases Nat.mod_two_eq_zero_or_one g with h' | h'
-    · rw [Nat.mul_mod, h'] at h; omega
-    · exact h'
-  have b1 := G.gcd_dvd G'
-  have b2 := G'.gcd_dvd G
-  by_cases h : Int.gcd c L ≤ H + 1
-  · exact isHamiltonDecomposableInto_of_grid hm h4 hd hd6 hr ht h1 h2 φ φs φr φt st G hH (by omega)
-      (odd b1 a2) h
-  · have b3 := Nat.le_of_dvd (by omega) b1
-    have b4 := Nat.le_of_dvd (by omega) b2
-    rw [show ({s, r, t} : Set A) = {s, t, r} by rw [Set.pair_comm r t]]
-    exact isHamiltonDecomposableInto_of_grid hm h4 hd hd6 ht hr
-      (fun h => h1 (by have := neg_mem h; rwa [neg_sub] at this)) (by rwa [add_comm]) φ φs φt φr
-      st.symm G' hH' (by omega) (odd b2 a1) (by omega)
+  have even : ∀ {u : A}, (AddSubgroup.closure {s, u}).index % 2 = 1 →
+      addOrderOf (cls s u) % 2 = 0 := fun {u} o => by
+    have e1 := AddSubgroup.card_mul_index (AddSubgroup.zmultiples (cls s u))
+    rw [Nat.card_zmultiples, index_zmultiples_cls] at e1
+    have e2 : (addOrderOf (cls s u) * (AddSubgroup.closure {s, u}).index) % 2 = 0 := by
+      rw [e1]; exact hd
+    rcases Nat.mod_two_eq_zero_or_one (addOrderOf (cls s u)) with h | h
+    · exact h
+    · rw [Nat.mul_mod, h, o] at e2; omega
+  rcases le_total (AddSubgroup.closure {s, t}).index (AddSubgroup.closure {s, r}).index with h | h
+  · exact isHamiltonDecomposableInto_of_even_lines gen φ φs φr φt s2 hd hd6 (even or) ot h hr ht h1
+      h2
+  · rw [show ({s, r, t} : Set A) = {s, t, r} by rw [Set.pair_comm r t]] at gen ⊢
+    exact isHamiltonDecomposableInto_of_even_lines gen φ φs φt φr s2 hd hd6 (even ot) or h ht hr
+      (fun h => h1 (by have := neg_mem h; rwa [neg_sub] at this)) (by rwa [add_comm])
 
 end LiftedTours
