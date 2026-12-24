@@ -1,9 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.QuotientGroup.Finite
-public import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import MusicConjectures.Regions.NoteGrid
+import TauCeti.LinearAlgebra.FreeModule.Int
 
 /-!
 # One octave of a layout: recognising the patches, and growing them pad by pad
@@ -66,20 +67,6 @@ theorem isFundamentalDomain_iff_card_eq_index {L : AddSubgroup (Fin n → ℤ)} 
   · exact QuotientAddGroup.eq_iff_sub_mem.mpr hL
   · exact QuotientAddGroup.eq_iff_sub_mem.mp he
 
-/-- The index of the lattice spanned by the columns of a matrix. -/
-theorem index_range_mulVecLin (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.det ≠ 0) :
-    (LinearMap.range A.mulVecLin).toAddSubgroup.index = A.det.natAbs := by
-  have hinj : Function.Injective A.mulVecLin := by
-    rw [injective_iff_map_eq_zero]
-    exact fun v hv => Matrix.eq_zero_of_mulVec_eq_zero hA hv
-  have h := Submodule.natAbs_det_basis_change (Pi.basisFun ℤ (Fin n)) (LinearMap.range A.mulVecLin)
-    ((Pi.basisFun ℤ (Fin n)).map (LinearEquiv.ofInjective A.mulVecLin hinj))
-  rw [Module.Basis.det_apply] at h
-  rw [AddSubgroup.index_eq_card]
-  refine h.symm.trans (congrArg (fun M : Matrix _ _ ℤ => M.det.natAbs) ?_)
-  ext i j
-  simp [Module.Basis.toMatrix_apply]
-
 /-- **The criterion with a determinant** (MathOverflow 233632): for the lattice `A ℤⁿ`, `A` of
 nonzero determinant, a finite set is a fundamental domain exactly when it has `|det A|` points and
 no difference of two of them is in the lattice. -/
@@ -88,7 +75,8 @@ theorem isFundamentalDomain_range_iff_det (A : Matrix (Fin n) (Fin n) ℤ) (hA :
     IsFundamentalDomain (LinearMap.range A.mulVecLin).toAddSubgroup D ↔
       D.card = A.det.natAbs ∧
         ∀ u ∈ D, ∀ v ∈ D, u ≠ v → u - v ∉ LinearMap.range A.mulVecLin := by
-  have hi := index_range_mulVecLin A hA
+  have hi : (LinearMap.range A.mulVecLin).toAddSubgroup.index = A.det.natAbs :=
+    A.natCard_quotient_range_mulVecLin_eq_natAbs_det
   have : (LinearMap.range A.mulVecLin).toAddSubgroup.FiniteIndex :=
     ⟨by rw [hi]; exact Int.natAbs_ne_zero.mpr hA⟩
   rw [isFundamentalDomain_iff_card_eq_index, hi]
@@ -136,13 +124,10 @@ theorem grow_sound {k : ℕ} {S : Finset V} (hS : S ∈ grow G q r k) :
     obtain ⟨A, hA, x, hx, y, ⟨hxy, hy⟩, rfl⟩ := (mem_grow_succ G q r).mp hS
     obtain ⟨h0, hcard, hconn, hinj⟩ := ih hA
     have hyA : y ∉ A := fun h => hy (mem_image_of_mem q h)
-    refine ⟨mem_insert_of_mem h0, by rw [card_insert_of_notMem hyA, hcard], ?_, ?_⟩
-    · have hp : (G.induce ({y} : Set V)).Preconnected := fun u v => by
-        rw [Subsingleton.elim u v]
-      have := SimpleGraph.connected_induce_union hconn.preconnected hp (mem_coe.mpr hx) rfl hxy
-      rwa [Set.union_singleton, ← coe_insert] at this
-    · rw [coe_insert, Set.injOn_insert (by simpa using hyA)]
-      exact ⟨hinj, by simpa using hy⟩
+    refine ⟨mem_insert_of_mem h0, by rw [card_insert_of_notMem hyA, hcard],
+      NoteGrid.connected_insert_of hconn hx hxy, ?_⟩
+    rw [coe_insert, Set.injOn_insert (by simpa using hyA)]
+    exact ⟨hinj, by simpa using hy⟩
 
 omit [DecidableEq V] [G.LocallyFinite] in
 /-- A connected set that is not used up has a cell next to the part already grown. -/
