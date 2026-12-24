@@ -52,10 +52,18 @@ question is whether it holds for every `G`, and that is open (B. Green, *100 ope
   `abelianStatement_of_addEquiv_pi_zmod_four_prod_two`);
 * `G` maps onto `(ℤ / 9) ^ a` with `|G| ≤ 2500 · 9 ^ a`, so `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for
   `b ≤ 7` (`abelianStatement_of_surjective_pi_zmod_nine`,
-  `abelianStatement_of_addEquiv_pi_zmod_nine_prod_three`).
+  `abelianStatement_of_addEquiv_pi_zmod_nine_prod_three`);
+* `G` has a subgroup isomorphic to `F × F` of index at most `10000`
+  (`abelianStatement_of_addSubgroup_prod_self`);
+* `G` has a subgroup `H` with `p x = 0` for all `x ∈ H` (for a prime `p`) and `p · |G| ≤ 10000 · |H|`,
+  so `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for `a ≤ 12` and `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for `a ≤ 7`
+  (`abelianStatement_of_addSubgroup_prime_nsmul`,
+  `abelianStatement_of_addEquiv_pi_zmod_four_prod_two_of_le_twelve`,
+  `abelianStatement_of_addEquiv_pi_zmod_nine_prod_three_of_le_seven`).
 
-The last two cases lift the Sidon set of the quotient along the map (Babai–Sós, Corollary 5.7
-p. 107). `abelianStatement_of` gathers the nine cases.
+Cases 8 and 9 lift the Sidon set of the quotient along the map (Babai–Sós, Corollary 5.7 p. 107).
+The last two transfer a Sidon set from a subgroup (Babai–Sós, Corollary 5.7 p. 107).
+`abelianStatement_of` gathers the eleven cases.
 
 ## Sources
 
@@ -220,6 +228,134 @@ theorem abelianStatement_of_addEquiv_pi_zmod_nine_prod_three {a b : ℕ} (hb : b
   calc 3 ^ b ≤ 3 ^ 7 := Nat.pow_le_pow_right (by norm_num) hb
     _ ≤ 2500 := by norm_num
 
+/-- A group containing a subgroup isomorphic to `F × F` (for a finite field `F`) of index at most
+`10000`. -/
+theorem abelianStatement_of_addSubgroup_prod_self (F : Type*) [Field F] [Finite F]
+    (H : AddSubgroup G) (e : H ≃+ F × F) (hG : Fintype.card G ≤ 10000 * Nat.card H) :
+    AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, h⟩ := exists_isBabaiSosSidon_prod_self_sqrt_le F
+  have he : Function.Injective e.symm := e.symm.injective
+  have hc : (1 : ℝ) * √(Nat.card H : ℝ) ≤ #(S.image e.symm) := by
+    rw [one_mul, card_image_of_injective _ he, Nat.card_congr e.toEquiv]
+    exact h
+  obtain ⟨T, hT, -, hbound⟩ :=
+    exists_isBabaiSosSidon_of_addSubgroup H (hS.image_of_injective e.symm he) hc
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  have hidx : H.index ≤ 10000 := by
+    have hm : Nat.card H * H.index = Fintype.card G := by
+      rw [H.card_mul_index, Nat.card_eq_fintype_card]
+    have hpos : 0 < Nat.card H := Nat.card_pos
+    nlinarith
+  have hsq : √(H.index : ℝ) ≤ 100 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 100)]
+    exact Real.sqrt_le_sqrt (by exact_mod_cast hidx)
+  have hpos : 0 < √(H.index : ℝ) :=
+    Real.sqrt_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero H.index_ne_zero_of_finite))
+  have hcoef : (0.01 : ℝ) ≤ 1 / √(H.index : ℝ) := by
+    rw [le_div_iff₀ hpos]; linarith
+  calc (0.01 : ℝ) * √(Nat.card G : ℝ)
+      ≤ (1 / √(H.index : ℝ)) * √(Nat.card G : ℝ) :=
+        mul_le_mul_of_nonneg_right hcoef (Real.sqrt_nonneg _)
+    _ ≤ #T := hbound
+
+/-- A group containing a subgroup `H` with `p x = 0` for every `x ∈ H` (for a prime `p`) such that
+`p · |G| ≤ 10000 · |H|`. -/
+theorem abelianStatement_of_addSubgroup_prime_nsmul {p : ℕ} (hp : p.Prime) (H : AddSubgroup G)
+    (hH : ∀ x : H, p • x = 0) (hG : p * Fintype.card G ≤ 10000 * Nat.card H) :
+    AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, h⟩ := exists_isBabaiSosSidon_of_prime_nsmul hp hH
+  refine abelianStatement_of_exists
+    ⟨S.image H.subtype, hS.image_of_injective _ H.subtype_injective, ?_⟩
+  rw [card_image_of_injective _ H.subtype_injective, Nat.card_eq_fintype_card]
+  have hle : Fintype.card G ≤ (100 * #S) ^ 2 := by
+    have : p * Fintype.card G ≤ p * (100 * #S) ^ 2 := by nlinarith
+    exact Nat.le_of_mul_le_mul_left this hp.pos
+  have hsqrt : √(Fintype.card G : ℝ) ≤ 100 * #S :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+  linarith
+
+/-- Every group `(ℤ / 4) ^ a × (ℤ / 2) ^ b` with `a ≤ 12` (for any `b`): the `2`-torsion
+subgroup `(ℤ / 2) ^ (a + b)` has index `2 ^ a`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_four_prod_two_of_le_twelve {a b : ℕ} (ha : a ≤ 12)
+    (e : G ≃+ (Fin a → ZMod 4) × (Fin b → ZMod 2)) : AbelianStatement G := by
+  let ι : ZMod 2 →+ ZMod 4 := ZMod.lift 2 ⟨zmultiplesHom (ZMod 4) 2, by decide⟩
+  have hι : Function.Injective ι := by
+    intro x y h; revert x y h; decide
+  let g : (Fin a → ZMod 2) × (Fin b → ZMod 2) →+ (Fin a → ZMod 4) × (Fin b → ZMod 2) :=
+    AddMonoidHom.mk' (fun x => (fun i => ι (x.1 i), x.2)) (by intro x y; ext i <;> simp)
+  let f : (Fin a → ZMod 2) × (Fin b → ZMod 2) →+ G := e.symm.toAddMonoidHom.comp g
+  have hf : Function.Injective f := by
+    intro x y h
+    have h' : (fun i => ι (x.1 i), x.2) = (fun i => ι (y.1 i), y.2) := e.symm.injective h
+    rcases Prod.mk.inj h' with ⟨h1, h2⟩
+    exact Prod.ext (funext fun i => hι (congrFun h1 i)) h2
+  refine abelianStatement_of_addSubgroup_prime_nsmul Nat.prime_two f.range ?_ ?_
+  · rintro ⟨_, x, rfl⟩
+    apply Subtype.ext
+    change 2 • f x = 0
+    rw [← map_nsmul]
+    have hx : 2 • x = 0 := by
+      ext i
+      · change (2 : ℕ) • x.1 i = 0; simp [nsmul_eq_mul, (by decide : (2 : ZMod 2) = 0)]
+      · change (2 : ℕ) • x.2 i = 0; simp [nsmul_eq_mul, (by decide : (2 : ZMod 2) = 0)]
+    rw [hx, map_zero]
+  · have hcard : Nat.card f.range = 2 ^ a * 2 ^ b := by
+      rw [Nat.card_congr
+        (Equiv.ofBijective (AddMonoidHom.rangeRestrict f) ⟨fun _ _ h => hf (congrArg Subtype.val h),
+          AddMonoidHom.rangeRestrict_surjective f⟩).symm,
+        Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+        ZMod.card, Fintype.card_fin, Fintype.card_fin]
+    rw [hcard, Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+      ZMod.card, ZMod.card, Fintype.card_fin, Fintype.card_fin]
+    have h12 : 2 * 2 ^ a ≤ 10000 :=
+      calc 2 * 2 ^ a ≤ 2 * 2 ^ 12 := Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by norm_num) ha)
+        _ ≤ 10000 := by norm_num
+    have h4 : 4 ^ a = 2 ^ a * 2 ^ a := by rw [← mul_pow]; norm_num
+    calc 2 * (4 ^ a * 2 ^ b) = (2 * 2 ^ a) * (2 ^ a * 2 ^ b) := by rw [h4]; ring
+      _ ≤ 10000 * (2 ^ a * 2 ^ b) := Nat.mul_le_mul_right _ h12
+
+/-- Every group `(ℤ / 9) ^ a × (ℤ / 3) ^ b` with `a ≤ 7` (for any `b`): the `3`-torsion
+subgroup `(ℤ / 3) ^ (a + b)` has index `3 ^ a`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_nine_prod_three_of_le_seven {a b : ℕ} (ha : a ≤ 7)
+    (e : G ≃+ (Fin a → ZMod 9) × (Fin b → ZMod 3)) : AbelianStatement G := by
+  let ι : ZMod 3 →+ ZMod 9 := ZMod.lift 3 ⟨zmultiplesHom (ZMod 9) 3, by decide⟩
+  have hι : Function.Injective ι := by
+    intro x y h; revert x y h; decide
+  let g : (Fin a → ZMod 3) × (Fin b → ZMod 3) →+ (Fin a → ZMod 9) × (Fin b → ZMod 3) :=
+    AddMonoidHom.mk' (fun x => (fun i => ι (x.1 i), x.2)) (by intro x y; ext i <;> simp)
+  let f : (Fin a → ZMod 3) × (Fin b → ZMod 3) →+ G := e.symm.toAddMonoidHom.comp g
+  have hf : Function.Injective f := by
+    intro x y h
+    have h' : (fun i => ι (x.1 i), x.2) = (fun i => ι (y.1 i), y.2) := e.symm.injective h
+    rcases Prod.mk.inj h' with ⟨h1, h2⟩
+    exact Prod.ext (funext fun i => hι (congrFun h1 i)) h2
+  refine abelianStatement_of_addSubgroup_prime_nsmul Nat.prime_three f.range ?_ ?_
+  · rintro ⟨_, x, rfl⟩
+    apply Subtype.ext
+    change 3 • f x = 0
+    rw [← map_nsmul]
+    have hx : 3 • x = 0 := by
+      ext i
+      · change (3 : ℕ) • x.1 i = 0; simp [nsmul_eq_mul, (by decide : (3 : ZMod 3) = 0)]
+      · change (3 : ℕ) • x.2 i = 0; simp [nsmul_eq_mul, (by decide : (3 : ZMod 3) = 0)]
+    rw [hx, map_zero]
+  · have hcard : Nat.card f.range = 3 ^ a * 3 ^ b := by
+      rw [Nat.card_congr
+        (Equiv.ofBijective (AddMonoidHom.rangeRestrict f) ⟨fun _ _ h => hf (congrArg Subtype.val h),
+          AddMonoidHom.rangeRestrict_surjective f⟩).symm,
+        Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+        ZMod.card, Fintype.card_fin, Fintype.card_fin]
+    rw [hcard, Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+      ZMod.card, ZMod.card, Fintype.card_fin, Fintype.card_fin]
+    have h7 : 3 * 3 ^ a ≤ 10000 :=
+      calc 3 * 3 ^ a ≤ 3 * 3 ^ 7 := Nat.mul_le_mul_left 3 (Nat.pow_le_pow_right (by norm_num) ha)
+        _ ≤ 10000 := by norm_num
+    have h9 : 9 ^ a = 3 ^ a * 3 ^ a := by rw [← mul_pow]; norm_num
+    calc 3 * (9 ^ a * 3 ^ b) = (3 * 3 ^ a) * (3 ^ a * 3 ^ b) := by rw [h9]; ring
+      _ ≤ 10000 * (3 ^ a * 3 ^ b) := Nat.mul_le_mul_right _ h7
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
@@ -230,11 +366,15 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     (∃ m, Nonempty (G ≃+ (Fin m → ZMod 9))) ∨
     (∃ a, ∃ f : G →+ (Fin a → ZMod 4), Function.Surjective f ∧
       Fintype.card G ≤ 10000 * 4 ^ a) ∨
-    ∃ a, ∃ f : G →+ (Fin a → ZMod 9), Function.Surjective f ∧
-      Fintype.card G ≤ 2500 * 9 ^ a) :
+    (∃ a, ∃ f : G →+ (Fin a → ZMod 9), Function.Surjective f ∧
+      Fintype.card G ≤ 2500 * 9 ^ a) ∨
+    (∃ (F : Type) (_ : Field F) (_ : Finite F) (H : AddSubgroup G),
+      Nonempty (H ≃+ F × F) ∧ Fintype.card G ≤ 10000 * Nat.card H) ∨
+    ∃ p, p.Prime ∧ ∃ H : AddSubgroup G, (∀ x : H, p • x = 0) ∧
+      p * Fintype.card G ≤ 10000 * Nat.card H) :
     AbelianStatement G := by
   rcases h with h | h | ⟨k, hk, m, ⟨e⟩⟩ | ⟨p, hp, hp', hG⟩ | ⟨F, _, _, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩ |
-    ⟨m, ⟨e⟩⟩ | ⟨a, f, hf, hG⟩ | ⟨a, f, hf, hG⟩
+    ⟨m, ⟨e⟩⟩ | ⟨a, f, hf, hG⟩ | ⟨a, f, hf, hG⟩ | ⟨F, _, _, H, ⟨e⟩, hG⟩ | ⟨p, hp, H, hH, hG⟩
   · exact abelianStatement_of_card_le h
   · exact abelianStatement_of_card_le_exponent h
   · exact abelianStatement_of_addEquiv_pi_zmod hk m e
@@ -244,5 +384,7 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
   · exact abelianStatement_of_addEquiv_pi_zmod_nine e
   · exact abelianStatement_of_surjective_pi_zmod_four f hf hG
   · exact abelianStatement_of_surjective_pi_zmod_nine f hf hG
+  · exact abelianStatement_of_addSubgroup_prod_self F H e hG
+  · exact abelianStatement_of_addSubgroup_prime_nsmul hp H hH hG
 
 end GreenSidon

@@ -27,6 +27,11 @@ interval comes back. B. Green asks if every `G` has a Sidon set of at least `0.0
    `b ≤ 13`.
 9. `G` maps onto `(ℤ / 9) ^ a` and `n ≤ 2 500 · 9 ^ a`. So `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for
    `b ≤ 7`.
+10. `G` has a subgroup isomorphic to `F × F` for a finite field `F` of index at most `10 000`.
+11. `G` has a subgroup `H` with `p • x = 0` for all `x ∈ H` (`p` prime) and `p · n ≤ 10 000 · |H|`.
+    So `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for all `b` when `a ≤ 12` (and `a = 13` with `b` odd via
+    case 10), and `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for all `b` when `a ≤ 7` (and `a = 8` with `b` odd
+    via case 10).
 
 Case 6 uses Witt vectors of length two over a field `F` with `2 ^ m` elements. This group is
 `(ℤ / 4) ^ m`. The Teichmüller lifts `τ x = (x, 0)` add as `τ a + τ b = (a + b, a b)`. The sum and
@@ -45,9 +50,15 @@ one element over each element of the set. The lift keeps the size, and the group
 order `k` of the kernel. So the bound `0.01 √n` holds when `√k ≤ 100` for `(ℤ / 4) ^ a`, and when
 `√k ≤ 50` for `(ℤ / 9) ^ a`, whose set has about `√(9 ^ a) / 2` elements.
 
+Cases 10 and 11 are the dual subgroup form of Babai–Sós Corollary 5.7: a Sidon set in a subgroup
+`H ≤ G` is already a Sidon set in `G`, losing a factor `√[G : H]` (or `√(p · [G : H])` when
+`H` is elementary abelian of odd rank). This closes the small-`a` side of the mixed-clock
+families for arbitrarily large `b`: `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for `a ≤ 12` (and `a = 13` when
+`b` is odd) and `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for `a ≤ 7` (and `a = 8` when `b` is odd).
+
 ## The groups left
 
-A group is left when all nine conditions are false. Condition 3 is false exactly when some prime
+A group is left when all eleven conditions are false. Condition 3 is false exactly when some prime
 `p` has `p`-rank at least 12, that is, `G` holds `(ℤ / p) ^ 12`. So `p ^ 12` divides `n`.
 
 - **The smallest order left is `562 500 001 792 = 2 ^ 11 · 274 658 204`.** It is the first
@@ -57,8 +68,10 @@ A group is left when all nine conditions are false. Condition 3 is false exactly
 - **Elementary groups.** `(ℤ / p) ^ k` is left only for `p > 10 000` and `k` odd, `k ≥ 13`. An
   even `k` is condition 5, `k ≤ 11` is condition 3.
 - **Bounded exponent.** These families stay open in the literature:
-  - `(ℤ / 4) ^ a × (ℤ / 2) ^ b` with `a` large and `b ≥ 14`. For `b ≤ 13` it is case 8.
-  - `(ℤ / 9) ^ a × (ℤ / 3) ^ b` with `a` large and `b ≥ 8`. For `b ≤ 7` it is case 9.
+  - `(ℤ / 4) ^ a × (ℤ / 2) ^ b` with `a ≥ 13` (`a ≥ 14` if `b` is odd) and `b ≥ 14`. For `b ≤ 13`
+    it is case 8; for `a ≤ 12` it is case 11.
+  - `(ℤ / 9) ^ a × (ℤ / 3) ^ b` with `a ≥ 8` (`a ≥ 9` if `b` is odd) and `b ≥ 8`. For `b ≤ 7` it
+    is case 9; for `a ≤ 7` it is case 11.
   - `(ℤ / p²) ^ k` for a prime `p ≥ 5`.
   - `(ℤ / 8) ^ k`.
 
@@ -77,6 +90,12 @@ group. A proof for these groups needs a new construction, not a larger search.
   carry is `-s P`, with `s = a + b` and `P = a b`, so `s ≠ 0` and the carry fix `P`. For `p = 5`
   the carry is `-s P (s ^ 2 - P)`, a quadratic in `P`: two products can give the same carry.
 - The largest Sidon set in `(ℤ / 5) ^ 3` has 9 elements (exhaustive search).
+- For `(ℤ / 4) ^ a × (ℤ / 2) ^ (2 a) ≅ W₂(F_q) × F_q²` (`q = 2 ^ a`), testing the ansatz
+  `f(x, y) = (τ(x) + (0, g(x, y)), y, h(x, y))`:
+  - `g = y ^ 3, h = x y` has 12 collisions out of 120 distinct pairs for `q = 4` (168 / 2016 for
+    `q = 8`), all on the bad direction curve `s ^ 2 + u ^ 3 = 0` (`s = x₁ + x₂`, `u = y₁ + y₂`).
+  - `g = x y, h = y ^ 3` has 48 / 120 collisions for `q = 4` (952 / 2016 for `q = 8`).
+  - No homogeneous cubic `g(s, u)` avoids all zeros of `s ^ 2 + g(s, u)` for `q = 4` or `q = 8`.
 
 ## Where the constants come from
 
@@ -101,8 +120,9 @@ Either way the region left stays infinite: the loss of 2 for each factor stays.
    Sidon set in `ℤ / m` and the cube set of `SidonCubes.lean`?
 3. **Mixed clocks of four and two.** `(ℤ / 4) ^ a × (ℤ / 2) ^ b` is the simplest family left. Is
    there a Sidon set of `c √n` elements with `c` independent of `a` and `b`? Case 8 lifts the set
-   of the quotient `(ℤ / 4) ^ a`, and loses a factor `2 ^ (b / 2)`. That loss stops it at
-   `b = 13`.
+   of the quotient `(ℤ / 4) ^ a` (stopping at `b = 13`), and case 11 embeds the `2`-torsion
+   subgroup `(ℤ / 2) ^ (a + b)` (stopping at `a = 12`, or `a = 13` when `b` is odd). Both `a` and
+   `b` large remains open.
 4. **Clocks of nine.** Answered: the half Teichmüller set of `GR(9, m)` is a Sidon set for every
    `m` (case 7). The next family is `(ℤ / 25) ^ m`, where this set fails.
 
