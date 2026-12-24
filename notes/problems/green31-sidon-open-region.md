@@ -23,6 +23,10 @@ interval comes back. B. Green asks if every `G` has a Sidon set of at least `0.0
 5. `G` is `F × F` for a finite field `F`.
 6. `G` is `(ℤ / 4) ^ m`, a product of clocks of four notes.
 7. `G` is `(ℤ / 9) ^ m`, a product of clocks of nine notes.
+8. `G` maps onto `(ℤ / 4) ^ a` and `n ≤ 10 000 · 4 ^ a`. So `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for
+   `b ≤ 13`.
+9. `G` maps onto `(ℤ / 9) ^ a` and `n ≤ 2 500 · 9 ^ a`. So `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for
+   `b ≤ 7`.
 
 Case 6 uses Witt vectors of length two over a field `F` with `2 ^ m` elements. This group is
 `(ℤ / 4) ^ m`. The Teichmüller lifts `τ x = (x, 0)` add as `τ a + τ b = (a + b, a b)`. The sum and
@@ -36,9 +40,14 @@ and the carry give the product, so the pair. The sum `0` gives only `b = -a`. So
 of each pair `{x, -x}`, and `0`: the lifts of this half set form a Sidon set of `(3 ^ m + 1) / 2`
 elements. This construction was not found in the literature.
 
+Cases 8 and 9 lift a Sidon set along a map onto a quotient, as in Babai–Sós Corollary 5.7: pick
+one element over each element of the set. The lift keeps the size, and the group is larger by the
+order `k` of the kernel. So the bound `0.01 √n` holds when `√k ≤ 100` for `(ℤ / 4) ^ a`, and when
+`√k ≤ 50` for `(ℤ / 9) ^ a`, whose set has about `√(9 ^ a) / 2` elements.
+
 ## The groups left
 
-A group is left when all seven conditions are false. Condition 3 is false exactly when some prime
+A group is left when all nine conditions are false. Condition 3 is false exactly when some prime
 `p` has `p`-rank at least 12, that is, `G` holds `(ℤ / p) ^ 12`. So `p ^ 12` divides `n`.
 
 - **The smallest order left is `562 500 001 792 = 2 ^ 11 · 274 658 204`.** It is the first
@@ -48,9 +57,8 @@ A group is left when all seven conditions are false. Condition 3 is false exactl
 - **Elementary groups.** `(ℤ / p) ^ k` is left only for `p > 10 000` and `k` odd, `k ≥ 13`. An
   even `k` is condition 5, `k ≤ 11` is condition 3.
 - **Bounded exponent.** These families stay open in the literature:
-  - `(ℤ / 4) ^ a × (ℤ / 2) ^ b` with `a` and `b` both large. For `b ≤ 13`, the quotient
-    `(ℤ / 4) ^ a` and the transfer of Babai–Sós Corollary 5.7 give the statement on paper. The
-    bridge does not have this case.
+  - `(ℤ / 4) ^ a × (ℤ / 2) ^ b` with `a` large and `b ≥ 14`. For `b ≤ 13` it is case 8.
+  - `(ℤ / 9) ^ a × (ℤ / 3) ^ b` with `a` large and `b ≥ 8`. For `b ≤ 7` it is case 9.
   - `(ℤ / p²) ^ k` for a prime `p ≥ 5`.
   - `(ℤ / 8) ^ k`.
 
@@ -92,7 +100,9 @@ Either way the region left stays infinite: the loss of 2 for each factor stays.
 2. **Rank 12 at the prime 2.** Is there a direct construction for `(ℤ / 2) ^ 11 × ℤ / m`, from a
    Sidon set in `ℤ / m` and the cube set of `SidonCubes.lean`?
 3. **Mixed clocks of four and two.** `(ℤ / 4) ^ a × (ℤ / 2) ^ b` is the simplest family left. Is
-   there a Sidon set of `c √n` elements with `c` independent of `a` and `b`?
+   there a Sidon set of `c √n` elements with `c` independent of `a` and `b`? Case 8 lifts the set
+   of the quotient `(ℤ / 4) ^ a`, and loses a factor `2 ^ (b / 2)`. That loss stops it at
+   `b = 13`.
 4. **Clocks of nine.** Answered: the half Teichmüller set of `GR(9, m)` is a Sidon set for every
    `m` (case 7). The next family is `(ℤ / 25) ^ m`, where this set fails.
 

@@ -46,9 +46,16 @@ question is whether it holds for every `G`, and that is open (B. Green, *100 ope
   vectors of length two (`abelianStatement_of_addEquiv_pi_zmod_four`);
 * `G` is a product `(ℤ / 9) ^ m` of clocks of nine notes, through half of the Teichmüller set in
   characteristic three (`abelianStatement_of_addEquiv_pi_zmod_nine`). This construction was not
-  found in the literature.
+  found in the literature;
+* `G` maps onto `(ℤ / 4) ^ a` with `|G| ≤ 10000 · 4 ^ a`, so `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for
+  `b ≤ 13` (`abelianStatement_of_surjective_pi_zmod_four`,
+  `abelianStatement_of_addEquiv_pi_zmod_four_prod_two`);
+* `G` maps onto `(ℤ / 9) ^ a` with `|G| ≤ 2500 · 9 ^ a`, so `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for
+  `b ≤ 7` (`abelianStatement_of_surjective_pi_zmod_nine`,
+  `abelianStatement_of_addEquiv_pi_zmod_nine_prod_three`).
 
-`abelianStatement_of` gathers the seven cases.
+The last two cases lift the Sidon set of the quotient along the map (Babai–Sós, Corollary 5.7
+p. 107). `abelianStatement_of` gathers the nine cases.
 
 ## Sources
 
@@ -157,6 +164,62 @@ theorem abelianStatement_of_addEquiv_pi_zmod_nine {m : ℕ} (e : G ≃+ (Fin m �
   push_cast
   linarith
 
+/-- A group that maps onto `(ℤ / 4) ^ a`, with at most `10000` elements over each element: the
+Sidon set of `2 ^ a` elements lifts. -/
+theorem abelianStatement_of_surjective_pi_zmod_four {a : ℕ} (f : G →+ (Fin a → ZMod 4))
+    (hf : Function.Surjective f) (hG : Fintype.card G ≤ 10000 * 4 ^ a) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, h⟩ := exists_isBabaiSosSidon_pi_zmod_four a
+  obtain ⟨T, hT, hcard, -⟩ := hS.exists_lift f hf
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hcard, h, Nat.card_eq_fintype_card]
+  have h4 : ((10000 * 4 ^ a : ℕ) : ℝ) = (100 * 2 ^ a : ℝ) ^ 2 := by
+    push_cast; rw [mul_pow, ← pow_mul, mul_comm a, pow_mul]; norm_num
+  have hle : √(Fintype.card G : ℝ) ≤ 100 * 2 ^ a := by
+    rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 100 * 2 ^ a), ← h4]
+    exact Real.sqrt_le_sqrt (by exact_mod_cast hG)
+  push_cast
+  linarith
+
+/-- A group that maps onto `(ℤ / 9) ^ a`, with at most `2500` elements over each element: the
+Sidon set of `(3 ^ a + 1) / 2` elements lifts. -/
+theorem abelianStatement_of_surjective_pi_zmod_nine {a : ℕ} (f : G →+ (Fin a → ZMod 9))
+    (hf : Function.Surjective f) (hG : Fintype.card G ≤ 2500 * 9 ^ a) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, h⟩ := exists_isBabaiSosSidon_pi_zmod_nine a
+  obtain ⟨T, hT, hcard, -⟩ := hS.exists_lift f hf
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hcard, Nat.card_eq_fintype_card]
+  have h9 : ((2500 * 9 ^ a : ℕ) : ℝ) = (50 * 3 ^ a : ℝ) ^ 2 := by
+    push_cast; rw [mul_pow, ← pow_mul, mul_comm a, pow_mul]; norm_num
+  have hle : √(Fintype.card G : ℝ) ≤ 50 * 3 ^ a := by
+    rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 50 * 3 ^ a), ← h9]
+    exact Real.sqrt_le_sqrt (by exact_mod_cast hG)
+  have h' : (2 : ℝ) * #S = (3 : ℝ) ^ a + 1 := by exact_mod_cast h
+  linarith
+
+/-- Every group `(ℤ / 4) ^ a × (ℤ / 2) ^ b` with `b ≤ 13`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_four_prod_two {a b : ℕ} (hb : b ≤ 13)
+    (e : G ≃+ (Fin a → ZMod 4) × (Fin b → ZMod 2)) : AbelianStatement G := by
+  refine abelianStatement_of_surjective_pi_zmod_four ((AddMonoidHom.fst _ _).comp e.toAddMonoidHom)
+    (Prod.fst_surjective.comp e.surjective) ?_
+  rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+    ZMod.card, ZMod.card, Fintype.card_fin, Fintype.card_fin, mul_comm]
+  gcongr
+  calc 2 ^ b ≤ 2 ^ 13 := Nat.pow_le_pow_right (by norm_num) hb
+    _ ≤ 10000 := by norm_num
+
+/-- Every group `(ℤ / 9) ^ a × (ℤ / 3) ^ b` with `b ≤ 7`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_nine_prod_three {a b : ℕ} (hb : b ≤ 7)
+    (e : G ≃+ (Fin a → ZMod 9) × (Fin b → ZMod 3)) : AbelianStatement G := by
+  refine abelianStatement_of_surjective_pi_zmod_nine ((AddMonoidHom.fst _ _).comp e.toAddMonoidHom)
+    (Prod.fst_surjective.comp e.surjective) ?_
+  rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+    ZMod.card, ZMod.card, Fintype.card_fin, Fintype.card_fin, mul_comm]
+  gcongr
+  calc 3 ^ b ≤ 3 ^ 7 := Nat.pow_le_pow_right (by norm_num) hb
+    _ ≤ 2500 := by norm_num
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
@@ -164,10 +227,14 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     (∃ p, p.Prime ∧ p ≤ 10000 ∧ ∀ x : G, p • x = 0) ∨
     (∃ (F : Type) (_ : Field F) (_ : Finite F), Nonempty (G ≃+ F × F)) ∨
     (∃ m, Nonempty (G ≃+ (Fin m → ZMod 4))) ∨
-    ∃ m, Nonempty (G ≃+ (Fin m → ZMod 9))) :
+    (∃ m, Nonempty (G ≃+ (Fin m → ZMod 9))) ∨
+    (∃ a, ∃ f : G →+ (Fin a → ZMod 4), Function.Surjective f ∧
+      Fintype.card G ≤ 10000 * 4 ^ a) ∨
+    ∃ a, ∃ f : G →+ (Fin a → ZMod 9), Function.Surjective f ∧
+      Fintype.card G ≤ 2500 * 9 ^ a) :
     AbelianStatement G := by
   rcases h with h | h | ⟨k, hk, m, ⟨e⟩⟩ | ⟨p, hp, hp', hG⟩ | ⟨F, _, _, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩ |
-    ⟨m, ⟨e⟩⟩
+    ⟨m, ⟨e⟩⟩ | ⟨a, f, hf, hG⟩ | ⟨a, f, hf, hG⟩
   · exact abelianStatement_of_card_le h
   · exact abelianStatement_of_card_le_exponent h
   · exact abelianStatement_of_addEquiv_pi_zmod hk m e
@@ -175,5 +242,7 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
   · exact abelianStatement_of_addEquiv_prod_self F e
   · exact abelianStatement_of_addEquiv_pi_zmod_four e
   · exact abelianStatement_of_addEquiv_pi_zmod_nine e
+  · exact abelianStatement_of_surjective_pi_zmod_four f hf hG
+  · exact abelianStatement_of_surjective_pi_zmod_nine f hf hG
 
 end GreenSidon
