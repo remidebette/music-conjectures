@@ -5,7 +5,7 @@
 | Id on Left to Solve | `arxiv-2504.16205` (nothing taken, nothing sent) |
 | Source | S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", arXiv:2504.16205 (v3), Conjecture 1 p. 2 |
 | Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/Paths/FairClock.lean`, `triad`) |
-| State here | proved in Lean for the cyclic Haar graphs (webs of chords) of any valence, on every note clock (`web_isHamiltonian_of_connected`, after Chen et al.; the source's Proposition 5.1, for at most three distinct prime factors, is `web_isHamiltonian`), so for every connected triad graph too (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
+| State here | **the conjecture is proved in Lean** (`SimpleGraph.exists_isHamiltonianCycle_of_rotation`), stated as on the site. In parts: for the cyclic Haar graphs (webs of chords) of any valence, on every note clock (`web_isHamiltonian_of_connected`, after Chen et al.; the source's Proposition 5.1, for at most three distinct prime factors, is `web_isHamiltonian`), so for every connected triad graph too (`triad_isHamiltonian`, from Alspach–Zhang); for every connected bicirculant with two or more edges from each vertex to the other orbit (`isHamiltonian_bicirculant_of_nontrivial`); counts to 16 notes computed, not proved |
 
 Learning path: [`../learning/chord-web-tours.md`](../learning/chord-web-tours.md), with a page to play the tours, [`../learning/chord-web-tour.html`](../learning/chord-web-tour.html).
 
@@ -99,10 +99,47 @@ before.
   Lemma 3.5 and display (19), pp. 8–10, because summation by parts gives us Φ(n) = φ(1) + … + φ(n) where
   the display has φ(n). Our proof uses Φ(n) there, with a sharper bound for the remainder; and numbers of
   cosets that are coprime in pairs take the place of odd order.
+- **Two or more edges to the other orbit**: `SimpleGraph.isHamiltonian_bicirculant_of_nontrivial`
+  (`BicirculantTwoSpokes.lean`): every connected bicirculant with at least two *spokes* (edges to the other orbit)
+  at each vertex, and as many steps in both orbits, is Hamiltonian. The reduction to cyclic Haar graphs is that of
+  S. Bonvicini, T. Pisanski and A. Žitnik, preprints arXiv:2510.23420 (v1) and arXiv:2604.21607 (v1), with two
+  changes. A cycle grows over the components of the spokes by L. Pósa's rotation ("Hamiltonian circuits in random
+  graphs", Discrete Math. 14 (1976), 359–364), in place of the theorem on rose window graphs and an induction on the
+  spokes. And in arXiv:2510.23420, Theorem 1.3, Case 1, p. 17, we could not verify the Hamilton path between two
+  given vertices of a component, because in a bipartite component there is one only between opposite colours, which
+  the text does not discuss; our proof takes the step of half the circle off and closes two halves instead
+  (`BicirculantHalfStep.lean`).
+- **One spoke at each vertex**: `SimpleGraph.iGraphTheorem` (`IGraphHamiltonian.lean`): every connected I-graph is
+  Hamiltonian, except G(n, 2) with n ≡ 5 (mod 6). This is known: B. Alspach, J. Combin. Theory Ser. B 34 (1983), 293–312,
+  Theorem 3, p. 294, for the generalized Petersen graphs, and S. Bonvicini and T. Pisanski, Ars Math. Contemp. 12 (2017), 1–24, for the
+  others. Alspach's second exception, GP(n, n/2) with n divisible by 4 and at least 8, does not arise in the conjecture:
+  its outer vertices have three neighbours and its inner ones two, so it is not regular. The proof here is ours and relies on none of their
+  results; one part takes up an idea of the second paper (Theorem 2.2 and Section 6, pp. 15–20). A cycle is drawn on a small window of notes by the edges it leaves
+  out, the kernel checks the drawing, and the drawing grows by four rows or four columns at a time. More steps are then
+  added as in arXiv:2510.23420, Proposition 4.1, pp. 13–15 (`BicirculantOneSpoke.lean`).
+- **The conjecture**: `SimpleGraph.exists_isHamiltonianCycle_of_rotation` (`BicirculantConjecture.lean`): a regular
+  connected graph of degree 2 or more on `ZMod m × Fin 2`, kept by the rotation, has a Hamilton cycle unless it is
+  isomorphic to a G(m', 2) with m' ≡ 5 (mod 6).
 - Where three offsets do not suffice: on 210 notes no three notes of {0, 6, 20, 195} generate, though its
   web is connected. For even n Alspach, Chen and Dean's theorem (above) gives the tour on paper; the first
   odd number with four prime factors is 1155.
 - Axioms: `propext`, `Classical.choice`, `Quot.sound`.
+
+## Against the site's version of Lean
+
+The proof here is for this repository's Lean and Mathlib; the site is served by formal-conjectures on Lean and Mathlib
+4.33.1. The names the proof uses were compared with Mathlib at that tag; it was **not compiled** there. The proof of the
+conjecture is 55 files, about 17,400 lines. To port:
+
+- **Renamed since**: `ite_eq_left`, `ite_eq_right` (there `if_pos`, `if_neg`), in 10 files.
+- **Newer than 4.33.1 in Mathlib**, to replace or copy: `Walk.isHamiltonianCycle_iff_isCycle_and_forall_mem_support`,
+  `Walk.isHamiltonianCycle_iff_isHamiltonian_tail_and_le_card`, `Walk.IsHamiltonian.isHamiltonian_of_adj`,
+  `Equiv.Perm.supportFinset`, `Nat.totient_mul_of_dvd`, in 7 files.
+- **Tau Ceti**, which formal-conjectures does not import: arc-transitive graphs (`ArcTransitiveHaar.lean`) and one bound on
+  sums of numbers of divisors (`TauCeti.NumberTheory.ArithmeticFunction.DivisorBounds`); both would be copied with
+  their proofs.
+- Every Mathlib module imported here exists at that tag. What a tactic finds by itself (`simp`, `omega`) can only be checked
+  by compiling.
 
 ## Proved here (Lean, `MusicConjectures/Paths/TriadCycles.lean`)
 
