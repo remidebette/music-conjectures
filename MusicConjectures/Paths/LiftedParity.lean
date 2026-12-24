@@ -244,7 +244,7 @@ theorem isHamiltonDecomposableInto_of_odd_even [Finite A] (T : Tour s m d p c)
       rw [Int.mul_emod, show (d : ℤ) % 2 = 1 by omega]; simp
     have eY : (ε * (τ i - τ (i + 1))) % 2 = (τ i - τ (i + 1)) % 2 := by
       rcases hε with rfl | rfl <;> omega
-    refine isHamiltonDecomposableInto_of_block T₁ (T'.move (i + 1)) hd hd5 hm (by omega) hk
+    refine isHamiltonDecomposableInto_of_block T₁ (T'.move (i + 1)) hd5 hm (by omega) hk
       (by rw [gcd_sign hε]; exact hg) hc' (by rw [G₁, G₂]; exact D) (by rw [G₁, G₂]; exact hG)
       (Y := Y) (b := η i - η (i + 1) + n * (ε * c) + c') Y3 Yd (fun y => ?_) (fun y => ?_)
       (by omega)

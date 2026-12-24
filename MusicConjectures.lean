@@ -104,6 +104,16 @@ public import MusicConjectures.Paths.LiftedEven
 public import MusicConjectures.Paths.BlockRows
 public import MusicConjectures.Paths.LiftedBlock
 public import MusicConjectures.Paths.LiftedParity
+public import MusicConjectures.Paths.ExtraRow
+public import MusicConjectures.Paths.ExtraRowFirst
+public import MusicConjectures.Paths.LiftedLong
+public import MusicConjectures.Paths.LiftedTwoOdd
+public import MusicConjectures.Paths.ShiftParity
+public import MusicConjectures.Paths.OddSplit
+public import MusicConjectures.Paths.LiftedEvenIndex
+public import MusicConjectures.Paths.LiftedSameClass
+public import MusicConjectures.Paths.NinetyLayouts
+public import MusicConjectures.Paths.EvenNoteClock
 public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
 public import MusicConjectures.Paths.WindowFamilies1

@@ -193,10 +193,11 @@ theorem sorted {N : ℕ} [NeZero N] {L : List (ℕ × ℕ × ℕ)} (ht : table N
   · exact ((hL t htL).of_multiple hu1 (by simpa [sameSteps] using hs) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)).2.2.2.2.2.2
 
-/-- **All layouts on `N` notes**, from a table: a list of layouts that are settled, such that
-every other one has a step going all round (Dean's theorem) or is a multiple of one in the list. -/
-theorem all_layouts {N : ℕ} [NeZero N] {L : List (ℕ × ℕ × ℕ)} (ht : table N L = true)
-    (hL : ∀ t ∈ L, Settled N t)
+/-- From steps below half of `N` to six different elements that generate. -/
+theorem of_natCast {N : ℕ} [NeZero N]
+    (H : ∀ {a b c : ℕ}, 0 < a → 0 < b → 0 < c → 2 * a < N → 2 * b < N → 2 * c < N → a ≠ b → a ≠ c →
+      b ≠ c → Nat.gcd (Nat.gcd a b) (Nat.gcd c N) = 1 →
+        PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (three N a b c)) 3)
     {a b c : ZMod N} (h : SixSteps a b c) (hg : AddSubgroup.closure {a, b, c} = ⊤) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c}) 3 := by
   obtain ⟨x, x0, x2, hx⟩ := small h.a2
@@ -244,32 +245,7 @@ theorem all_layouts {N : ℕ} [NeZero N] {L : List (ℕ × ℕ × ℕ)} (ht : ta
     have h1 : f 1 = 1 := map_one (ZMod.castHom dN (ZMod d))
     have : ((1 : ℕ) : ZMod d) = 0 := by rw [Nat.cast_one, ← h1, this]
     exact Nat.dvd_one.1 ((ZMod.natCast_eq_zero_iff 1 d).1 this)
-  -- sort the steps
-  have main : PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (three N x y z))
-      3 := by
-    have perm : ∀ p q r : ℕ, three N p q r = three N x y z → 0 < p → p < q → q < r → 2 * r < N →
-        Nat.gcd (Nat.gcd p q) (Nat.gcd r N) = Nat.gcd (Nat.gcd x y) (Nat.gcd z N) →
-        PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (three N x y z)) 3 :=
-      fun p q r e h1 h2 h3 h4 h5 => e ▸ sorted ht hL h1 h2 h3 h4 (h5.trans gcd1)
-    have s1 : ∀ p q r, three N p q r = three N q p r := fun p q r => Set.insert_comm _ _ _
-    have s2 : ∀ p q r, three N p q r = three N p r q := fun p q r => by
-      rw [three, Set.pair_comm]; rfl
-    have g1 : ∀ p q r, Nat.gcd (Nat.gcd p q) (Nat.gcd r N) = Nat.gcd (Nat.gcd q p) (Nat.gcd r N) :=
-      fun p q r => by rw [Nat.gcd_comm p q]
-    have g2 : ∀ p q r, Nat.gcd (Nat.gcd p q) (Nat.gcd r N) = Nat.gcd (Nat.gcd p r) (Nat.gcd q N) :=
-      fun p q r => by
-        rw [Nat.gcd_assoc, Nat.gcd_assoc, ← Nat.gcd_assoc q, Nat.gcd_comm q r, Nat.gcd_assoc]
-    rcases lt_or_gt_of_ne xy with h1 | h1 <;> rcases lt_or_gt_of_ne xz with h2 | h2 <;>
-      rcases lt_or_gt_of_ne yz with h3 | h3
-    · exact perm x y z rfl x0 h1 h3 z2 rfl
-    · exact perm x z y (s2 _ _ _) x0 h2 h3 y2 (g2 _ _ _)
-    · omega
-    · exact perm z x y ((s1 _ _ _).trans (s2 _ _ _)) z0 h2 h1 y2 ((g1 _ _ _).trans (g2 _ _ _))
-    · exact perm y x z (s1 _ _ _) y0 h1 h2 z2 (g1 _ _ _)
-    · omega
-    · exact perm y z x ((s2 _ _ _).trans (s1 _ _ _)) y0 h3 h2 x2 ((g2 _ _ _).trans (g1 _ _ _))
-    · exact perm z y x ((s1 _ _ _).trans ((s2 _ _ _).trans (s1 _ _ _))) z0 h3 h1 x2
-        ((g1 _ _ _).trans ((g2 _ _ _).trans (g1 _ _ _)))
+  have main := H x0 y0 z0 x2 y2 z2 xy xz yz gcd1
   have nz : ∀ {w : ZMod N}, w + w ≠ 0 → (0 : ZMod N) ≠ w := by rintro w h rfl; simp at h
   refine isHamiltonDecomposableInto_of_unit 1 ?_ ?_ ?_ ?_ main
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
@@ -286,6 +262,38 @@ theorem all_layouts {N : ℕ} [NeZero N] {L : List (ℕ × ℕ × ℕ)} (ht : ta
   · simp only [three, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq,
       Units.val_one, one_mul, exists_eq_or_imp, exists_eq_left]
     exact ⟨.inl hx, .inr (.inl hy), .inr (.inr hz)⟩
+
+/-- **All layouts on `N` notes**, from a table: a list of layouts that are settled, such that
+every other one has a step going all round (Dean's theorem) or is a multiple of one in the list. -/
+theorem all_layouts {N : ℕ} [NeZero N] {L : List (ℕ × ℕ × ℕ)} (ht : table N L = true)
+    (hL : ∀ t ∈ L, Settled N t)
+    {a b c : ZMod N} (h : SixSteps a b c) (hg : AddSubgroup.closure {a, b, c} = ⊤) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c}) 3 := by
+  refine of_natCast (fun {x y z} x0 y0 z0 x2 y2 z2 xy xz yz gcd1 => ?_) h hg
+  -- sort the steps
+  have perm : ∀ p q r : ℕ, three N p q r = three N x y z → 0 < p → p < q → q < r → 2 * r < N →
+      Nat.gcd (Nat.gcd p q) (Nat.gcd r N) = Nat.gcd (Nat.gcd x y) (Nat.gcd z N) →
+      PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (three N x y z)) 3 :=
+    fun p q r e h1 h2 h3 h4 h5 => e ▸ sorted ht hL h1 h2 h3 h4 (h5.trans gcd1)
+  have s1 : ∀ p q r, three N p q r = three N q p r := fun p q r => Set.insert_comm _ _ _
+  have s2 : ∀ p q r, three N p q r = three N p r q := fun p q r => by
+    rw [three, Set.pair_comm]; rfl
+  have g1 : ∀ p q r, Nat.gcd (Nat.gcd p q) (Nat.gcd r N) = Nat.gcd (Nat.gcd q p) (Nat.gcd r N) :=
+    fun p q r => by rw [Nat.gcd_comm p q]
+  have g2 : ∀ p q r, Nat.gcd (Nat.gcd p q) (Nat.gcd r N) = Nat.gcd (Nat.gcd p r) (Nat.gcd q N) :=
+    fun p q r => by
+      rw [Nat.gcd_assoc, Nat.gcd_assoc, ← Nat.gcd_assoc q, Nat.gcd_comm q r, Nat.gcd_assoc]
+  rcases lt_or_gt_of_ne xy with h1 | h1 <;> rcases lt_or_gt_of_ne xz with h2 | h2 <;>
+    rcases lt_or_gt_of_ne yz with h3 | h3
+  · exact perm x y z rfl x0 h1 h3 z2 rfl
+  · exact perm x z y (s2 _ _ _) x0 h2 h3 y2 (g2 _ _ _)
+  · omega
+  · exact perm z x y ((s1 _ _ _).trans (s2 _ _ _)) z0 h2 h1 y2 ((g1 _ _ _).trans (g2 _ _ _))
+  · exact perm y x z (s1 _ _ _) y0 h1 h2 z2 (g1 _ _ _)
+  · omega
+  · exact perm y z x ((s2 _ _ _).trans (s1 _ _ _)) y0 h3 h2 x2 ((g2 _ _ _).trans (g1 _ _ _))
+  · exact perm z y x ((s1 _ _ _).trans ((s2 _ _ _).trans (s1 _ _ _))) z0 h3 h1 x2
+      ((g1 _ _ _).trans ((g2 _ _ _).trans (g1 _ _ _)))
 
 /-- A colouring for three steps, checked on one note clock only: the changed edges may come
 round from the end. -/

@@ -49,6 +49,8 @@ inductive Trans (m k : ℕ) (h : ℤ) (S : ℤ → Prop) : Option ℕ → Option
   | first (e : ℕ) : e < k → (∀ y, S y ↔ (m : ℤ) ∣ y - (h + 2 * e)) → Trans m k h S none (some e)
   | second (e : ℕ) : e < k → (∀ y, S y ↔ (m : ℤ) ∣ y - (h + 2 * e + 1)) →
       Trans m k h S (some e) none
+  | second' (e : ℕ) : 1 ≤ e → e < k → (∀ y, S y ↔ (m : ℤ) ∣ y - (h + 2 * e - 1)) →
+      Trans m k h S (some e) none
 
 section gap
 
@@ -113,6 +115,26 @@ theorem Phase.next (H : Phase k M R o) : Phase k M R' o' := by
         congr 1; ring
       · rw [← o1 _ (by omega) (by omega) (by omega) (by omega),
           ← o1 _ (by omega) (by omega) (by omega) (by omega), H3 i hi h1 h2]
+  | second' e e1 he hS =>
+    have o1 : ∀ ρ : ℤ, 0 ≤ ρ → ρ ≤ 2 * k → ρ ≠ 2 * e - 1 → ρ ≠ 2 * e → R ρ = R' ρ :=
+      fun ρ h1 h2 h3 h4 => hs ρ
+        (fun h' => h3 (by have := small ((hS _).1 h') (by omega) (by omega); omega))
+        (fun h' => h4 (by have := small ((hS _).1 h') (by omega) (by omega); omega))
+    obtain ⟨t1, t2⟩ := ht (2 * e - 1) ((hS _).2 (by simp [add_sub_assoc]))
+    rw [sub_add_cancel] at t1 t2
+    obtain ⟨-, H0, -, H2, H3⟩ := H
+    obtain ⟨H4, H5⟩ := H2 (by omega)
+    refine ⟨by rw [← o1 0 le_rfl (by omega) (by omega) (by omega), H4], fun i hi => ?_⟩
+    by_cases h1 : i = e
+    · rw [h1, ← o1 _ (by omega) (by omega) (by omega) (by omega),
+        ← o1 _ (by omega) (by omega) (by omega) (by omega), ← H0, ← t1, H5]
+    by_cases h2 : i + 1 = e
+    · subst h2
+      push_cast at t2
+      rw [show 2 * (i : ℤ) + 1 = 2 * (i + 1) - 1 by ring, t2,
+        show 2 * ((i : ℤ) + 1) = 2 * i + 2 by ring]
+    · rw [← o1 _ (by omega) (by omega) (by omega) (by omega),
+        ← o1 _ (by omega) (by omega) (by omega) (by omega), H3 i hi h1 h2]
 
 theorem Phase.back (H : Phase k M R o) (h' : ∀ ρ : ℤ, 0 ≤ ρ → ρ ≤ 2 * k → R' ρ = M) (ρ : ℤ)
     (h1 : 0 ≤ ρ) (h2 : ρ ≤ 2 * k) : R ρ = M := by
@@ -144,6 +166,20 @@ theorem Phase.back (H : Phase k M R o) (h' : ∀ ρ : ℤ, 0 ≤ ρ → ρ ≤ 2
     · rw [h3, e1]
     by_cases h4 : ρ = 2 * e + 2
     · rw [h4, ← t1, e1]
+    exact o1 ρ h1 h2 h3 h4
+  | second' e e1 he hS =>
+    have o1 : ∀ ρ : ℤ, 0 ≤ ρ → ρ ≤ 2 * k → ρ ≠ 2 * e - 1 → ρ ≠ 2 * e → R ρ = M :=
+      fun ρ h1 h2 h3 h4 => (hs ρ
+        (fun h' => h3 (by have := small ((hS _).1 h') (by omega) (by omega); omega))
+        (fun h' => h4 (by have := small ((hS _).1 h') (by omega) (by omega); omega))).trans
+          (h' ρ h1 h2)
+    obtain ⟨t1, -⟩ := ht (2 * e - 1) ((hS _).2 (by simp [add_sub_assoc]))
+    rw [sub_add_cancel] at t1
+    have e2 := H.2.1.trans (o1 _ (by omega) (by omega) (by omega) (by omega))
+    by_cases h3 : ρ = 2 * e - 1
+    · rw [h3, t1, e2]
+    by_cases h4 : ρ = 2 * e
+    · rw [h4, e2]
     exact o1 ρ h1 h2 h3 h4
 
 end gap
@@ -205,6 +241,10 @@ theorem rows_const (β : ℕ → ℤ → α) (S : ℕ → ℤ → Prop) {m d k :
     | second e he h3 =>
       rw [h3, h3]
       exact ⟨fun h' => (key e he).2.1 (by convert h' using 1; ring), (key e he).2.2⟩
+    | second' e e1 he h3 =>
+      rw [h3, h3]
+      exact ⟨fun h' => hy ⟨2 * e - 1, by omega, by omega, by convert h' using 1; ring⟩,
+        fun h' => hy ⟨2 * e, by omega, by omega, by convert h' using 1; ring⟩⟩
   have a0 : ∀ y, ¬ W y → β 0 y = β 1 y ∧ β 1 y = β 2 y := fun y hy => by
     obtain ⟨h1, h2, h3, h4⟩ := no0 y hy
     exact ⟨straight 0 (by omega) y h1 h2, straight 1 (by omega) y h3 h4⟩

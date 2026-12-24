@@ -6,14 +6,16 @@ public import MusicConjectures.Paths.LiftedChoice
 /-!
 # Two lifted tours and the step between them: three Hamilton cycles
 
-Two tours modulo the step `s` (`LiftedTours.lean`), with an odd number `d ≥ 7` of classes and `s` of
-odd order `m`. Each, moved by the multiples of `s`, is a bundle of closed tours, more than one.
+Two tours modulo the step `s` (`LiftedTours.lean`), `s` of order `m`. Each, moved by the multiples
+of `s`, is a bundle of an odd number of closed tours, more than one.
 
 * `squares`: a choice of heights in each gap, as squares that do not depend on how a place is
   written.
-* `Plan`: which gaps of the first bundle are used, and at which heights.
-* **`isHamiltonDecomposableInto_of_tours`**: the two bundles and the step `s` split into three
-  Hamilton cycles.
+* `Layout`: which gaps of the first bundle are used, and at which heights.
+* **`isHamiltonDecomposableInto_of_layout`**: if the exchanges of a layout join the first bundle,
+  the two bundles and the step `s` split into three Hamilton cycles.
+* `Plan`: a layout whose exchanges are a block and pairs, on an odd number of classes; they join
+  the first bundle (`Plan.connected`).
 -/
 
 @[expose] public section
@@ -221,9 +223,9 @@ def chosen (m d k lo hi u : ℕ) (r : ℕ → ℤ) (g : ℕ) (y : ℤ) : Prop :=
   g = 0 ∧ Ev m k y ∨ g = 1 ∧ Od m k y ∨ Used d lo hi u g ∧ (m : ℤ) ∣ y - r g
 
 /-- The column `Y` is in a chain from `lo` to `hi`; the columns from `u` on are in a chain that ends
-at the column 0; `x` is in no chain. -/
-structure Plan (m d k : ℕ) (c h : ℤ) (e e' x Y lo hi u : ℕ) (r : ℕ → ℤ) (st : ℕ → Option ℕ) :
-    Prop where
+at the column 0; `x` is in no chain. The gaps before and after `Y` have the heights `ρ₁` and
+`ρ₂`. -/
+structure Layout (m d k : ℕ) (c ρ₁ ρ₂ : ℤ) (x Y lo hi u : ℕ) (r : ℕ → ℤ) : Prop where
   lo3 : 3 ≤ lo
   loY : lo ≤ Y
   Yhi : Y ≤ hi
@@ -235,19 +237,22 @@ structure Plan (m d k : ℕ) (c h : ℤ) (e e' x Y lo hi u : ℕ) (r : ℕ → �
   xY : x ≠ Y
   cover : ∀ g < d, g < 3 ∨ g = x ∨ (lo ≤ g ∧ g ≤ hi) ∨ u ≤ g
   free : ¬ Used d lo hi u x ∧ ¬ Used d lo hi u (x - 1)
+  side : ∀ g, Used d lo hi u g → Used d lo hi u (g + 1) → ¬ (m : ℤ) ∣ r g - r (g + 1)
+  wrap : Used d lo hi u (d - 1) → ∀ i : ℕ, i < k → ¬ (m : ℤ) ∣ r (d - 1) + c - 2 * i
+  below : lo < Y → r (Y - 1) = ρ₁
+  above : Y < hi → r Y = ρ₂
+
+/-- A layout whose exchanges go two by two. -/
+structure Plan (m d k : ℕ) (c h : ℤ) (e e' x Y lo hi u : ℕ) (r : ℕ → ℤ) (st : ℕ → Option ℕ) :
+    Prop extends Layout m d k c (h + 2 * e + 1) (h + 2 * e') x Y lo hi u r where
   st2 : st 2 = none
   std : st d = none
   tr : ∀ g, 2 ≤ g → g < d →
     Trans m k h (fun y => Used d lo hi u g ∧ (m : ℤ) ∣ y - r g) (st g) (st (g + 1))
-  side : ∀ g, Used d lo hi u g → Used d lo hi u (g + 1) → ¬ (m : ℤ) ∣ r g - r (g + 1)
-  wrap : Used d lo hi u (d - 1) → ∀ i : ℕ, i < k → ¬ (m : ℤ) ∣ r (d - 1) + c - 2 * i
-  below : lo < Y → r (Y - 1) = h + 2 * e + 1
-  above : Y < hi → r Y = h + 2 * e'
 
-namespace Plan
+namespace Layout
 
-variable {k e e' x Y lo hi u : ℕ} {h : ℤ} {r : ℕ → ℤ} {st : ℕ → Option ℕ}
-  (P : Plan m d k c h e e' x Y lo hi u r st)
+variable {k x Y lo hi u : ℕ} {ρ₁ ρ₂ : ℤ} {r : ℕ → ℤ} (P : Layout m d k c ρ₁ ρ₂ x Y lo hi u r)
 include P
 
 theorem heights (hk : 2 * k < m) (hm : 3 ≤ m) : Heights m d c (chosen m d k lo hi u r) where
@@ -303,14 +308,14 @@ theorem not_x {y : ℤ} : ¬ chosen m d k lo hi u r x y ∧ ¬ chosen m d k lo h
   exacts [f1 h1, f2 h1]
 
 theorem at_Y {y : ℤ} (h' : chosen m d k lo hi u r Y y ∨ chosen m d k lo hi u r (Y - 1) y) :
-    (m : ℤ) ∣ y - (h + 2 * e + 1) ∨ (m : ℤ) ∣ y - (h + 2 * e') := by
+    (m : ℤ) ∣ y - ρ₁ ∨ (m : ℤ) ∣ y - ρ₂ := by
   have := P.lo3; have := P.hiu; have := P.loY; have := P.Yhi
   rcases h' with (⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, h2⟩) | (⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, h2⟩)
   any_goals omega
   · rw [P.above (by unfold Used at h1; omega)] at h2; exact Or.inr h2
   · rw [P.below (by unfold Used at h1; omega)] at h2; exact Or.inl h2
 
-end Plan
+end Layout
 
 /-! ### Joining -/
 
@@ -344,23 +349,26 @@ theorem posts_pairs (hd : 3 ≤ d) (hm : 3 ≤ m) {j : ℕ} (hj : 2 * j < m) {v 
     · exact ⟨y₀, Or.inr (Or.inl ⟨h3, Or.inl h2⟩)⟩
     · exact ⟨y₀, Or.inr (Or.inr ⟨h3, h2⟩)⟩
 
-variable {k j e e' x Y lo hi u : ℕ} {h a b w : ℤ} {r : ℕ → ℤ} {st : ℕ → Option ℕ}
+variable {k j e e' x Y lo hi u : ℕ} {h a b w ρ₁ ρ₂ : ℤ} {r : ℕ → ℤ}
+  {st : ℕ → Option ℕ}
 
 include T T' in
-/-- **Joining by a plan.** Three columns in a row of the second bundle are the columns `2, x, Y` of
-the first, or `Y, x, 2`, and the heights do not meet. -/
-theorem isHamiltonDecomposableInto_of_plan [Finite A] (hd : 3 ≤ d) (hm : 3 ≤ m) (hk : 1 ≤ k)
-    (hj : 1 ≤ j) (hkm : 2 * k < m) (hjm : 2 * j < m) (g₁ : Int.gcd c m = 2 * k + 1)
-    (g₂ : Int.gcd c' m = 2 * j + 1) (hh : ((2 * k + 1 : ℕ) : ℤ) ∣ h)
-    (P : Plan m d k c h e e' x Y lo hi u r st) (D : Disjoint (graph s p) (graph s q))
+/-- **Joining by a layout.** Three columns in a row of the second bundle are the columns `2, x, Y`
+of the first, or `Y, x, 2`, and the heights do not meet. -/
+theorem isHamiltonDecomposableInto_of_layout [Finite A] (hd : 3 ≤ d) (hm : 3 ≤ m) (hk : 1 ≤ k)
+    (hj : 1 ≤ j) (hkm : 2 * k < m) (hjm : 2 * j < m)
+    (g₂ : Int.gcd c' m = 2 * j + 1) (P : Layout m d k c ρ₁ ρ₂ x Y lo hi u r)
+    (row : (graph s p \ rungs s p (squares d c (chosen m d k lo hi u r)) ⊔
+      posts s p (squares d c (chosen m d k lo hi u r))).Connected) (D : Disjoint (graph s p) (graph
+          s q))
     {G : SimpleGraph A} (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G)
     (q1 : ∀ y, pt s q 1 y = pt s p x (y + w))
     (hq : ((∀ y, pt s q 0 y = pt s p 2 (y + a)) ∧ (∀ y, pt s q 2 y = pt s p Y (y + b)) ∧
         (∀ y, Od m k y → ¬ Ev m j (y - a)) ∧ ∀ y, Od m j (y - b) →
-          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e')) ∨
+          ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂) ∨
       ((∀ y, pt s q 2 y = pt s p 2 (y + a)) ∧ (∀ y, pt s q 0 y = pt s p Y (y + b)) ∧
         (∀ y, Od m k y → ¬ Od m j (y - a)) ∧ ∀ y, Ev m j (y - b) →
-          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e'))) :
+          ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
   have H := P.heights hkm hm
   have H' := heights_pairs (d := d) (c := c') hd hjm
@@ -380,7 +388,7 @@ theorem isHamiltonDecomposableInto_of_plan [Finite A] (hd : 3 ≤ d) (hm : 3 ≤
       (∀ g < d, ∀ y, (posts s q S').Adj (pt s p g y) (pt s p g (y + 1)) →
         g = 2 ∧ E (y - a) ∨ g = x ∧ (Ev m j (y - w) ∨ Od m j (y - w)) ∨ g = Y ∧ F (y - b)) ∧
       (∀ y, Od m k y → ¬ E (y - a)) ∧ (∀ y, F (y - b) →
-          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e')) ∧
+          ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂) ∧
       ((E = Ev m j ∧ F = Od m j ∧ (∀ y, pt s q 0 y = pt s p 2 (y + a)) ∧
         ∀ y, pt s q 2 y = pt s p Y (y + b)) ∨
       (E = Od m j ∧ F = Ev m j ∧ (∀ y, pt s q 2 y = pt s p 2 (y + a)) ∧
@@ -457,23 +465,8 @@ theorem isHamiltonDecomposableInto_of_plan [Finite A] (hd : 3 ≤ d) (hm : 3 ≤
       exacts [h1.symm, h2.symm]
   refine isHamiltonDecomposableInto_of_cuts T T' hd hm (cut_squares T H (by omega))
     (cut_squares T' H' (by omega)) D hG D'
-    (connected_row T H hd hm hk g₁ (fun y => ?_) (fun y => ?_) hh P.st2 P.std fun g h1 h2 => ?_)
+    row
     (connected_pairs T' hd hm hj g₂ hjm) ?_
-  · simp only [chosen, Used]; constructor
-    · rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩)
-      exacts [h, by omega, by omega]
-    · exact fun h => Or.inl ⟨trivial, h⟩
-  · simp only [chosen, Used]; constructor
-    · rintro (⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩)
-      exacts [by omega, h, by omega]
-    · exact fun h => Or.inr (Or.inl ⟨trivial, h⟩)
-  · convert P.tr g h1 h2 using 1
-    funext y
-    simp only [chosen, eq_iff_iff]
-    constructor
-    · rintro (⟨h, -⟩ | ⟨h, -⟩ | h)
-      exacts [by omega, by omega, h]
-    · exact fun h => Or.inr (Or.inr h)
   -- the columns
   set K := (circulantGraph {s} \ posts s p S ⊔ rungs s p S) \ posts s q S' ⊔ rungs s q S'
   let ρ : ℕ → ℤ → K.ConnectedComponent := fun g y => K.connectedComponentMk (pt s p g y)
@@ -620,6 +613,33 @@ theorem isHamiltonDecomposableInto_of_plan [Finite A] (hd : 3 ≤ d) (hm : 3 ≤
         rwa [h2, h2, q1, q1] at this
       · have := a1 y hy
         rwa [h1, h1, q1, q1] at this
+
+omit T' in
+include T in
+/-- By a plan, the first bundle becomes one tour. -/
+theorem Plan.connected (P : Plan m d k c h e e' x Y lo hi u r st) (hd : 3 ≤ d) (hm : 3 ≤ m)
+    (hk : 1 ≤ k) (hkm : 2 * k < m) (g₁ : Int.gcd c m = 2 * k + 1)
+    (hh : ((2 * k + 1 : ℕ) : ℤ) ∣ h) :
+    (graph s p \ rungs s p (squares d c (chosen m d k lo hi u r)) ⊔
+      posts s p (squares d c (chosen m d k lo hi u r))).Connected := by
+  have := P.lo3; have := P.hiu; have := P.loY; have := P.Yhi
+  refine connected_row T (P.heights hkm hm) hd hm hk g₁ (fun y => ?_) (fun y => ?_) hh P.st2 P.std
+      fun g h1 h2 => ?_
+  · simp only [chosen, Used]; constructor
+    · rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩)
+      exacts [h, by omega, by omega]
+    · exact fun h => Or.inl ⟨trivial, h⟩
+  · simp only [chosen, Used]; constructor
+    · rintro (⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩)
+      exacts [by omega, h, by omega]
+    · exact fun h => Or.inr (Or.inl ⟨trivial, h⟩)
+  · convert P.tr g h1 h2 using 1
+    funext y
+    simp only [chosen, eq_iff_iff]
+    constructor
+    · rintro (⟨h, -⟩ | ⟨h, -⟩ | h)
+      exacts [by omega, by omega, h]
+    · exact fun h => Or.inr (Or.inr h)
 
 end join
 

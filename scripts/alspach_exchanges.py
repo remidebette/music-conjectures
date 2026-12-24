@@ -11,7 +11,8 @@ divides neither 2 r nor 2 t), without those of the theorems on layers, and with 
 
     python scripts/alspach_exchanges.py 38 72 2      from 38 to 72 notes, by steps of 2
     python scripts/alspach_exchanges.py 37 117 2
-    python scripts/alspach_exchanges.py --left 37 150   what is left, by parity, without exchanges
+    python scripts/alspach_exchanges.py --left 37 150   what is left, by parity, without exchanges;
+        and, for an even number of notes, which theorem of Paths/EvenNoteClock.lean settles it
 """
 
 import random
@@ -43,6 +44,34 @@ def by_layers(n, a, b, c):
         if x >= 3 and proved(n // x, r // x, t // x, s, x):
             return True
     return False
+
+
+def lifted(n, s, r, t):
+    """For n even: the theorem on lifted tours whose hypotheses hold for the step s, or None."""
+    d = gcd(s, n)
+    if r % d == 0 or t % d == 0:
+        return None
+    if s % 2:
+        return "an odd step" if d >= 7 - 2 * (r % 2 == 0) - 2 * (t % 2 == 0) else None
+    if d < 6 or 2 * r % d == 0 or 2 * t % d == 0:
+        return None
+    if (r - t) % d == 0 or (r + t) % d == 0:
+        return "two steps in the same class"
+    if d >= 8 or n // d % 2 == 0 and (r + t) % 2:
+        return "an even step"
+    return None
+
+
+RULES = ("an odd step", "an even step", "two steps in the same class", "90 notes")
+
+
+def rule(n, a, b, c):
+    """The first of RULES that settles the steps, n even, layers apart; None if none does."""
+    ways = [(a, b, c), (b, a, c), (c, a, b)]
+    found = {lifted(n, *w) for w in ways}
+    if n == 90 and sorted(gcd(s, n) for s in (a, b, c)) == [5, 6, 10]:
+        found.add("90 notes")
+    return next((k for k in RULES if k in found), None)
 
 
 def word(r, i):
@@ -127,6 +156,8 @@ def main():
                 ways = [w for w in (c, (c[1], c[0], c[2]), (c[2], c[0], c[1])) if left_out(n, *w)]
                 kind = "in Lean" if not ways else "layers" if by_layers(n, *c) else "left"
                 count["odd" if n % 2 else "even", kind] += 1
+                if kind == "left" and n % 2 == 0:
+                    count["even", f"left, settled by: {rule(n, *c)}"] += 1
                 if kind == "left":
                     count["odd" if n % 2 else "even", "left, two steps reach every note"] += any(
                         gcd(gcd(r, t), n) == 1 for _, r, t in ways)

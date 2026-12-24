@@ -156,6 +156,34 @@ the three steps (`SixSteps`).
 **Question.** On 12 notes, which steps go round all the notes by themselves? *Answer: the semitone and
 the fifth; a fourth is a fifth the other way. So the only choice that needs tours of its own is 2, 3, 4.*
 
+## Step 8. On every note clock
+
+**Idea.** The same holds on any number of notes: three steps that lead to six different notes and together
+reach every note always share out their moves among three tours. This is proved in Lean.
+
+Think of 48 notes and steps 8, 3 and 6. Step 8 alone makes eight circles of six notes, the *classes*. Look
+only at which class you are in: the steps 3 and 6 then make a small web of eight places with four neighbours
+each, and step 3 of this path shares it out in two tours. Followed on the real notes, each small tour becomes
+one long tour or a *bundle* of several, side by side. Exchanges on squares with a move by 8 on two sides then
+join each bundle into one tour, and at the same time join the eight circles into one.
+
+What makes it hard is counting: each exchange changes the number of tours by one at most, so an
+even or an odd number of tours to join asks for different squares.
+
+**Play.** Nothing yet: the views stop at 24 notes. On paper, write the eight circles of step 8 and follow
+step 3 through them.
+
+**Read.** Lean, in `MusicConjectures/Paths/`: `EvenNoteClock.lean` (`isHamiltonDecomposableInto_of_six`) for the
+statement and the list of cases, `LiftedTours.lean` for the bundles, `ShiftParity.lean` for the counting. For
+an odd number of notes the theorem is M. Dean's (J. Combin. Des. 15 (2007) 91–97); for an even number the main
+case is E. E. Westlund's (Discrete Math. 331 (2014) 117–132, Theorem 3.4 p. 119). The proofs in Lean are our own.
+The question for every web of commuting steps is wider; a preprint claims it for six neighbours, as step 6
+says, and is unconfirmed.
+
+**Question.** A bundle has four tours. Can three exchanges, each joining two of them, leave one tour? And can
+four exchanges, each changing the number of tours by exactly one? *Answer: three can, 4, 3, 2, 1. Four cannot:
+after an even number of such changes the number of tours is still even.*
+
 ## After that
 
 The problem note has every statement with its Lean name, the table of cases not covered, and

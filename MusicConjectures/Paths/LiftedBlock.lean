@@ -6,11 +6,11 @@ public import MusicConjectures.Paths.LiftedZigzag
 /-!
 # One bundle with an even shift, the other with an odd number of tours
 
-Two tours modulo the step `s` (`LiftedTours.lean`), `s` of even order `m`, an odd number `d ≥ 5` of
+Two tours modulo the step `s` (`LiftedTours.lean`), `s` of even order `m`, a number `d ≥ 5` of
 classes. The first makes a bundle of `2 k + 1 ≥ 3` closed tours, the shift of the second is even.
 The second gives away all the edges of one gap (`LiftedZigzag.lean`). The first makes the exchanges
-of a block in two gaps, and single exchanges in all the others but two, an odd number of them
-(`BlockRows.lean`).
+of a block in two gaps, and single exchanges in all the others but two: an odd number of them when
+`d` is odd (`BlockRows.lean`), and pairs of them when `d` is even (`LiftedRows.lean`).
 
 * `isHamiltonDecomposableInto_of_even_shift`: the two bundles and the step `s` split into three
   Hamilton cycles. Counting parities round the second tour gives the edge where it is cut.
@@ -27,7 +27,7 @@ open SimpleGraph Layers
 
 universe v
 
-variable {A : Type v} [AddCommGroup A] {s : A} {m d k Y : ℕ} {c c' : ℤ} {p q : ℤ → A}
+variable {A : Type v} [AddCommGroup A] {s : A} {m d k u Y : ℕ} {c c' : ℤ} {p q : ℤ → A}
 
 /-- A bundle and its exchanges are connected if every labelling of the grid that agrees with them is
 constant. -/
@@ -67,8 +67,8 @@ theorem connected_of_labels (T : Tour s m d p c) {B : ℕ → ℤ → Prop} (H :
   rw [T.pt_mod (by omega) i, T.pt_mod (by omega) i']
   exact ConnectedComponent.exact ((key _ (low i) _).trans (key _ (low i') _).symm)
 
-/-- The height of the single exchange in the gap `g`. -/
-def rW (k Y g : ℕ) : ℤ := 2 * k + if g < Y ∧ g % 2 = 0 ∨ Y ≤ g ∧ g % 2 = 1 then 0 else 1
+/-- The height of the single exchange in the gap `g`, `u` or `u + 1`. -/
+def rW (u Y g : ℕ) : ℤ := u + if g < Y ∧ g % 2 = 0 ∨ Y ≤ g ∧ g % 2 = 1 then 0 else 1
 
 /-- The state before the gap `g`. -/
 def stW (d Y g : ℕ) : Option ℕ :=
@@ -76,15 +76,15 @@ def stW (d Y g : ℕ) : Option ℕ :=
 
 /-- The heights of the first bundle: a block in the gaps 0 and 1, and single exchanges in every
 other gap but `Y - 1` and `d - 1`. -/
-def blockB (m d k Y g : ℕ) (y : ℤ) : Prop :=
-  g = 0 ∧ Ev m k y ∨ g = 1 ∧ Od m k y ∨ (2 ≤ g ∧ g + 1 < d ∧ g + 1 ≠ Y) ∧ (m : ℤ) ∣ y - rW k Y g
+def blockB (m d k u Y g : ℕ) (y : ℤ) : Prop :=
+  g = 0 ∧ Ev m k y ∨ g = 1 ∧ Od m k y ∨ (2 ≤ g ∧ g + 1 < d ∧ g + 1 ≠ Y) ∧ (m : ℤ) ∣ y - rW u Y g
 
-theorem rW_cases (k Y g : ℕ) : rW k Y g = 2 * k ∨ rW k Y g = 2 * k + 1 := by
+theorem rW_cases (u Y g : ℕ) : rW u Y g = u ∨ rW u Y g = u + 1 := by
   unfold rW; split_ifs
   exacts [Or.inl (add_zero _), Or.inr rfl]
 
-theorem heights_blockB (hd : 5 ≤ d) (hm : 2 * (2 * k + 1) ≤ m) :
-    Heights m d c (blockB m d k Y) where
+theorem heights_blockB (hd : 5 ≤ d) (hm : 2 * (2 * k + 1) ≤ m) (hu : u = 0 ∧ 3 ≤ Y ∨ u = 2 * k) :
+    Heights m d c (blockB m d k u Y) where
   per g y y' h h' := by
     rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Or.inl ⟨h1, h2.per h⟩
@@ -102,7 +102,9 @@ theorem heights_blockB (hd : 5 ≤ d) (hm : 2 * (2 * k + 1) ≤ m) :
     · exact ev_od (by omega) h2 h4
     · obtain ⟨i, hi, h2⟩ := h2
       have h5 := Int.dvd_sub h2 h4
-      have := rW_cases k Y (g + 1)
+      have := rW_cases u Y (g + 1)
+      have h6 : u = 0 → rW u Y (g + 1) = 0 := fun h0 => by
+        rw [rW, ite_eq_left (by omega), h0]; rfl
       have := small h5 (by omega) (by omega)
       omega
     · have h5 := Int.dvd_sub h4 h2
@@ -116,12 +118,12 @@ include p in
 /-- **The first bundle is one tour.** -/
 theorem connected_blockB (T : Tour s m d p c) (hd : d % 2 = 1) (hd5 : 5 ≤ d) (hk : 1 ≤ k)
     (hg : Int.gcd c m = 2 * k + 1) (hm : 2 * (2 * k + 1) ≤ m) (Y3 : 3 ≤ Y) (Yd : Y < d) :
-    (graph s p \ rungs s p (squares d c (blockB m d k Y)) ⊔
-      posts s p (squares d c (blockB m d k Y))).Connected := by
-  refine connected_of_labels T (heights_blockB hd5 hm) (by omega) (by omega)
+    (graph s p \ rungs s p (squares d c (blockB m d k (2 * k) Y)) ⊔
+      posts s p (squares d c (blockB m d k (2 * k) Y))).Connected := by
+  refine connected_of_labels T (heights_blockB hd5 hm (Or.inr rfl)) (by omega) (by omega)
     fun β per wrap straight turn => ?_
-  have later : ∀ g, 2 ≤ g → ∀ y, blockB m d k Y g y ↔
-      (g + 1 < d ∧ g + 1 ≠ Y) ∧ (m : ℤ) ∣ y - rW k Y g := by
+  have later : ∀ g, 2 ≤ g → ∀ y, blockB m d k (2 * k) Y g y ↔
+      (g + 1 < d ∧ g + 1 ≠ Y) ∧ (m : ℤ) ∣ y - rW (2 * k) Y g := by
     intro g h1 y
     constructor
     · rintro (⟨h2, -⟩ | ⟨h2, -⟩ | ⟨h2, h3⟩)
@@ -131,7 +133,7 @@ theorem connected_blockB (T : Tour s m d p c) (hd : d % 2 = 1) (hd5 : 5 ≤ d) (
   have g2 : 2 ≤ g₀ := by rw [hg₀]; split_ifs <;> omega
   have g3 : g₀ + 1 < d ∧ g₀ + 1 ≠ Y ∧ (g₀ = 3 ∧ Y = 3 ∨ g₀ = 2 ∧ 3 < Y) := by
     split_ifs at hg₀ <;> omega
-  refine rows_odd_const β (blockB m d k Y) hk hg hm per wrap straight turn (g₀ := g₀)
+  refine rows_odd_const β (blockB m d k (2 * k) Y) hk hg hm per wrap straight turn (g₀ := g₀)
     (st := stW d Y) (fun y => ?_) (fun y => ?_) g2 (by omega) (fun g h1 h2 y h => ?_) (fun y => ?_)
     (ite_eq_left (by omega)) (ite_eq_left (by omega)) fun g h1 h2 => ?_
   · constructor
@@ -145,6 +147,7 @@ theorem connected_blockB (T : Tour s m d p c) (hd : d % 2 = 1) (hd5 : 5 ≤ d) (
   · have := ((later g h1 y).1 h).1
     omega
   · rw [later _ g2, rW, ite_eq_left (by omega), add_zero]
+    push_cast
     exact ⟨And.right, fun h => ⟨⟨g3.1, g3.2.1⟩, h⟩⟩
   · by_cases hU : g + 1 < d ∧ g + 1 ≠ Y
     · by_cases h3 : g < Y ∧ g % 2 = 0 ∨ Y ≤ g ∧ g % 2 = 1
@@ -165,10 +168,51 @@ theorem connected_blockB (T : Tour s m d p c) (hd : d % 2 = 1) (hd5 : 5 ≤ d) (
       rw [h3]
       exact Trans.idle _ fun y h => hU ((later g (by omega) y).1 h).1
 
+include p in
+/-- **The first bundle is one tour**, on an even number of classes. -/
+theorem connected_blockB_even (T : Tour s m d p c) (hd : d % 2 = 0) (hd5 : 5 ≤ d) (hk : 1 ≤ k)
+    (hg : Int.gcd c m = 2 * k + 1) (hm : 2 * (2 * k + 1) ≤ m) (Y3 : 3 ≤ Y) (Yd : Y < d) :
+    (graph s p \ rungs s p (squares d c (blockB m d k 0 Y)) ⊔
+      posts s p (squares d c (blockB m d k 0 Y))).Connected := by
+  have later : ∀ g, 2 ≤ g → ∀ y, blockB m d k 0 Y g y ↔
+      (g + 1 < d ∧ g + 1 ≠ Y) ∧ (m : ℤ) ∣ y - rW 0 Y g := by
+    intro g h1 y
+    constructor
+    · rintro (⟨h2, -⟩ | ⟨h2, -⟩ | ⟨h2, h3⟩)
+      exacts [by omega, by omega, ⟨h2.2, h3⟩]
+    · exact fun h => Or.inr (Or.inr ⟨⟨h1, h.1⟩, h.2⟩)
+  refine connected_row T (heights_blockB hd5 hm (Or.inl ⟨rfl, Y3⟩)) (by omega) (by omega) hk hg
+    (h := 0) (fun y => ?_) (fun y => ?_) (by simp)
+    (st := fun g => if g < Y ∧ g % 2 = 1 ∨ Y ≤ g ∧ g % 2 = 0 ∧ g ≠ d then some 0
+      else none) (ite_eq_right (by omega)) (ite_eq_right (by omega)) fun g h1 h2 => ?_
+  · constructor
+    · rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩)
+      exacts [h, by omega, by omega]
+    · exact fun h => Or.inl ⟨rfl, h⟩
+  · constructor
+    · rintro (⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩)
+      exacts [by omega, h, by omega]
+    · exact fun h => Or.inr (Or.inl ⟨rfl, h⟩)
+  · by_cases hU : g + 1 < d ∧ g + 1 ≠ Y
+    · by_cases h3 : g < Y ∧ g % 2 = 0 ∨ Y ≤ g ∧ g % 2 = 1
+      · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+        refine Trans.first 0 (by omega) fun y => ?_
+        rw [later g h1, rW, ite_eq_left h3]
+        simp [hU]
+      · rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+        refine Trans.second 0 (by omega) fun y => ?_
+        rw [later g h1, rW, ite_eq_right h3]
+        simp [hU]
+    · by_cases h3 : g < Y ∧ g % 2 = 1 ∨ Y ≤ g ∧ g % 2 = 0 ∧ g ≠ d
+      · rw [ite_eq_left h3, ite_eq_left (by omega)]
+        exact Trans.idle _ fun y h => hU ((later g h1 y).1 h).1
+      · rw [ite_eq_right h3, ite_eq_right (by omega)]
+        exact Trans.idle _ fun y h => hU ((later g h1 y).1 h).1
+
 /-- **Joining, the first tour well read.** The second tour gives away its last gap, from the column
 `Y` of the first to its column 0. -/
 theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')
-    (hd : d % 2 = 1) (hd5 : 5 ≤ d) (hm : m % 2 = 0) (m0 : 0 < m) (hk : 1 ≤ k)
+    (hd5 : 5 ≤ d) (hm : m % 2 = 0) (m0 : 0 < m) (hk : 1 ≤ k)
     (hg : Int.gcd c m = 2 * k + 1) (hc' : c' % 2 = 0) (D : Disjoint (graph s p) (graph s q)) {G :
         SimpleGraph A}
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {b : ℤ} (Y3 : 3 ≤ Y) (Yd : Y < d)
@@ -183,9 +227,15 @@ theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' 
     exact Nat.mul_le_mul_left _ (by omega)
   have hm3 : 3 ≤ m := by omega
   have h2m : (2 : ℤ) ∣ m := by exact_mod_cast Nat.dvd_of_mod_eq_zero hm
-  have H : Heights m d c (blockB m d k Y) := heights_blockB hd5 hm2
+  obtain ⟨u, hu, u2, con⟩ : ∃ u, (u = 0 ∧ 3 ≤ Y ∨ u = 2 * k) ∧ u % 2 = 0 ∧
+      (graph s p \ rungs s p (squares d c (blockB m d k u Y)) ⊔
+        posts s p (squares d c (blockB m d k u Y))).Connected := by
+    rcases Nat.mod_two_eq_zero_or_one d with h | h
+    · exact ⟨0, Or.inl ⟨rfl, Y3⟩, rfl, connected_blockB_even T h hd5 hk hg hm2 Y3 Yd⟩
+    · exact ⟨2 * k, Or.inr rfl, by omega, connected_blockB T h hd5 hk hg hm2 Y3 Yd⟩
+  have H : Heights m d c (blockB m d k u Y) := heights_blockB hd5 hm2 hu
   have S' : Singles m d (fun _ _ => False) fun _ => none := singles_none
-  set S := squares d c (blockB m d k Y)
+  set S := squares d c (blockB m d k u Y)
   set R' := across s q (squares d c' (gives d fun _ _ => False))
   set P' := along s q (squares d c' (takes d fun _ _ => False))
   have col : ∀ {g g' : ℕ} {y y' : ℤ}, g < d → g' < d → pt s p g y = pt s p g' y' →
@@ -195,7 +245,7 @@ theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' 
     exact ⟨rfl, T.pt_eq.1 h3⟩
   -- the edges of `s` that each tour takes, seen in the first
   have own : ∀ g < d, ∀ y, (posts s p S).Adj (pt s p g y) (pt s p g (y + 1)) →
-      blockB m d k Y g y ∨ 1 ≤ g ∧ blockB m d k Y (g - 1) y := by
+      blockB m d k u Y g y ∨ 1 ≤ g ∧ blockB m d k u Y (g - 1) y := by
     intro g hg y h
     rw [post_iff T H (by omega) hm3] at h
     rcases h with h | h
@@ -256,13 +306,13 @@ theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' 
     (P := posts s p S) (R' := R') (P' := P') rungs_le lP across_le lP'
     ((cut_squares T H (by omega)).encard_eq T (by omega) hm3)
     (encard_across T' S'.gives_per (S'.takes_per hm) (by omega) hm3 (S'.deg (by omega))) D hG D'
-    (connected_blockB T hd hd5 hk hg hm2 Y3 Yd) (S'.connected T' (by omega) hm (by omega)) ?_
+    con (S'.connected T' (by omega) hm (by omega)) ?_
   -- the columns
   set K := (circulantGraph {s} \ posts s p S ⊔ rungs s p S) \ P' ⊔ R'
   let ρ : ℕ → ℤ → K.ConnectedComponent := fun g y => K.connectedComponentMk (pt s p g y)
   have per : ∀ g y y', (m : ℤ) ∣ y - y' → ρ g y = ρ g y' := fun g y y' h' => by
     simp only [ρ]; rw [T.pt_eq.2 h']
-  have link : ∀ g < d, ∀ y, blockB m d k Y g y →
+  have link : ∀ g < d, ∀ y, blockB m d k u Y g y →
       ρ g y = ρ (g + 1) y ∧ ρ g (y + 1) = ρ (g + 1) (y + 1) := by
     intro g hg y hy
     have hy := (squares_nat (c := c) hg y).2 hy
@@ -275,18 +325,18 @@ theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' 
         push_cast at this; exact this
     exact ⟨go y ((rung_iff T H (by omega)).2 (Or.inl hy)),
       go (y + 1) ((rung_iff T H (by omega)).2 (Or.inr (by rwa [add_sub_cancel_right])))⟩
-  have vert : ∀ g < d, ∀ y, ¬ (blockB m d k Y g y ∨ 1 ≤ g ∧ blockB m d k Y (g - 1) y) →
+  have vert : ∀ g < d, ∀ y, ¬ (blockB m d k u Y g y ∨ 1 ≤ g ∧ blockB m d k u Y (g - 1) y) →
       ¬ (g = 0 ∧ y % 2 = 1 ∨ g = Y ∧ (y - b) % 2 = 0) → ρ g y = ρ g (y + 1) := by
     intro g hg y h1 h2
     refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨Or.inl ⟨?_, fun h' =>
       h1 (own g hg y h')⟩, fun h' => h2 (other g hg y h')⟩))
     rw [step_adj (T.step_ne hm3), pt_add]
     exact Or.inl rfl
-  have single : ∀ g, 2 ≤ g → g + 1 < d → g + 1 ≠ Y → blockB m d k Y g (rW k Y g) :=
+  have single : ∀ g, 2 ≤ g → g + 1 < d → g + 1 ≠ Y → blockB m d k u Y g (rW u Y g) :=
     fun g h1 h2 h3 => Or.inr (Or.inr ⟨⟨h1, h2, h3⟩, by simp⟩)
-  have free : ∀ g, 2 ≤ g → g < d → ∀ y, (g + 1 < d → g + 1 ≠ Y → ¬ (m : ℤ) ∣ y - rW k Y g) →
-      (3 ≤ g → g ≠ Y → ¬ (m : ℤ) ∣ y - rW k Y (g - 1)) → (g = 2 → ¬ Od m k y) →
-      ¬ (blockB m d k Y g y ∨ 1 ≤ g ∧ blockB m d k Y (g - 1) y) := by
+  have free : ∀ g, 2 ≤ g → g < d → ∀ y, (g + 1 < d → g + 1 ≠ Y → ¬ (m : ℤ) ∣ y - rW u Y g) →
+      (3 ≤ g → g ≠ Y → ¬ (m : ℤ) ∣ y - rW u Y (g - 1)) → (g = 2 → ¬ Od m k y) →
+      ¬ (blockB m d k u Y g y ∨ 1 ≤ g ∧ blockB m d k u Y (g - 1) y) := by
     intro g h1 h2 y h3 h4 h5
     rintro ((⟨h6, -⟩ | ⟨h6, -⟩ | ⟨h6, h7⟩) | ⟨-, ⟨h6, -⟩ | ⟨h6, h7⟩ | ⟨h6, h7⟩⟩)
     · omega
@@ -295,11 +345,11 @@ theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' 
     · omega
     · exact h5 (by omega) h7
     · exact h4 (by omega) (by omega) h7
-  obtain ⟨a1, a2⟩ := chain_down (by omega) per (r := rW k Y) (lo := 2) (hi := Y - 1)
+  obtain ⟨a1, a2⟩ := chain_down (by omega) per (r := rW u Y) (lo := 2) (hi := Y - 1)
     (fun g h1 h2 => link g (by omega) _ (single g h1 (by omega) (by omega)))
     (fun g h1 h2 y h3 h4 => vert g (by omega) y (free g (by omega) (by omega) y
       (fun _ h5 => h4 (by omega)) (fun _ _ => h3) (by omega)) (by omega))
-  obtain ⟨b1, b2⟩ := chain_down (by omega) per (r := rW k Y) (lo := Y) (hi := d - 1)
+  obtain ⟨b1, b2⟩ := chain_down (by omega) per (r := rW u Y) (lo := Y) (hi := d - 1)
     (fun g h1 h2 => link g (by omega) _ (single g (by omega) (by omega) (by omega)))
     (fun g h1 h2 y h3 h4 => vert g (by omega) y (free g (by omega) (by omega) y
       (fun h5 _ => h4 (by omega)) (fun _ _ => h3) (by omega)) (by omega))
@@ -329,7 +379,7 @@ theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' 
       rw [sub_add_cancel] at e1
       rw [show y - c' + 1 + c' = y + 1 by ring] at e2
       rw [← e1, ← e2, add_right_comm]
-      by_cases h1 : Y < d - 1 ∧ (m : ℤ) ∣ y - c' + b - rW k Y Y
+      by_cases h1 : Y < d - 1 ∧ (m : ℤ) ∣ y - c' + b - rW u Y Y
       · exact b1 h1.1 _ h1.2
       · exact vert Y Yd _ (free Y (by omega) Yd _ (fun h2 _ h3 => h1 ⟨by omega, h3⟩)
           (fun _ h2 => absurd rfl h2) (by omega)) (by omega)
@@ -348,7 +398,7 @@ theorem isHamiltonDecomposableInto_of_block [Finite A] (T : Tour s m d p c) (T' 
     intro y
     by_cases h1 : Od m k y
     · exact B.fwd left y h1
-    by_cases h2 : 2 < Y - 1 ∧ (m : ℤ) ∣ y - rW k Y 2
+    by_cases h2 : 2 < Y - 1 ∧ (m : ℤ) ∣ y - rW u Y 2
     · exact a1 h2.1 _ h2.2
     · exact vert 2 (by omega) y (free 2 le_rfl (by omega) y (fun _ h3 h4 => h2 ⟨by omega, h4⟩)
         (by omega) fun _ => h1) (by omega)

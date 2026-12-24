@@ -11,7 +11,9 @@ step `s` split into three Hamilton cycles.
 
 `LiftedChoice.lean` chooses three places in a row of one tour and the heights; here the gaps of the
 other tour are listed: `planA` when the three places are at the columns 2, `x` and `Y`, with `Y` odd
-and `Y < x`, and `planB` when they are at the columns 2, 3 and 4.
+and `Y < x`, and `planB` when they are at the columns 2, 3 and 4. `Fits` says what a plan must give;
+`of_places` and `of_path` join the bundles from it, and serve an even number of classes too
+(`LiftedTwoOdd.lean`, `LiftedSameClass.lean`).
 -/
 
 @[expose] public section
@@ -164,24 +166,31 @@ theorem Tour.read (T : Tour s m d p c) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (u 
 theorem gcd_sign {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : Int.gcd (ε * c) m = Int.gcd c m := by
   rcases hε with rfl | rfl <;> simp
 
-/-- Two bundles, three places in a row of the second well placed for the first. -/
-theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d % 2 = 1) (h7 : 7 ≤ d)
-    (m0 : 0 < m) (o₁ : Int.gcd c m % 2 = 1) (o₂ : Int.gcd c' m % 2 = 1) (g₁ : Int.gcd c m ≠ 1)
-    (g₂ : Int.gcd c' m ≠ 1) (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+/-- The rows and the heights of a first bundle that is one tour after its exchanges, and lets the
+columns `2, x, Y` meet the second bundle, whose heights are moved by `a` and `b`. -/
+def Fits (s : A) (m d k j : ℕ) (c : ℤ) (x Y : ℕ) (a b : ℤ) : Prop :=
+  ∃ (z ρ₁ ρ₂ : ℤ) (lo hi u : ℕ) (r : ℕ → ℤ), Layout m d k c ρ₁ ρ₂ x Y lo hi u r ∧
+    (∀ p : ℤ → A, Tour s m d p c →
+      (graph s p \ rungs s p (squares d c (chosen m d k lo hi u r)) ⊔
+        posts s p (squares d c (chosen m d k lo hi u r))).Connected) ∧
+    (((∀ y, Od m k y → ¬ Ev m j (y - (a + z))) ∧ ∀ y, Od m j (y - (b + z)) →
+        ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂) ∨
+      ((∀ y, Od m k y → ¬ Od m j (y - (a + z))) ∧ ∀ y, Ev m j (y - (b + z)) →
+        ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂))
+
+/-- Two bundles, three places in a row of the second in the columns `2, x + 2, y₀ + 2` of the
+first. -/
+theorem of_places [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3 ≤ d) (hm : 3 ≤ m)
+    {j : ℕ} (k1 : 1 ≤ k) (j1 : 1 ≤ j) (k2 : 2 * k < m) (j2 : 2 * j < m)
+    (j3 : Int.gcd c' m = 2 * j + 1) (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {τ η : ℤ → ℤ}
-    (hτ : ∀ i, q i = pt s p (τ i) (η i)) (P : Path d τ) :
+    (hτ : ∀ i, q i = pt s p (τ i) (η i)) {i ε ε' : ℤ} {x y₀ : ℕ} (hε : ε = 1 ∨ ε = -1)
+    (hε' : ε' = 1 ∨ ε' = -1) (hX : (d : ℤ) ∣ ε * (τ (i + ε') - τ i) - x)
+    (hY : (d : ℤ) ∣ ε * (τ (i + 2 * ε') - τ i) - y₀)
+    (fit : ∀ a b, Fits s m d k j (ε * c) (x + 2) (y₀ + 2) a b) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
-  obtain ⟨i, ε, ε', X, Y, hε, hε', ⟨n, hn⟩, ⟨n', hn'⟩, hXY⟩ := P
-  have odd : ∀ {c : ℤ}, Int.gcd c m % 2 = 1 → Int.gcd c m ≠ 1 → ∃ k, 1 ≤ k ∧ 2 * k < m ∧ Int.gcd c m
-      = 2 * k + 1 ∧
-      (2 * k + 1) ∣ m := by
-    intro c h4 h1
-    have h2 : Int.gcd c m ∣ m := by exact_mod_cast Int.gcd_dvd_right c (m : ℤ)
-    have h3 := Nat.le_of_dvd m0 h2
-    have h5 : 2 * (Int.gcd c m / 2) + 1 = Int.gcd c m := by omega
-    exact ⟨Int.gcd c m / 2, by omega, by omega, by omega, by rwa [h5]⟩
-  obtain ⟨k, k1, k2, k3, k4⟩ := odd o₁ g₁
-  obtain ⟨j, j1, j2, j3, j4⟩ := odd o₂ g₂
+  obtain ⟨n, hn⟩ := hX
+  obtain ⟨n', hn'⟩ := hY
   -- the first tour, read so that the place `i` of the second is in the column 2
   obtain ⟨T₁, G₁⟩ := T.read hε (τ i - 2 * ε) 0
   set p' := fun n => p (ε * n + (τ i - 2 * ε)) + (0 : ℤ) • s with hp'
@@ -197,38 +206,24 @@ theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d %
     simp only [pt, hp'] at h3 ⊢
     rw [h3]; module
   obtain ⟨a, ha⟩ := at' i 2 0 (by simp)
-  have X0 : 1 ≤ X := by omega
-  have Y0 : 1 ≤ Y := by omega
-  obtain ⟨x, rfl⟩ : ∃ x : ℕ, X = x := ⟨X.toNat, by omega⟩
-  obtain ⟨y₀, rfl⟩ : ∃ x : ℕ, Y = x := ⟨Y.toNat, by omega⟩
   obtain ⟨w, hw⟩ := at' (i + ε') (x + 2) n (by push_cast; linarith)
   obtain ⟨b, hb⟩ := at' (i + 2 * ε') (y₀ + 2) n' (by push_cast; linarith)
-  obtain ⟨z, h, e, e', hh, he, he', H⟩ := (Nat.mod_two_eq_zero_or_one m).elim
-    (fun hm => exists_heights_even hm m0 k1 k4 j4 a b)
-    fun hm => exists_heights hm k1 k4 j1 j2 a b
-  have g₁' : Int.gcd (ε * c) m = 2 * k + 1 := by rw [gcd_sign hε, k3]
-  have hc : ((2 * k + 1 : ℕ) : ℤ) ∣ ε * c := by rw [← g₁']; exact Int.gcd_dvd_left _ _
+  obtain ⟨z, ρ₁, ρ₂, lo, hi, u, r, P, row, H⟩ := fit a b
   have go : ∀ {q' : ℤ → A} {c'' : ℤ}, Tour s m d q' c'' → graph s q' = graph s q →
       Int.gcd c'' m = 2 * j + 1 → (∀ y, pt s q' 1 y = pt s p' (x + 2 : ℕ) (y + (w + z))) →
       ((∀ y, pt s q' 0 y = pt s p' 2 (y + (a + z))) ∧
         (∀ y, pt s q' 2 y = pt s p' (y₀ + 2 : ℕ) (y + (b + z))) ∧
         (∀ y, Od m k y → ¬ Ev m j (y - (a + z))) ∧ ∀ y, Od m j (y - (b + z)) →
-          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e')) ∨
+          ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂) ∨
       ((∀ y, pt s q' 2 y = pt s p' 2 (y + (a + z))) ∧
         (∀ y, pt s q' 0 y = pt s p' (y₀ + 2 : ℕ) (y + (b + z))) ∧
         (∀ y, Od m k y → ¬ Od m j (y - (a + z))) ∧ ∀ y, Ev m j (y - (b + z)) →
-          ¬ (m : ℤ) ∣ y - (h + 2 * e + 1) ∧ ¬ (m : ℤ) ∣ y - (h + 2 * e')) →
+          ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂) →
       PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
     intro q' c'' T₂ G₂ g₂' q1 hq
     have D' : Disjoint (graph s p') (graph s q') := by rw [G₁, G₂]; exact D
     have hG' : graph s p' ⊔ graph s q' ⊔ circulantGraph {s} = G := by rw [G₁, G₂]; exact hG
-    rcases hXY with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2⟩
-    · exact isHamiltonDecomposableInto_of_plan T₁ T₂ (by omega) (by omega) k1 j1 k2 j2 g₁' g₂' hh
-        (planA hd (by omega) (by omega) (by omega) (by omega) k4 k2 he he' hh hc) D' hG' q1 hq
-    · obtain rfl : x = 1 := by omega
-      obtain rfl : y₀ = 2 := by omega
-      exact isHamiltonDecomposableInto_of_plan T₁ T₂ (by omega) (by omega) k1 j1 k2 j2 g₁' g₂' hh
-        (planB (e := e) hd (by omega) k2 he') D' hG' q1 hq
+    exact isHamiltonDecomposableInto_of_layout T₁ T₂ hd hm k1 j1 k2 j2 g₂' P (row _ T₁) D' hG' q1 hq
   have lifted : ∀ (l : ℤ) (g : ℕ) (a : ℤ), (∀ y, pt s q l y = pt s p' g (y + a)) →
       ∀ y, q l + z • s + y • s = pt s p' g (y + (a + z)) := by
     intro l g a h1 y
@@ -249,6 +244,46 @@ theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d %
     · intro y; have := lifted _ _ _ ha y; push_cast at this; rw [← this]; simp only [pt]
       congr 3; ring
     · intro y; rw [← lifted _ _ _ hb]; simp only [pt]; congr 3; ring
+
+/-- Two bundles, three places in a row of the second well placed for the first. -/
+theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d % 2 = 1) (h7 : 7 ≤ d)
+    (m0 : 0 < m) (o₁ : Int.gcd c m % 2 = 1) (o₂ : Int.gcd c' m % 2 = 1) (g₁ : Int.gcd c m ≠ 1)
+    (g₂ : Int.gcd c' m ≠ 1) (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {τ η : ℤ → ℤ}
+    (hτ : ∀ i, q i = pt s p (τ i) (η i)) (P : Path d τ) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  obtain ⟨i, ε, ε', X, Y, hε, hε', ⟨n, hn⟩, ⟨n', hn'⟩, hXY⟩ := P
+  have odd : ∀ {c : ℤ}, Int.gcd c m % 2 = 1 → Int.gcd c m ≠ 1 → ∃ k, 1 ≤ k ∧ 2 * k < m ∧ Int.gcd c m
+      = 2 * k + 1 ∧
+      (2 * k + 1) ∣ m := by
+    intro c h4 h1
+    have h2 : Int.gcd c m ∣ m := by exact_mod_cast Int.gcd_dvd_right c (m : ℤ)
+    have h3 := Nat.le_of_dvd m0 h2
+    have h5 : 2 * (Int.gcd c m / 2) + 1 = Int.gcd c m := by omega
+    exact ⟨Int.gcd c m / 2, by omega, by omega, by omega, by rwa [h5]⟩
+  obtain ⟨k, k1, k2, k3, k4⟩ := odd o₁ g₁
+  obtain ⟨j, j1, j2, j3, j4⟩ := odd o₂ g₂
+  have X0 : 1 ≤ X := by omega
+  have Y0 : 1 ≤ Y := by omega
+  obtain ⟨x, rfl⟩ : ∃ x : ℕ, X = x := ⟨X.toNat, by omega⟩
+  obtain ⟨y₀, rfl⟩ : ∃ x : ℕ, Y = x := ⟨Y.toNat, by omega⟩
+  refine of_places T T' (by omega) (by omega) k1 j1 k2 j2 j3 D hG hτ hε hε' ⟨n, hn⟩ ⟨n', hn'⟩
+    fun a b => ?_
+  obtain ⟨z, h, e, e', hh, he, he', H⟩ := (Nat.mod_two_eq_zero_or_one m).elim
+    (fun hm => exists_heights_even hm m0 k1 k4 j4 a b)
+    fun hm => exists_heights hm k1 k4 j1 j2 a b
+  have g₁' : Int.gcd (ε * c) m = 2 * k + 1 := by rw [gcd_sign hε, k3]
+  have hc : ((2 * k + 1 : ℕ) : ℤ) ∣ ε * c := by rw [← g₁']; exact Int.gcd_dvd_left _ _
+  rcases hXY with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2⟩
+  · have P := planA (d := d) (x := x + 2) (Y := y₀ + 2) hd (by omega) (by omega) (by omega)
+      (by omega) k4 k2 he he' hh hc
+    exact ⟨z, _, _, _, _, _, _, P.toLayout,
+      fun _ T₁ => P.connected T₁ (by omega) (by omega) k1 k2 g₁' hh, H⟩
+  · obtain rfl : x = 1 := by omega
+    obtain rfl : y₀ = 2 := by omega
+    have P := planB (c := ε * c) (h := h) (e := e) hd (by omega) k2 he'
+    exact ⟨z, _, _, _, _, _, _, P.toLayout,
+      fun _ T₁ => P.connected T₁ (by omega) (by omega) k1 k2 g₁' hh, H⟩
 
 /-- **Two bundles joined.** -/
 theorem isHamiltonDecomposableInto_of_bundles [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')

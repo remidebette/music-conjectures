@@ -66,6 +66,7 @@ theorem rows_odd_const (β : ℕ → ℤ → α) (S : ℕ → ℤ → Prop) {m d
       | second e he h3 =>
         rw [h3, h3]
         constructor <;> intro h' <;> have := small h' (by omega) (by omega) <;> omega
+      | second' e e1 he h3 => omega
   have a0 : ∀ y : ℤ, 2 * k + 1 ≤ y → y < m → β 0 y = β 1 y ∧ β 1 y = β 2 y := fun y h1 h2 =>
     ⟨straight 0 (by omega) y (n0 y (by omega) h2).1 (n0 y (by omega) h2).2,
       straight 1 (by omega) y (n1 y (Or.inr h1) h2).1 (n1 y (Or.inr h1) h2).2⟩

@@ -19,8 +19,7 @@ order*, J. Combin. Des. 15 (2007) 91–97, p. 92; for every commutative group of
 Westlund, J. Liu and D. L. Kreher, Discrete Math. 309 (2009) 5106–5110. The proof here is ours, for
 note clocks only: the step with the most tours, when it has 7 or more and neither of the two others
 stays in one of them, is `LiftedOdd.lean`; the rest are the layers of `NoteClockSix.lean`. The case
-that the second leaves out is E. E. Westlund, Discrete Math. 331 (2014) 117–132, Theorem 3.4 (1)
-p. 119, cited and not proved here.
+that the second leaves out is `EvenNoteClock.lean`.
 -/
 
 @[expose] public section

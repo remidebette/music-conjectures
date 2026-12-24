@@ -49,6 +49,7 @@ theorem zigzag_rows {β : ℕ → ℤ → α} {m N : ℕ} (hm : m % 2 = 0) (h4 :
       | second e he h3 =>
         rw [h3, h3]
         constructor <;> intro h' <;> have := small h' (by omega) (by omega) <;> omega
+      | second' e e1 he h3 => omega
     exact straight g hg y key.1 key.2
   have across : ∀ y : ℤ, 3 ≤ y → y < m → ∀ g ≤ N, β g y = β 0 y := by
     intro y h1 h2 g

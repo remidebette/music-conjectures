@@ -455,6 +455,42 @@ theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd :
     · exact bwd hj h1 h4 h5
     · exact (bwd hj h1.symm h5 h4).symm
 
+/-- **Two Hamilton cycles modulo `s` lift to two tours.** -/
+theorem exists_tours_of_cycles (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d)
+    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (st : Steps (cls s r) (cls s t))
+    {C C' : SimpleGraph (A ⧸ AddSubgroup.zmultiples s)}
+    (hC : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {cls s r, cls s t}) C)
+    (hC' : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {cls s r, cls s t}) C')
+    (hD : Disjoint C C') (hS : C ⊔ C' = circulantGraph {cls s r, cls s t}) :
+    ∃ p c q c', Tour s m d p c ∧ Tour s m d q c' ∧
+      (∀ x x', (graph s p).Adj x x' ↔
+        (circulantGraph {r, t}).Adj x x' ∧ C.Adj (cls s x) (cls s x')) ∧
+      (∀ x x', (graph s q).Adj x x' ↔
+        (circulantGraph {r, t}).Adj x x' ∧ C'.Adj (cls s x) (cls s x')) ∧
+      Disjoint (graph s p) (graph s q) ∧ graph s p ⊔ graph s q = circulantGraph {r, t} := by
+  obtain ⟨p, c, T, G₁⟩ := exists_tour order hd hN st hC
+  obtain ⟨q, c', T', G₂⟩ := exists_tour order hd hN st hC'
+  refine ⟨p, c, q, c', T, T', G₁, G₂, ?_, ?_⟩
+  · rw [disjoint_left] at hD ⊢
+    intro x x' h h'
+    exact hD _ _ ((G₁ x x').1 h).2 ((G₂ x x').1 h').2
+  · ext x x'
+    rw [sup_adj, G₁, G₂, ← and_or_left, ← sup_adj, hS]
+    refine ⟨fun h => h.1, fun h => ⟨h, ?_⟩⟩
+    rw [circulantGraph_adj] at h ⊢
+    have h3 : ∀ {x x' : A}, x - x' ∈ ({r, t} : Set A) →
+        cls s x - cls s x' ∈ ({cls s r, cls s t} : Set _) := by
+      rintro x x' (h | h)
+      · exact Or.inl (congrArg (cls s) h)
+      · exact Or.inr (congrArg (cls s) h)
+    have h4 := h.2.imp h3 h3
+    refine ⟨fun h5 => ?_, h4⟩
+    have z1 : cls s r ≠ 0 := st.left_ne
+    have z2 : cls s t ≠ 0 := st.symm.left_ne
+    rw [h5, sub_self] at h4
+    rcases h4 with (h | h) | (h | h)
+    exacts [z1 h.symm, z2 h.symm, z1 h.symm, z2 h.symm]
+
 end quotient
 
 /-- **Two steps give two bundles.** Three steps `s`, `r`, `t` that generate the group, neither `2 r`
@@ -553,28 +589,9 @@ theorem exists_tours [Finite A] {s r t : A} (gen : AddSubgroup.closure {s, r, t}
     have st : Steps (cls s r) (cls s t) := ⟨twice hr, twice ht, e.1, fun h =>
       e.2 (eq_neg_iff_add_eq_zero.2 h)⟩
     obtain ⟨C, hC, hD, hS⟩ := LayerStages.exists_two_cycles st gen'
-    obtain ⟨p, c, T, G₁⟩ := exists_tour order (by omega) hN st (hC false)
-    obtain ⟨q, c', T', G₂⟩ := exists_tour order (by omega) hN st (hC true)
-    refine ⟨p, c, q, c', T, T', ?_, ?_⟩
-    · rw [disjoint_left] at hD ⊢
-      intro x x' h h'
-      exact hD _ _ ((G₁ x x').1 h).2 ((G₂ x x').1 h').2
-    · ext x x'
-      rw [sup_adj, G₁, G₂, ← and_or_left, ← sup_adj, hS]
-      refine ⟨fun h => h.1, fun h => ⟨h, ?_⟩⟩
-      rw [circulantGraph_adj] at h ⊢
-      have h3 : ∀ {x x' : A}, x - x' ∈ ({r, t} : Set A) →
-          cls s x - cls s x' ∈ ({cls s r, cls s t} : Set _) := by
-        rintro x x' (h | h)
-        · exact Or.inl (congrArg (cls s) h)
-        · exact Or.inr (congrArg (cls s) h)
-      have h4 := h.2.imp h3 h3
-      refine ⟨fun h5 => ?_, h4⟩
-      have z1 : cls s r ≠ 0 := fun h => hr0 (c0.1 h)
-      have z2 : cls s t ≠ 0 := fun h => ht0 (c0.1 h)
-      rw [h5, sub_self] at h4
-      rcases h4 with (h | h) | (h | h)
-      exacts [z1 h.symm, z2 h.symm, z1 h.symm, z2 h.symm]
+    obtain ⟨p, c, q, c', T, T', -, -, h⟩ := exists_tours_of_cycles order (by omega) hN st
+      (hC false) (hC true) hD hS
+    exact ⟨p, c, q, c', T, T', h⟩
 
 theorem circulantGraph_split {s r t : A} :
     circulantGraph {s, r, t} = circulantGraph {r, t} ⊔ circulantGraph {s} := by
