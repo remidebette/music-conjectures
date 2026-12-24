@@ -6,7 +6,7 @@ public import MusicConjectures.Paths.LiftedSwitchGroup
 /-!
 # Two steps in the same class modulo the third, even shifts
 
-Three steps `s`, `r`, `t`, with `t = r + l s`, and `s` of even order and of even index `d ≥ 6`. The
+Three steps `s`, `r`, `t`, with `t = r + l s`, and `s` of even order and of even index `d ≥ 4`. The
 two tours `0, r, 2 r, …` and `0, t, 2 t, …` go through the classes in the same order
 (`LiftedSameClass.lean`). Here their shifts are even, and so is `l`.
 
@@ -40,7 +40,7 @@ def turnabout (m N : ℕ) (g : ℕ) (y : ℤ) : Prop :=
 
 /-- **The first bundle.** -/
 theorem same_rows {β : ℕ → ℤ → α} {m N : ℕ} {l : ℤ} (hm : m % 2 = 0) (h4 : 4 ≤ m)
-    (oN : N % 2 = 1) (N5 : 5 ≤ N)
+    (oN : N % 2 = 1) (N3 : 3 ≤ N)
     (per : ∀ g y y', (m : ℤ) ∣ y - y' → β g y = β g y')
     (straight : ∀ g < N, ∀ y, ¬ turnabout m N g y → ¬ turnabout m N g (y - 1) →
       ¬ (g = 1 ∧ (m : ℤ) ∣ y - 1 ∨ g = 2 ∧ (m : ℤ) ∣ y - (1 + l)) → β g y = β (g + 1) y)
@@ -194,7 +194,7 @@ theorem exchanges_turnabout (hd : d % 2 = 0) (h4 : 4 ≤ m) (hm : m % 2 = 0) :
 /-- **Two tours through the classes in the same order**, even shifts. The class 0 of the first is
 the last of the second, and one step along the second goes `l` higher than along the first. -/
 theorem isHamiltonDecomposableInto_of_same_order_even [Finite A] (T : Tour s m d p c)
-    (T' : Tour s m d q c') (hd : d % 2 = 0) (h6 : 6 ≤ d) (hm : m % 2 = 0) (h4 : 4 ≤ m)
+    (T' : Tour s m d q c') (hd : d % 2 = 0) (hd4 : 4 ≤ d) (hm : m % 2 = 0) (h4 : 4 ≤ m)
     (hc : c % 2 = 0) (hc' : c' % 2 = 0) (D : Disjoint (graph s p) (graph s q))
     {G : SimpleGraph A} (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {b l : ℤ}
     (eb : b % 2 = 0) (el : l % 2 = 0) (hl : ¬ (m : ℤ) ∣ l)
@@ -302,11 +302,11 @@ theorem closure_neg_right (s r t : A) :
     simpa using neg_mem this
 
 /-- **Two steps in the same class modulo the third, even shifts**, in any finite commutative group:
-`s` has even order `≥ 4` and even index `d ≥ 6`, `d r` is an even multiple of `s`, and so is
+`s` has even order `≥ 4` and even index `d ≥ 4`, `d r` is an even multiple of `s`, and so is
 `r - t`. -/
 theorem isHamiltonDecomposableInto_of_same_class_even [Finite A] {s r t : A}
     (gen : AddSubgroup.closure {s, r, t} = ⊤)
-    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (d6 : 6 ≤ (AddSubgroup.zmultiples s).index)
+    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (d4 : 4 ≤ (AddSubgroup.zmultiples s).index)
     (hm : addOrderOf s % 2 = 0) (h4 : 4 ≤ addOrderOf s) (r2 : r + r ≠ 0) (t2 : t + t ≠ 0)
     (h1 : r ≠ t) (h2 : r + t ≠ 0) {z c : ℤ} (hz : z • s = r - t) (ez : z % 2 = 0)
     (hc : (AddSubgroup.zmultiples s).index • r = c • s) (ec : c % 2 = 0) :
@@ -329,7 +329,7 @@ theorem isHamiltonDecomposableInto_of_same_class_even [Finite A] {s r t : A}
   -- the second tour, from its place 1 on and `c'` lower
   obtain ⟨T₂, G₂⟩ := T'.read (Or.inl rfl) 1 (-c')
   rw [← G₂] at D hG
-  refine isHamiltonDecomposableInto_of_same_order_even T T₂ hd d6 hm h4 e1 (by omega) D hG
+  refine isHamiltonDecomposableInto_of_same_order_even T T₂ hd d4 hm h4 e1 (by omega) D hG
     (b := -z - c') (l := -z) (by omega) (by omega) (fun h => h1 ?_) (fun y => ?_) (fun y => ?_)
     (fun y => ?_) fun y => ?_
   · have h3 := (T.order _).2 h
@@ -348,14 +348,14 @@ theorem isHamiltonDecomposableInto_of_same_class_even [Finite A] {s r t : A}
 /-- The same when `r + t` is an even multiple of `s`. -/
 theorem isHamiltonDecomposableInto_of_opposite_class_even [Finite A] {s r t : A}
     (gen : AddSubgroup.closure {s, r, t} = ⊤)
-    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (d6 : 6 ≤ (AddSubgroup.zmultiples s).index)
+    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (d4 : 4 ≤ (AddSubgroup.zmultiples s).index)
     (hm : addOrderOf s % 2 = 0) (h4 : 4 ≤ addOrderOf s) (r2 : r + r ≠ 0) (t2 : t + t ≠ 0)
     (h1 : r ≠ t) (h2 : r + t ≠ 0) {z c : ℤ} (hz : z • s = r + t) (ez : z % 2 = 0)
     (hc : (AddSubgroup.zmultiples s).index • r = c • s) (ec : c % 2 = 0) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   rw [circulantGraph_neg_right]
   refine isHamiltonDecomposableInto_of_same_class_even
-    ((closure_neg_right s r t).trans gen) hd d6 hm h4 r2
+    ((closure_neg_right s r t).trans gen) hd d4 hm h4 r2
     (fun h => t2 (by rw [← neg_eq_zero, neg_add, h])) (fun h => h2 (by rw [h]; abel))
     (fun h => h1 (by rwa [← sub_eq_add_neg, sub_eq_zero] at h)) (by rw [hz]; abel) ez hc ec
 

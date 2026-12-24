@@ -316,6 +316,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *`c` and `z` even* (`LiftedSameClassEven.lean`): the same tours. The first exchanges with `s` in the gaps 2 to
     `d - 2`, an odd number of them; the first exchange cuts off a closed tour of six places. One square of `r` and
     `t`, at one height, joins it again, and the second tour passes the two edges of that square the same way since `z` is even.
+    This part needs only `d ≥ 4`: at index 4 there is one exchange. It settles 836 choices at index 4 that no other theorem here does.
   - *`c` even, `z` odd* (`LiftedSameClassAll.lean`): one square always cuts the second tour in two, so that pattern
     fails. Instead the first tour takes `r` everywhere but `t` in one gap, and the second the others. With `d t = c' s`, the
     shifts are `c - z` and `c' + z`, both odd, and the first proof applies. Here the three steps are of different parity types (three different
@@ -344,10 +345,10 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   Three Hamilton cycles, unless `N`, `r`, `x` are even and `p`, `q` odd. The unconfirmed preprint claims these cases too.
   *Count* (`scripts/alspach_groups.py 72`): 5 195 choices, 764 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 40 601 are settled and 8 047 are left. Two theorems
+  hypotheses, not proof). Of the 48 648 choices of three steps, 41 437 are settled and 7 211 are left. Two theorems
   proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 833 of these, which
-  leaves 2 214:
-  - 1 648 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  leaves 1 378:
+  - 812 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
   - 176 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
   - 390 with four different classes only modulo steps of index 6 or less.

@@ -212,8 +212,8 @@ theorem isHamiltonDecomposableInto_of_same_class_modulo [Finite A]
   obtain ⟨hm, c, hc, ec⟩ := par
   obtain ⟨z, hz⟩ := same
   rcases Int.emod_two_eq_zero_or_one z with ez | oz
-  · exact isHamiltonDecomposableInto_of_same_class_even gen hd d6 hm (by omega) r2 t2 h1 h2 hz ez
-      hc (by omega)
+  · exact isHamiltonDecomposableInto_of_same_class_even gen hd (by omega) hm (by omega) r2 t2 h1 h2
+      hz ez hc (by omega)
   · exact isHamiltonDecomposableInto_of_same_class_mixed gen hd d6 hm m3 r2 t2 h1 h2 hz oz hc
       (by omega)
 

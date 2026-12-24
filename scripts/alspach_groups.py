@@ -136,6 +136,15 @@ def same_class(c: Choice) -> bool:
     return c.index % 2 == 0 and c.index >= 6 and bool(near)
 
 
+def same_class_four(c: Choice) -> bool:
+    """Index 4, with an even shift; r - t or r + t is an even multiple of s."""
+    if c.index != 4 or c.order % 2 or c.order < 4:
+        return False
+    g, line = c.g, c.g.multiples(c.s)
+    near = {g.add(c.r, c.t), g.add(c.r, g.times(-1, c.t))} & c.mult[c.s]
+    return line.index(g.times(4, c.r)) % 2 == 0 and any(line.index(x) % 2 == 0 for x in near)
+
+
 def prime_shift(c: Choice, a: int, b: int) -> bool:
     """a r + b t is k s, with k prime to the order of s."""
     x = c.g.add(c.g.times(a, c.r), c.g.times(b, c.t))
@@ -203,6 +212,7 @@ HERE = {
     "SmallLayersGroup.lean: cyclic layers of 5 to 16 places": small_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
     "LiftedSameClass, ...Even, ...All.lean: r = t or -t modulo s": same_class,
+    "LiftedSameClassEven.lean: the same at index 4, even multiples": same_class_four,
     "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
     "LiftedWhole.lean: one whole tour, 2t a multiple of s": whole_zigzag,
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
