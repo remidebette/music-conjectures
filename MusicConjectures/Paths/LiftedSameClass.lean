@@ -12,8 +12,8 @@ the columns 2, 3 and 4 of the first, the gap after the column 4 is left unused, 
 avoid another.
 
 * **`LiftedTours.isHamiltonDecomposableInto_of_same_class_group`** and
-  **`..._of_opposite_class_group`**: any finite commutative group. If the order of `s` is even, `d r`
-  must be an odd multiple of `s`.
+  **`..._of_opposite_class_group`**: any finite commutative group. If the order of `s` is even,
+  `d r` must be an odd multiple of `s`.
 * `LiftedTours.isHamiltonDecomposableInto_of_same_class`: when `r` is an odd multiple of an
   element whose multiples meet every class.
 * **`LayerStages.isHamiltonDecomposableInto_of_same_class_clock`** (note clock).
@@ -180,7 +180,8 @@ theorem isHamiltonDecomposableInto_of_same_class_group [Finite A] {s r t : A}
   have t0 : t ≠ 0 := fun h => t2 (by rw [h, add_zero])
   have G₁ := adj r0 T
   have G₂ := adj t0 T'
-  refine isHamiltonDecomposableInto_of_same_order T T' hd d6 hm o₁ o₂ ?_ (η := fun i => i * -z) (fun i => ?_) ?_
+  refine isHamiltonDecomposableInto_of_same_order T T' hd d6 hm o₁ o₂ ?_ (η := fun i => i * -z)
+    (fun i => ?_) ?_
   · rw [G₁, G₂, disjoint_left]
     intro x x' h h'
     rw [step_adj r0] at h
