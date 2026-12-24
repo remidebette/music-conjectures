@@ -822,3 +822,24 @@ The attack is written out in `bci-2m-mixed.md`, on paper and not refereed.
 - **Chord shape on 2310** for a test: a single `N*_2` row with a shape-S slice, and two
   `B`-rows. `c'` has multipliers of order 4 at level 2 and `±1` at levels 3 and 4.
 
+## Tests of the mixed clusters and of (R*)
+
+`scripts/bci_2m_mixed.js` ran on 2310 and 2730, plus the (R*) shape on 2310 and 6090. It found no
+failure.
+- **Instances.** 1,029 mixed chords gave 2,092 mixed (cluster, element) instances; there were
+  about 5,400 instances of other shapes.
+- **Lemma Theta** was never violated, over about 250k level checks.
+- **Multipliers.** With representatives chosen by the rule, `θ`'s multiplier at a level used
+  inside the cluster was never `≠ 1`: 0 of 62,548 pairs. With other choices it was `≠ 1` in
+  3,300 of 7,296 pairs.
+- **A correction per cluster was found in every instance.** In every mixed instance it needs only
+  translations and `y_4`-shears.
+- **Observation to prove.** A non-trivial `B`-row joining components on which `c'` has
+  different multipliers forced that row to be empty or full.
+- **The (R*) shape.** Full automorphism groups were computed: 20 chords on 2310 and 3 on 6090.
+  - The class-step `Ψ` exists in every group. The correction "`y_4`-part of `θ`, `y_3` fixed" is
+    a web automorphism.
+  - `⟨c'⟩` is conjugate to `⟨t⟩` in all 42 chords. So (R*) is a gap in the method, not a
+    counterexample.
+- **Babai** found no failure in any element.
+
