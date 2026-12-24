@@ -1,8 +1,7 @@
 # Every chord on `2qrp` notes is BCI (`q < r < p` odd primes)
 
-**On paper. A cold adversarial end-to-end referee found it proved given the citations, with eight
-wording and exposition fixes, listed in the section "Referee" at the end. Tests by computer
-pending.**
+**On paper. A cold adversarial end-to-end referee found it proved given the citations; its
+wording fixes are written in. Tests by computer pending.**
 
 This note writes the proof of `bci-210-proof.md` for every `n = 2qrp`, with the numbers
 symbolic, and builds in the two repairs found since: the spiral case `r | p − 1`
@@ -159,11 +158,16 @@ in a quotient is realised by an element of `L_1 ≤ G`.
    with `t̄_{ℓ'}`. When `t̄_{ℓ'}` permutes the fibres of each side in one cycle, `c̄'` acts by
    a *pair of translations*, one on note fibres and one on block fibres.
 
-**Normalisations.** First at level `q` (fibre steps 2–3 in the kernel of `G_2` on the classes:
-`c̄'` becomes affine in `y` on each class; for `q = 3` this is automatic, `Sym(3) = AGL(1, 3)`),
-then in `K_2` (affine in `s` on each `rp`-fibre), then in `K_1` (affine in `x` on each
-`p`-fibre). Each keeps the action on coarser fibres. So `c'` maps the `p`-fibre `(d, s)` to
-`(d^+, s^+)` by `x ↦ λ_{d,s} x + g_{d,s}` and the `rp`-fibre `d` to `d^+` by
+**Normalisations.** First at level `q`. There the group acting, `X`, is the set-stabiliser in
+`G_2` of the class system (it holds `c̄'` and `t̄`), not `G_2` itself, and `K_X` is its kernel
+on the classes (the 210 text says `G_2` here too). Fibre step 2 in `K_X`, with
+`g = c̄'^2`, puts `g` into the Sylow subgroup through `t̄_q`, so `g` is a translation
+`y ↦ y + e_F`, `e_F ≠ 0`, on each class `F`. `c̄'` commutes with `g`, so
+`c̄'(y + e_F) = c̄'(y) + e_{c̄'F}`, hence `c̄'(y + ke_F) = c̄'(y) + ke_{c̄'F}` and `c̄'` is
+affine in `y` on each class, with multiplier `e_{c̄'F}/e_F` (for `q = 3` this is automatic,
+`Sym(3) = AGL(1, 3)`). Then in `K_2` (affine in `s` on each `rp`-fibre), then in `K_1`
+(affine in `x` on each `p`-fibre). Each keeps the action on coarser fibres. So `c'` maps the
+`p`-fibre `(d, s)` to `(d^+, s^+)` by `x ↦ λ_{d,s} x + g_{d,s}` and the `rp`-fibre `d` to `d^+` by
 `s ↦ μ_d s + σ_d`, on each side. *Uniform* elements are web automorphisms that keep the three
 fibre systems and are affine in this sense; Lemmas 4.2–4.5 hold for any uniform element.
 
@@ -229,6 +233,11 @@ each non-trivial slice of `Π` onto its image depends only on its position and o
 its note fibre. Then `ξ` is one constant on the note `p`-fibres of `Π` in each class, and one
 on its block `p`-fibres in each class.
 
+The hypothesis holds as soon as `ζ` carries the slices at a position `(D, s)`, for note fibres
+of one class, to the slices at one position `(D', s')`: the translation carrying `A_{D,s}` onto
+`A_{D',s'}` is then unique, as a non-trivial subset of `Z_p` has no translation symmetry, so it
+depends only on `(D, s)` and the class.
+
 *Proof.* As in `bci-210-proof.md`: `χ(v) = ξ_{F+v} − ξ_F` for class-keeping `v ∈ H_p` does not
 depend on `F` within a class and is additive, so it lies in
 `Hom(H_p ∩ (0 × Z_{qr}), Z_p) = 0` (order dividing `qr`, prime to `p`); block fibres follow
@@ -278,12 +287,13 @@ Lemma 4.3 all rows of the half have one kind.
 - *Under Gap A.* `A_{η,w} = ({0} × X_w) ∪ (S'_w × Z_p)`. Kinds are carried across all `w`, so
   the `X_w` are all non-trivial or none is. If all are, in each layer the note fibres of class
   `ε` and the block fibres of class `ε + η` form one complete piece of non-trivial pairs:
-  `λ` is one value on it and the layer maps of `c'` agree (one `s ↦ μs + σ`, centre the kept
-  layer). The character argument gives `X_w = Y + τ`, `τ` constant; and, for a fixed `w`, the
-  image row `w'` runs over `Z_q` as `y` varies, so `S'_{w'} = μS'_w` for every `w'`: the
-  `S'_w` are equal whatever the order of `μ` (this is where `q | r − 1` might have entered; the
-  unit slope in `y` excludes a dilation cycle `S'_{w+1} = μS'_w`). If no `X_w` is non-trivial
-  the same argument runs on `Z_r`. ∎
+  `λ` is one value on it, and the layer maps of `c'` on these note and block fibres are one map
+  `s ↦ μs + σ`: they share `μ` (Lemma 4.2), a non-trivial pair has position `s' − s = 0`, its
+  image (non-trivial again) has position `σ' − σ`, so `σ' = σ`. The character argument gives
+  `X_w = Y + τ`, `τ` constant; and, for a fixed `w`, the image row `w'` runs over `Z_q` as `y`
+  varies, so `S'_{w'} = μS'_w` for every `w'`: the `S'_w` are equal whatever the order of `μ`
+  (this is where `q | r − 1` might have entered; the unit slope in `y` excludes a dilation
+  cycle `S'_{w+1} = μS'_w`). If no `X_w` is non-trivial the same argument runs on `Z_r`. ∎
 
 **Lemma 5.2.** If both halves are constant, `A` has the period `((0, 1), 0, 0)`, excluded. So
 not both halves are mixed. Each half is *CT* (constant, rows trivial), *CN* (constant,
@@ -330,7 +340,10 @@ translation of its coordinate on all of `M`. Three facts:
   `N_X(ξ'_η − ξ_1) = 0` and `ξ'_η = ξ_1` (`p ∤ N_X`).
 - *(M) The multipliers.* With one `r`-component the `s`-multiplier of `c̄'` is 1 (Lemma 6.2),
   so that of `Δ` is too. With one `p`-component the `x`-multiplier of `c'` is 1 (the twist
-  lemma's step 2, section 8), so that of `Δ` is too.
+  lemma's step 2, section 8), so that of `Δ` is too. Both are used here before sections 6
+  and 8, but need only that `c'` is affine in `s` and in `x` (the normalisations in `K_2` and
+  `K_1` of section 4, already made): not the equal translations of section 6 nor the pair of
+  translations of section 7.
 
 The sub-cases (outside Gap A first):
 1. *`Per(Y) = 0`, outside Gap A.* `Y ∈ N*` with a non-trivial slice. `Ψ` = the `y`-part of
@@ -368,11 +381,17 @@ The sub-cases (outside Gap A first):
    on `M` equal. Otherwise the NC rows are `S_w × Z_p` and do not see `x`.
 4. *Gap A, `Per(Y) = 0`.* Then `Y ∩ V` is non-trivial (otherwise `Y = S_0 × Z_p`, item 2) and
    `Y ∈ N*`.
-   - *Some NC row meets `V` non-trivially.* It is in `N*`, so there is one `r`-component,
-     `μ = 1`, and `c'` permutes the `r` layers cyclically (it carries non-trivial pairs, which
-     lie in one layer, to non-trivial pairs). The telescoping product at level `p` (Lemma 6.2
-     read at `p`) gives `x`-multiplier 1 for `c'^r` on a layer, so `Δ_r = c'^r t^{-r}` fixes
-     `s` and every class, has `x`-multiplier 1 and, `r` being odd, the `y`-multipliers of `Δ`
+   - *Some NC row meets `V` non-trivially.* It is in `N*`, so there is one `r`-component and
+     `μ = 1`. *One `s`-shift.* `π(H_p) = Z_{2q}` (the `Y ∩ V` slices give `0 × Z_q`, the NC
+     slice on `V` an odd element). A non-trivial pair has its note and block `p`-fibres in one
+     layer, and `c'` carries it to a non-trivial pair, so its `s`-shifts satisfy
+     `σ_d = σ'_{d+D}` across every row `D` with a non-trivial slice; these rows connect all
+     note and block `rp`-fibres (`π(H_p) = Z_{2q}`), so `σ` is one value on all of them.
+     *Cyclicity.* Then `c̄'^{2q}` shifts `s` by `2qσ`, which is `≠ 0` (Lemma 6.2), so `σ ≠ 0`
+     and `c'` permutes the `r` layers in one cycle; and `c'^r t^{-r}` shifts `s` by
+     `rσ − r = 0`. The telescoping product at level `p` (Lemma 6.2 read at `p`) gives
+     `x`-multiplier 1 for `c'^r` on a layer, so `Δ_r = c'^r t^{-r}` fixes `s` and every class,
+     has `x`-multiplier 1 and, `r` being odd, the `y`-multipliers of `Δ`
      (`m_{ε+1} m_ε ⋯ m_{ε+1} = m_{ε+1}` over `r` factors). The `Y ∩ V`-edges make its
      `x`-shifts constant within each layer on each pair (note class `ε`, block class `ε + η`);
      `M` meets two such pieces, with values `ξ`, `ξ'` in each layer. Each `y`-map of `Δ_r` has
@@ -635,7 +654,8 @@ BCI, and by section 3 every chord is. ∎
 | `Hom(Z_3, Z_5)`, `(Z_3, Z_7)` | `Hom(Z_q, Z_r)`, `Hom(Z_q, Z_p)` | coprime |
 | `3θ = 0 ⇒ θ = 0` | `qθ = 0 ⇒ θ = 0` | `q` unit mod `r` |
 | `36 ≡ 1 (mod 35)` | `q q^* ≡ 1 (mod rp)` | `q` unit mod `rp` |
-| `c'^{10}`; `c'^{42}`; `c'^{30}` | `c'^{2r}`; `c'^{2q}`; `c'^{2qr}` | see §5, case (c) |
+| `c'^{10}`; `c'^{30}` | `c'^{2r}`; `c'^{2qr}` | see §5, case (c) |
+| `c'^{42} = (c'^2)^{21}` (§5 (c)) | `(c'^2)^q = c'^{2q}` | both fix `rp`-, move `p`-fibres |
 | `c'^{14}`; `c'^{42}` (order 5) | `c'^{2p}`; `c'^{2qp}` (order `r`) | shift `pu` |
 | `c̄'^6`; `c'^{30}` (6.2) | `c̄'^{2q}`; `c'^{2qr}` | fix `rp`-, `p`-fibres |
 | `Hom(H, Z_5)`, `|H| | 6` | `Hom(H, Z_r)`, `|H| | 2q` | coprime |
@@ -697,7 +717,7 @@ The uses of Lemma 4.4, each checked against the hypothesis of 4.4' (a trivial sl
 | §5 (S) second part, item 4 | Gap A: trivial slices only |
 | §5 item 2 (`Y = S_0 × Z_p`) | not used: `Δ^j` instead |
 | §5 (c), rows `S_w × Z_p` | trivial slices |
-| §5 (c), rows of `N*` | trivial slice, or one `p`-component with `λ_0 λ_1 = 1` |
+| §5 (c), rows of `N*` | trivial slice, or one `p`-component where `c'^2` has `x`-multiplier 1 |
 
 Meeting points:
 1. *Spiral (`r | p − 1`) with order-`q` middle multipliers (`q | r − 1`): 1218, 1806.* The
@@ -775,7 +795,10 @@ It also checked:
 - the reduction to divisors;
 - the numbers table.
 
-Fixes, none of them a gap; the first two are justification left implicit:
+Fixes, none of them a gap; the first two are justification left implicit. All eight are now
+written into the body (1: section 5, case (b) item 4; 2: section 4, "Normalisations"; 3: Lemma
+5.1 under Gap A; 4: the table of section 9; 5: the table of section 11; 7: section 5, (M);
+8: after Lemma 4.5):
 1. Case (b) item 4, first bullet. "`c'` permutes the `r` layers cyclically" and "`Δ_r` fixes
    `s`" need the `s`-shift `σ` to be one value on every `rp`-fibre. It is:
    - layer preservation gives `σ_d = σ'_{d+D}` across non-trivial pairs, and `π(H_p) = Z_{2q}`
