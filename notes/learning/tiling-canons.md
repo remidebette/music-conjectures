@@ -95,16 +95,17 @@ of the others.
 ## Step 5. The same answer twice
 
 **Idea.** On 12 pulses the rhythms that tile are the rhythms that are spectral: 29 up to a shift. That
-the two always agree is *Fuglede's conjecture*, here for a cycle. It is proved here in Lean for cycles
-of p^k, p^k·q and p^k·q² pulses, p and q being different primes: 16, then 12, 24, 48 and 96, then 36,
-72 and 144.
+the two always agree is *Fuglede's conjecture*, here for a cycle. It is proved here in Lean for every
+cycle whose length has at most two different prime factors: 12, 16, 24, 36, 48, 72, 96, 144, 216 and so
+on. The first length left out by that is 30 = 2·3·5.
 
 **Play.** Choose any rhythm of 12 pulses. Look for entries that fill the cycle, then for a spectrum.
 
 **Read.** Ł Cor. 1.6 p. 3 (p^k), MK Thm 1.2 p. 2 (p^n q) and KMSV Thm 2.6 p. 5 (p^n q²). Lean: `fugledeOnClock_sixteen` in
 `SpectralPrimePower.lean`, `fugledeOnClock_twelve` and `fugledeOnClock_prime_pow_mul_prime` in
 `SpectralPrimePowerMulPrime.lean`, `fugledeOnClock_seventyTwo` in
-`SpectralPrimePowerMulPrimeSq.lean`. For the direction from tiling to spectral: `SpectralCanons.lean`.
+`SpectralPrimePowerMulPrimeSq.lean`. All p^a·q^b: S. Fan, G. Kiss, arXiv:2612.15147v1, Cor. 1.4 p. 3 (a
+preprint), and `SpectralTwoPrimes.lean`. For the direction from tiling to spectral: `SpectralCanons.lean`.
 
 **Question.** The empty rhythm is left out. Why must it be?
 *Answer: with no onset it needs no frequency, so it is spectral; but it strikes nothing, so it does
@@ -139,6 +140,28 @@ then the four cases in `SpectralPrimePowerMulPrimeSq.lean`.
 level has 0 2 4 6 8 10, and which has 0 1 2 3 4 5?
 *Answer: d = 3 cancels for the first (level 2) and d = 6 does not; d = 6 cancels for the second
 (level 1) and d = 3 does not. The reflection sends 1 to 2 + 1 − 1 = 2.*
+
+## Step 7. All cycles of p^a·q^b pulses
+
+**Idea.** With a higher power of both primes the count of step 6 no longer gives the size. Fan and Kiss
+keep less of the spectrum: only how many pairs of frequencies have a difference of each order. This
+table is a *weight*, and it is enough.
+
+1. *A weight survives.* When, among the onsets, one base-q digit is determined by the lower ones, that
+   digit can be deleted, and the rhythm obtained has a weight on a cycle q times shorter. The weight need
+   no longer come from a spectrum.
+2. *A digit is determined.* When no simpler reduction applies, the rhythm meets every class modulo p·q,
+   then modulo p·q², and so on, up to the first level that is missing for q. There the weight allows
+   only one value of the digit.
+3. *Down to a prime power.* Deleting digits ends on a cycle of p^a or q^b pulses, where counting is
+   enough; (T1) and (T2) then climb back up.
+
+**Read.** The outlines at the top of `SpectralTwoPrimes.lean`, `TwoPrimeWeightReduction.lean` and
+`TwoPrimeWeightDigit.lean`.
+
+**Question.** On 12 = 4·3 pulses, 0 3 6 9 leaves the remainders 0 0 0 0 by 3. Which digit is determined,
+and what is left when it is deleted?
+*Answer: the base-3 digit, always 0. What is left is 0 3 2 1 by 4: every pulse of a cycle of 4.*
 
 ## What stays open
 

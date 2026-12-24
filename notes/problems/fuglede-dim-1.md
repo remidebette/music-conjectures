@@ -72,7 +72,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | p^n q | R. D. Malikiosis, M. N. Kolountzakis, Discrete Analysis 2017:12, Thm 1.2 p. 2; in Lean here, `SpectralPrimePowerMulPrime.lean`, by steps of the next row | 12, 24, 48, 96 |
 | p^n q² | G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, Analysis & PDE 13 (2020), Thm 2.5, 2.6 p. 5 of arXiv 1807.02844v3; in Lean here, `SpectralPrimePowerMulPrimeSq.lean` | 12, 24, 48, 72, 96, 144 |
 | p^m q^n when p < q and (m ≤ 9 or n ≤ 6), or p^(m-2) < q⁴ | R. D. Malikiosis, Forum Math. Sigma 10 (2022) e23, Thm 1.4 p. 3 | all but 16 |
-| p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 | all |
+| p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 p. 3; in Lean here, `SpectralTwoPrimes.lean`, after Fan and Kiss | all |
 | square-free | preprint: Tan, Zhang, arXiv:2610.02218v1, Thm 1.1 p. 3 | none |
 | p^n m, m square-free | A. Uyar, doi:10.5281/zenodo.25109611, Thm A p. 1, with a Lean proof (`aliuyar1234/fuglede-cyclic-pnm-lean4`) | 12, 16, 24, 48, 96 |
 
@@ -95,8 +95,8 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 
 ## From the three cases to all orders p^a q^b
 
-What the Lean proofs for p^k, p^k q and p^k q² share, and where they stop. This is a plan, not a result;
-the last rows of the table above say what is published or claimed for all p^a q^b. In what follows A is
+What the Lean proofs for p^k, p^k q and p^k q² share, where they stop, and how the
+proof for all p^a q^b (`SpectralTwoPrimes.lean`) goes past that. In what follows A is
 spectral on n = p^a q^b pulses, with spectrum B, and shorter cycles are taken as settled.
 
 **Already proved for every a and b** (in `KnownResultsPaperLib/Combinatorics/Additive/`):
@@ -115,7 +115,7 @@ fewer than b factors q. For b = 1 nothing is left: that is the whole proof for p
 divide the mask of A, give four cases. Three of them end at once; in the fourth A and B are both made
 q times larger, which supplies the missing factor (`exists_isTiling_of_enlarge`).
 
-**What blocks b ≥ 3.** The first length of this kind is 216 = 2³·3³.
+**What blocks this method for b ≥ 3.** The first length of this kind is 216 = 2³·3³.
 
 - *More cases.* The facts to know are which of Φ_{p^a}, Φ_{p^a q}, …, Φ_{p^a q^(b-1)} divide the mask of
   A. "All" gives a repetition after n/p, and "none" gives the same contradiction as before. The mixed
@@ -136,12 +136,24 @@ q times larger, which supplies the missing factor (`exists_isTiling_of_enlarge`)
 - Song, Wang, arXiv:2611.38476v1, Thm 1, start from Malikiosis 2022, Thm 10.9, and use orthogonal
   projections with rational weights, their denominators, and field degrees of roots of unity.
 
-**The shorter one in Lean**, from what is here, is Fan–Kiss. Its steps: pd-tiling and its averaging
-(§2); all tiles sharing one weight share a set of entries (Lemma 3.1); restriction to a subgroup and
-deletion of a digit (§4); where the weight can live (Thm 5.1, Lemma 5.3); the digit is determined
-(Thm 6.1, the longest step); assembly (§7). It rests on one outside theorem not found in PaperLib: for a
-tile, Φ_{p^i q^j} divides the mask only if Φ_{p^i} or Φ_{q^j} does (G. Kiss, I. Łaba, C. Marshall,
-G. Somlai, Adv. Math. 494 (2026), Thm 9.4, as cited there).
+**In Lean** it is the proof of Fan and Kiss that is followed, on tables of numbers indexed by the
+exponents of p and q, with no polynomial and no cycle in them. The files, in
+`KnownResultsPaperLib/Combinatorics/Additive/`:
+
+| File | What it proves | In the preprint |
+|---|---|---|
+| `TwoPrimeWeight.lean` | what a weight is; a set with the divisors it asks for is at least as large | §2 |
+| `TwoPrimeWeightLevels.lean` | sets with (T1) and (T2) that share a weight have the same levels | Lemma 3.1 |
+| `TwoPrimeWeightReduction.lean` | slices modulo p; deleting a determined digit | Lemmas 4.2, 4.4 |
+| `TwoPrimeWeightSupport.lean` | the last missing level; every class modulo p q is met | Thm 5.1, Lemma 5.3 |
+| `TwoPrimeWeightDigit.lean` | the digit at the first missing level is determined | Thm 6.1 |
+| `TwoPrimeWeightGood.lean` | the induction | Thm 1.2, §7 |
+| `SpectralTwoPrimes.lean` | a spectrum gives a weight; back to the cycle | Cor. 1.4 |
+
+Two differences with the preprint. It cites a theorem of G. Kiss, I. Łaba, C. Marshall and G. Somlai
+(Adv. Math. 494 (2026), 110932) for the divisors Φ_{p^i q^j} of a tile; here that fact is part of what
+the induction proves. For tiles it is also proved apart, in `TilingTwoPrimeDivisor.lean`. And Lemma 6.6
+is proved with the equal splitting of a node, without the bound on its level.
 
 ## State of the reduction R1 on Left to Solve
 
@@ -166,8 +178,10 @@ G. Somlai, Adv. Math. 494 (2026), Thm 9.4, as cited there).
   not the one of Malikiosis and Kolountzakis, is outlined at the top of the file).
 - Proved: the same on `p ^ k * q ^ 2` pulses, so on 36, 72 and 144
   (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePowerMulPrimeSq.lean`, after Kiss,
-  Malikiosis, Somlai and Vizer). With the two cases before, this settles 12, 16, 24, 36, 48, 72, 96
-  and 144 in Lean.
+  Malikiosis, Somlai and Vizer).
+- Proved: the same on every cycle whose length has at most two prime factors, so all p^a q^b
+  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralTwoPrimes.lean`, after Fan and Kiss). It
+  contains the three cases before, whose proofs are shorter. The first length it does not reach is 30.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
@@ -175,4 +189,5 @@ G. Somlai, Adv. Math. 494 (2026), Thm 9.4, as cited there).
 
 - Zhang's dimension-2 counterexamples (arXiv:2607.15632) and the agents' notes on R1 were not
   checked.
-- The preprints and the outside Lean proofs in the table of orders were not checked.
+- The preprints and the outside Lean proofs in the table of orders were not checked, except Fan and
+  Kiss on spectral sets for two primes, proved here.
