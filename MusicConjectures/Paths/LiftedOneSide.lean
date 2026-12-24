@@ -234,7 +234,8 @@ theorem isHamiltonDecomposableInto_of_side [Finite A]
     (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s)
     (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 0) (φt : φ t = 0) {L c : ℤ} {H : ℕ} {w : ℕ → ℤ}
     (G : Grid (cls s r) (cls s t) L H c) (good : Grid.GoodAt (cls s r) (cls s t) H w)
-    (H1 : 1 ≤ H) (odd : L % 2 = 1 ∨ c % 2 = 1 ∧ ∃ u, ∀ i < H, ¬ L ∣ u - w i ∧ ¬ L ∣ u - (w i + 1)) :
+    (H1 : 1 ≤ H)
+    (odd : L % 2 = 1 ∨ c % 2 = 1 ∧ ∃ u, ∀ i < H, ¬ L ∣ u - w i ∧ ¬ L ∣ u - (w i + 1)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   have c0 : ∀ {x : A}, cls s x = 0 → x ∈ AddSubgroup.zmultiples s := fun {x} =>
     (QuotientAddGroup.eq_zero_iff x).1
@@ -322,7 +323,8 @@ theorem isHamiltonDecomposableInto_of_side [Finite A]
     simp [circulantGraph_adj, r0]
   have at' : ∀ x, (circulantGraph {r, t}).Adj x (x + t) := fun x => by
     simp [circulantGraph_adj, t0]
-  have sub_r : ∀ i j, place (cls s r) (cls s t) i j - cls s r = place (cls s r) (cls s t) i (j - 1) :=
+  have sub_r : ∀ i j, place (cls s r) (cls s t) i j - cls s r =
+      place (cls s r) (cls s t) i (j - 1) :=
     fun i j => Grid.place_sub_left i j
   -- the second tour goes along `t` outside the switched squares
   have qt : ∀ {i j} (y : ℤ), i ≤ H → (i < H → ¬ L ∣ j - w i ∧ ¬ L ∣ j - (w i + 1)) →
@@ -373,8 +375,6 @@ theorem isHamiltonDecomposableInto_of_side [Finite A]
   let B : ℤ → Prop := fun j => f (P H j) = P H j + t
   have wrap : ∀ j (y : ℤ), (graph s q).Adj (P H j + y • s) (P H j + y • s + t) := fun j y =>
     qt y le_rfl fun h => absurd h (lt_irrefl _)
-  have up : ∀ j (y : ℤ), f (P H j) = P H j + t → y % 2 = 0 → f (P H j + y • s) = P H j + y • s + t :=
-    fun j y h hy => by rw [next_even fs _ _ hy, h]; abel
   have nB : ∀ j, ¬ B j → f (P H j + s) = P H j + s + t := fun j h => by
     have a := wrap j 0
     rw [zero_smul, add_zero] at a

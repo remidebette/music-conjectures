@@ -729,8 +729,8 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
     have e2 : ¬ cls s (v + r) - cls s r ∈ S := by rw [cadd, add_sub_cancel_right]; exact m1
     exact (ep _ _).2 ⟨at' _, adj_left st.symm e1 e2⟩
 
-/-- **Three steps that change side, lines of even length.** The subgroup of `s, t` has odd index, not
-larger than that of `s, r`, and the order of `r` modulo `s` is even. -/
+/-- **Three steps that change side, lines of even length.** The subgroup of `s, t` has odd index,
+not larger than that of `s, r`, and the order of `r` modulo `s` is even. -/
 theorem isHamiltonDecomposableInto_of_even_lines [Finite A]
     (gen : AddSubgroup.closure {s, r, t} = ⊤) (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 1)
     (φt : φ t = 1) (s2 : s + s ≠ 0) (hd : (AddSubgroup.zmultiples s).index % 2 = 0)
