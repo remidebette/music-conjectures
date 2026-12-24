@@ -113,6 +113,14 @@ def even(c: Choice, least: int) -> bool:
     return c.order % 2 == 0 and c.index % 2 == 0 and c.index >= least and c.four
 
 
+def same_class(c: Choice) -> bool:
+    """The shift is k with d r = k s, d the index; its parity counts when the order of s is even."""
+    g = c.g
+    near = {g.add(c.r, c.t), g.add(c.r, g.times(-1, c.t))} & c.mult[c.s]
+    return c.index % 2 == 0 and c.index >= 6 and bool(near) and (
+        c.order % 2 == 1 or g.multiples(c.s).index(g.times(c.index, c.r)) % 2 == 1)
+
+
 def beside_odd_index(c: Choice) -> bool:
     return even(c, 8) and c.g.size // len(c.mult[c.r]) % 2 == 1
 
@@ -149,6 +157,7 @@ HERE = {
     "SixLayers.lean: a, b, 2b with b of order 6": order_six,
     "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
+    "LiftedSameClass.lean: r = t or -t modulo s": same_class,
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,

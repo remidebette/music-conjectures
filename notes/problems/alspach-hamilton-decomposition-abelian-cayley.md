@@ -306,11 +306,18 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     On a line of even length some place is touched by no switch, and following `t` from there shows the same.
   - *Count* (`scripts/alspach_even_order.py 72`): 3 994 and 4 712 of the 10 564 choices of the items above, 3 150
     of them not settled by those.
+- **Two steps in the same class modulo the third, in any finite commutative group** (`LiftedSameClass.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_same_class_group` and `..._of_opposite_class_group`). The multiples of
+  `s` have even index `d ≥ 6`, `s` has order 3 or more, `r - t` or `r + t` is a multiple of `s`, `±s`, `±r`, `±t`
+  are six different elements that generate the group. If the order of `s` is even, `d r` must be an odd multiple
+  of `s`. Three Hamilton cycles, by the same proof as on note clocks: the two tours are `0, r, 2 r, …` and `0, t, 2 t, …`.
+  The unconfirmed preprint claims it too. *Count* (`scripts/alspach_groups.py 72`): 1 383 choices, 954 of them
+  settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 28 909 are settled and 19 739 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 515 of these, which
-  leaves 13 224:
-  - 11 238 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it. In 3 733 of them, a step has index 6 or more.
+  hypotheses, not proof). Of the 48 648 choices of three steps, 29 863 are settled and 18 785 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 269 of these, which
+  leaves 12 516:
+  - 10 530 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
   - 1 236 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
   - 750 with four different classes only modulo steps of index 6 or less.

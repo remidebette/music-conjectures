@@ -11,7 +11,11 @@ Then each of `r` and `t` meets every class by itself: the two tours are `0, r, 2
 the columns 2, 3 and 4 of the first, the gap after the column 4 is left unused, and no height has to
 avoid another.
 
-* **`LiftedTours.isHamiltonDecomposableInto_of_same_class`** (group).
+* **`LiftedTours.isHamiltonDecomposableInto_of_same_class_group`** and
+  **`..._of_opposite_class_group`**: any finite commutative group. If the order of `s` is even, `d r`
+  must be an odd multiple of `s`.
+* `LiftedTours.isHamiltonDecomposableInto_of_same_class`: when `r` is an odd multiple of an
+  element whose multiples meet every class.
 * **`LayerStages.isHamiltonDecomposableInto_of_same_class_clock`** (note clock).
 -/
 
@@ -118,15 +122,16 @@ theorem exists_step_tour [Finite A] {u : A} (top : AddSubgroup.zmultiples (cls s
   change cls s x - i • cls s u = 0
   simp only at hi; rw [hi, sub_self]
 
-/-- **Two steps in the same class.** -/
-theorem isHamiltonDecomposableInto_of_same_class [Finite A] {s r t e : A} {c₀ : ℤ} {a b : ℤ}
+/-- **Two steps in the same class modulo the third**, in any finite commutative group: `s` has even
+index `d ≥ 6`, and `r - t` is a multiple of `s`. If the order of `s` is even, `d r` must be an odd
+multiple of `s`. -/
+theorem isHamiltonDecomposableInto_of_same_class_group [Finite A] {s r t : A}
     (gen : AddSubgroup.closure {s, r, t} = ⊤)
-    (E : Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • e) c₀)
-    (hc₀ : addOrderOf s % 2 = 0 → c₀ % 2 = 1) (ha : r = a • e) (hb : t = b • e)
     (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (d6 : 6 ≤ (AddSubgroup.zmultiples s).index)
     (hm : 3 ≤ addOrderOf s) (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : r + t ≠ 0)
     (same : r - t ∈ AddSubgroup.zmultiples s)
-    (par : addOrderOf s % 2 = 0 → a % 2 = 1 ∧ b % 2 = 1) :
+    (par : addOrderOf s % 2 = 0 →
+      ∀ c : ℤ, (AddSubgroup.zmultiples s).index • r = c • s → c % 2 = 1) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   obtain ⟨z, hz⟩ := same
   simp only at hz
@@ -142,23 +147,25 @@ theorem isHamiltonDecomposableInto_of_same_class [Finite A] {s r t e : A} {c₀ 
     rwa [← ct, Set.pair_eq_singleton, ← AddSubgroup.zmultiples_eq_closure] at h3
   obtain ⟨c, T⟩ := exists_step_tour top
   obtain ⟨c', T'⟩ := exists_step_tour (ct ▸ top)
+  have eT := T.shift 0
+  have eT' := T'.shift 0
+  simp only [zero_add, zero_smul, natCast_zsmul] at eT eT'
   -- the parity of the shifts
-  have odd : ∀ {u : A} {a c : ℤ}, u = a • e → (addOrderOf s % 2 = 0 → a % 2 = 1) →
-      Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • u) c →
-        Int.gcd c (addOrderOf s) % 2 = 1 := by
-    intro u a c hu ha T
+  have o₁ : Int.gcd c (addOrderOf s) % 2 = 1 := by
     rcases Nat.mod_two_eq_zero_or_one (addOrderOf s) with m2 | m2
-    swap
+    · exact gcd_odd (Or.inr (par m2 c eT))
     · exact gcd_odd (Or.inl m2)
-    refine gcd_odd (Or.inr ?_)
-    have h3 := T.shift 0
-    have h4 := E.shift 0
-    simp only [zero_add, zero_smul] at h3 h4
-    have h5 := (E.order (c - a * c₀)).1 (by
-      rw [sub_smul, ← h3, mul_smul, ← h4, hu, smul_comm, sub_self])
-    have h6 := (show (2 : ℤ) ∣ addOrderOf s by exact_mod_cast Nat.dvd_of_mod_eq_zero m2).trans h5
-    have h7 : (a * c₀) % 2 = 1 := by rw [Int.mul_emod, ha m2, hc₀ m2]; rfl
-    omega
+  have o₂ : Int.gcd c' (addOrderOf s) % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one (addOrderOf s) with m2 | m2
+    · refine gcd_odd (Or.inr ?_)
+      have h3 : t = r + (-z) • s := by rw [neg_smul, hz]; abel
+      have h4 := par m2 (c' + (AddSubgroup.zmultiples s).index * z) (by
+        rw [add_smul, ← eT', h3, mul_smul, natCast_zsmul, ← smul_add]
+        congr 1; module)
+      have h5 : (((AddSubgroup.zmultiples s).index : ℤ) * z) % 2 = 0 := by
+        rw [Int.mul_emod, show ((AddSubgroup.zmultiples s).index : ℤ) % 2 = 0 by omega]; simp
+      omega
+    · exact gcd_odd (Or.inl m2)
   have adj : ∀ {u : A} {c : ℤ}, u ≠ 0 →
       Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • u) c →
         graph s (fun i => i • u) = circulantGraph {u} := by
@@ -173,8 +180,7 @@ theorem isHamiltonDecomposableInto_of_same_class [Finite A] {s r t e : A} {c₀ 
   have t0 : t ≠ 0 := fun h => t2 (by rw [h, add_zero])
   have G₁ := adj r0 T
   have G₂ := adj t0 T'
-  refine isHamiltonDecomposableInto_of_same_order T T' hd d6 hm (odd ha (fun h => (par h).1) T)
-    (odd hb (fun h => (par h).2) T') ?_ (η := fun i => i * -z) (fun i => ?_) ?_
+  refine isHamiltonDecomposableInto_of_same_order T T' hd d6 hm o₁ o₂ ?_ (η := fun i => i * -z) (fun i => ?_) ?_
   · rw [G₁, G₂, disjoint_left]
     intro x x' h h'
     rw [step_adj r0] at h
@@ -193,6 +199,53 @@ theorem isHamiltonDecomposableInto_of_same_class [Finite A] {s r t e : A} {c₀ 
     ext x y
     simp only [sup_adj, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
     tauto
+
+/-- **Two steps in the same class**, `r` a multiple of an element that meets every class. -/
+theorem isHamiltonDecomposableInto_of_same_class [Finite A] {s r t e : A} {c₀ : ℤ} {a : ℤ}
+    (gen : AddSubgroup.closure {s, r, t} = ⊤)
+    (E : Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • e) c₀)
+    (hc₀ : addOrderOf s % 2 = 0 → c₀ % 2 = 1) (ha : r = a • e)
+    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (d6 : 6 ≤ (AddSubgroup.zmultiples s).index)
+    (hm : 3 ≤ addOrderOf s) (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : r + t ≠ 0)
+    (same : r - t ∈ AddSubgroup.zmultiples s)
+    (par : addOrderOf s % 2 = 0 → a % 2 = 1) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
+  refine isHamiltonDecomposableInto_of_same_class_group gen hd d6 hm r2 t2 h1 h2 same
+    fun m2 c hc => ?_
+  have h4 := E.shift 0
+  simp only [zero_add, zero_smul, natCast_zsmul] at h4
+  have h5 := (E.order (c - a * c₀)).1 (by
+    rw [sub_smul, ← hc, mul_smul, ← h4, ha, smul_comm, sub_self])
+  have h6 := (show (2 : ℤ) ∣ addOrderOf s by exact_mod_cast Nat.dvd_of_mod_eq_zero m2).trans h5
+  have h7 : (a * c₀) % 2 = 1 := by rw [Int.mul_emod, par m2, hc₀ m2]; rfl
+  omega
+
+/-- The same when `r + t` is a multiple of `s`. -/
+theorem isHamiltonDecomposableInto_of_opposite_class_group [Finite A] {s r t : A}
+    (gen : AddSubgroup.closure {s, r, t} = ⊤)
+    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (d6 : 6 ≤ (AddSubgroup.zmultiples s).index)
+    (hm : 3 ≤ addOrderOf s) (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : r + t ≠ 0)
+    (same : r + t ∈ AddSubgroup.zmultiples s)
+    (par : addOrderOf s % 2 = 0 →
+      ∀ c : ℤ, (AddSubgroup.zmultiples s).index • r = c • s → c % 2 = 1) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
+  have e : circulantGraph {s, r, t} = circulantGraph {s, r, -t} := by
+    ext x y
+    simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
+    have : ∀ x y : A, x - y = -t ↔ y - x = t := fun x y => by rw [← neg_sub, neg_inj]
+    rw [this, this]; tauto
+  rw [e]
+  refine isHamiltonDecomposableInto_of_same_class_group ?_ hd d6 hm r2 (fun h => t2 ?_)
+    (fun h => h2 (by rw [h, neg_add_cancel])) (fun h => h1 ?_) (by rwa [sub_neg_eq_add]) par
+  · refine top_unique (gen ▸ (AddSubgroup.closure_le _).2 ?_)
+    have m := AddSubgroup.subset_closure (k := ({s, r, -t} : Set A))
+    rintro x (rfl | rfl | rfl)
+    · exact m (by simp)
+    · exact m (by simp)
+    · have := neg_mem (m (show -x ∈ ({s, r, -x} : Set A) by simp))
+      rwa [neg_neg] at this
+  · rw [← neg_add, neg_eq_zero] at h; exact h
+  · rwa [← sub_eq_add_neg, sub_eq_zero] at h
 
 end LiftedTours
 
@@ -254,7 +307,7 @@ theorem isHamiltonDecomposableInto_of_same_class_clock {n s r t : ℕ} (hs : 0 <
   have d6' : 6 ≤ (AddSubgroup.zmultiples (s : ZMod n)).index := by rwa [hidx]
   have hd' : (AddSubgroup.zmultiples (s : ZMod n)).index % 2 = 0 := by rwa [hidx]
   rcases same with h | h
-  · refine isHamiltonDecomposableInto_of_same_class gen E hc₀ (a := r) (b := t) (by simp) (by simp)
+  · refine isHamiltonDecomposableInto_of_same_class gen E hc₀ (a := r) (by simp)
       hd' d6' hm r2 t2 h1 h2 ?_ fun _ => by omega
     have := mem h
     push_cast at this; exact this
@@ -262,7 +315,7 @@ theorem isHamiltonDecomposableInto_of_same_class_clock {n s r t : ℕ} (hs : 0 <
         circulantGraph {(s : ZMod n), (r : ZMod n), -(t : ZMod n)} := by
       rw [circulantGraph_split, circulantGraph_split, circulantGraph_neg]
     rw [e3]
-    refine isHamiltonDecomposableInto_of_same_class ?_ E hc₀ (a := r) (b := -t) (by simp) (by simp)
+    refine isHamiltonDecomposableInto_of_same_class ?_ E hc₀ (a := r) (by simp)
       hd' d6' hm r2 (fun h => t2 (by rw [← neg_eq_zero]; simpa [neg_add] using h))
       (fun h => h2 (by rw [h, neg_add_cancel])) (fun h => h1 (by rwa [← sub_eq_add_neg, sub_eq_zero]
         at h)) ?_ fun _ => by omega
