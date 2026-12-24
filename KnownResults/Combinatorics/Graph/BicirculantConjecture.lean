@@ -1,18 +1,18 @@
 module
 
 public import KnownResults.Combinatorics.Graph.BicirculantOneSpoke
+public import KnownResults.Combinatorics.Graph.IGraphHamiltonian
 
 /-!
-# The conjecture on bicirculants, from the theorem on I-graphs
+# Connected bicirculants are Hamiltonian
 
-A regular graph on two copies of the integers modulo `m`, kept by the rotation of both copies at once, is a **bicirculant**.
-The conjecture of S. Bonvicini, T. Pisanski and A. Žitnik says that a connected one of degree 2 or more has a Hamilton
-cycle, unless it is a generalized Petersen graph `G(m, 2)` with `m ≡ 5 (mod 6)`.
+A regular graph on two copies of the integers modulo `m`, kept by the rotation of both copies at once, is a
+**bicirculant**. The conjecture of S. Bonvicini, T. Pisanski and A. Žitnik says that a connected one of degree 2 or more
+has a Hamilton cycle, unless it is a generalized Petersen graph `G(m, 2)` with `m ≡ 5 (mod 6)`.
 
 * `SimpleGraph.petersenTwo`: the graph `G(m, 2)`.
-* **`SimpleGraph.exists_isHamiltonianCycle_of_rotation`**: the conjecture, if the theorem on I-graphs
-  (`SimpleGraph.IGraphTheorem`) holds. It is stated for any graph on `ZMod m × Fin 2`, as in the problem
-  [arxiv-2504.16205](https://lefttosolve.com/p/arxiv-2504.16205) of Left to Solve.
+* **`SimpleGraph.exists_isHamiltonianCycle_of_rotation`**: the conjecture. It is stated for any graph on `ZMod m × Fin
+  2`, as in the problem [arxiv-2504.16205](https://lefttosolve.com/p/arxiv-2504.16205) of Left to Solve.
 
 **Source.** S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", preprint,
 [arXiv:2504.16205](https://arxiv.org/abs/2504.16205) (v3), Conjecture 1, p. 2.
@@ -112,8 +112,9 @@ private def swapIso (R T : Set (ZMod m)) (s : ZMod m) : bicirculant R {s} T ≃g
       rw [← neg_sub, neg_inj]
     · exact Iff.rfl
 
-/-- **The conjecture on bicirculants**, from the theorem on I-graphs. -/
-theorem exists_isHamiltonianCycle_of_rotation (hI : IGraphTheorem) (m : ℕ) [NeZero m] (G : SimpleGraph (ZMod m × Fin 2))
+/-- **The conjecture on bicirculants**: a connected one of degree 2 or more has a Hamilton cycle, apart from `G(m, 2)`
+with `m` congruent to 5 modulo 6. -/
+theorem exists_isHamiltonianCycle_of_rotation (m : ℕ) [NeZero m] (G : SimpleGraph (ZMod m × Fin 2))
     (d : ℕ) (hrot : ∀ u v, G.Adj u v → G.Adj (u.1 + 1, u.2) (v.1 + 1, v.2)) (hreg : ∀ v, (G.neighborSet v).ncard = d)
     (hd : 2 ≤ d) (hconn : G.Connected)
     (hex : ¬ ∃ m' : ℕ, ∃ _ : NeZero m', m' % 6 = 5 ∧ Nonempty (G ≃g petersenTwo m')) :
@@ -175,7 +176,7 @@ theorem exists_isHamiltonianCycle_of_rotation (hI : IGraphTheorem) (m : ℕ) [Ne
         rw [hs, Set.ncard_singleton] at hRS
         omega
       rw [hs] at hconn' ⊢
-      refine isHamiltonian_bicirculant_of_igraph hI (hsymm 0) (hsymm 1) hR0 hT0 (by omega) hRne hconn' ?_
+      refine isHamiltonian_bicirculant_of_igraph iGraphTheorem (hsymm 0) (hsymm 1) hR0 hT0 (by omega) hRne hconn' ?_
       rintro ⟨a, b, hRa, hTb, hm, h⟩
       let e' : bicirculant R {s} T ≃g G := by rw [← hs]; exact e
       -- the smaller step generates everything
