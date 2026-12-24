@@ -287,6 +287,27 @@ def eight_classes(c: Choice) -> bool:
     return False
 
 
+def many_classes(c: Choice) -> bool:
+    """A cyclic subgroup of index 24, modulo which the steps are those of the pattern on Z_2 x Z_12."""
+    g = c.g
+    if g.size % 24:
+        return False
+    back = {u: g.times(-1, u) for u in (c.s, c.r, c.t)}
+    for G in {group for group in c.mult.values() if len(group) * 24 == g.size}:
+        for x, y, z in permutations((c.s, c.r, c.t)):
+            for s, r, t in product((x, back[x]), (y, back[y]), (z, back[z])):
+                line = {g.times(k, s) for k in range(12)}
+                if len({g.add(p, q) for p in line for q in G}) * 2 != g.size:
+                    continue
+                if g.add(r, g.times(-2, s)) not in G or g.times(2, g.add(t, g.times(-1, s))) not in G:
+                    continue
+                if any(g.add(t, g.times(-1, p)) in G for p in line):
+                    continue
+                if c.mult.get(g.add(g.times(2, r), g.times(-4, t))) == G:
+                    return True
+    return False
+
+
 def beside_odd_index(c: Choice) -> bool:
     return even(c, 8) and c.g.size // len(c.mult[c.r]) % 2 == 1
 
@@ -333,7 +354,7 @@ HERE = {
     "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
     "LiftedWhole.lean: one whole tour, 2t a multiple of s": whole_zigzag,
     "LiftedThree.lean: three whole tours, one class of index 3": three_whole,
-    "LiftedPattern.lean: a pattern on 8 classes": eight_classes,
+    "LiftedPattern.lean: a pattern on 8 or 24 classes": lambda c: eight_classes(c) or many_classes(c),
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,

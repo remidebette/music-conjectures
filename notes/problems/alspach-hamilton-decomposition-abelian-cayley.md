@@ -357,8 +357,10 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   edges; the kernel checks it once. It serves every finite commutative group that maps onto `Q` with the multiples of
   one element `g` as kernel, if each walk comes back `c g` higher with `c` prime to the order of `g`. Three
   patterns on `ZMod 2 × ZMod 4`, found by a search, are in the file, with the three elements that must generate the
-  multiples of `g`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 923
-  choices, 9 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
+  multiples of `g`. A fourth one, on `ZMod 2 × ZMod 12`, has the steps `(0, 1)`, `(0, 2)`, `(1, 1)` there and asks only that
+  `2 r - 4 t` generate the multiples of `g`; `(0, 1)`, `(2, 2)`, `(3, 1)` in `ZMod 6 × ZMod 12` are an example. The unconfirmed
+  preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 387
+  choices, 57 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
   of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. The choices with a step of
   index 2 and only even shifts need another way where the group has no such quotient (next item).
 - **An even number of layers, one exchange more, in any finite commutative group** (`EvenLayers.lean`,
@@ -398,11 +400,11 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   numbered places (`Coding`). The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 092
   choices, 199 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 47 012 are settled and 1 636 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle 1 588 of these, which
-  leaves 48:
-  - All 48 are in groups of 72 elements. There are three layers of 24 places where the third step makes 12 tours, or two
-    layers of 36 where it makes 6: more than the exchanges between the layers can join.
+  hypotheses, not proof). Of the 48 648 choices of three steps, 47 060 are settled and 1 588 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle all of these. So no
+  choice is left there, once the two branches are together:
+  - The count is for three steps with six different neighbours in products of two note clocks. Products of three, and steps
+    equal to their own opposite, are not in it.
   - *Larger groups, a random sample*: of 15 394 choices in products of 73 to 144 elements, 39 are left with all these
     theorems. In most of them, `x a` is an odd multiple of both `b` and `c` in three layers, or the third step makes
     too many tours in few layers.

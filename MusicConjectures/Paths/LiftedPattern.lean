@@ -17,7 +17,8 @@ class modulo `g`. Here the classes are any finite group `Q`, and the three tours
   `Q` whose kernel is the multiples of `g`. If each walk comes back `c i` times `g` higher, with
   `c i` prime to the order of `g`, there are three Hamilton cycles.
 
-So one pattern serves infinitely many groups. The method is our own.
+So one pattern serves infinitely many groups. The method is our own. The file has three patterns on
+`ZMod 2 × ZMod 4` and one on `ZMod 2 × ZMod 12`.
 -/
 
 @[expose] public section
@@ -232,9 +233,9 @@ theorem isHamiltonDecomposableInto_of_mem [Finite A] [Fintype Q] [DecidableEq Q]
 
 /-! ### Three patterns on `ZMod 2 × ZMod 4` -/
 
-/-- The moves listed for the classes `(0, 0)`, `(0, 1)`, …, `(1, 3)`. -/
-def table (L : Fin 3 → List Move) (i : Fin 3) (X : ZMod 2 × ZMod 4) : Move :=
-  (L i).getD (4 * X.1.val + X.2.val) (0, true)
+/-- The moves listed for the classes `(0, 0)`, `(0, 1)`, …, `(1, M - 1)`. -/
+def table {M : ℕ} (L : Fin 3 → List Move) (i : Fin 3) (X : ZMod 2 × ZMod M) : Move :=
+  (L i).getD (M * X.1.val + X.2.val) (0, true)
 
 /-- The steps in the classes `(0, 1)`, `(1, 0)`, `(1, 2)` of `ZMod 2 × ZMod 4`. -/
 def one : Pattern (ZMod 2 × ZMod 4) where
@@ -340,6 +341,51 @@ theorem isHamiltonDecomposableInto_three [Finite A] (φ : A →+ ZMod 2 × ZMod 
     · convert h0 using 2; simp
     · convert h1 using 2; simp; module
     · convert h2 using 2; simp; module
+
+/-! ### A pattern on `ZMod 2 × ZMod 12` -/
+
+/-- The steps in the classes `(0, 1)`, `(0, 2)`, `(1, 1)` of `ZMod 2 × ZMod 12`. -/
+def four : Pattern (ZMod 2 × ZMod 12) where
+  e := ![(0, 1), (0, 2), (1, 1)]
+  next := table
+    ![
+      [(2, true), (2, true), (0, false), (1, true), (1, false), (1, true), (1, false), (0,
+       true), (0, true), (0, true), (2, true), (2, false), (2, false), (0, false), (2, true), (1,
+       true), (0, false), (2, true), (1, false), (0, true), (1, false), (1, false), (0, false),
+       (2, true)],
+      [(0, true), (2, false), (2, false), (0, false), (2, true), (2, false), (0, true), (1,
+       true), (1, false), (1, true), (1, true), (0, false), (1, true), (1, false), (0, true), (2,
+       true), (2, false), (1, true), (2, false), (0, false), (0, true), (2, false), (1, false),
+       (0, false)],
+      [(0, false), (1, true), (1, false), (0, true), (0, true), (0, true), (2, true), (2,
+       false), (1, true), (2, false), (2, false), (1, true), (1, false), (1, true), (0, false),
+       (2, false), (1, false), (0, false), (0, false), (2, true), (2, false), (1, true), (2,
+       false), (0, true)]]
+
+theorem ok_four : four.Ok 24 := by decide +kernel
+
+/-- **The pattern `four`**: the multiples of `g` have index 24, and modulo them the steps are `(0,
+1)`, `(0, 2)`, `(1, 1)` in `ZMod 2 × ZMod 12`. `2 r - 4 t` must generate the multiples of `g`. The
+steps `(0, 1)`, `(2, 2)`, `(3, 1)` of `ZMod 6 × ZMod 12` are an example. -/
+theorem isHamiltonDecomposableInto_four [Finite A] (φ : A →+ ZMod 2 × ZMod 12)
+    (ker : ∀ x, φ x = 0 ↔ x ∈ AddSubgroup.zmultiples g) {s r t : A} (hs : φ s = (0, 1))
+    (hr : φ r = (0, 2)) (ht : φ t = (1, 1)) (s2 : s + s ≠ 0) (r2 : r + r ≠ 0) (t2 : t + t ≠ 0)
+    (sr : s ≠ r) (st : s ≠ t) (rt : r ≠ t) (sr' : s + r ≠ 0) (st' : s + t ≠ 0) (rt' : r + t ≠ 0)
+    (h : g ∈ AddSubgroup.zmultiples ((2 : ℤ) • r - (4 : ℤ) • t)) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
+  have cnt : ∀ i j, four.count 24 i j =
+      (![![0, -2, 4], ![0, 2, -4], ![0, 2, -4]] : Fin 3 → Fin 3 → ℤ) i j := by
+    decide +kernel
+  refine isHamiltonDecomposableInto_of_mem ok_four (by omega) φ ker (fun i => ?_) s2 r2 t2 sr st rt
+    sr' st' rt' fun i => ?_
+  · fin_cases i
+    exacts [hs, hr, ht]
+  · simp only [cnt, Fin.sum_univ_three]
+    fin_cases i
+    · rw [← AddSubgroup.zmultiples_neg]
+      convert h using 2; simp; module
+    · convert h using 2; simp; module
+    · convert h using 2; simp; module
 
 end Pattern
 

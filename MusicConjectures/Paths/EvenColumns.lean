@@ -6,11 +6,11 @@ public import MusicConjectures.Paths.WrapLayers
 # Six neighbours, one exchange more, with steps of even index in the layer
 
 `WrapLayers.lean` needs an edge of the first tour of a layer that the move `s` takes to an edge
-passed the same way round. `ColumnTours.exists_hasPair` finds one if the multiples of both steps `a`
-and `b` have an odd number of classes. Here both numbers are even, and `s` is an even multiple of
-`a` plus an even multiple of `b`. In the columns of the multiples of `a`, one switched square in each
-gap makes one tour, that passes the columns upwards and downwards in turn. The move `s` goes an even
-number of columns to the right, so it leads to a column passed the same way round.
+passed the same way round. `ColumnTours.exists_hasPair` finds one if the multiples of both steps
+`a` and `b` have an odd number of classes. Here both numbers are even, and `s` is an even multiple
+of `a` plus an even multiple of `b`. In the columns of the multiples of `a`, one switched square
+in each gap makes one tour, that passes the columns upwards and downwards in turn. The move `s`
+goes an even number of columns to the right, so it leads to a column passed the same way round.
 
 * `ColumnTours.exists_hasPair_even`: the pair of edges.
 * **`LayerStages.isHamiltonDecomposableInto_of_layers_wrap_even`**: the theorem in any finite
@@ -143,10 +143,10 @@ universe u
 
 /-- **Six neighbours, one exchange more, even case.** `a`, `b`, `c` generate a finite commutative
 group; `b` and `c` reach a subgroup `H` of 17 elements or more, with an odd number `x ≥ 3` of
-classes. In `H`, the multiples of `b` and those of `c` have an even number of classes, a homomorphism
-to `ZMod 2` sends `b` and `c` to 1, and `x a` is an even multiple of `b` plus an even multiple of `c`.
-If `a` alone makes an even number of tours, `x + 1` at most, the graph splits into three Hamilton
-cycles. -/
+classes. In `H`, the multiples of `b` and those of `c` have an even number of classes, a
+homomorphism to `ZMod 2` sends `b` and `c` to 1, and `x a` is an even multiple of `b` plus an even
+multiple of `c`. If `a` alone makes an even number of tours, `x + 1` at most, the graph splits
+into three Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_layers_wrap_even {A : Type u} [AddCommGroup A] [Finite A]
     {a b c : A} {H : AddSubgroup A} (st : Steps b c) (hH : AddSubgroup.closure {b, c} = H)
     (hg : AddSubgroup.closure {a, b, c} = ⊤) (hx : 3 ≤ H.index) (hx2 : Odd H.index)
