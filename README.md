@@ -178,8 +178,9 @@ generators print).
 | `scripts/backbite_keys.py` | prints the keyed certificate and its check modules for the hexagonal pads; nothing in it is trusted |
 | `scripts/fuglede_small.js` | Fuglede's question on small pulse cycles in exact integers: every subset of `ℤ/n` (`--brute`), the zero sets a spectral set that does not tile would need (`--classes`), the orders outside the claimed families (`--orders`); enumeration, not proof |
 | `scripts/fuglede_three_primes.py` | for pulse cycles with three primes, which sizes of a spectral rhythm the general steps settle (removing an odd prime, the count of a spectrum modulo the cofactor, a size divisible by the cofactor); a plan check, not a proof |
-| `scripts/fuglede_180_fifteen.cpp` | spectral rhythms of 15 onsets on 180 pulses: the zero sets that fail the tiling test and still carry a 15-clique (a spectrum); exploration, not proof |
-| `scripts/fuglede_180_fifteen_realise.py` | spectral rhythms of 15 onsets on 180 pulses: no rhythm has one of the 20 minimal zero sets and fails the tiling test (exact Farkas certificates, `glpsol` as oracle); exploration, not proof |
+| `scripts/fuglede_36q_delsarte.py` | spectral rhythms of 3q onsets on 36q pulses (15 on 180, 21 on 252): the non-tiling zero sets with no 3q-clique by the Delsarte bound (exact dual certificates, `glpsol` as oracle); exploration, not proof |
+| `scripts/fuglede_36q_cliques.cpp` | the same rhythms: the zero sets left that fail the tiling test and still carry a 3q-clique (a spectrum); exploration, not proof |
+| `scripts/fuglede_36q_realise.py` | the same rhythms: no rhythm has one of those zero sets and fails the tiling test (exact Farkas certificates, `glpsol` as oracle); exploration, not proof |
 | `scripts/symmetric_chords.js`, `scripts/symmetric_chords.py` | test of our conjecture on the chords whose notes are all interchangeable (`Paths/SymmetricChords`): candidates, then which are symmetric (enumeration, not proof) |
 | `scripts/bicirculant_cycles.py` | Hamiltonian cycles of the triad graphs (cyclic Haar graphs) of the note clocks of 3 to 16 notes, one per class of offsets, and the first note clock where no two offsets differ by a unit (enumeration, not proof) |
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |

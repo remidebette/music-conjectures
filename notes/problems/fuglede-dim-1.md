@@ -205,12 +205,12 @@ is proved with the equal splitting of a node, without the bound on its level.
   (`exists_isTiling_of_card_eq_thirty`, the same route with cofactor 20 < 30 and the complements
   {0, 5} or {0, 10} of ℤ/20). With the steps above, every other size of 180 but 15 is settled too
   (`scripts/fuglede_three_primes.py`), but the theorem for all of 180 is not written here.
-- **Computed, not in Lean: 15 onsets on 180.** Uyar's route needs cofactor < p c: 20 is not below
-  15 (p = 3), nor 36 (p = 5), and his Theorems B and C do not reach 180. Two scripts close it by
-  computer: no 15-onset rhythm of ℤ/180 is spectral without tiling
-  ([fuglede-180-fifteen.md](fuglede-180-fifteen.md)). 180 is known, unrefereed elsewhere
-  (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300, the script leaves also
-  21 onsets on 252 and 15, 45 on 270.
+- **Computed, not in Lean: 15 onsets on 180, 21 onsets on 252.** Uyar's route needs cofactor
+  < p c: on 180, 20 is not below 15 (p = 3), nor 36 (p = 5), and his Theorems B and C do not reach
+  180. Three scripts close both by computer: no 15-onset rhythm of ℤ/180 and no 21-onset rhythm
+  of ℤ/252 is spectral without tiling ([fuglede-36q.md](fuglede-36q.md)). 180 is known,
+  unrefereed elsewhere (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300,
+  the script leaves also 15 and 45 onsets on 270.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 

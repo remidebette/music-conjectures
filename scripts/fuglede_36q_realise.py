@@ -1,54 +1,57 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Spectral rhythms of 15 onsets on 180 pulses, step 1: can a 15-onset rhythm have one of the
-zero sets that a counterexample to Fuglede's conjecture would need?
+"""Spectral rhythms of 3q onsets on 36q pulses (q = 5: 15 on 180; q = 7: 21 on 252), step 2: can
+a rhythm have one of the zero sets that a counterexample to Fuglede's conjecture would need?
 
 Exploration, not a Lean proof. Each infeasibility below is a certificate checked in exact rational
 arithmetic (`fractions`); GLPK (the `glpsol` program) only proposes the certificates.
 
-The question. `scripts/fuglede_180_fifteen.cpp` lists the 20 minimal zero sets P (sets of
-divisors d of 180, d > 1) such that the Cayley graph on Z/180 with the elements of order in P has
-a 15-clique and P fails the tiling test. A rhythm A with |A| = 15 and Phi_d | A(X) for every d in P
-is then spectral (a 15-clique B is a spectrum), so a counterexample on 180 pulses exists exactly
-when, for some P,
+The question. Write N = 36q, K = 3q. `fuglede_36q_delsarte.py` and `fuglede_36q_cliques.cpp`
+list the zero sets P (sets of divisors d > 1 of N) that fail the tiling test and whose Cayley
+graph on Z/N (the elements of order in P) may have a K-clique: the minimal ones with a clique,
+and those the search left undecided. A rhythm A with |A| = K and Phi_d | A(X) for every d in P
+is then spectral (a K-clique B is a spectrum), so a counterexample on N pulses exists exactly
+when, for some P with a clique,
 
-    a 15-subset A of Z/180 has Phi_d | A for every d in P, and Z_A fails the tiling test,
+    a K-subset A of Z/N has Phi_d | A for every d in P, and Z_A fails the tiling test,
 
-where the tiling test is "3, 5, 15 all in Z_A, or 9, 5, 45 all in Z_A" (Coven and Meyerowitz,
+where the tiling test is "3, q, 3q all in Z_A, or 9, q, 9q all in Z_A" (Coven and Meyerowitz,
 J. Algebra 212 (1999), Theorems A and B1: (T1) and (T2) for a size with two prime factors).
 
-Rational rows. Write a in Z/180 as (j, k, r, s) with j = a mod 4, k = a mod 5, a mod 9 = r + 3s
-(r, s in {0, 1, 2}). For d = 2^x 5^y 3^z, A(zeta_d) = 0 is equivalent, after a Galois conjugation,
-to sum over A of zeta_(2^x)^j zeta_(5^y)^k zeta_(3^z)^(r + 3s) = 0. The three cyclotomic fields
+Rational rows. Write a in Z/N as (j, k, r, s) with j = a mod 4, k = a mod q, a mod 9 = r + 3s
+(r, s in {0, 1, 2}). For d = 2^x q^y 3^z, A(zeta_d) = 0 is equivalent, after a Galois conjugation,
+to sum over A of zeta_(2^x)^j zeta_(q^y)^k zeta_(3^z)^(r + 3s) = 0. The three cyclotomic fields
 are linearly disjoint, so this is the tensor product of three rational conditions, one per prime:
     2^x: x = 0 the sum over j; x = 1 the alternating sum; x = 2 the two differences j=0 - j=2 and
          j=1 - j=3 (1, i are a basis);
-    5^y: y = 0 the sum over k; y = 1 the values at k = 1..4 minus the value at k = 0;
+    q^y: y = 0 the sum over k; y = 1 the values at k = 1..q-1 minus the value at k = 0;
     3^z: z = 0 the sum; z = 1 the sums over s at r = 1, 2 minus that at r = 0; z = 2 for each r,
          the values at s = 1, 2 minus that at s = 0 (1, zeta_9, zeta_9^2 are a basis over Q(zeta_3)).
 Each row has coefficients in {-1, 0, 1} and there are phi(d) of them; Phi_d | A iff all vanish.
 `check_rows` compares this with exact division by Phi_d on random and structured rhythms.
 
-Cases. Z_A fails the tiling test iff 5 is not in Z_A, or 5 is in Z_A, (3, 15) are not both in
-Z_A and (9, 45) are not both in Z_A. Through the rows:
-    5 not in Z_A      iff the counts of A modulo 5 are not all equal;
-    3 and 15 in Z_A   iff for each k the counts of A at (k, r) do not depend on r;
-    9 and 45 in Z_A   iff for each (k, r) the counts at (k, r, s) do not depend on s.
-A translation by 36 moves k by 1, by 40 moves r by 1, by 15 moves s by 2 and keeps k and r.
-So, up to translation, a counterexample satisfies one of the following, besides Phi_d | A (d in P):
-    "no5" (only if 5 is not in P): count(k = 0) > count(k = 1);
-    "k<k0>r<r0>" (k0 in Z/5, r0 in Z/3): Phi_5 | A, count(k=0, r=0) > count(k=0, r=1), and
+Cases. Z_A fails the tiling test iff q is not in Z_A, or q is in Z_A, (3, 3q) are not both in
+Z_A and (9, 9q) are not both in Z_A. Through the rows:
+    q not in Z_A       iff the counts of A modulo q are not all equal;
+    3 and 3q in Z_A    iff for each k the counts of A at (k, r) do not depend on r;
+    9 and 9q in Z_A    iff for each (k, r) the counts at (k, r, s) do not depend on s.
+A translation by 36 moves k by 1 (36 = 1 mod 5 and mod 7); one by a multiple of 4q moves r by 1;
+one by a multiple of 12q moves s by q (mod 3) and keeps k and r. So, up to translation, a
+counterexample satisfies one of the following, besides Phi_d | A (d in P):
+    "noq" (only if q is not in P): count(k = 0) > count(k = 1);
+    "k<k0>r<r0>" (k0 in Z/q, r0 in Z/3): Phi_q | A, count(k=0, r=0) > count(k=0, r=1), and
         count(k0, r0, s=0) > count(k0, r0, s=1).
-Each case is an integer program in 180 variables in {0, 1}. Branch and bound decides it: at every
-leaf a Farkas certificate (multipliers for the rows, nonnegative ones for the inequalities) is
-found by GLPK in floating point, rounded to rationals, and checked exactly: the combined
-inequality c . x <= beta holds for every solution, and the minimum of c . x over the box of the
-leaf is above beta. A 0/1 point found on the way is checked exactly and reported.
+Each case is an integer program in N variables in {0, 1}. Branch and bound decides it, branching
+on the variable (among 8 tried) whose two children the LP closes best: at every leaf a Farkas
+certificate (multipliers for the rows, nonnegative ones for the inequalities) is found by GLPK in
+floating point, rounded to rationals, and checked exactly: the combined inequality c . x <= beta
+holds for every solution, and the minimum of c . x over the box of the leaf is above beta. A 0/1
+point found on the way is checked exactly and reported.
 
-Usage:
-    python scripts/fuglede_180_fifteen_realise.py          all 20 patterns (glpsol on PATH)
-    python scripts/fuglede_180_fifteen_realise.py --check  only check the rows against Phi_d
+Usage (glpsol on PATH; the zero sets as `fuglede_36q_cliques.cpp` prints them):
+    python scripts/fuglede_36q_realise.py --q 5 cliques5.txt
+    python scripts/fuglede_36q_realise.py --q 7 --check       only check the rows against Phi_d
 """
 import os
 import random
@@ -59,19 +62,17 @@ import tempfile
 from fractions import Fraction
 from math import gcd
 
-N, K = 180, 15
-DIVISORS = [d for d in range(2, N + 1) if N % d == 0]
+Q = 5
+N, K = 36 * Q, 3 * Q
+DIVISORS = []
 
-MINIMAL = [
-    [5, 6, 12, 30, 60], [3, 10, 30, 45, 90], [9, 10, 15, 30, 45, 90],
-    [3, 5, 6, 18, 30, 36, 45, 60, 90], [5, 6, 30, 36, 180], [3, 10, 18, 30, 45, 180],
-    [3, 5, 18, 30, 36, 45, 180], [3, 20, 45, 60, 180], [9, 15, 20, 45, 60, 180],
-    [3, 5, 10, 12, 18, 36, 45, 60, 180], [3, 5, 10, 12, 30, 36, 45, 60, 180], [5, 18, 36, 90, 180],
-    [6, 10, 15, 30, 36, 45, 90, 180], [10, 15, 18, 30, 36, 45, 90, 180],
-    [6, 10, 12, 15, 45, 60, 90, 180], [6, 9, 10, 15, 18, 45, 60, 90, 180],
-    [6, 12, 15, 20, 30, 45, 60, 90, 180], [6, 10, 15, 36, 45, 60, 90, 180],
-    [15, 18, 20, 36, 45, 60, 90, 180], [6, 15, 20, 30, 36, 45, 60, 90, 180],
-]
+
+def configure(q):
+    global Q, N, K, DIVISORS, INDEX
+    Q, N, K = q, 36 * q, 3 * q
+    DIVISORS = [d for d in range(2, N + 1) if N % d == 0]
+    INDEX = {coords(a): a for a in range(N)}
+
 
 # ---------- exact cyclotomic divisibility (independent of the rows) ----------
 
@@ -118,11 +119,11 @@ def zero_set(A):
 
 
 def tiles(Z):
-    return (3 in Z and 5 in Z and 15 in Z) or (9 in Z and 5 in Z and 45 in Z)
+    return (3 in Z and Q in Z and 3 * Q in Z) or (9 in Z and Q in Z and 9 * Q in Z)
 
 
 def find_spectrum(Z):
-    """A 15-clique containing 0 in the graph on Z/180 joining x, y when the order of x - y is in Z."""
+    """A K-clique containing 0 in the graph on Z/N joining x, y when the order of x - y is in Z."""
     S = {x for x in range(1, N) if N // gcd(x, N) in Z}
 
     def ext(cl, cands):
@@ -142,10 +143,10 @@ def find_spectrum(Z):
 
 
 def coords(a):
-    return (a % 4, a % 5, (a % 9) % 3, (a % 9) // 3)
+    return (a % 4, a % Q, (a % 9) % 3, (a % 9) // 3)
 
 
-INDEX = {coords(a): a for a in range(N)}
+INDEX = {}
 
 
 def val(n, p):
@@ -158,7 +159,7 @@ def val(n, p):
 
 def ops(x, y, z):
     o2 = {0: [[1, 1, 1, 1]], 1: [[1, -1, 1, -1]], 2: [[1, 0, -1, 0], [0, 1, 0, -1]]}[x]
-    o5 = [[1] * 5] if y == 0 else [[(k == kk) - (k == 0) for k in range(5)] for kk in range(1, 5)]
+    o5 = [[1] * Q] if y == 0 else [[(k == kk) - (k == 0) for k in range(Q)] for kk in range(1, Q)]
     if z == 0:
         o3 = [[1] * 9]
     elif z == 1:
@@ -170,7 +171,7 @@ def ops(x, y, z):
 
 
 def rows(d):
-    o2, o5, o3 = ops(val(d, 2), val(d, 5), val(d, 3))
+    o2, o5, o3 = ops(val(d, 2), val(d, Q), val(d, 3))
     out = []
     for R2 in o2:
         for R5 in o5:
@@ -187,13 +188,13 @@ def rows(d):
 def check_rows(trials=600, seed=1):
     rnd = random.Random(seed)
     R = {d: rows(d) for d in DIVISORS}
-    tests = [[12 * i for i in range(15)]]
+    tests = [[12 * i for i in range(K)]]
     for _ in range(trials // 2):
         tests.append(rnd.sample(range(N), K))
     for _ in range(trials // 2):
         A = set()
         while len(A) < K:
-            g = rnd.choice([2, 3, 4, 5, 6, 9, 10, 15])
+            g = rnd.choice([2, 3, 4, Q, 6, 9, 2 * Q, 3 * Q])
             st = rnd.randrange(N)
             A |= {(st + N // g * i) % N for i in range(g)}
         tests.append(sorted(A))
@@ -224,12 +225,12 @@ def cases(P):
     """(name, equality rows, rows that must be <= -1)."""
     base = [co for d in P for co in rows(d)]
     out = []
-    if 5 not in P:
-        out.append(("no5", base, [minus(count(lambda j, k, r, s: k == 1),
+    if Q not in P:
+        out.append(("noq", base, [minus(count(lambda j, k, r, s: k == 1),
                                         count(lambda j, k, r, s: k == 0))]))
-    eqs = base if 5 in P else base + rows(5)
+    eqs = base if Q in P else base + rows(Q)
     q1 = minus(count(lambda j, k, r, s: k == 0 and r == 1), count(lambda j, k, r, s: k == 0 and r == 0))
-    for k0 in range(5):
+    for k0 in range(Q):
         for r0 in range(3):
             q2 = minus(count(lambda j, k, r, s: (k, r, s) == (k0, r0, 1)),
                        count(lambda j, k, r, s: (k, r, s) == (k0, r0, 0)))
@@ -353,20 +354,45 @@ def decide(eqs, ineqs, tmp):
                 if exact_ok(xi, eqs, ineqs):
                     return "solution", [a for a in range(N) if xi[a]]
                 frac = free
-            b = min(frac, key=lambda a: abs(x[a] - 0.5))
+            best = None
+            for a in sorted(frac, key=lambda a: abs(x[a] - 0.5))[:8]:
+                closed = sum(primal(eqs, ineqs, {**fixed, a: v}, tmp) is None for v in (0, 1))
+                if best is None or closed > best[0]:
+                    best = (closed, a)
+                if closed == 2:
+                    break
+            b = best[1]
         stack.append({**fixed, b: 0})
         stack.append({**fixed, b: 1})
     return "infeasible", nodes
 
 
+def read_patterns(path):
+    pats = []
+    with open(path) as f:
+        for line in f:
+            p = line.split()
+            if len(p) == 2 and p[0] in ("clique", "undecided"):
+                pats.append((p[0], [int(d) for d in p[1].split(",")]))
+    return pats
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--q", type=int, default=5)
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("patterns", nargs="?")
+    args = ap.parse_args()
+    configure(args.q)
     n, hits = check_rows()
-    print(f"rows agree with division by Phi_d on {n} rhythms ({hits} divisibilities)", flush=True)
-    if "--check" in sys.argv:
+    print(f"N = {N}: rows agree with division by Phi_d on {n} rhythms ({hits} divisibilities)",
+          flush=True)
+    if args.check:
         return
-    survivors = []
+    survivors, nodes = [], 0
     with tempfile.TemporaryDirectory() as tmp:
-        for P in MINIMAL:
+        for kind, P in read_patterns(args.patterns):
             total, found = 0, None
             for name, eqs, ineqs in cases(P):
                 status, info = decide(eqs, ineqs, tmp)
@@ -374,16 +400,18 @@ def main():
                     found = (name, info)
                     break
                 total += info
+            nodes += total
             if found:
                 A = found[1]
                 Z = zero_set(A)
                 B = find_spectrum(Z)
-                print(f"{P}: case {found[0]}: A = {A}, Z_A = {Z}, tiles: {tiles(Z)}, B = {B}",
-                      flush=True)
+                print(f"{P} ({kind}): case {found[0]}: A = {A}, Z_A = {Z}, tiles: {tiles(Z)}, "
+                      f"B = {B}", flush=True)
                 survivors.append((P, A))
             else:
-                print(f"{P}: no 15-onset rhythm ({len(cases(P))} cases, {total} nodes)", flush=True)
-    print("patterns with a rhythm:", len(survivors))
+                print(f"{P} ({kind}): no {K}-onset rhythm ({len(cases(P))} cases, {total} nodes)",
+                      flush=True)
+    print(f"patterns with a rhythm: {len(survivors)}; nodes in all: {nodes}")
 
 
 if __name__ == "__main__":
