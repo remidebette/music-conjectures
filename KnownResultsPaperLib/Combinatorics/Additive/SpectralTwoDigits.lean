@@ -637,6 +637,245 @@ theorem Qc_eq_of_not_pureOne (hrow : RowOrth A B x y (1 + 1) z w)
 
 end MatrixPart
 
+/-! ### Lemma 6: erasing the matched digit -/
+
+section Erasure
+
+variable (A z) in
+/-- Level 2 of the rows: the characters of order `p ^ 2` of `z` sum to `0`, for every twist. -/
+def PureTwo : Prop :=
+  ∀ u : ℕ, ¬ p ∣ u → ∑ a ∈ A, stdAddChar ((u : ZMod (p ^ (1 + 1))) * z a) = 0
+
+/-- At level 2 the values of `z` in a class modulo `p` are equally often taken. -/
+theorem card_filter_z_mul (hpure : PureTwo A z) (ζ : ZMod (p ^ (1 + 1))) :
+    (A.filter fun a => z a = ζ).card * p = (rowClass A z (ζ.val % p)).card := by
+  classical
+  have h0 : ∑ u ∈ (Finset.range (p ^ (1 + 1))).filter (fun u => ¬ p ∣ u), ∑ a ∈ A,
+      stdAddChar ((u : ZMod (p ^ (1 + 1))) * (z a - ζ)) = 0 := by
+    refine Finset.sum_eq_zero fun u hu => ?_
+    rw [show ∑ a ∈ A, stdAddChar ((u : ZMod (p ^ (1 + 1))) * (z a - ζ)) =
+        stdAddChar (-((u : ZMod (p ^ (1 + 1))) * ζ)) *
+          ∑ a ∈ A, stdAddChar ((u : ZMod (p ^ (1 + 1))) * z a) by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun a _ => by
+        rw [← AddChar.map_add_eq_mul]; congr 1; ring, hpure u (Finset.mem_filter.1 hu).2,
+      mul_zero]
+  rw [Finset.sum_comm] at h0
+  simp only [sum_units_stdAddChar, natCast_mul_eq_zero_iff, red_eq_zero_iff, pow_one,
+    sub_eq_zero, Finset.sum_sub_distrib, Finset.sum_ite, Finset.sum_const_zero, add_zero,
+    Finset.sum_const, nsmul_eq_mul] at h0
+  have h1 : (A.filter fun a => p ∣ (z a - ζ).val) = rowClass A z (ζ.val % p) :=
+    Finset.filter_congr fun a _ => by rw [← mod_eq_iff_dvd]
+  rw [h1] at h0
+  have hp0 : ((p : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
+  push_cast at h0
+  have h2 : (p : ℂ) * (((A.filter fun a => z a = ζ).card : ℂ) * p -
+      (rowClass A z (ζ.val % p)).card) = 0 := by linear_combination h0
+  exact_mod_cast sub_eq_zero.1 ((mul_eq_zero.1 h2).resolve_left hp0)
+
+/-- **The fibre bound.** If level 1 is not in the rows, level 2 is: otherwise no value of `y`
+would repeat among the columns, and `p c ≤ b`. -/
+theorem pureTwo_of_not_pureOne (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ}
+    (hA : A.card = p * c) (hB : B.card = p * c) (hc : ¬ p ∣ c) (hb : b < p * c)
+    (hpA : ¬ PureOne A z) : PureTwo A z := by
+  classical
+  have hc0 : c ≠ 0 := fun h => hc (h ▸ dvd_zero p)
+  have hA0 : A.card ≠ 0 := by rw [hA]; exact mul_ne_zero hp.out.ne_zero hc0
+  by_contra hP2
+  have hinj : Set.InjOn y B := by
+    intro β hβ β' hβ' hyy
+    by_contra hbb
+    by_cases hcl : (w β).val % p = (w β').val % p
+    · exact x_ne_of_not_pureOne hcol hA0 hpA hβ hβ' hbb hcl hyy
+    · apply hP2
+      intro u' hu'
+      have hlow : low p 1 (w β - w β') ≠ 0 := by
+        rw [Ne, low_eq_zero_iff, ← mod_eq_iff_dvd]; exact hcl
+      have hu := isUnit_of_low_ne_zero hlow
+      set u : ℕ := ((u' : ZMod (p ^ (1 + 1))) * ↑(hu.unit⁻¹)).val
+      have huδ : (u : ZMod (p ^ (1 + 1))) * (w β - w β') = u' := by
+        simp only [u, ZMod.natCast_zmod_val, mul_assoc]
+        rw [show (↑(hu.unit⁻¹) : ZMod (p ^ (1 + 1))) * (w β - w β') = 1 from hu.val_inv_mul,
+          mul_one]
+      have hup : ¬ p ∣ u := by
+        intro hpu
+        apply hu'
+        have h1 : low p 1 (u : ZMod (p ^ (1 + 1))) = 0 := by
+          rw [map_natCast]; exact (ZMod.natCast_eq_zero_iff _ _).2 hpu
+        have h2 := congrArg (low p 1) huδ
+        rw [map_mul, h1, zero_mul, map_natCast] at h2
+        exact (ZMod.natCast_eq_zero_iff _ _).1 h2.symm
+      have h := hcol u hup β hβ β' hβ' hbb
+      rw [← h]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [cc, hyy, sub_self, zero_mul, AddChar.map_zero_eq_one, mul_one, ← huδ, mul_assoc]
+  have hle := Finset.card_le_card_of_injOn y (fun β _ => Finset.mem_coe.2 (Finset.mem_univ _)) hinj
+  rw [Finset.card_univ, ZMod.card, hB] at hle
+  lia
+
+/-- The twisted orthogonality of the columns, from that of the rows: the matrix is square. -/
+theorem rowOrth_swap {m : ℕ} (hcard : A.card = B.card) {z : ι → ZMod (p ^ m)}
+    {w : κ → ZMod (p ^ m)} (hrow : RowOrth A B x y m z w) : RowOrth B A y x m w z := by
+  intro u hu β hβ β' hβ' hbb
+  have hrow' : RowOrth A B x y m (fun a => (u : ZMod (p ^ m)) * z a) w := by
+    intro u' hu' a ha a' ha' haa
+    have h := hrow (u' * u) (fun h => (Nat.Prime.dvd_mul hp.out).1 h |>.elim hu' hu) a ha a' ha' haa
+    rw [← h]
+    refine Finset.sum_congr rfl fun β _ => ?_
+    push_cast
+    ring_nf
+  have h := colOrth_of_rowOrth hcard hrow' β hβ β' hβ' hbb
+  rw [← h]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [cc]
+  congr 1 <;> congr 1 <;> ring
+
+variable (A B z w) in
+/-- The retained rows: one value of `z` in each class modulo `p`. -/
+def keptRows (ρ : ℕ → ZMod (p ^ (1 + 1))) : Finset ι := A.filter fun a => z a = ρ ((z a).val % p)
+
+/-- **Lemma 6, for two digits**, when level 1 is in the columns. Keep one value `ρ α` of `z` in
+each class `α` modulo `p`, and the columns with `w ≡ t₀` modulo `p`; erase the high digit of `z`
+and the low digit of `w`. The pair left has `c` rows and `c` columns, orthogonal for every twist
+modulo `p`. -/
+theorem erasure (hrow : RowOrth A B x y (1 + 1) z w) (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ}
+    (hA : A.card = p * c) (hB : B.card = p * c) (hc : ¬ p ∣ c) (hb : b < p * c) (hp2 : p ≠ 2)
+    (hpB : PureOne B w) {ρ : ℕ → ZMod (p ^ (1 + 1))} (hρ : ∀ α < p, (ρ α).val % p = α) {t₀ : ℕ}
+    (ht₀ : t₀ < p) :
+    (keptRows A z ρ).card = c ∧ (B.filter fun β => (w β).val % p = t₀).card = c ∧
+      RowOrth (keptRows A z ρ) (B.filter fun β => (w β).val % p = t₀) x y 1
+        (fun a => (((z a).val % p : ℕ) : ZMod (p ^ 1)))
+        (fun β => (((w β).val / p : ℕ) : ZMod (p ^ 1))) := by
+  classical
+  have hc0 : c ≠ 0 := fun h => hc (h ▸ dvd_zero p)
+  have hpA : ¬ PureOne A z :=
+    fun h => (pureOne_iff_not_pureOne hrow hcol hA hB hc hb).1 h hpB
+  have hP2 := pureTwo_of_not_pureOne hcol hA hB hc hb hpA
+  set A' := keptRows A z ρ
+  set B' := B.filter fun β => (w β).val % p = t₀
+  -- the sizes
+  have hA' : A'.card = c := by
+    have h1 : A'.card = ∑ α ∈ Finset.range p, (A.filter fun a => z a = ρ α).card := by
+      rw [Finset.card_eq_sum_card_fiberwise (f := fun a => (z a).val % p) (t := Finset.range p)
+        (fun a _ => Finset.mem_range.2 (Nat.mod_lt _ hp.out.pos))]
+      refine Finset.sum_congr rfl fun α hα => ?_
+      congr 1
+      ext a
+      simp only [A', keptRows, Finset.mem_filter]
+      constructor
+      · rintro ⟨⟨ha, h1⟩, h2⟩
+        exact ⟨ha, by rw [h1, h2]⟩
+      · rintro ⟨ha, h1⟩
+        have h2 : (z a).val % p = α := by
+          rw [h1]; exact hρ α (Finset.mem_range.1 hα)
+        exact ⟨⟨ha, by rw [h2, h1]⟩, h2⟩
+    have h2 : ∀ α ∈ Finset.range p, (A.filter fun a => z a = ρ α).card * p =
+        (rowClass A z α).card := fun α hα => by
+      rw [card_filter_z_mul hP2, hρ α (Finset.mem_range.1 hα)]
+    have h3 : ∑ α ∈ Finset.range p, (rowClass A z α).card = A.card := by
+      rw [Finset.card_eq_sum_card_fiberwise (f := fun a => (z a).val % p) (t := Finset.range p)
+        (fun a _ => Finset.mem_range.2 (Nat.mod_lt _ hp.out.pos))]
+      rfl
+    have h4 : A'.card * p = A.card := by
+      rw [h1, Finset.sum_mul, ← h3]
+      exact Finset.sum_congr rfl h2
+    rw [hA, mul_comm] at h4
+    exact Nat.eq_of_mul_eq_mul_left hp.out.pos h4
+  have hB' : B'.card = c := by
+    have := card_rowClass_mul hpB ht₀
+    rw [hB, mul_comm] at this
+    exact Nat.eq_of_mul_eq_mul_left hp.out.pos this
+  refine ⟨hA', hB', ?_⟩
+  -- the orthogonality of the rows
+  intro u hu a ha a' ha' haa
+  obtain ⟨haA, haρ⟩ := Finset.mem_filter.1 ha
+  obtain ⟨ha'A, ha'ρ⟩ := Finset.mem_filter.1 ha'
+  by_cases hcl : (z a).val % p = (z a').val % p
+  · -- one block: Lemma 5
+    have hz : z a = z a' := by rw [haρ, ha'ρ, hcl]
+    have h1 : ∀ β, (((u : ℕ) : ZMod (p ^ 1)) * ((((z a).val % p : ℕ) : ZMod (p ^ 1)) -
+        (((z a').val % p : ℕ) : ZMod (p ^ 1))) * (((w β).val / p : ℕ) : ZMod (p ^ 1))) = 0 :=
+      fun β => by rw [hcl, sub_self, mul_zero, zero_mul]
+    simp only [h1, AddChar.map_zero_eq_one, one_mul]
+    have h2 : ∀ t < p, Qc B x y w t a a' = Qc B x y w t₀ a a' := fun t ht =>
+      Qc_eq_of_not_pureOne hrow hcol hA hB hc hb hp2 hpA haA ha'A hz ht ht₀
+    have h3 := sum_Qc (B := B) (x := x) (y := y) (w := w) a a'
+    rw [sum_cc_of_z_eq hrow haA ha'A hz, ite_eq_right haa, Finset.sum_congr rfl fun t ht =>
+      h2 t (Finset.mem_range.1 ht), Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h3
+    have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
+    exact (mul_eq_zero.1 h3).resolve_left hp0
+  · -- two blocks: the child test at level 2
+    have hdp : ¬ p ∣ (z a - z a').val := by rwa [← mod_eq_iff_dvd]
+    have hd : (z a - z a').val = p ^ (1 + 1 - 2) * (z a - z a').val := by simp
+    set S := ∑ β ∈ B', cc x y a a' β
+    have hfib : ∀ s < p, (p : ℂ) * ∑ β ∈ B.filter (fun β => (w β).val % p = t₀ ∧
+        (w β).val / p = s), cc x y a a' β = S := by
+      intro s hs
+      set w₀ : ZMod (p ^ (1 + 1)) := ((t₀ + p * s : ℕ) : ZMod (p ^ (1 + 1)))
+      have hlt : t₀ + p * s < p ^ (1 + 1) := by
+        rw [show p ^ (1 + 1) = p * p by ring]; nlinarith
+      have hw₀ : w₀.val = t₀ + p * s := by
+        simp only [w₀, ZMod.val_natCast, Nat.mod_eq_of_lt hlt]
+      have h1 := mul_Qj_eq hrow haA ha'A haa (j := 2) (by norm_num) le_rfl hd hdp w₀
+      simp only [Qj, Nat.reduceSub, pow_one, hw₀] at h1
+      have e1 : (B.filter fun β => (w β).val % p ^ 2 = (t₀ + p * s) % p ^ 2) =
+          B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s) := by
+        refine Finset.filter_congr fun β _ => ?_
+        have hv : (w β).val < p ^ 2 := lt_of_lt_of_eq (w β).val_lt (by ring)
+        rw [Nat.mod_eq_of_lt (lt_of_lt_of_eq hlt (by ring)), Nat.mod_eq_of_lt hv]
+        constructor
+        · intro h
+          rw [h]
+          refine ⟨?_, ?_⟩
+          · rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ht₀]
+          · rw [Nat.add_mul_div_left _ _ hp.out.pos, Nat.div_eq_of_lt ht₀, zero_add]
+        · rintro ⟨h1, h2⟩
+          rw [← h1, ← h2, Nat.mod_add_div]
+      have e2 : (B.filter fun β => (w β).val % p = (t₀ + p * s) % p) = B' := by
+        refine Finset.filter_congr fun β _ => ?_
+        rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ht₀]
+      rw [e1, e2] at h1
+      exact h1
+    have hsum : ∑ β ∈ B', stdAddChar (((u : ℕ) : ZMod (p ^ 1)) *
+        ((((z a).val % p : ℕ) : ZMod (p ^ 1)) - (((z a').val % p : ℕ) : ZMod (p ^ 1))) *
+          (((w β).val / p : ℕ) : ZMod (p ^ 1))) * cc x y a a' β =
+        ∑ s ∈ Finset.range p, stdAddChar (s • (((u : ℕ) : ZMod (p ^ 1)) *
+          ((((z a).val % p : ℕ) : ZMod (p ^ 1)) - (((z a').val % p : ℕ) : ZMod (p ^ 1))))) *
+            ∑ β ∈ B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s), cc x y a a' β := by
+      rw [← Finset.sum_fiberwise_of_maps_to (s := B') (t := Finset.range p)
+        (g := fun β => (w β).val / p) (fun β _ => Finset.mem_range.2 (by
+          have hv : (w β).val < p * p := lt_of_lt_of_eq (w β).val_lt (by ring)
+          exact Nat.div_lt_of_lt_mul hv))]
+      refine Finset.sum_congr rfl fun s _ => ?_
+      rw [Finset.mul_sum]
+      have e : B'.filter (fun β => (w β).val / p = s) =
+          B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s) := by
+        rw [Finset.filter_filter]
+      rw [e]
+      refine Finset.sum_congr rfl fun β hβ => ?_
+      rw [(Finset.mem_filter.1 hβ).2.2, nsmul_eq_mul]
+      ring_nf
+    rw [hsum]
+    have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
+    rw [Finset.sum_congr rfl fun s hs => by
+      rw [show ∑ β ∈ B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s),
+          cc x y a a' β = S / p by
+        rw [eq_div_iff hp0, mul_comm]; exact hfib s (Finset.mem_range.1 hs)],
+      ← Finset.sum_mul]
+    have hne : ((u : ℕ) : ZMod (p ^ 1)) *
+        ((((z a).val % p : ℕ) : ZMod (p ^ 1)) - (((z a').val % p : ℕ) : ZMod (p ^ 1))) ≠ 0 := by
+      have hp1 : Fact (p ^ 1).Prime := by rw [pow_one]; exact hp
+      rw [mul_ne_zero_iff]
+      refine ⟨?_, ?_⟩
+      · rw [Ne, ZMod.natCast_eq_zero_iff, pow_one]; exact hu
+      · rw [sub_ne_zero, Ne, ZMod.natCast_eq_natCast_iff', pow_one, Nat.mod_mod, Nat.mod_mod]
+        exact hcl
+    rw [sum_range_stdAddChar_nsmul p (by
+      rw [nsmul_eq_mul, show ((p : ℕ) : ZMod (p ^ 1)) = 0 by
+        rw [pow_one]; exact ZMod.natCast_self p, zero_mul]), ite_eq_right hne, zero_mul]
+
+end Erasure
+
 end TwoDigits
 
 end TilingCanons
