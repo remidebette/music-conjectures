@@ -9,17 +9,19 @@ Take three steps `a`, `b`, `c` on a note clock of `n` notes, with six different 
 `±b`, `±c`, that together reach every note. **`isHamiltonDecomposableInto_of_not_westlund`**: the
 note graph splits into three Hamilton cycles, unless one of these holds.
 
-* One step reaches every second note and the two others together reach every note. This case is a
-  theorem of E. E. Westlund, Discrete Math. 312 (2012) 3228–3235, Main result p. 3229.
-* One step reaches one note in `d ≥ 4`, and twice each of the two others is not among the notes it
-  reaches. This case is in E. E. Westlund, Discrete Math. 331 (2014) 117–132, Theorem 3.4 p. 119.
+* `h2` fails: one step reaches every second note (index 2) and the two others together reach every
+  note. This is E. E. Westlund, Discrete Math. 312 (2012) 3228–3235, Main result p. 3229.
+* `h4` fails: the notes that one step reaches have index `d ≥ 4` (they are one note in `d`), and
+  twice each of the two others is not among them. This is E. E. Westlund, Discrete Math. 331 (2014)
+  117–132, Theorem 3.4 (1) p. 119. The proofs there are for an even number of notes (Remark 5.14);
+  for an odd number, see M. Dean, J. Combin. Des. 15 (2007) 91–97.
 
-So on note clocks these two theorems and this file together give every case with six neighbours,
-which is Alspach's conjecture for circulant graphs of degree 6 (B. Alspach, Research problem 59,
-Discrete Math. 50 (1984) 115). The two theorems are cited, not proved here: they are the hypotheses
-`h2` and `h4` below, and a full proof in Lean needs them. The preprint of Q. Peng and P. Wu
-(December 2026) claims every case with six neighbours; it is not refereed and we know of no
-confirmation. Nothing here uses it.
+These theorems are cited, not proved here. Together with them, this file gives three Hamilton cycles
+for every connected circulant graph with six neighbours, a case of Alspach's conjecture (Research
+problem 59, Discrete Math. 50 (1984) 115). D. Bryant and M. Dean, J. Combin. Theory Ser. B 114
+(2015) 237–246, p. 2, report a computation for graphs of up to 31 vertices. The preprint of Q. Peng
+and P. Wu (December 2026) claims the wider statement, for every finite commutative group; it is not
+refereed and we know of no confirmation. Nothing here uses it.
 
 The proof counts common factors. Two of the steps have a common factor `x` with `n`, and the third
 makes `d` closed tours alone. When neither case above applies, some choice of the two has `x ≥ 3`

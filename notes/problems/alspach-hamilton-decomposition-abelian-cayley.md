@@ -166,10 +166,35 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   or there are 3 layers and 4 tours, and the theorems above apply. Checked apart from Lean for all
   1 956 152 choices up to 400 notes with no step going all round and one step a divisor of `n`.
 
-  **What this says.** With those two theorems as published, every case with six neighbours on a note clock
-  follows: Alspach's conjecture for circulant graphs of degree 6. We do not know a refereed paper that
-  states this. The first preprint above, not refereed, claims it for all abelian groups.
-  Our Lean theorem does not prove the two cited cases; it leaves them out.
+  **The statement in Lean.** For natural numbers `a`, `b`, `c`, all different, with `0 < a`, `2a < n` and
+  the same for `b` and `c`, and `gcd(a, b, c, n) = 1`: `circulantGraph {a, b, c}` on `ZMod n` splits into
+  three Hamilton cycles, if for each step `s` and the two others `r`, `t`
+  - `h2`: not (`gcd(s, n) = 2` and `gcd(r, t, n) = 1`), and
+  - `h4`: not (`4 ≤ gcd(s, n)`, `gcd(s, n)` does not divide `2r`, and does not divide `2t`).
+
+  **The join with the papers**, hypothesis by hypothesis. `gcd(s, n)` is the index of the subgroup `⟨s⟩`.
+
+  | Ours | As printed |
+  |---|---|
+  | `0 < s`, `2s < n`, all different | no step is 0, its own opposite, or the opposite of another |
+  | `gcd(a, b, c, n) = 1` | the steps generate the group |
+  | `gcd(s, n) = 2` | 2012: `⟨s⟩` has index two (so the order is even) |
+  | `gcd(r, t, n) = 1` | 2012: `r` and `t` generate the group |
+  | `4 ≤ gcd(s, n)` | 2014, Theorem 3.4 (1): `⟨s⟩` has index at least four |
+  | `gcd(s, n)` divides neither `2r` nor `2t` | 2014: neither `2r` nor `2t` is in `⟨s⟩` |
+
+  Each row says the same thing twice, so no excepted choice falls outside the printed hypotheses. Theorem
+  3.4 is printed for an abelian group, but from Remark 5.14 on the paper takes an even order; for an odd
+  number of notes the theorem to cite is Dean 2007. The index 3 part of Theorem 3.4 is not needed.
+  `scripts/alspach_westlund.py 400` compares each row on every note clock up to 400 notes, with subgroups
+  walked note by note: no difference. Of the 119 898 422 choices of three steps that reach every note
+  (all counted, multiples of one another too), 32 707 899 are in the 2012 case, 33 656 236 in
+  the 2014 case, 7 221 396 of them in both; 60 755 683 are in neither. A step goes all round in 113 818 175.
+
+  **What follows.** Together with Westlund 2012, Westlund 2014 Theorem 3.4 and, for an odd number of
+  notes, Dean 2007, which are not formalised here, this gives three Hamilton cycles for every connected
+  circulant graph with six neighbours. The preprint of Peng and Wu above claims the wider statement, for
+  every finite commutative group, and is unconfirmed; Bryant and Dean report the computation up to 31 vertices.
 
 ## In music (our reading)
 
@@ -248,13 +273,21 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     whose gcds with `n` stay bounded; a theorem for all steps needs a block of changes that repeats.
 - **What a theorem in Lean for all note clocks still needs.** The two cases left out by
   `isHamiltonDecomposableInto_of_not_westlund`:
-  - *One layer* (Westlund 2012): a step of index 2 and two others that generate. There is no layer to
-    step to, so our construction does not start.
-  - *A step of index 4 or more* (Westlund 2014), with twice each other step outside what it reaches. When two
-    of the steps have a common factor `x ≥ 3` and the third makes at most `x` tours, our theorem already
-    applies. The rest has one or two layers, or many more tours than layers. With `x`
-    layers each colour gives `x - 1` exchanges, so at most `2x - 1` tours of `a` can become one; beyond
-    that, layers are the wrong cut, and Westlund's (by one step) is the natural one to formalize.
+  - *Index 2* (Westlund 2012). Two of the steps then have a common factor 1 or 2 with `n`: two layers at
+    most, so one gap, and a third step that can make any number of tours. Our construction needs three
+    layers. The proof there is about three pages, in three lemmas and a theorem, with many cases. It cuts
+    by one step and uses an exchange between places that are not side by side. That is a separate
+    construction, not a small change to ours.
+  - *Index `d ≥ 4`* (Westlund 2014). If `d ≤ 4` and the two others have a common factor `x ≥ 3`, our theorem
+    already applies. Left are one or two layers; more tours than the layers allow (`x` layers give `2x - 2`
+    exchanges, so at most `2x - 1` tours of `a` can become one); and an even number of layers where parity
+    blocks the exchanges. The proof there is about ten pages, on top of
+    theorems of Liu (1994, 2003) and of Fan, Lick and Liu (1996), and 76 graphs solved by computer. The
+    cyclic ones among those have 32 notes at most, so `AllLayouts.lean` has them. The closest code here is
+    Dean's construction (`DeanSix.lean`, `WPath.lean`), which also cuts by one step.
+  - *How much that is.* From 37 to 300 notes, of 766 755 choices with no step going all round (one step a
+    divisor of `n`), the theorems on layers settle 380 269. Of the others, 32 505 are only in the 2012
+    case, 147 032 only in the 2014 case, and 206 949 in both.
   - Of the layers with `x ≥ 3` and `g ≤ 2x - 1` themselves, some are not in Lean when a layer has 17 notes or
     more, `g > x`, and the order `N / g` is small, or parity is in the way with `g > x + 1`
     (`scripts/alspach_layers.py --rule 40` lists them). The theorem says that
