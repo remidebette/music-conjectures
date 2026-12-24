@@ -5,7 +5,7 @@
 | Id on Left to Solve | `arxiv-2504.16205` (nothing taken, nothing sent) |
 | Source | S. Bonvicini, T. Pisanski and A. Žitnik, "All generalized rose window graphs are hamiltonian", arXiv:2504.16205 (v3), Conjecture 1 p. 2 |
 | Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/Paths/FairClock.lean`, `triad`) |
-| State here | proved in Lean for the cyclic Haar graphs (webs of chords) of any valence, on every note clock (`web_isHamiltonian_of_connected`, after Chen et al.; the source's Proposition 5.1, for at most three distinct prime factors, is `web_isHamiltonian`), so for every connected triad graph too (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
+| State here | proved in Lean for the cyclic Haar graphs (webs of chords) of any valence, on every note clock (`web_isHamiltonian_of_connected`, after Chen et al.; the source's Proposition 5.1, for at most three distinct prime factors, is `web_isHamiltonian`), so for every connected triad graph too (`triad_isHamiltonian`, from Alspach–Zhang); for every connected bicirculant with two or more edges from each vertex to the other orbit (`isHamiltonian_bicirculant_of_nontrivial`); counts to 16 notes computed, not proved |
 
 Learning path: [`../learning/chord-web-tours.md`](../learning/chord-web-tours.md), with a page to play the tours, [`../learning/chord-web-tour.html`](../learning/chord-web-tour.html).
 
@@ -99,13 +99,17 @@ before.
   Lemma 3.5 and display (19), pp. 8–10, because summation by parts gives us Φ(n) = φ(1) + … + φ(n) where
   the display has φ(n). Our proof uses Φ(n) there, with a sharper bound for the remainder; and numbers of
   cosets that are coprime in pairs take the place of odd order.
-- **Towards all bicirculants**: `SimpleGraph.isHamiltonian_bicirculant_of_connected` (`Bicirculant.lean`), when
-  the spokes (the edges between the two orbits) connect the graph; so for orbits of prime size with at least two
-  spokes at each vertex. When they do not connect it, S. Bonvicini, T. Pisanski and A. Žitnik (preprint,
-  arXiv:2604.21607, v1) prove the conjecture for at most three spokes (Theorem 1.1, p. 3), and for four or more
-  provided that every connected cyclic Haar graph of valence at least 4 is Hamiltonian (Theorem 1.3, p. 3, proof
-  pp. 21–22), which is what is proved here. The two together would settle the question on paper; that part is not
-  formalized and we have not checked it.
+- **Two or more edges to the other orbit**: `SimpleGraph.isHamiltonian_bicirculant_of_nontrivial`
+  (`BicirculantTwoSpokes.lean`): every connected bicirculant with at least two *spokes* (edges to the other orbit)
+  at each vertex, and as many steps in both orbits, is Hamiltonian. The reduction to cyclic Haar graphs is that of
+  S. Bonvicini, T. Pisanski and A. Žitnik, preprints arXiv:2510.23420 (v1) and arXiv:2604.21607 (v1), with two
+  changes. A cycle grows over the components of the spokes by L. Pósa's rotation ("Hamiltonian circuits in random
+  graphs", Discrete Math. 14 (1976), 359–364), in place of the theorem on rose window graphs and an induction on the
+  spokes. And in arXiv:2510.23420, Theorem 1.3, Case 1, p. 17, we could not verify the Hamilton path between two
+  given vertices of a component, because in a bipartite component there is one only between opposite colours, which
+  the text does not discuss; our proof takes the step of half the circle off and closes two halves instead
+  (`BicirculantHalfStep.lean`).
+- **One spoke at each vertex**, with the generalized Petersen graphs, is not proved here.
 - Where three offsets do not suffice: on 210 notes no three notes of {0, 6, 20, 195} generate, though its
   web is connected. For even n Alspach, Chen and Dean's theorem (above) gives the tour on paper; the first
   odd number with four prime factors is 1155.
