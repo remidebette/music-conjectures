@@ -376,9 +376,10 @@ def IsSpectral [NeZero n] (A : Finset (ZMod n)) : Prop :=
   ∃ Λ : Finset (ZMod n), Λ.card = A.card ∧
     ∀ l ∈ Λ, ∀ l' ∈ Λ, l ≠ l' → ∑ a ∈ A, stdAddChar (a * (l - l')) = 0
 
-/-- Fuglede's question on the pulse cycle of `n` pulses: the rhythms that tile are the spectral ones. -/
+/-- Fuglede's question on the pulse cycle of `n` pulses: the nonempty rhythms that tile are the
+spectral ones. The empty set is left out: it is spectral, with no frequency, and tiles nothing. -/
 def FugledeOnClock (n : ℕ) [NeZero n] : Prop :=
-  ∀ A : Finset (ZMod n), (∃ B, IsTiling A B) ↔ IsSpectral A
+  ∀ A : Finset (ZMod n), A.Nonempty → ((∃ B, IsTiling A B) ↔ IsSpectral A)
 
 /-- Our cyclic form of Łaba's theorem (J. London Math. Soc. 65 (2002), Thm 1.5(i) p. 3): (T1)
 and (T2) make a set spectral. -/

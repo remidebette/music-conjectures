@@ -113,7 +113,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, and `bci-note-clocks.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, through canons that fill the pulse cycle, `tiling-canons.md`, and `bci-note-clocks.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
@@ -176,6 +176,7 @@ generators print).
 | `scripts/region_count.cpp`, `scripts/region_walk.cpp` | the same count and walk in C++ for the large cases (the 24 triads of the Tonnetz); build lines in their headers |
 | `scripts/region_count_n.c`, `scripts/guess_recurrence.py` | the plain count N itself (one translate per region, about m times faster), with counts by missing values and by loops; an exact recurrence guesser that says how many terms a guess predicted (enumeration and guessing, not proof) |
 | `scripts/backbite_keys.py` | prints the keyed certificate and its check modules for the hexagonal pads; nothing in it is trusted |
+| `scripts/fuglede_small.js` | Fuglede's question on small pulse cycles in exact integers: every subset of `ℤ/n` (`--brute`), the zero sets a spectral set that does not tile would need (`--classes`), the orders outside the claimed families (`--orders`); enumeration, not proof |
 | `scripts/symmetric_chords.js`, `scripts/symmetric_chords.py` | test of our conjecture on the chords whose notes are all interchangeable (`Paths/SymmetricChords`): candidates, then which are symmetric (enumeration, not proof) |
 | `scripts/bicirculant_cycles.py` | Hamiltonian cycles of the triad graphs (cyclic Haar graphs) of the note clocks of 3 to 16 notes, one per class of offsets, and the first note clock where no two offsets differ by a unit (enumeration, not proof) |
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |
