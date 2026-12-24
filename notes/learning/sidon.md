@@ -74,6 +74,10 @@ p. 107 (note clocks, Singer's sets). Lean:
 - `KnownResults/Combinatorics/Additive/SidonNoteClock.lean`: every note clock has one with `n ≤ 8 #S ^ 2`, so
   `0.01 √n` is reached for every `n`. The notes of a small clock are read on a large one.
 - `KnownResults/Combinatorics/Additive/SidonLargeSubgroup.lean`: from a subgroup or a quotient to the group.
+- `KnownResults/Combinatorics/Additive/SidonBox.lean`: write the numbers of an integer Sidon set in a mixed
+  radix: a product of `k` note clocks gets one with `n ≤ 2 ^ (k + 2) #S ^ 2`.
+- `MusicConjectures/Chords/GreenSidon.lean`: these cases in the exact shape of Green's question, as
+  formal-conjectures states it.
 - `KnownResultsPaperLib/Combinatorics/Additive/ParabolaSidon.lean`: the points `(x, x²)` over a finite
   field of odd characteristic.
 - `KnownResults/Combinatorics/Additive/SidonCubes.lean`: the points `(x, x³)` in characteristic two.

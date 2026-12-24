@@ -7,6 +7,7 @@ public import KnownResults.Combinatorics.Additive.SidonCubeRoot
 public import KnownResults.Combinatorics.Additive.SidonNoteClock
 public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
 public import KnownResults.Combinatorics.Additive.SidonCubes
+public import KnownResults.Combinatorics.Additive.SidonBox
 public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.ParityHierarchy
