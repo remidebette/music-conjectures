@@ -182,6 +182,7 @@ generators print).
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
 | `scripts/backbite_strong.cpp` | two statements stronger than Kazazi's conjecture (complete closure; a crossing on every path) on every small graph from nauty's `geng`; build line in its header |
+| `scripts/backbite_closure_step.cpp` | whether backbites linking the paths of a graph with one closure edge added link those of the graph itself; build line in its header |
 | `scripts/backbite_crossing.py` | which of the note and triad graphs have a crossing on every Hamiltonian path |
 | `scripts/backbite_strong_samples.py`, `scripts/backbite_crossing_minimal.cpp` | test graphs past 10 vertices for `backbite_strong.cpp`: symmetric graphs, and random graphs with as few edges as a complete closure or the crossing property allows |
 | `scripts/chord_counts.py` | counts of tonic, subdominant and dominant in the phrases of the region level of Rohrmeier's 2011 grammar, listed up to 9 functions (checks `FunctionCounts.lean`); exploration of the counts of degrees under the diatonic-fifth rule |

@@ -480,6 +480,36 @@ sparse symmetric graphs, where our wider conjecture failed on 120 vertices. Musi
 hexagonal pads, any row of the 12 notes is at most one backbite away from a row that closes
 into a loop; on the square pads and among the chords, some rows and tours are further.
 
+### The closure step (`scripts/backbite_closure_step.cpp`, enumeration, not proved)
+
+The proof found elsewhere goes from the complete graph down, one edge at a time. The same
+plan under the closure hypothesis asks for this step: u and v are not adjacent in G,
+deg u + deg v is at least n, and backbites link all Hamiltonian paths of G + uv; are those of
+G linked? Along the chain of graphs from G to its complete closure, every graph is
+Hamiltonian (Bondy and Chvátal, same paper), so the step is only needed for Hamiltonian G.
+
+| vertices | graphs tried | paths not linked | of these Hamiltonian | pairs u, v tried | step fails |
+|---|---|---|---|---|---|
+| 7 | 853 connected | 43 | 0 | 24 | 2 |
+| 8 | 11,117 connected | 630 | 0 | 490 | 16 |
+| 9 | 261,080 connected | 12,269 | 0 | 11,367 | 272 |
+| 10 | 9,743,542 two-connected | 12,203 | 267 | 211 | 0 |
+
+(Up to 9 vertices the pairs are tried on every graph whose paths are not linked; at 10
+vertices only on the Hamiltonian ones.)
+
+- Without a Hamiltonian cycle in G the step fails, first on 7 vertices (graph6 `F?zew` and
+  `F?zmw`, u = 2, v = 6). None of the 290 failing graphs is Hamiltonian, and none has the
+  crossing property, with or without the new edge; most have a cut vertex.
+- No Hamiltonian graph on 9 vertices or fewer has two Hamiltonian paths that backbites do
+  not link (every connected graph enumerated). The first appear on 10 vertices: 267 graphs.
+- On those 267 graphs the step holds: 211 pairs, and in each the paths of G + uv are not
+  linked either.
+
+So a proof of the closure statement along this plan needs the step for Hamiltonian graphs
+only, and the search gives no example against it up to 10 vertices. It is tested on few
+graphs (the 267), since below 10 vertices there is nothing to test.
+
 ## What could be proved here
 
 1. ~~The 24 triads, the 12 notes on square pads and on hexagonal pads, by the kernel~~: done, see
@@ -491,10 +521,11 @@ into a loop; on the square pads and among the chords, some rows and tours are fu
 3. For the site: a corrected Lean statement of the conjecture (minimum degree at least n/2), by
    GitHub issue, on the maintainer's go-ahead only.
 4. The two stronger statements of the section above: a proof, since the searches found
-   nothing. A first question the samples raise: does a graph that loses the crossing property
-   with any edge taken away always have a complete closure? (So on every sample; not so for
-   graphs with the property in general, by the regular ones.) If so, the crossing statement
-   for such graphs would follow from the closure statement.
+   nothing. Neither hypothesis gives the other, even for graphs that lose the crossing
+   property with any edge taken away: among all connected graphs, 1, 1, 1, 5 and 12 such
+   graphs on 5 to 9 vertices have a closure that is not complete (the 5-cycle is the first),
+   and 1, 3, 15, 63 and 188 graphs with the crossing property in all. The random samples
+   above, which start from the complete graph, never reach them.
 
 ## In the community's Lean libraries (PaperLib v4.36.0)
 
