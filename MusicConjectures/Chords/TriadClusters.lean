@@ -49,29 +49,17 @@ def honeycombIso : Honeycomb.graph ≃g plr where
 private lemma ncard_edgeSet_induce_map (S : Finset Vertex) :
     (plr.induce (S.map honeycombIso.toEquiv.toEmbedding : Set UTriad)).edgeSet.ncard =
       (Honeycomb.graph.induce (S : Set Vertex)).edgeSet.ncard := by
-  let e : Honeycomb.graph.induce (S : Set Vertex) ≃g
-      plr.induce (S.map honeycombIso.toEquiv.toEmbedding : Set UTriad) :=
-    { toEquiv := honeycombIso.toEquiv.subtypeEquiv fun a => by simp
-      map_rel_iff' := honeycombIso.map_rel_iff' }
-  exact (Nat.card_congr e.mapEdgeSet).symm
+  rw [coe_map]
+  exact (Nat.card_congr
+    (honeycombIso.induce honeycombIso.injective.injOn.bijOn_image).mapEdgeSet).symm
 
 private lemma setOf_eq (N : ℕ) :
     {e | ∃ S : Finset UTriad, #S = N ∧ (plr.induce (S : Set UTriad)).edgeSet.ncard = e} =
       {e | ∃ S : Finset Vertex, #S = N ∧
         (Honeycomb.graph.induce (S : Set Vertex)).edgeSet.ncard = e} := by
   ext e
-  constructor
-  · rintro ⟨S, hS, h⟩
-    refine ⟨S.map honeycombIso.symm.toEquiv.toEmbedding, by rw [card_map, hS], ?_⟩
-    have h' : (S.map honeycombIso.symm.toEquiv.toEmbedding).map
-        honeycombIso.toEquiv.toEmbedding = S := by
-      ext x
-      simp only [map_map, mem_map, Function.Embedding.trans_apply]
-      exact ⟨by rintro ⟨y, hy, rfl⟩; simpa using hy, fun hx => ⟨x, hx, by simp⟩⟩
-    rw [← ncard_edgeSet_induce_map, h', h]
-  · rintro ⟨S, hS, h⟩
-    exact ⟨S.map honeycombIso.toEquiv.toEmbedding, by rw [card_map, hS],
-      (ncard_edgeSet_induce_map S).trans h⟩
+  exact (honeycombIso.toEquiv.finsetCongr.exists_congr fun S => by
+    rw [Equiv.finsetCongr_apply, card_map, ncard_edgeSet_induce_map]).symm
 
 /-- **The tightest families of `N` triads**: on the unrolled Tonnetz, the most pairs one `P`, `L`
 or `R` move apart is `2 N - ⌈(N + √(6 N)) / 2⌉`. -/

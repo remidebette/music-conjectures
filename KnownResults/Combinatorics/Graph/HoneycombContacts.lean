@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+import TauCeti.Data.Finset.Card
 
 /-!
 # Clusters of the honeycomb lattice with the most edges
@@ -43,6 +44,10 @@ A triangle lies in one strip of each of the three directions. Its three strip nu
 * **Growing.** Hexagons with sides as equal as possible reach the bound, and so do all the
   clusters met while one more row is laid along a side, a triangle at a time. A turn of the
   lattice (`turn`) brings the next side to lay a row on back to the same place.
+
+PaperLib has the same lattice in other coordinates (`SimpleGraph.hexagonalLatticeGraph`,
+`PaperLib/Combinatorics/Grid/HexagonalLattice.lean`) and the theorem of Harary and Harborth for
+squares (`PaperLib/Combinatorics/Grid/HararyHarborth.lean`), not for triangles.
 
 ## Sources
 
@@ -103,12 +108,11 @@ private lemma rk_nonneg (X : Finset ℤ) (x : ℤ) : 0 ≤ rk X x := Int.natCast
 
 private lemma rk_lt {X : Finset ℤ} {x y : ℤ} (hx : x ∈ X) (h : x < y) : rk X x < rk X y := by
   unfold rk
-  exact_mod_cast card_lt_card ((ssubset_iff_of_subset fun z hz => by
-    simp only [mem_filter] at hz ⊢; exact ⟨hz.1, hz.2.trans h⟩).2 ⟨x, by simp [hx, h], by simp⟩)
+  exact_mod_cast card_filter_lt_lt_of_lt (f := OrderDual.toDual) hx (OrderDual.toDual_lt_toDual.2 h)
 
 private lemma rk_lt_card {X : Finset ℤ} {x : ℤ} (hx : x ∈ X) : rk X x < #X := by
   unfold rk
-  exact_mod_cast card_lt_card ((ssubset_iff_of_subset (filter_subset _ _)).2 ⟨x, hx, by simp⟩)
+  exact_mod_cast card_lt_card ((filter_ssubset (p := (· < x))).2 ⟨x, hx, lt_irrefl x⟩)
 
 private lemma rk_trichotomy {X : Finset ℤ} {x y : ℤ} (hx : x ∈ X) (hy : y ∈ X) :
     (x < y ∧ rk X x < rk X y) ∨ (x = y ∧ rk X x = rk X y) ∨ (y < x ∧ rk X y < rk X x) := by
