@@ -1,6 +1,8 @@
 # Every chord on `2qrp` notes is BCI (`q < r < p` odd primes)
 
-**On paper; not yet refereed; tests pending.**
+**On paper. A cold adversarial end-to-end referee found it proved given the citations, with eight
+wording and exposition fixes, listed in the section "Referee" at the end. Tests by computer
+pending.**
 
 This note writes the proof of `bci-210-proof.md` for every `n = 2qrp`, with the numbers
 symbolic, and builds in the two repairs found since: the spiral case `r | p − 1`
@@ -619,7 +621,7 @@ BCI, and by section 3 every chord is. ∎
 | 4.5: order `| 15` into `Z_7` | order `| qr` into `Z_p` | coprime |
 | `Sym(3) = AGL(1, 3)` | fibre step at level `q` | Sylow, normaliser of a `q`-cycle |
 | `m_ε ∈ {±1}` | `m_ε ∈ Z_q^×`, `m_0 m_1 = 1` | regularity |
-| 5.1: `m' − m = ±2` unit | `m'' − m ≠ 0` unit mod `q` | `q` prime |
+| 5.1: `m' − m = ±2` unit | `m' − m ≠ 0` unit mod `q` | `q` prime |
 | 5.1: `F_25`, `F_7` | `F_{r^a}`, `F_{p^b}` (orders mod `q`) | hold `q`-th roots; `q ≠ r, p` |
 | "both halves mixed" | at most one mixed (5.2) | two constant halves: a period |
 | `m = m' = −1` | (a), (b): any `m`; (c): `m = −1` | non-mixed in both halves |
@@ -751,3 +753,48 @@ Meeting points:
 - **Tests pending.** None of 510, 546, 770, 910, 930, 1218, 1806 has been run. The census
   scripts (`scripts/bci_210_census.js`, `bci_330_census.js`, `bci_462_census.js`) are written
   for `q = 3`; a test for `q = 5` needs the level-`q` code generalised.
+
+## Referee
+
+A cold adversarial referee read this text end to end, on paper, consulting the 210 text and the
+`2qp` draft. Its verdict: **proved given the citations.** It found no gap and no mathematical
+error.
+
+It checked the level `q` for `q > 3` line by line, including:
+- the Sylow and normaliser step;
+- `m_0 m_1 = 1`, and at most one half mixed;
+- Lemma 5.1's characters;
+- `Ψ` for both choices of block class;
+- the exponents `o`, `j` and `N_X`;
+- case (c) reducing to `m = −1` for every `q`, since two non-mixed halves force `m^2 = 1`.
+
+It also checked:
+- section 7 on `c = q` with `q > 3`;
+- Lemma 4.4' and all its uses;
+- the repairs together at 1218 and 1806;
+- the reduction to divisors;
+- the numbers table.
+
+Fixes, none of them a gap; the first two are justification left implicit:
+1. Case (b) item 4, first bullet. "`c'` permutes the `r` layers cyclically" and "`Δ_r` fixes
+   `s`" need the `s`-shift `σ` to be one value on every `rp`-fibre. It is:
+   - layer preservation gives `σ_d = σ'_{d+D}` across non-trivial pairs, and `π(H_p) = Z_{2q}`
+     connects everything;
+   - cyclicity then follows from `2qσ ≠ 0` (Lemma 6.2).
+2. At level `q` the acting group is the set-stabiliser of the class system in `G_2`, not `G_2`;
+   the 210 text has the same wording. Affinity comes from `c̄'` commuting with `g`.
+3. "Centre the kept layer": when `μ = 1` there may be no kept layer. What is used is that the
+   non-trivial position 0 maps to 0, so `σ = σ'`.
+4. Numbers table: the 210 power `c'^{42}` used in case (c) under Gap A is `(c'^2)^{21}`, while
+   the general text uses `(c'^2)^q`. Both work, but the correspondence as stated is wrong.
+5. Section 11: "`λ_0 λ_1 = 1`" and section 5's "`c'^2` has `x`-multiplier 1" mean the same
+   thing; use one wording.
+6. Typo `m'' − m`, corrected.
+7. Section 5 uses Lemma 6.2 and step 2 of the twist lemma before sections 6 and 8. They need
+   only the normalisations in `K_2` and `K_1`; say so.
+8. Lemma 4.5's hypothesis holds automatically once positions map by position and class,
+   because a non-trivial set has no translation symmetry.
+
+Not checked: the citations themselves, especially the `2qp` result for the divisors `2qr`, `2qp`
+and `2rp`, and DMMS inside Lemma 4.1 for large `m`.
+
