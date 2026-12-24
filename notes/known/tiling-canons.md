@@ -70,10 +70,9 @@ cyclic analogue: `A ⊆ ℤ/n` with `|A|` frequencies pairwise orthogonal on `A`
   (`MeasureTheory.isSpectralSet_intTileUnion_of_isSpectral`,
   `isTranslationalTile_intTileUnion_of_isTiling`, `TileSpectrum.lean`); comparing those notions
   with formal-conjectures' `isSpectral` and `tilesByTranslation` is not started.
-- **No new claim** is made on the open question. Our Lean proves the cyclic form for nonempty sets
-  on prime-power pulse cycles (`exists_isTiling_iff_isSpectral_prime_pow`, `SpectralPrimePower.lean`).
-  `FugledeOnClock n` as defined is false for every `n` (`not_fugledeOnClock`): it includes the empty
-  set, which is spectral and tiles nothing.
+- **No new claim** is made on the open question. Our Lean proves the cyclic form on prime-power
+  pulse cycles (`fugledeOnClock_prime_pow`, `SpectralPrimePower.lean`). `FugledeOnClock` asks for a
+  nonempty set: the empty one is spectral, with no frequency, and tiles nothing.
 
 ## Next steps (not started)
 

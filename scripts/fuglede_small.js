@@ -16,6 +16,8 @@
 //   node scripts/fuglede_small.js --brute 36 36 12    the same for 36, on 12 threads
 //   node scripts/fuglede_small.js --classes 72        zero sets that a spectral set which does not
 //                                                     tile would need (orders with two primes)
+//   node scripts/fuglede_small.js --list 12          the tiles up to translation, each with one partner
+//                                                     and one spectrum, as JSON (n up to about 20)
 //   node scripts/fuglede_small.js --orders 400        orders left open by the families in COVERED
 'use strict'
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads')
@@ -160,6 +162,28 @@ function candidates(n) {
   return { total: 2 ** ds.length, out }
 }
 
+// The tiles of Z/n up to translation (least translate with 0), one partner and one spectrum each.
+function list(n) {
+  const { ds, weights, bit } = tables(n), full = (1 << ds.length) - 1, sets = []
+  for (let b = 1; b < 2 ** n; b += 2) {
+    const A = [...Array(n).keys()].filter(a => b >> a & 1); let D = full
+    weights.forEach((w, k) => { if (A.reduce((s, a) => s + w[a], 0) !== 0) D &= ~(1 << bit[k]) })
+    sets.push({ A, D })
+  }
+  const key = A => A.map(a => String(a).padStart(3, '0')).join()
+  const least = A => A.map(t => A.map(a => (a - t + n) % n).sort((x, y) => x - y)).reduce((x, y) => key(x) <= key(y) ? x : y)
+  const orthogonal = (L, D) => L.every((l, i) => L.slice(i + 1).every(u => D >> ds.indexOf(n / gcd(n, u - l)) & 1))
+  const rows = []
+  for (const { A, D } of sets) {
+    if (key(least(A)) !== key(A)) continue
+    const B = sets.find(x => x.A.length * A.length === n && (x.D | D) === full); if (!B) continue
+    if (new Set(A.flatMap(a => B.A.map(b => (a + b) % n))).size !== n) throw Error('not a tiling')
+    const L = sets.find(x => x.A.length === A.length && orthogonal(x.A, D)); if (!L) throw Error('no spectrum')
+    rows.push({ rhythm: A, entries: B.A, spectrum: L.A })
+  }
+  return rows.sort((x, y) => x.rhythm.length - y.rhythm.length || (key(x.rhythm) < key(y.rhythm) ? -1 : 1))
+}
+
 // Families for which "spectral implies tile" is claimed (sources: notes/problems/fuglede-dim-1.md).
 const COVERED = [
   ['p^a q^b', f => f.length <= 2],
@@ -180,6 +204,9 @@ else (async () => {
   else if (mode === '--classes') {
     const { total, out } = candidates(+a)
     console.log(`n=${a}: ${total} zero sets, ${out.length} candidates`); out.forEach(x => console.log(JSON.stringify(x)))
+  } else if (mode === '--list') {
+    const rows = list(+a)
+    console.log(`{"pulses": ${+a}, "tiles": [\n  ${rows.map(r => JSON.stringify(r)).join(',\n  ')}\n]}`)
   } else if (mode === '--orders') {
     for (let n = 2; n <= +a; n++) if (!COVERED.some(([, ok]) => ok(factor(n)))) console.log(n, factor(n).map(x => x.join('^')).join(' * '))
   } else console.log('see the header for usage')

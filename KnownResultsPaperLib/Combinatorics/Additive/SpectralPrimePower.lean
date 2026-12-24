@@ -14,10 +14,8 @@ onsets are pairwise orthogonal on it.
 * `satisfiesT1_of_isSpectral_prime_pow`: a nonempty spectral rhythm meets the condition (T1) of
   Coven and Meyerowitz.
 * `exists_isTiling_of_isSpectral_prime_pow`: so it tiles the cycle.
-* `exists_isTiling_iff_isSpectral_prime_pow`: the two are the same.
-* `not_fugledeOnClock`: `TilingCanons.FugledeOnClock`, which quantifies over every set, fails for
-  the empty set alone: it is spectral (with no frequency) and tiles nothing. This is why the
-  statements here ask for a nonempty rhythm.
+* `fugledeOnClock_prime_pow`: the two are the same, `TilingCanons.FugledeOnClock (p ^ k)`.
+* `fugledeOnClock_sixteen`: the 16-pulse cycle.
 
 The proof. Two frequencies `l ≠ l'` are orthogonal on `A` when `Φ_{p^j}` divides the mask of `A`,
 where `p ^ j` is the order of `l - l'`. The first base-`p` digit where `l` and `l'` differ, from
@@ -48,15 +46,6 @@ give a tiling.
 namespace TilingCanons
 
 open ZMod Polynomial
-
-/-- The empty set is spectral and tiles nothing, so `FugledeOnClock n`, which does not ask for a
-nonempty set, is false for every `n`. -/
-theorem not_fugledeOnClock (n : ℕ) [NeZero n] : ¬ FugledeOnClock n := by
-  intro h
-  obtain ⟨B, hB⟩ := (h ∅).2 ⟨∅, rfl, by simp⟩
-  have := hB.card_mul_card
-  simp only [Finset.card_empty, zero_mul] at this
-  exact NeZero.ne n this.symm
 
 section CyclotomicDivisors
 
@@ -201,9 +190,9 @@ theorem exists_isTiling_of_isSpectral_prime_pow (hp : p.Prime) {A : Finset (ZMod
 
 /-- **Fuglede's conjecture on a prime-power pulse cycle**: a nonempty rhythm on `p ^ k` pulses
 tiles the cycle if and only if it is spectral. -/
-theorem exists_isTiling_iff_isSpectral_prime_pow (hp : p.Prime) {A : Finset (ZMod (p ^ k))}
-    (hA : A.Nonempty) : (∃ B, IsTiling A B) ↔ TilingCanons.IsSpectral A := by
-  refine ⟨fun ⟨B, hB⟩ => (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two ?_ hB).1,
+theorem fugledeOnClock_prime_pow (hp : p.Prime) : FugledeOnClock (p ^ k) := by
+  refine fun A hA => ⟨fun ⟨B, hB⟩ =>
+    (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two ?_ hB).1,
     exists_isTiling_of_isSpectral_prime_pow hp hA⟩
   calc _ ≤ (p ^ k).primeFactors.card := Finset.card_filter_le _ _
     _ ≤ ({p} : Finset ℕ).card := Finset.card_le_card fun q hq => by
@@ -213,9 +202,8 @@ theorem exists_isTiling_iff_isSpectral_prime_pow (hp : p.Prime) {A : Finset (ZMo
     _ ≤ 2 := by simp
 
 /-- The 16-pulse cycle: a nonempty rhythm tiles it if and only if it is spectral. -/
-theorem exists_isTiling_iff_isSpectral_sixteen {A : Finset (ZMod 16)} (hA : A.Nonempty) :
-    (∃ B, IsTiling A B) ↔ TilingCanons.IsSpectral A :=
+theorem fugledeOnClock_sixteen : FugledeOnClock 16 :=
   haveI : NeZero (2 ^ 4) := ⟨by norm_num⟩
-  exists_isTiling_iff_isSpectral_prime_pow (p := 2) (k := 4) Nat.prime_two hA
+  fugledeOnClock_prime_pow (p := 2) (k := 4) Nat.prime_two
 
 end TilingCanons

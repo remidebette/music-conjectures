@@ -81,7 +81,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
   formal-papers-2026 `arxiv/2610.02218` (square-free), `asim-v/fuglede-z180-formal` (180). None was
   found that states 72 or 144 for every size.
 - **The first order outside these families** is 360 = 2³·3²·5 (`fuglede_small.js --orders 1000`: 360,
-  504, 540, 600, …), not 252 = 2²·3²·7, which has the form p²q²r.
+  504, 540, 600, …). 180 and 252, of the form p²q²r, rest on Lean proofs that are not refereed.
 - **Tile ⇒ spectral** for every cyclic order is claimed in the preprint W. Hu et al.,
   arXiv:2609.14026v2, Thm 1.1 and Cor. 1.2.
 - **Reach of the enumeration.** Its cost doubles with each pulse: 36 took about a minute, and 48 is
