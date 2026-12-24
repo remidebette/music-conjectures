@@ -321,14 +321,29 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     shifts are `c - z` and `c' + z`, both odd, and the first proof applies. Here the three steps are of different parity types (three different
     nonzero classes modulo the doubles), so an odd shift does help in that kind of choice.
   - *Count* (`scripts/alspach_groups.py 72`): 5 180 choices, 2 692 of them settled by no other theorem here.
+- **Small index: one bundle that is a single tour, in any finite commutative group** (`LiftedWhole.lean`). If `r` and
+  `t` make two bundles of tours modulo `s`, and the shift of one generates the multiples of `s`, that bundle is one
+  Hamilton cycle and the other splits with `s` into two (`of_whole`, in the library before). No exchange is needed, so the
+  index can be small. `s` has order `m ≥ 3`; `±s`, `±r`, `±t` are six different elements that generate the group.
+  - *Same class* (`LiftedTours.isHamiltonDecomposableInto_of_whole_same_class`, `..._of_whole_opposite_class`): `r - t` or
+    `r + t` is a multiple of `s`, of any index `d ≥ 3`. The first tour takes `t` (or `-t`) from `j` classes and `r` from the
+    others; `(d - j) r ± j t = c s` with `c` prime to `m`, for some `j` from 0 to `d`.
+  - *Two steps of order 2* (`LiftedTours.isHamiltonDecomposableInto_of_whole_square`): `2 r` and `2 t` are multiples of `s`,
+    but not `r`, `t` or `r + t`, so the index is 4. The first tour goes round by `r`, `t`, `±r`, `±t`, and the second takes the
+    opposite steps. One of `2 r + 2 t`, `2 r - 2 t`, `2 r`, `2 t` is `c s` with `c` prime to `m`.
+  - The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 8 467 and 5 454 choices, 2 436 and 4 341
+    settled by no other theorem here.
+  - *What it does not reach.* When `c` always has a common factor with `m`, or `r` or `t` is a multiple of `s`. In 207
+    choices more, of index 6 with `r` of order 2 and `t` of order 6 modulo `s`, a search found one whole tour; that case is not
+    written in Lean.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 31 601 are settled and 17 047 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 269 of these, which
-  leaves 10 778:
-  - 9 368 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 660 with a step of even order and even index 8 or more, the kinds listed below but for some that another
+  hypotheses, not proof). Of the 48 648 choices of three steps, 38 378 are settled and 10 270 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle 6 047 of these, which
+  leaves 4 223:
+  - 3 405 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  - 308 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
-  - 750 with four different classes only modulo steps of index 6 or less.
+  - 510 with four different classes only modulo steps of index 6 or less.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -494,7 +509,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - In 1 044, `s`, `r` and `t` are three different elements, none 0, of the group modulo its doubles. No square
       passed the same way was found by computer in any choice tried, so an odd shift seems needed.
       When `r - t` or `r + t` is a multiple of one of the steps, of index 6 or more, `LiftedSameClassAll.lean` gives one: 468 of
-      the 1 044 are left (`scripts/alspach_groups.py 72`).
+      the 1 044 are left, and 116 after `LiftedWhole.lean` (`scripts/alspach_groups.py 72`).
     - In the other 324, one square at a single height was found by computer in the choices tried. In 260 no
       homomorphism to `ZMod 2` sends `s` to 1. In 56, `b` above is larger than `a`. In 8 the three steps change
       side, and `r` and `t` give 4 lines of length 3.

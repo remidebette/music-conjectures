@@ -289,6 +289,18 @@ theorem isHamiltonDecomposableInto_of_same_order_even [Finite A] (T : Tour s m d
     · rintro (⟨h', -⟩ | ⟨h', -⟩ | h' | ⟨-, h'⟩)
       exacts [by omega, by omega, low 1 (by omega) _ h', low 0 (by omega) _ h']
 
+theorem closure_neg_right (s r t : A) :
+    AddSubgroup.closure {s, r, -t} = AddSubgroup.closure {s, r, t} := by
+  refine le_antisymm ((AddSubgroup.closure_le _).2 ?_) ((AddSubgroup.closure_le _).2 ?_) <;>
+    rintro x (rfl | rfl | rfl)
+  · exact AddSubgroup.subset_closure (by simp)
+  · exact AddSubgroup.subset_closure (by simp)
+  · exact neg_mem (AddSubgroup.subset_closure (by simp))
+  · exact AddSubgroup.subset_closure (by simp)
+  · exact AddSubgroup.subset_closure (by simp)
+  · have := AddSubgroup.subset_closure (k := {s, r, -x}) (show -x ∈ _ by simp)
+    simpa using neg_mem this
+
 /-- **Two steps in the same class modulo the third, even shifts**, in any finite commutative group:
 `s` has even order `≥ 4` and even index `d ≥ 6`, `d r` is an even multiple of `s`, and so is
 `r - t`. -/
@@ -342,18 +354,9 @@ theorem isHamiltonDecomposableInto_of_opposite_class_even [Finite A] {s r t : A}
     (hc : (AddSubgroup.zmultiples s).index • r = c • s) (ec : c % 2 = 0) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   rw [circulantGraph_neg_right]
-  refine isHamiltonDecomposableInto_of_same_class_even ?_ hd d6 hm h4 r2
+  refine isHamiltonDecomposableInto_of_same_class_even
+    ((closure_neg_right s r t).trans gen) hd d6 hm h4 r2
     (fun h => t2 (by rw [← neg_eq_zero, neg_add, h])) (fun h => h2 (by rw [h]; abel))
     (fun h => h1 (by rwa [← sub_eq_add_neg, sub_eq_zero] at h)) (by rw [hz]; abel) ez hc ec
-  rw [← gen]
-  refine le_antisymm ((AddSubgroup.closure_le _).2 ?_) ((AddSubgroup.closure_le _).2 ?_) <;>
-    rintro x (rfl | rfl | rfl)
-  · exact AddSubgroup.subset_closure (by simp)
-  · exact AddSubgroup.subset_closure (by simp)
-  · exact neg_mem (AddSubgroup.subset_closure (by simp))
-  · exact AddSubgroup.subset_closure (by simp)
-  · exact AddSubgroup.subset_closure (by simp)
-  · have := AddSubgroup.subset_closure (k := {s, r, -x}) (show -x ∈ _ by simp)
-    simpa using neg_mem this
 
 end LiftedTours

@@ -18,6 +18,7 @@ import sys
 from collections import Counter
 from functools import cached_property
 from itertools import combinations, permutations
+from math import gcd
 
 from alspach_even_order import bipartite, even_lines, odd_order, one_side, sides, straight
 from alspach_index_two import Place, Product
@@ -119,6 +120,27 @@ def same_class(c: Choice) -> bool:
     return c.index % 2 == 0 and c.index >= 6 and bool(near)
 
 
+def prime_shift(c: Choice, a: int, b: int) -> bool:
+    """a r + b t is k s, with k prime to the order of s."""
+    x = c.g.add(c.g.times(a, c.r), c.g.times(b, c.t))
+    return x in c.mult[c.s] and gcd(c.g.multiples(c.s).index(x), c.order) == 1
+
+
+def whole_same_class(c: Choice) -> bool:
+    if c.index < 3 or c.order < 3:
+        return False
+    g, d = c.g, c.index
+    return any(g.add(c.r, g.times(-e, c.t)) in c.mult[c.s] and any(prime_shift(c, d - j, e * j) for j in range(d + 1))
+               for e in (1, -1))
+
+
+def whole_square(c: Choice) -> bool:
+    g, m = c.g, c.mult[c.s]
+    return (c.order >= 3 and g.times(2, c.r) in m and g.times(2, c.t) in m
+            and not {c.r, c.t, g.add(c.r, c.t)} & m
+            and any(prime_shift(c, a, b) for a, b in ((2, 2), (2, -2), (2, 0), (0, 2))))
+
+
 def beside_odd_index(c: Choice) -> bool:
     return even(c, 8) and c.g.size // len(c.mult[c.r]) % 2 == 1
 
@@ -156,6 +178,8 @@ HERE = {
     "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
     "LiftedSameClass, ...Even, ...All.lean: r = t or -t modulo s": same_class,
+    "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
+    "LiftedWhole.lean: one whole tour, 2r and 2t multiples of s": whole_square,
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,

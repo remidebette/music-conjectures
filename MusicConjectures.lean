@@ -111,6 +111,7 @@ public import MusicConjectures.Paths.LiftedOddLines
 public import MusicConjectures.Paths.OddNoteClock
 public import MusicConjectures.Paths.ZigzagRows
 public import MusicConjectures.Paths.OddRingRows
+public import MusicConjectures.Paths.LiftedWhole
 public import MusicConjectures.Paths.LiftedZigzag
 public import MusicConjectures.Paths.LiftedEven
 public import MusicConjectures.Paths.BlockRows

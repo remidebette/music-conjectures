@@ -107,6 +107,48 @@ theorem mixed_add {s r t : A} (x : A) (y : ℤ) :
   simp only [h]
   split_ifs <;> abel
 
+/-- **Two tours that share the steps**: from each place one takes `r` and the other `t`. -/
+theorem shared_steps {f g : A → A} (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : r + t ≠ 0)
+    (each : ∀ x, f x = x + r ∧ g x = x + t ∨ f x = x + t ∧ g x = x + r) {G₁ G₂ : SimpleGraph A}
+    (a₁ : ∀ x w, G₁.Adj x w ↔ w = f x ∨ x = f w) (a₂ : ∀ x w, G₂.Adj x w ↔ w = g x ∨ x = g w) :
+    Disjoint G₁ G₂ ∧ G₁ ⊔ G₂ ⊔ circulantGraph {s} = circulantGraph {s, r, t} := by
+  have none : ∀ {x u w : A}, u + w ≠ 0 → x ≠ x + u + w := fun h h' =>
+    h (by rwa [add_assoc, left_eq_add] at h')
+  have t1 : t + r ≠ 0 := by rwa [add_comm]
+  have apart : ∀ x, f x ≠ g x ∧ x ≠ g (f x) ∧
+      x ≠ f (g x) := fun x => by
+    rcases each x with ⟨a, b⟩ | ⟨a, b⟩ <;> rw [a, b]
+    · refine ⟨fun h => h1 (add_left_cancel h), ?_, ?_⟩
+      · rcases each (x + r) with ⟨-, e⟩ | ⟨-, e⟩ <;> rw [e]
+        exacts [none h2, none r2]
+      · rcases each (x + t) with ⟨e, -⟩ | ⟨e, -⟩ <;> rw [e]
+        exacts [none t1, none t2]
+    · refine ⟨fun h => h1 (add_left_cancel h).symm, ?_, ?_⟩
+      · rcases each (x + t) with ⟨-, e⟩ | ⟨-, e⟩ <;> rw [e]
+        exacts [none t2, none t1]
+      · rcases each (x + r) with ⟨e, -⟩ | ⟨e, -⟩ <;> rw [e]
+        exacts [none r2, none h2]
+  constructor
+  · rw [disjoint_left]
+    intro x w h h'
+    rw [a₁] at h
+    rw [a₂] at h'
+    rcases h with rfl | rfl <;> rcases h' with h' | h'
+    exacts [(apart x).1 h', (apart x).2.1 h', (apart w).2.1 h', (apart w).1 h']
+  · have e : ∀ x w, (w = f x ∨ w = g x) ↔ (w = x + r ∨ w = x + t) :=
+      fun x w => by rcases each x with ⟨a, b⟩ | ⟨a, b⟩ <;> rw [a, b]; exact or_comm
+    have r0 : r ≠ 0 := fun h => r2 (by rw [h, add_zero])
+    have t0 : t ≠ 0 := fun h => t2 (by rw [h, add_zero])
+    rw [circulantGraph_split]
+    congr 1
+    ext x w
+    have e' : (circulantGraph {r, t}).Adj x w ↔
+        (circulantGraph {r}).Adj x w ∨ (circulantGraph {t}).Adj x w := by
+      simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    rw [e', step_adj r0, step_adj t0, eq_sub_iff_add_eq, eq_sub_iff_add_eq, eq_comm (b := x),
+      eq_comm (b := x), sup_adj, a₁, a₂, or_or_or_comm, e, e, or_or_or_comm]
+
 /-- **Two steps in the same class modulo the third, tours that share the steps**: `s` has even order
 and even index `d ≥ 6`, `d r` is an even multiple of `s`, and `r - t` an odd one. -/
 theorem isHamiltonDecomposableInto_of_same_class_mixed [Finite A]
@@ -146,47 +188,13 @@ theorem isHamiltonDecomposableInto_of_same_class_mixed [Finite A]
     by_cases h : x + r ∈ AddSubgroup.zmultiples s
     · exact Or.inr ⟨by rw [ite_eq_left h], by rw [ite_eq_left ((last x).2 h)]⟩
     · exact Or.inl ⟨by rw [ite_eq_right h], by rw [ite_eq_right fun h' => h ((last x).1 h')]⟩
-  have none : ∀ {x u w : A}, u + w ≠ 0 → x ≠ x + u + w := fun h h' =>
-    h (by rwa [add_assoc, left_eq_add] at h')
-  have t1 : t + r ≠ 0 := by rwa [add_comm]
-  have apart : ∀ x, mixed s r t x ≠ mixed s t r x ∧ x ≠ mixed s t r (mixed s r t x) ∧
-      x ≠ mixed s r t (mixed s t r x) := fun x => by
-    rcases each x with ⟨a, b⟩ | ⟨a, b⟩ <;> rw [a, b]
-    · refine ⟨fun h => h1 (add_left_cancel h), ?_, ?_⟩
-      · rcases each (x + r) with ⟨-, e⟩ | ⟨-, e⟩ <;> rw [e]
-        exacts [none h2, none r2]
-      · rcases each (x + t) with ⟨e, -⟩ | ⟨e, -⟩ <;> rw [e]
-        exacts [none t1, none t2]
-    · refine ⟨fun h => h1 (add_left_cancel h).symm, ?_, ?_⟩
-      · rcases each (x + t) with ⟨-, e⟩ | ⟨-, e⟩ <;> rw [e]
-        exacts [none t2, none t1]
-      · rcases each (x + r) with ⟨e, -⟩ | ⟨e, -⟩ <;> rw [e]
-        exacts [none r2, none h2]
+  obtain ⟨D, hG⟩ := shared_steps (s := s) r2 t2 h1 h2 each G₁ G₂
   refine isHamiltonDecomposableInto_of_same_order T₁ T₂ hd d6 m3 (gcd_odd (Or.inr (by omega)))
-    (gcd_odd (Or.inr (by omega))) ?_
-    (η := fun i => i * -z + (i / (AddSubgroup.zmultiples s).index * (2 * z))) (fun i => ?_) ?_
-  · rw [disjoint_left]
-    intro x w h h'
-    rw [G₁] at h
-    rw [G₂] at h'
-    rcases h with rfl | rfl <;> rcases h' with h' | h'
-    exacts [(apart x).1 h', (apart x).2.1 h', (apart w).2.1 h', (apart w).1 h']
-  · simp only [mixedPlace, pt]
-    rw [ht]
-    module
-  · have e : ∀ x w, (w = mixed s r t x ∨ w = mixed s t r x) ↔ (w = x + r ∨ w = x + t) :=
-      fun x w => by rcases each x with ⟨a, b⟩ | ⟨a, b⟩ <;> rw [a, b]; exact or_comm
-    have r0 : r ≠ 0 := fun h => r2 (by rw [h, add_zero])
-    have t0 : t ≠ 0 := fun h => t2 (by rw [h, add_zero])
-    rw [circulantGraph_split]
-    congr 1
-    ext x w
-    have e' : (circulantGraph {r, t}).Adj x w ↔
-        (circulantGraph {r}).Adj x w ∨ (circulantGraph {t}).Adj x w := by
-      simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-      tauto
-    rw [e', step_adj r0, step_adj t0, eq_sub_iff_add_eq, eq_sub_iff_add_eq, eq_comm (b := x),
-      eq_comm (b := x), sup_adj, G₁, G₂, or_or_or_comm, e, e, or_or_or_comm]
+    (gcd_odd (Or.inr (by omega))) D
+    (η := fun i => i * -z + (i / (AddSubgroup.zmultiples s).index * (2 * z))) (fun i => ?_) hG
+  simp only [mixedPlace, pt]
+  rw [ht]
+  module
 
 /-- **Two steps in the same class modulo the third**, in any finite commutative group: `s` has order
 3 or more and even index 6 or more, `r - t` is a multiple of `s`, and `±s`, `±r`, `±t` are six
@@ -217,18 +225,9 @@ theorem isHamiltonDecomposableInto_of_opposite_class_modulo [Finite A]
     (same : r + t ∈ AddSubgroup.zmultiples s) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   rw [circulantGraph_neg_right]
-  refine isHamiltonDecomposableInto_of_same_class_modulo ?_ hd d6 m3 r2
+  refine isHamiltonDecomposableInto_of_same_class_modulo
+    ((closure_neg_right s r t).trans gen) hd d6 m3 r2
     (fun h => t2 (by rw [← neg_eq_zero, neg_add, h])) (fun h => h2 (by rw [h]; abel))
     (fun h => h1 (by rwa [← sub_eq_add_neg, sub_eq_zero] at h)) (by rwa [sub_neg_eq_add])
-  rw [← gen]
-  refine le_antisymm ((AddSubgroup.closure_le _).2 ?_) ((AddSubgroup.closure_le _).2 ?_) <;>
-    rintro x (rfl | rfl | rfl)
-  · exact AddSubgroup.subset_closure (by simp)
-  · exact AddSubgroup.subset_closure (by simp)
-  · exact neg_mem (AddSubgroup.subset_closure (by simp))
-  · exact AddSubgroup.subset_closure (by simp)
-  · exact AddSubgroup.subset_closure (by simp)
-  · have := AddSubgroup.subset_closure (k := {s, r, -x}) (show -x ∈ _ by simp)
-    simpa using neg_mem this
 
 end LiftedTours
