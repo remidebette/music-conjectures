@@ -93,6 +93,7 @@ public import MusicConjectures.Paths.IndexTwoGroups
 public import MusicConjectures.Paths.IndexTwoNoteClock
 public import MusicConjectures.Paths.IndexTwoPairs
 public import MusicConjectures.Paths.IndexTwoRows
+public import MusicConjectures.Paths.LiftedThree
 public import MusicConjectures.Paths.LiftedTours
 public import MusicConjectures.Paths.LiftedRows
 public import MusicConjectures.Paths.LiftedColumns

@@ -17,7 +17,7 @@ Computation of hypotheses, not proof. Usage:
 import sys
 from collections import Counter
 from functools import cached_property
-from itertools import combinations, permutations
+from itertools import combinations, combinations_with_replacement, permutations
 from math import gcd
 
 from alspach_even_order import bipartite, even_lines, odd_order, one_side, sides, straight
@@ -174,6 +174,48 @@ def whole_zigzag(c: Choice) -> bool:
     return False
 
 
+def shares() -> list[tuple[Place, Place, Place]]:
+    """How often each of three tours takes each of three steps in three gaps, a gap giving each step to one tour."""
+    perms = list(permutations(range(3)))
+    out = set()
+    for gaps in combinations_with_replacement(perms, 3):
+        out.add(tuple(tuple(sum(gap[i] == u for gap in gaps) for u in range(3)) for i in range(3)))
+    return sorted(out)
+
+
+SHARES = shares()
+
+
+def three_whole(c: Choice) -> bool:
+    """The three steps, up to sign, are in one class modulo a cyclic subgroup of index 3, and three tours have shifts
+    prime to its order."""
+    g = c.g
+    if g.size % 3:
+        return False
+    done = set()
+    for h, group in c.mult.items():
+        if len(group) * 3 != g.size or c.s in group or group in done:
+            continue
+        done.add(group)
+        line = g.multiples(h)
+        steps = [c.s]
+        for u in (c.r, c.t):
+            steps += [v for v in (u, g.times(-1, u)) if g.add(v, g.times(-1, c.s)) in line]
+        if len(steps) != 3:
+            continue
+        height = {p: i for i, p in enumerate(line)}
+        for share in SHARES:
+            shifts = []
+            for row in share:
+                p = (0, 0)
+                for k, u in zip(row, steps, strict=True):
+                    p = g.add(p, g.times(k, u))
+                shifts.append(height[p])
+            if all(gcd(x, len(line)) == 1 for x in shifts):
+                return True
+    return False
+
+
 def beside_odd_index(c: Choice) -> bool:
     return even(c, 8) and c.g.size // len(c.mult[c.r]) % 2 == 1
 
@@ -215,6 +257,7 @@ HERE = {
     "LiftedSameClassEven.lean: the same at index 4, even multiples": same_class_four,
     "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
     "LiftedWhole.lean: one whole tour, 2t a multiple of s": whole_zigzag,
+    "LiftedThree.lean: three whole tours, one class of index 3": three_whole,
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,

@@ -344,14 +344,21 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   the multiples of `e` are one layer of `x ≥ 3`; `x a = r e`, and the steps `a` make `gcd(r, N)` tours, from 2 to `2 x - 1`.
   Three Hamilton cycles, unless `N`, `r`, `x` are even and `p`, `q` odd. The unconfirmed preprint claims these cases too.
   *Count* (`scripts/alspach_groups.py 72`): 5 195 choices, 764 of them settled by no other theorem here.
+- **Three whole tours kept by one translation, in any finite commutative group** (`LiftedThree.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_three_steps`). The three steps, up to sign, are in one class modulo an element
+  `g` of index `d ≥ 3`, and this class generates the others; `g` does not need to be a step. The classes make a ring of `d`
+  places, and each gap is crossed three times. Share out the three steps of each gap among three tours. If the three
+  shifts are `c g` with `c` prime to the order of `g`, they are three Hamilton cycles. For `d = 3`, one share gives
+  every tour the shift `s + r + t`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`, index 3
+  only): 6 414 choices, 783 of them settled by no other theorem here. They include all the choices left before it with a
+  step of index 3.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 41 437 are settled and 7 211 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 833 of these, which
-  leaves 1 378:
+  hypotheses, not proof). Of the 48 648 choices of three steps, 42 220 are settled and 6 428 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 440 of these, which
+  leaves 988:
   - 812 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
   - 176 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
-  - 390 with four different classes only modulo steps of index 6 or less.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
