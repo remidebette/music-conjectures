@@ -12,7 +12,9 @@ For three different primes `p`, `q`, `r` with `q` and `r` odd, a nonempty rhythm
 (`TilingCanons.fugledeOnClock_prime_pow_mul_prime_mul_prime`): so on 30 and 60 pulses
 (`fugledeOnClock_thirty`, `fugledeOnClock_sixty`), and on 42, 66, 70, 84, 105, 120, …
 
-**Sources.** The statement is a case of A. Uyar, *Fuglede's conjecture on cyclic groups of orders
+**Sources.** T. Zhang, *A group ring approach to Fuglede's conjecture in cyclic groups*,
+Combinatorica 44 (2024), arXiv:2210.15174 (both directions on `ℤ/p^n q r`). It is also a case of
+A. Uyar, *Fuglede's conjecture on cyclic groups of orders
 p^n m and p^n q^a m*, preprint, doi:10.5281/zenodo.25109611, Theorem A p. 1 (`p ^ n * m` with `m`
 square-free), with a Lean proof of its own; for `a ≤ 1` the order is square-free, the case of
 H. Tan, Y. Zhang, preprint, arXiv:2610.02218v1, Thm 1.1 p. 3. The proof here is shorter, with

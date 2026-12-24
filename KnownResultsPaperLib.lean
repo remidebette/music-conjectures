@@ -13,6 +13,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralReduction
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPrimes
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrimePower
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingTwoPrimeDivisor
 public import KnownResultsPaperLib.Combinatorics.Additive.TwoPrimeWeight
