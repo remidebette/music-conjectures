@@ -17,7 +17,7 @@ Computation of hypotheses, not proof. Usage:
 import sys
 from collections import Counter
 from functools import cached_property
-from itertools import combinations, combinations_with_replacement, permutations
+from itertools import combinations, combinations_with_replacement, permutations, product
 from math import gcd
 
 from alspach_even_order import bipartite, even_lines, odd_order, one_side, sides, straight
@@ -216,6 +216,39 @@ def three_whole(c: Choice) -> bool:
     return False
 
 
+def eight_classes(c: Choice) -> bool:
+    """A cyclic subgroup of index 8, modulo which the steps are those of one of three patterns on Z_2 x Z_4."""
+    g = c.g
+    if g.size % 8:
+        return False
+
+    def total(*terms: tuple[int, Place]) -> Place:
+        p = (0, 0)
+        for k, u in terms:
+            p = g.add(p, g.times(k, u))
+        return p
+
+    steps = [[u, g.times(-1, u)] for u in (c.s, c.r, c.t)]
+    for G in {group for group in c.mult.values() if len(group) * 8 == g.size}:
+        for x, y, z in permutations(steps):
+            for s, r, t in product(x, y, z):
+                if total((4, s)) not in G or any(u in G for u in (total((2, s)), r, t)):
+                    continue
+                if total((2, r)) in G and total((1, t), (-1, r), (-2, s)) in G:
+                    ends = [total((2, s), (1, r), (-1, t)), total((2, t)), total((2, s), (1, r), (1, t))]
+                elif total((2, t), (-2, s)) not in G:
+                    continue
+                elif total((1, r), (-2, s)) in G:
+                    ends = [total((4, s), (2, r)), total((2, r))]
+                elif total((1, r), (-1, s)) in G:
+                    ends = [total((5, s), (1, r), (2, t)), total((1, r), (-1, s)), total((2, r), (-2, t))]
+                else:
+                    continue
+                if all(c.mult.get(e) == G for e in ends):
+                    return True
+    return False
+
+
 def beside_odd_index(c: Choice) -> bool:
     return even(c, 8) and c.g.size // len(c.mult[c.r]) % 2 == 1
 
@@ -258,6 +291,7 @@ HERE = {
     "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
     "LiftedWhole.lean: one whole tour, 2t a multiple of s": whole_zigzag,
     "LiftedThree.lean: three whole tours, one class of index 3": three_whole,
+    "LiftedPattern.lean: a pattern on 8 classes": eight_classes,
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,

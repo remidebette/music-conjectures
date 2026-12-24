@@ -352,12 +352,21 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   every tour the shift `s + r + t`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`, index 3
   only): 6 414 choices, 783 of them settled by no other theorem here. They include all the choices left before it with a
   step of index 3.
+- **Fixed patterns on a finite quotient, in any finite commutative group** (`LiftedPattern.lean`,
+  `LiftedTours.Pattern.isHamiltonDecomposableInto`). A pattern is three closed walks on a finite group `Q` that share out its
+  edges; the kernel checks it once. It serves every finite commutative group that maps onto `Q` with the multiples of
+  one element `g` as kernel, if each walk comes back `c g` higher with `c` prime to the order of `g`. Three
+  patterns on `ZMod 2 × ZMod 4`, found by a search, are in the file, with the three elements that must generate the
+  multiples of `g`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 923
+  choices, 321 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
+  of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. In the 448 choices left with a step
+  of index 2 and only even shifts, another way is needed where the group has no such quotient.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 42 220 are settled and 6 428 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 440 of these, which
-  leaves 988:
-  - 812 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 176 with a step of even order and even index 8 or more, the kinds listed below but for some that another
+  hypotheses, not proof). Of the 48 648 choices of three steps, 42 541 are settled and 6 107 are left. Two theorems
+  proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 320 of these, which
+  leaves 787:
+  - 623 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  - 164 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach

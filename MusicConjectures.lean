@@ -125,6 +125,7 @@ public import MusicConjectures.Paths.LiftedTwoOdd
 public import MusicConjectures.Paths.ShiftParity
 public import MusicConjectures.Paths.OddSplit
 public import MusicConjectures.Paths.LiftedEvenIndex
+public import MusicConjectures.Paths.LiftedPattern
 public import MusicConjectures.Paths.LiftedSameClass
 public import MusicConjectures.Paths.LiftedSameClassAll
 public import MusicConjectures.Paths.LiftedSameClassEven
