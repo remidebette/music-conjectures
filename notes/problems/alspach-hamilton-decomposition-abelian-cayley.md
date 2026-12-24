@@ -277,13 +277,15 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     where the second tour comes in; this is where the order 6 is used.
   - *Count* (`scripts/alspach_even_order.py 72`): 4 848 of the 10 564 choices of the item above, 4 032 of them
     not settled by the straight zigzag. The script also draws the exchanges on 150 small grids.
-- **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOneSide.lean`), in any finite
+- **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
   that of `s, t`. Three Hamilton cycles when `b` is odd, `b ≤ a`, and one of these holds:
   - a homomorphism to `ZMod 2` sends the three steps to 1, and `a` is odd or the order of `r` modulo `s` is even
     (`isHamiltonDecomposableInto_of_even_lines`; with `a` and `b` odd, `..._of_odd_lines` needs no order between
     them);
+  - the same homomorphism exists, and the order `o` of `r` modulo `s` is odd, with `b < o`, or `o = 3` and `a ≥ 6`
+    (`isHamiltonDecomposableInto_of_odd_order`);
   - a homomorphism to `ZMod 2` sends `s` to 1 and `r`, `t` to 0, and `a ≥ 2`
     (`isHamiltonDecomposableInto_of_one_side`).
 
@@ -298,10 +300,11 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Why there is such a square.* Lay the classes out in lines of the step `r`, with one switch between each line
     and the next, and none between the last and the first. If the three steps change side, the tour of the colour
     of `r` works: it runs through the lines in turn, one up and the next down, and one step `s` higher the other
-    way. If only `s` does, the tour of the colour of `t` works: it crosses from the last line to the first at each
+    way. On lines of odd length it also changes its way once on each line, at a switch, and the switches are
+    chosen so that the ways agree at some square. If only `s` does, the tour of the colour of `t` works: it crosses from the last line to the first at each
     place, and two crossings next to each other go the same way. They cannot alternate on a line of odd length.
     On a line of even length some place is touched by no switch, and following `t` from there shows the same.
-  - *Count* (`scripts/alspach_even_order.py 72`): 3 402 and 4 712 of the 10 564 choices of the items above, 2 894
+  - *Count* (`scripts/alspach_even_order.py 72`): 3 994 and 4 712 of the 10 564 choices of the items above, 3 150
     of them not settled by those.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
@@ -463,13 +466,13 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     both odd.
   - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
   - *A step `s` of even order and even index, no step of odd index.* `LiftedStraight.lean`,
-    `LiftedOddRing.lean`, `LiftedSwitchGroup.lean` and `LiftedOneSide.lean` leave 1 624 choices up to 72 elements
+    `LiftedOddRing.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean` and `LiftedOneSide.lean` leave 1 368 choices up to 72 elements
     (`scripts/alspach_even_order.py 72`; the theorems on layers may settle some).
     - In 1 044, `s`, `r` and `t` are three different elements, none 0, of the group modulo its doubles. No square
       passed the same way was found by computer in any choice tried, so an odd shift seems needed.
-    - In the other 580, one square at a single height was found by computer in the choices tried. In 264 the three
-      steps change side, but the order of `r` modulo `s` is odd. In 260 no homomorphism to `ZMod 2` sends `s` to
-      1. In 56, `b` above is larger than `a`.
+    - In the other 324, one square at a single height was found by computer in the choices tried. In 260 no
+      homomorphism to `ZMod 2` sends `s` to 1. In 56, `b` above is larger than `a`. In 8 the three steps change
+      side, and `r` and `t` give 4 lines of length 3.
   - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
     neighbours never include one (it would make their number odd), but a product can have two.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is

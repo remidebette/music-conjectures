@@ -359,10 +359,11 @@ noncomputable def nextPlace (r t : A) (M : A → Prop) (F : A → ZMod 2) (u : A
   else if M (u - r) then u + t else if M (u - r - t) then u - t else u - r
 
 variable {M : A → Prop} {F : A → ZMod 2} (Ms : ∀ x, M (x + s) ↔ M x) (Mr : ∀ x, M x → ¬ M (x + r))
-  (Mt : ∀ x, M x → ¬ M (x + t)) (Fs : ∀ x, F (x + s) = F x + 1) (Fr : ∀ x, F (x + r) = F x)
-  (Ft : ∀ x, M x → F (x + t) = F x + 1)
+  (Mt : ∀ x, M x → ¬ M (x + t)) (Fs : ∀ x, F (x + s) = F x + 1)
+  (Fr : ∀ x, ¬ M x → ¬ M (x - t) → F (x + r) = F x)
+  (Ft : ∀ x, M x → F (x + t) = F x + 1) (Fu : ∀ x, M x → F (x + r + t) = F (x + r) + 1)
 
-include Ms Mr Mt Fs Fr Ft in
+include Ms Mt Fs Fr Ft Fu in
 /-- One step `s` higher, the tour runs the other way. -/
 theorem nextPlace_add (u : A) :
     nextPlace r t M F (nextPlace r t M F u + s) = u + s := by
@@ -370,8 +371,6 @@ theorem nextPlace_add (u : A) :
   have o1 : (1 : ZMod 2) + 1 = 0 := by decide
   have o0 : (1 : ZMod 2) ≠ 0 := by decide
   have Mt' : ∀ x, M (x - t) → ¬ M x := fun x h h' => Mt _ h (by rwa [sub_add_cancel])
-  have Mr' : ∀ x, M (x - r) → ¬ M x := fun x h h' => Mr _ h (by rwa [sub_add_cancel])
-  have Fr' : ∀ x, F (x - r) = F x := fun x => by rw [← Fr, sub_add_cancel]
   have Ft' : ∀ x, M (x - t) → F (x - t) = F x + 1 := fun x h => by
     have := Ft _ h
     rw [sub_add_cancel] at this
@@ -392,7 +391,7 @@ theorem nextPlace_add (u : A) :
         rw [e, nextPlace, ite_eq_left f1, ite_eq_left m1]; abel
       · have e : nextPlace r t M F u = u + r := by
           simp only [nextPlace, h0, a, b, ite_true, ite_false]
-        have f1 : F (u + r + s) ≠ 0 := by rw [Fs, Fr, h0, zero_add]; exact o0
+        have f1 : F (u + r + s) ≠ 0 := by rw [Fs, Fr _ a b, h0, zero_add]; exact o0
         have m1 : ¬ M (u + r + s - r) := by
           rw [show u + r + s - r = u + s by abel]; exact fun h => a ((Ms _).1 h)
         have m2 : ¬ M (u + r + s - r - t) := by
@@ -402,9 +401,8 @@ theorem nextPlace_add (u : A) :
     by_cases a : M (u - r)
     · have e : nextPlace r t M F u = u + t := by simp only [nextPlace, h0, a, ite_true, ite_false]
       have f0 : F (u + t) = 0 := by
-        have := Ft _ a
-        rw [Fr', h1, o1] at this
-        rw [← Fr', ← this]; congr 1; abel
+        have := Fu _ a
+        rwa [sub_add_cancel, h1, o1] at this
       have f1 : F (u + t + s) ≠ 0 := by rw [Fs, f0, zero_add]; exact o0
       have m1 : ¬ M (u + t + s - r) := by
         rw [show u + t + s - r = u - r + t + s by abel]; exact fun h => Mt _ a ((Ms _).1 h)
@@ -415,31 +413,33 @@ theorem nextPlace_add (u : A) :
       · have e : nextPlace r t M F u = u - t := by
           simp only [nextPlace, h0, a, b, ite_true, ite_false]
         have f0 : F (u - t) = 0 := by
-          have := Ft' _ b
-          rw [Fr', h1, o1] at this
-          rw [← Fr', ← this]; congr 1; abel
+          have := Fu _ b
+          rw [show u - r - t + r + t = u by abel, show u - r - t + r = u - t by abel, h1] at this
+          exact (add_eq_right.1 this.symm)
         have f1 : F (u - t + s) ≠ 0 := by rw [Fs, f0, zero_add]; exact o0
         have m1 : M (u - t + s - r) := by
           rw [show u - t + s - r = u - r - t + s by abel]; exact (Ms _).2 b
         rw [e, nextPlace, ite_eq_right f1, ite_eq_left m1]; abel
       · have e : nextPlace r t M F u = u - r := by simp only [nextPlace, h0, a, b, ite_false]
-        have f1 : F (u - r + s) = 0 := by rw [Fs, Fr', h1, o1]
+        have f1 : F (u - r + s) = 0 := by
+          have := Fr _ a b
+          rw [sub_add_cancel] at this
+          rw [Fs, ← this, h1, o1]
         have m1 : ¬ M (u - r + s) := fun h => a ((Ms _).1 h)
         have m2 : ¬ M (u - r + s - t) := by
           rw [show u - r + s - t = u - r - t + s by abel]; exact fun h => b ((Ms _).1 h)
         rw [e, nextPlace, ite_eq_left f1, ite_eq_right m1, ite_eq_right m2]; abel
 
-include Mr Fr Ft in
+include Mr Fr Ft Fu in
 /-- The tour does not turn back. -/
 theorem nextPlace_ne (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : r + t ≠ 0) (u : A) :
     nextPlace r t M F (nextPlace r t M F u) ≠ u := by
   have o0 : (1 : ZMod 2) ≠ 0 := by decide
   have o1 : (1 : ZMod 2) + 1 = 0 := by decide
   have two : ∀ {a : ZMod 2}, a ≠ 0 → a = 1 := by decide
-  have Fr' : ∀ x, F (x - r) = F x := fun x => by rw [← Fr, sub_add_cancel]
   -- what each step says about the place it leaves and the place it reaches
-  have key : ∀ x, (nextPlace r t M F x = x + r ∧ F x = 0) ∨
-      (nextPlace r t M F x = x - r ∧ F x = 1) ∨
+  have key : ∀ x, (nextPlace r t M F x = x + r ∧ F x = 0 ∧ F (x + r) = 0) ∨
+      (nextPlace r t M F x = x - r ∧ F x = 1 ∧ F (x - r) = 1) ∨
       (nextPlace r t M F x = x + t ∧ (F x = 0 ∧ M x ∨ F x = 1 ∧ M (x - r))) ∨
       (nextPlace r t M F x = x - t ∧ (F x = 0 ∧ M (x - t) ∨ F x = 1 ∧ M (x - r - t))) := by
     intro x
@@ -447,10 +447,12 @@ theorem nextPlace_ne (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : 
     split_ifs with a b c b c
     · exact Or.inr (Or.inr (Or.inl ⟨rfl, Or.inl ⟨a, b⟩⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨rfl, Or.inl ⟨a, c⟩⟩))
-    · exact Or.inl ⟨rfl, a⟩
+    · exact Or.inl ⟨rfl, a, by rw [Fr _ b c, a]⟩
     · exact Or.inr (Or.inr (Or.inl ⟨rfl, Or.inr ⟨two a, b⟩⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨rfl, Or.inr ⟨two a, c⟩⟩))
-    · exact Or.inr (Or.inl ⟨rfl, two a⟩)
+    · have := Fr _ b c
+      rw [sub_add_cancel] at this
+      exact Or.inr (Or.inl ⟨rfl, two a, by rw [← this, two a]⟩)
   intro h
   generalize hv : nextPlace r t M F u = v at h
   have ku := key u
@@ -464,21 +466,20 @@ theorem nextPlace_ne (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t) (h2 : 
     intro x h
     have e1 : x + t - t = x := by abel
     have e2 : x + t - r - t = x - r := by abel
-    have e3 : F (x + t) = F (x - r + t) := by
-      rw [← Fr (x - r + t)]; congr 1; abel
     rw [e1, e2]
     rintro (⟨f, g⟩ | ⟨f, g⟩) <;> rcases h with ⟨f', g'⟩ | ⟨f', g'⟩
     · rw [Ft _ g', f', zero_add] at f; exact o0 f
     · exact Mr _ g' (by rwa [sub_add_cancel])
     · exact Mr _ g (by rwa [sub_add_cancel])
-    · rw [e3, Ft _ g', Fr', f', o1] at f; exact o0 f.symm
+    · have := Fu _ g'
+      rw [sub_add_cancel, f, f', o1] at this; exact o0 this
   rcases ku with ⟨a, a'⟩ | ⟨a, a'⟩ | ⟨a, a'⟩ | ⟨a, a'⟩ <;>
     rcases kv with ⟨b, b'⟩ | ⟨b, b'⟩ | ⟨b, b'⟩ | ⟨b, b'⟩ <;> rw [a] at b b'
   · exact r2 (z (b.trans (by abel)))
-  · rw [Fr, a'] at b'; exact o0 b'.symm
+  · exact o0 (b'.1.symm.trans a'.2)
   · exact h2 (z (b.trans (by abel)))
   · exact h1 (sub_eq_zero.1 (z (b.trans (by abel))))
-  · rw [Fr', a'] at b'; exact o0 b'
+  · exact o0 (a'.2.symm.trans b'.1)
   · exact r2 (neg_eq_zero.1 (z (b.trans (by abel))))
   · exact h1 (sub_eq_zero.1 (neg_eq_zero.1 (z (b.trans (by abel)))))
   · exact h2 (neg_eq_zero.1 (z (b.trans (by abel))))
@@ -547,15 +548,23 @@ theorem circulantGraph_neg_right : circulantGraph {s, r, t} = circulantGraph {s,
   have : ∀ x y : A, x - y = -t ↔ y - x = t := fun x y => by rw [← neg_sub, neg_inj]
   rw [this, this]; tauto
 
-/-- **Lines of even length, the squares between the last and the first not switched.** -/
-theorem isHamiltonDecomposableInto_of_open [Finite A]
+/-- **The squares between the last line and the first not switched.** `F` says which way the tour of
+the colour of `r` runs, and one of those squares has the same value of `F` on both sides. -/
+theorem isHamiltonDecomposableInto_of_run [Finite A]
     (hm : addOrderOf s % 2 = 0) (h4 : 4 ≤ addOrderOf s)
     (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (hd6 : 6 ≤ (AddSubgroup.zmultiples s).index)
     (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s)
     (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s)
     (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 1) (φt : φ t = 1) {L c : ℤ} {H : ℕ} {w : ℕ → ℤ}
     (G : Grid (cls s r) (cls s t) L H c) (good : Grid.GoodAt (cls s r) (cls s t) H w)
-    (eL : L % 2 = 0) (oc : c % 2 = 1) :
+    {F : A → ZMod 2}
+    (Fs : ∀ x, F (x + s) = F x + 1)
+    (Fr : ∀ x, cls s x ∉ Grid.corners (cls s r) (cls s t) H w →
+      cls s (x - t) ∉ Grid.corners (cls s r) (cls s t) H w → F (x + r) = F x)
+    (Ft : ∀ x, cls s x ∈ Grid.corners (cls s r) (cls s t) H w → F (x + t) = F x + 1)
+    (Fu : ∀ x, cls s x ∈ Grid.corners (cls s r) (cls s t) H w → F (x + r + t) = F (x + r) + 1)
+    {j : ℤ} (j1 : ¬ L ∣ j - w (H - 1)) (j2 : ¬ L ∣ j + c - w 0)
+    (Fj : ∀ v, cls s v = place (cls s r) (cls s t) H j → F (v + t) = F v) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
   have c0 : ∀ {x : A}, cls s x = 0 → x ∈ AddSubgroup.zmultiples s := fun {x} =>
     (QuotientAddGroup.eq_zero_iff x).1
@@ -578,55 +587,13 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
     (by omega) rfl st (key (e' ▸ le_sup_right) (encard_neighborSet st.symm V.symm) C₂)
     (key (e' ▸ le_sup_left) (encard_neighborSet st V) C₁) (disjoint_switched st).symm
     (by rw [sup_comm, e'])
-  -- the place along its line, modulo 2
-  choose line lH place hp using G.surj
-  let F : A → ZMod 2 := fun x => φ x + place (cls s x)
-  have cast : ∀ i j : ℤ, (i : ZMod 2) = j ↔ (2 : ℤ) ∣ i - j := fun i j => by
-    rw [← sub_eq_zero, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd]; rfl
-  have at_place : ∀ i ≤ H, ∀ j, ((place (ColourSwitch.place (cls s r) (cls s t) i j) : ℤ) :
-      ZMod 2) = j := fun i hi j => by
-    have h := (G.inj _ hi _ (lH _) _ _ (hp (ColourSwitch.place (cls s r) (cls s t) i j))).2
-    have := (show (2 : ℤ) ∣ L by omega).trans h
-    exact (cast _ _).2 (by omega)
   have o1 : (1 : ZMod 2) + 1 = 0 := by decide
-  have Fs : ∀ x, F (x + s) = F x + 1 := fun x => by
-    simp only [F, cs, map_add, φs]; ring
-  have Fr : ∀ x, F (x + r) = F x := fun x => by
-    have h : ((place (cls s (x + r)) : ℤ) : ZMod 2) = place (cls s x) + 1 := by
-      rw [cadd]
-      conv_lhs => rw [hp (cls s x), Grid.place_add_left, at_place _ (lH _)]
-      push_cast; rfl
-    simp only [F, map_add, φr, h]
-    linear_combination o1
-  have Ft : ∀ x, line (cls s x) < H → F (x + t) = F x + 1 := fun x hx => by
-    have h : ((place (cls s (x + t)) : ℤ) : ZMod 2) = place (cls s x) := by
-      rw [cadd]
-      conv_lhs => rw [hp (cls s x), Grid.place_add_right, at_place _ (by omega)]
-    simp only [F, map_add, φt, h]; ring
   have mem : ∀ {i j}, i ≤ H → (ColourSwitch.place (cls s r) (cls s t) i j ∈ S ↔
       i < H ∧ L ∣ j - w i) := fun hi => G.mem_corners (by omega) hi
   let M : A → Prop := fun x => cls s x ∈ S
   have Ms : ∀ x, M (x + s) ↔ M x := fun x => by simp only [M, cs]
   have Mr : ∀ x, M x → ¬ M (x + r) := fun x h => (V _ h).1
   have Mt : ∀ x, M x → ¬ M (x + t) := fun x h => (V _ h).2
-  have Ft' : ∀ x, M x → F (x + t) = F x + 1 := fun x h => Ft x (by
-    have h' : cls s x ∈ S := h
-    rw [hp (cls s x)] at h'
-    exact ((mem (lH _)).1 h').1)
-  -- the corner of a square between the last line and the first, away from the switched ones
-  obtain ⟨j, j1, j2⟩ : ∃ j : ℤ, ¬ L ∣ j - w (H - 1) ∧ ¬ L ∣ j + c - w 0 := by
-    have L3 := G.three_le
-    by_contra hne
-    push Not at hne
-    have L0 : (L.toNat : ℤ) = L := Int.toNat_of_nonneg (by omega)
-    have sm : ∀ {z : ℤ}, L ∣ z → -L < z → z < L → z = 0 := fun h a b =>
-      small (m := L.toNat) (by rwa [L0]) (by omega) (by omega)
-    have a1 := hne (w (H - 1) + 1) fun h => by
-      have := sm h (by omega) (by omega); omega
-    have a2 := hne (w (H - 1) + 2) fun h => by
-      have := sm h (by omega) (by omega); omega
-    have := sm (Int.dvd_sub a2 a1) (by omega) (by omega)
-    omega
   obtain ⟨v₀, hv₀⟩ := QuotientAddGroup.mk_surjective (ColourSwitch.place (cls s r) (cls s t) H j)
   obtain ⟨v, hv, Fv⟩ : ∃ v, cls s v = ColourSwitch.place (cls s r) (cls s t) H j ∧ F v = 0 := by
     by_cases h : F v₀ = 0
@@ -635,17 +602,7 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
       exact ⟨v₀ + s, (cs _).trans hv₀, by rw [Fs, two h, o1]⟩
   have hvt : cls s (v + t) = ColourSwitch.place (cls s r) (cls s t) 0 (j + c) := by
     rw [cadd, hv, G.place_wrap]
-  have Fvt : F (v + t) = 0 := by
-    have e1 : ((place (cls s (v + t)) : ℤ) : ZMod 2) = j + 1 := by
-      rw [hvt, at_place _ (by omega)]
-      push_cast
-      rw [show (c : ZMod 2) = 1 by
-        have := (cast c 1).2 (by omega); simpa using this]
-    have e2 : ((place (cls s v) : ℤ) : ZMod 2) = j := by rw [hv, at_place _ le_rfl]
-    have e3 : F v = φ v + j := by simp only [F, e2]
-    simp only [F, map_add, φt, e1]
-    rw [e3] at Fv
-    linear_combination Fv + o1
+  have Fvt : F (v + t) = 0 := by rw [Fj v hv, Fv]
   have m1 : ¬ M v := by
     change ¬ cls s v ∈ S
     rw [hv, mem le_rfl]; omega
@@ -716,9 +673,9 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
   have lq : graph s q ≤ circulantGraph {r, t} := hG ▸ le_sup_right
   refine isHamiltonDecomposableInto_of_next T T' hd hd6 hm h4 D hG hr ht h1 h2 (even T lp)
     (even T' lq) φs' (fun x y a => step x y (lp a)) (f := nextPlace r t M F) fa
-    (nextPlace_ne Mr Fr Ft' (fun h => hr (h ▸ zero_mem _))
+    (nextPlace_ne Mr Fr Ft Fu (fun h => hr (h ▸ zero_mem _))
       (fun h => ht (h ▸ zero_mem _)) (fun h => h1 (by rw [h, sub_self]; exact zero_mem _))
-      fun h => h2 (h ▸ zero_mem _)) (nextPlace_add Ms Mr Mt Fs Fr Ft') (v := v) ?_ ?_ ?_ ?_
+      fun h => h2 (h ▸ zero_mem _)) (nextPlace_add Ms Mt Fs Fr Ft Fu) (v := v) ?_ ?_ ?_ ?_
     (step _ _ (lq (fa _)))
   · simp only [nextPlace, Fv, m1, m2, ite_true, ite_false]
   · simp only [nextPlace, Fvt, m3, add_sub_cancel_right, m1, ite_true, ite_false]
@@ -728,6 +685,75 @@ theorem isHamiltonDecomposableInto_of_open [Finite A]
     have e1 : ¬ M (v + r) := line_r (Or.inl (by rw [cadd, hv, Grid.place_add_left]))
     have e2 : ¬ cls s (v + r) - cls s r ∈ S := by rw [cadd, add_sub_cancel_right]; exact m1
     exact (ep _ _).2 ⟨at' _, adj_left st.symm e1 e2⟩
+
+/-- **Lines of even length, the squares between the last and the first not switched.** -/
+theorem isHamiltonDecomposableInto_of_open [Finite A]
+    (hm : addOrderOf s % 2 = 0) (h4 : 4 ≤ addOrderOf s)
+    (hd : (AddSubgroup.zmultiples s).index % 2 = 0) (hd6 : 6 ≤ (AddSubgroup.zmultiples s).index)
+    (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s)
+    (h1 : r - t ∉ AddSubgroup.zmultiples s) (h2 : r + t ∉ AddSubgroup.zmultiples s)
+    (φ : A →+ ZMod 2) (φs : φ s = 1) (φr : φ r = 1) (φt : φ t = 1) {L c : ℤ} {H : ℕ} {w : ℕ → ℤ}
+    (G : Grid (cls s r) (cls s t) L H c) (good : Grid.GoodAt (cls s r) (cls s t) H w)
+    (eL : L % 2 = 0) (oc : c % 2 = 1) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, t}) 3 := by
+  have cadd : ∀ x y : A, cls s (x + y) = cls s x + cls s y := fun _ _ => rfl
+  have cs : ∀ x, cls s (x + s) = cls s x := fun x => cls_eq.2 ⟨-1, by module⟩
+  -- the place along its line, modulo 2
+  choose line lH pos hp using G.surj
+  let F : A → ZMod 2 := fun x => φ x + pos (cls s x)
+  have cast : ∀ i j : ℤ, (i : ZMod 2) = j ↔ (2 : ℤ) ∣ i - j := fun i j => by
+    rw [← sub_eq_zero, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd]; rfl
+  have at_place : ∀ i ≤ H, ∀ j, ((pos (place (cls s r) (cls s t) i j) : ℤ) :
+      ZMod 2) = j := fun i hi j => by
+    have h := (G.inj _ hi _ (lH _) _ _ (hp (place (cls s r) (cls s t) i j))).2
+    have := (show (2 : ℤ) ∣ L by omega).trans h
+    exact (cast _ _).2 (by omega)
+  have o1 : (1 : ZMod 2) + 1 = 0 := by decide
+  have Fs : ∀ x, F (x + s) = F x + 1 := fun x => by
+    simp only [F, cs, map_add, φs]; ring
+  have Fr : ∀ x, F (x + r) = F x := fun x => by
+    have h : ((pos (cls s (x + r)) : ℤ) : ZMod 2) = pos (cls s x) + 1 := by
+      rw [cadd]
+      conv_lhs => rw [hp (cls s x), Grid.place_add_left, at_place _ (lH _)]
+      push_cast; rfl
+    simp only [F, map_add, φr, h]
+    linear_combination o1
+  have Ft : ∀ x, line (cls s x) < H → F (x + t) = F x + 1 := fun x hx => by
+    have h : ((pos (cls s (x + t)) : ℤ) : ZMod 2) = pos (cls s x) := by
+      rw [cadd]
+      conv_lhs => rw [hp (cls s x), Grid.place_add_right, at_place _ (by omega)]
+    simp only [F, map_add, φt, h]; ring
+  have low : ∀ x, cls s x ∈ Grid.corners (cls s r) (cls s t) H w → line (cls s x) < H :=
+    fun x h => by
+      rw [hp (cls s x)] at h
+      exact ((G.mem_corners (by omega) (lH _)).1 h).1
+  -- the corner of a square between the last line and the first, away from the switched ones
+  obtain ⟨j, j1, j2⟩ : ∃ j : ℤ, ¬ L ∣ j - w (H - 1) ∧ ¬ L ∣ j + c - w 0 := by
+    have L3 := G.three_le
+    by_contra hne
+    push Not at hne
+    have L0 : (L.toNat : ℤ) = L := Int.toNat_of_nonneg (by omega)
+    have sm : ∀ {z : ℤ}, L ∣ z → -L < z → z < L → z = 0 := fun h a b =>
+      small (m := L.toNat) (by rwa [L0]) (by omega) (by omega)
+    have a1 := hne (w (H - 1) + 1) fun h => by
+      have := sm h (by omega) (by omega); omega
+    have a2 := hne (w (H - 1) + 2) fun h => by
+      have := sm h (by omega) (by omega); omega
+    have := sm (Int.dvd_sub a2 a1) (by omega) (by omega)
+    omega
+  refine isHamiltonDecomposableInto_of_run hm h4 hd hd6 hr ht h1 h2 φ φs φr φt G good Fs
+    (fun x _ _ => Fr x) (fun x h => Ft x (low x h)) (fun x h => ?_) j1 j2 fun v hv => ?_
+  · rw [add_right_comm, Fr, Fr, Ft x (low x h)]
+  · have hvt : cls s (v + t) = place (cls s r) (cls s t) 0 (j + c) := by
+      rw [show cls s (v + t) = cls s v + cls s t from rfl, hv, G.place_wrap]
+    have e1 : ((pos (cls s (v + t)) : ℤ) : ZMod 2) = j + 1 := by
+      rw [hvt, at_place _ (by omega)]
+      push_cast
+      rw [show (c : ZMod 2) = 1 by
+        have := (cast c 1).2 (by omega); simpa using this]
+    have e2 : ((pos (cls s v) : ℤ) : ZMod 2) = j := by rw [hv, at_place _ le_rfl]
+    simp only [F, map_add, φt, e1, e2]
+    linear_combination o1
 
 /-- **Three steps that change side, lines of even length.** The subgroup of `s, t` has odd index,
 not larger than that of `s, r`, and the order of `r` modulo `s` is even. -/

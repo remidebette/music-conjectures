@@ -107,6 +107,7 @@ public import MusicConjectures.Paths.SingleSwitchRows
 public import MusicConjectures.Paths.LiftedSwitch
 public import MusicConjectures.Paths.LiftedSwitchGroup
 public import MusicConjectures.Paths.LiftedOneSide
+public import MusicConjectures.Paths.LiftedOddLines
 public import MusicConjectures.Paths.OddNoteClock
 public import MusicConjectures.Paths.ZigzagRows
 public import MusicConjectures.Paths.OddRingRows

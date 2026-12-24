@@ -22,8 +22,8 @@ have even index 8 or more, those of r have odd index, and r, -r, t, -t are diffe
    exchanges of that file on small grids and checks that the first bundle and the step s are each
    left as one tour.
 
-5. Those that satisfy the conditions of `MusicConjectures/Paths/LiftedSwitchGroup.lean` (a homomorphism
-   to Z_2 sends the three steps to 1) or of `MusicConjectures/Paths/LiftedOneSide.lean` (one sends s to 1
+5. Those that satisfy the conditions of `MusicConjectures/Paths/LiftedSwitchGroup.lean` or
+   `MusicConjectures/Paths/LiftedOddLines.lean` (a homomorphism to Z_2 sends the three steps to 1) or of `MusicConjectures/Paths/LiftedOneSide.lean` (one sends s to 1
    and r, t to 0), and what is left. Three parity types: s, r and t are three different elements, none 0,
    of the group modulo its doubles.
 
@@ -128,6 +128,14 @@ def even_lines(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
     a, b, order = g.size // pair(s, r), g.size // pair(s, t), len(g.multiples(s))
     return a % 2 == b % 2 == 1 or any(
         j % 2 == 1 and j <= i and g.size // i // order % 2 == 0 for i, j in ((a, b), (b, a)))
+
+
+def odd_order(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
+    """The conditions of `isHamiltonDecomposableInto_of_odd_order`, but the four different classes."""
+    a, b, order = g.size // pair(s, r), g.size // pair(s, t), len(g.multiples(s))
+    return (1, 1, 1) in sides(g, s, r, t) and any(
+        j % 2 == 1 and j <= i and o % 2 == 1 and (j < o or o == 3 and i >= 6)
+        for i, j, o in ((a, b, g.size // a // order), (b, a, g.size // b // order)))
 
 
 def one_side(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
@@ -271,7 +279,7 @@ def main() -> None:
                     ring = any(len(mult[s]) >= 6 and not bipartite(g, s, r, t) for s, r, t in even)
                     count["no step of odd index, by one straight zigzag"] += zigzag
                     count["no step of odd index, the classes not bipartite"] += ring
-                    lines = any(even_lines(g, *x, span) for x in even)
+                    lines = any(even_lines(g, *x, span) or odd_order(g, *x, span) for x in even)
                     count["no step of odd index, three steps that change side"] += lines
                     one = any(one_side(g, *x, span) for x in even)
                     count["no step of odd index, only s changes side"] += one
