@@ -222,14 +222,13 @@ theorem encard_flat {C : SimpleGraph T} (v : Fin x × T) :
     · rintro ⟨s', h2, h1, rfl⟩; exact ⟨h1, h2⟩
   rw [this, Set.InjOn.encard_image fun a _ b _ h => (Prod.mk.inj h).2]
 
-theorem encard_steep {τ : Equiv.Perm T} (hτ : ∀ t, τ t ≠ t) (hx : 2 ≤ x) (v : Fin x × T) :
+theorem encard_steep {τ : Equiv.Perm T} (hτ : (∀ t, τ t ≠ t) ∨ 3 ≤ x) (hx : 2 ≤ x) (v : Fin x × T) :
     ((steep τ x).neighborSet v).encard = 2 := by
   obtain ⟨⟨i, hi⟩, t⟩ := v
   have key : ∀ u w : Fin x × T, u ≠ w → (∀ y, (steep τ x).Adj (⟨i, hi⟩, t) y ↔ y = u ∨ y = w) →
       ((steep τ x).neighborSet (⟨i, hi⟩, t)).encard = 2 := fun u w huw hy => by
     rw [show (steep τ x).neighborSet (⟨i, hi⟩, t) = {u, w} from Set.ext fun y => hy y,
       Set.encard_pair huw]
-  have hτ' : ∀ t, τ.symm t ≠ t := fun t h => hτ t (by rw [← h, Equiv.apply_symm_apply, h])
   have up : ∀ j (hj : j < x) s, Up τ (⟨i, hi⟩, t) (⟨j, hj⟩, s) ↔
       (i + 1 = j ∧ t = s) ∨ (i + 1 = x ∧ j = 0 ∧ s = τ t) := fun _ _ _ => Iff.rfl
   have dn : ∀ j (hj : j < x) s, Up τ (⟨j, hj⟩, s) (⟨i, hi⟩, t) ↔
@@ -237,7 +236,12 @@ theorem encard_steep {τ : Equiv.Perm T} (hτ : ∀ t, τ t ≠ t) (hx : 2 ≤ x
   have sw : ∀ s, t = τ s ↔ s = τ.symm t := fun s => by rw [Equiv.eq_symm_apply, eq_comm]
   rcases Nat.eq_zero_or_pos i with h0 | h0 <;> rcases Nat.lt_or_ge (i + 1) x with h1 | h1
   · refine key (⟨i + 1, h1⟩, t) (⟨x - 1, by omega⟩, τ.symm t) ?_ ?_
-    · intro h; exact hτ' t (Prod.mk.inj h).2.symm
+    · intro h
+      obtain ⟨h2, h3⟩ := Prod.mk.inj h
+      have := congrArg Fin.val h2
+      simp only at this
+      exact hτ.elim (fun k => k t (τ.symm.injective (by rw [Equiv.symm_apply_apply, ← h3])))
+        (by omega)
     · rintro ⟨⟨j, hj⟩, s⟩
       rw [steep, fromRel_adj, up, dn, sw]
       simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq]
@@ -252,7 +256,11 @@ theorem encard_steep {τ : Equiv.Perm T} (hτ : ∀ t, τ t ≠ t) (hx : 2 ≤ x
       simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq]
       grind
   · refine key (⟨0, by omega⟩, τ t) (⟨i - 1, by omega⟩, t) ?_ ?_
-    · intro h; exact hτ t (Prod.mk.inj h).2
+    · intro h
+      obtain ⟨h2, h3⟩ := Prod.mk.inj h
+      have := congrArg Fin.val h2
+      simp only at this
+      exact hτ.elim (fun k => k t h3) (by omega)
     · rintro ⟨⟨j, hj⟩, s⟩
       rw [steep, fromRel_adj, up, dn, sw]
       simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq]
@@ -478,7 +486,7 @@ def steep' (s : T) (x : ℕ) (h₁ : ∀ g, p₁ g ≠ q₁ g) (h₂ : ∀ g, p�
     given p₂ q₂ h₂ x
 
 /-- The components of the steep colour satisfy `Joined`. -/
-theorem joined (hx : 2 ≤ x) (hs : s ≠ 0) : Joined (fun i t => if h : i < x then
+theorem joined (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x) : Joined (fun i t => if h : i < x then
     (steep' s x h₁ h₂).connectedComponentMk (⟨i, h⟩, t) else
       (steep' s x h₁ h₂).connectedComponentMk (⟨0, by omega⟩, t)) x s p₁ q₁ p₂ q₂ where
   vert g hg t t1 t2 t3 t4 := by
@@ -513,11 +521,12 @@ theorem joined (hx : 2 ≤ x) (hs : s ≠ 0) : Joined (fun i t => if h : i < x t
     simp only [show x - 1 < x by omega, show 0 < x by omega, dite_true]
     refine ConnectedComponent.sound (Adj.reachable ?_)
     have ht : ∀ {p q : ℕ → T}, ¬ (taken p q x).Adj (⟨x - 1, by omega⟩, t) (⟨0, by omega⟩, t + s) :=
-      fun h => hs (by simpa using h.1)
+      fun ⟨h, g, _, h', _⟩ => hs.elim (fun k => k (by simpa using h)) fun k => by
+        simp only at h'; omega
     exact Or.inl ⟨Or.inl ⟨steep_adj_of_up hx (Or.inr ⟨by simp only; omega, rfl, rfl⟩), ht⟩, ht⟩
 
 /-- If the components of the steep colour are all one, it is connected. -/
-theorem steep'_connected (hx : 2 ≤ x) (hs : s ≠ 0)
+theorem steep'_connected (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x)
     (key : ∀ {α : Type u} (F : ℕ → T → α), Joined F x s p₁ q₁ p₂ q₂ →
       ∃ M, ∀ i < x, ∀ t, F i t = M) : (steep' s x h₁ h₂).Connected := by
   obtain ⟨M, hM⟩ := key _ (joined (h₁ := h₁) (h₂ := h₂) hx hs)
@@ -542,7 +551,8 @@ theorem exchange_edge {A B S g h t u : Prop} (hg : g → A) (hh : h → B) (ht :
 theorem isHamiltonDecomposableInto [Finite T] {G C₁ C₂ : SimpleGraph T}
     (hC₁ : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G C₁)
     (hC₂ : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G C₂) (hd : Disjoint C₁ C₂)
-    (hx : 2 ≤ x) (hs : s ≠ 0) (a₁ : ∀ g, C₁.Adj (p₁ g) (q₁ g)) (a₂ : ∀ g, C₂.Adj (p₂ g) (q₂ g))
+    (hx : 2 ≤ x) (hs : s ≠ 0 ∨ 3 ≤ x) (a₁ : ∀ g, C₁.Adj (p₁ g) (q₁ g))
+    (a₂ : ∀ g, C₂.Adj (p₂ g) (q₂ g))
     (n₁ : ∀ g, s(p₁ g, q₁ g) ≠ s(p₁ (g + 1), q₁ (g + 1)))
     (n₂ : ∀ g, s(p₂ g, q₂ g) ≠ s(p₂ (g + 1), q₂ (g + 1)))
     (n : ∀ g, p₁ g ≠ p₂ g ∧ p₁ g ≠ q₂ g ∧ q₁ g ≠ p₂ g ∧ q₁ g ≠ q₂ g)
@@ -559,7 +569,7 @@ theorem isHamiltonDecomposableInto [Finite T] {G C₁ C₂ : SimpleGraph T}
     exact (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
       hC).2.2.1.2 v.2
   have eS : ∀ v, (S.neighborSet v).encard = 2 :=
-    encard_steep (fun t h => hs (by simpa using h)) hx
+    encard_steep (hs.imp_left fun h t h' => h (by simpa using h')) hx
   have dS : ∀ C, Disjoint (flat C x) S := fun C => disjoint_flat_steep hx
   have d12 : Disjoint (flat C₁ x) (flat C₂ x) := by
     rw [disjoint_left] at hd ⊢

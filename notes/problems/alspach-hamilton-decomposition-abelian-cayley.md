@@ -109,9 +109,26 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   `scripts/alspach_families.py`), each with its base number of notes and its period, such as steps 4, 5,
   10 on `30 + 20j` notes. Together they contain, up to multiplication of the steps by a unit, all 79
   cases of the table below (the four that a first search missed have a pattern in other steps: 2, 5, 10
-  on 30 notes becomes 4, 5, 10). The multiplication by a unit is checked by the script, not in
-  Lean. Beyond the table they cover little: up to 200 notes the refereed theorems compared leave
+  on 30 notes becomes 4, 5, 10). `UncoveredCases.lean` proves each of the 79 in Lean, through a unit
+  (`settled_uncoveredCases`); that these 79 are what the refereed theorems compared leave is the
+  script's finding, not a Lean fact. Beyond the table they cover little: up to 200 notes the refereed theorems compared leave
   3 269 choices, and the families leave 2 879 of them.
+
+- **Every layout on up to 36 notes** (`MusicConjectures/Paths/AllLayouts.lean`,
+  `layouts_le_thirtySix`): any three steps with six different neighbours that together reach every
+  note. `layouts_12` and `layouts_24` are the cases of 12 and 24 notes. A step going all round is Dean's
+  theorem; for the 77 other choices, up to a unit, the kernel checks three tours each
+  (`Layouts1.lean` to `6`, `scripts/alspach_layouts.py`). The same up to 48 notes would take 200
+  certificates, up to 60 notes 440.
+- **Patterns that stretch in a step** (`StretchTours.lean`, `Pattern.stretch`): when the largest step
+  `c` can be cut at `m` places `g + j c`, with no smaller step of changed colour across a cut, and
+  `n - m c` and the smaller steps divide `M`, one certificate settles steps with `c + q M` on
+  `n + q m M + j` notes. Example: steps 2, 3, `6q + 24` on `12q + 54 + j(6q + 24)` notes, for all `q` and
+  `j`.
+- **Steps `a`, `b`, `2b` with `b` of order 6, on any number of notes** (`SixLayers.lean`,
+  `isHamiltonDecomposableInto_of_order_six`; on a note clock, steps `a`, `x`, `2x` on `6x` notes with `a`
+  and `x` without a common factor). The multiples of `b` make layers of 6 notes; the exchanges
+  between layers repeat every second layer. No step needs to go all round.
 
 ## In music (our reading)
 
@@ -183,13 +200,23 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   "Proved in Lean here").
 - ~~**More patterns for `WindowTours.lean`**~~: **done** for the 79 cases of the table
   (`WindowFamilies1.lean` to `6`, see "Proved in Lean here").
-- **Patterns that stretch in a step.** For seven of the 54 patterns, unchanged places can also be
-  inserted at each multiple of the largest step, so that this step grows too: steps 2, 3, `24 + 6k`
-  on `54 + 12k` notes, for instance (`scripts/alspach_stretch.py`, checked for `k` up to 40, not
-  proved). A Lean version would be `Pattern.isHamiltonDecomposableInto` with several cuts.
+- ~~**Patterns that stretch in a step**~~: **done** (`StretchTours.lean`). Seven of the 54 patterns
+  stretch (`scripts/alspach_stretch.py`).
   - A limit of any fixed pattern: when a step `s` has `gcd(s, n) > 1`, its colour starts as `gcd(s, n)`
     closed tours, and each must lose an edge. So a fixed list of changes can only serve step sets
     whose gcds with `n` stay bounded; a theorem for all steps needs a block of changes that repeats.
+- **Layers of any size.** All 3 269 choices up to 200 notes that the refereed theorems compared leave
+  have two steps that span a proper subgroup, so they are made of `x ≥ 2` layers with four neighbours
+  each, and the third step `a` leads from layer to layer. Dean's construction then asks that `x - 1`
+  exchanges with each of the two tours of a layer leave the steps `a` in one tour.
+  `scripts/alspach_layers.py` suggests when they can (a computation, not a proof):
+  - `x ≥ 3`, and the steps `a` alone make at most `2x - 1` tours: found in every case tried;
+  - except when a layer has an even number of notes, both its steps are odd in the layer, and `x` steps
+    `a` come back moved by an even number: each exchange then changes the number of tours by exactly
+    one, so it stays even and never reaches 1. This way of joining cannot work there.
+
+  The rule settles 2 241 of the 3 269; the other 1 028 are stopped by parity and need another kind of
+  exchange. A proof for any two tours of a layer would be a theorem for a whole class.
 - ~~**Dean 2006 in full**~~: **done** (`DeanSix.lean`, see "Proved in Lean here").
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 

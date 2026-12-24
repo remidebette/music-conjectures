@@ -91,6 +91,10 @@ public import MusicConjectures.Paths.WindowFamilies3
 public import MusicConjectures.Paths.WindowFamilies4
 public import MusicConjectures.Paths.WindowFamilies5
 public import MusicConjectures.Paths.WindowFamilies6
+public import MusicConjectures.Paths.StretchTours
+public import MusicConjectures.Paths.AllLayouts
+public import MusicConjectures.Paths.UncoveredCases
+public import MusicConjectures.Paths.SixLayers
 public import MusicConjectures.Paths.TriadCycles
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords

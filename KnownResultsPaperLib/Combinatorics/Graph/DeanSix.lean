@@ -84,7 +84,8 @@ theorem layered_six {x : ℕ} (hx : 2 ≤ x) :
   rw [← e]
   refine isHamiltonDecomposableInto (key (e ▸ le_sup_left) (encard_neighborSet st hS) h1)
     (key (e ▸ le_sup_right) (encard_neighborSet st.symm hS.symm) h2) (disjoint_switched st) hx
-    (by decide) (p₁ := alt 0 4) (q₁ := alt 5 3) (p₂ := alt 2 0) (q₂ := alt 3 1) ?_ ?_ ?_ ?_ ?_
+    (.inl (by decide)) (p₁ := alt 0 4) (q₁ := alt 5 3) (p₂ := alt 2 0) (q₂ := alt 3 1)
+    ?_ ?_ ?_ ?_ ?_
     fun F J => ⟨_, fun i hi t => all_six hx J i hi t⟩
   · intro g
     rcases Nat.mod_two_eq_zero_or_one g with h | h <;>

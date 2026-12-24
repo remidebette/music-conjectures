@@ -207,7 +207,8 @@ theorem layered {N p q x : ℕ} [NeZero N] (hp : 0 < p) (hpq : p < q) (hq : 2 * 
   refine isHamiltonDecomposableInto (p₁ := alt (d + (q : ZMod N)) (d + (q : ZMod N)))
     (q₁ := alt d (d + ((2 * q : ℕ) : ZMod N)))
     (p₂ := alt (d + ((2 * q - p : ℕ) : ZMod N)) d)
-    (q₂ := alt (d + ((2 * q : ℕ) : ZMod N)) (d + (p : ZMod N))) hC hD hd hx hN1 ?_ ?_ ?_ ?_ ?_ ?_
+    (q₂ := alt (d + ((2 * q : ℕ) : ZMod N)) (d + (p : ZMod N))) hC hD hd hx
+    (.inl hN1) ?_ ?_ ?_ ?_ ?_ ?_
   · intro g; unfold alt; split_ifs
     exacts [w2, w1]
   · intro g; unfold alt; split_ifs
