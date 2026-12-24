@@ -7,6 +7,8 @@
 | Tag | B: the graphs of the 24 triads under P, L, R and of every note clock's triads (`MusicConjectures/Paths/FairClock.lean`, `triad`) |
 | State here | proved in Lean for the cyclic Haar graphs (webs of chords) of any valence when n has at most three distinct prime factors, so on every note clock of fewer than 210 notes (`web_isHamiltonian`, the source's Proposition 5.1), and for every connected triad graph (`triad_isHamiltonian`, from Alspach–Zhang); counts to 16 notes computed, not proved |
 
+Learning path: [`../learning/chord-web-tours.md`](../learning/chord-web-tours.md), with a page to play the tours, [`../learning/chord-web-tour.html`](../learning/chord-web-tour.html).
+
 ## The question (our words)
 
 A **bicirculant** is a regular graph with a rotation that has exactly two orbits of the same
