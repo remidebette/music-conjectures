@@ -7,7 +7,7 @@
 | Kind | open, with a Lean statement |
 | Difficulty | 46/100 |
 | Tag | B: rhythmic tiling canons on a pulse cycle (`Clock.lean`) |
-| State | about 18 releases since 2026-11-26, nobody on it now. A reduction R1 is merged with four steps: H1 and H3 proved, H2 and H4 open. The same file says dimension 2 fails both ways (Zhang, arXiv:2607.15632, July 2026, cited in the file) |
+| State | about 18 releases since 2026-11-26, open. A reduction R1 is merged with four steps: H1 and H3 proved, H2 and H4 open (both reduced further, see below). The same file says dimension 2 fails both ways (Zhang, arXiv:2607.15632, July 2026, cited in the file) |
 
 ## The question
 
@@ -42,8 +42,10 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 
 ## For Hearsight
 
-- **Computed here** (`brute force in Python`, scratch, not committed; not proved): on every
-  cycle ℤ/n for n = 2 … 16, the sets that tile and the sets that are spectral are exactly the same.
+- **Computed here** ([`scripts/fuglede_small.js`](../../scripts/fuglede_small.js), exact integers,
+  every subset; enumeration, not proof): on every cycle ℤ/n for n = 2 … 36, the nonempty sets that
+  tile and those that are spectral are exactly the same. Tiles, and in brackets tiles up to
+  translation: 284 (29) on 12, 795 (56) on 16, 17 972 (770) on 24, 1 118 426 (31 134) on 36.
   On 12 there are **29 tiles up to translation** (sizes: 1 of size 1, 5 of size 2, 6 of size 3,
   8 of size 4, 8 of size 6, 1 of size 12). This agrees with what is known for small cyclic groups
   (the cyclic case is proved for many orders; the site's solved arxiv-2607.26534 proves one family).
@@ -59,8 +61,43 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 - **24 notes**: every tile of ℤ/12 also tiles ℤ/24 (same steps, its moves B taken again 12 steps
   higher), plus new ones. On ℤ/24 = 2³·3 the direction tile ⇒ spectral is known: the size of a
   tile divides 24, so has at most two prime factors (I. Łaba, J. London Math. Soc. 65 (2002),
-  Cor 1.6(i) p. 3), and 24 is a good order (Amiot 2016 pp. 78–79). The converse on ℤ/24 is not
-  covered by the sources cited here.
+  Cor 1.6(i) p. 3), and 24 is a good order (Amiot 2016 pp. 78–79). The converse holds on ℤ/24 too
+  (order p^n q, next section).
+
+## Spectral ⇒ tile on a cycle ℤ/N: which orders
+
+| Orders | Source | Among 12, 16, 24, 48, 72, 96, 144 |
+|---|---|---|
+| p^k | I. Łaba, J. London Math. Soc. 65 (2002), Thm 1.5(ii), Cor. 1.6(ii) p. 3; in Lean here, `SpectralPrimePower.lean` | 16 |
+| p^n q | R. D. Malikiosis, M. N. Kolountzakis, Discrete Analysis 2017:12, Thm 1.2 p. 2 | 12, 24, 48, 96 |
+| p^n q² | G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, Analysis & PDE 13 (2020), Thm 2.5, 2.6 p. 5 of arXiv 1807.02844v3 | 12, 24, 48, 72, 96, 144 |
+| p^m q^n when p < q and (m ≤ 9 or n ≤ 6), or p^(m-2) < q⁴ | R. D. Malikiosis, Forum Math. Sigma 10 (2022) e23, Thm 1.4 p. 3 | all but 16 |
+| p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 | all |
+| square-free | preprint: Tan, Zhang, arXiv:2610.02218v1, Thm 1.1 p. 3 | none |
+| p^n m, m square-free | A. Uyar, doi:10.5281/zenodo.25109611, Thm A p. 1, with a Lean proof (`aliuyar1234/fuglede-cyclic-pnm-lean4`) | 12, 16, 24, 48, 96 |
+
+- **In Lean, elsewhere** (not built here): `kbtit25/fuglede-zp2q2r-lean` (orders p²q²r, so 180 and
+  252), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and
+  formal-papers-2026 `arxiv/2610.02218` (square-free), `asim-v/fuglede-z180-formal` (180). None was
+  found that states 72 or 144 for every size.
+- **The first order outside these families** is 360 = 2³·3²·5 (`fuglede_small.js --orders 1000`: 360,
+  504, 540, 600, …), not 252 = 2²·3²·7, which has the form p²q²r.
+- **Tile ⇒ spectral** for every cyclic order is claimed in the preprint W. Hu et al.,
+  arXiv:2609.14026v2, Thm 1.1 and Cor. 1.2.
+- **Reach of the enumeration.** Its cost doubles with each pulse: 36 took about a minute, and 48 is
+  4096 times that. The zero sets alone do not settle an order: 78 of 256 on 36, 131 of 512 on 48
+  and 665 of 2048 on 72 have the numbers a spectral set that does not tile would need. On 36 the
+  enumeration shows that no set has them.
+
+## State of the reduction R1 on Left to Solve
+
+- H1 and H3 are proved; H2 and H4 are open, each with further reductions.
+- H2 (tile ⇒ one spectrum for all partners) is split into odd and even orders. Open: odd orders
+  with every prime squared and both sizes at least 5; (T2) for even orders.
+- H4 (spectral ⇒ tile) has two reductions. Open: from real to cyclic spectra, and "every nonempty
+  spectral set of ℤ/M tiles", the question of the previous section for all orders at once.
+- An open pull request (89513) proposes the order 180; it had one approval of three and changes
+  requested.
 
 ## What could be proved here
 
@@ -68,6 +105,9 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 - H2 for one small L (12, 24) is finite, but needs a decidable form of "spectral" (the mask
   polynomial and which cyclotomic polynomials divide it, the Coven–Meyerowitz route) before
   `decide` can run, and would not close H2.
+- Proved: a nonempty rhythm on `p ^ k` pulses tiles exactly when it is spectral
+  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePower.lean`).
+- Next, not started: orders p^n q (12, 24, 48, 96), then 72.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
@@ -75,4 +115,4 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 
 - Zhang's dimension-2 counterexamples (arXiv:2607.15632) and the agents' notes on R1 were not
   checked.
-- The n ≤ 16 computation used floating-point zeros of the Fourier transform (tolerance 1e-9).
+- The preprints and the outside Lean proofs in the table of orders were not checked.
