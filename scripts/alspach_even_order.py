@@ -63,7 +63,7 @@ def odd_shift(g: Product, s: Place, r: Place, t: Place, rng: random.Random) -> b
     mult = g.multiples(s)
     level = {x: k for k, x in enumerate(mult)}
     rep = {}
-    for x in ((i, j) for i in range(g.m) for j in range(g.n)):
+    for x in g.places():
         if x not in rep:
             rep.update({g.add(x, y): x for y in mult})
     classes = sorted(set(rep.values()))
@@ -82,7 +82,7 @@ def odd_shift(g: Product, s: Place, r: Place, t: Place, rng: random.Random) -> b
         across = lambda x: (x in corners) != (move(x, back_r) in corners)
         good, shift = True, 0
         for colour in (0, 1):
-            x, came, n, total = classes[0], None, 0, (0, 0)
+            x, came, n, total = classes[0], None, 0, g.zero
             while True:
                 for u, back, has in ((r, back_r, along(x)), (back_r, r, along(move(x, back_r))),
                                      (t, back_t, across(x)), (back_t, t, across(move(x, back_t)))):
@@ -103,22 +103,17 @@ def odd_shift(g: Product, s: Place, r: Place, t: Place, rng: random.Random) -> b
 
 def possible(g: Product, s: Place, r: Place, t: Place) -> bool:
     """No homomorphism to Z_2 sends s to 1 and r, t to the same value (it makes every shift even)."""
-    homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
-    value = lambda h, p: (h[0] * p[0] + h[1] * p[1]) % 2
-    return not any(value(h, s) and value(h, r) == value(h, t) for h in homs)
+    return not any(a == 1 and b == c for a, b, c in g.parities(s, r, t))
 
 
 def bipartite(g: Product, s: Place, r: Place, t: Place) -> bool:
     """Some homomorphism to Z_2 sends s to 0 and r, t to 1."""
-    homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
-    value = lambda h, p: (h[0] * p[0] + h[1] * p[1]) % 2
-    return any(not value(h, s) and value(h, r) and value(h, t) for h in homs)
+    return (0, 1, 1) in g.parities(s, r, t)
 
 
 def sides(g: Product, *steps: Place) -> set:
     """The values on the steps of the homomorphisms to Z_2."""
-    homs = [(a, b) for a in range(2) for b in range(2) if a * g.m % 2 == 0 and b * g.n % 2 == 0]
-    return {tuple((a * x + b * y) % 2 for x, y in steps) for a, b in homs}
+    return g.parities(*steps)
 
 
 def even_lines(g: Product, s: Place, r: Place, t: Place, pair) -> bool:
@@ -218,11 +213,11 @@ def straight(g: Product, s: Place, r: Place, t: Place) -> bool:
     if level[shift] % 2 == 0:
         return False
     rep = {}
-    for x in ((i, j) for i in range(g.m) for j in range(g.n)):
+    for x in g.places():
         if x not in rep:
             rep.update({g.add(x, y): x for y in mult})
     edges: list[tuple[Place, str]] = []
-    for u, v, start, name, other in ((r, t, r, "r", "t"), (t, r, (0, 0), "t", "r")):
+    for u, v, start, name, other in ((r, t, r, "r", "t"), (t, r, g.zero, "t", "r")):
         x, seen = start, []
         for i in range(d):
             seen.append(rep[x])

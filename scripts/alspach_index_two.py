@@ -18,27 +18,35 @@ Computation, not proof. Usage:
 """
 import sys
 from collections import Counter
-from itertools import combinations
-from math import gcd
+from itertools import combinations, product
+from math import gcd, prod
 
-Place = tuple[int, int]
+Place = tuple[int, ...]
 
 
 class Product:
-    """Z_m x Z_n."""
+    """A product of note clocks, such as Z_m x Z_n."""
 
-    def __init__(self, m: int, n: int) -> None:
-        self.m, self.n, self.size = m, n, m * n
+    def __init__(self, *clocks: int) -> None:
+        self.clocks, self.size, self.zero = clocks, prod(clocks), (0,) * len(clocks)
+
+    def places(self) -> list[Place]:
+        return list(product(*map(range, self.clocks)))
+
+    def parities(self, *places: Place) -> set[tuple[int, ...]]:
+        """The values at these places of each homomorphism to Z_2."""
+        homs = product(*(range(2 if n % 2 == 0 else 1) for n in self.clocks))
+        return {tuple(sum(a * x for a, x in zip(h, p)) % 2 for p in places) for h in homs}
 
     def add(self, p: Place, q: Place) -> Place:
-        return (p[0] + q[0]) % self.m, (p[1] + q[1]) % self.n
+        return tuple((x + y) % n for x, y, n in zip(p, q, self.clocks))
 
     def times(self, k: int, p: Place) -> Place:
-        return k * p[0] % self.m, k * p[1] % self.n
+        return tuple(k * x % n for x, n in zip(p, self.clocks))
 
     def multiples(self, p: Place) -> list[Place]:
-        out, x = [(0, 0)], p
-        while x != (0, 0):
+        out, x = [self.zero], p
+        while x != self.zero:
             out.append(x)
             x = self.add(x, p)
         return out

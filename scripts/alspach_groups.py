@@ -1,10 +1,11 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""Six neighbours in a product of two note clocks: what all the theorems in Lean settle together.
+"""Six neighbours in a product of two or three note clocks: what all the theorems in Lean settle together.
 
 The choices: three steps, up to sign, none its own opposite, that generate Z_m x Z_n, m dividing n,
-m >= 2 (for m = 1 the group is a note clock, and SixWalks.lean settles every choice). Each function
+m >= 2 (for m = 1 the group is a note clock, and SixWalks.lean settles every choice), or a product of
+three note clocks in the same way. Three steps do not generate a group that needs four. Each function
 below states the hypotheses of the theorems of one file of MusicConjectures/Paths, tried with every
 order of the three steps. A choice is settled when one of them holds.
 
@@ -13,6 +14,7 @@ counted apart.
 
 Computation of hypotheses, not proof. Usage:
     python scripts/alspach_groups.py 72
+    python scripts/alspach_groups.py 72 3
 """
 import sys
 from collections import Counter
@@ -58,7 +60,7 @@ class Choice:
         x = g.size // size
         top = g.times(x, self.s)
         o = len(g.multiples(top))
-        side, stack = {(0, 0): 0}, [(0, 0)]
+        side, stack = {g.zero: 0}, [g.zero]
         two = True
         while stack:
             p = stack.pop()
@@ -104,8 +106,8 @@ def layers(c: Choice) -> bool:
 
 def cyclic_layer(c: Choice) -> bool:
     size = c.layers[1]
-    g, layer = c.g, {(0, 0)}
-    stack = [(0, 0)]
+    g, layer = c.g, {c.g.zero}
+    stack = [g.zero]
     while stack:
         p = stack.pop()
         for u in (c.r, c.t):
@@ -142,6 +144,22 @@ def wrap_even(c: Choice) -> bool:
     g, top = c.g, c.g.times(x, c.s)
     twice = frozenset(g.multiples(g.times(2, c.t)))
     return any(g.add(top, p) in twice for p in g.multiples(g.times(2, c.r)))
+
+
+def wrap_double(c: Choice) -> bool:
+    """x layers, where parity asks for one exchange more, and an even number of tours, 2 x at most. For x odd, r and t
+    of odd index in the layer, or of even index and x s an even multiple of r plus an even multiple of t. For x even,
+    r and t of index 2 and x s a multiple of both."""
+    x, size, n, o, flat, i, j = c.layers
+    if x < 2 or not flat or n % 2 or not 4 <= n <= 2 * x or o < 3 or size < 17 and n < 2 * x:
+        return False
+    g, top = c.g, c.g.times(x, c.s)
+    if x % 2 == 0:
+        return i == j == 2 and top in c.mult[c.r] and top in c.mult[c.t]
+    if i % 2 == j % 2 == 1:
+        return True
+    twice = frozenset(g.multiples(g.times(2, c.t)))
+    return i % 2 == j % 2 == 0 and any(g.add(top, p) in twice for p in g.multiples(g.times(2, c.r)))
 
 
 def two_layers(c: Choice) -> bool:
@@ -245,7 +263,7 @@ def three_whole(c: Choice) -> bool:
         for share in SHARES:
             shifts = []
             for row in share:
-                p = (0, 0)
+                p = g.zero
                 for k, u in zip(row, steps, strict=True):
                     p = g.add(p, g.times(k, u))
                 shifts.append(height[p])
@@ -261,7 +279,7 @@ def eight_classes(c: Choice) -> bool:
         return False
 
     def total(*terms: tuple[int, Place]) -> Place:
-        p = (0, 0)
+        p = g.zero
         for k, u in terms:
             p = g.add(p, g.times(k, u))
         return p
@@ -346,6 +364,7 @@ HERE = {
     "SmallLayersGroup.lean: cyclic layers of 5 to 16 places": small_layers,
     "SmallLayersGroup.lean: layers of 8, 12, 16 or 20 places, not cyclic": pair_layers,
     "EvenColumns.lean: an odd number of layers, one exchange more, r and t of even index": wrap_even,
+    "ThreeSquares.lean: layers, one exchange more, tours up to twice the layers": wrap_double,
     "TwoLayers.lean: two layers, two tours of s, r or t in the half of 2 s": two_layers,
     "EvenLayers, SmallLayersGroup.lean: an even number of layers, one exchange more": even_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
@@ -380,32 +399,40 @@ def reason(cs: list[Choice]) -> str:
     return "no step with four different classes modulo it"
 
 
-def choices(top: int):
-    for m in range(2, top + 1):
-        for n in range(m, top // m + 1, m):
-            g = Product(m, n)
-            steps = [p for p in ((x, y) for x in range(m) for y in range(n))
-                     if g.times(-1, p) != p and p <= g.times(-1, p)]
-            mult = {p: frozenset(g.multiples(p)) for p in steps}
-            spans: dict[tuple[Place, Place], frozenset] = {}
-            for p, q in combinations(steps, 2):
-                spans[p, q] = frozenset(g.add(x, y) for x in mult[p] for y in mult[q])
-            for p, q, r in combinations(steps, 3):
-                both = spans[p, q]
-                if len(both) < g.size:
-                    x, o = r, 1
-                    while x not in both:
-                        x, o = g.add(x, r), o + 1
-                    if o * len(both) < g.size:
-                        continue
-                yield [Choice(g, mult, steps) for steps in permutations((p, q, r))]
+def groups(top: int, clocks: int, first: int = 1):
+    """The products of so many note clocks, each size dividing the next, up to `top` elements."""
+    for m in range(max(first, 2), top + 1, first):
+        if clocks == 1:
+            yield (m,)
+        elif m ** clocks <= top:
+            yield from ((m, *rest) for rest in groups(top // m, clocks - 1, m))
+
+
+def choices(top: int, clocks: int):
+    for sizes in groups(top, clocks):
+        g = Product(*sizes)
+        steps = [p for p in g.places() if g.times(-1, p) != p and p <= g.times(-1, p)]
+        mult = {p: frozenset(g.multiples(p)) for p in steps}
+        spans: dict[tuple[Place, Place], frozenset] = {}
+        for p, q in combinations(steps, 2):
+            spans[p, q] = frozenset(g.add(x, y) for x in mult[p] for y in mult[q])
+        for p, q, r in combinations(steps, 3):
+            both = spans[p, q]
+            if len(both) < g.size:
+                x, o = r, 1
+                while x not in both:
+                    x, o = g.add(x, r), o + 1
+                if o * len(both) < g.size:
+                    continue
+            yield [Choice(g, mult, steps) for steps in permutations((p, q, r))]
 
 
 def main() -> None:
     top = int(sys.argv[1]) if len(sys.argv) > 1 else 72
+    clocks = int(sys.argv[2]) if len(sys.argv) > 2 else 2
     count: Counter = Counter()
     left: Counter = Counter()
-    for cs in choices(top):
+    for cs in choices(top, clocks):
         count["choices"] += 1
         here = [name for name, f in HERE.items() if any(f(c) for c in cs)]
         there = [name for name, f in ELSEWHERE.items() if any(f(c) for c in cs)]
@@ -419,7 +446,7 @@ def main() -> None:
         if not there:
             count["left without those either"] += 1
             left[reason(cs)] += 1
-    print(f"products of two note clocks, up to {top} elements:")
+    print(f"products of {clocks} note clocks, up to {top} elements:")
     print(f"{count['choices']:7d}  choices")
     for name in HERE:
         print(f"{count[name]:7d}  {name} ({count['only ' + name]} by this alone)")

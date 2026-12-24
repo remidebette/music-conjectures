@@ -379,7 +379,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   the layer `H`. Here both numbers are even, and `x a` is an even multiple of `b` plus an even multiple of `c`. Then `x a` goes
   an even number of columns to the right, to a column passed the same way round, and the exchange in the last gap works.
   `H` has 17 places or more, and `a` alone makes an even number of tours, `x + 1` at most. The unconfirmed preprint claims
-  these cases too. *Count* (`scripts/alspach_groups.py 72`): 108 choices, 4 of them settled by no other theorem here. Its weight is
+  these cases too. *Count* (`scripts/alspach_groups.py 72`): 108 choices, all of them also settled by another theorem here. Its weight is
   in larger groups (last lines of the count below). *What it does not reach*: `x a` an odd multiple of both, where the two
   columns are passed in opposite ways.
 - **Two layers, in any finite commutative group.** When `H` has two classes and `a` alone makes two tours, few
@@ -392,6 +392,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 
   The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 5 959 choices for the second
   theorem, 496 of them settled by no other theorem here.
+- **One exchange more, and up to twice as many tours as layers, in any finite commutative group** (`WrapDouble.lean`,
+  `ThreeSquares.lean`). `b` and `c` stay in a layer `H`, with `x` layers; a homomorphism `H → ZMod 2` sends `b`, `c` to 1 and
+  `x a` to 0. Each gap but the last can hold two exchanges that both join tours, so `a` alone can make any even number of
+  tours up to `2 x`, not `x + 1`. The multiples of `x a` are three or more, and `H` has 17 places or more, unless there are `2 x` tours.
+  - `x` odd: `isHamiltonDecomposableInto_of_layers_wrap_double`, with the pairs of edges of `ColumnTours.lean` and `EvenColumns.lean`.
+  - `x` even: `isHamiltonDecomposableInto_of_layers_double_even`. The multiples of `b` are half of `H`, those of `c` another half,
+    and `x a` is in both. The last exchange needs two edges, `x a` apart, passed in opposite ways. One switched square never
+    gives them here. Three do: at 0, at `x a + b`, and at an odd multiple of `c`. The third square must stand between the
+    pieces that the second one cuts, for the tours of `b` and for those of `c`. Along the odd multiples of `c`, from one side of
+    the second square to the other, the piece changes, so some place serves (`exists_step`).
+
+  The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py`): 606 choices on products of two note
+  clocks, all settled by another theorem too, and 2 084 on products of three, settled by no other theorem here.
 - **Small layers that are not cyclic, in any finite commutative group** (`SmallLayersGroup.lean`,
   `LayerStages.isHamiltonDecomposableInto_of_pair_layers`). The layer `H` is `ZMod k × ZMod M` with `(k, M)` one of (2, 4), (2, 6),
   (2, 8), (4, 4), (2, 10), and there are `x ≥ 3` layers. Any two steps that generate `H` serve, unless `2 x a = 0`; there the search
@@ -403,8 +416,13 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   hypotheses, not proof). Of the 48 648 choices of three steps, 47 060 are settled and 1 588 are left. Two theorems
   proved on another branch (a step of odd order and even index; three steps of index 2) settle all of these. So no
   choice is left there, once the two branches are together:
-  - The count is for three steps with six different neighbours in products of two note clocks. Products of three, and steps
-    equal to their own opposite, are not in it.
+  - The count is for three steps with six different neighbours in products of two note clocks. Steps equal to their own
+    opposite are not in it.
+  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): of 11 488 choices, 4 688 are settled and 6 800 are
+    left. The two theorems of the other branch settle none of these. In all of them, for each choice of the two steps that stay in
+    the layer, a homomorphism to `ZMod 2` stands in the way. 1 792 are on `ZMod 4 × ZMod 4 × ZMod 4`, where the three steps are
+    a basis: 4 layers, and 16 tours of the third step. The 5 008 others
+    all have two layers for some order of the steps; in 3 384 of them, both steps of such a layer have index 4 or more.
   - *Larger groups, a random sample*: of 15 394 choices in products of 73 to 144 elements, 39 are left with all these
     theorems. In most of them, `x a` is an odd multiple of both `b` and `c` in three layers, or the third step makes
     too many tours in few layers.
