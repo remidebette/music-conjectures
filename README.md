@@ -187,6 +187,7 @@ generators print).
 | `scripts/alspach_groups.py` | three steps with six neighbours in a product of two note clocks: tries the hypotheses of every theorem of `Paths/` on every choice, and counts and sorts what they leave together (computation, not proof) |
 | `scripts/alspach_exchanges.py` | the choices where a step makes four tours or more and which theorem settles each (`--left`), and how often exchanges alone join them (computation, not proof) |
 | `scripts/alspach_small_layers.py` | writes `Paths/SmallLayers1.lean` to `4` and `Paths/SmallLayersEven.lean`: for layers of 5 to 16 notes, exchanges that repeat every second gap (`Paths/LayerBases.lean` says what the kernel checks) |
+| `scripts/alspach_pair_layers.py` | writes `Paths/SmallLayersPair.lean`: the same for layers of 8, 12, 16 and 20 places that are not cyclic (`Paths/LayerTablePair.lean`) |
 | `scripts/alspach_wrap.py` | the choices of three steps where joining layers is stopped by parity: one exchange more, across the last gap, gives three tours (computation, not proof) |
 | `scripts/alspach_families.py` | writes `Paths/WindowFamilies*.lean` and `Paths/UncoveredCases.lean` from `scripts/alspach_patterns.json`, checks that they contain the uncovered cases up to 60 notes, and counts what stays uncovered (`--count`) |
 | `scripts/alspach_stretch.py` | which of those patterns also stretch in their largest step (computation, not proof) |

@@ -131,6 +131,12 @@ def even_layers(c: Choice) -> bool:
     return 8 <= size <= 16 and n <= 2 * x - 1 and cyclic_layer(c) or size >= 17 and n == 2 and i == j == 1
 
 
+def pair_layers(c: Choice) -> bool:
+    """The layer of r and t is not cyclic, with 8, 12, 16 or 20 places, and x s is not its own opposite."""
+    x, size, _, o, _, _, _ = c.layers
+    return x >= 3 and size in (8, 12, 16, 20) and o > 2 and not cyclic_layer(c)
+
+
 def odd_index(c: Choice) -> bool:
     if c.index % 2 == 0 or not c.outside:
         return False
@@ -298,6 +304,7 @@ HERE = {
     "SixLayers.lean: a, b, 2b with b of order 6": order_six,
     "AnyLayers, DoubleLayers, WrapLayers.lean: layers": layers,
     "SmallLayersGroup.lean: cyclic layers of 5 to 16 places": small_layers,
+    "SmallLayersGroup.lean: layers of 8, 12, 16 or 20 places, not cyclic": pair_layers,
     "EvenLayers, SmallLayersGroup.lean: an even number of layers, one exchange more": even_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
     "LiftedSameClass, ...Even, ...All.lean: r = t or -t modulo s": same_class,

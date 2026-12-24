@@ -2,6 +2,7 @@ module
 
 public import MusicConjectures.Paths.SmallLayers
 public import MusicConjectures.Paths.SmallLayersEven
+public import MusicConjectures.Paths.SmallLayersPair
 
 /-!
 # Six neighbours, small cyclic layers in any finite commutative group
@@ -17,6 +18,9 @@ tours, from 2 to `2 x - 1`. Then there are three Hamilton cycles, unless parity 
 `N` even, `p` and `q` odd, `r` and `x` even.
 
 **`LayerStages.isHamiltonDecomposableInto_of_small_layers_even`**: that last case, unless `x a = 0`.
+
+**`LayerStages.isHamiltonDecomposableInto_of_pair_layers`**: layers that are not cyclic, with 8, 12,
+16 or 20 places, unless `2 x a = 0`.
 
 When the steps `a` make one tour, `a` generates the group (`DeanSix.lean`). The preprint of Q. Peng
 and P. Wu (December 2026, zenodo.25071137), unconfirmed, claims these cases.
@@ -75,5 +79,35 @@ theorem isHamiltonDecomposableInto_of_small_layers_even {A : Type*} [AddCommGrou
   exact (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).1
     (settlesEven_le (by rw [Nat.odd_iff] at op oq; rw [Nat.even_iff] at hN2; omega) hN hN2
       p q r x hx hx2 hp hpq hq hg op oq er nr h)
+
+/-- **Six neighbours, small layers that are not cyclic.** `a`, `b`, `c` generate a finite
+commutative group. `b` and `c` reach a subgroup `H` with `x ≥ 3` classes, that is a product
+`ZMod k × ZMod M` for one of five choices of `k` and `M`. If `x a` is not its own opposite, there
+are three Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_pair_layers {A : Type*} [AddCommGroup A] [Finite A]
+    {a b c : A} {H : AddSubgroup A} (st : Steps b c) (hH : AddSubgroup.closure {b, c} = H)
+    (hg : AddSubgroup.closure {a, b, c} = ⊤) (hx : 3 ≤ H.index) {k M : ℕ}
+    (hkM : (k, M) ∈ [(2, 4), (2, 6), (2, 8), (4, 4), (2, 10)]) (φ : H ≃+ ZMod k × ZMod M)
+    (ha : H.index • a + H.index • a ≠ 0) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c}) 3 := by
+  obtain ⟨b', c', s, -, -, es, st', cl, -, ⟨ψ⟩⟩ := exists_layers st hH hg (by omega)
+  refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).1 ?_
+  obtain ⟨χ⟩ := exists_iso_addEquiv (x := H.index) φ (p := b') (q := c') (s := s) (Or.inl rfl)
+    (Or.inl rfl) rfl
+  refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff χ).2 ?_
+  have ne : ∀ {u v : H}, u + v ≠ 0 → φ u + φ v ≠ 0 := fun h h' => h (by
+    rw [← map_add] at h'; exact (map_eq_zero_iff φ φ.injective).1 h')
+  have settles : SettlesPair k M := by
+    simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hkM
+    rcases hkM with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    exacts [settlesPair_2_4, settlesPair_2_6, settlesPair_2_8, settlesPair_4_4, settlesPair_2_10]
+  refine settles _ _ _ _ hx ⟨ne st'.left, ne st'.right, fun h => st'.ne (φ.injective h),
+    ne st'.ne_neg⟩ ?_ (ne fun h => ha ?_)
+  · have h := congrArg (AddSubgroup.map φ.toAddMonoidHom) cl
+    rw [AddMonoidHom.map_closure, Set.image_pair,
+      AddSubgroup.map_top_of_surjective _ φ.surjective] at h
+    exact h
+  · have h := congrArg Subtype.val h
+    simpa [es] using h
 
 end LayerStages

@@ -358,7 +358,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   one element `g` as kernel, if each walk comes back `c g` higher with `c` prime to the order of `g`. Three
   patterns on `ZMod 2 × ZMod 4`, found by a search, are in the file, with the three elements that must generate the
   multiples of `g`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 923
-  choices, 321 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
+  choices, 305 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
   of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. The choices with a step of
   index 2 and only even shifts need another way where the group has no such quotient (next item).
 - **An even number of layers, one exchange more, in any finite commutative group** (`EvenLayers.lean`,
@@ -370,15 +370,25 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   `b` and `c` each go all round `H`, one switched square in the layer gives such edges (`OppositePair.lean`). For
   layers of 17 places or more, `x a` must have index 2 in `H` and `b`, `c` must each generate `H`; for cyclic layers of 8 to
   16 places the kernel checks certificates, and only `x a = 0` is left out. The unconfirmed preprint claims these
-  cases too. *Count* (`scripts/alspach_groups.py 72`): 952 choices, 340 of them settled by no other theorem here.
-  *What is left of this kind*: two layers only (96 choices), and `b`, `c` of index 2 in the layer (20 choices).
+  cases too. *Count* (`scripts/alspach_groups.py 72`): 952 choices, 332 of them settled by no other theorem here.
+  *What is left of this kind*: two layers only (96 choices).
+- **Small layers that are not cyclic, in any finite commutative group** (`SmallLayersGroup.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_pair_layers`). The layer `H` is `ZMod k × ZMod M` with `(k, M)` one of (2, 4), (2, 6),
+  (2, 8), (4, 4), (2, 10), and there are `x ≥ 3` layers. Any two steps that generate `H` serve, unless `2 x a = 0`; there the search
+  found nothing. The kernel checks 52 certificates, up to automorphisms of `H` (`LayerTablePair.lean`,
+  `scripts/alspach_pair_layers.py`). The checker of `LayerBases.lean` now works for any finite commutative group with
+  numbered places (`Coding`). The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 092
+  choices, 247 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 42 881 are settled and 5 767 are left. Two theorems
+  hypotheses, not proof). Of the 48 648 choices of three steps, 43 128 are settled and 5 520 are left. Two theorems
   proved on another branch (a step of odd order and even index; three steps of index 2) settle 5 320 of these, which
-  leaves 447:
-  - 291 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
-  - 156 with a step of even order and even index 8 or more, the kinds listed below but for some that another
+  leaves 200:
+  - 100 where no step `s` has `r`, `-r`, `t`, `-t` different modulo it.
+  - 100 with a step of even order and even index 8 or more, the kinds listed below but for some that another
     theorem settles.
+
+  By layers: 148 of the 200 have only two layers whichever step goes between them (or one, when two steps
+  generate the group), and 52 have three layers of 24 places.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
