@@ -16,7 +16,8 @@ is even and the other is 1, or, up to exchanging the two copies, the first is od
 **Source.** For the generalized Petersen graphs: B. Alspach, "The classification of Hamiltonian generalized Petersen
 graphs", Journal of Combinatorial Theory, Series B 34 (1983), 293–312. For I-graphs: S. Bonvicini and T. Pisanski, "A
 novel characterization of cubic Hamiltonian graphs via the associated quartic graphs", Ars Mathematica Contemporanea 12
-(2017), 1–24. The proof here is ours and uses neither.
+(2017), 1–24, Theorems 1.1 and 1.2, p. 2. The result is known; the proof here is ours and relies on none of their
+results. One part of it, `IGraphArcs.lean`, takes up an idea of the second paper (Theorem 2.2 and Section 6, pp. 15–20).
 -/
 
 @[expose] public section

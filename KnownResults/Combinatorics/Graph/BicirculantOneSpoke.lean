@@ -18,8 +18,8 @@ enough.
 **Source.** S. Bonvicini, T. Pisanski and A. Žitnik, "On the Hamiltonian bicirculants", preprint,
 [arXiv:2510.23420](https://arxiv.org/abs/2510.23420) (v1), Proposition 4.1, pp. 13–15, for the statement. We could not
 verify the paths used there between two vertices of the second copy of `G(n, 2)` (p. 14), because an exhaustive search
-found none between some of them for `n = 11`;
-the choice of another pair of steps is used here instead and needs no such path.
+found none between some of them for `n = 11`; the choice of another pair of steps is used here instead and needs no
+such path.
 -/
 
 @[expose] public section
