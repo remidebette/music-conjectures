@@ -163,7 +163,17 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   their triples to check).
 - **One construction for a family not covered**, such as steps 2, 3, 6 on `6m` notes. (Claimed by the
   first preprint above, with every other case of 6 neighbours.)
-- **Dean 2006 in full**: one step goes all round, and the two others need not generate.
+- **Dean 2006 in full**: one step `c` goes all round, and the two others `a`, `b` need not generate. A plan,
+  not proved. The multiples of `a` and `b` together split the note clock into `m` equal layers, each moved to
+  the next by `c`; each layer splits into two tours by the theorem for four neighbours (no step is its own
+  opposite there). Join the layers of each colour by one exchange with the edges of `c` in each of the
+  `m - 1` gaps, so that the edges of `c` stay one cycle.
+  - With `m` even the choice reduces to one edge of each colour that share no note and do not cross in the
+    order given by `m` steps `c`; such a pair always exists (argued on paper). With `m` odd it reduces to
+    two gaps.
+  - Repeating the pattern over many gaps needs a neighbouring edge in each colour. Checked by computer for
+    layers of 5 to 16 notes with a decomposition of `alspach_tours.py`, for up to six gaps: choices exist
+    for every pair of steps except on layers of 5 notes, where another pattern is needed.
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 
 ## Not verified
