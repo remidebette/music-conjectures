@@ -11,8 +11,9 @@ finds one for each t by search, order by order.
 Method. The search keeps a path of residues with the exponent of each step. At an end of the
 path it adds a residue not yet used when one fits; otherwise it rotates the path (join the end
 to a residue inside the path and drop the step after it, which reverses the tail: L. Pósa,
-Hamiltonian circuits in random graphs, Discrete Math. 14 (1976) 359-364), allowed when the exponents on both sides of the new step still differ by one; when
-nothing fits it drops a few residues. The search is random with a fixed seed, so a run repeats.
+Hamiltonian circuits in random graphs, Discrete Math. 14 (1976) 359-364), allowed when the
+exponents on both sides of the new step still differ by one; when nothing fits it drops a few
+residues. The search is random with a fixed seed, so a run repeats.
 `check` then tests the result from the definition alone, without the search's data.
 
 Limits. A finite list of orders, not a proof for every p; the search is slow or fails for p in
