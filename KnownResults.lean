@@ -56,6 +56,7 @@ public import KnownResults.Combinatorics.VoiceLeading.EvenTransposition
 public import KnownResults.Combinatorics.VoiceLeading.DominantResolution
 public import KnownResults.Combinatorics.Graph.PLRHamiltonianCycles
 public import KnownResults.Combinatorics.Graph.BrickHamiltonian
+public import KnownResults.Combinatorics.Graph.HoneycombContacts
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
 public import KnownResults.Combinatorics.Enumerative.TransferMatrix
