@@ -374,6 +374,81 @@ theorem openShape (st : Steps a b) (hgH : Int.gcd c L ≤ H + 1)
         fun F E S hw => S.closed_same ?_ hw⟩
     rw [← hg]; omega
 
+/-- The greatest common divisor is 2 and the number of columns is odd: one switch on the wrap. -/
+theorem good_wrap_two (st : Steps a b) (hg : Int.gcd c L = 2) (hH : H % 2 = 0) (hH0 : 2 ≤ H) :
+    GoodAt a b (H + 1) fun i => if i = 2 * ((H - 2) / 2) + 2 then 1 - c
+      else word ((H - 2) / 2) i := by
+  have hL := G.three_le
+  have hc0 : ¬ L ∣ c := fun h => by
+    have : (Int.gcd c L : ℤ) = L := (Int.gcd_eq_right_iff_dvd (by omega)).2 h
+    omega
+  refine G.good_stair_wrap st ((H - 2) / 2) 2 (by omega) (by omega) (by push_cast; omega) rfl
+    (1 - c) ?_ ?_ fun F E S hw => S.closed_two hg hc0 hw
+  · intro h; exact hc0 (by rw [← Int.dvd_neg]; convert h using 1; push_cast; ring)
+  · rw [sub_add_cancel]; intro h; have := Int.le_of_dvd one_pos h; omega
+
+/-- The greatest common divisor `g ≥ 4` is even and the number of columns is odd, and larger: one
+switch on the wrap. -/
+theorem good_wrap_even (st : Steps a b) {g : ℕ} (hg : g = Int.gcd c L) (h2 : g % 2 = 0)
+    (h4 : 4 ≤ g) (hH : H % 2 = 0) (hgH : g ≤ H + 1) :
+    GoodAt a b (H + 1) fun i => if i = 2 * ((H + 2 - g) / 2) + (g - 2) then ((g - 2 : ℕ) : ℤ)
+      else word ((H + 2 - g) / 2) i := by
+  have hL := G.three_le
+  have hgL : (g : ℤ) ∣ L := hg ▸ Int.gcd_dvd_right ..
+  have hgc : (g : ℤ) ∣ c := hg ▸ Int.gcd_dvd_left ..
+  have hgL' := Int.le_of_dvd (by omega) hgL
+  refine G.good_stair_wrap st ((H + 2 - g) / 2) (g - 2) (by omega) (by omega) (by omega)
+    (by omega) ((g - 2 : ℕ) : ℤ) ?_ ?_ fun F E S hw => S.closed_even ?_ (by omega) hw
+  · rw [sub_sub_cancel]; intro h; have := Int.le_of_dvd one_pos h; omega
+  · intro h
+    have h4 := Int.dvd_sub (hgL.trans h) hgc
+    rw [add_sub_cancel_right] at h4
+    have := Int.le_of_dvd (by omega) h4
+    omega
+  · rw [← hg]; push_cast [show 2 ≤ g by omega]; ring
+
+/-- The greatest common divisor `g` is odd and the number of columns is even, and larger: no switch
+on the wrap. -/
+theorem good_odd (st : Steps a b) {g : ℕ} (hg : g = Int.gcd c L) (h2 : g % 2 = 1)
+    (hH : H % 2 = 1) (hgH : g ≤ H) : GoodAt a b H (word ((H - g) / 2)) := by
+  have hL := G.three_le
+  have hgL : (g : ℤ) ∣ L := hg ▸ Int.gcd_dvd_right ..
+  have hgc : (g : ℤ) ∣ c := hg ▸ Int.gcd_dvd_left ..
+  rcases eq_or_lt_of_le (Int.le_of_dvd (by omega) hgL) with h3 | h3
+  · -- `c` is zero
+    have hc0 : L ∣ c := h3 ▸ hgc
+    obtain ⟨r, hr⟩ : ∃ r, H = 2 * r + (g - 1) + 1 := ⟨(H - g) / 2, by omega⟩
+    subst hr
+    rw [show (2 * r + (g - 1) + 1 - g) / 2 = r by omega]
+    refine G.good_open st (word r) (fun i _ => not_dvd_word_step hL r i) fun f hf S hw => ?_
+    have hw' : ∀ x, f (2 * r + (g - 1) + 1) x = f 0 x := fun x => by
+      rw [hw]; exact periodic_of_dvd (hf 0) (by simpa using hc0)
+    have hk : ((g - 1 : ℕ) : ℤ) = L - 1 := by omega
+    have S' : Stair f L r (g - 1) :=
+      ⟨⟨fun i hi => S.row i (by omega), fun i hi => S.left i (by omega),
+        fun i hi => S.right i (by omega)⟩, by omega, by omega, hL⟩
+    have hl : word r (2 * r + (g - 1)) = L - 1 := by rw [word_add, hk]
+    have en := S'.ends hf
+    rw [hk] at en
+    have hz : ∀ i, f i L = f i 0 := fun i => by simpa using hf i 0
+    have all := en.closed_full (E := f (2 * r + (g - 1) + 1)) (by omega)
+      (by have := S.left _ (Nat.lt_succ_self _); rwa [hl, sub_add_cancel, hz] at this)
+      (by have := S.right _ (Nat.lt_succ_self _); rwa [hl, sub_add_cancel, hz] at this)
+      (fun j h0 h1 => by
+        refine S.row _ (Nat.lt_succ_self _) j ?_ ?_
+        · rw [hl]; exact not_dvd_sub (by omega) (by omega) (by omega) (by omega) (by omega)
+        · rw [hl, sub_add_cancel]
+          intro h
+          have := Int.le_of_dvd h0 (by simpa using Int.dvd_add h (dvd_refl L))
+          omega) hw'
+    intro i hi j
+    rcases Nat.lt_or_ge (2 * r + (g - 1)) i with h | h
+    · obtain rfl : i = 2 * r + (g - 1) + 1 := by omega
+      exact (all j).2.2
+    · exact S'.all hf (fun x => ⟨(all x).1, (all x).2.1⟩) i h j
+  · exact G.good_stair st ((H - g) / 2) g (by omega) (by omega) h3
+      fun F E S hw => S.closed_odd (by rw [← hg]) (by omega) hw
+
 /-- **All cases**: at least as many columns as the greatest common divisor of `c` and `L`. -/
 theorem goodShape (st : Steps a b) (hgH : Int.gcd c L ≤ H + 1) :
     GoodShape a b L H c ∨ GoodShape a (-b) L H (-c) := by
@@ -389,69 +464,23 @@ theorem goodShape (st : Steps a b) (hgH : Int.gcd c L ≤ H + 1) :
   have hH : 0 < H := by
     rcases Nat.eq_zero_or_pos H with rfl | hH
     exacts [by omega, hH]
+  refine Or.inl ?_
   rcases Nat.mod_two_eq_zero_or_one g with h2 | h2
   · rcases Nat.lt_or_ge g 3 with h3 | h3
-    · -- greatest common divisor 2
-      obtain rfl : g = 2 := by omega
-      have hc0 : ¬ L ∣ c := fun h => by
-        have : (Int.gcd c L : ℤ) = L := (Int.gcd_eq_right_iff_dvd (by omega)).2 h
-        omega
-      refine Or.inl ⟨H + 1, _, Or.inr (Or.inr ⟨rfl, _, 2, 1 - c, by omega, by push_cast; omega,
-        rfl, Or.inl ⟨rfl, rfl⟩⟩),
-        G.good_stair_wrap st ((H - 2) / 2) 2 (by omega) (by omega) (by push_cast; omega) rfl
-          (1 - c) ?_ ?_ fun F E S hw => S.closed_two hg.symm hc0 hw⟩
-      · intro h; exact hc0 (by rw [← Int.dvd_neg]; convert h using 1; push_cast; ring)
-      · rw [sub_add_cancel]; intro h; have := Int.le_of_dvd one_pos h; omega
-    · -- even, at least 4
-      have hL2 : (2 : ℤ) ∣ L := (show (2 : ℤ) ∣ g by omega).trans hgL
-      refine Or.inl ⟨H + 1, _, Or.inr (Or.inr ⟨rfl, _, g - 2, ((g - 2 : ℕ) : ℤ), by omega,
-        by omega, rfl, Or.inr ⟨rfl, by omega, by omega, by omega, by omega⟩⟩),
-        G.good_stair_wrap st ((H + 2 - g) / 2) (g - 2) (by omega) (by omega) (by omega)
-          (by omega) ((g - 2 : ℕ) : ℤ) ?_ ?_ fun F E S hw => S.closed_even ?_ (by omega) hw⟩
-      · rw [sub_sub_cancel]; intro h; have := Int.le_of_dvd one_pos h; omega
-      · intro h
-        have h4 := Int.dvd_sub (hgL.trans h) hgc
-        rw [add_sub_cancel_right] at h4
-        have := Int.le_of_dvd (by omega) h4
-        omega
-      · rw [← hg]; push_cast [show 2 ≤ g by omega]; ring
-  · rcases eq_or_lt_of_le hgL' with h3 | h3
-    · -- `c` is zero
-      have hc0 : L ∣ c := h3 ▸ hgc
-      obtain ⟨r, hr⟩ : ∃ r, H = 2 * r + (g - 1) + 1 := ⟨(H - g) / 2, by omega⟩
-      subst hr
-      refine Or.inl ⟨_, word r, Or.inr (Or.inl ⟨rfl, r, g - 1, rfl, by omega, by omega,
-        Or.inr ⟨rfl, hc0, by omega, by omega⟩⟩),
-        G.good_open st (word r) (fun i _ => not_dvd_word_step hL r i) fun f hf S hw => ?_⟩
-      have hw' : ∀ x, f (2 * r + (g - 1) + 1) x = f 0 x := fun x => by
-        rw [hw]; exact periodic_of_dvd (hf 0) (by simpa using hc0)
-      have hk : ((g - 1 : ℕ) : ℤ) = L - 1 := by omega
-      have S' : Stair f L r (g - 1) :=
-        ⟨⟨fun i hi => S.row i (by omega), fun i hi => S.left i (by omega),
-          fun i hi => S.right i (by omega)⟩, by omega, by omega, hL⟩
-      have hl : word r (2 * r + (g - 1)) = L - 1 := by rw [word_add, hk]
-      have en := S'.ends hf
-      rw [hk] at en
-      have hz : ∀ i, f i L = f i 0 := fun i => by simpa using hf i 0
-      have all := en.closed_full (E := f (2 * r + (g - 1) + 1)) (by omega)
-        (by have := S.left _ (Nat.lt_succ_self _); rwa [hl, sub_add_cancel, hz] at this)
-        (by have := S.right _ (Nat.lt_succ_self _); rwa [hl, sub_add_cancel, hz] at this)
-        (fun j h0 h1 => by
-          refine S.row _ (Nat.lt_succ_self _) j ?_ ?_
-          · rw [hl]; exact not_dvd_sub (by omega) (by omega) (by omega) (by omega) (by omega)
-          · rw [hl, sub_add_cancel]
-            intro h
-            have := Int.le_of_dvd h0 (by simpa using Int.dvd_add h (dvd_refl L))
-            omega) hw'
-      intro i hi j
-      rcases Nat.lt_or_ge (2 * r + (g - 1)) i with h | h
-      · obtain rfl : i = 2 * r + (g - 1) + 1 := by omega
-        exact (all j).2.2
-      · exact S'.all hf (fun x => ⟨(all x).1, (all x).2.1⟩) i h j
-    · exact Or.inl ⟨H, _, Or.inr (Or.inl ⟨rfl, _, g, rfl, by omega, h3,
-        Or.inl ⟨by omega, Or.inr (Or.inr ⟨by omega, hgL⟩)⟩⟩),
-        G.good_stair st ((H - g) / 2) g (by omega) (by omega) h3
-          fun F E S hw => S.closed_odd (by rw [← hg]) (by omega) hw⟩
+    · obtain rfl : g = 2 := by omega
+      exact ⟨H + 1, _, Or.inr (Or.inr ⟨rfl, _, 2, 1 - c, by omega, by push_cast; omega, rfl,
+        Or.inl ⟨rfl, rfl⟩⟩), G.good_wrap_two st hg.symm (by omega) (by omega)⟩
+    · have hL2 : (2 : ℤ) ∣ L := (show (2 : ℤ) ∣ g by omega).trans hgL
+      exact ⟨H + 1, _, Or.inr (Or.inr ⟨rfl, _, g - 2, ((g - 2 : ℕ) : ℤ), by omega, by omega, rfl,
+        Or.inr ⟨rfl, by omega, by omega, by omega, by omega⟩⟩),
+        G.good_wrap_even st hg h2 (by omega) (by omega) hgH⟩
+  · have good := G.good_odd st hg h2 (by omega) (by omega)
+    rcases eq_or_lt_of_le hgL' with h3 | h3
+    · obtain ⟨r, hr⟩ : ∃ r, H = 2 * r + (g - 1) + 1 := ⟨(H - g) / 2, by omega⟩
+      exact ⟨H, _, Or.inr (Or.inl ⟨rfl, (H - g) / 2, g - 1, rfl, by omega, by omega,
+        Or.inr ⟨by omega, h3 ▸ hgc, by omega, by omega⟩⟩), good⟩
+    · exact ⟨H, _, Or.inr (Or.inl ⟨rfl, (H - g) / 2, g, rfl, by omega, h3,
+        Or.inl ⟨by omega, Or.inr (Or.inr ⟨by omega, hgL⟩)⟩⟩), good⟩
 
 theorem good (st : Steps a b) (hgH : Int.gcd c L ≤ H + 1) : Good a b := by
   rcases G.goodShape st hgH with ⟨N, w, -, h⟩ | ⟨N, w, -, h⟩

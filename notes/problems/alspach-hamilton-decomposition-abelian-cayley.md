@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `DeanSix.lean`). Six neighbours on a note clock with any number of notes, except the cases of two theorems of Westlund (2012, 2014), proved in Lean (`MusicConjectures/Paths/NoteClockSix.lean`). Nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `DeanSix.lean`). Six neighbours on a note clock with any number of notes, except one case, where a step makes four tours or more (Westlund 2014; Dean 2007 for an odd number of notes), proved in Lean (`MusicConjectures/Paths/IndexTwoNoteClock.lean`). Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -153,6 +153,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   233 certificates (`SmallLayers1.lean` to `4`, `scripts/alspach_small_layers.py`).
 - **As many layers as tours** (`isHamiltonDecomposableInto_clock_le`): steps `a`, `x p`, `x q` on `x N` notes,
   any `N`, `x ≥ 3`, `gcd(a, N) ≤ x`.
+- **Six neighbours on any note clock, but for one case** (`IndexTwoNoteClock.lean`,
+  `isHamiltonDecomposableInto_of_not_index_four`). The statement of the next item without `h2`: if a step
+  alone reaches every second note and the two others together reach every note, there are three tours
+  (`IndexTwo.isHamiltonDecomposableInto_natCast`). This is Westlund 2012 on note clocks, with our own proof.
+  Two tours share the edges of `r` and `t`. In one of them, find an edge from an even to an odd note that
+  `s` moves to an edge passed the same way round, and exchange these two edges with the two edges `s`
+  between them: the two tours of `s` become one, and the other stays one. If there were no such edge, `s`
+  would turn the direction of every edge, and going on by `s` leads back after an odd number of turns
+  (`IndexTwoColumns.lean`). When that count does not apply, a direct look at the tour finds the edge
+  (`IndexTwoRows.lean`). In a finite commutative group, `IndexTwo.isHamiltonDecomposableInto` asks more than
+  Westlund 2012: a step `r` or `t` that is not a multiple of `s` must make an odd number of tours, and
+  the group must not have 12 elements. On note clocks the first always holds, and 12 notes are in
+  `AllLayouts.lean`.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
@@ -191,10 +204,11 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   (all counted, multiples of one another too), 32 707 899 are in the 2012 case, 33 656 236 in
   the 2014 case, 7 221 396 of them in both; 60 755 683 are in neither. A step goes all round in 113 818 175.
 
-  **What follows.** Together with Westlund 2012, Westlund 2014 Theorem 3.4 and, for an odd number of
-  notes, Dean 2007, which are not formalised here, this gives three Hamilton cycles for every connected
-  circulant graph with six neighbours. The preprint of Peng and Wu above claims the wider statement, for
-  every finite commutative group, and is unconfirmed; Bryant and Dean report the computation up to 31 vertices.
+  **What follows.** The case of Westlund 2012 is proved here (previous item). Together with Westlund 2014
+  Theorem 3.4 for an even number of notes and Dean 2007 for an odd one, which are not formalised here,
+  this gives three Hamilton cycles for every connected circulant graph with six neighbours. The preprint of
+  Peng and Wu above claims the wider statement, for every finite commutative group, and is unconfirmed;
+  Bryant and Dean report the computation up to 31 vertices.
 
 ## In music (our reading)
 
@@ -271,27 +285,37 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - A limit of any fixed pattern: when a step `s` has `gcd(s, n) > 1`, its colour starts as `gcd(s, n)`
     closed tours, and each must lose an edge. So a fixed list of changes can only serve step sets
     whose gcds with `n` stay bounded; a theorem for all steps needs a block of changes that repeats.
-- **What a theorem in Lean for all note clocks still needs.** The two cases left out by
-  `isHamiltonDecomposableInto_of_not_westlund`:
-  - *Index 2* (Westlund 2012). Two of the steps then have a common factor 1 or 2 with `n`: two layers at
-    most, so one gap, and a third step that can make any number of tours. Our construction needs three
-    layers. The proof there is about three pages, in three lemmas and a theorem, with many cases. It cuts
-    by one step and uses an exchange between places that are not side by side. That is a separate
-    construction, not a small change to ours.
-  - *Index `d ≥ 4`* (Westlund 2014). If `d ≤ 4` and the two others have a common factor `x ≥ 3`, our theorem
-    already applies. Left are one or two layers; more tours than the layers allow (`x` layers give `2x - 2`
-    exchanges, so at most `2x - 1` tours of `a` can become one); and an even number of layers where parity
-    blocks the exchanges. The proof there is about ten pages, on top of
-    theorems of Liu (1994, 2003) and of Fan, Lick and Liu (1996), and 76 graphs solved by computer. The
-    cyclic ones among those have 32 notes at most, so `AllLayouts.lean` has them. The closest code here is
-    Dean's construction (`DeanSix.lean`, `WPath.lean`), which also cuts by one step.
-  - *How much that is.* From 37 to 300 notes, of 766 755 choices with no step going all round (one step a
-    divisor of `n`), the theorems on layers settle 380 269. Of the others, 32 505 are only in the 2012
-    case, 147 032 only in the 2014 case, and 206 949 in both.
+- **What a theorem in Lean for all note clocks still needs.** One case, `h4`: a step `s` makes
+  `d ≥ 4` tours, and `d` divides neither `2r` nor `2t`. From 37 to 150 notes, with no step going all round
+  and one step a divisor of `n` (`scripts/alspach_exchanges.py --left 37 150`):
+
+  | Notes | All | In Lean without `h4` | By the theorems on layers | Left |
+  |---|---|---|---|---|
+  | odd | 7 285 | 481 | 3 458 | 3 346 |
+  | even | 67 053 | 15 834 | 21 228 | 29 991 |
+
+  - *Odd number of notes* (Dean 2007, whose own part is about four pages). Here `h2` never fails, since
+    `gcd(s, n) = 2` needs an even `n`; `h4` leaves an odd `d ≥ 5` that divides neither `r` nor `t`. The
+    proof there rests on Dean 2006, which is in Lean (`DeanSix.lean`), on a theorem of Aubert and Schneider
+    (Discrete Math. 38 (1982) 7–16) on the product of a cycle with a graph that splits into two cycles, and
+    on Fan, Lick and Liu 1996 for a step of smallest order. Westlund, Liu and Kreher (Discrete Math. 309
+    (2009)) add the odd groups that are not cyclic, and quotients of 5 and 7 elements. The common idea,
+    due to Liu: split the graph of `r` and `t` modulo `s` into two cycles (`FourNeighbours.lean` gives
+    this), lift them, and join the tours of `s` along a path that uses both. Our W-path (`WPath.lean`) is
+    such a path, one edge shorter than the one Westlund 2014 quotes for `d ≥ 9`.
+  - *Even number of notes* (Westlund 2014, about ten pages). The same lifting, with two numbers of tours
+    that can each be even or odd, on top of Liu 1994 (the lifting, Theorem 5.4), Liu 2003 (even orders, with
+    a longer path for `d ≥ 13`) and Fan, Lick and Liu 1996; then small and odd `d` apart, and 76 graphs by
+    computer. The cyclic ones among those have 32 notes at most, so `AllLayouts.lean` has them.
+  - *Exchanges alone.* When `r` and `t` together reach every note, the exchange of `IndexTwo.lean` can be
+    made `d - 1` times in a row. `scripts/alspach_exchanges.py` finds it for all 532 such choices among the
+    odd ones left up to 117 notes, and for 921 of 934 among the even ones from 38 to 72 notes (exchanges
+    drawn at random: the 13 others prove nothing). There is no proof of it. It does not apply to the
+    others, 2 814 of the 3 346 odd and 16 663 of the 29 991 even.
   - Of the layers with `x ≥ 3` and `g ≤ 2x - 1` themselves, some are not in Lean when a layer has 17 notes or
     more, `g > x`, and the order `N / g` is small, or parity is in the way with `g > x + 1`
-    (`scripts/alspach_layers.py --rule 40` lists them). The theorem says that
-    each choice of steps with such layers is settled by another pair of its steps, or is one of the two cases.
+    (`scripts/alspach_layers.py --rule 40` lists them). Each choice of steps with such layers is settled by
+    another pair of its steps, or is in the case left.
 - **What other finite commutative groups still need.** The theorems for layers of 17 elements or more
   hold in any of them. Missing:
   - *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same
