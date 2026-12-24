@@ -103,6 +103,7 @@ public import MusicConjectures.Paths.FairDihedralMoves
 public import MusicConjectures.Paths.FairCayleyDual
 public import MusicConjectures.Paths.FairOrderPQCycles
 public import MusicConjectures.Paths.FairOrderPQ
+public import MusicConjectures.Paths.TurningOrder
 public import MusicConjectures.Paths.ChangeDrills
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
