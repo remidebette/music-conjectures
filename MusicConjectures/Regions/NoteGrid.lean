@@ -286,11 +286,10 @@ theorem adjDirs_square : AdjDirs (grid 2) squareDirs := grid_adj_toV_iff
 theorem transInv_grid : TransInv (grid 2) := fun a _ _ h => grid_adj_add h a
 
 /-- Adding to a connected set a neighbour of one of its points keeps it connected. -/
-theorem connected_insert_of {G : SimpleGraph (Fin 2 → ℤ)} {S : Finset (Fin 2 → ℤ)}
-    (hS : (G.induce (S : Set (Fin 2 → ℤ))).Connected) {p q : Fin 2 → ℤ} (hq : q ∈ S)
-    (hpq : G.Adj q p) :
-    (G.induce ((insert p S : Finset (Fin 2 → ℤ)) : Set (Fin 2 → ℤ))).Connected := by
-  have hp : (G.induce ({p} : Set (Fin 2 → ℤ))).Preconnected := by
+theorem connected_insert_of {V : Type*} [DecidableEq V] {G : SimpleGraph V} {S : Finset V}
+    (hS : (G.induce (S : Set V)).Connected) {p q : V} (hq : q ∈ S) (hpq : G.Adj q p) :
+    (G.induce ((insert p S : Finset V) : Set V)).Connected := by
+  have hp : (G.induce ({p} : Set V)).Preconnected := by
     intro u v
     rw [Subsingleton.elim u v]
   have := SimpleGraph.connected_induce_union hS.preconnected hp (Finset.mem_coe.mpr hq) rfl hpq
