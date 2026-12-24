@@ -1,6 +1,7 @@
 # Every chord on 210 notes is BCI
 
-Proved on paper, refereed; not tested by computer.
+Proved on paper, refereed; tested by computer without a failure (section "Tests by computer"
+at the end).
 
 This note gathers into one argument the pieces for `n = 210` worked out in `bci-2qp-draft.md`.
 Nothing here is new beyond that file; it states each step once, in its corrected form.
@@ -757,3 +758,50 @@ A second referee checked the repairs.
 
   Also written in: the integer representatives in `θ_{a,b}`.
 
+## Tests by computer
+
+Two read-only scripts test this proof. Neither is used by it.
+
+- **`scripts/bci_210_census.js`, a census by the case split.** It covers 8,728 aperiodic chords
+  on 210 in 15 families: random, tied slices, wreath type, `c = 1, 2, 3, 6`, the six-component
+  case with non-square `x`-multipliers, mixed halves, periodic kinds, and unions of multiplier
+  orbits. It checks about 2.8 million regular elements: every one on 3,692 chords, a sample of
+  3,000 on 678.
+  - **Checks:**
+    - Babai's criterion;
+    - the twist lemma;
+    - section 6 (`α = β`);
+    - Lemmas 4.2, 4.3 and 5.2;
+    - the fibre lemma.
+  - **Failures:** none.
+  - **Thin coverage:**
+    - Gap A with `c > 1`: 17 chords;
+    - `y`-multiplier `−1`: about 4,000 elements.
+  - **Not true, and not used:** "twisted only when the kinds are periodic mod 6". Twisted
+    actions on `Z_6` also occur in other chords, which section 5's `Δ` maps handle.
+- **`scripts/bci_210_construct.js`, the proof's own maps.** On 84 chords it builds the maps
+  from about 5,000 regular elements already in the normal form of section 4, and checks 81
+  claims about them:
+  - Lemmas 4.2 to 4.5, F1 and F2;
+  - the `Ψ` of cases (a) and (b), each a web automorphism that kills the class;
+  - under Gap A: the maps `Δ_5`, `c'^{10}` and the equalisation `ξ = ξ'`;
+  - section 6 and Lemmas 6.2 and 6.3;
+  - `Δ_3` for `c = 2`;
+  - for `c = 6`: `θ_{a,b}`, `τ`, and the corrected `Ψ = Φ_0 ∘ tr_{−τ_u}`, an automorphism that
+    kills the class;
+  - the twist lemma and the fibre lemma.
+
+  **Failures:** none.
+- **Not reached by the tests:**
+  - case (c) with `m = −1`, which Lemma 5.2 predicts;
+  - a mixed half, so Lemma 5.1 never applied;
+  - Gap A case (b) with every NC row meeting `V` trivially.
+- **Not tested:**
+  - Lemma 4.1 and the DMMS chain;
+  - the Sylow and Schur–Zassenhaus conjugations (only their outputs are tested);
+  - Shapiro and restriction;
+  - section 3, and the divisor 42.
+- **Usage:**
+  - `node scripts/bci_210_census.js FAMILIES COUNT SAMPLES SEED SECONDS`, where
+    `... list` lists the families;
+  - `node scripts/bci_210_construct.js FAMILY CHORDS SAMPLES SEED SECONDS`.

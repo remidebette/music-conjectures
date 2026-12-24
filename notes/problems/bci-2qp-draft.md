@@ -48,7 +48,9 @@ Details are in the section "The two-sided statement" below.
      - Three odd primes: for 210 a clean proof text is in `bci-210-proof.md`. A cold
        end-to-end referee found it proved modulo six repairable gaps, given the citations. The
        repairs are written in and refereed. The six small fixes it asked for are written in.
-       Status: proved on paper, refereed; not tested by computer. Before that, a proof existed only in pieces on paper. Each piece (equal
+       Status: proved on paper, refereed. Tested by computer, with no failure:
+       a census of 8,728 chords and 2.8 million regular elements, and the proof's own maps
+       built and checked on 84 chords. Before that, a proof existed only in pieces on paper. Each piece (equal
        translations handed up, the bottom class step, the middle class step) was read by an
        adversarial referee and holds with repairs. The new steps are not yet tested by
        computer. In general, the spiral case `r | p − 1` (first at 330) and the case
@@ -2700,7 +2702,7 @@ sides, with the fibres as the orbits of its subgroup of order `p`, and acting on
               iterated DMMS step. The new steps have not been tested by computer.
             - **Still open:** three odd primes, which needs:
               - for 210: the repairs written into the text, and tests of the new steps (the
-                census on 210 awaits the maintainer's word);
+                census on 210 is done, see `bci-210-proof.md`);
               - in obstacle 2 in general: the Gap A versions of the mixed-half lemma and of "two constant
                 halves give a period" (finding 1), `q > 3`, and the spiral case `r | p − 1`
                 (first possible at 330);
