@@ -36,6 +36,11 @@ and the last to the first: six chords, six links. No six triads do better.
 
 **Play.** The ring, holding C throughout. On the demo page: "Ring around C".
 
+**Play.** The ring in two halves: F, Am, C, all in C major ("Major half"), then Fm, A♭, Cm, all in C
+minor ("Minor half"). Then the whole ring, which crosses between them twice by P, at F–Fm and C–Cm.
+Is there a home chord, or only a note that stays? The links do not say: they count shared notes, not
+keys.
+
 **Question.** Five chords of the ring, without the sixth: how many links? *Answer: four. Closing
 the ring gives two links at once.*
 
