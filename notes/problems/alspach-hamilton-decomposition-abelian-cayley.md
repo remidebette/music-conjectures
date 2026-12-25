@@ -696,6 +696,17 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
         so the third colour is one tour too (`FibreTree.lean`).
       - *Why `n` is odd.* On paper: the tree has `n - 1` switches. When every step changes the parity of the place, each switch changes the number of tours of two colours by one, and
         the count fits only for `n` odd. For `n` even, a switch between the two lifts themselves is needed: not done.
+      - *`n` even, by computation only* (`scripts/alspach_fibre_squares.py`, random samples in groups of 24 to 96 elements, not proof). Each lift closes
+        after `n` fibres with a shift in `K`. In the samples the two shifts depend only on the group and the steps, not on the two cycles chosen.
+        They are `0, a`; `0, 0`; `0, a + b`; `a, a`; or `a + b, a + b` (up to the names `a`, `b`).
+        - *One shift is `a` or `b`.* The count above does not forbid the switches of `n` odd, with an even run on that tour. To write, on paper and in Lean.
+        - *Shifts `0, 0` or `0, a + b`.* Exchange first the edges of one square `z`, `z + s`, `z + s + r`, `z + r` that alternate between the two
+          tours. Each choice sampled had two cycles with a square of the right kind: its two edges point the same way in the tour with the run, and lie on two
+          different lifts in the other tour, which then takes two switches (shift 0). Why such a square exists is not proved.
+        - *Shifts `a + b, a + b`.* Some choices have a square whose edges point the same way in at least one tour, and three tours were found for
+          each of these. In the others every alternating square points in opposite ways in both tours. One such square
+          changes both counts by one, so the parity does not move, and the search finds nothing. These choices need another exchange or
+          another way to share out the edges.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, the two theorems of the other branch 5,
