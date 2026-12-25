@@ -183,38 +183,16 @@ theorem odd_shift [Finite A] {K : AddSubgroup A} {s r : A} (hK : Fibre K a b)
     simp only [φ, hk, ov]
     cases u x <;> decide
 
-/-- When `s` and `a + b` generate a subgroup of odd index, the multiples of `s` modulo `K` have odd
-index, and come back at `a` or `b`. -/
-theorem index_class [Finite A] {K : AddSubgroup A} {s : A} (hK : Fibre K a b)
-    (idx : (AddSubgroup.closure {s, a + b}).index % 2 = 1) :
-    (AddSubgroup.zmultiples (s : A ⧸ K)).index % 2 = 1 ∧
-      ∃ v, addOrderOf (s : A ⧸ K) • s = spot a b v ∧ (label true v ^^ label false v) = true := by
+/-- When `a` is a sum of steps `±s` and `a + b`, the first multiple of `s` in `K` is `a` or `b`. -/
+theorem order_smul_odd {K : AddSubgroup A} {s : A} (hK : Fibre K a b)
+    (mem : a ∈ AddSubgroup.closure {s, a + b}) :
+    ∃ v, addOrderOf (s : A ⧸ K) • s = spot a b v ∧ (label true v ^^ label false v) = true := by
   have ha := hK.ha
   have hb := hK.hb
   have a0 : a ≠ 0 := fun h => absurd (hK.inj (a₁ := 1) (a₂ := 0) h) (by decide)
   have b0 : b ≠ 0 := fun h => absurd (hK.inj (a₁ := 2) (a₂ := 0) h) (by decide)
-  have ab : a ≠ b := fun h => absurd (hK.inj (a₁ := 1) (a₂ := 2) h) (by decide)
   have mk0 : ∀ v, ((spot a b v : A) : A ⧸ K) = 0 := fun v =>
     (QuotientAddGroup.eq_zero_iff _).2 ((hK.mem _).2 ⟨v, rfl⟩)
-  constructor
-  · have h1 := AddSubgroup.index_map_dvd (AddSubgroup.closure {s, a + b})
-      (f := QuotientAddGroup.mk' K) (QuotientAddGroup.mk'_surjective _)
-    rw [AddMonoidHom.map_closure, Set.image_pair] at h1
-    have h2 : (QuotientAddGroup.mk' K) (a + b) = 0 := mk0 3
-    rw [h2, Set.pair_comm, AddSubgroup.closure_insert_zero, ← AddSubgroup.zmultiples_eq_closure]
-      at h1
-    exact Nat.odd_iff.1 ((Nat.odd_iff.2 idx).of_dvd_nat h1)
-  -- `a` is `j s` or `j s + a + b`
-  have mem : a ∈ AddSubgroup.closure {s, a + b} := by
-    have h1 : addOrderOf (a : A ⧸ AddSubgroup.closure {s, a + b}) ∣ 2 :=
-      addOrderOf_dvd_of_nsmul_eq_zero (by
-        rw [← QuotientAddGroup.mk_nsmul, two_nsmul, ha, QuotientAddGroup.mk_zero])
-    have h2 : addOrderOf (a : A ⧸ AddSubgroup.closure {s, a + b}) ∣
-        (AddSubgroup.closure {s, a + b}).index := addOrderOf_dvd_natCard _
-    rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h3 | h3
-    · exact (QuotientAddGroup.eq_zero_iff a).1 (AddMonoid.addOrderOf_eq_one_iff.1 h3)
-    · rw [h3] at h2
-      omega
   obtain ⟨j, e, h1⟩ := AddSubgroup.mem_closure_pair.1 mem
   have two : (a + b) + (a + b) = 0 := by rw [add_add_add_comm, ha, hb, add_zero]
   have h2 : j • s = a ∨ j • s = b := by
@@ -255,6 +233,36 @@ theorem index_class [Finite A] {K : AddSubgroup A} {s : A} (hK : Fibre K a b)
     rcases mult _ two with h4 | h4 <;> rw [h4] at h2
     · exact (h2.elim (fun h => a0 h.symm) fun h => b0 h.symm).elim
     · exact (h2.elim aba abb).elim
+
+/-- When `s` and `a + b` generate a subgroup of odd index, the multiples of `s` modulo `K` have odd
+index, and come back at `a` or `b`. -/
+theorem index_class [Finite A] {K : AddSubgroup A} {s : A} (hK : Fibre K a b)
+    (idx : (AddSubgroup.closure {s, a + b}).index % 2 = 1) :
+    (AddSubgroup.zmultiples (s : A ⧸ K)).index % 2 = 1 ∧
+      ∃ v, addOrderOf (s : A ⧸ K) • s = spot a b v ∧ (label true v ^^ label false v) = true := by
+  have ha := hK.ha
+  have mk0 : ∀ v, ((spot a b v : A) : A ⧸ K) = 0 := fun v =>
+    (QuotientAddGroup.eq_zero_iff _).2 ((hK.mem _).2 ⟨v, rfl⟩)
+  constructor
+  · have h1 := AddSubgroup.index_map_dvd (AddSubgroup.closure {s, a + b})
+      (f := QuotientAddGroup.mk' K) (QuotientAddGroup.mk'_surjective _)
+    rw [AddMonoidHom.map_closure, Set.image_pair] at h1
+    have h2 : (QuotientAddGroup.mk' K) (a + b) = 0 := mk0 3
+    rw [h2, Set.pair_comm, AddSubgroup.closure_insert_zero, ← AddSubgroup.zmultiples_eq_closure]
+      at h1
+    exact Nat.odd_iff.1 ((Nat.odd_iff.2 idx).of_dvd_nat h1)
+  -- `a` is `j s` or `j s + a + b`
+  have mem : a ∈ AddSubgroup.closure {s, a + b} := by
+    have h1 : addOrderOf (a : A ⧸ AddSubgroup.closure {s, a + b}) ∣ 2 :=
+      addOrderOf_dvd_of_nsmul_eq_zero (by
+        rw [← QuotientAddGroup.mk_nsmul, two_nsmul, ha, QuotientAddGroup.mk_zero])
+    have h2 : addOrderOf (a : A ⧸ AddSubgroup.closure {s, a + b}) ∣
+        (AddSubgroup.closure {s, a + b}).index := addOrderOf_dvd_natCard _
+    rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h3 | h3
+    · exact (QuotientAddGroup.eq_zero_iff a).1 (AddMonoid.addOrderOf_eq_one_iff.1 h3)
+    · rw [h3] at h2
+      omega
+  exact order_smul_odd hK mem
 
 /-- **Two steps equal to their own opposite, and a step of odd index with `a + b`**: three Hamilton
 cycles, in a group of `4 n` elements, `n` from 6. -/

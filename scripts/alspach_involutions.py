@@ -12,7 +12,8 @@ places. OwnPattern.lean settles those that a pattern of alspach_own_patterns.py 
 choice in a group of 28 elements or more, four times an odd number. FibreEven.lean settles those of 24 elements or
 more where s and a + b, or r and a + b, generate a subgroup of odd index, and 2 s, 2 r are not 0, a, b or a + b.
 FibreIndexEven.lean settles those of 32 elements or more where one of s, r generates the group with a and b, and the
-other one a subgroup of even index, with the same condition on 2 s and 2 r.
+other one a subgroup of even index, with the same condition on 2 s and 2 r. FibreDirect.lean settles those of 24 elements
+or more where one tour can take r on some classes modulo s - r, a and b, and s on the others.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -95,6 +96,27 @@ def index_even(size: int, relation: tuple) -> bool:
     return few == 1 and many % 2 == 0
 
 
+def direct(size: int, relation: tuple) -> bool:
+    """FibreDirect.lean: one tour takes r on j classes modulo s - r, a and b, and s on the i others."""
+    (m, n), some = relation
+    reached = {(x, y): (i, j) for x, y, i, j in some}
+    if size % 8 or size < 24:
+        return False
+
+    def closing(x: int, y: int) -> tuple:
+        k = next(k for k in range(1, size + 1) if (k * x % m, k * y % n) in reached)
+        return k, reached[k * x % m, k * y % n]
+
+    for sign in (1, -1):
+        long = closing(1, -sign)[0]
+        t = size // 4 // long
+        for j in range(t + 1):
+            (one, end), (two, _) = closing(t - j, sign * j), closing(j, sign * (t - j))
+            if one == two == long and end[0] != end[1]:
+                return True
+    return False
+
+
 def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, patterns: list) -> str:
     (m, n), some = relation
     if size % 8 == 4 and size >= 28:
@@ -108,6 +130,7 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, pa
             "small layers, settled" if known(size, relation) else
             "s or r of odd index with a + b, settled" if beside_sum(size, relation) else
             "an even index and index 1 with a and b, settled" if index_even(size, relation) else
+            "one step on some classes and the other elsewhere, settled" if direct(size, relation) else
             "a pattern on a quotient, settled" if any(serves(p, options) for p in patterns) else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:
