@@ -697,6 +697,32 @@ bound would allow at least two cosets in three to be passed twice. The difficult
 one exists for every p and r. The graph has degree 4, so the counting argument that usually
 goes with rotations (many ends reached, each with many neighbours) is not available here.
 
+*The count as a surface, and what two neighbouring subjects give (on paper).* A Hamiltonian
+cycle C differs from the p cosets of ⟨c⟩, taken as cycles, by closed walks that alternate an
+edge of c given up and an edge of n taken. Glue a disc on each coset and a disc on each of these
+walks, along the edges of c given up: the result is a surface whose only boundary is C. With d
+walks and m edges of n its Euler characteristic is p + d − m, and a connected surface with one
+boundary has characteristic 1 − h, h ≥ 0 (twice the genus, or the number of cross-caps). So
+
+  m = p − 1 + d + h.
+
+A cycle through the cosets in a turning order is one walk on a disc (d = 1, h = 0); a tree of
+squares is d = (p − 1)/3, h = 0; the bound leaves about (p + 1)(q − 1)/(q + 1) for d + h. An
+alternating closed walk with three edges of n would need ±1 ± 1 ± 1 ≡ 0 modulo q, so for q ≥ 5
+every such walk meets at least four cosets (the square), while for q = 3 the hexagon (nc)³
+meets three. Joining the cosets by squares with h = 0 is then finding a spanning tree in a
+hypergraph whose edges have four vertices. For edges of three vertices that problem is solved
+by Lovász's theory of matching in polymatroids; for four or more it is NP-complete in general.
+This is not a statement about our graphs, which are very special, but it says that no general
+theorem joins by squares, and it is one way to see why q = 3 gave way.
+
+Orders of ℤ/p with a prescribed number of steps of each size are Buratti's conjecture: every
+choice of p − 1 sizes is realized. It is proved for two sizes, and for three sizes 1, x, y when
+the size 1 is used at least about x + y times; the constructions follow one size through a
+whole residue class and change class by a step of another size. None of this fixes the order
+of the steps, and a turning order is a condition on the order alone: with the counts free, two
+sizes would do, and two exponents are not enough (above).
+
 ### Sources
 
 - Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in
@@ -737,6 +763,18 @@ goes with rotations (many ends reached, each with many neighbours) is not availa
   Theorem 3, p. 3. Its hypothesis (Definition 2, p. 3) asks for an alternating 4-cycle through
   every alternating path of three edges; here the shortest alternating cycles have 8 edges, so
   the theorem does not apply and only the way of joining is shared.
+- Spanning trees of hypergraphs: S. Caracciolo, G. Masbaum, A. D. Sokal, A. Sportiello, *A
+  randomized polynomial-time algorithm for the spanning hypertree problem on 3-uniform
+  hypergraphs* ([arXiv:0812.3593](https://arxiv.org/abs/0812.3593)), pp. 1–2: polynomial for
+  edges of three vertices by Lovász's matching in linear 2-polymatroids, NP-complete for four or
+  more by an argument of C. Thomassen (there cited as Theorem 4 of L. D. Andersen,
+  H. Fleischner, *The NP-completeness of finding A-trails in Eulerian graphs and of finding
+  spanning trees in hypergraphs*, Discrete Appl. Math. 59 (1995) 203–214).
+- Steps of prescribed sizes: O. Ağırseven, M. A. Ollis, *A coprime Buratti-Horak-Rosa conjecture
+  and grid-based linear realizations* ([arXiv:2412.05750](https://arxiv.org/abs/2412.05750)):
+  Buratti's conjecture and its extensions, Conjectures 1.1 to 1.3, p. 2, with the two-size
+  theorems of Dinitz and Janiszewski and of Horak and Rosa; three sizes, Theorem 2.1, p. 6, and
+  Theorem 3.6, p. 16; the constructions through residue classes, pp. 7–9.
 
 ## What could be done next
 
