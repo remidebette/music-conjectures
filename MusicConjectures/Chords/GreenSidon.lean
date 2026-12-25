@@ -486,6 +486,46 @@ theorem abelianStatement_of_addEquiv_point_prod_field {F : Type*} [Field F] [Fin
   refine abelianStatement_of_surjective_point_prod_field W hcard e.toAddMonoidHom e.surjective ?_
   rwa [Fintype.card_congr e.toEquiv, Fintype.card_prod, mul_comm]
 
+/-- A non-split mixed-exponent elliptic corollary (all primes `p`): under the hypotheses of
+`WeierstrassCurve.Affine.genJacTwo_addEquiv_of_unique_p_torsion`, there is a subgroup
+`B ≤ W.Point` of order `M` such that any group mapping onto `B × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)`
+with `|G| ≤ 2500 · (p ^ r * M - 1) ^ 2` satisfies `AbelianStatement G`. -/
+theorem abelianStatement_of_surjective_genJacTwo_prime {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [Fintype W.Point] [DecidableEq W.Point]
+    {p m r M : ℕ} (hp : p.Prime) [CharP F p]
+    (hFcard : Fintype.card F = p ^ m) (hcard : Fintype.card W.Point = p ^ r * M)
+    (hndvd : ¬ p ∣ M) {P₀ : W.Point} (hP0_ne : P₀ ≠ 0) (hpP0 : p • P₀ = 0)
+    (huniq : ∀ P : W.Point, p • P = 0 → P ∈ AddSubgroup.zmultiples P₀)
+    (hlift : (p • (⟨P₀, 0⟩ : WeierstrassCurve.Affine.GenJacTwo W)).val ≠ 0)
+    (hG : Fintype.card G ≤ 2500 * (p ^ r * M - 1) ^ 2) :
+    ∃ B : AddSubgroup W.Point, Nat.card B = M ∧ 1 ≤ r ∧
+      ∀ (f : G →+ B × ZMod (p ^ (r + 1)) × (Fin (m - 1) → ZMod p)),
+        Function.Surjective f → AbelianStatement G := by
+  obtain ⟨B, hB, hr, ⟨e⟩⟩ :=
+    WeierstrassCurve.Affine.genJacTwo_addEquiv_of_unique_p_torsion W hp hFcard hcard hndvd
+      hP0_ne hpP0 huniq hlift
+  refine ⟨B, hB, hr, fun f hf => abelianStatement_of_surjective_genJacTwo W
+    (e.symm.toAddMonoidHom.comp f) (e.symm.surjective.comp hf) (by rwa [hcard])⟩
+
+/-- An ordinary characteristic-`2` elliptic corollary: for any curve
+`y² + a₁ x y = x³ + a₂ x² + a₆` (`a₁ ≠ 0`, `a₆ ≠ 0`) over `𝔽_{2^m}` with
+`|W.Point| = 2 ^ r * M` (`M` odd), there is an odd-order subgroup `B ≤ W.Point` of order `M`
+such that any group mapping onto `B × ℤ / 2 ^ (r + 1) × (ℤ / 2) ^ (m - 1)` with
+`|G| ≤ 2500 · (2 ^ r * M - 1) ^ 2` satisfies `AbelianStatement G`. -/
+theorem abelianStatement_of_char2_ordinary {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [Fintype W.Point] [DecidableEq W.Point]
+    [CharP F 2] {m r M : ℕ} (hFcard : Fintype.card F = 2 ^ m)
+    (ha₁ : W.a₁ ≠ 0) (ha₃ : W.a₃ = 0) (ha₄ : W.a₄ = 0) (ha₆ : W.a₆ ≠ 0)
+    (hcard : Fintype.card W.Point = 2 ^ r * M) (hM : Odd M)
+    (hG : Fintype.card G ≤ 2500 * (2 ^ r * M - 1) ^ 2) :
+    ∃ B : AddSubgroup W.Point, Nat.card B = M ∧ 1 ≤ r ∧
+      ∀ (f : G →+ B × ZMod (2 ^ (r + 1)) × (Fin (m - 1) → ZMod 2)),
+        Function.Surjective f → AbelianStatement G := by
+  obtain ⟨B, hB, hr, ⟨e⟩⟩ :=
+    WeierstrassCurve.Affine.char2_ordinary_genJacTwo_addEquiv W hFcard ha₁ ha₃ ha₄ ha₆ hcard hM
+  refine ⟨B, hB, hr, fun f hf => abelianStatement_of_surjective_genJacTwo W
+    (e.symm.toAddMonoidHom.comp f) (e.symm.surjective.comp hf) (by rwa [hcard])⟩
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
