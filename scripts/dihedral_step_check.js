@@ -53,7 +53,7 @@ function blocky(N, divs) {
   return f;
 }
 const add = (t, res) => { t[res] = (t[res] || 0) + 1; };
-{ // N = 6, every pair (a, b); a(0) = b(0) = 0 loses nothing up to changing r, s in their groups
+{ // N = 6, every pair (a, b); a(0) = 0 loses nothing up to a power of r
   const t = {}, S6 = [...perms(id(6))];
   for (const a of S6) { if (a[0] !== 0) continue; for (const b of S6) add(t, check(6, 3, a, b)); }
   console.log('N = 6, all a with a(0) = 0 and all b', t);

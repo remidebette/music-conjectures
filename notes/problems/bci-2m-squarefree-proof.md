@@ -217,19 +217,11 @@ kernel, and `G^{(i)} = L^{(i)}/K^{(i)}` acts on `Z_{2m_{<i}}` per side. Every el
 quotient lifts to `L^{(k)} ≤ G` (the 2qrp `L_1`), so a conjugation found in a quotient is
 realised in `G`.
 
-*Minimal blocks of even size in Lemma 4.1* (a repair of the end-to-end read, written in after
-it). In the proof of Lemma 4.1 (`bci-210-proof.md`) a minimal block inside a side can have even
-size `2m'`, `m' > 1` odd, `m' | m` (the case "block size with an odd prime factor"). Its
-stabiliser in `R` is then `Z_{2m'} ≤ S`, and the quotient is `D_{2(m/m')}`, acting regularly on
-`2(m/m')` blocks: not of the form `D_{4d}` of the induction. The text treated a dihedral
-quotient of this type only for the quotient by `⟨z⟩` (`k = 2`, blocks inside the sides). The
-same cited theorem covers it: `D_{2(m/m')}`, with `m/m'` odd, is in DMMS's family `𝓡` (type
-(b), Sylow 2-subgroup `Z_2`), as `D_{2m}` is (`bci-2qp-draft.md`, "Adapting Theorem 5.4 to
-`R = D_{4m}`"), so DMMS Theorem 5.4 (pp. 12–15) applies to it directly, and its exceptions
-(`|ℬ| = 12, 24`) do not occur: `2(m/m')` is twice an odd number, never 12 or 24. If `m' = m`
-the block is a whole side, the quotient has two points and there is nothing to do there. The
-block itself, of squarefree size `2m'`, is treated as the odd-size blocks are (DMMS
-Propositions 3.5 and 5.1, as in the preceding case of Lemma 4.1).
+*Minimal blocks of even size in Lemma 4.1.* In the proof of Lemma 4.1 (`bci-210-proof.md`) a
+minimal block inside a side can have even size `2m'`, `m' > 1` odd, `m' | m`. It is treated as the
+odd sizes are: its stabiliser in `R` is `Z_{2m'} ≤ S`, and DMMS Propositions 3.5 and 5.1 give
+blocks of an odd prime size `q | m'`. The induction then runs on the quotient by these, which is
+`D_{4m/q}`, not on the quotient by the `2m'`-blocks.
 
 **The fibre step** (2qrp section 4, items 1–5) is stated for one level with prime `ℓ` and
 fibres of `ℓ` "points" (the `(i+1)`-fibres of an `i`-fibre); nothing in it depends on how many

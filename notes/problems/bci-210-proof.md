@@ -137,15 +137,12 @@ subgroup with two orbits, which is what Proposition 3.5 needs. Induct on `m`.
   Proposition 3.5 leaves `A_k`, `S_k` or its case (6), and Proposition 5.1 applies: its proof
   uses only that the Sylow `p`-subgroup is normal in `R` (it lies in `S`) and DMMS Lemmas 4.3
   (3), (4) and 4.4. Then the induction, on the quotient.
-- *Block size `2m'`, `m' > 1`* (an even size with an odd prime factor; written in after the
-  end-to-end read of the general-`k` chain, `bci-2m-squarefree-proof.md`). The block lies inside
-  a side and its stabiliser in `R` is `Z_{2m'} ≤ S`, so the quotient is `D_{2(m/m')}`, regular on
-  `2(m/m')` blocks, not of the form `D_{4k}` of the induction. It is in DMMS's family `𝓡` (type
-  (b), Sylow 2-subgroup `Z_2`), as the quotient `D_{2m}` of the case `k = 2` inside the sides
-  below is, so Theorem 5.4 applies to it directly; its exceptions (12 and 24 blocks) do not
-  occur, since `2(m/m')` is twice an odd number. If `m' = m` the quotient has two points and
-  there is nothing to do there. The block itself, of squarefree size `2m'`, is treated as in
-  the previous bullet.
+- *Even block size `2m'`, `m' > 1`.* The previous bullet applies unchanged: the block lies inside
+  a side, its stabiliser in `R` is `Z_{2m'} ≤ S`, and the block group is primitive of squarefree
+  degree. It gives blocks of an odd prime size `q | m'`, and the induction runs on the quotient by
+  these, which is `D_{4m/q}` with the sides kept (if `q = p` there is nothing left to do). The
+  quotient by the `2m'`-blocks themselves is not used: it would give blocks of size `2m'p`, which
+  can exceed `p^2`, and the count of Sylow orbits would fail.
 - *`k = 2`, blocks crossing the sides.* The block stabiliser in `R'` swaps the sides, so meets
   `S'` trivially, and `S`, `S'` are regular on the `2m` blocks. Conjugating into a
   `≼`-minimal subgroup, Muzychuk 1999 Theorem 4.9 (through Lemma 4.8, any degree) gives, for
@@ -159,6 +156,8 @@ subgroup with two orbits, which is what Proposition 3.5 needs. Induct on `m`.
   subgroup of order 2 of `S'`, characteristic, so normal. The quotient is `D_{2m}`, of DMMS's
   type (b), and Theorem 5.4 applies to it directly; its exceptions (12 and 24 blocks) do not
   occur, and its proof for `D_{2m}` uses only the cases checked here (its centre is trivial).
+  This gives a block system with blocks of size `2p`; as `2p < p^2`, Lemma 4.5 finishes as in the
+  crossing case.
 - *`k = 4, 8, 16`* never occur: a block stabiliser in `R` lies in `S` and has order dividing
   `2m`. So no condition `3 ∤ m` is needed. ∎
 

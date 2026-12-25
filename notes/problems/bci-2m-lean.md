@@ -12,8 +12,8 @@ the hypothesis set beside its sources, is in `bci-2m-uniform-route.md`.
 
 The dihedral step (`DihedralStep N`, `BCIBlockChain.lean`) is the only hypothesis, and is never an
 axiom. It is about two regular dihedral groups of order `2N`: DMMS Theorem 5.4 for `N` odd, its
-adaptation to `D_{4m}` for `N = 2m`; both rest on Muzychuk 1999, Theorems 1.8 and 4.9, and on the
-classification of finite simple groups.
+adaptation to `D_{4m}` for `N = 2m`. Both use Muzychuk 1999, Theorem 4.9 (through his Theorem 1.8),
+and DMMS Proposition 3.5, each of which rests on the classification of finite simple groups.
 
 Two weaker results are kept: `isBCI_two_mul_of_dihedralStep` (`n = 2m`, with `IsBCI m` as a second
 hypothesis and the step for even `N` only) and `isBCI_of_normalForm` (from the normal form, now

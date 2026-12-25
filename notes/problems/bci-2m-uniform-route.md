@@ -22,11 +22,14 @@ It speaks of no chord and no web. Compare:
 | Case | Source | Difference |
 |---|---|---|
 | `N` prime | proved (`dihedralStep_of_prime`): the orbits are the sides | — |
-| `N` odd | DMMS (arXiv:2602.08802), Theorem 5.4, pp. 12–15; `D_{2N}` is in their family (Definition 2.6, p. 4) | their conclusion is a block system of `⟨R, R'^g⟩`; common orbits of two normal subgroups are one |
-| `N = 2m`, `m > 1` odd | Lemma 4.1 of `bci-210-proof.md`: DMMS's proof run for `D_{4m}`, which is not in their family | an adaptation on paper, not a quotation |
+| `N` odd, squarefree | DMMS (arXiv:2602.08802), Theorem 5.4, pp. 12–15; `D_{2N}` is in their family (Definition 2.6, p. 4) | their conclusion is a block system of `⟨R, R'^g⟩` with blocks of size `ℓ`; a block is an orbit of its stabiliser in `R`, of order `ℓ`, and `D_{2N}` has only one such subgroup, so the blocks are the orbits of both. Same sides is not needed there |
+| `N = 2m`, `m > 1` odd, squarefree | Lemma 4.1 of `bci-210-proof.md`: DMMS's proof run for `D_{4m}`, which is not in their family | an adaptation on paper, not a quotation |
 
-Both rest on Muzychuk 1999 (Discrete Math. 197/198, 589–606), Theorems 1.8 (p. 593) and 4.9 (p. 603),
-hence on the classification of finite simple groups.
+No source is claimed for `N` not squarefree, and none is needed: the divisors of `n` are squarefree.
+
+Both use Theorem 4.9 (p. 603) of Muzychuk 1999 (Discrete Math. 197/198, 589–606), whose proof uses his
+Theorem 1.8 (p. 593), and Proposition 3.5 (pp. 6–8) of DMMS on primitive groups. Each of the two rests
+on the classification of finite simple groups.
 
 *Tested* by `scripts/dihedral_step_check.js`: `N = 6`, every second group with the same sides
 (86,400 cases once translations are divided out), no failure; samples for `N` = 10, 14, 15, 21, 30, 35, 42,

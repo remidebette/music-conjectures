@@ -11,14 +11,18 @@ of their subgroups of order `ℓ`, the largest prime of `N`, coincide. It is a *
 is used for `N` squarefree and not prime (for `N` prime it holds trivially,
 `dihedralStep_of_prime`). On paper:
 
-* for `N` odd it is a case of Theorem 5.4 (pp. 12–15) of E. Dobson, J. Morris, M. Muzychuk and
-  P. Spiga, arXiv:2602.08802, whose family of groups contains the dihedral groups of order `2 N`,
-  `N` odd (Definition 2.6, p. 4); its exceptions, with 12 and 24 blocks, do not occur;
-* for `N = 2 m`, `m > 1` odd, it is Lemma 4.1 of `notes/problems/bci-210-proof.md`: the proof of the
-  same theorem, run for the dihedral group of order `4 m`.
+* for `N` odd and squarefree it follows from Theorem 5.4 (pp. 12–15) of E. Dobson, J. Morris,
+  M. Muzychuk and P. Spiga, arXiv:2602.08802, whose family of groups contains the dihedral groups
+  of order `2 N` (Definition 2.6, p. 4). It gives a common block system with blocks of size `ℓ`; a
+  block is an orbit of its stabiliser, the only subgroup of order `ℓ`. The exceptions, on 12 and 24
+  points, do not occur, since there are `2 N` points;
+* for `N = 2 m`, `m > 1` odd and squarefree, it is Lemma 4.1 of `notes/problems/bci-210-proof.md`:
+  the proof of the same theorem, run for the dihedral group of order `4 m`.
 
-Both rest on Theorems 1.8 (p. 593) and 4.9 (p. 603) of M. Muzychuk, Discrete Math. 197/198 (1999),
-589–606, and so on the classification of finite simple groups.
+No source is claimed for `N` not squarefree. Both cases use Theorem 4.9 (p. 603) of M. Muzychuk,
+Discrete Math. 197/198 (1999), 589–606, whose proof uses his Theorem 1.8 (p. 593), and Proposition
+3.5 (pp. 6–8) of the first paper; each of the two rests on the classification of finite simple
+groups.
 
 `exists_chain` proves the chain from it: one prime at a time, from the largest, in the quotient by
 the blocks found so far, all the block systems of the two cyclic groups are made equal.
