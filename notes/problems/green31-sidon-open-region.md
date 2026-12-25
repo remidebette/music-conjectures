@@ -4,6 +4,7 @@ Left to Solve: [Green31…abelian](https://lefttosolve.com/p/Green31.green_31.va
 Lean: `MusicConjectures/Chords/GreenSidon.lean` (the bridge) and the `Sidon*` files of
 `KnownResults/Combinatorics/Additive/`.
 Learning path: [`../learning/sidon.md`](../learning/sidon.md).
+Plan toward a general proof: [`green31-sidon-plan.md`](green31-sidon-plan.md).
 
 ## The question in plain words
 
@@ -32,6 +33,10 @@ interval comes back. B. Green asks if every `G` has a Sidon set of at least `0.0
     So `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for all `b` when `a ≤ 12` (and `a = 13` with `b` odd via
     case 10), and `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for all `b` when `a ≤ 7` (and `a = 8` with `b` even
     via case 10).
+12. `G` maps onto `ℤ / (p ^ m - 1) × (ℤ / p) ^ m` (`p` prime, `m ≥ 1`) with
+    `n ≤ 10 000 · (p ^ m - 1) ^ 2` (split torus / hyperbola).
+13. `G` maps onto `ℤ / (p ^ m + 1) × (ℤ / p) ^ m` (`p` prime, `m ≥ 1`) with
+    `n ≤ 2 500 · (p ^ m) ^ 2` (nonsplit torus / Cayley circle).
 
 Case 6 uses Witt vectors of length two over a field `F` with `2 ^ m` elements. This group is
 `(ℤ / 4) ^ m`. The Teichmüller lifts `τ x = (x, 0)` add as `τ a + τ b = (a + b, a b)`. The sum and
@@ -56,9 +61,25 @@ Cases 10 and 11 are the dual subgroup form of Babai–Sós Corollary 5.7: a Sido
 families for arbitrarily large `b`: `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for `a ≤ 12` (and `a = 13` when
 `b` is odd) and `(ℤ / 9) ^ a × (ℤ / 3) ^ b` for `a ≤ 7` (and `a = 8` when `b` is even).
 
+Cases 12 and 13 come from generalised Jacobians of `ℙ¹` with moduli of degree three
+(Forey–Fresán–Kowalski, *IMRN* 2024), proved in `MusicConjectures/Chords/SidonTorus.lean`:
+
+- Case 12 uses the hyperbola `{(x, x⁻¹) : x ∈ Fˣ}` in `Additive Fˣ × F ≃+ ℤ / (q - 1) × (ℤ / p) ^ m`
+  (`q = p ^ m`). If `x₁ x₂ = x₃ x₄` and `x₁⁻¹ + x₂⁻¹ = x₃⁻¹ + x₄⁻¹`, multiplying the second by
+  `x₁ x₂` gives `x₁ + x₂ = x₃ + x₄`, fixing `{x₁, x₂}`. This is a strict Sidon set of `q - 1`
+  elements.
+- Case 13 uses the norm-1 subgroup `T₁ = {u ∈ Kˣ | u ^ (q + 1) = 1}` of `K = F_{q ^ 2}` and the
+  order-`q` additive subgroup `V = {v ∈ K | v ^ q + v = 0}`. On a half-set `H ⊆ T₁ \ {1}` (one
+  element from each `{u, u⁻¹}`), `u ↦ (u, (u - 1)⁻¹ - (u₀ - 1)⁻¹)` lands in `Additive T₁ × V ≃+
+  ℤ / (q + 1) × (ℤ / p) ^ m` and is a strict Sidon set of `⌈q / 2⌉` elements.
+
+Both lift to bounded-kernel extensions and cover groups of arbitrarily high `p`-rank that none of
+cases 1–11 reached (such as `ℤ / (2 ^ m - 1) × (ℤ / 2) ^ m` and `ℤ / (2 ^ m + 1) × (ℤ / 2) ^ m`
+for `m ≥ 20`).
+
 ## The groups left
 
-A group is left when all eleven conditions are false. Condition 3 is false exactly when some prime
+A group is left when all thirteen conditions are false. Condition 3 is false exactly when some prime
 `p` has `p`-rank at least 12, that is, `G` holds `(ℤ / p) ^ 12`. So `p ^ 12` divides `n`.
 
 - **The smallest order left is `562 500 001 792 = 2 ^ 11 · 274 658 204`.** It is the first
@@ -112,7 +133,10 @@ group. A proof for these groups needs a new construction, not a larger search.
     quadratic sections reaches 3 vanishing pairs out of 1953, never 0. An exact search does find
     one: `(ℤ / 4) ^ 3 × (ℤ / 2) ^ 6` has a Sidon set of `64 = √n` elements.
   - A simple formula for `q = 8`: the 64 points `(x, y ^ 3, y, y ^ 5 + x ^ 2 y ^ 2)` of
-    `W₂(F₈) × F₈ ^ 2`, checked directly in the group (`scripts/sidon_witt_sections.py`). It works
+    `W₂(F₈) × F₈ ^ 2`, proved in Lean (`MusicConjectures/Chords/SidonWittSections.lean`,
+    `WittTwo.exists_isBabaiSosSidon_pi_zmod_four_three_prod_two_six`, from the general criterion
+    `WittTwo.isBabaiSosSidon_sectionFinset_iff` and `WittTwo.isBabaiSosSidon_sectionY3Y5`) and
+    checked in `scripts/sidon_witt_sections.py`. It works
     because `Tr(r / (r ^ 2 + r + 1)) = 1` for every `r` of `F₈` outside `{0, 1}`. The same formula
     fails for `q = 4, 16, 32, 64, 128`.
   - So `q = 2, 4, 8` all have a quadratic section of `√n` elements. For `q = 16` it is
@@ -133,7 +157,8 @@ the monomials `x ^ (2 ^ i + 2 ^ j)` and `y ^ (2 ^ i + 2 ^ j)` with `i ≠ j`, an
 
 `C(z₁, z₂) = (x₁ x₂ + B_g(z₁, z₂), B_h(z₁, z₂))`.
 
-The section is a Sidon set exactly when `C(z₁, z₂) ≠ 0` for all nonzero distinct `z₁, z₂`. The map
+The section is a Sidon set exactly when `C(z₁, z₂) ≠ 0` for all nonzero distinct `z₁, z₂` (in Lean:
+`WittTwo.isBabaiSosSidon_sectionFinset_iff`, `MusicConjectures/Chords/SidonWittSections.lean`). The map
 `C(z₁, ·)` is `F₂`-linear and `C(z₁, z₁) = (x₁ ^ 2, 0)`. So for a Sidon section `C(z₁, ·)` is
 bijective when `x₁ ≠ 0`, and has kernel `{0, z₁}` when `x₁ = 0` and `z₁ ≠ 0`.
 
