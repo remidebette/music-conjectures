@@ -175,6 +175,7 @@ public import MusicConjectures.Paths.GridBlocks
 public import MusicConjectures.Paths.GridCheck
 public import MusicConjectures.Paths.GridQuads
 public import MusicConjectures.Paths.ThreeNoteClocks
+public import MusicConjectures.Paths.OwnOpposites
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable

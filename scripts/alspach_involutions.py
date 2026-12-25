@@ -1,0 +1,94 @@
+# /// script
+# requires-python = ">=3.10"
+# ///
+"""Six neighbours s, -s, r, -r, a, b, where a and b are their own opposites.
+
+The edges of a and b form cycles of length 4: 0, a, a + b, b. A step t with 4 t = 0 forms the same cycles.
+So, when neither a nor b is reached by s and r, the graph is that of three steps s, r, t of another group,
+where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean).
+
+`python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
+and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
+which theorems of the group with t settle those (alspach_lattices.py).
+
+Computation of hypotheses, not proof.
+"""
+import json
+import sys
+from collections import Counter
+from itertools import product
+from multiprocessing import Pool
+
+from alspach_index_two import Place, Product
+from alspach_lattices import BLOCKS, DATA, clocks, least, reduced, settled
+
+
+def groups(n: int, last: int = 1) -> list[tuple[int, ...]]:
+    """The commutative groups of n elements, as note clocks whose sizes divide each other."""
+    if n == 1:
+        return [()]
+    return [(d, *rest) for d in range(2, n + 1) if n % d == 0 and d % last == 0 for rest in groups(n // d, d)]
+
+
+def relations(g: Product, s: Place, r: Place, a: Place, b: Place) -> tuple:
+    """The (x, y, i, j) with x s + y r + i a + j b = 0, in the least form."""
+    m, n = len(g.multiples(s)), len(g.multiples(r))
+    at = {g.times(x, s): x for x in range(m)}
+    found = []
+    for y, i, j in product(range(n), (0, 1), (0, 1)):
+        p = g.add(g.times(y, r), g.add(g.times(i, a), g.times(j, b)))
+        if p in at:
+            found.append((at[p], y, i, j))
+    forms = []
+    for sign, turn in product((1, -1), (0, 1)):
+        some = [(x, sign * y % n, *((j, i) if turn else (i, j))) for x, y, i, j in found]
+        forms += [((m, n), tuple(sorted(some))), ((n, m), tuple(sorted((sign * y % n, sign * x % m, i, j)
+                                                                    for x, y, i, j in some)))]
+    return min(forms)
+
+
+def kind(relation: tuple, sheets: list, stocks: list) -> str:
+    (m, n), some = relation
+    if any(i != j for _, _, i, j in some):
+        return "a or b reached by s and r"
+    h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
+    if clocks(h)[1] == 1:
+        return "same as three steps, cyclic group"
+    how = settled(h, sheets, stocks)
+    return "same as three steps, " + {"left": "left", None: "fewer neighbours"}.get(how, "settled" if how !=
+                                                                                 "elsewhere" else "other branch")
+
+
+def count(job: tuple[int, list, list]) -> Counter:
+    size, sheets, stocks = job
+    out = Counter()
+    for sizes in groups(size):
+        g, found = Product(*sizes), set()
+        own = [p for p in g.places() if p != g.zero and g.times(2, p) == g.zero]
+        half = [p for p in g.places() if p < g.times(-1, p)]
+        for i, a in enumerate(own):
+            for b in own[i + 1:]:
+                square = [g.zero, a, b, g.add(a, b)]
+                for j, s in enumerate(half):
+                    part = {g.add(p, q) for p in square for q in g.multiples(s)}
+                    for r in half[j + 1:]:
+                        if len({g.add(p, q) for p in part for q in g.multiples(r)}) == size:
+                            found.add(relations(g, s, r, a, b))
+        out.update(kind(x, sheets, stocks) for x in found)
+    return out
+
+
+def main() -> None:
+    lo, hi = map(int, sys.argv[1:3])
+    sheets, stocks = json.loads(DATA.read_text()), json.loads(BLOCKS.read_text())
+    total = Counter()
+    with Pool(4) as pool:
+        for some in pool.imap_unordered(count, [(n, sheets, stocks) for n in range(hi - hi % 4, lo - 1, -4)]):
+            total += some
+    print(f"groups of {lo} to {hi} elements, s, -s, r, -r, a, b: {sum(total.values())} choices up to symmetry")
+    for how, n in sorted(total.items()):
+        print(f"  {how}: {n}")
+
+
+if __name__ == "__main__":
+    main()

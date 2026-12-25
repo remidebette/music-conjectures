@@ -468,8 +468,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   the side at once.
   - `ThreeNoteClocks.lean`: `ZMod k × ZMod n × ZMod m` with one step round each note clock, `k` from 3 to 6, `n` and `m` even, 4 or more. This is
     known in print, a case of Aubert and Schneider (Discrete Math. 38 (1982) 7–16); the proof is our own.
-  - `scripts/alspach_grid.py` finds the pieces from the tile, repeated. It has found none yet when `r` and `t` are free and `s + t` has order 2 or
-    3: tiles exist, but not the columns to go with them.
+  - `scripts/alspach_grid.py` finds the pieces from the tile, repeated. It has found none yet when `r` and `t` are free and `s + t` has order 2, 3
+    or 4: for 2 and 3 tiles exist, but not the columns to go with them.
 - **What blocks each of the 23 choices left from 161 to 200 elements.** *Layers*: for each step that gives 3 layers or more, the number of layers
   and the number of tours it makes. The exchanges of `LayerStages.lean` join `2 x` tours at most in `x` layers. *Closes*: the smallest layers,
   in 4 or more, that close where they start for some direction `z`, so that a block alone could serve (steps that climb 0 or 1).
@@ -670,8 +670,18 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - In the other 324, one square at a single height was found by computer in the choices tried. In 260 no
       homomorphism to `ZMod 2` sends `s` to 1. In 56, `b` above is larger than `a`. In 8 the three steps change
       side, and `r` and `t` give 4 lines of length 3.
-  - *A step equal to its own opposite*: excluded everywhere here. On a note clock six
-    neighbours never include one (it would make their number odd), but a product can have two.
+  - *Steps equal to their own opposite*. On a note clock six neighbours never include one (it would
+    make their number odd), but a product can have two, `a` and `b`, beside `s`, `-s`, `r`, `-r`. The edges of `a` and `b` form
+    cycles of length 4, as those of a step `t` with `4 t = 0`, where `2 t` takes the place of `a + b`. When `s` and `r` reach neither `a`
+    nor `b`, the graph is that of the three steps `s`, `r`, `t` of another group (`OwnOpposites.lean`,
+    `isHamiltonDecomposableInto_iff_of_own_opposites`), so every theorem here applies. Example:
+    `ZMod n × ZMod m × ZMod 2 × ZMod 2` with one step round each, `n` and `m` even, 4 or more (known in print, as a product of three cycles).
+    - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices.
+      In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, the two theorems of the other branch 5,
+      and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
+      every choice up to 200 notes (below), so none of the 253 is left.
+      In the 430 others, `s` and `r` reach `a` or `b`, and nothing here applies yet.
+    - Choices with four or six steps equal to their own opposite are not counted.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
     particular to note clocks. Of the products of two note clocks up to 48 elements, 1 425 choices are
     not covered by the refereed theorems compared; how many our theorems settle was not counted.
