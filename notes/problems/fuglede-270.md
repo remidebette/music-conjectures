@@ -6,9 +6,9 @@ steps of `scripts/fuglede_three_primes.py` leave only the sizes 15 and 45 open.
 
 **Result (computed) for 15 onsets.** No 15-onset rhythm of ℤ/270 is spectral without tiling.
 
-**Result for 45 onsets: two zero sets left.** The first two steps leave nine zero sets. The third
-step rules out seven; for {3, 9, 10, 30, 90, 135, 270} and {3, 10, 27, 30, 45, 90, 135, 270} it
-did not decide whether a non-tiling rhythm has them.
+**Result for 45 onsets: one zero set left.** The first two steps leave nine zero sets. The third
+step rules out eight; for {3, 9, 10, 30, 90, 135, 270} it did not decide whether a non-tiling
+rhythm has it.
 
 ## The steps
 
@@ -39,7 +39,7 @@ divisibilities).
 | with a clique: minimal ones | 18 (1,320 in all) | 3 (88 in all) |
 | clique search undecided (3·10^8 nodes) | 0 | 6 |
 | cases in step 3 | 3,420 | 9 zero sets, about 42 cases each |
-| step 3 | all infeasible, 39,820 nodes | 7 zero sets ruled out (665 nodes); 44 cases open |
+| step 3 | all infeasible, 39,820 nodes | 8 zero sets ruled out; 1 open (43 cases) |
 
 The 18 minimal zero sets of 15 onsets, with the nodes of their 190 cases:
 
@@ -67,12 +67,12 @@ The 18 minimal zero sets of 15 onsets, with the nodes of their 190 cases:
 The case "no 5 in Z_A" is the hard one: 17,111 nodes for {3, 45, 135}; most of the other cases
 close in one node. Step 3 took about two hours with five workers.
 
-The nine zero sets of 45 onsets, all with 90, 135 and 270, with step 3 at 300 nodes a case:
+The nine zero sets of 45 onsets, all with 90, 135 and 270, with step 3:
 
 | Zero set | From step 2 | Step 3 |
 |---|---|---|
-| {3, 9, 10, 30, 90, 135, 270} | clique | open: none of its 43 cases closed |
-| {3, 10, 27, 30, 45, 90, 135, 270} | clique | open: its case "no 5" |
+| {3, 9, 10, 30, 90, 135, 270} | clique | open |
+| {3, 10, 27, 30, 45, 90, 135, 270} | clique | no rhythm, 663 nodes |
 | {9, 10, 15, 27, 30, 45, 90, 135, 270} | clique | no rhythm, 63 nodes |
 | {3, 6, 10, 15, 27, 45, 54, 90, 135, 270} | undecided | no rhythm, 59 nodes |
 | {3, 6, 10, 15, 18, 27, 45, 54, 90, 135, 270} | undecided | no rhythm, 59 nodes |
@@ -83,9 +83,10 @@ The nine zero sets of 45 onsets, all with 90, 135 and 270, with step 3 at 300 no
 
 ## Where 45 onsets stops
 
-On the two zero sets left the linear relaxation is weak: no case of {3, 9, 10, 30, 90, 135, 270}
-closed within 300 nodes, and its case "no 5" was still open after 3,000 nodes (6 minutes).
-Simulated annealing found no rhythm for it either. A way on is structure that the rows do not
+On {3, 9, 10, 30, 90, 135, 270} the linear relaxation is weak: none of its 43 cases closed within
+300 nodes, nor the first four tried within 2,000 nodes (about 4 minutes each), and its case "no 5"
+was still open after 3,000 nodes. Simulated annealing found no rhythm for it either. The other
+eight zero sets need 59 to 663 nodes each. A way on is structure that the rows do not
 give to the linear relaxation. For example, the fibre argument of
 [fuglede-36q.md](fuglede-36q.md) (there mod 4) works mod 2 here. Let G₀ and G₁ be the masks, on
 ℤ/135, of the even and the odd onsets. If Φ_{2m} | A for an odd m, then Φ_m divides G₀ − G₁.
