@@ -412,9 +412,9 @@ proofs are ours.
 - **The reduction to a tightest pair** (`BackbitePair.lean`): all Hamiltonian paths are linked exactly when there is
   no pair of unlinked classes with a longest common stretch; with the crossing property, every crossing of
   such a pair cuts that stretch. See "Both classes of paths moving" below.
-- **Two steps may be exchanged** (`BackbiteExchange.lean`): with the crossing property, two Hamiltonian paths that differ by
-  at most two steps are linked; and the crossing statement follows from one step of an induction on the number of joints,
-  which is open. See "Two steps may be exchanged" below.
+- **Two steps may be exchanged, and up to five** (`BackbiteExchange.lean`, `BackbiteJoints.lean`): with the crossing property, two
+  Hamiltonian paths that differ by at most five steps are linked; and the crossing statement follows from one step of an induction
+  on the number of joints, which is proved for 4, 5 and 6 joints and open from 7 on. See "Two steps may be exchanged" below.
 - **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
   `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
 
@@ -763,7 +763,7 @@ the first class shares with a path of the second; among such pairs, take one tha
   the 25 pictures tried, but for one where it was also denied some questions; but most of its trees passed 100 000
   positions with no end in sight. So the finite proof may exist, and is far too big in this form.
 
-### Two steps may be exchanged, and an induction on the joints (one step open)
+### Two steps may be exchanged, and an induction on the joints (open from 7 joints on)
 
 - **Two steps** (proved in Lean, `Paths/BackbiteExchange.lean`,
   `CrossingProperty.linked_of_joints_steps_le_two`). On a graph with the crossing property, two Hamiltonian paths that differ by
@@ -779,7 +779,7 @@ the first class shares with a path of the second; among such pairs, take one tha
 - **The induction** (proved in Lean with one step as a hypothesis, `CrossingProperty.backbiteLinked_of_step`).
   Suppose that k joints relative to a cycle are never too many. Then paths that differ by at most k - 1 steps are linked,
   by the same argument. If this always lets a path with k + 1 joints be linked to one with fewer, for k at least 3, then the crossing
-  statement holds. **That step is open.** It is known by hand in one case: when each end of the path closes a
+  statement holds. **That step is open from 7 joints on** (`CrossingProperty.backbiteLinked_of_step_six`). It is known by hand in one case: when each end of the path closes a
   ring (otherwise one or two backbites help, `IsLoop.descent`) and the crossing cuts the path inside a ring and at a joint.
 - **Larger exchanges.** The step may use the induction in full: with k + 1 = J joints to treat, two paths are linked when they
   are at most J - 2 steps apart, and a path is linked to all the openings of a Hamiltonian cycle that contains all its steps but at most
@@ -787,17 +787,28 @@ the first class shares with a path of the second; among such pairs, take one tha
   3 vertices, 1202 of 1205 with 6 stretches, 14118 of 14124 with 7 and 196226 of 196278 with 8 (enumeration).
 - **A second quantity** (proved in Lean, `LoopsLinked.succ_of_measure`). The step may also end at a path with as many joints where a
   bounded quantity is larger. We use the lengths of the stretches shared with D, sorted, in lexicographic order.
-- **The step holds for 4, 5 and 6 joints, for stretches of any length** (computed, `scripts/backbite_joints.cpp`; not a Lean
-  proof). For 4 joints it needs the second quantity: without it the search did not end on seven orders, all with long stretches.
-  With it, the 888 shapes left (order, direction, and order of the lengths) are closed by naming a path and
-  listing the places of its crossing. For 5 joints (15 shapes left) and 6 joints (47 left) the larger exchanges are enough. A first version of the
-  program counted a position with no question left as closed; the figures are those after the correction.
-  If this is right, 6 joints are never too many on a graph with the crossing property, so paths at most 5 steps apart
-  are linked. The Lean statement remains 3 joints and 2 steps.
-- **Two checks.** (1) The lists of cases and the winning positions were replayed on random examples, with random questions
-  (40 million examples, 7.3 million crossings, up to 22 vertices): no missing case and no false win. (2) A program that shares no code
-  with the search (`scripts/backbite_joints_random.cpp`) played the step on random examples up to 24 vertices (26 million for 4 joints, 8 million for 5,
-  4 million for 6): one named path was always enough.
+- **The step holds for 4, 5 and 6 joints, for stretches of any length** (proved in Lean, `Paths/BackbiteJoints.lean`,
+  `CrossingProperty.loopsLinked_six`). So 6 joints are never too many on a graph with the crossing property, and
+  **two Hamiltonian paths at most five steps apart are linked** (`CrossingProperty.linked_of_joints_steps_le_five`), whatever the
+  number of vertices. How it is checked:
+  - The path is cut at its joints in J + 1 blocks, stretches of D of any length. A state holds the known edges between ends of
+    blocks. A certificate is a chain of paths, each at most J - 2 steps from the next, down to a better one; or a path whose
+    crossing is asked, with one certificate for each place of the cut; or a first or last vertex set apart from its
+    block. `Paths/BackbiteBlocks.lean` has the checker and its proof (`Blocks.check_sound`).
+  - The loop meets the blocks in some order and direction. The tree of orders is walked, and a branch ends as soon as the edges
+    met are enough (`Paths/BackbiteOrders.lean`, `Blocks.succ_of_tree`).
+  - The certificates are found by `scripts/backbite_blocks.cpp` and checked by the kernel: 165 leaves for 4 joints (each with five
+    certificates, one for each block that may be the longest), 1 228 for 5 and 10 449 for 6. For 5 and 6 joints the second quantity is
+    not needed, and nearly all the certificates ask for no crossing: the exchanges are enough.
+- **An independent search** (`scripts/backbite_joints.cpp`) had closed the same three cases before, from the 888, 15 and 47 shapes
+  that the exchanges on P and D leave open. For 4 joints it needs the second quantity: without it the search did not end on seven
+  orders, all with long stretches. A program that shares no code with it (`scripts/backbite_joints_random.cpp`) played the step on random
+  examples up to 24 vertices (26 million for 4 joints, 8 million for 5, 4 million for 6): one named path was always enough.
+- **By hand, for any number of joints** (not in Lean). Let A be the longest stretch of P shared with D. If a linked path with at most J joints
+  has A at one of its ends, one backbite along D lengthens A or removes a joint. So a linked cycle that contains A and has at most
+  J + 1 joints is enough: open it beside A. Hence a crossing of P that cuts it at a joint always wins. When the crossing
+  cuts P at a step of D outside A, it wins too, unless each of the two pieces beside A closes a ring inside itself; for that
+  case, and for a cut inside A, there is no argument yet.
 - **What is open: 7 joints or more.** On random examples with 7 to 10 joints and up to 28 vertices (2.6 million), one named path is always enough, even with
   only the exchanges of two steps and with the length of the longest stretch alone as the second quantity. So the same short argument may
   work for any number of joints. A search for any number of joints from 7 on (scratch

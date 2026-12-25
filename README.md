@@ -191,6 +191,7 @@ generators print).
 | `scripts/backbite_stretch.cpp` | whether one common stretch of a random path and a Hamiltonian cycle can always grow, every crossing tried (samples, not proof) |
 | `scripts/backbite_prove.cpp`, `scripts/backbite_check.cpp`, `scripts/backbite_cases.h` | search for a proof by finitely many cases that one common stretch of a path and a Hamiltonian cycle can always grow, and the check of the cases it closes (computer search, not a Lean proof) |
 | `scripts/backbite_game.cpp` | the growth of one common stretch as an exact game on every small case: how many paths must be named before it grows, whatever crossings they have (enumeration, not proof) |
+| `scripts/backbite_blocks.cpp` | writes the certificates of `Paths/BackbiteJointsFour.lean`, `BackbiteJointsFive.lean` and `BackbiteJointsSix.lean`, which the kernel checks; build line in its header |
 | `scripts/backbite_joints.cpp`, `scripts/backbite_joints_random.cpp` | the step of the induction on the number of joints: a search by cases for stretches of any length (4, 5 and 6 joints), and the same step on random examples (computer search, not a Lean proof) |
 | `scripts/backbite_worlds.cpp` | the same search by a second program that shares no code with the first, as a cross-check (computer search, not a Lean proof) |
 | `scripts/backbite_closure_step.cpp` | whether backbites linking the paths of a graph with one closure edge added link those of the graph itself; build line in its header |
