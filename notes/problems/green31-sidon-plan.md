@@ -281,6 +281,22 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
 - **Wired into `GreenSidon.lean`** (keeping `abelianStatement_of` at 15 minimal cases):
   `abelianStatement_of_surjective_genusTwoChar2`, `abelianStatement_of_addEquiv_genusTwoChar2`, and
   `abelianStatement_of_addEquiv_genusTwoChar2_pow5_add`.
+- **General smooth characteristic-2 curves (`SidonGenusTwoChar2Gen.lean`):** extends `h = 1` to
+  **every** smooth `C : y² + h(x) y = f(x)` with `h ≠ 0`, `deg h ≤ 2`, `deg f = 5`, and
+  `IsCoprime h (h'² f + f'²)` (no `Squarefree h` required — covering ordinary curves with
+  nontrivial `2`-torsion such as `h = X`, `h = X(X + 1)`, and irreducible degree-2 `h`). Proves
+  `isIntegrallyClosed`, `isDedekindDomain`, `pointIdeal_mul_conj` (covering ramified `2`-torsion
+  points `h(x) = 0`), `exists_isBabaiSosSidon_classGroup`, `exists_reduced_mumford_rep`, and
+  `finite_and_natCard_classGroup_le` (`≤ 4 q²`), wired via
+  `abelianStatement_of_surjective_genusTwoChar2Gen` and
+  `abelianStatement_of_addEquiv_genusTwoChar2Gen`.
+- **Explicit small-curve Jacobian checks (Python / Cantor composition):**
+  - `𝔽_4, y² + y = x⁵`: `|J| = 25`, all affine points have order `5` (`(ℤ/5)²`);
+  - `𝔽_16, y² + y = x⁵`: maximal curve (`|S| = 16 / 16`), `|J| = 625`, all `16` points have
+    order `5` (`|S| / √|J| = 0.64`);
+  - `𝔽_4, y² + x y = x⁵ + 1`: ordinary, `|J| = 16`, point orders `[2, 8]` (nontrivial
+    `2`-torsion from `(0, 1)`);
+  - `𝔽_4, y² + x y = x⁵ + x³ + 1`: ordinary, `|J| = 40`, point orders `[2, 10, 40, 40]`.
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 

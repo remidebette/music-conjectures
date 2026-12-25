@@ -26,6 +26,7 @@ public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonGenusTwo
 public import MusicConjectures.Chords.SidonGenusTwoChar2
+public import MusicConjectures.Chords.SidonGenusTwoChar2Gen
 public import MusicConjectures.Chords.SidonPolyMod
 public import MusicConjectures.Chords.SidonTorus
 public import MusicConjectures.Chords.SidonUnitSeries
@@ -1050,6 +1051,64 @@ theorem abelianStatement_of_addEquiv_genusTwoChar2_pow5_add {F : Type*} [Field F
   refine abelianStatement_of_addEquiv_genusTwoChar2 h2 hf e ?_
   have hcnt := SidonGenusTwoChar2.HypRing.card_filter_artinSchreier_X_pow_five_add_C h2 hcop c
   omega
+
+/-- Any finite abelian group `G` surjecting onto the Jacobian
+`Additive (ClassGroup (SidonGenusTwoChar2Gen.HypRing h f))` of a smooth characteristic-2 genus-2
+curve `y² + h(x) y = f(x)` (`h ≠ 0`, `deg h ≤ 2`, `deg f = 5`,
+`IsCoprime h (h'² f + f'²)`, covering ordinary curves with nontrivial `2`-torsion) with
+`|G| ≤ 4 * |F| ^ 2` and `|F| ≤ 50 * #{x ∈ F | ∃ y, y² + h(x) y = f(x)}` satisfies
+`AbelianStatement G`. -/
+theorem abelianStatement_of_surjective_genusTwoChar2Gen {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {h f : Polynomial F} (h2 : (2 : F) = 0) (hh_ne : h ≠ 0)
+    (hh : h.natDegree ≤ 2) (hf : f.natDegree = 5)
+    (hsm : IsCoprime h (h.derivative ^ 2 * f + f.derivative ^ 2))
+    [IsDomain (SidonGenusTwoChar2Gen.HypRing h f)]
+    (g : G →+ Additive (ClassGroup (SidonGenusTwoChar2Gen.HypRing h f)))
+    (hg : Function.Surjective g)
+    (hG : Fintype.card G ≤ 4 * (Fintype.card F) ^ 2)
+    (hpts : Fintype.card F ≤
+      50 * (haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x)
+            #(univ.filter fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x))) :
+    AbelianStatement G := by
+  classical
+  have : IsDedekindDomain (SidonGenusTwoChar2Gen.HypRing h f) :=
+    SidonGenusTwoChar2Gen.HypRing.isDedekindDomain h2 hh_ne hh hf hsm
+  obtain ⟨S, hS, hcard⟩ :=
+    SidonGenusTwoChar2Gen.HypRing.exists_isBabaiSosSidon_classGroup h2 hh_ne hh hf hsm
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift g hg
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, hcard, Nat.card_eq_fintype_card]
+  have hle : √(Fintype.card G : ℝ) ≤ 2 * (Fintype.card F : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      have : (Fintype.card G : ℝ) ≤ (2 * (Fintype.card F : ℝ)) ^ 2 := by
+        have h' : (Fintype.card G : ℝ) ≤ 4 * (Fintype.card F : ℝ) ^ 2 := by exact_mod_cast hG
+        linarith
+      exact this⟩
+  have hpts' : (Fintype.card F : ℝ) ≤ 50 *
+      ((haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x)
+        #(univ.filter fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x) : ℕ) : ℝ) := by
+    exact_mod_cast hpts
+  linarith
+
+/-- Every group isomorphic to `Additive (ClassGroup (SidonGenusTwoChar2Gen.HypRing h f))` of a
+smooth characteristic-2 genus-2 curve `y² + h(x) y = f(x)` with
+`|F| ≤ 50 * #{x ∈ F | ∃ y, y² + h(x) y = f(x)}` satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_genusTwoChar2Gen {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {h f : Polynomial F} (h2 : (2 : F) = 0) (hh_ne : h ≠ 0)
+    (hh : h.natDegree ≤ 2) (hf : f.natDegree = 5)
+    (hsm : IsCoprime h (h.derivative ^ 2 * f + f.derivative ^ 2))
+    [IsDomain (SidonGenusTwoChar2Gen.HypRing h f)]
+    (e : G ≃+ Additive (ClassGroup (SidonGenusTwoChar2Gen.HypRing h f)))
+    (hpts : Fintype.card F ≤
+      50 * (haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x)
+            #(univ.filter fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x))) :
+    AbelianStatement G := by
+  have : IsDedekindDomain (SidonGenusTwoChar2Gen.HypRing h f) :=
+    SidonGenusTwoChar2Gen.HypRing.isDedekindDomain h2 hh_ne hh hf hsm
+  refine abelianStatement_of_surjective_genusTwoChar2Gen h2 hh_ne hh hf hsm
+    e.toAddMonoidHom e.surjective ?_ hpts
+  rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
+  exact (SidonGenusTwoChar2Gen.HypRing.finite_and_natCard_classGroup_le h2 hh_ne hh hf hsm).2
 
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨

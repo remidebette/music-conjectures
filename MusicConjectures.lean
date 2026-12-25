@@ -217,6 +217,7 @@ public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonEllipticExamples
 public import MusicConjectures.Chords.SidonGenusTwo
 public import MusicConjectures.Chords.SidonGenusTwoChar2
+public import MusicConjectures.Chords.SidonGenusTwoChar2Gen
 public import MusicConjectures.Chords.SidonNoTwist
 public import MusicConjectures.Chords.SidonPolyMod
 public import MusicConjectures.Chords.SidonTorus
