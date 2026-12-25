@@ -193,6 +193,7 @@ generators print).
 | `scripts/backbite_game.cpp` | the growth of one common stretch as an exact game on every small case: how many paths must be named before it grows, whatever crossings they have (enumeration, not proof) |
 | `scripts/backbite_blocks.cpp` | writes the certificates of `Paths/BackbiteJointsFour.lean`, `BackbiteJointsFive.lean` and `BackbiteJointsSix.lean`, which the kernel checks; build line in its header |
 | `scripts/backbite_turn.cpp` | which orders of the blocks need a crossing for that step, and one rule that settles them from 5 to 8 joints: the crossing of the path, then of the path with its end rings turned (a computation, not a Lean proof) |
+| `scripts/backbite_remove.cpp`, `scripts/backbite_remove.py` | whether a block can be taken out of an order so that the solution of the smaller order lifts back: an idea for the general step that fails for a few orders (a computation, not a Lean proof) |
 | `scripts/backbite_joints.cpp`, `scripts/backbite_joints_random.cpp` | the step of the induction on the number of joints: a search by cases for stretches of any length (4, 5 and 6 joints), and the same step on random examples (computer search, not a Lean proof) |
 | `scripts/backbite_worlds.cpp` | the same search by a second program that shares no code with the first, as a cross-check (computer search, not a Lean proof) |
 | `scripts/backbite_closure_step.cpp` | whether backbites linking the paths of a graph with one closure edge added link those of the graph itself; build line in its header |

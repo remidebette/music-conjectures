@@ -852,6 +852,32 @@ crossing, then the crossing of P at each of its places, then the crossing of a s
   argument for the turned ring: the crossings of P and of the turned path may cut A at the same place, and then the second one
   adds a single edge.
 
+### Removing one stretch (computed: it does not give the induction)
+
+An idea for point (1) above, tested and set aside. Take a block out of an order with J joints; the path has a new joint c there and
+the loop a new edge g. If the smaller order is won by paths and loops that each use exactly one of c and g, the solution lifts: put
+the block back in the place of c or g, and every count of steps grows by at most one, as allowed. Programs: `scripts/backbite_remove.cpp`, and
+`scripts/backbite_remove.py`, which deletes the block and solves the smaller order.
+
+| joints | orders | resist without a crossing | won, but no block can go |
+|---|---|---|---|
+| 4 | 233 | 12 | 0 |
+| 5 | 2 329 | 4 | 16 |
+| 6 | 27 949 | 8 | 16 |
+| 7 | 391 285 | 96 | 2 |
+| 8 | 6 260 561 | 380 | 0 |
+| 9 | 112 690 097 | 1 924 | 16 |
+
+Orders where a joint of the path is an edge of the loop are left out: they are won at once.
+
+- **It fails rarely, but the failures come back.** At 5 joints the loop +0 +3 +2 +5 +4 +1 and at 9 joints +0 +5 +4 +9 +8 +3 +2 +7 +6 +1
+  have the same form: the blocks go in pairs along P, and the loop takes each pair in reverse. This looks like an endless family (not proved).
+- **Even without failures it would not be enough.** The smaller solution has to use exactly one of c and g, and this condition is added again at
+  each further block taken out. With whole blocks, some orders are won only when no block at all is kept straight: 16, 18, 15 and 14
+  orders at 5, 6, 7 and 8 joints. So there is no core of fixed size to which every order could be reduced.
+- **Checks.** With whole blocks the two programs agree up to 8 joints, but for 2 orders at 5 joints and 2 at 6, where the second one asks for
+  a little more. The line for 9 joints, and the step where the end vertices of the blocks are set apart, rest on the first program only.
+
 ### The rank from sorting by reversals (computed: it does not decrease in one round)
 
 R. Brijder, "Sorting by reversals and the theory of 4-regular graphs", arXiv:1701.07463 (2017), attaches a graph to
