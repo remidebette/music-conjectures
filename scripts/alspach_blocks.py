@@ -25,7 +25,6 @@ from math import gcd
 from multiprocessing import Pool
 from pathlib import Path
 
-from alspach_index_two import Product
 from alspach_lattices import BLOCKS, DATA, Lattice, Quotient, block_lattice, least, reduced, rows, sort
 
 LEAN = Path(__file__).parents[1] / "MusicConjectures" / "Paths"
@@ -318,7 +317,7 @@ def main() -> None:
         lo, hi = map(int, sys.argv[2:4])
         sheets, left = json.loads(DATA.read_text()), []
         with Pool() as pool:
-            for _, some in pool.imap_unordered(sort, [(n, sheets, stocks) for n in range(hi, lo - 1, -1)]):
+            for _, some in pool.imap_unordered(sort, [(n, sheets, stocks, []) for n in range(hi, lo - 1, -1)]):
                 left += some
             left.sort(key=lambda h: (h[0] * h[3] * h[5], h))
             for h, stock in pool.imap_unordered(search, [(h, float(sys.argv[4])) for h in left]):

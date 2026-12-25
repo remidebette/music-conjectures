@@ -13,3 +13,4 @@ MusicConjectures.Chords.BCITwelve
 KnownResults.Combinatorics.Graph.CutSmallPart1
 KnownResults.Combinatorics.Graph.CutSmallPart2
 KnownResults.Combinatorics.Graph.CutSmallPart3
+MusicConjectures.Paths.WalkSheets3

@@ -27,6 +27,7 @@ from alspach_index_two import Place, Product
 from alspach_lattices import BLOCKS, DATA, clocks, least, reduced, settled
 from alspach_own_patterns import DATA as PATTERNS, forms, serves
 from alspach_small_turns import DATA as TURNS, known
+from alspach_walk_patterns import DATA as WALKS
 
 
 def groups(n: int, last: int = 1) -> list[tuple[int, ...]]:
@@ -71,7 +72,7 @@ def layered(size: int, relation: tuple) -> bool:
     return False
 
 
-def kind(size: int, relation: tuple, sheets: list, stocks: list, turns: list, patterns: list) -> str:
+def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, turns: list, patterns: list) -> str:
     (m, n), some = relation
     if any(i != j for _, _, i, j in some):
         differ = any(x in (1, m - 1) and y in (1, n - 1) and (i or j) for x, y, i, j in some)
@@ -84,7 +85,7 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list, turns: list, pa
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:
         return "same as three steps, cyclic group"
-    how = settled(h, sheets, stocks)
+    how = settled(h, sheets, stocks, walks)
     return "same as three steps, " + {"left": "left", None: "fewer neighbours"}.get(how, "settled" if how !=
                                                                                  "elsewhere" else "other branch")
 
@@ -117,12 +118,12 @@ def left(size: int) -> list[tuple]:
     """The choices left where s and r reach a or b, without the pieces of
     alspach_small_turns.py and alspach_own_patterns.py."""
     return [(size, x) for x in choices(size) if any(i != j for _, _, i, j in x[1])
-            and kind(size, x, [], [], [], []).endswith("left")]
+            and kind(size, x, [], [], [], [], []).endswith("left")]
 
 
 def main() -> None:
     lo, hi = map(int, sys.argv[1:3])
-    data = [json.loads(p.read_text()) for p in (DATA, BLOCKS, TURNS, PATTERNS)]
+    data = [json.loads(p.read_text()) for p in (DATA, BLOCKS, WALKS, TURNS, PATTERNS)]
     total = Counter()
     with Pool(4) as pool:
         for some in pool.imap_unordered(count, [(n, *data) for n in range(hi - hi % 4, lo - 1, -4)]):

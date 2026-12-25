@@ -10,7 +10,8 @@ groups are left out (SixWalks.lean and NoteClockSix.lean).
 
 1. `python scripts/alspach_lattices.py 8 120`: counts the choices with six different neighbours, in
    groups of 8 to 120 elements, that the theorems of alspach_groups.py and the sheets of
-   MusicConjectures/Paths/QuotientSheets1.lean to 5 settle, and lists the others.
+   MusicConjectures/Paths/QuotientSheets1.lean to 5, the blocks of alspach_blocks.py and the sheets of
+   WalkSheets1.lean to 3 (alspach_walk_patterns.py) settle, and lists the others.
 2. `... --search 32 72 10 out.json`: for the choices left in groups of 32 to 72 elements, looks 10
    seconds on each group for three tours, and adds them to a file of patterns.
 3. `... --lean`: writes MusicConjectures/Paths/QuotientSheets1.lean to 5 from
@@ -27,13 +28,14 @@ import random
 import sys
 import time
 from collections import Counter
-from itertools import combinations, permutations, product
+from itertools import permutations, product
 from math import gcd
 from multiprocessing import Pool
 from pathlib import Path
 
 from alspach_groups import ELSEWHERE, HERE, Choice
 from alspach_index_two import Place, Product
+from alspach_walk_patterns import DATA as WALKS, above as above_walks
 
 Lattice = tuple[int, int, int, int, int, int]  # rows (a, b, c), (0, d, e), (0, 0, f)
 DATA = Path(__file__).with_name("alspach_quotient_patterns.json")
@@ -165,7 +167,7 @@ def in_blocks(h: Lattice, stocks: list[dict]) -> bool:
 WIDE = [f for name, f in HERE.items() if "LiftedPattern" in name or "LiftedThree" in name]
 
 
-def settled(h: Lattice, sheets: list[dict], stocks: list[dict]) -> str | None:
+def settled(h: Lattice, sheets: list[dict], stocks: list[dict], walks: list[dict]) -> str | None:
     """None if the six neighbours are not different."""
     g = Quotient(h)
     steps = [g.reduce(*u) for u in UNITS]
@@ -182,14 +184,16 @@ def settled(h: Lattice, sheets: list[dict], stocks: list[dict]) -> str | None:
         return "sheets"
     if in_blocks(h, stocks):
         return "blocks"
+    if above_walks(h, walks):
+        return "walks"
     return "elsewhere" if any(f(c) for f in ELSEWHERE.values() for c in cs) else "left"
 
 
-def sort(job: tuple[int, list[dict], list[dict]]) -> tuple[Counter, list[Lattice]]:
-    n, sheets, stocks = job
+def sort(job: tuple[int, list[dict], list[dict], list[dict]]) -> tuple[Counter, list[Lattice]]:
+    n, *data = job
     count, left = Counter(), []
     for h in sorted(lattices(n)):
-        if (how := settled(h, sheets, stocks)) is not None:
+        if (how := settled(h, *data)) is not None:
             count[3 if clocks(h)[0] > 1 else 2, how] += 1
             if how == "left":
                 left.append(h)
@@ -415,6 +419,7 @@ namespace LiftedTours.Sheet
 def main() -> None:
     sheets = json.loads(DATA.read_text()) if DATA.exists() else []
     stocks = json.loads(BLOCKS.read_text()) if BLOCKS.exists() else []
+    walks = json.loads(WALKS.read_text()) if WALKS.exists() else []
     if sys.argv[1:] == ["--lean"]:
         cost = [(h[0] * h[3] * h[5]) ** 2 for h in (s["lattice"] for s in sheets)]
         parts = [[] for _ in range(PARTS)]
@@ -429,7 +434,7 @@ def main() -> None:
     lo, hi = map(int, sys.argv[2:4] if finding else sys.argv[1:3])
     count, left = Counter(), []
     with Pool() as pool:
-        for c, some in pool.imap_unordered(sort, [(n, sheets, stocks) for n in range(hi, lo - 1, -1)]):
+        for c, some in pool.imap_unordered(sort, [(n, sheets, stocks, walks) for n in range(hi, lo - 1, -1)]):
             count += c
             left += some
         if finding:
@@ -441,10 +446,10 @@ def main() -> None:
             return
     print(f"groups of {lo} to {hi} elements, not cyclic, three steps up to symmetry:")
     for rank in (2, 3):
-        part = {how: count[rank, how] for how in ("theorems", "sheets", "blocks", "elsewhere", "left")}
+        part = {how: count[rank, how] for how in ("theorems", "sheets", "blocks", "walks", "elsewhere", "left")}
         print(f"  {rank} note clocks: {sum(part.values())} choices; settled by the theorems of "
-              f"alspach_groups.py {part['theorems']}, by the sheets alone {part['sheets']}, by the blocks alone {part['blocks']}, on another "
-              f"branch {part['elsewhere']}, left {part['left']}")
+              f"alspach_groups.py {part['theorems']}, by the sheets alone {part['sheets']}, by the blocks alone {part['blocks']}, "
+              f"by the walks alone {part['walks']}, on another branch {part['elsewhere']}, left {part['left']}")
     for h in sorted(left, key=lambda h: (h[0] * h[3] * h[5], h)):
         print("   ", h[0] * h[3] * h[5], "elements,", " x ".join(f"Z_{k}" for k in clocks(h) if k > 1),
               "relations", *rows(h))

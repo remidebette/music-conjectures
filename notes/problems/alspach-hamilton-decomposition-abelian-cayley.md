@@ -443,9 +443,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   proof). The choice of `s`, `r`, `t` is known up to isomorphism by the lattice of the relations `x s + y r + z t = 0`. So the count is
   exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
   The theorems settle 13 633, the patterns alone 124, and the two theorems of the other branch the 494 others. None is left.
-  - *From 161 to 200 elements*, 23 of 13 616 are left, and *from 201 to 240*, 12 of 19 635. The blocks below settle
-    alone 22 and 18 others. A direct search from two tours in each layer finds three tours for most of the others up to 200. We did
-    not add a pattern for each group: that proves nothing above.
+  - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The blocks below settle alone 22 and 18 of them, and the next item
+    23 and 12. The two theorems of the other branch settle 470 and 553. None is left up to 240 elements.
+- **Walks that close at different heights** (`WalkSheet.lean`, `LiftedTours.Sheet.Each.isHamiltonDecomposableInto`). The patterns above are three closed
+  walks on a finite quotient, and they ask that the three walks close with the same sum of steps. Nothing needs this: each sum must generate the
+  kernel, and the three can differ. Smaller quotients then serve.
+  - *A parity rule tells which quotients can serve.* Each step is taken once from each class, forwards or backwards. So the sum of the three heights
+    has the parity of the number of classes in each step. When the kernel has even order, each height is an odd multiple of its generator, and so is
+    their sum. This excludes most small quotients (`even` in `scripts/alspach_own_patterns.py`; used in the search, not proved in Lean).
+  - The 30 patterns (`WalkSheets1.lean` to `3`, `scripts/alspach_walk_patterns.py`) serve the 35 choices that were left from 161 to 240 elements. 29 of
+    them have 16 to 80 classes and serve infinitely many groups each. For `(1, 0, 7), (0, 8, 14), (0, 0, 28)`, with 224 elements, the pattern is on
+    the group itself, and proves nothing above.
 - **Blocks of layers that can be inserted, for every length** (`StepBlocks.lean`, `StepBlockCheck.lean`, `StepBlockStocks1.lean` to
   `4`). The group is cut into layers, copies of a group `H`; each step stays in its layer or climbs by one. A *start* is three tours on `n`
   layers. A *block* of `d` layers ends with the same colours as the start, and leads each strand to the place above the one where it
@@ -470,7 +478,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     known in print, a case of Aubert and Schneider (Discrete Math. 38 (1982) 7–16); the proof is our own.
   - `scripts/alspach_grid.py` finds the pieces from the tile, repeated. It has found none yet when `r` and `t` are free and `s + t` has order 2, 3
     or 4: for 2 and 3 tiles exist, but not the columns to go with them.
-- **What blocks each of the 23 choices left from 161 to 200 elements.** *Layers*: for each step that gives 3 layers or more, the number of layers
+- **What stops the exchanges in 23 choices from 161 to 200 elements.** The walks above now serve them. *Layers*: for each step that gives 3 layers or more, the number of layers
   and the number of tours it makes. The exchanges of `LayerStages.lean` join `2 x` tours at most in `x` layers. *Closes*: the smallest layers,
   in 4 or more, that close where they start for some direction `z`, so that a block alone could serve (steps that climb 0 or 1).
   In 15 there are too many tours, in 5 too few layers, and in 1 parity stops the exchanges; 2 have none of these reasons. 19 close, 18 of
