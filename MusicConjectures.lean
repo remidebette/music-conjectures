@@ -84,6 +84,7 @@ public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.NoteGraphs
 public import MusicConjectures.Paths.NoteDistances
 public import MusicConjectures.Paths.BackbiteNotes
+public import MusicConjectures.Paths.BackbitePair
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys

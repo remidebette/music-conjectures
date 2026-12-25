@@ -409,6 +409,9 @@ proofs are ours.
   contains it has joined ends, or a crossing that does not cut it; so a stretch of one vertex always
   grows when every linked path has a crossing. See "A candidate for the decreasing
   quantity" below.
+- **The reduction to a tightest pair** (`BackbitePair.lean`): all Hamiltonian paths are linked exactly when there is
+  no pair of unlinked classes with a longest common stretch; with the crossing property, every crossing of
+  such a pair cuts that stretch. See "Both classes of paths moving" below.
 - **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
   `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
 
@@ -681,16 +684,98 @@ did not work.
   which is the next neighbour of this vertex in D? where is the first joint of this piece?), when in every
   case the known edges are enough to close a cycle through A, to remove a joint, or to cut A nearer to
   the fixed end.
-- **State**: 820 of the 880 pictures are closed, by 14 796 questions with 155 340 cases. The other 60 are
+- **State**: 823 of the 880 pictures are closed, by 67 930 questions with 789 478 cases (820 of them by 14 796
+  questions, the last three after up to 20 minutes each). The other 57 are
   open; the search did not end on them, which is not a counterexample. The checker goes through every
   line again, and replays the trees on random examples, where the true answer was always among the
-  cases. It shares the code that lists the cases with that search. A second search with its own code
-  (`scripts/backbite_worlds.cpp`) finds the same 880 pictures and closes 817 of them, all among the 820, by
+  cases. It shares the code that lists the cases with that search.
+  Replayed also with a separate test of every claimed win (scratch program), on 460 000 random games: no false win, no
+  missing case. A second search with its own code
+  (`scripts/backbite_worlds.cpp`) finds the same 880 pictures and closes 817 of them, all among the 823, by
   about 7700 lines (the count changes a little from run to run) that the checker accepts. With the shorter side of A (the
   vertices before it, or those after it) in place of the cut, 200 of the 213 were closed.
+- **How many paths are needed** (`scripts/backbite_game.cpp`, an exact game on small cases: we name a
+  linked path, an opponent says where its crossing is). All orders and directions were tried, for 4 and
+  5 stretches (A of 2 to 4 vertices, the others of 1 to 3), for 6 (A of 4, the others of 1 to 3; A of 2 to 6,
+  the others of 3; all of 4) and for 7 (A of 4 or 5, the others of 3). The stretch always grew.
+  With 4 or 5 stretches, one path that contains A is enough when it is well chosen.
+- **Paths that contain A are not always enough.** Smallest case found, on 18 vertices; the
+  clearest one has 19: P = 0, 1, ..., 18, A = 3..6, and D
+  has the edges 0-6, 2-9, 3-15, 7-12, 10-16, 13-18 out of P. Let the crossing of P cut A between 5 and 6
+  (new edge 5-18), and that of the path that ends at 14 instead of 18 also (new edge 5-14). Then these two are the only
+  linked paths that contain A, both have a crossing, and A has not grown. So "two linked paths with the
+  same stretch, each with a crossing that cuts it, make it grow" is false. This is not a counterexample to
+  (E): the graph has linked paths with no crossing, and one of them, 2 1 0 6 7 ... 14 5 18 17 16 15 3 4, which
+  breaks A, makes A grow wherever its crossing is.
+- **One path that breaks A was then enough** in every position of the runs above where the paths that contain A ran out.
+  Whether this holds in general is open. In 248 of the 259 such positions counted (6 and 7
+  stretches, the others of 3 vertices) an end of P is joined in D to an end of A; 17 of the 57 open pictures
+  are of this kind, so this explains only a part of them.
+- **The kind where the first vertex s of P is joined in D to the last vertex r of A: where the argument stops.** Write
+  P = X A Y, with X from s to the vertex x before A = l..r. In the 19-vertex case, the crossing of P and the four
+  edges 0-6, 3-15, 2-9, 10-16 of D are enough for the rescue. The last three form a ring of three joints through the
+  joint (x, l). The simplest ring has two joints: a second joint (u, v) of P, v after u, with x-u and l-v in D. Suppose
+  that the crossing of P cuts A. If (u, v) is after A, and X has one vertex, or u is next to A, or v is the last vertex of P,
+  then A grows on these edges alone, for every length of the parts (scratch program: backbites along the known edges, the
+  parts left as pieces of any length; not a Lean proof). In the general position it does not: on 15 vertices
+  (A = 2..7, edges 0-7, 1-10, 2-11 and the crossing edge 14-6), our strategy named up to six further paths before A grew.
+  So with only a part of D known one path is not enough, and we have no
+  argument by hand even for a ring of two joints. The search closed, by known edges alone (1076) or by questions (62 more),
+  1138 of the 1459 pictures obtained by adding a ring of two joints to the open ones.
+- **Taking a longest stretch.** For the crossing statement it is enough that a longest common stretch among all linked paths
+  can be made longer, so a longer stretch elsewhere, or one as long with fewer joints, also closes a picture. This
+  leads to "Both classes of paths moving" below.
+- **What a proof still needs**: a reason that holds for a ring of any length. Such a proof has to use linked paths that break
+  A, and more of D than the edges at the ends of P and of A.
+- **No short list of bad cases.** Call a triple (P, D, A) stuck when A does not grow on the edges of P and D
+  alone. With long stretches, the stuck triples that do not become a smaller stuck one when a
+  stretch is taken away number 4, 13, 56 and 242, for 4, 5, 6 and 7 stretches (a scratch run).
+- **Rings do not tell the open pictures from the closed ones.** On 300 random examples of each picture, the
+  mean number of stretches is 6.3 for those closed by the search and 6.9 for the open ones, and of rings 1.44
+  and 1.54 (a scratch run).
 - **What did not help**: taking the path with the smallest rings, using the closed pictures as lemmas for
   the others, and more time alone (8 minutes in place of 20 seconds a picture closed none of the
   first 24).
+
+### Both classes of paths moving (reduction proved in Lean, the rest computed)
+
+(E) keeps the cycle D fixed. The crossing statement gives more: every path linked to D has a crossing too. So
+take two paths P and P' that are not linked, all the paths linked to each, and a longest stretch A that a path of
+the first class shares with a path of the second; among such pairs, take one that shares the most steps.
+
+- **Proved in Lean** (`Paths/BackbitePair.lean`). Two unlinked paths always give such a pair (`exists_extremal`), so
+  the crossing statement says exactly that a graph with the crossing property has none (`backbiteLinked_iff`). In
+  such a pair no path that contains A, on either side, has joined ends (`Extremal.not_endsJoined`),
+  every crossing of such a path cuts A (`Extremal.cut`), and A does not start the two paths
+  (`Extremal.not_prefix`). This is a reduction, not a proof: whether the crossing property excludes such a pair is open.
+- **Computed, not proved** (a scratch program, not kept here). Name the ends of the two paths and of A and the places of the two cuts:
+  1444 pictures up to symmetry, whatever the number of vertices. The search closes 815 of them; 629 are open. The
+  winning positions it claims and its lists of cases were replayed on 60 000 random examples: no false win, no missing
+  case. The way it uses closed pictures as lemmas for later ones was not replayed.
+  With the length of A alone as the quantity (no count of shared steps), 985 of 1720 are closed. All the
+  pictures where the four ends out of A are distinct vertices are then open.
+- **Help is near, in examples.** Hill climbs that look for the hardest examples, with up to 34 stretches and A of 5 vertices or longer,
+  found none where A needs a vertex more than two shared stretches away from the ends of the paths and of A.
+  If this held always, a finite list of cases would be a proof. The search kept to that distance never got stuck on
+  the 25 pictures tried, but for one where it was also denied some questions; but most of its trees passed 100 000
+  positions with no end in sight. So the finite proof may exist, and is far too big in this form.
+
+### The rank from sorting by reversals (computed: it does not decrease in one round)
+
+R. Brijder, "Sorting by reversals and the theory of 4-regular graphs", arXiv:1701.07463 (2017), attaches a graph to
+a signed permutation, with the rank over the field of two elements of its adjacency matrix: the rank is 0 exactly
+at the identity (Lemma 8, p. 12), the move at a looped vertex lowers it by one (Lemma 11, p. 13), and such moves reach
+rank 0 exactly when every connected component without a loop is a single vertex (Theorem 15, p. 14). Two Hamiltonian cycles
+cut into common stretches give such data, so the rank is a candidate for the decreasing quantity. Scratch runs:
+
+- **One round guarantees nothing.** Open the cycle, make one backbite along an edge of D, and let an opponent choose the crossing:
+  the opponent can always give the same cycle back. So the rank need not fall, and in some cases of rank 2 it rises by one.
+- **With all linked paths, the rank does no better than the number of joints.** The two fell or failed to fall on nearly the
+  same pairs. A reversal needs two new edges; the edges of D give one, and the other is the opponent's.
+- **Components without a loop are not the obstacle.** With 4 stretches of 3 vertices, the 116 pairs of 5863 where the
+  rank cannot fall on the known edges all have their stretches in one direction, so no loop. But with 5 stretches
+  of 3 vertices, 36 pairs with both directions are stuck too, and none of them has a component of
+  several vertices without a loop.
 
 ## What could be proved here
 
