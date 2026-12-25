@@ -24,7 +24,9 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
 public import MusicConjectures.Chords.SidonClocksOfNine
 public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonEllipticOdd
+public import MusicConjectures.Chords.SidonPolyMod
 public import MusicConjectures.Chords.SidonTorus
+public import MusicConjectures.Chords.SidonUnitSeries
 
 /-!
 # Green's problem 31 for abelian groups: the cases proved here
@@ -561,6 +563,216 @@ theorem abelianStatement_of_odd_prime {F : Type*} [Field F] [Fintype F]
     WeierstrassCurve.Affine.odd_prime_genJacTwo_addEquiv W hp hp_odd hFcard hcard hr hndvd
   refine ⟨B, hB, hr', fun f hf => abelianStatement_of_surjective_genJacTwo W
     (e.symm.toAddMonoidHom.comp f) (e.symm.surjective.comp hf) (by rwa [hcard])⟩
+
+/-- Mixed-exponent truncated-power-series corollary (`SidonUnitSeries`): for every prime `p`,
+every `m : ℕ`, and every `2 ≤ k ≤ 50`, any group `G` that maps onto
+`∏_{1 ≤ i ≤ 2k, p ∤ i} (ℤ / p ^ (Nat.log p (2k / i) + 1)) ^ m` with `|G| ≤ p ^ (2 * k * m)`
+(in particular the group itself!) satisfies `AbelianStatement G`. -/
+theorem abelianStatement_of_surjective_unitSeries_pi {p m k : ℕ} (hp : p.Prime)
+    (hk2 : 2 ≤ k) (hk50 : k ≤ 50)
+    (f : G →+ ((i : (Finset.Icc 1 (2 * k)).filter (fun i => ¬ p ∣ i)) →
+      Fin m → ZMod (p ^ (Nat.log p (2 * k / (i : ℕ)) + 1))))
+    (hf : Function.Surjective f) (hG : Fintype.card G ≤ p ^ (2 * k * m)) :
+    AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_unitSeries_pi hp hk2 hk50
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift f hf
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, Nat.card_eq_fintype_card]
+  have hle : √(Fintype.card G : ℝ) ≤ ((p ^ (k * m) : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      have : Fintype.card G ≤ (p ^ (k * m)) ^ 2 := by
+        calc Fintype.card G ≤ p ^ (2 * k * m) := hG
+          _ = (p ^ (k * m)) ^ 2 := by rw [← pow_mul]; ring_nf
+      exact_mod_cast this⟩
+  have h' : ((p ^ (k * m) : ℕ) : ℝ) ≤ 100 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
+
+/-- Every group `(ℤ / 8)^m × (ℤ / 2)^m` (`m ≥ 1`) satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_eight_prod_two {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ (Fin m → ZMod 8) × (Fin m → ZMod 2)) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_eight_prod_two m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+    ZMod.card, ZMod.card, Fintype.card_fin]
+  have hcardG : (8 ^ m * 2 ^ m : ℕ) = (4 ^ m) ^ 2 := by
+    rw [← mul_pow, ← pow_mul]; norm_num
+    rw [show (16 : ℕ) = 4 ^ 2 by norm_num, ← pow_mul]; ring_nf
+  have hsq : √((8 ^ m * 2 ^ m : ℕ) : ℝ) = ((4 ^ m : ℕ) : ℝ) := by
+    rw [hcardG, Nat.cast_pow, Real.sqrt_sq (by positivity)]
+  rw [hsq]
+  have h4 : 2 * 2 ^ m ≤ 4 ^ m := by
+    have h2 : 2 ≤ 2 ^ m := Nat.le_self_pow hm.ne' 2
+    calc 2 * 2 ^ m ≤ 2 ^ m * 2 ^ m := Nat.mul_le_mul_right _ h2
+      _ = 4 ^ m := by rw [← mul_pow]; norm_num
+  have h' : ((4 ^ m : ℕ) : ℝ) ≤ 4 * (#S : ℝ) := by
+    exact_mod_cast (by omega : 4 ^ m ≤ 4 * #S)
+  linarith
+
+/-- Every group `(ℤ / 9)^m × (ℤ / 3)^m × (ℤ / 3)^m` (`m ≥ 1`) satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_nine_prod_three_unitSeries {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ (Fin m → ZMod 9) × (Fin m → ZMod 3) × (Fin m → ZMod 3)) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_nine_prod_three m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod, Fintype.card_fun,
+    Fintype.card_fun, ZMod.card, ZMod.card, Fintype.card_fin]
+  have hcardG : (9 ^ m * (3 ^ m * 3 ^ m) : ℕ) = (9 ^ m) ^ 2 := by
+    rw [← mul_pow, show (3 * 3 : ℕ) = 9 by norm_num, sq]
+  have hsq : √((9 ^ m * (3 ^ m * 3 ^ m) : ℕ) : ℝ) = ((9 ^ m : ℕ) : ℝ) := by
+    rw [hcardG, Nat.cast_pow, Real.sqrt_sq (by positivity)]
+  rw [hsq]
+  have h9 : 2 * 3 ^ m ≤ 9 ^ m := by
+    have h3 : 2 ≤ 3 ^ m := le_trans (by norm_num) (Nat.le_self_pow hm.ne' 3)
+    calc 2 * 3 ^ m ≤ 3 ^ m * 3 ^ m := Nat.mul_le_mul_right _ h3
+      _ = 9 ^ m := by rw [← mul_pow]; norm_num
+  have h' : ((9 ^ m : ℕ) : ℝ) ≤ 4 * (#S : ℝ) := by
+    exact_mod_cast (by omega : 9 ^ m ≤ 4 * #S)
+  linarith
+
+/-- Every group `(ℤ / 25)^m × ((ℤ / 5)^m)^4` (`m ≥ 1`) satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_pi_zmod_25_prod_five {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ (Fin m → ZMod 25) × (Fin 4 → Fin m → ZMod 5)) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_25_prod_five m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+    Fintype.card_fun, ZMod.card, ZMod.card, Fintype.card_fin, Fintype.card_fin]
+  have hcardG : (25 ^ m * (5 ^ m) ^ 4 : ℕ) = (125 ^ m) ^ 2 := by
+    rw [show (25 : ℕ) = 5 ^ 2 by norm_num, show (125 : ℕ) = 5 ^ 3 by norm_num,
+      ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_add]
+    congr 1; ring
+  have hsq : √((25 ^ m * (5 ^ m) ^ 4 : ℕ) : ℝ) = ((125 ^ m : ℕ) : ℝ) := by
+    rw [hcardG, Nat.cast_pow, Real.sqrt_sq (by positivity)]
+  rw [hsq]
+  have h' : ((125 ^ m : ℕ) : ℝ) ≤ 100 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
+
+/-- Every group `(ℤ / 4)^{2m} × (ℤ / (2^m - 1))²` (`m ≥ 1`) satisfies `AbelianStatement`
+(`g = X³ (X - 1)³` over `𝔽_{2^m}`). -/
+theorem abelianStatement_of_addEquiv_pi_zmod_four_sq_prod_pred_sq {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ ((Fin m → ZMod 4) × (Fin m → ZMod 4)) ×
+      (ZMod (2 ^ m - 1) × ZMod (2 ^ m - 1))) : AbelianStatement G := by
+  classical
+  have : NeZero (2 ^ m - 1) := ⟨by have := one_lt_pow₀ (by norm_num : 1 < 2) hm.ne'; omega⟩
+  obtain ⟨S, hS, hcard⟩ := SidonPolyMod.exists_isBabaiSosSidon_pi_zmod_four_sq_prod_pred_sq m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod, Fintype.card_prod,
+    Fintype.card_fun, ZMod.card, ZMod.card, Fintype.card_fin]
+  have hle : (4 ^ m * 4 ^ m) * ((2 ^ m - 1) * (2 ^ m - 1)) ≤ (8 ^ m) ^ 2 := by
+    have h1 : 4 ^ m * 4 ^ m = 16 ^ m := by rw [← mul_pow]; norm_num
+    have h2 : (2 ^ m - 1) * (2 ^ m - 1) ≤ 2 ^ m * 2 ^ m := Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
+    have h3 : 16 ^ m * (2 ^ m * 2 ^ m) = (8 ^ m) ^ 2 := by
+      rw [← mul_pow, ← mul_pow, sq, ← mul_pow]; norm_num
+    calc (4 ^ m * 4 ^ m) * ((2 ^ m - 1) * (2 ^ m - 1))
+        ≤ 16 ^ m * (2 ^ m * 2 ^ m) := by rw [h1]; exact Nat.mul_le_mul_left _ h2
+      _ = (8 ^ m) ^ 2 := h3
+  have hsq : √(((4 ^ m * 4 ^ m) * ((2 ^ m - 1) * (2 ^ m - 1)) : ℕ) : ℝ) ≤ ((8 ^ m : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+  have h' : ((8 ^ m : ℕ) : ℝ) ≤ 12 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
+
+/-- Every group `(ℤ / 8)^m × (ℤ / 2)^m × ℤ / (4^m - 1)` (`m ≥ 1`) satisfies `AbelianStatement`
+(`g = X⁵ · h₂` over `𝔽_{2^m}`, `ev₀ = 1`). -/
+theorem abelianStatement_of_addEquiv_pi_zmod_eight_two_prod_four_pred {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ ((Fin m → ZMod 8) × (Fin m → ZMod 2)) × ZMod (4 ^ m - 1)) : AbelianStatement G := by
+  classical
+  have : NeZero (4 ^ m - 1) := ⟨by have := one_lt_pow₀ (by norm_num : 1 < 4) hm.ne'; omega⟩
+  obtain ⟨S, hS, hcard⟩ := SidonPolyMod.exists_isBabaiSosSidon_pi_zmod_eight_two_prod_four_pred m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod,
+    Fintype.card_fun, Fintype.card_fun, ZMod.card, ZMod.card, ZMod.card, Fintype.card_fin]
+  have hle : (8 ^ m * 2 ^ m) * (4 ^ m - 1) ≤ (8 ^ m) ^ 2 := by
+    have h1 : (8 ^ m * 2 ^ m) * 4 ^ m = (8 ^ m) ^ 2 := by
+      rw [← mul_pow, ← mul_pow, sq, ← mul_pow]; norm_num
+    calc (8 ^ m * 2 ^ m) * (4 ^ m - 1)
+        ≤ (8 ^ m * 2 ^ m) * 4 ^ m := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+      _ = (8 ^ m) ^ 2 := h1
+  have hsq : √(((8 ^ m * 2 ^ m) * (4 ^ m - 1) : ℕ) : ℝ) ≤ ((8 ^ m : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+  have h' : ((8 ^ m : ℕ) : ℝ) ≤ 12 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
+
+/-- Every group `(ℤ / 9)^m × (ℤ / 3)^m × (ℤ / 3)^m × ℤ / (9^m - 1)` (`m ≥ 1`) satisfies
+`AbelianStatement` (`g = X⁵ · h₂` over `𝔽_{3^m}`, `ev₀ = 1`). -/
+theorem abelianStatement_of_addEquiv_pi_zmod_nine_three_prod_nine_pred {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ ((Fin m → ZMod 9) × (Fin m → ZMod 3) × (Fin m → ZMod 3)) × ZMod (9 ^ m - 1)) :
+    AbelianStatement G := by
+  classical
+  have : NeZero (9 ^ m - 1) := ⟨by have := one_lt_pow₀ (by norm_num : 1 < 9) hm.ne'; omega⟩
+  obtain ⟨S, hS, hcard⟩ := SidonPolyMod.exists_isBabaiSosSidon_pi_zmod_nine_three_prod_nine_pred m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod, Fintype.card_prod,
+    Fintype.card_fun, Fintype.card_fun, ZMod.card, ZMod.card, ZMod.card, Fintype.card_fin]
+  have hle : (9 ^ m * (3 ^ m * 3 ^ m)) * (9 ^ m - 1) ≤ (27 ^ m) ^ 2 := by
+    have h1 : (9 ^ m * (3 ^ m * 3 ^ m)) * 9 ^ m = (27 ^ m) ^ 2 := by
+      rw [← mul_pow, ← mul_pow, ← mul_pow, sq, ← mul_pow]; norm_num
+    calc (9 ^ m * (3 ^ m * 3 ^ m)) * (9 ^ m - 1)
+        ≤ (9 ^ m * (3 ^ m * 3 ^ m)) * 9 ^ m := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+      _ = (27 ^ m) ^ 2 := h1
+  have hsq : √(((9 ^ m * (3 ^ m * 3 ^ m)) * (9 ^ m - 1) : ℕ) : ℝ) ≤ ((27 ^ m : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+  have h' : ((27 ^ m : ℕ) : ℝ) ≤ 12 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
+
+/-- Every group `(ℤ / 9)^m × (ℤ / 3)^m × ℤ / (3^m - 1)` (`m ≥ 1`) satisfies `AbelianStatement`
+(`g = X⁴` over `𝔽_{3^m}`). -/
+theorem abelianStatement_of_addEquiv_pi_zmod_nine_three_prod_three_pred {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ ((Fin m → ZMod 9) × (Fin m → ZMod 3)) × ZMod (3 ^ m - 1)) : AbelianStatement G := by
+  classical
+  have : NeZero (3 ^ m - 1) := ⟨by have := one_lt_pow₀ (by norm_num : 1 < 3) hm.ne'; omega⟩
+  obtain ⟨S, hS, hcard⟩ := SidonPolyMod.exists_isBabaiSosSidon_pi_zmod_nine_three_prod_three_pred m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod,
+    Fintype.card_fun, Fintype.card_fun, ZMod.card, ZMod.card, ZMod.card, Fintype.card_fin]
+  have hle : (9 ^ m * 3 ^ m) * (3 ^ m - 1) ≤ (9 ^ m) ^ 2 := by
+    have h1 : (9 ^ m * 3 ^ m) * 3 ^ m = (9 ^ m) ^ 2 := by
+      rw [← mul_pow, ← mul_pow, sq, ← mul_pow]; norm_num
+    calc (9 ^ m * 3 ^ m) * (3 ^ m - 1)
+        ≤ (9 ^ m * 3 ^ m) * 3 ^ m := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+      _ = (9 ^ m) ^ 2 := h1
+  have hsq : √(((9 ^ m * 3 ^ m) * (3 ^ m - 1) : ℕ) : ℝ) ≤ ((9 ^ m : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+  have h9 : 2 * 3 ^ m ≤ 9 ^ m := by
+    have h3 : 2 ≤ 3 ^ m := le_trans (by norm_num) (Nat.le_self_pow hm.ne' 3)
+    calc 2 * 3 ^ m ≤ 3 ^ m * 3 ^ m := Nat.mul_le_mul_right _ h3
+      _ = 9 ^ m := by rw [← mul_pow]; norm_num
+  have h' : ((9 ^ m : ℕ) : ℝ) ≤ 4 * (#S : ℝ) := by exact_mod_cast (by omega : 9 ^ m ≤ 4 * #S)
+  linarith
+
+/-- Every group `(ℤ / 25)^m × ((ℤ / 5)^m)³ × ℤ / (5^m - 1)` (`m ≥ 1`) satisfies `AbelianStatement`
+(`g = X⁶` over `𝔽_{5^m}`). -/
+theorem abelianStatement_of_addEquiv_pi_zmod_25_five_prod_five_pred {m : ℕ} (hm : 0 < m)
+    (e : G ≃+ ((Fin m → ZMod 25) × (Fin 3 → Fin m → ZMod 5)) × ZMod (5 ^ m - 1)) :
+    AbelianStatement G := by
+  classical
+  have : NeZero (5 ^ m - 1) := ⟨by have := one_lt_pow₀ (by norm_num : 1 < 5) hm.ne'; omega⟩
+  obtain ⟨S, hS, hcard⟩ := SidonPolyMod.exists_isBabaiSosSidon_pi_zmod_25_five_prod_five_pred m hm
+  refine abelianStatement_of_exists ⟨S.image e.symm, hS.image_of_injective _ e.symm.injective, ?_⟩
+  rw [Finset.card_image_of_injective _ e.symm.injective, Nat.card_eq_fintype_card,
+    Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod,
+    Fintype.card_fun, Fintype.card_fun, Fintype.card_fun, ZMod.card, ZMod.card, ZMod.card,
+    Fintype.card_fin, Fintype.card_fin]
+  have hle : (25 ^ m * (5 ^ m) ^ 3) * (5 ^ m - 1) ≤ (125 ^ m) ^ 2 := by
+    have h1 : (25 ^ m * (5 ^ m) ^ 3) * 5 ^ m = (125 ^ m) ^ 2 := by
+      rw [show (25 : ℕ) = 5 ^ 2 by norm_num, show (125 : ℕ) = 5 ^ 3 by norm_num,
+        ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_add, ← pow_add]
+      congr 1; ring
+    calc (25 ^ m * (5 ^ m) ^ 3) * (5 ^ m - 1)
+        ≤ (25 ^ m * (5 ^ m) ^ 3) * 5 ^ m := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+      _ = (125 ^ m) ^ 2 := h1
+  have hsq : √(((25 ^ m * (5 ^ m) ^ 3) * (5 ^ m - 1) : ℕ) : ℝ) ≤ ((125 ^ m : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+  have h' : ((125 ^ m : ℕ) : ℝ) ≤ 100 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
 
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨

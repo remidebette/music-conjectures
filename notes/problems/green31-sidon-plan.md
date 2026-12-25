@@ -116,6 +116,22 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     `29/29` curves over `𝔽₄₉` (`A = 3 a₆`, `v⁶/A = 1`), plus all `p ∈ {5, 7, 11, 13}` prime-field
     curves with `p ∣ |W.Point|` (`A = 1`, `v^(p-1) = 1`). The `SidonEllipticOdd.lean` constant `c`
     equals `D^[p](x) / D(x) = A(W)` (checked symbolically for `p = 3, 5, 7`).
+  - **Done — complete all-characteristic dichotomy & explicit witnesses (`MusicConjectures/Chords/SidonEllipticExamples.lean`):**
+    Removes the `W.a₃ = 0, W.a₄ = 0` restriction in characteristic `2` (`char2_genJacTwo_addEquiv`,
+    `char2_a1_eq_zero_not_two_dvd_card`: if `W.a₁ = 0` and `[W.IsElliptic]`, then `2 ∤ |W.Point|`;
+    otherwise `P₀ = (W.a₃ / W.a₁, y₀)` is the unique nonzero `2`-torsion point and lifts to
+    `⟨0, -W.a₁⟩ ≠ 0`) and unifies all primes into `all_primes_genJacTwo_dichotomy`: for **every**
+    elliptic curve `W` over `𝔽_{p^m}` (any prime `p`, including `p = 2`),
+    - if `¬ p ∣ |W.Point|`, then `GenJacTwo W ≃+ W.Point × F` (split);
+    - if `|W.Point| = p ^ r * M` (`1 ≤ r`, `¬ p ∣ M`), then
+      `GenJacTwo W ≃+ B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)` (non-split).
+    Verified on three explicit curves in Lean:
+    - `𝔽₅`, `y² = x³ + 3 x + 2` (`|E| = 5`): `GenJacTwo E ≃+ ℤ / 25`, Sidon set `4 ≤ 2 · |S|`;
+    - `𝔽₁₆`, Koblitz `E₀ : y² + x y = x³ + 1` (`|E₀| = 16`):
+      `GenJacTwo E₀ ≃+ ℤ / 32 × (ℤ / 2)³`, Sidon set `15 ≤ 2 · |S|`;
+    - `𝔽₂₅ = 𝔽₅[t] / (t² - 3)`, `y² = x³ + 2 x + t` (`|E| = 25`):
+      `GenJacTwo E ≃+ ℤ / 125 × ℤ / 5`, Sidon set `24 ≤ 2 · |S|` (a mixed-exponent non-split
+      group of order `625`).
   - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo W`) and 15 (`W.Point × F`), plus direct
     corollaries `abelianStatement_of_surjective_genJacTwo_prime`,
     `abelianStatement_of_char2_ordinary`, `abelianStatement_of_char3_ordinary`, and
@@ -124,13 +140,76 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   collision buckets (`q = 25: 72`, `q = 125: 1860`), and `g(x) = α x²` eliminates all `s = 0`
   collisions (`150 → 72` on `𝔽₂₅`) but no monomial section `α x^d` reduces `s ≠ 0` collisions
   below `72` on `𝔽₂₅`.)
-- **Next (instantiating genus 1):** apply `exists_isBabaiSosSidon_char2_ordinary`,
-  `exists_isBabaiSosSidon_odd_prime`, or `abelianStatement_of_surjective_point_prod_field` to
-  explicit curve families (e.g., Koblitz `E₀ : y² + x y = x³ + 1` over `𝔽₁₆` giving
-  `ℤ / 32 × (ℤ / 2)³`, or `y² = x³ + 3 x + 2` over `𝔽₅` giving `ℤ / 25`, and Waterhouse
-  existence across the Hasse interval for `B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)`), and
-  optionally identify the constant `c = D^[p](x) / D(x)` with the Hasse invariant `A(W)` (or
-  note that `SidonEllipticOdd.lean` already covers every odd-prime curve without needing it).
+- **Next (beyond genus 1 `J_{2O}`):** the `J_{2O}(W)` classification across all primes `p` and
+  all elliptic curves over finite fields is now **complete** in Lean. The remaining gaps toward
+  general Green 31 are:
+  - optional: Waterhouse/Hasse-interval existence corollaries for `B_M × ℤ/p^(r+1) × (ℤ/p)^(m-1)`,
+    or identifying the Jacobson constant `c = D^[p](x) / D(x)` with the Hasse invariant `A(W)`;
+  - essential: moving beyond genus-1 `J_{2O}` to higher-rank local groups `(ℤ / p²) ^ k`
+    (`p ≥ 5`) and the mixing obstruction (Testbed 2: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`).
+
+### 1b. Higher-degree moduli `U_{2k}(𝔽_q)` — truncated unit power series (`SidonUnitSeries.lean`)
+
+- **Done (`MusicConjectures/Chords/SidonUnitSeries.lean`):** moves beyond genus-1 `J_{2O}` to
+  `U_n(F) := ker((F[X] / (X^{n+1}))ˣ → Fˣ)` (order `q ^ n`) over any finite field `F` of
+  characteristic `p` and order `q = p ^ m`, proving three completely elementary theorems:
+  - `unitSeries_addEquiv_pi`: exact decomposition via an `𝔽_p`-basis `{b₁, …, b_m}` and the
+    Frobenius-power generators `1 + b_j X^i` (`p ∤ i`),
+    `Additive (U_n(F)) ≃+ ∏_{1 ≤ i ≤ n, p ∤ i} (ℤ / p ^ (⌊log_p(n / i)⌋ + 1)) ^ m`.
+  - `exists_isBabaiSosSidon_unitSeries`: for every `k ≥ 2`, the reversed monic irreducible
+    degree-`k` polynomials embed into `Additive (U_{2k}(F))` as an exact Babai–Sós Sidon set of
+    size `N_q(k)` (since `deg(f₁ f₂) = 2 k < 2 k + 1`, congruence mod `X^{2k+1}` forces equality in
+    `F[X]`, and unique factorisation forces `{f₁, f₂} = {f₃, f₄}`).
+  - `card_monicIrred_ge_one_percent` & `exists_isBabaiSosSidon_unitSeries_pi`: counting roots of
+    `X^{q^k} - X` outside proper subfields gives `q ^ k ≤ k · N_q(k) + 2 q ^ ⌊k / 2⌋`, hence
+    `q ^ k ≤ 100 · N_q(k)` for **every** `2 ≤ k ≤ 50`, **every** prime `p`, and **every** `m ≥ 1`.
+- **Brand-new unbounded-rank mixed-exponent families wired into `GreenSidon.lean`** (none covered
+  by the original 15 cases; `abelianStatement_of` stays at 15 minimal cases):
+  - `abelianStatement_of_surjective_unitSeries_pi`: every prime `p`, every `m`, every `2 ≤ k ≤ 50`
+    (with `|G| ≤ p ^ (2 k m)`).
+  - `abelianStatement_of_addEquiv_pi_zmod_eight_prod_two` (`p = 2, k = 2`):
+    `(ℤ / 8) ^ m × (ℤ / 2) ^ m` (`4 ^ m - 2 ^ m ≤ 2 |S|`, first unbounded-rank `(ℤ / 8)^m` family).
+  - `abelianStatement_of_addEquiv_pi_zmod_nine_prod_three_unitSeries` (`p = 3, k = 2`):
+    `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)` (`9 ^ m - 3 ^ m ≤ 2 |S|`).
+  - `abelianStatement_of_addEquiv_pi_zmod_25_prod_five` (`p = 5, k = 3`):
+    `(ℤ / 25) ^ m × (ℤ / 5) ^ (4 m)` (`125 ^ m ≤ 100 |S|`, first unbounded-rank `(ℤ / 25)^m`
+    family in the repository).
+- **Next natural extension:** generalise `X^{2k+1}` to arbitrary moduli `g ∈ F[X]` of degree `2 k`
+  (mixing `U_{a-1}(𝔽_q)` with tori `𝔽_{q^b}^\times`, e.g., `g = X³ · h₂` giving
+  `(ℤ / 4)^m × ℤ / (2^{2m} - 1)` or `g = X³ (X - 1)³` giving `(ℤ / 4)^{2m} × (ℤ / (2^m - 1))²`).
+
+### 1c. Arbitrary polynomial moduli `(𝔽_q[X] / (g))ˣ` and `ker(ev₀)` (`SidonPolyMod.lean`)
+
+- **Done (`MusicConjectures/Chords/SidonPolyMod.lean`):** generalises `SidonUnitSeries.lean` from
+  `g = X^{2k+1}` to **arbitrary** polynomials `g ∈ F[X]` over any finite field `F` of order
+  `q = p ^ m`:
+  - Structural building blocks:
+    - `polyModUnitsEquivProd`: Chinese Remainder Theorem
+      `(F[X] / (g₁ * g₂))ˣ ≃* (F[X] / (g₁))ˣ × (F[X] / (g₂))ˣ` for coprime `g₁, g₂`;
+    - `polyModPowSubUnitsEquiv`: translation `X ↦ X + c` gives
+      `(F[X] / ((X - C c)^{n+1}))ˣ ≃* Fˣ × U_n(F)`;
+    - `polyModIrredUnitsEquiv`: for irreducible `h`,
+      `Additive (F[X] / (h))ˣ ≃+ ZMod (q^{deg h} - 1)`.
+  - `exists_isBabaiSosSidon_polyMod_units`: for any `k ≥ 1` and `2 k ≤ deg g`, the monic
+    irreducible degree-`k` polynomials coprime to `g` form an exact Babai–Sós Sidon set in
+    `Additive (F[X] / (g))ˣ`, losing at most `deg(g) / k` elements (`card_monicIrred_filter_isCoprime_ge`;
+    `0` lost if `g` has no degree-`k` irreducible factor).
+  - `exists_isBabaiSosSidon_kerEvZero`: when `g = X^{a+1} · h` with `a + deg h = 2 k` (`k ≥ 2`) and
+    `IsCoprime X h`, `ker(ev₀) ≃* U_a(F) × (F[X] / (h))ˣ` carries an exact Babai–Sós Sidon set from
+    reversed monic irreducible degree-`k` polynomials coprime to `h` (losing `0` elements whenever
+    `h` is irreducible with `0 < deg h < k`, via `isCoprime_reverse_of_irred_of_lt`).
+- **Five new unbounded-rank mixed-exponent / mixed-prime families wired into `GreenSidon.lean`**
+  (none covered by the original 15 cases; `abelianStatement_of` stays at 15 minimal cases):
+  - `abelianStatement_of_addEquiv_pi_zmod_four_sq_prod_pred_sq` (`g = X³ (X - 1)³` over `𝔽_{2^m}`,
+    `k = 3`): `(ℤ / 4)^{2m} × (ℤ / (2^m - 1))²`, `8^m ≤ 12 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_eight_two_prod_four_pred` (`g = X⁵ h₂` over `𝔽_{2^m}`,
+    `k = 3`, `ev₀ = 1`): `(ℤ / 8)^m × (ℤ / 2)^m × ℤ / (4^m - 1)`, `8^m ≤ 12 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_nine_three_prod_nine_pred` (`g = X⁵ h₂` over `𝔽_{3^m}`,
+    `k = 3`, `ev₀ = 1`): `(ℤ / 9)^m × (ℤ / 3)^{2m} × ℤ / (9^m - 1)`, `27^m ≤ 12 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_nine_three_prod_three_pred` (`g = X⁴` over `𝔽_{3^m}`,
+    `k = 2`): `(ℤ / 9)^m × (ℤ / 3)^m × ℤ / (3^m - 1)`, `9^m - 3^m ≤ 2 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_25_five_prod_five_pred` (`g = X⁶` over `𝔽_{5^m}`,
+    `k = 3`): `(ℤ / 25)^m × ((ℤ / 5)^m)³ × ℤ / (5^m - 1)`, `125^m ≤ 100 |S|`.
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
