@@ -667,6 +667,14 @@ from the first pair of holes. With squares alone two cases resist (q = 7, p = 21
 p = 313, one r each). What is missing for a proof is the same as for the trees of squares: a
 reason why a move that joins two pieces is always there, or a rule that names R outright.
 
+The design never looks at the levels between 1 and q − 1, and the bound asks least of |R| when
+q = 5. So one statement about a prime and a residue, with no q in it, would settle every q ≥ 5:
+*for every prime p and every r other than 0, 1, −1 there is a design in one piece, with the
+steps 1, r and 1/r, in which |R| ≥ (p − 2)/6.* The same search finds one for every prime
+p < 300 and every such r, of any order (2,037 classes up to r → −r and r → 1/r; the mode `all`
+of the script), r² = −1 included, where an order with three step sizes does not exist. Nor is
+this proved.
+
 ### Sources
 
 - Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in

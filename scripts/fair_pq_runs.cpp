@@ -39,24 +39,35 @@
 //
 // Usage:  g++ -O2 -std=c++17 -o fair_pq_runs scripts/fair_pq_runs.cpp
 //         ./fair_pq_runs Q LO HI [ATTEMPTS [MOVES]]
+//         ./fair_pq_runs all LO HI [ATTEMPTS [MOVES]]
 // for every prime p = 1 mod Q with LO <= p < HI and every r of order Q, one of r, 1/r (the map
 // (a, k) -> (a, -k) exchanges them). ATTEMPTS: starts allowed (default 40). MOVES: 1 squares
 // only, 2 single edges only, 3 both (default).
+//
+// The design only uses the steps 1, r and 1/r, at three levels, and the bound asks least of |R|
+// for q = 5: one design with |R| >= (p - 2)/6 serves every q. The mode `all` tests that
+// statement for every prime p in the range and every residue r other than 0, 1, -1 (one of r,
+// -r, 1/r, -1/r), of any order: five levels, the steps 1 at level 0, r at level 1 and 1/r at
+// level 4, the bound of q = 5. It prints the cases not found and the count.
 //
 // What it shows, for the cases run (5 11 1200, 7 29 1200, 11 23 1000, 13 53 900, 17 103 800,
 // 19 191 800, 23 47 700; five minutes in all): a path within the bound is found in each of the
 // 536 cases, in the first start for 510 of them and within 14 starts for all. With squares only
 // (MOVES 1), q = 7, p = 211, r = 144 and q = 13, p = 313, r = 280 are not found in 50 starts.
-// Nothing is proved by it: the search is by trial, and a case not found would decide nothing.
+// `all 5 300`: found for each of the 2,037 classes of residues, r^2 = -1 among them (for which
+// there is no order with three step sizes). Nothing is proved by it: the search is by trial,
+// and a case not found would decide nothing.
 #include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
+#include <string>
 #include <vector>
 using namespace std;
 
 static int p, q, r, rinv, NV;
+static bool all_residues = false;  // the mode `all`: any r, the steps being 1, r and 1/r
 static vector<array<int, 2>> nb;  // the at most two neighbours of each vertex, -1 for none
 static vector<int> mark;
 static int stamp = 0;
@@ -183,6 +194,7 @@ static void undo_move(Design& d, const Move& m) {
 static bool is_path_within(const Design& d, int bound) {
     vector<int> pw(q, 1);
     for (int k = 1; k < q; k++) pw[k] = (int)((long long)pw[k - 1] * r % p);
+    if (all_residues) pw[q - 1] = rinv;
     int ends = 0;
     for (int v = 0; v < NV; v++) {
         int degree = (nb[v][0] >= 0) + (nb[v][1] >= 0);
@@ -208,7 +220,8 @@ int main(int argc, char** argv) {
         fprintf(stderr, "usage: %s Q LO HI [ATTEMPTS [MOVES]]\n", argv[0]);
         return 2;
     }
-    q = atoi(argv[1]);
+    all_residues = string(argv[1]) == "all";
+    q = all_residues ? 5 : atoi(argv[1]);
     int lo = atoi(argv[2]), hi = atoi(argv[3]);
     int attempts = argc > 4 ? atoi(argv[4]) : 40;
     int kinds = argc > 5 ? atoi(argv[5]) : 3;
@@ -219,18 +232,25 @@ int main(int argc, char** argv) {
     mt19937 rng(1);
     int found = 0, missed = 0;
     for (p = lo; p < hi; p++) {
-        if (p % q != 1) continue;
-        bool prime = true;
+        if (!all_residues && p % q != 1) continue;
+        bool prime = p >= 5;
         for (int d = 2; d * d <= p; d++)
             if (p % d == 0) prime = false;
         if (!prime) continue;
-        int g = 2;
-        while (power(g, (p - 1) / q) == 1) g++;
-        int r0 = (int)power(g, (p - 1) / q);
-        for (int j = 1; j < q; j++) {
-            r = (int)power(r0, j);
+        vector<int> residues;
+        if (all_residues) {
+            for (int x = 2; x <= p - 2; x++) residues.push_back(x);
+        } else {
+            int g = 2;
+            while (power(g, (p - 1) / q) == 1) g++;
+            int r0 = (int)power(g, (p - 1) / q);
+            for (int j = 1; j < q; j++) residues.push_back((int)power(r0, j));
+        }
+        for (int residue : residues) {
+            r = residue;
             rinv = (int)power(r, p - 2);
             if (r > rinv) continue;
+            if (all_residues && (r > p - r || r > p - rinv)) continue;
             NV = p * q;
             mark.assign(NV, 0);
             int bound = 2 * (p * q - 1) / (q + 1);
@@ -305,9 +325,10 @@ int main(int argc, char** argv) {
             }
             if (done) {
                 found++;
-                printf("p=%d q=%d r=%d: path with %d edges of n (bound %d), %d single edges and "
-                       "%d squares, start %d\n",
-                       p, q, r, count_n, bound, singles, squares, attempt);
+                if (!all_residues)
+                    printf("p=%d q=%d r=%d: path with %d edges of n (bound %d), %d single edges "
+                           "and %d squares, start %d\n",
+                           p, q, r, count_n, bound, singles, squares, attempt);
             } else {
                 missed++;
                 printf("p=%d q=%d r=%d: not found in %d starts\n", p, q, r, attempts);
@@ -315,6 +336,8 @@ int main(int argc, char** argv) {
             fflush(stdout);
         }
     }
-    printf("q=%d, primes in [%d, %d): found %d, not found %d\n", q, lo, hi, found, missed);
+    printf("%s%s, primes in [%d, %d): found %d, not found %d\n",
+           all_residues ? "every r, bound of q=" : "q=", all_residues ? "5" : argv[1], lo, hi,
+           found, missed);
     return 0;
 }
