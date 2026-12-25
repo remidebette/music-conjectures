@@ -401,6 +401,13 @@ proofs are ours.
   definitions stay, as the certificates compute with them.
 - **Our vertex-transitive conjecture refuted** (`BackbiteStuck.lean`,
   `not_vertexTransitiveConjecture`): see "Our conjecture is false" above.
+- **Hamiltonian cycles that differ by few edges** (`BackbiteRings.lean`, `BackbiteNear.lean`): at
+  most three edges in any graph, at most four with the crossing property, and an example on 12
+  vertices with four edges and no link: see "Two cycles that differ by few edges" below.
+- **The reduction to one common stretch** (`BackbiteGrow.lean`): if every common stretch of a linked path and
+  a Hamiltonian cycle can grow, the path is linked to the cycle; a stretch grows when a linked path that
+  contains it has joined ends, or a crossing that does not cut it. See "A candidate for the decreasing
+  quantity" below.
 - **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
   `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
 
@@ -527,6 +534,154 @@ So a proof of the closure statement along this plan needs the step for Hamiltoni
 only, and the search gives no example against it up to 10 vertices. It is tested on few
 graphs (the 267), since below 10 vertices there is nothing to test.
 
+### Two cycles that differ by few edges (proved in Lean)
+
+The crossing statement asks to link any two Hamiltonian cycles of a graph with the crossing
+property. Proved (`MusicConjectures/Paths/BackbiteNear.lean`), for cycles that differ by few edges
+(as many edges are then in one and not the other as the reverse):
+
+| edges that differ | hypothesis on the graph | linked | declaration |
+|---|---|---|---|
+| at most 3 | none | yes | `linked_of_card_sdiff_le_three` |
+| 4 | none | not always: a graph on 12 vertices | `exists_not_linked_of_card_sdiff_eq_four` |
+| at most 4 | crossing property | yes | `CrossingProperty.linked_of_card_sdiff_le_four` |
+| 5 or more | crossing property | open | |
+
+The one-step link of two cycles (one Hamiltonian path a backbite away from each) is
+`linked_of_common_backbite`.
+
+**How.** Fix the second cycle, the *loop* D. A *joint* of a path is a step of it that is not an
+edge of D; a path without joints is D with one edge left out.
+
+1. *Descent* (`IsLoop.descent`, no hypothesis). The first vertex s of a path has a neighbour y in D
+   that is not the second vertex. The backbite from s to y removes the step p y before y. If p y is
+   a joint, there is one joint fewer. If not, the stretch from s to y is a *ring*: y is next to both
+   s and p in D. The same at the other end. When the two stretches overlap, two backbites, or a
+   rotation, remove a joint. So a path that cannot be improved this way starts with a ring, ends
+   with a ring, and the two are disjoint. A ring without a joint would be all of D, so each has one,
+   and the path leaves each ring by a joint: at least three joints.
+2. *Three joints* (`IsLoop.exists_linked`). Nothing lies between the rings and each has one joint.
+   Either D goes round them in the order of `Rings`, or one backbite puts them in that order
+   (`IsLoop.of_crossed`), or removes a joint.
+3. *The walk* (`Rings.linked`). The path reads S₂ S₁ T₁⁻¹ T₂⁻¹ (⁻¹: backwards), with S₁S₂ and T₁T₂
+   the rings. Backbites along the edges of the path and D may get nowhere, but the path has a
+   crossing. If it cuts S₂, the part of S₂ before the cut goes to the end of S₁, and one vertex goes
+   from T₂ to T₁. If it cuts between S₁ and T₁, one vertex goes from S₂ to S₁. If it cuts inside S₁,
+   ten moves on blocks lead to D at once. The other half is the same read backwards. So |S₂| + |T₂|
+   goes down until one is empty, and then a few moves lead to D.
+
+The proof uses crossings only on the paths linked to the first one (`linked_of_joints_le_three`).
+
+**The example with four edges.** The cycle 0 1 … 11 with the chords 2–9, 5–0, 8–3, 11–6, and the
+cycle 9 10 11 6 7 8 3 4 5 0 1 2. From the first, backbites reach 24 paths and no path of the second
+(kernel check). The
+[trureturing issue](https://github.com/the-omega-institute/trureturing/issues/20137) named above
+gives an example of two cycles not linked on 16 vertices, of minimum degree 2.
+
+**Near it.** The README of the same folder of `Estereg/math-results` studies pairs of Hamiltonian
+*paths* that differ by at most three edges, in graphs with Dirac's or Ore's condition (its
+statement (L3)), and says it is proved in Lean there. The table above is about *cycles*, without a
+condition on degrees. Its lemma on turning one block of a path (PROOF.md, §9.3) is, by its §9.1, the
+place where crossings of end pairs alone were not enough for its automatic prover.
+
+### The forced search and the general case (computed, not proved)
+
+Local form of the crossing statement, **(L)**: P is a Hamiltonian path and D a Hamiltonian cycle of
+a graph, and *every path linked to P* has a crossing; then P is linked to a path of D. (L) gives the
+crossing statement. It is open, and no counterexample was found. (L) asks for the cycle D: without
+one it fails on 12 vertices, on the 12-cycle with the chords 0–5, 0–7, 1–6, 3–9, 6–11, where the
+72 paths linked to the cycle all have crossings and two groups of 4 paths, with no cycle, stay apart.
+
+- **Sparse graphs** (`scripts/backbite_chords.cpp`): every cycle with c chords, for 6 to 14 vertices
+  and c ≤ 4; 15 and 16 vertices, c = 4; 7 to 16, c = 5; 7 to 14, c = 6; 7 to 10, c = 7; 7 to 9, c = 8;
+  8, c = 9 and 10. The largest runs read 8 051 001 graphs (16 vertices, 5 chords; 141 740 with the
+  crossing property) and 26 951 912 (14 vertices, 6 chords; 75 739). No counterexample.
+- **Long gaps** (`scripts/backbite_gaps.cpp`): to 25 vertices, 3 to 7 chords with the gaps between
+  chord ends taken from short lists (172 288 graphs with 4 chords and gaps 0 to 3; 19 073 851 with 5
+  chords and gaps 0 to 3; 46 402 776 with 6 chords and gaps 0, 1, 3). No counterexample, and no
+  Hamiltonian cycle out of reach when all the paths reached have crossings.
+- **Forced search** (`scripts/backbite_lazy.cpp`): start from the edges of P and D alone; when a
+  linked path has no crossing, try each crossing it could have, and add its two edges. Every branch
+  ended by an improvement, so by this program (L) holds when P is a cycle that differs from D by at
+  most 5 edges on 12 to 20 vertices, 6 on 12 to 18, 7 on 12, 16 and 17, and at most 7 on 7 to 11
+  vertices. Four edges were run to 21 vertices, and are now proved. The number of forced crossings
+  in a row grows with the length of the common stretches (18 for four edges on 21 vertices), so a
+  proof needs a quantity that decreases along a walk (see the next section).
+
+- **A walk that forgets** (`scripts/backbite_walk.cpp`): the walk of step 3 above keeps only the
+  path and D after each crossing, and drops the chords met before. Does such a walk always end? Give
+  rank 0 to a path that backbites along its own edges and those of D improve, and rank r to one with
+  a linked path all of whose crossings lead to ranks under r. Counting the paths up to the symmetries
+  of D, **every stuck path met has a rank**: with 3 joints on 10 to 22 and 24 vertices (688
+  stuck paths on 24, ranks to 4), 4 joints on 11 to 20 (5 420 on 20, ranks 1 and 2), 5 joints on 12
+  to 16 (6 630 on 16, all of rank 1) and 6 joints on 14 (854, all of rank 1). With 4 joints
+  and stretches of 3 to 5 vertices all of one length, there are ten kinds of stuck paths, and at each
+  one only four paths are linked, the four openings of the two rings; for seven kinds one opening makes
+  every crossing improve at once, to 5 vertices a stretch, and for the other three a few crossings
+  need a second step.
+
+**What was tried for more edges, and where it breaks.**
+
+- *One backbite, or one cycle, at a time.* Going from a cycle to a cycle nearer to D fails on 12
+  vertices (the example above): crossings must be used more than once.
+- *The two rings with nothing between them.* Each ring can be opened at either of the two
+  neighbours of the vertex where the path leaves it, which gives four paths. For every stuck path on
+  14 and 16 vertices with 3 joints, 13 to 16 with 4 and 13 to 15 with 5, one can choose the opening so
+  that all crossings go the same way round the rings. No reason was found why such a choice always
+  exists when a ring has several joints.
+- *Something between the rings.* On 14 to 18 vertices with 4 joints and 14 to 16 with 5, one of the
+  four openings makes every crossing lead to an improvement at once. This fails for 6 stretches of 4
+  vertices (24 vertices, three rings in a chain): in the opening looked at, 4 of the crossings do
+  not. The forced search still ends there, after 3 crossings in a row.
+- *Ore's condition as a step.* A Lean proof under Ore's condition exists in the outside repository
+  (not built here), so it was not done again. It uses crossings between
+  *any* two suitable vertices, not only the two ends of one path, so it does not carry over as it
+  stands; the same pages leave the crossing statement open.
+
+**What a proof needs.** A quantity for a path with any number of joints that every crossing lowers,
+in one opening of the rings at least. The ranks above say that one exists for the sizes run; the next
+section gives a candidate for it.
+
+### A candidate for the decreasing quantity: one common stretch grows (reduction proved, growth computed)
+
+**(E)** P is a Hamiltonian path and D a Hamiltonian cycle of a graph, every path linked to P has a
+crossing, and A is a stretch of P that is also a stretch of D, as long as possible. Then P is linked to
+a path that contains A and the next edge of D at one of its two ends.
+
+(E) gives (L), so the crossing statement: apply it again to the longer stretch until it is all of D but
+one edge. This is proved in Lean, with (E) as a hypothesis (`Paths/BackbiteGrow.lean`,
+`IsLoop.linked_of_grows`, `linked_of_grows`); (E) itself is open. The quantity that decreases is the number of vertices out of one stretch. The number of joints
+may go up on the way; that is why a count of joints did not work.
+
+- **Sampled**: random P and D of up to 30 vertices and up to 9 stretches, every choice of A, crossings
+  chosen by an opponent. (E) never failed, and at most two crossings in a row were needed, almost
+  always none or one. The sum of the squares of the stretch lengths fails as a quantity (4
+  stretches on 30 vertices). The sorted list of the lengths, longest first, never failed either.
+- **Only a crossing inside A can block** (proved in Lean, `IsLoop.grow_of_endsJoined` and
+  `IsLoop.grow_of_crossing`). Suppose that P is linked to a path whose ends
+  are joined, so to a cycle C, and that A is a stretch of C. Let a be an end of A, w its neighbour on C
+  out of A, and v its neighbour in D out of A. Open C between a and w: the path starts at a, with A
+  first. The backbite from a to v adds the edge av and removes an edge of C at v, which is not in A. So
+  (E) holds. A crossing of a linked path that contains A gives such a cycle unless its two edges meet A in
+  the middle.
+- **Finitely many cases** (`scripts/backbite_prove.cpp`, `scripts/backbite_check.cpp`, `scripts/backbite_cases.h`).
+  Take, among the paths linked to P that contain A, one with the fewest joints and, among those, with the
+  shortest side of A (the vertices before A, or those after it). Its ends are not joined in D, and each
+  end has a neighbour in D further along the path, reached by a step of D (otherwise one backbite, or one
+  cycle opened at a joint, removes a joint). Name the two ends, these two neighbours, the ends of A and
+  the vertices next to them, and leave the rest as pieces of unknown length. Up to turning the path
+  round there are 213 such pictures, for every size of graph, and 406 with the side that is the shorter
+  one. A picture is closed by a tree of questions (where does this linked path have its crossing? which
+  is the next neighbour of this vertex in D? where is the first joint of this piece?), when in every
+  case the known edges are enough to close a cycle through A, to remove a joint, or to shorten the side.
+- **State**: 200 of the 213 pictures are closed, by 7 016 questions with 70 634 cases; 13 are open, all with a stretch of at least two vertices. An open picture is not a counterexample: the search did not end on it.
+  The checker goes through every line again, and replays the trees on random examples, where the
+  true answer was always among the cases. It shares the code that lists the cases with the search, so it
+  is not an independent proof. An earlier search with its own code for the cases, and without the
+  step on closed cycles, closed 188 of the pictures, and the checker of that version accepted its trees.
+- **What did not help**: taking the path with the smallest rings, and using the closed pictures as
+  lemmas for the others.
+
 ## What could be proved here
 
 1. ~~The 24 triads, the 12 notes on square pads and on hexagonal pads, by the kernel~~: done, see
@@ -538,7 +693,7 @@ graphs (the 267), since below 10 vertices there is nothing to test.
 3. For the site: a corrected Lean statement of the conjecture (minimum degree at least n/2), by
    GitHub issue, on the maintainer's go-ahead only.
 4. The two stronger statements of the section above: a proof, since the searches found
-   nothing. Neither hypothesis gives the other, even for graphs that lose the crossing
+   nothing. For the crossing one, cycles that differ by at most four edges are done (above). Neither hypothesis gives the other, even for graphs that lose the crossing
    property with any edge taken away: among all connected graphs, 1, 1, 1, 5 and 12 such
    graphs on 5 to 9 vertices have a closure that is not complete (the 5-cycle is the first),
    and 1, 3, 15, 63 and 188 graphs with the crossing property in all. The random samples
