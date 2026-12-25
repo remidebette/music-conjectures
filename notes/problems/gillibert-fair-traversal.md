@@ -855,6 +855,10 @@ straight sites were proved for every p and r. That is not proved.
 
 ## What could be done next
 
+- Open question, stated above under "The same for any two jumps on any odd cycle": does ℤ/n,
+  n odd, have an alternating order for jumps a, b whenever a, b and n have no common factor? A
+  yes for n prime, a = t and b = 1/t would settle every group of order pq. We did not find it in
+  the literature; it has not been asked anywhere outside this repository.
 - Lean: the link `triad ![0, 4, 9] = plr`; connectedness iff the gcd condition.
 - The same snakes for other cubic Cayley graphs with a ring structure (any group with three
   involutions where two generate a subgroup whose cosets are joined cyclically by the third), and
