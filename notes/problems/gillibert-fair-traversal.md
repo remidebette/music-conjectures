@@ -725,6 +725,53 @@ whole residue class and change class by a step of another size. None of this fix
 of the steps, and a turning order is a condition on the order alone: with the counts free, two
 sizes would do, and two exponents are not enough (above).
 
+*Every step forwards: straight sites and turn sites (on paper; the counts by script).* Ask for
+a Hamiltonian cycle that takes n and c forwards only, from g to gn or to gc. If g goes to gn,
+then gnc⁻¹ cannot go by c, which would also end at gn; so the choice is the same along each
+orbit of nc⁻¹ (Rankin's Lemma 1, for two generators of any finite group; Sources). The orbit of
+(a, k) is named by its *site* z = a + rᵏ⁺¹/(r − 1) in ℤ/p, and in the coordinates (z, k)
+
+  n is z → z + rᵏ (straight on, in direction k);  c is k → k + 1, then z → z + rᵏ (a turn, then
+  one step).
+
+A choice is then a set U of *straight* sites, the other sites being *turn* sites. It always
+gives a permutation of the elements, with q|U| arcs of n, and the question is when that
+permutation is one loop. With no straight site its loops are the p cosets of ⟨c⟩; with no turn
+site, the q cosets of ⟨n⟩.
+
+Let V be the set of turn sites, with v ≥ 1 of them. After a turn at z into direction j the walk
+goes straight to the next turn site on the line z + rʲ, z + 2rʲ, …; call it N_j(z). Each N_j is
+a cycle through all of V (the order of V along direction j), and the loops of the walk are the
+cycles of the product of N₁, N₂, …, N_q taken in turn. So:
+
+- one turn site gives a Hamiltonian cycle, and so do any two (each N_j exchanges them, and q is
+  odd), with q(p − 1) and q(p − 2) arcs of n;
+- the number of loops is always odd (a product of q cycles of length v has the sign of one
+  such cycle);
+- each straight site joins at most q loops into one, so there are at least p − (q − 1)|U|
+  loops, and one loop needs |U| ≥ (p − 1)/(q − 1).
+
+A Hamiltonian cycle with u straight sites, less one arc of n, is a Hamiltonian path with
+qu − 1 edges of n. The bound above allows 2(pq − 1)/(q + 1) of them; for the set {n, c} alone
+(one class in N and one on the line) the share allowed is one half, (pq − 1)/2.
+[`scripts/fair_pq_directed.cpp`](../../scripts/fair_pq_directed.cpp) follows the permutation
+from the definition of the graph. Trying every set of u sites, the least number of loops is
+27, 23, 19, 15, 11, 7, 5, 3, 1 for u = 1, …, 9 when p = 31, q = 5; it is 23, 17, 13, 9, 5, 3, 1
+when p = 29, q = 7; 7, 5, 3, 1 when p = 11, q = 5; 13, 9, 5, 3, 1 when p = 23, q = 11 (r = 2).
+It follows p − (q − 1)u while that is large and then goes down by two, so one loop takes a few
+sites more than (p − 1)/(q − 1): 9, 7, 4 and 5 instead of 8, 5, 3 and 3. A search by trial
+(exchange a straight site and a turn site, keep the exchange when the loops do not increase)
+finds one loop within the half share in each of the 125 cases run (q = 5, 7, 11, 13, 17,
+p < 300, one of r and 1/r), and within the bound 2(pq − 1)/(q + 1) in 110 of them. The 15 others
+have p small against q, and for two of them every set was tried: for p = 11, q = 5, r = 3 and
+for p = 23, q = 11, r = 2 the bound allows 3 straight sites and no set of 3 gives one loop.
+
+So cycles that only go forwards cannot give the bound in every case, and the paths of the
+other paragraphs, which take n and c both ways, are needed there. They are a simpler question
+all the same (one set of residues, and a product of q cyclic orders of it), and they would
+settle {n, c}, the smallest open generating set, if one loop with at most (pq + 1)/(2q)
+straight sites were proved for every p and r. That is not proved.
+
 ### Sources
 
 - Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in
