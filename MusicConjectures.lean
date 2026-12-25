@@ -180,6 +180,10 @@ public import MusicConjectures.Paths.TurnBlocks
 public import MusicConjectures.Paths.TurnCheck
 public import MusicConjectures.Paths.TurnStocks
 public import MusicConjectures.Paths.TwoOwnOpposites
+public import MusicConjectures.Paths.OwnOppositeSteps
+public import MusicConjectures.Paths.OwnOppositeFour
+public import MusicConjectures.Paths.StepSetLayers
+public import MusicConjectures.Paths.OwnOppositeLayers
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable

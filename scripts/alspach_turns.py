@@ -10,6 +10,8 @@ x, and going round 0, a, a + b, b stays in the layer. n layers up is the first l
 `python scripts/alspach_turns.py` finds, for each x and c, a block of 2 layers and starts of 3 and 4
 layers that end with the same colours, and writes MusicConjectures/Paths/TurnStocks.lean. A few seconds.
 
+The same for the four neighbours r, -r, a, b, with two colours and starts of 2 and 3 layers.
+
 Computation; Lean checks each start and each block.
 """
 import random
@@ -136,6 +138,64 @@ def find(x: int, turn: int, rng: random.Random) -> tuple:
             return block, through, starts
 
 
+# Four neighbours r, -r, a, b: r climbs, two colours. A row holds the colours of r and those of the cycle.
+
+
+def above_one(under: tuple[int, ...]) -> list[Row]:
+    out = []
+    for t in product(range(2), repeat=4):
+        up = tuple(2 - under[p] - t[p] - t[BACK[p]] for p in range(4))
+        if set(up) <= {0, 1}:
+            out.append((up, t))
+    return out
+
+
+def words_one(first: tuple[int, ...], last: tuple[int, ...], n: int) -> list[list[Row]]:
+    if n == 0:
+        return [[]] if first == last else []
+    return [[r, *w] for r in above_one(first) for w in words_one(r[0], last, n - 1)]
+
+
+def walk_one(w: list[Row], turn: int | None, c: int, start: int) -> tuple[list[int], list]:
+    """Moves: 0 up, 1 down, 2 round, 3 back, 4 through the closing, 5 back through it."""
+    n, moves, met = len(w), [], [(0, start)]
+    while True:
+        l, p = met[-1]
+        ends = [(l + 1, p) if l < n and w[l][0][p] == c else None, (l - 1, p) if l and w[l - 1][0][p] == c else None,
+                (l, ROUND[p]) if l < n and w[l][1][p] == c else None,
+                (l, BACK[p]) if l < n and w[l][1][BACK[p]] == c else None,
+                (0, p ^ turn) if turn is not None and l == n else None,
+                (n, p ^ turn) if turn is not None and l == 0 else None]
+        for m, end in enumerate(ends):
+            if end is not None and end not in met:
+                moves.append(m)
+                met.append(end)
+                break
+        else:
+            return moves, met
+
+
+def find_one(turn: int, n: int) -> tuple:
+    places = set(product(range(n), range(4)))
+    for last in product(range(2), repeat=4):
+        for block in words_one(last, last, 2):
+            through, seen = [], [set(), set()]
+            for p in range(4):
+                moves, met = walk_one(block, None, last[p], p)
+                if (2, p) not in met:
+                    break
+                k = met.index((2, p))
+                through.append(moves[:k])
+                seen[last[p]] |= set(met[:k + 1])
+            if len(through) < 4 or not all(set(product(range(2), range(4))) <= x for x in seen):
+                continue
+            for start in words_one(tuple(last[p ^ turn] for p in range(4)), last, n):
+                walks = [walk_one(start, turn, c, 0) for c in range(2)]
+                if all(places <= set(met) for _, met in walks):
+                    return start, block, [m for m, _ in walks], [through]
+    raise ValueError((turn, n))
+
+
 def lean(v: object) -> str:
     return "[" + ", ".join(map(lean, v)) + "]" if isinstance(v, (list, tuple)) else str(v)
 
@@ -160,20 +220,32 @@ def main() -> None:
            "# Starts and blocks for two steps equal to their own opposite", "",
            "Written by `scripts/alspach_turns.py`: for `r = s + x` and `n s = c`, with `x` one of `a`, `b`,",
            "`a + b` and `c` one of `0`, `a`, `b`, `a + b`, a block of 2 layers and starts of 3 and 4 layers.",
-           "The kernel checks them.",
+           "The kernel checks them. `pair`: the same for four neighbours `r`, `-r`, `a`, `b` and `n r = c`, with",
+           "two colours and starts of 2 and 3 layers.",
            "-/", "", "@[expose] public section", "", "namespace TurnBlocks", ""]
     names = []
     for x, turn in product((1, 2, 3), range(4)):
         block, through, starts = find(x, turn, rng)
         for n, w, t in starts:
-            names.append(name := f"turn{x}{turn}{n}")
+            name = f"turn{x}{turn}{n}"
+            names.append((name, x, turn))
             out += [f"/-- `x` is the place {x}, the closing the place {turn}, {n} layers. -/", f"def {name} : Turn where",
-                    f"  x := {x}", f"  c := {turn}", f"  n := {n}", "  d := 2"]
+                    f"  n := {n}", "  d := 2"]
             for field, v in (("start", split(w)), ("block", split(block)), ("tour", t), ("strand", through)):
                 out += [f"  {field} :=", wrap(lean(v), "    ")]
             out.append("")
-    for name in names:
-        out += [f"theorem {name}_good : {name}.Good := by decide +kernel", ""]
+    for name, x, turn in names:
+        out += [f"theorem {name}_good : {name}.Good (turns {x}) climb (plus {turn}) 0 Fin.val := by", "  decide +kernel", ""]
+    for turn, n in product(range(4), (2, 3)):
+        start, block, t, through = find_one(turn, n)
+        name = f"pair{turn}{n}"
+        out += [f"/-- Four neighbours: the closing the place {turn}, {n} layers. -/", f"def {name} : Turn where",
+                f"  n := {n}", "  d := 2"]
+        for field, v in (("start", [list(x) for x in start]), ("block", [list(x) for x in block]), ("tour", t),
+                         ("strand", through)):
+            out += [f"  {field} :=", wrap(lean(v), "    ")]
+        out += ["", f"theorem {name}_good : {name}.Good turnsOne climbOne (plus {turn}) 0 Fin.val := by",
+                "  decide +kernel", ""]
     out += ["end TurnBlocks", ""]
     OUT.write_text("\n".join(out))
 

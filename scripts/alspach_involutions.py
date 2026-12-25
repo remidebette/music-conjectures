@@ -6,7 +6,8 @@
 The edges of a and b form cycles of length 4: 0, a, a + b, b. A step t with 4 t = 0 forms the same cycles.
 So, when neither a nor b is reached by s and r, the graph is that of three steps s, r, t of another group,
 where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean). When s and r, or s and -r,
-differ by a, b or a + b, TwoOwnOpposites.lean settles the choice from 12 elements on.
+differ by a, b or a + b, TwoOwnOpposites.lean settles the choice from 12 elements on. OwnOppositeLayers.lean
+settles choices with three layers or more, of 17 places or more.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -48,11 +49,31 @@ def relations(g: Product, s: Place, r: Place, a: Place, b: Place) -> tuple:
     return min(forms)
 
 
+def layered(size: int, relation: tuple) -> bool:
+    """OwnOppositeLayers.lean, with s or r from layer to layer. The other step, a and b reach a subgroup."""
+    (m, n), some = relation
+    for turn in (0, 1):
+        order, other = (n, m) if turn else (m, n)
+        rows = [(y, x, i, j) if turn else (x, y, i, j) for x, y, i, j in some]
+        layers = min((x for x, *_ in rows if x), default=order)
+        tours, along = size // order, order // layers
+        parity = other % 2 == 0 and all((y + i + j) % 2 == 0 for _, y, i, j in rows)
+        if layers < 3 or size // layers < 17:
+            continue
+        if tours % 2 and (tours <= layers or tours < 2 * layers and along >= 3):
+            return True
+        if not parity and (tours < layers or tours % 2 == 0 and tours <= 2 * layers - 2 and along >= 5):
+            return True
+    return False
+
+
 def kind(size: int, relation: tuple, sheets: list, stocks: list) -> str:
     (m, n), some = relation
     if any(i != j for _, _, i, j in some):
         differ = any(x in (1, m - 1) and y in (1, n - 1) and (i or j) for x, y, i, j in some)
-        return "a or b reached by s and r, " + ("r = s + a, b or a + b, settled" if differ and size >= 12 else "left")
+        return "a or b reached by s and r, " + (
+            "r = s + a, b or a + b, settled" if differ and size >= 12 else
+            "layers of 17 places or more, settled" if layered(size, relation) else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:
         return "same as three steps, cyclic group"

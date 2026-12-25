@@ -7,7 +7,8 @@ public import MusicConjectures.Paths.TurnCheck
 
 Written by `scripts/alspach_turns.py`: for `r = s + x` and `n s = c`, with `x` one of `a`, `b`,
 `a + b` and `c` one of `0`, `a`, `b`, `a + b`, a block of 2 layers and starts of 3 and 4 layers.
-The kernel checks them.
+The kernel checks them. `pair`: the same for four neighbours `r`, `-r`, `a`, `b` and `n r = c`, with
+two colours and starts of 2 and 3 layers.
 -/
 
 @[expose] public section
@@ -16,8 +17,6 @@ namespace TurnBlocks
 
 /-- `x` is the place 1, the closing the place 0, 3 layers. -/
 def turn103 : Turn where
-  x := 1
-  c := 0
   n := 3
   d := 2
   start :=
@@ -33,8 +32,6 @@ def turn103 : Turn where
 
 /-- `x` is the place 1, the closing the place 0, 4 layers. -/
 def turn104 : Turn where
-  x := 1
-  c := 0
   n := 4
   d := 2
   start :=
@@ -50,8 +47,6 @@ def turn104 : Turn where
 
 /-- `x` is the place 1, the closing the place 1, 3 layers. -/
 def turn113 : Turn where
-  x := 1
-  c := 1
   n := 3
   d := 2
   start :=
@@ -67,8 +62,6 @@ def turn113 : Turn where
 
 /-- `x` is the place 1, the closing the place 1, 4 layers. -/
 def turn114 : Turn where
-  x := 1
-  c := 1
   n := 4
   d := 2
   start :=
@@ -84,8 +77,6 @@ def turn114 : Turn where
 
 /-- `x` is the place 1, the closing the place 2, 3 layers. -/
 def turn123 : Turn where
-  x := 1
-  c := 2
   n := 3
   d := 2
   start :=
@@ -101,8 +92,6 @@ def turn123 : Turn where
 
 /-- `x` is the place 1, the closing the place 2, 4 layers. -/
 def turn124 : Turn where
-  x := 1
-  c := 2
   n := 4
   d := 2
   start :=
@@ -118,8 +107,6 @@ def turn124 : Turn where
 
 /-- `x` is the place 1, the closing the place 3, 3 layers. -/
 def turn133 : Turn where
-  x := 1
-  c := 3
   n := 3
   d := 2
   start :=
@@ -135,8 +122,6 @@ def turn133 : Turn where
 
 /-- `x` is the place 1, the closing the place 3, 4 layers. -/
 def turn134 : Turn where
-  x := 1
-  c := 3
   n := 4
   d := 2
   start :=
@@ -152,8 +137,6 @@ def turn134 : Turn where
 
 /-- `x` is the place 2, the closing the place 0, 3 layers. -/
 def turn203 : Turn where
-  x := 2
-  c := 0
   n := 3
   d := 2
   start :=
@@ -169,8 +152,6 @@ def turn203 : Turn where
 
 /-- `x` is the place 2, the closing the place 0, 4 layers. -/
 def turn204 : Turn where
-  x := 2
-  c := 0
   n := 4
   d := 2
   start :=
@@ -186,8 +167,6 @@ def turn204 : Turn where
 
 /-- `x` is the place 2, the closing the place 1, 3 layers. -/
 def turn213 : Turn where
-  x := 2
-  c := 1
   n := 3
   d := 2
   start :=
@@ -203,8 +182,6 @@ def turn213 : Turn where
 
 /-- `x` is the place 2, the closing the place 1, 4 layers. -/
 def turn214 : Turn where
-  x := 2
-  c := 1
   n := 4
   d := 2
   start :=
@@ -220,8 +197,6 @@ def turn214 : Turn where
 
 /-- `x` is the place 2, the closing the place 2, 3 layers. -/
 def turn223 : Turn where
-  x := 2
-  c := 2
   n := 3
   d := 2
   start :=
@@ -237,8 +212,6 @@ def turn223 : Turn where
 
 /-- `x` is the place 2, the closing the place 2, 4 layers. -/
 def turn224 : Turn where
-  x := 2
-  c := 2
   n := 4
   d := 2
   start :=
@@ -254,8 +227,6 @@ def turn224 : Turn where
 
 /-- `x` is the place 2, the closing the place 3, 3 layers. -/
 def turn233 : Turn where
-  x := 2
-  c := 3
   n := 3
   d := 2
   start :=
@@ -271,8 +242,6 @@ def turn233 : Turn where
 
 /-- `x` is the place 2, the closing the place 3, 4 layers. -/
 def turn234 : Turn where
-  x := 2
-  c := 3
   n := 4
   d := 2
   start :=
@@ -288,8 +257,6 @@ def turn234 : Turn where
 
 /-- `x` is the place 3, the closing the place 0, 3 layers. -/
 def turn303 : Turn where
-  x := 3
-  c := 0
   n := 3
   d := 2
   start :=
@@ -305,8 +272,6 @@ def turn303 : Turn where
 
 /-- `x` is the place 3, the closing the place 0, 4 layers. -/
 def turn304 : Turn where
-  x := 3
-  c := 0
   n := 4
   d := 2
   start :=
@@ -322,8 +287,6 @@ def turn304 : Turn where
 
 /-- `x` is the place 3, the closing the place 1, 3 layers. -/
 def turn313 : Turn where
-  x := 3
-  c := 1
   n := 3
   d := 2
   start :=
@@ -339,8 +302,6 @@ def turn313 : Turn where
 
 /-- `x` is the place 3, the closing the place 1, 4 layers. -/
 def turn314 : Turn where
-  x := 3
-  c := 1
   n := 4
   d := 2
   start :=
@@ -356,8 +317,6 @@ def turn314 : Turn where
 
 /-- `x` is the place 3, the closing the place 2, 3 layers. -/
 def turn323 : Turn where
-  x := 3
-  c := 2
   n := 3
   d := 2
   start :=
@@ -373,8 +332,6 @@ def turn323 : Turn where
 
 /-- `x` is the place 3, the closing the place 2, 4 layers. -/
 def turn324 : Turn where
-  x := 3
-  c := 2
   n := 4
   d := 2
   start :=
@@ -390,8 +347,6 @@ def turn324 : Turn where
 
 /-- `x` is the place 3, the closing the place 3, 3 layers. -/
 def turn333 : Turn where
-  x := 3
-  c := 3
   n := 3
   d := 2
   start :=
@@ -407,8 +362,6 @@ def turn333 : Turn where
 
 /-- `x` is the place 3, the closing the place 3, 4 layers. -/
 def turn334 : Turn where
-  x := 3
-  c := 3
   n := 4
   d := 2
   start :=
@@ -422,52 +375,204 @@ def turn334 : Turn where
   strand :=
     [[[0, 0], [0, 0], [0, 0], [0, 0]], [[2, 2], [5, 5, 2, 4, 4, 2], [5, 5, 2, 4, 4, 2], [2, 2]]]
 
-theorem turn103_good : turn103.Good := by decide +kernel
+theorem turn103_good : turn103.Good (turns 1) climb (plus 0) 0 Fin.val := by
+  decide +kernel
 
-theorem turn104_good : turn104.Good := by decide +kernel
+theorem turn104_good : turn104.Good (turns 1) climb (plus 0) 0 Fin.val := by
+  decide +kernel
 
-theorem turn113_good : turn113.Good := by decide +kernel
+theorem turn113_good : turn113.Good (turns 1) climb (plus 1) 0 Fin.val := by
+  decide +kernel
 
-theorem turn114_good : turn114.Good := by decide +kernel
+theorem turn114_good : turn114.Good (turns 1) climb (plus 1) 0 Fin.val := by
+  decide +kernel
 
-theorem turn123_good : turn123.Good := by decide +kernel
+theorem turn123_good : turn123.Good (turns 1) climb (plus 2) 0 Fin.val := by
+  decide +kernel
 
-theorem turn124_good : turn124.Good := by decide +kernel
+theorem turn124_good : turn124.Good (turns 1) climb (plus 2) 0 Fin.val := by
+  decide +kernel
 
-theorem turn133_good : turn133.Good := by decide +kernel
+theorem turn133_good : turn133.Good (turns 1) climb (plus 3) 0 Fin.val := by
+  decide +kernel
 
-theorem turn134_good : turn134.Good := by decide +kernel
+theorem turn134_good : turn134.Good (turns 1) climb (plus 3) 0 Fin.val := by
+  decide +kernel
 
-theorem turn203_good : turn203.Good := by decide +kernel
+theorem turn203_good : turn203.Good (turns 2) climb (plus 0) 0 Fin.val := by
+  decide +kernel
 
-theorem turn204_good : turn204.Good := by decide +kernel
+theorem turn204_good : turn204.Good (turns 2) climb (plus 0) 0 Fin.val := by
+  decide +kernel
 
-theorem turn213_good : turn213.Good := by decide +kernel
+theorem turn213_good : turn213.Good (turns 2) climb (plus 1) 0 Fin.val := by
+  decide +kernel
 
-theorem turn214_good : turn214.Good := by decide +kernel
+theorem turn214_good : turn214.Good (turns 2) climb (plus 1) 0 Fin.val := by
+  decide +kernel
 
-theorem turn223_good : turn223.Good := by decide +kernel
+theorem turn223_good : turn223.Good (turns 2) climb (plus 2) 0 Fin.val := by
+  decide +kernel
 
-theorem turn224_good : turn224.Good := by decide +kernel
+theorem turn224_good : turn224.Good (turns 2) climb (plus 2) 0 Fin.val := by
+  decide +kernel
 
-theorem turn233_good : turn233.Good := by decide +kernel
+theorem turn233_good : turn233.Good (turns 2) climb (plus 3) 0 Fin.val := by
+  decide +kernel
 
-theorem turn234_good : turn234.Good := by decide +kernel
+theorem turn234_good : turn234.Good (turns 2) climb (plus 3) 0 Fin.val := by
+  decide +kernel
 
-theorem turn303_good : turn303.Good := by decide +kernel
+theorem turn303_good : turn303.Good (turns 3) climb (plus 0) 0 Fin.val := by
+  decide +kernel
 
-theorem turn304_good : turn304.Good := by decide +kernel
+theorem turn304_good : turn304.Good (turns 3) climb (plus 0) 0 Fin.val := by
+  decide +kernel
 
-theorem turn313_good : turn313.Good := by decide +kernel
+theorem turn313_good : turn313.Good (turns 3) climb (plus 1) 0 Fin.val := by
+  decide +kernel
 
-theorem turn314_good : turn314.Good := by decide +kernel
+theorem turn314_good : turn314.Good (turns 3) climb (plus 1) 0 Fin.val := by
+  decide +kernel
 
-theorem turn323_good : turn323.Good := by decide +kernel
+theorem turn323_good : turn323.Good (turns 3) climb (plus 2) 0 Fin.val := by
+  decide +kernel
 
-theorem turn324_good : turn324.Good := by decide +kernel
+theorem turn324_good : turn324.Good (turns 3) climb (plus 2) 0 Fin.val := by
+  decide +kernel
 
-theorem turn333_good : turn333.Good := by decide +kernel
+theorem turn333_good : turn333.Good (turns 3) climb (plus 3) 0 Fin.val := by
+  decide +kernel
 
-theorem turn334_good : turn334.Good := by decide +kernel
+theorem turn334_good : turn334.Good (turns 3) climb (plus 3) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 0, 2 layers. -/
+def pair02 : Turn where
+  n := 2
+  d := 2
+  start :=
+    [[[1, 1, 1, 0], [0, 1, 1, 0]], [[0, 0, 0, 1], [1, 0, 0, 1]]]
+  block :=
+    [[[0, 1, 0, 0], [1, 0, 1, 1]], [[0, 0, 0, 1], [1, 0, 1, 1]]]
+  tour :=
+    [[2, 5, 1, 2, 1, 2, 5, 1, 2, 0], [0, 2, 1, 2, 5, 1, 2, 1, 5]]
+  strand :=
+    [[[0, 0], [2, 0, 3, 0], [0, 0], [2, 2, 2, 0, 3, 3, 3, 0]]]
+
+theorem pair02_good : pair02.Good turnsOne climbOne (plus 0) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 0, 3 layers. -/
+def pair03 : Turn where
+  n := 3
+  d := 2
+  start :=
+    [[[1, 1, 0, 0], [0, 1, 1, 0]], [[0, 1, 0, 1], [0, 0, 1, 1]], [[0, 0, 1, 1], [1, 0, 1, 0]]]
+  block :=
+    [[[0, 1, 0, 1], [1, 0, 1, 0]], [[0, 0, 1, 1], [1, 0, 1, 0]]]
+  tour :=
+    [[2, 5, 1, 2, 2, 1, 1, 3, 0, 3, 3, 0, 0], [0, 3, 3, 0, 0, 4, 3, 0, 0, 3, 3, 0, 4]]
+  strand :=
+    [[[0, 0], [2, 2, 0, 3, 3, 0], [2, 2, 0, 3, 3, 0], [0, 0]]]
+
+theorem pair03_good : pair03.Good turnsOne climbOne (plus 0) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 1, 2 layers. -/
+def pair12 : Turn where
+  n := 2
+  d := 2
+  start :=
+    [[[1, 1, 0, 0], [0, 1, 1, 0]], [[0, 0, 1, 1], [1, 0, 0, 1]]]
+  block :=
+    [[[0, 1, 0, 1], [1, 0, 1, 0]], [[0, 0, 1, 1], [1, 0, 1, 0]]]
+  tour :=
+    [[2, 5, 1, 3, 1, 3, 0, 3, 0], [0, 2, 1, 2, 5, 1, 3, 0, 4]]
+  strand :=
+    [[[0, 0], [2, 2, 0, 3, 3, 0], [2, 2, 0, 3, 3, 0], [0, 0]]]
+
+theorem pair12_good : pair12.Good turnsOne climbOne (plus 1) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 1, 3 layers. -/
+def pair13 : Turn where
+  n := 3
+  d := 2
+  start :=
+    [[[1, 1, 0, 1], [0, 1, 1, 0]], [[1, 1, 1, 0], [0, 0, 0, 1]], [[0, 0, 0, 1], [1, 0, 0, 1]]]
+  block :=
+    [[[0, 1, 0, 0], [1, 0, 1, 1]], [[0, 0, 0, 1], [1, 0, 1, 1]]]
+  tour :=
+    [[2, 5, 1, 3, 0, 4, 2, 0, 2, 2, 2, 0, 3, 0], [0, 0, 2, 1, 1, 2, 0, 2, 0, 3, 0, 4]]
+  strand :=
+    [[[0, 0], [2, 0, 3, 0], [0, 0], [2, 2, 2, 0, 3, 3, 3, 0]]]
+
+theorem pair13_good : pair13.Good turnsOne climbOne (plus 1) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 2, 2 layers. -/
+def pair22 : Turn where
+  n := 2
+  d := 2
+  start :=
+    [[[1, 1, 1, 1], [0, 0, 0, 1]], [[0, 0, 1, 1], [1, 0, 0, 0]]]
+  block :=
+    [[[0, 1, 0, 1], [1, 0, 1, 0]], [[0, 0, 1, 1], [1, 0, 1, 0]]]
+  tour :=
+    [[2, 2, 5, 1, 2, 2, 2, 0, 4], [0, 2, 1, 5, 1, 1, 2, 0, 0]]
+  strand :=
+    [[[0, 0], [2, 2, 0, 3, 3, 0], [2, 2, 0, 3, 3, 0], [0, 0]]]
+
+theorem pair22_good : pair22.Good turnsOne climbOne (plus 2) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 2, 3 layers. -/
+def pair23 : Turn where
+  n := 3
+  d := 2
+  start :=
+    [[[1, 1, 0, 1], [0, 0, 1, 1]], [[1, 1, 1, 0], [0, 0, 0, 1]], [[0, 0, 0, 1], [1, 0, 0, 1]]]
+  block :=
+    [[[0, 1, 0, 0], [1, 0, 1, 1]], [[0, 0, 0, 1], [1, 0, 1, 1]]]
+  tour :=
+    [[2, 2, 5, 1, 2, 1, 3, 3, 3, 1, 5, 1, 3, 0], [0, 0, 2, 1, 1, 5, 1, 2, 1, 3, 1, 2, 5]]
+  strand :=
+    [[[0, 0], [2, 0, 3, 0], [0, 0], [2, 2, 2, 0, 3, 3, 3, 0]]]
+
+theorem pair23_good : pair23.Good turnsOne climbOne (plus 2) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 3, 2 layers. -/
+def pair32 : Turn where
+  n := 2
+  d := 2
+  start :=
+    [[[1, 1, 1, 0], [0, 1, 0, 1]], [[0, 0, 0, 1], [0, 1, 1, 0]]]
+  block :=
+    [[[0, 1, 0, 0], [1, 0, 1, 1]], [[0, 0, 0, 1], [1, 0, 1, 1]]]
+  tour :=
+    [[2, 5, 1, 3, 1, 5, 1, 2, 0, 4], [0, 3, 1, 3, 3, 0, 2, 0]]
+  strand :=
+    [[[0, 0], [2, 0, 3, 0], [0, 0], [2, 2, 2, 0, 3, 3, 3, 0]]]
+
+theorem pair32_good : pair32.Good turnsOne climbOne (plus 3) 0 Fin.val := by
+  decide +kernel
+
+/-- Four neighbours: the closing the place 3, 3 layers. -/
+def pair33 : Turn where
+  n := 3
+  d := 2
+  start :=
+    [[[0, 1, 0, 1], [0, 0, 1, 1]], [[1, 1, 0, 0], [0, 0, 1, 1]], [[0, 0, 1, 1], [0, 1, 1, 0]]]
+  block :=
+    [[[0, 1, 0, 1], [1, 0, 1, 0]], [[0, 0, 1, 1], [1, 0, 1, 0]]]
+  tour :=
+    [[0, 2, 2, 0, 2, 1, 1, 5, 1, 3, 0, 4, 3, 5], [3, 3, 0, 2, 2, 0, 3, 0, 4, 0, 0, 2, 0]]
+  strand :=
+    [[[0, 0], [2, 2, 0, 3, 3, 0], [2, 2, 0, 3, 3, 0], [0, 0]]]
+
+theorem pair33_good : pair33.Good turnsOne climbOne (plus 3) 0 Fin.val := by
+  decide +kernel
 
 end TurnBlocks
