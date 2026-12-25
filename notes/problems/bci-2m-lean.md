@@ -16,8 +16,15 @@ an axiom:
 > image is an affine function of the `i`-th coordinate, with coefficients that depend on the
 > coordinates before `i` only.
 
-What Lean is to prove is our own part: **a regular uniform `c'` that keeps the web of an aperiodic
-chord is conjugate, in the group of the web, to a generator of the translations.**
+What Lean proves is our own part: **a regular uniform `c'` that keeps the web of an aperiodic
+chord has a power `c'^u`, `u` prime to `n`, conjugate in the group of the web to the translation
+by 1** (`exists_conj_pow_eq_shift`), and hence BCI given the normal form
+(`isBCI_two_mul_of_normalForm`).
+
+In Lean the hypothesis (`NormalForm d`, `BCIOfNormalForm.lean`) is asked only of the `c'` that come
+from an isomorphism of the webs of two aperiodic chords, as in the paper. For `n = 2m` it is asked
+of the divisors `2d`, `d | m`; the odd divisors enter by `IsBCI m`, a second hypothesis
+(Kovács–Somlai, arXiv:2509.02778, Theorem 1.3, p. 2).
 
 ## A shorter road than the paper text
 
@@ -35,7 +42,7 @@ So one step, the same at every level, replaces the bottom level, the twist lemma
 lemma. It does not use `p_0 = 2` nor the order of the primes: it is stated for any finite family of
 distinct primes. *Test before formalising:* `scripts/bci_2m_end_to_end.js` with its bottom block
 removed and its level loop started at the bottom (6.2\* checked there too), on 3; 3,5; 5,7; 3,5,7;
-5,11,31; 3,5,7,11: 2,186,187 instances, no failure. The paper text is not changed by this note.
+5,11,31; 3,5,7,11: 2,186,197 instances, no failure. The paper text is not changed by this note.
 
 Two more simplifications, checked by the formalisation itself:
 - clusters are not needed in Lemma Q: rows are the same at every note fibre, so the levels seen by
@@ -45,29 +52,31 @@ Two more simplifications, checked by the formalisation itself:
 
 ## Rows
 
-Points are `V = ∀ i : Fin k, ZMod (p i)`; `A : Set V`; a symmetry of the web is a pair `(σ, τ)` of
-permutations of `V` with `z − y ∈ A ↔ τ z − σ y ∈ A` (`KeepsWeb`, `BCITwoQP.lean`). `Agree m x y`:
-equal coordinates before level `m` (same `m`-fibre). Files are in `MusicConjectures/Chords/`.
+Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of the web is a pair
+`(σ, τ)` of permutations with `z − y ∈ A ↔ τ z − σ y ∈ A` (`KeepsWeb`, `BCITwoQP.lean`).
+`Agree m x y`: equal coordinates before level `m` (same `m`-fibre). Files are in
+`MusicConjectures/Chords/`. Every row is proved, with no `sorry`; the axioms are `propext`,
+`Classical.choice` and `Quot.sound` only.
 
-| # | Statement | Paper | What exists | Lines (estimate) | Needs | Status |
-|---|---|---|---|---|---|---|
-| 1 | Slices are constant: fibre maps in a group of order prime to `q`, layer shifts `a`, `a'` in a `q`-group: slices are invariant under `a' − a` | Lemma S (b) steps 2–3, (K) step 3 | Mathlib `Sylow`, `RegularWreathProduct` | 150 | — | planned |
-| 2 | Setting: `Agree`, `mu`, `Uniform`; closed under product and inverse; the group `uniformWeb A` | section 4 | Mathlib `Pi`, `ZMod` | 200 | — | planned |
-| 3 | Subgroups of `V` are products of coordinate groups; `Nstar`, `H_l`, periods of a row, `Sees` | section 1, (H) | Chinese remainders in Mathlib | 150 | 2 | planned |
-| 4 | Lemma T: symmetries keep "row sees level `l`"; twins go to twins | `bci-2m-k4-rest.md` section 0 | — | 100 | 2, 3 | planned |
-| 5 | Unitriangular maps: order prime to every other prime | `W_{≥i}` in section 4 | Mathlib Cauchy | 80 | 2 | planned |
-| 6 | Lemma S (a), (b) on the web | `bci-2m-k5.md` section 2 | — | 200 | 1, 4, 5 | planned |
-| 7 | Transitive `c'`: `c'^δ` keeps the cosets of `H` when `δ • 1 ∈ H` | regularity | Mathlib `IsCycleOn` | 80 | 2 | planned |
-| 8 | 6.2\*\_j at every level `j` | corollary of Lemma S | — | 150 | 6, 7 | planned |
-| 9 | Lemma Theta for `Φ_δ`, multipliers of words in `c'`, `t` | (F2), (F3) | — | 80 | 8 | planned |
-| 10 | Lemma Tr | `bci-2m-class-step-uniform.md` section 1 | — | 150 | 9 | planned |
-| 11 | Lemma Q | same, section 2 | — | 250 | 4, 5, 9 | planned |
-| 12 | Class step: `ρ` constant | same, section 3 | — | 80 | 10, 11 | planned |
-| 13 | Averaging word and equal translations | section 8.3, end-to-end script | — | 120 | 8, 12 | planned |
-| 14 | Induction on levels: normal form ⇒ conjugate to a generator of `⟨t⟩` | section 8.5 | — | 80 | 13 | planned |
-| 15 | From chords on `ZMod n` to `V`, Babai's reduction, periodic chords: `IsBCI n` given the normal form | sections 1, 3 | `BCINoteClocks.lean`, `NerveIso` | 250 | 14 | planned |
+| # | Statement | Paper | File |
+|---|---|---|---|
+| 1 | Slices are constant: `slice_add_eq` | Lemma S (b) steps 2–3, (K) step 3 | `BCISliceShift` |
+| 2 | Setting: `Agree`, `mu`, `Uniform`, the group `uniformWeb A` | section 4 | `BCIUniform` |
+| 3 | Subgroups are products of coordinate groups; `Nstar`, `Hsub`, `rowPer`, `Sees` | section 1, (H) | `BCIUniform`, `BCIWebRows`, `BCITelescoping` |
+| 4 | Lemma T: `sees_map_iff`, `note_twin`, `block_twin` | `bci-2m-k4-rest.md` section 0 | `BCIWebRows` |
+| 5 | Unitriangular maps: `card_unip_coprime` | `W_{≥i}` in section 4 | `BCIWebRows` |
+| 6 | Lemma S on the web: `eq_of_row_shift` | `bci-2m-k5.md` section 2 | `BCIWebRows` |
+| 7 | Regular `c'` and cosets: `pow_sub_mem_iff` | regularity | `BCITelescoping` |
+| 8 | 6.2\* at every level: `rho_eq_of_nstar` | corollary of Lemma S | `BCITelescoping` |
+| 9 | Lemma Theta for powers of `c'`: `mu_pow_eq_one_of` | (F2), (F3) | `BCITelescoping` |
+| 10 | Lemma Tr: `Good.exists_average` | `bci-2m-class-step-uniform.md` section 1 | `BCIClassStep` |
+| 11 | Lemma Q: `Good.exists_const_of_coordinate` | same, section 2 | `BCIResidueGlue` |
+| 12 | Class step: `Good.exists_rho_const` | same, section 3 | `BCIResidueGlue` |
+| 13 | Equal translations: `Good.exists_translation` | section 8.3, end-to-end script | `BCIRegularConj` |
+| 14 | Induction on levels: `exists_conj_pow_eq_shift` | section 8.5 | `BCIRegularConj` |
+| 15 | Periodic chords, Babai's reduction, `IsBCI` given the normal form: `isBCI_of_aperiodic`, `isBCI_of_normalForm`, `isBCI_two_mul_of_normalForm` | sections 1, 3 | `BCIOfNormalForm` |
 
-*Not planned now:* the normal form itself (DMMS, Muzychuk, the Sylow normalisations).
+*Not formalised:* the normal form itself (DMMS, Muzychuk, the Sylow normalisations).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),
-the twist and fibre lemmas, Kovács–Somlai for the odd divisors (the statement covers them, given
-their normal form).
+the twist and fibre lemmas. Kovács–Somlai serves only for the odd divisors, and not at all if these
+have the normal form too (`isBCI_of_normalForm`).

@@ -287,7 +287,8 @@ theorem Good.exists_const_of_coordinate (hp : Function.Injective p) {i j : Fin n
 `rho` one constant, the same on the notes and on the blocks. -/
 theorem Good.exists_rho_const (hp : Function.Injective p) {i : Fin n} (h : Good A i c)
     (hA : (Nstar A i).Nonempty) :
-    ∃ ψ ∈ fibWeb A i, ∃ C, (∀ x, rho (ψ * c * ψ⁻¹).1 i x = C) ∧ ∀ y, rho (ψ * c * ψ⁻¹).2 i y = C := by
+    ∃ ψ ∈ fibWeb A i, ∃ C,
+      (∀ x, rho (ψ * c * ψ⁻¹).1 i x = C) ∧ ∀ y, rho (ψ * c * ψ⁻¹).2 i y = C := by
   obtain ⟨e, he⟩ := hA
   suffices H : ∀ d : ℕ, 0 < d → ∀ c, Good A i c → ∀ C, (∀ x, rho c.1 i x ^ d = C) →
       (∀ y, rho c.2 i y ^ d = C) → ∃ ψ ∈ fibWeb A i, ∃ C,

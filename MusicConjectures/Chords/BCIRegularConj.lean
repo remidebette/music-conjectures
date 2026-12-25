@@ -188,7 +188,8 @@ theorem exists_conj_pow_eq_shift (hp : Function.Injective p) (hA : ∀ i, (Nstar
     induction m with
     | zero =>
       exact fun _ => ⟨1, one_mem _, 1, fun j => by simp, by
-        simpa using ⟨hc, ⟨hc.1, h1, fun _ => agree_zero _ _⟩, ⟨hc.2.1, h2, fun _ => agree_zero _ _⟩⟩⟩
+        simpa using ⟨hc, ⟨hc.1, h1, fun _ => agree_zero _ _⟩,
+          ⟨hc.2.1, h2, fun _ => agree_zero _ _⟩⟩⟩
     | succ m ih =>
       intro hm
       obtain ⟨ψ, hψ, u, hu, hg⟩ := ih (by omega)

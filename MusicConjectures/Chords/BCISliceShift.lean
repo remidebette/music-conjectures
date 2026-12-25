@@ -51,7 +51,8 @@ theorem MonoidHom.exists_commute_lift {K R : Type*} [Group K] [Finite K] [CommGr
   have hsurj : ∃ g ∈ S, φ g = φ g₀ := by
     have hr : IsPGroup q φ.range := hR.to_subgroup _
     let P := S.mapSurjective φ.rangeRestrict_surjective
-    have hP : (⊤ : Subgroup φ.range) = P := (P.maximal_isPGroup.eq_of_le (hr.to_subgroup _) le_top).symm
+    have hP : (⊤ : Subgroup φ.range) = P :=
+      (P.maximal_isPGroup.eq_of_le (hr.to_subgroup _) le_top).symm
     have : φ.rangeRestrict g₀ ∈ (P : Subgroup φ.range) := hP ▸ Subgroup.mem_top _
     obtain ⟨g, hg, hgg⟩ := Subgroup.mem_map.1 this
     exact ⟨g, hg, by simpa using congrArg Subtype.val hgg⟩

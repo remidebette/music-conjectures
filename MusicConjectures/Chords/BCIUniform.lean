@@ -85,7 +85,8 @@ def mu (f : Pt p → Pt p) (i : Fin n) (x : Pt p) : ZMod (p i) := f (x + Pi.sing
 /-- A **uniform** map: at each level, affine in the coordinate of that level, with a non-zero
 multiplier, the coefficients depending on the coordinates before that level only. -/
 def Uniform (f : Pt p → Pt p) : Prop :=
-  ∀ (i : Fin n) (x x' : Pt p), Agree i x x' → f x' i - f x i = mu f i x * (x' i - x i) ∧ mu f i x ≠ 0
+  ∀ (i : Fin n) (x x' : Pt p), Agree i x x' →
+    f x' i - f x i = mu f i x * (x' i - x i) ∧ mu f i x ≠ 0
 
 /-- A map affine at each level is uniform, with the multipliers given. -/
 theorem uniform_of {f : Pt p → Pt p} (m : ∀ i, Pt p → ZMod (p i))
@@ -197,11 +198,13 @@ theorem shift_mem (A : Set (Pt p)) (t : Pt p) : shift t ∈ uniformWeb A :=
 /-! ### Chinese remainders -/
 
 /-- Every point is a multiple of the constant point `1`: the group is cyclic. -/
-theorem exists_nat (hp : Function.Injective p) (w : Pt p) : ∃ N : ℕ, ∀ i, (N : ZMod (p i)) = w i := by
+theorem exists_nat (hp : Function.Injective p) (w : Pt p) :
+    ∃ N : ℕ, ∀ i, (N : ZMod (p i)) = w i := by
   have hc : Pairwise (Function.onFun Nat.Coprime p) := fun i j hij =>
     (Nat.coprime_primes Fact.out Fact.out).2 fun h => hij (hp h)
   let e := ZMod.prodEquivPi p hc
-  have : NeZero (∏ i, p i) := ⟨Finset.prod_ne_zero_iff.2 fun i _ => (Fact.out : (p i).Prime).ne_zero⟩
+  have : NeZero (∏ i, p i) := 
+    ⟨Finset.prod_ne_zero_iff.2 fun i _ => (Fact.out : (p i).Prime).ne_zero⟩
   refine ⟨(e.symm w).val, fun i => ?_⟩
   have h1 : e ((e.symm w).val : ZMod (∏ i, p i)) = w := by simp
   rw [map_natCast] at h1

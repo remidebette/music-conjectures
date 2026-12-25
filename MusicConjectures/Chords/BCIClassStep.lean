@@ -183,7 +183,8 @@ theorem Good.exists_average (hp : Function.Injective p) {i : Fin n} (h : Good A 
       (∀ y, (mu ψ.2 i y * rho c.2 i y) ^ m = X (y - e)) ∧
       (∀ x, X (x + s • 1) = X x) ∧ ∀ x, X x ^ ℓ = C := by
   have hC : C ≠ 0 := h1 0 ▸ pow_ne_zero _ (rho_ne_zero hp h.note.uniform h.note.regular i 0)
-  obtain ⟨b, hb⟩ : ∃ b, K * b % ℓ = 1 := (Nat.exists_mul_mod_eq_one_of_coprime hK hℓ).imp fun _ h => h.2
+  obtain ⟨b, hb⟩ : ∃ b, K * b % ℓ = 1 :=
+    (Nat.exists_mul_mod_eq_one_of_coprime hK hℓ).imp fun _ h => h.2
   obtain ⟨w, hw⟩ : ∃ w, K * b = 1 + ℓ * w := ⟨K * b / ℓ, by
     have := Nat.div_add_mod (K * b) ℓ; omega⟩
   obtain ⟨θ, hθ, hQ, hQ'⟩ := h.exists_prod hp s K

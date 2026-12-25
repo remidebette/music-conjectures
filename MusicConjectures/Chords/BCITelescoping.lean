@@ -75,7 +75,8 @@ theorem pow_sub_mem_iff (hp : Function.Injective p) (hr : Regular σ) {H : AddSu
     rw [← QuotientAddGroup.mk_nsmul, this]
   have h1 := hcyc.pow_apply_eq (Finset.mem_univ (x : Pt p ⧸ H)) (n := δ)
   rw [hF, Finset.card_univ, ← Nat.card_eq_fintype_card, ← hgen, addOrderOf_dvd_iff_nsmul_eq_zero,
-    ← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, QuotientAddGroup.eq_iff_sub_mem] at h1
+    ← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff,
+    QuotientAddGroup.eq_iff_sub_mem] at h1
   exact h1
 
 /-- The vectors that vanish before level `m`. -/
