@@ -680,7 +680,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, the two theorems of the other branch 5,
       and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
       every choice up to 200 notes (below), so none of the 253 is left.
-      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next three items settle 64, 17 and 113 of them, and 236 are left.
+      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 113 and 236 of them, and none is left.
     - *`r = s + x`, with `x` one of `a`, `b`, `a + b`* (`TwoOwnOpposites.lean`, `isHamiltonDecomposableInto_of_differ`): three Hamilton
       cycles in every finite commutative group of 12 elements or more; `-r` can take the place of `r`. The layers are the copies of
       `0`, `a`, `b`, `a + b`. Going round `0`, `a`, `a + b`, `b` is a permutation of the layer and not a step of the group, so
@@ -696,7 +696,14 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - *Small layers* (`SmallTurnLayers.lean`, `isHamiltonDecomposableInto_of_turn`): `r = x` or `r = s + x`, and `x`, `a`, `b` reach a layer of 8, 12 or 16
       places. A start and a block of two layers, found by a search (`scripts/alspach_small_turns.py`) and checked by the kernel
       (`SmallTurnStocks1.lean` to `6`), give three Hamilton cycles for every number of layers of one parity. The 51 pairs found so far settle 113
-      of the 430 up to 72 elements. For the other types the search has found no pair.
+      of the 430 up to 72 elements. For the other types the search has found no pair. When
+      `r = s + x`, computed on a few types with 8 to 16 places: the strands of a block of two layers do not come back above the place where they
+      entered, but `x` further. The theorem does not allow this shift.
+    - *Patterns on a finite quotient* (`OwnPattern.lean`, `OwnPatterns.Sheet.Good.isHamiltonDecomposableInto`): three closed walks on a finite group `Q`,
+      checked once by the kernel, serve every finite commutative group that maps onto `Q` with the multiples of one element `g` as kernel, if the sum of
+      moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite. The 195
+      patterns of 6 to 72 classes (`OwnSheets1.lean` to `6`, found by `scripts/alspach_own_patterns.py`) serve the 236 choices.
+    - From 76 to 100 elements there are 640 choices: 428 settled by these theorems, 3 by the other branch, 209 left.
     - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
       six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8
       or 16 places. Up to the names, their sum is 0, or one is the sum of two others, or they have no relation. Going round the cycles of `a` and `b`,

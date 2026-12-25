@@ -201,6 +201,13 @@ public import MusicConjectures.Paths.FourOwnOpposites
 public import MusicConjectures.Paths.SixOwnSteps
 public import MusicConjectures.Paths.SixOwnStocks
 public import MusicConjectures.Paths.SixOwnOpposites
+public import MusicConjectures.Paths.OwnPattern
+public import MusicConjectures.Paths.OwnSheets1
+public import MusicConjectures.Paths.OwnSheets2
+public import MusicConjectures.Paths.OwnSheets3
+public import MusicConjectures.Paths.OwnSheets4
+public import MusicConjectures.Paths.OwnSheets5
+public import MusicConjectures.Paths.OwnSheets6
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable
