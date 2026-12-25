@@ -788,7 +788,12 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
         Two runs or three give this for each of the six choices with both indices odd. For `2, 3` and `4, 5`, two runs and three runs give a square of the right kind.
         For `1, 1` with `r` near `5 s`, no pattern of 64 classes or fewer was found. There the three tours of the whole group, built from such a walk (`--patterns 128 160`), are the pattern, with 128 classes.
       - *What is missing for every size.* `FibreCorner.lean` needs `m - l` prime to two numbers. When it is not, start the walk with `t` pairs `s, -r`, then `s, r`, and close it with pairs `-s, r`. By computer some `t` from 1 to 11 gives two
-        Hamilton cycles in each of the 440 cases with `m` up to 200 (`scripts/alspach_corner_walks.py --longer 200`), with no rule yet for `t`. For `s - r` of a larger index with `a` and `b`, there is no family yet.
+        Hamilton cycles in each of the 440 cases with `m` up to 200 (`scripts/alspach_corner_walks.py --longer 200`), with no rule yet for `t`.
+        - *A straight walk* (`scripts/alspach_corner_squares.py --straight 120`): start with the edges along `s - r` from an even place to an odd one in one colour and the others in the other colour, two closed tours. A walk
+          that repeats two steps chosen among `s` and `r`, with at most one exception, gives one cycle in each colour in 152 of the 164 cases with `m` up to 120.
+        - *A row of squares* (`--squares 120`): keep the walk of `FibreCorner.lean`, which leaves `p` and `q` cycles, and exchange `max(p, q) - 1` alternating squares too, equally spaced. This serves 79 of the 82
+          cases with `l ≤ m / 2` (`s` and `r` exchanged give the others). Left: `m, l` = `54, 10`; `64, 14`; `120, 22`. There is no rule yet for the place of the squares.
+      - *For `s - r` of a larger index with `a` and `b`*, there is no family yet.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,
