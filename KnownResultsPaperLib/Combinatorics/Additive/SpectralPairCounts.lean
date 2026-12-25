@@ -1,6 +1,11 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSize
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.RingTheory.Norm.Transitivity
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 
 /-!
 # What the numbers of pairs of a spectral rhythm satisfy
@@ -12,6 +17,8 @@ that agree modulo `e`; `power A d` is the sum of `|A(ζ)|²` over the roots of u
 
 * `sum_power`: over the divisors `d` of `e`, the `power A d` add up to `e` times `pairsDvd A e`.
   With `power_nonneg` these are Delsarte's inequalities, on the cycle.
+* `power_ge_totient`: if `Φ_d` does not divide the mask of `A`, then `φ(d) ≤ power A d`, by AM-GM
+  on the integer norm of `A(ζ)` in the `d`-th cyclotomic field.
 * `pairsGcd_eq_zero`: a difference of order `d` in `B` needs `Φ_d` in the mask of `A`, and then
   `power A d = 0` (`power_eq_zero`).
 * `pairsDvd_le`: the classes modulo the cofactor of a prime are small.
@@ -59,6 +66,236 @@ theorem power_eq_zero {A : Finset (ZMod n)} {d : ℕ} (h : cyclotomic d ℤ ∣ 
   Finset.sum_eq_zero fun ξ hξ => by
     rw [Complex.normSq_eq_zero, sum_stdAddChar_neg_eq_zero_iff, (Finset.mem_filter.1 hξ).2]
     exact h
+
+private theorem stdAddChar_injective {n : ℕ} [NeZero n] :
+    Function.Injective (stdAddChar (N := n)) := by
+  intro a b hab
+  have h0 : (stdAddChar (a - b) : ℂ) = 1 := by
+    rw [sub_eq_add_neg, AddChar.map_add_eq_mul, AddChar.map_neg_eq_inv, hab,
+      mul_inv_cancel₀ (by
+        intro hzero
+        have : (stdAddChar b : ℂ) * stdAddChar (-b) = 1 := by
+          rw [← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one]
+        simp [hzero] at this)]
+  have h2 : ∑ x : ZMod n, (stdAddChar (x * (a - b)) : ℂ) = (n : ℂ) := by
+    have : ∀ x : ZMod n, (stdAddChar (x * (a - b)) : ℂ) = 1 := fun x => by
+      rw [show x * (a - b) = x.val • (a - b) by simp [nsmul_eq_mul],
+        AddChar.map_nsmul_eq_pow, h0, one_pow]
+    simp [this]
+  have h3 := AddChar.sum_mulShift (a - b) (ZMod.isPrimitive_stdAddChar n)
+  rw [h2] at h3
+  split_ifs at h3 with heq
+  · exact sub_eq_zero.1 heq
+  · exact absurd h3 (by simpa using (Nat.cast_ne_zero (R := ℂ)).2 (NeZero.ne n))
+
+private theorem card_filter_order_eq {n d : ℕ} [NeZero n] (hd : d ∣ n) :
+    (Finset.univ.filter fun ξ : ZMod n => n / Nat.gcd ξ.val n = d).card = d.totient := by
+  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hd (NeZero.pos n)
+  have : NeZero d := ⟨hd0.ne'⟩
+  obtain ⟨q, hq⟩ := hd
+  have hq0 : 0 < q := Nat.pos_of_ne_zero fun h0 => by rw [h0, mul_zero] at hq; exact NeZero.ne n hq
+  symm
+  rw [← ZMod.card_units_eq_totient d]
+  refine Finset.card_bij (fun (u : (ZMod d)ˣ) _ => (((u : ZMod d).val * q : ℕ) : ZMod n)) ?_ ?_ ?_
+  · intro u _
+    have hlt : (u : ZMod d).val * q < n := by
+      rw [hq]; exact Nat.mul_lt_mul_of_pos_right (u : ZMod d).val_lt hq0
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ _, ?_⟩
+    rw [ZMod.val_natCast_of_lt hlt, hq, Nat.gcd_mul_right,
+      (ZMod.val_coe_unit_coprime u).gcd_eq_one, one_mul, Nat.mul_div_cancel _ hq0]
+  · intro u₁ _ u₂ _ heq
+    have hlt₁ : (u₁ : ZMod d).val * q < n := by
+      rw [hq]; exact Nat.mul_lt_mul_of_pos_right (u₁ : ZMod d).val_lt hq0
+    have hlt₂ : (u₂ : ZMod d).val * q < n := by
+      rw [hq]; exact Nat.mul_lt_mul_of_pos_right (u₂ : ZMod d).val_lt hq0
+    have hval := congrArg ZMod.val heq
+    rw [ZMod.val_natCast_of_lt hlt₁, ZMod.val_natCast_of_lt hlt₂] at hval
+    exact Units.ext (ZMod.val_injective d (Nat.eq_of_mul_eq_mul_right hq0 hval))
+  · intro ξ hξ
+    have hord : n / Nat.gcd ξ.val n = d := (Finset.mem_filter.1 hξ).2
+    have hg : Nat.gcd ξ.val n = q := by
+      have h1 : d * Nat.gcd ξ.val n = n := by
+        rw [← hord, Nat.div_mul_cancel (Nat.gcd_dvd_right _ _)]
+      exact Nat.eq_of_mul_eq_mul_left hd0 (h1.trans hq)
+    have hqdvd : q ∣ ξ.val := hg ▸ Nat.gcd_dvd_left _ _
+    set k := ξ.val / q
+    have hk_mul : k * q = ξ.val := Nat.div_mul_cancel hqdvd
+    have hk_lt : k < d := by
+      rw [← Nat.mul_lt_mul_right hq0, hk_mul, ← hq]
+      exact ξ.val_lt
+    have hk_cop : Nat.Coprime k d := by
+      have h1 : Nat.gcd (k * q) (d * q) = q := by rw [hk_mul, ← hq, hg]
+      rw [Nat.gcd_mul_right] at h1
+      exact Nat.eq_of_mul_eq_mul_right hq0 (h1.trans (one_mul q).symm)
+    refine ⟨ZMod.unitOfCoprime k hk_cop, Finset.mem_univ _, ?_⟩
+    simp [ZMod.coe_unitOfCoprime, ZMod.val_natCast_of_lt hk_lt, hk_mul]
+
+set_option maxHeartbeats 600000 in
+/-- If `Φ_d` does not divide the mask of `A`, the sum of `|A(ζ)|²` over the roots of unity `ζ` of
+order `d` is at least `φ(d)`, by AM-GM on the integer norm of `A(ζ)` in the `d`-th cyclotomic
+field. -/
+theorem power_ge_totient {A : Finset (ZMod n)} {d : ℕ} (hd : d ∣ n)
+    (h : ¬ cyclotomic d ℤ ∣ setMaskPoly A) : (d.totient : ℝ) ≤ power A d := by
+  classical
+  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hd (NeZero.pos n)
+  have : NeZero d := ⟨hd0.ne'⟩
+  have : NeZero (d : ℚ) := ⟨Nat.cast_ne_zero.2 hd0.ne'⟩
+  have : Fact (0 < d) := ⟨hd0⟩
+  have : IsCyclotomicExtension {d} ℚ (CyclotomicField d ℚ) :=
+    CyclotomicField.isCyclotomicExtension d ℚ
+  let ζ : CyclotomicField d ℚ := IsCyclotomicExtension.zeta d ℚ (CyclotomicField d ℚ)
+  have hζ : IsPrimitiveRoot ζ d := IsCyclotomicExtension.zeta_spec d ℚ (CyclotomicField d ℚ)
+  let x : CyclotomicField d ℚ := Polynomial.aeval ζ (setMaskPoly A)
+  -- `x` is integral over `ℤ` because `ζ` is a root of the monic `X ^ d - 1`
+  have hζ_int : IsIntegral ℤ ζ :=
+    ⟨X ^ d - 1, monic_X_pow_sub_C _ hd0.ne', by simp [hζ.pow_eq_one]⟩
+  have hx_int : IsIntegral ℤ x := by
+    have : x = ∑ a ∈ A, ζ ^ a.val := by
+      simp [x, setMaskPoly_def]
+    rw [this]
+    exact IsIntegral.sum _ fun a _ => hζ_int.pow a.val
+  have hmin : minpoly ℚ ζ = cyclotomic d ℚ := by
+    have hroot : Polynomial.aeval ζ (cyclotomic d ℚ) = 0 := by
+      have := hζ.isRoot_cyclotomic hd0
+      rw [IsRoot.def] at this
+      simpa [aeval_def, eval₂_eq_eval_map, map_cyclotomic] using this
+    exact (minpoly.eq_of_irreducible_of_monic (cyclotomic.irreducible_rat hd0)
+      hroot (cyclotomic.monic d ℚ)).symm
+  -- `x ≠ 0` because `Φ_d` does not divide `setMaskPoly A`
+  have hx0 : x ≠ 0 := by
+    intro hx
+    have hdvdQ : cyclotomic d ℚ ∣ (setMaskPoly A).map (Int.castRingHom ℚ) := by
+      rw [← hmin]
+      refine minpoly.dvd ℚ ζ ?_
+      rw [aeval_def, eval₂_map]
+      have hhom : (algebraMap ℚ (CyclotomicField d ℚ)).comp (Int.castRingHom ℚ) =
+          algebraMap ℤ (CyclotomicField d ℚ) := RingHom.ext_int _ _
+      rw [hhom]
+      exact hx
+    have hdvdZ : cyclotomic d ℤ ∣ setMaskPoly A := by
+      have hprim := (cyclotomic.monic d ℤ).isPrimitive
+      exact (Polynomial.IsPrimitive.dvd_iff_fraction_map_dvd_fraction_map (K := ℚ) hprim).2
+        (by simpa [map_cyclotomic_int] using hdvdQ)
+    exact h hdvdZ
+  -- `Algebra.norm ℚ x` is a nonzero integer, so its square is at least 1
+  have hnorm_int : IsIntegral ℤ (Algebra.norm ℚ x) := Algebra.isIntegral_norm ℚ hx_int
+  obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.1 hnorm_int
+  have hnorm_ne : Algebra.norm ℚ x ≠ 0 := Algebra.norm_ne_zero_iff.2 hx0
+  have hz_ne : z ≠ 0 := fun h0 => hnorm_ne (by rw [← hz, h0, map_zero])
+  have hnorm_sq : (1 : ℝ) ≤ (Algebra.norm ℚ x : ℝ) ^ 2 := by
+    have hq : (1 : ℤ) ≤ z ^ 2 := by nlinarith [sq_pos_of_ne_zero hz_ne]
+    have hcast : (Algebra.norm ℚ x : ℝ) = (z : ℝ) := by
+      have := congrArg (Rat.cast (K := ℝ)) hz
+      simpa using this.symm
+    rw [hcast]
+    exact_mod_cast hq
+  -- Rewrite `Algebra.norm ℚ x` as the product over complex embeddings `CyclotomicField d ℚ →ₐ[ℚ] ℂ`
+  have hprod_eq : (Algebra.norm ℚ x : ℝ) ^ 2 =
+      ∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, Complex.normSq (σ x) := by
+    have h1 := Algebra.norm_eq_prod_embeddings ℚ ℂ x
+    have h2 : ((Algebra.norm ℚ x : ℝ) : ℂ) =
+        ∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, σ x := by
+      simpa using h1
+    calc (Algebra.norm ℚ x : ℝ) ^ 2
+        = Complex.normSq ((Algebra.norm ℚ x : ℝ) : ℂ) := by
+            rw [Complex.normSq_ofReal, sq]
+      _ = Complex.normSq (∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, σ x) := by rw [h2]
+      _ = ∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, Complex.normSq (σ x) := map_prod Complex.normSq _ _
+  -- Bijection from `S = {ξ : ZMod n | n / gcd ξ.val n = d}` to embeddings `CyclotomicField d ℚ →ₐ[ℚ] ℂ`
+  let S : Finset (ZMod n) := Finset.univ.filter fun ξ : ZMod n => n / Nat.gcd ξ.val n = d
+  let pb : PowerBasis ℚ (CyclotomicField d ℚ) := hζ.powerBasis ℚ
+  have hpb_gen : pb.gen = ζ := hζ.powerBasis_gen ℚ
+  have hcard_emb : Fintype.card (CyclotomicField d ℚ →ₐ[ℚ] ℂ) = d.totient := by
+    rw [AlgHom.card ℚ (CyclotomicField d ℚ) ℂ,
+      IsCyclotomicExtension.finrank (CyclotomicField d ℚ) (cyclotomic.irreducible_rat hd0)]
+  have hξ_prim : ∀ ξ ∈ S, IsPrimitiveRoot (stdAddChar (-ξ) : ℂ) d := by
+    intro ξ hξ
+    have hord : n / Nat.gcd ξ.val n = d := (Finset.mem_filter.1 hξ).2
+    rw [IsPrimitiveRoot.iff_def]
+    have hpow_one : ∀ m : ℕ, (stdAddChar (-ξ) : ℂ) ^ m = 1 ↔ d ∣ m := by
+      intro m
+      rw [← AddChar.map_nsmul_eq_pow, ← AddChar.map_zero_eq_one (stdAddChar (N := n)),
+        stdAddChar_injective.eq_iff, nsmul_eq_mul, mul_neg, neg_eq_zero]
+      conv_lhs => rw [← ZMod.natCast_zmod_val ξ]
+      rw [← Nat.cast_mul, ZMod.natCast_eq_zero_iff]
+      have hg : Nat.gcd ξ.val n ∣ n := Nat.gcd_dvd_right _ _
+      have hg0 : 0 < Nat.gcd ξ.val n := Nat.gcd_pos_of_pos_right _ (NeZero.pos n)
+      have hdiv : n = d * Nat.gcd ξ.val n := by
+        rw [← hord, Nat.div_mul_cancel hg]
+      have hcop : Nat.Coprime d (ξ.val / Nat.gcd ξ.val n) := by
+        rw [← hord]
+        exact (Nat.coprime_div_gcd_div_gcd hg0).symm
+      have hx_eq : ξ.val = (ξ.val / Nat.gcd ξ.val n) * Nat.gcd ξ.val n :=
+        (Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)).symm
+      constructor
+      · intro hdvd
+        have h0 : d * Nat.gcd ξ.val n ∣ m * ((ξ.val / Nat.gcd ξ.val n) * Nat.gcd ξ.val n) := by
+          rw [← hdiv, ← hx_eq]; exact hdvd
+        rw [← mul_assoc] at h0
+        exact hcop.dvd_of_dvd_mul_right ((Nat.mul_dvd_mul_iff_right hg0).1 h0)
+      · intro hdvd
+        have h0 : d * Nat.gcd ξ.val n ∣ m * (ξ.val / Nat.gcd ξ.val n) * Nat.gcd ξ.val n :=
+          (Nat.mul_dvd_mul_iff_right hg0).2 (dvd_mul_of_dvd_left hdvd _)
+        rw [← hdiv, mul_assoc, ← hx_eq] at h0
+        exact h0
+    exact ⟨(hpow_one d).2 dvd_rfl, fun l hl => (hpow_one l).1 hl⟩
+  let toEmb : S → (CyclotomicField d ℚ →ₐ[ℚ] ℂ) := fun ξ =>
+    pb.lift (stdAddChar (-ξ.1) : ℂ) (by
+      rw [hpb_gen, hmin]
+      have := (hξ_prim ξ.1 ξ.2).isRoot_cyclotomic hd0
+      rw [IsRoot.def] at this
+      simpa [aeval_def, eval₂_eq_eval_map, map_cyclotomic] using this)
+  have htoEmb_inj : Function.Injective toEmb := by
+    intro ξ₁ ξ₂ heq
+    apply Subtype.ext
+    have h1 : (stdAddChar (-ξ₁.1) : ℂ) = stdAddChar (-ξ₂.1) := by
+      have := congrArg (fun σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ => σ pb.gen) heq
+      simpa [toEmb, pb.lift_gen] using this
+    exact neg_injective (stdAddChar_injective h1)
+  have htoEmb_bij : Function.Bijective toEmb :=
+    (Fintype.bijective_iff_injective_and_card toEmb).2
+      ⟨htoEmb_inj, by rw [Fintype.card_coe, card_filter_order_eq hd, hcard_emb]⟩
+  have heval : ∀ ξ : S, toEmb ξ x = ∑ a ∈ A, stdAddChar (-(a * ξ.1)) := by
+    intro ξ
+    have hgen : toEmb ξ ζ = (stdAddChar (-ξ.1) : ℂ) := by
+      simpa [toEmb, hpb_gen] using pb.lift_gen _ _
+    have hx_eq : toEmb ξ x = ∑ a ∈ A, (toEmb ξ ζ) ^ a.val := by
+      simp [x, setMaskPoly_def]
+    rw [hx_eq]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [hgen, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, mul_comm, neg_mul,
+      ZMod.natCast_zmod_val, mul_comm]
+  have hsum_S : ∑ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, Complex.normSq (σ x) = power A d := by
+    rw [← Equiv.sum_comp (Equiv.ofBijective toEmb htoEmb_bij), power, ← Finset.sum_coe_sort S]
+    refine Finset.sum_congr rfl fun ξ _ => ?_
+    simp [Equiv.ofBijective_apply, heval ξ]
+  have hphi_pos : (0 : ℝ) < d.totient := by
+    exact_mod_cast Nat.totient_pos.2 hd0
+  have hamgm : (∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, Complex.normSq (σ x) ^ ((d.totient : ℝ)⁻¹)) ≤
+      ∑ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, (d.totient : ℝ)⁻¹ * Complex.normSq (σ x) :=
+    Real.geom_mean_le_arith_mean_weighted (Finset.univ : Finset (CyclotomicField d ℚ →ₐ[ℚ] ℂ))
+      (fun _ => (d.totient : ℝ)⁻¹)
+      (fun σ => Complex.normSq (σ x))
+      (fun _ _ => by positivity)
+      (by simp [hcard_emb, hphi_pos.ne'])
+      (fun σ _ => Complex.normSq_nonneg _)
+  have h1 : (1 : ℝ) ≤ ∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, Complex.normSq (σ x) ^ ((d.totient : ℝ)⁻¹) := by
+    have hprod_rpow : (∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, Complex.normSq (σ x)) ^ ((d.totient : ℝ)⁻¹) =
+        ∏ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, Complex.normSq (σ x) ^ ((d.totient : ℝ)⁻¹) := by
+      refine Finset.induction_on (Finset.univ : Finset (CyclotomicField d ℚ →ₐ[ℚ] ℂ)) ?_ ?_
+      · simp
+      · intro a s ha ih
+        rw [Finset.prod_insert ha, Finset.prod_insert ha,
+          Real.mul_rpow (Complex.normSq_nonneg _)
+            (Finset.prod_nonneg fun _ _ => Complex.normSq_nonneg _), ih]
+    rw [← hprod_rpow, ← hprod_eq]
+    exact Real.one_le_rpow hnorm_sq (by positivity)
+  have h2 : ∑ σ : CyclotomicField d ℚ →ₐ[ℚ] ℂ, (d.totient : ℝ)⁻¹ * Complex.normSq (σ x) =
+      (d.totient : ℝ)⁻¹ * power A d := by
+    rw [← Finset.mul_sum, hsum_S]
+  have h3 : (1 : ℝ) ≤ (d.totient : ℝ)⁻¹ * power A d := h1.trans (hamgm.trans_eq h2)
+  exact (le_inv_mul_iff₀ hphi_pos).1 h3 |>.trans_eq' (mul_one _)
 
 theorem pairsDvd_eq_sum {e : ℕ} (he : e ∣ n) (A : Finset (ZMod n)) :
     pairsDvd A e = ∑ g ∈ n.divisors with e ∣ g, pairsGcd A g := by

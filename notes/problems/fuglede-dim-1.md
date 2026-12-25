@@ -222,6 +222,12 @@ is proved with the equal splitting of a node, without the bound on its level.
   numbers of pairs (`SpectralPairCounts.lean`), in 82 cases. The three steps had settled 15 onsets by
   computer, and stopped, for 45, at the zero set {3, 9, 10, 30, 90, 135, 270}
   ([fuglede-270.md](fuglede-270.md)).
+- **378 = 3³·2·7 is known**: same form `p^n q r` (Zhang, Thm 1.2; Uyar, Thm A). **In Lean, every size**
+  (`SpectralThreeHundredSeventyEight.lean`, `fugledeOnClock_threeHundredSeventyEight`): 63 onsets by
+  `exists_isTiling_of_card_eq_pow_mul` (`SpectralOddSize.lean`), 21 by the numbers of pairs with the
+  AM-GM lower bound `power_ge_totient` (`φ(d) ≤ power A d` whenever `Φ_d ∤ A`, in
+  `SpectralPairCounts.lean`), in 72 cases. Adding `--amgm` to `scripts/fuglede_case_tree.py` (splitting
+  on `Φ_d | A` with the AM-GM bound) shrinks `270, 15` from 155 to 94 leaves and `378, 21` from 163 to 77.
 - **360 = 2³·3²·5, computed, not in Lean: 30 onsets**, the only size the steps of
   `scripts/fuglede_three_primes.py` leave there. The numbers of pairs of A and of its spectrum by the
   order of their difference satisfy Delsarte's inequalities, the zeros each gives the other, and for

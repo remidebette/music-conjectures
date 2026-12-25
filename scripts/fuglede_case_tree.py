@@ -49,7 +49,7 @@ from multiprocessing import Pool
 
 import highspy
 import numpy as np
-from fuglede_pair_counts import factor, pair_counts, random_pair
+from fuglede_pair_counts import factor, pair_counts, phi, random_pair
 
 INF = highspy.kHighsInf
 
@@ -99,6 +99,18 @@ class Problem:
             levels = [[(p, s) for s in itertools.combinations(range(1, e + 1), e - self.v[p])]
                       for p, e in f.items()]
             self.clauses = [self.orders_of(c)[0] for c in itertools.product(*levels)]
+        self.amgm = {d: self.amgm_bound(d) for d in self.orders}
+
+    def amgm_bound(self, d):
+        """Lower bound on P_d when Phi_d does not divide the mask: phi(d) in general, and
+        ceil(phi(d) * p^(2 / phi(d))) when d = p^i with p | K."""
+        ph = phi(d)
+        f = factor(d)
+        if len(f) == 1:
+            p = next(iter(f))
+            if self.k % p == 0:
+                return int(-(-ph * (p ** (2.0 / ph)) // 1))
+        return ph
 
     @staticmethod
     def orders_of(choice):
@@ -118,22 +130,51 @@ class Problem:
         a, b = divmod(q, s)
         return b * (c + p * (a + 1)) ** 2 + (s - b) * (c + p * a) ** 2
 
-    def close(self, state):
+    def close(self, state, use_phi=False):
         """Add the excluded powers of primes; None on a contradiction. state[side, d] says whether
-        some difference of that side has order d."""
+        some difference of that side has order d; state['phi', side, d] says whether Phi_d divides
+        the mask of that side."""
         state = dict(state)
-        for side in "AB":
-            for p, e in self.f.items():
-                powers = [p**i for i in range(1, e + 1)]
-                present = sum(1 for d in powers if state.get((side, d)))
-                if present > self.v[p]:
-                    return None
-                if present == self.v[p]:
-                    for d in powers:
-                        state.setdefault((side, d), False)
+        changed = True
+        while changed:
+            changed = False
+            if use_phi:
+                for side, other in (("A", "B"), ("B", "A")):
+                    for d in self.orders:
+                        if state.get((side, d)) is True and state.get(("phi", other, d)) is not True:
+                            if state.get(("phi", other, d)) is False:
+                                return None
+                            state[("phi", other, d)] = True
+                            changed = True
+                        if state.get(("phi", side, d)) is False and state.get((other, d)) is not False:
+                            if state.get((other, d)) is True:
+                                return None
+                            state[(other, d)] = False
+                            changed = True
+            for side in "AB":
+                other = "B" if side == "A" else "A"
+                for p, e in self.f.items():
+                    powers = [p**i for i in range(1, e + 1)]
+                    present = sum(1 for d in powers if state.get((side, d)) is True)
+                    if present > self.v[p]:
+                        return None
+                    if present == self.v[p]:
+                        for d in powers:
+                            if (side, d) not in state:
+                                state[(side, d)] = False
+                                changed = True
+                    if use_phi:
+                        p_div = sum(1 for d in powers if state.get(("phi", other, d)) is True)
+                        if p_div > self.v[p]:
+                            return None
+                        if p_div == self.v[p]:
+                            for d in powers:
+                                if ("phi", other, d) not in state:
+                                    state[("phi", other, d)] = False
+                                    changed = True
         return state
 
-    def rows(self, state):
+    def rows(self, state, use_amgm=False):
         """Conditions c . x >= b (or = b) on x = (x(A), x(B)); None on a contradiction."""
         rows, k, one = [], self.k, np.ones(self.size, int)
         for side, other, shift in (("A", "B", 0), ("B", "A", self.size)):
@@ -144,7 +185,11 @@ class Problem:
             add(one, k * (k - 1), True)
             for d in self.orders:
                 c, c0 = self.power[d]
-                add(c, -c0, bool(state.get((other, d))))
+                phi_val = state.get(("phi", side, d))
+                if phi_val is False and use_amgm:
+                    add(c, self.amgm[d] - c0, False)
+                else:
+                    add(c, -c0, bool(state.get((other, d)) or phi_val is True))
                 if state.get((side, d)) is not None:
                     unit = np.zeros(self.size, int)
                     unit[self.index[d]] = 1
@@ -167,7 +212,7 @@ class Problem:
                     c, c0 = self.agree[s]
                     add(c, b * (a + 1) ** 2 + (s - b) * a * a - c0)
             for s, groups, bound in self.modular:
-                if all(any(state.get((other, d)) for d in g) for g in groups):
+                if all(any(state.get((other, d)) or state.get(("phi", side, d)) for d in g) for g in groups):
                     if bound is None:
                         return None
                     c, c0 = self.agree[s]
@@ -178,10 +223,10 @@ class Problem:
             rows.append((z, 2, False))
         return rows
 
-    def solve(self, state):
+    def solve(self, state, use_amgm=False):
         """The largest t <= 1 such that every inequality holds with slack t (negative: a
         contradiction), and whether the contradiction holds in exact arithmetic."""
-        rows = self.rows(state)
+        rows = self.rows(state, use_amgm=use_amgm)
         if rows is None:
             return -1.0, True
         nv = 2 * self.size + 1
@@ -240,20 +285,24 @@ class Problem:
         return sum(max(q, 0) for q in total) * self.k * (self.k - 1) < right
 
 
-def expand(problem, state):
+def expand(problem, state, use_amgm=False):
     """Close a node, or split it on the order whose two sides are closest to a contradiction."""
-    state = problem.close(state)
+    state = problem.close(state, use_phi=use_amgm)
     if state is None:
         return "leaf", None
-    t, exact = problem.solve(state)
+    t, exact = problem.solve(state, use_amgm=use_amgm)
     if exact:
         return "leaf", None
+    cands = []
+    if use_amgm:
+        cands += [("phi", s, d) for s in "AB" for d in problem.orders if ("phi", s, d) not in state]
+    cands += [(s, d) for s in "AB" for d in problem.orders if (s, d) not in state]
     best = None
-    for q in ((s, d) for s in "AB" for d in problem.orders if (s, d) not in state):
+    for q in cands:
         gains = []
         for value in (True, False):
-            child = problem.close({**state, q: value})
-            u = -1.0 if child is None else problem.solve(child)[0]
+            child = problem.close({**state, q: value}, use_phi=use_amgm)
+            u = -1.0 if child is None else problem.solve(child, use_amgm=use_amgm)[0]
             gains.append(t - u + (0.5 if u < -1e-7 else 0) + 1e-4)
         if best is None or gains[0] * gains[1] > best[0]:
             best = gains[0] * gains[1], q
@@ -262,19 +311,20 @@ def expand(problem, state):
     return "split", [{**state, best[1]: True}, {**state, best[1]: False}]
 
 
-def tree(problem, jobs, limit):
+def tree(problem, jobs, limit, use_amgm=False):
     start, todo, leaves, left = time.time(), [{}], 0, []
     with Pool(jobs) as pool:
         while todo and time.time() - start < limit:
             batch, todo = todo[-1500:], todo[:-1500]
-            for kind, value in pool.map(partial(expand, problem), batch, chunksize=1):
+            for kind, value in pool.map(partial(expand, problem, use_amgm=use_amgm), batch, chunksize=1):
                 if kind == "leaf":
                     leaves += 1
                 elif kind == "open":
                     left.append(value)
                 else:
                     todo += value
-    print(f"{problem.n} pulses, {problem.k} onsets: {leaves} cases closed exactly, {len(left)} not "
+    tag = " (amgm)" if use_amgm else ""
+    print(f"{problem.n} pulses, {problem.k} onsets{tag}: {leaves} cases closed exactly, {len(left)} not "
           f"closed, {len(todo)} not reached ({time.time() - start:.0f} s)")
     if left:
         print("  for example", sorted(q for q, value in left[0].items() if value))
@@ -305,6 +355,7 @@ def main():
     ap.add_argument("k", type=int)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--limit", type=float, default=3600, help="seconds")
+    ap.add_argument("--amgm", action="store_true", help="also split on Phi_d | A with AM-GM lower bounds")
     ap.add_argument("--free", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--trials", type=int, default=60)
@@ -315,7 +366,7 @@ def main():
     if a.check:
         check(problem, a.trials)
     else:
-        tree(problem, a.jobs, a.limit)
+        tree(problem, a.jobs, a.limit, use_amgm=a.amgm)
 
 
 if __name__ == "__main__":
