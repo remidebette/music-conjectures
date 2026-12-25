@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Paths.FairClock
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.Cayley
+public import KnownResults.Combinatorics.Graph.CyclicHaarHamiltonian
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Cayley
@@ -135,37 +136,15 @@ theorem triad_isHamiltonian_of_connected (hn : 2 ≤ n) (c : Fin 3 → ZMod n)
 
 /-- **The three reflections generate the dihedral group when the differences of the offsets
 generate the note clock** (`a (c 1 - c 0) + b (c 2 - c 0) = 1`, the hypothesis of
-`FairClock.fair_triad`): `sr x * sr y = r (y - x)`, so the rotations by the differences are in
-the subgroup, hence the rotation by `1`, every rotation, and every reflection `r (c 0 - k) * sr (c 0)`. -/
+`FairClock.fair_triad`): `DihedralGroup.closure_three_reflections`. -/
 theorem closure_triadGens (c : Fin 3 → ZMod n)
     (hconn : ∃ a b : ZMod n, a * (c 1 - c 0) + b * (c 2 - c 0) = 1) :
     Subgroup.closure (triadGens c) = ⊤ := by
-  set T := Subgroup.closure (triadGens c)
-  let K : AddSubgroup (ZMod n) :=
-    { carrier := {d | r d ∈ T}
-      add_mem' := fun {a b} ha hb => by
-        show r (a + b) ∈ T
-        rw [← r_mul_r]; exact T.mul_mem ha hb
-      zero_mem' := by show r 0 ∈ T; rw [← one_def]; exact T.one_mem
-      neg_mem' := fun {a} ha => by
-        show r (-a) ∈ T
-        rw [← inv_r]; exact T.inv_mem ha }
-  have hsr : ∀ i, sr (c i) ∈ T := fun i => Subgroup.subset_closure ⟨i, rfl⟩
-  have hd : ∀ i, c i - c 0 ∈ K := fun i => by
-    show r (c i - c 0) ∈ T
-    rw [← sr_mul_sr]; exact T.mul_mem (hsr 0) (hsr i)
-  have hmul : ∀ (a : ZMod n) {d}, d ∈ K → a * d ∈ K := fun a d hd => by
-    rw [← ZMod.natCast_zmod_val a, ← nsmul_eq_mul]; exact K.nsmul_mem hd _
-  have hall : ∀ k : ZMod n, k ∈ K := by
-    obtain ⟨a, b, hab⟩ := hconn
-    have h1 : (1 : ZMod n) ∈ K := hab ▸ K.add_mem (hmul a (hd 1)) (hmul b (hd 2))
-    intro k
-    simpa using hmul k h1
-  rw [eq_top_iff]
-  rintro (k | k) -
-  · exact hall k
-  · have : r (c 0 - k) * sr (c 0) = sr k := by simp
-    rw [← this]; exact T.mul_mem (hall _) (hsr 0)
+  have hgens : triadGens c = {sr (c 0), sr (c 1), sr (c 2)} := by
+    ext g
+    simp [triadGens, Fin.exists_fin_succ, eq_comm]
+  rw [hgens]
+  exact closure_three_reflections c hconn
 
 /-- **A triad graph is Hamiltonian when the differences of its offsets generate the note
 clock**: `closure_triadGens` and Alspach–Zhang. This covers two offsets differing by a unit

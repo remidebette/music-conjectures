@@ -141,6 +141,7 @@ public import MusicConjectures.Paths.LayerTable
 public import MusicConjectures.Paths.SmallLayers
 public import MusicConjectures.Paths.NoteClockSix
 public import MusicConjectures.Paths.TriadCycles
+public import MusicConjectures.Paths.ChordWebTours
 public import MusicConjectures.Paths.TriadSymmetry
 public import MusicConjectures.Paths.SymmetricChords
 public import MusicConjectures.Paths.SymmetricTetrads
