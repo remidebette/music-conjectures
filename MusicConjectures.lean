@@ -198,6 +198,9 @@ public import MusicConjectures.Paths.FourOwnStocks3
 public import MusicConjectures.Paths.FourOwnStocks4
 public import MusicConjectures.Paths.FourOwnStocks5
 public import MusicConjectures.Paths.FourOwnOpposites
+public import MusicConjectures.Paths.SixOwnSteps
+public import MusicConjectures.Paths.SixOwnStocks
+public import MusicConjectures.Paths.SixOwnOpposites
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable

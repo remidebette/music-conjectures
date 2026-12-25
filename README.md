@@ -190,6 +190,9 @@ generators print).
 | `scripts/alspach_grid.py` | four pieces that grow in two directions, found by a search and kept in `scripts/alspach_grid.json`; `--lean` writes them to `Paths/GridQuads.lean` |
 | `scripts/alspach_involutions.py` | six neighbours, two of them their own opposites: counts the choices up to symmetry, and those whose graph is that of three ordinary steps (computation, not proof) |
 | `scripts/alspach_turns.py` | starts and blocks for two steps equal to their own opposite and two that differ by them; writes `Paths/TurnStocks.lean` |
+| `scripts/alspach_small_turns.py` | the same when `r`, `a` and `b` reach a layer of 8, 12 or 16 places; the search (`alspach_exchange.c`) is kept in `scripts/alspach_small_turns.json`; `--lean` writes `Paths/SmallTurnStocks1.lean` to `6` |
+| `scripts/alspach_four_turns.py` | starts and blocks for four steps equal to their own opposite, kept in `scripts/alspach_four_turns.json`; `--lean` writes `Paths/FourOwnStocks1.lean` to `5` |
+| `scripts/alspach_six_own.py` | three tours for every choice of six steps equal to their own opposite; writes `Paths/SixOwnStocks.lean` |
 | `scripts/alspach_exchanges.py` | the choices where a step makes four tours or more and which theorem settles each (`--left`), and how often exchanges alone join them (computation, not proof) |
 | `scripts/alspach_small_layers.py` | writes `Paths/SmallLayers1.lean` to `4` and `Paths/SmallLayersEven.lean`: for layers of 5 to 16 notes, exchanges that repeat every second gap (`Paths/LayerBases.lean` says what the kernel checks) |
 | `scripts/alspach_pair_layers.py` | writes `Paths/SmallLayersPair.lean`: the same for layers of 8, 12, 16 and 20 places that are not cyclic (`Paths/LayerTablePair.lean`) |

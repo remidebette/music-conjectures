@@ -184,6 +184,39 @@ says, and is unconfirmed.
 four exchanges, each changing the number of tours by exactly one? *Answer: three can, 4, 3, 2, 1. Four cannot:
 after an even number of such changes the number of tours is still even.*
 
+## Step 9. More than one note clock at a time
+
+**Idea.** A note clock is one circle: one step, the semitone, can reach everything. Now combine two choices
+that do not mix, for example a note and one of two octaves, or a note and one of four instruments. A step may
+change both at once. No single step reaches everything any more. In mathematics this is a finite commutative
+group that is not cyclic, and Alspach's question is asked for all of them.
+
+Three things change.
+
+- *Layers.* Two of the steps stay in a part of the places, a layer, and the third climbs from layer to layer.
+  Share out each layer among two tours, then exchange moves between neighbouring layers until three tours are
+  left. This works best when the layers are large.
+- *A block to repeat.* When the layers are small, find three tours on a few layers, and a block of two layers
+  where each tour leaves above the place where it came in. The block can then be inserted again and again, as a
+  repeated bar makes a piece longer without a change to its beginning or its end. A finite check then proves
+  the result for every length.
+- *Steps that are their own opposite.* On a note clock only the half turn, the tritone on 12 notes, leads to the
+  same place up and down. With two octaves, "change octave" is another. Such a step gives one neighbour, not two,
+  so six neighbours come from three steps when none is of this kind, four when two are, five when four are, and
+  six when all are.
+
+With four or six steps of that last kind, three tours always exist. With two of them, or none, most cases are
+proved, and the problem note counts what is left. A preprint claims all of it, and is unconfirmed (step 6).
+
+**Play.** Take the notes C, E♭, G♭ and A in two octaves, eight places. The steps are "up or down a minor third"
+and "change octave". Walk through all eight places and come back, with moves of both kinds.
+
+**Read.** Lean, in `MusicConjectures/Paths/`: `StepBlocks.lean` for the block that repeats,
+`FourOwnOpposites.lean` and `SixOwnOpposites.lean` for the last kind of step. Only the heads of the files.
+
+**Question.** A place has six neighbours, and two of the steps are their own opposite. How many steps are there
+in all? *Answer: four. The two give one neighbour each, and the two others give two each.*
+
 ## After that
 
 The problem note has every statement with its Lean name, the table of cases not covered, and

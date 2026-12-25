@@ -703,7 +703,10 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       and round those of `c` and `d`, are two permutations of the layer (`FourOwnSteps.lean`). For each of the three kinds, each place where the
       layers close and each parity of their number, there is a start and a block of two layers: 64 pairs, found by `scripts/alspach_four_turns.py`
       and checked by the kernel (`FourOwnStocks1.lean` to `5`). The preprint claims this case too.
-    - Six steps equal to their own opposite: the group has 8, 16, 32 or 64 elements. Not treated here.
+    - *Six steps equal to their own opposite* (`SixOwnOpposites.lean`, `isHamiltonDecomposableInto_of_six_own_opposites`): **six different elements, none 0,
+      twice each of them 0, that generate the group, give three Hamilton cycles.** The group has 8, 16, 32 or 64 elements. Some of the six generate it
+      with no relation between them, and the others are sums of these. The kernel has checked three tours for each choice of the others, 86 in all
+      (`SixOwnStocks.lean`, written by `scripts/alspach_six_own.py`). The preprint claims this case too.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
     particular to note clocks. Of the products of two note clocks up to 48 elements, 1 425 choices are
     not covered by the refereed theorems compared; how many our theorems settle was not counted.
