@@ -1,0 +1,118 @@
+# Learning fair tours
+
+Start here to learn one question, with a tutor (a person or a program) or alone: a tour plays every
+chord once, so it uses some moves more than others; can a list of tours, taken together, use every
+move equally? The question is L. Gillibert's:
+
+- **G**: L. Gillibert, *The Fair Traversal Conjecture*, note of 17 November 2026, 2 pages,
+  [github.com/Gillibert/ConjecturesGillibert](https://github.com/Gillibert/ConjecturesGillibert/blob/main/fair_traversal_conjecture.tex)
+
+The summaries are our own words. [`../problems/gillibert-fair-traversal.md`](../problems/gillibert-fair-traversal.md)
+says what is proved, what is only computed and what is still open. It is a reference, not an
+introduction.
+
+## For the tutor
+
+- Take the steps in order. Each has an idea, something to play, where to read, the Lean file, and
+  a question with its answer. Move on when the question is answered without help.
+- Play first, name second. Any keyboard will do.
+- The docstring at the top of each Lean file says in plain words what it proves. Read it before the
+  proofs, and never ask the learner to read a proof.
+- What something sounds like is for the learner to say. Nothing here claims it.
+- Do not give the answer with the question.
+
+Lean paths are from `MusicConjectures/`.
+
+## Step 1. A tour, and a fair list
+
+**Idea.** Take the 24 major and minor triads and the three moves P (C major to C minor), L (C major
+to E minor) and R (C major to A minor); each move keeps two notes and undoes itself. Draw a line
+between two triads for each move: 36 lines, 12 of each kind. A *tour* plays the 24 triads once
+each, every step a move, so it goes along 23 of the 36 lines. A list of tours, repeats allowed, is
+*fair* when every line is used by the same number of tours of the list.
+
+**Play.** C major, C minor (P), A♭ major (L), F minor (R), F major (P): the start of a tour.
+
+**Read.** G p. 1 for the question, asked for every graph that looks the same from each of its
+points. Lean: `fair_plr` in `Paths/FairTriads.lean`.
+
+**Question.** A fair list has r tours and every line is in k of them. What ties r and k?
+*Answer: 23 r = 36 k, so r is a multiple of 36.*
+
+## Step 2. Transposing does half the work
+
+**Idea.** Transpose or invert every chord of a tour and you get another tour, with the same moves
+in the same order. The 24 ways of doing so carry any P line to any other P line twice over. So a
+tour with p steps of P, taken in its 24 versions, uses every P line 2p times, and a list is fair as
+soon as its tours, in all their versions, use P, L and R equally often in total. One tour cannot (23
+is not a multiple of 3), three can: tours with 7, 8, 8 steps of P, L, R, with 8, 7, 8 and with 8, 8, 7.
+
+**Play.** The five chords of step 1, then the same up a whole step: D major, D minor, B♭ major,
+G minor, G major. Same moves, another tour's start.
+
+**Read.** Lean: `card_translates` in `Paths/FairCayleyAverage.lean` (the count, for any group); `fair_triad` in
+`Paths/FairClock.lean` (three such moves on a note clock of any size); `fair_dihedral` in
+`Paths/FairDihedral.lean` (rotations allowed too).
+
+**Question.** With those three tours in their 24 versions, how many tours are there and how often is
+each line used? *Answer: 72 tours, each line 46 times (23 steps of each kind, twice over).*
+
+## Step 3. Seven notes in three registers
+
+**Idea.** A set of 21 sounds where the order of two moves matters: the seven notes of C major,
+each in a low, a middle and a high register. The move c keeps the note and changes register (low to
+middle, middle to high, high to low). The move n keeps the register and goes up the scale: by one
+note in the low register, by two (a third) in the middle one, by four (a fifth) in the high one;
+after B comes C again. The lines of n and the lines of c are 21 each. These moves make the group of
+order 21 that is not commutative, and 21 = 3 × 7 is the smallest case of "order p q".
+
+**Play.** C low to D low; C middle to E middle; C high to G high. Then from C low: c then n, and
+n then c.
+
+**Read.** [`../problems/gillibert-fair-traversal.md`](../problems/gillibert-fair-traversal.md),
+"Groups of order pq". Lean: `fair_order_pq` in `Paths/FairOrderPQ.lean`.
+
+**Question.** From C low, where do "c then n" and "n then c" end?
+*Answer: E middle and D middle.*
+
+## Step 4. Few jumps, many jumps
+
+**Idea.** Call a step of n a *jump*. A tour of the 21 sounds has 20 steps. As in step 2, a tour
+has 21 versions (shift every note along the scale; or change every register while doubling each
+note's place counted from C), and a list is fair when its tours use n and c equally in total:
+10 jumps a tour on average. Playing the low
+register through, then the middle, then the high takes 18 jumps. The fewest is 6: play the three
+registers of a note, jump, and so on. Then you arrive on a note in one register and leave it from
+another, so two jumps in a row are never in the same register: a *turning order* of the seven
+notes. Two tours of 6 jumps for one of 18 make the average 10.
+
+**Play.** 18 jumps: C D E F G A B low, then B D F A C E G middle, then G D A E B F C high.
+6 jumps: C low, middle, high; G high, low, middle; B middle, high, low; A low, middle, high;
+E high, middle, low; F low, high, middle; D middle, high, low.
+
+**Read.** The note, "One line outside N". Lean: `HasTurningOrder` and `exists_turning_order` in
+`Paths/TurningOrder.lean`; `fair_order_three_mul_prime` in `Paths/FairOrderThreePrime.lean` (three
+registers, any prime number of notes, any choice of moves).
+
+**Question.** In the tour with 6 jumps, which jumps are fifths, and why can two jumps in a row not
+be in the same register? *Answer: C to G and A to E, in the high register. Arriving and leaving in
+one register plays that register only; the note's two other registers would need a second visit.*
+
+## Step 5. Five registers: what is not known
+
+**Idea.** With five registers or more (the smallest case is a note clock of 11 notes in five
+registers, n going by 1, 3, 9, 5 and 4 notes), nobody has a rule that makes a turning order for
+every size. One exists in every case with fewer than 2000 sounds, from tables checked in Lean.
+The proof of fairness does not need the fewest jumps: for 11 notes in five registers the fewest is
+10 and it can do with 18, so most notes may be visited twice. Tours within that allowance are
+found by search in every case tried, and no proof says they always exist.
+
+**Play.** Nothing new: go back to step 4 and play a tour of your own with 7 or 8 jumps, visiting
+one note twice.
+
+**Read.** The note, "A weaker target for q ≥ 5" and what follows it. Lean:
+`fair_order_pq_of_turning` in `Paths/FairOrderThreePrime.lean` (fair as soon as turning orders
+exist); `fair_order_pq_of_lt_two_thousand` in `Paths/FairOrderPQSmall.lean`.
+
+**Question.** A tour that visits one note twice and the others once has how many jumps at least?
+*Answer: one more than the fewest, each visit but the last being left by a jump.*
