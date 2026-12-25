@@ -194,6 +194,7 @@ generators print).
 | `scripts/alspach_walk_patterns.py` | patterns on a finite quotient whose three walks close at different heights, for three ordinary steps, kept in `scripts/alspach_walk_patterns.json`; `--lean` writes `Paths/WalkSheets1.lean` to `3` |
 | `scripts/alspach_fibre_squares.py` | two steps equal to their own opposite in groups of `4 n` elements, `n` even: random samples of the exchanges that give three closed walks (computation, not proof) |
 | `scripts/alspach_fibre_left.py` | the same groups: three closed walks found for each choice that no theorem here settles, from 104 to 120 elements (computation, not proof) |
+| `scripts/alspach_corner_walks.py` | the same groups: the two colours exchanged along one closed walk, as in `Paths/FibreCorner.lean`; checks its count of tours and lists the walks that serve the choices left (computation, not proof); `--patterns` adds what it finds to `scripts/alspach_own_patterns.json` |
 | `scripts/alspach_own_patterns.py` | three closed walks on a finite quotient for two steps equal to their own opposite, found by a search and kept in `scripts/alspach_own_patterns.json`; `--lean` writes `Paths/OwnSheets1.lean` to `4` |
 | `scripts/alspach_four_turns.py` | starts and blocks for four steps equal to their own opposite, kept in `scripts/alspach_four_turns.json`; `--lean` writes `Paths/FourOwnStocks1.lean` to `5` |
 | `scripts/alspach_six_own.py` | three tours for every choice of six steps equal to their own opposite; writes `Paths/SixOwnStocks.lean` |

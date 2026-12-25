@@ -99,8 +99,8 @@ def cycles(q: Quotient, sign: int, rng: random.Random):
     return None
 
 
-def attempt(to, start, square: bool, rng: random.Random) -> bool:
-    """Lift, switch at random, exchange one square if asked, and count the tours."""
+def attempt(to, start, square: bool, rng: random.Random) -> dict | None:
+    """Lift, switch at random, exchange one square if asked: the colour of each edge if there are three tours."""
     n = len(to[0])
     edge = lambda x, y: (min(x, y), max(x, y))
     colour, tours = {}, []
@@ -132,16 +132,16 @@ def attempt(to, start, square: bool, rng: random.Random) -> bool:
 
     c, m = rng.randrange(2), n - rng.choice([2, 3, 4])
     if not all(switch(c, i, 1 + i % 2) for i in range(m)):
-        return False
+        return None
     inside = {v for v, _ in tours[c][:m + 1]}
     if not all(switch(1 - c, i, rng.choice([1, 2])) for i in range(n) if tours[1 - c][i][0] not in inside):
-        return False
+        return None
     count = lambda: [pieces(4 * n, [e for e, k in colour.items() if k == c]) for c in range(3)]
     now = count()
     if not square:
-        return now == [1, 1, 1]
+        return colour if now == [1, 1, 1] else None
     if sorted(now[:2]) != [1, 2] or now[2] != 1:
-        return False
+        return None
     for v in range(n):
         (vs, x), (vr, y) = to[0][v], to[1][v]
         w, z = to[1][vs]
@@ -153,10 +153,10 @@ def attempt(to, start, square: bool, rng: random.Random) -> bool:
                 for f in e:
                     colour[f] ^= 1
                 if count() == [1, 1, 1]:
-                    return True
+                    return colour
                 for f in e:
                     colour[f] ^= 1
-    return False
+    return None
 
 
 def way(q: Quotient, rng: random.Random) -> str:

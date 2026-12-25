@@ -13,22 +13,35 @@ order m, m even. The walk is a run of l pairs (s, -r) and one pair (s, r). It ch
 gcd(l - 1, m - 1) cycles, and the second one gcd(l + 1, m + 1) - 1, or 1 when that gcd is 1. FibreCorner.lean proves
 that both are one cycle when the two gcds are 1.
 
+`python scripts/alspach_corner_walks.py --longer 200`: every quotient of 2 m classes, m even up to 200, where d = s - r
+has order m and l d + s + r = 0, l even. When FibreCorner.lean does not serve, neither as it is nor with s and r
+exchanged, the walk is t pairs (s, -r), one pair (s, r), then pairs (-s, r) until it closes. It gives the least t that
+leaves one cycle in each colour, and counts them.
+
 `python scripts/alspach_corner_walks.py 128 160`: for the choices that `alspach_involutions.py` leaves
 (patterns set aside), the walks of the fewest runs that give two Hamilton cycles, with
 
 - `shift`: one of them closes at a or b, which is enough (isHamiltonDecomposableInto_of_odd_shift), or
 - `square`: a square of alternating colours as FibreSquare.lean or FibreOpposite.lean ask.
 
-Computation, not proof.
+`python scripts/alspach_corner_walks.py --patterns 128 160`: for those that no pattern serves yet, when a walk gives
+`shift`, switches along the fibres (alspach_fibre_left.py) give three tours of the whole group. They are added to
+scripts/alspach_own_patterns.json as a pattern whose quotient is the group itself, and
+`alspach_own_patterns.py --lean` writes them for Lean.
+
+Computation, not proof. Lean checks the patterns.
 """
+import json
+import random
 import sys
 from collections import Counter
 from math import gcd
 from multiprocessing import Pool
 
-from alspach_fibre_left import Quotient
+from alspach_fibre_left import Quotient, attempt
 from alspach_fibre_stairs import tour
 from alspach_involutions import left
+from alspach_own_patterns import DATA, MOVES, add, forms, hermite, least, places, serves
 
 PAIRS = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
 
@@ -109,11 +122,17 @@ def exchanged(n: int, taken: set) -> dict:
     return {(v, g): g ^ ((v, g) in taken) for v in range(n) for g in (0, 1)}
 
 
+def steps(q: Quotient) -> tuple[list, list]:
+    """For each step, the place after it and the part of K gained; and the same with `odd` of the part."""
+    name = {v: i for i, v in enumerate(q.base)}
+    to = [[(name[w], p) for w, p in (q.step(v, *g) for v in q.base)] for g in ((1, 0), (0, 1))]
+    return to, [[(w, odd(p)) for w, p in step] for step in to]
+
+
 def starts(choice: tuple) -> tuple:
     size, relation = choice
     q = Quotient(relation)
-    name, n = {v: i for i, v in enumerate(q.base)}, len(q.base)
-    go = [[(name[w], odd(p)) for w, p in (q.step(v, *g) for v in q.base)] for g in ((1, 0), (0, 1))]
+    n, (_, go) = len(q.base), steps(q)
     for runs in (1, 2, 3):
         found: dict = {}
         for taken, some in walks(n, go, runs):
@@ -124,6 +143,50 @@ def starts(choice: tuple) -> tuple:
         if found:
             return size, relation, found
     return size, relation, {}
+
+
+def pattern(relation: tuple, rng: random.Random) -> dict | None:
+    """Three tours of the group, from a walk that gives `shift`, in the form of alspach_own_patterns.py."""
+    q = Quotient(relation)
+    n, (to, go) = len(q.base), steps(q)
+    tries = (attempt(to, colour, False, rng) for runs in (1, 2, 3) for taken, _ in walks(n, go, runs)
+             if cycles(n, go, colour := exchanged(n, taken)) == [1, 1] and use(n, go, colour) == "shift"
+             for _ in range(200))
+    if not (found := next(filter(None, tries), None)):
+        return None
+    (m, k), some = relation
+    group = hermite([(m, 0, 0, 0), (0, k, 0, 0), (0, 0, 2, 0), (0, 0, 0, 2), *some])
+    spots = places(group)
+    near: list = [{p: [] for p in spots} for _ in range(3)]
+    for edge, c in found.items():
+        v, w = (least(group, (*q.base[x // 4], x % 4 & 1, x % 4 >> 1)) for x in edge)
+        near[c][v].append(w)
+        near[c][w].append(v)
+    following, sums = [], []
+    for c in range(3):
+        v, last, line, total = spots[0], None, {}, (0, 0, 0, 0)
+        while v not in line:
+            w = next(w for w in near[c][v] if w != last)
+            line[v] = next(j for j, move in enumerate(MOVES) if add(group, v, move) == w)
+            total = tuple(x + y for x, y in zip(total, MOVES[line[v]]))
+            v, last = w, v
+        assert len(line) == len(spots) and v == spots[0]
+        following.append([line[p] for p in spots])
+        sums.append(total)
+    return {"m": group, "next": following, "v": sums}
+
+
+def write_patterns(rest: list) -> None:
+    found, rng = json.loads(DATA.read_text()), random.Random(5)
+    for size, relation in rest:
+        options = forms(relation)
+        if any(serves(p, options) for p in found):
+            continue
+        if new := pattern(relation, rng):
+            assert serves(new, options)
+            found.append(new)
+            DATA.write_text(json.dumps(found))
+        print(size, relation[0], "added" if new else "none found")
 
 
 def count(most: int) -> None:
@@ -143,13 +206,38 @@ def count(most: int) -> None:
     print(dict(seen))
 
 
+def longer(most: int) -> None:
+    lengths: Counter = Counter()
+    for m in range(8, most + 1, 2):
+        for l in range(2, m - 1, 2):
+            if any(gcd(m - k, m - 1) == 1 == gcd(m - k, m + 1) for k in (l, m - l)):
+                continue
+
+            def ends(k: int, t: int) -> list[int]:
+                """The place j is j d, and m + j is j d + s. k: l, or m - l when s and r are exchanged."""
+                go = [[(m + j, 0) for j in range(m)] + [((j + 1 - k) % m, 0) for j in range(m)],
+                      [(m + (j - 1) % m, 0) for j in range(m)] + [((j - k) % m, 0) for j in range(m)]]
+                down = {m + (j + k - 1) % m for j in range(1, (t - k) % m + 1)}
+                taken = {(j, 0) for j in range(t + 1)} | {(j, 1) for j in range(1, t + 1)} | {(m + t, 1)}
+                return cycles(2 * m, go, exchanged(2 * m, taken ^ {(v, g) for v in down for g in (0, 1)}))
+
+            lengths[next((t for t in range(1, m) if any(ends(k, t) == [1, 1] for k in (l, m - l))), None)] += 1
+    print("least t: how many quotients", dict(sorted(lengths.items(), key=str)))
+
+
 def main() -> None:
+    if sys.argv[1] == "--longer":
+        longer(int(sys.argv[2]))
+        return
     if sys.argv[1] == "--count":
         count(int(sys.argv[2]))
         return
-    lo, hi = map(int, sys.argv[1:3])
+    lo, hi = map(int, sys.argv[-2:])
     with Pool(8) as pool:
         rest = [x for some in pool.imap(left, range(lo, hi + 1, 4)) for x in some]
+        if sys.argv[1] == "--patterns":
+            write_patterns(rest)
+            return
         for size, relation, found in pool.imap(starts, rest):
             print(size, relation[0], {way: (len(some), some[0]) for way, some in found.items()} or "none found")
 

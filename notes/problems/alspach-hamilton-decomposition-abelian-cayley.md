@@ -773,8 +773,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       - *What a proof needs.* For the swap: conditions on the group under which some `i`, `j` serve, in place of a test for each choice. For the square: that one of
         the right kind exists for some way to split the quotient, when the larger index is odd. It does not for every way: of the 39 choices with one index odd that were tried,
         3 had none in some of the 20 random ways.
-      - *From 128 to 160 elements*, 5 choices of 968 are left by the script: indices `1, 1` with `r` near `5 s` (2 choices, 128 elements), `2, 3` (144), `1, 5` and `4, 5` (160). In all, the
-        larger index is odd. `FibreCorner.lean` settles three more, with indices `1, 1` and `r` near `3 s` (2 choices, 128 elements) and `1, 3` (144).
+      - *From 128 to 160 elements*, none of the 1,442 choices is left (474 of them have `n` odd). In the last 8 the larger index is odd. `FibreCorner.lean` settles three, with indices `1, 1` and `r` near `3 s` (2 choices, 128 elements) and
+        `1, 3` (144). Five are settled one by one by patterns (`OwnPattern.lean`): `1, 1` with `r` near `5 s` (2 choices, 128 elements), `2, 3` (144), `1, 5` and `4, 5` (160).
       - *Why the older starts stop there.* For the starts of `FibreDirect.lean` with both shifts `0` or `a + b`, no alternating square is of the right kind. On paper: let `d = s - r`, `M` the subgroup of
         `d`, `a`, `b`, and `m = i s + j r`, `m' = j s + i r` the moves of the two tours after one turn through the `i + j` classes of `M`. Each tour commutes with the
         translations by `M`, so its marks of the two lifts change under `M` by a character, `χ` or `χ'`, with values `0` and `1`: `1` at `a` and at `b`, `χ(m) = 0`, `χ'(m') = 0`. In each tour the two edges of an
@@ -785,7 +785,10 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
         thousands of pairs of Hamilton cycles for each choice), for the choices with both indices odd no pair reached from the start with one step in each colour has a square of the right kind.
         For those with indices `2, 3` and `4, 5`, almost every pair has one.
       - *What works, by computer* (`scripts/alspach_corner_walks.py 128 160`): exchange the colours along one closed walk made of a few runs of pairs `±s, ±r`. When the walk closes at `a` or `b`, so do both tours.
-        Two runs or three give this for each choice left with both indices odd. For `2, 3` and `4, 5`, two runs and three runs give a square of the right kind. No Lean proof yet for these five.
+        Two runs or three give this for each of the six choices with both indices odd. For `2, 3` and `4, 5`, two runs and three runs give a square of the right kind.
+        For `1, 1` with `r` near `5 s`, no pattern of 64 classes or fewer was found. There the three tours of the whole group, built from such a walk (`--patterns 128 160`), are the pattern, with 128 classes.
+      - *What is missing for every size.* `FibreCorner.lean` needs `m - l` prime to two numbers. When it is not, start the walk with `t` pairs `s, -r`, then `s, r`, and close it with pairs `-s, r`. By computer some `t` from 1 to 11 gives two
+        Hamilton cycles in each of the 440 cases with `m` up to 200 (`scripts/alspach_corner_walks.py --longer 200`), with no rule yet for `t`. For `s - r` of a larger index with `a` and `b`, there is no family yet.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,
@@ -819,8 +822,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - *Patterns on a finite quotient* (`OwnPattern.lean`, `OwnPatterns.Sheet.Good.isHamiltonDecomposableInto`): three closed walks on a finite group `Q`,
       checked once by the kernel, serve every finite commutative group that maps onto `Q` with the multiples of one element `g` as kernel, if the sum of
       moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite and
-      walks that close at different heights. The 117 patterns of 8 to 96 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
-      with the parity rule above) serve the 34 choices up to 72 elements, and the 33 of the next item, that no other theorem here settles.
+      walks that close at different heights. The 122 patterns of 8 to 128 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
+      with the parity rule above) serve the 34 choices up to 72 elements, the 33 of the next item, and five from 128 to 160 elements, that no other theorem here settles.
     - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers, 42 by `FibreEven.lean`, 24 by `FibreStairs.lean`, 4 by `FibreDirect.lean` and 5 by the patterns alone, 3 by `LiftedOddOrder.lean` and `IndexTwoAll.lean`, none left.
       Most patterns serve one choice of these sizes. So they settle sizes one by one, and give no argument for all groups.
     - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
