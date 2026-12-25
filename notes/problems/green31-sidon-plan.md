@@ -260,6 +260,28 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
       `C : y² = x⁵ + a x³ + b x` (`b ≠ 0`, `a² - 4b ≠ 0`) over every `𝔽_q` with
       `¬ IsSquare (-1 : F)` (i.e. `q ≡ 3 (mod 4)`, so `f(-x) = -f(x)` forces `2 |S| ≥ q + 1`).
 
+### 1e. Characteristic-2 genus-2 Jacobians `y² + y = f(x)` (`SidonGenusTwoChar2.lean`)
+
+- **Done (`MusicConjectures/Chords/SidonGenusTwoChar2.lean`):** extends genus-2 Jacobians to
+  characteristic `2` (`C : y² + y = f(x)`, `deg f = 5`) with **no squarefree hypothesis** (since
+  `∂/∂y (y² + y - f(x)) = 1`):
+  - `norm_ne_zero_and_deg`: `N(a + b Y) = a² + a b + f b²` satisfies the same strict parity law
+    (`deg(ab) < max(2 deg a, 5 + 2 deg b)` whenever `b ≠ 0`), giving `IsDomain` and
+    `isUnit_iff_const`;
+  - `isIntegrallyClosed` and `isDedekindDomain` via `z + σ z = s ∈ F[X]` (no division by `2` and
+    no `Squarefree f`);
+  - `pointIdeal_mul_conj`: `I_{(x, y)} * I_{(x, y + 1)} = (X - x)` (no ramified points);
+  - `exists_isBabaiSosSidon_classGroup`: exact Babai–Sós Sidon set of size
+    `#{x ∈ F | ∃ y, y² + y = f(x)}`;
+  - `exists_mumford_rep`, `exists_reduced_mumford_rep` (Cantor identity
+    `(⟨v + 1, 1⟩) * mumfordIdeal u v = (⟨u, 0⟩) * mumfordIdeal w₀ (v + 1)`), and
+    `finite_and_natCard_classGroup_le` (`|ClassGroup (HypRing f)| ≤ 3 q² + q + 1 ≤ 4 q²`);
+  - `card_filter_artinSchreier_X_pow_five_add_C`: for every `𝔽_{2^m}` with `gcd(5, 2^m - 1) = 1`
+    (i.e. `4 ∤ m`) and every `c ∈ F`, `2 * |S| = |F|`.
+- **Wired into `GreenSidon.lean`** (keeping `abelianStatement_of` at 15 minimal cases):
+  `abelianStatement_of_surjective_genusTwoChar2`, `abelianStatement_of_addEquiv_genusTwoChar2`, and
+  `abelianStatement_of_addEquiv_genusTwoChar2_pow5_add`.
+
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
 The sharpest litmus test for Obstruction 2: both factors already have exact `√|G_i|`-Sidon sets

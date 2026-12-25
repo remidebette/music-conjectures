@@ -25,6 +25,7 @@ public import MusicConjectures.Chords.SidonClocksOfNine
 public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonGenusTwo
+public import MusicConjectures.Chords.SidonGenusTwoChar2
 public import MusicConjectures.Chords.SidonPolyMod
 public import MusicConjectures.Chords.SidonTorus
 public import MusicConjectures.Chords.SidonUnitSeries
@@ -981,6 +982,73 @@ theorem abelianStatement_of_addEquiv_genusTwo_odd {F : Type*} [Field F] [Fintype
     ring
   refine abelianStatement_of_addEquiv_genusTwo h2 hf hsqf e ?_
   have hcnt := SidonGenusTwo.HypRing.card_filter_isSquare_of_odd_of_not_isSquare_neg_one h2 hm1 hodd
+  omega
+
+/-- Any finite abelian group `G` surjecting onto the characteristic-2 genus-2 Jacobian
+`Additive (ClassGroup (SidonGenusTwoChar2.HypRing f))` (`char F = 2`, `deg f = 5`, no squarefree
+hypothesis needed) with `|G| ≤ 4 * |F| ^ 2` and `|F| ≤ 50 * #{x ∈ F | ∃ y, y² + y = f(x)}`
+satisfies `AbelianStatement G`. -/
+theorem abelianStatement_of_surjective_genusTwoChar2 {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {f : Polynomial F} (h2 : (2 : F) = 0) (hf : f.natDegree = 5)
+    [IsDomain (SidonGenusTwoChar2.HypRing f)]
+    (g : G →+ Additive (ClassGroup (SidonGenusTwoChar2.HypRing f)))
+    (hg : Function.Surjective g)
+    (hG : Fintype.card G ≤ 4 * (Fintype.card F) ^ 2)
+    (hpts : Fintype.card F ≤
+      50 * (haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)
+            #(univ.filter fun x : F => ∃ y : F, y ^ 2 + y = f.eval x))) :
+    AbelianStatement G := by
+  classical
+  have : IsDedekindDomain (SidonGenusTwoChar2.HypRing f) :=
+    SidonGenusTwoChar2.HypRing.isDedekindDomain h2 hf
+  obtain ⟨S, hS, hcard⟩ := SidonGenusTwoChar2.HypRing.exists_isBabaiSosSidon_classGroup h2 hf
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift g hg
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, hcard, Nat.card_eq_fintype_card]
+  have hle : √(Fintype.card G : ℝ) ≤ 2 * (Fintype.card F : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      have : (Fintype.card G : ℝ) ≤ (2 * (Fintype.card F : ℝ)) ^ 2 := by
+        have h' : (Fintype.card G : ℝ) ≤ 4 * (Fintype.card F : ℝ) ^ 2 := by exact_mod_cast hG
+        linarith
+      exact this⟩
+  have hpts' : (Fintype.card F : ℝ) ≤ 50 *
+      ((haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)
+        #(univ.filter fun x : F => ∃ y : F, y ^ 2 + y = f.eval x) : ℕ) : ℝ) := by
+    exact_mod_cast hpts
+  linarith
+
+/-- Every group isomorphic to the characteristic-2 genus-2 Jacobian
+`Additive (ClassGroup (SidonGenusTwoChar2.HypRing f))` (`char F = 2`, `deg f = 5`) with
+`|F| ≤ 50 * #{x ∈ F | ∃ y, y² + y = f(x)}` satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_genusTwoChar2 {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {f : Polynomial F} (h2 : (2 : F) = 0) (hf : f.natDegree = 5)
+    [IsDomain (SidonGenusTwoChar2.HypRing f)]
+    (e : G ≃+ Additive (ClassGroup (SidonGenusTwoChar2.HypRing f)))
+    (hpts : Fintype.card F ≤
+      50 * (haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)
+            #(univ.filter fun x : F => ∃ y : F, y ^ 2 + y = f.eval x))) :
+    AbelianStatement G := by
+  have : IsDedekindDomain (SidonGenusTwoChar2.HypRing f) :=
+    SidonGenusTwoChar2.HypRing.isDedekindDomain h2 hf
+  refine abelianStatement_of_surjective_genusTwoChar2 h2 hf e.toAddMonoidHom e.surjective ?_ hpts
+  rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
+  exact (SidonGenusTwoChar2.HypRing.finite_and_natCard_classGroup_le h2 hf).2
+
+/-- **Unconditional characteristic-2 genus-2 family `y² + y = x⁵ + c`:** for every finite field
+`F` of characteristic `2` with `gcd(5, |F| - 1) = 1` (i.e., `𝔽_{2^m}` with `4 ∤ m`) and every
+`c ∈ F` (including `c = 0`), `2 * |S| = |F|` and every group isomorphic to
+`Additive (ClassGroup (SidonGenusTwoChar2.HypRing (X ^ 5 + C c)))` satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_genusTwoChar2_pow5_add {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {c : F} (h2 : (2 : F) = 0) (hcop : Nat.Coprime 5 (Fintype.card F - 1))
+    [IsDomain (SidonGenusTwoChar2.HypRing (Polynomial.X ^ 5 + Polynomial.C c))]
+    (e : G ≃+ Additive (ClassGroup (SidonGenusTwoChar2.HypRing (Polynomial.X ^ 5 + Polynomial.C c)))) :
+    AbelianStatement G := by
+  have hf : (Polynomial.X ^ 5 + Polynomial.C c).natDegree = 5 := by
+    have h1 : (Polynomial.C c : Polynomial F).natDegree < (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+      simp
+    rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt h1, Polynomial.natDegree_X_pow]
+  refine abelianStatement_of_addEquiv_genusTwoChar2 h2 hf e ?_
+  have hcnt := SidonGenusTwoChar2.HypRing.card_filter_artinSchreier_X_pow_five_add_C h2 hcop c
   omega
 
 /-- **The cases proved here, together.** -/
