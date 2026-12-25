@@ -1,7 +1,12 @@
 module
 
 public import KnownResults.Combinatorics.Additive.BabaiSosSidon
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
 
@@ -1082,5 +1087,555 @@ theorem exists_isBabaiSosSidon_point_prod_field [Fintype F] [Fintype W.Point]
   rwa [card_image_of_injective _ e.injective]
 
 end GenJac
+
+/-! ## Non-split ordinary curves in characteristic two: `B_M × ℤ/2^(r+1) × (ℤ/2)^(m-1)` -/
+
+section Char2Ordinary
+
+variable {F : Type*} [Field F] [DecidableEq F] (W : Affine F)
+
+/-- **Prime-to-`p` splitting of `GenJacTwo W`:** if `W.Point` decomposes as `A ⊕ B` (`Disjoint A B`
+and `A ⊔ B = ⊤`) with `|B|` nonzero in `F`, then `B` splits off `GenJacTwo W` canonically. -/
+noncomputable def GenJacTwo.addEquivSubgroupProd {A B : AddSubgroup W.Point}
+    (hdisj : Disjoint A B) (hsup : A ⊔ B = ⊤) [Fintype B] (hBcard : (Fintype.card B : F) ≠ 0) :
+    GenJacTwo W ≃+ B × A.comap (GenJacTwo.ptHom (W := W)) := by
+  classical
+  let M : ℕ := Fintype.card B
+  have hMB : ∀ b : B, M • b.1 = 0 := fun b => by
+    have : M • b = 0 := addOrderOf_dvd_iff_nsmul_eq_zero.1 (addOrderOf_dvd_card (x := b))
+    exact congrArg Subtype.val this
+  let s : B → GenJacTwo W := fun b =>
+    ⟨b.1, -(M : F)⁻¹ * (M • (⟨b.1, 0⟩ : GenJacTwo W)).val⟩
+  have hMs : ∀ b : B, M • s b = 0 := fun b => by
+    have hsplit : s b = ⟨b.1, 0⟩ + ⟨0, -(M : F)⁻¹ * (M • (⟨b.1, 0⟩ : GenJacTwo W)).val⟩ := by
+      ext <;> simp [s]
+    have hMpt : M • (⟨b.1, 0⟩ : GenJacTwo W) = ⟨0, (M • (⟨b.1, 0⟩ : GenJacTwo W)).val⟩ := by
+      ext
+      · simpa using hMB b
+      · rfl
+    rw [hsplit, nsmul_add, GenJacTwo.nsmul_zero_pt, hMpt]
+    ext
+    · simp
+    · simp only [GenJacTwo.val_add, pointSlope_zero_right, add_zero, mul_neg, ← mul_assoc]
+      rw [mul_inv_cancel₀ hBcard, neg_one_mul, add_neg_cancel, GenJacTwo.val_zero]
+  have hs_add : ∀ b₁ b₂ : B, s (b₁ + b₂) = s b₁ + s b₂ := fun b₁ b₂ => by
+    set d : GenJacTwo W := s (b₁ + b₂) - (s b₁ + s b₂)
+    have hd_pt : d.pt = 0 := by simp [d, s]
+    have hd_eq : d = ⟨0, d.val⟩ := by ext <;> simp [hd_pt]
+    have hMd : M • d = 0 := by simp [d, nsmul_sub, hMs]
+    rw [hd_eq, GenJacTwo.nsmul_zero_pt] at hMd
+    have hd_val : d.val = 0 := (mul_eq_zero.1 (congrArg GenJacTwo.val hMd)).resolve_left hBcard
+    exact sub_eq_zero.1 (show d = 0 by rw [hd_eq, hd_val]; rfl)
+  let φ : B × A.comap (GenJacTwo.ptHom (W := W)) →+ GenJacTwo W :=
+    { toFun := fun p => s p.1 + p.2.1
+      map_zero' := by
+        have hs0 : s 0 = 0 := by simpa using (hs_add 0 0).symm
+        simp [hs0]
+      map_add' := fun p q => by
+        rw [Prod.fst_add, Prod.snd_add, hs_add, AddSubgroup.coe_add]
+        abel }
+  have hinj : Function.Injective φ := (injective_iff_map_eq_zero φ).2 fun p hp => by
+    have hpt : p.1.1 + p.2.1.pt = 0 := by simpa [φ, s] using congrArg GenJacTwo.pt hp
+    have hb_in_A : p.1.1 ∈ A := by
+      have : p.1.1 = -p.2.1.pt := eq_neg_of_add_eq_zero_left hpt
+      rw [this]; exact A.neg_mem p.2.2
+    have hb0 : p.1.1 = 0 := (AddSubgroup.disjoint_def.1 hdisj) hb_in_A p.1.2
+    have hb_eq : p.1 = 0 := Subtype.ext hb0
+    have hs0 : s 0 = 0 := by simpa using (hs_add 0 0).symm
+    have hp2 : p.2.1 = 0 := by simpa [φ, hb_eq, hs0] using hp
+    exact Prod.ext hb_eq (Subtype.ext hp2)
+  have hsurj : Function.Surjective φ := fun x => by
+    have hx : x.pt ∈ A ⊔ B := by rw [hsup]; trivial
+    obtain ⟨a, ha, b, hb, hab⟩ := AddSubgroup.mem_sup.1 hx
+    refine ⟨(⟨b, hb⟩, ⟨x - s ⟨b, hb⟩, ?_⟩), ?_⟩
+    · change (x - s ⟨b, hb⟩).pt ∈ A
+      rw [GenJacTwo.pt_sub, show (s ⟨b, hb⟩).pt = b from rfl, ← hab, add_sub_cancel_right]
+      exact ha
+    · change s ⟨b, hb⟩ + (x - s ⟨b, hb⟩) = x
+      abel
+  exact (AddEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm
+
+/-- For an ordinary Weierstrass curve `y² + a₁ x y = x³ + a₂ x² + a₆` (`a₁ ≠ 0`, `a₆ ≠ 0`) over a
+field `F` of characteristic `2`, any square root `y₀` of `a₆` yields the **unique** point
+`P₀ = (0, y₀)` of order `2` in `W.Point`. -/
+lemma char2_ordinary_two_torsion [CharP F 2]
+    (ha₁ : W.a₁ ≠ 0) (ha₃ : W.a₃ = 0) (ha₄ : W.a₄ = 0) (ha₆ : W.a₆ ≠ 0)
+    {y₀ : F} (hy₀ : y₀ ^ 2 = W.a₆) :
+    ∃ hns : W.Nonsingular 0 y₀,
+      let P₀ : W.Point := Point.some 0 y₀ hns
+      P₀ ≠ 0 ∧ 2 • P₀ = 0 ∧
+      (∀ P : W.Point, 2 • P = 0 → P = 0 ∨ P = P₀) ∧
+      2 • (⟨P₀, 0⟩ : GenJacTwo W) = ⟨0, -W.a₁⟩ := by
+  have hchar : (2 : F) = 0 := CharP.cast_eq_zero F 2
+  have hnegY0 : W.negY 0 y₀ = y₀ := by
+    simp only [negY, ha₃, mul_zero, sub_zero]
+    linear_combination -y₀ * hchar
+  have heq : W.Equation 0 y₀ :=
+    (WeierstrassCurve.Affine.equation_iff 0 y₀).2 (by simp [ha₃, ha₄, hy₀])
+  have hy₀_ne : y₀ ≠ 0 := fun h => ha₆ (by rw [← hy₀, h]; simp)
+  have hns : W.Nonsingular 0 y₀ :=
+    (WeierstrassCurve.Affine.nonsingular_iff 0 y₀).2 ⟨heq, Or.inl (by
+      simp only [ha₄, mul_zero, zero_pow (by norm_num : 2 ≠ 0), add_zero]
+      exact mul_ne_zero ha₁ hy₀_ne)⟩
+  refine ⟨hns, ?_, ?_, ?_, ?_⟩
+  · intro h; cases h
+  · rw [two_nsmul]
+    exact Point.add_of_Y_eq rfl hnegY0.symm
+  · intro P h2P
+    rcases P with _ | ⟨x, y, hP⟩
+    · exact .inl rfl
+    · right
+      have hneg : Point.some x y hP = -Point.some x y hP :=
+        eq_neg_of_add_eq_zero_left (by rwa [← two_nsmul])
+      have hy_neg : y = W.negY x y := by
+        have := congrArg (fun p : W.Point => match p with | .zero => 0 | .some _ y' _ => y') hneg
+        exact this
+      have ha1x : W.a₁ * x = 0 := by
+        simp only [negY, ha₃, sub_zero] at hy_neg
+        linear_combination hy_neg - y * hchar
+      have hx0 : x = 0 := (mul_eq_zero.1 ha1x).resolve_left ha₁
+      have hyeq : y ^ 2 = y₀ ^ 2 := by
+        have hPe := hP.left
+        rw [hx0, WeierstrassCurve.Affine.equation_iff] at hPe
+        simp only [ha₃, ha₄, mul_zero, zero_mul, zero_pow (by norm_num : 2 ≠ 0),
+          zero_pow (by norm_num : 3 ≠ 0), zero_add, add_zero] at hPe
+        exact hPe.trans hy₀.symm
+      have hy_eq : y = y₀ := by
+        have : (y - y₀) ^ 2 = 0 := by linear_combination hyeq + y₀ * (y₀ - y) * hchar
+        exact sub_eq_zero.1 (sq_eq_zero_iff.1 this)
+      subst hx0; subst hy_eq; rfl
+  · rw [two_nsmul]
+    ext
+    · exact Point.add_of_Y_eq rfl hnegY0.symm
+    · simp only [GenJacTwo.val_add, zero_add]
+      rw [pointSlope, ite_eq_left ⟨rfl, hnegY0.symm⟩]
+
+/-- **Every ordinary elliptic curve `y² + a₁ x y = x³ + a₂ x² + a₆` (`a₁ ≠ 0`, `a₆ ≠ 0`) over a
+finite field `𝔽_{2^m}` produces a non-split generalised Jacobian
+`GenJacTwo W ≃+ B_M × ℤ/2^(r+1) × (ℤ/2)^(m-1)`** where `|W.Point| = 2 ^ r * M` (`r ≥ 1`, `M` odd)
+and `|B_M| = M`. -/
+theorem char2_ordinary_genJacTwo_addEquiv [CharP F 2] [Fintype F] [Fintype W.Point]
+    [DecidableEq W.Point] {m r M : ℕ} (hFcard : Fintype.card F = 2 ^ m)
+    (ha₁ : W.a₁ ≠ 0) (ha₃ : W.a₃ = 0) (ha₄ : W.a₄ = 0) (ha₆ : W.a₆ ≠ 0)
+    (hcard : Fintype.card W.Point = 2 ^ r * M) (hM : Odd M) :
+    ∃ B : AddSubgroup W.Point, Nat.card B = M ∧ 1 ≤ r ∧
+      Nonempty (GenJacTwo W ≃+ B × ZMod (2 ^ (r + 1)) × (Fin (m - 1) → ZMod 2)) := by
+  classical
+  have hchar : (2 : F) = 0 := CharP.cast_eq_zero F 2
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let : Algebra (ZMod 2) F := (ZMod.castHom (dvd_refl 2) F).toAlgebra
+  have : Module.Finite (ZMod 2) F := Module.Finite.of_finite
+  have hm_pos : 1 ≤ m := by
+    have h2le : 2 ≤ Fintype.card F := Fintype.one_lt_card
+    rw [hFcard] at h2le
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp at h2le
+    · exact hm
+  have hfinrank : Module.finrank (ZMod 2) F = m := by
+    let b := Module.finBasis (ZMod 2) F
+    have h1 := Fintype.card_congr b.equivFun.toEquiv
+    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin] at h1
+    exact Nat.pow_right_injective (by norm_num : 1 < 2) (h1.symm.trans hFcard)
+  -- Find square root `y₀` of `W.a₆` (Frobenius is surjective on finite field of char 2)
+  have hsq_inj : Function.Injective (fun y : F => y ^ 2) := fun a b hab => by
+    have : (a - b) ^ 2 = 0 := by linear_combination hab + b * (b - a) * hchar
+    exact sub_eq_zero.1 (sq_eq_zero_iff.1 this)
+  obtain ⟨y₀, hy₀⟩ := (Finite.injective_iff_surjective.1 hsq_inj) W.a₆
+  obtain ⟨hns, hP0_ne, h2P0, huniq, h2lift⟩ :=
+    char2_ordinary_two_torsion W ha₁ ha₃ ha₄ ha₆ hy₀
+  let P₀ : W.Point := Point.some 0 y₀ hns
+  -- `r ≥ 1` because `P₀` has exact order `2`
+  have hr_pos : 1 ≤ r := by
+    have hord : addOrderOf P₀ = 2 := by
+      have hd : addOrderOf P₀ ∣ 2 := addOrderOf_dvd_of_nsmul_eq_zero h2P0
+      have hne1 : addOrderOf P₀ ≠ 1 := fun h => hP0_ne (by
+        have := addOrderOf_nsmul_eq_zero P₀
+        rw [h, one_nsmul] at this
+        exact this)
+      have hle2 : addOrderOf P₀ ≤ 2 := Nat.le_of_dvd (by norm_num) hd
+      have hpos : 0 < addOrderOf P₀ := addOrderOf_pos P₀
+      omega
+    have hdvd : 2 ∣ 2 ^ r * M := by
+      rw [← hcard, ← hord]; exact addOrderOf_dvd_card (x := P₀)
+    by_contra h; push Not at h
+    have hr0 : r = 0 := by omega
+    rw [hr0, pow_zero, one_mul] at hdvd
+    obtain ⟨k, hk⟩ := hM
+    omega
+  -- Decompose `W.Point = A ⊕ B` via Bézout for `coprime (2^r) M`
+  let A : AddSubgroup W.Point :=
+    { carrier := {P | 2 ^ r • P = 0}
+      zero_mem' := nsmul_zero _
+      add_mem' := fun ha hb => by
+        change 2 ^ r • (_ + _) = 0; rw [nsmul_add, ha, hb, add_zero]
+      neg_mem' := fun ha => by
+        change 2 ^ r • (-_) = 0; rw [smul_neg, ha, neg_zero] }
+  let B : AddSubgroup W.Point :=
+    { carrier := {P | M • P = 0}
+      zero_mem' := nsmul_zero _
+      add_mem' := fun ha hb => by
+        change M • (_ + _) = 0; rw [nsmul_add, ha, hb, add_zero]
+      neg_mem' := fun ha => by
+        change M • (-_) = 0; rw [smul_neg, ha, neg_zero] }
+  have hcop : Nat.Coprime (2 ^ r) M := by
+    apply Nat.Coprime.pow_left
+    rw [Nat.coprime_two_left]
+    exact hM
+  have hdisj : Disjoint A B := AddSubgroup.disjoint_def.2 fun {P} hA hB => by
+    have hd1 : addOrderOf P ∣ 2 ^ r := addOrderOf_dvd_of_nsmul_eq_zero hA
+    have hd2 : addOrderOf P ∣ M := addOrderOf_dvd_of_nsmul_eq_zero hB
+    have h1 := Nat.eq_one_of_dvd_coprimes hcop hd1 hd2
+    have := addOrderOf_nsmul_eq_zero P
+    rwa [h1, one_nsmul] at this
+  have hsup : A ⊔ B = ⊤ := eq_top_iff.2 fun P _ => by
+    have hbez : (2 ^ r : ℤ) * Nat.gcdA (2 ^ r) M + (M : ℤ) * Nat.gcdB (2 ^ r) M = 1 := by
+      simpa [hcop.gcd_eq_one] using (Nat.gcd_eq_gcd_ab (2 ^ r) M).symm
+    have hsum : ((M : ℤ) * Nat.gcdB (2 ^ r) M) • P + ((2 ^ r : ℤ) * Nat.gcdA (2 ^ r) M) • P = P := by
+      rw [← add_zsmul, add_comm, hbez, one_zsmul]
+    have h1 : ((M : ℤ) * Nat.gcdB (2 ^ r) M) • P ∈ A := by
+      change (2 ^ r : ℕ) • (((M : ℤ) * Nat.gcdB (2 ^ r) M) • P) = 0
+      rw [← natCast_zsmul, ← mul_zsmul,
+        show ((2 ^ r : ℕ) : ℤ) * ((M : ℤ) * Nat.gcdB (2 ^ r) M) =
+          (Nat.gcdB (2 ^ r) M) * ((2 ^ r * M : ℕ) : ℤ) by push_cast; ring,
+        mul_zsmul, natCast_zsmul,
+        addOrderOf_dvd_iff_nsmul_eq_zero.1 (hcard ▸ addOrderOf_dvd_card (x := P)), zsmul_zero]
+    have h2 : ((2 ^ r : ℤ) * Nat.gcdA (2 ^ r) M) • P ∈ B := by
+      change (M : ℕ) • (((2 ^ r : ℤ) * Nat.gcdA (2 ^ r) M) • P) = 0
+      rw [← natCast_zsmul, ← mul_zsmul,
+        show (M : ℤ) * ((2 ^ r : ℤ) * Nat.gcdA (2 ^ r) M) =
+          (Nat.gcdA (2 ^ r) M) * ((2 ^ r * M : ℕ) : ℤ) by push_cast; ring,
+        mul_zsmul, natCast_zsmul,
+        addOrderOf_dvd_iff_nsmul_eq_zero.1 (hcard ▸ addOrderOf_dvd_card (x := P)), zsmul_zero]
+    rw [← hsum]
+    exact AddSubgroup.add_mem_sup h1 h2
+  -- Show `|A| = 2^r` and `|B| = M`
+  have hprod_card : Fintype.card A * Fintype.card B = 2 ^ r * M := by
+    let ψ : A × B →+ W.Point :=
+      { toFun := fun p => p.1.1 + p.2.1
+        map_zero' := by simp
+        map_add' := fun p q => by simp; abel }
+    have eAB : A × B ≃+ W.Point :=
+      AddEquiv.ofBijective ψ
+        ⟨(injective_iff_map_eq_zero ψ).2 fun p hp => by
+            have h1 : p.1.1 ∈ B := by
+              have : p.1.1 = -p.2.1 := eq_neg_of_add_eq_zero_left hp
+              rw [this]; exact B.neg_mem p.2.2
+            have h0 : p.1.1 = 0 := AddSubgroup.disjoint_def.1 hdisj p.1.2 h1
+            exact Prod.ext (Subtype.ext h0) (Subtype.ext (by simpa [ψ, h0] using hp)),
+          fun P => by
+            have : P ∈ A ⊔ B := by rw [hsup]; trivial
+            obtain ⟨a, ha, b, hb, hab⟩ := AddSubgroup.mem_sup.1 this
+            exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hab⟩⟩
+    rw [← Fintype.card_prod, Fintype.card_congr eAB.toEquiv, hcard]
+  have hA_dvd : Fintype.card A ∣ 2 ^ r := by
+    have hkill : ∀ a : A, 2 ^ r • a = 0 := fun a => Subtype.ext a.2
+    have hfac : ∀ p : ℕ, p.Prime → p ∣ Fintype.card A → p = 2 := fun p hp hpa => by
+      have : Fact p.Prime := ⟨hp⟩
+      obtain ⟨a, ha⟩ := exists_prime_addOrderOf_dvd_card (G := A) p hpa
+      have hd : p ∣ 2 ^ r := ha ▸ addOrderOf_dvd_of_nsmul_eq_zero (hkill a)
+      exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
+    have hcopA : Nat.Coprime (Fintype.card A) M := by
+      refine Nat.coprime_of_dvd fun p hp hpa hpM => ?_
+      have hp2 := hfac p hp hpa
+      subst hp2
+      obtain ⟨k, hk⟩ := hM
+      omega
+    exact hcopA.dvd_of_dvd_mul_right (hprod_card ▸ dvd_mul_right _ _)
+  have hB_odd : Odd (Fintype.card B) := by
+    by_contra hnot
+    have h2 : 2 ∣ Fintype.card B := by
+      rw [Nat.not_odd_iff_even] at hnot
+      exact even_iff_two_dvd.1 hnot
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    obtain ⟨b, hb⟩ := exists_prime_addOrderOf_dvd_card (G := B) 2 h2
+    have hd : 2 ∣ M := hb ▸ addOrderOf_dvd_of_nsmul_eq_zero (Subtype.ext b.2)
+    obtain ⟨k, hk⟩ := hM
+    omega
+  have hA_card : Fintype.card A = 2 ^ r := by
+    obtain ⟨k, hk_le, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hA_dvd
+    have hM_dvd : M ∣ Fintype.card B := by
+      have : M ∣ 2 ^ r * M := dvd_mul_left _ _
+      rw [← hprod_card, hk] at this
+      exact (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hM)).symm.dvd_of_dvd_mul_left this
+    have : 2 ^ r * M = 2 ^ k * Fintype.card B := hprod_card.symm.trans (by rw [hk])
+    have h2_le : 2 ^ r ≤ 2 ^ k := by
+      have hcopB : Nat.Coprime (2 ^ r) (Fintype.card B) :=
+        Nat.Coprime.pow_left r (Nat.coprime_two_left.2 hB_odd)
+      exact Nat.le_of_dvd (pow_pos (by norm_num) k)
+        (hcopB.dvd_of_dvd_mul_right (this ▸ dvd_mul_right _ _))
+    have := Nat.le_antisymm (Nat.pow_le_pow_right (by norm_num) hk_le) h2_le
+    rw [hk, this]
+  have hB_card : Fintype.card B = M := by
+    rw [hA_card] at hprod_card
+    exact Nat.eq_of_mul_eq_mul_left (pow_pos (by norm_num) r) hprod_card
+  have hB_ne : (Fintype.card B : F) ≠ 0 := by
+    rw [hB_card]
+    intro h0
+    have h2M : 2 ∣ M := (CharP.cast_eq_zero_iff F 2 M).1 h0
+    obtain ⟨k, hk⟩ := hM
+    omega
+  -- Find a generator `Q` of `A` of exact order `2^r` (using uniqueness of `P₀` of order `2`)
+  have hA_cyc : ∃ Q : A, addOrderOf Q = 2 ^ r := by
+    obtain ⟨Q, hQmax⟩ := Finset.exists_max_image (univ : Finset A) (fun a => addOrderOf a)
+      ⟨0, mem_univ 0⟩
+    have hQ_dvd : addOrderOf Q ∣ 2 ^ r := addOrderOf_dvd_of_nsmul_eq_zero (Subtype.ext Q.2)
+    obtain ⟨k, hk_le, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hQ_dvd
+    have hP0_mem : P₀ ∈ A := by
+      change 2 ^ r • P₀ = 0
+      rw [show r = (r - 1) + 1 by omega, pow_succ', mul_nsmul,
+        show 2 • P₀ = 0 from h2P0, nsmul_zero]
+    have hk_pos : 1 ≤ k := by
+      have h2_le : 2 ≤ addOrderOf Q := by
+        have hordP0 : addOrderOf (⟨P₀, hP0_mem⟩ : A) = 2 := by
+          have hd := addOrderOf_dvd_of_nsmul_eq_zero (x := (⟨P₀, hP0_mem⟩ : A)) (Subtype.ext h2P0)
+          have hne1 : addOrderOf (⟨P₀, hP0_mem⟩ : A) ≠ 1 := fun h => by
+            have h0 : (⟨P₀, hP0_mem⟩ : A) = 0 := by
+              have := addOrderOf_nsmul_eq_zero (⟨P₀, hP0_mem⟩ : A)
+              rw [h, one_nsmul] at this
+              exact this
+            exact hP0_ne (congrArg Subtype.val h0)
+          have hle2 := Nat.le_of_dvd (by norm_num) hd
+          have hpos := addOrderOf_pos (⟨P₀, hP0_mem⟩ : A)
+          omega
+        exact hordP0 ▸ hQmax.2 _ (mem_univ _)
+      by_contra h0; push Not at h0
+      have : k = 0 := by omega
+      rw [this, pow_zero] at hk; omega
+    have hQk_P0 : 2 ^ (k - 1) • Q.1 = P₀ := by
+      have h2 : 2 • (2 ^ (k - 1) • Q.1) = 0 := by
+        rw [← mul_nsmul, ← pow_succ, show k - 1 + 1 = k by omega, ← hk]
+        exact congrArg Subtype.val (addOrderOf_nsmul_eq_zero Q)
+      rcases huniq _ h2 with hz | hEq
+      · exfalso
+        have : addOrderOf Q ∣ 2 ^ (k - 1) := addOrderOf_dvd_of_nsmul_eq_zero (Subtype.ext hz)
+        have hle := Nat.le_of_dvd (pow_pos (by norm_num) _) this
+        rw [hk] at hle
+        have := Nat.pow_lt_pow_right (by norm_num : 1 < 2) (show k - 1 < k by omega)
+        omega
+      · exact hEq
+    -- Show every `R ∈ A` belongs to `zmultiples Q`
+    have hgen : ∀ R : A, R ∈ AddSubgroup.zmultiples Q := by
+      intro R
+      have hmem_ind : ∀ j : ℕ, ∀ R : A, addOrderOf R = 2 ^ j → R ∈ AddSubgroup.zmultiples Q := by
+        intro j
+        induction j with
+        | zero =>
+          intro R hR
+          rw [pow_zero] at hR
+          have hR0 : R = 0 := by
+            have := addOrderOf_nsmul_eq_zero R
+            rwa [hR, one_nsmul] at this
+          rw [hR0]; exact AddSubgroup.zero_mem _
+        | succ j ih =>
+          intro R hR
+          cases j with
+          | zero =>
+            have h2R : 2 • R.1 = 0 := by
+              have : 2 ^ 1 • R = 0 := hR ▸ addOrderOf_nsmul_eq_zero R
+              simpa using congrArg Subtype.val this
+            rcases huniq R.1 h2R with hz | hEq
+            · rw [show R = 0 from Subtype.ext hz]; exact AddSubgroup.zero_mem _
+            · refine ⟨(2 ^ (k - 1) : ℤ), ?_⟩
+              apply Subtype.ext
+              change (2 ^ (k - 1) : ℕ) • Q.1 = R.1
+              rw [hQk_P0, hEq]
+          | succ j' =>
+            have h2R_ord : addOrderOf (2 • R) = 2 ^ (j' + 1) := by
+              rw [addOrderOf_nsmul' R (by norm_num : 2 ≠ 0), hR,
+                show 2 ^ (j' + 1 + 1) = 2 * 2 ^ (j' + 1) by ring,
+                Nat.gcd_eq_right (dvd_mul_right 2 _),
+                Nat.mul_div_cancel_left _ (by norm_num)]
+            obtain ⟨n, hn⟩ := ih (2 • R) h2R_ord
+            by_cases hne : Even n
+            · obtain ⟨t, rfl⟩ := hne
+              have h2diff : 2 • (R.1 - t • Q.1) = 0 := by
+                have hn' : (t + t) • Q = 2 • R := hn
+                rw [add_zsmul, ← two_zsmul] at hn'
+                have : 2 • (R - t • Q) = 0 := by
+                  rw [smul_sub, show 2 • (t • Q) = (2 : ℤ) • (t • Q) from (natCast_zsmul _ _).symm,
+                    hn', sub_self]
+                simpa using congrArg Subtype.val this
+              rcases huniq _ h2diff with hz | hEq
+              · have : R = t • Q := Subtype.ext (sub_eq_zero.1 hz)
+                exact ⟨t, this.symm⟩
+              · refine ⟨t + (2 ^ (k - 1) : ℤ), ?_⟩
+                apply Subtype.ext
+                dsimp only
+                rw [add_zsmul, AddSubgroup.coe_add, show ((2 ^ (k - 1) : ℤ) • Q) =
+                  ((2 ^ (k - 1) : ℕ) • Q) from by exact_mod_cast natCast_zsmul Q (2 ^ (k - 1))]
+                change t • Q.1 + (2 ^ (k - 1) : ℕ) • Q.1 = R.1
+                rw [hQk_P0, ← show R.1 - t • Q.1 = P₀ from hEq]
+                abel
+            · exfalso
+              have h2k_R : 2 ^ k • R = 0 := by
+                have hR_le : addOrderOf R ≤ addOrderOf Q := hQmax.2 R (mem_univ R)
+                have hjk : j' + 2 ≤ k := by
+                  rw [hR, hk] at hR_le
+                  exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hR_le
+                have : addOrderOf R ∣ 2 ^ k := by
+                  rw [hR]; exact Nat.pow_dvd_pow 2 hjk
+                exact addOrderOf_dvd_iff_nsmul_eq_zero.1 this
+              have hP0_zero : P₀ = 0 := by
+                have h1 : (2 ^ (k - 1) : ℕ) • (2 • R) = 0 := by
+                  rw [← mul_nsmul, ← pow_succ', show k - 1 + 1 = k by omega]; exact h2k_R
+                rw [← hn] at h1
+                have h2 : ((n : ℤ) • (⟨P₀, hP0_mem⟩ : A)) = 0 := by
+                  rw [← show (2 ^ (k - 1) : ℕ) • Q = ⟨P₀, hP0_mem⟩ from Subtype.ext hQk_P0,
+                    ← natCast_zsmul, ← mul_zsmul, mul_comm, mul_zsmul, natCast_zsmul]
+                  exact h1
+                obtain ⟨q, hq⟩ := Int.not_even_iff_odd.1 hne
+                rw [hq, add_zsmul, one_zsmul, mul_zsmul, two_zsmul, ← two_nsmul] at h2
+                have h2P0' : 2 • (⟨P₀, hP0_mem⟩ : A) = 0 := Subtype.ext h2P0
+                rw [show 2 • q • (⟨P₀, hP0_mem⟩ : A) = q • (2 • (⟨P₀, hP0_mem⟩ : A)) by
+                  rw [← natCast_zsmul, ← mul_zsmul, mul_comm, mul_zsmul, natCast_zsmul],
+                  h2P0', zsmul_zero, zero_add] at h2
+                exact congrArg Subtype.val h2
+              exact hP0_ne hP0_zero
+      have hRd : addOrderOf R ∣ 2 ^ r := addOrderOf_dvd_of_nsmul_eq_zero (Subtype.ext R.2)
+      obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hRd
+      exact hmem_ind j R hj
+    have : NeZero (addOrderOf Q) := ⟨(addOrderOf_pos Q).ne'⟩
+    have hsurj : Function.Surjective (fun n : ZMod (addOrderOf Q) => n.val • Q) := fun R => by
+      obtain ⟨z, rfl⟩ := hgen R
+      refine ⟨(z : ZMod (addOrderOf Q)), ?_⟩
+      change ((z : ZMod (addOrderOf Q)).val : ℤ) • Q = z • Q
+      rw [← sub_eq_zero, sub_eq_add_neg, ← neg_zsmul, ← add_zsmul, ← sub_eq_add_neg]
+      apply addOrderOf_dvd_iff_zsmul_eq_zero.1
+      have : ((z : ZMod (addOrderOf Q)).val : ZMod (addOrderOf Q)) = (z : ZMod (addOrderOf Q)) := by
+        simp
+      exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 (by
+        push_cast; simp [this])
+    have hle : Fintype.card A ≤ addOrderOf Q := by
+      calc Fintype.card A ≤ Fintype.card (ZMod (addOrderOf Q)) := Fintype.card_le_of_surjective _ hsurj
+        _ = addOrderOf Q := ZMod.card _
+    have hge : addOrderOf Q ≤ Fintype.card A := Nat.le_of_dvd Fintype.card_pos addOrderOf_dvd_card
+    exact ⟨Q, le_antisymm (hA_card ▸ hge) (hA_card ▸ hle)⟩
+  obtain ⟨Q, hQ_ord⟩ := hA_cyc
+  have hQ_P0 : 2 ^ (r - 1) • Q.1 = P₀ := by
+    have h2 : 2 • (2 ^ (r - 1) • Q.1) = 0 := by
+      rw [← mul_nsmul, ← pow_succ, show r - 1 + 1 = r by omega, ← hQ_ord]
+      exact congrArg Subtype.val (addOrderOf_nsmul_eq_zero Q)
+    rcases huniq _ h2 with hz | hEq
+    · exfalso
+      have : addOrderOf Q ∣ 2 ^ (r - 1) := addOrderOf_dvd_of_nsmul_eq_zero (Subtype.ext hz)
+      have hle := Nat.le_of_dvd (pow_pos (by norm_num) _) this
+      rw [hQ_ord] at hle
+      have := Nat.pow_lt_pow_right (by norm_num : 1 < 2) (show r - 1 < r by omega)
+      omega
+    · exact hEq
+  -- Lift `Q` to `x₀ = ⟨Q, 0⟩` in `G₂ := A.comap ptHom`, proving `2^r • x₀ = ⟨0, -W.a₁⟩`
+  let G₂ : AddSubgroup (GenJacTwo W) := A.comap (GenJacTwo.ptHom (W := W))
+  let x₀ : G₂ := ⟨⟨Q.1, 0⟩, Q.2⟩
+  have h2r_x0 : 2 ^ r • x₀.1 = ⟨0, -W.a₁⟩ := by
+    have hhalf : 2 ^ (r - 1) • x₀.1 = ⟨P₀, (2 ^ (r - 1) • x₀.1).val⟩ := by
+      ext
+      · change (2 ^ (r - 1) • x₀.1).pt = P₀
+        rw [GenJacTwo.pt_nsmul]; exact hQ_P0
+      · rfl
+    have hsplit : (⟨P₀, (2 ^ (r - 1) • x₀.1).val⟩ : GenJacTwo W) =
+        ⟨P₀, 0⟩ + ⟨0, (2 ^ (r - 1) • x₀.1).val⟩ := by ext <;> simp
+    rw [show r = (r - 1) + 1 by omega, pow_succ, mul_nsmul, hhalf, hsplit, nsmul_add,
+      h2lift, GenJacTwo.nsmul_zero_pt, Nat.cast_ofNat, hchar, zero_mul]
+    ext <;> simp
+  have h2r1_x0 : 2 ^ (r + 1) • x₀.1 = 0 := by
+    rw [pow_succ, mul_nsmul, h2r_x0, GenJacTwo.nsmul_zero_pt, Nat.cast_ofNat, hchar, zero_mul]
+    rfl
+  -- Pick a complement `V'` of `span {-W.a₁}` inside `F` (as a `ZMod 2`-vector space)
+  let L₁ : Submodule (ZMod 2) F := Submodule.span (ZMod 2) {-W.a₁}
+  obtain ⟨V', hV'⟩ := Submodule.exists_isCompl L₁
+  have hL1_dim : Module.finrank (ZMod 2) L₁ = 1 :=
+    finrank_span_singleton (neg_ne_zero.2 ha₁)
+  have hV'_dim : Module.finrank (ZMod 2) V' = m - 1 := by
+    have := Submodule.finrank_sup_add_finrank_inf_eq L₁ V'
+    rw [hV'.sup_eq_top, hV'.inf_eq_bot, finrank_top, finrank_bot, hL1_dim, hfinrank] at this
+    omega
+  let eV : (Fin (m - 1) → ZMod 2) ≃ₗ[ZMod 2] V' :=
+    (Module.finBasisOfFinrankEq (ZMod 2) V' hV'_dim).equivFun.symm
+  -- Build the isomorphism `ZMod (2^(r+1)) × (Fin (m-1) → ZMod 2) ≃+ G₂`
+  let φ : ZMod (2 ^ (r + 1)) × (Fin (m - 1) → ZMod 2) →+ G₂ :=
+    { toFun := fun p => p.1.val • x₀ + ⟨⟨0, (eV p.2).1⟩, A.zero_mem⟩
+      map_zero' := by apply Subtype.ext; ext <;> simp
+      map_add' := fun p q => by
+        have h1 : (p.1 + q.1).val • x₀ = p.1.val • x₀ + q.1.val • x₀ := by
+          rw [ZMod.val_add, ← add_nsmul]
+          have hmod := Nat.div_add_mod (p.1.val + q.1.val) (2 ^ (r + 1))
+          have hz : 2 ^ (r + 1) • x₀ = 0 := Subtype.ext h2r1_x0
+          conv_rhs => rw [← hmod, add_nsmul, mul_nsmul, hz, nsmul_zero, zero_add]
+        have h2 : (⟨⟨0, (eV (p.2 + q.2)).1⟩, A.zero_mem⟩ : G₂) =
+            ⟨⟨0, (eV p.2).1⟩, A.zero_mem⟩ + ⟨⟨0, (eV q.2).1⟩, A.zero_mem⟩ := by
+          apply Subtype.ext; ext <;> simp [map_add]
+        rw [Prod.fst_add, Prod.snd_add, h1, h2]
+        abel }
+  have hker : ∀ p, φ p = 0 → p = 0 := fun p hp => by
+    have hpt : p.1.val • Q.1 = 0 := by
+      have := congrArg (fun x : G₂ => x.1.pt) hp
+      simpa [φ, x₀] using this
+    have hdvd : 2 ^ r ∣ p.1.val := hQ_ord ▸ addOrderOf_dvd_of_nsmul_eq_zero (Subtype.ext hpt)
+    obtain ⟨t, ht⟩ := hdvd
+    have ht_lt : t < 2 := by
+      have hlt := ZMod.val_lt p.1
+      rw [ht, pow_succ] at hlt
+      exact (Nat.mul_lt_mul_left (pow_pos (by norm_num) r)).1 hlt
+    have hval0 : (t : F) * (-W.a₁) + (eV p.2).1 = 0 := by
+      have hv := congrArg (fun x : G₂ => x.1.val) hp
+      change (p.1.val • x₀.1 + ⟨0, (eV p.2).1⟩).val = 0 at hv
+      rw [ht, mul_nsmul, h2r_x0, GenJacTwo.nsmul_zero_pt] at hv
+      simpa [GenJacTwo.val_add] using hv
+    have hmem_L1 : (t : F) * (-W.a₁) ∈ L₁ := by
+      have : (t : F) * (-W.a₁) = (t : ZMod 2) • (-W.a₁) := by
+        interval_cases t <;> simp
+      rw [this]; exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
+    have hmem_V' : (t : F) * (-W.a₁) ∈ V' := by
+      have : (t : F) * (-W.a₁) = -(eV p.2).1 := eq_neg_of_add_eq_zero_left hval0
+      rw [this]; exact V'.neg_mem (eV p.2).2
+    have hbot : (t : F) * (-W.a₁) = 0 := by
+      have : (t : F) * (-W.a₁) ∈ L₁ ⊓ V' := ⟨hmem_L1, hmem_V'⟩
+      rwa [hV'.inf_eq_bot, Submodule.mem_bot] at this
+    have ht0 : t = 0 := by
+      interval_cases t
+      · rfl
+      · exfalso; simp at hbot; exact ha₁ hbot
+    have hp1 : p.1 = 0 := (ZMod.val_eq_zero _).1 (by rw [ht, ht0, mul_zero])
+    have hev0 : (eV p.2).1 = 0 := by simpa [ht0] using hval0
+    have hp2 : p.2 = 0 := eV.injective (Subtype.ext (hev0.trans (by simp)))
+    exact Prod.ext hp1 hp2
+  have hG2_card : Fintype.card G₂ = 2 ^ (r + 1) * 2 ^ (m - 1) := by
+    have eG2 : G₂ ≃ A × F :=
+      { toFun := fun x => (⟨x.1.pt, x.2⟩, x.1.val)
+        invFun := fun p => ⟨⟨p.1.1, p.2⟩, p.1.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    rw [Fintype.card_congr eG2, Fintype.card_prod, hA_card, hFcard, ← pow_add, ← pow_add]
+    congr 1; omega
+  have hdom_card : Fintype.card (ZMod (2 ^ (r + 1)) × (Fin (m - 1) → ZMod 2)) =
+      Fintype.card G₂ := by
+    rw [hG2_card, Fintype.card_prod, ZMod.card, Fintype.card_fun, ZMod.card, Fintype.card_fin]
+  have eG2 : G₂ ≃+ ZMod (2 ^ (r + 1)) × (Fin (m - 1) → ZMod 2) :=
+    (AddEquiv.ofBijective φ
+      ((Fintype.bijective_iff_injective_and_card φ).2
+        ⟨(injective_iff_map_eq_zero φ).2 hker, hdom_card⟩)).symm
+  let eSplit := GenJacTwo.addEquivSubgroupProd W hdisj hsup hB_ne
+  exact ⟨B, by rwa [Nat.card_eq_fintype_card], hr_pos,
+    ⟨eSplit.trans (AddEquiv.prodCongr (AddEquiv.refl B) eG2)⟩⟩
+
+/-- **Ordinary characteristic-2 elliptic Sidon set.** Over any finite field `𝔽_{2^m}`, every
+ordinary Weierstrass curve `y² + a₁ x y = x³ + a₂ x² + a₆` (`a₁ ≠ 0`, `a₆ ≠ 0`) with
+`|W.Point| = 2 ^ r * M` (`M` odd) yields a Babai–Sós Sidon set `S` of size `2 ^ r * M - 1 ≤ 2 · |S|`
+in `B_M × ℤ/2^(r+1) × (ℤ/2)^(m-1)` (where `B_M ≤ W.Point` has odd order `M`). -/
+theorem exists_isBabaiSosSidon_char2_ordinary [CharP F 2] [Fintype F] [Fintype W.Point]
+    [DecidableEq W.Point] {m r M : ℕ} (hFcard : Fintype.card F = 2 ^ m)
+    (ha₁ : W.a₁ ≠ 0) (ha₃ : W.a₃ = 0) (ha₄ : W.a₄ = 0) (ha₆ : W.a₆ ≠ 0)
+    (hcard : Fintype.card W.Point = 2 ^ r * M) (hM : Odd M) :
+    ∃ (B : AddSubgroup W.Point)
+      (S : Finset (B × ZMod (2 ^ (r + 1)) × (Fin (m - 1) → ZMod 2))),
+      Nat.card B = M ∧ 1 ≤ r ∧ S.IsBabaiSosSidon ∧ 2 ^ r * M - 1 ≤ 2 * #S := by
+  obtain ⟨B, hB, hr, ⟨e⟩⟩ :=
+    char2_ordinary_genJacTwo_addEquiv W hFcard ha₁ ha₃ ha₄ ha₆ hcard hM
+  obtain ⟨S, hS, hScard⟩ := exists_isBabaiSosSidon_genJacTwo W
+  refine ⟨B, S.image e, hB, hr, hS.image_of_injective e e.injective, ?_⟩
+  rw [card_image_of_injective _ e.injective, ← hcard]
+  exact hScard
+
+end Char2Ordinary
 
 end WeierstrassCurve.Affine

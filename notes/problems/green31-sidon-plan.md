@@ -64,15 +64,26 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     over `𝔽₂₅` where `|E(𝔽₂₅)| = 25` gives `ℤ/125 × ℤ/5`, and over `𝔽₈` for all 6 tested ordinary
     curves `y² + x y = x³ + a₂ x² + a₆`, where `c₀ = 1 = -W.a₁` gives `has_ord_4 = True`, e.g.,
     `ℤ/4 × ℤ/7 × (ℤ/2)²` and `ℤ/16 × (ℤ/2)²`);
+  - `GenJacTwo.addEquivSubgroupProd`: splits off any complementary subgroup `B ≤ W.Point` whose
+    order is nonzero in `F` (so the entire prime-to-`p` part splits off `GenJacTwo W`).
+  - `char2_ordinary_two_torsion`, `char2_ordinary_genJacTwo_addEquiv`, and
+    `exists_isBabaiSosSidon_char2_ordinary`: **every** ordinary curve
+    `y² + a₁ x y = x³ + a₂ x² + a₆` (`a₁ ≠ 0`, `a₆ ≠ 0`) over any finite field `𝔽_{2^m}` with
+    `|W.Point| = 2 ^ r * M` (`M` odd) automatically has `r ≥ 1` (unique 2-torsion point
+    `P₀ = (0, √a₆)` lifting to `2 • ⟨P₀, 0⟩ = ⟨0, -W.a₁⟩ ≠ 0`) and satisfies
+    `GenJacTwo W ≃+ B_M × ℤ / 2 ^ (r + 1) × (ℤ / 2) ^ (m - 1)` with a Babai–Sós Sidon set `S`
+    satisfying `2 ^ r * M - 1 ≤ 2 · |S|` (verified across 63 ordinary curves over `𝔽₈`, `𝔽₁₆`,
+    `𝔽₃₂`).
   - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo W`) and 15 (`W.Point × F`).
   (Also checked in Python: `W₂(𝔽_{5^m})` Teichmüller lifts `τ(H)` have `≈ 0.119 q²` non-trivial
   collision buckets (`q = 25: 72`, `q = 125: 1860`), and `g(x) = α x²` eliminates all `s = 0`
   collisions (`150 → 72` on `𝔽₂₅`) but no monomial section `α x^d` reduces `s ≠ 0` collisions
   below `72` on `𝔽₂₅`.)
-- **Next (instantiating genus 1):** apply `abelianStatement_of_surjective_point_prod_field` and
-  `abelianStatement_of_surjective_genJacTwo` to explicit curve families (e.g., supersingular/CM
-  curves such as `y² = x³ + x` over `𝔽_{p^{2k}}` for `p ≡ 3 (mod 4)`, or ordinary/anomalous curves
-  over `𝔽_{p^m}` with `m ≥ 2` giving `ℤ/p^(r+1) × (ℤ/p)^(m-1) × H`, including `p = 2`).
+- **Next (instantiating genus 1):** apply `exists_isBabaiSosSidon_char2_ordinary` /
+  `abelianStatement_of_surjective_point_prod_field` to explicit curve families (e.g., Waterhouse
+  existence across the Hasse interval for `B_M × ℤ / 2 ^ (r + 1) × (ℤ / 2) ^ (m - 1)`,
+  supersingular/CM curves `y² = x³ + x` over `𝔽_{p^{2k}}` for `p ≡ 3 (mod 4)`, or odd-char
+  anomalous curves giving `ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1) × H`).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
@@ -119,3 +130,8 @@ dividing `4`, and `2 G = {0} × im(a ↦ f a a)` of size `2 ^ r`, giving
 - **Next:** test whether a structured algebraic `f(u, v)` (not just `L(u) L(v) + u A(v) + A(u) v`)
   avoids all nonzero off-diagonal zeros for `m = 2 g, r = g` as `g → ∞` — or yields a
   `c · 2 ^ m` subset by deleting a structured low-collision set.
+  *(Hit-rate probe: random symmetric `f` on `m = 4` gives `r = 0`: `61.8%` (`Gr(2, 4)` in `ℙ⁵`
+  has dim `4 = codim`), `r = 1`: `32.6%`, `r ≥ 2`: `0/3000`. The structured form
+  `L(u) L(v) + u A(v) + A(u) v` hits `4/1000` for `m = 4, r = 2` (`L = x + x⁴`), `0/1000` for
+  `m = 4, r ∈ {1, 3}`, and `0/500` for `m = 5, r ∈ {1, 4}`. On `L(u) L(v)` with section
+  `h(u) = α u^d` on `m = 4` or `α u⁻¹` on `m = 4, 6`, `0` hits were found.)*
