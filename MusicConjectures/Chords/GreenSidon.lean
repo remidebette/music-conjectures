@@ -24,6 +24,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
 public import MusicConjectures.Chords.SidonClocksOfNine
 public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonEllipticOdd
+public import MusicConjectures.Chords.SidonGenusTwo
 public import MusicConjectures.Chords.SidonPolyMod
 public import MusicConjectures.Chords.SidonTorus
 public import MusicConjectures.Chords.SidonUnitSeries
@@ -873,6 +874,58 @@ theorem abelianStatement_of_addEquiv_unitSeries_prod_zmod_pred {F : Type*} [Fiel
     eCast.trans eH.symm
   exact abelianStatement_of_addEquiv_unitSeries_prod_polyMod hk2 hk50 hm.ne_zero hcop
     (by rw [hhd]; exact hdeg) (e.trans (AddEquiv.prodCongr (AddEquiv.refl _) eH'))
+
+/-- Any finite abelian group `G` surjecting onto the genus-2 Jacobian
+`Additive (ClassGroup (SidonGenusTwo.HypRing f))` (`char F ≠ 2`, `f` monic squarefree of degree
+`5`) with `|G| ≤ 4 * |F| ^ 2` and `|F| ≤ 50 * #{x ∈ F | IsSquare (f.eval x)}` satisfies
+`AbelianStatement G`. -/
+theorem abelianStatement_of_surjective_genusTwo {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {f : Polynomial F} (h2 : (2 : F) ≠ 0) (hf : f.natDegree = 5)
+    (hsqf : Squarefree f)
+    [IsDomain (SidonGenusTwo.HypRing f)]
+    (g : G →+ Additive (ClassGroup (SidonGenusTwo.HypRing f)))
+    (hg : Function.Surjective g)
+    (hG : Fintype.card G ≤ 4 * (Fintype.card F) ^ 2)
+    (hpts : Fintype.card F ≤
+      50 * (haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+            #(univ.filter fun x : F => IsSquare (f.eval x)))) :
+    AbelianStatement G := by
+  classical
+  have : IsDedekindDomain (SidonGenusTwo.HypRing f) :=
+    SidonGenusTwo.HypRing.isDedekindDomain_of_squarefree h2 hf hsqf
+  obtain ⟨S, hS, hcard⟩ := SidonGenusTwo.HypRing.exists_isBabaiSosSidon_classGroup h2 hf hsqf
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift g hg
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, hcard, Nat.card_eq_fintype_card]
+  have hle : √(Fintype.card G : ℝ) ≤ 2 * (Fintype.card F : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      have : (Fintype.card G : ℝ) ≤ (2 * (Fintype.card F : ℝ)) ^ 2 := by
+        have h' : (Fintype.card G : ℝ) ≤ 4 * (Fintype.card F : ℝ) ^ 2 := by exact_mod_cast hG
+        linarith
+      exact this⟩
+  have hpts' : (Fintype.card F : ℝ) ≤ 50 *
+      ((haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+        #(univ.filter fun x : F => IsSquare (f.eval x)) : ℕ) : ℝ) := by
+    exact_mod_cast hpts
+  linarith
+
+/-- Every group isomorphic to the genus-2 Jacobian `Additive (ClassGroup (SidonGenusTwo.HypRing f))`
+(`char F ≠ 2`, `f` monic squarefree of degree `5`) with `|F| ≤ 50 * #{x ∈ F | IsSquare (f.eval x)}`
+satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_genusTwo {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {f : Polynomial F} (h2 : (2 : F) ≠ 0) (hf : f.natDegree = 5)
+    (hsqf : Squarefree f)
+    [IsDomain (SidonGenusTwo.HypRing f)]
+    (e : G ≃+ Additive (ClassGroup (SidonGenusTwo.HypRing f)))
+    (hpts : Fintype.card F ≤
+      50 * (haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+            #(univ.filter fun x : F => IsSquare (f.eval x)))) :
+    AbelianStatement G := by
+  have : IsDedekindDomain (SidonGenusTwo.HypRing f) :=
+    SidonGenusTwo.HypRing.isDedekindDomain_of_squarefree h2 hf hsqf
+  refine abelianStatement_of_surjective_genusTwo h2 hf hsqf e.toAddMonoidHom e.surjective ?_ hpts
+  rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
+  exact (SidonGenusTwo.HypRing.finite_and_natCard_classGroup_le h2 hf hsqf).2
 
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨

@@ -240,11 +240,18 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   - `exists_isBabaiSosSidon_classGroup`: choosing one point `(x, y)` per `x ∈ F` with `f(x)` a
     square produces an exact Babai–Sós Sidon set `S ⊆ Additive (ClassGroup (HypRing f))` of size
     `#{x ∈ F | IsSquare (f.eval x)}` (since `I₁ I₂ I_{ι P₃} I_{ι P₄} = (w)` forces `deg(N(w)) = 4 < 5`,
-    hence `w.b = 0` and `w.a² = c (X - x₁)(X - x₂)(X - x₃)(X - x₄)` in `F[X]`).
-- **Next for genus 2:** add Cantor reduction (`exists_reduced_mumford_rep`: every ideal class has
-  a reduced Mumford representative `(u, Y - v)` with `deg u ≤ 2`, `deg v < deg u`, `u ∣ f - v²`),
-  giving `Fintype (ClassGroup (HypRing f))` and the elementary bound `|ClassGroup (HypRing f)| ≤ 4 q²`
-  (so `√|J| ≤ 2 q` and `AbelianStatement` follows in `GreenSidon.lean` whenever `q ≤ 50 |S|`).
+    hence `w.b = 0` and `w.a² = c (X - x₁)(X - x₂)(X - x₃)(X - x₄)` in `F[X]`);
+  - `exists_mumford_rep` and `exists_reduced_mumford_rep`: elementary **Cantor reduction**
+    (`(⟨-v, 1⟩) * mumfordIdeal u (-v) = (⟨u, 0⟩) * mumfordIdeal w₀ v`), proving every ideal class
+    has a reduced Mumford representative `(u, Y - v)` with `u` monic, `deg u ≤ 2`, `v %ₘ u = v`,
+    and `u ∣ f - v²`;
+  - `finite_and_natCard_classGroup_le`: elementary count of reduced Mumford pairs across all five
+    types (degree `0`, degree `1`, split/double/irreducible degree `2`) yields
+    `Finite (ClassGroup (HypRing f))` and `|ClassGroup (HypRing f)| ≤ 3 q² + q + 1 ≤ 4 q²` (no
+    Weil bound needed).
+- **Wired into `GreenSidon.lean`** (keeping `abelianStatement_of` at 15 minimal cases):
+  `abelianStatement_of_surjective_genusTwo` and `abelianStatement_of_addEquiv_genusTwo` (whenever
+  `|F| ≤ 50 * #{x ∈ F | IsSquare (f.eval x)}`, so `0.01 √|J| ≤ 0.02 |F| ≤ |S|`).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
