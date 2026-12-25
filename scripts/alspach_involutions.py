@@ -7,7 +7,8 @@ The edges of a and b form cycles of length 4: 0, a, a + b, b. A step t with 4 t 
 So, when neither a nor b is reached by s and r, the graph is that of three steps s, r, t of another group,
 where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean). When s and r, or s and -r,
 differ by a, b or a + b, TwoOwnOpposites.lean settles the choice from 12 elements on. OwnOppositeLayers.lean
-settles choices with three layers or more, of 17 places or more.
+settles choices with three layers or more, of 17 places or more, SmallTurnLayers.lean those with 8, 12 or 16 places for which
+alspach_small_turns.py has a start and a block.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -23,6 +24,7 @@ from multiprocessing import Pool
 
 from alspach_index_two import Place, Product
 from alspach_lattices import BLOCKS, DATA, clocks, least, reduced, settled
+from alspach_small_turns import DATA as TURNS, known
 
 
 def groups(n: int, last: int = 1) -> list[tuple[int, ...]]:
@@ -67,13 +69,14 @@ def layered(size: int, relation: tuple) -> bool:
     return False
 
 
-def kind(size: int, relation: tuple, sheets: list, stocks: list) -> str:
+def kind(size: int, relation: tuple, sheets: list, stocks: list, turns: list) -> str:
     (m, n), some = relation
     if any(i != j for _, _, i, j in some):
         differ = any(x in (1, m - 1) and y in (1, n - 1) and (i or j) for x, y, i, j in some)
         return "a or b reached by s and r, " + (
             "r = s + a, b or a + b, settled" if differ and size >= 12 else
-            "layers of 17 places or more, settled" if layered(size, relation) else "left")
+            "layers of 17 places or more, settled" if layered(size, relation) else
+            "small layers, settled" if known(size, relation, turns) else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:
         return "same as three steps, cyclic group"
@@ -82,9 +85,9 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list) -> str:
                                                                                  "elsewhere" else "other branch")
 
 
-def count(job: tuple[int, list, list]) -> Counter:
-    size, sheets, stocks = job
-    out = Counter()
+def choices(size: int) -> list[tuple]:
+    """The choices in the groups of `size` elements, up to symmetry, as their relations."""
+    out = []
     for sizes in groups(size):
         g, found = Product(*sizes), set()
         own = [p for p in g.places() if p != g.zero and g.times(2, p) == g.zero]
@@ -97,16 +100,27 @@ def count(job: tuple[int, list, list]) -> Counter:
                     for r in half[j + 1:]:
                         if len({g.add(p, q) for p in part for q in g.multiples(r)}) == size:
                             found.add(relations(g, s, r, a, b))
-        out.update(kind(size, x, sheets, stocks) for x in found)
+        out += found
     return out
+
+
+def count(job: tuple[int, list, list, list]) -> Counter:
+    size, sheets, stocks, turns = job
+    return Counter(kind(size, x, sheets, stocks, turns) for x in choices(size))
+
+
+def left(size: int) -> list[tuple]:
+    """The choices left where s and r reach a or b, without the stocks of alspach_small_turns.py."""
+    return [(size, x) for x in choices(size) if any(i != j for _, _, i, j in x[1])
+            and kind(size, x, [], [], []).endswith("left")]
 
 
 def main() -> None:
     lo, hi = map(int, sys.argv[1:3])
-    sheets, stocks = json.loads(DATA.read_text()), json.loads(BLOCKS.read_text())
+    sheets, stocks, turns = (json.loads(p.read_text()) for p in (DATA, BLOCKS, TURNS))
     total = Counter()
     with Pool(4) as pool:
-        for some in pool.imap_unordered(count, [(n, sheets, stocks) for n in range(hi - hi % 4, lo - 1, -4)]):
+        for some in pool.imap_unordered(count, [(n, sheets, stocks, turns) for n in range(hi - hi % 4, lo - 1, -4)]):
             total += some
     print(f"groups of {lo} to {hi} elements, s, -s, r, -r, a, b: {sum(total.values())} choices up to symmetry")
     for how, n in sorted(total.items()):

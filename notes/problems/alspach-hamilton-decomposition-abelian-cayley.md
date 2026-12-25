@@ -680,7 +680,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, the two theorems of the other branch 5,
       and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
       every choice up to 200 notes (below), so none of the 253 is left.
-      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next two items settle 64 and 17 of them, and 349 are left.
+      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next three items settle 64, 17 and 113 of them, and 236 are left.
     - *`r = s + x`, with `x` one of `a`, `b`, `a + b`* (`TwoOwnOpposites.lean`, `isHamiltonDecomposableInto_of_differ`): three Hamilton
       cycles in every finite commutative group of 12 elements or more; `-r` can take the place of `r`. The layers are the copies of
       `0`, `a`, `b`, `a + b`. Going round `0`, `a`, `a + b`, `b` is a permutation of the layer and not a step of the group, so
@@ -693,7 +693,17 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       two tours of a layer, so `StepSetLayers.lean` states them for any steps of a layer. That `±r`, `a`, `b` split into two tours is
       `OwnOppositeFour.lean` (known: Fan, Lick and Liu, Theorem 3.6 p. 56, above; the proof is our own).
       This settles 17 of the 430 up to 72 elements, and 50 of the 391 of the same kind from 76 to 100 elements, where 27 more have `r = s + x`.
-    - Choices with four or six steps equal to their own opposite are not counted.
+    - *Small layers* (`SmallTurnLayers.lean`, `isHamiltonDecomposableInto_of_turn`): `r = x` or `r = s + x`, and `x`, `a`, `b` reach a layer of 8, 12 or 16
+      places. A start and a block of two layers, found by a search (`scripts/alspach_small_turns.py`) and checked by the kernel
+      (`SmallTurnStocks1.lean` to `6`), give three Hamilton cycles for every number of layers of one parity. The 51 pairs found so far settle 113
+      of the 430 up to 72 elements. For the other types the search has found no pair.
+    - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
+      six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8
+      or 16 places. Up to the names, their sum is 0, or one is the sum of two others, or they have no relation. Going round the cycles of `a` and `b`,
+      and round those of `c` and `d`, are two permutations of the layer (`FourOwnSteps.lean`). For each of the three kinds, each place where the
+      layers close and each parity of their number, there is a start and a block of two layers: 64 pairs, found by `scripts/alspach_four_turns.py`
+      and checked by the kernel (`FourOwnStocks1.lean` to `5`). The preprint claims this case too.
+    - Six steps equal to their own opposite: the group has 8, 16, 32 or 64 elements. Not treated here.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
     particular to note clocks. Of the products of two note clocks up to 48 elements, 1 425 choices are
     not covered by the refereed theorems compared; how many our theorems settle was not counted.
