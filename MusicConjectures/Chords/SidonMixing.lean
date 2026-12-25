@@ -1,13 +1,15 @@
 module
 
+public import Mathlib.Combinatorics.Additive.FreimanHom
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import MusicConjectures.Chords.SidonWittSections
 
 /-!
-# Quadratic sections whose collisions all lie in one direction
+# Sidon sets by mixing: sections with collisions in one direction, and embeddings
 
 Let `F` be a field of characteristic two with an automorphism `σ` of order at most two, for
 instance `F` with `h ^ 2` elements and `σ y = y ^ h`. Let `c : F` with `c * σ c = 1` and `c ≠ 1`.
-This file studies the section `z = (x, y) ↦ (⟨x, x * y⟩, y, y * σ y + c * x * σ y)` of
+The first part studies the section `z = (x, y) ↦ (⟨x, x * y⟩, y, y * σ y + c * x * σ y)` of
 `WittTwo F × F × F`, a group of order `|F| ^ 4`, which is `(ℤ / 4) ^ a × (ℤ / 2) ^ (2 a)` when
 `|F| = 2 ^ a`.
 
@@ -23,6 +25,14 @@ This file studies the section `z = (x, y) ↦ (⟨x, x * y⟩, y, y * σ y + c *
 For `|F| = 4` the condition is empty and the section is a Sidon set of `16 = √n` elements. For
 `|F| = 16` the largest `W` has 9 elements, which gives `144` of the `256 = √n` points
 (`notes/problems/green31-mixing-testbed.md`). The fraction `|W| / |F|` tends to zero with `|F|`.
+
+The last section is on another route, embedding a dense part `A` of a group `G` in a group `H`
+with a known Sidon set, by an injective Freiman homomorphism of order 2:
+
+* `IsAddFreimanHom.card_filter_two_nsmul_le`, `IsAddFreimanHom.card_mul_card_two_torsion_le`: `H`
+  has at least `|A| / |G|` times as many elements with `2 • h = 0` as `G`;
+* `IsAddFreimanHom.card_filter_three_nsmul_le`: `H` has at least as many elements with `3 • h = 0`
+  as `A` has lines of 3-torsion direction through one of its points.
 
 ## Sources
 
@@ -220,3 +230,76 @@ theorem exists_isBabaiSosSidon_normSection [Fintype F] [DecidableEq F] (σ : F �
   · rw [card_image_of_injective _ (sectionPt_injective _ _), card_product, card_univ]
 
 end WittTwo
+
+/-! ### Freiman homomorphisms and small torsion
+
+A map `f` on a set `A` of an abelian group that respects the equations `a + b = c + d`
+(`IsAddFreimanHom 2`) and is injective on `A` carries Sidon sets back to `A`. The two bounds below
+say that its target has about as much 2-torsion and 3-torsion as `A` has room for. -/
+
+section Freiman
+
+variable {G H : Type*} [AddCommGroup G] [AddCommGroup H] {A : Finset G} {B : Set H} {f : G → H}
+
+/-- An injective Freiman homomorphism of order 2 on `A` maps the points of `A` in one coset of the
+2-torsion of `G` into one coset of the 2-torsion of `H`: if `2 • a = 2 • b` then
+`2 • f a = 2 • f b`. So `H` has at least as many elements with `2 • h = 0` as that coset has points
+of `A`. -/
+theorem _root_.IsAddFreimanHom.card_filter_two_nsmul_le [DecidableEq G] [Fintype H] [DecidableEq H]
+    (hf : IsAddFreimanHom 2 (A : Set G) B f) (hinj : Set.InjOn f A) (x : G) :
+    #{a ∈ A | 2 • a = 2 • x} ≤ #{h : H | 2 • h = 0} := by
+  rcases Finset.eq_empty_or_nonempty {a ∈ A | 2 • a = 2 • x} with h0 | ⟨b, hb⟩
+  · simp [h0]
+  rw [mem_filter] at hb
+  refine card_le_card_of_injOn (fun a => f a - f b) (fun a ha => ?_) (fun a ha a' ha' h => ?_)
+  · rw [mem_coe, mem_filter] at ha
+    have h := hf.add_eq_add ha.1 ha.1 hb.1 hb.1 (by rw [← two_nsmul, ← two_nsmul, ha.2, hb.2])
+    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq]
+    rw [nsmul_sub, two_nsmul, two_nsmul, h, sub_self]
+  · rw [mem_coe, mem_filter] at ha ha'
+    exact hinj ha.1 ha'.1 (sub_left_injective h)
+
+/-- **Density form of the 2-torsion bound.** If a set `A` of a finite abelian group `G` has an
+injective Freiman homomorphism of order 2 to `H`, then `|A| * |G[2]| ≤ |G| * |H[2]|`. For a dense
+`A`, the 2-torsion of `H` is at least a constant part of that of `G`. -/
+theorem _root_.IsAddFreimanHom.card_mul_card_two_torsion_le [Fintype G] [DecidableEq G] [Fintype H]
+    [DecidableEq H] (hf : IsAddFreimanHom 2 (A : Set G) B f) (hinj : Set.InjOn f A) :
+    #A * #{g : G | 2 • g = 0} ≤ Fintype.card G * #{h : H | 2 • h = 0} := by
+  have h1 : ∀ a ∈ A, #{x : G | 2 • a = 2 • x} = #{g : G | 2 • g = 0} := fun a _ =>
+    card_bij (fun x _ => x - a) (fun x hx => by
+        simp only [mem_filter, mem_univ, true_and] at hx ⊢
+        rw [nsmul_sub, hx, sub_self])
+      (fun _ _ _ _ h => sub_left_injective h)
+      (fun g hg => ⟨g + a, by
+        simp only [mem_filter, mem_univ, true_and] at hg ⊢
+        rw [nsmul_add, hg, zero_add], add_sub_cancel_right g a⟩)
+  calc #A * #{g : G | 2 • g = 0} = ∑ a ∈ A, #{x : G | 2 • a = 2 • x} := by
+        rw [sum_congr rfl h1, sum_const, smul_eq_mul]
+    _ = ∑ x : G, #{a ∈ A | 2 • a = 2 • x} :=
+        sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun a x => 2 • a = 2 • x)
+    _ ≤ ∑ _x : G, #{h : H | 2 • h = 0} := sum_le_sum fun x _ => hf.card_filter_two_nsmul_le hinj x
+    _ = Fintype.card G * #{h : H | 2 • h = 0} := by rw [sum_const, card_univ, smul_eq_mul]
+
+/-- An injective Freiman homomorphism of order 2 on `A` maps a line `b, b + d, b + 2 • d` of `A`
+with `3 • d = 0` into one coset of the 3-torsion of `H`. So `H` has at least as many elements with
+`3 • h = 0` as there are such lines (with direction, `d = 0` included) through one point `b` of
+`A`. In particular, if `A` holds a coset of a subgroup `K` of exponent 3, then
+`|K| ≤ |H[3]|`. -/
+theorem _root_.IsAddFreimanHom.card_filter_three_nsmul_le [Fintype G] [DecidableEq G] [Fintype H]
+    [DecidableEq H] (hf : IsAddFreimanHom 2 (A : Set G) B f) (hinj : Set.InjOn f A) {b : G}
+    (hb : b ∈ A) :
+    #{d : G | 3 • d = 0 ∧ b + d ∈ A ∧ b + 2 • d ∈ A} ≤ #{h : H | 3 • h = 0} := by
+  refine card_le_card_of_injOn (fun d => f (b + d) - f b) (fun d hd => ?_) (fun d hd e he h => ?_)
+  · simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hd ⊢
+    obtain ⟨h3, h1, h2⟩ := hd
+    have e1 := hf.add_eq_add hb hb h1 h2 (by
+      calc b + b = b + b + 3 • d := by rw [h3, add_zero]
+        _ = b + d + (b + 2 • d) := by abel)
+    have e2 := hf.add_eq_add h1 h1 hb h2 (by abel)
+    have : 3 • (f (b + d) - f b) = (f (b + d) + f (b + d) - (f b + f (b + 2 • d))) -
+        (f b + f b - (f (b + d) + f (b + 2 • d))) := by abel
+    rw [this, e1, e2, sub_self, sub_self, sub_self]
+  · simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hd he
+    exact add_left_cancel (hinj hd.2.1 he.2.1 (sub_left_injective h))
+
+end Freiman

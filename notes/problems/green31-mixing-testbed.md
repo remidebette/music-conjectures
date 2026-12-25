@@ -1,6 +1,6 @@
-# Two testbeds for Green's Problem 31: mixing two primes, and sections with few collisions
+# Testbeds for Green's Problem 31: mixing two primes, few collisions, embeddings
 
-Companion to [`green31-sidon-plan.md`](green31-sidon-plan.md), directions 2 and 3, and to
+Companion to [`green31-sidon-plan.md`](green31-sidon-plan.md), directions 2, 3 and 4, and to
 [`green31-sidon-open-region.md`](green31-sidon-open-region.md).
 Lean: `MusicConjectures/Chords/SidonMixing.lean`.
 
@@ -18,6 +18,9 @@ every abelian group of order `n`, with one constant `c`.
   `W₂(F_q) × F_q ^ 2` has all its collisions in a single direction (proved in Lean). For `q = 16` it
   leaves a Sidon set of 144 points out of `√n = 256`. The fraction left tends to 0 when `q` grows, so
   this is not a set of `c √n` elements.
+- **Embedding a dense part.** If a dense part of a group embeds in another group so that sums are
+  respected, the target has almost the same 2-torsion and 3-torsion. So for the groups above the
+  target is again a group of the same kind, up to bounded index, and this route is circular.
 
 The theorem and the family were not found in the literature.
 
@@ -64,8 +67,6 @@ with separate code.
 the ring `ℤ / 6 = F₂ × F₃` is a product `A × B`, with `A` its solutions modulo 2 and `B` modulo 3. With two
 elements in each, it holds a rectangle. So an equation that mixes the primes must use a map that is
 not a polynomial over `ℤ / 6`.
-
-Not tried: embedding a constant part of the group in a cyclic one.
 
 ## Sections of `W₂(F_q) × F_q ^ 2` with few collisions
 
@@ -149,11 +150,64 @@ largest Sidon subset of the section.
   `√2 · h ^ (3 / 2)`. The Sidon subset has at most about `√(2 / h) · √n` elements, a loss of order
   `n ^ (1 / 16)` at least.
 
+## Embedding a dense part into another group
+
+**The idea.** Let `A ⊆ G`, and let `φ : A → H` be injective with `φ(a) + φ(b) = φ(c) + φ(d)` whenever
+`a + b = c + d` in `A` (an injective *Freiman homomorphism of order 2*). If `T ⊆ φ(A)` is a Sidon set in
+`H`, then `φ⁻¹(T)` is one in `G`. The hope is an `H` of order at most `C |G|` with a known Sidon set of
+order `√|H|`, for instance a cyclic one, and an `A` with `|A| = δ |G|`, `δ` and `C` constant. Write `G[r]`
+for the elements with `r g = 0`.
+
+**2-torsion** (`IsAddFreimanHom.card_filter_two_nsmul_le`, `IsAddFreimanHom.card_mul_card_two_torsion_le`).
+If `2 a = 2 b`, then `a + a = b + b`, so `2 φ(a) = 2 φ(b)`. So `φ` maps the points of `A` in a coset of
+`G[2]` into one coset of `H[2]`. Averaging over the cosets gives `|H[2]| ≥ δ |G[2]|`.
+
+**3-torsion** (`IsAddFreimanHom.card_filter_three_nsmul_le`). If `3 d = 0` and `b`, `b + d`, `b + 2 d` are in
+`A`, then each of these points, taken twice, is the sum of the other two. This gives
+`3 (φ(b + d) - φ(b)) = 0`. So `|H[3]|` is at least the number of `d ∈ G[3]`, 0 included, for which the
+line `b, b + d, b + 2 d` is in `A`. Three consequences, not in Lean:
+
+- If `A` holds a coset of a subgroup `K ≤ G[3]`, then `|H[3]| ≥ |K|`.
+- If `δ > 1 / 2`, then `|H[3]| ≥ (2 δ - 1) |G[3]|`. Some coset of `G[3]` has a part at least `δ` of its points
+  in `A`. For `b` there, `b + d` is outside `A` for at most a part `1 - δ` of the `d`, and so is `b - d`.
+- For every `δ > 0`, `|H[3]| ≥ (δ / 3) ^ C₃ |G[3]|` with `C₃ ≈ 13.9`. In such a coset, the triples `(x, x, x)`
+  with `x ∈ A` are disjoint solutions of `x + y + z = 0`. So the triangle removal lemma of Fox and Lovász
+  (Theorem 1) gives at least `(δ / 3) ^ C₃ |G[3]| ^ 2` solutions in `A`, and some `b` is in at least
+  `(δ / 3) ^ C₃ |G[3]|` of them.
+
+**What follows for the testbed** `G = (ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`. Fix `δ` and `C`, with
+`|A| ≥ δ |G|` and `|H| ≤ C |G|`.
+
+- `H` holds `K = H[2] × H[3] ≅ (ℤ / 2) ^ s × (ℤ / 3) ^ t`, with `2 ^ s ≥ δ 4 ^ m` and `3 ^ t ≥ c(δ) 9 ^ m`. So the
+  index of `K` in `H` is bounded, and `s` and `t` differ from `2 m` by a bounded amount. In particular `H`
+  is not cyclic, nor of bounded 2-rank or 3-rank, once `m` is large.
+- If `H` has a Sidon set of `c √|H|` elements, one coset of `K` holds a constant part of it, and a
+  translate of that part is a Sidon set in `K`. So the route needs a Sidon set of `c' √|K|` elements in
+  a group `K` of the same kind as `G`. It is circular.
+- For `G = (ℤ / 2) ^ k` alone, the first statement is enough: `H[2]` has bounded index in `H`.
+
+**Numbers for `m = 1`** (`scripts/freiman_embedding.py`), `G = ℤ / 6 × ℤ / 6`:
+
+| Target | Largest `A` | Why no more | A set that reaches it |
+| --- | --- | --- | --- |
+| cyclic | 18 of 36 | at most 2 points in each of the 9 cosets of `G[2]` | `ℤ / 6 × {0, 1, 2}`, in `ℤ / 6 × ℤ / 5` |
+| `ℤ / N × (ℤ / 2) ^ 2` | 24 of 36 | at most 6 of the 9 points in each of the 4 cosets of `G[3]` (all subsets tried) | `G[2] × (ℤ / 3 × {0, 1})`, in `(ℤ / 2) ^ 2 × ℤ / 3 × ℤ / 5` |
+
+For a cyclic target and any `m`, the first bound gives at most `2 · 9 ^ m` of the `36 ^ m` points.
+
+**What stays open.**
+
+- A map defined only on a set of about `C √n` points, not on a dense part. This is as hard as the
+  question itself: the image of a Sidon set is under no constraint.
+- A map with collisions, or with some equations `a + b = c + d` broken, when their number is under
+  control. The bounds above use every equation `a + a = b + b` and every line, so they do not apply.
+
 ## What this says for the plan
 
 - **Direction 2.** Sets above the fibering bound exist for `m = 1, 2, 3`, so fibering is not the limit.
   The best set for `m = 3` has a symmetry of order 7, the only prime that divides both
   `4 ^ 3 - 1` and `9 ^ 3 - 1`.
+- **Direction 4.** An embedding of a dense part cannot leave the family of the testbed.
 - **Direction 3.** The natural target is a family of sections with `k` bounded. None was found: in the
   family above `k = (q - 1) (h - 2) / 2`.
 
@@ -161,7 +215,10 @@ largest Sidon subset of the section.
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
   Combin. 6 (1985), 101–114.
+- J. Fox, L. M. Lovász, *A tight bound for Green's arithmetic triangle removal lemma in vector
+  spaces*, Adv. Math. 321 (2017), 287–297, [arXiv:1606.01230](https://arxiv.org/abs/1606.01230),
+  Theorem 1.
 - R. E. Jamison, *Covering finite fields with cosets of subspaces*, J. Combin. Theory Ser. A 22
-  (1977), 253–266.
+  (1977), 253–266, [doi](https://doi.org/10.1016/0097-3165%2877%2990001-2).
 - A. E. Brouwer, A. Schrijver, *The blocking number of an affine space*, J. Combin. Theory Ser. A 24
-  (1978), 251–253.
+  (1978), 251–253, [doi](https://doi.org/10.1016/0097-3165%2878%2990013-4).

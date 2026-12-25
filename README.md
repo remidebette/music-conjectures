@@ -173,6 +173,7 @@ generators print).
 | `scripts/sidon_bad_pairs.cpp` | quadratic sections of `W₂(F_q) × F_q²` with few bad pairs, that is few collisions (Green 31) |
 | `scripts/sidon_section_deletion.cpp` | the largest Sidon subset of such a section, checked in the group: 144 of 256 points for `q = 16` (Green 31) |
 | `scripts/sidon_norm_sections.py` | for `q = r²`, the sections `g = xy`, `h = y^(r+1) + c x y^r` whose bad pairs all have `x = 0` (Green 31) |
+| `scripts/freiman_embedding.py` | the largest part of `ℤ/6 × ℤ/6` that embeds in a cyclic group, or in `ℤ/N × (ℤ/2)²`, with sums respected: 18 and 24 of 36 (Green 31) |
 | `scripts/domain_converse.py` | domains of a graph unfolded from a multigraph with offsets in ℤ, joined by swaps: is the tree-like condition needed for domains? (no: `--example path-equal`) |
 | `scripts/gen_level_trees.py` | prints the levels of the enumerator as Lean search trees with witnesses (the `*Data.lean` files); the kernel checks them, nothing in it is trusted |
 | `scripts/periodic_swaps.py` | test the general swap claim on square, hexagonal, king and triangle patterns of small note grids |
