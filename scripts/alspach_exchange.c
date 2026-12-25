@@ -2,8 +2,8 @@
 
    Each vertex has 6 edges, in 3 colours, 2 of each colour. An exchange on a cycle of length 4 whose edges have
    the colours p, q, p, q in turn keeps this. The search goes on until each colour is one tour or, for a block,
-   until each strand leaves at the place where it enters, and, for a start, until the edges that leave the last
-   layer have the colours of the block.
+   until each strand leaves at the place where it enters. When colours are wanted on the edges that leave the
+   last layer, it reaches them first and then keeps them.
 
    Standard input: vertices, vertices of a layer, 1 for a block, 1 for wanted colours, 1 to keep the edges that
    leave the last layer, seconds, seed; for each step 1 if it climbs; the end of each edge; the colour of each
@@ -87,7 +87,7 @@ static int read_all(int *x, int n) {
 }
 
 int main(void) {
-    double seconds, now[4];
+    double seconds, now[3];
     int count, degree[MOST] = {0};
     if (scanf("%d %d %d %d %d %lf %lu", &total, &size, &block, &wanted, &kept, &seconds, (unsigned long *)&state) != 7
         || total > MOST || !read_all(up, 3) || !read_all(go, 3 * total) || !read_all(col, 3 * total)
@@ -100,10 +100,29 @@ int main(void) {
         edge[w][degree[w]] = e, end[w][degree[w]++] = v;
     }
     state = state * 0x9E3779B97F4A7C15u + 1;
-    for (int c = 0; c < 3; c++) now[c] = cost(c);
-    now[3] = far();
     clock_t stop = clock() + (clock_t)(seconds * CLOCKS_PER_SEC);
-    for (long turn = 0; now[0] + now[1] + now[2] + now[3] > 0; turn++) {
+    /* first the wanted colours alone; then the exchanges leave them */
+    double miss = far();
+    for (long turn = 0; miss > 0; turn++) {
+        if (turn % 4096 == 0 && clock() > stop) {
+            puts("none");
+            return 0;
+        }
+        int *s = square[next() % count], p = col[s[0]], q = col[s[1]];
+        if (p == q || col[s[2]] != p || col[s[3]] != q) continue;
+        col[s[0]] = col[s[2]] = q;
+        col[s[1]] = col[s[3]] = p;
+        double f = far();
+        if (f <= miss || (next() >> 11) * 0x1p-53 < exp((miss - f) / 0.3)) {
+            miss = f;
+        } else {
+            col[s[0]] = col[s[2]] = p;
+            col[s[1]] = col[s[3]] = q;
+        }
+    }
+    kept |= wanted;
+    for (int c = 0; c < 3; c++) now[c] = cost(c);
+    for (long turn = 0; now[0] + now[1] + now[2] > 0; turn++) {
         if (turn % 4096 == 0 && clock() > stop) {
             puts("none");
             return 0;
@@ -113,9 +132,9 @@ int main(void) {
         if (kept && (top(s[0]) || top(s[1]) || top(s[2]) || top(s[3]))) continue;
         col[s[0]] = col[s[2]] = q;
         col[s[1]] = col[s[3]] = p;
-        double a = cost(p), b = cost(q), f = far(), rise = a + b + f - now[p] - now[q] - now[3];
+        double a = cost(p), b = cost(q), rise = a + b - now[p] - now[q];
         if (rise <= 0 || (next() >> 11) * 0x1p-53 < exp(-rise / 0.8)) {
-            now[p] = a, now[q] = b, now[3] = f;
+            now[p] = a, now[q] = b;
         } else {
             col[s[0]] = col[s[2]] = p;
             col[s[1]] = col[s[3]] = q;

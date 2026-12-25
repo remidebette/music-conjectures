@@ -184,6 +184,7 @@ public import MusicConjectures.Paths.OwnOppositeSteps
 public import MusicConjectures.Paths.OwnOppositeFour
 public import MusicConjectures.Paths.StepSetLayers
 public import MusicConjectures.Paths.OwnOppositeLayers
+public import MusicConjectures.Paths.ShiftBlocks
 public import MusicConjectures.Paths.SmallTurnLayers
 public import MusicConjectures.Paths.SmallTurnStocks1
 public import MusicConjectures.Paths.SmallTurnStocks2
@@ -191,6 +192,11 @@ public import MusicConjectures.Paths.SmallTurnStocks3
 public import MusicConjectures.Paths.SmallTurnStocks4
 public import MusicConjectures.Paths.SmallTurnStocks5
 public import MusicConjectures.Paths.SmallTurnStocks6
+public import MusicConjectures.Paths.SmallTurnStocks7
+public import MusicConjectures.Paths.SmallTurnStocks8
+public import MusicConjectures.Paths.SmallTurnStocks9
+public import MusicConjectures.Paths.SmallTurnStocks10
+public import MusicConjectures.Paths.SmallTurnGroups
 public import MusicConjectures.Paths.FourOwnSteps
 public import MusicConjectures.Paths.FourOwnStocks1
 public import MusicConjectures.Paths.FourOwnStocks2
@@ -212,10 +218,6 @@ public import MusicConjectures.Paths.OwnSheets3
 public import MusicConjectures.Paths.OwnSheets4
 public import MusicConjectures.Paths.OwnSheets5
 public import MusicConjectures.Paths.OwnSheets6
-public import MusicConjectures.Paths.OwnSheets7
-public import MusicConjectures.Paths.OwnSheets8
-public import MusicConjectures.Paths.OwnSheets9
-public import MusicConjectures.Paths.OwnSheets10
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable

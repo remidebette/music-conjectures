@@ -5,11 +5,13 @@
 
 Six neighbours s, -s, r, -r, a, b, with 2 a = 2 b = 0. s climbs one layer, and r = x stays or r = s + x climbs
 too. A layer is j x + v, with j < m and v one of 0, a, b, a + b (numbers 0 to 3, the sum is the exclusive or),
-where m x is the place w. n layers up is the first layer moved by j x + v. A type is (both, m, w, j, v).
+where m x is the place w. Here m is 2, 3 or 4. n layers up is the first layer moved by j x + v. A type is
+(both, m, w, j, v). When r = s + x, the strands of a block of two layers leave it x further than they enter,
+because one layer up by s and one by r come to 2 s + x. When r = x they leave at the same place.
 
-1. `python scripts/alspach_small_turns.py --search 8 72 60`: for the choices in groups of 8 to 72 elements that
-   the theorems leave (alspach_involutions.py), looks for a start and a block, 60 seconds each, and adds them to
-   scripts/alspach_small_turns.json.
+1. `python scripts/alspach_small_turns.py --search 90`: for each type, with 3 and with 4 layers, looks for a start
+   and a block, 90 seconds each (a few minutes in all), and adds them to scripts/alspach_small_turns.json.
+   Exchanging a and b makes some types the same. When r = x and 2 x = 0, r is its own opposite: left out.
 2. `... --lean`: writes MusicConjectures/Paths/SmallTurnStocks1.lean and the next ones from that file.
 
 Computation; Lean checks each start and each block.
@@ -28,35 +30,35 @@ from pathlib import Path
 DATA = Path(__file__).with_suffix(".json")
 LEAN = Path(__file__).parents[1] / "MusicConjectures" / "Paths"
 TOOL = Path(tempfile.gettempdir()) / "alspach" / "exchange"
-PARTS = 6  # modules, so that the kernel checks each in about a minute or less
 ROUND = (1, 3, 0, 2)
+TRUTH = ("false", "true")
+SWAP = (0, 2, 1, 3)
 Type = tuple[int, int, int, int, int]
 
 
-def types(size: int, relation: tuple) -> set[tuple[Type, int]]:
-    """The types of the choice with 2 <= m <= 4, each with its number of layers. `relation`: alspach_involutions.py."""
+def layers(size: int, relation: tuple) -> set[tuple[int, int]]:
+    """The m and the number of layers, for each way to see the choice. `relation`: alspach_involutions.py."""
     (p, q), some = relation
+    at = {(x, y) for x, y, _, _ in some}
+    inside = lambda u: (u[0] % p, u[1] % q) in at
     out = set()
-    for swap in (0, 1):
-        at = {(x, y): (2 * i + j if swap else i + 2 * j) for x, y, i, j in some}
-        place = lambda u: at.get((u[0] % p, u[1] % q))
-        for turn, sign, both in product((0, 1), (1, -1), (0, 1)):
-            s, r = ((0, 1), (sign, 0)) if turn else ((1, 0), (0, sign))
-            x = (r[0] - s[0], r[1] - s[1]) if both else r
-            m = next(m for m in range(1, size + 1) if place((m * x[0], m * x[1])) is not None)
-            if not 2 <= m <= 4:
-                continue
-            n = size // (4 * m)
-            j, v = next((j, v) for j in range(m)
-                        if (v := place((n * s[0] - j * x[0], n * s[1] - j * x[1]))) is not None)
-            out.add(((both, m, place((m * x[0], m * x[1])), j, v), n))
+    for turn, sign, both in product((0, 1), (1, -1), (0, 1)):
+        s, r = ((0, 1), (sign, 0)) if turn else ((1, 0), (0, sign))
+        x = (r[0] - s[0], r[1] - s[1]) if both else r
+        m = next(m for m in range(1, size + 1) if inside((m * x[0], m * x[1])))
+        out.add((m, size // (4 * m)))
     return out
 
 
-def known(size: int, relation: tuple, stocks: list) -> bool:
-    """A stock has the type of the choice and a number of layers that blocks bring to its own."""
-    have = {(tuple(t["type"]), t["n"]) for t in stocks}
-    return any((t, k) in have for t, n in types(size, relation) for k in range(n, 0, -2))
+def known(size: int, relation: tuple) -> bool:
+    """Three layers or more of 8, 12 or 16 places (MusicConjectures/Paths/SmallTurnGroups.lean)."""
+    return any(2 <= m <= 4 and n >= 3 for m, n in layers(size, relation))
+
+
+def types() -> list[tuple[Type, int]]:
+    """The types and the number of layers of the start."""
+    return [((both, m, w, j, v), n) for m in (2, 3, 4) for both in (0, 1) for w, v in product(range(4), repeat=2)
+            if (both or m > 2 or w) and (w, v) <= (SWAP[w], SWAP[v]) for j in range(m) for n in (3, 4)]
 
 
 def steps(t: Type) -> tuple[list[list[int]], tuple[int, int, int], list[int]]:
@@ -67,6 +69,11 @@ def steps(t: Type) -> tuple[list[list[int]], tuple[int, int, int], list[int]]:
     for _ in range(j):
         close = [shift[p] for p in close]
     return [list(range(4 * m)), shift, [p - p % 4 + ROUND[p % 4] for p in range(4 * m)]], (1, both, 0), close
+
+
+def leaving(t: Type) -> list[int]:
+    """Where the strands of a block leave: x further when r = s + x."""
+    return steps(t)[0][1] if t[0] else list(range(4 * t[1]))
 
 
 def graph(layer: tuple, d: int, block: bool) -> list[list[int]]:
@@ -118,12 +125,23 @@ def find(layer: tuple, sizes: tuple, seconds: float, seed: int) -> dict | None:
 
 
 def search(job: tuple[Type, int, float]) -> tuple[Type, int, dict | None]:
-    t, odd, seconds = job
-    found = find(steps(t), (3, 5) if odd else (4, 6), seconds, odd + 1)
-    return t, odd, found and {"type": list(t), **found}
+    t, n, seconds = job
+    perm, up, close = steps(t)
+    size, rng, stop = len(close), random.Random(n), time.time() + seconds
+    shift = leaving(t)
+    back = [shift.index(p) for p in range(size)]
+    while time.time() < stop:
+        block = colour(graph((perm, up, back), 2, False), up, size, 1, rng.getrandbits(32), block=True)
+        if not block:
+            continue
+        goal = [[r[size + shift[p]] for p in range(size)] for r in block]
+        if start := colour(graph((perm, up, close), n, False), up, size, size / 32, rng.getrandbits(32), goal=goal):
+            return t, n, {"type": list(t), "n": n, "start": start, "block": block}
+    return t, n, None
 
 
-def walk(layer: tuple, d: int, col: list, c: int, first: tuple[int, int] | None) -> list[int]:
+def walk(layer: tuple, d: int, col: list, c: int, first: tuple[int, int] | None,
+         shift: list | None = None) -> list[int]:
     """The moves along the colour c: through a block from the edge `first` that enters, or all round a start. 2 i
     along the step i, 2 i + 1 against it, 6 from the layer d to the layer 0, 7 back."""
     perm, up, close = layer
@@ -146,7 +164,8 @@ def walk(layer: tuple, d: int, col: list, c: int, first: tuple[int, int] | None)
             low = l == 0 and up[i]
             q = perm[i].index(under[p] if low and not first else p)
             below = d - 1 if low else l - up[i]
-            if (below, i, q) != last and col[i][below * size + q] == c:
+            spot = shift[q] if low and first and shift else q
+            if (below, i, q) != last and col[i][below * size + spot] == c:
                 assert not (first and low)
                 out += [7] * bool(low) + [2 * i + 1]
                 last, l, p = (below, i, q), below, q
@@ -156,8 +175,8 @@ def walk(layer: tuple, d: int, col: list, c: int, first: tuple[int, int] | None)
     return out
 
 
-def turn(name: str, note: str, layer: tuple, stock: dict) -> str:
-    """The start, the block and the walks, as a `Turn` of TurnCheck.lean."""
+def turn(name: str, note: str, layer: tuple, stock: dict, shift: list | None = None) -> str:
+    """The start, the block and the walks, as a `Turn` of TurnCheck.lean. `shift`: where the strands leave."""
     up, size, n, block, start = layer[1], len(layer[2]), stock["n"], stock["block"], stock["start"]
 
     def wrap(v: object) -> str:
@@ -172,7 +191,7 @@ def turn(name: str, note: str, layer: tuple, stock: dict) -> str:
     word = lambda col, d: [[col[i][l * size:(l + 1) * size] for i in range(3)] for l in range(d)]
     fields = {"start": word(start, n), "block": word(block, 2),
               "tour": [walk(layer, n, start, c, None) for c in range(3)],
-              "strand": [[walk(layer, 2, block, block[i][size + p], (i, p)) for p in range(size)]
+              "strand": [[walk(layer, 2, block, block[i][size + (shift[p] if shift else p)], (i, p), shift) for p in range(size)]
                          for i in range(sum(up))]}
     return (f"/-- {note} -/\ndef {name} : Turn where\n  n := {n}\n  d := 2\n"
             + "".join(f"  {k} :=\n{wrap(x)}\n" for k, x in fields.items()))
@@ -183,9 +202,26 @@ def lean(stock: dict) -> str:
     both, m, w, j, v = t
     name = "small" + "".join(map(str, (*t, stock["n"])))
     note = f"`r = {'s + x' if both else 'x'}`, `{m} x` the place {w}, the closing `{j} x` and the place {v}."
-    return (turn(name, note, steps(t), stock)
-            + f"\ntheorem {name}_good : {name}.Good (layerSteps {m - 1} {w}) (rising {'true' if both else 'false'})\n"
-            f"    (closing {m - 1} {w} {j} {v}) 0 (rank {m - 1}) := by\n  decide +kernel\n")
+    return (turn(name, note, steps(t), stock, leaving(t))
+            + f"\ntheorem {name}_good : {name}.ShiftGood (layerSteps {m - 1} {w})\n"
+            f"    (rising {TRUTH[both]}) (closing {m - 1} {w} {j} {v}) (leaving {m - 1} {w} {TRUTH[both]}) 0\n"
+            f"    (rank {m - 1}) := by\n  decide +kernel\n")
+
+
+def table(m: int, both: int, stocks: list[dict]) -> str:
+    """The stocks of one m and one kind of r, as one statement."""
+    have = {(*t["type"][2:], t["n"]) for t in stocks}
+    rows = []
+    for w, v, j, n in product(range(4), range(4), range(m), (4, 3)):
+        name = "small" + "".join(map(str, (both, m, w, j, v, n)))
+        odd = TRUTH[n == 3]
+        if (w, j, v, n) in have:
+            rows.append(f"  | {w}, {v}, {j}, {odd}, _, _ => ⟨{name}, rfl, rfl, {name}_good⟩\n")
+        elif w == 2 or w != 1 and v == 2:
+            rows.append(f"  | {w}, {v}, {j}, {odd}, h, _ => absurd h (by decide)\n")
+        else:
+            rows.append(f"  | {w}, {v}, {j}, {odd}, _, h => absurd h (by decide)\n")
+    return f"theorem stock{both}{m} : Stock {TRUTH[both]} {m - 1}\n" + "".join(rows)
 
 
 HEAD = '''module
@@ -197,7 +233,7 @@ public import MusicConjectures.Paths.SmallTurnLayers
 
 Written by `scripts/alspach_small_turns.py --lean` from `scripts/alspach_small_turns.json`; do not
 edit by hand. The kernel checks each one, and `isHamiltonDecomposableInto_of_turn` then gives three
-Hamilton cycles for `n + 2 k` layers, for every `k`.
+Hamilton cycles for `n + 2 k` layers, for every `k`. `SmallTurnGroups.lean` puts them together.
 -/
 
 @[expose] public section
@@ -210,34 +246,33 @@ namespace TurnBlocks.Small
 def main() -> None:
     stocks = json.loads(DATA.read_text()) if DATA.exists() else []
     if sys.argv[1] == "--lean":
-        cost = [t["n"] ** 2 * t["type"][1] ** 2 for t in stocks]
-        parts = [[] for _ in range(PARTS)]
-        for i, t in enumerate(stocks):
-            parts[(sum(cost[:i]) + cost[i] // 2) * PARTS // sum(cost)].append(lean(t))
-        for i, part in enumerate(parts):
+        # one file for each m and each kind of r, but four for m = 4
+        parts = {}
+        for t in stocks:
+            both, m, w, *_ = t["type"]
+            parts.setdefault((m, both, m == 4 and w != 0, m == 4 and w == 3), []).append(t)
+        for i, (key, part) in enumerate(sorted(parts.items())):
+            m, both, *_ = key
+            last = max(k for k in parts if k[:2] == (m, both)) == key
+            text = "\n".join(map(lean, part))
+            if last:
+                text += "\n" + table(m, both, [t for t in stocks if t["type"][:2] == [both, m]])
+            before = "".join(f"public import MusicConjectures.Paths.SmallTurnStocks{i - k}\n"
+                             for k in ((1, 0) if m == 4 and last else ()))
             LEAN.joinpath(f"SmallTurnStocks{i + 1}.lean").write_text(
-                HEAD + "\n".join(part) + "\nend TurnBlocks.Small\n")
+                HEAD.replace("SmallTurnLayers\n", "SmallTurnLayers\n" + before, 1) + text
+                + "\nend TurnBlocks.Small\n")
         return
-    from alspach_involutions import left
-
     build()
-    lo, hi, seconds = int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4])
-    with Pool(3) as pool:
-        rest = [x for some in pool.imap_unordered(left, range(hi - hi % 4, lo - 1, -4)) for x in some]
-        ways = [{(t, n % 2) for t, n in types(*x) if n >= 3} for x in rest]
-        print(len(rest), "choices left,", sum(map(bool, ways)), "with three small layers or more", flush=True)
-        tried = {(tuple(t["type"]), t["n"] % 2) for t in stocks}
-        ways = [w for w in ways if w and not w & tried]
-        while ways := [w for w in ways if w - tried]:
-            # the types that serve the most choices, a few at a time
-            some = Counter(x for w in ways for x in w if x not in tried).most_common(3)
-            for t, odd, stock in pool.imap_unordered(search, [(*x, seconds) for x, _ in some]):
-                tried.add((t, odd))
-                if stock:
-                    stocks.append(stock)
-                    ways = [w for w in ways if (t, odd) not in w]
-                    DATA.write_text(json.dumps(sorted(stocks, key=lambda t: (t["type"][1], t["type"], t["n"]))))
-                print(t, "odd" if odd else "even", stock and stock["n"], len(ways), "open", flush=True)
+    have = {(tuple(x["type"]), x["n"]) for x in stocks}
+    jobs = [(t, n, float(sys.argv[2])) for t, n in types() if (t, n) not in have]
+    print(len(jobs), "to find", flush=True)
+    with Pool() as pool:
+        for i, (t, n, stock) in enumerate(pool.imap_unordered(search, jobs)):
+            if stock:
+                stocks.append(stock)
+                DATA.write_text(json.dumps(sorted(stocks, key=lambda x: (x["type"][1], x["type"], x["n"]))))
+            print(t, n, bool(stock), i + 1, "of", len(jobs), flush=True)
 
 
 if __name__ == "__main__":

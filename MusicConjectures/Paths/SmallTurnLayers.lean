@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Paths.OwnOppositeSteps
+public import MusicConjectures.Paths.ShiftBlocks
 
 /-!
 # Two steps equal to their own opposite: small layers, any number of them
@@ -11,8 +12,10 @@ v`, with `j` up to `k` and `v` one of `0`, `a`, `b`, `a + b`, where `(k + 1) x` 
 four. The step `s` climbs one layer, and `n` layers up is the first layer moved by some `j x +
 v`.
 
-**`isHamiltonDecomposableInto_of_turn`**: a start and a block that the kernel has checked
-(`TurnCheck.lean`) give three Hamilton cycles for every number of blocks.
+When `r = s + x`, each block of two layers leaves the strands `x` further (`ShiftBlocks.lean`).
+
+**`isHamiltonDecomposableInto_of_turn`**: a start and a block that the kernel has checked give
+three Hamilton cycles for every number of blocks.
 -/
 
 @[expose] public section
@@ -135,20 +138,67 @@ theorem spotAt_pow (ha : a + a = 0) (hb : b + b = 0) (hx : (k + 1) • x = spot 
   | succ j ih =>
     rw [pow_succ', Equiv.Perm.mul_apply, spotAt_shift ha hb hx, ih, succ_nsmul, add_assoc]
 
+theorem spotAt_closing (ha : a + a = 0) (hb : b + b = 0) (hx : (k + 1) • x = spot a b w) (l j : ℕ)
+    (v : Fin 4) (p : Fin (k + 1) × Fin 4) :
+    spotAt s x a b l (closing k w j v p) = spotAt s x a b l p + (j • x + spot a b v) := by
+  rw [closing, Equiv.Perm.mul_apply, spotAt_pow ha hb hx, spotAt_inner ha hb]
+  abel
+
+/-! ### The shift of a block -/
+
+/-- A block moves the strands by `x` when `r = s + x`: one layer up by `s` and one by `r` come to
+`2 s + x`. When `r = x` it moves nothing. -/
+def leaving (k : ℕ) (w : Fin 4) (both : Bool) : Equiv.Perm (Fin (k + 1) × Fin 4) :=
+  shift k w ^ both.toNat
+
+theorem leaving_closing (both : Bool) (j : ℕ) (v : Fin 4) (p : Fin (k + 1) × Fin 4) :
+    leaving k w both (closing k w j v p) = closing k w j v (leaving k w both p) := by
+  have h : Commute (shift k w) (inner k (plus v)) := by
+    refine Equiv.ext fun p => ?_
+    have h : ∀ w v q : Fin 4, plus w (plus v q) = plus v (plus w q) := by decide
+    change (p.1 + 1, _) = (p.1 + 1, _)
+    refine Prod.ext rfl ?_
+    change (if p.1 = Fin.last k then plus w (plus v p.2) else plus v p.2) =
+      plus v (if p.1 = Fin.last k then plus w p.2 else p.2)
+    split_ifs
+    exacts [h w v _, rfl]
+  have c : Commute (leaving k w both) (closing k w j v) :=
+    (Commute.pow_pow_self _ _ _).mul_right (h.pow_left _)
+  exact congrArg (fun e : Equiv.Perm (Fin (k + 1) × Fin 4) => e p) c
+
+theorem turns_leaving (hk : k = 1 ∨ k = 2 ∨ k = 3) {both : Bool}
+    (h : ¬ (both = false ∧ k = 1 ∧ w = 0)) :
+    Turns (layerSteps k w) (rising both) (leaving k w both) := by
+  rcases hk with rfl | rfl | rfl <;> cases both <;> fin_cases w <;>
+    first
+      | exact absurd ⟨rfl, rfl, rfl⟩ h
+      | decide +kernel
+
+/-- `r` is not its own opposite. -/
+theorem not_small {r : A} (six : Apart ![s, r] a b) {both : Bool} (hr : r = both.toNat • s + x)
+    (hx : (k + 1) • x = spot a b w) : ¬ (both = false ∧ k = 1 ∧ w = 0) := by
+  rintro ⟨rfl, rfl, rfl⟩
+  have h : r = x := by simpa using hr
+  have h2 : r + r = 0 := by rw [h, ← two_nsmul]; exact hx
+  have := @six.steps (1, true) (1, false) (eq_neg_of_add_eq_zero_left h2)
+  simp at this
+
 /-- **Small layers, any number of them**: `T` is a start and a block that the kernel has checked. -/
 theorem isHamiltonDecomposableInto_of_turn [Finite A] {r : A} (ha : a + a = 0) (hb : b + b = 0)
     (six : Apart ![s, r] a b) {both : Bool} (hr : r = both.toNat • s + x)
-    (hx : (k + 1) • x = spot a b w) {T : Turn} {j : ℕ} {v : Fin 4}
-    (good : T.Good (layerSteps k w) (rising both) (closing k w j v) 0 (rank k)) (m : ℕ)
-    (hs : (T.n + m * T.d) • s = j • x + spot a b v)
+    (hk : k = 1 ∨ k = 2 ∨ k = 3) (hx : (k + 1) • x = spot a b w) {T : Turn} {j : ℕ} {v : Fin 4}
+    (good : T.ShiftGood (layerSteps k w) (rising both) (closing k w j v) (leaving k w both) 0
+      (rank k)) (m : ℕ)
+    (hs : (T.n + m * T.d) • s + (both.toNat * m) • x = j • x + spot a b v)
     (card : Nat.card A = (T.n + m * T.d) * ((k + 1) * 4))
     (gen : AddSubgroup.closure {s, r, a, b} = ⊤) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, a, b}) 3 := by
   have hn : 0 < T.n + m * T.d := Nat.add_pos_left good.1 _
   have close : ∀ p : Fin (k + 1) × Fin 4, spotAt s x a b (T.n + m * T.d) p =
-      spotAt s x a b 0 (closing k w j v p) := fun p => by
-    rw [closing, Equiv.Perm.mul_apply, spotAt_pow ha hb hx, spotAt_inner ha hb]
-    simp only [spotAt, hs, zero_nsmul]
+      spotAt s x a b 0 (closing k w j v ((leaving k w both ^ m)⁻¹ p)) := fun p => by
+    obtain ⟨q, rfl⟩ := (leaving k w both ^ m).surjective p
+    rw [(inv_perm _ q).1, spotAt_closing ha hb hx, ← hs, leaving, ← pow_mul, spotAt_pow ha hb hx]
+    simp only [spotAt, zero_nsmul]
     abel
   have up : ∀ l (p : Fin (k + 1) × Fin 4), spotAt s x a b l p + s = spotAt s x a b (l + 1) p :=
     fun l p => by simp only [spotAt, succ_nsmul]; abel
@@ -177,11 +227,25 @@ theorem isHamiltonDecomposableInto_of_turn [Finite A] {r : A} (ha : a + a = 0) (
       Set.mem_union, Set.mem_empty_iff_false]
     tauto
   rw [e]
-  refine good.isHamiltonDecomposableInto (P := P) m (spotAt s x a b) bij close
-    (fun l hl i p => ?_) mv.1 mv.2
+  refine good.isHamiltonDecomposableInto (P := P) (turns_leaving hk (not_small six hr hx))
+    (leaving_closing both j v) m (spotAt s x a b) bij close (fun l hl i p => ?_) mv.1 mv.2
   fin_cases i
   · exact up l p
   · exact side l p
   · exact hQ (⟨l, hl⟩, p.1) p.2
+
+/-! ### All the starts and blocks that are needed -/
+
+/-- Exchanging `a` and `b` brings the other places `w` and `v` to these. -/
+def Allowed (w v : Fin 4) : Prop := w ≠ 2 ∧ (w = 1 ∨ v ≠ 2)
+
+instance (w v : Fin 4) : Decidable (Allowed w v) := by unfold Allowed; infer_instance
+
+/-- For each `w` and each closing, there are a start of 3 layers, a start of 4 layers, and a
+block of 2 layers for each. -/
+def Stock (both : Bool) (k : ℕ) : Prop :=
+  ∀ (w v : Fin 4) (j : Fin (k + 1)) (odd : Bool), Allowed w v → ¬ (both = false ∧ k = 1 ∧ w = 0) →
+    ∃ T : Turn, T.n = (bif odd then 3 else 4) ∧ T.d = 2 ∧
+      T.ShiftGood (layerSteps k w) (rising both) (closing k w j v) (leaving k w both) 0 (rank k)
 
 end TurnBlocks

@@ -244,21 +244,15 @@ theorem Good.repeat (h : Good π up o w n s) (hn : 0 < n)
 
 /-! ### Back to the graph -/
 
-/-- **One start and one block give infinitely many sizes.** `f l p` is the place `p` of the layer
-`l`, and the layer `n + k d` is the first layer turned by `s`. -/
-theorem isHamiltonDecomposableInto_of_block {A : Type v} [Finite A] {G : SimpleGraph A}
-    {P : Fin ν → Equiv.Perm A} (h : Good π up o w n s) (hn : 0 < n)
-    (hw : ∀ i, up i = true → w (n - 1) i = κ i) (B : Block π up b d κ) (k : ℕ)
-    (f : ℕ → H → A) (bij : Function.Bijective fun a : Fin (n + k * d) × H => f a.1 a.2)
-    (hs : ∀ p, f (n + k * d) p = f 0 (s p))
-    (hP : ∀ l < n + k * d, ∀ i p, P i (f l p) = f (l + (up i).toNat) (π i p))
+/-- **A good word gives the cycles.** `f l p` is the place `p` of the layer `l`, and the layer `n`
+is the first layer turned by `s`. -/
+theorem isHamiltonDecomposableInto_of_good {A : Type v} [Finite A] {G : SimpleGraph A}
+    {P : Fin ν → Equiv.Perm A} (h : Good π up o w n s) (hn : 0 < n) (f : ℕ → H → A)
+    (bij : Function.Bijective fun a : Fin n × H => f a.1 a.2) (hs : ∀ p, f n p = f 0 (s p))
+    (hP : ∀ l < n, ∀ i p, P i (f l p) = f (l + (up i).toNat) (π i p))
     (hG : ∀ x y, G.Adj x y ↔ ∃ m, y = move P x m) (inj : ∀ x, Function.Injective (move P x)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G ν := by
   classical
-  have h := (h.repeat hn hw B k).1
-  have hn : 0 < n + k * d := by omega
-  generalize rep w b n d k = w at h
-  generalize n + k * d = n at *
   let E := Equiv.ofBijective _ bij
   let col : Fin ν → A → Fin ν := fun i x => w (E.symm x).1.1 i (E.symm x).2
   have colAt : ∀ {l} (_ : l < n) (i p), col i (f l p) = w l i p := fun {l} hl i p => by
@@ -310,5 +304,17 @@ theorem isHamiltonDecomposableInto_of_block {A : Type v} [Finite A] {G : SimpleG
         (graph_adj ne).2 ⟨(i, true), rfl, (colAt hl i p).trans hc⟩
       rw [hP l hl] at a
       simp only [ConnectedComponent.sound a.reachable]
+
+/-- **One start and one block give infinitely many sizes.** `f l p` is the place `p` of the layer
+`l`, and the layer `n + k d` is the first layer turned by `s`. -/
+theorem isHamiltonDecomposableInto_of_block {A : Type v} [Finite A] {G : SimpleGraph A}
+    {P : Fin ν → Equiv.Perm A} (h : Good π up o w n s) (hn : 0 < n)
+    (hw : ∀ i, up i = true → w (n - 1) i = κ i) (B : Block π up b d κ) (k : ℕ)
+    (f : ℕ → H → A) (bij : Function.Bijective fun a : Fin (n + k * d) × H => f a.1 a.2)
+    (hs : ∀ p, f (n + k * d) p = f 0 (s p))
+    (hP : ∀ l < n + k * d, ∀ i p, P i (f l p) = f (l + (up i).toNat) (π i p))
+    (hG : ∀ x y, G.Adj x y ↔ ∃ m, y = move P x m) (inj : ∀ x, Function.Injective (move P x)) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G ν :=
+  isHamiltonDecomposableInto_of_good (h.repeat hn hw B k).1 (by omega) f bij hs hP hG inj
 
 end TurnBlocks

@@ -7,8 +7,8 @@ The edges of a and b form cycles of length 4: 0, a, a + b, b. A step t with 4 t 
 So, when neither a nor b is reached by s and r, the graph is that of three steps s, r, t of another group,
 where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean). When s and r, or s and -r,
 differ by a, b or a + b, TwoOwnOpposites.lean settles the choice from 12 elements on. OwnOppositeLayers.lean
-settles choices with three layers or more, of 17 places or more, SmallTurnLayers.lean those with 8, 12 or 16
-places for which alspach_small_turns.py has a start and a block. OwnPattern.lean settles those that a pattern of
+settles choices with three layers or more, of 17 places or more, and SmallTurnGroups.lean those with 8, 12 or 16
+places. OwnPattern.lean settles those that a pattern of
 alspach_own_patterns.py serves.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
@@ -26,7 +26,7 @@ from multiprocessing import Pool
 from alspach_index_two import Place, Product
 from alspach_lattices import BLOCKS, DATA, clocks, least, reduced, settled
 from alspach_own_patterns import DATA as PATTERNS, forms, serves
-from alspach_small_turns import DATA as TURNS, known
+from alspach_small_turns import known
 from alspach_walk_patterns import DATA as WALKS
 
 
@@ -72,7 +72,7 @@ def layered(size: int, relation: tuple) -> bool:
     return False
 
 
-def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, turns: list, patterns: list) -> str:
+def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, patterns: list) -> str:
     (m, n), some = relation
     if any(i != j for _, _, i, j in some):
         differ = any(x in (1, m - 1) and y in (1, n - 1) and (i or j) for x, y, i, j in some)
@@ -80,7 +80,7 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, tu
         return "a or b reached by s and r, " + (
             "r = s + a, b or a + b, settled" if differ and size >= 12 else
             "layers of 17 places or more, settled" if layered(size, relation) else
-            "small layers, settled" if known(size, relation, turns) else
+            "small layers, settled" if known(size, relation) else
             "a pattern on a quotient, settled" if any(serves(p, options) for p in patterns) else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:
@@ -115,15 +115,15 @@ def count(job: tuple) -> Counter:
 
 
 def left(size: int) -> list[tuple]:
-    """The choices left where s and r reach a or b, without the pieces of
-    alspach_small_turns.py and alspach_own_patterns.py."""
+    """The choices left where s and r reach a or b, without the patterns of
+    alspach_own_patterns.py."""
     return [(size, x) for x in choices(size) if any(i != j for _, _, i, j in x[1])
-            and kind(size, x, [], [], [], [], []).endswith("left")]
+            and kind(size, x, [], [], [], []).endswith("left")]
 
 
 def main() -> None:
     lo, hi = map(int, sys.argv[1:3])
-    data = [json.loads(p.read_text()) for p in (DATA, BLOCKS, WALKS, TURNS, PATTERNS)]
+    data = [json.loads(p.read_text()) for p in (DATA, BLOCKS, WALKS, PATTERNS)]
     total = Counter()
     with Pool(4) as pool:
         for some in pool.imap_unordered(count, [(n, *data) for n in range(hi - hi % 4, lo - 1, -4)]):

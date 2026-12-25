@@ -30,7 +30,7 @@ from alspach_small_turns import build, colour
 
 DATA = Path(__file__).with_suffix(".json")
 LEAN = Path(__file__).parents[1] / "MusicConjectures" / "Paths"
-PARTS = 10  # modules, so that the kernel checks each in about a minute or less
+PARTS = 6  # modules, so that the kernel checks each in about a minute or less
 Lattice = tuple[tuple[int, ...], ...]
 MOVES = ((1, 0, 0, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
 
@@ -320,15 +320,14 @@ def main() -> None:
         write()
         return
     from alspach_involutions import left
-    from alspach_small_turns import DATA as TURNS, known
+    from alspach_small_turns import known
 
     build()
     lo, hi, most = map(int, sys.argv[2:5])
-    turns = json.loads(TURNS.read_text())
     found = json.loads(DATA.read_text()) if DATA.exists() else []
     with Pool(4) as pool:
         rest = [x for some in pool.imap_unordered(left, range(hi - hi % 4, lo - 1, -4)) for x in some
-                if not known(*x, turns)]
+                if not known(*x)]
         rest = {i: forms(r) for i, (_, r) in enumerate(sorted(rest))}
         rest = {i: x for i, x in rest.items() if not any(serves(p, x) for p in found)}
         greedy(pool, rest, found, most, MOVES, search, DATA)
