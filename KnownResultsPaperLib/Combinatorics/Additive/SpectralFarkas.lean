@@ -37,11 +37,13 @@ structure Row where
   coeffs : List (ℕ × ℤ)
 deriving Repr, DecidableEq
 
-/-- A proof certificate: either a leaf listing `(rowIndex, multiplier)` pairs, or a binary split
-introducing row `lRow` on the left branch and row `rRow` on the right branch. -/
+/-- A proof certificate: either a leaf listing `(rowIndex, multiplier)` pairs, a binary split
+introducing row `lRow` on the left branch and row `rRow` on the right branch, or a binary split
+introducing lists of rows `lRows` / `rRows` on the two branches. -/
 inductive Cert
   | leaf (mults : List (ℕ × ℤ))
   | split (lRow rRow : Row) (left right : Cert)
+  | splitMany (lRows rRows : List Row) (left right : Cert)
 deriving Repr, DecidableEq
 
 /-- Evaluate a sparse row on `x : ℕ → ℝ`. -/
@@ -92,6 +94,19 @@ def checkCert (splitValid : List Row → Row → Row → Bool) : List Row → Ce
     splitValid rows lRow rRow &&
     checkCert splitValid (lRow :: rows) left &&
     checkCert splitValid (rRow :: rows) right
+  | _, .splitMany _ _ _ _ => false
+
+/-- Check a certificate tree allowing multi-row binary splits (`splitMany`). -/
+def checkCertMany (splitValid : List Row → List Row → List Row → Bool) : List Row → Cert → Bool
+  | rows, .leaf mults => checkLeaf rows mults
+  | rows, .split lRow rRow left right =>
+    splitValid rows [lRow] [rRow] &&
+    checkCertMany splitValid (lRow :: rows) left &&
+    checkCertMany splitValid (rRow :: rows) right
+  | rows, .splitMany lRows rRows left right =>
+    splitValid rows lRows rRows &&
+    checkCertMany splitValid (lRows ++ rows) left &&
+    checkCertMany splitValid (rRows ++ rows) right
 
 /-! ### Soundness -/
 
@@ -212,6 +227,41 @@ theorem checkCert_sound {x : ℕ → ℝ} (hx : ∀ j, 0 ≤ x j)
     · exact ihr hchk.2 (fun r hr' => by
         rcases List.mem_cons.1 hr' with rfl | hmem
         · exact hr
+        · exact hrows r hmem)
+  | splitMany _ _ _ _ _ _ => simp [checkCert] at hchk
+
+/-- Soundness of a certificate tree with multi-row binary splits (`splitMany`). -/
+theorem checkCertMany_sound {x : ℕ → ℝ} (hx : ∀ j, 0 ≤ x j)
+    {splitValid : List Row → List Row → List Row → Bool}
+    (hsplit : ∀ rows lRows rRows, splitValid rows lRows rRows = true →
+      (∀ r ∈ rows, r.holds x) → (∀ r ∈ lRows, r.holds x) ∨ (∀ r ∈ rRows, r.holds x))
+    {rows : List Row} {cert : Cert}
+    (hchk : checkCertMany splitValid rows cert = true)
+    (hrows : ∀ r ∈ rows, r.holds x) : False := by
+  induction cert generalizing rows with
+  | leaf mults =>
+    exact checkLeaf_sound hx hrows hchk
+  | split lRow rRow left right ihl ihr =>
+    simp only [checkCertMany, Bool.and_eq_true] at hchk
+    rcases hsplit rows [lRow] [rRow] hchk.1.1 hrows with hl | hr
+    · exact ihl hchk.1.2 (fun r hr' => by
+        rcases List.mem_cons.1 hr' with rfl | hmem
+        · exact hl r (by simp)
+        · exact hrows r hmem)
+    · exact ihr hchk.2 (fun r hr' => by
+        rcases List.mem_cons.1 hr' with rfl | hmem
+        · exact hr r (by simp)
+        · exact hrows r hmem)
+  | splitMany lRows rRows left right ihl ihr =>
+    simp only [checkCertMany, Bool.and_eq_true] at hchk
+    rcases hsplit rows lRows rRows hchk.1.1 hrows with hl | hr
+    · exact ihl hchk.1.2 (fun r hr' => by
+        rcases List.mem_append.1 hr' with hmem | hmem
+        · exact hl r hmem
+        · exact hrows r hmem)
+    · exact ihr hchk.2 (fun r hr' => by
+        rcases List.mem_append.1 hr' with hmem | hmem
+        · exact hr r hmem
         · exact hrows r hmem)
 
 end Farkas
