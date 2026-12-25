@@ -211,6 +211,9 @@ is proved with the equal splitting of a node, without the bound on its level.
   of ℤ/252 is spectral without tiling ([fuglede-36q.md](fuglede-36q.md)). 180 is known,
   unrefereed elsewhere (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300,
   the script leaves also 15 and 45 onsets on 270.
+- **Computed, not in Lean: 15 onsets on 270. Open: 45 onsets on 270.** The same three steps show
+  that no 15-onset rhythm of ℤ/270 is spectral without tiling. For 45 onsets they rule out seven
+  of the nine zero sets left and stop at two ([fuglede-270.md](fuglede-270.md)).
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
