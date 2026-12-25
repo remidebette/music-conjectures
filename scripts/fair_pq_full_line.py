@@ -282,7 +282,7 @@ def solve_with_slide_and_flip(p, q, r, h=1, init_step=None):
 
 
 def check_slide_and_flip():
-    for q, limit in [(5, 1000), (7, 1000), (11, 1000)]:
+    for q, limit in [(5, 2000), (7, 2000), (11, 2000)]:
         tot = ok = ok_any_init = 0
         fails = []
         for p in primes_with_q(q, limit):
@@ -294,11 +294,13 @@ def check_slide_and_flip():
                     ok += 1
                     ok_any_init += 1
                 else:
-                    fails.append((p, r, rem))
-                    if any(
-                        solve_with_slide_and_flip(p, q, r, h=1, init_step=pow(r, k, p))[0]
+                    ks = [
+                        k
                         for k in range(2, q)
-                    ):
+                        if solve_with_slide_and_flip(p, q, r, h=1, init_step=pow(r, k, p))[0]
+                    ]
+                    fails.append((p, r, rem, ks))
+                    if ks:
                         ok_any_init += 1
         print(
             f"slide+flip q={q:2d}, p<{limit}: {ok}/{tot} with init=r, "

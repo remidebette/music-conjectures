@@ -648,10 +648,12 @@ axis. Pairing into ±1 dominoes and alternating with a single fixed axis ±rᵏ 
 it fails at (p, r) = (41, 10) for q = 5 and (71, 20) for q = 7. With all axes ±r¹..±r^{q−1}
 available, starting from the dominoes {1, 2}, …, {p − 2, p − 1}, hole h = 1 and the pure
 r-matching, purely component-decreasing moves (slide the hole to a neighbour of a different
-component, or flip a parallel square of two matching edges) finish with zero backtracking in
-75/76 cases for q = 5, 68/68 for q = 7 and 53/53 for q = 11 (p < 1000, every r for p < 250);
-the lone q = 5 stall (401, 39) finishes immediately when started from the r²-, r³- or r⁴-matching
-instead (4, 7 or 3 slides; 2, 0 or 5 flips)
+component, or flip a parallel square of two matching edges) finish with zero backtracking up to
+p < 2000 (every r for p < 250, first r otherwise) in 256/256 cases once any power rᵏ is allowed
+as the initial matching axis: q = 5 stalls with init = r only at (401, 39) (7 components left:
+sizes 4, 4, 4, 4, 4, 8, 373, trapped by small 4-cycles with zero bridging 4-cycles even
+non-parallel) and (1021, 589) (3 components left), and both finish immediately from r², r³ or
+r⁴; q = 7 (85/85) and q = 11 (62/62) finish from init = r in every case tested
 ([`scripts/fair_pq_full_line.py`](../../scripts/fair_pq_full_line.py)). Neither regime is proved
 for q ≥ 5.
 
