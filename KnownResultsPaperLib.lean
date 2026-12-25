@@ -7,6 +7,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralFarkas
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePower
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrime
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrimeSq
