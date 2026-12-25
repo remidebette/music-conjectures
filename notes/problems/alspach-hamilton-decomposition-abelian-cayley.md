@@ -443,15 +443,24 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   proof). The choice of `s`, `r`, `t` is known up to isomorphism by the lattice of the relations `x s + y r + z t = 0`. So the count is
   exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
   The theorems settle 13 633, the patterns alone 124, and the two theorems of the other branch the 494 others. None is left.
-  - *From 161 to 200 elements*, 45 of 13 616 are left. A search from two tours in each layer finds three tours for 48 of the 61
-    that the first 70 patterns left. Seven more patterns, on 64 and 128 classes, settle 16 of the 61. We did not add a pattern for each
-    group: that proves nothing above.
-  - *What fails for all sizes.* In 28 of the 45, one of the steps as `a` gives an even number `x` of layers, 4 or more, with `x a`
-    equal to 0 or to its own opposite. With the same two
-    tours in each layer, parity stands in the way. One layer whose two tours are moved by a step, with one exchange more, gets round
-    parity: a test finds three tours so for `(2, 0, 4), (0, 8, 6), (0, 0, 12)`. But `x a = 0` gives as many tours of `a` as places in a
-    layer, and one exchange for each colour in each gap joins `2 x` tours at most. So a layer of more than `2 x` places needs
-    several exchanges in one gap, and no argument here covers that. In 22 of the 28, `a` makes more than `2 x` tours.
+  - *From 161 to 200 elements*, 26 of 13 616 are left, and *from 201 to 240*, 22 of 19 635. The blocks below settle
+    alone 19 and 8 of them. A direct search from two tours in each layer finds three tours for most of the others up to 200. We did
+    not add a pattern for each group: that proves nothing above.
+- **Blocks of layers that can be inserted, for every length** (`StepBlocks.lean`, `StepBlockCheck.lean`, `StepBlockStocks1.lean` and
+  `2`). The group is cut into layers, copies of a group `H`; each step stays in its layer or climbs by one. A *start* is three tours on `n`
+  layers. A *block* of `d` layers ends with the same colours as the start, and leads each strand to the place above the one where it
+  enters. Then the block can be inserted any number of times, so `n + k d` layers have three tours for every `k`
+  (`StepBlocks.isHamiltonDecomposableInto_of_block`). The number of tours of a step does not matter.
+  - The kernel checks 17 such pairs, with 8 to 44 places in a layer, a start of 4 or 5 layers and a block of 2
+    (`scripts/alspach_blocks.py`). Each serves an infinite family.
+  - `BesideNoteClock.lean`: `ZMod 2 × ZMod 4 × ZMod n` for every even `n ≥ 4`, with `r` round the note clock of `n` notes, `4 s = 0` and
+    `2 s + 2 t = 0`.
+  - *Why the exchanges of `LayerStages.lean` do not reach these.* When `x a` is 0 or its own opposite and `x` is even, parity stands in the way if
+    each layer holds the same two tours. And `x a = 0` gives as many tours of `a` as places in a layer, while one exchange for each colour in
+    each gap joins `2 x` tours at most.
+  - *What is left.* The search is quick when the layers close where they start, and often fails otherwise. No argument here finds a start and a
+    block for every `H`: a proof for all groups needs one that grows with `H` too.
+  - The unconfirmed preprint claims all these cases.
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless

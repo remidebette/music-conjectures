@@ -37,6 +37,7 @@ from alspach_index_two import Place, Product
 
 Lattice = tuple[int, int, int, int, int, int]  # rows (a, b, c), (0, d, e), (0, 0, f)
 DATA = Path(__file__).with_name("alspach_quotient_patterns.json")
+BLOCKS = Path(__file__).with_name("alspach_blocks.json")
 LEAN = Path(__file__).parents[1] / "MusicConjectures" / "Paths"
 PARTS = 5  # modules, so that the kernel checks each in less than a minute
 UNITS = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
@@ -142,11 +143,29 @@ def above(h: Lattice, sheets: list[dict]) -> bool:
     return False
 
 
+def block_lattice(stock: dict, n: int) -> Lattice:
+    """The relations of the group with n layers that a start and a block of alspach_blocks.py serve."""
+    more = [x + (n - stock["n"]) * y for x, y in zip(stock["closing"], stock["z"])]
+    return reduced([*stock["flat"], more])
+
+
+def in_blocks(h: Lattice, stocks: list[dict]) -> bool:
+    """The group is a start with some blocks more, for some order and signs of the steps."""
+    size = h[0] * h[3] * h[5]
+    for stock in stocks:
+        layer = stock["clocks"][0] * stock["clocks"][1]
+        n = size // layer
+        if size % layer == 0 and n >= stock["n"] and (n - stock["n"]) % stock["d"] == 0 and \
+                least(block_lattice(stock, n))[0] == h:
+            return True
+    return False
+
+
 # these look for other cyclic subgroups than those of the three steps
 WIDE = [f for name, f in HERE.items() if "LiftedPattern" in name or "LiftedThree" in name]
 
 
-def settled(h: Lattice, sheets: list[dict]) -> str | None:
+def settled(h: Lattice, sheets: list[dict], stocks: list[dict]) -> str | None:
     """None if the six neighbours are not different."""
     g = Quotient(h)
     steps = [g.reduce(*u) for u in UNITS]
@@ -161,14 +180,16 @@ def settled(h: Lattice, sheets: list[dict]) -> str | None:
         return "theorems"
     if above(h, sheets):
         return "sheets"
+    if in_blocks(h, stocks):
+        return "blocks"
     return "elsewhere" if any(f(c) for f in ELSEWHERE.values() for c in cs) else "left"
 
 
-def sort(job: tuple[int, list[dict]]) -> tuple[Counter, list[Lattice]]:
-    n, sheets = job
+def sort(job: tuple[int, list[dict], list[dict]]) -> tuple[Counter, list[Lattice]]:
+    n, sheets, stocks = job
     count, left = Counter(), []
     for h in sorted(lattices(n)):
-        if (how := settled(h, sheets)) is not None:
+        if (how := settled(h, sheets, stocks)) is not None:
             count[3 if clocks(h)[0] > 1 else 2, how] += 1
             if how == "left":
                 left.append(h)
@@ -393,6 +414,7 @@ namespace LiftedTours.Sheet
 
 def main() -> None:
     sheets = json.loads(DATA.read_text()) if DATA.exists() else []
+    stocks = json.loads(BLOCKS.read_text()) if BLOCKS.exists() else []
     if sys.argv[1:] == ["--lean"]:
         cost = [(h[0] * h[3] * h[5]) ** 2 for h in (s["lattice"] for s in sheets)]
         parts = [[] for _ in range(PARTS)]
@@ -407,7 +429,7 @@ def main() -> None:
     lo, hi = map(int, sys.argv[2:4] if finding else sys.argv[1:3])
     count, left = Counter(), []
     with Pool() as pool:
-        for c, some in pool.imap_unordered(sort, [(n, sheets) for n in range(hi, lo - 1, -1)]):
+        for c, some in pool.imap_unordered(sort, [(n, sheets, stocks) for n in range(hi, lo - 1, -1)]):
             count += c
             left += some
         if finding:
@@ -419,9 +441,9 @@ def main() -> None:
             return
     print(f"groups of {lo} to {hi} elements, not cyclic, three steps up to symmetry:")
     for rank in (2, 3):
-        part = {how: count[rank, how] for how in ("theorems", "sheets", "elsewhere", "left")}
+        part = {how: count[rank, how] for how in ("theorems", "sheets", "blocks", "elsewhere", "left")}
         print(f"  {rank} note clocks: {sum(part.values())} choices; settled by the theorems of "
-              f"alspach_groups.py {part['theorems']}, by the sheets alone {part['sheets']}, on another "
+              f"alspach_groups.py {part['theorems']}, by the sheets alone {part['sheets']}, by the blocks alone {part['blocks']}, on another "
               f"branch {part['elsewhere']}, left {part['left']}")
     for h in sorted(left, key=lambda h: (h[0] * h[3] * h[5], h)):
         print("   ", h[0] * h[3] * h[5], "elements,", " x ".join(f"Z_{k}" for k in clocks(h) if k > 1),
