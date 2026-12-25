@@ -148,6 +148,43 @@ theorem CrossingProperty.linked_of_joints_steps_le_two (hG : CrossingProperty G)
     (hl : IsHamPath G l) (hm : IsHamPath G m) (h : joints (steps m) l ≤ 2) : Linked G l m :=
   hG.linked_of_joints_steps_le hG.loopsLinked_three hl hm h
 
+/-- **One more joint, with a second quantity.** If `k` joints are never too many, then `k + 1` are not
+either, as soon as every path with `k + 1` joints is linked to one with fewer, or to one with as many
+where a bounded quantity `μ` is larger (for instance the length of the longest stretch shared with
+the loop). -/
+theorem LoopsLinked.succ_of_measure {k : ℕ} (hk : LoopsLinked G k)
+    (μ : SimpleGraph V → List V → ℕ) (B : ℕ) (hB : ∀ D l, IsHamPath G l → μ D l ≤ B)
+    (hs : ∀ D : SimpleGraph V, IsLoop D → D ≤ G → ∀ l, IsHamPath G l → joints D l = k + 1 →
+      ∃ l', Linked G l l' ∧ (joints D l' ≤ k ∨ joints D l' = k + 1 ∧ μ D l < μ D l')) :
+    LoopsLinked G (k + 1) := by
+  intro D hD hDG
+  have key : ∀ n l, IsHamPath G l → joints D l ≤ k + 1 → B - μ D l ≤ n →
+      ∃ l', Linked G l l' ∧ joints D l' = 0 := by
+    intro n
+    induction n with
+    | zero =>
+      intro l hl hj hn
+      rcases Nat.lt_or_ge (joints D l) (k + 1) with h | h
+      · exact hk D hD hDG l hl (by omega)
+      · obtain ⟨l', h1, h2 | ⟨-, h3⟩⟩ := hs D hD hDG l hl (by omega)
+        · obtain ⟨m, h4, h5⟩ := hk D hD hDG l' (h1.isHamPath hl) h2
+          exact ⟨m, h1.trans h4, h5⟩
+        · have := hB D l' (h1.isHamPath hl)
+          omega
+    | succ n ih =>
+      intro l hl hj hn
+      rcases Nat.lt_or_ge (joints D l) (k + 1) with h | h
+      · exact hk D hD hDG l hl (by omega)
+      · obtain ⟨l', h1, h2⟩ := hs D hD hDG l hl (by omega)
+        have hl' := h1.isHamPath hl
+        have : ∃ m, Linked G l' m ∧ joints D m = 0 := by
+          rcases h2 with h2 | ⟨h2, h3⟩
+          · exact hk D hD hDG l' hl' h2
+          · exact ih l' hl' h2.le (by omega)
+        obtain ⟨m, h4, h5⟩ := this
+        exact ⟨m, h1.trans h4, h5⟩
+  exact fun l hl hj => key _ l hl hj le_rfl
+
 /-- **The induction on the number of joints.** On a graph with the crossing property, backbites link
 all Hamiltonian paths as soon as one step holds: for `k ≥ 3`, when `k` joints relative to a loop are
 never too many, a path with `k + 1` joints relative to a loop is linked to one with at most `k`. That

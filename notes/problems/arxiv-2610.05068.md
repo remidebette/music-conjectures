@@ -781,17 +781,31 @@ the first class shares with a path of the second; among such pairs, take one tha
   by the same argument. If this always lets a path with k + 1 joints be linked to one with fewer, for k at least 3, then the crossing
   statement holds. **That step is open.** It is known by hand in one case: when each end of the path closes a
   ring (otherwise one or two backbites help, `IsLoop.descent`) and the crossing cuts the path inside a ring and at a joint.
-- **Small cases of the step** (enumeration, scratch program). All the paths made of 5 stretches of 3 or of 4 vertices, and of 6
-  stretches of 3: naming one path is always enough, and for most paths (1105 of 1165, and 13950 of 13974) none is
-  needed. When all the stretches (of 3 vertices) run in one direction, no cyclic order of 6 needs a crossing, and for 5 and for 7
-  only the exact reverse one does.
-- **The step by cases, for any number of joints and any lengths** (computed, scratch program; not complete, not a Lean proof). Both ends
-  of the path close rings. The search names the path, lists every place for its crossing, and asks for a joint, for a neighbour in D, or for the
-  crossing of another path, until the known edges lower the number of joints. Of the 45 shapes that two rings can have (up to
-  turning them), 23 were tried: 3 have fewer than four joints, 9 are closed for every place of the crossing, and for 11
-  the search stopped at a place it could not close within its budget. The other 22 were not tried.
-  The lists of cases were tried on 7 773 random examples: no missing case, and no false win (6 were too large to decide). An earlier
-  try had found one missing case, since corrected.
+- **Larger exchanges.** The step may use the induction in full: with k + 1 = J joints to treat, two paths are linked when they
+  are at most J - 2 steps apart, and a path is linked to all the openings of a Hamiltonian cycle that contains all its steps but at most
+  J - 1. On the edges of P and D alone this already lowers the number of joints for 122 of the 129 shapes made of 5 stretches of
+  3 vertices, 1202 of 1205 with 6 stretches, 14118 of 14124 with 7 and 196226 of 196278 with 8 (enumeration).
+- **A second quantity** (proved in Lean, `LoopsLinked.succ_of_measure`). The step may also end at a path with as many joints where a
+  bounded quantity is larger. We use the lengths of the stretches shared with D, sorted, in lexicographic order.
+- **The step holds for 4, 5 and 6 joints, for stretches of any length** (computed, `scripts/backbite_joints.cpp`; not a Lean
+  proof). For 4 joints it needs the second quantity: without it the search did not end on seven orders, all with long stretches.
+  With it, the 888 shapes left (order, direction, and order of the lengths) are closed by naming a path and
+  listing the places of its crossing. For 5 joints (15 shapes left) and 6 joints (47 left) the larger exchanges are enough. A first version of the
+  program counted a position with no question left as closed; the figures are those after the correction.
+  If this is right, 6 joints are never too many on a graph with the crossing property, so paths at most 5 steps apart
+  are linked. The Lean statement remains 3 joints and 2 steps.
+- **Two checks.** (1) The lists of cases and the winning positions were replayed on random examples, with random questions
+  (40 million examples, 7.3 million crossings, up to 22 vertices): no missing case and no false win. (2) A program that shares no code
+  with the search (`scripts/backbite_joints_random.cpp`) played the step on random examples up to 24 vertices (26 million for 4 joints, 8 million for 5,
+  4 million for 6): one named path was always enough.
+- **What is open: 7 joints or more.** On random examples with 7 to 10 joints and up to 28 vertices (2.6 million), one named path is always enough, even with
+  only the exchanges of two steps and with the length of the longest stretch alone as the second quantity. So the same short argument may
+  work for any number of joints. A search for any number of joints from 7 on (scratch
+  program, only A = the longest stretch kept as second quantity) starts from 39 shapes, by the place of A relative to the two rings.
+  It closes 15: the 6 where A is at an end of the path (with no question), the 6 where A is the pair of vertices that closes a
+  ring, 2 where A closes a ring and starts at the second vertex of the path, and 1 where A is that second stretch and ends just before
+  the closing pair. The other 24, where A is elsewhere in a ring or between the two, were not closed in the time given (about 15 minutes for all of
+  them), and none was shown to fail.
 
 ### The rank from sorting by reversals (computed: it does not decrease in one round)
 
