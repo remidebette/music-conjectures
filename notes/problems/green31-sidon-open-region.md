@@ -109,8 +109,20 @@ group. A proof for these groups needs a new construction, not a larger search.
     `F₄` has no other nonzero element. The same shape leaves `q - 4` colliding values for larger
     `q`.
   - `q = 8`: these shapes fail with every coefficient, and so for `q = 16`. Annealing over all
-    quadratic sections reaches 3 vanishing pairs out of 1953, never 0. Whether
-    `(ℤ / 4) ^ 3 × (ℤ / 2) ^ 6` has a Sidon set of 64 elements is undecided.
+    quadratic sections reaches 3 vanishing pairs out of 1953, never 0. An exact search does find
+    one: `(ℤ / 4) ^ 3 × (ℤ / 2) ^ 6` has a Sidon set of `64 = √n` elements.
+  - A simple formula for `q = 8`: the 64 points `(x, y ^ 3, y, y ^ 5 + x ^ 2 y ^ 2)` of
+    `W₂(F₈) × F₈ ^ 2`, checked directly in the group (`scripts/sidon_witt_sections.py`). It works
+    because `Tr(r / (r ^ 2 + r + 1)) = 1` for every `r` of `F₈` outside `{0, 1}`. The same formula
+    fails for `q = 4, 16, 32, 64, 128`.
+  - So `q = 2, 4, 8` all have a quadratic section of `√n` elements. For `q = 16` it is
+    undecided: an exact solver on the general quadratic case gave no answer in 3 hours.
+    - Let `θ` generate `F₁₆ˣ` (order 15). No quadratic section invariant under
+      `(x, y) ↦ (θ x, θ ^ k y)`, `g ↦ θ ^ 2 g`, `h ↦ θ ^ m h` is a Sidon set
+      (35 079 750 sections tested, 5 weight classes left out).
+    - Let `ζ = θ ^ 3` (order 5). For `m ≠ 0`, no quadratic section invariant under
+      `(x, y) ↦ (ζ x, ζ ^ k y)`, `g ↦ ζ ^ 2 g`, `h ↦ ζ ^ m h` is a Sidon set (exhaustive search).
+      The case `m = 0` is not done.
 
 ### Note clocks of 25 notes
 
