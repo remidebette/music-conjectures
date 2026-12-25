@@ -16,17 +16,18 @@ theorem enters only through two forms of the dihedral step, which this note take
   `2d`.
 
 [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) deduces both, and `DihedralStep N` for every `N`, from
-Muzychuk's theorem (Theorems B and E there). It also proves (H1) without it for `4p` (12 included), and
-whenever `N` is below the square of its largest prime. For the even divisors our Lemma 4.1 of
+Muzychuk's theorem (Theorems B and E there). It also proves (H1) with no citation for `4p` (12 by an
+exhaustive computation), and whenever `N` is below the square of its largest prime. For the even divisors our Lemma 4.1 of
 [`bci-210-proof.md`](bci-210-proof.md), and for the odd ones DMMS Theorem 5.4, remain as a second route.
 
 With the squarefree theorem and the "only if" half, both in Lean, this proves the whole conjecture **on
 paper, given Muzychuk's Theorem 4.9** (`bci-4m-dihedral-step.md`, section 2.5).
 
-One adversarial referee read the whole note and found no mathematical gap (section 11 says what was
-traced and what was not). Three repairs were written in after that read, and the deduction of the dihedral
-step from Muzychuk's theorem (Theorem E of the other note) is not refereed in its present form. Nothing here
-is in Lean.
+One adversarial referee read the whole note and found no mathematical gap. Three repairs were written in
+after that read; a second referee checked them and found them correct (section 11). The dihedral step was read
+by two referees, its deduction from Muzychuk's theorem (Theorem E of the other note) by the second. The
+statement of the cited theorem is to be compared with the print (section 2.3 of the other note). Nothing of
+the case `4m` with two primes or more is in Lean.
 
 **How to read the note.** Sections 2–4 run the route with `Z_4` as the first (coarsest) level. They were
 first written around **Lemma M** (section 3): at the level `Z_4` the translations of `c'` on note classes
@@ -426,7 +427,8 @@ web forces `A_ev` to have the period `o_B − o_N` and `A_odd` the period `o_B +
 Nothing written. The parts marked [carried over] need the Lean files generalised from
 `Pt p = ∀ i, ZMod (p i)` with prime `p i` to one coordinate `ZMod 4`: uniform maps with level-0 part in
 `D_4`, `Hsub` with a `Z_4`-part, `exists_chain` with first level 4 (2.1), and the two-stage Lemma Q (4.3).
-`exists_average` keeps its form (4.2), and `slice_add_eq` is already stated for a commutative `q`-group of
+`exists_average` keeps its form (4.2), but it is stated with every level prime, so it is to be proved again with
+the level `Z_4`; and `slice_add_eq` is already stated for a commutative `q`-group of
 layers. New: the flip of 9.3. (H1) would be a hypothesis, as the dihedral step is now, or both would follow
 from the one hypothesis `CyclicStep` (`bci-4m-dihedral-step.md`, section 7).
 
@@ -602,8 +604,8 @@ systems) were traced by the later referee: section 11.
 
 **State of the `4m` case.** *`Z_{4m}` (`m` odd squarefree) is BCI given (H1), the dihedral step for `N = 4d`,
 `d | m`, `d > 1`, and the squarefree dihedral step for the divisors of `2m` that are neither 1 nor prime.* Both
-hold given Muzychuk's Theorem 4.9 (`bci-4m-dihedral-step.md`). On paper only; refereed once (section 11);
-nothing in Lean.
+hold given Muzychuk's Theorem 4.9 (`bci-4m-dihedral-step.md`). On paper only; read by one referee, with the
+three later repairs checked by a second (section 11); nothing in Lean.
 
 ## 10. Why this does not prove the false cases
 
@@ -642,6 +644,12 @@ translations).
 *Not checked by that referee:* Proposition 3.4 and Lemma C (9.2), neither of which the proof uses; whether
 (H1) is true; the cited theorems, which are taken as stated.
 
-*Written in after that read, so not refereed in this form:* the generalisation of `exists_chain` (2.1), the
-new form of 4.2, and the paragraph on the classes in 9.3, Step 3. For the dihedral step, see section 9 of
+*Repairs written in after that read, checked by a second referee and found correct:*
+- the generalisation of `exists_chain` to a first level 4 (2.1);
+- the new form of 4.2, through `exists_average` with `s = 4`. In Lean that theorem is stated with every level
+  prime (`Fact (p i).Prime`). So 4.2 is a restatement to be proved there, not an instance of it;
+- the paragraph on the classes in 9.3, Step 3.
+
+*Not re-derived by the second referee:* 6.2\*, Lemmas S, T, Theta and Q, and the rest of 9.3. They rest on the
+first read. The second referee also read the dihedral step and the assembly of the whole conjecture: section 9 of
 [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md).

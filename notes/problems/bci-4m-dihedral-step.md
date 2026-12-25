@@ -10,9 +10,10 @@ Discrete Math. 197/198 (1999), 589–606.* It is Theorem B (section 2) with Theo
 
 **Consequence** (section 2.5). With `bci-4m.md`, the squarefree theorem in Lean and the "only if" half in
 Lean, the conjecture of [`bci-note-clocks.md`](bci-note-clocks.md) (`Z_n` is BCI exactly when `n = 9`, or `n`
-is `k`, `2k` or `4k` with `k` odd and squarefree) is **proved on paper, given Muzychuk's Theorem 4.9**. In
-Lean the "if" half is conditional on `DihedralStep` for squarefree `n`, and the case `4k` with two primes or
-more is not formalised.
+is `k`, `2k` or `4k` with `k` odd and squarefree) is **proved on paper, given Muzychuk's Theorem 4.9**. Two
+referees read the dihedral step; one read the `4k` part, and a second checked its three later repairs
+(section 9). In Lean the "if" half is conditional on `DihedralStep` for squarefree `n`, and nothing of the case
+`4k` with two primes or more is formalised.
 
 **Status, piece by piece.**
 - **Reduction for every `N`** [proved here, section 2]. `DihedralStep N` follows from the *cyclic step*
@@ -25,16 +26,17 @@ more is not formalised.
   - `N < ℓ²` [proved here, section 1], by Sylow's theorem alone. This covers **`N = 4p` for every prime
     `p ≥ 5`**, and every `N = 4 p_1 ⋯ p_l` with `4 p_1 ⋯ p_{l−1} < p_l` (156 = 4·3·13, 460 = 4·5·23, …);
   - every prime power [proved here, section 2.4];
-  - `N = 12` [proved here, given Jones's list of primitive groups with a regular cyclic subgroup;
-    section 3], with two finite checks as part of the proof;
+  - `N = 12` [proved here with an exhaustive computation and no citation; section 3];
   - `(M_n)` reduced to two atomic cases [proved here, section 4]: primitive groups, and groups whose only
     block system has `ℓ` blocks of size `n/ℓ > ℓ` (Statement W). **Statement W is proved in section 5, given
-    Jones's list; that proof is not refereed.** It gives `DihedralStep N` for `N` = 60, 84, 132, 140 without
-    Muzychuk's theorem. For general `N` the primitive projective groups are left on this second route.
+    Jones's list of primitive groups with a regular cyclic subgroup**; this gives `DihedralStep N` for `N` = 60,
+    84, 132, 140;
+  - **every `N`, from a weaker citation** [proved here, section 10, **not refereed**]: from Theorem 1.8 of
+    Muzychuk's paper alone, or from Jones's list alone.
 - **The adaptation of the proof of DMMS** (section 6), case by case as for Lemma 4.1. The reduction of
   section 2 makes it unnecessary; the table records which cases would go through as they stand.
 
-Section 9 says what was refereed. Nothing here is in Lean; section 7 proposes the Lean statements.
+Section 9 says what was refereed: all that the main result uses. Nothing here is in Lean; section 7 proposes the Lean statements.
 
 ## 0. Notation
 
@@ -131,17 +133,38 @@ cyclic subgroup. In our words:
 - *The order.* For `F ≤ G`, write `F ≼ G` when every regular cyclic subgroup `E` of `G` has some `g ∈ G` with
   `g E g⁻¹ ≤ F`. `G` is *minimal* when no proper subgroup `F` of it has `F ≼ G`.
 
-The deduction uses only the following properties of the cited theorem:
-1. it applies to every minimal group in this sense, of any degree `n`, squarefree or not, with no
-   assumption that the group is 2-closed;
-2. it gives a chain of block systems of the minimal group, from the points to the whole set, in which each
-   block is a union of a prime number of blocks of the system before, and these primes do not increase from
-   the bottom (points) up.
+**Only one property of Theorem 4.9 is used:**
 
-The primes in 2 have product `n`, so all the primes of `n` occur, and the first is the largest, `ℓ`: *a
-minimal group has a block system with blocks of size `ℓ`.* Theorem 4.9 rests on Theorem 1.8 (minimal
-groups are solvable), whose proof uses the classification of finite simple groups. These two properties
-are what to compare with the printed statement (section 8).
+> *every minimal group of degree `n` has a block system with blocks of size `ℓ`, the largest prime of `n`.*
+
+The theorem gives more: a chain of block systems of the minimal group, from the points to the whole set,
+in which each block is a union of a prime number of blocks of the system before, and these primes do not
+increase from the points up. They have product `n`, so the first is `ℓ`. The rest of the chain is not used.
+
+For the comparison with the printed statement, three things matter:
+1. *The order* (p. 593). `F ≼ G` is defined for any subgroup `F` of any permutation group `G` that contains a
+   regular cyclic subgroup, with no assumption that `G` is 2-closed; the conjugating elements are in `G`.
+2. *Minimal* (p. 593) means that no proper subgroup `F` of `G` has `F ≼ G`.
+3. *The block system* (p. 603). The property above holds for every minimal group in this sense and for every
+   degree `n`, squarefree or not.
+
+Theorem 4.9 rests on Theorem 1.8 (minimal groups are solvable), whose proof uses the classification of
+finite simple groups. Section 10 (a) uses Theorem 1.8 in place of Theorem 4.9.
+
+*A test of this property on examples* [computed, `scripts/bci_minimal_groups.cpp`; not a proof]. The script
+goes down from a group to a minimal one and certifies by brute force that it is minimal: every choice of
+one regular cyclic subgroup in each class generates the whole group.
+- *Named groups* (`named`): ten wreath products `S_a ≀ S_b`; `Hol(Z_n)` for `n` = 6, 8, 9, 10, 12, 14, 15, 16, 18;
+  `PGL(2, q)` for `q` = 5, 7, 9, 11, 17, 23; `PSL(2, 8)`, `PΓL(2, 8)`, `PΓL(2, 9)`; `S_6`. The minimal group found is
+  certified for each of the 29. (`A_9` is run too; there the search is too large to certify, and it decides
+  nothing.)
+- *Generated groups*: every `⟨c, c'⟩` for `n = 6`; random `⟨c, c'⟩` and `⟨c, c', c''⟩` of order at most 3000 for
+  `n` = 12, 18, 20, 24, 30 (40 s each). In our run 36,397 certified minimal groups were met, repetitions
+  included. 13,207 of them have more than one class of regular cyclic subgroups. The second referee's
+  longer run met 12,795 of that kind. The runs stop on a time limit, so the counts depend on the machine.
+- *Result:* every certified group is solvable and has a chain with the largest prime at the smallest
+  blocks. In our run 10,164 of the 13,207 have no chain with the smallest prime at the smallest blocks
+  (11,521 of 12,795 in the referee's). So the order of the primes matters, and it is the stated one.
 
 **Theorem E** [proved here, given Muzychuk's Theorem 4.9]. *`(M_n)` holds for every `n ≥ 2`. Hence
 `DihedralStep N` holds for every `N ≥ 1`* (Theorem B; for `N = 1` there is no prime `ℓ` and nothing to prove).
@@ -196,9 +219,10 @@ is therefore not at this step.
 | `n = 4p`, `p` an odd prime | `isBCI_fourP` (`p ≥ 5`), `isBCI_twelve` | yes |
 | `n = 4k`, `k` with two primes or more | `bci-4m.md` with Theorems B and E | no |
 
-*Limits.* `bci-4m.md` was read by one referee, and three repairs were written in after that read. Theorem B was
-read by one referee; Theorem E in its present form was not (section 9). Nothing of the case `4k` with two
-primes or more is in Lean.
+*What was read, and what is not in Lean.* The dihedral step was read by two referees: Theorem B by both,
+Theorem E by the second. The `4k` part, `bci-4m.md`, was read by one referee, and the three repairs written
+in after that read were checked by the second (section 9). Nothing of the case `4k` with two primes or more is
+in Lean. The statement of the cited theorem is to be compared with the print (sections 2.3 and 8).
 
 **2.6 Why this does not prove too much.** `(M_n)` and `DihedralStep N` hold for *every* `n`, including 8, 16, 18,
 24, 25 and 27, where BCI fails. There is no contradiction:
@@ -214,8 +238,19 @@ primes or more is in Lean.
 
 ## 3. `N = 12`, without Muzychuk's theorem
 
-**Theorem C** [proved here, given Jones's theorem and two computations]. *`(M_12)` holds; hence
-`DihedralStep 12`.*
+**Theorem C** [proved here, by an exhaustive computation]. *`(M_12)` holds; hence `DihedralStep 12`.*
+
+*Proof.* [computed, `scripts/bci_m12_exhaustive.cpp`] A pair `C`, `C'` can be conjugated in `S_12` so that `C` is
+generated by `c : x ↦ x + 1`. Then `C' = ⟨c'⟩` with `c'` one of the `11!` twelve-cycles. The maps `x ↦ ux + b` of `Z_12`
+normalise `C`, and `c'` can be replaced by any generator of `C'`, so one `c'` from each class is enough:
+211,012 classes. They stand for 39,916,800 = `11!` twelve-cycles (counted by the program), so none is
+missing. For each, a search over the whole orbit of `Orb(C'_3)` under `⟨c, c'⟩`, with no limit, meets
+`Orb(C_3)`. No failure; the largest orbit searched had 15,399 partitions. Theorem B gives `DihedralStep 12`. ∎
+
+So `DihedralStep 12` needs no citation: a computation and Theorem B. The program was written by the second
+referee; we ran all of it again (about 3 minutes on 4 cores), with the same totals.
+
+**A second proof**, given Jones's theorem and two smaller computations. It was the first one written.
 
 *Proof.* Take `H = ⟨C, C'⟩` on 12 points, `C = ⟨c⟩`, `ℓ = 3`. Its block systems are `Orb(C_k)` with
 `k ∈ {2, 3, 4, 6}` (F1), and each is also `Orb(C'_k)`.
@@ -243,7 +278,7 @@ primes or more is in Lean.
 
 Every imprimitive `H` has one of the four systems. ∎
 
-So **`DihedralStep 12` holds as stated in Lean**, given Jones's theorem. The proof does not go through
+So **`DihedralStep 12` holds as stated in Lean**. Neither proof goes through
 webs, so no weaker form for webs is needed. (A form for webs would not serve anyway: the chain applies
 the step to the images of `⟨R, R'⟩` in quotients, which are not groups of webs. They do keep a web whose
 edges are coloured by the pattern between two fibres. That coloured form would be the right weakening if
@@ -253,6 +288,7 @@ one were needed.)
 
 | mode | what | result |
 |---|---|---|
+| (`bci_m12_exhaustive.cpp`) | `(M_12)` for every 12-cycle | no failure, 211,012 classes |
 | `small` | `(M_n)` for every `n`-cycle, `n = 4, …, 10` (6, 24, 120, 720, 5040, 40320, 362880 cycles) | no failure (including 8 and 9, not squarefree) |
 | `w12` | `(M_12)` for every regular cyclic `C' ≤ S_4 ≀ S_3` | 1728 of 1728 |
 | `pgl` | `PGL(2,11)`: 220 elements of order 12, all 12-cycles, 55 subgroups, one class | as stated |
@@ -317,12 +353,13 @@ and be imprimitive, with a non-trivial system `Orb(C_j)`, `1 < j < k`.
   in general. For the `k` met in section 5 (30, 60, 70, 84, 132, 140) only `d = 2` with `q = k − 1` prime
   occurs, or nothing (70) [computed: no `(q^d − 1)/(q − 1)` with `d ≥ 3` and `q` a prime power equals one of
   them]; there `PΓL = PGL` and it is the conjugacy of the non-split tori of `PGL(2, q)`. Only `k > ℓ²` matter:
-  below that, Corollary A1 applies to every `H`. In general, without Muzychuk's theorem, this case is open.
+  below that, Corollary A1 applies to every `H`. Section 10 (b) proves (P_k) for every
+  projective group (not refereed).
 
-## 5. Statement W from the list of primitive groups (not refereed)
+## 5. Statement W from the list of primitive groups
 
-This section avoids Muzychuk's theorem. Its outline was proposed by the referee of section 9; the proof as
-written here has not been refereed.
+This section avoids Muzychuk's theorem. The first referee of section 9 proposed its outline; the second read
+the proof as written here and found no gap.
 
 For `N = 4d`, `d` with at least two primes, Theorem D asks for the cases (W_k) with `k | N`, `ℓ | k`, `k/ℓ > ℓ`:
 
@@ -333,7 +370,7 @@ For `N = 4d`, `d` with at least two primes, Theorem D asks for the cases (W_k) w
 | 132 | 11 | 132 | degree 12 |
 | 140 | 7 | 70, 140 | degree 10: `S_10` or between `PGL(2,9)` and `PΓL(2,9)`; degree 20: `S_20` or `PGL(2,19)` |
 
-**Statement W** [proved here, given Jones's theorem; not refereed]. *Let `k = ℓ m'` with `ℓ` the largest prime of
+**Statement W** [proved here, given Jones's theorem]. *Let `k = ℓ m'` with `ℓ` the largest prime of
 `k`, `ℓ ∤ m'` and `m' > ℓ`, and let `H` of degree `k` contain regular cyclic `C`, `C'`, with `Orb(C_{m'})` its only
 non-trivial block system. Then some `h ∈ H` makes `Orb(h C'_ℓ h⁻¹) = Orb(C_ℓ)`. For `m' ≠ 4`, `C'_ℓ` is even
 conjugate in `H` to `C_ℓ`.*
@@ -408,17 +445,20 @@ send that case here.)
 
 *What it uses.* Jones's theorem (which rests on the classification of finite simple groups); Zsigmondy's
 theorem; the automorphism groups of `A_n` and `PSL(d, q)`; the form of the subgroups of a power of a simple
-group that project onto each factor; Sylow. We found no step to flag as unjustified. The points a referee
-should test first are the list of block groups for composite `m'`, step 1 of case 1 for the projective
-groups, and the permutation `σ` in case 2.
+group that project onto each factor; Sylow.
 
-**Corollary** [proved here, given Jones's theorem; not refereed]. *`(M_N)` and `DihedralStep N` hold for `N` = 60,
+**Corollary** [proved here, given Jones's theorem]. *`(M_N)` and `DihedralStep N` hold for `N` = 60,
 84, 132 and 140, without Muzychuk's theorem.* (Theorem D: the cases (W_k) by Statement W; the cases (P_k)
 with `k > ℓ²` by section 4, with the tori of `PGL(2, q)` for the values of `k` in the table.) For a general `N`
-this second route lacks only (P_k) for projective groups.
+this route also needs (P_k) for projective groups: section 10 (b).
 
 *Tests* [computed, `scripts/bci_statement_w.js`]. The script builds the conjugator as in case 1 and checks that
 it lies in `⟨C, C'⟩` with a stabiliser chain. A witness found is certain. Seed 1.
+
+*What the script does not do.* It does not check the hypotheses of Statement W: some of the groups met,
+mostly small ones, may have other block systems. And with uniformly random bijections between the blocks
+the block group is almost always alternating or symmetric, so the first table hardly tests the projective
+case.
 
 | `m'` | `ℓ` | `C'` in `S_{m'} ≀ S_ℓ`, random (60 s) | same action in every block (`diag`, 15 s) |
 |---|---|---|---|
@@ -428,10 +468,21 @@ it lies in `⟨C, C'⟩` with a stabiliser chain. A witness found is certain. Se
 | 10 | 7 | 868 of 868 | 659 of 659 |
 
 The first column gives large groups, mostly case 1; the second gives subgroups of `S_{m'} × S_ℓ`, as in case
-2. Some of the groups met, mostly small ones, may have other block systems, so are not instances of
-Statement W. The runs stop on a time limit, so the counts depend on the machine. The earlier searches agree
+2. The runs stop on a time limit, so the counts depend on the machine. The earlier searches agree
 (`wreath`): `(M_30)` in `S_6 ≀ S_5` with affine bijections between blocks, 300 of 300; `(M_60)`, 41 decided, all
 found, 159 capped; `(M_84)`, 100 capped, none decided.
+
+*Projective block groups* (option `proj`): the bijections are drawn from a projective group, so the block
+group lies in it. Every sample has a witness in `⟨C, C'⟩`:
+
+| `m'` | `ℓ` | bijections from | random (25 to 40 s) | same action in every block (`diag`, 15 s) |
+|---|---|---|---|---|
+| 6 | 5 | `PGL(2, 5)` | 16,495 of 16,495 | 28,474 of 28,474 |
+| 8 | 3 | `PGL(2, 7)` | 48,709 of 48,709 | 62,315 of 62,315 |
+| 10 | 7 | `PΓL(2, 9)` | 1,203 of 1,203 | 672 of 672 |
+| 12 | 5 | `PGL(2, 11)` | 9,280 of 9,280 | 11,143 of 11,143 |
+
+The second referee had run the same test with a copy of the script: about 77,000 samples, all with a witness.
 
 ## 6. The DMMS route, case by case, for `R = D_{8d}`
 
@@ -486,29 +537,29 @@ theorem dihedralStep_of_cyclicStep : CyclicStep N → DihedralStep N    -- Theor
 sides (`Equiv.Perm.subtypePerm`); Sylow's theorem and the restriction are in Mathlib. With these,
 `isBCI_of_dihedralStep` could take `CyclicStep` as its hypothesis. `CyclicStep 12` could be proved
 from the case analysis of section 3 with Jones's theorem as a hypothesis, but the 1728 cases need a
-certificate (a witness `h` for each), not `native_decide`.
+certificate (a witness `h` for each), not `native_decide`. Without that hypothesis one would need a
+certificate for the 211,012 classes of the exhaustive computation.
 
 ## 8. Points to compare with the printed statements
 
-1. **Muzychuk 1999, Theorem 4.9 (p. 603), with the order `≼` (p. 593).** Properties 1 and 2 of section 2.3 are
-   all that Theorem E uses:
-   - `F ≼ G` is defined for a subgroup `F` of an arbitrary permutation group `G` of any degree, not only for a
-     2-closed one, and the conjugating elements are in `G`;
-   - minimal means minimal for this order among subgroups, as in step 2 of the proof;
-   - the chain has prime steps, with the largest prime at the smallest blocks.
-
-   Every result of section 2.5 depends on this point.
-2. **Jones 2002, Theorem 1 (p. 403):** the exact list for composite degree. Sections 3 and 5 use it; the main
-   result does not.
+1. **Muzychuk 1999, Theorem 4.9 (p. 603), with the order `≼` (p. 593).** The three things listed in section 2.3:
+   the order, for arbitrary permutation groups with a regular cyclic subgroup and conjugators in the group;
+   minimality; and a block system with blocks of size the largest prime, for every degree. Every result of
+   section 2.5 depends on this point. For section 10 (a), Theorem 1.8 (p. 593) with the first two.
+2. **Jones 2002, Theorem 1 (p. 403):** the exact list for composite degree. Sections 5 and 10 (b) use it, and
+   the second proof in section 3; the main result does not.
 3. **DMMS Proposition 3.5 (p. 6)**, only if the route of section 6 is wanted: which of its cases occur for
    a primitive group of degree `4k'` containing a regular `Z_{4k'}`.
 
 *Settled.* The regular cyclic subgroups of a group between `PGL(d, q)` and `PΓL(d, q)` need not be conjugate in
-it (`PΓL(2, 8)`, section 4).
+it (`PΓL(2, 8)`, section 4). When the degree is not a prime power, their subgroups of order `ℓ` are
+(section 10 (b), not refereed).
 
 ## 9. What was refereed
 
-One adversarial referee read an earlier form of this note and found no gap. Its verdict:
+Two adversarial referees read this note. Neither found a false statement or a gap in the proofs.
+
+**First read**, of an earlier form (sections 1 to 4 and 6). Its verdict:
 - `DihedralStep (4p)`, `p ≥ 5` prime: proved, with Sylow's theorem alone;
 - `DihedralStep 12`: proved, given the list of primitive groups of degree 12 that contain a 12-cycle and the two
   computations;
@@ -518,7 +569,117 @@ One adversarial referee read an earlier form of this note and found no gap. Its 
 of 6912) and `pgl`. It also searched, with its own code, for a counterexample to `(M_n)` with `h ∈ ⟨C, C'⟩` on
 `n` = 12, 15, 16, 18, 20, 24, 27, 30, 36, 40, 60 and 84: no decided case failed, and many were capped from 15 up.
 
-*Written in after that read, so not refereed in this form:*
-- Theorem E (section 2.3): the deduction from Muzychuk's Theorem 4.9, spelled out here; and sections 2.4 to 2.6;
-- the argument for `H ≥ A_k` in section 4;
-- the proof of Statement W (section 5): the referee proposed its outline, and nobody has refereed it.
+**Second read**, of the present form. Its verdict: the global claim of section 2.5 holds as a conditional
+statement, given Muzychuk's Theorem 4.9. It went through:
+- Theorem E, each step of the deduction, and Theorem B with `(M_N)` from Theorem E;
+- section 2.4 (prime powers), Lemma D and Theorem D;
+- Statement W, every step: the small degrees 6, 8, 9 and 10, the exceptions to Zsigmondy's theorem, both uses
+  of Sylow's theorem, the recursion in case 1, and case 2;
+- the assembly: how the pieces of the table in section 2.5 give the conjecture;
+- the three repairs written into [`bci-4m.md`](bci-4m.md) after its referee's read, all correct: the chain with
+  first level 4 (2.1), the averaging step 4.2 through `exists_average` with `s = 4`, and the paragraph on the
+  classes in 9.3. One remark for Lean: `exists_average` is stated with every level prime (`Fact (p i).Prime`),
+  so with a level `Z_4` the use in 4.2 is a restatement to be proved, not an instance of it.
+
+*Computed by the second referee:* `(M_12)` for every pair (section 3); the minimal groups of section 2.3; and
+Statement W with projective block groups (section 5). The first two programs are now in `scripts/`, and the
+third is the option `proj` of `scripts/bci_statement_w.js`.
+
+*Not re-derived by the second referee:* 6.2\*, Lemmas S, T, Theta and Q, and the rest of 9.3 in `bci-4m.md`. They
+rest on the referee of that note (its section 11).
+
+*Taken as stated by both:* the cited theorems.
+
+*Not refereed:* section 10, written after both reads. The main result does not use it.
+
+## 10. Two weaker citations (not refereed)
+
+Two other ways to `(M_n)` for every `n`, so to `DihedralStep N` for every `N` (Theorem B) and to the conjecture.
+Each uses less than Theorem 4.9. Both still rest on the classification of finite simple groups, through the
+theorem they cite.
+
+**(a) From Theorem 1.8 of Muzychuk's paper alone** (p. 593): *every minimal group is solvable.*
+
+**Lemma F** [proved here]. *A solvable primitive group `X` that contains a regular cyclic subgroup has prime
+degree or degree 4.*
+
+*Proof.* Let `V` be a minimal normal subgroup of `X`. It is elementary abelian (`X` is solvable), and transitive
+(`X` is primitive), so regular: an abelian transitive group is regular. So the degree is `p^d`, `p` prime.
+Identify the points with `V = F_p^d` through the orbit of one point. The stabiliser of that point acts by
+conjugation on `V`, that is linearly, so `X ≤ AGL(d, p) ≤ GL(d + 1, p)`. Let `g ∈ X` be a `p^d`-cycle. As a matrix of
+size `d + 1` its order is a power of `p`, so `g − 1` is nilpotent and `(g − 1)^{d+1} = 0`. If `p^{d−1} ≥ d + 1`, then
+`g^{p^{d−1}} − 1 = (g − 1)^{p^{d−1}} = 0`, against the order `p^d`. So `p^{d−1} ≤ d`. This leaves `d = 1`, or `d = 2` and
+`p = 2`: for `d ≥ 3`, `p^{d−1} ≥ 2^{d−1} > d`. ∎
+
+**Proposition G** [proved here, with the computation `w12`]. *For every `n ≥ 2`, the conclusion of `(M_n)` holds for
+every solvable `H` of degree `n` and all regular cyclic `C, C' ≤ H`.*
+
+*Proof.* Run the proof of Theorem D with "solvable" added to the claim, by induction on `k | n`, `ℓ | k`. The proof
+applies the induction hypothesis to two kinds of groups only: the action of `H` on a block system, and the
+action on one part of a subgroup of `H` (Lemma D). Subgroups and quotients of solvable groups are solvable, so
+these groups are solvable. Corollary A1 holds for every `H`. The two atomic cases are left, for a solvable `H`.
+- *(P_k).* By Lemma F, `k` is prime (nothing to prove: `Orb(C_ℓ)` has one part) or `k = 4` (section 2.4).
+- *(W_k).* The group that a block's stabiliser induces on the block is a quotient of a subgroup of `H`, so
+  solvable. It is primitive and contains a regular cyclic group (section 5, preliminaries), and its degree
+  `m' = k/ℓ > ℓ` is composite. So `m' = 4` by Lemma F. Then `ℓ = 3` and `k = 12`. There `H ≤ S_4 ≀ S_3`, and the
+  computation `w12` of section 3 (or the exhaustive one) gives the conclusion. ∎
+
+**Theorem H** [proved here, given Muzychuk's Theorem 1.8]. *`(M_n)` holds for every `n ≥ 2`.*
+
+*Proof.* Let `C, C' ≤ H`. As in steps 1 and 2 of Theorem E, there is a minimal `M ≼ H`; by Theorem 1.8 it is
+solvable. There are `a, b ∈ H` with `a C a⁻¹ ≤ M` and `b C' b⁻¹ ≤ M`. Proposition G for `M` gives `x ∈ M` with
+`x b Orb(C'_ℓ) = a Orb(C_ℓ)`. Put `h = a⁻¹ x b ∈ H`: then `Orb(h C'_ℓ h⁻¹) = h Orb(C'_ℓ) = Orb(C_ℓ)`. ∎
+
+Minimality is used once, to have `M` solvable. The induction needs solvability only, which passes to
+subgroups and quotients; minimality would not. This route needs neither Statement W nor Jones's list.
+
+**(b) From Jones's list alone** (section 3 for the reference), without Muzychuk's paper. By Theorem D,
+Statement W and Theorem C (for `k = 12`) only (P_k) is left. By section 4 and section 2.4, only this case of it:
+
+**Proposition I** [proved here]. *Let `PGL(d, q) ≤ H ≤ PΓL(d, q)`, `q = p^f`, `d ≥ 2`, act on the
+`k = (q^d − 1)/(q − 1)` points of the projective space, with `k` not a prime power, and let `ℓ` be the largest
+prime of `k`. If `C, C' ≤ H` are regular cyclic, `C_ℓ` and `C'_ℓ` are conjugate in `PGL(d, q)`, so in `H`.*
+
+*Proof.*
+1. *`ℓ > df`.* By Zsigmondy's theorem some prime `r` divides `p^{df} − 1` and no `p^i − 1` with `0 < i < df`, except in
+   two cases (`df ≥ 2`).
+   - *No exception.* The order of `p` modulo `r` is `df`, so `df | r − 1` and `r > df`. As `f < df`, `r ∤ q − 1`, so `r | k`
+     and `ℓ ≥ r > df`.
+   - *`df = 2` and `p + 1` a power of 2.* Then `d = 2`, `f = 1`, and `k = p + 1` is a prime power: excluded.
+   - *`p^{df} = 2^6`.* `(d, q)` is `(2, 8)`, with `k = 9`, excluded; or `(3, 4)`, with `k = 21`; or `(6, 2)`, with `k = 63`. In
+     the last two `ℓ = 7 > 6 = df`.
+2. *`ℓ` is prime to `f`, `q − 1` and `p`.* `f < ℓ`, so `ℓ ∤ f`. If `ℓ | q − 1`, then `k = 1 + q + ⋯ + q^{d−1} ≡ d (mod ℓ)`, so
+   `ℓ | d`, against `0 < d < ℓ`. And `k ≡ 1 (mod p)`, so `ℓ ≠ p`.
+3. *Lifts.* `PΓL(d, q)/PGL(d, q)` has order `f`, prime to `ℓ`, so `C_ℓ, C'_ℓ ≤ PGL(d, q)`. Let `u` generate `C_ℓ`. It has
+   exactly one lift `û ∈ GL(d, q)` of order `ℓ`. If `v` is any lift, `v^ℓ` is a scalar `λ`; `ℓ` is prime to `q − 1`, so
+   `λ = μ^ℓ`, and `μ⁻¹ v` has order `ℓ`. Two such lifts differ by a scalar `ν` with `ν^ℓ = 1`, so `ν = 1`.
+4. *A generator of `C` commutes with `û`.* Let `c` generate `C` and `ĉ` be a lift of it to `ΓL(d, q)`, semilinear for the
+   field automorphism `σ`. Then `ĉ û ĉ⁻¹` is linear, of order `ℓ`, and it is a lift of `c u c⁻¹ = u`. By 3 it is `û`.
+5. *The minimal polynomial of `û` is irreducible over `F_q`.* It divides `x^ℓ − 1`, which has no multiple root
+   (`ℓ ≠ p`). So `F_q^d` is the direct sum of the non-zero spaces `V_g = ker g(û)`, `g` running over the irreducible
+   factors of the minimal polynomial. For `v ∈ V_g`, `g^σ(û) ĉ v = ĉ g(û) v = 0`, where `g^σ` has the
+   coefficients of `g` moved by `σ`: so `ĉ` carries `V_g` into `V_{g^σ}`, and it permutes these spaces. The set of
+   points that lie in some `V_g` is therefore kept by `C`. It is not empty and `C` is transitive on the points, so it
+   is every point. If there were two spaces `V_g`, the sum of a non-zero vector of each would lie in none. So there
+   is one, and the minimal polynomial is one irreducible `g`.
+6. *Conjugacy.* The same holds for a generator `u'` of `C'_ℓ`, with lift `û'` and irreducible `g'`. Both `g` and `g'` have
+   roots of order `ℓ` in an algebraic closure (`û, û' ≠ 1`): say `ζ` and `ζ'`, with `ζ = ζ'^i`, `ℓ ∤ i`. As
+   `F_q[û'] ≅ F_q(ζ')` with `û' ↦ ζ'`, the minimal polynomial of `û'^i` is that of `ζ'^i = ζ`, which is `g`. So `û` and `û'^i`
+   both make `F_q^d` a vector space over the field `F_q[x]/(g)`, of the same dimension. An isomorphism of these
+   two spaces is some `y ∈ GL(d, q)` with `y û'^i y⁻¹ = û`. Its image `h` in `PGL(d, q) ≤ H` has `h C'_ℓ h⁻¹ = C_ℓ`. ∎
+
+The field automorphism `σ` does no harm in step 5: `ĉ` may carry `V_g` to the space of another polynomial, and the
+argument uses only that it permutes these spaces. The whole groups `C` and `C'` need not be conjugate
+(`PΓL(2, 8)`, where `k = 9` is a prime power, shows it); only their subgroups of order `ℓ` are claimed to be.
+
+*The arithmetic of steps 1 and 2* [computed with a short script of the second referee, not kept here]:
+`ℓ > df`, `ℓ ∤ q − 1` and `ℓ ∤ f` in all 945 cases with `q ≤ 2000`, `d ≤ 30`, `k < 10^9` and `k` not a prime power.
+
+**Theorem J** [proved here, given Jones's theorem]. *`(M_n)` holds for every `n ≥ 2`.*
+
+*Proof.* Theorem D. (P_k): `k` prime is trivial, and a prime power is section 2.4. For another `k`, Jones's theorem
+leaves `H ≥ A_k` (section 4) and Proposition I. (W_k): Statement W, with Theorem C for `k = 12`. ∎
+
+*What a referee should test first.* In (a): the claim that Theorem D's induction stays among solvable groups, and
+that Theorem 1.8 is stated for minimal groups of every degree. In (b): steps 4 and 5 of Proposition I, where `c` is
+only semilinear. We found no step to flag as unjustified.

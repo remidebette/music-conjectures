@@ -28,7 +28,7 @@ It speaks of no chord and no web. Compare:
 **One citation is enough.** [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) proves on paper that
 `DihedralStep N` holds for every `N`, squarefree or not, given Theorem 4.9 (p. 603) of Muzychuk 1999: the step
 reduces to a statement on one cycle, used on one side and then on the other (Theorem B there), and that
-statement follows from the cited theorem (Theorem E there; not refereed in its present form). So
+statement follows from the cited theorem (Theorem E there). Two referees read that note, Theorem E by the second. So
 `isBCI_of_dihedralStep` then needs only Muzychuk's theorem. The two sources in the table are kept as a
 second route for squarefree `N`. They use DMMS's Proposition 3.5 as well, so that route needs more.
 

@@ -8,9 +8,14 @@
 // Membership in H is decided by a stabiliser chain (randomised Schreier-Sims: a "yes" is certain),
 // so "witness in H" proves the conclusion of (M_k) for that pair; "not found" would decide nothing.
 //
-// Usage: node scripts/bci_statement_w.js M L SECONDS [seed] [diag]
+// It does not check the hypotheses of Statement W: some of the groups met may have other block systems.
+// With uniformly random bijections between the blocks the block group is almost always Alt(m') or
+// Sym(m'); `proj` draws the bijections from a projective group instead.
+//
+// Usage: node scripts/bci_statement_w.js M L SECONDS [seed] [diag] [proj]
 //   M = m', L = l; `diag`: c' acts on the positions the same way in every block, so H lies in
 //   Sym(m') x Sym(l) and D is a diagonal copy of T.
+//   `proj` (M = 6, 8, 10, 12): the block group lies in PGL(2,5), PGL(2,7), PGammaL(2,9), PGL(2,11).
 'use strict';
 let seed = +(process.argv[5] || 1);
 const rnd = (k) => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return (seed >>> 8) % k; };
@@ -49,8 +54,29 @@ class Chain { // stabiliser chain of <gens> on n points
   has(g) { return this.sift(g)[0] < 0; }
   order() { return this.t.reduce((o, t) => o * BigInt(t.size), 1n); }
 }
-const m = +process.argv[2], l = +process.argv[3], secs = +process.argv[4], diag = process.argv[6] === 'diag';
-if (!m || !l || !secs || m % l === 0) { console.log('usage: node scripts/bci_statement_w.js M L SECONDS [seed] [diag]'); process.exit(1); }
+const m = +process.argv[2], l = +process.argv[3], secs = +process.argv[4], opts = process.argv.slice(6), diag = opts.includes('diag'), proj = opts.includes('proj');
+if (!m || !l || !secs || m % l === 0 || (proj && ![6, 8, 10, 12].includes(m))) {
+  console.log('usage: node scripts/bci_statement_w.js M L SECONDS [seed] [diag] [proj]'); process.exit(1);
+}
+// All of PGL(2,q), q = m' - 1 prime, or PGammaL(2,9), on the positions, labelled so that j -> j + 1 is in it.
+function projective() {
+  const q = m - 1, inf = q;
+  // F_9 = F_3[i], a + 3b for a + b i
+  const add = q === 9 ? (a, b) => (a + b) % 3 + 3 * ((Math.floor(a / 3) + Math.floor(b / 3)) % 3) : (a, b) => (a + b) % q;
+  const times = q === 9 ? (a, b) => { const a1 = Math.floor(a / 3), b1 = Math.floor(b / 3), a0 = a % 3, b0 = b % 3;
+    return (a0 * b0 + 2 * a1 * b1) % 3 + 3 * ((a0 * b1 + a1 * b0) % 3); } : (a, b) => a * b % q;
+  const F = id(q), units = F.slice(1), fin = (f) => id(m).map((x) => (x === inf ? inf : f(x)));
+  const gens = units.flatMap((b) => [fin((x) => add(x, b)), fin((x) => times(x, b))]);
+  gens.push(id(m).map((x) => (x === inf ? 0 : x === 0 ? inf : units.find((y) => times(x, y) === 1))));
+  if (q === 9) gens.push(fin((x) => times(x, times(x, x))));
+  const all = new Map([[id(m).join(), id(m)]]);
+  for (const h of all.values()) for (const g of gens) { const y = mul(g, h), k = y.join(); if (!all.has(k)) all.set(k, y); }
+  const els = [...all.values()], cyc = els.find((h) => new Set(orbits(h).split(',')).size === 1);
+  const lab = [0]; while (lab.length < m) lab.push(cyc[lab[lab.length - 1]]);
+  const pos = inv(lab); return els.map((h) => id(m).map((j) => pos[h[lab[j]]]));
+}
+const P = proj ? projective() : null, bij = () => (P ? P[rnd(P.length)] : shuffle(id(m)));
+if (P) console.log('block group inside a group of order ' + P.length);
 const n = m * l, c = id(n).map((x) => (x + 1) % n), u = pow(c, m), stats = {}, end = Date.now() + secs * 1000;
 const blk = (g) => id(l).map((i) => g[i] % l).join(); // the block of x is x mod l
 // position j of block i: the x with x = i mod l, x = j mod m (so c adds 1 to both coordinates)
@@ -59,9 +85,9 @@ let total = 0;
 while (Date.now() < end) {
   let c2;
   do {
-    const cyc = [0, ...shuffle(id(l - 1).map((x) => x + 1))], pi = Array(l), f0 = shuffle(id(m));
+    const cyc = [0, ...shuffle(id(l - 1).map((x) => x + 1))], pi = Array(l), f0 = bij();
     for (let i = 0; i < l; i++) pi[cyc[i]] = cyc[(i + 1) % l];
-    const f = id(l).map(() => (diag ? f0 : shuffle(id(m)))); c2 = Array(n);
+    const f = id(l).map(() => (diag ? f0 : bij())); c2 = Array(n);
     for (let i = 0; i < l; i++) for (let j = 0; j < m; j++) c2[at[i][j]] = at[pi[i]][f[i][j]];
   } while (new Set(orbits(c2).split(',')).size > 1);
   const H = new Chain([c, c2], n), up = pow(c2, m);
@@ -89,5 +115,5 @@ while (Date.now() < end) {
   }
   total++; const key = '|H| = ' + H.order() + ', ' + res; stats[key] = (stats[key] || 0) + 1;
 }
-console.log("m' = " + m + ', l = ' + l + (diag ? ', diag' : '') + ': ' + total + ' samples');
+console.log("m' = " + m + ', l = ' + l + (diag ? ', diag' : '') + (proj ? ', proj' : '') + ': ' + total + ' samples');
 for (const k of Object.keys(stats).sort()) console.log('  ' + k + ': ' + stats[k]);

@@ -46,7 +46,8 @@ Details are in the section "The two-sided statement" below.
    smaller group in 8.2, one case of the "calculations show" step, and termination. They are listed
    in "Dobson–Morris Theorem 8.4 applied to webs".
 3. **`n = 4m`** (60, 84, …), `m` odd squarefree: proved on paper given the same Theorem 4.9
-   (`bci-4m.md`, read by one referee, with `bci-4m-dihedral-step.md`). **Open:** the Lean proof of
+   (`bci-4m.md`, read by one referee, its later repairs checked by a second; with
+   `bci-4m-dihedral-step.md`, read by two). **Open:** the Lean proof of
    `4m`, and of the dihedral step.
    The steps to item 1 for `n = 2m` with `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …)
    follow, from two odd primes up.
