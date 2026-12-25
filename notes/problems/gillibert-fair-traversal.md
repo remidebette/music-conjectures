@@ -537,7 +537,10 @@ a ≠ ±b, call an *alternating order* an order of ℤ/n whose steps are alterna
 The exact search of [`scripts/alternating_paths.cpp`](../../scripts/alternating_paths.cpp)
 agrees with the first sentence for every pair 1 ≤ a < b ≤ (n − 1)/2 and every odd n ≤ 49, and
 with the second for every odd n ≤ 35. The second sentence is the form an induction can carry:
-the start is free. The three-step statement is the case n = p, a = t, b = 1/t.
+the start is free. The three-step statement is the case n = p, a = t, b = 1/t. One direction is
+immediate: the jumps of an alternating order pair off all the residues but its first, h, and a
+jump stays in a class modulo g = gcd(a, b, n); when g > 1 a class that does not hold h has
+n/g residues, an odd number, and cannot be paired off. The other direction is open.
 
 A way to hold it (proved, it is a change of names). Number the dominoes j = 1, …, H, with
 n = 2H + 1, and put N = H + 1. Say the walk from 0 is *up* at j when it stands on 2j, *down* when
