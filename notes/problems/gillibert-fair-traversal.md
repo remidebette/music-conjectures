@@ -675,6 +675,20 @@ p < 300 and every such r, of any order (2,037 classes up to r → −r and r →
 of the script), r² = −1 included, where an order with three step sizes does not exist. Nor is
 this proved.
 
+*How far inside the bound (by script; not proved).* A Hamiltonian path has at least p − 1 edges
+of n, and one with p − 1 is a turning order; the bound allows 2(pq − 1)/(q + 1), from 67% more
+for q = 5 to nearly twice as many for large q. A second search grows one path coset by coset
+and, when neither end can go on, turns an end by Pósa's rotation (the end takes an edge to a
+vertex of the path, which gives up its edge towards that end), counting an edge of n for each
+rotation that takes an edge of n and gives up an edge of c
+([`scripts/fair_pq_rotations.cpp`](../../scripts/fair_pq_rotations.cpp)). For q = 5, 7 and 11
+and p < 400, and q = 13 and p < 320, 134 cases, it ends with a path that has 6% to 14% more
+edges of n than p − 1 on average, and 20.3% at most. So the paths that fairness needs are not
+rare ones near a limit: a turning order with a few cosets passed twice is enough, and the
+bound would allow at least two cosets in three to be passed twice. The difficulty is only to show that
+one exists for every p and r. The graph has degree 4, so the counting argument that usually
+goes with rotations (many ends reached, each with many neighbours) is not available here.
+
 ### Sources
 
 - Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in
