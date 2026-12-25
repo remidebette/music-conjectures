@@ -209,6 +209,8 @@ non-trivial slice, so L_in is not empty, D_N is in Nt, and D_0 = D_N may be take
    is regular: c'^delta fixes every l-component too. So omega fixes them, with multiplier
    rho(c'^{-delta} G)/rho(G) = 1 on every G. c'^{a'} permutes the components, so the multiplier
    of theta on F is [rho(theta F)/rho(omega c'^{-a'} F)] [rho(c'^{-a'} F)/rho(F)] = 1. QED
+   The end-to-end referee of the general-k chain read this proof for a general level l and found
+   that it holds; it needs only c_l | delta, <c'> regular on the l-components, and 6.2*_l.
    So "theta F in the l-component of F", left unchecked in section 8.2, is automatic, and only
    the coset condition remains. *Place (3) does not arise:* if H_4 misses Z_{p3} and b - a is in
    H_2 + pi(H_4), theta keeps every 4-component, which fixes y3, so theta does not move y3 (in

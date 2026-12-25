@@ -1,12 +1,13 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
 **Status, every `k`.** Every chord on `n = 2m` notes, `m` odd squarefree, is determined by its
-web up to `x ↦ rx + t` (`Z_{2m}` is BCI): **proved on paper given the cited results; each part
-read by a referee; not formalised in Lean; tested by computer on samples only** (`k = 4`: 2310,
-2730, 6006, 6090, 10374; `k = 5`: 30030; for `k ≤ 3` the samples of `bci-2qrp-proof.md` and the
-notes on 210, 330, 462), **which check the proof's constructions and not the theorem itself for
-`k ≥ 5`.** With odd squarefree `n` (Kovács–Somlai, arXiv:2509.02778, 2025, Theorem 1.3, p. 2)
-this gives every squarefree `n`.
+web up to `x ↦ rx + t` (`Z_{2m}` is BCI): **proved on paper for every `k` given the cited
+results; read end to end by one referee; not formalised in Lean; tested by computer on samples
+only** (`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030; the end-to-end runs of
+`scripts/bci_2m_end_to_end.js` for `k = 1, …, 5`; for `k ≤ 3` also the samples of
+`bci-2qrp-proof.md` and the notes on 210, 330, 462), **which check the proof's constructions and
+not the theorem itself for `k ≥ 5`.** With odd squarefree `n` (Kovács–Somlai, arXiv:2509.02778,
+2025, Theorem 1.3, p. 2) this gives every squarefree `n`.
 
 *The cited results it rests on* (section 2, with pages): DMMS Theorem 5.4 (arXiv:2602.08802,
 pp. 12–15) with the `D_{4d}` adaptation of `bci-2qp-draft.md`; Muzychuk 1999 (Discrete Math.
@@ -19,19 +20,22 @@ uniform class step now supersedes); Shapiro's lemma; Babai's lemma; Kovács–So
 and Muzychuk–Ponomarenko 2020 (Theorem 2.1, p. 4), through the `2m` theorem.
 
 *Proof order for general `k`*, with where each step is proved now:
-1. Reduction to aperiodic chords and the divisors, by induction on `k` (section 3); the chain,
-   the fibre step and the normal form (section 4).
-2. The bottom level (section 8.4): case (a) and Lemma 5.2 as in the `2qrp` text; Lemma 5.1 and
-   case (c) by (K) with `N = p_2 ⋯ p_{k−1}`, and case (b) by Gap 1 with the same `N`
-   (`bci-2m-k4-rest.md` section 1, `bci-2m-gap1-k4.md` sections 1–3, both read for every `k` in
-   `bci-2m-k5.md` section 2).
+1. Reduction to aperiodic chords and the divisors, by induction on `k` (section 3); the chain
+   (Lemma 4.1, with minimal blocks of even size), the fibre step and the normal form (section 4).
+2. The bottom level (section 8.4, where (K) and Gap 1 are stated for every `k` with
+   `N = p_2 ⋯ p_{k−1}` and `e = ∏_{l∈L1} p_l`): case (a) and Lemma 5.2 as in the `2qrp` text;
+   Lemma 5.1 and case (c) by (K) (proof: `bci-2m-k4-rest.md` section 1); case (b) by Gap 1
+   (proof: `bci-2m-gap1-k4.md` sections 1–3), with the killing computation for multipliers `a`
+   on `M` and `b` off `M`.
 3. The fibre steps at each level (section 4, item 5 of the `2qrp` fibre step).
 4. The row calculus: Lemma S and its corollary, 6.2\*\_j, 4.2\*\_j, 4.4\*\_j at every level
-   (`bci-2m-k5.md` section 2); Lemma T, the twin criterion (`bci-2m-k4-rest.md` section 0).
+   (section 7; proof in `bci-2m-k5.md` section 2); Lemma T, the twin criterion
+   (`bci-2m-k4-rest.md` section 0).
 5. Equal translations at each level `i ≤ k − 2`: repair A (section 8.3).
-6. The class step at every middle level `2 ≤ i ≤ k − 1`: `bci-2m-class-step-uniform.md`
-   (Lemma Tr, the transfer, and Lemma Q), with Lemma Theta and the twin step
-   (`bci-2m-k4-rest.md` section 2a item 2, section 2).
+6. The class step at every middle level `2 ≤ i ≤ k − 1` (section 8.2):
+   `bci-2m-class-step-uniform.md` (Lemma Tr, the transfer, and Lemma Q, with the facts (F1)–(F7)
+   of that note), with Lemma Theta and the twin step (`bci-2m-k4-rest.md` section 2a item 2,
+   section 2).
 7. Level `k − 1` hands its translations to the twist lemma, and the top level `k` is the twist
    and fibre lemmas (section 8.1); the assembly (section 8.5).
 
@@ -40,7 +44,7 @@ NGA (`bci-2m-r1-gap1.md`, `bci-2m-nga.md`; replaced by Lemma S); the class step 
 R and Lemma H\* (`bci-2m-k5.md`), `bci-2m-ostar.md`, `bci-2m-ostar2.md`, `bci-2m-ostar3.md`, and
 at `k = 4` Lemma H, (O2), (O4) and the case tree (`bci-2m-o123.md`, `bci-2m-o4.md`, with
 `bci-2m-mixed.md`, `bci-2m-rstar.md`, `bci-2m-rss.md` and Cases I–III of `bci-2m-k4-rest.md`
-section 2); the earlier form of section 8.3.
+section 2); the earlier forms of sections 7, 8.2 and 8.3, and sections 9–12 (the first audit).
 
 *What was refereed*, pass by pass:
 - *Referee of the gaps* ("Adversarial referee of the gaps" below): sections 1–11 for every `k`;
@@ -60,24 +64,50 @@ section 2); the earlier form of section 8.3.
 - *Referee of the class step and of repair A* (`bci-2m-class-step-uniform.md`, section
   "Referee"): both hold, no gap; two wording repairs, written in. It took as given the cited
   results, Lemma S, (K), Gap 1, the bottom level, the chain and the top level.
+- *End-to-end read.* One referee read the general-`k` chain as a single text, in the proof order
+  above, with the notes it cites (`bci-2qrp-proof.md`, `bci-2m-k5.md`,
+  `bci-2m-class-step-uniform.md`, `bci-2m-k4-rest.md`, `bci-2m-gap1-k4.md`, `bci-210-proof.md`).
+  Verdict: **no gap; proved on paper for every `k` given the cited results, after short
+  repairs.** It read Lemma Theta's proof for a general level: it holds, and needs only
+  `c_l | δ`, `⟨c'⟩` regular on the `l`-components, and 6.2\*\_l. Its repairs:
+  - M1 (mathematical): fact (F7) of the class-step note was false as stated (a row of `N*_i`
+    can join two clusters and see `y_i`; example there, on 210); (F7) restated and step 8 of
+    Lemma Q repaired (`bci-2m-class-step-uniform.md`, sections 0 and 2).
+  - M2 (a missing computation): in case (b) of the bottom level, `Ψ` has multiplier `a` on `M`
+    and `b` off `M` with `a/b = m`, while the killing criterion of `bci-2qrp-proof.md` section 5
+    covers `b = 1` only; the computation for any `a`, `b` is now in section 8.4 and in
+    `bci-2m-gap1-k4.md` section 3.
+  - Wording: the body of sections 7, 8.2, 8.4, 8.5 states the final argument (W1); the labels
+    (F1), (F4) are told apart where the chain cites them (W2); (K) and Gap 1 are stated once for
+    general `k` in 8.4 (W3); the fibre step's items 1–3 need only `g, t̄_ℓ ∈ K_X` (W4, section
+    4); Lemma 4.1 with a minimal block of even size inside a side (W5, section 4 and
+    `bci-210-proof.md` Lemma 4.1).
 
-No single referee has read the whole chain for general `k` end to end: the parts above were
-read in separate passes, and the general-`k` text in the proof order above has not been read as
-one text. Lemma Theta was read at `k = 4`; its proof is written for any level.
+  M1 and M2 (and the wording repairs) were written in after the read; not re-read by a referee.
+  *Not read by it:* the cited papers; `bci-2qp-draft.md` outside its lines on the
+  `D_{4d}` adaptation, so not the `2m` theorem nor the `2qp` result; parts of
+  `bci-210-proof.md`; in `bci-2qrp-proof.md`, the sub-cases of case (b) at `k = 3` and section 7
+  were not re-checked; the superseded notes; the notes on 330 and 462. Its test was the
+  end-to-end script, now `scripts/bci_2m_end_to_end.js` (section "End-to-end runs").
 
-*Open:* `n = 4m` (60, 84, …); the Lean proof; an end-to-end read of the general-`k` text.
+*Open:* `n = 4m` (60, 84, …); the Lean proof.
+
+*A simplification* (the end-to-end referee's remark; not yet written out, and the text keeps the
+inputs of section 2). The general text also works for `k = 1, 2, 3`, so the induction can start
+at `n = 2`. Then the `2m` theorem (with Pálfy and Muzychuk–Ponomarenko), the `2qp` result and
+the `2qrp` theorem are not needed as inputs; DMMS, Muzychuk 1999 and Kovács–Somlai (for the odd
+divisors) remain. Shapiro's lemma can be dropped, and Schur–Zassenhaus replaced, from the normal
+form on, by an explicit averaging word in `t` and `c'` (the word `scripts/bci_2m_end_to_end.js`
+uses).
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
-step per level. Sections 1–12 are the first audit. The skeleton (reduction, chain, fibre steps,
-normalisations, the class step of a generic level in its group part, the equal translations,
-the top level) holds for every `k`; the *row calculus* that the 2qrp text uses at its two lower
-levels holds for every `k` at the level just below the top, and at lower levels only under a
-condition stated in section 7; the gaps are named in section 9. *Superseded for `k = 4`:* the
-later sections, and the notes they point to, close those gaps there (proof order in "`k = 4`:
-the last pieces"); for `k ≥ 5`, `bci-2m-k5.md` and `bci-2m-class-step-uniform.md` close them
-(proof order for general `k` at the top). For `k ≤ 3` nothing here is new: the text then
-reads as `bci-2qrp-proof.md`, and the gaps do not arise (section 9 says why).
+step per level. Sections 1–8 state the final argument for every `k`, with the notes they cite
+(proof order at the top); where a section first read otherwise, its earlier form is kept in a
+marked remark. Sections 9–12 are the record of the first audit, which named three gaps; all are
+closed (section 9 says where). The sections after 12 record the work on `k = 4` and `k ≥ 5`, in
+the order it was done. For `k ≤ 3` nothing here is needed: the cited `2qrp` theorem covers it
+(but see the simplification above).
 
 ## 1. Statement, coordinates, levels
 
@@ -124,11 +154,10 @@ row inside `X` is constant in its first coordinate.
 
 **Theorem (target).** For every odd squarefree `m`, every chord on `n = 2m` notes is BCI,
 given the results cited in section 2. *Status:* `k ≤ 3` by citation; every `k ≥ 4` proved on
-paper given the cited results, each part read by a referee, no single referee having read the
-whole chain for general `k` end to end; not formalised in Lean; tested on samples only (status
-and proof order at the top of this note). The gaps of section 9 are closed: Gap R in the form
-used by Lemma S, Gap 1 by `bci-2m-gap1-k4.md` with the general `N`, Gap 2 and the rest of the
-class step by `bci-2m-class-step-uniform.md`.
+paper given the cited results, read end to end by one referee; not formalised in Lean; tested on
+samples only (status and proof order at the top of this note). The gaps of section 9 are closed:
+Gap R in the form used by Lemma S (section 7), Gap 1 in 8.4 (with the general `N`), Gap 2 and the
+rest of the class step by `bci-2m-class-step-uniform.md` (8.2).
 
 ## 2. Cited results
 
@@ -176,9 +205,27 @@ kernel, and `G^{(i)} = L^{(i)}/K^{(i)}` acts on `Z_{2m_{<i}}` per side. Every el
 quotient lifts to `L^{(k)} ≤ G` (the 2qrp `L_1`), so a conjugation found in a quotient is
 realised in `G`.
 
+*Minimal blocks of even size in Lemma 4.1* (a repair of the end-to-end read, written in after
+it). In the proof of Lemma 4.1 (`bci-210-proof.md`) a minimal block inside a side can have even
+size `2m'`, `m' > 1` odd, `m' | m` (the case "block size with an odd prime factor"). Its
+stabiliser in `R` is then `Z_{2m'} ≤ S`, and the quotient is `D_{2(m/m')}`, acting regularly on
+`2(m/m')` blocks: not of the form `D_{4d}` of the induction. The text treated a dihedral
+quotient of this type only for the quotient by `⟨z⟩` (`k = 2`, blocks inside the sides). The
+same cited theorem covers it: `D_{2(m/m')}`, with `m/m'` odd, is in DMMS's family `𝓡` (type
+(b), Sylow 2-subgroup `Z_2`), as `D_{2m}` is (`bci-2qp-draft.md`, "Adapting Theorem 5.4 to
+`R = D_{4m}`"), so DMMS Theorem 5.4 (pp. 12–15) applies to it directly, and its exceptions
+(`|ℬ| = 12, 24`) do not occur: `2(m/m')` is twice an odd number, never 12 or 24.
+
 **The fibre step** (2qrp section 4, items 1–5) is stated for one level with prime `ℓ` and
 fibres of `ℓ` "points" (the `(i+1)`-fibres of an `i`-fibre); nothing in it depends on how many
 levels lie above or below. Faithfulness (item 1) is used at the top level only. **Proved.**
+The 2qrp text opens it with `c̄' = t̄k̄`, `k̄ ∈ K_X`, that is with `c'` acting as `t` on the coarser
+fibres. That is needed in item 5 only, where it holds (`(IH_i)` item 2, section 6). The
+normalisations below, at the levels above `i`, are made before `c'` acts as `t` there; they use
+items 1–3, which need only that `g = c̄'^{n_X/ℓ}` and `t̄_ℓ` both lie in `K_X` (both fix every
+fibre: `t̄_ℓ` is a power of `t̄^{n_X/ℓ}`, as `n_X/ℓ` is prime to `ℓ`, and `⟨c̄'⟩`, `⟨t̄⟩` act on
+the `n_X/ℓ` fibres of a side as transitive cyclic groups, hence regularly). (A repair of the
+end-to-end read, written in after it.)
 
 **Normalisations, bottom up.** At level 1 in the set-stabiliser of the class system (Sylow
 with `g = c̄'^2`, then affinity from `c̄'` commuting with `g`), then at levels `2, 3, …, k` in
@@ -210,14 +257,18 @@ as `s` varies, so every slice of `D'` is `W_{≥i+1}`-equivalent to every slice 
 
 What Lemma 4.3w does **not** give, and the 2qrp Lemma 4.3 does: that `Φ` is a *product*
 `∏_j AGL(1, p_j)` and that `D' ∉ N*_i` when `D ∉ N*_i` (the latter needs shifts of the pair to
-be differences, killed by `Hom(Z_{p_i}, Z_{p_j}) = 0`). Section 7 is about exactly this.
+be differences, killed by `Hom(Z_{p_i}, Z_{p_j}) = 0`). The second is Lemma T
+(`bci-2m-k4-rest.md` section 0); the first is not used (section 7).
 
 ## 5. Where `k = 3` was used: inventory
 
 The 2qrp text has a bottom (`q = p_1`), one middle (`r = p_2`) and a top (`p = p_3`). Its
 steps, and their generic form for a level `i` with levels `1..i−1` below and `i+1..k` above:
 
-Each item: the 2qrp step; how it uses three levels; its generic form; status here.
+Each item: the 2qrp step; how it uses three levels; its generic form; status at the first
+audit. *Every open item is closed since:* gap R by Lemma S (section 7), gap 1 and Lemma 5.1 and
+case (c) by Gap 1 and (K) (section 8.4), gap 2 and the class step by the uniform class step
+(section 8.2), the equal translations by repair A (section 8.3).
 - *§3 divisors.* Seven divisor types; `(BCI_{k−1})`. Proved (§3).
 - *Lemma 4.1, chain.* Three steps; `k` steps. Proved.
 - *Fibre step 1–5.* One level at a time; unchanged. Proved.
@@ -234,7 +285,8 @@ Each item: the 2qrp step; how it uses three levels; its generic form; status her
   `j ≥ k − 1`; else given `(C_j)`.
 - *Lemma 4.5* (one shift per class). A group of order dividing `qr` into `Z_p`; per level `l`,
   `Hom(H_l ∩ …, Z_{p_l}) = 0`. Proved for `l = k`; else given `(C)`.
-- *(F1).* `X ⊂ Z_p` has no period; modulo `Per(X)` by (P1). Given `(C)`; gap 2.
+- *(F1) of the 2qrp text* (section 7 there). `X ⊂ Z_p` has no period; modulo `Per(X)` by (P1).
+  Given `(C)`; gap 2.
 - *Level `q` (§5): `m_0 m_1 = 1`, mixed halves, Lemma 5.2, case (a).* `Z_2 × Z_q` only;
   unchanged. Proved. Lemma 5.1 needs `(C_2)` when `k ≥ 4`.
 - *§5 case (b), with (S), (X), (M).* `Per(Y) ∈ {0, Z_r, Z_p}`, and (M) from one
@@ -285,75 +337,60 @@ this way).
 
 ## 7. The row calculus
 
-These are the 2qrp Lemmas 4.2, 4.4', 4.5, (F1) and Lemma 6.2, stated at a level `j`.
+These are the 2qrp Lemmas 4.2, 4.4', 4.5, its (F1) and Lemma 6.2, stated at a level `j`. In the form
+the later steps use (multipliers; no statement on shifts across a row), they hold at every level
+`2 ≤ j ≤ k`, by **Lemma S and its corollary** (`bci-2m-k5.md` section 2, refereed). "Constant
+rows stay constant" is **Lemma T** (`bci-2m-k4-rest.md` section 0): every automorphism keeping
+the fibre systems maps `N*_j`-pairs to `N*_j`-pairs.
 
-**Lemma 6.2* (telescoping at level `j`).** As in `(IH_i)` item 4. *Proof* (2qrp Lemma 6.2):
-`c̄'^{2m_{<j}}` lies in the Sylow `p_j`-subgroup through `t̄`, so it is a translation `ρ_F ≠ 0`
-on each `j`-fibre; constancy along a row of `N*_j` is Lemma 4.4*_j below with
-`ζ_1 = c'^{2m_{<j}}`, `ζ_2 = id`; commuting with `c'` gives `μ_F ρ_F = ρ_{c'F}`.
+**Lemma 6.2\*\_j (telescoping at level `j`).** As in `(IH_i)` item 4: `c'^{2m_{<j}}` fixes
+every `j`-fibre and translates `y_j` by `ρ^{(j)}_F ≠ 0` on it, one value on each `j`-component;
+so `μ^{(j)}` is one value on each `j`-component, and its product around each `⟨c'⟩`-orbit of
+`j`-components is 1. *Proof:* the corollary of Lemma S, by downward induction on `j`.
+(`c̄'^{2m_{<j}}` lies in the Sylow `p_j`-subgroup through `t̄`, so it is a translation `ρ_F ≠ 0`
+on each `j`-fibre; constancy across a row of `N*_j` is Lemma S (b) for a power `ζ^N`,
+`N = p_{j+1} ⋯ p_{k−1}`, which has multiplier 1 at the levels the row sees, by 6.2\*\_l for
+`l > j`; commuting with `c'` gives `μ_F ρ_F = ρ_{c'F}`.)
 
-**Lemma 4.4*_j (one `y_j`-shift across a row).** If `ζ` is uniform, fixes a note `j`-fibre `f`
-and the block `j`-fibre `f + D`, `D ∈ N*_j`, and acts on both by `y_j`-translations `a`, `a'`,
-then `a = a'`. (Needed for `ζ = c'^{2m_{<j}}` and for powers of `c'` with all multipliers 1.)
+**Lemma 4.4\*\_j (one `y_j`-shift across a row, unitriangular form).** Let `ζ` be uniform, fix a
+note `j`-fibre `f` and the block `j`-fibre `f + D`, `D ∈ N*_j`, act on both by
+`y_j`-translations `a`, `a'`, and have multiplier 1 at every level of `L_D` (the levels `> j`
+seen by a slice of `D`) on the fibres inside `f` and `f + D`. Then `a = a'`. *Proof:* Lemma S
+(b); its two-map form (the `2qrp` Lemma 4.4′) is the extension after Lemma S. Without the
+multiplier hypothesis the statement is false (the spiral rows of 330, `bci-330-spiral.md`).
 
-**Lemma 4.2*_j (multipliers across a row).** For `D ∈ N*_j` the level-`j` multiplier of `c'` on
-a note `j`-fibre `F` equals that on `F + D`. *Proof from 6.2*:* `μ_F = ρ_{c'F}/ρ_F`, and `ρ` is
-constant across `N*_j`-pairs, provided `c'` maps `N*_j`-pairs to `N*_j`-pairs (the last
-sentence of the 2qrp Lemma 4.3: the image of a row constant in `y_j` is constant). Lemma 4.3w
-gives only that the image of `Z_{p_j} × X` has all slices of the kind of `X`; that they are
-equal needs the compatibility (C) below. So 4.2*_j for `c'` follows from 4.4*_j and (C).
+**Lemma 4.2\*\_j (multipliers across a row).** For `D ∈ N*_j` the level-`j` multiplier of `c'`
+on a note `j`-fibre `F` equals that on `F + D`. *Proof:* `μ_F = ρ_{c'F}/ρ_F`, `ρ` is constant
+across `N*_j`-pairs (6.2\*\_j), and `c'` maps `N*_j`-pairs to `N*_j`-pairs (Lemma T).
 
-**Where the 2qrp proofs need the slices.** The proof of Lemma 4.4' (and of 4.2, 4.3) supposes
-`a ≠ a'`, gets that every slice of `D` has one kind and is non-trivial, and then uses:
-- (C) *compatibility:* the maps of `ζ` on the `(j+1)`-fibres of `f` and of `f + D` carry the
-  slice at `e` to the slice at `e + δ` by **one** map `φ` of the slice group, independent of
-  the pair of `(j+1)`-fibres: `A_{D,e+δ} = φ(A_{D,e})` for all `e`. At level `k − 1` this is
-  one `x`-multiplier on joined `p_k`-fibres and `Hom(Z_{p_{k−1}}, Z_{p_k}) = 0`;
-- (O) *order:* `φ^{p_j}` keeps every slice, and `φ = (φ^{p_j})^u` when `p_j ∤ ord(φ)`; a
-  translation part is killed by (P2).
+**The product fact (H).** Each `H_l` is a product of coordinate subgroups (a subgroup of a cyclic
+group of squarefree order). So if a row sees coordinate `l` at two inner positions `P, P'`, the
+note `l`-fibres `(d, Q)` and `(d, Q + P' − P)` lie in one `l`-component, and by 4.2\*\_l have one
+level-`l` multiplier.
 
-**At level `j = k − 1` everything holds.** The slices are subsets of `Z_{p_k}`; the 2qrp
-proofs of Lemmas 4.2, 4.3, 4.4', 4.5, (F1) and 6.2 go through with `Z_{2q}` read
-`Z_{2m_{<k−1}}`, `r` read `p_{k−1}`, `p` read `p_k`: `Z_{2m_{<k−1}}` is squarefree and of order
-prime to `p_{k−1} p_k`, `H_k = π(H_k) × (H_k ∩ Z_{p_{k−1}})` (orders coprime), characters of
-`Z_{p_{k−1}}^2` with values in `F_{p_k^a}`, and `Hom(H, Z_{p_k}) = 0` for every subgroup `H` of
-`Z_{2m/p_k}`. The hypothesis of 4.4' reads "`D` has a trivial slice or
-`p_{k−1} ∤ ord(λ_1/λ_2)`", and Lemma 6.2's added line (`c'^{2m/p_k}` a translation `ρ ≠ 0` on
-each `p_k`-fibre, `c'^{2m_{<k−1}}` commutes with it, so `λ = 1` on a joined pair) gives it.
-**Proved** (by reading the 2qrp text; the only change is the size of the position group).
+**At levels `j = k − 1` and `j = k`** the 2qrp proofs also go through directly. At `j = k − 1`
+the slices are subsets of `Z_{p_k}`, and the 2qrp proofs of Lemmas 4.2, 4.3, 4.4', 4.5, (F1) and
+6.2 read with `Z_{2q}` as `Z_{2m_{<k−1}}`, `r` as `p_{k−1}`, `p` as `p_k`: `Z_{2m_{<k−1}}` is
+squarefree and of order prime to `p_{k−1} p_k`, `H_k = π(H_k) × (H_k ∩ Z_{p_{k−1}})` (orders
+coprime), characters of `Z_{p_{k−1}}^2` with values in `F_{p_k^a}`, and `Hom(H, Z_{p_k}) = 0` for
+every subgroup `H` of `Z_{2m/p_k}`. The hypothesis of 4.4' reads "`D` has a trivial slice or
+`p_{k−1} ∤ ord(λ_1/λ_2)`", and Lemma 6.2's added line gives it. At `j = k` rows are subsets of
+`Z_{p_k}`, slices points; Lemma 4.5 and the fibre step's faithfulness hold verbatim
+(`Hom(H_k ∩ (0 × Z_{m/p_k}), Z_{p_k}) = 0`). These direct readings are used by the top level
+(8.1).
 
-**At level `j = k`:** rows are subsets of `Z_{p_k}`, slices points; Lemma 4.5 and the fibre
-step's faithfulness hold verbatim (`Hom(H_k ∩ (0 × Z_{m/p_k}), Z_{p_k}) = 0`). **Proved.**
-
-**At a level `j ≤ k − 2` (new for `k ≥ 4`).** The slices are rows at level `j + 1`, subsets of
-`Z_{M_{>j}}` with at least two coordinates. Two facts survive:
-- (H) *each `H_l` is a product of coordinate subgroups* (a subgroup of a cyclic group of
-  squarefree order). So if a row sees coordinate `l` at two inner positions `P, P'`, the note
-  `l`-fibres `(d, Q)` and `(d, Q + P' − P)` lie in one `l`-component, and by 4.2*_l have one
-  level-`l` multiplier. **Proved** (given 4.2*_l).
-- (O) generalises: `φ ∈ W_{≥j+1}`, and a prime `p_j` divides `|W_{≥j+1}|` only if
-  `p_j | p_l − 1` for some `l > j` (`p_j ≠ p_l`). So when `p_j ∤ p_l − 1` for every `l > j`,
-  every `φ` has order prime to `p_j` and (O) holds; otherwise spiral rows at level `j` may
-  exist, as at 330 for `j = k − 1`.
-
-What does **not** survive is (C). Between a pair of `j`-fibres the maps of `ζ` on the
-`(j+1)`-fibres lie in `W_{≥j+1}`, with level-`l` multipliers that may differ from one
-`(j+1)`-fibre to another when the `l`-fibres inside lie in different `l`-components, and with
-level-`l` shifts that depend on the intermediate coordinates `y_{j+1}, …, y_{l−1}` of the note
-point and of the block point separately. For (C) one needs these shifts to depend only on the
-difference, modulo the period of the slice. At `j = k − 1` there are no intermediate
-coordinates and `Hom` does it; here one needs the analogue of the 2qrp Lemma 4.3 for rows of
-three or more coordinates, including its Gap A case (a row that sees coordinate `l` at inner
-positions that do not generate the intermediate coordinates: then (H) gives nothing, the
-multipliers differ, and (C) is false as a statement about all pairs). The 2qrp text meets
-exactly this situation once, at its bottom level (rows in `Z_r × Z_p` under Gap A), and treats
-it by hand (Lemma 5.1 under Gap A, case (b) item 4, case (c) under Gap A, with layer powers
-`Δ_r`, `c'^{2r}`); there is no such treatment of a middle level in the 2qrp text, because its
-middle level is `k − 1`.
-
-So: **Lemmas 4.2*_j, 4.4*_j, 6.2*_j are proved for `j ∈ {k − 1, k}` and open for
-`j ≤ k − 2`** (gap R, section 9). The 2qrp Lemma 4.5 and (F1) at level `j` become statements
-"modulo `Per`" by (P1); they are proved where (C) holds.
+*Earlier form of this section (superseded by Lemma S).* The first audit stated 4.2\*\_j,
+4.4\*\_j, 6.2\*\_j as open for `j ≤ k − 2` (gap R, section 9), because the 2qrp proofs need a
+compatibility (C): one map `φ` of the slice group carrying the slice at `e` to the slice at
+`e + δ` for every pair of `(j+1)`-fibres. At `j = k − 1` this is one `x`-multiplier on joined
+`p_k`-fibres and `Hom(Z_{p_{k−1}}, Z_{p_k}) = 0`; at `j ≤ k − 2` the maps on the
+`(j+1)`-fibres lie in `W_{≥j+1}`, with level-`l` multipliers and shifts that may depend on the
+intermediate coordinates `y_{j+1}, …, y_{l−1}`, and (C) is false as a statement about all pairs
+(the referee's example, "Adversarial referee of the gaps"). Lemma S proves the multiplier forms
+above with no use of (C), and no later step uses (C) or the product form of `Φ`
+(`bci-2m-k5.md` section 2, "What this replaces"). The order condition (O) of that audit (`φ^{p_j}`
+keeps every slice, and `φ = (φ^{p_j})^u` when `p_j ∤ ord(φ)`) is likewise not needed: in Lemma S
+only the multipliers at the seen levels enter, and the power `ζ^N` makes them 1.
 
 ## 8. The level steps and the assembly
 
@@ -372,53 +409,81 @@ level in it. Multipliers of order dividing `p_k − 1` enter only around orbits.
 
 ### 8.2 A generic level `i`, `2 ≤ i ≤ k − 1`: the class step
 
-Assume `(IH_i)`. Components `Γ_u` at level `i`: `c = [Z_{2m_{<i}} : H_i]` of them, `c` any
-divisor of `2m_{<i}`. The class vanishes when some `Ψ ∈ L^{(k)}` fixing every `i`-fibre,
-affine in `y_i`, has `y_i`-multiplier `ρ_0/ρ_Γ` on each `Γ` (`ρ = ρ^{(i)}` of Lemma 6.2*_i).
+Assume `(IH_i)`. Write `ρ = ρ^{(i)}` (Lemma 6.2\*\_i): `c'^{2m_{<i}}` translates `y_i` by
+`ρ(F) ≠ 0` on the `i`-fibre `F`. The components at level `i` are the cosets of `H_i`, `c` of
+them, `c = [Z_{2m_{<i}} : H_i]`, a squarefree divisor of `2m_{<i}`. What the class step needs is
+(`bci-2m-class-step-uniform.md` section 0):
 
-- **`Φ_0`.** For each component fix an integer `u' ≥ 0`, `u' mod 2m_{<i} ∈ u + H_i`, and put
-  `Φ_0 = t^{u'} c'^{−u'}` on `Γ_u`. By `(IH_i)` item 2 it fixes every `i`-fibre, maps `Γ_u`
-  onto itself, and has multiplier `ρ_0/ρ_u` (telescoping). Edges inside `Γ_u` are kept.
-  **Proved** given 6.2*_i (so for `i = k − 1` unconditionally).
-- **`B = ∅`** (every row joining two components, `Z_{p_i} × X`, has `X` empty or full): edges
-  between components are all or nothing on pairs of `i`-fibres; `Ψ = Φ_0`. **Proved** (same
-  condition).
-- **`B ≠ ∅`, every `N*_i`-row sees no coordinate above `i`** (rows `S × Z_{M_{>i}}`): `Ψ` = the
-  action of `Φ_0` on `(D, y_i)`, identity above (well defined: `Φ_0` maps `(i+1)`-fibres to
-  `(i+1)`-fibres). `N*_i`-rows do not see the coordinates above `i`, `B`-rows do not see `y_i`.
-  **Proved** (same condition).
-- **Otherwise.** `Ψ = Φ_0 ∘ (correction above level i)`, the 2qrp construction:
-  - *Rule for representatives, all levels at once.* For `l > i` a `B`-row `Z_{p_i} × X` with `X`
-    seeing `l` gives `H_l ⊇ 0 × Z_{p_i}` (the inner positions of `X` at level `l` repeat for
-    every `y_i`). `θ_{a,b} = c'^{a'} t^{b'−a'} c'^{−b'}` has level-`l` multiplier
-    `ρ^{(l)}(F_1) ρ^{(l)}(θF)/(ρ^{(l)}(F) ρ^{(l)}(F_2))` and `F_2 − F_1` is the diagonal element
-    `b' − a'` of `Z_{2m_{<l}}`; by (H) it lies in `H_l` iff each coordinate of it does. The
-    coordinates below `i` are arranged as in the 2qrp rule (in each coset of
-    `H_i + ⋂_l π_{<i}(H_l)` fix one coset of `⋂_l π_{<i}(H_l)`, `l` over the levels where
-    `B`-rows see); for each coordinate `p_j`, `i ≤ j < l`, with `Z_{p_j} ⊄ H_l`, take
-    `u' ≡ 0 (mod p_j)`, possible by Chinese remainders as `p_j ∤ 2m_{<i}`. So `θ_{a,b}` has
-    multiplier 1 at every level `> i`, given 6.2*_l. **Proved given 6.2*_l for `l > i`.**
-  - *Shifts constant on clusters.* For `i = k − 1` this is the 2qrp argument ((F1), and
-    `ord(φ) κ = 0` with `ord(φ) | p_{k−1}(p_{k−1} − 1)`, prime to `p_k`). For `i ≤ k − 2`,
-    `θ_{a,b}` is *unitriangular* above `i` (all multipliers 1) but its level-`l` shifts may
-    depend on `y_{i+1}, …, y_{l−1}`; (F1) needs them constant modulo `Per(X)` across each
-    `B`-pair, which is (C) for unitriangular maps. **Gap 2** (section 9); sketched: for a
-    unitriangular map the multiplier half of (C) is automatic, and what remains is a cocycle
-    on the intermediate coordinates with values in `Z_{p_l}`, which vanishes on every
-    subgroup of order prime to `p_l` it is a homomorphism on; it need not be a homomorphism.
-  - *`τ` per cluster and `Ψ`*: as in the 2qrp section 7, given the shifts. Composition rules
-    `θ_{a,b} θ_{b,e} = θ_{a,e}` hold exactly (fixed integers), so `ε_{a,b} = τ_b − τ_a`.
+**(CS)** a web automorphism `Ψ`, uniform and fixing every `i`-fibre, whose `y_i`-multiplier
+`ν(F)` on each `i`-fibre `F` (of either side) makes `ν(F) ρ(F)` one value for all `F`.
+
+Then `Ψ c' Ψ^{−1}` has one `y_i`-translation `νρ` on every `i`-fibre, so its level-`i`
+multipliers `ρ(c'F)/ρ(F)` are all 1: the class at level `i` vanishes. Only the multiplier is
+prescribed; the shifts of `Ψ` are free.
+
+**Theorem (class step, every level `2 ≤ i ≤ k − 1`, every `k`;
+`bci-2m-class-step-uniform.md` section 3).** Under `(IH_i)`, (CS) holds. *Proof there:* for
+each prime `ℓ` of `p_i − 1` in turn, Lemma Tr (a) when `ℓ ∤ c` (a power of a product of the
+`Φ_x = t^x c'^{−x}`, an element of `⟨c', t⟩`), and Lemma Tr (b) followed by Lemma Q when
+`ℓ | c` (on the components with `Z_ℓ`-coordinate `r`, the ℓ-part of `Φ_{x_r}` seen through the
+levels that only the rows within these components see, the identity at the levels the rows
+leaving them see). It uses the facts (F1)–(F7) of the class-step note: 6.2\*\_l at every level
+(section 7), the multipliers of words in `c'` and `t`, Lemma Theta, (H), Lemma T, and the rows
+between components and between clusters (fact (F7), restated after the end-to-end read; step 8
+of Lemma Q treats a row of `N*_i` that joins two clusters).
 
 Then the fibre step (5): `t̄_{p_i'}` permutes the `(i+1)`-fibres of each side in one cycle, so
 `c'` is conjugate, by an element lifting to `L^{(k)}`, to one acting on `Z_{2m_{≤i}}` by
 `+α_i` (notes), `+β_i` (blocks), `α_i ≡ β_i ≡ 1 (mod 2m_{<i})`. For `i = k − 1` these go to the
-twist lemma (8.1). For `i ≤ k − 2`:
+twist lemma (8.1). For `i ≤ k − 2` they are equal by 8.3.
+
+*Earlier form of this section (superseded; kept because the `k = 4` notes cite its rule and its
+`θ`).* The first audit asked for a `Ψ` with `y_i`-multiplier `ρ_0/ρ_Γ` on each component `Γ` (a
+special case of (CS)), built from `Φ_0` with corrections `θ_{a,b}` above level `i`; its shift
+part was gap 2 for `i ≤ k − 2`. The statuses below are those of the first audit.
+
+> Assume `(IH_i)`. Components `Γ_u` at level `i`: `c = [Z_{2m_{<i}} : H_i]` of them, `c` any
+> divisor of `2m_{<i}`. The class vanishes when some `Ψ ∈ L^{(k)}` fixing every `i`-fibre,
+> affine in `y_i`, has `y_i`-multiplier `ρ_0/ρ_Γ` on each `Γ` (`ρ = ρ^{(i)}` of Lemma 6.2*_i).
+>
+> - **`Φ_0`.** For each component fix an integer `u' ≥ 0`, `u' mod 2m_{<i} ∈ u + H_i`, and put
+>   `Φ_0 = t^{u'} c'^{−u'}` on `Γ_u`. By `(IH_i)` item 2 it fixes every `i`-fibre, maps `Γ_u`
+>   onto itself, and has multiplier `ρ_0/ρ_u` (telescoping). Edges inside `Γ_u` are kept.
+>   **Proved** given 6.2*_i (so for `i = k − 1` unconditionally).
+> - **`B = ∅`** (every row joining two components, `Z_{p_i} × X`, has `X` empty or full): edges
+>   between components are all or nothing on pairs of `i`-fibres; `Ψ = Φ_0`. **Proved** (same
+>   condition).
+> - **`B ≠ ∅`, every `N*_i`-row sees no coordinate above `i`** (rows `S × Z_{M_{>i}}`): `Ψ` = the
+>   action of `Φ_0` on `(D, y_i)`, identity above (well defined: `Φ_0` maps `(i+1)`-fibres to
+>   `(i+1)`-fibres). `N*_i`-rows do not see the coordinates above `i`, `B`-rows do not see `y_i`.
+>   **Proved** (same condition).
+> - **Otherwise.** `Ψ = Φ_0 ∘ (correction above level i)`, the 2qrp construction:
+>   - *Rule for representatives, all levels at once.* For `l > i` a `B`-row `Z_{p_i} × X` with `X`
+>     seeing `l` gives `H_l ⊇ 0 × Z_{p_i}` (the inner positions of `X` at level `l` repeat for
+>     every `y_i`). `θ_{a,b} = c'^{a'} t^{b'−a'} c'^{−b'}` has level-`l` multiplier
+>     `ρ^{(l)}(F_1) ρ^{(l)}(θF)/(ρ^{(l)}(F) ρ^{(l)}(F_2))` and `F_2 − F_1` is the diagonal element
+>     `b' − a'` of `Z_{2m_{<l}}`; by (H) it lies in `H_l` iff each coordinate of it does. The
+>     coordinates below `i` are arranged as in the 2qrp rule (in each coset of
+>     `H_i + ⋂_l π_{<i}(H_l)` fix one coset of `⋂_l π_{<i}(H_l)`, `l` over the levels where
+>     `B`-rows see); for each coordinate `p_j`, `i ≤ j < l`, with `Z_{p_j} ⊄ H_l`, take
+>     `u' ≡ 0 (mod p_j)`, possible by Chinese remainders as `p_j ∤ 2m_{<i}`. So `θ_{a,b}` has
+>     multiplier 1 at every level `> i`, given 6.2*_l. **Proved given 6.2*_l for `l > i`.**
+>   - *Shifts constant on clusters.* For `i = k − 1` this is the 2qrp argument ((F1), and
+>     `ord(φ) κ = 0` with `ord(φ) | p_{k−1}(p_{k−1} − 1)`, prime to `p_k`). For `i ≤ k − 2`,
+>     `θ_{a,b}` is *unitriangular* above `i` (all multipliers 1) but its level-`l` shifts may
+>     depend on `y_{i+1}, …, y_{l−1}`; the 2qrp (F1) needs them constant modulo `Per(X)` across each
+>     `B`-pair, which is (C) for unitriangular maps. **Gap 2** (section 9); sketched: for a
+>     unitriangular map the multiplier half of (C) is automatic, and what remains is a cocycle
+>     on the intermediate coordinates with values in `Z_{p_l}`, which vanishes on every
+>     subgroup of order prime to `p_l` it is a homomorphism on; it need not be a homomorphism.
+>   - *`τ` per cluster and `Ψ`*: as in the 2qrp section 7, given the shifts. Composition rules
+>     `θ_{a,b} θ_{b,e} = θ_{a,e}` hold exactly (fixed integers), so `ε_{a,b} = τ_b − τ_a`.
 
 ### 8.3 Equal translations at a level `i ≤ k − 2`
 
 *Repair A (on paper; refereed with the uniform class step, `bci-2m-class-step-uniform.md`,
-section "Referee").* This argument replaces the one of the earlier text,
-kept below as a superseded remark. It needs no `h`, `R`, `M'` and no 2qrp Lemma 6.3.
+section "Referee", and read again in the end-to-end read).* This argument replaces the one of
+the earlier text, kept below as a superseded remark. It needs no `h`, `R`, `M'` and no 2qrp Lemma 6.3.
 
 **Claim.** `α_i = β_i`. Let `δ = β_i − α_i ∈ Z_{2m_{≤i}}`. Here `c'` is the element given by the
 fibre step at level `i` (end of 8.2), with the normalisations above level `i` redone (section 6;
@@ -477,34 +542,96 @@ each `r`-component. So the 2qrp text has no such gap.
 ### 8.4 The bottom level
 
 The 2qrp section 5 with `Z_2 × Z_q` unchanged (`q = p_1`) and rows `A_{η,w} ⊂ Z_{M_{≥2}}`.
-- *Unchanged, proved for every `k`:* the fibre step at level 1, `m_0 m_1 = 1`, mixed halves
-  and their independence of `ε`, `Δ`, the killing criterion (`Ψ` with the multipliers of `Δ`
-  on note class 1 and one block class), Lemma 5.2's period, the exponents `o | p_1 − 1`
-  (prime to every `p_l`, `l ≥ 2`), and **case (a)** (one half CT: `Ψ = Δ` on `M`).
-- *Lemma 5.1 (a mixed half is constant):* "all rows of the half have one kind" holds with the
-  `W`-kind (Lemma 4.3w). The constancy uses the row calculus at level 2 (one multiplier on the
-  half, translates `Y + τ(w)`, then characters of `Z_{p_1}^2` with values in `F_{p_l^a}`
-  coordinatewise): **proved for `k ≤ 3`; for `k ≥ 4` it needs (C) at level 2**, inside gap R.
-  The character step itself generalises (it acts on the values coordinate by coordinate).
-- *Case (b)* (`Y` constant non-trivial, the other half NC): **gap 1**, section 9.
-- *Case (c)* (both halves NC, `m = m' = −1`): the 2qrp argument shows that a half moved by
-  `c'^2` is constant. Its tools: `c'^2` fixes each component it meets with multiplier 1 (in the
-  2qrp text: at most two components, because the rows of the half lie in `N*` or have seen
-  slices and `H ⊇ 0 × Z_q`); for `k ≥ 4` the components at a level `l ≥ 3` are cosets of
-  `H_l ≤ Z_{2m_{<l}}` and `H_l ⊇ 0 × Z_{p_1}` gives no bound. *Sketch:* replace `c'^2` by
-  `c'^{2N}`, `N` the lcm of the component orbit lengths, prime to `p_1` when the half's rows
-  see level `l` (by (H), `H_l ⊇ Z_{p_1}`); then the 2qrp steps run with `Nu` for `u`, and
-  `q`-steps become `p_1`-steps with `p_1` a unit mod `M_{≥2}`. Needs 6.2*_l and (C).
-  **Sketched.**
+Notation there: the classes `ε`, the halves `η`, `m_ε`, `m'_ε` (`m = m_0`, `m' = m'_0`),
+`Δ = c' t^{−1}`, `Δ_x = c'^x t^{−x}`, and the cases (a), (b), (c). Put
+
+`N = p_2 ⋯ p_{k−1}` (odd and prime to `q`; `N = 1` when `k = 2`).
+
+*Unchanged, for every `k`:* the fibre step at level 1, `m_0 m_1 = 1`, mixed halves and their
+independence of `ε`, `Δ`, the killing criterion, Lemma 5.2's period (so at most one half is
+mixed, and an NC half is not mixed), the exponents `o | p_1 − 1` (prime to every `p_l`,
+`l ≥ 2`), and **case (a)** (one half CT: `Ψ = Δ` on `M`, the identity elsewhere).
+
+**(K), for every `k`.** Let `ζ ∈ {c'^2, Δ c'^2 Δ^{−1}}` fix the classes and act on `y_1` by
+translations `δ` (note class 0) and `δ'` (block class `κ`), with `u = δ' − δ ≠ 0`. Then half `κ`
+is constant. *Proof:* `bci-2m-k4-rest.md` section 1, read with this `N`. Step 1 (all rows of the
+half see one set `L` of levels, and the fibre maps descend to `V_L`) and step 3 (a Sylow
+`q`-subgroup of the unitriangular automorphisms of the half) do not use `k`. Step 2: for
+`l ∈ L`, two rows of the half at different `w` both see `l`, so `H_l ⊇ Z_q` by (H), and the
+number `c_l` of `l`-components divides `2 p_2 ⋯ p_{l−1}`, which divides `2N`. `⟨c'⟩` is regular
+on the `l`-components, so `c'^{2N}` fixes each, and it has multiplier 1 at level `l` because it
+commutes with the translation `c'^{2m_{<l}}`, constant on `l`-components (6.2\*\_l); for
+`Δ c'^{2N} Δ^{−1}` use 4.2\*\_l as well. So `g = ζ^N` moves the rows by `Nu ≠ 0` and its fibre
+maps on `V_L` are unitriangular, of order prime to `q`. (Read for every `k` in `bci-2m-k5.md`
+section 2, refereed there.)
+
+**Lemma 5.1 (a mixed half is constant).** (K) with the `ζ` of `bci-2m-gap1-k4.md` section 4:
+`c'^2` acts on the classes by translations `δ`, `δ' ≠ 0`; if `δ ≠ δ'` take `ζ = c'^2`,
+otherwise `ζ = Δ c'^2 Δ^{−1}`, with translations `αδ`, `α'δ`, where `α ≠ α'` are the
+`y_1`-multipliers of `Δ` on the two classes of the mixed half.
+
+**Case (b): one half `η` CN with row `Y`, the other `η'` NC (Gap 1, for every `k`).** `M` is
+note class 1 with block class `1 + η' = η`; the edges between `M` and the rest are `Y`-edges.
+Let `L_Y` be the levels `≥ 2` seen by `Y`, `L_NC` those seen by some row of the NC half,
+`L1 = L_Y ∩ L_NC`, `L0 = L_Y \ L_NC`, and
+
+`e = ∏_{l ∈ L1} p_l` (odd), `Δ' = Δ_N`, `x = (1 − e)/2`.
+
+`Δ'` fixes the classes; as `N` is odd and the NC half is not mixed, its `y_1`-multiplier is `m`
+on both classes of `M` and `m^{−1}` on both classes of `M^c`.
+1. *Descent* (`bci-2m-gap1-k4.md` section 1, any `k`): the `L1`-part of `Δ'` on the note fibres
+   of `M` is one map `f1` of `V_{L1} = ∏_{l∈L1} Z_{p_l}`, the same for every note fibre of `M`;
+   likewise `g1` on block class `η`.
+2. *Multiplier 1 at `L1`:* for `l ∈ L1`, `Y` sees `l` at every `w` and an NC row sees it from the
+   other half, so `H_l ⊇ Z_2 × Z_q` (H), `c_l` divides `p_2 ⋯ p_{l−1}`, which divides `N`, and
+   `Δ_N` has level-`l` multiplier 1 (4.2\*\_l, 6.2\*\_l; section 7). So `f1`, `g1` are
+   unitriangular, of order dividing `e`.
+3. *The map:* `Ψ_M(P) = Δ'^e(P)` with its `L0`-coordinates replaced by those of `P`, for `P` in
+   `M`; `Ψ_M = id` off `M`; `Ψ = Δ'^x ∘ Ψ_M`. `Ψ` is a web automorphism fixing the classes,
+   keeping every fibre system and affine in `y_1` (`bci-2m-gap1-k4.md` section 3): inside `M`,
+   `Ψ_M` is `Δ'^e` followed by a change of `L0`-coordinates, which no NC row sees; the
+   `Y`-edges are kept because on `M` the `L_Y`-coordinates of `Ψ_M(P)` are those of `P` (the
+   `L0` ones by construction, the `L1` ones as `f1^e = g1^e = id`).
+4. *The class dies* (the computation, written in after the end-to-end read). The
+   `y_1`-multiplier of `Ψ` is `a = m^{x+e}` on both classes of `M` and `b = m^{−x}` on both
+   classes of `M^c`, so `a/b = m^{2x+e} = m`. The NC half `η'` is not mixed
+   (`m'_{ε+η'} = m_ε`), so `c'` has `y_1`-multiplier `m` going from `M^c` into `M` and `m^{−1}`
+   from `M` to `M^c`, on notes (note class 0 to 1: `m_0 = m`; 1 to 0: `m_1 = m^{−1}`) and on
+   blocks (block class `η'` to `η`: `m'_{η'} = m_0 = m`; `η` to `η'`:
+   `m'_η = m'_{1+η'} = m_1 = m^{−1}`). The criterion of the 2qrp section 5 conjugates as
+   `Ψ^{−1} c' Ψ`. Its `y_1`-multiplier from `M^c` into `M` is `a^{−1} · m · b = 1`, and from `M`
+   to `M^c` it is `b^{−1} · m^{−1} · a = 1`. So all its `y_1`-multipliers are 1, and the class
+   vanishes. (The 2qrp criterion is the case `a = m`, `b = 1`; the general ratio was asserted in
+   `bci-2m-r1-gap1.md` (a), superseded, without this computation.)
+
+**Case (c): both halves NC.** Neither is mixed, so `m' = m` and `m' = m^{−1}`: `m = m' = ±1`,
+and `m = 1` is done; so `m = m' = −1`. Then `c'^2` fixes the classes, acts on them by
+translations, and moves the rows of some half `κ` by `u ≠ 0` (2qrp section 5, case (c), first
+lines, for every odd `q`). (K) with `ζ = c'^2` makes half `κ` constant, against NC. So case (c)
+does not occur with `m ≠ 1`.
+
+**Conclusion of the bottom level.** The class vanishes, and the fibre step (5) gives the pair of
+translations `α_1`, `β_1`; 8.3 with `i = 1` makes them equal.
+
+*Earlier form (superseded).* The first audit listed Lemma 5.1 as needing (C) at level 2 for
+`k ≥ 4`, case (b) as gap 1 and case (c) as sketched (with `c'^{2N}` and the component orbit
+lengths); (K), Gap 1 and Lemma S close them as above.
 
 ### 8.5 Assembly
 
-If gaps R, 1 and 2 are closed: level 1 gives `α_1 = β_1` (8.3 with `i = 1`); levels
-`2, …, k − 1` in turn give `(IH_{i+1})`; level `k − 1` hands `α', β'` to the twist lemma; the
-fibre lemma conjugates `c'^u` to `T` in `⟨t⟩K^{(k)} ≤ G`; all conjugators lie in `Ĝ`; Babai's
-lemma and section 3 give `(BCI_k)`.
+Level 1 (8.4) kills the class at the bottom and 8.3 with `i = 1` gives `α_1 = β_1`; a power
+`c'^u` (`u ≡ α_1^{−1} mod 2p_1`, `u` prime to `n`) acts as `t` on the 2-fibres, and after the
+normalisations above are redone this is `(IH_2)`. For `i = 2, …, k − 1` in turn, the class step
+(8.2) and the fibre step (5) give `α_i`, `β_i`; for `i ≤ k − 2`, 8.3 gives `α_i = β_i` and a
+power of `c'` gives `(IH_{i+1})`. Level `k − 1` hands `α'`, `β'` to the twist lemma (8.1), so
+`α' = β'`, and a power `c'^u` acts as `t` on the `k`-fibres; the fibre lemma conjugates it to `T`
+in `⟨t⟩K^{(k)} ≤ G`. All conjugators lie in `Ĝ` (the DMMS ones in `⟨R_1, R_2⟩`, the others in
+`L^{(k)}`); a side swap is corrected by `d`. Babai's lemma and section 3 give `(BCI_k)`. ∎
 
 ## 9. The gaps, exactly
+
+*Record of the first audit.* All three gaps are closed: gap R in the form the proof uses by
+Lemma S (section 7), gap 1 by the construction of 8.4, gap 2 by the uniform class step (8.2).
 
 None of the three arises for `k ≤ 3`: there the only levels are `k − 1`, `k` and the bottom,
 the bottom's rows have two coordinates, and the 2qrp section 5 treats them by hand.
@@ -551,7 +678,7 @@ bottom step. The 2qp draft found a top-down order circular; route (iii) is a par
 reordering and may meet the same circle.
 
 **Gap 2 (generic level `i ≤ k − 2`, branch `B ≠ ∅` with seen `N*_i`-slices).** `θ_{a,b}` has
-multiplier 1 at all levels above `i` (proved given 6.2*), but (F1) at level `i` needs its
+multiplier 1 at all levels above `i` (proved given 6.2*), but the 2qrp (F1) at level `i` needs its
 shifts at a level `l ≥ i + 2` to be constant modulo `Per(X)` across each `B`-pair, while they
 may depend on `y_{i+1}, …, y_{l−1}`. This is `(C_i)` for unitriangular maps: the multiplier
 half is automatic, the shift half is a cocycle on the intermediate coordinates with values in
@@ -1053,6 +1180,57 @@ and found the gap in the earlier 8.3 that repair A closes (`bci-2m-k5.md`, secti
   636 instances, all crossing and all earlier open instances included): no failure.
   Tested also on 10374 = 2·3·7·13·19 (`k = 4`, level 2, odd `ℓ = 3` and `ℓ = 2`, `H_2 ≠ 0` in
   some instances; `scripts/bci_2m_lemma_q.js`, 153 instances): no failure.
-- **Status** (top of this note): every `k` proved on paper given the cited results, each part read
-  by a referee, no single referee having read the general-`k` chain end to end; not formalised in
-  Lean; tested on samples only, which for `k ≥ 5` check the constructions, not the theorem.
+- **Status** (top of this note): every `k` proved on paper given the cited results; read end to
+  end by one referee (its repairs M1, M2 written in after the read, not re-read by a referee);
+  not formalised in Lean; tested on samples only, which for `k ≥ 5` check the constructions, not
+  the theorem.
+
+## End-to-end runs (`scripts/bci_2m_end_to_end.js`)
+
+Written for the end-to-end read, then merged from its two forms (for `k ≤ 4` and for `k = 5`;
+the logic is unchanged). From a regular `c'` in normal form and an aperiodic chord it keeps, the
+script applies only the maps of the text: the bottom cases (a) and (b) (Gap 1's `Ψ`, 8.4), an
+explicit averaging word in `t` and `c'` in place of Schur–Zassenhaus, the power, and Lemma Tr and
+Lemma Q at levels `2..k`. It checks that every conjugator is a web automorphism, 6.2\* (sampled),
+`α_i = β_i` at each level, and that the final `c'` equals `t` at every point. The script's
+header gives the elements and the chords.
+
+Runs made here, each under 5 minutes (`node scripts/bci_2m_end_to_end.js PRIMES SECONDS SEED`).
+An instance is one element on one chord; "Lemma Q" counts the steps where Lemma Q had a
+non-trivial ℓ-part to remove; "between clusters" counts the steps where a row of `N*_i` joins two
+clusters (the shape of the repaired fact (F7) of the class-step note).
+
+| primes | `k` | seconds, seed | instances | case (a) | case (b) (with `L1 ≠ ∅`) | Lemma Q (levels, ℓ) | between clusters | failures |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 1 | 60, 1 | 8,471,710 | 364,236 | 0 | — | — | 0 |
+| 3,5 | 2 | 280, 1 | 1,275,532 | 44,740 | 30,917 (28,211) | 141,259 (2; 2) | — | 0 |
+| 3,7 | 2 | 280, 1 | 682,728 | 24,279 | 17,673 (16,259) | 43,555 (2; 2) | — | 0 |
+| 3,5,7 | 3 | 280, 1 | 43,578 | 1,040 | 1,500 (1,399) | 11,070 (2, 3; 2, 3) | 5,503 | 0 |
+| 5,7,11 | 3 | 280, 2 | 3,405 | 162 | 197 (179) | 812 (2, 3; 2, 5) | 475 | 0 |
+| 5,11,31 | 3 | 280, 2 | 173 | 5 | 15 (11) | 43 (2, 3; 2, 5) | 28 | 0 |
+| 3,5,7,11 | 4 | 280, 1 | 560 | 22 | 14 (14) | 238 (2, 3, 4; 2, 3, 5) | 191 | 0 |
+| 3,7,13,19 | 4 | 280, 2 and 250, 3 | 14 + 15 | 4 | 0 | 4 (3; 2) | 11 | 0 |
+| 5,7,11,13 | 4 | 250, 2 | 16 | 0 | 0 | 4 (2; 2) | 8 | 0 |
+| 3,5,7,11,13 | 5 | 250, 3 | 15 | 0 | 0 | 8 (3, 4; 2, 5) | 0 | 0 |
+
+Case (b) met the multiplier `m = −1` only when `p_1 = 3`, and `m = 2, 3, 4` with `p_1 = 5`
+(5,7,11: 42, 41, 114; 5,11,31: `m = 2` and `m = 4`); a mixed half (always constant) occurred
+with `p_1 = 5` only. Case (c) with `m ≠ 1`, which 8.4 excludes, never occurred. Odd `ℓ` occurred
+in Lemma Q: ℓ = 3 at level 3 of 3,5,7 (the top level) and of 3,5,7,11 (a middle level); ℓ = 5 at
+the top level of 5,7,11, 5,11,31 and 3,5,7,11, and at level 4 of 3,5,7,11,13 (a middle level).
+Wall times were 257 to 287 seconds (60 for `k = 1`); a run of 5,7,11,13 with 280 seconds took
+313 seconds and is not counted.
+
+The referee's own runs on 30030 (`k = 5`, four runs of the `k = 5` form, outputs read here):
+13 + 16 + 10 + 15 = 54 instances, case (b) in 8 (all with `m = −1` and `L1 ≠ ∅`), Lemma Q steps
+at levels 2, 3, 4 and 5 (ℓ = 2, 3, 5), 24 steps with a row of `N*_i` between clusters, no
+failure.
+
+What this shows and does not show:
+- The maps of the text, applied in the proof order, carry `c'` to `t` in every instance, with no
+  other conjugation; every conjugator is a web automorphism.
+- `c'` is a conjugate of `t` by construction, so a solution exists; the runs check the maps, not
+  that one exists. The DMMS chain and the normalisations before normal form are not run.
+- `k = 4` and `k = 5` are thin: about 600 and 70 instances; case (b) at `k = 5` only in the
+  referee's 8 instances. At `k = 5` the automorphism checks sample edges (600 notes); the final
+  comparison with `t` is complete.

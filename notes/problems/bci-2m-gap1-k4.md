@@ -1,7 +1,10 @@
 # (S_Delta) and Gap 1 at k = 4 (on paper)
 
-Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md). Sections 4-6 now
-point to bci-2m-k4-rest.md.
+Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md), for every k with the
+referee of bci-2m-k5.md (its section 9), and in the end-to-end read of the general-k chain
+(main text, "What was refereed"); the computation that the class dies (section 3) was written in
+after that read and has not been re-read by a referee. Sections 4-6 now point to
+bci-2m-k4-rest.md.
 
 Notation of bci-2m-squarefree-proof.md, bci-2m-nga.md, bci-2m-r1-gap1.md. k = 4,
 n = 2 q p2 p3 p4, V = Z_{p2} x Z_{p3} x Z_{p4}. Case (b) at the bottom: half eta CN with row Y,
@@ -66,10 +69,22 @@ Psi_M = id off M. Psi = Delta'^x o Psi_M, with x = (1 - e)/2.
   are those of P: the L0 ones by construction; the L1 ones because the L1-part of Delta'^e on M
   is f1^e = id (resp. g1^e), since every factor has L1-part f1. So points move inside their
   Per(Y)-cosets: kept (Gap 1 "iff").
-- Psi fixes the classes, keeps every fibre system and is affine in y1. Its multipliers are
-  m^{x+e} on M and m^{-x} off M, with ratio m^{2x+e} = m: this is the ratio form (r1gap1 (a)).
-  So the class dies. This works for ord(m) even as well (exactly the case r1gap1 (b) left open).
-  Psi_M lies outside <c', t>, as r1gap1 (b) requires.
+- Psi fixes the classes, keeps every fibre system and is affine in y1. Its y1-multipliers are
+  a = m^{x+e} on both classes of M and b = m^{-x} on both classes of M^c, so a/b = m^{2x+e} = m.
+- The class dies (the computation, written in after the end-to-end read of the general-k
+  chain; main text 8.4, case (b), item 4). The NC half eta' is not mixed (m'_{eps+eta'} =
+  m_eps), so c' has y1-multiplier m going from M^c into M and m^{-1} from M to M^c, on notes
+  (note class 0 to 1: m_0 = m; 1 to 0: m_1 = m^{-1}) and on blocks (block class eta' to eta:
+  m'_{eta'} = m_0 = m; eta to eta': m'_eta = m'_{1+eta'} = m_1 = m^{-1}). The killing criterion
+  of 2qrp section 5 conjugates as Psi^{-1} c' Psi. From M^c into M its y1-multiplier is
+  a^{-1} m b = 1, from M to M^c it is b^{-1} m^{-1} a = 1. So all y1-multipliers of
+  Psi^{-1} c' Psi are 1, and the class vanishes. (The 2qrp criterion is the case a = m, b = 1;
+  the ratio form was asserted in r1gap1 (a), superseded, without this computation.) This works
+  for ord(m) even as well (exactly the case r1gap1 (b) left open). Psi_M lies outside <c', t>,
+  as r1gap1 (b) requires.
+
+For every k the same construction runs with N = p2 ... p_{k-1} and e = prod_{l in L1} p_l
+(main text 8.4, case (b), where it is stated once for general k).
 
 Gap 1 is closed for k = 4, in every configuration. This includes the "open case" (l in {3, 4},
 H_l misses Z_{p2}, several intermediate tuples) and the 2310 probe of r1gap1, where e = 11 or

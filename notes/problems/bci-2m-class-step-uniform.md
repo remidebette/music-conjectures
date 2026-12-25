@@ -1,14 +1,16 @@
 # The class step at a middle level, uniformly: a transfer, then one element per piece
 
 **Status: on paper; read by an adversarial referee with repair A (main text 8.3), no gap, two
-wording repairs written in (section 8).** This note proves the class step of the main text (section 8.2)
+wording repairs written in (section 8); read again as part of the general-`k` chain by the
+end-to-end referee (main text, "What was refereed"), no gap, one repair (M1: fact (F7) and step 8
+of Lemma Q), written in after that read and not re-read by a referee.** This note proves the
+class step of the main text (section 8.2)
 at every level `2 ≤ i ≤ k − 1`, for every `k`, with no case analysis on clusters, nests, classes or
 outside levels. It contains (O\*) of `bci-2m-k5.md` and its narrowings (O\*\*), (O\*\*\*), (O⁴) of
 `bci-2m-ostar.md`, `bci-2m-ostar2.md`, `bci-2m-ostar3.md`. With it, BCI for every chord on
-`n = 2m`, `m` odd squarefree, is proved on paper given the cited results, for every number of
-primes; each part read by a referee, no single referee having read the general-`k` chain end to
-end; not formalised in Lean; tested on samples only (status, cited results and proof order at the
-top of `bci-2m-squarefree-proof.md`). Tests on 30030 (section 6) found no failure of the
+`n = 2m`, `m` odd squarefree, is proved on paper for every number of primes given the cited
+results; read end to end by one referee; not formalised in Lean; tested on samples only
+(status, cited results and proof order at the top of `bci-2m-squarefree-proof.md`). Tests on 30030 (section 6) found no failure of the
 construction in 636 instances (250 of them tagged open by the earlier lemmas' tests) and no Babai
 failure; tests on 10374 with odd `ℓ` (section 7) found no failure of the construction in 153.
 
@@ -32,7 +34,10 @@ product `ψ_J ⋯ ψ_1`, each `ψ_j` a uniform automorphism fixing every `i`-fib
 `c'_{j−1} = ψ_{j−1} ⋯ ψ_1 c' (ψ_{j−1} ⋯ ψ_1)^{−1}`: every `c'_j` satisfies `(IH_i)` (`ψ_j` fixes the
 `i`-fibres, keeps every fibre system and is uniform), so every fact below holds for it.
 
-Facts used, all proved earlier for every `k`:
+Facts used, all proved earlier for every `k`. In this note (F1)–(F7) name these facts; outside
+it they are cited as "(F1) of the class-step note", and so on. They are not the (F1) of
+`bci-2qrp-proof.md` section 7 (a slice with no translation symmetry) nor the (F1)–(F4) of
+`bci-2m-o4.md`.
 - (F1) *6.2\*\_l for every `l ≥ i`* (Lemma S and its corollary, `bci-2m-k5.md` section 2): `ρ^{(l)}`
   is one value on each `l`-component. In particular `ρ` is a function on `Z_{2m_{<i}}/H_i ≅ Z_c`
   (per side, the block function being the note function shifted by `e_0`).
@@ -42,7 +47,9 @@ Facts used, all proved earlier for every `k`:
 - (F3) *Lemma Theta, in the form its proof gives* (`bci-2m-k4-rest.md` 2a item 2): if `δ` is an
   integer whose image in `Z_{2m_{<l}}` lies in `H_l`, then `Φ_δ` maps every `l`-fibre into its own
   `l`-component with level-`l` multiplier 1. (The proof: `c_l` divides `δ`; `t^δ` and `c'^δ` fix
-  every `l`-component, `⟨c'⟩` being regular on them; then (F1).)
+  every `l`-component, `⟨c'⟩` being regular on them; then (F1). The end-to-end referee read this
+  proof for a general level: it holds, and needs only `c_l | δ`, `⟨c'⟩` regular on the
+  `l`-components, and 6.2\*\_l.)
 - (F4) *`H_l` is a product of coordinate subgroups* of `Z_{2m_{<l}}` (a subgroup of a cyclic group
   of squarefree order).
 - (F5) *Twin classes* (Lemma T, `bci-2m-k4-rest.md` sections 0 and 2): an automorphism fixing two
@@ -50,8 +57,25 @@ Facts used, all proved earlier for every `k`:
   (In this note "Lemma T" is always this twin criterion; the transfer of section 1 is Lemma Tr.)
 - (F6) *Rows between components are constant in `y_i`*: a row of `N*_i` from a note fibre in
   `u + H_i` ends in `u + e_0 + H_i`, the same component.
-- (F7) *Rows between clusters* have only empty or full slices and are constant in `y_i` (F6), so
-  every map fixing the fibres keeps them.
+- (F7) *Rows between clusters* have only empty or full slices (the definition of clusters,
+  `bci-2m-k4-rest.md` section 2, read at level `i`). Such a row outside `N*_i` is constant in
+  `y_i` as well, so it is empty or full, and every map fixing the fibres keeps it. A row of `N*_i`
+  with only empty or full slices can join two clusters and still see `y_i`; it lies in
+  `e_0 + H_i` (`H_i = ⟨N*_i − N*_i⟩`), so both its ends lie in one component (F6). Step 8 of
+  Lemma Q treats it.
+
+  *Earlier form, false.* (F7) used to say that every row between clusters is constant in `y_i`
+  "by (F6)". (F6) is about rows between different components, and one component can hold several
+  clusters. Example, found by the end-to-end referee and checked here by computer (periods and
+  rows): `n = 210 = 2·3·5·7`, level `i = 2`, coordinates `(D, y_2, y_3) ∈ Z_6 × Z_5 × Z_7`; the
+  chord with row 0 = `{0} × Z_7` (the slice at `y_2 = 0` full, the others empty), row 2 =
+  `{(0, 0)}`, row 5 = `Z_5 × {0}`, the other rows empty (as a set of residues mod 210: `a ≡ 0`
+  mod 6 and mod 5, or `a ≡ 2` mod 6 and `a ≡ 0` mod 35, or `a ≡ 5` mod 6 and `a ≡ 0` mod 7). It is
+  aperiodic. `N*_2 = {0, 2}`, `H_2 = {0, 2, 4}`, `c = 2`, which divides `p_2 − 1 = 4`. The rows
+  with a non-trivial slice are 2 and 5, so the note fibres of a cluster are a coset of `{0, 3}`:
+  one cluster has note fibres `{0, 3}` and block fibres `{2, 5}`, another note fibres `{1, 4}` and
+  block fibres `{0, 3}`. Row 0 joins the note fibre 0 to the block fibre 0, in different clusters,
+  and it is not constant in `y_2`.
 
 ## 1. Lemma Tr (transfer)
 
@@ -158,7 +182,15 @@ identity. Then `Ψ_ℓ` is a uniform web automorphism fixing every `i`-fibre, an
 7. *Edges of between rows.* Such a row is constant in `y_i`, and whether two points are joined
    depends only on their `L_X`-coordinates, `L_X ⊆ L_B^P`. `Ψ_ℓ` is the identity at the levels of
    `L_B^P` on every piece. So it keeps the edge.
-8. *Edges between clusters:* (F7).
+8. *Edges between clusters.* Such a row has only empty or full slices (F7). If it is outside
+   `N*_i` it is empty or full, and `Ψ_ℓ`, which fixes the fibres, keeps it. If it is a row `D` of
+   `N*_i`, it lies in `e_0 + H_i`, so its note fibre `h` and its block fibre `h + D` lie in one
+   component (F6), hence in one piece `P_r`. It sees `y_i` only: whether two points are joined
+   depends only on their `y_i`-coordinates. On every fibre of `P_r`, whatever its cluster, `Ψ_ℓ`
+   acts on `y_i` by the `y_i`-part of the same automorphism `ξ_r`, a function of the position
+   alone (step 5). So `Ψ_ℓ(Q)` and `ξ_r(Q)` have the same `y_i`-coordinate for every point `Q` of
+   `h` and of `h + D`, and the edge is kept as in step 6. (`bci-2qrp-proof.md` section 7 treats
+   these edges in the same way: "Edges inside `Γ_u` between clusters".)
 9. *The multiplier.* On `F ∈ P_r` it is that of `ξ_r`, the ℓ-part of `ρ(F − x_r)/ρ(F)` (F2), that is
    `f(r(F) − r)/f(r(F)) = f(0)/f(r)`. The new `ρ` is `f(0) ρ_{ℓ'}`. ∎
 
@@ -223,13 +255,14 @@ is chosen in the right coordinate, not because anything is conjugated at a highe
   (`bci-2m-ostar3.md`), and at `k = 4` Lemma H, (O2), (O4) and the case tree for the class step.
   Their statements are not withdrawn; they are no longer needed.
 - *Used:* Lemma S (6.2\*\_l at every level; refereed), Lemma Theta (2a item 2, refereed at
-  `k = 4`; its proof is written for any `δ ∈ H_l` and any level), the twin step and Lemma T (the twin criterion, `bci-2m-k4-rest.md` section 0; refereed),
+  `k = 4`; its proof is written for any `δ ∈ H_l` and any level, and the end-to-end referee read
+  it for a general level: it holds), the twin step and Lemma T (the twin criterion, `bci-2m-k4-rest.md` section 0; refereed),
   partial result (i) of `bci-2m-k5.md` section 4 (checked there) read for within rows.
 - *Then for `k ≥ 5`:* with (K), Gap 1, Lemma 5.1, case (c) (`bci-2m-k5.md` section 2, refereed), the
-  equal translations by repair A (main text 8.3, **not refereed**), the top level (8.1) and the
-  assembly (8.5), every step of the induction is written. So `(BCI_k)` for every `k` is **on
-  paper**, and since the referee of section 8 each part has been read by a referee (no single
-  referee has read the general-`k` chain end to end).
+  equal translations by repair A (main text 8.3, refereed with this note), the top level (8.1) and
+  the assembly (8.5), every step of the induction is written. So `(BCI_k)` for every `k` is
+  **proved on paper given the cited results**, and the general-`k` chain has been read end to end
+  by one referee (main text, "What was refereed").
 
 What a referee should check first (as written before the referee of section 8):
 - step 1 of Lemma Q (two rows seeing `l` give a difference in `H_l`; its `Z_ℓ`-coordinate);
@@ -351,9 +384,10 @@ construction; `k = 4` only; no Babai check.
 
 ## 9. What is open
 
-- For the class step: nothing; refereed (section 8).
-- For `(BCI_k)`: an end-to-end read of the general-`k` text in the proof order (top of
-  `bci-2m-squarefree-proof.md`); `n = 4m`; Lean.
+- For the class step: nothing; refereed (section 8), and read again in the end-to-end read of
+  the general-`k` chain (main text, "What was refereed"); its repair M1 (fact (F7), step 8 of
+  Lemma Q) was written in after that read and has not been re-read by a referee.
+- For `(BCI_k)`: `n = 4m`; Lean.
 - Tests not done: several clusters as a tracked case (the odd-`ℓ` script does not record
   clusters), odd `ℓ` for `k ≥ 5`, the `k = 4`
   families of the earlier scripts with this map, a Babai check with the odd-`ℓ` families.

@@ -3,8 +3,8 @@
 **Superseded as a part of the proof; kept as a record.** The class step at every middle level is
 proved by `bci-2m-class-step-uniform.md` (on paper; read by a referee, no gap), which does not use
 this note. Status of the theorem: every chord on `n = 2m` notes, `m` odd squarefree, is BCI,
-proved on paper given the cited results; each part read by a referee, no single referee having
-read the general-`k` chain end to end; not formalised in Lean; tested by computer on samples only
+proved on paper for every `k` given the cited results; read end to end by one referee; not
+formalised in Lean; tested by computer on samples only
 (`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030), which check the proof's constructions
 and not the theorem itself for `k ≥ 5` (top of `bci-2m-squarefree-proof.md`).
 

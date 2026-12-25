@@ -1,17 +1,19 @@
 # BCI for `n = 2m` with `k ≥ 5` odd primes: what the `k = 4` proof needs, and what is left
 
 **Status of the theorem (every `k`):** every chord on `n = 2m` notes, `m` odd squarefree, is
-determined by its web up to `x ↦ rx + t` (`Z_{2m}` is BCI): **proved on paper given the cited
-results; each part read by a referee; not formalised in Lean; tested by computer on samples only
-(`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030), which check the proof's constructions
-and not the theorem itself for `k ≥ 5`.** No single referee has read the whole chain for general
-`k` end to end; the passes, the cited results and the proof order are at the top of
-`bci-2m-squarefree-proof.md`. With Kovács–Somlai (odd squarefree `n`) this gives every squarefree
+determined by its web up to `x ↦ rx + t` (`Z_{2m}` is BCI): **proved on paper for every `k`
+given the cited results; read end to end by one referee; not formalised in Lean; tested by
+computer on samples only (`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030; the end-to-end
+runs for `k = 1, …, 5`), which check the proof's constructions and not the theorem itself for
+`k ≥ 5`.** The passes, the cited results and the proof order are at the top of
+`bci-2m-squarefree-proof.md`; (K) and Gap 1 are stated there once for general `k` (section 8.4).
+Open: `n = 4m`, Lean. With Kovács–Somlai (odd squarefree `n`) this gives every squarefree
 `n`.
 
 **Status of this note: on paper. A referee read Lemma S, Lemma H\*, (K) and Gap 1 for every `k`
 and found that they hold; Lemma R it checked only at the points where it could break (section 9).**
-Repair A (main text 8.3) has since been refereed with `bci-2m-class-step-uniform.md`. Proved
+Repair A (main text 8.3) has since been refereed with `bci-2m-class-step-uniform.md`, and this
+note was read again in the end-to-end read of the general-`k` chain (no gap). Proved
 here, for every `k`:
 - Lemma S: the multiplier half of the row calculus (6.2\*\_j, 4.2\*\_j, 4.4\*\_j) at every level.
   It replaces R1 and Lemma NGA, and it is the only part of Gap R that the later steps use.

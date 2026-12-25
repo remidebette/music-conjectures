@@ -27,18 +27,20 @@ Details are in the section "The two-sided statement" below.
      alike on notes and blocks (for aperiodic chords).
    - Each of these was read by a cold referee and repaired.
    - BCI for every `n = 2m`, `m` odd squarefree (every chord is determined by its web up to
-     `x ↦ rx + t`), so with Kovács–Somlai for every squarefree `n`: proved on paper given the
-     cited results; each part read by a referee; not formalised in Lean; tested by computer on
-     samples only (four odd primes: 2310, 2730, 6006, 6090, 10374; five: 30030), which check the
-     proof's constructions and not the theorem itself for five or more odd primes. No single
-     referee has read the whole chain for general `k` end to end
-     (`bci-2m-squarefree-proof.md`, top, lists the passes). Item 3 has the steps on the way.
+     `x ↦ rx + t`), so with Kovács–Somlai for every squarefree `n`: proved on paper for every
+     number `k` of odd primes given the cited results; read end to end by one referee (no gap;
+     its two mathematical repairs were written in after the read and have not been re-read by a
+     referee); not formalised in Lean; tested by computer on samples only (four odd primes: 2310,
+     2730, 6006, 6090, 10374; five: 30030; the end-to-end runs of
+     `scripts/bci_2m_end_to_end.js` for `k = 1, …, 5`), which check the proof's constructions and
+     not the theorem itself for five or more odd primes (`bci-2m-squarefree-proof.md`, top,
+     lists the passes). Item 3 has the steps on the way.
 2. **Resting on steps of others that we could not verify** (a second route, not used by item
    1). BCI for every `n = 2m` (so with Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
    webs. Three steps of its proof and of Theorem 8.2 we could not verify: the switchability of the
    smaller group in 8.2, one case of the "calculations show" step, and termination. They are listed
    in "Dobson–Morris Theorem 8.4 applied to webs".
-3. **Open:** `n = 4m` (60, 84, …); the Lean proof; an end-to-end read of the general-`k` text.
+3. **Open:** `n = 4m` (60, 84, …); the Lean proof.
    The steps to item 1 for `n = 2m` with `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …)
    follow, from two odd primes up.
    For five or more, `bci-2m-k5.md` (on paper) proves the row calculus at every level (Lemma S)
@@ -119,7 +121,7 @@ Details are in the section "The two-sided statement" below.
      proofs above, and tested from 210 to 30030.)
 
    Also open: `n = 4m`; the wreath lemmas 1–3 in general (not needed for item 1); a Lean proof
-   of the whole; an end-to-end read of the general-`k` text.
+   of the whole.
 
 **Proved, no citation needed.**
 - In Lean (`MusicConjectures/Chords/BCITwoM.lean`, standard axioms only): Lemma 2's web part and
