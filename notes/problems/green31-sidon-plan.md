@@ -224,6 +224,28 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     `abelianStatement_of_addEquiv_unitSeries_prod_zmod_pred` (every `U_a(𝔽_q) × ℤ / (q^d - 1)` with
     `a + d = 2 k`, `2 ≤ k ≤ 50`, `d ≥ 1`).
 
+### 1d. Genus-2 hyperelliptic Jacobians `J(C)(𝔽_q)` (`SidonGenusTwo.lean`)
+
+- **Done (`MusicConjectures/Chords/SidonGenusTwo.lean`):** moves beyond genus `0` (`ℙ¹`) and
+  genus `1` (`J_{2O}`) to the **ordinary Jacobian `J(C)(F) = ClassGroup (HypRing f)`** of **every**
+  genus-2 hyperelliptic curve `C : y² = f(x)` (`f` monic, squarefree, `deg f = 5`) over **every**
+  finite field `F` with `char F ≠ 2`:
+  - Concrete coordinate ring `HypRing f` (`a + b Y`) with `norm (a + b Y) = a² - f b²`;
+  - Strict parity law `norm_ne_zero_and_deg`: `2 deg a ≠ 5 + 2 deg b`, giving `IsDomain` and
+    `isUnit_iff_const` (`(HypRing f)ˣ = Fˣ`) immediately;
+  - `isIntegrallyClosed_of_squarefree` (via trace `z + σ z` using `char F ≠ 2` and norm `z * σ z`
+    using `Squarefree f`) and `isDedekindDomain_of_squarefree`;
+  - `pointIdeal_map_conjHom` and `pointIdeal_mul_conj` (`I_{(x, y)} * I_{(x, -y)} = (X - x)`),
+    including ramified points `y = 0`;
+  - `exists_isBabaiSosSidon_classGroup`: choosing one point `(x, y)` per `x ∈ F` with `f(x)` a
+    square produces an exact Babai–Sós Sidon set `S ⊆ Additive (ClassGroup (HypRing f))` of size
+    `#{x ∈ F | IsSquare (f.eval x)}` (since `I₁ I₂ I_{ι P₃} I_{ι P₄} = (w)` forces `deg(N(w)) = 4 < 5`,
+    hence `w.b = 0` and `w.a² = c (X - x₁)(X - x₂)(X - x₃)(X - x₄)` in `F[X]`).
+- **Next for genus 2:** add Cantor reduction (`exists_reduced_mumford_rep`: every ideal class has
+  a reduced Mumford representative `(u, Y - v)` with `deg u ≤ 2`, `deg v < deg u`, `u ∣ f - v²`),
+  giving `Fintype (ClassGroup (HypRing f))` and the elementary bound `|ClassGroup (HypRing f)| ≤ 4 q²`
+  (so `√|J| ≤ 2 q` and `AbelianStatement` follows in `GreenSidon.lean` whenever `q ≤ 50 |S|`).
+
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
 The sharpest litmus test for Obstruction 2: both factors already have exact `√|G_i|`-Sidon sets
