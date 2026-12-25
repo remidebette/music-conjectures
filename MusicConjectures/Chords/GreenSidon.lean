@@ -22,6 +22,7 @@ public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
 public import KnownResults.Combinatorics.Additive.SidonNoteClock
 public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
 public import MusicConjectures.Chords.SidonClocksOfNine
+public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonTorus
 
 /-!
@@ -68,11 +69,18 @@ question is whether it holds for every `G`, and that is open (B. Green, *100 ope
 * `G` maps onto `ℤ / (p ^ m + 1) × (ℤ / p) ^ m` (`p` prime, `m ≥ 1`) with
   `|G| ≤ 2500 · (p ^ m) ^ 2` (nonsplit torus / Cayley circle,
   `abelianStatement_of_surjective_zmod_succ_prod_pi`,
-  `abelianStatement_of_addEquiv_zmod_succ_prod_pi`).
+  `abelianStatement_of_addEquiv_zmod_succ_prod_pi`);
+* `G` maps onto the elliptic generalised Jacobian `GenJacTwo W ha₁` (for a Weierstrass curve `W`
+  with `W.a₁ = 0` over a finite field `F`) with `|G| ≤ 2500 · (|W.Point| - 1) ^ 2`
+  (`abelianStatement_of_surjective_genJacTwo`, `abelianStatement_of_addEquiv_genJacTwo`);
+* `G` maps onto the untwisted product `W.Point × F` (when `W.a₁ = 0` and
+  `(|W.Point| : F) ≠ 0`) with `|G| ≤ 2500 · (|W.Point| - 1) ^ 2`
+  (`abelianStatement_of_surjective_point_prod_field`,
+  `abelianStatement_of_addEquiv_point_prod_field`).
 
-Cases 8, 9, 12 and 13 lift the Sidon set of the quotient along the map (Babai–Sós, Corollary 5.7
-p. 107). Cases 10 and 11 transfer a Sidon set from a subgroup (Babai–Sós, Corollary 5.7 p. 107).
-`abelianStatement_of` gathers the thirteen cases.
+Cases 8, 9, 12, 13, 14 and 15 lift the Sidon set of the quotient along the map (Babai–Sós,
+Corollary 5.7 p. 107). Cases 10 and 11 transfer a Sidon set from a subgroup (Babai–Sós, Corollary
+5.7 p. 107). `abelianStatement_of` gathers the fifteen cases.
 
 ## Sources
 
@@ -421,6 +429,63 @@ theorem abelianStatement_of_addEquiv_zmod_succ_prod_pi {p m : ℕ} (hp : p.Prime
   have hq : 1 ≤ p ^ m := pow_pos hp.pos m
   nlinarith
 
+/-- A group that maps onto the elliptic generalised Jacobian `GenJacTwo W ha₁` (`W.a₁ = 0` over a
+finite field `F`), with `|G| ≤ 2500 · (|W.Point| - 1) ^ 2`. -/
+theorem abelianStatement_of_surjective_genJacTwo {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [Fintype W.Point] [DecidableEq W.Point]
+    (ha₁ : W.a₁ = 0) (f : G →+ WeierstrassCurve.Affine.GenJacTwo W ha₁)
+    (hf : Function.Surjective f)
+    (hG : Fintype.card G ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo W ha₁
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift f hf
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, Nat.card_eq_fintype_card]
+  have hle : √(Fintype.card G : ℝ) ≤ 50 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      exact_mod_cast (show Fintype.card G ≤ (50 * (Fintype.card W.Point - 1)) ^ 2 by nlinarith)⟩
+  have h' : ((Fintype.card W.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
+
+/-- Every group isomorphic to `GenJacTwo W ha₁` with `|F| · |W.Point| ≤ 2500 · (|W.Point| - 1) ^ 2`
+(holds for every nonsingular curve over `𝔽_q` with `q ≥ 3` by Hasse's bound). -/
+theorem abelianStatement_of_addEquiv_genJacTwo {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [Fintype W.Point] [DecidableEq W.Point]
+    (ha₁ : W.a₁ = 0) (e : G ≃+ WeierstrassCurve.Affine.GenJacTwo W ha₁)
+    (hG : Fintype.card F * Fintype.card W.Point ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) :
+    AbelianStatement G := by
+  refine abelianStatement_of_surjective_genJacTwo W ha₁ e.toAddMonoidHom e.surjective ?_
+  rwa [Fintype.card_congr e.toEquiv, WeierstrassCurve.Affine.GenJacTwo.card, mul_comm]
+
+/-- A group that maps onto the untwisted product `W.Point × F` (`W.a₁ = 0` over a finite field `F`
+with `(|W.Point| : F) ≠ 0`), with `|G| ≤ 2500 · (|W.Point| - 1) ^ 2`. -/
+theorem abelianStatement_of_surjective_point_prod_field {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [Fintype W.Point] [DecidableEq W.Point]
+    (ha₁ : W.a₁ = 0) (hcard : (Fintype.card W.Point : F) ≠ 0) (f : G →+ W.Point × F)
+    (hf : Function.Surjective f)
+    (hG : Fintype.card G ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hScard⟩ :=
+    WeierstrassCurve.Affine.exists_isBabaiSosSidon_point_prod_field W ha₁ hcard
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift f hf
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, Nat.card_eq_fintype_card]
+  have hle : √(Fintype.card G : ℝ) ≤ 50 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      exact_mod_cast (show Fintype.card G ≤ (50 * (Fintype.card W.Point - 1)) ^ 2 by nlinarith)⟩
+  have h' : ((Fintype.card W.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by exact_mod_cast hScard
+  linarith
+
+/-- Every group isomorphic to `W.Point × F` (`W.a₁ = 0`, `(|W.Point| : F) ≠ 0`) with
+`|F| · |W.Point| ≤ 2500 · (|W.Point| - 1) ^ 2`. -/
+theorem abelianStatement_of_addEquiv_point_prod_field {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [Fintype W.Point] [DecidableEq W.Point]
+    (ha₁ : W.a₁ = 0) (hcard : (Fintype.card W.Point : F) ≠ 0) (e : G ≃+ W.Point × F)
+    (hG : Fintype.card F * Fintype.card W.Point ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) :
+    AbelianStatement G := by
+  refine abelianStatement_of_surjective_point_prod_field W ha₁ hcard e.toAddMonoidHom e.surjective ?_
+  rwa [Fintype.card_congr e.toEquiv, Fintype.card_prod, mul_comm]
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
@@ -440,13 +505,24 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     (∃ p m, p.Prime ∧ 0 < m ∧
       ∃ f : G →+ ZMod (p ^ m - 1) × (Fin m → ZMod p), Function.Surjective f ∧
         Fintype.card G ≤ 10000 * (p ^ m - 1) ^ 2) ∨
-    ∃ p m, p.Prime ∧ 0 < m ∧
+    (∃ p m, p.Prime ∧ 0 < m ∧
       ∃ f : G →+ ZMod (p ^ m + 1) × (Fin m → ZMod p), Function.Surjective f ∧
-        Fintype.card G ≤ 2500 * (p ^ m) ^ 2) :
+        Fintype.card G ≤ 2500 * (p ^ m) ^ 2) ∨
+    (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
+      (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point)
+      (ha₁ : W.a₁ = 0) (f : G →+ WeierstrassCurve.Affine.GenJacTwo W ha₁),
+      Function.Surjective f ∧ Fintype.card G ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) ∨
+    ∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
+      (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point),
+      W.a₁ = 0 ∧ (Fintype.card W.Point : F) ≠ 0 ∧
+      ∃ f : G →+ W.Point × F, Function.Surjective f ∧
+        Fintype.card G ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) :
     AbelianStatement G := by
   rcases h with h | h | ⟨k, hk, m, ⟨e⟩⟩ | ⟨p, hp, hp', hG⟩ | ⟨F, _, _, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩ |
     ⟨m, ⟨e⟩⟩ | ⟨a, f, hf, hG⟩ | ⟨a, f, hf, hG⟩ | ⟨F, _, _, H, ⟨e⟩, hG⟩ | ⟨p, hp, H, hH, hG⟩ |
-    ⟨p, m, hp, hm, f, hf, hG⟩ | ⟨p, m, hp, hm, f, hf, hG⟩
+    ⟨p, m, hp, hm, f, hf, hG⟩ | ⟨p, m, hp, hm, f, hf, hG⟩ |
+    ⟨F, _, _, _, W, _, _, ha₁, f, hf, hG⟩ |
+    ⟨F, _, _, _, W, _, _, ha₁, hcard, f, hf, hG⟩
   · exact abelianStatement_of_card_le h
   · exact abelianStatement_of_card_le_exponent h
   · exact abelianStatement_of_addEquiv_pi_zmod hk m e
@@ -460,5 +536,7 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
   · exact abelianStatement_of_addSubgroup_prime_nsmul hp H hH hG
   · exact abelianStatement_of_surjective_zmod_pred_prod_pi hp hm f hf hG
   · exact abelianStatement_of_surjective_zmod_succ_prod_pi hp hm f hf hG
+  · exact abelianStatement_of_surjective_genJacTwo W ha₁ f hf hG
+  · exact abelianStatement_of_surjective_point_prod_field W ha₁ hcard f hf hG
 
 end GreenSidon

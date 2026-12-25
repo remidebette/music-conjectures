@@ -1,7 +1,7 @@
 # Plan toward a general proof of Green's Problem 31 (abelian version)
 
 Companion to [`green31-sidon-open-region.md`](green31-sidon-open-region.md).
-Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 13 cases).
+Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 15 cases).
 
 ## Goal
 
@@ -45,21 +45,28 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
 - **Done (cases 5, 6, 12, 13):** `ℙ¹` with degree-3 moduli yields `F × F`, `W₂(F) ≅ (ℤ / 4) ^ m`,
   `ℤ / (q - 1) × (ℤ / p) ^ m` (split torus / hyperbola), and `ℤ / (q + 1) × (ℤ / p) ^ m`
   (nonsplit torus / Cayley circle) — `MusicConjectures/Chords/SidonTorus.lean`.
-- **Done (genus 1 framework):** `MusicConjectures/Chords/SidonElliptic.lean` formalises
-  `J_{2O}(W)` (`GenJacTwo W ha₁`) for any affine Weierstrass curve `W` with `W.a₁ = 0` over a
-  field `F`, proves the chord-slope 2-cocycle `pointSlope_cocycle` directly in `W.CoordinateRing`
-  (no `IsDedekindDomain` assumption), constructs the `AddCommGroup` structure of order
-  `|F| · |W.Point|`, and proves `exists_isBabaiSosSidon_genJacTwo`: over any finite field `F`, any
-  half-set `H ⊆ W.Point \ {0}` embeds via `P ↦ (P, 0)` as a Babai–Sós Sidon set `S` with
-  `|W.Point| - 1 ≤ 2 · |S|`.
-  (Checked in Python on all 172 nonsingular `y² = x³ + a x + b` curves over `𝔽₅`, `𝔽₇`, `𝔽₁₁`:
-  zero Babai–Sós collisions, and non-split extensions with elements of order `p²` whenever
-  `p ∣ |E(𝔽_p)|`.)
-- **Next (instantiating genus 1):** apply `exists_isBabaiSosSidon_genJacTwo` to explicit curve
-  families and wire them into `GreenSidon.lean`:
-  - `ℤ / M × (ℤ / p) ^ m` across the Hasse interval when `E(𝔽_q)` is cyclic of order `M` with
-    `p ∤ M`;
-  - non-split extensions containing elements of order `p²` when `p ∣ |E(𝔽_q)|` (anomalous curves).
+- **Done (genus 1 framework + splitting + `GreenSidon` cases 14–15):**
+  `MusicConjectures/Chords/SidonElliptic.lean` formalises `J_{2O}(W)` (`GenJacTwo W ha₁`) for
+  any affine Weierstrass curve `W` with `W.a₁ = 0` over a field `F`:
+  - `pointSlope_cocycle` and the `AddCommGroup` structure of order `|F| · |W.Point|` (no
+    `IsDedekindDomain` assumption);
+  - `exists_isBabaiSosSidon_genJacTwo`: over any finite field `F`, any half-set
+    `H ⊆ W.Point \ {0}` embeds via `P ↦ (P, 0)` as a Babai–Sós Sidon set `S` with
+    `|W.Point| - 1 ≤ 2 · |S|`;
+  - `GenJacTwo.addEquivProd` & `exists_isBabaiSosSidon_point_prod_field`: whenever
+    `(|W.Point| : F) ≠ 0` (i.e., `char(F) ∤ |W.Point|`), `GenJacTwo W ha₁ ≃+ W.Point × F` splits
+    canonically, transferring the Sidon set to the untwisted product `W.Point × F`;
+  - `GenJacTwo.addOrderOf_eq_sq_of_nsmul_val_ne_zero`: when `char(F) = p` and `p • P = 0` with
+    `(p • ⟨P, 0⟩).val ≠ 0`, `⟨P, 0⟩` has exact order `p²` (non-split extension criterion; verified
+    over `𝔽₂₅` where `|E(𝔽₂₅)| = 25` gives `has_p2_lift = True`, i.e., `ℤ/125 × ℤ/5`);
+  - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo`) and 15 (`W.Point × F`).
+  (Checked in Python on all 172 nonsingular `y² = x³ + a x + b` curves over `𝔽₅`, `𝔽₇`, `𝔽₁₁`,
+  plus curves over `𝔽₉` and `𝔽₂₅`: zero Babai–Sós collisions, and non-split extensions with
+  elements of order `p²` whenever `p ∣ |E(𝔽_p)|` or `|E(𝔽₂₅)| = 25`.)
+- **Next (instantiating genus 1):** apply `abelianStatement_of_surjective_point_prod_field` and
+  `abelianStatement_of_surjective_genJacTwo` to explicit curve families (e.g., supersingular/CM
+  curves such as `y² = x³ + x` over `𝔽_{p^{2k}}` for `p ≡ 3 (mod 4)`, or anomalous curves over
+  `𝔽_{p^m}` with `m ≥ 2` giving `ℤ/p^(r+1) × (ℤ/p)^(m-1) × H`).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 

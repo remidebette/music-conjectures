@@ -673,6 +673,113 @@ lemma card [Fintype W.Point] [Fintype F] :
     Fintype.card (GenJacTwo W ha₁) = Fintype.card W.Point * Fintype.card F := by
   rw [Fintype.card_congr equivProd, Fintype.card_prod]
 
+/-- The projection homomorphism `GenJacTwo W ha₁ →+ W.Point`. -/
+def ptHom : GenJacTwo W ha₁ →+ W.Point where
+  toFun := pt
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+@[simp] lemma pt_nsmul (k : ℕ) (a : GenJacTwo W ha₁) : (k • a).pt = k • a.pt :=
+  (ptHom (W := W) (ha₁ := ha₁)).map_nsmul k a
+
+@[simp] lemma pt_sub (a b : GenJacTwo W ha₁) : (a - b).pt = a.pt - b.pt :=
+  (ptHom (W := W) (ha₁ := ha₁)).map_sub a b
+
+lemma nsmul_zero_pt (k : ℕ) (t : F) :
+    k • (⟨0, t⟩ : GenJacTwo W ha₁) = ⟨0, (k : F) * t⟩ := by
+  induction k with
+  | zero => ext <;> simp
+  | succ k ih =>
+    ext
+    · simp [succ_nsmul, ih]
+    · simp [succ_nsmul, ih, Nat.cast_succ, add_mul, one_mul]
+
+/-- **Non-split `p²`-order criterion** (anomalous curves): if `char(F) = p` is prime, `P` is a
+nonzero `p`-torsion point of `W.Point`, and `(p • ⟨P, 0⟩).val ≠ 0`, then `⟨P, 0⟩` has exact order
+`p²` in `GenJacTwo W ha₁` (so the extension `0 → F → GenJacTwo W → W.Point → 0` does not split). -/
+lemma addOrderOf_eq_sq_of_nsmul_val_ne_zero {p : ℕ} (hp : p.Prime) [CharP F p]
+    {P : W.Point} (hpP : p • P = 0)
+    (hval : (p • (⟨P, 0⟩ : GenJacTwo W ha₁)).val ≠ 0) :
+    addOrderOf (⟨P, 0⟩ : GenJacTwo W ha₁) = p ^ 2 := by
+  set x : GenJacTwo W ha₁ := ⟨P, 0⟩
+  have hpx_eq : p • x = ⟨0, (p • x).val⟩ := by
+    ext
+    · simpa [x] using hpP
+    · rfl
+  have hp2 : p ^ 2 • x = 0 := by
+    rw [sq, mul_nsmul, hpx_eq, nsmul_zero_pt, CharP.cast_eq_zero F p, zero_mul]
+    rfl
+  have hdvd : addOrderOf x ∣ p ^ 2 := addOrderOf_dvd_of_nsmul_eq_zero hp2
+  have hndvd : ¬ addOrderOf x ∣ p := fun h => by
+    have : p • x = 0 := addOrderOf_dvd_iff_nsmul_eq_zero.1 h
+    exact hval (congrArg val this)
+  obtain ⟨k, hk_le, hk⟩ := (Nat.dvd_prime_pow hp).1 hdvd
+  have hk_ne : k ≠ 0 := fun h => hndvd (by rw [hk, h, pow_zero]; exact one_dvd _)
+  have hk_ne1 : k ≠ 1 := fun h => hndvd (by rw [hk, h, pow_one])
+  have : k = 2 := by omega
+  rw [hk, this]
+
+/-- **Splitting criterion:** whenever `|W.Point|` is nonzero in `F` (i.e., `char(F) ∤ |W.Point|`),
+the generalised Jacobian `GenJacTwo W ha₁` splits canonically as the direct product
+`W.Point × F`. -/
+noncomputable def addEquivProd [Fintype W.Point] (hcard : (Fintype.card W.Point : F) ≠ 0) :
+    GenJacTwo W ha₁ ≃+ W.Point × F := by
+  classical
+  let M : ℕ := Fintype.card W.Point
+  have hMP : ∀ P : W.Point, M • P = 0 := fun P =>
+    addOrderOf_dvd_iff_nsmul_eq_zero.1 (addOrderOf_dvd_card (x := P))
+  let s : W.Point → GenJacTwo W ha₁ := fun P =>
+    ⟨P, -(M : F)⁻¹ * (M • (⟨P, 0⟩ : GenJacTwo W ha₁)).val⟩
+  have hMs : ∀ P : W.Point, M • s P = 0 := fun P => by
+    have hsplit : s P = ⟨P, 0⟩ + ⟨0, -(M : F)⁻¹ * (M • (⟨P, 0⟩ : GenJacTwo W ha₁)).val⟩ := by
+      ext <;> simp [s]
+    have hMpt : M • (⟨P, 0⟩ : GenJacTwo W ha₁) =
+        ⟨0, (M • (⟨P, 0⟩ : GenJacTwo W ha₁)).val⟩ := by
+      ext
+      · simpa using hMP P
+      · rfl
+    rw [hsplit, nsmul_add, nsmul_zero_pt, hMpt]
+    ext
+    · simp
+    · simp only [val_add, pointSlope_zero_right, add_zero, mul_neg, ← mul_assoc]
+      rw [mul_inv_cancel₀ hcard, neg_one_mul, add_neg_cancel, val_zero]
+  have hs_add : ∀ P Q : W.Point, s (P + Q) = s P + s Q := fun P Q => by
+    set d : GenJacTwo W ha₁ := s (P + Q) - (s P + s Q)
+    have hd_pt : d.pt = 0 := by simp [d, s]
+    have hd_eq : d = ⟨0, d.val⟩ := by ext <;> simp [hd_pt]
+    have hMd : M • d = 0 := by
+      simp [d, nsmul_sub, hMs]
+    rw [hd_eq, nsmul_zero_pt] at hMd
+    have hmul0 : (M : F) * d.val = 0 := congrArg val hMd
+    have hd_val : d.val = 0 := (mul_eq_zero.1 hmul0).resolve_left hcard
+    have hd0 : d = 0 := by rw [hd_eq, hd_val]; rfl
+    exact sub_eq_zero.1 hd0
+  let φ : W.Point × F →+ GenJacTwo W ha₁ :=
+    { toFun := fun p => s p.1 + ⟨0, p.2⟩
+      map_zero' := by
+        have hs0 : s 0 = 0 := by
+          have := hs_add 0 0
+          simpa using this.symm
+        ext <;> simp [hs0]
+      map_add' := fun p q => by
+        have h1 : s (p.1 + q.1) = s p.1 + s q.1 := hs_add p.1 q.1
+        have h2 : (⟨0, p.2 + q.2⟩ : GenJacTwo W ha₁) = ⟨0, p.2⟩ + ⟨0, q.2⟩ := by
+          ext <;> simp
+        rw [Prod.fst_add, Prod.snd_add, h1, h2]
+        abel }
+  exact AddEquiv.symm
+    { toFun := φ
+      invFun := fun a => (a.pt, a.val - (s a.pt).val)
+      left_inv := fun p => by
+        ext
+        · simp [φ, s]
+        · simp [φ, s]
+      right_inv := fun a => by
+        ext
+        · simp [φ, s]
+        · simp [φ, s]
+      map_add' := φ.map_add }
+
 end GenJacTwo
 
 /-! ## Half-set Sidon theorem in `GenJacTwo W` -/
@@ -825,6 +932,18 @@ theorem exists_isBabaiSosSidon_genJacTwo [Fintype F] [Fintype W.Point] [Decidabl
     have hc : #S_all = Fintype.card W.Point - 1 := by
       rw [card_erase_of_mem (mem_univ 0), card_univ]
     omega
+
+/-- **Split elliptic-product Sidon set.** Over a finite field `F`, for any Weierstrass curve `W`
+with `W.a₁ = 0` and `(Fintype.card W.Point : F) ≠ 0` (i.e., `char(F) ∤ |W.Point|`), the untwisted
+direct product `W.Point × F` contains a Babai–Sós Sidon set `S` with
+`|W.Point| - 1 ≤ 2 · |S|`. -/
+theorem exists_isBabaiSosSidon_point_prod_field [Fintype F] [Fintype W.Point]
+    [DecidableEq W.Point] (ha₁ : W.a₁ = 0) (hcard : (Fintype.card W.Point : F) ≠ 0) :
+    ∃ S : Finset (W.Point × F), S.IsBabaiSosSidon ∧ Fintype.card W.Point - 1 ≤ 2 * #S := by
+  obtain ⟨S, hS, hScard⟩ := exists_isBabaiSosSidon_genJacTwo W ha₁
+  let e := GenJacTwo.addEquivProd (W := W) (ha₁ := ha₁) hcard
+  refine ⟨S.image e, hS.image_of_injective e e.injective, ?_⟩
+  rwa [card_image_of_injective _ e.injective]
 
 end GenJac
 
