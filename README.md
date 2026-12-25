@@ -169,6 +169,10 @@ generators print).
 | `scripts/sidon_sections_kernel.cpp` | quadratic sections of `W₂(F_q) × F_q²` with a symmetry, searched for Sidon sets of `√n` elements: found for `q = 4, 8`, none for `q = 16, 32, 64` (Green 31) |
 | `scripts/sidon_sections_check.py` | two checks of that search with separate code: `q = 16` with a symmetry of order 5, `q = 32, 64` with the full symmetry (Green 31) |
 | `scripts/sidon_sections_fixed_g.cpp` | the same sections for one fixed `g`, every quadratic `h`, no symmetry: none for `q = 16`, `g = y³` (Green 31) |
+| `scripts/sidon_mixed_groups.cpp` | Sidon sets in `(ℤ/2)^a × (ℤ/3)^b`: exhaustive, by annealing, and with a symmetry (Green 31) |
+| `scripts/sidon_bad_pairs.cpp` | quadratic sections of `W₂(F_q) × F_q²` with few bad pairs, that is few collisions (Green 31) |
+| `scripts/sidon_section_deletion.cpp` | the largest Sidon subset of such a section, checked in the group: 144 of 256 points for `q = 16` (Green 31) |
+| `scripts/sidon_norm_sections.py` | for `q = r²`, the sections `g = xy`, `h = y^(r+1) + c x y^r` whose bad pairs all have `x = 0` (Green 31) |
 | `scripts/domain_converse.py` | domains of a graph unfolded from a multigraph with offsets in ℤ, joined by swaps: is the tree-like condition needed for domains? (no: `--example path-equal`) |
 | `scripts/gen_level_trees.py` | prints the levels of the enumerator as Lean search trees with witnesses (the `*Data.lean` files); the kernel checks them, nothing in it is trusted |
 | `scripts/periodic_swaps.py` | test the general swap claim on square, hexagonal, king and triangle patterns of small note grids |
