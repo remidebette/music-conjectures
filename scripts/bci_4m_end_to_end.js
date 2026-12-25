@@ -20,7 +20,7 @@
 // Limits: c' is a conjugate of t by construction, so a solution exists; the dihedral chain, the Sylow
 // normalisations and Lemma M are not run.
 // usage: node scripts/bci_4m_end_to_end.js [P1,…,Pk] [SECONDS] [SEED]
-//   e.g. node scripts/bci_4m_end_to_end.js 3,5 120 1     (n = 60)
+//   e.g. node scripts/bci_4m_end_to_end.js 3,5 60 1     (n = 60; the first argument is the odd primes, not n)
 //   SECONDS is capped at 280; checked between instances.
 //   Controls (environment CONTROL): 'nostage1' skips stage 1 of Lemma Q when H_i meets Z_4 in 0;
 //   'onestage' replaces both stages by the Lemma Q of the 2m case with pieces indexed by Z_4 and

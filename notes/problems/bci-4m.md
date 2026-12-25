@@ -1,4 +1,4 @@
-# BCI for `n = 4m`: what the uniform route gives, and the one lemma it lacks
+# BCI for `n = 4m`: a proof on paper by the uniform route, given the dihedral step
 
 The open family of the conjecture of [`bci-note-clocks.md`](bci-note-clocks.md): `n = 4m` with `m` odd,
 squarefree, with at least two primes (60, 84, 132, 140, …). `4p` is proved in Lean (`isBCI_fourP`), and
@@ -6,21 +6,24 @@ every squarefree `n` given the dihedral step (`isBCI_of_dihedralStep`, route in
 [`bci-2m-uniform-route.md`](bci-2m-uniform-route.md)). This note runs that route with `Z_4` in place of
 a prime level.
 
-**Correction after a referee pass (section 9).** Lemma M below is **false**: on 60 and 84 there are
-connected aperiodic chords, with connected complement, whose web group holds a regular uniform
-element with `r ≠ r'` (section 9.1). What the route needs is the weaker M\*, and section 9.3 proves it
-on paper for every `m` (given what 6.2\* carries over): `G` then holds a uniform flip, and conjugating by
-it gives `r = r'`. So (H2) is no longer a hypothesis; what remains is (H1) and the referee checks listed
-in 9.5. The rest of this note is left as written, with pointers to section 9 where it is wrong.
+**Status.** `Z_{4m}` is BCI for `m` odd squarefree, **on paper, given two forms of the dihedral step**:
+- **(H1)** `DihedralStep (4d)` for `d | m`, `d > 1`. This is **open**: the cited theorem, as quoted in
+  section 2.1, does not cover these groups, and that includes the smallest cases `4p` and 12;
+- **the squarefree dihedral step** for the divisors of `2m` that are neither 1 nor prime, the hypothesis
+  of `isBCI_of_dihedralStep`: the cited theorem for the odd ones, our Lemma 4.1 of
+  [`bci-210-proof.md`](bci-210-proof.md) for the even ones. It is needed for the periodic chords, which
+  reduce to the divisors `d` and `2d`.
 
-**Status in one paragraph (as first written).** On paper, not refereed, not in Lean. With `Z_4` as the first (coarsest)
-level, every step of the uniform route carries over (sections 2–4), the class step with a two-stage
-Lemma Q (section 4.3), except one: at the level `Z_4` the translations of `c'` on note classes and on
-block classes must agree. That is **Lemma M** (section 3). It is proved here when every odd level is
-seen by rows of both parities (Proposition 3.2), open otherwise, and holds in every computation on
-`4m` (section 6). So: **`Z_{4m}` is BCI given (H1) the dihedral step for `N = 4d`, `d | m`, `d > 1` (the
-hypothesis now used for `2m`, extended), and (H2) Lemma M on the note clocks `4d`, `d | m`.** Lemma M is
-false on 24 and on 36 (section 6.3), so a proof has to use that `8 ∤ n` and that `m` is squarefree.
+One adversarial referee read the whole note and found no mathematical gap (section 11 says what was
+traced and what was not). Nothing here is in Lean, and the conjecture for `4m` stays open as long as (H1)
+is.
+
+**How to read the note.** Sections 2–4 run the route with `Z_4` as the first (coarsest) level. They were
+first written around **Lemma M** (section 3): at the level `Z_4` the translations of `c'` on note classes
+and on block classes agree. Lemma M is **false** (section 9.1: on 20, and on 60 with the chord and its
+complement both connected). What the route needs is the weaker **M\***, proved in section 9.3: if the two
+translations differ, `G` holds a uniform flip, and conjugating by it makes them equal. So there is no
+hypothesis (H2) any more. The parts on Lemma M are kept as a record, with pointers to section 9.
 
 Each statement is marked **[proved here]** (full proof below), **[computed]** (what and how much),
 **[carried over]** (the Lean statement or paper proof of the `2m` route applies with the change said),
@@ -56,26 +59,49 @@ included).
   generates a subgroup of the same index, which is `H`; the component of note 0 gives an isomorphism
   of the webs of `A − a` and `B − b` on `Z_{n/e}`, and BCI there gives a unit `u` of `Z_{n/e}`, which
   lifts to a unit of `Z_n`. (Jin–Liu, Eur. J. Combin. 31 (2010), Lemma 2.8, p. 1259, as quoted in
-  `bci-note-clocks.md`, is the general form.) This reduction is needed: Lemma M fails for
-  disconnected chords (on 12, `{0, 2}`, `{0, 2, 4, 6}`, all inside the even notes).
+  `bci-note-clocks.md`, is the general form.) It was made for
+  Lemma M, which fails for disconnected chords (on 12, `{0, 2}`, `{0, 2, 4, 6}`, all inside the even
+  notes).
 
-So below `A` is aperiodic and connected. *(Section 9.1: as stated, with `A` connected only, Lemma M
-already fails on 20. The complement has the same web group and the same rows up to complement, and
-BCI holds for `A` exactly when it holds for `Z_n \ A`, so one may also assume `Z_n \ A` connected;
-Lemma M is false even then, from 60 on.)*
+*Remark: the second reduction is correct but not needed.* The complement has the same web group and the
+same rows up to complement, and BCI holds for `A` exactly when it holds for `Z_n \ A`, so one may also
+assume `Z_n \ A` connected. But Lemma M is false even then, from 60 on (section 9.1), and its replacement
+9.3 uses neither connectedness; nor does the rest of the route, which in Lean assumes only that `A` is
+aperiodic. So the proof assumes `A` aperiodic, and nothing else; "connected" matters only in the
+statements about Lemma M (sections 3, 6 and 9.1).
 
 ## 2. From chords to the normal form
 
 **2.1 The chain** [carried over, given (H1)]. The two dihedral groups `R = ⟨t, d⟩`, `R' = ⟨c', σ⟩` of
 order `8m` on the `8m` points, with the same sides, as in step 3 of the uniform route. Apply the
 dihedral step to `N = 4m` (largest prime `p_k`, odd), then to the quotient `D_{8m/p_k}` with `p_{k−1}`,
-and so on (`exists_chain`, whose proof does not use that the cofactor is 2). It stops at the blocks of
-size `m`, the classes mod 4, with the quotient `D_8` on `4 + 4` points: the subgroup of order `m` of `⟨t⟩`
-has as orbits the classes. The step is used for `N = 4d`, `d | m`, `d > 1`, and never for `N = 4`.
+and so on. The last step used is `DihedralStep (4p_1)`: with `ℓ = p_1` it makes the orbits of `t^4` and of
+the conjugate of `c'^4` equal, which are directly the classes mod 4, four blocks on each side.
+
+*The Lean statement needs a small generalisation.* `exists_chain` (`BCIBlockChain`) assumes that every
+level is prime (`hpr`) and that the levels increase (`StrictMono p`). With 4 as first level both fail: 4 is
+not prime, and `4 > 3` when `3 | m`. Its proof uses them in two places only, at a level `l ≥ 1` (it never
+applies the step at level 0):
+- `hdiv`: `cnt (l+1) / p_l = cnt l`, which needs `p_l > 0`; the step itself needs `p_l` prime, for `l ≥ 1`;
+- `hmax`: every prime of `cnt (l+1) = 4 p_1 ⋯ p_l` is at most `p_l`. The primes are 2 and `p_1 < ⋯ < p_l`, all
+  at most `p_l` since `p_l` is odd. (Lean's proof reads each prime off a prime level; for the level 4 one
+  says instead that a prime dividing 4 is 2.)
+
+Both facts stay true, so the chain holds with first level 4; this version is not written in Lean.
 
 **(H1) DihedralStep (4d).** Two regular dihedral groups of order `8d` on one set, the cyclic halves
 with the same two orbits; `ℓ` the largest prime of `d`. Some `g` in the group they generate makes the
-orbits of the subgroups of order `ℓ` of the two cyclic halves equal. *Status:* [open] as a cited
+orbits of the subgroups of order `ℓ` of the two cyclic halves equal.
+
+*Where it is used.* For an aperiodic chord on `4m` the chain uses it at `N = 4 p_1 ⋯ p_l`, `l = 1, …, k`, with
+`ℓ = p_l`, and nowhere else; the periodic chords, through the divisors `4d`, use it at the same kind of `N`
+for the primes of `d`. So:
+- `l = 1` is included: `DihedralStep (4p)`, `p` prime, is needed and is **proved nowhere**. That `Z_{4p}` is BCI
+  (`isBCI_fourP`) does not supply it: that theorem is about chords, this one about any two dihedral groups;
+- `DihedralStep 4` is never used;
+- `DihedralStep 12` is used whenever `3 | m`, since then `p_1 = 3`.
+
+*Status:* [open] as a cited
 result. As the notes quote DMMS Definition 2.6 (arXiv:2602.08802, p. 4), the family `𝓡` holds
 `Z_n × R_2` (direct) and `Z_n ⋊ ⟨y⟩` with `⟨y⟩` cyclic of order 2, 4 or 8, `n` odd. `D_{8d}` is neither:
 its Sylow 2-subgroup is `D_8`, not cyclic, and it is not a direct factor (the reflections invert
@@ -201,13 +227,26 @@ From here on `c'` acts as `+1` on `y_0`, notes and blocks.
 **4.1 6.2\*, Lemma Theta, Lemma S, Lemma T, twins** [carried over]: all at odd levels; the
 `Z_4`-coordinate enters only through positions.
 
-**4.2 Lemma Tr** [carried over, with (b′)]. `c = [Z_{M_i} : H_i] = h_i · ∏ (odd primes before `i` not in
-`H_i`)` and `H_i = cZ_{M_i}`, so `{0, …, c − 1}` is a transversal (as in the `2m` text). For `ℓ` odd nothing
-changes. For `ℓ = 2`: if `h_i = 1`, Lemma Tr (a). If `h_i ∈ {2, 4}`, **(b′)**: average over the
-multiples of `h_i` below `c` (a transversal of `H_i` in the subgroup with `Z_4`-coordinate in
-`H_i ∩ Z_4`; there are `c/h_i` of them, an odd number), with `a·c/h_i ≡ 1` modulo the 2-part of
-`p_i − 1`: the 2-part of `ρ` becomes a function `f` of the `Z_4`-coordinate of the position modulo
-`H_i ∩ Z_4`. The proof of (b) applies word for word.
+**4.2 Lemma Tr** [carried over]. For `ℓ` odd nothing changes. For `ℓ = 2` use `exists_average`
+(`BCIClassStep`) as it stands: it takes a factorisation `s·K = M_i` with `K` prime to `ℓ`, and makes the
+wanted power of `ρ` periodic with period `s`. Its `ℓ` need not be prime. Take
+- `ℓ = 2^a`, the 2-part of `p_i − 1`, and the exponent `(p_i − 1)/2^a`, which is odd: that power of `ρ` carries
+  exactly the 2-part `ρ_2` (the hypothesis, `ρ^{p_i − 1}` constant, is Fermat's);
+- `s = 4`, `K = M_i/4 = p_1 ⋯ p_{i−1}`, odd.
+
+After the conjugation `ρ_2` is a function of the position modulo `4Z_{M_i}`, that is of its
+`Z_4`-coordinate (for a block fibre, of the position minus `e_0`). The new `c'` is still regular, uniform and
+in `G`, so by 6.2\*\_i `ρ` is constant on the components, the cosets of `H_i`. `H_i` is a product of
+coordinate subgroups, so `ρ_2` is a function `f` of the `Z_4`-coordinate **modulo `H_i ∩ Z_4`**.
+- `h_i = 1` (`Z_4 ⊆ H_i`): `f` is constant, and the 2-part is done.
+- `h_i ∈ {2, 4}`: `f` has `h_i` values, and 4.3 makes it constant.
+
+Take the prime 2 first; the odd primes of `p_i − 1` then follow, one at a time, as in the `2m` route.
+
+*(An earlier form quoted Lemma Tr (a) for `h_i = 1` and a variant (b′), an average over the multiples of
+`h_i`, otherwise. In the paper text, (a) asks that `ℓ` does not divide the index `c = [Z_{M_i} : H_i]`,
+which is odd when `h_i = 1`; but the case of the Lean proof without a second step asks that `ℓ` does not
+divide `M_i`, and `2 | M_i`. The form above needs neither. The script of 6.6 runs the earlier form.)*
 
 **4.3 Lemma Q in two stages** (`ℓ = 2`) [proved here, as a variant of Lemma Q whose steps are reused].
 Pieces `P_r` are the `i`-fibres whose position (minus `e_0` for blocks) has `Z_4`-coordinate `r`. Lemma Q
@@ -228,7 +267,7 @@ needs `x_r ∈ H_l` at every level `l` seen by a within row and a between row; s
   `Z_4 ⊆ H_l` and `E_0 ∈ H_l`. Afterwards the 2-part of `ρ` is constant.
 
 Steps 3 (`(T_P)`, `(I_P)`), 5–8 of Lemma Q concern odd levels and the rows' periods, and are used as they
-stand. *Not refereed.*
+stand.
 
 **4.4 Equal translations, next level** [carried over]: `b M_i ≡ 1 (mod p_i)` exists, `M_i = 4 ∏_{j<i} p_j`
 being prime to `p_i`; the power that makes `c'` act as `+1` below `i + 1` is chosen prime to `n`.
@@ -236,18 +275,21 @@ being prime to `p_i`; the power that makes `c'` act as `+1` below `i + 1` is cho
 **4.5 Conclusion** [carried over]. After the last level a power of `c'` prime to `n` is conjugate to `t` in
 `G` (`exists_conj_pow_eq_shift`), and Babai's criterion gives BCI for `A`.
 
-**Theorem (conditional)** [on paper; (H2) is removed by section 9.3]. *`Z_{4m}` is BCI if (H1) holds for every `N = 4d`, `d | m`, `d > 1`,
-the dihedral step of the squarefree theorem holds for the divisors of `2m` that are neither 1 nor prime,
-and (H2) Lemma M (or M\*) holds for the connected aperiodic chords on `4d`, for every `d | m`.* (`4d` with
-`d` prime is known, and there Lemma M\* holds.)
+**Theorem (conditional)** [on paper]. *Let `m` be odd squarefree. `Z_{4m}` is BCI if*
+- *(H1) the dihedral step holds for every `N = 4d`, `d | m`, `d > 1`, and*
+- *the dihedral step holds for the divisors of `2m` that are neither 1 nor prime (the hypothesis of the
+  squarefree theorem: the cited theorem for the odd ones, Lemma 4.1 of `bci-210-proof.md` for the even
+  ones).*
+
+If `c'` is mixed (`r ≠ r'`) after 2.3, conjugate first by the flip of section 9.3; then sections 4.1–4.5 apply.
 
 ## 5. The three placements of `Z_4` (item asked: which makes the level step work)
 
 | Placement | Chain | Sylow | 6.2\* at `Z_4` | Class step / equal translations | Verdict |
 |---|---|---|---|---|---|
-| (a) first (coarsest) | the chain from the largest prime ends there by itself | `D_4`: translations (2.2) | is Lemma M (3) | fine (4.2–4.4) | **works, given Lemma M** |
+| (a) first (coarsest) | the chain from the largest prime ends there by itself | `D_4`: translations (2.2) | replaced by M\* (9.3) | fine (4.2–4.4) | **works, given (H1)** |
 | (b) last (finest), fibres `x + mZ_n` | needs blocks of size 2 and 4 first: not what the dihedral step gives (largest prime) | fine (`D_4` per fibre, normaliser `D_4`) | **fails**: rows can be 2-periodic without being constant, and then `ρ` differs by 2 across them (computed, 6.2) | multipliers `±1` | breaks at 6.2\* |
-| (c) split `2Z_4 < Z_4` at the top | as (a) | fine | fine | equal translations fail at the second `Z_2` (`M = 2 = p`, 3.6) | the same lemma as (a) |
+| (c) split `2Z_4 < Z_4` at the top | as (a) | fine | fine | equal translations fail at the second `Z_2` (`M = 2 = p`, 3.6) | asks for M\*, as (a) |
 
 ## 6. Computations
 
@@ -258,7 +300,8 @@ groups come from `scripts/bci_web_aut.js`.
 **6.1 Regular elements on the classes mod 4** (`bci_4m_classes.js`) [computed]. For each chord, every
 regular element of `G` (listed, or 20000 random elements of `G` when `|G| > 10^5`), classified by its
 action on note classes / block classes: translation `T_r`, or a non-affine 4-cycle (before the Sylow
-step of 2.2, which turns these into translations). Counted too: flips, and `M2` elements (fixing every
+step of 2.2, which turns these into translations). Counted too: flips (of either orientation: notes translated and
+blocks negated, or the reverse), and `M2` elements (fixing every
 note class, moving block classes by 2).
 
 | `n` | chords (connected, aperiodic) | regular elements with `T_r` on notes, `T_{r'}` on blocks, `r ≠ r'` | flips |
@@ -272,7 +315,7 @@ note class, moving block classes by 2).
 
 `M2` elements do occur on connected chords (12: `{0, 2, 3, 5}`, `|G| = 48`; 20: `{0, 5, 6, 11}`; 60: 15 seen),
 so the stronger "`G` has no element of class action (identity, `+2`)" is false; Lemma M needs regularity.
-Disconnected chords on 12 do have mixed regular elements and flips, hence the reduction of section 1.
+Disconnected chords on 12 do have mixed regular elements and flips, hence the second reduction of section 1.
 
 **6.2 `Z_4` as the last level** (`bci_4m_last_level.js`) [computed]. On 12, all 973 connected aperiodic
 chords: of the regular elements that keep the 4-point fibres and act on them by maps in `D_4`, 2736 have
@@ -285,7 +328,7 @@ such elements. This is placement (b) failing at 6.2\*.
 translates each class mod 4, by amounts differing by 4 in the `Z_8`-coordinate (`scripts/bci_4m_piecewise_flip.js 24`
 finds 1680 connected aperiodic chords with such flips). On 36,
 `{0,1,2,6,8,12,14,18,20,24,26,30,31,32}`: mixed regular elements and flips, the flip's shifts differing by
-elements of `3Z_9`. Both note clocks are not BCI anyway; what this says is that a proof of Lemma M has to
+elements of `3Z_9`. Both note clocks are not BCI anyway; what this said is that a proof of Lemma M had to
 use `8 ∤ n` and `m` squarefree (the "half twin" by 4 in `Z_8` and the slide by `3Z_9` are what these flips
 are made of).
 
@@ -311,7 +354,7 @@ form, though 36 has flips of another form). 60: 2·10⁶ random maps of 15⁷ �
 Calibrated on 24 (1680 chords found). A narrow family: flips need not translate each class.
 
 **6.6 The odd levels end to end** (`bci_4m_end_to_end.js`, seed 1, 240 s each) [computed]. `c'` is built
-uniform with equal level-0 translations (Lemma M assumed), chords as unions of difference classes of
+uniform with equal level-0 translations (assumed; section 9.3 gives them), chords as unions of difference classes of
 `⟨t, c'⟩`; the script runs the level step of section 4 and checks each conjugator edge by edge and
 `c' = t` at the end.
 
@@ -330,7 +373,9 @@ Lemma M are not run.
 A generator of mixed `c'` as conjugates of `t` by uniform maps with a flip at level 0 (not kept) found no
 connected aperiodic chord on 12–84, but it also found none on 24 and 36, where they exist: it says nothing.
 
-## 7. The first unproved lemma, and what to check in the papers (superseded for Lemma M by section 9)
+## 7. The route before section 9, and what to check in the papers
+
+*The part on Lemma M is superseded by section 9; the list on the papers, which bears on (H1), stands.*
 
 **Most promising route:** placement (a), sections 2–4, with **Lemma M** as the one new lemma at the 2-part,
 and (H1) as the cited one. By Propositions 3.2 and 3.4, the open case of Lemma M is:
@@ -364,9 +409,10 @@ web forces `A_ev` to have the period `o_B − o_N` and `A_odd` the period `o_B +
 ## 8. Lean
 
 Nothing written. The parts marked [carried over] need the Lean files generalised from
-`Pt p = ∀ i, ZMod (p i)` with prime `p i` to one coordinate `ZMod 4` (uniform maps with level-0 part in
-`D_4`, `Hsub` with a `Z_4`-part, Lemma Tr (b′), the two-stage Lemma Q); `slice_add_eq` is already stated for
-a commutative `q`-group of layers. Worth doing only once Lemma M is settled.
+`Pt p = ∀ i, ZMod (p i)` with prime `p i` to one coordinate `ZMod 4`: uniform maps with level-0 part in
+`D_4`, `Hsub` with a `Z_4`-part, `exists_chain` with first level 4 (2.1), and the two-stage Lemma Q (4.3).
+`exists_average` keeps its form (4.2), and `slice_add_eq` is already stated for a commutative `q`-group of
+layers. New: the flip of 9.3. (H1) would be a hypothesis, as the dihedral step is now.
 
 ## 9. Referee pass: Lemma M is false, M\* holds
 
@@ -375,8 +421,10 @@ a commutative `q`-group of layers. Worth doing only once Lemma M is settled.
 *On 20, with `A` connected.* `A = {0,1,2,3,5,6,7,9,11,13,15,16,17,19}`: the odd rows are full, row 0 is
 `{0, 1} ⊂ Z_5`, row 2 is `{1, 2} = −{0, 1} + 2`. It is aperiodic and connected, but its complement lies in
 the even notes. `bci_4m_classes.js` lists all of `G` (`|G| = 800`): 40 regular elements with `r ≠ r'`, and
-400 flips. So the reduction of section 1 must also make the complement connected (it can: `G` and the
-rows are the same up to complement).
+200 flips in the sense of section 3 (note classes translated, block classes negated); with the other
+orientation as well (notes negated, blocks translated) 400, the number the script prints. So a repair of
+Lemma M would also have to make the complement connected (it can: `G` and the rows are the same up to
+complement).
 
 *On `4p`, Lemma M holds for `A` and its complement connected* [proved here]. With one odd level,
 Proposition 3.2 leaves the case where it is seen by rows of one parity only, say the even ones: then
@@ -391,7 +439,8 @@ with `a_{s+2} = a_s`, the `Z_p`-coordinates of `a_0`, `a_1` different and every 
 equal to 1, is a regular uniform element of `G` with `r = 1`, `r' = 3` (a direct check of the four rows;
 `c'^4` translates every coordinate of a class by a non-zero amount). Example on 60, `p = 3`:
 `A = {0,1,6,9,10,11,14,16,19,21,29,30,31,39,40,41,44,48,49,51,58,59}`, aperiodic, `A` and its complement
-connected; all of `G` listed (`|G| = 1440`): 48 regular elements with `r ≠ r'`, 720 flips. Level 3 is seen
+connected; all of `G` listed (`|G| = 1440`): 48 regular elements with `r ≠ r'`, 360 flips in the
+sense of section 3, 720 with the other orientation as well. Level 3 is seen
 by the even rows only. The chords of this family were not reached by the samplers of 6.1. BCI is not
 in doubt here: in every instance tried, the chord that `c'` defines (label the `c'`-orbit of note 0 and
 block 0 by `0, 1, 2, …`) is an affine image of `A`.
@@ -415,10 +464,10 @@ The end point of section 7 (`c'^2 = t^2` and `c'` mixed) is the case `g = c'`, s
 then (Sylow in the centraliser of `u`, as in 2.2, and Lemma C) `c'` is conjugate to an element with
 `r = r'`: an equivalent target that does not mention `Z_4`. It is not needed below.
 
-### 9.3 Proposition (M\*): a mixed `c'` gives a uniform flip [proved here, given 6.2\* at the levels below]
+### 9.3 Proposition (M\*): a mixed `c'` gives a uniform flip [proved here]
 
 Setting: `A` aperiodic on `Z_{4m}`, `m` odd squarefree, `c' ∈ G` regular and uniform with `r' = r + 2`.
-Neither `A` nor its complement needs to be connected.
+Neither `A` nor its complement needs to be connected, so the second reduction of section 1 is not used.
 
 *Parts and twins.* Split notes and blocks by parity: `EN`, `ON`, `EB`, `OB`. Even rows join `EN–EB` and
 `ON–OB`, odd rows `EN–OB` and `ON–EB`. Let `P_ev`, `P_odd ≤ 2Z_n` be the even translations keeping
@@ -455,8 +504,14 @@ moves the block classes by `2o ≡ 2 (mod 4)`, keeps the note classes, and `h(x)
 
 Such a point exists since `h(x) − x ∈ P_ev + P_odd`, and is unique since `P_ev ∩ P_odd = 0`. In
 coordinates: on `EN`, `f` is `x` at the E and B levels and `h(x)` at the O levels; on `ON`, `h(x)` at the E
-levels and `x` at the O and B levels (at the B levels `h(x)` and `x` agree); both keep the class. So `f`
-is uniform and keeps every fibre system of the chain. It is a bijection of `EN`: `x ↦ (x mod P_ev,
+levels and `x` at the O and B levels (at the B levels `h(x)` and `x` agree).
+
+*The classes.* That description leaves out the `Z_4`-coordinate. The `Z_4`-parts of `P_ev` and `P_odd` are
+subgroups of `2Z_4 = {0, 2}`, and they are not both `{0, 2}`: `2m` would then lie in `P_ev ∩ P_odd = 0`. So
+one of the two groups has `Z_4`-part 0, and `f(x)` has, modulo 4, the class of `x` or of `h(x)`, which are
+the same since `h` keeps the note classes. Hence `f` keeps every note class.
+
+So `f` is uniform and keeps every fibre system of the chain. It is a bijection of `EN`: `x ↦ (x mod P_ev,
 x mod P_odd)` identifies `EN` with the fibre product of `EN/P_ev` and `EN/P_odd` over `EN/Q`, and `f` is
 `(a, b) ↦ (a, h̄(b))`, where `h̄` (the map `h` induces on `EN/P_odd`) is a bijection that keeps each coset of
 `Q`. The same on `ON`. Edges:
@@ -467,14 +522,13 @@ x mod P_odd)` identifies `EN` with the fibre product of `EN/P_ev` and `EN/P_odd`
 
 So `f ∈ G`. It keeps every note class, fixes the even block classes and exchanges 1 and 3: on block
 classes it is `y_0 ↦ −y_0`. That is a uniform flip, and `f c' f^{−1}` acts by `+r` on both sides: Good at
-level 0 after a power, and section 4 takes over. ∎
+level 0 after a power, and section 4 takes over. The conjugation disturbs no later level: each later step
+asks of the current element only that it is uniform, regular and in `G`, and `f c' f^{−1}` is. ∎
 
 *Where the hypotheses enter.* `m` odd: `E_0` exists, `c_l` is odd in Step 1, and `o` is odd in Step 2
 (the line where `p_l = 2` would break it). `m` squarefree: the levels are prime, so uniform maps are
-affine at each level and unitriangular ones have odd order; and 6.2\*. `8 ∤ n` enters only before, in the
-Sylow step 2.2 (with `Z_8` the class action need not be a translation). The negative controls 24 and 36
-of 6.3 are not counterexamples to M\*: they have flips; what fails there is elsewhere (6.4; for 36 the
-normal form itself).
+affine at each level and unitriangular ones have odd order; and 6.2\*. The chords on 24 and 36 of 6.3 are
+not counterexamples to M\*: they have flips. What fails on those note clocks is elsewhere (section 10).
 
 ### 9.4 Tests (`scripts/bci_4m_flip.js`) [computed]
 
@@ -498,7 +552,22 @@ Every mixed instance had a level of kind E or O, as Proposition 3.2 says it must
 are of a narrow form (multipliers ±1, the data depending on the parity of the class), or elements of the
 groups of such chords; none of the tests reaches a `c'` with non-constant multipliers at a B level.
 
-### 9.5 What the first section-by-section read found, and what to check hardest
+**What these tests cannot cover** [proved here]. *On 60 and 84, and for any `m` with two primes, a mixed
+element has multiplier 1 at every B level.* So there Step 1 is never tested on a `c'` whose multipliers vary.
+- By Proposition 3.2 the two levels are not both B; let `l` be a B level, if there is one, and `j` the other.
+- `Z_4 ⊆ H_l`, as at every B level.
+- If `j < l`: one of `A_ev`, `A_odd` is invariant under `C_j`, and it has rows seen at `l`, so `N*_l` holds two
+  positions that differ by a generator of `C_j`, and `C_j ⊆ H_l`. So `H_l = Z_{M_l}`. If `l < j`, then `M_l = 4` and
+  `H_l = Z_{M_l}` already.
+- So there is one `l`-component on a side, `ρ_l` is constant (6.2\*\_l), and by (F2) the multiplier of `c'` at
+  level `l` is 1. ∎
+
+For any `m` the same argument puts `C_j ⊆ H_l` for every E or O level `j < l`; multipliers that vary at a B
+level therefore need a second B level before it, and an E or O level somewhere. That takes three odd primes,
+so 420 is the first `n` where such a case can exist. No such instance was built: the 60 chords on 420 above
+are of the narrow form. For this case 9.3 rests on its proof alone.
+
+### 9.5 What a first section-by-section read found
 
 - *Reductions (1).* Correct, with the complement added (9.1). Periodic chords: the divisors `d`, `2d`
   are squarefree, `4d` by induction; a unit of `Z_{n/e}` lifts.
@@ -512,14 +581,49 @@ groups of such chords; none of the tests reaches a `c'` with non-constant multip
 - *The end point of section 7.* Correct; it is the case `g = c'` of Lemma C.
 - *Lemma M.* False (9.1).
 
-To check hardest in 9.3: (i) **6.2\* for a mixed `c'` at the B levels**, which this note takes as carried
-over from the `2m` route (`rho_eq_of_nstar`) without a line-by-line check that its proof uses only
-uniformity and regularity, not `r = r'`; (ii) in Step 2, that `ḡ` is well defined and unitriangular (the
-coefficient `β` depends only on the coset); (iii) the fibre-product argument for the bijectivity of `f`;
-(iv) that `f` keeps every fibre system of the chain, so that the normal form of 2.1–2.3 survives the
-conjugation.
+The points that read left to check in 9.3 (6.2\* for a mixed `c'`, Step 2, the bijectivity of `f`, the fibre
+systems) were traced by the later referee: section 11.
 
-**State of the `4m` case after this section.** *`Z_{4m}` (`m` odd squarefree) is BCI given (H1) the
-dihedral step for `N = 4d`, `d | m`, `d > 1`, the dihedral step of the squarefree theorem for the divisors
-of `2m`, 6.2\* for mixed `c'` (9.5 (i)), and sections 2 and 4 as carried over (Lemma Tr (b′) and the
-two-stage Lemma Q, both unrefereed).* On paper only; not refereed as a whole; nothing in Lean.
+**State of the `4m` case.** *`Z_{4m}` (`m` odd squarefree) is BCI given (H1), the dihedral step for `N = 4d`,
+`d | m`, `d > 1`, and the squarefree dihedral step for the divisors of `2m` that are neither 1 nor prime.* On
+paper only; refereed once (section 11); nothing in Lean.
+
+## 10. Why this does not prove the false cases
+
+24 and 36 are not BCI (`BCINoteClocks.lean`: no multiple of 8 or 18 is), so the route has to fail there.
+
+- **24 = 8·3: step 2.2 fails.** In `Sym(4)` a 2-group that holds the 4-cycle `y ↦ y + 1` lies in `D_4`, whose
+  elements of order 4 are translations. In `Sym(8)` a regular element of a 2-group that holds `y ↦ y + 1` need
+  not be a translation: `y ↦ 5y + b`, `b` odd, is an 8-cycle, and the failures found on 24 in 6.4 are of
+  that kind. So `c'`
+  does not reach the form "translation on the classes" from which section 3 starts.
+- **36 = 4·9: the odd levels need prime levels, and `Z_9` is not one.**
+  - `eq_add_of_isPGroup` (a `q`-group on `q` points holding `y ↦ y + 1` has only translations) fails on 9
+    points: a Sylow 3-subgroup of `Sym(9)` has order 81.
+  - `single_mem_of_mem` (a subgroup with a non-zero coordinate holds that whole coordinate) fails: it
+    divides by the coordinate, and 3 is not invertible in `Z_9` (the subgroup may be `3Z_9`).
+  - 6.2\*, the class step and the normal form use these, and go with them.
+
+M\* is not what tells 24 from 60: the mixed chords found on 24 have flips (6.3). But 9.3 is written for
+`n = 4m` with `m` odd, that is `8 ∤ n`, and uses it (`E_0`, and the odd numbers `c_l` and `o`); it claims nothing
+when `8 | n`.
+
+## 11. What was refereed
+
+One adversarial referee read the whole note and found no mathematical gap.
+
+*Traced into the Lean proofs of the `2m` route, or line by line where there is none:*
+- 6.2\* for a mixed `c'` (`rho_eq_of_nstar`): primality is used at the odd levels only, and `r = r'` never;
+- Lemma T, Lemma S (b), Lemma Theta;
+- the two-stage Lemma Q (4.3) and equal translations (4.4);
+- 9.3, Steps 1 to 3, and the assembly.
+
+*Recomputed independently:* the examples of 9.1, on 20 (`|G| = 800`, 40 mixed regular elements) and on 60
+(`|G| = 1440`, 48); and that BCI holds for both chords (every regular cyclic subgroup is conjugate to the
+translations).
+
+*Not checked by that referee:* Proposition 3.4 and Lemma C (9.2), neither of which the proof uses; whether
+(H1) is true; the cited theorems, which are taken as stated.
+
+*Written in after that read, so not refereed in this form:* the generalisation of `exists_chain` (2.1), the
+new form of 4.2, and the paragraph on the classes in 9.3, Step 3.
