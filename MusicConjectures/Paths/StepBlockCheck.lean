@@ -14,7 +14,7 @@ keeps the places that it meets; it stops at a move whose edge has another colour
 * `Stock`: a start and a block as lists of numbers, `Stock.Good` what the kernel checks, and
   **`Stock.Good.isHamiltonDecomposableInto`** three Hamilton cycles for every number of blocks.
 
-The stocks are in `StepBlockStocks1.lean` and `StepBlockStocks2.lean`.
+The stocks are in `StepBlockStocks1.lean` to `StepBlockStocks4.lean`.
 -/
 
 @[expose] public section

@@ -168,6 +168,8 @@ public import MusicConjectures.Paths.StepBlocks
 public import MusicConjectures.Paths.StepBlockCheck
 public import MusicConjectures.Paths.StepBlockStocks1
 public import MusicConjectures.Paths.StepBlockStocks2
+public import MusicConjectures.Paths.StepBlockStocks3
+public import MusicConjectures.Paths.StepBlockStocks4
 public import MusicConjectures.Paths.BesideNoteClock
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases

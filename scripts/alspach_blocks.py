@@ -11,7 +11,7 @@ strand to the place above the one where it enters. Then n + k d layers have thre
 1. `python scripts/alspach_blocks.py --search 161 200 60 out.json`: for the choices that the theorems
    and the sheets leave in groups of 161 to 200 elements (alspach_lattices.py), looks for a start and a
    block, 60 seconds each, and adds them to the stocks of scripts/alspach_blocks.json.
-2. `... --lean`: writes MusicConjectures/Paths/StepBlockStocks1.lean and 2 from that file.
+2. `... --lean`: writes MusicConjectures/Paths/StepBlockStocks1.lean to 4 from that file.
 
 Computation; Lean checks each start and each block.
 """
@@ -29,7 +29,7 @@ from alspach_index_two import Product
 from alspach_lattices import BLOCKS, DATA, Lattice, Quotient, block_lattice, least, reduced, rows, sort
 
 LEAN = Path(__file__).parents[1] / "MusicConjectures" / "Paths"
-PARTS = 2  # modules, so that the kernel checks each in about a minute or less
+PARTS = 4  # modules, so that the kernel checks each in about a minute or less
 Vector = tuple[int, int, int]
 
 

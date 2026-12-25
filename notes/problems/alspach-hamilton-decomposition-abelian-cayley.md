@@ -443,15 +443,15 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   proof). The choice of `s`, `r`, `t` is known up to isomorphism by the lattice of the relations `x s + y r + z t = 0`. So the count is
   exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
   The theorems settle 13 633, the patterns alone 124, and the two theorems of the other branch the 494 others. None is left.
-  - *From 161 to 200 elements*, 26 of 13 616 are left, and *from 201 to 240*, 22 of 19 635. The blocks below settle
-    alone 19 and 8 of them. A direct search from two tours in each layer finds three tours for most of the others up to 200. We did
+  - *From 161 to 200 elements*, 23 of 13 616 are left, and *from 201 to 240*, 12 of 19 635. The blocks below settle
+    alone 22 and 18 others. A direct search from two tours in each layer finds three tours for most of the others up to 200. We did
     not add a pattern for each group: that proves nothing above.
-- **Blocks of layers that can be inserted, for every length** (`StepBlocks.lean`, `StepBlockCheck.lean`, `StepBlockStocks1.lean` and
-  `2`). The group is cut into layers, copies of a group `H`; each step stays in its layer or climbs by one. A *start* is three tours on `n`
+- **Blocks of layers that can be inserted, for every length** (`StepBlocks.lean`, `StepBlockCheck.lean`, `StepBlockStocks1.lean` to
+  `4`). The group is cut into layers, copies of a group `H`; each step stays in its layer or climbs by one. A *start* is three tours on `n`
   layers. A *block* of `d` layers ends with the same colours as the start, and leads each strand to the place above the one where it
   enters. Then the block can be inserted any number of times, so `n + k d` layers have three tours for every `k`
   (`StepBlocks.isHamiltonDecomposableInto_of_block`). The number of tours of a step does not matter.
-  - The kernel checks 17 such pairs, with 8 to 44 places in a layer, a start of 4 or 5 layers and a block of 2
+  - The kernel checks 30 such pairs, with 8 to 44 places in a layer, a start of 4 or 5 layers and a block of 2
     (`scripts/alspach_blocks.py`). Each serves an infinite family.
   - `BesideNoteClock.lean`: `ZMod 2 × ZMod 4 × ZMod n` for every even `n ≥ 4`, with `r` round the note clock of `n` notes, `4 s = 0` and
     `2 s + 2 t = 0`.
