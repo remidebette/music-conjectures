@@ -219,9 +219,12 @@ realised in `G`.
 
 *Minimal blocks of even size in Lemma 4.1.* In the proof of Lemma 4.1 (`bci-210-proof.md`) a
 minimal block inside a side can have even size `2m'`, `m' > 1` odd, `m' | m`. It is treated as the
-odd sizes are: its stabiliser in `R` is `Z_{2m'} ≤ S`, and DMMS Propositions 3.5 and 5.1 give
-blocks of an odd prime size `q | m'`. The induction then runs on the quotient by these, which is
-`D_{4m/q}`, not on the quotient by the `2m'`-blocks.
+odd sizes are: its stabiliser in `R` is `Z_{2m'} ≤ S`, and DMMS Proposition 3.5 with the proof of
+Proposition 5.1 (which transfers to `D_{4m}`) give blocks of an odd prime size `q | m'`. The
+induction then runs on the quotient by these, which is `D_{4m/q}`, not on the quotient by the
+`2m'`-blocks; the return from the quotient is written in `bci-210-proof.md`. (An earlier version
+took the quotient by the `2m'`-blocks, which does not finish: the blocks above can have size
+`2m'p > p^2`.)
 
 **The fibre step** (2qrp section 4, items 1–5) is stated for one level with prime `ℓ` and
 fibres of `ℓ` "points" (the `(i+1)`-fibres of an `i`-fibre); nothing in it depends on how many
