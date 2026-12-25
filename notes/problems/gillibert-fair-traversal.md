@@ -859,6 +859,15 @@ straight sites were proved for every p and r. That is not proved.
   n odd, have an alternating order for jumps a, b whenever a, b and n have no common factor? A
   yes for n prime, a = t and b = 1/t would settle every group of order pq. We did not find it in
   the literature; it has not been asked anywhere outside this repository.
+- Graphs that are not Cayley graphs. The conjecture is about every connected vertex-transitive
+  graph (one whose symmetries carry any vertex to any other), and everything proved here is for
+  Cayley graphs. On pq vertices there are vertex-transitive graphs that are not Cayley graphs
+  (the Petersen graph, on 10, is the smallest). For those the difficulty would be to know which
+  graphs occur, and that is where a theorem on the structure of groups could help, the Lean
+  proof of the classification of finite simple groups
+  ([AxiomMath/CFSG](https://github.com/AxiomMath/CFSG)) included; for the Cayley graphs of
+  order pq it does not, since the group is known and the open statement is about residues.
+  Not started: the papers that list these graphs are to be gathered first.
 - Lean: the link `triad ![0, 4, 9] = plr`; connectedness iff the gcd condition.
 - The same snakes for other cubic Cayley graphs with a ring structure (any group with three
   involutions where two generate a subgroup whose cosets are joined cyclically by the third), and
