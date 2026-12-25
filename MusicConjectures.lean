@@ -212,6 +212,10 @@ public import MusicConjectures.Paths.OwnSheets3
 public import MusicConjectures.Paths.OwnSheets4
 public import MusicConjectures.Paths.OwnSheets5
 public import MusicConjectures.Paths.OwnSheets6
+public import MusicConjectures.Paths.OwnSheets7
+public import MusicConjectures.Paths.OwnSheets8
+public import MusicConjectures.Paths.OwnSheets9
+public import MusicConjectures.Paths.OwnSheets10
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable

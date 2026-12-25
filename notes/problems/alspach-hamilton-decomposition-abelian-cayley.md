@@ -709,9 +709,11 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       entered, but `x` further. The theorem does not allow this shift.
     - *Patterns on a finite quotient* (`OwnPattern.lean`, `OwnPatterns.Sheet.Good.isHamiltonDecomposableInto`): three closed walks on a finite group `Q`,
       checked once by the kernel, serve every finite commutative group that maps onto `Q` with the multiples of one element `g` as kernel, if the sum of
-      moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite. The 195
-      patterns of 6 to 72 classes (`OwnSheets1.lean` to `6`, found by `scripts/alspach_own_patterns.py`) serve the 236 choices.
-    - From 76 to 100 elements there are 640 choices: 428 settled by these theorems, 3 by the other branch, 209 left.
+      moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite and
+      walks that close at different heights. The 343 patterns of 6 to 96 classes (`OwnSheets1.lean` to `10`, found by `scripts/alspach_own_patterns.py`
+      with the parity rule above) serve the 236 choices and the 264 of the next item.
+    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 264 of them by the patterns alone, 3 by the other branch, none left.
+      Most patterns serve one choice of these sizes. So they settle sizes one by one, and give no argument for all groups.
     - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
       six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8
       or 16 places. Up to the names, their sum is 0, or one is the sum of two others, or they have no relation. Going round the cycles of `a` and `b`,
