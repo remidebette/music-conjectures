@@ -675,6 +675,14 @@ p < 300 and every such r, of any order (2,037 classes up to r → −r and r →
 of the script), r² = −1 included, where an order with three step sizes does not exist. Nor is
 this proved.
 
+Nor does the design use that p is prime, or that the two other steps are inverse to each other:
+on Z/n with the steps 1 at level 0, a at level 1 and b at the last level it reads the same. The
+search finds a design in one piece with |R| ≥ (n − 2)/6 for every odd n from 9 to 119 and every
+two steps a ≤ b strictly between 1 and n/2, each coprime to n (23,820 cases, the mode `odd`;
+a = b is allowed, and a = b = (n − 1)/2 is where it needs the most starts). So the statement to
+prove can be put for every odd n and every two such steps, which is the form an induction on n
+would need. Not proved either.
+
 *How far inside the bound (by script; not proved).* A Hamiltonian path has at least p − 1 edges
 of n, and one with p − 1 is a turning order; the bound allows 2(pq − 1)/(q + 1), from 67% more
 for q = 5 to nearly twice as many for large q. A second search grows one path coset by coset
