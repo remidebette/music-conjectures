@@ -50,36 +50,20 @@ theorem Route.isHamiltonian [Fintype V] [DecidableEq V] {u v : V} {S : Set V} (h
     (hS : ∀ x, x ∈ S)
     (huv : G.Adj v u) (h3 : 3 ≤ Fintype.card V) : G.IsHamiltonian := by
   obtain ⟨p, h1, h2⟩ := h
-  refine fun _ => ⟨v, .cons huv p, ?_⟩
-  rw [Walk.isHamiltonianCycle_iff_isHamiltonian_tail_and_le_card, Nat.card_eq_fintype_card]
-  refine ⟨?_, h3⟩
-  have hnodup : p.support.Nodup := by
-    rw [← Multiset.coe_nodup, ← Multiset.toFinset_card_eq_card_iff_nodup]
-    have : (p.support : Multiset V).toFinset = Finset.univ := by ext x; simp [h2 x (hS x)]
-    rw [this, Finset.card_univ, Multiset.coe_card, Walk.length_support, h1]
-  have : p.IsHamiltonian := fun x => List.count_eq_one_of_mem hnodup (h2 x (hS x))
-  simpa using this
+  have hp : p.IsHamiltonian := Walk.isHamiltonian_iff_support_get_bijective.2
+    ((Fintype.bijective_iff_surjective_and_card _).2 ⟨fun x => List.mem_iff_get.1 (h2 x (hS x)), by simp [h1]⟩)
+  exact hp.isHamiltonian_of_adj huv.symm (by omega)
 
 /-- The route along a list. -/
 theorem Route.ofList {P : Type*} (φ : P → V) {R : P → P → Prop} (hR : ∀ x y, R x y → G.Adj (φ x) (φ y)) (x : P)
     (l : List P) (h : (x :: l).IsChain R) :
     Route G (φ x) (φ (l.getLastD x)) (l.length + 1) {v | ∃ y ∈ x :: l, φ y = v} := by
-  induction l generalizing x with
-  | nil =>
-    refine ⟨.nil, rfl, ?_⟩
-    rintro _ ⟨y, hy, rfl⟩
-    rw [List.mem_singleton.1 hy]
-    exact Walk.start_mem_support _
-  | cons y l ih =>
-    rw [List.isChain_cons_cons] at h
-    have := (Route.single (φ x)).join (hR x y h.1) (ih y h.2)
-    rw [List.getLastD_cons]
-    obtain ⟨p, h1, h2⟩ := this
-    refine ⟨p, by rw [h1, List.length_cons]; omega, ?_⟩
-    rintro _ ⟨z, hz, rfl⟩
-    rcases List.mem_cons.1 hz with rfl | hz
-    · exact h2 _ (.inl rfl)
-    · exact h2 _ (.inr ⟨z, hz, rfl⟩)
+  have hc : ((x :: l).map φ).IsChain G.Adj := (List.isChain_map φ).2 (h.imp hR)
+  have he : ((x :: l).map φ).getLast (by simp) = φ (l.getLastD x) := by
+    rw [List.getLast_map, List.getLast_eq_getLastD]
+  refine ⟨(Walk.ofSupport _ (by simp) hc).copy (by simp) he, by simp, fun v hv => ?_⟩
+  rw [Walk.support_copy, Walk.support_ofSupport]
+  exact List.mem_map.2 hv
 
 end Route
 

@@ -1,8 +1,8 @@
 module
 
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
-public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
@@ -421,35 +421,28 @@ theorem isHamiltonian_cyclicHaar {n : ℕ} [NeZero n] (hn : 2 ≤ n) {S : Set (Z
     exact this
   have hlen : (toVertices l).length = Fintype.card (ZMod n ⊕ ZMod n) := by
     simp [toVertices, List.length_flatMap, hl0, ZMod.card, mul_two]
-  have hnd : (toVertices l).Nodup := by
-    rw [← Multiset.coe_nodup, ← Multiset.toFinset_card_eq_card_iff_nodup, Multiset.coe_card, hlen,
-      Finset.eq_univ_of_forall fun v => Multiset.mem_toFinset.2 (hmem v), Finset.card_univ]
   have hchain := isChain_toVertices hl.edge hl.chain
-  have h2 : 2 ≤ (toVertices l).length := by
-    rw [hlen, Fintype.card_sum, ZMod.card]; omega
-  refine DihedralHamiltonian.isHamiltonian_of_cyclicList _ hnd hlen
-    (by rw [hlen, Fintype.card_sum, ZMod.card]; omega) fun q hq => ?_
-  obtain ⟨i, hi, rfl⟩ := BrickHamiltonian.mem_zip_rotate_iff_exists_getElem.1 hq
-  rcases Nat.lt_or_ge (i + 1) (toVertices l).length with h1 | h1
-  · simpa [Nat.mod_eq_of_lt h1] using List.isChain_iff_getElem.1 hchain i h1
-  · -- the closing edge
-    have hfirst : (toVertices l)[0]? = some (.inl 0) := by
-      obtain ⟨p, l', rfl⟩ : ∃ p l', l = p :: l' := List.exists_cons_of_length_pos (by omega)
-      have := hl.head
-      simp only [List.map_cons, List.head?_cons, Option.some.injEq] at this
-      simp [toVertices, this]
-    have hlast : (toVertices l).getLast? = some (.inr s) := by
-      obtain ⟨l', p, rfl⟩ : ∃ l' p, l = l' ++ [p] :=
-        ⟨_, _, (List.dropLast_append_getLast (List.ne_nil_of_length_pos (by omega))).symm⟩
-      have := hl.last
-      simp only [List.map_append, List.map_cons, List.map_nil, List.getLast?_append,
-        List.getLast?_singleton, Option.some_or, Option.some.injEq] at this
-      simp [toVertices, this]
-    obtain rfl : i = (toVertices l).length - 1 := by omega
-    rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem hi, Option.some.injEq] at hlast
-    rw [List.getElem?_eq_getElem (by omega), Option.some.injEq] at hfirst
-    simp only [Nat.sub_add_cancel (by omega : 1 ≤ (toVertices l).length), Nat.mod_self, hlast,
-      hfirst]
+  have hne : toVertices l ≠ [] := List.ne_nil_of_mem (hmem (.inl 0))
+  have hp : (SimpleGraph.Walk.ofSupport _ hne hchain).IsHamiltonian := by
+    rw [SimpleGraph.Walk.isHamiltonian_iff_support_get_bijective, SimpleGraph.Walk.support_ofSupport]
+    exact (Fintype.bijective_iff_surjective_and_card _).2
+      ⟨fun v => List.mem_iff_get.1 (hmem v), by rw [Fintype.card_fin, hlen]⟩
+  have hfirst : (toVertices l).head hne = .inl 0 := by
+    obtain ⟨p, l', rfl⟩ : ∃ p l', l = p :: l' := List.exists_cons_of_length_pos (by omega)
+    have := hl.head
+    simp only [List.map_cons, List.head?_cons, Option.some.injEq] at this
+    simp [toVertices, this]
+  have hlast : (toVertices l).getLast hne = .inr s := by
+    obtain ⟨l', p, rfl⟩ : ∃ l' p, l = l' ++ [p] :=
+      ⟨_, _, (List.dropLast_append_getLast (List.ne_nil_of_length_pos (by omega))).symm⟩
+    have := hl.last
+    simp only [List.map_append, List.map_cons, List.map_nil, List.getLast?_append,
+      List.getLast?_singleton, Option.some_or, Option.some.injEq] at this
+    simp [toVertices, this]
+  refine hp.isHamiltonian_of_adj ?_ ?_
+  · rw [hfirst, hlast]
     simpa [SimpleGraph.cyclicHaar] using hs
+  · rw [SimpleGraph.Walk.length_ofSupport, hlen, Fintype.card_sum, ZMod.card]
+    omega
 
 end HaarPath
