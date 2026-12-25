@@ -1,0 +1,831 @@
+module
+
+public import KnownResults.Combinatorics.Additive.BabaiSosSidon
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+
+/-!
+# Sidon sets from the generalised Jacobian `J_{2O}(E)` of an elliptic curve
+
+For a nonsingular affine Weierstrass curve `W` over a field `F` with `W.a₁ = 0` (every elliptic
+curve in odd characteristic, and `y² + a₃ y = x³ + a₂ x² + a₄ x + a₆` in characteristic two), the
+generalised Jacobian `J_{2O}(W)` with modulus `2 · O` is the abelian group `W.Point × F` twisted by
+the chord-slope `2`-cocycle:
+
+  `(P, s) + (Q, t) = (P + Q, s + t + pointSlope W P Q)`.
+
+Here `pointSlope W P Q` is `0` if `P = 0`, `Q = 0`, or `P = -Q`, and otherwise the slope
+`W.slope x₁ x₂ y₁ y₂` of the line through `P` and `Q`.
+
+* `WeierstrassCurve.Affine.pointSlope_cocycle`: the `2`-cocycle identity
+  `pointSlope W P Q + pointSlope W (P + Q) R = pointSlope W Q R + pointSlope W P (Q + R)`,
+  proved directly in `W.CoordinateRing` from `CoordinateRing.XYIdeal_mul_XYIdeal`,
+  `CoordinateRing.XYIdeal'`, and the weighted subleading-to-leading coefficient ratio `leadRatio`
+  (no formal power series, no `IsDedekindDomain` assumption).
+* `WeierstrassCurve.Affine.GenJacTwo`: the resulting `AddCommGroup` structure on `W.Point × F`,
+  of order `|F| · |W.Point|`.
+* `WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo`: over any finite field `F`, any
+  half-set `H ⊆ W.Point \ {0}` (one element from each pair `{P, -P}`) embeds via `P ↦ (P, 0)` as
+  a Babai–Sós Sidon set `S` in `GenJacTwo W` with `|W.Point| - 1 ≤ 2 · |S|`.
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878) (generalised Jacobians of curves).
+* `notes/problems/green31-sidon-plan.md` (the slope-cocycle description of `J_{2O}(E)`).
+-/
+
+@[expose] public section
+
+open Polynomial Finset WeierstrassCurve.Affine.CoordinateRing
+open scoped Polynomial.Bivariate nonZeroDivisors
+
+namespace WeierstrassCurve.Affine
+
+/-- The image of `Y` in the coordinate ring `W.CoordinateRing`. -/
+noncomputable def mkY {F : Type*} [Field F] (W : Affine F) : W.CoordinateRing :=
+  CoordinateRing.mk W (Polynomial.X : F[X][Y])
+
+section WeightedRatio
+
+variable {F : Type*} [Field F] (W : Affine F)
+
+/-- The coordinates `(p, q) ∈ F[X] × F[X]` of `f = p + q Y` in `W.CoordinateRing`. -/
+noncomputable def coordPair (f : W.CoordinateRing) : F[X] × F[X] :=
+  ((CoordinateRing.basis W).equivFun f 0, (CoordinateRing.basis W).equivFun f 1)
+
+lemma coordPair_eq (f : W.CoordinateRing) :
+    (coordPair W f).1 • (1 : W.CoordinateRing) + (coordPair W f).2 • mkY W = f := by
+  have h := (CoordinateRing.basis W).sum_equivFun f
+  rw [Fin.sum_univ_succ, basis_zero, Fin.sum_univ_one, Fin.succ_zero_eq_one, basis_one] at h
+  exact h
+
+lemma coordPair_mk_basis (p q : F[X]) :
+    coordPair W (p • (1 : W.CoordinateRing) + q • mkY W) = (p, q) := by
+  set f := p • (1 : W.CoordinateRing) + q • mkY W
+  have h : (coordPair W f).1 • (1 : W.CoordinateRing) + (coordPair W f).2 • mkY W =
+      p • (1 : W.CoordinateRing) + q • mkY W := coordPair_eq W f
+  have h0 : ((coordPair W f).1 - p) • (1 : W.CoordinateRing) +
+      ((coordPair W f).2 - q) • mkY W = 0 := by
+    rw [sub_smul, sub_smul]
+    linear_combination h
+  obtain ⟨h1, h2⟩ := smul_basis_eq_zero h0
+  exact Prod.ext (sub_eq_zero.1 h1) (sub_eq_zero.1 h2)
+
+lemma coordPair_mul (f g : W.CoordinateRing) :
+    let (p₁, q₁) := coordPair W f
+    let (p₂, q₂) := coordPair W g
+    coordPair W (f * g) =
+      (p₁ * p₂ + q₁ * q₂ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆),
+       p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * (C W.a₁ * X + C W.a₃)) := by
+  dsimp only
+  set p₁ := (coordPair W f).1
+  set q₁ := (coordPair W f).2
+  set p₂ := (coordPair W g).1
+  set q₂ := (coordPair W g).2
+  have hfg : f * g =
+      (p₁ * p₂ + q₁ * q₂ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆)) • (1 : W.CoordinateRing) +
+      (p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * (C W.a₁ * X + C W.a₃)) • mkY W := by
+    conv_lhs => rw [← coordPair_eq W f, ← coordPair_eq W g]
+    have h1 : (p₁ • (1 : W.CoordinateRing) + q₁ • mkY W) * CoordinateRing.mk W (C p₂) =
+        (p₁ * p₂) • 1 + (q₁ * p₂) • mkY W := smul_basis_mul_C p₂ p₁ q₁
+    have h2 : (p₁ • (1 : W.CoordinateRing) + q₁ • mkY W) * mkY W =
+        (q₁ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆)) • 1 +
+        (p₁ - q₁ * (C W.a₁ * X + C W.a₃)) • mkY W := smul_basis_mul_Y p₁ q₁
+    have h3 : ((q₁ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆)) • (1 : W.CoordinateRing) +
+          (p₁ - q₁ * (C W.a₁ * X + C W.a₃)) • mkY W) * CoordinateRing.mk W (C q₂) =
+        ((q₁ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆)) * q₂) • 1 +
+        ((p₁ - q₁ * (C W.a₁ * X + C W.a₃)) * q₂) • mkY W := smul_basis_mul_C q₂ _ _
+    simp only [add_mul, mul_add]
+    have hp2 : p₂ • (1 : W.CoordinateRing) = CoordinateRing.mk W (C p₂) := by
+      rw [CoordinateRing.smul, mul_one]
+    have hq2 : q₂ • mkY W = mkY W * CoordinateRing.mk W (C q₂) := by
+      rw [CoordinateRing.smul, mul_comm]
+    rw [hp2, hq2, ← mul_assoc, ← mul_assoc, ← add_mul, ← add_mul, h1]
+    have h2' : ((W.coordPair f).1 • (1 : W.CoordinateRing) * mkY W +
+        (W.coordPair f).2 • mkY W * mkY W) =
+        (p₁ • (1 : W.CoordinateRing) + q₁ • mkY W) * mkY W := by rw [← add_mul]
+    rw [h2', h2, h3]
+    simp only [CoordinateRing.smul, map_add, map_sub, map_mul]
+    ring
+  rw [hfg, coordPair_mk_basis]
+
+/-- The weighted coefficient of `f = p + q Y` at degree `d` (`deg X = 2`, `deg Y = 3`). -/
+noncomputable def wcoeff (f : W.CoordinateRing) (d : ℕ) : F :=
+  if d % 2 = 0 then (coordPair W f).1.coeff (d / 2)
+  else if 3 ≤ d then (coordPair W f).2.coeff ((d - 3) / 2)
+  else 0
+
+/-- The weighted degree of `f = p + q Y` (`deg X = 2`, `deg Y = 3`), returning `0` on `0`. -/
+noncomputable def wdeg [DecidableEq F] (f : W.CoordinateRing) : ℕ :=
+  let (p, q) := coordPair W f
+  max (if p = 0 then 0 else 2 * p.natDegree) (if q = 0 then 0 else 2 * q.natDegree + 3)
+
+lemma wcoeff_eq_zero_of_gt [DecidableEq F] {f : W.CoordinateRing} {d : ℕ} (hd : wdeg W f < d) :
+    wcoeff W f d = 0 := by
+  simp only [wcoeff, wdeg, max_lt_iff] at hd ⊢
+  rcases hd with ⟨hp, hq⟩
+  split_ifs with hev h3
+  · by_cases hp0 : (coordPair W f).1 = 0
+    · simp [hp0]
+    · simp only [hp0, ite_false] at hp
+      exact coeff_eq_zero_of_natDegree_lt (by omega)
+  · by_cases hq0 : (coordPair W f).2 = 0
+    · simp [hq0]
+    · simp only [hq0, ite_false] at hq
+      exact coeff_eq_zero_of_natDegree_lt (by omega)
+  · rfl
+
+lemma wcoeff_wdeg_ne_zero [DecidableEq F] {f : W.CoordinateRing} (hf : f ≠ 0) :
+    wcoeff W f (wdeg W f) ≠ 0 := by
+  set p := (coordPair W f).1
+  set q := (coordPair W f).2
+  have hpq : p ≠ 0 ∨ q ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hf (by rw [← coordPair_eq W f]; change p • 1 + q • mkY W = 0; rw [h.1, h.2]; simp)
+  by_cases hp0 : p = 0
+  · have hq0 : q ≠ 0 := hpq.resolve_left (not_not.2 hp0)
+    have hwd : wdeg W f = 2 * q.natDegree + 3 := by simp [wdeg, p, q, hp0, hq0]
+    rw [hwd, wcoeff]
+    have h3 : 3 ≤ 2 * q.natDegree + 3 := by omega
+    simp [h3, q, hq0]
+  · by_cases hq0 : q = 0
+    · have hwd : wdeg W f = 2 * p.natDegree := by simp [wdeg, p, q, hp0, hq0]
+      rw [hwd, wcoeff]
+      simp [p, hp0]
+    · by_cases hle : 2 * p.natDegree ≤ 2 * q.natDegree + 3
+      · have hwd : wdeg W f = 2 * q.natDegree + 3 := by
+          simp [wdeg, p, q, hp0, hq0, max_eq_right hle]
+        rw [hwd, wcoeff]
+        have h3 : 3 ≤ 2 * q.natDegree + 3 := by omega
+        simp [h3, q, hq0]
+      · have hwd : wdeg W f = 2 * p.natDegree := by
+          simp [wdeg, p, q, hp0, hq0, max_eq_left (le_of_not_ge hle)]
+        rw [hwd, wcoeff]
+        simp [p, hp0]
+
+/-- Key helper: `wcoeff (f * g) d` equals the weighted Cauchy product whenever
+`wdeg f + wdeg g - 1 ≤ d`. -/
+private lemma wcoeff_mul_eq_sum [DecidableEq F] (ha₁ : W.a₁ = 0)
+    {f g : W.CoordinateRing} {d : ℕ} (hd : wdeg W f + wdeg W g - 1 ≤ d) :
+    wcoeff W (f * g) d = ∑ a ∈ range (d + 1), wcoeff W f a * wcoeff W g (d - a) := by
+  set p₁ := (coordPair W f).1; set q₁ := (coordPair W f).2
+  set p₂ := (coordPair W g).1; set q₂ := (coordPair W g).2
+  set d₁ := wdeg W f; set d₂ := wdeg W g
+  have hmul : coordPair W (f * g) =
+      (p₁ * p₂ + q₁ * q₂ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆),
+       p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * C W.a₃) := by
+    have := coordPair_mul W f g
+    simp [ha₁, p₁, q₁, p₂, q₂] at this ⊢
+    exact this
+  have hq1_le : ∀ k, d₁ < 2 * k + 3 → q₁.coeff k = 0 := fun k hk => by
+    by_cases h0 : q₁ = 0; · simp [h0]
+    exact coeff_eq_zero_of_natDegree_lt (by
+      have : 2 * q₁.natDegree + 3 ≤ d₁ := by simp [d₁, wdeg, q₁, h0]
+      omega)
+  have hq2_le : ∀ k, d₂ < 2 * k + 3 → q₂.coeff k = 0 := fun k hk => by
+    by_cases h0 : q₂ = 0; · simp [h0]
+    exact coeff_eq_zero_of_natDegree_lt (by
+      have : 2 * q₂.natDegree + 3 ≤ d₂ := by simp [d₂, wdeg, q₂, h0]
+      omega)
+  have hq_zero : ∀ t, d₁ + d₂ < 2 * t + 6 → (q₁ * q₂).coeff t = 0 := fun t ht => by
+    rw [coeff_mul]
+    exact Finset.sum_eq_zero fun x hx => by
+      rw [mem_antidiagonal] at hx
+      by_cases h1 : d₁ < 2 * x.1 + 3
+      · simp [hq1_le x.1 h1]
+      · simp [hq2_le x.2 (by omega)]
+  have h_even_coeff : ∀ n, d₁ + d₂ - 1 ≤ 2 * n →
+      (p₁ * p₂ + q₁ * q₂ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆)).coeff n =
+        (p₁ * p₂).coeff n + if 3 ≤ n then (q₁ * q₂).coeff (n - 3) else 0 := fun n hn => by
+    rw [coeff_add]
+    congr 1
+    set Q := q₁ * q₂
+    have hexp : Q * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆) =
+        Q * X ^ 3 + (Q * C W.a₂) * X ^ 2 + (Q * C W.a₄) * X ^ 1 + Q * C W.a₆ := by ring
+    rw [hexp, coeff_add, coeff_add, coeff_add, coeff_mul_X_pow', coeff_mul_X_pow',
+      coeff_mul_X_pow', coeff_mul_C]
+    have hz2 : (if 2 ≤ n then Q.coeff (n - 2) * W.a₂ else 0) = 0 := by
+      split_ifs with h2
+      · rw [hq_zero (n - 2) (by omega), zero_mul]
+      · rfl
+    have hz1 : (if 1 ≤ n then Q.coeff (n - 1) * W.a₄ else 0) = 0 := by
+      split_ifs with h1
+      · rw [hq_zero (n - 1) (by omega), zero_mul]
+      · rfl
+    have hz0 : Q.coeff n * W.a₆ = 0 := by rw [hq_zero n (by omega), zero_mul]
+    simp only [coeff_mul_C]
+    rw [hz2, hz1, hz0, add_zero, add_zero, add_zero]
+  have h_odd_coeff : ∀ n, d₁ + d₂ - 1 ≤ 2 * n + 3 →
+      (p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * C W.a₃).coeff n =
+        (p₁ * q₂).coeff n + (q₁ * p₂).coeff n := fun n hn => by
+    rw [coeff_sub, coeff_add, coeff_mul_C, hq_zero n (by omega), zero_mul, sub_zero]
+  have hpar_eq : ∀ a ≤ d, (d - a) % 2 = 0 ↔ (d % 2 = 0 ↔ a % 2 = 0) := by omega
+  by_cases hev : d % 2 = 0
+  · rw [wcoeff, ite_eq_left hev, hmul, h_even_coeff (d / 2) (by omega)]
+    have hsplit : ∀ a ∈ range (d + 1), wcoeff W f a * wcoeff W g (d - a) =
+        (if a % 2 = 0 then p₁.coeff (a / 2) * p₂.coeff ((d - a) / 2) else 0) +
+        (if a % 2 ≠ 0 ∧ 3 ≤ a ∧ 3 ≤ d - a
+          then q₁.coeff ((a - 3) / 2) * q₂.coeff ((d - a - 3) / 2) else 0) := fun a ha => by
+      have had : a ≤ d := Nat.lt_succ_iff.1 (mem_range.1 ha)
+      unfold wcoeff
+      by_cases hae : a % 2 = 0
+      · have hde : (d - a) % 2 = 0 := by omega
+        simp [hae, hde, p₁, p₂]
+      · have hde : ¬ (d - a) % 2 = 0 := by omega
+        simp only [hae, hde, ite_false, ne_eq, not_false_eq_true, true_and, zero_add]
+        split_ifs with h1 h2 h3 <;> simp_all [q₁, q₂]
+    rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
+    congr 1
+    · rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Finset.sum_filter]
+      refine Finset.sum_nbij' (· * 2) (· / 2) ?_ ?_ ?_ ?_ ?_
+      · intro i hi; simp only [mem_filter, mem_range] at hi ⊢; omega
+      · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
+      · intro i _; omega
+      · intro a ha; simp only [mem_filter, mem_range] at ha; omega
+      · intro i hi; simp only [mem_range] at hi; dsimp only; congr 2 <;> omega
+    · rw [← Finset.sum_filter]
+      split_ifs with h3n
+      · rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+        refine Finset.sum_nbij' (fun i => 2 * i + 3) (fun a => (a - 3) / 2) ?_ ?_ ?_ ?_ ?_
+        · intro i hi; simp only [mem_filter, mem_range] at hi ⊢; omega
+        · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
+        · intro i _; omega
+        · intro a ha; simp only [mem_filter, mem_range] at ha; omega
+        · intro i hi; simp only [mem_range] at hi; dsimp only; congr 2 <;> omega
+      · symm
+        refine Finset.sum_eq_zero fun a ha => ?_
+        simp only [mem_filter, mem_range] at ha
+        omega
+  · by_cases h3d : 3 ≤ d
+    · rw [wcoeff, ite_eq_right hev, ite_eq_left h3d, hmul, h_odd_coeff ((d - 3) / 2) (by omega)]
+      have hsplit : ∀ a ∈ range (d + 1), wcoeff W f a * wcoeff W g (d - a) =
+          (if a % 2 = 0 ∧ 3 ≤ d - a then p₁.coeff (a / 2) * q₂.coeff ((d - a - 3) / 2) else 0) +
+          (if a % 2 ≠ 0 ∧ 3 ≤ a then q₁.coeff ((a - 3) / 2) * p₂.coeff ((d - a) / 2) else 0) :=
+        fun a ha => by
+          have had : a ≤ d := Nat.lt_succ_iff.1 (mem_range.1 ha)
+          unfold wcoeff
+          by_cases hae : a % 2 = 0
+          · have hde : ¬ (d - a) % 2 = 0 := by omega
+            simp only [hae, hde, ite_true, ite_false, true_and, ne_eq, not_true_eq_false,
+              false_and, add_zero]
+            split_ifs <;> simp [p₁, q₂]
+          · have hde : (d - a) % 2 = 0 := by omega
+            simp only [hae, hde, ite_true, ite_false, false_and, zero_add, ne_eq,
+              not_false_eq_true, true_and]
+            split_ifs <;> simp [q₁, p₂]
+      rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
+      congr 1
+      · rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Finset.sum_filter]
+        refine Finset.sum_nbij' (· * 2) (· / 2) ?_ ?_ ?_ ?_ ?_
+        · intro i hi; simp only [mem_filter, mem_range] at hi ⊢; omega
+        · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
+        · intro i _; omega
+        · intro a ha; simp only [mem_filter, mem_range] at ha; omega
+        · intro i hi; simp only [mem_range] at hi; dsimp only; congr 2 <;> omega
+      · rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Finset.sum_filter]
+        refine Finset.sum_nbij' (fun i => 2 * i + 3) (fun a => (a - 3) / 2) ?_ ?_ ?_ ?_ ?_
+        · intro i hi; simp only [mem_filter, mem_range] at hi ⊢; omega
+        · intro a ha; simp only [mem_filter, mem_range] at ha ⊢; omega
+        · intro i _; omega
+        · intro a ha; simp only [mem_filter, mem_range] at ha; omega
+        · intro i hi; simp only [mem_range] at hi; dsimp only; congr 2 <;> omega
+    · have hd1 : d = 1 := by omega
+      rw [wcoeff, ite_eq_right hev, ite_eq_right h3d]
+      symm
+      refine Finset.sum_eq_zero fun a ha => ?_
+      have : a = 0 ∨ a = 1 := by have := mem_range.1 ha; omega
+      rcases this with rfl | rfl <;> simp [wcoeff, hd1]
+
+/-- When `W.a₁ = 0`, the weighted degree is additive and the top two weighted coefficients obey
+the Leibniz rule. -/
+lemma wdeg_mul_and_top_two [DecidableEq F] (ha₁ : W.a₁ = 0) {f g : W.CoordinateRing}
+    (hf : f ≠ 0) (hg : g ≠ 0) :
+    wdeg W (f * g) = wdeg W f + wdeg W g ∧
+    wcoeff W (f * g) (wdeg W f + wdeg W g) = wcoeff W f (wdeg W f) * wcoeff W g (wdeg W g) ∧
+    (1 ≤ wdeg W f + wdeg W g →
+      wcoeff W (f * g) (wdeg W f + wdeg W g - 1) =
+        wcoeff W f (wdeg W f) * (if 1 ≤ wdeg W g then wcoeff W g (wdeg W g - 1) else 0) +
+        (if 1 ≤ wdeg W f then wcoeff W f (wdeg W f - 1) else 0) * wcoeff W g (wdeg W g)) := by
+  set d₁ := wdeg W f; set d₂ := wdeg W g
+  have htop : wcoeff W (f * g) (d₁ + d₂) = wcoeff W f d₁ * wcoeff W g d₂ := by
+    rw [wcoeff_mul_eq_sum W ha₁ (by omega : d₁ + d₂ - 1 ≤ d₁ + d₂)]
+    rw [Finset.sum_eq_single d₁]
+    · simp
+    · intro a ha hne
+      have : a ≤ d₁ + d₂ := Nat.lt_succ_iff.1 (mem_range.1 ha)
+      by_cases hgt : d₁ < a
+      · simp [wcoeff_eq_zero_of_gt W hgt]
+      · simp [wcoeff_eq_zero_of_gt W (by omega : d₂ < d₁ + d₂ - a)]
+    · intro hnot; exact absurd (mem_range.2 (by omega)) hnot
+  have htop_ne : wcoeff W (f * g) (d₁ + d₂) ≠ 0 := by
+    rw [htop]
+    exact mul_ne_zero (wcoeff_wdeg_ne_zero W hf) (wcoeff_wdeg_ne_zero W hg)
+  have hwd_eq : wdeg W (f * g) = d₁ + d₂ := by
+    apply le_antisymm
+    · by_contra hgt; push Not at hgt
+      have h0 : wcoeff W (f * g) (wdeg W (f * g)) = 0 := by
+        rw [wcoeff_mul_eq_sum W ha₁ (by omega)]
+        refine Finset.sum_eq_zero fun a ha => ?_
+        have : a ≤ wdeg W (f * g) := Nat.lt_succ_iff.1 (mem_range.1 ha)
+        by_cases ha1 : d₁ < a
+        · simp [wcoeff_eq_zero_of_gt W ha1]
+        · simp [wcoeff_eq_zero_of_gt W (by omega : d₂ < wdeg W (f * g) - a)]
+      exact wcoeff_wdeg_ne_zero W (mul_ne_zero hf hg) h0
+    · by_contra hlt; push Not at hlt
+      exact htop_ne (wcoeff_eq_zero_of_gt W hlt)
+  refine ⟨hwd_eq, htop, fun hpos => ?_⟩
+  rw [wcoeff_mul_eq_sum W ha₁ le_rfl]
+  have hterm : ∀ a ∈ range (d₁ + d₂ - 1 + 1),
+      wcoeff W f a * wcoeff W g (d₁ + d₂ - 1 - a) =
+        (if a = d₁ ∧ 1 ≤ d₂ then wcoeff W f d₁ * wcoeff W g (d₂ - 1) else 0) +
+        (if a = d₁ - 1 ∧ 1 ≤ d₁ then wcoeff W f (d₁ - 1) * wcoeff W g d₂ else 0) := by
+    intro a ha
+    have had : a ≤ d₁ + d₂ - 1 := Nat.lt_succ_iff.1 (mem_range.1 ha)
+    by_cases h1 : a = d₁ ∧ 1 ≤ d₂
+    · have h2 : ¬ (a = d₁ - 1 ∧ 1 ≤ d₁) := by omega
+      rw [ite_eq_left h1, ite_eq_right h2, add_zero, h1.1, show d₁ + d₂ - 1 - d₁ = d₂ - 1 by omega]
+    · by_cases h2 : a = d₁ - 1 ∧ 1 ≤ d₁
+      · rw [ite_eq_right h1, ite_eq_left h2, zero_add, h2.1,
+          show d₁ + d₂ - 1 - (d₁ - 1) = d₂ by omega]
+      · simp only [h1, h2, ite_false, add_zero]
+        by_cases ha1 : d₁ < a
+        · simp [wcoeff_eq_zero_of_gt W ha1]
+        · by_cases ha2 : a = d₁
+          · exfalso; omega
+          · by_cases ha3 : a = d₁ - 1
+            · exfalso; omega
+            · simp [wcoeff_eq_zero_of_gt W (by omega : d₂ < d₁ + d₂ - 1 - a)]
+  rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+  congr 1
+  · split_ifs with h2
+    · rw [Finset.sum_eq_single d₁]
+      · simp [h2]
+      · intro a _ hne; simp [hne]
+      · intro hnot; exact absurd (mem_range.2 (by omega)) hnot
+    · rw [mul_zero]; exact Finset.sum_eq_zero fun _ _ => by simp [h2]
+  · split_ifs with h1
+    · rw [Finset.sum_eq_single (d₁ - 1)]
+      · simp [h1]
+      · intro a _ hne; simp [hne]
+      · intro hnot; exact absurd (mem_range.2 (by omega)) hnot
+    · rw [zero_mul]; exact Finset.sum_eq_zero fun _ _ => by simp [h1]
+
+/-- The weighted subleading-to-leading coefficient ratio `wcoeff f (wdeg f - 1) / wcoeff f (wdeg f)`
+(with `0` when `wdeg f = 0`). On `Y - ℓ X - ν`, this equals `-ℓ`. -/
+noncomputable def leadRatio [DecidableEq F] (f : W.CoordinateRing) : F :=
+  if 1 ≤ wdeg W f then wcoeff W f (wdeg W f - 1) / wcoeff W f (wdeg W f) else 0
+
+lemma leadRatio_mul [DecidableEq F] (ha₁ : W.a₁ = 0) {f g : W.CoordinateRing}
+    (hf : f ≠ 0) (hg : g ≠ 0) :
+    leadRatio W (f * g) = leadRatio W f + leadRatio W g := by
+  obtain ⟨hd, htop, hsub⟩ := wdeg_mul_and_top_two W ha₁ hf hg
+  have hlf : wcoeff W f (wdeg W f) ≠ 0 := wcoeff_wdeg_ne_zero W hf
+  have hlg : wcoeff W g (wdeg W g) ≠ 0 := wcoeff_wdeg_ne_zero W hg
+  simp only [leadRatio, hd]
+  by_cases hpos : 1 ≤ wdeg W f + wdeg W g
+  · rw [ite_eq_left hpos, hsub hpos, htop]
+    split_ifs with h1 h2
+    · field_simp [hlf, hlg]; ring
+    · field_simp [hlf, hlg]; ring
+    · field_simp [hlf, hlg]; ring
+    · exfalso; omega
+  · have hf0 : ¬ (1 ≤ wdeg W f) := by omega
+    have hg0 : ¬ (1 ≤ wdeg W g) := by omega
+    simp [hpos, hf0, hg0]
+
+lemma leadRatio_one [DecidableEq F] : leadRatio W 1 = 0 := by
+  have h1 : coordPair W 1 = (1, 0) := by simpa using coordPair_mk_basis W 1 0
+  have hd : wdeg W 1 = 0 := by simp [wdeg, h1]
+  simp [leadRatio, hd]
+
+lemma leadRatio_of_isUnit [DecidableEq F] (ha₁ : W.a₁ = 0) {u : W.CoordinateRing} (hu : IsUnit u) :
+    leadRatio W u = 0 := by
+  obtain ⟨v, hv⟩ := hu.exists_right_inv
+  have hu0 : u ≠ 0 := hu.ne_zero
+  have hv0 : v ≠ 0 := fun h => by simp [h] at hv
+  have hd := (wdeg_mul_and_top_two W ha₁ hu0 hv0).1
+  rw [hv] at hd
+  have h1 : coordPair W 1 = (1, 0) := by simpa using coordPair_mk_basis W 1 0
+  have hd1 : wdeg W 1 = 0 := by simp [wdeg, h1]
+  have hdu : wdeg W u = 0 := by omega
+  simp [leadRatio, hdu]
+
+lemma leadRatio_XClass [DecidableEq F] (x : F) : leadRatio W (XClass W x) = 0 := by
+  have hp : coordPair W (XClass W x) = (X - C x, 0) := by
+    have : XClass W x = (X - C x) • (1 : W.CoordinateRing) + (0 : F[X]) • mkY W := by
+      simp [XClass, CoordinateRing.smul]
+    rw [this, coordPair_mk_basis]
+  have hne : X - C x ≠ (0 : F[X]) := X_sub_C_ne_zero x
+  have hd : wdeg W (XClass W x) = 2 := by simp [wdeg, hp, hne]
+  simp [leadRatio, hd, wcoeff, hp]
+
+lemma leadRatio_YClass_line [DecidableEq F] (x y ℓ : F) :
+    leadRatio W (YClass W (linePolynomial x y ℓ)) = -ℓ := by
+  have hp : coordPair W (YClass W (linePolynomial x y ℓ)) = (-linePolynomial x y ℓ, 1) := by
+    have : YClass W (linePolynomial x y ℓ) =
+        (-linePolynomial x y ℓ) • (1 : W.CoordinateRing) + (1 : F[X]) • mkY W := by
+      simp only [YClass, CoordinateRing.smul, map_neg, map_add, map_one, one_mul, mul_one,
+        sub_eq_add_neg, add_comm, mkY]
+    rw [this, coordPair_mk_basis]
+  have hdeg_le : (-linePolynomial x y ℓ).natDegree ≤ 1 := by
+    rw [natDegree_neg, linePolynomial]
+    refine (natDegree_add_le _ _).trans ?_
+    refine max_le ?_ (by simp)
+    refine (natDegree_C_mul_le _ _).trans (by rw [natDegree_X_sub_C])
+  have hd : wdeg W (YClass W (linePolynomial x y ℓ)) = 3 := by
+    simp only [wdeg, hp, one_ne_zero, ite_false, natDegree_one, mul_zero, zero_add]
+    split_ifs with h0
+    · simp
+    · exact max_eq_right (by omega)
+  rw [leadRatio, ite_eq_left (by omega : 1 ≤ wdeg W (YClass W (linePolynomial x y ℓ))), hd]
+  change wcoeff W (YClass W (linePolynomial x y ℓ)) 2 /
+      wcoeff W (YClass W (linePolynomial x y ℓ)) 3 = -ℓ
+  rw [wcoeff, wcoeff, hp]
+  simp [linePolynomial, coeff_C_mul, coeff_X]
+
+end WeightedRatio
+
+/-! ## The chord-slope `2`-cocycle and `GenJacTwo W` -/
+
+section GenJac
+
+variable {F : Type*} [Field F] [DecidableEq F] (W : Affine F)
+
+/-- The chord slope between two points of `W.Point`, returning `0` when either point is `0` or
+they are negatives of each other. -/
+noncomputable def pointSlope : W.Point → W.Point → F
+  | .zero, _ => 0
+  | _, .zero => 0
+  | .some x₁ y₁ _, .some x₂ y₂ _ => W.slope x₁ x₂ y₁ y₂
+
+@[simp] lemma pointSlope_zero_left (P : W.Point) : pointSlope W 0 P = 0 := rfl
+@[simp] lemma pointSlope_zero_right (P : W.Point) : pointSlope W P 0 = 0 := by
+  cases P <;> rfl
+
+lemma pointSlope_comm (P Q : W.Point) : pointSlope W P Q = pointSlope W Q P := by
+  rcases P with _ | ⟨x₁, y₁, h₁⟩ <;> rcases Q with _ | ⟨x₂, y₂, h₂⟩ <;> simp [pointSlope]
+  by_cases hx : x₁ = x₂
+  · by_cases hy : y₁ = W.negY x₂ y₂
+    · have hy' : y₂ = W.negY x₁ y₁ := by rw [hy, hx, negY_negY]
+      rw [slope_of_Y_eq hx hy, slope_of_Y_eq hx.symm hy']
+    · have hyeq : y₁ = y₂ := Y_eq_of_Y_ne h₁.left h₂.left hx hy
+      rw [hx, hyeq]
+  · rw [slope_of_X_ne hx, slope_of_X_ne (Ne.symm hx)]
+    rw [show y₁ - y₂ = -(y₂ - y₁) by ring, show x₁ - x₂ = -(x₂ - x₁) by ring, neg_div_neg_eq]
+
+lemma pointSlope_neg_cancel (P : W.Point) : pointSlope W P (-P) = 0 := by
+  rcases P with _ | ⟨x, y, h⟩
+  · rfl
+  · change W.slope x x y (W.negY x y) = 0
+    exact slope_of_Y_eq rfl (negY_negY x y).symm
+
+private noncomputable def ptIdeal : W.Point → Ideal W.CoordinateRing
+  | .zero => ⊤
+  | .some x y _ => XYIdeal W x (C y)
+
+private noncomputable def ptUnit : W.Point →
+    (FractionalIdeal W.CoordinateRing⁰ W.FunctionField)ˣ
+  | .zero => 1
+  | .some _ _ h => XYIdeal' h
+
+omit [DecidableEq F] in
+private lemma coe_ptUnit (P : W.Point) :
+    ((ptUnit W P : FractionalIdeal W.CoordinateRing⁰ W.FunctionField)) =
+      (ptIdeal W P : FractionalIdeal W.CoordinateRing⁰ W.FunctionField) := by
+  rcases P with _ | ⟨x, y, h⟩
+  · change (1 : FractionalIdeal W.CoordinateRing⁰ W.FunctionField) =
+      ((⊤ : Ideal W.CoordinateRing) : FractionalIdeal W.CoordinateRing⁰ W.FunctionField)
+    simp
+  · exact XYIdeal'_eq h
+
+private lemma add_ideal_rel (P Q : W.Point) :
+    ∃ (num den : W.CoordinateRing), num ≠ 0 ∧ den ≠ 0 ∧
+      leadRatio W den = 0 ∧ leadRatio W num = -pointSlope W P Q ∧
+      Ideal.span {den} * (ptIdeal W P * ptIdeal W Q) = Ideal.span {num} * ptIdeal W (P + Q) := by
+  rcases P with _ | ⟨x₁, y₁, h₁⟩
+  · refine ⟨1, 1, one_ne_zero, one_ne_zero, leadRatio_one W, ?_, ?_⟩
+    · change leadRatio W 1 = -pointSlope W 0 Q; simp [leadRatio_one]
+    · change Ideal.span {1} * (⊤ * ptIdeal W Q) = Ideal.span {1} * ptIdeal W (0 + Q)
+      rw [zero_add, Ideal.top_mul]
+  rcases Q with _ | ⟨x₂, y₂, h₂⟩
+  · refine ⟨1, 1, one_ne_zero, one_ne_zero, leadRatio_one W, ?_, ?_⟩
+    · change leadRatio W 1 = -pointSlope W (Point.some _ _ h₁) 0; simp [leadRatio_one]
+    · change Ideal.span {1} * (ptIdeal W (Point.some _ _ h₁) * ⊤) =
+        Ideal.span {1} * ptIdeal W (Point.some _ _ h₁ + 0)
+      rw [add_zero, Ideal.mul_top]
+  by_cases hxy : x₁ = x₂ ∧ y₁ = W.negY x₂ y₂
+  · refine ⟨XClass W x₁, 1, XClass_ne_zero x₁, one_ne_zero, leadRatio_one W, ?_, ?_⟩
+    · simp [pointSlope, slope_of_Y_eq hxy.1 hxy.2, leadRatio_XClass]
+    · have hadd : (Point.some _ _ h₁) + (Point.some _ _ h₂) = 0 :=
+        Point.add_of_Y_eq hxy.1 hxy.2
+      rw [hadd]
+      change Ideal.span {1} * (XYIdeal W x₁ (C y₁) * XYIdeal W x₂ (C y₂)) =
+        Ideal.span {XClass W x₁} * ⊤
+      rw [Ideal.span_singleton_one, Ideal.top_mul, Ideal.mul_top, hxy.1, hxy.2]
+      exact XYIdeal_neg_mul h₂
+  · set ℓ := W.slope x₁ x₂ y₁ y₂
+    refine ⟨YClass W (linePolynomial x₁ y₁ ℓ), XClass W (W.addX x₁ x₂ ℓ),
+      YClass_ne_zero _, XClass_ne_zero _, leadRatio_XClass W _, leadRatio_YClass_line W _ _ _, ?_⟩
+    rw [Point.add_some hxy]
+    change XIdeal W (W.addX x₁ x₂ ℓ) * (XYIdeal W x₁ (C y₁) * XYIdeal W x₂ (C y₂)) =
+      YIdeal W (linePolynomial x₁ y₁ ℓ) * XYIdeal W (W.addX x₁ x₂ ℓ) (C (W.addY x₁ x₂ y₁ ℓ))
+    exact XYIdeal_mul_XYIdeal h₁.left h₂.left hxy
+
+/-- **The chord-slope `2`-cocycle identity** for any Weierstrass curve with `W.a₁ = 0`. -/
+theorem pointSlope_cocycle (ha₁ : W.a₁ = 0) (P Q R : W.Point) :
+    pointSlope W P Q + pointSlope W (P + Q) R =
+      pointSlope W Q R + pointSlope W P (Q + R) := by
+  obtain ⟨n₁, d₁, hn1, hd1, hld1, hln1, hrel1⟩ := add_ideal_rel W P Q
+  obtain ⟨n₂, d₂, hn2, hd2, hld2, hln2, hrel2⟩ := add_ideal_rel W (P + Q) R
+  obtain ⟨n₃, d₃, hn3, hd3, hld3, hln3, hrel3⟩ := add_ideal_rel W Q R
+  obtain ⟨n₄, d₄, hn4, hd4, hld4, hln4, hrel4⟩ := add_ideal_rel W P (Q + R)
+  have hLHS : Ideal.span {d₁ * d₂} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R) =
+      Ideal.span {n₁ * n₂} * ptIdeal W (P + Q + R) := by
+    calc Ideal.span {d₁ * d₂} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R)
+        = Ideal.span {d₂} * ((Ideal.span {d₁} * (ptIdeal W P * ptIdeal W Q)) * ptIdeal W R) := by
+            rw [← Ideal.span_singleton_mul_span_singleton]; ring
+      _ = Ideal.span {d₂} * (Ideal.span {n₁} * (ptIdeal W (P + Q) * ptIdeal W R)) := by
+            rw [hrel1]; ring
+      _ = Ideal.span {n₁} * (Ideal.span {d₂} * (ptIdeal W (P + Q) * ptIdeal W R)) := by ring
+      _ = Ideal.span {n₁ * n₂} * ptIdeal W (P + Q + R) := by
+            rw [hrel2, ← Ideal.span_singleton_mul_span_singleton]; ring
+  have hRHS : Ideal.span {d₃ * d₄} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R) =
+      Ideal.span {n₃ * n₄} * ptIdeal W (P + Q + R) := by
+    rw [add_assoc]
+    calc Ideal.span {d₃ * d₄} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R)
+        = Ideal.span {d₄} * (ptIdeal W P * (Ideal.span {d₃} * (ptIdeal W Q * ptIdeal W R))) := by
+            rw [← Ideal.span_singleton_mul_span_singleton]; ring
+      _ = Ideal.span {d₄} * (Ideal.span {n₃} * (ptIdeal W P * ptIdeal W (Q + R))) := by
+            rw [hrel3]; ring
+      _ = Ideal.span {n₃} * (Ideal.span {d₄} * (ptIdeal W P * ptIdeal W (Q + R))) := by ring
+      _ = Ideal.span {n₃ * n₄} * ptIdeal W (P + (Q + R)) := by
+            rw [hrel4, ← Ideal.span_singleton_mul_span_singleton]; ring
+  have hcross : Ideal.span {d₁ * d₂ * (n₃ * n₄)} *
+      ((ptIdeal W P * ptIdeal W Q * ptIdeal W R) * ptIdeal W (P + Q + R)) =
+      Ideal.span {d₃ * d₄ * (n₁ * n₂)} *
+      ((ptIdeal W P * ptIdeal W Q * ptIdeal W R) * ptIdeal W (P + Q + R)) := by
+    calc Ideal.span {d₁ * d₂ * (n₃ * n₄)} *
+          ((ptIdeal W P * ptIdeal W Q * ptIdeal W R) * ptIdeal W (P + Q + R))
+        = (Ideal.span {d₁ * d₂} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R)) *
+          (Ideal.span {n₃ * n₄} * ptIdeal W (P + Q + R)) := by
+            rw [← Ideal.span_singleton_mul_span_singleton]; ring
+      _ = (Ideal.span {n₁ * n₂} * ptIdeal W (P + Q + R)) *
+          (Ideal.span {d₃ * d₄} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R)) := by
+            rw [hLHS, hRHS]
+      _ = Ideal.span {d₃ * d₄ * (n₁ * n₂)} *
+          ((ptIdeal W P * ptIdeal W Q * ptIdeal W R) * ptIdeal W (P + Q + R)) := by
+            have hsp : Ideal.span {d₃ * d₄ * (n₁ * n₂)} =
+                Ideal.span {n₁ * n₂} * Ideal.span {d₃ * d₄} := by
+              rw [Ideal.span_singleton_mul_span_singleton, mul_comm]
+            rw [hsp]; ring
+  -- Cancel the unit fractional ideal `ptUnit P * ptUnit Q * ptUnit R * ptUnit (P + Q + R)`
+  have hspan : Ideal.span {d₁ * d₂ * (n₃ * n₄)} = Ideal.span {d₃ * d₄ * (n₁ * n₂)} := by
+    let U : (FractionalIdeal W.CoordinateRing⁰ W.FunctionField)ˣ :=
+      ptUnit W P * ptUnit W Q * ptUnit W R * ptUnit W (P + Q + R)
+    have hU : (U : FractionalIdeal W.CoordinateRing⁰ W.FunctionField) =
+        (((ptIdeal W P * ptIdeal W Q * ptIdeal W R) * ptIdeal W (P + Q + R) :
+          Ideal W.CoordinateRing) : FractionalIdeal W.CoordinateRing⁰ W.FunctionField) := by
+      simp only [U, Units.val_mul, coe_ptUnit, FractionalIdeal.coeIdeal_mul]
+    have hcast : ((Ideal.span {d₁ * d₂ * (n₃ * n₄)} : Ideal W.CoordinateRing) :
+          FractionalIdeal W.CoordinateRing⁰ W.FunctionField) * (U : _) =
+        ((Ideal.span {d₃ * d₄ * (n₁ * n₂)} : Ideal W.CoordinateRing) :
+          FractionalIdeal W.CoordinateRing⁰ W.FunctionField) * (U : _) := by
+      rw [hU, ← FractionalIdeal.coeIdeal_mul, ← FractionalIdeal.coeIdeal_mul]
+      exact congrArg (fun J : Ideal W.CoordinateRing =>
+        (J : FractionalIdeal W.CoordinateRing⁰ W.FunctionField)) hcross
+    exact FractionalIdeal.coeIdeal_inj.1 (U.isUnit.mul_right_cancel hcast)
+  obtain ⟨u, hu⟩ := Ideal.span_singleton_eq_span_singleton.1 hspan
+  have hlr := congrArg (leadRatio W) hu
+  have hA0 : d₁ * d₂ * (n₃ * n₄) ≠ 0 := mul_ne_zero (mul_ne_zero hd1 hd2) (mul_ne_zero hn3 hn4)
+  rw [leadRatio_mul W ha₁ hA0 u.ne_zero, leadRatio_of_isUnit W ha₁ u.isUnit, add_zero,
+    leadRatio_mul W ha₁ (mul_ne_zero hd1 hd2) (mul_ne_zero hn3 hn4),
+    leadRatio_mul W ha₁ hd1 hd2, leadRatio_mul W ha₁ hn3 hn4,
+    leadRatio_mul W ha₁ (mul_ne_zero hd3 hd4) (mul_ne_zero hn1 hn2),
+    leadRatio_mul W ha₁ hd3 hd4, leadRatio_mul W ha₁ hn1 hn2,
+    hld1, hld2, hld3, hld4, hln1, hln2, hln3, hln4] at hlr
+  linear_combination hlr
+
+/-- The generalised Jacobian `J_{2O}(W)` of a Weierstrass curve `W` with `W.a₁ = 0`:
+pairs `(P, s) : W.Point × F` with addition `(P, s) + (Q, t) = (P + Q, s + t + pointSlope W P Q)`. -/
+@[ext]
+structure GenJacTwo (W : Affine F) (ha₁ : W.a₁ = 0) where
+  /-- The point on the elliptic curve `W`. -/
+  pt : W.Point
+  /-- The additive coordinate in `F` (the `t`-coefficient mod `t²` at `O`). -/
+  val : F
+
+namespace GenJacTwo
+
+variable {W : Affine F} {ha₁ : W.a₁ = 0}
+
+instance [DecidableEq W.Point] : DecidableEq (GenJacTwo W ha₁) :=
+  fun a b => decidable_of_iff (a.pt = b.pt ∧ a.val = b.val) GenJacTwo.ext_iff.symm
+
+instance : Zero (GenJacTwo W ha₁) := ⟨⟨0, 0⟩⟩
+noncomputable instance : Add (GenJacTwo W ha₁) :=
+  ⟨fun a b => ⟨a.pt + b.pt, a.val + b.val + pointSlope W a.pt b.pt⟩⟩
+instance : Neg (GenJacTwo W ha₁) := ⟨fun a => ⟨-a.pt, -a.val⟩⟩
+
+omit [DecidableEq F] in
+@[simp] lemma pt_zero : (0 : GenJacTwo W ha₁).pt = 0 := rfl
+omit [DecidableEq F] in
+@[simp] lemma val_zero : (0 : GenJacTwo W ha₁).val = 0 := rfl
+@[simp] lemma pt_add (a b : GenJacTwo W ha₁) : (a + b).pt = a.pt + b.pt := rfl
+@[simp] lemma val_add (a b : GenJacTwo W ha₁) :
+    (a + b).val = a.val + b.val + pointSlope W a.pt b.pt := rfl
+omit [DecidableEq F] in
+@[simp] lemma pt_neg (a : GenJacTwo W ha₁) : (-a).pt = -a.pt := rfl
+omit [DecidableEq F] in
+@[simp] lemma val_neg (a : GenJacTwo W ha₁) : (-a).val = -a.val := rfl
+
+noncomputable instance : AddCommGroup (GenJacTwo W ha₁) where
+  add_assoc a b c := by
+    ext
+    · exact add_assoc _ _ _
+    · simp only [val_add, pt_add]
+      linear_combination pointSlope_cocycle W ha₁ a.pt b.pt c.pt
+  zero_add a := by ext <;> simp
+  add_zero a := by ext <;> simp
+  add_comm a b := by
+    ext
+    · exact add_comm _ _
+    · simp only [val_add, pointSlope_comm W a.pt b.pt]; ring
+  neg_add_cancel a := by
+    ext
+    · exact neg_add_cancel _
+    · simp [pointSlope_comm W (-a.pt) a.pt, pointSlope_neg_cancel W a.pt]
+  nsmul := nsmulRec
+  zsmul := zsmulRec
+
+/-- `GenJacTwo W ha₁` has the same cardinality as `W.Point × F`. -/
+def equivProd : GenJacTwo W ha₁ ≃ W.Point × F where
+  toFun a := (a.pt, a.val)
+  invFun p := ⟨p.1, p.2⟩
+
+instance [Fintype W.Point] [Fintype F] : Fintype (GenJacTwo W ha₁) :=
+  Fintype.ofEquiv _ equivProd.symm
+
+omit [DecidableEq F] in
+lemma card [Fintype W.Point] [Fintype F] :
+    Fintype.card (GenJacTwo W ha₁) = Fintype.card W.Point * Fintype.card F := by
+  rw [Fintype.card_congr equivProd, Fintype.card_prod]
+
+end GenJacTwo
+
+/-! ## Half-set Sidon theorem in `GenJacTwo W` -/
+
+private lemma exists_half_set_neg {G : Type*} [AddCommGroup G] [DecidableEq G] (S : Finset G) :
+    ∃ H ⊆ S, (∀ P ∈ H, ∀ Q ∈ H, P + Q = 0 → P = Q) ∧ #S ≤ 2 * #H := by
+  induction S using Finset.strongInduction with
+  | H S ih =>
+    by_cases hS : S = ∅
+    · exact ⟨∅, empty_subset _, by simp, by simp [hS]⟩
+    obtain ⟨P, hP⟩ := (Finset.ne_empty_iff_nonempty).1 hS
+    set S' := (S.erase P).erase (-P)
+    have hlt : S' ⊂ S := (erase_subset _ _).trans_ssubset (erase_ssubset hP)
+    obtain ⟨H', hH'sub, hH'inv, hH'card⟩ := ih S' hlt
+    refine ⟨insert P H', insert_subset hP (hH'sub.trans ((erase_subset _ _).trans
+      (erase_subset _ _))), ?_, ?_⟩
+    · intro x hx y hy hxy
+      rw [mem_insert] at hx hy
+      rcases hx with rfl | hx <;> rcases hy with rfl | hy
+      · rfl
+      · exfalso
+        have hyneg : y = -x := eq_neg_of_add_eq_zero_right hxy
+        have hyS' : y ∈ S' := hH'sub hy
+        rw [hyneg] at hyS'
+        exact (notMem_erase _ _) hyS'
+      · exfalso
+        have hxneg : x = -y := eq_neg_of_add_eq_zero_left hxy
+        have hxS' : x ∈ S' := hH'sub hx
+        rw [hxneg] at hxS'
+        exact (notMem_erase _ _) hxS'
+      · exact hH'inv x hx y hy hxy
+    · have hP_not : P ∉ H' := fun h => (notMem_erase P S) (erase_subset (-P) _ (hH'sub h))
+      have hcard_ins : #(insert P H') = #H' + 1 := card_insert_of_notMem hP_not
+      have hcard_S' : #S ≤ #S' + 2 := by
+        have h1 : #(S.erase P) = #S - 1 := card_erase_of_mem hP
+        have h2 : #S' ≥ #(S.erase P) - 1 := by
+          by_cases hmem : -P ∈ S.erase P
+          · rw [show S' = (S.erase P).erase (-P) from rfl, card_erase_of_mem hmem]
+          · rw [show S' = (S.erase P).erase (-P) from rfl, erase_eq_of_notMem hmem]; omega
+        have hpos : 1 ≤ #S := card_pos.2 ⟨P, hP⟩
+        omega
+      omega
+
+/-- **Elliptic generalised-Jacobian Sidon set.** Over a finite field `F`, for any Weierstrass curve
+`W` with `W.a₁ = 0`, the group `GenJacTwo W ha₁` of order `|F| · |W.Point|` contains a Babai–Sós
+Sidon set `S` with `|W.Point| - 1 ≤ 2 · |S|`. -/
+theorem exists_isBabaiSosSidon_genJacTwo [Fintype F] [Fintype W.Point] [DecidableEq W.Point]
+    (ha₁ : W.a₁ = 0) :
+    ∃ S : Finset (GenJacTwo W ha₁), S.IsBabaiSosSidon ∧ Fintype.card W.Point - 1 ≤ 2 * #S := by
+  let S_all : Finset W.Point := univ.erase 0
+  obtain ⟨H, hHsub, hHneg, hHcard⟩ := exists_half_set_neg S_all
+  let f : W.Point → GenJacTwo W ha₁ := fun P => ⟨P, 0⟩
+  have hf_inj : Function.Injective f := fun _ _ h => congrArg GenJacTwo.pt h
+  refine ⟨H.image f, ?_, ?_⟩
+  · simp only [Finset.IsBabaiSosSidon, forall_mem_image]
+    intro P hP Q hQ R hR T hT heq
+    have hsum : P + Q = R + T := congrArg GenJacTwo.pt heq
+    have hℓ : pointSlope W P Q = pointSlope W R T := by
+      have := congrArg GenJacTwo.val heq
+      simpa [f] using this
+    by_cases hPQ0 : P + Q = 0
+    · have hRT0 : R + T = 0 := by rwa [← hsum]
+      exact .inr (.inr ⟨congrArg f (hHneg P hP Q hQ hPQ0), congrArg f (hHneg R hR T hT hRT0)⟩)
+    · have hP0 : P ≠ 0 := (mem_erase.1 (hHsub hP)).1
+      have hQ0 : Q ≠ 0 := (mem_erase.1 (hHsub hQ)).1
+      have hR0 : R ≠ 0 := (mem_erase.1 (hHsub hR)).1
+      have hT0 : T ≠ 0 := (mem_erase.1 (hHsub hT)).1
+      rcases P with _ | ⟨x₁, y₁, h₁⟩; · exact absurd rfl hP0
+      rcases Q with _ | ⟨x₂, y₂, h₂⟩; · exact absurd rfl hQ0
+      rcases R with _ | ⟨x₃, y₃, h₃⟩; · exact absurd rfl hR0
+      rcases T with _ | ⟨x₄, y₄, h₄⟩; · exact absurd rfl hT0
+      have hxy12 : ¬(x₁ = x₂ ∧ y₁ = W.negY x₂ y₂) := fun ⟨hx, hy⟩ =>
+        hPQ0 (Point.add_of_Y_eq hx hy)
+      have hxy34 : ¬(x₃ = x₄ ∧ y₃ = W.negY x₄ y₄) := fun ⟨hx, hy⟩ =>
+        hPQ0 (hsum ▸ Point.add_of_Y_eq hx hy)
+      set ℓ := W.slope x₁ x₂ y₁ y₂
+      have hℓ_eq : W.slope x₃ x₄ y₃ y₄ = ℓ := hℓ.symm
+      set xS := W.addX x₁ x₂ ℓ
+      set yS := W.addY x₁ x₂ y₁ ℓ
+      have hxS : W.addX x₃ x₄ ℓ = xS := by
+        have h1' := Point.add_some (h₁ := h₁) (h₂ := h₂) hxy12
+        have h2' := Point.add_some (h₁ := h₃) (h₂ := h₄) hxy34
+        rw [h1', h2'] at hsum
+        have := congrArg (fun p : W.Point => match p with | .zero => 0 | .some x _ _ => x) hsum
+        simpa [hℓ_eq, xS] using this.symm
+      have hyS : W.addY x₃ x₄ y₃ ℓ = yS := by
+        have h1' := Point.add_some (h₁ := h₁) (h₂ := h₂) hxy12
+        have h2' := Point.add_some (h₁ := h₃) (h₂ := h₄) hxy34
+        rw [h1', h2'] at hsum
+        have := congrArg (fun p : W.Point => match p with | .zero => 0 | .some _ y _ => y) hsum
+        simpa [hℓ_eq, yS] using this.symm
+      have hline12 : linePolynomial x₁ y₁ ℓ = linePolynomial xS (W.negY xS yS) ℓ := by
+        change C ℓ * (X - C x₁) + C y₁ = C ℓ * (X - C xS) + C (W.negY xS (W.addY x₁ x₂ y₁ ℓ))
+        rw [addY, negY_negY, negAddY]; simp only [map_add, map_sub, map_mul]; ring
+      have hline34 : linePolynomial x₃ y₃ ℓ = linePolynomial xS (W.negY xS yS) ℓ := by
+        rw [← hxS, ← hyS]
+        change C ℓ * (X - C x₃) + C y₃ =
+          C ℓ * (X - C (W.addX x₃ x₄ ℓ)) + C (W.negY (W.addX x₃ x₄ ℓ) (W.addY x₃ x₄ y₃ ℓ))
+        rw [addY, negY_negY, negAddY]; simp only [map_add, map_sub, map_mul]; ring
+      have hpoly : (X - C x₁) * (X - C x₂) * (X - C xS) =
+          (X - C x₃) * (X - C x₄) * (X - C xS) := by
+        have hp1 := addPolynomial_slope h₁.left h₂.left hxy12
+        have hp2 := addPolynomial_slope h₃.left h₄.left hxy34
+        rw [hℓ_eq, hxS] at hp2
+        have heq_p : W.addPolynomial x₁ y₁ ℓ = W.addPolynomial x₃ y₃ ℓ := by
+          simp only [addPolynomial, hline12, hline34]
+        rw [heq_p] at hp1
+        exact neg_injective (hp1.symm.trans hp2)
+      have hquad : (X - C x₁) * (X - C x₂) = (X - C x₃) * (X - C x₄) :=
+        mul_right_cancel₀ (X_sub_C_ne_zero xS) hpoly
+      have heval := congrArg (Polynomial.eval x₁) hquad
+      simp only [eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul] at heval
+      rcases mul_eq_zero.1 heval.symm with hx | hx
+      · have hx13 : x₁ = x₃ := sub_eq_zero.1 hx
+        have hy13 : y₁ = y₃ := by
+          have := congrArg (Polynomial.eval x₁) (hline12.trans hline34.symm)
+          simp only [linePolynomial, eval_add, eval_mul, eval_sub, eval_X, eval_C,
+            sub_self, mul_zero, zero_add, hx13] at this
+          exact this
+        have hPeqR : Point.some _ _ h₁ = Point.some _ _ h₃ := by
+          subst hx13; subst hy13; rfl
+        have hQeqT : Point.some _ _ h₂ = Point.some _ _ h₄ :=
+          add_left_cancel (hPeqR ▸ hsum)
+        exact .inl ⟨congrArg f hPeqR, congrArg f hQeqT⟩
+      · have hx14 : x₁ = x₄ := sub_eq_zero.1 hx
+        have hline_x3 : linePolynomial x₃ y₃ ℓ = linePolynomial x₄ y₄ ℓ := by
+          have hslope34 : y₃ - y₄ = ℓ * (x₃ - x₄) := by
+            by_cases h34 : x₃ = x₄
+            · have hy : y₃ ≠ W.negY x₄ y₄ := fun h => hxy34 ⟨h34, h⟩
+              have := Y_eq_of_Y_ne h₃.left h₄.left h34 hy
+              simp [h34, this]
+            · have hℓ34 : ℓ = (y₃ - y₄) / (x₃ - x₄) := by
+                rw [← hℓ_eq, slope_of_X_ne h34]
+              rw [hℓ34, div_mul_cancel₀ _ (sub_ne_zero.2 h34)]
+          simp only [linePolynomial]
+          have : C (y₃ - y₄) = C (ℓ * (x₃ - x₄)) := congrArg C hslope34
+          simp only [map_sub, map_mul] at this
+          linear_combination this
+        have hy14 : y₁ = y₄ := by
+          have := congrArg (Polynomial.eval x₁) (hline12.trans (hline34.symm.trans hline_x3))
+          simp only [linePolynomial, eval_add, eval_mul, eval_sub, eval_X, eval_C,
+            sub_self, mul_zero, zero_add, hx14] at this
+          exact this
+        have hPeqT : Point.some _ _ h₁ = Point.some _ _ h₄ := by
+          subst hx14; subst hy14; rfl
+        have hQeqR : Point.some _ _ h₂ = Point.some _ _ h₃ :=
+          add_left_cancel (by rw [add_comm (Point.some _ _ h₃)] at hsum; exact hPeqT ▸ hsum)
+        exact .inr (.inl ⟨congrArg f hPeqT, congrArg f hQeqR⟩)
+  · rw [card_image_of_injective _ hf_inj]
+    have hc : #S_all = Fintype.card W.Point - 1 := by
+      rw [card_erase_of_mem (mem_univ 0), card_univ]
+    omega
+
+end GenJac
+
+end WeierstrassCurve.Affine

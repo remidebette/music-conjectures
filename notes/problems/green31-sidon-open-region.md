@@ -4,6 +4,7 @@ Left to Solve: [Green31…abelian](https://lefttosolve.com/p/Green31.green_31.va
 Lean: `MusicConjectures/Chords/GreenSidon.lean` (the bridge) and the `Sidon*` files of
 `KnownResults/Combinatorics/Additive/`.
 Learning path: [`../learning/sidon.md`](../learning/sidon.md).
+Plan toward a general proof: [`green31-sidon-plan.md`](green31-sidon-plan.md).
 
 ## The question in plain words
 
