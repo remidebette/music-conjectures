@@ -10,8 +10,9 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 `isBCI_of_dihedralStep`: for `n` squarefree, `ZMod n` is a BCI note clock, given `DihedralStep N`
 for the divisors `N` of `n` that are neither `1` nor prime. This is a statement on two regular
 dihedral groups of order `2 N`, with no chord and no web in it (`BCIBlockChain.lean`, with its
-sources). It is a **hypothesis**, not proved in this library, and the only one: this file derives
-from it the normal form of `BCIOfNormalForm.lean` (`normalForm_of_squarefree`).
+sources). It is a **hypothesis**, and the only one: this file derives from it the normal form of
+`BCIOfNormalForm.lean` (`normalForm_of_squarefree`). `BCICyclicStepSylow.lean` proves it for some
+`N`, which gives numbers `n` with no hypothesis left.
 
 `isBCI_two_mul_of_dihedralStep` is the form of the paper proof for `2 m` notes, `m` odd: it asks for
 the step for the even divisors only, and takes from the literature that `ZMod m` is a BCI note clock
