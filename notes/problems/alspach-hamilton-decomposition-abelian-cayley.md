@@ -717,18 +717,22 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
         when its shift is `a` or `b` (`Keeps.one_long_even`). One or three fibres are left out, as for `n` odd.
       - The hypothesis on the index gives such a shift for the tour of the colour of `s`, whatever squares of the quotient are switched (`odd_shift`; the
         count is that of `LiftedOddStep.lean`). In random samples no shift was `a` or `b` when it fails for both `s` and `r`.
-    - *`n` even, index 1 and an even index* (`FibreIndexEven.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_index_even`): **`±s`, `±r`, `a`, `b`, six different
-      elements of a group of `4 n` elements, `n ≥ 8`; `2 s` and `2 r` are not in `K`; `s`, `a`, `b` generate the group; `r`, `a`, `b` generate a subgroup of
-      even index `C`; `a` or `b` is a sum of steps `±s`, `±r`: three Hamilton cycles.** `r` can take the place of `s`. The unconfirmed preprint claims this case too.
+    - *`n` even, a step of even index, the other index no larger* (`FibreStairs.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_index_even`): **`±r`, `±s`, `a`, `b`, six different
+      elements that generate a group of `4 n` elements, `n ≥ 8`; `2 r` and `2 s` are not in `K`; `r`, `a`, `b` generate a subgroup of even index `C`, and `s`, `a`, `b` one of index `D ≤ C`;
+      `C D < n`; `a` or `b` is a sum of steps `±r`, `±s`: three Hamilton cycles.** `C D < n` says that some multiple of `r` outside `K` is a multiple of `s` modulo `K`.
+      `D = 1` is the case where `s`, `a`, `b` generate the group. The unconfirmed preprint claims this case too.
       - *One square decides* (`FibreSquare.lean`, `isHamiltonDecomposableInto_of_square`). Both shifts are `0` or `a + b`. A run of an odd number of switches makes one
         tour of the first colour. Two switches leave two tours of the second one. An exchange of the edges of one square `z`, `z + s`, `z + s + r`, `z + r`, which
         alternate between the two, then joins these two and keeps the first colour in one tour. Give each lift a direction: one way for two of the four lifts of
         the quotient tour, the opposite way for the two others. Two edges can be exchanged if the new ones join the two starts and the two ends
         (`FibreExchange.lean`). The labels of all switches can be chosen around the square when `n ≥ 8` (`FibreLabels.lean`).
-      - *Such a square exists here.* Lay the quotient out in `C` columns, the classes modulo `r`. Switch one square between any two neighbour columns, at the heights
-        `0, 1, 0, …, 1, 0`. One Hamilton cycle goes up the first column, down the second one, and so on (`first_walk`). The other one crosses the columns along `s`, or
-        back and forth at the height 2, and comes to the same places (`cross_walk`). So between the last column and the first one, both look as for `C = 2`. `exists_turn`
-        finds the square there, by counting multiples modulo `n / C`.
+      - *The two edges on the second tour can point the same way or opposite ways.* The second case (`FibreOpposite.lean`, `isHamiltonDecomposableInto_of_opposite`) asks for other labels: one of the two
+        switches leaves the fibre of a corner of the square and must keep its edge. When the shift is `a + b`, this works for one of the two orders of `a`, `b`.
+      - *Such a square exists here.* Lay the quotient out in `C` columns, the classes modulo `r`, `L` places high. Switch one square between any two neighbour columns, at the heights
+        `0, 1, 0, 1, …`, then up a staircase `0, 1, …, T - 2`, with `T` the even one of `D`, `D + 1`. One Hamilton cycle goes up the first column, down the second one, and so on (`first_stairs`),
+        so its direction and lift are known on the first and the last column. In the other one, a row at the height `k` on the right of the staircase comes from the height `k + 2` on its left, for `k` up to
+        `T - 3`; the two lowest rows on the left are joined, and so are the two highest ones on the right. If two neighbour rows always had the same mark at the end, going round would
+        give a contradiction (`exists_row`, `exists_row_even`). So some two differ, and the square between them, from the last column to the first one, serves.
     - *`n` even, one step on some classes and the other step elsewhere* (`FibreDirect.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_direct`): **`±s`, `±r`, `a`, `b`,
       six different elements that generate a group of `4 n` elements, `n ≥ 6`; `M` is the subgroup of `s - r`, `a`, `b`, and `i + j` its index; `i s + j r` and `a + b`
       generate `M`; so do `j s + i r`, `a`, `b`: three Hamilton cycles.** `-r` can take the place of `r`, by symmetry. The unconfirmed preprint claims this case too.
@@ -739,31 +743,30 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - *`n` even, the other shifts* (`scripts/alspach_fibre_squares.py`, random samples in groups of 24 to 96 elements, not proof). On paper: let `o` be the order of
       `s` modulo `K`. The shift of the tour of the colour of `s` is `o s` if the index of `s` modulo `K` is odd, and 0 if it is even; the same for `r`. What is left has the shifts
       `0, 0`; `0, a + b`; or `a + b, a + b`. From 104 to 120 elements, where 73 choices were left before `FibreEven.lean`, it settles 39. The 34 others are 17, 12 and 5 of these
-      three kinds, `FibreIndexEven.lean` settles 21 of them and `FibreDirect.lean` 11 more. The last 2 have indices `5, 6` and 120 elements; two patterns of 40 classes (`OwnPattern.lean`) serve them, so none is left up to 120 elements.
+      three kinds, `FibreStairs.lean` settles 22 of them and `FibreDirect.lean` 10 more. The last 2 have indices `5, 6` and 120 elements; two patterns of 40 classes (`OwnPattern.lean`) serve them, so none is left up to 120 elements.
       - *Shifts `0, 0` or `0, a + b`.* Exchange first the edges of one square `z`, `z + s`, `z + s + r`, `z + r` that alternate between the two
         tours. Each choice sampled had two cycles with a square of the right kind: its two edges point the same way in the tour with the run, and lie on two
-        different lifts in the other tour, which then takes two switches (shift 0). That such a square exists is proved only for index 1 with an even index (`FibreIndexEven.lean`).
+        different lifts in the other tour, which then takes two switches (shift 0). That such a square exists is proved in `FibreStairs.lean`.
       - *Shifts `a + b, a + b`.* When the two cycles come from squares switched on the cosets of `s` and `r`, some choices have a square whose edges
         point the same way in at least one tour, and three tours were found for each of these. In the others every alternating square points in
         opposite ways in both tours. One such square changes both counts by one, so the parity does not move, and the search finds nothing.
         The swap below serves these.
       - *All the 34 have three tours, by computer* (`scripts/alspach_fibre_left.py 104 120`; three tours found and counted for each choice, no Lean
         proof). Which of two ways serves follows the indices of `s` and `r` modulo `K` in all 34:
-        - *One index even at least*, 24 choices, of which 21 have index 1 with an even index and one has indices `2, 2`, all proved (items above), and 2 have a pattern: the switches leave one tour of one colour and two of the other, and one alternating square,
+        - *One index even at least*, 24 choices, of which 22 are proved (`FibreStairs.lean`) and 2, with indices `5, 6`, have a pattern: the switches leave one tour of one colour and two of the other, and one alternating square,
           exchanged last, joins the two.
         - *Both indices odd*, 10 choices, all proved (`FibreDirect.lean`): exchange `s` and `r` along one class of the multiples of `s - r`, or of `s + r`, before the squares of the
           quotient are switched. The switches along the fibres are then enough. In each of the 17 choices with both indices odd or both even that
           were tried (24 to 72 and 104 to 120 elements), a run of switches then had a shift `a` or `b`, as in `FibreEven.lean`.
       - *What a proof needs.* For the swap: conditions on the group under which some `i`, `j` serve, in place of a test for each choice. For the square: that one of
-        the right kind exists for some way to split the quotient, when no index is 1. For indices `5, 6` only the patterns answer, one size at a time. It does not for every way: of the 39 choices with one index odd that were tried,
+        the right kind exists for some way to split the quotient, when `C D = n` or when the larger index is odd. It does not for every way: of the 39 choices with one index odd that were tried,
         3 had none in some of the 20 random ways.
-      - *Any even index `C`, when the other index `D` is at most `C`* (by computer, not proved: `scripts/alspach_fibre_stairs.py 12 24`). Lay the quotient out in `C` columns as in
-        `FibreIndexEven.lean`, and switch the squares at the heights `0, 1, 0, 1, …`, then up a staircase `0, 1, …, T - 2`, with `T` the even one of `D`, `D + 1`. In all the 4 695 cases with `C ≤ 12` and columns of
-        4 to 24 classes, both colours are Hamilton cycles, and a shift is `a` or `b` (2 386 cases) or a suitable square exists (2 309). `D = 1` is `FibreIndexEven.lean`.
-        On paper: a row at the height `k` on the right of the staircase comes from the height `k + 2` on its left, for `k` up to `T - 3`; the two lowest rows on the left are joined, and so are the two
-        highest ones on the right. So the `D` cycles of `s` become one. A proof needs the square between the last column and the first one, as in `exists_turn`.
-      - *From 128 to 160 elements*, 24 choices of 968 are left by the script: 5 with 128 elements, 10 with 144, 9 with 160. In 16 of them an index is even and at least the other one, the
-        case above. The 8 others have the indices `1, 1` (4 choices, 128 elements), `1, 3`, `2, 3`, `1, 5` and `4, 5`. For two of those with `1, 1` a short random search found no three tours, which says nothing against them.
+      - *When `C D = n`* (by computer, not proved: `scripts/alspach_fibre_stairs.py 12 24`). Then `s` and `r` have no common multiple outside `K`, and the quotient is a product of a cycle of `C` classes by one of `D`.
+        The same start serves in the 75 cases with `C ≤ 12`: a shift is `a` or `b` (20 cases), or there is a square with the directions and lifts asked above (55).
+        The script also takes the 4 650 cases with `C D < n`, `C ≤ 12` and columns of 4 to 24 classes, which `FibreStairs.lean` proves.
+      - *From 128 to 160 elements*, 12 choices of 968 are left by the script: 4 with 128 elements, 4 with 144, 4 with 160. In 4 of them `C D = n`, the case above: indices `6, 6` (two choices, 144 elements) and
+        `5, 8` (two, 160 elements). The 8 others have the indices `1, 1` (4 choices, 128 elements), `1, 3` and `2, 3` (144), `1, 5` and `4, 5` (160). For two of those with `1, 1` a short random search found no three
+        tours, which says nothing against them.
       - *When no square of the start helps.* On paper: for the starts of `FibreDirect.lean` whose shifts are both `0` or `a + b`, `a` or `b` being a sum of `±s`, `±r`, every alternating
         square points in opposite ways in both tours. So `FibreSquare.lean` cannot serve there, and another way to split the quotient is needed.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
@@ -771,7 +774,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,
       and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
       every choice up to 200 notes (below), so none of the 253 is left.
-      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 212 and 137 of them (the patterns serve only 73 that `n` odd does not settle, and `FibreEven.lean` settles 39 of these, `FibreIndexEven.lean` 16 and `FibreDirect.lean` 6 more), and none is left.
+      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 212 and 137 of them (the patterns serve only 73 that `n` odd does not settle, and `FibreEven.lean` settles 39 of these, `FibreStairs.lean` 16 and `FibreDirect.lean` 6 more), and none is left.
     - *`r = s + x`, with `x` one of `a`, `b`, `a + b`* (`TwoOwnOpposites.lean`, `isHamiltonDecomposableInto_of_differ`): three Hamilton
       cycles in every finite commutative group of 12 elements or more; `-r` can take the place of `r`. The layers are the copies of
       `0`, `a`, `b`, `a + b`. Going round `0`, `a`, `a + b`, `b` is a permutation of the layer and not a step of the group, so
@@ -801,7 +804,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite and
       walks that close at different heights. The 117 patterns of 8 to 96 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
       with the parity rule above) serve the 34 choices up to 72 elements, and the 33 of the next item, that no other theorem here settles.
-    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers, 42 by `FibreEven.lean`, 18 by `FibreIndexEven.lean`, 6 by `FibreDirect.lean` and 9 by the patterns alone, 3 by `LiftedOddOrder.lean` and `IndexTwoAll.lean`, none left.
+    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers, 42 by `FibreEven.lean`, 24 by `FibreStairs.lean`, 4 by `FibreDirect.lean` and 5 by the patterns alone, 3 by `LiftedOddOrder.lean` and `IndexTwoAll.lean`, none left.
       Most patterns serve one choice of these sizes. So they settle sizes one by one, and give no argument for all groups.
     - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
       six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8

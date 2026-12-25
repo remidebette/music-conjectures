@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Paths.FibreIndexEven
+public import MusicConjectures.Paths.FibreDirection
 
 /-!
 # Two steps equal to their own opposite: one step on some classes, the other step elsewhere

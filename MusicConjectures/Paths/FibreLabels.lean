@@ -7,9 +7,8 @@ public import MusicConjectures.Paths.FibreExchange
 
 `Cut` lists switches in two gaps of the second tour after which it is in two closed walks, with two
 given places on different ones (`Wheel.exists_cut`, `Wheel.Keeps.of_cut`). `exists_labels`: the
-labels
-of these two switches and of a run on the first tour can be chosen so that nothing is used twice and
-a given edge of the first tour stays free, when the run has five switches or more.
+labels of these two switches and of a run on the first tour can be chosen so that nothing is used
+twice and a given edge of the first tour stays free, when the run has five switches or more.
 -/
 
 @[expose] public section
@@ -33,8 +32,7 @@ instance (t x : Bool) (u v : Fin 4 → Bool) : Decidable (Glue t x u v) :=
 
 /-- Switches along `t₁`, `t₂` with the labels `l₁`, `l₂` that cut a tour with the shift `h`, `0` or
 `a + b`, in two. The place `k` before the first one and the place `k` moved along `d` before the
-second
-one are on different sides. -/
+second one are on different sides. -/
 def Cut (h : Fin 4) (d t₁ l₁ t₂ l₂ : Bool) (k : Fin 4) : Prop :=
   (h = 0 ∧ ((t₁ = d ∧ t₂ = (!d) ∧ l₁ = !label d k) ∨ (t₁ = (!d) ∧ t₂ = d ∧ l₂ = !label d k) ∨
     (t₁ = (!d) ∧ t₂ = (!d) ∧ l₂ = !l₁))) ∨ (h = 3 ∧ t₁ = d ∧ t₂ = !d)
