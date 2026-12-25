@@ -116,13 +116,109 @@ group. A proof for these groups needs a new construction, not a larger search.
     because `Tr(r / (r ^ 2 + r + 1)) = 1` for every `r` of `F₈` outside `{0, 1}`. The same formula
     fails for `q = 4, 16, 32, 64, 128`.
   - So `q = 2, 4, 8` all have a quadratic section of `√n` elements. For `q = 16` it is
-    undecided: an exact solver on the general quadratic case gave no answer in 3 hours.
-    - Let `θ` generate `F₁₆ˣ` (order 15). No quadratic section invariant under
-      `(x, y) ↦ (θ x, θ ^ k y)`, `g ↦ θ ^ 2 g`, `h ↦ θ ^ m h` is a Sidon set
-      (35 079 750 sections tested, 5 weight classes left out).
-    - Let `ζ = θ ^ 3` (order 5). For `m ≠ 0`, no quadratic section invariant under
-      `(x, y) ↦ (ζ x, ζ ^ k y)`, `g ↦ ζ ^ 2 g`, `h ↦ ζ ^ m h` is a Sidon set (exhaustive search).
-      The case `m = 0` is not done.
+    undecided: an exact solver on the general quadratic case gave no answer in 3 hours. The next
+    section excludes the sections with a symmetry.
+
+### Quadratic sections with a symmetry, for 16, 32 and 64
+
+The solution for `q = 8` has a symmetry of order 7. For `s ∈ F₈ˣ`, put `x ↦ s x` and
+`y ↦ s ^ 3 y`. Then `g = y ^ 3` is multiplied by `s ^ 9 = s ^ 2`, and `h = y ^ 5 + x ^ 2 y ^ 2` by
+`s ^ 15 = s ^ 8 = s`. This section looks for larger `q` with the same kind of symmetry.
+
+**Setting.** `q = 2 ^ a`, `z = (x, y) ∈ F_q ^ 2`, and the section is the set of the points
+`(x, g(z), y, h(z))` of `W₂(F_q) × F_q ^ 2`. The functions `g` and `h` are *quadratic*: sums of
+the monomials `x ^ (2 ^ i + 2 ^ j)` and `y ^ (2 ^ i + 2 ^ j)` with `i ≠ j`, and
+`x ^ (2 ^ i) y ^ (2 ^ j)`, with coefficients in `F_q`. (Terms additive in `z` change nothing.) The
+*polarisation* of `g` is `B_g(z₁, z₂) = g(z₁ + z₂) + g(z₁) + g(z₂)`. Put
+
+`C(z₁, z₂) = (x₁ x₂ + B_g(z₁, z₂), B_h(z₁, z₂))`.
+
+The section is a Sidon set exactly when `C(z₁, z₂) ≠ 0` for all nonzero distinct `z₁, z₂`. The map
+`C(z₁, ·)` is `F₂`-linear and `C(z₁, z₁) = (x₁ ^ 2, 0)`. So for a Sidon section `C(z₁, ·)` is
+bijective when `x₁ ≠ 0`, and has kernel `{0, z₁}` when `x₁ = 0` and `z₁ ≠ 0`.
+
+A *symmetry of order `R`*, for `R > 1` a divisor of `q - 1` and `s` of order `R` in `F_qˣ`, is
+`(x, y) ↦ (s x, s ^ k y)` with `g ↦ s ^ 2 g` and `h ↦ s ^ m h`. The *weight* of a monomial is the
+exponent of `s` it is multiplied by, modulo `R`: `g` has the monomials of weight 2, `h` those of
+weight `m`. As `q - 1` is odd, so is `R`.
+
+**Results.** No quadratic section with one of these symmetries is a Sidon set:
+
+| `q` | Order `R` | `k`, `m` |
+| --- | --- | --- |
+| 16 | 15, 5, 3 | all |
+| 32 | 31 | all |
+| 64 | 63 | all |
+
+The case `k = 0` is argument 1 below, for every `q`. The cases `k ≠ 0` are an exhaustive search
+(`scripts/sidon_sections_kernel.cpp`): computed, not proved. For `q = 64` the smaller orders 21, 9,
+7 and 3 are not searched, apart from what the arguments below give. Symmetries that fix `x` are not
+covered.
+
+**Argument 1: `k = 0` is impossible**, for every `q` and every `R`. Here a monomial in `y` alone has
+weight 0.
+
+- If `m ≠ 0`, neither `g` (weight 2, and `R` is odd) nor `h` has a monomial in `y` alone. So
+  `C(z₁, z₂) = 0` for all `z₁ = (0, y₁)`, `z₂ = (0, y₂)`.
+- If `m = 0`, a mixed monomial `x ^ (2 ^ i) y ^ (2 ^ j)` has weight `2 ^ i ≠ 0`, so
+  `h(x, y) = e(x) + d(y)`. Take `z₁ = (x₁, 0)` with `x₁ ≠ 0`. Then `B_h(z₁, z₂) = B_e(x₁, x₂)` is
+  `F₂`-linear in `x₂ ∈ F_q` and is 0 at `x₂ = x₁`, so it takes at most `q / 2` values. So
+  `C(z₁, ·)` is not onto `F_q ^ 2`, and not bijective.
+
+**Argument 2: order 3 with `k ≠ 0` and `m ≠ 0` is impossible**, for every `q = 4 ^ b`. Put
+`w = s ^ k`, so `1 + w + w ^ 2 = 0`. Take `z₁ = (0, y)` and `z₂ = (0, w y)` with `y ≠ 0`, and write
+`B` for `B_h` on the pairs with `x₁ = x₂ = 0`. The symmetry gives
+`B(w y, w ^ 2 y) = s ^ m B(y, w y)`. Also `w ^ 2 y = y + w y`, and `B` is bilinear over `F₂` with
+`B(u, u) = 0`, so `B(w y, w ^ 2 y) = B(w y, y) = B(y, w y)`. So `(s ^ m - 1) B(y, w y) = 0`, and
+`B_h(z₁, z₂) = 0`. The same with weight 2 in place of `m` gives `B_g(z₁, z₂) = 0`. As
+`x₁ x₂ = 0`, `C(z₁, z₂) = 0`.
+
+With argument 1: a symmetry whose order is a multiple of 3 needs `k ≠ 0` and `m = 0` modulo 3.
+
+**The search.**
+
+- First `g` alone is filtered: the first component of `C(z₁, ·)` must have rank `a` over `F₂` for
+  `x₁ ≠ 0`, and at least `a - 1` for `x₁ = 0`, `z₁ ≠ 0`. The `g` left are taken up to `x ↦ s x`, the
+  Frobenius map, and additive changes `y ↦ A(y) + B(x)` that commute with the symmetry.
+- For `m ≠ 0`, all `h` are tried, up to a scalar.
+- For `m = 0`, the monomials of weight 0 are permuted by the Frobenius map. So a choice of `h` is the
+  same as an `F₂`-linear map `L` to `F_q` on the span `V` of the vectors of their polarised values.
+  Let `S ⊆ V` be the vectors at the pairs where the first component of `C` is 0. Then `h` works
+  exactly when the kernel of `L` misses `S`. The search builds the `a` coordinates of `L` one by
+  one: with `d` of them still to choose, some choice of the next is 0 on at most the fraction
+  `(2 ^ (d - 1) - 1) / (2 ^ d - 1)` of what is left of `S`.
+- For `q = 16` and `m = 0`: order 5 leaves 176 classes of `g` for `k = 0` and 52 for each other `k`,
+  and for each of them one pair already excludes every `h`. Order 3 leaves 14 classes for each `k`,
+  with 605 to 615 vectors in `S`, and the search finds no `L`.
+- Controls: the same program finds the 9216 sections of `q = 4`, and the solutions of `q = 8` with
+  their symmetry of order 7. `scripts/sidon_sections_check.py` shares no code with it. It repeats
+  order 5 with `m = 0`, where one pair excludes every `h` for all but 15 360 of the `16 ^ 5` choices
+  of `g`, for each `k ≠ 0`; the program excludes these too, without its filter. It also repeats the
+  full order with `m = 0` for `q = 32` and `64`: there `g = c N` for one monomial `N`, `h` is made of
+  the Frobenius conjugates of one monomial `M`, and for each `c` some pair with `B_M = 0` and
+  `x₁ x₂ + c B_N = 0` excludes every `h`.
+
+So a formula like the one for `q = 8` does not continue with its full symmetry to `q = 16, 32, 64`.
+Quadratic sections without a symmetry stay undecided for `q ≥ 16`, apart from the next case.
+
+**One fixed `g`: `g = y ^ 3` for `q = 16`.** No quadratic `h` makes the section a Sidon set, with no
+symmetry assumed (`scripts/sidon_sections_fixed_g.cpp`: computed, not proved). Write
+`C₁ = x₁ x₂ + B_g` for the first component of `C`.
+
+- This `g` has a *rank property*: `C₁(z₁, ·)` has rank 4 over `F₂` for `x₁ ≠ 0`, and exactly 3 for
+  `x₁ = 0`, `z₁ ≠ 0`. A Sidon section allows one linear relation on `C(z₁, ·)` when `x₁ = 0`, and
+  `C₁` already uses it.
+- So `h` works exactly when, for every nonzero linear form `f` on `F₂ ^ 4` and every linear form
+  `μ` on it, the bilinear form `f(B_h) + μ(C₁)` on `F₂ ^ 8` is nondegenerate (no nonzero `z` is
+  orthogonal to everything).
+- Call an alternating form `w` *good* when `w + μ(C₁)` is nondegenerate for every `μ`. Of the
+  `2 ^ 28` alternating forms on `F₂ ^ 8`, 798 are good. A working `h` needs a space of dimension 4
+  whose nonzero elements are all good. There is not even one of dimension 2.
+- Controls: for `q = 8` the same program finds 2 spaces of dimension 3, that is 336 choices of `B_h`,
+  the same count as `scripts/sidon_sections_kernel.cpp`'s method. For `q = 4` it finds none, as does
+  a test of every `h` directly in the group.
+
+The same holds for every `g` that becomes `y ^ 3` under a change of variables that keeps the problem.
 
 ### Note clocks of 25 notes
 

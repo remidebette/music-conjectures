@@ -166,6 +166,9 @@ generators print).
 | `scripts/sidon_search.c` | largest Sidon sets in the sense of Babai and Sós in `(ℤ/q)^k`: local search, and exact search for small groups (Green 31) |
 | `scripts/sidon_teichmuller25.py` | the Teichmüller set of `GR(25, m)`: shared sums, Sidon subsets, the half set (Green 31) |
 | `scripts/sidon_witt_sections.py` | the section `(x, y³, y, y⁵ + x²y²)` of `W₂(F_q) × F_q²`, checked directly in the group: a Sidon set of `√n` elements for `q = 8` (Green 31) |
+| `scripts/sidon_sections_kernel.cpp` | quadratic sections of `W₂(F_q) × F_q²` with a symmetry, searched for Sidon sets of `√n` elements: found for `q = 4, 8`, none for `q = 16, 32, 64` (Green 31) |
+| `scripts/sidon_sections_check.py` | two checks of that search with separate code: `q = 16` with a symmetry of order 5, `q = 32, 64` with the full symmetry (Green 31) |
+| `scripts/sidon_sections_fixed_g.cpp` | the same sections for one fixed `g`, every quadratic `h`, no symmetry: none for `q = 16`, `g = y³` (Green 31) |
 | `scripts/domain_converse.py` | domains of a graph unfolded from a multigraph with offsets in ℤ, joined by swaps: is the tree-like condition needed for domains? (no: `--example path-equal`) |
 | `scripts/gen_level_trees.py` | prints the levels of the enumerator as Lean search trees with witnesses (the `*Data.lean` files); the kernel checks them, nothing in it is trusted |
 | `scripts/periodic_swaps.py` | test the general swap claim on square, hexagonal, king and triangle patterns of small note grids |
