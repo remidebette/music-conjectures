@@ -210,6 +210,19 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     `k = 2`): `(ℤ / 9)^m × (ℤ / 3)^m × ℤ / (3^m - 1)`, `9^m - 3^m ≤ 2 |S|`;
   - `abelianStatement_of_addEquiv_pi_zmod_25_five_prod_five_pred` (`g = X⁶` over `𝔽_{5^m}`,
     `k = 3`): `(ℤ / 25)^m × ((ℤ / 5)^m)³ × ℤ / (5^m - 1)`, `125^m ≤ 100 |S|`.
+- **General unconditional 1% corollaries** (small cases `q^k < 400` discharged automatically by
+  `abelianStatement_of_card_le`, covering every finite field `F` and every `2 ≤ k ≤ 50`):
+  - `natCard_polyModUnits_le` / `natCard_kerEvZero_le` (size bounds `≤ q ^ deg g` and `≤ q ^ (a + deg h)`);
+  - `card_monicIrred_filter_isCoprime_ge_one_percent`,
+    `exists_isBabaiSosSidon_polyMod_units_one_percent`,
+    `exists_isBabaiSosSidon_kerEvZero_one_percent` (`q^k ≤ 100 |S|` whenever `400 ≤ q^k`);
+  - `exists_monic_irred_of_pos` / `exists_monic_irred_coprime_X` (derived directly from
+    `card_monicIrred_ge`, no `GaloisField` or `minpoly` needed);
+  - `abelianStatement_of_surjective_polyMod_units`, `abelianStatement_of_addEquiv_polyMod_units`,
+    `abelianStatement_of_surjective_kerEvZero`,
+    `abelianStatement_of_addEquiv_unitSeries_prod_polyMod`, and
+    `abelianStatement_of_addEquiv_unitSeries_prod_zmod_pred` (every `U_a(𝔽_q) × ℤ / (q^d - 1)` with
+    `a + d = 2 k`, `2 ≤ k ≤ 50`, `d ≥ 1`).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 

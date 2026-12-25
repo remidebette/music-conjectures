@@ -1096,4 +1096,263 @@ theorem exists_isBabaiSosSidon_pi_zmod_25_five_prod_five_pred (m : ℕ) (hm : 0 
 
 end Showcases
 
+/-! ## General 1% bounds and arbitrary-degree `U_a(F) × ℤ / (q^d - 1)` corollaries -/
+
+section GeneralCorollaries
+
+variable (F : Type*) [Field F] [Fintype F]
+
+omit [Fintype F] in
+/-- Surjection `(Fin g.natDegree → F) → PolyMod F g` for any nonzero `g ∈ F[X]`. -/
+private lemma surj_polyMod_of_fin {g : F[X]} (hg : g ≠ 0) :
+    Function.Surjective (fun c : Fin g.natDegree → F =>
+      mkMod g (∑ i : Fin g.natDegree, C (c i) * X ^ (i : ℕ))) := by
+  intro x
+  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
+  let r : F[X] := p %ₘ (g * C g.leadingCoeff⁻¹)
+  have hgm : (g * C g.leadingCoeff⁻¹).Monic := by
+    rw [Monic, leadingCoeff_mul, leadingCoeff_C, mul_inv_cancel₀ (leadingCoeff_ne_zero.2 hg)]
+  have hgdeg : (g * C g.leadingCoeff⁻¹).natDegree = g.natDegree := by
+    rw [natDegree_mul hg (C_ne_zero.2 (inv_ne_zero (leadingCoeff_ne_zero.2 hg))),
+      natDegree_C, add_zero]
+  refine ⟨fun i => r.coeff i, ?_⟩
+  have hr_eq : (∑ i : Fin g.natDegree, C (r.coeff i) * X ^ (i : ℕ)) = r := by
+    ext n
+    change lcoeff F n (∑ i : Fin g.natDegree, C (r.coeff i) * X ^ (i : ℕ)) = r.coeff n
+    rw [map_sum]
+    simp only [lcoeff_apply]
+    by_cases hn : n < g.natDegree
+    · rw [Finset.sum_eq_single ⟨n, hn⟩]
+      · simp [coeff_C_mul, coeff_X_pow]
+      · intro i _ hi
+        have hne : n ≠ (i : ℕ) := fun h => hi (Fin.ext h.symm)
+        simp [coeff_C_mul, coeff_X_pow, hne]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    · rw [Finset.sum_eq_zero]
+      · symm
+        by_cases hdeg0 : g.natDegree = 0
+        · have : r = 0 := by
+            rw [show r = p %ₘ (g * C g.leadingCoeff⁻¹) from rfl,
+              modByMonic_eq_zero_iff_dvd hgm]
+            have h1 : g * C g.leadingCoeff⁻¹ = 1 :=
+              eq_one_of_monic_natDegree_zero hgm (by rw [hgdeg, hdeg0])
+            rw [h1]; exact one_dvd p
+          rw [this]; rfl
+        · refine coeff_eq_zero_of_natDegree_lt ?_
+          have hlt : r.degree < (g * C g.leadingCoeff⁻¹).degree :=
+            degree_modByMonic_lt p hgm
+          have h1 : r.natDegree < g.natDegree := by
+            by_cases hr0 : r = 0
+            · rw [hr0, natDegree_zero]; omega
+            · rw [← hgdeg]
+              rw [degree_eq_natDegree hr0, degree_eq_natDegree hgm.ne_zero] at hlt
+              exact_mod_cast hlt
+          omega
+      · intro i _
+        have hne : n ≠ (i : ℕ) := by omega
+        simp [coeff_C_mul, coeff_X_pow, hne]
+  dsimp only
+  rw [hr_eq]
+  symm
+  change mkMod g p = mkMod g r
+  rw [mkMod_eq_iff]
+  have hdiv := modByMonic_add_div p (g * C g.leadingCoeff⁻¹)
+  have : p - r = (g * C g.leadingCoeff⁻¹) * (p /ₘ (g * C g.leadingCoeff⁻¹)) := by
+    linear_combination hdiv.symm
+  rw [this]
+  exact ⟨C g.leadingCoeff⁻¹ * (p /ₘ (g * C g.leadingCoeff⁻¹)), by ring⟩
+
+/-- Upper bound `|PolyMod F g| ≤ q ^ g.natDegree` for any nonzero `g ∈ F[X]`. -/
+lemma natCard_polyMod_le {g : F[X]} (hg : g ≠ 0) :
+    Nat.card (PolyMod F g) ≤ (Fintype.card F) ^ g.natDegree := by
+  calc Nat.card (PolyMod F g)
+      ≤ Nat.card (Fin g.natDegree → F) := Nat.card_le_card_of_surjective _ (surj_polyMod_of_fin F hg)
+    _ = (Fintype.card F) ^ g.natDegree := by
+        rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
+
+/-- Finiteness of `PolyMod F g` for any nonzero `g ∈ F[X]`. -/
+lemma finite_polyMod {g : F[X]} (hg : g ≠ 0) : Finite (PolyMod F g) :=
+  Finite.of_surjective _ (surj_polyMod_of_fin F hg)
+
+/-- Upper bound `|(F[X] / (g))ˣ| ≤ q ^ g.natDegree` for any nonzero `g ∈ F[X]`. -/
+lemma natCard_polyModUnits_le {g : F[X]} (hg : g ≠ 0) :
+    Nat.card (PolyMod F g)ˣ ≤ (Fintype.card F) ^ g.natDegree := by
+  have : Finite (PolyMod F g) := finite_polyMod F hg
+  exact (Nat.card_le_card_of_injective (Units.val : (PolyMod F g)ˣ → PolyMod F g)
+    Units.val_injective).trans (natCard_polyMod_le F hg)
+
+/-- Upper bound `|KerEvZero a h| ≤ q ^ (a + h.natDegree)` when `IsCoprime X h`. -/
+lemma natCard_kerEvZero_le {a : ℕ} {h : F[X]} (hcop : IsCoprime (X : F[X]) h) (hh : h ≠ 0) :
+    Nat.card (KerEvZero a h) ≤ (Fintype.card F) ^ (a + h.natDegree) := by
+  have e := kerEvZeroEquivProd a hcop
+  have hU : Nat.card (UnitSeries F a) = (Fintype.card F) ^ a := by
+    rw [Nat.card_congr (unitSeriesEquivFun F a), Nat.card_eq_fintype_card,
+      Fintype.card_fun, Fintype.card_fin]
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod]
+  exact (Nat.mul_le_mul (le_of_eq hU) (natCard_polyModUnits_le F hh)).trans_eq (pow_add _ _ _).symm
+
+/-- For `2 ≤ k ≤ 50`, `400 ≤ q ^ k`, and any nonzero `g ∈ F[X]` with `g.natDegree ≤ 2 * k + 1`,
+at least `q ^ k / 100` monic irreducible degree-`k` polynomials are coprime to `g`. -/
+lemma card_monicIrred_filter_isCoprime_ge_one_percent {k : ℕ} (hk2 : 2 ≤ k) (hk50 : k ≤ 50)
+    (hqk : 400 ≤ (Fintype.card F) ^ k) {g : F[X]} (hg : g ≠ 0) (hdeg : g.natDegree ≤ 2 * k + 1) :
+    (Fintype.card F) ^ k ≤
+      100 * (haveI := Classical.decPred (fun f : F[X] => IsCoprime f g)
+             #((monicIrredFinset F k).filter (fun f => IsCoprime f g))) := by
+  classical
+  have hloss := card_monicIrred_filter_isCoprime_ge F (by omega : 1 ≤ k) hg
+  have hdiv2 : g.natDegree / k ≤ 2 := by
+    have : g.natDegree < k * 3 := by omega
+    have := Nat.div_lt_of_lt_mul this
+    omega
+  have hbnd := card_monicIrred_ge F (k := k) (by omega)
+  set q := Fintype.card F
+  have hsq : 20 * q ^ (k / 2) ≤ q ^ k := by
+    have hpow : (q ^ (k / 2)) ^ 2 ≤ q ^ k := by
+      rw [← pow_mul]
+      exact Nat.pow_le_pow_right Fintype.card_pos (by omega)
+    nlinarith
+  have hN : q ^ k + 200 ≤ 100 * #(monicIrredFinset F k) := by
+    have hkN : k * (q ^ k + 200) ≤ k * (100 * #(monicIrredFinset F k)) := by
+      calc k * (q ^ k + 200)
+          = k * q ^ k + 200 * k := by ring
+        _ ≤ k * q ^ k + 10000 := by omega
+        _ ≤ k * q ^ k + 25 * q ^ k := by nlinarith
+        _ = (k + 25) * q ^ k := by ring
+        _ ≤ 75 * q ^ k := by nlinarith
+        _ ≤ 100 * q ^ k - 200 * q ^ (k / 2) := by omega
+        _ = 100 * (q ^ k - 2 * q ^ (k / 2)) := by omega
+        _ ≤ 100 * (k * #(monicIrredFinset F k)) := by omega
+        _ = k * (100 * #(monicIrredFinset F k)) := by ring
+    exact Nat.le_of_mul_le_mul_left hkN (by omega)
+  omega
+
+/-- **General 1% Sidon theorem for `(F[X] / (g))ˣ`:** for `2 ≤ k ≤ 50`, `400 ≤ q ^ k`, and any
+`g ∈ F[X]` with `2 * k ≤ g.natDegree ≤ 2 * k + 1`, `Additive (PolyMod F g)ˣ` has a Babai–Sós
+Sidon set `S` with `q ^ k ≤ 100 * |S|`. -/
+theorem exists_isBabaiSosSidon_polyMod_units_one_percent {k : ℕ} (hk2 : 2 ≤ k) (hk50 : k ≤ 50)
+    (hqk : 400 ≤ (Fintype.card F) ^ k) {g : F[X]} (hlo : 2 * k ≤ g.natDegree)
+    (hhi : g.natDegree ≤ 2 * k + 1) :
+    ∃ S : Finset (Additive (PolyMod F g)ˣ),
+      S.IsBabaiSosSidon ∧ (Fintype.card F) ^ k ≤ 100 * #S := by
+  have hg : g ≠ 0 := fun h0 => by rw [h0, natDegree_zero] at hlo; omega
+  obtain ⟨S, hS, hcard⟩ := exists_isBabaiSosSidon_polyMod_units F hlo
+  refine ⟨S, hS, ?_⟩
+  rw [hcard]
+  exact card_monicIrred_filter_isCoprime_ge_one_percent F hk2 hk50 hqk hg hhi
+
+/-- **General 1% Sidon theorem for `KerEvZero a h`:** for `2 ≤ k ≤ 50`, `400 ≤ q ^ k`, and any
+nonzero `h ∈ F[X]` with `a + h.natDegree = 2 * k`, `Additive (KerEvZero a h)` has a Babai–Sós
+Sidon set `S` with `q ^ k ≤ 100 * |S|`. -/
+theorem exists_isBabaiSosSidon_kerEvZero_one_percent {a k : ℕ} (hk2 : 2 ≤ k) (hk50 : k ≤ 50)
+    (hqk : 400 ≤ (Fintype.card F) ^ k) {h : F[X]} (hh : h ≠ 0) (hdeg : a + h.natDegree = 2 * k) :
+    ∃ S : Finset (Additive (KerEvZero a h)),
+      S.IsBabaiSosSidon ∧ (Fintype.card F) ^ k ≤ 100 * #S := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := exists_isBabaiSosSidon_kerEvZero F hk2 hdeg
+  refine ⟨S, hS, ?_⟩
+  rw [hcard]
+  have hhrev_ne : h.reverse ≠ 0 := fun h0 => by
+    have := reverse_eq_zero.1 h0; exact hh this
+  have hhrev_deg : h.reverse.natDegree ≤ 2 * k + 1 :=
+    (reverse_natDegree_le h).trans (by omega)
+  have hsub : (monicIrredFinset F k).filter (fun f => IsCoprime f h.reverse) ⊆
+      (monicIrredFinset F k).filter (fun f => IsCoprime f.reverse h) := by
+    intro f hf
+    rw [mem_filter] at hf ⊢
+    refine ⟨hf.1, ?_⟩
+    have hf' := (mem_monicIrredFinset_iff F).1 hf.1
+    have hc0 := coeff_zero_ne_zero_of_irred_natDegree_ge_two F hf'.2.2 (by omega)
+    have hfr_irred : Irreducible f.reverse := by
+      refine ⟨fun hu => ?_, fun u v huv => ?_⟩
+      · have hfrd : f.reverse.natDegree = k := by
+          refine le_antisymm ((reverse_natDegree_le f).trans hf'.2.1.le) (le_natDegree_of_ne_zero ?_)
+          rw [← hf'.2.1, coeff_reverse, revAt_le le_rfl, Nat.sub_self]; exact hc0
+        have := natDegree_eq_zero_of_isUnit hu; omega
+      · have hrev := congrArg Polynomial.reverse huv
+        rw [show f.reverse.reverse = f from normRecip_reverse F hc0, reverse_mul_of_domain] at hrev
+        rcases hf'.2.2.isUnit_or_isUnit hrev with hur | hvr
+        · left
+          have hu0 : u.coeff 0 ≠ 0 := by
+            intro h0
+            have : f.reverse.coeff 0 = 0 := by rw [huv, mul_coeff_zero, h0, zero_mul]
+            rw [show f.reverse.coeff 0 = 1 from normRecip_coeff_zero F hf'.1] at this
+            exact one_ne_zero this
+          exact isUnit_iff_degree_eq_zero.2 (by
+            have h0 : u.reverse.natDegree = 0 := natDegree_eq_zero_of_isUnit hur
+            have h1 : u.natDegree = u.reverse.natDegree := by
+              refine le_antisymm ?_ (reverse_natDegree_le u)
+              have hre : u.reverse.reverse = u := normRecip_reverse F hu0
+              calc u.natDegree = u.reverse.reverse.natDegree := by rw [hre]
+                _ ≤ u.reverse.natDegree := reverse_natDegree_le u.reverse
+            have hu_ne : u ≠ 0 := fun hz => by simp [hz] at hu0
+            rw [degree_eq_natDegree hu_ne, h1, h0]; rfl)
+        · right
+          have hv0 : v.coeff 0 ≠ 0 := by
+            intro h0
+            have : f.reverse.coeff 0 = 0 := by rw [huv, mul_coeff_zero, h0, mul_zero]
+            rw [show f.reverse.coeff 0 = 1 from normRecip_coeff_zero F hf'.1] at this
+            exact one_ne_zero this
+          exact isUnit_iff_degree_eq_zero.2 (by
+            have h0 : v.reverse.natDegree = 0 := natDegree_eq_zero_of_isUnit hvr
+            have h1 : v.natDegree = v.reverse.natDegree := by
+              refine le_antisymm ?_ (reverse_natDegree_le v)
+              have hre : v.reverse.reverse = v := normRecip_reverse F hv0
+              calc v.natDegree = v.reverse.reverse.natDegree := by rw [hre]
+                _ ≤ v.reverse.natDegree := reverse_natDegree_le v.reverse
+            have hv_ne : v ≠ 0 := fun hz => by simp [hz] at hv0
+            rw [degree_eq_natDegree hv_ne, h1, h0]; rfl)
+    exact hfr_irred.coprime_iff_not_dvd.2 fun hd => by
+      obtain ⟨q, hq⟩ := hd
+      have hrev := congrArg Polynomial.reverse hq
+      rw [reverse_mul_of_domain, show f.reverse.reverse = f from normRecip_reverse F hc0] at hrev
+      have hf_dvd : f ∣ h.reverse := ⟨q.reverse, hrev⟩
+      exact (hf'.2.2.coprime_iff_not_dvd.1 hf.2) hf_dvd
+  have hle : #((monicIrredFinset F k).filter (fun f => IsCoprime f h.reverse)) ≤
+      #((monicIrredFinset F k).filter (fun f => IsCoprime f.reverse h)) :=
+    Finset.card_le_card hsub
+  have hbnd := card_monicIrred_filter_isCoprime_ge_one_percent F hk2 hk50 hqk hhrev_ne hhrev_deg
+  omega
+
+/-- Every finite field `F` admits a monic irreducible polynomial of any positive degree `d ≥ 1`. -/
+lemma exists_monic_irred_of_pos {d : ℕ} (hd : 0 < d) :
+    ∃ h : F[X], h.Monic ∧ h.natDegree = d ∧ Irreducible h := by
+  by_cases hd1 : d = 1
+  · subst hd1
+    exact ⟨X - 1, monic_X_sub_C 1, natDegree_X_sub_C 1, irreducible_X_sub_C 1⟩
+  · by_cases hd2 : d = 2
+    · subst hd2; exact exists_monic_irred_deg_two F
+    · have hd3 : 3 ≤ d := by omega
+      have hbnd := card_monicIrred_ge F (k := d) (by omega)
+      have hq : 2 ≤ Fintype.card F := Fintype.one_lt_card
+      have hlt : 2 * (Fintype.card F) ^ (d / 2) < (Fintype.card F) ^ d := by
+        have hpow : (Fintype.card F) ^ 2 * (Fintype.card F) ^ (d / 2) ≤ (Fintype.card F) ^ d := by
+          rw [← pow_add]
+          exact Nat.pow_le_pow_right Fintype.card_pos (by omega)
+        have h4 : 4 ≤ (Fintype.card F) ^ 2 := by nlinarith
+        have hpos : 0 < (Fintype.card F) ^ (d / 2) := pow_pos Fintype.card_pos _
+        nlinarith
+      have hpos : 0 < #(monicIrredFinset F d) := by
+        by_contra h0
+        push Not at h0
+        have : #(monicIrredFinset F d) = 0 := by omega
+        rw [this, mul_zero, zero_add] at hbnd
+        omega
+      obtain ⟨h, hh⟩ := Finset.card_pos.1 hpos
+      exact ⟨h, (mem_monicIrredFinset_iff F).1 hh⟩
+
+/-- Every finite field `F` admits a monic irreducible polynomial `h` of any positive degree `d ≥ 1`
+with `IsCoprime X h` (for `d = 1` we take `X - 1`; for `d ≥ 2`, `h.coeff 0 ≠ 0` by irreducibility). -/
+lemma exists_monic_irred_coprime_X {d : ℕ} (hd : 0 < d) :
+    ∃ h : F[X], h.Monic ∧ h.natDegree = d ∧ Irreducible h ∧ IsCoprime (X : F[X]) h := by
+  obtain ⟨h, hm, hdeg, hirr⟩ := exists_monic_irred_of_pos F hd
+  by_cases hd1 : d = 1
+  · subst hd1
+    refine ⟨X - 1, monic_X_sub_C 1, natDegree_X_sub_C 1, irreducible_X_sub_C 1, ?_⟩
+    exact ⟨1, -1, by ring⟩
+  · have hc0 : h.coeff 0 ≠ 0 := coeff_zero_ne_zero_of_irred_natDegree_ge_two F hirr (by omega)
+    exact ⟨h, hm, hdeg, hirr,
+      (irreducible_X (R := F)).coprime_iff_not_dvd.2 fun hX => hc0 (X_dvd_iff.1 hX)⟩
+
+end GeneralCorollaries
+
 end SidonPolyMod

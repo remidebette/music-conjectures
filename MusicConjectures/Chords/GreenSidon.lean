@@ -774,6 +774,106 @@ theorem abelianStatement_of_addEquiv_pi_zmod_25_five_prod_five_pred {m : ℕ} (h
   have h' : ((125 ^ m : ℕ) : ℝ) ≤ 100 * (#S : ℝ) := by exact_mod_cast hcard
   linarith
 
+/-- Any finite abelian group `G` surjecting onto `Additive (F[X] / (g))ˣ` (for any finite field
+`F`, any `2 ≤ k ≤ 50`, and any `g ∈ F[X]` with `2 * k ≤ g.natDegree ≤ 2 * k + 1`) with
+`|G| ≤ |F| ^ (2 * k)` satisfies `AbelianStatement G`. Small cases `|F| ^ k < 400` are discharged
+automatically by `abelianStatement_of_card_le`. -/
+theorem abelianStatement_of_surjective_polyMod_units {F : Type*} [Field F] [Fintype F]
+    {k : ℕ} (hk2 : 2 ≤ k) (hk50 : k ≤ 50) {g : Polynomial F}
+    (hlo : 2 * k ≤ g.natDegree) (hhi : g.natDegree ≤ 2 * k + 1)
+    (f : G →+ Additive (SidonPolyMod.PolyMod F g)ˣ) (hf : Function.Surjective f)
+    (hG : Fintype.card G ≤ (Fintype.card F) ^ (2 * k)) : AbelianStatement G := by
+  by_cases hqk : 400 ≤ (Fintype.card F) ^ k
+  · classical
+    obtain ⟨S, hS, hcard⟩ :=
+      SidonPolyMod.exists_isBabaiSosSidon_polyMod_units_one_percent F hk2 hk50 hqk hlo hhi
+    obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift f hf
+    refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+    rw [hTcard, Nat.card_eq_fintype_card]
+    have hle : √(Fintype.card G : ℝ) ≤ ((Fintype.card F) ^ k : ℕ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        exact_mod_cast (by rwa [← pow_mul, mul_comm k 2] :
+          Fintype.card G ≤ ((Fintype.card F) ^ k) ^ 2)⟩
+    have h' : (((Fintype.card F) ^ k : ℕ) : ℝ) ≤ 100 * (#S : ℝ) := by exact_mod_cast hcard
+    linarith
+  · refine abelianStatement_of_card_le ?_
+    have hlt : (Fintype.card F) ^ k < 400 := by omega
+    have hsq : (Fintype.card F) ^ (2 * k) = ((Fintype.card F) ^ k) ^ 2 := by
+      rw [← pow_mul, mul_comm k 2]
+    rw [hsq] at hG
+    have : ((Fintype.card F) ^ k) ^ 2 ≤ 400 ^ 2 := Nat.pow_le_pow_left hlt.le 2
+    omega
+
+/-- Every group isomorphic to `Additive (F[X] / (g))ˣ` with `g.natDegree = 2 * k` and `2 ≤ k ≤ 50`
+satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_polyMod_units {F : Type*} [Field F] [Fintype F]
+    {k : ℕ} (hk2 : 2 ≤ k) (hk50 : k ≤ 50) {g : Polynomial F} (hdeg : g.natDegree = 2 * k)
+    (e : G ≃+ Additive (SidonPolyMod.PolyMod F g)ˣ) : AbelianStatement G := by
+  have hg : g ≠ 0 := fun h0 => by rw [h0, Polynomial.natDegree_zero] at hdeg; omega
+  refine abelianStatement_of_surjective_polyMod_units hk2 hk50 hdeg.ge (by omega)
+    e.toAddMonoidHom e.surjective ?_
+  rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul, ← hdeg]
+  exact SidonPolyMod.natCard_polyModUnits_le F hg
+
+/-- Any finite abelian group `G` surjecting onto `Additive (KerEvZero a h)` (for any finite field
+`F`, any `2 ≤ k ≤ 50`, and any `h ∈ F[X]` with `a + h.natDegree = 2 * k` and `IsCoprime X h`)
+with `|G| ≤ |F| ^ (2 * k)` satisfies `AbelianStatement G`. Small cases `|F| ^ k < 400` are
+discharged automatically by `abelianStatement_of_card_le`. -/
+theorem abelianStatement_of_surjective_kerEvZero {F : Type*} [Field F] [Fintype F]
+    {a k : ℕ} (hk2 : 2 ≤ k) (hk50 : k ≤ 50) {h : Polynomial F} (hh : h ≠ 0)
+    (hdeg : a + h.natDegree = 2 * k)
+    (f : G →+ Additive (SidonPolyMod.KerEvZero a h)) (hf : Function.Surjective f)
+    (hG : Fintype.card G ≤ (Fintype.card F) ^ (2 * k)) : AbelianStatement G := by
+  by_cases hqk : 400 ≤ (Fintype.card F) ^ k
+  · classical
+    obtain ⟨S, hS, hcard⟩ :=
+      SidonPolyMod.exists_isBabaiSosSidon_kerEvZero_one_percent F hk2 hk50 hqk hh hdeg
+    obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift f hf
+    refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+    rw [hTcard, Nat.card_eq_fintype_card]
+    have hle : √(Fintype.card G : ℝ) ≤ ((Fintype.card F) ^ k : ℕ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        exact_mod_cast (by rwa [← pow_mul, mul_comm k 2] :
+          Fintype.card G ≤ ((Fintype.card F) ^ k) ^ 2)⟩
+    have h' : (((Fintype.card F) ^ k : ℕ) : ℝ) ≤ 100 * (#S : ℝ) := by exact_mod_cast hcard
+    linarith
+  · refine abelianStatement_of_card_le ?_
+    have hlt : (Fintype.card F) ^ k < 400 := by omega
+    have hsq : (Fintype.card F) ^ (2 * k) = ((Fintype.card F) ^ k) ^ 2 := by
+      rw [← pow_mul, mul_comm k 2]
+    rw [hsq] at hG
+    have : ((Fintype.card F) ^ k) ^ 2 ≤ 400 ^ 2 := Nat.pow_le_pow_left hlt.le 2
+    omega
+
+/-- Every group isomorphic to `Additive (UnitSeries F a) × Additive (F[X] / (h))ˣ` with
+`a + h.natDegree = 2 * k`, `2 ≤ k ≤ 50`, and `IsCoprime X h` satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_unitSeries_prod_polyMod {F : Type*} [Field F] [Fintype F]
+    {a k : ℕ} (hk2 : 2 ≤ k) (hk50 : k ≤ 50) {h : Polynomial F} (hh : h ≠ 0)
+    (hcop : IsCoprime (Polynomial.X : Polynomial F) h) (hdeg : a + h.natDegree = 2 * k)
+    (e : G ≃+ Additive (SidonUnitSeries.UnitSeries F a) × Additive (SidonPolyMod.PolyMod F h)ˣ) :
+    AbelianStatement G := by
+  let eAll : G ≃+ Additive (SidonPolyMod.KerEvZero a h) :=
+    e.trans (SidonPolyMod.kerEvZeroEquivProd a hcop).toAdditive.symm
+  refine abelianStatement_of_surjective_kerEvZero hk2 hk50 hh hdeg
+    eAll.toAddMonoidHom eAll.surjective ?_
+  rw [← Nat.card_eq_fintype_card, Nat.card_congr eAll.toEquiv, Nat.card_congr Additive.toMul, ← hdeg]
+  exact SidonPolyMod.natCard_kerEvZero_le F hcop hh
+
+/-- Every group isomorphic to `Additive (UnitSeries F a) × ZMod (|F| ^ d - 1)` with
+`a + d = 2 * k`, `2 ≤ k ≤ 50`, and `1 ≤ d` satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_unitSeries_prod_zmod_pred {F : Type*} [Field F] [Fintype F]
+    {a d k : ℕ} (hd : 0 < d) (hk2 : 2 ≤ k) (hk50 : k ≤ 50) (hdeg : a + d = 2 * k)
+    (e : G ≃+ Additive (SidonUnitSeries.UnitSeries F a) × ZMod ((Fintype.card F) ^ d - 1)) :
+    AbelianStatement G := by
+  obtain ⟨h, hm, hhd, hirr, hcop⟩ := SidonPolyMod.exists_monic_irred_coprime_X F hd
+  obtain ⟨eH⟩ := SidonPolyMod.polyModIrredUnitsEquiv hirr
+  let eCast : ZMod ((Fintype.card F) ^ d - 1) ≃+ ZMod ((Fintype.card F) ^ h.natDegree - 1) :=
+    (congrArg (fun n => (Fintype.card F) ^ n - 1) hhd.symm) ▸ AddEquiv.refl _
+  let eH' : ZMod ((Fintype.card F) ^ d - 1) ≃+ Additive (SidonPolyMod.PolyMod F h)ˣ :=
+    eCast.trans eH.symm
+  exact abelianStatement_of_addEquiv_unitSeries_prod_polyMod hk2 hk50 hm.ne_zero hcop
+    (by rw [hhd]; exact hdeg) (e.trans (AddEquiv.prodCongr (AddEquiv.refl _) eH'))
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
