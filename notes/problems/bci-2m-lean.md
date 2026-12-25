@@ -24,6 +24,25 @@ primes of `n` below it** (`pqr` with `p < q < r` and `pq < r`: `isBCI_mul_mul`).
 are 42, 66 and 78; the squarefree numbers left with the hypothesis are 30 (`CyclicStep 30`) and 70
 (`CyclicStep 70`).
 
+**`4m` notes, and the whole conjecture.** `isBCI_four_mul_of_cyclicStep` (`BCIOfCyclicStep.lean`): for `m`
+odd and squarefree, `Z_{4m}` is BCI given `CyclicStep d` for the divisors `d` of `4m` other than 1, 4 and the
+primes. With the squarefree case, 9 notes and the "only if" half, `bciNoteClockConjecture_of_cyclicStep`:
+**`BCINoteClockConjecture` holds given `CyclicStep`**, needed only for numbers that are squarefree, or 4 times
+an odd squarefree number. This is a conditional result: on paper `CyclicStep` follows from Muzychuk's theorem
+(`bci-4m-dihedral-step.md`, section 2.3), which is not in Lean.
+
+With no hypothesis, `isBCI_four_mul_mul`: `Z_{4pq}` is BCI for primes `p ≥ 5` and `q > 4p`; the first number
+is 460. This road reaches no `4pq ≤ 200`: `4·3·q` asks for `CyclicStep 12`, where `12 > 3²`, and 140 for
+`CyclicStep 140`. For 156 notes `CyclicStep 12` is the only step left. The two proofs of it on paper (section
+3 of the same note) are a search over 211,012 classes of 12-cycles and one that uses the list of primitive
+groups with a regular cyclic subgroup; neither is a small kernel check, so it stays a hypothesis.
+
+The proof is the one of the squarefree case, in the same files, with levels that are pairwise coprime: primes,
+except that the first may be 4 (`LevelSizes`, `Coprimes`). Four things are new at the level 4: multipliers are
+units, not only non-zero; Lemma Q takes two uses of one gluing step; the classes modulo 4 of the notes and of
+the blocks may move by opposite units, which `exists_flip` repairs; and a 2-group on 4 points need not be made
+of translations, but its elements with one cycle are, when it holds the translation by 1.
+
 Two weaker results are kept: `isBCI_two_mul_of_dihedralStep` (`n = 2m`, with `IsBCI m` as a second
 hypothesis and the step for even `N` only) and `isBCI_of_normalForm` (from the normal form, now
 proved from the dihedral step by `normalForm_of_squarefree`).
@@ -72,16 +91,18 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 8 | 6.2\* at every level: `rho_eq_of_nstar` | corollary of Lemma S | `BCITelescoping` |
 | 9 | Lemma Theta for powers of `c'`: `mu_pow_eq_one_of` | (F2), (F3) | `BCITelescoping` |
 | 10 | Lemma Tr: `Good.exists_average` | `bci-2m-class-step-uniform.md` section 1 | `BCIClassStep` |
-| 11 | Lemma Q: `Good.exists_const_of_coordinate` | same, section 2 | `BCIResidueGlue` |
-| 12 | Class step: `Good.exists_rho_const` | same, section 3 | `BCIResidueGlue` |
+| 11 | Lemma Q: `Good.exists_glue`, `Good.exists_const_of_coordinate` | same, section 2 | `BCIResidueGlue` |
+| 12 | Lemma Q at the level 4, class step: `Good.exists_const_of_coordinate_four`, `Good.exists_rho_const` | same, section 3; `bci-4m.md` sections 4.2, 4.3 | `BCILevelStep` |
 | 13 | Equal translations: `Good.exists_translation` | section 8.3, end-to-end script | `BCIRegularConj` |
-| 14 | Induction on levels: `exists_conj_pow_eq_shift` | section 8.5 | `BCIRegularConj` |
+| 14 | Induction on levels: `Good.exists_conj_pow_eq_shift` | section 8.5 | `BCIRegularConj` |
 | 15 | Periodic chords, Babai's reduction, `IsBCI` given the normal form: `isBCI_of_aperiodic`, `isBCI_of_normalForm`, `isBCI_two_mul_of_normalForm` | sections 1, 3 | `BCIOfNormalForm` |
 | 16 | Sylow normalisations: `exists_affine_level`, `exists_uniform_of_layered` | section 4, fibre step items 1–3 | `BCILayeredUniform` |
 | 17 | The chain from one step: `exists_chain` | section 4, "The chain" | `BCIBlockChain` |
 | 18 | The two dihedral groups of a pair of webs, normal form, `IsBCI`: `exists_layered`, `normalForm_of_squarefree`, `isBCI_of_dihedralStep` | sections 1, 4 | `BCIOfDihedralStep` |
 | 19 | The dihedral step from a step on one cycle: `dihedralStep_of_cyclicStep` | `bci-4m-dihedral-step.md` section 2 | `BCICyclicStep` |
 | 20 | The cyclic step for `N < ℓ²` and for prime powers, BCI with no hypothesis: `cyclicStep_of_lt_sq`, `dihedralStep_of_lt_sq`, `cyclicStep_prime_pow`, `isBCI_of_lt`, `isBCI_mul_mul` | same, sections 1 and 2.4 | `BCICyclicStepSylow` |
+| 21 | The repairing flip at the level 4, and the induction for all families of levels: `exists_flip`, `exists_conj_pow_eq_shift` | `bci-4m.md` section 9.3 | `BCIFlip` |
+| 22 | BCI for `4m` notes, the whole conjecture given the cyclic step, `4pq` with no hypothesis: `isBCI_four_mul_of_cyclicStep`, `bciNoteClockConjecture_of_cyclicStep`, `isBCI_four_mul_of_lt`, `isBCI_four_mul_mul` | `bci-4m.md` | `BCIOfCyclicStep` |
 
 *Not formalised:* the cyclic step for the other `N` (Muzychuk).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),

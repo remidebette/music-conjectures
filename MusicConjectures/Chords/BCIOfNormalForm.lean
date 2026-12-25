@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Chords.BCIRegularConj
+public import MusicConjectures.Chords.BCIFlip
 public import MusicConjectures.Chords.BCITwicePrime
 
 /-!
@@ -14,8 +14,9 @@ form* (`NormalForm`) or is BCI for another reason. `isBCI_two_mul_of_normalForm`
 * `NormalForm d` speaks of two chords `A`, `B` without period on `d` notes, and of an isomorphism
   `(e, f)` of their webs. It says that the copy `(e⁻¹ (+1) e, f⁻¹ (+1) f)` of the translation by `1`
   is conjugate, by a symmetry of the web of `A`, to a pair of *uniform* maps (`Uniform`), for the
-  coordinates `ZMod d ≃+* ∏ ZMod (p i)` given by distinct primes in some order. Such coordinates
-  exist for squarefree `d` only.
+  coordinates `ZMod d ≃+* ∏ ZMod (p i)` given by distinct primes in some order, the first of which
+  may be replaced by 4. Such coordinates exist for `d` squarefree or 4 times an odd squarefree
+  number.
 * For `d = 2 m`, `m` odd and squarefree, the paper proof
   (`notes/problems/bci-2m-squarefree-proof.md`, section 4) derives the normal form from E. Dobson,
   J. Morris, M. Muzychuk and P. Spiga (arXiv:2602.08802, Theorem 5.4, pp. 12–15) and M. Muzychuk
@@ -55,12 +56,12 @@ def chordPer {G : Type*} [AddCommGroup G] (A : Set G) : AddSubgroup G where
 /-- **The normal form** on `d` notes, a hypothesis: for an isomorphism `(e, f)` of the webs of two
 chords without period, the copy `(e⁻¹ (+1) e, f⁻¹ (+1) f)` of the translation by `1` is conjugate,
 in the group of the web of `A`, to a pair of uniform maps, in the coordinates of `ZMod d` given by
-distinct primes in some order. -/
+pairwise coprime levels: primes, or 4 and then primes. -/
 def NormalForm (d : ℕ) [NeZero d] : Prop :=
   ∀ (A B : Finset (ZMod d)) (e f : Equiv.Perm (ZMod d)),
     chordPer (A : Set (ZMod d)) = ⊥ → chordPer (B : Set (ZMod d)) = ⊥ →
     (∀ y z, z - y ∈ A ↔ f z - e y ∈ B) →
-    ∃ (k : ℕ) (p : Fin k → ℕ) (_ : ∀ i, Fact (p i).Prime) (_ : Function.Injective p)
+    ∃ (k : ℕ) (p : Fin k → ℕ) (_ : LevelSizes p) (_ : Coprimes p)
       (φ : ZMod d ≃+* Pt p), ∃ g ∈ webGroup (A : Set (ZMod d)),
         Uniform ⇑(φ.toEquiv.permCongrHom (g.1 * (e⁻¹ * Equiv.addRight 1 * e) * g.1⁻¹)) ∧
         Uniform ⇑(φ.toEquiv.permCongrHom (g.2 * (f⁻¹ * Equiv.addRight 1 * f) * g.2⁻¹))
@@ -155,8 +156,8 @@ end Per
 
 /-- A conjugate of the translation by `1`, uniform in the coordinates `φ`, has a power conjugate to
 the translation by `1` in the group of the web. -/
-theorem exists_mem_webGroup_conj {d k : ℕ} [NeZero d] {p : Fin k → ℕ} [∀ i, Fact (p i).Prime]
-    (hp : Function.Injective p) (φ : ZMod d ≃+* Pt p)
+theorem exists_mem_webGroup_conj {d k : ℕ} [NeZero d] {p : Fin k → ℕ} [LevelSizes p]
+    (hp : Coprimes p) (φ : ZMod d ≃+* Pt p)
     (T : Equiv.Perm (ZMod d) ≃* Equiv.Perm (Pt p)) (hT : ∀ σ x, T σ x = φ (σ (φ.symm x)))
     {A : Set (ZMod d)} (hA : chordPer A = ⊥) {a b : Equiv.Perm (ZMod d)}
     (ha : Uniform ⇑(T (a * Equiv.addRight 1 * a⁻¹)))

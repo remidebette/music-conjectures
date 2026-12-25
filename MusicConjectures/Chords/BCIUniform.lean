@@ -9,13 +9,15 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Uniform symmetries of a web on a squarefree note clock
 
-The setting of `notes/problems/bci-2m-squarefree-proof.md`, sections 1 and 4, for any finite family
-`p 0, …, p (n - 1)` of distinct primes. By the Chinese remainder theorem the notes (and the
-blocks) of the note clock with `∏ p i` notes are the points `x : ∀ i, ZMod (p i)` (`Pt p`), and
-adding 1 is adding the constant function `1`.
+The setting of `notes/problems/bci-2m-squarefree-proof.md`, sections 1 and 4, for a finite family
+`p 0, …, p (n - 1)` of pairwise coprime numbers (`Coprimes p`), the *levels*. Each is a prime,
+except that `p 0` may be 4 (`LevelSizes p`): this covers the squarefree numbers of notes, and
+`4 m` notes with `m` odd and squarefree (`notes/problems/bci-4m.md`). By the Chinese remainder
+theorem the notes (and the blocks) of the note clock with `∏ p i` notes are the points
+`x : ∀ i, ZMod (p i)` (`Pt p`), and adding 1 is adding the constant function `1`.
 
 * `Agree m x y` : the points have the same coordinates before level `m` (one *`m`-fibre*).
-* `Uniform f` : the `i`-th coordinate of `f x` is an affine function of `x i`, with a non-zero
+* `Uniform f` : the `i`-th coordinate of `f x` is an affine function of `x i`, with an invertible
   multiplier `mu f i x` and a shift that depend only on the coordinates before `i`. These are the
   *normal form* of the paper proof: such a map keeps every system of fibres.
 * `uniformWeb A` : the group of pairs (map of the notes, map of the blocks) of uniform bijections
@@ -30,8 +32,44 @@ open TwoQP
 
 variable {n : ℕ}
 
-/-- The points: one residue for each prime of the family. -/
+/-- The points: one residue for each level of the family. -/
 abbrev Pt (p : Fin n → ℕ) : Type := ∀ i, ZMod (p i)
+
+/-- The levels are pairwise coprime. -/
+abbrev Coprimes (p : Fin n → ℕ) : Prop := ∀ ⦃i j⦄, i ≠ j → (p i).Coprime (p j)
+
+/-- Each level is a prime, except that the first may be 4. -/
+class LevelSizes (p : Fin n → ℕ) : Prop where
+  prime_or : ∀ i, (p i).Prime ∨ p i = 4 ∧ i.val = 0
+
+instance {p : Fin n → ℕ} [h : ∀ i, Fact (p i).Prime] : LevelSizes p := ⟨fun i => .inl (h i).out⟩
+
+/-- Distinct primes are coprime. -/
+theorem coprimes_of_injective {p : Fin n → ℕ} [h : ∀ i, Fact (p i).Prime]
+    (hp : Function.Injective p) : Coprimes p := fun _ _ hij =>
+  (Nat.coprime_primes (h _).out (h _).out).2 fun h => hij (hp h)
+
+section Levels
+
+variable {p : Fin n → ℕ} [h : LevelSizes p]
+
+theorem one_lt_level (i : Fin n) : 1 < p i := by
+  rcases h.prime_or i with h | h
+  · exact h.one_lt
+  · omega
+
+instance (i : Fin n) : Fact (1 < p i) := ⟨one_lt_level i⟩
+
+instance (i : Fin n) : NeZero (p i) := ⟨(zero_lt_one.trans (one_lt_level i)).ne'⟩
+
+/-- The levels after the first are primes. -/
+theorem prime_of_pos {i : Fin n} (hi : 0 < i.val) : Fact (p i).Prime :=
+  ⟨(h.prime_or i).resolve_right fun h => hi.ne' h.2⟩
+
+theorem prime_of_lt {i j : Fin n} (hij : i < j) : Fact (p j).Prime :=
+  prime_of_pos ((Nat.zero_le _).trans_lt hij)
+
+end Levels
 
 variable {p : Fin n → ℕ}
 
@@ -82,16 +120,16 @@ theorem agree_zero_single {m : ℕ} {l : Fin n} (hl : m ≤ l) (c : ZMod (p l)) 
 when that of `x` moves by 1. -/
 def mu (f : Pt p → Pt p) (i : Fin n) (x : Pt p) : ZMod (p i) := f (x + Pi.single i 1) i - f x i
 
-/-- A **uniform** map: at each level, affine in the coordinate of that level, with a non-zero
-multiplier, the coefficients depending on the coordinates before that level only. -/
+/-- A **uniform** map: at each level, affine in the coordinate of that level, with an
+invertible multiplier, the coefficients depending on the coordinates before that level only. -/
 def Uniform (f : Pt p → Pt p) : Prop :=
   ∀ (i : Fin n) (x x' : Pt p), Agree i x x' →
-    f x' i - f x i = mu f i x * (x' i - x i) ∧ mu f i x ≠ 0
+    f x' i - f x i = mu f i x * (x' i - x i) ∧ IsUnit (mu f i x)
 
 /-- A map affine at each level is uniform, with the multipliers given. -/
 theorem uniform_of {f : Pt p → Pt p} (m : ∀ i, Pt p → ZMod (p i))
     (h : ∀ (i : Fin n) (x x' : Pt p), Agree i x x' → f x' i - f x i = m i x * (x' i - x i))
-    (hm : ∀ i x, m i x ≠ 0) :
+    (hm : ∀ i x, IsUnit (m i x)) :
     Uniform f ∧ ∀ i x, mu f i x = m i x := by
   have e : ∀ i x, mu f i x = m i x := fun i x => by
     rw [mu, h i x _ (agree_add_single le_rfl x 1)]; simp
@@ -104,7 +142,7 @@ variable {f g : Pt p → Pt p} {i : Fin n} {m : ℕ} {x x' : Pt p}
 theorem sub_eq (hf : Uniform f) (h : Agree i x x') : f x' i - f x i = mu f i x * (x' i - x i) :=
   (hf i x x' h).1
 
-theorem mu_ne_zero (hf : Uniform f) (i : Fin n) (x : Pt p) : mu f i x ≠ 0 :=
+theorem isUnit_mu (hf : Uniform f) (i : Fin n) (x : Pt p) : IsUnit (mu f i x) :=
   (hf i x x (.refl _ _)).2
 
 /-- The multiplier depends on the coordinates before its level only. -/
@@ -121,8 +159,6 @@ theorem agree (hf : Uniform f) (h : Agree m x x') : Agree m (f x) (f x') := fun 
   rw [h j hj, sub_self, mul_zero, sub_eq_zero] at this
   exact this.symm
 
-variable [∀ i, Fact (p i).Prime]
-
 theorem agree_iff (hf : Uniform f) : Agree m (f x) (f x') ↔ Agree m x x' := by
   refine ⟨fun h => ?_, hf.agree⟩
   have : ∀ k : ℕ, ∀ j : Fin n, j.val = k → j.val < m → x j = x' j := by
@@ -133,9 +169,7 @@ theorem agree_iff (hf : Uniform f) : Agree m (f x) (f x') ↔ Agree m x x' := by
       have hx : Agree j x x' := fun j' hj' => ih j' hj' j' rfl (hj'.trans hj)
       have := hf.sub_eq hx
       rw [h j hj, sub_self] at this
-      rcases mul_eq_zero.1 this.symm with h0 | h0
-      · exact absurd h0 (hf.mu_ne_zero _ _)
-      · exact (sub_eq_zero.1 h0).symm
+      exact (sub_eq_zero.1 ((hf.isUnit_mu _ _).mul_right_eq_zero.1 this.symm)).symm
   exact fun j hj => this j j rfl hj
 
 theorem injective (hf : Uniform f) : Function.Injective f := fun _ _ h =>
@@ -146,36 +180,35 @@ theorem mu_comp (hf : Uniform f) (hg : Uniform g) (i : Fin n) (x : Pt p) :
   hf.sub_eq (hg.agree (agree_add_single le_rfl x 1))
 
 theorem comp (hf : Uniform f) (hg : Uniform g) : Uniform (f ∘ g) := fun i _ _ h => by
-  refine ⟨?_, by rw [mu_comp hf hg]; exact mul_ne_zero (hf.mu_ne_zero _ _) (hg.mu_ne_zero _ _)⟩
+  refine ⟨?_, by rw [mu_comp hf hg]; exact (hf.isUnit_mu _ _).mul (hg.isUnit_mu _ _)⟩
   rw [mu_comp hf hg, Function.comp_apply, Function.comp_apply, hf.sub_eq (hg.agree h),
     hg.sub_eq h, mul_assoc]
 
 end Uniform
 
-variable [∀ i, Fact (p i).Prime]
-
 theorem uniform_add (t : Pt p) :
     Uniform (fun x => x + t) ∧ ∀ i x, mu (fun x => x + t) i x = 1 :=
-  uniform_of (fun _ _ => 1) (fun i x x' _ => by simp) fun _ _ => one_ne_zero
+  uniform_of (fun _ _ => 1) (fun i x x' _ => by simp) fun _ _ => isUnit_one
 
 theorem uniform_id : Uniform (id : Pt p → Pt p) ∧ ∀ i x, mu (id : Pt p → Pt p) i x = 1 :=
-  uniform_of (fun _ _ => 1) (fun i x x' _ => by simp) fun _ _ => one_ne_zero
+  uniform_of (fun _ _ => 1) (fun i x x' _ => by simp) fun _ _ => isUnit_one
 
 theorem Uniform.symm {σ : Equiv.Perm (Pt p)} (h : Uniform σ) : Uniform ⇑(σ⁻¹) := by
-  refine (uniform_of (fun i x => (mu σ i (σ⁻¹ x))⁻¹) (fun i x x' hx => ?_)
-    fun i x => inv_ne_zero (h.mu_ne_zero _ _)).1
+  refine (uniform_of (fun i x => ↑(h.isUnit_mu i (σ⁻¹ x)).unit⁻¹) (fun i x x' hx => ?_)
+    fun i x => Units.isUnit _).1
   have h1 : Agree i (σ⁻¹ x) (σ⁻¹ x') := h.agree_iff.1 (by simpa using hx)
   have h2 := h.sub_eq h1
   have e : ∀ y, σ (σ⁻¹ y) = y := fun y => by simp
   rw [e, e] at h2
-  rw [h2, inv_mul_cancel_left₀ (h.mu_ne_zero _ _)]
+  rw [h2, ← mul_assoc, IsUnit.val_inv_mul, one_mul]
 
 /-- The permutation given by a uniform map (the set of points is finite). -/
-noncomputable def Uniform.toPerm {f : Pt p → Pt p} (h : Uniform f) : Equiv.Perm (Pt p) :=
+noncomputable def Uniform.toPerm [LevelSizes p] {f : Pt p → Pt p} (h : Uniform f) :
+    Equiv.Perm (Pt p) :=
   Equiv.ofBijective f (Finite.injective_iff_bijective.1 h.injective)
 
 @[simp]
-theorem Uniform.coe_toPerm {f : Pt p → Pt p} (h : Uniform f) : ⇑h.toPerm = f := rfl
+theorem Uniform.coe_toPerm [LevelSizes p] {f : Pt p → Pt p} (h : Uniform f) : ⇑h.toPerm = f := rfl
 
 /-! ### The group of uniform symmetries of a web -/
 
@@ -198,13 +231,11 @@ theorem shift_mem (A : Set (Pt p)) (t : Pt p) : shift t ∈ uniformWeb A :=
 /-! ### Chinese remainders -/
 
 /-- Every point is a multiple of the constant point `1`: the group is cyclic. -/
-theorem exists_nat (hp : Function.Injective p) (w : Pt p) :
+theorem exists_nat [LevelSizes p] (hp : Coprimes p) (w : Pt p) :
     ∃ N : ℕ, ∀ i, (N : ZMod (p i)) = w i := by
-  have hc : Pairwise (Function.onFun Nat.Coprime p) := fun i j hij =>
-    (Nat.coprime_primes Fact.out Fact.out).2 fun h => hij (hp h)
-  let e := ZMod.prodEquivPi p hc
+  let e := ZMod.prodEquivPi p fun _ _ => @hp _ _
   have : NeZero (∏ i, p i) :=
-    ⟨Finset.prod_ne_zero_iff.2 fun i _ => (Fact.out : (p i).Prime).ne_zero⟩
+    ⟨Finset.prod_ne_zero_iff.2 fun i _ => NeZero.ne _⟩
   refine ⟨(e.symm w).val, fun i => ?_⟩
   have h1 : e ((e.symm w).val : ZMod (∏ i, p i)) = w := by simp
   rw [map_natCast] at h1
@@ -214,18 +245,19 @@ theorem nsmul_one_apply (N : ℕ) (i : Fin n) : (N • (1 : Pt p)) i = N := by s
 
 /-- A subgroup of the points is closed under multiplication by any point: it is a product of
 coordinate groups. -/
-theorem mul_mem_of_mem (hp : Function.Injective p) (H : AddSubgroup (Pt p)) {v : Pt p} (hv : v ∈ H)
+theorem mul_mem_of_mem [LevelSizes p] (hp : Coprimes p) (H : AddSubgroup (Pt p)) {v : Pt p}
+    (hv : v ∈ H)
     (w : Pt p) : w * v ∈ H := by
   obtain ⟨N, hN⟩ := exists_nat hp w
   have : w * v = N • v := by ext i; simp [hN]
   exact this ▸ H.nsmul_mem hv N
 
-theorem single_mem_of_mem (hp : Function.Injective p) (H : AddSubgroup (Pt p)) {v : Pt p}
-    (hv : v ∈ H) {i : Fin n} (hi : v i ≠ 0) (c : ZMod (p i)) : Pi.single i c ∈ H := by
-  have : (Pi.single i c : Pt p) = Pi.single i (c * (v i)⁻¹) * v := by
+theorem single_mem_of_mem [LevelSizes p] (hp : Coprimes p) (H : AddSubgroup (Pt p)) {v : Pt p}
+    (hv : v ∈ H) {i : Fin n} (hi : IsUnit (v i)) (c : ZMod (p i)) : Pi.single i c ∈ H := by
+  have : (Pi.single i c : Pt p) = Pi.single i (c * ↑hi.unit⁻¹) * v := by
     ext j
     rcases eq_or_ne j i with rfl | h
-    · simp [hi]
+    · simp [mul_assoc]
     · simp [Pi.single_eq_of_ne h]
   exact this ▸ mul_mem_of_mem hp H hv _
 
