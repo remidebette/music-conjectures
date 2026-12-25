@@ -217,6 +217,7 @@ public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonEllipticExamples
 public import MusicConjectures.Chords.SidonTorus
 public import MusicConjectures.Chords.SidonTwistedTwo
+public import MusicConjectures.Chords.SidonUnitSeries
 public import MusicConjectures.Chords.SidonWittSections
 public import MusicConjectures.Chords.GreenSidon
 public import MusicConjectures.Grammar.SyntaxDCFL

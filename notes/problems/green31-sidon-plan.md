@@ -148,6 +148,36 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   - essential: moving beyond genus-1 `J_{2O}` to higher-rank local groups `(ℤ / p²) ^ k`
     (`p ≥ 5`) and the mixing obstruction (Testbed 2: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`).
 
+### 1b. Higher-degree moduli `U_{2k}(𝔽_q)` — truncated unit power series (`SidonUnitSeries.lean`)
+
+- **Done (`MusicConjectures/Chords/SidonUnitSeries.lean`):** moves beyond genus-1 `J_{2O}` to
+  `U_n(F) := ker((F[X] / (X^{n+1}))ˣ → Fˣ)` (order `q ^ n`) over any finite field `F` of
+  characteristic `p` and order `q = p ^ m`, proving three completely elementary theorems:
+  - `unitSeries_addEquiv_pi`: exact decomposition via an `𝔽_p`-basis `{b₁, …, b_m}` and the
+    Frobenius-power generators `1 + b_j X^i` (`p ∤ i`),
+    `Additive (U_n(F)) ≃+ ∏_{1 ≤ i ≤ n, p ∤ i} (ℤ / p ^ (⌊log_p(n / i)⌋ + 1)) ^ m`.
+  - `exists_isBabaiSosSidon_unitSeries`: for every `k ≥ 2`, the reversed monic irreducible
+    degree-`k` polynomials embed into `Additive (U_{2k}(F))` as an exact Babai–Sós Sidon set of
+    size `N_q(k)` (since `deg(f₁ f₂) = 2 k < 2 k + 1`, congruence mod `X^{2k+1}` forces equality in
+    `F[X]`, and unique factorisation forces `{f₁, f₂} = {f₃, f₄}`).
+  - `card_monicIrred_ge_one_percent` & `exists_isBabaiSosSidon_unitSeries_pi`: counting roots of
+    `X^{q^k} - X` outside proper subfields gives `q ^ k ≤ k · N_q(k) + 2 q ^ ⌊k / 2⌋`, hence
+    `q ^ k ≤ 100 · N_q(k)` for **every** `2 ≤ k ≤ 50`, **every** prime `p`, and **every** `m ≥ 1`.
+- **Brand-new unbounded-rank mixed-exponent families wired into `GreenSidon.lean`** (none covered
+  by the original 15 cases; `abelianStatement_of` stays at 15 minimal cases):
+  - `abelianStatement_of_surjective_unitSeries_pi`: every prime `p`, every `m`, every `2 ≤ k ≤ 50`
+    (with `|G| ≤ p ^ (2 k m)`).
+  - `abelianStatement_of_addEquiv_pi_zmod_eight_prod_two` (`p = 2, k = 2`):
+    `(ℤ / 8) ^ m × (ℤ / 2) ^ m` (`4 ^ m - 2 ^ m ≤ 2 |S|`, first unbounded-rank `(ℤ / 8)^m` family).
+  - `abelianStatement_of_addEquiv_pi_zmod_nine_prod_three_unitSeries` (`p = 3, k = 2`):
+    `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)` (`9 ^ m - 3 ^ m ≤ 2 |S|`).
+  - `abelianStatement_of_addEquiv_pi_zmod_25_prod_five` (`p = 5, k = 3`):
+    `(ℤ / 25) ^ m × (ℤ / 5) ^ (4 m)` (`125 ^ m ≤ 100 |S|`, first unbounded-rank `(ℤ / 25)^m`
+    family in the repository).
+- **Next natural extension:** generalise `X^{2k+1}` to arbitrary moduli `g ∈ F[X]` of degree `2 k`
+  (mixing `U_{a-1}(𝔽_q)` with tori `𝔽_{q^b}^\times`, e.g., `g = X³ · h₂` giving
+  `(ℤ / 4)^m × ℤ / (2^{2m} - 1)` or `g = X³ (X - 1)³` giving `(ℤ / 4)^{2m} × (ℤ / (2^m - 1))²`).
+
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
 The sharpest litmus test for Obstruction 2: both factors already have exact `√|G_i|`-Sidon sets
