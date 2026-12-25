@@ -23,6 +23,7 @@ public import KnownResults.Combinatorics.Additive.SidonNoteClock
 public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
 public import MusicConjectures.Chords.SidonClocksOfNine
 public import MusicConjectures.Chords.SidonElliptic
+public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonTorus
 
 /-!
@@ -540,6 +541,24 @@ theorem abelianStatement_of_char3_ordinary {F : Type*} [Field F] [Fintype F]
         Function.Surjective f → AbelianStatement G := by
   obtain ⟨B, hB, hr', ⟨e⟩⟩ :=
     WeierstrassCurve.Affine.char3_ordinary_genJacTwo_addEquiv W hFcard hb₂ hcard hr hndvd
+  refine ⟨B, hB, hr', fun f hf => abelianStatement_of_surjective_genJacTwo W
+    (e.symm.toAddMonoidHom.comp f) (e.symm.surjective.comp hf) (by rwa [hcard])⟩
+
+/-- An odd-characteristic elliptic corollary (every odd prime `p ≥ 3`): for any elliptic curve
+`W` (`[W.IsElliptic]`) over `𝔽_{p^m}` with `|W.Point| = p ^ r * M` (`1 ≤ r`, `¬ p ∣ M`), there is
+a subgroup `B ≤ W.Point` of order `M` such that any group mapping onto
+`B × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)` with `|G| ≤ 2500 · (p ^ r * M - 1) ^ 2` satisfies
+`AbelianStatement G`. -/
+theorem abelianStatement_of_odd_prime {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [W.IsElliptic]
+    [Fintype W.Point] [DecidableEq W.Point] {p m r M : ℕ} (hp : p.Prime) (hp_odd : p ≠ 2)
+    [CharP F p] (hFcard : Fintype.card F = p ^ m) (hcard : Fintype.card W.Point = p ^ r * M)
+    (hr : 1 ≤ r) (hndvd : ¬ p ∣ M) (hG : Fintype.card G ≤ 2500 * (p ^ r * M - 1) ^ 2) :
+    ∃ B : AddSubgroup W.Point, Nat.card B = M ∧ 1 ≤ r ∧
+      ∀ (f : G →+ B × ZMod (p ^ (r + 1)) × (Fin (m - 1) → ZMod p)),
+        Function.Surjective f → AbelianStatement G := by
+  obtain ⟨B, hB, hr', ⟨e⟩⟩ :=
+    WeierstrassCurve.Affine.odd_prime_genJacTwo_addEquiv W hp hp_odd hFcard hcard hr hndvd
   refine ⟨B, hB, hr', fun f hf => abelianStatement_of_surjective_genJacTwo W
     (e.symm.toAddMonoidHom.comp f) (e.symm.surjective.comp hf) (by rwa [hcard])⟩
 

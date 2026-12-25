@@ -88,25 +88,49 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     and the intercept/Frobenius equations uniquely pin `W.Point[3] = {0, P₀, -P₀}`, yielding
     `GenJacTwo W ≃+ B_M × ℤ / 3 ^ (r + 1) × (ℤ / 3) ^ (m - 1)` automatically (verified on all
     243 Weierstrass models over `𝔽₃`, `54/54` ordinary 3-torsion cases matching).
+  - **Done for every odd prime `p ≥ 3` (`MusicConjectures/Chords/SidonEllipticOdd.lean`):**
+    `odd_prime_p_lift_ne_zero_and_pow`, `odd_prime_p_torsion_unique`,
+    `odd_prime_genJacTwo_addEquiv`, and `exists_isBabaiSosSidon_odd_prime` eliminate **both**
+    `hlift` and `huniq` completely for **every** elliptic curve `W` (`[W.IsElliptic]`) over any
+    finite field `𝔽_{p^m}` of odd characteristic `p` with `|W.Point| = p ^ r * M` (`1 ≤ r`,
+    `¬ p ∣ M`), giving `GenJacTwo W ≃+ B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)` and a Babai–Sós
+    Sidon set `S` with `p ^ r * M - 1 ≤ 2 · |S|`. Proof (elementary, no `IsDedekindDomain` or
+    Cartier operator):
+    1. Define the `F`-linear derivation `D = d / dω` on `W.CoordinateRing` (`D(x) = 2 y + a₁ x + a₃`,
+       `D(y) = 3 x² + 2 a₂ x + a₄ - a₁ y`), extended to `W.FunctionField` by the quotient rule.
+    2. For `P₀ ≠ 0` with `p • P₀ = 0`, construct `h ∈ W.CoordinateRing` with `span {h} = I_{P₀}^p`,
+       `wdeg W h = p`, and `leadRatio W h = -v`, where `v = (p • ⟨P₀, 0⟩).val`. Local divisibility
+       and degree bounds force `D(h) = v • h`.
+    3. Elementary integral closure (via the Galois involution `σ`, `IsIntegrallyClosed F[X]`, and
+       the squarefree cubic discriminant Bézout identity) proves `v ≠ 0`: if `v = 0` then `D(h) = 0`,
+       forcing `h = g^p` in `W.FunctionField` (since `{1, x, ..., x^(p-1)}` is a `K^p`-basis),
+       hence `g ∈ W.CoordinateRing` of `wdeg W g = 1`, impossible.
+    4. Jacobson's formula gives `D^[p] = c • D` with `c = D^[p](x) / D(x)` independent of `P₀`,
+       so every `v = δ(P)` (`P ∈ W.Point[p] \ {0}`) satisfies `v ^ (p - 1) = c`; injectivity of the
+       additive homomorphism `δ : W.Point[p] →+ F` forces `|W.Point[p]| ≤ 1 + (p - 1) = p`, so
+       `W.Point[p] = ⟨P₀⟩` automatically.
   - **Empirical Hasse-invariant pattern (`p = 2, 3, 5, 7`):** across all tested curves with
     `p ∣ |W.Point|`, the lift `v = (p • ⟨P₀, 0⟩).val` satisfies **`v ^ (p - 1) = A(W)`** (exact
     ratio `1` with the Hasse invariant `A(W)`): proved for `p = 2` (`v = -W.a₁`) and `p = 3`
     (`v² = W.b₂`), and verified in Python on `138/138` curves over `𝔽₂₅` (`A = 2 a₄`, `v⁴/A = 1`),
     `29/29` curves over `𝔽₄₉` (`A = 3 a₆`, `v⁶/A = 1`), plus all `p ∈ {5, 7, 11, 13}` prime-field
-    curves with `p ∣ |W.Point|` (`A = 1`, `v^(p-1) = 1`).
+    curves with `p ∣ |W.Point|` (`A = 1`, `v^(p-1) = 1`). The `SidonEllipticOdd.lean` constant `c`
+    equals `D^[p](x) / D(x) = A(W)` (checked symbolically for `p = 3, 5, 7`).
   - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo W`) and 15 (`W.Point × F`), plus direct
     corollaries `abelianStatement_of_surjective_genJacTwo_prime`,
-    `abelianStatement_of_char2_ordinary`, and `abelianStatement_of_char3_ordinary` (keeping
-    `abelianStatement_of` at 15 minimal cases).
+    `abelianStatement_of_char2_ordinary`, `abelianStatement_of_char3_ordinary`, and
+    `abelianStatement_of_odd_prime` (keeping `abelianStatement_of` at 15 minimal cases).
   (Also checked in Python: `W₂(𝔽_{5^m})` Teichmüller lifts `τ(H)` have `≈ 0.119 q²` non-trivial
   collision buckets (`q = 25: 72`, `q = 125: 1860`), and `g(x) = α x²` eliminates all `s = 0`
   collisions (`150 → 72` on `𝔽₂₅`) but no monomial section `α x^d` reduces `s ≠ 0` collisions
   below `72` on `𝔽₂₅`.)
-- **Next (instantiating genus 1):** apply `exists_isBabaiSosSidon_char2_ordinary` /
-  `exists_isBabaiSosSidon_char3_ordinary` / `abelianStatement_of_surjective_point_prod_field` to
-  explicit curve families (e.g., Waterhouse existence across the Hasse interval for
-  `B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)` for `p = 2, 3`), or prove the general
-  `v ^ (p - 1) = A(W)` formula for `p ≥ 5`.
+- **Next (instantiating genus 1):** apply `exists_isBabaiSosSidon_char2_ordinary`,
+  `exists_isBabaiSosSidon_odd_prime`, or `abelianStatement_of_surjective_point_prod_field` to
+  explicit curve families (e.g., Koblitz `E₀ : y² + x y = x³ + 1` over `𝔽₁₆` giving
+  `ℤ / 32 × (ℤ / 2)³`, or `y² = x³ + 3 x + 2` over `𝔽₅` giving `ℤ / 25`, and Waterhouse
+  existence across the Hasse interval for `B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)`), and
+  optionally identify the constant `c = D^[p](x) / D(x)` with the Hasse invariant `A(W)` (or
+  note that `SidonEllipticOdd.lean` already covers every odd-prime curve without needing it).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
