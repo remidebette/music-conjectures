@@ -5,7 +5,8 @@
 
 The edges of a and b form cycles of length 4: 0, a, a + b, b. A step t with 4 t = 0 forms the same cycles.
 So, when neither a nor b is reached by s and r, the graph is that of three steps s, r, t of another group,
-where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean).
+where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean). When s and r, or s and -r,
+differ by a, b or a + b, TwoOwnOpposites.lean settles the choice from 12 elements on.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -47,10 +48,11 @@ def relations(g: Product, s: Place, r: Place, a: Place, b: Place) -> tuple:
     return min(forms)
 
 
-def kind(relation: tuple, sheets: list, stocks: list) -> str:
+def kind(size: int, relation: tuple, sheets: list, stocks: list) -> str:
     (m, n), some = relation
     if any(i != j for _, _, i, j in some):
-        return "a or b reached by s and r"
+        differ = any(x in (1, m - 1) and y in (1, n - 1) and (i or j) for x, y, i, j in some)
+        return "a or b reached by s and r, " + ("r = s + a, b or a + b, settled" if differ and size >= 12 else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:
         return "same as three steps, cyclic group"
@@ -74,7 +76,7 @@ def count(job: tuple[int, list, list]) -> Counter:
                     for r in half[j + 1:]:
                         if len({g.add(p, q) for p in part for q in g.multiples(r)}) == size:
                             found.add(relations(g, s, r, a, b))
-        out.update(kind(x, sheets, stocks) for x in found)
+        out.update(kind(size, x, sheets, stocks) for x in found)
     return out
 
 

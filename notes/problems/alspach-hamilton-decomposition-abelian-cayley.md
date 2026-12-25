@@ -680,7 +680,13 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, the two theorems of the other branch 5,
       and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
       every choice up to 200 notes (below), so none of the 253 is left.
-      In the 430 others, `s` and `r` reach `a` or `b`, and nothing here applies yet.
+      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next item settles 64 of them, and 366 are left.
+    - *`r = s + x`, with `x` one of `a`, `b`, `a + b`* (`TwoOwnOpposites.lean`, `isHamiltonDecomposableInto_of_differ`): three Hamilton
+      cycles in every finite commutative group of 12 elements or more; `-r` can take the place of `r`. The layers are the copies of
+      `0`, `a`, `b`, `a + b`. Going round `0`, `a`, `a + b`, `b` is a permutation of the layer and not a step of the group, so
+      `TurnBlocks.lean` states the insertion of blocks for steps that permute a layer. One block of 2 layers and starts of 3 and 4 layers
+      serve for each `x` and each place where the layers close (`scripts/alspach_turns.py`, `TurnStocks.lean`).
+      The two choices of this kind with 8 elements have 2 layers only, and are not settled here.
     - Choices with four or six steps equal to their own opposite are not counted.
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
     particular to note clocks. Of the products of two note clocks up to 48 elements, 1 425 choices are

@@ -176,6 +176,10 @@ public import MusicConjectures.Paths.GridCheck
 public import MusicConjectures.Paths.GridQuads
 public import MusicConjectures.Paths.ThreeNoteClocks
 public import MusicConjectures.Paths.OwnOpposites
+public import MusicConjectures.Paths.TurnBlocks
+public import MusicConjectures.Paths.TurnCheck
+public import MusicConjectures.Paths.TurnStocks
+public import MusicConjectures.Paths.TwoOwnOpposites
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable
