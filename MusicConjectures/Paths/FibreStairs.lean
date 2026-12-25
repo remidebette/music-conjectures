@@ -2,6 +2,7 @@ module
 
 public import MusicConjectures.Paths.FibreDirection
 public import MusicConjectures.Paths.FibreOpposite
+public import MusicConjectures.Paths.SmallTurnGroups
 
 /-!
 # Two steps equal to their own opposite: a step of even index
@@ -10,18 +11,24 @@ The six neighbours are `±r`, `±s`, `a` and `b`, with `2 a = 0` and `2 b = 0`, 
 commutative group `A` of `4 n` elements, and `K` is `0`, `a`, `b`, `a + b`.
 
 **`isHamiltonDecomposableInto_of_index_even`**: `r` generates a subgroup of even index `C` modulo
-`K`, and `s` one of index `D ≤ C`. When `a` or `b` is a sum of steps `±r`, `±s`, when `C D < n`
-(some multiple of `r` outside `K` is a multiple of `s` modulo `K`) and `n ≥ 8`, the edges split into
-three Hamilton cycles. With `D = 1`, `s` generates `A` modulo `K`.
+`K`, and `s` one of index `D ≤ C`. When `a` or `b` is a sum of steps `±r`, `±s`, and `n ≥ 8`, the
+edges split into three Hamilton cycles. With `D = 1`, `s` generates `A` modulo `K`.
 
 The quotient by `K` is laid out in `C` columns, the cosets of the multiples of `r`, `L` places high.
 One square is switched between any two neighbour columns, at the heights `0, 1, 0, 1, …`, then up a
 staircase `0, 1, 2, …`; both colours are then Hamilton cycles (`Grid.good_stair`, `Grid.good_odd` in
 `KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`). If one of them closes at `a` or
-`b`, `FibreDirection.lean` applies. If not, the first one is followed from column to column
-(`first_stairs`), and the marks of the second one at the ends of the rows cannot all agree
-(`exists_row`, `exists_row_even`). This gives a square between the last column and the first one for
-`FibreSquare.lean` or `FibreOpposite.lean` (`of_corner`). The method is our own.
+`b`, `FibreDirection.lean` applies. If not, a square for `FibreSquare.lean` or `FibreOpposite.lean`
+(`of_corner`) is found as follows. The first tour is followed from column to column
+(`first_stairs`). The marks of the second one on the rows cannot all agree.
+
+* When some multiple of `r` outside `K` is a multiple of `s` modulo `K`, the square lies between the
+  last column and the first one (`exists_row`, `exists_row_even`, `exists_between`).
+* When none is (`of_product`), it lies there or between two columns of the staircase
+  (`exists_row_two`, `exists_row_two_odd`, `exists_inside`). Columns of three places are left to
+  `SmallTurnGroups.lean`.
+
+The method is our own.
 -/
 
 @[expose] public section
@@ -217,6 +224,24 @@ theorem not_dvd_below {X w x : ℤ} (h : L ∣ X - w) (h1 : X - L < x) (h2 : x <
   fun h3 => not_dvd_between (L := L) (z := X - x) (by omega) (by omega) (by
     have := Int.dvd_sub h h3; convert this using 1; ring)
 
+/-- What is known of the first tour: it goes up the first column, down the last one, and in between,
+when the staircase has three steps or more, down its second column and up the third one. These four
+walks are on one lift, whose mark is `c`. -/
+structure Staircase (P : Equiv.Perm A) (u : A → Bool) (r s : A) (L : ℤ) (ρ k : ℕ) (e c : Bool) :
+    Prop where
+  first : ∀ x : ℤ, 1 ≤ x → x < L → Dir P e (node r s x 0) (node r s x 0 + r)
+  mark_first : ∀ x : ℤ, 1 ≤ x → x ≤ L → u (node r s x 0) = c
+  last : ∀ x : ℤ, k - ((k - 1) / 2 : ℕ) * L ≤ x → x < k - 1 + L - ((k - 1) / 2 : ℕ) * L →
+    Dir P (!e) (node r s x (2 * ρ + k)) (node r s x (2 * ρ + k) + r)
+  mark_last : ∀ x : ℤ, k - ((k - 1) / 2 : ℕ) * L ≤ x → x ≤ k - 1 + L - ((k - 1) / 2 : ℕ) * L →
+    u (node r s x (2 * ρ + k)) = c
+  down : 3 ≤ k → ∀ x : ℤ, 2 ≤ x → x < L →
+    Dir P (!e) (node r s x (2 * ρ + 1)) (node r s x (2 * ρ + 1) + r)
+  mark_down : 3 ≤ k → ∀ x : ℤ, 2 ≤ x → x ≤ L → u (node r s x (2 * ρ + 1)) = c
+  up : 3 ≤ k → ∀ x : ℤ, 3 - L ≤ x → x < 1 →
+    Dir P e (node r s x (2 * ρ + 2)) (node r s x (2 * ρ + 2) + r)
+  mark_up : 3 ≤ k → ∀ x : ℤ, 3 - L ≤ x → x ≤ 1 → u (node r s x (2 * ρ + 2)) = c
+
 /-- **The first tour**, with one switched square between any two neighbour columns, at the heights
 `0, 1, 0, 1, …`, then `0, 1, …, k - 1`: up the first column, down the second one, and so on. The
 first column and the last one are passed whole, the opposite way round. -/
@@ -226,12 +251,7 @@ theorem first_stairs {ρ k : ℕ} (hL : 3 ≤ L) (hH : H = 2 * ρ + k) (ko : k %
       Link P (node r s x i) (node r s x i + r))
     (eS : ∀ i < H, ∀ x : ℤ, (L ∣ x - word ρ i ∨ L ∣ x - 1 - word ρ i) →
       Link P (node r s x i) (node r s x i + s)) :
-    ∃ e c, (∀ x : ℤ, 1 ≤ x → x < L → Dir P e (node r s x 0) (node r s x 0 + r)) ∧
-      (∀ x : ℤ, 1 ≤ x → x ≤ L → u (node r s x 0) = c) ∧
-      (∀ x : ℤ, k - ((k - 1) / 2 : ℕ) * L ≤ x → x < k - 1 + L - ((k - 1) / 2 : ℕ) * L →
-        Dir P (!e) (node r s x H) (node r s x H + r)) ∧
-      ∀ x : ℤ, k - ((k - 1) / 2 : ℕ) * L ≤ x → x ≤ k - 1 + L - ((k - 1) / 2 : ℕ) * L →
-        u (node r s x H) = c := by
+    ∃ e c, Staircase P u r s L ρ k e c := by
   have ne2 : ∀ z : A, z + r + s ≠ z := fun z h => rs' (by rw [add_assoc] at h; simpa using h)
   have ne3 : ∀ z : A, z + s ≠ z + r := fun z h => rs (add_left_cancel h).symm
   have ne4 : ∀ z : A, z + s + s ≠ z := fun z h => ss (by rw [add_assoc] at h; simpa using h)
@@ -250,6 +270,31 @@ theorem first_stairs {ρ k : ℕ} (hL : 3 ≤ L) (hH : H = 2 * ρ + k) (ko : k %
   obtain ⟨first, fu⟩ := climb (x₀ := 1) (x₁ := L) W rr (fun x h1 h2 =>
     eR 0 (Nat.zero_le _) x (fun _ => by rw [w0]; exact not_dvd_between (by omega) (by omega))
       fun h => absurd h (lt_irrefl _)) d0
+  -- down an odd column
+  have down : ∀ m, 2 * m + 1 < H →
+      Dir P e (node r s (X m) (2 * m)) (node r s (X m) (2 * m + 1)) →
+      (∀ x, X m - L + 2 ≤ x → x < X m →
+        Dir P (!e) (node r s x (2 * m + 1)) (node r s x (2 * m + 1) + r)) ∧
+      ∀ x, X m - L + 2 ≤ x → x ≤ X m →
+        u (node r s x (2 * m + 1)) = u (node r s (X m) (2 * m + 1)) := by
+    intro m h1 d
+    have o := wo m h1
+    have hw := Xw m
+    have lk : ∀ x, X m - L + 2 ≤ x → x < X m →
+        Link P (node r s x (2 * m + 1)) (node r s x (2 * m + 1) + r) := fun x h2 h3 =>
+      eR (2 * m + 1) (by omega) x (fun _ => by
+        rw [o, show x - (word ρ (2 * m) + 1) = x - 1 - word ρ (2 * m) by ring]
+        exact not_dvd_below hw (by omega) (by omega)) fun _ => by
+        rw [Nat.add_sub_cancel]
+        exact not_dvd_below hw (by omega) (by omega)
+    have l0 := (lk (X m - 1) (by omega) (by omega)).symm
+    rw [← node_up, sub_add_cancel] at l0
+    exact fall W rr lk (d.next l0 (fun h => by
+      rw [node_right] at h
+      have h2 : node r s (X m) (2 * m) = node r s (X m - 1) (2 * m) + r := by
+        rw [← node_up, sub_add_cancel]
+      rw [h2] at h
+      exact ne3 (node r s (X m - 1) (2 * m)) (by rw [h])))
   -- how each odd column is reached
   have main : ∀ m, 2 * m < H → Dir P e (node r s (X m) (2 * m)) (node r s (X m) (2 * m + 1)) ∧
       u (node r s (X m) (2 * m + 1)) = u (node r s 1 0) := by
@@ -270,23 +315,7 @@ theorem first_stairs {ρ k : ℕ} (hL : 3 ≤ L) (hH : H = 2 * ρ + k) (ko : k %
       obtain ⟨d, hu⟩ := ih (by omega)
       have o := wo m (by omega)
       have hw := Xw m
-      -- down the odd column
-      have lk : ∀ x, X m - L + 2 ≤ x → x < X m →
-          Link P (node r s x (2 * m + 1)) (node r s x (2 * m + 1) + r) := fun x h2 h3 =>
-        eR (2 * m + 1) (by omega) x (fun _ => by
-          rw [o, show x - (word ρ (2 * m) + 1) = x - 1 - word ρ (2 * m) by ring]
-          exact not_dvd_below hw (by omega) (by omega)) fun _ => by
-          rw [Nat.add_sub_cancel]
-          exact not_dvd_below hw (by omega) (by omega)
-      have l0 := (lk (X m - 1) (by omega) (by omega)).symm
-      rw [← node_up, sub_add_cancel] at l0
-      have dn := d.next l0 (fun h => by
-        rw [node_right] at h
-        have h2 : node r s (X m) (2 * m) = node r s (X m - 1) (2 * m) + r := by
-          rw [← node_up, sub_add_cancel]
-        rw [h2] at h
-        exact ne3 (node r s (X m - 1) (2 * m)) (by rw [h]))
-      obtain ⟨fl, gu⟩ := fall W rr lk dn
+      obtain ⟨fl, gu⟩ := down m (by omega) d
       -- to the next column
       have l1 := eS (2 * m + 1) (by omega) (X m - L + 2) (Or.inr (by
         rw [o]
@@ -360,9 +389,95 @@ theorem first_stairs {ρ k : ℕ} (hL : 3 ≤ L) (hH : H = 2 * ρ + k) (ko : k %
     rw [h2] at h
     exact ne3 (node r s (X m - 1) (2 * m)) (by rw [h]))
   obtain ⟨fl, gu⟩ := fall W rr lk dn
-  rw [hm]
-  refine ⟨e, u (node r s 1 0), first, fu, fun x h1 h2 => fl x (by omega) (by omega),
-    fun x h1 h2 => by rw [gu x (by omega) (by omega), hu]⟩
+  -- back through the staircase: how each even column is reached
+  have wi : ∀ i, 2 * ρ ≤ i → word ρ i = i - 2 * ρ := fun i hi => by
+    simp only [word]; split_ifs <;> omega
+  have Xs : ∀ i, ρ ≤ i → X (i + 1) = X i - L + 2 := fun i hi => by
+    simp only [X]; rw [show i + 1 - ρ = i - ρ + 1 by omega]; push_cast; ring
+  have rise : ∀ i, ρ + 1 ≤ i → i ≤ m →
+      Dir P e (node r s (X i - L + 1) (2 * i + 1)) (node r s (X i - L + 1) (2 * i)) →
+      (∀ x, X i - L + 1 ≤ x → x < X i - 1 →
+        Dir P e (node r s x (2 * i)) (node r s x (2 * i) + r)) ∧
+      ∀ x, X i - L + 1 ≤ x → x ≤ X i - 1 →
+        u (node r s x (2 * i)) = u (node r s (X i - L + 1) (2 * i)) := by
+    intro i h1 h2 d
+    have hw := Xw i
+    have lk : ∀ x, X i - L + 1 ≤ x → x < X i - 1 →
+        Link P (node r s x (2 * i)) (node r s x (2 * i) + r) := fun x h3 h4 =>
+      eR (2 * i) (by omega) x (fun _ => not_dvd_below hw (by omega) (by omega)) fun _ => by
+        rw [show x - word ρ (2 * i - 1) = x + 1 - word ρ (2 * i) by
+          rw [wi _ (by omega), wi _ (by omega)]; omega]
+        exact not_dvd_below hw (by omega) (by omega)
+    refine climb W rr lk (d.next (lk _ le_rfl (by omega)) fun h => ?_)
+    rw [node_right] at h
+    exact ne3 _ h.symm
+  have back : ∀ t i, i + t = m → ρ + 1 ≤ i →
+      Dir P e (node r s (X i - L + 1) (2 * i + 1)) (node r s (X i - L + 1) (2 * i)) ∧
+        u (node r s (X i - L + 1) (2 * i)) = u (node r s 1 0) := by
+    intro t
+    induction t with
+    | zero =>
+      intro i h0 h1
+      obtain rfl : i = m := by omega
+      have d1 := (fl (X i - L + 1) le_rfl (by omega)).flip
+      rw [Bool.not_not] at d1
+      have l1 := (eS (2 * i) (by omega) (X i - L + 1) (Or.inr (by
+        have := Int.dvd_sub hw (dvd_refl L)
+        convert this using 1; ring))).symm
+      rw [← node_right] at l1
+      have d2 := d1.next l1 (fun h => by
+        rw [node_right] at h
+        exact ne2 (node r s (X i - L + 1) (2 * i)) (by rw [add_right_comm]; exact h.symm))
+      exact ⟨d2, by rw [d2.side W, gu _ le_rfl (by omega), hu]⟩
+    | succ t ih =>
+      intro i h1 h2
+      obtain ⟨d1, u1⟩ := ih (i + 1) (by omega) (by omega)
+      obtain ⟨cl, cu⟩ := rise (i + 1) (by omega) (by omega) d1
+      have hw' := Xw (i + 1)
+      rw [wi _ (by omega)] at hw'
+      have e1 : X (i + 1) - 1 = X i - L + 1 := by rw [Xs i (by omega)]; ring
+      have d2 := cl (X (i + 1) - 1 - 1) (by omega) (by omega)
+      rw [← node_up, sub_add_cancel, e1] at d2
+      have l1 := (eS (2 * i + 1) (by omega) (X i - L + 1) (Or.inl (by
+        rw [wi _ (by omega), ← e1]
+        convert hw' using 1; push_cast; ring))).symm
+      have l2 := (eS (2 * i) (by omega) (X i - L + 1) (Or.inr (by
+        rw [wi _ (by omega), ← e1]
+        convert hw' using 1; push_cast; ring))).symm
+      rw [← node_right] at l1 l2
+      have d3 := d2.next l1 (fun h => by
+        have h3 : node r s (X i - L + 1) (2 * (i + 1)) =
+            node r s (X i - L + 1 - 1) (2 * (i + 1)) + r := by rw [← node_up, sub_add_cancel]
+        rw [show 2 * i + 1 + 1 = 2 * (i + 1) by ring] at *
+        have h4 : node r s (X i - L + 1) (2 * i + 1) + s =
+            node r s (X i - L + 1) (2 * (i + 1)) := by rw [← node_right]; rfl
+        have h5 := h4.trans h3
+        rw [h] at h5
+        exact rs (add_left_cancel h5).symm)
+      have d4 := d3.next l2 (fun h => by
+        rw [show 2 * (i + 1) = 2 * i + 1 + 1 by ring, node_right _ (2 * i + 1), node_right] at h
+        exact ne4 _ h.symm)
+      refine ⟨d4, ?_⟩
+      rw [d4.side W, d3.side W, ← e1, cu _ (by omega) le_rfl, u1]
+  subst hH
+  have Xρ : X ρ = L := by simp [X]
+  have X1' : X (ρ + 1) = 2 := by rw [Xs ρ le_rfl, Xρ]; ring
+  refine ⟨e, u (node r s 1 0), first, fu, fun x h1 h2 => ?_, fun x h1 h2 => ?_, fun h0 => ?_,
+    fun h0 => ?_, fun h0 => ?_, fun h0 => ?_⟩
+  · rw [hm]
+    exact fl x (by omega) (by omega)
+  · rw [hm, gu x (by omega) (by omega), hu]
+  · have := (down ρ (by omega) (main ρ (by omega)).1).1
+    rwa [Xρ, show L - L + 2 = 2 by ring] at this
+  · intro x h1 h2
+    rw [(down ρ (by omega) (main ρ (by omega)).1).2 x (by omega) (by omega), (main ρ (by omega)).2]
+  · intro x h1 h2
+    exact (rise (ρ + 1) le_rfl (by omega) (back (m - (ρ + 1)) _ (by omega) le_rfl).1).1 x
+      (by omega) (by omega)
+  · intro x h1 h2
+    have := back (m - (ρ + 1)) (ρ + 1) (by omega) le_rfl
+    rw [← this.2]
+    exact (rise (ρ + 1) le_rfl (by omega) this.1).2 x (by omega) (by omega)
 
 end walks
 
@@ -460,18 +575,21 @@ theorem of_corner [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) {G : SimpleG
       (apart' (d := s - r) (by abel) n1') (apart' (d := r + s) (by abel) n2)
       (cross (linkD Dw) (fwd _)) (cross (linkD Dw).symm (bwd _))
 
-/-- The theorem on the quotient laid out in columns: `H + 1` of them, `L` steps `r` high, with `s`
-from the last one to the first one, `q` places higher. -/
-theorem of_stairs [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart ![r, s] a b)
+/-- The theorem on the quotient laid out in columns, `H + 1` of them, `L` steps `r` high: what is
+left to find is a square `z`, `z + r`, `z + s + r`, `z + s` with the right directions and lifts. -/
+theorem of_square_in [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart ![r, s] a b)
     (card : Nat.card A = 4 * n) (nE : n % 2 = 0) (large : 8 ≤ n)
     (st : Steps (r : A ⧸ K) (s : A ⧸ K)) {L q : ℤ} {H ρ k : ℕ}
-    (G : Grid (r : A ⧸ K) (s : A ⧸ K) L H q) (q0 : 0 < q) (qL : q < L)
-    (hH : H = 2 * ρ + k) (ko : k % 2 = 1) (kL : (k : ℤ) < L - 1)
-    (good : Grid.GoodAt (r : A ⧸ K) (s : A ⧸ K) H (word ρ)) {κ l : Fin 4}
-    (hκ : (H + 1) • s = q • r + spot a b κ) (hl : L • r = spot a b l)
-    (ne : (label true l ^^ label false l) = false → (label true κ ^^ label false κ) = true)
-    (sign : (label true l ^^ label false l) = true →
-      (label true κ ^^ label false κ) = decide ((k - 1) / 2 % 2 = 1)) :
+    (G : Grid (r : A ⧸ K) (s : A ⧸ K) L H q) (hH : H = 2 * ρ + k) (ko : k % 2 = 1)
+    (good : Grid.GoodAt (r : A ⧸ K) (s : A ⧸ K) H (word ρ))
+    (key : ∀ (P P' : Equiv.Perm A) (u u' : A → Bool) (e c : Bool), Side a b P u → Side a b P' u' →
+      (∀ e x y v, Dir P e x y → Dir P e (x + spot a b v) (y + spot a b v)) →
+      Staircase P u r s L ρ k e c →
+      (∀ i ≤ H, ∀ x : ℤ, (i < H → ¬ L ∣ x - word ρ i ∧ ¬ L ∣ x - 1 - word ρ i) →
+        Link P' (node r s x i) (node r s x i + s)) →
+      Strip (fun i x => u' (node r s x i)) L H (word ρ) →
+      ∃ (e : Bool) (z : A), Dir P (!e) z (z + r) ∧ Dir P e (z + s) (z + s + r) ∧ u z ≠ u (z + s) ∧
+        Link P' z (z + s) ∧ Link P' (z + r) (z + r + s) ∧ u' (z + r) ≠ u' z) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {r, s, a, b}) 3 := by
   have ha := hK.ha
   have hb := hK.hb
@@ -514,7 +632,7 @@ theorem of_stairs [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart
       rw [Grid.place_sub_right, mem i (by omega)]
       exact ⟨fun h => ⟨h1, h.2⟩, fun h => ⟨by omega, h.2⟩⟩
   -- the first tour
-  obtain ⟨e, c, Dfirst, ufirst, Dlast, ulast⟩ := first_stairs hL hH ko su rr ss rs rs'
+  obtain ⟨e, c, D⟩ := first_stairs hL hH ko su rr ss rs rs'
     (fun i hi x h1 h2 => all _ r (by simp) (adj_left st
       (by rw [cls, mem i hi]; exact fun h => h1 h.1 h.2)
       (by rw [cls, mems i hi]; exact fun h => h2 h.1 h.2)))
@@ -533,10 +651,8 @@ theorem of_stairs [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart
   have oR : ∀ i ≤ H, ∀ x : ℤ, ((i < H ∧ L ∣ x - word ρ i) ∨ (0 < i ∧ L ∣ x - word ρ (i - 1))) →
       Link P' (node r s x i) (node r s x i + r) := fun i hi x h1 =>
     all' _ r (by simp) (adj_right st.symm (by rw [cls, mem i hi, mems i hi]; exact h1))
-  let F : ℕ → ℤ → Bool := fun i x => u' (node r s x i)
-  have S : Stair F L ρ k := by
-    subst hH
-    refine ⟨⟨fun i hi x h1 h2 => ?_, fun i hi => ?_, fun i hi => ?_⟩, by omega, by omega, hL⟩
+  have S : Strip (fun i x => u' (node r s x i)) L H (word ρ) := by
+    refine ⟨fun i hi x h1 h2 => ?_, fun i hi => ?_, fun i hi => ?_⟩
     · have := linkU (oS i hi.le x fun _ => ⟨h1, by
         rwa [show x - 1 - word ρ i = x - (word ρ i + 1) by ring]⟩)
       rwa [← node_right] at this
@@ -544,6 +660,105 @@ theorem of_stairs [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart
       rwa [← node_up] at this
     · have := linkU (oR (i + 1) hi (word ρ i) (Or.inr ⟨by omega, by simp⟩))
       rwa [← node_up] at this
+  obtain ⟨e', z, Dz, Dw, uz, O2, O3, uo⟩ := key P P' u u' e c su su'
+    (fun _ _ _ v d => d.add W v) D oS S
+  exact of_corner hK st W W' nE large (by revert hh'; generalize h' = l; revert l; decide) six.ne
+    turn hG inj out' su su' Dz Dw uz O2 O3 uo
+
+/-- **A square between the last column and the first one**, from the row `x` of the last one to the
+row `x + q + m L` of the first one, when the two rows `x`, `x + 1` have different marks. -/
+theorem exists_between {L q : ℤ} {H ρ k : ℕ} {u u' : A → Bool} {c : Bool} {κ l : Fin 4}
+    {ha : a + a = 0} {hb : b + b = 0} (su : Side a b P u)
+    (add_ : ∀ e x y v, Dir P e x y → Dir P e (x + spot a b v) (y + spot a b v))
+    (D : Staircase P u r s L ρ k e c)
+    (oS : ∀ i ≤ H, ∀ x : ℤ, (i < H → ¬ L ∣ x - word ρ i ∧ ¬ L ∣ x - 1 - word ρ i) →
+      Link P' (node r s x i) (node r s x i + s))
+    (hH : H = 2 * ρ + k) (hκ : (H + 1) • s = q • r + spot a b κ) (hl : L • r = spot a b l)
+    {x m : ℤ} (x1 : k - ((k - 1) / 2 : ℕ) * L ≤ x) (x2 : x < k - 1 + L - ((k - 1) / 2 : ℕ) * L)
+    (x3 : 1 ≤ x + q + m * L) (x4 : x + q + m * L < L)
+    (differ : u' (node r s x H) ≠ u' (node r s (x + 1) H))
+    (um : ((label true κ ^^ label false κ) ^^
+      ((label true l ^^ label false l) && decide (-m % 2 = 1))) = true) :
+    ∃ (e : Bool) (z : A), Dir P (!e) z (z + r) ∧ Dir P e (z + s) (z + s + r) ∧ u z ≠ u (z + s) ∧
+      Link P' z (z + s) ∧ Link P' (z + r) (z + r + s) ∧ u' (z + r) ≠ u' z := by
+  set z := node r s x H with hz
+  obtain ⟨w, hw, ow⟩ := zsmul_spot ha hb (-m) l
+  have hzs : z + s = node r s (x + q + m * L) 0 + spot a b (plus w κ) := by
+    rw [spot_plus ha hb, ← hw, ← hl, hz, node, node, add_assoc, ← succ_nsmul, hκ, zero_smul,
+      add_zero, add_smul, add_smul, mul_smul, neg_smul]
+    abel
+  have Dz : Dir P (!e) z (z + r) := by rw [hz, hH]; exact D.last x x1 x2
+  have Dw : Dir P e (z + s) (z + s + r) := by
+    have := add_ _ _ _ (plus w κ) (D.first _ x3 x4)
+    rwa [add_right_comm _ r, ← hzs] at this
+  have uz : u z = c := by rw [hz, hH]; exact D.mark_last x x1 x2.le
+  have uw : u (z + s) = !c := by
+    rw [hzs, su.spot, D.mark_first _ x3 x4.le, label_plus, label_plus]
+    have table : ∀ x₁ x₂ x₃ x₄ : Bool, (x₁ ^^ x₃ ^^ (x₂ ^^ x₄)) = (x₃ ^^ x₄ ^^ (x₁ ^^ x₂)) := by
+      decide
+    have := table (label true w) (label false w) (label true κ) (label false κ)
+    rw [ow, um] at this
+    rw [this, Bool.xor_true]
+  refine ⟨e, z, Dz, Dw, by rw [uz, uw]; cases c <;> decide,
+    oS H le_rfl x fun h => absurd h (lt_irrefl _), ?_, by rw [hz, ← node_up]; exact differ.symm⟩
+  have := oS H le_rfl (x + 1) fun h => absurd h (lt_irrefl _)
+  rwa [node_up] at this
+
+/-- **A square inside the staircase**, when `L` steps `r` come back at `a` or `b`: between its
+second column and the third one, unless the second tour has one mark on all the rows from `3` to `L`. -/
+theorem exists_inside {L : ℤ} {H ρ k : ℕ} {u u' : A → Bool} {c : Bool} {l : Fin 4}
+    (hH : H = 2 * ρ + k) (k3 : 3 ≤ k) (su : Side a b P u)
+    (add_ : ∀ e x y v, Dir P e x y → Dir P e (x + spot a b v) (y + spot a b v))
+    (D : Staircase P u r s L ρ k e c)
+    (oS : ∀ i ≤ H, ∀ x : ℤ, (i < H → ¬ L ∣ x - word ρ i ∧ ¬ L ∣ x - 1 - word ρ i) →
+      Link P' (node r s x i) (node r s x i + s))
+    (hl : L • r = spot a b l) (ol : (label true l ^^ label false l) = true) {x : ℤ} (x3 : 3 ≤ x)
+    (xL : x < L) (differ : u' (node r s x (2 * ρ + 1)) ≠ u' (node r s (x + 1) (2 * ρ + 1))) :
+    ∃ (e : Bool) (z : A), Dir P (!e) z (z + r) ∧ Dir P e (z + s) (z + s + r) ∧ u z ≠ u (z + s) ∧
+      Link P' z (z + s) ∧ Link P' (z + r) (z + r + s) ∧ u' (z + r) ≠ u' z := by
+  have w1 : word ρ (2 * ρ + 1) = 1 := by simp only [word]; split_ifs <;> omega
+  have e1 : node r s x (2 * ρ + 1) + s = node r s (x - L) (2 * ρ + 2) + spot a b l := by
+    rw [← node_right, node, node, sub_smul, hl]; abel
+  refine ⟨e, node r s x (2 * ρ + 1), D.down k3 x (by omega) xL, ?_, ?_, ?_, ?_, ?_⟩
+  · have := add_ _ _ _ l (D.up k3 (x - L) (by omega) (by omega))
+    rwa [add_right_comm _ r, ← e1] at this
+  · rw [e1, su.spot, ol, D.mark_down k3 x (by omega) xL.le, D.mark_up k3 _ (by omega) (by omega)]
+    cases c <;> decide
+  · refine oS _ (by omega) x fun _ => ?_
+    rw [w1]
+    exact ⟨not_dvd_between (by omega) (by omega), not_dvd_between (by omega) (by omega)⟩
+  · rw [← node_up]
+    refine oS _ (by omega) (x + 1) fun _ => ?_
+    rw [w1]
+    exact ⟨not_dvd_between (by omega) (by omega), not_dvd_between (by omega) (by omega)⟩
+  · rw [← node_up]
+    exact differ.symm
+
+/-- The theorem on the quotient laid out in columns: `H + 1` of them, `L` steps `r` high, with `s`
+from the last one to the first one, `q` places higher. -/
+theorem of_stairs [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart ![r, s] a b)
+    (card : Nat.card A = 4 * n) (nE : n % 2 = 0) (large : 8 ≤ n)
+    (st : Steps (r : A ⧸ K) (s : A ⧸ K)) {L q : ℤ} {H ρ k : ℕ}
+    (G : Grid (r : A ⧸ K) (s : A ⧸ K) L H q) (q0 : 0 < q) (qL : q < L)
+    (hH : H = 2 * ρ + k) (ko : k % 2 = 1) (kL : (k : ℤ) < L - 1)
+    (good : Grid.GoodAt (r : A ⧸ K) (s : A ⧸ K) H (word ρ)) {κ l : Fin 4}
+    (hκ : (H + 1) • s = q • r + spot a b κ) (hl : L • r = spot a b l)
+    (ne : (label true l ^^ label false l) = false → (label true κ ^^ label false κ) = true)
+    (sign : (label true l ^^ label false l) = true →
+      (label true κ ^^ label false κ) = decide ((k - 1) / 2 % 2 = 1)) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {r, s, a, b}) 3 := by
+  have ha := hK.ha
+  have hb := hK.hb
+  have hL := G.three_le
+  refine of_square_in hK six card nE large st G hH ko good fun P P' u u' e c su su' add_ D oS
+    S₀ => ?_
+  have linkU : ∀ {x y : A}, Link P' x y → u' x = u' y := fun l => by
+    obtain ⟨e, d⟩ := l.exists_dir
+    exact (d.side su').symm
+  let F : ℕ → ℤ → Bool := fun i x => u' (node r s x i)
+  have S : Stair F L ρ k := by
+    subst hH
+    exact ⟨S₀, by omega, by omega, hL⟩
   have start := (S.start 0 le_rfl (by omega)).2.1
   let E : ℤ → Bool := fun x => u' (node r s x H)
   have FH : F (2 * ρ + k) = E := by rw [← hH]
@@ -612,31 +827,225 @@ theorem of_stairs [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart
         omega
       · have : y + (1 - j) * L + q + (j - 1 - (y + q) / L) * L = (y + q) % L := by linarith
         omega
-  -- the square
-  set z := node r s x H with hz
-  obtain ⟨w, hw, ow⟩ := zsmul_spot ha hb (-m) l
-  have hzs : z + s = node r s (x + q + m * L) 0 + spot a b (plus w κ) := by
-    rw [hz, wrap_, spot_plus ha hb, ← hw, shift, neg_smul]; abel
-  have Dz : Dir P (!e) z (z + r) := Dlast x x1 x2
-  have Dw : Dir P e (z + s) (z + s + r) := by
-    have := (Dfirst _ x3 x4).add W (plus w κ)
-    rwa [add_right_comm _ r, ← hzs] at this
-  have uz : u z = c := ulast x x1 x2.le
-  have uw : u (z + s) = !c := by
-    rw [hzs, su.spot, ufirst _ x3 x4.le, label_plus, label_plus]
-    have table : ∀ x₁ x₂ x₃ x₄ : Bool, (x₁ ^^ x₃ ^^ (x₂ ^^ x₄)) = (x₃ ^^ x₄ ^^ (x₁ ^^ x₂)) := by
-      decide
-    have := table (label true w) (label false w) (label true κ) (label false κ)
-    rw [ow, um] at this
-    rw [this, Bool.xor_true]
-  have O2 : Link P' z (z + s) := oS H le_rfl x fun h => absurd h (lt_irrefl _)
-  have O3 : Link P' (z + r) (z + r + s) := by
-    have := oS H le_rfl (x + 1) fun h => absurd h (lt_irrefl _)
-    rwa [node_up] at this
-  have uo : u' (z + r) ≠ u' z := by
-    rw [hz, ← node_up]; exact differ.symm
-  exact of_corner hK st W W' nE large (by revert hh'; generalize h' = l; revert l; decide) six.ne
-    turn hG inj out' su su' Dz Dw (by rw [uz, uw]; cases c <;> decide) O2 O3 uo
+  exact exists_between (ha := ha) (hb := hb) su add_ D oS hH hκ hl x1 x2 x3 x4 differ um
+
+/-- The marks of the rows of the second tour at the second column of the staircase. -/
+theorem second_column {F : ℕ → ℤ → Bool} {L : ℤ} {H ρ k : ℕ} (S : Strip F L H (word ρ))
+    (hL : 4 ≤ L) (hH : H = 2 * ρ + k) (k3 : 3 ≤ k) :
+    F (2 * ρ + 1) 0 = F 0 2 ∧ (∀ x, 2 ≤ x → x < L → F (2 * ρ + 1) x = F 0 x) ∧ F 0 0 = F 0 1 := by
+  have S' : Stair F L ρ 3 :=
+    ⟨⟨fun i hi => S.row i (by omega), fun i hi => S.left i (by omega),
+      fun i hi => S.right i (by omega)⟩, by omega, by push_cast; omega, by omega⟩
+  have h1 := (S'.start 0 le_rfl (by omega)).2.1
+  have h2 := S'.rung_right 0 (by omega)
+  have h3 := (S'.ends_two 0 (by omega)).1
+  simp only [Nat.cast_zero, zero_add] at h2 h3
+  refine ⟨h2.trans h3, fun x x2 xL => ?_, h1⟩
+  rw [← (S'.start x (by omega) xL).2.2 x2]
+  exact S'.stair_left 1 (by omega) x (by push_cast; omega) xL
+
+/-- Every second mark, going up by two rows. -/
+theorem alternate {F : ℤ → Bool} {M : ℤ} {ε : Bool}
+    (h : ∀ j, 1 ≤ j → j + 2 ≤ M → F (j + 2) = (F j ^^ ε)) (i : ℕ) :
+    ∀ j : ℤ, 1 ≤ j → j + 2 * i ≤ M → F (j + 2 * i) = (F j ^^ (ε && decide (i % 2 = 1))) := by
+  induction i with
+  | zero => intro j _ _; simp
+  | succ i ih =>
+    intro j h1 h2
+    push_cast at h2 ⊢
+    rw [show j + 2 * ((i : ℤ) + 1) = j + 2 * i + 2 by ring, h _ (by omega) (by omega),
+      ih j h1 (by omega)]
+    rcases Nat.mod_two_eq_zero_or_one i with h3 | h3
+    · rw [decide_eq_false (by omega), decide_eq_true (by omega)]
+      cases F j <;> cases ε <;> rfl
+    · rw [decide_eq_true (by omega), decide_eq_false (by omega)]
+      cases F j <;> cases ε <;> rfl
+
+/-- Two neighbour rows from `3` to `L` with different marks, `L` even. `G` is the second column. -/
+theorem exists_row_two {f G : ℤ → Bool} {L : ℤ} {ε : Bool} (hL : 4 ≤ L) (oL : L % 2 = 0)
+    (h1 : ∀ j, 0 ≤ j → j + 3 ≤ L → f (j + 2) = (f j ^^ ε)) (h2 : f (L - 2) = f (L - 1))
+    (g1 : ∀ x, 2 ≤ x → x < L → G x = f x) (g2 : G L = !f 2) :
+    ∃ x, 3 ≤ x ∧ x < L ∧ G x ≠ G (x + 1) := by
+  by_contra no
+  push Not at no
+  have c1 := const_between no
+  have c2 : ∀ x, 3 ≤ x → x < L → f x = !f 2 := fun x x1 x2 => by
+    rw [← g1 x (by omega) x2, c1 x x1 x2.le, ← c1 L (by omega) le_rfl, g2]
+  rcases eq_or_lt_of_le hL with rfl | h3
+  · have := c2 3 le_rfl (by omega)
+    rw [show (4 : ℤ) - 2 = 2 by norm_num, show (4 : ℤ) - 1 = 3 by norm_num, this] at h2
+    revert h2; cases f 2 <;> decide
+  · have e1 := h1 2 (by omega) (by omega)
+    have e2 := h1 3 (by omega) (by omega)
+    rw [show (2 : ℤ) + 2 = 4 by norm_num, c2 4 (by omega) (by omega)] at e1
+    rw [show (3 : ℤ) + 2 = 5 by norm_num, c2 5 (by omega) (by omega),
+      c2 3 le_rfl (by omega)] at e2
+    revert e1 e2; cases f 2 <;> cases ε <;> decide
+
+/-- The same, `L` odd. -/
+theorem exists_row_two_odd {f G : ℤ → Bool} {L : ℤ} {ε : Bool} (hL : 5 ≤ L)
+    (h1 : ∀ j, 1 ≤ j → j + 3 ≤ L → f (j + 2) = (f j ^^ ε)) (h2 : (f (L - 2) ^^ ε) = !f 2)
+    (g1 : ∀ x, 2 ≤ x → x < L → G x = f x) (g2 : G L = !f 2) :
+    ∃ x, 3 ≤ x ∧ x < L ∧ G x ≠ G (x + 1) := by
+  by_contra no
+  push Not at no
+  have c1 := const_between no
+  have c2 : ∀ x, 3 ≤ x → x < L → f x = !f 2 := fun x x1 x2 => by
+    rw [← g1 x (by omega) x2, c1 x x1 x2.le, ← c1 L (by omega) le_rfl, g2]
+  have e1 := h1 2 (by omega) (by omega)
+  rw [show (2 : ℤ) + 2 = 4 by norm_num, c2 4 (by omega) (by omega)] at e1
+  rw [c2 (L - 2) (by omega) (by omega)] at h2
+  revert e1 h2; cases f 2 <;> cases ε <;> decide
+
+/-- **`C s` in `K`**: the theorem on the quotient laid out in `C = H + 1` columns, `L` steps `r`
+high, when `s` goes from the last column back to the same height of the first one. -/
+theorem of_product [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart ![r, s] a b)
+    (card : Nat.card A = 4 * n) (nE : n % 2 = 0) (large : 8 ≤ n)
+    (st : Steps (r : A ⧸ K) (s : A ⧸ K)) {L : ℤ} {H : ℕ}
+    (G : Grid (r : A ⧸ K) (s : A ⧸ K) L H 0) (oH : H % 2 = 1) (hL : 4 ≤ L) (LH : L ≤ H + 1)
+    {κ l : Fin 4} (hκ : (H + 1) • s = spot a b κ) (hl : L • r = spot a b l)
+    (ne : (label true l ^^ label false l) = false → (label true κ ^^ label false κ) = true) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {r, s, a, b}) 3 := by
+  have ha := hK.ha
+  have hb := hK.hb
+  lift L to ℕ using by omega with g
+  have hg : g = Int.gcd 0 g := by simp
+  have hκ' : (H + 1) • s = (0 : ℤ) • r + spot a b κ := by rw [hκ, zero_smul, zero_add]
+  -- the marks of the second tour
+  have marks : ∀ {P' : Equiv.Perm A} {u' : A → Bool} {ρ : ℕ}, Side a b P' u' →
+      (∀ i ≤ H, ∀ x : ℤ, (i < H → ¬ (g : ℤ) ∣ x - word ρ i ∧ ¬ (g : ℤ) ∣ x - 1 - word ρ i) →
+        Link P' (node r s x i) (node r s x i + s)) →
+      (∀ x, u' (node r s x H) = (u' (node r s x 0) ^^ (label true κ ^^ label false κ))) ∧
+      ∀ x i, u' (node r s (x + g) i) = (u' (node r s x i) ^^ (label true l ^^ label false l)) := by
+    intro P' u' ρ su' oS
+    refine ⟨fun x => ?_, fun x i => ?_⟩
+    · obtain ⟨e, d⟩ := (oS H le_rfl x fun h => absurd h (lt_irrefl _)).exists_dir
+      have h1 := d.side su'
+      rw [show node r s x H + s = node r s x 0 + spot a b κ by
+        rw [node, node, add_assoc, ← succ_nsmul, hκ, zero_smul, add_zero], su'.spot] at h1
+      exact h1.symm
+    · rw [show node r s (x + g) i = node r s x i + spot a b l by
+        rw [node, node, add_smul, hl]; abel, su'.spot]
+  rcases Nat.mod_two_eq_zero_or_one g with h0 | h0
+  · -- `L` even
+    obtain ⟨ρ, hρ⟩ : ∃ ρ, H = 2 * ρ + (g - 1) := ⟨(H + 1 - g) / 2, by omega⟩
+    refine of_square_in hK six card nE large st G hρ (by omega) (G.good_stair st ρ (g - 1) hρ
+      (by omega) (by omega) fun F E S hw => S.closed_same (by rw [← hg]; omega) hw)
+      fun P P' u u' e c su su' add_ D oS S₀ => ?_
+    obtain ⟨m1, m2⟩ := marks su' oS
+    have S : Stair (fun i x => u' (node r s x i)) g ρ (g - 1) := by
+      subst hρ
+      exact ⟨S₀, by omega, by omega, by omega⟩
+    have h1 : ∀ j : ℤ, 0 ≤ j → j + 3 ≤ g → u' (node r s (j + 2) 0) =
+        (u' (node r s j 0) ^^ (label true κ ^^ label false κ)) := fun j j1 j2 => by
+      lift j to ℕ using j1
+      rw [← m1, hρ]
+      exact (S.ends_two j (by omega)).2.symm
+    obtain ⟨c1, c2, c3⟩ := second_column S₀ (by omega) hρ (by omega)
+    cases hε : (label true l ^^ label false l) with
+    | true =>
+      obtain ⟨x, x1, x2, x3⟩ := exists_row_two (f := fun x => u' (node r s x 0))
+        (G := fun x => u' (node r s x (2 * ρ + 1))) hL (by omega) h1 (by
+          have := S.ends_last
+          beta_reduce at this
+          rw [← hρ, m1, m1] at this
+          have := Bool.xor_left_inj.1 this
+          rwa [show (((g - 1 : ℕ) : ℤ)) = g - 1 by omega,
+            show (g : ℤ) - 1 - 1 = g - 2 by ring] at this) c2 (by
+          have := m2 0 (2 * ρ + 1)
+          rw [zero_add, hε, Bool.xor_true] at this
+          exact this.trans (congrArg _ c1))
+      exact exists_inside hρ (by omega) su add_ D oS hl hε x1 x2 x3
+    | false =>
+      have hκ₁ := ne hε
+      have e1 := h1 0 le_rfl (by omega)
+      rw [hκ₁, Bool.xor_true, zero_add] at e1
+      have c3 : u' (node r s 0 0) = u' (node r s 1 0) := c3
+      refine exists_between (ha := ha) (hb := hb) (q := 0)
+        (x := 1 + (1 - ((g - 1 - 1) / 2 : ℕ)) * g) (m := ((g - 1 - 1) / 2 : ℕ) - 1) su add_ D oS hρ
+        hκ' hl ?_ ?_ ?_ ?_ ?_ (by rw [hκ₁, hε]; rfl)
+      · push_cast [show 1 ≤ g by omega]; linarith
+      · push_cast [show 1 ≤ g by omega]; linarith
+      · linarith
+      · linarith
+      · have move : ∀ (t : ℤ) y, u' (node r s (y + t * g) H) = u' (node r s y H) := fun t y => by
+          obtain ⟨w, hw, ow⟩ := zsmul_spot ha hb t l
+          rw [show node r s (y + t * g) H = node r s y H + spot a b w by
+            rw [node, node, add_smul, mul_smul, hl, hw]; abel, su'.spot, ow, hε]
+          simp
+        rw [add_right_comm, move, move, m1, m1, show (1 : ℤ) + 1 = 2 by norm_num, e1, c3]
+        cases u' (node r s 1 0) <;> cases (label true κ ^^ label false κ) <;> decide
+  · -- `L` odd
+    obtain ⟨ρ, hρ⟩ : ∃ ρ, H = 2 * ρ + g := ⟨(H - g) / 2, by omega⟩
+    have good := G.good_odd st hg h0 oH (by omega)
+    rw [show (H - g) / 2 = ρ by omega] at good
+    refine of_square_in hK six card nE large st G hρ h0 good
+      fun P P' u u' e c su su' add_ D oS S₀ => ?_
+    obtain ⟨m1, m2⟩ := marks su' oS
+    -- before the last switch, at the height `L - 1`
+    have S : Stair (fun i x => u' (node r s x i)) g ρ (g - 1) :=
+      ⟨⟨fun i hi => S₀.row i (by omega), fun i hi => S₀.left i (by omega),
+        fun i hi => S₀.right i (by omega)⟩, by omega, by omega, by omega⟩
+    have wl : word ρ (2 * ρ + (g - 1)) = g - 1 := by
+      simp only [word]; split_ifs <;> omega
+    have eH : 2 * ρ + (g - 1) + 1 = H := by omega
+    have b1 : ∀ x : ℤ, 1 ≤ x → x + 2 ≤ g →
+        u' (node r s x (2 * ρ + (g - 1))) = u' (node r s x H) := fun x x1 x2 => by
+      have := S₀.row (2 * ρ + (g - 1)) (by omega) x (by
+        rw [wl, ← Int.dvd_neg]; exact not_dvd_between (by omega) (by omega)) (by
+        rw [wl, ← Int.dvd_neg]; exact not_dvd_between (by omega) (by omega))
+      rwa [eH] at this
+    have h1 : ∀ j : ℤ, 1 ≤ j → j + 3 ≤ g → u' (node r s (j + 2) 0) =
+        (u' (node r s j 0) ^^ (label true κ ^^ label false κ)) := fun j j1 j2 => by
+      rw [← m1, ← b1 j j1 (by omega)]
+      lift j to ℕ using by omega
+      exact (S.ends_two j (by omega)).2.symm
+    have h2 : (u' (node r s (g - 2) 0) ^^ (label true κ ^^ label false κ)) =
+        (u' (node r s 2 0) ^^ (label true l ^^ label false l)) := by
+      have e1 := (S.ends_two 0 (by omega)).2
+      have e2 := S.ends_last
+      have e3 := S₀.left (2 * ρ + (g - 1)) (by omega)
+      have e4 := m2 0 (2 * ρ + (g - 1))
+      beta_reduce at e1 e2 e3
+      rw [wl, sub_add_cancel] at e3
+      rw [show (((g - 1 : ℕ) : ℤ)) = g - 1 by omega, show (g : ℤ) - 1 - 1 = g - 2 by ring] at e2
+      rw [Nat.cast_zero, zero_add] at e1
+      rw [zero_add] at e4
+      rw [← m1, ← b1 _ (by omega) (by omega), e2, e3, e4, e1]
+    obtain ⟨c1, c2, c3⟩ := second_column S₀ (by omega) hρ (by omega)
+    cases hε : (label true l ^^ label false l) with
+    | true =>
+      obtain ⟨x, x1, x2, x3⟩ := exists_row_two_odd (f := fun x => u' (node r s x 0))
+        (G := fun x => u' (node r s x (2 * ρ + 1))) (by omega) h1 (by
+          rw [hε, Bool.xor_true] at h2; exact h2) c2 (by
+          have := m2 0 (2 * ρ + 1)
+          rw [zero_add, hε, Bool.xor_true] at this
+          exact this.trans (congrArg _ c1))
+      exact exists_inside hρ (by omega) su add_ D oS hl hε x1 x2 x3
+    | false =>
+      -- the marks of the second tour contradict each other
+      exfalso
+      have hκ₁ := ne hε
+      obtain ⟨p, hp⟩ : ∃ p, g = 2 * p + 3 := ⟨(g - 3) / 2, by omega⟩
+      have h3 : u' (node r s (g - 1) 0) = u' (node r s 0 0) := by
+        have e1 := S₀.right (2 * ρ + (g - 1)) (by omega)
+        have e2 := m2 0 H
+        beta_reduce at e1
+        rw [wl, sub_add_cancel, eH] at e1
+        rw [zero_add, hε, Bool.xor_false] at e2
+        rw [e2, m1, m1] at e1
+        exact Bool.xor_left_inj.1 e1
+      have al := alternate (F := fun x => u' (node r s x 0)) (M := g - 1) fun j j1 j2 =>
+        h1 j j1 (by omega)
+      have a1 := al p 1 le_rfl (by omega)
+      have a2 := al p 2 (by omega) (by omega)
+      have c3 : u' (node r s 0 0) = u' (node r s 1 0) := c3
+      beta_reduce at a1 a2
+      rw [show (1 : ℤ) + 2 * p = g - 2 by omega] at a1
+      rw [show (2 : ℤ) + 2 * p = g - 1 by omega, h3, c3] at a2
+      rw [a1, a2, hκ₁, hε] at h2
+      revert h2
+      cases u' (node r s 2 0) <;> cases decide (p % 2 = 1) <;> decide
 
 /-- The number of steps of the staircase, for a common divisor `g`. -/
 def steps (g : ℕ) : ℕ := if g % 2 = 1 then g else g - 1
@@ -679,16 +1088,14 @@ theorem of_grid [Finite A] {K : AddSubgroup A} (hK : Fibre K a b) (six : Apart !
 
 /-- **Two steps equal to their own opposite, and a step of even index.** The steps `r`, `s`, `a`,
 `b` generate the group, `r` with `a` and `b` a subgroup of even index, and `s` with `a` and `b` one
-whose index is not larger. When `a` or `b` is a sum of steps `±r`, `±s`, and some multiple of `r`
-outside `0`, `a`, `b`, `a + b` is a multiple of `s` up to one of these four (this is what `share`
-says), the edges split into three Hamilton cycles, in a group of `4 n` elements, `n` from 8. -/
+whose index is not larger. When `a` or `b` is a sum of steps `±r`, `±s`, the edges split into three
+Hamilton cycles, in a group of `4 n` elements, `n` from 8. -/
 theorem isHamiltonDecomposableInto_of_index_even [Finite A] (ha : a + a = 0) (hb : b + b = 0)
     (six : Apart ![r, s] a b) (gen : AddSubgroup.closure {r, s, a, b} = ⊤)
     (card : Nat.card A = 4 * n) (large : 8 ≤ n)
     (hr : ∀ v, r + r ≠ spot a b v) (hs : ∀ v, s + s ≠ spot a b v)
     (even : (AddSubgroup.closure {r, a, b}).index % 2 = 0)
     (le : (AddSubgroup.closure {s, a, b}).index ≤ (AddSubgroup.closure {r, a, b}).index)
-    (share : (AddSubgroup.closure {r, a, b}).index * (AddSubgroup.closure {s, a, b}).index < n)
     (mem : a ∈ AddSubgroup.closure {r, s} ∨ b ∈ AddSubgroup.closure {r, s}) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {r, s, a, b}) 3 := by
   let K := fibreGroup ha hb
@@ -742,7 +1149,7 @@ theorem isHamiltonDecomposableInto_of_index_even [Finite A] (ha : a + a = 0) (hb
   have cB := card_quotient hK card
   have nH : H + 1 ∣ n := by rw [← hH, ← cB]; exact AddSubgroup.index_dvd_card _
   rw [← idx, hH] at even
-  rw [← idx, ← idx, hH, hH'] at le share
+  rw [← idx, ← idx, hH, hH'] at le
   have nE : n % 2 = 0 := by
     have : 2 ∣ n := (show 2 ∣ H + 1 by omega).trans nH
     omega
@@ -753,14 +1160,6 @@ theorem isHamiltonDecomposableInto_of_index_even [Finite A] (ha : a + a = 0) (hb
     have h1 := Int.emod_add_mul_ediv c L
     rw [G₀.wrap, ← h1, ← hq, add_smul, mul_comm, mul_smul, G₀.period, smul_zero, add_zero]
   have G : Grid (r : A ⧸ K) (s : A ⧸ K) L H q := ⟨hL, G₀.period, wrap, G₀.inj, G₀.surj⟩
-  have q0 : q ≠ 0 := by
-    rintro rfl
-    have h1 : addOrderOf (s : A ⧸ K) ≤ H + 1 :=
-      Nat.le_of_dvd (by omega) (addOrderOf_dvd_iff_nsmul_eq_zero.2 (by rw [wrap, zero_smul]))
-    have h2 := AddSubgroup.card_mul_index (AddSubgroup.zmultiples (s : A ⧸ K))
-    rw [Nat.card_zmultiples, cB, hH'] at h2
-    have := Nat.mul_le_mul_right (H' + 1) h1
-    omega
   have gH : Int.gcd q L ≤ H + 1 := (Nat.le_of_dvd (by omega) (G.gcd_dvd G')).trans le
   -- `C s` and `L r`
   obtain ⟨κ, hκ⟩ : ∃ κ, (H + 1) • s = q • r + spot a b κ := in_ (by
@@ -798,6 +1197,25 @@ theorem isHamiltonDecomposableInto_of_index_even [Finite A] (ha : a + a = 0) (hb
     rcases mem with h4 | h4
     · exact absurd ((even_mem hK 1).1 (h3 a h4 ((hK.mem _).2 ⟨1, rfl⟩))) (by decide)
     · exact absurd ((even_mem hK 2).1 (h3 b h4 ((hK.mem _).2 ⟨2, rfl⟩))) (by decide)
+  by_cases q0 : q = 0
+  · subst q0
+    rw [zero_smul, zero_add] at hκ
+    have LH : L ≤ H + 1 := by
+      rw [Int.gcd_zero_left] at gH
+      omega
+    rcases eq_or_lt_of_le hL with rfl | h1
+    · -- three steps `r`: a layer of 12 places
+      have h1 : addOrderOf (r : A ⧸ K) = 3 :=
+        addOrderOf_eq_prime (by rw [← natCast_zsmul]; exact G.period) st.left_ne
+      have h2 := AddSubgroup.card_mul_index (AddSubgroup.zmultiples (r : A ⧸ K))
+      rw [Nat.card_zmultiples, h1, cB, hH] at h2
+      have h3 := AddSubgroup.card_mul_index (AddSubgroup.closure {r, a, b})
+      rw [card, ← idx, hH, ← h2, ← mul_assoc] at h3
+      rw [Set.insert_comm]
+      exact isHamiltonDecomposableInto_of_small_layers ha hb six.symm (Or.inl rfl) rfl
+        (Or.inr (Or.inl (Nat.eq_of_mul_eq_mul_right (Nat.succ_pos H) h3)))
+        (by rw [← idx, hH]; omega) (by rw [Set.insert_comm]; exact gen)
+    · exact of_product hK six card nE large st G (by omega) (by omega) LH hκ hl ne
   by_cases sign : (label true l ^^ label false l) = true →
       (label true κ ^^ label false κ) = decide ((steps (Int.gcd q L) - 1) / 2 % 2 = 1)
   · exact of_grid hK six card nE large st G (by omega) q2 (by omega) rfl gH hκ hl ne sign

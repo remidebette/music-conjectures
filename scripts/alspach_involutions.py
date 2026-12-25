@@ -12,7 +12,7 @@ places. OwnPattern.lean settles those that a pattern of alspach_own_patterns.py 
 choice in a group of 28 elements or more, four times an odd number. FibreEven.lean settles those of 24 elements or
 more where s and a + b, or r and a + b, generate a subgroup of odd index, and 2 s, 2 r are not 0, a, b or a + b.
 FibreStairs.lean settles those of 32 elements or more where one of s, r generates with a and b a subgroup of even index C,
-and the other one a subgroup of index D <= C, with 4 C D below the number of elements and the same condition on 2 s and 2 r. FibreDirect.lean settles those of 24 elements
+and the other one a subgroup of index D <= C, with the same condition on 2 s and 2 r. FibreDirect.lean settles those of 24 elements
 or more where one tour can take r on some classes modulo s - r, a and b, and s on the others.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
@@ -93,7 +93,7 @@ def index_even(size: int, relation: tuple) -> bool:
         return False
     orders = [min((x[turn] for x in some if x[turn] and x[1 - turn] == 0), default=(m, n)[turn]) for turn in (0, 1)]
     few, many = sorted(size // 4 // k for k in orders)
-    return many % 2 == 0 and few * many < size // 4
+    return many % 2 == 0
 
 
 def direct(size: int, relation: tuple) -> bool:

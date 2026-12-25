@@ -6,8 +6,8 @@ public import MusicConjectures.Paths.FibreSquare
 # The direction of a tour along one edge
 
 `Link P x y`: `x` and `y` follow each other on the tour `P`, in one order or the other.
-`Dir P e x y` says in which order. A tour keeps its direction from one edge to the next (`Dir.next`), which is how
-`FibreStairs.lean` and `FibreDirect.lean` follow tours.
+`Dir P e x y` says in which order. A tour keeps its direction from one edge to the next (`Dir.next`),
+which is how `FibreStairs.lean` and `FibreDirect.lean` follow tours.
 
 Two earlier theorems are stated again with these words: a tour that closes at `a` or `b`
 (`isHamiltonDecomposableInto_of_odd_shift`), and an alternating square with its directions as

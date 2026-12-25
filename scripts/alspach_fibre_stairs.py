@@ -8,8 +8,8 @@ s goes from a column to the next one, and C s = g r. So r has index C, and s has
 as the columns (r) and the rows (s). One square is switched between any two neighbour columns, at the heights
 0, 1, 0, 1, ..., then 0, 1, 2, ..., T - 2, where T is D or D + 1, the even one, and at least 2.
 
-FibreStairs.lean proves, for all sizes, that this start serves when g is not 0. What is left is g = 0, where the
-quotient is a product of a cycle of C classes by one of L.
+FibreStairs.lean proves, for all sizes, that this start serves. This script tried it first, and tells which squares there
+are. It counts g = 0 apart, where the quotient is a product of a cycle of C classes by one of L.
 
 `python scripts/alspach_fibre_stairs.py 12 24` takes each even C up to 12, each L up to 24, each g with D <= C, and each way
 in which r and s reach a or b. It checks that the two colours are Hamilton cycles of the quotient, and that one of them
@@ -18,7 +18,7 @@ directions and the lifts asked by FibreSquare.lean (its two edges on the second 
 FibreOpposite.lean (they point opposite ways). It counts the two apart. That the corners of the square are far enough
 from each other for these theorems is not checked.
 
-A computation on these sizes, not a proof for all.
+A computation on these sizes, not a proof.
 """
 import sys
 from collections import Counter
