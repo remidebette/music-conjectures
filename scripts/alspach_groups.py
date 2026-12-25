@@ -9,9 +9,6 @@ three note clocks in the same way. Three steps do not generate a group that need
 below states the hypotheses of the theorems of one file of MusicConjectures/Paths, tried with every
 order of the three steps. A choice is settled when one of them holds.
 
-The last two functions are theorems proved in Lean on another branch, not merged here: they are
-counted apart.
-
 Computation of hypotheses, not proof. Usage:
     python scripts/alspach_groups.py 72
     python scripts/alspach_groups.py 72 3
@@ -356,7 +353,7 @@ def one_square(c: Choice) -> bool:
     return even(c, 6) and any(f(c.g, c.s, c.r, c.t, c.pair) for f in (even_lines, odd_order, one_side))
 
 
-def elsewhere_odd_order(c: Choice) -> bool:
+def step_odd_order(c: Choice) -> bool:
     g = c.g
     near = {g.add(c.r, c.t), g.add(c.r, g.times(-1, c.t))} & c.mult[c.s]
     if c.order % 2 == 0 or not c.outside:
@@ -364,7 +361,7 @@ def elsewhere_odd_order(c: Choice) -> bool:
     return c.index >= 7 and c.four or c.index >= 6 and bool(near)
 
 
-def elsewhere_index_two(c: Choice) -> bool:
+def three_index_two(c: Choice) -> bool:
     return c.index == 2 and all(2 * len(c.mult[p]) == c.g.size for p in (c.r, c.t)) and \
         c.r not in c.mult[c.s]
 
@@ -392,10 +389,8 @@ HERE = {
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,
     "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
-}
-ELSEWHERE = {
-    "a step of odd order and index 7 or more (6 if r = t or -t there)": elsewhere_odd_order,
-    "three steps of index 2": elsewhere_index_two,
+    "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
+    "IndexTwoAll.lean: three steps of index 2": three_index_two,
 }
 
 
@@ -449,25 +444,18 @@ def main() -> None:
     for cs in choices(top, clocks):
         count["choices"] += 1
         here = [name for name, f in HERE.items() if any(f(c) for c in cs)]
-        there = [name for name, f in ELSEWHERE.items() if any(f(c) for c in cs)]
         count.update(here)
         if len(here) == 1:
             count["only " + here[0]] += 1
         if here:
             continue
         count["left"] += 1
-        count.update("of those left, " + name for name in there)
-        if not there:
-            count["left without those either"] += 1
-            left[reason(cs)] += 1
+        left[reason(cs)] += 1
     print(f"products of {clocks} note clocks, up to {top} elements:")
     print(f"{count['choices']:7d}  choices")
     for name in HERE:
         print(f"{count[name]:7d}  {name} ({count['only ' + name]} by this alone)")
     print(f"{count['left']:7d}  left")
-    for name in ELSEWHERE:
-        print(f"{count['of those left, ' + name]:7d}  of those left, on another branch: {name}")
-    print(f"{count['left without those either']:7d}  left without those either:")
     for name, k in left.most_common():
         print(f"{k:7d}    {name}")
 

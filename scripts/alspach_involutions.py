@@ -88,8 +88,7 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, pa
     if clocks(h)[1] == 1:
         return "same as three steps, cyclic group"
     how = settled(h, sheets, stocks, walks)
-    return "same as three steps, " + {"left": "left", None: "fewer neighbours"}.get(how, "settled" if how !=
-                                                                                 "elsewhere" else "other branch")
+    return "same as three steps, " + {"left": "left", None: "fewer neighbours"}.get(how, "settled")
 
 
 def choices(size: int) -> list[tuple]:

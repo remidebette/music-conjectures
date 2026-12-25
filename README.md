@@ -197,6 +197,8 @@ generators print).
 | `scripts/alspach_four_turns.py` | starts and blocks for four steps equal to their own opposite, kept in `scripts/alspach_four_turns.json`; `--lean` writes `Paths/FourOwnStocks1.lean` to `5` |
 | `scripts/alspach_six_own.py` | three tours for every choice of six steps equal to their own opposite; writes `Paths/SixOwnStocks.lean` |
 | `scripts/alspach_exchanges.py` | the choices where a step makes four tours or more and which theorem settles each (`--left`), and how often exchanges alone join them (computation, not proof) |
+| `scripts/alspach_audit.py` | an independent check of the theorem on six neighbours (`Paths/EvenNoteClock.lean`): each choice of steps falls in a case of the proof, and three tours are built and checked for examples of each case |
+| `scripts/alspach_products.py` | on products of two note clocks, which choices of three steps the theorems for finite commutative groups in `Paths/` settle, and the shapes left (computation, not proof) |
 | `scripts/alspach_small_layers.py` | writes `Paths/SmallLayers1.lean` to `4` and `Paths/SmallLayersEven.lean`: for layers of 5 to 16 notes, exchanges that repeat every second gap (`Paths/LayerBases.lean` says what the kernel checks) |
 | `scripts/alspach_pair_layers.py` | writes `Paths/SmallLayersPair.lean`: the same for layers of 8, 12, 16 and 20 places that are not cyclic (`Paths/LayerTablePair.lean`) |
 | `scripts/alspach_wrap.py` | the choices of three steps where joining layers is stopped by parity: one exchange more, across the last gap, gives three tours (computation, not proof) |

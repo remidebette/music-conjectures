@@ -15,7 +15,8 @@ same cycles. So, when `s` and `r` reach neither `a` nor `b`, the graph is that o
   both groups.
 * `isHamiltonDecomposableInto_two_two`: `ZMod n × ZMod m × ZMod 2 × ZMod 2` with one step round
   each, `n` and `m` even, 4 or more. Here the graph is a product of three cycles, and the result
-  is known in print (J. Aubert and B. Schneider, Discrete Math. 38 (1982) 7–16).
+  is known in print (J. Aubert and B. Schneider, Discrete Math. 38 (1982) 7–16, Théorème Principal
+  B, pp. 8–9).
 
 `scripts/alspach_involutions.py` counts the choices.
 -/

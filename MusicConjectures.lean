@@ -89,6 +89,7 @@ public import MusicConjectures.Paths.HamCycles
 public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
 public import MusicConjectures.Paths.IndexTwo
+public import MusicConjectures.Paths.IndexTwoAll
 public import MusicConjectures.Paths.IndexTwoColumns
 public import MusicConjectures.Paths.IndexTwoEven
 public import MusicConjectures.Paths.IndexTwoGroups
@@ -132,6 +133,7 @@ public import MusicConjectures.Paths.LiftedPattern
 public import MusicConjectures.Paths.LiftedSameClass
 public import MusicConjectures.Paths.LiftedSameClassAll
 public import MusicConjectures.Paths.LiftedSameClassEven
+public import MusicConjectures.Paths.LiftedOddOrder
 public import MusicConjectures.Paths.NinetyLayouts
 public import MusicConjectures.Paths.EvenNoteClock
 public import MusicConjectures.Paths.SixWalks

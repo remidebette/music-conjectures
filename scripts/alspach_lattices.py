@@ -33,7 +33,7 @@ from math import gcd
 from multiprocessing import Pool
 from pathlib import Path
 
-from alspach_groups import ELSEWHERE, HERE, Choice
+from alspach_groups import HERE, Choice
 from alspach_index_two import Place, Product
 from alspach_walk_patterns import DATA as WALKS, above as above_walks
 
@@ -184,9 +184,7 @@ def settled(h: Lattice, sheets: list[dict], stocks: list[dict], walks: list[dict
         return "sheets"
     if in_blocks(h, stocks):
         return "blocks"
-    if above_walks(h, walks):
-        return "walks"
-    return "elsewhere" if any(f(c) for f in ELSEWHERE.values() for c in cs) else "left"
+    return "walks" if above_walks(h, walks) else "left"
 
 
 def sort(job: tuple[int, list[dict], list[dict], list[dict]]) -> tuple[Counter, list[Lattice]]:
@@ -446,10 +444,10 @@ def main() -> None:
             return
     print(f"groups of {lo} to {hi} elements, not cyclic, three steps up to symmetry:")
     for rank in (2, 3):
-        part = {how: count[rank, how] for how in ("theorems", "sheets", "blocks", "walks", "elsewhere", "left")}
+        part = {how: count[rank, how] for how in ("theorems", "sheets", "blocks", "walks", "left")}
         print(f"  {rank} note clocks: {sum(part.values())} choices; settled by the theorems of "
               f"alspach_groups.py {part['theorems']}, by the sheets alone {part['sheets']}, by the blocks alone {part['blocks']}, "
-              f"by the walks alone {part['walks']}, on another branch {part['elsewhere']}, left {part['left']}")
+              f"by the walks alone {part['walks']}, left {part['left']}")
     for h in sorted(left, key=lambda h: (h[0] * h[3] * h[5], h)):
         print("   ", h[0] * h[3] * h[5], "elements,", " x ".join(f"Z_{k}" for k in clocks(h) if k > 1),
               "relations", *rows(h))

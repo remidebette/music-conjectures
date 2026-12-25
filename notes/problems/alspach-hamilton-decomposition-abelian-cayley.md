@@ -160,6 +160,9 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   elements that generate. No other hypothesis; axioms `propext`, `Classical.choice`, `Quot.sound`.
   `exists_three_hamiltonian_cycles` (`SixWalks.lean`) states it with Mathlib's notions only: three
   Hamiltonian cycles as closed walks, no edge on two of them, every edge on one.
+  - *An independent check.* `scripts/alspach_audit.py` follows the cases of the proof without reading Lean: up to 160 notes
+    each of the 2 945 074 choices falls in one. For examples of each case it builds three tours, by lifting and exchanges
+    where the proof does (places searched at random), and checks them from scratch.
   - *What is known.* For an odd `n` this is Dean 2007. For an even `n` the published pieces are Dean 2006 and
     Westlund 2012 and 2014 (the join is in the item on `NoteClockSix.lean` below, and for the rest the
     theorems on layers here). The preprint of Peng and Wu above claims the wider statement, for every finite
@@ -217,7 +220,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 - **A step of index 2 in any finite commutative group** (`IndexTwoGroups.lean`,
   `IndexTwo.isHamiltonDecomposableInto_of_index_two`). `±s`, `±a`, `±b` are six different elements, `s`
   alone makes two tours, `a` and `b` generate the group: three Hamilton cycles, unless `a` alone and `b`
-  alone make two tours each as well. This is Westlund 2012, Main result p. 3229, but for the case left
+  alone make two tours each as well (then `IndexTwoAll.lean` settles it, below). This is Westlund 2012, Main result p. 3229, but for the case left
   out, with our own proof; the preprint of Peng and Wu above claims all of it, and is unconfirmed.
   - *What was missing* (`IndexTwoEven.lean`, `hasCross_of_even`): `a` and `b` both make an even number of
     tours, one of them 4 or more. Then the switches of `FourNeighbours.lean` never give the exchange.
@@ -231,6 +234,16 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Count* (`scripts/alspach_index_two.py 72`). Of the 48 648 choices of three steps on products of two
     note clocks up to 72 elements, 4 235 are in the case that was missing; the script builds the two
     tours and finds the exchange for each.
+- **Three steps of index 2, in any finite commutative group** (`IndexTwoAll.lean`,
+  `IndexTwo.isHamiltonDecomposableInto_of_three`). Each of `s`, `a`, `b` alone makes two tours, `b` is not a multiple of
+  `a`, and the six neighbours are different: three Hamilton cycles. This is the case that the item above leaves out, so with it all of
+  Westlund 2012, Main result p. 3229, is in Lean, with our own proof. The colours of `a` and `b` are exchanged on three
+  squares, and one exchange with `s` joins its two tours.
+- **A step of odd order, in any finite commutative group** (`LiftedOddOrder.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_step_odd_order` and `..._same`). `s ≠ 0` has odd order; its index is 7 or more and
+  `r`, `-r`, `t`, `-t` are different modulo `s`, or its index is 6 or more and `r = ±t` modulo `s`. Three Hamilton cycles. Each
+  bundle then has an odd number of tours, so no parity stands in the way. For a group of even order the first is a case of
+  Westlund 2014, Theorem 3.4 p. 119, with our own proof. The unconfirmed preprint claims both items.
 - **A step of even order and even index beside a step of odd index, in any finite commutative group**
   (`LiftedOddStep.lean`, `LiftedTours.isHamiltonDecomposableInto_of_even_order`). `s` has even order and its
   multiples have even index 8 or more, the multiples of `r` have odd index, `r`, `-r`, `t`, `-t` are
@@ -427,13 +440,12 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   numbered places (`Coding`). The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 092
   choices, 199 of them settled by no other theorem here.
 - **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
-  hypotheses, not proof). Of the 48 648 choices of three steps, 47 060 are settled and 1 588 are left. Two theorems
-  proved on another branch (a step of odd order and even index; three steps of index 2) settle all of these. So no
-  choice is left there, once the two branches are together:
+  hypotheses, not proof). Of the 48 648 choices of three steps, the other theorems settle 47 060, and `LiftedOddOrder.lean` and `IndexTwoAll.lean` the
+  1 588 others. None is left:
   - The count is for three steps with six different neighbours in products of two note clocks. Steps equal to their own
     opposite are not in it.
   - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): of 11 488 choices, 6 308 are settled and 5 180 are
-    left. The two theorems of the other branch settle none of these. In all of them, for each choice of the two steps that stay in
+    left. `LiftedOddOrder.lean` and `IndexTwoAll.lean` settle none of these. In all of them, for each choice of the two steps that stay in
     the layer, a homomorphism to `ZMod 2` stands in the way. 1 792 are on `ZMod 4 × ZMod 4 × ZMod 4`, where the three steps are
     a basis: 4 layers, and 16 tours of the third step. In the 3 388 others,
     for every order of the steps with `x ≥ 2`, the third step makes more than `2 x` tours, or `x a` is 0 or its own opposite.
@@ -442,9 +454,9 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 - **Every group of up to 160 elements, up to symmetry** (`scripts/alspach_lattices.py 8 160`, computation of the hypotheses, not
   proof). The choice of `s`, `r`, `t` is known up to isomorphism by the lattice of the relations `x s + y r + z t = 0`. So the count is
   exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
-  The theorems settle 13 633, the patterns alone 124, and the two theorems of the other branch the 494 others. None is left.
+  The theorems settle 13 633, the patterns alone 124, and `LiftedOddOrder.lean` and `IndexTwoAll.lean` the 494 others. None is left.
   - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The blocks below settle alone 22 and 18 of them, and the next item
-    23 and 12. The two theorems of the other branch settle 470 and 553. None is left up to 240 elements.
+    23 and 12. `LiftedOddOrder.lean` and `IndexTwoAll.lean` settle 470 and 553. None is left up to 240 elements.
 - **Walks that close at different heights** (`WalkSheet.lean`, `LiftedTours.Sheet.Each.isHamiltonDecomposableInto`). The patterns above are three closed
   walks on a finite quotient, and they ask that the three walks close with the same sum of steps. Nothing needs this: each sum must generate the
   kernel, and the three can differ. Smaller quotients then serve.
@@ -475,7 +487,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   columns can be inserted (`GridBlocks.Pieces.isHamiltonDecomposableInto`), if rows and columns close where they start and no step goes up and to
   the side at once.
   - `ThreeNoteClocks.lean`: `ZMod k × ZMod n × ZMod m` with one step round each note clock, `k` from 3 to 6, `n` and `m` even, 4 or more. This is
-    known in print, a case of Aubert and Schneider (Discrete Math. 38 (1982) 7–16); the proof is our own.
+    known in print, a case of Aubert and Schneider (Discrete Math. 38 (1982) 7–16, Théorème Principal B, pp. 8–9); the proof is our own.
   - `scripts/alspach_grid.py` finds the pieces from the tile, repeated. It has found none yet when `r` and `t` are free and `s + t` has order 2, 3
     or 4: for 2 and 3 tiles exist, but not the columns to go with them.
 - **What stops the exchanges in 23 choices from 161 to 200 elements.** The walks above now serve them. *Layers*: for each step that gives 3 layers or more, the number of layers
@@ -638,7 +650,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   other steps are in the same class, and 33 on 90 notes.
 
   - ~~*Odd number of notes*~~: **done** (`OddNoteClock.lean`). Dean's own proof (2007) rests on Dean 2006, which is in Lean (`DeanSix.lean`), on a theorem of Aubert and Schneider
-    (Discrete Math. 38 (1982) 7–16) on the product of a cycle with a graph that splits into two cycles, and
+    (Discrete Math. 38 (1982) 7–16, Théorème Principal B, pp. 8–9) on the product of a cycle with a graph that splits into two cycles, and
     on Fan, Lick and Liu 1996 for a step of smallest order. Westlund, Liu and Kreher (Discrete Math. 309
     (2009)) add the odd groups that are not cyclic, and quotients of 5 and 7 elements. The common idea,
     due to Liu: split the graph of `r` and `t` modulo `s` into two cycles (`FourNeighbours.lean` gives
@@ -667,7 +679,6 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     gap cuts the tour instead of turning it.
   - *Parity with `b` or `c` of even index in `H`*: our tour of a layer with the pair of edges needs
     both odd.
-  - *Three steps of index 2 each*: left out of `IndexTwoGroups.lean`.
   - *A step `s` of even order and even index, no step of odd index.* `LiftedStraight.lean`,
     `LiftedOddRing.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean` and `LiftedOneSide.lean` leave 1 368 choices up to 72 elements
     (`scripts/alspach_even_order.py 72`; the theorems on layers may settle some).
@@ -678,6 +689,9 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - In the other 324, one square at a single height was found by computer in the choices tried. In 260 no
       homomorphism to `ZMod 2` sends `s` to 1. In 56, `b` above is larger than `a`. In 8 the three steps change
       side, and `r` and `t` give 4 lines of length 3.
+  - *Which sharings have an odd shift.* On paper (not in Lean): when `s` has even order and even index, no sharing of the classes
+    modulo `s` has an odd shift if a map to `ZMod 2` takes `s` to 1 and `r` and `t` to the same value. By search, up to 40 elements,
+    there is one in every other case.
   - *Steps equal to their own opposite*. On a note clock six neighbours never include one (it would
     make their number odd), but a product can have two, `a` and `b`, beside `s`, `-s`, `r`, `-r`. The edges of `a` and `b` form
     cycles of length 4, as those of a step `t` with `4 t = 0`, where `2 t` takes the place of `a + b`. When `s` and `r` reach neither `a`
@@ -709,7 +723,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
           another way to share out the edges.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
-      In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, the two theorems of the other branch 5,
+      In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,
       and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
       every choice up to 200 notes (below), so none of the 253 is left.
       In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 212 and 137 of them (the patterns serve only 73 that `n` odd does not settle), and none is left.
@@ -742,7 +756,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite and
       walks that close at different heights. The 115 patterns of 8 to 96 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
       with the parity rule above) serve the 73 choices up to 72 elements, and the 75 of the next item, that no other theorem here settles.
-    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers and 75 by the patterns alone, 3 by the other branch, none left.
+    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers and 75 by the patterns alone, 3 by `LiftedOddOrder.lean` and `IndexTwoAll.lean`, none left.
       Most patterns serve one choice of these sizes. So they settle sizes one by one, and give no argument for all groups.
     - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
       six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8
@@ -757,6 +771,30 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
     particular to note clocks. Of the products of two note clocks up to 48 elements, 1 425 choices are
     not covered by the refereed theorems compared; how many our theorems settle was not counted.
+- **How far the site's statement is.** The problem on Left to Solve asks for every finite commutative group and every
+  even number of neighbours. Its smallest open step about six neighbours takes all products of note clocks of prime
+  power size, steps equal to their own opposite included. The theorem here gives the products that are one
+  note clock, so it does not close that step. `exists_walks` (`SixWalks.lean`) turns our decompositions into closed
+  walks, the shape of its conclusion.
+- **A port to Lean 4.33.1**, the site's version, was not tried. The theorem uses 62 modules here (about 25 000 lines),
+  and 4 of PaperLib and 11 of Tau Ceti, which the site does not have, for one equivalence: a Hamiltonian cycle is a
+  connected subgraph where each note has two neighbours. That would be proved apart from them; the rest is a matter of names
+  that changed in Mathlib.
+- **What the kernel checks by computation** for the theorem on six neighbours, with the time to check the whole file on one
+  desktop:
+
+  | File (`MusicConjectures/Paths/` unless said) | `decide +kernel` | Seconds | What is checked |
+  |---|---|---|---|
+  | `Layouts1.lean` to `Layouts6.lean` | 22, 15, 10, 28, 9, 23 | 6, 6, 6, 15, 6, 14 | explicit tours, up to 36 notes |
+  | `SmallLayers1.lean` to `SmallLayers4.lean` | 58, 60, 86, 41 | 7, 17, 26, 16 | layers of 5 to 16 notes |
+  | `NinetyLayouts.lean` | 3 | 14 | explicit tours of three graphs on 90 notes |
+  | `EvenNoteClock.lean` | 1 | 5 | the choices left on 90 notes are those three, up to a unit |
+  | `WPath.lean` (`KnownResultsPaperLib/Combinatorics/Graph/`) | 2 | 6 | W-paths in short columns |
+  | `WindowTours.lean` | 2 | 4 | the patterns of steps 2, 3, 6 and 3, 4, 6 |
+  | `AnyLayers.lean`, `DoubleLayers.lean` | 2, 1 | 5, 5 | identities between truth values |
+
+  The times are for one run of each file, some with other work on the machine, and include loading the imports. No file
+  takes a minute. Small facts proved by a plain `decide` are not listed.
 - **Up to 200 notes** (`scripts/alspach_layers.py --count 200`): the refereed theorems compared leave
   3 269 choices, and the theorems on layers settle all: 3 090 with `g ≤ x`, 175 by two merges in a gap,
   4 with small layers. No shape is left, so the window families have nothing to take away.

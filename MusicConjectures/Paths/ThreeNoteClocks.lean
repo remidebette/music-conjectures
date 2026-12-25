@@ -11,9 +11,9 @@ group is `ZMod k × ZMod n × ZMod m`. For `k` from 3 to 6, and `n`, `m` even, 4
 splits into three Hamilton cycles. Both `n` and `m` grow, by insertions in two directions
 (`GridBlocks.lean`).
 
-This is known in print. It is a case of the theorem of J. Aubert and B. Schneider, Discrete Math.
-38 (1982) 7–16, on the product of a cycle with a graph that splits into two cycles. The proof here
-is our own, and it is an example of the method.
+This is known in print. It is a case of J. Aubert and B. Schneider, Discrete Math. 38 (1982) 7–16,
+Théorème Principal B, pp. 8–9: the product of a cycle with a graph that splits into two Hamilton
+cycles splits into three. The proof here is our own, and it is an example of the method.
 -/
 
 @[expose] public section
