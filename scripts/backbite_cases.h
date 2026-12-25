@@ -9,8 +9,9 @@
 // linked to a path that contains A and has fewer steps out of D, or contains A and an edge of D
 // leaving an end of A. It is enough to reach a path that contains A and whose two ends are joined
 // (`Backbite.IsLoop.grow_of_endsJoined` in MusicConjectures/Paths/BackbiteGrow.lean). P has the fewest
-// steps out of D among the paths linked to it that contain A and, among those, the shortest side of
-// A (the vertices before A, or those after it); a path that does better also closes the world.
+// steps out of D among the paths linked to it that contain A. By the theorem every crossing of such a
+// path cuts A. Fix an end of A; P and its first crossing are chosen so that the part of A from this end to
+// the cut is as short as possible; a path as good as P with a shorter part also closes the world.
 //
 // A line "world question" says that the world is closed because all the cases of the question are:
 //   next u       the next neighbour of u in D;
@@ -40,7 +41,8 @@ using namespace std;
 
 struct World {
   int m = 0, l = 0, r = 0;
-  int side = 0;                  // the side of A in P that is not longer: 0 before l, 1 after r
+  int side = 0, cut = 0;         // the crossing of P chosen first cuts A next to the vertex cut; the part
+                                 // of A from l (side 0) or r (side 1) to cut is as short as possible
   vector<int> kind;              // m-1 entries
   vector<vector<int>> flag;      // symmetric, bits 1, 2, 4
   void set(int a, int b, int f) { flag[a][b] |= f; flag[b][a] |= f; }
@@ -49,9 +51,9 @@ struct World {
 inline World decode(const string& h) {
   vector<int> v;
   for (size_t i = 0; i + 1 < h.size(); i += 2) v.push_back(stoi(h.substr(i, 2), nullptr, 16));
-  World w; w.m = v.at(0); w.l = v.at(1); w.r = v.at(2); w.side = v.at(3);
+  World w; w.m = v.at(0); w.l = v.at(1); w.r = v.at(2); w.side = v.at(3); w.cut = v.at(4);
   w.flag.assign(w.m, vector<int>(w.m, 0));
-  size_t p = 4;
+  size_t p = 5;
   for (int i = 0; i + 1 < w.m; i++) { w.kind.push_back(v.at(p++)); if (w.kind[i] == 0) w.set(i, i + 1, 1); }
   for (; p + 2 < v.size(); p += 3) w.set(v[p], v[p + 1], (v[p + 2] & 2) ? v[p + 2] | 1 : v[p + 2]);
   return w;
@@ -68,7 +70,7 @@ inline int degree(const World& w, int x) {
 
 inline string encodeOne(const World& w, bool mirror) {
   auto at = [&](int x) { return mirror ? w.m - 1 - x : x; };
-  vector<int> v = {w.m, min(at(w.l), at(w.r)), max(at(w.l), at(w.r)), mirror ? 1 - w.side : w.side};
+  vector<int> v = {w.m, min(at(w.l), at(w.r)), max(at(w.l), at(w.r)), mirror ? 1 - w.side : w.side, at(w.cut)};
   for (int i = 0; i + 1 < w.m; i++) v.push_back(w.kind[mirror ? w.m - 2 - i : i]);
   for (int a = 0; a < w.m; a++) for (int b = a + 1; b < w.m; b++) {
     int x = at(a), y = at(b), f = w.flag[x][y];
@@ -110,7 +112,7 @@ inline Path oriented(Path p) { if (p.front() > p.back()) reverse(p.begin(), p.en
 
 struct Lemma { World w; int line; };
 inline World mirror(const World& v) {
-  World u = v; int m = v.m; u.l = m - 1 - v.r; u.r = m - 1 - v.l; u.side = 1 - v.side; reverse(u.kind.begin(), u.kind.end());
+  World u = v; int m = v.m; u.l = m - 1 - v.r; u.r = m - 1 - v.l; u.side = 1 - v.side; u.cut = m - 1 - v.cut; reverse(u.kind.begin(), u.kind.end());
   for (int a = 0; a < m; a++) for (int b = 0; b < m; b++) u.flag[a][b] = v.flag[m - 1 - a][m - 1 - b];
   return u;
 }
@@ -129,13 +131,11 @@ inline bool reached(const World& w, const vector<int>& deg, const Path& p) {
   }
   for (int i = 0; i + 1 < w.m; i++) if (abs(p[i] - p[i + 1]) != 1 && !(w.flag[p[i]][p[i + 1]] & 2)) gain--;
   if (gain != 0) return gain > 0;
-  // as many steps out of D: is a side of A shorter than the shorter side in P?
-  auto gap = [&](int a, int b) { return abs(a - b) == 1 && w.kind[min(a, b)] != 0; };
-  int from = w.side ? w.r : 0, to = w.side ? w.m - 1 : w.l, first = min(pos[w.l], pos[w.r]), last = max(pos[w.l], pos[w.r]);
-  for (int s = 0; s < 2; s++) {
-    int lo = s ? last : 0, hi = s ? w.m - 1 : first; if (hi - lo >= to - from) continue;
-    bool in = true; for (int i = lo; i < hi && in; i++) if (gap(p[i], p[i + 1])) in = min(p[i], p[i + 1]) >= from && max(p[i], p[i + 1]) <= to;
-    if (in) return true;
+  // as many steps out of D: does a crossing of p cut A nearer to its fixed end?
+  int s = p[0], t = p[w.m - 1], from = w.side ? w.cut : w.l, to = w.side ? w.r : w.cut;
+  for (int i = 1; i + 2 < w.m; i++) {
+    int a = p[i], b = p[i + 1], lo = min(a, b), hi = max(a, b);
+    if (hi == lo + 1 && lo >= from && hi <= to && w.kind[lo] == 0 && (w.flag[s][b] & 1) && (w.flag[t][a] & 1)) return true;
   }
   return false;
 }
@@ -167,7 +167,7 @@ inline bool moves(const World& w, unordered_set<string>* all, size_t cap) {
 // put new vertices in the gap i; kinds has one more entry than there are new vertices
 inline World insert(const World& w, int i, const vector<int>& kinds) {
   int k = (int)kinds.size() - 1; auto to = [&](int x) { return x <= i ? x : x + k; };
-  World v; v.m = w.m + k; v.l = to(w.l); v.r = to(w.r); v.side = w.side; v.flag.assign(v.m, vector<int>(v.m, 0));
+  World v; v.m = w.m + k; v.l = to(w.l); v.r = to(w.r); v.side = w.side; v.cut = to(w.cut); v.flag.assign(v.m, vector<int>(v.m, 0));
   for (int x = 0; x < w.m; x++) for (int y = 0; y < w.m; y++) v.flag[to(x)][to(y)] = w.flag[x][y];
   v.kind.assign(w.kind.begin(), w.kind.begin() + i); v.kind.insert(v.kind.end(), kinds.begin(), kinds.end());
   v.kind.insert(v.kind.end(), w.kind.begin() + i + 1, w.kind.end());
@@ -270,7 +270,16 @@ inline set<string> startingWorlds() {
           else { w.kind.push_back(0); w.set(i, i + 1, e ? 3 : 5); }
         }
         w.set(id(0), id(y), 3); w.set(id(n - 1), id(z), 3); w.set(id(0), id(n - 1), 4);
-        if (!bad && possible(w)) for (w.side = 0; w.side < 2; w.side++) res.insert(encode(w));
+        if (!bad && possible(w)) {
+          // the crossing of P: it cuts A (`Backbite.IsLoop.grow_of_crossing`)
+          for (int i = w.l; i < w.r; i++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
+            World u = w; int c = i;
+            if (w.kind[i] == 0) { if (a || b) continue; }
+            else { vector<int> k; if (a) k.push_back(2); k.push_back(0); if (b) k.push_back(2); u = insert(w, i, k); c = i + a; u.set(c, c + 1, 3); }
+            u.set(0, c + 1, 1); u.set(u.m - 1, c, 1);
+            if (possible(u)) for (u.side = 0; u.side < 2; u.side++) { u.cut = c + u.side; res.insert(encode(u)); }
+          }
+        }
       }
     }
   return res;

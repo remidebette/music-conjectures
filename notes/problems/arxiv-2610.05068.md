@@ -406,7 +406,8 @@ proofs are ours.
   vertices with four edges and no link: see "Two cycles that differ by few edges" below.
 - **The reduction to one common stretch** (`BackbiteGrow.lean`): if every common stretch of a linked path and
   a Hamiltonian cycle can grow, the path is linked to the cycle; a stretch grows when a linked path that
-  contains it has joined ends, or a crossing that does not cut it. See "A candidate for the decreasing
+  contains it has joined ends, or a crossing that does not cut it; so a stretch of one vertex always
+  grows when every linked path has a crossing. See "A candidate for the decreasing
   quantity" below.
 - **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
   `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
@@ -650,13 +651,17 @@ a path that contains A and the next edge of D at one of its two ends.
 
 (E) gives (L), so the crossing statement: apply it again to the longer stretch until it is all of D but
 one edge. This is proved in Lean, with (E) as a hypothesis (`Paths/BackbiteGrow.lean`,
-`IsLoop.linked_of_grows`, `linked_of_grows`); (E) itself is open. The quantity that decreases is the number of vertices out of one stretch. The number of joints
-may go up on the way; that is why a count of joints did not work.
+`IsLoop.linked_of_grows`, `linked_of_grows`); (E) itself is open. Nothing is lost: if P is linked to the
+paths of D, one of them contains A and the next edge. The quantity that decreases is the number of
+vertices out of one stretch. The number of joints may go up on the way; that is why a count of joints
+did not work.
 
-- **Sampled**: random P and D of up to 30 vertices and up to 9 stretches, every choice of A, crossings
-  chosen by an opponent. (E) never failed, and at most two crossings in a row were needed, almost
-  always none or one. The sum of the squares of the stretch lengths fails as a quantity (4
-  stretches on 30 vertices). The sorted list of the lengths, longest first, never failed either.
+- **Sampled** (`scripts/backbite_stretch.cpp`): 1 196 000 random P and A, on 12 to 30 vertices with 4 to 9
+  stretches, asking for the next edge at one end of A given in advance, with every crossing tried.
+  (E) never failed. The edges of P and D alone were enough for about 98 in 100, one crossing for all
+  the others but 7, and two in a row for these 7. By smaller scratch runs, the sum of the squares of the
+  stretch lengths fails as a quantity (4 stretches on 30 vertices), and the sorted list of the lengths,
+  longest first, does not.
 - **Only a crossing inside A can block** (proved in Lean, `IsLoop.grow_of_endsJoined` and
   `IsLoop.grow_of_crossing`). Suppose that P is linked to a path whose ends
   are joined, so to a cycle C, and that A is a stretch of C. Let a be an end of A, w its neighbour on C
@@ -665,22 +670,27 @@ may go up on the way; that is why a count of joints did not work.
   (E) holds. A crossing of a linked path that contains A gives such a cycle unless its two edges meet A in
   the middle.
 - **Finitely many cases** (`scripts/backbite_prove.cpp`, `scripts/backbite_check.cpp`, `scripts/backbite_cases.h`).
-  Take, among the paths linked to P that contain A, one with the fewest joints and, among those, with the
-  shortest side of A (the vertices before A, or those after it). Its ends are not joined in D, and each
-  end has a neighbour in D further along the path, reached by a step of D (otherwise one backbite, or one
-  cycle opened at a joint, removes a joint). Name the two ends, these two neighbours, the ends of A and
-  the vertices next to them, and leave the rest as pieces of unknown length. Up to turning the path
-  round there are 213 such pictures, for every size of graph, and 406 with the side that is the shorter
-  one. A picture is closed by a tree of questions (where does this linked path have its crossing? which
-  is the next neighbour of this vertex in D? where is the first joint of this piece?), when in every
-  case the known edges are enough to close a cycle through A, to remove a joint, or to shorten the side.
-- **State**: 200 of the 213 pictures are closed, by 7 016 questions with 70 634 cases; 13 are open, all with a stretch of at least two vertices. An open picture is not a counterexample: the search did not end on it.
-  The checker goes through every line again, and replays the trees on random examples, where the
-  true answer was always among the cases. It shares the code that lists the cases with the search, so it
-  is not an independent proof. An earlier search with its own code for the cases, and without the
-  step on closed cycles, closed 188 of the pictures, and the checker of that version accepted its trees.
-- **What did not help**: taking the path with the smallest rings, and using the closed pictures as
-  lemmas for the others.
+  Take, among the paths linked to P that contain A, one with the fewest joints. Its ends are not joined
+  in D, and each end has a neighbour in D further along the path, reached by a step of D (otherwise one
+  backbite, or one cycle opened at a joint, removes a joint). Name the two ends, these two neighbours, the
+  ends of A and the vertices next to them, and leave the rest as pieces of unknown length. Up to turning
+  the path round there are 213 such pictures, for every size of graph. By the step above only a crossing
+  that cuts A matters: fix one end of A, and choose the path and its crossing so that the part of A from
+  this end to the cut is as short as possible. With the place of the cut and the choice of the end, 880
+  pictures. A picture is closed by a tree of questions (where does this linked path have its crossing?
+  which is the next neighbour of this vertex in D? where is the first joint of this piece?), when in every
+  case the known edges are enough to close a cycle through A, to remove a joint, or to cut A nearer to
+  the fixed end.
+- **State**: 820 of the 880 pictures are closed, by 14 796 questions with 155 340 cases. The other 60 are
+  open; the search did not end on them, which is not a counterexample. The checker goes through every
+  line again, and replays the trees on random examples, where the true answer was always among the
+  cases. It shares the code that lists the cases with the search, so it is not an independent proof. An
+  earlier search with its own code for the cases, and without the step on closed cycles, closed 188 of the
+  213 pictures, and the checker of that version accepted its trees. With the shorter side of A (the
+  vertices before it, or those after it) in place of the cut, 200 of the 213 were closed.
+- **What did not help**: taking the path with the smallest rings, using the closed pictures as lemmas for
+  the others, and more time alone (8 minutes in place of 20 seconds a picture closed none of the
+  first 24).
 
 ## What could be proved here
 

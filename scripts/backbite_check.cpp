@@ -59,9 +59,11 @@ int main(int argc, char** argv) {
       if (left-- <= 0) break;
       set<pair<int, int>> G; auto edge = [&](int a, int b) { return abs(a - b) == 1 || inD(a, b) || G.count({min(a, b), max(a, b)}); };
       set<int> s = {0, n - 1, y - 1, y, y + 1, z - 1, z, z + 1, l, r}; if (l) s.insert(l - 1); if (r < n - 1) s.insert(r + 1);
+      if (l == r) { won++; continue; }                                   // no crossing cuts A
+      int at = l + R() % (r - l); s.insert(at); s.insert(at + 1); G.insert({0, at + 1}); G.insert({at, n - 1});
       vector<int> e(s.begin(), s.end());
       auto fits = [&](const World& w) {                                  // does the world describe P, D, A at e?
-        if (w.m != (int)e.size() || e[w.l] != l || e[w.r] != r || (w.side ? n - 1 - r > l : l > n - 1 - r)) return false;
+        if (w.m != (int)e.size() || e[w.l] != l || e[w.r] != r) return false;
         for (int i = 0; i + 1 < w.m; i++) { if (w.kind[i] == 0 && e[i + 1] != e[i] + 1) return false; if (w.kind[i] == 2) for (int x = e[i]; x < e[i + 1]; x++) if (!inD(x, x + 1)) return false; }
         for (int a = 0; a < w.m; a++) for (int b = a + 1; b < w.m; b++) { int f = w.flag[a][b]; if ((f & 1) && !edge(e[a], e[b])) return false; if ((f & 2) && !inD(e[a], e[b])) return false; if ((f & 4) && inD(e[a], e[b])) return false; }
         return true;

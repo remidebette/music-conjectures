@@ -188,6 +188,7 @@ generators print).
 | `scripts/backbite_chords.cpp`, `scripts/backbite_gaps.cpp` | the crossing statement on a cycle with a few chords, to 16 vertices, and with gaps chosen from a list, to 25 (enumeration, not proof) |
 | `scripts/backbite_lazy.cpp`, `scripts/backbite_patterns.cpp` | the crossing statement for a path and a Hamiltonian cycle that differ by few edges, adding chords only when a crossing forces one; the ways two cycles can differ that backbites along their own edges do not improve (enumeration, not proof) |
 | `scripts/backbite_walk.cpp` | whether a walk that keeps only the path and the target cycle after each crossing always ends: the rank of every stuck path (enumeration, not proof) |
+| `scripts/backbite_stretch.cpp` | whether one common stretch of a random path and a Hamiltonian cycle can always grow, every crossing tried (samples, not proof) |
 | `scripts/backbite_prove.cpp`, `scripts/backbite_check.cpp`, `scripts/backbite_cases.h` | search for a proof by finitely many cases that one common stretch of a path and a Hamiltonian cycle can always grow, and the check of the cases it closes (computer search, not a Lean proof) |
 | `scripts/backbite_closure_step.cpp` | whether backbites linking the paths of a graph with one closure edge added link those of the graph itself; build line in its header |
 | `scripts/backbite_crossing.py` | which of the note and triad graphs have a crossing on every Hamiltonian path |
