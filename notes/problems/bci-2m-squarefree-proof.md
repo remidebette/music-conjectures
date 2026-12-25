@@ -1,5 +1,10 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
+**A shorter proof, checked in Lean:** `bci-2m-uniform-route.md` uses one step, the same at every
+level, and covers every squarefree `n`. All of it is proved in Lean except the cited step on dihedral
+groups (DMMS Theorem 5.4 and its adaptation). The text below is the longer proof on paper; its
+"not formalised in Lean" is about this text as written.
+
 **Status, every `k`.** Every chord on `n = 2m` notes, `m` odd squarefree, is determined by its
 web up to `x ↦ rx + t` (`Z_{2m}` is BCI): **proved on paper for every `k` given the cited
 results; read end to end by one referee; not formalised in Lean; tested by computer on samples

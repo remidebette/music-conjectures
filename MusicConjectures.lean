@@ -150,6 +150,9 @@ public import MusicConjectures.Chords.BCIClassStep
 public import MusicConjectures.Chords.BCIResidueGlue
 public import MusicConjectures.Chords.BCIRegularConj
 public import MusicConjectures.Chords.BCIOfNormalForm
+public import MusicConjectures.Chords.BCILayeredUniform
+public import MusicConjectures.Chords.BCIBlockChain
+public import MusicConjectures.Chords.BCIOfDihedralStep
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration

@@ -7,9 +7,9 @@ public import Mathlib.GroupTheory.Sylow
 /-!
 # From common block systems to the uniform normal form
 
-Notation of `BCIUniform.lean`: points `Pt p = ∏ ZMod (p i)`, and `m`-fibres, the points with the same
-coordinates before the level `m`. A permutation is *layered* (`Layered`) when it carries `m`-fibres
-onto `m`-fibres for every `m`.
+Notation of `BCIUniform.lean`: points `Pt p = ∏ ZMod (p i)`, and `m`-fibres, the points with the
+same coordinates before the level `m`. A permutation is *layered* (`Layered`) when it carries
+`m`-fibres onto `m`-fibres for every `m`.
 
 `exists_uniform_of_layered`: let `G` be a group of pairs (notes, blocks) of permutations that holds
 the translation by `1`, and let `c ∈ G` be layered and regular on both sides. Then a conjugate of
@@ -226,7 +226,8 @@ theorem exists_affine_level (hp : Function.Injective p)
   have htr : ∀ (h : K →* Equiv.Perm (ZMod (p i))), h S = Equiv.addRight 1 →
       ∃ b, ∀ s, h (κ * C * κ⁻¹) s = s + b := fun h hh =>
     eq_add_of_isPGroup (P.isPGroup.map h)
-      (hh ▸ Subgroup.mem_map_of_mem h (hP (Subgroup.mem_zpowers S))) (Subgroup.mem_map_of_mem h hmem)
+      (hh ▸ Subgroup.mem_map_of_mem h (hP (Subgroup.mem_zpowers S)))
+        (Subgroup.mem_map_of_mem h hmem)
   let f1 : K →* fixLay p i :=
     { toFun := fun g => ⟨g.1.1, g.2.2.1⟩, map_one' := rfl, map_mul' := fun _ _ => rfl }
   let f2 : K →* fixLay p i :=

@@ -8,8 +8,8 @@ public import MusicConjectures.Chords.BCITwicePrime
 
 `isBCI_of_normalForm`: the note clock `ZMod n` is BCI when each of its divisors has the *normal
 form* (`NormalForm`) or is BCI for another reason. `isBCI_two_mul_of_normalForm` is the case of
-`2 m` notes. These results are **conditional**: the normal form is a hypothesis, not proved in this
-library.
+`2 m` notes. These results are **conditional**: the normal form is a hypothesis here.
+`BCIOfDihedralStep.lean` proves it from a statement on dihedral groups.
 
 * `NormalForm d` speaks of two chords `A`, `B` without period on `d` notes, and of an isomorphism
   `(e, f)` of their webs. It says that the copy `(e⁻¹ (+1) e, f⁻¹ (+1) f)` of the translation by `1`

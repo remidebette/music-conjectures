@@ -6,25 +6,18 @@ which order, and what stays a hypothesis.
 
 ## What Lean proves, and what it assumes
 
-The cited chain of block systems (DMMS Theorem 5.4 with its `D_{4d}` adaptation, Muzychuk 1999
-Theorems 1.8 and 4.9, which rest on the classification of finite simple groups) and the Sylow
-normalisations of section 4 are **not** formalised. They enter as one explicit hypothesis, never as
-an axiom:
+`isBCI_of_dihedralStep` (`BCIOfDihedralStep.lean`): **for `n` squarefree, `Z_n` is BCI, given the
+dihedral step for the divisors of `n` that are neither 1 nor prime.** The proof as Lean has it, with
+the hypothesis set beside its sources, is in `bci-2m-uniform-route.md`.
 
-> **Normal form.** Every regular `c'` in the group of the web of an aperiodic chord is conjugate,
-> in that group, to a *uniform* one: in coordinates `Z_n = ∏ Z_{p_i}`, the `i`-th coordinate of the
-> image is an affine function of the `i`-th coordinate, with coefficients that depend on the
-> coordinates before `i` only.
+The dihedral step (`DihedralStep N`, `BCIBlockChain.lean`) is the only hypothesis, and is never an
+axiom. It is about two regular dihedral groups of order `2N`: DMMS Theorem 5.4 for `N` odd, its
+adaptation to `D_{4m}` for `N = 2m`; both rest on Muzychuk 1999, Theorems 1.8 and 4.9, and on the
+classification of finite simple groups.
 
-What Lean proves is our own part: **a regular uniform `c'` that keeps the web of an aperiodic
-chord has a power `c'^u`, `u` prime to `n`, conjugate in the group of the web to the translation
-by 1** (`exists_conj_pow_eq_shift`), and hence BCI given the normal form
-(`isBCI_two_mul_of_normalForm`).
-
-In Lean the hypothesis (`NormalForm d`, `BCIOfNormalForm.lean`) is asked only of the `c'` that come
-from an isomorphism of the webs of two aperiodic chords, as in the paper. For `n = 2m` it is asked
-of the divisors `2d`, `d | m`; the odd divisors enter by `IsBCI m`, a second hypothesis
-(Kovács–Somlai, arXiv:2509.02778, Theorem 1.3, p. 2).
+Two weaker results are kept: `isBCI_two_mul_of_dihedralStep` (`n = 2m`, with `IsBCI m` as a second
+hypothesis and the step for even `N` only) and `isBCI_of_normalForm` (from the normal form, now
+proved from the dihedral step by `normalForm_of_squarefree`).
 
 ## A shorter road than the paper text
 
@@ -75,8 +68,10 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 13 | Equal translations: `Good.exists_translation` | section 8.3, end-to-end script | `BCIRegularConj` |
 | 14 | Induction on levels: `exists_conj_pow_eq_shift` | section 8.5 | `BCIRegularConj` |
 | 15 | Periodic chords, Babai's reduction, `IsBCI` given the normal form: `isBCI_of_aperiodic`, `isBCI_of_normalForm`, `isBCI_two_mul_of_normalForm` | sections 1, 3 | `BCIOfNormalForm` |
+| 16 | Sylow normalisations: `exists_affine_level`, `exists_uniform_of_layered` | section 4, fibre step items 1–3 | `BCILayeredUniform` |
+| 17 | The chain from one step: `exists_chain` | section 4, "The chain" | `BCIBlockChain` |
+| 18 | The two dihedral groups of a pair of webs, normal form, `IsBCI`: `exists_layered`, `normalForm_of_squarefree`, `isBCI_of_dihedralStep` | sections 1, 4 | `BCIOfDihedralStep` |
 
-*Not formalised:* the normal form itself (DMMS, Muzychuk, the Sylow normalisations).
+*Not formalised:* the dihedral step (DMMS, Muzychuk).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),
-the twist and fibre lemmas. Kovács–Somlai serves only for the odd divisors, and not at all if these
-have the normal form too (`isBCI_of_normalForm`).
+the twist and fibre lemmas, Kovács–Somlai for the odd divisors.
