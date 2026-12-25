@@ -39,9 +39,12 @@ Details are in the section "The two-sided statement" below.
    progress on the smaller cases follows.
    For five or more, `bci-2m-k5.md` (on paper) proves the row calculus at every level (Lemma S)
    and leaves open one part of the class step only, (O\*) there; a referee read Lemma S, Lemma
-   H\*, (K) and Gap 1 for every `k` and found that they hold. `bci-2m-ostar.md` (on paper, not
-   refereed) narrows (O\*) to (O\*\*): the class step closes with one base unless a level seen
-   both inside and by a joining row has a bad multiplier, and in one more case with a nest.
+   H\*, (K) and Gap 1 for every `k` and found that they hold. `bci-2m-ostar.md` (on paper, read
+   by a second reader with no gap found) narrows (O\*) to (O\*\*): the class step closes with one
+   base unless a level seen both inside and by a joining row has a bad multiplier, and in one more
+   case with a nest. `bci-2m-ostar2.md` (on paper, not refereed) narrows it to (O\*\*\*). The class
+   step closes when the classes of the non-global levels form a chain and the outside levels sit
+   on joining rows that see the finest one. Left: crossing classes, and outside levels elsewhere.
    Five primes are still open.
    - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.

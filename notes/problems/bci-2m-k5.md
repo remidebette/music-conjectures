@@ -20,11 +20,17 @@ precise statement is (O\*), section 4. For `k = 5` this is the only open step, a
 tests (section 6) found no BCI failure and no failure of the constructions. They are weak where
 they matter most: section 6 says why.
 
-**Narrowed by `bci-2m-ostar.md` (on paper, not refereed):** Lemma C closes (O\*) on every cluster
-where no level of `L_c = L_in ∩ L_B` carries a bad multiplier (in particular where every joining
-row sees every level of `L_c`), whatever (H\*) and `L_B` do; Lemma F closes the clusters with one
-non-global level at the top of `L_c` surrounded by nests. What is open is (O\*\*) there (for `k = 5`
-its rows 8a–8d). Its tests on 30030 break the map on `y_2` alone and found no BCI failure.
+**Narrowed by `bci-2m-ostar.md`** (on paper; read by a second reader in `bci-2m-ostar2.md` section
+1, with no mathematical gap found). Lemma C closes (O\*) on every cluster where no level of
+`L_c = L_in ∩ L_B` carries a bad multiplier (in particular where every joining row sees every
+level of `L_c`), whatever (H\*) and `L_B` do. Lemma F closes the clusters with one non-global level
+at the top of `L_c` surrounded by nests. What is open there is (O\*\*) (for `k = 5` its rows 8a–8d).
+Its tests on 30030 break the map on `y_2` alone and found no BCI failure.
+
+**Narrowed again by `bci-2m-ostar2.md`** (on paper, not refereed). Lemma G\* closes (O\*\*) when
+the classes of the non-global levels of `L_c` form a chain and every joining row that sees an
+outside level sees a level with the finest classes. What is open is (O\*\*\*) there: crossing
+classes, and outside levels on joining rows that miss the finest bad level. `k = 5` is not closed.
 
 Notation of `bci-2m-squarefree-proof.md` (sections 1, 4, 6–8), `bci-2m-k4-rest.md` (sections 0,
 2, 2a), `bci-2m-o123.md` and `bci-2m-o4.md`. `V_i = Z_{p_{i+1}} × ⋯ × Z_{p_k}` are the
@@ -236,7 +242,8 @@ of (H\*). **No condition on the primes.** At `k = 4`, `i = 2` this is Lemma H: `
    - (4c) `|L_K| ≥ 3`, (H\*) holds and `L_B ⊄ L_in`: (O2\*), **open**;
    - (4d) `|L_K| ≥ 3` and (H\*) fails: (O4\*), **open**.
    (4c and 4d are closed by Lemma C of `bci-2m-ostar.md` when `L_c` has no bad level, and by its
-   Lemma F in one more case; what remains is (O\*\*) there, on paper, not refereed.)
+   Lemma F in one more case; then by Lemma G\* of `bci-2m-ostar2.md` under a chain condition on
+   the classes; what remains is (O\*\*\*) there, on paper, not refereed.)
 
 `|L_K| ≥ 3` needs three levels above `i`, so `i ≤ k − 3`. For `k = 5` the open branches occur
 exactly at `i = 2` with `L_K = {3, 4, 5}`. For `k ≥ 6` they occur at every `2 ≤ i ≤ k − 3`, for

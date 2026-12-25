@@ -1,6 +1,10 @@
 # (O\*) at a middle level: one base unless a level seen inside and by joining rows is bad (on paper, not refereed)
 
-**Status: on paper, not refereed. Proved here, for every `k` and every level `2 ≤ i ≤ k − 3`:
+**Status: on paper. Read line by line by a second reader (`bci-2m-ostar2.md` section 1): Lemmas
+C, E, N and F hold as stated. Repairs written in: the wording of Lemma N's proof, and the statement
+of (O\*\*) ("bad", not "non-global"). The recipe conjectured for (O\*\*) in section 5 fails on test
+chords (`bci-2m-ostar2.md` section 5). (O\*\*) is narrowed further there by Lemma G\*. Proved here,
+for every `k` and every level `2 ≤ i ≤ k − 3`:
 Lemma C (the class step on a cluster closes with one base when no level of `L_c = L_in ∩ L_B` is
 bad), Lemma E (bases per level compose exactly on the joining rows), Lemma N (a pure part at a
 nested level keeps a slice) and Lemma F (one bad level, the largest of `L_c`, with nests around it,
@@ -123,10 +127,12 @@ between two fibres, `l ∈ L_X`, and suppose
 does not depend on `d_l`, and `π_l(γ)` changes only `d_l`. If `d_< = d^0`, `γ` maps the pair to one
 at lower difference `d^0` again (uniform pair maps keep the period group of a row, Lemma T), and
 maps `Y(d_l) = {d_> : (d^0, d_l, d_>) ∈ X}` onto `Y(d_l')`, `d_l'` the new `l`-difference, by a
-uniform pair map of the upper coordinates. By (N>), `Y(t)` is empty or full unless `t` is the
-nest point `t_m` of some `m > l`, and then it sees exactly the levels `m` with `t_m = t`. A uniform
-pair map keeps the seen levels, so either both `Y(d_l)` and `Y(d_l')` are empty or full of the
-same size, hence equal, or `d_l' = d_l`. Either way `(d^0, d_l', d_>) ∈ X ⟺ (d^0, d_l, d_>) ∈ X`. ∎
+uniform pair map of the upper coordinates. Here `d_l'` is also the new `l`-difference under `π_l(γ)`: both maps
+have the same `l`-part, evaluated at the same input. By (N>), `Y(t)` can see a level `m > l` only
+if `t` is the nest point `t_m` of `m`. (It need not see `m` even then: `m` may also be nested over a
+lower level, at a point other than `d^0`.) A uniform pair map keeps the seen levels. So either
+neither `Y(d_l)` nor `Y(d_l')` sees a level, and both are empty or full of the same size, hence
+equal; or both see some `m`, and `d_l' = t_m = d_l`. Either way `(d^0, d_l', d_>) ∈ X ⟺ (d^0, d_l, d_>) ∈ X`. ∎
 
 A row that sees a level `j` nested over `m` also sees `m` (`{x0} × S` is not `y_m`-invariant), so
 (N<) at a level that is nested over all lower seen levels is a statement about the chord alone.
@@ -192,10 +198,10 @@ level nested over `m` sees `m`, so the nests also constrain which levels a row s
 | 5 | one non-global level `l* = 5 ∈ L_c`; every slice seeing 5 has 5 nested over each other level it sees (5/3 and 5/4 where it sees 3 and 4) | closed, Lemma F |
 | 6 | one non-global level `l* = 4 = max L_c` (`5 ∉ L_c`); slices seeing 4 have 4/3 if they see 3 and 5/4 if they see 5 | closed, Lemma F |
 | 7 | `L_c = {3}`, 3 non-global; slices seeing 3 have 4/3 and 5/3 for the levels they see with it | closed, Lemma F |
-| 8a | one non-global level `l* = max L_c`, and a slice sees `l*` and `m` with `{m, l*}` not nested (a joint structure, e.g. `5/3` but `Z_{p4} ⊆ H_5` with `y_5`-rows varying with `d_4` at `d_3 = x0`) | **open** (tested: family O5) |
-| 8b | one non-global level `l*` with a level of `L_c` above it (e.g. `l* = 4`, `5 ∈ L_c` global) | **open** (tested: family O43) |
-| 8c | two or three non-global levels in `L_c` (e.g. 4 and 5) | **open** (tested: family O45) |
-| 8d | each of 8a–8c with (H\*) holding and `L_B ⊄ L_in` (the part of (O2\*) that Lemma C does not reach) | **open** (not tested separately) |
+| 8a | one non-global level `l* = max L_c`, and a slice sees `l*` and `m` with `{m, l*}` not nested (a joint structure, e.g. `5/3` but `Z_{p4} ⊆ H_5` with `y_5`-rows varying with `d_4` at `d_3 = x0`) | **open** here; closed by Lemma G\* of `bci-2m-ostar2.md` when (Out) holds (tested: family O5) |
+| 8b | one non-global level `l*` with a level of `L_c` above it (e.g. `l* = 4`, `5 ∈ L_c` global) | **open** here; closed by Lemma G\* when (Out) holds (tested: family O43) |
+| 8c | two or three non-global levels in `L_c` (e.g. 4 and 5) | **open** here; closed by Lemma G\* when the classes form a chain and (Out) holds; crossing classes open (tested: O45, X45 in `bci-2m-ostar2.md`) |
+| 8d | each of 8a–8c with (H\*) holding and `L_B ⊄ L_in` (the part of (O2\*) that Lemma C does not reach) | **open** here; closed by Lemma G\* under (Ch) and (Out) (not tested separately) |
 
 Rows 1–3 and 5–7 cover every (O\*) cluster without a non-global level of `L_c`, and those with one,
 at the top of `L_c`, surrounded by nests. The old split (O2\*)/(O4\*) does not match the
@@ -203,8 +209,10 @@ obstruction: an outside level (`L_B \ L_in`) is harmless by itself (Lemma C), an
 (H\*) is harmless unless it meets a non-global level of `L_c` in a way Lemma F does not cover.
 
 **(O\*\*), the open part, precisely.** Let `K` be a cluster at level `i` (`2 ≤ i ≤ k − 3`) in branch
-4 with `|L_K| ≥ 3`, outside the case "(H\*) and `L_B ⊆ L_in`", such that `L_c` has a non-global
-level and (F1) or (F2) fails for every choice of `l*`. Then there are maps `M_u` as in (O\*) of
+4 with `|L_K| ≥ 3`, outside the case "(H\*) and `L_B ⊆ L_in`", such that `L_c` has a bad level
+(for the base `a`) and (F1) or (F2) fails for every choice of `l*`. (Repair: an earlier version said
+"a non-global level"; a cluster whose non-global levels carry no bad multiplier is closed by Lemma
+C.) Then there are maps `M_u` as in (O\*) of
 `bci-2m-k5.md` section 4. For `k = 5` these are rows 8a–8d.
 
 *The recipe conjectured for (O\*\*)* (family-tested, section 7): `M_u` takes its `l`-part from
@@ -220,6 +228,10 @@ each of which the proof of Lemma F settles only under (F1) or (F2):
   elements of `G` with trivial `y_i`-part on inside slices). Lemma N does not apply there, and for a
   general `γ` the statement is false (a pure `y_l`-map with multiplier `−1` does not keep a slice
   whose `y_m`-rows are translates `S + h(d_l)` of one row with `h` not odd).
+
+*This recipe is not universal* (`bci-2m-ostar2.md` section 5). On 3 chords of family `R2` there,
+with one non-global level, which is bad, and an outside level 5, it is not a web automorphism. The
+variant below is.
 
 The variant "every level of `L_B` from its class base, identity at the levels no `B`-row sees"
 (`perLevel` in the script, the (O4\*) candidate of `bci-2m-k5.md` section 4) worked in the same
@@ -326,3 +338,10 @@ every cluster without a non-global level of `L_c`, and on those with one at the 
   does not follow the obstruction. Lemma C closes 4c and 4d whenever `L_c` has no bad level, and
   partial result (ii) with its condition (U) is then not needed.
 - No error was found in the notes this one rests on.
+
+## 9. Later
+
+`bci-2m-ostar2.md` has the second reading of this note (its section 1). It also has Lemma G, which
+reduces the class step to elements of `G` alone, and Lemma G\*, which closes rows 8a–8c under a
+chain condition on the classes and a condition on the outside levels. What it leaves open is
+(O\*\*\*) there: crossing classes, and outside levels on joining rows that miss the finest bad level.
