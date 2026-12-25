@@ -526,6 +526,35 @@ loops, gives one loop for 78% of the residues up to p = 200; and with the hole k
 flips alone reach one loop for about 90% of them (p = 13, t = 2 is not among them, though it
 has an order with the hole elsewhere). No pattern that repeats row by row has been identified.
 
+*The same for any two jumps on any odd cycle, by exact search (not proved).* Nothing in the
+statement above needs a prime, or the two jumps t and 1/t. For n odd and residues a, b with
+a ≠ ±b, call an *alternating order* an order of ℤ/n whose steps are alternately ±1 and one of
+±a, ±b, starting with a step ±1 and ending at 0 (so the steps ±1 are the dominoes {2j − 1, 2j}).
+
+> ℤ/n has an alternating order exactly when a, b and n have no common factor. When moreover
+> neither a nor b is ±1, it has one starting at every nonzero residue h.
+
+The exact search of [`scripts/alternating_paths.cpp`](../../scripts/alternating_paths.cpp)
+agrees with the first sentence for every pair 1 ≤ a < b ≤ (n − 1)/2 and every odd n ≤ 49, and
+with the second for every odd n ≤ 35. The second sentence is the form an induction can carry:
+the start is free. The three-step statement is the case n = p, a = t, b = 1/t.
+
+A way to hold it (proved, it is a change of names). Number the dominoes j = 1, …, H, with
+n = 2H + 1, and put N = H + 1. Say the walk from 0 is *up* at j when it stands on 2j, *down* when
+it stands on 2j − 1; it starts up at j = 0. Each jump ±a has one even representative
+2A among a, n − a, and one odd one, 2Ā − 1, with A + Ā = N. A jump by ±2A moves j by ±A and
+changes the state. A jump by the odd representative keeps the state and moves j by +Ā or
+−(Ā − 1) when up, by −Ā or +(Ā − 1) when down: these are the moves j → j ± A read round a
+cycle of N places (the places 0, …, H) or round a cycle of H places (1, …, H). So the walk is a
+Hamiltonian path of the interval {0, …, H} with differences A, B, closed into two circulant
+graphs at once, of N and of H places, the state deciding which closing may be used and in which
+direction. What does not suffice alone, by exact search: the differences A, B without closing
+(already for A = 5, B = 6, N = 13); one closing without the other (n = 11, jumps 3 and 4, for
+the cycle of N places; n = 13, jumps 3 and 5, for the cycle of H places); one jump alone (for
+a = 4 and the primes up to 89 where it fails, the tiling by a alone leaves about n/8 loops at
+best); the smaller jump used only between residues that lie within the larger jump of the two
+ends of the line 0, …, n − 1 (n = 21, jumps 5 and 8).
+
 *A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
 on the line (m ≤ (q − 1)/2), mixing the paths through N first with other Hamiltonian paths of
