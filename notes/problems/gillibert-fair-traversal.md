@@ -824,6 +824,22 @@ straight sites were proved for every p and r. That is not proved.
   Theorem 3, p. 3. Its hypothesis (Definition 2, p. 3) asks for an alternating 4-cycle through
   every alternating path of three edges; here the shortest alternating cycles have 8 edges, so
   the theorem does not apply and only the way of joining is shared.
+- The same exchange started from the level cycles: K. Bannai, *Hamiltonian cycles in generalized
+  Petersen graphs*, J. Combin. Theory Ser. B 24 (1978) 181–188
+  ([doi:10.1016/0095-8956(78)90019-9](https://doi.org/10.1016/0095-8956(78)90019-9)). Two
+  neighbouring levels of our graph, with the c-edges between them, form the generalized Petersen
+  graph on 2p vertices with step r: the two level cycles are its rims and the c-edges its
+  spokes. His theorem (p. 181) gives it a Hamiltonian cycle when the number of vertices of a rim
+  and the step are coprime, a family of step 2 apart. The method (pp. 182–183): keep both rims,
+  choose a few disjoint cycles in which spokes and rim edges alternate, take their rim edges
+  out and put their spokes in; this always leaves cycles through every vertex (Lemmas 1 and 2).
+  His cycle of type A (Figure 1, p. 182, and the example of p. 183) is the square of the
+  paragraphs above. The proof (pp. 183–188) places three or four such cycles of 8 edges, in
+  eight cases by the sizes of k/n and of k⁻¹/n for the step k, so that one cycle is left. So his
+  Hamiltonian cycle keeps all but 12 or 16 of the 2p edges n of the two levels: it is at the end
+  where almost every edge is an n, and the bound needs the other end, where the cycles kept are
+  the cosets of ⟨c⟩ and about p squares are exchanged. What it shows for us is that already
+  three squares need cases on where r and 1/r fall around the cycle.
 - Spanning trees of hypergraphs: S. Caracciolo, G. Masbaum, A. D. Sokal, A. Sportiello, *A
   randomized polynomial-time algorithm for the spanning hypertree problem on 3-uniform
   hypergraphs* ([arXiv:0812.3593](https://arxiv.org/abs/0812.3593)), pp. 1–2: polynomial for
