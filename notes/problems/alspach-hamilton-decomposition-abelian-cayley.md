@@ -739,7 +739,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - *`n` even, the other shifts* (`scripts/alspach_fibre_squares.py`, random samples in groups of 24 to 96 elements, not proof). On paper: let `o` be the order of
       `s` modulo `K`. The shift of the tour of the colour of `s` is `o s` if the index of `s` modulo `K` is odd, and 0 if it is even; the same for `r`. What is left has the shifts
       `0, 0`; `0, a + b`; or `a + b, a + b`. From 104 to 120 elements, where 73 choices were left before `FibreEven.lean`, it settles 39. The 34 others are 17, 12 and 5 of these
-      three kinds, `FibreIndexEven.lean` settles 21 of them and `FibreDirect.lean` 11 more: 2 are left, both with indices `5, 6` and 120 elements.
+      three kinds, `FibreIndexEven.lean` settles 21 of them and `FibreDirect.lean` 11 more. The last 2 have indices `5, 6` and 120 elements; two patterns of 40 classes (`OwnPattern.lean`) serve them, so none is left up to 120 elements.
       - *Shifts `0, 0` or `0, a + b`.* Exchange first the edges of one square `z`, `z + s`, `z + s + r`, `z + r` that alternate between the two
         tours. Each choice sampled had two cycles with a square of the right kind: its two edges point the same way in the tour with the run, and lie on two
         different lifts in the other tour, which then takes two switches (shift 0). That such a square exists is proved only for index 1 with an even index (`FibreIndexEven.lean`).
@@ -749,13 +749,13 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
         The swap below serves these.
       - *All the 34 have three tours, by computer* (`scripts/alspach_fibre_left.py 104 120`; three tours found and counted for each choice, no Lean
         proof). Which of two ways serves follows the indices of `s` and `r` modulo `K` in all 34:
-        - *One index even at least*, 24 choices, of which 21 have index 1 with an even index and one has indices `2, 2`, all proved (items above): the switches leave one tour of one colour and two of the other, and one alternating square,
+        - *One index even at least*, 24 choices, of which 21 have index 1 with an even index and one has indices `2, 2`, all proved (items above), and 2 have a pattern: the switches leave one tour of one colour and two of the other, and one alternating square,
           exchanged last, joins the two.
         - *Both indices odd*, 10 choices, all proved (`FibreDirect.lean`): exchange `s` and `r` along one class of the multiples of `s - r`, or of `s + r`, before the squares of the
           quotient are switched. The switches along the fibres are then enough. In each of the 17 choices with both indices odd or both even that
           were tried (24 to 72 and 104 to 120 elements), a run of switches then had a shift `a` or `b`, as in `FibreEven.lean`.
       - *What a proof needs.* For the swap: conditions on the group under which some `i`, `j` serve, in place of a test for each choice. For the square: that one of
-        the right kind exists for some way to split the quotient, in the 2 choices left (indices `5, 6`). It does not for every way: of the 39 choices with one index odd that were tried,
+        the right kind exists for some way to split the quotient, when no index is 1. For indices `5, 6` only the patterns answer, one size at a time. It does not for every way: of the 39 choices with one index odd that were tried,
         3 had none in some of the 20 random ways.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
@@ -790,7 +790,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - *Patterns on a finite quotient* (`OwnPattern.lean`, `OwnPatterns.Sheet.Good.isHamiltonDecomposableInto`): three closed walks on a finite group `Q`,
       checked once by the kernel, serve every finite commutative group that maps onto `Q` with the multiples of one element `g` as kernel, if the sum of
       moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite and
-      walks that close at different heights. The 115 patterns of 8 to 96 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
+      walks that close at different heights. The 117 patterns of 8 to 96 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
       with the parity rule above) serve the 34 choices up to 72 elements, and the 33 of the next item, that no other theorem here settles.
     - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers, 42 by `FibreEven.lean`, 18 by `FibreIndexEven.lean`, 6 by `FibreDirect.lean` and 9 by the patterns alone, 3 by `LiftedOddOrder.lean` and `IndexTwoAll.lean`, none left.
       Most patterns serve one choice of these sizes. So they settle sizes one by one, and give no argument for all groups.

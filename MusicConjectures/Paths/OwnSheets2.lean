@@ -14,7 +14,7 @@ Written by `scripts/alspach_own_patterns.py --lean` from
 namespace OwnPatterns.Sheets
 
 /-- 64 classes. -/
-def own80 : Sheet where
+def own82 : Sheet where
   sizes := (0, 1, 1, 15)
   e := ![(0, 0, 1, 14), (0, 0, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0)]
   v := ![![0, 0, 6, 12], ![2, 4, 10, 12], ![10, -12, 16, 8]]
@@ -36,11 +36,11 @@ def own80 : Sheet where
     31, 24, 63, 10, 11, 14, 61, 8, 7, 6, 47, 46, 45, 44, 1, 32, 27, 26, 29, 16, 19, 18, 59, 54,
     57, 50, 49, 42, 3, 34, 37, 22, 28, 21, 20, 17, 12, 13, 58, 55, 56, 5, 4, 35, 36, 43, 2, 33]]
 
-theorem own80_good : own80.Good := by
+theorem own82_good : own82.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own81 : Sheet where
+def own83 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 0, 14), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 0, 16)]
   v := ![![2, 4, 8, 6], ![2, 4, 8, 8], ![2, 4, 16, 18]]
@@ -62,11 +62,11 @@ def own81 : Sheet where
     60, 17, 16, 13, 14, 40, 37, 28, 45, 46, 47, 26, 55, 50, 19, 18, 59, 63, 10, 5, 8, 42, 43, 30,
     35, 32, 23, 24, 21, 52, 57, 2, 61, 4, 9, 6, 7, 39, 38, 31, 34, 33, 22, 25, 56, 51, 20, 3, 62]]
 
-theorem own81_good : own81.Good := by
+theorem own83_good : own83.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own82 : Sheet where
+def own84 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 1, 30), (0, 0, 0, 1), (0, 0, 0, 16), (0, 0, 1, 0)]
   v := ![![-10, 12, 8, 4], ![3, 6, 8, 17], ![1, 2, 16, 11]]
@@ -88,11 +88,11 @@ def own82 : Sheet where
     10, 11, 4, 5, 28, 15, 20, 23, 47, 48, 59, 40, 45, 62, 1, 63, 8, 31, 30, 13, 18, 25, 26, 52,
     57, 50, 55, 38, 37, 36, 43, 34, 3, 32, 29, 16, 17, 24, 21, 22, 58, 49, 46, 61, 60, 41, 42]]
 
-theorem own82_good : own82.Good := by
+theorem own84_good : own84.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own83 : Sheet where
+def own85 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 1, 14), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 16)]
   v := ![![15, -2, 6, 5], ![-1, -2, 10, 15], ![0, 0, 16, 12]]
@@ -114,11 +114,11 @@ def own83 : Sheet where
     60, 5, 2, 3, 30, 29, 22, 23, 24, 11, 16, 47, 56, 9, 8, 63, 59, 32, 31, 4, 39, 40, 21, 26, 25,
     14, 15, 10, 55, 48, 57, 62, 7, 6, 1, 36, 35, 28, 19, 42, 43, 12, 17, 46, 53, 52, 51, 50]]
 
-theorem own83_good : own83.Good := by
+theorem own85_good : own85.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own84 : Sheet where
+def own86 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 1, 14), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 0, 16)]
   v := ![![2, 4, 8, 10], ![6, 12, 8, 6], ![0, 0, 16, 16]]
@@ -141,11 +141,11 @@ def own84 : Sheet where
     25, 36, 44, 39, 11, 12, 8, 61, 57, 58, 6, 5, 53, 20, 19, 34, 30, 15, 27, 38, 46, 13, 9, 62,
     48]]
 
-theorem own84_good : own84.Good := by
+theorem own86_good : own86.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own85 : Sheet where
+def own87 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 0, 26), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 0, 16)]
   v := ![![0, 0, 10, 14], ![8, -16, 8, 10], ![0, 0, 14, 8]]
@@ -167,11 +167,11 @@ def own85 : Sheet where
     12, 15, 53, 19, 40, 41, 11, 16, 35, 34, 61, 62, 10, 9, 38, 31, 59, 48, 51, 21, 4, 57, 58, 49,
     50, 26, 27, 56, 55, 7, 6, 29, 28, 47, 52, 20, 5, 42, 45, 46, 36, 33, 60, 43, 44, 8, 37, 32]]
 
-theorem own85_good : own85.Good := by
+theorem own87_good : own87.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own86 : Sheet where
+def own88 : Sheet where
   sizes := (0, 1, 1, 15)
   e := ![(0, 0, 1, 10), (0, 0, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0)]
   v := ![![-6, -4, 14, 12], ![6, 4, 4, 8], ![0, 0, 14, 12]]
@@ -193,11 +193,11 @@ def own86 : Sheet where
     4, 47, 52, 53, 12, 49, 50, 21, 34, 1, 16, 19, 56, 25, 28, 37, 62, 41, 42, 43, 14, 7, 60, 23,
     32, 31, 10, 9, 58, 39, 38, 30, 61, 46, 45, 44, 13, 8, 59, 40, 35, 36, 17, 18, 57, 24, 29]]
 
-theorem own86_good : own86.Good := by
+theorem own88_good : own88.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own87 : Sheet where
+def own89 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 0, 10), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 0, 16)]
   v := ![![0, 0, 8, 12], ![12, 8, 6, 10], ![-6, -4, 18, 10]]
@@ -219,11 +219,11 @@ def own87 : Sheet where
     40, 20, 19, 18, 55, 25, 24, 13, 12, 38, 45, 21, 22, 17, 48, 50, 62, 61, 35, 9, 53, 27, 30, 6,
     3, 2, 57, 58, 32, 15, 52, 51, 41, 42, 34, 8, 54, 26, 31, 14, 11, 10, 44, 43, 33, 7, 49]]
 
-theorem own87_good : own87.Good := by
+theorem own89_good : own89.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own88 : Sheet where
+def own90 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 1, 26), (0, 0, 0, 1), (0, 0, 0, 16), (0, 0, 1, 0)]
   v := ![![2, 12, 8, 10], ![-6, -4, 8, 6], ![4, -8, 16, 16]]
@@ -245,11 +245,11 @@ def own88 : Sheet where
     30, 27, 5, 54, 40, 39, 14, 25, 9, 50, 49, 18, 45, 44, 63, 35, 16, 17, 7, 52, 61, 33, 32, 23,
     11, 56, 59, 20, 4, 42, 41, 38, 29, 28, 6, 53, 48, 47, 46, 26, 10, 57, 58, 21, 13, 43]]
 
-theorem own88_good : own88.Good := by
+theorem own90_good : own90.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own89 : Sheet where
+def own91 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 1, 10), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 16)]
   v := ![![-10, 4, 14, 8], ![0, 0, 0, 10], ![0, 0, 18, 14]]
@@ -271,11 +271,11 @@ def own89 : Sheet where
     58, 3, 40, 13, 32, 61, 44, 5, 28, 51, 50, 17, 16, 9, 36, 21, 63, 2, 41, 12, 33, 60, 45, 4, 37,
     54, 55, 24, 25, 8, 29, 20, 49, 48, 39, 10, 35, 22, 43, 6, 27, 52, 57, 18, 15, 14, 31, 62]]
 
-theorem own89_good : own89.Good := by
+theorem own91_good : own91.Good := by
   decide +kernel
 
 /-- 64 classes. -/
-def own90 : Sheet where
+def own92 : Sheet where
   sizes := (0, 0, 1, 31)
   e := ![(0, 0, 1, 10), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 0, 16)]
   v := ![![-4, 8, 10, 6], ![-4, 8, 4, 8], ![0, 0, 18, 18]]
@@ -297,11 +297,11 @@ def own90 : Sheet where
     52, 9, 14, 44, 43, 62, 57, 31, 28, 3, 4, 5, 18, 36, 35, 25, 54, 7, 16, 46, 41, 60, 59, 33, 34,
     1, 22, 11, 12, 38, 49, 50, 55, 8, 15, 45, 42, 63, 58, 30, 29, 2, 21, 20, 19, 37, 26]]
 
-theorem own90_good : own90.Good := by
+theorem own92_good : own92.Good := by
   decide +kernel
 
 /-- 80 classes. -/
-def own91 : Sheet where
+def own93 : Sheet where
   sizes := (0, 1, 1, 19)
   e := ![(0, 0, 1, 12), (0, 0, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0)]
   v := ![![0, 0, 8, 12], ![0, 0, 10, 8], ![0, 0, 22, 20]]
@@ -327,11 +327,11 @@ def own91 : Sheet where
     34, 67, 72, 25, 18, 78, 51, 52, 31, 64, 7, 40, 17, 68, 69, 54, 55, 2, 5, 36, 33, 60, 71, 26,
     57]]
 
-theorem own91_good : own91.Good := by
+theorem own93_good : own93.Good := by
   decide +kernel
 
 /-- 80 classes. -/
-def own92 : Sheet where
+def own94 : Sheet where
   sizes := (0, 0, 1, 39)
   e := ![(0, 0, 1, 12), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 20)]
   v := ![![0, 0, 16, 10], ![0, 0, 6, 12], ![0, 0, 18, 18]]
@@ -357,11 +357,11 @@ def own92 : Sheet where
     24, 59, 30, 29, 68, 71, 34, 49, 62, 11, 12, 53, 74, 79, 38, 27, 22, 17, 4, 5, 8, 9, 32, 47,
     20]]
 
-theorem own92_good : own92.Good := by
+theorem own94_good : own94.Good := by
   decide +kernel
 
 /-- 88 classes. -/
-def own93 : Sheet where
+def own95 : Sheet where
   sizes := (0, 0, 1, 43)
   e := ![(0, 0, 0, 42), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 0, 22)]
   v := ![![4, 8, 10, 16], ![2, 4, 16, 8], ![6, 12, 18, 20]]
@@ -389,11 +389,11 @@ def own93 : Sheet where
     33, 34, 35, 83, 79, 82, 78, 77, 69, 52, 68, 49, 67, 16, 64, 17, 18, 19, 20, 29, 30, 31, 3, 2,
     36]]
 
-theorem own93_good : own93.Good := by
+theorem own95_good : own95.Good := by
   decide +kernel
 
 /-- 88 classes. -/
-def own94 : Sheet where
+def own96 : Sheet where
   sizes := (0, 1, 1, 21)
   e := ![(0, 0, 1, 20), (0, 0, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0)]
   v := ![![-3, -6, 12, 11], ![-2, -4, 18, 14], ![-1, -2, 14, 19]]
@@ -421,11 +421,11 @@ def own94 : Sheet where
     70, 65, 66, 68, 67, 82, 83, 26, 27, 40, 41, 38, 19, 18, 47, 48, 15, 60, 57, 62, 5, 6, 71, 64,
     69]]
 
-theorem own94_good : own94.Good := by
+theorem own96_good : own96.Good := by
   decide +kernel
 
 /-- 88 classes. -/
-def own95 : Sheet where
+def own97 : Sheet where
   sizes := (0, 0, 1, 43)
   e := ![(0, 0, 0, 20), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 0, 22)]
   v := ![![2, 4, 10, 20], ![-5, -10, 20, 17], ![-3, -6, 14, 7]]
@@ -453,7 +453,7 @@ def own95 : Sheet where
     6, 5, 84, 9, 53, 3, 55, 56, 45, 44, 43, 30, 31, 62, 23, 24, 25, 64, 71, 68, 73, 74, 83, 8, 85,
     4]]
 
-theorem own95_good : own95.Good := by
+theorem own97_good : own97.Good := by
   decide +kernel
 
 end OwnPatterns.Sheets

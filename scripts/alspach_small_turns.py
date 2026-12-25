@@ -107,7 +107,7 @@ def colour(go: list[list[int]], up: tuple, size: int, seconds: float, seed: int,
 
 def build() -> None:
     TOOL.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["cc", "-O2", "-o", TOOL, Path(__file__).with_name("alspach_exchange.c")], check=True)
+    subprocess.run(["cc", "-O2", "-o", TOOL, Path(__file__).with_name("alspach_exchange.c"), "-lm"], check=True)
 
 
 def find(layer: tuple, sizes: tuple, seconds: float, seed: int) -> dict | None:
