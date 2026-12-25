@@ -724,10 +724,21 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       - *Shifts `0, 0` or `0, a + b`.* Exchange first the edges of one square `z`, `z + s`, `z + s + r`, `z + r` that alternate between the two
         tours. Each choice sampled had two cycles with a square of the right kind: its two edges point the same way in the tour with the run, and lie on two
         different lifts in the other tour, which then takes two switches (shift 0). Why such a square exists is not proved.
-      - *Shifts `a + b, a + b`.* Some choices have a square whose edges point the same way in at least one tour, and three tours were found for
-        each of these. In the others every alternating square points in opposite ways in both tours. One such square
-        changes both counts by one, so the parity does not move, and the search finds nothing. These choices need another exchange or
-        another way to share out the edges.
+      - *Shifts `a + b, a + b`.* When the two cycles come from squares switched on the cosets of `s` and `r`, some choices have a square whose edges
+        point the same way in at least one tour, and three tours were found for each of these. In the others every alternating square points in
+        opposite ways in both tours. One such square changes both counts by one, so the parity does not move, and the search finds nothing.
+        The swap below serves these.
+      - *All the 34 have three tours, by computer* (`scripts/alspach_fibre_left.py 104 120`; three tours found and counted for each choice, no Lean
+        proof). Which of two ways serves follows the indices of `s` and `r` modulo `K` in all 34:
+        - *One index even at least*, 24 choices: the switches leave one tour of one colour and two of the other, and one alternating square,
+          exchanged last, joins the two.
+        - *Both indices odd*, 10 choices: exchange `s` and `r` along one class of the multiples of `s - r`, or of `s + r`, before the squares of the
+          quotient are switched. The switches along the fibres are then enough. In each of the 17 choices with both indices odd or both even that
+          were tried (24 to 72 and 104 to 120 elements), a run of switches then had a shift `a` or `b`, as in `FibreEven.lean`.
+      - *What a proof needs.* For the swap: that the quotient still splits into two Hamilton cycles from this start (the theorem in
+        `FourNeighbours.lean` starts from the cosets of `s` and `r`), and that the shift is `a` or `b`. For the square: that one of the right kind exists for
+        some way to split the quotient. It does not for every way: of the 39 choices with one index odd that were tried,
+        3 had none in some of the 20 random ways.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,
@@ -762,8 +773,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       checked once by the kernel, serve every finite commutative group that maps onto `Q` with the multiples of one element `g` as kernel, if the sum of
       moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite and
       walks that close at different heights. The 115 patterns of 8 to 96 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
-      with the parity rule above) serve the 73 choices up to 72 elements, and the 75 of the next item, that no other theorem here settles.
-    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers and 75 by the patterns alone, 3 by `LiftedOddOrder.lean` and `IndexTwoAll.lean`, none left.
+      with the parity rule above) serve the 34 choices up to 72 elements, and the 33 of the next item, that no other theorem here settles.
+    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers, 42 by `FibreEven.lean` and 33 by the patterns alone, 3 by `LiftedOddOrder.lean` and `IndexTwoAll.lean`, none left.
       Most patterns serve one choice of these sizes. So they settle sizes one by one, and give no argument for all groups.
     - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
       six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8
