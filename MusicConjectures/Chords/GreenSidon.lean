@@ -526,6 +526,23 @@ theorem abelianStatement_of_char2_ordinary {F : Type*} [Field F] [Fintype F]
   refine ⟨B, hB, hr, fun f hf => abelianStatement_of_surjective_genJacTwo W
     (e.symm.toAddMonoidHom.comp f) (e.symm.surjective.comp hf) (by rwa [hcard])⟩
 
+/-- An ordinary characteristic-`3` elliptic corollary: for any curve with `W.b₂ ≠ 0` over `𝔽_{3^m}`
+and `|W.Point| = 3 ^ r * M` (`1 ≤ r`, `¬ 3 ∣ M`), there is a subgroup `B ≤ W.Point` of order `M`
+such that any group mapping onto `B × ℤ / 3 ^ (r + 1) × (ℤ / 3) ^ (m - 1)` with
+`|G| ≤ 2500 · (3 ^ r * M - 1) ^ 2` satisfies `AbelianStatement G`. -/
+theorem abelianStatement_of_char3_ordinary {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (W : WeierstrassCurve.Affine F) [Fintype W.Point] [DecidableEq W.Point]
+    [CharP F 3] {m r M : ℕ} (hFcard : Fintype.card F = 3 ^ m)
+    (hb₂ : W.b₂ ≠ 0) (hcard : Fintype.card W.Point = 3 ^ r * M) (hr : 1 ≤ r)
+    (hndvd : ¬ 3 ∣ M) (hG : Fintype.card G ≤ 2500 * (3 ^ r * M - 1) ^ 2) :
+    ∃ B : AddSubgroup W.Point, Nat.card B = M ∧ 1 ≤ r ∧
+      ∀ (f : G →+ B × ZMod (3 ^ (r + 1)) × (Fin (m - 1) → ZMod 3)),
+        Function.Surjective f → AbelianStatement G := by
+  obtain ⟨B, hB, hr', ⟨e⟩⟩ :=
+    WeierstrassCurve.Affine.char3_ordinary_genJacTwo_addEquiv W hFcard hb₂ hcard hr hndvd
+  refine ⟨B, hB, hr', fun f hf => abelianStatement_of_surjective_genJacTwo W
+    (e.symm.toAddMonoidHom.comp f) (e.symm.surjective.comp hf) (by rwa [hcard])⟩
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨

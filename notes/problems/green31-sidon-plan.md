@@ -78,19 +78,35 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     `|W.Point| = 2 ^ r * M` (`M` odd), which automatically has `r ≥ 1` (unique 2-torsion point
     `P₀ = (0, √a₆)` lifting to `2 • ⟨P₀, 0⟩ = ⟨0, -W.a₁⟩ ≠ 0`) and satisfies
     `GenJacTwo W ≃+ B_M × ℤ / 2 ^ (r + 1) × (ℤ / 2) ^ (m - 1)` (verified across 63 ordinary curves
-    over `𝔽₈`, `𝔽₁₆`, `𝔽₃₂`).
+    over `𝔽₈`, `𝔽₁₆`, `𝔽₃₂`; e.g., Koblitz curves `E_a : y² + x y = x³ + a x² + 1` give
+    `m = 4 → 2⁴ · 1`, `m = 8 → 2⁵ · 9`, `m = 16 → 2⁶ · 1017`, `m = 24 → 2⁵ · 524475`).
+  - `char3_ordinary_three_torsion`, `char3_ordinary_genJacTwo_addEquiv`, and
+    `exists_isBabaiSosSidon_char3_ordinary`: elementary `ring` proof for **every** ordinary
+    characteristic-`3` Weierstrass curve (`W.b₂ ≠ 0`, no `a_i = 0` restriction) over `𝔽_{3^m}`
+    with `|W.Point| = 3 ^ r * M` (`1 ≤ r`, `¬ 3 ∣ M`). For any 3-torsion point `P₀ = (x₀, y₀) ≠ 0`,
+    its tangent slope `λ₀` satisfies `((3 • ⟨P₀, 0⟩).val) ^ 2 = (λ₀ - W.a₁) ^ 2 = W.b₂ ≠ 0`,
+    and the intercept/Frobenius equations uniquely pin `W.Point[3] = {0, P₀, -P₀}`, yielding
+    `GenJacTwo W ≃+ B_M × ℤ / 3 ^ (r + 1) × (ℤ / 3) ^ (m - 1)` automatically (verified on all
+    243 Weierstrass models over `𝔽₃`, `54/54` ordinary 3-torsion cases matching).
+  - **Empirical Hasse-invariant pattern (`p = 2, 3, 5, 7`):** across all tested curves with
+    `p ∣ |W.Point|`, the lift `v = (p • ⟨P₀, 0⟩).val` satisfies **`v ^ (p - 1) = A(W)`** (exact
+    ratio `1` with the Hasse invariant `A(W)`): proved for `p = 2` (`v = -W.a₁`) and `p = 3`
+    (`v² = W.b₂`), and verified in Python on `138/138` curves over `𝔽₂₅` (`A = 2 a₄`, `v⁴/A = 1`),
+    `29/29` curves over `𝔽₄₉` (`A = 3 a₆`, `v⁶/A = 1`), plus all `p ∈ {5, 7, 11, 13}` prime-field
+    curves with `p ∣ |W.Point|` (`A = 1`, `v^(p-1) = 1`).
   - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo W`) and 15 (`W.Point × F`), plus direct
-    corollaries `abelianStatement_of_surjective_genJacTwo_prime` and
-    `abelianStatement_of_char2_ordinary` (keeping `abelianStatement_of` at 15 minimal cases).
+    corollaries `abelianStatement_of_surjective_genJacTwo_prime`,
+    `abelianStatement_of_char2_ordinary`, and `abelianStatement_of_char3_ordinary` (keeping
+    `abelianStatement_of` at 15 minimal cases).
   (Also checked in Python: `W₂(𝔽_{5^m})` Teichmüller lifts `τ(H)` have `≈ 0.119 q²` non-trivial
   collision buckets (`q = 25: 72`, `q = 125: 1860`), and `g(x) = α x²` eliminates all `s = 0`
   collisions (`150 → 72` on `𝔽₂₅`) but no monomial section `α x^d` reduces `s ≠ 0` collisions
   below `72` on `𝔽₂₅`.)
 - **Next (instantiating genus 1):** apply `exists_isBabaiSosSidon_char2_ordinary` /
-  `abelianStatement_of_surjective_point_prod_field` to explicit curve families (e.g., Waterhouse
-  existence across the Hasse interval for `B_M × ℤ / 2 ^ (r + 1) × (ℤ / 2) ^ (m - 1)`,
-  supersingular/CM curves `y² = x³ + x` over `𝔽_{p^{2k}}` for `p ≡ 3 (mod 4)`, or odd-char
-  anomalous curves giving `ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1) × H`).
+  `exists_isBabaiSosSidon_char3_ordinary` / `abelianStatement_of_surjective_point_prod_field` to
+  explicit curve families (e.g., Waterhouse existence across the Hasse interval for
+  `B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)` for `p = 2, 3`), or prove the general
+  `v ^ (p - 1) = A(W)` formula for `p ≥ 5`.
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 

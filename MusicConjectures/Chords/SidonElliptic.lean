@@ -1694,4 +1694,206 @@ theorem exists_isBabaiSosSidon_char2_ordinary [CharP F 2] [Fintype F] [Fintype W
 
 end Char2Ordinary
 
+section Char3Ordinary
+
+variable {F : Type*} [Field F] [DecidableEq F] (W : WeierstrassCurve.Affine F)
+
+/-- Helper: in characteristic `3`, for any affine 3-torsion point `P = (x, y)` on `W`,
+the tangent slope `λ = W.slope x x y y` satisfies `(λ - W.a₁) ^ 2 = W.b₂`,
+`((3 • ⟨P, 0⟩ : GenJacTwo W).val) = λ - W.a₁`, and the intercept `c = y - λ * x` satisfies
+`(λ - W.a₁) * c = W.a₃ * λ - W.a₄` and `x ^ 3 = c ^ 2 + W.a₃ * c - W.a₆`. -/
+private theorem char3_three_torsion_invariants [CharP F 3] {x y : F} (hns : W.Nonsingular x y)
+    (h3P : 3 • (Point.some x y hns : W.Point) = 0) :
+    let lam := W.slope x x y y
+    let c := y - lam * x
+    y ≠ W.negY x y ∧
+    (lam - W.a₁) ^ 2 = W.b₂ ∧
+    (lam - W.a₁) * c = W.a₃ * lam - W.a₄ ∧
+    x ^ 3 = c ^ 2 + W.a₃ * c - W.a₆ ∧
+    (3 • (⟨Point.some x y hns, 0⟩ : GenJacTwo W)).val = lam - W.a₁ := by
+  have hchar : (3 : F) = 0 := CharP.cast_eq_zero F 3
+  set P : W.Point := Point.some x y hns
+  have h2P_eq_neg : P + P = -P := eq_neg_of_add_eq_zero_left (by
+    rw [show (3 : ℕ) = 2 + 1 from rfl, add_nsmul, two_nsmul, one_nsmul] at h3P
+    exact h3P)
+  have hy_ne : y ≠ W.negY x y := fun hy => by
+    have h2P0 : P + P = 0 := Point.add_of_Y_eq rfl hy
+    rw [h2P0] at h2P_eq_neg
+    have hP0 : P = 0 := neg_eq_zero.1 h2P_eq_neg.symm
+    exact absurd hP0 (by simp [P])
+  have hden : 2 * y + W.a₁ * x + W.a₃ ≠ 0 := fun h0 => hy_ne (by
+    simp only [negY]; linear_combination h0)
+  set lam := W.slope x x y y
+  have hslope_def : lam =
+      (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y) / (2 * y + W.a₁ * x + W.a₃) := by
+    rw [show lam = W.slope x x y y from rfl, slope_of_Y_ne rfl (by simpa [negY] using hy_ne)]
+    congr 1; simp only [negY]; ring
+  set c := y - lam * x
+  have hlam : lam * (2 * y + W.a₁ * x + W.a₃) = 2 * W.a₂ * x + W.a₄ - W.a₁ * y := by
+    rw [hslope_def, div_mul_cancel₀ _ hden]
+    linear_combination x ^ 2 * hchar
+  have hneg_ns : W.Nonsingular x (W.negY x y) := (nonsingular_neg x y).2 hns
+  have h2P_some : P + P = Point.some (W.addX x x lam) (W.addY x x y lam)
+      (W.nonsingular_add hns hns (fun ⟨_, hy'⟩ => hy_ne hy')) :=
+    Point.add_self_of_Y_ne hy_ne
+  have haddX_eq : W.addX x x lam = x := by
+    have hneg_some : -P = Point.some x (W.negY x y) hneg_ns := rfl
+    rw [h2P_some, hneg_some] at h2P_eq_neg
+    exact (Point.some.inj h2P_eq_neg).1
+  have hlam2 : lam ^ 2 + W.a₁ * lam - W.a₂ = 0 := by
+    simp only [addX] at haddX_eq
+    linear_combination haddX_eq + x * hchar
+  have hsq : (lam - W.a₁) ^ 2 = W.b₂ := by
+    rw [b₂]
+    linear_combination hlam2 - (W.a₁ * lam + W.a₂) * hchar
+  have hc_eq : (lam - W.a₁) * c = W.a₃ * lam - W.a₄ := by
+    have hy_eq : y = lam * x + c := by ring
+    rw [hy_eq] at hlam
+    linear_combination -hlam + 2 * x * hlam2 + (lam * c) * hchar
+  have hx3 : x ^ 3 = c ^ 2 + W.a₃ * c - W.a₆ := by
+    have hPe := (WeierstrassCurve.Affine.equation_iff x y).1 hns.left
+    have hc_eq' : (lam - W.a₁) * (y - lam * x) = W.a₃ * lam - W.a₄ := hc_eq
+    change x ^ 3 = (y - lam * x) ^ 2 + W.a₃ * (y - lam * x) - W.a₆
+    linear_combination -hPe + x ^ 2 * hlam2 - x * hc_eq' + (x * lam * (y - lam * x)) * hchar
+  have hval : (3 • (⟨P, 0⟩ : GenJacTwo W)).val = lam - W.a₁ := by
+    rw [show (3 : ℕ) = 2 + 1 from rfl, add_nsmul, two_nsmul, one_nsmul,
+      GenJacTwo.val_add, GenJacTwo.val_add]
+    have hps1 : pointSlope W P P = lam := by
+      rw [pointSlope, ite_eq_right (fun ⟨_, hy'⟩ => hy_ne hy')]
+    have hps2 : pointSlope W (P + P) P = -W.a₁ := by
+      rw [h2P_eq_neg]
+      have hneg_some : -P = Point.some x (W.negY x y) hneg_ns := rfl
+      rw [hneg_some, pointSlope, ite_eq_left ⟨rfl, rfl⟩]
+    rw [show (⟨P, 0⟩ + ⟨P, 0⟩ : GenJacTwo W).pt = P + P from rfl, hps1, hps2]
+    ring
+  exact ⟨hy_ne, hsq, hc_eq, hx3, hval⟩
+
+/-- **Characteristic-3 ordinary 3-torsion and lift.** Over any field `F` of characteristic `3`,
+if `W` is an ordinary Weierstrass curve (`W.b₂ ≠ 0`) and `P₀ ≠ 0` is a 3-torsion point, then
+`W.Point[3] = {0, P₀, -P₀}` (cyclic of order `3`) and `((3 • ⟨P₀, 0⟩).val) ^ 2 = W.b₂ ≠ 0`. -/
+theorem char3_ordinary_three_torsion [CharP F 3] (hb₂ : W.b₂ ≠ 0)
+    {P₀ : W.Point} (hP0_ne : P₀ ≠ 0) (h3P0 : 3 • P₀ = 0) :
+    (∀ P : W.Point, 3 • P = 0 → P ∈ AddSubgroup.zmultiples P₀) ∧
+    ((3 • (⟨P₀, 0⟩ : GenJacTwo W)).val) ^ 2 = W.b₂ ∧
+    (3 • (⟨P₀, 0⟩ : GenJacTwo W)).val ≠ 0 := by
+  have hchar : (3 : F) = 0 := CharP.cast_eq_zero F 3
+  rcases P₀ with _ | ⟨x₀, y₀, hns₀⟩
+  · exact absurd rfl hP0_ne
+  obtain ⟨hy₀_ne, hsq₀, hc₀, hx₀3, hval₀⟩ := char3_three_torsion_invariants W hns₀ h3P0
+  set lam₀ := W.slope x₀ x₀ y₀ y₀
+  have hlam₀_ne : lam₀ - W.a₁ ≠ 0 := fun h => hb₂ (by rw [← hsq₀, h]; simp)
+  have hneg_slope : W.slope x₀ x₀ (W.negY x₀ y₀) (W.negY x₀ y₀) - W.a₁ = -(lam₀ - W.a₁) := by
+    have hden₀ : 2 * y₀ + W.a₁ * x₀ + W.a₃ ≠ 0 := fun h0 => hy₀_ne (by
+      simp only [negY]; linear_combination h0)
+    have hden_neg : 2 * W.negY x₀ y₀ + W.a₁ * x₀ + W.a₃ = -(2 * y₀ + W.a₁ * x₀ + W.a₃) := by
+      simp only [negY]; ring
+    have hny_ne : W.negY x₀ y₀ ≠ W.negY x₀ (W.negY x₀ y₀) := by
+      simp only [negY]
+      intro h
+      exact hy₀_ne (by simp only [negY]; linear_combination -h)
+    have hs1 : lam₀ = (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄ - W.a₁ * y₀) /
+        (2 * y₀ + W.a₁ * x₀ + W.a₃) := by
+      rw [show lam₀ = W.slope x₀ x₀ y₀ y₀ from rfl, slope_of_Y_ne rfl (by simpa [negY] using hy₀_ne)]
+      congr 1; simp only [negY]; ring
+    have hs2 : W.slope x₀ x₀ (W.negY x₀ y₀) (W.negY x₀ y₀) =
+        (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄ - W.a₁ * W.negY x₀ y₀) /
+        (2 * W.negY x₀ y₀ + W.a₁ * x₀ + W.a₃) := by
+      rw [slope_of_Y_ne rfl (by simpa [negY] using hny_ne)]
+      congr 1; simp only [negY]; ring
+    have hsum : lam₀ + W.slope x₀ x₀ (W.negY x₀ y₀) (W.negY x₀ y₀) = -W.a₁ := by
+      rw [hs1, hs2, hden_neg, div_neg]
+      rw [← sub_eq_add_neg, ← sub_div]
+      have hnum : (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄ - W.a₁ * y₀) -
+          (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄ - W.a₁ * W.negY x₀ y₀) =
+          -W.a₁ * (2 * y₀ + W.a₁ * x₀ + W.a₃) := by
+        simp only [negY]; ring
+      rw [hnum, mul_div_cancel_right₀ _ hden₀]
+    linear_combination hsum - W.a₁ * hchar
+  have heq_of_slope : ∀ {x₁ y₁ x₂ y₂ : F} (h₁ : W.Nonsingular x₁ y₁) (h₂ : W.Nonsingular x₂ y₂),
+      3 • (Point.some x₁ y₁ h₁ : W.Point) = 0 →
+      3 • (Point.some x₂ y₂ h₂ : W.Point) = 0 →
+      W.slope x₁ x₁ y₁ y₁ = W.slope x₂ x₂ y₂ y₂ →
+      Point.some x₁ y₁ h₁ = Point.some x₂ y₂ h₂ := by
+    intro x₁ y₁ x₂ y₂ h₁ h₂ h31 h32 hseq
+    obtain ⟨_, hsq₁, hc₁, hx₁3, _⟩ := char3_three_torsion_invariants W h₁ h31
+    obtain ⟨_, _, hc₂, hx₂3, _⟩ := char3_three_torsion_invariants W h₂ h32
+    set l₁ := W.slope x₁ x₁ y₁ y₁
+    set l₂ := W.slope x₂ x₂ y₂ y₂
+    have hlam₁_ne : l₁ - W.a₁ ≠ 0 := fun h => hb₂ (by rw [← hsq₁, h]; simp)
+    have hc_eq : y₁ - l₁ * x₁ = y₂ - l₂ * x₂ := by
+      apply mul_left_cancel₀ hlam₁_ne
+      calc (l₁ - W.a₁) * (y₁ - l₁ * x₁) = W.a₃ * l₁ - W.a₄ := hc₁
+        _ = W.a₃ * l₂ - W.a₄ := by rw [hseq]
+        _ = (l₂ - W.a₁) * (y₂ - l₂ * x₂) := hc₂.symm
+        _ = (l₁ - W.a₁) * (y₂ - l₂ * x₂) := by rw [hseq]
+    have hx3_eq : x₁ ^ 3 = x₂ ^ 3 := by rw [hx₁3, hc_eq, hx₂3]
+    have hx_eq : x₁ = x₂ := by
+      have : (x₁ - x₂) ^ 3 = 0 := by
+        linear_combination hx3_eq + (x₁ * x₂ ^ 2 - x₁ ^ 2 * x₂) * hchar
+      exact sub_eq_zero.1 (eq_zero_of_pow_eq_zero this)
+    have hy_eq : y₁ = y₂ := by
+      rw [hx_eq, hseq] at hc_eq
+      linear_combination hc_eq
+    subst hx_eq; subst hy_eq; rfl
+  refine ⟨?_, ?_, ?_⟩
+  · intro P h3P
+    rcases P with _ | ⟨x, y, hns⟩
+    · exact AddSubgroup.zero_mem _
+    · obtain ⟨_, hsq, _, _, _⟩ := char3_three_torsion_invariants W hns h3P
+      have hdiff : (W.slope x x y y - W.a₁) ^ 2 = (lam₀ - W.a₁) ^ 2 := by rw [hsq, hsq₀]
+      rcases sq_eq_sq_iff_eq_or_eq_neg.1 hdiff with hpos | hneg
+      · have hseq : W.slope x x y y = lam₀ := by linear_combination hpos
+        have hEq := heq_of_slope hns hns₀ h3P h3P0 hseq
+        rw [hEq]; exact AddSubgroup.mem_zmultiples _
+      · have hseq : W.slope x x y y = W.slope x₀ x₀ (W.negY x₀ y₀) (W.negY x₀ y₀) := by
+          linear_combination hneg - hneg_slope
+        have h3neg : 3 • (-Point.some x₀ y₀ hns₀ : W.Point) = 0 := by
+          rw [smul_neg, h3P0, neg_zero]
+        have hEq := heq_of_slope hns ((nonsingular_neg x₀ y₀).2 hns₀) h3P h3neg hseq
+        have hEq' : Point.some x y hns = -(Point.some x₀ y₀ hns₀ : W.Point) := hEq
+        rw [hEq']
+        exact AddSubgroup.neg_mem _ (AddSubgroup.mem_zmultiples _)
+  · rw [hval₀, hsq₀]
+  · intro hz; exact hb₂ (by rw [← hsq₀, ← hval₀, hz]; simp)
+
+/-- **Every ordinary characteristic-3 elliptic curve (`W.b₂ ≠ 0`) over `𝔽_{3^m}` with
+`3 ∣ |W.Point|` produces a non-split generalised Jacobian
+`GenJacTwo W ≃+ B_M × ℤ/3^(r+1) × (ℤ/3)^(m-1)`** where `|W.Point| = 3 ^ r * M` (`1 ≤ r`,
+`¬ 3 ∣ M`) and `|B_M| = M`. -/
+theorem char3_ordinary_genJacTwo_addEquiv [CharP F 3] [Fintype F] [Fintype W.Point]
+    [DecidableEq W.Point] {m r M : ℕ} (hFcard : Fintype.card F = 3 ^ m)
+    (hb₂ : W.b₂ ≠ 0) (hcard : Fintype.card W.Point = 3 ^ r * M) (hr : 1 ≤ r)
+    (hndvd : ¬ 3 ∣ M) :
+    ∃ B : AddSubgroup W.Point, Nat.card B = M ∧ 1 ≤ r ∧
+      Nonempty (GenJacTwo W ≃+ B × ZMod (3 ^ (r + 1)) × (Fin (m - 1) → ZMod 3)) := by
+  have hdvd3 : 3 ∣ Fintype.card W.Point := by
+    rw [hcard]
+    exact dvd_mul_of_dvd_left (dvd_pow_self 3 (by omega)) M
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  obtain ⟨P₀, hP0_ord⟩ := exists_prime_addOrderOf_dvd_card (G := W.Point) 3 hdvd3
+  have hP0_ne : P₀ ≠ 0 := fun h => by rw [h, addOrderOf_zero] at hP0_ord; norm_num at hP0_ord
+  have h3P0 : 3 • P₀ = 0 := by rw [← hP0_ord]; exact addOrderOf_nsmul_eq_zero P₀
+  obtain ⟨huniq, -, hlift⟩ := char3_ordinary_three_torsion W hb₂ hP0_ne h3P0
+  exact genJacTwo_addEquiv_of_unique_p_torsion W (by decide : Nat.Prime 3) hFcard hcard hndvd
+    hP0_ne h3P0 huniq hlift
+
+/-- **Ordinary characteristic-3 elliptic Sidon set.** Over any finite field `𝔽_{3^m}`, every
+ordinary Weierstrass curve (`W.b₂ ≠ 0`) with `|W.Point| = 3 ^ r * M` (`1 ≤ r`, `¬ 3 ∣ M`) yields
+a Babai–Sós Sidon set `S` of size `3 ^ r * M - 1 ≤ 2 · |S|` in
+`B_M × ℤ/3^(r+1) × (ℤ/3)^(m-1)` (where `B_M ≤ W.Point` has order `M`). -/
+theorem exists_isBabaiSosSidon_char3_ordinary [CharP F 3] [Fintype F] [Fintype W.Point]
+    [DecidableEq W.Point] {m r M : ℕ} (hFcard : Fintype.card F = 3 ^ m)
+    (hb₂ : W.b₂ ≠ 0) (hcard : Fintype.card W.Point = 3 ^ r * M) (hr : 1 ≤ r)
+    (hndvd : ¬ 3 ∣ M) :
+    ∃ (B : AddSubgroup W.Point)
+      (S : Finset (B × ZMod (3 ^ (r + 1)) × (Fin (m - 1) → ZMod 3))),
+      Nat.card B = M ∧ 1 ≤ r ∧ S.IsBabaiSosSidon ∧ 3 ^ r * M - 1 ≤ 2 * #S := by
+  obtain ⟨B, hB, hr', ⟨e⟩⟩ := char3_ordinary_genJacTwo_addEquiv W hFcard hb₂ hcard hr hndvd
+  obtain ⟨S, hS, hScard⟩ := exists_isBabaiSosSidon_genJacTwo W
+  refine ⟨B, S.image e, hB, hr', hS.image_of_injective e e.injective, ?_⟩
+  rw [card_image_of_injective _ e.injective, ← hcard]
+  exact hScard
+
+end Char3Ordinary
+
 end WeierstrassCurve.Affine
