@@ -95,3 +95,27 @@ of curves/cosets) — checked with `WittTwo.isBabaiSosSidon_sectionFinset_iff`.
 it halves every factor. The open analogue is whether every finite abelian group `G` of order `n`
 admits a constant-fraction subset that Freiman-2-embeds into an algebraic group `H` of order
 `O(n)` with a `√|H|`-Sidon set (or whether `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)` rules this out).
+
+### 5. Symmetric `𝔽₂`-bilinear cocycles for `(ℤ / 4) ^ r × (ℤ / 2) ^ (2 (m - r))`
+
+For any `m`-dimensional `𝔽₂`-vector space `V` and symmetric `𝔽₂`-bilinear map `f : V × V → V`,
+`TwistedProd f` (`(a, u) + (b, v) = (a + b, u + v + f a b)`) has order `2 ^ (2 m)`, exponent
+dividing `4`, and `2 G = {0} × im(a ↦ f a a)` of size `2 ^ r`, giving
+`G ≅ (ℤ / 4) ^ r × (ℤ / 2) ^ (2 (m - r))` — interpolating continuously between `W₂(𝔽_{2^m})`
+(`r = m`, `f(u, v) = u v`) and `𝔽_{2^m} × 𝔽_{2^m}` (`r = 0`, `f(u, v) = u v² + u² v`).
+
+- **Done (`MusicConjectures/Chords/SidonTwistedTwo.lean`):**
+  - `TwistedProd.isBabaiSosSidon_graph_iff`: `{(a, 0) : a ∈ V}` (size `2 ^ m = √|G|`) is a
+    Babai–Sós Sidon set iff `∀ u v ∈ V \ {0}, u ≠ v → f u v ≠ 0`.
+  - `TwistedProd.norm_eq_one_of_twistedMix_eq_zero`: for the mixed family
+    `f(u, v) = (u v + u ^ h v ^ h) + α (u v² + u² v)` on `𝔽_{h²}` (`h = 2 ^ g`), `|2 G| = h`
+    (so `G ≅ (ℤ / 4) ^ g × (ℤ / 2) ^ (2 g)`), and any off-diagonal zero `f u (u + s) = 0` forces
+    `(1 + α s) ^ (h + 1) = 1` (at most `h` bad differences `s` out of `h² - 1`; Python confirms
+    each bad `s` has kernel size `≈ h`, so plain deletion does not beat alteration).
+  - `TwistedProd.exists_isBabaiSosSidon_pi_zmod_four_two_prod_two_four`: an explicit exact
+    `16 = √256` Babai–Sós Sidon set in `(ℤ / 4)² × (ℤ / 2)⁴` via `f(u, v) = L(u) L(v) + u A(v) +
+    A(u) v` on `𝔽₁₆ = 𝔽₂[t] / (t⁴ + t + 1)` with `L(x) = x + x⁴`, `A(x) = 13 x² + 12 x⁴ + 3 x⁸`
+    (`31 / 5000` random `A` hit; `0 / 1000` for `m = 6, r = 3`).
+- **Next:** test whether a structured algebraic `f(u, v)` (not just `L(u) L(v) + u A(v) + A(u) v`)
+  avoids all nonzero off-diagonal zeros for `m = 2 g, r = g` as `g → ∞` — or yields a
+  `c · 2 ^ m` subset by deleting a structured low-collision set.

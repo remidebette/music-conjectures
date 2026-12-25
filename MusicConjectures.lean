@@ -214,6 +214,7 @@ public import MusicConjectures.Chords.TetradTwentyFour
 public import MusicConjectures.Chords.SidonClocksOfNine
 public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonTorus
+public import MusicConjectures.Chords.SidonTwistedTwo
 public import MusicConjectures.Chords.SidonWittSections
 public import MusicConjectures.Chords.GreenSidon
 public import MusicConjectures.Grammar.SyntaxDCFL
