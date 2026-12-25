@@ -205,8 +205,14 @@ Three things change.
   so six neighbours come from three steps when none is of this kind, four when two are, five when four are, and
   six when all are.
 
-With four or six steps of that last kind, three tours always exist. With two of them, or none, most cases are
-proved, and the problem note counts what is left. A preprint claims all of it, and is unconfirmed (step 6).
+- *Look from above.* Put together the places that two steps of that last kind reach: they make groups of four.
+  Seen from above, each group is one point, and each point has four neighbours. There two tours are known. Each
+  of them comes back to the places as two or four closed walks, and small exchanges inside the groups of four
+  join them.
+
+With four or six steps of that last kind, three tours always exist. With two of them, they exist when the number
+of places is four times an odd number, 28 or more. The other cases with two, or none, are proved for the most
+part, and the problem note counts what is left. A preprint claims all of it, and is unconfirmed (step 6).
 
 **Play.** Take the notes C, E♭, G♭ and A in two octaves, eight places. The steps are "up or down a minor third"
 and "change octave". Walk through all eight places and come back, with moves of both kinds.

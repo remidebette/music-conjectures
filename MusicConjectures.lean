@@ -216,8 +216,11 @@ public import MusicConjectures.Paths.OwnSheets1
 public import MusicConjectures.Paths.OwnSheets2
 public import MusicConjectures.Paths.OwnSheets3
 public import MusicConjectures.Paths.OwnSheets4
-public import MusicConjectures.Paths.OwnSheets5
-public import MusicConjectures.Paths.OwnSheets6
+public import MusicConjectures.Paths.FibreSwitches
+public import MusicConjectures.Paths.FibreTours
+public import MusicConjectures.Paths.FibreTree
+public import MusicConjectures.Paths.FibreLift
+public import MusicConjectures.Paths.FibreOdd
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
 public import MusicConjectures.Paths.LayerTable

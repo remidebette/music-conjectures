@@ -8,8 +8,8 @@ So, when neither a nor b is reached by s and r, the graph is that of three steps
 where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean). When s and r, or s and -r,
 differ by a, b or a + b, TwoOwnOpposites.lean settles the choice from 12 elements on. OwnOppositeLayers.lean
 settles choices with three layers or more, of 17 places or more, and SmallTurnGroups.lean those with 8, 12 or 16
-places. OwnPattern.lean settles those that a pattern of
-alspach_own_patterns.py serves.
+places. OwnPattern.lean settles those that a pattern of alspach_own_patterns.py serves. FibreOdd.lean settles every
+choice in a group of 28 elements or more, four times an odd number.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -74,6 +74,8 @@ def layered(size: int, relation: tuple) -> bool:
 
 def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, patterns: list) -> str:
     (m, n), some = relation
+    if size % 8 == 4 and size >= 28:
+        return "four times an odd number, settled"
     if any(i != j for _, _, i, j in some):
         differ = any(x in (1, m - 1) and y in (1, n - 1) and (i or j) for x, y, i, j in some)
         options = forms(relation) if patterns else []

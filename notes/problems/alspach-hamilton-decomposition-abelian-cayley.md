@@ -684,11 +684,24 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     nor `b`, the graph is that of the three steps `s`, `r`, `t` of another group (`OwnOpposites.lean`,
     `isHamiltonDecomposableInto_iff_of_own_opposites`), so every theorem here applies. Example:
     `ZMod n × ZMod m × ZMod 2 × ZMod 2` with one step round each, `n` and `m` even, 4 or more (known in print, as a product of three cycles).
-    - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices.
+    - *Every group of `4 n` elements, `n` odd and 7 or more* (`FibreOdd.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_odd`): **`±s`, `±r`, `a`, `b`, six
+      different elements that generate the group, give three Hamilton cycles.** Let `K` be `0`, `a`, `b`, `a + b`. The proof is our own:
+      - The graph of the quotient by `K` has four neighbours. By the theorem of Bermond, Favaron and Maheo (above, in Lean in `FourNeighbours.lean`)
+        it splits into two Hamilton cycles `C` and `C'` of `n` fibres. (If `s` and `r`, or `s` and `-r`, have one class, the item below applies.)
+      - Each of them lifts to 2 or 4 cycles of the group (`FibreLift.lean`). A *switch* between two fibres takes two
+        parallel edges of a lift and gives it two edges `z — z + a`, or two edges `z — z + b`, in exchange (`FibreSwitches.lean`).
+      - A run of switches on `C`, along `a` and `b` in turn, joins all the fibres but one or three. When the number of switches is odd, one label can
+        be chosen so that `C` is one tour (`FibreTours.lean`, `Keeps.one_long`).
+      - Each fibre left out is joined by one switch on `C'`. One switch joins two lifts, three switches join four. The switches form a tree on the fibres,
+        so the third colour is one tour too (`FibreTree.lean`).
+      - *Why `n` is odd.* On paper: the tree has `n - 1` switches. When every step changes the parity of the place, each switch changes the number of tours of two colours by one, and
+        the count fits only for `n` odd. For `n` even, a switch between the two lifts themselves is needed: not done.
+    - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
+      settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, the two theorems of the other branch 5,
       and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
       every choice up to 200 notes (below), so none of the 253 is left.
-      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 212 and 137 of them, and none is left.
+      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 212 and 137 of them (the patterns serve only 73 that `n` odd does not settle), and none is left.
     - *`r = s + x`, with `x` one of `a`, `b`, `a + b`* (`TwoOwnOpposites.lean`, `isHamiltonDecomposableInto_of_differ`): three Hamilton
       cycles in every finite commutative group of 12 elements or more; `-r` can take the place of `r`. The layers are the copies of
       `0`, `a`, `b`, `a + b`. Going round `0`, `a`, `a + b`, `b` is a permutation of the layer and not a step of the group, so
@@ -716,9 +729,9 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - *Patterns on a finite quotient* (`OwnPattern.lean`, `OwnPatterns.Sheet.Good.isHamiltonDecomposableInto`): three closed walks on a finite group `Q`,
       checked once by the kernel, serve every finite commutative group that maps onto `Q` with the multiples of one element `g` as kernel, if the sum of
       moves of each walk generates these multiples. This is the method of `QuotientPattern.lean`, now with steps equal to their own opposite and
-      walks that close at different heights. The 223 patterns of 8 to 96 classes (`OwnSheets1.lean` to `6`, found by `scripts/alspach_own_patterns.py`
-      with the parity rule above) serve the 137 choices and the 181 of the next item.
-    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 133 of them by the small layers and 181 by the patterns alone, 3 by the other branch, none left.
+      walks that close at different heights. The 115 patterns of 8 to 96 classes (`OwnSheets1.lean` to `4`, found by `scripts/alspach_own_patterns.py`
+      with the parity rule above) serve the 73 choices up to 72 elements, and the 75 of the next item, that no other theorem here settles.
+    - From 76 to 100 elements there are 640 choices: 637 settled by these theorems, 257 of them because `n` is odd, 115 more by the small layers and 75 by the patterns alone, 3 by the other branch, none left.
       Most patterns serve one choice of these sizes. So they settle sizes one by one, and give no argument for all groups.
     - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
       six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8

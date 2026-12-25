@@ -30,7 +30,7 @@ from alspach_small_turns import build, colour
 
 DATA = Path(__file__).with_suffix(".json")
 LEAN = Path(__file__).parents[1] / "MusicConjectures" / "Paths"
-PARTS = 6  # modules, so that the kernel checks each in about a minute or less
+PARTS = 4  # modules, so that the kernel checks each in about a minute or less
 Lattice = tuple[tuple[int, ...], ...]
 MOVES = ((1, 0, 0, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
 
