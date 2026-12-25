@@ -1,24 +1,33 @@
 # BCI for `n = 2m` with `k ≥ 5` odd primes: what the `k = 4` proof needs, and what is left
 
-**Status: on paper. A referee read Lemma S, Lemma H\*, (K) and Gap 1 for every `k` and found
-that they hold; Lemma R it checked only at the points where it could break (section 9). `k = 4`
-is proved on paper given the cited results, with the equal translations in their new form
-(repair A, main text 8.3) not yet refereed. `k ≥ 5` is open at (O\*) only.** Proved here, for
-every `k`:
+**Status of the theorem (every `k`):** every chord on `n = 2m` notes, `m` odd squarefree, is
+determined by its web up to `x ↦ rx + t` (`Z_{2m}` is BCI): **proved on paper given the cited
+results; each part read by a referee; not formalised in Lean; tested by computer on samples only
+(`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030), which check the proof's constructions
+and not the theorem itself for `k ≥ 5`.** No single referee has read the whole chain for general
+`k` end to end; the passes, the cited results and the proof order are at the top of
+`bci-2m-squarefree-proof.md`. With Kovács–Somlai (odd squarefree `n`) this gives every squarefree
+`n`.
+
+**Status of this note: on paper. A referee read Lemma S, Lemma H\*, (K) and Gap 1 for every `k`
+and found that they hold; Lemma R it checked only at the points where it could break (section 9).**
+Repair A (main text 8.3) has since been refereed with `bci-2m-class-step-uniform.md`. Proved
+here, for every `k`:
 - Lemma S: the multiplier half of the row calculus (6.2\*\_j, 4.2\*\_j, 4.4\*\_j) at every level.
   It replaces R1 and Lemma NGA, and it is the only part of Gap R that the later steps use.
-- (K), Gap 1, Lemma 5.1, case (c) and the equal translations (repair A, main text 8.3, not yet
-  refereed), given Lemma S.
+- (K), Gap 1, Lemma 5.1, case (c) and the equal translations (repair A, main text 8.3), given
+  Lemma S.
 - The class steps at levels `k − 1` and `k − 2`.
 - At a level `2 ≤ i ≤ k − 3`, the class step when the cluster sees at most two levels above `i`
   (Lemma R), or when it satisfies the condition (H\*) and every level a joining row sees is also
-  seen inside (Lemma H\*).
+  seen inside (Lemma H\*). Both are superseded as parts of the proof by
+  `bci-2m-class-step-uniform.md` (statements not withdrawn).
 
-**Open:** the class step at a level `2 ≤ i ≤ k − 3`, for a cluster that sees three or more levels
-above `i` and either fails (H\*) or has a joining row that sees a level not seen inside. The
-precise statement is (O\*), section 4. For `k = 5` this is the only open step, at level 2. The
-tests (section 6) found no BCI failure and no failure of the constructions. They are weak where
-they matter most: section 6 says why.
+**Open when this note was written, closed since:** the class step at a level `2 ≤ i ≤ k − 3`, for
+a cluster that sees three or more levels above `i` and either fails (H\*) or has a joining row that
+sees a level not seen inside. The precise statement is (O\*), section 4. The tests (section 6)
+found no BCI failure and no failure of the constructions. They are weak where they matter most:
+section 6 says why.
 
 **Narrowed by `bci-2m-ostar.md`** (on paper; read by a second reader in `bci-2m-ostar2.md` section
 1, with no mathematical gap found). Lemma C closes (O\*) on every cluster where no level of
@@ -38,9 +47,10 @@ one shape (at 30030: levels 4 and 5, nested over 3, multipliers constant on fibr
 closes the outside levels whenever the slices that see one meet the chain at one place. What is
 open is (O⁴) there. `k = 5` is not closed.
 
-**Closed, on paper, not refereed, by `bci-2m-class-step-uniform.md`.** A transfer on the multiplier
-class and one element per residue class of the components prove the class step at every level
-`2 ≤ i ≤ k − 1` for every `k`, (O\*) and its narrowings included, with no case analysis.
+**Closed by `bci-2m-class-step-uniform.md`** (on paper; read by a referee, no gap, two wording
+repairs written in). A transfer on the multiplier class and one element per residue class of the
+components prove the class step at every level `2 ≤ i ≤ k − 1` for every `k`, (O\*) and its
+narrowings included, with no case analysis. The narrowings below are kept as records.
 
 Notation of `bci-2m-squarefree-proof.md` (sections 1, 4, 6–8), `bci-2m-k4-rest.md` (sections 0,
 2, 2a), `bci-2m-o123.md` and `bci-2m-o4.md`. `V_i = Z_{p_{i+1}} × ⋯ × Z_{p_k}` are the
@@ -61,7 +71,7 @@ needs for every `k`, and its status here.
 | Lemma T; the twin step | `bci-2m-k4-rest.md` 0, 2 | none | as stated | proved (any `k`) |
 | (K): Lemma 5.1 and case (c) | `bci-2m-k4-rest.md` 1 | `N = p2 p3`; 6.2\*, 4.2\* at levels 2, 3, 4 | `N = p_2 ⋯ p_{k−1}`; Lemma S at the levels in `L` | **proved with that change** |
 | Gap 1 (bottom, case (b)) | `bci-2m-gap1-k4.md` 1–3 | 4.2\*, 6.2\* at levels 2, 3, 4; `N = p2 p3` | `N = p_2 ⋯ p_{k−1}`; Lemma S at the levels in `L1`; `e = ∏_{l∈L1} p_l` | **proved with that change** |
-| Equal translations (8.3) | main text 8.3 | the earlier form: 6.2\*\_l, 4.4\*\_l (multiplier 1) for `l > i`, with a gap at `l ≥ i + 2` | repair A (main text 8.3): 6.2\*\_i for `i ≥ 2`; (K) and Lemma 5.2 for `i = 1` | **proved by repair A** (not yet refereed) |
+| Equal translations (8.3) | main text 8.3 | the earlier form: 6.2\*\_l, 4.4\*\_l (multiplier 1) for `l > i`, with a gap at `l ≥ i + 2` | repair A (main text 8.3): 6.2\*\_i for `i ≥ 2`; (K) and Lemma 5.2 for `i = 1` | **proved by repair A** (refereed since, with `bci-2m-class-step-uniform.md`) |
 | Class step at level `k − 1` | `2qrp` section 7 | none (slices in `Z_{p_k}`) | as stated | proved (main text) |
 | Class step at level `k − 2` | `bci-2m-k4-rest.md` 2, 2a; `bci-2m-o123.md`; `bci-2m-o4.md` | positions `Z_{2q}` | positions `Z_{2m_{<k−2}}`, `π = {p_{k−1}, p_k}` | **proved by reading** (section 5) |
 | Class step at level `2 ≤ i ≤ k − 3`, cluster sees `≤ 2` levels above `i` | — | — | Lemma R (section 3) | **proved** |
@@ -166,8 +176,8 @@ correction, that Cases I–III are not in the chain, is in section 5.
   `bci-2m-gap1-k4.md` section 3 runs with this `e`, `x = (1 − e)/2`. **Proved.**
 - *Equal translations (8.3).* Repair A (main text 8.3): for `i ≥ 2`, `c'^{2m_{<i}}` translates
   `y_i` by one constant on all note fibres and one on all block fibres, and 6.2\*\_i (Lemma S)
-  makes them equal; for `i = 1`, (K) for `c'^2` and Lemma 5.2. **Proved** for every `k`, not yet
-  refereed. (The earlier form, through `2qrp` Lemma 6.3 at every level `l > i`, is unproved at
+  makes them equal; for `i = 1`, (K) for `c'^2` and Lemma 5.2. **Proved** for every `k`; refereed
+  since, with `bci-2m-class-step-uniform.md`. (The earlier form, through `2qrp` Lemma 6.3 at every level `l > i`, is unproved at
   `l ≥ i + 2`: main text 8.3, superseded remark.)
 
 ## 3. The class step at a level `i ≤ k − 3`: what is proved
@@ -443,7 +453,8 @@ A referee read this note on paper. What it found:
 - **Lemma R** was checked only at the points where it could break, not line by line.
 - **Equal translations (main text 8.3): a gap**, also at `k = 4`. The earlier step 3 used `2qrp`
   Lemma 6.3 at every level above `i`, which is unproved at `l ≥ i + 2`. Its repair A is written
-  into the main text, 8.3, and is **not yet refereed**. At `k = 3` the `2qrp` text has no such gap
+  into the main text, 8.3, and was refereed later, with `bci-2m-class-step-uniform.md`. At
+  `k = 3` the `2qrp` text has no such gap
   (main text 8.3, superseded remark).
 - The case tree of section 3 and the partial results on (O\*) of section 4 are its; (i) is
   checked, (ii) and (iii) are sketches.

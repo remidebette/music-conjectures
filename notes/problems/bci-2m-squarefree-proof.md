@@ -1,35 +1,71 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
-**`k = 4` (`n = 2·p1p2p3p4`): proved on paper given the cited results, with the equal
-translations (section 8.3) in a new form, repair A, that is not yet refereed. Refereed: sections
-1–12 end to end by a first referee, then Lemma H, (O2) and (O4) by a second; the repairs made
-between the two (to Gap 1, (K), Lemma T and R1) were checked only in part (next paragraph).
-Tested on 2310, 2730, 6006 and 6090 with no failure. `k ≥ 5`: open at (O\*) only (`bci-2m-k5.md`,
-section 4: one part of the class step at the levels `2 ≤ i ≤ k − 3`); the rest of the reduction
-there was read by a later referee (its section 9). (O\*) is narrowed to (O\*\*) by
-`bci-2m-ostar.md` (Lemmas C and F, on paper, read by a second reader with no gap found), and to
-(O\*\*\*) by `bci-2m-ostar2.md` (Lemma G\*, on paper, not refereed): crossing classes and outside
-levels on joining rows that miss the finest bad level. Lemmas G and G\* were then read by a second
-reader (`bci-2m-ostar2.md` section 6), and `bci-2m-ostar3.md` (on paper, not refereed) narrows
-(O\*\*\*) to (O⁴): crossing classes outside one shape, and outside levels seen by slices that meet
-the chain at different places. `bci-2m-class-step-uniform.md` (on paper, not refereed) then proves
-the class step at every level `2 ≤ i ≤ k − 1`, for every `k`, with no case analysis (a transfer on
-the multiplier class, then one element per residue class of the components): if it holds, `k ≥ 5`
-is proved on paper, pending a referee of that note and of repair A.**
+**Status, every `k`.** Every chord on `n = 2m` notes, `m` odd squarefree, is determined by its
+web up to `x ↦ rx + t` (`Z_{2m}` is BCI): **proved on paper given the cited results; each part
+read by a referee; not formalised in Lean; tested by computer on samples only** (`k = 4`: 2310,
+2730, 6006, 6090, 10374; `k = 5`: 30030; for `k ≤ 3` the samples of `bci-2qrp-proof.md` and the
+notes on 210, 330, 462), **which check the proof's constructions and not the theorem itself for
+`k ≥ 5`.** With odd squarefree `n` (Kovács–Somlai, arXiv:2509.02778, 2025, Theorem 1.3, p. 2)
+this gives every squarefree `n`.
 
-*What was refereed.* The first referee read the `k = 4` proof end to end ("Adversarial referee of
-the `k = 4` proof" below). The second read Lemma H and (O2) (`bci-2m-o123.md`) and (O4)
-(`bci-2m-o4.md`) with the notes they rest on, and found no mathematical gap in them; its repairs
-are written in (wording in `bci-2m-o123.md`, the limitation of `bci-2m-rss.md` section 2, Lemma E
-(b) restricted in `bci-2m-rstar.md`, one line in R1 Step 3). Of the intermediate repairs it
-checked Lemma T, `bci-2m-k4-rest.md` section 2 (the twin step) and section 2a items 1–3, and R1
-Steps 2–4 (`bci-2m-r1-gap1.md`); it only skimmed section 8.3 and `bci-2m-nga.md` section 2. It
-did not recheck the chain, the normal form, (K), Gap 1 (`bci-2m-gap1-k4.md`), the twist and fibre
-lemmas (relying on the first referee there), and nothing for `H_2 ≠ 0` was tested by computer.
-A later referee, reading `bci-2m-k5.md`, found that the earlier section 8.3 was unproved at a
-level `l ≥ i + 2` (at `k = 4`: `i = 1`, `l = 3`); 8.3 is now repair A, which uses only 6.2\*\_i, (K)
-and Lemma 5.2. **Repair A is not yet refereed.** The same referee read Lemma S, Lemma H\*, (K) and
-Gap 1 for every `k` and found that they hold (`bci-2m-k5.md`, section 9).
+*The cited results it rests on* (section 2, with pages): DMMS Theorem 5.4 (arXiv:2602.08802,
+pp. 12–15) with the `D_{4d}` adaptation of `bci-2qp-draft.md`; Muzychuk 1999 (Discrete Math.
+197/198, 589–606), Theorem 1.8 (p. 593) and Theorem 4.9 (p. 603), which rest on the
+classification of finite simple groups; Schur–Zassenhaus, through PaperLib's Hall conjugacy
+theorem (AI-written and agent-reviewed; `exists_conj_eq_of_coprime` in
+`MusicConjectures/Chords/BCITwoM.lean`) and Mathlib's complement theorem
+(`Subgroup.exists_right_complement'_of_coprime`, cited by Lemma H and Lemma H\*, which the
+uniform class step now supersedes); Shapiro's lemma; Babai's lemma; Kovács–Somlai; Pálfy 1987
+and Muzychuk–Ponomarenko 2020 (Theorem 2.1, p. 4), through the `2m` theorem.
+
+*Proof order for general `k`*, with where each step is proved now:
+1. Reduction to aperiodic chords and the divisors, by induction on `k` (section 3); the chain,
+   the fibre step and the normal form (section 4).
+2. The bottom level (section 8.4): case (a) and Lemma 5.2 as in the `2qrp` text; Lemma 5.1 and
+   case (c) by (K) with `N = p_2 ⋯ p_{k−1}`, and case (b) by Gap 1 with the same `N`
+   (`bci-2m-k4-rest.md` section 1, `bci-2m-gap1-k4.md` sections 1–3, both read for every `k` in
+   `bci-2m-k5.md` section 2).
+3. The fibre steps at each level (section 4, item 5 of the `2qrp` fibre step).
+4. The row calculus: Lemma S and its corollary, 6.2\*\_j, 4.2\*\_j, 4.4\*\_j at every level
+   (`bci-2m-k5.md` section 2); Lemma T, the twin criterion (`bci-2m-k4-rest.md` section 0).
+5. Equal translations at each level `i ≤ k − 2`: repair A (section 8.3).
+6. The class step at every middle level `2 ≤ i ≤ k − 1`: `bci-2m-class-step-uniform.md`
+   (Lemma Tr, the transfer, and Lemma Q), with Lemma Theta and the twin step
+   (`bci-2m-k4-rest.md` section 2a item 2, section 2).
+7. Level `k − 1` hands its translations to the twist lemma, and the top level `k` is the twist
+   and fibre lemmas (section 8.1); the assembly (section 8.5).
+
+*Superseded as parts of the proof* (kept as records, statements not withdrawn): R1 and Lemma
+NGA (`bci-2m-r1-gap1.md`, `bci-2m-nga.md`; replaced by Lemma S); the class step by cases: Lemma
+R and Lemma H\* (`bci-2m-k5.md`), `bci-2m-ostar.md`, `bci-2m-ostar2.md`, `bci-2m-ostar3.md`, and
+at `k = 4` Lemma H, (O2), (O4) and the case tree (`bci-2m-o123.md`, `bci-2m-o4.md`, with
+`bci-2m-mixed.md`, `bci-2m-rstar.md`, `bci-2m-rss.md` and Cases I–III of `bci-2m-k4-rest.md`
+section 2); the earlier form of section 8.3.
+
+*What was refereed*, pass by pass:
+- *Referee of the gaps* ("Adversarial referee of the gaps" below): sections 1–11 for every `k`;
+  the reduction, the chain, the period groups, Lemma 4.3w, `Φ_0`, the rule for representatives
+  and Lemma 6.2\* hold, with repairs; it named the gaps.
+- *Referee of the `k = 4` proof* ("Adversarial referee of the `k = 4` proof"): the `k = 4` proof
+  as one text, among it the skeleton of sections 1–8, the bottom level, Lemma T, (K), Gap 1's
+  `Ψ`, level 3 and the top level; two repairable gaps, repairs written in.
+- *Second referee at `k = 4`:* Lemma H, (O2), (O4) with the notes they rest on, no mathematical
+  gap; of the repairs between the two, Lemma T, the twin step, section 2a items 1–3 of
+  `bci-2m-k4-rest.md` (Lemma Theta among them) and R1 Steps 2–4. It only skimmed the earlier
+  8.3 and `bci-2m-nga.md` section 2.
+- *Referee of `bci-2m-k5.md`* (its section 9): Lemma S, Lemma H\*, (K) and Gap 1 for every `k`
+  hold; Lemma R only where it could break; it found the gap in the earlier 8.3.
+- *Second readers* of `bci-2m-ostar.md` (`bci-2m-ostar2.md` section 1) and of Lemmas G, G\*
+  (`bci-2m-ostar2.md` section 6): parts now superseded.
+- *Referee of the class step and of repair A* (`bci-2m-class-step-uniform.md`, section
+  "Referee"): both hold, no gap; two wording repairs, written in. It took as given the cited
+  results, Lemma S, (K), Gap 1, the bottom level, the chain and the top level.
+
+No single referee has read the whole chain for general `k` end to end: the parts above were
+read in separate passes, and the general-`k` text in the proof order above has not been read as
+one text. Lemma Theta was read at `k = 4`; its proof is written for any level.
+
+*Open:* `n = 4m` (60, 84, …); the Lean proof; an end-to-end read of the general-`k` text.
 
 This note writes the proof of `bci-2qrp-proof.md` (three odd primes, refereed) for
 `n = 2m`, `m = p_1 p_2 ⋯ p_k` odd squarefree, `p_1 < ⋯ < p_k`, as one induction with one class
@@ -39,7 +75,8 @@ the top level) holds for every `k`; the *row calculus* that the 2qrp text uses a
 levels holds for every `k` at the level just below the top, and at lower levels only under a
 condition stated in section 7; the gaps are named in section 9. *Superseded for `k = 4`:* the
 later sections, and the notes they point to, close those gaps there (proof order in "`k = 4`:
-the last pieces"); for `k ≥ 5` they stay open. For `k ≤ 3` nothing here is new: the text then
+the last pieces"); for `k ≥ 5`, `bci-2m-k5.md` and `bci-2m-class-step-uniform.md` close them
+(proof order for general `k` at the top). For `k ≤ 3` nothing here is new: the text then
 reads as `bci-2qrp-proof.md`, and the gaps do not arise (section 9 says why).
 
 ## 1. Statement, coordinates, levels
@@ -86,10 +123,12 @@ A slice row `X ⊂ Z_{M_{>i}}` sees coordinate `j > i` iff some position inside 
 row inside `X` is constant in its first coordinate.
 
 **Theorem (target).** For every odd squarefree `m`, every chord on `n = 2m` notes is BCI,
-given the results cited in section 2. *Status:* `k ≤ 3` by citation; `k = 4` proved on paper
-(later sections; proof order in "`k = 4`: the last pieces"); `k ≥ 5` on paper, not refereed: the
-gaps of section 9 in their `k ≥ 5` form (last sections) are closed except the class step at the
-middle levels, which `bci-2m-class-step-uniform.md` proves (not refereed).
+given the results cited in section 2. *Status:* `k ≤ 3` by citation; every `k ≥ 4` proved on
+paper given the cited results, each part read by a referee, no single referee having read the
+whole chain for general `k` end to end; not formalised in Lean; tested on samples only (status
+and proof order at the top of this note). The gaps of section 9 are closed: Gap R in the form
+used by Lemma S, Gap 1 by `bci-2m-gap1-k4.md` with the general `N`, Gap 2 and the rest of the
+class step by `bci-2m-class-step-uniform.md`.
 
 ## 2. Cited results
 
@@ -377,7 +416,8 @@ twist lemma (8.1). For `i ≤ k − 2`:
 
 ### 8.3 Equal translations at a level `i ≤ k − 2`
 
-*Repair A (on paper, not yet refereed).* This argument replaces the one of the earlier text,
+*Repair A (on paper; refereed with the uniform class step, `bci-2m-class-step-uniform.md`,
+section "Referee").* This argument replaces the one of the earlier text,
 kept below as a superseded remark. It needs no `h`, `R`, `M'` and no 2qrp Lemma 6.3.
 
 **Claim.** `α_i = β_i`. Let `δ = β_i − α_i ∈ Z_{2m_{≤i}}`. Here `c'` is the element given by the
@@ -777,7 +817,7 @@ been refereed end to end (next section). The proof order:
    - case (a) (section 8.4);
    - Lemma 5.1 and case (c) by (K);
    - case (b) by `bci-2m-gap1-k4.md`.
-5. Equal translations (8.3; now repair A, not yet refereed).
+5. Equal translations (8.3; now repair A, refereed since with the uniform class step).
 6. Level 2, with Gap 2.
 7. Level 3: `2qrp`, section 7.
 8. Top level and assembly.
@@ -822,7 +862,7 @@ written:
    `bci-2m-gap1-k4.md`.
 7. Give Lemma T's one-line proof.
 
-**Repairs written in** (not refereed):
+**Repairs written in** (checked only in part, by the second referee; top of this note):
 1. R1 Step 3 in the order (i)–(iv): `bci-2m-r1-gap1.md`, R1 Step 3; `bci-2m-k4-rest.md`,
    section 3.
 2. Gap 2 split over every row constant in `y_2` with a non-trivial slice (shapes S, T, R; cases
@@ -994,13 +1034,14 @@ and found the gap in the earlier 8.3 that repair A closes (`bci-2m-k5.md`, secti
   the class steps at levels `k − 1` and `k − 2`.
 - At a level `2 ≤ i ≤ k − 3` the class step closes when the cluster sees at most two levels above
   `i` (Lemma R), and under the condition (H\*) with `L_B ⊆ L_in` (Lemma H\*, the general Lemma H).
-- **Open:** (O\*), a cluster seeing three or more levels above `i` with a nest or with a level that
-  only joining rows see. For `k = 5` this is the only open step, at level 2. `bci-2m-ostar.md` and
+- **Open when written, closed since:** (O\*), a cluster seeing three or more levels above `i` with
+  a nest or with a level that only joining rows see. For `k = 5` this is the only open step, at level 2. `bci-2m-ostar.md` and
   `bci-2m-ostar2.md` narrow it to (O\*\*\*): crossing classes of the non-global levels, and outside
   levels on joining rows that miss the finest bad level; `bci-2m-ostar3.md` narrows that to (O⁴).
   Tests on 30030
   (`scripts/bci_2m_k5.js`) found no failure.
-- **The class step, uniformly** (`bci-2m-class-step-uniform.md`, on paper, not refereed). Lemma T: a
+- **The class step, uniformly** (`bci-2m-class-step-uniform.md`, on paper; read by a referee with
+  repair A, no gap, two wording repairs written in). Lemma Tr: a
   transfer (products of the `Φ_x` and their powers) removes every prime of `p_i − 1` that does not
   divide the number `c` of components, and reduces each other prime `ℓ` to a target that depends on
   the `Z_ℓ`-coordinate of the position only. Lemma Q: on the components with `Z_ℓ`-coordinate `r`, the
@@ -1010,3 +1051,8 @@ and found the gap in the earlier 8.3 that repair A closes (`bci-2m-k5.md`, secti
   so `Z_ℓ ⊆ H_l`. This proves the class step at every level `2 ≤ i ≤ k − 1` for every `k`, and
   supersedes Lemmas R, H\*, C, F, G, G\*, X, G\*′ as parts of the proof. Tested on 30030 (`ℓ = 2`,
   636 instances, all crossing and all earlier open instances included): no failure.
+  Tested also on 10374 = 2·3·7·13·19 (`k = 4`, level 2, odd `ℓ = 3` and `ℓ = 2`, `H_2 ≠ 0` in
+  some instances; `scripts/bci_2m_lemma_q.js`, 153 instances): no failure.
+- **Status** (top of this note): every `k` proved on paper given the cited results, each part read
+  by a referee, no single referee having read the general-`k` chain end to end; not formalised in
+  Lean; tested on samples only, which for `k ≥ 5` check the constructions, not the theorem.

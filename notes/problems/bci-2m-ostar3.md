@@ -1,8 +1,15 @@
 # (O\*\*\*) narrowed: crossing classes in one shape, and outside levels by the base of their slices (on paper, not refereed)
 
-**Status: on paper, not refereed. Superseded as part of the proof by `bci-2m-class-step-uniform.md`
-(on paper, not refereed), which proves the class step at every middle level with no case analysis;
-(O⁴) below is then closed.** Proved here, for every `k` and every level `2 ≤ i ≤ k − 3`:
+**Superseded as a part of the proof; kept as a record.** The class step at every middle level is
+proved by `bci-2m-class-step-uniform.md` (on paper; read by a referee, no gap), which does not use
+this note. Status of the theorem: every chord on `n = 2m` notes, `m` odd squarefree, is BCI,
+proved on paper given the cited results; each part read by a referee, no single referee having
+read the general-`k` chain end to end; not formalised in Lean; tested by computer on samples only
+(`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030), which check the proof's constructions
+and not the theorem itself for `k ≥ 5` (top of `bci-2m-squarefree-proof.md`).
+
+**Status of this note: on paper, not refereed. (O⁴) below is closed by
+`bci-2m-class-step-uniform.md`.** Proved here, for every `k` and every level `2 ≤ i ≤ k − 3`:
 - Lemma I: crossing classes force a level not to depend on the other crossing level. This follows
   from the twin step alone.
 - Lemma P: a power keeps a part.
@@ -15,7 +22,8 @@
 The second reading of Lemmas G and G\* is in `bci-2m-ostar2.md` section 6: both hold, with
 repairs. A bug in the test of Lemma G\* is corrected here (section 1).
 
-**`k = 5` is not closed.** Section 6 lists what is open, as (O⁴): the crossing configurations
+**`k = 5` was not closed here** (closed since, top of this note). Section 6 lists what is open, as
+(O⁴): the crossing configurations
 outside Lemma X, and (O″), outside levels seen by slices that meet the chain at different places.
 Tests on 30030 (section 5) found no Babai failure in 114 regular elements, 20 of them words in
 `c'`, `t` and automorphisms `λ` that are not of the form `π t π^{-1}`. Lemma G\*′ worked on all

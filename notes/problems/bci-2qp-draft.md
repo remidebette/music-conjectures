@@ -1,13 +1,13 @@
 # Draft: BCI for `2 q p` note clocks (42, 66, 78, …), paper first
 
-## Current state (2026-12-23), in five minutes
+## Current state, in five minutes
 
 The question: is every chord on `n` notes an affine image of every chord with the same web (BCI),
 for squarefree `n`? Equivalently (Babai), is every cyclic subgroup of the web group `G` that is
 regular on notes and blocks conjugate in `G` to the adding maps `T` (`WebConjugacy`)?
 Details are in the section "The two-sided statement" below.
 
-**Summary in three parts** (end of the wreath work, 2026-12-23):
+**Summary in three parts:**
 1. **Proved by us.**
    - The `2m` theorem (BCI for `n = 2m` with `gcd(m, φ(m)) = 1`), given the cited classical
      theorems listed below; its Lean pieces are in `BCITwoM.lean`.
@@ -26,17 +26,21 @@ Details are in the section "The two-sided statement" below.
    - The twist lemma: a regular element of `L` that acts on the fibres by translations acts
      alike on notes and blocks (for aperiodic chords).
    - Each of these was read by a cold referee and repaired.
-   - BCI for every `n = 2qp`, every `n = 2qrp` and every `n = 2·p1p2p3p4` (four odd primes),
-     on paper, given the cited results (item 3 below has the details and what was refereed).
-2. **Resting on steps of others that we could not verify.** BCI for every `n = 2m` (so with
-   Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
+   - BCI for every `n = 2m`, `m` odd squarefree (every chord is determined by its web up to
+     `x ↦ rx + t`), so with Kovács–Somlai for every squarefree `n`: proved on paper given the
+     cited results; each part read by a referee; not formalised in Lean; tested by computer on
+     samples only (four odd primes: 2310, 2730, 6006, 6090, 10374; five: 30030), which check the
+     proof's constructions and not the theorem itself for five or more odd primes. No single
+     referee has read the whole chain for general `k` end to end
+     (`bci-2m-squarefree-proof.md`, top, lists the passes). Item 3 has the steps on the way.
+2. **Resting on steps of others that we could not verify** (a second route, not used by item
+   1). BCI for every `n = 2m` (so with Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
    webs. Three steps of its proof and of Theorem 8.2 we could not verify: the switchability of the
    smaller group in 8.2, one case of the "calculations show" step, and termination. They are listed
    in "Dobson–Morris Theorem 8.4 applied to webs".
-3. **Open.** `n = 2m` with `3 | m` and `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …), unless
-   item 2 is settled, or unless the fibre route closes (section "A route with no lifting step").
-   Now open only when `m` has five or more prime factors (first 2·3·5·7·11·13 = 30030); the
-   progress on the smaller cases follows.
+3. **Open:** `n = 4m` (60, 84, …); the Lean proof; an end-to-end read of the general-`k` text.
+   The steps to item 1 for `n = 2m` with `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …)
+   follow, from two odd primes up.
    For five or more, `bci-2m-k5.md` (on paper) proves the row calculus at every level (Lemma S)
    and leaves open one part of the class step only, (O\*) there; a referee read Lemma S, Lemma
    H\*, (K) and Gap 1 for every `k` and found that they hold. `bci-2m-ostar.md` (on paper, read
@@ -47,10 +51,12 @@ Details are in the section "The two-sided statement" below.
    on joining rows that see the finest one. A second reader found Lemmas G and G\* sound.
    `bci-2m-ostar3.md` (on paper, not refereed) closes one shape of crossing classes, and the
    outside levels whose slices meet the chain at one place. Left: (O⁴) there.
-   `bci-2m-class-step-uniform.md` (on paper, not refereed) proves the class step at every middle
-   level for every number of primes, by a transfer on the multiplier class and one element per
-   residue class of the components, with no case analysis. If a referee confirms it and repair A,
-   five or more primes are proved on paper too; until then they stay open.
+   `bci-2m-class-step-uniform.md` (on paper) proves the class step at every middle level for
+   every number of primes, by a transfer on the multiplier class (Lemma Tr) and one element per
+   residue class of the components (Lemma Q), with no case analysis. A referee read it and repair
+   A (main text 8.3) and found that both hold, with two wording repairs; tests on 30030 and 10374
+   found no failure. The earlier narrowings are superseded as parts of the proof. So five or more
+   primes are proved on paper, with the status of item 1.
    - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.
      - Regularity kills it on every component fixed by `t̄`.
@@ -93,24 +99,27 @@ Details are in the section "The two-sided statement" below.
            case (510, 546, 930, 1218, 1806) and for `q = 5` (770, 910, 3410) found no failure.
        - **Four odd primes** (`n = 2·p1p2p3p4`, first 2310): proved on paper given the cited
          results (`bci-2m-squarefree-proof.md`, with Lemma H and (O2) in `bci-2m-o123.md` and
-         (O4) in `bci-2m-o4.md`), with the equal translations (section 8.3 there) in a new
-         form, repair A, that is not yet refereed: a referee found the earlier form unproved
-         at the levels two or more above the step.
+         (O4) in `bci-2m-o4.md`, now also by the uniform class step), with the equal
+         translations (section 8.3 there) in a new form, repair A, refereed with the uniform
+         class step: a referee found the earlier form unproved at the levels two or more above
+         the step.
          - Refereed: the main text end to end by one referee; Lemma H, (O2) and (O4) by a
            second, who found no mathematical gap there. The repairs made between the two
            referees were checked only in part; the main text says which ("What was refereed").
-         - Tested on 2310, 2730, 6006 and 6090 with no failure; `H_2 ≠ 0` is not tested at
-           level 2.
-         - Five or more odd primes remain open.
+         - Tested on 2310, 2730, 6006 and 6090 with no failure, and Lemma Q on 10374 with
+           odd `ℓ` (16 instances with `H_2 ≠ 0`).
+         - Five or more odd primes: item 1.
      - Decomposability, asked for earlier, is false in general (one chord on 42) and not
        needed.
      - It held in every test: 145 random chords on 30, 42 and 70, and 40 chords on 42 of the
        twisted family, some with two components.
      - The twist lemma removed the need for (H) in the quotient.
    - With more odd primes, decomposability is needed at every level, and the twist lemma
-     must be checked there. Nothing has been tested with three or more odd primes.
+     must be checked there. (Superseded: three or more odd primes were treated since by the
+     proofs above, and tested from 210 to 30030.)
 
-   Also open: `n = 4m`; the wreath lemmas 1–3 in general; a Lean proof of the whole.
+   Also open: `n = 4m`; the wreath lemmas 1–3 in general (not needed for item 1); a Lean proof
+   of the whole; an end-to-end read of the general-`k` text.
 
 **Proved, no citation needed.**
 - In Lean (`MusicConjectures/Chords/BCITwoM.lean`, standard axioms only): Lemma 2's web part and
@@ -128,6 +137,8 @@ Details are in the section "The two-sided statement" below.
 2013 Theorems 4.1–4.2).
 - Odd squarefree `n`: BCI (Kovács–Somlai).
 - `n = 2 m`, `m` odd, `gcd(m, φ(m)) = 1` (30, 66, 70, 102, 130, …): BCI for every chord.
+- `n = 2 m`, `m` odd squarefree, any number of primes: BCI for every chord, with the status and
+  the further citations (DMMS, Schur–Zassenhaus, Shapiro) of item 1 of the summary above.
 - Any squarefree `n`: every chord whose web group is 2-closed on the notes (Muzychuk 1995).
 - Any squarefree `n`: if the Schur ring of `G` on the notes has trivial radical and no rank-2
   factor, `G` is 2-closed, so the previous line applies.

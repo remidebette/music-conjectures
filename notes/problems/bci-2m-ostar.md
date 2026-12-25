@@ -1,4 +1,12 @@
-# (O\*) at a middle level: one base unless a level seen inside and by joining rows is bad (on paper, not refereed)
+# (O\*) at a middle level: one base unless a level seen inside and by joining rows is bad (on paper, read by a second reader)
+
+**Superseded as a part of the proof; kept as a record.** The class step at every middle level is
+proved by `bci-2m-class-step-uniform.md` (on paper; read by a referee, no gap), which does not use
+this note. Status of the theorem: every chord on `n = 2m` notes, `m` odd squarefree, is BCI,
+proved on paper given the cited results; each part read by a referee, no single referee having
+read the general-`k` chain end to end; not formalised in Lean; tested by computer on samples only
+(`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030), which check the proof's constructions
+and not the theorem itself for `k ≥ 5` (top of `bci-2m-squarefree-proof.md`).
 
 **Status: on paper. Read line by line by a second reader (`bci-2m-ostar2.md` section 1): Lemmas
 C, E, N and F hold as stated. Repairs written in: the wording of Lemma N's proof, and the statement
@@ -8,7 +16,8 @@ for every `k` and every level `2 ≤ i ≤ k − 3`:
 Lemma C (the class step on a cluster closes with one base when no level of `L_c = L_in ∩ L_B` is
 bad), Lemma E (bases per level compose exactly on the joining rows), Lemma N (a pure part at a
 nested level keeps a slice) and Lemma F (one bad level, the largest of `L_c`, with nests around it,
-closes by the base of its class). `k = 5` is not closed: the part (O\*\*) of (O\*), section 5, is
+closes by the base of its class). `k = 5` was not closed here (it is closed since, top of this
+note): the part (O\*\*) of (O\*), section 5, is
 open.** Tests on 30030 (section 7, `scripts/bci_2m_ostar.js`) found no BCI failure in 390 regular
 elements of seven families, 62 of them in open configurations. Unlike the earlier tests, the map on
 `y_2` alone fails in most chords there, so the constructions are exercised.

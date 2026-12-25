@@ -312,7 +312,7 @@ function primePart(th, ell) {
 // c acts on the 2-fibres (positions Z_6) by +1 on both sides; H_2 = 0, N*_2 = {0} (e_0 = 0), so the
 // components are the positions and the pieces for ℓ = 2 are the halves (position mod 2).
 // 1. rho: the y2-translation of c^6 on each 2-fibre (6.2*_2: one value per component).
-// 2. Lemma T (transfer): if rho is not already a function of the half with values of 2-power order (up to a
+// 2. Lemma Tr (transfer): if rho is not already a function of the half with values of 2-power order (up to a
 //    constant), conjugate c by Π^a, Π = Φ_0 Φ_2 Φ_4 (the 2-normalisation), then by Π_full^b, Π_full = Φ_0 ⋯ Φ_5
 //    (the odd part of p2 − 1, prime to 6), Φ_x = t^X c^{-X}, X ≡ x mod 6, X ≡ 0 mod n/6.
 // 3. ξ = 2-part of Φ_m = t^m c^{-m} (m = n/2: the half flip, 0 at every odd prime). Ψ = identity on the

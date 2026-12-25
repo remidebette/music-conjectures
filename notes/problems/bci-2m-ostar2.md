@@ -1,4 +1,12 @@
-# (O\*\*) narrowed again: whole elements of `G` with bases chained along the classes (on paper, not refereed)
+# (O\*\*) narrowed again: whole elements of `G` with bases chained along the classes (on paper; sections 2–4 read by a second reader)
+
+**Superseded as a part of the proof; kept as a record.** The class step at every middle level is
+proved by `bci-2m-class-step-uniform.md` (on paper; read by a referee, no gap), which does not use
+this note. Status of the theorem: every chord on `n = 2m` notes, `m` odd squarefree, is BCI,
+proved on paper given the cited results; each part read by a referee, no single referee having
+read the general-`k` chain end to end; not formalised in Lean; tested by computer on samples only
+(`k = 4`: 2310, 2730, 6006, 6090, 10374; `k = 5`: 30030), which check the proof's constructions
+and not the theorem itself for `k ≥ 5` (top of `bci-2m-squarefree-proof.md`).
 
 **Status: on paper. Sections 2–4 (Lemma G, Lemma G\*, (O\*\*\*)) read by a second reader
 (section 6): Lemmas G and G\* hold. Repairs written in: the hypothesis (G1) is needed on the fibres
@@ -19,7 +27,8 @@ contains Lemma C in full. (X) and (O′) are taken further in `bci-2m-ostar3.md`
     that condition on outside levels, it closes rows 8a and 8b of the table of `bci-2m-ostar.md`
     (no nest and no `l* = max L_c` needed), and row 8c when the classes are nested.
 
-**`k = 5` is not closed.** What is left, (O\*\*\*) in section 4, has two parts: crossing classes,
+**`k = 5` was not closed here** (closed since, top of this note). What is left, (O\*\*\*) in section
+4, has two parts: crossing classes,
 and outside levels on joining rows that miss the finest level. Tests on 30030 (section 5) found no
 Babai failure in 276 regular elements, 157 of them with multipliers of order 5. Lemma G\* never failed
 where its hypotheses hold. On the crossing-class instances it fails, as section 4 predicts, and the

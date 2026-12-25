@@ -1,13 +1,16 @@
 # The class step at a middle level, uniformly: a transfer, then one element per piece
 
-**Status: on paper, not refereed.** This note proves the class step of the main text (section 8.2)
+**Status: on paper; read by an adversarial referee with repair A (main text 8.3), no gap, two
+wording repairs written in (section 8).** This note proves the class step of the main text (section 8.2)
 at every level `2 ≤ i ≤ k − 1`, for every `k`, with no case analysis on clusters, nests, classes or
 outside levels. It contains (O\*) of `bci-2m-k5.md` and its narrowings (O\*\*), (O\*\*\*), (O⁴) of
-`bci-2m-ostar.md`, `bci-2m-ostar2.md`, `bci-2m-ostar3.md`. If it holds, BCI for every chord on
+`bci-2m-ostar.md`, `bci-2m-ostar2.md`, `bci-2m-ostar3.md`. With it, BCI for every chord on
 `n = 2m`, `m` odd squarefree, is proved on paper given the cited results, for every number of
-primes; the parts not yet refereed are then this note and repair A (main text 8.3). Tests on 30030
-(section 6) found no failure of the construction in 636 instances (250 of them tagged open by the earlier
-lemmas' tests) and no Babai failure.
+primes; each part read by a referee, no single referee having read the general-`k` chain end to
+end; not formalised in Lean; tested on samples only (status, cited results and proof order at the
+top of `bci-2m-squarefree-proof.md`). Tests on 30030 (section 6) found no failure of the
+construction in 636 instances (250 of them tagged open by the earlier lemmas' tests) and no Babai
+failure; tests on 10374 with odd `ℓ` (section 7) found no failure of the construction in 153.
 
 Notation of the main text (sections 1, 4, 6–8), `bci-2m-k5.md` (sections 2–3) and
 `bci-2m-k4-rest.md` (sections 2, 2a). `c'` satisfies `(IH_i)`: it acts on the `i`-fibres as `t`,
@@ -44,17 +47,18 @@ Facts used, all proved earlier for every `k`:
   of squarefree order).
 - (F5) *Twin classes* (Lemma T, `bci-2m-k4-rest.md` sections 0 and 2): an automorphism fixing two
   fibres joined by a row `D` maps the cosets of `Per(A_D)` in each to cosets of `Per(A_D)`.
+  (In this note "Lemma T" is always this twin criterion; the transfer of section 1 is Lemma Tr.)
 - (F6) *Rows between components are constant in `y_i`*: a row of `N*_i` from a note fibre in
   `u + H_i` ends in `u + e_0 + H_i`, the same component.
 - (F7) *Rows between clusters* have only empty or full slices and are constant in `y_i` (F6), so
   every map fixing the fibres keeps them.
 
-## 1. Lemma T (transfer)
+## 1. Lemma Tr (transfer)
 
 For a prime `ℓ` and `z ∈ Z_{p_i}^×` write `z = z_ℓ z_{ℓ'}` (ℓ-part and ℓ′-part in the cyclic group
 `Z_{p_i}^×`); for a function, the same pointwise.
 
-**Lemma T.** Let `ℓ` be a prime dividing `p_i − 1`.
+**Lemma Tr (transfer).** Let `ℓ` be a prime dividing `p_i − 1`.
 - (a) If `ℓ ∤ c`, there is `ψ ∈ ⟨c', t⟩`, fixing every `i`-fibre, such that `ψ c' ψ^{−1}` has
   `ρ_ℓ` constant and the same `ρ_{ℓ'}` as `c'`.
 - (b) If `ℓ | c`, there is such a `ψ` with `ρ_ℓ` a function of the `Z_ℓ`-coordinate of the
@@ -87,7 +91,7 @@ norm is the `ℓ`-th power and is not invertible.
 
 ## 2. Lemma Q (one element per piece)
 
-Fix a prime `ℓ` with `ℓ | c` and `ℓ | p_i − 1`, and suppose (Lemma T (b)) that `ρ_ℓ(F) = f(r(F))`,
+Fix a prime `ℓ` with `ℓ | c` and `ℓ | p_i − 1`, and suppose (Lemma Tr (b)) that `ρ_ℓ(F) = f(r(F))`,
 where `r(F) ∈ Z_ℓ` is the `Z_ℓ`-coordinate of the position of `F` (minus `e_0` for a block fibre).
 
 *Pieces.* The *piece* `P_r`, `r ∈ Z_ℓ`, is the set of `i`-fibres `F` with `r(F) = r`. It is a union of
@@ -130,6 +134,16 @@ identity. Then `Ψ_ℓ` is a uniform web automorphism fixing every `i`-fibre, an
 
    So for `l ∈ L_c^P` the `l`-part depends only on the coordinates of `L_c^P`, and `g ↦` (its
    `L_c^P`-part on `h`) is a homomorphism into the uniform maps of `∏_{l ∈ L_c^P} Z_{p_l}`.
+   The combination of (T_P) and (I_P) uses the product structure of the fibre: `h` is the
+   product of the coordinate sets `Z_{p_i}` and `Z_{p_l}`, `l > i`, so a function on it that
+   depends only on the coordinates in a set `A` (here `L_X`, by (T_P)) and only on those in a
+   set `B` (here `y_i` and `L_in^P`, by (I_P)) depends only on those in `A ∩ B` (change the
+   coordinates outside `A` first, then those outside `B`; each change keeps the value). One
+   between row `X` that sees `l` suffices: `y_i ∉ A`, and `L_X ∩ L_in^P ⊆ L_B^P ∩ L_in^P =
+   L_c^P`. This is what makes
+   the `L_c^P`-part a quotient action, a map of the `L_c^P`-coordinates alone, also when a
+   between level is finer than a within-only level (a level of `L_c^P` above a level of
+   `L_in^P \ L_B^P`): its coefficients cannot depend on the coarser within-only coordinates.
 4. *`ξ_r` is the identity at every level of `L_c^P`.* By 2 and 3 the `L_c^P`-part `u` of `Φ_{x_r}` on
    `h` is unitriangular, so its order is a product of primes `p_l > p_i > ℓ`, and it divides the ℓ′-part
    of the order of `Φ_{x_r}`. `ξ_r = Φ_{x_r}^e` with `e ≡ 0` modulo that ℓ′-part, so its `L_c^P`-part
@@ -158,7 +172,7 @@ conjugated into place, does nothing.
 **Theorem (class step at level `i`, `2 ≤ i ≤ k − 1`, every `k`).** Under `(IH_i)`, (CS) holds.
 
 *Proof.* Let `ℓ_1, …, ℓ_s` be the primes of `p_i − 1`. For `j = 1, …, s` in turn: if `ℓ_j ∤ c` apply
-Lemma T (a); if `ℓ_j | c` apply Lemma T (b), then Lemma Q. Each step conjugates the current element
+Lemma Tr (a); if `ℓ_j | c` apply Lemma Tr (b), then Lemma Q. Each step conjugates the current element
 by a uniform web automorphism fixing every `i`-fibre, makes the `ℓ_j`-part of `ρ` constant, and leaves
 the other parts unchanged (its `y_i`-multipliers are `ℓ_j`-elements: in (a) and (b) because the
 exponent is `≡ 0` modulo the `ℓ_j'`-part, in Lemma Q because `ξ_r` is an `ℓ_j`-element). At the end `ρ`
@@ -174,7 +188,7 @@ are then not needed), and at level `k − 1` another proof of the `2qrp` section
 `θ_{a,u}` move along every coordinate of `Z_{2m_{<i}}` in which the components differ, and they carry
 multipliers at every level `l` whose `H_l` misses one of those coordinates: the bad levels, their
 classes (one partition per level, by the coordinates that `H_l` misses), crossings between them, and
-outside levels. Lemma T shows that only the coordinates `Z_ℓ` with `ℓ | gcd(c, p_i − 1)` matter for
+outside levels. Lemma Tr shows that only the coordinates `Z_ℓ` with `ℓ | gcd(c, p_i − 1)` matter for
 the multiplier, one at a time, and moving along `Z_ℓ` alone is harmless at every level seen across
 the pieces, by step 1. The obstruction "a bad level of `L_c`" disappears because the element used
 is chosen in the right coordinate, not because anything is conjugated at a higher level.
@@ -186,7 +200,7 @@ is chosen in the right coordinate, not because anything is conjugated at a highe
    (or the canonical `(θ_{a,u})_ϖ`) fails for the reason recorded in `bci-2m-ostar2.md` section 4:
    ϖ-parts are not multiplicative, and `G_0` contains ϖ-elements (multipliers of ϖ-order at higher
    levels), so no normal `G_1 ⊆ G_0` with a ϖ′-quotient structure makes the sections compose. What
-   works is the transfer (norm) on the target itself, Lemma T: it is the "averaging" of the task,
+   works is the transfer (norm) on the target itself, Lemma Tr: it is the "averaging" of the task,
    applied to the multiplier class rather than to the gluing elements. It removes every prime of
    `p_i − 1` not dividing `c`, and reduces the others to a function of one coordinate. After that the
    cocycle on the graph of pieces is trivialised by elements with no multiplier at the levels where
@@ -195,7 +209,7 @@ is chosen in the right coordinate, not because anything is conjugated at a highe
    `i` would need the class steps at those levels, which need `(IH_l)`, which needs level `i`: it is
    circular as stated. Its aim, "no bad multiplier on the gluing elements", is reached instead by the
    choice `x_r ∈ Z_ℓ` (step 2 of Lemma Q). The only conjugations are at level `i`, by elements fixing
-   the `i`-fibres (Lemma T).
+   the `i`-fibres (Lemma Tr).
 3. *Smaller BCI.* Not needed. The natural smaller structures are a quotient by a fibre system (a
    coloured structure, whose automorphisms need not lift to the web) and the pair graph of one row
    (the web of `A_D ⊂ Z_{M_{≥i}}`, odd squarefree, BCI by Kovács–Somlai, arXiv:2509.02778, Theorem 1.3,
@@ -209,33 +223,34 @@ is chosen in the right coordinate, not because anything is conjugated at a highe
   (`bci-2m-ostar3.md`), and at `k = 4` Lemma H, (O2), (O4) and the case tree for the class step.
   Their statements are not withdrawn; they are no longer needed.
 - *Used:* Lemma S (6.2\*\_l at every level; refereed), Lemma Theta (2a item 2, refereed at
-  `k = 4`; its proof is written for any `δ ∈ H_l` and any level), the twin step and Lemma T (refereed),
+  `k = 4`; its proof is written for any `δ ∈ H_l` and any level), the twin step and Lemma T (the twin criterion, `bci-2m-k4-rest.md` section 0; refereed),
   partial result (i) of `bci-2m-k5.md` section 4 (checked there) read for within rows.
 - *Then for `k ≥ 5`:* with (K), Gap 1, Lemma 5.1, case (c) (`bci-2m-k5.md` section 2, refereed), the
   equal translations by repair A (main text 8.3, **not refereed**), the top level (8.1) and the
-  assembly (8.5), every step of the induction is written. So `(BCI_k)` for every `k` is **on paper,
-  not refereed**; a referee of this note and of repair A is what is missing.
+  assembly (8.5), every step of the induction is written. So `(BCI_k)` for every `k` is **on
+  paper**, and since the referee of section 8 each part has been read by a referee (no single
+  referee has read the general-`k` chain end to end).
 
-What a referee should check first:
+What a referee should check first (as written before the referee of section 8):
 - step 1 of Lemma Q (two rows seeing `l` give a difference in `H_l`; its `Z_ℓ`-coordinate);
 - (I_P): the twin-class argument with within rows that join different components of one piece (the
   earlier (I) used only rows inside components);
 - that only the multiplier of `Ψ` in `y_i` is needed (section 0), as the fibre step (5) and 8.3 use
   it: the earlier notes asked for the `y_i`-part of `Φ_0`, shifts included;
-- the exponents in Lemma T (the ℓ-part and ℓ′-part of `p_i − 1`; `c/ℓ` prime to `ℓ`);
+- the exponents in Lemma Tr (the ℓ-part and ℓ′-part of `p_i − 1`; `c/ℓ` prime to `ℓ`);
 - the order of the conjugations in section 3 (each step uses the facts for the current element).
 
 ## 6. Tests (`scripts/bci_2m_ostar.js`, extended)
 
 *New in the script:* `halvesStep` (section header "the uniform class step"). For `ℓ = 2` at level 2
-on 30030 (`p_2 = 5`, positions `Z_6`, `H_2 = 0`, `c = 6`, so `gcd(c, p_2 − 1) = 2`): Lemma T (b) when
+on 30030 (`p_2 = 5`, positions `Z_6`, `H_2 = 0`, `c = 6`, so `gcd(c, p_2 − 1) = 2`): Lemma Tr (b) when
 `ρ` is not already a function of the half (`Π = Φ_0 Φ_2 Φ_4`, `a = 3`), then `ξ` = the 2-part of
 `Φ_m`, `m = n/2`, and `Ψ` as in Lemma Q on the half 1, the identity on the half 0. Checked: `Ψ` is a
 bijection, a web automorphism (every note and every element of the chord), uniform (sampled), and
 `Ψ c Ψ^{−1}` has one `y_2`-translation on all twelve 2-fibres. Probe `xiTrivLc`: `ξ` is the identity at
 the levels of `L_c^P` (sampled). Controls: `halvesY2` (`ξ` at `y_2` only), `halvesFull` (`ξ` at every
 level on the half 1). Options `OS_HALVES_ONLY=1` (skip the earlier maps, for speed) and `OS_Y2RAND=1`
-(the `y_2`-multipliers of `π` random by position mod 6, so that Lemma T has to normalise `ρ`).
+(the `y_2`-multipliers of `π` random by position mod 6, so that Lemma Tr has to normalise `ρ`).
 
 *Runs* (each `node scripts/bci_2m_ostar.js 3,5,7,11,13 FAM COUNT 2 SEED TL` under 5 minutes, four at
 a time, with `OS_HALVES_ONLY=1 OS_MIX=2`):
@@ -246,7 +261,7 @@ a time, with `OS_HALVES_ONLY=1 OS_MIX=2`):
   `y_2` alone worked on 0, Lemma C on 4, Lemma G\* on 8, the per-level recipe on 16, the map of Lemma
   Q on 16 (all 8 crossing instances among them). Not counted in the table.
 
-| runs | chords | regular elements | instances | `halves` ok | tagged open before (`hyp=open`) | crossing (`CROSS`) | `halvesY2` failed | normalised by Lemma T | Babai fail |
+| runs | chords | regular elements | instances | `halves` ok | tagged open before (`hyp=open`) | crossing (`CROSS`) | `halvesY2` failed | normalised by Lemma Tr | Babai fail |
 |---|---|---|---|---|---|---|---|---|---|
 | default | 87 | 503 | 503 | 503 | 156 (all ok) | 18 (all ok) | 237 | 0 | 0 |
 | `OS_Y2RAND` | 23 | 133 | 133 | 133 | 94 (all ok) | 11 (all ok) | 0 | 131 | 0 |
@@ -260,18 +275,86 @@ What this shows and does not show:
   crossing instances (X45) and all instances that no earlier lemma's hypotheses covered.
 - The control `halvesY2` failed on 237 of the default instances, so the parts copied at
   `L_in^P \ L_B^P` are needed there. In the `OS_Y2RAND` runs it never failed: those runs test the
-  normalisation of Lemma T, not that the copied parts are needed.
+  normalisation of Lemma Tr, not that the copied parts are needed.
 - Only `ℓ = 2`, `H_2 = 0`, one cluster, positions `Z_6`; no odd `ℓ` (it needs `ℓ | p_i − 1` with
-  `ℓ | 2m_{<i}`, first at level 2 with `p_1 = 3`, `p_2 = 7`, `n ≥ 2·3·7·11·13·17`) and no
-  `H_i ≠ 0`. Elements are still conjugates of `t` by uniform maps and words in them (`OS_MIX`), so a
+  `ℓ | 2m_{<i}`, first at level 2 with `p_1 = 3`, `p_2 = 7`, already at `k = 4`:
+  `n = 6006 = 2·3·7·11·13`; an earlier version of this line said `k ≥ 5`) and no `H_i ≠ 0`.
+  Section 7 tests odd `ℓ` and `H_2 ≠ 0` on 10374. Elements are still conjugates of `t` by uniform maps and words in them (`OS_MIX`), so a
   solution of (CS) exists by construction; the tests check this particular map, not that (CS) is
   solvable.
 - The `k = 4` scripts were not rerun with the new map.
 
-## 7. What is open
+## 7. Tests with odd `ℓ` (`scripts/bci_2m_lemma_q.js`)
 
-- For the class step: nothing, if the proof above holds. It is on paper and not refereed.
-- For `(BCI_k)`: a referee of this note and of repair A (main text 8.3); then the status of the
-  whole induction for every `k` is the status of its cited results (main text section 2).
-- Tests not done: odd `ℓ`, `H_i ≠ 0`, several clusters, the `k = 4` families with this map.
+Written for the referee of section 8. `n = 10374 = 2·3·7·13·19` (`k = 4`), level 2: positions
+`Z_6`, `p_2 = 7`, so `ℓ = 2` and `ℓ = 3`, both dividing `c = 6` when `H_2 = 0`; when `H_2 ≠ 0`
+here `c = 3` and `ℓ = 2` goes through Lemma Tr (a). The primes of `p_2 − 1` are treated in random
+order; for each, Lemma Tr, then (when `ℓ | c`) the map `Ψ_ℓ` of Lemma Q, checked as a bijection, a
+web automorphism fixing every 2-fibre, uniform (sampled) and making the ℓ-part of `ρ` constant.
+Probe `trivLc`: `ξ_r` is the identity at `L_c^P`. Controls: `y2` (`ξ_r` at `y_2` only), `full`
+(`ξ_r` at every level on `P_r`). The script's header describes the elements and the chords.
+
+Runs: `node scripts/bci_2m_lemma_q.js 3,7,13,19 COUNT SEED 290`, seeds 11–14, four at a time, each
+under 5 minutes; 46, 39, 35 and 33 instances (one instance is one regular element on one chord).
+The script is deterministic: rerun with these counts it gives the same instances, line by line.
+
+| | `ℓ = 3` | `ℓ = 2` |
+|---|---|---|
+| steps of Lemma Q (Lemma Tr (b), then `Ψ_ℓ`) | 153 | 137 (16 instances with `c = 3` use Lemma Tr (a)) |
+| `Ψ_ℓ` correct | 153 | 137 |
+| probe `trivLc` held | 153 | 137 |
+| `L_c^P` and `L_in^P \ L_B^P` both non-empty | 85 | 45 |
+| of these, `ξ_r` moves a within-only level and the class is not trivial | 82 | 7 |
+| a level of `L_c^P` finer than a within-only level, and `ξ_r` moves a within-only level | 25 | 3 |
+| `L_B^P ⊄ L_in^P` | 8 | 3 |
+| control `y2` failed | 47 | 1 |
+| control `full` failed | 0 | 0 |
+
+In all 153 instances the final `ρ` is constant; 16 instances have `H_2 ≠ 0` (`c = 3`), all
+correct. No Babai check was made.
+
+What this shows and does not show:
+- Lemma Q's map works with odd `ℓ`, with `H_2 ≠ 0`, and with a between level finer than a
+  within-only level, where the repair (b) of step 3 matters.
+- The `y2` control fails, so the parts at `L_in^P \ L_B^P` are needed. The `full` control never
+  failed, also in the 11 steps with `L_B^P ⊄ L_in^P`: these runs do not show that the identity at
+  the levels of `L_B^P` is needed.
+- `c'` is a conjugate of `t` by construction, so (CS) is solvable by construction; `k = 4` only;
+  no Babai check.
+
+## 8. Referee
+
+An adversarial referee read this note and repair A (main text 8.3). Verdict: **both hold; no
+gap; two wording repairs**, both written in:
+- the name "Lemma T" was used for the transfer and for the twin criterion (F5): the transfer is
+  now Lemma Tr, here and in `bci-2m-squarefree-proof.md` and `scripts/bci_2m_ostar.js`;
+- step 3 of Lemma Q now says that combining (T_P) and (I_P) uses the product structure of the
+  fibre, and that this makes the `L_c^P`-part a quotient action also when a between level is
+  finer than a within-only level.
+
+Point by point:
+- *Only the multiplier is needed* (section 0, (CS)): the fibre step (5) and 8.3 use only the one
+  `y_i`-translation of the conjugated element; the shifts of `Ψ` are free. Holds.
+- *Lemma Tr* (transfer), (a) and (b), with its exponents: holds.
+- *Lemma Q,* every step (checked in six parts, (a)–(f) in the referee's report): holds, with the
+  wording repair of step 3.
+- *The four kinds of rows* in the edge checks (rows inside a component, within rows between two
+  components of one piece, between rows, rows between clusters): each is kept. Holds.
+- *Repair A* (main text 8.3), both `i ≥ 2` (6.2\*\_i) and `i = 1` ((K) and Lemma 5.2): holds.
+
+*Taken as given, not re-read* (refereed earlier): the cited results; Lemma S; (K); Gap 1; the
+bottom level; the chain; the top level.
+
+*Its test* was `scripts/bci_2m_lemma_q.js` in its first form (section 7, same numbers). Its
+limits, as the referee gave them: the `full` control never failed; `c'` is a conjugate of `t` by
+construction; `k = 4` only; no Babai check.
+
+## 9. What is open
+
+- For the class step: nothing; refereed (section 8).
+- For `(BCI_k)`: an end-to-end read of the general-`k` text in the proof order (top of
+  `bci-2m-squarefree-proof.md`); `n = 4m`; Lean.
+- Tests not done: several clusters as a tracked case (the odd-`ℓ` script does not record
+  clusters), odd `ℓ` for `k ≥ 5`, the `k = 4`
+  families of the earlier scripts with this map, a Babai check with the odd-`ℓ` families.
 - Lean: nothing here is formalised.
