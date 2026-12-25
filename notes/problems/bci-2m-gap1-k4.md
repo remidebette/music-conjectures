@@ -3,7 +3,7 @@
 Refereed with the k = 4 proof (last section of bci-2m-squarefree-proof.md), for every k with the
 referee of bci-2m-k5.md (its section 9), and in the end-to-end read of the general-k chain
 (main text, "What was refereed"); the computation that the class dies (section 3) was written in
-after that read and has not been re-read by a referee. Sections 4-6 now point to
+after that read; a further referee read it: it holds. Sections 4-6 now point to
 bci-2m-k4-rest.md.
 
 Notation of bci-2m-squarefree-proof.md, bci-2m-nga.md, bci-2m-r1-gap1.md. k = 4,

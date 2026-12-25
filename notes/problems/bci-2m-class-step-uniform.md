@@ -3,7 +3,7 @@
 **Status: on paper; read by an adversarial referee with repair A (main text 8.3), no gap, two
 wording repairs written in (section 8); read again as part of the general-`k` chain by the
 end-to-end referee (main text, "What was refereed"), no gap, one repair (M1: fact (F7) and step 8
-of Lemma Q), written in after that read and not re-read by a referee.** This note proves the
+of Lemma Q), written in after that read and then read by a further referee: it holds.** This note proves the
 class step of the main text (section 8.2)
 at every level `2 ≤ i ≤ k − 1`, for every `k`, with no case analysis on clusters, nests, classes or
 outside levels. It contains (O\*) of `bci-2m-k5.md` and its narrowings (O\*\*), (O\*\*\*), (O⁴) of
@@ -187,8 +187,9 @@ identity. Then `Ψ_ℓ` is a uniform web automorphism fixing every `i`-fibre, an
    `N*_i`, it lies in `e_0 + H_i`, so its note fibre `h` and its block fibre `h + D` lie in one
    component (F6), hence in one piece `P_r`. It sees `y_i` only: whether two points are joined
    depends only on their `y_i`-coordinates. On every fibre of `P_r`, whatever its cluster, `Ψ_ℓ`
-   acts on `y_i` by the `y_i`-part of the same automorphism `ξ_r`, a function of the position
-   alone (step 5). So `Ψ_ℓ(Q)` and `ξ_r(Q)` have the same `y_i`-coordinate for every point `Q` of
+   acts on `y_i` by the `y_i`-part of the same automorphism `ξ_r`: an affine map of `y_i` whose
+   coefficients depend on the `i`-fibre only (step 5); `ξ_r` fixes `h` and `h + D`, so it keeps
+   the row `D`. So `Ψ_ℓ(Q)` and `ξ_r(Q)` have the same `y_i`-coordinate for every point `Q` of
    `h` and of `h + D`, and the edge is kept as in step 6. (`bci-2qrp-proof.md` section 7 treats
    these edges in the same way: "Edges inside `Γ_u` between clusters".)
 9. *The multiplier.* On `F ∈ P_r` it is that of `ξ_r`, the ℓ-part of `ρ(F − x_r)/ρ(F)` (F2), that is
@@ -372,7 +373,9 @@ Point by point:
 - *Lemma Q,* every step (checked in six parts, (a)–(f) in the referee's report): holds, with the
   wording repair of step 3.
 - *The four kinds of rows* in the edge checks (rows inside a component, within rows between two
-  components of one piece, between rows, rows between clusters): each is kept. Holds.
+  components of one piece, between rows, rows between clusters): each is kept. Holds. (The last
+  kind was judged on the earlier form of (F7); see the repair of (F7) and of step 8, which a
+  further referee read and found to hold.)
 - *Repair A* (main text 8.3), both `i ≥ 2` (6.2\*\_i) and `i = 1` ((K) and Lemma 5.2): holds.
 
 *Taken as given, not re-read* (refereed earlier): the cited results; Lemma S; (K); Gap 1; the
@@ -386,7 +389,8 @@ construction; `k = 4` only; no Babai check.
 
 - For the class step: nothing; refereed (section 8), and read again in the end-to-end read of
   the general-`k` chain (main text, "What was refereed"); its repair M1 (fact (F7), step 8 of
-  Lemma Q) was written in after that read and has not been re-read by a referee.
+  Lemma Q) was written in after that read; a further referee read it, with every place
+  that used the earlier (F7): it holds.
 - For `(BCI_k)`: `n = 4m`; Lean.
 - Tests not done: several clusters as a tracked case (the odd-`ℓ` script does not record
   clusters), odd `ℓ` for `k ≥ 5`, the `k = 4`

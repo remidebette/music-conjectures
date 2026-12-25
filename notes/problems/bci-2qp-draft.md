@@ -29,8 +29,8 @@ Details are in the section "The two-sided statement" below.
    - BCI for every `n = 2m`, `m` odd squarefree (every chord is determined by its web up to
      `x ↦ rx + t`), so with Kovács–Somlai for every squarefree `n`: proved on paper for every
      number `k` of odd primes given the cited results; read end to end by one referee (no gap;
-     its two mathematical repairs were written in after the read and have not been re-read by a
-     referee); not formalised in Lean; tested by computer on samples only (four odd primes: 2310,
+     its two mathematical repairs were written in after the read and read by a further referee:
+     they hold); not formalised in Lean; tested by computer on samples only (four odd primes: 2310,
      2730, 6006, 6090, 10374; five: 30030; the end-to-end runs of
      `scripts/bci_2m_end_to_end.js` for `k = 1, …, 5`), which check the proof's constructions and
      not the theorem itself for five or more odd primes (`bci-2m-squarefree-proof.md`, top,

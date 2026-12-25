@@ -83,7 +83,14 @@ section 2); the earlier forms of sections 7, 8.2 and 8.3, and sections 9–12 (t
     4); Lemma 4.1 with a minimal block of even size inside a side (W5, section 4 and
     `bci-210-proof.md` Lemma 4.1).
 
-  M1 and M2 (and the wording repairs) were written in after the read; not re-read by a referee.
+  M1 and M2 (and the wording repairs) were written in after the read.
+- **The repairs M1 and M2**, read by a further referee, with every place of the proof chain
+  that used the earlier form of (F7): both hold. That reader asked for one rewording, the proof
+  sketch of Lemma 6.2\*\_j in section 7 (the power `ζ^N` has multiplier 1 only under the
+  hypothesis to be refuted, as in `bci-2m-k5.md` section 2), and two additions to the case of
+  even-size blocks in Lemma 4.1; they are written in. Tests: the example on 210 with negative
+  controls, and new runs of `scripts/bci_2m_end_to_end.js` on three odd primes. Not checked by
+  that reader: the cited papers, and four or more odd primes by computer.
   *Not read by it:* the cited papers; `bci-2qp-draft.md` outside its lines on the
   `D_{4d}` adaptation, so not the `2m` theorem nor the `2qp` result; parts of
   `bci-210-proof.md`; in `bci-2qrp-proof.md`, the sub-cases of case (b) at `k = 3` and section 7
@@ -214,7 +221,10 @@ quotient of this type only for the quotient by `⟨z⟩` (`k = 2`, blocks inside
 same cited theorem covers it: `D_{2(m/m')}`, with `m/m'` odd, is in DMMS's family `𝓡` (type
 (b), Sylow 2-subgroup `Z_2`), as `D_{2m}` is (`bci-2qp-draft.md`, "Adapting Theorem 5.4 to
 `R = D_{4m}`"), so DMMS Theorem 5.4 (pp. 12–15) applies to it directly, and its exceptions
-(`|ℬ| = 12, 24`) do not occur: `2(m/m')` is twice an odd number, never 12 or 24.
+(`|ℬ| = 12, 24`) do not occur: `2(m/m')` is twice an odd number, never 12 or 24. If `m' = m`
+the block is a whole side, the quotient has two points and there is nothing to do there. The
+block itself, of squarefree size `2m'`, is treated as the odd-size blocks are (DMMS
+Propositions 3.5 and 5.1, as in the preceding case of Lemma 4.1).
 
 **The fibre step** (2qrp section 4, items 1–5) is stated for one level with prime `ℓ` and
 fibres of `ℓ` "points" (the `(i+1)`-fibres of an `i`-fibre); nothing in it depends on how many
@@ -348,9 +358,11 @@ every `j`-fibre and translates `y_j` by `ρ^{(j)}_F ≠ 0` on it, one value on e
 so `μ^{(j)}` is one value on each `j`-component, and its product around each `⟨c'⟩`-orbit of
 `j`-components is 1. *Proof:* the corollary of Lemma S, by downward induction on `j`.
 (`c̄'^{2m_{<j}}` lies in the Sylow `p_j`-subgroup through `t̄`, so it is a translation `ρ_F ≠ 0`
-on each `j`-fibre; constancy across a row of `N*_j` is Lemma S (b) for a power `ζ^N`,
-`N = p_{j+1} ⋯ p_{k−1}`, which has multiplier 1 at the levels the row sees, by 6.2\*\_l for
-`l > j`; commuting with `c'` gives `μ_F ρ_F = ρ_{c'F}`.)
+on each `j`-fibre; constancy across a row `D` of `N*_j`: if the two translations differed,
+Lemma S (a) would make every slice of `D` see every level `l ∈ L_D`, so `Z_{p_j} ⊆ H_l` and
+`c_l | 2m_{<j} N`, `N = p_{j+1} ⋯ p_{k−1}`; then `ζ^N`, `ζ = c'^{2m_{<j}}`, fixes every
+`l`-component and has multiplier 1 there by 6.2\*\_l, against Lemma S (b)
+(`bci-2m-k5.md` section 2); commuting with `c'` gives `μ_F ρ_F = ρ_{c'F}`.)
 
 **Lemma 4.4\*\_j (one `y_j`-shift across a row, unitriangular form).** Let `ζ` be uniform, fix a
 note `j`-fibre `f` and the block `j`-fibre `f + D`, `D ∈ N*_j`, act on both by
@@ -390,7 +402,8 @@ intermediate coordinates `y_{j+1}, …, y_{l−1}`, and (C) is false as a statem
 above with no use of (C), and no later step uses (C) or the product form of `Φ`
 (`bci-2m-k5.md` section 2, "What this replaces"). The order condition (O) of that audit (`φ^{p_j}`
 keeps every slice, and `φ = (φ^{p_j})^u` when `p_j ∤ ord(φ)`) is likewise not needed: in Lemma S
-only the multipliers at the seen levels enter, and the power `ζ^N` makes them 1.
+only the multipliers at the seen levels enter, and under the hypothesis to be refuted (the two
+translations across a row differ) the power `ζ^N` has them equal to 1, as in Lemma 6.2\*\_j above.
 
 ## 8. The level steps and the assembly
 
@@ -1181,7 +1194,7 @@ and found the gap in the earlier 8.3 that repair A closes (`bci-2m-k5.md`, secti
   Tested also on 10374 = 2·3·7·13·19 (`k = 4`, level 2, odd `ℓ = 3` and `ℓ = 2`, `H_2 ≠ 0` in
   some instances; `scripts/bci_2m_lemma_q.js`, 153 instances): no failure.
 - **Status** (top of this note): every `k` proved on paper given the cited results; read end to
-  end by one referee (its repairs M1, M2 written in after the read, not re-read by a referee);
+  end by one referee (its repairs M1, M2 written in after the read and read by a further referee: they hold);
   not formalised in Lean; tested on samples only, which for `k ≥ 5` check the constructions, not
   the theorem.
 

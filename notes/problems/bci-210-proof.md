@@ -143,7 +143,9 @@ subgroup with two orbits, which is what Proposition 3.5 needs. Induct on `m`.
   `2(m/m')` blocks, not of the form `D_{4k}` of the induction. It is in DMMS's family `𝓡` (type
   (b), Sylow 2-subgroup `Z_2`), as the quotient `D_{2m}` of the case `k = 2` inside the sides
   below is, so Theorem 5.4 applies to it directly; its exceptions (12 and 24 blocks) do not
-  occur, since `2(m/m')` is twice an odd number.
+  occur, since `2(m/m')` is twice an odd number. If `m' = m` the quotient has two points and
+  there is nothing to do there. The block itself, of squarefree size `2m'`, is treated as in
+  the previous bullet.
 - *`k = 2`, blocks crossing the sides.* The block stabiliser in `R'` swaps the sides, so meets
   `S'` trivially, and `S`, `S'` are regular on the `2m` blocks. Conjugating into a
   `≼`-minimal subgroup, Muzychuk 1999 Theorem 4.9 (through Lemma 4.8, any degree) gives, for

@@ -12,7 +12,8 @@ pi = {p3, p4}. Cluster K, base a, theta_{a,u}, Phi_a = t^{a'} c'^{-a'}, rule rep
 Put Psi = Phi_a o Xi on the fibres of K, Xi = xi_u on the fibres of Gamma_u, with xi_u the
 restriction of a **global** automorphism fixing every 2-fibre and having the y2-part of
 theta_{a,u}. Then Psi has the y2-part of Phi_0 (the base drops out: Phi_a theta_{a,u} = Phi_0),
-edges inside Gamma_u are kept (xi_u, Phi_a global), edges between clusters are empty or full.
+edges inside Gamma_u are kept (xi_u, Phi_a global), edges between clusters have only empty or full slices, and Psi has the y2-part of Phi_0 on the
+whole component, so they are kept.
 A B-edge f in Gamma_u, g = f + D in Gamma_b, slice X: (xi_u|f, xi_u|g) keeps it, so it is kept
 iff c = xi_u^{-1} xi_b acts on the y_{>=3}-part of g as the identity modulo Per(X).
 By the twin step (k4-rest section 2, any automorphism fixing f and g), c induces on g a map
