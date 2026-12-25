@@ -9,7 +9,10 @@ section 4: one part of the class step at the levels `2 ≤ i ≤ k − 3`); the 
 there was read by a later referee (its section 9). (O\*) is narrowed to (O\*\*) by
 `bci-2m-ostar.md` (Lemmas C and F, on paper, read by a second reader with no gap found), and to
 (O\*\*\*) by `bci-2m-ostar2.md` (Lemma G\*, on paper, not refereed): crossing classes and outside
-levels on joining rows that miss the finest bad level. `k = 5` is not closed.**
+levels on joining rows that miss the finest bad level. Lemmas G and G\* were then read by a second
+reader (`bci-2m-ostar2.md` section 6), and `bci-2m-ostar3.md` (on paper, not refereed) narrows
+(O\*\*\*) to (O⁴): crossing classes outside one shape, and outside levels seen by slices that meet
+the chain at different places. `k = 5` is not closed.**
 
 *What was refereed.* The first referee read the `k = 4` proof end to end ("Adversarial referee of
 the `k = 4` proof" below). The second read Lemma H and (O2) (`bci-2m-o123.md`) and (O4)
@@ -990,5 +993,6 @@ and found the gap in the earlier 8.3 that repair A closes (`bci-2m-k5.md`, secti
 - **Open:** (O\*), a cluster seeing three or more levels above `i` with a nest or with a level that
   only joining rows see. For `k = 5` this is the only open step, at level 2. `bci-2m-ostar.md` and
   `bci-2m-ostar2.md` narrow it to (O\*\*\*): crossing classes of the non-global levels, and outside
-  levels on joining rows that miss the finest bad level. Tests on 30030
+  levels on joining rows that miss the finest bad level; `bci-2m-ostar3.md` narrows that to (O⁴).
+  Tests on 30030
   (`scripts/bci_2m_k5.js`) found no failure.

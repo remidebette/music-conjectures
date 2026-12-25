@@ -32,6 +32,12 @@ the classes of the non-global levels of `L_c` form a chain and every joining row
 outside level sees a level with the finest classes. What is open is (O\*\*\*) there: crossing
 classes, and outside levels on joining rows that miss the finest bad level. `k = 5` is not closed.
 
+**Narrowed again by `bci-2m-ostar3.md`** (on paper, not refereed; Lemmas G and G\* read by a
+second reader in `bci-2m-ostar2.md` section 6). Lemma X closes crossing classes of two levels in
+one shape (at 30030: levels 4 and 5, nested over 3, multipliers constant on fibres). Lemma G\*′
+closes the outside levels whenever the slices that see one meet the chain at one place. What is
+open is (O⁴) there. `k = 5` is not closed.
+
 Notation of `bci-2m-squarefree-proof.md` (sections 1, 4, 6–8), `bci-2m-k4-rest.md` (sections 0,
 2, 2a), `bci-2m-o123.md` and `bci-2m-o4.md`. `V_i = Z_{p_{i+1}} × ⋯ × Z_{p_k}` are the
 coordinates above level `i`. A *cluster* at level `i` and the rows `Nt`, `Ct`, `B` are as at level

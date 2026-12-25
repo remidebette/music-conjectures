@@ -44,7 +44,9 @@ Details are in the section "The two-sided statement" below.
    base unless a level seen both inside and by a joining row has a bad multiplier, and in one more
    case with a nest. `bci-2m-ostar2.md` (on paper, not refereed) narrows it to (O\*\*\*). The class
    step closes when the classes of the non-global levels form a chain and the outside levels sit
-   on joining rows that see the finest one. Left: crossing classes, and outside levels elsewhere.
+   on joining rows that see the finest one. A second reader found Lemmas G and G\* sound.
+   `bci-2m-ostar3.md` (on paper, not refereed) closes one shape of crossing classes, and the
+   outside levels whose slices meet the chain at one place. Left: (O⁴) there.
    Five primes are still open.
    - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.

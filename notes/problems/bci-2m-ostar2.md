@@ -1,6 +1,10 @@
 # (O\*\*) narrowed again: whole elements of `G` with bases chained along the classes (on paper, not refereed)
 
-**Status: on paper, not refereed.** This note does two things.
+**Status: on paper. Sections 2–4 (Lemma G, Lemma G\*, (O\*\*\*)) read by a second reader
+(section 6): Lemmas G and G\* hold. Repairs written in: the hypothesis (G1) is needed on the fibres
+of `Γ_u` only; why the `y_i`-part of `R` does not matter on joining rows; one false remark in the
+reformulation (unused); the refinement remark stated as what the proof uses, so that Lemma G\*
+contains Lemma C in full. (X) and (O′) are taken further in `bci-2m-ostar3.md`.** This note does two things.
 - A second reader read `bci-2m-ostar.md` line by line (section 1). Lemmas C, E, N and F hold as
   stated. Lemma N needs one wording repair, and the statement of (O\*\*) one mathematical
   repair. Both are written into that note. The table of sub-cases is exhaustive. One finding
@@ -99,7 +103,8 @@ Verdicts:
 ## 2. Lemma G: whole elements of `G`
 
 **Lemma G.** Suppose there are `ζ_u ∈ G`, for the components `Γ_u` meeting `K`, with
-- (G1) `ε_c(ζ_u) ∈ ε_c(G_0)`: some `ι_u ∈ G_0` has the same `L_c`-part as `ζ_u`;
+- (G1) `ε_c(ζ_u) ∈ ε_c(G_0)` on the fibres of `Γ_u` in `K`: some `ι_u ∈ G_0` has the same
+  `L_c`-part as `ζ_u` there (repair: only these fibres are used, in step 2);
 - (G2) `e_X(ζ_u θ_{u,w} ζ_w^{-1}) = 1` for every slice `X` of a joining row between a fibre `f` of
   `Γ_u` and a fibre `g` of `Γ_w` (computed on that pair).
 
@@ -120,6 +125,13 @@ Let `M_u`, on every fibre of `K`, fix `s`. At `l ∈ L_B` let it take the `l`-pa
    - at `l ∈ L_c`, both `l`-parts depend only on the `L_c`-coordinates of `P` ((T) and (I)), and
      they are equal, since `ε_c(ζ_u) = ε_c(ι_u)` and a uniform map determines its `l`-parts.
 
+   (Repair, on a question of the second reader. The `l`-parts of a uniform map are functions of
+   the coarser coordinates of the *input* point. So at `l ∈ L_in \ L_B` the coordinate
+   `(M_u P)_l = (ι_u)_l(P_{<l})(P_l) = (ι_u P)_l` whatever the lower parts of `M_u` are: a shear
+   of the `l`-part of `ι_u` over the `L_c`-coordinates, or over `y_i`, is evaluated at the same
+   input. Nor do the `L_in`-parts of `M_u` depend on the `L_out`-coordinates: by (I) for `ι_u`,
+   and by (T) with (I) for the `L_c`-parts of `ζ_u`.)
+
    The rows inside a component see only `y_i` and `L_in`, and `ι_u` is a web automorphism. So
    `M_u` keeps the edges inside `Γ_u`, and so does `Ψ` (`Φ_0` is an automorphism on `Γ_u`).
 3. *Joining edges.* Let `f ∈ Γ_u`, `g ∈ Γ_w` and `X` be as in (G2).
@@ -129,8 +141,12 @@ Let `M_u`, on every fibre of `K`, fix `s`. At `l ∈ L_B` let it take the `l`-pa
      the identity on `g` modulo `Per(X)` (`bci-2m-ostar.md`, Lemma E, consequence).
    - For `l ∈ L_X` the `l`-part of `ζ_u` depends only on the coordinates of `L_X` (T). So on the
      `L_X`-coordinates `M_u` acts on `f` and `g` as `ζ_u` does.
-   - `ζ_u` fixes `f` and `g` and keeps the edges of `X`. Those edges do not depend on `s`. So the
-     pair keeps `X`.
+   - `ζ_u` fixes `f` and `g` and keeps the edges of `X`. Those edges do not depend on `s`: a
+     joining row lies in `Ct`, the rows constant in `y_i` (`bci-2m-k4-rest.md` section 2), so all
+     its slices are one set `X`. So the pair keeps `X`.
+   - (Repair: the same fact is what makes the `y_i`-part of `R` harmless. `R` has on `g` the
+     `y_i`-part of `θ_{u,w}`, which need not be trivial; an edge of a row constant in `y_i` is
+     kept by a map of `g` iff its `V`-part keeps it, whatever it does to `s`.)
    - And `R` acts on `g` modulo `Per(X)` as `e_X(ζ_u) e_X(θ_{u,w}) e_X(ζ_w)^{-1} = 1`, by (G2).
 4. *The rest* (rows with empty or full slices, edges between clusters, uniformity, `Ψ ∈ L^{(k)}`)
    is as in Lemma C. ∎
@@ -151,8 +167,9 @@ Lemma G with `ζ_u = θ_{a,u}` and `ι_u = θ_{a,u}^M`: there (G2) is exact comp
   flatness condition on the family `(η_u)` along the joining rows.
 - If `x ∈ G` and `ε_c(x)` is a `ϖ'`-element, then `ε_c(x) ∈ ε_c(G_0)`: `x^M ∈ G_0`, with `M` as in
   Lemma C, has the same `L_c`-part. So `[x] = 1` in `Q_c`.
-- For any `x ∈ G`, `[x_{ϖ'}] = [x]` in `Q_c`: the order of `[x]` is a `ϖ`-number dividing
-  `ord x`.
+- For any `x ∈ G`, `[x_{ϖ'}] = 1` and `[x_ϖ] = [x]` in `Q_c`: `x_{ϖ'}` is a `ϖ'`-element and `Q_c`
+  a `ϖ`-group, and `x = x_ϖ x_{ϖ'}`. (Repair: an earlier version said `[x_{ϖ'}] = [x]`, which is
+  false whenever `[x] ≠ 1`. Nothing used it.)
 
 ## 3. Lemma G\*: bases chained along the classes
 
@@ -208,9 +225,16 @@ clusters with every level of `L_c` global.
      with `b_{j_0} = b_{j_0}(u) = b_{j_0}(w)`.
    - When `j_0 = 1` nothing about `L_X` is used, so outside levels are allowed there. ∎
 
-*Refinement.* The proof uses about the levels of `L_c \ Λ` only that every `θ_{u,w}` has
-multipliers of `ϖ'`-order there on every fibre of `K`. So `Λ` may be any set of levels of `L_c`
-outside which this holds. Every level carrying a bad multiplier must be in it.
+*Refinement* (repaired: stated as what the proof uses). About the levels of `L_c \ Λ` the proof
+uses only:
+- in step 2, that `θ_{b_1(u),u}` has multipliers of `ϖ'`-order there on the fibres of `Γ_u`;
+- in step 3, that `θ_{b_j(u),b_{j+1}(u)}`, `j < j_0`, has multipliers of `ϖ'`-order there on the
+  fibre `g` of each joining slice `X` with `j_0(X) > j`.
+
+So `Λ` may be any set of levels of `L_c` outside which this holds; "global" is one way to get it.
+With `Λ = ∅` (so `r = 0`, `b_1 = a`, `Y = 1`, `ζ_u = θ_{a,u}`, `ι_u = θ_{a,u}^M`) step 3 is exact
+composition and uses nothing, and step 2 asks exactly that no level of `L_c` be bad for `a`. So
+Lemma G\* with `Λ = ∅` *is* Lemma C, in full, not only where every level of `L_c` is global.
 
 *What it closes, in the table of `bci-2m-ostar.md` section 5 (any `k`).*
 - One non-global level `l*` (rows 5–7, 8a, 8b), when every joining row that sees an outside level
@@ -249,7 +273,10 @@ For `k = 5` (level 2, `L_K = {3, 4, 5}`):
   and seen by those at odd positions.
 
 The tests (section 5) realised (X), not (O′): in every R2 chord the joining rows that see 5 also
-saw a level of `Λ` with the finest classes, or were empty. **Both are open.**
+saw a level of `Λ` with the finest classes, or were empty. **Both are open.** (Later: the reason
+is that `c'` there has different multipliers at 5 on the two ends of every odd joining row, which
+makes those rows full in `y_5`. `bci-2m-ostar3.md` section 4 realises (O′) with a multiplier at 5
+that follows the position mod 3, and takes (X) further.)
 
 *Why Lemma G\* stops at (X).*
 - With crossing classes take joint bases `b_J`, `J = C(u) ∩ D(u)`. Then (G1) holds for
@@ -362,6 +389,9 @@ What this shows and does not show:
   difference with `perLevel` was not isolated. What survives is the per-level recipe, unproved.
 - On the crossing instances of `X45`, `lemmaG` and `lemmaG0` failed as predicted (section 4), and
   `perLevel` worked.
+- (Correction, `bci-2m-ostar3.md` section 1: for `|Λ| ≥ 2` the script composed `Y` in the order
+  opposite to Lemma G\*, so the `lemmaG` column tested the reversed map on O43, O45, O45q and R2
+  with `Λ` of two levels. A rerun in the right order worked on 7 O45 instances.)
 - `lemmaG0` (no `Y`) worked wherever `lemmaG` did. In these families the parts
   `(θ_{a,b})_{ϖ'}` act trivially on the joining slices that miss the bad level, so the factor `Y`
   is not exercised.
@@ -371,3 +401,61 @@ What this shows and does not show:
   - `H_2 = 0`, one cluster, positions `Z_6`;
   - elements conjugate to `t` by a uniform `π` (section 1, last item);
   - no full automorphism group.
+
+## 6. Second reading of sections 2–4
+
+Read line by line against `bci-2m-ostar.md` (sections 0–4) and `bci-2m-k5.md` (sections 3–4).
+Verdicts: **Lemma G holds; Lemma G\* holds; the analysis of section 4 is right.** The repairs
+are written in above. What was checked:
+
+- *`M_u` is a bijection on each fibre.* It is triangular: each `l`-part is `y_l ↦ λ y_l + β`
+  with `λ ≠ 0`, coefficients functions of the coarser input coordinates. It fixes `s`.
+- *Inside edges (step 2 of Lemma G).*
+  - The `(y_i, L_in)`-coordinates of `M_u(P)` and `ι_u(P)` agree for every point `P` of a fibre
+    of `Γ_u`. At `y_i` both are the identity. At `L_in \ L_B` the parts are equal as functions
+    of the input. At `L_c` the parts of `ζ_u` and `ι_u` depend only on the `L_c`-coordinates
+    ((T), (I)), and (G1) makes them equal.
+  - The question whether agreement of `L_c`-parts is enough when the `(L_in \ L_B)`-part of `ι_u`
+    is sheared over `L_c`-coordinates has the answer yes. The shear is a function of the input
+    point, which is the same for `M_u` and `ι_u` (repair in step 2).
+  - Only the fibres of `Γ_u` enter, hence the repair of (G1).
+- *Joining edges (step 3).*
+  - The pair `(M_u(f), M_u(g))` acts on `V/Per(X)` as `ζ_u`. The `l`-part of `ζ_u`, `l ∈ L_X`,
+    depends only on the `L_X`-coordinates, by (T), on every fibre of `K` (every joining row
+    joins every fibre).
+  - `R` acts on `V/Per(X)` as `e_X(ζ_u θ_{u,w} ζ_w^{-1})`, since `e_X` is a homomorphism and the
+    `L_X`-parts of `M_u(g)`, `M_w(g)` are those of `ζ_u`, `ζ_w`.
+  - The `y_i`-part of `R` is that of `θ_{u,w}` on `g`. It does no harm because joining rows are
+    constant in `y_i`. The note did not say so (repair).
+- *Lemma G\*: the construction.*
+  - `y_j(u)` depends only on `C_j(u)`, because `C_j(u)` determines `b_{j+1}(u)` by (Ch).
+  - `Y(u)` runs from `a` to `b_1(u)` through `b_r(u), …, b_2(u)`, with the convention
+    `θ_{x,y} θ_{y,z} = θ_{x,z}` of `bci-2m-ostar.md` (Lemma E).
+- *The `ϖ'`-parts.* Every `ϖ'`-part in the proof is the `ϖ'`-part of one element: `θ_{b_j,b_{j+1}}`
+  or `θ_{b_1,u}`. The proof uses only two identities:
+  - `e_X(x_{ϖ'}) = e_X(x)_{ϖ'}`, because `x_{ϖ'} = x^N` with `N ≡ 1` modulo the `ϖ'`-part of
+    `ord x` and `N ≡ 0` modulo its `ϖ`-part, and `ord e_X(x)` divides `ord x`;
+  - `z_{ϖ'} = z` for a `ϖ'`-element `z`, applied to the unitriangular `e_X(θ_{b_j, b_{j+1}})`.
+
+  `ι_u = Y(u) (θ_{b_1(u),u})_{ϖ'}` is a product of `ϖ'`-parts, not the `ϖ'`-part of a product. It
+  is used only through `ι_u ∈ G_0` and through the homomorphism `ε_c`. No `ϖ'`-part of a composite
+  is taken anywhere. The one false statement about `ϖ'`-parts was in the reformulation of
+  section 2, which nothing uses (repaired).
+- *Where (Ch) and (Out) are used.*
+  - (Ch): in the construction (`y_j` well defined), in (G1) (`u ~ b_1(u)` at every `l_j`), and in
+    step 3 for `j ≥ j_0` (`b_j(u) = b_j(w)`).
+  - (Out): once, in step 3 for `j < j_0` when `j_0 > 1`. There it makes every level of `L_X`
+    global or in `Λ`, so that `e_X(θ_{b_j,b_{j+1}})` is unitriangular.
+- *Telescoping.* It is exact: `e_X(Y(u)) = e_X(T) e_X(θ_{b_{j_0}(u), b_1(u)})`, and the same for
+  `w`, with the same `T` and `b_{j_0}`. When `j_0 = 1` the identity holds in `G` itself.
+- *Lemma C inside Lemma G\*.* As written ("where every level of `L_c` is global") it is right
+  but weaker than possible. With the refinement stated as what the proof uses, `Λ = ∅` gives
+  Lemma C exactly (repair).
+- *Section 4.*
+  - The counterexample to `(αβ)_{ϖ'} = α_{ϖ'} β` is right: `y ↦ μ(y + 1)` with `μ` of order 5
+    has order 5.
+  - The partial step for (X) is right as far as it goes. `bci-2m-ostar3.md` section 3 proves
+    the (P1) step it leaves open, at the higher crossing level, from a consequence of (T) that
+    crossing classes force.
+  - The heuristic for (O′) is superseded by `bci-2m-ostar3.md` section 4.
+

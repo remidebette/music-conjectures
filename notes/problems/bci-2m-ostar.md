@@ -343,5 +343,6 @@ every cluster without a non-global level of `L_c`, and on those with one at the 
 
 `bci-2m-ostar2.md` has the second reading of this note (its section 1). It also has Lemma G, which
 reduces the class step to elements of `G` alone, and Lemma G\*, which closes rows 8a–8c under a
-chain condition on the classes and a condition on the outside levels. What it leaves open is
-(O\*\*\*) there: crossing classes, and outside levels on joining rows that miss the finest bad level.
+chain condition on the classes and a condition on the outside levels; a second reader found both
+sound (its section 6). What it leaves open is (O\*\*\*) there: crossing classes, and outside levels
+on joining rows that miss the finest bad level. `bci-2m-ostar3.md` narrows that to (O⁴).

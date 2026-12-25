@@ -29,6 +29,10 @@
 //               (classes u mod 2); multipliers 3^(pos mod 3) at level 4, (−1)^pos at level 5
 //   R2, R2q     L_in = {3, 4}; joining rows at even D see 3, 4, 5 (4 over 3), at odd D see 3, 5 (5 outside)
 //   (the last six: bci-2m-ostar2.md section 5)
+//   O2          (O′) with 3 bad below the global 4 (Lemma F does not apply): 3 seen inside and by the rows
+//               at 2, 4; 4 by every row; 5 outside, by the row at 3 only (multiplier −1 at 3 by parity only)
+//   O1, O1q     (O′): 4 inside, bad, seen by the joining rows at 2, 4; 5 outside, seen by the row at 3 only
+//               (bci-2m-ostar3.md section 4)
 // Tests, for c', unit powers of it, and elements c' λ (λ a y4- or y5-translation constant on components):
 //   babai  conjType (fail = a BCI counterexample, printed with the chord)
 //   psi    class-step maps Ψ = Φ_0 ∘ M_u^{-1} (M_u fixes y2; its y_l-part is the l-part of a source map,
@@ -37,12 +41,18 @@
 //          lemmaC   levels of L_B from θ_{0,u}, levels of L_in \ L_B from θ_{0,u}^M (y2-part killed)
 //          lemmaF   as lemmaC, but each bad level from θ_{b,u}, b the base of the class of u at that level
 //          perLevel every level from θ_{a_l(u),u}, a_l(u) the base of the l-class (the (O4*) candidate)
+//          perLevelPow  every level from the ϖ'-part of θ_{a_l(u),u}; iotaIn: the map ι of bci-2m-ostar3.md
+//                   section 3 checked on the inside row only
 //          lemmaG   Lemma G* of bci-2m-ostar2.md: L_B-parts from ζ_u = Y(u) θ_{b_1(u),u}, the rest of L_in from
-//                   ι_u = Y(u) (θ_{b_1(u),u})_{ϖ'}; lemmaG0 the same with Y = 1 (a control)
+//                   ι_u = Y(u) (θ_{b_1(u),u})_{ϖ'}; lemmaG0 the same with Y = 1 (a control); lemmaGp Lemma G*′
+//                   of bci-2m-ostar3.md (outside levels from ξ_u = T_j(u) θ_{b_j(u),u}), tag OUTP when (Out′) fails
+//   probes indXY (crossing levels X < Y: the Y-part of θ does not depend on y_X), powL (the L-part of
+//          θ_{a_L(u),u} equals that of its ϖ'-part); IND-FAIL is printed when (Ind) fails
 //   tags   L_in, L_B, L_c = L_in ∩ L_B, the bad levels, the nests, (H*), and whether the hypotheses of
 //          Lemma C and Lemma F hold.
 // Usage: node scripts/bci_2m_ostar.js P1,..,P5 FAMILIES COUNT CHORDS SEED TIMELIMIT_S
-//   OS_POW unit powers per chord (default 1), OS_LAMBDA elements c' λ per chord (default 2), OS_RHO
+//   OS_POW unit powers per chord (default 1), OS_LAMBDA elements c' λ per chord (default 2), OS_MIX regular
+//   words in c', its unit powers, t and the λ per chord (default 0), OS_RHO
 //   density scale (default 0.5), OS_MAXA largest chord (default 7000).
 //   A line CHORD with the running tallies is printed after each chord (the last one counts if a run is cut off).
 'use strict';
@@ -54,7 +64,7 @@ const P = (process.argv[2] || '3,5,7,11,13').split(',').map(Number);
 const FAMS = (process.argv[3] || 'C5,O2s,F5,F4,O5,O43,O45,O43q,O45q,X45,X45b,R2,R2q').split(',');
 const COUNT = +(process.argv[4] || 4), CHORDS = +(process.argv[5] || 2);
 let seed = +(process.argv[6] || 1);
-const TL = +(process.argv[7] || 280) * 1000, NPOW = +(process.env.OS_POW ?? 1), NLAM = +(process.env.OS_LAMBDA ?? 2);
+const TL = +(process.argv[7] || 280) * 1000, NPOW = +(process.env.OS_POW ?? 1), NLAM = +(process.env.OS_LAMBDA ?? 2), NMIX = +(process.env.OS_MIX ?? 0);
 const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const ri = (k) => Math.floor(rnd() * k);
 const pick = (a) => a[ri(a.length)];
@@ -155,12 +165,21 @@ const FAM = {
   // an outside level seen by joining rows that miss the bad level: L_in = {3, 4}, 5 only on joining rows
   R2: { SG: [4, 5], kappa: ['none'], in: [[4, 'd3'], [5, 'all']], ev: ['S'], od: ['T35'] },
   R2q: { SG: [5], mult: { 4: [2, 3] }, kappa: ['none'], in: [[4, 'd3'], [5, 'all']], ev: ['S'], od: ['T35'] },
+  // (O′) by design (bci-2m-ostar3.md section 4): 4 inside, nested over 3, seen by the joining rows at 2, 4
+  // (classes u mod 2, multiplier (−1)^pos, bad); 5 outside, seen by the joining row at 3 only, which misses 4
+  // (multiplier (−1)^[pos mod 3 = 1] at 5: it differs at positions 2 apart, so the rows at 2, 4 are full in y5)
+  O1: { SG: [], mult: { 4: [2, -1], 5: [3, -1] }, kappa: ['none'], in: [[4, 'd3'], [5, 'all']], byD: [null, ['T3'], ['S'], ['T35'], ['S'], ['T3']] },
+  // the same with multiplier 3 (order 5 mod 11) at level 4 by parity, and 4 nested over 3 on the rows at 2, 4
+  // (O′) outside Lemma F: 3 bad (multiplier (−1)^pos), seen inside and by the rows at 2, 4; 4 global (every row
+  // and the inside row see it), so l* = 3 is not the largest level of L_c; 5 outside, seen by the row at 3 only
+  O2: { SG: [], mult: { 3: [2, -1], 5: [3, -1] }, kappa: ['none'], in: [[5, 'all']], byD: [null, ['T4'], ['T34'], ['T45'], ['T34'], ['T4']] },
+  O1q: { SG: [], mult: { 4: [2, 3], 5: [3, -1] }, kappa: ['none'], in: [[4, 'd3'], [5, 'all']], byD: [null, ['T3'], ['S'], ['T35'], ['S'], ['T3']] },
 };
 const ROLE = {
   T3: [[2, 'all'], [4, 'all'], [5, 'all']], T34: [[2, 'all'], [5, 'all']], T35: [[2, 'all'], [4, 'all']],
   S35: [[2, 'all'], [4, 'all']], S5: [[2, 'all'], [5, 'd34']], S5o: [[2, 'all'], [5, 'd3']],
   S4: [[2, 'all'], [4, 'd3'], [5, 'all']], S: [[2, 'all'], [4, 'd3']], S45: [[2, 'all'], [4, 'd3'], [5, 'd34']],
-  S4n: [[2, 'all'], [5, 'all'], [4, 'd3']], S5n: [[2, 'all'], [4, 'all'], [5, 'd3']],
+  S4n: [[2, 'all'], [5, 'all'], [4, 'd3']], T45: [[2, 'all'], [3, 'all']], T4: [[2, 'all'], [3, 'all'], [5, 'all']], S5n: [[2, 'all'], [4, 'all'], [5, 'd3']],
 };
 function makeElement(fam) {
   const F = FAM[fam], [, P2, P3, P4, P5] = P;
@@ -169,12 +188,14 @@ function makeElement(fam) {
   const b2 = rnd() < 0.5 ? ri(P2) : 0;
   U.a.push((pos) => (pos % 2 ? 2 : 1)); U.b.push(() => b2);
   const b3 = Array.from({ length: P2 }, () => ri(P3)), m3 = pick(['c', 'y2']);
-  U.a.push(() => 1); U.b.push((pos) => b3[m3 === 'c' ? 0 : yc(pos, 2)]);
+  const mu3 = F.mult && F.mult[3];
+  U.a.push(mu3 ? (pos) => (pos % 2 ? P3 - 1 : 1) : () => 1); U.b.push((pos) => b3[m3 === 'c' ? 0 : yc(pos, 2)]);
   for (const l of [4, 5]) {
     const p = P[l - 1], sg = F.SG.includes(l), mu = F.mult && F.mult[l];
     // mult[l] = [r, g]: multiplier g^(pos mod r) (g = −1 allowed); SG: −1 on odd positions
     const pw = (g, e) => { let x = 1; for (let j = 0; j < e; j++) x = md(x * g, p); return x; };
-    U.a.push(mu ? (pos) => pw(mu[1], pos % mu[0]) : sg ? (pos) => (pos % 2 ? p - 1 : 1) : () => 1);
+    // mult [3, −1] at a level: (−1)^[pos mod 3 = 1]
+    U.a.push(mu && mu[0] === 3 && mu[1] === -1 ? (pos) => (pos % 3 === 1 ? p - 1 : 1) : mu ? (pos) => pw(mu[1], pos % mu[0]) : sg ? (pos) => (pos % 2 ? p - 1 : 1) : () => 1);
     const bl = ri(p); U.b.push(() => bl);
   }
   const kind = pick(F.kappa);
@@ -270,6 +291,7 @@ function conjType(c, ctx) {
   ctx.cache.set(key, res); return res;
 }
 const bump = (o, key, f) => { o[key] = o[key] || {}; for (const [a, v] of Object.entries(f)) o[key][a] = (o[key][a] || 0) + (v === true ? 1 : v === false ? 0 : v); };
+const isAutIn = (psi, ctx) => { for (let x = 0; x < n; x++) { const px = psi[x]; if (px >= n) return false; for (const a of ctx.A) { if (a % M2Q) continue; const pb = psi[n + (x + a) % n]; if (pb < n || !ctx.ASb[md(pb - n - px, n)]) return false; } } return true; };
 const isAut = (psi, ctx) => { for (let x = 0; x < n; x++) { const px = psi[x]; if (px >= n) return false; for (const a of ctx.A) { const pb = psi[n + (x + a) % n]; if (pb < n || !ctx.ASb[md(pb - n - px, n)]) return false; } } return true; };
 
 // ---------- the class step at level 2 ----------
@@ -325,7 +347,19 @@ function runPsi(c0, ctx, kc, an, st, rec, info) {
   const hypG = chain && outOK;
   const bj = (j, u) => (j < Lam.length ? base[Lam[j]](u) : 0);
   const zC = new Map(), iC = new Map();
-  const Yof = (u) => { let Y = ident(); for (let j = 0; j < Lam.length; j++) { const y = varpiPrimePart(theta(bj(j, u), bj(j + 1, u))); if (!y) return null; Y = compose(Y, inverse(y)); } return Y; };
+  // T_j(u) = y_{r−1}^{-1} ∘ ⋯ ∘ y_j^{-1} (0-indexed, y_j = (θ_{b_j(u), b_{j+1}(u)})_{ϖ'}), Y(u) = T_0(u). The factors
+  // compose so that Y(u) runs from a to b_0(u) like θ_{a,b_0(u)} (bci-2m-ostar3.md section 1: an earlier version
+  // composed them in the opposite order, which differs from Lemma G* when |Λ| ≥ 2)
+  const Tof = (u, j0) => { let Y = ident(); for (let j = j0; j < Lam.length; j++) { const y = varpiPrimePart(theta(bj(j, u), bj(j + 1, u))); if (!y) return null; Y = compose(inverse(y), Y); } return Y; };
+  const Yof = (u) => Tof(u, 0);
+  // Lemma G*′ (bci-2m-ostar3.md section 4): an outside level l_o takes its part from ξ_u = T_j(u) θ_{b_j(u),u},
+  // j = j_0 of the joining rows that see l_o ((Out′): they all have the same j_0; j_0(D) is the first index of
+  // the finest partition among the levels of Λ that D sees, r = |Λ| if none)
+  const gidx = Lam.map((l, j) => Lam.findIndex((l2) => samePart(l2, l)));
+  const j0of = (D) => { let j0 = Lam.length; Lam.forEach((l, j) => { if (an.seen[D].has(l)) j0 = Math.min(j0, gidx[j]); }); return j0; };
+  const jOut = {}; let outP = true;
+  for (const D of an.B) for (const l of an.seen[D]) if (!an.Lin.has(l)) { const j0 = j0of(D); if (jOut[l] === undefined) jOut[l] = j0; else if (jOut[l] !== j0) outP = false; }
+  const xC = new Map(); const xi = (u, j) => { const key = u * 16 + j; if (!xC.has(key)) { const T = Tof(u, j); xC.set(key, T ? compose(T, theta(bj(j, u), u)) : undefined); } return xC.get(key); };
   const zeta = (u, useY) => { const key = u * 2 + (useY ? 1 : 0); if (!zC.has(key)) { const Y = useY ? Yof(u) : ident(); zC.set(key, Y ? compose(Y, theta(bj(0, u), u)) : undefined); } return zC.get(key); };
   const iota = (u, useY) => { const key = u * 2 + (useY ? 1 : 0); if (!iC.has(key)) { const Y = useY ? Yof(u) : ident(), tm = varpiPrimePart(theta(bj(0, u), u)); iC.set(key, Y && tm ? compose(Y, tm) : undefined); } return iC.get(key); };
   const phi0C = new Map(); const phi0 = (u) => { if (!phi0C.has(u)) phi0C.set(u, compose(tpow(U_(u).x), U_(u).q)); return phi0C.get(u); };
@@ -334,7 +368,10 @@ function runPsi(c0, ctx, kc, an, st, rec, info) {
     lemmaC: (l, u) => (an.LB.has(l) ? theta(0, u) : an.Lin.has(l) ? thetaM(0, u) : null),
     lemmaF: (l, u) => (bad.includes(l) ? theta(base[l](u), u) : an.LB.has(l) ? theta(0, u) : an.Lin.has(l) ? thetaM(0, u) : null),
     perLevel: (l, u) => theta(base[l](u), u),
+    // bci-2m-ostar3.md: every level from the ϖ'-part of θ_{a_l(u),u} (the map ι of (P1), checked on all edges)
+    perLevelPow: (l, u) => thetaM(base[l](u), u),
     lemmaG: (l, u) => (an.LB.has(l) ? zeta(u, true) : an.Lin.has(l) ? iota(u, true) : null),
+    lemmaGp: (l, u) => (!outP || !chain ? undefined : an.Lin.has(l) ? (an.LB.has(l) ? zeta(u, true) : iota(u, true)) : xi(u, jOut[l] ?? Lam.length)),
     lemmaG0: (l, u) => (an.LB.has(l) ? zeta(u, false) : an.Lin.has(l) ? iota(u, false) : null),
   };
   const build = (src) => {
@@ -369,10 +406,36 @@ function runPsi(c0, ctx, kc, an, st, rec, info) {
     const aut = isAut(psi, ctx), uni = aut && uniformOK(psi);
     res[name] = aut && uni ? 'ok' : aut ? 'notUniform' : 'notAut';
   }
+  // bci-2m-ostar3.md: ι (levels of L_c from (θ_{a_l(u),u})_{ϖ'}, the rest of L_in from θ_{0,u}^M), checked on the
+  // edges of the inside row only: this is (P1) for the per-level map, without the joining rows
+  { let psi = null; try { psi = build((l, u) => (an.Lc.includes(l) ? thetaM(base[l](u), u) : an.Lin.has(l) ? thetaM(0, u) : theta(0, u))); } catch (e) { psi = null; }
+    res.iotaIn = psi ? (isAutIn(psi, ctx) ? 'ok' : 'notAut') : 'noParts'; }
+  // probes (bci-2m-ostar3.md sections 2, 3): (Ind) for crossing pairs, and whether the l-part of θ_{a_l(u),u}
+  // equals that of its ϖ'-part (the quantity (P1) needs), on sampled points of the fibres of K
+  const partAt = (th, side, h, l, low) => { const v = dec(h).slice(0, 2).concat(low); const pos = enc(v.concat(new Array(k + 1 - v.length).fill(0))) % N[l - 1]; const hi = []; for (let i = l; i < k; i++) hi.push(0); return levelMap(th, side, pos, l, hi); };
+  const rlow = (l) => { const w = []; for (let i = 2; i < l; i++) w.push(ri(P[i - 1])); return w; }; // coordinates of the levels 2..l−1
+  const refines = (l1, l2) => { for (let u = 0; u < m; u++) if (base[l2](u) !== base[l2](base[l1](u))) return false; return true; };
+  const probe = {};
+  for (const l1 of Lam) for (const l2 of Lam) if (l1 < l2 && !refines(l1, l2) && !refines(l2, l1)) {
+    let indOK = true;
+    for (let u = 0; u < m && indOK; u++) for (const th of [theta(base[l2](u), u), theta(0, u), theta(base[l1](u), u)]) for (let t = 0; t < 6 && indOK; t++) {
+      const h = ri(m), side = ri(2), low = rlow(l2), ref = partAt(th, side, h, l2, low);
+      for (let y = 0; y < P[l1 - 1] && indOK; y++) { low[l1 - 2] = y; const pm = partAt(th, side, h, l2, low); if (!ref || !pm || pm[0] !== ref[0] || pm[1] !== ref[1]) indOK = false; }
+    }
+    probe['ind' + l1 + l2] = indOK;
+    if (!indOK) rec('IND-FAIL', `${l1}<${l2} ${info}`);
+  }
+  for (const l of an.Lc) {
+    let agree = true;
+    for (let u = 0; u < m && agree; u++) { const th = theta(base[l](u), u), tm = thetaM(base[l](u), u); if (!tm) { agree = false; break; }
+      for (let t = 0; t < 8 && agree; t++) { const side = ri(2), low = rlow(l), a1 = partAt(th, side, u, l, low), a2 = partAt(tm, side, u, l, low); if (!a1 || !a2 || a1[0] !== a2[0] || a1[1] !== a2[1]) agree = false; } }
+    probe['pow' + l] = agree;
+  }
   let nontriv = false; for (let u = 0; u < m && !nontriv; u++) { const lm = levelMap(phi0(u), 0, u, 2, new Array(k - 2).fill(0)); if (lm && lm[0] !== 1) nontriv = true; }
-  const tag = `Lin=${[...an.Lin].sort().join('')} LB=${[...an.LB].sort().join('')} Lc=${an.Lc.join('')} bad=${bad.join('') || '-'} Lam=${Lam.join('') || '-'}${chain ? '' : ' CROSS'}${outOK ? '' : ' OUT'} H*=${an.Hfails.length ? 'fails:' + an.Hfails.join(',') : 'holds'} hyp=${hypC ? 'C' : hypF ? 'F' : 'open'}${hypG ? '+G' : ''}`;
-  bump(st, 'psi ' + tag, { inst: 1, classNontriv: nontriv, y2only: res.y2only === 'ok', lemmaC: res.lemmaC === 'ok', lemmaF: res.lemmaF === 'ok', perLevel: res.perLevel === 'ok', lemmaG: res.lemmaG === 'ok', lemmaG0: res.lemmaG0 === 'ok' });
+  const tag = `Lin=${[...an.Lin].sort().join('')} LB=${[...an.LB].sort().join('')} Lc=${an.Lc.join('')} bad=${bad.join('') || '-'} Lam=${Lam.join('') || '-'}${chain ? '' : ' CROSS'}${outOK ? '' : ' OUT'}${outP ? '' : ' OUTP'} H*=${an.Hfails.length ? 'fails:' + an.Hfails.join(',') : 'holds'} hyp=${hypC ? 'C' : hypF ? 'F' : 'open'}${hypG ? '+G' : ''}`;
+  bump(st, 'psi ' + tag, { inst: 1, classNontriv: nontriv, y2only: res.y2only === 'ok', lemmaC: res.lemmaC === 'ok', lemmaF: res.lemmaF === 'ok', perLevel: res.perLevel === 'ok', perLevelPow: res.perLevelPow === 'ok', iotaIn: res.iotaIn === 'ok', ...Object.fromEntries(Object.entries(probe).map(([a, v]) => [a, v ? 1 : 0])), lemmaG: res.lemmaG === 'ok', lemmaGp: res.lemmaGp === 'ok', lemmaG0: res.lemmaG0 === 'ok' });
   if (hypG && res.lemmaG !== 'ok') rec('LEMMA-G-FAIL ' + res.lemmaG, `${tag} ${info}`);
+  if (chain && outP && res.lemmaGp !== 'ok') rec('LEMMA-GP-FAIL ' + res.lemmaGp, `${tag} ${info}`);
   if (process.env.OS_DEBUG) console.log('DEBUG-RES', JSON.stringify(res));
   if (hypC && res.lemmaC !== 'ok') rec('LEMMA-C-FAIL ' + res.lemmaC, `${tag} ${info}`);
   if (hypF && res.lemmaF !== 'ok') rec('LEMMA-F-FAIL ' + res.lemmaF, `${tag} ${info}`);
@@ -399,11 +462,19 @@ for (const fam of FAMS) {
       const once = new Set();
       const rec = (type, inf) => { st.fails = st.fails || {}; st.fails[type] = (st.fails[type] || 0) + 1; if (once.has(type)) return; once.add(type); if (printed++ < 40) console.log('FAIL', type, inf, 'chord size', A.length, 'roles', pl.role.join(',')); };
       const elems = [c0]; for (let q = 0; q < NPOW; q++) elems.push(power(c0, pick(units)));
+      const lams = [];
       for (let q = 0; q < NLAM; q++) {
         const l = pick([4, 5]), gl = kc.g[l], N0 = kc.NS[l][0] ?? 0, gam = Array.from({ length: gl }, () => ri(P[l - 1])), lam = new Int32Array(V);
         for (let x = 0; x < n; x++) { const Pp = x % N[l - 1], v = dec(x), w = v.slice(); v[l] = md(v[l] + gam[Pp % gl], P[l - 1]); w[l] = md(w[l] + gam[md(Pp - N0, gl)], P[l - 1]); lam[x] = enc(v); lam[n + x] = n + enc(w); }
         if (!isAut(lam, ctx)) { bump(st, 'lambda', { notAut: 1 }); continue; }
+        lams.push(lam);
         const c2 = compose(c0, lam); if (regular(c2)) { elems.push(c2); bump(st, 'lambda', { regular: 1 }); } else bump(st, 'lambda', { notRegular: 1 });
+      }
+      // OS_MIX: regular words in c', t and the λ found (bci-2m-ostar3.md section 5), not of the form π t π^{-1}
+      for (let q = 0, tries = 0; q < NMIX && tries < 40 * NMIX; tries++) {
+        const fac = [c0, power(c0, pick(units)), tpow(1 + ri(n - 1)), ...lams]; let w = c0;
+        for (let j = 0, L = 2 + ri(4); j < L; j++) w = compose(pick(fac), w);
+        if (regular(w)) { elems.push(w); q++; bump(st, 'mix', { regular: 1 }); }
       }
       for (const c of elems) {
         if (Date.now() - t0 > TL + 60000) break;
