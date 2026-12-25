@@ -9,20 +9,18 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
 * `TilingCanons.fugledeOnClock_ninety`: on a pulse cycle of `90 = 2·3²·5` pulses, a nonempty
   rhythm tiles if and only if it is spectral.
 * `TilingCanons.exists_isTiling_of_card_eq_thirty`: on `180 = 2²·3²·5` pulses, a spectral rhythm
-  of 30 onsets tiles. With the steps already proved, the spectral rhythms of `180` pulses that are
-  not known here to tile are those of 15 onsets.
+  of 30 onsets tiles. The other sizes of 180 pulses are in `SpectralOneHundredEighty.lean`.
 
 **Sources.** 90 is of the form `p^n q r`: T. Zhang, *A group ring approach to Fuglede's conjecture
 in cyclic groups*, Combinatorica 44 (2024) 393-416, Theorem 1.2, p. 2 of arXiv:2210.15174v2. The
-proof here follows instead
-A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*, preprint (not
-refereed), doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8 (Proposition 7 pp. 7-8), for the
-sizes `p c` with `p ∤ c` and `b < p c` (`SpectralTwoDigitsTiling.lean`): 15 onsets on 90
-(`p = 3`, `b = 10`), 30 onsets on 180 (`p = 3`, `b = 20`). The other sizes on 90 follow from the removal of an odd
-prime (`SpectralUnusedPrimePower.lean`) and from the classes modulo a cofactor
-(`SpectralCofactorClasses.lean`). The common complements in `ℤ/10` and `ℤ/20` are proved here:
-`{0, 5}` in `ℤ/10`; `{0, 5}` or `{0, 10}` in `ℤ/20`, as level 1 of the spectrum for the prime 2
-is there or not (Uyar's Theorem A on `ℤ/20`, there in general).
+proof here follows instead A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n
+q^a m*, preprint (not refereed), doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8 (Proposition 7 pp.
+7-8), for the sizes `p c` with `p ∤ c` and `b < p c` (`SpectralTwoDigitsTiling.lean`): 15 onsets on
+90 (`p = 3`, `b = 10`), 30 onsets on 180 (`p = 3`, `b = 20`). The other sizes on 90 follow from the
+removal of an odd prime (`SpectralUnusedPrimePower.lean`) and from the classes modulo a cofactor
+(`SpectralCofactorClasses.lean`). The common complements in `ℤ/10` and `ℤ/20` are proved here: `{0,
+5}` in `ℤ/10`; `{0, 5}` or `{0, 10}` in `ℤ/20`, as level 1 of the spectrum for the prime 2 is there
+or not (Uyar's Theorem A on `ℤ/20`, there in general).
 -/
 
 @[expose] public section
@@ -69,53 +67,70 @@ theorem complement_ten (Y₀ : Finset (ZMod 10)) :
   rw [hY] at this
   exact absurd this (by decide)
 
+/-- **A common complement of two points.** Let 4 divide `n` and not `c`, let `u` have order 4 and
+`v` order 2 in `ℤ/n`. Every set of size `c` with spectrum `Y₀` has no difference in common with
+`{0, u}` if level 1 of `Y₀` for the prime 2 is there, and with `{0, v}` if not. -/
+theorem complement_of_order_four {n c : ℕ} [NeZero n] (h4n : 4 ∣ n) (hc : ¬ 4 ∣ c)
+    (hcn : 2 * c = n) {u v : ZMod n} (hu0 : 0 ≠ u) (hv0 : 0 ≠ v)
+    (hu : n / Nat.gcd (-(0 - u)).val n = 4)
+    (hu' : n / Nat.gcd (-(u - 0)).val n = 4) (hv : n / Nat.gcd (-v).val n = 2) (hvv : 0 - v = v)
+    (Y₀ : Finset (ZMod n)) :
+    ∃ D : Finset (ZMod n), D.card * c = n ∧
+      ∀ X : Finset (ZMod n), ZMod.IsSpectralPair X Y₀ → X.card = c →
+        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ := by
+  classical
+  by_cases h10 : ∑ y ∈ Y₀, stdAddChar (y * v) = 0
+  · refine ⟨{0, u}, by rw [Finset.card_pair hu0, hcn],
+      fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
+    by_contra hne
+    have hsum := hX.symm.sum_stdAddChar_sub_eq_zero hx₁ hx₂ hne
+    have hY : Y₀.card = c := by rw [← hX.card_eq, hXc]
+    have h2 := cyclotomic_dvd_of_sum_eq_zero h10
+    rw [hv] at h2
+    have h4 : cyclotomic 4 ℤ ∣ setMaskPoly Y₀ := by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hd₁ hd₂
+      rcases hd₁ with rfl | rfl <;> rcases hd₂ with rfl | rfl
+      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
+      · rw [hxd] at hsum
+        have := cyclotomic_dvd_of_sum_eq_zero hsum
+        rwa [hu] at this
+      · rw [hxd] at hsum
+        have := cyclotomic_dvd_of_sum_eq_zero hsum
+        rwa [hu'] at this
+      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
+    have hsub : ({2, 4} : Finset ℕ) ⊆ primePowCyclotomicDivisors Y₀ := by
+      intro s hs
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+      rcases hs with rfl | rfl
+      · exact mem_primePowCyclotomicDivisors_iff.2
+          ⟨(by norm_num : 2 ∣ 4).trans h4n, Nat.prime_two.isPrimePow, h2⟩
+      · exact mem_primePowCyclotomicDivisors_iff.2
+          ⟨h4n, ⟨2, 2, Nat.prime_two.prime, by norm_num, rfl⟩, h4⟩
+    have h1 := (Finset.prod_dvd_prod_of_subset _ _ Nat.minFac hsub).trans (prod_minFac_dvd_card Y₀)
+    rw [hY, show ∏ s ∈ ({2, 4} : Finset ℕ), Nat.minFac s = 4 by decide] at h1
+    exact hc h1
+  · refine ⟨{0, v}, by rw [Finset.card_pair hv0, hcn],
+      fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
+    by_contra hne
+    have hsum := hX.symm.sum_stdAddChar_sub_eq_zero hx₁ hx₂ hne
+    have h10' : x₁ - x₂ = v := by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hd₁ hd₂
+      rcases hd₁ with rfl | rfl <;> rcases hd₂ with rfl | rfl
+      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
+      · rw [hxd, hvv]
+      · rw [hxd, sub_zero]
+      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
+    rw [h10'] at hsum
+    exact h10 hsum
+
 /-- **The common complement in `ℤ/20`.** Every set of size 10 with spectrum `Y₀` tiles with
 `{0, 5}` if level 1 of `Y₀` for the prime 2 is there, and with `{0, 10}` if not. -/
 theorem complement_twenty (Y₀ : Finset (ZMod 20)) :
     ∃ D : Finset (ZMod 20), D.card * 10 = 20 ∧
       ∀ X : Finset (ZMod 20), ZMod.IsSpectralPair X Y₀ → X.card = 10 →
-        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ := by
-  classical
-  by_cases h10 : ∑ y ∈ Y₀, stdAddChar (y * 10) = 0
-  · refine ⟨{0, 5}, by decide, fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
-    by_contra hne
-    have hsum := hX.symm.sum_stdAddChar_sub_eq_zero hx₁ hx₂ hne
-    have hY : Y₀.card = 10 := by rw [← hX.card_eq, hXc]
-    have h2 := cyclotomic_dvd_of_sum_eq_zero h10
-    rw [show 20 / Nat.gcd (-(10 : ZMod 20)).val 20 = 2 by decide] at h2
-    have h4 : cyclotomic 4 ℤ ∣ setMaskPoly Y₀ := by
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hd₁ hd₂
-      rcases hd₁ with rfl | rfl <;> rcases hd₂ with rfl | rfl
-      · exact absurd (sub_eq_zero.1 (by rw [hxd]; decide)) hne
-      · rw [hxd] at hsum
-        have := cyclotomic_dvd_of_sum_eq_zero hsum
-        rwa [show 20 / Nat.gcd (-((0 : ZMod 20) - 5)).val 20 = 4 by decide] at this
-      · rw [hxd] at hsum
-        have := cyclotomic_dvd_of_sum_eq_zero hsum
-        rwa [show 20 / Nat.gcd (-((5 : ZMod 20) - 0)).val 20 = 4 by decide] at this
-      · exact absurd (sub_eq_zero.1 (by rw [hxd]; decide)) hne
-    have hsub : ({2, 4} : Finset ℕ) ⊆ primePowCyclotomicDivisors Y₀ := by
-      intro s hs
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl
-      · exact mem_primePowCyclotomicDivisors_iff.2 ⟨by norm_num, Nat.prime_two.isPrimePow, h2⟩
-      · exact mem_primePowCyclotomicDivisors_iff.2
-          ⟨by norm_num, ⟨2, 2, Nat.prime_two.prime, by norm_num, rfl⟩, h4⟩
-    have h1 := (Finset.prod_dvd_prod_of_subset _ _ Nat.minFac hsub).trans (prod_minFac_dvd_card Y₀)
-    rw [hY] at h1
-    exact absurd h1 (by decide)
-  · refine ⟨{0, 10}, by decide, fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
-    by_contra hne
-    have hsum := hX.symm.sum_stdAddChar_sub_eq_zero hx₁ hx₂ hne
-    have h10' : x₁ - x₂ = 10 := by
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hd₁ hd₂
-      rcases hd₁ with rfl | rfl <;> rcases hd₂ with rfl | rfl
-      · exact absurd (sub_eq_zero.1 (by rw [hxd]; decide)) hne
-      · rw [hxd]; decide
-      · rw [hxd]; decide
-      · exact absurd (sub_eq_zero.1 (by rw [hxd]; decide)) hne
-    rw [h10'] at hsum
-    exact h10 hsum
+        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ :=
+  complement_of_order_four (u := 5) (v := 10) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) Y₀
 
 /-- The same as `exists_isTiling_of_twoDigits` on a pulse cycle of `N = p ^ 2 * b` pulses. -/
 theorem exists_isTiling_of_twoDigits_of_eq {N p b c : ℕ} [NeZero N] [Fact p.Prime] [NeZero b]

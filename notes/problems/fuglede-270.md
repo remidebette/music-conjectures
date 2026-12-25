@@ -12,9 +12,10 @@ computations.
 
 **Result (computed) for 15 onsets.** No 15-onset rhythm of ℤ/270 is spectral without tiling.
 
-**Result for 45 onsets: one zero set left.** The first two steps leave nine zero sets. The third
-step rules out eight; for {3, 9, 10, 30, 90, 135, 270} it did not decide whether a non-tiling
-rhythm has it.
+**Result (Lean) for 45 onsets.** Every spectral rhythm of 45 onsets tiles
+(`exists_isTiling_of_card_eq_fortyFive`, `SpectralOddSize.lean`; the argument is at the end of this
+note). The computation alone left one zero set: its first two steps leave nine, the third rules out
+eight and did not decide {3, 9, 10, 30, 90, 135, 270}.
 
 ## The steps
 
@@ -87,7 +88,7 @@ The nine zero sets of 45 onsets, all with 90, 135 and 270, with step 3:
 | {3, 5, 18, 27, 30, 45, 54, 90, 135, 270} | undecided | no rhythm, 68 nodes |
 | {3, 5, 6, 18, 27, 30, 45, 54, 90, 135, 270} | undecided | no rhythm, 62 nodes |
 
-## Where 45 onsets stops
+## Where the computation for 45 onsets stops
 
 On {3, 9, 10, 30, 90, 135, 270} the linear relaxation is weak: none of its 43 cases closed within
 300 nodes, nor the first four tried within 2,000 nodes (about 4 minutes each), and its case "no 5"
@@ -99,6 +100,24 @@ give to the linear relaxation. For example, the fibre argument of
 When 10, 30, 90 and 270 are all in Z_A, G₀ − G₁ is therefore a multiple of Φ₅(y²⁷): it is constant
 on the cosets of the subgroup of order 5. That splits A into whole cosets of the subgroup of
 order 5 of ℤ/270 and pairs {a, a + 135}.
+
+## The last zero set, by hand
+
+For a spectral rhythm the same reduction modulo 2 closes the case, with no search. Let A have 45
+onsets, a spectrum, and the zero set above.
+
+1. 45 is odd, so no two onsets of A differ by 135 (that would put Φ₂ in the mask of the spectrum,
+   and 2 would divide 45). So A is sent one to one to a set A' of 45 pulses of ℤ/135.
+2. Modulo 2, Φ_{2d} = Φ_d for odd d. So 3, 9, 10, 30, 90 and 135 in Z_A say that, over the field of
+   two elements, Φ_d divides the mask of A' for d = 3, 9, 5, 15, 45, 135: all the divisors but 1, 27.
+3. The frequencies left, of orders 1 and 27, are those of functions that repeat every 27 pulses. So A'
+   is a set A'' of 9 pulses of ℤ/27, repeated 5 times.
+4. Φ₃Φ₉ divides the mask of A'' modulo 2: the nine classes modulo 9 hold numbers of points of the
+   same parity. They add up to 9, so each holds one.
+5. So A'' with the entries {0, 9, 18} fills ℤ/27, and A tiles ℤ/270.
+
+The Lean proof does not look at zero sets: it uses the same reduction on the spectrum, for every
+length 2^e·p^(n+1)·q and p^n·q onsets, with p < q odd primes.
 
 ## What the result rests on
 

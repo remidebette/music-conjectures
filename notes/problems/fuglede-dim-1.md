@@ -78,7 +78,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | p^n q r | T. Zhang, Combinatorica 44 (2024) 393–416, Thm 1.2, p. 2 of arXiv:2210.15174v2; a case of the row above; in Lean here for q and r odd, `SpectralThreePrimes.lean`, by Uyar's Lemma 1 p. 4 for a prime once in the order and a count of the classes modulo the cofactor | none (30, 60, 42, 105, 120, …; with q = 2 also 90, 126, 270, …) |
 
 - **In Lean, elsewhere** (not built here): `kbtit25/fuglede-zp2q2r-lean` (orders p²q²r, so 180 and
-  252), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and
+  252, both also proved here), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and
   formal-papers-2026 `arxiv/2610.02218` (square-free), `asim-v/fuglede-z180-formal` (180). None was
   found that states 72 or 144 for every size; both are proved here.
 - **The first order outside these families** is 360 = 2³·3²·5, then 504, 540, 600, 720, …
@@ -201,21 +201,25 @@ is proved with the equal splitting of a node, without the bound on its level.
     4-5, `KnownResults/Analysis/Matrix/EqualProjections.lean`); a digit is erased (Lemma 6), and two onsets that a
     complement C_J × {0, 5} could make collide stay in one spectral set of ℤ/10 (Proposition 7):
     `SpectralTwoDigits.lean`, `SpectralTwoDigitsTiling.lean`.
-- Proved: on 180 = 2²·3²·5 pulses, a spectral rhythm of 30 onsets tiles
-  (`exists_isTiling_of_card_eq_thirty`, the same route with cofactor 20 < 30 and the complements
-  {0, 5} or {0, 10} of ℤ/20). With the steps above, every other size of 180 but 15 is settled too
-  (`scripts/fuglede_three_primes.py`), but the theorem for all of 180 is not written here.
-- **Computed, not in Lean: 15 onsets on 180, 21 onsets on 252.** Uyar's route needs cofactor
+- Proved: on `2^e·p^(n+1)·q` pulses, `p < q` odd primes, a spectral rhythm of `p^n·q` onsets tiles
+  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralOddSize.lean`,
+  `exists_isTiling_of_card_eq_pow_mul`): 15 on 90 and 180, 21 on 126 and 252, 45 on 270 and 540. The
+  size is odd, so modulo 2 the Φ_(2^i d) are powers of Φ_d and one order is missing among the
+  differences; a count in classes then gives the entries. No source is known to us for this argument.
+- Proved: the same as for 90 on 180 = 2²·3²·5 and 252 = 2²·3²·7 pulses (`SpectralOneHundredEighty.lean`,
+  `fugledeOnClock_oneHundredEighty`, `fugledeOnClock_twoHundredFiftyTwo`): 3q onsets by the previous
+  line, 6q by the route of 90 with cofactor 4q < 6q and two entries of ℤ/4q. Lean proofs of both
+  orders exist elsewhere (see the table of orders).
+- **Also computed: 15 onsets on 180, 21 onsets on 252** (before the Lean proof above). Uyar's route needs cofactor
   < p c: on 180, 20 is not below 15 (p = 3), nor 36 (p = 5), and his Theorems B and C do not reach
   180. Three scripts close both by computer: no 15-onset rhythm of ℤ/180 and no 21-onset rhythm
   of ℤ/252 is spectral without tiling ([fuglede-36q.md](fuglede-36q.md)). 180 is known,
   unrefereed elsewhere (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300,
   the script leaves also 15 and 45 onsets on 270.
 - **270 = 3³·2·5 is known**: it has the form p^n q r (Zhang, Thm 1.2; Uyar, Thm A). What follows is
-  about a proof here. **Computed, not in Lean: 15 onsets. Not settled here: 45 onsets.** The same
-  three steps show
-  that no 15-onset rhythm of ℤ/270 is spectral without tiling. For 45 onsets they rule out eight
-  of the nine zero sets left and stop at {3, 9, 10, 30, 90, 135, 270}
+  about a proof here. **In Lean: 45 onsets** (`exists_isTiling_of_card_eq_fortyFive`).
+  **Computed, not in Lean: 15 onsets**, with the same three steps. They had stopped, for 45 onsets, at
+  the zero set {3, 9, 10, 30, 90, 135, 270}
   ([fuglede-270.md](fuglede-270.md)).
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
