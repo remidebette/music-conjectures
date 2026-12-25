@@ -24,7 +24,8 @@ int main(int argc, char** argv) {
   for (int t = 0; t < threads; t++) th.emplace_back([&] {
     for (size_t i; (i = nx++) < lines.size();) {
       World w = decode(lines[i].first); const string& how = lines[i].second; string why;
-      {
+      if (how == "moves") { if (!moves(w, nullptr, 4000)) why = "moves do not close it"; }
+      else {
         vector<World> cs; if (!cases(w, how, cs)) why = "bad question";
         else for (auto& c : cs) { total++; auto it = where.find(encode(c)); if (it != where.end() && it->second < (int)i) continue; if (!moves(c, nullptr, 4000)) { why = "a case is not closed"; break; } }
       }

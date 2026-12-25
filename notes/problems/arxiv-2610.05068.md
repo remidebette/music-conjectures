@@ -684,9 +684,9 @@ did not work.
 - **State**: 820 of the 880 pictures are closed, by 14 796 questions with 155 340 cases. The other 60 are
   open; the search did not end on them, which is not a counterexample. The checker goes through every
   line again, and replays the trees on random examples, where the true answer was always among the
-  cases. It shares the code that lists the cases with the search, so it is not an independent proof. An
-  earlier search with its own code for the cases, and without the step on closed cycles, closed 188 of the
-  213 pictures, and the checker of that version accepted its trees. With the shorter side of A (the
+  cases. It shares the code that lists the cases with that search. A second search with its own code
+  (`scripts/backbite_worlds.cpp`) finds the same 880 pictures and closes 817 of them, all among the 820, by
+  about 7700 lines (the count changes a little from run to run) that the checker accepts. With the shorter side of A (the
   vertices before it, or those after it) in place of the cut, 200 of the 213 were closed.
 - **What did not help**: taking the path with the smallest rings, using the closed pictures as lemmas for
   the others, and more time alone (8 minutes in place of 20 seconds a picture closed none of the

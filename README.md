@@ -190,6 +190,7 @@ generators print).
 | `scripts/backbite_walk.cpp` | whether a walk that keeps only the path and the target cycle after each crossing always ends: the rank of every stuck path (enumeration, not proof) |
 | `scripts/backbite_stretch.cpp` | whether one common stretch of a random path and a Hamiltonian cycle can always grow, every crossing tried (samples, not proof) |
 | `scripts/backbite_prove.cpp`, `scripts/backbite_check.cpp`, `scripts/backbite_cases.h` | search for a proof by finitely many cases that one common stretch of a path and a Hamiltonian cycle can always grow, and the check of the cases it closes (computer search, not a Lean proof) |
+| `scripts/backbite_worlds.cpp` | the same search by a second program that shares no code with the first, as a cross-check (computer search, not a Lean proof) |
 | `scripts/backbite_closure_step.cpp` | whether backbites linking the paths of a graph with one closure edge added link those of the graph itself; build line in its header |
 | `scripts/backbite_crossing.py` | which of the note and triad graphs have a crossing on every Hamiltonian path |
 | `scripts/backbite_strong_samples.py`, `scripts/backbite_crossing_minimal.cpp` | test graphs past 10 vertices for `backbite_strong.cpp`: symmetric graphs, and random graphs with as few edges as a complete closure or the crossing property allows |
