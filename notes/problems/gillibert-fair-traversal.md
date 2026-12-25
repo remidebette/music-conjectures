@@ -622,14 +622,32 @@ pattern of squares repeated along one direction) do not work in general: they ne
 r² in a special position modulo p. 
 
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
-(m = 1), so the bound 2/(q + 1) only binds when S has many classes there. With two or more
-classes cʲ in S, a coset can be walked whole between any two of its levels (a connected Cayley
-graph of an abelian group that has degree at least 3 and is not bipartite is Hamilton-connected:
-the theorem of Chen and Quimpo, as stated in B. Alspach, T. D. Parsons, *On Hamiltonian cycles
-in metacirculant graphs*, Ann. Discrete Math. 15 (1982) 1–7, Theorem 2, p. 3), so the paths through the line first then only need consecutive steps
-±rᵏ of different exponents, the rule of the case q = 3, instead of exponents that differ by 1;
-the line classes must still be used equally, which is not worked out. Neither version is
-proved for q ≥ 5.
+(m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
+construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
+every R, so connectivity alone is enough: |R| = 2 already works for every tested case
+(p = 11..71, q = 5, 7; 68/1848 parity-valid triples for p = 31, r = 2), though simple fixed
+choices (R = {0, r} with h₁ = −r and h₂ = 1 − r⁻¹ or r + 1 + r⁻¹, or R = {0, 2}) all fail on
+q = 5, p < 100, and putting both ends of one removed edge in U₁ and both ends of the other in U₂
+(U₁ = {0, 1}, U₂ = {x, x + 1}) fails at (41, 10) and (41, 37).
+
+With two or more classes cʲ in S, a coset can be walked whole between any two of its levels (a
+connected Cayley graph of an abelian group that has degree at least 3 and is not bipartite is
+Hamilton-connected: the theorem of Chen and Quimpo, as stated in B. Alspach, T. D. Parsons, *On
+Hamiltonian cycles in metacirculant graphs*, Ann. Discrete Math. 15 (1982) 1–7, Theorem 2, p. 3),
+so the paths through the line first then only need consecutive steps ±rᵏ of different exponents,
+instead of exponents that differ by 1. When the line is full (m = (q − 1)/2, so each coset is
+K_q), the line classes balance themselves with no extra work: for every odd q ≥ 3 and every
+i ≠ j in ℤ/q, the uniform average over all (q − 2)! Hamiltonian paths from i to j in K_q uses
+exact count 2 of every class cˢ (1 ≤ s ≤ (q − 1)/2). Indeed, in a uniformly random path from i
+to j, edge {i, j} has probability 0, each other edge incident to {i, j} has probability
+1/(q − 2), and each edge inside the remaining q − 2 vertices has probability 2/(q − 2); class
+±(j − i) has {i, j}, 2 other edges meeting {i, j} and q − 3 internal edges (sum 2), and every
+other class has 4 edges meeting {i, j} and q − 4 internal edges (sum 2). Thus the full-line case
+reduces to finding an ordering of ℤ/p with steps ±rⁱ and no two consecutive steps on the same
+axis. Pairing into ±1 dominoes and alternating with a single fixed axis ±rᵏ is still not enough:
+it fails at (p, r) = (41, 10) for q = 5 and (71, 20) for q = 7
+([`scripts/fair_pq_full_line.py`](../../scripts/fair_pq_full_line.py)). Neither regime is proved
+for q ≥ 5.
 
 *Squares that do not meet four different cycles.* Exchanging the edges of a square whose four
 c-edges lie on fewer than four cycles of the current 2-factor can join or split cycles,
