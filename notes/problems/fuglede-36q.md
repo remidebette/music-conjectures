@@ -106,4 +106,69 @@ No zero set survives step 3, so there is no pair (A, Z_A) to show.
   clique search, far too many for the kernel. The Delsarte certificates settle 24 of the 90.
   A route around it: certify instead that the minimal zero sets that no non-tiling rhythm has
   are unrealisable (step 3 style), and the clique bound only for the realisable ones, whose
-  Delsarte bounds seen so far are at most 6. The number of those minimal zero sets is not known.
+  Delsarte bounds seen so far are at most 6. A first search for those minimal zero sets
+  (next section) did not finish.
+
+## The hybrid route on 180: what a search showed
+
+Call a zero set Z *realisable* when some 15-onset rhythm A on 180 pulses fails the tiling test
+and has Z ⊆ Z_A. The hybrid route needs the minimal zero sets in D that are not realisable, each
+with a step-3 certificate. A search walked up D from the smallest zero sets: for each zero set
+all of whose one-smaller subsets are realisable, it looked for a rhythm (simulated annealing,
+then GLPK), and else ran the exact branch and bound of step 3.
+
+**Lemma (fibres mod 4).** Let N = 4M with M odd, A ⊆ ℤ/N, and F_j the set of onsets of A that
+are ≡ j mod 4. If p is an odd prime and Φ_{4p} | A, then p divides |F_0| − |F_2| and
+|F_1| − |F_3|.
+
+*Proof.* Write a primitive 4p-th root of unity as ζ = ιω, with ι of order 4 and ω of order p.
+Put G_j(y) = Σ_{a ∈ F_j} y^(a mod M). Then A(ζ) = (G_0 − G_2)(ω) + ι (G_1 − G_3)(ω), and 1, ι are
+linearly independent over ℚ(ω), so both differences vanish at every primitive p-th root: Φ_p
+divides G_0 − G_2 and G_1 − G_3 in ℤ[y]/(y^M − 1). Since Φ_p | y^M − 1, evaluation at 1 is
+defined on that ring, and Φ_p(1) = p divides (G_0 − G_2)(1) = |F_0| − |F_2|; likewise for
+F_1, F_3. ∎
+
+With |A| = 15 and 12, 20 ∈ Z_A, both differences are multiples of 15, so each is 0 or ±15. They
+are not both 0, since Φ_4 ∤ A (the same argument with p replaced by 1). So all 15 onsets lie in
+one class mod 4. General-purpose search misses such rhythms; annealing restricted to one class
+mod 4 (or mod 2) finds them at once.
+
+**Found.** 29 realisable zero sets, each with a rhythm checked exactly; 14 of them are maximal
+among those found:
+
+| Zero set Z_A | A rhythm |
+|---|---|
+| {5, 6, 9} | 8, 13, 15, 24, 39, 51, 66, 88, 90, 102, 122, 126, 135, 137, 154 |
+| {6, 9, 30} | 36, 44, 53, 59, 70, 74, 89, 95, 110, 112, 120, 127, 128, 140, 141 |
+| {6, 9, 45} | 0, 7, 15, 30, 33, 51, 63, 67, 82, 93, 95, 126, 155, 156, 170 |
+| {6, 18, 30} | 7, 33, 34, 39, 43, 49, 63, 77, 87, 105, 109, 119, 143, 150, 168 |
+| {3, 5, 6, 18} | 0, 17, 19, 45, 51, 64, 74, 83, 103, 111, 127, 135, 151, 167, 173 |
+| {3, 6, 12, 18} | 11, 15, 22, 41, 79, 85, 103, 105, 109, 122, 150, 161, 165, 167, 171 |
+| {3, 6, 15, 18} | 5, 7, 47, 75, 81, 87, 90, 117, 127, 136, 140, 145, 161, 167, 175 |
+| {3, 6, 18, 90} | 3, 23, 27, 48, 53, 61, 87, 91, 100, 121, 125, 145, 147, 170, 173 |
+| {5, 9, 10, 12, 18} | 0, 14, 22, 24, 48, 82, 88, 90, 114, 116, 138, 146, 150, 156, 162 |
+| {3, 5, 6, 10, 12, 20} | 0, 16, 36, 48, 56, 68, 80, 84, 88, 112, 124, 140, 144, 152, 172 |
+| {5, 9, 10, 18, 20, 36} | 0, 16, 32, 40, 44, 48, 56, 60, 64, 88, 132, 144, 148, 156, 172 |
+| {3, 6, 12, 15, 30, 36, 60, 180} | 0, 2, 20, 22, 40, 42, 60, 80, 92, 100, 112, 120, 132, 140, 160 |
+| {9, 12, 18, 36, 45, 60, 90, 180} | 0, 5, 20, 35, 40, 60, 65, 80, 95, 100, 120, 125, 140, 155, 160 |
+| {5, 10, 15, 20, 30, 45, 60, 90, 180} | 6, 24, 34, 42, 60, 70, 78, 96, 106, 114, 132, 142, 150, 168, 178 |
+
+**Proved unrealisable.** None: the search stopped before any proof finished.
+
+**Undecided.** With a cap of 400 nodes per case, six small zero sets stayed open both ways:
+{3, 45}, {6, 9, 10}, {6, 9, 12}, {3, 10, 15}, {5, 6, 15} and {5, 12, 15}. Each took about
+35 minutes. On zero sets this small the linear relaxation is weak, so neither a rhythm nor a
+Farkas tree comes quickly. When the search stopped, 192 zero sets were on its frontier.
+
+**Branching on class counts** (bounds on the number of onsets in a residue class) did not help:
+on the cases of {5, 6, 12, 30, 60} it gave trees of 37, 3, 25 and 1,215 nodes, against smaller
+trees when branching on single onsets.
+
+**Why both routes are open-ended.**
+
+- Direct route: the 90 maximal clique-free zero sets need 5.5·10^7 nodes of clique search, and
+  the Delsarte bound settles only 24 of them.
+- Hybrid route: the zero sets left to certify are small, and their certificates are large unless
+  the solver is given structure such as the lemma above. Each such lemma also needs a Lean
+  proof. Neither the number of zero sets nor the size of their certificates is known, so the
+  cost of a Lean proof of the 15-onset case cannot be bounded yet.
