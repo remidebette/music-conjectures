@@ -4,7 +4,7 @@ This is the proof of `bci-2m-squarefree-proof.md` in the shorter form that Lean 
 followed by its Lean name; files are in `MusicConjectures/Chords/`, names in `OrbitCover.Squarefree`.
 
 **Status.** Everything below is proved in Lean except one hypothesis, the *dihedral step*
-(section 1), which is cited. It covers every squarefree `n`, odd or even, with any number of primes.
+(section 1). On paper it follows from one cited theorem, Theorem 4.9 of Muzychuk 1999. It covers every squarefree `n`, odd or even, with any number of primes.
 
 **Theorem** (`isBCI_of_dihedralStep`). Let `n` be squarefree. If the dihedral step holds for each
 divisor of `n` that is neither 1 nor a prime, every chord on `n` notes is determined by its web up to
@@ -25,9 +25,14 @@ It speaks of no chord and no web. Compare:
 | `N` odd, squarefree | DMMS (arXiv:2602.08802), Theorem 5.4, pp. 12–15; `D_{2N}` is in their family (Definition 2.6, p. 4) | their conclusion is a block system of `⟨R, R'^g⟩` with blocks of size `ℓ`; a block is an orbit of its stabiliser in `R`, of order `ℓ`, and `D_{2N}` has only one such subgroup, so the blocks are the orbits of both. Same sides is not needed there |
 | `N = 2m`, `m > 1` odd, squarefree | Lemma 4.1 of `bci-210-proof.md`: DMMS's proof run for `D_{4m}`, which is not in their family | an adaptation on paper, not a quotation |
 
-No source is claimed for `N` not squarefree, and none is needed: the divisors of `n` are squarefree.
+**One citation is enough.** [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) proves on paper that
+`DihedralStep N` holds for every `N`, squarefree or not, given Theorem 4.9 (p. 603) of Muzychuk 1999: the step
+reduces to a statement on one cycle, used on one side and then on the other (Theorem B there), and that
+statement follows from the cited theorem (Theorem E there; not refereed in its present form). So
+`isBCI_of_dihedralStep` then needs only Muzychuk's theorem. The two sources in the table are kept as a
+second route for squarefree `N`. They use DMMS's Proposition 3.5 as well, so that route needs more.
 
-Both use Theorem 4.9 (p. 603) of Muzychuk 1999 (Discrete Math. 197/198, 589–606), whose proof uses his
+Both sources in the table use Theorem 4.9 (p. 603) of Muzychuk 1999 (Discrete Math. 197/198, 589–606), whose proof uses his
 Theorem 1.8 (p. 593), and Proposition 3.5 (pp. 6–8) of DMMS on primitive groups. Each of the two rests
 on the classification of finite simple groups.
 
@@ -101,15 +106,15 @@ Kept in the older notes, not withdrawn, not needed here:
 
 ## 5. What it says for other `n`
 
-- **`n` odd squarefree.** The theorem applies as it stands. Its hypothesis is then DMMS's theorem for a
-  group of their own family, with no adaptation.
-- **`n = 4m`, `m` odd squarefree.** It does not apply. (`4p`, `p > 4` prime, and 12 are BCI:
-  `isBCI_fourP`, `BCITwelve`; the first open case is 60.) A version with `Z_4` as one level, before
-  the odd primes, would need the following. (Worked out in [`bci-4m.md`](bci-4m.md): every step
-  carries over once the level `Z_4` is repaired by a flip, its Proposition 9.3; what stays open is
-  the hypothesis below.)
-  - *Hypothesis:* the dihedral step for `N = 4d`, `d | m`, `d > 1`. For groups of order `8d` the
-    adaptation of DMMS is not written, and their excluded cases of 12 and 24 blocks could occur.
+- **`n` odd squarefree.** The theorem applies as it stands. Its hypothesis is then also DMMS's theorem
+  for a group of their own family, with no adaptation.
+- **`n = 4m`, `m` odd squarefree.** It does not apply. (`4p`, `p > 4` prime, and 12 are BCI in Lean:
+  `isBCI_fourP`, `BCITwelve`; the first case not in Lean is 60.) A version with `Z_4` as one level, before
+  the odd primes, would need the following. (Worked out on paper in [`bci-4m.md`](bci-4m.md): every step
+  carries over once the level `Z_4` is repaired by a flip, its Proposition 9.3. With the hypothesis below
+  now deduced, `Z_{4m}` is BCI given Muzychuk's Theorem 4.9; nothing of it is in Lean.)
+  - *Hypothesis:* the dihedral step for `N = 4d`, `d | m`, `d > 1`. It holds given Muzychuk's Theorem 4.9
+    ([`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md)); no adaptation of DMMS is needed.
   - *Survives, it seems:* Chinese remainders (moduli pairwise coprime), and the Sylow step at the level
     `Z_4`: a Sylow 2-subgroup of `Sym(4)` is the dihedral group `{x ↦ ±x + b}`, already affine, and its
     elements of order 4 are translations.

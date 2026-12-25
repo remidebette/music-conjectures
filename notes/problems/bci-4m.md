@@ -1,25 +1,32 @@
-# BCI for `n = 4m`: a proof on paper by the uniform route, given the dihedral step
+# BCI for `n = 4m`: a proof on paper by the uniform route, given Muzychuk's Theorem 4.9
 
-The open family of the conjecture of [`bci-note-clocks.md`](bci-note-clocks.md): `n = 4m` with `m` odd,
+The last family of the conjecture of [`bci-note-clocks.md`](bci-note-clocks.md): `n = 4m` with `m` odd,
 squarefree, with at least two primes (60, 84, 132, 140, …). `4p` is proved in Lean (`isBCI_fourP`), and
 every squarefree `n` given the dihedral step (`isBCI_of_dihedralStep`, route in
 [`bci-2m-uniform-route.md`](bci-2m-uniform-route.md)). This note runs that route with `Z_4` in place of
 a prime level.
 
-**Status.** `Z_{4m}` is BCI for `m` odd squarefree, **on paper, given two forms of the dihedral step**:
-- **(H1)** `DihedralStep (4d)` for `d | m`, `d > 1`. The cited theorem, as quoted in section 2.1, does
-  not cover these groups. [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) proves it for `4p`, `p ≥ 5`
-  (Sylow), for 12 (given Jones's list of primitive groups, with a computation), and whenever `N` is below
-  the square of its largest prime. In general it reduces to a statement on one cycle (Muzychuk 1999 as
-  quoted), and further to one open case (Statement W there);
+**Status.** `Z_{4m}` is BCI for `m` odd squarefree, **on paper, given one cited theorem**: Theorem 4.9 (p. 603)
+of M. Muzychuk, "On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198
+(1999), 589–606, which rests on the classification of finite simple groups through its Theorem 1.8. The
+theorem enters only through two forms of the dihedral step, which this note takes as hypotheses:
+- **(H1)** `DihedralStep (4d)` for `d | m`, `d > 1`;
 - **the squarefree dihedral step** for the divisors of `2m` that are neither 1 nor prime, the hypothesis
-  of `isBCI_of_dihedralStep`: the cited theorem for the odd ones, our Lemma 4.1 of
-  [`bci-210-proof.md`](bci-210-proof.md) for the even ones. It is needed for the periodic chords, which
-  reduce to the divisors `d` and `2d`.
+  of `isBCI_of_dihedralStep`. It is needed for the periodic chords, which reduce to the divisors `d` and
+  `2d`.
+
+[`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) deduces both, and `DihedralStep N` for every `N`, from
+Muzychuk's theorem (Theorems B and E there). It also proves (H1) without it for `4p` (12 included), and
+whenever `N` is below the square of its largest prime. For the even divisors our Lemma 4.1 of
+[`bci-210-proof.md`](bci-210-proof.md), and for the odd ones DMMS Theorem 5.4, remain as a second route.
+
+With the squarefree theorem and the "only if" half, both in Lean, this proves the whole conjecture **on
+paper, given Muzychuk's Theorem 4.9** (`bci-4m-dihedral-step.md`, section 2.5).
 
 One adversarial referee read the whole note and found no mathematical gap (section 11 says what was
-traced and what was not). Nothing here is in Lean, and the conjecture for `4m` stays open as long as (H1)
-is.
+traced and what was not). Three repairs were written in after that read, and the deduction of the dihedral
+step from Muzychuk's theorem (Theorem E of the other note) is not refereed in its present form. Nothing here
+is in Lean.
 
 **How to read the note.** Sections 2–4 run the route with `Z_4` as the first (coarsest) level. They were
 first written around **Lemma M** (section 3): at the level `Z_4` the translations of `c'` on note classes
@@ -105,8 +112,9 @@ for the primes of `d`. So:
 - `DihedralStep 4` is never used;
 - `DihedralStep 12` is used whenever `3 | m`, since then `p_1 = 3`.
 
-*Status:* see [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) for what is now proved; the rest of
-this paragraph is the earlier assessment. [open] as a cited
+*Status:* **proved given Muzychuk's Theorem 4.9**, for every `N`, in
+[`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) (Theorems B and E). The rest of this paragraph is the
+earlier assessment, by the route of DMMS, kept as a record. There (H1) is not a cited
 result. As the notes quote DMMS Definition 2.6 (arXiv:2602.08802, p. 4), the family `𝓡` holds
 `Z_n × R_2` (direct) and `Z_n ⋊ ⟨y⟩` with `⟨y⟩` cyclic of order 2, 4 or 8, `n` odd. `D_{8d}` is neither:
 its Sylow 2-subgroup is `D_8`, not cyclic, and it is not a direct factor (the reflections invert
@@ -380,7 +388,9 @@ connected aperiodic chord on 12–84, but it also found none on 24 and 36, where
 
 ## 7. The route before section 9, and what to check in the papers
 
-*The part on Lemma M is superseded by section 9; the list on the papers, which bears on (H1), stands.*
+*The part on Lemma M is superseded by section 9. Of the list on the papers, only point 5 still bears on the
+result, in the form given in `bci-4m-dihedral-step.md`, section 8; points 1 to 4 concern the DMMS route, no
+longer needed for (H1).*
 
 **Most promising route:** placement (a), sections 2–4, with **Lemma M** as the one new lemma at the 2-part,
 and (H1) as the cited one. By Propositions 3.2 and 3.4, the open case of Lemma M is:
@@ -397,7 +407,7 @@ web forces `A_ev` to have the period `o_B − o_N` and `A_odd` the period `o_B +
 `m` times either is `2m`, so `A + 2m = A`.* What is not done is reaching `c'^2 = t^2` with conjugators in
 `G` that keep the level-0 form.
 
-**Statements to check in the papers (other machine).**
+**Statements to check in the papers.**
 1. DMMS, arXiv:2602.08802, Definition 2.6 (p. 4): confirm that `D_{8d}` (Sylow 2-subgroup `D_8`) is
    outside `𝓡`, and whether any other result there treats regular groups with Sylow 2-subgroup `D_8` or
    with a cyclic subgroup of index 2 whose 2-part has order 4.
@@ -417,7 +427,8 @@ Nothing written. The parts marked [carried over] need the Lean files generalised
 `Pt p = ∀ i, ZMod (p i)` with prime `p i` to one coordinate `ZMod 4`: uniform maps with level-0 part in
 `D_4`, `Hsub` with a `Z_4`-part, `exists_chain` with first level 4 (2.1), and the two-stage Lemma Q (4.3).
 `exists_average` keeps its form (4.2), and `slice_add_eq` is already stated for a commutative `q`-group of
-layers. New: the flip of 9.3. (H1) would be a hypothesis, as the dihedral step is now.
+layers. New: the flip of 9.3. (H1) would be a hypothesis, as the dihedral step is now, or both would follow
+from the one hypothesis `CyclicStep` (`bci-4m-dihedral-step.md`, section 7).
 
 ## 9. Referee pass: Lemma M is false, M\* holds
 
@@ -590,8 +601,9 @@ The points that read left to check in 9.3 (6.2\* for a mixed `c'`, Step 2, the b
 systems) were traced by the later referee: section 11.
 
 **State of the `4m` case.** *`Z_{4m}` (`m` odd squarefree) is BCI given (H1), the dihedral step for `N = 4d`,
-`d | m`, `d > 1`, and the squarefree dihedral step for the divisors of `2m` that are neither 1 nor prime.* On
-paper only; refereed once (section 11); nothing in Lean.
+`d | m`, `d > 1`, and the squarefree dihedral step for the divisors of `2m` that are neither 1 nor prime.* Both
+hold given Muzychuk's Theorem 4.9 (`bci-4m-dihedral-step.md`). On paper only; refereed once (section 11);
+nothing in Lean.
 
 ## 10. Why this does not prove the false cases
 
@@ -631,4 +643,5 @@ translations).
 (H1) is true; the cited theorems, which are taken as stated.
 
 *Written in after that read, so not refereed in this form:* the generalisation of `exists_chain` (2.1), the
-new form of 4.2, and the paragraph on the classes in 9.3, Step 3.
+new form of 4.2, and the paragraph on the classes in 9.3, Step 3. For the dihedral step, see section 9 of
+[`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md).

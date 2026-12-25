@@ -12,6 +12,8 @@
 //                                                     S_4 wr S_3 of the orbits of C_4 (exhaustive)
 //   node scripts/bci_cyclic_step.js pgl               PGL(2,11) on 12 points: its cyclic subgroups of
 //                                                     order 12 are regular and form one conjugacy class
+//   node scripts/bci_cyclic_step.js pgammal28         PGammaL(2,8) on 9 points: its regular cyclic
+//                                                     subgroups form two conjugacy classes
 //   node scripts/bci_cyclic_step.js sample N K [seed] (M_N) for K random N-cycles c'
 //   node scripts/bci_cyclic_step.js wreath N K [seed] [aff|sym]
 //                                                     (M_N) for N-cycles c' keeping the orbits of
@@ -130,6 +132,30 @@ if (mode === 'small') {
   const c0 = twelve[0], cls = new Set(G.map((h) => subKey(conj(h, c0))));
   console.log('PGL(2,11): order', G.length, '| elements of order 12:', twelve.length, '| all 12-cycles:', regular,
     '| cyclic subgroups of order 12:', subs.size, '| conjugates of one of them:', cls.size);
+} else if (mode === 'pgammal28') {
+  // F_8 = F_2[x]/(x^3 + x + 1), elements as 3-bit numbers; the projective line is {0..7, inf = 8}
+  const mulF = (a, b) => { let r = 0; for (; b; b >>= 1) { if (b & 1) r ^= a; a <<= 1; if (a & 8) a ^= 11; } return r; };
+  const invF = (a) => { for (let b = 1; b < 8; b++) if (mulF(a, b) === 1) return b; return null; };
+  const G = new Map();
+  for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) for (let cc = 0; cc < 8; cc++) for (let d = 0; d < 8; d++) {
+    if ((mulF(a, d) ^ mulF(b, cc)) === 0) continue;
+    for (let e = 0; e < 3; e++) {
+      const f = id(9).map((x) => {
+        if (x === 8) return cc ? mulF(a, invF(cc)) : 8;
+        for (let i = 0; i < e; i++) x = mulF(x, x);
+        const den = mulF(cc, x) ^ d; return den ? mulF(mulF(a, x) ^ b, invF(den)) : 8;
+      });
+      G.set(key(f), f);
+    }
+  }
+  const nine = (f) => { let y = 0, k = 0; do { y = f[y]; k++; } while (y !== 0); return k === 9; };
+  const subKey = (f) => { const ks = []; let g = f; for (let e = 1; e < 9; e++) { if (e % 3) ks.push(key(g)); g = comp(f, g); } return ks.sort()[0]; };
+  const left = new Map([...G.values()].filter(nine).map((f) => [subKey(f), f])), total = left.size, sizes = [];
+  while (left.size) {
+    const f = left.values().next().value, cls = new Set([...G.values()].map((h) => subKey(conj(h, f))));
+    cls.forEach((k) => left.delete(k)); sizes.push(cls.size);
+  }
+  console.log('PGammaL(2,8): order', G.size, '| regular cyclic subgroups:', total, '| conjugacy classes of sizes:', sizes);
 } else if (mode === 'sample') {
   const n = +process.argv[3], K = +process.argv[4]; seed = +(process.argv[5] || 1);
   const c = shift(n), t = {};
@@ -211,5 +237,5 @@ if (mode === 'small') {
   }
   console.log('DihedralStep(' + N + '), l = ' + l + ', ' + K + ' samples:', t);
 } else {
-  console.log('modes: small | w12 | pgl | sample N K [seed] | wreath N K [seed] [aff|sym] | dihedral N K [seed] [blocky]');
+  console.log('modes: small | w12 | pgl | pgammal28 | sample N K [seed] | wreath N K [seed] [aff|sym] | dihedral N K [seed] [blocky]');
 }
