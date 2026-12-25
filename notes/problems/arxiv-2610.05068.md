@@ -412,6 +412,9 @@ proofs are ours.
 - **The reduction to a tightest pair** (`BackbitePair.lean`): all Hamiltonian paths are linked exactly when there is
   no pair of unlinked classes with a longest common stretch; with the crossing property, every crossing of
   such a pair cuts that stretch. See "Both classes of paths moving" below.
+- **Two steps may be exchanged** (`BackbiteExchange.lean`): with the crossing property, two Hamiltonian paths that differ by
+  at most two steps are linked; and the crossing statement follows from one step of an induction on the number of joints,
+  which is open. See "Two steps may be exchanged" below.
 - **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
   `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
 
@@ -725,8 +728,8 @@ did not work.
 - **Taking a longest stretch.** For the crossing statement it is enough that a longest common stretch among all linked paths
   can be made longer, so a longer stretch elsewhere, or one as long with fewer joints, also closes a picture. This
   leads to "Both classes of paths moving" below.
-- **What a proof still needs**: a reason that holds for a ring of any length. Such a proof has to use linked paths that break
-  A, and more of D than the edges at the ends of P and of A.
+- **What a proof still needs**: see "Two steps may be exchanged" below, which settles the ring of two joints and replaces the
+  growth of one stretch by an induction on the number of joints.
 - **No short list of bad cases.** Call a triple (P, D, A) stuck when A does not grow on the edges of P and D
   alone. With long stretches, the stuck triples that do not become a smaller stuck one when a
   stretch is taken away number 4, 13, 56 and 242, for 4, 5, 6 and 7 stretches (a scratch run).
@@ -759,6 +762,36 @@ the first class shares with a path of the second; among such pairs, take one tha
   If this held always, a finite list of cases would be a proof. The search kept to that distance never got stuck on
   the 25 pictures tried, but for one where it was also denied some questions; but most of its trees passed 100 000
   positions with no end in sight. So the finite proof may exist, and is far too big in this form.
+
+### Two steps may be exchanged, and an induction on the joints (one step open)
+
+- **Two steps** (proved in Lean, `Paths/BackbiteExchange.lean`,
+  `CrossingProperty.linked_of_joints_steps_le_two`). On a graph with the crossing property, two Hamiltonian paths that differ by
+  at most two steps are linked. Reason: close the second path by its crossing. The cycle keeps all its steps but one, so the
+  first path has at most three joints relative to it, and three joints are never too many
+  (`IsLoop.exists_linked`). So a block may be turned round anywhere in a path when the two new steps are
+  edges (`CrossingProperty.linked_exchange`), not only at an end.
+- **The ring of two joints is settled**, for every length and wherever the crossings are
+  (`CrossingProperty.exists_linked_cons_infix`): one exchange puts the next vertex beside A.
+- **The crossing on P alone is not enough for this.** P = 0, 1, ..., 11 with the edges 0-6, 1-9, 2-8, 2-10, 3-9, 5-11:
+  every path linked to P has a crossing, and the path with the block 3..8 turned round is a path of the graph, but it is not linked
+  to P (enumeration). The hypothesis has to be on all the Hamiltonian paths of the graph.
+- **The induction** (proved in Lean with one step as a hypothesis, `CrossingProperty.backbiteLinked_of_step`).
+  Suppose that k joints relative to a cycle are never too many. Then paths that differ by at most k - 1 steps are linked,
+  by the same argument. If this always lets a path with k + 1 joints be linked to one with fewer, for k at least 3, then the crossing
+  statement holds. **That step is open.** It is known by hand in one case: when each end of the path closes a
+  ring (otherwise one or two backbites help, `IsLoop.descent`) and the crossing cuts the path inside a ring and at a joint.
+- **Small cases of the step** (enumeration, scratch program). All the paths made of 5 stretches of 3 or of 4 vertices, and of 6
+  stretches of 3: naming one path is always enough, and for most paths (1105 of 1165, and 13950 of 13974) none is
+  needed. When all the stretches (of 3 vertices) run in one direction, no cyclic order of 6 needs a crossing, and for 5 and for 7
+  only the exact reverse one does.
+- **The step by cases, for any number of joints and any lengths** (computed, scratch program; not complete, not a Lean proof). Both ends
+  of the path close rings. The search names the path, lists every place for its crossing, and asks for a joint, for a neighbour in D, or for the
+  crossing of another path, until the known edges lower the number of joints. Of the 45 shapes that two rings can have (up to
+  turning them), 23 were tried: 3 have fewer than four joints, 9 are closed for every place of the crossing, and for 11
+  the search stopped at a place it could not close within its budget. The other 22 were not tried.
+  The lists of cases were tried on 7 773 random examples: no missing case, and no false win (6 were too large to decide). An earlier
+  try had found one missing case, since corrected.
 
 ### The rank from sorting by reversals (computed: it does not decrease in one round)
 
