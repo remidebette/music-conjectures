@@ -4,6 +4,7 @@ public import PaperLib.GroupTheory.FiniteAbelian.PrimaryUlm
 public import MusicConjectures.Chords.Sandpile
 public import MusicConjectures.Chords.SandpileThreePart
 public import TauCeti.Data.ZMod.Torsion
+public import TauCeti.Algebra.Module.Torsion.Basic
 import all PaperLib.GroupTheory.FiniteAbelian.PrimaryUlm
 
 /-!
@@ -23,7 +24,7 @@ cyclic summands).
 * `AddCommGroup.card_ulmSubgroup_mul_card_torsionBy`: `|p^k G ∩ G[p]| · |G[p^k]| = |G[p^(k+1)]|`.
 * `AddCommGroup.ulmInvariant_eq_of_card_torsionBy_eq`: equal counts of the elements killed by
   the powers of `p` give equal invariants at `p`.
-* `Sandpile.exists_injective_index_of_counts`: if `G` and `H` have the same counts at every prime
+* `Sandpile.exists_injective_index_of_ulmInvariant`: if `G` and `H` have the same counts at every prime
   `q ≠ p`, and at `p` the counts of `E_G` and `E_H` where `E_H` embeds in `E_G` with index `p`,
   then `H` embeds in `G` with index `p`.
 
@@ -107,21 +108,17 @@ theorem card_torsionBy_zmod_prime_pow (p e j : ℕ) [NeZero p] :
       rw [(ZMod.natCast_eq_zero_iff _ _).2 (pow_dvd_pow p h), zero_mul]
     rw [htop, AddSubgroup.card_top, Nat.card_zmod, min_eq_left h]
 
-/-- The elements of a product killed by `n`: the product of the counts. -/
+/-- The elements of a product killed by `n`: the product of the counts. From Tau Ceti's
+`Submodule.torsionBy_prod` (`TauCeti/Algebra/Module/Torsion/Basic.lean`). -/
 theorem card_torsionBy_prod (A B : Type*) [AddCommGroup A] [AddCommGroup B] (n : ℤ) :
     Nat.card (AddSubgroup.torsionBy (A × B) n) =
       Nat.card (AddSubgroup.torsionBy A n) * Nat.card (AddSubgroup.torsionBy B n) := by
+  have h : (AddSubgroup.torsionBy (A × B) n : Set (A × B)) =
+      (AddSubgroup.torsionBy A n : Set A) ×ˢ (AddSubgroup.torsionBy B n : Set B) :=
+    congrArg SetLike.coe (Submodule.torsionBy_prod (R := ℤ) (M := A) (N := B) n)
   rw [← Nat.card_prod]
-  refine Nat.card_congr ⟨fun x => (⟨x.1.1, ?_⟩, ⟨x.1.2, ?_⟩), fun y => ⟨(y.1.1, y.2.1), ?_⟩,
-    fun _ => rfl, fun _ => rfl⟩
-  · have hx : n • x.1 = 0 := x.2
-    exact congrArg Prod.fst hx
-  · have hx : n • x.1 = 0 := x.2
-    exact congrArg Prod.snd hx
-  · have h1 : n • y.1.1 = 0 := y.1.2
-    have h2 : n • y.2.1 = 0 := y.2.2
-    show n • ((y.1.1, y.2.1) : A × B) = 0
-    rw [Prod.smul_mk, h1, h2, Prod.mk_zero_zero]
+  exact Nat.card_congr ((Equiv.subtypeEquivRight fun x => Set.ext_iff.1 h x).trans
+    (Equiv.Set.prod _ _))
 
 end AddCommGroup
 

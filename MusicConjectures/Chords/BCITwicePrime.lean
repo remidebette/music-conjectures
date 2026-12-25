@@ -81,29 +81,6 @@ section Translations
 
 variable {n : ℕ}
 
-theorem addRight_pow (c : ZMod n) (m : ℕ) :
-    (Equiv.addRight c) ^ m = Equiv.addRight (m • c) := by
-  induction m with
-  | zero => ext x; simp
-  | succ m ih =>
-    rw [pow_succ, ih]; ext x
-    simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.coe_addRight, succ_nsmul]
-    ring
-
-theorem addRight_zpow (c : ZMod n) (j : ℤ) :
-    (Equiv.addRight c) ^ j = Equiv.addRight (j • c) := by
-  induction j using Int.induction_on with
-  | zero => ext x; simp
-  | succ i ih =>
-    rw [zpow_add_one, ih]; ext x
-    simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.coe_addRight, add_zsmul, one_zsmul]
-    ring
-  | pred i ih =>
-    rw [zpow_sub_one, ih]; ext x
-    simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.coe_addRight, Equiv.Perm.inv_def,
-      Equiv.addRight_symm, sub_zsmul, one_zsmul]
-    ring
-
 /-- A map that commutes with adding `d` commutes with adding any multiple of `d`. -/
 theorem step_nsmul {M : Type*} [AddCommMonoid M] (φ : M → M) (d : M) (h : ∀ x, φ (x + d) = φ x + d)
     (m : ℕ) (x : M) : φ (x + m • d) = φ x + m • d := by
@@ -345,7 +322,7 @@ theorem exists_affine_of_not_dvd (hp2 : p ≠ 2) (S S' : Finset (Finset (ZMod (2
   have hτ2 : τ2 ∈ G := hS 2
   have hτ2p : orderOf τ2 = p := by
     refine orderOf_eq_prime ?_ ?_
-    · rw [addRight_pow]; ext x
+    · rw [Equiv.nsmul_addRight]; ext x
       simp [natCast_mul_two_eq_zero]
     · intro h
       have := congrArg (fun f : Equiv.Perm (ZMod (2 * p)) => f 0) h
@@ -398,7 +375,7 @@ theorem exists_affine_of_not_dvd (hp2 : p ≠ 2) (S S' : Finset (Finset (ZMod (2
   have hd : ∀ x, f (x + d) = f x + 2 := by
     intro x
     have := congrArg (fun φ : Equiv.Perm (ZMod (2 * p)) => φ x) hfτ
-    simpa [τ2, addRight_zpow, d] using this
+    simpa [τ2, Equiv.zsmul_addRight, d] using this
   -- the conjugate of the unit transposition
   set σ : Equiv.Perm (ZMod (2 * p)) := f⁻¹ * τ * f with hσ_def
   have hσG : σ ∈ G := by

@@ -203,7 +203,7 @@ theorem exists_nat (hp : Function.Injective p) (w : Pt p) :
   have hc : Pairwise (Function.onFun Nat.Coprime p) := fun i j hij =>
     (Nat.coprime_primes Fact.out Fact.out).2 fun h => hij (hp h)
   let e := ZMod.prodEquivPi p hc
-  have : NeZero (∏ i, p i) := 
+  have : NeZero (∏ i, p i) :=
     ⟨Finset.prod_ne_zero_iff.2 fun i _ => (Fact.out : (p i).Prime).ne_zero⟩
   refine ⟨(e.symm w).val, fun i => ?_⟩
   have h1 : e ((e.symm w).val : ZMod (∏ i, p i)) = w := by simp

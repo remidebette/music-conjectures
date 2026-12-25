@@ -3,6 +3,7 @@ module
 public import KnownResults.Probability.SignalDetection.Defs
 public import PaperLib.Statistics.Classification.RocAuc
 public import TauCeti.Probability.Quantile
+public import TauCeti.Probability.Cdf
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -60,14 +61,10 @@ theorem thresholdTest_mem_Icc (P₀ : Measure ℝ) (α y : ℝ) : thresholdTest 
   unfold thresholdTest
   split_ifs <;> simp
 
-private theorem measureReal_Iio_add_singleton (y : ℝ) :
-    P₀.real (Iio y) + P₀.real {y} = cdf P₀ y := by
-  rw [cdf_eq_real, ← Iio_union_right, measureReal_union
-    (disjoint_singleton_right.2 (lt_irrefl y)) (measurableSet_singleton y)]
-
 private theorem measureReal_three (y : ℝ) :
     P₀.real (Iio y) + P₀.real {y} + P₀.real (Ioi y) = 1 := by
-  rw [measureReal_Iio_add_singleton, Measure.measureReal_Ioi_eq_one_sub_cdf]
+  rw [← Measure.cdf_eq_measureReal_Iio_add_measureReal_singleton,
+    Measure.measureReal_Ioi_eq_one_sub_cdf]
   ring
 
 theorem measurable_measureReal_Ioi (P₀ : Measure ℝ) [IsFiniteMeasure P₀] :
@@ -77,7 +74,7 @@ theorem measurable_measureReal_Ioi (P₀ : Measure ℝ) [IsFiniteMeasure P₀] :
 
 theorem measurable_measureReal_singleton : Measurable fun y => P₀.real {y} := by
   have h : (fun y => P₀.real {y}) = fun y => cdf P₀ y - P₀.real (Iio y) := by
-    funext y; rw [← measureReal_Iio_add_singleton]; ring
+    funext y; rw [Measure.cdf_eq_measureReal_Iio_add_measureReal_singleton]; ring
   rw [h]
   have hm : Monotone fun y => P₀.real (Iio y) := fun _ _ h => measureReal_mono (Iio_subset_Iio h)
   exact (monotone_cdf P₀).measurable.sub hm.measurable
@@ -144,7 +141,7 @@ theorem measureReal_singleton_mul_thresholdTest {α : ℝ} (hα : α ∈ Ioo 0 1
   rw [ht]
   have hct : u ≤ cdf P₀ t := Measure.le_cdf_quantile P₀ hu1
   have hGt : P₀.real (Iio t) ≤ u := Measure.measureReal_Iio_quantile_le P₀ hu0
-  have h1 := measureReal_Iio_add_singleton (P₀ := P₀) t
+  have h1 := (Measure.cdf_eq_measureReal_Iio_add_measureReal_singleton P₀ t).symm
   unfold thresholdTest
   split_ifs with hp h2
   · rw [hp] at h1 ⊢; linarith
@@ -296,7 +293,7 @@ theorem integral_thresholdTest_eq_rocCurve (P₁ : Measure ℝ) [IsProbabilityMe
     simp only [hp, ↓reduceIte]
     have hp' : 0 < P₀.real {t} := lt_of_le_of_ne measureReal_nonneg (Ne.symm hp)
     have hm := measureReal_singleton_mul_thresholdTest (P₀ := P₀) hα
-    have h1 := measureReal_Iio_add_singleton (P₀ := P₀) t
+    have h1 := (Measure.cdf_eq_measureReal_Iio_add_measureReal_singleton P₀ t).symm
     have hGt : P₀.real (Iio t) ≤ 1 - α :=
       Measure.measureReal_Iio_quantile_le P₀ (by linarith [hα.2])
     have hct : 1 - α ≤ cdf P₀ t := Measure.le_cdf_quantile P₀ (by linarith [hα.1])

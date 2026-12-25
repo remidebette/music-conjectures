@@ -13,17 +13,19 @@ literature, with the heavy libraries Hearsight does not carry.
 
 ## What is here
 
-Three Lean libraries, by where a result can go next:
+Four Lean libraries, by where a result can go next:
 
 | Library | What | Builds on | Where it can go |
 |---|---|---|---|
 | `KnownResults/` | results already in the literature and not found in Lean (the hexachord theorem, Lovász's leaf exchanges, Serre's trees of representatives, ...) | Mathlib and Tau Ceti only | offered to [Tau Ceti](https://github.com/TauCetiProject) or Mathlib, result by result; index in `notes/known/README.md` |
 | `KnownResultsPaperLib/` | the same, when the proof uses PaperLib (maximally even scales, rhythmic tiling canons) | Mathlib, Tau Ceti, PaperLib, `KnownResults` | moves to `KnownResults/` once the PaperLib lemmas it uses are upstream |
+| `KnownResultsCslib/` | the same, when the proof uses [cslib](https://github.com/leanprover/cslib) or [cslib-frontier](https://github.com/cslib-community/cslib-frontier) (determinacy of parity, memory and Muller games) | Mathlib, Tau Ceti, cslib, cslib-frontier, `KnownResults` | moves to `KnownResults/` once what it uses is upstream, or offered to cslib |
 | `MusicConjectures/` | the theory Hearsight uses (harmony, grammars of chord progressions, metre and form, voice leading, the Tonnetz), open problems and our own conjectures | anything | what Hearsight can use goes back by hand into `MusicSpec` and its guides; a conjecture or a solved open problem can become a statement for [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) or [Left to Solve](https://lefttosolve.com) |
 
 Also: `CFSG/`, a slice of Axiom Math's CFSG formalisation copied unchanged (the Burnside–Schur
 theorem, Apache-2.0; `CFSG/README.md`), `PaperLibDropped/`, credited copies of modules PaperLib dropped at release
-v4.37.0 and did not reinstate, which we use or which may serve us, to delete once upstream has them
+v4.37.0 and did not reinstate, which we use or which may serve us (those not used yet are out of the
+default target, in `PaperLibDroppedUnused`), to delete once upstream has them
 (`PaperLibDropped/README.md`), and `notes/` (one note per problem, the music anchors, the known results, what we sent to other
 libraries), `scripts/` (searches and enumerations in Python and C++, the generators of the data
 the kernel checks), `notes/drafts/` (Lean statements outside the library).
@@ -99,18 +101,19 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 | Folder | What |
 |---|---|
-| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), what a relation of waiting needs for the results about it, stated once for every relation that has it (`WaitingRules`), Hearsight's own rules on every note clock as a second instance, and their endings (`WaitingClock`, `WaitingClockEndings`), what a key hears written once for every note clock and taken at the fifth of 7 on 12 notes (`ClockReading`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
+| `Harmony/` | chords, keys and progressions on any note clock: the tension rules and the pile of waiting chords (`Progression`, `ProgressionClock`, `Pile`), what a relation of waiting needs for the results about it, stated once for every relation that has it (`WaitingRules`), Hearsight's own rules on every note clock as a second instance, and their endings (`WaitingClock`, `WaitingClockEndings`), what a key hears written once for every note clock and taken at the fifth of 7 on 12 notes (`ClockReading`), loops and where home is (`Loops`, `LoopRotation`, `HarmonyClock`), cadential sets, the bass, colour chords, modes, modulation and pivot chords, jazz (`JazzClock`, `JazzRules`), Lerdahl's chord and regional distances, Gollin's sevenths, seventh chords joined by half steps with their drills and freedom (`SeventhChords`), key finding with a hidden Markov model commuting with transposition (`KeyFindingTransposition`), the same results by the order of the generator (`ClockByOrder`, `ClockByOrder/*`, `EndingsByOrder`) |
 | `Grammar/` | grammars of chord progressions: trees, a chart parser, Chomsky normal form and CYK, weighted trees and the cheapest one (`Grammar*`), the greedy pile as a parser (`GreedyParse`, `Ambiguity`), why harmony is more than finite-state (`HarmonySyntax`, `SyntaxDCFL`), Rohrmeier's 2011 and 2020 grammars, HarmTrace, Steedman's blues |
 | `Metre/` | metre and form: harmonic rhythm (`Metre`), the metrical grid as nested cyclic groups and where the home chord arrives (`MetreGrid`), song form and phrase endings (`Form`, `FormClock`, written once in `FormReading`), and both on every note clock (`MetreByOrder`, `FormByOrder`, `FormByOrder/*`) |
-| `Chords/` | sets of notes and their symmetries: the notes every encoding of a chord sounds, and the proof that the encodings agree (`ChordNotes`), the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, which note clocks let the shared-note web fix every chord (`BCINoteClocks`, the "only if" half of the conjecture in `BCISlides`, the "if" half for the primes in `BCIPrime`, for twice an odd prime in `BCITwicePrime`, primitive groups in `BCIPrimitive`, slides of a whole class in `BCIWebMoves`, the uniform symmetries of a web for any number of distinct primes in `BCIUniform` to `BCIRegularConj`, with BCI for every squarefree number given one step on dihedral groups taken as a hypothesis in `BCIOfDihedralStep`, and for 4, 6, 9, 10, 12, 14 and 15 by computation in `BCISmall`, `BCITwelve`, `BCIFifteen` (colour refinement of the web, `WebRefinement`; the recipe, `BCICompute`)), flip distance on the folded Tonnetz, the sandpile group of the triads and the notes |
+| `Chords/` | sets of notes and their symmetries: the notes every encoding of a chord sounds, and the proof that the encodings agree (`ChordNotes`), the triad theorem and its cases (`Triad*`), counting chord types, orbit covers and their nerves, which note clocks let the shared-note web fix every chord (`BCINoteClocks`, the "only if" half of the conjecture in `BCISlides`, the "if" half for the primes in `BCIPrime`, for twice an odd prime in `BCITwicePrime`, primitive groups in `BCIPrimitive`, slides of a whole class in `BCIWebMoves`, the uniform symmetries of a web for any number of distinct primes in `BCIUniform` to `BCIRegularConj`, with BCI for every squarefree number given one step on dihedral groups taken as a hypothesis in `BCIOfDihedralStep`, and for 4, 6, 9, 10, 12, 14 and 15 by computation in `BCISmall`, `BCITwelve`, `BCIFifteen` (colour refinement of the web, `WebRefinement`; the recipe, `BCICompute`)), flip distance on the folded Tonnetz, the tightest families of triads on the unrolled Tonnetz (`TriadClusters`), the sandpile group of the triads and the notes |
 | `Microtonal/` | 24 notes: the half Tonnetz, the neutral third, from major to minor through the neutral scale |
 | `VoiceLeading/` | voice-leading tours: every chord once, one voice a half step at a time (`VoiceTours*`, `Data/VoiceToursData`, `Data/VoiceToursSmallData`; Enns's theorems in full: `VoiceToursEnns`, `VoiceToursSmall`, the step from `n − 2` notes to `n`: `VoiceToursLift`, `VoiceToursWindow`, `VoiceToursSquare`, `VoiceToursInduction`, and the four-note chords on odd note clocks: `VoiceToursFour`), voices in turn (`VoiceTurns`) |
-| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`, `Data/*`, `TwelveHex/*`), steps 1 and 2 and tribonacci numbers, and on hexagonal pads a machine, a count along closed paths in place of the Jordan curve theorem and the count of regions (`HexOneTwo*`, `HexWinding`), the Tonnetz's steps 4 and 3 read along the values by a window machine, with the 747 regions of square pads again (`Sweep*`) |
-| `Paths/` | Hamiltonian paths through notes and chords: backbites (Kazazi; `Backbite*`, `Data/*`, `BackbiteHex/*`, a refuted conjecture in `BackbiteStuck`), Hamiltonian cycles and decompositions, triad and note graphs as Cayley graphs, fair traversals (`Fair*`, on the graph of a set of moves of `MoveGraph`) |
+| `Regions/` | one-octave regions of a note grid (MathOverflow 92966 and our generalisation): fundamental domains, the folded graph and its spanning trees, swaps link all regions (`GridSwaps`, `PadsAndTriads`, and in the language of quivers `Swap`), which patches are one octave and how they grow on any graph (`OneOctave`), the region enumerator proved correct and the kernel-checked counts (`NoteGrid`, `LevelCheck`, `SevenNotes`, `SevenHex`, `TwelveNotes`, `TwelveHex`, `Data/*`, `TwelveHex/*`), steps 1 and 2 and tribonacci numbers, and on hexagonal pads a machine, a count along closed paths in place of the Jordan curve theorem and the count of regions (`HexOneTwo*`, `HexWinding`), the Tonnetz's steps 4 and 3 read along the values by a window machine, with the 747 regions of square pads again (`Sweep*`) |
+| `PureTuning/` | which chord loops drift out of tune in pure tuning, by syntonic commas and dieses (`CommaDrift`); stands apart: Hearsight does not use it |
+| `Paths/` | Hamiltonian paths through notes and chords: backbites (Kazazi; `Backbite*`, `Data/*`, `BackbiteHex/*`, a refuted conjecture in `BackbiteStuck`), Hamiltonian cycles and decompositions, tours of the web of a chord (`ChordWebTours`), triad and note graphs as Cayley graphs, fair traversals (`Fair*`, on the graph of a set of moves of `MoveGraph`), practice drills that play every chord change once (`ChangeDrills`: Euler and BEST counts, drills that never step straight back) |
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, and `bci-note-clocks.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, `bci-note-clocks.md`, the tightest families of triads, `tight-triads.md`, trees of triads with the sandpile group, `spanning-trees.md`, and the closed tours of a chord's web, `chord-web-tours.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
@@ -157,6 +160,7 @@ generators print).
 | Path | What |
 |---|---|
 | `scripts/lts_scan.py` | search Left to Solve for problems that touch music; writes `out/lts/` |
+| `scripts/tight_triads.py` | the most P, L, R links among N of the 24 triads on 12 notes, by going through every family |
 | `scripts/tonnetz_regions.py` | count the connected one-octave regions of a note grid (small case of mo-92966) |
 | `scripts/domain_swaps.py` | test on small subgroups that one-cell swaps link all connected fundamental domains (mo-92966) |
 | `scripts/domain_converse.py` | domains of a graph unfolded from a multigraph with offsets in ℤ, joined by swaps: is the tree-like condition needed for domains? (no: `--example path-equal`) |
@@ -175,9 +179,19 @@ generators print).
 | `scripts/backbite_keys.py` | prints the keyed certificate and its check modules for the hexagonal pads; nothing in it is trusted |
 | `scripts/symmetric_chords.js`, `scripts/symmetric_chords.py` | test of our conjecture on the chords whose notes are all interchangeable (`Paths/SymmetricChords`): candidates, then which are symmetric (enumeration, not proof) |
 | `scripts/bicirculant_cycles.py` | Hamiltonian cycles of the triad graphs (cyclic Haar graphs) of the note clocks of 3 to 16 notes, one per class of offsets, and the first note clock where no two offsets differ by a unit (enumeration, not proof) |
+| `scripts/web_tours.py` | tours of the web of a chord that repeat a short pattern and use every interval of the chord (prints the two of `ChordWebTours.lean`), and the three-note step of the proof on small note clocks (enumeration, not proof) |
+| `scripts/cut_blocks.py` | writes the two tables of `KnownResults/Combinatorics/Graph/` that the proof for every connected chord web checks (`CutBlocksData.lean`, `CutRangeData.lean`); nothing in it is trusted |
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
+| `scripts/chord_counts.py` | counts of tonic, subdominant and dominant in the phrases of the region level of Rohrmeier's 2011 grammar, listed up to 9 functions (checks `FunctionCounts.lean`); exploration of the counts of degrees under the diatonic-fifth rule |
+| `scripts/comma_drift.py` | chord loops on the unrolled Tonnetz: how many loops of P, L, R moves, or of moves keeping a note, drift and by how much (checks `CommaDrift.lean`) |
+| `scripts/loop_counts.py` | loops of chord-change rules counted by matrix powers, also up to their starting chord (Burnside, and by listing them), and the eigenvalues, for P, L, R and the strong root moves (checks `LoopCounts.lean`, `LoopNecklaces.lean`) |
+| `scripts/no_step_back.py` | closed walks of P, L, R that never step straight back, by powers of the Hashimoto matrix, against all closed walks; the growth over two steps (checks `NoStepBack.lean`) |
+| `scripts/seventh_drills.py` | the 51 seventh chords (and the 39 without major sevenths) joined by half steps: neighbours by kind, closed walks, spanning trees, the Perron eigenvalue, and a drill that plays every change once in one direction (checks `SeventhChords.lean`) |
+| `scripts/progression_distance.py` | edit distance and cyclic edit distance between chord progressions, by brute force: one-sided rotation and the triangle inequality on short words, examples on the P, L, R graph (checks `ProgressionDistance.lean`, `CyclicEditDistance.lean`) |
+| `scripts/change_drills.py` | practice drills: drills through every change between 3 and 4 chords counted by search against the formula, the spanning trees of P, L, R and of the strong root moves, and drills that never step straight back for 3 to 6 chords with their tables (checks `ChangeDrills.lean`) |
+| `scripts/return_times.py` | mean return times of random chord progressions in exact fractions, by the first-step equations, and a rule pulling towards home (checks `ReturnTimes.lean`) |
 
 ## Setup
 
@@ -191,6 +205,7 @@ lake build TwelveHex  # the 3487 count: about 20 min more, up to 18 GB of memory
 lake build BackbiteHex  # backbites on hexagonal pads: about 4 min, up to 21 GB of memory
 lake build BCIFifteen  # 15 notes is BCI, by computation: about 2.5 min
 lake build CrossChecks  # cross-checks of general results (SevenHex, OrbitCoverSeven, ...)
+lake build PaperLibDroppedUnused  # the copies of dropped PaperLib code nothing uses yet: about 5 min on one core
 uv run scripts/lts_scan.py
 ```
 
@@ -214,4 +229,5 @@ compiles the drafts, and checks with `scripts/CheckAxioms.lean` that the library
 `propext`, `Classical.choice` and `Quot.sound`. `TwelveHex` (about 18 GB of memory),
 `BackbiteHex` (about 21 GB) and `TwelveNotes` (the 747 count by levels, about 5 min; the default
 target proves it by the sweep, `SweepSquare`) and `BCIFifteen` (about 2.5 min) are built by hand, and so are the cross-checks
-(`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.
+(`CrossChecks`: `SevenHex`, `OrbitCoverSeven`, `ChordVocabularyTies`, `LerdahlMoreFig10`), and so are
+the copies of `PaperLibDropped/` that nothing uses yet (`PaperLibDroppedUnused`). `.github/workflows/scripts.yml` checks that the scripts compile when they change.

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Fintype.Card
+public import TauCeti.Data.Finset.Card
 
 /-!
 # Spanning trees of a multigraph with no cut vertex, linked by leaf exchanges (Lovász)
@@ -337,11 +338,6 @@ theorem IsSTreeOn.exists_out {A S : Finset W} {T : Finset E} (hT : IsSTreeOn end
     Finset.mem_coe.mp (hT.1 e (Finset.mem_coe.mp he) y (by rw [hxy]; exact Sym2.mem_mk_right _ _)),
     fun h => hy (Finset.mem_coe.mpr h)⟩
 
-omit [DecidableEq E] in
-theorem card_sdiff_insert {A S : Finset W} {v : W} (hv : v ∈ A) (hvS : v ∉ S) :
-    (A \ insert v S).card + 1 = (A \ S).card := by
-  rw [Finset.sdiff_insert, Finset.card_erase_add_one (Finset.mem_sdiff.mpr ⟨hv, hvS⟩)]
-
 /-- A subtree of a connected part `A` lies in a spanning tree of `A`: grow it one edge at a
 time. -/
 theorem IsSTreeOn.exists_extend {A : Finset W} (hA : SepFreeIn ends (A : Set W) ∅) :
@@ -360,7 +356,7 @@ theorem IsSTreeOn.exists_extend {A : Finset W} (hA : SepFreeIn ends (A : Set W) 
     obtain ⟨f, x, y, hf, hx, hyA, hyS, -⟩ := hA.exists_edge hSA (fun _ _ h => h) hSn
       ⟨z, (Finset.mem_sdiff.mp hz).1, (Finset.mem_sdiff.mp hz).2, id⟩
     obtain ⟨T, hBT, hT⟩ := ih (insert y S) (insert f B)
-      (by have := card_sdiff_insert hyA hyS; omega) (Finset.insert_subset hyA hSA)
+      (by have := Finset.card_sdiff_insert_add_one (Finset.mem_sdiff.mpr ⟨hyA, hyS⟩); omega) (Finset.insert_subset hyA hSA)
       (Finset.insert_nonempty _ _) (hB.grow hf hx hyS)
     exact ⟨T, (Finset.subset_insert _ _).trans hBT, hT⟩
 
@@ -400,7 +396,7 @@ theorem linked_of_subtree {A : Finset W} (h2 : TwoConnOn ends (A : Set W)) :
       ∀ T₁ T₂, insert e B ⊆ T₁ → insert e B ⊆ T₂ → IsSTreeOn ends A T₁ →
         IsSTreeOn ends A T₂ → Relation.ReflTransGen (LeafExIn ends ((A : Set W) \ S)) T₁ T₂ := by
     intro v e x he hx hv hvS T₁ T₂ h1 h2 hT₁ hT₂
-    have hc := card_sdiff_insert hv hvS
+    have hc := Finset.card_sdiff_insert_add_one (Finset.mem_sdiff.mpr ⟨hv, hvS⟩)
     refine Relation.ReflTransGen.lift id (fun _ _ h => h.mono ?_) _ _ (ih _ (by omega)
       (insert v S) (insert e B) T₁ T₂ rfl (Finset.insert_subset hv hSA)
       (Finset.insert_nonempty _ _) (hB.grow he hx hvS) h1 h2 hT₁ hT₂)

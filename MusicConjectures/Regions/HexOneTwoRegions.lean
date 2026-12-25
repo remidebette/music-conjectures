@@ -226,19 +226,6 @@ section Notes
 
 variable {m : ℕ}
 
-theorem card_filter_eq_one_iff_existsUnique {α : Type*} [Fintype α] [DecidableEq α]
-    (P : α → Prop) [DecidablePred P] : (Finset.univ.filter P).card = 1 ↔ ∃! a, P a := by
-  rw [Finset.card_eq_one]
-  constructor
-  · rintro ⟨a, ha⟩
-    have hP : ∀ b, P b ↔ b = a := fun b => by
-      have := congrArg (b ∈ ·) ha
-      simpa using this
-    exact ⟨a, (hP a).2 rfl, fun b hb => (hP b).1 hb⟩
-  · rintro ⟨a, ha, hu⟩
-    exact ⟨a, by ext b; simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_singleton]; exact ⟨hu b, fun h => h ▸ ha⟩⟩
-
 theorem pos_val (k : Fin 3) (r : Fin m) : ((pos k r : ℕ) : ℤ) = (k : ℕ) * m + (r : ℕ) := by
   simp [pos]
 
@@ -269,7 +256,7 @@ for each `r < m` exactly when there are `m` values with different notes. -/
 theorem oneEach_iff [NeZero m] {F : Finset ℤ} (hlo : ∀ v ∈ F, 0 ≤ v) (hhi : ∀ v ∈ F, v < 3 * m) :
     (∀ r : Fin m, (Finset.univ.filter fun k : Fin 3 => ((pos k r : ℕ) : ℤ) ∈ F).card = 1) ↔
       F.card = m ∧ Set.InjOn (fun v : ℤ => (v : ZMod m)) F := by
-  simp only [card_filter_eq_one_iff_existsUnique]
+  simp only [← Fintype.existsUnique_iff_card_one]
   constructor
   · intro h
     choose k hk hu using h

@@ -5,7 +5,7 @@ import re, subprocess, sys
 PLAIN = {
 }
 files = [f for f in subprocess.check_output(['git', 'ls-files', '*.lean'], text=True).split()
-         if f.split('/')[0].removesuffix('.lean') in ('MusicConjectures', 'KnownResults', 'KnownResultsPaperLib')]
+         if f.split('/')[0].removesuffix('.lean') in ('MusicConjectures', 'KnownResults', 'KnownResultsPaperLib', 'KnownResultsCslib')]
 done = 0
 for f in files:
     if f in PLAIN:

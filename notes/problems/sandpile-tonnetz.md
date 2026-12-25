@@ -1,5 +1,7 @@
 # The sandpile group of the Tonnetz
 
+Learning path: [`../learning/spanning-trees.md`](../learning/spanning-trees.md).
+
 Left to Solve cluster: [mo-484430](https://lefttosolve.com/p/mo-484430) (**formalized and solved**, PR `#245473`), with
 [mo-355788](https://lefttosolve.com/p/mo-355788),
 [mo-484596](https://lefttosolve.com/p/mo-484596),
@@ -311,9 +313,12 @@ invariant-factor relation between a bipartite graph and its two-move graph.
    `Matrix.det_fromBlocks₁₁`) and PaperLib's cofactor isomorphism
    (`Matrix.intCriticalGroupEquivIntCokernelSubmatrixNe`), together with connectedness
    nonsingularity of the reduced note-graph Laplacian (`det_submatrix_ne_lapNote_ne_zero`).
-3. The twelve-note groups by the kernel: a Smith normal form certificate for the 11 × 11 and
-   23 × 23 reduced Laplacians, checked as `det_lap12` already is, gives the two rows of the table
-   above as theorems rather than as a script's output.
+3. The twelve-note groups by the kernel. Done for the notes, in
+   [`SandpileTemperament.lean`](../../MusicConjectures/Chords/SandpileTemperament.lean)
+   (`nonempty_twelve`): named along the chain of fifths, the note graph has steps 1, 3, 4, so an
+   8 × 8 companion matrix `C` is enough, and it is the same for every meantone tuning (`Cⁿ − I` on
+   `n` notes). For the triads, a Smith normal form certificate of the 23 × 23 reduced Laplacian
+   would still do it.
 4. Nothing has been sent to Left to Solve; it needs the maintainer's go-ahead, and the site must
    be read from a machine that can reach it.
 
@@ -495,11 +500,22 @@ what makes it work. (Musically: `X` is the Tonnetz folded along a mirror; see th
 a finite group by three involutions (the even subgroup has index two), `K(H)` is isomorphic to a
 subgroup of index three of `K(G)`, `H` the two-move graph on the even subgroup. The triad graphs
 are the case of the dihedral groups (Alspach and Zhang, as above): there it is proved in Lean
-(`oneFactorTripled`). §3, §4 and Theorem H prove it on paper for the generalized dihedral groups
-of abelian groups whose Sylow 3-subgroup is cyclic. Open: abelian groups whose Sylow 3-subgroup
-is not cyclic, and groups that are not generalized dihedral.
+(`oneFactorTripled`). **For every generalized dihedral group of a finite abelian group it is now
+a theorem in Lean**: `Sandpile.tripled_of_closure_eq_top` (written out as
+`Sandpile.oneFactorTripled_of_addCommGroup`,
+[`SandpileAbelian.lean`](../../MusicConjectures/Chords/SandpileAbelian.lean)), for every finite
+abelian group of notes `P` and every pair of steps generating it. The proof is the reduction
+(R1)–(R3) of §3 to the quotient of `P` by its elements of order prime to 3, done in the group ring
+`(ZMod 3^j)[P]` with the idempotent of that subgroup, and then `oneFactorTripled` when the
+quotient is cyclic and H₂ below (`Sandpile.sandpile_h2`) when it is not
+([`sandpile-c-lean.md`](sandpile-c-lean.md)). **Beyond those groups Conjecture C is false**: the
+smallest counterexample in `--cayley` has order 36 (even subgroup `Z/3 × S₃`), and `A₅ × Z/2` is
+another. It fails even when the even subgroup is a 3-group, from order 162 on (`--three-groups`):
+see [`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md), with a reduction to the 3-group case.
 
-**Conjecture H₂** (ours; computed, not proved). Let `P` be an abelian 3-group of rank two and
+**Conjecture H₂** (ours; now a theorem: on paper in `sandpile-h2-torus.md` and
+`sandpile-h2-pairs.md`, in Lean as `Sandpile.sandpile_h2`, `MusicConjectures/Chords/SandpileH2.lean`,
+with the tail read from the lattice of `(g, h)` in `Sandpile.sandpile_h2_of_level`). Let `P` be an abelian 3-group of rank two and
 order `3^m`, and `0, g, h` offsets with `g, h` generating `P`. Then the 3-part of the triads'
 group (the Haar graph of `P`) has type `(m + 1, m, m, m − 1, m − 1)` followed by a list of smaller
 parts in which each value occurs a multiple of six times, and the 3-part of the notes' group (the
@@ -571,7 +587,9 @@ notes' cokernels are `M` and `𝔸` modulo the relations of the group.
    `M` were the product of the rings `O_k` on the two branches, those parts would all equal
    `i − k + 2` (twelve 2's on `Z/9 × Z/9`, where the group has six 2's and six 1's). `M` is a
    proper sublattice of that product, glued between the branches and between the orders `k`,
-   and the types depend on the gluing, as the index-3 order did in Theorem H. H₂ stays open.
+   and the types depend on the gluing, as the index-3 order did in Theorem H. This route stops
+   here; H₂ is proved through the levels of the Tonnetz torus (`sandpile-h2-torus.md`,
+   `sandpile-h2-pairs.md`; in Lean `Sandpile.sandpile_h2`).
 
 A remark on the comparison itself: ordering the vertices as triads then notes,
 `L_G = [[3, −B], [−Bᵀ, 3]]`, and `L_H = 9 − BᵀB` is three times the Schur complement of `L_G`
@@ -585,6 +603,131 @@ network with every edge scaled by 3.
 equal to `m − 2ℓ` and `2·3^ℓ` parts equal to `m − 2ℓ − 1`. Checked on `(i, j)` = (1,1), (2,1),
 (3,1), (4,1), (2,2), (3,2), (4,2), (3,3). Other generating pairs give other tails (the six 1's of
 `Z/9 × Z/3` above).
+
+**The curve is rational** (ours, proved on paper; item c is computed). The notes' curve
+`F = 0` of 4 is a cubic with a double point at `g = h = 1`, so it has a parameter: the slope
+`σ = s/z = (z₁ + z₂)/z₂` at that point. On the curve
+
+    g = −(2σ − 3)(σ − 2)/σ,   h = (σ − 2)(σ − 3)/(σ(1 − σ)),   b = (2σ − 3)(σ − 3)/(1 − σ),
+
+all three with zeros and poles among the six points `0, 1, 2, 3, 3/2, ∞` (substitute and
+expand; the quadratic of 4 is `(2 + z)σ² − (6 + z)σ + 6 = 0` after dividing by `z²`). Three of
+the six points are 0 modulo 3, which is why the prime 3 is special.
+
+a. **A regular ring.** Let `𝔹 = ℤ₃[[z]][σ]`, with `u = σ` and `v = 6/σ = 6 + z − (2 + z)σ`. Then
+   `𝔹 = ℤ₃[[u, v]]/(uv − 6)`: the bounded functions on the ring-shaped region `1/3 < |σ| < 1`,
+   a regular local ring of dimension two in which `3 = uv/2`. In it
+
+       g = (4 − 2u)(1 − v/4),   h = (u − 2)(1 − v/2)/(1 − u),   b = u²·(unit),   b* = v²·(unit),
+
+   so `g` and `h` are each a function of `u` times a function of `v`, and the triads' Laplacian
+   `[[3, −b], [−b*, 3]]` is, up to a unit in each entry, the matrix with rows `(uv, u²)` and
+   `(v², uv)`. Modulo 3 the two branches of 1 are the lines `u = 0` and `v = 0`.
+b. **Notes and triads differ by a condition at one point.** `𝔹/z𝔹 = ℤ₃[σ]/(σ² − 3σ + 3)` is the
+   ring of integers `O` of `ℚ₃(√−3)`, an Eisenstein quadratic (J. S. Milne, *Algebraic Number Theory*, v3.08, Prop. 7.55 p. 129), with
+   `σ` and `v/2 = 3 − σ` its two conjugate uniformizers. The notes' ring is
+   `𝔸 = ℤ₃[[z]] ⊕ zσ ℤ₃[[z]]` (as `s = zσ`): the elements of `𝔹` whose value modulo `z` lies in
+   `ℤ₃ ⊂ O`. The triads' module of 2 is `𝔫 = 3ℤ₃[[z]] ⊕ zσ ℤ₃[[z]]` (as `s² ∈ 3ℤ₃[[z]] + sℤ₃[[z]]`), and
+   `σ⁻¹𝔫 = zℤ₃[[z]] ⊕ vℤ₃[[z]]`: the elements of `𝔹` whose value modulo `z` lies in `ℤ₃ v ⊂ O`.
+   So both sit in `𝔹` with quotient `ℤ₃`, on which `g` and `h` act trivially:
+
+       notes:  value at z = 0 in ℤ₃·1;        triads:  value at z = 0 in ℤ₃·v, v a uniformizer.
+
+   This is Theorem H's picture again (an order of index 3 against the maximal order), with the
+   maximal order replaced by a regular ring of dimension two.
+c. **What is left** (computed, `python scripts/sandpile.py --normalised I J`, on `(I, J)` =
+   (1,1), (2,1), (4,1), (2,2), (3,2), (3,3)). For `P = Z/3^i × Z/3^j` with its standard generators,
+   `𝔹/(g^(3^i) − 1, h^(3^j) − 1)` is `ℤ₃²` plus a finite group of type `(m, m, m − 1, m − 1)`
+   followed by the tail of the sharper form above, and the notes' and the triads' groups have that
+   same tail after `(m + 1, m, m − 1, m − 1, m − 1)` and `(m + 1, m, m, m − 1, m − 1)`. So H₂ for
+   these generators is two statements, neither proved: the type of that quotient of `𝔹`, a
+   question about the functions `g, h` of a on the ring-shaped region and the roots of unity
+   they take; and that the condition of b turns `ℤ₃² ⊕ (m, m, m − 1, m − 1)` into
+   `ℤ₃ ⊕ (m + 1, m, m − 1, m − 1, m − 1)` for the line `ℤ₃·1` and into
+   `ℤ₃ ⊕ (m + 1, m, m, m − 1, m − 1)` for the line `ℤ₃·v`. For other generating pairs the
+   relations `g^a h^c = 1` run over another lattice of exponents and the same three modules
+   apply.
+
+d. **One side of the group can grow for free** (ours, proved on paper). Fix `j` and let
+   `N` be the notes' ring or the triads' module modulo `h^(3^j) = 1`: a free `ℤ₃`-module of rank
+   `2·3^j` on which the finite ring `R = 𝔸/(h^(3^j) − 1)` acts, and the group of
+   `Z/3^i × Z/3^j` is the torsion of `N / x_i N` with `x_i = g^(3^i) − 1`.
+
+   *Lemma.* If `x_i ∈ 3R`, then for every `i' ≥ i` the torsion of `N / x_{i'} N` has the parts
+   of the torsion of `N / x_i N`, each increased by `i' − i`, where the parts are counted with
+   their zeros up to the rank of `x_i` (here `2·3^j − 1`).
+
+   *Proof.* `x_{i+1} = (1 + x_i)³ − 1 = 3 x_i ε` with `ε = 1 + x_i + 3 (x_i/3)²`, a unit of `R`
+   because `R` is finite over `ℤ₃` and `ε ≡ 1` modulo `3R`. So `x_{i+1} N = 3 x_i N`. If `S` is the
+   saturation of `x_i N` in `N` and `S / x_i N = ⊕ Z/3^(a_k)` in a Smith basis, then
+   `S / 3 x_i N = ⊕ Z/3^(a_k + 1)`, and `S` is also the saturation of `3 x_i N`. ∎
+
+   *The hypothesis holds from `i = j` on.* Modulo 3, `R` is `F₃[[z, s]]/(s(s − τ), z^(3^j))` with
+   `τ = z²·(unit)` (1 above), and `x_i = (s − z)^(3^i) = s^(3^i) − z^(3^i)`. Here `z^(3^i) = 0`
+   for `i ≥ j`, and `s^n = τ^(n−1) s` is a multiple of `z^(2n−2)`, zero as soon as
+   `2·3^i − 2 ≥ 3^j`.
+
+   *Consequence.* For the standard generators, the 3-parts of the notes and of the triads of
+   `Z/3^i × Z/3^j`, `i ≥ j`, are those of `Z/3^j × Z/3^j` with `i − j` added to each of the
+   `2·3^j − 1` parts. The sharper form above and H₂ have exactly this shape, so for these
+   generators they hold for every `i ≥ j` once they hold for the square group `Z/3^j × Z/3^j`,
+   which is one exact computation for each `j`. Done for `j = 1, …, 6` (the graphs' own Smith
+   forms for `j = 1, 2`, `--rank-two 3 3` and `--normalised J J` for `j = 3, …, 6`; `j = 5` takes
+   under a minute, `j = 6` about twenty): **H₂ and the sharper form are proved for `Z/3^i × Z/3^j`, `1 ≤ j ≤ 6`, every
+   `i ≥ j`, standard generators.** The computation is exact: it works modulo `3^(m+8)`, every
+   part found is at most `m + 1`, and the one pivot at or above `3^(m+6)` is the free `ℤ₃` that
+   a connected graph's group carries, so no part is cut off. The square family
+   `Z/3^j × Z/3^j` is now proved on paper for every `j` in `sandpile-h2-torus.md` (the Tonnetz
+   torus, one step of index 3 at a time: the triads by a step, the notes by comparison with the
+   triads at each level), so H₂ and the sharper form hold for `Z/3^i × Z/3^j`, every `i ≥ j ≥ 1`,
+   standard generators. What stays open is the other generating pairs (f). The same lemma applies to `𝔹`, and to
+   Theorem H's own setting.
+
+e. **Pattern 3 as the rank of one map** (ours, proved on paper). Let `x = (3^r, ρ₁, ρ₂)`, `ρ₁, ρ₂`
+   the two relations of the group (`g^a h^c − 1` for the two vectors `(a, c)` of a basis of the
+   lattice of relations; `h^(3^j) − 1` and `g^(3^i) − 1` for standard generators), `C = D₂/(x)`, and
+   `Q = 𝔸/𝔫 = D₂/(3, b) = F₃[[z]]`. Tensor `0 → 𝔫 → 𝔸 → Q → 0` with `C`.
+   * `𝔸` and `𝔫` are Cohen–Macaulay of dimension two (`𝔸 = D₂/(F)`; `𝔫 ≅ M` is free over
+     `ℤ₃[[z]]` by 1 of "Towards H₂"), and `x` is a regular sequence of `D₂` whose quotient is finite, so `Tor^{D₂}(−, C)` is Koszul
+     homology on `x`, which vanishes above degree `3 − 2 = 1` on a module of depth two: `Tor₂^{D₂}(𝔸, C) = Tor₂^{D₂}(𝔫, C) = 0`.
+   * On `Q`, `3^r` acts as 0 and `ρ₁, ρ₂` as two power series in `z` whose ideal has colength
+     `c`, so `Q ⊗ C` has dimension `c` and `Tor₁(Q, C)` has dimension `2c` over `F₃`: the classes
+     `(p, 0, 0)` (`p` modulo the ideal) and the syzygies `(0, u, v)` of `(ρ̄₁, ρ̄₂)`.
+
+   The long exact sequence then ends with
+   `Tor₁(Q, C) →δ 𝔫 ⊗ C → 𝔸 ⊗ C → Q ⊗ C → 0`, and `𝔫 ⊗ C`, `𝔸 ⊗ C` are the triads' and the
+   notes' groups, each with one free `ℤ₃`, reduced modulo `3^r`. Counting,
+
+       log₃ |K(G)[3^r]| − log₃ |K(H)[3^r]|  =  d_r − c,     d_r = dim of the image of δ.
+
+   `δ` is explicit: a class `(φ₁, φ₂, φ₃)` lifts to `𝔸` and goes to `3^r φ̃₁ + ρ₁ φ̃₂ + ρ₂ φ̃₃`,
+   which lies in `𝔫`, taken modulo `(x)𝔫`; the classes `(p, 0, 0)` go to `3^r p̃`. So, by
+   `exists_injective_index_three` and the one-box lemma (`AddCommGroup.exists_card_torsionBy_mul_eq_of_index_eq_prime`),
+   **pattern 3 holds for `P` exactly when there is a `b` with `d_r = c` for `r ≤ b` and
+   `d_r = c + 1` for `r > b`**; H₂ says moreover `b = m − 1`. Pattern 1 (proved for every
+   graph) gives `d_r = c + 1` once `3^r` kills both groups. What is left is a rank of an explicit
+   map from a `2c`-dimensional space over `F₃`, at every `r`. The same bookkeeping on one
+   variable is what Theorem H's valuations did; here the rank has to be found on the two
+   branches of 4 of "Towards H₂" at once, which is where the gluing enters.
+
+   `python scripts/sandpile.py --connecting` computes `d_r − c` from the counts of both groups,
+   and the rank of the classes `(p, 0, 0)` alone (their images are `3^(r−1) up(p)`, `up` of §1).
+   On `Z/3 × Z/3`, `Z/9 × Z/3` (two kinds of generating pairs) and `Z/9 × Z/9` the jump of `d_r`
+   is at `r = m`, as H₂ says. The classes `(p, 0, 0)` do not carry it: their rank starts at `c`
+   and falls (`9, 6, 3, 2, 1, 1` on `Z/9 × Z/9`, `r = 1, …, 6`), so from `r = 2` on the syzygy
+   classes `(0, u, v)` make up the difference. A proof has to follow those.
+
+f. **The lemma of d for any generating pair** (ours; a sketch). Write the lattice of relations
+   `g^a h^c = 1` in Hermite form, with basis `(A, 0)` and `(B, C)`: `A C = 3^m`, so `A` and `C`
+   are powers of 3, and `0 ≤ B < A`. Put `R = 𝔸/(g^B h^C − 1)` in place of `𝔸/(h^(3^j) − 1)`
+   and `x = g^A − 1`. `R` is finite over `ℤ₃`: modulo 3, on each branch `s = 0`, `s = τ` the
+   last relation is a nonzero power series in `z`. So the proof of d goes through once `x ∈ 3R`, and multiplying `A` by 3 (with `B` and `C` kept) then adds 1 to every part. Modulo
+   3, `x = s^A − z^A` in `F₃[[z, s]]/(s(s − τ), (1 + s − z)^B (1 + z)^C − 1)`, so the threshold
+   depends on `(B, C)` through the order of the last relation on the two branches `s = 0` and
+   `s = τ`. Each family `(B, C)` then reduces to one exact computation past its threshold. This
+   says nothing about the square family of d, whose base grows with `j`, nor about the infinitely
+   many families `(B, C)` together; e does not either, as it stands: it turns each case into the
+   rank of one map, at every `r`, but gives no recursion in `j`.
 
 ### 7. The literature
 
@@ -704,7 +847,9 @@ invariant factors by a Smith normal form certificate.
    (`notes/known/README.md`). Left: offering the two
    general lemmas of ours upstream (the Chinese remainder split `index_sup_smulRange_mul`, the
    `2 × 2` row-sum lemma `index_span_quad_eq_index_det`).
-2. Conjecture C beyond abelian groups, and abelian groups whose Sylow 3-subgroup is not cyclic.
+2. Which pairs of a non-abelian 3-group give pattern 3 ([`sandpile-c-nonabelian.md`](sandpile-c-nonabelian.md);
+   where it holds the shape is that of H₂). Conjecture C itself is a theorem for abelian groups
+   of notes (`Sandpile.tripled_of_closure_eq_top`) and false beyond them (§6), even for 3-groups.
 
 ## Library reuse check
 

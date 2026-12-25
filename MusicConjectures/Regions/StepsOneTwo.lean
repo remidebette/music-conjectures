@@ -572,16 +572,6 @@ theorem full_append (v : List Bool) (d' : Bool) (hv : v ≠ []) :
 def cnt (n : ℕ) (a : St × Bool) : ℕ :=
   ((words (n + 1)).filter (fun w => full w = a)).card
 
-theorem card_filter_mem_eq_sum {α β : Type*} [DecidableEq β] (s : Finset α) (f : α → β)
-    (T : Finset β) :
-    (s.filter (fun x => f x ∈ T)).card = ∑ a ∈ T, (s.filter (fun x => f x = a)).card := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := f) (s := s.filter (fun x => f x ∈ T)) (t := T)
-    (fun x hx => Finset.mem_coe.mpr (Finset.mem_filter.mp (Finset.mem_coe.mp hx)).2)]
-  refine Finset.sum_congr rfl fun a ha => ?_
-  rw [Finset.filter_filter]
-  exact congrArg Finset.card
-    (Finset.filter_congr fun x _ => ⟨fun h => h.2, fun h => ⟨h ▸ ha, h⟩⟩)
-
 theorem cnt_succ (n : ℕ) (a : St × Bool) :
     cnt (n + 1) a = ((words (n + 1)).filter (fun w => Δ (full w) false = a)).card +
       ((words (n + 1)).filter (fun w => Δ (full w) true = a)).card := by
@@ -596,7 +586,7 @@ theorem card_filter_Δ (n : ℕ) (d : Bool) (a : St × Bool) (T : Finset (St × 
     (hT : ∀ x, Δ x d = a ↔ x ∈ T) :
     ((words (n + 1)).filter (fun w => Δ (full w) d = a)).card = ∑ x ∈ T, cnt n x := by
   simp only [cnt]
-  rw [← card_filter_mem_eq_sum]
+  rw [Finset.sum_card_fiberwise_eq_card_filter]
   exact congrArg Finset.card (Finset.filter_congr fun w _ => hT _)
 
 theorem cnt_succ_conn_false (n : ℕ) :
@@ -662,7 +652,7 @@ theorem card_words_conn (n : ℕ) :
         have := congrArg Prod.fst hfull; simp only [full, hw] at this; exact this
       rw [h1]
       cases s <;> cases d <;> decide
-    rw [this, card_filter_mem_eq_sum, Finset.sum_insert (by decide), Finset.sum_singleton]
+    rw [this, ← Finset.sum_card_fiberwise_eq_card_filter, Finset.sum_insert (by decide), Finset.sum_singleton]
     exact (cnt_rec n).1
 
 /-! ### Row lists are words of bits -/

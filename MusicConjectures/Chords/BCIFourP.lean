@@ -55,7 +55,7 @@ theorem addRight_p_sq_ne_one :
     Equiv.addRight (p : ZMod (4 * p)) ^ 2 ≠ 1 := by
   intro h
   have := congrArg (fun φ : Equiv.Perm (ZMod (4 * p)) => φ 0) h
-  simp only [addRight_pow, Equiv.coe_addRight, zero_add, Equiv.Perm.coe_one, id_eq,
+  simp only [Equiv.nsmul_addRight, Equiv.coe_addRight, zero_add, Equiv.Perm.coe_one, id_eq,
     nsmul_eq_mul] at this
   rw [show ((2 : ℕ) : ZMod (4 * p)) * p = ((2 * p : ℕ) : ZMod (4 * p)) by push_cast; ring,
     ZMod.natCast_eq_zero_iff] at this
@@ -65,7 +65,7 @@ theorem addRight_p_sq_ne_one :
 omit hp in
 /-- Adding `p` four times is the identity on `ZMod (4 p)`. -/
 theorem addRight_p_pow_four : Equiv.addRight (p : ZMod (4 * p)) ^ 4 = 1 := by
-  rw [addRight_pow]; ext x
+  rw [Equiv.nsmul_addRight]; ext x
   simp only [Equiv.coe_addRight, nsmul_eq_mul, Equiv.Perm.coe_one, id_eq]
   rw [show ((4 : ℕ) : ZMod (4 * p)) * p = ((4 * p : ℕ) : ZMod (4 * p)) by push_cast; ring,
     ZMod.natCast_self, add_zero]

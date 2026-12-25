@@ -187,7 +187,7 @@ end Reach
 
 section Normal
 
-variable {n : ℕ} [NeZero n]
+variable {P : Type*} [AddCommGroup P] [Fintype P] [DecidableEq P]
 
 /-- The critical group of `L` is a subgroup of index 3 of that of `M`. -/
 def TripledM {ι κ : Type*} [Fintype ι] [Fintype κ] (L : Matrix ι ι ℤ) (M : Matrix κ κ ℤ) :
@@ -196,14 +196,14 @@ def TripledM {ι κ : Type*} [Fintype ι] [Fintype κ] (L : Matrix ι ι ℤ) (M
     Function.Injective f ∧ Nat.card (Matrix.intCriticalGroup M ⧸ f.range) = 3
 
 /-- The conclusion of `OneFactorTripled` for one shape. -/
-def Tripled (c : Fin 3 → ZMod n) : Prop :=
+def Tripled (c : Fin 3 → P) : Prop :=
   TripledM (lapNote c) (lapTriad (3 : ℤ) (biadj c))
 
-omit [NeZero n] in
-theorem lapNote_comp_perm (c : Fin 3 → ZMod n) (σ : Equiv.Perm (Fin 3)) :
+omit [Fintype P] in
+theorem lapNote_comp_perm (c : Fin 3 → P) (σ : Equiv.Perm (Fin 3)) :
     lapNote (c ∘ σ) = lapNote c := by
-  have h (d : Fin 3 → ZMod n) : lapNote d = (6 : ℕ) • (1 : Matrix (ZMod n) (ZMod n) ℤ) -
-      (∑ i, ∑ j, shift (d j - d i) - ∑ i : Fin 3, shift (0 : ZMod n)) := by
+  have h (d : Fin 3 → P) : lapNote d = (6 : ℕ) • (1 : Matrix P P ℤ) -
+      (∑ i, ∑ j, shift (d j - d i) - ∑ i : Fin 3, shift (0 : P)) := by
     rw [lapNote, ← Finset.sum_sub_distrib]
     congr 2
     funext i
@@ -214,12 +214,12 @@ theorem lapNote_comp_perm (c : Fin 3 → ZMod n) (σ : Equiv.Perm (Fin 3)) :
       (Equiv.sum_comp σ (fun i => ∑ j, shift (c j - c i)))
   rw [h, h, hs]
 
-omit [NeZero n] in
-theorem biadj_comp_perm (c : Fin 3 → ZMod n) (σ : Equiv.Perm (Fin 3)) :
+omit [Fintype P] in
+theorem biadj_comp_perm (c : Fin 3 → P) (σ : Equiv.Perm (Fin 3)) :
     biadj (c ∘ σ) = biadj c :=
   Equiv.sum_comp σ (fun i => shift (c i))
 
-theorem tripled_comp_perm (c : Fin 3 → ZMod n) (σ : Equiv.Perm (Fin 3)) (h : Tripled c) :
+theorem tripled_comp_perm (c : Fin 3 → P) (σ : Equiv.Perm (Fin 3)) (h : Tripled c) :
     Tripled (c ∘ σ) := by
   unfold Tripled
   rw [lapNote_comp_perm, biadj_comp_perm]
@@ -227,15 +227,15 @@ theorem tripled_comp_perm (c : Fin 3 → ZMod n) (σ : Equiv.Perm (Fin 3)) (h : 
 
 /-- **Translating the shape** by `s` permutes the major triads (`biadj` is multiplied by the
 step `s`) and leaves the note graph alone. -/
-theorem tripled_add (c : Fin 3 → ZMod n) (s : ZMod n) (h : Tripled c) :
+theorem tripled_add (c : Fin 3 → P) (s : P) (h : Tripled c) :
     Tripled (fun i => c i + s) := by
   have hN : lapNote (fun i => c i + s) = lapNote c := by
     simp [lapNote, add_sub_add_right_eq_sub]
   have hB : biadj (fun i => c i + s) = biadj c * shift s := by
     simp [biadj, Finset.sum_mul, shift_mul]
-  have hss : shift (-s) * shift s = (1 : Matrix (ZMod n) (ZMod n) ℤ) := by
+  have hss : shift (-s) * shift s = (1 : Matrix P P ℤ) := by
     rw [shift_mul, neg_add_cancel, shift_zero]
-  have hss' : shift s * shift (-s) = (1 : Matrix (ZMod n) (ZMod n) ℤ) := by
+  have hss' : shift s * shift (-s) = (1 : Matrix P P ℤ) := by
     rw [shift_mul, add_neg_cancel, shift_zero]
   have hL : lapTriad (3 : ℤ) (biadj c * shift s) =
       Matrix.fromBlocks 1 0 0 (shift (-s)) * lapTriad (3 : ℤ) (biadj c) *
@@ -243,7 +243,7 @@ theorem tripled_add (c : Fin 3 → ZMod n) (s : ZMod n) (h : Tripled c) :
     rw [lapTriad, lapTriad, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
     simp [Matrix.transpose_mul, shift_transpose]
     rw [(Commute.ofNat_right (shift (-s)) 3).eq, Matrix.mul_assoc, hss, Matrix.mul_one]
-  have hdet (u : ZMod n) : IsUnit (Matrix.fromBlocks (1 : Matrix (ZMod n) (ZMod n) ℤ) 0 0
+  have hdet (u : P) : IsUnit (Matrix.fromBlocks (1 : Matrix P P ℤ) 0 0
       (shift u)).det := by
     rw [Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, one_mul]
     refine isUnit_iff_exists_inv.mpr ⟨(shift (-u)).det, ?_⟩

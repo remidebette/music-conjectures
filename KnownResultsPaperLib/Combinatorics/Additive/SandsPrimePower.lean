@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import KnownResultsPaperLib.Combinatorics.Additive.GoodClocksSquares
+public import PaperLib.RingTheory.RootsOfUnity.VanishingSum
 
 /-!
 # Sands' Thm 2 on any pulse cycle
@@ -231,14 +232,6 @@ theorem cyclotomic_dvd_setMaskPoly_dilateSetNat_iff [NeZero N] {r D : ℕ} (hr :
     have := dvd_sub h h1
     rwa [sub_sub_cancel] at this
 
-/-- `Φ_m` divides an integer polynomial exactly when a primitive `m`-th root of unity in `ℂ` is
-a root of it. -/
-theorem cyclotomic_dvd_iff_aeval_eq_zero {m : ℕ} (hm : 0 < m) {η : ℂ} (hη : IsPrimitiveRoot η m)
-    (P : ℤ[X]) : cyclotomic m ℤ ∣ P ↔ aeval η P = 0 := by
-  rw [cyclotomic_eq_minpoly hη hm]
-  exact ⟨fun ⟨Q, hQ⟩ => by rw [hQ, map_mul, minpoly.aeval, zero_mul],
-    fun h => minpoly.isIntegrallyClosed_dvd (hη.isIntegral hm) h⟩
-
 /-- **The roots-of-unity step.** Let `L` and `d` be coprime. If `Φ_{L d}` divides `F(X^r)` for
 every `r ≡ 1 (mod L)`, then for every residue `z` modulo `d`, `Φ_L` divides the mask of the
 onsets of `F` that are `≡ z (mod d)`. (Evaluate at `ζ ω`, `ζ` of order `L` and `ω` of order `d`:
@@ -256,7 +249,7 @@ theorem cyclotomic_dvd_setMaskPoly_filter_of_forall_comp [NeZero N] {L d : ℕ} 
   have hμ : IsPrimitiveRoot (ζ * ω) (L * d) := by
     rw [IsPrimitiveRoot.iff_orderOf, (Commute.all ζ ω).orderOf_mul_eq_mul_orderOf_of_coprime
       (by rw [← hζ.eq_orderOf, ← hω.eq_orderOf]; exact hLd), ← hζ.eq_orderOf, ← hω.eq_orderOf]
-  rw [cyclotomic_dvd_iff_aeval_eq_zero hL hζ, setMaskPoly_def, map_sum]
+  rw [← IsPrimitiveRoot.aeval_eq_zero_iff_cyclotomic_int_dvd hL.ne' hζ, setMaskPoly_def, map_sum]
   simp only [map_pow, aeval_X]
   rcases le_or_gt d z with hdz | hzd
   · rw [Finset.sum_eq_zero]
@@ -268,7 +261,8 @@ theorem cyclotomic_dvd_setMaskPoly_filter_of_forall_comp [NeZero N] {L d : ℕ} 
     obtain ⟨r, hr⟩ := Nat.chineseRemainder hLd 1 t
     have hrL : r % L = 1 % L := hr.1
     have hrd : r % d = t := by rw [hr.2]; exact Nat.mod_eq_of_lt ht
-    have h0 := (cyclotomic_dvd_iff_aeval_eq_zero (Nat.mul_pos hL hd) hμ _).mp (h r hrL)
+    have h0 := (IsPrimitiveRoot.aeval_eq_zero_iff_cyclotomic_int_dvd (Nat.mul_pos hL hd).ne' hμ
+      _).mpr (h r hrL)
     rw [aeval_comp, setMaskPoly_def, map_sum] at h0
     simp only [map_pow, aeval_X] at h0
     have hζr : ζ ^ r = ζ := by
@@ -343,9 +337,9 @@ theorem exists_mem_mod_eq_add [NeZero N] (hp : p.Prime) {a : ℕ} (ha : 1 ≤ a)
     set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / (p ^ a : ℕ))
     have hζ : IsPrimitiveRoot ζ (p ^ a) := Complex.isPrimitiveRoot_exp _ (NeZero.ne _)
     have hpa : 0 < p ^ a := NeZero.pos _
-    have h0 := (cyclotomic_dvd_iff_aeval_eq_zero hpa hζ _).mp hA
-    rw [cyclotomic_dvd_iff_aeval_eq_zero hpa hζ, setMaskPoly_def, map_sum,
-      Finset.sum_image hinjA, ← h0, setMaskPoly_def, map_sum]
+    have h0 := (IsPrimitiveRoot.aeval_eq_zero_iff_cyclotomic_int_dvd hpa.ne' hζ _).mpr hA
+    rw [← IsPrimitiveRoot.aeval_eq_zero_iff_cyclotomic_int_dvd hpa.ne' hζ, setMaskPoly_def,
+      map_sum, Finset.sum_image hinjA, ← h0, setMaskPoly_def, map_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
     simp only [map_pow, aeval_X, ZMod.val_natCast]
     rw [hζ.eq_orderOf, pow_mod_orderOf]
