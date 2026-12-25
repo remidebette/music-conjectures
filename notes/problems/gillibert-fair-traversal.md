@@ -404,7 +404,9 @@ are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is c
    translated on the left by πʲ, which runs through N.
 2. *Two generators on different lines.* Let d, s be outside N on different lines, s ≡ dᵏ modulo
    N with 1 ≤ k ≤ q − 2 (take s⁻¹ when k = q − 1), and write s = dᵏν, ν ≠ 1 in N. If k = 1 the
-   word d^(q−1) s has product d⁻¹s = ν ≠ 1. Otherwise d^(q−1−k) · s · d^−(k−1) · s visits
+   word d^(q−1) s has product d⁻¹s = ν ≠ 1 (this case, with every number of s from 1 to q − 1
+   in the word, is in Rankin 1948, Theorem 4; Sources). Otherwise
+   d^(q−1−k) · s · d^−(k−1) · s visits
    the cosets 0, …, q−1−k, then q−1 down to q−k, then 0, and its product is ν′ν with ν′ a
    conjugate of ν by a power of d: ν′ = ν^ρ with ρ of odd order q, so ρ ≠ −1 and the product is not 1.
    The cycle has q − 1 or q − 2 edges of d in each word, and 1 or 2 of s: it is **heavy in d**.
@@ -747,9 +749,21 @@ sizes would do, and two exponents are not enough (above).
   subgroup of prime order and a quotient cycle through a double edge). The last two are the
   ones for the line ⟨c⟩, which is not normal: a Hamiltonian cycle of the quotient by ⟨c⟩ (the
   graph on ℤ/p with x joined to x + 1 and to rx) lifts when its product generates ⟨c⟩.
-- Generators used a prescribed number of times: S. J. Curran, J. A. Gallian, *Hamiltonian cycles
-  and paths in Cayley graphs and digraphs: a survey*, Discrete Math. 156 (1996) 1–18, Theorem 3,
-  p. 3, for abelian groups only. Nothing was found for the non-abelian groups of order pq.
+- Generators used a prescribed number of times: R. A. Rankin, *A campanological problem in group
+  theory*, Proc. Cambridge Philos. Soc. 44 (1948) 17–25, for directed cycles on two generators
+  α, β of any finite group. When the elements are split into directed cycles, each coset of
+  ⟨α⁻¹β⟩ uses one generator only, so both counts are multiples of the order of α⁻¹β (Lemma 1
+  and Theorem 2 (i), pp. 18–19). When ⟨α⁻¹β⟩ is normal, Theorem 4, p. 22, says which counts
+  occur and in how many ways. For order pq this is the case of two generators outside N in the
+  same class modulo N (step 2 of the proof above with k = 1): his condition becomes that v of
+  the q powers of the multiplier have a nonzero sum modulo p, which some choice meets for every
+  1 ≤ v ≤ q − 1 (if every choice summed to zero, exchanging one power for another would make
+  two powers equal), so there is a directed Hamiltonian cycle with pv arcs of one generator and
+  p(q − v) of the other for each such v, and for no other count. For S = {n, c} the subgroup
+  ⟨n⁻¹c⟩ has order q and is not normal: only the multiples remain (a directed Hamiltonian
+  cycle has a multiple of q arcs of n), and nothing was found on which multiples occur. The
+  abelian case is also in S. J. Curran, J. A. Gallian, *Hamiltonian cycles and paths in Cayley
+  graphs and digraphs: a survey*, Discrete Math. 156 (1996) 1–18, Theorem 3, p. 3.
 - Joining cycles along a tree: H. H. Glover, D. Marušič, *Hamiltonicity of cubic Cayley graphs*,
   J. Eur. Math. Soc. 9 (2007) 775–787, Theorem 1.1 and Section 2
   ([arXiv:math/0508647](https://arxiv.org/abs/math/0508647), pp. 2–7): a Hamiltonian cycle as
