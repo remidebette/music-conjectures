@@ -31,6 +31,8 @@ static int J;             // joints of the path
 static int maxJump;       // J - 2: steps that a jump may change
 static bool useLongest;
 static int tries;
+static long maxSteps = 200000;    // limits of the list of paths of one state
+static size_t maxPaths = 3000;
 
 struct Edge { int a, b; bool loop; };
 
@@ -104,7 +106,7 @@ static vector<Path> allPaths(const State& s, const Graph& g) {
   uint64_t used = 0;
   long steps = 0;
   function<void(int, Edges, int)> go = [&](int a, Edges e, int joints) {
-    if (++steps > 200000 || r.size() >= 3000) return;
+    if (++steps > maxSteps || r.size() >= maxPaths) return;
     int b = a / 2, out = s.single[b] ? 2 * b : a ^ 1;
     used |= 1ull << b;
     p.push_back(a);
@@ -370,6 +372,7 @@ static void printList(const string& name, const string& doc) {
   symbols.clear();
 }
 
+#ifndef BLOCKS_NO_MAIN
 int main(int argc, char** argv) {
   if (argc < 5) { cerr << "J longest tries parts\n"; return 1; }
   J = atoi(argv[1]); maxJump = J - 2; useLongest = atoi(argv[2]); tries = atoi(argv[3]);
@@ -412,3 +415,4 @@ int main(int argc, char** argv) {
   }
   printf("end Backbite.Blocks\n");
 }
+#endif

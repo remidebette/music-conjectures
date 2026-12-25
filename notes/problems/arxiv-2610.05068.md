@@ -809,7 +809,7 @@ the first class shares with a path of the second; among such pairs, take one tha
   J + 1 joints is enough: open it beside A. Hence a crossing of P that cuts it at a joint always wins. When the crossing
   cuts P at a step of D outside A, it wins too, unless each of the two pieces beside A closes a ring inside itself; for that
   case, and for a cut inside A, there is no argument yet.
-- **What is open: 7 joints or more.** On random examples with 7 to 10 joints and up to 28 vertices (2.6 million), one named path is always enough, even with
+- **What is open: 7 joints or more** (7 is closed by a computation, see the next section, not in Lean). On random examples with 7 to 10 joints and up to 28 vertices (2.6 million), one named path is always enough, even with
   only the exchanges of two steps and with the length of the longest stretch alone as the second quantity. So the same short argument may
   work for any number of joints. A search for any number of joints from 7 on (scratch
   program, only A = the longest stretch kept as second quantity) starts from 39 shapes, by the place of A relative to the two rings.
@@ -817,6 +817,40 @@ the first class shares with a path of the second; among such pairs, take one tha
   ring, 2 where A closes a ring and starts at the second vertex of the path, and 1 where A is that second stretch and ends just before
   the closing pair. The other 24, where A is elsewhere in a ring or between the two, were not closed in the time given (about 15 minutes for all of
   them), and none was shown to fail.
+
+### One rule for the crossings (computed, 5 to 8 joints; not a proof for every number)
+
+`scripts/backbite_turn.cpp`. P has J joints, so J + 1 blocks; J - 1 joints are taken to be never too many. An end *ring* is
+the piece from an end of P to the neighbour of that end in D; to turn it is one backbite along D. The program first uses no
+crossing, then the crossing of P at each of its places, then the crossing of a second path.
+
+- **Few orders need a crossing at all.** With blocks of 3 vertices or more, the orders where the edges of P and D are not enough
+  are 12 of 384 for 4 joints, 4 of 3 840 for 5, 8 of 46 080 for 6, 96 of 645 120 for 7 and 380 of 10 321 920 for 8.
+- **The rule.** Ask for the crossing of P. If nothing is won, turn one end ring, or both, and ask for the crossing of the new
+  path. For 5, 6 and 7 joints and all lengths, and for 8 joints with blocks of 3 or more, this always gives a path with fewer
+  joints, or with as many and a longer A. So 7 joints are never too many either, by computation. For 4 joints, 8 cases of 5 568
+  need another second path (`Paths/BackbiteJointsFour.lean` has one).
+
+  | joints | lengths | crossings of P | resist | one ring turned | two | left |
+  |---|---|---|---|---|---|---|
+  | 5 | all | 3 712 | 4 | 4 | 0 | 0 |
+  | 6 | all | 6 944 | 26 | 20 | 6 | 0 |
+  | 7 | all | 260 544 | 426 | 394 | 32 | 0 |
+  | 8 | 3 or more | 93 100 | 222 | 178 | 44 | 0 |
+
+- **A cut at a joint never resists**, in agreement with the argument by hand above.
+- **The configuration that resists, for a cut inside A.** At 5 joints there is one, up to reading P backwards. Number the blocks 0 to 5
+  along P, + for a block that D follows in the direction of P. D reads +0 -2 +5 +4 +3 +1, A is the block 2, and the cut is
+  at least 3 vertices away from both ends of A. The smallest graph has 21 vertices (lengths 3, 3, 6, 3, 3, 3). A second program that
+  shares no code with this one confirms on that graph that the crossing of P alone does not win, and that turning the last ring does.
+- **The configurations that resist, for a cut outside A.** At 5 joints there is none. From 6 joints on they come in families that go on
+  with J: D reads +0 +J ... +2 +1 (cut in the first or the last block), +0 -2 -3 ... -J +1 (cut in block 1), and from 7 on
+  +0 -1 +J ... +3 +2 (cut in block 0 or 1) and a few others, with their images when P is read backwards.
+- **What a proof for every J lacks.** (1) A reason why so few orders resist without a crossing. Jumps of a fixed size do not give it: with
+  jumps of 2 steps only, 104, 1 112 and 16 160 orders resist at 5, 6 and 7 joints, so the jumps must grow with J. Most of the orders that
+  resist cut P in three runs of blocks, each covering one arc of D (80 of 96 at 7 joints, 288 of 380 at 8), but not all of them. (2) An
+  argument for the turned ring: the crossings of P and of the turned path may cut A at the same place, and then the second one
+  adds a single edge.
 
 ### The rank from sorting by reversals (computed: it does not decrease in one round)
 
