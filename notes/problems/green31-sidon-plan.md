@@ -45,28 +45,34 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
 - **Done (cases 5, 6, 12, 13):** `ℙ¹` with degree-3 moduli yields `F × F`, `W₂(F) ≅ (ℤ / 4) ^ m`,
   `ℤ / (q - 1) × (ℤ / p) ^ m` (split torus / hyperbola), and `ℤ / (q + 1) × (ℤ / p) ^ m`
   (nonsplit torus / Cayley circle) — `MusicConjectures/Chords/SidonTorus.lean`.
-- **Done (genus 1 framework + splitting + `GreenSidon` cases 14–15):**
-  `MusicConjectures/Chords/SidonElliptic.lean` formalises `J_{2O}(W)` (`GenJacTwo W ha₁`) for
-  any affine Weierstrass curve `W` with `W.a₁ = 0` over a field `F`:
-  - `pointSlope_cocycle` and the `AddCommGroup` structure of order `|F| · |W.Point|` (no
-    `IsDedekindDomain` assumption);
+- **Done (genus 1 framework for *all* Weierstrass curves + splitting + `GreenSidon` cases 14–15):**
+  `MusicConjectures/Chords/SidonElliptic.lean` formalises `J_{2O}(W)` (`GenJacTwo W`) for
+  **every** affine Weierstrass curve `W` over any field `F` (no `W.a₁ = 0` or `IsDedekindDomain`
+  restriction — including ordinary elliptic curves in characteristic `2`, where
+  `pointSlope P (-P) = -W.a₁` and `-(P, s) = (-P, -s + W.a₁)` for `P ≠ 0`):
+  - `pointSlope_cocycle` via the `t¹`-to-`t⁰` coefficient ratio at `O`
+    (`wcoeff f (d - 1) / wcoeff f d + (d / 2) * W.a₁`) and the `AddCommGroup` structure of order
+    `|F| · |W.Point|`;
   - `exists_isBabaiSosSidon_genJacTwo`: over any finite field `F`, any half-set
     `H ⊆ W.Point \ {0}` embeds via `P ↦ (P, 0)` as a Babai–Sós Sidon set `S` with
     `|W.Point| - 1 ≤ 2 · |S|`;
   - `GenJacTwo.addEquivProd` & `exists_isBabaiSosSidon_point_prod_field`: whenever
-    `(|W.Point| : F) ≠ 0` (i.e., `char(F) ∤ |W.Point|`), `GenJacTwo W ha₁ ≃+ W.Point × F` splits
+    `(|W.Point| : F) ≠ 0` (i.e., `char(F) ∤ |W.Point|`), `GenJacTwo W ≃+ W.Point × F` splits
     canonically, transferring the Sidon set to the untwisted product `W.Point × F`;
   - `GenJacTwo.addOrderOf_eq_sq_of_nsmul_val_ne_zero`: when `char(F) = p` and `p • P = 0` with
     `(p • ⟨P, 0⟩).val ≠ 0`, `⟨P, 0⟩` has exact order `p²` (non-split extension criterion; verified
-    over `𝔽₂₅` where `|E(𝔽₂₅)| = 25` gives `has_p2_lift = True`, i.e., `ℤ/125 × ℤ/5`);
-  - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo`) and 15 (`W.Point × F`).
-  (Checked in Python on all 172 nonsingular `y² = x³ + a x + b` curves over `𝔽₅`, `𝔽₇`, `𝔽₁₁`,
-  plus curves over `𝔽₉` and `𝔽₂₅`: zero Babai–Sós collisions, and non-split extensions with
-  elements of order `p²` whenever `p ∣ |E(𝔽_p)|` or `|E(𝔽₂₅)| = 25`.)
+    over `𝔽₂₅` where `|E(𝔽₂₅)| = 25` gives `ℤ/125 × ℤ/5`, and over `𝔽₈` for all 6 tested ordinary
+    curves `y² + x y = x³ + a₂ x² + a₆`, where `c₀ = 1 = -W.a₁` gives `has_ord_4 = True`, e.g.,
+    `ℤ/4 × ℤ/7 × (ℤ/2)²` and `ℤ/16 × (ℤ/2)²`);
+  - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo W`) and 15 (`W.Point × F`).
+  (Also checked in Python: `W₂(𝔽_{5^m})` Teichmüller lifts `τ(H)` have `≈ 0.119 q²` non-trivial
+  collision buckets (`q = 25: 72`, `q = 125: 1860`), and `g(x) = α x²` eliminates all `s = 0`
+  collisions (`150 → 72` on `𝔽₂₅`) but no monomial section `α x^d` reduces `s ≠ 0` collisions
+  below `72` on `𝔽₂₅`.)
 - **Next (instantiating genus 1):** apply `abelianStatement_of_surjective_point_prod_field` and
   `abelianStatement_of_surjective_genJacTwo` to explicit curve families (e.g., supersingular/CM
-  curves such as `y² = x³ + x` over `𝔽_{p^{2k}}` for `p ≡ 3 (mod 4)`, or anomalous curves over
-  `𝔽_{p^m}` with `m ≥ 2` giving `ℤ/p^(r+1) × (ℤ/p)^(m-1) × H`).
+  curves such as `y² = x³ + x` over `𝔽_{p^{2k}}` for `p ≡ 3 (mod 4)`, or ordinary/anomalous curves
+  over `𝔽_{p^m}` with `m ≥ 2` giving `ℤ/p^(r+1) × (ℤ/p)^(m-1) × H`, including `p = 2`).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 

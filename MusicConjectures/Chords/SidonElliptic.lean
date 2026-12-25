@@ -8,26 +8,32 @@ public import Mathlib.Tactic.Ring
 /-!
 # Sidon sets from the generalised Jacobian `J_{2O}(E)` of an elliptic curve
 
-For a nonsingular affine Weierstrass curve `W` over a field `F` with `W.a₁ = 0` (every elliptic
-curve in odd characteristic, and `y² + a₃ y = x³ + a₂ x² + a₄ x + a₆` in characteristic two), the
-generalised Jacobian `J_{2O}(W)` with modulus `2 · O` is the abelian group `W.Point × F` twisted by
-the chord-slope `2`-cocycle:
+For any nonsingular affine Weierstrass curve `W` over a field `F`, the generalised Jacobian
+`J_{2O}(W)` with modulus `2 · O` is the abelian group `W.Point × F` twisted by the chord-slope
+`2`-cocycle:
 
   `(P, s) + (Q, t) = (P + Q, s + t + pointSlope W P Q)`.
 
-Here `pointSlope W P Q` is `0` if `P = 0`, `Q = 0`, or `P = -Q`, and otherwise the slope
-`W.slope x₁ x₂ y₁ y₂` of the line through `P` and `Q`.
+Here `pointSlope W P Q` is `0` if `P = 0` or `Q = 0`, `-W.a₁` if `P = -Q` (with `P ≠ 0`), and
+otherwise the slope `W.slope x₁ x₂ y₁ y₂` of the line through `P` and `Q`. (When `W.a₁ = 0`,
+`-W.a₁ = 0`.)
 
 * `WeierstrassCurve.Affine.pointSlope_cocycle`: the `2`-cocycle identity
   `pointSlope W P Q + pointSlope W (P + Q) R = pointSlope W Q R + pointSlope W P (Q + R)`,
   proved directly in `W.CoordinateRing` from `CoordinateRing.XYIdeal_mul_XYIdeal`,
-  `CoordinateRing.XYIdeal'`, and the weighted subleading-to-leading coefficient ratio `leadRatio`
-  (no formal power series, no `IsDedekindDomain` assumption).
+  `CoordinateRing.XYIdeal'`, and the `t¹`-coefficient ratio `leadRatio` at `O`
+  (no formal power series, no `IsDedekindDomain` assumption, no `W.a₁ = 0` restriction).
 * `WeierstrassCurve.Affine.GenJacTwo`: the resulting `AddCommGroup` structure on `W.Point × F`,
   of order `|F| · |W.Point|`.
-* `WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo`: over any finite field `F`, any
-  half-set `H ⊆ W.Point \ {0}` (one element from each pair `{P, -P}`) embeds via `P ↦ (P, 0)` as
-  a Babai–Sós Sidon set `S` in `GenJacTwo W` with `|W.Point| - 1 ≤ 2 · |S|`.
+* `WeierstrassCurve.Affine.GenJacTwo.addEquivProd`: whenever `(|W.Point| : F) ≠ 0`,
+  `GenJacTwo W ≃+ W.Point × F` splits canonically.
+* `WeierstrassCurve.Affine.GenJacTwo.addOrderOf_eq_sq_of_nsmul_val_ne_zero`: non-split
+  `p²`-order criterion for curves with `char(F) ∣ |W.Point|` (including ordinary curves in
+  characteristic two with `W.a₁ ≠ 0`).
+* `WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo` and
+  `WeierstrassCurve.Affine.exists_isBabaiSosSidon_point_prod_field`: over any finite field `F`,
+  any half-set `H ⊆ W.Point \ {0}` embeds via `P ↦ (P, 0)` as a Babai–Sós Sidon set `S` with
+  `|W.Point| - 1 ≤ 2 · |S|`.
 
 ## Sources
 
@@ -166,20 +172,22 @@ lemma wcoeff_wdeg_ne_zero [DecidableEq F] {f : W.CoordinateRing} (hf : f ≠ 0) 
         rw [hwd, wcoeff]
         simp [p, hp0]
 
-/-- Key helper: `wcoeff (f * g) d` equals the weighted Cauchy product whenever
-`wdeg f + wdeg g - 1 ≤ d`. -/
-private lemma wcoeff_mul_eq_sum [DecidableEq F] (ha₁ : W.a₁ = 0)
+/-- Key helper: `wcoeff (f * g) d` equals the weighted Cauchy product minus the `W.a₁` carry term
+whenever `wdeg f + wdeg g - 1 ≤ d`. -/
+private lemma wcoeff_mul_eq_sum [DecidableEq F]
     {f g : W.CoordinateRing} {d : ℕ} (hd : wdeg W f + wdeg W g - 1 ≤ d) :
-    wcoeff W (f * g) d = ∑ a ∈ range (d + 1), wcoeff W f a * wcoeff W g (d - a) := by
+    wcoeff W (f * g) d =
+      (∑ a ∈ range (d + 1), wcoeff W f a * wcoeff W g (d - a)) -
+        if d % 2 ≠ 0 ∧ 5 ≤ d then
+          ((coordPair W f).2 * (coordPair W g).2).coeff ((d - 5) / 2) * W.a₁
+        else 0 := by
   set p₁ := (coordPair W f).1; set q₁ := (coordPair W f).2
   set p₂ := (coordPair W g).1; set q₂ := (coordPair W g).2
   set d₁ := wdeg W f; set d₂ := wdeg W g
   have hmul : coordPair W (f * g) =
       (p₁ * p₂ + q₁ * q₂ * (X ^ 3 + C W.a₂ * X ^ 2 + C W.a₄ * X + C W.a₆),
-       p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * C W.a₃) := by
-    have := coordPair_mul W f g
-    simp [ha₁, p₁, q₁, p₂, q₂] at this ⊢
-    exact this
+       p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * (C W.a₁ * X + C W.a₃)) :=
+    coordPair_mul W f g
   have hq1_le : ∀ k, d₁ < 2 * k + 3 → q₁.coeff k = 0 := fun k hk => by
     by_cases h0 : q₁ = 0; · simp [h0]
     exact coeff_eq_zero_of_natDegree_lt (by
@@ -219,12 +227,17 @@ private lemma wcoeff_mul_eq_sum [DecidableEq F] (ha₁ : W.a₁ = 0)
     simp only [coeff_mul_C]
     rw [hz2, hz1, hz0, add_zero, add_zero, add_zero]
   have h_odd_coeff : ∀ n, d₁ + d₂ - 1 ≤ 2 * n + 3 →
-      (p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * C W.a₃).coeff n =
-        (p₁ * q₂).coeff n + (q₁ * p₂).coeff n := fun n hn => by
-    rw [coeff_sub, coeff_add, coeff_mul_C, hq_zero n (by omega), zero_mul, sub_zero]
+      (p₁ * q₂ + q₁ * p₂ - q₁ * q₂ * (C W.a₁ * X + C W.a₃)).coeff n =
+        (p₁ * q₂).coeff n + (q₁ * p₂).coeff n -
+          if 1 ≤ n then (q₁ * q₂).coeff (n - 1) * W.a₁ else 0 := fun n hn => by
+    have hexp : q₁ * q₂ * (C W.a₁ * X + C W.a₃) =
+        ((q₁ * q₂) * C W.a₁) * X ^ 1 + (q₁ * q₂) * C W.a₃ := by ring
+    rw [coeff_sub, coeff_add, hexp, coeff_add, coeff_mul_X_pow', coeff_mul_C, coeff_mul_C,
+      hq_zero n (by omega), zero_mul, add_zero]
   have hpar_eq : ∀ a ≤ d, (d - a) % 2 = 0 ↔ (d % 2 = 0 ↔ a % 2 = 0) := by omega
   by_cases hev : d % 2 = 0
   · rw [wcoeff, ite_eq_left hev, hmul, h_even_coeff (d / 2) (by omega)]
+    simp only [hev, ne_eq, not_true_eq_false, false_and, ite_false, sub_zero]
     have hsplit : ∀ a ∈ range (d + 1), wcoeff W f a * wcoeff W g (d - a) =
         (if a % 2 = 0 then p₁.coeff (a / 2) * p₂.coeff ((d - a) / 2) else 0) +
         (if a % 2 ≠ 0 ∧ 3 ≤ a ∧ 3 ≤ d - a
@@ -261,6 +274,15 @@ private lemma wcoeff_mul_eq_sum [DecidableEq F] (ha₁ : W.a₁ = 0)
         omega
   · by_cases h3d : 3 ≤ d
     · rw [wcoeff, ite_eq_right hev, ite_eq_left h3d, hmul, h_odd_coeff ((d - 3) / 2) (by omega)]
+      have hcarry :
+          (if 1 ≤ (d - 3) / 2 then (q₁ * q₂).coeff ((d - 3) / 2 - 1) * W.a₁ else 0) =
+          (if d % 2 ≠ 0 ∧ 5 ≤ d then (q₁ * q₂).coeff ((d - 5) / 2) * W.a₁ else 0) := by
+        by_cases h5 : 5 ≤ d
+        · rw [ite_eq_left (by omega), ite_eq_left ⟨hev, h5⟩,
+            show (d - 3) / 2 - 1 = (d - 5) / 2 by omega]
+        · rw [ite_eq_right (by omega), ite_eq_right (fun h => h5 h.2)]
+      rw [hcarry]
+      congr 1
       have hsplit : ∀ a ∈ range (d + 1), wcoeff W f a * wcoeff W g (d - a) =
           (if a % 2 = 0 ∧ 3 ≤ d - a then p₁.coeff (a / 2) * q₂.coeff ((d - a - 3) / 2) else 0) +
           (if a % 2 ≠ 0 ∧ 3 ≤ a then q₁.coeff ((a - 3) / 2) * p₂.coeff ((d - a) / 2) else 0) :=
@@ -293,26 +315,92 @@ private lemma wcoeff_mul_eq_sum [DecidableEq F] (ha₁ : W.a₁ = 0)
         · intro a ha; simp only [mem_filter, mem_range] at ha; omega
         · intro i hi; simp only [mem_range] at hi; dsimp only; congr 2 <;> omega
     · have hd1 : d = 1 := by omega
-      rw [wcoeff, ite_eq_right hev, ite_eq_right h3d]
+      rw [wcoeff, ite_eq_right hev, ite_eq_right h3d, ite_eq_right (by omega), sub_zero]
       symm
       refine Finset.sum_eq_zero fun a ha => ?_
       have : a = 0 ∨ a = 1 := by have := mem_range.1 ha; omega
       rcases this with rfl | rfl <;> simp [wcoeff, hd1]
 
-/-- When `W.a₁ = 0`, the weighted degree is additive and the top two weighted coefficients obey
-the Leibniz rule. -/
-lemma wdeg_mul_and_top_two [DecidableEq F] (ha₁ : W.a₁ = 0) {f g : W.CoordinateRing}
+/-- For any affine Weierstrass curve `W`, the weighted degree is additive and the top two weighted
+coefficients obey the Leibniz rule with the `W.a₁` carry when both degrees are odd. -/
+lemma wdeg_mul_and_top_two [DecidableEq F] {f g : W.CoordinateRing}
     (hf : f ≠ 0) (hg : g ≠ 0) :
     wdeg W (f * g) = wdeg W f + wdeg W g ∧
     wcoeff W (f * g) (wdeg W f + wdeg W g) = wcoeff W f (wdeg W f) * wcoeff W g (wdeg W g) ∧
     (1 ≤ wdeg W f + wdeg W g →
       wcoeff W (f * g) (wdeg W f + wdeg W g - 1) =
         wcoeff W f (wdeg W f) * (if 1 ≤ wdeg W g then wcoeff W g (wdeg W g - 1) else 0) +
-        (if 1 ≤ wdeg W f then wcoeff W f (wdeg W f - 1) else 0) * wcoeff W g (wdeg W g)) := by
+        (if 1 ≤ wdeg W f then wcoeff W f (wdeg W f - 1) else 0) * wcoeff W g (wdeg W g) -
+        if wdeg W f % 2 ≠ 0 ∧ wdeg W g % 2 ≠ 0 then
+          wcoeff W f (wdeg W f) * wcoeff W g (wdeg W g) * W.a₁
+        else 0) := by
   set d₁ := wdeg W f; set d₂ := wdeg W g
+  set q₁ := (coordPair W f).2; set q₂ := (coordPair W g).2
+  have hq1_le : ∀ k, d₁ < 2 * k + 3 → q₁.coeff k = 0 := fun k hk => by
+    by_cases h0 : q₁ = 0; · simp [h0]
+    exact coeff_eq_zero_of_natDegree_lt (by
+      have : 2 * q₁.natDegree + 3 ≤ d₁ := by simp [d₁, wdeg, q₁, h0]
+      omega)
+  have hq2_le : ∀ k, d₂ < 2 * k + 3 → q₂.coeff k = 0 := fun k hk => by
+    by_cases h0 : q₂ = 0; · simp [h0]
+    exact coeff_eq_zero_of_natDegree_lt (by
+      have : 2 * q₂.natDegree + 3 ≤ d₂ := by simp [d₂, wdeg, q₂, h0]
+      omega)
+  have hq_zero : ∀ t, d₁ + d₂ < 2 * t + 6 → (q₁ * q₂).coeff t = 0 := fun t ht => by
+    rw [coeff_mul]
+    exact Finset.sum_eq_zero fun x hx => by
+      rw [mem_antidiagonal] at hx
+      by_cases h1 : d₁ < 2 * x.1 + 3
+      · simp [hq1_le x.1 h1]
+      · simp [hq2_le x.2 (by omega)]
+  have hq_sub : ∀ d, d % 2 ≠ 0 → 5 ≤ d → d = d₁ + d₂ - 1 →
+      (q₁ * q₂).coeff ((d - 5) / 2) =
+        if d₁ % 2 ≠ 0 ∧ d₂ % 2 ≠ 0 then wcoeff W f d₁ * wcoeff W g d₂ else 0 := by
+    intro d hodd h5 hd
+    by_cases hb : d₁ % 2 ≠ 0 ∧ d₂ % 2 ≠ 0
+    · have hd1_3 : 3 ≤ d₁ := by
+        by_contra h; push Not at h
+        have hq0 : q₁ = 0 := by
+          by_contra hne
+          have : 2 * q₁.natDegree + 3 ≤ d₁ := by simp [d₁, wdeg, q₁, hne]
+          omega
+        have := wcoeff_wdeg_ne_zero W hf
+        simp [wcoeff, d₁, hb.1, show ¬ 3 ≤ d₁ by omega] at this
+      have hd2_3 : 3 ≤ d₂ := by
+        by_contra h; push Not at h
+        have := wcoeff_wdeg_ne_zero W hg
+        simp [wcoeff, d₂, hb.2, show ¬ 3 ≤ d₂ by omega] at this
+      rw [ite_eq_left hb, coeff_mul, Finset.sum_eq_single ((d₁ - 3) / 2, (d₂ - 3) / 2)]
+      · simp [wcoeff, d₁, d₂, hb.1, hb.2, hd1_3, hd2_3, q₁, q₂]
+      · intro x hx hne
+        rw [mem_antidiagonal] at hx
+        by_cases h1 : x.1 ≠ (d₁ - 3) / 2
+        · by_cases hgt : (d₁ - 3) / 2 < x.1
+          · simp [hq1_le x.1 (by omega)]
+          · simp [hq2_le x.2 (by omega)]
+        · exfalso; apply hne; ext <;> omega
+      · intro hnot
+        exact absurd (mem_antidiagonal.2 (by omega)) hnot
+    · rw [ite_eq_right hb, coeff_mul]
+      refine Finset.sum_eq_zero fun x hx => ?_
+      rw [mem_antidiagonal] at hx
+      have heven_one : d₁ % 2 = 0 ∨ d₂ % 2 = 0 := by
+        by_contra h; push Not at h; exact hb h
+      rcases heven_one with h1e | h2e
+      · by_cases hgt : d₁ < 2 * x.1 + 3
+        · simp [hq1_le x.1 hgt]
+        · simp [hq2_le x.2 (by omega)]
+      · by_cases hgt : d₂ < 2 * x.2 + 3
+        · simp [hq2_le x.2 hgt]
+        · simp [hq1_le x.1 (by omega)]
   have htop : wcoeff W (f * g) (d₁ + d₂) = wcoeff W f d₁ * wcoeff W g d₂ := by
-    rw [wcoeff_mul_eq_sum W ha₁ (by omega : d₁ + d₂ - 1 ≤ d₁ + d₂)]
-    rw [Finset.sum_eq_single d₁]
+    rw [wcoeff_mul_eq_sum W (by omega : d₁ + d₂ - 1 ≤ d₁ + d₂)]
+    have hcarry0 : (if (d₁ + d₂) % 2 ≠ 0 ∧ 5 ≤ d₁ + d₂ then
+        (q₁ * q₂).coeff ((d₁ + d₂ - 5) / 2) * W.a₁ else 0) = 0 := by
+      split_ifs with h
+      · rw [hq_zero ((d₁ + d₂ - 5) / 2) (by omega), zero_mul]
+      · rfl
+    rw [hcarry0, sub_zero, Finset.sum_eq_single d₁]
     · simp
     · intro a ha hne
       have : a ≤ d₁ + d₂ := Nat.lt_succ_iff.1 (mem_range.1 ha)
@@ -327,7 +415,13 @@ lemma wdeg_mul_and_top_two [DecidableEq F] (ha₁ : W.a₁ = 0) {f g : W.Coordin
     apply le_antisymm
     · by_contra hgt; push Not at hgt
       have h0 : wcoeff W (f * g) (wdeg W (f * g)) = 0 := by
-        rw [wcoeff_mul_eq_sum W ha₁ (by omega)]
+        rw [wcoeff_mul_eq_sum W (by omega)]
+        have hcarry0 : (if wdeg W (f * g) % 2 ≠ 0 ∧ 5 ≤ wdeg W (f * g) then
+            (q₁ * q₂).coeff ((wdeg W (f * g) - 5) / 2) * W.a₁ else 0) = 0 := by
+          split_ifs with h
+          · rw [hq_zero ((wdeg W (f * g) - 5) / 2) (by omega), zero_mul]
+          · rfl
+        rw [hcarry0, sub_zero]
         refine Finset.sum_eq_zero fun a ha => ?_
         have : a ≤ wdeg W (f * g) := Nat.lt_succ_iff.1 (mem_range.1 ha)
         by_cases ha1 : d₁ < a
@@ -337,7 +431,31 @@ lemma wdeg_mul_and_top_two [DecidableEq F] (ha₁ : W.a₁ = 0) {f g : W.Coordin
     · by_contra hlt; push Not at hlt
       exact htop_ne (wcoeff_eq_zero_of_gt W hlt)
   refine ⟨hwd_eq, htop, fun hpos => ?_⟩
-  rw [wcoeff_mul_eq_sum W ha₁ le_rfl]
+  rw [wcoeff_mul_eq_sum W le_rfl]
+  have hcarry :
+      (if (d₁ + d₂ - 1) % 2 ≠ 0 ∧ 5 ≤ d₁ + d₂ - 1 then
+        (q₁ * q₂).coeff ((d₁ + d₂ - 1 - 5) / 2) * W.a₁ else 0) =
+      if d₁ % 2 ≠ 0 ∧ d₂ % 2 ≠ 0 then
+        wcoeff W f d₁ * wcoeff W g d₂ * W.a₁ else 0 := by
+    by_cases hcond : (d₁ + d₂ - 1) % 2 ≠ 0 ∧ 5 ≤ d₁ + d₂ - 1
+    · rw [ite_eq_left hcond, hq_sub (d₁ + d₂ - 1) hcond.1 hcond.2 rfl]
+      split_ifs <;> simp
+    · rw [ite_eq_right hcond]
+      symm
+      split_ifs with hb
+      · exfalso
+        have hd1_3 : 3 ≤ d₁ := by
+          by_contra h; push Not at h
+          have := wcoeff_wdeg_ne_zero W hf
+          simp [wcoeff, d₁, hb.1, show ¬ 3 ≤ d₁ by omega] at this
+        have hd2_3 : 3 ≤ d₂ := by
+          by_contra h; push Not at h
+          have := wcoeff_wdeg_ne_zero W hg
+          simp [wcoeff, d₂, hb.2, show ¬ 3 ≤ d₂ by omega] at this
+        exact hcond ⟨by omega, by omega⟩
+      · rfl
+  rw [hcarry]
+  congr 1
   have hterm : ∀ a ∈ range (d₁ + d₂ - 1 + 1),
       wcoeff W f a * wcoeff W g (d₁ + d₂ - 1 - a) =
         (if a = d₁ ∧ 1 ≤ d₂ then wcoeff W f d₁ * wcoeff W g (d₂ - 1) else 0) +
@@ -373,47 +491,49 @@ lemma wdeg_mul_and_top_two [DecidableEq F] (ha₁ : W.a₁ = 0) {f g : W.Coordin
       · intro hnot; exact absurd (mem_range.2 (by omega)) hnot
     · rw [zero_mul]; exact Finset.sum_eq_zero fun _ _ => by simp [h1]
 
-/-- The weighted subleading-to-leading coefficient ratio `wcoeff f (wdeg f - 1) / wcoeff f (wdeg f)`
-(with `0` when `wdeg f = 0`). On `Y - ℓ X - ν`, this equals `-ℓ`. -/
+/-- The `t¹`-to-`t⁰` coefficient ratio at `O` of `f ∈ W.CoordinateRing`:
+`wcoeff f (wdeg f - 1) / wcoeff f (wdeg f) + (wdeg f / 2) * W.a₁`.
+On `X - x₀` this equals `W.a₁`; on `Y - ℓ X - ν` this equals `W.a₁ - ℓ`. -/
 noncomputable def leadRatio [DecidableEq F] (f : W.CoordinateRing) : F :=
-  if 1 ≤ wdeg W f then wcoeff W f (wdeg W f - 1) / wcoeff W f (wdeg W f) else 0
+  (if 1 ≤ wdeg W f then wcoeff W f (wdeg W f - 1) / wcoeff W f (wdeg W f) else 0) +
+    ((wdeg W f / 2 : ℕ) : F) * W.a₁
 
-lemma leadRatio_mul [DecidableEq F] (ha₁ : W.a₁ = 0) {f g : W.CoordinateRing}
+lemma leadRatio_mul [DecidableEq F] {f g : W.CoordinateRing}
     (hf : f ≠ 0) (hg : g ≠ 0) :
     leadRatio W (f * g) = leadRatio W f + leadRatio W g := by
-  obtain ⟨hd, htop, hsub⟩ := wdeg_mul_and_top_two W ha₁ hf hg
+  obtain ⟨hd, htop, hsub⟩ := wdeg_mul_and_top_two W hf hg
   have hlf : wcoeff W f (wdeg W f) ≠ 0 := wcoeff_wdeg_ne_zero W hf
   have hlg : wcoeff W g (wdeg W g) ≠ 0 := wcoeff_wdeg_ne_zero W hg
   simp only [leadRatio, hd]
+  have hdiv : ∀ a b : ℕ, ((a + b) / 2 : ℕ) = a / 2 + b / 2 + (if a % 2 ≠ 0 ∧ b % 2 ≠ 0 then 1 else 0) :=
+    fun a b => by split_ifs <;> omega
   by_cases hpos : 1 ≤ wdeg W f + wdeg W g
-  · rw [ite_eq_left hpos, hsub hpos, htop]
-    split_ifs with h1 h2
-    · field_simp [hlf, hlg]; ring
-    · field_simp [hlf, hlg]; ring
-    · field_simp [hlf, hlg]; ring
-    · exfalso; omega
-  · have hf0 : ¬ (1 ≤ wdeg W f) := by omega
-    have hg0 : ¬ (1 ≤ wdeg W g) := by omega
-    simp [hpos, hf0, hg0]
+  · rw [ite_eq_left hpos, hsub hpos, htop, hdiv]
+    split_ifs with h1 h2 hb <;> first
+      | (exfalso; omega)
+      | (push_cast; field_simp [hlf, hlg]; ring)
+  · have hf0 : wdeg W f = 0 := by omega
+    have hg0 : wdeg W g = 0 := by omega
+    simp [hf0, hg0]
 
 lemma leadRatio_one [DecidableEq F] : leadRatio W 1 = 0 := by
   have h1 : coordPair W 1 = (1, 0) := by simpa using coordPair_mk_basis W 1 0
   have hd : wdeg W 1 = 0 := by simp [wdeg, h1]
   simp [leadRatio, hd]
 
-lemma leadRatio_of_isUnit [DecidableEq F] (ha₁ : W.a₁ = 0) {u : W.CoordinateRing} (hu : IsUnit u) :
+lemma leadRatio_of_isUnit [DecidableEq F] {u : W.CoordinateRing} (hu : IsUnit u) :
     leadRatio W u = 0 := by
   obtain ⟨v, hv⟩ := hu.exists_right_inv
   have hu0 : u ≠ 0 := hu.ne_zero
   have hv0 : v ≠ 0 := fun h => by simp [h] at hv
-  have hd := (wdeg_mul_and_top_two W ha₁ hu0 hv0).1
+  have hd := (wdeg_mul_and_top_two W hu0 hv0).1
   rw [hv] at hd
   have h1 : coordPair W 1 = (1, 0) := by simpa using coordPair_mk_basis W 1 0
   have hd1 : wdeg W 1 = 0 := by simp [wdeg, h1]
   have hdu : wdeg W u = 0 := by omega
   simp [leadRatio, hdu]
 
-lemma leadRatio_XClass [DecidableEq F] (x : F) : leadRatio W (XClass W x) = 0 := by
+lemma leadRatio_XClass [DecidableEq F] (x : F) : leadRatio W (XClass W x) = W.a₁ := by
   have hp : coordPair W (XClass W x) = (X - C x, 0) := by
     have : XClass W x = (X - C x) • (1 : W.CoordinateRing) + (0 : F[X]) • mkY W := by
       simp [XClass, CoordinateRing.smul]
@@ -423,7 +543,7 @@ lemma leadRatio_XClass [DecidableEq F] (x : F) : leadRatio W (XClass W x) = 0 :=
   simp [leadRatio, hd, wcoeff, hp]
 
 lemma leadRatio_YClass_line [DecidableEq F] (x y ℓ : F) :
-    leadRatio W (YClass W (linePolynomial x y ℓ)) = -ℓ := by
+    leadRatio W (YClass W (linePolynomial x y ℓ)) = W.a₁ - ℓ := by
   have hp : coordPair W (YClass W (linePolynomial x y ℓ)) = (-linePolynomial x y ℓ, 1) := by
     have : YClass W (linePolynomial x y ℓ) =
         (-linePolynomial x y ℓ) • (1 : W.CoordinateRing) + (1 : F[X]) • mkY W := by
@@ -442,9 +562,10 @@ lemma leadRatio_YClass_line [DecidableEq F] (x y ℓ : F) :
     · exact max_eq_right (by omega)
   rw [leadRatio, ite_eq_left (by omega : 1 ≤ wdeg W (YClass W (linePolynomial x y ℓ))), hd]
   change wcoeff W (YClass W (linePolynomial x y ℓ)) 2 /
-      wcoeff W (YClass W (linePolynomial x y ℓ)) 3 = -ℓ
+      wcoeff W (YClass W (linePolynomial x y ℓ)) 3 + ((3 / 2 : ℕ) : F) * W.a₁ = W.a₁ - ℓ
   rw [wcoeff, wcoeff, hp]
   simp [linePolynomial, coeff_C_mul, coeff_X]
+  ring
 
 end WeightedRatio
 
@@ -454,33 +575,38 @@ section GenJac
 
 variable {F : Type*} [Field F] [DecidableEq F] (W : Affine F)
 
-/-- The chord slope between two points of `W.Point`, returning `0` when either point is `0` or
-they are negatives of each other. -/
+/-- The chord slope between two points of `W.Point`, returning `0` when either point is `0`,
+`-W.a₁` when they are negatives of each other, and `W.slope x₁ x₂ y₁ y₂` otherwise. -/
 noncomputable def pointSlope : W.Point → W.Point → F
   | .zero, _ => 0
   | _, .zero => 0
-  | .some x₁ y₁ _, .some x₂ y₂ _ => W.slope x₁ x₂ y₁ y₂
+  | .some x₁ y₁ _, .some x₂ y₂ _ =>
+      if x₁ = x₂ ∧ y₁ = W.negY x₂ y₂ then -W.a₁ else W.slope x₁ x₂ y₁ y₂
 
 @[simp] lemma pointSlope_zero_left (P : W.Point) : pointSlope W 0 P = 0 := rfl
 @[simp] lemma pointSlope_zero_right (P : W.Point) : pointSlope W P 0 = 0 := by
   cases P <;> rfl
 
 lemma pointSlope_comm (P Q : W.Point) : pointSlope W P Q = pointSlope W Q P := by
-  rcases P with _ | ⟨x₁, y₁, h₁⟩ <;> rcases Q with _ | ⟨x₂, y₂, h₂⟩ <;> simp [pointSlope]
+  rcases P with _ | ⟨x₁, y₁, h₁⟩ <;> rcases Q with _ | ⟨x₂, y₂, h₂⟩ <;> simp only [pointSlope]
   by_cases hx : x₁ = x₂
   · by_cases hy : y₁ = W.negY x₂ y₂
     · have hy' : y₂ = W.negY x₁ y₁ := by rw [hy, hx, negY_negY]
-      rw [slope_of_Y_eq hx hy, slope_of_Y_eq hx.symm hy']
+      rw [ite_eq_left ⟨hx, hy⟩, ite_eq_left ⟨hx.symm, hy'⟩]
     · have hyeq : y₁ = y₂ := Y_eq_of_Y_ne h₁.left h₂.left hx hy
-      rw [hx, hyeq]
-  · rw [slope_of_X_ne hx, slope_of_X_ne (Ne.symm hx)]
+      have hne1 : ¬(x₁ = x₂ ∧ y₁ = W.negY x₂ y₂) := fun h => hy h.2
+      have hne2 : ¬(x₂ = x₁ ∧ y₂ = W.negY x₁ y₁) := fun h => by
+        rw [hx, hyeq] at h; exact hy (hyeq ▸ h.2)
+      rw [ite_eq_right hne1, ite_eq_right hne2, hx, hyeq]
+  · have hne1 : ¬(x₁ = x₂ ∧ y₁ = W.negY x₂ y₂) := fun h => hx h.1
+    have hne2 : ¬(x₂ = x₁ ∧ y₂ = W.negY x₁ y₁) := fun h => hx h.1.symm
+    rw [ite_eq_right hne1, ite_eq_right hne2, slope_of_X_ne hx, slope_of_X_ne (Ne.symm hx)]
     rw [show y₁ - y₂ = -(y₂ - y₁) by ring, show x₁ - x₂ = -(x₂ - x₁) by ring, neg_div_neg_eq]
 
-lemma pointSlope_neg_cancel (P : W.Point) : pointSlope W P (-P) = 0 := by
-  rcases P with _ | ⟨x, y, h⟩
-  · rfl
-  · change W.slope x x y (W.negY x y) = 0
-    exact slope_of_Y_eq rfl (negY_negY x y).symm
+lemma pointSlope_neg_cancel {x y : F} (h : W.Nonsingular x y) :
+    pointSlope W (.some x y h) (-.some x y h) = -W.a₁ := by
+  change (if x = x ∧ y = W.negY x (W.negY x y) then -W.a₁ else W.slope x x y (W.negY x y)) = -W.a₁
+  rw [ite_eq_left ⟨rfl, (negY_negY x y).symm⟩]
 
 private noncomputable def ptIdeal : W.Point → Ideal W.CoordinateRing
   | .zero => ⊤
@@ -503,22 +629,22 @@ private lemma coe_ptUnit (P : W.Point) :
 
 private lemma add_ideal_rel (P Q : W.Point) :
     ∃ (num den : W.CoordinateRing), num ≠ 0 ∧ den ≠ 0 ∧
-      leadRatio W den = 0 ∧ leadRatio W num = -pointSlope W P Q ∧
+      leadRatio W num - leadRatio W den = -pointSlope W P Q ∧
       Ideal.span {den} * (ptIdeal W P * ptIdeal W Q) = Ideal.span {num} * ptIdeal W (P + Q) := by
   rcases P with _ | ⟨x₁, y₁, h₁⟩
-  · refine ⟨1, 1, one_ne_zero, one_ne_zero, leadRatio_one W, ?_, ?_⟩
-    · change leadRatio W 1 = -pointSlope W 0 Q; simp [leadRatio_one]
+  · refine ⟨1, 1, one_ne_zero, one_ne_zero, ?_, ?_⟩
+    · simp [pointSlope, leadRatio_one]
     · change Ideal.span {1} * (⊤ * ptIdeal W Q) = Ideal.span {1} * ptIdeal W (0 + Q)
       rw [zero_add, Ideal.top_mul]
   rcases Q with _ | ⟨x₂, y₂, h₂⟩
-  · refine ⟨1, 1, one_ne_zero, one_ne_zero, leadRatio_one W, ?_, ?_⟩
-    · change leadRatio W 1 = -pointSlope W (Point.some _ _ h₁) 0; simp [leadRatio_one]
+  · refine ⟨1, 1, one_ne_zero, one_ne_zero, ?_, ?_⟩
+    · simp [pointSlope, leadRatio_one]
     · change Ideal.span {1} * (ptIdeal W (Point.some _ _ h₁) * ⊤) =
         Ideal.span {1} * ptIdeal W (Point.some _ _ h₁ + 0)
       rw [add_zero, Ideal.mul_top]
   by_cases hxy : x₁ = x₂ ∧ y₁ = W.negY x₂ y₂
-  · refine ⟨XClass W x₁, 1, XClass_ne_zero x₁, one_ne_zero, leadRatio_one W, ?_, ?_⟩
-    · simp [pointSlope, slope_of_Y_eq hxy.1 hxy.2, leadRatio_XClass]
+  · refine ⟨XClass W x₁, 1, XClass_ne_zero x₁, one_ne_zero, ?_, ?_⟩
+    · simp [pointSlope, hxy, leadRatio_XClass, leadRatio_one]
     · have hadd : (Point.some _ _ h₁) + (Point.some _ _ h₂) = 0 :=
         Point.add_of_Y_eq hxy.1 hxy.2
       rw [hadd]
@@ -528,20 +654,23 @@ private lemma add_ideal_rel (P Q : W.Point) :
       exact XYIdeal_neg_mul h₂
   · set ℓ := W.slope x₁ x₂ y₁ y₂
     refine ⟨YClass W (linePolynomial x₁ y₁ ℓ), XClass W (W.addX x₁ x₂ ℓ),
-      YClass_ne_zero _, XClass_ne_zero _, leadRatio_XClass W _, leadRatio_YClass_line W _ _ _, ?_⟩
-    rw [Point.add_some hxy]
-    change XIdeal W (W.addX x₁ x₂ ℓ) * (XYIdeal W x₁ (C y₁) * XYIdeal W x₂ (C y₂)) =
-      YIdeal W (linePolynomial x₁ y₁ ℓ) * XYIdeal W (W.addX x₁ x₂ ℓ) (C (W.addY x₁ x₂ y₁ ℓ))
-    exact XYIdeal_mul_XYIdeal h₁.left h₂.left hxy
+      YClass_ne_zero _, XClass_ne_zero _, ?_, ?_⟩
+    · simp only [leadRatio_YClass_line, leadRatio_XClass, pointSlope, ite_eq_right hxy]
+      ring
+    · rw [Point.add_some hxy]
+      change XIdeal W (W.addX x₁ x₂ ℓ) * (XYIdeal W x₁ (C y₁) * XYIdeal W x₂ (C y₂)) =
+        YIdeal W (linePolynomial x₁ y₁ ℓ) * XYIdeal W (W.addX x₁ x₂ ℓ) (C (W.addY x₁ x₂ y₁ ℓ))
+      exact XYIdeal_mul_XYIdeal h₁.left h₂.left hxy
 
-/-- **The chord-slope `2`-cocycle identity** for any Weierstrass curve with `W.a₁ = 0`. -/
-theorem pointSlope_cocycle (ha₁ : W.a₁ = 0) (P Q R : W.Point) :
+/-- **The chord-slope `2`-cocycle identity** for any affine Weierstrass curve `W` over any field
+`F` (including characteristic two with `W.a₁ ≠ 0`). -/
+theorem pointSlope_cocycle (P Q R : W.Point) :
     pointSlope W P Q + pointSlope W (P + Q) R =
       pointSlope W Q R + pointSlope W P (Q + R) := by
-  obtain ⟨n₁, d₁, hn1, hd1, hld1, hln1, hrel1⟩ := add_ideal_rel W P Q
-  obtain ⟨n₂, d₂, hn2, hd2, hld2, hln2, hrel2⟩ := add_ideal_rel W (P + Q) R
-  obtain ⟨n₃, d₃, hn3, hd3, hld3, hln3, hrel3⟩ := add_ideal_rel W Q R
-  obtain ⟨n₄, d₄, hn4, hd4, hld4, hln4, hrel4⟩ := add_ideal_rel W P (Q + R)
+  obtain ⟨n₁, d₁, hn1, hd1, hl1, hrel1⟩ := add_ideal_rel W P Q
+  obtain ⟨n₂, d₂, hn2, hd2, hl2, hrel2⟩ := add_ideal_rel W (P + Q) R
+  obtain ⟨n₃, d₃, hn3, hd3, hl3, hrel3⟩ := add_ideal_rel W Q R
+  obtain ⟨n₄, d₄, hn4, hd4, hl4, hrel4⟩ := add_ideal_rel W P (Q + R)
   have hLHS : Ideal.span {d₁ * d₂} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R) =
       Ideal.span {n₁ * n₂} * ptIdeal W (P + Q + R) := by
     calc Ideal.span {d₁ * d₂} * (ptIdeal W P * ptIdeal W Q * ptIdeal W R)
@@ -600,18 +729,17 @@ theorem pointSlope_cocycle (ha₁ : W.a₁ = 0) (P Q R : W.Point) :
   obtain ⟨u, hu⟩ := Ideal.span_singleton_eq_span_singleton.1 hspan
   have hlr := congrArg (leadRatio W) hu
   have hA0 : d₁ * d₂ * (n₃ * n₄) ≠ 0 := mul_ne_zero (mul_ne_zero hd1 hd2) (mul_ne_zero hn3 hn4)
-  rw [leadRatio_mul W ha₁ hA0 u.ne_zero, leadRatio_of_isUnit W ha₁ u.isUnit, add_zero,
-    leadRatio_mul W ha₁ (mul_ne_zero hd1 hd2) (mul_ne_zero hn3 hn4),
-    leadRatio_mul W ha₁ hd1 hd2, leadRatio_mul W ha₁ hn3 hn4,
-    leadRatio_mul W ha₁ (mul_ne_zero hd3 hd4) (mul_ne_zero hn1 hn2),
-    leadRatio_mul W ha₁ hd3 hd4, leadRatio_mul W ha₁ hn1 hn2,
-    hld1, hld2, hld3, hld4, hln1, hln2, hln3, hln4] at hlr
-  linear_combination hlr
+  rw [leadRatio_mul W hA0 u.ne_zero, leadRatio_of_isUnit W u.isUnit, add_zero,
+    leadRatio_mul W (mul_ne_zero hd1 hd2) (mul_ne_zero hn3 hn4),
+    leadRatio_mul W hd1 hd2, leadRatio_mul W hn3 hn4,
+    leadRatio_mul W (mul_ne_zero hd3 hd4) (mul_ne_zero hn1 hn2),
+    leadRatio_mul W hd3 hd4, leadRatio_mul W hn1 hn2] at hlr
+  linear_combination hlr + hl1 + hl2 - hl3 - hl4
 
-/-- The generalised Jacobian `J_{2O}(W)` of a Weierstrass curve `W` with `W.a₁ = 0`:
+/-- The generalised Jacobian `J_{2O}(W)` of any affine Weierstrass curve `W`:
 pairs `(P, s) : W.Point × F` with addition `(P, s) + (Q, t) = (P + Q, s + t + pointSlope W P Q)`. -/
 @[ext]
-structure GenJacTwo (W : Affine F) (ha₁ : W.a₁ = 0) where
+structure GenJacTwo (W : Affine F) where
   /-- The point on the elliptic curve `W`. -/
   pt : W.Point
   /-- The additive coordinate in `F` (the `t`-coefficient mod `t²` at `O`). -/
@@ -619,34 +747,33 @@ structure GenJacTwo (W : Affine F) (ha₁ : W.a₁ = 0) where
 
 namespace GenJacTwo
 
-variable {W : Affine F} {ha₁ : W.a₁ = 0}
+variable {W : Affine F}
 
-instance [DecidableEq W.Point] : DecidableEq (GenJacTwo W ha₁) :=
+instance [DecidableEq W.Point] : DecidableEq (GenJacTwo W) :=
   fun a b => decidable_of_iff (a.pt = b.pt ∧ a.val = b.val) GenJacTwo.ext_iff.symm
 
-instance : Zero (GenJacTwo W ha₁) := ⟨⟨0, 0⟩⟩
-noncomputable instance : Add (GenJacTwo W ha₁) :=
+instance : Zero (GenJacTwo W) := ⟨⟨0, 0⟩⟩
+noncomputable instance : Add (GenJacTwo W) :=
   ⟨fun a b => ⟨a.pt + b.pt, a.val + b.val + pointSlope W a.pt b.pt⟩⟩
-instance : Neg (GenJacTwo W ha₁) := ⟨fun a => ⟨-a.pt, -a.val⟩⟩
+instance : Neg (GenJacTwo W) :=
+  ⟨fun a => ⟨-a.pt, match a.pt with | .zero => -a.val | .some _ _ _ => -a.val + W.a₁⟩⟩
 
 omit [DecidableEq F] in
-@[simp] lemma pt_zero : (0 : GenJacTwo W ha₁).pt = 0 := rfl
+@[simp] lemma pt_zero : (0 : GenJacTwo W).pt = 0 := rfl
 omit [DecidableEq F] in
-@[simp] lemma val_zero : (0 : GenJacTwo W ha₁).val = 0 := rfl
-@[simp] lemma pt_add (a b : GenJacTwo W ha₁) : (a + b).pt = a.pt + b.pt := rfl
-@[simp] lemma val_add (a b : GenJacTwo W ha₁) :
+@[simp] lemma val_zero : (0 : GenJacTwo W).val = 0 := rfl
+@[simp] lemma pt_add (a b : GenJacTwo W) : (a + b).pt = a.pt + b.pt := rfl
+@[simp] lemma val_add (a b : GenJacTwo W) :
     (a + b).val = a.val + b.val + pointSlope W a.pt b.pt := rfl
 omit [DecidableEq F] in
-@[simp] lemma pt_neg (a : GenJacTwo W ha₁) : (-a).pt = -a.pt := rfl
-omit [DecidableEq F] in
-@[simp] lemma val_neg (a : GenJacTwo W ha₁) : (-a).val = -a.val := rfl
+@[simp] lemma pt_neg (a : GenJacTwo W) : (-a).pt = -a.pt := rfl
 
-noncomputable instance : AddCommGroup (GenJacTwo W ha₁) where
+noncomputable instance : AddCommGroup (GenJacTwo W) where
   add_assoc a b c := by
     ext
     · exact add_assoc _ _ _
     · simp only [val_add, pt_add]
-      linear_combination pointSlope_cocycle W ha₁ a.pt b.pt c.pt
+      linear_combination pointSlope_cocycle W a.pt b.pt c.pt
   zero_add a := by ext <;> simp
   add_zero a := by ext <;> simp
   add_comm a b := by
@@ -654,39 +781,46 @@ noncomputable instance : AddCommGroup (GenJacTwo W ha₁) where
     · exact add_comm _ _
     · simp only [val_add, pointSlope_comm W a.pt b.pt]; ring
   neg_add_cancel a := by
-    ext
-    · exact neg_add_cancel _
-    · simp [pointSlope_comm W (-a.pt) a.pt, pointSlope_neg_cancel W a.pt]
+    rcases a with ⟨p, v⟩
+    rcases p with _ | ⟨x, y, h⟩
+    · ext
+      · exact neg_add_cancel _
+      · change -v + v + pointSlope W 0 0 = 0; simp
+    · ext
+      · exact neg_add_cancel _
+      · change (-v + W.a₁) + v + pointSlope W (-.some x y h) (.some x y h) = 0
+        rw [pointSlope_comm, pointSlope_neg_cancel W h]
+        ring
   nsmul := nsmulRec
   zsmul := zsmulRec
 
-/-- `GenJacTwo W ha₁` has the same cardinality as `W.Point × F`. -/
-def equivProd : GenJacTwo W ha₁ ≃ W.Point × F where
+/-- `GenJacTwo W` has the same cardinality as `W.Point × F`. -/
+def equivProd : GenJacTwo W ≃ W.Point × F where
   toFun a := (a.pt, a.val)
   invFun p := ⟨p.1, p.2⟩
 
-instance [Fintype W.Point] [Fintype F] : Fintype (GenJacTwo W ha₁) :=
+instance [Fintype W.Point] [Fintype F] : Fintype (GenJacTwo W) :=
   Fintype.ofEquiv _ equivProd.symm
 
 omit [DecidableEq F] in
 lemma card [Fintype W.Point] [Fintype F] :
-    Fintype.card (GenJacTwo W ha₁) = Fintype.card W.Point * Fintype.card F := by
+    Fintype.card (GenJacTwo W) = Fintype.card W.Point * Fintype.card F := by
   rw [Fintype.card_congr equivProd, Fintype.card_prod]
 
-/-- The projection homomorphism `GenJacTwo W ha₁ →+ W.Point`. -/
-def ptHom : GenJacTwo W ha₁ →+ W.Point where
+/-- The projection homomorphism `GenJacTwo W →+ W.Point`. -/
+def ptHom : GenJacTwo W →+ W.Point where
   toFun := pt
   map_zero' := rfl
   map_add' _ _ := rfl
 
-@[simp] lemma pt_nsmul (k : ℕ) (a : GenJacTwo W ha₁) : (k • a).pt = k • a.pt :=
-  (ptHom (W := W) (ha₁ := ha₁)).map_nsmul k a
+@[simp] lemma pt_nsmul (k : ℕ) (a : GenJacTwo W) : (k • a).pt = k • a.pt :=
+  (ptHom (W := W)).map_nsmul k a
 
-@[simp] lemma pt_sub (a b : GenJacTwo W ha₁) : (a - b).pt = a.pt - b.pt :=
-  (ptHom (W := W) (ha₁ := ha₁)).map_sub a b
+@[simp] lemma pt_sub (a b : GenJacTwo W) : (a - b).pt = a.pt - b.pt :=
+  (ptHom (W := W)).map_sub a b
 
 lemma nsmul_zero_pt (k : ℕ) (t : F) :
-    k • (⟨0, t⟩ : GenJacTwo W ha₁) = ⟨0, (k : F) * t⟩ := by
+    k • (⟨0, t⟩ : GenJacTwo W) = ⟨0, (k : F) * t⟩ := by
   induction k with
   | zero => ext <;> simp
   | succ k ih =>
@@ -694,14 +828,15 @@ lemma nsmul_zero_pt (k : ℕ) (t : F) :
     · simp [succ_nsmul, ih]
     · simp [succ_nsmul, ih, Nat.cast_succ, add_mul, one_mul]
 
-/-- **Non-split `p²`-order criterion** (anomalous curves): if `char(F) = p` is prime, `P` is a
-nonzero `p`-torsion point of `W.Point`, and `(p • ⟨P, 0⟩).val ≠ 0`, then `⟨P, 0⟩` has exact order
-`p²` in `GenJacTwo W ha₁` (so the extension `0 → F → GenJacTwo W → W.Point → 0` does not split). -/
+/-- **Non-split `p²`-order criterion** (anomalous curves, including ordinary curves in
+characteristic two): if `char(F) = p` is prime, `P` is a `p`-torsion point of `W.Point`, and
+`(p • ⟨P, 0⟩).val ≠ 0`, then `⟨P, 0⟩` has exact order `p²` in `GenJacTwo W` (so the extension
+`0 → F → GenJacTwo W → W.Point → 0` does not split). -/
 lemma addOrderOf_eq_sq_of_nsmul_val_ne_zero {p : ℕ} (hp : p.Prime) [CharP F p]
     {P : W.Point} (hpP : p • P = 0)
-    (hval : (p • (⟨P, 0⟩ : GenJacTwo W ha₁)).val ≠ 0) :
-    addOrderOf (⟨P, 0⟩ : GenJacTwo W ha₁) = p ^ 2 := by
-  set x : GenJacTwo W ha₁ := ⟨P, 0⟩
+    (hval : (p • (⟨P, 0⟩ : GenJacTwo W)).val ≠ 0) :
+    addOrderOf (⟨P, 0⟩ : GenJacTwo W) = p ^ 2 := by
+  set x : GenJacTwo W := ⟨P, 0⟩
   have hpx_eq : p • x = ⟨0, (p • x).val⟩ := by
     ext
     · simpa [x] using hpP
@@ -720,21 +855,20 @@ lemma addOrderOf_eq_sq_of_nsmul_val_ne_zero {p : ℕ} (hp : p.Prime) [CharP F p]
   rw [hk, this]
 
 /-- **Splitting criterion:** whenever `|W.Point|` is nonzero in `F` (i.e., `char(F) ∤ |W.Point|`),
-the generalised Jacobian `GenJacTwo W ha₁` splits canonically as the direct product
-`W.Point × F`. -/
+the generalised Jacobian `GenJacTwo W` splits canonically as the direct product `W.Point × F`. -/
 noncomputable def addEquivProd [Fintype W.Point] (hcard : (Fintype.card W.Point : F) ≠ 0) :
-    GenJacTwo W ha₁ ≃+ W.Point × F := by
+    GenJacTwo W ≃+ W.Point × F := by
   classical
   let M : ℕ := Fintype.card W.Point
   have hMP : ∀ P : W.Point, M • P = 0 := fun P =>
     addOrderOf_dvd_iff_nsmul_eq_zero.1 (addOrderOf_dvd_card (x := P))
-  let s : W.Point → GenJacTwo W ha₁ := fun P =>
-    ⟨P, -(M : F)⁻¹ * (M • (⟨P, 0⟩ : GenJacTwo W ha₁)).val⟩
+  let s : W.Point → GenJacTwo W := fun P =>
+    ⟨P, -(M : F)⁻¹ * (M • (⟨P, 0⟩ : GenJacTwo W)).val⟩
   have hMs : ∀ P : W.Point, M • s P = 0 := fun P => by
-    have hsplit : s P = ⟨P, 0⟩ + ⟨0, -(M : F)⁻¹ * (M • (⟨P, 0⟩ : GenJacTwo W ha₁)).val⟩ := by
+    have hsplit : s P = ⟨P, 0⟩ + ⟨0, -(M : F)⁻¹ * (M • (⟨P, 0⟩ : GenJacTwo W)).val⟩ := by
       ext <;> simp [s]
-    have hMpt : M • (⟨P, 0⟩ : GenJacTwo W ha₁) =
-        ⟨0, (M • (⟨P, 0⟩ : GenJacTwo W ha₁)).val⟩ := by
+    have hMpt : M • (⟨P, 0⟩ : GenJacTwo W) =
+        ⟨0, (M • (⟨P, 0⟩ : GenJacTwo W)).val⟩ := by
       ext
       · simpa using hMP P
       · rfl
@@ -744,7 +878,7 @@ noncomputable def addEquivProd [Fintype W.Point] (hcard : (Fintype.card W.Point 
     · simp only [val_add, pointSlope_zero_right, add_zero, mul_neg, ← mul_assoc]
       rw [mul_inv_cancel₀ hcard, neg_one_mul, add_neg_cancel, val_zero]
   have hs_add : ∀ P Q : W.Point, s (P + Q) = s P + s Q := fun P Q => by
-    set d : GenJacTwo W ha₁ := s (P + Q) - (s P + s Q)
+    set d : GenJacTwo W := s (P + Q) - (s P + s Q)
     have hd_pt : d.pt = 0 := by simp [d, s]
     have hd_eq : d = ⟨0, d.val⟩ := by ext <;> simp [hd_pt]
     have hMd : M • d = 0 := by
@@ -754,7 +888,7 @@ noncomputable def addEquivProd [Fintype W.Point] (hcard : (Fintype.card W.Point 
     have hd_val : d.val = 0 := (mul_eq_zero.1 hmul0).resolve_left hcard
     have hd0 : d = 0 := by rw [hd_eq, hd_val]; rfl
     exact sub_eq_zero.1 hd0
-  let φ : W.Point × F →+ GenJacTwo W ha₁ :=
+  let φ : W.Point × F →+ GenJacTwo W :=
     { toFun := fun p => s p.1 + ⟨0, p.2⟩
       map_zero' := by
         have hs0 : s 0 = 0 := by
@@ -763,7 +897,7 @@ noncomputable def addEquivProd [Fintype W.Point] (hcard : (Fintype.card W.Point 
         ext <;> simp [hs0]
       map_add' := fun p q => by
         have h1 : s (p.1 + q.1) = s p.1 + s q.1 := hs_add p.1 q.1
-        have h2 : (⟨0, p.2 + q.2⟩ : GenJacTwo W ha₁) = ⟨0, p.2⟩ + ⟨0, q.2⟩ := by
+        have h2 : (⟨0, p.2 + q.2⟩ : GenJacTwo W) = ⟨0, p.2⟩ + ⟨0, q.2⟩ := by
           ext <;> simp
         rw [Prod.fst_add, Prod.snd_add, h1, h2]
         abel }
@@ -823,15 +957,14 @@ private lemma exists_half_set_neg {G : Type*} [AddCommGroup G] [DecidableEq G] (
         omega
       omega
 
-/-- **Elliptic generalised-Jacobian Sidon set.** Over a finite field `F`, for any Weierstrass curve
-`W` with `W.a₁ = 0`, the group `GenJacTwo W ha₁` of order `|F| · |W.Point|` contains a Babai–Sós
+/-- **Elliptic generalised-Jacobian Sidon set.** Over a finite field `F`, for any affine
+Weierstrass curve `W`, the group `GenJacTwo W` of order `|F| · |W.Point|` contains a Babai–Sós
 Sidon set `S` with `|W.Point| - 1 ≤ 2 · |S|`. -/
-theorem exists_isBabaiSosSidon_genJacTwo [Fintype F] [Fintype W.Point] [DecidableEq W.Point]
-    (ha₁ : W.a₁ = 0) :
-    ∃ S : Finset (GenJacTwo W ha₁), S.IsBabaiSosSidon ∧ Fintype.card W.Point - 1 ≤ 2 * #S := by
+theorem exists_isBabaiSosSidon_genJacTwo [Fintype F] [Fintype W.Point] [DecidableEq W.Point] :
+    ∃ S : Finset (GenJacTwo W), S.IsBabaiSosSidon ∧ Fintype.card W.Point - 1 ≤ 2 * #S := by
   let S_all : Finset W.Point := univ.erase 0
   obtain ⟨H, hHsub, hHneg, hHcard⟩ := exists_half_set_neg S_all
-  let f : W.Point → GenJacTwo W ha₁ := fun P => ⟨P, 0⟩
+  let f : W.Point → GenJacTwo W := fun P => ⟨P, 0⟩
   have hf_inj : Function.Injective f := fun _ _ h => congrArg GenJacTwo.pt h
   refine ⟨H.image f, ?_, ?_⟩
   · simp only [Finset.IsBabaiSosSidon, forall_mem_image]
@@ -856,7 +989,11 @@ theorem exists_isBabaiSosSidon_genJacTwo [Fintype F] [Fintype W.Point] [Decidabl
       have hxy34 : ¬(x₃ = x₄ ∧ y₃ = W.negY x₄ y₄) := fun ⟨hx, hy⟩ =>
         hPQ0 (hsum ▸ Point.add_of_Y_eq hx hy)
       set ℓ := W.slope x₁ x₂ y₁ y₂
-      have hℓ_eq : W.slope x₃ x₄ y₃ y₄ = ℓ := hℓ.symm
+      have hℓ_eq : W.slope x₃ x₄ y₃ y₄ = ℓ := by
+        change pointSlope W (.some x₁ y₁ h₁) (.some x₂ y₂ h₂) =
+          pointSlope W (.some x₃ y₃ h₃) (.some x₄ y₄ h₄) at hℓ
+        rw [pointSlope, pointSlope, ite_eq_right hxy12, ite_eq_right hxy34] at hℓ
+        exact hℓ.symm
       set xS := W.addX x₁ x₂ ℓ
       set yS := W.addY x₁ x₂ y₁ ℓ
       have hxS : W.addX x₃ x₄ ℓ = xS := by
@@ -933,15 +1070,14 @@ theorem exists_isBabaiSosSidon_genJacTwo [Fintype F] [Fintype W.Point] [Decidabl
       rw [card_erase_of_mem (mem_univ 0), card_univ]
     omega
 
-/-- **Split elliptic-product Sidon set.** Over a finite field `F`, for any Weierstrass curve `W`
-with `W.a₁ = 0` and `(Fintype.card W.Point : F) ≠ 0` (i.e., `char(F) ∤ |W.Point|`), the untwisted
-direct product `W.Point × F` contains a Babai–Sós Sidon set `S` with
-`|W.Point| - 1 ≤ 2 · |S|`. -/
+/-- **Split elliptic-product Sidon set.** Over a finite field `F`, for any affine Weierstrass curve
+`W` with `(Fintype.card W.Point : F) ≠ 0` (i.e., `char(F) ∤ |W.Point|`), the untwisted direct product
+`W.Point × F` contains a Babai–Sós Sidon set `S` with `|W.Point| - 1 ≤ 2 · |S|`. -/
 theorem exists_isBabaiSosSidon_point_prod_field [Fintype F] [Fintype W.Point]
-    [DecidableEq W.Point] (ha₁ : W.a₁ = 0) (hcard : (Fintype.card W.Point : F) ≠ 0) :
+    [DecidableEq W.Point] (hcard : (Fintype.card W.Point : F) ≠ 0) :
     ∃ S : Finset (W.Point × F), S.IsBabaiSosSidon ∧ Fintype.card W.Point - 1 ≤ 2 * #S := by
-  obtain ⟨S, hS, hScard⟩ := exists_isBabaiSosSidon_genJacTwo W ha₁
-  let e := GenJacTwo.addEquivProd (W := W) (ha₁ := ha₁) hcard
+  obtain ⟨S, hS, hScard⟩ := exists_isBabaiSosSidon_genJacTwo W
+  let e := GenJacTwo.addEquivProd (W := W) hcard
   refine ⟨S.image e, hS.image_of_injective e e.injective, ?_⟩
   rwa [card_image_of_injective _ e.injective]
 
