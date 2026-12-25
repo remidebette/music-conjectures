@@ -638,6 +638,35 @@ A more rigid variant fails outright: choosing, for whole cosets of ⟨cn⁻¹⟩
 edge n in place of c (each vertex has one outgoing edge) is too coarse for q = 5, already at
 p = 41.
 
+*One level cycle cut into runs (by script; not proved, not in Lean).* The same target from the
+other side: start with many edges of n and take them out. Keep the whole cycle of level 0, and
+in every coset the path through levels 1, 2, …, q − 1. Take a set R of edges of the level-0
+cycle out, no two with a common end, and split the cosets at their ends in two sets U₁ and U₂:
+a coset of U₁ gets its c-edge between levels 0 and 1, a coset of U₂ the one between levels
+q − 1 and 0. At level 1 the cosets outside U₁, but one (a *hole*), are paired by steps ±r, and
+at level q − 1 those outside U₂, but one, by steps ±1/r: following the cycle of the step r from
+the hole, the cosets of U₁ must cut it into pieces of even size, which are then paired two by
+two in one way only, and the same for 1/r. Every vertex has two edges except one at each hole,
+so the edges form one path and some cycles, with 2p − 1 − 2|R| edges of n. When they are in one
+piece this is a Hamiltonian path, and it is within the bound when |R| ≥ (2p − q + 1)/(2(q + 1)):
+about one edge of level 0 in q + 1 taken out. With every second edge taken out the cosets are
+passed once each, up to what happens at the two ends, in an order whose steps are alternately
+±1 and one of ±r, ±1/r: the orders with three step sizes of the paragraphs above are the
+extreme case of this family, and fairness only needs runs of about q + 1 cosets along level 0
+where they ask for runs of two.
+
+A search by trial finds such a path in every case tried
+([`scripts/fair_pq_runs.cpp`](../../scripts/fair_pq_runs.cpp)): it starts from R empty and two
+holes drawn at random, and adds to R either one edge with both ends in U₁ (or both in U₂), or
+two edges {x, x + 1} and {x ± r, x ± r + 1} with their four ends in U₁ (the square of above,
+seen from the side of the edges of n; ±1/r for U₂), each time a move that lowers the number of
+pieces if there is one. For q = 5 and 7 and every prime p < 1200, q = 11 and p < 1000, q = 13
+and p < 900, q = 17 and 19 and p < 800, q = 23 and p < 700, and every r, 536 cases, it ends
+with a Hamiltonian path within the bound, tested from the definition of the graph; 510 of them
+from the first pair of holes. With squares alone two cases resist (q = 7, p = 211 and q = 13,
+p = 313, one r each). What is missing for a proof is the same as for the trees of squares: a
+reason why a move that joins two pieces is always there, or a rule that names R outright.
+
 ### Sources
 
 - Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in
