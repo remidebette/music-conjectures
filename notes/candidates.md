@@ -24,23 +24,14 @@ say solved. Trust the brief.
 
 | Tag | Id | Kind | Diff. | What it asks (our words) | Hearsight link |
 |---|---|---|---|---|---|
-| A | [mo-92966](https://lefttosolve.com/p/mo-92966) | unformalized | 55 | Count, up to translation, the connected fundamental domains of a finite-index subgroup of ℤⁿ acting on ℤⁿ's square grid; asked from music theory | `Lattice.lean`, `Torus.lean`: the Tonnetz as ℤ² modulo a subgroup |
-| A | [mo-75325](https://lefttosolve.com/p/mo-75325) | unformalized | 55 | What is known about quotients of partially ordered groups used in music (frequency space, Tonnetze), where the quotient forgets the order | Survey question: probably no precise statement to formalize; read for sources |
-| B | [Fuglede…dim_1](https://lefttosolve.com/p/Fuglede.FugledeConjecture.variants.dim_1) | open, Lean statement | 46 | In one dimension, a bounded set is spectral exactly when it tiles the line by translation | Rhythmic tiling canons on a cycle of n pulses (`Clock.lean`) |
-| B | [mo-473013](https://lefttosolve.com/p/mo-473013) | open, Lean statement (PR #218714 pending) | 55 | In the plane tiled by hexagons with the reflection group Ã₂, which group elements come from a straight segment between two cells | `Triads.lean`, `Lattice.lean`: P, L, R are reflections of the Tonnetz's triangles across their edges |
+| B | [Fuglede…dim_1](https://lefttosolve.com/p/Fuglede.FugledeConjecture.variants.dim_1) | open, Lean statement; steps R1.H1 and R1.H3 proved, R1.H2 and R1.H4 open | 46 | In one dimension, a bounded set is spectral exactly when it tiles the line by translation | Rhythmic tiling canons on a cycle of n pulses (`Clock.lean`) |
 | B | [LonelyRunnerConjecture](https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture) | open, Lean statement | 60 | Runners with distinct constant speeds on a circle: each is at some time far from all others | Loose: speeds as pulses of a polyrhythm on one cycle (`Clock.lean`) |
 | B | [oeis-a401165](https://lefttosolve.com/p/oeis-a401165) | open, Lean statement | 45 | As stated on the site: every planar difference set in ℤ/(m²+m+1) is of Singer's kind | Chords where every interval of the note clock occurs exactly once (`Clock.lean`); too hard as stated |
 | B | [Green31…abelian](https://lefttosolve.com/p/Green31.green_31.variants.abelian) | open, Lean statement | 47 | Every abelian group of order n has a Sidon subset of size at least 0.01√n | Chords with no interval twice on a note clock (`Clock.lean`) |
 | B | [arxiv-2610.05068](https://lefttosolve.com/p/arxiv-2610.05068) | open, mis-stated version proved (PR #39195) | 70 | Are all the Hamiltonian paths of a graph linked by backbites (keep the start, reverse the ending); conjectured when every vertex has at least n/2 neighbours | The folded graphs of mo-92966: 12 notes on hexagonal pads have exactly 6 neighbours; progressions through all 24 triads. **Chosen** (found by re-reading the saved scan) |
-| C | [mo-233632](https://lefttosolve.com/p/mo-233632) | open, Lean statement | 55 | How hard is it to decide whether a finite subset of ℤⁿ tiles ℤⁿ by the translates of some lattice | `Lattice.lean`: a one-octave block of the Tonnetz is such a tile; close to mo-92966 |
-| C | [mo-133946](https://lefttosolve.com/p/mo-133946) | open, Lean statement | 55 | Decide whether k squares of given side lengths form a fundamental domain for a periodic tiling of the plane | Beside mo-92966 (tilings of the plane) |
-| C | [oeis-a263135](https://lefttosolve.com/p/oeis-a263135) | open, Lean statement | 45 | Maximum neighbour contacts for n points placed on vertices of a hexagonal tiling | Hexagonal pad geometry (`Pads.lean`) |
-| C | [mo-406910](https://lefttosolve.com/p/mo-406910) | unformalized | 55 | Are the index-p sublattices of ℤ² equidistributed on the modular curve's unit tangent bundle, as p grows | `Torus.lean`: each index-p sublattice gives a torus of p cells, like the Tonnetz's 12 |
-| C | [mo-475817](https://lefttosolve.com/p/mo-475817) | open, Lean statement | 55 | Lonely runner on a sphere: n² walkers on n meridians; is there an empty disc of fixed radius around one of them at some time | Figure only |
 | C | [arxiv-2111.13688](https://lefttosolve.com/p/arxiv-2111.13688) | open, Lean statement | 70 | How long a runner must wait to be lonely; the site's statement contains the lonely runner conjecture for every n | With the lonely runner row |
 | C | [mo-350448](https://lefttosolve.com/p/mo-350448) | open, Lean statement | 55 | Is the largest Sidon set of every finite group of size about the square root of the group's order | The cyclic case (a note clock) is classical; the open core is other groups |
-| C | [wp-lander-s-conjecture](https://lefttosolve.com/p/wp-lander-s-conjecture) | open, Lean statement | 60 | In an abelian group with a difference set, a prime dividing both the order and the group's size has a non-cyclic Sylow subgroup | Background for mo-182266 |
-| C | [mo-326691](https://lefttosolve.com/p/mo-326691) | open | 55 | Count necklaces that contain a given substring | Count rhythms on a cycle that contain a given figure |
+| C | [mo-326691](https://lefttosolve.com/p/mo-326691) | open; only a mis-stated version proved (PR #87338) | 55 | Count necklaces that contain a given substring | Count rhythms on a cycle that contain a given figure |
 
 ### Solved on the site already (read their proofs; figures only)
 
@@ -65,10 +56,60 @@ Nothing to prove; the merged Lean may be worth reading for definitions.
 | [mo-484430](https://lefttosolve.com/p/mo-484430) | Jacobian / sandpile groups of Cayley graphs (PR #245473) | Sandpile groups of note and triad Tonnetz graphs (`Chords/Sandpile.lean`) |
 | [mo-481931](https://lefttosolve.com/p/mo-481931) | Tilings in finite (not necessarily abelian) groups (PR #143095) | Group tilings beyond cyclic rhythmic canons |
 | [arxiv-1801.02164](https://lefttosolve.com/p/arxiv-1801.02164) | Spectrality of product domains and Fuglede for convex polytopes (was C; marked known/solved) | Background for the Fuglede line only |
+| [mo-92966](https://lefttosolve.com/p/mo-92966) | Count the connected one-octave regions of a note grid (was A). The site's statement lists the regions, ours (`mo92966_main`) links them by swaps (PR #194870) | The Tonnetz as ℤ² modulo a subgroup (`Regions/GridSwaps.lean`) |
+| [mo-75325](https://lefttosolve.com/p/mo-75325) | Quotients of partially ordered groups used in music (was A) (PR #312289) | Intervals folded by the octave (`Clock.lean`) |
+| [mo-473013](https://lefttosolve.com/p/mo-473013) | Which elements of Ã₂ come from a straight segment between two hexagons (was B) (PR #295501) | Pad geometry |
+| [mo-233632](https://lefttosolve.com/p/mo-233632) | How hard it is to decide whether a finite set tiles ℤⁿ by a lattice (was C) (PR #180751) | A one-octave block is such a tile |
+| [mo-133946](https://lefttosolve.com/p/mo-133946) | Periodic tilings of the plane whose fundamental domain is k squares of given sizes (was C) (PR #178685) | Beside mo-92966 |
+| [oeis-a263135](https://lefttosolve.com/p/oeis-a263135) | Maximum neighbour contacts for n points on the vertices of a hexagonal tiling (was C) (PR #109736) | Hexagonal pad geometry (`Pads.lean`) |
+| [mo-406910](https://lefttosolve.com/p/mo-406910) | Equidistribution of the index-p sublattices of ℤ² (was C) (PR #336902) | Background only |
+| [mo-475817](https://lefttosolve.com/p/mo-475817) | Lonely runner on a sphere (was C) (PR #149271) | None |
+| [wp-lander-s-conjecture](https://lefttosolve.com/p/wp-lander-s-conjecture) | Difference sets and non-cyclic Sylow subgroups: refuted (was C) (PR #330482) | Background for mo-182266 |
+| [mo-244692](https://lefttosolve.com/p/mo-244692) | Must every automorphism of a graph made of the translates of a motif respect the edge colouring (was A in the second search) (PR #234875) | `PeriodicGraphs.lean` |
+| [mo-306781](https://lefttosolve.com/p/mo-306781) | Gray codes for combinations (was C) (PR #246674) | Beside the voice-leading tours (`VoiceTours.lean`) |
+| [mo-361217](https://lefttosolve.com/p/mo-361217) | Balanced Gray codes: refuted (was C) (PR #204191) | Same |
+| [mo-355788](https://lefttosolve.com/p/mo-355788) | Sandpile cluster (PR #298469) | `Chords/Sandpile.lean` |
+| [mo-484596](https://lefttosolve.com/p/mo-484596) | Sandpile cluster (PR #279136) | Same |
+| [mo-484625](https://lefttosolve.com/p/mo-484625) | Sandpile cluster (PR #90021) | Same |
+| [mo-484670](https://lefttosolve.com/p/mo-484670) | Sandpile cluster (PR #283273) | Same |
+| [mo-178545](https://lefttosolve.com/p/mo-178545) | Sandpile cluster (PR #208878) | Same |
+| [mo-289063](https://lefttosolve.com/p/mo-289063) | Positions of a tile in a periodic tiling (was C; [result](https://lefttosolve.com/r/84404)) | Beside mo-92966 |
+| [mo-363834](https://lefttosolve.com/p/mo-363834) | Can any set of at least 3 elements of an abelian group of odd order be placed in a circle with distinct adjacent sums. Solved outside the site, as reported in its brief: K. Muliarchyk, "Distinct Adjacent Sums in Abelian Groups of Odd Order", Theorem 1 p. 1 ([Kourovka Notebook 21.130](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21_130.pdf)) | Rows of notes on a note clock with an odd number of notes |
+
+## What the proved statements say
+
+The site shows the entries below as "proof accepted, statement being verified": Lean checked a
+formal statement, and reviewers have not yet confirmed that it answers the question. Several
+statements cover much less than their question. The site's repository is under Apache-2.0, on
+Lean 4.33.1.
+
+**Taken**: proved in this repository too, with credit (`notes/known/README.md`, `Regions/OneOctave.lean`)
+
+| Id | What the Lean statement says | For us |
+|---|---|---|
+| [gillibert-tree-divisibility](https://lefttosolve.com/p/gillibert-tree-divisibility) (PR #347547, 289 lines) | A connected vertex-transitive graph whose number of vertices n is a multiple of 4 has a number of spanning trees divisible by n | Every connected triad graph on an even note clock has 2n triads, so its number of spanning trees is a multiple of 2n (`Chords/Sandpile.lean` counts them) |
+| [oeis-a263135](https://lefttosolve.com/p/oeis-a263135) (PR #109736, 2111 lines) | The most neighbour pairs among 2n vertices of the honeycomb, in closed form | The vertices are the triads of the unfolded Tonnetz and the pairs are P, L, R moves: the tightest families of triads. The folded Tonnetz of 12 notes does better from 9 triads on (10 pairs against 9, computed) |
+| [mo-484430](https://lefttosolve.com/p/mo-484430) (PR #245473, 392 lines) | The Laplacian cokernel of a circulant graph with largest step r < n/2 is that of Cⁿ − 1, with C a companion matrix of size 2r | Sandpile groups of note graphs with any steps from a small matrix; `Chords/SandpileCirculant.lean` has them as quotients of ℤ[y] |
+| [mo-92966](https://lefttosolve.com/p/mo-92966) (PR #194870, 120 lines) | Growing a region cell by cell lists exactly the connected fundamental domains that hold the origin, and a key tells when two are translates | Complements `mo92966_main`, which links the regions by swaps and does not list them |
+| [mo-233632](https://lefttosolve.com/p/mo-233632) (PR #180751, 59 lines) | A finite set tiles ℤⁿ by a given full-rank lattice exactly when its size is the determinant and no two cells differ by a lattice vector | The test that a pad patch is one octave of a layout |
+
+**Too narrow or too far for us**
+
+- mo-306781: Gray codes of k-subsets for n ≤ 8 only; `VoiceLeading/VoiceTours.lean` goes further.
+- mo-361217: refuted, two balanced 8-bit Gray codes are not equivalent.
+- mo-355788, mo-484596, mo-484625, mo-484670, mo-178545: basic facts on Laplacians, a conjugation
+  action, or paths and stars only. Nothing beyond `Chords/Sandpile*.lean`.
+- mo-75325: representatives of least length in a quotient group and the distance they give (the
+  shorter way round, for semitones folded by the octave). A general form of a small fact.
+- wp-lander-s-conjecture: **refuted**, by a difference set of 73,536 elements in C₉ × C₈³ × C₂⁵.
+  That group is not cyclic, so it says nothing on note clocks.
+- mo-244692, mo-289063, mo-133946, mo-406910, mo-475817, mo-182266, mo-334883: no use found.
 
 ## What the briefs show (A and B)
 
-Read. "Attempts" are the site's public log at that date.
+These notes were written at the first scan and are kept for their small cases; mo-92966, mo-75325,
+mo-473013, mo-182266 and mo-334883 have had their formal statements proved on the site since (table above).
+"Attempts" are the site's public log at that scan.
 
 - **mo-92966** (A, 55). No Lean statement; the task is to write one (`statements/mo-92966.lean`), a
   contribution on its own. No attempts. Small case: for a given subgroup of small index, the
@@ -126,9 +167,9 @@ The scan keeps at most 50 hits per term; broad terms were cut off ("canon" 1174,
 
 ## Next
 
-1. Choose two or three (PLAN.md, phase 3). Suggested first: mo-182266 small cases, a statement for
-   mo-92966, Fuglede's H2 on ℤ/12.
-2. Build the Lean project (phase 0) before any proof.
+1. Work in progress: the six-neighbour case of Alspach's conjecture, and Fuglede's conjecture in
+   dimension 1.
+2. Read a problem's brief before any work: many listed as open are already solved.
 
 ## Second search, after the move to PaperLib
 
@@ -144,18 +185,15 @@ answers were not saved. Ten briefs read. No hit at all: "Vuza", "hexachord"; "ma
 open (arxiv-2203.15079, mo-285327, arxiv-2009.08444, mo-481931, oeis-a022553, mo-334899,
 mo-158635). Read the brief before any work.
 
-New and still open at the date above:
+New in this search and still open:
 
 | Tag | Id | Kind | Diff. | What it asks (our words) | Link to our work |
 |---|---|---|---|---|---|
-| B | [alspach-hamilton-decomposition-abelian-cayley](https://lefttosolve.com/p/alspach-hamilton-decomposition-abelian-cayley) | open, Lean statement | 85 | Every connected Cayley graph of a finite abelian group with 2k neighbours splits into k Hamiltonian cycles sharing no edge (Alspach 1984; the brief says k = 2 is known, Bermond, Favaron and Maheo 1989) | The note graphs are such graphs: twelve notes on hexagonal pads have 6 neighbours, so three closed tours of the twelve notes that together use every third and fifth once. Out of reach in general; instances on our note clocks can be checked by the kernel, and PaperLib has files on Hamilton decompositions (names read, contents not) |
-| B | [arxiv-2504.16205](https://lefttosolve.com/p/arxiv-2504.16205) | open, Lean statement | 70 | A conjecture that connected graphs with a symmetry of order m in two orbits of m vertices (bicirculants) are Hamiltonian, with listed exceptions | The triads of a note clock under P, L, R are of this kind: the major triads are one orbit of transposition, the minor triads the other. Alspach and Zhang 1989 (Thm 3.1, p. 105) already gives the triad graphs |
-| A | [mo-244692](https://lefttosolve.com/p/mo-244692) | unformalized | 55 | A graph made of the translates of a finite motif by a lattice: must every automorphism respect the motif's edge colouring, up to a permutation of the colours | The periodic graphs of `PeriodicGraphs.lean` and their folded graphs; the task is a Lean statement |
-| C | [mo-306781](https://lefttosolve.com/p/mo-306781), [mo-361217](https://lefttosolve.com/p/mo-361217) | unformalized, open | 55 | Gray codes for combinations; balanced Gray codes | Beside the voice-leading tours (`VoiceTours.lean`) |
-| C | [mo-289063](https://lefttosolve.com/p/mo-289063), [mo-133946](https://lefttosolve.com/p/mo-133946) | unformalized, open | 55 | Positions of a tile in a periodic tiling; periodic tilings whose fundamental domain is made of squares of given sizes | Beside mo-92966 (briefs not read) |
+| B | [alspach-hamilton-decomposition-abelian-cayley](https://lefttosolve.com/p/alspach-hamilton-decomposition-abelian-cayley) | open, Lean statement; reduced on the site to 6 neighbours and more (step R1.H2), step R1.H1 marked proved | 85 | Every connected Cayley graph of a finite abelian group with 2k neighbours splits into k Hamiltonian cycles sharing no edge (Alspach 1984; the brief says k = 2 is known, Bermond, Favaron and Maheo 1989) | The note graphs are such graphs: twelve notes on hexagonal pads have 6 neighbours, so three closed tours of the twelve notes that together use every third and fifth once. Out of reach in general; instances on our note clocks can be checked by the kernel, and PaperLib has files on Hamilton decompositions (names read, contents not) |
+| B | [arxiv-2504.16205](https://lefttosolve.com/p/arxiv-2504.16205) | open on the site; **proved here in Lean** (`BicirculantConjecture.lean`), nothing sent | 70 | A conjecture that connected graphs with a symmetry of order m in two orbits of m vertices (bicirculants) are Hamiltonian, with listed exceptions | The triads of a note clock under P, L, R are of this kind: the major triads are one orbit of transposition, the minor triads the other. Alspach and Zhang 1989 (Thm 3.1, p. 105) already gives the triad graphs. S. Bonvicini, T. Pisanski and A. Žitnik ([arXiv:2604.21607](https://arxiv.org/abs/2604.21607), abstract) reduce valence 4 and more to cyclic Haar graphs, which are our webs of notes and transpositions of a chord; J. Chen, J. Ou, Y.-L. Qin, B. Xia and K. Yuan ([arXiv:1810.13311](https://arxiv.org/abs/1810.13311) v3, Theorem 1.3 p. 2) claim a Hamiltonian cycle for every connected Cayley digraph of a generalized dihedral group of order at least 4, which would cover those graphs |
 
 The sandpile cluster (mo-484430, mo-355788, mo-484596, mo-484625, mo-484670, mo-178545) is
-unchanged; two neighbours on spanning trees as a torsor of the sandpile group (arxiv-2203.15079,
+now has its formal statements proved on the site (table above); two neighbours on spanning trees as a torsor of the sandpile group (arxiv-2203.15079,
 mo-285327) are solved on the site, and their merged Lean is worth reading before ours starts.
 **Started**: [`problems/sandpile-tonnetz.md`](problems/sandpile-tonnetz.md) (the group of
 the note and triad graphs, the factor three between them; the briefs were not re-read, the site is
