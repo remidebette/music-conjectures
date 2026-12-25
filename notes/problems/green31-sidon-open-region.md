@@ -37,6 +37,10 @@ interval comes back. B. Green asks if every `G` has a Sidon set of at least `0.0
     `n ≤ 10 000 · (p ^ m - 1) ^ 2` (split torus / hyperbola).
 13. `G` maps onto `ℤ / (p ^ m + 1) × (ℤ / p) ^ m` (`p` prime, `m ≥ 1`) with
     `n ≤ 2 500 · (p ^ m) ^ 2` (nonsplit torus / Cayley circle).
+14. `G` maps onto the elliptic generalised Jacobian `GenJacTwo W` (for any affine Weierstrass
+    curve `W` over a finite field `F`) with `n ≤ 2 500 · (|W.Point| - 1) ^ 2`.
+15. `G` maps onto the untwisted product `W.Point × F` (for any affine Weierstrass curve `W` over
+    a finite field `F` with `(|W.Point| : F) ≠ 0`) with `n ≤ 2 500 · (|W.Point| - 1) ^ 2`.
 
 Case 6 uses Witt vectors of length two over a field `F` with `2 ^ m` elements. This group is
 `(ℤ / 4) ^ m`. The Teichmüller lifts `τ x = (x, 0)` add as `τ a + τ b = (a + b, a b)`. The sum and
@@ -77,9 +81,23 @@ Both lift to bounded-kernel extensions and cover groups of arbitrarily high `p`-
 cases 1–11 reached (such as `ℤ / (2 ^ m - 1) × (ℤ / 2) ^ m` and `ℤ / (2 ^ m + 1) × (ℤ / 2) ^ m`
 for `m ≥ 20`).
 
+Cases 14 and 15 come from the genus-1 generalised Jacobian `J_{2O}(W)` of an arbitrary affine
+Weierstrass curve `W` over a finite field `F`, proved in
+`MusicConjectures/Chords/SidonElliptic.lean` (no `W.a₁ = 0` or `IsDedekindDomain` restriction, so
+ordinary curves in characteristic `2` are included):
+
+- Case 14 builds the abelian group `GenJacTwo W` on `W.Point × F` using the chord-slope `2`-cocycle
+  (`pointSlope W P (-P) = -W.a₁` for `P ≠ 0`), proved via the `t¹`-to-`t⁰` coefficient ratio at
+  `O`. On a half-set `H ⊆ W.Point \ {0}` picking one point from each `{P, -P}`, `P ↦ (P, 0)` is a
+  Babai–Sós Sidon set with `|W.Point| - 1 ≤ 2 · |S|`. When `char(F) ∣ |W.Point|` and a `p`-torsion
+  point `P` has `(p • ⟨P, 0⟩).val ≠ 0`, `⟨P, 0⟩` has exact order `p²` (non-split extension).
+- Case 15 splits `GenJacTwo W ≃+ W.Point × F` canonically whenever `(|W.Point| : F) ≠ 0`
+  (i.e. `char(F) ∤ |W.Point|`), transferring the same Sidon set to the untwisted product
+  `W.Point × F`.
+
 ## The groups left
 
-A group is left when all thirteen conditions are false. Condition 3 is false exactly when some prime
+A group is left when all fifteen conditions are false. Condition 3 is false exactly when some prime
 `p` has `p`-rank at least 12, that is, `G` holds `(ℤ / p) ^ 12`. So `p ^ 12` divides `n`.
 
 - **The smallest order left is `562 500 001 792 = 2 ^ 11 · 274 658 204`.** It is the first
