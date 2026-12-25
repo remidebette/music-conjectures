@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backbite Rows</title>
+<meta name="claude:search" content="A playable figure about rows of all 12 notes, or tours of all 24 major and minor chords, drawn on a ring and reshaped by one move, the backbite. Tap a note to fold the end of the row back, hear the row on a piano, see its crossing and close it into a loop, and count what the moves reach. Includes a ten-note graph where four rows are stuck in pockets. Music theory, graph theory, Hamiltonian paths, Pósa rotation.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one instrument (a ring of notes) in the middle, the row as a strip under it,
+   the statement of the result beside it on wide screens and under it on a phone. */
+:root {
+  --bg: #f3f5f9; --panel: #ffffff; --ink: #18202f; --muted: #5b6577; --line: #d5dae4;
+  --edge: #c3cad8; --path: #c2570c; --tail: #c2570c; --target: #0b7a75; --loop: #6b3fc4;
+  --node: #ffffff; --node-ink: #18202f; --on-accent: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10141c; --panel: #181e2a; --ink: #e8ecf3; --muted: #98a2b5; --line: #2b3445;
+  --edge: #323c50; --path: #ff9d4d; --tail: #ff9d4d; --target: #4fd1c5; --loop: #b79bff;
+  --node: #212938; --node-ink: #e8ecf3; --on-accent: #10141c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10141c; --panel: #181e2a; --ink: #e8ecf3; --muted: #98a2b5; --line: #2b3445;
+  --edge: #323c50; --path: #ff9d4d; --tail: #ff9d4d; --target: #4fd1c5; --loop: #b79bff;
+  --node: #212938; --node-ink: #e8ecf3; --on-accent: #10141c; color-scheme: dark }
+
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.7rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.modes { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--target); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button.primary { background: var(--path); border-color: var(--path); color: var(--on-accent); font-weight: 600; }
+button.loop { border-color: var(--loop); color: var(--loop); font-weight: 600; }
+button:disabled { opacity: 0.45; cursor: default; }
+.main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 760px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+svg#ring { width: 100%; max-width: 460px; height: auto; align-self: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.edge { stroke: var(--edge); stroke-width: 1; fill: none; }
+.pathline { stroke: var(--path); stroke-width: 3.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.closing { stroke: var(--loop); stroke-width: 2.5; stroke-dasharray: 5 5; fill: none; }
+.crossing { stroke: var(--loop); stroke-width: 2.5; stroke-dasharray: 2 5; stroke-linecap: round; fill: none; }
+.nd circle { fill: var(--node); stroke: var(--line); stroke-width: 1.5; }
+.nd text { fill: var(--node-ink); font-family: var(--display); font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.nd { cursor: pointer; }
+.nd.head circle { stroke: var(--path); stroke-width: 3; }
+.nd.tail circle { fill: var(--tail); stroke: var(--tail); }
+.nd.tail text { fill: var(--on-accent); }
+.nd.target circle { stroke: var(--target); stroke-width: 3; stroke-dasharray: 4 3; }
+.nd.sounding circle { stroke: var(--ink); stroke-width: 4; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.strip { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-family: var(--display); font-weight: 500; }
+.strip span { min-width: 2.1em; text-align: center; padding: 3px 5px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); font-size: 0.9rem; }
+.strip span.tail { background: var(--tail); border-color: var(--tail); color: var(--on-accent); }
+.strip span.head { border-color: var(--path); border-width: 2px; padding: 2px 4px; }
+.strip span.sounding { outline: 2px solid var(--ink); }
+.status { text-align: center; min-height: 3em; color: var(--muted); margin: 0; }
+.status b { color: var(--loop); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; box-sizing: border-box; }
+.legend .k-tail { background: var(--tail); }
+.legend .k-head { border: 3px solid var(--path); }
+.legend .k-target { border: 2px dashed var(--target); }
+.legend .k-cross { width: 18px; height: 0; border-radius: 0; border-top: 3px dotted var(--loop); vertical-align: 3px; }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.side h2 { font-family: var(--display); font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
+.side p { margin: 0; max-width: 60ch; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; align-items: baseline; }
+.facts dt { font-family: var(--display); font-weight: 600; font-size: 1.25rem; font-variant-numeric: tabular-nums; text-align: right; }
+.facts dd { margin: 0; color: var(--muted); }
+.count { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.count output { font-variant-numeric: tabular-nums; }
+.bar { width: 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar div { height: 100%; width: 0; background: var(--target); }
+.small { font-size: 0.85rem; color: var(--muted); }
+a { color: var(--target); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <h1 id="headline"></h1>
+    <p class="lede">A row here is all the notes in some order, each played once, where every step is an allowed interval. It is not a melody: no rhythm, no repeated note. One move, the backbite, lets the last note fold back onto an earlier one.</p>
+  </header>
+
+  <div class="modes" role="group" aria-label="Which steps are allowed">
+    <button id="m-thirds" aria-pressed="true">12 notes by thirds</button>
+    <button id="m-hex" aria-pressed="false">12 notes, hexagonal pads</button>
+    <button id="m-chords" aria-pressed="false">24 chords by P, L, R</button>
+    <button id="m-pocket" aria-pressed="false">10 notes, stuck rows</button>
+  </div>
+
+  <div class="main">
+    <section class="stage">
+      <svg id="ring" viewBox="0 0 360 360" role="img" aria-label="The notes on a ring with the current row drawn through them"></svg>
+      <div class="legend">
+        <span><i class="k-head"></i>first</span>
+        <span><i class="k-tail"></i>last</span>
+        <span><i class="k-target"></i>tap to fold the end back here</span>
+        <span><i class="k-cross"></i>crossing</span>
+      </div>
+      <div class="strip" id="strip" aria-label="The row in order"></div>
+      <p class="status" id="status"></p>
+      <div class="controls">
+        <button class="primary" id="play">Play</button>
+        <button class="loop" id="close">Close into a loop</button>
+        <button id="random">Random move</button>
+        <button id="flip">Swap ends</button>
+        <button id="reset">Start over</button>
+      </div>
+      <p class="small" id="sound-status" style="text-align:center;margin:0;min-height:1.3em"></p>
+    </section>
+
+    <aside class="side">
+      <div>
+        <h2 id="rule-title"></h2>
+        <p id="rule"></p>
+      </div>
+      <div>
+        <h2>The move</h2>
+        <p>The last note may also follow some earlier note of the row. Tap one of those (dashed ring). The row now goes straight from it to the old last note, and the stretch in between is played backwards. A new note ends the row.</p>
+      </div>
+      <div>
+        <h2>A crossing</h2>
+        <p>A row loops when its last note can lead back to its first. A row has a crossing when some note of it can follow the last note while the next note of the row can precede the first: the two dotted lines. Then one fold closes it into a loop. <span id="cross-fact"></span></p>
+      </div>
+      <dl class="facts" id="facts"></dl>
+      <div class="count">
+        <button id="count">Count what these moves reach from here</button>
+        <div class="bar" aria-hidden="true"><div id="bar"></div></div>
+        <output id="count-out" class="small"></output>
+      </div>
+      <p class="small" id="proof"></p>
+      <p class="small">Open question: when every row of a graph has a crossing, do the moves always link all its rows? No graph of up to 10 points says no. Lean files and scripts: <a href="https://github.com/remidebette/music-conjectures">music-conjectures</a>. Piano: FluidR3_GM samples.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+/*CORE-START*/
+const NOTE = ["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
+const mod = (a, n) => ((a % n) + n) % n;
+
+function noteGraph(steps) {
+  const adj = [];
+  for (let i = 0; i < 12; i++) {
+    const s = new Set();
+    for (const d of steps) { s.add(mod(i + d, 12)); s.add(mod(i - d, 12)); }
+    adj.push([...s]);
+  }
+  return adj;
+}
+// Triads: 0..11 major on that root, 12..23 minor on that root.
+// P keeps the root, R sends C to Am, L sends C to Em.
+function triadGraph() {
+  const adj = [];
+  for (let r = 0; r < 12; r++) adj[r] = [12 + r, 12 + mod(r + 9, 12), 12 + mod(r + 4, 12)];
+  for (let r = 0; r < 12; r++) adj[12 + r] = [r, mod(r + 3, 12), mod(r + 8, 12)];
+  return adj;
+}
+// One of the 267 graphs on 10 points that have a closed tour and rows the move cannot link
+// (graph6 I?bBDbQQo), its points renamed so that a stuck row reads 0, 1, ..., 9.
+// Points 0 and 3 have two neighbours and share the neighbour 4; so do 6 and 9, with 5.
+const POCKET = [[1, 4], [0, 2, 7, 8], [1, 3, 5, 8], [2, 4], [0, 3, 5, 7], [2, 4, 6, 9], [5, 7], [1, 4, 6, 8], [1, 2, 7, 9], [5, 8]];
+const POCKET_RING = [5, 6, 7, 1, 0, 4, 3, 2, 8, 9];   // its one closed tour, used to place the points
+function firstPath(adj) {
+  const n = adj.length, used = new Array(n).fill(false), path = [0];
+  used[0] = true;
+  const go = () => {
+    if (path.length === n) return true;
+    for (const w of adj[path[path.length - 1]]) if (!used[w]) {
+      used[w] = true; path.push(w);
+      if (go()) return true;
+      path.pop(); used[w] = false;
+    }
+    return false;
+  };
+  go();
+  return path;
+}
+// Where the last note may fold back: its neighbours, apart from the note just before it.
+function targets(adj, path) {
+  const n = path.length, tail = path[n - 1], prev = path[n - 2];
+  return adj[tail].filter(w => w !== prev);
+}
+function backbite(path, t) {
+  const k = path.indexOf(t);
+  return path.slice(0, k + 1).concat(path.slice(k + 1).reverse());
+}
+// A crossing: an index i such that the last note is a neighbour of path[i] and the first
+// note a neighbour of path[i + 1]. With i = n - 2 the ends themselves are neighbours.
+// Returns the smallest such i that is a real fold (i < n - 2), or n - 2, or -1.
+function crossing(adj, path) {
+  const n = path.length, head = path[0], tail = path[n - 1];
+  for (let i = 0; i < n - 1; i++) if (adj[tail].includes(path[i]) && adj[head].includes(path[i + 1])) return i;
+  return -1;
+}
+const keyOf = p => { let a = "", b = ""; for (const v of p) { const c = String.fromCharCode(65 + v); a += c; b = c + b; } return a < b ? a : b; };
+// Walk every path the moves reach (at either end); a path and its reverse count once.
+function* reach(adj, start) {
+  const seen = new Set([keyOf(start)]);
+  let frontier = [start];
+  while (frontier.length) {
+    const next = [];
+    for (const p of frontier) {
+      const rev = p.slice().reverse();
+      for (const q of [p, rev]) for (const t of targets(adj, q)) {
+        const r = backbite(q, t), k = keyOf(r);
+        if (!seen.has(k)) { seen.add(k); next.push(r); }
+      }
+      if (seen.size % 2048 < 6) yield seen.size;
+    }
+    frontier = next;
+    yield seen.size;
+  }
+  return seen.size;
+}
+const MODES = {
+  thirds: { adj: noteGraph([3, 4]), total: 4128, loops: 126, families: 1, chords: false,
+    headline: "Every row of all 12 notes can be reshaped into any other",
+    title: "12 notes, each step a third",
+    rule: "Each step of the row goes up or down a minor third (3 half steps) or a major third (4). These are the two directions of a square pad grid.",
+    cross: "Here 744 of the 4,128 rows have no crossing (counted by script).",
+    proof: "Proved in Lean, checked by its kernel: the count of rows, that the moves link them all, and the count of loops." },
+  hex: { adj: noteGraph([3, 4, 5]), total: 311592, loops: 14306, families: 1, chords: false,
+    headline: "Every row of all 12 notes can be reshaped into any other",
+    title: "12 notes on hexagonal pads",
+    rule: "Each step goes to a touching pad of a hexagonal keyboard: a minor third, a major third or a fourth away, up or down.",
+    cross: "Here every row has one: each note has six neighbours, half of the twelve, and that is enough (Ore, 1960). Proved in Lean.",
+    proof: "That the moves link all rows, and that every row has a crossing, are proved in Lean. The number of loops is computed by script, not proved." },
+  chords: { adj: triadGraph(), total: 5640, loops: 62, families: 1, chords: true,
+    headline: "Every tour of all 24 chords can be reshaped into any other",
+    title: "24 chords, each step keeps two notes",
+    rule: "The 12 major and 12 minor chords. Each step changes one note of the chord: P (C to Cm), L (C to Em) or R (C to Am). The row becomes a tour of all 24 chords, each played once.",
+    cross: "Here 2,760 of the 5,640 tours have no crossing (counted by script).",
+    proof: "Proved in Lean, checked by its kernel: the count of tours, that the moves link them all, and the count of loops." },
+  pocket: { adj: POCKET, total: 52, loops: 1, families: 2, chords: false, ring: POCKET_RING, start: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    headline: "Four rows of these 10 notes are stuck in two pockets",
+    title: "10 notes, a made-up set of steps",
+    rule: "Not a keyboard: a graph of 10 points, named by 10 notes, chosen because it is one of the smallest where the move fails although a loop exists. C and E♭ have only two neighbours and share one, E. At the other end F♯ and A share F. The only fold at C hands the end to E♭, and back.",
+    cross: "The row shown has none, and neither have the three it can reach. All 267 such graphs on 10 points fail in this same way; none exists on fewer points.",
+    proof: "Computed by script over every graph on 10 points, not proved in Lean." },
+};
+/*CORE-END*/
+
+const $ = id => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+const FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+const KEYS = ["thirds", "hex", "chords", "pocket"];
+let modeKey = "thirds", M = MODES.thirds, path = firstPath(M.adj), sounding = -1, playing = null, counting = 0;
+
+const label = v => M.chords ? NOTE[v % 12] + (v >= 12 ? "m" : "") : NOTE[v];
+const thing = () => M.chords ? "tour" : "row";
+function pos(v) {
+  let slot, r, of = 12;
+  if (M.ring) { slot = M.ring.indexOf(v); r = 142; of = M.ring.length; }
+  else if (!M.chords) { slot = v; r = 142; }
+  else if (v < 12) { slot = FIFTHS.indexOf(v); r = 156; }
+  else { slot = FIFTHS.indexOf(mod(v - 12 + 3, 12)); r = 104; }   // Am sits under C
+  const a = (slot / of) * 2 * Math.PI - Math.PI / 2;
+  return [180 + r * Math.cos(a), 180 + r * Math.sin(a)];
+}
+const el = (name, attrs, parent) => { const e = document.createElementNS(SVGNS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const places = k => k + (k === 1 ? " place" : " places") + " where the end can fold back.";
+const isLoop = () => M.adj[path[path.length - 1]].includes(path[0]);
+
+function draw() {
+  const svg = $("ring"); svg.textContent = "";
+  const n = M.adj.length, tail = path[n - 1], head = path[0], tg = new Set(targets(M.adj, path));
+  const ci = crossing(M.adj, path), loop = isLoop();
+  for (let v = 0; v < n; v++) for (const w of M.adj[v]) if (v < w) {
+    const [x1, y1] = pos(v), [x2, y2] = pos(w); el("line", { class: "edge", x1, y1, x2, y2 }, svg);
+  }
+  const seg = (cls, a, b) => { const [x1, y1] = pos(a), [x2, y2] = pos(b); el("line", { class: cls, x1, y1, x2, y2 }, svg); };
+  if (loop) seg("closing", tail, head);
+  else if (ci >= 0) { seg("crossing", tail, path[ci]); seg("crossing", head, path[ci + 1]); }
+  el("polyline", { class: "pathline", points: path.map(v => pos(v).join(",")).join(" ") }, svg);
+  const rad = M.chords ? 15 : 21, fs = M.chords ? 10.5 : 14;
+  for (let v = 0; v < n; v++) {
+    const [x, y] = pos(v);
+    const cls = ["nd", v === tail ? "tail" : "", v === head ? "head" : "", tg.has(v) ? "target" : "", v === sounding ? "sounding" : ""].join(" ");
+    const g = el("g", { class: cls, tabindex: 0, role: "button", "aria-label": label(v) + (tg.has(v) ? ", fold the end back here" : "") }, svg);
+    el("circle", { cx: x, cy: y, r: rad }, g);
+    el("text", { x, y, "font-size": fs }, g).textContent = label(v);
+    g.addEventListener("click", () => tap(v));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(v); } });
+  }
+  const strip = $("strip"); strip.textContent = "";
+  path.forEach((v, i) => { const s = document.createElement("span"); s.textContent = label(v);
+    s.className = (i === 0 ? "head " : "") + (i === n - 1 ? "tail " : "") + (v === sounding ? "sounding" : ""); strip.appendChild(s); });
+  const st = $("status"); st.textContent = "";
+  const b = document.createElement("b");
+  if (loop) { b.textContent = "This one loops:"; st.append(b, " its last " + (M.chords ? "chord" : "note") + " can lead back to the first."); }
+  else if (ci >= 0) { b.textContent = "A crossing:"; st.append(b, " fold the end back onto " + label(path[ci]) + " and the " + thing() + " loops. " + places(tg.size)); }
+  else { b.textContent = "No crossing:"; st.append(b, " no single fold makes this " + thing() + " loop. " + places(tg.size)); }
+  $("close").disabled = loop || ci < 0;
+}
+
+// ----- sound: recorded piano notes only -----
+const WEB_SAMPLES = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/";
+const FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+let ctx = null, master = null;
+const buffers = new Map();
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createDynamicsCompressor();
+    const g = ctx.createGain(); g.gain.value = 0.85;
+    master.connect(g); g.connect(ctx.destination);
+  }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function sample(midi) {
+  if (!buffers.has(midi)) {
+    const file = "acoustic_grand_piano-mp3/" + FLAT[midi % 12] + (Math.floor(midi / 12) - 1) + ".mp3";
+    const get = base => fetch(base + file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    // the recordings stored beside the page, or the same files on the web when the page stands alone
+    const p = get("samples/").catch(() => get(WEB_SAMPLES))
+      .then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no)));
+    buffers.set(midi, p);
+    p.catch(() => buffers.delete(midi));
+  }
+  return buffers.get(midi);
+}
+// The notes of point v, as MIDI numbers with a level: one note, or a triad with its root below.
+function voices(v) {
+  if (!M.chords) return [[60 + v, 0.8]];
+  const r = v % 12, third = v >= 12 ? 3 : 4;
+  return [[48 + r, 0.5], [48 + r + third, 0.4], [48 + r + 7, 0.4], [60 + r, 0.4]];
+}
+async function sound(v) {
+  let bufs; const vs = voices(v);
+  try { audio(); bufs = await Promise.all(vs.map(x => sample(x[0]))); }
+  catch (e) { $("sound-status").textContent = "The recorded piano could not be loaded, so nothing plays."; return; }
+  $("sound-status").textContent = "";
+  const now = ctx.currentTime + 0.02, len = M.chords ? 0.9 : 0.6;
+  vs.forEach((x, i) => {
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = bufs[i];
+    g.gain.setValueAtTime(x[1], now); g.gain.setValueAtTime(x[1], now + len);
+    g.gain.exponentialRampToValueAtTime(0.001, now + len + 0.3);
+    src.connect(g); g.connect(master); src.start(now); src.stop(now + len + 0.35);
+  });
+}
+function stop() { if (playing) { clearTimeout(playing); playing = null; } sounding = -1; $("play").textContent = "Play"; }
+function tap(v) {
+  stop();
+  if (targets(M.adj, path).includes(v)) { path = backbite(path, v); sound(v); setTimeout(() => sound(path[path.length - 1]), 260); }
+  else sound(v);
+  draw();
+}
+function play() {
+  if (playing) { stop(); draw(); return; }
+  $("play").textContent = "Stop";
+  let i = 0; const gap = M.chords ? 520 : 300;
+  // a row that loops is played back to its first note
+  const seq = isLoop() ? path.concat([path[0]]) : path;
+  const step = () => {
+    if (i >= seq.length) { stop(); draw(); return; }
+    sounding = seq[i]; sound(seq[i]); draw(); i++;
+    playing = setTimeout(step, gap);
+  };
+  step();
+}
+function setMode(k) {
+  stop(); counting++; modeKey = k; M = MODES[k]; path = M.start ? M.start.slice() : firstPath(M.adj);
+  for (const m of KEYS) $("m-" + m).setAttribute("aria-pressed", String(m === k));
+  $("headline").textContent = M.headline;
+  $("rule-title").textContent = M.title; $("rule").textContent = M.rule; $("proof").textContent = M.proof;
+  $("cross-fact").textContent = M.cross;
+  const what = M.chords ? "tours of all 24 chords" : "rows of all " + M.adj.length + " notes";
+  const facts = $("facts"); facts.textContent = "";
+  const fact = (num, text) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = num; dd.textContent = text; facts.append(dt, dd); };
+  fact(M.total.toLocaleString("en"), what + ", one and its reverse counted once");
+  fact(M.loops.toLocaleString("en"), M.loops === 1 ? "loop: a row whose end leads back to its start, counted as a circle" : "loops: ones whose end leads back to their start, counted as circles");
+  if (M.families === 1) fact("1", "family under the move: all of them are linked");
+  else fact("2", "families under the move: 4 stuck rows, and the 48 others");
+  $("bar").style.width = "0";
+  $("count-out").textContent = "Your browser will walk through every " + thing() + " the moves can reach, starting from the one shown.";
+  draw();
+}
+function count() {
+  const mine = ++counting, it = reach(M.adj, path.slice()), total = M.total;
+  const tick = () => {
+    if (mine !== counting) return;
+    const until = performance.now() + 30; let r;
+    do { r = it.next(); } while (!r.done && performance.now() < until);
+    const seen = r.value;
+    $("bar").style.width = Math.min(100, 100 * seen / total) + "%";
+    if (r.done) $("count-out").textContent = "Reached " + seen.toLocaleString("en") + " of " + total.toLocaleString("en") + (seen === total ? ". Every one of them, from the one you had." : ". The others are out of reach from here.");
+    else { $("count-out").textContent = "Reached " + seen.toLocaleString("en") + " of " + total.toLocaleString("en") + " so far"; setTimeout(tick, 0); }
+  };
+  tick();
+}
+$("play").addEventListener("click", play);
+$("close").addEventListener("click", () => { const i = crossing(M.adj, path); if (i >= 0 && !isLoop()) tap(path[i]); });
+$("random").addEventListener("click", () => { const t = targets(M.adj, path); tap(t[Math.floor(Math.random() * t.length)]); });
+$("flip").addEventListener("click", () => { stop(); path.reverse(); draw(); });
+$("reset").addEventListener("click", () => setMode(modeKey));
+$("count").addEventListener("click", count);
+for (const m of KEYS) $("m-" + m).addEventListener("click", () => setMode(m));
+setMode("thirds");
+</script>
+</body>
+</html>
