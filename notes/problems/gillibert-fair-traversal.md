@@ -580,6 +580,21 @@ b = 1/t the jumps are of the size of n, the walk is at most about one turn of th
 the step must be made for the other representatives of the jumps (the odd ones, which keep the
 state) and for cuts in the other directions of the grid, where the jumps change with n.
 
+*The reverse step, by exact search (not proved).* Take an alternating order of ℤ/n and a block
+of m consecutive residues made of whole dominoes; take the block out and number the residues
+left again in their order. A jump that passed over the block loses m, and a jump into the block
+followed by a jump out of it becomes one jump. The order *shrinks* when what is left is an
+alternating order of ℤ/(n − m) for jumps a or n − a and b or n − b (as integers).
+`scripts/alternating_paths.cpp shrink` looks, for each pair of jumps, for an order that shrinks:
+for every odd n from 9 to 45 every pair has one, and for about nine pairs in ten the block can be
+the last domino of the order alone (n = 35: 126 pairs of 132; n = 45: 189 of 204). For
+47 ≤ n ≤ 51 five pairs have no order that shrinks (n = 47: jumps 10, 20 and 13, 21; n = 49:
+11, 22 and 15, 19; n = 51: 16, 22; in four of them b ≡ ±2a). So an induction on n by one block
+is close to what happens but is not the whole of it: some cases need another move (several
+blocks at once, which is what a cut in another direction of the grid amounts to), and for the
+cases that do shrink, no property of the smaller order is known yet that both allows the block
+to be put back and holds again afterwards.
+
 *A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
 on the line (m ≤ (q − 1)/2), mixing the paths through N first with other Hamiltonian paths of
