@@ -43,28 +43,39 @@ def tourColour (c : Fin 2) (x y : Bool) : Fin 3 := bif x || y then 2 else c.cast
 /-- The colour of the edge from `z` to `z + a` or to `z + b`. -/
 def fibreColour (x y x' y' : Bool) : Fin 3 := bif x || y then 0 else bif x' || y' then 1 else 2
 
+/-- The colour of the edge from `z` along a tour; `s` tells that it goes to the other tour. -/
+def edgeColour (c : Fin 2) (s x y : Bool) : Fin 3 := bif s then c.rev.castSucc else tourColour c x y
+
+set_option synthInstance.maxSize 1024 in
 /-- Two edges of each colour at each place. -/
-theorem two_table : ∀ (x y x' y' p q p' q' : Bool) (c : Fin 3),
+theorem two_table : ∀ (s s' r r' x y x' y' p q p' q' : Bool) (c : Fin 3),
+    s.toNat + s'.toNat = r.toNat + r'.toNat → (s && (x || y)) = false →
+    (s' && (x' || y')) = false → (r && (p || q)) = false → (r' && (p' || q')) = false →
     (x && y) = false → (x' && y') = false → (p && q) = false → (p' && q') = false →
     (x && x') = false → (y && y') = false → (p && p') = false → (q && q') = false →
     ((x || x') && (p || p')) = false → ((y || y') && (q || q')) = false →
-    (if tourColour 0 x y = c then 1 else 0) + (if tourColour 0 x' y' = c then 1 else 0) +
-      ((if tourColour 1 p q = c then 1 else 0) + (if tourColour 1 p' q' = c then 1 else 0)) +
+    (if edgeColour 0 s x y = c then 1 else 0) + (if edgeColour 0 s' x' y' = c then 1 else 0) +
+      ((if edgeColour 1 r p q = c then 1 else 0) + (if edgeColour 1 r' p' q' = c then 1 else 0)) +
       ((if fibreColour x x' p p' = c then 1 else 0) +
         (if fibreColour y y' q q' = c then 1 else 0)) = 2 := by
   decide +kernel
 
 variable {P : Fin 2 → Equiv.Perm A} {e : Fin 2 → Bool → A → Bool}
 
-/-- **Switches that fit**: `F` stands for a property that is constant along the edges of a
-colour. -/
-theorem isHamiltonDecomposableInto_of_switches [Finite A] {G : SimpleGraph A}
-    {Q : Equiv.Perm A} (ha : a + a = 0) (hb : b + b = 0) (ab : a ≠ b)
+/-- **Switches that fit, and edges exchanged between the two tours**: `s c` marks the edges that the
+tour `c` gives to the other one, as many at each place in one direction as in the other. `F` stands
+for a property that is constant along the edges of a colour. -/
+theorem isHamiltonDecomposableInto_of_exchange [Finite A] {G : SimpleGraph A}
+    {Q : Equiv.Perm A} {s : Fin 2 → A → Bool} (ha : a + a = 0) (hb : b + b = 0) (ab : a ≠ b)
     (turn : ∀ y, (Q y = y + a ∧ Q.symm y = y + b) ∨ (Q y = y + b ∧ Q.symm y = y + a))
     (hG : ∀ x y, G.Adj x y ↔ ∃ m, y = move ![P 0, P 1, Q] x m)
     (inj : ∀ x, Function.Injective (move ![P 0, P 1, Q] x)) (fit : Fits a b P e)
+    (free : ∀ c z, s c z = true → (e c false z || e c true z) = false)
+    (even : ∀ z, (s 0 z).toNat + (s 0 ((P 0).symm z)).toNat =
+      (s 1 z).toNat + (s 1 ((P 1).symm z)).toNat)
     (tour : ∀ (c : Fin 2) (F : A → Bool),
-      (∀ z, e c false z = false → e c true z = false → F (P c z) = F z) →
+      (∀ z, s c z = false → e c false z = false → e c true z = false → F (P c z) = F z) →
+      (∀ z, s c.rev z = true → F (P c.rev z) = F z) →
       (∀ t z, e c t z = true → F (z + along a b t) = F z) →
       (∀ t z, e c t z = true → F (P c (z + along a b t)) = F (P c z)) → ∀ z z', F z = F z')
     (fibre : ∀ F : A → Bool, (∀ c t z, e c t z = true → F (P c z) = F z) →
@@ -87,8 +98,8 @@ theorem isHamiltonDecomposableInto_of_switches [Finite A] {G : SimpleGraph A}
       rw [h, Bool.and_true] at a1
       simp only [fc, fibreColour, h, a1, Bool.cond_true, Bool.cond_false]
       rfl
-  let col : Fin 3 → A → Fin 3 := ![fun z => tourColour 0 (e 0 false z) (e 0 true z),
-    fun z => tourColour 1 (e 1 false z) (e 1 true z),
+  let col : Fin 3 → A → Fin 3 := ![fun z => edgeColour 0 (s 0 z) (e 0 false z) (e 0 true z),
+    fun z => edgeColour 1 (s 1 z) (e 1 false z) (e 1 true z),
     fun z => if Q z = z + a then fc false z else fc true z]
   let R : Fin 3 → Equiv.Perm A := ![P 0, P 1, Q]
   have c2 : ∀ z, col 2 z = if Q z = z + a then fc false z else fc true z := fun _ => rfl
@@ -125,7 +136,7 @@ theorem isHamiltonDecomposableInto_of_switches [Finite A] {G : SimpleGraph A}
     rcases round_ z with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;> cases t
     exacts [⟨_, h1.symm, h2.trans h⟩, ⟨_, h3.symm, h4.trans h⟩, ⟨_, h3.symm, h4.trans h⟩,
       ⟨_, h1.symm, h2.trans h⟩]
-  have out : ∀ (c : Fin 2) (k : Fin 3) z, tourColour c (e c false z) (e c true z) = k →
+  have out : ∀ (c : Fin 2) (k : Fin 3) z, edgeColour c (s c z) (e c false z) (e c true z) = k →
       (graph R col k).Adj z (P c z) := by
     intro c k z h
     rw [graph_adj ne]
@@ -143,9 +154,15 @@ theorem isHamiltonDecomposableInto_of_switches [Finite A] {G : SimpleGraph A}
   refine isHamiltonDecomposableInto_of_colours (col := col) hG inj (fun x c => ?_) fun c => con c ?_
   · rw [Finset.card_filter, Fintype.sum_prod_type, Fin.sum_univ_three]
     simp only [Fintype.sum_bool]
-    have t := two_table (e 0 false x) (e 0 true x) (e 0 false ((P 0).symm x))
+    have fr : ∀ k z, (s k z && (e k false z || e k true z)) = false := fun k z => by
+      cases h : s k z
+      · rfl
+      · rw [free k z h, Bool.true_and]
+    have t := two_table (s 0 x) (s 0 ((P 0).symm x)) (s 1 x) (s 1 ((P 1).symm x)) (e 0 false x) (e
+        0 true x) (e 0 false ((P 0).symm x))
       (e 0 true ((P 0).symm x)) (e 1 false x) (e 1 true x) (e 1 false ((P 1).symm x))
-      (e 1 true ((P 1).symm x)) c (fit.out 0 x) (fit.out 0 _) (fit.out 1 x) (fit.out 1 _)
+      (e 1 true ((P 1).symm x)) c (even x) (fr 0 _) (fr 0 _) (fr 1 _) (fr 1 _) (fit.out 0 x)
+          (fit.out 0 _) (fit.out 1 x) (fit.out 1 _)
       (fit.first false x) (fit.first true x) (fit.second false x) (fit.second true x)
       (fit.apart false x) (fit.apart true x)
     have last : (if hue R col x (2, true) = c then 1 else 0) +
@@ -160,8 +177,12 @@ theorem isHamiltonDecomposableInto_of_switches [Finite A] {G : SimpleGraph A}
   · intro F hF
     have tours : ∀ k : Fin 2, k.castSucc = c → ∀ z z', F z = F z' := by
       intro k hk
-      refine tour k F (fun z h1 h2 => ?_) (fun t z h => ?_) fun t z h => ?_
-      · exact hF _ _ (out k c z (by rw [h1, h2]; exact hk))
+      refine tour k F (fun z h0 h1 h2 => ?_) (fun z h => ?_) (fun t z h => ?_) fun t z h => ?_
+      · exact hF _ _ (out k c z (by rw [h0, h1, h2]; exact hk))
+      · refine hF _ _ (out k.rev c z ?_)
+        rw [h, ← hk]
+        change k.rev.rev.castSucc = _
+        rw [Fin.rev_rev]
       · refine hF _ _ (edge c t z ?_)
         rw [← hk]
         exact full k t z (by rw [h, Bool.true_or])
@@ -173,7 +194,29 @@ theorem isHamiltonDecomposableInto_of_switches [Finite A] {G : SimpleGraph A}
     · exact tours 0 rfl
     · exact tours 1 rfl
     · refine fibre F (fun k t z h => hF _ _ (out k 2 z ?_)) fun t z h => hF _ _ (edge 2 t z ?_)
-      · cases t <;> simp [tourColour, h]
+      · have h1 : s k z = false := by
+          by_contra h1
+          have h2 := free k z (by simpa using h1)
+          cases t <;> simp [h] at h2
+        cases t <;> simp [edgeColour, tourColour, h, h1]
       · simp [fc, fibreColour, h 0, h 1]
+
+/-- **Switches that fit**, with no edge exchanged between the tours. -/
+theorem isHamiltonDecomposableInto_of_switches [Finite A] {G : SimpleGraph A}
+    {Q : Equiv.Perm A} (ha : a + a = 0) (hb : b + b = 0) (ab : a ≠ b)
+    (turn : ∀ y, (Q y = y + a ∧ Q.symm y = y + b) ∨ (Q y = y + b ∧ Q.symm y = y + a))
+    (hG : ∀ x y, G.Adj x y ↔ ∃ m, y = move ![P 0, P 1, Q] x m)
+    (inj : ∀ x, Function.Injective (move ![P 0, P 1, Q] x)) (fit : Fits a b P e)
+    (tour : ∀ (c : Fin 2) (F : A → Bool),
+      (∀ z, e c false z = false → e c true z = false → F (P c z) = F z) →
+      (∀ t z, e c t z = true → F (z + along a b t) = F z) →
+      (∀ t z, e c t z = true → F (P c (z + along a b t)) = F (P c z)) → ∀ z z', F z = F z')
+    (fibre : ∀ F : A → Bool, (∀ c t z, e c t z = true → F (P c z) = F z) →
+      (∀ t z, (∀ c, e c t z = false ∧ e c t ((P c).symm z) = false) →
+        F (z + along a b t) = F z) → ∀ z z', F z = F z') :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 :=
+  isHamiltonDecomposableInto_of_exchange (s := fun _ _ => false) ha hb ab turn hG inj fit
+    (fun _ _ h => absurd h (by decide)) (fun _ => rfl)
+    (fun c F h1 _ h2 h3 => tour c F (fun z => h1 z rfl) h2 h3) fibre
 
 end FibreSwitches

@@ -11,6 +11,8 @@ settles choices with three layers or more, of 17 places or more, and SmallTurnGr
 places. OwnPattern.lean settles those that a pattern of alspach_own_patterns.py serves. FibreOdd.lean settles every
 choice in a group of 28 elements or more, four times an odd number. FibreEven.lean settles those of 24 elements or
 more where s and a + b, or r and a + b, generate a subgroup of odd index, and 2 s, 2 r are not 0, a, b or a + b.
+FibreIndexTwo.lean settles those of 32 elements or more where one of s, r generates the group with a and b, and the
+other one a subgroup of index 2, with the same condition on 2 s and 2 r.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -83,6 +85,15 @@ def beside_sum(size: int, relation: tuple) -> bool:
     return any(size // k % 2 for k in whole)
 
 
+def index_two(size: int, relation: tuple) -> bool:
+    """FibreIndexTwo.lean, for a choice where s and r reach a or b."""
+    (m, n), some = relation
+    if size < 32 or any((x, y) in ((2 % m, 0), (0, 2 % n)) for x, y, _, _ in some):
+        return False
+    orders = [min((x[turn] for x in some if x[turn] and x[1 - turn] == 0), default=(m, n)[turn]) for turn in (0, 1)]
+    return sorted(size // 4 // k for k in orders) == [1, 2]
+
+
 def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, patterns: list) -> str:
     (m, n), some = relation
     if size % 8 == 4 and size >= 28:
@@ -95,6 +106,7 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, pa
             "layers of 17 places or more, settled" if layered(size, relation) else
             "small layers, settled" if known(size, relation) else
             "s or r of odd index with a + b, settled" if beside_sum(size, relation) else
+            "indices 1 and 2 with a and b, settled" if index_two(size, relation) else
             "a pattern on a quotient, settled" if any(serves(p, options) for p in patterns) else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:

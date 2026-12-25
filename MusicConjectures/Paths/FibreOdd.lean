@@ -434,6 +434,34 @@ theorem moves_inj {K : AddSubgroup A} {Q : Equiv.Perm A} {G₀ G₁ : SimpleGrap
       | exact absurd e.symm (ad q2 t1.1)
       | exact absurd e.symm (ad q2 t1.2.1)
 
+/-- The step `r` turned round. -/
+theorem _root_.TurnBlocks.Apart.neg_right {s r : A} (six : Apart ![s, r] a b) :
+    Apart ![s, -r] a b := by
+  have far : ∀ {m m' : Fin 2 × Bool}, m ≠ m' → (bif m.2 then ![s, r] m.1 else -![s, r] m.1) ≠
+      bif m'.2 then ![s, r] m'.1 else -![s, r] m'.1 := fun h e => h (six.steps e)
+  have ss : s ≠ -s := far (m := (0, true)) (m' := (0, false)) (by decide)
+  have rr : r ≠ -r := far (m := (1, true)) (m' := (1, false)) (by decide)
+  have sr : s ≠ r := far (m := (0, true)) (m' := (1, true)) (by decide)
+  have sr' : s ≠ -r := far (m := (0, true)) (m' := (1, false)) (by decide)
+  have rs' : -s ≠ r := far (m := (0, false)) (m' := (1, true)) (by decide)
+  have rs : -s ≠ -r := far (m := (0, false)) (m' := (1, false)) (by decide)
+  have ⟨ra, ra'⟩ : r ≠ a ∧ -r ≠ a := six.left 1
+  have ⟨rb, rb'⟩ : r ≠ b ∧ -r ≠ b := six.right 1
+  refine ⟨?_, ?_, ?_, ?_, six.a0, six.b0, six.ne⟩
+  · rintro ⟨i, d⟩ ⟨j, d'⟩ h
+    fin_cases i <;> fin_cases j <;> cases d <;> cases d' <;> simp at h ⊢ <;> tauto
+  all_goals intro i; fin_cases i
+  exacts [six.zero 0, neg_ne_zero.2 (six.zero 1), six.left 0,
+    ⟨ra', by simpa using ra⟩, six.right 0, ⟨rb', by simpa using rb⟩]
+
+theorem graph_neg {s r : A} (ha : a + a = 0) (hb : b + b = 0) (six : Apart ![s, r] a b) :
+    circulantGraph {s, r, a, b} = circulantGraph {s, -r, a, b} := by
+  ext x y
+  rw [adj_iff ha hb six, adj_iff ha hb six.neg_right]
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, neg_neg, or_and_right, exists_or,
+    exists_eq_left]
+  tauto
+
 /-- **One class.** When `s` and `r`, or `s` and `-r`, have the same class modulo `K`, a theorem of
 `TwoOwnOpposites.lean` applies. -/
 theorem isHamiltonDecomposableInto_of_class [Finite A] {s r : A} (ha : a + a = 0) (hb : b + b = 0)
@@ -484,19 +512,8 @@ theorem isHamiltonDecomposableInto_of_class [Finite A] {s r : A} (ha : a + a = 0
     have gen' : AddSubgroup.closure {s, -r, a, b} = ⊤ := by
       rw [← top_le_iff, ← gen, AddSubgroup.closure_le]
       exact e
-    have six' : Apart ![s, -r] a b := by
-      refine ⟨?_, ?_, ?_, ?_, six.a0, six.b0, ab⟩
-      · rintro ⟨i, d⟩ ⟨j, d'⟩ h
-        fin_cases i <;> fin_cases j <;> cases d <;> cases d' <;> simp at h ⊢ <;> tauto
-      all_goals intro i; fin_cases i
-      exacts [six.zero 0, neg_ne_zero.2 (six.zero 1), six.left 0,
-        ⟨ra', by simpa using ra⟩, six.right 0, ⟨rb', by simpa using rb⟩]
-    have eG : circulantGraph {s, r, a, b} = circulantGraph {s, -r, a, b} := by
-      ext x y
-      rw [adj_iff ha hb six, adj_iff ha hb six']
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, neg_neg, or_and_right, exists_or,
-        exists_eq_left]
-      tauto
+    have six' := six.neg_right
+    have eG := graph_neg ha hb six
     rw [eG]
     refine isHamiltonDecomposableInto_of_differ ha hb six.a0 six.b0 ?_ (differ ?_ hv) gen'
       card
@@ -542,27 +559,32 @@ theorem card_quotient [Finite A] {K : AddSubgroup A} (hK : Fibre K a b)
   rw [cK, card] at this
   omega
 
-/-- **The two Hamilton cycles of the quotient, lifted.** They come from switches `S`, and their moves
+/-- **Two Hamilton cycles of the quotient, lifted.** They come from given switches `T`, and their
+moves
 with those round the fibres are the six neighbours. -/
-theorem exists_wheels [Finite A] {K : AddSubgroup A} {s r : A} (hK : Fibre K a b)
-    (six : Apart ![s, r] a b) (gen : AddSubgroup.closure {s, r, a, b} = ⊤)
-    (st : ColourSwitch.Steps (s : A ⧸ K) (r : A ⧸ K)) (card : Nat.card A = 4 * n) (hn : 3 ≤ n) :
-    ∃ (S : Set (A ⧸ K)) (P P' Q : Equiv.Perm A) (f g : ℕ → Fin 4 → A) (h h' : Fin 4),
-      ColourSwitch.Valid (s : A ⧸ K) (r : A ⧸ K) S ∧ Wheel a b n P f h ∧ Wheel a b n P' g h' ∧
-      (∀ z v, P (z + spot a b v) = P z + spot a b v) ∧
-      (∀ z v, P' (z + spot a b v) = P' z + spot a b v) ∧
+theorem exists_wheels_of [Finite A] {K : AddSubgroup A} {s r : A} (hK : Fibre K a b)
+    (six : Apart ![s, r] a b) (st : ColourSwitch.Steps (s : A ⧸ K) (r : A ⧸ K))
+    (card : Nat.card A = 4 * n) (hn : 3 ≤ n) {T : Set (A ⧸ K)}
+    (V : ColourSwitch.Valid (s : A ⧸ K) (r : A ⧸ K) T)
+    (C₁ : (ColourSwitch.switched (s : A ⧸ K) (r : A ⧸ K) T).Connected)
+    (C₂ : (ColourSwitch.switched (r : A ⧸ K) (s : A ⧸ K) T).Connected) :
+    ∃ (P P' Q : Equiv.Perm A) (f g : ℕ → Fin 4 → A) (h h' : Fin 4),
+      Wheel a b n P f h ∧ Wheel a b n P' g h' ∧
       (∀ y, (Q y = y + a ∧ Q.symm y = y + b) ∨ (Q y = y + b ∧ Q.symm y = y + a)) ∧
       (∀ x y, (circulantGraph {s, r, a, b}).Adj x y ↔ ∃ m, y = move ![P, P', Q] x m) ∧
       (∀ x, Function.Injective (move ![P, P', Q] x)) ∧
+      (∀ z, ∃ t ∈ ({s, -s, r, -r} : Set A), P' z = z + t) ∧
+      (∀ z : A, ∀ t ∈ ({s, -s, r, -r} : Set A),
+        (ColourSwitch.switched (s : A ⧸ K) (r : A ⧸ K) T).Adj (z : A ⧸ K)
+          ((z + t : A) : A ⧸ K) → z + t = P z ∨ z + t = P.symm z) ∧
       ∀ z : A, ∀ t ∈ ({s, -s, r, -r} : Set A),
-        (ColourSwitch.switched (s : A ⧸ K) (r : A ⧸ K) S).Adj (z : A ⧸ K)
-          ((z + t : A) : A ⧸ K) → z + t = P z ∨ z + t = P.symm z := by
+        (ColourSwitch.switched (r : A ⧸ K) (s : A ⧸ K) T).Adj (z : A ⧸ K)
+          ((z + t : A) : A ⧸ K) → z + t = P' z ∨ z + t = P'.symm z := by
   classical
   have ha := hK.ha
   have hb := hK.hb
   have ab := six.ne
   have cB := card_quotient hK card
-  obtain ⟨T, V, C₁, C₂⟩ := st.good (closure_class hK gen)
   have e' := ColourSwitch.sup_switched (S := T) st
   let H : Fin 2 → SimpleGraph (A ⧸ K) :=
     ![ColourSwitch.switched (s : A ⧸ K) (r : A ⧸ K) T, ColourSwitch.switched (r : A ⧸ K) s T]
@@ -617,7 +639,28 @@ theorem exists_wheels [Finite A] {K : AddSubgroup A} {s r : A} (hK : Fibre K a b
     disjoint_left.1 (ColourSwitch.disjoint_switched st) x y h4 h5
   have hG := moves_adj ha hb six neg cover out out' all all' turn
   have inj := moves_inj hK six.ne edge edge' back back' dis turn
-  exact ⟨T, P, P', Q, f, g, h, h', V, W, W', add, add', turn, hG, inj, all⟩
+  exact ⟨P, P', Q, f, g, h, h', W, W', turn, hG, inj, out', all, all'⟩
+
+/-- **The two Hamilton cycles of the quotient, lifted.** They come from switches `S`, and their
+moves
+with those round the fibres are the six neighbours. -/
+theorem exists_wheels [Finite A] {K : AddSubgroup A} {s r : A} (hK : Fibre K a b)
+    (six : Apart ![s, r] a b) (gen : AddSubgroup.closure {s, r, a, b} = ⊤)
+    (st : ColourSwitch.Steps (s : A ⧸ K) (r : A ⧸ K)) (card : Nat.card A = 4 * n) (hn : 3 ≤ n) :
+    ∃ (S : Set (A ⧸ K)) (P P' Q : Equiv.Perm A) (f g : ℕ → Fin 4 → A) (h h' : Fin 4),
+      ColourSwitch.Valid (s : A ⧸ K) (r : A ⧸ K) S ∧ Wheel a b n P f h ∧ Wheel a b n P' g h' ∧
+      (∀ z v, P (z + spot a b v) = P z + spot a b v) ∧
+      (∀ z v, P' (z + spot a b v) = P' z + spot a b v) ∧
+      (∀ y, (Q y = y + a ∧ Q.symm y = y + b) ∨ (Q y = y + b ∧ Q.symm y = y + a)) ∧
+      (∀ x y, (circulantGraph {s, r, a, b}).Adj x y ↔ ∃ m, y = move ![P, P', Q] x m) ∧
+      (∀ x, Function.Injective (move ![P, P', Q] x)) ∧
+      ∀ z : A, ∀ t ∈ ({s, -s, r, -r} : Set A),
+        (ColourSwitch.switched (s : A ⧸ K) (r : A ⧸ K) S).Adj (z : A ⧸ K)
+          ((z + t : A) : A ⧸ K) → z + t = P z ∨ z + t = P.symm z := by
+  obtain ⟨T, V, C₁, C₂⟩ := st.good (closure_class hK gen)
+  obtain ⟨P, P', Q, f, g, h, h', W, W', turn, hG, inj, -, all, -⟩ :=
+    exists_wheels_of hK six st card hn V C₁ C₂
+  exact ⟨T, P, P', Q, f, g, h, h', V, W, W', W.comm, W'.comm, turn, hG, inj, all⟩
 
 /-- **Two steps equal to their own opposite, in a group of `4 n` elements with `n` odd**: three
 Hamilton cycles, for `n` from 7. -/

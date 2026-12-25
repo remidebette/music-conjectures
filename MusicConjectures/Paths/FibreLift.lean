@@ -307,6 +307,40 @@ theorem Beside.fits (B : Beside n m f g h' τ D) (W : Wheel a b n P f h) (W' : W
     · obtain ⟨q, h8, h9, h10, h11⟩ := r2 i hi k t h1
       exact h7 q h8 (Or.inr h9) h10 h11.symm
 
+/-- The third colour is in one piece, for the switches of the two tours. -/
+theorem Beside.fibre (B : Beside n m f g h' τ D) (W : Wheel a b n P f h) (W' : Wheel a b n P' g h')
+    (hm : m < n) (F : A → Bool)
+    (h1 : ∀ (c : Fin 2) t z, (![W.mark (run m τ), W'.mark D] : Fin 2 → Bool → A → Bool) c t z =
+        true →
+      F ((![P, P'] : Fin 2 → Equiv.Perm A) c z) = F z)
+    (h2 : ∀ t z, (∀ c : Fin 2, (![W.mark (run m τ), W'.mark D] : Fin 2 → Bool → A → Bool) c t z =
+      false ∧ (![W.mark (run m τ), W'.mark D] : Fin 2 → Bool → A → Bool) c t
+        (((![P, P'] : Fin 2 → Equiv.Perm A) c).symm z) = false) → F (z + along a b t) = F z) (z z'
+            : A) :
+    F z = F z' := by
+  refine fibres W W' (e := W'.mark D) hm (fun t z h3 => ?_) ?_ (h1 0) (h1 1)
+    (fun t z h3 h4 h5 h6 => h2 t z (Fin.forall_fin_two.2 ⟨⟨h3, h4⟩, ⟨h5, h6⟩⟩)) z z'
+  · obtain ⟨j, hj, k, rfl⟩ := W'.exists_at z
+    rw [W'.mark_at _ hj, B.near j hj ((near_iff W W' j k 0).1 h3)]
+  · intro j
+    induction j using Nat.strong_induction_on with
+    | _ j ih =>
+      intro h3
+      rcases Nat.lt_or_ge j n with h4 | h4
+      · obtain ⟨T, x, h5⟩ := B.far j h4 h3
+        exact ⟨T, x, fun t k => by rw [W'.mark_at _ h4]; exact h5 t _⟩
+      · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' h4
+        obtain ⟨T, x, h5⟩ := ih i (by have := W.pos; omega) fun h6 => h3 (by
+          rw [W'.turn]
+          exact (near_iff W W' i 0 _).1 h6)
+        refine ⟨T, label T h' ^^ x, fun t k => ?_⟩
+        rw [W'.turn, h5, label_plus]
+        constructor
+        · rintro ⟨rfl, rfl⟩
+          exact ⟨rfl, by cases label t h' <;> cases label t k <;> rfl⟩
+        · rintro ⟨rfl, h6⟩
+          exact ⟨rfl, by rw [h6]; cases label t h' <;> cases x <;> rfl⟩
+
 /-- **Three tours from two wheels.** The moves of the two wheels and `a`, `b` are the edges of
 `G`. -/
 theorem Beside.isHamiltonDecomposableInto [Finite A] {G : SimpleGraph A} {Q : Equiv.Perm A}
@@ -324,28 +358,6 @@ theorem Beside.isHamiltonDecomposableInto [Finite A] {G : SimpleGraph A} {Q : Eq
     (e := ![W.mark (run m τ), W'.mark D]) ha hb ab turn hG inj (B.fits W W' hn hm add add')
     (Fin.forall_fin_two.2 ⟨fun F h1 h2 h3 => first F ⟨h1, h2, h3⟩,
       fun F h1 h2 h3 => second F ⟨h1, h2, h3⟩⟩)
-    fun F h1 h2 => ?_
-  · refine fibres W W' (e := W'.mark D) hm (fun t z h3 => ?_) ?_ (h1 0) (h1 1)
-      fun t z h3 h4 h5 h6 => h2 t z (Fin.forall_fin_two.2 ⟨⟨h3, h4⟩, ⟨h5, h6⟩⟩)
-    · obtain ⟨j, hj, k, rfl⟩ := W'.exists_at z
-      rw [W'.mark_at _ hj, B.near j hj ((near_iff W W' j k 0).1 h3)]
-    · intro j
-      induction j using Nat.strong_induction_on with
-      | _ j ih =>
-        intro h3
-        rcases Nat.lt_or_ge j n with h4 | h4
-        · obtain ⟨T, x, h5⟩ := B.far j h4 h3
-          exact ⟨T, x, fun t k => by rw [W'.mark_at _ h4]; exact h5 t _⟩
-        · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' h4
-          obtain ⟨T, x, h5⟩ := ih i (by omega) fun h6 => h3 (by
-            rw [W'.turn]
-            exact (near_iff W W' i 0 _).1 h6)
-          refine ⟨T, label T h' ^^ x, fun t k => ?_⟩
-          rw [W'.turn, h5, label_plus]
-          constructor
-          · rintro ⟨rfl, rfl⟩
-            exact ⟨rfl, by cases label t h' <;> cases label t k <;> rfl⟩
-          · rintro ⟨rfl, h6⟩
-            exact ⟨rfl, by rw [h6]; cases label t h' <;> cases x <;> rfl⟩
+    (B.fibre W W' hm)
 
 end FibreSwitches

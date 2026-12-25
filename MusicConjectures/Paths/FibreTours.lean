@@ -114,6 +114,11 @@ theorem exists_at (z : A) : ∃ i < n, ∃ k, z = f i k := by
   obtain ⟨⟨i, k⟩, rfl⟩ := W.bij.2 z
   exact ⟨i, i.2, k, rfl⟩
 
+theorem comm (z : A) (v : Fin 4) :
+    P (z + spot a b v) = P z + spot a b v := by
+  obtain ⟨i, -, k, rfl⟩ := W.exists_at z
+  rw [← W.add, W.step, W.step, W.add]
+
 theorem back (i : ℕ) (k : Fin 4) : P.symm (f (i + 1) k) = f i k := by
   rw [Equiv.symm_apply_eq, W.step]
 
