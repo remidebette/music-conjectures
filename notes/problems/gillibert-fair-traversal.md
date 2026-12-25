@@ -558,6 +558,28 @@ a = 4 and the primes up to 89 where it fails, the tiling by a alone leaves about
 best); the smaller jump used only between residues that lie within the larger jump of the two
 ends of the line 0, …, n − 1 (n = 21, jumps 5 and 8).
 
+*A step of induction: growing by two rows (proved on paper, tested by script; not in Lean).*
+In the walk on the places j above, call *clean cut for A* at c a place between c and c + 1,
+with A − 1 ≤ c ≤ H − A, such that the walk uses every flip {j, j + A} with c − A < j ≤ c, no
+flip by B crosses it, and every move that keeps the state crosses it. Push the places above c up
+by 2A and replace each of those flips by j → j + A → j + 2A → j + 3A: every move of the walk is
+still a move (the cycles of N and of H places become cycles of N + 2A and H + 2A places, and the
+moves that keep the state cross the cut, so they stretch with them), each new place is seen
+once, the three flips leave the state as the one flip did, and the cut is still clean. A clean
+cut for B, which lies at least max(A, B) away, stays clean as well. So a walk for (H; A, B) with
+a clean cut for each jump gives one for (H + 2iA + 2kB; A, B), all i, k ≥ 0: an alternating
+order of ℤ/n for the jumps 2A and 2B gives one of ℤ/(n + 4iA + 4kB) for the same two jumps.
+[`scripts/alternating_growth.py`](../../scripts/alternating_growth.py) finds such a walk for
+every coprime pair A < B ≤ 8, for an even and for an odd H near A + 2B, grows it by random
+amounts and tests the grown orders from the definition (840 orders, all pass); hence, for these
+21 pairs of jumps, an alternating order for every n beyond a bound. The cases found without a
+clean cut (exact, n ≤ 37) all have A and B with a common factor. This is growth in two
+directions out of the
+several a proof needs: it keeps the jumps and lengthens the cycle, whereas for n = p, a = t,
+b = 1/t the jumps are of the size of n, the walk is at most about one turn of the places, and
+the step must be made for the other representatives of the jumps (the odd ones, which keep the
+state) and for cuts in the other directions of the grid, where the jumps change with n.
+
 *A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
 on the line (m ≤ (q − 1)/2), mixing the paths through N first with other Hamiltonian paths of
