@@ -116,6 +116,22 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     `29/29` curves over `𝔽₄₉` (`A = 3 a₆`, `v⁶/A = 1`), plus all `p ∈ {5, 7, 11, 13}` prime-field
     curves with `p ∣ |W.Point|` (`A = 1`, `v^(p-1) = 1`). The `SidonEllipticOdd.lean` constant `c`
     equals `D^[p](x) / D(x) = A(W)` (checked symbolically for `p = 3, 5, 7`).
+  - **Done — complete all-characteristic dichotomy & explicit witnesses (`MusicConjectures/Chords/SidonEllipticExamples.lean`):**
+    Removes the `W.a₃ = 0, W.a₄ = 0` restriction in characteristic `2` (`char2_genJacTwo_addEquiv`,
+    `char2_a1_eq_zero_not_two_dvd_card`: if `W.a₁ = 0` and `[W.IsElliptic]`, then `2 ∤ |W.Point|`;
+    otherwise `P₀ = (W.a₃ / W.a₁, y₀)` is the unique nonzero `2`-torsion point and lifts to
+    `⟨0, -W.a₁⟩ ≠ 0`) and unifies all primes into `all_primes_genJacTwo_dichotomy`: for **every**
+    elliptic curve `W` over `𝔽_{p^m}` (any prime `p`, including `p = 2`),
+    - if `¬ p ∣ |W.Point|`, then `GenJacTwo W ≃+ W.Point × F` (split);
+    - if `|W.Point| = p ^ r * M` (`1 ≤ r`, `¬ p ∣ M`), then
+      `GenJacTwo W ≃+ B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)` (non-split).
+    Verified on three explicit curves in Lean:
+    - `𝔽₅`, `y² = x³ + 3 x + 2` (`|E| = 5`): `GenJacTwo E ≃+ ℤ / 25`, Sidon set `4 ≤ 2 · |S|`;
+    - `𝔽₁₆`, Koblitz `E₀ : y² + x y = x³ + 1` (`|E₀| = 16`):
+      `GenJacTwo E₀ ≃+ ℤ / 32 × (ℤ / 2)³`, Sidon set `15 ≤ 2 · |S|`;
+    - `𝔽₂₅ = 𝔽₅[t] / (t² - 3)`, `y² = x³ + 2 x + t` (`|E| = 25`):
+      `GenJacTwo E ≃+ ℤ / 125 × ℤ / 5`, Sidon set `24 ≤ 2 · |S|` (a mixed-exponent non-split
+      group of order `625`).
   - Wired into `GreenSidon.lean` as cases 14 (`GenJacTwo W`) and 15 (`W.Point × F`), plus direct
     corollaries `abelianStatement_of_surjective_genJacTwo_prime`,
     `abelianStatement_of_char2_ordinary`, `abelianStatement_of_char3_ordinary`, and
@@ -124,13 +140,13 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   collision buckets (`q = 25: 72`, `q = 125: 1860`), and `g(x) = α x²` eliminates all `s = 0`
   collisions (`150 → 72` on `𝔽₂₅`) but no monomial section `α x^d` reduces `s ≠ 0` collisions
   below `72` on `𝔽₂₅`.)
-- **Next (instantiating genus 1):** apply `exists_isBabaiSosSidon_char2_ordinary`,
-  `exists_isBabaiSosSidon_odd_prime`, or `abelianStatement_of_surjective_point_prod_field` to
-  explicit curve families (e.g., Koblitz `E₀ : y² + x y = x³ + 1` over `𝔽₁₆` giving
-  `ℤ / 32 × (ℤ / 2)³`, or `y² = x³ + 3 x + 2` over `𝔽₅` giving `ℤ / 25`, and Waterhouse
-  existence across the Hasse interval for `B_M × ℤ / p ^ (r + 1) × (ℤ / p) ^ (m - 1)`), and
-  optionally identify the constant `c = D^[p](x) / D(x)` with the Hasse invariant `A(W)` (or
-  note that `SidonEllipticOdd.lean` already covers every odd-prime curve without needing it).
+- **Next (beyond genus 1 `J_{2O}`):** the `J_{2O}(W)` classification across all primes `p` and
+  all elliptic curves over finite fields is now **complete** in Lean. The remaining gaps toward
+  general Green 31 are:
+  - optional: Waterhouse/Hasse-interval existence corollaries for `B_M × ℤ/p^(r+1) × (ℤ/p)^(m-1)`,
+    or identifying the Jacobson constant `c = D^[p](x) / D(x)` with the Hasse invariant `A(W)`;
+  - essential: moving beyond genus-1 `J_{2O}` to higher-rank local groups `(ℤ / p²) ^ k`
+    (`p ≥ 5`) and the mixing obstruction (Testbed 2: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
