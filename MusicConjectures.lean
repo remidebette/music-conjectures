@@ -226,7 +226,7 @@ public import MusicConjectures.Paths.FibreLift
 public import MusicConjectures.Paths.FibreOdd
 public import MusicConjectures.Paths.FibreEven
 public import MusicConjectures.Paths.FibreExchange
-public import MusicConjectures.Paths.FibreIndexTwo
+public import MusicConjectures.Paths.FibreIndexEven
 public import MusicConjectures.Paths.FibreLabels
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases
