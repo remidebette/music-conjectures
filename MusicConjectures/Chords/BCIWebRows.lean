@@ -260,6 +260,7 @@ theorem glue_sub (j : Fin n) (d d' : Pt p) (e e' : ZMod (p j)) (w w' : Pt p) :
   · simp [glue_self]
   · simp [glue_gt h]
 
+omit [∀ i, Fact (p i).Prime] in
 theorem agree_glue (j : Fin n) (d : Pt p) (e : ZMod (p j)) (w : Pt p) : Agree j d (glue j d e w) :=
   fun _ hi => (glue_lt hi _ _ _).symm
 
