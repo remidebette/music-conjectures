@@ -461,6 +461,46 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *What is left.* The search is quick when the layers close where they start, and often fails otherwise. No argument here finds a start and a
     block for every `H`: a proof for all groups needs one that grows with `H` too.
   - The unconfirmed preprint claims all these cases.
+- **Insertions in two directions** (`GridBlocks.lean`, `GridCheck.lean`, `GridQuads.lean`). The layer grows too. The places are a row, a column
+  and a place of a fixed group `K`. Four pieces fit together: a start, columns to insert beside it, rows to insert above it, and a tile
+  where the two cross. In the tile each strand goes straight across, upwards or to the side. Then any number of rows and of
+  columns can be inserted (`GridBlocks.Pieces.isHamiltonDecomposableInto`), if rows and columns close where they start and no step goes up and to
+  the side at once.
+  - `ThreeNoteClocks.lean`: `ZMod k × ZMod n × ZMod m` with one step round each note clock, `k` from 3 to 6, `n` and `m` even, 4 or more. This is
+    known in print, a case of Aubert and Schneider (Discrete Math. 38 (1982) 7–16); the proof is our own.
+  - `scripts/alspach_grid.py` finds the pieces from the tile, repeated. It has found none yet when `r` and `t` are free and `s + t` has order 2 or
+    3: tiles exist, but not the columns to go with them.
+- **What blocks each of the 23 choices left from 161 to 200 elements.** *Layers*: for each step that gives 3 layers or more, the number of layers
+  and the number of tours it makes. The exchanges of `LayerStages.lean` join `2 x` tours at most in `x` layers. *Closes*: the smallest layers,
+  in 4 or more, that close where they start for some direction `z`, so that a block alone could serve (steps that climb 0 or 1).
+  In 15 there are too many tours, in 5 too few layers, and in 1 parity stops the exchanges; 2 have none of these reasons. 19 close, 18 of
+  them only in layers of 24 places or more, where the search reached its time limit with no start and block.
+
+  | Group | Relations of `s`, `r`, `t` | Layers | What stops the exchanges | Closes |
+  |---|---|---|---|---|
+  | `8 × 24` | `(1, 0, 4), (0, 8, 8), (0, 0, 24)` | 4 layers, 8 tours; 8 layers, 8 tours | another reason | 8 layers of 24 |
+  | `4 × 48` | `(1, 0, 6), (0, 8, 12), (0, 0, 24)` | 6 layers, 8 tours; 8 layers, 12 tours | another reason | none |
+  | `4 × 48` | `(1, 2, 6), (0, 4, 28), (0, 0, 48)` | no step gives 3 layers | too few layers | none |
+  | `4 × 48` | `(1, 2, 6), (0, 4, 44), (0, 0, 48)` | no step gives 3 layers | too few layers | none |
+  | `4 × 48` | `(1, 2, 10), (0, 4, 44), (0, 0, 48)` | no step gives 3 layers | too few layers | none |
+  | `4 × 48` | `(1, 3, 3), (0, 8, 12), (0, 0, 24)` | 3 layers, 8 tours | too many tours | 4 layers of 48 |
+  | `8 × 24` | `(1, 3, 3), (0, 8, 16), (0, 0, 24)` | no step gives 3 layers | too few layers | 8 layers of 24 |
+  | `4 × 48` | `(1, 3, 3), (0, 12, 0), (0, 0, 16)` | 3 layers, 16 tours | too many tours | 4 layers of 48 |
+  | `4 × 48` | `(1, 3, 5), (0, 12, 8), (0, 0, 16)` | 3 layers, 8 tours | too many tours | 4 layers of 48 |
+  | `4 × 48` | `(1, 3, 7), (0, 12, 0), (0, 0, 16)` | 3 layers, 16 tours | too many tours | 4 layers of 48 |
+  | `2 × 2 × 48` | `(2, 0, 2), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 4 × 24` | `(2, 0, 2), (0, 4, 12), (0, 0, 24)` | 4 layers, 24 tours | too many tours | 12 layers of 16 |
+  | `2 × 2 × 48` | `(2, 0, 2), (0, 6, 8), (0, 0, 16)` | 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 4), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 4), (0, 6, 8), (0, 0, 16)` | 4 layers, 12 tours; 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 4), (0, 8, 6), (0, 0, 12)` | 8 layers, 12 tours | parity, `x a` its own opposite | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 6), (0, 6, 8), (0, 0, 16)` | 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 8), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 10), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 4 × 24` | `(2, 2, 10), (0, 4, 0), (0, 0, 24)` | no step gives 3 layers | too few layers | 8 layers of 24 |
+  | `2 × 4 × 24` | `(4, 0, 4), (0, 6, 4), (0, 0, 8)` | 4 layers, 24 tours; 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `10 × 20` | `(2, 0, 2), (0, 5, 10), (0, 0, 20)` | 5 layers, 20 tours | too many tours | 5 layers of 40 |
+  | `10 × 20` | `(2, 0, 6), (0, 5, 10), (0, 0, 20)` | 5 layers, 20 tours | too many tours | 5 layers of 40 |
 - **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
   `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
   every note, on any number of notes, odd or even: three tours, unless
