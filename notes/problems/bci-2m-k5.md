@@ -38,6 +38,10 @@ one shape (at 30030: levels 4 and 5, nested over 3, multipliers constant on fibr
 closes the outside levels whenever the slices that see one meet the chain at one place. What is
 open is (O⁴) there. `k = 5` is not closed.
 
+**Closed, on paper, not refereed, by `bci-2m-class-step-uniform.md`.** A transfer on the multiplier
+class and one element per residue class of the components prove the class step at every level
+`2 ≤ i ≤ k − 1` for every `k`, (O\*) and its narrowings included, with no case analysis.
+
 Notation of `bci-2m-squarefree-proof.md` (sections 1, 4, 6–8), `bci-2m-k4-rest.md` (sections 0,
 2, 2a), `bci-2m-o123.md` and `bci-2m-o4.md`. `V_i = Z_{p_{i+1}} × ⋯ × Z_{p_k}` are the
 coordinates above level `i`. A *cluster* at level `i` and the rows `Nt`, `Ct`, `B` are as at level

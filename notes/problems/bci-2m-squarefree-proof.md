@@ -12,7 +12,10 @@ there was read by a later referee (its section 9). (O\*) is narrowed to (O\*\*) 
 levels on joining rows that miss the finest bad level. Lemmas G and G\* were then read by a second
 reader (`bci-2m-ostar2.md` section 6), and `bci-2m-ostar3.md` (on paper, not refereed) narrows
 (O\*\*\*) to (O⁴): crossing classes outside one shape, and outside levels seen by slices that meet
-the chain at different places. `k = 5` is not closed.**
+the chain at different places. `bci-2m-class-step-uniform.md` (on paper, not refereed) then proves
+the class step at every level `2 ≤ i ≤ k − 1`, for every `k`, with no case analysis (a transfer on
+the multiplier class, then one element per residue class of the components): if it holds, `k ≥ 5`
+is proved on paper, pending a referee of that note and of repair A.**
 
 *What was refereed.* The first referee read the `k = 4` proof end to end ("Adversarial referee of
 the `k = 4` proof" below). The second read Lemma H and (O2) (`bci-2m-o123.md`) and (O4)
@@ -84,8 +87,9 @@ row inside `X` is constant in its first coordinate.
 
 **Theorem (target).** For every odd squarefree `m`, every chord on `n = 2m` notes is BCI,
 given the results cited in section 2. *Status:* `k ≤ 3` by citation; `k = 4` proved on paper
-(later sections; proof order in "`k = 4`: the last pieces"); `k ≥ 5` open, with the gaps of
-section 9 in their `k ≥ 5` form (last sections).
+(later sections; proof order in "`k = 4`: the last pieces"); `k ≥ 5` on paper, not refereed: the
+gaps of section 9 in their `k ≥ 5` form (last sections) are closed except the class step at the
+middle levels, which `bci-2m-class-step-uniform.md` proves (not refereed).
 
 ## 2. Cited results
 
@@ -996,3 +1000,13 @@ and found the gap in the earlier 8.3 that repair A closes (`bci-2m-k5.md`, secti
   levels on joining rows that miss the finest bad level; `bci-2m-ostar3.md` narrows that to (O⁴).
   Tests on 30030
   (`scripts/bci_2m_k5.js`) found no failure.
+- **The class step, uniformly** (`bci-2m-class-step-uniform.md`, on paper, not refereed). Lemma T: a
+  transfer (products of the `Φ_x` and their powers) removes every prime of `p_i − 1` that does not
+  divide the number `c` of components, and reduces each other prime `ℓ` to a target that depends on
+  the `Z_ℓ`-coordinate of the position only. Lemma Q: on the components with `Z_ℓ`-coordinate `r`, the
+  ℓ-part of `t^{x_r} c'^{−x_r}` (`x_r` zero at every other prime) seen through the levels that only the
+  rows within these components see, the identity at the levels the rows leaving them see. It has
+  multiplier 1 at every level seen both ways, because two rows seeing a level differ in `Z_ℓ` there,
+  so `Z_ℓ ⊆ H_l`. This proves the class step at every level `2 ≤ i ≤ k − 1` for every `k`, and
+  supersedes Lemmas R, H\*, C, F, G, G\*, X, G\*′ as parts of the proof. Tested on 30030 (`ℓ = 2`,
+  636 instances, all crossing and all earlier open instances included): no failure.

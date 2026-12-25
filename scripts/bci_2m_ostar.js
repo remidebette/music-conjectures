@@ -53,7 +53,8 @@
 // Usage: node scripts/bci_2m_ostar.js P1,..,P5 FAMILIES COUNT CHORDS SEED TIMELIMIT_S
 //   OS_POW unit powers per chord (default 1), OS_LAMBDA elements c' λ per chord (default 2), OS_MIX regular
 //   words in c', its unit powers, t and the λ per chord (default 0), OS_RHO
-//   density scale (default 0.5), OS_MAXA largest chord (default 7000).
+//   density scale (default 0.5), OS_MAXA largest chord (default 7000), OS_HALVES_ONLY=1 only the map of
+//   bci-2m-class-step-uniform.md (and Babai), OS_Y2RAND=1 random y2-multipliers of π by position mod 6.
 //   A line CHORD with the running tallies is printed after each chord (the last one counts if a run is cut off).
 'use strict';
 const md = (x, m) => ((x % m) + m) % m;
@@ -186,7 +187,10 @@ function makeElement(fam) {
   const U = { a: [null], b: [null] };
   U.a.push(() => 1); U.b.push(() => 0);
   const b2 = rnd() < 0.5 ? ri(P2) : 0;
-  U.a.push((pos) => (pos % 2 ? 2 : 1)); U.b.push(() => b2);
+  // OS_Y2RAND=1: y2-multipliers of π random by position mod 6 (so ρ is not a function of the half, and the
+  // transfer of bci-2m-class-step-uniform.md has to normalise it first)
+  const a2r = Array.from({ length: 6 }, () => 1 + ri(P2 - 1));
+  U.a.push(process.env.OS_Y2RAND ? (pos) => a2r[pos % 6] : (pos) => (pos % 2 ? 2 : 1)); U.b.push(() => b2);
   const b3 = Array.from({ length: P2 }, () => ri(P3)), m3 = pick(['c', 'y2']);
   const mu3 = F.mult && F.mult[3];
   U.a.push(mu3 ? (pos) => (pos % 2 ? P3 - 1 : 1) : () => 1); U.b.push((pos) => b3[m3 === 'c' ? 0 : yc(pos, 2)]);
@@ -294,6 +298,90 @@ const bump = (o, key, f) => { o[key] = o[key] || {}; for (const [a, v] of Object
 const isAutIn = (psi, ctx) => { for (let x = 0; x < n; x++) { const px = psi[x]; if (px >= n) return false; for (const a of ctx.A) { if (a % M2Q) continue; const pb = psi[n + (x + a) % n]; if (pb < n || !ctx.ASb[md(pb - n - px, n)]) return false; } } return true; };
 const isAut = (psi, ctx) => { for (let x = 0; x < n; x++) { const px = psi[x]; if (px >= n) return false; for (const a of ctx.A) { const pb = psi[n + (x + a) % n]; if (pb < n || !ctx.ASb[md(pb - n - px, n)]) return false; } } return true; };
 
+// ---------- the uniform class step of bci-2m-class-step-uniform.md (transfer, then halves) ----------
+// ℓ-part of a permutation: th^e with e ≡ 1 mod the ℓ-part of its order and e ≡ 0 mod the rest
+function primePart(th, ell) {
+  const o = permOrder(th), bl = BigInt(ell); let ov = 1n, rest = o;
+  while (rest % bl === 0n) { rest /= bl; ov *= bl; }
+  if (ov === 1n) return ident();
+  const modinv = (a, m) => { let [r0, r1, s0, s1] = [a % m, m, 1n, 0n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; } return ((s0 % m) + m) % m; };
+  const e = rest === 1n ? 1n : (rest * modinv(rest % ov, ov)) % o;
+  if (e > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return power(th, Number(e));
+}
+// c acts on the 2-fibres (positions Z_6) by +1 on both sides; H_2 = 0, N*_2 = {0} (e_0 = 0), so the
+// components are the positions and the pieces for ℓ = 2 are the halves (position mod 2).
+// 1. rho: the y2-translation of c^6 on each 2-fibre (6.2*_2: one value per component).
+// 2. Lemma T (transfer): if rho is not already a function of the half with values of 2-power order (up to a
+//    constant), conjugate c by Π^a, Π = Φ_0 Φ_2 Φ_4 (the 2-normalisation), then by Π_full^b, Π_full = Φ_0 ⋯ Φ_5
+//    (the odd part of p2 − 1, prime to 6), Φ_x = t^X c^{-X}, X ≡ x mod 6, X ≡ 0 mod n/6.
+// 3. ξ = 2-part of Φ_m = t^m c^{-m} (m = n/2: the half flip, 0 at every odd prime). Ψ = identity on the
+//    half 0; on the half 1, ξ at y2 and at the levels of L_in^P \ L_B^P (as functions of the input), the
+//    identity at the levels of L_B^P (and at the levels no slice of K sees). Checked: a uniform web
+//    automorphism, and Ψ c Ψ^{-1} has one y2-translation ρ on every 2-fibre (the class of the 2-part killed).
+//    Control halvesFull: ξ at every level on the half 1. Probe xiTrivLc: ξ is the identity at the levels of
+//    L_c^P = L_in^P ∩ L_B^P on the fibres of the half 1. Control halvesY2: ξ at y2 only, the identity above.
+function halvesStep(c, ctx, an) {
+  const m6 = M2Q, p2 = P[1], res = {}, zeros = (len) => new Array(len).fill(0);
+  if (m6 !== 6 || (p2 - 1) % 3 === 0) return { res: { halves: 'skip' }, tag: 'skip' };
+  const Phi = (cc, x) => { let X = 0; while (X % m6 !== md(x, m6) || X % M[1] !== 0) X++; return compose(tpow(X), power(cc, -X)); };
+  const rhoOf = (cc) => { const r = [[], []]; for (const side of [0, 1]) for (let h = 0; h < m6; h++) { const lm = levelMap(power(cc, m6), side, h, 2, zeros(k - 2)); if (!lm || lm[0] !== 1) return null; r[side].push(lm[1]); } return r; };
+  let two = 1; while ((p2 - 1) % (2 * two) === 0) two *= 2; const odd = (p2 - 1) / two;
+  // the 2-part and the odd part of a unit mod p2, via exponents
+  const pw = (x, e) => { let r = 1; for (let j = 0; j < e; j++) r = (r * x) % p2; return r; };
+  const crt = (e2, eo) => { for (let e = 0; e < p2 - 1; e++) if (e % two === md(e2, two) && e % odd === md(eo, odd)) return e; return 0; };
+  const eTwo = crt(1, 0), eOdd = crt(0, 1);
+  const normalOK = (r) => { // 2-parts of ratios depend on the half only, odd parts of ratios trivial
+    for (const side of [0, 1]) for (let h = 0; h < m6; h++) { const q = (r[side][h] * inv(r[side][0], p2)) % p2, q2 = (r[side][(h + 2) % m6] * inv(r[side][0], p2)) % p2;
+      if (pw(q, eOdd) !== 1 || pw(q, eTwo) !== pw(q2, eTwo)) return false; }
+    return true;
+  };
+  let cN = c, r = rhoOf(cN); if (!r) return { res: { halves: 'noRho' }, tag: 'noRho' };
+  if (!normalOK(r)) {
+    res.normalised = true;
+    let a = 0; while (!((3 * a) % two === 1 % two && a % odd === 0)) a++;
+    const Pi = compose(compose(Phi(cN, 0), Phi(cN, 2)), Phi(cN, 4)), psi = power(Pi, a);
+    cN = compose(compose(psi, cN), inverse(psi));
+    if (odd > 1) { let b = 0; while (!((6 * b) % odd === 1 % odd && b % two === 0)) b++;
+      let Pf = ident(); for (let x = 0; x < m6; x++) Pf = compose(Pf, Phi(cN, x)); const psi2 = power(Pf, b); cN = compose(compose(psi2, cN), inverse(psi2)); }
+    r = rhoOf(cN); if (!r || !normalOK(r)) return { res: { halves: 'normFail', normalised: true }, tag: 'normFail' };
+  }
+  const LinP = new Set(an.Lin), LBP = new Set();
+  for (const D of an.B) for (const l of an.seen[D]) (D % 2 ? LBP : LinP).add(l);
+  const LcP = [...LinP].filter((l) => LBP.has(l)).sort();
+  res.LcPsize = LcP.length;
+  const xi = primePart(Phi(cN, m6 / 2), 2); if (!xi) return { res: { ...res, halves: 'bigOrder' }, tag: 'bigOrder' };
+  // probe: ξ is the identity at the levels of L_c^P on the fibres of the half 1
+  let triv = true;
+  for (const l of LcP) for (let t = 0; t < 12 && triv; t++) { const side = ri(2); let pos = ri(N[l - 1]); while (pos % 2 !== 1) pos = ri(N[l - 1]); const lm = levelMap(xi, side, pos, l, zeros(k - l)); if (!lm || lm[0] !== 1 || lm[1] !== 0) triv = false; }
+  res.xiTrivLc = triv;
+  const make = (full) => {
+    const psi = new Int32Array(V), cache = new Map();
+    const coef = (side, l, pos) => { const key = (side * 8 + l) * n + pos; if (!cache.has(key)) cache.set(key, levelMap(xi, side, pos, l, zeros(k - l))); return cache.get(key); };
+    for (const side of [0, 1]) { const off = side * n;
+      for (let x = 0; x < n; x++) {
+        if ((x % m6) % 2 === 0) { psi[off + x] = off + x; continue; }
+        const v = dec(x), w = v.slice();
+        for (let l = 2; l <= k; l++) {
+          if (!(full === true || l === 2 || (full === false && LinP.has(l) && !LBP.has(l)))) continue;
+          const lm = coef(side, l, x % N[l - 1]); if (!lm) return null; w[l] = md(lm[0] * v[l] + lm[1], P[l - 1]);
+        }
+        psi[off + x] = off + enc(w);
+      } }
+    return psi;
+  };
+  for (const [name, full] of [['halves', false], ['halvesFull', true], ['halvesY2', 'y2']]) {
+    const psi = make(full); if (!psi) { res[name] = 'noParts'; continue; }
+    const seen = new Uint8Array(V); let bij = true; for (let y = 0; y < V; y++) { if (seen[psi[y]]) { bij = false; break; } seen[psi[y]] = 1; }
+    if (!bij) { res[name] = 'notBij'; continue; }
+    const aut = isAut(psi, ctx), uni = aut && uniformOK(psi);
+    let killed = false;
+    if (aut && uni) { const r2 = rhoOf(compose(compose(psi, cN), inverse(psi))); killed = !!r2 && [...r2[0], ...r2[1]].every((x) => x === r2[0][0]); }
+    res[name] = aut && uni && killed ? 'ok' : aut && uni ? 'notKilled' : aut ? 'notUniform' : 'notAut';
+  }
+  return { res, tag: `LinP=${[...LinP].sort().join('')} LBP=${[...LBP].sort().join('')} LcP=${LcP.join('') || '-'}${res.normalised ? ' normalised' : ''}` };
+}
+
 // ---------- the class step at level 2 ----------
 function runPsi(c0, ctx, kc, an, st, rec, info) {
   const m = M2Q, MI = M[1];
@@ -399,7 +487,9 @@ function runPsi(c0, ctx, kc, an, st, rec, info) {
     return psi;
   };
   const res = {};
+  const ONLYH = !!process.env.OS_HALVES_ONLY;
   for (const [name, src] of Object.entries(sources)) {
+    if (ONLYH) { res[name] = 'skipped'; continue; }
     if (name === 'lemmaF' && bad.length === 0) { res[name] = res.lemmaC; continue; }
     let psi = null; try { psi = build(src); } catch (e) { psi = null; }
     if (!psi) { res[name] = 'noParts'; continue; }
@@ -408,15 +498,18 @@ function runPsi(c0, ctx, kc, an, st, rec, info) {
   }
   // bci-2m-ostar3.md: ι (levels of L_c from (θ_{a_l(u),u})_{ϖ'}, the rest of L_in from θ_{0,u}^M), checked on the
   // edges of the inside row only: this is (P1) for the per-level map, without the joining rows
-  { let psi = null; try { psi = build((l, u) => (an.Lc.includes(l) ? thetaM(base[l](u), u) : an.Lin.has(l) ? thetaM(0, u) : theta(0, u))); } catch (e) { psi = null; }
+  if (!ONLYH) { let psi = null; try { psi = build((l, u) => (an.Lc.includes(l) ? thetaM(base[l](u), u) : an.Lin.has(l) ? thetaM(0, u) : theta(0, u))); } catch (e) { psi = null; }
     res.iotaIn = psi ? (isAutIn(psi, ctx) ? 'ok' : 'notAut') : 'noParts'; }
+  const half = halvesStep(c, ctx, an);
+  Object.assign(res, half.res);
+  if (half.res.halves !== 'ok') rec('HALVES-FAIL ' + half.res.halves, `${half.tag} ${info}`);
   // probes (bci-2m-ostar3.md sections 2, 3): (Ind) for crossing pairs, and whether the l-part of θ_{a_l(u),u}
   // equals that of its ϖ'-part (the quantity (P1) needs), on sampled points of the fibres of K
   const partAt = (th, side, h, l, low) => { const v = dec(h).slice(0, 2).concat(low); const pos = enc(v.concat(new Array(k + 1 - v.length).fill(0))) % N[l - 1]; const hi = []; for (let i = l; i < k; i++) hi.push(0); return levelMap(th, side, pos, l, hi); };
   const rlow = (l) => { const w = []; for (let i = 2; i < l; i++) w.push(ri(P[i - 1])); return w; }; // coordinates of the levels 2..l−1
   const refines = (l1, l2) => { for (let u = 0; u < m; u++) if (base[l2](u) !== base[l2](base[l1](u))) return false; return true; };
   const probe = {};
-  for (const l1 of Lam) for (const l2 of Lam) if (l1 < l2 && !refines(l1, l2) && !refines(l2, l1)) {
+  if (!ONLYH) for (const l1 of Lam) for (const l2 of Lam) if (l1 < l2 && !refines(l1, l2) && !refines(l2, l1)) {
     let indOK = true;
     for (let u = 0; u < m && indOK; u++) for (const th of [theta(base[l2](u), u), theta(0, u), theta(base[l1](u), u)]) for (let t = 0; t < 6 && indOK; t++) {
       const h = ri(m), side = ri(2), low = rlow(l2), ref = partAt(th, side, h, l2, low);
@@ -425,7 +518,7 @@ function runPsi(c0, ctx, kc, an, st, rec, info) {
     probe['ind' + l1 + l2] = indOK;
     if (!indOK) rec('IND-FAIL', `${l1}<${l2} ${info}`);
   }
-  for (const l of an.Lc) {
+  if (!ONLYH) for (const l of an.Lc) {
     let agree = true;
     for (let u = 0; u < m && agree; u++) { const th = theta(base[l](u), u), tm = thetaM(base[l](u), u); if (!tm) { agree = false; break; }
       for (let t = 0; t < 8 && agree; t++) { const side = ri(2), low = rlow(l), a1 = partAt(th, side, u, l, low), a2 = partAt(tm, side, u, l, low); if (!a1 || !a2 || a1[0] !== a2[0] || a1[1] !== a2[1]) agree = false; } }
@@ -433,12 +526,12 @@ function runPsi(c0, ctx, kc, an, st, rec, info) {
   }
   let nontriv = false; for (let u = 0; u < m && !nontriv; u++) { const lm = levelMap(phi0(u), 0, u, 2, new Array(k - 2).fill(0)); if (lm && lm[0] !== 1) nontriv = true; }
   const tag = `Lin=${[...an.Lin].sort().join('')} LB=${[...an.LB].sort().join('')} Lc=${an.Lc.join('')} bad=${bad.join('') || '-'} Lam=${Lam.join('') || '-'}${chain ? '' : ' CROSS'}${outOK ? '' : ' OUT'}${outP ? '' : ' OUTP'} H*=${an.Hfails.length ? 'fails:' + an.Hfails.join(',') : 'holds'} hyp=${hypC ? 'C' : hypF ? 'F' : 'open'}${hypG ? '+G' : ''}`;
-  bump(st, 'psi ' + tag, { inst: 1, classNontriv: nontriv, y2only: res.y2only === 'ok', lemmaC: res.lemmaC === 'ok', lemmaF: res.lemmaF === 'ok', perLevel: res.perLevel === 'ok', perLevelPow: res.perLevelPow === 'ok', iotaIn: res.iotaIn === 'ok', ...Object.fromEntries(Object.entries(probe).map(([a, v]) => [a, v ? 1 : 0])), lemmaG: res.lemmaG === 'ok', lemmaGp: res.lemmaGp === 'ok', lemmaG0: res.lemmaG0 === 'ok' });
-  if (hypG && res.lemmaG !== 'ok') rec('LEMMA-G-FAIL ' + res.lemmaG, `${tag} ${info}`);
-  if (chain && outP && res.lemmaGp !== 'ok') rec('LEMMA-GP-FAIL ' + res.lemmaGp, `${tag} ${info}`);
+  bump(st, 'psi ' + tag, { inst: 1, classNontriv: nontriv, y2only: res.y2only === 'ok', lemmaC: res.lemmaC === 'ok', lemmaF: res.lemmaF === 'ok', perLevel: res.perLevel === 'ok', perLevelPow: res.perLevelPow === 'ok', iotaIn: res.iotaIn === 'ok', ...Object.fromEntries(Object.entries(probe).map(([a, v]) => [a, v ? 1 : 0])), lemmaG: res.lemmaG === 'ok', lemmaGp: res.lemmaGp === 'ok', lemmaG0: res.lemmaG0 === 'ok', halves: res.halves === 'ok', halvesFull: res.halvesFull === 'ok', halvesY2: res.halvesY2 === 'ok', normalised: res.normalised ? 1 : 0, xiTrivLc: res.xiTrivLc ? 1 : 0, LcP: res.LcPsize || 0 });
+  if (!ONLYH && hypG && res.lemmaG !== 'ok') rec('LEMMA-G-FAIL ' + res.lemmaG, `${tag} ${info}`);
+  if (!ONLYH && chain && outP && res.lemmaGp !== 'ok') rec('LEMMA-GP-FAIL ' + res.lemmaGp, `${tag} ${info}`);
   if (process.env.OS_DEBUG) console.log('DEBUG-RES', JSON.stringify(res));
-  if (hypC && res.lemmaC !== 'ok') rec('LEMMA-C-FAIL ' + res.lemmaC, `${tag} ${info}`);
-  if (hypF && res.lemmaF !== 'ok') rec('LEMMA-F-FAIL ' + res.lemmaF, `${tag} ${info}`);
+  if (!ONLYH && hypC && res.lemmaC !== 'ok') rec('LEMMA-C-FAIL ' + res.lemmaC, `${tag} ${info}`);
+  if (!ONLYH && hypF && res.lemmaF !== 'ok') rec('LEMMA-F-FAIL ' + res.lemmaF, `${tag} ${info}`);
   return tag;
 }
 

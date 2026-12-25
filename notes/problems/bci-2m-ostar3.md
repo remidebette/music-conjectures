@@ -1,6 +1,8 @@
 # (O\*\*\*) narrowed: crossing classes in one shape, and outside levels by the base of their slices (on paper, not refereed)
 
-**Status: on paper, not refereed.** Proved here, for every `k` and every level `2 ≤ i ≤ k − 3`:
+**Status: on paper, not refereed. Superseded as part of the proof by `bci-2m-class-step-uniform.md`
+(on paper, not refereed), which proves the class step at every middle level with no case analysis;
+(O⁴) below is then closed.** Proved here, for every `k` and every level `2 ≤ i ≤ k − 3`:
 - Lemma I: crossing classes force a level not to depend on the other crossing level. This follows
   from the twin step alone.
 - Lemma P: a power keeps a part.

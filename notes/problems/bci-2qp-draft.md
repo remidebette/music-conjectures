@@ -47,7 +47,10 @@ Details are in the section "The two-sided statement" below.
    on joining rows that see the finest one. A second reader found Lemmas G and G\* sound.
    `bci-2m-ostar3.md` (on paper, not refereed) closes one shape of crossing classes, and the
    outside levels whose slices meet the chain at one place. Left: (O⁴) there.
-   Five primes are still open.
+   `bci-2m-class-step-uniform.md` (on paper, not refereed) proves the class step at every middle
+   level for every number of primes, by a transfer on the multiplier class and one element per
+   residue class of the components, with no case analysis. If a referee confirms it and repair A,
+   five or more primes are proved on paper too; until then they stay open.
    - For `n = 2qp`, a cold referee read the route end to end. Every link holds except one
      step: the class of `c̄'` in the multiplier group `Q` of `L/K` must vanish.
      - Regularity kills it on every component fixed by `t̄`.
