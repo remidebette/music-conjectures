@@ -670,6 +670,26 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     more, `g > x`, and the order `N / g` is small, or parity is in the way with `g > x + 1`
     (`scripts/alspach_layers.py --rule 40` lists them). Each choice of steps with such layers is settled by
     another pair of its steps, or by the lifted tours.
+- **Three ordinary steps: proved at every size, or resting on patterns.** The steps `s`, `r`, `t` are none their own opposite, have six different
+  neighbours and generate the group. The *index* of a step is the number of classes modulo its multiples.
+  - *Proved at every size*, in any finite commutative group unless said:
+    - every note clock (`EvenNoteClock.lean`, `OddNoteClock.lean`), and every group where one step generates (`DeanSix.lean`);
+    - a step of index 2, when the two others generate the group (`IndexTwoGroups.lean`, `IndexTwoAll.lean`);
+    - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
+    - a step of even index 6 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`);
+    - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
+      homomorphism to `ZMod 2` sends `s` to 0 and `r`, `t` to 1, the order being 6 or more (`LiftedOddRing.lean`);
+    - `ZMod k × ZMod n × ZMod m` with one step round each, `k` from 3 to 6, `n` and `m` even (`ThreeNoteClocks.lean`).
+  - *Proved at every size under a condition on numbers*, to be tested for each choice: the theorems on layers (a bound on the number of tours, and parity), the
+    straight zigzag and the single square (`LiftedStraight.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), and the whole tours (`LiftedWhole.lean`, `LiftedThree.lean`: a shift
+    prime to an order). Each serves infinitely many groups. That together they reach every choice of a kind is a count up to a size, not a theorem.
+  - *Resting on finite patterns.* Up to 160 elements, 124 of the 14 251 choices up to symmetry are settled by the patterns of `QuotientSheets1.lean` to `5` and by no theorem above:
+    - 104 are in products of three note clocks and 20 in products of two. All have an even number of elements, 16 the least, and all three steps have even index, 4 or more.
+    - The least index of the three is 8 in 69 of them, 12 in 18, 16 in 15, 4 in 14, 6 in 6, 10 in 1 and 24 in 1.
+    - From 161 to 240 elements, the blocks of layers (`StepBlockStocks1.lean` to `4`) settle 40 more alone and the walks of `WalkSheets1.lean` to `3` 35.
+    - A pattern or a block often serves infinitely many groups, but no argument here finds one for each group. `LiftedPattern.lean`, counted with the theorems, is of this kind too.
+  - *So*: up to 240 elements no choice is left, and above that, a choice outside the first list needs its conditions tested. The gap for every size shows most in products of three
+    note clocks where the three steps have even index.
 - **What other finite commutative groups still need.** The theorems for layers of 17 elements or more
   hold in any of them. Missing:
   - *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same
