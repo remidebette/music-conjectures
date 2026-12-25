@@ -316,15 +316,15 @@ theorem Beside.isHamiltonDecomposableInto [Finite A] {G : SimpleGraph A} {Q : Eq
     (add' : ∀ z v, P' (z + spot a b v) = P' z + spot a b v)
     (turn : ∀ y, (Q y = y + a ∧ Q.symm y = y + b) ∨ (Q y = y + b ∧ Q.symm y = y + a))
     (hG : ∀ x y, G.Adj x y ↔ ∃ m, y = move ![P, P', Q] x m)
-    (inj : ∀ x, Function.Injective (move ![P, P', Q] x)) (odd : m % 2 = 1)
-    (last : (!τ (m - 1)) = (label false h ^^ τ 0))
+    (inj : ∀ x, Function.Injective (move ![P, P', Q] x))
+    (first : ∀ F : A → Bool, W.Keeps (run m τ) F → ∀ z z', F z = F z')
     (second : ∀ F : A → Bool, W'.Keeps D F → ∀ z z', F z = F z') :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
   refine isHamiltonDecomposableInto_of_switches (P := ![P, P'])
     (e := ![W.mark (run m τ), W'.mark D]) ha hb ab turn hG inj (B.fits W W' hn hm add add')
-    (Fin.forall_fin_two.2 ⟨fun F h1 h2 h3 => ?_, fun F h1 h2 h3 => second F ⟨h1, h2, h3⟩⟩)
+    (Fin.forall_fin_two.2 ⟨fun F h1 h2 h3 => first F ⟨h1, h2, h3⟩,
+      fun F h1 h2 h3 => second F ⟨h1, h2, h3⟩⟩)
     fun F h1 h2 => ?_
-  · exact Wheel.Keeps.one_long (W := W) (F := F) ⟨h1, h2, h3⟩ hm.le odd last
   · refine fibres W W' (e := W'.mark D) hm (fun t z h3 => ?_) ?_ (h1 0) (h1 1)
       fun t z h3 h4 h5 h6 => h2 t z (Fin.forall_fin_two.2 ⟨⟨h3, h4⟩, ⟨h5, h6⟩⟩)
     · obtain ⟨j, hj, k, rfl⟩ := W'.exists_at z

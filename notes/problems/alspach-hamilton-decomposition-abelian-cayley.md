@@ -709,24 +709,31 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       - Each fibre left out is joined by one switch on `C'`. One switch joins two lifts, three switches join four. The switches form a tree on the fibres,
         so the third colour is one tour too (`FibreTree.lean`).
       - *Why `n` is odd.* On paper: the tree has `n - 1` switches. When every step changes the parity of the place, each switch changes the number of tours of two colours by one, and
-        the count fits only for `n` odd. For `n` even, a switch between the two lifts themselves is needed: not done.
-      - *`n` even, by computation only* (`scripts/alspach_fibre_squares.py`, random samples in groups of 24 to 96 elements, not proof). Each lift closes
-        after `n` fibres with a shift in `K`. In the samples the two shifts depend only on the group and the steps, not on the two cycles chosen.
-        They are `0, a`; `0, 0`; `0, a + b`; `a, a`; or `a + b, a + b` (up to the names `a`, `b`).
-        - *One shift is `a` or `b`.* The count above does not forbid the switches of `n` odd, with an even run on that tour. To write, on paper and in Lean.
-        - *Shifts `0, 0` or `0, a + b`.* Exchange first the edges of one square `z`, `z + s`, `z + s + r`, `z + r` that alternate between the two
-          tours. Each choice sampled had two cycles with a square of the right kind: its two edges point the same way in the tour with the run, and lie on two
-          different lifts in the other tour, which then takes two switches (shift 0). Why such a square exists is not proved.
-        - *Shifts `a + b, a + b`.* Some choices have a square whose edges point the same way in at least one tour, and three tours were found for
-          each of these. In the others every alternating square points in opposite ways in both tours. One such square
-          changes both counts by one, so the parity does not move, and the search finds nothing. These choices need another exchange or
-          another way to share out the edges.
+        the count fits only for `n` odd. For `n` even, this stands in the way in some of the choices left below.
+    - *`n` even, a step of odd index with `a + b`* (`FibreEven.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_index_odd`): **`±s`, `±r`, `a`, `b`, six
+      different elements, generate a group of `4 n` elements, `n ≥ 6`; `2 s` and `2 r` are not in `K`; `s` and `a + b` generate a subgroup of odd index: three
+      Hamilton cycles.** `r` can take the place of `s`. The unconfirmed preprint claims this case and the item above too.
+      - Each lift closes after `n` fibres with a *shift* in `K`. A run of an even number of switches leaves a tour in one piece, for any labels, exactly
+        when its shift is `a` or `b` (`Keeps.one_long_even`). One or three fibres are left out, as for `n` odd.
+      - The hypothesis on the index gives such a shift for the tour of the colour of `s`, whatever squares of the quotient are switched (`odd_shift`; the
+        count is that of `LiftedOddStep.lean`). In random samples no shift was `a` or `b` when it fails for both `s` and `r`.
+    - *`n` even, the other shifts* (`scripts/alspach_fibre_squares.py`, random samples in groups of 24 to 96 elements, not proof). On paper: let `o` be the order of
+      `s` modulo `K`. The shift of the tour of the colour of `s` is `o s` if the index of `s` modulo `K` is odd, and 0 if it is even; the same for `r`. What is left has the shifts
+      `0, 0`; `0, a + b`; or `a + b, a + b`. From 104 to 120 elements, where 73 choices were left before the item above, it settles 39. The 34 others are 17, 12 and 5 of these
+      three kinds.
+      - *Shifts `0, 0` or `0, a + b`.* Exchange first the edges of one square `z`, `z + s`, `z + s + r`, `z + r` that alternate between the two
+        tours. Each choice sampled had two cycles with a square of the right kind: its two edges point the same way in the tour with the run, and lie on two
+        different lifts in the other tour, which then takes two switches (shift 0). Why such a square exists is not proved.
+      - *Shifts `a + b, a + b`.* Some choices have a square whose edges point the same way in at least one tour, and three tours were found for
+        each of these. In the others every alternating square points in opposite ways in both tours. One such square
+        changes both counts by one, so the parity does not move, and the search finds nothing. These choices need another exchange or
+        another way to share out the edges.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,
       and in 80 the group with `t` is a note clock. There the refereed theorems compared and the theorems on layers together settle
       every choice up to 200 notes (below), so none of the 253 is left.
-      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 212 and 137 of them (the patterns serve only 73 that `n` odd does not settle), and none is left.
+      In the 430 others, `s` and `r` reach `a` or `b`: 198 reach one of them, 232 both. The next four items settle 64, 17, 212 and 137 of them (the patterns serve only 73 that `n` odd does not settle, and `FibreEven.lean` settles 39 of these), and none is left.
     - *`r = s + x`, with `x` one of `a`, `b`, `a + b`* (`TwoOwnOpposites.lean`, `isHamiltonDecomposableInto_of_differ`): three Hamilton
       cycles in every finite commutative group of 12 elements or more; `-r` can take the place of `r`. The layers are the copies of
       `0`, `a`, `b`, `a + b`. Going round `0`, `a`, `a + b`, `b` is a permutation of the layer and not a step of the group, so

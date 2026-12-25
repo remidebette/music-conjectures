@@ -9,7 +9,8 @@ where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean). W
 differ by a, b or a + b, TwoOwnOpposites.lean settles the choice from 12 elements on. OwnOppositeLayers.lean
 settles choices with three layers or more, of 17 places or more, and SmallTurnGroups.lean those with 8, 12 or 16
 places. OwnPattern.lean settles those that a pattern of alspach_own_patterns.py serves. FibreOdd.lean settles every
-choice in a group of 28 elements or more, four times an odd number.
+choice in a group of 28 elements or more, four times an odd number. FibreEven.lean settles those of 24 elements or
+more where s and a + b, or r and a + b, generate a subgroup of odd index, and 2 s, 2 r are not 0, a, b or a + b.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -72,6 +73,16 @@ def layered(size: int, relation: tuple) -> bool:
     return False
 
 
+def beside_sum(size: int, relation: tuple) -> bool:
+    """FibreEven.lean."""
+    (m, n), some = relation
+    if size < 24 or any((x, y) in ((2 % m, 0), (0, 2 % n)) for x, y, _, _ in some):
+        return False
+    whole = [m if any(x[1 - turn] == 0 and x[2:] == (1, 1) for x in some) else 2 * m
+             for turn, m in enumerate((m, n))]
+    return any(size // k % 2 for k in whole)
+
+
 def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, patterns: list) -> str:
     (m, n), some = relation
     if size % 8 == 4 and size >= 28:
@@ -83,6 +94,7 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, pa
             "r = s + a, b or a + b, settled" if differ and size >= 12 else
             "layers of 17 places or more, settled" if layered(size, relation) else
             "small layers, settled" if known(size, relation) else
+            "s or r of odd index with a + b, settled" if beside_sum(size, relation) else
             "a pattern on a quotient, settled" if any(serves(p, options) for p in patterns) else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:

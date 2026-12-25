@@ -79,9 +79,8 @@ theorem pass_unique (W : Wheel a b n P f h) (W' : Wheel a b n P' g h') {i j j' :
   exact (fibre_eq W' hj hj' this).1
 
 /-- The first tour does not close at 0, seen from the second: one switch is enough. -/
-theorem exists_one (W : Wheel a b n P f h) (W' : Wheel a b n P' g h') (hn : 5 ≤ n) (odd : n % 2 = 1)
-    (h0 : h' ≠ 0) : ∃ τ D, Beside n (n - 2) f g h' τ D ∧
-      (!τ (n - 2 - 1)) = (label false h ^^ τ 0) ∧
+theorem exists_one (W : Wheel a b n P f h) (W' : Wheel a b n P' g h') (hn : 5 ≤ n) (h0 : h' ≠ 0) :
+    ∃ τ D, Beside n (n - 2) f g h' τ D ∧ (!τ (n - 2 - 1)) = (label false h ^^ τ 0) ∧
       ∀ F : A → Bool, W'.Keeps D F → ∀ z z', F z = F z' := by
   obtain ⟨T, hT⟩ := spot_code h' h0
   let τ : ℕ → Bool := fun q => if q = 0 then false else !label false h
@@ -121,9 +120,9 @@ theorem exists_one (W : Wheel a b n P f h) (W' : Wheel a b n P' g h') (hn : 5 �
 def Pair (i j : ℕ) : Prop := ∃ q, q % 2 = 1 ∧ (q = i ∨ q + 1 = i) ∧ (q = j ∨ q + 1 = j)
 
 /-- The second tour closes at 0: three switches. -/
-theorem exists_three (W : Wheel a b n P f h) (W' : Wheel a b n P' g h') (hn : 7 ≤ n)
-    (odd : n % 2 = 1) (h0 : h' = 0) : ∃ τ D, Beside n (n - 4) f g h' τ D ∧
-      (!τ (n - 4 - 1)) = (label false h ^^ τ 0) ∧
+theorem exists_three (W : Wheel a b n P f h) (W' : Wheel a b n P' g h') (hn : 6 ≤ n) (h0 : h' = 0) :
+    ∃ τ D, Beside n (n - 4) f g h' τ D ∧
+      (n % 2 = 1 → (!τ (n - 4 - 1)) = (label false h ^^ τ 0)) ∧
       ∀ F : A → Bool, W'.Keeps D F → ∀ z z', F z = F z' := by
   -- the three fibres outside the run, and where their switches lead
   have three_ : ∃ j₁ < n, ∃ j₂ < n, ∃ j₃ < n, (j₁ ≠ j₂ ∧ j₁ ≠ j₃ ∧ j₂ ≠ j₃) ∧
@@ -229,7 +228,8 @@ theorem exists_three (W : Wheel a b n P f h) (W' : Wheel a b n P' g h') (hn : 7 
         | exact h6.1.trans h7.1.symm
         | exact absurd (h6.2.1.symm.trans h7.2.1) (by decide)
         | exact absurd (h6.2.2.symm.trans h7.2.2) (by decide)
-  · have h4 : ¬ (n - 4 - 1) % 2 = 1 := by omega
+  · intro odd
+    have h4 : ¬ (n - 4 - 1) % 2 = 1 := by omega
     have h5 : n - 4 - 1 ≠ 0 := by omega
     simp only [τ, h4, h5, ite_false]
     simp
@@ -434,17 +434,15 @@ theorem moves_inj {K : AddSubgroup A} {Q : Equiv.Perm A} {G₀ G₁ : SimpleGrap
       | exact absurd e.symm (ad q2 t1.1)
       | exact absurd e.symm (ad q2 t1.2.1)
 
-/-- **Two steps equal to their own opposite, in a group of `4 n` elements with `n` odd**: three
-Hamilton cycles, for `n` from 7. -/
-theorem isHamiltonDecomposableInto_of_odd [Finite A] {s r : A} (ha : a + a = 0) (hb : b + b = 0)
+/-- **One class.** When `s` and `r`, or `s` and `-r`, have the same class modulo `K`, a theorem of
+`TwoOwnOpposites.lean` applies. -/
+theorem isHamiltonDecomposableInto_of_class [Finite A] {s r : A} (ha : a + a = 0) (hb : b + b = 0)
     (six : Apart ![s, r] a b) (gen : AddSubgroup.closure {s, r, a, b} = ⊤)
-    (card : Nat.card A = 4 * n) (odd : n % 2 = 1) (large : 7 ≤ n) :
+    (card : 12 ≤ Nat.card A) (c : (s : A ⧸ fibreGroup ha hb) = r ∨
+      (s : A ⧸ fibreGroup ha hb) + r = 0) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, a, b}) 3 := by
-  classical
   let K := fibreGroup ha hb
   have hK : Fibre K a b := fibre_fibreGroup ha hb six.a0 six.b0 six.ne
-  have mk0 : ∀ v, ((spot a b v : A) : A ⧸ K) = 0 := fun v =>
-    (QuotientAddGroup.eq_zero_iff _).2 ((hK.mem _).2 ⟨v, rfl⟩)
   -- the six neighbours
   have far : ∀ {m m' : Fin 2 × Bool}, m ≠ m' → (bif m.2 then ![s, r] m.1 else -![s, r] m.1) ≠
       bif m'.2 then ![s, r] m'.1 else -![s, r] m'.1 := fun h e => h (six.steps e)
@@ -468,15 +466,14 @@ theorem isHamiltonDecomposableInto_of_odd [Finite A] {s r : A} (ha : a + a = 0) 
   have in_ : ∀ {x y : A}, (x : A ⧸ K) = y → ∃ v, y = x + spot a b v := fun {x y} h => by
     obtain ⟨v, hv⟩ := (hK.mem _).1 (QuotientAddGroup.eq.1 h)
     exact ⟨v, by rw [← hv, add_neg_cancel_left]⟩
-  by_cases c1 : (s : A ⧸ K) = r
+  rcases c with c1 | c2
   · obtain ⟨v, hv⟩ := in_ c1
-    refine isHamiltonDecomposableInto_of_differ ha hb six.a0 six.b0 ?_ (differ ?_ hv) gen (by omega)
+    refine isHamiltonDecomposableInto_of_differ ha hb six.a0 six.b0 ?_ (differ ?_ hv) gen card
     · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or]
       simp only [not_false_eq_true, List.nodup_nil, and_true]
       tauto
     · rintro rfl
       exact sr (hv.trans (add_zero s)).symm
-  by_cases c2 : (s : A ⧸ K) + r = 0
   · obtain ⟨v, hv⟩ := in_ (x := s) (y := -r) (eq_neg_of_add_eq_zero_left c2)
     have e : ∀ y ∈ ({s, r, a, b} : Set A), y ∈ AddSubgroup.closure {s, -r, a, b} := by
       have m : ∀ y ∈ ({s, -r, a, b} : Set A), y ∈ AddSubgroup.closure {s, -r, a, b} := fun y hy =>
@@ -502,58 +499,83 @@ theorem isHamiltonDecomposableInto_of_odd [Finite A] {s r : A} (ha : a + a = 0) 
       tauto
     rw [eG]
     refine isHamiltonDecomposableInto_of_differ ha hb six.a0 six.b0 ?_ (differ ?_ hv) gen'
-      (by omega)
+      card
     · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, neg_neg]
       simp only [not_false_eq_true, List.nodup_nil, and_true]
       have := rr.symm
       tauto
     · rintro rfl
       exact sr' (hv.trans (add_zero s)).symm
-  -- the quotient has `n` classes
+
+/-- The classes of `s` and `r` generate the quotient. -/
+theorem closure_class {K : AddSubgroup A} {s r : A} (hK : Fibre K a b)
+    (gen : AddSubgroup.closure {s, r, a, b} = ⊤) :
+    AddSubgroup.closure {(s : A ⧸ K), (r : A ⧸ K)} = ⊤ := by
+  have mk0 : ∀ v, ((spot a b v : A) : A ⧸ K) = 0 := fun v =>
+    (QuotientAddGroup.eq_zero_iff _).2 ((hK.mem _).2 ⟨v, rfl⟩)
+  rw [← top_le_iff]
+  intro z _
+  obtain ⟨z, rfl⟩ := QuotientAddGroup.mk_surjective z
+  have hz : z ∈ AddSubgroup.closure {s, r, a, b} := gen ▸ AddSubgroup.mem_top z
+  induction hz using AddSubgroup.closure_induction with
+  | mem x hx =>
+    rcases hx with rfl | rfl | rfl | rfl
+    · exact AddSubgroup.subset_closure (by simp)
+    · exact AddSubgroup.subset_closure (by simp)
+    · exact (mk0 1).symm ▸ zero_mem _
+    · exact (mk0 2).symm ▸ zero_mem _
+  | zero => exact zero_mem _
+  | add x y _ _ h1 h2 => exact add_mem (h1 trivial) (h2 trivial)
+  | neg x _ h1 => exact neg_mem (h1 trivial)
+
+/-- The quotient has a quarter of the elements. -/
+theorem card_quotient [Finite A] {K : AddSubgroup A} (hK : Fibre K a b)
+    (card : Nat.card A = 4 * n) : Nat.card (A ⧸ K) = n := by
   have cK : Nat.card K = 4 := by
+    have h1 : (K : Set A) = Set.range (spot a b) := Set.ext fun z =>
+      (hK.mem z).trans ⟨fun ⟨v, hv⟩ => ⟨v, hv.symm⟩, fun ⟨v, hv⟩ => ⟨v, hv.symm⟩⟩
     have : Nat.card (Set.range (spot a b)) = Nat.card (Fin 4) :=
       Nat.card_congr (Equiv.ofInjective _ hK.inj).symm
-    rw [Nat.card_fin] at this
+    rw [Nat.card_fin, ← h1] at this
     exact this
-  have cB : Nat.card (A ⧸ K) = n := by
-    have := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup K
-    rw [cK, card] at this
-    omega
-  have twice : ∀ t : A, t ≠ -t → (t : A ⧸ K) + t ≠ 0 := by
-    intro t ht h1
-    have h2 : addOrderOf (t : A ⧸ K) ∣ 2 := addOrderOf_dvd_of_nsmul_eq_zero (by rw [two_nsmul, h1])
-    have h3 : addOrderOf (t : A ⧸ K) ∣ n := cB ▸ addOrderOf_dvd_natCard _
-    have h4 : addOrderOf (t : A ⧸ K) = 1 := by
-      have h5 := (Nat.dvd_prime Nat.prime_two).1 h2
-      rcases h5 with h5 | h5
-      · exact h5
-      · rw [h5] at h3
-        omega
-    obtain ⟨v, hv⟩ := (hK.mem _).1 ((QuotientAddGroup.eq_zero_iff t).1
-      (AddMonoid.addOrderOf_eq_one_iff.1 h4))
-    refine ht (eq_neg_of_add_eq_zero_left ?_)
-    rw [hv, ← spot_plus ha hb, plus_self]
-    rfl
-  have st : ColourSwitch.Steps (s : A ⧸ K) (r : A ⧸ K) := ⟨twice s ss, twice r rr, c1, c2⟩
-  have genB : AddSubgroup.closure {(s : A ⧸ K), (r : A ⧸ K)} = ⊤ := by
-    rw [← top_le_iff]
-    intro z _
-    obtain ⟨z, rfl⟩ := QuotientAddGroup.mk_surjective z
-    have hz : z ∈ AddSubgroup.closure {s, r, a, b} := gen ▸ AddSubgroup.mem_top z
-    induction hz using AddSubgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl | rfl | rfl
-      · exact AddSubgroup.subset_closure (by simp)
-      · exact AddSubgroup.subset_closure (by simp)
-      · exact (mk0 1).symm ▸ zero_mem _
-      · exact (mk0 2).symm ▸ zero_mem _
-    | zero => exact zero_mem _
-    | add x y _ _ h1 h2 => exact add_mem (h1 trivial) (h2 trivial)
-    | neg x _ h1 => exact neg_mem (h1 trivial)
-  -- its two Hamilton cycles, lifted
-  obtain ⟨H, hH⟩ := PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.1
-    (ColourSwitch.isHamiltonDecomposableInto_two st genB)
-  obtain ⟨h1, h2, h3⟩ := PaperLib.SimpleGraph.isHamiltonDecomposition_iff.1 hH
+  have := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup K
+  rw [cK, card] at this
+  omega
+
+/-- **The two Hamilton cycles of the quotient, lifted.** They come from switches `S`, and their moves
+with those round the fibres are the six neighbours. -/
+theorem exists_wheels [Finite A] {K : AddSubgroup A} {s r : A} (hK : Fibre K a b)
+    (six : Apart ![s, r] a b) (gen : AddSubgroup.closure {s, r, a, b} = ⊤)
+    (st : ColourSwitch.Steps (s : A ⧸ K) (r : A ⧸ K)) (card : Nat.card A = 4 * n) (hn : 3 ≤ n) :
+    ∃ (S : Set (A ⧸ K)) (P P' Q : Equiv.Perm A) (f g : ℕ → Fin 4 → A) (h h' : Fin 4),
+      ColourSwitch.Valid (s : A ⧸ K) (r : A ⧸ K) S ∧ Wheel a b n P f h ∧ Wheel a b n P' g h' ∧
+      (∀ z v, P (z + spot a b v) = P z + spot a b v) ∧
+      (∀ z v, P' (z + spot a b v) = P' z + spot a b v) ∧
+      (∀ y, (Q y = y + a ∧ Q.symm y = y + b) ∨ (Q y = y + b ∧ Q.symm y = y + a)) ∧
+      (∀ x y, (circulantGraph {s, r, a, b}).Adj x y ↔ ∃ m, y = move ![P, P', Q] x m) ∧
+      (∀ x, Function.Injective (move ![P, P', Q] x)) ∧
+      ∀ z : A, ∀ t ∈ ({s, -s, r, -r} : Set A),
+        (ColourSwitch.switched (s : A ⧸ K) (r : A ⧸ K) S).Adj (z : A ⧸ K)
+          ((z + t : A) : A ⧸ K) → z + t = P z ∨ z + t = P.symm z := by
+  classical
+  have ha := hK.ha
+  have hb := hK.hb
+  have ab := six.ne
+  have cB := card_quotient hK card
+  obtain ⟨T, V, C₁, C₂⟩ := st.good (closure_class hK gen)
+  have e' := ColourSwitch.sup_switched (S := T) st
+  let H : Fin 2 → SimpleGraph (A ⧸ K) :=
+    ![ColourSwitch.switched (s : A ⧸ K) (r : A ⧸ K) T, ColourSwitch.switched (r : A ⧸ K) s T]
+  have key : ∀ {L}, L ≤ circulantGraph {(s : A ⧸ K), (r : A ⧸ K)} →
+      (∀ x, (L.neighborSet x).encard = 2) → L.Connected →
+        PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph
+          (circulantGraph {(s : A ⧸ K), (r : A ⧸ K)}) L := fun h1 h2 h3 =>
+    PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
+      ⟨inferInstance, inferInstance, ⟨h1, h2⟩, h3⟩
+  have h1 : ∀ i, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph
+      (circulantGraph {(s : A ⧸ K), (r : A ⧸ K)}) (H i) := Fin.forall_fin_two.2
+    ⟨key (e' ▸ le_sup_left) (ColourSwitch.encard_neighborSet st V) C₁,
+      key (e' ▸ le_sup_right) (ColourSwitch.encard_neighborSet st.symm V.symm) C₂⟩
   let S : Set A := {s, -s, r, -r}
   have neg : ∀ t ∈ S, -t ∈ S := by
     rintro t (rfl | rfl | rfl | rfl) <;> simp [S]
@@ -586,20 +608,55 @@ theorem isHamiltonDecomposableInto_of_odd [Finite A] {s r : A} (ha : a + a = 0) 
     rw [← W.add, plus_right_zero]
   have cover : ∀ x : A, ∀ t ∈ S, (H 0).Adj (x : A ⧸ K) ((x + t : A) : A ⧸ K) ∨
       (H 1).Adj (x : A ⧸ K) ((x + t : A) : A ⧸ K) := fun x t ht => by
-    have h5 : (⨆ i, H i).Adj (x : A ⧸ K) ((x + t : A) : A ⧸ K) := by
-      rw [h3, base]
+    have h5 : (H 0 ⊔ H 1).Adj (x : A ⧸ K) ((x + t : A) : A ⧸ K) := by
+      change (ColourSwitch.switched _ _ T ⊔ ColourSwitch.switched _ _ T).Adj _ _
+      rw [e', base]
       exact ⟨t, ht, rfl⟩
-    rwa [iSup_adj, Fin.exists_fin_two] at h5
+    exact h5
   have dis : ∀ x y, (H 0).Adj x y → (H 1).Adj x y → False := fun x y h4 h5 =>
-    disjoint_left.1 (h2 (by decide : (0 : Fin 2) ≠ 1)) x y h4 h5
+    disjoint_left.1 (ColourSwitch.disjoint_switched st) x y h4 h5
   have hG := moves_adj ha hb six neg cover out out' all all' turn
   have inj := moves_inj hK six.ne edge edge' back back' dis turn
+  exact ⟨T, P, P', Q, f, g, h, h', V, W, W', add, add', turn, hG, inj, all⟩
+
+/-- **Two steps equal to their own opposite, in a group of `4 n` elements with `n` odd**: three
+Hamilton cycles, for `n` from 7. -/
+theorem isHamiltonDecomposableInto_of_odd [Finite A] {s r : A} (ha : a + a = 0) (hb : b + b = 0)
+    (six : Apart ![s, r] a b) (gen : AddSubgroup.closure {s, r, a, b} = ⊤)
+    (card : Nat.card A = 4 * n) (odd : n % 2 = 1) (large : 7 ≤ n) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, a, b}) 3 := by
+  let K := fibreGroup ha hb
+  have hK : Fibre K a b := fibre_fibreGroup ha hb six.a0 six.b0 six.ne
+  by_cases c1 : (s : A ⧸ K) = r
+  · exact isHamiltonDecomposableInto_of_class ha hb six gen (by omega) (Or.inl c1)
+  by_cases c2 : (s : A ⧸ K) + r = 0
+  · exact isHamiltonDecomposableInto_of_class ha hb six gen (by omega) (Or.inr c2)
+  have cB := card_quotient hK card
+  have ss : s ≠ -s := fun e => absurd (six.steps (a₁ := (0, true)) (a₂ := (0, false)) e) (by decide)
+  have rr : r ≠ -r := fun e => absurd (six.steps (a₁ := (1, true)) (a₂ := (1, false)) e) (by decide)
+  have twice : ∀ t : A, t ≠ -t → (t : A ⧸ K) + t ≠ 0 := by
+    intro t ht h1
+    have h2 : addOrderOf (t : A ⧸ K) ∣ 2 := addOrderOf_dvd_of_nsmul_eq_zero (by rw [two_nsmul, h1])
+    have h3 : addOrderOf (t : A ⧸ K) ∣ n := cB ▸ addOrderOf_dvd_natCard _
+    have h4 : addOrderOf (t : A ⧸ K) = 1 := by
+      have h5 := (Nat.dvd_prime Nat.prime_two).1 h2
+      rcases h5 with h5 | h5
+      · exact h5
+      · rw [h5] at h3
+        omega
+    obtain ⟨v, hv⟩ := (hK.mem _).1 ((QuotientAddGroup.eq_zero_iff t).1
+      (AddMonoid.addOrderOf_eq_one_iff.1 h4))
+    refine ht (eq_neg_of_add_eq_zero_left ?_)
+    rw [hv, ← spot_plus ha hb, plus_self]
+    rfl
+  obtain ⟨S, P, P', Q, f, g, h, h', -, W, W', add, add', turn, hG, inj, -⟩ :=
+    exists_wheels hK six gen ⟨twice s ss, twice r rr, c1, c2⟩ card (by omega)
   by_cases c0 : h' = 0
-  · obtain ⟨τ, D, B, last, second⟩ := exists_three W W' large odd c0
-    exact B.isHamiltonDecomposableInto W W' (by omega) (by omega) ha hb ab add add' turn hG inj
-      (by omega) last second
-  · obtain ⟨τ, D, B, last, second⟩ := exists_one W W' (by omega) odd c0
-    exact B.isHamiltonDecomposableInto W W' (by omega) (by omega) ha hb ab add add' turn hG inj
-      (by omega) last second
+  · obtain ⟨τ, D, B, last, second⟩ := exists_three W W' (by omega) c0
+    exact B.isHamiltonDecomposableInto W W' (by omega) (by omega) ha hb six.ne add add' turn hG inj
+      (fun F K => K.one_long (by omega) (by omega) (last odd)) second
+  · obtain ⟨τ, D, B, last, second⟩ := exists_one W W' (by omega) c0
+    exact B.isHamiltonDecomposableInto W W' (by omega) (by omega) ha hb six.ne add add' turn hG inj
+      (fun F K => K.one_long (by omega) (by omega) last) second
 
 end FibreSwitches
