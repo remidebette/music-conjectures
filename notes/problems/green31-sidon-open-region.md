@@ -112,7 +112,10 @@ group. A proof for these groups needs a new construction, not a larger search.
     quadratic sections reaches 3 vanishing pairs out of 1953, never 0. An exact search does find
     one: `(ℤ / 4) ^ 3 × (ℤ / 2) ^ 6` has a Sidon set of `64 = √n` elements.
   - A simple formula for `q = 8`: the 64 points `(x, y ^ 3, y, y ^ 5 + x ^ 2 y ^ 2)` of
-    `W₂(F₈) × F₈ ^ 2`, checked directly in the group (`scripts/sidon_witt_sections.py`). It works
+    `W₂(F₈) × F₈ ^ 2`, proved in Lean (`MusicConjectures/Chords/SidonWittSections.lean`,
+    `WittTwo.exists_isBabaiSosSidon_pi_zmod_four_three_prod_two_six`, from the general criterion
+    `WittTwo.isBabaiSosSidon_sectionFinset_iff` and `WittTwo.isBabaiSosSidon_sectionY3Y5`) and
+    checked in `scripts/sidon_witt_sections.py`. It works
     because `Tr(r / (r ^ 2 + r + 1)) = 1` for every `r` of `F₈` outside `{0, 1}`. The same formula
     fails for `q = 4, 16, 32, 64, 128`.
   - So `q = 2, 4, 8` all have a quadratic section of `√n` elements. For `q = 16` it is
