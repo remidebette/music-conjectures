@@ -93,6 +93,12 @@ Pages are those of the arXiv versions where there is one.
   of the group). The web of a chord on `n` notes is a Cayley graph of the dihedral group of order
   `2 n` whose connection set is made of reflections, and the automorphisms of that group act on
   the reflections as `x ↦ u x + t`: so every odd `q p` and every odd `q p r` (105, 165, …) is BCI.
+- I. Kovács, G. Somlai, "Dihedral groups of square-free order are DCI-groups", arXiv:2509.02778
+  (2025, preprint), Theorem 1.3 (p. 2): for `n > 1` odd and squarefree the dihedral group of
+  order `2 n` is DCI. By the same reflection argument as for Morris's theorem, every odd
+  squarefree `n` is BCI (105, 165, 1155, …). For even `n > 2` the dihedral group is not DCI (their
+  remark, p. 1); its CI property for `n` = 30 or 42 was not found, and their Section 4 assumes `n`
+  odd (p. 9). `bci-2qp-draft.md` derives from their Theorem 2.3 (p. 4) the coloured form used there.
 - E. Dobson, "On the Cayley isomorphism problem", Discrete Math. 247 (2002), 107–116,
   Theorem 22 (pp. 114–115): for `n = q₁ ⋯ q_s` a product of distinct primes with
   `gcd(n, φ(n)) = 1`, a prime `p` dividing `φ(n)` with `p < q₁` and `p q₁ ⋯ q_i < q_{i+1}`, and
@@ -226,7 +232,8 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   explicit renamings only.
 - *If.* Known for the primes, 4, 9, `2 p`, the `n` with `gcd(n, φ(n)) = 1` (15, 33, 35, …;
   Pálfy's theorem, above) and the odd products of two or three distinct primes (21, 39, 105, …;
-  Morris's theorem, above). **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
+  Morris's theorem, above), and every odd squarefree `n` (Kovács and Somlai's preprint, above).
+  **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
   every `2 p` with `p` an odd prime (`isBCI_twicePrime`, by our own argument, below), **every
   product `q p` of two distinct primes** (`isBCI_primeProduct`, our own argument, below: 15, 21,
   33, 35, 39, 51, 55, 57, …, and `2 p` again), **every `4 p` with `p ≥ 5` prime**
@@ -234,7 +241,9 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   computation (`isBCI_four` … `isBCI_fifteen`); so every such `n ≤ 29`. Computed for every such
   `n ≤ 30`. Open in Lean: the products of three or more primes (`2 q p`, `4 q p`, `q p r`, …):
   30, 42, 60, 66, 70, …. The first not found in the papers above: 20, 28, 30, 42, 44; of these
-  this note proves the `4 p`. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
+  this note proves the `4 p`. With Kovács and Somlai, what remains open is `2 m` and `4 m` for `m` odd,
+  squarefree and with at least two prime factors; `bci-2qp-draft.md` reduces `2 m` to a statement
+  about the odd part of the web group. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
   BCI analogue of Muzychuk's theorem.
 
 ## Sliding pairs: one family of examples for every `p`
@@ -267,7 +276,7 @@ hand: an affine map must fix `H` and the two notes outside it.
 
 Both checked numerically for `p` up to 13 (169 and 117 notes) before the general proof.
 
-## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`)
+## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`, `BCITwoQP.lean`, `BCITwoM.lean`)
 
 | Statement | Lean | State |
 |---|---|---|
@@ -300,6 +309,9 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | `q < p`, any `q`: a `p`-group through adding `q` lies in the fiber translations; a fiber translation keeping the blocks moves the split classes of every block alike | `le_fib_of_isPGroup`, `exists_conj_fib'`, `exists_emb_of_isSplit` (`BCIFiberSylow`) | proved |
 | Four times a prime, `p²` dividing it: two split classes differ by `2`; with at most one, the endgame of `q p` (`ZMod 4` DCI and BCI, by computation); with two, the even notes reduce to `2 p` | `two_mul_sub_eq_zero`, `affineEquiv_of_cols'`, `affineEquiv_of_twoSplit` (`BCIFourPTwoSplit`) | proved |
 | **Every `4 p` is BCI** (`p ≥ 5` prime; 12 by computation) | `isBCI_fourP` (`BCIFourPTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
+| `2 q p` (42, 66, 78, …), pieces: `ZMod 6` DCI by computation; a chord periodic outside a subgroup (kind W) or built on a smaller chord along a coprime factor (kind T) has a non-affine web symmetry; kind W puts the split cosets in the subgroup. Plan and tests: `notes/problems/bci-2qp-draft.md` | `z6_dci`, `dci_six`, `exists_nonaffine_of_isWreath`, `mem_of_isSplit`, `keepsWeb_prodMap_of_isTensor`, `not_affine_of_crt` (`BCITwoQP`) | proved |
+| Two-sided conjugacy of the copies of `ZMod n` in the group of a web (two-sided form of Muzychuk's Theorem 3.2), for squarefree `n` | `WebConjugacy`, `squarefreeWebConjugacyConjecture` (`BCITwoQP`) | stated; open |
+| `2 m`, `m` odd: the multiplier that removes a twist keeps the web, given `λ` a multiplier of both halves and a target for each block; `r α ∈ P` gives `α ∈ P` for `r` prime to `m` (draft, case (ii b)); Lemma 2 (the odd part decides), its web part and conjugation; Lemma 3's group step (Hall's conjugacy theorem, from PaperLib) | `keepsWeb_twistMul`, `exists_target`, `mem_of_nsmul_mem`, `periods_of_keepsWeb_classSwap`, `keepsWeb_lemma2`, `classShift_conj_add`, `exists_conj_eq_of_coprime` (`BCITwoM`) | proved |
 | The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for products of three or more primes (30, 42, 60, 66, 70, …) |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
