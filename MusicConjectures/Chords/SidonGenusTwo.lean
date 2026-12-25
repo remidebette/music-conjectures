@@ -1949,6 +1949,258 @@ theorem finite_and_natCard_classGroup_le [Fintype F] [DecidableEq F]
 
 end ClassGroupBound
 
+section UnconditionalFamilies
+
+/-- In a finite field of characteristic `≠ 2`, if `-1` is not a square then for every `y ≠ 0`,
+either `y` or `-y` is a square. -/
+lemma isSquare_or_isSquare_neg [Fintype F] (h2 : (2 : F) ≠ 0) (hm1 : ¬ IsSquare (-1 : F))
+    {y : F} (hy : y ≠ 0) : IsSquare y ∨ IsSquare (-y) := by
+  by_contra h
+  push Not at h
+  obtain ⟨h1, h2'⟩ := h
+  have hrc_ne : ringChar F ≠ 2 := fun heq => h2 (by
+    have : CharP F 2 := heq ▸ ringChar.charP F
+    exact CharP.cast_eq_zero F 2)
+  have hcard_odd : Odd (Fintype.card F) := by
+    rcases Nat.even_or_odd (Fintype.card F) with hev | hodd
+    · exfalso
+      obtain ⟨n, hprime, hn⟩ := FiniteField.card F (ringChar F)
+      have hd2 : 2 ∣ (ringChar F) ^ (n : ℕ) := by rw [← hn]; exact even_iff_two_dvd.1 hev
+      have h2eq : 2 = ringChar F :=
+        (Nat.prime_dvd_prime_iff_eq Nat.prime_two hprime).1
+          (Nat.Prime.dvd_of_dvd_pow Nat.prime_two hd2)
+      exact hrc_ne h2eq.symm
+    · exact hodd
+  have hsq_half : ∀ z : F, z ≠ 0 →
+      z ^ (Fintype.card F / 2) = 1 ∨ z ^ (Fintype.card F / 2) = -1 := by
+    intro z hz
+    have hdiv_eq : Fintype.card F / 2 = (Fintype.card F - 1) / 2 := by
+      obtain ⟨k, hk⟩ := hcard_odd; omega
+    have hcard_even : Even (Fintype.card F - 1) := by
+      obtain ⟨k, hk⟩ := hcard_odd; exact ⟨k, by omega⟩
+    have hsq1 : (z ^ (Fintype.card F / 2)) ^ 2 = 1 := by
+      rw [hdiv_eq, ← pow_mul, mul_comm, Nat.mul_div_cancel' (even_iff_two_dvd.1 hcard_even)]
+      exact FiniteField.pow_card_sub_one_eq_one z hz
+    exact sq_eq_one_iff.1 hsq1
+  have hchar : ∀ z : F, z ≠ 0 → ¬ IsSquare z → z ^ (Fintype.card F / 2) = -1 := by
+    intro z hz hns
+    rcases hsq_half z hz with hpos | hneg
+    · exfalso; exact hns ((FiniteField.isSquare_iff hrc_ne hz).2 hpos)
+    · exact hneg
+  have heq : (-y) ^ (Fintype.card F / 2) = (-1) ^ (Fintype.card F / 2) *
+      y ^ (Fintype.card F / 2) := by
+    rw [← mul_pow, neg_one_mul]
+  rw [hchar (-y) (neg_ne_zero.2 hy) h2', hchar (-1) (neg_ne_zero.2 one_ne_zero) hm1,
+    hchar y hy h1] at heq
+  apply h2
+  linear_combination -heq
+
+/-- Over any finite field `F` with `char F ≠ 2` and `¬ IsSquare (-1 : F)` (i.e. `|F| ≡ 3 (mod 4)`),
+every odd polynomial `f` (`f(-x) = -f(x)`) has `IsSquare (f.eval x)` for at least `(|F| + 1) / 2`
+elements `x ∈ F`. -/
+lemma card_filter_isSquare_of_odd_of_not_isSquare_neg_one [Fintype F] [DecidableEq F]
+    (h2 : (2 : F) ≠ 0) (hm1 : ¬ IsSquare (-1 : F)) (hodd : ∀ x : F, f.eval (-x) = -f.eval x) :
+    Fintype.card F + 1 ≤
+      2 * (haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+           #(univ.filter fun x : F => IsSquare (f.eval x))) := by
+  classical
+  let ind : F → ℕ := fun x => if IsSquare (f.eval x) then 1 else 0
+  have hsum : ∑ x : F, ind x = #(univ.filter fun x : F => IsSquare (f.eval x)) := by
+    simp [ind, Finset.sum_boole]
+  have hinv : ∑ x : F, ind (-x) = ∑ x : F, ind x :=
+    Equiv.sum_comp (Equiv.neg F) ind
+  have hpw : ∀ x : F, (if x = 0 then 2 else 1) ≤ ind x + ind (-x) := by
+    intro x
+    by_cases hx : x = 0
+    · subst hx
+      have hf0 : f.eval 0 = 0 := by
+        have := hodd 0; rw [neg_zero] at this
+        have h2f : (2 : F) * f.eval 0 = 0 := by linear_combination this
+        exact (mul_eq_zero.1 h2f).resolve_left h2
+      simp [ind, hf0]
+    · simp only [hx, ↓reduceIte, ind]
+      by_cases hfx : f.eval x = 0
+      · simp [hodd x, hfx]
+      · rcases isSquare_or_isSquare_neg h2 hm1 hfx with hs | hs
+        · rw [ite_eq_left hs]; omega
+        · rw [hodd x, ite_eq_left hs]; omega
+  have htot : ∑ x : F, (if x = 0 then 2 else 1) ≤ ∑ x : F, (ind x + ind (-x)) :=
+    Finset.sum_le_sum fun x _ => hpw x
+  have hlhs : ∑ x : F, (if x = 0 then 2 else 1) = Fintype.card F + 1 := by
+    have : ∀ x : F, (if x = 0 then 2 else 1) = 1 + (if x = 0 then 1 else 0) := by
+      intro x; split_ifs <;> rfl
+    simp_rw [this]
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one,
+      Finset.sum_ite_eq', ite_eq_left (mem_univ 0)]
+  rw [hlhs, Finset.sum_add_distrib, hinv, hsum, ← two_mul] at htot
+  refine htot.trans_eq ?_
+  congr 2
+  ext x; simp
+
+/-- For any field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and `a² - 4b ≠ 0`, the odd degree-5 polynomial
+`X⁵ + a X³ + b X` is squarefree. -/
+lemma squarefree_X_pow_five_add_odd {a b : F} (h2 : (2 : F) ≠ 0) (hb : b ≠ 0)
+    (hdisc : a ^ 2 - 4 * b ≠ 0) :
+    Squarefree (X ^ 5 + C a * X ^ 3 + C b * X) := by
+  let q : F[X] := X ^ 2 + C a * X + C b
+  let g : F[X] := q.comp (X ^ 2)
+  have hfg : X ^ 5 + C a * X ^ 3 + C b * X = X * g := by
+    simp [g, q, pow_two]; ring
+  have hcop_X_g : IsCoprime (X : F[X]) g :=
+    ⟨-C b⁻¹ * (X ^ 3 + C a * X), C b⁻¹, by
+      have hg : g = X ^ 4 + C a * X ^ 2 + C b := by simp [g, q]; ring
+      rw [hg]
+      have : -C b⁻¹ * (X ^ 3 + C a * X) * X + C b⁻¹ * (X ^ 4 + C a * X ^ 2 + C b) =
+          C b⁻¹ * C b := by ring
+      rw [this, ← map_mul, inv_mul_cancel₀ hb, map_one]⟩
+  have hsqf_X : Squarefree (X : F[X]) := (irreducible_X).squarefree
+  have hcop_q_q' : IsCoprime q q.derivative := by
+    have hq' : q.derivative = C (2 : F) * X + C a := by
+      simp [q, derivative_add, derivative_mul, derivative_pow]
+    refine ⟨-C (4 * (a ^ 2 - 4 * b)⁻¹), C ((a ^ 2 - 4 * b)⁻¹) * (C (2 : F) * X + C a), ?_⟩
+    rw [hq']
+    have hlin : -C (4 * (a ^ 2 - 4 * b)⁻¹) * (X ^ 2 + C a * X + C b) +
+        C (a ^ 2 - 4 * b)⁻¹ * (C (2 : F) * X + C a) * (C (2 : F) * X + C a) =
+        C (a ^ 2 - 4 * b)⁻¹ * C (a ^ 2 - 4 * b) := by
+      simp only [map_sub, map_mul, map_pow, map_ofNat]; ring
+    change -C (4 * (a ^ 2 - 4 * b)⁻¹) * (X ^ 2 + C a * X + C b) +
+        C (a ^ 2 - 4 * b)⁻¹ * (C (2 : F) * X + C a) * (C (2 : F) * X + C a) = 1
+    rw [hlin, ← map_mul, inv_mul_cancel₀ hdisc, map_one]
+  have hcop_g_q' : IsCoprime g (q.derivative.comp (X ^ 2)) := by
+    obtain ⟨u, v, huv⟩ := hcop_q_q'
+    refine ⟨u.comp (X ^ 2), v.comp (X ^ 2), ?_⟩
+    have := congrArg (fun p : F[X] => p.comp (X ^ 2)) huv
+    simpa [g, Polynomial.add_comp, Polynomial.mul_comp, Polynomial.one_comp] using this
+  have hcop_g_g' : IsCoprime g g.derivative := by
+    have hg' : g.derivative = C (2 : F) * X * q.derivative.comp (X ^ 2) := by
+      rw [show g = q.comp (X ^ 2) from rfl, derivative_comp, derivative_X_pow]
+      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    rw [hg']
+    have h2_unit : IsCoprime g (C (2 : F)) :=
+      ⟨0, C (2 : F)⁻¹, by rw [zero_mul, zero_add, ← map_mul, inv_mul_cancel₀ h2, map_one]⟩
+    exact (h2_unit.mul_right hcop_X_g.symm).mul_right hcop_g_q'
+  have hsqf_g : Squarefree g := ((Polynomial.separable_def g).2 hcop_g_g').squarefree
+  rw [hfg]
+  exact squarefree_mul_iff.2 ⟨hcop_X_g.isRelPrime, hsqf_X, hsqf_g⟩
+
+/-- For any field `F` with `(5 : F) ≠ 0` and `c ≠ 0`, `X⁵ - C c` is squarefree. -/
+lemma squarefree_X_pow_five_sub_C {c : F} (h5 : (5 : F) ≠ 0) (hc : c ≠ 0) :
+    Squarefree (X ^ 5 - C c) := by
+  have hcop : IsCoprime (X ^ 5 - C c) (X ^ 5 - C c).derivative := by
+    have hd : (X ^ 5 - C c).derivative = C (5 : F) * X ^ 4 := by
+      simp [derivative_sub, derivative_pow]
+    rw [hd]
+    refine ⟨-C c⁻¹, C (c⁻¹ * (5 : F)⁻¹) * X, ?_⟩
+    have hlin : -C c⁻¹ * (X ^ 5 - C c) + C (c⁻¹ * (5 : F)⁻¹) * X * (C (5 : F) * X ^ 4) =
+        C c⁻¹ * C c := by
+      simp only [map_mul]
+      have : C (5 : F)⁻¹ * C (5 : F) = 1 := by rw [← map_mul, inv_mul_cancel₀ h5, map_one]
+      linear_combination C c⁻¹ * X ^ 5 * this
+    rw [hlin, ← map_mul, inv_mul_cancel₀ hc, map_one]
+  exact ((Polynomial.separable_def _).2 hcop).squarefree
+
+/-- When `gcd(5, |F| - 1) = 1` and `char F ≠ 2`, `x ↦ x⁵ - c` is a bijection on `F`, so
+`2 * #{x ∈ F | IsSquare (x⁵ - c)} = |F| + 1`. -/
+lemma card_filter_isSquare_X_pow_five_sub_C [Fintype F] [DecidableEq F]
+    (h2 : (2 : F) ≠ 0) (hcop : Nat.Coprime 5 (Fintype.card F - 1)) (c : F) :
+    2 * (haveI := Classical.decPred (fun x : F => IsSquare ((X ^ 5 - C c).eval x))
+         #(univ.filter fun x : F => IsSquare ((X ^ 5 - C c).eval x))) =
+      Fintype.card F + 1 := by
+  classical
+  have hbij_pow : Function.Bijective (fun x : F => x ^ 5) := by
+    refine Finite.injective_iff_bijective.1 ?_
+    intro x y hxy
+    dsimp only at hxy
+    by_cases hx : x = 0
+    · subst hx
+      have : y ^ 5 = 0 := by simpa using hxy.symm
+      exact (eq_zero_of_pow_eq_zero this).symm
+    · have hy : y ≠ 0 := by
+        intro h0; rw [h0, zero_pow (by decide)] at hxy; exact hx (eq_zero_of_pow_eq_zero hxy)
+      have hord : (x * y⁻¹) ^ 5 = 1 := by
+        rw [mul_pow, inv_pow, hxy, mul_inv_cancel₀ (pow_ne_zero 5 hy)]
+      have hcard_one : (x * y⁻¹) ^ (Fintype.card F - 1) = 1 :=
+        FiniteField.pow_card_sub_one_eq_one _ (mul_ne_zero hx (inv_ne_zero hy))
+      have h1 : (x * y⁻¹) ^ Nat.gcd 5 (Fintype.card F - 1) = 1 := by
+        rw [← orderOf_dvd_iff_pow_eq_one]
+        exact Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hord) (orderOf_dvd_of_pow_eq_one hcard_one)
+      rw [hcop.gcd_eq_one, pow_one] at h1
+      exact mul_inv_eq_one₀ hy |>.1 h1
+  have hbij : Function.Bijective (fun x : F => (X ^ 5 - C c).eval x) := by
+    have : (fun x : F => (X ^ 5 - C c).eval x) = (fun y => y - c) ∘ (fun x : F => x ^ 5) := by
+      ext x; simp
+    rw [this]
+    exact (Equiv.subRight c).bijective.comp hbij_pow
+  let e := Equiv.ofBijective _ hbij
+  have hcard_eq : #(univ.filter fun x : F => IsSquare ((X ^ 5 - C c).eval x)) =
+      #(univ.filter fun y : F => IsSquare y) := by
+    refine Finset.card_bij (fun x _ => e x) ?_ ?_ ?_
+    · intro x hx; simp only [mem_filter, mem_univ, true_and] at hx ⊢; exact hx
+    · intro x₁ _ x₂ _ h; exact e.injective h
+    · intro y hy
+      refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
+      simp only [mem_filter, mem_univ, true_and] at hy ⊢
+      have h := e.apply_symm_apply y
+      change (X ^ 5 - C c).eval (e.symm y) = y at h
+      rwa [h]
+  suffices hmain : 2 * #(univ.filter fun x : F => IsSquare ((X ^ 5 - C c).eval x)) =
+      Fintype.card F + 1 by
+    convert hmain using 2
+    congr 1; ext x; simp
+  rw [hcard_eq]
+  -- Standard count: `|{y : F | IsSquare y}| = (|F| + 1) / 2` in char `≠ 2`.
+  have hsplit : #(univ.filter fun y : F => IsSquare y) =
+      1 + #(univ.filter fun y : F => y ≠ 0 ∧ IsSquare y) := by
+    have hdisj : Disjoint ({0} : Finset F) (univ.filter fun y : F => y ≠ 0 ∧ IsSquare y) := by
+      simp
+    have hunion : (univ.filter fun y : F => IsSquare y) =
+        {0} ∪ (univ.filter fun y : F => y ≠ 0 ∧ IsSquare y) := by
+      ext y; simp only [mem_filter, mem_univ, true_and, mem_union, mem_singleton]
+      by_cases hy : y = 0 <;> simp [hy]
+    rw [hunion, Finset.card_union_of_disjoint hdisj, Finset.card_singleton]
+  have hhalf : 2 * #(univ.filter fun y : F => y ≠ 0 ∧ IsSquare y) = Fintype.card F - 1 := by
+    have hsq_eq : ∀ y : F, (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y).card =
+        if y ≠ 0 ∧ IsSquare y then 2 else 0 := by
+      intro y
+      by_cases h : y ≠ 0 ∧ IsSquare y
+      · rw [ite_eq_left h]
+        obtain ⟨hy, r, hr⟩ := h
+        have hr0 : r ≠ 0 := fun h0 => hy (by rw [hr, h0, zero_mul])
+        have hne : r ≠ -r := fun heq => by
+          have : (2 : F) * r = 0 := by linear_combination heq
+          exact (mul_eq_zero.1 this).elim h2 hr0
+        have hset : (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y) = {r, -r} := by
+          ext x
+          simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, hr, ← sq]
+          constructor
+          · rintro ⟨-, hsq⟩; exact sq_eq_sq_iff_eq_or_eq_neg.1 hsq
+          · rintro (rfl | rfl)
+            · exact ⟨hr0, rfl⟩
+            · exact ⟨neg_ne_zero.2 hr0, neg_sq r⟩
+        rw [hset, Finset.card_pair hne]
+      · rw [ite_eq_right h, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+        intro x _ ⟨hx0, hsq⟩
+        exact h ⟨by rw [← hsq]; exact pow_ne_zero 2 hx0, x, by rw [← hsq, sq]⟩
+    have hsum : ∑ y : F, (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y).card =
+        Fintype.card F - 1 := by
+      have h1 : ∑ y : F, (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y).card =
+          #(univ.filter fun x : F => x ≠ 0) := by
+        simp_rw [Finset.card_filter]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun x _ => ?_
+        by_cases hx : x ≠ 0 <;> simp [hx]
+      rw [h1]
+      have : (univ.filter fun x : F => x ≠ 0) = univ.erase 0 := by ext x; simp
+      rw [this, Finset.card_erase_of_mem (mem_univ 0), Finset.card_univ]
+    simp_rw [hsq_eq] at hsum
+    rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, smul_eq_mul,
+      mul_comm] at hsum
+    exact hsum
+  have hpos : 1 ≤ Fintype.card F := Fintype.card_pos
+  omega
+
+end UnconditionalFamilies
+
 end HypRing
 
 end HypRingDef

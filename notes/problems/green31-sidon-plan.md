@@ -250,8 +250,15 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     `Finite (ClassGroup (HypRing f))` and `|ClassGroup (HypRing f)| ≤ 3 q² + q + 1 ≤ 4 q²` (no
     Weil bound needed).
 - **Wired into `GreenSidon.lean`** (keeping `abelianStatement_of` at 15 minimal cases):
-  `abelianStatement_of_surjective_genusTwo` and `abelianStatement_of_addEquiv_genusTwo` (whenever
-  `|F| ≤ 50 * #{x ∈ F | IsSquare (f.eval x)}`, so `0.01 √|J| ≤ 0.02 |F| ≤ |S|`).
+  - `abelianStatement_of_surjective_genusTwo` and `abelianStatement_of_addEquiv_genusTwo` (whenever
+    `|F| ≤ 50 * #{x ∈ F | IsSquare (f.eval x)}`, so `0.01 √|J| ≤ 0.02 |F| ≤ |S|`);
+  - **Unconditional `|S| ≥ (q + 1) / 2` families** (no Weil bound needed):
+    - `abelianStatement_of_addEquiv_genusTwo_pow5_sub`: `C : y² = x⁵ - c` (`c ≠ 0`) over every `𝔽_q`
+      with `char F ≠ 2, 5` and `gcd(5, q - 1) = 1` (`x ↦ x⁵ - c` is bijective, so
+      `2 |S| = q + 1`);
+    - `abelianStatement_of_addEquiv_genusTwo_odd`: 2-parameter family
+      `C : y² = x⁵ + a x³ + b x` (`b ≠ 0`, `a² - 4b ≠ 0`) over every `𝔽_q` with
+      `¬ IsSquare (-1 : F)` (i.e. `q ≡ 3 (mod 4)`, so `f(-x) = -f(x)` forces `2 |S| ≥ q + 1`).
 
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 

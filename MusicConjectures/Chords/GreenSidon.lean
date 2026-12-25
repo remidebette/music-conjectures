@@ -927,6 +927,62 @@ theorem abelianStatement_of_addEquiv_genusTwo {F : Type*} [Field F] [Fintype F]
   rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
   exact (SidonGenusTwo.HypRing.finite_and_natCard_classGroup_le h2 hf hsqf).2
 
+/-- **Unconditional genus-2 family `y² = x⁵ - c`:** for every finite field `F` with
+`char F ≠ 2, 5` and `gcd(5, |F| - 1) = 1`, and every `c ∈ Fˣ`, `x ↦ x⁵ - c` is bijective on `F`,
+so `|S| = (|F| + 1) / 2 ≥ |F| / 50` and every group isomorphic to
+`Additive (ClassGroup (SidonGenusTwo.HypRing (X ^ 5 - C c)))` satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_genusTwo_pow5_sub {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {c : F} (h2 : (2 : F) ≠ 0) (h5 : (5 : F) ≠ 0)
+    (hcop : Nat.Coprime 5 (Fintype.card F - 1)) (hc : c ≠ 0)
+    [IsDomain (SidonGenusTwo.HypRing (Polynomial.X ^ 5 - Polynomial.C c))]
+    (e : G ≃+ Additive (ClassGroup (SidonGenusTwo.HypRing (Polynomial.X ^ 5 - Polynomial.C c)))) :
+    AbelianStatement G := by
+  have hf : (Polynomial.X ^ 5 - Polynomial.C c).natDegree = 5 := by
+    have h1 : (Polynomial.C c : Polynomial F).natDegree < (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+      simp
+    rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt h1, Polynomial.natDegree_X_pow]
+  have hsqf : Squarefree (Polynomial.X ^ 5 - Polynomial.C c) :=
+    SidonGenusTwo.HypRing.squarefree_X_pow_five_sub_C h5 hc
+  refine abelianStatement_of_addEquiv_genusTwo h2 hf hsqf e ?_
+  have hcnt := SidonGenusTwo.HypRing.card_filter_isSquare_X_pow_five_sub_C h2 hcop c
+  omega
+
+/-- **Unconditional 2-parameter genus-2 family `y² = x⁵ + a x³ + b x`:** for every finite field `F`
+with `|F| ≡ 3 (mod 4)` (expressed as `¬ IsSquare (-1 : F)`), every `a, b ∈ F` with `b ≠ 0` and
+`a² - 4b ≠ 0`, `|S| ≥ (|F| + 1) / 2` and every group isomorphic to
+`Additive (ClassGroup (SidonGenusTwo.HypRing (X⁵ + a X³ + b X)))` satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_genusTwo_odd {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {a b : F} (h2 : (2 : F) ≠ 0) (hm1 : ¬ IsSquare (-1 : F))
+    (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
+    [IsDomain (SidonGenusTwo.HypRing
+      (Polynomial.X ^ 5 + Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X))]
+    (e : G ≃+ Additive (ClassGroup (SidonGenusTwo.HypRing
+      (Polynomial.X ^ 5 + Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X)))) :
+    AbelianStatement G := by
+  let f : Polynomial F :=
+    Polynomial.X ^ 5 + Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X
+  have hf : f.natDegree = 5 := by
+    have hlt : (Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X).natDegree <
+        (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+      have h1 : (Polynomial.C a * Polynomial.X ^ 3 : Polynomial F).natDegree ≤ 3 :=
+        (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
+      have h2' : (Polynomial.C b * Polynomial.X : Polynomial F).natDegree ≤ 1 :=
+        (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
+      have h3 : (Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X).natDegree ≤ 3 :=
+        (Polynomial.natDegree_add_le _ _).trans (max_le h1 (h2'.trans (by decide)))
+      simp only [Polynomial.natDegree_X_pow]; omega
+    rw [show f = Polynomial.X ^ 5 + (Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X)
+      by dsimp [f]; ring, Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt,
+      Polynomial.natDegree_X_pow]
+  have hsqf : Squarefree f := SidonGenusTwo.HypRing.squarefree_X_pow_five_add_odd h2 hb hdisc
+  have hodd : ∀ x : F, f.eval (-x) = -f.eval x := fun x => by
+    simp only [f, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_X, Polynomial.eval_C]
+    ring
+  refine abelianStatement_of_addEquiv_genusTwo h2 hf hsqf e ?_
+  have hcnt := SidonGenusTwo.HypRing.card_filter_isSquare_of_odd_of_not_isSquare_neg_one h2 hm1 hodd
+  omega
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
