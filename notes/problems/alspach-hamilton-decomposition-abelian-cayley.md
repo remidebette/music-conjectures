@@ -757,6 +757,15 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       - *What a proof needs.* For the swap: conditions on the group under which some `i`, `j` serve, in place of a test for each choice. For the square: that one of
         the right kind exists for some way to split the quotient, when no index is 1. For indices `5, 6` only the patterns answer, one size at a time. It does not for every way: of the 39 choices with one index odd that were tried,
         3 had none in some of the 20 random ways.
+      - *Any even index `C`, when the other index `D` is at most `C`* (by computer, not proved: `scripts/alspach_fibre_stairs.py 12 24`). Lay the quotient out in `C` columns as in
+        `FibreIndexEven.lean`, and switch the squares at the heights `0, 1, 0, 1, …`, then up a staircase `0, 1, …, T - 2`, with `T` the even one of `D`, `D + 1`. In all the 4 695 cases with `C ≤ 12` and columns of
+        4 to 24 classes, both colours are Hamilton cycles, and a shift is `a` or `b` (2 386 cases) or a suitable square exists (2 309). `D = 1` is `FibreIndexEven.lean`.
+        On paper: a row at the height `k` on the right of the staircase comes from the height `k + 2` on its left, for `k` up to `T - 3`; the two lowest rows on the left are joined, and so are the two
+        highest ones on the right. So the `D` cycles of `s` become one. A proof needs the square between the last column and the first one, as in `exists_turn`.
+      - *From 128 to 160 elements*, 24 choices of 968 are left by the script: 5 with 128 elements, 10 with 144, 9 with 160. In 16 of them an index is even and at least the other one, the
+        case above. The 8 others have the indices `1, 1` (4 choices, 128 elements), `1, 3`, `2, 3`, `1, 5` and `4, 5`. For two of those with `1, 1` a short random search found no three tours, which says nothing against them.
+      - *When no square of the start helps.* On paper: for the starts of `FibreDirect.lean` whose shifts are both `0` or `a + b`, `a` or `b` being a sum of `±s`, `±r`, every alternating
+        square points in opposite ways in both tours. So `FibreSquare.lean` cannot serve there, and another way to split the quotient is needed.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,
