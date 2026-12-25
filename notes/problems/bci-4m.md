@@ -7,8 +7,11 @@ every squarefree `n` given the dihedral step (`isBCI_of_dihedralStep`, route in
 a prime level.
 
 **Status.** `Z_{4m}` is BCI for `m` odd squarefree, **on paper, given two forms of the dihedral step**:
-- **(H1)** `DihedralStep (4d)` for `d | m`, `d > 1`. This is **open**: the cited theorem, as quoted in
-  section 2.1, does not cover these groups, and that includes the smallest cases `4p` and 12;
+- **(H1)** `DihedralStep (4d)` for `d | m`, `d > 1`. The cited theorem, as quoted in section 2.1, does
+  not cover these groups. [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) proves it for `4p`, `p ≥ 5`
+  (Sylow), for 12 (given Jones's list of primitive groups, with a computation), and whenever `N` is below
+  the square of its largest prime. In general it reduces to a statement on one cycle (Muzychuk 1999 as
+  quoted), and further to one open case (Statement W there);
 - **the squarefree dihedral step** for the divisors of `2m` that are neither 1 nor prime, the hypothesis
   of `isBCI_of_dihedralStep`: the cited theorem for the odd ones, our Lemma 4.1 of
   [`bci-210-proof.md`](bci-210-proof.md) for the even ones. It is needed for the periodic chords, which
@@ -96,12 +99,14 @@ orbits of the subgroups of order `ℓ` of the two cyclic halves equal.
 *Where it is used.* For an aperiodic chord on `4m` the chain uses it at `N = 4 p_1 ⋯ p_l`, `l = 1, …, k`, with
 `ℓ = p_l`, and nowhere else; the periodic chords, through the divisors `4d`, use it at the same kind of `N`
 for the primes of `d`. So:
-- `l = 1` is included: `DihedralStep (4p)`, `p` prime, is needed and is **proved nowhere**. That `Z_{4p}` is BCI
+- `l = 1` is included: `DihedralStep (4p)`, `p` prime, is needed (proved in `bci-4m-dihedral-step.md`: Corollary
+  A1 for `p ≥ 5`, Theorem C for `p = 3`). That `Z_{4p}` is BCI
   (`isBCI_fourP`) does not supply it: that theorem is about chords, this one about any two dihedral groups;
 - `DihedralStep 4` is never used;
 - `DihedralStep 12` is used whenever `3 | m`, since then `p_1 = 3`.
 
-*Status:* [open] as a cited
+*Status:* see [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) for what is now proved; the rest of
+this paragraph is the earlier assessment. [open] as a cited
 result. As the notes quote DMMS Definition 2.6 (arXiv:2602.08802, p. 4), the family `𝓡` holds
 `Z_n × R_2` (direct) and `Z_n ⋊ ⟨y⟩` with `⟨y⟩` cyclic of order 2, 4 or 8, `n` odd. `D_{8d}` is neither:
 its Sylow 2-subgroup is `D_8`, not cyclic, and it is not a direct factor (the reflections invert
