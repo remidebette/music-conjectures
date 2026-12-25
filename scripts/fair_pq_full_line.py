@@ -177,9 +177,139 @@ def check_small_r(cases):
         print(f"m=1, |R|=2: p={p}, q={q}, r={r} -> x={found[0]}, h1={found[1]}, h2={found[2]}")
 
 
+def solve_with_slide_and_flip(p, q, r, h=1, init_step=None):
+    """Dominoes {1, 2}, ..., {p - 2, p - 1} (step +/-1), hole h, initial pure
+    init_step-matching on Z/p \\ {h}. Greedily apply strictly component-decreasing
+    moves (slide hole, then parallel square flip) using axes +/-r^1..r^{q-1}.
+    """
+    if init_step is None:
+        init_step = r
+    dom = {}
+    for j in range(1, p - 1, 2):
+        dom[j] = j + 1
+        dom[j + 1] = j
+    match = {}
+    for i in range(1, p, 2):
+        u = (h + i * init_step) % p
+        v = (h + (i + 1) * init_step) % p
+        match[u] = v
+        match[v] = u
+    pos_steps = [pow(r, k, p) for k in range(1, q)]
+    all_steps = pos_steps + [(-s) % p for s in pos_steps]
+
+    def count_comps():
+        seen = set()
+        comp_id = {}
+        cid = 0
+        for start in range(p):
+            if start in seen:
+                continue
+            stack = [start]
+            seen.add(start)
+            comp_id[start] = cid
+            while stack:
+                v = stack.pop()
+                for w in (match.get(v), dom.get(v)):
+                    if w is not None and w not in seen:
+                        seen.add(w)
+                        comp_id[w] = cid
+                        stack.append(w)
+            cid += 1
+        return cid, comp_id
+
+    cid, comp_id = count_comps()
+    slides = 0
+    flips = 0
+    while cid > 1:
+        ch = comp_id[h]
+        slid = False
+        for d in all_steps:
+            u = (h + d) % p
+            if u in match and comp_id[u] != ch:
+                v = match.pop(u)
+                match.pop(v)
+                match[h] = u
+                match[u] = h
+                h = v
+                slides += 1
+                cid, comp_id = count_comps()
+                slid = True
+                break
+        if slid:
+            continue
+        flipped = False
+        for u, v in list(match.items()):
+            if u > v:
+                continue
+            cu = comp_id[u]
+            for d in pos_steps:
+                u2 = (u + d) % p
+                v2 = (v + d) % p
+                if u2 in match and match[u2] == v2 and u2 not in (u, v) and v2 not in (u, v):
+                    if comp_id[u2] != cu:
+                        match[u] = u2
+                        match[u2] = u
+                        match[v] = v2
+                        match[v2] = v
+                        flips += 1
+                        cid, comp_id = count_comps()
+                        flipped = True
+                        break
+            if flipped:
+                break
+        if not flipped:
+            return False, cid, slides, flips
+    axes = {pow(r, k, p): k for k in range(q)}
+    axes.update({(-pow(r, k, p)) % p: k for k in range(q)})
+    cur = h
+    visited = {cur}
+    prev_step = "match"
+    while cur != 0:
+        nxt = dom[cur] if prev_step == "match" else match[cur]
+        diff = (nxt - cur) % p
+        assert diff in axes
+        if prev_step == "match":
+            assert axes[diff] == 0
+            prev_step = "dom"
+        else:
+            assert axes[diff] != 0
+            prev_step = "match"
+        assert nxt not in visited
+        visited.add(nxt)
+        cur = nxt
+    assert len(visited) == p
+    return True, 1, slides, flips
+
+
+def check_slide_and_flip():
+    for q, limit in [(5, 1000), (7, 1000), (11, 1000)]:
+        tot = ok = ok_any_init = 0
+        fails = []
+        for p in primes_with_q(q, limit):
+            rs = order_q_elements(p, q)
+            for r in (rs if p < 250 else rs[:1]):
+                tot += 1
+                good, rem, sl, fl = solve_with_slide_and_flip(p, q, r, h=1)
+                if good:
+                    ok += 1
+                    ok_any_init += 1
+                else:
+                    fails.append((p, r, rem))
+                    if any(
+                        solve_with_slide_and_flip(p, q, r, h=1, init_step=pow(r, k, p))[0]
+                        for k in range(2, q)
+                    ):
+                        ok_any_init += 1
+        print(
+            f"slide+flip q={q:2d}, p<{limit}: {ok}/{tot} with init=r, "
+            f"{ok_any_init}/{tot} allowing init=r^k, fails(init=r)={fails}"
+        )
+
+
 if __name__ == "__main__":
     verify_kq_average(5)
     verify_kq_average(7)
     fixed_k_alternating_fails(5, 200)
     fixed_k_alternating_fails(7, 200)
+    check_slide_and_flip()
     check_small_r([(11, 5), (31, 5), (41, 5), (61, 5), (71, 5), (29, 7), (43, 7), (71, 7)])

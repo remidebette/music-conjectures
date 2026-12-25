@@ -645,7 +645,13 @@ to j, edge {i, j} has probability 0, each other edge incident to {i, j} has prob
 other class has 4 edges meeting {i, j} and q − 4 internal edges (sum 2). Thus the full-line case
 reduces to finding an ordering of ℤ/p with steps ±rⁱ and no two consecutive steps on the same
 axis. Pairing into ±1 dominoes and alternating with a single fixed axis ±rᵏ is still not enough:
-it fails at (p, r) = (41, 10) for q = 5 and (71, 20) for q = 7
+it fails at (p, r) = (41, 10) for q = 5 and (71, 20) for q = 7. With all axes ±r¹..±r^{q−1}
+available, starting from the dominoes {1, 2}, …, {p − 2, p − 1}, hole h = 1 and the pure
+r-matching, purely component-decreasing moves (slide the hole to a neighbour of a different
+component, or flip a parallel square of two matching edges) finish with zero backtracking in
+75/76 cases for q = 5, 68/68 for q = 7 and 53/53 for q = 11 (p < 1000, every r for p < 250);
+the lone q = 5 stall (401, 39) finishes immediately when started from the r²-, r³- or r⁴-matching
+instead (4, 7 or 3 slides; 2, 0 or 5 flips)
 ([`scripts/fair_pq_full_line.py`](../../scripts/fair_pq_full_line.py)). Neither regime is proved
 for q ≥ 5.
 
