@@ -178,6 +178,39 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   (mixing `U_{a-1}(𝔽_q)` with tori `𝔽_{q^b}^\times`, e.g., `g = X³ · h₂` giving
   `(ℤ / 4)^m × ℤ / (2^{2m} - 1)` or `g = X³ (X - 1)³` giving `(ℤ / 4)^{2m} × (ℤ / (2^m - 1))²`).
 
+### 1c. Arbitrary polynomial moduli `(𝔽_q[X] / (g))ˣ` and `ker(ev₀)` (`SidonPolyMod.lean`)
+
+- **Done (`MusicConjectures/Chords/SidonPolyMod.lean`):** generalises `SidonUnitSeries.lean` from
+  `g = X^{2k+1}` to **arbitrary** polynomials `g ∈ F[X]` over any finite field `F` of order
+  `q = p ^ m`:
+  - Structural building blocks:
+    - `polyModUnitsEquivProd`: Chinese Remainder Theorem
+      `(F[X] / (g₁ * g₂))ˣ ≃* (F[X] / (g₁))ˣ × (F[X] / (g₂))ˣ` for coprime `g₁, g₂`;
+    - `polyModPowSubUnitsEquiv`: translation `X ↦ X + c` gives
+      `(F[X] / ((X - C c)^{n+1}))ˣ ≃* Fˣ × U_n(F)`;
+    - `polyModIrredUnitsEquiv`: for irreducible `h`,
+      `Additive (F[X] / (h))ˣ ≃+ ZMod (q^{deg h} - 1)`.
+  - `exists_isBabaiSosSidon_polyMod_units`: for any `k ≥ 1` and `2 k ≤ deg g`, the monic
+    irreducible degree-`k` polynomials coprime to `g` form an exact Babai–Sós Sidon set in
+    `Additive (F[X] / (g))ˣ`, losing at most `deg(g) / k` elements (`card_monicIrred_filter_isCoprime_ge`;
+    `0` lost if `g` has no degree-`k` irreducible factor).
+  - `exists_isBabaiSosSidon_kerEvZero`: when `g = X^{a+1} · h` with `a + deg h = 2 k` (`k ≥ 2`) and
+    `IsCoprime X h`, `ker(ev₀) ≃* U_a(F) × (F[X] / (h))ˣ` carries an exact Babai–Sós Sidon set from
+    reversed monic irreducible degree-`k` polynomials coprime to `h` (losing `0` elements whenever
+    `h` is irreducible with `0 < deg h < k`, via `isCoprime_reverse_of_irred_of_lt`).
+- **Five new unbounded-rank mixed-exponent / mixed-prime families wired into `GreenSidon.lean`**
+  (none covered by the original 15 cases; `abelianStatement_of` stays at 15 minimal cases):
+  - `abelianStatement_of_addEquiv_pi_zmod_four_sq_prod_pred_sq` (`g = X³ (X - 1)³` over `𝔽_{2^m}`,
+    `k = 3`): `(ℤ / 4)^{2m} × (ℤ / (2^m - 1))²`, `8^m ≤ 12 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_eight_two_prod_four_pred` (`g = X⁵ h₂` over `𝔽_{2^m}`,
+    `k = 3`, `ev₀ = 1`): `(ℤ / 8)^m × (ℤ / 2)^m × ℤ / (4^m - 1)`, `8^m ≤ 12 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_nine_three_prod_nine_pred` (`g = X⁵ h₂` over `𝔽_{3^m}`,
+    `k = 3`, `ev₀ = 1`): `(ℤ / 9)^m × (ℤ / 3)^{2m} × ℤ / (9^m - 1)`, `27^m ≤ 12 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_nine_three_prod_three_pred` (`g = X⁴` over `𝔽_{3^m}`,
+    `k = 2`): `(ℤ / 9)^m × (ℤ / 3)^m × ℤ / (3^m - 1)`, `9^m - 3^m ≤ 2 |S|`;
+  - `abelianStatement_of_addEquiv_pi_zmod_25_five_prod_five_pred` (`g = X⁶` over `𝔽_{5^m}`,
+    `k = 3`): `(ℤ / 25)^m × ((ℤ / 5)^m)³ × ℤ / (5^m - 1)`, `125^m ≤ 100 |S|`.
+
 ### 2. Testbed for mixing two coprime primes: `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
 
 The sharpest litmus test for Obstruction 2: both factors already have exact `√|G_i|`-Sidon sets
