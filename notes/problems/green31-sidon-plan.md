@@ -231,6 +231,23 @@ The sharpest litmus test for Obstruction 2: both factors already have exact `√
 characteristics 2 and 3. A construction of size `c · 6 ^ m` would reveal the mixing mechanism
 needed for general `G`.
 
+See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 3` sets
+(`6, 27, 105`), norm sections, and Freiman embedding bounds.
+
+- **Done (`MusicConjectures/Chords/SidonNoTwist.lean`):**
+  - `sum_fiber_mul_pred_le`, `card_twisted_product_graph_le`, and
+    `no_twisted_product_graph_sidon`: even under **arbitrary** (non-polynomial) `A`-dependent
+    twisting `(a, b) ↦ ((a, u a), (b, f (a, b)))` into `(A × A') × (B × B)` with `B` having no
+    nontrivial `2`-torsion, within-fiber differences force `∑ t_a (t_a - 1) ≤ |B| (|B| - 1)` and
+    `|T|² ≤ |A| (|B| (|B| - 1) + |T|)` — recovering the `2^{m/2} · 3^m` fibering barrier and
+    ruling out any full twisted product-graph Sidon set for `|A|, |B| ≥ 2` (annealing confirms
+    unrestricted coupled graphs `(a, u(a, b), b, v(a, b))` also fail at `m = 1`, `0` hits
+    exhaustively, and stall at `75` collisions for `m = 2`).
+  - `IsAddFreimanHom.card_three_torsion_gt_half`: proves the `δ > 1/2` Freiman bound
+    `(2 |A| - |G|) |G[3]| ≤ |G| |H[3]|` directly from `card_filter_three_nsmul_le`.
+  - `exists_isBabaiSosSidon_two_sq_prod_three_sq`: exact `m = 1` witness of size `6 = √36` in
+    `(ℤ / 2)² × (ℤ / 3)²`.
+
 ### 3. Non-exact-`√n` algebraic relaxation
 
 Green 31 asks only for `0.01 √n`, not `1.00 √n`. Look for constructions of size `K √n` (or `√n`)
