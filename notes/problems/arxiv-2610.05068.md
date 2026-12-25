@@ -509,6 +509,17 @@ vertices only on the Hamiltonian ones.)
 - On those 267 graphs the step holds: 211 pairs, and in each the paths of G + uv are not
   linked either.
 
+The 267 graphs are all of one kind (listed with the script's `list` option). Each has 13 to
+23 edges and exactly four vertices of degree 2; its Hamiltonian paths fall into two groups,
+and the small group has exactly four paths, whose ends are those four vertices. The reason
+is a pocket at each end: two vertices a and a' of degree 2 share a neighbour h, and the path
+reads a, ..., a', h, .... The only backbite at the end a joins a to h and turns the stretch
+before h around, which makes a' the end; the only backbite at a' goes back. With such a
+pocket at both ends, the path can reach three others and no more. None of the four has a
+crossing. A pocket needs at least two vertices between a and a' in a graph with a
+Hamiltonian cycle (with one, that vertex, a, a' and h would close a cycle of length four),
+so two pockets need ten vertices: this is why nothing appears below.
+
 So a proof of the closure statement along this plan needs the step for Hamiltonian graphs
 only, and the search gives no example against it up to 10 vertices. It is tested on few
 graphs (the 267), since below 10 vertices there is nothing to test.
