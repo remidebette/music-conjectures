@@ -6,7 +6,7 @@ public import MusicConjectures.Paths.QuotientSheets1
 # Six neighbours on `ZMod 4 × ZMod 4 × ZMod 4`
 
 Any three steps that generate a group of 64 elements, where four times each element is 0, are a
-basis. So one pattern settles them all: `sheet32` of `QuotientSheets1.lean`.
+basis. So one pattern settles them all: `sheet37` of `QuotientSheets1.lean`.
 
 The preprint of Q. Peng and P. Wu (December 2026, zenodo.25071137), unconfirmed, claims this case.
 -/
@@ -59,7 +59,7 @@ theorem isHamiltonDecomposableInto_of_four_cubed {A : Type v} [AddCommGroup A] {
   rw [es] at d1 d4 d5 d7 d8
   rw [er] at d2 d4 d6 d7 d9
   rw [et] at d3 d5 d6 d8 d9
-  exact Sheet.Good.isHamiltonDecomposableInto_of_equiv Sheet.sheet32_good e.symm (back es) (back er)
+  exact Sheet.Good.isHamiltonDecomposableInto_of_equiv Sheet.sheet37_good e.symm (back es) (back er)
     (back et) d1 d2 d3 d4 d5 d6 d7 d8 d9
 
 end LiftedTours

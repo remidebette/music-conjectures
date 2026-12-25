@@ -162,6 +162,7 @@ public import MusicConjectures.Paths.QuotientSheets1
 public import MusicConjectures.Paths.QuotientSheets2
 public import MusicConjectures.Paths.QuotientSheets3
 public import MusicConjectures.Paths.QuotientSheets4
+public import MusicConjectures.Paths.QuotientSheets5
 public import MusicConjectures.Paths.FourCubed
 public import MusicConjectures.Paths.DoubleLayers
 public import MusicConjectures.Paths.LayerBases

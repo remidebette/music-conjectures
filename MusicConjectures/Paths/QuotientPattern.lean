@@ -20,7 +20,7 @@ are quick to check.
 * `Sheet.Good.isHamiltonDecomposableInto_of_equiv`: the same for an isomorphism, with no
   condition on `v`.
 
-The sheets are in `QuotientSheets1.lean` to `QuotientSheets4.lean`. The method is our own.
+The sheets are in `QuotientSheets1.lean` to `QuotientSheets5.lean`. The method is our own.
 -/
 
 @[expose] public section

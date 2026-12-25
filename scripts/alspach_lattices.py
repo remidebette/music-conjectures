@@ -10,10 +10,10 @@ groups are left out (SixWalks.lean and NoteClockSix.lean).
 
 1. `python scripts/alspach_lattices.py 8 120`: counts the choices with six different neighbours, in
    groups of 8 to 120 elements, that the theorems of alspach_groups.py and the sheets of
-   MusicConjectures/Paths/QuotientSheets1.lean to 4 settle, and lists the others.
+   MusicConjectures/Paths/QuotientSheets1.lean to 5 settle, and lists the others.
 2. `... --search 32 72 10 out.json`: for the choices left in groups of 32 to 72 elements, looks 10
    seconds on each group for three tours, and adds them to a file of patterns.
-3. `... --lean`: writes MusicConjectures/Paths/QuotientSheets1.lean to 4 from
+3. `... --lean`: writes MusicConjectures/Paths/QuotientSheets1.lean to 5 from
    scripts/alspach_quotient_patterns.json.
 
 A pattern on a quotient gives, for each edge of the quotient, the tour that takes it. The three tours
@@ -27,7 +27,7 @@ import random
 import sys
 import time
 from collections import Counter
-from itertools import permutations, product
+from itertools import combinations, permutations, product
 from math import gcd
 from multiprocessing import Pool
 from pathlib import Path
@@ -38,7 +38,7 @@ from alspach_index_two import Place, Product
 Lattice = tuple[int, int, int, int, int, int]  # rows (a, b, c), (0, d, e), (0, 0, f)
 DATA = Path(__file__).with_name("alspach_quotient_patterns.json")
 LEAN = Path(__file__).parents[1] / "MusicConjectures" / "Paths"
-PARTS = 4  # modules, so that the kernel checks each in less than a minute
+PARTS = 5  # modules, so that the kernel checks each in less than a minute
 UNITS = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
 TURNS = [(p, (1, *s)) for p in permutations(range(3)) for s in product((1, -1), repeat=2)]
 
@@ -175,17 +175,78 @@ def sort(job: tuple[int, list[dict]]) -> tuple[Counter, list[Lattice]]:
     return count, left
 
 
-def search(job: tuple[Lattice, float]) -> tuple[Lattice, dict | None]:
-    """Exchanges the colours of the sides of a square, until each colour is one tour and all three come
-    back as high; then keeps the first such pattern."""
-    h, seconds = job
-    g, rng = Quotient(h), random.Random(1)
+def two_tours(g: Quotient, a: Place, b: Place, part: list[Place],
+              rng: random.Random) -> dict[tuple[Place, Place], int] | None:
+    """Two tours of the subgroup `part` of a and b that share out its edges, by exchanges on squares."""
+    colour = {(p, u): c for p in part for c, u in enumerate((a, b))}
+
+    def tours(c: int) -> int:
+        near = {p: [] for p in part}
+        for (p, u), d in colour.items():
+            if d == c:
+                q = g.add(p, u)
+                near[p].append((q, (p, u)))
+                near[q].append((p, (p, u)))
+        seen, count = set(), 0
+        for first in part:
+            if first in seen:
+                continue
+            count, x, last = count + 1, first, None
+            while x != first or last is None:
+                seen.add(x)
+                x, last = near[x][near[x][0][1] == last]
+        return count
+
+    now = tours(0) + tours(1)
+    for _ in range(40 * len(part)):
+        if now == 2:
+            return colour
+        x = rng.choice(part)
+        sides = [(x, a), (g.add(x, b), a)], [(x, b), (g.add(x, a), b)]
+        kinds = [{colour[e] for e in side} for side in sides]
+        if len(kinds[0]) > 1 or len(kinds[1]) > 1 or kinds[0] == kinds[1]:
+            continue
+        for side, c in zip(sides, (kinds[1], kinds[0])):
+            colour.update(dict.fromkeys(side, *c))
+        new = tours(0) + tours(1)
+        if new > now and rng.random() > 0.2:
+            for side, c in zip(sides, kinds):
+                colour.update(dict.fromkeys(side, *c))
+        else:
+            now = new
+    return None
+
+
+def start(g: Quotient, k: int, rng: random.Random) -> list[list[int]] | None:
+    """The step k in one colour, and two tours in each layer of the two others."""
+    steps = [g.reduce(*u) for u in UNITS]
+    i, j = (x for x in range(3) if x != k)
+    line = g.multiples(steps[j])
+    part = sorted({g.add(p, q) for p in g.multiples(steps[i]) for q in line})
+    if len(part) == g.size or not (tours := two_tours(g, steps[i], steps[j], part, rng)):
+        return None
+    colour = [[2] * g.size for _ in range(3)]
+    number = {p: x for x, p in enumerate(g.places())}
+    foot = g.zero
+    for layer in range(g.size // len(part)):
+        turn = rng.choice(part) if layer == 0 else g.zero  # one layer can use the tours moved
+        for p in part:
+            for u in (i, j):
+                colour[u][number[g.add(foot, p)]] = tours[g.add(p, turn), steps[u]]
+        foot = g.add(foot, steps[k])
+    return colour
+
+
+def search(job: tuple[Lattice, float, int]) -> tuple[Lattice, dict | None]:
+    """Three tours of a group: two tours in each layer of two steps, and exchanges of the colours of the
+    sides of a square until each colour is one tour. The three tours must come back as high."""
+    h, seconds, seed = job
+    g, rng = Quotient(h), random.Random(seed)
     places = g.places()
     n, number = g.size, {p: i for i, p in enumerate(places)}
     go = [[number[g.add(p, g.reduce(*u))] for p in places] for u in UNITS]
-    colour = [[i] * n for i in range(3)]
 
-    def tours(c: int) -> tuple[int, Place]:
+    def tours(colour: list[list[int]], c: int) -> tuple[int, Place]:
         near = [[] for _ in range(n)]
         for i in range(3):
             for x in range(n):
@@ -193,37 +254,41 @@ def search(job: tuple[Lattice, float]) -> tuple[Lattice, dict | None]:
                     near[x].append((go[i][x], i, 1, x))
                     near[go[i][x]].append((x, i, -1, x))
         seen, count, total = [False] * n, 0, [0, 0, 0]
-        for start in range(n):
-            if seen[start]:
+        for first in range(n):
+            if seen[first]:
                 continue
-            count, x, last, total = count + 1, start, None, [0, 0, 0]
+            count, x, last, total = count + 1, first, None, [0, 0, 0]
             while True:
                 seen[x] = True
                 x, i, way, edge = near[x][1] if near[x][0][1::2] == last else near[x][0]
                 last = (i, edge)
                 total[i] += way
-                if x == start:
+                if x == first:
                     break
         return count, max(tuple(total), tuple(-k for k in total))
 
-    now, end = sum(tours(c)[0] for c in range(3)), time.time() + seconds
+    end, k = time.time() + seconds, seed
     while time.time() < end:
-        (i, j), x = rng.sample(range(3), 2), rng.randrange(n)
-        y, z = go[j][x], go[i][x]
-        p, q = colour[i][x], colour[j][x]
-        if x in (y, z) or p == q or colour[i][y] != p or colour[j][z] != q:
-            continue
-        old = tours(p)[0] + tours(q)[0]
-        colour[i][x] = colour[i][y] = q
-        colour[j][x] = colour[j][z] = p
-        new = tours(p)[0] + tours(q)[0]
-        if new > old and rng.random() > 0.35:
-            colour[i][x] = colour[i][y] = p
-            colour[j][x] = colour[j][z] = q
-            continue
-        now += new - old
-        if now == 3 and len(ends := {tours(c)[1] for c in range(3)}) == 1:
-            return h, {"lattice": list(h), "v": list(ends.pop()), "colours": colour}
+        k += 1
+        colour = start(g, k % 3, rng) or [[i] * n for i in range(3)]
+        parts, stop = [tours(colour, c)[0] for c in range(3)], min(end, time.time() + max(5, seconds / 8))
+        while time.time() < stop:
+            (i, j), x = rng.sample(range(3), 2), rng.randrange(n)
+            y, z = go[j][x], go[i][x]
+            p, q = colour[i][x], colour[j][x]
+            if x in (y, z) or p == q or colour[i][y] != p or colour[j][z] != q:
+                continue
+            colour[i][x] = colour[i][y] = q
+            colour[j][x] = colour[j][z] = p
+            new = parts[:]
+            new[p], new[q] = tours(colour, p)[0], tours(colour, q)[0]
+            if sum(new) > sum(parts) and rng.random() > 0.35:
+                colour[i][x] = colour[i][y] = p
+                colour[j][x] = colour[j][z] = q
+                continue
+            parts = new
+            if sum(parts) == 3 and len(ends := {tours(colour, c)[1] for c in range(3)}) == 1:
+                return h, {"lattice": list(h), "v": list(ends.pop()), "colours": colour}
     return h, None
 
 
@@ -346,8 +411,8 @@ def main() -> None:
             count += c
             left += some
         if finding:
-            for h, sheet in pool.imap_unordered(search, [(h, float(sys.argv[4])) for h in sorted(left)]):
-                print(h, sheet and sheet["v"])
+            for h, sheet in pool.imap_unordered(search, [(h, float(sys.argv[4]), 1) for h in sorted(left)]):
+                print(h, sheet and sheet["v"], flush=True)
                 if sheet:
                     sheets.append(sheet)
             Path(sys.argv[5]).write_text(json.dumps(sheets) + "\n")
