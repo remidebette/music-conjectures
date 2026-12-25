@@ -218,6 +218,7 @@ public import MusicConjectures.Paths.OwnSheets1
 public import MusicConjectures.Paths.OwnSheets2
 public import MusicConjectures.Paths.OwnSheets3
 public import MusicConjectures.Paths.OwnSheets4
+public import MusicConjectures.Paths.FibreCorner
 public import MusicConjectures.Paths.FibreDirect
 public import MusicConjectures.Paths.FibreDirection
 public import MusicConjectures.Paths.FibreEven

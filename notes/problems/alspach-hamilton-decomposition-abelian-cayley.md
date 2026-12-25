@@ -742,6 +742,16 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
         After `i + j` steps they have moved by `i s + j r` and `j s + i r`, from any place. So both are Hamilton cycles of the quotient, and no square is switched.
       - The first one closes at `a` or `b`, and a run of switches finishes, as in `FibreEven.lean`. This is the swap of `s` and `r` that the item below describes, with a proof.
       - Choosing one of two steps at each place is the method of Trotter and Erdős for products of two directed cycles (J. Graph Theory 2, 1978, 137–142).
+    - *`n` even, a diagonal and one corner* (`FibreCorner.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_corner`): **`±s`, `±r`, `a`, `b`, six different
+      elements that generate a group of `8 m` elements, `m` even; `d = s - r` generates with `a` and `b` a subgroup of index 2; `m d` is `0` or `a + b`;
+      `l d + s + r` is `a` or `b`, with `0 < l < m - 1`; `m - l` is prime to `m - 1` and to `m + 1`: three Hamilton cycles.** `-r` can take the place of `r`, and `s` and `r`
+      can be exchanged, by symmetry. The unconfirmed preprint claims this case too.
+      - On the quotient by `K`, the edges of `s` have one colour and those of `r` the other one. The closed walk `s, -r, s, -r, …` (`l` times, a diagonal), then `s, r` (the corner),
+        takes the two colours in turn, and the colours are exchanged along it.
+      - The first colour then goes round `m - 1` places by `m - l` each time, and the second one round `m + 1` places by `m - l`, cut at two places and joined again. So the first one has
+        `gcd(l - 1, m - 1)` cycles, and the second one `gcd(l + 1, m + 1) - 1`, or 1 when that gcd is 1 (checked for `r = q s` up to 60 classes,
+        `scripts/alspach_corner_walks.py --count 60`; Lean has the case of one cycle).
+      - The walk closes at `a` or `b`, so the first tour does too, and a run of switches finishes, as in `FibreEven.lean`.
     - *`n` even, the other shifts* (`scripts/alspach_fibre_squares.py`, random samples in groups of 24 to 96 elements, not proof). On paper: let `o` be the order of
       `s` modulo `K`. The shift of the tour of the colour of `s` is `o s` if the index of `s` modulo `K` is odd, and 0 if it is even; the same for `r`. What is left has the shifts
       `0, 0`; `0, a + b`; or `a + b, a + b`. From 104 to 120 elements, where 73 choices were left before `FibreEven.lean`, it settles 39. The 34 others are 17, 12 and 5 of these
@@ -763,10 +773,19 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       - *What a proof needs.* For the swap: conditions on the group under which some `i`, `j` serve, in place of a test for each choice. For the square: that one of
         the right kind exists for some way to split the quotient, when the larger index is odd. It does not for every way: of the 39 choices with one index odd that were tried,
         3 had none in some of the 20 random ways.
-      - *From 128 to 160 elements*, 8 choices of 968 are left by the script. They have the indices `1, 1` (4 choices, 128 elements), `1, 3` and `2, 3` (144), `1, 5` and `4, 5` (160): in all, the larger index is odd.
-        For two of those with `1, 1` a short random search found no three tours, which says nothing against them.
-      - *When no square of the start helps.* On paper: for the starts of `FibreDirect.lean` whose shifts are both `0` or `a + b`, `a` or `b` being a sum of `±s`, `±r`, every alternating
-        square points in opposite ways in both tours. So `FibreSquare.lean` cannot serve there, and another way to split the quotient is needed.
+      - *From 128 to 160 elements*, 5 choices of 968 are left by the script: indices `1, 1` with `r` near `5 s` (2 choices, 128 elements), `2, 3` (144), `1, 5` and `4, 5` (160). In all, the
+        larger index is odd. `FibreCorner.lean` settles three more, with indices `1, 1` and `r` near `3 s` (2 choices, 128 elements) and `1, 3` (144).
+      - *Why the older starts stop there.* For the starts of `FibreDirect.lean` with both shifts `0` or `a + b`, no alternating square is of the right kind. On paper: let `d = s - r`, `M` the subgroup of
+        `d`, `a`, `b`, and `m = i s + j r`, `m' = j s + i r` the moves of the two tours after one turn through the `i + j` classes of `M`. Each tour commutes with the
+        translations by `M`, so its marks of the two lifts change under `M` by a character, `χ` or `χ'`, with values `0` and `1`: `1` at `a` and at `b`, `χ(m) = 0`, `χ'(m') = 0`. In each tour the two edges of an
+        alternating square go the same way, and their marks differ by `χ(d)` in the first tour and `χ'(d)` in the second. The square serves only if `χ(d) = 0` and `χ'(d) = 1`, or the other way round. Let `o` be the order of `d` modulo `K`.
+        If `o` is odd, `χ(d)` and `χ'(d)` are both the mark of `o d`. If `o` is even, `o d` is `0` or `a + b`, since `χ(o d) = 0`; and `m`, `m'` generate `M` modulo `K`, so `m = c d + k` and `m' = c' d + k'` with `c`, `c'` odd and `k`, `k'` in `K`.
+        Then `χ(d) = χ(k)` and `χ'(d) = χ(k')`. And `k - k'` is a multiple of `d` in `K`, because `m - m' = (i - j) d`, so it is `0` or `a + b`, and `χ(d) = χ'(d)`.
+      - *Squares alone do not change this.* A square is a walk that closes at `0`, so exchanging the colours along it keeps the parity of each tour's shift. By computer (random walks from square to square, tens of
+        thousands of pairs of Hamilton cycles for each choice), for the choices with both indices odd no pair reached from the start with one step in each colour has a square of the right kind.
+        For those with indices `2, 3` and `4, 5`, almost every pair has one.
+      - *What works, by computer* (`scripts/alspach_corner_walks.py 128 160`): exchange the colours along one closed walk made of a few runs of pairs `±s, ±r`. When the walk closes at `a` or `b`, so do both tours.
+        Two runs or three give this for each choice left with both indices odd. For `2, 3` and `4, 5`, two runs and three runs give a square of the right kind. No Lean proof yet for these five.
     - *Count* (`scripts/alspach_involutions.py 8 72`, all commutative groups of 8 to 72 elements, up to symmetry): 683 choices. The item above
       settles 202 of them. The next numbers count by the other items alone.
       In 253, `s` and `r` reach neither `a` nor `b`: the theorems here settle 168 on the group with `t`, `LiftedOddOrder.lean` and `IndexTwoAll.lean` 5,

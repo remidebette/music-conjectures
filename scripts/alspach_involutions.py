@@ -13,7 +13,9 @@ choice in a group of 28 elements or more, four times an odd number. FibreEven.le
 more where s and a + b, or r and a + b, generate a subgroup of odd index, and 2 s, 2 r are not 0, a, b or a + b.
 FibreStairs.lean settles those of 32 elements or more where one of s, r generates with a and b a subgroup of even index C,
 and the other one a subgroup of index D <= C, with the same condition on 2 s and 2 r. FibreDirect.lean settles those of 24 elements
-or more where one tour can take r on some classes modulo s - r, a and b, and s on the others.
+or more where one tour can take r on some classes modulo s - r, a and b, and s on the others. FibreCorner.lean settles
+those where d = s - r generates with a and b a subgroup of index 2, l d + s + r is a or b, and two numbers are prime to
+size / 8 - l; -r can take the place of r, and s and r can be exchanged.
 
 `python scripts/alspach_involutions.py 8 72` counts the choices up to symmetry (automorphisms, the signs
 and the order of s and r, the order of a and b) in all commutative groups of 8 to 72 elements, and tells
@@ -25,6 +27,7 @@ import json
 import sys
 from collections import Counter
 from itertools import product
+from math import gcd
 from multiprocessing import Pool
 
 from alspach_index_two import Place, Product
@@ -117,6 +120,24 @@ def direct(size: int, relation: tuple) -> bool:
     return False
 
 
+def corner(size: int, relation: tuple) -> bool:
+    """FibreCorner.lean: the colours are exchanged along l steps d = s - r and the corner s, r."""
+    (m, n), some = relation
+    reached = {(x, y): (i, j) for x, y, i, j in some}
+    long = size // 8  # the order of d modulo a and b
+    if size % 16:
+        return False
+    for sign in (1, -1):
+        if next(k for k in range(1, size + 1) if (k % m, -sign * k % n) in reached) != long:
+            continue
+        i, j = reached[long % m, -sign * long % n]
+        for l in range(1, long - 1):
+            ends = [reached.get((x % m, sign * y % n), (0, 0)) for x, y in ((1 + l, 1 - l), (1 - l, 1 + l))]
+            if i == j and any(p != q for p, q in ends) and gcd(long - l, long - 1) == 1 == gcd(long - l, long + 1):
+                return True
+    return False
+
+
 def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, patterns: list) -> str:
     (m, n), some = relation
     if size % 8 == 4 and size >= 28:
@@ -131,6 +152,7 @@ def kind(size: int, relation: tuple, sheets: list, stocks: list, walks: list, pa
             "s or r of odd index with a + b, settled" if beside_sum(size, relation) else
             "an even index with a and b, the other one no larger, settled" if index_even(size, relation) else
             "one step on some classes and the other elsewhere, settled" if direct(size, relation) else
+            "a diagonal and one corner, settled" if corner(size, relation) else
             "a pattern on a quotient, settled" if any(serves(p, options) for p in patterns) else "left")
     h = least(reduced([[m, 0, 0], [0, n, 0], [0, 0, 4], *([x, y, 2 * i] for x, y, i, _ in some)]))[0]
     if clocks(h)[1] == 1:
