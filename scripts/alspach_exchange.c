@@ -92,7 +92,7 @@ int main(void) {
     if (scanf("%d %d %d %d %d %lf %lu", &total, &size, &block, &wanted, &kept, &seconds, (unsigned long *)&state) != 7
         || total > MOST || !read_all(up, 3) || !read_all(go, 3 * total) || !read_all(col, 3 * total)
         || (wanted && !read_all(goal, 3 * size)) || scanf("%d", &count) != 1) return 1;
-    int(*square)[4] = malloc(sizeof(int[4]) * count);
+    int(*square)[4] = (int(*)[4])malloc(sizeof(int[4]) * count);
     if (!square || !read_all(&square[0][0], 4 * count)) return 1;
     for (int e = 0; e < 3 * total; e++) {
         int v = e % total, w = go[e];
