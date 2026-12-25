@@ -106,7 +106,8 @@ Kept in the older notes, not withdrawn, not needed here:
 - **`n = 4m`, `m` odd squarefree.** It does not apply. (`4p`, `p > 4` prime, and 12 are BCI:
   `isBCI_fourP`, `BCITwelve`; the first open case is 60.) A version with `Z_4` as one level, before
   the odd primes, would need the following. (Worked out in [`bci-4m.md`](bci-4m.md): every step
-  carries over except one, Lemma M, at the level `Z_4`.)
+  carries over once the level `Z_4` is repaired by a flip, its Proposition 9.3; what stays open is
+  the hypothesis below.)
   - *Hypothesis:* the dihedral step for `N = 4d`, `d | m`, `d > 1`. For groups of order `8d` the
     adaptation of DMMS is not written, and their excluded cases of 12 and 24 blocks could occur.
   - *Survives, it seems:* Chinese remainders (moduli pairwise coprime), and the Sylow step at the level
