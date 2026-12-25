@@ -13,7 +13,7 @@ set of the residues modulo `p ^ 2` with one base-`p` digit free, the digit that 
 the spectrum.
 
 **Source.** A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*,
-preprint (not refereed), doi:10.5281/zenodo.25109611, Proposition 7 p. 7, for `n = 2` and
+preprint (not refereed), doi:10.5281/zenodo.25109611, Proposition 7 pp. 7-8, for `n = 2` and
 `v = 1`. The steps are in `SpectralTwoDigits.lean`; this file goes back to the cycle.
 -/
 

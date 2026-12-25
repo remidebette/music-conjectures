@@ -13,11 +13,12 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
   not known here to tile are those of 15 onsets.
 
 **Sources.** 90 is of the form `p^n q r`: T. Zhang, *A group ring approach to Fuglede's conjecture
-in cyclic groups*, Combinatorica 44 (2024), arXiv:2210.15174. The proof here follows instead
+in cyclic groups*, Combinatorica 44 (2024) 393-416, Theorem 1.2, p. 2 of arXiv:2210.15174v2. The
+proof here follows instead
 A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*, preprint (not
-refereed), doi:10.5281/zenodo.25109611, §§3-4 and Proposition 7, for the sizes `p c` with
-`p ∤ c` and `b < p c` (`SpectralTwoDigitsTiling.lean`): 15 onsets on 90 (`p = 3`, `b = 10`),
-30 onsets on 180 (`p = 3`, `b = 20`). The other sizes on 90 follow from the removal of an odd
+refereed), doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8 (Proposition 7 pp. 7-8), for the
+sizes `p c` with `p ∤ c` and `b < p c` (`SpectralTwoDigitsTiling.lean`): 15 onsets on 90
+(`p = 3`, `b = 10`), 30 onsets on 180 (`p = 3`, `b = 20`). The other sizes on 90 follow from the removal of an odd
 prime (`SpectralUnusedPrimePower.lean`) and from the classes modulo a cofactor
 (`SpectralCofactorClasses.lean`). The common complements in `ℤ/10` and `ℤ/20` are proved here:
 `{0, 5}` in `ℤ/10`; `{0, 5}` or `{0, 10}` in `ℤ/20`, as level 1 of the spectrum for the prime 2

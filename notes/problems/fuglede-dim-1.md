@@ -75,7 +75,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 p. 3; in Lean here, `SpectralTwoPrimes.lean`, after Fan and Kiss | all |
 | square-free | preprint: Tan, Zhang, arXiv:2610.02218v1, Thm 1.1 p. 3 | none |
 | p^n m, m square-free | A. Uyar, doi:10.5281/zenodo.25109611, Thm A p. 1, with a Lean proof (`aliuyar1234/fuglede-cyclic-pnm-lean4`) | 12, 16, 24, 48, 96 |
-| p^a q r, q and r odd | T. Zhang, Combinatorica 44 (2024), arXiv:2210.15174 (p^n q r); a case of the row above; in Lean here, `SpectralThreePrimes.lean`, by Uyar's Lemma 1 p. 4 for a prime once in the order and a count of the classes modulo the cofactor | none (30, 60, 42, 105, 120, …) |
+| p^n q r | T. Zhang, Combinatorica 44 (2024) 393–416, Thm 1.2, p. 2 of arXiv:2210.15174v2; a case of the row above; in Lean here for q and r odd, `SpectralThreePrimes.lean`, by Uyar's Lemma 1 p. 4 for a prime once in the order and a count of the classes modulo the cofactor | none (30, 60, 42, 105, 120, …; with q = 2 also 90, 126, 270, …) |
 
 - **In Lean, elsewhere** (not built here): `kbtit25/fuglede-zp2q2r-lean` (orders p²q²r, so 180 and
   252), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and
@@ -185,14 +185,14 @@ is proved with the equal splitting of a node, without the bound on its level.
   contains the three cases before, whose proofs are shorter.
 - Proved: the same on `p ^ a * q * r` pulses, three different primes with `q` and `r` odd, so on
   30 and 60 (`KnownResultsPaperLib/Combinatorics/Additive/SpectralThreePrimes.lean`). Known
-  (T. Zhang, Combinatorica 44 (2024), arXiv:2210.15174, for p^n q r; also Uyar, Thm A, and Tan and
+  (T. Zhang, Combinatorica 44 (2024), Thm 1.2, for p^n q r; also Uyar, Thm A, and Tan and
   Zhang for square-free orders, both preprints). Two steps, each in its own
   file: an odd prime once in the order and prime to the size is removed (`SpectralUnusedPrime.lean`,
   Uyar's Lemma 1 for `n = 1`), and a size divisible by the cofactor of `p ^ a` gives (T1) and (T2)
   (`SpectralCofactorClasses.lean`).
 - Proved: the same on 90 = 2·3²·5 pulses (`KnownResultsPaperLib/Combinatorics/Additive/
   SpectralNinety.lean`, `fugledeOnClock_ninety`). Known: 90 has the form p^n q r (Zhang,
-  Combinatorica 44 (2024)). The proof follows Uyar instead (§§3-4, Proposition 7, a preprint,
+  Combinatorica 44 (2024), Thm 1.2). The proof follows Uyar instead (§§3-4 pp. 5-8, a preprint,
   not refereed), for two base-p digits:
   - an odd prime power that does not divide the size is removed (`SpectralUnusedPrimePower.lean`,
     Uyar's Lemma 1 for every power, by induction on the power): every size of 90 but 15;
@@ -211,7 +211,9 @@ is proved with the equal splitting of a node, without the bound on its level.
   of ℤ/252 is spectral without tiling ([fuglede-36q.md](fuglede-36q.md)). 180 is known,
   unrefereed elsewhere (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300,
   the script leaves also 15 and 45 onsets on 270.
-- **Computed, not in Lean: 15 onsets on 270. Open: 45 onsets on 270.** The same three steps show
+- **270 = 3³·2·5 is known**: it has the form p^n q r (Zhang, Thm 1.2; Uyar, Thm A). What follows is
+  about a proof here. **Computed, not in Lean: 15 onsets. Not settled here: 45 onsets.** The same
+  three steps show
   that no 15-onset rhythm of ℤ/270 is spectral without tiling. For 45 onsets they rule out eight
   of the nine zero sets left and stop at {3, 9, 10, 30, 90, 135, 270}
   ([fuglede-270.md](fuglede-270.md)).

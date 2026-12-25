@@ -10,7 +10,8 @@ public import Mathlib.LinearAlgebra.Projection
 
 Work in progress towards Fuglede's conjecture on 90 pulses and the 30-onset case on 180 pulses,
 following A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*,
-preprint (not refereed), doi:10.5281/zenodo.25109611, §3 pp. 5-6.
+preprint (not refereed), doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8 (Lemmas 2, 3 p. 5; 4, 5 p. 6;
+6 p. 7; Proposition 7 pp. 7-8).
 
 The setting is a spectral pair in coordinates `(z, x)` and `(w, y)`, with `z, w` modulo `p ^ 2`
 and `x, y` modulo `b`, of size `k = p c` with `p ∤ c` and `b < p c` (Uyar's condition (5), for

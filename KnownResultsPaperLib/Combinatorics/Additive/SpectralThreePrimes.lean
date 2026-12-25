@@ -13,7 +13,8 @@ For three different primes `p`, `q`, `r` with `q` and `r` odd, a nonempty rhythm
 (`fugledeOnClock_thirty`, `fugledeOnClock_sixty`), and on 42, 66, 70, 84, 105, 120, …
 
 **Sources.** T. Zhang, *A group ring approach to Fuglede's conjecture in cyclic groups*,
-Combinatorica 44 (2024), arXiv:2210.15174 (both directions on `ℤ/p^n q r`). It is also a case of
+Combinatorica 44 (2024) 393-416, Theorem 1.2, p. 2 of arXiv:2210.15174v2 (both directions on
+`ℤ/p^n q r`, any three different primes). It is also a case of
 A. Uyar, *Fuglede's conjecture on cyclic groups of orders
 p^n m and p^n q^a m*, preprint, doi:10.5281/zenodo.25109611, Theorem A p. 1 (`p ^ n * m` with `m`
 square-free), with a Lean proof of its own; for `a ≤ 1` the order is square-free, the case of

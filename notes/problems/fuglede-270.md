@@ -2,7 +2,13 @@
 
 Part of [fuglede-dim-1.md](fuglede-dim-1.md). Exploration by computer, not a Lean proof. The
 method is the one of [fuglede-36q.md](fuglede-36q.md), for 270 = 2 · 3³ · 5: on 270 pulses the
-steps of `scripts/fuglede_three_primes.py` leave only the sizes 15 and 45 open.
+steps of `scripts/fuglede_three_primes.py` leave only the sizes 15 and 45.
+
+**What is known.** 270 = 3³ · 2 · 5 has the form p^n q r, so Fuglede's conjecture holds on 270
+pulses, for every size: T. Zhang, *A group ring approach to Fuglede's conjecture in cyclic groups*,
+Combinatorica 44 (2024) 393–416, Theorem 1.2, p. 2 of arXiv:2210.15174v2; also A. Uyar, preprint,
+doi:10.5281/zenodo.25109611, Theorem A p. 1. "Open" and "left" below mean: not settled by these
+computations.
 
 **Result (computed) for 15 onsets.** No 15-onset rhythm of ℤ/270 is spectral without tiling.
 

@@ -19,7 +19,7 @@ for n with prime factors p, each with exponent e = v_p(n) and cofactor r = n / p
 * `digits p`: p odd with p^2 exactly in n, k = p c with p ∤ c and r < p c. Two digits base p:
   the levels of the pair match, a digit is erased, and the rhythm tiles with a complement
   C_J × D, if every set of size c with a given spectrum in Z/r has a common complement D
-  (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4 and Proposition 7, a preprint;
+  (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8, a preprint;
   `SpectralTwoDigitsTiling.lean`; the complements in Z/10 and Z/20 are in `SpectralNinety.lean`).
 * `full`: k = n.
 
