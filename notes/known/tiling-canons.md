@@ -76,7 +76,7 @@ cyclic analogue: `A ⊆ ℤ/n` with `|A|` frequencies pairwise orthogonal on `A`
   proofs for `p^k` (`SpectralPrimePower.lean`), `p^k q` (`SpectralPrimePowerMulPrime.lean`) and
   `p^k q²` pulses (`SpectralPrimePowerMulPrimeSq.lean`), and on some with three: `p^a q r` with `q`, `r` odd
   (`SpectralThreePrimes.lean`), 90 (`SpectralNinety.lean`), 180 and 252
-  (`SpectralOneHundredEighty.lean`). `FugledeOnClock` asks for a nonempty set: the empty one is spectral, with no frequency, and tiles nothing.
+  (`SpectralOneHundredEighty.lean`), and 270 (`SpectralTwoHundredSeventy.lean`). `FugledeOnClock` asks for a nonempty set: the empty one is spectral, with no frequency, and tiles nothing.
 
 ## Next steps (not started)
 

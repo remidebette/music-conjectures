@@ -10,11 +10,14 @@ Combinatorica 44 (2024) 393–416, Theorem 1.2, p. 2 of arXiv:2210.15174v2; also
 doi:10.5281/zenodo.25109611, Theorem A p. 1. "Open" and "left" below mean: not settled by these
 computations.
 
-**Result (computed) for 15 onsets.** No 15-onset rhythm of ℤ/270 is spectral without tiling.
+**Result (Lean) for 15 onsets.** Every spectral rhythm of 15 onsets tiles
+(`exists_isTiling_of_card_eq_fifteen`, `SpectralTwoHundredSeventy.lean`), by the numbers of pairs; with
+the other sizes, `fugledeOnClock_twoHundredSeventy`. The computation below, found first, is
+independent of it.
 
 A second computation, `scripts/fuglede_pair_counts.py`, agrees: it uses only the numbers of pairs by
 order, for the rhythm and its spectrum, and takes less than a second (a solver's answer, with no
-certificate).
+certificate); the Lean proof uses the same conditions.
 
 **Result (Lean) for 45 onsets.** Every spectral rhythm of 45 onsets tiles
 (`exists_isTiling_of_card_eq_fortyFive`, `SpectralOddSize.lean`; the argument is at the end of this

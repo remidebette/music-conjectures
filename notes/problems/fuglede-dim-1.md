@@ -217,9 +217,10 @@ is proved with the equal splitting of a node, without the bound on its level.
   unrefereed elsewhere (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300,
   the script leaves also 15 and 45 onsets on 270.
 - **270 = 3³·2·5 is known**: it has the form p^n q r (Zhang, Thm 1.2; Uyar, Thm A). What follows is
-  about a proof here. **In Lean: 45 onsets** (`exists_isTiling_of_card_eq_fortyFive`).
-  **Computed, not in Lean: 15 onsets**, with the same three steps. They had stopped, for 45 onsets, at
-  the zero set {3, 9, 10, 30, 90, 135, 270}
+  about a proof here. **In Lean, every size** (`SpectralTwoHundredSeventy.lean`,
+  `fugledeOnClock_twoHundredSeventy`): 45 onsets by `exists_isTiling_of_card_eq_fortyFive`, 15 by the
+  numbers of pairs (`SpectralPairCounts.lean`), in 82 cases. The three steps had settled 15 onsets by
+  computer, and stopped, for 45, at the zero set {3, 9, 10, 30, 90, 135, 270}
   ([fuglede-270.md](fuglede-270.md)).
 - **360 = 2³·3²·5, computed, not in Lean: 30 onsets**, the only size the steps of
   `scripts/fuglede_three_primes.py` leave there. The numbers of pairs of A and of its spectrum by the
@@ -227,7 +228,11 @@ is proved with the equal splitting of a node, without the bound on its level.
   each prime a count of the classes modulo the cofactor (the reduction of `SpectralOddSize.lean`, for
   any prime). `scripts/fuglede_pair_counts.py` states and proves these conditions; an integer program
   solver finds no numbers that satisfy them unless A has a standard complement of 12 entries. The
-  solver gives no certificate, so this is not a proof. The same test, in seconds, leaves nothing for
+  solver gives no certificate. `scripts/fuglede_case_tree.py` does: it splits on which orders occur
+  in A and in its spectrum, and closes 360 in 21,355 cases, each a linear contradiction checked in
+  exact fractions, with none left. That is a computation, not a Lean proof: the same method has 82
+  cases in Lean for 15 onsets on 270, and 21,355 are too many to write out. A smaller tree needs
+  more structure than these conditions. The same test, in seconds, leaves nothing for
   60 on 360, 15 and 45 on 270, 15 and 30 on 180, 21 and 42 on 252. The table above has no source for 360.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
