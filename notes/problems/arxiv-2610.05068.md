@@ -418,7 +418,10 @@ weaker hypothesis, and the author of the proof above asks whether it is enough (
   give it. Proved in Lean (`MusicConjectures/Paths/BackbiteCrossing.lean`:
   `crossingProperty_of_ore`, `crossingProperty_of_dirac`), with the 12 notes on hexagonal pads
   as a case (`crossingProperty_hexNotes`: six neighbours, half of the notes). Whether the
-  crossing property links the paths stays open.
+  crossing property links the paths stays open. Also proved there: under the crossing property,
+  it is enough to link the paths with joined ends, that is, the Hamiltonian cycles with one edge
+  left out (`backbiteLinked_iff_endsJoined`), and all the paths left by one cycle are linked
+  (`linked_of_isRotated`, `linked_of_isRotated_reverse`).
 - **Closure.** The hypothesis: the closure of the graph is complete (J. A. Bondy, V. Chvátal,
   "A method in graph theory", Discrete Math. 15 (1976) 111–135: join two non-neighbours whose
   degrees add up to at least n, again and again). Dirac's and Ore's conditions give it in one round.

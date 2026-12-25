@@ -23,6 +23,11 @@ crossing, hence the hypothesis `Nontrivial V` below.
 
 * `hasCrossing_iff`: a Hamiltonian path has a crossing exactly when its ends are joined or one
   backbite at its first vertex makes them so (the wording of the note).
+* `linked_rotate`: on a path whose ends are joined, a Hamiltonian cycle with one edge left out,
+  backbites reach every rotation of it. So the paths left by deleting one edge of a Hamiltonian
+  cycle, read either way, are all linked (`linked_of_isRotated`, `linked_of_isRotated_reverse`).
+* `backbiteLinked_iff_endsJoined`: **the reduction to cycles**. On a graph with the crossing
+  property, backbites link all Hamiltonian paths exactly when they link those with joined ends.
 * `crossingProperty_of_ore`: **Ore's condition gives the crossing property**: any two distinct
   non-adjacent vertices have degrees adding up to at least the number of vertices.
 * `crossingProperty_of_dirac`: so does Dirac's, every degree at least half the number of vertices
@@ -30,10 +35,16 @@ crossing, hence the hypothesis `Nontrivial V` below.
 * `crossingProperty_hexNotes`: the 12 notes on hexagonal pads have it, each note having six
   neighbours. `scripts/backbite_crossing.py` finds the same on the 311 592 paths, by enumeration.
 
+**What stays open** after the reduction: whether, on a graph with the crossing property, any two
+Hamiltonian cycles are linked, that is, a path left by deleting one edge of the first and a path
+left by deleting one edge of the second. Two cycles `C` and `C'` are linked in one step when some
+Hamiltonian path is `C` minus two edges plus one, and also `C'` minus two edges plus one: it is
+then one backbite away from a path of each. Nothing here proves that such steps join all the cycles.
+
 Sources: O. Ore, "Note on Hamilton circuits", Amer. Math. Monthly 67 (1960), p. 55, for the
 count (`KnownResults/Combinatorics/Graph/OreCrossing.lean`); G. A. Dirac, "Some theorems on
 abstract graphs", Proc. London Math. Soc. (3) 2 (1952) 69–81, for the degree condition. Ours: the
-Lean wording and the hexagonal case.
+Lean wording, the reduction to cycles and the hexagonal case.
 -/
 
 @[expose] public section
@@ -104,6 +115,77 @@ theorem hasCrossing_iff {l : List V} (hl : IsHamPath G l) :
     · exact hasCrossing_of_endsJoined hl h
     · have e : j - 1 + 1 = j := by omega
       exact ⟨j - 1, by omega, by simpa only [e] using hadj, ((key j (by omega) hj).mp h).symm⟩
+
+/-! ### Reduction to Hamiltonian cycles -/
+
+/-- **One step around the cycle**: when the ends are joined, moving the first vertex to the end is
+a reversal then a backbite onto the last vertex, and the ends of the new path are joined. -/
+theorem linked_rotate_one {l : List V} (hl : IsHamPath G l) (h : EndsJoined G l) :
+    Linked G l (l.rotate 1) ∧ EndsJoined G (l.rotate 1) := by
+  rcases l with _ | ⟨a, _ | ⟨b, t⟩⟩
+  · simp [EndsJoined] at h
+  · simp [EndsJoined] at h
+  have hab : G.Adj a b := (isChain_cons_cons.mp hl.2.2).1
+  have hrot : (a :: b :: t).rotate 1 = b :: t ++ [a] := by simp
+  rw [hrot]
+  refine ⟨?_, b, a, by simp, getLast?_concat, hab.symm⟩
+  rcases t with _ | ⟨c, t⟩
+  · exact Linked.reverse [a, b]
+  · obtain ⟨x, y, hx, hy, hxy⟩ := h
+    obtain rfl : a = x := by simpa using hx
+    refine (Linked.reverse _).trans (Relation.ReflTransGen.single (Or.inl ?_))
+    have hrev : (a :: b :: c :: t).reverse = (b :: c :: t).reverse ++ [a] := reverse_cons
+    have hlen : (b :: c :: t).reverse.length = t.length + 2 := by simp
+    have h0 : (a :: b :: c :: t).reverse[0]'(by simp) = y := by
+      have := head?_reverse (l := a :: b :: c :: t)
+      rw [hy, head?_eq_getElem?, getElem?_eq_getElem (by simp)] at this
+      exact Option.some.inj this
+    refine ⟨t.length + 2, by omega, by simp, ?_, ?_⟩
+    · rw [h0]
+      simpa [hrev, getElem_append_right] using hxy.symm
+    · rw [hrev, take_left' hlen, drop_left' hlen, reverse_reverse]
+
+/-- **Backbites turn a closed path**: on a Hamiltonian path whose ends are joined they reach every
+rotation of it, again with joined ends. -/
+theorem linked_rotate {l : List V} (hl : IsHamPath G l) (h : EndsJoined G l) (k : ℕ) :
+    Linked G l (l.rotate k) ∧ EndsJoined G (l.rotate k) := by
+  induction k with
+  | zero => simpa using ⟨Relation.ReflTransGen.refl, h⟩
+  | succ k ih =>
+    have := linked_rotate_one (ih.1.isHamPath hl) ih.2
+    rw [rotate_rotate] at this
+    exact ⟨ih.1.trans this.1, this.2⟩
+
+/-- Two paths left by deleting one edge of the same Hamiltonian cycle are linked. -/
+theorem linked_of_isRotated {l l' : List V} (hl : IsHamPath G l) (h : EndsJoined G l)
+    (hr : l ~r l') : Linked G l l' := by
+  obtain ⟨k, rfl⟩ := hr
+  exact (linked_rotate hl h k).1
+
+/-- The same when the second path goes round the cycle the other way. -/
+theorem linked_of_isRotated_reverse {l l' : List V} (hl : IsHamPath G l) (h : EndsJoined G l)
+    (hr : l ~r l'.reverse) : Linked G l l' := by
+  simpa using (linked_of_isRotated hl h hr).trans (Linked.reverse l'.reverse)
+
+/-- **From a crossing to a cycle**: a Hamiltonian path with a crossing is linked to one whose ends
+are joined (itself, or the path after one backbite). -/
+theorem HasCrossing.exists_linked_endsJoined {l : List V} (hl : IsHamPath G l)
+    (h : HasCrossing G l) : ∃ l', IsHamPath G l' ∧ EndsJoined G l' ∧ Linked G l l' := by
+  rcases (hasCrossing_iff hl).mp h with h | ⟨l', hb, h⟩
+  · exact ⟨l, hl, h, Relation.ReflTransGen.refl⟩
+  · exact ⟨l', hl.backbite hb, h, Relation.ReflTransGen.single (Or.inl hb)⟩
+
+/-- **The reduction to Hamiltonian cycles.** On a graph with the crossing property, backbites link
+all Hamiltonian paths exactly when they link those whose ends are joined, the Hamiltonian cycles
+with one edge left out. Only the direction from right to left uses the crossing property. On a
+graph without a Hamiltonian path both sides hold, having nothing to link. -/
+theorem backbiteLinked_iff_endsJoined (hG : CrossingProperty G) :
+    BackbiteLinked G ↔ ∀ l l', IsHamPath G l → EndsJoined G l → IsHamPath G l' →
+      EndsJoined G l' → Linked G l l' := by
+  refine ⟨fun h l l' hl _ hl' _ => h l l' hl hl', fun h l l' hl hl' => ?_⟩
+  obtain ⟨m, hm, hmj, hlm⟩ := (hG l hl).exists_linked_endsJoined hl
+  obtain ⟨m', hm', hmj', hlm'⟩ := (hG l' hl').exists_linked_endsJoined hl'
+  exact (hlm.trans (h m m' hm hmj hm' hmj')).trans (hlm'.symm hl')
 
 section Degrees
 
