@@ -221,6 +221,14 @@ is proved with the equal splitting of a node, without the bound on its level.
   **Computed, not in Lean: 15 onsets**, with the same three steps. They had stopped, for 45 onsets, at
   the zero set {3, 9, 10, 30, 90, 135, 270}
   ([fuglede-270.md](fuglede-270.md)).
+- **360 = 2³·3²·5, computed, not in Lean: 30 onsets**, the only size the steps of
+  `scripts/fuglede_three_primes.py` leave there. The numbers of pairs of A and of its spectrum by the
+  order of their difference satisfy Delsarte's inequalities, the zeros each gives the other, and for
+  each prime a count of the classes modulo the cofactor (the reduction of `SpectralOddSize.lean`, for
+  any prime). `scripts/fuglede_pair_counts.py` states and proves these conditions; an integer program
+  solver finds no numbers that satisfy them unless A has a standard complement of 12 entries. The
+  solver gives no certificate, so this is not a proof. The same test, in seconds, leaves nothing for
+  60 on 360, 15 and 45 on 270, 15 and 30 on 180, 21 and 42 on 252. The table above has no source for 360.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 

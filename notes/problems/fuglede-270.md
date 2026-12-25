@@ -12,6 +12,10 @@ computations.
 
 **Result (computed) for 15 onsets.** No 15-onset rhythm of ℤ/270 is spectral without tiling.
 
+A second computation, `scripts/fuglede_pair_counts.py`, agrees: it uses only the numbers of pairs by
+order, for the rhythm and its spectrum, and takes less than a second (a solver's answer, with no
+certificate).
+
 **Result (Lean) for 45 onsets.** Every spectral rhythm of 45 onsets tiles
 (`exists_isTiling_of_card_eq_fortyFive`, `SpectralOddSize.lean`; the argument is at the end of this
 note). The computation alone left one zero set: its first two steps leave nine, the third rules out
