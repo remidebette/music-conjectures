@@ -277,6 +277,14 @@ is proved with the equal splitting of a node, without the bound on its level.
   modulo `q²` odd, forcing `q² ≤ r · q`, contradicting `r < q`. All other sizes of `24 · q²` reuse
   `complement_twentyFour_six`, `complement_twentyFour_twelve`, and `card_dvd_of_twoDigits`.
   3.2 s build, 0 warnings, standard axioms only.
+- **Three-parameter family `2^a · p · q²` (`a : ℕ`, `p < q` odd primes, `2^a < 2 · q`), proved in
+  Lean, no case trees** (`SpectralTwoPowOddPrimeSq.lean`,
+  `TilingCanons.fugledeOnClock_pow_two_mul_prime_mul_prime_sq`): supersedes `2³ · 3 · q²` and covers
+  all `2³ · p · q²` (`600, 1176, 1960, 2904, 4056, …`), all `2⁴ · p · q²` with `q ≥ 11`, all
+  `2⁵ · p · q²` with `q ≥ 17`, etc. Uses `complement_pow_two_mul_odd`, which constructs an explicit
+  binary-digit common complement of size `2^(a - j)` in `ℤ/(2^a · r)` from any `a - j` missing
+  2-power levels of `Y₀`, together with `exists_isTiling_of_card_eq_mul_prime_sq` (`m = 1`) and
+  `card_dvd_of_twoDigits` (non-power-of-two `m ≥ 2`). 5.5 s build, 0 warnings, standard axioms only.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
