@@ -755,17 +755,42 @@ p < 5000 with q = 7, 11, 13, 17, 19, 23 (901 pairs), with at most 1.4 p edges of
 lifted and the cycle followed element by element. That the squares never run out is not proved.
 
 Two things keep this from being a statement about fair traversals. The first is the existence
-of a web inside the bound for every p. The second is the equal use of the classes of the line.
-In a coset passed v times, share the levels that are not ends of a pass among the passes in
-every possible way: on average the class {cˢ, c⁻ˢ} is used ((v − 1) g_s + 2q − 4v)/(q − v − 1)
-times, g_s being the number of passes that join two levels differing by ±s. (An edge between
-the two ends of a pass has probability (v − 1)/(q − v − 1), an edge from an end to a level that
-is no end 1/(q − v − 1), an edge between two such levels 2/(q − v − 1), and a class has two
-edges at each level; `fair_pq_web.py classes` checks the value by enumeration.) For v = 1 this
-is the lemma used above, 2 for every class. A coset passed twice leans by 1/(q − 3) towards the
-class of each of its two jumps, so the jumps have to fall equally on the classes, or the
-difference be made up in the cosets passed once by not taking their paths uniformly. Neither is
-worked out.
+of a web inside the bound for every p. The second — the equal use of the classes of the line —
+is **now proved exactly** for every web with degrees in {2, 4} inside the fairness bound
+ν ≤ 2pq/(q + 1):
+
+> **Equal class use for webs.** Let q ≥ 5 be an odd prime, and let X be a web on ℤ/p with n₁
+> vertices of degree 2 (v = 1) and n₂ of degree 4 (v = 2), so ν = p + n₂. If ν ≤ 2pq/(q + 1),
+> the coset paths of its lifted Hamiltonian cycle can be averaged so that every class of the
+> line is used equally often.
+
+*Proof.* In a coset passed v times, sharing the levels that are not ends of a pass among the
+passes in every possible way uses class {cˢ, c⁻ˢ} on average
+((v − 1) g_s + 2q − 4v)/(q − v − 1) times, g_s being the number of passes that join two levels
+differing by ±s. (An edge between the two ends of a pass has probability (v − 1)/(q − v − 1),
+an edge from an end to a level that is no end 1/(q − v − 1), an edge between two such levels
+2/(q − v − 1), and a class has two edges at each level; `fair_pq_web.py classes` checks the value
+by enumeration.) For v = 1 this is 2 for every class; for v = 2 it is (g_s + 2q − 8)/(q − 3),
+with ∑ g_s = 2 (total q − 2 edges).
+
+In a coset passed once with endpoints 0 and d ≠ 0 in ℤ/q, for every class s ∈ {1, …, m}
+(m = (q − 1)/2) there is a Hamiltonian path P_s of K_q from 0 to d: if s = ±d, walk the rest of
+the cˢ-cycle (q − 1 edges of cˢ, none of any other class); otherwise relabel the cˢ-cycle so
+that 0 is 0 and d is k ∈ {2, …, q − 2}, and walk 0, 1, …, k − 1, q − 1, q − 2, …, k (q − 2
+edges of cˢ and 1 edge of class ±d). Hence any nonnegative vector y with ∑ y_s = q − 1 and
+y_d ≥ 1 is achieved by the convex combination t_s = (y_s − δ_{s, ±d})/(q − 2) of the paths P_s.
+
+Let T = n₁(q − 1) + n₂(q − 2) be the total number of line edges, and put
+Y_s = T/m − ∑_{v=2} (g_s + 2q − 8)/(q − 3). Because ∑_{v=2} g_s ≤ 2n₂ and m = (q − 1)/2,
+Y_s ≥ 2n₁ + 2n₂(q − 2)/(q − 1) − n₂(2 + 2q − 8)/(q − 3) = 2n₁ − 2n₂/(q − 1).
+The bound ν = p + n₂ ≤ 2pq/(q + 1) is equivalent to n₁ ≥ 2n₂/(q − 1), so Y_s ≥ n₁ for every s.
+Setting y_s = Y_s/n₁ ≥ 1 in every coset passed once (regardless of its endpoint difference d)
+gives every class of the line the exact total T/m. `fair_pq_web.py balance` checks the paths P_s
+and the tight boundary n₁(q − 1) = 2n₂ for q = 5, 7, 11, 13. ∎
+
+So for the whole line, **only the first obstacle remains**: proving that for every odd primes
+p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
+2pq/(q + 1) edges.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for

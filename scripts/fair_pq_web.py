@@ -268,10 +268,66 @@ def classes_mode():
     print("the average use is ((v - 1) g_s + 2q - 4v) / (q - v - 1) in each case")
 
 
+def build_P_s(q, d, s):
+    """Explicit Hamiltonian path from 0 to d in K_q maximizing class s."""
+    d %= q
+    d_cls = min(d, q - d)
+    if s == d_cls:
+        step = (-d) % q
+        path = [(i * step) % q for i in range(q)]
+    else:
+        k = (d * pow(s, -1, q)) % q
+        assert 2 <= k <= q - 2
+        coords = list(range(k)) + list(range(q - 1, k - 1, -1))
+        path = [(t * s) % q for t in coords]
+    assert path[0] == 0 and path[-1] == d
+    assert len(path) == q and len(set(path)) == q
+    counts = [0] * ((q - 1) // 2)
+    for a, b in zip(path, path[1:]):
+        diff = (b - a) % q
+        counts[min(diff, q - diff) - 1] += 1
+    expected = [0] * ((q - 1) // 2)
+    if s == d_cls:
+        expected[s - 1] = q - 1
+    else:
+        expected[s - 1] = q - 2
+        expected[d_cls - 1] = 1
+    assert counts == expected, (q, d, s, path, counts, expected)
+    return path, counts
+
+
+def balance_mode():
+    for q in (5, 7, 11, 13):
+        m = (q - 1) // 2
+        for d in range(1, q):
+            for s in range(1, m + 1):
+                build_P_s(q, d, s)
+        # Tight boundary n1 * (q - 1) == 2 * n2 with worst-case v=2 jumps (all class 1)
+        n1, n2 = 2, q - 1
+        z = [fractions.Fraction((2 if s == 1 else 0) + 2 * q - 8, q - 3) * n2 for s in range(1, m + 1)]
+        target = fractions.Fraction(n1 * (q - 1) + n2 * (q - 2), m)
+        Y = [target - z[s] for s in range(m)]
+        assert all(y >= n1 for y in Y), (q, Y)
+        y = [val / n1 for val in Y]
+        for d in range(1, q):
+            d_cls = min(d, q - d)
+            t = [(y[s - 1] - (1 if s == d_cls else 0)) / (q - 2) for s in range(1, m + 1)]
+            assert all(w >= 0 for w in t) and sum(t) == 1
+            got = [fractions.Fraction(0)] * m
+            for s in range(1, m + 1):
+                _, cnt = build_P_s(q, d, s)
+                for j in range(m):
+                    got[j] += t[s - 1] * cnt[j]
+            assert got == y, (q, d, got, y)
+        print(f"q = {q:2d}: all {q - 1} x {m} paths P_s and tight boundary (n1={n1}, n2={n2}) exact")
+
+
 def main():
     sys.setrecursionlimit(100000)
     if len(sys.argv) == 2 and sys.argv[1] == "classes":
         classes_mode()
+    elif len(sys.argv) == 2 and sys.argv[1] == "balance":
+        balance_mode()
     elif len(sys.argv) == 5 and sys.argv[1] in ("web", "forward"):
         q, lo, hi = (int(x) for x in sys.argv[2:])
         (web_mode if sys.argv[1] == "web" else forward_mode)(q, lo, hi)
