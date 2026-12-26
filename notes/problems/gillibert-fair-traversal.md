@@ -657,6 +657,47 @@ r⁴; q = 7 (85/85) and q = 11 (62/62) finish from init = r in every case tested
 ([`scripts/fair_pq_full_line.py`](../../scripts/fair_pq_full_line.py)). Neither regime is proved
 for q ≥ 5.
 
+*The whole line, through the orbits of multiplication by r (on paper; the tours by script).*
+Multiplying on the left by c is a symmetry of every Cayley graph of G, and its orbits are named
+by x = a r⁻ᵏ in ℤ/p for the element (a, k). On these names n is x ↦ x + 1 and cʲ is
+x ↦ r⁻ʲx. So when S holds every power of c, the graph of the names is the cycle x ~ x + 1 of ℤ/p
+in which every **orbit** {x, rx, r²x, …} of multiplication by r is made complete (0 is an orbit
+by itself). Call an **orbit tour** a Hamiltonian cycle of it that goes through each orbit in one
+visit: from 0 to 1, then through each orbit from an entry to another of its elements, the next
+entry being that element ± 1, and back to 0 from −1. It has (p − 1)/q + 1 steps ± 1. Going from
+rⁱg to rʲg inside an orbit moves the level by i − j whatever the way taken, so a tour has a
+total level shift, and when that is not 0 modulo q the tour repeated q times is a Hamiltonian
+cycle of Cay(G; n, c, …, c^(q−1)) with p − 1 + q edges of n: each round is the one before
+multiplied on the left by the same power of c, which runs through ⟨c⟩ (the Factor Group Lemma
+for a subgroup that need not be normal; Sources). An orbit tour depends on p and q only.
+
+> If ℤ/p has an orbit tour with a nonzero level shift, every generating set of G whose
+> generators outside N are all the classes of one line has a fair traversal.
+
+*Proof.* Let S have M classes in N and the (q − 1)/2 classes of the line, k = M + (q − 1)/2.
+Scaling a by a unit of ℤ/p is an automorphism of G that fixes c, so the tour serves every class
+of N. Inside an orbit the tour may take any Hamiltonian path of K_q from the entry to the exit;
+averaged over them all, each class of the line is used twice in each orbit (the lemma of the
+paragraph before). So this family of cycles, averaged over the classes of N, uses each class of
+the line 2(p − 1) times and the classes of N (p − 1 + q)/M times each. The paths through N
+first (step 5) use each class of the line twice and the classes of N q(p − 1)/M times each. A
+cycle counts as its pq paths. A class of the line needs (pq − 1)/k, which lies between 2 and
+2(p − 1)(pq − 1)/(pq): the first because k ≤ (pq − 1)/2, the second because
+k ≥ (q + 1)/2 ≥ pq/(2(p − 1)) (as q ≤ p − 1). So a mixture of the two families gives every class
+of the line its share, and the classes of N, equal among themselves, then have theirs. ∎
+
+[`scripts/fair_pq_orbits.cpp`](../../scripts/fair_pq_orbits.cpp) finds such a tour for every
+prime p < 20000 with q = 5, 7, 11, 13, 17, 19, 23 (1,713 pairs), by extending a path of orbits
+and rotating it when stuck, in at most 38,269 steps; each tour is lifted and followed element by
+element in the group. So this form is far easier to meet than the others of this section, and
+it is the plain question whether a graph has a Hamiltonian cycle: the orbits as vertices, two
+of them joined when x and x + 1 lie in them, the two edges at an orbit ending at different
+elements. That it always has one is not proved. With fewer classes on the line an orbit is a
+circulant graph on q vertices instead of K_q, still with a Hamiltonian path between any two
+of its vertices when there are two classes or more (Chen and Quimpo, as above), so the same
+tour gives a Hamiltonian cycle; that the classes of the line can then be used equally is not
+worked out.
+
 *Squares that do not meet four different cycles.* Exchanging the edges of a square whose four
 c-edges lie on fewer than four cycles of the current 2-factor can join or split cycles,
 depending on the order in which those edges come along a cycle; with two of them on one cycle
