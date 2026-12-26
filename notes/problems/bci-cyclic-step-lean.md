@@ -15,14 +15,16 @@ proof of it in Lean would need, route by route, and which note clocks each piece
 - *`CyclicStep 12` is proved*, with no classification (section 5). It frees **132 and 156**, and every `12 p` with
   `p ≥ 13` prime (`BCITwelveMul.lean`).
 - *The step for `ℓ` blocks of `ℓ + 3` to `2ℓ − 1` points is proved* (section 6, `BCICyclicStepLarge.lean`). With the two others it
-  frees **84** (`isBCI_84`). Seven numbers up to 200 are left: 60, 70, 105, 140, 154, 165 and 195.
+  frees **84** (`isBCI_84`).
+- *70, 154 and 165 have only the trivial cyclic difference sets* (section 7, `BCIDifferenceSets.lean`), so they are **BCI** too
+  (`BCIThreePrimes.lean`). Four numbers up to 200 are left: 60, 105, 140 and 195.
 
 ## 0. What is left up to 200
 
 `CyclicStep N` is in Lean for `N < ℓ²` (`ℓ` the largest prime of `N`) and for prime powers. The numbers of the
 conjecture up to 200 that these cases do not reach are the following, with the steps each one needs. 30 and 182 are
-now proved another way (section 3), 132 and 156 follow from section 5, which proves the step 12, and 84 from section 6. The seven others keep a
-hypothesis: 60 (steps 30 and 60), 70, 105, 140 (steps 70 and 140), 154, 165 and 195.
+now proved another way (section 3), 132 and 156 follow from section 5, which proves the step 12, 84 from section 6, and 70, 154 and 165 from section 7. The four others keep a
+hypothesis: 60 (steps 30 and 60), 105, 140 (steps 70 and 140) and 195.
 
 | `n` | steps not proved | symmetric designs the size allows |
 |---|---|---|
@@ -95,8 +97,8 @@ with `ℓ` blocks of `N/ℓ > ℓ` points. For a web more is true:
 - *Blocks of `m'` points with `ℓ + 3 ≤ m' < 2ℓ`*: an element of order `ℓ` of the block group is an `ℓ`-cycle with three fixed points or
   more, so the block group contains the alternating group by Jordan's theorem in Tau Ceti. This is the case of 70 (10 points,
   `ℓ = 7`), 84 (12, 7), 154 (14, 11) and 165 (15, 11). **Done**: section 6.
-- *What is left after that:* the primitive case for 70, 154, 165 (no cyclic difference set with the parameters of the
-  table, or equivalence of those there are); 60 (12 points, `ℓ = 5`), 140 (20, 7) and 105 (15, 7), where an element of order `ℓ`
+- *The primitive case for 70, 154, 165:* no cyclic difference set has the parameters of the table. **Done**: section 7.
+- *What is left after that:* 60 (12 points, `ℓ = 5`), 140 (20, 7) and 105 (15, 7), where an element of order `ℓ`
   can have two cycles; 195 (15, 13), where a 13-cycle has two fixed points.
 
 *Primitive of degree `d` with a `d`-cycle, for `d` = 6, 10, 12, …:* the list itself is not needed by the argument
@@ -158,7 +160,7 @@ block system with blocks of `j` points is used so (step note, section 4): if `�
 | D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | 600 to 800 lines, half of it shared with A |
 | E. all `N` | all | the classification, and a list derived from it | not feasible now |
 
-**What comes next.** For 70, 154 and 165, only webs with a primitive group are left (end of section 6). 60, 105, 140 and 195 need other blocks. In A, the two general lemmas on a given block system (`exists_step_partwise`,
+**What comes next.** 60, 105, 140 and 195 need other blocks (end of section 7). In A, the two general lemmas on a given block system (`exists_step_partwise`,
 `exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N`; B uses them, and D would.
 
 ## 5. `CyclicStep 12`
@@ -248,5 +250,65 @@ For `m` prime, `N < m²` and `CyclicStep N` holds by Sylow's theorem.
 So **`Z_84` is BCI with no hypothesis**. `CyclicStep 84` itself is not proved: a primitive group with a cycle of length 84 is not excluded.
 
 **70, 154, 165.** 70 = 7·10, 154 = 11·14 and 165 = 11·15 satisfy `ℓ + 3 ≤ m < 2ℓ`, so for a group that keeps a partition the step holds. What is left is a chord whose web has a primitive group. That
-chord is a difference set, with the parameters of the table in section 0 or those of the complement. It is enough to show that there is none, or that two of them are always affine images of each other.
+chord is a difference set, with the parameters of the table in section 0 or those of the complement. Section 7 shows that there is none.
 The proposition does not apply to 60 (12 > 10), 105 (15 > 14), 140 (20 > 14) or 195 (15 < 16).
+
+## 7. 70, 154 and 165 notes: no difference set
+
+[In Lean: `onlyTrivialDifferenceSets_70`, `_154`, `_165`, `BCIDifferenceSets.lean`; Lemmas 1 to 3 in `KnownResults/Combinatorics/Additive/CyclicMultiplier.lean`; `isBCI_70`, `isBCI_154`, `isBCI_165`, `BCIThreePrimes.lean`. The part on 60, 105, 140 and 195 is on paper only.] For these numbers section 6 gives the step for a group that keeps a partition. A web whose group is primitive comes from a chord `A` that is a
+*difference set*: every interval `d ≠ 0` occurs the same number `λ` of times as a difference of two notes of `A` (`exists_diffCount_eq_of_isPreprimitive`, by the Burnside–Schur theorem).
+We show that on 70, 154 and 165 notes the only difference sets are the trivial ones, with at most one note or at least `n − 1`.
+
+**Sizes.** With `k` notes, `k(k − 1) = λ(n − 1)`. For `1 < k < n − 1` this leaves, for 70, `k` = 24 (`λ` = 8) and 46; for 154, 18 (`λ` = 2) and 136; for 165, 41 (`λ` = 10) and 124. The larger
+one of each pair is the complement of the smaller one, and the complement of a difference set is a difference set. So `k` is 24, 18 or 41. In the three cases `k − λ` is a power of a prime: 16, 16 and 31.
+
+**Setting.** For `w ≥ 1`, functions `f : Z_w → Z` are multiplied by convolution: this is the group ring `S = Z[Z_w]`. Write `f⁻(x) = f(−x)`, `J` for the function that is 1 everywhere, `δ_g` for the one that is 1 at `g` and 0 elsewhere (`δ_0` is
+the unit of `S`), and `|f|` for the sum of the values. `f` *has the correlations* `(m, λ)` if `f f⁻ = m δ_0 + λ J`, that is, `Σ_x f(x + d) f(x)` is `m + λ` for `d = 0` and `λ` for `d ≠ 0`. For the indicator function of a
+difference set, `m = k − λ`. For `t` prime to `w`, `σ_t` is the ring map of `S` that carries `δ_g` to `δ_{tg}`.
+
+**Lemma 1.** *Let `p` be a prime that does not divide `w`, `σ = σ_p`, and `A, B ∈ S`. If `p^a` divides `A B`, it divides `σ(A) B`.*
+
+*Proof.* `σ(x) ≡ x^p` modulo `p` for `x ∈ S`. Let `q = p^N` with `N ≥ 1` and `p^N ≡ 1` modulo `w`: then `x^q ≡ σ^N(x) = x` modulo `p`. Induction on `a`, for all `A`; `a = 0` is clear. Let `p^(a+1)` divide `A B`, and `e = A^((q−1)p^a)`.
+- `e` is a multiple of `A`, so `p^(a+1)` divides `e B`.
+- `A^q ≡ A` gives `A e ≡ A` modulo `p`: `A − A e = p A'`. Then `p^(a+1)` divides `p A' B`, so `p^a` divides `A' B`, and `σ(A') B` by induction. So `p^(a+1)` divides `σ(A) B − σ(A) σ(e) B`.
+- `σ(A^(q−1)) ≡ A^((q−1)p)` modulo `p`. If `x ≡ y` modulo `p`, then `x^(p^a) ≡ y^(p^a)` modulo `p^(a+1)`. So `σ(e) ≡ e^p` modulo `p^(a+1)`, and `p^(a+1)` divides `σ(e) B`, as it divides `e B`.
+
+So `p^(a+1)` divides `σ(A) B`. ∎
+
+**Lemma 2.** *Let `f` have the correlations `(m, λ)`, `m ≠ 0`, and let `σ = σ_t` with `t` prime to `w`. If all the values of `σ(f) f⁻ − λJ` are multiples of `m`, then `σ(f) = δ_g f` for some `g`.*
+
+*Proof.* Let `s = |f|`: `s² = m + λw`. Write `σ(f) f⁻ = m G + λJ`. Taking sums, `s² = m|G| + λw`, so `|G| = 1`. The product of `σ(f) f⁻` and its image by `⁻` is `σ(f f⁻) f f⁻ = (m δ_0 + λJ)²`. It is also `(mG + λJ)(mG⁻ + λJ) = m² G G⁻ + 2mλJ + λ²wJ`,
+as `G J = |G| J = J`. So `G G⁻ = δ_0`. Its value at 0 is the sum of the squares of the values of `G`: so `G = ±δ_g`, and `G = δ_g` as `|G| = 1`. Last, `m σ(f) + λ s J = σ(f) f⁻ f = m δ_g f + λ s J`. ∎
+
+**Lemma 3.** *In Lemma 2, if `s` is prime to `w`, some translate `f'` of `f` has `σ(f') = f'`: `f'(tx) = f'(x)` for every `x`.*
+
+*Proof.* Let `μ(f) = Σ f(x) x ∈ Z_w`. Then `μ(σ(f)) = t μ(f)` and `μ(δ_h f) = μ(f) + s h`. Take `f' = δ_h f` with `μ(f') = 0`. It has the same correlations and the same sum as `f`, and `σ(f') f'⁻ = δ_{(t−1)h} σ(f) f⁻` has the same values as `σ(f) f⁻` in another order. By Lemma 2 for `f'`, `σ(f') = δ_g f'`, so `0 = μ(f') + s g = s g` and `g = 0`. ∎
+
+This follows the argument of multipliers of M. Hall (*Cyclic projective planes*, Duke Math. J. 14 (1947), 1079–1090, for sets and `λ = 1`), for functions with values in `Z` and every `λ`.
+
+**70 and 154 notes.** Let `n = 2w`, `w` = 35 or 77, and let `A` be a difference set with `k − λ = 16`. The even notes are a copy of `Z_w`: let `e : Z_w → Z_n` be the additive map `e(x) = 2x`. Let
+`F(x)` be 1, −1 or 0: the indicator of `A` at `e(x)` minus the one at `e(x) + w`.
+1. `F` has the correlations `(16, 0)`: `Σ_x F(x + d)F(x) = R(e(d)) − R(e(d) + w)`, with `R` the correlations of `A`, and `e(d) + w` is odd, so it is not 0. So `|F| = ±4`, which is prime to `w`, and the sum of the squares of the values of `F` is 16.
+2. `F F⁻ = 16 δ_0`, so by Lemma 1 with `p = 2` the values of `σ_2(F) F⁻` are multiples of 16. By Lemma 3 we can take `F(2x) = F(x)`: `F` is constant on the orbits of `x ↦ 2x`.
+3. *`w = 35`.* The orbits have 1, 4, 3, 3, 12 and 12 elements. `F ≠ 0` on 16 elements: on orbits of sizes 12 + 4 or 12 + 3 + 1. The sum of the values is `±12 ± 4` or `±12 ± 3 ± 1`, never `±4`. So there is no `F`.
+4. *`w = 77`.* The orbits have 1, 10, 3, 3, 30 and 30 elements. `F ≠ 0` on 16 elements: on the orbits of sizes 10, 3 and 3. As the sum is `±4`, `F = ε` on the ten multiples of 7 other than 0, and `F = −ε` on the six multiples of 11 other than 0. Then `Σ_x F(x + 7)F(x) = 9`,
+   and not 0: for `x` and `x + 7` both among these 16 elements, both are multiples of 7, for 9 values of `x`. So there is no `F`.
+
+**165 notes.** Let `f` be the indicator function of a difference set with 41 notes: `m = 31`, `λ = 10`. Let `p = 31`. Modulo 31, `σ_31(f) f⁻ ≡ f^31 f⁻ = f^30 (31 δ_0 + 10 J) ≡ 10 · 41^30 J ≡ 10 J`, by Fermat's theorem. 41 is prime to 165. By Lemma 3 we can take the chord so that `x ∈ A` gives `31x ∈ A`.
+Project on `Z_15`: let `d_j` be the number of notes of `A` that are `j` modulo 15. As `31 ≡ 1` modulo 15, `x ↦ 31x` keeps the 11 notes that are `j` modulo 15; it fixes one of them, the multiple of 11, and permutes the ten others in two cycles of 5, as 31 ≡ 9 has order 5 modulo 11. So `d_j` is 0 or 1 modulo 5, and
+`(d_j − 1)(d_j − 5) ≥ 0`. But `Σ d_j = 41`, and `Σ d_j² = 31 + 10 · 11 = 141`, the number of pairs of notes of `A` with a difference that is a multiple of 15. So `Σ (d_j − 1)(d_j − 5) = 141 − 6 · 41 + 5 · 15 = −30 < 0`: contradiction. ∎
+
+**Consequence.** *On 70, 154 and 165 notes a chord has at most one note, or at least `n − 1`, or the group of its web keeps a partition on each side.* So the proof for 30 and 182 (squarefree numbers of notes) applies, with 70 = 7·10, 154 = 11·14, 165 = 11·15 and the blocks of section 6. The lower levels, the parts of a partition and the proper divisors of `n` as numbers of notes
+need `CyclicStep d` only for proper divisors `d` of `n = ℓm`. Those that divide `m` are 1, a prime, or 10, 14, 15, less than the square of their largest prime; those that `ℓ` divides are at most `ℓm/2 < ℓ²`. So **`Z_70`, `Z_154` and `Z_165` are BCI with no hypothesis.**
+
+**What would be left up to 200: 60, 105, 140, 195.** The primitive case at the top level is not an obstacle for them:
+- 60 and 140: 59 and 139 are prime (section 2).
+- 105: the sizes are 40 (`λ` = 15) and 65. Project the chord with 40 notes on `Z_21`: `E E⁻ = 25 δ_0 + 75 J ≡ 0` modulo 5, and `5³ ≡ −1` modulo 21, so `E^125 ≡ σ_125(E) = E⁻` and `E^126 ≡ 0`. As 5 does not divide 21, `x^q ≡ x` modulo 5 for some `q = 5^N > 1` (proof of Lemma 1), so `S` modulo 5 has no nilpotent element `≠ 0`, and `E ≡ 0` modulo 5. The values of `E` are between 0 and 5 and their sum is 40,
+  so eight of them are 5, and the sum of their squares is 200, not `25 + 75 = 100`.
+- 195: the sizes are 97 (`λ` = 48) and 98. Project the chord with 97 notes on `Z_65`: `E E⁻ = 49 δ_0 + 144 J`, and `7⁶ ≡ −1` modulo 65. Then `(E − 3J)(E − 3J)⁻ = 49 δ_0 + (144 − 582 + 585) J ≡ 0` modulo 7, so `E ≡ 3J` modulo 7 as above. The values of `E` are between 0 and 3, so they are all 3, and `|E| = 195 ≠ 97`.
+
+What is missing is about partitions. The groups `CyclicStep 30` and `CyclicStep 70` speak of are those induced on parts or on sets of parts, not groups of webs:
+- 105: the step on 7 blocks of 15 points. An element of order 7 can have two cycles on a block, so Jordan's theorem does not apply.
+- 195: the step on 13 blocks of 15 points. A cycle of 13 points fixes two points, and Jordan's theorem asks for three. A transitive group on 15 points with a cycle of length 13 and a cycle of length 15 would have to be shown large in another way, perhaps by a finite check as in section 5.
+- 60: the step on 5 blocks of 12 points, and `CyclicStep 30`, for partitions with parts of 2, 6 or 30 points. For the second, blocks of 6 points are done (section 3) and a primitive group on 30 points is left.
+- 140: the step on 7 blocks of 20 points, and `CyclicStep 70`, for partitions with parts of 2, 10 or 70 points. For the second, blocks of 10 points are done (section 6) and a primitive group on 70 points is left.

@@ -207,6 +207,7 @@ public import MusicConjectures.Chords.BCIOfCyclicStep
 public import MusicConjectures.Chords.BCIDegreeSucc
 public import MusicConjectures.Chords.BCICyclicStepSucc
 public import MusicConjectures.Chords.BCICyclicStepBlocks
+public import MusicConjectures.Chords.BCIDifferenceSets
 public import MusicConjectures.Chords.BCIPrimeSucc
 public import MusicConjectures.Chords.BCITwelveCycles
 public import MusicConjectures.Chords.BCITwelvePrimitive
@@ -215,6 +216,7 @@ public import MusicConjectures.Chords.BCICyclicStepThree
 public import MusicConjectures.Chords.BCILargeBlock
 public import MusicConjectures.Chords.BCICyclicStepLarge
 public import MusicConjectures.Chords.BCITwelveMul
+public import MusicConjectures.Chords.BCIThreePrimes
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration
