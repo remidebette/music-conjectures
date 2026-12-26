@@ -27,7 +27,7 @@ are 42, 66 and 78.
 `isBCI_of_prime_pred`: `n = ℓ(ℓ + 1)` squarefree, `ℓ` and `n − 1` prime, `ℓ + 1` not prime, and the cyclic step for
 the divisors of `ℓ + 1`. `CyclicStep 30` itself is not proved: the first step is made in the group of the web,
 which keeps a partition unless the chord is trivial. The proof on paper and what is left are in
-`bci-cyclic-step-lean.md`. Up to 100, the squarefree number left with a hypothesis is 70 (`CyclicStep 70`).
+`bci-cyclic-step-lean.md`.
 
 **132, 156 and 380 notes, with no hypothesis.** `cyclicStep_twelve` (`BCITwelveMul.lean`) proves `CyclicStep 12`. It
 gives BCI for `12 p` notes for every prime `p ≥ 13` (`isBCI_twelve_mul`: 156, 204, 228, …) and, with the theorem for
@@ -35,7 +35,11 @@ gives BCI for `12 p` notes for every prime `p ≥ 13` (`isBCI_twelve_mul`: 156, 
 
 **84 notes, with no hypothesis.** `isBCI_84` (`BCITwelveMul.lean`): 84 = 7·12, from the step on `ℓ` blocks of `m` points
 with `ℓ + 3 ≤ m < 2ℓ` (`blockStep_of_large`, `BCICyclicStepLarge.lean`) and `CyclicStep 12`. `CyclicStep 84` itself is
-not proved. Up to 200 seven numbers keep a hypothesis: 60, 70, 105, 140, 154, 165 and 195.
+not proved.
+
+**70, 154 and 165 notes, with no hypothesis.** `isBCI_70`, `isBCI_154`, `isBCI_165` (`BCIThreePrimes.lean`): the same step on
+blocks, and no difference sets but the trivial ones (`BCIDifferenceSets.lean`), so that the group of the web is not
+primitive. So every squarefree number up to 100 is done. Up to 200 four numbers keep a hypothesis: 60, 105, 140 and 195.
 
 **`4m` notes, and the whole conjecture.** `isBCI_four_mul_of_cyclicStep` (`BCIOfCyclicStep.lean`): for `m`
 odd and squarefree, `Z_{4m}` is BCI given `CyclicStep d` for the divisors `d` of `4m` other than 1, 4 and the
@@ -124,6 +128,9 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 28 | `CyclicStep 12`; BCI for `12 p` notes, `p ≥ 13` prime, and for 132 and 380 notes, with no hypothesis: `cyclicStep_twelve`, `isBCI_twelve_mul`, `isBCI_156`, `isBCI_132`, `isBCI_380` | same, section 5 | `BCITwelveMul` |
 | 29 | The step on `ℓ` blocks of `m` points, `ℓ + 3 ≤ m < 2ℓ`: `blockStep_of_large`, from `blockFacts_of_large` and `eq_of_faithful_of_large` | same, section 6 | `BCILargeBlock`, `BCICyclicStepLarge` |
 | 30 | BCI for `4m = ℓb` notes given the step on `ℓ` blocks of `b` points, `4m − 1` prime; 84 notes with no hypothesis: `isBCI_four_mul_of_blockStep`, `isBCI_84` | same, section 6 | `BCITwelveMul` |
+| 31 | Multipliers of integer functions on `ZMod w`: `ZMod.exists_forall_mul_add_eq_of_prime_pow` | same, section 7, Lemmas 1 to 3 | `KnownResults/Combinatorics/Additive/CyclicMultiplier` |
+| 32 | Only trivial difference sets on 70, 154 and 165 notes: `onlyTrivialDifferenceSets_70`, `_154`, `_165` | same, section 7 | `BCIDifferenceSets` |
+| 33 | BCI for squarefree `n = ℓm` given the step on `ℓ` blocks of `m` points and only trivial difference sets; 70, 154 and 165 notes with no hypothesis: `isBCI_of_blockStep`, `isBCI_mul_mul_of_large` | same, sections 6 and 7 | `BCIPrimeSucc`, `BCIThreePrimes` |
 
 *Not formalised:* the cyclic step for the other `N` (Muzychuk).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),

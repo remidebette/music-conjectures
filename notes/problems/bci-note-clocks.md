@@ -16,7 +16,7 @@ Music: [`../music-anchors/bci-note-clocks.md`](../music-anchors/bci-note-clocks.
 | "only if" | proved in Lean, no hypothesis | `IsBCI.eq_nine_or_exists`, below |
 | `n = 9`; 4 and 12; every prime, `q p`, `4 p` | proved in Lean, no hypothesis | below |
 | every squarefree `n` | proved in Lean given the *dihedral step*, a statement on permutation groups | `isBCI_of_dihedralStep`; [`bci-2m-uniform-route.md`](bci-2m-uniform-route.md) |
-| `n = 4k`, `k` odd squarefree with two primes or more (60, 84, …) | proved in Lean given `CyclicStep`, a step on one cycle; with no hypothesis for some, 84, 132 and 156 among them | [`bci-4m.md`](bci-4m.md), [`bci-cyclic-step-lean.md`](bci-cyclic-step-lean.md) |
+| `n = 4k`, `k` odd squarefree with two primes or more (60, 84, …) | proved in Lean given `CyclicStep`, a step on one cycle; with no hypothesis for some, 84, 132 and 156 among them; up to 200, 60 and 140 are left | [`bci-4m.md`](bci-4m.md), [`bci-cyclic-step-lean.md`](bci-cyclic-step-lean.md) |
 | the dihedral step, for every `N` | on paper, given Muzychuk's theorem | [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) |
 
 Two referees read the dihedral step. One read the `4k` part, and a second checked its three later repairs. The

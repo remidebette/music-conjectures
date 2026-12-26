@@ -1,7 +1,7 @@
 module
 
 public import MusicConjectures.Chords.BCICyclicStepBlocks
-public import MusicConjectures.Chords.BCIPrimitive
+public import MusicConjectures.Chords.BCIDifferenceSets
 
 /-!
 # BCI for `ℓ (ℓ + 1)` notes, with no hypothesis
@@ -11,14 +11,17 @@ public import MusicConjectures.Chords.BCIPrimitive
 clock. This gives **30 = 5 · 6 and 182 = 13 · 14 notes** (`isBCI_30`, `isBCI_182`): there the steps
 for the divisors of 6 and of 14 come from Sylow's theorem. No classification of groups is used.
 
-* *The chord is trivial or its group keeps a partition* (`exists_setoid_of_prime_pred`). If the
+* *The chord is trivial or its group keeps a partition* (`exists_setoid_of_trivial`). If the
   group of the bijections that keep the blocks of a chord `A` is primitive, then `A` is a difference
-  set (`exists_diffCount_eq_of_isPreprimitive`, which uses the Burnside–Schur theorem), so
-  `|A| (|A| - 1)` is a multiple of `n - 1`. As `n - 1` is prime, `|A|` is `0`, `1`, `n - 1` or `n`,
-  and such chords of one size are affine images of each other.
-* *The first step of the chain* (`webChain_of_prime_pred`). Otherwise the step is made with
+  set (`exists_diffCount_eq_of_isPreprimitive`, which uses the Burnside–Schur theorem). As `n - 1`
+  is prime, `|A|` is `0`, `1`, `n - 1` or `n` (`BCIDifferenceSets.lean`), and such chords of one
+  size are affine images of each other.
+* *The first step of the chain* (`exists_top_step`). Otherwise the step is made with
   `exists_step_of_blocks`, on the notes and then on the blocks, in the group of the web.
 * *The other steps* are on fewer points and use `CyclicStep`.
+
+`isBCI_of_blockStep` is the general form, for `ℓ` blocks of `m` points and a number of notes with
+only trivial difference sets. `BCIThreePrimes.lean` uses it for 70, 154 and 165 notes.
 
 The proof on paper is in `notes/problems/bci-cyclic-step-lean.md`, sections 2 and 3.
 -/
@@ -52,7 +55,8 @@ theorem stepOn_of_setoid {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (h�
   obtain ⟨x1, y1, hx1, hy1, hxy1, he1⟩ := hE1
   obtain ⟨x2, y2, hx2, hy2, he2⟩ := hE2
   obtain ⟨_, ⟨h, -, rfl⟩, hh⟩ := exists_step_of_blocks
-    (H := (⊤ : Subgroup K).map (restrictHom K hSK)) hℓ hm hℓm h2 (full ⟨c, hc⟩ ht hf) (full ⟨c', hc'⟩ ht' hf') (Subgroup.mem_map_of_mem _ trivial)
+    (H := (⊤ : Subgroup K).map (restrictHom K hSK)) hℓ hm hℓm h2 (full ⟨c, hc⟩ ht hf)
+    (full ⟨c', hc'⟩ ht' hf') (Subgroup.mem_map_of_mem _ trivial)
     (Subgroup.mem_map_of_mem _ trivial) (E.comap Subtype.val)
     (by rintro _ ⟨g, -, rfl⟩ x y; exact hE g.1 (hK g.2) x.1 y.1 x.2 y.2)
     ⟨⟨x1, hx1⟩, ⟨y1, hy1⟩, fun h => hxy1 (congrArg Subtype.val h), he1⟩
@@ -63,45 +67,16 @@ theorem stepOn_of_setoid {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (h�
   rw [Nat.mul_div_cancel_left _ hℓ.pos]
   exact this
 
-/-! ### The group of a chord on `n` notes, `n - 1` prime -/
+/-! ### The group of a chord on `n` notes -/
 
 section Chord
 
 variable {n : ℕ} [NeZero n]
 
-/-- Counting the differences of a chord. -/
-theorem sum_diffCount (A : Finset (ZMod n)) : ∑ d, diffCount A d = A.card * A.card := by
-  have h1 : ∀ d, diffCount A d = ∑ a ∈ A, if a - d ∈ A then 1 else 0 := fun d => by
-    rw [diffCount, Finset.card_filter]
-  simp_rw [h1]
-  rw [Finset.sum_comm, Finset.sum_const_nat (m := A.card)]
-  intro a _
-  rw [← Finset.card_filter]
-  refine Finset.card_bij (fun d _ => a - d) (fun d hd => (Finset.mem_filter.1 hd).2)
-    (fun d _ d' _ h => sub_right_injective h) fun b hb => ⟨a - b, ?_, sub_sub_cancel a b⟩
-  simpa using hb
-
-/-- **For `n - 1` prime, a chord that is a difference set is trivial.** -/
-theorem card_of_diffCount_eq (hn : (n - 1).Prime) {A : Finset (ZMod n)} {l : ℕ}
-    (hl : ∀ d : ZMod n, d ≠ 0 → diffCount A d = l) : A.card ≤ 1 ∨ n - 1 ≤ A.card := by
-  have h1 := sum_diffCount A
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ 0),
-    Finset.sum_congr rfl fun d hd => hl d (Finset.ne_of_mem_erase hd), Finset.sum_const,
-    Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card, smul_eq_mul] at h1
-  have h2 : diffCount A 0 = A.card := by simp [diffCount]
-  rw [h2] at h1
-  by_contra! h
-  obtain ⟨m, hm⟩ : ∃ m, A.card = m + 1 := ⟨A.card - 1, by omega⟩
-  rw [hm] at h1 h
-  have h3 : n - 1 ∣ (m + 1) * m := ⟨l, by linarith [mul_add_one (m + 1) m]⟩
-  rcases (Nat.Prime.dvd_mul hn).1 h3 with h4 | h4
-  · exact absurd (Nat.le_of_dvd (by omega) h4) (by omega)
-  · exact absurd (Nat.le_of_dvd (by omega) h4) (by omega)
-
-/-- **The group of a chord keeps a partition**, for `n` composite, `n - 1` prime and a chord with
-more than one note and fewer than `n - 1`. -/
-theorem exists_setoid_of_prime_pred (hn : ¬ n.Prime) (hn1 : (n - 1).Prime) {A : Finset (ZMod n)}
-    (hA : 1 < A.card) (hA' : A.card < n - 1) :
+/-- **The group of a chord keeps a partition**, for `n` composite with only trivial
+difference sets, and a chord with more than one note and fewer than `n - 1`. -/
+theorem exists_setoid_of_trivial (hn : ¬ n.Prime) (hn1 : OnlyTrivialDifferenceSets n)
+    {A : Finset (ZMod n)} (hA : 1 < A.card) (hA' : A.card < n - 1) :
     ∃ E : Setoid (ZMod n), (∀ g ∈ keepGroup (blocks A), ∀ x y, E x y ↔ E (g x) (g y)) ∧
       (∃ x y, x ≠ y ∧ E x y) ∧ ∃ x y, ¬ E x y := by
   have hT : MulAction.IsPretransitive (keepGroup (blocks A)) (ZMod n) := ⟨fun x y =>
@@ -110,8 +85,8 @@ theorem exists_setoid_of_prime_pred (hn : ¬ n.Prime) (hn1 : (n - 1).Prime) {A :
       ring⟩⟩
   by_cases hP : MulAction.IsPreprimitive (keepGroup (blocks A)) (ZMod n)
   · obtain ⟨l, hl⟩ := exists_diffCount_eq_of_isPreprimitive (A := A) hn
-      (by have := hn1.two_le; omega)
-    rcases card_of_diffCount_eq hn1 hl with h | h <;> omega
+      (by omega)
+    rcases hn1 A l hl with h | h <;> omega
   exact exists_setoid_of_not_isPreprimitive hP
 
 /-- A symmetry of the web of `A` keeps the blocks of `A`. -/
@@ -133,11 +108,12 @@ end Chord
 
 /-! ### The first step for a web -/
 
-/-- **The first step of the chain for two isomorphic webs** on `n = ℓ m` notes, `n - 1`
-prime. -/
+/-- **The first step of the chain for two isomorphic webs** on `n = ℓ m` notes, with
+only trivial difference sets. -/
 theorem exists_top_step {ℓ m k : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (hℓm : ¬ ℓ ∣ m)
     (h2 : BlockStep ℓ m) {n : ℕ} [NeZero n]
-    (hnℓ : n = ℓ * m) (hn : ¬ n.Prime) (hn1 : (n - 1).Prime) {p : Fin k → ℕ} [LevelSizes p]
+    (hnℓ : n = ℓ * m) (hn : ¬ n.Prime) (hn1 : OnlyTrivialDifferenceSets n)
+    {p : Fin k → ℕ} [LevelSizes p]
     (hp : Coprimes p) (hcnt : cnt p k = n) (φ : ZMod n ≃+* Pt p) {A : Finset (ZMod n)}
     (hA : 1 < A.card) (hA' : A.card < n - 1) {B : Set (Pt p)} {a b : Equiv.Perm (Pt p)}
     (hab : ∀ y z, z - y ∈ φ.symm ⁻¹' (A : Set (ZMod n)) ↔ b z - a y ∈ B) :
@@ -179,7 +155,7 @@ theorem exists_top_step {ℓ m k : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (h
   -- the partitions of the two sides
   let π : Pt p ⊕ Pt p → ZMod n := Sum.elim φ.symm φ.symm
   have side0 : StepOn (ℓ * m) ℓ H fun u => u.isLeft = true := by
-    obtain ⟨E, hE, ⟨x, y, hxy, hE1⟩, x', y', hE2⟩ := exists_setoid_of_prime_pred hn hn1 hA hA'
+    obtain ⟨E, hE, ⟨x, y, hxy, hE1⟩, x', y', hE2⟩ := exists_setoid_of_trivial hn hn1 hA hA'
     refine stepOn_of_setoid hℓ hm hℓm h2 hS (E.comap π) ?_
       ⟨.inl (φ x), .inl (φ y), rfl, rfl, by simpa using hxy, ?_⟩
       ⟨.inl (φ x'), .inl (φ y'), rfl, rfl, ?_⟩
@@ -196,7 +172,7 @@ theorem exists_top_step {ℓ m k : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (h
   have side1 : StepOn (ℓ * m) ℓ H fun u => ¬ u.isLeft = true := by
     have hneg : (A.image Neg.neg).card = A.card := Finset.card_image_of_injective _ neg_injective
     obtain ⟨E, hE, ⟨x, y, hxy, hE1⟩, x', y', hE2⟩ :=
-      exists_setoid_of_prime_pred (A := A.image Neg.neg) hn hn1 (hneg ▸ hA) (hneg ▸ hA')
+      exists_setoid_of_trivial (A := A.image Neg.neg) hn hn1 (hneg ▸ hA) (hneg ▸ hA')
     refine stepOn_of_setoid hℓ hm hℓm h2 hS' (E.comap π) ?_
       ⟨.inr (φ x), .inr (φ y), by simp, by simp, by simpa using hxy, ?_⟩
       ⟨.inr (φ x'), .inr (φ y'), by simp, by simp, ?_⟩
@@ -236,12 +212,13 @@ theorem exists_two_primes {m : ℕ} (hm : Squarefree m) (h1 : m ≠ 1) (hp : ¬ 
   rintro rfl
   exact hq.not_isUnit (hm q (mul_dvd_mul_left q hrt))
 
-/-- **Two chords on `n = ℓ m` notes**, `n - 1` prime, with the same blocks up to a bijection,
-in coordinates whose last level is `ℓ`, given the cyclic step for the divisors of `m`. -/
-theorem affineEquiv_of_prime_pred {ℓ m n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hm1 : 1 < m)
+/-- **Two chords on `n = ℓ m` notes**, with only trivial difference sets, with the same blocks up
+to a bijection, in coordinates whose last level is `ℓ`, given the cyclic step for the divisors of
+`m`. -/
+theorem affineEquiv_of_blockStep {ℓ m n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hm1 : 1 < m)
     (hm : m < 2 * ℓ) (hℓm : ¬ ℓ ∣ m)
     (h2 : BlockStep ℓ m)
-    (hnℓ : n = ℓ * m) (hn1 : (n - 1).Prime) (hlow : ∀ d, d ∣ m → CyclicStep d)
+    (hnℓ : n = ℓ * m) (hn1 : OnlyTrivialDifferenceSets n) (hlow : ∀ d, d ∣ m → CyclicStep d)
     {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k) (hp : Coprimes p)
     (hpr : ∀ i : Fin k, 0 < i.val → (p i).Prime)
     (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
@@ -288,18 +265,13 @@ theorem affineEquiv_of_prime_pred {ℓ m n k : ℕ} [NeZero n] (hℓ : ℓ.Prime
       exact ⟨g, ⟨hg, hg'⟩, by rw [hpred]; exact hgs⟩
   exact ⟨g, hg.1, hchain⟩
 
-/-- **BCI for `n = ℓ (ℓ + 1)` notes**, `n` squarefree, `ℓ` and `n - 1` prime, `ℓ + 1` not prime,
-given the cyclic step for the divisors of `ℓ + 1`. -/
-theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ : n = ℓ * (ℓ + 1))
-    (hsq : Squarefree n) (hc : ¬ (ℓ + 1).Prime) (hn1 : (n - 1).Prime)
-    (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d) : IsBCI n := by
-  have hℓ2 := hℓ.two_le
-  have hℓm : ¬ ℓ ∣ ℓ + 1 := fun h => by
-    have := Nat.le_of_dvd one_pos ((Nat.dvd_add_right dvd_rfl).1 h)
-    omega
-  have h2 := blockStep_succ hℓ <| exists_two_primes
-    (hsq.squarefree_of_dvd (hnℓ ▸ dvd_mul_left _ _)) (by omega) hc
-  have hn : ¬ n.Prime := hnℓ ▸ Nat.not_prime_mul (by omega) (by omega)
+/-- **BCI for `n = ℓ m` notes**, `n` squarefree with only trivial difference sets, `ℓ` a prime
+larger than the primes of `m`, `m < 2 ℓ`, given the step on `ℓ` blocks of `m` points and the cyclic
+step for the divisors of `m`. -/
+theorem isBCI_of_blockStep {ℓ m n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hm1 : 1 < m) (hm : m < 2 * ℓ)
+    (hq : ∀ q : ℕ, q.Prime → q ∣ m → q < ℓ) (h2 : BlockStep ℓ m) (hnℓ : n = ℓ * m)
+    (hsq : Squarefree n) (hn1 : OnlyTrivialDifferenceSets n) (hlow : ∀ d, d ∣ m → CyclicStep d) :
+    IsBCI n := by
   -- the step for the proper divisors of `n`
   have hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d := by
     intro d hd hdn
@@ -308,7 +280,7 @@ theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ :
       rw [hnℓ] at hd hdn
       obtain ⟨t, ht⟩ := Nat.dvd_of_mul_dvd_mul_left hℓ.pos hd
       have ht1 : t ≠ 1 := by rintro rfl; exact hdn (by rw [ht, mul_one])
-      have ht0 : t ≠ 0 := by rintro rfl; simp at ht
+      have ht0 : t ≠ 0 := by rintro rfl; rw [mul_zero] at ht; omega
       have he : e * 2 ≤ e * t := Nat.mul_le_mul_left e (by omega)
       exact cyclicStep_mul_of_lt hℓ (by omega)
     · exact hlow d ((((Nat.Prime.coprime_iff_not_dvd hℓ).2 hℓd).symm).dvd_of_dvd_mul_left
@@ -328,8 +300,9 @@ theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ :
   have : ∀ i, Fact (p i).Prime := fun i => ⟨hpr i⟩
   have hk : 0 < k := Nat.pos_of_ne_zero (by
     rintro rfl
-    have := hn1.two_le
-    simp [cnt] at hcnt
+    rw [show cnt p 0 = 1 by simp [cnt]] at hcnt
+    have := Nat.le_mul_of_pos_right ℓ (Nat.zero_lt_of_lt hm1)
+    have := hℓ.two_le
     omega)
   -- the last prime is `ℓ`
   have hsucc := cnt_succ (p := p) ⟨k - 1, by omega⟩
@@ -338,15 +311,33 @@ theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ :
     refine le_antisymm ?_ (le_of_dvd_cnt hpr hmono ⟨k - 1, by omega⟩ ℓ hℓ (by
       rw [show (⟨k - 1, by omega⟩ : Fin k).val + 1 = k from Nat.sub_add_cancel hk, hcnt, hnℓ]
       exact dvd_mul_right _ _))
-    have h4 : p ⟨k - 1, by omega⟩ ∣ ℓ * (ℓ + 1) :=
+    have h4 : p ⟨k - 1, by omega⟩ ∣ ℓ * m :=
       (Dvd.intro_left _ hsucc.symm).trans (dvd_of_eq hnℓ)
     rcases (Nat.Prime.dvd_mul (hpr _)).1 h4 with h5 | h5
     · exact Nat.le_of_dvd hℓ.pos h5
-    · refine Nat.lt_succ_iff.1 (lt_of_le_of_ne (Nat.le_of_dvd (Nat.succ_pos _) h5) fun h6 => hc ?_)
-      have h7 := hpr ⟨k - 1, by omega⟩
-      rwa [h6] at h7
-  exact affineEquiv_of_prime_pred hℓ (by omega) (by omega) hℓm h2 hnℓ hn1 hlow hk
-    (coprimes_of_injective hmono.injective) (fun i _ => hpr i) (fun l _ => le_of_dvd_cnt hpr hmono l) hcnt hlast φ hA hB he
+    · exact (hq _ (hpr _) h5).le
+  exact affineEquiv_of_blockStep hℓ hm1 hm (fun h => lt_irrefl _ (hq ℓ hℓ h)) h2 hnℓ hn1 hlow hk
+    (coprimes_of_injective hmono.injective) (fun i _ => hpr i)
+    (fun l _ => le_of_dvd_cnt hpr hmono l) hcnt hlast φ hA hB he
+
+/-- **BCI for `n = ℓ (ℓ + 1)` notes**, `n` squarefree, `ℓ` and `n - 1` prime, `ℓ + 1` not prime,
+given the cyclic step for the divisors of `ℓ + 1`. -/
+theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ : n = ℓ * (ℓ + 1))
+    (hsq : Squarefree n) (hc : ¬ (ℓ + 1).Prime) (hn1 : (n - 1).Prime)
+    (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d) : IsBCI n := by
+  have hℓ2 := hℓ.two_le
+  refine isBCI_of_blockStep hℓ (by omega) (by omega) (fun q hq hqd => ?_)
+    (blockStep_succ hℓ <| exists_two_primes
+      (hsq.squarefree_of_dvd (hnℓ ▸ dvd_mul_left _ _)) (by omega) hc)
+    hnℓ hsq (onlyTrivialDifferenceSets_of_prime hn1) hlow
+  have hle := Nat.le_of_dvd (Nat.succ_pos _) hqd
+  have h3 : q ≠ ℓ := by
+    rintro rfl
+    exact hq.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right dvd_rfl).1 hqd))
+  have h4 : q ≠ ℓ + 1 := by
+    rintro rfl
+    exact hc hq
+  omega
 
 /-- **BCI for `2 q (2 q - 1)` notes** with no hypothesis, `q` an odd prime, `2 q - 1` and
 `2 q (2 q - 1) - 1` prime. -/

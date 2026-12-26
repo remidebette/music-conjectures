@@ -125,8 +125,8 @@ theorem isBCI_156 : IsBCI 156 := isBCI_twelve_mul (p := 13) (by norm_num) le_rfl
 /-! ### `n = ℓ b`, a multiple of 4 -/
 
 /-- **BCI for `4 m = ℓ b` notes**, `m` odd and squarefree, `ℓ` an odd prime larger than the
-primes of `b`, `b < 2 ℓ` and `4 m - 1` prime, given the step on `ℓ` blocks of `b` points and the cyclic step
-for the divisors of `b`. -/
+primes of `b`, `b < 2 ℓ` and `4 m - 1` prime, given the step on `ℓ` blocks of `b` points and the
+cyclic step for the divisors of `b`. -/
 theorem isBCI_four_mul_of_blockStep {ℓ b m : ℕ} [NeZero (4 * m)] (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
     (hb1 : 1 < b) (hb : b < 2 * ℓ) (hq : ∀ q : ℕ, q.Prime → q ∣ b → q < ℓ) (h2 : BlockStep ℓ b)
     (hnℓ : 4 * m = ℓ * b) (hodd : Odd m) (hsq : Squarefree m) (hn1 : (4 * m - 1).Prime)
@@ -185,8 +185,9 @@ theorem isBCI_four_mul_of_blockStep {ℓ b m : ℕ} [NeZero (4 * m)] (hℓ : ℓ
     rcases (Nat.Prime.dvd_mul h7).1 h4 with h5 | h5
     · exact Nat.le_of_dvd hℓ.pos h5
     · exact (hq _ h7 h5).le
-  exact affineEquiv_of_prime_pred hℓ hb1 hb (fun h => lt_irrefl _ (hq ℓ hℓ h)) h2 hnℓ hn1 hlow
-    k.succ_pos hp (fun i hi => hpr i (Fin.lt_def.2 hi)) hmax hcnt hlast φ hA hB he
+  exact affineEquiv_of_blockStep hℓ hb1 hb (fun h => lt_irrefl _ (hq ℓ hℓ h)) h2 hnℓ
+    (TwicePrime.onlyTrivialDifferenceSets_of_prime hn1) hlow k.succ_pos hp
+    (fun i hi => hpr i (Fin.lt_def.2 hi)) hmax hcnt hlast φ hA hB he
 
 /-- **BCI for `4 m = ℓ (ℓ + 1)` notes**, `m` odd and squarefree, `ℓ` an odd prime, `4 m - 1` prime
 and `ℓ + 1` not a power of a prime, given the cyclic step for the divisors of `ℓ + 1`. -/
