@@ -27,17 +27,6 @@ section Bounds
 
 variable {n : ℕ} [NeZero n]
 
-private lemma gcd_neg_val (x : ZMod n) : Nat.gcd (-x).val n = Nat.gcd x.val n := by
-  rw [ZMod.neg_val]
-  split_ifs with h0
-  · simp [h0]
-  · have hsub : ∀ v w : ℕ, Nat.gcd v (v + w) = Nat.gcd w (v + w) := fun v w => by
-      rw [Nat.gcd_add_self_right, add_comm v w, Nat.gcd_add_self_right, Nat.gcd_comm]
-    have hv : x.val + (n - x.val) = n := Nat.add_sub_cancel' (ZMod.val_lt x).le
-    have h := hsub x.val (n - x.val)
-    rw [hv] at h
-    exact h.symm
-
 /-- For any divisor `d ≠ 1` of `n`, `pairsGcd A (n / d)` is either `0` or at least `2`. -/
 theorem pairsGcd_eq_zero_or_two_le (A : Finset (ZMod n)) {d : ℕ} (hd : d ∣ n) (hd1 : d ≠ 1) :
     pairsGcd A (n / d) = 0 ∨ 2 ≤ pairsGcd A (n / d) := by
@@ -61,7 +50,7 @@ theorem pairsGcd_eq_zero_or_two_le (A : Finset (ZMod n)) {d : ℕ} (hd : d ∣ n
       exact hne_g h1.symm
     have hyx : (y, x) ∈ S := Finset.mem_filter.2
       ⟨Finset.mk_mem_product (Finset.mem_product.1 hxym.1).2 (Finset.mem_product.1 hxym.1).1, by
-        rw [show y - x = -(x - y) by ring, gcd_neg_val, hxym.2]⟩
+        rw [ZMod.gcd_val_sub_comm dvd_rfl, hxym.2]⟩
     exact Finset.one_lt_card.2 ⟨(x, y), hxy, (y, x), hyx, fun he => hxy_ne (congrArg Prod.fst he)⟩
 
 /-- Every residue class modulo `n / m` has at most `m` elements. -/

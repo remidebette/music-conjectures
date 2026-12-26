@@ -9,8 +9,8 @@ public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 Let `p` be an odd prime, `e ≥ 1` and `b` prime to `p`. If a nonempty spectral set of `ℤ/p^e b`
 has a size prime to `p`, then reduction modulo `b` is one to one on it and its image is spectral
 in `ℤ/b`; so it tiles when Fuglede's conjecture holds on `ℤ/b`
-(`TilingCanons.exists_isTiling_of_not_dvd_card_pow`). `SpectralUnusedPrime.lean` is the case
-`e = 1`.
+(`TilingCanons.exists_isTiling_of_not_dvd_card_pow`; `exists_isTiling_of_not_dvd_card` is the case
+`e = 1`).
 
 **Source.** A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*,
 preprint, doi:10.5281/zenodo.25109611, Lemma 1 p. 4. The argument is his, written here as sums
@@ -223,11 +223,6 @@ def ColOrth (m : ℕ) (z : ι → ZMod (p ^ m)) (w : κ → ZMod (p ^ m)) : Prop
     ∑ a ∈ A, stdAddChar (z a * (w β - w β')) * stdAddChar (x a * (y β - y β')) = 0
 
 variable {A B x y}
-
-theorem cc_mul (a a' a'' : ι) (β : κ) : cc x y a a'' β * cc x y a'' a' β = cc x y a a' β := by
-  rw [cc, cc, cc, ← AddChar.map_add_eq_mul]
-  congr 1
-  ring
 
 /-- The Gram sum of the rows over a set of columns. -/
 noncomputable def gram {m : ℕ} (z : ι → ZMod (p ^ m)) (w : κ → ZMod (p ^ m)) (Bs : Finset κ)
@@ -892,26 +887,10 @@ theorem rowOrth_coords' (hpb : p.Coprime b) {X Y : Finset (ZMod (p ^ e * b))}
     (ho : ∀ s ∈ X, ∀ s' ∈ X, s ≠ s' → ∑ t ∈ Y, stdAddChar (t * (s - s')) = 0) :
     RowOrth X Y (fun t => modB (p ^ e) b t * (invP (p ^ e) b : ZMod b)) (modB (p ^ e) b) e
       (fun t => modP (p ^ e) b t * (invB p e b : ZMod (p ^ e))) (modP (p ^ e) b) := by
-  have hpb' : (p ^ e).Coprime b := hpb.pow_left e
   intro u hu a ha a' ha' haa
-  obtain ⟨U, hUp, hUb⟩ : ∃ U, U ≡ u [MOD p ^ e] ∧ U ≡ 1 [MOD b] :=
-    ⟨_, (Nat.chineseRemainder hpb' u 1).2⟩
-  have hcop : U.Coprime (p ^ e * b) := by
-    refine Nat.Coprime.mul_right ?_ ?_
-    · rw [Nat.Coprime, hUp.gcd_eq]
-      exact Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hu).symm
-    · rw [Nat.Coprime, hUb.gcd_eq, Nat.gcd_one_left]
-  have hU1 : modP (p ^ e) b (U : ZMod (p ^ e * b)) = (u : ZMod (p ^ e)) := by
-    rw [map_natCast]
-    exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUp
-  have hU2 : modB (p ^ e) b (U : ZMod (p ^ e * b)) = 1 := by
-    rw [map_natCast, ← Nat.cast_one]
-    exact (ZMod.natCast_eq_natCast_iff _ _ _).2 hUb
-  have h0 := sum_stdAddChar_mul_natCast_mul hcop (ho a ha a' ha' haa)
-  rw [← h0]
+  rw [← rowOrth_coords hpb ho u hu a ha a' ha' haa]
   refine Finset.sum_congr rfl fun β _ => ?_
-  rw [stdAddChar_eq_mul hpb, cc]
-  simp only [map_mul, map_sub, hU1, hU2]
+  rw [cc, cc]
   congr 1 <;> congr 1 <;> ring
 
 /-- **The image modulo `b` of a spectral set of `ℤ/p^e b` is spectral**, if `p` is odd and does
@@ -970,5 +949,14 @@ theorem exists_isTiling_of_not_dvd_card_pow {N p e b : ℕ} [NeZero N] [NeZero b
   obtain ⟨hinj, hspec⟩ := isSpectral_image_modB_pow hp2 hpb h hk
   obtain ⟨T, hT⟩ := (hF _ (hA.image _)).2 hspec
   exact ⟨_, isTiling_of_image_castHom (dvd_mul_left b (p ^ e)) hinj hT⟩
+
+/-- **An odd prime that does not divide the size can be removed.** On a pulse cycle of `N = p b`
+pulses, `p` an odd prime prime to `b`, a nonempty spectral rhythm whose number of onsets is prime
+to `p` tiles, if Fuglede's conjecture holds on `b` pulses. -/
+theorem exists_isTiling_of_not_dvd_card {N p b : ℕ} [NeZero N] [NeZero b] (hN : N = p * b)
+    (hp : p.Prime) (hp2 : p ≠ 2) (hpb : p.Coprime b) (hF : FugledeOnClock b)
+    {A B : Finset (ZMod N)} (hA : A.Nonempty) (h : ZMod.IsSpectralPair A B)
+    (hk : ¬ p ∣ A.card) : ∃ C, IsTiling A C :=
+  exists_isTiling_of_not_dvd_card_pow (e := 1) (by rw [hN, pow_one]) hp hp2 hpb hF hA h hk
 
 end TilingCanons

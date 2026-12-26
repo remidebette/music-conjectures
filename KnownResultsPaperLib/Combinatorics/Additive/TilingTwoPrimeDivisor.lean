@@ -4,6 +4,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
 public import PaperLib.Combinatorics.IntegerTiling.StandardSet
 public import PaperLib.Combinatorics.IntegerTiling.SubgroupReduction
 public import PaperLib.Combinatorics.IntegerTiling.Tijdeman
+public import PaperLib.RingTheory.RootsOfUnity.VanishingSum
 public import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
@@ -39,12 +40,6 @@ namespace TilingCanons
 open ZMod Polynomial
 open scoped Pointwise
 
-/-- A cyclotomic divisor is a zero at one primitive root. -/
-theorem cyclotomic_dvd_iff_aeval {n : ℕ} (hn : 0 < n) {μ : ℂ} (hμ : IsPrimitiveRoot μ n)
-    (F : ℤ[X]) : cyclotomic n ℤ ∣ F ↔ aeval μ F = 0 := by
-  rw [cyclotomic_eq_minpoly hμ hn]
-  exact (minpoly.isIntegrallyClosed_dvd_iff (hμ.isIntegral hn) F).symm
-
 /-- If `r ∣ m`, then `Φ_{r m}` in the mask of `A` gives `Φ_m` in every slice of `A` modulo `r`. -/
 theorem cyclotomic_dvd_cosetSlice {M r m ν : ℕ} [NeZero M] (hr : r.Prime) (hrM : r ∣ M)
     (hm : 0 < m) (hrm : r ∣ m) (hν : ν < r) {A : Finset (ZMod M)}
@@ -73,10 +68,10 @@ theorem cyclotomic_dvd_cosetSlice {M r m ν : ℕ} [NeZero M] (hr : r.Prime) (hr
     exact Fin.ext (Nat.eq_of_mul_eq_mul_left hm (by lia))
   have key := Matrix.eq_zero_of_forall_index_sum_pow_mul_eq_zero hinj
     (v := fun ν : Fin r => aeval (ζ ^ r) (setMaskPoly (cosetSlice r ν A))) (fun k => by
-      have h1 := (cyclotomic_dvd_iff_aeval (Nat.pos_of_ne_zero hrm0) (hz k) _).1 h
+      have h1 := ((hz k).aeval_eq_zero_iff_cyclotomic_int_dvd hrm0 _).2 h
       rw [setMaskPoly_eq_sum_cosetSlice hr hrM, map_sum, Finset.sum_range] at h1
       simpa [aeval_comp, hzr] using h1)
-  exact (cyclotomic_dvd_iff_aeval hm hζr _).2 (congrFun key ⟨ν, hν⟩)
+  exact (hζr.aeval_eq_zero_iff_cyclotomic_int_dvd hm.ne' _).1 (congrFun key ⟨ν, hν⟩)
 
 /-- If `Φ_m` divides every slice of `A` modulo `r`, then `Φ_m` with `m` scaled divides `A`. -/
 theorem cyclotomic_dvd_of_cosetSlice {M r m : ℕ} [NeZero M] (hr : r.Prime) (hrM : r ∣ M)

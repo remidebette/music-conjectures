@@ -6,7 +6,7 @@
 
 For each closed leaf of the pair-count case tree (`fuglede_case_tree.py`), this script computes
 exact integer multipliers (denominators cleared) and verifies them with the same sparse check as
-`TilingCanons.Farkas.checkLeaf` (every multiplier on an inequality is >= 0, every variable
+`TilingCanons.Farkas.checkLeafDirect` (every multiplier on an inequality is >= 0, every variable
 coefficient in the combined row is <= 0, and the combined right-hand side is > 0).
 
 Usage:
@@ -35,7 +35,7 @@ def sparse(vec):
 
 
 def check_leaf_int(rows, mults):
-    """Exact mirror of Lean's `TilingCanons.Farkas.checkLeaf`."""
+    """Exact mirror of Lean's `TilingCanons.Farkas.checkLeafDirect`."""
     acc = {}
     rhs = 0
     for idx, y in mults:

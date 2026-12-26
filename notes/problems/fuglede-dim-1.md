@@ -187,8 +187,8 @@ is proved with the equal splitting of a node, without the bound on its level.
   30 and 60 (`KnownResultsPaperLib/Combinatorics/Additive/SpectralThreePrimes.lean`). Known
   (T. Zhang, Combinatorica 44 (2024), Thm 1.2, for p^n q r; also Uyar, Thm A, and Tan and
   Zhang for square-free orders, both preprints). Two steps, each in its own
-  file: an odd prime once in the order and prime to the size is removed (`SpectralUnusedPrime.lean`,
-  Uyar's Lemma 1 for `n = 1`), and a size divisible by the cofactor of `p ^ a` gives (T1) and (T2)
+  file: an odd prime once in the order and prime to the size is removed
+  (`SpectralUnusedPrimePower.lean`, Uyar's Lemma 1), and a size divisible by the cofactor of `p ^ a` gives (T1) and (T2)
   (`SpectralCofactorClasses.lean`).
 - Proved: the same on 90 = 2·3²·5 pulses (`KnownResultsPaperLib/Combinatorics/Additive/
   SpectralNinety.lean`, `fugledeOnClock_ninety`). Known: 90 has the form p^n q r (Zhang,

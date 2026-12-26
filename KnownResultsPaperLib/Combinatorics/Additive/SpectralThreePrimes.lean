@@ -1,7 +1,7 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrimePower
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPrimes
 
 /-!
