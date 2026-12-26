@@ -5,14 +5,17 @@ public import MusicConjectures.Paths.FibreCorner
 /-!
 # Two steps equal to their own opposite: corner walk with arbitrary odd `gcd(m - l, m + 1) = g`
 
-Generalizes `FibreCorner.lean` and `FibreCornerBlue5.lean` by switching `K` consecutive squares
+Generalizes `FibreCorner.lean` by switching `K` consecutive squares
 `(l + 1) (s - r), …, (l + K) (s - r)` (`farBlock`, `nearBlock`), with `balanceBlock` proved by
 induction on `K`.
 
 - **`isHamiltonDecomposableInto_of_corner_blue_odd`**: for **any** odd `g ≥ 3`, when
   `gcd(m - l, m - 1) = 1`, `gcd(m - l, m + 1) = g`, and `(g - 2) * inv < m - 1` (where
   `inv * (m - l) ≡ 1 (mod m - 1)`), switching the `K = g - 2` consecutive squares splits the edges
-  into three Hamilton cycles.
+  into three Hamilton cycles. The case `g = 3` is `isHamiltonDecomposableInto_of_corner_three`.
+
+The links that the first colour keeps for every `K` (`red_low`, `red_zero`, `red_l`), and the same
+for the marks on the lifts (`side_low`, `side_zero`, `side_l`), serve the other `FibreCorner` files.
 
 The first (red) colour breaks the rotation of `m - 1` places into `K + 1` arcs linked in the path
 `a_K — a_0 — a_1 — … — a_{K-1}` (`red_constBlock`). The second (blue) colour splits into `g`
@@ -353,19 +356,8 @@ theorem red_constBlock {K : ℕ} (hK : l + K < m) (hKpos : 0 < K)
     intro j hj1 hj2
     have hlt : j * inv < N := lt_of_le_of_lt (Nat.mul_le_mul_right inv hj2) hKinv
     have hjpos : 0 < j * inv := Nat.mul_pos (by omega) inv_pos
-    have : NeZero N := ⟨by omega⟩
-    have e : (((j * inv - 1) * p : ℕ) : ZMod N) = ((l - 1 + j : ℕ) : ZMod N) := by
-      have z1 : (((j * inv - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = ((j : ℕ) : ZMod N) := by
-        rw [← Nat.cast_add, show (j * inv - 1) * p + p = j * (inv * p) by
-          rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hjpos]; ring,
-          ← ZMod.natCast_mod, Nat.mul_mod, hinv, mul_one, Nat.mod_mod,
-          Nat.mod_eq_of_lt (by omega)]
-      have z2 : ((l - 1 + j : ℕ) : ZMod N) + (p : ZMod N) = ((j : ℕ) : ZMod N) := by
-        rw [← Nat.cast_add, show l - 1 + j + p = j + N by omega, ← ZMod.natCast_mod,
-          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      exact add_right_cancel (z1.trans z2.symm)
-    have h3 : ((j * inv - 1) * p) % N = (l - 1 + j) % N := (ZMod.natCast_eq_natCast_iff' _ _ _).1 e
-    rwa [Nat.mod_eq_of_lt (show l - 1 + j < N by omega)] at h3
+    refine pred_mul_mod hjpos ?_ (by omega) (by rw [show l - 1 + p = N by omega, Nat.mod_self])
+    rw [mul_assoc, Nat.mul_mod, hinv, mul_one, Nat.mod_mod, Nat.mod_eq_of_lt (by omega)]
   have avoid : ∀ u < N, u ≠ N - 1 → (∀ j, 1 ≤ j → j ≤ K → u ≠ j * inv - 1) →
       ∀ j, j ≤ K → (u * p) % N ≠ l - 1 + j := by
     intro u hu hN' hjs j hj e
@@ -877,19 +869,8 @@ theorem no_sideBlock {K : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A →
     intro j hj1 hj2
     have hlt : j * inv < N := lt_of_le_of_lt (Nat.mul_le_mul_right inv hj2) hKinv
     have hjpos : 0 < j * inv := Nat.mul_pos (by omega) inv_pos
-    have : NeZero N := ⟨by omega⟩
-    have e : (((j * inv - 1) * p : ℕ) : ZMod N) = ((l - 1 + j : ℕ) : ZMod N) := by
-      have z1 : (((j * inv - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = ((j : ℕ) : ZMod N) := by
-        rw [← Nat.cast_add, show (j * inv - 1) * p + p = j * (inv * p) by
-          rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hjpos]; ring,
-          ← ZMod.natCast_mod, Nat.mul_mod, hinv, mul_one, Nat.mod_mod,
-          Nat.mod_eq_of_lt (by omega)]
-      have z2 : ((l - 1 + j : ℕ) : ZMod N) + (p : ZMod N) = ((j : ℕ) : ZMod N) := by
-        rw [← Nat.cast_add, show l - 1 + j + p = j + N by omega, ← ZMod.natCast_mod,
-          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      exact add_right_cancel (z1.trans z2.symm)
-    have h3 : ((j * inv - 1) * p) % N = (l - 1 + j) % N := (ZMod.natCast_eq_natCast_iff' _ _ _).1 e
-    rwa [Nat.mod_eq_of_lt (show l - 1 + j < N by omega)] at h3
+    refine pred_mul_mod hjpos ?_ (by omega) (by rw [show l - 1 + p = N by omega, Nat.mod_self])
+    rw [mul_assoc, Nat.mul_mod, hinv, mul_one, Nat.mod_mod, Nat.mod_eq_of_lt (by omega)]
   have avoid : ∀ u < N, u ≠ N - 1 → (∀ j, 1 ≤ j → j ≤ K → u ≠ j * inv - 1) →
       ∀ j, j ≤ K → (u * p) % N ≠ l - 1 + j := by
     intro u hu hN' hjs j hj e

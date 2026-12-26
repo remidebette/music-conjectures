@@ -5,18 +5,19 @@ public import MusicConjectures.Paths.FibreCornerBlock
 /-!
 # Two steps equal to their own opposite: corner walk with `gcd(m - l, m - 1) = g ≡ 3, 5 (mod 6)`
 
-Generalizes `FibreCornerRed5K5.lean` to **every** odd `g ≥ 3` with `g % 3 ≠ 1`
+For **every** odd `g ≥ 3` with `g % 3 ≠ 1`
 (i.e. `g % 6 = 3 ∨ g % 6 = 5`), switching `K = g` consecutive squares
 `(l + 1) (s - r), …, (l + g) (s - r)`:
 
 - **`isHamiltonDecomposableInto_of_corner_red_gen_k`**: when `gcd(m - l, m - 1) = g`,
   `gcd(m - l, m + 1) = 1`, `inv * (m - l) ≡ 1 (mod m + 1)`, `(g + 1) * inv < m + 1`, and
-  `l + g < m`, switching `K = g` consecutive squares gives three Hamilton cycles.
+  `l + g < m`, switching `K = g` consecutive squares gives three Hamilton cycles. The case `g = 5`
+  is `isHamiltonDecomposableInto_of_corner_red_five_k5`.
 
 The first (red) colour splits `{1, …, m - 1}` into `g` residue classes mod `g`: classes
 `1, …, g - 1` each have one cut (`t0`), while class `0` splits into two arcs `0b` (`1 … l + g`)
 and `0a` (`g + 1 … l`). The `g + 1` bridges link all `g + 1` arcs into one cycle
-(`red_constRedGenK`), and `flip_one` forces `(inv_r - 1) % 2 = (N_r - 1 - inv_r) % 2`,
+(`red_constRedGenK`), and `eq_of_flip` forces `(inv_r - 1) % 2 = (N_r - 1 - inv_r) % 2`,
 contradicting that `N_r = (m - 1) / g` is odd (`no_sideRedGenK`). The second (blue) colour breaks
 the rotation of `N = m + 1` places into `g + 2` arcs `a_0, …, a_{g+1}`, where the bridges shift
 indices by `+3` (`b_step`) and join `a_{g-2}` to `a_{g-1}` (`b_last`), connecting all three
@@ -167,17 +168,7 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
         exact h2 (Nat.eq_of_mul_eq_mul_left (by omega : 0 < g) (by
           rw [Nat.mul_add, mul_one, hl1]; omega))
   have : NeZero N := ⟨by omega⟩
-  have hunit : IsUnit (p : ZMod N) := by
-    rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-  set inv_r : ℕ := ((↑hunit.unit⁻¹ : ZMod N)).val with hinv_r_def
-  have hinv_r_lt : inv_r < N := ZMod.val_lt _
-  have hinv_r : (inv_r * p) % N = 1 := by
-    have hmul : (↑hunit.unit⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-      have := Units.inv_mul hunit.unit
-      exact (congrArg ((↑hunit.unit⁻¹ : ZMod N) * ·) hunit.unit_spec).symm.trans this
-    have h := (ZMod.natCast_eq_natCast_iff' (inv_r * p) 1 N).1 (by
-      rw [Nat.cast_mul, hinv_r_def, ZMod.natCast_zmod_val, hmul, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
+  obtain ⟨inv_r, hinv_r_lt, hinv_r⟩ := exists_mul_mod cop (show 1 < N by omega)
   have hinv_r_pos : 0 < inv_r := by
     by_contra h; rw [show inv_r = 0 by omega, zero_mul, Nat.zero_mod] at hinv_r; omega
   have pos_t0 : ((N - 1) * p) % N = t0 := last_mul_mod ht0_lt ht0_next
@@ -264,17 +255,7 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
     · have := h_odd_cls (rem / 2) (by omega)
       rwa [show 2 * (rem / 2) + 1 = rem by omega] at this
   have e_c0 : ∀ j < N, F ((g * j + 1) • (s - r)) = F ((l + 1) • (s - r)) := fun j hj => by
-    have hsurj : ∃ t < N, (t * p) % N = j := by
-      let u := hunit.unit
-      let t : ℕ := ((j : ZMod N) * (↑u⁻¹ : ZMod N)).val
-      refine ⟨t, ZMod.val_lt _, ?_⟩
-      have h := (ZMod.natCast_eq_natCast_iff' (t * p) j N).1 (by
-        simp only [t, Nat.cast_mul, ZMod.natCast_zmod_val, mul_assoc]
-        have hmul : (↑u⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-          have : (u : ZMod N) = (p : ZMod N) := hunit.unit_spec
-          rw [← this, Units.inv_mul]
-        rw [hmul, mul_one])
-      rwa [Nat.mod_eq_of_lt hj] at h
+    have hsurj := exists_mul_mod cop hj
     obtain ⟨t, ht, rfl⟩ := hsurj
     change g0 t = F ((l + 1) • (s - r))
     rcases le_or_gt t (inv_r - 1) with h1 | h1
@@ -575,20 +556,7 @@ theorem blue_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (
     rw [C.mod]
     set k := j % m
     have hk : k < N := lt_of_lt_of_le (Nat.mod_lt j (by omega)) (by omega)
-    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun i hi => by
-      have : NeZero N := ⟨by omega⟩
-      have hunit : IsUnit (p : ZMod N) := by
-        rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-      let u := hunit.unit
-      let t : ℕ := ((i : ZMod N) * (↑u⁻¹ : ZMod N)).val
-      refine ⟨t, ZMod.val_lt _, ?_⟩
-      have h := (ZMod.natCast_eq_natCast_iff' (t * p) i N).1 (by
-        simp only [t, Nat.cast_mul, ZMod.natCast_zmod_val, mul_assoc]
-        have hmul : (↑u⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-          have : (u : ZMod N) = (p : ZMod N) := hunit.unit_spec
-          rw [← this, Units.inv_mul]
-        rw [hmul, mul_one])
-      rwa [Nat.mod_eq_of_lt hi] at h
+    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun _ h => exists_mul_mod cop h
     have key : ∀ i < N, F (i • (s - r)) = f (rep 0) := fun i hi => by
       obtain ⟨t, ht, rfl⟩ := hsurj i hi
       exact f_all t ht
@@ -764,17 +732,7 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
     rw [ht0_next] at h
     simpa [show g * t0 + rem + 1 = l + rem by omega] using h
   have : NeZero N := ⟨by omega⟩
-  have hunit : IsUnit (p : ZMod N) := by
-    rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-  set inv_r : ℕ := ((↑hunit.unit⁻¹ : ZMod N)).val with hinv_r_def
-  have hinv_r_lt : inv_r < N := ZMod.val_lt _
-  have hinv_r : (inv_r * p) % N = 1 := by
-    have hmul : (↑hunit.unit⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-      have := Units.inv_mul hunit.unit
-      exact (congrArg ((↑hunit.unit⁻¹ : ZMod N) * ·) hunit.unit_spec).symm.trans this
-    have h := (ZMod.natCast_eq_natCast_iff' (inv_r * p) 1 N).1 (by
-      rw [Nat.cast_mul, hinv_r_def, ZMod.natCast_zmod_val, hmul, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
+  obtain ⟨inv_r, hinv_r_lt, hinv_r⟩ := exists_mul_mod cop (show 1 < N by omega)
   have hinv_r_pos : 0 < inv_r := by
     by_contra h; rw [show inv_r = 0 by omega, zero_mul, Nat.zero_mod] at hinv_r; omega
   have pos_t0 : ((N - 1) * p) % N = t0 := last_mul_mod ht0_lt ht0_next

@@ -5,18 +5,19 @@ public import MusicConjectures.Paths.FibreCornerBlock
 /-!
 # Two steps equal to their own opposite: corner walk with `gcd(m - l, m + 1) = 5`
 
-Extends `FibreCorner.lean` and `FibreCornerRed.lean` by switching the three adjacent squares at
-`(l + 1) (s - r)`, `(l + 2) (s - r)`, and `(l + 3) (s - r)`:
+Switches the three adjacent squares at `(l + 1) (s - r)`, `(l + 2) (s - r)` and `(l + 3) (s - r)`:
 
 - **`isHamiltonDecomposableInto_of_corner_blue_five`**: when `gcd(m - l, m - 1) = 1`,
   `gcd(m - l, m + 1) = 5`, and `3 * d < m - 1` (where `d = min(inv, m - 1 - inv)` and
-  `inv = (m - l)⁻¹ mod (m - 1)`), the edges split into three Hamilton cycles.
+  `inv = (m - l)⁻¹ mod (m - 1)`), the edges split into three Hamilton cycles. When `d = inv` this
+  is the case `g = 5` of `isHamiltonDecomposableInto_of_corner_blue_odd` (`FibreCornerBlock.lean`);
+  the proof here is for `d = m - 1 - inv`.
 
 Since `5 ∣ m - l` and `l + 1 < m`, we automatically have `l + 4 < m`. The first (red) colour is a
 rotation of `m - 1` places with four cuts; the condition `3 * d < m - 1` links all four arcs into
 a single tree via the three bridges (`red_constBlue5`). The second (blue) colour splits into five
 residue classes mod `5` on `{0, …, m}`, merged into one cycle by the four bridges
-`c4 — c1 — c3 — c2 — c0` (`blue_constSq3`). Tracking the flip parity of `u` along the four red
+`c4 — c1 — c3 — c2 — c0` (`blue_constBlock`). Tracking the flip parity of `u` along the four red
 arcs yields `N - 1 - 3 d ≡ d - 1 (mod 2)`, contradicting that `N = m - 1` is odd (`no_sideBlue5`).
 
 The method is our own.

@@ -18,7 +18,7 @@ The first (red) colour splits `{1, …, m - 1}` into `g` residue classes mod `g`
 all odd classes `1, 3, …, g - 2` and all even classes `2, 4, …, g - 1`, join `1` to `2`, and
 attach `0` to `g - 1` (`red_constRedGen`). The second (blue) colour breaks the rotation of `m + 1`
 places into `K + 2` arcs linked in the single path `a_0 — a_1 — … — a_K — a_mid`
-(`blue_constRedGen`). Along the `g` red classes, `flip_one` preserves the colour across every cut
+(`blue_constRedGen`). Along the `g` red classes, `eq_of_flip` preserves the colour across every cut
 while the bridges flip between consecutive odd/even indices, yielding `u (K • d) = !u ((K + 1) • d)`
 and contradicting `top_eq` (`no_sideRedGen`).
 
@@ -474,20 +474,7 @@ theorem blue_constRedGen {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g)
     rw [C.mod]
     set k := j % m
     have hk : k < N := lt_of_lt_of_le (Nat.mod_lt j (by omega)) (by omega)
-    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun i hi => by
-      have : NeZero N := ⟨by omega⟩
-      have hunit : IsUnit (p : ZMod N) := by
-        rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-      let u := hunit.unit
-      let t : ℕ := ((i : ZMod N) * (↑u⁻¹ : ZMod N)).val
-      refine ⟨t, ZMod.val_lt _, ?_⟩
-      have h := (ZMod.natCast_eq_natCast_iff' (t * p) i N).1 (by
-        simp only [t, Nat.cast_mul, ZMod.natCast_zmod_val, mul_assoc]
-        have hmul : (↑u⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-          have : (u : ZMod N) = (p : ZMod N) := hunit.unit_spec
-          rw [← this, Units.inv_mul]
-        rw [hmul, mul_one])
-      rwa [Nat.mod_eq_of_lt hi] at h
+    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun _ h => exists_mul_mod cop h
     have key : ∀ i < N, F (i • (s - r)) = f (d - 1) := fun i hi => by
       obtain ⟨t, ht, rfl⟩ := hsurj i hi
       exact f_all t ht
@@ -534,7 +521,7 @@ universe v
 variable {A : Type v} [AddCommGroup A] {a b s r : A} {m l : ℕ}
 
 /-- **The first tour closes at `a` or `b`** after switching `K = g - 1` consecutive squares for any
-odd `g ≥ 3` with `gcd(m - l, m - 1) = g`: `flip_one` preserves the side across every residue class
+odd `g ≥ 3` with `gcd(m - l, m - 1) = g`: `eq_of_flip` preserves the side across every residue class
 mod `g`, while the bridges force `u (K • d) = !u ((K + 1) • d)`, contradicting `top_eq`. -/
 theorem no_sideRedGen {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A → Bool}
     (su : Side a b P u) (C : Corner (s : A ⧸ G) (r : A ⧸ G) m l) (even : m % 2 = 0)

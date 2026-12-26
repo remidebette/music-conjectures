@@ -28,11 +28,8 @@ Discrete Math. 158 (1996) 49–62, Section 2; the statement with any heights `e`
 
 namespace LiftedTours
 
-theorem small {m : ℕ} {z : ℤ} (h : (m : ℤ) ∣ z) (h1 : -m < z) (h2 : z < m) : z = 0 := by
-  rcases lt_trichotomy z 0 with h' | h' | h'
-  · have := Int.le_of_dvd (by omega) ((Int.dvd_neg).2 h); omega
-  · exact h'
-  · have := Int.le_of_dvd h' h; omega
+theorem small {m : ℕ} {z : ℤ} (h : (m : ℤ) ∣ z) (h1 : -m < z) (h2 : z < m) : z = 0 :=
+  Int.eq_zero_of_abs_lt_dvd h (abs_lt.2 ⟨h1, h2⟩)
 
 variable {α : Type*}
 

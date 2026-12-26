@@ -12,6 +12,8 @@ consecutive squares `(l + 1) (s - r), …, (l + g - 1) (s - r)` when `g * inv < 
 - **`isHamiltonDecomposableInto_of_corner_red_gen_k1`**: together with
   `FibreCornerRedGenK.lean` (`g % 3 ≠ 1`, `K = g`, `(g + 1) * inv < m + 1`), this settles
   **every** odd `g ≥ 3` in the small-`inv` regime (`g = 3, 5, 7, 9, 11, 13, 15, …`).
+- **`isHamiltonDecomposableInto_of_corner_red_three`**: `g = 3`, from this theorem or from
+  `isHamiltonDecomposableInto_of_corner_red_odd` (`FibreCornerRedGen.lean`).
 
 Only the second (blue) colour needs a new proof (`blue_constRedGenK1`): it breaks the rotation of
 `N = m + 1` places into `g + 1` arcs `a_0, …, a_g`, where the bridges shift indices by `+3`
@@ -306,20 +308,7 @@ theorem blue_constRedGenK1 {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) 
     rw [C.mod]
     set k := j % m
     have hk : k < N := lt_of_lt_of_le (Nat.mod_lt j (by omega)) (by omega)
-    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun i hi => by
-      have : NeZero N := ⟨by omega⟩
-      have hunit : IsUnit (p : ZMod N) := by
-        rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-      let u := hunit.unit
-      let t : ℕ := ((i : ZMod N) * (↑u⁻¹ : ZMod N)).val
-      refine ⟨t, ZMod.val_lt _, ?_⟩
-      have h := (ZMod.natCast_eq_natCast_iff' (t * p) i N).1 (by
-        simp only [t, Nat.cast_mul, ZMod.natCast_zmod_val, mul_assoc]
-        have hmul : (↑u⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-          have : (u : ZMod N) = (p : ZMod N) := hunit.unit_spec
-          rw [← this, Units.inv_mul]
-        rw [hmul, mul_one])
-      rwa [Nat.mod_eq_of_lt hi] at h
+    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun _ h => exists_mul_mod cop h
     have key : ∀ i < N, F (i • (s - r)) = f (rep 0) := fun i hi => by
       obtain ⟨t, ht, rfl⟩ := hsurj i hi
       exact f_all t ht

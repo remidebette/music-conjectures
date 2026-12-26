@@ -144,6 +144,12 @@ theorem mul_mod_inj {N p : ℕ} (cop : Nat.Coprime p N) :
     ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := fun _ h1 _ h2 h =>
   Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.cancel_right_of_coprime cop.symm h) h1 h2
 
+/-- The rotation by a number prime to `N` passes through every place. -/
+theorem exists_mul_mod {N p : ℕ} (cop : Nat.Coprime p N) {i : ℕ} (hi : i < N) :
+    ∃ t < N, (t * p) % N = i := by
+  obtain ⟨t, ht, h⟩ := Nat.exists_mul_mod_eq_of_coprime i cop (by omega)
+  exact ⟨t, ht, by rw [mul_comm, h, Nat.mod_eq_of_lt hi]⟩
+
 /-- The place `N - 1` of the rotation by `p` is the one before `0`. -/
 theorem last_mul_mod {N p t : ℕ} (ht : t < N) (h : (t + p) % N = 0) : ((N - 1) * p) % N = t := by
   refine Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_right_cancel' p ?_) (Nat.mod_lt _ (by omega)) ht
@@ -178,20 +184,10 @@ theorem const_of_rotation {α : Type*} {N p t t' : ℕ} (cop : Nat.Coprime p N) 
       rw [Nat.mod_add_mod, ← h]
       congr 1; ring
   intro i hi
-  obtain ⟨j, hj⟩ : ∃ j : ℕ, (i + j * p) % N = t := by
-    have : NeZero N := ⟨by omega⟩
-    let w := ZMod.unitOfCoprime p cop
-    refine ⟨(((t : ZMod N) - i) * ((w⁻¹ : (ZMod N)ˣ) : ZMod N)).val, ?_⟩
-    have h1 : ((i + (((t : ZMod N) - i) * ((w⁻¹ : (ZMod N)ˣ) : ZMod N)).val * p : ℕ) : ZMod N) =
-        (t : ℕ) := by
-      have h2 : ((w⁻¹ : (ZMod N)ˣ) : ZMod N) * (p : ZMod N) = 1 := by
-        rw [← ZMod.coe_unitOfCoprime p cop]; exact w.inv_mul
-      push_cast
-      rw [ZMod.natCast_val, ZMod.cast_id, mul_assoc, h2]
-      ring
-    have h3 := (ZMod.natCast_eq_natCast_iff' _ _ _).1 h1
-    rwa [Nat.mod_eq_of_lt ht] at h3
-  exact key j i hi hj
+  obtain ⟨j, -, hj⟩ := exists_mul_mod cop (Nat.mod_lt (t + (N - i)) (by omega : 0 < N))
+  refine key j i hi ?_
+  rw [Nat.add_mod, hj, ← Nat.add_mod, show i + (t + (N - i)) = t + N by omega, Nat.add_mod_right,
+    Nat.mod_eq_of_lt ht]
 
 /-- A mark that changes at each step of a rotation of `N` places: `N` is even. -/
 theorem even_of_flip {N p : ℕ} (hN : 0 < N) {f : ℕ → Bool}

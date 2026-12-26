@@ -125,31 +125,11 @@ theorem red_constRed3K6 {α : Type*} (F : B → α)
             have := Nat.mod_lt (j + p) hNpos; nlinarith)]
       rwa [e] at h
   have : NeZero N := ⟨by omega⟩
-  have hunit : IsUnit (p : ZMod N) := by
-    rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-  set inv_r : ℕ := ((↑hunit.unit⁻¹ : ZMod N)).val with hinv_r_def
-  have hinv_r_lt : inv_r < N := ZMod.val_lt _
-  have hinv_r : (inv_r * p) % N = 1 := by
-    have hmul : (↑hunit.unit⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-      have := Units.inv_mul hunit.unit
-      exact (congrArg ((↑hunit.unit⁻¹ : ZMod N) * ·) hunit.unit_spec).symm.trans this
-    have h := (ZMod.natCast_eq_natCast_iff' (inv_r * p) 1 N).1 (by
-      rw [Nat.cast_mul, hinv_r_def, ZMod.natCast_zmod_val, hmul, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
+  obtain ⟨inv_r, hinv_r_lt, hinv_r⟩ := exists_mul_mod cop (show 1 < N by omega)
   have hinv_r_pos : 0 < inv_r := by
     by_contra h; rw [show inv_r = 0 by omega, zero_mul, Nat.zero_mod] at hinv_r; omega
   have inj_p : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
-  have surj_p : ∀ j < N, ∃ t < N, (t * p) % N = j := fun j hj => by
-    let u := hunit.unit
-    let t : ℕ := ((j : ZMod N) * (↑u⁻¹ : ZMod N)).val
-    refine ⟨t, ZMod.val_lt _, ?_⟩
-    have h := (ZMod.natCast_eq_natCast_iff' (t * p) j N).1 (by
-      simp only [t, Nat.cast_mul, ZMod.natCast_zmod_val, mul_assoc]
-      have hmul : (↑u⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-        have : (u : ZMod N) = (p : ZMod N) := hunit.unit_spec
-        rw [← this, Units.inv_mul]
-      rw [hmul, mul_one])
-    rwa [Nat.mod_eq_of_lt hj] at h
+  have surj_p : ∀ j < N, ∃ t < N, (t * p) % N = j := fun _ h => exists_mul_mod cop h
   have pos_t0 : ((N - 1) * p) % N = t0 := last_mul_mod ht0_lt ht0_next
   have pos_t01 : ((inv_r - 1) * p) % N = t0 + 1 :=
     pred_mul_mod hinv_r_pos hinv_r (by omega) ht0_next
@@ -643,20 +623,7 @@ theorem blue_constRed3K6 {α : Type*} (F : B → α)
     rw [C.mod]
     set k := j % m
     have hk : k < N := lt_of_lt_of_le (Nat.mod_lt j (by omega)) (by omega)
-    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun i hi => by
-      have : NeZero N := ⟨by omega⟩
-      have hunit : IsUnit (p : ZMod N) := by
-        rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-      let u := hunit.unit
-      let t : ℕ := ((i : ZMod N) * (↑u⁻¹ : ZMod N)).val
-      refine ⟨t, ZMod.val_lt _, ?_⟩
-      have h := (ZMod.natCast_eq_natCast_iff' (t * p) i N).1 (by
-        simp only [t, Nat.cast_mul, ZMod.natCast_zmod_val, mul_assoc]
-        have hmul : (↑u⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-          have : (u : ZMod N) = (p : ZMod N) := hunit.unit_spec
-          rw [← this, Units.inv_mul]
-        rw [hmul, mul_one])
-      rwa [Nat.mod_eq_of_lt hi] at h
+    have hsurj : ∀ i < N, ∃ t < N, (t * p) % N = i := fun _ h => exists_mul_mod cop h
     have key : ∀ i < N, F (i • (s - r)) = f c7 := fun i hi => by
       obtain ⟨t, ht, rfl⟩ := hsurj i hi
       exact f_all t ht
@@ -810,17 +777,7 @@ theorem no_sideRed3K6 {G : AddSubgroup A} {P : Equiv.Perm A} {u : A → Bool}
             have := Nat.mod_lt (j + p) hNpos; nlinarith)]
       rwa [e] at h
   have : NeZero N := ⟨by omega⟩
-  have hunit : IsUnit (p : ZMod N) := by
-    rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-  set inv_r : ℕ := ((↑hunit.unit⁻¹ : ZMod N)).val with hinv_r_def
-  have hinv_r_lt : inv_r < N := ZMod.val_lt _
-  have hinv_r : (inv_r * p) % N = 1 := by
-    have hmul : (↑hunit.unit⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-      have := Units.inv_mul hunit.unit
-      exact (congrArg ((↑hunit.unit⁻¹ : ZMod N) * ·) hunit.unit_spec).symm.trans this
-    have h := (ZMod.natCast_eq_natCast_iff' (inv_r * p) 1 N).1 (by
-      rw [Nat.cast_mul, hinv_r_def, ZMod.natCast_zmod_val, hmul, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
+  obtain ⟨inv_r, hinv_r_lt, hinv_r⟩ := exists_mul_mod cop (show 1 < N by omega)
   have hinv_r_pos : 0 < inv_r := by
     by_contra h; rw [show inv_r = 0 by omega, zero_mul, Nat.zero_mod] at hinv_r; omega
   have inj_p : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop

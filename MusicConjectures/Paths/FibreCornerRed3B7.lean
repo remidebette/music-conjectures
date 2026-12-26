@@ -3,7 +3,7 @@ module
 public import MusicConjectures.Paths.FibreCornerBlock
 
 /-!
-# Two steps equal to their own opposite: corner walk with `gcd(m - l, m - 1) = 3` and `gcd(m - l, m + 1) = 7`
+# Two steps equal to their own opposite: corner walk with gcds `3` and `7`
 
 Combines `blue_constBlock` from `FibreCornerBlock.lean` (at `g = 7`, `K = 5`) with a direct proof
 of the first (red) colour when `gcd(m - l, m - 1) = 3` and `K = 5`:
@@ -114,17 +114,7 @@ theorem red_constRed3K5 {α : Type*} (F : B → α)
       congr 2; omega
   -- Modular inverse of `p` mod `N`.
   have : NeZero N := ⟨by omega⟩
-  have hunit : IsUnit (p : ZMod N) := by
-    rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-  set inv : ℕ := ((↑hunit.unit⁻¹ : ZMod N)).val with hinv_def
-  have hinv_lt : inv < N := ZMod.val_lt _
-  have hinv : (inv * p) % N = 1 := by
-    have hmul : (↑hunit.unit⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-      have := Units.inv_mul hunit.unit
-      exact (congrArg ((↑hunit.unit⁻¹ : ZMod N) * ·) hunit.unit_spec).symm.trans this
-    have h := (ZMod.natCast_eq_natCast_iff' (inv * p) 1 N).1 (by
-      rw [Nat.cast_mul, hinv_def, ZMod.natCast_zmod_val, hmul, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
+  obtain ⟨inv, hinv_lt, hinv⟩ := exists_mul_mod cop (show 1 < N by omega)
   have hinv_pos : 0 < inv := by
     by_contra h; rw [show inv = 0 by omega, zero_mul, Nat.zero_mod] at hinv; omega
   have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
@@ -369,17 +359,7 @@ theorem no_sideRed3K5 {K : AddSubgroup A} {P : Equiv.Perm A} {u : A → Bool} (s
       congr 3; omega
   -- Modular inverse of `p` mod `N`.
   have : NeZero N := ⟨by omega⟩
-  have hunit : IsUnit (p : ZMod N) := by
-    rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-  set inv : ℕ := ((↑hunit.unit⁻¹ : ZMod N)).val with hinv_def
-  have hinv_lt : inv < N := ZMod.val_lt _
-  have hinv : (inv * p) % N = 1 := by
-    have hmul : (↑hunit.unit⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-      have := Units.inv_mul hunit.unit
-      exact (congrArg ((↑hunit.unit⁻¹ : ZMod N) * ·) hunit.unit_spec).symm.trans this
-    have h := (ZMod.natCast_eq_natCast_iff' (inv * p) 1 N).1 (by
-      rw [Nat.cast_mul, hinv_def, ZMod.natCast_zmod_val, hmul, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
+  obtain ⟨inv, hinv_lt, hinv⟩ := exists_mul_mod cop (show 1 < N by omega)
   have hinv_pos : 0 < inv := by
     by_contra h; rw [show inv = 0 by omega, zero_mul, Nat.zero_mod] at hinv; omega
   have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop

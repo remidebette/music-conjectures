@@ -20,7 +20,8 @@ classes `0` and `1` split at `t = inv - 1` (`q + 1`) and `t = N - 1` (`q`) into 
 and `B = [inv, N - 1]`, and class `g - 1` splits at `t = N - 1 - inv` (`q - 1`) and `t = N - 1`
 (`q`) into `A = [0, N - 1 - inv]` and `B = [N - inv, N - 1]`. The `g + 2` bridges link all `g + 3`
 arcs in the single path
-`(0, A) —(last)— (1, A) —(b0)— (g - 1, A) —(b_{g-2})— c_{g-3} — … — c2 —(b1)— (0, B) —(b_{g-1})— c_{g-2} — … — c3 —(b2)— (1, B) —(b_g)— (g - 1, B)`
+`(0, A) —(last)— (1, A) —(b0)— (g - 1, A) —(b_{g-2})— c_{g-3} — … — c2 —(b1)— (0, B)`, then
+`(0, B) —(b_{g-1})— c_{g-2} — … — c3 —(b2)— (1, B) —(b_g)— (g - 1, B)`
 (`blue_constRevTwinOdd`).
 
 The method is our own.
@@ -156,17 +157,7 @@ theorem blue_constRevTwinOdd {α : Type*} (F : B → α) {g : ℕ} (hg : 5 ≤ g
     exact (hconst j₁ h1).trans (hconst j₂ h2).symm
   -- Modular inverse of `p` mod `N`.
   have : NeZero N := ⟨by omega⟩
-  have hunit : IsUnit (p : ZMod N) := by
-    rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-  set inv : ℕ := ((↑hunit.unit⁻¹ : ZMod N)).val with hinv_def
-  have hinv_lt : inv < N := ZMod.val_lt _
-  have hinv : (inv * p) % N = 1 := by
-    have hmul : (↑hunit.unit⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-      have := Units.inv_mul hunit.unit
-      exact (congrArg ((↑hunit.unit⁻¹ : ZMod N) * ·) hunit.unit_spec).symm.trans this
-    have h := (ZMod.natCast_eq_natCast_iff' (inv * p) 1 N).1 (by
-      rw [Nat.cast_mul, hinv_def, ZMod.natCast_zmod_val, hmul, Nat.cast_one])
-    rwa [Nat.mod_eq_of_lt hN_ge2] at h
+  obtain ⟨inv, hinv_lt, hinv⟩ := exists_mul_mod cop hN_ge2
   have hinv_pos : 0 < inv := by
     by_contra h; rw [show inv = 0 by omega, zero_mul, Nat.zero_mod] at hinv; omega
   have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
