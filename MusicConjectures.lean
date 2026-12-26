@@ -217,6 +217,8 @@ public import MusicConjectures.Chords.BCILargeBlock
 public import MusicConjectures.Chords.BCICyclicStepLarge
 public import MusicConjectures.Chords.BCITwelveMul
 public import MusicConjectures.Chords.BCIThreePrimes
+public import MusicConjectures.Chords.BCICyclicStepSolvable
+public import MusicConjectures.Chords.BCIOfSolvable
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration

@@ -336,7 +336,7 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | Two-sided conjugacy of the copies of `ZMod n` in the group of a web (two-sided form of Muzychuk's Theorem 3.2), for squarefree `n` | `WebConjugacy`, `squarefreeWebConjugacyConjecture` (`BCITwoQP`) | stated; open |
 | `2 m`, `m` odd: the multiplier that removes a twist keeps the web, given `λ` a multiplier of both halves and a target for each block; `r α ∈ P` gives `α ∈ P` for `r` prime to `m` (draft, case (ii b)); Lemma 2 (the odd part decides), its web part and conjugation; Lemma 3's group step (Hall's conjugacy theorem, from PaperLib) | `keepsWeb_twistMul`, `exists_target`, `mem_of_nsmul_mem`, `periods_of_keepsWeb_classSwap`, `keepsWeb_lemma2`, `classShift_conj_add`, `exists_conj_eq_of_coprime` (`BCITwoM`) | proved |
 | Every squarefree `n` is BCI, given the dihedral step for the divisors of `n` that are neither 1 nor prime | `isBCI_of_dihedralStep` (`bci-2m-uniform-route.md` lists the files) | proved, conditional on that hypothesis |
-| The conjecture | `BCINoteClockConjecture` | stated; proved given `CyclicStep` (`bciNoteClockConjecture_of_cyclicStep`, `BCIOfCyclicStep`); on paper: section "Status" |
+| The conjecture | `BCINoteClockConjecture` | stated; proved given `CyclicStep` (`bciNoteClockConjecture_of_cyclicStep`, `BCIOfCyclicStep`), and given that minimal groups are solvable (`bciNoteClockConjecture_of_minimalSolvable`, `BCIOfSolvable`); on paper: section "Status" |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
 by `node scripts/bci_families.js lean`). On 12 notes: The cheap invariants do not separate the 95
