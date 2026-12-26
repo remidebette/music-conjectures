@@ -13,6 +13,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulP
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrimeSq
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralNinety
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSize
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSizeSq
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOneHundredEighty
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairCounts
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralReduction

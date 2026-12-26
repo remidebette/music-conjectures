@@ -266,6 +266,17 @@ is proved with the equal splitting of a node, without the bound on its level.
   warnings) closes the tree with **207 kernel-verified exact integer Farkas certificates**
   (`decide +kernel`, zero `native_decide`) plus modular contradictions via `card_class_modEq`.
   Standard axioms only.
+- **Infinite family `2³·3·q²` (every prime `q ≥ 5`), proved in Lean, no case trees**
+  (`SpectralOddSizeSq.lean`, `TilingCanons.fugledeOnClock_twentyFour_mul_prime_sq`): supersedes
+  the individual Farkas proofs for `600` (`q = 5`) and `1176` (`q = 7`) and covers `2904`, `4056`,
+  `6936`, … uniformly. More generally, `exists_isTiling_of_card_eq_mul_prime_sq` proves that on
+  `2^a · r · q²` pulses (`r` odd, `q` odd prime, `r < q`, `q ∤ r`), every spectral set of size
+  `r · q` tiles: `2 ∤ r · q` removes all `Φ_{2^i}` (`1 ≤ i ≤ a`) from the spectrum `B`, the two
+  standard sets `{q^{3-t}, 2, 4, …, 2^a}` (`t = 1, 2`) force `∃ i, Φ_{2^i q} ∣ B` and
+  `∃ j, Φ_{2^j q²} ∣ B`, and `card_class_modEq` (`p = 2, s = q²`) makes every class of `B`
+  modulo `q²` odd, forcing `q² ≤ r · q`, contradicting `r < q`. All other sizes of `24 · q²` reuse
+  `complement_twentyFour_six`, `complement_twentyFour_twelve`, and `card_dvd_of_twoDigits`.
+  3.2 s build, 0 warnings, standard axioms only.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
