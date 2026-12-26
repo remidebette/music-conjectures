@@ -11,9 +11,10 @@ every abelian group of order `n`, with one constant `c`.
 ## Summary
 
 - **Mixing 2 and 3.** In `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`, with `√n = 6 ^ m`, there are Sidon sets of
-  6, 27 and 105 elements for `m = 1, 2, 3`. All are above what fibering can give. The ratios to `√n`
-  are 1, 0.75 and 0.486. The first is exact, the others are lower bounds from searches that weaken with
-  size. They decide nothing about a constant, and no general construction was found.
+  6, 28 and 105 elements for `m = 1, 2, 3`. All are above what fibering can give. The ratios to `√n`
+  are 1, 0.78 and 0.486. The first is exact, the others are lower bounds from searches that weaken with
+  size. They decide nothing about a constant, and no general construction was found. The linear
+  programme of Delsarte's method gives the upper bound `6 ^ m` and no better.
 - **Sections with few collisions.** For every `q = h ^ 2`, `h = 2 ^ s`, one quadratic section of
   `W₂(F_q) × F_q ^ 2` has all its collisions in a single direction (proved in Lean). For `q = 16` it
   leaves a Sidon set of 144 points out of `√n = 256`. The fraction left tends to 0 when `q` grows, so
@@ -40,10 +41,31 @@ these are reached. A better set must leave this form.
 that one of order 2 can occur twice. So `t (t - 1) ≤ n - 1 + (4 ^ m - 1)`, which gives `t ≤ 6 ^ m`
 for `m = 1, 2, 3`.
 
+**The linear programme gives the same bound.** Let `N(g)` be the number of ordered pairs `(x, y)` of
+the set with `x - y = g`. Besides `N(g) ≤ 1`, or `N(g) ≤ 2` when `g` has order 2, the sum
+`∑ N(g) χ(g)` is `|∑ χ(x)| ^ 2 ≥ 0` for every character `χ`: the linear programme of Delsarte's
+method. Averaging over the automorphisms `GL(2 m, 2) × GL(2 m, 3)` keeps every constraint, so `N`
+may be taken constant on the three classes of nonzero elements: `x₁` on the `a = 4 ^ m - 1` elements
+`(u, 0)`, `x₂` on the `b = 9 ^ m - 1` elements `(0, v)`, `x₃` on the others. With `A ∈ {a, -1}` and
+`B ∈ {b, -1}` for the four classes of characters, a set of `t` elements gives a solution of
+
+```
+0 ≤ x₁ ≤ 2,   0 ≤ x₂ ≤ 1,   0 ≤ x₃ ≤ 1,
+a x₁ + b x₂ + a b x₃ = t (t - 1),
+t + A x₁ + B x₂ + A B x₃ ≥ 0   for the four (A, B).
+```
+
+For `t = 6 ^ m` and every `m` there is one: `x₁ = 0`, `x₃ = 1`,
+`x₂ = (4 ^ m + 9 ^ m - 6 ^ m - 1) / (9 ^ m - 1)`, where the four values of the last line are
+`36 ^ m`, `6 ^ m - x₂ - 4 ^ m + 1`, `4 ^ m` and `6 ^ m - x₂ + 1`. For `t = 6 ^ m + 1` the counting
+bound already fails. So this programme gives exactly `6 ^ m`: it sees no obstruction from mixing the
+orders 2 and 3. A bound below `√n` needs more than it has, such as the integrality of `N` or
+conditions on three points.
+
 | `m` | Order | `√n` | Graph over a product | Fibering, `2 ^ (m / 2) 3 ^ m` | Largest Sidon set found | Ratio to `√n` |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 36 | 6 | 4 | 4.2 | 6, exact | 1 |
-| 2 | 1296 | 36 | 15 | 18 | 27 | 0.75 |
+| 2 | 1296 | 36 | 15 | 18 | 28 | 0.78 |
 | 3 | 46656 | 216 | 54 | 76.4 | 105 | 0.486 |
 
 Script: `scripts/sidon_mixed_groups.cpp`. The sets of 27 and 105 were checked directly in the group
@@ -52,7 +74,9 @@ with separate code.
 - **`m = 1`** is an exhaustive search. One set of 6 is `(0, 0), (1, 0), (2, 0), (0, 1), (0, 3), (3, 4)`, with an
   element of `(ℤ / 2) ^ 2` written as a number with 2 binary digits, and one of `(ℤ / 3) ^ 2` as a number
   with 2 digits in base 3.
-- **`m = 2`**: annealing finds 27, and no 28 in 2 minutes on 8 seeds. With `u + 16 v` for `(u, v)`, one
+- **`m = 2`**: annealing without symmetry finds 27, and no 28 in 2 minutes on 8 seeds; a set of 28,
+  stable under a cyclic shift of the four coordinates, is checked in
+  `MusicConjectures/Chords/SidonReduction.lean`. With `u + 16 v` for `(u, v)`, one
   set is 115, 117, 178, 221, 238, 278, 379, 454, 466, 521, 543, 547, 773, 871, 903, 908, 937, 1015, 1037,
   1065, 1104, 1112, 1134, 1249, 1259, 1260, 1283.
 - **Structure for `m = 2`.** The sets of 24, 26 and 27 examined look irregular. One of 27 has 1 to 4
