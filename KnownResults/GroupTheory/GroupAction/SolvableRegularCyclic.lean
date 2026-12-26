@@ -21,12 +21,12 @@ a prime or 4. Both occur: `AGL(1, p)`, and the symmetric group on 4 points.
 This is G. A. Jones, *Cyclic regular subgroups of primitive permutation groups*, J. Group Theory 5
 (2002), 403–407, Theorem 3, as used by A. Lucchini, *Solubilizers in profinite groups*,
 arXiv:2310.02034, proof of Proposition 8, p. 4. The proof here is elementary, with no list of
-primitive groups. A minimal normal subgroup `N` is a vector space `V` of dimension `d` over the field with `p`
-elements, and it is regular on the points, so there are `p ^ d` of them. Let `g` be the cycle, `L`
-its action on `V` by conjugation, and `t ∈ V` the element that moves a chosen point as `g` does.
-Then `g ^ j` moves that point as `t + L t + ⋯ + L ^ (j - 1) t`. For `j = p ^ (d - 1)` this sum is
-`(L - 1) ^ (j - 1) t`, and `L - 1` is nilpotent, so it is 0 as soon as `j - 1 ≥ d`. As `g ^ j` fixes
-no point, `p ^ (d - 1) ≤ d`: `d = 1`, or `d = 2` and `p = 2`.
+primitive groups. A minimal normal subgroup `N` is a vector space `V` of dimension `d` over the
+field with `p` elements, and it is regular on the points, so there are `p ^ d` of them. Let `g` be
+the cycle, `L` its action on `V` by conjugation, and `t ∈ V` the element that moves a chosen point
+as `g` does. Then `g ^ j` moves that point as `t + L t + ⋯ + L ^ (j - 1) t`. For `j = p ^ (d - 1)`
+this sum is `(L - 1) ^ (j - 1) t`, and `L - 1` is nilpotent, so it is 0 as soon as `j - 1 ≥ d`. As
+`g ^ j` fixes no point, `p ^ (d - 1) ≤ d`: `d = 1`, or `d = 2` and `p = 2`.
 -/
 
 @[expose] public section
