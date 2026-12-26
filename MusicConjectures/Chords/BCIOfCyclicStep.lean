@@ -102,6 +102,23 @@ theorem normalForm_four_mul {m : ℕ} [NeZero (4 * m)] (hodd : Odd m) (hsq : Squ
   exact hstep d hdm ((hpr _ (Fin.lt_def.2 (by simp))).one_lt.trans_le
     (Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hdm hodd.pos) hpd))
 
+/-- A divisor of `4 m`, `m` odd and squarefree, is a multiple of 4 or squarefree. -/
+theorem squarefree_of_dvd_four_mul {m d : ℕ} (hodd : Odd m) (hsq : Squarefree m) (hd : d ∣ 4 * m)
+    (h4 : ¬ 4 ∣ d) : Squarefree d := by
+  have h2 : d ∣ 2 * m := by
+    rcases Nat.even_or_odd' d with ⟨e, rfl | he⟩
+    · refine Nat.mul_dvd_mul_left 2 ?_
+      have h3 : e ∣ 2 * m := Nat.dvd_of_mul_dvd_mul_left two_pos (by convert hd using 1; ring)
+      refine (Nat.Coprime.dvd_mul_left (Nat.coprime_two_right.2 ?_)).1 h3
+      rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
+      rintro ⟨e, rfl⟩
+      exact h4 ⟨e, by ring⟩
+    · have h3 : Nat.Coprime d (2 ^ 2) :=
+        Nat.Coprime.pow_right 2 (Nat.coprime_two_right.2 ⟨e, he⟩)
+      exact ((Nat.Coprime.dvd_mul_left h3).1 hd).mul_left 2
+  exact ((Nat.squarefree_mul (Nat.coprime_two_left.2 hodd)).2
+    ⟨Nat.prime_two.squarefree, hsq⟩).squarefree_of_dvd h2
+
 /-- **BCI for `4 m` notes**, `m` odd and squarefree (conditional): given the step on regular
 dihedral groups of order `2 d` for the divisors `d` of `4 m` other than 1, 4 and the primes. -/
 theorem isBCI_four_mul_of_dihedralStep {m : ℕ} [NeZero (4 * m)] (hodd : Odd m)
@@ -117,19 +134,7 @@ theorem isBCI_four_mul_of_dihedralStep {m : ℕ} [NeZero (4 * m)] (hodd : Odd m)
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hP).1 (dvd_mul_of_dvd_left (by norm_num) d')
     omega
   · -- the other divisors are squarefree
-    have h2 : d ∣ 2 * m := by
-      rcases Nat.even_or_odd' d with ⟨e, rfl | he⟩
-      · refine Nat.mul_dvd_mul_left 2 ?_
-        have h3 : e ∣ 2 * m := Nat.dvd_of_mul_dvd_mul_left two_pos (by convert hd using 1; ring)
-        refine (Nat.Coprime.dvd_mul_left (Nat.coprime_two_right.2 ?_)).1 h3
-        rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-        rintro ⟨e, rfl⟩
-        exact h4 ⟨e, by ring⟩
-      · have h3 : Nat.Coprime d (2 ^ 2) :=
-          Nat.Coprime.pow_right 2 (Nat.coprime_two_right.2 ⟨e, he⟩)
-        exact ((Nat.Coprime.dvd_mul_left h3).1 hd).mul_left 2
-    have h5 : Squarefree d := ((Nat.squarefree_mul (Nat.coprime_two_left.2 hodd)).2
-      ⟨Nat.prime_two.squarefree, hsq⟩).squarefree_of_dvd h2
+    have h5 : Squarefree d := squarefree_of_dvd_four_mul hodd hsq hd h4
     rcases Nat.lt_or_ge 1 d with h1 | h1
     · exact .inl (normalForm_of_squarefree h1 h5 fun d' hd' h6 h7 _ =>
         hstep d' (hd'.trans hd) h6 h7 fun h8 => h4 (h8 ▸ hd'))

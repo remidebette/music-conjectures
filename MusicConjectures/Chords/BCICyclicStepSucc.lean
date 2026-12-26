@@ -514,4 +514,20 @@ theorem exists_conj_eq_of_succ (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x //
   congr 1
   group
 
+/-- **The statement of the step on `ℓ` blocks of `ℓ + 1` points**, for all the groups. It is proved
+when `ℓ + 1` is not a power of a prime (`succStep_of_two_primes`) and for `ℓ = 3`
+(`BCICyclicStepThree.lean`). -/
+def SuccStep (ℓ : ℕ) : Prop :=
+  ∀ (Y : Type) [Finite Y] (H P : Subgroup (Equiv.Perm Y)) (β : Y → ZMod ℓ),
+    (∀ i, Nat.card {x // β x = i} = ℓ + 1) → P ≤ H → IsPGroup ℓ P →
+    ∀ u ∈ P, ∀ w ∈ P, u ^ ℓ = 1 → w ^ ℓ = 1 → (∀ x, β (u x) = β x + 1) →
+      (∀ x, β (w x) = β x + 1) → ∀ z ∈ blockKer H β, ∀ z' ∈ blockKer H β,
+      (∀ x y, β x = β y → z.SameCycle x y) → (∀ x y, β x = β y → z'.SameCycle x y) →
+      Commute u z → Commute w z' → ∃ h ∈ H, h * u * h⁻¹ = w
+
+theorem succStep_of_two_primes (hℓ : ℓ.Prime)
+    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1) : SuccStep ℓ :=
+  fun _ _ _ _ _ hcard hPH hP _ huP _ hwP hu hw hβu hβw _ hz _ hz' hzc hzc' hzu hzw =>
+    exists_conj_eq_of_succ hℓ hcard h2 hPH hP huP hwP hu hw hβu hβw hz hz' hzc hzc' hzu hzw
+
 end OrbitCover.Squarefree

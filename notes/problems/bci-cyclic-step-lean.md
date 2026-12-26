@@ -12,12 +12,15 @@ proof of it in Lean would need, route by route, and which note clocks each piece
 - *For the sizes that come first: within reach, and with no classification.* Up to 200 only 12 numbers are left. Section 3 gives
   an elementary proof of the step for blocks of `ℓ + 1` points. With a counting argument on the web it frees
   **30 and 182, now in Lean with no hypothesis** (`isBCI_30`, `isBCI_182`, `BCIPrimeSucc.lean`).
+- *`CyclicStep 12` is proved*, with no classification (section 5). It frees **132 and 156**, and every `12 p` with
+  `p ≥ 13` prime (`BCITwelveMul.lean`). Eight numbers up to 200 are left.
 
 ## 0. What is left up to 200
 
 `CyclicStep N` is in Lean for `N < ℓ²` (`ℓ` the largest prime of `N`) and for prime powers. The numbers of the
 conjecture up to 200 that these cases do not reach are the following, with the steps each one needs. 30 and 182 are
-now proved another way (section 3); the ten others keep a hypothesis.
+now proved another way (section 3), and 132 and 156 follow from section 5, which proves the step 12. The eight others keep a
+hypothesis: 60 (steps 30 and 60), 70, 84 (step 84), 105, 140 (steps 70 and 140), 154, 165 and 195.
 
 | `n` | steps not proved | symmetric designs the size allows |
 |---|---|---|
@@ -72,7 +75,7 @@ Not feasible now.
 - Theorem D of the step note, the induction on block systems (section 3, first two items), about 300 lines;
 - Lemma F, a solvable primitive group with a regular cycle has prime degree or degree 4: about 150 lines; the regular normal
   subgroup is in Tau Ceti;
-- the case `k = 12` with blocks of 4 points: 1728 groups, each with a witness, or an argument on `S_4 ≀ S_3`. 100 to 200 lines.
+- the case `k = 12` with blocks of 4 points: done, for every group (`succStep_three`, section 5).
 
 Feasible, 600 to 800 lines, no new dependency. It would replace `CyclicStep` by the exact statement of Theorem 1.8. **It
 frees no number:** solvability of the group at hand is what the citation provides.
@@ -95,16 +98,11 @@ with `ℓ` blocks of `N/ℓ > ℓ` points. For a web more is true:
   can have two cycles; 195 (15, 13), where a 13-cycle has two fixed points.
 
 *Primitive of degree `d` with a `d`-cycle, for `d` = 6, 10, 12, …:* the list itself is not needed by the argument
-above. The degree 12 below is the exception.
+above. For the degree 12 see R4.
 
-**R4. `CyclicStep 12`.** It is a lower level of 60, 84, 132 and 156, so it is needed for every group.
-- *By computation:* 211,012 classes, each with a word in `c`, `c'` as a witness. Tens of millions of permutation products
-  in the kernel, and a table of several MB. Not reasonable in CI.
-- *By structure:* blocks of 2, 3 or 6 points follow from Theorem D and `N < ℓ²`; blocks of 4 points are the 1728 groups of R2.
-  A primitive group is 2-transitive (Burnside–Schur) and contains an odd permutation. If the orbits of a Sylow
-  3-subgroup all have 3 points, nothing is left to prove. Otherwise one has 9 points, and one has to separate the
-  symmetric group from groups like `M_12`, which has such a Sylow subgroup and no 12-cycle. No short argument is known to us; it is the hard part. A
-  guess: 400 to 800 lines.
+**R4. `CyclicStep 12`.** It is a lower level of 60, 84, 132 and 156, so it is needed for every group. **Done**: section 5.
+A computation on the 211,012 classes of pairs of cycles would not be reasonable in CI. The proof found splits the groups in two:
+a group that keeps a partition needs no search, and a primitive group needs a check of 5768 permutations.
 
 ## 3. Blocks of `ℓ + 1` points
 
@@ -154,9 +152,40 @@ block system with blocks of `j` points is used so (step note, section 4): if `�
 |---|---|---|---|
 | A. The step for `n = ℓ(ℓ + 1)` and a given block system; the proposition of section 3; the web of a chord when `n − 1` is prime | 30, 182 | no | **done** |
 | B. blocks of `ℓ + 3` to `2ℓ − 1` points | none alone; removes the block case of 70, 84, 154, 165 | no | 300 lines |
-| C. `CyclicStep 12` | 156; with A, 132; with A and B, 84 | no | 400 to 800 lines, one part without a proof on paper |
+| C. `CyclicStep 12` | 156; with A, 132; with A and B, 84 | no | **done** |
 | D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | 600 to 800 lines, half of it shared with A |
 | E. all `N` | all | the classification, and a list derived from it | not feasible now |
 
-**Recommendation:** C next, then B. In A, the two general lemmas on a given block system (`exists_step_partwise`,
+**Recommendation:** B next: with C it should free 84. In A, the two general lemmas on a given block system (`exists_step_partwise`,
 `exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N` and are shared with B and D.
+
+## 5. `CyclicStep 12`
+
+[In Lean: `cyclicStep_twelve`, `BCITwelveMul.lean`.] Let `c`, `c'` be two cycles of length 12 on 12 points in a group `H`. Some `h ∈ H` makes
+the orbits of `x = c⁴` and of `h c'⁴ h⁻¹` equal.
+
+**`H` primitive** (`BCICyclicStepTwelve.lean`).
+1. `H` is 2-transitive (Burnside–Schur). `c` is an odd permutation.
+2. *Sylow.* After a conjugation, `x` and `y = c'⁴` are in one 3-group `P`. No point is fixed by `P`, so its orbits have 3 or 9 points, and
+   one has 3 points, as 9 does not divide 12. On that orbit `y = x` or `y = x⁻¹`. So `v = y x⁻¹` or `v = y x` fixes three points. If `v = 1`, `x` and `y`
+   have the same orbits. Otherwise a power of `v`, called `v` again, has order 3.
+3. *`H` has all the permutations.* Let `x₀` be one of the three fixed points. The stabiliser of `x₀` is transitive on 11 points, so it has
+   an element `w` of order 11. By Sylow's theorem in the group of the even elements of `H`, some odd `g ∈ H` has `g w g⁻¹ = w^m`. If `m⁵ = 1` modulo 11, `g⁵`
+   commutes with `w`, so it is a power of `w`, which is even, while `g⁵` is odd. So `m⁵ = −1`, and `g⁵` inverts `w`.
+4. Number the points so that `w` (or a power of it) is `j ↦ j + 1` modulo 11, `x₀` is the point 11, and the two other fixed points of `v` are 0
+   and 1. Then `H` has the 11 reflections `j ↦ i − j`. *Finite check:* for each of the 5768 permutations `v` of order 3 that fix 0, 1 and 11, some power
+   of the product of `v` or `v⁻¹` and a reflection is a cycle of length 2, 3, 5 or 7. By Jordan's theorem `H` contains the alternating group, and it
+   has an odd element.
+5. So `H` is the symmetric group, where `c` and `c'` are conjugate.
+
+This separates the symmetric group from `M_12`: there an element of order 11 is not conjugate to its inverse, and step 3 uses the odd element.
+
+**`H` keeps a partition.** Blocks of 2, 3 or 6 points follow from the steps below `ℓ²`, as in section 3. For three blocks of 4 points
+(`BCICyclicStepThree.lean`), let `u`, `w` be the elements of order 3, in one 3-group `P`, that carry each block to the next, `z`, `z'` the cycles of length 4 on each block, which
+commute with `u` and `w`, and `K` the elements of `H` that keep each block. Let `v = w u⁻¹ ≠ 1`.
+1. `P ∩ K` is a normal subgroup `≠ 1` of `P`, so it has an element `q ≠ 1` that commutes with `u` and `w`. It has order 3 on each block.
+2. On four points a word in a 4-cycle and an element of order 3 inverts the second. So some `m ∈ ⟨z, q⟩` inverts `q` and commutes with `u`, and
+   some `m' ∈ ⟨z', q⟩` inverts `q` and commutes with `w`.
+3. The elements of `K` that commute with `q` are powers of `q` on each block. So they commute with each other, their cubes are 1, and `m` inverts
+   them. `v` and `s = m⁻¹ m'` are among them.
+4. From `w (m s) = (m s) w` one gets `u s u⁻¹ = v² s`, and then `s⁻² u s² = v⁴ u = v u = w`. ∎
