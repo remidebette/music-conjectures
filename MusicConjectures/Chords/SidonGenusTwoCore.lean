@@ -40,6 +40,19 @@ Because `deg(b r s) ≤ 2 + deg r + deg s < max(2 deg r, 5 + 2 deg s)` whenever 
   (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Theorem 1 p. 1: the image
   of a curve of genus at least 2 in its Jacobian is a Sidon set, and a symmetric Sidon set when the
   curve is hyperelliptic.
+* A. J. Menezes, Y.-H. Wu, R. J. Zuccherato, *An elementary introduction to hyperelliptic curves*
+  (1996), [text](https://cpsc.ucalgary.ca/~rscheidl/pims/handouts/MenezesWuZuccherato.pdf), for a
+  curve `v² + h(u) v = f(u)` in any characteristic (here `h = -b`): Theorem 42 p. 18 (the
+  representation of a semi-reduced divisor by a pair of polynomials, due to Mumford), Theorem 47
+  p. 20 (each class has a unique reduced divisor), Algorithm 2 p. 25 and Theorem 51 p. 26 (the
+  reduction step, due to Cantor and, for `h ≠ 0`, Koblitz), Corollary 55 p. 30
+  (`(√q - 1) ^ (2 g) ≤ #J ≤ (√q + 1) ^ (2 g)`). The bound `4 q²` proved here is a count of reduced
+  pairs; for `q ≥ 7` it also follows from that corollary.
+* S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge Univ. Press (2012), chapter
+  10 in the author's version 2.0,
+  [text](https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch10.pdf): Lemma 10.3.5 p. 213, and
+  p. 214 for the ideal `(u(x), y - v(x))` of the affine coordinate ring that stands for the
+  divisor.
 -/
 
 @[expose] public section
