@@ -28,9 +28,9 @@ on different axes, and the levels that carry no edge of X are taken on the first
                    two levels differing by +-s.
 
 Results. web: every prime p < 20000 for Q = 5 and p < 5000 for Q = 7, 11, 13, 17, 19, 23 (901
-pairs), at the first try, with at most 1.4 p edges of n. forward: no tour for p = 11, Q = 5; tours in every other case
-counted for Q >= 5 (14, 4, 6, 18, 918 for p = 31, 41, 61, 71, 101 and Q = 5), the count even
-each time. None of this is a proof for every p.
+pairs), at the first try, with at most 1.4 p edges of n. forward: no tour for p = 11, Q = 5;
+tours in every other case counted for Q >= 5 (14, 4, 6, 18, 918 for p = 31, 41, 61, 71, 101 and
+Q = 5), the count even each time. None of this is a proof for every p.
 
 Usage:
     uv run scripts/fair_pq_web.py web 5 11 5000
