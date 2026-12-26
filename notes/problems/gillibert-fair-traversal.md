@@ -822,8 +822,8 @@ at most 2pq/(q + 1). So, by the lemma and the equal class use above:
 
 `fair_pq_web.py tree` grows such a tree by giving a leaf two new neighbours. When no leaf can
 grow it joins two residues not yet reached by a path through leaves, each leaf of the path
-then having three edges (Z is no longer a tree; the web is kept only if it stays inside the
-bound), and failing that it takes two sibling leaves off and goes on. For q = 7, 11, 13, 17,
+then having three edges (Z is no longer a tree; the web stayed inside the bound in every case
+found), and failing that it takes two sibling leaves off and goes on. For q = 7, 11, 13, 17,
 19, 23 it ends for every prime p < 5000 (338 pairs: a tree in 31 of them, at most 63 edges
 between leaves in the others), each web lifted and the cycle followed element by element. For
 q = 5 it ends for 89 of the 103 primes p < 3000 and stops with residues not reached for the
