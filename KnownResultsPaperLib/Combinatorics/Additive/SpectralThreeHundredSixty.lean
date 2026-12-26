@@ -2,7 +2,7 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOneHundredEighty
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairCounts
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralFarkas
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreeHundredSixtyTree
 
 /-!
 # Fuglede's conjecture on 360 pulses
@@ -22,8 +22,9 @@ listed in `notes/problems/fuglede-dim-1.md`.
 3. `k = 15`: the size is odd (`3¹ · 5` on `2³ · 3² · 5`), settled by `SpectralOddSize.lean`.
 4. `k = 60`: one base-3 digit is erased (`SpectralTwoDigitsTiling.lean`), and two points of
    `ℤ/40` complete every set of size 20 with a given spectrum (`SpectralCommonComplement.lean`).
-5. `k = 30`: certified by exact integer Farkas certificates (`SpectralFarkas.checkLeafDirect_sound`)
-   over the pair-count conditions of `SpectralPairCounts.lean`.
+5. `k = 30`: by the numbers of pairs of each order, in 22,811 cases, each closed by a combination
+   of linear inequalities (`SpectralPairTree.lean`, with the tree of
+   `SpectralThreeHundredSixtyTree.lean`).
 -/
 
 @[expose] public section
@@ -43,10 +44,15 @@ theorem exists_isTiling_of_card_eq_sixty {A B : Finset (ZMod 360)} (h : ZMod.IsS
     (complement_pow_mul (p := 2) (a := 3) (r := 5) (j := 2) rfl Nat.prime_two (by norm_num)
       (by norm_num))
 
-/-- **Fuglede's conjecture on 360 pulses**, given the 30-onset case. -/
-theorem fugledeOnClock_threeHundredSixty_of_thirty
-    (hthirty : ∀ {A B : Finset (ZMod 360)}, ZMod.IsSpectralPair A B → A.card = 30 → ∃ C, IsTiling A C) :
-    FugledeOnClock 360 := by
+/-- **30 onsets on 360 pulses.** -/
+theorem exists_isTiling_of_card_eq_thirty_360 {A B : Finset (ZMod 360)}
+    (h : ZMod.IsSpectralPair A B) (hA : A.card = 30) : ∃ C, IsTiling A C :=
+  have : NeZero ThreeHundredSixty.cycle.n := ⟨by decide⟩
+  ThreeHundredSixty.cycle.exists_isTiling_of_check ThreeHundredSixty.cycle_valid
+    ThreeHundredSixty.data_compiled ThreeHundredSixty.tree_check h hA
+
+/-- **Fuglede's conjecture on 360 pulses.** -/
+theorem fugledeOnClock_threeHundredSixty : FugledeOnClock 360 := by
   intro A hA
   constructor
   · rintro ⟨B, hB⟩
@@ -126,7 +132,7 @@ theorem fugledeOnClock_threeHundredSixty_of_thirty
     rcases hcases with h15 | h30 | h60
     · exact exists_isTiling_of_card_eq_pow_mul (e := 3) (p := 3) (n := 1) (q := 5)
         Nat.prime_three Nat.prime_five (by norm_num) (by norm_num) h h15
-    · exact hthirty h h30
+    · exact exists_isTiling_of_card_eq_thirty_360 h h30
     · exact exists_isTiling_of_card_eq_sixty h h60
 
 end TilingCanons

@@ -7,10 +7,9 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairCounts
 
 General lemmas complementing `SpectralPairCounts.lean`:
 
-* `pairsDvd_le_div`: every class modulo `n / m` has at most `m` elements, so `pairsDvd A (n / m) ≤ m * A.card`.
 * `pairsDvd_le_of_standard`: if no difference of `A` has an order occurring in a standard set `S`
   of `ℤ/m`, then translates of `S` inside each class modulo `n / m` are disjoint, so
-  `pairsDvd A (n / m) ≤ (m / S.card) * A.card`.
+  `pairsDvd A (n / m) ≤ (m / S.card) * A.card`; the empty `S` gives `m * A.card`.
 * `le_pairsDvd_even`: by convexity of `u ↦ u²`, `b (a + 1)² + (s - b) a² ≤ pairsDvd A s` where
   `a = A.card / s` and `b = A.card % s`.
 * `pairsGcd_eq_zero_or_two_le`: for `d ∣ n`, `d ≠ 1`, ordered pairs come in opposite pairs
@@ -52,42 +51,6 @@ theorem pairsGcd_eq_zero_or_two_le (A : Finset (ZMod n)) {d : ℕ} (hd : d ∣ n
       ⟨Finset.mk_mem_product (Finset.mem_product.1 hxym.1).2 (Finset.mem_product.1 hxym.1).1, by
         rw [ZMod.gcd_val_sub_comm dvd_rfl, hxym.2]⟩
     exact Finset.one_lt_card.2 ⟨(x, y), hxy, (y, x), hyx, fun he => hxy_ne (congrArg Prod.fst he)⟩
-
-/-- Every residue class modulo `n / m` has at most `m` elements. -/
-theorem card_class_le_div {m : ℕ} (hm : m ∣ n) (A : Finset (ZMod n)) (y : ℕ) :
-    (A.filter fun a => a.val % (n / m) = y).card ≤ m := by
-  have hm0 : 0 < m := Nat.pos_of_dvd_of_pos hm (NeZero.pos n)
-  have hnm : n / m ∣ n := Nat.div_dvd_of_dvd hm
-  have hnm0 : 0 < n / m := Nat.div_pos (Nat.le_of_dvd (NeZero.pos n) hm) hm0
-  calc (A.filter fun a => a.val % (n / m) = y).card
-      ≤ (Finset.range m).card := by
-        refine Finset.card_le_card_of_injOn (fun a => a.val / (n / m)) ?_ ?_
-        · intro a _
-          refine Finset.mem_coe.2 (Finset.mem_range.2 ?_)
-          have hlt : a.val < m * (n / m) := by
-            rw [Nat.mul_div_cancel' hm]; exact ZMod.val_lt a
-          exact Nat.div_lt_of_lt_mul (mul_comm m (n / m) ▸ hlt)
-        · intro a ha b hb hab
-          have ha' := (Finset.mem_filter.1 (Finset.mem_coe.1 ha)).2
-          have hb' := (Finset.mem_filter.1 (Finset.mem_coe.1 hb)).2
-          have hval : a.val = b.val := by
-            have h1 := Nat.mod_add_div a.val (n / m)
-            have h2 := Nat.mod_add_div b.val (n / m)
-            dsimp only at hab
-            rw [ha', hab] at h1
-            rw [hb'] at h2
-            exact h1.symm.trans h2
-          exact ZMod.val_injective n hval
-    _ = m := Finset.card_range m
-
-/-- `pairsDvd A (n / m) ≤ m * A.card`. -/
-theorem pairsDvd_le_div {m : ℕ} (hm : m ∣ n) (A : Finset (ZMod n)) :
-    pairsDvd A (n / m) ≤ m * A.card := by
-  have hnm : n / m ∣ n := Nat.div_dvd_of_dvd hm
-  rw [pairsDvd_eq_sum_sq hnm, card_eq_sum_class_of_dvd hnm A, Finset.mul_sum]
-  refine Finset.sum_le_sum fun y _ => ?_
-  rw [sq]
-  exact Nat.mul_le_mul_right _ (card_class_le_div hm A y)
 
 /-- **Standard-set class bound.** Let `m ∣ n` and let `S : Finset ℕ` define a standard set in
 `ℤ/m`. If no difference of `A` has an order of a nonzero difference of that standard set, then

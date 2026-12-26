@@ -229,20 +229,18 @@ is proved with the equal splitting of a node, without the bound on its level.
   AM-GM lower bound `power_ge_totient` (`φ(d) ≤ power A d` whenever `Φ_d ∤ A`, in
   `SpectralPairCounts.lean`), in 72 cases. Adding `--amgm` to `scripts/fuglede_case_tree.py` (splitting
   on `Φ_d | A` with the AM-GM bound) shrinks `270, 15` from 155 to 94 leaves and `378, 21` from 163 to 77.
-- **360 = 2³·3²·5, proved in Lean, every size** (`SpectralThreeHundredSixtyFull.lean`,
+- **360 = 2³·3²·5, proved in Lean, every size** (`SpectralThreeHundredSixty.lean`,
   `TilingCanons.fugledeOnClock_threeHundredSixty`): the first cyclic order outside the families listed
-  in the table above. Every size other than 30 is reduced in `SpectralThreeHundredSixty.lean`
-  (`fugledeOnClock_threeHundredSixty_of_thirty`, including 60 by the common complement in ℤ/40). For 30 onsets,
-  the pair-count inequalities (Delsarte, zero-or-two rule, standard-set and evenness bounds from
-  `SpectralThreeHundredSixtyBounds.lean`, prime-power level exclusions, and the 6 tiling clauses) are
-  closed by a recursive split tree of **22,811 exact integer Farkas certificates** exported by
-  `scripts/fuglede_360_tree_export.py`. Each leaf is verified by the Lean kernel via
-  `checkLeafDirect` (`SpectralFarkas.lean`, `decide +kernel`, zero `native_decide`) across 8 shards
-  (`SpectralThreeHundredSixtyCert/Shard0..7.lean`, sharing 418 `Row` definitions from
-  `SpectralThreeHundredSixtyRows.lean` and soundness lemmas from `SpectralThreeHundredSixtySound.lean`),
-  assembled into 685 subtrees (`SpectralThreeHundredSixtyFull.lean`, 0 errors, 0 warnings, standard
-  axioms only). Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py`
-  and `scripts/fuglede_case_tree.py` (21,355 leaves).
+  in the table above. Every size other than 30 follows from the general theorems (60 by the common
+  complement in ℤ/40). For 30 onsets, the numbers of pairs of each order satisfy linear inequalities
+  (Delsarte, zero-or-two rule, standard-set and evenness bounds, reduction modulo a prime, the 6
+  tiling clauses), and a tree of 22,811 cases on the orders that occur closes each case by a
+  combination of them. `SpectralPairTree.lean` proves the inequalities once, for any `n` and size
+  `k`; `PackedFarkas.lean` checks the tree in one kernel evaluation (`decide +kernel`, about half a
+  minute), with the coefficients packed in large numbers. `scripts/fuglede_360_tree_export.py` finds
+  the tree, `scripts/fuglede_tree_lean.py` writes it in Lean (`SpectralThreeHundredSixtyTree.lean`).
+  Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py` and
+  `scripts/fuglede_case_tree.py` (21,355 leaves).
 - **Family `2^a · p · q²` (`p < q` odd primes, `2^a < 2 · q`), proved in Lean, no case trees**
   (`SpectralTwoPowOddPrimeSq.lean`, `TilingCanons.fugledeOnClock_pow_two_mul_prime_mul_prime_sq`):
   all `2³ · p · q²` (600, 1176, 1960, 2904, 4056, …), all `2⁴ · p · q²` with `q ≥ 11`, all

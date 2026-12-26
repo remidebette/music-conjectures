@@ -3,7 +3,7 @@
 # dependencies = ["highspy>=1.7", "numpy>=1.26", "ortools>=9.10"]
 # ///
 """Export the complete certified decision tree for 360 pulses, 30 onsets with exact integer
-Farkas certificates matching `SpectralFarkas.checkLeafDirect`.
+Farkas certificates. `fuglede_tree_lean.py` writes them as a Lean module.
 
 Writes `out/tree_360.json` containing:
 - `orders`: the 23 non-1 divisors of 360
