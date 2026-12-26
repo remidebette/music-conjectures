@@ -241,6 +241,20 @@ theorem Tree.check_split (P : Data ι) (s : Bool) (j : ℕ) (t f : Tree) (a b : 
   simp only [force_eq, rec_false]
   cases s <;> rfl
 
+/-- A split checks when its two parts do, at the states `x` and `y` of the side `s`. With it the
+parts of a large tree are checked apart, each with a cache of its own in the kernel. -/
+theorem Tree.check_split_of {P : Data ι} {s : Bool} {j : ℕ} {t f : Tree} {a b : ℕ} (x y : ℕ)
+    (ht : t.check P (bif s then x else a) (bif s then b else x) = true)
+    (hf : f.check P (bif s then y else a) (bif s then b else y) = true)
+    (h : (Nat.beq ((bif s then a else b) ||| P.moves.getD j 0) x &&
+      Nat.beq ((bif s then a else b) ||| 2 ^ pos j) y) = true) :
+    (split s j t f).check P a b = true := by
+  rw [Bool.and_eq_true] at h
+  obtain rfl := Nat.eq_of_beq_eq_true h.1
+  obtain rfl := Nat.eq_of_beq_eq_true h.2
+  rw [Tree.check_split]
+  cases s <;> simpa using ⟨ht, hf⟩
+
 /-! ### Soundness -/
 
 section Sound

@@ -238,7 +238,7 @@ is proved with the equal splitting of a node, without the bound on its level.
   (Delsarte, zero-or-two rule, standard-set and evenness bounds, reduction modulo a prime, the 6
   tiling clauses), and a tree of 22,811 cases on the orders that occur closes each case by a
   combination of them. `SpectralPairTree.lean` proves the inequalities once, for any `n` and size
-  `k`; `PackedFarkas.lean` checks the tree in one kernel evaluation (`decide +kernel`, about half a
+  `k`; `PackedFarkas.lean` checks the tree in the kernel (`decide +kernel`, in 21 parts, about half a
   minute), with the coefficients packed in large numbers. `scripts/fuglede_tree_export.py` finds
   the tree, `scripts/fuglede_tree_lean.py` writes it in Lean (`SpectralThreeHundredSixtyTree.lean`).
   Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py` and
