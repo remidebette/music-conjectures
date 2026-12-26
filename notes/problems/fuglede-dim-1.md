@@ -253,6 +253,19 @@ is proved with the equal splitting of a node, without the bound on its level.
   172 KB, 16 s build, 0 warnings) closes the tree with **75 kernel-verified exact integer Farkas
   certificates** (`decide +kernel`, zero `native_decide`) plus 70 modular contradictions via
   `card_class_modEq` (`mod_impossible`). Standard axioms only.
+- **1176 = 2³·3·7², proved in Lean, every size** (`SpectralElevenHundredSeventySixFull.lean`,
+  `TilingCanons.fugledeOnClock_elevenHundredSeventySix`): outside the families listed in the table
+  above, and the exact twin of `600 = 2³·3·5²` with `7` in place of `5`. In
+  `SpectralElevenHundredSeventySix.lean` (`fugledeOnClock_elevenHundredSeventySix_of_twentyOne`),
+  sizes `42` and `84` reuse `complement_twentyFour_six` and `complement_twentyFour_twelve` from
+  `SpectralSixHundred.lean`, sizes `63`, `105`, and `126` are ruled out by `card_dvd_of_twoDigits`
+  (yielding a spectral set of size `9`, `15`, or `18` in `ℤ/24`, contradicting
+  `fugledeOnClock_twentyfour`), and all other sizes except `21` are handled by
+  `SpectralUnusedPrimePower`, `SpectralCofactorClasses`, and `SpectralTwoPrimes`. For 21 onsets, a
+  single self-contained file (`SpectralElevenHundredSeventySixFull.lean`, 373 KB, 45 s build, 0
+  warnings) closes the tree with **207 kernel-verified exact integer Farkas certificates**
+  (`decide +kernel`, zero `native_decide`) plus modular contradictions via `card_class_modEq`.
+  Standard axioms only.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
