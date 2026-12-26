@@ -350,6 +350,23 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
       `0` exact sign-flip relations among fibers of size `≥ 2`.
     - Affine sign-flip ansatz `{t_b, t_b + D_b (1,1,1,1)}` (`|S| = 32` at `m = 2`): annealing
       stalls at `52` collisions (linear `t_b = A b` at `270`).
+  - **Concrete open-region reduction (`IsMinimalOpen`, `green31_reduces_to_minimal_open`):**
+    reduces `GreenSidon.AbelianStatement` for all `G : Type` to groups with `|G| > 5.625 × 10^11`,
+    `|G| > 1250 · exp(G)`, rank `> 11`, exponent not dividing any prime `≤ 10000`, no subquotient
+    of index `≤ 10000` with `AbelianStatementWith 1` (in particular `IsExactCore`: `F × F`,
+    `(ℤ / 4)^m`), and no subquotient of index `≤ 2500` with `AbelianStatementWith (1 / 2)` (in
+    particular `IsHalfCore`: `(ℤ / 9)^m`).
+  - **`3`-part autocorrelation / quadric lift probes (`m = 2`):**
+    - `u_v` autocorrelation (`∑ u_v(u_v - 1) ≤ 30`, `e(δ) ≤ 16`): `t = 35` is feasible
+      (`{0: 47, 1: 33, 2: 1}`); `t = 36` stalled at excess `16` in naive annealing.
+    - Quadrics in `𝔽_3^4`: `H0` / `E0` (`|S| = 33`, `e(δ) ∈ {12, 15}`), `H0_nz` / `E0_nz`
+      (`|S| = 32`, `e(δ) ∈ {12, 13}`, pair-sum hist `{16: 1, 6: 80}`), `N1` (`|S| = 30`,
+      `e(δ) ∈ {9, 12}`, pair-sum hist `{15: 1, 6: 50, 4: 30}`). Lifting `b : S → 𝔽_2^4` stalled at
+      `37` collisions (`H0_nz`, `E0_nz`) and `24` (`N1`); greedy lifts hit `23` (`H0_nz`, all `81`).
+    - **Hyperplane equality observation:** for every one of the `40` hyperplanes `H ≤ (ℤ/3)^4`
+      with coset counts `m_0, m_1, m_2`, `m_0 m_1 + m_1 m_2 + m_2 m_0 ≤ 16 · 27 = 432` — so `t = 36`
+      achieves **exact equality** `m = (12, 12, 12)` (`e(δ) = 16` for all `27` `δ ∉ H`) iff
+      `û(χ_H) = 0`.
 
 ### 3. Non-exact-`√n` algebraic relaxation
 

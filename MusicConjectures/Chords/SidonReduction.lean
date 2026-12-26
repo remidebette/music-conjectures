@@ -444,4 +444,131 @@ theorem not_isBabaiSosSidon_signFlip_orbit {n : ℕ} (hn : 2 ≤ n) (x : Fin n �
 
 end FiberPacking
 
+/-! ## 3. Concrete reduction of Green's Problem 31 to the minimal open region -/
+
+section ConcreteReduction
+
+/-- Any group isomorphic to `F × F` (for a finite field `F`) satisfies `AbelianStatementWith 1`. -/
+theorem abelianStatementWith_one_of_addEquiv_prod_self {G : Type} [AddCommGroup G] [Fintype G]
+    (F : Type) [Field F] [Finite F] (e : G ≃+ F × F) : AbelianStatementWith 1 G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := exists_isBabaiSosSidon_prod_self_sqrt_le F
+  refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+  rw [card_image_of_injective _ e.symm.injective, one_mul, ← Nat.card_eq_fintype_card,
+    Nat.card_congr e.toEquiv]
+  exact hcard
+
+/-- Any group isomorphic to `(ℤ / 4) ^ m` satisfies `AbelianStatementWith 1`. -/
+theorem abelianStatementWith_one_of_addEquiv_pi_zmod_four {G : Type} [AddCommGroup G] [Fintype G]
+    {m : ℕ} (e : G ≃+ (Fin m → ZMod 4)) : AbelianStatementWith 1 G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := exists_isBabaiSosSidon_pi_zmod_four m
+  refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+  have hc : Fintype.card G = (2 ^ m) ^ 2 := by
+    rw [Fintype.card_congr e.toEquiv, Fintype.card_fun, ZMod.card, Fintype.card_fin,
+      ← pow_mul, mul_comm, pow_mul]
+    norm_num
+  rw [card_image_of_injective _ e.symm.injective, hcard, hc, Nat.cast_pow,
+    Real.sqrt_sq (by positivity), one_mul]
+
+/-- Any group isomorphic to `(ℤ / 9) ^ m` satisfies `AbelianStatementWith (1 / 2)`. -/
+theorem abelianStatementWith_half_of_addEquiv_pi_zmod_nine {G : Type} [AddCommGroup G] [Fintype G]
+    {m : ℕ} (e : G ≃+ (Fin m → ZMod 9)) : AbelianStatementWith (1 / 2) G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := exists_isBabaiSosSidon_pi_zmod_nine m
+  refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+  have hc : Fintype.card G = (3 ^ m) ^ 2 := by
+    rw [Fintype.card_congr e.toEquiv, Fintype.card_fun, ZMod.card, Fintype.card_fin,
+      ← pow_mul, mul_comm, pow_mul]
+    norm_num
+  rw [card_image_of_injective _ e.symm.injective, hc, Nat.cast_pow,
+    Real.sqrt_sq (by positivity)]
+  have h' : (2 : ℝ) * (#S : ℝ) = (3 : ℝ) ^ m + 1 := by exact_mod_cast hcard
+  push_cast; linarith
+
+/-- Explicit core of exact `√|K|`-Sidon groups (`F × F` and `(ℤ / 4) ^ m`). -/
+def IsExactCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
+  (∃ (F : Type) (_ : Field F) (_ : Finite F), Nonempty (K ≃+ F × F)) ∨
+  (∃ m : ℕ, Nonempty (K ≃+ (Fin m → ZMod 4)))
+
+/-- Explicit core of `(1 / 2) √|K|`-Sidon groups (`(ℤ / 9) ^ m`). -/
+def IsHalfCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
+  ∃ m : ℕ, Nonempty (K ≃+ (Fin m → ZMod 9))
+
+/-- Every group in `IsExactCore` satisfies `AbelianStatementWith 1`. -/
+theorem abelianStatementWith_one_of_isExactCore (K : Type) [AddCommGroup K] [Fintype K]
+    (hK : IsExactCore K) : AbelianStatementWith 1 K := by
+  rcases hK with ⟨F, _, _, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩
+  · exact abelianStatementWith_one_of_addEquiv_prod_self F e
+  · exact abelianStatementWith_one_of_addEquiv_pi_zmod_four e
+
+/-- Every group in `IsHalfCore` satisfies `AbelianStatementWith (1 / 2)`. -/
+theorem abelianStatementWith_half_of_isHalfCore (K : Type) [AddCommGroup K] [Fintype K]
+    (hK : IsHalfCore K) : AbelianStatementWith (1 / 2) K := by
+  obtain ⟨m, ⟨e⟩⟩ := hK
+  exact abelianStatementWith_half_of_addEquiv_pi_zmod_nine e
+
+/-- **Minimal open region predicate:** finite abelian groups not covered by the elementary
+thresholds, bounded rank, prime exponent, or a bounded-index subquotient in any `1`-Sidon
+(index `≤ 10000`) or `(1/2)`-Sidon (index `≤ 2500`) family. -/
+def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
+  562500000000 < Fintype.card G ∧
+  1250 * AddMonoid.exponent G < Fintype.card G ∧
+  (∀ k ≤ 11, ∀ m : Fin k → ℕ, IsEmpty (G ≃+ ((i : Fin k) → ZMod (m i)))) ∧
+  (∀ p, p.Prime → p ≤ 10000 → ¬ ∀ x : G, p • x = 0) ∧
+  ¬ HasSubquotientIn 10000 (fun K _ _ => AbelianStatementWith 1 K) G ∧
+  ¬ HasSubquotientIn 2500 (fun K _ _ => AbelianStatementWith (1 / 2) K) G
+
+/-- Any group `G` in `IsMinimalOpen` in particular has no subquotient of index `≤ 10000` in
+`IsExactCore` (`F × F` or `(ℤ / 4) ^ m`) and no subquotient of index `≤ 2500` in `IsHalfCore`
+(`(ℤ / 9) ^ m`). -/
+theorem IsMinimalOpen.not_hasSubquotientIn_cores {G : Type} [AddCommGroup G] [Fintype G]
+    (hG : IsMinimalOpen G) :
+    ¬ HasSubquotientIn 10000 IsExactCore G ∧ ¬ HasSubquotientIn 2500 IsHalfCore G := by
+  refine ⟨?_, ?_⟩
+  · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
+    exact hG.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_one_of_isExactCore K hKC, hidx⟩
+  · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
+    exact hG.2.2.2.2.2 ⟨H, K, _, _, f, hf, abelianStatementWith_half_of_isHalfCore K hKC, hidx⟩
+
+/-- **Formal reduction of Green's Problem 31 (abelian variant):**
+if every `G : Type` satisfying `IsMinimalOpen G` satisfies `GreenSidon.AbelianStatement G`, then
+**every** finite abelian group `G : Type` satisfies `GreenSidon.AbelianStatement G`. -/
+theorem green31_reduces_to_minimal_open
+    (hopen : ∀ (G : Type) [AddCommGroup G] [Fintype G],
+      IsMinimalOpen G → GreenSidon.AbelianStatement G) :
+    ∀ (G : Type) [AddCommGroup G] [Fintype G], GreenSidon.AbelianStatement G := by
+  intro G _ _
+  by_cases h1 : Fintype.card G ≤ 562500000000
+  · exact GreenSidon.abelianStatement_of_card_le h1
+  by_cases h2 : Fintype.card G ≤ 1250 * AddMonoid.exponent G
+  · exact GreenSidon.abelianStatement_of_card_le_exponent h2
+  by_cases h3 : ∃ k ≤ 11, ∃ m : Fin k → ℕ, Nonempty (G ≃+ ((i : Fin k) → ZMod (m i)))
+  · obtain ⟨k, hk, m, ⟨e⟩⟩ := h3
+    exact GreenSidon.abelianStatement_of_addEquiv_pi_zmod hk m e
+  by_cases h4 : ∃ p, p.Prime ∧ p ≤ 10000 ∧ ∀ x : G, p • x = 0
+  · obtain ⟨p, hp, hp', hG⟩ := h4
+    exact GreenSidon.abelianStatement_of_prime_nsmul hp hp' hG
+  by_cases h5 : HasSubquotientIn 10000 (fun K _ _ => AbelianStatementWith 1 K) G
+  · obtain ⟨H, K, _, _, f, hf, hK, hidx⟩ := h5
+    have hG := abelianStatementWith_of_subquotient (B := 10000) (by norm_num) (by norm_num)
+      H f hf hK hidx
+    have hsq : (1 : ℝ) / Real.sqrt 10000 = 0.01 := by
+      rw [show (10000 : ℝ) = 100 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    rw [hsq] at hG
+    exact abelianStatementWith_iff_green.1 hG
+  by_cases h6 : HasSubquotientIn 2500 (fun K _ _ => AbelianStatementWith (1 / 2) K) G
+  · obtain ⟨H, K, _, _, f, hf, hK, hidx⟩ := h6
+    have hG := abelianStatementWith_of_subquotient (B := 2500) (by norm_num) (by norm_num)
+      H f hf hK hidx
+    have hsq : (1 / 2 : ℝ) / Real.sqrt 2500 = 0.01 := by
+      rw [show (2500 : ℝ) = 50 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    rw [hsq] at hG
+    exact abelianStatementWith_iff_green.1 hG
+  refine hopen G ⟨by omega, by omega, ?_, ?_, h5, h6⟩
+  · intro k hk m; exact ⟨fun e => h3 ⟨k, hk, m, ⟨e⟩⟩⟩
+  · intro p hp hp' hG; exact h4 ⟨p, hp, hp', hG⟩
+
+end ConcreteReduction
+
 end SidonReduction
