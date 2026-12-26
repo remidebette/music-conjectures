@@ -100,8 +100,8 @@ theorem blue_constBlue3K4 {α : Type*} (F : B → α)
         have ⟨i', hi'⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ i by omega)
         rintro (h | ⟨k, hk1, hk2, h⟩ | ⟨k, hk1, hk2, h⟩)
         · exact hnr h
-        · rw [hi', r_s'] at h; exact C.odd' i' (l + k) h.symm
-        · rw [hi', r_s'] at h
+        · rw [hi', r_s] at h; exact C.odd' i' (l + k) h.symm
+        · rw [hi', r_s] at h
           have hi'eq : i' = l + k := C.inj (by omega) (by omega) (add_right_cancel h)
           exact havoid (k + 1) (by omega) (by omega)
       have hgt : l + 4 < i := by
@@ -244,7 +244,7 @@ theorem blue_constBlue3K4 {α : Type*} (F : B → α)
       C.s_s (by omega), show l + j + 1 - l = j + 1 by omega]
   have b_last : F ((l + 4) • (s - r)) = F ((l + 5) • (s - r)) := by
     have h1 := near_ (l + 5) (by omega) (by omega)
-    rw [show l + 5 = (l + 4) + 1 by omega, r_s'] at h1
+    rw [show l + 5 = (l + 4) + 1 by omega, r_s] at h1
     exact (far_ (l + 4) le_rfl).symm.trans h1
   -- Chain: `(0, A) —(last)— (1, A) —(b0)— (2, A) —(b1)— (0, B) —(b2)— (1, B) —(b3)— (2, B)`.
   have e_last : g 0 (inv - 1) = g 1 (inv - 1) := by
@@ -359,106 +359,14 @@ theorem isHamiltonDecomposableInto_of_corner_red_five_blue_three [Finite A]
   classical
   have h5 : 5 ≤ m - l := Nat.le_of_dvd (by omega) (g5 ▸ Nat.gcd_dvd_left (m - l) (m - 1))
   have hK : l + 4 < m := by omega
-  let Kgrp := fibreGroup ha hb
-  have hKgrp : Fibre Kgrp a b := fibre_fibreGroup ha hb six.a0 six.b0 six.ne
-  set M := AddSubgroup.closure {s - r, a, b} with hM
-  have aM : a ∈ M := AddSubgroup.subset_closure (by simp)
-  have bM : b ∈ M := AddSubgroup.subset_closure (by simp)
-  have mk0 : ∀ v, ((spot a b v : A) : A ⧸ Kgrp) = 0 := fun v =>
-    (QuotientAddGroup.eq_zero_iff _).2 ((hKgrp.mem _).2 ⟨v, rfl⟩)
-  have cB : Nat.card (A ⧸ Kgrp) = 2 * m := card_quotient hKgrp (by omega)
-  obtain ⟨κ, hκ, oκ⟩ : ∃ κ, l • (s - r) + s + r = spot a b κ ∧
-      (label true κ ^^ label false κ) = true := by
-    rcases close with h | h
-    exacts [⟨1, h, by decide⟩, ⟨2, h, by decide⟩]
-  obtain ⟨ω, hω, oω⟩ : ∃ ω, m • (s - r) = spot a b ω ∧
-      (label true ω ^^ label false ω) = false := by
-    rcases turn with h | h
-    exacts [⟨0, h, by decide⟩, ⟨3, h, by decide⟩]
-  have map_ : M.map (QuotientAddGroup.mk' Kgrp) = AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) := by
-    have k1 : QuotientAddGroup.mk' Kgrp a = 0 := mk0 1
-    have k2 : QuotientAddGroup.mk' Kgrp b = 0 := mk0 2
-    rw [hM, AddMonoidHom.map_closure, Set.image_insert_eq, Set.image_pair, k1, k2,
-      Set.pair_eq_singleton, Set.pair_comm, AddSubgroup.closure_insert_zero,
-      ← AddSubgroup.zmultiples_eq_closure]
-    rfl
-  have index' : (AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r)).index = 2 := by
-    rw [← map_, AddSubgroup.index_map_eq _ (QuotientAddGroup.mk'_surjective Kgrp), index]
-    rw [QuotientAddGroup.ker_mk']
-    intro x hx
-    obtain ⟨v, rfl⟩ := (hKgrp.mem x).1 hx
-    fin_cases v
-    exacts [zero_mem _, aM, bM, add_mem aM bM]
-  have order : addOrderOf ((s : A ⧸ Kgrp) - r) = m := by
-    have := AddSubgroup.card_mul_index (AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r))
-    rw [Nat.card_zmultiples, index', cB] at this
-    omega
-  have sM : (s : A ⧸ Kgrp) ∉ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) := by
-    intro h1
-    have h2 : (r : A ⧸ Kgrp) ∈ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) := by
-      have := sub_mem h1 (AddSubgroup.mem_zmultiples ((s : A ⧸ Kgrp) - r))
-      rwa [sub_sub_cancel] at this
-    have h3 : AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) = ⊤ := by
-      rw [← top_le_iff, ← closure_class hKgrp gen, AddSubgroup.closure_le]
-      rintro x (rfl | rfl)
-      exacts [h1, h2]
-    rw [h3, AddSubgroup.index_top] at index'
-    omega
-  have mult : ∀ x ∈ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r), ∃ j < m,
-      x = j • ((s : A ⧸ Kgrp) - r) := fun x hx => by
-    obtain ⟨j, hj, h1⟩ := Finset.mem_image.1 (mem_zmultiples_iff_mem_range_addOrderOf.1 hx)
-    rw [Finset.mem_range, order] at hj
-    exact ⟨j, hj, h1.symm⟩
-  have C : Corner (s : A ⧸ Kgrp) (r : A ⧸ Kgrp) m l := by
-    refine ⟨order, fun k h1 => sM ?_, fun x => ?_, ?_, pos, lt⟩
-    · have := AddSubgroup.nsmul_mem_zmultiples ((s : A ⧸ Kgrp) - r) k
-      rwa [← h1] at this
-    · by_cases h1 : x ∈ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r)
-      · exact Or.inl (mult x h1)
-      · obtain ⟨j, hj, h2⟩ := mult (x - s) (by
-          rw [sub_eq_add_neg x, AddSubgroup.add_mem_iff_of_index_two index', neg_mem_iff]
-          exact iff_of_false h1 sM)
-        exact Or.inr ⟨j, hj, by rw [← h2, sub_add_cancel]⟩
-    · exact (congrArg (fun z : A => (z : A ⧸ Kgrp)) hκ).trans (mk0 κ)
-  have hz : ∀ i < m, i • ((s : A ⧸ Kgrp) - r) = 0 → i = 0 := fun i hi h =>
-    C.inj hi (by omega) (by rw [h, zero_smul])
-  have st : Steps (s : A ⧸ Kgrp) (r : A ⧸ Kgrp) := by
-    refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
-    · have h1 := C.add_close 1
-      have h2 : (1 + m - l) • ((s : A ⧸ Kgrp) - r) = 0 := by rw [← h1, ← h]; abel
-      rcases eq_or_lt_of_le (show 1 ≤ l by omega) with h3 | h3
-      · have hml : m - l = m - 1 := by rw [← h3]
-        have hm_eq : m = 6 := by
-          have hg_eq : 5 = m - 1 := by rw [hml, Nat.gcd_self] at g5; exact g5.symm
-          omega
-        rw [hml, hm_eq] at g3
-        have : Nat.gcd (6 - 1) (6 + 1) = 1 := by decide
-        omega
-      · have := hz _ (by omega) h2; omega
-    · have h1 := C.close
-      have h2 : (l + 1) • ((s : A ⧸ Kgrp) - r) = 0 := by
-        have h3 : (l + 1) • ((s : A ⧸ Kgrp) - r) + (r + r) = 0 := by
-          rw [← C.close, succ_nsmul]; abel
-        rwa [h, add_zero] at h3
-      have := hz _ lt h2; omega
-    · have := hz 1 (by omega) (by rw [one_smul, h, sub_self]); omega
-    · have h1 := C.close
-      rw [add_assoc, h, add_zero] at h1
-      have := hz l (by omega) h1; omega
-  obtain ⟨con₁, con₂⟩ := C.connectedRed5B3 st g5 g3
-  obtain ⟨P, P', Q, f, g', h, h', W, W', turn', hG, inj, -, all, -⟩ :=
-    exists_wheels_of_split hKgrp six st (n := 2 * m) (by omega) (by omega) (sup_taken st)
-      (disjoint_taken st) ((C.balanceBlock hK).encard st) ((C.balanceBlock hK).compl.encard st)
-      con₁ con₂
-  refine isHamiltonDecomposableInto_of_odd_shift W W' (by omega) (by omega) ?_ ha hb six.ne turn' hG
-    inj
-  by_contra hh
-  obtain ⟨u, su⟩ := W.exists_side (Bool.not_eq_true _ ▸ hh)
-  have link : ∀ {x y : A}, y = P x ∨ y = P.symm x → u y = u x := fun {x y} h => by
-    obtain ⟨e, d⟩ := Link.exists_dir h
-    exact d.side su
-  exact no_sideRedGen (g := 5) su C even (by omega) (by omega) g5 hK hκ oκ hω oω
-    (fun z hz => link (all z s (by simp) ((taken_adj st).2 (Or.inl ⟨rfl, hz⟩))))
-    fun z hz => link (all z r (by simp) ((taken_adj st).2 (Or.inr (Or.inl ⟨rfl, hz⟩))))
+  refine isHamiltonDecomposableInto_of_corner_sets ha hb six gen card index turn close pos lt ?_
+    fun C st hκ oκ hω oω => ⟨_, _,
+      C.balanceBlock hK,
+      C.connectedRed5B3 st g5 g3,
+      fun su => no_sideRedGen (g := 5) su C even (by omega) (by omega) g5 hK hκ oκ hω oω⟩
+  rintro rfl
+  rw [Nat.gcd_self] at g5
+  obtain rfl : m = 6 := by omega
+  simp at g3
 
 end FibreSwitches

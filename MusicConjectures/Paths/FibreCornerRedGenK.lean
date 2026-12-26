@@ -70,7 +70,7 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
   have sq_s : ∀ j, 1 ≤ j → j ≤ g → F ((l + (j - 1)) • (s - r) + s) = F ((l + j) • (s - r)) := by
     intro j hj1 hj2
     have h := hr ((l + j) • (s - r)) (Or.inr (Or.inl ⟨j, hj1, hj2, rfl⟩))
-    rw [show l + j = (l + (j - 1)) + 1 by omega, r_s'] at h
+    rw [show l + j = (l + (j - 1)) + 1 by omega, r_s] at h
     simpa [show l + (j - 1) + 1 = l + j by omega] using h
   have sq_r : ∀ j, 1 ≤ j → j ≤ g → F (j • (s - r)) = F ((l + j) • (s - r) + s) := by
     intro j hj1 hj2
@@ -92,7 +92,7 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
     intro k h1 h2
     have e := hs (k • (s - r) + r) (by
       obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le' h1
-      rw [r_s', C.mem_farBlock_odd hK (by omega)]
+      rw [r_s, C.mem_farBlock_odd hK (by omega)]
       intro j _ e; omega)
     rw [add_assoc, add_comm r s, ← add_assoc, C.add_close,
       hr _ ((C.mem_nearBlock hK (by omega)).2 ⟨h1, by omega⟩)] at e
@@ -384,7 +384,7 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
   · exact even_ j
   · rcases lt_or_ge j (l + g) with hlt' | hge'
     · rcases Nat.lt_or_ge j l with h1 | h1
-      · rw [← r_s' j, hr _ ((C.mem_nearBlock hK (by omega)).2 ⟨by omega, by omega⟩), even_]
+      · rw [← r_s j, hr _ ((C.mem_nearBlock hK (by omega)).2 ⟨by omega, by omega⟩), even_]
       · have := sq_s (j - l + 1) (by omega) (by omega)
         rw [show l + (j - l + 1 - 1) = j by omega] at this
         exact this.trans (even_ _)
@@ -442,7 +442,7 @@ theorem blue_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (
         by_contra hcon; exact havoid (i - l) (by omega) (by omega)
       have h5 : i • (s - r) + r ∉ nearBlock s r l g := by
         obtain ⟨i', hi'⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ i by omega)
-        rw [hi', r_s', C.mem_nearBlock_odd hK (by omega)]; omega
+        rw [hi', r_s, C.mem_nearBlock_odd hK (by omega)]; omega
       rw [← near_ i (by omega) (by omega), ← hr _ h5, C.r_r (by omega),
         show i + p = i - l - 1 + N by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
   let f : ℕ → α := fun t => F (((t * p) % N) • (s - r))
@@ -563,7 +563,7 @@ theorem blue_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (
       C.s_s (by omega), show l + j + 1 - l = j + 1 by omega]
   have b_last : F ((l + g) • (s - r)) = F ((l + g + 1) • (s - r)) := by
     have h1 := near_ (l + g + 1) (by omega) (by omega)
-    rw [r_s'] at h1
+    rw [r_s] at h1
     rw [← h1, far_ (l + g) le_rfl]
   have br_0 : f (rep g) = f (rep 1) := by
     have hr1 : rep g = N - 1 - inv := by simp [rep]
@@ -696,7 +696,7 @@ theorem blue_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (
       · rw [far_ j (by omega), even_]
     · rcases eq_or_lt_of_le hge' with rfl | hgt'
       · have h1 := near_ (l + g + 1) (by omega) (by omega)
-        rw [r_s'] at h1
+        rw [r_s] at h1
         rw [h1, even_]
       · rw [← hr _ (fun h => by rw [C.mem_nearBlock_odd hK hj] at h; omega), C.add_close, even_]
 
@@ -777,7 +777,7 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
   have sq_s : ∀ j, 1 ≤ j → j ≤ g → u ((l + (j - 1)) • (s - r) + s) = u ((l + j) • (s - r)) := by
     intro j hj1 hj2
     have h := hr ((l + j) • (s - r)) (Or.inr (Or.inl ⟨j, hj1, hj2, rfl⟩))
-    rw [show l + j = (l + (j - 1)) + 1 by omega, r_s'] at h
+    rw [show l + j = (l + (j - 1)) + 1 by omega, r_s] at h
     simpa [show l + (j - 1) + 1 = l + j by omega] using h
   have sq_r : ∀ j, 1 ≤ j → j ≤ g → u (j • (s - r)) = !u ((l + j) • (s - r) + s) := by
     intro j hj1 hj2
@@ -1101,103 +1101,30 @@ theorem isHamiltonDecomposableInto_of_corner_red_gen_k {g : ℕ} [Finite A]
     (inv : ℕ) (hinv_lt : inv < m + 1) (hinv : (inv * (m - l)) % (m + 1) = 1)
     (hginv : (g + 1) * inv < m + 1) (hK : l + g < m) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, a, b}) 3 := by
-  classical
-  let Kgrp := fibreGroup ha hb
-  have hKgrp : Fibre Kgrp a b := fibre_fibreGroup ha hb six.a0 six.b0 six.ne
-  set M := AddSubgroup.closure {s - r, a, b} with hM
-  have aM : a ∈ M := AddSubgroup.subset_closure (by simp)
-  have bM : b ∈ M := AddSubgroup.subset_closure (by simp)
-  have mk0 : ∀ v, ((spot a b v : A) : A ⧸ Kgrp) = 0 := fun v =>
-    (QuotientAddGroup.eq_zero_iff _).2 ((hKgrp.mem _).2 ⟨v, rfl⟩)
-  have cB : Nat.card (A ⧸ Kgrp) = 2 * m := card_quotient hKgrp (by omega)
-  obtain ⟨κ, hκ, oκ⟩ : ∃ κ, l • (s - r) + s + r = spot a b κ ∧
-      (label true κ ^^ label false κ) = true := by
-    rcases close with h | h
-    exacts [⟨1, h, by decide⟩, ⟨2, h, by decide⟩]
-  obtain ⟨ω, hω, oω⟩ : ∃ ω, m • (s - r) = spot a b ω ∧
-      (label true ω ^^ label false ω) = false := by
-    rcases turn with h | h
-    exacts [⟨0, h, by decide⟩, ⟨3, h, by decide⟩]
-  have map_ : M.map (QuotientAddGroup.mk' Kgrp) = AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) := by
-    have k1 : QuotientAddGroup.mk' Kgrp a = 0 := mk0 1
-    have k2 : QuotientAddGroup.mk' Kgrp b = 0 := mk0 2
-    rw [hM, AddMonoidHom.map_closure, Set.image_insert_eq, Set.image_pair, k1, k2,
-      Set.pair_eq_singleton, Set.pair_comm, AddSubgroup.closure_insert_zero,
-      ← AddSubgroup.zmultiples_eq_closure]
-    rfl
-  have index' : (AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r)).index = 2 := by
-    rw [← map_, AddSubgroup.index_map_eq _ (QuotientAddGroup.mk'_surjective Kgrp), index]
-    rw [QuotientAddGroup.ker_mk']
-    intro x hx
-    obtain ⟨v, rfl⟩ := (hKgrp.mem x).1 hx
-    fin_cases v
-    exacts [zero_mem _, aM, bM, add_mem aM bM]
-  have order : addOrderOf ((s : A ⧸ Kgrp) - r) = m := by
-    have := AddSubgroup.card_mul_index (AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r))
-    rw [Nat.card_zmultiples, index', cB] at this
-    omega
-  have sM : (s : A ⧸ Kgrp) ∉ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) := by
-    intro h1
-    have h2 : (r : A ⧸ Kgrp) ∈ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) := by
-      have := sub_mem h1 (AddSubgroup.mem_zmultiples ((s : A ⧸ Kgrp) - r))
-      rwa [sub_sub_cancel] at this
-    have h3 : AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r) = ⊤ := by
-      rw [← top_le_iff, ← closure_class hKgrp gen, AddSubgroup.closure_le]
-      rintro x (rfl | rfl)
-      exacts [h1, h2]
-    rw [h3, AddSubgroup.index_top] at index'
-    omega
-  have mult : ∀ x ∈ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r), ∃ j < m,
-      x = j • ((s : A ⧸ Kgrp) - r) := fun x hx => by
-    obtain ⟨j, hj, h1⟩ := Finset.mem_image.1 (mem_zmultiples_iff_mem_range_addOrderOf.1 hx)
-    rw [Finset.mem_range, order] at hj
-    exact ⟨j, hj, h1.symm⟩
-  have C : Corner (s : A ⧸ Kgrp) (r : A ⧸ Kgrp) m l := by
-    refine ⟨order, fun k h1 => sM ?_, fun x => ?_, ?_, pos, lt⟩
-    · have := AddSubgroup.nsmul_mem_zmultiples ((s : A ⧸ Kgrp) - r) k
-      rwa [← h1] at this
-    · by_cases h1 : x ∈ AddSubgroup.zmultiples ((s : A ⧸ Kgrp) - r)
-      · exact Or.inl (mult x h1)
-      · obtain ⟨j, hj, h2⟩ := mult (x - s) (by
-          rw [sub_eq_add_neg x, AddSubgroup.add_mem_iff_of_index_two index', neg_mem_iff]
-          exact iff_of_false h1 sM)
-        exact Or.inr ⟨j, hj, by rw [← h2, sub_add_cancel]⟩
-    · exact (congrArg (fun z : A => (z : A ⧸ Kgrp)) hκ).trans (mk0 κ)
-  have hz : ∀ i < m, i • ((s : A ⧸ Kgrp) - r) = 0 → i = 0 := fun i hi h =>
-    C.inj hi (by omega) (by rw [h, zero_smul])
-  have st : Steps (s : A ⧸ Kgrp) (r : A ⧸ Kgrp) := by
-    refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
-    · have h1 := C.add_close 1
-      have h2 : (1 + m - l) • ((s : A ⧸ Kgrp) - r) = 0 := by rw [← h1, ← h]; abel
-      rcases eq_or_lt_of_le (show 1 ≤ l by omega) with h3 | h3
-      · have hml : m - l = m - 1 := by rw [← h3]
-        have hg_eq : g = m - 1 := by rw [hml, Nat.gcd_self] at gM; exact gM.symm
-        omega
-      · have := hz _ (by omega) h2; omega
-    · have h1 := C.close
-      have h2 : (l + 1) • ((s : A ⧸ Kgrp) - r) = 0 := by
-        have h3 : (l + 1) • ((s : A ⧸ Kgrp) - r) + (r + r) = 0 := by
-          rw [← C.close, succ_nsmul]; abel
-        rwa [h, add_zero] at h3
-      have := hz _ lt h2; omega
-    · have := hz 1 (by omega) (by rw [one_smul, h, sub_self]); omega
-    · have h1 := C.close
-      rw [add_assoc, h, add_zero] at h1
-      have := hz l (by omega) h1; omega
-  obtain ⟨con₁, con₂⟩ := C.connectedRedGenK st hg hodd hmod3 gM cop inv hinv_lt hinv hginv hK
-  obtain ⟨P, P', Q, f, g', h, h', W, W', turn', hG, inj, -, all, -⟩ :=
-    exists_wheels_of_split hKgrp six st (n := 2 * m) (by omega) (by omega) (sup_taken st)
-      (disjoint_taken st) ((C.balanceBlock hK).encard st) ((C.balanceBlock hK).compl.encard st)
-      con₁ con₂
-  refine isHamiltonDecomposableInto_of_odd_shift W W' (by omega) (by omega) ?_ ha hb six.ne turn' hG
-    inj
-  by_contra hh
-  obtain ⟨u, su⟩ := W.exists_side (Bool.not_eq_true _ ▸ hh)
-  have link : ∀ {x y : A}, y = P x ∨ y = P.symm x → u y = u x := fun {x y} h => by
-    obtain ⟨e, d⟩ := Link.exists_dir h
-    exact d.side su
-  exact no_sideRedGenK su C even hg hodd gM hK hκ oκ hω oω
-    (fun z hz => link (all z s (by simp) ((taken_adj st).2 (Or.inl ⟨rfl, hz⟩))))
-    fun z hz => link (all z r (by simp) ((taken_adj st).2 (Or.inr (Or.inl ⟨rfl, hz⟩))))
+  refine isHamiltonDecomposableInto_of_corner_sets ha hb six gen card index turn close pos lt ?_
+    fun C st hκ oκ hω oω => ⟨_, _,
+      C.balanceBlock hK,
+      C.connectedRedGenK st hg hodd hmod3 gM cop inv hinv_lt hinv hginv hK,
+      fun su => no_sideRedGenK su C even hg hodd gM hK hκ oκ hω oω⟩
+  rintro rfl
+  rw [Nat.gcd_self] at gM
+  omega
+
+/-- **A diagonal and one corner, `gcd(m - l, m - 1) = 5`, `6 * inv < m + 1`, and `l + 5 < m`**:
+switching the five adjacent squares `(l + 1) (s - r), …, (l + 5) (s - r)` yields three Hamilton
+cycles, where `inv * (m - l) ≡ 1 (mod m + 1)`. -/
+theorem isHamiltonDecomposableInto_of_corner_red_five_k5 [Finite A]
+    (ha : a + a = 0) (hb : b + b = 0)
+    (six : Apart ![s, r] a b) (gen : AddSubgroup.closure {s, r, a, b} = ⊤)
+    (card : Nat.card A = 8 * m) (even : m % 2 = 0)
+    (index : (AddSubgroup.closure {s - r, a, b}).index = 2)
+    (turn : m • (s - r) = 0 ∨ m • (s - r) = a + b)
+    (close : l • (s - r) + s + r = a ∨ l • (s - r) + s + r = b) (pos : 0 < l) (lt : l + 1 < m)
+    (gM : Nat.gcd (m - l) (m - 1) = 5) (cop : Nat.Coprime (m - l) (m + 1))
+    (inv : ℕ) (hinv_lt : inv < m + 1) (hinv : (inv * (m - l)) % (m + 1) = 1)
+    (h6inv : 6 * inv < m + 1) (hK : l + 5 < m) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, r, a, b}) 3 :=
+  isHamiltonDecomposableInto_of_corner_red_gen_k ha hb six gen card even index turn close pos lt
+    (by omega) rfl (by omega) gM cop inv hinv_lt hinv h6inv hK
 
 end FibreSwitches
