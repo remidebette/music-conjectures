@@ -242,6 +242,17 @@ is proved with the equal splitting of a node, without the bound on its level.
   assembled into 685 subtrees (`SpectralThreeHundredSixtyFull.lean`, 0 errors, 0 warnings, standard
   axioms only). Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py`
   and `scripts/fuglede_case_tree.py` (21,355 leaves).
+- **600 = 2³·3·5², proved in Lean, every size** (`SpectralSixHundredFull.lean`,
+  `TilingCanons.fugledeOnClock_sixHundred`): outside the families listed in the table above. In
+  `SpectralSixHundred.lean` (`fugledeOnClock_sixHundred_of_fifteen`), sizes `30` and `60` are
+  settled by two-digit erasure and common complements in `ℤ/24` (`complement_twentyFour_six`,
+  `complement_twentyFour_twelve`), sizes `45` and `90` are ruled out by `card_dvd_of_twoDigits`
+  (yielding a spectral set of size `9` or `18` in `ℤ/24`, contradicting `fugledeOnClock_twentyfour`),
+  and all other sizes except `15` are handled by `SpectralUnusedPrimePower`, `SpectralCofactorClasses`,
+  and `SpectralTwoPrimes`. For 15 onsets, a single self-contained file (`SpectralSixHundredFull.lean`,
+  172 KB, 16 s build, 0 warnings) closes the tree with **75 kernel-verified exact integer Farkas
+  certificates** (`decide +kernel`, zero `native_decide`) plus 70 modular contradictions via
+  `card_class_modEq` (`mod_impossible`). Standard axioms only.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
