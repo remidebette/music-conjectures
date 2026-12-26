@@ -415,6 +415,8 @@ proofs are ours.
 - **Two steps may be exchanged, and up to five** (`BackbiteExchange.lean`, `BackbiteJoints.lean`): with the crossing property, two
   Hamiltonian paths that differ by at most five steps are linked; and the crossing statement follows from one step of an induction
   on the number of joints, which is proved for 4, 5 and 6 joints and open from 7 on. See "Two steps may be exchanged" below.
+- **A weaker statement, for graphs of any size** (`BackbiteSpread.lean`): the crossing property and one Hamiltonian cycle that serves as a
+  hub link all Hamiltonian paths; with at most 8 vertices the crossing property is enough. See "A weaker statement" below.
 - **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
   `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
 
@@ -894,6 +896,44 @@ cut into common stretches give such data, so the rank is a candidate for the dec
   rank cannot fall on the known edges all have their stretches in one direction, so no loop. But with 5 stretches
   of 3 vertices, 36 pairs with both directions are stuck too, and none of them has a component of
   several vertices without a loop.
+
+### A weaker statement, proved for graphs of any size (one cycle as a hub)
+
+**The theorem** (`MusicConjectures/Paths/BackbiteSpread.lean`, `CrossingProperty.backbiteLinked_of_hub`; standard axioms). Suppose
+that every Hamiltonian path has a crossing, and that there is one Hamiltonian cycle D, the *hub*, such that each Hamiltonian path
+with at least seven steps out of D has this property: some path linked to it contains a longest stretch T that it has in common
+with D, and has a crossing that leaves T whole. Then backbites link all Hamiltonian paths.
+
+- **Why.** Such a crossing makes the common stretch longer (`IsLoop.grow_of_crossing`), and this can only happen finitely many
+  times. Up to six steps out of D nothing is asked: that case is `CrossingProperty.loopsLinked_six`. So every path is linked to D.
+- **What it does not say.** It does not settle the crossing statement. The added hypothesis is about where crossings fall, and it has to be
+  checked on the graph.
+- **Two corollaries.** Backbites link all Hamiltonian paths when each of them has two crossings at least n − 8 places apart, n being the number of
+  vertices (`backbiteLinked_of_far_crossings`; for n = 9, two crossings). And they do when every path has a crossing and n ≤ 8
+  (`CrossingProperty.backbiteLinked_of_card_le_eight`): a proof of the crossing column of the table above up to 8 vertices.
+- **Several crossings on each path, with no word on where, is not enough for this proof**: they may all cut T.
+
+**Which graphs have a hub** (`scripts/backbite_hub.cpp`, enumeration, not proved). The program asks a little more than the
+theorem: a bounded number of backbites that never cut T, then a crossing that leaves T whole, and this for every longest stretch T.
+Ore's condition is the one of the table above; 9 and 10 vertices, all graphs with the crossing property:
+
+| vertices | Ore's condition | graphs | two crossings on every path | a hub, no move first | a hub, one move | a hub, any number of moves |
+|---|---|---|---|---|---|---|
+| 9 | holds | 4 942 | 1 450 | 4 867 | 4 942 | 4 942 |
+| 9 | fails | 1 332 | 5 | 1 299 | 1 332 | 1 332 |
+| 10 | holds | 128 361 | 22 397 | not run | 128 361 | 128 361 |
+| 10 | fails | 16 982 | 46 | 2 186 | 16 959 | 16 980 |
+
+- **So the hypothesis covers graphs that Ore's condition does not**, and to 10 vertices it covers every graph with Ore's condition.
+  That Ore's condition implies it for every size is not proved.
+- **It is stronger than the crossing property as the program reads it**: two graphs on 10 vertices have crossings on every path and no
+  hub. (Their paths are linked all the same, by the table above, through moves that cut T.)
+- **Hexagonal pads** (12 notes, steps 3, 4 and 7; 311 592 paths, 14 306 Hamiltonian cycles): no cycle is a hub without a move first, 14 258 are with one
+  move, all with two. Their paths were already linked by Theorem C, by a kernel check.
+- **For large graphs we expect the program's hypothesis to fail often**: if T is long, both ends of a path can have all their
+  neighbours in T, and then every move cuts it. We have not tested this.
+- The graphs were listed by a scratch program of ours in place of `geng`; its counts of graphs with the crossing property and with
+  Ore's condition agree with the table above. The hub test itself has no second implementation.
 
 ## What could be proved here
 
