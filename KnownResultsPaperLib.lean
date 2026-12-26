@@ -4,6 +4,7 @@ public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
 public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCanons
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePower
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrime

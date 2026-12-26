@@ -20,7 +20,7 @@ counts in the classes modulo `D` (`classCount_four_terms`).
 number of pulses, with `p ^ k` written `p ^ m`. As on `p ^ k * q` pulses
 (`SpectralPrimePowerMulPrime.lean`), either the question reduces to a shorter cycle, or `Φ_n`
 divides the mask of `A`, and `Φ_p` and `Φ_q` that of `B`. If `q ^ 2` divides `|A|`, then `A` tiles
-by `SpectralCoprimeFactor.lean`; this is so when `Φ_{q²}` divides the mask of `B`. There remain four
+by `SpectralCofactorClasses.lean`; this is so when `Φ_{q²}` divides the mask of `B`. There remain four
 cases (`periodic_or_exists_isTiling`), according to which of `Φ_{p^m}` and `Φ_{p^m q}` divide the
 mask of `A`.
 
@@ -34,7 +34,7 @@ mask of `A`.
    `|B|`, or points of `B` that agree modulo `q` agree modulo `q ^ 2` (`sq_dvd_card_or`). In the
    second case `A` with its translates by `0, p ^ m, …, (q - 1) p ^ m`, and `B` with its translates by
    the multiples of `n / q`, form a spectral pair `q` times larger, to which
-   `SpectralCoprimeFactor.lean` applies; a tiling by the larger set is one by `A`
+   `SpectralCofactorClasses.lean` applies; a tiling by the larger set is one by `A`
    (`exists_isTiling_of_enlarged`).
 
 Tiling gives spectral as for every cycle whose length has at most two prime factors
