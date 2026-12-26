@@ -645,7 +645,9 @@ exact count 2 of every class cˢ (1 ≤ s ≤ (q − 1)/2). Indeed, in a uniform
 to j, edge {i, j} has probability 0, each other edge incident to {i, j} has probability
 1/(q − 2), and each edge inside the remaining q − 2 vertices has probability 2/(q − 2); class
 ±(j − i) has {i, j}, 2 other edges meeting {i, j} and q − 3 internal edges (sum 2), and every
-other class has 4 edges meeting {i, j} and q − 4 internal edges (sum 2). Thus the full-line case
+other class has 4 edges meeting {i, j} and q − 4 internal edges (sum 2). In Lean:
+`Paths/OrderingAverage.lean`, `sum_hamiltonian_walks_class` (every odd q ≥ 3), with Mathlib's
+Hamiltonian walks of the complete graph. Thus the full-line case
 reduces to finding an ordering of ℤ/p with steps ±rⁱ and no two consecutive steps on the same
 axis. Pairing into ±1 dominoes and alternating with a single fixed axis ±rᵏ is still not enough:
 it fails at (p, r) = (41, 10) for q = 5 and (71, 20) for q = 7. With all axes ±r¹..±r^{q−1}
@@ -782,7 +784,8 @@ passes in every possible way uses class {cˢ, c⁻ˢ} on average
 differing by ±s. (An edge between the two ends of a pass has probability (v − 1)/(q − v − 1),
 an edge from an end to a level that is no end 1/(q − v − 1), an edge between two such levels
 2/(q − v − 1), and a class has two edges at each level; `fair_pq_web.py classes` checks the value
-by enumeration.) For v = 1 this is 2 for every class; for v = 2 it is (g_s + 2q − 8)/(q − 3),
+by enumeration; for v = 1 and v = 2 the average is in Lean, `sum_through` and `sum_throughTwice`
+of `Paths/OrderingAverage.lean`.) For v = 1 this is 2 for every class; for v = 2 it is (g_s + 2q − 8)/(q − 3),
 with ∑ g_s = 2 (total q − 2 edges).
 
 In a coset passed once with endpoints 0 and d ≠ 0 in ℤ/q, for every class s ∈ {1, …, m}

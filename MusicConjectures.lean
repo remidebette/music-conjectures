@@ -112,6 +112,7 @@ public import MusicConjectures.Paths.FairOrderThreePrime
 public import MusicConjectures.Paths.TurningOrderTable
 public import MusicConjectures.Paths.Data.TurningOrderData
 public import MusicConjectures.Paths.FairOrderPQSmall
+public import MusicConjectures.Paths.OrderingAverage
 public import MusicConjectures.Paths.ChangeDrills
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
