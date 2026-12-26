@@ -1320,14 +1320,17 @@ theorem abelianStatementWith_third_of_isThirdCore (K : Type) [AddCommGroup K] [F
   exact abelianStatementWith_third_of_addEquiv_zmod_succ_prod_pi hp hm e
 
 /-- Explicit core of `(1 / 4) √|K|`-Sidon groups covering the unbounded-rank mixed-exponent
-unit-series families `(ℤ / 8) ^ m × (ℤ / 2) ^ m` and `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)`, the three
-unconditional genus-2 Jacobian families (`y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and char-2
-`y² + y = x⁵ + c`), and the elliptic generalised Jacobian families `GenJacTwo W` and
+unit-series families `(ℤ / 8) ^ m × (ℤ / 2) ^ m` and `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)`, the
+mixed-exponent/mixed-prime polynomial-modulus family `(ℤ / 9) ^ m × (ℤ / 3) ^ m × ℤ / (3 ^ m - 1)`,
+the three unconditional genus-2 Jacobian families (`y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and
+char-2 `y² + y = x⁵ + c`), and the elliptic generalised Jacobian families `GenJacTwo W` and
 `W.Point × F` (whenever `|F| * |W.Point| ≤ 4 * (|W.Point| - 1)²`). -/
 def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
   (∃ m : ℕ, 0 < m ∧ Nonempty (K ≃+ (Fin m → ZMod 8) × (Fin m → ZMod 2))) ∨
   (∃ m : ℕ, 0 < m ∧
     Nonempty (K ≃+ (Fin m → ZMod 9) × (Fin m → ZMod 3) × (Fin m → ZMod 3))) ∨
+  (∃ m : ℕ, 0 < m ∧
+    Nonempty (K ≃+ ((Fin m → ZMod 9) × (Fin m → ZMod 3)) × ZMod (3 ^ m - 1))) ∨
   (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F) (c : F)
     (_ : IsDomain (SidonGenusTwo.HypRing (Polynomial.X ^ 5 - Polynomial.C c))),
     (2 : F) ≠ 0 ∧ (5 : F) ≠ 0 ∧ Nat.Coprime 5 (Fintype.card F - 1) ∧ c ≠ 0 ∧
@@ -1358,7 +1361,7 @@ def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
 theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K] [Fintype K]
     (hK : IsQuarterCore K) : AbelianStatementWith (1 / 4) K := by
   classical
-  rcases hK with ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ |
+  rcases hK with ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ |
     ⟨F, _, _, _, c, _, h2, h5, hcop, hc, ⟨e⟩⟩ |
     ⟨F, _, _, _, a, b, _, h2, hm1, hb, hdisc, ⟨e⟩⟩ |
     ⟨F, _, _, _, c, _, h2, hcop, ⟨e⟩⟩ |
@@ -1399,6 +1402,29 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
     have h4 : 9 ^ m ≤ 4 * #S := by omega
     have h4' : ((9 ^ m : ℕ) : ℝ) ≤ 4 * (#S : ℝ) := by exact_mod_cast h4
     push_cast at h4' ⊢; linarith
+  · have : NeZero (3 ^ m - 1) := ⟨by
+      have := one_lt_pow₀ (by norm_num : 1 < 3) hm.ne'; omega⟩
+    obtain ⟨S, hS, hcard⟩ := SidonPolyMod.exists_isBabaiSosSidon_pi_zmod_nine_three_prod_three_pred m hm
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    have hc : Fintype.card K ≤ (9 ^ m) ^ 2 := by
+      rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod]
+      simp only [Fintype.card_fun, ZMod.card, Fintype.card_fin]
+      calc 9 ^ m * 3 ^ m * (3 ^ m - 1)
+          ≤ 9 ^ m * 3 ^ m * 3 ^ m := by gcongr; exact Nat.sub_le _ _
+        _ = (9 ^ m) ^ 2 := by
+          rw [mul_assoc, ← mul_pow, show (3 * 3 : ℕ) = 9 by norm_num, ← sq]
+    rw [card_image_of_injective _ e.symm.injective]
+    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ ((9 ^ m : ℕ) : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hc⟩
+    have h3le : 2 * 3 ^ m ≤ 9 ^ m := by
+      have h3m : 2 ≤ 3 ^ m := by
+        calc 2 ≤ 3 ^ 1 := by norm_num
+          _ ≤ 3 ^ m := Nat.pow_le_pow_right (by norm_num) hm
+      calc 2 * 3 ^ m ≤ 3 ^ m * 3 ^ m := Nat.mul_le_mul_right _ h3m
+        _ = 9 ^ m := by rw [← mul_pow]; norm_num
+    have h4 : 9 ^ m ≤ 4 * #S := by omega
+    have h4' : ((9 ^ m : ℕ) : ℝ) ≤ 4 * (#S : ℝ) := by exact_mod_cast h4
+    linarith
   · let f : Polynomial F := Polynomial.X ^ 5 - Polynomial.C c
     have hf : f.natDegree = 5 := by
       have h1 : (Polynomial.C c : Polynomial F).natDegree < (Polynomial.X ^ 5 : Polynomial F).natDegree := by
@@ -1542,8 +1568,9 @@ def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
 `IsExactCore` (`F × F`, `(ℤ/4)^m`), no subquotient of index `≤ 2500` in `IsHalfCore`
 (`(ℤ/9)^m`, `ℤ/(p^m - 1) × (ℤ/p)^m`), no subquotient of index `≤ 1111` in `IsThirdCore`
 (`ℤ/(p^m + 1) × (ℤ/p)^m`), and no subquotient of index `≤ 625` in `IsQuarterCore`
-(`(ℤ/8)^m × (ℤ/2)^m`, `(ℤ/9)^m × (ℤ/3)^(2m)`, the three unconditional genus-2 Jacobian
-families, and `GenJacTwo W` / `W.Point × F` with `|F| * |W.Point| ≤ 4 * (|W.Point| - 1)²`). -/
+(`(ℤ/8)^m × (ℤ/2)^m`, `(ℤ/9)^m × (ℤ/3)^(2m)`, `(ℤ/9)^m × (ℤ/3)^m × ℤ/(3^m - 1)`, the three
+unconditional genus-2 Jacobian families, and `GenJacTwo W` / `W.Point × F` with
+`|F| * |W.Point| ≤ 4 * (|W.Point| - 1)²`). -/
 theorem IsMinimalOpen.not_hasSubquotientIn_cores {G : Type} [AddCommGroup G] [Fintype G]
     (hG : IsMinimalOpen G) :
     ¬ HasSubquotientIn 10000 IsExactCore G ∧

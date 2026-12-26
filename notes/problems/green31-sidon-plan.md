@@ -359,7 +359,8 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
     `≤ 1111` with `AbelianStatementWith (1 / 3)` (in particular `IsThirdCore`:
     `ℤ / (p^m + 1) × (ℤ / p)^m`), and no subquotient of index `≤ 625` with
     `AbelianStatementWith (1 / 4)` (in particular `IsQuarterCore`: `(ℤ / 8)^m × (ℤ / 2)^m`,
-    `(ℤ / 9)^m × (ℤ / 3)^(2m)`, the three unconditional genus-2 Jacobian families
+    `(ℤ / 9)^m × (ℤ / 3)^(2m)`, `(ℤ / 9)^m × (ℤ / 3)^m × ℤ / (3^m - 1)`, the three
+    unconditional genus-2 Jacobian families
     `y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and char-2 `y² + y = x⁵ + c`, and the elliptic
     generalised Jacobian families `GenJacTwo W` and `W.Point × F` with
     `|F| |W.Point| ≤ 4 (|W.Point| - 1)²`).
@@ -426,7 +427,8 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
       - Orbit-reduced simulated annealing (Python): `ord21 g21+g7` reached `best_E = 4` at both
         `5×21 = 105` and `5×21 + {0} = 106` (~`1M` steps each); `ord7 g7+g7` reached `best_E = 4` at
         `15×7 = 105` and `best_E = 8` at `16×7 = 112`; `ord6 cyc6` reached `best_E = 9` at
-        `18×6 = 108`. (No verified set `≥ 106` yet in pure Python.)
+        `18×6 = 108`. (No verified set `≥ 106` yet in pure Python; standalone C++17 runner added at
+        `scripts/sidon_m3_sym.cpp` for local execution.)
       - `U₆ × {0} + T` note at `m = 2`: in the `V₄` `28`-set, `T` sits on `22` distinct lines of
         `PG(3, 3)` (`|T| ≤ 40` forced); unconstrained search with `U₆ × {0}` fixed reached only
         `26` (`|T| = 20`) over `1089` restarts, and the `V₄` stabiliser is exact (`4` coord perms).
