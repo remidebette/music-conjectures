@@ -285,6 +285,15 @@ is proved with the equal splitting of a node, without the bound on its level.
   binary-digit common complement of size `2^(a - j)` in `ℤ/(2^a · r)` from any `a - j` missing
   2-power levels of `Y₀`, together with `exists_isTiling_of_card_eq_mul_prime_sq` (`m = 1`) and
   `card_dvd_of_twoDigits` (non-power-of-two `m ≥ 2`). 5.5 s build, 0 warnings, standard axioms only.
+- **Five-parameter obstruction on `s^a · r · q^b` pulses (`s ≠ q` primes, `b ≥ 1`, `r > 0`,
+  `s ∤ r`, `q ∤ r`, `r < q`), proved in Lean** (`SpectralOddSizePow.lean`,
+  `TilingCanons.exists_isTiling_of_card_eq_mul_prime_pow`): every spectral set of size
+  `r · q^(b-1)` tiles. Generalizes `exists_isTiling_of_card_eq_mul_prime_sq` by replacing `2` with
+  any prime `s` and `q²` with any prime power `q^b`: `s ∤ r · q^(b-1)` eliminates all `Φ_{s^i}`
+  on `B`, the standard sets `{q^(b+1-t), s, …, s^a}` (`1 ≤ t ≤ b`) force `∃ i, Φ_{s^i q^t} ∣ B`,
+  and `card_class_modEq` (prime `s`, modulus `q^b`) forces every class of `B` mod `q^b` to be
+  nonzero mod `s`, giving `q^b ≤ r · q^(b-1)`, contradicting `r < q`. 3.9 s build, 0 warnings,
+  standard axioms only.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 
