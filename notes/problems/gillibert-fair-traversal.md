@@ -395,7 +395,8 @@ turning order below.
 in N: the smallest is S = {n, c} with n of order p and c of order q, of degree 4. When S holds
 every class of that line, the case is settled on paper for q = 5, and for every q from some p
 on ("Polygons along a progression" below); it stays open when S holds only some of them, and
-for q ≥ 7 below that p.
+for q ≥ 7 below that p. For these, tours are found case by case over long ranges of p, with
+no proof for every p ("Straight sites in a run along a progression" below).
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
 are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is counted edge by edge).
@@ -1184,6 +1185,68 @@ other paragraphs, which take n and c both ways, are needed there. They are a sim
 all the same (one set of residues, and a product of q cyclic orders of it), and they would
 settle {n, c}, the smallest open generating set, if one loop with at most (pq + 1)/(2q)
 straight sites were proved for every p and r. That is not proved.
+
+*When the count is reached: trees of sites and cosets (on paper; the two cases by script).*
+Join each straight site to the q cosets of ⟨c⟩ that it meets (the site z holds one element
+(z, k) for each k, in q different cosets). A loop stays inside one connected part of this
+picture: a step by c stays in a coset, and a step by n leaves an element of a straight site for
+the coset of another element of the same site, because (z, k)n = (z, k − 1)c. The same
+equality says what one more straight site does: making z straight multiplies the permutation
+by the cycle (z, k) → (z, k − 1) of its q elements. So when the picture has no closed chain (it
+is a forest), every site added finds its q elements in q different loops and joins them, the
+loops are the connected parts, and there are exactly p − (q − 1)|U| of them. One loop with
+(p − 1)/(q − 1) straight sites, the least number possible, is therefore the same thing as a
+spanning tree of sites and cosets (one loop makes the picture connected, and it then has
+p + |U| points and q|U| = p + |U| − 1 joins). It needs p ≡ 1 modulo q(q − 1). Trying every set,
+there is none for p = 41, q = 5, r = 10 (the least numbers of loops are 37, 33, 29, 25, 21, 17,
+13, 9, 5, 3 for u = 1, …, 10) and none for p = 43, q = 7, r = 4 (37, 31, 25, 19, 13, 9, 5 for
+u = 1, …, 7). Whether such a tree exists for some larger p is not known here. The sets that do
+give one loop within the bounds have closed chains, and the forest count says nothing about
+them.
+
+*Straight sites in a run along a progression (by script; no rule is proved).* Take
+U = {0, d, 2d, …, (u − 1)d}: a case is then answered by two numbers, u and d. A coset whose
+sites are all turn sites is a loop of its own, so every coset must meet U, and for a run that
+is a condition on q points of ℤ/p: the points rᵏ⁺¹/((r − 1)d), taken around the circle, are
+never more than u apart. For each prime p ≡ 1 modulo q and each r of order q (one of r and
+1/r), `fair_pq_directed runs` takes u from the largest number that the bound
+2(pq − 1)/(q + 1) allows down to the least possible, then from there up to the half share, and
+for each u the steps d = 1, 2, … that pass this condition; it stops at the first run that gives
+one loop:
+
+| q | primes p | cases | one loop within the bound | within the half share | last p over the bound |
+|---|---|---|---|---|---|
+| 5 | p < 100000 | 4,774 | 4,760 | 4,773 | 241 |
+| 7 | p < 60000 | 3,015 | 2,985 | 3,015 | 953 |
+| 11 | p < 20000 | 1,120 | 989 | 1,118 | 4093 |
+| 13 | p < 20000 | 1,122 | 896 | 1,122 | 11831 |
+| 17 | p < 4000 | 280 | 11 | 280 | not reached (269 cases over it, the last p = 3911) |
+
+So in these ranges a run gives a Hamiltonian cycle within the half share in every case but
+three, which are small (p = 11, q = 5, r = 5 and p = 23, q = 11, both r; their orders 55 and 253
+are below 2000, where the turning orders found by search settle every generating set), and for q
+≤ 13, above the prime of the last column, a run is within the bound 2(pq − 1)/(q + 1) for every
+r. With the mixing of "A weaker target" above, which is on paper, the first gives a fair
+traversal for S = {n, c} and for every generating set with at least as many classes in N as on
+the line, and the second for every generating set of that group. For q = 5 a generating set with
+all its generators outside N on one line has one class on that line or both: with both,
+"Polygons along a progression" applies, and with one the half share is enough.
+
+None of this is a proof for every p. The search follows 41,715 runs for the 4,774 cases with q =
+5 and 33,000 for the 3,015 with q = 7, about ten a case, and 138,526 and 218,103 for q = 11 and
+13, over a hundred a case: a run that passes the condition gives one loop often, less often as q
+grows (the bound 2(pq − 1)/(q + 1) then leaves little room above (p − 1)/(q − 1): for q = 13 the
+last case over it is not far below the end of the range, and for q = 17 nearly every case below
+4000 is over it), and no pattern was found in which runs do. Several ways to a rule were tried
+on paper: trees of sites along one progression, or along one direction; trees of the squares of
+"A weaker target" laid out regularly in two or three directions; and a direct count of the loops
+of a run, which become the cycles of a map of ℤ/p that cuts the circle at the q points above and
+moves the arcs. The first ones are the patterns for which a reason is at hand (the forest
+count), and they need the q points to sit around the circle in an exact fit (gaps equal, or
+multiples of one another), which a prime p and an r of order q do not give. The last one is
+exact but gave no test for one cycle: the answer changes with where the q points sit, with no
+order that we could use. What is missing is the same as for the webs: one construction with a
+reason, for every p and r.
 
 ### Sources
 
