@@ -5,7 +5,7 @@ public import MusicConjectures.Paths.BackbiteExchange
 /-!
 # Paths made of blocks, and a checker for the step on the number of joints
 
-`CrossingProperty.backbiteLinked_of_step` leaves one step: a Hamiltonian path with `J` joints
+The number of joints goes up one at a time (`BackbiteOrders`), and each time one step is left: a Hamiltonian path with `J` joints
 relative to a loop `D` is to be linked to one with fewer. Such a path is made of `J + 1` **blocks**,
 stretches of `D` of any length. This file defines a small checker for certificates of that step, and proves
 it right (`Blocks.check_sound`); the certificates for given `J` are in other files.
@@ -201,8 +201,6 @@ def ent (σ : ℕ → List V) (a : ℕ) : Option V := (rd σ a).head?
 
 theorem opp_div (a : ℕ) : opp a / 2 = a / 2 := by unfold opp; split <;> omega
 
-theorem opp_opp (a : ℕ) : opp (opp a) = a := by unfold opp; split <;> split <;> omega
-
 theorem rd_opp (σ : ℕ → List V) (a : ℕ) : rd σ (opp a) = (rd σ a).reverse := by
   unfold rd
   rw [opp_div]
@@ -269,7 +267,7 @@ theorem joints_flat_le {σ : ℕ → List V} {f : ℕ → ℕ → Bool} : ∀ {F
     have : off S u v ≤ if f (opp a) b = true then 0 else 1 := by
       split
       · next hab => rw [off_eq_zero.mpr (hf _ _ hab u v hu hv)]
-      · unfold off; split <;> omega
+      · exact off_le_one u v
     omega
 
 /-- The blocks `σ` are as the state says; the path reads `l`, the longest stretch has `t` vertices. -/
@@ -690,7 +688,7 @@ theorem head?_flat_eq {F : List ℕ} (h0 : F ≠ []) (h : ∀ a ∈ F, σ (a / 2
 
 theorem getLast?_flat_eq {F : List ℕ} (h0 : F ≠ []) (h : ∀ a ∈ F, σ (a / 2) ≠ []) :
     (flat σ F).getLast? = ent σ (opp (F.getLastD 0)) := by
-  rcases nil_or_snoc F with rfl | ⟨F, a, rfl⟩
+  rcases eq_nil_or_concat' F with rfl | ⟨F, a, rfl⟩
   · exact absurd rfl h0
   · rw [getLast?_flat (h a (by simp))]; simp
 
@@ -750,10 +748,9 @@ theorem exists_halves {m a : ℕ} {u v : List V} (ha : a / 2 < m) (h : rd σ a =
 theorem Model.exists_cut {st : State} {l : List V} {t : ℕ} (M : Model G D st σ l t) (hDG : D ≤ G)
     (hG : CrossingProperty G) (hl : IsHamPath G l) (hw : st.wf = true) {F : List ℕ}
     (hF : st.valid F = true) : ∃ st' ∈ st.cuts F ++ st.blockCuts F, ∃ σ', Model G D st' σ' l t := by
-  obtain ⟨X, Y, x, x', y, y', hXY, hx, hx', hy, hy', hxy, hyx⟩ :=
-    (hG _ (M.isHamPath hDG hl hF)).exists_blocks
-  have hX : X ≠ [] := by rintro rfl; simp at hx
-  have hY : Y ≠ [] := by rintro rfl; simp at hy
+  obtain ⟨X, Y, hXY, hc⟩ := (hG _ (M.isHamPath hDG hl hF)).exists_cut
+  obtain ⟨hX, hY⟩ := hc.ne_nil
+  obtain ⟨x, x', y, y', hx, hx', hy, hy', hxy, hyx⟩ := hc
   have hlt := fun a (ha : a ∈ F) => Model.lt_of_valid hF ha
   rcases cut_cases hXY hX hY with ⟨F₁, F₂, rfl, h1, h2, rfl, rfl⟩ |
     ⟨F₁, a, F₂, u, v, rfl, h1, h2, h3, rfl, rfl⟩
@@ -842,7 +839,7 @@ theorem check_sound (hDG : D ≤ G) (hG : CrossingProperty G) (hl : IsHamPath G 
   | .r s c₁ c₂, st, σ, M, h => by
     simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨⟨hw, hs⟩, h1, h2⟩ := h
-    rcases nil_or_snoc (σ s) with h0 | ⟨p, v, hv⟩
+    rcases eq_nil_or_concat' (σ s) with h0 | ⟨p, v, hv⟩
     · exact absurd h0 (M.ne s hs)
     rcases eq_or_ne p [] with rfl | hp
     · exact check_sound hDG hG hl hk c₁ (M.addOne hv) h1

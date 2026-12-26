@@ -21,6 +21,12 @@ The move and the question whether backbites link all the Hamiltonian paths of a 
 A. Kazazi, "Connectivity of the reconfiguration graph of Hamiltonian paths", arXiv:2610.05068
 (2026): the move p. 1 and Observation 2.1 p. 3, Conjecture 7.8 p. 9
 (`notes/problems/arxiv-2610.05068.md`). The definitions are theirs; the Lean wording is ours.
+The move is older. The name backbite is that of M. L. Mansfield, "Monte Carlo studies of polymer
+chain dimensions in the melt", J. Chem. Phys. 77 (1982) 1554-1559 (p. 1555 and Fig. 1(c)), who uses
+it to sample Hamiltonian paths of lattices. In graph theory it is known as a Pósa rotation, after
+L. Pósa, "Hamiltonian circuits in random graphs", Discrete Math. 14 (1976) 359-364, as stated in
+M. Krivelevich, "Long paths and Hamiltonicity in random graphs", arXiv:1507.00205v1 (2015), p. 7
+(the elementary rotation, and Lemma 2.5).
 
 Here a path is a list of vertices (`IsHamPath`), linked to the paths of Mathlib's walks by
 `isHamPath_iff_walk`. `BackbiteAt G l l'`: `l'` is a backbite of `l` at its first vertex (with `j`
@@ -30,7 +36,8 @@ joined by moves (the reflexive-transitive closure). Moves keep a path Hamiltonia
 (`IsHamPath.move`) and can be undone (`Linked.symm`), so this is the connectedness of the paper's
 reconfiguration graph.
 
-**What is PaperLib's.** Google DeepMind's PaperLib (formal-papers, v4.36.0; AI-written and only
+**What is PaperLib's.** Google DeepMind's PaperLib (formal-papers, commit `c7d2cca`
+of its main branch; AI-written and only
 agent-reviewed) has Pósa's rotation of a path given as
 a list (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`): `SimpleGraph.IsPathList`
 (a nonempty list without repeats, consecutive vertices joined) and `SimpleGraph.posaRotateList

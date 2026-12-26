@@ -81,7 +81,7 @@ Then the backbite onto x gives a row that loops.
 **Play.** On the page, "12 notes, hexagonal pads": the two dotted lines are the crossing; press
 "Close into a loop" and play the loop.
 
-**Lean.** `HasCrossing` and `hasCrossing_iff` in `BackbiteCrossing.lean`.
+**Lean.** `HasCrossing` and `hasCrossing_of_endsJoined` in `BackbiteCrossing.lean`.
 
 **Question.** A row already loops. Does it have a crossing? *Answer: yes: take x the note before
 the last one. The two lines are then the last step of the row and the step that closes the loop.*

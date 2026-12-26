@@ -1,6 +1,5 @@
 module
 
-public import MusicConjectures.Paths.BackbiteGrow
 public import MusicConjectures.Paths.BackbiteJoints
 
 /-!
@@ -10,8 +9,8 @@ Do backbites link all Hamiltonian paths of a graph with the crossing property (e
 a crossing)? In general this is open. Here a stronger hypothesis gives a complete proof, for graphs of
 any size.
 
-Fix **one** Hamiltonian cycle `D`. A path that is not a path of `D` has stretches in common with it. A crossing
-that does not cut such a stretch makes it longer (`IsLoop.grow_of_crossing`), so the only
+Fix **one** Hamiltonian cycle `D`. A path that is not a path of `D` has stretches in common with it. A
+crossing that does not cut such a stretch makes it longer (`IsLoop.grow_of_crossing`), so the only
 obstacle is a path all of whose crossings cut its longest stretch.
 
 * `SparesStretch G D l`: some path linked to `l` contains a longest stretch that `l` has in common with
@@ -28,8 +27,8 @@ obstacle is a path all of whose crossings cut its longest stretch.
   property is enough.
 
 These theorems do not settle the question for the crossing property alone. The question is
-A. Kazazi's, "Connectivity of the reconfiguration graph of Hamiltonian paths", arXiv:2610.05068
-(2026), in the wide form of `BackbiteCrossing`; the theorems and proofs here are ours.
+A. Kazazi's (arXiv:2610.05068, 2026; `Backbite`), in the wide form of `BackbiteCrossing`; the theorems and proofs here are
+ours.
 -/
 
 @[expose] public section
@@ -40,134 +39,92 @@ open List SimpleGraph
 
 variable {V : Type*} {G D : SimpleGraph V}
 
-/-- `T` is a longest stretch that `l` has in common with `D`. -/
-def LongestStretch (D : SimpleGraph V) (l T : List V) : Prop :=
-  T <:+: l ∧ T.IsChain D.Adj ∧ ∀ T', T' <:+: l → T'.IsChain D.Adj → T'.length ≤ T.length
-
-/-- The path `l` has a crossing that leaves `T` whole: `l = X ++ Y`, the crossing is between `X` and
-`Y`, and `T` is on one side. -/
+/-- The path `l` has a crossing that leaves `T` whole: `T` is on one side of it. -/
 def CrossesBeside (G : SimpleGraph V) (l T : List V) : Prop :=
-  ∃ X Y x x' y y', l = X ++ Y ∧ X.head? = some x ∧ X.getLast? = some x' ∧ Y.head? = some y ∧
-    Y.getLast? = some y' ∧ G.Adj x y ∧ G.Adj y' x' ∧ (T <:+: X ∨ T <:+: Y)
+  ∃ X Y, l = X ++ Y ∧ IsCrossing G X Y ∧ (T <:+: X ∨ T <:+: Y)
 
 /-- For some longest stretch `T` that `l` has in common with `D`, a path linked to `l` contains `T` and
 has a crossing that leaves it whole. -/
 def SparesStretch (G D : SimpleGraph V) (l : List V) : Prop :=
-  ∃ T, LongestStretch D l T ∧ ∃ l', Linked G l l' ∧ CrossesBeside G l' T
+  ∃ T, T <:+: l ∧ T.IsChain D.Adj ∧ T.length = longest D l ∧
+    ∃ l', Linked G l l' ∧ CrossesBeside G l' T
 
-theorem exists_longestStretch (D : SimpleGraph V) (l : List V) : ∃ T, LongestStretch D l T := by
-  have hb : ∀ k, (∃ T, T <:+: l ∧ T.IsChain D.Adj ∧ T.length = k) → k ≤ l.length := by
-    rintro k ⟨T, h, -, rfl⟩
-    exact h.length_le
-  classical
-  have h0 : ∃ T, T <:+: l ∧ T.IsChain D.Adj ∧ T.length = 0 := ⟨[], nil_infix, .nil, rfl⟩
-  obtain ⟨T, h1, h2, h3⟩ := Nat.findGreatest_spec
-    (P := fun k => ∃ T, T <:+: l ∧ T.IsChain D.Adj ∧ T.length = k) (Nat.zero_le l.length) h0
-  exact ⟨T, h1, h2, fun T' h4 h5 => h3 ▸ Nat.le_findGreatest h4.length_le ⟨T', h4, h5, rfl⟩⟩
+/-! ### A stretch grows -/
 
-theorem LongestStretch.ne_nil {l T : List V} (h : LongestStretch D l T) (hl : l ≠ []) : T ≠ [] := by
-  rintro rfl
-  obtain ⟨a, l, rfl⟩ := exists_cons_of_ne_nil hl
-  simpa using h.2.2 [a] ⟨[], l, rfl⟩ (by simp)
+/-- **A stretch of a path with joined ends grows**: open the closed path at the last vertex of the
+stretch, and add the next edge of `D` by one backbite. -/
+theorem IsLoop.grow_of_endsJoined (hD : IsLoop D) (hDG : D ≤ G) {U T W : List V}
+    (hl : IsHamPath G (U ++ T ++ W)) (hj : EndsJoined G (U ++ T ++ W)) (hT : T ≠ [])
+    (hc : T.IsChain D.Adj) (hne : W ++ U ≠ []) :
+    ∃ l', Linked G (U ++ T ++ W) l' ∧ T.length < longest D l' := by
+  obtain ⟨a, b, ha, hb, hab⟩ := hj
+  have h1 : Linked G (U ++ T ++ W) (W ++ U ++ T) := by simpa using linked_rot hl ha hb hab
+  have hnd := (h1.isHamPath hl).1
+  obtain ⟨y, hy⟩ := exists_last hT
+  obtain ⟨v, hv⟩ := exists_mem_of_ne_nil _ hne
+  obtain ⟨w, hw, hyw⟩ := hD.exists_next hc (nodup_append.mp hnd).2.1 hy
+    (fun h => (nodup_append.mp hnd).2.2 v hv v h rfl)
+  obtain ⟨Q₁, Q₂, hQ⟩ := append_of_mem
+    ((mem_append.mp ((h1.isHamPath hl).2.1 w)).resolve_right hw)
+  rw [hQ] at h1
+  have h2 := linked_back (G := G) (U := Q₁ ++ [w]) (W := Q₂ ++ T) (u := w) (w := y) (by simp)
+    (by simp [getLast?_append, hy]) (hDG hyw)
+  refine ⟨_, h1.trans (by simpa using h2), ?_⟩
+  have hs : (w :: T.reverse).IsChain D.Adj := by
+    refine isChain_cons.mpr ⟨fun z hz => ?_, isChain_reverse.mpr (hc.imp fun _ _ h => h.symm)⟩
+    obtain rfl : y = z := by simpa [hy] using hz
+    exact hyw.symm
+  have := le_longest (l := Q₁ ++ (w :: (T.reverse ++ Q₂.reverse))) ⟨Q₁, Q₂.reverse, by simp⟩ hs
+  simp only [length_cons, length_reverse] at this
+  exact this
 
-/-- A path has at most as many joints as vertices out of a stretch of `D` that it contains. -/
-theorem joints_add_length_le {l T : List V} (h : T <:+: l) (hc : T.IsChain D.Adj) :
-    joints D l + T.length ≤ l.length := by
-  have key : ∀ l : List V, l ≠ [] → joints D l + 1 ≤ l.length := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons a l ih =>
-      intro _
-      rcases l with _ | ⟨b, l⟩
-      · simp [joints]
-      · have := ih (by simp)
-        have h1 : off D a b ≤ 1 := by unfold off; split <;> omega
-        simp only [joints, length_cons] at this ⊢
-        omega
-  obtain ⟨U, W, rfl⟩ := h
-  have h0 := joints_eq_zero.mpr hc
-  have hU : joints D (U ++ T) ≤ U.length := by
-    rcases eq_or_ne U [] with rfl | hU
-    · simp [h0]
-    · have := joints_append_le (D := D) U T
-      have := key U hU
-      omega
-  have hW : joints D (U ++ T ++ W) ≤ joints D (U ++ T) + W.length := by
-    rcases eq_or_ne W [] with rfl | hW
-    · simp
-    · have := joints_append_le (D := D) (U ++ T) W
-      have := key W hW
-      omega
-  simp only [length_append]
-  omega
+/-- **A stretch on one side of a crossing grows.** -/
+theorem IsLoop.grow_of_crossing (hD : IsLoop D) (hDG : D ≤ G) {l T : List V} (hl : IsHamPath G l)
+    (hT : T ≠ []) (hc : T.IsChain D.Adj) (h : CrossesBeside G l T) :
+    ∃ l', Linked G l l' ∧ T.length < longest D l' := by
+  obtain ⟨X, Y, rfl, hXY, h⟩ := h
+  obtain ⟨hX, hY⟩ := hXY.ne_nil
+  obtain ⟨hk, hj⟩ := hXY.linked
+  have hl' := hk.isHamPath hl
+  rcases h with ⟨A, B, rfl⟩ | ⟨A, B, rfl⟩
+  · have e : (A ++ T ++ B).reverse ++ Y = B.reverse ++ T.reverse ++ (A.reverse ++ Y) := by simp
+    rw [e] at hl' hj hk
+    obtain ⟨l', h1, h2⟩ := hD.grow_of_endsJoined hDG hl' hj (by simpa using hT)
+      (isChain_reverse.mpr (hc.imp fun _ _ h => h.symm)) (by simp [hY])
+    exact ⟨l', hk.trans h1, by simpa using h2⟩
+  · have e : X.reverse ++ (A ++ T ++ B) = (X.reverse ++ A) ++ T ++ B := by simp
+    rw [e] at hl' hj hk
+    obtain ⟨l', h1, h2⟩ := hD.grow_of_endsJoined hDG hl' hj hT hc (by simp [hX])
+    exact ⟨l', hk.trans h1, h2⟩
 
-/-- **One Hamiltonian cycle as a hub**: when a path with more than `k` joints always spares its
-stretch, every path is linked to a path of the cycle. -/
-theorem LoopsLinked.exists_linked_of_spares {k : ℕ} (hk : LoopsLinked G k) (hD : IsLoop D)
-    (hDG : D ≤ G) (h : ∀ l, IsHamPath G l → k < joints D l → SparesStretch G D l) {l : List V}
-    (hl : IsHamPath G l) : ∃ l', Linked G l l' ∧ joints D l' = 0 := by
-  suffices H : ∀ n l' T, Linked G l l' → LongestStretch D l' T → l.length - T.length = n →
-      ∃ l', Linked G l l' ∧ joints D l' = 0 by
-    obtain ⟨T, hT⟩ := exists_longestStretch D l
-    exact H _ l T .refl hT rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro l' T hll hT hn
-    have hl' := hll.isHamPath hl
-    rcases Nat.lt_or_ge k (joints D l') with h0 | h0
-    · obtain ⟨S, hS, m, hm, X, Y, x, x', y, y', rfl, hx, hx', hy, hy', hxy, hyx, hXY⟩ :=
-        h l' hl' h0
-      have hne : l' ≠ [] := by rintro rfl; simp [joints] at h0
-      have hST : S.length = T.length :=
-        le_antisymm (hT.2.2 S hS.1 hS.2.1) (hS.2.2 T hT.1 hT.2.1)
-      obtain ⟨l₂, T₂, h1, h2, h3, h4, -⟩ := hD.grow_of_crossing hDG (hm.isHamPath hl') hx hx' hy hy'
-        hxy hyx (hS.ne_nil hne) hS.2.1 hXY
-      obtain ⟨T₃, hT₃⟩ := exists_longestStretch D l₂
-      have h5 := hT₃.2.2 T₂ h2 h3
-      have h6 := ((hll.trans hm).trans h1).isHamPath hl |>.length_eq hl
-      have h7 := hT₃.1.length_le
-      exact ih (l.length - T₃.length) (by omega) l₂ T₃ ((hll.trans hm).trans h1) hT₃ rfl
-    · obtain ⟨l₂, h1, h2⟩ := hk D hD hDG l' hl' h0
-      exact ⟨l₂, hll.trans h1, h2⟩
+/-! ### One Hamiltonian cycle as a hub -/
 
 /-- **The weaker statement, for graphs of any size.** Let every Hamiltonian path of `G` have a crossing,
-and let `m` be a Hamiltonian path with joined ends of a loop `D` in `G`. If every Hamiltonian path with at
-least seven joints relative to `D` spares its stretch, backbites link all Hamiltonian paths of
-`G`. -/
+and let `D` be a loop in `G`. If every Hamiltonian path with at least seven joints relative to `D`
+spares its stretch, backbites link all Hamiltonian paths of `G`. -/
 theorem CrossingProperty.backbiteLinked_of_hub (hG : CrossingProperty G) (hD : IsLoop D)
-    (hDG : D ≤ G) {m : List V} (hm : IsHamPath D m) (hmj : EndsJoined D m)
-    (h : ∀ l, IsHamPath G l → 7 ≤ joints D l → SparesStretch G D l) : BackbiteLinked G := by
-  have key : ∀ l, IsHamPath G l → Linked G l m := by
-    intro l hl
-    obtain ⟨l', h1, h0⟩ := hG.loopsLinked_six.exists_linked_of_spares hD hDG h hl
-    have hl' := h1.isHamPath hl
-    have := hD.linked_of_isHamPath hDG ⟨hl'.1, hl'.2.1, joints_eq_zero.mp h0⟩ hm hmj
-    exact h1.trans (this.symm ⟨hm.1, hm.2.1, hm.2.2.imp fun _ _ h => hDG h⟩)
-  exact fun l l' hl hl' => (key l hl).trans ((key l' hl').symm hl')
-
-/-- With at most two vertices, all Hamiltonian paths are linked. -/
-theorem linked_of_length_le_two {l m : List V} (hl : IsHamPath G l) (hm : IsHamPath G m)
-    (h : l.length ≤ 2) : Linked G l m := by
-  have hlen := hl.length_eq hm
-  have hp : l ~ m := (perm_ext_iff_of_nodup hl.1 hm.1).mpr fun v => by simp [hl.2.1 v, hm.2.1 v]
-  match l, m, h, hlen with
-  | [], [], _, _ => exact .refl
-  | [a], [b], _, _ =>
-    obtain rfl : a = b := by simpa using hp
-    exact .refl
-  | [a, b], [c, d], _, _ =>
-    have h1 := hp.mem_iff (a := c)
-    have h2 := hp.mem_iff (a := d)
-    have h3 := hm.1
-    simp only [mem_cons, not_mem_nil, or_false, true_or, or_true, iff_true, nodup_cons,
-      not_false_eq_true, nodup_nil, and_self, and_true] at h1 h2 h3
-    rcases h1 with rfl | rfl <;> rcases h2 with rfl | rfl
-    · exact absurd rfl h3
-    · exact .refl
-    · exact Linked.reverse (G := G) [_, _]
-    · exact absurd rfl h3
+    (hDG : D ≤ G) (h : ∀ l, IsHamPath G l → 7 ≤ joints D l → SparesStretch G D l) :
+    BackbiteLinked G := by
+  have key : ∀ l, IsHamPath G l → ∃ l', Linked G l l' ∧ joints D l' ≤ 6 := fun l hl =>
+    exists_linked_of_longest (D := D) (Q := fun _ => True) (fun l hl _ => by
+      rcases Nat.lt_or_ge 6 (joints D l) with h0 | h0
+      · obtain ⟨T, -, hc, hT, l', h1, h2⟩ := h l hl h0
+        have hT0 : T ≠ [] := by
+          rintro rfl
+          obtain ⟨a, l, rfl⟩ := exists_cons_of_ne_nil (l := l) (by rintro rfl; simp [joints] at h0)
+          have := le_longest (D := D) (T := [a]) (l := a :: l) ⟨[], l, rfl⟩ (by simp)
+          simp at hT this
+          omega
+        obtain ⟨l₂, h3, h4⟩ := hD.grow_of_crossing hDG (h1.isHamPath hl) hT0 hc h2
+        exact ⟨l₂, h1.trans h3, Or.inr ⟨trivial, hT ▸ h4⟩⟩
+      · exact ⟨l, .refl, Or.inl h0⟩) hl trivial
+  intro l m hl hm
+  obtain ⟨l', h1, h2⟩ := key l hl
+  obtain ⟨m', h3, h4⟩ := key m hm
+  obtain ⟨m₂, h5, h6⟩ := hG.loopsLinked_six D hD hDG m' (h3.isHamPath hm) h4
+  have hm₂ := (h3.trans h5).isHamPath hm
+  exact (h1.trans (hG.loopsLinked_six.linked hD hDG (h1.isHamPath hl) h2
+    ⟨hm₂.1, hm₂.2.1, joints_eq_zero.mp h6⟩)).trans ((h3.trans h5).symm hm)
 
 /-- The same with the hypothesis on every Hamiltonian cycle, so that none has to be given. -/
 theorem CrossingProperty.backbiteLinked_of_spares (hG : CrossingProperty G)
@@ -177,9 +134,34 @@ theorem CrossingProperty.backbiteLinked_of_spares (hG : CrossingProperty G)
   intro l l' hl hl'
   rcases Nat.lt_or_ge l.length 3 with h3 | h3
   · exact linked_of_length_le_two hl hl' (by omega)
-  obtain ⟨m, hm, hmj, -⟩ := (hG l hl).exists_linked_endsJoined hl
-  obtain ⟨D, hDG, hD, -, hmD, hmjD⟩ := exists_isLoop hm hmj (hm.length_eq hl ▸ h3)
-  exact hG.backbiteLinked_of_hub hD hDG hmD hmjD (h D hDG hD) l l' hl hl'
+  obtain ⟨X, Y, rfl, hc⟩ := (hG l hl).exists_cut
+  have hm := hc.linked.1.isHamPath hl
+  obtain ⟨D, hDG, hD, -, -⟩ := exists_isLoop hm hc.linked.2 (hl.length_eq hm ▸ h3)
+  exact hG.backbiteLinked_of_hub hD hDG (h D hDG hD) _ l' hl hl'
+
+/-! ### Two crossings far apart -/
+
+/-- A path has at most as many joints as vertices out of a stretch of `D` that it contains. -/
+theorem joints_add_length_le {l T : List V} (h : T <:+: l) (hc : T.IsChain D.Adj) :
+    joints D l + T.length ≤ l.length := by
+  have key : ∀ l : List V, joints D l + 1 ≤ l.length + if l = [] then 1 else 0 := by
+    intro l
+    induction l with
+    | nil => simp [joints]
+    | cons a l ih =>
+      rcases l with _ | ⟨b, l⟩
+      · simp [joints]
+      · have h1 := off_le_one (D := D) a b
+        simp only [joints, length_cons, reduceCtorEq, ite_false] at ih ⊢
+        omega
+  obtain ⟨U, W, rfl⟩ := h
+  have h0 := joints_eq_zero.mpr hc
+  have h1 := (joints_append_bounds (D := D) U T).2
+  have h2 := (joints_append_bounds (D := D) (U ++ T) W).2
+  have hU := key U
+  have hW := key W
+  rcases eq_or_ne U [] with rfl | hU0 <;> rcases eq_or_ne W [] with rfl | hW0 <;>
+    simp_all [joints] <;> omega
 
 /-- A crossing at the place `i` leaves a block whole when the block ends at `i` or before, or starts
 after it. -/
@@ -187,22 +169,15 @@ theorem crossesBeside_of_getElem {L U T W : List V} {i : ℕ} (e : U ++ T ++ W =
     (hi : i + 1 < L.length) (h1 : G.Adj (L[0]'(by omega)) L[i + 1])
     (h2 : G.Adj (L[L.length - 1]'(by omega)) (L[i]'(by omega)))
     (h : i < U.length ∨ U.length + T.length ≤ i + 1) : CrossesBeside G L T := by
-  refine ⟨L.take (i + 1), L.drop (i + 1), L[0], L[i], L[i + 1], L[L.length - 1],
-    (take_append_drop _ _).symm, ?_, ?_, ?_, ?_, h1, h2, ?_⟩
-  · rw [head?_take]; simp [head?_eq_getElem?, getElem?_eq_getElem (show 0 < L.length by omega)]
-  · rw [getLast?_eq_getElem?, length_take, getElem?_take]
-    have : min (i + 1) L.length - 1 = i := by omega
-    simp [this, getElem?_eq_getElem (show i < L.length by omega)]
-  · simp [head?_drop, getElem?_eq_getElem hi]
-  · rw [getLast?_drop, ite_eq_right (by omega), getLast?_eq_getElem?, getElem?_eq_getElem]
-  · subst e
-    rcases h with h | h
-    · right
-      rw [append_assoc, drop_append_of_le_length (by omega)]
-      exact ⟨U.drop (i + 1), W, by simp⟩
-    · left
-      rw [take_append, take_of_length_le (by simp; omega)]
-      exact ⟨U, W.take (i + 1 - (U ++ T).length), rfl⟩
+  refine ⟨_, _, (take_append_drop (i + 1) L).symm, isCrossing_take_drop hi h1 h2, ?_⟩
+  subst e
+  rcases h with h | h
+  · right
+    rw [append_assoc, drop_append_of_le_length (by omega)]
+    exact ⟨U.drop (i + 1), W, by simp⟩
+  · left
+    rw [take_append, take_of_length_le (by simp; omega)]
+    exact ⟨U, W.take (i + 1 - (U ++ T).length), rfl⟩
 
 /-- **Two crossings far apart.** If every Hamiltonian path has crossings at two places `i` and `j` with
 `j - i ≥ n - 8` (`n` the number of vertices), and `i < j`, backbites link all Hamiltonian paths. -/
@@ -216,11 +191,11 @@ theorem backbiteLinked_of_far_crossings
     obtain ⟨i, j, hj, -, -, -, h1, h2⟩ := h l hl
     exact ⟨j, hj, h1, h2⟩
   refine hG.backbiteLinked_of_spares fun D _ _ l hl h7 => ?_
-  obtain ⟨T, hT⟩ := exists_longestStretch D l
-  refine ⟨T, hT, l, .refl, ?_⟩
-  have hlen := joints_add_length_le hT.1 hT.2.1
+  obtain ⟨T, hT, hc, hTl⟩ := exists_longest D l
+  refine ⟨T, hT, hc, hTl, l, .refl, ?_⟩
+  have hlen := joints_add_length_le hT hc
   obtain ⟨i, j, hj, hij, h8, ⟨h1, h2⟩, h3, h4⟩ := h l hl
-  obtain ⟨U, W, e⟩ := hT.1
+  obtain ⟨U, W, e⟩ := hT
   have hle := congrArg length e
   simp only [length_append] at hle
   by_cases hi : i < U.length ∨ U.length + T.length ≤ i + 1

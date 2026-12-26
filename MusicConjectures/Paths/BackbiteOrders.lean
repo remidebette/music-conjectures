@@ -1,19 +1,20 @@
 module
 
 public import MusicConjectures.Paths.BackbiteBlocks
+public import Mathlib.Data.List.SplitBy
 
 /-!
 # One more joint, from a tree of certificates
 
 A Hamiltonian path with `J` joints relative to a loop `D` is made of `J + 1` blocks, stretches of `D`
-(`Blocks.exists_blocks_long`). The loop goes from the last vertex of a block to an end of another one, so it meets the
+(`Blocks.stretches`, from Mathlib's `List.splitBy`). The loop goes from the last vertex of a block to an end of another one, so it meets the
 blocks in some order, each in one of two directions. A **tree** holds the certificates of
 `BackbiteBlocks`: it follows the loop block by block, and a branch ends in a leaf as soon as the edges met are
 enough for a certificate. When all are accepted, `J` joints are never too many as soon as
 `J - 1` are not (`Blocks.succ_of_tree`).
 
 The path is taken with a longest stretch of `D` in it as long as possible
-(`LoopsLinked.succ_of_measure`), and a leaf has one certificate for each block that may be that stretch; when
+(`exists_linked_of_longest`), and a leaf has one certificate for each block that may be that stretch; when
 the longest stretch is not needed, it has one certificate only.
 -/
 
@@ -65,46 +66,15 @@ end
 
 variable {V : Type*} {G D : SimpleGraph V}
 
-/-- A stretch of a loop that holds all the vertices closes up. -/
-theorem _root_.Backbite.IsLoop.adj_of_all (hD : IsLoop D) {X : List V} {x y : V}
-    (hc : X.IsChain D.Adj) (hnd : X.Nodup) (hall : ∀ v, v ∈ X) (h3 : 3 ≤ X.length)
-    (hx : X.head? = some x) (hy : X.getLast? = some y) : D.Adj y x := by
-  obtain ⟨X, rfl⟩ := getLast?_eq_some_iff.mp hy
-  obtain ⟨p, hp⟩ := exists_last (l := X) (by rintro rfl; simp at h3)
-  obtain ⟨w, hwp, hyw⟩ := hD.exists_other y p
-  have hwX : w ∈ X := by
-    have := hall w
-    have := hyw.ne
-    grind
-  obtain ⟨A, B, rfl⟩ := append_of_mem hwX
-  rcases eq_or_ne A [] with rfl | hA
-  · obtain rfl : w = x := by simpa using hx
-    exact hyw
-  · have hc' : (A ++ w :: (B ++ [y])).IsChain D.Adj := by simpa using hc
-    have hnd' : (A ++ w :: (B ++ [y])).Nodup := by simpa using hnd
-    rcases hD.mem_of_interior hc' hnd' hA (by simp) hyw.symm with h | h
-    · have := mem_of_getLast? h
-      grind
-    · rcases B with _ | ⟨c, B⟩
-      · simp at hp; exact absurd hp hwp
-      · obtain rfl : c = y := by simpa using h
-        grind
-
 /-- The loop goes on from the end of a stretch to an end of another block. -/
 theorem exists_next_block (hD : IsLoop D) {σ : ℕ → List V} {left : List ℕ} {X : List V} {y : V}
     (hc : X.IsChain D.Adj) (hnd : X.Nodup) (hy : X.getLast? = some y)
     (hall : ∀ v, v ∈ X ∨ ∃ s ∈ left, v ∈ σ s) (hdis : ∀ s ∈ left, ∀ v ∈ σ s, v ∉ X)
     (hσ : ∀ s ∈ left, σ s ≠ [] ∧ (σ s).IsChain D.Adj ∧ (σ s).Nodup) (hleft : left ≠ []) :
     ∃ s ∈ left, ∃ a, (a = 2 * s ∨ a = 2 * s + 1) ∧ ∃ w, ent σ a = some w ∧ D.Adj y w := by
-  obtain ⟨w, hw, hyw⟩ : ∃ w, w ∉ X ∧ D.Adj y w := by
-    obtain ⟨X, rfl⟩ := getLast?_eq_some_iff.mp hy
-    rcases eq_or_ne X [] with rfl | hX
-    · obtain ⟨w, hw, h⟩ := hD.exists_other y y
-      exact ⟨w, by simpa using hw, h⟩
-    · obtain ⟨p, hp⟩ := exists_last hX
-      obtain ⟨s, hs⟩ := exists_mem_of_ne_nil _ hleft
-      obtain ⟨v, hv⟩ := exists_mem_of_ne_nil _ (hσ s hs).1
-      exact hD.exists_exit hc hnd hp (hdis s hs v hv)
+  obtain ⟨s₀, hs₀⟩ := exists_mem_of_ne_nil _ hleft
+  obtain ⟨v, hv⟩ := exists_mem_of_ne_nil _ (hσ s₀ hs₀).1
+  obtain ⟨w, hw, hyw⟩ := hD.exists_next hc hnd hy (hdis s₀ hs₀ v hv)
   obtain ⟨s, hs, hws⟩ := (hall w).resolve_left hw
   have e1 : (2 * s + 1) / 2 = s := by omega
   have e3 : (2 * s + 1) % 2 = 1 := by omega
@@ -219,12 +189,9 @@ theorem checkTree_sound (hD : IsLoop D) (hDG : D ≤ G) (hG : CrossingProperty G
       · next h0 =>
         obtain rfl := List.isEmpty_iff.mp h0
         have hall : ∀ v, v ∈ X := fun v => (P.all v).resolve_right (by simp)
-        have hlen : X.length = l.length :=
-          ((perm_ext_iff_of_nodup P.nodup hl.1).mpr fun v => by
-            simp [hall, hl.2.1 v]).length_eq
-        obtain ⟨x, hx⟩ := exists_head P.first.1
-        obtain ⟨y, hy⟩ := exists_last P.first.1
-        have hyx := hD.adj_of_all P.chain P.nodup hall (hlen ▸ H.three) hx hy
+        have hX : IsHamPath D X := ⟨P.nodup, hall, P.chain⟩
+        obtain ⟨x, y, hx, hy, hxy⟩ := hD.endsJoined hX
+        have hyx := hxy.symm
         intro e' he'
         rcases mem_cons.mp he' with rfl | he'
         · exact ⟨y, x, by rw [← P.last, hy], by rw [← P.first.2, hx], hDG hyx, fun _ => hyx⟩
@@ -312,111 +279,69 @@ def readTree (ws : List ℕ) : Tree :=
 
 /-! ### Cutting a path at its joints -/
 
-/-- A list is cut at its joints in stretches of `D`. -/
-theorem exists_stretches : ∀ {l : List V}, l ≠ [] → ∃ L : List (List V), L.flatten = l ∧
-    (∀ B ∈ L, B ≠ [] ∧ B.IsChain D.Adj) ∧ L.length = joints D l + 1
-  | [], h => absurd rfl h
-  | [a], _ => ⟨[[a]], by simp, by simp, by simp [joints]⟩
-  | a :: b :: l, _ => by
-    obtain ⟨L, h1, h2, h3⟩ := exists_stretches (l := b :: l) (by simp)
-    by_cases h : D.Adj a b
-    · rcases L with _ | ⟨B, L⟩
-      · simp at h1
-      rcases B with _ | ⟨c, B⟩
-      · exact absurd rfl (h2 [] (by simp)).1
-      obtain rfl : c = b := by simp at h1; exact h1.1
-      refine ⟨(a :: c :: B) :: L, by simpa using h1, fun C hC => ?_, ?_⟩
-      · rcases mem_cons.mp hC with rfl | hC
-        · exact ⟨by simp, isChain_cons_cons.mpr ⟨h, (h2 _ (by simp)).2⟩⟩
-        · exact h2 C (by simp [hC])
-      · simpa [joints, off_eq_zero.mpr h] using h3
-    · refine ⟨[a] :: L, by simp [h1], fun C hC => ?_, ?_⟩
-      · rcases mem_cons.mp hC with rfl | hC
-        · simp
-        · exact h2 C hC
-      · simp only [length_cons, h3, joints, off_eq_one h]; omega
-
-/-- The list `l` has a stretch of `D` of `t` vertices. -/
-def HasStretch (D : SimpleGraph V) (l : List V) (t : ℕ) : Prop :=
-  ∃ T, T <:+: l ∧ T.IsChain D.Adj ∧ T.length = t
-
 open Classical in
-/-- The length of a longest stretch of `D` in `l`. -/
-noncomputable def longest (D : SimpleGraph V) (l : List V) : ℕ :=
-  Nat.findGreatest (HasStretch D l) l.length
+/-- A list cut at its joints. -/
+noncomputable def stretches (D : SimpleGraph V) (l : List V) : List (List V) :=
+  l.splitBy fun a b => decide (D.Adj a b)
 
-theorem le_longest {l T : List V} (h : T <:+: l) (hc : T.IsChain D.Adj) :
-    T.length ≤ longest D l := by
-  classical
-  exact Nat.le_findGreatest h.length_le ⟨T, h, hc, rfl⟩
+theorem stretches_spec {l B : List V} (h : B ∈ stretches D l) : B ≠ [] ∧ B.IsChain D.Adj :=
+  ⟨ne_nil_of_mem_splitBy h, by simpa using isChain_of_mem_splitBy h⟩
 
-theorem hasStretch_longest (l : List V) : HasStretch D l (longest D l) := by
-  classical
-  exact Nat.findGreatest_spec (P := HasStretch D l) (Nat.zero_le _)
-    ⟨[], nil_infix, by simp, rfl⟩
-
-/-- A path is cut in blocks, one more than its joints, one of them being a longest stretch. -/
-theorem exists_blocks_long {l : List V} (h0 : l ≠ []) : ∃ L : List (List V), L.flatten = l ∧
-    (∀ B ∈ L, B ≠ [] ∧ B.IsChain D.Adj) ∧ L.length = joints D l + 1 ∧
-      ∃ B ∈ L, B.length = longest D l := by
-  obtain ⟨T, ⟨X, Y, hXY⟩, hT, hlen⟩ := hasStretch_longest (D := D) l
-  have hT0 : T ≠ [] := by
-    rintro rfl
-    obtain ⟨a, l, rfl⟩ := exists_cons_of_ne_nil h0
-    have := le_longest (D := D) (T := [a]) (l := a :: l) ⟨[], l, by simp⟩ (by simp)
-    simp at hlen this; omega
-  obtain ⟨x, hx⟩ := exists_head hT0
-  obtain ⟨y, hy⟩ := exists_last hT0
-  have hr : ∃ L : List (List V), L.flatten = T ++ Y ∧ (∀ B ∈ L, B ≠ [] ∧ B.IsChain D.Adj) ∧
-      L.length = joints D (T ++ Y) + 1 ∧ T ∈ L := by
-    rcases eq_or_ne Y [] with rfl | hY
-    · exact ⟨[T], by simp, by simp [hT0, hT], by simp [joints_eq_zero.mpr hT], by simp⟩
-    · obtain ⟨L, h1, h2, h3⟩ := exists_stretches (D := D) hY
-      obtain ⟨z, hz⟩ := exists_head hY
-      have hyz : ¬D.Adj y z := by
-        intro h
-        obtain ⟨Y', rfl⟩ := head?_eq_some_iff.mp hz
-        have := le_longest (D := D) (T := T ++ [z]) (l := l) ⟨X, Y', by rw [← hXY]; simp⟩
-          (isChain_append.mpr ⟨hT, by simp, fun a ha b hb => by
-            obtain rfl : y = a := by rw [hy] at ha; simpa using ha
-            obtain rfl : z = b := by simpa using hb
-            exact h⟩)
-        simp at this; omega
-      refine ⟨T :: L, by simp [h1], fun B hB => ?_, ?_, by simp⟩
-      · rcases mem_cons.mp hB with rfl | hB
-        · exact ⟨hT0, hT⟩
-        · exact h2 B hB
-      · rw [joints_append hy hz, joints_eq_zero.mpr hT, off_eq_one hyz, length_cons, h3]; omega
-  obtain ⟨L, h1, h2, h3, h4⟩ := hr
-  rcases eq_or_ne X [] with rfl | hX
-  · have : T ++ Y = l := by simpa using hXY
-    exact ⟨L, by rw [h1, this], h2, by rw [h3, this], T, h4, hlen⟩
-  · obtain ⟨L', h1', h2', h3'⟩ := exists_stretches (D := D) hX
-    obtain ⟨z, hz⟩ := exists_last hX
-    have hzx : ¬D.Adj z x := by
-      intro h
-      obtain ⟨X', rfl⟩ := getLast?_eq_some_iff.mp hz
-      have := le_longest (D := D) (T := [z] ++ T) (l := l) ⟨X', Y, by rw [← hXY]; simp⟩
-        (isChain_append.mpr ⟨by simp, hT, fun a ha b hb => by
-          obtain rfl : z = a := by simpa using ha
-          obtain rfl : x = b := by rw [hx] at hb; simpa using hb
-          exact h⟩)
-      simp at this; omega
-    have hl : l = X ++ (T ++ Y) := by rw [← hXY]; simp
-    refine ⟨L' ++ L, by rw [flatten_append, h1, h1', hl], fun B hB => ?_, ?_, T,
-      mem_append_right _ h4, hlen⟩
-    · rcases mem_append.mp hB with hB | hB
-      · exact h2' B hB
-      · exact h2 B hB
-    · rw [hl, joints_append (b := x) hz (by rw [head?_append, hx]; rfl), off_eq_one hzx,
-        length_append, h3, h3']
+/-- When a list is cut at its joints, there is one block more than joints, and every stretch lies in
+one block. -/
+theorem of_flatten : ∀ {L : List (List V)}, L ≠ [] → (∀ B ∈ L, B ≠ [] ∧ B.IsChain D.Adj) →
+    L.IsChain (fun B C => ∃ hB hC, ¬D.Adj (B.getLast hB) (C.head hC)) →
+      L.length = joints D L.flatten + 1 ∧
+        ∀ T, T <:+: L.flatten → T.IsChain D.Adj → ∃ B ∈ L, T <:+: B
+  | [B], _, h, _ => by
+    have := joints_eq_zero.mpr (h B (by simp)).2
+    exact ⟨by simp [this], fun T hT _ => ⟨B, by simp, by simpa using hT⟩⟩
+  | B :: C :: L, _, h, hc => by
+    obtain ⟨h1, h2⟩ := of_flatten (L := C :: L) (by simp) (fun B hB => h B (by simp [hB]))
+      (isChain_cons_cons.mp hc).2
+    obtain ⟨hB, hC, hBC⟩ := (isChain_cons_cons.mp hc).1
+    have e1 := getLast?_eq_some_getLast hB
+    have e2 : (C :: L).flatten.head? = some (C.head hC) := by
+      rw [flatten_cons, head?_append, head?_eq_some_head hC]; rfl
+    refine ⟨?_, fun T hT hTc => ?_⟩
+    · rw [flatten_cons, joints_append e1 e2, off_eq_one hBC, joints_eq_zero.mpr (h B (by simp)).2,
+        length_cons, h1]
       omega
+    · rw [flatten_cons] at hT
+      rcases infix_append_iff_ne_nil.mp hT with h3 | h3 | ⟨T₁, T₂, h3, h4, rfl, ⟨X, h5⟩, ⟨Y, h6⟩⟩
+      · exact ⟨B, by simp, h3⟩
+      · obtain ⟨B', h4, h5⟩ := h2 T h3 hTc
+        exact ⟨B', mem_cons_of_mem _ h4, h5⟩
+      · obtain ⟨a, ha⟩ := exists_last h3
+        obtain ⟨b, hb⟩ := exists_head h4
+        have hab := (isChain_append.mp hTc).2.2 a ha b hb
+        have e3 := congrArg getLast? h5
+        have e4 := congrArg head? h6
+        rw [getLast?_append, ha, e1] at e3
+        rw [head?_append, hb, e2] at e4
+        simp only [Option.some_or, Option.some.injEq] at e3 e4
+        exact absurd (e3 ▸ e4 ▸ hab) hBC
+
+theorem stretches_length {l : List V} (h : l ≠ []) : (stretches D l).flatten = l ∧
+    (stretches D l).length = joints D l + 1 ∧ ∃ B ∈ stretches D l, B.length = longest D l := by
+  classical
+  have hf : (stretches D l).flatten = l := flatten_splitBy _ _
+  obtain ⟨h1, h2⟩ := of_flatten (D := D) (L := stretches D l)
+    (by intro h0; simp [h0] at hf; exact h hf) (fun _ => stretches_spec) (by simpa [stretches] using isChain_getLast_head_splitBy (fun a b => decide (D.Adj a b)) l)
+  rw [hf] at h1 h2
+  obtain ⟨T, hT, hc, hl⟩ := exists_longest D l
+  obtain ⟨B, hB, hTB⟩ := h2 T hT hc
+  exact ⟨hf, h1, B, hB, le_antisymm
+    (le_longest (hf ▸ infix_of_mem_flatten hB) (stretches_spec hB).2) (hl ▸ hTB.length_le)⟩
 
 /-- The blocks of a path, as asked by the trees of certificates. -/
 theorem exists_setup {l : List V} (hl : IsHamPath G l) {k : ℕ} (hj : joints D l = k + 2) (b : Bool) :
     ∃ σ, Setup G D σ b (k + 3) l (longest D l) := by
   have h0 : l ≠ [] := by rintro rfl; simp [joints] at hj
-  obtain ⟨L, rfl, h2, h3, B, hB, hBl⟩ := exists_blocks_long (D := D) h0
+  obtain ⟨hf, h3, B, hB, hBl⟩ := stretches_length (D := D) h0
+  have h2 : ∀ B ∈ stretches D l, _ := fun _ => stretches_spec
+  generalize stretches D l = L at hf h2 h3 hB
+  subst hf
   have hn : L.length = k + 3 := by omega
   have hget : ∀ {s}, (hs : s < k + 3) → L.getD s [] = L[s]'(by omega) := fun hs => by
     simp [hn, hs]
@@ -470,42 +395,44 @@ theorem exists_setup {l : List V} (hl : IsHamPath G l) {k : ℕ} (hj : joints D 
 theorem succ_of_tree (hG : CrossingProperty G) {k : ℕ} (hk : LoopsLinked G (k + 1)) (b : Bool)
     (T : Tree) (hT : checkTree b (k + 2) (k + 3) ((range (k + 2)).map (· + 1)) 0 0 [] T = true) :
     LoopsLinked G (k + 2) := by
-  by_cases hex : ∃ l₀, IsHamPath G l₀
-  swap
-  · exact fun D _ _ l hl => absurd ⟨l, hl⟩ hex
-  obtain ⟨l₀, hl₀⟩ := hex
-  refine hk.succ_of_measure longest l₀.length (fun D l hl => ?_) fun D hD hDG l hl hj => ?_
-  · obtain ⟨T, hT, -, h⟩ := hasStretch_longest (D := D) l
-    rw [← h, ← hl.length_eq hl₀]; exact hT.length_le
-  · obtain ⟨σ, H⟩ := exists_setup (G := G) hl hj b
-    have hmem : ∀ v, ∃ s < k + 3, v ∈ σ s := by
-      intro v
-      have := hl.2.1 v
-      rw [← H.path] at this
-      obtain ⟨a, ha, hv⟩ := mem_flatMap.mp this
-      obtain ⟨s, hs, rfl⟩ := mem_map.mp ha
-      exact ⟨s, mem_range.mp hs, by simpa [rd] using hv⟩
-    have P : Partial G D σ (k + 3) ((range (k + 2)).map (· + 1)) 0 0 [] (σ 0) := by
-      refine ⟨H.chain 0 (by omega), H.nodup 0 (by omega), ⟨H.ne 0 (by omega), by simp [ent, rd]⟩,
-        by simp [ent, rd, opp], fun v => ?_, fun s hs v hv => ?_, ⟨fun s hs => ?_, ?_⟩, by simp⟩
-      · obtain ⟨s, hs, hv⟩ := hmem v
-        rcases Nat.eq_zero_or_pos s with rfl | h
-        · exact Or.inl hv
-        · exact Or.inr ⟨s, mem_map.mpr ⟨s - 1, mem_range.mpr (by omega), by omega⟩, hv⟩
-      · obtain ⟨i, hi, rfl⟩ := mem_map.mp hs
-        have := mem_range.mp hi
-        exact H.disj _ (by omega) 0 (by omega) (by omega) v hv
-      · obtain ⟨i, hi, rfl⟩ := mem_map.mp hs
-        have := mem_range.mp hi
-        omega
-      · exact nodup_range.map (fun a b h => by simpa using h)
-    obtain ⟨l', h1, h2⟩ := checkTree_sound hD hDG hG hl hk H T P hT
-    refine ⟨l', h1, ?_⟩
-    rcases Nat.lt_or_ge (joints D l') (k + 2) with h | h
-    · exact Or.inl (by omega)
-    · rcases h2 with h2 | ⟨h2, S, h3, h4, h5⟩
-      · omega
-      · exact Or.inr ⟨by omega, lt_of_lt_of_le h5 (le_longest h3 h4)⟩
+  intro D hD hDG l hl hj
+  rcases Nat.lt_or_ge (joints D l) (k + 2) with h | h
+  · exact hk D hD hDG l hl (by omega)
+  suffices H : ∃ l', Linked G l l' ∧ joints D l' ≤ k + 1 by
+    obtain ⟨l', h1, h2⟩ := H
+    obtain ⟨m, h3, h4⟩ := hk D hD hDG l' (h1.isHamPath hl) h2
+    exact ⟨m, h1.trans h3, h4⟩
+  refine exists_linked_of_longest (D := D) (Q := fun l => joints D l = k + 2) (fun l hl hj => ?_) hl
+    (by omega)
+  obtain ⟨σ, H⟩ := exists_setup (G := G) hl hj b
+  have hmem : ∀ v, ∃ s < k + 3, v ∈ σ s := by
+    intro v
+    have := hl.2.1 v
+    rw [← H.path] at this
+    obtain ⟨a, ha, hv⟩ := mem_flatMap.mp this
+    obtain ⟨s, hs, rfl⟩ := mem_map.mp ha
+    exact ⟨s, mem_range.mp hs, by simpa [rd] using hv⟩
+  have P : Partial G D σ (k + 3) ((range (k + 2)).map (· + 1)) 0 0 [] (σ 0) := by
+    refine ⟨H.chain 0 (by omega), H.nodup 0 (by omega), ⟨H.ne 0 (by omega), by simp [ent, rd]⟩,
+      by simp [ent, rd, opp], fun v => ?_, fun s hs v hv => ?_, ⟨fun s hs => ?_, ?_⟩, by simp⟩
+    · obtain ⟨s, hs, hv⟩ := hmem v
+      rcases Nat.eq_zero_or_pos s with rfl | h
+      · exact Or.inl hv
+      · exact Or.inr ⟨s, mem_map.mpr ⟨s - 1, mem_range.mpr (by omega), by omega⟩, hv⟩
+    · obtain ⟨i, hi, rfl⟩ := mem_map.mp hs
+      have := mem_range.mp hi
+      exact H.disj _ (by omega) 0 (by omega) (by omega) v hv
+    · obtain ⟨i, hi, rfl⟩ := mem_map.mp hs
+      have := mem_range.mp hi
+      omega
+    · exact nodup_range.map (fun a b h => by simpa using h)
+  obtain ⟨l', h1, h2⟩ := checkTree_sound hD hDG hG hl hk H T P hT
+  refine ⟨l', h1, ?_⟩
+  rcases Nat.lt_or_ge (joints D l') (k + 2) with h | h
+  · exact Or.inl (by omega)
+  · rcases h2 with h2 | ⟨h2, S, h3, h4, h5⟩
+    · omega
+    · exact Or.inr ⟨by omega, lt_of_lt_of_le h5 (le_longest h3 h4)⟩
 
 end Blocks
 

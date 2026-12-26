@@ -2,7 +2,8 @@
 // for the checker of MusicConjectures/Paths/BackbiteBlocks.lean and BackbiteOrders.lean.
 //
 //   g++ -O3 -std=c++20 -pthread scripts/backbite_blocks.cpp -o backbite_blocks
-//   ./backbite_blocks J longest tries parts > MusicConjectures/Paths/BackbiteJointsFour.lean  (and so on)
+//   ./backbite_blocks J longest tries parts > MusicConjectures/Paths/BackbiteJointsFour.lean  (and so on;
+//   3 1 200 0 for BackbiteJointsThree.lean)
 //
 // J: the number of joints of the path, which has J + 1 blocks. longest: 1 to use the longest stretch.
 // parts: 1 to cut the table in 2 J lists, each with its own check.
@@ -377,7 +378,7 @@ int main(int argc, char** argv) {
   if (argc < 5) { cerr << "J longest tries parts\n"; return 1; }
   J = atoi(argv[1]); maxJump = J - 2; useLongest = atoi(argv[2]); tries = atoi(argv[3]);
   bool parts = atoi(argv[4]);
-  string word = vector<string>{"four", "five", "six", "seven", "eight"}.at(J - 4), name = word;
+  string word = vector<string>{"three", "four", "five", "six", "seven", "eight"}.at(J - 3), name = word;
   name[0] = toupper(name[0]);
   const char* flag = useLongest ? "true" : "false";
   Items left;
