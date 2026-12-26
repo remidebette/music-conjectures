@@ -1319,9 +1319,176 @@ theorem abelianStatementWith_third_of_isThirdCore (K : Type) [AddCommGroup K] [F
   obtain ⟨p, m, hp, hm, ⟨e⟩⟩ := hK
   exact abelianStatementWith_third_of_addEquiv_zmod_succ_prod_pi hp hm e
 
+/-- Explicit core of `(1 / 4) √|K|`-Sidon groups covering the unbounded-rank mixed-exponent
+unit-series families `(ℤ / 8) ^ m × (ℤ / 2) ^ m` and `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)` plus the
+three unconditional genus-2 Jacobian families (`y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and
+char-2 `y² + y = x⁵ + c`). -/
+def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
+  (∃ m : ℕ, 0 < m ∧ Nonempty (K ≃+ (Fin m → ZMod 8) × (Fin m → ZMod 2))) ∨
+  (∃ m : ℕ, 0 < m ∧
+    Nonempty (K ≃+ (Fin m → ZMod 9) × (Fin m → ZMod 3) × (Fin m → ZMod 3))) ∨
+  (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F) (c : F)
+    (_ : IsDomain (SidonGenusTwo.HypRing (Polynomial.X ^ 5 - Polynomial.C c))),
+    (2 : F) ≠ 0 ∧ (5 : F) ≠ 0 ∧ Nat.Coprime 5 (Fintype.card F - 1) ∧ c ≠ 0 ∧
+    Nonempty (K ≃+ Additive (ClassGroup (SidonGenusTwo.HypRing
+      (Polynomial.X ^ 5 - Polynomial.C c))))) ∨
+  (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F) (a b : F)
+    (_ : IsDomain (SidonGenusTwo.HypRing
+      (Polynomial.X ^ 5 + Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X))),
+    (2 : F) ≠ 0 ∧ ¬ IsSquare (-1 : F) ∧ b ≠ 0 ∧ a ^ 2 - 4 * b ≠ 0 ∧
+    Nonempty (K ≃+ Additive (ClassGroup (SidonGenusTwo.HypRing
+      (Polynomial.X ^ 5 + Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X))))) ∨
+  (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F) (c : F)
+    (_ : IsDomain (SidonGenusTwoChar2.HypRing (Polynomial.X ^ 5 + Polynomial.C c))),
+    (2 : F) = 0 ∧ Nat.Coprime 5 (Fintype.card F - 1) ∧
+    Nonempty (K ≃+ Additive (ClassGroup (SidonGenusTwoChar2.HypRing
+      (Polynomial.X ^ 5 + Polynomial.C c)))))
+
+/-- Every group in `IsQuarterCore` satisfies `AbelianStatementWith (1 / 4)`. -/
+theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K] [Fintype K]
+    (hK : IsQuarterCore K) : AbelianStatementWith (1 / 4) K := by
+  classical
+  rcases hK with ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ |
+    ⟨F, _, _, _, c, _, h2, h5, hcop, hc, ⟨e⟩⟩ |
+    ⟨F, _, _, _, a, b, _, h2, hm1, hb, hdisc, ⟨e⟩⟩ |
+    ⟨F, _, _, _, c, _, h2, hcop, ⟨e⟩⟩
+  · obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_eight_prod_two m hm
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    have hc : Fintype.card K = (4 ^ m) ^ 2 := by
+      rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun,
+        ZMod.card, ZMod.card, Fintype.card_fin, ← mul_pow]
+      rw [show (8 * 2 : ℕ) = 4 ^ 2 by norm_num, ← pow_mul, mul_comm, pow_mul]
+    rw [card_image_of_injective _ e.symm.injective, hc, Nat.cast_pow,
+      Real.sqrt_sq (by positivity)]
+    have h2le : 2 * 2 ^ m ≤ 4 ^ m := by
+      have : 2 ^ m ≤ 2 ^ m * 2 ^ m := Nat.le_mul_of_pos_left _ (by positivity)
+      have h2m : 2 ≤ 2 ^ m := by
+        calc 2 = 2 ^ 1 := by norm_num
+          _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
+      calc 2 * 2 ^ m ≤ 2 ^ m * 2 ^ m := Nat.mul_le_mul_right _ h2m
+        _ = 4 ^ m := by rw [← mul_pow]; norm_num
+    have h4 : 4 ^ m ≤ 4 * #S := by omega
+    have h4' : ((4 ^ m : ℕ) : ℝ) ≤ 4 * (#S : ℝ) := by exact_mod_cast h4
+    push_cast at h4' ⊢; linarith
+  · obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_nine_prod_three m hm
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    have hc : Fintype.card K = (9 ^ m) ^ 2 := by
+      rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod]
+      simp only [Fintype.card_fun, ZMod.card, Fintype.card_fin, ← mul_pow]
+      rw [show (9 * (3 * 3) : ℕ) = 9 ^ 2 by norm_num, ← pow_mul, mul_comm, pow_mul]
+    rw [card_image_of_injective _ e.symm.injective, hc, Nat.cast_pow,
+      Real.sqrt_sq (by positivity)]
+    have h3le : 2 * 3 ^ m ≤ 9 ^ m := by
+      have h3m : 2 ≤ 3 ^ m := by
+        calc 2 ≤ 3 ^ 1 := by norm_num
+          _ ≤ 3 ^ m := Nat.pow_le_pow_right (by norm_num) hm
+      calc 2 * 3 ^ m ≤ 3 ^ m * 3 ^ m := Nat.mul_le_mul_right _ h3m
+        _ = 9 ^ m := by rw [← mul_pow]; norm_num
+    have h4 : 9 ^ m ≤ 4 * #S := by omega
+    have h4' : ((9 ^ m : ℕ) : ℝ) ≤ 4 * (#S : ℝ) := by exact_mod_cast h4
+    push_cast at h4' ⊢; linarith
+  · let f : Polynomial F := Polynomial.X ^ 5 - Polynomial.C c
+    have hf : f.natDegree = 5 := by
+      have h1 : (Polynomial.C c : Polynomial F).natDegree < (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+        simp
+      rw [show f = Polynomial.X ^ 5 - Polynomial.C c from rfl,
+        Polynomial.natDegree_sub_eq_left_of_natDegree_lt h1, Polynomial.natDegree_X_pow]
+    have hsqf : Squarefree f := SidonGenusTwo.HypRing.squarefree_X_pow_five_sub_C h5 hc
+    have : IsDedekindDomain (SidonGenusTwo.HypRing f) :=
+      SidonGenusTwo.HypRing.isDedekindDomain_of_squarefree h2 hf hsqf
+    obtain ⟨S, hS, hScard⟩ :=
+      SidonGenusTwo.HypRing.exists_isBabaiSosSidon_classGroup h2 hf hsqf
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    rw [card_image_of_injective _ e.symm.injective, hScard]
+    have hJ : Fintype.card K ≤ 4 * (Fintype.card F) ^ 2 := by
+      rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
+      exact (SidonGenusTwo.HypRing.finite_and_natCard_classGroup_le h2 hf hsqf).2
+    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * (Fintype.card F : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        have : (Fintype.card K : ℝ) ≤ 4 * (Fintype.card F : ℝ) ^ 2 := by exact_mod_cast hJ
+        linarith⟩
+    have hcnt := SidonGenusTwo.HypRing.card_filter_isSquare_X_pow_five_sub_C h2 hcop c
+    have hpts : (Fintype.card F : ℝ) ≤
+        2 * ((haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+          #(univ.filter fun x : F => IsSquare (f.eval x)) : ℕ) : ℝ) := by
+      have : Fintype.card F ≤ 2 * (haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+          #(univ.filter fun x : F => IsSquare (f.eval x))) := by
+        dsimp only [f]; omega
+      exact_mod_cast this
+    linarith
+  · let f : Polynomial F :=
+      Polynomial.X ^ 5 + Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X
+    have hf : f.natDegree = 5 := by
+      have hlt : (Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X).natDegree <
+          (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+        have h1 : (Polynomial.C a * Polynomial.X ^ 3 : Polynomial F).natDegree ≤ 3 :=
+          (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
+        have h2' : (Polynomial.C b * Polynomial.X : Polynomial F).natDegree ≤ 1 :=
+          (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
+        have h3 : (Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X).natDegree ≤ 3 :=
+          (Polynomial.natDegree_add_le _ _).trans (max_le h1 (h2'.trans (by decide)))
+        simp only [Polynomial.natDegree_X_pow]; omega
+      rw [show f = Polynomial.X ^ 5 + (Polynomial.C a * Polynomial.X ^ 3 + Polynomial.C b * Polynomial.X)
+        by dsimp [f]; ring, Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt,
+        Polynomial.natDegree_X_pow]
+    have hsqf : Squarefree f := SidonGenusTwo.HypRing.squarefree_X_pow_five_add_odd h2 hb hdisc
+    have hodd : ∀ x : F, f.eval (-x) = -f.eval x := fun x => by
+      simp only [f, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_C]; ring
+    have : IsDedekindDomain (SidonGenusTwo.HypRing f) :=
+      SidonGenusTwo.HypRing.isDedekindDomain_of_squarefree h2 hf hsqf
+    obtain ⟨S, hS, hScard⟩ :=
+      SidonGenusTwo.HypRing.exists_isBabaiSosSidon_classGroup h2 hf hsqf
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    rw [card_image_of_injective _ e.symm.injective, hScard]
+    have hJ : Fintype.card K ≤ 4 * (Fintype.card F) ^ 2 := by
+      rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
+      exact (SidonGenusTwo.HypRing.finite_and_natCard_classGroup_le h2 hf hsqf).2
+    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * (Fintype.card F : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        have : (Fintype.card K : ℝ) ≤ 4 * (Fintype.card F : ℝ) ^ 2 := by exact_mod_cast hJ
+        linarith⟩
+    have hcnt := SidonGenusTwo.HypRing.card_filter_isSquare_of_odd_of_not_isSquare_neg_one h2 hm1 hodd
+    have hpts : (Fintype.card F : ℝ) ≤
+        2 * ((haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+          #(univ.filter fun x : F => IsSquare (f.eval x)) : ℕ) : ℝ) := by
+      have : Fintype.card F ≤ 2 * (haveI := Classical.decPred (fun x : F => IsSquare (f.eval x))
+          #(univ.filter fun x : F => IsSquare (f.eval x))) := by omega
+      exact_mod_cast this
+    linarith
+  · let f : Polynomial F := Polynomial.X ^ 5 + Polynomial.C c
+    have hf : f.natDegree = 5 := by
+      have h1 : (Polynomial.C c : Polynomial F).natDegree < (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+        simp
+      rw [show f = Polynomial.X ^ 5 + Polynomial.C c from rfl,
+        Polynomial.natDegree_add_eq_left_of_natDegree_lt h1, Polynomial.natDegree_X_pow]
+    have : IsDedekindDomain (SidonGenusTwoChar2.HypRing f) :=
+      SidonGenusTwoChar2.HypRing.isDedekindDomain h2 hf
+    obtain ⟨S, hS, hScard⟩ :=
+      SidonGenusTwoChar2.HypRing.exists_isBabaiSosSidon_classGroup h2 hf
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    rw [card_image_of_injective _ e.symm.injective, hScard]
+    have hJ : Fintype.card K ≤ 4 * (Fintype.card F) ^ 2 := by
+      rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
+      exact (SidonGenusTwoChar2.HypRing.finite_and_natCard_classGroup_le h2 hf).2
+    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * (Fintype.card F : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        have : (Fintype.card K : ℝ) ≤ 4 * (Fintype.card F : ℝ) ^ 2 := by exact_mod_cast hJ
+        linarith⟩
+    have hcnt := SidonGenusTwoChar2.HypRing.card_filter_artinSchreier_X_pow_five_add_C h2 hcop c
+    have hpts : (Fintype.card F : ℝ) ≤
+        2 * ((haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)
+          #(univ.filter fun x : F => ∃ y : F, y ^ 2 + y = f.eval x) : ℕ) : ℝ) := by
+      have : Fintype.card F ≤ 2 * (haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)
+          #(univ.filter fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)) := by
+        dsimp only [f]; omega
+      exact_mod_cast this
+    linarith
+
 /-- **Minimal open region predicate:** finite abelian groups not covered by the elementary
 thresholds, bounded rank, prime exponent, or a bounded-index subquotient in any `1`-Sidon
-(index `≤ 10000`), `(1/2)`-Sidon (index `≤ 2500`), or `(1/3)`-Sidon (index `≤ 1111`) family. -/
+(index `≤ 10000`), `(1/2)`-Sidon (index `≤ 2500`), `(1/3)`-Sidon (index `≤ 1111`), or
+`(1/4)`-Sidon (index `≤ 625`) family. -/
 def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
   562500000000 < Fintype.card G ∧
   1250 * AddMonoid.exponent G < Fintype.card G ∧
@@ -1329,24 +1496,30 @@ def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
   (∀ p, p.Prime → p ≤ 10000 → ¬ ∀ x : G, p • x = 0) ∧
   ¬ HasSubquotientIn 10000 (fun K _ _ => AbelianStatementWith 1 K) G ∧
   ¬ HasSubquotientIn 2500 (fun K _ _ => AbelianStatementWith (1 / 2) K) G ∧
-  ¬ HasSubquotientIn 1111 (fun K _ _ => AbelianStatementWith (1 / 3) K) G
+  ¬ HasSubquotientIn 1111 (fun K _ _ => AbelianStatementWith (1 / 3) K) G ∧
+  ¬ HasSubquotientIn 625 (fun K _ _ => AbelianStatementWith (1 / 4) K) G
 
 /-- Any group `G` in `IsMinimalOpen` in particular has no subquotient of index `≤ 10000` in
 `IsExactCore` (`F × F`, `(ℤ/4)^m`), no subquotient of index `≤ 2500` in `IsHalfCore`
-(`(ℤ/9)^m`, `ℤ/(p^m - 1) × (ℤ/p)^m`), and no subquotient of index `≤ 1111` in `IsThirdCore`
-(`ℤ/(p^m + 1) × (ℤ/p)^m`). -/
+(`(ℤ/9)^m`, `ℤ/(p^m - 1) × (ℤ/p)^m`), no subquotient of index `≤ 1111` in `IsThirdCore`
+(`ℤ/(p^m + 1) × (ℤ/p)^m`), and no subquotient of index `≤ 625` in `IsQuarterCore`
+(`(ℤ/8)^m × (ℤ/2)^m`, `(ℤ/9)^m × (ℤ/3)^(2m)`, and the three unconditional genus-2 Jacobian
+families). -/
 theorem IsMinimalOpen.not_hasSubquotientIn_cores {G : Type} [AddCommGroup G] [Fintype G]
     (hG : IsMinimalOpen G) :
     ¬ HasSubquotientIn 10000 IsExactCore G ∧
     ¬ HasSubquotientIn 2500 IsHalfCore G ∧
-    ¬ HasSubquotientIn 1111 IsThirdCore G := by
-  refine ⟨?_, ?_, ?_⟩
+    ¬ HasSubquotientIn 1111 IsThirdCore G ∧
+    ¬ HasSubquotientIn 625 IsQuarterCore G := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
     exact hG.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_one_of_isExactCore K hKC, hidx⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
     exact hG.2.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_half_of_isHalfCore K hKC, hidx⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
-    exact hG.2.2.2.2.2.2 ⟨H, K, _, _, f, hf, abelianStatementWith_third_of_isThirdCore K hKC, hidx⟩
+    exact hG.2.2.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_third_of_isThirdCore K hKC, hidx⟩
+  · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
+    exact hG.2.2.2.2.2.2.2 ⟨H, K, _, _, f, hf, abelianStatementWith_quarter_of_isQuarterCore K hKC, hidx⟩
 
 /-- **Formal reduction of Green's Problem 31 (abelian variant):**
 if every `G : Type` satisfying `IsMinimalOpen G` satisfies `GreenSidon.AbelianStatement G`, then
@@ -1392,7 +1565,15 @@ theorem green31_reduces_to_minimal_open
         rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num
       nlinarith [Real.sqrt_nonneg (1111 : ℝ)]
     exact abelianStatementWith_iff_green.1 (hG.mono hle)
-  refine hopen G ⟨by omega, by omega, ?_, ?_, h5, h6, h7⟩
+  by_cases h8 : HasSubquotientIn 625 (fun K _ _ => AbelianStatementWith (1 / 4) K) G
+  · obtain ⟨H, K, _, _, f, hf, hK, hidx⟩ := h8
+    have hG := abelianStatementWith_of_subquotient (B := 625) (by norm_num) (by norm_num)
+      H f hf hK hidx
+    have hsq : (1 / 4 : ℝ) / Real.sqrt 625 = 0.01 := by
+      rw [show (625 : ℝ) = 25 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    rw [hsq] at hG
+    exact abelianStatementWith_iff_green.1 hG
+  refine hopen G ⟨by omega, by omega, ?_, ?_, h5, h6, h7, h8⟩
   · intro k hk m; exact ⟨fun e => h3 ⟨k, hk, m, ⟨e⟩⟩⟩
   · intro p hp hp' hG; exact h4 ⟨p, hp, hp', hG⟩
 

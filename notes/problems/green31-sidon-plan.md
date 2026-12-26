@@ -355,14 +355,21 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
     `|G| > 1250 · exp(G)`, rank `> 11`, exponent not dividing any prime `≤ 10000`, no subquotient
     of index `≤ 10000` with `AbelianStatementWith 1` (in particular `IsExactCore`: `F × F`,
     `(ℤ / 4)^m`), no subquotient of index `≤ 2500` with `AbelianStatementWith (1 / 2)` (in
-    particular `IsHalfCore`: `(ℤ / 9)^m`, `ℤ / (p^m - 1) × (ℤ / p)^m`), and no subquotient of
-    index `≤ 1111` with `AbelianStatementWith (1 / 3)` (in particular `IsThirdCore`:
-    `ℤ / (p^m + 1) × (ℤ / p)^m`).
+    particular `IsHalfCore`: `(ℤ / 9)^m`, `ℤ / (p^m - 1) × (ℤ / p)^m`), no subquotient of index
+    `≤ 1111` with `AbelianStatementWith (1 / 3)` (in particular `IsThirdCore`:
+    `ℤ / (p^m + 1) × (ℤ / p)^m`), and no subquotient of index `≤ 625` with
+    `AbelianStatementWith (1 / 4)` (in particular `IsQuarterCore`: `(ℤ / 8)^m × (ℤ / 2)^m`,
+    `(ℤ / 9)^m × (ℤ / 3)^(2m)`, and the three unconditional genus-2 Jacobian families
+    `y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and char-2 `y² + y = x⁵ + c`).
   - **`3`-part autocorrelation / quadric lift probes (`m = 2`):**
     - `u_v` autocorrelation (`∑ u_v(u_v - 1) ≤ 30`, `e(δ) ≤ 16`): `t = 35` is feasible
       (`{0: 47, 1: 33, 2: 1}`); `t = 36` **is also feasible** (`R = 6`, `hist = {0: 48, 1: 30, 2: 3}`,
       `e(δ ≠ 0)` hist `{15: 26, 16: 54}`), while `R = 0` stalled at excess `4` and `R = 2` at `12` —
-      ruling out `u_v` autocorrelation alone as a disproof of `t = 36`.
+      ruling out `u_v` autocorrelation alone as a disproof of `t = 36`. Lifting `b : S → (ℤ / 2)⁴`
+      onto a feasible `t = 36, R = 6` profile (`39/40` hyperplanes `(9, 12, 15)`, `1` balanced
+      `(12, 12, 12)`, sum-cap excess `0`, `cd(w) ∈ 4..12`) stalled at `best_E = 65` across `1.14M`
+      SA steps (`15` restarts), showing the obstruction lies in `4`-term additive relations
+      `v₁ + v₂ = v₃ + v₄` rather than pairwise `u_v` or sum-capacity bounds.
     - Quadrics in `𝔽_3^4`: `H0` / `E0` (`|S| = 33`, `e(δ) ∈ {12, 15}`), `H0_nz` / `E0_nz`
       (`|S| = 32`, `e(δ) ∈ {12, 13}`, pair-sum hist `{16: 1, 6: 80}`), `N1` (`|S| = 30`,
       `e(δ) ∈ {9, 12}`, pair-sum hist `{15: 1, 6: 50, 4: 30}`). Lifting `b : S → 𝔽_2^4` stalled at
