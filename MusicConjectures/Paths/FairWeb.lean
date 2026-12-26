@@ -17,8 +17,8 @@ of some `t`, `t ^ q = 1`, with two or four edges at each residue, no two of them
 
 **Theorem** (`fair_order_pq_of_web`). If `ℤ/p` has a web with at most `2 p q / (q + 1)` edges for
 every `t ≠ 1` with `t ^ q = 1`, then the Cayley graph of `S` has a nonempty list of Hamiltonian
-paths that use every edge equally often. That such webs always exist is a hypothesis here;
-`isWeb_eleven` is one for `p = 11`, `q = 5`.
+paths that use every edge equally often. That such webs exist is a hypothesis here:
+`isWeb_eleven` is one for `p = 11`, `q = 5`, and `FairPolygons.lean` makes them from polygons.
 
 Proof. The elements are `n ^ a * c ^ k` (`FairOrderPQCoords.lean`), and an edge `a ~ a + r ^ k` of
 the web stands for the step `n` from `(a, k)` to `(a + r ^ k, k)`.

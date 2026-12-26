@@ -816,7 +816,9 @@ paths of the group (`IsPQ.exists_path_web`), and the mixture with the paths thro
 > generating set of G whose generators outside N are all the classes of one line has a fair
 > traversal.
 
-The existence of the webs is a hypothesis there: the polygon webs below are not in Lean.
+The existence of the webs is a hypothesis there. The polygon webs below give them under conditions
+that Lean can check for a given p (`Paths/FairPolygons.lean`); that the conditions can be met for
+every large p is not in Lean.
 
 So for the whole line, **only the first obstacle remains**: proving that for every odd primes
 p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
@@ -939,6 +941,23 @@ j < d: then j + g ≤ L − 1, so the class of j is tied to the class of j + g, 
 modulo d merge into the classes modulo gcd(d, g). After all the gaps the modulus divides every
 gap, so it divides their sum p, and it is smaller than p: it is 1. ∎
 
+*In Lean* (`Paths/FairPolygons.lean`): this lemma (`isWeb_polygonWeb`, and `ncard_edgeSet` for the
+qL edges) for any s ≠ 1 with s^q = 1 in the place of r, q an odd prime. The conditions are
+`PolygonChoice p q s τ L` (τ is t here), which the kernel can test. The same web serves every
+t ≠ 1 with t^q = 1 (`IsWeb.of_pow_eq_one`), so one choice of s, τ, L ≤ 2p/(q + 1) gives the fair
+traversal for the group (`fair_order_pq_of_polygons`). For p = 601, q = 5, the least prime with
+such a choice for q = 5 (s = 314, τ = 22, L = 194), this settles the whole line for the order 3005
+(`fair_order_3005`). The proof there differs in three places, none of them a gap in the one above:
+- the conditions are said without sorting the starts: at most one other start comes less than L
+  after a given one (the second half of (a)), and its rank is then not a neighbour (b). The first
+  half of (a) follows from (c), and a ≠ b is not needed;
+- both steps of the connection are the periodicity lemma of Fine and Wilf (*Uniqueness theorems
+  for periodic functions*, Proc. Amer. Math. Soc. 16 (1965), 109–114; `List.HasPeriod.gcd` in
+  Mathlib): the piece that holds polygon i is a function of i with every gap as a period, and
+  a + b − d ≤ L, then g + d ≤ L, are the lengths the lemma asks for;
+- that a common divisor of the gaps divides p is proved by walking from start to start
+  (`dvd_of_dvd_startGap`).
+
 > **Existence.** For every prime q ≥ 5 there is P(q) such that t and L with (a), (b), (c) and
 > L ≤ 2p/(q + 1) exist for every prime p ≡ 1 (mod q) with p ≥ P(q). One can take P(5) = 10⁸.
 
@@ -998,7 +1017,8 @@ definition (2,339 webs), and its cycle followed element by element. For q = 7 it
 every prime with 84407 < p < 10⁷ (258 primes without, at most 84407; 2,724 webs below 200000
 built and checked), but there the proof starts near 10¹⁵, far above what was run, and for
 larger q farther still: between the computed range and P(q) nothing is proved. Lean has the step
-from a web to a fair traversal (`fair_order_pq_of_web`), not the polygons. A second reading of the proof, with the runs done again and the webs rebuilt by
+from the conditions to a fair traversal (`fair_order_pq_of_polygons`) and the case p = 601; it has
+neither the existence for large p nor the computation for q = 5. A second reading of the proof, with the runs done again and the webs rebuilt by
 separate code, found no gap.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
