@@ -14,16 +14,7 @@
 
 import itertools
 
-
-def primes_with_q(q, limit):
-    def is_prime(n):
-        return n > 1 and all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))
-
-    return [p for p in range(2 * q + 1, limit, 2 * q) if is_prime(p)]
-
-
-def order_q_elements(p, q):
-    return [r for r in range(2, p) if pow(r, q, p) == 1]
+from fair_pq_arith import elements_of_order, primes_with_q
 
 
 def verify_kq_average(q):
@@ -50,8 +41,8 @@ def fixed_k_alternating_fails(q, limit=200):
     """Find the first (p, r) where no single fixed axis +/-r^k alternates with
     +/-1 dominoes {1,2}, ..., {p-2,p-1} to form one path.
     """
-    for p in primes_with_q(q, limit):
-        for r in order_q_elements(p, q):
+    for p in primes_with_q(q, 0, limit):
+        for r in elements_of_order(p, q):
             found = False
             for k in range(1, (q + 1) // 2):
                 s = pow(r, k, p)
@@ -154,7 +145,7 @@ def runs_components(p, r, R, U1, U2, h1, h2):
 
 def check_small_r(cases):
     for p, q in cases:
-        r = order_q_elements(p, q)[0]
+        r = elements_of_order(p, q)[0]
         found = None
         for x in range(2, p - 1):
             R = [0, x]
@@ -285,8 +276,8 @@ def check_slide_and_flip():
     for q, limit in [(5, 2000), (7, 2000), (11, 2000)]:
         tot = ok = ok_any_init = 0
         fails = []
-        for p in primes_with_q(q, limit):
-            rs = order_q_elements(p, q)
+        for p in primes_with_q(q, 0, limit):
+            rs = elements_of_order(p, q)
             for r in (rs if p < 250 else rs[:1]):
                 tot += 1
                 good, rem, sl, fl = solve_with_slide_and_flip(p, q, r, h=1)

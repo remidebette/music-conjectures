@@ -20,10 +20,9 @@ Usage:
     python3 scripts/fair_pq_squares.py Q PMAX     # with the drop-and-refill search (slow)
 """
 import sys, random, time
-def order_q(p,q):
-    for g in range(2,p):
-        r=pow(g,(p-1)//q,p)
-        if r!=1: return r
+
+from fair_pq_arith import element_of_order, primes_with_q
+
 def build(p,q,r,rng):
     R=[pow(r,k,p) for k in range(q)]
     par=list(range(p))
@@ -180,10 +179,8 @@ def main():
     rng = random.Random(1)
     for q, pmax in cases:
         worst = 0.0
-        for p in range(q + 1, pmax):
-            if p % q != 1 or any(p % d == 0 for d in range(2, int(p ** .5) + 1)):
-                continue
-            r0 = order_q(p, q)
+        for p in primes_with_q(q, 0, pmax):
+            r0 = element_of_order(p, q)
             for j in range(1, (q + 1) // 2):  # r and 1/r give the same graph
                 r = pow(r0, j, p)
                 res = solve(p, q, r, rng, tries=400) if not args else solve_local(p, q, r, rng)

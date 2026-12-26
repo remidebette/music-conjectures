@@ -38,9 +38,7 @@ from __future__ import annotations
 import random
 import sys
 
-
-def is_prime(n: int) -> bool:
-    return n > 1 and all(n % d for d in range(2, int(n**0.5) + 1))
+from fair_pq_arith import is_prime
 
 
 def check(p: int, t: int, xs: list[int]) -> bool:

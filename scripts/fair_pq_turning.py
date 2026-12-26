@@ -41,6 +41,8 @@ import sys
 import textwrap
 from pathlib import Path
 
+from fair_pq_arith import elements_of_order, is_prime
+
 
 LEAN_HEADER = """module
 
@@ -62,16 +64,6 @@ Ours (no source): the tables.
 
 namespace TurningOrderData
 """
-
-
-def is_prime(n: int) -> bool:
-    return n > 1 and all(n % d for d in range(2, int(n**0.5) + 1))
-
-
-def roots(p: int, q: int) -> list[int]:
-    """The residues t != 1 with t^q = 1 modulo p (q prime dividing p - 1)."""
-    r = next(pow(g, (p - 1) // q, p) for g in range(2, p) if pow(g, (p - 1) // q, p) != 1)
-    return sorted(pow(r, j, p) for j in range(1, q))
 
 
 def check(p: int, q: int, t: int, xs: list[int], es: list[int]) -> bool:
@@ -190,7 +182,7 @@ def main() -> None:
     failed = []
     for n, p, q in cases:
         missing = []
-        for t in roots(p, q):
+        for t in elements_of_order(p, q):
             found = turning_order(p, q, t, saved.get((p, q, pow(t, -1, p))))
             if found is None:
                 missing.append(t)

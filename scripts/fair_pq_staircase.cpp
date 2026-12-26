@@ -31,33 +31,10 @@
 #include <numeric>
 #include <vector>
 
+#include "fair_pq.h"
+
 using namespace std;
 typedef long long ll;
-
-static ll power(ll b, ll e, ll m) {
-    ll x = 1;
-    b %= m;
-    while (e) {
-        if (e & 1) x = x * b % m;
-        b = b * b % m;
-        e >>= 1;
-    }
-    return x;
-}
-
-static bool is_prime(int n) {
-    if (n < 2) return false;
-    for (int d = 2; (ll)d * d <= n; d++)
-        if (n % d == 0) return false;
-    return true;
-}
-
-static vector<int> parent_of;
-
-static int root(int x) {
-    while (parent_of[x] != x) x = parent_of[x] = parent_of[parent_of[x]];
-    return x;
-}
 
 int main(int argc, char** argv) {
     if (argc < 4) {
@@ -71,11 +48,7 @@ int main(int argc, char** argv) {
     double sum_least = 0, worst_least = 0;
     for (int p = max(lo, 2 * q + 1); p < hi; p++) {
         if (p % q != 1 || !is_prime(p)) continue;
-        int r = 0;
-        for (int g = 2; g < p; g++) {
-            int t = (int)power(g, (p - 1) / q, p);
-            if (t != 1 && (r == 0 || t < r)) r = t;
-        }
+        int r = (int)least_of_order(p, q);
         vector<int> H(q);
         for (int k = 0; k < q; k++) H[k] = (int)power(r, k, p);
         int most = (int)(((ll)(q - 1) * p / (q + 1) - 1) / 4);
@@ -83,16 +56,17 @@ int main(int argc, char** argv) {
         int least = 1 << 30;
         for (int k = 1; k <= (q - 1) / 2; k++) {
             ll s = H[k];
-            parent_of.resize(p);
+            vector<int> parent_of(p);
             iota(parent_of.begin(), parent_of.end(), 0);
             for (int j = 1; j < p; j += 2) {
-                parent_of[root(j)] = root(j + 1);
-                parent_of[root((int)(j * s % p))] = root((int)((j + 1) * s % p));
+                parent_of[root(parent_of, j)] = root(parent_of, j + 1);
+                int x = (int)(j * s % p), y = (int)((j + 1) * s % p);
+                parent_of[root(parent_of, x)] = root(parent_of, y);
             }
             vector<int> piece(p), name(p, -1);
             int pieces = 0;
             for (int x = 0; x < p; x++) {
-                int f = root(x);
+                int f = root(parent_of, x);
                 if (name[f] < 0) name[f] = pieces++;
                 piece[x] = name[f];
             }

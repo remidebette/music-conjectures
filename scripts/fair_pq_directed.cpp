@@ -50,6 +50,8 @@
 #include <numeric>
 #include <random>
 #include <vector>
+
+#include "fair_pq.h"
 using namespace std;
 
 static int p, q, r;
@@ -59,13 +61,6 @@ static vector<int> by_n, by_c;
 static vector<char> straight;
 static vector<int> mark;
 static int stamp = 0;
-
-static long long power(long long b, long long e, long long m) {
-    long long x = 1;
-    for (b %= m; e; e >>= 1, b = b * b % m)
-        if (e & 1) x = x * b % m;
-    return x;
-}
 
 static void setup() {
     pw.assign(q, 1);
@@ -130,13 +125,6 @@ static bool one_loop(int u, int starts, int moves, mt19937& rng) {
         if (now == 1) return true;
     }
     return false;
-}
-
-static bool is_prime(int x) {
-    if (x < 2) return false;
-    for (int d = 2; d * d <= x; d++)
-        if (x % d == 0) return false;
-    return true;
 }
 
 int main(int argc, char** argv) {

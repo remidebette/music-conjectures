@@ -56,25 +56,9 @@
 #include <string>
 #include <vector>
 
+#include "fair_pq.h"
+
 typedef long long ll;
-
-static ll power(ll b, ll e, ll m) {
-    ll x = 1;
-    b %= m;
-    while (e) {
-        if (e & 1) x = x * b % m;
-        b = b * b % m;
-        e >>= 1;
-    }
-    return x;
-}
-
-static bool is_prime(int n) {
-    if (n < 2) return false;
-    for (int d = 2; (ll)d * d <= n; d++)
-        if (n % d == 0) return false;
-    return true;
-}
 
 // The tour as lists: the orbit at each place, its entry and its exit.
 struct Tour {
@@ -280,11 +264,7 @@ int main(int argc, char** argv) {
     ll longest = 0;
     for (int p = lo; p < hi; p++) {
         if ((p - 1) % q != 0 || !is_prime(p)) continue;
-        int r = 0;
-        for (int g = 2; g < p && !r; g++) {
-            ll t = power(g, (p - 1) / q, p);
-            if (t != 1) r = (int)t;
-        }
+        int r = (int)element_of_order(p, q);
         int m = (p - 1) / q;
         // orbit_of[x] from 1 to m (0 for x = 0); index[x] = i when x = r^i times the first
         // element found in its orbit.

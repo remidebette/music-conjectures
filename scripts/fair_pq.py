@@ -41,6 +41,8 @@ import sys
 from fractions import Fraction
 from math import gcd
 
+from fair_pq_arith import elements_of_order
+
 sys.stdout.reconfigure(encoding="utf-8")
 
 
@@ -48,7 +50,7 @@ class Group:
     def __init__(self, p: int, q: int):
         assert (p - 1) % q == 0 and q % 2 == 1 and q > 1
         self.p, self.q, self.order = p, q, p * q
-        self.r = next(x for x in range(2, p) if pow(x, q, p) == 1)
+        self.r = elements_of_order(p, q)[0]
         self.pw = [pow(self.r, i, p) for i in range(q)]
 
     def mul(self, x, y):

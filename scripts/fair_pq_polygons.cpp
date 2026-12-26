@@ -44,20 +44,11 @@
 #include <utility>
 #include <vector>
 
+#include "fair_pq.h"
+
 using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
-
-static ull power(ull b, ull e, ull m) {
-    ull x = 1;
-    b %= m;
-    while (e) {
-        if (e & 1) x = (unsigned __int128)x * b % m;
-        b = (unsigned __int128)b * b % m;
-        e >>= 1;
-    }
-    return x;
-}
 
 static ull times(ull a, ull b, ull m) { return (unsigned __int128)a * b % m; }
 
@@ -105,11 +96,6 @@ static Choice find(ll p, int q, ull r) {
                 }
         }
     return found;
-}
-
-static int root(vector<int>& parent, int x) {
-    while (parent[x] != x) x = parent[x] = parent[parent[x]];
-    return x;
 }
 
 // The web of the choice, checked from its definition; then the cycle of G of an Euler circuit,
@@ -211,8 +197,7 @@ int main(int argc, char** argv) {
     ll primes = 0, without = 0, last_without = 0, checked = 0;
     for (ll p = max(lo, (ll)2 * q + 1); p < hi; p++) {
         if (p % q != 1 || composite[p]) continue;
-        ull r = 1;
-        for (ull g = 2; r == 1; g++) r = power(g, (p - 1) / q, p);
+        ull r = element_of_order(p, q);
         primes++;
         Choice c = find(p, q, r);
         if (c.t == 0) {

@@ -72,6 +72,8 @@
 #include <random>
 #include <string>
 #include <vector>
+
+#include "fair_pq.h"
 using namespace std;
 
 static int p, q, r, rinv, NV;
@@ -81,17 +83,6 @@ static vector<int> mark;
 static int stamp = 0;
 
 static inline int V(int x, int k) { return x * q + k; }
-
-static long long power(long long b, long long e) {
-    long long result = 1;
-    b %= p;
-    while (e) {
-        if (e & 1) result = result * b % p;
-        b = b * b % p;
-        e >>= 1;
-    }
-    return result;
-}
 
 static void add_edge(int a, int b) {
     for (int i = 0; i < 2; i++)
@@ -253,15 +244,13 @@ int main(int argc, char** argv) {
                     if (gcd(a, p) == 1 && gcd(b, p) == 1) steps.push_back({a, b});
         } else if (all_residues) {
             for (int x = 2; x <= p - 2; x++) {
-                int inv = (int)power(x, p - 2);
+                int inv = (int)power(x, p - 2, p);
                 if (x <= inv && x <= p - x && x <= p - inv) steps.push_back({x, inv});
             }
         } else {
-            int g = 2;
-            while (power(g, (p - 1) / q) == 1) g++;
-            int r0 = (int)power(g, (p - 1) / q);
+            int r0 = (int)element_of_order(p, q);
             for (int j = 1; j < q; j++) {
-                int x = (int)power(r0, j), inv = (int)power(x, p - 2);
+                int x = (int)power(r0, j, p), inv = (int)power(x, p - 2, p);
                 if (x <= inv) steps.push_back({x, inv});
             }
         }

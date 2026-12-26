@@ -36,26 +36,10 @@
 #include <utility>
 #include <vector>
 
+#include "fair_pq.h"
+
 using namespace std;
 typedef long long ll;
-
-static ll power(ll b, ll e, ll m) {
-    ll x = 1;
-    b %= m;
-    while (e) {
-        if (e & 1) x = x * b % m;
-        b = b * b % m;
-        e >>= 1;
-    }
-    return x;
-}
-
-static bool is_prime(int n) {
-    if (n < 2) return false;
-    for (int d = 2; (ll)d * d <= n; d++)
-        if (n % d == 0) return false;
-    return true;
-}
 
 struct Tree {
     int p, q;
@@ -306,11 +290,7 @@ int main(int argc, char** argv) {
     ll most = 0;
     for (int p = max(lo, 2 * q + 1); p < hi; p++) {
         if (p % q != 1 || !is_prime(p)) continue;
-        int r = 0;
-        for (int g = 2; g < p; g++) {
-            int t = (int)power(g, (p - 1) / q, p);
-            if (t != 1 && (r == 0 || t < r)) r = t;
-        }
+        int r = (int)least_of_order(p, q);
         total++;
         Tree tree(p, q, r, 1);
         set<int> leaves = {0};

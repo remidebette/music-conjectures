@@ -39,6 +39,8 @@
 #include <cstdlib>
 #include <random>
 #include <vector>
+
+#include "fair_pq.h"
 using namespace std;
 
 static int p, q, r, NV, max_depth;
@@ -122,17 +124,6 @@ static int edges_of_n_if_path(const vector<int>& path) {
     return count;
 }
 
-static long long power(long long b, long long e) {
-    long long result = 1;
-    b %= p;
-    while (e) {
-        if (e & 1) result = result * b % p;
-        b = b * b % p;
-        e >>= 1;
-    }
-    return result;
-}
-
 int main(int argc, char** argv) {
     if (argc < 4) {
         fprintf(stderr, "usage: %s Q LO HI [DEPTH]\n", argv[0]);
@@ -145,17 +136,11 @@ int main(int argc, char** argv) {
     int found = 0, missed = 0;
     double worst = 0, total = 0;
     for (p = lo; p < hi; p++) {
-        if (p % q != 1) continue;
-        bool prime = true;
-        for (int d = 2; d * d <= p; d++)
-            if (p % d == 0) prime = false;
-        if (!prime) continue;
-        int g = 2;
-        while (power(g, (p - 1) / q) == 1) g++;
-        int r0 = (int)power(g, (p - 1) / q);
+        if (p % q != 1 || !is_prime(p)) continue;
+        int r0 = (int)element_of_order(p, q);
         for (int j = 1; j < q; j++) {
-            r = (int)power(r0, j);
-            if (r > power(r, p - 2)) continue;
+            r = (int)power(r0, j, p);
+            if (r > power(r, p - 2, p)) continue;
             pw.assign(q, 1);
             for (int k = 1; k < q; k++) pw[k] = (int)((long long)pw[k - 1] * r % p);
             NV = p * q;

@@ -67,17 +67,7 @@ import itertools
 import random
 import sys
 
-
-def primes_with_q(q, lo, hi):
-    def is_prime(n):
-        return n > 1 and all(n % d != 0 for d in range(2, int(n**0.5) + 1))
-
-    return [p for p in range(max(lo, 2 * q + 1), hi) if p % q == 1 and is_prime(p)]
-
-
-def element_of_order(p, q):
-    """The least r > 1 with r^q = 1 modulo p."""
-    return min(pow(g, (p - 1) // q, p) for g in range(2, p) if pow(g, (p - 1) // q, p) != 1)
+from fair_pq_arith import elements_of_order, is_prime, primes_with_q
 
 
 def build_web(p, q, r, rng, tries=200):
@@ -260,7 +250,7 @@ def tree_mode(q, lo, hi):
     most_joined = 0
     for p in primes_with_q(q, lo, hi):
         total += 1
-        H, X, joined, count = build_tree_web(p, q, element_of_order(p, q), rng)
+        H, X, joined, count = build_tree_web(p, q, elements_of_order(p, q)[0], rng)
         if X is None:
             print(f"p = {p}, q = {q}: nothing in {count} steps")
             continue
@@ -342,7 +332,7 @@ def web_mode(q, lo, hi):
     largest = 0.0
     for p in primes_with_q(q, lo, hi):
         total += 1
-        H, X, tries = build_web(p, q, element_of_order(p, q), rng)
+        H, X, tries = build_web(p, q, elements_of_order(p, q)[0], rng)
         if X is None:
             print(f"p = {p}, q = {q}: no web in {tries} tries")
             continue
@@ -364,7 +354,7 @@ def web_mode(q, lo, hi):
 
 def forward_mode(q, lo, hi):
     for p in primes_with_q(q, lo, hi):
-        r = element_of_order(p, q)
+        r = elements_of_order(p, q)[0]
         m = (p - 1) // q
         H = [pow(r, k, p) for k in range(q)]
         power = {h: k for k, h in enumerate(H)}
@@ -534,9 +524,6 @@ def four_cycles_mode():
                 c4 += 1
         return c, c4
 
-    def is_prime(n):
-        return n > 1 and all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))
-
     for q, limit in [(5, 5000), (7, 3000)]:
         max_ratio = 0.0
         max_p = None
@@ -545,7 +532,7 @@ def four_cycles_mode():
         for p in range(2 * q + 1, limit, 2 * q):
             if not is_prime(p):
                 continue
-            r = next(x for x in range(2, p) if pow(x, q, p) == 1)
+            r = elements_of_order(p, q)[0]
             tot += 1
             best = p
             for k in range(1, (q + 1) // 2):
@@ -573,9 +560,6 @@ def staircase_mode():
     spare axes (a, b, d) added to F_0 = M_0 u M_1 (hole 0), giving a valid
     degree-{2, 4} web with n_2 = 4k + 1 <= (q - 1)/(q + 1) * p.
     """
-    def is_prime(n):
-        return n > 1 and all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))
-
     def check_one(p, s, a, b, d, k):
         verts = [0]
         edges = []
@@ -637,7 +621,7 @@ def staircase_mode():
         for p in range(2 * q + 1, limit, 2 * q):
             if not is_prime(p):
                 continue
-            r = next(x for x in range(2, p) if pow(x, q, p) == 1)
+            r = elements_of_order(p, q)[0]
             tot += 1
             max_n2 = ((q - 1) * p) // (q + 1)
             max_k = (max_n2 - 1) // 4
@@ -670,9 +654,6 @@ def hybrid_mode():
     take K(k) of size ~0.75 * max_n2 and greedily patch each missed component
     of F_0 with a vertex-disjoint square on the spare axes meeting a hit component.
     """
-    def is_prime(n):
-        return n > 1 and all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))
-
     def min_gap_bound(p, a, b, d):
         w = (a + b) % p
         if w == 0:
@@ -725,7 +706,7 @@ def hybrid_mode():
     for p in range(2 * q + 1, limit, 2 * q):
         if not is_prime(p):
             continue
-        r = next(x for x in range(2, p) if pow(x, q, p) == 1)
+        r = elements_of_order(p, q)[0]
         tot += 1
         max_n2 = ((q - 1) * p) // (q + 1)
         target_k = int(0.75 * max_n2) // 4
