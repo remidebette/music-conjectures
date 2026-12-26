@@ -2201,6 +2201,168 @@ lemma card_filter_isSquare_X_pow_five_sub_C [Fintype F] [DecidableEq F]
 
 end UnconditionalFamilies
 
+section TwoTorsion
+
+/-- Every rational Weierstrass point `r ∈ F` (`f(r) = 0`) defines a non-principal ideal class
+`[I_{(r, 0)}]` of exact order `2` in `ClassGroup (HypRing f)` (`char F ≠ 2`, `f` squarefree of
+degree `5`). -/
+theorem orderOf_pointIdeal_eq_two (h2 : (2 : F) ≠ 0) (hf : f.natDegree = 5)
+    (hsqf : Squarefree f) {r : F} (hr : f.eval r = 0) :
+    haveI : IsDomain (HypRing f) := isDomain_of_natDegree_five hf
+    haveI : IsDedekindDomain (HypRing f) := isDedekindDomain_of_squarefree h2 hf hsqf
+    orderOf (ClassGroup.mk0 (⟨pointIdeal (f := f) r 0,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r 0)⟩ : (Ideal (HypRing f))⁰)) = 2 := by
+  have : IsDomain (HypRing f) := isDomain_of_natDegree_five hf
+  have : IsDedekindDomain (HypRing f) := isDedekindDomain_of_squarefree h2 hf hsqf
+  have hf0 : f ≠ 0 := fun h0 => by rw [h0, natDegree_zero] at hf; omega
+  let c := ClassGroup.mk0 (⟨pointIdeal (f := f) r 0,
+    mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r 0)⟩ : (Ideal (HypRing f))⁰)
+  have hsq : c ^ 2 = 1 := by
+    rw [sq, ← map_mul, ClassGroup.mk0_eq_one_iff]
+    refine ⟨⟨X - C r, 0⟩, ?_⟩
+    have := pointIdeal_mul_conj h2 hsqf (x := r) (y := 0) (by simp [hr])
+    rwa [neg_zero] at this
+  have hne : c ≠ 1 := by
+    intro h1
+    obtain ⟨w, hw⟩ := ((ClassGroup.mk0_eq_one_iff _).1 h1).principal
+    let K : Ideal (HypRing f) := pointIdeal r 0
+    have hKconj : K.map (conjHom f) = pointIdeal r 0 := by
+      simpa [neg_zero] using pointIdeal_map_conjHom (f := f) r 0
+    have hmul_lhs : K * K.map (conjHom f) = Ideal.span {⟨X - C r, 0⟩} := by
+      rw [hKconj]
+      simpa [neg_zero] using pointIdeal_mul_conj h2 hsqf (x := r) (y := 0) (by simp [hr])
+    have hmul_rhs : K * K.map (conjHom f) = Ideal.span {⟨w.norm, 0⟩} := by
+      have hKc : K.map (conjHom f) = Ideal.span {w.conj} := by
+        rw [show K = Ideal.span {w} from hw, Ideal.map_span, Set.image_singleton]; rfl
+      rw [hKc, show K = Ideal.span {w} from hw, Ideal.span_mul_span, Set.singleton_mul_singleton,
+        w.mul_conj]
+    obtain ⟨u, hu⟩ := (Ideal.span_singleton_eq_span_singleton.1 (hmul_rhs.symm.trans hmul_lhs)).symm
+    have hu_const := (isUnit_iff_const hf hf0).1 u.isUnit
+    have hnorm_eq : w.norm = (X - C r) * u.val.a := by
+      have := congrArg HypRing.a hu.symm
+      rw [mul_a, hu_const.1, mul_zero, add_zero] at this; exact this
+    have hnorm_deg : w.norm.natDegree = 1 := by
+      rw [hnorm_eq, natDegree_mul (X_sub_C_ne_zero r) hu_const.2.2,
+        natDegree_X_sub_C, hu_const.2.1, add_zero]
+    have hw_ne : w ≠ 0 := fun h0 => by rw [h0, norm_zero, natDegree_zero] at hnorm_deg; omega
+    have hwb0 : w.b = 0 := by
+      by_contra hb; have := (norm_ne_zero_and_deg hf hf0 hw_ne).2.2 hb; omega
+    have hsq_eq : w.a ^ 2 = (X - C r) * u.val.a := by
+      have : w.norm = w.a ^ 2 := by simp [norm, hwb0]
+      rwa [← this]
+    have hwa_ne : w.a ≠ 0 := fun h0 => by
+      rw [h0, zero_pow two_ne_zero] at hsq_eq
+      have := congrArg natDegree hsq_eq
+      rw [natDegree_zero, ← hnorm_eq, hnorm_deg] at this; omega
+    have hm := congrArg (rootMultiplicity r) hsq_eq
+    have hroot_u : ¬ u.val.a.IsRoot r := by
+      rw [IsRoot, show u.val.a = C (u.val.a.coeff 0) from eq_C_of_natDegree_eq_zero hu_const.2.1,
+        eval_C]
+      intro h0; exact hu_const.2.2 (by rw [eq_C_of_natDegree_eq_zero hu_const.2.1, h0, map_zero])
+    rw [show w.a ^ 2 = w.a * w.a from sq w.a, rootMultiplicity_mul (mul_ne_zero hwa_ne hwa_ne),
+      rootMultiplicity_mul (mul_ne_zero (X_sub_C_ne_zero r) hu_const.2.2),
+      rootMultiplicity_X_sub_C_self, rootMultiplicity_eq_zero hroot_u] at hm
+    omega
+  have hdvd : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
+  have hne1 : orderOf c ≠ 1 := fun h1 => hne (orderOf_eq_one_iff.1 h1)
+  have hpos : 0 < orderOf c := Nat.pos_of_dvd_of_pos hdvd (by decide)
+  have hle : orderOf c ≤ 2 := Nat.le_of_dvd (by decide) hdvd
+  change orderOf c = 2
+  omega
+
+/-- **Non-cyclicity / `2`-rank `≥ 2`:** any two distinct rational roots `r₁ ≠ r₂` of `f` give a
+Klein four-group `{1, c₁, c₂, c₁ c₂} ≅ (ℤ / 2)²` inside `ClassGroup (HypRing f)`. -/
+theorem exists_klein_four_subgroup (h2 : (2 : F) ≠ 0) (hf : f.natDegree = 5)
+    (hsqf : Squarefree f) {r₁ r₂ : F} (hne : r₁ ≠ r₂)
+    (hr1 : f.eval r₁ = 0) (hr2 : f.eval r₂ = 0) :
+    haveI : IsDomain (HypRing f) := isDomain_of_natDegree_five hf
+    haveI : IsDedekindDomain (HypRing f) := isDedekindDomain_of_squarefree h2 hf hsqf
+    let c₁ := ClassGroup.mk0 (⟨pointIdeal (f := f) r₁ 0,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r₁ 0)⟩ : (Ideal (HypRing f))⁰)
+    let c₂ := ClassGroup.mk0 (⟨pointIdeal (f := f) r₂ 0,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r₂ 0)⟩ : (Ideal (HypRing f))⁰)
+    c₁ ^ 2 = 1 ∧ c₂ ^ 2 = 1 ∧ c₁ ≠ 1 ∧ c₂ ≠ 1 ∧ c₁ ≠ c₂ ∧ c₁ * c₂ ≠ 1 := by
+  have : IsDomain (HypRing f) := isDomain_of_natDegree_five hf
+  have : IsDedekindDomain (HypRing f) := isDedekindDomain_of_squarefree h2 hf hsqf
+  have hf0 : f ≠ 0 := fun h0 => by rw [h0, natDegree_zero] at hf; omega
+  let c₁ := ClassGroup.mk0 (⟨pointIdeal (f := f) r₁ 0,
+    mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r₁ 0)⟩ : (Ideal (HypRing f))⁰)
+  let c₂ := ClassGroup.mk0 (⟨pointIdeal (f := f) r₂ 0,
+    mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r₂ 0)⟩ : (Ideal (HypRing f))⁰)
+  have hord1 : orderOf c₁ = 2 := orderOf_pointIdeal_eq_two h2 hf hsqf hr1
+  have hord2 : orderOf c₂ = 2 := orderOf_pointIdeal_eq_two h2 hf hsqf hr2
+  have hc1_sq : c₁ ^ 2 = 1 := by rw [← hord1]; exact pow_orderOf_eq_one c₁
+  have hc2_sq : c₂ ^ 2 = 1 := by rw [← hord2]; exact pow_orderOf_eq_one c₂
+  have hc1_ne : c₁ ≠ 1 := fun h1 => by rw [orderOf_eq_one_iff.2 h1] at hord1; omega
+  have hc2_ne : c₂ ≠ 1 := fun h1 => by rw [orderOf_eq_one_iff.2 h1] at hord2; omega
+  have hprod_ne : c₁ * c₂ ≠ 1 := by
+    intro h1
+    rw [show c₁ * c₂ = ClassGroup.mk0 ((⟨pointIdeal (f := f) r₁ 0,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r₁ 0)⟩ : (Ideal (HypRing f))⁰) *
+      ⟨pointIdeal (f := f) r₂ 0,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero r₂ 0)⟩) from (map_mul _ _ _).symm] at h1
+    obtain ⟨w, hw⟩ := ((ClassGroup.mk0_eq_one_iff _).1 h1).principal
+    let K : Ideal (HypRing f) := pointIdeal r₁ 0 * pointIdeal r₂ 0
+    have hKconj : K.map (conjHom f) = pointIdeal r₁ 0 * pointIdeal r₂ 0 := by
+      simp only [K, Ideal.map_mul, pointIdeal_map_conjHom, neg_zero]
+    have hmul_lhs : K * K.map (conjHom f) = Ideal.span {⟨(X - C r₁) * (X - C r₂), 0⟩} := by
+      rw [hKconj]
+      calc (pointIdeal r₁ 0 * pointIdeal r₂ 0) * (pointIdeal r₁ 0 * pointIdeal r₂ 0)
+          = (pointIdeal r₁ 0 * pointIdeal r₁ 0) * (pointIdeal r₂ 0 * pointIdeal r₂ 0) := by ring
+        _ = Ideal.span {⟨X - C r₁, 0⟩} * Ideal.span {⟨X - C r₂, 0⟩} := by
+              have e1 : (pointIdeal r₁ 0 : Ideal (HypRing f)) * pointIdeal r₁ 0 =
+                  Ideal.span {⟨X - C r₁, 0⟩} := by
+                simpa [neg_zero] using pointIdeal_mul_conj h2 hsqf (x := r₁) (y := 0) (by simp [hr1])
+              have e2 : (pointIdeal r₂ 0 : Ideal (HypRing f)) * pointIdeal r₂ 0 =
+                  Ideal.span {⟨X - C r₂, 0⟩} := by
+                simpa [neg_zero] using pointIdeal_mul_conj h2 hsqf (x := r₂) (y := 0) (by simp [hr2])
+              rw [e1, e2]
+        _ = Ideal.span {⟨(X - C r₁) * (X - C r₂), 0⟩} := by
+              simp only [Ideal.span_mul_span, Set.singleton_mul_singleton]
+              congr 1; congr 1; exact hext (by simp) (by simp)
+    have hmul_rhs : K * K.map (conjHom f) = Ideal.span {⟨w.norm, 0⟩} := by
+      have hKc : K.map (conjHom f) = Ideal.span {w.conj} := by
+        rw [show K = Ideal.span {w} from hw, Ideal.map_span, Set.image_singleton]; rfl
+      rw [hKc, show K = Ideal.span {w} from hw, Ideal.span_mul_span, Set.singleton_mul_singleton,
+        w.mul_conj]
+    obtain ⟨u, hu⟩ := (Ideal.span_singleton_eq_span_singleton.1 (hmul_rhs.symm.trans hmul_lhs)).symm
+    have hu_const := (isUnit_iff_const hf hf0).1 u.isUnit
+    have hnorm_eq : w.norm = (X - C r₁) * (X - C r₂) * u.val.a := by
+      have := congrArg HypRing.a hu.symm
+      rw [mul_a, hu_const.1, mul_zero, add_zero] at this; exact this
+    have hnorm_deg : w.norm.natDegree = 2 := by
+      rw [hnorm_eq, natDegree_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)) hu_const.2.2,
+        natDegree_mul (X_sub_C_ne_zero _) (X_sub_C_ne_zero _), natDegree_X_sub_C, natDegree_X_sub_C,
+        hu_const.2.1, add_zero]
+    have hw_ne : w ≠ 0 := fun h0 => by rw [h0, norm_zero, natDegree_zero] at hnorm_deg; omega
+    have hwb0 : w.b = 0 := by
+      by_contra hb; have := (norm_ne_zero_and_deg hf hf0 hw_ne).2.2 hb; omega
+    have hsq_eq : w.a ^ 2 = (X - C r₁) * (X - C r₂) * u.val.a := by
+      have : w.norm = w.a ^ 2 := by simp [norm, hwb0]
+      rwa [← this]
+    have hwa_ne : w.a ≠ 0 := fun h0 => by
+      rw [h0, zero_pow two_ne_zero] at hsq_eq
+      have := congrArg natDegree hsq_eq
+      rw [natDegree_zero, ← hnorm_eq, hnorm_deg] at this; omega
+    have hm := congrArg (rootMultiplicity r₁) hsq_eq
+    have hroot2 : ¬ (X - C r₂).IsRoot r₁ := by
+      simp only [IsRoot, eval_sub, eval_X, eval_C, sub_eq_zero]; exact hne
+    have hroot_u : ¬ u.val.a.IsRoot r₁ := by
+      rw [IsRoot, show u.val.a = C (u.val.a.coeff 0) from eq_C_of_natDegree_eq_zero hu_const.2.1,
+        eval_C]
+      intro h0; exact hu_const.2.2 (by rw [eq_C_of_natDegree_eq_zero hu_const.2.1, h0, map_zero])
+    rw [show w.a ^ 2 = w.a * w.a from sq w.a, rootMultiplicity_mul (mul_ne_zero hwa_ne hwa_ne),
+      rootMultiplicity_mul (mul_ne_zero (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _))
+        hu_const.2.2),
+      rootMultiplicity_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)),
+      rootMultiplicity_X_sub_C_self, rootMultiplicity_eq_zero hroot2,
+      rootMultiplicity_eq_zero hroot_u] at hm
+    omega
+  have hc12_ne : c₁ ≠ c₂ := fun e => hprod_ne (by rw [e, ← sq, hc2_sq])
+  exact ⟨hc1_sq, hc2_sq, hc1_ne, hc2_ne, hc12_ne, hprod_ne⟩
+
+end TwoTorsion
+
 end HypRing
 
 end HypRingDef

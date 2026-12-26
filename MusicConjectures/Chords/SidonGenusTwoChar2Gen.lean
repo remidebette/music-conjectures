@@ -2002,6 +2002,183 @@ theorem finite_and_natCard_classGroup_le [Fintype F] [DecidableEq F]
 
 end ClassGroupBound
 
+section TwoTorsion
+
+/-- Helper: `I_{(x₁, y₁)} * I_{(x₂, y₂)}` is non-principal whenever `x₁ ≠ x₂` (and also
+`I_{(x, y)}` is non-principal), because `deg(N(w)) ∈ {2, 4} < 5` forces `w.b = 0` and a
+single linear factor `(X - x₁)` cannot have even multiplicity. -/
+private lemma pointIdeal_not_principal (h2 : (2 : F) = 0) (hh_ne : h ≠ 0) (hh : h.natDegree ≤ 2)
+    (hf : f.natDegree = 5) (hsm : IsCoprime h (h.derivative ^ 2 * f + f.derivative ^ 2))
+    {x y : F} (hpt : y ^ 2 + h.eval x * y = f.eval x) :
+    haveI : IsDomain (HypRing h f) := isDomain_of_deg h2 hh hf
+    haveI : IsDedekindDomain (HypRing h f) := isDedekindDomain h2 hh_ne hh hf hsm
+    ClassGroup.mk0 (⟨pointIdeal (h := h) (f := f) x y,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x y)⟩ : (Ideal (HypRing h f))⁰) ≠ 1 := by
+  have : IsDomain (HypRing h f) := isDomain_of_deg h2 hh hf
+  have : IsDedekindDomain (HypRing h f) := isDedekindDomain h2 hh_ne hh hf hsm
+  have hf0 : f ≠ 0 := fun h0 => by rw [h0, natDegree_zero] at hf; omega
+  intro h1
+  obtain ⟨w, hw⟩ := ((ClassGroup.mk0_eq_one_iff _).1 h1).principal
+  let K : Ideal (HypRing h f) := pointIdeal x y
+  have hKconj : K.map (conjHom h f h2) = pointIdeal x (y + h.eval x) :=
+    pointIdeal_map_conjHom h2 x y
+  have hmul_lhs : K * K.map (conjHom h f h2) = Ideal.span {⟨X - C x, 0⟩} := by
+    rw [hKconj]; exact pointIdeal_mul_conj h2 hsm hpt
+  have hmul_rhs : K * K.map (conjHom h f h2) = Ideal.span {⟨w.norm, 0⟩} := by
+    have hKc : K.map (conjHom h f h2) = Ideal.span {w.conj} := by
+      rw [show K = Ideal.span {w} from hw, Ideal.map_span, Set.image_singleton]; rfl
+    rw [hKc, show K = Ideal.span {w} from hw, Ideal.span_mul_span, Set.singleton_mul_singleton,
+      w.mul_conj h2]
+  obtain ⟨u, hu⟩ := (Ideal.span_singleton_eq_span_singleton.1 (hmul_rhs.symm.trans hmul_lhs)).symm
+  have hu_const := (isUnit_iff_const h2 hh hf hf0).1 u.isUnit
+  have hnorm_eq : w.norm = (X - C x) * u.val.a := by
+    have := congrArg HypRing.a hu.symm
+    rw [mul_a, hu_const.1, mul_zero, add_zero] at this; exact this
+  have hnorm_deg : w.norm.natDegree = 1 := by
+    rw [hnorm_eq, natDegree_mul (X_sub_C_ne_zero x) hu_const.2.2,
+      natDegree_X_sub_C, hu_const.2.1, add_zero]
+  have hw_ne : w ≠ 0 := fun h0 => by rw [h0, norm_zero, natDegree_zero] at hnorm_deg; omega
+  have hwb0 : w.b = 0 := by
+    by_contra hb; have := (norm_ne_zero_and_deg hh hf hf0 hw_ne).2.2 hb; omega
+  have hsq_eq : w.a ^ 2 = (X - C x) * u.val.a := by
+    have : w.norm = w.a ^ 2 := by simp [norm, hwb0]
+    rwa [← this]
+  have hwa_ne : w.a ≠ 0 := fun h0 => by
+    rw [h0, zero_pow two_ne_zero] at hsq_eq
+    have := congrArg natDegree hsq_eq
+    rw [natDegree_zero, ← hnorm_eq, hnorm_deg] at this; omega
+  have hm := congrArg (rootMultiplicity x) hsq_eq
+  have hroot_u : ¬ u.val.a.IsRoot x := by
+    rw [IsRoot, show u.val.a = C (u.val.a.coeff 0) from eq_C_of_natDegree_eq_zero hu_const.2.1,
+      eval_C]
+    intro h0; exact hu_const.2.2 (by rw [eq_C_of_natDegree_eq_zero hu_const.2.1, h0, map_zero])
+  rw [show w.a ^ 2 = w.a * w.a from sq w.a, rootMultiplicity_mul (mul_ne_zero hwa_ne hwa_ne),
+    rootMultiplicity_mul (mul_ne_zero (X_sub_C_ne_zero x) hu_const.2.2),
+    rootMultiplicity_X_sub_C_self, rootMultiplicity_eq_zero hroot_u] at hm
+  omega
+
+/-- Every ramified Weierstrass point `x ∈ F` with `h(x) = 0` and `y² = f(x)` defines an exact
+`2`-torsion class `[I_{(x, y)}] ∈ ClassGroup (HypRing h f)`. -/
+theorem orderOf_pointIdeal_eq_two (h2 : (2 : F) = 0) (hh_ne : h ≠ 0) (hh : h.natDegree ≤ 2)
+    (hf : f.natDegree = 5) (hsm : IsCoprime h (h.derivative ^ 2 * f + f.derivative ^ 2))
+    {x y : F} (hhx : h.eval x = 0) (hy : y ^ 2 = f.eval x) :
+    haveI : IsDomain (HypRing h f) := isDomain_of_deg h2 hh hf
+    haveI : IsDedekindDomain (HypRing h f) := isDedekindDomain h2 hh_ne hh hf hsm
+    orderOf (ClassGroup.mk0 (⟨pointIdeal (h := h) (f := f) x y,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x y)⟩ : (Ideal (HypRing h f))⁰)) = 2 := by
+  have : IsDomain (HypRing h f) := isDomain_of_deg h2 hh hf
+  have : IsDedekindDomain (HypRing h f) := isDedekindDomain h2 hh_ne hh hf hsm
+  have hpt : y ^ 2 + h.eval x * y = f.eval x := by rw [hhx, zero_mul, add_zero]; exact hy
+  let c := ClassGroup.mk0 (⟨pointIdeal (h := h) (f := f) x y,
+    mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x y)⟩ : (Ideal (HypRing h f))⁰)
+  have hne : c ≠ 1 := pointIdeal_not_principal h2 hh_ne hh hf hsm hpt
+  have hsq : c ^ 2 = 1 := by
+    rw [sq, ← map_mul, ClassGroup.mk0_eq_one_iff]
+    refine ⟨⟨X - C x, 0⟩, ?_⟩
+    have := pointIdeal_mul_conj h2 hsm hpt
+    rwa [hhx, add_zero] at this
+  have hdvd : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
+  have hne1 : orderOf c ≠ 1 := fun h1 => hne (orderOf_eq_one_iff.1 h1)
+  have hpos : 0 < orderOf c := Nat.pos_of_dvd_of_pos hdvd (by decide)
+  have hle : orderOf c ≤ 2 := Nat.le_of_dvd (by decide) hdvd
+  change orderOf c = 2
+  omega
+
+/-- **Non-cyclicity / `2`-rank `≥ 2`:** whenever `h` has two distinct roots `x₁ ≠ x₂` in `F`
+with `y₁² = f(x₁)` and `y₂² = f(x₂)`, the classes `c₁ = [I_{(x₁, y₁)}]` and `c₂ = [I_{(x₂, y₂)}]`
+form a Klein four-group `{1, c₁, c₂, c₁ c₂} ≅ (ℤ / 2)²` inside `ClassGroup (HypRing h f)`. -/
+theorem exists_klein_four_subgroup (h2 : (2 : F) = 0) (hh_ne : h ≠ 0) (hh : h.natDegree ≤ 2)
+    (hf : f.natDegree = 5) (hsm : IsCoprime h (h.derivative ^ 2 * f + f.derivative ^ 2))
+    {x₁ x₂ y₁ y₂ : F} (hne : x₁ ≠ x₂) (hh1 : h.eval x₁ = 0) (hh2 : h.eval x₂ = 0)
+    (hy1 : y₁ ^ 2 = f.eval x₁) (hy2 : y₂ ^ 2 = f.eval x₂) :
+    haveI : IsDomain (HypRing h f) := isDomain_of_deg h2 hh hf
+    haveI : IsDedekindDomain (HypRing h f) := isDedekindDomain h2 hh_ne hh hf hsm
+    let c₁ := ClassGroup.mk0 (⟨pointIdeal (h := h) (f := f) x₁ y₁,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x₁ y₁)⟩ : (Ideal (HypRing h f))⁰)
+    let c₂ := ClassGroup.mk0 (⟨pointIdeal (h := h) (f := f) x₂ y₂,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x₂ y₂)⟩ : (Ideal (HypRing h f))⁰)
+    c₁ ^ 2 = 1 ∧ c₂ ^ 2 = 1 ∧ c₁ ≠ 1 ∧ c₂ ≠ 1 ∧ c₁ ≠ c₂ ∧ c₁ * c₂ ≠ 1 := by
+  have : IsDomain (HypRing h f) := isDomain_of_deg h2 hh hf
+  have : IsDedekindDomain (HypRing h f) := isDedekindDomain h2 hh_ne hh hf hsm
+  have hf0 : f ≠ 0 := fun h0 => by rw [h0, natDegree_zero] at hf; omega
+  have hpt1 : y₁ ^ 2 + h.eval x₁ * y₁ = f.eval x₁ := by rw [hh1, zero_mul, add_zero]; exact hy1
+  have hpt2 : y₂ ^ 2 + h.eval x₂ * y₂ = f.eval x₂ := by rw [hh2, zero_mul, add_zero]; exact hy2
+  let c₁ := ClassGroup.mk0 (⟨pointIdeal (h := h) (f := f) x₁ y₁,
+    mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x₁ y₁)⟩ : (Ideal (HypRing h f))⁰)
+  let c₂ := ClassGroup.mk0 (⟨pointIdeal (h := h) (f := f) x₂ y₂,
+    mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x₂ y₂)⟩ : (Ideal (HypRing h f))⁰)
+  have hc1_sq : c₁ ^ 2 = 1 := by
+    rw [sq, ← map_mul, ClassGroup.mk0_eq_one_iff]
+    refine ⟨⟨X - C x₁, 0⟩, ?_⟩; have := pointIdeal_mul_conj h2 hsm hpt1; rwa [hh1, add_zero] at this
+  have hc2_sq : c₂ ^ 2 = 1 := by
+    rw [sq, ← map_mul, ClassGroup.mk0_eq_one_iff]
+    refine ⟨⟨X - C x₂, 0⟩, ?_⟩; have := pointIdeal_mul_conj h2 hsm hpt2; rwa [hh2, add_zero] at this
+  have hc1_ne : c₁ ≠ 1 := pointIdeal_not_principal h2 hh_ne hh hf hsm hpt1
+  have hc2_ne : c₂ ≠ 1 := pointIdeal_not_principal h2 hh_ne hh hf hsm hpt2
+  have hprod_ne : c₁ * c₂ ≠ 1 := by
+    intro h1
+    rw [show c₁ * c₂ = ClassGroup.mk0 ((⟨pointIdeal (h := h) (f := f) x₁ y₁,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x₁ y₁)⟩ : (Ideal (HypRing h f))⁰) *
+      ⟨pointIdeal (h := h) (f := f) x₂ y₂,
+      mem_nonZeroDivisors_iff_ne_zero.2 (pointIdeal_ne_zero x₂ y₂)⟩) from (map_mul _ _ _).symm] at h1
+    obtain ⟨w, hw⟩ := ((ClassGroup.mk0_eq_one_iff _).1 h1).principal
+    let K : Ideal (HypRing h f) := pointIdeal x₁ y₁ * pointIdeal x₂ y₂
+    have hKconj : K.map (conjHom h f h2) = pointIdeal x₁ y₁ * pointIdeal x₂ y₂ := by
+      simp only [K, Ideal.map_mul, pointIdeal_map_conjHom, hh1, hh2, add_zero]
+    have hmul_lhs : K * K.map (conjHom h f h2) = Ideal.span {⟨(X - C x₁) * (X - C x₂), 0⟩} := by
+      rw [hKconj]
+      calc (pointIdeal x₁ y₁ * pointIdeal x₂ y₂) * (pointIdeal x₁ y₁ * pointIdeal x₂ y₂)
+          = (pointIdeal x₁ y₁ * pointIdeal x₁ y₁) * (pointIdeal x₂ y₂ * pointIdeal x₂ y₂) := by ring
+        _ = Ideal.span {⟨X - C x₁, 0⟩} * Ideal.span {⟨X - C x₂, 0⟩} := by
+              have e1 := pointIdeal_mul_conj h2 hsm hpt1; rw [hh1, add_zero] at e1
+              have e2 := pointIdeal_mul_conj h2 hsm hpt2; rw [hh2, add_zero] at e2
+              rw [e1, e2]
+        _ = Ideal.span {⟨(X - C x₁) * (X - C x₂), 0⟩} := by
+              simp only [Ideal.span_mul_span, Set.singleton_mul_singleton]
+              congr 1; congr 1; exact hext (by simp) (by simp)
+    have hmul_rhs : K * K.map (conjHom h f h2) = Ideal.span {⟨w.norm, 0⟩} := by
+      have hKc : K.map (conjHom h f h2) = Ideal.span {w.conj} := by
+        rw [show K = Ideal.span {w} from hw, Ideal.map_span, Set.image_singleton]; rfl
+      rw [hKc, show K = Ideal.span {w} from hw, Ideal.span_mul_span, Set.singleton_mul_singleton,
+        w.mul_conj h2]
+    obtain ⟨u, hu⟩ := (Ideal.span_singleton_eq_span_singleton.1 (hmul_rhs.symm.trans hmul_lhs)).symm
+    have hu_const := (isUnit_iff_const h2 hh hf hf0).1 u.isUnit
+    have hnorm_eq : w.norm = (X - C x₁) * (X - C x₂) * u.val.a := by
+      have := congrArg HypRing.a hu.symm
+      rw [mul_a, hu_const.1, mul_zero, add_zero] at this; exact this
+    have hnorm_deg : w.norm.natDegree = 2 := by
+      rw [hnorm_eq, natDegree_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)) hu_const.2.2,
+        natDegree_mul (X_sub_C_ne_zero _) (X_sub_C_ne_zero _), natDegree_X_sub_C, natDegree_X_sub_C,
+        hu_const.2.1, add_zero]
+    have hw_ne : w ≠ 0 := fun h0 => by rw [h0, norm_zero, natDegree_zero] at hnorm_deg; omega
+    have hwb0 : w.b = 0 := by
+      by_contra hb; have := (norm_ne_zero_and_deg hh hf hf0 hw_ne).2.2 hb; omega
+    have hsq_eq : w.a ^ 2 = (X - C x₁) * (X - C x₂) * u.val.a := by
+      have : w.norm = w.a ^ 2 := by simp [norm, hwb0]
+      rwa [← this]
+    have hwa_ne : w.a ≠ 0 := fun h0 => by
+      rw [h0, zero_pow two_ne_zero] at hsq_eq
+      have := congrArg natDegree hsq_eq
+      rw [natDegree_zero, ← hnorm_eq, hnorm_deg] at this; omega
+    have hm := congrArg (rootMultiplicity x₁) hsq_eq
+    have hroot2 : ¬ (X - C x₂).IsRoot x₁ := by
+      simp only [IsRoot, eval_sub, eval_X, eval_C, sub_eq_zero]; exact hne
+    have hroot_u : ¬ u.val.a.IsRoot x₁ := by
+      rw [IsRoot, show u.val.a = C (u.val.a.coeff 0) from eq_C_of_natDegree_eq_zero hu_const.2.1,
+        eval_C]
+      intro h0; exact hu_const.2.2 (by rw [eq_C_of_natDegree_eq_zero hu_const.2.1, h0, map_zero])
+    rw [show w.a ^ 2 = w.a * w.a from sq w.a, rootMultiplicity_mul (mul_ne_zero hwa_ne hwa_ne),
+      rootMultiplicity_mul (mul_ne_zero (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _))
+        hu_const.2.2),
+      rootMultiplicity_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)),
+      rootMultiplicity_X_sub_C_self, rootMultiplicity_eq_zero hroot2,
+      rootMultiplicity_eq_zero hroot_u] at hm
+    omega
+  have hc12_ne : c₁ ≠ c₂ := fun e => hprod_ne (by rw [e, ← sq, hc2_sq])
+  exact ⟨hc1_sq, hc2_sq, hc1_ne, hc2_ne, hc12_ne, hprod_ne⟩
+
+end TwoTorsion
+
 end HypRing
 
 end HypRingDef

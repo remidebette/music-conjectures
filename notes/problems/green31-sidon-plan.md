@@ -259,6 +259,10 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
     - `abelianStatement_of_addEquiv_genusTwo_odd`: 2-parameter family
       `C : y² = x⁵ + a x³ + b x` (`b ≠ 0`, `a² - 4b ≠ 0`) over every `𝔽_q` with
       `¬ IsSquare (-1 : F)` (i.e. `q ≡ 3 (mod 4)`, so `f(-x) = -f(x)` forces `2 |S| ≥ q + 1`).
+  - **Exact `2`-torsion and non-cyclicity (`orderOf_pointIdeal_eq_two`,
+    `exists_klein_four_subgroup`):** every rational root of `f` gives an exact order-`2` class,
+    and any two distinct rational roots generate a Klein four-group `{1, c₁, c₂, c₁ c₂} ≅ (ℤ/2)²`
+    inside `ClassGroup (HypRing f)`.
 
 ### 1e. Characteristic-2 genus-2 Jacobians `y² + y = f(x)` (`SidonGenusTwoChar2.lean`)
 
@@ -289,7 +293,10 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   points `h(x) = 0`), `exists_isBabaiSosSidon_classGroup`, `exists_reduced_mumford_rep`, and
   `finite_and_natCard_classGroup_le` (`≤ 4 q²`), wired via
   `abelianStatement_of_surjective_genusTwoChar2Gen` and
-  `abelianStatement_of_addEquiv_genusTwoChar2Gen`.
+  `abelianStatement_of_addEquiv_genusTwoChar2Gen`. Also proves exact `2`-torsion and non-cyclicity
+  (`orderOf_pointIdeal_eq_two`, `exists_klein_four_subgroup`): every root of `h` gives an order-`2`
+  class, and any two distinct roots of `h` generate a Klein four-group `(ℤ/2)²` in
+  `ClassGroup (HypRing h f)`.
 - **Explicit small-curve Jacobian checks (Python / Cantor composition):**
   - `𝔽_4, y² + y = x⁵`: `|J| = 25`, all affine points have order `5` (`(ℤ/5)²`);
   - `𝔽_16, y² + y = x⁵`: maximal curve (`|S| = 16 / 16`), `|J| = 625`, all `16` points have
@@ -364,4 +371,8 @@ dividing `4`, and `2 G = {0} × im(a ↦ f a a)` of size `2 ^ r`, giving
   has dim `4 = codim`), `r = 1`: `32.6%`, `r ≥ 2`: `0/3000`. The structured form
   `L(u) L(v) + u A(v) + A(u) v` hits `4/1000` for `m = 4, r = 2` (`L = x + x⁴`), `0/1000` for
   `m = 4, r ∈ {1, 3}`, and `0/500` for `m = 5, r ∈ {1, 4}`. On `L(u) L(v)` with section
-  `h(u) = α u^d` on `m = 4` or `α u⁻¹` on `m = 4, 6`, `0` hits were found.)*
+  `h(u) = α u^d` on `m = 4` or `α u⁻¹` on `m = 4, 6`, `0` hits were found. On
+  `u v + c u^h v^h + α (u v^{2^j} + u^{2^j} v)` (`c^{h+1} = 1`, `r = g`), `0` hits for all
+  `1 ≤ j < m` at `m = 4, 6`; `2`-term alternating `α(uv²+u²v) + β(uv⁴+u⁴v)` also gave `0` hits at
+  `m = 4, 6`; monomial sections `{(a, β a^d)}` in `TwistedProd (u v + u^h v^h)` gave `0` hits at
+  `m = 4, g = 2`.)*
