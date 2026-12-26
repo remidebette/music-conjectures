@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonTwistedTwo
 
@@ -550,163 +551,24 @@ end Koblitz16
 section CurveF25
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+local instance : Fact (¬ IsSquare (3 : ZMod 5)) := ⟨by decide⟩
 
-/-- The finite field `𝔽₂₅ = 𝔽₅[t] / (t² - 3)` (`t² = -2 = 3 mod 5`). -/
-@[ext]
-structure F25 where
-  a : ZMod 5
-  b : ZMod 5
-deriving DecidableEq
+/-- The finite field `𝔽₂₅ = 𝔽₅[t] / (t² - 3)`, reusing Mathlib's `QuadraticAlgebra (ZMod 5) 3 0`. -/
+abbrev F25 := QuadraticAlgebra (ZMod 5) 3 0
 
-def f25Equiv : F25 ≃ ZMod 5 × ZMod 5 where
-  toFun x := (x.a, x.b)
-  invFun p := ⟨p.1, p.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+instance : Fintype F25 := Fintype.ofEquiv _ (QuadraticAlgebra.equivProd (3 : ZMod 5) 0).symm
 
-instance : Fintype F25 := Fintype.ofEquiv _ f25Equiv.symm
-
-def f25Add (x y : F25) : F25 := ⟨x.a + y.a, x.b + y.b⟩
-def f25Neg (x : F25) : F25 := ⟨-x.a, -x.b⟩
-def f25Mul (x y : F25) : F25 := ⟨x.a * y.a + 3 * x.b * y.b, x.a * y.b + x.b * y.a⟩
-def f25Norm (x : F25) : ZMod 5 := x.a ^ 2 - 3 * x.b ^ 2
-def f25Inv (x : F25) : F25 := ⟨x.a / f25Norm x, -x.b / f25Norm x⟩
-
-instance : Zero F25 := ⟨⟨0, 0⟩⟩
-instance : One F25 := ⟨⟨1, 0⟩⟩
-instance : Add F25 := ⟨f25Add⟩
-instance : Neg F25 := ⟨f25Neg⟩
-instance : Mul F25 := ⟨f25Mul⟩
-instance : Inv F25 := ⟨f25Inv⟩
-
-private lemma f25Norm_ne_zero : ∀ x : F25, x ≠ 0 → f25Norm x ≠ 0 := by decide
-
-instance : Field F25 where
-  add_assoc x y z := by ext <;> exact add_assoc _ _ _
-  zero_add x := by ext <;> exact zero_add _
-  add_zero x := by ext <;> exact add_zero _
-  add_comm x y := by ext <;> exact add_comm _ _
-  neg_add_cancel x := by ext <;> exact neg_add_cancel _
-  nsmul := nsmulRec
-  zsmul := zsmulRec
-  zero_mul x := by
-    ext
-    · change (0 : ZMod 5) * x.a + 3 * 0 * x.b = 0; ring
-    · change (0 : ZMod 5) * x.b + 0 * x.a = 0; ring
-  mul_zero x := by
-    ext
-    · change x.a * (0 : ZMod 5) + 3 * x.b * 0 = 0; ring
-    · change x.a * (0 : ZMod 5) + x.b * 0 = 0; ring
-  one_mul x := by
-    ext
-    · change (1 : ZMod 5) * x.a + 3 * 0 * x.b = x.a; ring
-    · change (1 : ZMod 5) * x.b + 0 * x.a = x.b; ring
-  mul_one x := by
-    ext
-    · change x.a * (1 : ZMod 5) + 3 * x.b * 0 = x.a; ring
-    · change x.a * (0 : ZMod 5) + x.b * 1 = x.b; ring
-  mul_comm x y := by
-    ext
-    · change x.a * y.a + 3 * x.b * y.b = y.a * x.a + 3 * y.b * x.b; ring
-    · change x.a * y.b + x.b * y.a = y.a * x.b + y.b * x.a; ring
-  mul_assoc x y z := by
-    ext
-    · change (x.a * y.a + 3 * x.b * y.b) * z.a + 3 * (x.a * y.b + x.b * y.a) * z.b =
-        x.a * (y.a * z.a + 3 * y.b * z.b) + 3 * x.b * (y.a * z.b + y.b * z.a); ring
-    · change (x.a * y.a + 3 * x.b * y.b) * z.b + (x.a * y.b + x.b * y.a) * z.a =
-        x.a * (y.a * z.b + y.b * z.a) + x.b * (y.a * z.a + 3 * y.b * z.b); ring
-  left_distrib x y z := by
-    ext
-    · change x.a * (y.a + z.a) + 3 * x.b * (y.b + z.b) =
-        (x.a * y.a + 3 * x.b * y.b) + (x.a * z.a + 3 * x.b * z.b); ring
-    · change x.a * (y.b + z.b) + x.b * (y.a + z.a) =
-        (x.a * y.b + x.b * y.a) + (x.a * z.b + x.b * z.a); ring
-  right_distrib x y z := by
-    ext
-    · change (x.a + y.a) * z.a + 3 * (x.b + y.b) * z.b =
-        (x.a * z.a + 3 * x.b * z.b) + (y.a * z.a + 3 * y.b * z.b); ring
-    · change (x.a + y.a) * z.b + (x.b + y.b) * z.a =
-        (x.a * z.b + x.b * z.a) + (y.a * z.b + y.b * z.a); ring
-  exists_pair_ne := ⟨0, 1, by decide⟩
-  mul_inv_cancel x hx := by
-    have hn : f25Norm x ≠ 0 := f25Norm_ne_zero x hx
-    ext
-    · change x.a * (x.a / f25Norm x) + 3 * x.b * (-x.b / f25Norm x) = 1
-      have : x.a * (x.a / f25Norm x) + 3 * x.b * (-x.b / f25Norm x) =
-          (x.a ^ 2 - 3 * x.b ^ 2) / f25Norm x := by field_simp [hn]; ring
-      rw [this]; exact div_self hn
-    · change x.a * (-x.b / f25Norm x) + x.b * (x.a / f25Norm x) = 0
-      field_simp [hn]; ring
-  inv_zero := by
-    ext
-    · change (0 : ZMod 5) / f25Norm 0 = 0; simp
-    · change -(0 : ZMod 5) / f25Norm 0 = 0; simp
-  nnqsmul := _
-  qsmul := _
-
-private lemma f25_natCast (n : ℕ) : (n : F25) = ⟨(n : ZMod 5), 0⟩ := by
-  induction n with
-  | zero => exact rfl
-  | succ n ih =>
-    rw [Nat.cast_succ, ih, Nat.cast_succ]
-    ext
-    · change (n : ZMod 5) + 1 = (n : ZMod 5) + 1; rfl
-    · change (0 : ZMod 5) + 0 = 0; ring
-
-instance : CharP F25 5 where
-  cast_eq_zero_iff n := by
-    rw [f25_natCast]
-    constructor
-    · intro h
-      have ha : (n : ZMod 5) = 0 := by
-        have := congrArg F25.a h
-        simpa [show (0 : F25) = ⟨0, 0⟩ from rfl] using this
-      exact (ZMod.natCast_eq_zero_iff n 5).1 ha
-    · intro hdvd
-      have ha : (n : ZMod 5) = 0 := (ZMod.natCast_eq_zero_iff n 5).2 hdvd
-      ext
-      · change (n : ZMod 5) = 0; exact ha
-      · change (0 : ZMod 5) = 0; rfl
+instance : CharP F25 5 :=
+  charP_of_injective_algebraMap (algebraMap (ZMod 5) F25).injective 5
 
 /-- The elliptic curve `y² = x³ + 2 x + t` over `𝔽₂₅ = 𝔽₅[t] / (t² - 3)`. -/
 def curveF25 : WeierstrassCurve.Affine F25 := ⟨0, 0, 0, ⟨2, 0⟩, ⟨0, 1⟩⟩
 
-private lemma f25_pow_eq (x : F25) : x ^ 2 = f25Mul x x := by rw [sq]; rfl
-private lemma f25_cube_eq (x : F25) : x ^ 3 = f25Mul (f25Mul x x) x := by
-  rw [pow_succ, f25_pow_eq]; rfl
-
 instance : curveF25.IsElliptic := by
   refine ⟨isUnit_iff_ne_zero.2 ?_⟩
   have hΔ : curveF25.Δ = ⟨2, 0⟩ := by
-    have h4 : (4 : F25) = ⟨4, 0⟩ := by simpa using f25_natCast 4
-    have h8 : (8 : F25) = ⟨3, 0⟩ := by
-      have h := f25_natCast 8
-      change (8 : F25) = ⟨((8 : ℕ) : ZMod 5), 0⟩ at h
-      rw [h]; ext <;> decide
-    have h9 : (9 : F25) = ⟨4, 0⟩ := by
-      have h := f25_natCast 9
-      change (9 : F25) = ⟨((9 : ℕ) : ZMod 5), 0⟩ at h
-      rw [h]; ext <;> decide
-    have h27 : (27 : F25) = ⟨2, 0⟩ := by
-      have h := f25_natCast 27
-      change (27 : F25) = ⟨((27 : ℕ) : ZMod 5), 0⟩ at h
-      rw [h]; ext <;> decide
-    have h2 : (2 : F25) = ⟨2, 0⟩ := by simpa using f25_natCast 2
-    have h0 : (0 : F25) = ⟨0, 0⟩ := rfl
-    have hb2 : curveF25.b₂ = ⟨0, 0⟩ := by
-      rw [b₂, curveF25, h4]; exact rfl
-    have hb4 : curveF25.b₄ = ⟨4, 0⟩ := by
-      rw [b₄, curveF25, h2]
-      change f25Add (f25Mul ⟨2, 0⟩ ⟨2, 0⟩) (f25Mul ⟨0, 0⟩ ⟨0, 0⟩) = ⟨4, 0⟩; decide
-    have hb6 : curveF25.b₆ = ⟨0, 4⟩ := by
-      rw [b₆, curveF25, h4]
-      change f25Add (f25Mul ⟨0, 0⟩ ⟨0, 0⟩) (f25Mul ⟨4, 0⟩ ⟨0, 1⟩) = ⟨0, 4⟩; decide
-    rw [Δ, hb2, hb4, hb6, h8, h9, h27]
-    simp only [show (⟨0, 0⟩ : F25) = 0 from rfl, zero_pow (by norm_num : 2 ≠ 0),
-      neg_zero, zero_mul]
-    change f25Add (f25Neg (f25Mul ⟨3, 0⟩ (f25Mul (f25Mul ⟨4, 0⟩ ⟨4, 0⟩) ⟨4, 0⟩)))
-      (f25Neg (f25Mul ⟨2, 0⟩ (f25Mul ⟨0, 4⟩ ⟨0, 4⟩))) = ⟨2, 0⟩
-    decide
+    simp only [Δ, b₂, b₄, b₆, curveF25]
+    ext <;> decide
   rw [hΔ]; decide
 
 noncomputable instance : Fintype curveF25.Point := by
@@ -718,11 +580,10 @@ noncomputable instance : Fintype curveF25.Point := by
 lemma card_curveF25_point : Fintype.card curveF25.Point = 25 := by
   rw [card_point_eq_sum curveF25 (fun _ _ h =>
     short_nonsingular_of_equation curveF25 (p := 5) (by decide) (by decide) (by decide)
-      rfl rfl rfl h) (fun x y => f25Mul y y = f25Add (f25Add (f25Mul (f25Mul x x) x) (f25Mul ⟨2, 0⟩ x)) ⟨0, 1⟩)
+      rfl rfl rfl h) (fun x y => y * y = x * x * x + (⟨2, 0⟩ : F25) * x + ⟨0, 1⟩)
     (fun x y => by
-      simp only [curveF25, WeierstrassCurve.Affine.equation_iff, zero_mul, add_zero, f25_pow_eq,
-        f25_cube_eq]
-      rfl)]
+      simp only [curveF25, WeierstrassCurve.Affine.equation_iff, zero_mul, add_zero]
+      rw [sq, show x ^ 3 = x * x * x by ring])]
   decide
 
 /-- **`GenJacTwo curveF25 ≃+ ZMod 125 × ZMod 5`** (a mixed-exponent non-split group of order `625`
@@ -731,7 +592,7 @@ theorem curveF25_genJacTwo_addEquiv :
     Nonempty (GenJacTwo curveF25 ≃+ ZMod 125 × ZMod 5) := by
   classical
   have hFcard : Fintype.card F25 = 5 ^ 2 := by
-    rw [Fintype.card_congr f25Equiv]; decide
+    rw [Fintype.card_congr (QuadraticAlgebra.equivProd (3 : ZMod 5) 0)]; decide
   obtain ⟨B, hB, -, ⟨e⟩⟩ := odd_prime_genJacTwo_addEquiv curveF25 (p := 5) (m := 2) (r := 2) (M := 1)
     (by decide) (by decide) hFcard (by rw [card_curveF25_point]; norm_num)
     (by omega) (by norm_num)
