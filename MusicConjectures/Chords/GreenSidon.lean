@@ -1110,6 +1110,54 @@ theorem abelianStatement_of_addEquiv_genusTwoChar2Gen {F : Type*} [Field F] [Fin
   rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
   exact (SidonGenusTwoChar2Gen.HypRing.finite_and_natCard_classGroup_le h2 hh_ne hh hf hsm).2
 
+/-- **Unconditional 2-parameter ordinary characteristic-2 genus-2 family
+`y² + (x² + x) y = x⁵ + x³ + a (x⁴ + x²) + c`:** over every finite field `F` of characteristic
+`2` with `¬ ∃ z : F, z² + z = 1` (i.e., `𝔽_{2^m}` with `m` odd), every `a ∈ F`, and every
+`c ∈ F \ {0}`, the curve is smooth with a Klein four-group `(ℤ / 2)²` in its Jacobian, satisfies
+`2 * |S| = |F| + 2`, and every group isomorphic to its Jacobian satisfies `AbelianStatement`. -/
+theorem abelianStatement_of_addEquiv_genusTwoChar2Gen_ordinary {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] {a c : F} (h2 : (2 : F) = 0) (hodd : ¬ ∃ z : F, z ^ 2 + z = 1) (hc : c ≠ 0)
+    [IsDomain (SidonGenusTwoChar2Gen.HypRing (Polynomial.X ^ 2 + Polynomial.X)
+      (Polynomial.X ^ 5 + Polynomial.X ^ 3 +
+        Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c))]
+    (e : G ≃+ Additive (ClassGroup (SidonGenusTwoChar2Gen.HypRing
+      (Polynomial.X ^ 2 + Polynomial.X)
+      (Polynomial.X ^ 5 + Polynomial.X ^ 3 +
+        Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c)))) :
+    AbelianStatement G := by
+  let h : Polynomial F := Polynomial.X ^ 2 + Polynomial.X
+  let f : Polynomial F := Polynomial.X ^ 5 + Polynomial.X ^ 3 +
+    Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c
+  have hh_ne : h ≠ 0 := fun h0 => by
+    have := congrArg (fun p : Polynomial F => p.coeff 1) h0
+    simp [h] at this
+  have hh : h.natDegree ≤ 2 := by
+    refine (Polynomial.natDegree_add_le _ _).trans (max_le ?_ ?_) <;> simp
+  have hf : f.natDegree = 5 := by
+    have hlt : (Polynomial.X ^ 3 + Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) +
+        Polynomial.C c : Polynomial F).natDegree < (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+      have h1 : (Polynomial.X ^ 3 : Polynomial F).natDegree ≤ 4 := by simp
+      have h2' : (Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) : Polynomial F).natDegree ≤ 4 :=
+        (Polynomial.natDegree_C_mul_le _ _).trans
+          ((Polynomial.natDegree_add_le _ _).trans (max_le (by simp) (by simp)))
+      have h3 : (Polynomial.C c : Polynomial F).natDegree ≤ 4 := by simp
+      have h12 : (Polynomial.X ^ 3 + Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) :
+          Polynomial F).natDegree ≤ 4 :=
+        (Polynomial.natDegree_add_le _ _).trans (max_le h1 h2')
+      have h123 : (Polynomial.X ^ 3 + Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) +
+          Polynomial.C c : Polynomial F).natDegree ≤ 4 :=
+        (Polynomial.natDegree_add_le _ _).trans (max_le h12 h3)
+      simp only [Polynomial.natDegree_X_pow]; omega
+    rw [show f = Polynomial.X ^ 5 + (Polynomial.X ^ 3 +
+        Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c)
+      by dsimp [f]; ring, Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt,
+      Polynomial.natDegree_X_pow]
+  have hsm := SidonGenusTwoChar2Gen.HypRing.isCoprime_ordinary_split h2 a c hc
+  refine abelianStatement_of_addEquiv_genusTwoChar2Gen h2 hh_ne hh hf hsm e ?_
+  have hcnt := SidonGenusTwoChar2Gen.HypRing.card_filter_ordinary_split_eq h2 hodd a c
+  dsimp only [h, f] at hcnt ⊢
+  omega
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨

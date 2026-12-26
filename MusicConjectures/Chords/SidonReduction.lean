@@ -1347,6 +1347,15 @@ def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
     (2 : F) = 0 ∧ Nat.Coprime 5 (Fintype.card F - 1) ∧
     Nonempty (K ≃+ Additive (ClassGroup (SidonGenusTwoChar2.HypRing
       (Polynomial.X ^ 5 + Polynomial.C c))))) ∨
+  (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F) (a c : F)
+    (_ : IsDomain (SidonGenusTwoChar2Gen.HypRing (Polynomial.X ^ 2 + Polynomial.X)
+      (Polynomial.X ^ 5 + Polynomial.X ^ 3 +
+        Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c))),
+    (2 : F) = 0 ∧ (¬ ∃ z : F, z ^ 2 + z = 1) ∧ c ≠ 0 ∧
+    Nonempty (K ≃+ Additive (ClassGroup (SidonGenusTwoChar2Gen.HypRing
+      (Polynomial.X ^ 2 + Polynomial.X)
+      (Polynomial.X ^ 5 + Polynomial.X ^ 3 +
+        Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c))))) ∨
   (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
     (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point),
     Fintype.card F * Fintype.card W.Point ≤ 4 * (Fintype.card W.Point - 1) ^ 2 ∧
@@ -1365,6 +1374,7 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
     ⟨F, _, _, _, c, _, h2, h5, hcop, hc, ⟨e⟩⟩ |
     ⟨F, _, _, _, a, b, _, h2, hm1, hb, hdisc, ⟨e⟩⟩ |
     ⟨F, _, _, _, c, _, h2, hcop, ⟨e⟩⟩ |
+    ⟨F, _, _, _, a, c, _, h2, hodd, hc, ⟨e⟩⟩ |
     ⟨F, _, _, _, W, _, _, hW, ⟨e⟩⟩ |
     ⟨F, _, _, _, W, _, _, hcard, hW, ⟨e⟩⟩
   · obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_eight_prod_two m hm
@@ -1520,6 +1530,56 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
       have : Fintype.card F ≤ 2 * (haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)
           #(univ.filter fun x : F => ∃ y : F, y ^ 2 + y = f.eval x)) := by
         dsimp only [f]; omega
+      exact_mod_cast this
+    linarith
+  · let h : Polynomial F := Polynomial.X ^ 2 + Polynomial.X
+    let f : Polynomial F := Polynomial.X ^ 5 + Polynomial.X ^ 3 +
+      Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c
+    have hh_ne : h ≠ 0 := fun h0 => by
+      have := congrArg (fun p : Polynomial F => p.coeff 1) h0; simp [h] at this
+    have hh : h.natDegree ≤ 2 :=
+      (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) (by simp))
+    have hf : f.natDegree = 5 := by
+      have hlt : (Polynomial.X ^ 3 + Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) +
+          Polynomial.C c : Polynomial F).natDegree < (Polynomial.X ^ 5 : Polynomial F).natDegree := by
+        have h1 : (Polynomial.X ^ 3 : Polynomial F).natDegree ≤ 4 := by simp
+        have h2' : (Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) : Polynomial F).natDegree ≤ 4 :=
+          (Polynomial.natDegree_C_mul_le _ _).trans
+            ((Polynomial.natDegree_add_le _ _).trans (max_le (by simp) (by simp)))
+        have h3 : (Polynomial.C c : Polynomial F).natDegree ≤ 4 := by simp
+        have h12 : (Polynomial.X ^ 3 + Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) :
+            Polynomial F).natDegree ≤ 4 :=
+          (Polynomial.natDegree_add_le _ _).trans (max_le h1 h2')
+        have h123 : (Polynomial.X ^ 3 + Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) +
+            Polynomial.C c : Polynomial F).natDegree ≤ 4 :=
+          (Polynomial.natDegree_add_le _ _).trans (max_le h12 h3)
+        simp only [Polynomial.natDegree_X_pow]; omega
+      rw [show f = Polynomial.X ^ 5 + (Polynomial.X ^ 3 +
+          Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c)
+        by dsimp [f]; ring, Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt,
+        Polynomial.natDegree_X_pow]
+    have hsm := SidonGenusTwoChar2Gen.HypRing.isCoprime_ordinary_split h2 a c hc
+    have : IsDedekindDomain (SidonGenusTwoChar2Gen.HypRing h f) :=
+      SidonGenusTwoChar2Gen.HypRing.isDedekindDomain h2 hh_ne hh hf hsm
+    obtain ⟨S, hS, hScard⟩ :=
+      SidonGenusTwoChar2Gen.HypRing.exists_isBabaiSosSidon_classGroup h2 hh_ne hh hf hsm
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    rw [card_image_of_injective _ e.symm.injective, hScard]
+    have hJ : Fintype.card K ≤ 4 * (Fintype.card F) ^ 2 := by
+      rw [← Nat.card_eq_fintype_card, Nat.card_congr e.toEquiv, Nat.card_congr Additive.toMul]
+      exact (SidonGenusTwoChar2Gen.HypRing.finite_and_natCard_classGroup_le h2 hh_ne hh hf hsm).2
+    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * (Fintype.card F : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        have : (Fintype.card K : ℝ) ≤ 4 * (Fintype.card F : ℝ) ^ 2 := by exact_mod_cast hJ
+        linarith⟩
+    have hcnt := SidonGenusTwoChar2Gen.HypRing.card_filter_ordinary_split_eq h2 hodd a c
+    have hpts : (Fintype.card F : ℝ) ≤
+        2 * ((haveI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x)
+          #(univ.filter fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x) : ℕ) : ℝ) := by
+      have : Fintype.card F ≤ 2 * (by
+          letI := Classical.decPred (fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x)
+          exact #(univ.filter fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x)) := by
+        dsimp only [h, f] at hcnt ⊢; omega
       exact_mod_cast this
     linarith
   · obtain ⟨S, hS, hScard⟩ := WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo W

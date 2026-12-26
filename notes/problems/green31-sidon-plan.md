@@ -297,6 +297,15 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   (`orderOf_pointIdeal_eq_two`, `exists_klein_four_subgroup`): every root of `h` gives an order-`2`
   class, and any two distinct roots of `h` generate a Klein four-group `(ℤ/2)²` in
   `ClassGroup (HypRing h f)`.
+  - **Unconditional 2-parameter ordinary family `y² + (x² + x) y = x⁵ + x³ + a (x⁴ + x²) + c`:**
+    proved `not_exists_artinSchreier_one_of_odd`, `isCoprime_ordinary_split` (`h'² f + f'²`
+    evaluates to `c ≠ 0` at both roots `0, 1` of `h = X² + X`), and
+    `card_filter_ordinary_split_eq`: over every `𝔽_{2^m}` with `m` odd (i.e.
+    `¬ ∃ z : F, z² + z = 1`), every `a ∈ F`, and every `c ∈ F \ {0}`, the involution `x ↦ x + 1`
+    flips the Artin–Schreier coset of `f(x) / h(x)²`, giving the exact count `2 * |S| = |F| + 2`
+    with no Weil bound (and automatically carrying a Klein four-group `(ℤ/2)²` in `J(C)`). Wired
+    into `GreenSidon.abelianStatement_of_addEquiv_genusTwoChar2Gen_ordinary` and
+    `SidonReduction.IsQuarterCore`.
 - **Explicit small-curve Jacobian checks (Python / Cantor composition):**
   - `𝔽_4, y² + y = x⁵`: `|J| = 25`, all affine points have order `5` (`(ℤ/5)²`);
   - `𝔽_16, y² + y = x⁵`: maximal curve (`|S| = 16 / 16`), `|J| = 625`, all `16` points have
@@ -361,7 +370,8 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
     `AbelianStatementWith (1 / 4)` (in particular `IsQuarterCore`: `(ℤ / 8)^m × (ℤ / 2)^m`,
     `(ℤ / 9)^m × (ℤ / 3)^(2m)`, `(ℤ / 9)^m × (ℤ / 3)^m × ℤ / (3^m - 1)`, the three
     unconditional genus-2 Jacobian families
-    `y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and char-2 `y² + y = x⁵ + c`, and the elliptic
+    `y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, char-2 `y² + y = x⁵ + c`, and ordinary char-2
+    `y² + (x² + x) y = x⁵ + x³ + a (x⁴ + x²) + c`, and the elliptic
     generalised Jacobian families `GenJacTwo W` and `W.Point × F` with
     `|F| |W.Point| ≤ 4 (|W.Point| - 1)²`).
   - **`3`-part autocorrelation / quadric lift probes (`m = 2`):**
