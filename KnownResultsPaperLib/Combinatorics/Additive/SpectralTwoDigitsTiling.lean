@@ -12,6 +12,9 @@ tiles (`TilingCanons.exists_isTiling_of_twoDigits`), with a complement `C_J × D
 set of the residues modulo `p ^ 2` with one base-`p` digit free, the digit that is not a level of
 the spectrum.
 
+If Fuglede's conjecture holds on `ℤ/b`, then `c` divides `b` (`TilingCanons.card_dvd_of_twoDigits`):
+the erasure of a digit gives a spectral set of size `c` of `ℤ/b`, which tiles.
+
 **Source.** A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*,
 preprint (not refereed), doi:10.5281/zenodo.25109611, Proposition 7 pp. 7-8, for `n = 2` and
 `v = 1`. The steps are in `SpectralTwoDigits.lean`; this file goes back to the cycle.
@@ -66,6 +69,8 @@ theorem card_filter_modP_modB {P b : ℕ} [NeZero P] [NeZero b] (hPb : P.Coprime
   · intro hq
     obtain ⟨t, rfl⟩ := hbij.2 q
     exact ⟨t, hq, rfl⟩
+
+section
 
 variable {p b c : ℕ} [hp : Fact p.Prime] [NeZero b]
 
@@ -165,5 +170,52 @@ theorem exists_isTiling_of_twoDigits (hpb : p.Coprime b) (hp2 : p ≠ 2)
         Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 1 + 1 ≠ 0)),
         Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 1 + 1 ≠ 0)), Nat.mul_mod_right,
         Nat.mul_mod_right]
+
+end
+
+/-- **Two-digit size obstruction.** If `A` is spectral of size `p c` in `ℤ/p² b` (`p` odd,
+`p ∤ c`, `b < p c`) and `FugledeOnClock b` holds, then `c ∣ b`. -/
+theorem card_dvd_of_twoDigits {N p b c : ℕ} [NeZero N] [hp : Fact p.Prime] [NeZero b]
+    (hN : N = p ^ (1 + 1) * b) (hpb : p.Coprime b) (hp2 : p ≠ 2)
+    {A B : Finset (ZMod N)} (h : ZMod.IsSpectralPair A B)
+    (hA : A.card = p * c) (hc : ¬ p ∣ c) (hb : b < p * c)
+    (hFug : FugledeOnClock b) : c ∣ b := by
+  subst hN
+  classical
+  have hB : B.card = p * c := by rw [← h.card_eq, hA]
+  set z := modP (p ^ (1 + 1)) b
+  set x := modB (p ^ (1 + 1)) b
+  set w : ZMod (p ^ (1 + 1) * b) → ZMod (p ^ (1 + 1)) := fun t =>
+    modP (p ^ (1 + 1)) b t * (invB p (1 + 1) b : ZMod (p ^ (1 + 1)))
+  set y : ZMod (p ^ (1 + 1) * b) → ZMod b := fun t =>
+    modB (p ^ (1 + 1)) b t * (invP (p ^ (1 + 1)) b : ZMod b)
+  have hrow : RowOrth A B x y (1 + 1) z w := rowOrth_coords hpb fun s hs s' hs' hne =>
+    h.symm.sum_stdAddChar_sub_eq_zero hs hs' hne
+  have hcol : RowOrth B A y x (1 + 1) w z := rowOrth_coords' hpb fun s hs s' hs' hne =>
+    h.sum_stdAddChar_sub_eq_zero hs hs' hne
+  have hρ : ∀ α < p, (((α : ℕ) : ZMod (p ^ (1 + 1)))).val % p = α := fun α hα => by
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le hα (Nat.le_self_pow (by norm_num) p)),
+      Nat.mod_eq_of_lt hα]
+  have hclose : ∀ {X : Finset (ZMod b)} {Y : Finset (ZMod b)},
+      X.card = c → ZMod.IsSpectralPair X Y → c ∣ b := by
+    intro X Y hXc hXY
+    have hc_pos : 0 < c := by
+      by_contra h0
+      have : c = 0 := by omega
+      subst this; exact absurd hb (by simp)
+    have hne : X.Nonempty := Finset.card_pos.1 (by omega)
+    obtain ⟨T, hT⟩ := (hFug X hne).2 ((isSpectral_iff_zmod_isSpectral X).2 (ZMod.isSpectral_iff.2 ⟨Y, hXY⟩))
+    have hmul : X.card * T.card = b := by
+      have := Fintype.card_of_bijective hT
+      simpa [ZMod.card] using this
+    exact ⟨T.card, by rw [← hXc]; exact hmul.symm⟩
+  by_cases hpB : PureOne B w
+  · obtain ⟨hcA, hcB, hrow'⟩ := erasure hrow hcol hA hB hc hb hp2 hpB hρ hp.out.pos
+    obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcA hcB hc hrow'
+    exact hclose (by rw [Finset.card_image_of_injOn hinj, hcA]) hsp
+  · have hpA : PureOne A z := (pureOne_iff_not_pureOne hrow hcol hA hB hc hb).2 hpB
+    obtain ⟨hcB, hcA, hrow'⟩ := erasure hcol hrow hB hA hc hb hp2 hpA hρ hp.out.pos
+    obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcB hcA hc hrow'
+    exact hclose (by rw [Finset.card_image_of_injOn hinj, hcB]) hsp
 
 end TilingCanons

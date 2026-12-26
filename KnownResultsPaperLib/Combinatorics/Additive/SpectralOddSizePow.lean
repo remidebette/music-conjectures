@@ -5,11 +5,10 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairCounts
 /-!
 # Spectral sets of size `r · q^(b-1)` on `s^a · r · q^b` pulses
 
-A five-parameter generalization of `SpectralOddSizeSq.lean`:
-
 Let `s ≠ q` be distinct primes, `a : ℕ`, `b ≥ 1`, and `r > 0` with `s ∤ r`, `q ∤ r`, and `r < q`.
 On `n = s^a · r · q^b` pulses, every spectral set `A` of size `r · q^(b-1)` tiles
-(`TilingCanons.exists_isTiling_of_card_eq_mul_prime_pow`).
+(`TilingCanons.exists_isTiling_of_card_eq_mul_prime_pow`). The case `s = 2`, `b = 2` is
+`TilingCanons.exists_isTiling_of_card_eq_mul_prime_sq`.
 
 **Proof** (no case trees, no Farkas certificates):
 1. Since `s ∤ r · q^(b-1) = |B|`, no `Φ_{s^i}` (`1 ≤ i ≤ a`) divides `setMaskPoly B`.
@@ -234,5 +233,15 @@ theorem exists_isTiling_of_card_eq_mul_prime_pow {n s a r q b : ℕ} [NeZero n]
   rw [hqpow] at htot
   have := Nat.le_of_mul_le_mul_right (by linarith : q * q ^ (b - 1) ≤ r * q ^ (b - 1)) (pow_pos hq.pos (b - 1))
   omega
+
+/-- **Odd sizes on `2^a · r · q²` pulses.** For `r` odd and an odd prime `q > r`, every spectral set
+of size `r · q` tiles. -/
+theorem exists_isTiling_of_card_eq_mul_prime_sq {n a r q : ℕ} [NeZero n]
+    (hq : q.Prime) (hq2 : q ≠ 2) (hr_odd : ¬ 2 ∣ r) (hqr : ¬ q ∣ r) (hrq : r < q)
+    (hr_pos : 0 < r) (hn : n = 2 ^ a * r * q ^ 2)
+    {A B : Finset (ZMod n)} (h : ZMod.IsSpectralPair A B) (hA : A.card = r * q) :
+    ∃ C, IsTiling A C :=
+  exists_isTiling_of_card_eq_mul_prime_pow (b := 2) Nat.prime_two hq hq2.symm (by norm_num)
+    hr_odd hqr hrq hr_pos hn h (by simpa using hA)
 
 end TilingCanons

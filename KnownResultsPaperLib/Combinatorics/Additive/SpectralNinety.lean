@@ -1,5 +1,6 @@
 module
 
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCommonComplement
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoDigitsTiling
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
 
@@ -18,9 +19,8 @@ q^a m*, preprint (not refereed), doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8 (P
 7-8), for the sizes `p c` with `p ∤ c` and `b < p c` (`SpectralTwoDigitsTiling.lean`): 15 onsets on
 90 (`p = 3`, `b = 10`), 30 onsets on 180 (`p = 3`, `b = 20`). The other sizes on 90 follow from the
 removal of an odd prime (`SpectralUnusedPrimePower.lean`) and from the classes modulo a cofactor
-(`SpectralCofactorClasses.lean`). The common complements in `ℤ/10` and `ℤ/20` are proved here: `{0,
-5}` in `ℤ/10`; `{0, 5}` or `{0, 10}` in `ℤ/20`, as level 1 of the spectrum for the prime 2 is there
-or not (Uyar's Theorem A on `ℤ/20`, there in general).
+(`SpectralCofactorClasses.lean`). The common complements in `ℤ/10` and `ℤ/20` are those of
+`SpectralCommonComplement.lean`, for the prime 2.
 -/
 
 @[expose] public section
@@ -28,109 +28,6 @@ or not (Uyar's Theorem A on `ℤ/20`, there in general).
 namespace TilingCanons
 
 open ZMod Polynomial
-
-/-- A vanishing sum of a set at `ξ` puts `Φ` of the order of `ξ` in its mask. -/
-theorem cyclotomic_dvd_of_sum_eq_zero {n : ℕ} [NeZero n] {Y : Finset (ZMod n)} {ξ : ZMod n}
-    (h : ∑ y ∈ Y, stdAddChar (y * ξ) = 0) :
-    cyclotomic (n / Nat.gcd (-ξ).val n) ℤ ∣ setMaskPoly Y := by
-  rw [← sum_stdAddChar_neg_eq_zero_iff]
-  simpa using h
-
-theorem dvd_card_of_cyclotomic_prime_dvd {n q : ℕ} [NeZero n] (hq : q.Prime)
-    {Y : Finset (ZMod n)} (h : cyclotomic q ℤ ∣ setMaskPoly Y) : q ∣ Y.card := by
-  have hev := Polynomial.eval_dvd (x := (1 : ℤ)) h
-  have := Fact.mk hq
-  rw [eval_one_cyclotomic_prime, eval_one_setMaskPoly] at hev
-  exact_mod_cast hev
-
-/-- **The common complement in `ℤ/10`.** Every set of size 5 with a spectrum tiles with
-`{0, 5}`. -/
-theorem complement_ten (Y₀ : Finset (ZMod 10)) :
-    ∃ D : Finset (ZMod 10), D.card * 5 = 10 ∧
-      ∀ X : Finset (ZMod 10), ZMod.IsSpectralPair X Y₀ → X.card = 5 →
-        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ := by
-  refine ⟨{0, 5}, by decide, fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
-  by_contra hne
-  have hsum := hX.symm.sum_stdAddChar_sub_eq_zero hx₁ hx₂ hne
-  have hY : Y₀.card = 5 := by rw [← hX.card_eq, hXc]
-  have h5 : x₁ - x₂ = 5 := by
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hd₁ hd₂
-    rcases hd₁ with rfl | rfl <;> rcases hd₂ with rfl | rfl
-    · exact absurd (sub_eq_zero.1 (by rw [hxd]; decide)) hne
-    · rw [hxd]; decide
-    · rw [hxd]; decide
-    · exact absurd (sub_eq_zero.1 (by rw [hxd]; decide)) hne
-  rw [h5] at hsum
-  have h2 := cyclotomic_dvd_of_sum_eq_zero hsum
-  rw [show 10 / Nat.gcd (-(5 : ZMod 10)).val 10 = 2 by decide] at h2
-  have := dvd_card_of_cyclotomic_prime_dvd Nat.prime_two h2
-  rw [hY] at this
-  exact absurd this (by decide)
-
-/-- **A common complement of two points.** Let 4 divide `n` and not `c`, let `u` have order 4 and
-`v` order 2 in `ℤ/n`. Every set of size `c` with spectrum `Y₀` has no difference in common with
-`{0, u}` if level 1 of `Y₀` for the prime 2 is there, and with `{0, v}` if not. -/
-theorem complement_of_order_four {n c : ℕ} [NeZero n] (h4n : 4 ∣ n) (hc : ¬ 4 ∣ c)
-    (hcn : 2 * c = n) {u v : ZMod n} (hu0 : 0 ≠ u) (hv0 : 0 ≠ v)
-    (hu : n / Nat.gcd (-(0 - u)).val n = 4)
-    (hu' : n / Nat.gcd (-(u - 0)).val n = 4) (hv : n / Nat.gcd (-v).val n = 2) (hvv : 0 - v = v)
-    (Y₀ : Finset (ZMod n)) :
-    ∃ D : Finset (ZMod n), D.card * c = n ∧
-      ∀ X : Finset (ZMod n), ZMod.IsSpectralPair X Y₀ → X.card = c →
-        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ := by
-  classical
-  by_cases h10 : ∑ y ∈ Y₀, stdAddChar (y * v) = 0
-  · refine ⟨{0, u}, by rw [Finset.card_pair hu0, hcn],
-      fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
-    by_contra hne
-    have hsum := hX.symm.sum_stdAddChar_sub_eq_zero hx₁ hx₂ hne
-    have hY : Y₀.card = c := by rw [← hX.card_eq, hXc]
-    have h2 := cyclotomic_dvd_of_sum_eq_zero h10
-    rw [hv] at h2
-    have h4 : cyclotomic 4 ℤ ∣ setMaskPoly Y₀ := by
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hd₁ hd₂
-      rcases hd₁ with rfl | rfl <;> rcases hd₂ with rfl | rfl
-      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
-      · rw [hxd] at hsum
-        have := cyclotomic_dvd_of_sum_eq_zero hsum
-        rwa [hu] at this
-      · rw [hxd] at hsum
-        have := cyclotomic_dvd_of_sum_eq_zero hsum
-        rwa [hu'] at this
-      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
-    have hsub : ({2, 4} : Finset ℕ) ⊆ primePowCyclotomicDivisors Y₀ := by
-      intro s hs
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl
-      · exact mem_primePowCyclotomicDivisors_iff.2
-          ⟨(by norm_num : 2 ∣ 4).trans h4n, Nat.prime_two.isPrimePow, h2⟩
-      · exact mem_primePowCyclotomicDivisors_iff.2
-          ⟨h4n, ⟨2, 2, Nat.prime_two.prime, by norm_num, rfl⟩, h4⟩
-    have h1 := (Finset.prod_dvd_prod_of_subset _ _ Nat.minFac hsub).trans (prod_minFac_dvd_card Y₀)
-    rw [hY, show ∏ s ∈ ({2, 4} : Finset ℕ), Nat.minFac s = 4 by decide] at h1
-    exact hc h1
-  · refine ⟨{0, v}, by rw [Finset.card_pair hv0, hcn],
-      fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
-    by_contra hne
-    have hsum := hX.symm.sum_stdAddChar_sub_eq_zero hx₁ hx₂ hne
-    have h10' : x₁ - x₂ = v := by
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hd₁ hd₂
-      rcases hd₁ with rfl | rfl <;> rcases hd₂ with rfl | rfl
-      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
-      · rw [hxd, hvv]
-      · rw [hxd, sub_zero]
-      · exact absurd (sub_eq_zero.1 (by rw [hxd, sub_self])) hne
-    rw [h10'] at hsum
-    exact h10 hsum
-
-/-- **The common complement in `ℤ/20`.** Every set of size 10 with spectrum `Y₀` tiles with
-`{0, 5}` if level 1 of `Y₀` for the prime 2 is there, and with `{0, 10}` if not. -/
-theorem complement_twenty (Y₀ : Finset (ZMod 20)) :
-    ∃ D : Finset (ZMod 20), D.card * 10 = 20 ∧
-      ∀ X : Finset (ZMod 20), ZMod.IsSpectralPair X Y₀ → X.card = 10 →
-        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ :=
-  complement_of_order_four (u := 5) (v := 10) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) Y₀
 
 /-- The same as `exists_isTiling_of_twoDigits` on a pulse cycle of `N = p ^ 2 * b` pulses. -/
 theorem exists_isTiling_of_twoDigits_of_eq {N p b c : ℕ} [NeZero N] [Fact p.Prime] [NeZero b]
@@ -148,7 +45,9 @@ theorem exists_isTiling_of_card_eq_thirty {A B : Finset (ZMod 180)} (h : ZMod.Is
     (hA : A.card = 30) : ∃ T, IsTiling A T := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact exists_isTiling_of_twoDigits_of_eq (p := 3) (b := 20) (c := 10) (by norm_num)
-    (by norm_num) (by norm_num) h (by rw [hA]) (by norm_num) (by norm_num) complement_twenty
+    (by norm_num) (by norm_num) h (by rw [hA]) (by norm_num) (by norm_num)
+    (complement_pow_mul (p := 2) (a := 2) (r := 5) (j := 1) (by norm_num) Nat.prime_two
+      (by norm_num) (by norm_num))
 
 /-- A spectral set whose size is prime to `p` has at most as many elements as the cofactor. -/
 theorem card_le_of_not_dvd {N p k r : ℕ} [NeZero N] (hN : N = p ^ k * r) (hp : p.Prime)
@@ -209,7 +108,8 @@ theorem fugledeOnClock_ninety : FugledeOnClock 90 := by
         · exact absurd hm (by rw [Nat.mul_zero]; exact (Finset.card_pos.2 hA).ne')
         · exact exists_isTiling_of_twoDigits_of_eq (p := 3) (b := 10) (c := 5) (by norm_num)
             (by norm_num) (by norm_num) h (by rw [hm]) (by norm_num) (by norm_num)
-            complement_ten
+            (complement_pow_mul (p := 2) (a := 1) (r := 5) (j := 0) (by norm_num) Nat.prime_two
+              (by norm_num) (by norm_num))
         · exact absurd ⟨3, by rw [hm]⟩ h10
         · exact absurd ⟨1, by rw [hm]⟩ h45
         · exact absurd ⟨6, by rw [hm]⟩ h10

@@ -206,10 +206,11 @@ is proved with the equal splitting of a node, without the bound on its level.
   `exists_isTiling_of_card_eq_pow_mul`): 15 on 90 and 180, 21 on 126 and 252, 45 on 270 and 540. The
   size is odd, so modulo 2 the Φ_(2^i d) are powers of Φ_d and one order is missing among the
   differences; a count in classes then gives the entries. No source is known to us for this argument.
-- Proved: the same as for 90 on 180 = 2²·3²·5 and 252 = 2²·3²·7 pulses (`SpectralOneHundredEighty.lean`,
-  `fugledeOnClock_oneHundredEighty`, `fugledeOnClock_twoHundredFiftyTwo`): 3q onsets by the previous
-  line, 6q by the route of 90 with cofactor 4q < 6q and two entries of ℤ/4q. Lean proofs of both
-  orders exist elsewhere (see the table of orders).
+- Proved: the same as for 90 on 36q = 2²·3²·q pulses, for every prime q > 3, so on 180 and 252
+  (`SpectralOneHundredEighty.lean`, `fugledeOnClock_thirtySix_mul_prime`): 3q onsets by the previous
+  line, 6q by the route of 90 with cofactor 4q < 6q and two entries of ℤ/4q
+  (`SpectralCommonComplement.lean`). Lean proofs of 180
+  and 252 exist elsewhere (see the table of orders).
 - **Also computed: 15 onsets on 180, 21 onsets on 252** (before the Lean proof above). Uyar's route needs cofactor
   < p c: on 180, 20 is not below 15 (p = 3), nor 36 (p = 5), and his Theorems B and C do not reach
   180. Three scripts close both by computer: no 15-onset rhythm of ℤ/180 and no 21-onset rhythm
@@ -231,7 +232,7 @@ is proved with the equal splitting of a node, without the bound on its level.
 - **360 = 2³·3²·5, proved in Lean, every size** (`SpectralThreeHundredSixtyFull.lean`,
   `TilingCanons.fugledeOnClock_threeHundredSixty`): the first cyclic order outside the families listed
   in the table above. Every size other than 30 is reduced in `SpectralThreeHundredSixty.lean`
-  (`fugledeOnClock_threeHundredSixty_of_thirty`, including 60 via `complement_forty`). For 30 onsets,
+  (`fugledeOnClock_threeHundredSixty_of_thirty`, including 60 by the common complement in ℤ/40). For 30 onsets,
   the pair-count inequalities (Delsarte, zero-or-two rule, standard-set and evenness bounds from
   `SpectralThreeHundredSixtyBounds.lean`, prime-power level exclusions, and the 6 tiling clauses) are
   closed by a recursive split tree of **22,811 exact integer Farkas certificates** exported by
@@ -242,37 +243,18 @@ is proved with the equal splitting of a node, without the bound on its level.
   assembled into 685 subtrees (`SpectralThreeHundredSixtyFull.lean`, 0 errors, 0 warnings, standard
   axioms only). Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py`
   and `scripts/fuglede_case_tree.py` (21,355 leaves).
-- **600 = 2³·3·5² and 1176 = 2³·3·7², proved in Lean, every size**: originally closed with
-  kernel-verified Farkas certificates (75 leaves for `600, 15`; 207 leaves for `1176, 21`), now
-  superseded by the zero-Farkas theorem `fugledeOnClock_pow_two_mul_prime_mul_prime_sq` in
-  `SpectralTwoPowOddPrimeSq.lean` (exported as `TilingCanons.fugledeOnClock_sixHundred` and
-  `TilingCanons.fugledeOnClock_elevenHundredSeventySix`). The earlier Farkas files were removed.
-  `SpectralSixHundred.lean` is kept for `complement_twentyFour_six`, `complement_twentyFour_twelve`,
-  and `card_dvd_of_twoDigits`.
-- **Infinite family `2³·3·q²` (every prime `q ≥ 5`), proved in Lean, no case trees**
-  (`SpectralOddSizeSq.lean`, `TilingCanons.fugledeOnClock_twentyFour_mul_prime_sq`): supersedes
-  the individual Farkas proofs for `600` (`q = 5`) and `1176` (`q = 7`) and covers `2904`, `4056`,
-  `6936`, … uniformly. More generally, `exists_isTiling_of_card_eq_mul_prime_sq` proves that on
-  `2^a · r · q²` pulses (`r` odd, `q` odd prime, `r < q`, `q ∤ r`), every spectral set of size
-  `r · q` tiles: `2 ∤ r · q` removes all `Φ_{2^i}` (`1 ≤ i ≤ a`) from the spectrum `B`, the two
-  standard sets `{q^{3-t}, 2, 4, …, 2^a}` (`t = 1, 2`) force `∃ i, Φ_{2^i q} ∣ B` and
-  `∃ j, Φ_{2^j q²} ∣ B`, and `card_class_modEq` (`p = 2, s = q²`) makes every class of `B`
-  modulo `q²` odd, forcing `q² ≤ r · q`, contradicting `r < q`. All other sizes of `24 · q²` reuse
-  `complement_twentyFour_six`, `complement_twentyFour_twelve`, and `card_dvd_of_twoDigits`.
-  3.2 s build, 0 warnings, standard axioms only.
-- **Three-parameter family `2^a · p · q²` (`a : ℕ`, `p < q` odd primes, `2^a < 2 · q`), proved in
-  Lean, no case trees** (`SpectralTwoPowOddPrimeSq.lean`,
-  `TilingCanons.fugledeOnClock_pow_two_mul_prime_mul_prime_sq`): supersedes `2³ · 3 · q²` and covers
-  all `2³ · p · q²` (`600, 1176, 1960, 2904, 4056, …`), all `2⁴ · p · q²` with `q ≥ 11`, all
-  `2⁵ · p · q²` with `q ≥ 17`, etc. Uses `complement_pow_two_mul_odd`, which constructs an explicit
-  binary-digit common complement of size `2^(a - j)` in `ℤ/(2^a · r)` from any `a - j` missing
-  2-power levels of `Y₀`, together with `exists_isTiling_of_card_eq_mul_prime_sq` (`m = 1`) and
-  `card_dvd_of_twoDigits` (non-power-of-two `m ≥ 2`). 5.5 s build, 0 warnings, standard axioms only.
+- **Family `2^a · p · q²` (`p < q` odd primes, `2^a < 2 · q`), proved in Lean, no case trees**
+  (`SpectralTwoPowOddPrimeSq.lean`, `TilingCanons.fugledeOnClock_pow_two_mul_prime_mul_prime_sq`):
+  all `2³ · p · q²` (600, 1176, 1960, 2904, 4056, …), all `2⁴ · p · q²` with `q ≥ 11`, all
+  `2⁵ · p · q²` with `q ≥ 17`. By the number of onsets: `p · q` by the next line with `s = 2`,
+  `b = 2`; `p · q · 2^j` by the erasure of a digit and the common complement of size `2^(a - j)` of
+  `SpectralCommonComplement.lean`, on `a - j` missing levels of the prime 2; the other multiples of
+  `p · q` are ruled out by `card_dvd_of_twoDigits` (`SpectralTwoDigitsTiling.lean`). It replaces the
+  earlier Farkas certificates for 600 and 1176, which were removed.
 - **Five-parameter obstruction on `s^a · r · q^b` pulses (`s ≠ q` primes, `b ≥ 1`, `r > 0`,
   `s ∤ r`, `q ∤ r`, `r < q`), proved in Lean** (`SpectralOddSizePow.lean`,
   `TilingCanons.exists_isTiling_of_card_eq_mul_prime_pow`): every spectral set of size
-  `r · q^(b-1)` tiles. Generalizes `exists_isTiling_of_card_eq_mul_prime_sq` by replacing `2` with
-  any prime `s` and `q²` with any prime power `q^b`: `s ∤ r · q^(b-1)` eliminates all `Φ_{s^i}`
+  `r · q^(b-1)` tiles. The case `s = 2`, `b = 2` is `exists_isTiling_of_card_eq_mul_prime_sq`. `s ∤ r · q^(b-1)` eliminates all `Φ_{s^i}`
   on `B`, the standard sets `{q^(b+1-t), s, …, s^a}` (`1 ≤ t ≤ b`) force `∃ i, Φ_{s^i q^t} ∣ B`,
   and `card_class_modEq` (prime `s`, modulus `q^b`) forces every class of `B` mod `q^b` to be
   nonzero mod `s`, giving `q^b ≤ r · q^(b-1)`, contradicting `r < q`. 3.9 s build, 0 warnings,
