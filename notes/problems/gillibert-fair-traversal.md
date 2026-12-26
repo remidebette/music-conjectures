@@ -808,6 +808,20 @@ together does not require disjoint squares: any collection of vertex-disjoint cy
 spare axes {r², …, r^{q−1}} (distinct axes at each vertex) of total length ≤ (q − 1)/(q + 1) p
 that connects all components of F₀ produces a degree-{2, 4} web within the bound.
 
+*A single explicit staircase cycle (on paper and by script).* Given F₀ (axes 0 and s = rᵏ,
+hole at 0) and three spare axes (a, b, d) (signed permutations of three of ±rʲ, j ≠ 0, k),
+define the staircase cycle K(k) anchored at 0: walk k pairs (+a, +b) from 0 to k(a + b), step
++d, walk k pairs (−b, −a) back to d, and close by −d to 0. When its 4k + 2 vertices are
+distinct, every vertex has two edges on distinct spare axes, 0 has degree 2 in F₀ ∪ K(k), the
+other 4k + 1 vertices of K(k) have degree 4 (all four axes distinct), and every vertex outside
+K(k) has degree 2. Moreover, K(k) is simple exactly when the four arithmetic progressions
+{iw : 0 ≤ i ≤ k}, {a + iw : 0 ≤ i < k}, {d + iw : 0 ≤ i ≤ k}, {a + d + iw : 0 ≤ i < k}
+(w = a + b) are pairwise disjoint in ℤ/p. With 4k + 1 ≤ (q − 1)/(q + 1) p, any connected
+F₀ ∪ K(k) is a valid web inside the exact fairness bound, with no search over squares or trees.
+`fair_pq_web.py staircase` finds such a cycle for every prime p < 1000 tested: 40/40 for q = 5,
+28/28 for q = 7 and 17/17 for q = 11 (85/85 total). That one always exists and connects F₀ for
+every p is not proved.
+
 *A tree in place of pieces to tie (on paper; the search by script).* The pieces of F₀ sit where
 r puts them. A web can instead be connected from the start: take every second edge of axis 0
 after 0 and, on the other axes, a connected graph Z on ℤ/p in which 0 has two edges and every

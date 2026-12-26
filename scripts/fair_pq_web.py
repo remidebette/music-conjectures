@@ -559,6 +559,103 @@ def four_cycles_mode():
         )
 
 
+def staircase_mode():
+    """Verify the single explicit staircase cycle K(k) anchored at 0 on three
+    spare axes (a, b, d) added to F_0 = M_0 u M_1 (hole 0), giving a valid
+    degree-{2, 4} web with n_2 = 4k + 1 <= (q - 1)/(q + 1) * p.
+    """
+    def is_prime(n):
+        return n > 1 and all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))
+
+    def check_one(p, s, a, b, d, k):
+        verts = [0]
+        edges = []
+        cur = 0
+        for _ in range(k):
+            nxt = (cur + a) % p
+            edges.append((cur, nxt))
+            verts.append(nxt)
+            cur = nxt
+            nxt = (cur + b) % p
+            edges.append((cur, nxt))
+            verts.append(nxt)
+            cur = nxt
+        nxt = (cur + d) % p
+        edges.append((cur, nxt))
+        verts.append(nxt)
+        cur = nxt
+        for _ in range(k):
+            nxt = (cur - b) % p
+            edges.append((cur, nxt))
+            verts.append(nxt)
+            cur = nxt
+            nxt = (cur - a) % p
+            edges.append((cur, nxt))
+            verts.append(nxt)
+            cur = nxt
+        nxt = (cur - d) % p
+        assert nxt == 0
+        edges.append((cur, nxt))
+        if len(set(verts)) != len(verts):
+            return False
+        adj = {x: [] for x in range(p)}
+        for j in range(1, p, 2):
+            adj[j].append(j + 1)
+            adj[j + 1].append(j)
+        for j in range(1, p, 2):
+            u = (j * s) % p
+            v = ((j + 1) * s) % p
+            adj[u].append(v)
+            adj[v].append(u)
+        for u, v in edges:
+            adj[u].append(v)
+            adj[v].append(u)
+        for x in range(p):
+            assert len(adj[x]) in (2, 4)
+        seen = {0}
+        st = [0]
+        while st:
+            w = st.pop()
+            for z in adj[w]:
+                if z not in seen:
+                    seen.add(z)
+                    st.append(z)
+        return len(seen) == p
+
+    for q, limit in [(5, 1000), (7, 1000), (11, 1000)]:
+        ok = tot = 0
+        fails = []
+        for p in range(2 * q + 1, limit, 2 * q):
+            if not is_prime(p):
+                continue
+            r = next(x for x in range(2, p) if pow(x, q, p) == 1)
+            tot += 1
+            max_n2 = ((q - 1) * p) // (q + 1)
+            max_k = (max_n2 - 1) // 4
+            found = False
+            for s_k in range(1, (q + 1) // 2):
+                s = pow(r, s_k, p)
+                spares = [pow(r, j, p) for j in range(1, q) if j != s_k][:3]
+                for a0, b0, d0 in itertools.permutations(spares):
+                    for sa, sb, sd in ((1, 1, 1), (1, -1, 1), (1, 1, -1), (1, -1, -1)):
+                        a, b, d = (sa * a0) % p, (sb * b0) % p, (sd * d0) % p
+                        for k in range(max_k, 0, -1):
+                            if check_one(p, s, a, b, d, k):
+                                found = True
+                                break
+                        if found:
+                            break
+                    if found:
+                        break
+                if found:
+                    break
+            if found:
+                ok += 1
+            else:
+                fails.append((p, r))
+        print(f"q = {q:2d}, p < {limit}: single staircase K(k) connected {ok}/{tot}, fails={fails}")
+
+
 def main():
     sys.setrecursionlimit(100000)
     if len(sys.argv) == 2 and sys.argv[1] == "classes":
@@ -567,6 +664,8 @@ def main():
         balance_mode()
     elif len(sys.argv) == 2 and sys.argv[1] == "four_cycles":
         four_cycles_mode()
+    elif len(sys.argv) == 2 and sys.argv[1] == "staircase":
+        staircase_mode()
     elif len(sys.argv) == 5 and sys.argv[1] in ("web", "tree", "forward"):
         q, lo, hi = (int(x) for x in sys.argv[2:])
         {"web": web_mode, "tree": tree_mode, "forward": forward_mode}[sys.argv[1]](q, lo, hi)
