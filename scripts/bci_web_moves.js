@@ -11,13 +11,13 @@
 // - slide. A divisor e of N, H the union of the cosets of the multiples of e that lie in the
 //   chord (or, for the lemma, the multiples of e alone), E the other notes, all in one class
 //   modulo a divisor d > 1 of e; a unit u with (1 - u) d a multiple of e. Each note x of E moves
-//   to r + u (x - r), r the residue of x modulo d (0 ≤ r < d), and H stays. "lemma" slides are
-//   those `nerveIso_slide` (BCISlides.lean) proves: H the multiples of e, E = {1, 1 + j}; all
-//   are covered by `nerveIso_slide_class` (BCIWebMoves.lean).
+//   to r + u (x - r), r the residue of x modulo d (0 ≤ r < d), and H stays. `nerveIso_slide`
+//   (BCISlides.lean) proves that they keep the web; "lemma" slides are those with H the multiples
+//   of e and E = {1, 1 + j}.
 // Each move is checked against the web classes computed first; the script counts the moves that
 // change the web (none is expected) and the shared webs whose classes the moves do not link.
 // For those, it takes the renaming the isomorphism search finds and asks whether it is affine on
-// each class modulo 2 or 4, on the notes and on the transpositions (`nerveIso_classAffine`).
+// each class modulo 2 or 4, on the notes and on the transpositions.
 'use strict';
 const { clock, isRep, invariants, isomorphic, popcount, lastMap } = require('./bci_note_clocks.js');
 

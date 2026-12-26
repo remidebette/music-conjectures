@@ -143,6 +143,6 @@ request that did it). Found and kept:
 | `TilingCanons.primeFactors_twelve`, `sum_setWeight`, `SignalDetection.inner_eq_sum`; `liftDart` | the same, private in PaperLib; private in Tau Ceti | not reachable |
 | `Prefunctor.map_cast_heq`, `Metre.castHom_eq_zero_iff`, `DFA.finite_range_leftQuotient` | Tau Ceti `Prefunctor.map_congr_heq`, `ZMod.castHom_eq_zero_iff_dvd_val`; Mathlib `Language.IsRegular.finite_range_leftQuotient` (asks `Fintype`) | ours are two- or three-line wrappers; the calls would be longer |
 
-Not checked: the modules outside the default build (`TwelveNotes`, `BCIFifteen`, `CrossChecks`,
+Not checked: the modules outside the default build (`TwelveNotes`, `CrossChecks`,
 `TwelveHex`, `BackbiteHex`); inductive types and structures (by name only); the unbuilt modules
 of Tau Ceti, PaperLib, cslib and cslib-frontier by statement (by source only).
