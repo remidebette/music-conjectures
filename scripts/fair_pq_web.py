@@ -26,6 +26,14 @@ on different axes, and the levels that carry no edge of X are taken on the first
                    over all ways to share the other levels among the passes: checks the value
                    ((v - 1) g_s + 2q - 4v) / (q - v - 1), g_s the number of passes that join
                    two levels differing by +-s.
+  balance          the equal use of the classes of the line (the note, "Equal class use for
+                   webs"): for q = 5, 7, 11, 13, the path of K_q from 0 to d with q - 2 edges
+                   of a chosen class and one of the class of d (q - 1 when they are the same
+                   class), and the mixture of these paths at the edge of the bound.
+  four_cycles      the pieces of the two half axes, both started after 0 (0 is then a piece by
+                   itself), for axes 1 and r^k, k = 1, ..., (q - 1)/2: checks the bound of the
+                   note on the pieces of four residues and prints the least number of pieces
+                   over k, as a share of p (q = 5, p < 5000 and q = 7, p < 3000).
 
 Results. web: every prime p < 20000 for Q = 5 and p < 5000 for Q = 7, 11, 13, 17, 19, 23 (901
 pairs), at the first try, with at most 1.4 p edges of n. forward: no tour for p = 11, Q = 5;
@@ -36,6 +44,8 @@ Usage:
     uv run scripts/fair_pq_web.py web 5 11 5000
     uv run scripts/fair_pq_web.py forward 5 11 110
     uv run scripts/fair_pq_web.py classes
+    uv run scripts/fair_pq_web.py balance
+    uv run scripts/fair_pq_web.py four_cycles
 """
 
 import fractions
@@ -304,7 +314,10 @@ def balance_mode():
                 build_P_s(q, d, s)
         # Tight boundary n1 * (q - 1) == 2 * n2 with worst-case v=2 jumps (all class 1)
         n1, n2 = 2, q - 1
-        z = [fractions.Fraction((2 if s == 1 else 0) + 2 * q - 8, q - 3) * n2 for s in range(1, m + 1)]
+        z = [
+            fractions.Fraction((2 if s == 1 else 0) + 2 * q - 8, q - 3) * n2
+            for s in range(1, m + 1)
+        ]
         target = fractions.Fraction(n1 * (q - 1) + n2 * (q - 2), m)
         Y = [target - z[s] for s in range(m)]
         assert all(y >= n1 for y in Y), (q, Y)
@@ -319,7 +332,10 @@ def balance_mode():
                 for j in range(m):
                     got[j] += t[s - 1] * cnt[j]
             assert got == y, (q, d, got, y)
-        print(f"q = {q:2d}: all {q - 1} x {m} paths P_s and tight boundary (n1={n1}, n2={n2}) exact")
+        print(
+            f"q = {q:2d}: all {q - 1} x {m} paths P_s and tight boundary"
+            f" (n1={n1}, n2={n2}) exact"
+        )
 
 
 def four_cycles_mode():

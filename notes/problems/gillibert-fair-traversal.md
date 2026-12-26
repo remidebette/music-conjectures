@@ -792,8 +792,11 @@ So for the whole line, **only the first obstacle remains**: proving that for eve
 p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
 2pq/(q + 1) edges (equivalently, n₂ ≤ (q − 1)/(q + 1) p).
 
-*Counting 4-cycles in the two-axis starting graph (on paper and by script).* In M₀ ∪ M₁ (hole
-at 0, step s = rᵏ ∈ {1, …, p − 1}), a 4-cycle {x, x + 1, x + s, x + 1 + s} forces both x and
+*Counting 4-cycles in the two-axis starting graph (on paper and by script).* Write M₀ for every
+second edge of axis 0 and M₁ for every second edge of the axis of s = rᵏ ∈ {1, …, p − 1}, both
+started after 0, and F₀ = M₀ ∪ M₁: the starting graph of the construction above with u = v = 0
+and without the edge u ~ v, so 0 is a piece by itself and the other pieces are cycles. In F₀ a
+4-cycle {x, x + 1, x + s, x + 1 + s} forces both x and
 (x + s) mod p to be odd: if s is even then x ∈ [1, p − s − 1], and if s is odd then
 x ∈ [p − s + 1, p − 1]. The same holds symmetrically for s⁻¹ mod p, giving the tight bound
 c₄ ≤ min(f(s), f(s⁻¹))/2 where f(a) = p − a if a is even and f(a) = a if a is odd (tight at
