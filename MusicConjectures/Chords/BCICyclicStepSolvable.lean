@@ -1,8 +1,8 @@
 module
 
 public import KnownResults.GroupTheory.GroupAction.SolvableRegularCyclic
+public import MusicConjectures.Chords.BCICyclicStepBlocks
 public import MusicConjectures.Chords.BCICyclicStepTwelve
-public import TauCeti.GroupTheory.Perm.Blocks
 
 /-!
 # The cyclic step for solvable groups
@@ -14,7 +14,7 @@ public import TauCeti.GroupTheory.Perm.Blocks
 point in each part. The group that `H` induces on one part `B` is primitive and solvable, and a
 power of the cycle `c` moves the `d` points of `B` in one cycle. So `d` is a prime or 4
 (`MulAction.IsPreprimitive.natCard_prime_or_eq_four`). The partition is made of the orbits of
-`c ^ M`, and of `c' ^ M`, with `M d = N` (`exists_prime_or_four_blocks`). Let `ℓ` be the largest
+`c ^ M`, and of `c' ^ M`, with `M d = N` (`exists_minimal_blocks`). Let `ℓ` be the largest
 prime of `N`.
 * If `ℓ` divides `d`, the step is made inside one part after the other, with `CyclicStep d`, `d` a
   prime or 4.
@@ -43,49 +43,14 @@ theorem exists_prime_or_four_blocks [Group.IsSolvable H] (h : IsFullCycle N c)
     (h' : IsFullCycle N c') (hc : c ∈ H) (hc' : c' ∈ H) [Nontrivial X] (hN : N ≠ 0) :
     ∃ M d : ℕ, M * d = N ∧ (d.Prime ∨ d = 4) ∧ H ≤ orbKeep (c ^ M) ∧
       ∀ x y, (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y := by
-  obtain ⟨x0⟩ : Nonempty X := inferInstance
-  have : IsPretransitive H X := ⟨fun x y => by
-    obtain ⟨k, hk⟩ := h.trans x y
-    exact ⟨⟨c ^ k, zpow_mem hc k⟩, hk⟩⟩
-  -- a smallest block `B` around `x0`
-  have : Finite (BlockMem H x0) := Subtype.finite
-  obtain ⟨⟨B, hxB, hB⟩, hmin, -⟩ := (eq_bot_or_exists_atom_le (⊤ : BlockMem H x0)).resolve_left
-    fun h1 => by
-      obtain ⟨y, hy⟩ := exists_ne x0
-      have h2 : (Set.univ : Set X) = {x0} := congrArg Subtype.val h1
-      exact hy (h2 ▸ Set.mem_univ y : y ∈ ({x0} : Set X))
-  have hprim := hB.isPreprimitive_stabilizer_of_isAtom hxB hmin
-  have hBn : Nontrivial B := Set.Nontrivial.coe_sort ((Set.nontrivial_iff_ne_singleton hxB).2
-    fun h1 => hmin.ne_bot (Subtype.ext h1))
-  have hstab : ∀ g ∈ H, ∀ x ∈ B, g x ∈ B → ∀ y, g y ∈ B ↔ y ∈ B := fun g hg x hx hgx y => by
-    have h1 : (⟨g, hg⟩ : H) • B = B := isBlock_iff_smul_eq_of_mem.1 hB (g := ⟨g, hg⟩) hx hgx
-    conv_lhs => rw [← h1]
-    exact Set.smul_mem_smul_set_iff (a := (⟨g, hg⟩ : H))
-  -- its partition
-  obtain ⟨E, hE, hEB'⟩ := hB.exists_setoid
-  have hEB := hEB' x0 hxB
-  obtain ⟨M, ⟨d, rfl⟩, e1, e2⟩ := exists_common_dvd h h' E (hE c hc) (hE c' hc')
-  have hM0 : M ≠ 0 := left_ne_zero_of_mul hN
-  refine ⟨M, d, rfl, ?_, fun g hg x y => by rw [← e1, ← e1]; exact hE g hg x y,
-    fun x y => (e1 x y).symm.trans (e2 x y)⟩
-  -- `c ^ M` moves the points of `B` in one cycle
-  have hs : ∀ x ∈ B, ∀ y, (c ^ M).SameCycle x y ↔ y ∈ B := fun x hx y => by
-    rw [← hEB, ← e1]
-    exact ⟨E.trans ((hEB x).2 hx), E.trans (E.symm ((hEB x).2 hx))⟩
-  have hcM := pow_mem hc M
-  have hkeep : ∀ y, (c ^ M) y ∈ B ↔ y ∈ B :=
-    hstab _ hcM x0 hxB ((hs x0 hxB _).1 ⟨1, by simp⟩)
-  have hfull : IsFullCycle d ((c ^ M).subtypePerm hkeep : Equiv.Perm {x // x ∈ B}) :=
-    ⟨fun x y => sameCycle_subtypePerm.2 ((hs _ x.2 _).2 y.2), fun x k => by
-      rw [← free_pow h.free rfl hM0 x.1 k, Subtype.ext_iff, subtypePerm_pow]; rfl⟩
-  have hcard : Nat.card B = d := hfull.card_eq
-  rw [← hcard]
-  have hgB : (⟨c ^ M, hcM⟩ : H) ∈ stabilizer H B :=
-    isBlock_iff_smul_eq_of_mem.1 hB (g := ⟨c ^ M, hcM⟩) hxB ((hkeep x0).2 hxB)
-  refine IsPreprimitive.natCard_prime_or_eq_four (⟨⟨c ^ M, hcM⟩, hgB⟩ : stabilizer H B)
-    fun x y => ?_
-  obtain ⟨k, hk⟩ := (hs _ x.2 _).2 y.2
-  exact ⟨k, Subtype.ext hk⟩
+  obtain ⟨M, d, hMd, hd, hH, hs, B, hxB, -, hprim, z, hz⟩ :=
+    exists_minimal_blocks h h' hc hc' hN (Classical.arbitrary X)
+  have : Nonempty B := ⟨⟨_, hxB⟩⟩
+  refine ⟨M, d, hMd, ?_, hH, hs⟩
+  rw [← hz.card_eq] at hd ⊢
+  have : Nontrivial B := Finite.one_lt_card_iff_nontrivial.1 hd
+  refine IsPreprimitive.natCard_prime_or_eq_four z fun x y => (hz.trans x y).imp fun k hk => ?_
+  rwa [← toPermHom_apply, ← map_zpow] at hk
 
 /-- **The cyclic step for solvable groups**, on any number of points and with no hypothesis. -/
 theorem stepIn_of_isSolvable (N : ℕ) : ∀ (X : Type) [Finite X] (H : Subgroup (Equiv.Perm X))

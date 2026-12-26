@@ -16,8 +16,9 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
+| 60 notes | none | `isBCI_60` (`BCISixty`, section 8) |
 
-Of the 142 admissible numbers up to 200, three are left: **60, 105 and 140** (section 8).
+Of the 142 admissible numbers up to 200, two are left: **105 and 140** (section 9).
 
 The proof uses, from libraries: Sylow's theorems and Burnside's transfer theorem (Mathlib); theorems of Jordan on primitive groups
 (Mathlib and Tau Ceti); the Burnside–Schur theorem (Axiom Math's CFSG formalisation, copied in `CFSG/`); PaperLib's definition of a
@@ -144,14 +145,79 @@ If `ℓ | d`, 6.2 with `CyclicStep d`. If not, induction for the solvable group 
 *Why it is not proved here.* Its proof uses the classification of finite simple groups, through a list of primitive groups with a full cycle (G. A. Jones, "Cyclic regular subgroups of primitive permutation groups", J. Group Theory 5 (2002), 403–407). Axiom Math's formalisation has the classification, but the way from there to such a list was not found in any Lean library searched: it needs the
 subgroups of small index of each simple group.
 
-## 8. What is left up to 200
+## 8. 60 notes
 
-For these three numbers the primitive case is no obstacle: 59 and 139 are prime, and on 105 notes the sizes 40 and 65 are excluded as for 195, with `5³ ≡ −1` modulo 21. What is missing is on partitions:
+60 = 5·12 (`isBCI_60`, `BCISixty`). Here the step is not proved for every group (`CyclicStep 30` and `BlockStep 5 12` stay open): it is proved for the groups that come from a web, and the chords where this fails are treated directly.
+
+**Setting.** Let `A` be a chord on `Z_n`. The *web* of `A` has the points `x ∈ Z_n` and the translates `A + t` (called *lines* here), with `x` on `A + t` when `x − t ∈ A`. `R(d)` is the number of lines through `x` and `x + d`, for any `x`; `R(−d) = R(d)`. Let `K` be a group of permutations of the points that come from
+symmetries of the web, with `c ∈ K`, where `c` is `x ↦ x + 1`. A *system* of `K` with parts of `j` points is a partition kept by `K`; its parts are the cosets of `MZ_n`, `M = n/j`. They are written `X_i`, `i ∈ Z_M`. `A_r = A ∩ X_r` is the *piece* of `A` in the class `r`; the line `A + t` meets `X_i` in `A_{i−t} + t`.
+We suppose that `A` is aperiodic (no translation `≠ 0` keeps it), and `1 < |A| < n − 1`.
+
+**Lemma 5 (pieces)** (`piece_cases`, `BCIMarkedNotes`)**.** *Let `K` have a system with `M` parts of `j` points, where `j − 1` is a prime larger than `M`, and suppose that the stabiliser of `X_0` in `K` is 2-transitive on `X_0`. Then every piece of `A` has 0, 1, `j − 1` or `j` notes.*
+
+*Proof.* Let `s` be a number, and let `e` be the number of classes `r` with `|A_r| = s`. The number of lines through two points `p ≠ q` of `X_0` that meet `X_0` in `s` points is the same for all `p, q`; call it `λ`. Count the pairs `(q, line)` for a fixed `p`: the lines that contain `p` and meet `X_0` in `s` points are `es` in number, so
+`es(s − 1) = λ(j − 1)`. If `e ≠ 0`, then `1 ≤ e ≤ M < j − 1`, so the prime `j − 1` divides `s` or `s − 1`, with `0 ≤ s ≤ j`. ∎
+
+In the situation of Lemma 5, call the class `r` *marked* if `A_r` has 1 or `j − 1` notes, and let `a_r` be the only note of `A_r`, or the only point of `X_r` that is not in `A_r`. Let `D` be the set of marked classes. The marked point of the line `A + t` in the part `X_i`, when `i − t ∈ D`, is `t + a_{i−t}`. Symmetries of the web that keep the system carry marked points to marked points.
+A point is the marked point of `|D| ≤ M` lines, one for each `r ∈ D`: the line `A + (p − a_r)`.
+
+**Lemma 6 (marked points)** (`not_dvd_of_marked`, `keeps_nsmul_of_marked`, `BCIMarkedNotes`)**.** *In Lemma 5 let `M` be prime and `|D| ≥ 2`. Then `M` does not divide `j`, the differences `a_r − a_{r'}` are multiples of `j`, and the cosets of `jZ_n` are a system of `K`, with parts of `M` points.*
+
+*Proof.* Let `q = j − 1`, a prime.
+1. Let `p ∈ X_0`. The stabiliser of `p` in `K` is transitive on the `q` other points of `X_0`, so `q` divides the order of the group that it induces there. So it has an element `z`, of order a power of `q`, that is not the identity on `X_0`. As `M < q`, `z` keeps every part. On a part, which has `q + 1` points, `z` is the identity or has exactly one fixed point.
+2. *If `z` fixes a point `x`, it fixes every line with marked point `x`.* The images of such a line by the powers of `z` have the marked point `x`, so there are at most `M < q` of them, and their number is a power of `q`.
+3. Let `r ≠ r'` be in `D`. If `z` is the identity on `X_i`, it is on `X_{i + r' − r}`: a point `y` of the second part is the marked point of a line `A + (y − a_{r'})`, whose marked point in `X_i` is fixed; so the line is fixed by 2, and `y` too. As `M` is prime, `z` would be the identity on all the parts, `X_0` included. So `z` has exactly one fixed point in each part. Let `F` be the set of these `M` points.
+4. Let `x ∈ F` and `δ = a_{r'} − a_r`. The line `A + (x − a_r)` has the marked point `x`, so it is fixed, and its marked point `x + δ` is fixed. So `F + δ = F`. As `δ` is not 0 modulo `M` and `M` is prime, the multiples of `δ` take the `M` classes modulo `M`. So `F` is a coset of the group generated by `δ`, which has `M` elements: it is `jZ_n`. As `δ ∈ jZ_n` is not a multiple of `M`, `M` does not divide `j`.
+5. Two points `x`, `x'` are marked points of one line in two different parts exactly when `x' − x = a_{r'} − a_r` for some `r ≠ r'` in `D`. This relation is kept by `K`, and the equivalence that it generates has the cosets of `jZ_n` as classes. ∎
+
+**Lemma 7 (pairs)** (`exists_isHalfChord`, `BCINotePairs`)**.** *Let `n = 2w` with `w ≡ 2` modulo 4, `w > 2`, and suppose that the only difference sets on `w` notes are the trivial ones. Let `K` have a system with parts of 2 points, `{x, x + w}`, and be 2-transitive on the `w` parts. Then, for one class `r_0` modulo `w`, each other pair `{x, x + w}`
+has exactly one note of `A`, and the pair `r_0` has none or two. Also `R(d) = R(d + w)` for every `d` other than `0` and `w`.*
+
+*Proof.* Let `T_s ⊆ Z_w`, `s` = 0, 1, 2, be the set of the pairs with `s` notes of `A`. For two parts `P ≠ Q`, the number of lines that meet both in `s` points depends on `s` only. So `T_s` is a difference set, and `|T_s|` is 0, 1, `w − 1` or `w`. The three numbers have the sum `w`.
+- `|T_1| = 0`: `A` is kept by `x ↦ x + w`. Excluded.
+- `|T_1| = 1`: one of `T_0`, `T_2` has `w − 1` elements, so `|A|` is 1 or `n − 1`. Excluded.
+- The set of the two numbers `R(d)`, `R(d + w)`, for `d ≠ 0, w`, is the same for all `d`, as an element of `K` carries the parts of `0` and `d` to those of `0` and `d'`. So `|R(d) − R(d + w)|` is a constant. Take `d = w/2`: `R(w/2 + w) = R(−w/2) = R(w/2)`. So the constant is 0.
+- `|T_1| = w`. Let `g(x) = 1` if `x ∈ A` and `−1` if not; `g(x + w) = −g(x)`. For `d ≠ 0, w`, the sum of `g(x) g(x + d)` over `x` in `Z_n` is `n − 4|A| + 4R(d)`, with the same value for `d + w` and the opposite one, so it is 0; it is twice the sum over `0 ≤ x < w`. So, `0`, `1`, `2` being different modulo `w`,
+  `Σ_{0 ≤ x < w} (g(x) + g(x + 1))(g(x) + g(x + 2)) = w`, and each term is a multiple of 4. So `w` is a multiple of 4: excluded. ∎
+
+**60 notes: the pair case.** Let `w = 30`, and let `A` be as in the conclusion of Lemma 7. Replacing `A` by its complement if needed, and by a translate, `r_0 = 0` and the pair `{0, 30}` has no note: `|A| = 29`. Two different classes `P`, `P + d` of pairs are both other than `r_0` for 28 classes `P`, so `R(d) + R(d + 30) = 28`: `R(d) = 14` for `d ≠ 0, 30`, and `R(30) = 0`. Call such a chord a *conference chord*
+(the signs `g` below are the first row of a conference matrix of order 30).
+
+**Lemma 8** (`affineEquiv_of_isHalfChord`, `BCIConferenceSixty`)**.** *Any two conference chords on 60 notes are affine images of each other.*
+
+*Proof.* Let `g(x) = 1` for `x ∈ A`, `−1` for `x + 30 ∈ A`, and 0 for the two notes left, which can be taken to be 0 and 30. In the group ring of `Z_60`, with `ε = δ_30`, `gε = −g` and `g g⁻ = 58(δ_0 − ε)`.
+1. By the multiplier argument of section 7 with the prime `29` (`exists_sign_mul_eq`, `BCIConference`), `29` divides `σ_29(g) g⁻`. The values of this product are even too: they are sums over `Z_60` of terms that are equal at `x` and `x + 30`. So `σ_29(g) g⁻ = 58G`, with `Gε = −G`. Then `58² G G⁻ = σ_29(g g⁻) g g⁻ = 58² (δ_0 − ε)²`, as `29·30 = 30` modulo 60; so `G G⁻ = 2(δ_0 − ε)`, and the sum of the squares of the values of `G` is 2. As `Gε = −G`, `G = ±δ_s(δ_0 − ε)`.
+2. Multiply `σ_29(g) g⁻ = 58G` by `g`: `σ_29(g)(δ_0 − ε) = G g`, that is, `2σ_29(g) = ±2 δ_s g`. So `g(29x) = ±g(x − s')` for some `s'`. Both sides vanish at 0 and 30 only, so `s'` is 0 or 30, and `g(29x) = ±g(x)`, with one sign for all `x`. For `x = 15`, `29·15 = 15` modulo 60, and `g(15) ≠ 0`: the sign is `+`.
+3. So `g` is given by the 15 signs `g(1), …, g(15)`. *Finite check:* of these `2^15` functions, 16 have `Σ_x g(x) g(x + d) = 0` for `1 ≤ d ≤ 15`, and they are the functions `x ↦ ±g(tx)` for one of them, with `t` prime to 60. The sign is the translation by 30. ∎
+
+**60 notes: the step** (`webStep_sixty`)**.** *Let `A` be aperiodic with `1 < |A| < 59`, and let `c' ∈ K` be another cycle of length 60. One of the following holds.*
+- *(i) Some `h ∈ K` carries the orbits of `c'^12` to those of `c^12`.*
+- *(ii) `A` or its complement is a conference chord.*
+- *(iii) For `M` = 2 or 5, `K` has the system of the `M` parts of `j = 60/M` points; one piece of `A` has 1 or `j − 1` notes, and the others have 0 or `j`.*
+
+*Proof.* `K` is not primitive: otherwise `A` is a difference set, and 59 is prime. Take a system with parts of `j` points, `1 < j < 60`, `j` as small as possible. Then the stabiliser of a part is primitive on it. If `j` is not a prime, it is 2-transitive there, by the theorem of Burnside and Schur, as `c^M` turns the part in one cycle. The parts are the orbits of `c^M` and of `c'^M`.
+- `j` = 5, 10, 15, 20: (i), one part at a time, as `j < 25` (6.1, 6.2).
+- `j` = 3, 4: first on the 20 or 15 parts, then on parts of 15 or 20 points, all less than 25.
+- `j = 6`: first on the 10 parts; then on 2 parts of 30 points, one at a time, in a group that keeps the partition in blocks of 6 points: 6.2, with `BlockStep 5 6`.
+- `j = 2`: `K` acts on the 30 parts. If this action is not primitive, 6.2 with `BlockStep 5 6` gives the step for 5 there, and then the parts of 10 points are treated one at a time. If it is primitive, it is 2-transitive, and Lemma 7 gives (ii).
+- `j` = 12 or 30: `M` = 5 or 2 is prime, and `j − 1` = 11 or 29 is a prime larger than `M`. By Lemma 5 the pieces have 0, 1, `j − 1` or `j` notes. If `D` is empty, `A` is kept by `x ↦ x + M`: excluded. If `|D| = 1`, (iii). If `|D| ≥ 2`, Lemma 6 excludes `j = 30`, and for `j = 12` the cosets of `12Z_60` are a system of `K` with parts of 5 points. They are the orbits of `c^12` and of `c'^12`: (i) with `h = 1`. ∎
+
+**Theorem.** *`Z_60` is BCI, with no hypothesis.*
+
+*Proof.* By section 2 we can suppose that `A` and `B` are aperiodic with isomorphic webs, on a divisor `n'` of 60. For `n' < 60` sections 6 and 7 apply. Let `n' = 60`. If `|A| ≤ 1` or `|A| ≥ 59`, the chords are affine images of each other.
+Section 3 needs the step for the groups of webs at the top level only: the levels below are 12 and 4, where `CyclicStep` holds. So it is enough to look at one group `K` of symmetries of the web of `A`, seen on the notes, with `c'` the copy of `c` by the isomorphism (the case of the lines is this one for `−A` and `−B`). If (i) holds there is nothing more to prove. Let (ii) or (iii) hold.
+- *(ii).* The isomorphism keeps the number of lines through two points. If `A` is a conference chord, `|B| = 29`, and `R_B` is 0 for one interval `d_0`, and 14 for the 58 other intervals `≠ 0`. As `R_B(−d_0) = 0`, `d_0 = 30`. So each pair `{x, x + 30}` has at most one note of `B`, and `B` is a conference chord. Lemma 8 applies. If the complement of `A` is one, the same holds for the complements.
+- *(iii).* (`affineEquiv_of_marked`, `BCIMarkedAffine`.) The two cycles `c` and `c'`, in `K`, have the same system. So the isomorphism carries the classes modulo `M` to the classes modulo `M`; let `α` be the permutation of `Z_M` that it gives. A line and its image meet corresponding parts in the same number of points. So `B` has pieces of the same sizes as `A`: one, `B_{r'}`, of 1 or `j − 1` notes, and the others of 0 or `j` notes.
+  After translations, we can suppose that the marked class is 0 for `A` and for `B`, and that the marked point is 0. Let `τ(r) = |A_r|` and `τ'(r) = |B_r|`. The line `A + t` has its marked part at `t`, so its image has its marked part at `α(t)`, and `τ'(α(i) − α(t)) = τ(i − t)` for `i, t ∈ Z_M`. For `M` = 2 or 5, this gives a `t_0 ≠ 0` in `Z_M` with `τ'(t_0 r) = τ(r)` for every `r ≠ 0`. This is a finite check on the 120 permutations of `Z_5` and the 16 sets of classes (`unitOnClasses_five`).
+  Take `t` prime to 60 with `t ≡ t_0` modulo `M`. Then `B = tA`: the pieces are all or nothing, or the point 0, or all but the point 0. ∎
+
+## 9. What is left up to 200
+
+For these two numbers the primitive case is no obstacle: 139 is prime, and on 105 notes the sizes 40 and 65 are excluded as for 195, with `5³ ≡ −1` modulo 21. What is missing is on partitions:
 
 | `n` | missing | why the proofs above do not apply |
 |---|---|---|
-| 60 | 5 blocks of 12 points; 30 points | an element of order 5 can have two cycles on a block |
 | 105 | 7 blocks of 15 points | an element of order 7 can have two cycles on a block |
 | 140 | 7 blocks of 20 points; 70 points | the same, and a primitive group on 70 points is not excluded |
 
-"30 points" and "70 points" are `CyclicStep 30` and `CyclicStep 70`, for the groups on parts or on sets of parts: these are not groups of webs, so difference sets say nothing on them directly.
+"70 points" is `CyclicStep 70`, for the group on the 70 parts of two points: it is not the group of a web, so difference sets say nothing on it directly. For 60 notes the same obstacles are passed in section 8 with the web itself.

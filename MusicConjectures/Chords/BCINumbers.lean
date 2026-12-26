@@ -9,7 +9,8 @@ public import Mathlib.Algebra.IsPrimePow
 /-!
 # The BCI note clocks proved so far
 
-Two theorems, with no hypothesis left, give all the numbers of notes but 9 (`isBCI_nine`).
+Two theorems, with no hypothesis left, give all the numbers of notes but 9 (`isBCI_nine`) and 60
+(`BCISixty.lean`).
 
 **Separated primes** (`isBCI_of_separatedPrimes`). Let `n` be `k`, `2 k` or `4 k`, `k` odd and
 squarefree, such that each prime `ℓ ≥ 5` of `n` is larger than each divisor of `n` made of smaller
@@ -135,21 +136,30 @@ theorem isBCI_of_separatedPrimes {n : ℕ} [NeZero n] (h : SeparatedPrimes n) : 
 
 /-! ### `ℓ` blocks of `m` points -/
 
+theorem card_eq_of_webIso {n : ℕ} [NeZero n] {A B : Finset (ZMod n)} {a b : Equiv.Perm (ZMod n)}
+    (hab : WebIso (A : Set (ZMod n)) B a b) : #A = #B :=
+  (BlockRel.nerveIso (e := a) ⟨fun x => ⟨b x, fun w => hab w x⟩,
+    fun y => ⟨b⁻¹ y, fun w => by simpa using hab w (b⁻¹ y)⟩⟩).1
+
+/-- Two chords with isomorphic webs, of at most one note or of all the notes but at most one. -/
+theorem affineEquiv_of_trivial {n : ℕ} [NeZero n] {A B : Finset (ZMod n)}
+    {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b)
+    (h : #A ≤ 1 ∨ n - 1 ≤ #A) : AffineEquiv A B := by
+  have hcard := card_eq_of_webIso hab
+  rcases h with h | h
+  · exact affineEquiv_of_card_le_one hcard h
+  · have h1 := (affineEquiv_of_card_le_one (A := Aᶜ) (B := Bᶜ)
+      (by rw [card_compl, card_compl, hcard]) (by rw [card_compl, ZMod.card]; omega)).compl
+    rwa [compl_compl, compl_compl] at h1
+
 /-- **The step for the web of a chord, on `ℓ` blocks of `m` points**, when the only difference sets
 on `ℓ m` notes are the trivial ones. -/
 theorem webStep_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hℓ : IsMaxPrime ℓ (ℓ * m)) (hm : m < 2 * ℓ)
     (hm1 : 1 < m) (hℓm : ¬ ℓ ∣ m) (h2 : BlockStep ℓ m) (hD : OnlyTrivialDifferenceSets (ℓ * m)) :
     WebStep (ℓ * m) := by
   intro A B a b hA hB hab
-  have hcard : #A = #B := (BlockRel.nerveIso (e := a) ⟨fun x => ⟨b x, fun w => hab w x⟩,
-    fun y => ⟨b⁻¹ y, fun w => by simpa using hab w (b⁻¹ y)⟩⟩).1
-  by_cases h1 : #A ≤ 1
-  · exact .inl (affineEquiv_of_card_le_one hcard h1)
-  by_cases h3 : ℓ * m - 1 ≤ #A
-  · left
-    have h4 := (affineEquiv_of_card_le_one (A := Aᶜ) (B := Bᶜ)
-      (by rw [card_compl, card_compl, hcard]) (by rw [card_compl, ZMod.card]; omega)).compl
-    rwa [compl_compl, compl_compl] at h4
+  by_cases h1 : #A ≤ 1 ∨ ℓ * m - 1 ≤ #A
+  · exact .inl (affineEquiv_of_trivial hab h1)
   refine .inr fun K hK hr hc ℓ' hℓ' => ?_
   obtain rfl : ℓ' = ℓ := le_antisymm (hℓ.le _ hℓ'.prime hℓ'.dvd) (hℓ'.le _ hℓ.prime hℓ.dvd)
   rw [Nat.mul_div_cancel_left _ hℓ.prime.pos]
@@ -164,7 +174,7 @@ theorem webStep_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hℓ : IsMaxPrime
       (Nat.not_prime_mul hℓ.prime.ne_one hm1.ne')
     obtain ⟨l, hl⟩ := exists_isDifferenceSet hK h4
     rw [ZMod.card] at hl
-    exact ((hD A _ l hl).elim h1 h3).elim
+    exact (h1 (hD A _ l hl)).elim
   · obtain ⟨E, hE, hE1, hE2⟩ := exists_setoid_of_not_isPreprimitive hP
     exact exists_step_of_blocks hℓ.prime hm hℓm h2 hf hf' hr hc E hE hE1 hE2
 
@@ -176,10 +186,10 @@ theorem isBCI_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrime
   have hq' : ∀ q : ℕ, q.Prime → q ∣ m → q < ℓ := fun q h1 h2 =>
     hq q (Nat.mem_primeFactors.2 ⟨h1, h2, by omega⟩)
   have hℓm : ¬ ℓ ∣ m := fun h => lt_irrefl _ (hq' ℓ hℓ h)
-  refine isBCI_of_webStep (mul_comm m ℓ ▸ hs.almost.mul_prime hℓ (by omega) hℓm)
-    (fun d hd hdn => ?_)
-    (webStep_of_blockStep ⟨hℓ, dvd_mul_right _ _, fun q h1 h2 => ?_⟩ hm hm1 hℓm h2 hD)
-  · by_cases hℓd : ℓ ∣ d
+  have hmax : IsMaxPrime ℓ (ℓ * m) := ⟨hℓ, dvd_mul_right _ _, fun q h1 h2 =>
+    ((Nat.Prime.dvd_mul h1).1 h2).elim (Nat.le_of_dvd hℓ.pos) fun h => (hq' q h1 h).le⟩
+  have hstep : ∀ d, d ∣ ℓ * m → d ≠ ℓ * m → CyclicStep d := fun d hd hdn => by
+    by_cases hℓd : ℓ ∣ d
     · obtain ⟨e, rfl⟩ := hℓd
       obtain ⟨t, rfl⟩ := Nat.dvd_of_mul_dvd_mul_left hℓ.pos hd
       have ht : 2 ≤ t := (Nat.two_le_iff t).2 ⟨by rintro rfl; simp at hm1, by
@@ -187,9 +197,17 @@ theorem isBCI_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrime
       exact cyclicStep_mul_of_lt hℓ (by nlinarith)
     · exact hs.cyclicStep
         (((Nat.Prime.coprime_iff_not_dvd hℓ).2 hℓd).symm.dvd_of_dvd_mul_left hd)
-  · rcases (Nat.Prime.dvd_mul h1).1 h2 with h | h
-    · exact Nat.le_of_dvd hℓ.pos h
-    · exact (hq' q h1 h).le
+  refine isBCI_of_webStep (mul_comm m ℓ ▸ hs.almost.mul_prime hℓ (by omega) hℓm)
+    (fun q d hqd hd => hstep d ((dvd_mul_right _ _).trans hd) ?_) fun d _ hd => ?_
+  · rintro rfl
+    have h1 := Nat.le_of_dvd hmax.pos hd
+    have := hqd.prime.two_le
+    have := hmax.pos
+    nlinarith
+  · by_cases hdn : d = ℓ * m
+    · subst hdn
+      exact webStep_of_blockStep hmax hm hm1 hℓm h2 hD
+    · exact (hstep d hd hdn).webStep
 
 /-- **BCI for `ℓ (ℓ + 1)` notes**, `ℓ (ℓ + 1) - 1` prime and `ℓ + 1` not a power of a prime. -/
 theorem isBCI_of_prime_pred {ℓ : ℕ} [NeZero (ℓ * (ℓ + 1))] (hs : SeparatedPrimes (ℓ + 1))

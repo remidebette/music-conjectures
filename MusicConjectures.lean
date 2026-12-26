@@ -199,6 +199,12 @@ public import MusicConjectures.Chords.BCIBlockChain
 public import MusicConjectures.Chords.BCIOfCyclicStep
 public import MusicConjectures.Chords.BCIOfSolvable
 public import MusicConjectures.Chords.BCINumbers
+public import MusicConjectures.Chords.BCIMarkedNotes
+public import MusicConjectures.Chords.BCIMarkedAffine
+public import MusicConjectures.Chords.BCINotePairs
+public import MusicConjectures.Chords.BCIConference
+public import MusicConjectures.Chords.BCIConferenceSixty
+public import MusicConjectures.Chords.BCISixty
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration

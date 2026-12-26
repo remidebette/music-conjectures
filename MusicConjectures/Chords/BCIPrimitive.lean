@@ -49,6 +49,34 @@ theorem Squarefree.two_pretransitive_of_isFullCycle {X : Type*} [Finite X] [None
   · exact h2
   · exact absurd (hp'.symm.trans h.card_eq ▸ hp) hN
 
+section DiffCount
+
+variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+
+/-- The number of times that `d` is the difference of two notes of `A`. -/
+def diffCount (A : Finset G) (d : G) : ℕ := #{p ∈ A ×ˢ A | p.1 - p.2 = d}
+
+/-- The number of blocks through two notes. -/
+theorem card_blocks (A : Finset G) (x y : G) :
+    #{z | z - x ∈ A ∧ z - y ∈ A} = diffCount A (y - x) := by
+  refine card_bij (fun z _ => (z - x, z - y)) (fun z hz => ?_)
+    (fun z _ z' _ h => sub_left_injective (congrArg Prod.fst h)) fun p hp => ?_
+  · simpa using hz
+  · simp only [mem_filter, mem_product] at hp
+    have h : p.1 + x - y = p.2 := by rw [add_sub_assoc, ← neg_sub y x, ← hp.2]; abel
+    exact ⟨p.1 + x, by simpa [h] using hp.1, by simp [h]⟩
+
+/-- An isomorphism of webs keeps the number of blocks through two notes. -/
+theorem WebIso.diffCount_eq {A B : Finset G} {a b : Equiv.Perm G}
+    (h : WebIso (A : Set G) B a b) (x y : G) :
+    diffCount A (y - x) = diffCount B (a y - a x) := by
+  rw [← card_blocks, ← card_blocks]
+  refine card_equiv b fun z => ?_
+  simp only [mem_filter, mem_univ, true_and]
+  exact and_congr (h x z) (h y z)
+
+end DiffCount
+
 /-- **A chord whose web has a 2-transitive group on the notes is a difference set.** -/
 theorem exists_isDifferenceSet {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
     {A : Finset G} {K : Subgroup (Equiv.Perm G)}
@@ -56,26 +84,15 @@ theorem exists_isDifferenceSet {G : Type*} [AddCommGroup G] [Fintype G] [Decidab
     (h2 : MulAction.IsMultiplyPretransitive K G 2) :
     ∃ l, A.IsDifferenceSet (Fintype.card G) A.card l := by
   rw [MulAction.is_two_pretransitive_iff] at h2
-  let f : G → G → ℕ := fun x y => #{z | z - x ∈ A ∧ z - y ∈ A}
-  have hf : ∀ g ∈ K, ∀ x y, f x y = f (g x) (g y) := by
-    intro g hg x y
-    obtain ⟨w, hw, rfl⟩ := hK hg
-    refine card_equiv w.2 fun z => ?_
-    simp only [mem_filter, mem_univ, true_and]
-    exact and_congr (hw x z) (hw y z)
-  have hd : ∀ d, #{p ∈ A ×ˢ A | p.1 - p.2 = d} = f 0 d := fun d => by
-    refine (card_bij (fun z _ => (z, z - d)) (fun z hz => ?_)
-      (fun z _ z' _ h => congrArg Prod.fst h) fun p hp => ?_).symm
-    · simpa using hz
-    · simp only [mem_filter, mem_product] at hp
-      obtain ⟨hp, rfl⟩ := hp
-      exact ⟨p.1, by simpa using hp, by simp⟩
   by_cases hn : ∃ d₀ : G, d₀ ≠ 0
   · obtain ⟨d₀, hd₀⟩ := hn
-    refine ⟨f 0 d₀, rfl, rfl, fun d h => ?_⟩
+    refine ⟨diffCount A d₀, rfl, rfl, fun d h => ?_⟩
     obtain ⟨g, hg0, hgd⟩ := h2 (a := 0) (b := d) (c := 0) (d := d₀) h.symm hd₀.symm
-    rw [hd, hf g g.2 0 d]
-    exact congrArg₂ f hg0 hgd
+    obtain ⟨w, hw, h3⟩ := hK g.2
+    have h4 := WebIso.diffCount_eq hw 0 d
+    rw [show w.1 = g.1 from h3, show g.1 0 = 0 from hg0, show g.1 d = d₀ from hgd, sub_zero,
+      sub_zero] at h4
+    exact h4
   · exact ⟨0, rfl, rfl, fun d h => absurd ⟨d, h⟩ hn⟩
 
 end OrbitCover

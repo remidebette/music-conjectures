@@ -363,7 +363,8 @@ theorem exists_single (hcard : ∀ i, Nat.card {x // β x = i} = m)
 faithful on each block. -/
 theorem exists_conj_eq_of_blockFacts (hcard : ∀ i, Nat.card {x // β x = i} = m)
     (hB : BlockFacts ℓ m) {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P)
-    {u w z : Equiv.Perm Y} (huP : u ∈ P) (hwP : w ∈ P) (hu : u ^ ℓ = 1) (hw : w ^ ℓ = 1) (hβu : ∀ x, β (u x) = β x + 1)
+    {u w z : Equiv.Perm Y} (huP : u ∈ P) (hwP : w ∈ P) (hu : u ^ ℓ = 1) (hw : w ^ ℓ = 1)
+    (hβu : ∀ x, β (u x) = β x + 1)
     (hβw : ∀ x, β (w x) = β x + 1) (hz : z ∈ blockKer H β)
     (hzc : ∀ x y, β x = β y → z.SameCycle x y)
     (hfaith : (∀ k ∈ blockKer H β, ∀ i, (∀ x, β x = i → k x = x) → k = 1) → w = u) :

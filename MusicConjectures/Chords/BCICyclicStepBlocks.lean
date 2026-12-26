@@ -2,6 +2,7 @@ module
 
 public import MusicConjectures.Chords.BCIBlockStep
 public import MusicConjectures.Chords.BCICyclicStepSylow
+public import TauCeti.GroupTheory.Perm.Blocks
 
 /-!
 # The cyclic step for a group with a block system, on `ℓ m` points
@@ -220,6 +221,57 @@ theorem exists_setoid_of_not_isPreprimitive {X : Type*} {G : Subgroup (Equiv.Per
   obtain ⟨w, hw⟩ := (Set.ne_univ_iff_exists_notMem B).1 huniv
   obtain ⟨E, hE, hEB⟩ := hB.exists_setoid
   exact ⟨E, hE, ⟨x, y, hxy, (hEB x hx y).2 hy⟩, x, w, fun h => hw ((hEB x hx w).1 h)⟩
+
+open MulAction Pointwise in
+/-- **The smallest blocks.** Let `c` and `c'` be two full cycles on `N > 1` points in `H`. For some
+divisor `M` of `N`, `H` keeps the partition in the orbits of `c ^ M`, which are those of `c' ^ M`,
+and the group that `H` induces on the part `B` of `x0` is primitive. A power of `c` moves the
+`d = N / M` points of `B` in one cycle. -/
+theorem exists_minimal_blocks (h : IsFullCycle N c) (h' : IsFullCycle N c')
+    (hc : c ∈ H) (hc' : c' ∈ H) [Nontrivial X] (hN : N ≠ 0) (x0 : X) :
+    ∃ M d : ℕ, M * d = N ∧ 1 < d ∧ H ≤ orbKeep (c ^ M) ∧
+      (∀ x y, (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y) ∧
+      ∃ B : Set X, x0 ∈ B ∧ (∀ y, (c ^ M).SameCycle x0 y ↔ y ∈ B) ∧
+        IsPreprimitive (stabilizer H B) B ∧
+          ∃ z : stabilizer H B, IsFullCycle d (toPerm z : Equiv.Perm B) := by
+  have : IsPretransitive H X := ⟨fun x y => by
+    obtain ⟨k, hk⟩ := h.trans x y
+    exact ⟨⟨c ^ k, zpow_mem hc k⟩, hk⟩⟩
+  -- a smallest block `B` around `x0`
+  have : Finite (BlockMem H x0) := Subtype.finite
+  obtain ⟨⟨B, hxB, hB⟩, hmin, -⟩ := (eq_bot_or_exists_atom_le (⊤ : BlockMem H x0)).resolve_left
+    fun h1 => by
+      obtain ⟨y, hy⟩ := exists_ne x0
+      have h2 : (Set.univ : Set X) = {x0} := congrArg Subtype.val h1
+      exact hy (h2 ▸ Set.mem_univ y : y ∈ ({x0} : Set X))
+  have hBn : Nontrivial B := Set.Nontrivial.coe_sort ((Set.nontrivial_iff_ne_singleton hxB).2
+    fun h1 => hmin.ne_bot (Subtype.ext h1))
+  -- its partition
+  obtain ⟨E, hE, hEB⟩ := hB.exists_setoid
+  obtain ⟨M, ⟨d, rfl⟩, e1, e2⟩ := exists_common_dvd h h' E (hE c hc) (hE c' hc')
+  have hM0 : M ≠ 0 := left_ne_zero_of_mul hN
+  have hs : ∀ x ∈ B, ∀ y, (c ^ M).SameCycle x y ↔ y ∈ B := fun x hx y => by
+    rw [← e1, hEB x hx]
+  -- `c ^ M` moves the points of `B` in one cycle
+  have hgB : (⟨c ^ M, pow_mem hc M⟩ : H) ∈ stabilizer H B :=
+    isBlock_iff_smul_eq_of_mem.1 hB (g := ⟨c ^ M, pow_mem hc M⟩) hxB ((hs x0 hxB _).1 ⟨1, by simp⟩)
+  have hz : ∀ (k : ℕ) (x : B), (((toPerm (⟨_, hgB⟩ : stabilizer H B) : Equiv.Perm B) ^ k) x : X) =
+      ((c ^ M) ^ k) x.1 := by
+    intro k x
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [pow_succ', pow_succ', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← ih]; rfl
+  have hfull : IsFullCycle d (toPerm (⟨_, hgB⟩ : stabilizer H B) : Equiv.Perm B) :=
+    ⟨fun x y => by
+      obtain ⟨k, hk⟩ := (hs _ x.2 _).2 y.2
+      obtain ⟨m, hm⟩ := exists_pow_eq_zpow (c ^ M) k
+      exact ⟨m, Subtype.ext (by rw [zpow_natCast, hz, hm, hk])⟩, fun x k => by
+      rw [← free_pow h.free rfl hM0 x.1 k, Subtype.ext_iff, hz]⟩
+  have : Nonempty B := ⟨⟨x0, hxB⟩⟩
+  exact ⟨M, d, rfl, by rw [← hfull.card_eq]; exact Finite.one_lt_card,
+    fun g hg x y => by rw [← e1, ← e1]; exact hE g hg x y,
+    fun x y => (e1 x y).symm.trans (e2 x y), B, hxB, hs x0 hxB,
+    hB.isPreprimitive_stabilizer_of_isAtom hxB hmin, _, hfull⟩
 
 /-- **The cyclic step on `ℓ m` points for a group that keeps a partition**, `ℓ` prime, `m < 2 ℓ` and
 `ℓ` not a divisor of `m`, from the step on `ℓ` blocks of `m` points. -/

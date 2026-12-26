@@ -14,8 +14,8 @@ Let `n` be `k`, `2 k` or `4 k` with `k` odd and squarefree (`AlmostSquarefree n`
 
 * `isBCI_of_cyclicStep`: `ZMod n` is a BCI note clock, given `CyclicStep d` (`BCICyclicStep.lean`)
   for the divisors `d` of `n`.
-* `isBCI_of_webStep`: the same, where the step for `n` itself is asked only for the groups of
-  symmetries of webs (`WebStep n`), and only for chords not already known to be affine images of
+* `isBCI_of_webStep`: the same, where the step for the last level is asked only for the groups of
+  symmetries of webs (`WebStep d`), and only for chords not already known to be affine images of
   each other.
 * `bciNoteClockConjecture_of_cyclicStep`: the **whole conjecture** `BCINoteClockConjecture`, given
   `CyclicStep`, with the case of 9 notes and the "only if" half (`bciNoteClockConjecture_iff`).
@@ -257,11 +257,16 @@ theorem CyclicStep.webStep {n : ℕ} [NeZero n] (h : CyclicStep n) : WebStep n :
   fun _ _ a _ _ _ _ => .inr fun K _ h1 h2 => h _ K _ h1 _ h2 (isFullCycle_addRight_one n) (by
     simpa using (isFullCycle_addRight_one n).conj_by a⁻¹)
 
+/-- The cyclic step for the divisors `d` of `n` such that `d ℓ` is still a divisor of `n`, for some
+prime `ℓ` that is not smaller than the primes of `d`. -/
+def LowerStep (n : ℕ) : Prop :=
+  ∀ ℓ d : ℕ, IsMaxPrime ℓ (d * ℓ) → d * ℓ ∣ n → CyclicStep d
+
 /-- **The chain on the notes, then on the blocks.** After a symmetry of the web, the copies of the
 translation by `1` have the same block systems as the translation. -/
 theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelSizes p]
     (hmax : ∀ l : Fin k, 0 < l.val → IsMaxPrime (p l) (cnt p (l + 1))) (hcnt : cnt p k = n)
-    (hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d) (htop : WebStep n) {A B : Finset (ZMod n)}
+    (hstep : LowerStep n) (htop : WebStep n) {A B : Finset (ZMod n)}
     (hA : chordPer (A : Set (ZMod n)) = ⊥) (hB : chordPer (B : Set (ZMod n)) = ⊥)
     {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b) :
     AffineEquiv A B ∨ ∃ a b : Equiv.Perm (ZMod n), WebIso (A : Set (ZMod n)) B a b ∧
@@ -273,14 +278,10 @@ theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelS
     simpa using hfull.conj_by a⁻¹
   have e : ∀ (a w : Equiv.Perm (ZMod n)),
       w * (a⁻¹ * r * a) * w⁻¹ = (a * w⁻¹)⁻¹ * r * (a * w⁻¹) := fun a w => by simp [mul_assoc]
-  have hlow : ∀ i < k, 1 < i → CyclicStep (cnt p i) := fun i hi _ => by
-    refine hstep _ (hcnt ▸ cnt_dvd hi.le) fun h => ?_
-    have h1 : cnt p i * p ⟨i, hi⟩ ∣ cnt p k := cnt_succ (p := p) ⟨i, hi⟩ ▸ cnt_dvd hi
-    rw [hcnt, h] at h1
-    have h2 := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne n)) h1
-    have h3 := one_lt_level (p := p) ⟨i, hi⟩
-    have := Nat.pos_of_ne_zero (NeZero.ne n)
-    nlinarith
+  have hlow : ∀ i < k, 1 < i → CyclicStep (cnt p i) := fun i hi hi1 => by
+    have h1 := cnt_succ (p := p) ⟨i, hi⟩
+    exact hstep (p ⟨i, hi⟩) _ (h1 ▸ hmax ⟨i, hi⟩ (Nat.zero_lt_of_lt hi1))
+      (h1 ▸ hcnt ▸ cnt_dvd hi)
   -- the largest prime of `n`
   have hlast : 1 < k → ∃ ℓ, IsMaxPrime ℓ n ∧ n / ℓ = cnt p (k - 1) := fun hk => by
     have h1 := hmax ⟨k - 1, by omega⟩ (by simp only; omega)
@@ -331,7 +332,7 @@ theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelS
 
 /-- Two chords without period with isomorphic webs, given the steps. -/
 theorem affineEquiv_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
-    (hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d) (htop : WebStep n) {A B : Finset (ZMod n)}
+    (hstep : LowerStep n) (htop : WebStep n) {A B : Finset (ZMod n)}
     (hA : chordPer (A : Set (ZMod n)) = ⊥) (hB : chordPer (B : Set (ZMod n)) = ⊥)
     {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b) : AffineEquiv A B := by
   obtain ⟨k, p, _, hp, hmax, hcnt, ⟨φ⟩⟩ := exists_coordinates hn
@@ -378,24 +379,19 @@ theorem affineEquiv_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
   rw [← MulEquiv.isUnit_map φ, map_natCast, Pi.isUnit_iff]
   simpa using hu
 
-/-- **BCI from the step for webs**: the cyclic step for the proper divisors, and for `n` itself the
-step for the groups of webs only. -/
-theorem isBCI_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
-    (hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d) (htop : WebStep n) : IsBCI n :=
-  isBCI_of_aperiodic fun d _ hd A B e hA hB he => by
-    obtain ⟨f, hf⟩ := he.exists_blocks hB
-    by_cases hdn : d = n
-    · subst hdn
-      exact affineEquiv_of_webStep hn hstep htop hA hB hf
-    · refine affineEquiv_of_webStep (hn.of_dvd hd) (fun d' hd' h => hstep d' (hd'.trans hd) ?_)
-        (hstep d hd hdn).webStep hA hB hf
-      rintro rfl
-      exact h (Nat.dvd_antisymm hd' hd)
+/-- **BCI from the step for webs**: the step for the groups of webs on each divisor of `n`, and the
+cyclic step, for every group, on the smaller ones (`LowerStep`). -/
+theorem isBCI_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n) (hstep : LowerStep n)
+    (htop : ∀ (d : ℕ) [NeZero d], d ∣ n → WebStep d) : IsBCI n :=
+  isBCI_of_aperiodic fun d _ hd _ _ _ hA hB he =>
+    (he.exists_blocks hB).elim fun _ => affineEquiv_of_webStep (hn.of_dvd hd)
+      (fun ℓ m h1 h2 => hstep ℓ m h1 (h2.trans hd)) (htop d hd) hA hB
 
 /-- **BCI from the cyclic step** for the divisors of `n` (conditional). -/
 theorem isBCI_of_cyclicStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
     (hstep : ∀ d, d ∣ n → CyclicStep d) : IsBCI n :=
-  isBCI_of_webStep hn (fun d hd _ => hstep d hd) (hstep n dvd_rfl).webStep
+  isBCI_of_webStep hn (fun _ _ _ h => hstep _ ((dvd_mul_right _ _).trans h)) fun d _ hd =>
+    (hstep d hd).webStep
 
 /-- **The whole conjecture from the cyclic step** (conditional): `ZMod n` is a BCI note clock
 exactly for `n = 9` and `n = k, 2 k, 4 k` with `k` odd and squarefree, given `CyclicStep d` for the
