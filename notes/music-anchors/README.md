@@ -357,3 +357,28 @@ needs a counter or a stack.
 **Fields of mathematics.** Formal languages (Myhill–Nerode), context-free grammars and their
 parsers, potentials on trees.
 
+## Tours that share out a keyboard (known results, `KnownResultsPaperLib/`)
+
+Lean: `KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean` and `SixNeighbours.lean`; note:
+`problems/alspach-hamilton-decomposition-abelian-cayley.md`.
+
+**In music.**
+- *A tour* is a row that plays every note once and returns to its first note, moving only by chosen
+  steps: on the Tonnetz, by a minor third, a major third or a fifth, up or down.
+- *Sharing out the keyboard.* On hexagonal pads each note touches six others. Three tours can
+  share out these moves: every interval between two touching notes is played in exactly one of
+  the three rows, once. With thirds only, two tours do it.
+- *It does not depend on 12.* The same holds on every note clock for steps `a`, `b` and `a + b` as soon
+  as one of the three goes through all the notes by itself, as the fifth does on 12 notes: always on 19
+  or 31 notes, and with steps 3, 4 and 7 on 24.
+- *Where the fifths go.* When the fifth goes all round, one of the three rows can be the circle of
+  fifths, and the two others share out the thirds: that is how the proof goes.
+- *To try on the pads* (not yet heard): on 12 notes, the circle of fifths, then
+  0 3 6 10 1 9 5 2 11 7 4 8, then 0 4 1 5 8 11 3 7 10 2 6 9 (0 is C); each move between neighbouring
+  pads comes once in the three.
+
+**Words used elsewhere for the same things.** Tour: Hamiltonian cycle. Sharing out: Hamilton
+decomposition. Note graph with fixed steps: circulant graph, or Cayley graph of a cyclic group.
+
+**Fields of mathematics.** Graph decompositions; Cayley graphs of commutative groups; two-colourings
+changed by local switches.
