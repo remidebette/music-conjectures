@@ -10,8 +10,8 @@ public import Mathlib.Algebra.IsPrimePow
 /-!
 # The BCI note clocks proved so far
 
-Two theorems, with no hypothesis left, give all the numbers of notes but 9 (`isBCI_nine`) and 60
-(`BCISixty.lean`).
+Two theorems, with no hypothesis left, give all the numbers of notes but 9 (`isBCI_nine`), and 60
+and 140 (`BCIFourPQ.lean`). Together these are all the numbers of the conjecture up to 200.
 
 **Separated primes** (`isBCI_of_separatedPrimes`). Let `n` be `k`, `2 k` or `4 k`, `k` odd and
 squarefree, such that each prime `ℓ ≥ 5` of `n` is larger than each divisor of `n` made of smaller

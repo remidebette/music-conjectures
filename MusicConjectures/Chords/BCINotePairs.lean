@@ -186,6 +186,84 @@ theorem IsHalfChord.of_web (hπ : PairMap π h) {A B : Finset (ZMod n)} {a b : E
     rw [hy, map_add] at h4
     simpa using h4
 
+/-- **A half chord on `2 w` notes, `w` = 2 modulo 4, writes `w - 1` as a sum of two squares.** These
+are the sums of the signs over two classes modulo 4. -/
+theorem IsHalfChord.exists_sq_add_sq (hπ : PairMap π h) (hw4 : w % 4 = 2) (hn : n = 2 * w)
+    {A : Finset (ZMod n)} {r : ZMod n} (hA : IsHalfChord π h A r) :
+    ∃ s t : ℤ, s ^ 2 + t ^ 2 = w - 1 := by
+  classical
+  have h4 : 4 ∣ n := by omega
+  let ψ := ZMod.castHom h4 (ZMod 4)
+  have hψh : ψ h = 2 := by
+    have h1 : n ∣ 2 * h.val := by
+      rw [← ZMod.natCast_eq_zero_iff, two_mul, Nat.cast_add, ZMod.natCast_zmod_val, hπ.add_self]
+    have h2 := ZMod.val_lt h
+    have h3 : h.val ≠ 0 := (ZMod.val_ne_zero h).2 hπ.ne
+    have h5 : h.val = w := by
+      obtain ⟨c, hc⟩ := h1
+      have : c < 2 := by by_contra! hc2; have := Nat.mul_le_mul_left n hc2; omega
+      interval_cases c <;> omega
+    rw [← ZMod.natCast_zmod_val h, map_natCast, h5, ← Nat.div_add_mod w 4, hw4]
+    push_cast
+    rw [show (4 : ZMod 4) = 0 from rfl]; ring
+  let g := sgn h A
+  let F : ZMod 4 → ℤ := fun i => ∑ x with ψ x = i, g x
+  have hF : ∀ i, F (i + 2) = -F i := fun i => by
+    rw [← sum_neg_distrib]
+    symm
+    refine sum_equiv (Equiv.addRight h) (fun x => ?_) fun x _ => ?_
+    · simp [hψh]
+    · rw [Equiv.coe_addRight]; exact (hπ.sgn_add A x).symm
+  -- the correlations
+  have hc : ∀ d, ψ d = 0 → d ≠ 0 → ∑ x, g (x + d) * g x = 0 := fun d hd hd0 => by
+    have h1 : π d ≠ 0 := fun h1 => by
+      rcases (hπ.ker d).1 h1 with h2 | h2
+      · exact hd0 h2
+      · rw [h2, hψh] at hd; exact absurd hd (by decide)
+    rw [hπ.sum_sgn_mul, hA.diff d h1]; ring
+  have hc0 : ∑ x, g x * g x = 2 * (w - 1) := by
+    have h1 : ∀ x, g x * g x = 1 - if x ∈ ({r, r + h} : Finset (ZMod n)) then 1 else 0 := fun x => by
+      have h2 : x ∈ ({r, r + h} : Finset (ZMod n)) ↔ π x = π r := by
+        rw [mem_insert, mem_singleton, hπ.eq_iff]
+      by_cases hx : π x = π r
+      · have := hA.other x hx
+        rw [ite_eq_left (h2.2 hx)]
+        by_cases hxA : x ∈ A <;> simp [g, sgn, ind, hxA, this]
+      · have := hA.one x hx
+        rw [ite_eq_right (h2.not.2 hx)]
+        by_cases hxA : x ∈ A <;> simp [g, sgn, ind, hxA, this]
+    simp_rw [h1, sum_sub_distrib, sum_boole, filter_mem_eq_inter, univ_inter]
+    rw [card_pair (by simpa using hπ.ne), sum_const, card_univ, ZMod.card, hn]
+    push_cast [nsmul_eq_mul]
+    ring
+  -- the squares of the sums over the classes
+  have hsq : ∑ i, F i * F i = 2 * (w - 1) := by
+    have h1 : ∀ i, F i * F i = ∑ x with ψ x = i, ∑ y, if ψ y = ψ x then g y * g x else 0 :=
+      fun i => by
+        rw [mul_comm, sum_mul]
+        refine sum_congr rfl fun x hx => ?_
+        rw [(mem_filter.1 hx).2, ← sum_filter, mul_comm, sum_mul]
+    simp_rw [h1]
+    rw [sum_fiberwise]
+    have h2 : ∀ x, (∑ y, if ψ y = ψ x then g y * g x else 0) =
+        ∑ d, if ψ d = 0 then g (x + d) * g x else 0 := fun x => by
+      rw [← Equiv.sum_comp (Equiv.addLeft x)]
+      exact sum_congr rfl fun d _ => by simp
+    simp_rw [h2]
+    rw [sum_comm, sum_eq_single 0]
+    · simpa using hc0
+    · intro d _ hd
+      by_cases h3 : ψ d = 0
+      · simpa [h3] using hc d h3 hd
+      · simp [h3]
+    · simp
+  refine ⟨F 0, F 1, ?_⟩
+  have e2 : F 2 = -F 0 := by simpa using hF 0
+  have e3 : F 3 = -F 1 := hF 1
+  have h5 : ∑ i, F i * F i = F 0 * F 0 + F 1 * F 1 + F 2 * F 2 + F 3 * F 3 := Fin.sum_univ_four _
+  rw [h5, e2, e3] at hsq
+  linarith
+
 /-! ### The lemma -/
 
 variable [NeZero w] {G : Subgroup (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n))}

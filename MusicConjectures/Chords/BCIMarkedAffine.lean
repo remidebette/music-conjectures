@@ -2,6 +2,8 @@ module
 
 public import MusicConjectures.Chords.BCIMarkedNotes
 public import MusicConjectures.Chords.BCIOfCyclicStep
+public import MusicConjectures.Chords.BCICyclicStepSylow
+public import MusicConjectures.Chords.BCIBlockDegree
 
 /-!
 # Chords with one marked note, whose web keeps the classes modulo a prime `M`
@@ -13,9 +15,9 @@ one of these two kinds but for one *marked* note.
 * `affineEquiv_of_marked`: if `A` has exactly one marked note, a chord `B` is an affine image of `A`
   when an isomorphism of their webs carries the classes modulo `M` to such classes. With the marked
   notes moved to 0, the classes that are full for `A` and for `B` correspond by an isomorphism of
-  digraphs on `ZMod M`; for `M` = 2 and 5 this comes from a multiplication
-  (`UnitOnClasses`, checked by computation), and a unit of `ZMod n` gives the same multiplication.
-* `affineEquiv_or_sameCycle`: with no marked note `A` has the period `M`; with two of them there is
+  digraphs on `ZMod M`; this comes from a multiplication (`unitOnClasses_of_prime`, by Sylow's
+  theorem), and a unit of `ZMod n` gives the same multiplication.
+* `affineEquiv_or_le_orbKeep`: with no marked note `A` has the period `M`; with two of them there is
   a second system of parts.
 
 The proof on paper is in `notes/problems/bci-cyclic-step.md`, section 8.
@@ -37,9 +39,68 @@ def UnitOnClasses (M : ℕ) : Prop :=
     (∀ r s, r ≠ s → S (β r - β s) = S (β (r - s) - β 0)) →
       ∃ t, t ≠ 0 ∧ ∀ r, r ≠ 0 → S r = S (β (t * r) - β 0)
 
-theorem unitOnClasses_two : UnitOnClasses 2 := by unfold UnitOnClasses; decide +kernel
-
-theorem unitOnClasses_five : UnitOnClasses 5 := by unfold UnitOnClasses; decide +kernel
+/-- **Digraphs on a prime number of points.** The translation by 1 and its copy by `β` generate Sylow
+subgroups of the group of the digraph. This is the case of prime order of a lemma of L. Babai,
+Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336. -/
+theorem unitOnClasses_of_prime {M : ℕ} (hM : M.Prime) : UnitOnClasses M := by
+  intro β S hβ
+  have : Fact M.Prime := ⟨hM⟩
+  let S' : ZMod M → Bool := fun d => S (β d - β 0)
+  let G : Subgroup (Equiv.Perm (ZMod M)) :=
+    { carrier := {g | ∀ r s, r ≠ s → S' (g r - g s) = S' (r - s)}
+      one_mem' := fun _ _ _ => rfl
+      mul_mem' := fun {g g'} hg hg' r s h =>
+        (hg _ _ (g'.injective.ne h)).trans (hg' r s h)
+      inv_mem' := fun {g} hg r s h => by
+        simpa using (hg _ _ (g⁻¹.injective.ne h)).symm }
+  set c : Equiv.Perm (ZMod M) := Equiv.addRight 1 with hc
+  have hc1 : ∀ x, c x = x + 1 := fun _ => rfl
+  have hcG : c ∈ G := fun r s _ => by rw [hc1, hc1, add_sub_add_right_eq_sub]
+  have hcG' : β⁻¹ * c * β ∈ G := fun r s h => by
+    have e : ∀ x, β ((β⁻¹ * c * β) x) = β x + 1 := fun x => by simp [hc1]
+    have h1 := hβ _ _ ((β⁻¹ * c * β).injective.ne h)
+    rw [e, e, add_sub_add_right_eq_sub] at h1
+    exact h1.symm.trans (hβ r s h)
+  have hcM : c ^ M = 1 := (isFullCycle_addRight_one M).pow_eq_one
+  obtain ⟨Q, hQ, hcQ, g, hg, hgQ⟩ := exists_isPGroup_conj_mem (ℓ := M) (k := 1) hcG hcG'
+    (by rwa [pow_one]) (by
+      have := conj_pow (a := β⁻¹) (b := c) (i := M)
+      rw [inv_inv] at this
+      rw [pow_one, this, hcM]; group)
+  -- `Q` has `M` elements
+  have hQc : Q ≤ Subgroup.zpowers c := by
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hQ
+    have h1 : ¬ M ^ 2 ∣ Nat.card Q :=
+      not_sq_dvd_card hM (by rw [Nat.card_zmod]; have := hM.pos; omega) Q
+    have h2 : k < 2 := not_le.1 fun h => h1 (hk ▸ pow_dvd_pow M h)
+    refine (Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hcQ) ?_).ge
+    rw [Nat.card_zpowers, orderOf_eq_prime hcM fun h => one_ne_zero (α := ZMod M)
+      (by have := DFunLike.congr_fun h 0; simp [hc1] at this), hk]
+    exact (Nat.pow_le_pow_right hM.pos (Nat.lt_succ_iff.1 h2)).trans (pow_one M).le
+  obtain ⟨z, hz⟩ := hQc hgQ
+  obtain ⟨t, ht⟩ := exists_pow_eq_zpow c z
+  -- `γ = β g⁻¹` is affine
+  have hγ : ∀ x, β (g⁻¹ (x + t)) = β (g⁻¹ x) + 1 := fun x => by
+    have h1 : c ^ t = g * (β⁻¹ * c * β) * g⁻¹ := ht.trans hz
+    have h2 : x + t = g (β⁻¹ (c (β (g⁻¹ x)))) := by
+      rw [← nsmul_one, ← addRight_one_pow, ← hc, h1]; rfl
+    rw [h2]; simp [hc1]
+  have hγm : ∀ m : ℕ, β (g⁻¹ (m * t)) = β (g⁻¹ 0) + m := fun m => by
+    induction m with
+    | zero => simp
+    | succ m ih => rw [Nat.cast_succ, add_mul, one_mul, hγ, ih, add_assoc]
+  have ht0 : (t : ZMod M) ≠ 0 := fun h => by
+    have := hγ 0
+    rw [h, add_zero] at this
+    simp at this
+  refine ⟨t, ht0, fun r hr => ?_⟩
+  have h1 := hγm r.val
+  rw [ZMod.natCast_zmod_val] at h1
+  have h3 : r * t ≠ 0 := mul_ne_zero hr ht0
+  calc S r = S (β (g⁻¹ (r * t)) - β (g⁻¹ 0)) := by rw [h1, add_sub_cancel_left]
+    _ = S' (g⁻¹ (r * t) - g⁻¹ 0) := hβ _ _ (g⁻¹.injective.ne h3)
+    _ = S' (r * t - 0) := inv_mem hg _ _ h3
+    _ = S (β (t * r) - β 0) := by rw [sub_zero, mul_comm]
 
 variable {n M : ℕ} [NeZero n]
 
@@ -172,12 +233,46 @@ theorem IsFullCycle.sameCycle_pow_iff {X : Type*} [Finite X] {N : ℕ} {c c' : E
   obtain rfl : M = M' := Nat.dvd_antisymm ((h3 _).2 dvd_rfl) ((h3 _).1 dvd_rfl)
   exact h2 x y
 
+/-- An isomorphism of webs carries the classes modulo `M` to such classes, when the copy of the
+translation by 1 keeps them. -/
+theorem castHom_eq_iff_of_mem_orbKeep (hM : M ∣ n) {a : Equiv.Perm (ZMod n)}
+    (hc : a⁻¹ * Equiv.addRight 1 * a ∈ orbKeep (Equiv.addRight (1 : ZMod n) ^ M)) (x y : ZMod n) :
+    ZMod.castHom hM (ZMod M) x = ZMod.castHom hM (ZMod M) y ↔
+      ZMod.castHom hM (ZMod M) (a x) = ZMod.castHom hM (ZMod M) (a y) := by
+  have hf := isFullCycle_addRight_one n
+  have hf' : IsFullCycle n (a⁻¹ * Equiv.addRight 1 * a) := by simpa using hf.conj_by a⁻¹
+  rw [← sameCycle_addRight_pow_iff hM, ← sameCycle_addRight_pow_iff hM,
+    hf.sameCycle_pow_iff hf' hM hc, sameCycle_inv_conj_pow]
+
+/-- A group on the notes, 2-transitive on the class of 0 modulo `M`, seen in the group of the web. -/
+theorem exists_partGroup (hM : M ∣ n) {A : Finset (ZMod n)} {K : Subgroup (Equiv.Perm (ZMod n))}
+    (hK : K ≤ (webGroup (A : Set (ZMod n))).map (MonoidHom.fst _ _))
+    (hH : K ≤ orbKeep (Equiv.addRight (1 : ZMod n) ^ M))
+    (h2 : ∀ p p', (Equiv.addRight (1 : ZMod n) ^ M).SameCycle 0 p →
+      (Equiv.addRight (1 : ZMod n) ^ M).SameCycle 0 p' → p ≠ 0 → p' ≠ 0 →
+        ∃ g ∈ K, g 0 = 0 ∧ g p = p') :
+    ∃ G ≤ webGroup (A : Set (ZMod n)), (∀ g ∈ G, g.1 ∈ K) ∧ (∀ g ∈ K, ∃ w ∈ G, w.1 = g) ∧
+      (∀ g ∈ G, ∀ x y, ZMod.castHom hM (ZMod M) x = ZMod.castHom hM (ZMod M) y ↔
+        ZMod.castHom hM (ZMod M) (g.1 x) = ZMod.castHom hM (ZMod M) (g.1 y)) ∧
+      ∀ p p', ZMod.castHom hM (ZMod M) p = 0 → ZMod.castHom hM (ZMod M) p' = 0 → p ≠ 0 →
+        p' ≠ 0 → ∃ g ∈ G, g.1 0 = 0 ∧ g.1 p = p' := by
+  have hGK : ∀ g ∈ K, ∃ w ∈ webGroup (A : Set (ZMod n)) ⊓ K.comap (MonoidHom.fst _ _),
+      w.1 = g := fun g hg => by
+    obtain ⟨w, hw, rfl⟩ := hK hg
+    exact ⟨w, ⟨hw, hg⟩, rfl⟩
+  refine ⟨_, inf_le_left, fun g hg => hg.2, hGK, fun g hg x y => ?_, fun p p' h1 h3 h4 h5 => ?_⟩
+  · rw [← sameCycle_addRight_pow_iff hM, ← sameCycle_addRight_pow_iff hM]; exact hH hg.2 x y
+  · obtain ⟨g, hg, h6⟩ := h2 p p' (by rw [sameCycle_addRight_pow_iff hM, h1, map_zero])
+      (by rw [sameCycle_addRight_pow_iff hM, h3, map_zero]) h4 h5
+    obtain ⟨w, hw, rfl⟩ := hGK g hg
+    exact ⟨w, hw, h6⟩
+
 /-! ### The three cases -/
 
 /-- **Classes modulo a prime `M`, of `q + 1` notes, `q > M` a prime, with a 2-transitive group.**
 The two chords are affine images of each other, or the group keeps the classes modulo `q + 1`. -/
 theorem affineEquiv_or_le_orbKeep {q : ℕ} (hn : n = M * (q + 1)) (hM : M.Prime) (hq : q.Prime)
-    (hMq : M < q) (hU : UnitOnClasses M) {A B : Finset (ZMod n)} {a b : Equiv.Perm (ZMod n)}
+    (hMq : M < q) {A B : Finset (ZMod n)} {a b : Equiv.Perm (ZMod n)}
     (hA : chordPer (A : Set (ZMod n)) = ⊥) (hab : WebIso (A : Set (ZMod n)) B a b)
     {K : Subgroup (Equiv.Perm (ZMod n))}
     (hK : K ≤ (webGroup (A : Set (ZMod n))).map (MonoidHom.fst _ _))
@@ -192,13 +287,6 @@ theorem affineEquiv_or_le_orbKeep {q : ℕ} (hn : n = M * (q + 1)) (hM : M.Prime
   have hqn : q + 1 ∣ n := ⟨M, by rw [hn, mul_comm]⟩
   have : NeZero M := ⟨hM.ne_zero⟩
   set π := ZMod.castHom hMn (ZMod M) with hπ
-  have horb : ∀ {x y}, (Equiv.addRight (1 : ZMod n) ^ M).SameCycle x y ↔ π x = π y :=
-    sameCycle_addRight_pow_iff hMn
-  have hf := isFullCycle_addRight_one n
-  have hf' : IsFullCycle n (a⁻¹ * Equiv.addRight 1 * a) := by simpa using hf.conj_by a⁻¹
-  -- the isomorphism carries classes to classes
-  have ha : ∀ x y, π x = π y ↔ π (a x) = π (a y) := fun x y => by
-    rw [← horb, ← horb, hf.sameCycle_pow_iff hf' hMn (hH hc), sameCycle_inv_conj_pow]
   have hcard : #(cls0 π) = q + 1 := by
     have h1 := card_eq_sum_card_fiberwise (f := π) (s := univ) (t := univ) fun _ _ => mem_univ _
     rw [sum_const_nat (m := #(cls0 π)), card_univ, card_univ, ZMod.card, ZMod.card] at h1
@@ -207,23 +295,13 @@ theorem affineEquiv_or_le_orbKeep {q : ℕ} (hn : n = M * (q + 1)) (hM : M.Prime
       obtain ⟨r, rfl⟩ := ZMod.ringHom_surjective π r
       refine card_equiv (Equiv.subRight r) fun x => ?_
       simp [cls0, sub_eq_zero]
-  let G := webGroup (A : Set (ZMod n)) ⊓ K.comap (MonoidHom.fst _ _)
-  have hGA : G ≤ webGroup (A : Set (ZMod n)) := inf_le_left
-  have hGK : ∀ g ∈ K, ∃ w ∈ G, w.1 = g := fun g hg => by
-    obtain ⟨w, hw, rfl⟩ := hK hg
-    exact ⟨w, ⟨hw, hg⟩, rfl⟩
-  have hG : ∀ g ∈ G, ∀ x y, π x = π y ↔ π (g.1 x) = π (g.1 y) := fun g hg x y => by
-    rw [← horb, ← horb]; exact hH hg.2 x y
-  have h2' : ∀ p p', π p = 0 → π p' = 0 → p ≠ 0 → p' ≠ 0 →
-      ∃ g ∈ G, g.1 0 = 0 ∧ g.1 p = p' := fun p p' h1 h3 h4 h5 => by
-    obtain ⟨g, hg, h6⟩ := h2 p p' (by rw [horb, h1, map_zero]) (by rw [horb, h3, map_zero]) h4 h5
-    obtain ⟨w, hw, rfl⟩ := hGK g hg
-    exact ⟨w, hw, h6⟩
+  obtain ⟨G, hGA, -, hGK, hG, h2'⟩ := exists_partGroup hMn hK hH h2
   have hp := piece_cases hq hMq hcard hGA hG h2'
   by_cases h0 : ∃ v, Marked π A v
   · obtain ⟨v, hv⟩ := h0
     by_cases h1 : ∀ w, Marked π A w → w = v
-    · exact .inl (affineEquiv_of_marked hM hU hMn hab ha hp hv h1)
+    · exact .inl (affineEquiv_of_marked hM (unitOnClasses_of_prime hM) hMn hab
+        (castHom_eq_iff_of_mem_orbKeep hMn (hH hc)) hp hv h1)
     · push Not at h1
       obtain ⟨w, hw, hwv⟩ := h1
       refine .inr ⟨not_dvd_of_marked hn hq hMq hcard hGA hG h2' hw hv hwv, fun g hg x y => ?_⟩

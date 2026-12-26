@@ -19,8 +19,8 @@ and `G` carries each pair of different notes of this class to each other pair.
   second system of parts, with `M` notes each. The proof uses an element of `G` whose order is a
   power of `q` (`exists_pow_prime_pow_eq_one`).
 
-`marked_sub_iff` is for an isomorphism between the webs of two chords. This is used for 60 notes
-(`BCISixty.lean`); the proof on paper is in `notes/problems/bci-cyclic-step.md`, section 8,
+`marked_sub_iff` is for an isomorphism between the webs of two chords. This is used for 60 and 140
+notes (`BCIFourPQ.lean`); the proof on paper is in `notes/problems/bci-cyclic-step.md`, section 8,
 lemmas 5 and 6.
 -/
 
