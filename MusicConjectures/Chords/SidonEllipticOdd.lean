@@ -38,6 +38,13 @@ instance on `W.CoordinateRing`):
   `D_K^[p] = c • D_K` where `c = D_K^[p](x) / D_K(x)` depends only on `W`. Applying this to `h`
   yields `v ^ (p - 1) = c`, so the injective homomorphism `δ : W.Point[p] →+ F` lands in `0` and
   at most `p - 1` roots of `T ^ (p - 1) - c`, proving `|W.Point[p]| ≤ p`.
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Theorem 1 p. 1: the image
+  of an elliptic curve in its generalised Jacobian with a modulus of degree 2 is a symmetric Sidon
+  set.
 -/
 
 @[expose] public section

@@ -163,7 +163,7 @@ By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proo
   - `card_monicIrred_ge_one_percent` & `exists_isBabaiSosSidon_unitSeries_pi`: counting roots of
     `X^{q^k} - X` outside proper subfields gives `q ^ k ≤ k · N_q(k) + 2 q ^ ⌊k / 2⌋`, hence
     `q ^ k ≤ 100 · N_q(k)` for **every** `2 ≤ k ≤ 50`, **every** prime `p`, and **every** `m ≥ 1`.
-- **Brand-new unbounded-rank mixed-exponent families wired into `GreenSidon.lean`** (none covered
+- **Unbounded-rank mixed-exponent families wired into `GreenSidon.lean`** (none covered
   by the original 15 cases; `abelianStatement_of` stays at 15 minimal cases):
   - `abelianStatement_of_surjective_unitSeries_pi`: every prime `p`, every `m`, every `2 ≤ k ≤ 50`
     (with `|G| ≤ p ^ (2 k m)`).

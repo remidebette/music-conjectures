@@ -16,6 +16,13 @@ field `F` of characteristic `2`. Since `2 = 0`, `y² - h(x) y = f(x)` is identic
    (`exists_klein_four_subgroup`).
 4. The unconditional 2-parameter ordinary family `y² + (x² + x) y = x⁵ + x³ + a (x⁴ + x²) + c`
    over every `𝔽_{2^m}` with `m` odd (`2 * |S| = |F| + 2`).
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Theorem 1 p. 1: the image
+  of a curve of genus at least 2 in its Jacobian is a Sidon set, and a symmetric Sidon set when the
+  curve is hyperelliptic.
 -/
 
 @[expose] public section

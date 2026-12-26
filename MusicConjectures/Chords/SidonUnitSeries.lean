@@ -50,12 +50,26 @@ We prove three completely elementary, self-contained theorems:
    q^k \le k \cdot N_q(k) + 2 q^{\lfloor k / 2 \rfloor}.
    $$
    In particular, for every `2 ≤ k ≤ 50`, every prime `p`, and every `m ≥ 1`,
-   `0.01 · q ^ k ≤ N_q(k)`, giving brand-new unbounded-rank mixed-exponent Sidon families such as:
+   `0.01 · q ^ k ≤ N_q(k)`, giving unbounded-rank mixed-exponent Sidon families such as:
    * `p = 2, k = 2`: `(ℤ / 8)^m × (ℤ / 2)^m` (`|S| ≥ (4^m - 2^m) / 2`);
    * `p = 2, k = 3`: `(ℤ / 8)^m × (ℤ / 4)^m × (ℤ / 2)^m` (`|S| ≥ (8^m - 2^m) / 3`);
    * `p = 3, k = 2`: `(ℤ / 9)^m × (ℤ / 3)^{2m}` (`|S| ≥ (9^m - 3^m) / 2`);
    * `p = 3, k = 3`: `(ℤ / 9)^{2m} × (ℤ / 3)^{2m}`;
-   * `p = 5, k = 3`: `(ℤ / 25)^m × (ℤ / 5)^{4m}` (first unbounded-rank `(ℤ / 25)^m` family in PR #208).
+   * `p = 5, k = 3`: `(ℤ / 25)^m × (ℤ / 5)^{4m}` (unbounded rank, with `(ℤ / 25)^m`).
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Lemma 5 p. 5 and pp. 5–6: the
+  generalised Jacobians of the projective line with a modulus of degree 3 (units of
+  `F[X] / (g)` modulo constants, for `g` of degree 3).
+* H. Derksen, *Error correcting codes and `B_h`-sequences*, IEEE Trans. Inform. Theory 50 (2004),
+  [arXiv:math/0311385](https://arxiv.org/abs/math/0311385), Theorem 5 p. 3: for a modulus `P` of
+  degree `h`, the polynomials `X - a` with `P(a) ≠ 0` form a `B_h`-sequence in the units of
+  `F_q[X] / (P)`.
+* J. Cilleruelo, *Infinite Sidon sequences*,
+  [arXiv:1209.0326](https://arxiv.org/abs/1209.0326), p. 3: irreducible polynomials of degree
+  below `n / 2` over `F₂`, modulo an irreducible polynomial of degree `n`.
 -/
 
 @[expose] public section

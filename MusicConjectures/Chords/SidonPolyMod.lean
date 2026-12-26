@@ -42,6 +42,20 @@ Generalises `SidonUnitSeries.lean` from `g = X ^ (2 k + 1)` to **arbitrary** pol
      `9^m - 3^m ≤ 2 |S|`;
    * `g = X⁶` over `𝔽_{5^m}` (`k = 3`): `(ℤ / 25)^m × (ℤ / 5)^{3m} × ℤ / (5^m - 1)`,
      `125^m ≤ 100 |S|`.
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Lemma 5 p. 5 and pp. 5–6: the
+  generalised Jacobians of the projective line with a modulus of degree 3 (units of
+  `F[X] / (g)` modulo constants, for `g` of degree 3).
+* H. Derksen, *Error correcting codes and `B_h`-sequences*, IEEE Trans. Inform. Theory 50 (2004),
+  [arXiv:math/0311385](https://arxiv.org/abs/math/0311385), Theorem 5 p. 3: for a modulus `P` of
+  degree `h`, the polynomials `X - a` with `P(a) ≠ 0` form a `B_h`-sequence in the units of
+  `F_q[X] / (P)`.
+* J. Cilleruelo, *Infinite Sidon sequences*,
+  [arXiv:1209.0326](https://arxiv.org/abs/1209.0326), p. 3: irreducible polynomials of degree
+  below `n / 2` over `F₂`, modulo an irreducible polynomial of degree `n`.
 -/
 
 @[expose] public section

@@ -33,6 +33,13 @@ Because `deg(b r s) ≤ 2 + deg r + deg s < max(2 deg r, 5 + 2 deg s)` whenever 
    `finite_and_natCard_classGroup_le`).**
 5. **Rational `2`-torsion & Klein four-group (`orderOf_pointIdeal_eq_two`,
    `exists_klein_four_subgroup`).**
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Theorem 1 p. 1: the image
+  of a curve of genus at least 2 in its Jacobian is a Sidon set, and a symmetric Sidon set when the
+  curve is hyperelliptic.
 -/
 
 @[expose] public section

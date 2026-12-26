@@ -15,6 +15,13 @@ Exposes the exact API consumed by `GreenSidon.lean` and `SidonReduction.lean`:
 * `exists_isBabaiSosSidon_classGroup`;
 * `finite_and_natCard_classGroup_le` (`≤ 4 q²`);
 * `card_filter_artinSchreier_X_pow_five_add_C` (`2 * |S| = |F|` when `gcd(5, |F| - 1) = 1`).
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Theorem 1 p. 1: the image
+  of a curve of genus at least 2 in its Jacobian is a Sidon set, and a symmetric Sidon set when the
+  curve is hyperelliptic.
 -/
 
 @[expose] public section

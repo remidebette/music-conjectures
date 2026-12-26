@@ -30,6 +30,13 @@ curves:
      Sidon set `15 ≤ 2 · |S|`.
    * `𝔽₂₅ = 𝔽₅[t] / (t² - 3)`, `y² = x³ + 2 x + t`: `|E(𝔽₂₅)| = 25`,
      `GenJacTwo E ≃+ ZMod 125 × ZMod 5`, Sidon set `24 ≤ 2 · |S|`.
+
+## Sources
+
+* A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, Int. Math. Res. Not.
+  (2024), [arXiv:2301.12878](https://arxiv.org/abs/2301.12878), Theorem 1 p. 1: the image
+  of an elliptic curve in its generalised Jacobian with a modulus of degree 2 is a symmetric Sidon
+  set.
 -/
 
 @[expose] public section
