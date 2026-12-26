@@ -15,6 +15,15 @@ axiom. It is about two regular dihedral groups of order `2N`: DMMS Theorem 5.4 f
 adaptation to `D_{4m}` for `N = 2m`. Both use Muzychuk 1999, Theorem 4.9 (through his Theorem 1.8),
 and DMMS Proposition 3.5, each of which rests on the classification of finite simple groups.
 
+**From one cycle, and with no hypothesis for some `n`.** `dihedralStep_of_cyclicStep`
+(`BCICyclicStep.lean`): the dihedral step for `N` follows from `CyclicStep N`, a statement on two regular
+cyclic groups of `N` points, for every `N`. `BCICyclicStepSylow.lean` proves `CyclicStep N` when `N < ℓ²`,
+`ℓ` the largest prime of `N`, and when `N` is a power of a prime, by Sylow's theorem. So `isBCI_of_lt`: for
+`n` squarefree, **`Z_n` is BCI with no hypothesis when each prime of `n` is larger than the product of the
+primes of `n` below it** (`pqr` with `p < q < r` and `pq < r`: `isBCI_mul_mul`). Up to 100 the new numbers
+are 42, 66 and 78; the squarefree numbers left with the hypothesis are 30 (`CyclicStep 30`) and 70
+(`CyclicStep 70`).
+
 Two weaker results are kept: `isBCI_two_mul_of_dihedralStep` (`n = 2m`, with `IsBCI m` as a second
 hypothesis and the step for even `N` only) and `isBCI_of_normalForm` (from the normal form, now
 proved from the dihedral step by `normalForm_of_squarefree`).
@@ -71,7 +80,9 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 16 | Sylow normalisations: `exists_affine_level`, `exists_uniform_of_layered` | section 4, fibre step items 1–3 | `BCILayeredUniform` |
 | 17 | The chain from one step: `exists_chain` | section 4, "The chain" | `BCIBlockChain` |
 | 18 | The two dihedral groups of a pair of webs, normal form, `IsBCI`: `exists_layered`, `normalForm_of_squarefree`, `isBCI_of_dihedralStep` | sections 1, 4 | `BCIOfDihedralStep` |
+| 19 | The dihedral step from a step on one cycle: `dihedralStep_of_cyclicStep` | `bci-4m-dihedral-step.md` section 2 | `BCICyclicStep` |
+| 20 | The cyclic step for `N < ℓ²` and for prime powers, BCI with no hypothesis: `cyclicStep_of_lt_sq`, `dihedralStep_of_lt_sq`, `cyclicStep_prime_pow`, `isBCI_of_lt`, `isBCI_mul_mul` | same, sections 1 and 2.4 | `BCICyclicStepSylow` |
 
-*Not formalised:* the dihedral step (DMMS, Muzychuk).
+*Not formalised:* the cyclic step for the other `N` (Muzychuk).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),
 the twist and fibre lemmas, Kovács–Somlai for the odd divisors.

@@ -19,7 +19,9 @@ is used for `N` squarefree and not prime (for `N` prime it holds trivially,
 * for `N = 2 m`, `m > 1` odd and squarefree, it is Lemma 4.1 of `notes/problems/bci-210-proof.md`:
   the proof of the same theorem, run for the dihedral group of order `4 m`.
 
-No source is claimed for `N` not squarefree. Both cases use Theorem 4.9 (p. 603) of M. Muzychuk,
+No source is claimed for `N` not squarefree. `BCICyclicStep.lean` derives the step, for every `N`,
+from a similar step on one cycle, and `BCICyclicStepSylow.lean` proves it when `N < ℓ ^ 2` and when
+`N` is a power of a prime. Both cases above use Theorem 4.9 (p. 603) of M. Muzychuk,
 Discrete Math. 197/198 (1999), 589–606, whose proof uses his Theorem 1.8 (p. 593), and Proposition
 3.5 (pp. 6–8) of the first paper; each of the two rests on the classification of finite simple
 groups.
