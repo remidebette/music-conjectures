@@ -808,6 +808,29 @@ together does not require disjoint squares: any collection of vertex-disjoint cy
 spare axes {r², …, r^{q−1}} (distinct axes at each vertex) of total length ≤ (q − 1)/(q + 1) p
 that connects all components of F₀ produces a degree-{2, 4} web within the bound.
 
+*A tree in place of pieces to tie (on paper; the search by script).* The pieces of F₀ sit where
+r puts them. A web can instead be connected from the start: take every second edge of axis 0
+after 0 and, on the other axes, a connected graph Z on ℤ/p in which 0 has two edges and every
+other residue one or three, the edges at a residue on different axes. Every residue then has
+two or four edges, on different axes, so this is a web, and n₂ is the number of residues with
+three edges in Z. When Z is a tree, n₂ = (p − 3)/2 and the web has 3(p − 1)/2 edges, which is
+at most 2pq/(q + 1). So, by the lemma and the equal class use above:
+
+> If Cay(ℤ/p; ±r, …, ±r^(q−1)) has a spanning tree in which 0 has two edges and every other
+> residue one or three, the edges at a residue on different axes, then every generating set of
+> G whose generators outside N are all the classes of one line has a fair traversal (q ≥ 5).
+
+`fair_pq_web.py tree` grows such a tree by giving a leaf two new neighbours. When no leaf can
+grow it joins two residues not yet reached by a path through leaves, each leaf of the path
+then having three edges (Z is no longer a tree; the web is kept only if it stays inside the
+bound), and failing that it takes two sibling leaves off and goes on. For q = 7, 11, 13, 17,
+19, 23 it ends for every prime p < 5000 (338 pairs: a tree in 31 of them, at most 63 edges
+between leaves in the others), each web lifted and the cycle followed element by element. For
+q = 5 it ends for 89 of the 103 primes p < 3000 and stops with residues not reached for the
+other 14, within 60 p steps. A search that stops decides nothing, but for q = 5 this form is
+tighter than the squares: the tree has four axes, and a residue with three edges takes three
+of them. The tree is not proved to exist for any q.
+
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for
 p = 11, q = 5, then 14, 4, 6, 18, 918 for p = 31, 41, 61, 71, 101 (q = 5), 12, 16, 1168 for

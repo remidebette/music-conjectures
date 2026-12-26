@@ -17,6 +17,12 @@ on different axes, and the levels that carry no edge of X are taken on the first
                    alternate edges of axis 1 from v = u +- r^k (k >= 2), the edge u ~ v, and
                    squares x, x + r^a, x + r^a + r^b, x + r^b on other axes, added one by one
                    on residues no square has used while they join pieces.
+  tree Q LO HI     the same with a web that is connected from the start: every second edge of
+                   axis 0 after 0, and on the other axes a tree in which 0 has two edges and
+                   every other residue one or three, on different axes (3(p - 1)/2 edges). The
+                   tree grows by giving a leaf two new neighbours; when no leaf can grow, two
+                   residues not yet reached are joined by a path through leaves, and failing
+                   that two sibling leaves are taken off.
   forward Q LO HI  count the orbit tours whose steps are all +1 (fair_pq_orbits.cpp has them
                    with steps +-1): closed walks 0, 1 = w_1, ..., w_m, 0 of Z_p, m = (p - 1)/Q,
                    with steps powers of r, no two steps in a row equal (the last and the first
@@ -36,12 +42,16 @@ on different axes, and the levels that carry no edge of X are taken on the first
                    over k, as a share of p (q = 5, p < 5000 and q = 7, p < 3000).
 
 Results. web: every prime p < 20000 for Q = 5 and p < 5000 for Q = 7, 11, 13, 17, 19, 23 (901
-pairs), at the first try, with at most 1.4 p edges of n. forward: no tour for p = 11, Q = 5;
+pairs), at the first try, with at most 1.4 p edges of n. tree: every prime p < 5000 for Q = 7,
+11, 13, 17, 19, 23 (338 pairs, a tree in 31 of them, edges between leaves in the others); for
+Q = 5, 89 of the 103 primes p < 3000, the search stopping with residues not reached in the
+other 14 (which decides nothing). forward: no tour for p = 11, Q = 5;
 tours in every other case counted for Q >= 5 (14, 4, 6, 18, 918 for p = 31, 41, 61, 71, 101 and
 Q = 5), the count even each time. None of this is a proof for every p.
 
 Usage:
     uv run scripts/fair_pq_web.py web 5 11 5000
+    uv run scripts/fair_pq_web.py tree 7 29 5000
     uv run scripts/fair_pq_web.py forward 5 11 110
     uv run scripts/fair_pq_web.py classes
     uv run scripts/fair_pq_web.py balance
@@ -117,6 +127,149 @@ def build_web(p, q, r, rng, tries=200):
         if pieces == 1 and len(X) <= bound:
             return H, X, attempt
     return H, None, tries
+
+
+def build_tree_web(p, q, r, rng, moves=60):
+    """The web made of every second edge of axis 0 after 0 and of a connected graph Z on the
+    other axes in which 0 has two edges and every other residue one or three, on different
+    axes. Z grows as a tree, by giving a leaf two new neighbours. When no leaf can grow, two
+    residues not yet reached are joined by a path through leaves, each leaf of the path then
+    having three edges (Z gets a cycle for each leaf after the first); if there is no such
+    path, a residue whose two children are leaves loses them and the growth goes on.
+    Returns X (None after moves * p steps), the number of edges between leaves and the number
+    of steps."""
+    H = [pow(r, k, p) for k in range(q)]
+    steps = [(k, sign) for k in range(1, q) for sign in (1, -1)]
+    parent = [None] * p
+    up_axis = [None] * p
+    children = [[] for _ in range(p)]
+    in_tree = [False] * p
+    on_path = [False] * p
+    in_tree[0] = True
+    reached = 1
+    to_grow = [0]
+    cherries = []
+    between_leaves = []
+
+    def pick(pool):
+        i = rng.randrange(len(pool))
+        pool[i], pool[-1] = pool[-1], pool[i]
+        return pool.pop()
+
+    def is_leaf(x):
+        return in_tree[x] and x != 0 and not children[x] and not on_path[x]
+
+    def adopt(leaf, y, k):
+        nonlocal reached
+        in_tree[y] = True
+        parent[y], up_axis[y] = leaf, k
+        children[leaf].append(y)
+        to_grow.append(y)
+        reached += 1
+
+    def path_through_leaves():
+        """A shortest path y, l_1, ..., l_t, y' with y, y' not reached and the l_i leaves,
+        whose edges at each l_i are on two different axes, other than the axis to its
+        parent. Applied when found."""
+        for start in range(p):
+            if in_tree[start]:
+                continue
+            came = {}
+            queue = []
+            for k, sign in steps:
+                leaf = (start + sign * H[k]) % p
+                if is_leaf(leaf) and k != up_axis[leaf] and leaf not in came:
+                    came[leaf] = (None, k)
+                    queue.append(leaf)
+            for leaf in queue:
+                k_in = came[leaf][1]
+                for k, sign in steps:
+                    if k in (k_in, up_axis[leaf]):
+                        continue
+                    z = (leaf + sign * H[k]) % p
+                    if not in_tree[z] and z != start:
+                        adopt(leaf, z, k)
+                        on_path[leaf] = True
+                        while came[leaf][0] is not None:
+                            before, k_in = came[leaf]
+                            between_leaves.append((before, leaf, k_in))
+                            leaf = before
+                            on_path[leaf] = True
+                        adopt(leaf, start, came[leaf][1])
+                        return True
+                    if is_leaf(z) and k != up_axis[z] and z not in came:
+                        came[z] = (leaf, k)
+                        queue.append(z)
+        return False
+
+    count = 0
+    while reached < p and count < moves * p:
+        count += 1
+        if to_grow:
+            leaf = pick(to_grow)
+            if not is_leaf(leaf) and leaf != 0 or children[leaf]:
+                continue
+            free = {}
+            for k, sign in steps:
+                y = (leaf + sign * H[k]) % p
+                if k != up_axis[leaf] and not in_tree[y]:
+                    free.setdefault(k, []).append(y)
+            if len(free) < 2:
+                continue
+            for k in rng.sample(sorted(free), 2):
+                adopt(leaf, rng.choice(free[k]), k)
+            cherries.append(leaf)
+        elif path_through_leaves():
+            continue
+        elif cherries:
+            w = pick(cherries)
+            if w == 0 or len(children[w]) != 2 or not all(is_leaf(y) for y in children[w]):
+                continue
+            for y in children[w]:
+                in_tree[y] = False
+                reached -= 1
+                for k, sign in steps:
+                    z = (y + sign * H[k]) % p
+                    if is_leaf(z):
+                        to_grow.append(z)
+            children[w] = []
+            to_grow.append(w)
+            if parent[w] is not None:
+                cherries.append(parent[w])
+        else:
+            break
+    if reached < p:
+        return H, None, len(between_leaves), count
+    X = {(i, 0) for i in range(1, p, 2)}
+    for a, b, k in between_leaves:
+        X.add((a, k) if (a + H[k]) % p == b else (b, k))
+    for y in range(1, p):
+        k = up_axis[y]
+        X.add((parent[y], k) if (parent[y] + H[k]) % p == y else (y, k))
+    return H, X, len(between_leaves), count
+
+
+def tree_mode(q, lo, hi):
+    rng = random.Random(1)
+    found = total = trees = 0
+    most = 0.0
+    most_joined = 0
+    for p in primes_with_q(q, lo, hi):
+        total += 1
+        H, X, joined, count = build_tree_web(p, q, element_of_order(p, q), rng)
+        if X is None:
+            print(f"p = {p}, q = {q}: nothing in {count} steps")
+            continue
+        assert len(X) == 3 * (p - 1) // 2 + joined <= 2 * p * q // (q + 1)
+        assert edges_of_n(p, q, H, lift(p, q, H, X)) == len(X)
+        found += 1
+        trees += joined == 0
+        most = max(most, count / p)
+        most_joined = max(most_joined, joined)
+    print(
+        f"q = {q}, primes in [{lo}, {hi}): {found} of {total} lifted and checked, {trees} of"
+        f" them trees, at most {most_joined} edges between leaves; at most {most:.1f} p steps"
+    )
 
 
 def lift(p, q, H, X):
@@ -414,9 +567,9 @@ def main():
         balance_mode()
     elif len(sys.argv) == 2 and sys.argv[1] == "four_cycles":
         four_cycles_mode()
-    elif len(sys.argv) == 5 and sys.argv[1] in ("web", "forward"):
+    elif len(sys.argv) == 5 and sys.argv[1] in ("web", "tree", "forward"):
         q, lo, hi = (int(x) for x in sys.argv[2:])
-        (web_mode if sys.argv[1] == "web" else forward_mode)(q, lo, hi)
+        {"web": web_mode, "tree": tree_mode, "forward": forward_mode}[sys.argv[1]](q, lo, hi)
     else:
         sys.exit(__doc__)
 
