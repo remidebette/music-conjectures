@@ -53,18 +53,21 @@ def chordPer {G : Type*} [AddCommGroup G] (A : Set G) : AddSubgroup G where
   add_mem' := fun {v w} hv hw x => by rw [hv x, hw (x + v), add_assoc]
   neg_mem' := fun {v} hv x => by simpa using (hv (x + -v)).symm
 
-/-- **The normal form** on `d` notes, a hypothesis: for an isomorphism `(e, f)` of the webs of two
-chords without period, the copy `(e⁻¹ (+1) e, f⁻¹ (+1) f)` of the translation by `1` is conjugate,
-in the group of the web of `A`, to a pair of uniform maps, in the coordinates of `ZMod d` given by
-pairwise coprime levels: primes, or 4 and then primes. -/
+/-- The copy `(e⁻¹ (+1) e, f⁻¹ (+1) f)` of the translation by `1` is conjugate, in the group of the
+web of `A`, to a pair of uniform maps, in the coordinates of `ZMod d` given by pairwise coprime
+levels: primes, or 4 and then primes. -/
+def HasNormalForm {d : ℕ} [NeZero d] (A : Finset (ZMod d)) (e f : Equiv.Perm (ZMod d)) : Prop :=
+  ∃ (k : ℕ) (p : Fin k → ℕ) (_ : LevelSizes p) (_ : Coprimes p)
+    (φ : ZMod d ≃+* Pt p), ∃ g ∈ webGroup (A : Set (ZMod d)),
+      Uniform ⇑(φ.toEquiv.permCongrHom (g.1 * (e⁻¹ * Equiv.addRight 1 * e) * g.1⁻¹)) ∧
+      Uniform ⇑(φ.toEquiv.permCongrHom (g.2 * (f⁻¹ * Equiv.addRight 1 * f) * g.2⁻¹))
+
+/-- **The normal form** for `d` notes: `HasNormalForm` for each isomorphism `(e, f)` of the webs of
+two chords without period. -/
 def NormalForm (d : ℕ) [NeZero d] : Prop :=
   ∀ (A B : Finset (ZMod d)) (e f : Equiv.Perm (ZMod d)),
     chordPer (A : Set (ZMod d)) = ⊥ → chordPer (B : Set (ZMod d)) = ⊥ →
-    (∀ y z, z - y ∈ A ↔ f z - e y ∈ B) →
-    ∃ (k : ℕ) (p : Fin k → ℕ) (_ : LevelSizes p) (_ : Coprimes p)
-      (φ : ZMod d ≃+* Pt p), ∃ g ∈ webGroup (A : Set (ZMod d)),
-        Uniform ⇑(φ.toEquiv.permCongrHom (g.1 * (e⁻¹ * Equiv.addRight 1 * e) * g.1⁻¹)) ∧
-        Uniform ⇑(φ.toEquiv.permCongrHom (g.2 * (f⁻¹ * Equiv.addRight 1 * f) * g.2⁻¹))
+    (∀ y z, z - y ∈ A ↔ f z - e y ∈ B) → HasNormalForm A e f
 
 /-! ### Translations of `ZMod d` -/
 
@@ -204,14 +207,16 @@ theorem exists_mem_webGroup_conj {d k : ℕ} [NeZero d] {p : Fin k → ℕ} [Lev
   exact ⟨(T.symm ψ.1, T.symm ψ.2), (hweb _).1 (by simpa using hψ.2.2), u,
     hback _ _ (congrArg Prod.fst hψu), hback _ _ (congrArg Prod.snd hψu)⟩
 
-/-- **Chords without period**: given the normal form, chords with isomorphic webs are affine images
-of each other. -/
-theorem affineEquiv_of_normalForm {d : ℕ} [NeZero d] (h : NormalForm d) {A B : Finset (ZMod d)}
+/-- **Two chords without period** with isomorphic webs are affine images of each other, given the
+normal form for the isomorphisms of their webs. -/
+theorem affineEquiv_of_hasNormalForm {d : ℕ} [NeZero d] {A B : Finset (ZMod d)}
     (hA : chordPer (A : Set (ZMod d)) = ⊥) (hB : chordPer (B : Set (ZMod d)) = ⊥)
-    {e : Equiv.Perm (ZMod d)} (he : BlockRel (A : Set (ZMod d)) B e) : AffineEquiv A B := by
+    {e : Equiv.Perm (ZMod d)} (he : BlockRel (A : Set (ZMod d)) B e)
+    (h : ∀ f : Equiv.Perm (ZMod d), (∀ y z, z - y ∈ A ↔ f z - e y ∈ B) → HasNormalForm A e f) :
+    AffineEquiv A B := by
   obtain ⟨f, hf⟩ := he.exists_blocks hB
   simp only [mem_coe] at hf
-  obtain ⟨k, p, _, hp, φ, g, hg, hu1, hu2⟩ := h A B e f hA hB hf
+  obtain ⟨k, p, _, hp, φ, g, hg, hu1, hu2⟩ := h f hf
   -- the copy of the translation, a symmetry of the web of `A`
   have hc : (e⁻¹ * Equiv.addRight 1 * e, f⁻¹ * Equiv.addRight 1 * f) ∈
       webGroup (A : Set (ZMod d)) := by
@@ -250,6 +255,13 @@ theorem affineEquiv_of_normalForm {d : ℕ} [NeZero d] (h : NormalForm d) {A B :
   · intro hb
     have hx : (u : ZMod d) * (v * (b - t)) + t = b := by rw [← mul_assoc, huv]; ring
     exact ⟨v * (b - t), (hmem _).2 (by rwa [hx]), hx⟩
+
+/-- **Chords without period**: given the normal form, chords with isomorphic webs are affine images
+of each other. -/
+theorem affineEquiv_of_normalForm {d : ℕ} [NeZero d] (h : NormalForm d) {A B : Finset (ZMod d)}
+    (hA : chordPer (A : Set (ZMod d)) = ⊥) (hB : chordPer (B : Set (ZMod d)) = ⊥)
+    {e : Equiv.Perm (ZMod d)} (he : BlockRel (A : Set (ZMod d)) B e) : AffineEquiv A B :=
+  affineEquiv_of_hasNormalForm hA hB he fun f hf => h A B e f hA hB hf
 
 /-! ### Reduction to chords without period -/
 

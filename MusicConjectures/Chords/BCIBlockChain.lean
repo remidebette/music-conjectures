@@ -28,6 +28,7 @@ groups.
 
 `exists_chain` proves the chain from it: one prime at a time, from the largest, in the quotient by
 the blocks found so far, all the block systems of the two cyclic groups are made equal.
+`exists_chain_of_top` is the same with the first step given, in any group that keeps the sides.
 -/
 
 @[expose] public section
@@ -244,16 +245,21 @@ theorem cnt_dvd {i j : ℕ} (hij : i ≤ j) : cnt p i ∣ cnt p j :=
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
     omega
 
-/-- **The chain of block systems.** Let `p 0, p 1, ⋯` have product `N`, where each `p l` with `l >
-0` is the largest prime of `p 0 ⋯ p l`, and let `⟨r, s⟩`, `⟨r', s'⟩` be regular dihedral groups of
-order `2 N` with the same sides. Given `DihedralStep` for the partial products, a conjugation inside
-the group they generate makes the orbits of `r ^ cnt i` and of `r' ^ cnt i` equal for every `i`. -/
-theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
+/-- **The chain of block systems, from its first step.** Let `p 0, p 1, ⋯` have product `N`, where
+each `p l` with `l > 0` is the largest prime of `p 0 ⋯ p l`, and let `⟨r, s⟩`, `⟨r', s'⟩` be regular
+dihedral groups of order `2 N` in a group `G` that keeps the two sides. Suppose that a conjugation
+in `G` makes the orbits of `r ^ cnt (n - 1)` and of `r' ^ cnt (n - 1)` equal. Given `DihedralStep`
+for the smaller partial products, a conjugation in `G` makes the orbits of `r ^ cnt i` and of
+`r' ^ cnt i` equal for every `i`. -/
+theorem exists_chain_of_top (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
     (hmax : ∀ l : Fin n, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
-    (h0 : 0 < n) (hstep : ∀ i ≤ n, 1 < i → DihedralStep (cnt p i))
+    (h0 : 0 < n) (hstep : ∀ i < n, 1 < i → DihedralStep (cnt p i))
     {X : Type} [Finite X] {r s r' s' : Equiv.Perm X} (h : IsRegularDihedral (cnt p n) r s)
-    (h' : IsRegularDihedral (cnt p n) r' s') (hside : ∀ x y, r.SameCycle x y ↔ r'.SameCycle x y) :
-    ∃ g ∈ Subgroup.closure {r, s, r', s'}, ∀ i x y,
+    (h' : IsRegularDihedral (cnt p n) r' s') (hside : ∀ x y, r.SameCycle x y ↔ r'.SameCycle x y)
+    {G : Subgroup (Equiv.Perm X)} (hG : Subgroup.closure {r, s, r', s'} ≤ G) (hGr : G ≤ orbKeep r)
+    (htop : 1 < n → ∃ g ∈ G, ∀ x y, (r ^ cnt p (n - 1)).SameCycle x y ↔
+      ((g * r' * g⁻¹) ^ cnt p (n - 1)).SameCycle x y) :
+    ∃ g ∈ G, ∀ i x y,
       (r ^ cnt p i).SameCycle x y ↔ ((g * r' * g⁻¹) ^ cnt p i).SameCycle x y := by
   have hdvd : ∀ i, cnt p i ∣ cnt p n := fun i => by
     rcases le_total i n with hi | hi
@@ -264,7 +270,7 @@ theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
     intro H a b a' b' h1 h2 h3 h4
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl | rfl) <;> assumption
-  have main : ∀ k, k < n → ∃ g ∈ Subgroup.closure {r, s, r', s'}, ∀ i, n - k ≤ i → ∀ x y,
+  have main : ∀ k, k < n → ∃ g ∈ G, ∀ i, n - k ≤ i → ∀ x y,
       (r ^ cnt p i).SameCycle x y ↔ ((g * r' * g⁻¹) ^ cnt p i).SameCycle x y := by
     intro k
     induction k with
@@ -274,6 +280,13 @@ theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
       rw [cnt_of_le (by omega : n ≤ i), h.pow_eq_one, (h'.conj_by 1).pow_eq_one]
     | succ k ih =>
       intro hk
+      rcases Nat.eq_zero_or_pos k with rfl | hk0
+      · -- the first step
+        obtain ⟨g, hg, hgt⟩ := htop (by omega)
+        refine ⟨g, hg, fun i hi x y => ?_⟩
+        rcases eq_or_lt_of_le hi with h3 | h3
+        · rw [← h3]; exact hgt x y
+        · rw [cnt_of_le (by omega : n ≤ i), h.pow_eq_one, (h'.conj_by g).pow_eq_one]
       obtain ⟨g, hg, hi⟩ := ih (by omega)
       let l : Fin n := ⟨n - (k + 1), by omega⟩
       have hl : (l : ℕ) + 1 = n - k := by simp only [l]; omega
@@ -303,13 +316,7 @@ theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
         have e2 := sameCycle_orbMap (r := ρ) (one_dvd (cnt p (l + 1))) hsame k2.1 x y
         rw [pow_one, pow_one] at e1 e2
         rw [e1, e2, hρ, sameCycle_conj, ← hside]
-        have hgs : g ∈ orbKeep r := by
-          refine gen ?_ ?_ ?_ ?_ hg
-          · simpa using (h.mem_orbKeep 1).1
-          · simpa using (h.mem_orbKeep 1).2
-          · rw [orbKeep_congr hside]; simpa using (h'.mem_orbKeep 1).1
-          · rw [orbKeep_congr hside]; simpa using (h'.mem_orbKeep 1).2
-        exact inv_mem hgs x y
+        exact inv_mem (hGr hg) x y
       have hDS := hstep (l + 1) (by omega) (by omega)
       obtain ⟨γ, hγ, hγs⟩ := hDS _ _ _ _ _ q1 q2 hsideq (p l) (hpr l hl0)
         (by rw [cnt_succ]; exact dvd_mul_left _ _) (hmax l hl0)
@@ -324,8 +331,8 @@ theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
         rw [MonoidHom.map_closure] at h3
         simpa [Set.image_insert_eq] using h3
       have hmem : ∀ z ∈ ({r, s, r', s'} : Set (Equiv.Perm X)),
-          z ∈ Subgroup.closure {r, s, r', s'} := fun z hz => Subgroup.subset_closure hz
-      have hδc' : δ ∈ Subgroup.closure {r, s, r', s'} :=
+          z ∈ G := fun z hz => hG (Subgroup.subset_closure hz)
+      have hδc' : δ ∈ G :=
         gen (hmem r (by simp)) (hmem s (by simp))
           (mul_mem (mul_mem hg (hmem r' (by simp))) (inv_mem hg))
           (mul_mem (mul_mem hg (hmem s' (by simp))) (inv_mem hg)) hδc
@@ -355,15 +362,38 @@ theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
   refine ⟨g, hg, fun i x y => ?_⟩
   rcases Nat.eq_zero_or_pos i with rfl | hpos
   · have hc : cnt p 0 = 1 := by simp [cnt]
-    have hgs : g ∈ orbKeep r := by
-      refine gen ?_ ?_ ?_ ?_ hg
-      · simpa using (h.mem_orbKeep 1).1
-      · simpa using (h.mem_orbKeep 1).2
-      · rw [orbKeep_congr hside]; simpa using (h'.mem_orbKeep 1).1
-      · rw [orbKeep_congr hside]; simpa using (h'.mem_orbKeep 1).2
     rw [hc, pow_one, pow_one, sameCycle_conj, ← hside]
-    exact inv_mem hgs x y
+    exact inv_mem (hGr hg) x y
   · exact hi i (by omega) x y
+
+/-- **The chain of block systems.** Let `p 0, p 1, ⋯` have product `N`, where each `p l` with `l >
+0` is the largest prime of `p 0 ⋯ p l`, and let `⟨r, s⟩`, `⟨r', s'⟩` be regular dihedral groups of
+order `2 N` with the same sides. Given `DihedralStep` for the partial products, a conjugation inside
+the group they generate makes the orbits of `r ^ cnt i` and of `r' ^ cnt i` equal for every `i`. -/
+theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
+    (hmax : ∀ l : Fin n, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
+    (h0 : 0 < n) (hstep : ∀ i ≤ n, 1 < i → DihedralStep (cnt p i))
+    {X : Type} [Finite X] {r s r' s' : Equiv.Perm X} (h : IsRegularDihedral (cnt p n) r s)
+    (h' : IsRegularDihedral (cnt p n) r' s') (hside : ∀ x y, r.SameCycle x y ↔ r'.SameCycle x y) :
+    ∃ g ∈ Subgroup.closure {r, s, r', s'}, ∀ i x y,
+      (r ^ cnt p i).SameCycle x y ↔ ((g * r' * g⁻¹) ^ cnt p i).SameCycle x y := by
+  refine exists_chain_of_top hpr hmax h0 (fun i hi => hstep i hi.le) h h' hside le_rfl ?_
+    fun h1 => ?_
+  · rw [Subgroup.closure_le]
+    rintro x (rfl | rfl | rfl | rfl)
+    · simpa using (h.mem_orbKeep 1).1
+    · simpa using (h.mem_orbKeep 1).2
+    · rw [SetLike.mem_coe, orbKeep_congr hside]; simpa using (h'.mem_orbKeep 1).1
+    · rw [SetLike.mem_coe, orbKeep_congr hside]; simpa using (h'.mem_orbKeep 1).2
+  · have hl0 : 0 < (⟨n - 1, by omega⟩ : Fin n).val := by simp only; omega
+    have e : cnt p n = cnt p (n - 1) * p ⟨n - 1, by omega⟩ := by
+      have h2 := cnt_succ (p := p) ⟨n - 1, by omega⟩
+      rwa [show (⟨n - 1, by omega⟩ : Fin n).val + 1 = n from Nat.sub_add_cancel h0] at h2
+    have h2 := hstep n le_rfl h1 _ _ _ _ _ h h' hside (p ⟨n - 1, by omega⟩) (hpr _ hl0)
+      (e ▸ dvd_mul_left _ _) (fun q hq hd => hmax _ hl0 q hq (by
+        rw [cnt_succ]; exact e ▸ hd))
+    rwa [show cnt p n / p ⟨n - 1, by omega⟩ = cnt p (n - 1) by
+      rw [e, Nat.mul_div_cancel _ (hpr _ hl0).pos]] at h2
 
 end Chain
 

@@ -11,12 +11,13 @@ proof of it in Lean would need, route by route, and which note clocks each piece
   the way from there to the primitive groups is in no library searched (section 1).
 - *For the sizes that come first: within reach, and with no classification.* Up to 200 only 12 numbers are left. Section 3 gives
   an elementary proof of the step for blocks of `ℓ + 1` points. With a counting argument on the web it frees
-  30 and 182.
+  **30 and 182, now in Lean with no hypothesis** (`isBCI_30`, `isBCI_182`, `BCIPrimeSucc.lean`).
 
 ## 0. What is left up to 200
 
 `CyclicStep N` is in Lean for `N < ℓ²` (`ℓ` the largest prime of `N`) and for prime powers. The numbers of the
-conjecture up to 200 with no unconditional proof in Lean are these, with the steps each one needs:
+conjecture up to 200 that these cases do not reach are the following, with the steps each one needs. 30 and 182 are
+now proved another way (section 3); the ten others keep a hypothesis.
 
 | `n` | steps not proved | symmetric designs the size allows |
 |---|---|---|
@@ -107,7 +108,7 @@ above. The degree 12 below is the exception.
 
 ## 3. Blocks of `ℓ + 1` points
 
-**Proposition** [proved here, not refereed]. *Let `ℓ ≥ 5` be prime, `ℓ + 1` not a prime power, `N = ℓ(ℓ + 1)`, and let `H` be a
+**Proposition** [in Lean: `exists_conj_eq_of_succ`, `exists_step_succ`]. *Let `ℓ ≥ 5` be prime, `ℓ + 1` not a prime power, `N = ℓ(ℓ + 1)`, and let `H` be a
 group of permutations of `N` points with regular cyclic subgroups `⟨c⟩`, `⟨c'⟩` that have a common block system of `H` with `ℓ`
 blocks of `ℓ + 1` points. Then some `h ∈ H` carries the orbits of the subgroup of order `ℓ` of `⟨c'⟩` to those of `⟨c⟩`.*
 
@@ -143,7 +144,7 @@ blocks of `ℓ + 1` points. Then some `h ∈ H` carries the orbits of the subgro
    - *The same for `u'`,* with `L' = ⟨z', v⟩`: `u'` commutes with `z'`, and with `V`. So `v = u' u⁻¹` commutes with `m`: contradiction. So
      `v = 1` and `u' = u`. ∎
 
-**Consequence.** `Z_30` and `Z_182` are BCI, with no citation. The group of the web on either side is imprimitive or the chord is trivial (section 2). A
+**Consequence** [in Lean: `isBCI_30`, `isBCI_182`]. `Z_30` and `Z_182` are BCI, with no classification of groups. The group of the web on either side is imprimitive or the chord is trivial (section 2). A
 block system with blocks of `j` points is used so (step note, section 4): if `ℓ | j`, one block at a time with `(M_j)`; if not, and `jℓ < n`, first on the `n/j` blocks with
 `(M_{n/j})`, then one block at a time with `(M_{jℓ})`; if `j = ℓ + 1`, the proposition. All the steps `(M_j)` used are below `ℓ²`.
 
@@ -151,10 +152,11 @@ block system with blocks of `j` points is used so (step note, section 4): if `�
 
 | milestone | frees, up to 200 | new dependency | estimate |
 |---|---|---|---|
-| A. Theorem D for a given block system; the proposition of section 3; the web of a chord when `n − 1` is prime | 30, 182 | no | 900 to 1200 lines |
+| A. The step for `n = ℓ(ℓ + 1)` and a given block system; the proposition of section 3; the web of a chord when `n − 1` is prime | 30, 182 | no | **done** |
 | B. blocks of `ℓ + 3` to `2ℓ − 1` points | none alone; removes the block case of 70, 84, 154, 165 | no | 300 lines |
 | C. `CyclicStep 12` | 156; with A, 132; with A and B, 84 | no | 400 to 800 lines, one part without a proof on paper |
 | D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | 600 to 800 lines, half of it shared with A |
 | E. all `N` | all | the classification, and a list derived from it | not feasible now |
 
-**Recommendation:** A, then C, then B. A is self-contained, and its first part is shared with D.
+**Recommendation:** C next, then B. In A, the two general lemmas on a given block system (`exists_step_partwise`,
+`exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N` and are shared with B and D.

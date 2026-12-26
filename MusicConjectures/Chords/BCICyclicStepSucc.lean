@@ -269,7 +269,8 @@ theorem eq_of_faithful (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = 
           refine (orderOf_eq_prime ?_ hb1).ge
           obtain ⟨i, rfl⟩ := hbz
           change (v ^ i) ^ ℓ = 1
-          rw [← zpow_natCast, zpow_comm, zpow_natCast, orderOf_dvd_iff_pow_eq_one.1 hvo.dvd, one_zpow]
+          rw [← zpow_natCast, zpow_comm, zpow_natCast, orderOf_dvd_iff_pow_eq_one.1 hvo.dvd,
+            one_zpow]
         exact h4 ▸ Subgroup.mem_zpowers v
       obtain ⟨i, hi⟩ := h3
       refine hmv' ?_
@@ -313,7 +314,8 @@ theorem exists_single (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = i
   classical
   have : Fact ℓ.Prime := ⟨hℓ⟩
   -- the blocks where an element moves a point
-  let M : Equiv.Perm Y → Finset (ZMod ℓ) := fun g => Finset.univ.filter fun i => ∃ x, β x = i ∧ g x ≠ x
+  let M : Equiv.Perm Y → Finset (ZMod ℓ) := fun g =>
+    Finset.univ.filter fun i => ∃ x, β x = i ∧ g x ≠ x
   have hMn : ∀ {g : Equiv.Perm Y} {j}, j ∉ M g ↔ ∀ x, β x = j → g x = x := fun {g j} => by
     simp [M]
   have hM : ∀ {g : Equiv.Perm Y} {j}, j ∈ M g ↔ ∃ x, β x = j ∧ g x ≠ x := fun {g j} => by

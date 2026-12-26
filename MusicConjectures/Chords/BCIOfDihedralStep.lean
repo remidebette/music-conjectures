@@ -276,36 +276,58 @@ theorem exists_coordinates {N : ℕ} (hN : Squarefree N) :
     ext i
     simp
 
-/-- Two isomorphic webs on `Pt p`: a symmetry of the first web makes the copy
-`(a⁻¹ (+1) a, b⁻¹ (+1) b)` of the translation by `1` layered on both sides. -/
-theorem exists_layered {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
+/-- A symmetry of the web of `A` makes all the block systems of the translation by `1` and of its
+copy `(a⁻¹ (+1) a, b⁻¹ (+1) b)` equal. -/
+def WebChain {k : ℕ} {p : Fin k → ℕ} (A : Set (Pt p)) (a b : Equiv.Perm (Pt p)) : Prop :=
+  ∃ g ∈ webAut A, ∀ i u v, (shiftSum p ^ cnt p i).SameCycle u v ↔
+    ((g * ((Equiv.sumCongr a b)⁻¹ * shiftSum p * Equiv.sumCongr a b) * g⁻¹) ^ cnt p i).SameCycle u v
+
+/-- The translation by `1` and its copy, on notes and blocks, have the same two orbits. -/
+theorem sameCycle_shiftSum_copy {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hp : Coprimes p)
+    (a b : Equiv.Perm (Pt p)) (u v : Pt p ⊕ Pt p) : (shiftSum p).SameCycle u v ↔
+      SameCycle ((Equiv.sumCongr a b)⁻¹ * shiftSum p * Equiv.sumCongr a b) u v := by
+  have hEl : ∀ u, (Equiv.sumCongr a b u).isLeft = u.isLeft := by rintro (y | y) <;> rfl
+  have h1 := sameCycle_conj (f := shiftSum p) (g := (Equiv.sumCongr a b)⁻¹) (x := u) (y := v)
+  rw [inv_inv] at h1
+  rw [h1, sameCycle_shiftSum_iff_isLeft hp, sameCycle_shiftSum_iff_isLeft hp, hEl, hEl]
+
+/-- The two dihedral groups are in the group of the web. -/
+theorem closure_le_webAut {k : ℕ} {p : Fin k → ℕ} {A B : Set (Pt p)} {a b : Equiv.Perm (Pt p)}
+    (hab : ∀ y z, z - y ∈ A ↔ b z - a y ∈ B) :
+    Subgroup.closure {shiftSum p, swapNeg (Pt p),
+      (Equiv.sumCongr a b)⁻¹ * shiftSum p * Equiv.sumCongr a b,
+      (Equiv.sumCongr a b)⁻¹ * swapNeg (Pt p) * Equiv.sumCongr a b} ≤ webAut A := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro x (rfl | rfl | rfl | rfl)
+  · exact sumCongr_addRight_mem A 1
+  · exact swapNeg_mem A
+  · exact conj_mem_webAut hab (sumCongr_addRight_mem B 1)
+  · exact conj_mem_webAut hab (swapNeg_mem B)
+
+/-- The chain for two isomorphic webs, from the step on dihedral groups. -/
+theorem webChain_of_dihedralStep {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
     (hp : Coprimes p)
     (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
     (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) {A B : Set (Pt p)}
-    {a b : Equiv.Perm (Pt p)} (hab : ∀ y z, z - y ∈ A ↔ b z - a y ∈ B) :
+    {a b : Equiv.Perm (Pt p)} (hab : ∀ y z, z - y ∈ A ↔ b z - a y ∈ B) : WebChain A a b := by
+  have h := isRegularDihedral_shiftSum hp
+  have h' := h.conj_by (Equiv.sumCongr a b)⁻¹
+  rw [inv_inv] at h'
+  obtain ⟨g, hg, hchain⟩ := exists_chain (fun i hi => (prime_of_pos hi).out) hmax hk hstep h h'
+    (sameCycle_shiftSum_copy hp a b)
+  exact ⟨g, closure_le_webAut hab hg, hchain⟩
+
+/-- Two isomorphic webs on `Pt p`: a symmetry of the first web makes the copy
+`(a⁻¹ (+1) a, b⁻¹ (+1) b)` of the translation by `1` layered on both sides. -/
+theorem exists_layered {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hp : Coprimes p) {A : Set (Pt p)}
+    {a b : Equiv.Perm (Pt p)} (hch : WebChain A a b) :
     ∃ w ∈ webGroup A, Layered (w.1 * (a⁻¹ * Equiv.addRight 1 * a) * w.1⁻¹) ∧
       Layered (w.2 * (b⁻¹ * Equiv.addRight 1 * b) * w.2⁻¹) := by
-  -- the two dihedral groups
   have h := isRegularDihedral_shiftSum hp
   obtain ⟨E, hE⟩ : ∃ E : Equiv.Perm (Pt p ⊕ Pt p), E = Equiv.sumCongr a b := ⟨_, rfl⟩
-  have h' := h.conj_by E⁻¹
-  rw [inv_inv] at h'
-  have hEl : ∀ u, (E u).isLeft = u.isLeft := by rw [hE]; rintro (y | y) <;> rfl
-  have hside : ∀ u v, (shiftSum p).SameCycle u v ↔ (E⁻¹ * shiftSum p * E).SameCycle u v := by
-    intro u v
-    have h1 := sameCycle_conj (f := shiftSum p) (g := E⁻¹) (x := u) (y := v)
-    rw [inv_inv] at h1
-    rw [h1, sameCycle_shiftSum_iff_isLeft hp, sameCycle_shiftSum_iff_isLeft hp, hEl, hEl]
-  obtain ⟨g, hg, hchain⟩ := exists_chain
-      (fun i hi => (prime_of_pos hi).out) hmax hk hstep h h' hside
-  -- the conjugation is a symmetry of the web of `A`; make it keep the sides
-  have hgA : g ∈ webAut A := by
-    refine (Subgroup.closure_le _).2 ?_ hg
-    rintro x (rfl | rfl | rfl | rfl)
-    · exact sumCongr_addRight_mem A 1
-    · exact swapNeg_mem A
-    · rw [hE]; exact conj_mem_webAut hab (sumCongr_addRight_mem B 1)
-    · rw [hE]; exact conj_mem_webAut hab (swapNeg_mem B)
+  obtain ⟨g, hgA, hchain⟩ := hch
+  rw [← hE] at hchain
+  -- make the conjugation keep the sides
   obtain ⟨γ, hγA, hγ0, hγ⟩ : ∃ γ ∈ webAut A, (γ (.inl 0)).isLeft = true ∧ ∀ i u v,
       (shiftSum p ^ cnt p i).SameCycle u v ↔
         ((γ * (E⁻¹ * shiftSum p * E) * γ⁻¹) ^ cnt p i).SameCycle u v := by
@@ -339,15 +361,12 @@ theorem exists_layered {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
     exact hkeep i (.inr x) (.inr y)
 
 /-- The same with a uniform pair, by the Sylow normalisations. -/
-theorem exists_uniform {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
-    (hp : Coprimes p)
-    (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
-    (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) {A B : Set (Pt p)}
-    {a b : Equiv.Perm (Pt p)} (hab : ∀ y z, z - y ∈ A ↔ b z - a y ∈ B) :
+theorem exists_uniform {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hp : Coprimes p) {A B : Set (Pt p)}
+    {a b : Equiv.Perm (Pt p)} (hab : ∀ y z, z - y ∈ A ↔ b z - a y ∈ B) (hch : WebChain A a b) :
     ∃ w ∈ webGroup A,
       Uniform ⇑(w.1 * (a⁻¹ * Equiv.addRight 1 * a) * w.1⁻¹ : Equiv.Perm (Pt p)) ∧
         Uniform ⇑(w.2 * (b⁻¹ * Equiv.addRight 1 * b) * w.2⁻¹ : Equiv.Perm (Pt p)) := by
-  obtain ⟨w, hw, hl1, hl2⟩ := exists_layered hk hp hmax hstep hab
+  obtain ⟨w, hw, hl1, hl2⟩ := exists_layered hp hch
   have hregc : ∀ a b : Equiv.Perm (Pt p),
       Regular (a * (b⁻¹ * Equiv.addRight 1 * b) * a⁻¹) := fun a b => by
     have := ((regular_addRight_one hp).conj b⁻¹).conj a
@@ -362,24 +381,25 @@ theorem exists_uniform {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
   · rw [Prod.fst_mul, ← e]; exact u1
   · rw [Prod.snd_mul, ← e]; exact u2
 
-/-- **The normal form** for `N` notes, in coordinates such that each `p l` with `l > 0` is the
-largest prime of `p 0 ⋯ p l`, from the step on dihedral groups for the partial products. -/
-theorem normalForm_of_coordinates {N k : ℕ} [NeZero N] {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
-    (hp : Coprimes p)
-    (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
-    (φ : ZMod N ≃+* Pt p) (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) : NormalForm N := by
-  intro A B e f _ _ hef
+/-- **The normal form of a pair of webs**, in coordinates, from the chain. -/
+theorem hasNormalForm_of_webChain {N k : ℕ} [NeZero N] {p : Fin k → ℕ} [LevelSizes p]
+    (hp : Coprimes p) (φ : ZMod N ≃+* Pt p) {A B : Finset (ZMod N)} {e f : Equiv.Perm (ZMod N)}
+    (hef : ∀ y z, z - y ∈ A ↔ f z - e y ∈ B)
+    (hch : (∀ y z, z - y ∈ φ.symm ⁻¹' (A : Set (ZMod N)) ↔ φ.toEquiv.permCongrHom f z -
+        φ.toEquiv.permCongrHom e y ∈ φ.symm ⁻¹' (B : Set (ZMod N))) →
+      WebChain (φ.symm ⁻¹' (A : Set (ZMod N))) (φ.toEquiv.permCongrHom e)
+        (φ.toEquiv.permCongrHom f)) : HasNormalForm A e f := by
   refine ⟨k, p, inferInstance, hp, φ, ?_⟩
   obtain ⟨T, hTdef⟩ : ∃ T, T = φ.toEquiv.permCongrHom := ⟨_, rfl⟩
   have hT : ∀ σ x, T σ x = φ (σ (φ.symm x)) := fun _ _ => by rw [hTdef]; rfl
   have hT1 : T (Equiv.addRight 1) = Equiv.addRight 1 := by ext1 x; rw [hT]; simp
-  rw [← hTdef]
+  rw [← hTdef] at hch ⊢
   have hab : ∀ y z, z - y ∈ φ.symm ⁻¹' (A : Set (ZMod N)) ↔
       T f z - T e y ∈ φ.symm ⁻¹' (B : Set (ZMod N)) := by
     intro y z
     have := hef (φ.symm y) (φ.symm z)
     simpa [hT] using this
-  obtain ⟨w, hw, u1, u2⟩ := exists_uniform hk hp hmax hstep hab
+  obtain ⟨w, hw, u1, u2⟩ := exists_uniform hp hab (hch hab)
   have h3 : ∀ (σ : Equiv.Perm (Pt p)) x, T.symm σ x = φ.symm (σ (φ x)) := fun σ x => by
     obtain ⟨σ, rfl⟩ := T.surjective σ
     rw [MulEquiv.symm_apply_apply, hT]; simp
@@ -393,6 +413,15 @@ theorem normalForm_of_coordinates {N k : ℕ} [NeZero N] {p : Fin k → ℕ} [Le
     simpa using h1
   · rw [h4]; exact u1
   · rw [h4]; exact u2
+
+/-- **The normal form** for `N` notes, in coordinates such that each `p l` with `l > 0` is the
+largest prime of `p 0 ⋯ p l`, from the step on dihedral groups for the partial products. -/
+theorem normalForm_of_coordinates {N k : ℕ} [NeZero N] {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
+    (hp : Coprimes p)
+    (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
+    (φ : ZMod N ≃+* Pt p) (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) : NormalForm N := by
+  intro A B e f _ _ hef
+  exact hasNormalForm_of_webChain hp φ hef fun hab => webChain_of_dihedralStep hk hp hmax hstep hab
 
 /-- **The normal form** for a squarefree number `N > 1` of notes, from the step on dihedral groups.
 For `N` even, the step is used for even divisors only. -/
