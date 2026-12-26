@@ -1320,9 +1320,10 @@ theorem abelianStatementWith_third_of_isThirdCore (K : Type) [AddCommGroup K] [F
   exact abelianStatementWith_third_of_addEquiv_zmod_succ_prod_pi hp hm e
 
 /-- Explicit core of `(1 / 4) √|K|`-Sidon groups covering the unbounded-rank mixed-exponent
-unit-series families `(ℤ / 8) ^ m × (ℤ / 2) ^ m` and `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)` plus the
-three unconditional genus-2 Jacobian families (`y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and
-char-2 `y² + y = x⁵ + c`). -/
+unit-series families `(ℤ / 8) ^ m × (ℤ / 2) ^ m` and `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)`, the three
+unconditional genus-2 Jacobian families (`y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and char-2
+`y² + y = x⁵ + c`), and the elliptic generalised Jacobian families `GenJacTwo W` and
+`W.Point × F` (whenever `|F| * |W.Point| ≤ 4 * (|W.Point| - 1)²`). -/
 def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
   (∃ m : ℕ, 0 < m ∧ Nonempty (K ≃+ (Fin m → ZMod 8) × (Fin m → ZMod 2))) ∨
   (∃ m : ℕ, 0 < m ∧
@@ -1342,7 +1343,16 @@ def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
     (_ : IsDomain (SidonGenusTwoChar2.HypRing (Polynomial.X ^ 5 + Polynomial.C c))),
     (2 : F) = 0 ∧ Nat.Coprime 5 (Fintype.card F - 1) ∧
     Nonempty (K ≃+ Additive (ClassGroup (SidonGenusTwoChar2.HypRing
-      (Polynomial.X ^ 5 + Polynomial.C c)))))
+      (Polynomial.X ^ 5 + Polynomial.C c))))) ∨
+  (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
+    (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point),
+    Fintype.card F * Fintype.card W.Point ≤ 4 * (Fintype.card W.Point - 1) ^ 2 ∧
+    Nonempty (K ≃+ WeierstrassCurve.Affine.GenJacTwo W)) ∨
+  (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
+    (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point),
+    (Fintype.card W.Point : F) ≠ 0 ∧
+    Fintype.card F * Fintype.card W.Point ≤ 4 * (Fintype.card W.Point - 1) ^ 2 ∧
+    Nonempty (K ≃+ W.Point × F))
 
 /-- Every group in `IsQuarterCore` satisfies `AbelianStatementWith (1 / 4)`. -/
 theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K] [Fintype K]
@@ -1351,7 +1361,9 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
   rcases hK with ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩ |
     ⟨F, _, _, _, c, _, h2, h5, hcop, hc, ⟨e⟩⟩ |
     ⟨F, _, _, _, a, b, _, h2, hm1, hb, hdisc, ⟨e⟩⟩ |
-    ⟨F, _, _, _, c, _, h2, hcop, ⟨e⟩⟩
+    ⟨F, _, _, _, c, _, h2, hcop, ⟨e⟩⟩ |
+    ⟨F, _, _, _, W, _, _, hW, ⟨e⟩⟩ |
+    ⟨F, _, _, _, W, _, _, hcard, hW, ⟨e⟩⟩
   · obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_eight_prod_two m hm
     refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
     have hc : Fintype.card K = (4 ^ m) ^ 2 := by
@@ -1484,6 +1496,33 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
         dsimp only [f]; omega
       exact_mod_cast this
     linarith
+  · obtain ⟨S, hS, hScard⟩ := WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo W
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    rw [card_image_of_injective _ e.symm.injective]
+    have hKcard : Fintype.card K ≤ 4 * (Fintype.card W.Point - 1) ^ 2 := by
+      rw [Fintype.card_congr e.toEquiv, WeierstrassCurve.Affine.GenJacTwo.card, mul_comm]
+      exact hW
+    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        have : (Fintype.card K : ℝ) ≤ 4 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) ^ 2 := by
+          exact_mod_cast hKcard
+        linarith⟩
+    have h' : ((Fintype.card W.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by exact_mod_cast hScard
+    linarith
+  · obtain ⟨S, hS, hScard⟩ :=
+      WeierstrassCurve.Affine.exists_isBabaiSosSidon_point_prod_field W hcard
+    refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+    rw [card_image_of_injective _ e.symm.injective]
+    have hKcard : Fintype.card K ≤ 4 * (Fintype.card W.Point - 1) ^ 2 := by
+      rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, mul_comm]
+      exact hW
+    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by
+        have : (Fintype.card K : ℝ) ≤ 4 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) ^ 2 := by
+          exact_mod_cast hKcard
+        linarith⟩
+    have h' : ((Fintype.card W.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by exact_mod_cast hScard
+    linarith
 
 /-- **Minimal open region predicate:** finite abelian groups not covered by the elementary
 thresholds, bounded rank, prime exponent, or a bounded-index subquotient in any `1`-Sidon
@@ -1503,8 +1542,8 @@ def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
 `IsExactCore` (`F × F`, `(ℤ/4)^m`), no subquotient of index `≤ 2500` in `IsHalfCore`
 (`(ℤ/9)^m`, `ℤ/(p^m - 1) × (ℤ/p)^m`), no subquotient of index `≤ 1111` in `IsThirdCore`
 (`ℤ/(p^m + 1) × (ℤ/p)^m`), and no subquotient of index `≤ 625` in `IsQuarterCore`
-(`(ℤ/8)^m × (ℤ/2)^m`, `(ℤ/9)^m × (ℤ/3)^(2m)`, and the three unconditional genus-2 Jacobian
-families). -/
+(`(ℤ/8)^m × (ℤ/2)^m`, `(ℤ/9)^m × (ℤ/3)^(2m)`, the three unconditional genus-2 Jacobian
+families, and `GenJacTwo W` / `W.Point × F` with `|F| * |W.Point| ≤ 4 * (|W.Point| - 1)²`). -/
 theorem IsMinimalOpen.not_hasSubquotientIn_cores {G : Type} [AddCommGroup G] [Fintype G]
     (hG : IsMinimalOpen G) :
     ¬ HasSubquotientIn 10000 IsExactCore G ∧

@@ -359,8 +359,10 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
     `≤ 1111` with `AbelianStatementWith (1 / 3)` (in particular `IsThirdCore`:
     `ℤ / (p^m + 1) × (ℤ / p)^m`), and no subquotient of index `≤ 625` with
     `AbelianStatementWith (1 / 4)` (in particular `IsQuarterCore`: `(ℤ / 8)^m × (ℤ / 2)^m`,
-    `(ℤ / 9)^m × (ℤ / 3)^(2m)`, and the three unconditional genus-2 Jacobian families
-    `y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and char-2 `y² + y = x⁵ + c`).
+    `(ℤ / 9)^m × (ℤ / 3)^(2m)`, the three unconditional genus-2 Jacobian families
+    `y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and char-2 `y² + y = x⁵ + c`, and the elliptic
+    generalised Jacobian families `GenJacTwo W` and `W.Point × F` with
+    `|F| |W.Point| ≤ 4 (|W.Point| - 1)²`).
   - **`3`-part autocorrelation / quadric lift probes (`m = 2`):**
     - `u_v` autocorrelation (`∑ u_v(u_v - 1) ≤ 30`, `e(δ) ≤ 16`): `t = 35` is feasible
       (`{0: 47, 1: 33, 2: 1}`); `t = 36` **is also feasible** (`R = 6`, `hist = {0: 48, 1: 30, 2: 3}`,
@@ -478,4 +480,10 @@ dividing `4`, and `2 G = {0} × im(a ↦ f a a)` of size `2 ^ r`, giving
   `u v + c u^h v^h + α (u v^{2^j} + u^{2^j} v)` (`c^{h+1} = 1`, `r = g`), `0` hits for all
   `1 ≤ j < m` at `m = 4, 6`; `2`-term alternating `α(uv²+u²v) + β(uv⁴+u⁴v)` also gave `0` hits at
   `m = 4, 6`; monomial sections `{(a, β a^d)}` in `TwistedProd (u v + u^h v^h)` gave `0` hits at
-  `m = 4, g = 2`.)*
+  `m = 4, g = 2`; `𝔽_{q²} → 𝔽_q` cocycles `(u v^q + u^q v, Tr(α u v + ∑ β_j (u v^{2^j} + u^{2^j} v)))`
+  and `∑ Tr(β_j (u v)^{2^j})` gave `0` hits at `m = 2, 3`; single-term
+  `L(u) L(v) + α (u v^{2^j} + u^{2^j} v)` (`L(x) = x + x^{2^{m/2}}`) histogrammed across all `α ≠ 0`
+  gives `min_k = 2` (`m = 4, j = 1`), `21` (`m = 6, j = 1`, `both0 = 0`), `87` (`m = 8, j = 2`),
+  `104` (`m = 8, j = 1, 3`, `both0 = 0`), scaling like `q / 2` (and `2500` random linearized `A` at
+  `m = 6, r = 3` hit `min_bad = 14`, greedy Sidon subset `35 / 64 = 0.547 √n`, vs `31 / 64` for
+  `A = 2 x²`).)*
