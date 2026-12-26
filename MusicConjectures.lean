@@ -220,6 +220,8 @@ public import MusicConjectures.Chords.BCIThreePrimes
 public import MusicConjectures.Chords.BCIDegreeAddTwo
 public import MusicConjectures.Chords.BCICyclicStepAddTwo
 public import MusicConjectures.Chords.BCIPrimeAddTwo
+public import MusicConjectures.Chords.BCICyclicStepSolvable
+public import MusicConjectures.Chords.BCIOfSolvable
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration

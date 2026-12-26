@@ -52,11 +52,15 @@ primes. With the squarefree case, 9 notes and the "only if" half, `bciNoteClockC
 an odd squarefree number. This is a conditional result: on paper `CyclicStep` follows from Muzychuk's theorem
 (`bci-4m-dihedral-step.md`, section 2.3), which is not in Lean.
 
+**From one statement on solvable groups.** The cyclic step is proved for every solvable group, on any number of points
+(`stepIn_of_isSolvable`, `BCICyclicStepSolvable.lean`). So the conjecture holds given that two cycles through all the points
+of one group have conjugates in it that generate a solvable group (`bciNoteClockConjecture_of_solvableConj`,
+`BCIOfSolvable.lean`). This follows from Theorem 1.8 of Muzychuk's paper, *minimal groups are solvable*, stated in Lean as
+`MinimalSolvable N`, a hypothesis and not an axiom (`bciNoteClockConjecture_of_minimalSolvable`).
+
 With no hypothesis, `isBCI_four_mul_mul`: `Z_{4pq}` is BCI for primes `p ≥ 5` and `q > 4p`; the first number
-is 460. This road reaches no `4pq ≤ 200`: `4·3·q` asks for `CyclicStep 12`, where `12 > 3²`, and 140 for
-`CyclicStep 140`. For 156 notes `CyclicStep 12` is the only step left. The two proofs of it on paper (section
-3 of the same note) are a search over 211,012 classes of 12-cycles and one that uses the list of primitive
-groups with a regular cyclic subgroup; neither is a small kernel check, so it stays a hypothesis.
+is 460. This road alone reaches no `4pq ≤ 200`: `4·3·q` asks for `CyclicStep 12`, where `12 > 3²`, now proved
+another way (above), and 140 for `CyclicStep 140`.
 
 The proof is the one of the squarefree case, in the same files, with levels that are pairwise coprime: primes,
 except that the first may be 4 (`LevelSizes`, `Coprimes`). Four things are new at the level 4: multipliers are
@@ -135,10 +139,13 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 31 | Multipliers of integer functions on `ZMod w`: `ZMod.exists_forall_mul_add_eq_of_prime_pow` | same, section 7, Lemmas 1 to 3 | `KnownResults/Combinatorics/Additive/CyclicMultiplier` |
 | 32 | Only trivial difference sets on 70, 154 and 165 notes: `onlyTrivialDifferenceSets_70`, `_154`, `_165` | same, section 7 | `BCIDifferenceSets` |
 | 33 | BCI for squarefree `n = ℓm` given the step on `ℓ` blocks of `m` points and only trivial difference sets; 70, 154 and 165 notes with no hypothesis: `isBCI_of_blockStep`, `isBCI_mul_mul_of_large` | same, sections 6 and 7 | `BCIPrimeSucc`, `BCIThreePrimes` |
+| 34 | A solvable primitive group with a cycle through all the points has prime degree or degree 4: `MulAction.IsPreprimitive.natCard_prime_or_eq_four` | `bci-4m-dihedral-step.md` section 10 (a), Lemma F | `KnownResults/GroupTheory/GroupAction/SolvableRegularCyclic` |
+| 35 | The cyclic step for every solvable group: `stepIn_of_isSolvable` | same, Proposition G | `BCICyclicStepSolvable` |
+| 36 | The whole conjecture, given that minimal groups are solvable: `bciNoteClockConjecture_of_solvableConj`, `bciNoteClockConjecture_of_minimalSolvable` | same, Theorem H | `BCIOfSolvable` |
 | 37 | The step on `ℓ` blocks of `ℓ + 2` points, `ℓ + 1` and `ℓ + 2` not powers of a prime: `blockStep_addTwo` | same, section 8 | `BCIDegreeAddTwo`, `BCICyclicStepAddTwo` |
 | 38 | A self-conjugate prime that divides the correlations of a function on `ZMod w` divides the function: `ZMod.dvd_of_dvd_correlations` | same, section 8, Lemma 4 | `KnownResults/Combinatorics/Additive/SelfConjugatePrime` |
 | 39 | 195 notes with no hypothesis: `onlyTrivialDifferenceSets_195`, `isBCI_195` | same, section 8 | `BCIPrimeAddTwo` |
 
-*Not formalised:* the cyclic step for the other `N` (Muzychuk).
+*Not formalised:* that minimal groups are solvable (Muzychuk 1999, Theorem 1.8, p. 593), which would give the cyclic step for the other `N`.
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),
 the twist and fibre lemmas, Kovács–Somlai for the odd divisors.
