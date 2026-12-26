@@ -322,12 +322,82 @@ def balance_mode():
         print(f"q = {q:2d}: all {q - 1} x {m} paths P_s and tight boundary (n1={n1}, n2={n2}) exact")
 
 
+def four_cycles_mode():
+    """Verify the tight parity-interval 4-cycle bound on M_0 u M_1 (hole 0) and
+    measure min_k c/p across k in 1..(q-1)/2.
+    """
+    def cycle_stats(p, s):
+        adj = {x: [] for x in range(p)}
+        for j in range(1, p, 2):
+            adj[j].append(j + 1)
+            adj[j + 1].append(j)
+        for j in range(1, p, 2):
+            a = (j * s) % p
+            b = ((j + 1) * s) % p
+            adj[a].append(b)
+            adj[b].append(a)
+        seen = set()
+        c = c4 = 0
+        for x in range(p):
+            if x in seen:
+                continue
+            st = [x]
+            seen.add(x)
+            sz = 1
+            while st:
+                w = st.pop()
+                for z in adj[w]:
+                    if z not in seen:
+                        seen.add(z)
+                        st.append(z)
+                        sz += 1
+            c += 1
+            if sz == 4:
+                c4 += 1
+        return c, c4
+
+    def is_prime(n):
+        return n > 1 and all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))
+
+    for q, limit in [(5, 5000), (7, 3000)]:
+        max_ratio = 0.0
+        max_p = None
+        over = []
+        tot = 0
+        for p in range(2 * q + 1, limit, 2 * q):
+            if not is_prime(p):
+                continue
+            r = next(x for x in range(2, p) if pow(x, q, p) == 1)
+            tot += 1
+            best = p
+            for k in range(1, (q + 1) // 2):
+                s = pow(r, k, p)
+                invs = pow(s, -1, p)
+                c, c4 = cycle_stats(p, s)
+                f_s = p - s if s % 2 == 0 else s
+                f_i = p - invs if invs % 2 == 0 else invs
+                assert c4 <= min(f_s, f_i) // 2, (p, s, c4, f_s, f_i)
+                best = min(best, c)
+            if best * 6 > p:
+                over.append((p, best))
+            if best / p > max_ratio and (q != 5 or p > 41):
+                max_ratio = best / p
+                max_p = p
+        print(
+            f"q = {q}, p < {limit} ({tot} primes): parity bound holds everywhere; "
+            f"max min_k c/p{' (p > 41)' if q == 5 else ''} = {max_ratio:.4f} (p={max_p}), "
+            f"over p/6: {over}"
+        )
+
+
 def main():
     sys.setrecursionlimit(100000)
     if len(sys.argv) == 2 and sys.argv[1] == "classes":
         classes_mode()
     elif len(sys.argv) == 2 and sys.argv[1] == "balance":
         balance_mode()
+    elif len(sys.argv) == 2 and sys.argv[1] == "four_cycles":
+        four_cycles_mode()
     elif len(sys.argv) == 5 and sys.argv[1] in ("web", "forward"):
         q, lo, hi = (int(x) for x in sys.argv[2:])
         (web_mode if sys.argv[1] == "web" else forward_mode)(q, lo, hi)

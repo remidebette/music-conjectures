@@ -790,7 +790,20 @@ and the tight boundary n₁(q − 1) = 2n₂ for q = 5, 7, 11, 13. ∎
 
 So for the whole line, **only the first obstacle remains**: proving that for every odd primes
 p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
-2pq/(q + 1) edges.
+2pq/(q + 1) edges (equivalently, n₂ ≤ (q − 1)/(q + 1) p).
+
+*Counting 4-cycles in the two-axis starting graph (on paper and by script).* In M₀ ∪ M₁ (hole
+at 0, step s = rᵏ ∈ {1, …, p − 1}), a 4-cycle {x, x + 1, x + s, x + 1 + s} forces both x and
+(x + s) mod p to be odd: if s is even then x ∈ [1, p − s − 1], and if s is odd then
+x ∈ [p − s + 1, p − 1]. The same holds symmetrically for s⁻¹ mod p, giving the tight bound
+c₄ ≤ min(f(s), f(s⁻¹))/2 where f(a) = p − a if a is even and f(a) = a if a is odd (tight at
+(11, 3): 1 = 1; (101, 84): 8 = 8; (151, 8): 9 = 9). Choosing the best k ∈ {1, …, (q − 1)/2}
+keeps the cycle count c of M₀ ∪ M₁ well below p/6: for q = 5 and 41 < p < 5000, all 161 primes
+have min_k c/p ≤ 0.1317 (only p = 11 and p = 41 exceed 1/6); for q = 7 and p < 3000, all 70
+primes have min_k c/p ≤ 0.1127 (`fair_pq_web.py four_cycles`). Moreover, tying the cycles of F₀
+together does not require disjoint squares: any collection of vertex-disjoint cycles on the
+spare axes {r², …, r^{q−1}} (distinct axes at each vertex) of total length ≤ (q − 1)/(q + 1) p
+that connects all components of F₀ produces a degree-{2, 4} web within the bound.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for
