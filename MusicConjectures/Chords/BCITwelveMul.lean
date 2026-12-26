@@ -2,6 +2,7 @@ module
 
 public import MusicConjectures.Chords.BCICyclicStepTwelve
 public import MusicConjectures.Chords.BCICyclicStepThree
+public import MusicConjectures.Chords.BCICyclicStepLarge
 public import MusicConjectures.Chords.BCIOfCyclicStep
 public import MusicConjectures.Chords.BCIPrimeSucc
 
@@ -10,14 +11,16 @@ public import MusicConjectures.Chords.BCIPrimeSucc
 
 `cyclicStep_twelve : CyclicStep 12`, with no hypothesis. A group `H` with a cycle of length 12 is
 primitive (`exists_step_twelve_of_isPreprimitive`) or keeps a partition. In the second case
-`exists_step_of_blocks` applies, with `succStep_three` for three blocks of four points.
+`exists_step_of_blocks` applies, with `blockStep_three_four` for three blocks of four points.
 
 `isBCI_four_mul_of_lt'` is `isBCI_four_mul_of_lt` with the condition on the prime 3 removed. It
 gives **BCI for `12 p` notes, `p ≥ 13` prime** (`isBCI_twelve_mul`): 156, 204, 228, … notes.
 
-`isBCI_four_mul_of_prime_pred` is `isBCI_of_prime_pred` (`BCIPrimeSucc.lean`) for a number of notes
-`n = ℓ (ℓ + 1)` that is 4 times an odd squarefree number. It gives **132 = 11 · 12 notes**
-(`isBCI_132`) and 380 = 19 · 20 notes (`isBCI_380`).
+`isBCI_four_mul_of_blockStep` is for a number of notes `n = ℓ b` that is 4 times an odd squarefree
+number, with `ℓ` its largest prime, `b < 2 ℓ` and `n - 1` prime, given the step on `ℓ` blocks of `b`
+points. With `b = ℓ + 1` (`isBCI_four_mul_of_prime_pred`) it gives **132 = 11 · 12 notes**
+(`isBCI_132`) and 380 = 19 · 20 notes (`isBCI_380`). With `ℓ + 3 ≤ b` (`blockStep_of_large`,
+`BCICyclicStepLarge.lean`) it gives **84 = 7 · 12 notes** (`isBCI_84`).
 -/
 
 @[expose] public section
@@ -42,7 +45,8 @@ theorem cyclicStep_twelve : CyclicStep 12 := by
   by_cases hP : MulAction.IsPreprimitive H Y
   · exact exists_step_twelve_of_isPreprimitive h h' hc hc'
   · obtain ⟨E, hE, hE1, hE2⟩ := exists_setoid_of_not_isPreprimitive hP
-    exact exists_step_of_blocks Nat.prime_three succStep_three h h' hc hc' E hE hE1 hE2
+    exact exists_step_of_blocks Nat.prime_three (by norm_num) (by norm_num) blockStep_three_four
+      h h' hc hc' E hE hE1 hE2
 
 /-- **BCI for `4 m` notes with no hypothesis**, `m` odd and squarefree, when each prime `ℓ ≥ 5` of
 `m` is larger than each divisor of `4 m` whose primes are all below `ℓ`. -/
@@ -118,14 +122,15 @@ theorem isBCI_twelve_mul {p : ℕ} [NeZero (4 * (3 * p))] (hp : p.Prime) (h13 : 
 /-- 156 notes. -/
 theorem isBCI_156 : IsBCI 156 := isBCI_twelve_mul (p := 13) (by norm_num) le_rfl
 
-/-! ### `n = ℓ (ℓ + 1)`, a multiple of 4 -/
+/-! ### `n = ℓ b`, a multiple of 4 -/
 
-/-- **BCI for `4 m = ℓ (ℓ + 1)` notes**, `m` odd and squarefree, `ℓ` an odd prime, `4 m - 1` prime
-and `ℓ + 1` not a power of a prime, given the cyclic step for the divisors of `ℓ + 1`. -/
-theorem isBCI_four_mul_of_prime_pred {ℓ m : ℕ} [NeZero (4 * m)] (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1)
-    (hnℓ : 4 * m = ℓ * (ℓ + 1)) (hodd : Odd m) (hsq : Squarefree m) (hn1 : (4 * m - 1).Prime)
-    (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d) : IsBCI (4 * m) := by
+/-- **BCI for `4 m = ℓ b` notes**, `m` odd and squarefree, `ℓ` an odd prime larger than the
+primes of `b`, `b < 2 ℓ` and `4 m - 1` prime, given the step on `ℓ` blocks of `b` points and the cyclic step
+for the divisors of `b`. -/
+theorem isBCI_four_mul_of_blockStep {ℓ b m : ℕ} [NeZero (4 * m)] (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
+    (hb1 : 1 < b) (hb : b < 2 * ℓ) (hq : ∀ q : ℕ, q.Prime → q ∣ b → q < ℓ) (h2 : BlockStep ℓ b)
+    (hnℓ : 4 * m = ℓ * b) (hodd : Odd m) (hsq : Squarefree m) (hn1 : (4 * m - 1).Prime)
+    (hlow : ∀ d, d ∣ b → CyclicStep d) : IsBCI (4 * m) := by
   have hℓt := hℓ.two_le
   -- the step for the proper divisors
   have hstep : ∀ d, d ∣ 4 * m → d ≠ 4 * m → CyclicStep d := by
@@ -135,7 +140,7 @@ theorem isBCI_four_mul_of_prime_pred {ℓ m : ℕ} [NeZero (4 * m)] (hℓ : ℓ.
       rw [hnℓ] at hd hdn
       obtain ⟨t, ht⟩ := Nat.dvd_of_mul_dvd_mul_left hℓ.pos hd
       have ht1 : t ≠ 1 := by rintro rfl; exact hdn (by rw [ht, mul_one])
-      have ht0 : t ≠ 0 := by rintro rfl; simp at ht
+      have ht0 : t ≠ 0 := by rintro rfl; rw [mul_zero] at ht; omega
       have he : e * 2 ≤ e * t := Nat.mul_le_mul_left e (by omega)
       exact cyclicStep_mul_of_lt hℓ (by omega)
     · exact hlow d ((((Nat.Prime.coprime_iff_not_dvd hℓ).2 hℓd).symm).dvd_of_dvd_mul_left
@@ -175,34 +180,66 @@ theorem isBCI_four_mul_of_prime_pred {ℓ m : ℕ} [NeZero (4 * m)] (hℓ : ℓ.
     have h7 : (p ⟨k + 1 - 1, by omega⟩).Prime := hpr _ (Fin.lt_def.2 (by simpa using hk))
     refine le_antisymm ?_ (hmax ⟨k + 1 - 1, by omega⟩ (by simpa using hk) ℓ hℓ hℓn)
     have hsucc := cnt_succ (p := p) ⟨k + 1 - 1, by omega⟩
-    have h4 : p ⟨k + 1 - 1, by omega⟩ ∣ ℓ * (ℓ + 1) :=
+    have h4 : p ⟨k + 1 - 1, by omega⟩ ∣ ℓ * b :=
       hnℓ ▸ hcnt ▸ (Dvd.intro_left _ hsucc.symm)
     rcases (Nat.Prime.dvd_mul h7).1 h4 with h5 | h5
     · exact Nat.le_of_dvd hℓ.pos h5
-    · refine Nat.lt_succ_iff.1 (lt_of_le_of_ne (Nat.le_of_dvd (Nat.succ_pos _) h5) fun h6 => ?_)
-      obtain ⟨q, r, hq, hr, hqr, hqd, hrd⟩ := h2
-      rw [h6] at h7
-      exact hqr (((Nat.prime_dvd_prime_iff_eq hq h7).1 hqd).trans
-        ((Nat.prime_dvd_prime_iff_eq hr h7).1 hrd).symm)
-  exact affineEquiv_of_prime_pred hℓ (succStep_of_two_primes hℓ h2) hnℓ hn1 hlow k.succ_pos hp
-    (fun i hi => hpr i (Fin.lt_def.2 hi)) hmax hcnt hlast φ hA hB he
+    · exact (hq _ h7 h5).le
+  exact affineEquiv_of_prime_pred hℓ hb1 hb (fun h => lt_irrefl _ (hq ℓ hℓ h)) h2 hnℓ hn1 hlow
+    k.succ_pos hp (fun i hi => hpr i (Fin.lt_def.2 hi)) hmax hcnt hlast φ hA hB he
+
+/-- **BCI for `4 m = ℓ (ℓ + 1)` notes**, `m` odd and squarefree, `ℓ` an odd prime, `4 m - 1` prime
+and `ℓ + 1` not a power of a prime, given the cyclic step for the divisors of `ℓ + 1`. -/
+theorem isBCI_four_mul_of_prime_pred {ℓ m : ℕ} [NeZero (4 * m)] (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
+    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1)
+    (hnℓ : 4 * m = ℓ * (ℓ + 1)) (hodd : Odd m) (hsq : Squarefree m) (hn1 : (4 * m - 1).Prime)
+    (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d) : IsBCI (4 * m) := by
+  have hℓt := hℓ.two_le
+  refine isBCI_four_mul_of_blockStep hℓ hℓ2 (by omega) (by omega) (fun q hq hqd => ?_)
+    (blockStep_succ hℓ h2) hnℓ hodd hsq hn1 hlow
+  have hle := Nat.le_of_dvd (Nat.succ_pos _) hqd
+  have h3 : q ≠ ℓ := by
+    rintro rfl
+    exact hq.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right dvd_rfl).1 hqd))
+  have h4 : q ≠ ℓ + 1 := by
+    rintro rfl
+    obtain ⟨r, s, hr, hs, hrs, hrd, hsd⟩ := h2
+    exact hrs (((Nat.prime_dvd_prime_iff_eq hr hq).1 hrd).trans
+      ((Nat.prime_dvd_prime_iff_eq hs hq).1 hsd).symm)
+  omega
+
+/-- The cyclic step for the divisors of 12. -/
+theorem cyclicStep_of_dvd_twelve {d : ℕ} (hd : d ∣ 12) : CyclicStep d := by
+  have hle := Nat.le_of_dvd (by norm_num) hd
+  interval_cases d
+  all_goals first
+    | exact cyclicStep_twelve
+    | exact cyclicStep_mul_of_lt (ℓ := 3) (e := 2) Nat.prime_three (by norm_num)
+    | exact cyclicStep_prime_pow Nat.prime_two 0
+    | exact cyclicStep_prime_pow Nat.prime_two 1
+    | exact cyclicStep_prime_pow Nat.prime_two 2
+    | exact cyclicStep_prime_pow Nat.prime_three 1
+    | omega
+
+/-- **84 notes.** -/
+theorem isBCI_84 : IsBCI 84 := by
+  refine isBCI_four_mul_of_blockStep (ℓ := 7) (b := 12) (m := 21) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (fun q hq hqd => ?_)
+    (blockStep_of_large (by norm_num) (by norm_num) (by norm_num)) (by norm_num) (by decide) ?_
+    (by norm_num) fun d hd => cyclicStep_of_dvd_twelve hd
+  · rcases (Nat.Prime.dvd_mul hq).1 (show q ∣ 4 * 3 from hqd) with h | h
+    · exact (Nat.le_of_dvd four_pos h).trans_lt (by norm_num)
+    · exact (Nat.le_of_dvd three_pos h).trans_lt (by norm_num)
+  · exact (Nat.squarefree_mul (by norm_num : Nat.Coprime 3 7)).2
+      ⟨Nat.prime_three.squarefree, (by norm_num : Nat.Prime 7).squarefree⟩
 
 /-- 132 notes. -/
 theorem isBCI_132 : IsBCI 132 := by
   refine isBCI_four_mul_of_prime_pred (ℓ := 11) (m := 33) (by norm_num) (by norm_num)
-    ⟨2, 3, by norm_num⟩ (by norm_num) (by decide) ?_ (by norm_num) fun d hd => ?_
-  · exact (Nat.squarefree_mul (by norm_num : Nat.Coprime 3 11)).2
-      ⟨Nat.prime_three.squarefree, (by norm_num : Nat.Prime 11).squarefree⟩
-  · have hle := Nat.le_of_dvd (by norm_num) hd
-    interval_cases d
-    all_goals first
-      | exact cyclicStep_twelve
-      | exact cyclicStep_mul_of_lt (ℓ := 3) (e := 2) Nat.prime_three (by norm_num)
-      | exact cyclicStep_prime_pow Nat.prime_two 0
-      | exact cyclicStep_prime_pow Nat.prime_two 1
-      | exact cyclicStep_prime_pow Nat.prime_two 2
-      | exact cyclicStep_prime_pow Nat.prime_three 1
-      | omega
+    ⟨2, 3, by norm_num⟩ (by norm_num) (by decide) ?_ (by norm_num)
+    fun d hd => cyclicStep_of_dvd_twelve hd
+  exact (Nat.squarefree_mul (by norm_num : Nat.Coprime 3 11)).2
+    ⟨Nat.prime_three.squarefree, (by norm_num : Nat.Prime 11).squarefree⟩
 
 /-- 380 notes. -/
 theorem isBCI_380 : IsBCI 380 := by

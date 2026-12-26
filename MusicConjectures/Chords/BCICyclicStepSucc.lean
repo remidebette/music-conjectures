@@ -15,6 +15,9 @@ The proof on paper is in `notes/problems/bci-cyclic-step-lean.md`, section 3. Le
 of the elements of `H` that keep each block (`blockKer`). Either some element `≠ 1` of `K` moves the
 points of one block only, and the conjugation is glued block by block; or `K` is faithful on each
 block, and then `w = u` (`eq_of_faithful`).
+
+The first case is written for `ℓ` blocks of `m` points (`exists_conj_eq_of_blockFacts`), from two
+facts on one block (`BlockFacts`). `BlockStep ℓ m` is the statement of the step for every group.
 -/
 
 @[expose] public section
@@ -90,7 +93,7 @@ end Group
 
 /-! ### The elements that keep each block -/
 
-variable {ℓ : ℕ} {Y : Type*}
+variable {ℓ m : ℕ} {Y : Type}
 
 /-- The elements of `H` that keep each block of `β`. -/
 def blockKer (H : Subgroup (Equiv.Perm Y)) (β : Y → ZMod ℓ) : Subgroup (Equiv.Perm Y) where
@@ -143,15 +146,24 @@ theorem conj_mem_blockKer {u k : Equiv.Perm Y} {c : ZMod ℓ} (huH : u ∈ H)
 
 variable [Finite Y]
 
-/-- An element of `K` in an `ℓ`-group has order `1` or `ℓ` on a block of `ℓ + 1` points. -/
-theorem blockHom_pow_eq_one (hℓ : ℓ.Prime) {i : ZMod ℓ}
-    (hcard : Nat.card {x // β x = i} = ℓ + 1) {P : Subgroup (Equiv.Perm Y)} (hP : IsPGroup ℓ P)
-    {k : blockKer H β} (hk : k.1 ∈ P) : blockHom H β i k ^ ℓ = 1 := by
+omit [Finite Y] in
+/-- An element of `K` in an `ℓ`-group has order `1` or `ℓ` on a block, if each element of a power of
+`ℓ` has order `1` or `ℓ` there. -/
+theorem blockHom_pow_eq_one_of {i : ZMod ℓ}
+    (h : ∀ (v : Equiv.Perm {x // β x = i}) (k : ℕ), v ^ ℓ ^ k = 1 → v ^ ℓ = 1)
+    {P : Subgroup (Equiv.Perm Y)} (hP : IsPGroup ℓ P) {k : blockKer H β} (hk : k.1 ∈ P) :
+    blockHom H β i k ^ ℓ = 1 := by
   obtain ⟨j, hj⟩ := hP ⟨k.1, hk⟩
-  refine pow_eq_one_of_card_eq_succ hℓ hcard (k := j) ?_
+  refine h _ j ?_
   rw [← map_pow, blockHom_eq_one_iff]
   intro x _
   exact Equiv.congr_fun (congrArg Subtype.val hj) x
+
+/-- An element of `K` in an `ℓ`-group has order `1` or `ℓ` on a block of `ℓ + 1` points. -/
+theorem blockHom_pow_eq_one (hℓ : ℓ.Prime) {i : ZMod ℓ}
+    (hcard : Nat.card {x // β x = i} = ℓ + 1) {P : Subgroup (Equiv.Perm Y)} (hP : IsPGroup ℓ P)
+    {k : blockKer H β} (hk : k.1 ∈ P) : blockHom H β i k ^ ℓ = 1 :=
+  blockHom_pow_eq_one_of (fun _ _ => pow_eq_one_of_card_eq_succ hℓ hcard) hP hk
 
 /-! ### The faithful case -/
 
@@ -288,6 +300,27 @@ theorem eq_of_faithful (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = 
 
 /-! ### The split case -/
 
+/-- What the step on `ℓ` blocks of `m` points uses on one block: for a transitive group `G` of
+permutations of `m` points with an element of order `ℓ`, two elements `≠ 1` do not commute up to
+conjugation, and a normal subgroup `≠ 1` has all the elements of order `ℓ`. -/
+structure BlockFacts (ℓ m : ℕ) : Prop where
+  pow : ∀ (X : Type) [Finite X], Nat.card X = m → ∀ (v : Equiv.Perm X) (k : ℕ),
+    v ^ ℓ ^ k = 1 → v ^ ℓ = 1
+  conj : ∀ (X : Type) [Finite X] (G : Subgroup (Equiv.Perm X)) [MulAction.IsPretransitive G X],
+    Nat.card X = m → ∀ v ∈ G, orderOf v = ℓ → ∀ x y : G, x ≠ 1 → y ≠ 1 →
+      ∃ g : G, ¬ Commute x (g * y * g⁻¹)
+  normal : ∀ (X : Type) [Finite X] (G : Subgroup (Equiv.Perm X)) [MulAction.IsPretransitive G X],
+    Nat.card X = m → ∀ v ∈ G, orderOf v = ℓ → ∀ (N : Subgroup G) [N.Normal], N ≠ ⊥ →
+      ∀ t : G, t ^ ℓ = 1 → t ∈ N
+
+/-- The facts for `m = ℓ + 1`, not a power of a prime. -/
+theorem blockFacts_succ (hℓ : ℓ.Prime)
+    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1) :
+    BlockFacts ℓ (ℓ + 1) where
+  pow _ _ hcard _ _ := pow_eq_one_of_card_eq_succ hℓ hcard
+  conj _ _ _ _ hcard _ hvG hv _ _ hx hy := exists_not_commute_conj hℓ hcard h2 hvG hv hx hy
+  normal _ _ _ _ hcard _ _ _ N _ hN t ht := mem_of_normal_of_pow_eq_one hℓ hcard h2 N hN t ht
+
 omit [Finite Y] in
 /-- An element that is the identity on a block commutes there with each element of `K`. -/
 theorem commutator_apply_eq {a b : Equiv.Perm Y} (ha : a ∈ blockKer H β) (hb : b ∈ blockKer H β)
@@ -304,8 +337,8 @@ theorem commutator_apply_eq {a b : Equiv.Perm Y} (ha : a ∈ blockKer H β) (hb 
 
 /-- **If `K` is not faithful on some block, some element `≠ 1` of `K` moves the points of one block
 only**, for each block. -/
-theorem exists_single (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = i} = ℓ + 1)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1)
+theorem exists_single (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = i} = m)
+    (hB : BlockFacts ℓ m)
     {u z : Equiv.Perm Y} (huH : u ∈ H) (hβu : ∀ x, β (u x) = β x + 1) (hz : z ∈ blockKer H β)
     (hzc : ∀ x y, β x = β y → z.SameCycle x y)
     (hord : ∀ i, ∃ a, orderOf (blockHom H β i a) = ℓ)
@@ -395,8 +428,8 @@ theorem exists_single (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = i
         (⊤ : Subgroup (blockKer H β)).map φ) ≠ 1 := fun k hk h => by
       obtain ⟨x, hx, h3⟩ := hM.1 hk
       exact h3 (blockHom_eq_one_iff.1 (congrArg Subtype.val h) x hx)
-    obtain ⟨⟨_, k, hkt, rfl⟩, h3⟩ := exists_not_commute_conj (G := (⊤ : Subgroup _).map φ) hℓ
-      (hcard _) h2 (Subgroup.mem_map_of_mem φ (Subgroup.mem_top a)) ha (hne ⟨g, hgK⟩ hi1)
+    obtain ⟨⟨_, k, hkt, rfl⟩, h3⟩ := hB.conj _ ((⊤ : Subgroup _).map φ)
+      (hcard _) _ (Subgroup.mem_map_of_mem φ (Subgroup.mem_top a)) ha _ _ (hne ⟨g, hgK⟩ hi1)
       (hne ⟨g', hg'K⟩ ((hMg' _).2 (by rw [ht, sub_sub_cancel]; exact hi0)))
     refine h3 (Subtype.ext ?_)
     have h4 : Commute (⟨g, hgK⟩ : blockKer H β) (k * ⟨g', hg'K⟩ * k⁻¹) :=
@@ -411,21 +444,22 @@ theorem exists_single (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = i
     obtain ⟨y, hy, hgy⟩ := hM.1 h
     exact hgy (hone y fun h3 => hx (by rw [h3] at hy; linear_combination -hy))
 
-/-- **The step on `ℓ` blocks of `ℓ + 1` points**, `ℓ + 1` not a power of a prime. -/
-theorem exists_conj_eq_of_succ (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = i} = ℓ + 1)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1)
-    {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P) {u w z z' : Equiv.Perm Y}
+/-- **The step on `ℓ` blocks of `m` points**, from the facts on one block and the case where `K` is
+faithful on each block. -/
+theorem exists_conj_eq_of_blockFacts (hℓ : ℓ.Prime)
+    (hcard : ∀ i, Nat.card {x // β x = i} = m) (hB : BlockFacts ℓ m)
+    {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P) {u w z : Equiv.Perm Y}
     (huP : u ∈ P) (hwP : w ∈ P) (hu : u ^ ℓ = 1) (hw : w ^ ℓ = 1) (hβu : ∀ x, β (u x) = β x + 1)
-    (hβw : ∀ x, β (w x) = β x + 1) (hz : z ∈ blockKer H β) (hz' : z' ∈ blockKer H β)
-    (hzc : ∀ x y, β x = β y → z.SameCycle x y) (hzc' : ∀ x y, β x = β y → z'.SameCycle x y)
-    (hzu : Commute u z) (hzw : Commute w z') : ∃ h ∈ H, h * u * h⁻¹ = w := by
+    (hβw : ∀ x, β (w x) = β x + 1) (hz : z ∈ blockKer H β)
+    (hzc : ∀ x y, β x = β y → z.SameCycle x y)
+    (hfaith : (∀ k ∈ blockKer H β, ∀ i, (∀ x, β x = i → k x = x) → k = 1) → w = u) :
+    ∃ h ∈ H, h * u * h⁻¹ = w := by
   classical
   have : Fact ℓ.Prime := ⟨hℓ⟩
   by_cases hne : w = u
   · exact ⟨1, one_mem _, by simp [hne]⟩
   by_cases hF : ∀ k ∈ blockKer H β, ∀ i, (∀ x, β x = i → k x = x) → k = 1
-  · exact ⟨1, one_mem _, by
-      simp [eq_of_faithful hℓ hcard h2 hPH hP huP hwP hu hβu hβw hz hz' hzc hzc' hzu hzw hF]⟩
+  · exact absurd (hfaith hF) hne
   push Not at hF
   obtain ⟨k0, hk0, i0, hi0, hk1⟩ := hF
   -- an element of order `ℓ` on each block
@@ -436,7 +470,7 @@ theorem exists_conj_eq_of_succ (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x //
     obtain ⟨y, hy⟩ := exists_moved (v := w * u⁻¹) fun h => hne (mul_inv_eq_one.1 h)
     set n := (i - β y).val with hn
     refine ⟨⟨_, conj_mem_blockKer (pow_mem (hPH huP) n) (shift_pow hβu n) hvK⟩,
-      orderOf_eq_prime (blockHom_pow_eq_one hℓ (hcard i) hP
+      orderOf_eq_prime (blockHom_pow_eq_one_of (hB.pow _ (hcard i)) hP
         (mul_mem (mul_mem (pow_mem huP n) (mul_mem hwP (inv_mem huP)))
           (inv_mem (pow_mem huP n)))) fun h => ?_⟩
     have h3 := blockHom_eq_one_iff.1 h ((u ^ n) y) (by
@@ -445,7 +479,7 @@ theorem exists_conj_eq_of_succ (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x //
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← Equiv.Perm.mul_apply (u ^ n)⁻¹,
       inv_mul_cancel, Equiv.Perm.one_apply] at h3
     exact hy ((u ^ n).injective h3)
-  have hsing := exists_single hℓ hcard h2 (hPH huP) hβu hz hzc hord ⟨k0, hk0, hk1, i0, hi0⟩
+  have hsing := exists_single hℓ hcard hB (hPH huP) hβu hz hzc hord ⟨k0, hk0, hk1, i0, hi0⟩
   -- the restriction of an element of `P` to one block is in `K`
   have hres : ∀ k ∈ blockKer H β, k ∈ P → ∀ i, ∃ k' ∈ blockKer H β,
       (∀ x, β x = i → k' x = k x) ∧ ∀ x, β x ≠ i → k' x = x := by
@@ -475,9 +509,10 @@ theorem exists_conj_eq_of_succ (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x //
       by_cases hx : β x = i
       · exact h4 x hx
       · exact hg x hx
-    obtain ⟨k', hk', h3⟩ := mem_of_normal_of_pow_eq_one hℓ (hcard i) h2 (N.map φ.rangeRestrict)
+    obtain ⟨a, ha⟩ := hord i
+    obtain ⟨k', hk', h3⟩ := hB.normal _ φ.range (hcard i) (φ a) ⟨a, rfl⟩ ha (N.map φ.rangeRestrict)
       hbot (φ.rangeRestrict ⟨k, hk⟩) (Subtype.ext (by
-        simpa using blockHom_pow_eq_one (i := i) hℓ (hcard i) hP (k := ⟨k, hk⟩) hkP))
+        simpa using blockHom_pow_eq_one_of (i := i) (hB.pow _ (hcard i)) hP (k := ⟨k, hk⟩) hkP))
     exact ⟨k'.1, k'.2, blockHom_eq_iff.1 (congrArg Subtype.val h3), hk'⟩
   -- glue
   set κ : ZMod ℓ → Equiv.Perm Y := fun i => w ^ i.val * (u ^ i.val)⁻¹ with hκ
@@ -514,19 +549,30 @@ theorem exists_conj_eq_of_succ (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x //
   congr 1
   group
 
-/-- **The statement of the step on `ℓ` blocks of `ℓ + 1` points**, for all the groups. It is proved
-when `ℓ + 1` is not a power of a prime (`succStep_of_two_primes`) and for `ℓ = 3`
-(`BCICyclicStepThree.lean`). -/
-def SuccStep (ℓ : ℕ) : Prop :=
+/-- **The step on `ℓ` blocks of `ℓ + 1` points**, `ℓ + 1` not a power of a prime. -/
+theorem exists_conj_eq_of_succ (hℓ : ℓ.Prime) (hcard : ∀ i, Nat.card {x // β x = i} = ℓ + 1)
+    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1)
+    {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P) {u w z z' : Equiv.Perm Y}
+    (huP : u ∈ P) (hwP : w ∈ P) (hu : u ^ ℓ = 1) (hw : w ^ ℓ = 1) (hβu : ∀ x, β (u x) = β x + 1)
+    (hβw : ∀ x, β (w x) = β x + 1) (hz : z ∈ blockKer H β) (hz' : z' ∈ blockKer H β)
+    (hzc : ∀ x y, β x = β y → z.SameCycle x y) (hzc' : ∀ x y, β x = β y → z'.SameCycle x y)
+    (hzu : Commute u z) (hzw : Commute w z') : ∃ h ∈ H, h * u * h⁻¹ = w :=
+  exists_conj_eq_of_blockFacts hℓ hcard (blockFacts_succ hℓ h2) hPH hP huP hwP hu hw hβu hβw hz hzc
+    (eq_of_faithful hℓ hcard h2 hPH hP huP hwP hu hβu hβw hz hz' hzc hzc' hzu hzw)
+
+/-- **The statement of the step on `ℓ` blocks of `m` points**, for all the groups. It is proved for
+`m = ℓ + 1` when `ℓ + 1` is not a power of a prime (`blockStep_succ`), for three blocks of four
+points (`BCICyclicStepThree.lean`) and for `ℓ + 3 ≤ m < 2 ℓ` (`BCICyclicStepLarge.lean`). -/
+def BlockStep (ℓ m : ℕ) : Prop :=
   ∀ (Y : Type) [Finite Y] (H P : Subgroup (Equiv.Perm Y)) (β : Y → ZMod ℓ),
-    (∀ i, Nat.card {x // β x = i} = ℓ + 1) → P ≤ H → IsPGroup ℓ P →
+    (∀ i, Nat.card {x // β x = i} = m) → P ≤ H → IsPGroup ℓ P →
     ∀ u ∈ P, ∀ w ∈ P, u ^ ℓ = 1 → w ^ ℓ = 1 → (∀ x, β (u x) = β x + 1) →
       (∀ x, β (w x) = β x + 1) → ∀ z ∈ blockKer H β, ∀ z' ∈ blockKer H β,
       (∀ x y, β x = β y → z.SameCycle x y) → (∀ x y, β x = β y → z'.SameCycle x y) →
       Commute u z → Commute w z' → ∃ h ∈ H, h * u * h⁻¹ = w
 
-theorem succStep_of_two_primes (hℓ : ℓ.Prime)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1) : SuccStep ℓ :=
+theorem blockStep_succ (hℓ : ℓ.Prime)
+    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1) : BlockStep ℓ (ℓ + 1) :=
   fun _ _ _ _ _ hcard hPH hP _ huP _ hwP hu hw hβu hβw _ hz _ hz' hzc hzc' hzu hzw =>
     exists_conj_eq_of_succ hℓ hcard h2 hPH hP huP hwP hu hw hβu hβw hz hz' hzc hzc' hzu hzw
 

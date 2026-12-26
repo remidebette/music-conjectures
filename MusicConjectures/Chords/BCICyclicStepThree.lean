@@ -6,9 +6,9 @@ public import Mathlib.GroupTheory.GroupAction.ConjAct
 /-!
 # The cyclic step on three blocks of four points
 
-`succStep_three : SuccStep 3`. The permutations `u` and `w` of order 3 are in one 3-subgroup of `H`,
-both send the block `i` to the block `i + 1`, and each commutes with an element of `H` that turns
-every block in one cycle. Then `u` and `w` are conjugate in `H`. The proof of
+`blockStep_three_four : BlockStep 3 4`. The permutations `u` and `w` of order 3 are in one
+3-subgroup of `H`, both send the block `i` to the block `i + 1`, and each commutes with an element
+of `H` that turns every block in one cycle. Then `u` and `w` are conjugate in `H`. The proof of
 `BCICyclicStepSucc.lean` needs two primes in `ℓ + 1`, so it does not apply to `ℓ + 1 = 4`.
 
 Let `K` be the group of the elements of `H` that keep each block, and `v = w u⁻¹ ≠ 1`.
@@ -107,7 +107,7 @@ theorem exists_word_four {X : Type*} [Finite X] (hcard : Nat.card X = 4) {ζ κ 
 /-! ### Three blocks of four points -/
 
 /-- **The step on three blocks of four points.** -/
-theorem succStep_three : SuccStep 3 := by
+theorem blockStep_three_four : BlockStep 3 4 := by
   intro Y _ H P β hcard hPH hP u huP w hwP hu hw hβu hβw z hz z' hz' hzc hzc' hzu hzw
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

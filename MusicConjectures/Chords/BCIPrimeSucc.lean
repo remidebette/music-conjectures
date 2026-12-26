@@ -32,27 +32,27 @@ open TwoQP TwicePrime Equiv.Perm
 /-! ### The step on a side with a partition -/
 
 /-- The step on a part `S` of the points, for a group that keeps a partition of `S`. -/
-theorem stepOn_of_setoid {ℓ : ℕ} (hℓ : ℓ.Prime)
-    (h2 : SuccStep ℓ) {X : Type} [Finite X]
+theorem stepOn_of_setoid {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (hℓm : ¬ ℓ ∣ m)
+    (h2 : BlockStep ℓ m) {X : Type} [Finite X]
     {H : Subgroup (Equiv.Perm X)} {S : X → Prop} (hS : ∀ g ∈ H, ∀ x, S (g x) ↔ S x) (E : Setoid X)
     (hE : ∀ g ∈ H, ∀ x y, S x → S y → (E x y ↔ E (g x) (g y)))
     (hE1 : ∃ x y, S x ∧ S y ∧ x ≠ y ∧ E x y) (hE2 : ∃ x y, S x ∧ S y ∧ ¬ E x y) :
-    StepOn (ℓ * (ℓ + 1)) ℓ H S := by
+    StepOn (ℓ * m) ℓ H S := by
   intro K hK c hc c' hc' ht ht' hf hf'
   have hSK : ∀ g ∈ K, ∀ x, S (g x) ↔ S x := fun g hg => hS g (hK hg)
   have key : ∀ (g : K) (x y : {x // S x}),
       (restrictHom K hSK g).SameCycle x y ↔ g.1.SameCycle x.1 y.1 :=
     fun g _ _ => sameCycle_subtypePerm (h := hSK g.1 g.2)
   have full : ∀ g : K, (∀ x y, S x → S y → g.1.SameCycle x y) →
-      (∀ x (k : ℕ), (g.1 ^ k) x = x ↔ ℓ * (ℓ + 1) ∣ k) →
-      IsFullCycle (ℓ * (ℓ + 1)) (restrictHom K hSK g) := fun g h1 h3 =>
+      (∀ x (k : ℕ), (g.1 ^ k) x = x ↔ ℓ * m ∣ k) →
+      IsFullCycle (ℓ * m) (restrictHom K hSK g) := fun g h1 h3 =>
     ⟨fun x y => (key g x y).2 (h1 _ _ x.2 y.2), fun x k => by
       rw [← map_pow, Subtype.ext_iff]
       exact h3 x.1 k⟩
   obtain ⟨x1, y1, hx1, hy1, hxy1, he1⟩ := hE1
   obtain ⟨x2, y2, hx2, hy2, he2⟩ := hE2
   obtain ⟨_, ⟨h, -, rfl⟩, hh⟩ := exists_step_of_blocks
-    (H := (⊤ : Subgroup K).map (restrictHom K hSK)) hℓ h2 (full ⟨c, hc⟩ ht hf) (full ⟨c', hc'⟩ ht' hf') (Subgroup.mem_map_of_mem _ trivial)
+    (H := (⊤ : Subgroup K).map (restrictHom K hSK)) hℓ hm hℓm h2 (full ⟨c, hc⟩ ht hf) (full ⟨c', hc'⟩ ht' hf') (Subgroup.mem_map_of_mem _ trivial)
     (Subgroup.mem_map_of_mem _ trivial) (E.comap Subtype.val)
     (by rintro _ ⟨g, -, rfl⟩ x y; exact hE g.1 (hK g.2) x.1 y.1 x.2 y.2)
     ⟨⟨x1, hx1⟩, ⟨y1, hy1⟩, fun h => hxy1 (congrArg Subtype.val h), he1⟩
@@ -133,17 +133,17 @@ end Chord
 
 /-! ### The first step for a web -/
 
-/-- **The first step of the chain for two isomorphic webs** on `n = ℓ (ℓ + 1)` notes, `n - 1`
+/-- **The first step of the chain for two isomorphic webs** on `n = ℓ m` notes, `n - 1`
 prime. -/
-theorem exists_top_step {ℓ k : ℕ} (hℓ : ℓ.Prime)
-    (h2 : SuccStep ℓ) {n : ℕ} [NeZero n]
-    (hnℓ : n = ℓ * (ℓ + 1)) (hn : ¬ n.Prime) (hn1 : (n - 1).Prime) {p : Fin k → ℕ} [LevelSizes p]
+theorem exists_top_step {ℓ m k : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (hℓm : ¬ ℓ ∣ m)
+    (h2 : BlockStep ℓ m) {n : ℕ} [NeZero n]
+    (hnℓ : n = ℓ * m) (hn : ¬ n.Prime) (hn1 : (n - 1).Prime) {p : Fin k → ℕ} [LevelSizes p]
     (hp : Coprimes p) (hcnt : cnt p k = n) (φ : ZMod n ≃+* Pt p) {A : Finset (ZMod n)}
     (hA : 1 < A.card) (hA' : A.card < n - 1) {B : Set (Pt p)} {a b : Equiv.Perm (Pt p)}
     (hab : ∀ y z, z - y ∈ φ.symm ⁻¹' (A : Set (ZMod n)) ↔ b z - a y ∈ B) :
     ∃ g ∈ webAut (φ.symm ⁻¹' (A : Set (ZMod n))), g ∈ orbKeep (shiftSum p) ∧ ∀ u v,
-      (shiftSum p ^ (ℓ + 1)).SameCycle u v ↔ ((g * ((Equiv.sumCongr a b)⁻¹ * shiftSum p *
-        Equiv.sumCongr a b) * g⁻¹) ^ (ℓ + 1)).SameCycle u v := by
+      (shiftSum p ^ m).SameCycle u v ↔ ((g * ((Equiv.sumCongr a b)⁻¹ * shiftSum p *
+        Equiv.sumCongr a b) * g⁻¹) ^ m).SameCycle u v := by
   set A' : Set (Pt p) := φ.symm ⁻¹' (A : Set (ZMod n)) with hA'def
   have h := isRegularDihedral_shiftSum hp
   have h' := h.conj_by (Equiv.sumCongr a b)⁻¹
@@ -167,7 +167,7 @@ theorem exists_top_step {ℓ k : ℕ} (hℓ : ℓ.Prime)
         g (.inl y) = .inl (φ (w.1 (φ.symm y))) ∧ g (.inr y) = .inr (φ (w.2 (φ.symm y))) := by
     intro g hg
     obtain ⟨w, hw, rfl⟩ := exists_pair_of_mem_webAut hg.1 (hg.2 _)
-    refine ⟨((φ.toEquiv.trans w.1).trans φ.symm.toEquiv, 
+    refine ⟨((φ.toEquiv.trans w.1).trans φ.symm.toEquiv,
       (φ.toEquiv.trans w.2).trans φ.symm.toEquiv),
       fun y z => ?_, fun y => ⟨?_, ?_⟩⟩
     · have h1 := hw (φ y) (φ z)
@@ -178,9 +178,9 @@ theorem exists_top_step {ℓ k : ℕ} (hℓ : ℓ.Prime)
   have hS' : ∀ g ∈ H, ∀ u, ¬ (g u).isLeft = true ↔ ¬ u.isLeft = true := fun g hg u => by rw [hg.2]
   -- the partitions of the two sides
   let π : Pt p ⊕ Pt p → ZMod n := Sum.elim φ.symm φ.symm
-  have side0 : StepOn (ℓ * (ℓ + 1)) ℓ H fun u => u.isLeft = true := by
+  have side0 : StepOn (ℓ * m) ℓ H fun u => u.isLeft = true := by
     obtain ⟨E, hE, ⟨x, y, hxy, hE1⟩, x', y', hE2⟩ := exists_setoid_of_prime_pred hn hn1 hA hA'
-    refine stepOn_of_setoid hℓ h2 hS (E.comap π) ?_
+    refine stepOn_of_setoid hℓ hm hℓm h2 hS (E.comap π) ?_
       ⟨.inl (φ x), .inl (φ y), rfl, rfl, by simpa using hxy, ?_⟩
       ⟨.inl (φ x'), .inl (φ y'), rfl, rfl, ?_⟩
     · rintro g hg (u | u) (v | v) hu hv
@@ -193,11 +193,11 @@ theorem exists_top_step {ℓ k : ℕ} (hℓ : ℓ.Prime)
       simpa using hE1
     · change ¬ E (φ.symm (φ x')) (φ.symm (φ y'))
       simpa using hE2
-  have side1 : StepOn (ℓ * (ℓ + 1)) ℓ H fun u => ¬ u.isLeft = true := by
+  have side1 : StepOn (ℓ * m) ℓ H fun u => ¬ u.isLeft = true := by
     have hneg : (A.image Neg.neg).card = A.card := Finset.card_image_of_injective _ neg_injective
     obtain ⟨E, hE, ⟨x, y, hxy, hE1⟩, x', y', hE2⟩ :=
       exists_setoid_of_prime_pred (A := A.image Neg.neg) hn hn1 (hneg ▸ hA) (hneg ▸ hA')
-    refine stepOn_of_setoid hℓ h2 hS' (E.comap π) ?_
+    refine stepOn_of_setoid hℓ hm hℓm h2 hS' (E.comap π) ?_
       ⟨.inr (φ x), .inr (φ y), by simp, by simp, by simpa using hxy, ?_⟩
       ⟨.inr (φ x'), .inr (φ y'), by simp, by simp, ?_⟩
     · rintro g hg (u | u) (v | v) hu hv
@@ -218,7 +218,7 @@ theorem exists_top_step {ℓ k : ℕ} (hℓ : ℓ.Prime)
       simpa using hE2
   have hiff : ∀ u v : Pt p ⊕ Pt p, (u.isLeft = true ↔ v.isLeft = true) →
       (shiftSum p).SameCycle u v := fun u v huv => (hsl u v).2 (Bool.eq_iff_iff.2 huv)
-  have hcn : cnt p k = ℓ * (ℓ + 1) := hcnt.trans hnℓ
+  have hcn : cnt p k = ℓ * m := hcnt.trans hnℓ
   obtain ⟨g, hg, hgs⟩ := exists_step_two_sides hS side0 side1 hrH hrH' hiff
     (fun u v huv => (hcopy u v).1 (hiff u v huv)) (hcn ▸ h.free) (hcn ▸ h'.free)
   rw [Nat.mul_div_cancel_left _ hℓ.pos] at hgs
@@ -226,7 +226,7 @@ theorem exists_top_step {ℓ k : ℕ} (hℓ : ℓ.Prime)
 
 /-! ### BCI -/
 
-/-- `ℓ + 1` squarefree and composite has two prime divisors. -/
+/-- `m` squarefree and composite has two prime divisors. -/
 theorem exists_two_primes {m : ℕ} (hm : Squarefree m) (h1 : m ≠ 1) (hp : ¬ m.Prime) :
     ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ m ∧ r ∣ m := by
   obtain ⟨q, hq, t, rfl⟩ := Nat.exists_prime_and_dvd h1
@@ -236,10 +236,12 @@ theorem exists_two_primes {m : ℕ} (hm : Squarefree m) (h1 : m ≠ 1) (hp : ¬ 
   rintro rfl
   exact hq.not_isUnit (hm q (mul_dvd_mul_left q hrt))
 
-/-- **Two chords on `n = ℓ (ℓ + 1)` notes**, `n - 1` prime, with the same blocks up to a bijection,
-in coordinates whose last level is `ℓ`, given the cyclic step for the divisors of `ℓ + 1`. -/
-theorem affineEquiv_of_prime_pred {ℓ n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
-    (hnℓ : n = ℓ * (ℓ + 1)) (hn1 : (n - 1).Prime) (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d)
+/-- **Two chords on `n = ℓ m` notes**, `n - 1` prime, with the same blocks up to a bijection,
+in coordinates whose last level is `ℓ`, given the cyclic step for the divisors of `m`. -/
+theorem affineEquiv_of_prime_pred {ℓ m n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hm1 : 1 < m)
+    (hm : m < 2 * ℓ) (hℓm : ¬ ℓ ∣ m)
+    (h2 : BlockStep ℓ m)
+    (hnℓ : n = ℓ * m) (hn1 : (n - 1).Prime) (hlow : ∀ d, d ∣ m → CyclicStep d)
     {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k) (hp : Coprimes p)
     (hpr : ∀ i : Fin k, 0 < i.val → (p i).Prime)
     (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
@@ -247,7 +249,7 @@ theorem affineEquiv_of_prime_pred {ℓ n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) 
     {A B : Finset (ZMod n)} {e : Equiv.Perm (ZMod n)} (hA : chordPer (A : Set (ZMod n)) = ⊥)
     (hB : chordPer (B : Set (ZMod n)) = ⊥) (he : BlockRel (A : Set (ZMod n)) B e) :
     AffineEquiv A B := by
-  have hn : ¬ n.Prime := hnℓ ▸ Nat.not_prime_mul hℓ.one_lt.ne' (by have := hℓ.pos; omega)
+  have hn : ¬ n.Prime := hnℓ ▸ Nat.not_prime_mul hℓ.one_lt.ne' hm1.ne'
   have hAB := he.nerveIso.1
   -- the trivial chords
   by_cases h1 : A.card ≤ 1
@@ -262,10 +264,10 @@ theorem affineEquiv_of_prime_pred {ℓ n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) 
   refine hasNormalForm_of_webChain hp φ hf fun hab => ?_
   have hsucc := cnt_succ (p := p) ⟨k - 1, by omega⟩
   rw [show (⟨k - 1, by omega⟩ : Fin k).val + 1 = k from Nat.sub_add_cancel hk, hcnt] at hsucc
-  have hpred : cnt p (k - 1) = ℓ + 1 := by
+  have hpred : cnt p (k - 1) = m := by
     rw [hlast] at hsucc
     exact Nat.eq_of_mul_eq_mul_right hℓ.pos
-      (hsucc.symm.trans (hnℓ.trans (mul_comm ℓ (ℓ + 1))))
+      (hsucc.symm.trans (hnℓ.trans (mul_comm ℓ m)))
   have h := isRegularDihedral_shiftSum hp
   have h' := h.conj_by (Equiv.sumCongr (φ.toEquiv.permCongrHom e) (φ.toEquiv.permCongrHom f))⁻¹
   rw [inv_inv] at h'
@@ -281,7 +283,7 @@ theorem affineEquiv_of_prime_pred {ℓ n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) 
       · rw [SetLike.mem_coe, orbKeep_congr hcopy]; simpa using (h'.mem_orbKeep 1).1
       · rw [SetLike.mem_coe, orbKeep_congr hcopy]; simpa using (h'.mem_orbKeep 1).2))
     inf_le_right fun _ => by
-      obtain ⟨g, hg, hg', hgs⟩ := exists_top_step hℓ h2 hnℓ hn hn1 hp hcnt φ (not_le.1 h1)
+      obtain ⟨g, hg, hg', hgs⟩ := exists_top_step hℓ hm hℓm h2 hnℓ hn hn1 hp hcnt φ (not_le.1 h1)
         (not_le.1 h3) hab
       exact ⟨g, ⟨hg, hg'⟩, by rw [hpred]; exact hgs⟩
   exact ⟨g, hg.1, hchain⟩
@@ -292,7 +294,11 @@ theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ :
     (hsq : Squarefree n) (hc : ¬ (ℓ + 1).Prime) (hn1 : (n - 1).Prime)
     (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d) : IsBCI n := by
   have hℓ2 := hℓ.two_le
-  have h2 := succStep_of_two_primes hℓ <| exists_two_primes (hsq.squarefree_of_dvd (hnℓ ▸ dvd_mul_left _ _)) (by omega) hc
+  have hℓm : ¬ ℓ ∣ ℓ + 1 := fun h => by
+    have := Nat.le_of_dvd one_pos ((Nat.dvd_add_right dvd_rfl).1 h)
+    omega
+  have h2 := blockStep_succ hℓ <| exists_two_primes
+    (hsq.squarefree_of_dvd (hnℓ ▸ dvd_mul_left _ _)) (by omega) hc
   have hn : ¬ n.Prime := hnℓ ▸ Nat.not_prime_mul (by omega) (by omega)
   -- the step for the proper divisors of `n`
   have hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d := by
@@ -339,8 +345,8 @@ theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ :
     · refine Nat.lt_succ_iff.1 (lt_of_le_of_ne (Nat.le_of_dvd (Nat.succ_pos _) h5) fun h6 => hc ?_)
       have h7 := hpr ⟨k - 1, by omega⟩
       rwa [h6] at h7
-  exact affineEquiv_of_prime_pred hℓ h2 hnℓ hn1 hlow hk (coprimes_of_injective hmono.injective)
-    (fun i _ => hpr i) (fun l _ => le_of_dvd_cnt hpr hmono l) hcnt hlast φ hA hB he
+  exact affineEquiv_of_prime_pred hℓ (by omega) (by omega) hℓm h2 hnℓ hn1 hlow hk
+    (coprimes_of_injective hmono.injective) (fun i _ => hpr i) (fun l _ => le_of_dvd_cnt hpr hmono l) hcnt hlast φ hA hB he
 
 /-- **BCI for `2 q (2 q - 1)` notes** with no hypothesis, `q` an odd prime, `2 q - 1` and
 `2 q (2 q - 1) - 1` prime. -/

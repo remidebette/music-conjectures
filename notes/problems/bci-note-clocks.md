@@ -16,7 +16,7 @@ Music: [`../music-anchors/bci-note-clocks.md`](../music-anchors/bci-note-clocks.
 | "only if" | proved in Lean, no hypothesis | `IsBCI.eq_nine_or_exists`, below |
 | `n = 9`; 4 and 12; every prime, `q p`, `4 p` | proved in Lean, no hypothesis | below |
 | every squarefree `n` | proved in Lean given the *dihedral step*, a statement on permutation groups | `isBCI_of_dihedralStep`; [`bci-2m-uniform-route.md`](bci-2m-uniform-route.md) |
-| `n = 4k`, `k` odd squarefree with two primes or more (60, 84, …) | on paper, given the dihedral step; nothing in Lean | [`bci-4m.md`](bci-4m.md) |
+| `n = 4k`, `k` odd squarefree with two primes or more (60, 84, …) | proved in Lean given `CyclicStep`, a step on one cycle; with no hypothesis for some, 84, 132 and 156 among them | [`bci-4m.md`](bci-4m.md), [`bci-cyclic-step-lean.md`](bci-cyclic-step-lean.md) |
 | the dihedral step, for every `N` | on paper, given Muzychuk's theorem | [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) |
 
 Two referees read the dihedral step. One read the `4k` part, and a second checked its three later repairs. The
@@ -260,8 +260,8 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   (`isBCI_fourP`, our own argument, below: 20, 28, 44, 52, …), and 4, 6, 9, 10, 12, 14 and 15 by
   computation (`isBCI_four` … `isBCI_fifteen`); so every such `n ≤ 29`. Computed for every such
   `n ≤ 30`. In Lean, the squarefree products of three or more primes (30, 42, 66, 70, 105, …) are proved given
-  the dihedral step (`isBCI_of_dihedralStep`), and `4 k` with `k` a product of two primes or more (60, 84, …) is
-  open. The first not found in the papers above: 20, 28, 30, 42, 44; of these
+  the dihedral step (`isBCI_of_dihedralStep`), and `4 k` with `k` a product of two primes or more (60, 84, …)
+  given `CyclicStep` (`isBCI_four_mul_of_cyclicStep`); some of both with no hypothesis (`bci-cyclic-step-lean.md`). The first not found in the papers above: 20, 28, 30, 42, 44; of these
   this note proves the `4 p`. Kovács and Somlai's theorem leaves `2 m` and `4 m` for `m` odd, squarefree and with
   at least two prime factors. Both are proved on paper given Muzychuk's Theorem 4.9: `2 m` by
   `bci-2m-uniform-route.md` (in Lean given the dihedral step), `4 m` by `bci-4m.md`, with
@@ -336,7 +336,7 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | Two-sided conjugacy of the copies of `ZMod n` in the group of a web (two-sided form of Muzychuk's Theorem 3.2), for squarefree `n` | `WebConjugacy`, `squarefreeWebConjugacyConjecture` (`BCITwoQP`) | stated; open |
 | `2 m`, `m` odd: the multiplier that removes a twist keeps the web, given `λ` a multiplier of both halves and a target for each block; `r α ∈ P` gives `α ∈ P` for `r` prime to `m` (draft, case (ii b)); Lemma 2 (the odd part decides), its web part and conjugation; Lemma 3's group step (Hall's conjugacy theorem, from PaperLib) | `keepsWeb_twistMul`, `exists_target`, `mem_of_nsmul_mem`, `periods_of_keepsWeb_classSwap`, `keepsWeb_lemma2`, `classShift_conj_add`, `exists_conj_eq_of_coprime` (`BCITwoM`) | proved |
 | Every squarefree `n` is BCI, given the dihedral step for the divisors of `n` that are neither 1 nor prime | `isBCI_of_dihedralStep` (`bci-2m-uniform-route.md` lists the files) | proved, conditional on that hypothesis |
-| The conjecture | `BCINoteClockConjecture` | stated; the "if" half is proved given the dihedral step for squarefree `n`, and open in Lean for `4 k`, `k` with two primes or more (60, 84, …); on paper: section "Status" |
+| The conjecture | `BCINoteClockConjecture` | stated; proved given `CyclicStep` (`bciNoteClockConjecture_of_cyclicStep`, `BCIOfCyclicStep`); on paper: section "Status" |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
 by `node scripts/bci_families.js lean`). On 12 notes: The cheap invariants do not separate the 95
