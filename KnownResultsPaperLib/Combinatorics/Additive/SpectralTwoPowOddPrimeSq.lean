@@ -486,4 +486,14 @@ theorem fugledeOnClock_pow_two_mul_prime_mul_prime_sq {a p q : ℕ}
       obtain ⟨j, _, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hm_dvd_2a
       exact hpow2 ⟨j, hj⟩
 
+/-- **Fuglede's conjecture on 600 pulses**, as a corollary of `fugledeOnClock_pow_two_mul_prime_mul_prime_sq`. -/
+theorem fugledeOnClock_sixHundred : FugledeOnClock 600 :=
+  fugledeOnClock_pow_two_mul_prime_mul_prime_sq (a := 3) (p := 3) (q := 5)
+    Nat.prime_three Nat.prime_five (by decide) (by norm_num) (by norm_num)
+
+/-- **Fuglede's conjecture on 1176 pulses**, as a corollary of `fugledeOnClock_pow_two_mul_prime_mul_prime_sq`. -/
+theorem fugledeOnClock_elevenHundredSeventySix : FugledeOnClock 1176 :=
+  fugledeOnClock_pow_two_mul_prime_mul_prime_sq (a := 3) (p := 3) (q := 7)
+    Nat.prime_three (by decide : Nat.Prime 7) (by decide) (by norm_num) (by norm_num)
+
 end TilingCanons

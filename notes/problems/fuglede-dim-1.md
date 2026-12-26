@@ -242,30 +242,13 @@ is proved with the equal splitting of a node, without the bound on its level.
   assembled into 685 subtrees (`SpectralThreeHundredSixtyFull.lean`, 0 errors, 0 warnings, standard
   axioms only). Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py`
   and `scripts/fuglede_case_tree.py` (21,355 leaves).
-- **600 = 2³·3·5², proved in Lean, every size** (`SpectralSixHundredFull.lean`,
-  `TilingCanons.fugledeOnClock_sixHundred`): outside the families listed in the table above. In
-  `SpectralSixHundred.lean` (`fugledeOnClock_sixHundred_of_fifteen`), sizes `30` and `60` are
-  settled by two-digit erasure and common complements in `ℤ/24` (`complement_twentyFour_six`,
-  `complement_twentyFour_twelve`), sizes `45` and `90` are ruled out by `card_dvd_of_twoDigits`
-  (yielding a spectral set of size `9` or `18` in `ℤ/24`, contradicting `fugledeOnClock_twentyfour`),
-  and all other sizes except `15` are handled by `SpectralUnusedPrimePower`, `SpectralCofactorClasses`,
-  and `SpectralTwoPrimes`. For 15 onsets, a single self-contained file (`SpectralSixHundredFull.lean`,
-  172 KB, 16 s build, 0 warnings) closes the tree with **75 kernel-verified exact integer Farkas
-  certificates** (`decide +kernel`, zero `native_decide`) plus 70 modular contradictions via
-  `card_class_modEq` (`mod_impossible`). Standard axioms only.
-- **1176 = 2³·3·7², proved in Lean, every size** (`SpectralElevenHundredSeventySixFull.lean`,
-  `TilingCanons.fugledeOnClock_elevenHundredSeventySix`): outside the families listed in the table
-  above, and the exact twin of `600 = 2³·3·5²` with `7` in place of `5`. In
-  `SpectralElevenHundredSeventySix.lean` (`fugledeOnClock_elevenHundredSeventySix_of_twentyOne`),
-  sizes `42` and `84` reuse `complement_twentyFour_six` and `complement_twentyFour_twelve` from
-  `SpectralSixHundred.lean`, sizes `63`, `105`, and `126` are ruled out by `card_dvd_of_twoDigits`
-  (yielding a spectral set of size `9`, `15`, or `18` in `ℤ/24`, contradicting
-  `fugledeOnClock_twentyfour`), and all other sizes except `21` are handled by
-  `SpectralUnusedPrimePower`, `SpectralCofactorClasses`, and `SpectralTwoPrimes`. For 21 onsets, a
-  single self-contained file (`SpectralElevenHundredSeventySixFull.lean`, 373 KB, 45 s build, 0
-  warnings) closes the tree with **207 kernel-verified exact integer Farkas certificates**
-  (`decide +kernel`, zero `native_decide`) plus modular contradictions via `card_class_modEq`.
-  Standard axioms only.
+- **600 = 2³·3·5² and 1176 = 2³·3·7², proved in Lean, every size**: originally closed with
+  kernel-verified Farkas certificates (75 leaves for `600, 15`; 207 leaves for `1176, 21`), now
+  superseded by the zero-Farkas theorem `fugledeOnClock_pow_two_mul_prime_mul_prime_sq` in
+  `SpectralTwoPowOddPrimeSq.lean` (exported as `TilingCanons.fugledeOnClock_sixHundred` and
+  `TilingCanons.fugledeOnClock_elevenHundredSeventySix`). The earlier Farkas files were removed.
+  `SpectralSixHundred.lean` is kept for `complement_twentyFour_six`, `complement_twentyFour_twelve`,
+  and `card_dvd_of_twoDigits`.
 - **Infinite family `2³·3·q²` (every prime `q ≥ 5`), proved in Lean, no case trees**
   (`SpectralOddSizeSq.lean`, `TilingCanons.fugledeOnClock_twentyFour_mul_prime_sq`): supersedes
   the individual Farkas proofs for `600` (`q = 5`) and `1176` (`q = 7`) and covers `2904`, `4056`,
