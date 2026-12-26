@@ -124,12 +124,13 @@ end Web
 
 section Standard
 
-variable {k : ℕ} {p : Fin k → ℕ} [∀ i, Fact (p i).Prime]
+variable {k : ℕ} {p : Fin k → ℕ} [LevelSizes p]
 
 /-- The translation by `1`, on notes and blocks. -/
 def shiftSum (p : Fin k → ℕ) : Equiv.Perm (Pt p ⊕ Pt p) :=
   Equiv.sumCongr (Equiv.addRight 1) (Equiv.addRight 1)
 
+omit [LevelSizes p] in
 theorem shiftSum_pow (m : ℕ) (x : Pt p) :
     (shiftSum p ^ m) (.inl x) = .inl (x + m • 1) ∧
       (shiftSum p ^ m) (.inr x) = .inr (x + m • 1) := by
@@ -139,7 +140,8 @@ theorem shiftSum_pow (m : ℕ) (x : Pt p) :
     rw [pow_succ', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ih.1, ih.2, succ_nsmul, ← add_assoc]
     exact ⟨rfl, rfl⟩
 
-theorem nsmul_one_eq_zero_iff (hp : Function.Injective p) (m : ℕ) :
+omit [LevelSizes p] in
+theorem nsmul_one_eq_zero_iff (hp : Coprimes p) (m : ℕ) :
     m • (1 : Pt p) = 0 ↔ cnt p k ∣ m := by
   have h1 : m • (1 : Pt p) = 0 ↔ ∀ j, p j ∣ m := by
     rw [funext_iff]
@@ -148,11 +150,10 @@ theorem nsmul_one_eq_zero_iff (hp : Function.Injective p) (m : ℕ) :
   constructor
   · intro h
     refine Finset.prod_dvd_of_isRelPrime (fun i _ j _ hij => ?_) fun j _ => h j
-    exact Nat.coprime_iff_isRelPrime.1
-      ((Nat.coprime_primes Fact.out Fact.out).2 fun h => hij (hp h))
+    exact Nat.coprime_iff_isRelPrime.1 (hp hij)
   · exact fun h j => (Finset.dvd_prod_of_mem p (by simp)).trans h
 
-theorem isRegularDihedral_shiftSum (hp : Function.Injective p) :
+theorem isRegularDihedral_shiftSum (hp : Coprimes p) :
     IsRegularDihedral (cnt p k) (shiftSum p) (swapNeg (Pt p)) where
   sq := Equiv.ext fun u => by rcases u with y | y <;> simp [swapNeg]
   conj := by
@@ -183,7 +184,7 @@ theorem isRegularDihedral_shiftSum (hp : Function.Injective p) :
     · rw [(shiftSum_pow m x).2]; exact Sum.inr_ne_inl
 
 /-- The translation by `1` is regular. -/
-theorem regular_addRight_one (hp : Function.Injective p) : Regular (Equiv.addRight (1 : Pt p)) := by
+theorem regular_addRight_one (hp : Coprimes p) : Regular (Equiv.addRight (1 : Pt p)) := by
   have h1 : ∀ (m : ℕ) (x : Pt p), ((Equiv.addRight (1 : Pt p)) ^ m) x = x + m • 1 := by
     intro m
     induction m with
@@ -197,7 +198,7 @@ theorem regular_addRight_one (hp : Function.Injective p) : Regular (Equiv.addRig
   exact ⟨m, by rw [h1]; ext j; simp [hm]⟩
 
 /-- The orbits of the power `cnt i` of the translation by `1` are the `i`-fibres. -/
-theorem sameCycle_shiftSum (hp : Function.Injective p) (i : ℕ) (x y : Pt p) :
+theorem sameCycle_shiftSum (hp : Coprimes p) (i : ℕ) (x y : Pt p) :
     ((shiftSum p ^ cnt p i).SameCycle (.inl x) (.inl y) ↔ Agree i x y) ∧
       ((shiftSum p ^ cnt p i).SameCycle (.inr x) (.inr y) ↔ Agree i x y) := by
   have key : (∃ m : ℕ, x + (cnt p i * m) • 1 = y) ↔ Agree i x y := by
@@ -212,14 +213,17 @@ theorem sameCycle_shiftSum (hp : Function.Injective p) (i : ℕ) (x y : Pt p) :
       rw [Pi.add_apply, nsmul_one_apply, Nat.cast_mul, hm]
       by_cases hj : j.val < i
       · rw [(cnt_eq_zero_iff hp).2 hj, zero_mul, add_zero, h j hj]
-      · rw [mul_inv_cancel_left₀ fun h0 => hj ((cnt_eq_zero_iff hp).1 h0)]; ring
+      · have h1 : (cnt p i : ZMod (p j)) * (cnt p i : ZMod (p j))⁻¹ = 1 :=
+          ZMod.coe_mul_inv_eq_one _ (Nat.Coprime.prod_left fun l hl => hp fun h => hj
+            (h ▸ (Finset.mem_filter.1 hl).2))
+        rw [← mul_assoc, h1]; ring
   constructor
   · rw [sameCycle_pow_iff, ← key]
     exact exists_congr fun m => by rw [(shiftSum_pow _ x).1, Sum.inl.injEq]
   · rw [sameCycle_pow_iff, ← key]
     exact exists_congr fun m => by rw [(shiftSum_pow _ x).2, Sum.inr.injEq]
 
-theorem sameCycle_shiftSum_iff_isLeft (hp : Function.Injective p) (u v : Pt p ⊕ Pt p) :
+theorem sameCycle_shiftSum_iff_isLeft (hp : Coprimes p) (u v : Pt p ⊕ Pt p) :
     (shiftSum p).SameCycle u v ↔ u.isLeft = v.isLeft := by
   have h0 := (isRegularDihedral_shiftSum hp).mem_orbKeep 1
   have hc : cnt p 0 = 1 := by simp [cnt]
@@ -239,6 +243,15 @@ theorem sameCycle_shiftSum_iff_isLeft (hp : Function.Injective p) (u v : Pt p �
 end Standard
 
 /-! ### The normal form -/
+
+/-- For primes in increasing order, `p l` is the largest prime of `p 0 ⋯ p l`. -/
+theorem le_of_dvd_cnt {k : ℕ} {p : Fin k → ℕ} (hpr : ∀ i, (p i).Prime) (hmono : StrictMono p)
+    (l : Fin k) (q : ℕ) (hq : q.Prime) (hqd : q ∣ cnt p (l + 1)) : q ≤ p l := by
+  obtain ⟨j, hj, hqj⟩ := (Prime.dvd_finsetProd_iff hq.prime p).1 hqd
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hpr j)).1 hqj]
+  refine hmono.monotone (Fin.le_def.2 ?_)
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+  omega
 
 /-- Coordinates for a squarefree number of notes: its primes, in increasing order. -/
 theorem exists_coordinates {N : ℕ} (hN : Squarefree N) :
@@ -265,12 +278,13 @@ theorem exists_coordinates {N : ℕ} (hN : Squarefree N) :
 
 /-- Two isomorphic webs on `Pt p`: a symmetry of the first web makes the copy
 `(a⁻¹ (+1) a, b⁻¹ (+1) b)` of the translation by `1` layered on both sides. -/
-theorem exists_layered {k : ℕ} {p : Fin k → ℕ} [∀ i, Fact (p i).Prime] (hk : 0 < k)
-    (hmono : StrictMono p) (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) {A B : Set (Pt p)}
+theorem exists_layered {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
+    (hp : Coprimes p)
+    (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
+    (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) {A B : Set (Pt p)}
     {a b : Equiv.Perm (Pt p)} (hab : ∀ y z, z - y ∈ A ↔ b z - a y ∈ B) :
     ∃ w ∈ webGroup A, Layered (w.1 * (a⁻¹ * Equiv.addRight 1 * a) * w.1⁻¹) ∧
       Layered (w.2 * (b⁻¹ * Equiv.addRight 1 * b) * w.2⁻¹) := by
-  have hp := hmono.injective
   -- the two dihedral groups
   have h := isRegularDihedral_shiftSum hp
   obtain ⟨E, hE⟩ : ∃ E : Equiv.Perm (Pt p ⊕ Pt p), E = Equiv.sumCongr a b := ⟨_, rfl⟩
@@ -282,7 +296,8 @@ theorem exists_layered {k : ℕ} {p : Fin k → ℕ} [∀ i, Fact (p i).Prime] (
     have h1 := sameCycle_conj (f := shiftSum p) (g := E⁻¹) (x := u) (y := v)
     rw [inv_inv] at h1
     rw [h1, sameCycle_shiftSum_iff_isLeft hp, sameCycle_shiftSum_iff_isLeft hp, hEl, hEl]
-  obtain ⟨g, hg, hchain⟩ := exists_chain (fun i => Fact.out) hmono hk hstep h h' hside
+  obtain ⟨g, hg, hchain⟩ := exists_chain
+      (fun i hi => (prime_of_pos hi).out) hmax hk hstep h h' hside
   -- the conjugation is a symmetry of the web of `A`; make it keep the sides
   have hgA : g ∈ webAut A := by
     refine (Subgroup.closure_le _).2 ?_ hg
@@ -324,20 +339,22 @@ theorem exists_layered {k : ℕ} {p : Fin k → ℕ} [∀ i, Fact (p i).Prime] (
     exact hkeep i (.inr x) (.inr y)
 
 /-- The same with a uniform pair, by the Sylow normalisations. -/
-theorem exists_uniform {k : ℕ} {p : Fin k → ℕ} [∀ i, Fact (p i).Prime] (hk : 0 < k)
-    (hmono : StrictMono p) (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) {A B : Set (Pt p)}
+theorem exists_uniform {k : ℕ} {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
+    (hp : Coprimes p)
+    (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
+    (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) {A B : Set (Pt p)}
     {a b : Equiv.Perm (Pt p)} (hab : ∀ y z, z - y ∈ A ↔ b z - a y ∈ B) :
     ∃ w ∈ webGroup A,
       Uniform ⇑(w.1 * (a⁻¹ * Equiv.addRight 1 * a) * w.1⁻¹ : Equiv.Perm (Pt p)) ∧
         Uniform ⇑(w.2 * (b⁻¹ * Equiv.addRight 1 * b) * w.2⁻¹ : Equiv.Perm (Pt p)) := by
-  obtain ⟨w, hw, hl1, hl2⟩ := exists_layered hk hmono hstep hab
+  obtain ⟨w, hw, hl1, hl2⟩ := exists_layered hk hp hmax hstep hab
   have hregc : ∀ a b : Equiv.Perm (Pt p),
       Regular (a * (b⁻¹ * Equiv.addRight 1 * b) * a⁻¹) := fun a b => by
-    have := ((regular_addRight_one hmono.injective).conj b⁻¹).conj a
+    have := ((regular_addRight_one hp).conj b⁻¹).conj a
     rwa [inv_inv] at this
   have h1 : (a⁻¹ * Equiv.addRight 1 * a, b⁻¹ * Equiv.addRight 1 * b) ∈ webGroup A := fun y z =>
     (conj_mem_webAut hab (sumCongr_addRight_mem B 1)).1 (.inl y) (.inr z)
-  obtain ⟨κ, hκ, u1, u2⟩ := exists_uniform_of_layered hmono.injective (G := webGroup A)
+  obtain ⟨κ, hκ, u1, u2⟩ := exists_uniform_of_layered hp (G := webGroup A)
     (shift_mem A 1).2.2 (mul_mem (mul_mem hw h1) (inv_mem hw)) hl1 hl2 (hregc _ _) (hregc _ _)
   have e : ∀ κ w c : Equiv.Perm (Pt p), κ * (w * c * w⁻¹) * κ⁻¹ = κ * w * c * (κ * w)⁻¹ :=
     fun κ w c => by simp only [mul_inv_rev, mul_assoc]
@@ -345,15 +362,14 @@ theorem exists_uniform {k : ℕ} {p : Fin k → ℕ} [∀ i, Fact (p i).Prime] (
   · rw [Prod.fst_mul, ← e]; exact u1
   · rw [Prod.snd_mul, ← e]; exact u2
 
-/-- **The normal form** for a squarefree number `N > 1` of notes, from the step on dihedral groups.
-For `N` even, the step is used for even divisors only. -/
-theorem normalForm_of_squarefree {N : ℕ} [NeZero N] (hN : 1 < N) (hsq : Squarefree N)
-    (hstep : ∀ d, d ∣ N → 1 < d → ¬ d.Prime → (2 ∣ N → 2 ∣ d) → DihedralStep d) : NormalForm N := by
+/-- **The normal form** for `N` notes, in coordinates such that each `p l` with `l > 0` is the
+largest prime of `p 0 ⋯ p l`, from the step on dihedral groups for the partial products. -/
+theorem normalForm_of_coordinates {N k : ℕ} [NeZero N] {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k)
+    (hp : Coprimes p)
+    (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
+    (φ : ZMod N ≃+* Pt p) (hstep : ∀ i ≤ k, 1 < i → DihedralStep (cnt p i)) : NormalForm N := by
   intro A B e f _ _ hef
-  obtain ⟨k, p, hpr, hmono, hcnt, ⟨φ⟩⟩ := exists_coordinates hsq
-  have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp [cnt] at hcnt; omega)
-  have : ∀ i, Fact (p i).Prime := fun i => ⟨hpr i⟩
-  refine ⟨k, p, this, hmono.injective, φ, ?_⟩
+  refine ⟨k, p, inferInstance, hp, φ, ?_⟩
   obtain ⟨T, hTdef⟩ : ∃ T, T = φ.toEquiv.permCongrHom := ⟨_, rfl⟩
   have hT : ∀ σ x, T σ x = φ (σ (φ.symm x)) := fun _ _ => by rw [hTdef]; rfl
   have hT1 : T (Equiv.addRight 1) = Equiv.addRight 1 := by ext1 x; rw [hT]; simp
@@ -363,23 +379,7 @@ theorem normalForm_of_squarefree {N : ℕ} [NeZero N] (hN : 1 < N) (hsq : Square
     intro y z
     have := hef (φ.symm y) (φ.symm z)
     simpa [hT] using this
-  obtain ⟨w, hw, u1, u2⟩ := exists_uniform hk hmono (fun i hi hi1 => by
-    have h0 : p ⟨0, hk⟩ ∣ cnt p i :=
-      Finset.dvd_prod_of_mem p (Finset.mem_filter.2 ⟨Finset.mem_univ _, Nat.zero_lt_of_lt hi1⟩)
-    have h1 : p ⟨1, by omega⟩ ∣ cnt p i :=
-      Finset.dvd_prod_of_mem p (Finset.mem_filter.2 ⟨Finset.mem_univ _, hi1⟩)
-    have hpos : 0 < cnt p i := Finset.prod_pos fun j _ => (hpr j).pos
-    refine hstep _ (hcnt ▸ cnt_dvd hi) ((hpr _).one_lt.trans_le (Nat.le_of_dvd hpos h0))
-      (fun hP => ?_) fun h2N => ?_
-    swap
-    · rw [← hcnt] at h2N
-      obtain ⟨j, -, hj⟩ := (Prime.dvd_finsetProd_iff Nat.prime_two.prime p).1 h2N
-      have h3 : p ⟨0, hk⟩ ≤ p j := hmono.monotone (Fin.le_def.2 (Nat.zero_le _))
-      rw [← (Nat.prime_dvd_prime_iff_eq Nat.prime_two (hpr j)).1 hj] at h3
-      rwa [le_antisymm h3 (hpr _).two_le] at h0
-    have h2 := ((Nat.prime_dvd_prime_iff_eq (hpr _) hP).1 h0).trans
-      ((Nat.prime_dvd_prime_iff_eq (hpr _) hP).1 h1).symm
-    exact absurd (hmono.injective h2) (by simp)) hab
+  obtain ⟨w, hw, u1, u2⟩ := exists_uniform hk hp hmax hstep hab
   have h3 : ∀ (σ : Equiv.Perm (Pt p)) x, T.symm σ x = φ.symm (σ (φ x)) := fun σ x => by
     obtain ⟨σ, rfl⟩ := T.surjective σ
     rw [MulEquiv.symm_apply_apply, hT]; simp
@@ -393,6 +393,32 @@ theorem normalForm_of_squarefree {N : ℕ} [NeZero N] (hN : 1 < N) (hsq : Square
     simpa using h1
   · rw [h4]; exact u1
   · rw [h4]; exact u2
+
+/-- **The normal form** for a squarefree number `N > 1` of notes, from the step on dihedral groups.
+For `N` even, the step is used for even divisors only. -/
+theorem normalForm_of_squarefree {N : ℕ} [NeZero N] (hN : 1 < N) (hsq : Squarefree N)
+    (hstep : ∀ d, d ∣ N → 1 < d → ¬ d.Prime → (2 ∣ N → 2 ∣ d) → DihedralStep d) : NormalForm N := by
+  obtain ⟨k, p, hpr, hmono, hcnt, ⟨φ⟩⟩ := exists_coordinates hsq
+  have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp [cnt] at hcnt; omega)
+  have : ∀ i, Fact (p i).Prime := fun i => ⟨hpr i⟩
+  refine normalForm_of_coordinates hk (coprimes_of_injective hmono.injective)
+    (fun l _ => le_of_dvd_cnt hpr hmono l) φ fun i hi hi1 => ?_
+  have h0 : p ⟨0, hk⟩ ∣ cnt p i :=
+    Finset.dvd_prod_of_mem p (Finset.mem_filter.2 ⟨Finset.mem_univ _, Nat.zero_lt_of_lt hi1⟩)
+  have h1 : p ⟨1, by omega⟩ ∣ cnt p i :=
+    Finset.dvd_prod_of_mem p (Finset.mem_filter.2 ⟨Finset.mem_univ _, hi1⟩)
+  have hpos : 0 < cnt p i := Finset.prod_pos fun j _ => (hpr j).pos
+  refine hstep _ (hcnt ▸ cnt_dvd hi) ((hpr _).one_lt.trans_le (Nat.le_of_dvd hpos h0))
+    (fun hP => ?_) fun h2N => ?_
+  swap
+  · rw [← hcnt] at h2N
+    obtain ⟨j, -, hj⟩ := (Prime.dvd_finsetProd_iff Nat.prime_two.prime p).1 h2N
+    have h3 : p ⟨0, hk⟩ ≤ p j := hmono.monotone (Fin.le_def.2 (Nat.zero_le _))
+    rw [← (Nat.prime_dvd_prime_iff_eq Nat.prime_two (hpr j)).1 hj] at h3
+    rwa [le_antisymm h3 (hpr _).two_le] at h0
+  have h2 := ((Nat.prime_dvd_prime_iff_eq (hpr _) hP).1 h0).trans
+    ((Nat.prime_dvd_prime_iff_eq (hpr _) hP).1 h1).symm
+  exact absurd (hmono.injective h2) (by simp)
 
 /-- `ZMod 1` is a BCI note clock. -/
 theorem isBCI_one : IsBCI 1 := fun A B hAB _ => affineEquiv_of_card_le_one hAB

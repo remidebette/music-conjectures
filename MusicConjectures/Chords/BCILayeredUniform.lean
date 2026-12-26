@@ -1,13 +1,14 @@
 module
 
-public import MusicConjectures.Chords.BCIRegularConj
+public import MusicConjectures.Chords.BCIFlip
 public import Mathlib.Data.Nat.Prime.Factorial
 public import Mathlib.GroupTheory.Sylow
 
 /-!
 # From common block systems to the uniform normal form
 
-Notation of `BCIUniform.lean`: points `Pt p = ∏ ZMod (p i)`, and `m`-fibres, the points with the
+Notation of `BCIUniform.lean`: points `Pt p = ∏ ZMod (p i)`, the
+levels being primes, except that the first may be 4, and `m`-fibres, the points with the
 same coordinates before the level `m`. A permutation is *layered* (`Layered`) when it carries
 `m`-fibres onto `m`-fibres for every `m`.
 
@@ -19,7 +20,9 @@ The proof takes one level at a time (`exists_affine_level`). The power of `c` th
 `i`-fibres and has order `p i` lies in a Sylow subgroup of the group of the layered pairs of `G`
 that keep the `i`-fibres; a conjugation puts it in a Sylow subgroup that holds the matching
 translation. A `q`-group of permutations of `q` points that holds a translation has only
-translations (`eq_add_of_isPGroup`), and what commutes with non-zero translations is affine.
+translations (`eq_add_of_isPGroup`). On 4 points, a 2-group that holds the translation by `1` may be
+larger, but its elements with one cycle are translations (`eq_add_of_isPGroup_two`). And what
+commutes with invertible translations is affine.
 
 Paper proof: `notes/problems/bci-2m-squarefree-proof.md`, section 4, "Normalisations, bottom up"
 (items 1–3 of the fibre step of `notes/problems/bci-2qrp-proof.md`, section 4).
@@ -113,11 +116,43 @@ theorem eq_add_of_isPGroup {q : ℕ} [hq : Fact q.Prime] {Q : Subgroup (Equiv.Pe
   obtain ⟨a, -, rfl⟩ := hg
   exact ⟨a, hpow a⟩
 
-variable [∀ i, Fact (p i).Prime] {σ : Equiv.Perm (Pt p)}
+/-- The finite check behind `eq_add_of_isPGroup_two`: a permutation of 4 points with one cycle is a
+translation, or gives a permutation of order 3 when multiplied by the translation by `1`. -/
+theorem four_cycle_cases : ∀ g : Equiv.Perm (ZMod 4), (∀ s, g (g s) ≠ s) →
+    (∃ b, ∀ s, g s = s + b) ∨
+      ((∀ s, g (g (g (s + 1) + 1) + 1) = s) ∧ ∃ s, g (s + 1) ≠ s) := by decide
+
+/-- A 2-group of permutations of 4 points that holds the translation by `1` has no other elements
+with one cycle than translations. -/
+theorem eq_add_of_isPGroup_two {Q : Subgroup (Equiv.Perm (ZMod 4))} (hQ : IsPGroup 2 Q)
+    (h1 : Equiv.addRight 1 ∈ Q) {g : Equiv.Perm (ZMod 4)} (hg : g ∈ Q) (h2 : ∀ s, g (g s) ≠ s) :
+    ∃ b, ∀ s, g s = s + b := by
+  refine (four_cycle_cases g h2).resolve_right fun ⟨h3, s, hs⟩ => hs ?_
+  obtain ⟨k, hk⟩ := hQ ⟨g * Equiv.addRight 1, mul_mem hg h1⟩
+  have e2 : (g * Equiv.addRight 1) ^ 2 ^ k = 1 := congrArg Subtype.val hk
+  have e3 : (g * Equiv.addRight 1) ^ 3 = 1 := Equiv.ext fun s => h3 s
+  have h4 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one e3) (orderOf_dvd_of_pow_eq_one e2)
+  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right k (by norm_num)), Nat.dvd_one,
+    orderOf_eq_one_iff] at h4
+  exact congrArg (fun w : Equiv.Perm (ZMod 4) => w s) h4
+
+/-- The two cases together. The size `q` of a level is a power of a prime `ℓ`, and in an `ℓ`-group
+of permutations of `q` points that holds the translation by `1`, the elements with one cycle are
+translations. -/
+theorem exists_prime_eq_add {q : ℕ} (hq : q.Prime ∨ q = 4) : ∃ ℓ a : ℕ, ℓ.Prime ∧ q = ℓ ^ a ∧
+    ∀ Q : Subgroup (Equiv.Perm (ZMod q)), IsPGroup ℓ Q → Equiv.addRight 1 ∈ Q → ∀ g ∈ Q,
+      (∀ s, ∀ k : ℕ, (g ^ k) s = s → q ∣ k) → ∃ b, ∀ s, g s = s + b := by
+  rcases hq with hq | rfl
+  · have : Fact q.Prime := ⟨hq⟩
+    exact ⟨q, 1, hq, (pow_one q).symm, fun Q hQ h1 g hg _ => eq_add_of_isPGroup hQ h1 hg⟩
+  · exact ⟨2, 2, Nat.prime_two, rfl, fun Q hQ h1 g hg h2 =>
+      eq_add_of_isPGroup_two hQ h1 hg fun s hs => absurd (h2 s 2 hs) (by norm_num)⟩
+
+variable {σ : Equiv.Perm (Pt p)}
 
 /-- Affine at the level `i`: on each `i`-fibre, the coordinate `i` moves by an affine map. -/
 def AffineAt (i : Fin n) (f : Pt p → Pt p) : Prop :=
-  ∀ x, ∃ a ≠ 0, ∀ x', Agree i x x' → f x' i - f x i = a * (x' i - x i)
+  ∀ x, ∃ a, IsUnit a ∧ ∀ x', Agree i x x' → f x' i - f x i = a * (x' i - x i)
 
 theorem uniform_of_affineAt {f : Pt p → Pt p} (h : ∀ i, AffineAt i f) : Uniform f := by
   intro i x x' hx
@@ -127,7 +162,9 @@ theorem uniform_of_affineAt {f : Pt p → Pt p} (h : ∀ i, AffineAt i f) : Unif
     simpa [mu] using this
   exact ⟨by rw [h2, h1 x' hx], h2 ▸ ha⟩
 
-theorem Layered.agree_pow_iff (hp : Function.Injective p) (hσ : Layered σ) (hr : Regular σ)
+variable [LevelSizes p]
+
+theorem Layered.agree_pow_iff (hp : Coprimes p) (hσ : Layered σ) (hr : Regular σ)
     {m δ : ℕ} {x : Pt p} :
     Agree m x ((σ ^ δ) x) ↔ ∀ j : Fin n, j.val < m → (δ : ZMod (p j)) = 0 := by
   rw [← mem_levelSub_sub, pow_sub_mem_iff hp hr (H := levelSub p m)
@@ -136,17 +173,11 @@ theorem Layered.agree_pow_iff (hp : Function.Injective p) (hσ : Layered σ) (hr
 
 /-- A layered regular permutation is affine at the level `i` when its power of order `p i` acts by
 a translation on each `i`-fibre. -/
-theorem Layered.affineAt (hp : Function.Injective p) (hσ : Layered σ) (hr : Regular σ) {i : Fin n}
+theorem Layered.affineAt (hp : Coprimes p) (hσ : Layered σ) (hr : Regular σ) {i : Fin n}
     {E : ℕ} (hE : ∀ j, (E : ZMod (p j)) = Pi.single (M := fun j => ZMod (p j)) i 1 j)
     (hb : ∀ x, ∃ b, ∀ z, Agree i x z → (σ ^ E) z i = z i + b) : AffineAt i σ := by
   have hfix : ∀ x, Agree i x ((σ ^ E) x) := fun x => (hσ.agree_pow_iff hp hr).2 fun j hj => by
     rw [hE, Pi.single_eq_of_ne]; exact fun h => absurd (h ▸ hj) (lt_irrefl _)
-  have hne : ∀ x b, (∀ z, Agree i x z → (σ ^ E) z i = z i + b) → b ≠ 0 := by
-    rintro x _ h rfl
-    have h1 := (hfix x).succ (by rw [h x (.refl _ _), add_zero])
-    have h2 := (hσ.agree_pow_iff hp hr).1 h1 i (Nat.lt_succ_self _)
-    rw [hE, Pi.single_eq_same] at h2
-    exact one_ne_zero h2
   have hit : ∀ x b, (∀ z, Agree i x z → (σ ^ E) z i = z i + b) → ∀ k : ℕ,
       Agree i x (((σ ^ E) ^ k) x) ∧ ((σ ^ E) ^ k) x i = x i + k * b := by
     intro x b h k
@@ -155,16 +186,29 @@ theorem Layered.affineAt (hp : Function.Injective p) (hσ : Layered σ) (hr : Re
     | succ k ih =>
       rw [pow_succ', Equiv.Perm.mul_apply]
       exact ⟨ih.1.trans (hfix _), by rw [h _ ih.1, ih.2]; push_cast; ring⟩
+  have hne : ∀ x b, (∀ z, Agree i x z → (σ ^ E) z i = z i + b) → IsUnit b := by
+    intro x b h
+    have hz : ∀ a : ZMod (p i), a * b = 0 → a = 0 := fun a ha => by
+      obtain ⟨k, rfl⟩ := ZMod.natCast_zmod_surjective a
+      obtain ⟨h1, h2⟩ := hit x b h k
+      have h3 := h1.succ (by rw [h2, ha, add_zero])
+      rw [← pow_mul] at h3
+      have h4 := (hσ.agree_pow_iff hp hr).1 h3 i (Nat.lt_succ_self _)
+      rwa [Nat.cast_mul, hE, Pi.single_eq_same, one_mul] at h4
+    have hinj : Function.Injective (· * b : ZMod (p i) → ZMod (p i)) := fun a a' haa =>
+      sub_eq_zero.1 (hz _ (by rw [sub_mul]; exact sub_eq_zero.2 haa))
+    obtain ⟨a, ha⟩ := Finite.injective_iff_surjective.1 hinj 1
+    exact IsUnit.of_mul_eq_one a ((mul_comm b a).trans ha)
   intro x
   obtain ⟨b, hbx⟩ := hb x
   obtain ⟨b', hbx'⟩ := hb (σ x)
   have hb0 := hne x b hbx
-  refine ⟨b' * b⁻¹, mul_ne_zero (hne _ b' hbx') (inv_ne_zero hb0), fun x' hx' => ?_⟩
-  obtain ⟨k, hk⟩ := exists_nat hp (Pi.single i ((x' i - x i) * b⁻¹))
-  have hki : (k : ZMod (p i)) = (x' i - x i) * b⁻¹ := by rw [hk, Pi.single_eq_same]
+  refine ⟨b' * ↑hb0.unit⁻¹, (hne _ b' hbx').mul (Units.isUnit _), fun x' hx' => ?_⟩
+  obtain ⟨k, hk⟩ := exists_nat hp (Pi.single i ((x' i - x i) * ↑hb0.unit⁻¹))
+  have hki : (k : ZMod (p i)) = (x' i - x i) * ↑hb0.unit⁻¹ := by rw [hk, Pi.single_eq_same]
   obtain ⟨h1, h2⟩ := hit x b hbx k
   have h3 : Agree (i + 1) (((σ ^ E) ^ k) x) x' := (h1.symm.trans hx').succ (by
-    rw [h2, hki, inv_mul_cancel_right₀ hb0]; ring)
+    rw [h2, hki, mul_assoc, IsUnit.val_inv_mul]; ring)
   have h4 := (hσ (i + 1) _ _).1 h3 i (Nat.lt_succ_self _)
   have h5 : σ (((σ ^ E) ^ k) x) = ((σ ^ E) ^ k) (σ x) :=
     congrArg (fun w : Equiv.Perm (Pt p) => w x)
@@ -176,11 +220,14 @@ variable {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
 
 /-- **The Sylow step at one level.** A conjugation by a pair of `G` that keeps the `i`-fibres makes
 `c` affine at the level `i`. -/
-theorem exists_affine_level (hp : Function.Injective p)
+theorem exists_affine_level (hp : Coprimes p)
     {G : Subgroup (Equiv.Perm (Pt p) × Equiv.Perm (Pt p))} (ht : shift 1 ∈ G) (hc : c ∈ G)
     (hl1 : Layered c.1) (hl2 : Layered c.2) (hr1 : Regular c.1) (hr2 : Regular c.2) (i : Fin n) :
     ∃ κ ∈ G, κ.1 ∈ fixLay p i ∧ κ.2 ∈ fixLay p i ∧ AffineAt i ⇑(κ * c * κ⁻¹).1 ∧
       AffineAt i ⇑(κ * c * κ⁻¹).2 := by
+  obtain ⟨ℓ, a, hℓ, hℓa, hrig⟩ := exists_prime_eq_add
+    ((LevelSizes.prime_or (p := p) i).imp_right And.left)
+  have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨E, hE⟩ := exists_nat hp (Pi.single i 1 : Pt p)
   let K : Subgroup (Equiv.Perm (Pt p) × Equiv.Perm (Pt p)) :=
     G ⊓ (fixLay p i).prod (fixLay p i)
@@ -211,11 +258,11 @@ theorem exists_affine_level (hp : Function.Injective p)
   let C : K := ⟨c ^ E, pow_mem hc E, (key hl1 hr1).1, (key hl2 hr2).1⟩
   have hS : S ^ p i = 1 := Subtype.ext (Prod.ext (key hshl hshr).2 (key hshl hshr).2)
   have hC : C ^ p i = 1 := Subtype.ext (Prod.ext (key hl1 hr1).2 (key hl2 hr2).2)
-  have hpg : ∀ g : K, g ^ p i = 1 → IsPGroup (p i) (Subgroup.zpowers g) := by
+  have hpg : ∀ g : K, g ^ p i = 1 → IsPGroup ℓ (Subgroup.zpowers g) := by
     rintro g hg ⟨_, z, rfl⟩
-    refine ⟨1, Subtype.ext ?_⟩
-    change (g ^ z) ^ p i ^ 1 = 1
-    rw [pow_one, ← zpow_natCast, zpow_comm, zpow_natCast, hg, one_zpow]
+    refine ⟨a, Subtype.ext ?_⟩
+    change (g ^ z) ^ ℓ ^ a = 1
+    rw [← hℓa, ← zpow_natCast, zpow_comm, zpow_natCast, hg, one_zpow]
   obtain ⟨P, hP⟩ := (hpg S hS).exists_le_sylow
   obtain ⟨Q, hQ⟩ := (hpg C hC).exists_le_sylow
   obtain ⟨κ, hκ⟩ := MulAction.exists_smul_eq K Q P
@@ -224,10 +271,10 @@ theorem exists_affine_level (hp : Function.Injective p)
     exact Subgroup.smul_mem_pointwise_smul C (MulAut.conj κ) Q.1 (hQ (Subgroup.mem_zpowers C))
   -- on each fibre, a pair of `P` acts by a translation
   have htr : ∀ (h : K →* Equiv.Perm (ZMod (p i))), h S = Equiv.addRight 1 →
+      (∀ s, ∀ k : ℕ, (h (κ * C * κ⁻¹) ^ k) s = s → p i ∣ k) →
       ∃ b, ∀ s, h (κ * C * κ⁻¹) s = s + b := fun h hh =>
-    eq_add_of_isPGroup (P.isPGroup.map h)
-      (hh ▸ Subgroup.mem_map_of_mem h (hP (Subgroup.mem_zpowers S)))
-        (Subgroup.mem_map_of_mem h hmem)
+    hrig _ (P.isPGroup.map h) (hh ▸ Subgroup.mem_map_of_mem h (hP (Subgroup.mem_zpowers S))) _
+      (Subgroup.mem_map_of_mem h hmem)
   let f1 : K →* fixLay p i :=
     { toFun := fun g => ⟨g.1.1, g.2.2.1⟩, map_one' := rfl, map_mul' := fun _ _ => rfl }
   let f2 : K →* fixLay p i :=
@@ -241,7 +288,15 @@ theorem exists_affine_level (hp : Function.Injective p)
     refine hl.affineAt hp hr hE fun x => ?_
     obtain ⟨b, hb⟩ := htr ((child i x).comp f) (Equiv.ext fun s => by
       change (f S).1 (Function.update x i s) i = s + 1
-      rw [h1, hchild])
+      rw [h1, hchild]) fun s k hk => by
+        change (((child i x) (f (κ * C * κ⁻¹))) ^ k) s = s at hk
+        rw [← map_pow] at hk
+        change ((f (κ * C * κ⁻¹)).1 ^ k) (Function.update x i s) i = s at hk
+        rw [h2, ← pow_mul] at hk
+        have h3 : Agree i (Function.update x i s) ((σ ^ (E * k)) (Function.update x i s)) :=
+          (hl.agree_pow_iff hp hr).2 fun j hj => by rw [Nat.cast_mul, hE0 j hj, zero_mul]
+        have h4 := (hl.agree_pow_iff hp hr).1 (h3.succ (by rw [hk]; simp)) i (Nat.lt_succ_self _)
+        rwa [Nat.cast_mul, hE, Pi.single_eq_same, one_mul, ZMod.natCast_eq_zero_iff] at h4
     refine ⟨b, fun z hz => ?_⟩
     rw [← h2, ← child_apply hz, ← hb]; rfl
   have hkl := κ.2.2
@@ -250,6 +305,7 @@ theorem exists_affine_level (hp : Function.Injective p)
   · rw [← Prod.pow_fst, conj_pow]; rfl
   · rw [← Prod.pow_snd, conj_pow]; rfl
 
+omit [LevelSizes p] in
 /-- Conjugation by a layered permutation that keeps the `i`-fibres does not change the earlier
 levels. -/
 theorem AffineAt.conj {i j : Fin n} (hji : j < i) (hl : Layered σ) (h : AffineAt j σ)
@@ -263,7 +319,7 @@ theorem AffineAt.conj {i j : Fin n} (hji : j < i) (hl : Layered σ) (h : AffineA
 
 /-- **From block systems to the normal form.** In a group `G` of pairs that holds the translation by
 `1`, a layered pair regular on both sides has a conjugate uniform on both sides. -/
-theorem exists_uniform_of_layered (hp : Function.Injective p)
+theorem exists_uniform_of_layered (hp : Coprimes p)
     {G : Subgroup (Equiv.Perm (Pt p) × Equiv.Perm (Pt p))} (ht : shift 1 ∈ G) (hc : c ∈ G)
     (hl1 : Layered c.1) (hl2 : Layered c.2) (hr1 : Regular c.1) (hr2 : Regular c.2) :
     ∃ g ∈ G, Uniform ⇑(g * c * g⁻¹).1 ∧ Uniform ⇑(g * c * g⁻¹).2 := by

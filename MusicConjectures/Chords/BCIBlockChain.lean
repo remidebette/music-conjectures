@@ -244,11 +244,12 @@ theorem cnt_dvd {i j : ℕ} (hij : i ≤ j) : cnt p i ∣ cnt p j :=
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
     omega
 
-/-- **The chain of block systems.** Let `p 0 < p 1 < ⋯` be primes, with product `N`, and let `⟨r,
-s⟩`, `⟨r', s'⟩` be regular dihedral groups of order `2 N` with the same sides. Given `DihedralStep`
-for the partial products, a conjugation inside the group they generate makes the orbits of `r ^ cnt
-i` and of `r' ^ cnt i` equal for every `i`. -/
-theorem exists_chain (hpr : ∀ i, (p i).Prime) (hmono : StrictMono p)
+/-- **The chain of block systems.** Let `p 0, p 1, ⋯` have product `N`, where each `p l` with `l >
+0` is the largest prime of `p 0 ⋯ p l`, and let `⟨r, s⟩`, `⟨r', s'⟩` be regular dihedral groups of
+order `2 N` with the same sides. Given `DihedralStep` for the partial products, a conjugation inside
+the group they generate makes the orbits of `r ^ cnt i` and of `r' ^ cnt i` equal for every `i`. -/
+theorem exists_chain (hpr : ∀ i : Fin n, 0 < i.val → (p i).Prime)
+    (hmax : ∀ l : Fin n, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
     (h0 : 0 < n) (hstep : ∀ i ≤ n, 1 < i → DihedralStep (cnt p i))
     {X : Type} [Finite X] {r s r' s' : Equiv.Perm X} (h : IsRegularDihedral (cnt p n) r s)
     (h' : IsRegularDihedral (cnt p n) r' s') (hside : ∀ x y, r.SameCycle x y ↔ r'.SameCycle x y) :
@@ -291,14 +292,7 @@ theorem exists_chain (hpr : ∀ i, (p i).Prime) (hmono : StrictMono p)
       -- the arithmetic of the level
       have hl0 : 0 < (l : ℕ) := by simp only [l]; omega
       have hdiv : cnt p (l + 1) / p l = cnt p l := by
-        rw [cnt_succ, Nat.mul_div_cancel _ (hpr l).pos]
-      have hmax : ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l := by
-        intro q hq hqd
-        obtain ⟨j, hj, hqj⟩ := (Prime.dvd_finsetProd_iff hq.prime p).1 hqd
-        rw [(Nat.prime_dvd_prime_iff_eq hq (hpr j)).1 hqj]
-        refine hmono.monotone (Fin.le_def.2 ?_)
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
-        omega
+        rw [cnt_succ, Nat.mul_div_cancel _ (hpr l hl0).pos]
       have hsideq : ∀ x y, (orbMap a ⟨r, k1.1⟩).SameCycle x y ↔
           (orbMap a ⟨ρ, k2.1⟩).SameCycle x y := by
         intro x y
@@ -317,8 +311,8 @@ theorem exists_chain (hpr : ∀ i, (p i).Prime) (hmono : StrictMono p)
           · rw [orbKeep_congr hside]; simpa using (h'.mem_orbKeep 1).2
         exact inv_mem hgs x y
       have hDS := hstep (l + 1) (by omega) (by omega)
-      obtain ⟨γ, hγ, hγs⟩ := hDS _ _ _ _ _ q1 q2 hsideq (p l) (hpr l)
-        (by rw [cnt_succ]; exact dvd_mul_left _ _) hmax
+      obtain ⟨γ, hγ, hγs⟩ := hDS _ _ _ _ _ q1 q2 hsideq (p l) (hpr l hl0)
+        (by rw [cnt_succ]; exact dvd_mul_left _ _) (hmax l hl0)
       rw [hdiv] at hγs
       -- lift the conjugation
       obtain ⟨⟨δ, hδk⟩, hδ, rfl⟩ : ∃ δ ∈ Subgroup.closure

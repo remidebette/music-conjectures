@@ -75,13 +75,16 @@ theorem not_sees_iff (hl : m ≤ l) : ¬ Sees A m d l ↔ ∀ c, Pi.single l c �
   · rintro h ⟨a, ha, b, c, hab, hn⟩
     exact hn ((h c).2 b (ha.trans (hab.mono hl)))
 
-variable [∀ i, Fact (p i).Prime]
+/-- A row with a period whose coordinate `l` is invertible does not see the coordinate `l`. -/
+theorem not_sees_of_isUnit [LevelSizes p] (hp : Coprimes p) {v : Pt p} (hl : m ≤ l)
+    (hv : v ∈ rowPer A m d) (hu : IsUnit (v l)) : ¬ Sees A m d l :=
+  (not_sees_iff hl).2 (single_mem_of_mem hp _ hv hu)
 
-/-- A period of a row does not move a coordinate the row sees. -/
-theorem apply_eq_zero_of_mem_rowPer (hp : Function.Injective p) {v : Pt p} (hl : m ≤ l)
-    (hv : v ∈ rowPer A m d) (hs : Sees A m d l) : v l = 0 := by
+/-- A period of a row does not move a coordinate the row sees, at a prime level. -/
+theorem apply_eq_zero_of_mem_rowPer [LevelSizes p] (hp : Coprimes p) {v : Pt p} (hl : m ≤ l)
+    [Fact (p l).Prime] (hv : v ∈ rowPer A m d) (hs : Sees A m d l) : v l = 0 := by
   by_contra h
-  exact (not_sees_iff hl).2 (single_mem_of_mem hp _ hv h) hs
+  exact not_sees_of_isUnit hp hl hv (isUnit_iff_ne_zero.2 h) hs
 
 /-- Moving only coordinates that a row does not see gives a period of the row. -/
 theorem mem_rowPer_of {v : Pt p} (h0 : Agree m 0 v)
@@ -140,21 +143,21 @@ theorem block_twin (hg : g ∈ uniformWeb A) {v : Pt p} (hv : v ∈ rowPer A m (
   rw [show a + (g.2 (y + v) - g.2 y) = g.2 (y + v) - (g.2 y - a) by abel, ← h3, ← h2, h4]
   rw [show y - x' + v = y + v - x' by abel]
 
-private theorem sees_of_map (hp : Function.Injective p) (hg : g ∈ uniformWeb A) (hl : m ≤ l)
+private theorem sees_of_map [LevelSizes p] (hp : Coprimes p) (hg : g ∈ uniformWeb A) (hl : m ≤ l)
     (h : Sees A m (g.2 y - g.1 x) l) : Sees A m (y - x) l := by
   by_contra hn
   have h1 := note_twin hg ((not_sees_iff hl).1 hn 1)
-  exact hg.1.mu_ne_zero l x (apply_eq_zero_of_mem_rowPer hp hl h1 h)
+  exact not_sees_of_isUnit hp hl h1 (hg.1.isUnit_mu l x) h
 
 /-- **Lemma T**: a uniform symmetry of the web keeps "the row sees the coordinate `l`". -/
-theorem sees_map_iff (hp : Function.Injective p) (hg : g ∈ uniformWeb A) (hl : m ≤ l) :
+theorem sees_map_iff [LevelSizes p] (hp : Coprimes p) (hg : g ∈ uniformWeb A) (hl : m ≤ l) :
     Sees A m (g.2 y - g.1 x) l ↔ Sees A m (y - x) l := by
   refine ⟨sees_of_map hp hg hl, fun h => ?_⟩
   refine sees_of_map (x := g.1 x) (y := g.2 y) hp (inv_mem hg) hl ?_
   simpa using h
 
 /-- A uniform symmetry of the web keeps the rows that are not constant in their coordinate. -/
-theorem nstar_map_iff (hp : Function.Injective p) (hg : g ∈ uniformWeb A) :
+theorem nstar_map_iff [LevelSizes p] (hp : Coprimes p) (hg : g ∈ uniformWeb A) :
     g.2 y - g.1 x ∈ Nstar A l ↔ y - x ∈ Nstar A l := by
   rw [← sees_self_iff, ← sees_self_iff, sees_map_iff hp hg le_rfl]
 
@@ -164,12 +167,12 @@ end Twins
 
 /-- A map with multiplier 1 at the levels of `S`, each of these coordinates depending only on the
 earlier ones of `S` and on coordinates (those of `F`) that the map fixes, is the identity on `S`
-if some power of it, of exponent prime to the primes of `S`, is the identity. -/
+if some power of it, of exponent prime to the levels of `S`, is the identity. -/
 theorem apply_eq_of_iterate {f : Pt p → Pt p} {S F : Set (Fin n)}
     (h : ∀ l ∈ S, ∀ x x', (∀ j ∈ F, x j = x' j) → (∀ j ∈ S, j < l → x j = x' j) →
       f x' l - f x l = x' l - x l)
     (hF : ∀ x, ∀ j ∈ F, f x j = x j) {N : ℕ} (hN : ∀ x, f^[N] x = x)
-    (hNp : ∀ l ∈ S, (N : ZMod (p l)) ≠ 0) : ∀ l ∈ S, ∀ x, f x l = x l := by
+    (hNp : ∀ l ∈ S, IsUnit (N : ZMod (p l))) : ∀ l ∈ S, ∀ x, f x l = x l := by
   intro l
   induction l using WellFoundedLT.induction with
   | _ l ih =>
@@ -190,10 +193,10 @@ theorem apply_eq_of_iterate {f : Pt p → Pt p} {S F : Set (Fin n)}
     have := (hfix N).2.2
     rw [hN] at this
     have h0 : (N : ZMod (p l)) * (f x l - x l) = 0 := by linear_combination -this
-    exact sub_eq_zero.1 ((mul_eq_zero.1 h0).resolve_left (hNp l hl))
+    exact sub_eq_zero.1 ((hNp l hl).mul_right_eq_zero.1 h0)
 
 /-- The unitriangular permutations of the points that fix the coordinate `j`. -/
-def unip (p : Fin n → ℕ) [∀ i, Fact (p i).Prime] (j : Fin n) : Subgroup (Equiv.Perm (Pt p)) where
+def unip (p : Fin n → ℕ) (j : Fin n) : Subgroup (Equiv.Perm (Pt p)) where
   carrier := {u | Uniform u ∧ (∀ i x, mu u i x = 1) ∧ ∀ x, u x j = x j}
   one_mem' := ⟨uniform_id.1, uniform_id.2, fun _ => rfl⟩
   mul_mem' := fun {u v} hu hv => ⟨hu.1.comp hv.1, fun i x => by
@@ -208,8 +211,8 @@ def unip (p : Fin n → ℕ) [∀ i, Fact (p i).Prime] (j : Fin n) : Subgroup (E
     rw [e, uniform_id.2], fun x => by simpa using (hu.2.2 (u⁻¹ x)).symm⟩
 
 /-- The order of the group of unitriangular permutations that fix the coordinate `j` is prime to
-`p j`. -/
-theorem card_unip_coprime (hp : Function.Injective p) (j : Fin n) :
+`p j`, for `p j` prime. -/
+theorem card_unip_coprime [LevelSizes p] (hp : Coprimes p) (j : Fin n) [Fact (p j).Prime] :
     (Nat.card (unip p j)).Coprime (p j) := by
   refine ((Nat.Prime.coprime_iff_not_dvd Fact.out).2 fun hd => ?_).symm
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (p j) hd
@@ -218,7 +221,7 @@ theorem card_unip_coprime (hp : Function.Injective p) (j : Fin n) :
     simpa [← Equiv.Perm.iterate_eq_pow] using this
   have h2 := apply_eq_of_iterate (S := {l | l ≠ j}) (F := {j}) (f := u.1) (N := p j)
     (fun l _ x x' hj hx => ?_) (fun x i hi => by rw [Set.mem_singleton_iff.1 hi]; exact u.2.2.2 x)
-    h1 fun l hl h0 => ?_
+    h1 fun l hl => ?_
   · have : u = 1 := by
       refine Subtype.ext (Equiv.ext fun x => funext fun l => ?_)
       by_cases hl : l = j
@@ -231,8 +234,7 @@ theorem card_unip_coprime (hp : Function.Injective p) (j : Fin n) :
       · subst hij; exact hj i rfl
       · exact hx i hij hi
     rw [u.2.1.sub_eq ha, u.2.2.1, one_mul]
-  · rw [ZMod.natCast_eq_zero_iff, Nat.prime_dvd_prime_iff_eq Fact.out Fact.out] at h0
-    exact hl (hp h0)
+  · exact (ZMod.isUnit_iff_coprime _ _).2 (hp (Ne.symm hl))
 
 /-! ### Lemma S -/
 
@@ -240,15 +242,12 @@ theorem card_unip_coprime (hp : Function.Injective p) (j : Fin n) :
 def glue (j : Fin n) (d : Pt p) (e : ZMod (p j)) (w : Pt p) : Pt p :=
   Function.update (fun i => if i < j then d i else w i) j e
 
-omit [∀ i, Fact (p i).Prime] in
 theorem glue_self (j : Fin n) (d : Pt p) (e : ZMod (p j)) (w : Pt p) : glue j d e w j = e := by
   simp [glue]
 
-omit [∀ i, Fact (p i).Prime] in
 theorem glue_lt {j i : Fin n} (h : i < j) (d : Pt p) (e : ZMod (p j)) (w : Pt p) :
     glue j d e w i = d i := by simp [glue, h.ne, h]
 
-omit [∀ i, Fact (p i).Prime] in
 theorem glue_gt {j i : Fin n} (h : j < i) (d : Pt p) (e : ZMod (p j)) (w : Pt p) :
     glue j d e w i = w i := by simp [glue, h.ne', h.le]
 
@@ -260,7 +259,6 @@ theorem glue_sub (j : Fin n) (d d' : Pt p) (e e' : ZMod (p j)) (w w' : Pt p) :
   · simp [glue_self]
   · simp [glue_gt h]
 
-omit [∀ i, Fact (p i).Prime] in
 theorem agree_glue (j : Fin n) (d : Pt p) (e : ZMod (p j)) (w : Pt p) : Agree j d (glue j d e w) :=
   fun _ hi => (glue_lt hi _ _ _).symm
 
@@ -274,7 +272,7 @@ noncomputable def layerFun (f : Pt p → Pt p) (j : Fin n) (L : Set (Fin n)) (x 
 theorem layerFun_uniform {f : Pt p → Pt p} (hf : Uniform f) {j : Fin n} {L : Set (Fin n)} {x : Pt p}
     (h1 : ∀ l ∈ L, j < l → ∀ x', Agree j x x' → mu f l x' = 1) (s : ZMod (p j)) :
     Uniform (layerFun f j L x s) ∧ ∀ i v, mu (layerFun f j L x s) i v = 1 := by
-  refine uniform_of (fun _ _ => 1) (fun l v v' h => ?_) fun _ _ => one_ne_zero
+  refine uniform_of (fun _ _ => 1) (fun l v v' h => ?_) fun _ _ => isUnit_one
   by_cases hl : j < l ∧ l ∈ L
   · have ha : Agree l (glue j x s v) (glue j x s v') := fun i hi => by
       rcases lt_trichotomy i j with h' | rfl | h'
@@ -285,7 +283,8 @@ theorem layerFun_uniform {f : Pt p → Pt p} (hf : Uniform f) {j : Fin n} {L : S
     rw [hf.sub_eq ha, h1 l hl.2 hl.1 _ (agree_glue _ _ _ _), glue_gt hl.1, glue_gt hl.1]
   · simp [layerFun, ite_eq_right hl]
 
-theorem layerFun_mem {f : Pt p → Pt p} (hf : Uniform f) {j : Fin n} {L : Set (Fin n)} {x : Pt p}
+theorem layerFun_mem [LevelSizes p] {f : Pt p → Pt p} (hf : Uniform f) {j : Fin n}
+    {L : Set (Fin n)} {x : Pt p}
     (h1 : ∀ l ∈ L, j < l → ∀ x', Agree j x x' → mu f l x' = 1) (s : ZMod (p j)) :
     (layerFun_uniform hf h1 s).1.toPerm ∈ unip p j :=
   ⟨(layerFun_uniform hf h1 s).1, (layerFun_uniform hf h1 s).2, fun x => by simp [layerFun]⟩
@@ -293,9 +292,10 @@ theorem layerFun_mem {f : Pt p → Pt p} (hf : Uniform f) {j : Fin n} {L : Set (
 /-- **Lemma S (b).** Let a uniform symmetry of the web keep the `j`-fibres of the note `x` and of
 the block `y`, joined by a row not constant in the coordinate `j`, and add `a` to the coordinate
 `j` of the first, `a'` to that of the second. If it has multiplier 1 on these fibres at every
-later level that the row sees, then `a = a'`. -/
-theorem eq_of_row_shift (hp : Function.Injective p) {g : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
-    (hg : g ∈ uniformWeb A) {j : Fin n} (hD : y - x ∈ Nstar A j) {a a' : ZMod (p j)}
+later level that the row sees, then `a = a'`. The level `j` is a prime. -/
+theorem eq_of_row_shift [LevelSizes p] (hp : Coprimes p) {g : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
+    (hg : g ∈ uniformWeb A) {j : Fin n} [Fact (p j).Prime] (hD : y - x ∈ Nstar A j)
+    {a a' : ZMod (p j)}
     (hx : ∀ x', Agree j x x' → Agree j x (g.1 x') ∧ g.1 x' j = x' j + a)
     (hy : ∀ y', Agree j y y' → Agree j y (g.2 y') ∧ g.2 y' j = y' j + a')
     (h1 : ∀ l, j < l → Sees A j (y - x) l →

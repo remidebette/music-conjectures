@@ -13,14 +13,16 @@ the coordinate `i`, a function of the `i`-fibre. This file conjugates `c` by a s
 that keeps every `i`-fibre (`fibWeb A i`), so that `rho` becomes one constant, the same on the notes
 and on the blocks (`exists_rho_const`).
 
-The values of `rho` lie in the cyclic group of units of `ZMod (p i)`. One prime `ℓ` is removed from
+The level `i` is a prime; an earlier one may be 4. The values of `rho` lie in the cyclic group of
+units of `ZMod (p i)`. One prime `ℓ` is removed from
 their order at a time:
 
 * `exists_average` (Lemma Tr): a product of the maps `slip c k = (+k) c⁻ᵏ` makes the relevant power
   of `rho` constant when `ℓ` is not a prime before `i`, and otherwise a function of the coordinate
   of `ℓ` alone;
 * `exists_const_of_coordinate` (Lemma Q): in the second case, a different power of a `slip` is used
-  on each residue modulo `ℓ`, on the levels where this keeps the web.
+  on each residue modulo `ℓ`, on the levels where this keeps the web. When the level of `ℓ = 2` is
+  4, two such steps are used (`exists_const_of_coordinate_four`).
 
 Paper proof: `notes/problems/bci-2m-squarefree-proof.md`, Lemmas Tr and Q, stated there for the
 levels `i ≥ 2`.
@@ -32,13 +34,13 @@ namespace OrbitCover.Squarefree
 
 open TwoQP
 
-variable {n : ℕ} {p : Fin n → ℕ} [∀ i, Fact (p i).Prime] {A : Set (Pt p)}
+variable {n : ℕ} {p : Fin n → ℕ} {A : Set (Pt p)}
   {σ τ : Equiv.Perm (Pt p)} {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
 
 /-! ### Symmetries that keep every fibre -/
 
 /-- The uniform permutations that keep every `m`-fibre. -/
-def fibPerm (p : Fin n → ℕ) [∀ i, Fact (p i).Prime] (m : ℕ) : Subgroup (Equiv.Perm (Pt p)) where
+def fibPerm (p : Fin n → ℕ) (m : ℕ) : Subgroup (Equiv.Perm (Pt p)) where
   carrier := {σ | Uniform σ ∧ ∀ x, Agree m x (σ x)}
   one_mem' := ⟨uniform_id.1, fun _ => .refl _ _⟩
   mul_mem' := fun ha hb => ⟨ha.1.comp hb.1, fun x => (hb.2 x).trans (ha.2 _)⟩
@@ -76,7 +78,6 @@ structure Good (A : Set (Pt p)) (m : ℕ) (c : Equiv.Perm (Pt p) × Equiv.Perm (
   note : Step m c.1
   block : Step m c.2
 
-omit [∀ i, Fact (p i).Prime] in
 theorem Regular.conj (h : Regular σ) (τ : Equiv.Perm (Pt p)) : Regular (τ * σ * τ⁻¹) := by
   intro x y
   obtain ⟨k, hk⟩ := h (τ⁻¹ x) (τ⁻¹ y)
@@ -94,7 +95,8 @@ theorem Good.conj {m : ℕ} (h : Good A m c) {ψ : Equiv.Perm (Pt p) × Equiv.Pe
   ⟨mul_mem (mul_mem hψ.1 h.mem) (inv_mem hψ.1), h.note.conj hψ.2.1, h.block.conj hψ.2.2⟩
 
 /-- Conjugation by a symmetry that keeps the `i`-fibres multiplies `rho` by its multiplier. -/
-theorem rho_conj (hp : Function.Injective p) {i : Fin n} (hu : Uniform σ) (hr : Regular σ)
+theorem rho_conj [LevelSizes p] (hp : Coprimes p) {i : Fin n} [Fact (p i).Prime] (hu : Uniform σ)
+    (hr : Regular σ)
     (hτ : τ ∈ fibPerm p i) (x : Pt p) : rho (τ * σ * τ⁻¹) i x = mu τ i x * rho σ i x := by
   have h1 := hτ.1.sub_eq (agree_pow_cnt hp hu hr i (τ⁻¹ x))
   have h2 := (inv_mem hτ).2 x
@@ -128,7 +130,8 @@ theorem Step.slip_mem {m : ℕ} (h : Step m σ) (k : ℕ) : slip σ k ∈ fibPer
 theorem mu_slip (σ : Equiv.Perm (Pt p)) (k : ℕ) (i : Fin n) (x : Pt p) :
     mu (slip σ k) i x = mu ⇑(σ⁻¹ ^ k) i x := by simp [mu, slip_apply]
 
-theorem Step.mu_slip_mul_rho (hp : Function.Injective p) {i : Fin n} (h : Step i σ) (k : ℕ)
+theorem Step.mu_slip_mul_rho [LevelSizes p] (hp : Coprimes p) {i : Fin n}
+    [Fact (p i).Prime] (h : Step i σ) (k : ℕ)
     (x : Pt p) : mu (slip σ k) i x * rho σ i x = rho σ i (x - k • 1) := by
   rw [mu_slip, mu_mul_rho hp h.uniform h.regular (h.uniform.symm.pow k)
     ((Commute.refl σ).inv_left.pow_left k), rho_congr hp h.uniform h.regular (h.inv_pow_agree k x)]
@@ -138,7 +141,8 @@ theorem Good.slip_mem {m : ℕ} (h : Good A m c) (k : ℕ) : (slip c.1 k, slip c
 
 /-! ### Averages of slips (Lemma Tr) -/
 
-theorem Good.exists_prod (hp : Function.Injective p) {i : Fin n} (h : Good A i c) (s K : ℕ) :
+theorem Good.exists_prod [LevelSizes p] (hp : Coprimes p) {i : Fin n} [Fact (p i).Prime]
+    (h : Good A i c) (s K : ℕ) :
     ∃ ψ ∈ fibWeb A i,
       (∀ x, mu ψ.1 i x * rho c.1 i x ^ K = ∏ u ∈ Finset.range K, rho c.1 i (x - (s * u) • 1)) ∧
       ∀ y, mu ψ.2 i y * rho c.2 i y ^ K = ∏ u ∈ Finset.range K, rho c.2 i (y - (s * u) • 1) := by
@@ -156,7 +160,8 @@ theorem Good.exists_prod (hp : Function.Injective p) {i : Fin n} (h : Good A i c
         ← h.block.mu_slip_mul_rho hp]
       ring
 
-theorem prod_stride_periodic (hp : Function.Injective p) {i : Fin n} (h : Step i σ) {s K : ℕ}
+theorem prod_stride_periodic [LevelSizes p] (hp : Coprimes p) {i : Fin n} [Fact (p i).Prime]
+    (h : Step i σ) {s K : ℕ}
     (hsK : s * K = cnt p i) (x : Pt p) :
     ∏ u ∈ Finset.range K, rho σ i (x + s • 1 - (s * u) • 1) =
       ∏ u ∈ Finset.range K, rho σ i (x - (s * u) • 1) := by
@@ -175,7 +180,8 @@ theorem prod_stride_periodic (hp : Function.Injective p) {i : Fin n} (h : Step i
 /-- **Averaging** (Lemma Tr). Suppose that the power `ℓ * m` of `rho` is the constant `C`, and that
 `cnt i = s * K` with `K` coprime to `ℓ`. A conjugation makes the power `m` of `rho` periodic with
 period `s`, its power `ℓ` being still `C`. -/
-theorem Good.exists_average (hp : Function.Injective p) {i : Fin n} (h : Good A i c) {e : Pt p}
+theorem Good.exists_average [LevelSizes p] (hp : Coprimes p) {i : Fin n} [Fact (p i).Prime]
+    (h : Good A i c) {e : Pt p}
     (he : e ∈ Nstar A i) {ℓ m s K : ℕ} (hℓ : 1 < ℓ) (hsK : s * K = cnt p i) (hK : K.Coprime ℓ)
     {C : ZMod (p i)} (h1 : ∀ x, rho c.1 i x ^ (ℓ * m) = C) (h2 : ∀ y, rho c.2 i y ^ (ℓ * m) = C) :
     ∃ ψ ∈ fibWeb A i, ∃ X : Pt p → ZMod (p i),
