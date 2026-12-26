@@ -11,18 +11,22 @@ public import Mathlib.Data.ZMod.Units
 
 Let `f : ZMod w → ℤ` have the *correlations* `∑ x, f (x + d) * f x`, equal to `m + l` for `d = 0`
 and to `l` for `d ≠ 0`. The indicator function of a difference set with `k` elements and index `l`
-is an example, with `m = k - l`. Suppose that the sum of the values of `f` is prime to `w`, and let
-`p` be a prime that does not divide `w`. Then some translate of `f` takes the same value at `x` and
-`p x`, for every `x`:
+is an example, with `m = k - l`. Suppose that `m = p ^ a` is a power of a prime `p` that does not
+divide `w`, and that the sum of the values of `f` is prime to `w`. Then some translate of `f` takes
+the same value at `x` and `p x`, for every `x` (`ZMod.exists_forall_mul_add_eq_of_prime_pow`). There
+is no condition on `l`.
 
-* `ZMod.exists_forall_mul_add_eq_of_prime_pow`, if `m = p ^ a` divides `l`;
-* `ZMod.exists_forall_mul_add_eq_of_prime`, if `m = p` and `p` does not divide the sum.
+For a difference set, `p` is then called a *multiplier*. This is after M. Newman, *Multipliers of
+difference sets*, Canad. J. Math. 15 (1963), 121–124, Theorem, p. 123 (`m = p`), and R. J. Turyn,
+*The multiplier theorem for difference sets*, Canad. J. Math. 16 (1964), 386–388 (`m` a power of
+`p`; also T. Beth, D. Jungnickel, H. Lenz, *Design Theory I*, 2nd ed., Cambridge University Press,
+1999, ch. VI, Example 4.8 (b), p. 327), for integer functions in place of sets, on cyclic groups
+only. The translate is that of Lemma 2.5, p. 305, of the same chapter. The classical theorem, for a
+prime `p > l` that divides `m`, is M. Hall Jr., H. J. Ryser, *Cyclic incidence matrices*, Canad. J.
+Math. 3 (1951), 495–502, Theorem 3.1, p. 498.
 
-`p` is then called a *multiplier*. This follows the argument of M. Hall, *Cyclic projective planes*,
-Duke Math. J. 14 (1947), 1079–1090 (difference sets with `l = 1`), for functions with integer values
-in place of sets and for every `l`, in the group ring `ℤ[ZMod w]`. The first theorem uses that the
-group ring has no nilpotent element modulo `p` (`MultiplierAux.pow_dvd_map_mul`), where the usual
-proofs use the prime ideals of a cyclotomic field.
+The proof is in the group ring `ℤ[ZMod w]`. It uses that this ring has no nilpotent element modulo
+`p` (`MultiplierAux.pow_dvd_map_mul`).
 -/
 
 @[expose] public section
@@ -352,19 +356,24 @@ open MultiplierAux AddMonoidAlgebra
 
 variable {w : ℕ} [NeZero w]
 
-/-- **Multipliers, `m` a power of a prime `p` and a divisor of `l`.** -/
+/-- **Multipliers.** If the correlations of `f` are `p ^ a + l` at 0 and `l` elsewhere, `p` a prime
+that does not divide `w`, and the sum of the values of `f` is prime to `w`, then some translate of
+`f` takes the same value at `x` and `p x`. -/
 theorem exists_forall_mul_add_eq_of_prime_pow {f : ZMod w → ℤ} {p a : ℕ} {l : ℤ} (hp : p.Prime)
-    (hpw : p.Coprime w) (hl : (p : ℤ) ^ a ∣ l)
+    (hpw : p.Coprime w)
     (h : ∀ d, ∑ x, f (x + d) * f x = (if d = 0 then (p : ℤ) ^ a else 0) + l)
     (hs : IsUnit ((∑ x, f x : ℤ) : ZMod w)) : ∃ h : ZMod w, ∀ x, f (p * x + h) = f (x + h) := by
   have ht : IsUnit (((p : ℤ)) : ZMod w) := by
     rw [Int.cast_natCast]; exact (ZMod.isUnit_iff_coprime p w).2 hpw
   have hf := hf_of_corr h
-  have hl' : ((p : ℤ[ZMod w])) ^ a ∣ l * ofFun (fun _ : ZMod w => 1) := by
-    obtain ⟨b, rfl⟩ := hl
-    push_cast
-    rw [mul_assoc]
-    exact dvd_mul_right _ _
+  set J : ℤ[ZMod w] := ofFun (fun _ => 1) with hJ
+  have hJJ : J * J = (w : ℤ[ZMod w]) * J := by
+    rw [hJ, mul_ofFun_one]
+    simp [coeff_ofFun, ZMod.card]
+  -- the products by `J`
+  have h1 : dil p (ofFun f) * J = ofFun f * J :=
+    (dil_mul_ofFun_one _ _).trans (mul_ofFun_one _).symm
+  -- the lemma for `f⁻ (w - J)`
   have hd := pow_dvd_map_mul (S := ℤ[ZMod w]) (p := p) (N := w.totient)
     (Nat.one_lt_pow (Nat.totient_pos.2 (NeZero.pos w)).ne' hp.one_lt)
     (fun x hx => intCast_mul_right_cancel (m := p) (by exact_mod_cast hp.ne_zero)
@@ -383,55 +392,23 @@ theorem exists_forall_mul_add_eq_of_prime_pow {f : ZMod w → ℤ} {p a : ℕ} {
         | single x c => rw [dil_single, natCast_zsmul, nsmul_eq_mul, h3, one_mul]
       rw [h2] at h1
       rwa [← dvd_neg, neg_sub] at h1)
-    (dil (-1) (ofFun f)) a (ofFun f) (by
-      rw [hf]; push_cast; exact (dvd_refl _).add hl')
+    (dil (-1) (ofFun f) * (w - J)) a (ofFun f) ⟨w - J, by
+      push_cast at hf
+      linear_combination (w - J) * hf - l * hJJ⟩
+  -- `w` is invertible modulo `p ^ a`
+  obtain ⟨c, hc⟩ := hd
+  obtain ⟨u, v, huv⟩ : IsCoprime (w : ℤ) ((p : ℤ) ^ a) := by
+    have := Nat.isCoprime_iff_coprime.2 (hpw.symm.pow_right a)
+    simpa using this
+  have huv' : (u : ℤ[ZMod w]) * w + v * p ^ a = 1 := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ℤ[ZMod w]) huv
+  have hdvd : (((p : ℤ) ^ a : ℤ) : ℤ[ZMod w]) ∣
+      dil p (ofFun f) * dil (-1) (ofFun f) - l * J := by
+    refine ⟨v * (dil p (ofFun f) * dil (-1) (ofFun f) - l * J) + u * (c + J), ?_⟩
+    push_cast at hf ⊢
+    linear_combination (-(dil p (ofFun f) * dil (-1) (ofFun f) - l * J)) * huv' + u * hc +
+      u * dil (-1) (ofFun f) * h1 + u * J * hf + u * l * hJJ
   simpa using exists_forall_mul_add_eq ht hs (exists_eq_single_mul
-    (m := (p : ℤ) ^ a) (pow_ne_zero _ (by exact_mod_cast hp.ne_zero)) ht hf (by
-      push_cast; exact hd.sub hl'))
-
-/-- **Multipliers, `m` a prime that does not divide the sum of the values.** -/
-theorem exists_forall_mul_add_eq_of_prime {f : ZMod w → ℤ} {p : ℕ} {l : ℤ} (hp : p.Prime)
-    (hpw : p.Coprime w) (hps : ¬ (p : ℤ) ∣ ∑ x, f x)
-    (h : ∀ d, ∑ x, f (x + d) * f x = (if d = 0 then (p : ℤ) else 0) + l)
-    (hs : IsUnit ((∑ x, f x : ℤ) : ZMod w)) : ∃ h : ZMod w, ∀ x, f (p * x + h) = f (x + h) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have ht : IsUnit (((p : ℤ)) : ZMod w) := by
-    rw [Int.cast_natCast]; exact (ZMod.isUnit_iff_coprime p w).2 hpw
-  have hf := hf_of_corr h
-  refine (exists_forall_mul_add_eq ht hs (exists_eq_single_mul (m := (p : ℤ))
-    (by exact_mod_cast hp.ne_zero) ht hf ?_)).imp fun _ h => by simpa using h
-  set F := ofFun f
-  set J : ℤ[ZMod w] := ofFun (fun _ : ZMod w => 1)
-  have hsF : ∑ x, F.coeff x = ∑ x, f x := Finset.sum_congr rfl fun x _ => coeff_ofFun f x
-  have hpow : ∀ i : ℕ, F ^ i * J = (((∑ x, f x) ^ i : ℤ) : ℤ[ZMod w]) * J := by
-    intro i
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      have h1 : F * J = ((∑ x, f x : ℤ) : ℤ[ZMod w]) * J := hsF ▸ mul_ofFun_one F
-      rw [pow_succ, mul_assoc, h1, mul_left_comm, ih, pow_succ]
-      push_cast
-      ring
-  have h1 : (p : ℤ) ∣ (∑ x, f x) ^ (p - 1) - 1 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    push_cast
-    rw [← Int.cast_sum, ZMod.pow_card_sub_one_eq_one, sub_self]
-    rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
-  obtain ⟨b, hb⟩ := h1
-  have h2 : (p : ℤ[ZMod w]) ∣ dil p F - F ^ p := by simpa using dvd_dil_sub_pow hp 1 F
-  obtain ⟨c, hc⟩ := h2
-  obtain ⟨i, hi⟩ : ∃ i, p = i + 1 := ⟨p - 1, by have := hp.pos; omega⟩
-  have h3 := hpow i
-  have h4 : (((∑ x, f x) ^ i : ℤ) : ℤ[ZMod w]) = 1 + p * b := by
-    have : (∑ x, f x) ^ i = 1 + p * b := by
-      rw [show p - 1 = i by omega] at hb
-      linarith
-    rw [this]; push_cast; ring
-  rw [h4] at h3
-  have h5 : F ^ p = F ^ i * F := by rw [hi, pow_succ]
-  refine ⟨c * dil (-1) F + F ^ i + l * b * J, ?_⟩
-  push_cast at hf ⊢
-  rw [h5] at hc
-  linear_combination dil (-1) F * hc + F ^ i * hf + l * h3
+    (m := (p : ℤ) ^ a) (pow_ne_zero _ (by exact_mod_cast hp.ne_zero)) ht hf hdvd)
 
 end ZMod

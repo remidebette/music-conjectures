@@ -128,7 +128,7 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 28 | `CyclicStep 12`; BCI for `12 p` notes, `p ≥ 13` prime, and for 132 and 380 notes, with no hypothesis: `cyclicStep_twelve`, `isBCI_twelve_mul`, `isBCI_156`, `isBCI_132`, `isBCI_380` | same, section 5 | `BCITwelveMul` |
 | 29 | The step on `ℓ` blocks of `m` points, `ℓ + 3 ≤ m < 2ℓ`: `blockStep_of_large`, from `blockFacts_of_large` and `eq_of_faithful_of_large` | same, section 6 | `BCILargeBlock`, `BCICyclicStepLarge` |
 | 30 | BCI for `4m = ℓb` notes given the step on `ℓ` blocks of `b` points, `4m − 1` prime; 84 notes with no hypothesis: `isBCI_four_mul_of_blockStep`, `isBCI_84` | same, section 6 | `BCITwelveMul` |
-| 31 | Multipliers of integer functions on `ZMod w`: `ZMod.exists_forall_mul_add_eq_of_prime`, `ZMod.exists_forall_mul_add_eq_of_prime_pow` | same, section 7, Lemmas 1 to 3 | `KnownResults/Combinatorics/Additive/CyclicMultiplier` |
+| 31 | Multipliers of integer functions on `ZMod w`: `ZMod.exists_forall_mul_add_eq_of_prime_pow` | same, section 7, Lemmas 1 to 3 | `KnownResults/Combinatorics/Additive/CyclicMultiplier` |
 | 32 | Only trivial difference sets on 70, 154 and 165 notes: `onlyTrivialDifferenceSets_70`, `_154`, `_165` | same, section 7 | `BCIDifferenceSets` |
 | 33 | BCI for squarefree `n = ℓm` given the step on `ℓ` blocks of `m` points and only trivial difference sets; 70, 154 and 165 notes with no hypothesis: `isBCI_of_blockStep`, `isBCI_mul_mul_of_large` | same, sections 6 and 7 | `BCIPrimeSucc`, `BCIThreePrimes` |
 

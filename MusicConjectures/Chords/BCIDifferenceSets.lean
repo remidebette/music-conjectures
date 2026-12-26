@@ -208,7 +208,7 @@ theorem exists_signed [NeZero (2 * w)] (hw : Odd w) {A : Finset (ZMod (2 * w))} 
   have hsum : (∑ x, F x) ^ 2 = 16 := by rw [← sum_sum_mul]; simp [hcorr]
   have h2w : Nat.Coprime 2 w := (Nat.coprime_two_left).2 hw
   obtain ⟨h, hh⟩ := ZMod.exists_forall_mul_add_eq_of_prime_pow (f := F) (p := 2) (a := 4) (l := 0)
-    Nat.prime_two h2w (dvd_zero _) (fun d => by rw [hcorr]; norm_num) (by
+    Nat.prime_two h2w (fun d => by rw [hcorr]; norm_num) (by
       have h1 : IsUnit (((∑ x, F x : ℤ) : ZMod w) ^ 2) := by
         rw [← Int.cast_pow, hsum]
         have := (ZMod.isUnit_iff_coprime (2 ^ 4) w).2 (h2w.pow_left 4)
@@ -370,8 +370,8 @@ theorem onlyTrivialDifferenceSets_165 : OnlyTrivialDifferenceSets 165 := by
     · rw [h, diffCount_zero, hk]; norm_num
     · rw [hl d h, hl10]; norm_num
   have hsum : ∑ x, ind A x = 41 := by rw [sum_ind, hk]; norm_num
-  obtain ⟨h, hh⟩ := ZMod.exists_forall_mul_add_eq_of_prime (f := ind A) (p := 31) (l := 10)
-    (by norm_num) (by norm_num) (by rw [hsum]; norm_num) (by simpa using hcorr) (by
+  obtain ⟨h, hh⟩ := ZMod.exists_forall_mul_add_eq_of_prime_pow (f := ind A) (p := 31) (a := 1)
+    (l := 10) (by norm_num) (by norm_num) (by simpa using hcorr) (by
       rw [hsum]
       exact (ZMod.isUnit_iff_coprime 41 165).2 (by norm_num))
   -- the translate kept by the multiplier

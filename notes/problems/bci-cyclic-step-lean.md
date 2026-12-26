@@ -275,6 +275,11 @@ difference set, `m = k − λ`. For `t` prime to `w`, `σ_t` is the ring map of 
 
 So `p^(a+1)` divides `σ(A) B`. ∎
 
+**Corollary.** *Let `p` be a prime that does not divide `w`, and let `f` have the correlations `(p^a, λ)`. Then the values of `σ_p(f) f⁻ − λJ` are multiples of `p^a`.*
+
+*Proof.* `J² = wJ`, so `f f⁻ (w − J) = (p^a δ_0 + λJ)(w − J) = p^a (w − J)`. By Lemma 1 with `A = f` and `B = f⁻ (w − J)`, `p^a` divides `σ(f) f⁻ (w − J) = w σ(f) f⁻ − σ(f) f⁻ J`. As `σ(f) J = f J`,
+`σ(f) f⁻ J = f f⁻ J = (p^a + λw) J`. So `p^a` divides `w (σ(f) f⁻ − λJ)`, and `w` is prime to `p`. ∎
+
 **Lemma 2.** *Let `f` have the correlations `(m, λ)`, `m ≠ 0`, and let `σ = σ_t` with `t` prime to `w`. If all the values of `σ(f) f⁻ − λJ` are multiples of `m`, then `σ(f) = δ_g f` for some `g`.*
 
 *Proof.* Let `s = |f|`: `s² = m + λw`. Write `σ(f) f⁻ = m G + λJ`. Taking sums, `s² = m|G| + λw`, so `|G| = 1`. The product of `σ(f) f⁻` and its image by `⁻` is `σ(f f⁻) f f⁻ = (m δ_0 + λJ)²`. It is also `(mG + λJ)(mG⁻ + λJ) = m² G G⁻ + 2mλJ + λ²wJ`,
@@ -284,17 +289,19 @@ as `G J = |G| J = J`. So `G G⁻ = δ_0`. Its value at 0 is the sum of the squar
 
 *Proof.* Let `μ(f) = Σ f(x) x ∈ Z_w`. Then `μ(σ(f)) = t μ(f)` and `μ(δ_h f) = μ(f) + s h`. Take `f' = δ_h f` with `μ(f') = 0`. It has the same correlations and the same sum as `f`, and `σ(f') f'⁻ = δ_{(t−1)h} σ(f) f⁻` has the same values as `σ(f) f⁻` in another order. By Lemma 2 for `f'`, `σ(f') = δ_g f'`, so `0 = μ(f') + s g = s g` and `g = 0`. ∎
 
-This follows the argument of multipliers of M. Hall (*Cyclic projective planes*, Duke Math. J. 14 (1947), 1079–1090, for sets and `λ = 1`), for functions with values in `Z` and every `λ`.
+So when `m = p^a` with `p` prime to `w`, and `s` is prime to `w`, some translate of `f` is kept by `x ↦ px`, whatever `λ` is. This is after M. Newman, *Multipliers of difference sets*, Canad. J. Math. 15 (1963), 121–124, Theorem, p. 123 (`m = p`), and
+R. J. Turyn, *The multiplier theorem for difference sets*, Canad. J. Math. 16 (1964), 386–388 (`m` a power of `p`; also T. Beth, D. Jungnickel, H. Lenz, *Design Theory I*, 2nd ed., Cambridge University Press, 1999, ch. VI, Example 4.8 (b), p. 327), for integer functions in place of sets.
+Lemma 3 is after Lemma 2.5, p. 305, of the same chapter. The classical theorem, for a prime `p > λ` that divides `k − λ`, is M. Hall Jr., H. J. Ryser, *Cyclic incidence matrices*, Canad. J. Math. 3 (1951), 495–502, Theorem 3.1, p. 498.
 
 **70 and 154 notes.** Let `n = 2w`, `w` = 35 or 77, and let `A` be a difference set with `k − λ = 16`. The even notes are a copy of `Z_w`: let `e : Z_w → Z_n` be the additive map `e(x) = 2x`. Let
 `F(x)` be 1, −1 or 0: the indicator of `A` at `e(x)` minus the one at `e(x) + w`.
 1. `F` has the correlations `(16, 0)`: `Σ_x F(x + d)F(x) = R(e(d)) − R(e(d) + w)`, with `R` the correlations of `A`, and `e(d) + w` is odd, so it is not 0. So `|F| = ±4`, which is prime to `w`, and the sum of the squares of the values of `F` is 16.
-2. `F F⁻ = 16 δ_0`, so by Lemma 1 with `p = 2` the values of `σ_2(F) F⁻` are multiples of 16. By Lemma 3 we can take `F(2x) = F(x)`: `F` is constant on the orbits of `x ↦ 2x`.
+2. `F F⁻ = 16 δ_0`, so by the corollary with `p = 2` the values of `σ_2(F) F⁻` are multiples of 16. By Lemma 3 we can take `F(2x) = F(x)`: `F` is constant on the orbits of `x ↦ 2x`.
 3. *`w = 35`.* The orbits have 1, 4, 3, 3, 12 and 12 elements. `F ≠ 0` on 16 elements: on orbits of sizes 12 + 4 or 12 + 3 + 1. The sum of the values is `±12 ± 4` or `±12 ± 3 ± 1`, never `±4`. So there is no `F`.
 4. *`w = 77`.* The orbits have 1, 10, 3, 3, 30 and 30 elements. `F ≠ 0` on 16 elements: on the orbits of sizes 10, 3 and 3. As the sum is `±4`, `F = ε` on the ten multiples of 7 other than 0, and `F = −ε` on the six multiples of 11 other than 0. Then `Σ_x F(x + 7)F(x) = 9`,
    and not 0: for `x` and `x + 7` both among these 16 elements, both are multiples of 7, for 9 values of `x`. So there is no `F`.
 
-**165 notes.** Let `f` be the indicator function of a difference set with 41 notes: `m = 31`, `λ = 10`. Let `p = 31`. Modulo 31, `σ_31(f) f⁻ ≡ f^31 f⁻ = f^30 (31 δ_0 + 10 J) ≡ 10 · 41^30 J ≡ 10 J`, by Fermat's theorem. 41 is prime to 165. By Lemma 3 we can take the chord so that `x ∈ A` gives `31x ∈ A`.
+**165 notes.** Let `f` be the indicator function of a difference set with 41 notes: `m = 31`, `λ = 10`. The corollary applies with `p = 31` and `a = 1`, and 41 is prime to 165. By Lemma 3 we can take the chord so that `x ∈ A` gives `31x ∈ A`.
 Project on `Z_15`: let `d_j` be the number of notes of `A` that are `j` modulo 15. As `31 ≡ 1` modulo 15, `x ↦ 31x` keeps the 11 notes that are `j` modulo 15; it fixes one of them, the multiple of 11, and permutes the ten others in two cycles of 5, as 31 ≡ 9 has order 5 modulo 11. So `d_j` is 0 or 1 modulo 5, and
 `(d_j − 1)(d_j − 5) ≥ 0`. But `Σ d_j = 41`, and `Σ d_j² = 31 + 10 · 11 = 141`, the number of pairs of notes of `A` with a difference that is a multiple of 15. So `Σ (d_j − 1)(d_j − 5) = 141 − 6 · 41 + 5 · 15 = −30 < 0`: contradiction. ∎
 
