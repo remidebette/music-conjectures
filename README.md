@@ -113,7 +113,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, `bci-note-clocks.md`, the tightest families of triads, `tight-triads.md`, trees of triads with the sandpile group, `spanning-trees.md`, and the closed tours of a chord's web, `chord-web-tours.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, `bci-note-clocks.md`, the tightest families of triads, `tight-triads.md`, trees of triads with the sandpile group, `spanning-trees.md`, the closed tours of a chord's web, `chord-web-tours.md`, and the backbite and the crossing, `backbite-rows.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
@@ -184,6 +184,22 @@ generators print).
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
+| `scripts/backbite_strong.cpp` | two statements stronger than Kazazi's conjecture (complete closure; a crossing on every path) on every small graph from nauty's `geng`; build line in its header |
+| `scripts/backbite_chords.cpp`, `scripts/backbite_gaps.cpp` | the crossing statement on a cycle with a few chords, to 16 vertices, and with gaps chosen from a list, to 25 (enumeration, not proof) |
+| `scripts/backbite_lazy.cpp`, `scripts/backbite_patterns.cpp` | the crossing statement for a path and a Hamiltonian cycle that differ by few edges, adding chords only when a crossing forces one; the ways two cycles can differ that backbites along their own edges do not improve (enumeration, not proof) |
+| `scripts/backbite_walk.cpp` | whether a walk that keeps only the path and the target cycle after each crossing always ends: the rank of every stuck path (enumeration, not proof) |
+| `scripts/backbite_stretch.cpp` | whether one common stretch of a random path and a Hamiltonian cycle can always grow, every crossing tried (samples, not proof) |
+| `scripts/backbite_prove.cpp`, `scripts/backbite_check.cpp`, `scripts/backbite_cases.h` | search for a proof by finitely many cases that one common stretch of a path and a Hamiltonian cycle can always grow, and the check of the cases it closes (computer search, not a Lean proof) |
+| `scripts/backbite_game.cpp` | the growth of one common stretch as an exact game on every small case: how many paths must be named before it grows, whatever crossings they have (enumeration, not proof) |
+| `scripts/backbite_blocks.cpp` | writes the certificates of `Paths/BackbiteJointsFour.lean`, `BackbiteJointsFive.lean` and `BackbiteJointsSix.lean`, which the kernel checks; build line in its header |
+| `scripts/backbite_turn.cpp` | which orders of the blocks need a crossing for that step, and one rule that settles them from 5 to 8 joints: the crossing of the path, then of the path with its end rings turned (a computation, not a Lean proof) |
+| `scripts/backbite_remove.cpp`, `scripts/backbite_remove.py` | whether a block can be taken out of an order so that the solution of the smaller order lifts back: an idea for the general step that fails for a few orders (a computation, not a Lean proof) |
+| `scripts/backbite_hub.cpp` | which small graphs, and whether the hexagonal pads, satisfy the hypothesis of `Paths/BackbiteSpread.lean` (one Hamiltonian cycle as a hub); build line in its header (enumeration, not proof) |
+| `scripts/backbite_joints.cpp`, `scripts/backbite_joints_random.cpp` | the step of the induction on the number of joints: a search by cases for stretches of any length (4, 5 and 6 joints), and the same step on random examples (computer search, not a Lean proof) |
+| `scripts/backbite_worlds.cpp` | the same search by a second program that shares no code with the first, as a cross-check (computer search, not a Lean proof) |
+| `scripts/backbite_closure_step.cpp` | whether backbites linking the paths of a graph with one closure edge added link those of the graph itself; build line in its header |
+| `scripts/backbite_crossing.py` | which of the note and triad graphs have a crossing on every Hamiltonian path |
+| `scripts/backbite_strong_samples.py`, `scripts/backbite_crossing_minimal.cpp` | test graphs past 10 vertices for `backbite_strong.cpp`: symmetric graphs, and random graphs with as few edges as a complete closure or the crossing property allows |
 | `scripts/chord_counts.py` | counts of tonic, subdominant and dominant in the phrases of the region level of Rohrmeier's 2011 grammar, listed up to 9 functions (checks `FunctionCounts.lean`); exploration of the counts of degrees under the diatonic-fifth rule |
 | `scripts/comma_drift.py` | chord loops on the unrolled Tonnetz: how many loops of P, L, R moves, or of moves keeping a note, drift and by how much (checks `CommaDrift.lean`) |
 | `scripts/loop_counts.py` | loops of chord-change rules counted by matrix powers, also up to their starting chord (Burnside, and by listing them), and the eigenvalues, for P, L, R and the strong root moves (checks `LoopCounts.lean`, `LoopNecklaces.lean`) |
