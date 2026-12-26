@@ -399,6 +399,25 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
       `ord8 cyc+neg` hit `6`.
     - ~24,800 unconstrained kick-and-refill iterations from `ord4_cyc_1`, `ord4_cyc_neg1`,
       `ord2x2_V4`, and `ord3_rot_shear2` did not improve beyond `28` (current range: `28 ≤ max ≤ 36`).
+    - Exact counting upper bound proved in Lean (`SidonReduction.card_mul_pred_le_prod_expTwo` and
+      `card_le_six_pow_of_mixed`): for every `m : ℕ`, any Babai–Sós Sidon set in
+      `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)` satisfies `|S| * (|S| - 1) ≤ 36 ^ m + 4 ^ m - 2`, hence
+      `|S| ≤ 6 ^ m`.
+    - **`m = 3` (`(ℤ / 2)⁶ × (ℤ / 3)⁶`, `n = 46656`, `√n = 216`, prior record `105` via `ord7`):**
+      - Greedy full-scan symmetry search (Python): `ord6 cyc6` hit `101` (`16×6 + 2 + 2 + 1`),
+        `ord6 cyc6+neg2` hit `99` (`16×6 + 2 + 1`), `ord7 g7+g7` hit `99` (`14×7 + 1`),
+        `ord21 g21+g7` hit `84` (`21×3 + 7×3`), `ord9 g9+cyc3x2` hit `84`, `ord9 g9+shear3` hit `83`,
+        `ord6 S₃` hit `57`, `ord63 g63+g7` hit `21`.
+      - Orbit-reduced simulated annealing (Python): `ord21 g21+g7` reached `best_E = 4` at both
+        `5×21 = 105` and `5×21 + {0} = 106` (~`1M` steps each); `ord7 g7+g7` reached `best_E = 4` at
+        `15×7 = 105` and `best_E = 8` at `16×7 = 112`; `ord6 cyc6` reached `best_E = 9` at
+        `18×6 = 108`. (No verified set `≥ 106` yet in pure Python.)
+      - `U₆ × {0} + T` note at `m = 2`: in the `V₄` `28`-set, `T` sits on `22` distinct lines of
+        `PG(3, 3)` (`|T| ≤ 40` forced); unconstrained search with `U₆ × {0}` fixed reached only
+        `26` (`|T| = 20`) over `1089` restarts, and the `V₄` stabiliser is exact (`4` coord perms).
+      - Scaling summary (`m = 1, 2, 3`): `best / √n` is `1.000, 0.778, 0.486`; `best / fib` is
+        `1.415, 1.556, 1.375`; `best / n^(1/3)` is `1.817, 2.568, 2.917`; step ratios `m = 1→2` and
+        `2→3` are `4.667` and `3.750` (vs `√36 = 6.000`, fibering `4.243`, `n^(1/3)` `3.302`).
 
 ### 3. Non-exact-`√n` algebraic relaxation
 

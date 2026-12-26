@@ -706,6 +706,124 @@ theorem sum_fiber_sq_add_sum_col_sq_ge [Fintype A] [Fintype B]
   have hcalc : #S * (#S + 1) = #P + #D := by rw [hP_card, hD]; ring
   omega
 
+/-- **Counting upper bound for `A × B` (`2 A = 0`, `B[2] = 0`):** every ordered pair `(x, y)` with
+`x ≠ y` either has `x.2 ≠ y.2` (giving pairwise distinct differences outside `A × {0}`, at most
+`|A| * (|B| - 1)`) or `x.2 = y.2` (at most `2 * (|A| - 1)` by `sum_col_mul_pred_le`). Hence
+`|S| * (|S| - 1) ≤ |A| * |B| + |A| - 2`. -/
+theorem card_mul_pred_le_prod_expTwo [Fintype A] [Fintype B]
+    (hA : ∀ a : A, a + a = 0) (hB : ∀ b : B, b + b = 0 → b = 0)
+    {S : Finset (A × B)} (hS : S.IsBabaiSosSidon) :
+    #S * (#S - 1) ≤ Fintype.card A * Fintype.card B + Fintype.card A - 2 := by
+  let P : Finset ((A × B) × (A × B)) := S.offDiag
+  let T : Finset ((A × B) × (A × B)) := P.filter fun p => p.1.2 ≠ p.2.2
+  let E : Finset ((A × B) × (A × B)) := P.filter fun p => p.1.2 = p.2.2
+  have hP_card : #P = #S * (#S - 1) := by
+    rw [offDiag_card, Nat.mul_sub_left_distrib, mul_one]
+  have hsplit : #P = #T + #E := by
+    have := Finset.card_filter_add_card_filter_not (s := P) (fun p => p.1.2 = p.2.2)
+    rw [add_comm] at this
+    simpa [T, E] using this.symm
+  have hT_le : #T ≤ Fintype.card A * (Fintype.card B - 1) := by
+    let f : (A × B) × (A × B) → A × B := fun p => p.1 - p.2
+    have hinj : Set.InjOn f T := by
+      rintro ⟨x₁, y₁⟩ h1 ⟨x₂, y₂⟩ h2 hsub
+      simp only [mem_coe, T, P, mem_filter, mem_offDiag] at h1 h2
+      have hsum : x₁ + y₂ = x₂ + y₁ := by
+        have := congrArg (fun z => z + y₁ + y₂) hsub
+        simpa [f, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using this
+      rcases hS x₁ h1.1.1 y₂ h2.1.2.1 x₂ h2.1.1 y₁ h1.1.2.1 hsum
+        with ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩
+      · exact Prod.ext hx hy.symm
+      · exact absurd hx (by
+          intro hxy
+          exact h1.2 (congrArg Prod.snd hxy))
+      · exfalso
+        have h2d : (x₁.2 - y₁.2) + (x₁.2 - y₁.2) = 0 := by
+          have hy2 : y₁.2 = x₂.2 := congrArg Prod.snd hy.symm
+          have hx2 : x₁.2 = y₂.2 := congrArg Prod.snd hx
+          have hsnd : x₁.2 - y₁.2 = x₂.2 - y₂.2 := congrArg Prod.snd hsub
+          rw [← hy2, ← hx2] at hsnd
+          calc (x₁.2 - y₁.2) + (x₁.2 - y₁.2) = (x₁.2 - y₁.2) + (y₁.2 - x₁.2) := by rw [hsnd]
+            _ = 0 := by abel
+        exact h1.2 (sub_eq_zero.1 (hB _ h2d))
+    have hmap : ∀ p ∈ T, f p ∈ (univ : Finset A) ×ˢ ((univ : Finset B).erase 0) := by
+      intro p hp
+      simp only [T, mem_filter] at hp
+      exact mem_product.2 ⟨mem_univ _, mem_erase.2 ⟨sub_ne_zero.2 hp.2, mem_univ _⟩⟩
+    calc #T = #(T.image f) := (card_image_of_injOn hinj).symm
+      _ ≤ #((univ : Finset A) ×ˢ ((univ : Finset B).erase 0)) :=
+          card_le_card (Finset.image_subset_iff.2 hmap)
+      _ = Fintype.card A * (Fintype.card B - 1) := by
+          rw [card_product, Finset.card_erase_of_mem (mem_univ (0 : B)), card_univ, card_univ]
+  have hE_eq : #E = ∑ b : B, #(col S b) * (#(col S b) - 1) := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun p : (A × B) × (A × B) => p.1.2) (t := univ)
+      (fun _ _ => mem_univ _)]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    have hdiag : (col S b).offDiag.card = #(col S b) * (#(col S b) - 1) := by
+      rw [offDiag_card, Nat.mul_sub_left_distrib, mul_one]
+    rw [← hdiag]
+    refine card_bij (fun p _ => (p.1.1, p.2.1)) ?_ ?_ ?_
+    · rintro ⟨⟨x₁, b₁⟩, ⟨x₂, b₂⟩⟩ hp
+      simp only [E, P, mem_filter, mem_offDiag] at hp
+      rcases hp with ⟨⟨⟨h1, h2, hne⟩, heq⟩, hb⟩
+      subst hb; subst heq
+      exact mem_offDiag.2 ⟨mem_col.2 h1, mem_col.2 h2, fun hx => hne (Prod.ext hx rfl)⟩
+    · rintro ⟨⟨x₁, b₁⟩, ⟨x₂, b₂⟩⟩ hp₁ ⟨⟨y₁, c₁⟩, ⟨y₂, c₂⟩⟩ hp₂ heq
+      simp only [E, P, mem_filter, mem_offDiag] at hp₁ hp₂
+      rcases hp₁ with ⟨⟨_, heq1⟩, hb1⟩; rcases hp₂ with ⟨⟨_, heq2⟩, hc1⟩
+      have hx : x₁ = y₁ := congrArg Prod.fst heq
+      have hy : x₂ = y₂ := congrArg Prod.snd heq
+      subst hb1; subst heq1; subst hc1; subst heq2; subst hx; subst hy
+      rfl
+    · intro ⟨x, y⟩ hxy
+      simp only [mem_offDiag, mem_col] at hxy
+      exact ⟨((x, b), (y, b)), by
+        simp only [E, P, mem_filter, mem_offDiag]
+        exact ⟨⟨⟨hxy.1, hxy.2.1, fun h => hxy.2.2 (congrArg Prod.fst h)⟩, trivial⟩, trivial⟩, rfl⟩
+  have hE_le : #E ≤ 2 * (Fintype.card A - 1) := hE_eq.symm ▸ sum_col_mul_pred_le hA hS
+  have hApos : 1 ≤ Fintype.card A := Fintype.card_pos
+  have hBpos : 1 ≤ Fintype.card B := Fintype.card_pos
+  calc #S * (#S - 1) = #T + #E := by rw [← hP_card, hsplit]
+    _ ≤ Fintype.card A * (Fintype.card B - 1) + 2 * (Fintype.card A - 1) :=
+        Nat.add_le_add hT_le hE_le
+    _ = Fintype.card A * Fintype.card B + Fintype.card A - 2 := by
+        have h2 : 2 ≤ Fintype.card A * Fintype.card B + Fintype.card A := by nlinarith
+        zify [hApos, hBpos, h2]
+        ring
+
+/-- For every `m : ℕ`, any Babai–Sós Sidon set in `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)` has size
+at most `6 ^ m` (since `6 ^ m * (6 ^ m + 1) = 36 ^ m + 6 ^ m > 36 ^ m + 4 ^ m - 2`). -/
+theorem card_le_six_pow_of_mixed {m : ℕ}
+    {S : Finset ((Fin (2 * m) → ZMod 2) × (Fin (2 * m) → ZMod 3))} (hS : S.IsBabaiSosSidon) :
+    #S ≤ 6 ^ m := by
+  have hA : ∀ a : Fin (2 * m) → ZMod 2, a + a = 0 := fun a => by
+    ext i; exact (by decide : ∀ x : ZMod 2, x + x = 0) (a i)
+  have hB : ∀ b : Fin (2 * m) → ZMod 3, b + b = 0 → b = 0 := fun b hb => by
+    ext i; exact (by decide : ∀ x : ZMod 3, x + x = 0 → x = 0) (b i) (congrFun hb i)
+  have hbound := card_mul_pred_le_prod_expTwo hA hB hS
+  have hcA : Fintype.card (Fin (2 * m) → ZMod 2) = 4 ^ m := by
+    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin, pow_mul]; norm_num
+  have hcB : Fintype.card (Fin (2 * m) → ZMod 3) = 9 ^ m := by
+    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin, pow_mul]; norm_num
+  rw [hcA, hcB] at hbound
+  have hprod : 4 ^ m * 9 ^ m = 6 ^ m * 6 ^ m := by
+    rw [← mul_pow, ← mul_pow]; norm_num
+  have h4le6 : 4 ^ m ≤ 6 ^ m := Nat.pow_le_pow_left (by norm_num) m
+  by_contra hlt
+  push Not at hlt
+  have hge : 6 ^ m + 1 ≤ #S := hlt
+  have hmul : (6 ^ m + 1) * 6 ^ m ≤ #S * (#S - 1) :=
+    Nat.mul_le_mul hge (by omega)
+  have hgt : 4 ^ m * 9 ^ m + 4 ^ m - 2 < (6 ^ m + 1) * 6 ^ m := by
+    rw [hprod]
+    have h6pos : 1 ≤ 6 ^ m := Nat.one_le_pow m 6 (by norm_num)
+    have h2le : 2 ≤ 6 ^ m * 6 ^ m + 4 ^ m := by
+      have : 1 ≤ 4 ^ m := Nat.one_le_pow m 4 (by norm_num)
+      nlinarith
+    zify [h2le]
+    nlinarith
+  omega
+
 end FiberPacking
 
 /-! ## 3. Concrete reduction of Green's Problem 31 to the minimal open region -/
