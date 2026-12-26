@@ -817,8 +817,9 @@ paths of the group (`IsPQ.exists_path_web`), and the mixture with the paths thro
 > traversal.
 
 The existence of the webs is a hypothesis there. The polygon webs below give them under conditions
-that Lean can check for a given p (`Paths/FairPolygons.lean`); that the conditions can be met for
-every large p is not in Lean.
+that Lean can check for a given p (`Paths/FairPolygons.lean`), and Lean also has that the
+conditions can be met for every p from some P(q) on (`Paths/FairPolygonsExistence.lean`), without
+a value for P(q).
 
 So for the whole line, **only the first obstacle remains**: proving that for every odd primes
 p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
@@ -1001,6 +1002,19 @@ that is a large p. For q = 5 take α = 0.13, β = 0.17, B = 0.7/3: for p ≥ 10�
 and the four lines read 0.04 > 0.0329, 0.3329 < 0.3333, 0.3294 < 0.3333 and
 0.3401 ≥ 0.3333. ∎
 
+*In Lean* (`Paths/FairPolygonsExistence.lean`): the first sentence of this statement, for every
+prime q ≥ 5 (`exists_polygonChoice_of_large`: some P, and for every prime p ≥ P and every s ≠ 1
+with s^q = 1, a τ and an L with `PolygonChoice p q s τ L` and L (q + 1) ≤ 2p), and with it the
+fair traversal for the whole line from P on (`fair_order_pq_full_line_of_large`). The proof there
+is cruder than the one above and gives no value of P: Minkowski's theorem (Mathlib,
+`MeasureTheory.exists_ne_zero_mem_lattice_of_measure_mul_two_pow_lt_measure`) is applied to a box
+in place of a ball, in the lattice of the first q − 1 coordinates, of covolume p^(q−2); the q − 1
+shifts of the short vector are independent because the q-th cyclotomic polynomial is irreducible
+over ℚ (`Polynomial.cyclotomic.irreducible_rat`); and a target is reached by rounding its
+coordinates in that basis, in place of the Gram–Schmidt directions. The distance to the lattice
+is then still at most a constant times p^(1 − 1/(q−1)), with a larger constant, which is all the
+statement needs. The value P(5) = 10⁸ is on paper only.
+
 With the lemma on webs and the equal class use above, this gives:
 
 > **Theorem (on paper).** Let q ≥ 5 be prime. For every prime p ≡ 1 (mod q) with p ≥ P(q),
@@ -1017,9 +1031,11 @@ definition (2,339 webs), and its cycle followed element by element. For q = 7 it
 every prime with 84407 < p < 10⁷ (258 primes without, at most 84407; 2,724 webs below 200000
 built and checked), but there the proof starts near 10¹⁵, far above what was run, and for
 larger q farther still: between the computed range and P(q) nothing is proved. Lean has the step
-from the conditions to a fair traversal (`fair_order_pq_of_polygons`) and the case p = 601; it has
-neither the existence for large p nor the computation for q = 5. A second reading of the proof, with the runs done again and the webs rebuilt by
-separate code, found no gap.
+from the conditions to a fair traversal (`fair_order_pq_of_polygons`), the case p = 601 and the
+existence from some P(q) on; it has neither a value for P(q) nor the computation for q = 5, so
+"every p for q = 5" rests on the value 10⁸ proved above and on the program's run. A second
+reading of the paper proof, with the runs done again and the webs rebuilt by separate code, found
+no gap.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for
