@@ -1,6 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.TwoPrimeWeightSupport
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightSupport
 
 /-!
 # The first missing digit is determined
@@ -25,30 +25,6 @@ arXiv:2612.15147v1, section 6, pp. 15-21 (Theorem 6.1, Proposition 6.2, Lemmas 6
 namespace TilingCanons.TwoPrime
 
 variable {p q K H : ℕ} {S : Finset (ℕ × ℕ)} {f : ℕ → ℕ → ℝ}
-
-theorem avg_mono (hp : 0 < p) {g : ℕ → ℝ} (hg : ∀ i, 0 ≤ g i) {d d' : ℕ} (h : d ≤ d') :
-    avg p g d ≤ avg p g d' := by
-  induction d', h using Nat.le_induction with
-  | base => exact le_rfl
-  | succ d' _ ih =>
-    rw [avg_succ]
-    have h1 : (p : ℝ) ^ d' ≤ (p : ℝ) ^ (d' + 1) :=
-      pow_le_pow_right₀ (by exact_mod_cast hp) (Nat.le_succ d')
-    have h2 := mul_nonneg (sub_nonneg.2 h1) (hg (d' + 1))
-    linarith
-
-theorem IsWeight.nonempty (hp : 0 < p) (hq : 0 < q) (h : IsWeight p q K H S f) : S.Nonempty := by
-  have h0 : ∀ i, 0 ≤ avg q (f i) H := fun i =>
-    (h.nonneg i 0).trans ((avg_zero (p := q) (g := f i)).symm.le.trans
-      (avg_mono hq (h.nonneg i) (Nat.zero_le H)))
-  have h1 : (1 : ℝ) ≤ S.card := by
-    rw [← h.tr_card, ← h.zero]
-    calc f 0 0 = avg q (f 0) 0 := avg_zero.symm
-      _ ≤ avg q (f 0) H := avg_mono hq (h.nonneg 0) (Nat.zero_le H)
-      _ = avg p (fun i => avg q (f i) H) 0 :=
-        (avg_zero (p := p) (g := fun i => avg q (f i) H)).symm
-      _ ≤ avg p (fun i => avg q (f i) H) K := avg_mono hp h0 (Nat.zero_le K)
-  exact Finset.card_pos.1 (by exact_mod_cast zero_lt_one.trans_le h1)
 
 /-- The entry `i` of the transform at the points that `q` divides exactly `j` times. -/
 noncomputable def col (q H : ℕ) (f : ℕ → ℕ → ℝ) (j i : ℕ) : ℝ := tr1 q H (f i) j
@@ -87,22 +63,6 @@ section Split
 
 variable {m d x y : ℕ}
 
-theorem cnt_eq_of_right {i t x y y' : ℕ} (hy : y ≡ y' [MOD q ^ t])
-    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ i] → y ≡ s.2 [MOD q ^ t] → y' ≡ s.2 [MOD q ^ (t + 1)]) :
-    cnt p q S i t x y = cnt p q S i (t + 1) x y' := by
-  unfold cnt
-  congr 1
-  refine Finset.filter_congr fun s hs => and_congr_right fun hx => ⟨h s hs hx, fun h1 => ?_⟩
-  exact hy.trans (h1.of_dvd (pow_dvd_pow q (Nat.le_succ t)))
-
-theorem cnt_eq_of_left {i t x x' y : ℕ} (hx : x ≡ x' [MOD p ^ i])
-    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ i] → y ≡ s.2 [MOD q ^ t] → x' ≡ s.1 [MOD p ^ (i + 1)]) :
-    cnt p q S i t x y = cnt p q S (i + 1) t x' y := by
-  unfold cnt
-  congr 1
-  refine Finset.filter_congr fun s hs => and_congr_left fun hy => ⟨fun h1 => h s hs h1 hy, ?_⟩
-  exact fun h1 => hx.trans (h1.of_dvd (pow_dvd_pow p (Nat.le_succ i)))
-
 theorem cnt_filter {i t x x' y : ℕ} {d : ℕ} (hd : d ≤ i) (hx : x ≡ x' [MOD p ^ d]) :
     cnt p q (S.filter fun s => x ≡ s.1 [MOD p ^ d]) i t x' y = cnt p q S i t x' y := by
   unfold cnt
@@ -118,9 +78,6 @@ theorem split_left (hp : p.Prime) (hq : q.Prime) (h : IsWeight p q K H S f) (hm 
     (hpos : 0 < col q H f m (d + 1)) {x' : ℕ} (hx : x ≡ x' [MOD p ^ d]) :
     p * cnt p q S (d + 1) m x' y = cnt p q S d m x y := by
   have hq0 : (0 : ℝ) < q := by exact_mod_cast hq.pos
-  have hA : ∀ t, 0 ≤ avg q (f (d + 1)) t := fun t =>
-    (h.nonneg (d + 1) 0).trans (avg_zero.symm.le.trans
-      (avg_mono hq.pos (h.nonneg _) (Nat.zero_le t)))
   have hdiv : ∀ t < H, 0 < f (d + 1) (t + 1) → Div p q S (d + 1) (t + 1) := fun t ht h1 =>
     h.div _ hd _ ht (by lia) h1.ne'
   have key : ∀ t ≤ m, 0 < avg q (f (d + 1)) t →
@@ -136,7 +93,7 @@ theorem split_left (hp : p.Prime) (hq : q.Prime) (h : IsWeight p q K H S f) (hm 
       intro h1
       have htH : t < H := by lia
       have hcube := fun h2 => (div_succ_succ_iff hp.pos hq.pos).1 (hdiv t htH h2) x'
-      rcases (hA t).eq_or_lt with h0 | h0
+      rcases (h.avg_row_nonneg hq.pos (d + 1) t).eq_or_lt with h0 | h0
       · -- the first positive mean
         rw [avg_succ, ← h0, zero_add] at h1
         have hf : 0 < f (d + 1) (t + 1) := lt_of_le_of_ne (h.nonneg _ _) fun h2 => by
@@ -249,8 +206,7 @@ theorem Node.split (hp : p.Prime) (hq : q.Prime) (h : IsWeight p q K H S f)
         linarith
       have hf : f (r' + 1) (m + 1) ≠ 0 := fun h5 => by
         rw [col_of_lt hmH, h5, mul_zero, sub_zero] at h4
-        exact absurd ((h.nonneg _ 0).trans (avg_zero.symm.le.trans
-          (avg_mono hq.pos (h.nonneg _) (Nat.zero_le m)))) (not_le.2 h4)
+        exact absurd (h.avg_row_nonneg hq.pos _ m) (not_le.2 h4)
       have hdiv := h.div (r' + 1) (by lia) (m + 1) hmH (by lia) hf
       have hs' : ¬ SingleR p q S m r' x y := fun h5 => hs fun s hs s' hs' h6 h7 h8 h9 =>
         h5 s hs s' hs' (h6.of_dvd (pow_dvd_pow p (by lia))) h7
@@ -266,13 +222,11 @@ theorem Node.split (hp : p.Prime) (hq : q.Prime) (h : IsWeight p q K H S f)
         have h9 := hcl' s hs (h6.of_dvd (pow_dvd_pow p (by lia))) h7
         exact fun u hu h10 h11 => h8.trans (h9.symm.trans (hcl' u hu h10 h11))
       -- a class modulo `p ^ (r' + 1)` that is empty
-      have hlow : x + p ^ r' ≡ x [MOD p ^ r'] := by simp [Nat.ModEq]
+      have hlow := add_pow_modEq p r' x
       have hempty : ∀ s ∈ S, x + p ^ r' ≡ s.1 [MOD p ^ (r' + 1)] → ¬ y ≡ s.2 [MOD q ^ m] := by
         intro s hs h6 h7
         have h8 := hcl s hs (hlow.symm.trans (h6.of_dvd (pow_dvd_pow p (Nat.le_succ r')))) h7
-        have h9 : p ^ (r' + 1) ∣ p ^ r' := by
-          simpa using (Nat.modEq_iff_dvd' (Nat.le_add_right x (p ^ r'))).1 (h8.trans h6.symm)
-        exact absurd ((Nat.pow_dvd_pow_iff_le_right hp.one_lt).1 h9) (by lia)
+        exact not_add_pow_modEq hp.one_lt r' x (h6.trans h8.symm)
       have h6 : cnt p q S (r' + 1) m (x + p ^ r') y' = 0 := by
         by_contra h7
         obtain ⟨s, hs, h8, h9⟩ := cnt_pos_iff.1 (Nat.pos_of_ne_zero h7)
@@ -380,49 +334,7 @@ end Split
 
 section Cover
 
-variable {μ : ℕ}
-
-/-- The sum of `g` over the points of a class. -/
-def csum (p q : ℕ) (S : Finset (ℕ × ℕ)) (g : ℕ × ℕ → ℕ) (d m x y : ℕ) : ℕ :=
-  ∑ s ∈ S, if x ≡ s.1 [MOD p ^ d] then (if y ≡ s.2 [MOD q ^ m] then g s else 0) else 0
-
-variable {g : ℕ × ℕ → ℕ} {d m x y : ℕ}
-
-theorem csum_eq_sum_left (hp : 0 < p) : csum p q S g d m x y =
-    ∑ e ∈ Finset.range p, csum p q S g (d + 1) m (x + p ^ d * e) y := by
-  unfold csum
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun s _ => (sum_ite_digit hp d x s.1 _).symm
-
-theorem csum_eq_sum_right (hq : 0 < q) : csum p q S g d m x y =
-    ∑ e ∈ Finset.range q, csum p q S g d (m + 1) x (y + q ^ m * e) := by
-  unfold csum
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  split_ifs with h1 h2
-  · rw [sum_ite_digit hq, ite_eq_left h2]
-  · rw [sum_ite_digit hq, ite_eq_right h2]
-  · simp
-
-theorem csum_eq_of_left {x' : ℕ} (hx : x ≡ x' [MOD p ^ d])
-    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ d] → y ≡ s.2 [MOD q ^ m] → x' ≡ s.1 [MOD p ^ (d + 1)]) :
-    csum p q S g d m x y = csum p q S g (d + 1) m x' y := by
-  refine Finset.sum_congr rfl fun s hs => ?_
-  by_cases hy : y ≡ s.2 [MOD q ^ m]
-  · have h1 : x ≡ s.1 [MOD p ^ d] ↔ x' ≡ s.1 [MOD p ^ (d + 1)] := ⟨fun h1 => h s hs h1 hy,
-      fun h1 => hx.trans (h1.of_dvd (pow_dvd_pow p (Nat.le_succ d)))⟩
-    simp only [h1]
-  · simp [hy]
-
-theorem csum_eq_of_right {y' : ℕ} (hy : y ≡ y' [MOD q ^ m])
-    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ d] → y ≡ s.2 [MOD q ^ m] → y' ≡ s.2 [MOD q ^ (m + 1)]) :
-    csum p q S g d m x y = csum p q S g d (m + 1) x y' := by
-  refine Finset.sum_congr rfl fun s hs => ?_
-  by_cases hx : x ≡ s.1 [MOD p ^ d]
-  · have h1 : y ≡ s.2 [MOD q ^ m] ↔ y' ≡ s.2 [MOD q ^ (m + 1)] := ⟨fun h1 => h s hs hx h1,
-      fun h1 => hy.trans (h1.of_dvd (pow_dvd_pow q (Nat.le_succ m)))⟩
-    simp only [h1]
-  · simp [hx]
+variable {μ m x : ℕ}
 
 /-- A divisor of all the sums over the nodes at the stage `m` divides the whole sum. -/
 def Cover (p q K H μ : ℕ) (S : Finset (ℕ × ℕ)) (f : ℕ → ℕ → ℝ) (m : ℕ) : Prop :=

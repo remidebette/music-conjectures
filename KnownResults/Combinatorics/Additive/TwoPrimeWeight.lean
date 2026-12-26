@@ -1,14 +1,11 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Nat.ModEq
-public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Weights on a pulse cycle of `p ^ K * q ^ H` pulses, as tables
@@ -137,6 +134,27 @@ theorem avg_pos_of_pos (hp : 1 < p) (h : ∀ a ≤ n, 0 ≤ tr1 p n g a) (hda : 
     (hpos : 0 < tr1 p n g a) : 0 < avg p g d :=
   lt_of_le_of_ne (avg_nonneg hp h (hda.trans ha)) fun h0 =>
     hpos.ne' (tr1_eq_zero_of_avg hp h h0.symm hda ha)
+
+theorem avg_mono (hp : 0 < p) (hg : ∀ i, 0 ≤ g i) {d' : ℕ} (h : d ≤ d') :
+    avg p g d ≤ avg p g d' := by
+  induction d', h using Nat.le_induction with
+  | base => exact le_rfl
+  | succ d' _ ih =>
+    rw [avg_succ]
+    have h1 : (p : ℝ) ^ d' ≤ (p : ℝ) ^ (d' + 1) :=
+      pow_le_pow_right₀ (by exact_mod_cast hp) (Nat.le_succ d')
+    have h2 := mul_nonneg (sub_nonneg.2 h1) (hg (d' + 1))
+    linarith
+
+/-- If the transform vanishes from `d` on, so does the mean at `d`. -/
+theorem avg_eq_zero_of_tr1 (hp : p ≠ 0) (h : ∀ a ≤ n, d ≤ a → tr1 p n g a = 0) (hd : d ≤ n) :
+    avg p g d = 0 := by
+  induction hd using Nat.decreasingInduction with
+  | self => exact h n le_rfl le_rfl
+  | of_succ k hk ih =>
+    have h1 := mul_avg (p := p) (g := g) hk
+    rw [ih fun a ha hka => h a ha (by lia), h k hk.le le_rfl, mul_zero, add_zero] at h1
+    exact (mul_eq_zero.1 h1).resolve_left (by exact_mod_cast hp)
 
 end OneVariable
 
@@ -281,6 +299,20 @@ theorem card_le (h : IsWeight p q K H S f) {E : Finset (ℕ × ℕ)} (hE0 : E.No
   have h2 : 0 ≤ ∑ s ∈ E.erase e, tr p q K H f (agree p K e.1 s.1) (agree q H e.2 s.2) :=
     Finset.sum_nonneg fun u _ => h.tr_nonneg _ (agree_le _ _ _ _) _ (agree_le _ _ _ _)
   exact_mod_cast (by linarith : (S.card : ℝ) ≤ E.card)
+
+/-- The means of a row are nonnegative. -/
+theorem avg_row_nonneg (h : IsWeight p q K H S f) (hq : 0 < q) (i t : ℕ) : 0 ≤ avg q (f i) t :=
+  (h.nonneg i 0).trans (avg_zero.symm.le.trans (avg_mono hq (h.nonneg i) (Nat.zero_le t)))
+
+theorem nonempty (hp : 0 < p) (hq : 0 < q) (h : IsWeight p q K H S f) : S.Nonempty := by
+  have h1 : (1 : ℝ) ≤ S.card := by
+    rw [← h.tr_card, ← h.zero]
+    calc f 0 0 = avg q (f 0) 0 := avg_zero.symm
+      _ ≤ avg q (f 0) H := avg_mono hq (h.nonneg 0) (Nat.zero_le H)
+      _ = avg p (fun i => avg q (f i) H) 0 :=
+        (avg_zero (p := p) (g := fun i => avg q (f i) H)).symm
+      _ ≤ avg p (fun i => avg q (f i) H) K := avg_mono hp (fun i => h.avg_row_nonneg hq i H) (Nat.zero_le K)
+  exact Finset.card_pos.1 (by exact_mod_cast zero_lt_one.trans_le h1)
 
 end IsWeight
 

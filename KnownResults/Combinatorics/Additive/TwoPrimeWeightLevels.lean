@@ -1,8 +1,7 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.TwoPrimeWeight
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeight
 public import Mathlib.Data.Nat.Factorization.Basic
-public import Mathlib.Data.Int.ModEq
 public import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -31,6 +30,13 @@ theorem modEq_of_add_mul {b y e z : ℕ} (h : y + q ^ b * e ≡ z [MOD q ^ (b + 
     y ≡ z [MOD q ^ b] := by
   have h1 := h.of_dvd (pow_dvd_pow q (Nat.le_succ b))
   exact (Nat.ModEq.symm (by simp [Nat.ModEq])).trans h1
+
+theorem add_pow_modEq (q d y : ℕ) : y + q ^ d ≡ y [MOD q ^ d] := by simp [Nat.ModEq]
+
+theorem not_add_pow_modEq (hq : 1 < q) (d y : ℕ) : ¬ y + q ^ d ≡ y [MOD q ^ (d + 1)] := fun h => by
+  have h1 : q ^ (d + 1) ∣ q ^ d := by
+    simpa using (Nat.modEq_iff_dvd' (Nat.le_add_right y (q ^ d))).1 h.symm
+  exact absurd ((Nat.pow_dvd_pow_iff_le_right hq).1 h1) (by lia)
 
 theorem exists_digit (hq : 0 < q) {b y z : ℕ} (h : y ≡ z [MOD q ^ b]) :
     ∃ e < q, y + q ^ b * e ≡ z [MOD q ^ (b + 1)] := by
@@ -62,99 +68,6 @@ theorem sum_ite_digit {R : Type*} [AddCommMonoid R] (hq : 0 < q) (b y z : ℕ) (
     exact ite_eq_right fun h2 => hne (digit_unique hq (Finset.mem_range.1 he') he h2 h1)
   · rw [ite_eq_right h]
     exact Finset.sum_eq_zero fun e _ => ite_eq_right fun h1 => h (modEq_of_add_mul h1)
-
-/-! ### Counting by classes -/
-
-/-- The number of points of `S` in the class of `(x, y)` modulo `p ^ i` and `q ^ j`. -/
-def cnt (p q : ℕ) (S : Finset (ℕ × ℕ)) (i j x y : ℕ) : ℕ :=
-  (S.filter fun s => x ≡ s.1 [MOD p ^ i] ∧ y ≡ s.2 [MOD q ^ j]).card
-
-theorem cnt_cast (i j x y : ℕ) : (cnt p q S i j x y : ℝ) = ∑ s ∈ S,
-    (if x ≡ s.1 [MOD p ^ i] then (1 : ℝ) else 0) * if y ≡ s.2 [MOD q ^ j] then 1 else 0 := by
-  rw [cnt, Finset.card_filter]
-  push_cast
-  exact Finset.sum_congr rfl fun s _ => by split_ifs <;> simp_all
-
-@[simp] theorem cnt_zero_zero (x y : ℕ) : cnt p q S 0 0 x y = S.card := by
-  simp [cnt, Nat.modEq_one]
-
-theorem cnt_congr {i j x x' y y' : ℕ} (hx : x ≡ x' [MOD p ^ i]) (hy : y ≡ y' [MOD q ^ j]) :
-    cnt p q S i j x y = cnt p q S i j x' y' := by
-  unfold cnt
-  congr 1
-  exact Finset.filter_congr fun s _ => and_congr ⟨hx.symm.trans, hx.trans⟩ ⟨hy.symm.trans, hy.trans⟩
-
-theorem cnt_mono {i i' j j' x y : ℕ} (hi : i ≤ i') (hj : j ≤ j') :
-    cnt p q S i' j' x y ≤ cnt p q S i j x y :=
-  Finset.card_le_card fun s hs => by
-    rw [Finset.mem_filter] at hs ⊢
-    exact ⟨hs.1, hs.2.1.of_dvd (pow_dvd_pow p hi), hs.2.2.of_dvd (pow_dvd_pow q hj)⟩
-
-theorem cnt_pos_iff {i j x y : ℕ} : 0 < cnt p q S i j x y ↔
-    ∃ s ∈ S, x ≡ s.1 [MOD p ^ i] ∧ y ≡ s.2 [MOD q ^ j] := by
-  simp [cnt, Finset.card_pos, Finset.Nonempty]
-
-theorem cnt_eq_sum_right (hq : 0 < q) (i j x y : ℕ) :
-    cnt p q S i j x y = ∑ e ∈ Finset.range q, cnt p q S i (j + 1) x (y + q ^ j * e) := by
-  have h : ((cnt p q S i j x y : ℕ) : ℝ) =
-      ((∑ e ∈ Finset.range q, cnt p q S i (j + 1) x (y + q ^ j * e) : ℕ) : ℝ) := by
-    push_cast
-    simp only [cnt_cast]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun s _ => by rw [← Finset.mul_sum, sum_ite_digit hq]
-  exact_mod_cast h
-
-theorem cnt_eq_sum_left (hp : 0 < p) (i j x y : ℕ) :
-    cnt p q S i j x y = ∑ e ∈ Finset.range p, cnt p q S (i + 1) j (x + p ^ i * e) y := by
-  have h : ((cnt p q S i j x y : ℕ) : ℝ) =
-      ((∑ e ∈ Finset.range p, cnt p q S (i + 1) j (x + p ^ i * e) y : ℕ) : ℝ) := by
-    push_cast
-    simp only [cnt_cast]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun s _ => by rw [← Finset.sum_mul, sum_ite_digit hp]
-  exact_mod_cast h
-
-theorem ker_succ_mul (p i x y : ℕ) : ker p (i + 1) x y = (p : ℝ) ^ i *
-    (p * (if x ≡ y [MOD p ^ (i + 1)] then 1 else 0) - if x ≡ y [MOD p ^ i] then 1 else 0) := by
-  rw [ker_succ]
-  split_ifs <;> ring
-
-theorem div_succ_zero_iff (hp : 0 < p) {i : ℕ} : Div p q S (i + 1) 0 ↔
-    ∀ x y, p * cnt p q S (i + 1) 0 x y = cnt p q S i 0 x y := by
-  refine forall₂_congr fun x y => ?_
-  have h1 : ∑ s ∈ S, ker p (i + 1) x s.1 * ker q 0 y s.2 =
-      (p : ℝ) ^ i * (p * cnt p q S (i + 1) 0 x y - cnt p q S i 0 x y) := by
-    simp only [cnt_cast, ker_succ_mul, ker_zero, pow_zero, Nat.modEq_one, ite_true, mul_one,
-      ← Finset.mul_sum, Finset.sum_sub_distrib]
-  rw [h1, mul_eq_zero, or_iff_right (pow_ne_zero _ (by exact_mod_cast hp.ne')), sub_eq_zero]
-  exact_mod_cast Iff.rfl
-
-theorem div_zero_succ_iff (hq : 0 < q) {j : ℕ} : Div p q S 0 (j + 1) ↔
-    ∀ x y, q * cnt p q S 0 (j + 1) x y = cnt p q S 0 j x y := by
-  refine forall₂_congr fun x y => ?_
-  have h1 : ∑ s ∈ S, ker p 0 x s.1 * ker q (j + 1) y s.2 =
-      (q : ℝ) ^ j * (q * cnt p q S 0 (j + 1) x y - cnt p q S 0 j x y) := by
-    simp only [cnt_cast, ker_succ_mul, ker_zero, pow_zero, Nat.modEq_one, ite_true, one_mul,
-      ← Finset.mul_sum, Finset.sum_sub_distrib]
-  rw [h1, mul_eq_zero, or_iff_right (pow_ne_zero _ (by exact_mod_cast hq.ne')), sub_eq_zero]
-  exact_mod_cast Iff.rfl
-
-/-- The four-term relation of `Φ_{p^(i+1) q^(j+1)}`, summed. -/
-theorem div_succ_succ_iff (hp : 0 < p) (hq : 0 < q) {i j : ℕ} : Div p q S (i + 1) (j + 1) ↔
-    ∀ x y, p * q * cnt p q S (i + 1) (j + 1) x y + cnt p q S i j x y =
-      q * cnt p q S i (j + 1) x y + p * cnt p q S (i + 1) j x y := by
-  refine forall₂_congr fun x y => ?_
-  have h1 : ∑ s ∈ S, ker p (i + 1) x s.1 * ker q (j + 1) y s.2 =
-      (p : ℝ) ^ i * (q : ℝ) ^ j * ((p * q * cnt p q S (i + 1) (j + 1) x y + cnt p q S i j x y) -
-        (q * cnt p q S i (j + 1) x y + p * cnt p q S (i + 1) j x y)) := by
-    simp only [cnt_cast, ker_succ_mul, Finset.mul_sum, ← Finset.sum_add_distrib,
-      ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun s _ => by ring
-  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne'
-  have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
-  rw [h1, mul_eq_zero, or_iff_right (mul_ne_zero (pow_ne_zero _ hp') (pow_ne_zero _ hq')),
-    sub_eq_zero]
-  exact_mod_cast Iff.rfl
 
 /-! ### Exchanging the two primes -/
 
@@ -189,6 +102,149 @@ theorem IsWeight.swap (h : IsWeight p q K H S f) :
   tr_card := by
     rw [tr_swap, card_swap]
     exact h.tr_card
+
+theorem swap_nonempty : (swap S).Nonempty ↔ S.Nonempty := Finset.map_nonempty
+
+/-! ### Counting by classes -/
+
+/-- The number of points of `S` in the class of `(x, y)` modulo `p ^ i` and `q ^ j`. -/
+def cnt (p q : ℕ) (S : Finset (ℕ × ℕ)) (i j x y : ℕ) : ℕ :=
+  (S.filter fun s => x ≡ s.1 [MOD p ^ i] ∧ y ≡ s.2 [MOD q ^ j]).card
+
+theorem cnt_cast (i j x y : ℕ) : (cnt p q S i j x y : ℝ) = ∑ s ∈ S,
+    (if x ≡ s.1 [MOD p ^ i] then (1 : ℝ) else 0) * if y ≡ s.2 [MOD q ^ j] then 1 else 0 := by
+  rw [cnt, Finset.card_filter]
+  push_cast
+  exact Finset.sum_congr rfl fun s _ => by split_ifs <;> simp_all
+
+theorem cnt_swap (i j x y : ℕ) : cnt q p (swap S) j i y x = cnt p q S i j x y := by
+  have h : (cnt q p (swap S) j i y x : ℝ) = cnt p q S i j x y := by
+    rw [cnt_cast, cnt_cast, sum_swap]
+    exact Finset.sum_congr rfl fun s _ => mul_comm _ _
+  exact_mod_cast h
+
+@[simp] theorem cnt_zero_zero (x y : ℕ) : cnt p q S 0 0 x y = S.card := by
+  simp [cnt, Nat.modEq_one]
+
+theorem cnt_congr {i j x x' y y' : ℕ} (hx : x ≡ x' [MOD p ^ i]) (hy : y ≡ y' [MOD q ^ j]) :
+    cnt p q S i j x y = cnt p q S i j x' y' := by
+  unfold cnt
+  congr 1
+  exact Finset.filter_congr fun s _ => and_congr ⟨hx.symm.trans, hx.trans⟩ ⟨hy.symm.trans, hy.trans⟩
+
+theorem cnt_mono {i i' j j' x y : ℕ} (hi : i ≤ i') (hj : j ≤ j') :
+    cnt p q S i' j' x y ≤ cnt p q S i j x y :=
+  Finset.card_le_card fun s hs => by
+    rw [Finset.mem_filter] at hs ⊢
+    exact ⟨hs.1, hs.2.1.of_dvd (pow_dvd_pow p hi), hs.2.2.of_dvd (pow_dvd_pow q hj)⟩
+
+theorem cnt_pos_iff {i j x y : ℕ} : 0 < cnt p q S i j x y ↔
+    ∃ s ∈ S, x ≡ s.1 [MOD p ^ i] ∧ y ≡ s.2 [MOD q ^ j] := by
+  simp [cnt, Finset.card_pos, Finset.Nonempty]
+
+/-! ### Sums over a class -/
+
+section Sum
+
+/-- The sum of `g` over the points of a class. -/
+def csum (p q : ℕ) (S : Finset (ℕ × ℕ)) (g : ℕ × ℕ → ℕ) (i j x y : ℕ) : ℕ :=
+  ∑ s ∈ S, if x ≡ s.1 [MOD p ^ i] then (if y ≡ s.2 [MOD q ^ j] then g s else 0) else 0
+
+variable {g : ℕ × ℕ → ℕ} {i j x y : ℕ}
+
+theorem csum_eq_sum_left (hp : 0 < p) : csum p q S g i j x y =
+    ∑ e ∈ Finset.range p, csum p q S g (i + 1) j (x + p ^ i * e) y := by
+  unfold csum
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun s _ => (sum_ite_digit hp i x s.1 _).symm
+
+theorem csum_swap :
+    csum q p (swap S) (fun s => g (s.2, s.1)) j i y x = csum p q S g i j x y := by
+  rw [csum, sum_swap]
+  exact Finset.sum_congr rfl fun s _ => by split_ifs <;> rfl
+
+theorem csum_eq_sum_right (hq : 0 < q) : csum p q S g i j x y =
+    ∑ e ∈ Finset.range q, csum p q S g i (j + 1) x (y + q ^ j * e) := by
+  simpa only [csum_swap] using
+    csum_eq_sum_left (S := swap S) (g := fun s => g (s.2, s.1)) (q := p) (j := i) (y := x) hq
+
+theorem csum_eq_of_left {x' : ℕ} (hx : x ≡ x' [MOD p ^ i])
+    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ i] → y ≡ s.2 [MOD q ^ j] → x' ≡ s.1 [MOD p ^ (i + 1)]) :
+    csum p q S g i j x y = csum p q S g (i + 1) j x' y := by
+  refine Finset.sum_congr rfl fun s hs => ?_
+  by_cases hy : y ≡ s.2 [MOD q ^ j]
+  · have h1 : x ≡ s.1 [MOD p ^ i] ↔ x' ≡ s.1 [MOD p ^ (i + 1)] := ⟨fun h1 => h s hs h1 hy,
+      fun h1 => hx.trans (h1.of_dvd (pow_dvd_pow p (Nat.le_succ i)))⟩
+    simp only [h1]
+  · simp [hy]
+
+theorem csum_eq_of_right {y' : ℕ} (hy : y ≡ y' [MOD q ^ j])
+    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ i] → y ≡ s.2 [MOD q ^ j] → y' ≡ s.2 [MOD q ^ (j + 1)]) :
+    csum p q S g i j x y = csum p q S g i (j + 1) x y' := by
+  simpa only [csum_swap] using csum_eq_of_left (S := swap S) (g := fun s => g (s.2, s.1)) (q := p)
+    (j := i) (y := x) hy fun s hs h1 h2 => h _ (mem_swap.1 hs) h2 h1
+
+theorem cnt_eq_csum : cnt p q S i j x y = csum p q S (fun _ => 1) i j x y := by
+  simp only [cnt, Finset.card_filter, csum, ite_and]
+
+theorem cnt_eq_sum_right (hq : 0 < q) (i j x y : ℕ) :
+    cnt p q S i j x y = ∑ e ∈ Finset.range q, cnt p q S i (j + 1) x (y + q ^ j * e) := by
+  simpa only [cnt_eq_csum] using csum_eq_sum_right hq
+
+theorem cnt_eq_sum_left (hp : 0 < p) (i j x y : ℕ) :
+    cnt p q S i j x y = ∑ e ∈ Finset.range p, cnt p q S (i + 1) j (x + p ^ i * e) y := by
+  simpa only [cnt_eq_csum] using csum_eq_sum_left hp
+
+theorem cnt_eq_of_left {x' : ℕ} (hx : x ≡ x' [MOD p ^ i])
+    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ i] → y ≡ s.2 [MOD q ^ j] → x' ≡ s.1 [MOD p ^ (i + 1)]) :
+    cnt p q S i j x y = cnt p q S (i + 1) j x' y := by
+  simpa only [cnt_eq_csum] using csum_eq_of_left hx h
+
+theorem cnt_eq_of_right {y' : ℕ} (hy : y ≡ y' [MOD q ^ j])
+    (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ i] → y ≡ s.2 [MOD q ^ j] → y' ≡ s.2 [MOD q ^ (j + 1)]) :
+    cnt p q S i j x y = cnt p q S i (j + 1) x y' := by
+  simpa only [cnt_eq_csum] using csum_eq_of_right hy h
+
+end Sum
+
+/-! ### Divisors, by counts -/
+
+theorem ker_succ_mul (p i x y : ℕ) : ker p (i + 1) x y = (p : ℝ) ^ i *
+    (p * (if x ≡ y [MOD p ^ (i + 1)] then 1 else 0) - if x ≡ y [MOD p ^ i] then 1 else 0) := by
+  rw [ker_succ]
+  split_ifs <;> ring
+
+theorem div_succ_zero_iff (hp : 0 < p) {i : ℕ} : Div p q S (i + 1) 0 ↔
+    ∀ x y, p * cnt p q S (i + 1) 0 x y = cnt p q S i 0 x y := by
+  refine forall₂_congr fun x y => ?_
+  have h1 : ∑ s ∈ S, ker p (i + 1) x s.1 * ker q 0 y s.2 =
+      (p : ℝ) ^ i * (p * cnt p q S (i + 1) 0 x y - cnt p q S i 0 x y) := by
+    simp only [cnt_cast, ker_succ_mul, ker_zero, pow_zero, Nat.modEq_one, ite_true, mul_one,
+      ← Finset.mul_sum, Finset.sum_sub_distrib]
+  rw [h1, mul_eq_zero, or_iff_right (pow_ne_zero _ (by exact_mod_cast hp.ne')), sub_eq_zero]
+  exact_mod_cast Iff.rfl
+
+theorem div_zero_succ_iff (hq : 0 < q) {j : ℕ} : Div p q S 0 (j + 1) ↔
+    ∀ x y, q * cnt p q S 0 (j + 1) x y = cnt p q S 0 j x y := by
+  rw [← div_swap, div_succ_zero_iff hq, forall_comm]
+  simp only [cnt_swap]
+
+/-- The four-term relation of `Φ_{p^(i+1) q^(j+1)}`, summed. -/
+theorem div_succ_succ_iff (hp : 0 < p) (hq : 0 < q) {i j : ℕ} : Div p q S (i + 1) (j + 1) ↔
+    ∀ x y, p * q * cnt p q S (i + 1) (j + 1) x y + cnt p q S i j x y =
+      q * cnt p q S i (j + 1) x y + p * cnt p q S (i + 1) j x y := by
+  refine forall₂_congr fun x y => ?_
+  have h1 : ∑ s ∈ S, ker p (i + 1) x s.1 * ker q (j + 1) y s.2 =
+      (p : ℝ) ^ i * (q : ℝ) ^ j * ((p * q * cnt p q S (i + 1) (j + 1) x y + cnt p q S i j x y) -
+        (q * cnt p q S i (j + 1) x y + p * cnt p q S (i + 1) j x y)) := by
+    simp only [cnt_cast, ker_succ_mul, Finset.mul_sum, ← Finset.sum_add_distrib,
+      ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun s _ => by ring
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne'
+  have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
+  rw [h1, mul_eq_zero, or_iff_right (mul_ne_zero (pow_ne_zero _ hp') (pow_ne_zero _ hq')),
+    sub_eq_zero]
+  exact_mod_cast Iff.rfl
 
 /-! ### Levels -/
 
@@ -243,16 +299,7 @@ theorem pow_levR_dvd (hq : 0 < q) : q ^ (levR p q H S).card ∣ S.card := by
       by_cases h : b + 1 ∈ levR p q H S
       · have h1 : (levR p q H S).filter (b < ·) =
             insert (b + 1) ((levR p q H S).filter (b + 1 < ·)) := by
-          ext j
-          simp only [Finset.mem_filter, Finset.mem_insert]
-          constructor
-          · rintro ⟨h2, h3⟩
-            rcases (Nat.succ_le_of_lt h3).eq_or_lt with h4 | h4
-            · exact Or.inl h4.symm
-            · exact Or.inr ⟨h2, h4⟩
-          · rintro (rfl | ⟨h2, h3⟩)
-            · exact ⟨h, Nat.lt_succ_self b⟩
-            · exact ⟨h2, by lia⟩
+          grind
         rw [h1, Finset.card_insert_of_notMem (by simp), pow_succ',
           ← (div_zero_succ_iff hq).1 (mem_levR.1 h).2 0 y]
         exact mul_dvd_mul_left _ (ih y)
@@ -320,16 +367,7 @@ theorem card_digits (hp : 0 < p) (I : Finset ℕ) (k : ℕ) :
     split_ifs with h
     · have h1 : (I.filter fun i => 1 ≤ i ∧ i ≤ k + 1) =
           insert (k + 1) (I.filter fun i => 1 ≤ i ∧ i ≤ k) := by
-        ext j
-        simp only [Finset.mem_filter, Finset.mem_insert]
-        constructor
-        · rintro ⟨h2, h3⟩
-          rcases h3.2.eq_or_lt with h4 | h4
-          · exact Or.inl h4
-          · exact Or.inr ⟨h2, by lia⟩
-        · rintro (rfl | ⟨h2, h3⟩)
-          · exact ⟨h, by lia⟩
-          · exact ⟨h2, by lia⟩
+        grind
       rw [Finset.card_image_of_injOn (injOn_digits hp I k), Finset.card_product, ih,
         Finset.card_range, h1, Finset.card_insert_of_notMem (by simp), pow_succ]
     · rw [ih]

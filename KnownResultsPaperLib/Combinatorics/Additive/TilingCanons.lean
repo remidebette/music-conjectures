@@ -5,7 +5,6 @@ public import PaperLib.Combinatorics.IntegerTiling.Tijdeman
 public import PaperLib.Combinatorics.IntegerTiling.RealMask
 public import PaperLib.Analysis.Fourier.SpectralMeasure.TileSpectrum
 public import KnownResults.Analysis.Fourier.ZModPeriodicSet
-public import Mathlib.Analysis.Fourier.ZMod
 
 /-!
 # Rhythmic tiling canons, Vuza canons and the pulse cycle of 72 pulses

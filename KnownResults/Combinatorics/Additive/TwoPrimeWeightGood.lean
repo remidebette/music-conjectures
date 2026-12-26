@@ -1,6 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.TwoPrimeWeightDigit
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightDigit
 
 /-!
 # A set with a weight has the divisors of a tile
@@ -95,9 +95,7 @@ theorem IsWeight.good (hp : p.Prime) (hq : q.Prime) (hpq : p < q) (h : IsWeight 
     exact h.good_zero_left hp.pos hq.one_lt
   | succ n ih =>
     have hS := h.nonempty hp.pos hq.pos
-    have hS' : (TwoPrime.swap S).Nonempty := by
-      rw [← Finset.card_pos, card_swap]
-      exact hS.card_pos
+    have hS' := swap_nonempty.2 hS
     rcases Nat.eq_zero_or_pos K with rfl | hK
     · exact h.good_zero_left hp.pos hq.one_lt
     rcases Nat.eq_zero_or_pos H with rfl | hH

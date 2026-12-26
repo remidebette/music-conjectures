@@ -1,6 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.TwoPrimeWeightReduction
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightReduction
 
 /-!
 # Where the transform of a weight can be positive
@@ -23,12 +23,6 @@ arXiv:2612.15147v1, Theorem 5.1 pp. 13-14 and Lemma 5.3 p. 15.
 namespace TilingCanons.TwoPrime
 
 variable {p q K H : ℕ} {S : Finset (ℕ × ℕ)} {f : ℕ → ℕ → ℝ}
-
-theorem cnt_swap (i j x y : ℕ) : cnt q p (swap S) j i y x = cnt p q S i j x y := by
-  have h : (cnt q p (swap S) j i y x : ℝ) = cnt p q S i j x y := by
-    rw [cnt_cast, cnt_cast, sum_swap]
-    exact Finset.sum_congr rfl fun s _ => mul_comm _ _
-  exact_mod_cast h
 
 /-- The transform off the multiples of `p`, as a transform in one variable. -/
 theorem tr_zero_left (hK : 1 ≤ K) (b : ℕ) :
@@ -87,20 +81,10 @@ is empty. -/
 theorem exists_empty_class (hq : 1 < q) {d y y' : ℕ} (hy : y ≡ y' [MOD q ^ d])
     (h : ∀ s ∈ S, y ≡ s.2 [MOD q ^ d] → y' ≡ s.2 [MOD q ^ (d + 1)]) :
     ∃ z, y ≡ z [MOD q ^ d] ∧ ∀ s ∈ S, ¬ z ≡ s.2 [MOD q ^ (d + 1)] := by
-  have hlow : y' + q ^ d ≡ y' [MOD q ^ d] := by simp [Nat.ModEq]
+  have hlow := add_pow_modEq q d y'
   refine ⟨y' + q ^ d, hy.trans hlow.symm, fun s hs h1 => ?_⟩
   have h2 := h s hs (hy.trans (hlow.symm.trans (h1.of_dvd (pow_dvd_pow q (Nat.le_succ d)))))
-  have h3 : q ^ (d + 1) ∣ q ^ d := by
-    simpa using (Nat.modEq_iff_dvd' (Nat.le_add_right y' (q ^ d))).1 (h2.trans h1.symm)
-  exact absurd ((Nat.pow_dvd_pow_iff_le_right hq).1 h3) (by lia)
-
-theorem cnt_eq_of_class {i d x y y' : ℕ} (hy : y ≡ y' [MOD q ^ d])
-    (h : ∀ s ∈ S, y ≡ s.2 [MOD q ^ d] → y' ≡ s.2 [MOD q ^ (d + 1)]) :
-    cnt p q S i d x y = cnt p q S i (d + 1) x y' := by
-  unfold cnt
-  congr 1
-  refine Finset.filter_congr fun s hs => and_congr_right fun _ => ⟨h s hs, fun h1 => ?_⟩
-  exact hy.trans (h1.of_dvd (pow_dvd_pow q (Nat.le_succ d)))
+  exact not_add_pow_modEq hq d y' (h1.trans h2.symm)
 
 theorem cnt_eq_zero {i d x y : ℕ} (h : ∀ s ∈ S, ¬ y ≡ s.2 [MOD q ^ d]) :
     cnt p q S i d x y = 0 := by
@@ -150,16 +134,7 @@ theorem numR_succ_of_mem {d : ℕ} (h : d + 1 ∈ levR p q H S) :
     numR p q H S (d + 1) = numR p q H S d + 1 := by
   have h1 : (levR p q H S).filter (· ≤ d + 1) =
       insert (d + 1) ((levR p q H S).filter (· ≤ d)) := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_insert]
-    constructor
-    · rintro ⟨h2, h3⟩
-      rcases h3.eq_or_lt with h4 | h4
-      · exact Or.inl h4
-      · exact Or.inr ⟨h2, by lia⟩
-    · rintro (rfl | ⟨h2, h3⟩)
-      · exact ⟨h, le_rfl⟩
-      · exact ⟨h2, by lia⟩
+    grind
   rw [numR, h1, Finset.card_insert_of_notMem (by simp), numR]
 
 theorem numR_succ_of_notMem {d : ℕ} (h : d + 1 ∉ levR p q H S) :
@@ -192,7 +167,7 @@ theorem Full.succ_of_class {d y y' : ℕ} (h : Full p q H S d y)
     (h' : ∀ s ∈ S, y ≡ s.2 [MOD q ^ d] → y' ≡ s.2 [MOD q ^ (d + 1)]) :
     Full p q H S (d + 1) y' := by
   unfold Full at h ⊢
-  rw [numR_succ_of_notMem hd, ← cnt_eq_of_class hy h', h]
+  rw [numR_succ_of_notMem hd, ← cnt_eq_of_right hy fun s hs _ => h' s hs, h]
 
 /-- Refining the class of `y` step by step, up to `q ^ L`: at a level it splits equally, at a
 missing level it stays in one class or lies in one class modulo `p`. -/
@@ -237,7 +212,7 @@ theorem false_of_refine (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hS : S.No
       rw [cnt_eq_sum_right hq.pos, Finset.mul_sum]
       exact Finset.dvd_sum fun e _ => hC _ (by simp [Nat.ModEq]) x)
     (fun d _ y y' hy h5 hC x => by
-      rw [cnt_eq_of_class hy h5]
+      rw [cnt_eq_of_right hy fun s hs _ => h5 s hs]
       exact hC x)
     (Nat.zero_le L) 0 (full_zero 0) 0
   have h1 := (div_succ_zero_iff hp.pos).1 h10 0 0
@@ -313,17 +288,8 @@ theorem exists_last_level (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hS : S.
     hpos.ne' (tr_eq_zero_of_mem hp hq hpq hS h hK h10 h1)
   refine ⟨L, hlt, hnot, h.div 1 hK (L + 1) hlt (by lia) fun h1 => ?_, hpos⟩
   -- the later means vanish, so the mean at `L` comes from the entry `L + 1`
-  have h2 : ∀ d ≤ H, L + 1 ≤ d → avg q (fun j => f 0 j - f 1 j) d = 0 := by
-    intro d hd
-    induction hd using Nat.decreasingInduction with
-    | self => exact fun _ => hmax H hlt le_rfl
-    | of_succ k hk ih =>
-      intro hLk
-      have h3 := mul_avg (p := q) (g := fun j => f 0 j - f 1 j) hk
-      rw [hmax k (by lia) hk.le, ih (by lia), mul_zero, add_zero] at h3
-      exact (mul_eq_zero.1 h3).resolve_left (by exact_mod_cast hq.ne_zero)
   have h3 := avg_succ (p := q) (g := fun j => f 0 j - f 1 j) (d := L)
-  rw [h2 (L + 1) hlt le_rfl] at h3
+  rw [avg_eq_zero_of_tr1 hq.ne_zero (fun b hb hLb => hmax b hLb hb) hlt] at h3
   rw [tr_zero_left hK, tr1_of_lt hlt] at hpos
   simp only [h1, eq_zero_of_notMem_levR h (by lia) hnot, sub_zero, mul_zero, add_zero] at h3 hpos
   exact hpos.ne h3
@@ -367,7 +333,7 @@ theorem dvd_and_dvd_or_pos (hp : p.Prime) (hq : q.Prime) (hS : S.Nonempty)
         rw [cnt_eq_sum_right hq.pos, Finset.mul_sum]
         exact Finset.dvd_sum fun e _ => ((hC' e).2.resolve_right fun h2 => h1 ⟨e, h2⟩) x
   · intro d _ y y' hy h5 hC
-    simpa only [cnt_eq_of_class hy h5] using hC
+    simpa only [cnt_eq_of_right hy fun s hs _ => h5 s hs] using hC
 
 theorem full_one (hq : 0 < q) (h1 : 1 ∈ levR p q H S) (y : ℕ) : Full p q H S 1 y :=
   (full_zero 0).succ_of_mem hq h1 (by simp [Nat.modEq_one])
@@ -382,9 +348,7 @@ theorem cnt_one_one_pos (hp : p.Prime) (hq : q.Prime) (hpq : p < q) (hS : S.None
     0 < cnt p q S 1 1 x y := by
   have hK := (mem_levL.1 h10).1.2
   have hH := (mem_levR.1 h01).1.2
-  have hS' : (swap S).Nonempty := by
-    rw [← Finset.card_pos, card_swap]
-    exact hS.card_pos
+  have hS' := swap_nonempty.2 hS
   have h01' : 1 ∈ levR q p K (swap S) := by rwa [levR_swap]
   obtain ⟨L, hL, hLn, hLd, hLp⟩ := exists_last_level hp hq hpq.ne hS h hK (mem_levL.1 h10).2 hrow
   obtain ⟨L', hL', hLn', hLd', hLp'⟩ := exists_last_level hq hp hpq.ne' hS' h.swap hH

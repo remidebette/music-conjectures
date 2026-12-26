@@ -1,6 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.TwoPrimeWeightLevels
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightLevels
 
 /-!
 # Two reductions to a shorter cycle, for sets with a weight
@@ -150,18 +150,10 @@ theorem card_eq_sum_slice (hp : 0 < p) :
 /-- If the transform of a table vanishes, so does the table. -/
 theorem eq_zero_of_tr1 {n : ℕ} {g : ℕ → ℝ} (hq : 1 < q) (h : ∀ b ≤ n, tr1 q n g b = 0) {j : ℕ}
     (hj : j ≤ n) : g j = 0 := by
-  have hn : ∀ b ≤ n, 0 ≤ tr1 q n g b := fun b hb => (h b hb).ge
-  have h0 : ∀ d ≤ n, avg q g d = 0 := by
-    intro d hd
-    induction hd using Nat.decreasingInduction with
-    | self => exact h n le_rfl
-    | of_succ k hk ih =>
-      have h1 := mul_avg (p := q) (g := g) hk
-      rw [ih, h k hk.le, mul_zero, add_zero] at h1
-      exact (mul_eq_zero.1 h1).resolve_left (by exact_mod_cast (by lia : q ≠ 0))
+  have h0 : avg q g 0 = 0 := avg_eq_zero_of_tr1 (by lia) (fun b hb _ => h b hb) (Nat.zero_le n)
   cases j with
-  | zero => simpa using h0 0 (Nat.zero_le n)
-  | succ j => exact eq_zero_of_avg hq hn (h0 0 (Nat.zero_le n)) (Nat.zero_le j) hj
+  | zero => simpa using h0
+  | succ j => exact eq_zero_of_avg hq (fun b hb => (h b hb).ge) h0 (Nat.zero_le j) hj
 
 theorem tr1_sub (n a : ℕ) (g g' : ℕ → ℝ) :
     tr1 q n (fun j => g j - g' j) a = tr1 q n g a - tr1 q n g' a := by
@@ -467,18 +459,14 @@ theorem div_of_determined (hq : 1 < q) (hdet : Determined q u S) {i j : ℕ}
     intro x r
     by_cases hr : ∃ s₀ ∈ S, r ≡ s₀.2 [MOD q ^ u]
     · obtain ⟨s₀, h₀, hr⟩ := hr
-      have hlow : s₀.2 + q ^ u ≡ s₀.2 [MOD q ^ u] := by simp [Nat.ModEq]
+      have hlow := add_pow_modEq q u s₀.2
       have h1 := h x (s₀.2 + q ^ u)
       have h2 : ∀ s ∈ S, ker p i x s.1 * ker q (u + 1) (s₀.2 + q ^ u) s.2 =
           -(q : ℝ) ^ u * (ker p i x s.1 * (if r ≡ s.2 [MOD q ^ u] then 1 else 0)) := by
         intro s hs
-        have h3 : ¬ s₀.2 + q ^ u ≡ s.2 [MOD q ^ (u + 1)] := fun h3 => by
-          have h4 := h3.trans (hdet _ h₀ _ hs (hlow.symm.trans
-            (h3.of_dvd (pow_dvd_pow q (Nat.le_succ u))))).symm
-          have h5 : q ^ (u + 1) ∣ q ^ u := by
-            have := (Nat.modEq_iff_dvd' (Nat.le_add_right s₀.2 (q ^ u))).1 h4.symm
-            simpa using this
-          exact absurd ((Nat.pow_dvd_pow_iff_le_right hq).1 h5) (by lia)
+        have h3 : ¬ s₀.2 + q ^ u ≡ s.2 [MOD q ^ (u + 1)] := fun h3 =>
+          not_add_pow_modEq hq u s₀.2 (h3.trans (hdet _ h₀ _ hs (hlow.symm.trans
+            (h3.of_dvd (pow_dvd_pow q (Nat.le_succ u))))).symm)
         have h4 : s₀.2 + q ^ u ≡ s.2 [MOD q ^ u] ↔ r ≡ s.2 [MOD q ^ u] :=
           ⟨fun h4 => hr.trans (hlow.symm.trans h4), fun h4 => hlow.trans (hr.symm.trans h4)⟩
         rw [ker_succ, ite_eq_right h3]

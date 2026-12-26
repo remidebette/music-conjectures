@@ -12,6 +12,12 @@ public import KnownResults.Computability.OmegaAutomata.ParityCycles
 public import KnownResults.Computability.OmegaAutomata.LatestAppearance
 public import KnownResults.Computability.OmegaAutomata.MullerToParity
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeight
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightDigit
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightGood
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightLevels
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightReduction
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightSupport
 public import KnownResults.Combinatorics.Additive.CyclicMultiplier
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
