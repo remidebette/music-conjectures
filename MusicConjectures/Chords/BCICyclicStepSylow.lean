@@ -17,7 +17,8 @@ Two cases of `CyclicStep N` that need Sylow's theorem only, `ℓ` being the larg
 With `dihedralStep_of_cyclicStep` and `isBCI_of_dihedralStep`, the first gives `isBCI_of_lt`:
 `ZMod n` is a BCI note clock for `n` squarefree when each prime `ℓ` of `n` is larger than the
 product of the primes of `n` below it, **with no hypothesis left**. For three primes `p < q < r` the
-condition is `p q < r` (`isBCI_mul_mul`): 42, 66 and 78 notes, for instance, but not 30 or 70.
+condition is `p q < r` (`isBCI_mul_mul`): 42, 66 and 78 notes, for instance, but not 30 or 70 (for
+30 see `BCIPrimeSucc.lean`).
 
 The proofs on paper are in `notes/problems/bci-4m-dihedral-step.md`, sections 1 and 2.4.
 -/

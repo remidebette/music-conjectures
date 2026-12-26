@@ -21,8 +21,13 @@ cyclic groups of `N` points, for every `N`. `BCICyclicStepSylow.lean` proves `Cy
 `ℓ` the largest prime of `N`, and when `N` is a power of a prime, by Sylow's theorem. So `isBCI_of_lt`: for
 `n` squarefree, **`Z_n` is BCI with no hypothesis when each prime of `n` is larger than the product of the
 primes of `n` below it** (`pqr` with `p < q < r` and `pq < r`: `isBCI_mul_mul`). Up to 100 the new numbers
-are 42, 66 and 78; the squarefree numbers left with the hypothesis are 30 (`CyclicStep 30`) and 70
-(`CyclicStep 70`).
+are 42, 66 and 78.
+
+**30 and 182 notes, with no hypothesis.** `isBCI_30`, `isBCI_182` (`BCIPrimeSucc.lean`), from
+`isBCI_of_prime_pred`: `n = ℓ(ℓ + 1)` squarefree, `ℓ` and `n − 1` prime, `ℓ + 1` not prime, and the cyclic step for
+the divisors of `ℓ + 1`. `CyclicStep 30` itself is not proved: the first step is made in the group of the web,
+which keeps a partition unless the chord is trivial. The proof on paper and what is left are in
+`bci-cyclic-step-lean.md`. Up to 100, the squarefree number left with a hypothesis is 70 (`CyclicStep 70`).
 
 **`4m` notes, and the whole conjecture.** `isBCI_four_mul_of_cyclicStep` (`BCIOfCyclicStep.lean`): for `m`
 odd and squarefree, `Z_{4m}` is BCI given `CyclicStep d` for the divisors `d` of `4m` other than 1, 4 and the
@@ -103,6 +108,9 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 20 | The cyclic step for `N < ℓ²` and for prime powers, BCI with no hypothesis: `cyclicStep_of_lt_sq`, `dihedralStep_of_lt_sq`, `cyclicStep_prime_pow`, `isBCI_of_lt`, `isBCI_mul_mul` | same, sections 1 and 2.4 | `BCICyclicStepSylow` |
 | 21 | The repairing flip at the level 4, and the induction for all families of levels: `exists_flip`, `exists_conj_pow_eq_shift` | `bci-4m.md` section 9.3 | `BCIFlip` |
 | 22 | BCI for `4m` notes, the whole conjecture given the cyclic step, `4pq` with no hypothesis: `isBCI_four_mul_of_cyclicStep`, `bciNoteClockConjecture_of_cyclicStep`, `isBCI_four_mul_of_lt`, `isBCI_four_mul_mul` | `bci-4m.md` | `BCIOfCyclicStep` |
+| 23 | Transitive groups on `ℓ + 1` points with an element of order `ℓ`; the step on `ℓ` blocks of `ℓ + 1` points: `exists_normalizes_not_commute`, `exists_conj_eq_of_succ` | `bci-cyclic-step-lean.md` section 3 | `BCIDegreeSucc`, `BCICyclicStepSucc` |
+| 24 | The step on `ℓ(ℓ + 1)` points for a group with a block system: `exists_step_of_blocks` | same, sections 2 and 3 | `BCICyclicStepBlocks` |
+| 25 | BCI for 30 and 182 notes with no hypothesis: `isBCI_of_prime_pred`, `isBCI_30`, `isBCI_182` | same, sections 2 and 3 | `BCIPrimeSucc` |
 
 *Not formalised:* the cyclic step for the other `N` (Muzychuk).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),

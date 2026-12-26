@@ -36,7 +36,7 @@ referees read the dihedral step; one read the `4k` part, and a second checked it
 - **The adaptation of the proof of DMMS** (section 6), case by case as for Lemma 4.1. The reduction of
   section 2 makes it unnecessary; the table records which cases would go through as they stand.
 
-Section 9 says what was refereed: all that the main result uses. Nothing here is in Lean; section 7 proposes the Lean statements.
+Section 9 says what was refereed: all that the main result uses. Theorem B, Corollary A1 and section 2.4 are in Lean (section 7); the rest is not.
 
 ## 0. Notation
 
@@ -511,11 +511,14 @@ On this route the obstruction is concrete: `N = 12` with a minimal system of blo
 primitive sides. Section 3 settles both. `w12` covers all `C' ≤ S_4 ≀ S_3`, so it covers the first case
 whether or not it is minimal.
 
-## 7. Proposed Lean statements (not written in the Lean files)
+## 7. The Lean statements
 
-Three statements would make the cyclic step the only hypothesis: `CyclicStep N` (a definition),
-`dihedralStep_of_cyclicStep` (Theorem B) and `cyclicStep_of_lt_sq` (Corollary A1). Muzychuk's theorem would
-then enter as the hypothesis `CyclicStep`, a statement on one cycle, never as an axiom.
+In `BCICyclicStep.lean`: `CyclicStep N` (a definition) and `dihedralStep_of_cyclicStep` (Theorem B). In
+`BCICyclicStepSylow.lean`: `cyclicStep_of_lt_sq` and `dihedralStep_of_lt_sq` (Corollary A1),
+`cyclicStep_prime_pow` (section 2.4), and `isBCI_of_cyclicStep`, which makes the cyclic step the only
+hypothesis of the squarefree theorem. Muzychuk's theorem enters as the hypothesis `CyclicStep`, a statement on
+one cycle, never as an axiom. For `n` squarefree with each prime larger than the product of those below it,
+no hypothesis is left (`isBCI_of_lt`; 42, 66 and 78 notes).
 
 ```lean
 /-- The cyclic step for degree `N`: two regular cyclic groups of degree `N` in `H`; some conjugate in
@@ -531,11 +534,11 @@ theorem cyclicStep_of_lt_sq : (∀ ℓ, ℓ.Prime → ℓ ∣ N → (∀ q, q.Pr
     CyclicStep N                                       -- Lemma A, Corollary A1
 theorem dihedralStep_of_lt_sq : (same hypothesis) → DihedralStep N   -- Corollary A1
 theorem dihedralStep_of_cyclicStep : CyclicStep N → DihedralStep N    -- Theorem B
+theorem cyclicStep_prime_pow : p.Prime → ∀ a, CyclicStep (p ^ a)      -- section 2.4
 ```
 
-`dihedralStep_of_cyclicStep` restricts `H_0 = closure {r, r'}` and the stabiliser of `𝒫_0` to the two
-sides (`Equiv.Perm.subtypePerm`); Sylow's theorem and the restriction are in Mathlib. With these,
-`isBCI_of_dihedralStep` could take `CyclicStep` as its hypothesis. `CyclicStep 12` could be proved
+The proof of `dihedralStep_of_cyclicStep` restricts `H_0 = closure {r, r'}` and the stabiliser of `𝒫_0` to the two
+sides (`Equiv.Perm.subtypePerm`). `CyclicStep 12` is not in Lean: it could be proved
 from the case analysis of section 3 with Jones's theorem as a hypothesis, but the 1728 cases need a
 certificate (a witness `h` for each), not `native_decide`. Without that hypothesis one would need a
 certificate for the 211,012 classes of the exhaustive computation.

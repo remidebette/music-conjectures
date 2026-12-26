@@ -1,0 +1,162 @@
+# Removing the last hypothesis of the BCI theorem in Lean: `CyclicStep`
+
+`bciNoteClockConjecture_of_cyclicStep` (`BCIOfCyclicStep.lean`) proves the whole conjecture of
+[`bci-note-clocks.md`](bci-note-clocks.md) from one hypothesis, `CyclicStep N` (`BCICyclicStep.lean`), called
+`(M_N)` in [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) (the *step note* below). This note says what a
+proof of it in Lean would need, route by route, and which note clocks each piece frees.
+
+**Verdict.**
+- *For every `N`: not within reach now.* Every known proof goes through the list of primitive groups with a
+  regular cyclic subgroup, or an equivalent. Axiom Math's formalisation gives the list of finite simple groups, but
+  the way from there to the primitive groups is in no library searched (section 1).
+- *For the sizes that come first: within reach, and with no classification.* Up to 200 only 12 numbers are left. Section 3 gives
+  an elementary proof of the step for blocks of `ℓ + 1` points. With a counting argument on the web it frees
+  **30 and 182, now in Lean with no hypothesis** (`isBCI_30`, `isBCI_182`, `BCIPrimeSucc.lean`).
+
+## 0. What is left up to 200
+
+`CyclicStep N` is in Lean for `N < ℓ²` (`ℓ` the largest prime of `N`) and for prime powers. The numbers of the
+conjecture up to 200 that these cases do not reach are the following, with the steps each one needs. 30 and 182 are
+now proved another way (section 3); the ten others keep a hypothesis.
+
+| `n` | steps not proved | symmetric designs the size allows |
+|---|---|---|
+| 30 | 30 | none (`n − 1` prime) |
+| 60 | 12, 30, 60 | none (`n − 1` prime) |
+| 70 | 70 | (70, 24, 8) |
+| 84 | 12, 84 | none (`n − 1` prime) |
+| 105 | 105 | (105, 40, 15) |
+| 132 | 12, 132 | none (`n − 1` prime) |
+| 140 | 70, 140 | none (`n − 1` prime) |
+| 154 | 154 | (154, 18, 2) |
+| 156 | 12 | not needed |
+| 165 | 165 | (165, 41, 10) |
+| 182 | 182 | none (`n − 1` prime) |
+| 195 | 195 | (195, 97, 48) |
+
+The last column lists the `(v, k, λ)` with `v = n`, `2 ≤ k ≤ n/2`, `λ(v − 1) = k(k − 1)`, and `k − λ` a square when `v` is even
+(Schützenberger's condition). It says when a chord can have a 2-transitive web group (section 2). It does not say that such
+a design, or a cyclic one, exists.
+
+## 1. What the libraries have
+
+Searched: Mathlib, Tau Ceti and PaperLib at the pins of this repository, and AxiomMath/CFSG at commit `a41915e`
+(Lean 4.37.0), through GitHub, by file names and code search. A code search can miss a statement.
+
+| needed | found |
+|---|---|
+| classification of finite simple groups | AxiomMath/CFSG, `CFSG.Certified.classification_finite_simple_groups` (`CFSG/Certified/Classification.lean`); about 12 GB, and a build of the order of a day by its README |
+| Burnside–Schur | `CFSG.burnside_schur`, copied here in `CFSG/Permutation/BurnsideSchur/` |
+| list of 2-transitive groups, of primitive groups with a regular cyclic subgroup (Jones), Feit's or Kantor's theorems | **not found** in any of them |
+| O'Nan–Scott | not found in general; AxiomMath/CFSG has the socle computations for one case (`CFSG/Holt/General/AltRecPrimitiveONanScott.lean`) |
+| socle of a 2-transitive group: regular elementary abelian, or simple | Tau Ceti, `GroupTheory/GroupAction/Primitive/MultipleTransitivity.lean` |
+| a transitive group with a cycle that fixes one point is 2-transitive | Tau Ceti, `Equiv.Perm.is_two_pretransitive_of_isCycle_mem_of_existsUnique_fixedPoint` (`GroupTheory/Perm/MultipleTransitivity.lean`) |
+| Jordan: a primitive group with a `p`-cycle, `p` prime, and three fixed points or more contains the alternating group | Tau Ceti, `alternatingGroup_le_of_isPreprimitive_of_isCycle_mem` (`GroupTheory/Perm/Jordan.lean`); Mathlib has the cases of a transposition and a 3-cycle only |
+| on `p + 1` points, not a prime power, each normal subgroup `≠ 1` of a transitive group with an element of order `p` has order divisible by `p` | Tau Ceti, `prime_dvd_natCard_of_normal_of_card_eq_succ` (`GroupTheory/GroupAction/Simple/PrimeSucc.lean`) |
+| Burnside's transfer theorem | Mathlib, `GroupTheory/Transfer.lean` |
+| Zsigmondy's theorem, Singer cycles | PaperLib (AI-written, agent-reviewed), `NumberTheory/Cyclotomic/Zsigmondy.lean`, `Combinatorics/DifferenceSet/Singer*.lean` |
+
+*The missing link.* From the simple groups to the 2-transitive groups one needs, for each family of simple groups, its
+subgroups of small index. AxiomMath/CFSG recognises simple groups from the inside (centralisers, local
+subgroups); it does not list their maximal subgroups. For groups with a regular cyclic subgroup one
+could ask less, the factorisations with a cyclic factor, but these are not there either. This is the hard core
+of every route that aims at all `N`.
+
+## 2. The routes
+
+**R1. Muzychuk's theorem as cited** (step note, 2.3). Lean statement: *a minimal group is solvable* (Theorem 1.8, p. 593),
+and the chain of blocks (Theorem 4.9, p. 603). The proof of 1.8 rests on the classification through the list above.
+Not feasible now.
+
+**R2. Theorem 1.8 as the only citation** (step note, 10 (a)). To formalise: `(M_n)` for every **solvable** `H`. Pieces:
+- Theorem D of the step note, the induction on block systems (section 3, first two items), about 300 lines;
+- Lemma F, a solvable primitive group with a regular cycle has prime degree or degree 4: about 150 lines; the regular normal
+  subgroup is in Tau Ceti;
+- the case `k = 12` with blocks of 4 points: 1728 groups, each with a witness, or an argument on `S_4 ≀ S_3`. 100 to 200 lines.
+
+Feasible, 600 to 800 lines, no new dependency. It would replace `CyclicStep` by the exact statement of Theorem 1.8. **It
+frees no number:** solvability of the group at hand is what the citation provides.
+
+**R3. By size, from block systems.** By Theorem D, `(M_N)` needs only primitive groups and groups
+with `ℓ` blocks of `N/ℓ > ℓ` points. For a web more is true:
+
+- *Primitive groups never matter when `n − 1` is prime.* If the group of the web of a chord `A` on `n` notes is
+  primitive, `n` composite, then `A` is a difference set (`exists_diffCount_eq_of_isPreprimitive`, in Lean here), so
+  `|A|(|A| − 1) = λ(n − 1)`. If `n − 1` is prime, `|A|` is 0, 1, `n − 1` or `n`: such chords are affine images of each
+  other when they have the same size. So at the top level `N = n` the group can be taken imprimitive. This does not apply to the lower levels, where
+  the group is a quotient and not the group of a web; for `n = 30` and 182 they are covered by `N < ℓ²`.
+- *Blocks of `ℓ + 1` points* need no list: section 3. This gives **30 = 5·6 and 182 = 13·14**, and the top level
+  of 132 = 11·12.
+- *Blocks of `m'` points with `ℓ + 3 ≤ m' < 2ℓ`*: an element of order `ℓ` of the block group is an `ℓ`-cycle with three fixed points or
+  more, so the block group contains the alternating group by Jordan's theorem in Tau Ceti. This is the case of 70 (10 points,
+  `ℓ = 7`), 84 (12, 7), 154 (14, 11) and 165 (15, 11). To write on paper first; about 300 lines after section 3.
+- *What is left after that:* the primitive case for 70, 154, 165 (no cyclic difference set with the parameters of the
+  table, or equivalence of those there are); 60 (12 points, `ℓ = 5`), 140 (20, 7) and 105 (15, 7), where an element of order `ℓ`
+  can have two cycles; 195 (15, 13), where a 13-cycle has two fixed points.
+
+*Primitive of degree `d` with a `d`-cycle, for `d` = 6, 10, 12, …:* the list itself is not needed by the argument
+above. The degree 12 below is the exception.
+
+**R4. `CyclicStep 12`.** It is a lower level of 60, 84, 132 and 156, so it is needed for every group.
+- *By computation:* 211,012 classes, each with a word in `c`, `c'` as a witness. Tens of millions of permutation products
+  in the kernel, and a table of several MB. Not reasonable in CI.
+- *By structure:* blocks of 2, 3 or 6 points follow from Theorem D and `N < ℓ²`; blocks of 4 points are the 1728 groups of R2.
+  A primitive group is 2-transitive (Burnside–Schur) and contains an odd permutation. If the orbits of a Sylow
+  3-subgroup all have 3 points, nothing is left to prove. Otherwise one has 9 points, and one has to separate the
+  symmetric group from groups like `M_12`, which has such a Sylow subgroup and no 12-cycle. No short argument is known to us; it is the hard part. A
+  guess: 400 to 800 lines.
+
+## 3. Blocks of `ℓ + 1` points
+
+**Proposition** [in Lean: `exists_conj_eq_of_succ`, `exists_step_succ`]. *Let `ℓ ≥ 5` be prime, `ℓ + 1` not a prime power, `N = ℓ(ℓ + 1)`, and let `H` be a
+group of permutations of `N` points with regular cyclic subgroups `⟨c⟩`, `⟨c'⟩` that have a common block system of `H` with `ℓ`
+blocks of `ℓ + 1` points. Then some `h ∈ H` carries the orbits of the subgroup of order `ℓ` of `⟨c'⟩` to those of `⟨c⟩`.*
+
+*Proof.* Put `u = c^(ℓ+1)`, `z = c^ℓ`, and `u'`, `z'` for `c'`. Let `K` be the group of the elements of `H` that keep each block. Then
+`z, z' ∈ K` are `(ℓ+1)`-cycles on each block, and `u`, `u'`, of order `ℓ`, permute the `ℓ` blocks in one cycle.
+
+1. *Sylow.* After a conjugation in `H`, `u` and `u'` lie in one Sylow `ℓ`-subgroup `P` of `H`. The action on the blocks has Sylow
+   `ℓ`-subgroups of order `ℓ`, so, changing the generator `u'`, `u' = v u` with `v ∈ V = P ∩ K`. `V` is a Sylow `ℓ`-subgroup of `K`.
+   If `V = 1`, `u' = u`. Let `V ≠ 1`.
+2. *On one block.* `V` acts on a block as a group of order 1 or `ℓ`, since `ℓ² ∤ (ℓ+1)!`. As `u` normalises `V` and permutes the blocks in a cycle, the
+   order is `ℓ` on every block, and an element of order `ℓ` is an `ℓ`-cycle that fixes one point. The group `G_B` that `K` induces on a
+   block `B` is transitive (`z`), so it is 2-transitive.
+3. *Two cases.* For a set `S` of blocks let `K_S` be the elements of `K` that are the identity outside `S`; it is normal in `K`. Take `S`
+   of least size with `K_S ≠ 1`. By minimality `K_S` acts faithfully on each block of `S`. For `B ∈ S ∩ uS`, `K_S` and `K_{uS}` induce on `B`
+   non-trivial normal subgroups of `G_B`. These do not commute: each is transitive, so if they commuted each would be regular, a regular
+   normal subgroup of a 2-transitive group, and `ℓ + 1` would be a prime power. Their commutators lie in `K_{S ∩ uS}`, so `uS = S` by
+   minimality. The same holds for the powers of `u`. So `S` is all the blocks, or its images by the powers of `u` are disjoint and `S`
+   is one block.
+4. *`S` is one block `B`.* `K_B` induces a non-trivial normal subgroup of `G_B`, of order divisible by `ℓ` (Tau Ceti's lemma of section 1).
+   `K_B` is normal in `K`, so `V ∩ K_B` is a Sylow subgroup of it, of order `ℓ`, and induces on `B` the same group as `V`. Applying
+   `u`, this holds for every block: for `x ∈ V`, the map equal to `x` on one block and to the identity elsewhere is in `V`. Fix a
+   block `B`, and let `h` be the map equal to `(v u)^i u^(−i)` on `u^i B`, `0 ≤ i < ℓ`. Each of these lies in `V`, so `h ∈ V`. As `u` and `v u` have
+   order `ℓ`, `h u h⁻¹ = v u = u'`.
+5. *`S` is all the blocks.* `K` is faithful on each block, so `|V| = ℓ`, and `P`, of order `ℓ²`, is commutative. We show `v = 1`. Let `L = ⟨z, v⟩`, and suppose `v ≠ 1`.
+   - *Some `m ∈ L` normalises `V` and does not commute with it.* `V` is a Sylow subgroup of `L`. Otherwise, by Burnside's transfer theorem, `L` has a normal
+     subgroup `M` of index `ℓ` and order prime to `ℓ`. The order of `z` is prime to `ℓ`, so `z ∈ M`. Let `x` be the point of `B` that `V` fixes. `L_x` is transitive on the
+     `ℓ` other points and `M_x` is normal in it, so the orbits of `M_x` on them have one size, which divides `ℓ` and `|M_x|`: `M_x` is trivial on `B`, so `M_x = 1`. So `|M| = ℓ + 1` and
+     `M = ⟨z⟩`. `V` permutes the `ℓ` elements `≠ 1` of `M` in one cycle, so they have the same order; as `z` has order `ℓ + 1`, this makes
+     `ℓ + 1` prime, against `ℓ ≥ 3`.
+   - *`u` commutes with every `g ∈ K` that normalises `V`.* `u` commutes with `z` and `V`, so with `m`. Since `u` commutes with `V`, `g` and `u g u⁻¹` act in the same way on `V`, so
+     `u g u⁻¹ = g b` with `b` in the centraliser of `V` in `K`, which is `V` (an `ℓ`-cycle on `ℓ + 1` points is its own centraliser, up to powers). The normaliser of `V` in `K` modulo `V` is commutative, so
+     `g m g⁻¹ = m s` with `s ∈ V`. Conjugating by `u`, `g b m b⁻¹ g⁻¹ = m s` too. So `b` commutes with `m`, and `b = 1`.
+   - *The same for `u'`,* with `L' = ⟨z', v⟩`: `u'` commutes with `z'`, and with `V`. So `v = u' u⁻¹` commutes with `m`: contradiction. So
+     `v = 1` and `u' = u`. ∎
+
+**Consequence** [in Lean: `isBCI_30`, `isBCI_182`]. `Z_30` and `Z_182` are BCI, with no classification of groups. The group of the web on either side is imprimitive or the chord is trivial (section 2). A
+block system with blocks of `j` points is used so (step note, section 4): if `ℓ | j`, one block at a time with `(M_j)`; if not, and `jℓ < n`, first on the `n/j` blocks with
+`(M_{n/j})`, then one block at a time with `(M_{jℓ})`; if `j = ℓ + 1`, the proposition. All the steps `(M_j)` used are below `ℓ²`.
+
+## 4. Order of work
+
+| milestone | frees, up to 200 | new dependency | estimate |
+|---|---|---|---|
+| A. The step for `n = ℓ(ℓ + 1)` and a given block system; the proposition of section 3; the web of a chord when `n − 1` is prime | 30, 182 | no | **done** |
+| B. blocks of `ℓ + 3` to `2ℓ − 1` points | none alone; removes the block case of 70, 84, 154, 165 | no | 300 lines |
+| C. `CyclicStep 12` | 156; with A, 132; with A and B, 84 | no | 400 to 800 lines, one part without a proof on paper |
+| D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | 600 to 800 lines, half of it shared with A |
+| E. all `N` | all | the classification, and a list derived from it | not feasible now |
+
+**Recommendation:** C next, then B. In A, the two general lemmas on a given block system (`exists_step_partwise`,
+`exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N` and are shared with B and D.
