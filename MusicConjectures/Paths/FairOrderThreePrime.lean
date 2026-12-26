@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Paths.FairOrderPQ
+public import MusicConjectures.Paths.FairOrderPQCoords
 public import MusicConjectures.Paths.TurningOrder
 
 /-!
@@ -38,34 +39,6 @@ open Finset FairCayley TurningOrder
 
 variable {G : Type*} [Group G] {p q : ℕ}
 
-/-! ### Powers with exponents modulo `N` -/
-
-/-- The power of `g` with an exponent modulo `N`; in use `g ^ N = 1`. -/
-def zpw {N : ℕ} (g : G) (x : ZMod N) : G := g ^ x.val
-
-section Powers
-
-variable {N : ℕ} {g : G}
-
-theorem zpw_zero : zpw g (0 : ZMod N) = 1 := by rw [zpw, ZMod.val_zero, pow_zero]
-
-theorem zpw_one (hN : 1 < N) : zpw g (1 : ZMod N) = g := by
-  have : Fact (1 < N) := ⟨hN⟩
-  rw [zpw, ZMod.val_one, pow_one]
-
-theorem zpw_add [NeZero N] (hg : g ^ N = 1) (x y : ZMod N) :
-    zpw g (x + y) = zpw g x * zpw g y := by
-  rw [zpw, zpw, zpw, ZMod.val_add, ← pow_eq_pow_mod _ hg, pow_add]
-
-theorem zpw_neg [NeZero N] (hg : g ^ N = 1) (x : ZMod N) : zpw g (-x) = (zpw g x)⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← zpw_add hg, neg_add_cancel, zpw_zero])
-
-theorem zpw_inj [NeZero N] (hg : orderOf g = N) {x y : ZMod N} (h : zpw g x = zpw g y) : x = y :=
-  ZMod.val_injective N (pow_injOn_Iio_orderOf (by rw [hg]; exact ZMod.val_lt x)
-    (by rw [hg]; exact ZMod.val_lt y) h)
-
-end Powers
-
 variable [Fintype G] [DecidableEq G]
 
 /-- An enumeration of the group with steps in `Γ`, moved to start at `1`, is a Hamiltonian path
@@ -88,40 +61,6 @@ section Line
 
 variable {φ : G →* Multiplicative (ZMod q)} [hq : Fact q.Prime]
 
-omit [DecidableEq G] in
-/-- **Conjugation.** `c ^ i` moves past `n ^ y` by multiplying `y` with `r ^ i`, where `r ≠ 1` and
-`r ^ q = 1` modulo `p`. -/
-theorem IsPQ.exists_conj (h : IsPQ p q φ) (hp : p.Prime) {n c : G} (hn : φ n = 1) (hn1 : n ≠ 1)
-    (hc : φ c ≠ 1) : ∃ r : ZMod p, r ≠ 1 ∧ r ^ q = 1 ∧
-      ∀ (i : ℕ) (y : ZMod p), c ^ i * zpw n y = zpw n (r ^ i * y) * c ^ i := by
-  have hne : NeZero p := ⟨hp.ne_zero⟩
-  have hord : orderOf n = p := by
-    rw [← Nat.card_zpowers, zpowers_eq_ker h.card_ker hp hn hn1, h.card_ker]
-  have hnp : n ^ p = 1 := hord ▸ pow_orderOf_eq_one n
-  obtain ⟨r, hr⟩ : ∃ r : ZMod p, zpw n r = c * n * c⁻¹ := by
-    have h1 : c * n * c⁻¹ ∈ Subgroup.zpowers n := by
-      rw [zpowers_eq_ker h.card_ker hp hn hn1, MonoidHom.mem_ker, map_mul, map_mul, hn, mul_one,
-        map_inv, mul_inv_cancel]
-    obtain ⟨k, hk⟩ := (mem_powers_iff_mem_zpowers.2 h1)
-    exact ⟨(k : ZMod p), by rw [zpw, ZMod.val_natCast, ← pow_eq_pow_mod _ hnp]; exact hk⟩
-  have h1 : ∀ y : ZMod p, c * zpw n y = zpw n (r * y) * c := by
-    intro y
-    have h2 : n ^ r.val = c * n * c⁻¹ := hr
-    rw [zpw, zpw, ZMod.val_mul, ← pow_eq_pow_mod _ hnp, pow_mul, h2, conj_pow,
-      inv_mul_cancel_right]
-  have h2 : ∀ (i : ℕ) (y : ZMod p), c ^ i * zpw n y = zpw n (r ^ i * y) * c ^ i := by
-    intro i
-    induction i with
-    | zero => intro y; simp
-    | succ i ih => intro y; rw [pow_succ, mul_assoc, h1, ← mul_assoc, ih, mul_assoc, ← pow_succ,
-        ← mul_assoc, ← pow_succ]
-  refine ⟨r, fun h3 => hn1 (h.free c n hc hn ?_), ?_, h2⟩
-  · rw [h3, zpw_one hp.one_lt] at hr
-    nth_rw 2 [hr]; rw [inv_mul_cancel_right]
-  · have h3 := h2 q 1
-    rw [h.pow_eq_one hc, one_mul, mul_one, mul_one] at h3
-    exact (zpw_inj hord h3).symm
-
 /-- **The path that walks each coset of `⟨c⟩`** by `c` or `c⁻¹` and steps by `n` or `n⁻¹` between
 cosets, from a turning order of `ℤ/p`. -/
 theorem IsPQ.exists_path_line (h : IsPQ p q φ) (hp : p.Prime)
@@ -134,9 +73,6 @@ theorem IsPQ.exists_path_line (h : IsPQ p q φ) (hp : p.Prime)
   have hne : NeZero p := ⟨hp.ne_zero⟩
   have hq0 : 0 < q := hq.1.pos
   have hneq : NeZero q := ⟨hq0.ne'⟩
-  have hord : orderOf n = p := by
-    rw [← Nat.card_zpowers, zpowers_eq_ker h.card_ker hp hn hn1, h.card_ker]
-  have hnp : n ^ p = 1 := hord ▸ pow_orderOf_eq_one n
   have hcq : c ^ q = 1 := h.pow_eq_one hc
   obtain ⟨r, hr1, hrq, hconj⟩ := h.exists_conj hp hn hn1 hc
   obtain ⟨x, l, hx, hl, hstep⟩ := hturn r hr1 hrq
@@ -148,7 +84,7 @@ theorem IsPQ.exists_path_line (h : IsPQ p q φ) (hp : p.Prime)
     · exact ⟨1, Or.inl rfl, h1⟩
   choose σ hσ1 hσ2 using hσ
   let f : ℕ → G := fun i =>
-    zpw n (x (i / q)) * zpw c (l (i / q) + σ (i / q) * ((i % q : ℕ) : ZMod q))
+    pt n c (x (i / q)) (l (i / q) + σ (i / q) * ((i % q : ℕ) : ZMod q))
   have hσc : ∀ k, zpw c (σ k) = c ∨ zpw c (σ k) = c⁻¹ := by
     intro k
     rcases hσ1 k with h1 | h1
@@ -159,8 +95,8 @@ theorem IsPQ.exists_path_line (h : IsPQ p q φ) (hp : p.Prime)
     intro i hi
     obtain ⟨h1, h2⟩ := div_mod_succ_of_lt hq0 hi
     simp only [f]
-    rw [h1, h2, Nat.cast_succ, mul_add, mul_one, ← add_assoc, zpw_add hcq (_ + _) (σ _)]
-    group
+    rw [h1, h2, h.pt_inv_mul_pt hc, Nat.cast_succ]
+    congr 1; ring
   -- the steps between cosets
   have hout : ∀ i, i % q + 1 = q → i / q + 1 < p →
       (f i)⁻¹ * f (i + 1) = n ∨ (f i)⁻¹ * f (i + 1) = n⁻¹ := by
@@ -170,21 +106,11 @@ theorem IsPQ.exists_path_line (h : IsPQ p q φ) (hp : p.Prime)
       have : ((i % q : ℕ) : ZMod q) + 1 = 0 := by
         rw [← Nat.cast_succ, Nat.succ_eq_add_one, hi, ZMod.natCast_self]
       rw [hσ2]; linear_combination σ (i / q) * this
-    have h4 : ∀ y : ZMod p, zpw c (l (i / q + 1)) * zpw n y =
-        zpw n (r ^ (l (i / q + 1)).val * y) * zpw c (l (i / q + 1)) := fun y => hconj _ y
     simp only [f]
     rw [h1, h2, h3, Nat.cast_zero, mul_zero, add_zero]
-    rcases hstep _ hk with h5 | h5
-    · left
-      have h6 := h4 1
-      rw [mul_one, zpw_one hp.one_lt] at h6
-      rw [h5, zpw_add hnp, mul_assoc, ← h6]
-      group
-    · right
-      have h6 := h4 (-1)
-      rw [mul_neg, mul_one, zpw_neg hnp, zpw_neg hnp, zpw_one hp.one_lt] at h6
-      rw [h5, sub_eq_add_neg, zpw_add hnp, zpw_neg hnp, mul_assoc, ← h6]
-      group
+    rcases hstep _ hk with h5 | h5 <;> rw [h5]
+    · exact Or.inl (h.pt_step hp hn hn1 hconj _ _).1
+    · exact Or.inr (h.pt_step hp hn hn1 hconj _ _).2
   have hdiv : ∀ i, i < Fintype.card G → i / q < p := fun i hi => by
     rwa [Nat.div_lt_iff_lt_mul hq0, ← h.card]
   have hdiv' : ∀ i, i % q + 1 = q → i + 1 < Fintype.card G → i / q + 1 < p := fun i h1 hi => by
@@ -193,15 +119,10 @@ theorem IsPQ.exists_path_line (h : IsPQ p q φ) (hp : p.Prime)
     have := Nat.mod_lt i hq0; omega
   have hfinj : ∀ i < Fintype.card G, ∀ j < Fintype.card G, f i = f j → i = j := by
     intro i hi j hj hij
-    have hφ : ∀ (y : ZMod p) (z : ZMod q), φ (zpw n y * zpw c z) = φ c ^ z.val := fun y z => by
-      rw [map_mul, zpw, zpw, map_pow, map_pow, hn, one_pow, one_mul]
-    have h1 := congrArg φ hij
-    simp only [f, hφ] at h1
-    have h2 := ZMod.val_injective q (pow_inj hc (ZMod.val_lt _) (ZMod.val_lt _) h1)
-    simp only [f] at hij
-    rw [h2] at hij
-    have h3 := hx _ (hdiv i hi) _ (hdiv j hj) (zpw_inj hord (mul_right_cancel hij))
-    rw [h3] at h2
+    have h1 := (h.pt_bijective hp hn hn1 hc).1 (a₁ := (_, _)) (a₂ := (_, _)) hij
+    have h3 := hx _ (hdiv i hi) _ (hdiv j hj) (congrArg Prod.fst h1)
+    have h2 := congrArg Prod.snd h1
+    simp only [h3] at h2
     have h4 : ((i % q : ℕ) : ZMod q) = (j % q : ℕ) := by
       have h5 := add_left_cancel h2
       rcases hσ1 (j / q) with h6 | h6 <;> rw [h6] at h5

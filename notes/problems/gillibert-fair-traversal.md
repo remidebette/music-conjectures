@@ -803,6 +803,11 @@ Setting y_s = Y_s/n₁ ≥ 1 in every coset passed once (regardless of its endpo
 gives every class of the line the exact total T/m. `fair_pq_web.py balance` checks the paths P_s
 and the tight boundary n₁(q − 1) = 2n₂ for q = 5, 7, 11, 13. ∎
 
+In Lean (`Paths/LinePasses.lean`): the paths P_s (`exists_path_heavy`), their combination
+(`heavy_convex`), the two forms of the bound (`web_bound_iff`), Y_s ≥ n₁ (`web_share`), and the
+statement for all the cosets together (`exists_passes`), in its dual form: whatever weight the
+classes have, some choice of the passes weighs at least what equal use would.
+
 So for the whole line, **only the first obstacle remains**: proving that for every odd primes
 p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
 2pq/(q + 1) edges (equivalently, n₂ ≤ (q − 1)/(q + 1) p).
