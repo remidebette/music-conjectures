@@ -442,6 +442,270 @@ theorem not_isBabaiSosSidon_signFlip_orbit {n : ℕ} (hn : 2 ≤ n) (x : Fin n �
   · have := congrFun (congrArg Prod.fst h1) i₁; simp [e₁] at this
   · have := congrFun (congrArg Prod.fst h1) i₀; simp [s, e₀, e₁, hi_ne] at this
 
+/-- The `b`-column of `S ⊆ A × B`: all `a ∈ A` with `(a, b) ∈ S`. -/
+def col (S : Finset (A × B)) (b : B) : Finset A :=
+  (S.filter fun p => p.2 = b).image Prod.fst
+
+omit [AddCommGroup A] [AddCommGroup B] in
+@[simp] lemma mem_col {S : Finset (A × B)} {a : A} {b : B} :
+    a ∈ col S b ↔ (a, b) ∈ S := by
+  simp only [col, mem_image, mem_filter, Prod.exists]
+  constructor
+  · rintro ⟨a', b', ⟨hmem, rfl⟩, rfl⟩; exact hmem
+  · intro hmem; exact ⟨a, b, ⟨hmem, rfl⟩, rfl⟩
+
+omit [AddCommGroup A] [AddCommGroup B] in
+lemma sum_card_col [Fintype B] (S : Finset (A × B)) :
+    ∑ b : B, #(col S b) = #S := by
+  have hpart : ∀ b : B, #(col S b) = #(S.filter fun p => p.2 = b) := fun b =>
+    card_image_of_injOn fun p₁ hp₁ p₂ hp₂ heq => by
+      simp only [mem_coe, mem_filter] at hp₁ hp₂
+      exact Prod.ext heq (hp₁.2.trans hp₂.2.symm)
+  simp_rw [hpart, Finset.card_filter]
+  rw [Finset.sum_comm]
+  simp
+
+/-- **Column multiplicity bound (`δ = 0`):** when `A` has exponent dividing `2`,
+`∑ b, u_b * (u_b - 1) ≤ 2 * (|A| - 1)`, since every ordered same-`B` distinct pair yields a
+nonzero order-`2` difference `(a₁ + a₂, 0)` appearing at most twice (up to swapping). -/
+theorem sum_col_mul_pred_le [Fintype A] [Fintype B]
+    (hA : ∀ a : A, a + a = 0) {S : Finset (A × B)} (hS : S.IsBabaiSosSidon) :
+    ∑ b : B, #(col S b) * (#(col S b) - 1) ≤ 2 * (Fintype.card A - 1) := by
+  let P : Finset (B × A × A) :=
+    (univ : Finset (B × A × A)).filter fun t =>
+      t.2.1 ∈ col S t.1 ∧ t.2.2 ∈ col S t.1 ∧ t.2.1 ≠ t.2.2
+  have hP_card : #P = ∑ b : B, #(col S b) * (#(col S b) - 1) := by
+    simp_rw [P, Finset.card_filter, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    have hdiag : (col S b).offDiag.card = #(col S b) * (#(col S b) - 1) := by
+      rw [offDiag_card, Nat.mul_sub_left_distrib, mul_one]
+    rw [← hdiag]
+    trans ∑ p : A × A, if p ∈ (col S b).offDiag then 1 else 0
+    · rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+      simp [mem_offDiag]
+    · rw [Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter, Nat.cast_id]
+  let f : B × A × A → A := fun t => t.2.1 + t.2.2
+  have hmem_erase : ∀ t ∈ P, f t ∈ (univ : Finset A).erase 0 := by
+    intro ⟨b, x, y⟩ ht
+    simp only [P, mem_filter, mem_univ, true_and] at ht
+    refine mem_erase.2 ⟨?_, mem_univ _⟩
+    intro h0
+    simp only [f] at h0
+    have : x = y := by
+      calc x = x + (y + y) := by rw [hA, add_zero]
+        _ = (x + y) + y := (add_assoc x y y).symm
+        _ = 0 + y := by rw [h0]
+        _ = y := zero_add y
+    exact ht.2.2 this
+  have hfib_le : ∀ s ∈ (univ : Finset A).erase 0, #(P.filter fun t => f t = s) ≤ 2 := by
+    intro s _
+    by_cases hne : (P.filter fun t => f t = s).Nonempty
+    · obtain ⟨⟨b₀, x₀, y₀⟩, ht0⟩ := hne
+      simp only [P, mem_filter, mem_univ, true_and, f] at ht0
+      have hsub : (P.filter fun t => f t = s) ⊆ {(b₀, x₀, y₀), (b₀, y₀, x₀)} := by
+        intro ⟨b₁, x₁, y₁⟩ ht1
+        simp only [P, mem_filter, mem_univ, true_and, f] at ht1
+        have hsum : (x₁, b₁) + (y₀, b₀) = (x₀, b₀) + (y₁, b₁) := by
+          refine Prod.ext ?_ (add_comm b₁ b₀)
+          have hxy : x₁ + y₁ = x₀ + y₀ := ht1.2.trans ht0.2.symm
+          calc x₁ + y₀ = (x₁ + y₁) + (y₁ + y₀) := by
+                rw [add_assoc, ← add_assoc y₁ y₁ y₀, hA, zero_add]
+            _ = (x₀ + y₀) + (y₁ + y₀) := by rw [hxy]
+            _ = x₀ + (y₀ + y₀) + y₁ := by abel
+            _ = x₀ + y₁ := by rw [hA, add_zero]
+        rcases hS (x₁, b₁) (mem_col.1 ht1.1.1) (y₀, b₀) (mem_col.1 ht0.1.2.1)
+          (x₀, b₀) (mem_col.1 ht0.1.1) (y₁, b₁) (mem_col.1 ht1.1.2.1) hsum
+          with ⟨h1, h2⟩ | ⟨h1, _⟩ | ⟨h1, h2⟩
+        · simp only [mem_insert, mem_singleton, Prod.mk.injEq]
+          exact Or.inl ⟨congrArg Prod.snd h1, congrArg Prod.fst h1, (congrArg Prod.fst h2).symm⟩
+        · exact absurd (congrArg Prod.fst h1) ht1.1.2.2
+        · simp only [mem_insert, mem_singleton, Prod.mk.injEq]
+          exact Or.inr ⟨congrArg Prod.snd h1, congrArg Prod.fst h1, (congrArg Prod.fst h2).symm⟩
+      calc #(P.filter fun t => f t = s)
+          ≤ #({(b₀, x₀, y₀), (b₀, y₀, x₀)} : Finset (B × A × A)) := card_le_card hsub
+        _ ≤ 2 := card_le_two
+    · rw [Finset.not_nonempty_iff_eq_empty.1 hne, card_empty]; omega
+  rw [← hP_card]
+  calc #P = ∑ s ∈ (univ : Finset A).erase 0, #(P.filter fun t => f t = s) := by
+        rw [← Finset.card_eq_sum_card_fiberwise hmem_erase]
+    _ ≤ ∑ _s ∈ (univ : Finset A).erase 0, 2 := Finset.sum_le_sum hfib_le
+    _ = 2 * (Fintype.card A - 1) := by
+        simp [Finset.card_erase_of_mem (mem_univ (0 : A)), mul_comm]
+
+/-- **Column autocorrelation bound (`δ ≠ 0`):** when `A` has exponent dividing `2` and `B` has
+no nontrivial `2`-torsion, `∑ b, u_b * u_{b + δ} ≤ |A|` for every `δ ≠ 0`. -/
+theorem sum_col_mul_shift_le [Fintype A] [Fintype B]
+    (hA : ∀ a : A, a + a = 0) (hB : ∀ b : B, b + b = 0 → b = 0)
+    {S : Finset (A × B)} (hS : S.IsBabaiSosSidon) {δ : B} (hδ : δ ≠ 0) :
+    ∑ b : B, #(col S b) * #(col S (b + δ)) ≤ Fintype.card A := by
+  let P : Finset (B × A × A) :=
+    (univ : Finset (B × A × A)).filter fun t => t.2.1 ∈ col S t.1 ∧ t.2.2 ∈ col S (t.1 + δ)
+  have hP_card : #P = ∑ b : B, #(col S b) * #(col S (b + δ)) := by
+    simp_rw [P, Finset.card_filter, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    have hinner : ∀ x : A, ∑ y : A, (if x ∈ col S b ∧ y ∈ col S (b + δ) then 1 else 0) =
+        if x ∈ col S b then #(col S (b + δ)) else 0 := fun x => by
+      by_cases hx : x ∈ col S b
+      · simp only [hx, true_and, ↓reduceIte, Finset.sum_boole, Nat.cast_id]
+        congr 1; ext y; simp
+      · simp [hx]
+    simp_rw [hinner]
+    simp only [Finset.sum_ite, Finset.sum_const, smul_eq_mul, mul_zero, add_zero]
+    rw [show (univ.filter fun x : A => x ∈ col S b) = col S b by ext x; simp]
+  rw [← hP_card]
+  have hinj : Set.InjOn (fun t : B × A × A => t.2.1 + t.2.2) P := by
+    rintro ⟨b₁, x₁, y₁⟩ ht1 ⟨b₂, x₂, y₂⟩ ht2 hxy
+    simp only [mem_coe, P, mem_filter, mem_univ, true_and] at ht1 ht2
+    dsimp only at hxy
+    have hsum : (x₁, b₁) + (y₂, b₂ + δ) = (x₂, b₂) + (y₁, b₁ + δ) := by
+      refine Prod.ext ?_ (by change b₁ + (b₂ + δ) = b₂ + (b₁ + δ); abel)
+      calc x₁ + y₂ = (x₁ + y₁) + (y₁ + y₂) := by
+            rw [add_assoc, ← add_assoc y₁ y₁ y₂, hA, zero_add]
+        _ = (x₂ + y₂) + (y₁ + y₂) := by rw [hxy]
+        _ = x₂ + (y₂ + y₂) + y₁ := by abel
+        _ = x₂ + y₁ := by rw [hA, add_zero]
+    rcases hS (x₁, b₁) (mem_col.1 ht1.1) (y₂, b₂ + δ) (mem_col.1 ht2.2)
+      (x₂, b₂) (mem_col.1 ht2.1) (y₁, b₁ + δ) (mem_col.1 ht1.2) hsum
+      with ⟨h1, h2⟩ | ⟨h1, _⟩ | ⟨h1, h2⟩
+    · simp only [Prod.mk.injEq] at h1 h2 ⊢
+      exact ⟨h1.2, h1.1, h2.1.symm⟩
+    · exfalso
+      have hb1 : b₁ = b₁ + δ := congrArg Prod.snd h1
+      exact hδ (by simpa using hb1.symm)
+    · exfalso
+      have hb1 : b₁ = b₂ + δ := congrArg Prod.snd h1
+      have hb2 : b₂ = b₁ + δ := congrArg Prod.snd h2
+      have h2δ : δ + δ = 0 := by
+        have h : b₁ = b₁ + (δ + δ) := by
+          calc b₁ = b₂ + δ := hb1
+            _ = (b₁ + δ) + δ := by rw [hb2]
+            _ = b₁ + (δ + δ) := add_assoc b₁ δ δ
+        have := congrArg (fun z => z - b₁) h
+        simpa using this.symm
+      exact hδ (hB δ h2δ)
+  calc #P = #(P.image fun t : B × A × A => t.2.1 + t.2.2) :=
+        (card_image_of_injOn hinj).symm
+    _ ≤ #(univ : Finset A) := card_le_univ _
+    _ = Fintype.card A := card_univ
+
+/-- **Combined fiber/column variance bound:** for any finite abelian groups `A, B` with `B`
+having no nontrivial `2`-torsion and any Babai–Sós Sidon set `S ⊆ A × B`,
+`|S| * (|S| + 1) ≤ (|A| - 1) * (|B| - 1) + ∑ a, |S_a|² + ∑ b, u_b²`.
+At `|S| = √(|A| |B|)` with `2 A = 0`, this yields `∑ (|S_a| - |S| / |A|)² + R ≥ |A| - 1`. -/
+theorem sum_fiber_sq_add_sum_col_sq_ge [Fintype A] [Fintype B]
+    (hB : ∀ b : B, b + b = 0 → b = 0)
+    {S : Finset (A × B)} (hS : S.IsBabaiSosSidon) :
+    #S * (#S + 1) ≤
+      (Fintype.card A - 1) * (Fintype.card B - 1) +
+        ∑ a : A, #(fiber S a) ^ 2 + ∑ b : B, #(col S b) ^ 2 := by
+  let P : Finset ((A × B) × (A × B)) := S ×ˢ S
+  let T : Finset ((A × B) × (A × B)) := P.filter fun p => p.1.1 ≠ p.2.1 ∧ p.1.2 ≠ p.2.2
+  let E₁ : Finset ((A × B) × (A × B)) := P.filter fun p => p.1.1 = p.2.1
+  let E₂ : Finset ((A × B) × (A × B)) := P.filter fun p => p.1.2 = p.2.2
+  let D : Finset ((A × B) × (A × B)) := P.filter fun p => p.1 = p.2
+  have hT_le : #T ≤ (Fintype.card A - 1) * (Fintype.card B - 1) := by
+    let f : (A × B) × (A × B) → A × B := fun p => p.1 - p.2
+    have hinj : Set.InjOn f T := by
+      rintro ⟨x₁, y₁⟩ h1 ⟨x₂, y₂⟩ h2 hsub
+      simp only [mem_coe, T, mem_filter, P, mem_product] at h1 h2
+      have hsum : x₁ + y₂ = x₂ + y₁ := by
+        have := congrArg (fun z => z + y₁ + y₂) hsub
+        simpa [f, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using this
+      rcases hS x₁ h1.1.1 y₂ h2.1.2 x₂ h2.1.1 y₁ h1.1.2 hsum
+        with ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩
+      · exact Prod.ext hx hy.symm
+      · exact absurd (congrArg Prod.fst hx) h1.2.1
+      · exfalso
+        have h2d : (x₁.2 - y₁.2) + (x₁.2 - y₁.2) = 0 := by
+          have hy2 : y₁.2 = x₂.2 := congrArg Prod.snd hy.symm
+          have hx2 : x₁.2 = y₂.2 := congrArg Prod.snd hx
+          have hsnd : x₁.2 - y₁.2 = x₂.2 - y₂.2 := congrArg Prod.snd hsub
+          rw [← hy2, ← hx2] at hsnd
+          calc (x₁.2 - y₁.2) + (x₁.2 - y₁.2) = (x₁.2 - y₁.2) + (y₁.2 - x₁.2) := by rw [hsnd]
+            _ = 0 := by abel
+        exact h1.2.2 (sub_eq_zero.1 (hB _ h2d))
+    have hmap : ∀ p ∈ T, f p ∈ ((univ : Finset A).erase 0) ×ˢ ((univ : Finset B).erase 0) := by
+      intro p hp
+      simp only [T, mem_filter] at hp
+      exact mem_product.2 ⟨mem_erase.2 ⟨sub_ne_zero.2 hp.2.1, mem_univ _⟩,
+        mem_erase.2 ⟨sub_ne_zero.2 hp.2.2, mem_univ _⟩⟩
+    calc #T = #(T.image f) := (card_image_of_injOn hinj).symm
+      _ ≤ #(((univ : Finset A).erase 0) ×ˢ ((univ : Finset B).erase 0)) :=
+          card_le_card (Finset.image_subset_iff.2 hmap)
+      _ = (Fintype.card A - 1) * (Fintype.card B - 1) := by
+          rw [card_product, Finset.card_erase_of_mem (mem_univ (0 : A)),
+            Finset.card_erase_of_mem (mem_univ (0 : B)), card_univ, card_univ]
+  have hE1 : #E₁ = ∑ a : A, #(fiber S a) ^ 2 := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun p : (A × B) × (A × B) => p.1.1) (t := univ)
+      (fun _ _ => mem_univ _)]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [sq, ← card_product]
+    refine card_bij (fun p _ => (p.1.2, p.2.2)) ?_ ?_ ?_
+    · rintro ⟨⟨a₁, x₁⟩, ⟨a₂, x₂⟩⟩ hp
+      simp only [E₁, P, mem_filter, mem_product] at hp
+      rcases hp with ⟨⟨⟨h1, h2⟩, heq⟩, ha⟩
+      subst ha; subst heq
+      exact mem_product.2 ⟨mem_fiber.2 h1, mem_fiber.2 h2⟩
+    · rintro ⟨⟨a₁, x₁⟩, ⟨a₂, x₂⟩⟩ hp₁ ⟨⟨b₁, y₁⟩, ⟨b₂, y₂⟩⟩ hp₂ heq
+      simp only [E₁, P, mem_filter, mem_product] at hp₁ hp₂
+      rcases hp₁ with ⟨⟨_, heq1⟩, ha1⟩; rcases hp₂ with ⟨⟨_, heq2⟩, hb1⟩
+      have hx : x₁ = y₁ := congrArg Prod.fst heq
+      have hy : x₂ = y₂ := congrArg Prod.snd heq
+      subst ha1; subst heq1; subst hb1; subst heq2; subst hx; subst hy
+      rfl
+    · intro ⟨x, y⟩ hxy
+      simp only [mem_product, mem_fiber] at hxy
+      exact ⟨((a, x), (a, y)), by simp [E₁, P, hxy.1, hxy.2], rfl⟩
+  have hE2 : #E₂ = ∑ b : B, #(col S b) ^ 2 := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun p : (A × B) × (A × B) => p.1.2) (t := univ)
+      (fun _ _ => mem_univ _)]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [sq, ← card_product]
+    refine card_bij (fun p _ => (p.1.1, p.2.1)) ?_ ?_ ?_
+    · rintro ⟨⟨x₁, b₁⟩, ⟨x₂, b₂⟩⟩ hp
+      simp only [E₂, P, mem_filter, mem_product] at hp
+      rcases hp with ⟨⟨⟨h1, h2⟩, heq⟩, hb⟩
+      subst hb; subst heq
+      exact mem_product.2 ⟨mem_col.2 h1, mem_col.2 h2⟩
+    · rintro ⟨⟨x₁, b₁⟩, ⟨x₂, b₂⟩⟩ hp₁ ⟨⟨y₁, c₁⟩, ⟨y₂, c₂⟩⟩ hp₂ heq
+      simp only [E₂, P, mem_filter, mem_product] at hp₁ hp₂
+      rcases hp₁ with ⟨⟨_, heq1⟩, hb1⟩; rcases hp₂ with ⟨⟨_, heq2⟩, hc1⟩
+      have hx : x₁ = y₁ := congrArg Prod.fst heq
+      have hy : x₂ = y₂ := congrArg Prod.snd heq
+      subst hb1; subst heq1; subst hc1; subst heq2; subst hx; subst hy
+      rfl
+    · intro ⟨x, y⟩ hxy
+      simp only [mem_product, mem_col] at hxy
+      exact ⟨((x, b), (y, b)), by simp [E₂, P, hxy.1, hxy.2], rfl⟩
+  have hD : #D = #S := by
+    refine card_bij (fun p _ => p.1) ?_ ?_ ?_
+    · intro p hp; simp only [D, P, mem_filter, mem_product] at hp; exact hp.1.1
+    · intro p₁ hp₁ p₂ hp₂ heq
+      simp only [D, mem_filter] at hp₁ hp₂
+      exact Prod.ext heq (hp₁.2.symm.trans (heq.trans hp₂.2))
+    · intro x hx; exact ⟨(x, x), by simp [D, P, hx], rfl⟩
+  have hsub : P ⊆ T ∪ (E₁ ∪ E₂) := by
+    intro p hp
+    by_cases h1 : p.1.1 = p.2.1
+    · exact mem_union_right _ (mem_union_left _ (mem_filter.2 ⟨hp, h1⟩))
+    · by_cases h2 : p.1.2 = p.2.2
+      · exact mem_union_right _ (mem_union_right _ (mem_filter.2 ⟨hp, h2⟩))
+      · exact mem_union_left _ (mem_filter.2 ⟨hp, h1, h2⟩)
+  have hinter : D = E₁ ∩ E₂ := by
+    ext p
+    simp only [D, E₁, E₂, mem_filter, mem_inter]
+    constructor
+    · rintro ⟨hp, heq⟩; exact ⟨⟨hp, congrArg Prod.fst heq⟩, ⟨hp, congrArg Prod.snd heq⟩⟩
+    · rintro ⟨⟨hp, h1⟩, ⟨_, h2⟩⟩; exact ⟨hp, Prod.ext h1 h2⟩
+  have hP_card : #P = #S * #S := card_product S S
+  have hcard_u : #(E₁ ∪ E₂) + #D = #E₁ + #E₂ := by
+    rw [hinter, Finset.card_union_add_card_inter]
+  have hle_u : #P ≤ #T + #(E₁ ∪ E₂) :=
+    (card_le_card hsub).trans (card_union_le T (E₁ ∪ E₂))
+  have hcalc : #S * (#S + 1) = #P + #D := by rw [hP_card, hD]; ring
+  omega
+
 end FiberPacking
 
 /-! ## 3. Concrete reduction of Green's Problem 31 to the minimal open region -/

@@ -369,6 +369,36 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
       with coset counts `m_0, m_1, m_2`, `m_0 m_1 + m_1 m_2 + m_2 m_0 ≤ 16 · 27 = 432` — so `t = 36`
       achieves **exact equality** `m = (12, 12, 12)` (`e(δ) = 16` for all `27` `δ ∉ H`) iff
       `û(χ_H) = 0`.
+  - **Column autocorrelation & combined variance bounds (`SidonReduction.lean`):**
+    for `u_b := #(col S b)` (`A` of exponent dividing `2`, `B[2] = 0`):
+    `sum_col_mul_pred_le` (`R := ∑ u_b (u_b - 1) ≤ 2 (|A| - 1)`), `sum_col_mul_shift_le`
+    (`∑ u_b u_{b + δ} ≤ |A|` for `δ ≠ 0`), and `sum_fiber_sq_add_sum_col_sq_ge`
+    (`|S| (|S| + 1) ≤ (|A| - 1) (|B| - 1) + ∑ |S_a|² + ∑ u_b²`, valid for any `A, B` with
+    `B[2] = 0`). At `|S| = √(|A| |B|)` this forces `∑ (|S_a| - |S| / |A|)² + R ≥ |A| - 1`:
+    exact at `m = 1` (`[3, 1, 1, 1]`, `R = 0`, `var = 3 = 3`), and at `m = 2, t = 36` forcing
+    `∑ |S_a|² + R ≥ 96` (`var_A + var_B ≥ 15`).
+  - **New `m = 2` record: `|S| = 28` via `GL(4, 2) × GL(4, 3)` symmetries** (beating the previous
+    unconstrained annealing record `27`; verified against `IsBabaiSosSidon`, which allows `2x = 2y`):
+    - **5 distinct symmetries all hit `28`:**
+      - `ord4 cyc` (cyclic shift on all 4 coords, `[4×6, 2, 1, 1]`): **all 16 fibers nonempty**
+        (`[5, 2×8, 1×7]`, `∑ w_a² = 64`), `u_v` hist `[(1, 25), (3, 1)]` (`26` distinct `v`,
+        `R = 6`, `e(d ≠ 0) ∈ {4, 8, 9, 10, 12, 15}` with `68/80` values in `{9, 10}`, flat Fourier
+        spectrum: `max |1̂_S|² = 36` on `A`, `64` on `B`, `84` mixed), `3`-part coordinate sums
+        `[0, 0, 0, 0]`, Hamming weights `[(1, 4), (2, 8), (3, 8), (4, 8)]`;
+      - `ord4 cyc` (second witness, `[4×6, 2, 1, 1]`): fibers `[4, 2×9, 1×6]`, `R = 14`;
+      - `ord4 cyc+neg1` (`[4×6, 2, 2]`): fibers `[4, 3×4, 2, 1×10]`, `u_v = [(1, 26), (2, 1)]`
+        (`27` distinct `v`, `R = 2`);
+      - `ord2 × ord2` (`V₄`) and `ord2 × ord2` (`rot2+neg_sw`) (`[4×5, 2×4]`): **both saturate
+        `R = 30 = 2 (|A| - 1)`** by placing the perfect `6`-element `B₂`-set
+        `U₆ = {1, 2, 4, 6, 8, 9}` in `(ℤ / 2)⁴` (whose `15` pairwise XORs are exactly `1..15`) on a
+        single `3`-part `v`, with `22` remaining elements having distinct `3`-parts;
+      - `ord3 rot+shear2` (`[3×9, 1]`): all `16` fibers nonempty (`[3×3, 2×6, 1×7]`),
+        `u_v = [(1, 10), (2, 9)]` (`19` distinct `v`, `R = 18`).
+    - Other symmetries: `ord3 f16+rot3` hit `27`, `ord3 rot+cyc3` hit `27`, `ord5 f16+f81` hit `26`
+      (`[5×5, 1]`), `ord2 swap+neg` hit `26`, `ord2 swap` hit `26–27`, `ord6 swap+cyc3` hit `15`,
+      `ord8 cyc+neg` hit `6`.
+    - ~24,800 unconstrained kick-and-refill iterations from `ord4_cyc_1`, `ord4_cyc_neg1`,
+      `ord2x2_V4`, and `ord3_rot_shear2` did not improve beyond `28` (current range: `28 ≤ max ≤ 36`).
 
 ### 3. Non-exact-`√n` algebraic relaxation
 
