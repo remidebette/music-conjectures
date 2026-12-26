@@ -105,7 +105,8 @@ registers, n going by 1, 3, 9, 5 and 4 notes), nobody has a rule that makes a tu
 every size. One exists in every case with fewer than 2000 sounds, from tables checked in Lean.
 The proof of fairness does not need the fewest jumps: for 11 notes in five registers the fewest is
 10 and it can do with 18, so most notes may be visited twice. Tours within that allowance are
-found by search in every case tried, and no proof says they always exist.
+found by search in every case tried. Step 6 gives a rule for them when every change of register
+is among the moves; with one size of change only, no proof says they always exist.
 
 **Play.** Nothing new: go back to step 4 and play a tour of your own with 7 or 8 jumps, visiting
 one note twice.
@@ -116,3 +117,37 @@ exist); `fair_order_pq_of_lt_two_thousand` in `Paths/FairOrderPQSmall.lean`.
 
 **Question.** A tour that visits one note twice and the others once has how many jumps at least?
 *Answer: one more than the fewest, each visit but the last being left by a jump.*
+
+## Step 6. Closed walks, one jump in each register
+
+**Idea.** Jump once in each register in turn, changing register after each jump. With seven
+notes in three registers the jumps are 1, 2 and 4 notes, 7 in all, once round the scale: the
+walk closes. Call it a *polygon*. There is one from each note, and every jump is on one polygon
+only. With 11 notes in five registers the jumps are 1, 3, 9, 5 and 4 notes, twice round the note
+clock (the 11 notes in a circle): the polygon from note 0 passes 1, 4, 2 and 7.
+
+Now let every change of register be a move (from any register to any other), and take a set of
+polygons that hangs together through shared notes, reaches every note, and has each note on one
+polygon or on two. A tour follows it: arrive at a note by a jump, play its registers, leave by
+another jump. A note on two polygons is visited twice, its registers shared between the two
+visits. The more notes on one polygon only, the fewer jumps, and the proof of fairness needs
+few enough of them. The rule: take the polygons from the notes 0, d, 2d, … up to some count,
+for a well-chosen d. For five registers this gives a fair list for every number of notes that
+five registers allow (a prime, one more than a multiple of 5): a proof on paper from 100 million
+notes on, a program below, which for some small sizes takes other closed walks. For more
+registers, it does from some number of notes on. The smallest case of the rule has 601 notes in
+five registers, too many to play.
+
+With one size of register change only (the moves n and c alone), there is still no rule. A
+program finds a tour, written with two numbers, in every case tried but three small ones.
+
+**Play.** The polygon from C, seven notes in three registers: C low to D low; D middle to
+F middle (a third); F high to C high (a fifth); C low again. Then the one from D.
+
+**Read.** The note, "Polygons along a progression" and "Straight sites in a run along a
+progression". Lean: `fair_order_pq_of_polygons` and `fair_order_3005` in
+`Paths/FairPolygons.lean` (601 notes in five registers); `fair_order_pq_full_line_of_large` in
+`Paths/FairPolygonsExistence.lean` (every number of registers, from some number of notes on).
+
+**Question.** Which notes does the polygon from D pass, and which note does it share with the
+polygon from C? *Answer: D, E and G; they share D.*
