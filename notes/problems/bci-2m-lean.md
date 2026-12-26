@@ -31,8 +31,11 @@ which keeps a partition unless the chord is trivial. The proof on paper and what
 
 **132, 156 and 380 notes, with no hypothesis.** `cyclicStep_twelve` (`BCITwelveMul.lean`) proves `CyclicStep 12`. It
 gives BCI for `12 p` notes for every prime `p ≥ 13` (`isBCI_twelve_mul`: 156, 204, 228, …) and, with the theorem for
-`n = ℓ(ℓ + 1)`, for 132 = 11·12 and 380 = 19·20 notes. Up to 200 eight numbers keep a hypothesis: 60, 70, 84, 105, 140,
-154, 165 and 195.
+`n = ℓ(ℓ + 1)`, for 132 = 11·12 and 380 = 19·20 notes.
+
+**84 notes, with no hypothesis.** `isBCI_84` (`BCITwelveMul.lean`): 84 = 7·12, from the step on `ℓ` blocks of `m` points
+with `ℓ + 3 ≤ m < 2ℓ` (`blockStep_of_large`, `BCICyclicStepLarge.lean`) and `CyclicStep 12`. `CyclicStep 84` itself is
+not proved. Up to 200 seven numbers keep a hypothesis: 60, 70, 105, 140, 154, 165 and 195.
 
 **`4m` notes, and the whole conjecture.** `isBCI_four_mul_of_cyclicStep` (`BCIOfCyclicStep.lean`): for `m`
 odd and squarefree, `Z_{4m}` is BCI given `CyclicStep d` for the divisors `d` of `4m` other than 1, 4 and the
@@ -117,8 +120,10 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 24 | The step on `ℓ(ℓ + 1)` points for a group with a block system: `exists_step_of_blocks` | same, sections 2 and 3 | `BCICyclicStepBlocks` |
 | 25 | BCI for 30 and 182 notes with no hypothesis: `isBCI_of_prime_pred`, `isBCI_30`, `isBCI_182` | same, sections 2 and 3 | `BCIPrimeSucc` |
 | 26 | The cyclic step on 12 points for a primitive group: `exists_step_twelve_of_isPreprimitive`, with a finite check of 5768 permutations (`exists_isCycle_pow`) | same, section 5 | `BCITwelveCycles`, `BCITwelvePrimitive`, `BCICyclicStepTwelve` |
-| 27 | The step on three blocks of four points: `succStep_three` | same, section 5 | `BCICyclicStepThree` |
+| 27 | The step on three blocks of four points: `blockStep_three_four` | same, section 5 | `BCICyclicStepThree` |
 | 28 | `CyclicStep 12`; BCI for `12 p` notes, `p ≥ 13` prime, and for 132 and 380 notes, with no hypothesis: `cyclicStep_twelve`, `isBCI_twelve_mul`, `isBCI_156`, `isBCI_132`, `isBCI_380` | same, section 5 | `BCITwelveMul` |
+| 29 | The step on `ℓ` blocks of `m` points, `ℓ + 3 ≤ m < 2ℓ`: `blockStep_of_large`, from `blockFacts_of_large` and `eq_of_faithful_of_large` | same, section 6 | `BCILargeBlock`, `BCICyclicStepLarge` |
+| 30 | BCI for `4m = ℓb` notes given the step on `ℓ` blocks of `b` points, `4m − 1` prime; 84 notes with no hypothesis: `isBCI_four_mul_of_blockStep`, `isBCI_84` | same, section 6 | `BCITwelveMul` |
 
 *Not formalised:* the cyclic step for the other `N` (Muzychuk).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),

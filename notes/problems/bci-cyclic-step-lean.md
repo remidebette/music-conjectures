@@ -9,18 +9,20 @@ proof of it in Lean would need, route by route, and which note clocks each piece
 - *For every `N`: not within reach now.* Every known proof goes through the list of primitive groups with a
   regular cyclic subgroup, or an equivalent. Axiom Math's formalisation gives the list of finite simple groups, but
   the way from there to the primitive groups is in no library searched (section 1).
-- *For the sizes that come first: within reach, and with no classification.* Up to 200 only 12 numbers are left. Section 3 gives
+- *For the sizes that come first: within reach, and with no classification.* Up to 200, 12 numbers were left at the start (section 0). Section 3 gives
   an elementary proof of the step for blocks of `ℓ + 1` points. With a counting argument on the web it frees
   **30 and 182, now in Lean with no hypothesis** (`isBCI_30`, `isBCI_182`, `BCIPrimeSucc.lean`).
 - *`CyclicStep 12` is proved*, with no classification (section 5). It frees **132 and 156**, and every `12 p` with
-  `p ≥ 13` prime (`BCITwelveMul.lean`). Eight numbers up to 200 are left.
+  `p ≥ 13` prime (`BCITwelveMul.lean`).
+- *The step for `ℓ` blocks of `ℓ + 3` to `2ℓ − 1` points is proved* (section 6, `BCICyclicStepLarge.lean`). With the two others it
+  frees **84** (`isBCI_84`). Seven numbers up to 200 are left: 60, 70, 105, 140, 154, 165 and 195.
 
 ## 0. What is left up to 200
 
 `CyclicStep N` is in Lean for `N < ℓ²` (`ℓ` the largest prime of `N`) and for prime powers. The numbers of the
 conjecture up to 200 that these cases do not reach are the following, with the steps each one needs. 30 and 182 are
-now proved another way (section 3), and 132 and 156 follow from section 5, which proves the step 12. The eight others keep a
-hypothesis: 60 (steps 30 and 60), 70, 84 (step 84), 105, 140 (steps 70 and 140), 154, 165 and 195.
+now proved another way (section 3), 132 and 156 follow from section 5, which proves the step 12, and 84 from section 6. The seven others keep a
+hypothesis: 60 (steps 30 and 60), 70, 105, 140 (steps 70 and 140), 154, 165 and 195.
 
 | `n` | steps not proved | symmetric designs the size allows |
 |---|---|---|
@@ -75,7 +77,7 @@ Not feasible now.
 - Theorem D of the step note, the induction on block systems (section 3, first two items), about 300 lines;
 - Lemma F, a solvable primitive group with a regular cycle has prime degree or degree 4: about 150 lines; the regular normal
   subgroup is in Tau Ceti;
-- the case `k = 12` with blocks of 4 points: done, for every group (`succStep_three`, section 5).
+- the case `k = 12` with blocks of 4 points: done, for every group (`blockStep_three_four`, section 5).
 
 Feasible, 600 to 800 lines, no new dependency. It would replace `CyclicStep` by the exact statement of Theorem 1.8. **It
 frees no number:** solvability of the group at hand is what the citation provides.
@@ -92,7 +94,7 @@ with `ℓ` blocks of `N/ℓ > ℓ` points. For a web more is true:
   of 132 = 11·12.
 - *Blocks of `m'` points with `ℓ + 3 ≤ m' < 2ℓ`*: an element of order `ℓ` of the block group is an `ℓ`-cycle with three fixed points or
   more, so the block group contains the alternating group by Jordan's theorem in Tau Ceti. This is the case of 70 (10 points,
-  `ℓ = 7`), 84 (12, 7), 154 (14, 11) and 165 (15, 11). To write on paper first; about 300 lines after section 3.
+  `ℓ = 7`), 84 (12, 7), 154 (14, 11) and 165 (15, 11). **Done**: section 6.
 - *What is left after that:* the primitive case for 70, 154, 165 (no cyclic difference set with the parameters of the
   table, or equivalence of those there are); 60 (12 points, `ℓ = 5`), 140 (20, 7) and 105 (15, 7), where an element of order `ℓ`
   can have two cycles; 195 (15, 13), where a 13-cycle has two fixed points.
@@ -106,7 +108,7 @@ a group that keeps a partition needs no search, and a primitive group needs a ch
 
 ## 3. Blocks of `ℓ + 1` points
 
-**Proposition** [in Lean: `exists_conj_eq_of_succ`, `exists_step_succ`]. *Let `ℓ ≥ 5` be prime, `ℓ + 1` not a prime power, `N = ℓ(ℓ + 1)`, and let `H` be a
+**Proposition** [in Lean: `exists_conj_eq_of_succ`, `blockStep_succ`]. *Let `ℓ ≥ 5` be prime, `ℓ + 1` not a prime power, `N = ℓ(ℓ + 1)`, and let `H` be a
 group of permutations of `N` points with regular cyclic subgroups `⟨c⟩`, `⟨c'⟩` that have a common block system of `H` with `ℓ`
 blocks of `ℓ + 1` points. Then some `h ∈ H` carries the orbits of the subgroup of order `ℓ` of `⟨c'⟩` to those of `⟨c⟩`.*
 
@@ -151,13 +153,13 @@ block system with blocks of `j` points is used so (step note, section 4): if `�
 | milestone | frees, up to 200 | new dependency | estimate |
 |---|---|---|---|
 | A. The step for `n = ℓ(ℓ + 1)` and a given block system; the proposition of section 3; the web of a chord when `n − 1` is prime | 30, 182 | no | **done** |
-| B. blocks of `ℓ + 3` to `2ℓ − 1` points | none alone; removes the block case of 70, 84, 154, 165 | no | 300 lines |
-| C. `CyclicStep 12` | 156; with A, 132; with A and B, 84 | no | **done** |
+| B. blocks of `ℓ + 3` to `2ℓ − 1` points | with C, 84; removes the block case of 70, 154, 165 | no | **done** |
+| C. `CyclicStep 12` | 156; with A, 132; with B, 84 | no | **done** |
 | D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | 600 to 800 lines, half of it shared with A |
 | E. all `N` | all | the classification, and a list derived from it | not feasible now |
 
-**Recommendation:** B next: with C it should free 84. In A, the two general lemmas on a given block system (`exists_step_partwise`,
-`exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N` and are shared with B and D.
+**What comes next.** For 70, 154 and 165, only webs with a primitive group are left (end of section 6). 60, 105, 140 and 195 need other blocks. In A, the two general lemmas on a given block system (`exists_step_partwise`,
+`exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N`; B uses them, and D would.
 
 ## 5. `CyclicStep 12`
 
@@ -189,3 +191,62 @@ commute with `u` and `w`, and `K` the elements of `H` that keep each block. Let 
 3. The elements of `K` that commute with `q` are powers of `q` on each block. So they commute with each other, their cubes are 1, and `m` inverts
    them. `v` and `s = m⁻¹ m'` are among them.
 4. From `w (m s) = (m s) w` one gets `u s u⁻¹ = v² s`, and then `s⁻² u s² = v⁴ u = v u = w`. ∎
+
+## 6. `ℓ` blocks of `m` points, `ℓ + 3 ≤ m < 2ℓ`, and 84 notes
+
+[In Lean: `blockStep_of_large`, `BCICyclicStepLarge.lean`, with the facts on one block in `BCILargeBlock.lean`; `exists_step_of_blocks`, `BCICyclicStepBlocks.lean`; `isBCI_84`, `BCITwelveMul.lean`.] Here `ℓ` is a prime and `m` a number with `ℓ + 3 ≤ m < 2ℓ` (so `ℓ ≥ 5`): 7 blocks of 10 or 12 points, 11 blocks of 14 or 15 points.
+
+**Facts on one block.** Let `X` have `m` points and let `G` be a transitive group of permutations of `X` with an element `a` of order `ℓ`.
+
+- (F0) `ℓ²` does not divide `m!`, as `m < 2ℓ`. So an `ℓ`-group on `X` has order 1 or `ℓ`, and `a` is one cycle of length `ℓ`, with `m − ℓ ≥ 3`
+  fixed points.
+- (F1) *`G` is primitive.* Take a partition kept by `G`, with parts of `b` points, `1 < b < m`. It has `m/b ≤ m/2 < ℓ` parts, so `a` keeps each part; a part has
+  `b ≤ m/2 < ℓ` points, so `a` is the identity on it. Then `a = 1`, a contradiction.
+- (F2) *`G` contains the alternating group `A`*, by Jordan's theorem (`alternatingGroup_le_of_isPreprimitive_of_isCycle_mem`).
+- (F3) *Only the identity commutes with all of `A`*, as `m ≥ 4`.
+- (F4) *A normal subgroup `M ≠ 1` of `G` contains `A`.* `M ∩ A` is normal in `A`, which is simple as `m ≥ 5`. If it were trivial, the commutators of `M` and `A`, which are in
+  `M ∩ A`, would be 1, and `M = 1` by (F3). So `M` has all the elements of order `ℓ` of `G`: `ℓ` is odd, so they are even.
+- (F5) *If `x, y ≠ 1` are in `G`, some conjugate of `y` in `G` does not commute with `x`.* Otherwise `x` commutes with the normal subgroup generated by `y`,
+  so with `A` by (F4), and `x = 1` by (F3).
+
+**Proposition.** *Let `H` be a group of permutations of `N = ℓm` points with regular cyclic subgroups `⟨c⟩`, `⟨c'⟩` that have a common block system of `H`
+with `ℓ` blocks of `m` points. Then some `h ∈ H` carries the orbits of the subgroup of order `ℓ` of `⟨c'⟩` to those of `⟨c⟩`.*
+
+*Proof.* Put `u = c^m`, `z = c^ℓ`, and `w`, `z'` in the same way for `c'`. Let `K` be the group of the elements of `H` that keep each block. As `ℓ ∤ m`, `u` and `w`
+have order `ℓ` and permute the `ℓ` blocks in one cycle; `z` and `z'` are in `K` and are cycles of length `m` on each block. `u` commutes with `z`, and `w` with `z'`.
+
+1. *Sylow*, as in section 3: after a conjugation in `H` and a change of the generator of `⟨u⟩`, `u` and `w` are in one `ℓ`-subgroup `P` of `H` and move the blocks in the same way. So `v = w u⁻¹`
+   is in `K ∩ P`. If `v = 1` there is nothing to prove. Let `v ≠ 1`. The conjugates of `v` by powers of `u` show that `K` has, for each block, an element of `P` that is
+   not the identity there; by (F0) it has order `ℓ` on that block. The group that `K` induces on each block is transitive (`z`), so (F1) to (F5) apply to it.
+2. *Two cases*, as in section 3, step 3, with (F5) in place of the argument on regular normal subgroups: either `K` is faithful on each block, or for each block some element `≠ 1` of `K` moves
+   the points of that block only.
+3. *The second case*, as in section 3, step 4. The elements of `K` that move the points of one block `B` only induce on `B` a normal subgroup `≠ 1`, so by (F4) they give there all the
+   elements of order `ℓ` that `K` induces. So for `k ∈ K ∩ P` the map equal to `k` on one block and to the identity elsewhere is in `K`. Let `h` be equal to `w^i u^(−i)` on the block `u^i B`,
+   for `0 ≤ i < ℓ`. Then `h ∈ K`, and `h u h⁻¹ = w` because `u^ℓ = w^ℓ = 1`. So `h⁻¹`, after the conjugation of step 1, is the
+   element asked for.
+4. *`K` is faithful on each block.* This case cannot happen when `v ≠ 1`. By (F0), `K ∩ P` has order `ℓ`, so it is `⟨v⟩`. `u` normalises it and has order `ℓ`, so it
+   commutes with `v`, and `w = v u` does too. Let `L = ⟨z, v⟩` and `L' = ⟨z', v⟩`: `u` commutes with `L` and `w` with `L'`. Let `B` be a block; `v` is not the identity on `B`, as `K` is faithful there. By (F2) for the groups that `L` and `L'` induce
+   on `B`, both contain the alternating group of `B`. As `K` is faithful on `B`, the elements of `K` that induce an even permutation on `B` are a subgroup `A_B`, which induces all
+   the even permutations of `B` and is contained in `L` and in `L'`.
+   So `u` and `w` commute with `A_B`, and so does `v = w u⁻¹`. By (F3) `v` is the identity on `B`, so `v = 1`: contradiction. ∎
+
+Step 4 needs no transfer theorem: here the group `⟨z, v⟩` is large, while for `m = ℓ + 1` it can be small.
+
+**The step for a group that keeps a partition.** *Let `ℓ + 3 ≤ m < 2ℓ`, `m` not prime, and `N = ℓm`, so that `ℓ` is the largest prime of `N`. Let `H` have two cycles `c`, `c'` of length `N` and keep a partition with parts of `j` points, `1 < j < N`. Then
+the conclusion of `CyclicStep N` holds for `H`.* The parts are the orbits of `c^M` and of `c'^M`, with `M = N/j`.
+- If `ℓ | j`, then `j = ℓe` with `e | m`, `e ≠ m`, so `e ≤ m/2 < ℓ`: one part at a time with `CyclicStep j`, as `j < ℓ²`.
+- If `ℓ ∤ j`, then `j | m`. For `j = m`, the proposition. For `j < m`, `j < ℓ`, and `M = ℓ (m/j)` with `m/j < ℓ`: first on the `M` parts with `CyclicStep M`, then on the `m/j` parts of `jℓ` points
+  with `CyclicStep (jℓ)`. Both numbers are below `ℓ²`. The second use needs only that `c` and the conjugate of `c'` have the same parts of `jℓ` points, not that `H` keeps them.
+
+For `m` prime, `N < m²` and `CyclicStep N` holds by Sylow's theorem.
+
+**84 notes.** 84 = 7·12, 7 + 3 ≤ 12 < 14, and 83 is prime. The coordinates have the levels 4, 3, 7.
+- *Top level.* The step is needed for the group of the web of a chord, not for every group. As 83 is prime, the chord is trivial or that group keeps a partition on each side (section 2), and the step above applies.
+- *Lower levels:* `CyclicStep 12` (section 5) and `CyclicStep 4` (a power of a prime).
+- *Proper divisors of 84* as numbers of notes need `CyclicStep d` for `d` = 6, 12, 14, 21, 28, 42 and the powers of primes: 6 < 9, 12 is section 5, and 14, 21, 28, 42 < 49.
+
+So **`Z_84` is BCI with no hypothesis**. `CyclicStep 84` itself is not proved: a primitive group with a cycle of length 84 is not excluded.
+
+**70, 154, 165.** 70 = 7·10, 154 = 11·14 and 165 = 11·15 satisfy `ℓ + 3 ≤ m < 2ℓ`, so for a group that keeps a partition the step holds. What is left is a chord whose web has a primitive group. That
+chord is a difference set, with the parameters of the table in section 0 or those of the complement. It is enough to show that there is none, or that two of them are always affine images of each other.
+The proposition does not apply to 60 (12 > 10), 105 (15 > 14), 140 (20 > 14) or 195 (15 < 16).

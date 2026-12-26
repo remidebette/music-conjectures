@@ -4,11 +4,12 @@ public import MusicConjectures.Chords.BCICyclicStepSucc
 public import MusicConjectures.Chords.BCICyclicStepSylow
 
 /-!
-# The cyclic step for a group with a block system, on `ℓ (ℓ + 1)` points
+# The cyclic step for a group with a block system, on `ℓ m` points
 
-`exists_step_of_blocks`. Let `ℓ` be a prime such that `ℓ + 1` is not a power of a prime, and
-`N = ℓ (ℓ + 1)`. The conclusion of `CyclicStep N` holds for each group `H` that keeps a partition of
-the points, other than the two trivial ones. No hypothesis is left.
+`exists_step_of_blocks`. Let `ℓ` be a prime, `m < 2 ℓ` not a multiple of `ℓ`, and `N = ℓ m`. The
+conclusion of `CyclicStep N`, for the prime `ℓ`, holds for each group `H` that keeps a partition of
+the points, other than the two trivial ones, given the step on `ℓ` blocks of `m` points
+(`BlockStep ℓ m`, `BCICyclicStepSucc.lean`).
 
 The parts are the orbits of `c ^ M` and of `c' ^ M`, for one divisor `M` of `N`
 (`IsFullCycle.exists_dvd`). Three cases, each for general `N`:
@@ -17,9 +18,9 @@ The parts are the orbits of `c ^ M` and of `c' ^ M`, for one divisor `M` of `N`
   other, in the group that keeps what was obtained before;
 * otherwise, if `ℓ M' = M` with `M' > 1` (`exists_step_quotient`): the step on the parts gives parts
   `ℓ` times larger, and the first case applies;
-* `M = ℓ` (`exists_step_succ`): `ℓ` blocks of `ℓ + 1` points, `exists_conj_eq_of_succ`.
+* `M = ℓ` (`exists_step_blocks`): `ℓ` blocks of `m` points, `BlockStep ℓ m`.
 
-The proof on paper is in `notes/problems/bci-cyclic-step-lean.md`, section 3.
+The proof on paper is in `notes/problems/bci-cyclic-step-lean.md`, sections 3 and 6.
 -/
 
 @[expose] public section
@@ -309,21 +310,22 @@ theorem IsFullCycle.exists_index (h : IsFullCycle N c) (x0 : X) {m : ℕ} (hm : 
     push_cast
     rw [sub_eq_zero, eq_comm]
 
-/-- **Third case**: `ℓ` blocks of `ℓ + 1` points. -/
-theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
-    (h : IsFullCycle (ℓ * (ℓ + 1)) c) (h' : IsFullCycle (ℓ * (ℓ + 1)) c') (hc : c ∈ H)
+/-- **Third case**: `ℓ` blocks of `m` points, `ℓ` not a divisor of `m`. -/
+theorem exists_step_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hℓm : ¬ ℓ ∣ m) (h2 : BlockStep ℓ m)
+    (h : IsFullCycle (ℓ * m) c) (h' : IsFullCycle (ℓ * m) c') (hc : c ∈ H)
     (hc' : c' ∈ H) (hs : ∀ x y, (c ^ ℓ).SameCycle x y ↔ (c' ^ ℓ).SameCycle x y)
     (hH : H ≤ orbKeep (c ^ ℓ)) :
-    ∃ g ∈ H, ∀ x y, (c ^ (ℓ + 1)).SameCycle x y ↔ ((g * c' * g⁻¹) ^ (ℓ + 1)).SameCycle x y := by
+    ∃ g ∈ H, ∀ x y, (c ^ m).SameCycle x y ↔ ((g * c' * g⁻¹) ^ m).SameCycle x y := by
   rcases isEmpty_or_nonempty X with hX | ⟨⟨x0⟩⟩
   · exact ⟨1, one_mem _, fun x => (hX.false x).elim⟩
   have : Fact ℓ.Prime := ⟨hℓ⟩
-  have hone : ∀ {d : Equiv.Perm X}, IsFullCycle (ℓ * (ℓ + 1)) d → (d ^ (ℓ + 1)) ^ ℓ = 1 :=
+  have hm0 : m ≠ 0 := by rintro rfl; exact hℓm (dvd_zero ℓ)
+  have hone : ∀ {d : Equiv.Perm X}, IsFullCycle (ℓ * m) d → (d ^ m) ^ ℓ = 1 :=
     fun hd => Equiv.ext fun x => by
       rw [← pow_mul]; exact (hd.free x _).2 (by rw [mul_comm])
   -- Sylow
   obtain ⟨Q, hQ, huQ, g1, hg1, hwQ⟩ := exists_isPGroup_conj_mem (ℓ := ℓ) (k := 1)
-    (pow_mem hc (ℓ + 1)) (pow_mem hc' (ℓ + 1)) (by rw [pow_one]; exact hone h)
+    (pow_mem hc m) (pow_mem hc' m) (by rw [pow_one]; exact hone h)
     (by rw [pow_one]; exact hone h')
   rw [← conj_pow] at hwQ
   have hf2 := h'.conj_by g1
@@ -334,13 +336,13 @@ theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
   obtain ⟨c2, hc2e⟩ : ∃ c2, c2 = g1 * c' * g1⁻¹ := ⟨_, rfl⟩
   rw [← hc2e] at hwQ hf2 hc2 hs2
   set a := c ^ ℓ with ha
-  have hdvd : ℓ ∣ ℓ * (ℓ + 1) := dvd_mul_right _ _
+  have hdvd : ℓ ∣ ℓ * m := dvd_mul_right _ _
   obtain ⟨β, hβ, hβs⟩ := h.exists_index x0 hdvd
   have hP : IsPGroup ℓ (Q ⊓ H : Subgroup _) := hQ.to_le inf_le_left
-  have huP : c ^ (ℓ + 1) ∈ Q ⊓ H := ⟨huQ, pow_mem hc _⟩
-  have hwP : c2 ^ (ℓ + 1) ∈ Q ⊓ H := ⟨hwQ, pow_mem hc2 _⟩
-  -- on the blocks, `c2 ^ (ℓ + 1)` is a power of `c ^ (ℓ + 1)`
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, ∀ x, β ((c2 ^ (ℓ + 1)) x) = β x + k := by
+  have huP : c ^ m ∈ Q ⊓ H := ⟨huQ, pow_mem hc _⟩
+  have hwP : c2 ^ m ∈ Q ⊓ H := ⟨hwQ, pow_mem hc2 _⟩
+  -- on the blocks, `c2 ^ m` is a power of `c ^ m`
+  obtain ⟨k, hk⟩ : ∃ k : ℤ, ∀ x, β ((c2 ^ m) x) = β x + (m * k : ℤ) := by
     have q1 := h.quotient hdvd (a := a) (fun _ _ => Iff.rfl) (hH hc)
     have : Nonempty (Quotient (SameCycle.setoid a)) := ⟨Quotient.mk _ x0⟩
     have hq := q1.card_eq hℓ.ne_zero
@@ -357,20 +359,20 @@ theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
       have := hℓ.sq_dvd_factorial_iff.mp h4
       have := hℓ.pos
       omega
-    have hu : orbMap a ⟨c ^ (ℓ + 1), hH huP.2⟩ ∈ R :=
+    have hu : orbMap a ⟨c ^ m, hH huP.2⟩ ∈ R :=
       Subgroup.mem_map_of_mem _ (show _ ∈ Subgroup.subgroupOf _ _ from huP)
-    have hw : orbMap a ⟨c2 ^ (ℓ + 1), hH hwP.2⟩ ∈ R :=
+    have hw : orbMap a ⟨c2 ^ m, hH hwP.2⟩ ∈ R :=
       Subgroup.mem_map_of_mem _ (show _ ∈ Subgroup.subgroupOf _ _ from hwP)
-    have hu1 : orderOf (orbMap a ⟨c ^ (ℓ + 1), hH huP.2⟩) = ℓ := by
+    have hu1 : orderOf (orbMap a ⟨c ^ m, hH huP.2⟩) = ℓ := by
       refine orderOf_eq_prime ?_ fun h4 => ?_
       · rw [← map_pow, ← map_one (orbMap a)]
         exact congrArg _ (Subtype.ext (hone h))
       · have h5 := Equiv.congr_fun h4 (Quotient.mk _ x0)
         rw [orbMap_mk, Equiv.Perm.one_apply, mk_eq_mk, sameCycle_comm, ← hβs] at h5
-        have h6 := hβ ((ℓ + 1 : ℕ) : ℤ) x0
+        have h6 := hβ (m : ℤ) x0
         rw [zpow_natCast, ← h5] at h6
-        simp at h6
-    have h4 : Subgroup.zpowers (orbMap a ⟨c ^ (ℓ + 1), hH huP.2⟩) = R :=
+        simp [ZMod.natCast_eq_zero_iff, hℓm] at h6
+    have h4 : Subgroup.zpowers (orbMap a ⟨c ^ m, hH huP.2⟩) = R :=
       Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hu) (by
         rw [Nat.card_zpowers, hu1, hj]
         exact (Nat.pow_le_pow_right hℓ.pos (by omega : j ≤ 1)).trans (pow_one ℓ).le)
@@ -378,72 +380,72 @@ theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
     obtain ⟨k, hk⟩ := hw
     refine ⟨k, fun x => ?_⟩
     have h5 := Equiv.congr_fun hk (Quotient.mk _ x)
-    change ((orbMap a ⟨c ^ (ℓ + 1), hH huP.2⟩) ^ k) _ = _ at h5
+    change ((orbMap a ⟨c ^ m, hH huP.2⟩) ^ k) _ = _ at h5
     rw [← map_zpow, orbMap_mk, orbMap_mk, mk_eq_mk, ← hβs] at h5
-    change β (((c ^ (ℓ + 1)) ^ k) x) = _ at h5
+    change β (((c ^ m) ^ k) x) = _ at h5
     rw [← h5, ← zpow_natCast, ← zpow_mul, hβ]
-    push_cast
-    simp
-  have hk0 : (k : ZMod ℓ) ≠ 0 := fun h0 => by
+  obtain ⟨κ, hκ⟩ : ∃ κ : ZMod ℓ, κ = (m * k : ℤ) := ⟨_, rfl⟩
+  rw [← hκ] at hk
+  have hκ0 : κ ≠ 0 := fun h0 => by
     have h3 := hk x0
-    rw [h0, add_zero, eq_comm, hβs, hs2, ← zpow_natCast c2 (ℓ + 1),
+    rw [h0, add_zero, eq_comm, hβs, hs2, ← zpow_natCast c2 m,
       sameCycle_pow_zpow_apply hf2.free hdvd, Int.natCast_dvd_natCast] at h3
-    exact hℓ.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right dvd_rfl).1 h3))
+    exact hℓm h3
+  have hk0 : (k : ZMod ℓ) ≠ 0 := fun h0 => hκ0 (by rw [hκ, Int.cast_mul, h0, mul_zero])
   -- number the blocks so that both send the block `i` to the block `i + 1`
-  let β' : X → ZMod ℓ := fun x => (k : ZMod ℓ)⁻¹ * β x
+  let β' : X → ZMod ℓ := fun x => κ⁻¹ * β x
   have hβ' : ∀ x y, β' x = β' y ↔ β x = β y := fun x y =>
-    mul_right_inj' (inv_ne_zero hk0)
+    mul_right_inj' (inv_ne_zero hκ0)
   have hz : c ^ ℓ ∈ blockKer H β' := ⟨pow_mem hc _, fun x => (hβ' _ _).2 (by
     rw [eq_comm, hβs]; exact ⟨1, by simp⟩)⟩
   have hz2 : c2 ^ ℓ ∈ blockKer H β' := ⟨pow_mem hc2 _, fun x => (hβ' _ _).2 (by
     rw [eq_comm, hβs, hs2]; exact ⟨1, by simp⟩)⟩
   have hzc : ∀ x y, β' x = β' y → (c ^ ℓ).SameCycle x y := fun x y hxy =>
     (hβs _ _).1 ((hβ' _ _).1 hxy)
-  have hu' : ∀ x, β (((c ^ (ℓ + 1)) ^ k) x) = β x + k := fun x => by
-    rw [← zpow_natCast, ← zpow_mul, hβ]; push_cast; simp
-  have hcard : ∀ i, Nat.card {x // β' x = i} = ℓ + 1 := by
+  have hu' : ∀ x, β (((c ^ m) ^ k) x) = β x + κ := fun x => by
+    rw [← zpow_natCast, ← zpow_mul, hβ, hκ]
+  have hcard : ∀ i, Nat.card {x // β' x = i} = m := by
     intro i
     have hne : Nonempty {x // β' x = i} := by
-      refine ⟨⟨(c ^ (((k : ZMod ℓ) * i - β x0).val : ℤ)) x0, ?_⟩⟩
-      change (k : ZMod ℓ)⁻¹ * β _ = i
-      rw [hβ, Int.cast_natCast, ZMod.natCast_zmod_val, add_sub_cancel, inv_mul_cancel_left₀ hk0]
-    refine IsFullCycle.card_eq (c := blockHom H β' i ⟨c ^ ℓ, hz⟩) ⟨fun x y => ?_, fun x m => ?_⟩
-      ℓ.succ_ne_zero
-    · obtain ⟨m, hm⟩ := hzc x.1 y.1 (x.2.trans y.2.symm)
-      exact ⟨m, by rw [← map_zpow]; exact Subtype.ext hm⟩
+      refine ⟨⟨(c ^ ((κ * i - β x0).val : ℤ)) x0, ?_⟩⟩
+      change κ⁻¹ * β _ = i
+      rw [hβ, Int.cast_natCast, ZMod.natCast_zmod_val, add_sub_cancel, inv_mul_cancel_left₀ hκ0]
+    refine IsFullCycle.card_eq (c := blockHom H β' i ⟨c ^ ℓ, hz⟩) ⟨fun x y => ?_, fun x t => ?_⟩ hm0
+    · obtain ⟨t, ht⟩ := hzc x.1 y.1 (x.2.trans y.2.symm)
+      exact ⟨t, by rw [← map_zpow]; exact Subtype.ext ht⟩
     · rw [← map_pow, Subtype.ext_iff]
-      exact free_pow h.free rfl hℓ.ne_zero x.1 m
+      exact free_pow h.free rfl hℓ.ne_zero x.1 t
   obtain ⟨g, hg, hgu⟩ := h2 X H (Q ⊓ H) β' hcard inf_le_right hP _
     (zpow_mem huP k) _ hwP
     (by rw [← zpow_natCast, zpow_comm, zpow_natCast, hone h, one_zpow]) (hone hf2)
     (fun x => by
-      change (k : ZMod ℓ)⁻¹ * _ = (k : ZMod ℓ)⁻¹ * _ + 1
-      rw [hu', mul_add, inv_mul_cancel₀ hk0])
+      change κ⁻¹ * _ = κ⁻¹ * _ + 1
+      rw [hu', mul_add, inv_mul_cancel₀ hκ0])
     (fun x => by
-      change (k : ZMod ℓ)⁻¹ * _ = (k : ZMod ℓ)⁻¹ * _ + 1
-      rw [hk, mul_add, inv_mul_cancel₀ hk0])
+      change κ⁻¹ * _ = κ⁻¹ * _ + 1
+      rw [hk, mul_add, inv_mul_cancel₀ hκ0])
     _ hz _ hz2 hzc (fun x y hxy => (hs2 _ _).1 (hzc x y hxy))
-    ((((Commute.refl c).pow_left (ℓ + 1)).zpow_left k).pow_right ℓ)
-    (((Commute.refl c2).pow_left (ℓ + 1)).pow_right ℓ)
+    ((((Commute.refl c).pow_left m).zpow_left k).pow_right ℓ)
+    (((Commute.refl c2).pow_left m).pow_right ℓ)
   refine ⟨g⁻¹ * g1, mul_mem (inv_mem hg) hg1, fun x y => ?_⟩
-  have e : (g⁻¹ * g1 * c' * (g⁻¹ * g1)⁻¹) ^ (ℓ + 1) = (c ^ (ℓ + 1)) ^ k := by
+  have e : (g⁻¹ * g1 * c' * (g⁻¹ * g1)⁻¹) ^ m = (c ^ m) ^ k := by
     have e1 : g⁻¹ * g1 * c' * (g⁻¹ * g1)⁻¹ = g⁻¹ * c2 * g⁻¹⁻¹ := by
       rw [hc2e]; simp only [mul_inv_rev, mul_assoc]
     rw [e1, conj_pow, ← hgu]
     group
   rw [e]
   constructor
-  · rintro ⟨m, hm⟩
-    refine ⟨(k : ZMod ℓ)⁻¹.val * m, ?_⟩
-    have h3 : (c ^ (ℓ + 1)) ^ (k * (k : ZMod ℓ)⁻¹.val - 1) = 1 := by
+  · rintro ⟨i, hi⟩
+    refine ⟨(k : ZMod ℓ)⁻¹.val * i, ?_⟩
+    have h3 : (c ^ m) ^ (k * (k : ZMod ℓ)⁻¹.val - 1) = 1 := by
       obtain ⟨t, ht⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (k * (k : ZMod ℓ)⁻¹.val - 1) ℓ).1 (by
         push_cast
         rw [ZMod.natCast_zmod_val, mul_inv_cancel₀ hk0, sub_self])
       rw [ht, zpow_mul, zpow_natCast, hone h, one_zpow]
     rw [zpow_sub, zpow_one, mul_inv_eq_one] at h3
-    rw [zpow_mul, ← zpow_mul _ k, h3, hm]
-  · rintro ⟨m, hm⟩
-    exact ⟨k * m, by rw [zpow_mul, hm]⟩
+    rw [zpow_mul, ← zpow_mul _ k, h3, hi]
+  · rintro ⟨i, hi⟩
+    exact ⟨k * i, by rw [zpow_mul, hi]⟩
 
 /-! ### All the partitions -/
 
@@ -482,16 +484,19 @@ theorem exists_setoid_of_not_isPreprimitive {X : Type*} {G : Subgroup (Equiv.Per
       exact ⟨y, hy, rfl⟩
     exact ⟨key x y hx hy, key y x hy hx⟩
 
-/-- **The cyclic step on `ℓ (ℓ + 1)` points for a group that keeps a partition.** -/
-theorem exists_step_of_blocks {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
-    (h : IsFullCycle (ℓ * (ℓ + 1)) c) (h' : IsFullCycle (ℓ * (ℓ + 1)) c') (hc : c ∈ H)
+/-- **The cyclic step on `ℓ m` points for a group that keeps a partition**, `ℓ` prime, `m < 2 ℓ` and
+`ℓ` not a divisor of `m`, from the step on `ℓ` blocks of `m` points. -/
+theorem exists_step_of_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (hℓm : ¬ ℓ ∣ m)
+    (h2 : BlockStep ℓ m)
+    (h : IsFullCycle (ℓ * m) c) (h' : IsFullCycle (ℓ * m) c') (hc : c ∈ H)
     (hc' : c' ∈ H) (E : Setoid X) (hE : ∀ g ∈ H, ∀ x y, E x y ↔ E (g x) (g y))
     (hE1 : ∃ x y, x ≠ y ∧ E x y) (hE2 : ∃ x y, ¬ E x y) :
-    ∃ g ∈ H, ∀ x y, (c ^ (ℓ + 1)).SameCycle x y ↔ ((g * c' * g⁻¹) ^ (ℓ + 1)).SameCycle x y := by
+    ∃ g ∈ H, ∀ x y, (c ^ m).SameCycle x y ↔ ((g * c' * g⁻¹) ^ m).SameCycle x y := by
   obtain ⟨x1, y1, hxy, hE1⟩ := hE1
   have : Nonempty X := ⟨x1⟩
   have hℓ2 := hℓ.two_le
-  have hN : ℓ * (ℓ + 1) ≠ 0 := Nat.mul_ne_zero hℓ.ne_zero ℓ.succ_ne_zero
+  have hm0 : m ≠ 0 := by rintro rfl; exact hℓm (dvd_zero ℓ)
+  have hN : ℓ * m ≠ 0 := Nat.mul_ne_zero hℓ.ne_zero hm0
   obtain ⟨M, hM, e1, e2⟩ := exists_common_dvd hN h h' E (hE c hc) (hE c' hc')
   have hs : ∀ x y, (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y := fun x y =>
     (e1 x y).symm.trans (e2 x y)
@@ -500,19 +505,19 @@ theorem exists_step_of_blocks {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
     rintro rfl
     obtain ⟨x, y, hxy⟩ := hE2
     exact hxy ((e1 x y).2 (by rw [pow_one]; exact h.trans x y))
-  have hMN : M ≠ ℓ * (ℓ + 1) := by
+  have hMN : M ≠ ℓ * m := by
     rintro rfl
-    rw [e1, show c ^ (ℓ * (ℓ + 1)) = 1 from Equiv.ext fun x => (h.free x _).2 dvd_rfl,
+    rw [e1, show c ^ (ℓ * m) = 1 from Equiv.ext fun x => (h.free x _).2 dvd_rfl,
       sameCycle_one] at hE1
     exact hxy hE1
   have hmax : ∀ e, e < ℓ → e ≠ 0 → ∀ q : ℕ, q.Prime → q ∣ ℓ * e → q ≤ ℓ := fun e he he0 q hq hd =>
     ((Nat.Prime.dvd_mul hq).1 hd).elim (fun h3 => Nat.le_of_dvd hℓ.pos h3)
       fun h3 => (Nat.le_of_dvd (Nat.pos_of_ne_zero he0) h3).trans he.le
-  have hNℓ : ℓ * (ℓ + 1) / ℓ = ℓ + 1 := Nat.mul_div_cancel_left _ hℓ.pos
-  -- a proper divisor of `ℓ + 1` is smaller than `ℓ`
-  have hlt : ∀ a b, a * b = ℓ + 1 → a ≠ 1 → b < ℓ ∧ b ≠ 0 := fun a b hab ha => by
-    have ha0 : a ≠ 0 := by rintro rfl; simp at hab
-    have hb0 : b ≠ 0 := by rintro rfl; simp at hab
+  have hNℓ : ℓ * m / ℓ = m := Nat.mul_div_cancel_left _ hℓ.pos
+  -- a proper divisor of `m` is smaller than `ℓ`
+  have hlt : ∀ a b, a * b = m → a ≠ 1 → b < ℓ ∧ b ≠ 0 := fun a b hab ha => by
+    have ha0 : a ≠ 0 := by rintro rfl; simp at hab; omega
+    have hb0 : b ≠ 0 := by rintro rfl; simp at hab; omega
     refine ⟨?_, hb0⟩
     have : 2 * b ≤ a * b := Nat.mul_le_mul_right b (by omega)
     omega
@@ -525,7 +530,7 @@ theorem exists_step_of_blocks {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
     by_cases h1 : M1 = 1
     · subst h1
       rw [mul_one] at hs hH
-      exact exists_step_succ hℓ h2 h h' hc hc' hs hH
+      exact exists_step_blocks hℓ hℓm h2 h h' hc hc' hs hH
     -- first on the parts, then in each of the larger parts
     obtain ⟨hM1ℓ, hM10⟩ := hlt d M1 (by rw [mul_comm, ← hd]) hd1
     obtain ⟨hdℓ, hd0⟩ := hlt M1 d hd.symm h1

@@ -212,6 +212,8 @@ public import MusicConjectures.Chords.BCITwelveCycles
 public import MusicConjectures.Chords.BCITwelvePrimitive
 public import MusicConjectures.Chords.BCICyclicStepTwelve
 public import MusicConjectures.Chords.BCICyclicStepThree
+public import MusicConjectures.Chords.BCILargeBlock
+public import MusicConjectures.Chords.BCICyclicStepLarge
 public import MusicConjectures.Chords.BCITwelveMul
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
