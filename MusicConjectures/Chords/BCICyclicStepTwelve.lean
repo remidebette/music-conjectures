@@ -2,16 +2,20 @@ module
 
 public import MusicConjectures.Chords.BCITwelvePrimitive
 public import MusicConjectures.Chords.BCICyclicStepBlocks
+public import MusicConjectures.Chords.BCICyclicStepThree
+public import MusicConjectures.Chords.BCICyclicStepSylow
 public import MusicConjectures.Chords.BCIPrimitive
 public import TauCeti.GroupTheory.Perm.Jordan
 
 /-!
-# The cyclic step on 12 points for a primitive group
+# The cyclic step on 12 points
 
-`exists_step_twelve_of_isPreprimitive`: the conclusion of `CyclicStep 12` for a primitive group `H`.
+`cyclicStep_twelve : CyclicStep 12`. Let `H` be a group with a cycle of length 12. If `H` is not
+primitive, it keeps a partition and `exists_step_of_blocks` applies, with `blockStep_three_four` for
+three blocks of four points. The primitive case is `exists_step_twelve_of_isPreprimitive`:
 
-* `H` is 2-transitive by the Burnside–Schur theorem (`CFSG.burnside_schur`), and a cycle of length
-  12 is odd.
+* `H` is 2-transitive by the Burnside–Schur theorem (`two_pretransitive_of_isFullCycle`), and a
+  cycle of length 12 is odd.
 * By Sylow's theorem the two elements of order 3 are in one 3-group, up to a conjugation. This group
   has an orbit of three points (`exists_orbit_three`). There the two elements are equal or inverse,
   so they have the same orbits, or `H` has an element `v ≠ 1` of order 3 that fixes three points.
@@ -82,7 +86,7 @@ theorem exists_conj_eq_inv (hcard : Nat.card X = 12) {w c : Equiv.Perm X} (hw : 
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hQ
     have h2 : n < 2 := by
       by_contra h
-      exact not_sq_dvd_card h11 hcard Q (hn ▸ pow_dvd_pow 11 (not_lt.1 h))
+      exact not_sq_dvd_card h11 (by rw [hcard]; norm_num) Q (hn ▸ pow_dvd_pow 11 (not_lt.1 h))
     rw [Nat.card_zpowers, hw', hn]
     exact (Nat.pow_le_pow_right (by norm_num) (by omega : n ≤ 1)).trans (by norm_num)
   set g := a * c with hg
@@ -113,7 +117,7 @@ theorem exists_conj_eq_inv (hcard : Nat.card X = 12) {w c : Equiv.Perm X} (hw : 
     have h1 : g ^ 5 * w * (g ^ 5)⁻¹ = w := by
       rw [key, hcast _ 1 (by push_cast; exact h), pow_one]
     have h2 : Commute (g ^ 5) w := mul_inv_eq_iff_eq_mul.1 h1
-    obtain ⟨j, hj⟩ := mem_zpowers_of_commute h11 hcard hw' h2
+    obtain ⟨j, hj⟩ := mem_zpowers_of_commute h11 (by rw [hcard]) hw' h2
     have h3 : sign (g ^ 5) = 1 := by rw [← hj]; simp [hsw]
     rw [map_pow, hsg] at h3
     exact absurd h3 (by decide)
@@ -128,7 +132,8 @@ theorem exists_numbering (hcard : Nat.card X = 12) {w : Equiv.Perm X} (hw : orde
   have h11 : Nat.Prime 11 := by norm_num
   have : Fact (Nat.Prime 11) := ⟨h11⟩
   have hF : Fintype.card X = 12 := Nat.card_eq_fintype_card.symm.trans hcard
-  have key : ∀ v : Equiv.Perm X, orderOf v = 11 → v x0 = x0 → v.IsCycle ∧ ∀ y, y ≠ x0 → v y ≠ y := by
+  have key : ∀ v : Equiv.Perm X, orderOf v = 11 → v x0 = x0 →
+      v.IsCycle ∧ ∀ y, y ≠ x0 → v y ≠ y := by
     intro v hv hv0
     have hc : v.IsCycle := isCycle_of_prime_order' (hv ▸ h11) (by omega)
     refine ⟨hc, fun y hy h => ?_⟩
@@ -395,13 +400,13 @@ end Three
 theorem exists_step_twelve_of_isPreprimitive {X : Type*} [Finite X] {H : Subgroup (Equiv.Perm X)}
     [MulAction.IsPreprimitive H X] {c c' : Equiv.Perm X} (h : IsFullCycle 12 c)
     (h' : IsFullCycle 12 c') (hc : c ∈ H) (hc' : c' ∈ H) :
-    ∃ g ∈ H, ∀ x y, (c ^ 4).SameCycle x y ↔ ((g * c' * g⁻¹) ^ 4).SameCycle x y := by
+    Aligned H c c' 4 := by
   classical
   have := Fintype.ofFinite X
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rcases isEmpty_or_nonempty X with hX | hX
   · exact ⟨1, one_mem _, fun x => (hX.false x).elim⟩
-  have hcard : Nat.card X = 12 := h.card_eq (by norm_num)
+  have hcard : Nat.card X = 12 := h.card_eq
   have hF : Fintype.card X = 12 := Nat.card_eq_fintype_card.symm.trans hcard
   have hne : ∀ d : Equiv.Perm X, IsFullCycle 12 d → ∀ x, d x ≠ x := fun d hd x hx => by
     have := (hd.free x 1).1 (by rwa [pow_one])
@@ -413,30 +418,15 @@ theorem exists_step_twelve_of_isPreprimitive {X : Type*} [Finite X] {H : Subgrou
     rw [← hF, ← Finset.card_univ]
     exact congrArg _ (Finset.eq_univ_iff_forall.2 fun x => mem_supportFinset_iff.2 (hne d hd x))
   -- if `H` has all the permutations, `c` and `c'` are conjugate
-  suffices hmain : (∃ g ∈ H, ∀ x y, (c ^ 4).SameCycle x y ↔ ((g * c' * g⁻¹) ^ 4).SameCycle x y) ∨
-      H = ⊤ by
+  suffices hmain : Aligned H c c' 4 ∨ H = ⊤ by
     rcases hmain with h1 | h1
     · exact h1
     · obtain ⟨g, hg⟩ := isConj_iff.1 ((hcyc c' h').1.isConj (hcyc c h).1
         ((hcyc c' h').2.trans (hcyc c h).2.symm))
       exact ⟨g, h1 ▸ Subgroup.mem_top g, fun x y => by rw [hg]⟩
   -- `H` is 2-transitive
-  have h2 : MulAction.IsMultiplyPretransitive H X 2 := by
-    have : MulAction.IsPretransitive (Subgroup.zpowers c) X := ⟨fun x y => by
-      obtain ⟨k, hk⟩ := h.trans x y
-      exact ⟨⟨c ^ k, k, rfl⟩, hk⟩⟩
-    have hst : ∀ x : X, MulAction.stabilizer (Subgroup.zpowers c) x = ⊥ := by
-      refine fun x => (Subgroup.eq_bot_iff_forall _).2 ?_
-      rintro ⟨_, k, rfl⟩ hk
-      have h3 : (c ^ k) x = x := hk
-      obtain ⟨m, rfl⟩ := (zpow_apply_eq_iff h.free x k).1 h3
-      refine Subtype.ext (Equiv.ext fun y => ?_)
-      exact (zpow_apply_eq_iff h.free y _).2 ⟨m, rfl⟩
-    rcases CFSG.burnside_schur H (Subgroup.zpowers c) (by omega) (Subgroup.zpowers_le.2 hc) hst
-      with h3 | ⟨p, hp, hp', -⟩
-    · exact h3
-    · rw [hcard] at hp'
-      exact absurd (hp' ▸ hp) (by norm_num)
+  have h2 : MulAction.IsMultiplyPretransitive H X 2 :=
+    two_pretransitive_of_isFullCycle h hc (by norm_num) (by norm_num)
   have hs : sign c = -1 := by rw [(hcyc c h).1.sign, (hcyc c h).2]; decide
   have h43 : ∀ d : Equiv.Perm X, IsFullCycle 12 d → (d ^ 4) ^ 3 = 1 := fun d hd => by
     rw [← pow_mul]; exact Equiv.ext fun x => (hd.free x _).2 (by norm_num)
@@ -447,7 +437,7 @@ theorem exists_step_twelve_of_isPreprimitive {X : Type*} [Finite X] {H : Subgrou
     (pow_mem hc 4) (pow_mem hc' 4) (by rw [pow_one, h43 c h]) (by rw [pow_one, h43 c' h'])
   rw [← conj_pow] at hyP
   have hd := h'.conj_by g
-  have hdH : g * c' * g⁻¹ ∈ H := mul_mem (mul_mem hg hc') (inv_mem hg)
+  have hdH : g * c' * g⁻¹ ∈ H := conj_mem_of_mem hg hc'
   obtain ⟨a, ha⟩ := exists_orbit_three hcard hP hxP (h4 c h)
   obtain ⟨q, hq, e1, e2, e3, e4⟩ := exists_eq_on_orbit hxP hyP (h43 c h) (h43 _ hd) (h4 c h)
     (h4 _ hd) ha
@@ -487,5 +477,24 @@ theorem exists_step_twelve_of_isPreprimitive {X : Type*} [Finite X] {H : Subgrou
   · intro h5
     have h6 := Nat.le_of_dvd (by positivity) (hn ▸ orderOf_dvd_of_pow_eq_one h5)
     exact absurd h6 (not_le.2 (Nat.pow_lt_pow_right (by norm_num) (Nat.lt_succ_self n)))
+
+/-- **The cyclic step on 12 points.** -/
+theorem cyclicStep_twelve : CyclicStep 12 := by
+  intro Y _ H c hc c' hc' h h' ℓ hℓ
+  rcases isEmpty_or_nonempty Y with hY | hY
+  · exact ⟨1, one_mem _, fun x => (hY.false x).elim⟩
+  obtain rfl : ℓ = 3 := by
+    refine le_antisymm ?_ (hℓ.le 3 Nat.prime_three (by norm_num))
+    rcases (Nat.Prime.dvd_mul hℓ.prime).1 (show ℓ ∣ 2 ^ 2 * 3 from hℓ.dvd) with h | h
+    · exact (Nat.le_of_dvd two_pos (hℓ.prime.dvd_of_dvd_pow h)).trans (by norm_num)
+    · exact Nat.le_of_dvd three_pos h
+  have : MulAction.IsPretransitive H Y := ⟨fun x y => by
+    obtain ⟨k, hk⟩ := h.trans x y
+    exact ⟨⟨c ^ k, zpow_mem hc k⟩, hk⟩⟩
+  by_cases hP : MulAction.IsPreprimitive H Y
+  · exact exists_step_twelve_of_isPreprimitive h h' hc hc'
+  · obtain ⟨E, hE, hE1, hE2⟩ := exists_setoid_of_not_isPreprimitive hP
+    exact exists_step_of_blocks Nat.prime_three (by norm_num) (by norm_num) blockStep_three_four
+      h h' hc hc' E hE hE1 hE2
 
 end OrbitCover.Squarefree

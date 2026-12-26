@@ -20,7 +20,7 @@ isomorphic nerves share (`NerveIso.webSig_eq`).
 
 The colours are hashed into numbers below a prime, so two different colours may get the same
 number; this does not matter for the invariant, only for how well it tells chords apart, and a
-computation (`BCITwelve`) checks that it does on 12 notes. This is the method of colour refinement
+computation checks that it does on 9 notes (`BCISmall`). This is the method of colour refinement
 with two vertices individualised (the Weisfeiler–Leman method in its simplest form), applied to the
 incidence structure of the blocks.
 

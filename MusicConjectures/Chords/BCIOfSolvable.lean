@@ -25,7 +25,7 @@ one cyclic subgroup `C` inside both groups. Here `F` need not contain a chosen `
 groups are the same: if a proper subgroup `F` controls `G`, some `g ∈ G` has `g C g⁻¹ ≤ F`, and
 `g⁻¹ F g` contains `C`, is proper, and controls `G` too.
 
-Paper proof: `notes/problems/bci-4m-dihedral-step.md`, section 10 (a), Theorem H.
+Paper proof: `notes/problems/bci-cyclic-step.md`.
 -/
 
 @[expose] public section
@@ -44,37 +44,32 @@ def SolvableConj (N : ℕ) : Prop :=
 
 /-- The cyclic step from the solvability statement. -/
 theorem SolvableConj.cyclicStep {N : ℕ} (hN : SolvableConj N) : CyclicStep N := by
-  intro X _ H c c' hc hc' ht ht' hf hf' ℓ hℓ hd hmax
-  obtain ⟨a, ha, b, hb, hsol⟩ := hN X H c c' hc hc' ⟨ht, hf⟩ ⟨ht', hf'⟩
-  have h1 := IsFullCycle.conj_by ⟨ht, hf⟩ a
-  have h2 := IsFullCycle.conj_by ⟨ht', hf'⟩ b
+  intro X _ H c hc c' hc' h h' ℓ hℓ
+  obtain ⟨a, ha, b, hb, hsol⟩ := hN X H c c' hc hc' h h'
+  refine Aligned.of_conj ?_ hb
   obtain ⟨x, hx, hs⟩ := stepIn_of_isSolvable N X
-    (Subgroup.closure {a * c * a⁻¹, b * c' * b⁻¹}) _ _
-    (Subgroup.subset_closure (Set.mem_insert _ _))
-    (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)) h1.trans h2.trans h1.free h2.free
-    ℓ hℓ hd hmax
+    (Subgroup.closure {a * c * a⁻¹, b * c' * b⁻¹}) _
+    (Subgroup.subset_closure (Set.mem_insert _ _)) _
+    (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)) (h.conj_by a) (h'.conj_by b) ℓ hℓ
   have hxH : x ∈ H := by
     refine (Subgroup.closure_le H).2 ?_ hx
     rintro y (rfl | rfl)
-    · exact mul_mem (mul_mem ha hc) (inv_mem ha)
-    · exact mul_mem (mul_mem hb hc') (inv_mem hb)
-  refine ⟨a⁻¹ * x * b, mul_mem (mul_mem (inv_mem ha) hxH) hb, fun y z => ?_⟩
+    exacts [conj_mem_of_mem ha hc, conj_mem_of_mem hb hc']
+  refine ⟨a⁻¹ * x, mul_mem (inv_mem ha) hxH, fun y z => ?_⟩
   have h3 := hs (a y) (a z)
   rw [conj_pow, sameCycle_conj, ← mul_apply, ← mul_apply, inv_mul_cancel, one_apply,
     one_apply] at h3
-  rw [h3, show a⁻¹ * x * b * c' * (a⁻¹ * x * b)⁻¹ =
+  rw [h3, show a⁻¹ * x * (b * c' * b⁻¹) * (a⁻¹ * x)⁻¹ =
       a⁻¹ * (x * (b * c' * b⁻¹) * x⁻¹) * a⁻¹⁻¹ by
-    simp only [mul_inv_rev, mul_assoc, inv_inv], conj_pow (a := a⁻¹), sameCycle_conj, inv_inv]
+    simp only [mul_inv_rev, mul_assoc], conj_pow (a := a⁻¹), sameCycle_conj, inv_inv]
 
 /-- **The whole conjecture from the solvability statement**: a note clock is BCI exactly when its
 number of notes is 9, `k`, `2 k` or `4 k` with `k` odd and squarefree, given `SolvableConj N` for
-the numbers `N` that are neither 1, 4 nor a prime and divide some `4 k` with `k` odd and
-squarefree. -/
+these numbers `N`, powers of a prime apart. -/
 theorem bciNoteClockConjecture_of_solvableConj
-    (hsol : ∀ d k, Odd k → Squarefree k → d ∣ 4 * k → 1 < d → ¬ d.Prime → d ≠ 4 →
-      SolvableConj d) : BCINoteClockConjecture :=
-  bciNoteClockConjecture_of_cyclicStep fun d k h1 h2 h3 h4 h5 h6 =>
-    (hsol d k h1 h2 h3 h4 h5 h6).cyclicStep
+    (hsol : ∀ d, AlmostSquarefree d → d ≠ 1 → ¬ IsPrimePow d → SolvableConj d) :
+    BCINoteClockConjecture :=
+  bciNoteClockConjecture_of_cyclicStep fun d h1 h2 h3 => (hsol d h1 h2 h3).cyclicStep
 
 /-! ### Minimal groups -/
 
@@ -115,6 +110,6 @@ theorem MinimalSolvable.solvableConj {N : ℕ} (hN : MinimalSolvable N) : Solvab
 /-- **The whole conjecture, given that minimal groups are solvable.** -/
 theorem bciNoteClockConjecture_of_minimalSolvable (h : ∀ N, MinimalSolvable N) :
     BCINoteClockConjecture :=
-  bciNoteClockConjecture_of_solvableConj fun d _ _ _ _ _ _ _ => (h d).solvableConj
+  bciNoteClockConjecture_of_solvableConj fun d _ _ _ => (h d).solvableConj
 
 end OrbitCover.Squarefree

@@ -9,16 +9,11 @@ Notation of `BCIResidueGlue.lean`. `Good.exists_const_of_coordinate_four` is Lem
 earlier coordinate `j` lies in `ZMod 4`: two uses of `Good.exists_glue`, the first with the classes
 modulo 4, the second with the parity. `Good.exists_rho_const` is the class step: a conjugation makes
 the translations `rho` one constant.
-
-Paper proof: `notes/problems/bci-4m.md`, sections 4.2 and 4.3, and, for prime levels,
-`notes/problems/bci-2m-squarefree-proof.md`, Lemmas Tr and Q.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ} [LevelSizes p] {A : Set (Pt p)}
   {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
