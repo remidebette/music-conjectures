@@ -1,7 +1,6 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
-public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
 /-!
 # A spectral set whose size is a multiple of the cofactor tiles

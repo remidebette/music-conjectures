@@ -139,6 +139,7 @@ q times larger, which supplies the missing factor (`exists_isTiling_of_enlarge`)
 
 **In Lean** it is the proof of Fan and Kiss that is followed, on tables of numbers indexed by the
 exponents of p and q, with no polynomial and no cycle in them. The files, in
+`KnownResults/Combinatorics/Additive/` (Mathlib only), and the last one in
 `KnownResultsPaperLib/Combinatorics/Additive/`:
 
 | File | What it proves | In the preprint |

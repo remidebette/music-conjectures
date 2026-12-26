@@ -1,11 +1,8 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
 public import PaperLib.Combinatorics.IntegerTiling.StandardSet
-public import PaperLib.Combinatorics.IntegerTiling.SubgroupReduction
 public import PaperLib.Combinatorics.IntegerTiling.Tijdeman
 public import PaperLib.RingTheory.RootsOfUnity.VanishingSum
-public import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # Mixed cyclotomic divisors of a tile, for two primes

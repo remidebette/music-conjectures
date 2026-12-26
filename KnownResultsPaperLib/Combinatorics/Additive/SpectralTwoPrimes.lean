@@ -1,7 +1,7 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrime
-public import KnownResultsPaperLib.Combinatorics.Additive.TwoPrimeWeightGood
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightGood
 public import PaperLib.NumberTheory.DirichletCharacter.RamanujanPrimePower
 
 /-!
@@ -16,8 +16,8 @@ arXiv:2612.15147v1: Corollary 1.4 p. 3, from Theorem 1.2 p. 2, with proofs in se
 Their theorem is on tilings by a positive-definite weight; here it is used, and proved, for the
 weights that a spectrum gives.
 
-**The proof.** The files `TwoPrimeWeight*.lean` prove the theorem on tables of numbers
-(`TwoPrime.IsWeight.good`). This file goes from the cycle to the tables and back.
+**The proof.** The files `KnownResults/Combinatorics/Additive/TwoPrimeWeight*.lean` prove the
+theorem on tables of numbers (`TwoPrime.IsWeight.good`). This file goes from the cycle to the tables and back.
 
 1. The sum of the characters of order `p^i q^j` at a difference is a product of two kernels
    (`sum_gcdStratum_eq_ker_mul_ker`). So `Φ_{p^i q^j}` divides the mask of `A` exactly when `Div`
