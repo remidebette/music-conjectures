@@ -827,6 +827,15 @@ density obstruction: a single cycle covering 2/3 of ℤ/p leaves 1/3 uncovered, 
 component escapes with probability roughly (1/3)⁴ = 1/81, and when F₀ has Θ(p) small cycles
 a generic staircase is expected to miss Θ(p) of them unless it is aligned with F₀.
 
+`fair_pq_staircase.cpp` counts the staircases up to p = 20000, over every ordered choice of
+three other axes and every choice of signs (for given axes the residues of K(k) are among
+those of K(k + 1), so it compares the least k that meets every piece of F₀ with the largest k
+that keeps the residues different). For q = 5 there is no staircase for 109 of the 563
+primes, about one in five above 1000. For q = 7 there is none for p = 5419 and p = 18229,
+among 377 primes. For q = 11 and q = 13 there is one for every prime (224 and 187), and the
+least 4k + 1 grows from under 0.1 p below 1000 to about 0.2 p above 10000. So one staircase
+anchored at 0 is not a construction for every p.
+
 *A tree in place of pieces to tie (on paper; the search by script).* The pieces of F₀ sit where
 r puts them. A web can instead be connected from the start: take every second edge of axis 0
 after 0 and, on the other axes, a connected graph Z on ℤ/p in which 0 has two edges and every
