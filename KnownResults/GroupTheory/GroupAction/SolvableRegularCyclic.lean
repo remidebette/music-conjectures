@@ -18,15 +18,26 @@ public import TauCeti.GroupTheory.NormalSubgroup.MinimalNormal
 finite set, and one of its elements moves all the points in one cycle, then the number of points is
 a prime or 4. Both occur: `AGL(1, p)`, and the symmetric group on 4 points.
 
-This is G. A. Jones, *Cyclic regular subgroups of primitive permutation groups*, J. Group Theory 5
-(2002), 403–407, Theorem 3, as used by A. Lucchini, *Solubilizers in profinite groups*,
-arXiv:2310.02034, proof of Proposition 8, p. 4. The proof here is elementary, with no list of
-primitive groups. A minimal normal subgroup `N` is a vector space `V` of dimension `d` over the
-field with `p` elements, and it is regular on the points, so there are `p ^ d` of them. Let `g` be
-the cycle, `L` its action on `V` by conjugation, and `t ∈ V` the element that moves a chosen point
-as `g` does. Then `g ^ j` moves that point as `t + L t + ⋯ + L ^ (j - 1) t`. For `j = p ^ (d - 1)`
-this sum is `(L - 1) ^ (j - 1) t`, and `L - 1` is nilpotent, so it is 0 as soon as `j - 1 ≥ d`. As
-`g ^ j` fixes no point, `p ^ (d - 1) ≤ d`: `d = 1`, or `d = 2` and `p = 2`.
+The core is M. Muzychuk, *On the isomorphism problem for cyclic combinatorial objects*, Discrete
+Math. 197/198 (1999), 589–606, Proposition 3.2, pp. 595–596: if a group with a regular cyclic
+subgroup has a transitive normal subgroup that is elementary abelian of order `p ^ m`, then `m = 1`,
+or `p = 2` and `m = 2`. In a primitive solvable group a minimal normal subgroup is such a subgroup.
+The statement for primitive solvable groups is Theorem 3, p. 4, of Y. Burda, A. Khovanskii,
+*Polynomials invertible in k-radicals*, arXiv:1209.5137, credited there to J. F. Ritt, Trans. Amer.
+Math. Soc. 24 (1922), 21–30. It is also a consequence of G. A. Jones, *Cyclic regular subgroups of
+primitive permutation groups*, J. Group Theory 5 (2002), 403–407, Theorem 3, as used by A. Lucchini,
+*Solubilizers in profinite groups*, J. Algebra (2024), doi:10.1016/j.jalgebra.2024.01.048
+(arXiv:2310.02034, p. 4). All primitive groups with a cycle through all the points are listed in G.
+A. Jones, *Primitive permutation groups containing a cycle*, Bull. Aust. Math. Soc. 89 (2014),
+159–165, Theorem 1.2 (1), p. 160.
+
+The proof here is elementary, with no list of primitive groups. A minimal normal subgroup `N` is a
+vector space `V` of dimension `d` over the field with `p` elements, and it is regular on the points,
+so there are `p ^ d` of them. Let `g` be the cycle, `L` its action on `V` by conjugation, and `t ∈
+V` the element that moves a chosen point as `g` does. Then `g ^ j` moves that point as `t + L t + ⋯
++ L ^ (j - 1) t`. For `j = p ^ (d - 1)` this sum is `(L - 1) ^ (j - 1) t`, and `L - 1` is nilpotent,
+so it is 0 as soon as `j - 1 ≥ d`. As `g ^ j` fixes no point, `p ^ (d - 1) ≤ d`: `d = 1`, or `d = 2`
+and `p = 2`.
 -/
 
 @[expose] public section

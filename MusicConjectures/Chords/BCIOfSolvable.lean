@@ -19,6 +19,12 @@ Theorem 1.8, p. 593. Its proof uses the classification of finite simple groups, 
 Lean. It gives `SolvableConj N` (`MinimalSolvable.solvableConj`) and the conjecture
 (`bciNoteClockConjecture_of_minimalSolvable`). It is taken as a hypothesis, never as an axiom.
 
+The order on groups is defined on the same page of that paper, among groups that contain a regular
+cyclic subgroup. M. Muzychuk, I. Ponomarenko, arXiv:1812.06246, p. 3 (and Theorem 2.1, p. 4), fix
+one cyclic subgroup `C` inside both groups. Here `F` need not contain a chosen `C`, and the minimal
+groups are the same: if a proper subgroup `F` controls `G`, some `g ∈ G` has `g C g⁻¹ ≤ F`, and
+`g⁻¹ F g` contains `C`, is proper, and controls `G` too.
+
 Paper proof: `notes/problems/bci-4m-dihedral-step.md`, section 10 (a), Theorem H.
 -/
 

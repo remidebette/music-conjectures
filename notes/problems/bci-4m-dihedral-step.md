@@ -553,7 +553,7 @@ is in Lean: `stepIn_of_isSolvable` (`BCICyclicStepSolvable.lean`) is Proposition
 1. **Muzychuk 1999, Theorem 4.9 (p. 603), with the order `≼` (p. 593).** The three things listed in section 2.3:
    the order, for arbitrary permutation groups with a regular cyclic subgroup and conjugators in the group;
    minimality; and a block system with blocks of size the largest prime, for every degree. Every result of
-   section 2.5 depends on this point. For section 10 (a), Theorem 1.8 (p. 593) with the first two.
+   section 2.5 depends on this point.
 2. **Jones 2002, Theorem 1 (p. 403):** the exact list for composite degree. Sections 5 and 10 (b) use it, and
    the second proof in section 3; the main result does not.
 3. **DMMS Proposition 3.5 (p. 6)**, only if the route of section 6 is wanted: which of its cases occur for
@@ -609,10 +609,14 @@ Each uses less than Theorem 4.9. Both still rest on the classification of finite
 theorem they cite.
 
 **(a) From Theorem 1.8 of Muzychuk's paper alone** (p. 593): *every minimal group is solvable*, with
-`≼` and *minimal* as in section 2.3.
+`≼` and *minimal* as in section 2.3. M. Muzychuk and I. Ponomarenko (arXiv:1812.06246, p. 3; Theorem 2.1, p. 4) fix one
+regular cyclic `C` inside both groups. The minimal groups are the same: if a proper `F` has `F ≼ G`, some `g ∈ G` has
+`g C g⁻¹ ≤ F`, and `g⁻¹ F g` contains `C`, is proper, and `g⁻¹ F g ≼ G`.
 
 **Lemma F** [proved here; in Lean, `MulAction.IsPreprimitive.natCard_prime_or_eq_four`]. *A solvable primitive group `X` that contains a regular cyclic subgroup has prime
-degree or degree 4.*
+degree or degree 4.* The core is Proposition 3.2 (pp. 595–596) of Muzychuk's paper, for a transitive normal elementary
+abelian subgroup. For solvable primitive groups the statement is Theorem 3 (p. 4) of Y. Burda and A. Khovanskii,
+arXiv:1209.5137, credited there to J. F. Ritt (Trans. Amer. Math. Soc. 24 (1922), 21–30).
 
 *Proof.* Let `V` be a minimal normal subgroup of `X`. It is elementary abelian (`X` is solvable), and transitive
 (`X` is primitive), so regular: an abelian transitive group is regular. So the degree is `p^d`, `p` prime.
