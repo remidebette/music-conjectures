@@ -62,6 +62,7 @@ public import KnownResults.Combinatorics.Graph.BrickHamiltonian
 public import KnownResults.Combinatorics.Graph.HoneycombContacts
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
+public import KnownResults.Combinatorics.Graph.FactorGroupLemma
 public import KnownResults.Combinatorics.Graph.CyclicHaarHamiltonian
 public import KnownResults.Combinatorics.Graph.HaarPaths
 public import KnownResults.Combinatorics.Graph.CubicHaarPaths

@@ -104,6 +104,14 @@ public import MusicConjectures.Paths.FairDihedralPaths
 public import MusicConjectures.Paths.FairDihedralMix
 public import MusicConjectures.Paths.FairDihedral
 public import MusicConjectures.Paths.FairDihedralMoves
+public import MusicConjectures.Paths.FairCayleyDual
+public import MusicConjectures.Paths.FairOrderPQCycles
+public import MusicConjectures.Paths.FairOrderPQ
+public import MusicConjectures.Paths.TurningOrder
+public import MusicConjectures.Paths.FairOrderThreePrime
+public import MusicConjectures.Paths.TurningOrderTable
+public import MusicConjectures.Paths.Data.TurningOrderData
+public import MusicConjectures.Paths.FairOrderPQSmall
 public import MusicConjectures.Paths.ChangeDrills
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
