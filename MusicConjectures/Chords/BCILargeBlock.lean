@@ -68,6 +68,33 @@ theorem eq_one_of_commute_alternating (h4 : 4 ≤ Nat.card X) {x : Equiv.Perm X}
 
 variable {G : Subgroup (Equiv.Perm X)}
 
+/-- **Such a group is primitive.** For this, `m < 2 ℓ` is enough. -/
+theorem isPreprimitive_of_orderOf {X : Type*} [Finite X] {ℓ : ℕ} {G : Subgroup (Equiv.Perm X)}
+    [MulAction.IsPretransitive G X] (hℓ : ℓ.Prime)
+    (h2 : Nat.card X < 2 * ℓ) {a : Equiv.Perm X} (haG : a ∈ G) (ha : orderOf a = ℓ) :
+    MulAction.IsPreprimitive G X := by
+  -- the cycle has more than half of the points, and `⟨a⟩` is primitive on them
+  obtain ⟨y, hy⟩ := exists_moved (v := a) (by
+    rintro rfl; rw [orderOf_one] at ha; exact hℓ.one_lt.ne ha)
+  set Z := Subgroup.zpowers a with hZ
+  have hZG : Z ≤ G := Subgroup.zpowers_le.2 haG
+  have hc : Nat.card (MulAction.orbit Z y) = ℓ := by
+    have h1 : Nat.card (MulAction.orbit Z y) ∣ ℓ := by
+      have h2 := Subgroup.index_dvd_card (MulAction.stabilizer Z y)
+      rwa [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, Nat.card_zpowers, ha] at h2
+    refine ((Nat.dvd_prime hℓ).1 h1).resolve_left fun h2 => hy ?_
+    rw [Nat.card_eq_one_iff_unique] at h2
+    exact congrArg Subtype.val (h2.1.elim
+      ⟨a y, ⟨⟨a, Subgroup.mem_zpowers a⟩, rfl⟩⟩ ⟨y, MulAction.mem_orbit_self y⟩)
+  have hO : MulAction.IsPreprimitive Z (MulAction.orbit Z y) :=
+    MulAction.IsPreprimitive.of_prime_card (hc ▸ hℓ)
+  let f : MulAction.orbit Z y →ₑ[Subgroup.inclusion hZG] X :=
+    { toFun := Subtype.val
+      map_smul' := fun _ _ => rfl }
+  refine MulAction.IsPreprimitive.of_card_lt (f := f) ?_
+  change Nat.card X < 2 * (Set.range (Subtype.val : MulAction.orbit Z y → X)).ncard
+  rwa [Subtype.range_coe, ← Nat.card_coe_set_eq, hc]
+
 /-- **Such a group contains the alternating group.** -/
 theorem alternatingGroup_le_of_orderOf [MulAction.IsPretransitive G X] (hℓ : ℓ.Prime)
     (h3 : ℓ + 3 ≤ Nat.card X) (h2 : Nat.card X < 2 * ℓ) {a : Equiv.Perm X} (haG : a ∈ G)
@@ -75,29 +102,8 @@ theorem alternatingGroup_le_of_orderOf [MulAction.IsPretransitive G X] (hℓ : �
   have hF : Nat.card X = Fintype.card X := Nat.card_eq_fintype_card
   have hcyc : a.IsCycle := isCycle_of_prime_order' (ha ▸ hℓ) (by omega)
   have hs : a.supportFinset.card = ℓ := by rw [← hcyc.orderOf, ha]
-  -- the cycle has more than half of the points, and `⟨a⟩` is primitive on them
-  have hG : MulAction.IsPreprimitive G X := by
-    obtain ⟨y, hy⟩ := exists_moved (v := a) (by
-      rintro rfl; rw [orderOf_one] at ha; exact hℓ.one_lt.ne ha)
-    set Z := Subgroup.zpowers a with hZ
-    have hZG : Z ≤ G := Subgroup.zpowers_le.2 haG
-    have hc : Nat.card (MulAction.orbit Z y) = ℓ := by
-      have h1 : Nat.card (MulAction.orbit Z y) ∣ ℓ := by
-        have h2 := Subgroup.index_dvd_card (MulAction.stabilizer Z y)
-        rwa [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, Nat.card_zpowers, ha] at h2
-      refine ((Nat.dvd_prime hℓ).1 h1).resolve_left fun h2 => hy ?_
-      rw [Nat.card_eq_one_iff_unique] at h2
-      exact congrArg Subtype.val (h2.1.elim
-        ⟨a y, ⟨⟨a, Subgroup.mem_zpowers a⟩, rfl⟩⟩ ⟨y, MulAction.mem_orbit_self y⟩)
-    have hO : MulAction.IsPreprimitive Z (MulAction.orbit Z y) :=
-      MulAction.IsPreprimitive.of_prime_card (hc ▸ hℓ)
-    let f : MulAction.orbit Z y →ₑ[Subgroup.inclusion hZG] X :=
-      { toFun := Subtype.val
-        map_smul' := fun _ _ => rfl }
-    refine MulAction.IsPreprimitive.of_card_lt (f := f) ?_
-    change Nat.card X < 2 * (Set.range (Subtype.val : MulAction.orbit Z y → X)).ncard
-    rwa [Subtype.range_coe, ← Nat.card_coe_set_eq, hc]
-  exact TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem hG hℓ h3 hcyc hs haG
+  exact TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
+    (isPreprimitive_of_orderOf hℓ h2 haG ha) hℓ h3 hcyc hs haG
 
 /-- **A normal subgroup `≠ 1` contains the alternating group.** -/
 theorem alternatingGroup_le_of_normal (h5 : 5 ≤ Nat.card X) (hA : alternatingGroup X ≤ G)

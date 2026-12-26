@@ -39,7 +39,11 @@ not proved.
 
 **70, 154 and 165 notes, with no hypothesis.** `isBCI_70`, `isBCI_154`, `isBCI_165` (`BCIThreePrimes.lean`): the same step on
 blocks, and no difference sets but the trivial ones (`BCIDifferenceSets.lean`), so that the group of the web is not
-primitive. So every squarefree number up to 100 is done. Up to 200 four numbers keep a hypothesis: 60, 105, 140 and 195.
+primitive. So every squarefree number up to 100 is done.
+
+**195 notes, with no hypothesis.** `isBCI_195` (`BCIPrimeAddTwo.lean`): 195 = 13·15, from the step on `ℓ` blocks of `ℓ + 2` points when neither
+`ℓ + 1` nor `ℓ + 2` is a power of a prime (`blockStep_addTwo`, `BCICyclicStepAddTwo.lean`), and no difference sets but the trivial ones. Up to 200 three
+numbers keep a hypothesis: 60, 105 and 140.
 
 **`4m` notes, and the whole conjecture.** `isBCI_four_mul_of_cyclicStep` (`BCIOfCyclicStep.lean`): for `m`
 odd and squarefree, `Z_{4m}` is BCI given `CyclicStep d` for the divisors `d` of `4m` other than 1, 4 and the
@@ -131,6 +135,9 @@ Points are `Pt p = ∀ i : Fin n, ZMod (p i)`; `A : Set (Pt p)`; a symmetry of t
 | 31 | Multipliers of integer functions on `ZMod w`: `ZMod.exists_forall_mul_add_eq_of_prime_pow` | same, section 7, Lemmas 1 to 3 | `KnownResults/Combinatorics/Additive/CyclicMultiplier` |
 | 32 | Only trivial difference sets on 70, 154 and 165 notes: `onlyTrivialDifferenceSets_70`, `_154`, `_165` | same, section 7 | `BCIDifferenceSets` |
 | 33 | BCI for squarefree `n = ℓm` given the step on `ℓ` blocks of `m` points and only trivial difference sets; 70, 154 and 165 notes with no hypothesis: `isBCI_of_blockStep`, `isBCI_mul_mul_of_large` | same, sections 6 and 7 | `BCIPrimeSucc`, `BCIThreePrimes` |
+| 37 | The step on `ℓ` blocks of `ℓ + 2` points, `ℓ + 1` and `ℓ + 2` not powers of a prime: `blockStep_addTwo` | same, section 8 | `BCIDegreeAddTwo`, `BCICyclicStepAddTwo` |
+| 38 | A self-conjugate prime that divides the correlations of a function on `ZMod w` divides the function: `ZMod.dvd_of_dvd_correlations` | same, section 8, Lemma 4 | `KnownResults/Combinatorics/Additive/SelfConjugatePrime` |
+| 39 | 195 notes with no hypothesis: `onlyTrivialDifferenceSets_195`, `isBCI_195` | same, section 8 | `BCIPrimeAddTwo` |
 
 *Not formalised:* the cyclic step for the other `N` (Muzychuk).
 *Not needed on this road:* (K) as a separate statement, Gap 1, Lemmas 5.1 and 5.2, cases (a)–(c),

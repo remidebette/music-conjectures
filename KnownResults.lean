@@ -13,6 +13,7 @@ public import KnownResults.Computability.OmegaAutomata.LatestAppearance
 public import KnownResults.Computability.OmegaAutomata.MullerToParity
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Combinatorics.Additive.CyclicMultiplier
+public import KnownResults.Combinatorics.Additive.SelfConjugatePrime
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
