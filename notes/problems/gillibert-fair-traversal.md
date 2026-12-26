@@ -807,6 +807,16 @@ In Lean (`Paths/LinePasses.lean`): the paths P_s (`exists_path_heavy`), their co
 (`heavy_convex`), the two forms of the bound (`web_bound_iff`), Y_s ≥ n₁ (`web_share`), and the
 statement for all the cosets together (`exists_passes`), in its dual form: whatever weight the
 classes have, some choice of the passes weighs at least what equal use would.
+`Paths/FairWeb.lean` has the rest of the way from a web to a fair traversal: webs with two or four
+edges at each residue (`IsWeb`), their Euler circuit (`IsWeb.exists_tour`), its lift to Hamiltonian
+paths of the group (`IsPQ.exists_path_web`), and the mixture with the paths through N:
+
+> **Theorem** (`fair_order_pq_of_web`). Let 3 < q < p be primes and G non-abelian of order pq. If
+> for every t ≠ 1 with t^q = 1 there is a web on ℤ/p with at most 2pq/(q + 1) edges, then every
+> generating set of G whose generators outside N are all the classes of one line has a fair
+> traversal.
+
+The existence of the webs is a hypothesis there: the polygon webs below are not in Lean.
 
 So for the whole line, **only the first obstacle remains**: proving that for every odd primes
 p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
@@ -987,8 +997,8 @@ each residue, cover every p < 20000. For p < 100000 each web is also built and c
 definition (2,339 webs), and its cycle followed element by element. For q = 7 it finds them for
 every prime with 84407 < p < 10⁷ (258 primes without, at most 84407; 2,724 webs below 200000
 built and checked), but there the proof starts near 10¹⁵, far above what was run, and for
-larger q farther still: between the computed range and P(q) nothing is proved. None of this is
-in Lean. A second reading of the proof, with the runs done again and the webs rebuilt by
+larger q farther still: between the computed range and P(q) nothing is proved. Lean has the step
+from a web to a fair traversal (`fair_order_pq_of_web`), not the polygons. A second reading of the proof, with the runs done again and the webs rebuilt by
 separate code, found no gap.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between

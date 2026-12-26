@@ -54,6 +54,18 @@ theorem pathSum_append_of {l₁ l₂ : List V} {a b : V} (h₁ : l₁.getLast? =
   rw [List.append_assoc, List.singleton_append, pathSum_append, pathSum_cons_cons]
   ring
 
+/-- Two weights that agree on the consecutive entries of a list. -/
+theorem pathSum_congr {W W' : V → V → ℚ} {l : List V} (h : l.IsChain fun a b => W a b = W' a b) :
+    pathSum W l = pathSum W' l := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    cases l with
+    | nil => rfl
+    | cons b l =>
+      rw [List.isChain_cons_cons] at h
+      rw [pathSum_cons_cons, pathSum_cons_cons, h.1, ih h.2]
+
 theorem mem_of_nodup_of_length [Fintype V] [DecidableEq V] {l : List V} (h : l.Nodup)
     (hl : l.length = Fintype.card V) (a : V) : a ∈ l := by
   rw [← List.mem_toFinset, eq_univ_of_card l.toFinset (by rw [List.toFinset_card_of_nodup h, hl])]
