@@ -97,7 +97,7 @@ of the others.
 **Idea.** On 12 pulses the rhythms that tile are the rhythms that are spectral: 29 up to a shift. That
 the two always agree is *Fuglede's conjecture*, here for a cycle. It is proved here in Lean for every
 cycle whose length has at most two different prime factors: 12, 16, 24, 36, 48, 72, 96, 144, 216 and so
-on. The first length left out by that is 30 = 2·3·5.
+on, for lengths `p^a·q·r` with `q` and `r` odd (30, 60, 42, 105, …), and for 90, 180 and 252.
 
 **Play.** Choose any rhythm of 12 pulses. Look for entries that fill the cycle, then for a spectrum.
 
