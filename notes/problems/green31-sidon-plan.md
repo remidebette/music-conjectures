@@ -328,6 +328,28 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
     `(2 |A| - |G|) |G[3]| ≤ |G| |H[3]|` directly from `card_filter_three_nsmul_le`.
   - `exists_isBabaiSosSidon_two_sq_prod_three_sq`: exact `m = 1` witness of size `6 = √36` in
     `(ℤ / 2)² × (ℤ / 3)²`.
+- **Done (`MusicConjectures/Chords/SidonReduction.lean`):**
+  - **Bounded-index subquotient reduction:** `AbelianStatementWith c G`,
+    `abelianStatementWith_of_addSubgroup`, `abelianStatementWith_of_surjective`,
+    `abelianStatementWith_of_subquotient`, `HasSubquotientIn B C G`,
+    `forall_abelianStatement_of_not_hasSubquotientIn`, and
+    `forall_abelianStatement_of_exact_subquotient` (`B = 10000`, so Green 31 reduces formally to
+    groups with no subquotient of index `≤ 10000` admitting a `√|K|`-Sidon set).
+  - **Fiber packing reformulation for `A × B` (`2 A = 0`, `B[2] = 0`):**
+    `isBabaiSosSidon_prod_expTwo_iff` (exact `s = 0` / `s ≠ 0` conditions),
+    `card_fiber_mul_sum_le` (`∑ |S_a| |S_{a+s}| ≤ 2 |B|` for every `s ≠ 0`),
+    `sum_fiber_mul_pred_le` (`∑ |S_a| (|S_a| - 1) ≤ 2 (|B| - |⋃ S_a|)`), and
+    `not_isBabaiSosSidon_signFlip_orbit` (no full diagonal sign-flip orbit
+    `{(b, D b x) : b ∈ (ℤ / 2)^n}` is Sidon for `n ≥ 2`, since
+    `(0, x) + (e₀ + e₁, D (e₀ + e₁) x) = (e₀, D e₀ x) + (e₁, D e₁ x)`).
+  - **Fiber analysis of the `m = 1, 2` sets:**
+    - `m = 1` (6-set): fiber sizes `[3, 1, 1, 1]`, `s = 0` load `3 + 4 = 7 / 9`, `s ≠ 0` loads
+      `[4, 4, 4] / 9`;
+    - `m = 2` (27-set): fiber sizes `[3,3,3, 2×7, 1×4, 0,0]`, `s = 0` load `16 + 22 = 38 / 81`,
+      `s ≠ 0` loads `17..28` (avg `22.3 / 81`), all `16` within-fiber `{±d}` differences distinct,
+      `0` exact sign-flip relations among fibers of size `≥ 2`.
+    - Affine sign-flip ansatz `{t_b, t_b + D_b (1,1,1,1)}` (`|S| = 32` at `m = 2`): annealing
+      stalls at `52` collisions (linear `t_b = A b` at `270`).
 
 ### 3. Non-exact-`√n` algebraic relaxation
 
