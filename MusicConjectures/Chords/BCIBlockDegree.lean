@@ -1,38 +1,38 @@
 module
 
-public import TauCeti.GroupTheory.GroupAction.Simple.PrimeSucc
-public import TauCeti.GroupTheory.GroupAction.MultipleTransitivity
+public import TauCeti.Data.Nat.Factorial.Prime
+public import TauCeti.GroupTheory.GroupAction.Primitive.Basic
 public import TauCeti.GroupTheory.GroupAction.Primitive.MultipleTransitivity
 public import TauCeti.GroupTheory.GroupAction.Regular.MultipleTransitivity
 public import TauCeti.GroupTheory.Perm.Jordan
-public import Mathlib.Data.Nat.Factorization.PrimePow
+public import Mathlib.Algebra.IsPrimePow
+public import Mathlib.Data.Nat.Prime.Factorial
 public import Mathlib.GroupTheory.GroupAction.Jordan
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.Transfer
 
 /-!
-# Transitive groups on fewer than `2 ℓ` points with an element of prime order `ℓ`
+# Transitive groups on `m` points with an element of prime order `ℓ`
 
-Let `ℓ` be a prime and `ℓ < m < 2 ℓ`, and let `G` be a transitive group of permutations of `m`
-points with an element `v` of order `ℓ`. This is the group that a symmetry group induces on one of
-`ℓ` blocks of `m` points (`BCIBlockStep.lean`). The element `v` is one cycle of length `ℓ`, so:
+Let `ℓ` be a prime and `m > ℓ`, such that each divisor of `m` other than `m` is less than `ℓ`. Let
+`G` be a transitive group of permutations of `m` points with an element `v` of order `ℓ`. This is
+the group that a symmetry group induces on one of `ℓ` blocks of `m` points (`BCIBlockStep.lean`).
 
-* `G` is primitive, and 2-transitive (`two_pretransitive_of_orderOf`), by a theorem of Jordan
-  (H. Wielandt, *Finite Permutation Groups*, Academic Press, 1964, Theorem 13.2;
-  `MulAction.IsPreprimitive.isMultiplyPreprimitive`);
-* if `m` is not a power of a prime, two elements `≠ 1` of `G` do not commute up to conjugation
-  (`exists_not_commute_conj`).
-
-The step on blocks also needs that `ℓ` divides the order of each normal subgroup `≠ 1` of `G`
-(`NormalDvd ℓ m`). Then such a subgroup has all the elements of `G` of order `ℓ`
-(`NormalDvd.mem_of_pow_eq_one`), and some element of `G` normalises `⟨v⟩` and does not commute with
-`v`, by Burnside's transfer theorem (`NormalDvd.exists_normalizes_not_commute`). It holds
-
-* for `m = ℓ + 1` not a power of a prime (`normalDvd_succ`, a theorem of Tau Ceti);
-* for `m = ℓ + 2` if neither `ℓ + 1` nor `ℓ + 2` is a power of a prime (`normalDvd_addTwo`);
-* for `ℓ + 3 ≤ m`, where `G` contains the alternating group (`normalDvd_of_large`; Wielandt,
-  Theorem 13.9; `TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem`).
+* `G` is primitive (`isPreprimitive_of_orderOf`): a permutation of order `ℓ` that keeps fewer than
+  `ℓ` parts, of fewer than `ℓ` points, is the identity (`eq_one_of_small_classes`).
+* If `G` is 2-transitive and `m` is not a power of a prime, two elements `≠ 1` of `G` do not commute
+  up to conjugation (`exists_not_commute_conj`).
+* A normal subgroup `N ≠ 1` of `G` has all the elements of order `ℓ` of `G`, in each of two cases.
+  If `G` contains the alternating group, because this one is simple
+  (`mem_of_alternatingGroup_le`). If `ℓ ^ 2` does not divide the order of `G`, because `ℓ` divides
+  the order of `N` (`dvd_card_of_normal`): otherwise, by Frattini's argument, an element of order `ℓ`
+  permutes the orbits of a Sylow subgroup of `N`, which are few and small.
+* `alternatingGroup_le_of_orderOf`: `G` contains the alternating group if `ℓ + 3 ≤ m < 2 ℓ`
+  (H. Wielandt, *Finite Permutation Groups*, Academic Press, 1964, Theorem 13.9;
+  `TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem`).
+* If `ℓ ^ 2` does not divide the order of `G`, some element of `G` normalises `⟨v⟩` and does not
+  commute with `v`, by Burnside's transfer theorem (`exists_normalizes_not_commute`).
 
 No classification is used.
 -/
@@ -43,14 +43,16 @@ namespace OrbitCover.Squarefree
 
 open Equiv.Perm
 
-/-- A number `≥ 2` that is not a power of a prime has two prime divisors. -/
-theorem exists_primes_dvd {n : ℕ} (h2 : 2 ≤ n) (h : ¬ IsPrimePow n) :
-    ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ n ∧ r ∣ n := by
-  obtain ⟨q, hq, r, hr, hqr⟩ := (Nat.not_isPrimePow_iff_nontrivial_of_two_le h2).1 h
-  exact ⟨q, r, Nat.prime_of_mem_primeFactors hq, Nat.prime_of_mem_primeFactors hr, hqr,
-    Nat.dvd_of_mem_primeFactors hq, Nat.dvd_of_mem_primeFactors hr⟩
-
 variable {X : Type*} [Finite X] {ℓ : ℕ}
+
+/-- A divisor of `m < 2 ℓ`, other than `m`, is less than `ℓ`. -/
+theorem lt_of_dvd_of_lt_two_mul {m d : ℕ} (hm0 : m ≠ 0) (hm : m < 2 * ℓ) (hd : d ∣ m)
+    (hne : d ≠ m) : d < ℓ := by
+  obtain ⟨e, rfl⟩ := hd
+  rcases e with _ | _ | e
+  · simp at hm0
+  · simp at hne
+  · nlinarith
 
 /-- On fewer than `2 ℓ` points, `ℓ ^ 2` does not divide the order of a group of permutations. -/
 theorem not_sq_dvd_card (hℓ : ℓ.Prime) (hcard : Nat.card X < 2 * ℓ)
@@ -59,84 +61,151 @@ theorem not_sq_dvd_card (hℓ : ℓ.Prime) (hcard : Nat.card X < 2 * ℓ)
     (h.trans ((Subgroup.card_subgroup_dvd_card G).trans (by rw [Nat.card_perm])))
   omega
 
-/-- On fewer than `2 ℓ` points, a permutation whose order is a power of `ℓ` has order `1` or
+/-- On fewer than `ℓ ^ 2` points, a permutation whose order is a power of `ℓ` has order `1` or
 `ℓ`. -/
-theorem pow_eq_one_of_card_lt (hℓ : ℓ.Prime) (hcard : Nat.card X < 2 * ℓ) {v : Equiv.Perm X}
+theorem pow_eq_one_of_card_lt (hℓ : ℓ.Prime) (hcard : Nat.card X < ℓ ^ 2) {v : Equiv.Perm X}
     {k : ℕ} (hv : v ^ ℓ ^ k = 1) : v ^ ℓ = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hℓ).1 (orderOf_dvd_of_pow_eq_one hv)
-  have h1 := not_sq_dvd_card hℓ hcard (Subgroup.zpowers v)
-  rw [Nat.card_zpowers, hj, Nat.pow_dvd_pow_iff_le_right hℓ.one_lt] at h1
-  exact orderOf_dvd_iff_pow_eq_one.1 (hj ▸ (pow_dvd_pow ℓ (by omega : j ≤ 1)).trans (by simp))
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have hP : IsPGroup ℓ (Subgroup.zpowers v) := by
+    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hℓ).1 (orderOf_dvd_of_pow_eq_one hv)
+    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
+  classical
+  have := Fintype.ofFinite X
+  refine Equiv.ext fun x => ?_
+  obtain ⟨n, hn⟩ := hP.card_orbit x
+  have hle : ℓ ^ n < ℓ ^ 2 := (hn ▸ Finite.card_subtype_le _).trans_lt hcard
+  have hn1 : n ≤ 1 := by have := (Nat.pow_lt_pow_iff_right hℓ.one_lt).1 hle; omega
+  have h1 : Function.minimalPeriod (v • ·) x ∣ ℓ := by
+    rw [MulAction.minimalPeriod_eq_card, ← Nat.card_eq_fintype_card, hn]
+    exact (pow_dvd_pow ℓ hn1).trans (by simp)
+  exact (MulAction.pow_smul_eq_iff_minimalPeriod_dvd (a := v) (b := x)).2 h1
 
 omit [Finite X] in
 theorem exists_moved {v : Equiv.Perm X} (hv : v ≠ 1) : ∃ y, v y ≠ y := by
   by_contra! h
   exact hv (Equiv.ext h)
 
+theorem eq_one_of_card_lt (hℓ : ℓ.Prime) (h : Nat.card X < ℓ) {v : Equiv.Perm X}
+    (hv : v ^ ℓ = 1) : v = 1 := by
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  by_contra h1
+  have h2 := orderOf_dvd_natCard v
+  rw [orderOf_eq_prime hv h1, Nat.card_perm, hℓ.dvd_factorial] at h2
+  omega
+
+/-- **A permutation of order `ℓ` that keeps fewer than `ℓ` parts, of fewer than `ℓ` points, is the
+identity.** -/
+theorem eq_one_of_small_classes (hℓ : ℓ.Prime) {v : Equiv.Perm X} (hv : v ^ ℓ = 1) (E : Setoid X)
+    (hE : ∀ x y, E x y ↔ E (v x) (v y)) {b : ℕ} (hb : ∀ x, b ≤ Nat.card {y // E x y})
+    (hbm : Nat.card X < b * ℓ) (hs : ∀ x, Nat.card {y // E x y} < ℓ) : v = 1 := by
+  classical
+  have := Fintype.ofFinite (Quotient E)
+  -- there are fewer than `ℓ` parts
+  have hq : Nat.card (Quotient E) < ℓ := by
+    refine lt_of_mul_lt_mul_left (lt_of_le_of_lt ?_ hbm) (Nat.zero_le b)
+    rw [Nat.card_congr (Equiv.sigmaFiberEquiv (Quotient.mk E)).symm, Nat.card_sigma,
+      Nat.card_eq_fintype_card, mul_comm, ← smul_eq_mul, ← Finset.card_univ]
+    refine Finset.card_nsmul_le_sum _ _ _ fun q _ => ?_
+    induction q using Quotient.inductionOn with
+    | h x => exact (hb x).trans (Nat.card_congr (Equiv.subtypeEquivRight fun y =>
+        ⟨fun h => Quotient.sound (E.symm h), fun h => E.symm (Quotient.exact h)⟩)).le
+  let q : Equiv.Perm (Quotient E) := Quotient.congr v hE
+  have hqn : ∀ (n : ℕ) x, (q ^ n) (Quotient.mk E x) = Quotient.mk E ((v ^ n) x) := fun n x => by
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [pow_succ', pow_succ', Equiv.Perm.mul_apply, ih]; rfl
+  have hq1 : q = 1 := eq_one_of_card_lt hℓ hq (Equiv.ext fun y => by
+    induction y using Quotient.inductionOn with
+    | h x => rw [hqn, hv]; rfl)
+  refine Equiv.ext fun x => ?_
+  have hx : ∀ y, E (v y) y := fun y => Quotient.exact (Equiv.congr_fun hq1 (Quotient.mk E y))
+  let r : Equiv.Perm {y // E x y} := v.subtypePerm fun y =>
+    ⟨fun h => E.trans h (hx y), fun h => E.trans h (E.symm (hx y))⟩
+  have hr : r = 1 := eq_one_of_card_lt hℓ (hs x) (by
+    refine Equiv.ext fun y => Subtype.ext ?_
+    rw [Equiv.Perm.subtypePerm_pow]
+    exact Equiv.congr_fun hv y.1)
+  exact congrArg Subtype.val (Equiv.congr_fun hr ⟨x, E.refl x⟩)
+
+/-! ### Partitions -/
+
+/-- The partition in the images of a block `B`. -/
+theorem _root_.MulAction.IsBlock.exists_setoid {X : Type*} {G : Subgroup (Equiv.Perm X)} {B : Set X}
+    (hB : MulAction.IsBlock G B) : ∃ E : Setoid X, (∀ g ∈ G, ∀ x y, E x y ↔ E (g x) (g y)) ∧
+      ∀ x ∈ B, ∀ y, E x y ↔ y ∈ B := by
+  refine ⟨⟨fun x y => ∀ g ∈ G, g x ∈ B ↔ g y ∈ B, fun _ _ _ => Iff.rfl,
+    fun h g hg => (h g hg).symm, fun h h' g hg => (h g hg).trans (h' g hg)⟩,
+    fun g hg x y => ⟨fun h k hk => h (k * g) (mul_mem hk hg), fun h k hk => by
+      simpa using h (k * g⁻¹) (mul_mem hk (inv_mem hg))⟩,
+    fun x hx y => ⟨fun h => (h 1 (one_mem _)).1 hx, fun hy g hg => ?_⟩⟩
+  have key : ∀ x y, x ∈ B → y ∈ B → g x ∈ B → g y ∈ B := fun x y hx hy h => by
+    rw [← MulAction.isBlock_iff_smul_eq_of_mem.1 hB (g := ⟨g, hg⟩) hx h]
+    exact ⟨y, hy, rfl⟩
+  exact ⟨key x y hx hy, key y x hy hx⟩
+
+/-- A transitive group that is not primitive keeps a partition, neither in points nor in one
+part. -/
+theorem exists_setoid_of_not_isPreprimitive {X : Type*} {G : Subgroup (Equiv.Perm X)}
+    [MulAction.IsPretransitive G X] (hP : ¬ MulAction.IsPreprimitive G X) :
+    ∃ E : Setoid X, (∀ g ∈ G, ∀ x y, E x y ↔ E (g x) (g y)) ∧
+      (∃ x y, x ≠ y ∧ E x y) ∧ ∃ x y, ¬ E x y := by
+  obtain ⟨B, hB, hBt⟩ : ∃ B : Set X, MulAction.IsBlock G B ∧ ¬ MulAction.IsTrivialBlock B := by
+    by_contra! h
+    exact hP { isTrivialBlock_of_isBlock := fun {B} hB => h B hB }
+  rw [MulAction.IsTrivialBlock, not_or, Set.not_subsingleton_iff] at hBt
+  obtain ⟨⟨x, hx, y, hy, hxy⟩, huniv⟩ := hBt
+  obtain ⟨w, hw⟩ := (Set.ne_univ_iff_exists_notMem B).1 huniv
+  obtain ⟨E, hE, hEB⟩ := hB.exists_setoid
+  exact ⟨E, hE, ⟨x, y, hxy, (hEB x hx y).2 hy⟩, x, w, fun h => hw ((hEB x hx w).1 h)⟩
+
 variable {G : Subgroup (Equiv.Perm X)} [MulAction.IsPretransitive G X]
 
 /-- **Such a group is primitive.** -/
-theorem isPreprimitive_of_orderOf (hℓ : ℓ.Prime) (h2 : Nat.card X < 2 * ℓ) {a : Equiv.Perm X}
-    (haG : a ∈ G) (ha : orderOf a = ℓ) :
-    MulAction.IsPreprimitive G X := by
-  -- the cycle has more than half of the points, and `⟨a⟩` is primitive on them
-  obtain ⟨y, hy⟩ := exists_moved (v := a) (by
-    rintro rfl; rw [orderOf_one] at ha; exact hℓ.one_lt.ne ha)
-  set Z := Subgroup.zpowers a with hZ
-  have hZG : Z ≤ G := Subgroup.zpowers_le.2 haG
-  have hc : Nat.card (MulAction.orbit Z y) = ℓ := by
-    have h1 : Nat.card (MulAction.orbit Z y) ∣ ℓ := by
-      have h2 := Subgroup.index_dvd_card (MulAction.stabilizer Z y)
-      rwa [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, Nat.card_zpowers, ha] at h2
-    refine ((Nat.dvd_prime hℓ).1 h1).resolve_left fun h2 => hy ?_
-    rw [Nat.card_eq_one_iff_unique] at h2
-    exact congrArg Subtype.val (h2.1.elim
-      ⟨a y, ⟨⟨a, Subgroup.mem_zpowers a⟩, rfl⟩⟩ ⟨y, MulAction.mem_orbit_self y⟩)
-  have hO : MulAction.IsPreprimitive Z (MulAction.orbit Z y) :=
-    MulAction.IsPreprimitive.of_prime_card (hc ▸ hℓ)
-  let f : MulAction.orbit Z y →ₑ[Subgroup.inclusion hZG] X :=
-    { toFun := Subtype.val
-      map_smul' := fun _ _ => rfl }
-  refine MulAction.IsPreprimitive.of_card_lt (f := f) ?_
-  change Nat.card X < 2 * (Set.range (Subtype.val : MulAction.orbit Z y → X)).ncard
-  rwa [Subtype.range_coe, ← Nat.card_coe_set_eq, hc]
+theorem isPreprimitive_of_orderOf (hℓ : ℓ.Prime)
+    (hd : ∀ d, d ∣ Nat.card X → d ≠ Nat.card X → d < ℓ) {a : Equiv.Perm X} (haG : a ∈ G)
+    (ha : orderOf a = ℓ) : MulAction.IsPreprimitive G X := by
+  by_contra hP
+  obtain ⟨E, hE, ⟨x, y, hxy, h1⟩, x', y', h2⟩ := exists_setoid_of_not_isPreprimitive hP
+  -- the parts have the same number `d` of points, a divisor of the number of points
+  have hc : ∀ z, Nat.card {y // E x y} = Nat.card {y // E z y} := fun z => by
+    obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G x z
+    exact Nat.card_congr (g.1.subtypeEquiv fun y => hE g.1 g.2 x y)
+  have hB : MulAction.IsBlock G {y | E x y} := by
+    refine MulAction.isBlock_iff_smul_eq_of_nonempty.2 fun g ⟨z, ⟨w, hw, hwz⟩, hz⟩ => ?_
+    have hgx : ∀ t, E x t ↔ E x (g.1 t) := fun t => by
+      have h3 : E (g.1 x) x := E.trans ((hE g.1 g.2 x w).1 hw)
+        (E.trans (by change E (g.1 w) z; rw [← hwz]; exact E.refl _) (E.symm hz))
+      exact (hE g.1 g.2 x t).trans ⟨E.trans (E.symm h3), E.trans h3⟩
+    ext t
+    rw [Set.mem_smul_set_iff_inv_smul_mem]
+    exact (hgx _).trans (by
+      rw [show g.1 (g⁻¹ • t) = t from smul_inv_smul g t]; exact Iff.rfl)
+  have hdvd : Nat.card {y // E x y} ∣ Nat.card X := hB.ncard_dvd_card ⟨x, E.refl x⟩
+  have hne : Nat.card {y // E x y} ≠ Nat.card X := fun h => by
+    rw [hc x'] at h
+    have h3 : {y | E x' y} = Set.univ := Set.eq_of_subset_of_ncard_le (Set.subset_univ _) (by
+      rw [Set.ncard_univ, ← h]; rfl)
+    exact h2 (h3 ▸ Set.mem_univ y' : y' ∈ {y | E x' y})
+  have h1' : 1 < Nat.card {y // E x y} := by
+    have : Nontrivial {y // E x y} := ⟨⟨x, E.refl x⟩, ⟨y, h1⟩, fun h => hxy (congrArg Subtype.val h)⟩
+    exact Finite.one_lt_card
+  obtain ⟨e, he⟩ := hdvd
+  have hX : 0 < Nat.card X := Nat.card_pos_iff.2 ⟨⟨x⟩, inferInstance⟩
+  have he' : e < ℓ := hd e ⟨_, he.trans (mul_comm _ _)⟩ fun h => by
+    rw [← h] at he hX; nlinarith
+  have h4 := eq_one_of_small_classes hℓ (ha ▸ pow_orderOf_eq_one a) E (hE a haG)
+    (fun z => (hc z).le) (by rw [he]; exact Nat.mul_lt_mul_of_pos_left he' (by omega))
+    (fun z => hc z ▸ hd _ ⟨e, he⟩ hne)
+  rw [h4, orderOf_one] at ha
+  exact hℓ.one_lt.ne ha
 
-omit [Finite X] in
+omit [Finite X] [MulAction.IsPretransitive G X] in
 /-- An element of order `ℓ` is one cycle, of length `ℓ`. -/
 theorem isCycle_of_orderOf [Fintype X] [DecidableEq X] (hℓ : ℓ.Prime) (h2 : Nat.card X < 2 * ℓ)
     {v : Equiv.Perm X} (hv : orderOf v = ℓ) : v.IsCycle ∧ v.supportFinset.card = ℓ := by
   rw [Nat.card_eq_fintype_card] at h2
   have h : v.IsCycle := isCycle_of_prime_order' (hv ▸ hℓ) (by omega)
   exact ⟨h, by rw [← h.orderOf, hv]⟩
-
-/-- **Such a group is `(m - ℓ + 1)`-transitive.** -/
-theorem isMultiplyPretransitive_of_orderOf (hℓ : ℓ.Prime) {n : ℕ} (hm : Nat.card X = ℓ + n + 1)
-    (h2 : Nat.card X < 2 * ℓ) {v : Equiv.Perm X} (hvG : v ∈ G) (hv : orderOf v = ℓ) :
-    MulAction.IsMultiplyPretransitive G X (n + 2) := by
-  classical
-  have := Fintype.ofFinite X
-  have hF := Nat.card_eq_fintype_card (α := X)
-  obtain ⟨hcyc, hsupp⟩ := isCycle_of_orderOf hℓ h2 hv
-  have := isPretransitive_of_isCycle_mem hcyc hvG
-  have hs : ((v.supportFinset : Set X)ᶜ).ncard = n + 1 := by
-    rw [← Finset.coe_compl, Set.ncard_coe_finset, Finset.card_compl]
-    omega
-  refine ((isPreprimitive_of_orderOf hℓ h2 hvG hv).isMultiplyPreprimitive hs (by
-    have := hℓ.two_le; omega) (MulAction.IsPreprimitive.of_prime_card ?_)).isMultiplyPretransitive
-  convert hℓ
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, ← hsupp]
-  apply congr_arg
-  ext x
-  simp [SubMulAction.mem_ofFixingSubgroup_iff]
-
-/-- Such a group is 2-transitive. -/
-theorem two_pretransitive_of_orderOf (hℓ : ℓ.Prime) (h1 : ℓ < Nat.card X)
-    (h2 : Nat.card X < 2 * ℓ) {v : Equiv.Perm X} (hvG : v ∈ G) (hv : orderOf v = ℓ) :
-    MulAction.IsMultiplyPretransitive G X 2 := by
-  obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_lt h1
-  have := isMultiplyPretransitive_of_orderOf (G := G) hℓ hn h2 hvG hv
-  have h3 := hℓ.two_le
-  exact MulAction.isMultiplyPretransitive_of_le (n := n + 2) (by omega) (by omega)
 
 omit [MulAction.IsPretransitive G X] in
 /-- **Two elements `≠ 1` do not commute up to conjugation**, in a 2-transitive group whose degree is
@@ -173,100 +242,71 @@ theorem exists_not_commute_conj [MulAction.IsMultiplyPretransitive G X 2] [Nonem
 
 /-! ### Normal subgroups -/
 
-/-- In each transitive group of permutations of `m` points with an element of order `ℓ`, the order
-of a normal subgroup `≠ 1` is divisible by `ℓ`. -/
-def NormalDvd (ℓ m : ℕ) : Prop :=
-  ∀ (X : Type) [Finite X] (G : Subgroup (Equiv.Perm X)) [MulAction.IsPretransitive G X],
-    Nat.card X = m → ∀ v ∈ G, orderOf v = ℓ → ∀ (N : Subgroup G) [N.Normal], N ≠ ⊥ →
-      ℓ ∣ Nat.card N
-
-theorem normalDvd_succ (hℓ : ℓ.Prime) (h : ¬ IsPrimePow (ℓ + 1)) : NormalDvd ℓ (ℓ + 1) := by
-  intro X _ G _ hcard v hvG hv N _ hN
-  obtain ⟨q, r, hq, hr, hqr, hqd, hrd⟩ := exists_primes_dvd (by have := hℓ.two_le; omega) h
-  exact TauCeti.prime_dvd_natCard_of_normal_of_card_eq_succ hℓ hcard hq hr hqr
-    (hcard ▸ hqd) (hcard ▸ hrd) (a := (⟨v, hvG⟩ : G)) (by rw [Subgroup.orderOf_mk, hv]) N hN
-
-theorem normalDvd_addTwo (hℓ : ℓ.Prime) (h3 : 3 ≤ ℓ) (h1 : ¬ IsPrimePow (ℓ + 1))
-    (h2 : ¬ IsPrimePow (ℓ + 2)) : NormalDvd ℓ (ℓ + 2) := by
-  intro X _ G _ hcard v hvG hv N hNn hN
-  classical
-  have := Fintype.ofFinite X
-  have ht3 : MulAction.IsMultiplyPretransitive G X 3 :=
-    isMultiplyPretransitive_of_orderOf (n := 1) hℓ hcard (by omega) hvG hv
-  have ht2 := two_pretransitive_of_orderOf (G := G) hℓ (by omega) (by omega) hvG hv
-  -- `v` fixes a point `x`
-  obtain ⟨x, hvx⟩ : ∃ x, v x = x := by
-    by_contra! h
-    have h4 := (isCycle_of_orderOf hℓ (by omega) hv).2
-    rw [Finset.eq_univ_of_forall fun x => mem_supportFinset_iff.2 (h x), Finset.card_univ,
-      ← Nat.card_eq_fintype_card] at h4
-    omega
-  have hne : Nonempty X := ⟨x⟩
-  have ht := MulAction.isPretransitive_of_is_two_pretransitive (G := G) (α := X)
-  set S := MulAction.stabilizer G x with hS
-  -- its stabiliser is faithful and transitive on the other points
-  have hT : MulAction.IsMultiplyPretransitive S (SubMulAction.ofStabilizer G x) 2 :=
-    SubMulAction.ofStabilizer.isMultiplyPretransitive.mp ht3
-  have hT1 : MulAction.IsPretransitive S (SubMulAction.ofStabilizer G x) :=
-    MulAction.isPretransitive_of_is_two_pretransitive
-  have hY : Nat.card (SubMulAction.ofStabilizer G x) = ℓ + 1 := by
-    rw [SubMulAction.nat_card_ofStabilizer_eq, hcard]
-    omega
-  have hfaith : FaithfulSMul S (SubMulAction.ofStabilizer G x) := ⟨fun {a b} hab =>
-    Subtype.ext (Subtype.ext (Equiv.ext fun y => by
-      by_cases hy : y = x
-      · rw [hy]
-        exact (MulAction.mem_stabilizer_iff.1 a.2).trans (MulAction.mem_stabilizer_iff.1 b.2).symm
-      · exact congrArg Subtype.val (hab ⟨y, (SubMulAction.mem_ofStabilizer_iff G x).2 hy⟩)))⟩
-  -- the stabiliser in `N` is not trivial
-  have hNx : N.subgroupOf S ≠ ⊥ := by
-    intro h
-    have hNt : MulAction.IsPretransitive N X :=
-      have : MulAction.IsPreprimitive G X := MulAction.isPreprimitive_of_is_two_pretransitive ht2
-      MulAction.IsQuasiPreprimitive.isPretransitive_of_normal_of_ne_bot N hN
-    have hcan : IsCancelSMul N X := by
-      refine isCancelSMul_iff_stabilizer_eq_bot.2 fun y => ?_
-      obtain ⟨n, rfl⟩ := MulAction.exists_smul_eq N x y
-      rw [Subgroup.eq_bot_iff_forall]
-      intro g hg
-      have h4 : n⁻¹ * g * n = 1 := by
-        have h5 : (n⁻¹ * g * n).1 ∈ S := by
-          rw [hS, MulAction.mem_stabilizer_iff]
-          change (n⁻¹ * g * n) • x = x
-          rw [mul_smul, mul_smul, MulAction.mem_stabilizer_iff.1 hg, inv_smul_smul]
-        have h6 : (⟨_, h5⟩ : S) ∈ N.subgroupOf S := (n⁻¹ * g * n).2
-        rw [h, Subgroup.mem_bot] at h6
-        have h7 : (n⁻¹ * g * n).1 = 1 := congrArg (Subtype.val (p := (· ∈ S))) h6
-        exact Subtype.ext h7
-      have h7 : g = n * (n⁻¹ * g * n) * n⁻¹ := by group
-      rw [h7, h4, mul_one, mul_inv_cancel]
-    obtain ⟨-, -, p, hp, -, d, hd⟩ := N.exists_prime_pow_eq_one_of_normal_of_ne_bot (Ω := X) hN
-    refine h2 (hcard ▸ hd ▸ hp.isPrimePow.pow fun h => ?_)
-    rw [hcard, h, pow_zero] at hd
-    omega
-  obtain ⟨q, r, hq, hr, hqr, hqd, hrd⟩ := exists_primes_dvd (by omega) h1
-  have hvS : (⟨v, hvG⟩ : G) ∈ S := MulAction.mem_stabilizer_iff.2 hvx
-  have h4 : ℓ ∣ Nat.card (N.subgroupOf S) :=
-    TauCeti.prime_dvd_natCard_of_normal_of_card_eq_succ (X := SubMulAction.ofStabilizer G x) hℓ hY
-      hq hr hqr (hY ▸ hqd) (hY ▸ hrd) (a := ⟨⟨v, hvG⟩, hvS⟩)
-      (by rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hv]) _ hNx
-  refine h4.trans ?_
-  rw [← Subgroup.inf_subgroupOf_right,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : N ⊓ S ≤ S)).toEquiv]
-  exact Subgroup.card_dvd_of_le inf_le_left
-
-namespace NormalDvd
-
-variable {X : Type} [Finite X] {G : Subgroup (Equiv.Perm X)} [MulAction.IsPretransitive G X]
-
-/-- **A normal subgroup `≠ 1` has all the elements of order `ℓ`.** -/
-theorem mem_of_pow_eq_one (h : NormalDvd ℓ (Nat.card X)) (hℓ : ℓ.Prime) (h2 : Nat.card X < 2 * ℓ)
-    (N : Subgroup G) [N.Normal] (hN : N ≠ ⊥) (v : G) (hv : v ^ ℓ = 1) : v ∈ N := by
-  by_cases hv1 : v = 1
-  · exact hv1 ▸ one_mem N
+omit [MulAction.IsPretransitive G X] in
+/-- **The order of a normal subgroup `≠ 1` is a multiple of `ℓ`**, for a prime divisor `p` of the
+number `m` of points with `m < p ℓ`, if a power of `p` less than `m` is less than `ℓ`. -/
+theorem dvd_card_of_normal [MulAction.IsPreprimitive G X] (hℓ : ℓ.Prime) (hG : ℓ ∣ Nat.card G)
+    (hX : ¬ IsPrimePow (Nat.card X)) {p : ℕ} (hp : p.Prime) (hpX : p ∣ Nat.card X)
+    (h1 : Nat.card X < p * ℓ) (h2 : ∀ b, p ^ b < Nat.card X → p ^ b < ℓ) (N : Subgroup G)
+    [N.Normal] (hN : N ≠ ⊥) : ℓ ∣ Nat.card N := by
+  by_contra hd
+  have : Fact p.Prime := ⟨hp⟩
   have : Fact ℓ.Prime := ⟨hℓ⟩
-  have hd := h X G rfl v.1 v.2 ((Subgroup.orderOf_coe v).trans (orderOf_eq_prime hv hv1)) N hN
-  have hi : ¬ ℓ ∣ N.index := fun h => not_sq_dvd_card hℓ h2 G (by
+  have hNt : MulAction.IsPretransitive N X :=
+    MulAction.IsQuasiPreprimitive.isPretransitive_of_normal_of_ne_bot N hN
+  -- Frattini's argument: some `a` of order `ℓ` normalises a Sylow `p`-subgroup of `N`
+  let S : Sylow p N := default
+  set T : Subgroup G := (S : Subgroup N).map N.subtype with hT
+  set R := Subgroup.normalizer (T : Set G) with hR
+  have h3 : ℓ ∣ Nat.card R := by
+    have h4 : N.index = N.relIndex R := by
+      rw [← Subgroup.relIndex_sup_right, hR, hT, S.normalizer_sup_eq_top, Subgroup.relIndex_top_right]
+    rw [← N.card_mul_index, hℓ.dvd_mul, h4] at hG
+    exact (hG.resolve_left hd).trans (Subgroup.relIndex_dvd_card _ _)
+  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' ℓ h3
+  have ha' : orderOf (a.1.1 : Equiv.Perm X) = ℓ := by
+    rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, ha]
+  have hTp : IsPGroup p T := IsPGroup.map S.isPGroup _
+  have hiff : ∀ x y, MulAction.orbitRel T X x y ↔ y ∈ MulAction.orbit T x := fun x y =>
+    MulAction.orbitRel_apply.trans MulAction.mem_orbit_symm
+  -- the sizes of the orbits
+  have hs : ∀ x, p ≤ Nat.card {y // MulAction.orbitRel T X x y} ∧
+      Nat.card {y // MulAction.orbitRel T X x y} < ℓ := by
+    intro x
+    have e : Nat.card {y // MulAction.orbitRel T X x y} = Nat.card (MulAction.orbit T x) :=
+      Nat.card_congr (Equiv.subtypeEquivRight (hiff x))
+    obtain ⟨n, hn⟩ := hTp.card_orbit x
+    rw [e, hn]
+    have hn0 : n ≠ 0 := by
+      rintro rfl
+      rw [pow_zero, Nat.card_eq_one_iff_unique] at hn
+      have h4 : (S : Subgroup N) ≤ MulAction.stabilizer N x := fun g hg =>
+        congrArg Subtype.val (hn.1.elim ⟨g.1 • x, ⟨⟨g.1, Subgroup.mem_map_of_mem _ hg⟩, rfl⟩⟩
+          ⟨x, MulAction.mem_orbit_self x⟩)
+      refine S.not_dvd_index (hpX.trans ?_)
+      rw [← MulAction.index_stabilizer_of_transitive N x]
+      exact Subgroup.index_dvd_of_le h4
+    refine ⟨Nat.le_self_pow hn0 p, h2 n (lt_of_le_of_ne (hn ▸ Finite.card_subtype_le _) fun h => ?_)⟩
+    exact hX (h ▸ hp.isPrimePow.pow hn0)
+  have h4 : ∀ (g : R) x y, y ∈ MulAction.orbit T x → g.1.1 y ∈ MulAction.orbit T (g.1.1 x) := by
+    rintro g x _ ⟨t, rfl⟩
+    refine ⟨⟨g.1 * t.1 * g.1⁻¹, (Subgroup.mem_normalizer_iff.1 g.2 t.1).1 t.2⟩, ?_⟩
+    change (g.1.1 * t.1.1 * g.1.1⁻¹) (g.1.1 x) = g.1.1 (t.1.1 x)
+    simp
+  have h5 := eq_one_of_small_classes hℓ (ha' ▸ pow_orderOf_eq_one a.1.1) (MulAction.orbitRel T X)
+    (fun x y => by
+      rw [hiff, hiff]
+      refine ⟨h4 a x y, fun h => ?_⟩
+      simpa using h4 a⁻¹ _ _ h) (fun x => (hs x).1) h1 fun x => (hs x).2
+  rw [h5, orderOf_one] at ha'
+  exact hℓ.one_lt.ne ha'
+
+omit [Finite X] [MulAction.IsPretransitive G X] in
+/-- If `ℓ ^ 2` does not divide the order of `G`, a normal subgroup whose order is a multiple of `ℓ`
+has all the elements of order `ℓ`. -/
+theorem mem_of_dvd_card (hℓ : ℓ.Prime) (hG : ¬ ℓ ^ 2 ∣ Nat.card G) (N : Subgroup G) [N.Normal]
+    (hd : ℓ ∣ Nat.card N) {v : G} (hv : v ^ ℓ = 1) : v ∈ N := by
+  have hi : ¬ ℓ ∣ N.index := fun h => hG (by
     rw [← N.card_mul_index, sq]; exact mul_dvd_mul hd h)
   rw [← QuotientGroup.eq_one_iff, ← orderOf_eq_one_iff]
   have h4 : orderOf (v : G ⧸ N) ∣ ℓ := orderOf_dvd_of_pow_eq_one (by
@@ -275,17 +315,18 @@ theorem mem_of_pow_eq_one (h : NormalDvd ℓ (Nat.card X)) (hℓ : ℓ.Prime) (h
     hi (h ▸ orderOf_dvd_natCard (v : G ⧸ N))
 
 /-- **An element that normalises `⟨v⟩` and does not commute with `v`**, by Burnside's transfer
-theorem. -/
-theorem exists_normalizes_not_commute (h : NormalDvd ℓ (Nat.card X)) (hℓ : ℓ.Prime)
-    (h1 : ℓ < Nat.card X) (h2 : Nat.card X < 2 * ℓ) {v : Equiv.Perm X} (hvG : v ∈ G)
-    (hv : orderOf v = ℓ) : ∃ m ∈ G, m * v * m⁻¹ ∈ Subgroup.zpowers v ∧ ¬ Commute m v := by
+theorem, if `v` is in each normal subgroup `≠ 1`. -/
+theorem exists_normalizes_not_commute (hℓ : ℓ.Prime) (hG : ¬ ℓ ^ 2 ∣ Nat.card G)
+    (h1 : ℓ < Nat.card X) {v : Equiv.Perm X} (hvG : v ∈ G) (hv : orderOf v = ℓ)
+    (h : ∀ (N : Subgroup G) [N.Normal], N ≠ ⊥ → ⟨v, hvG⟩ ∈ N) :
+    ∃ m ∈ G, m * v * m⁻¹ ∈ Subgroup.zpowers v ∧ ¬ Commute m v := by
   by_contra! hcon
   have : Fact ℓ.Prime := ⟨hℓ⟩
   set a : G := ⟨v, hvG⟩ with ha
   have hao : orderOf a = ℓ := by rw [ha, Subgroup.orderOf_mk, hv]
   have hcV : Nat.card (Subgroup.zpowers a) = ℓ := by rw [Nat.card_zpowers, hao]
   have hpV : IsPGroup ℓ (Subgroup.zpowers a) := IsPGroup.of_card (n := 1) (by rw [hcV, pow_one])
-  let P : Sylow ℓ G := hpV.toSylow fun h => not_sq_dvd_card hℓ h2 G (by
+  let P : Sylow ℓ G := hpV.toSylow fun h => hG (by
     rw [← (Subgroup.zpowers a).card_mul_index, hcV, sq]; exact mul_dvd_mul_left _ h)
   have hP : Subgroup.normalizer (P : Set G) ≤ Subgroup.centralizer (P : Set G) := by
     intro m hm
@@ -301,14 +342,12 @@ theorem exists_normalizes_not_commute (h : NormalDvd ℓ (Nat.card X)) (hℓ : �
     rw [← MulAction.index_stabilizer_of_transitive G x]
     exact Subgroup.index_dvd_card _
   refine MonoidHom.not_dvd_card_ker_transferSylow P hP
-    (h X G rfl v hvG hv _ fun hbot => ?_)
+    (hao.symm.dvd.trans <| Subgroup.orderOf_dvd_natCard _ (h _ fun hbot => ?_))
   have h5 := (MonoidHom.ker_transferSylow_isComplement' P hP).card_mul_card
   rw [hbot, Subgroup.card_bot, one_mul] at h5
   have h6 : Nat.card (P : Subgroup G) = ℓ := hcV
   have h7 := Nat.le_of_dvd hℓ.pos (h6 ▸ h5 ▸ hdvd)
   omega
-
-end NormalDvd
 
 /-! ### Large blocks -/
 
@@ -346,7 +385,7 @@ theorem alternatingGroup_le_of_orderOf [MulAction.IsPretransitive G X] (hℓ : �
     (ha : orderOf a = ℓ) : alternatingGroup X ≤ G := by
   obtain ⟨hcyc, hs⟩ := isCycle_of_orderOf hℓ h2 ha
   exact TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
-    (isPreprimitive_of_orderOf hℓ h2 haG ha) hℓ h3 hcyc hs haG
+    (isPreprimitive_of_orderOf hℓ (fun _ => lt_of_dvd_of_lt_two_mul (by omega) h2) haG ha) hℓ h3 hcyc hs haG
 
 /-- **A normal subgroup `≠ 1` contains the alternating group.** -/
 theorem alternatingGroup_le_of_normal (h5 : 5 ≤ Nat.card X) (hA : alternatingGroup X ≤ G)
@@ -388,19 +427,15 @@ theorem mem_alternatingGroup_of_pow_eq_one {v : Equiv.Perm X}
   rw [map_pow, h, map_one, hℓ.neg_one_pow] at h1
   exact absurd h1 (by decide)
 
-end Large
+/-- If `G` contains the alternating group, a normal subgroup `≠ 1` has all the elements of odd
+order. -/
+theorem mem_of_alternatingGroup_le (h5 : 5 ≤ Nat.card X) (hA : alternatingGroup X ≤ G)
+    (N : Subgroup G) [N.Normal] (hN : N ≠ ⊥) (hℓ : Odd ℓ) {v : G} (hv : v ^ ℓ = 1) : v ∈ N := by
+  obtain ⟨n, hn, e⟩ := alternatingGroup_le_of_normal h5 hA N hN
+    (mem_alternatingGroup_of_pow_eq_one hℓ (congrArg Subtype.val hv))
+  exact Subtype.ext e ▸ hn
 
-theorem normalDvd_of_large {m : ℕ} (hℓ : ℓ.Prime) (h3 : ℓ + 3 ≤ m) (h2 : m < 2 * ℓ) :
-    NormalDvd ℓ m := by
-  intro X _ G _ hcard v hvG hv N _ hN
-  classical
-  have := Fintype.ofFinite X
-  subst hcard
-  obtain ⟨n, hn, e⟩ := alternatingGroup_le_of_normal (by omega)
-    (alternatingGroup_le_of_orderOf hℓ h3 h2 hvG hv) N hN
-    (mem_alternatingGroup_of_pow_eq_one (hℓ.odd_of_ne_two (by omega)) (hv ▸ pow_orderOf_eq_one v))
-  rw [← hv, ← e]
-  exact (Subgroup.orderOf_coe n).dvd.trans (Subgroup.orderOf_dvd_natCard N hn)
+end Large
 
 /-! ### The permutations that commute with `v`, on `ℓ + 1` or `ℓ + 2` points -/
 
@@ -453,77 +488,54 @@ theorem exists_fixed (hℓ : ℓ.Prime) (h1 : ℓ < Nat.card X) (h2 : Nat.card X
   · obtain ⟨p, q, -, hp⟩ := Finset.card_eq_two.1 h
     exact ⟨p, q, fun x => by rw [hp]; simp⟩
 
-/-- A permutation that commutes with `v` is a power of `v`, up to one of square `1`. -/
-theorem exists_mul_zpow_sq_eq_one (hℓ : ℓ.Prime) (h1 : ℓ < Nat.card X) (h2 : Nat.card X < 2 * ℓ)
-    (h3 : Nat.card X ≤ ℓ + 2) (hv : orderOf v = ℓ) {c : Equiv.Perm X} (h : Commute c v) :
-    ∃ i : ℤ, (c * (v ^ i)⁻¹) ^ 2 = 1 := by
+/-- **Two permutations that commute with `v` and are not powers of `v`: their product is a power of
+`v`.** Each one is a power of `v` times the exchange of the two points that `v` fixes. -/
+theorem mul_mem_zpowers_of_commute (hℓ : ℓ.Prime) (h1 : ℓ < Nat.card X) (h2 : Nat.card X < 2 * ℓ)
+    (h3 : Nat.card X ≤ ℓ + 2) (hv : orderOf v = ℓ) {c c' : Equiv.Perm X} (h : Commute c v)
+    (h' : Commute c' v) (hc : c ∉ Subgroup.zpowers v) (hc' : c' ∉ Subgroup.zpowers v) :
+    c * c' ∈ Subgroup.zpowers v := by
   classical
   have := Fintype.ofFinite X
   obtain ⟨p, q, hfix⟩ := exists_fixed hℓ h1 h2 h3 hv
-  obtain ⟨i, hi⟩ := exists_zpow_eq_of_commute (isCycle_of_orderOf hℓ h2 hv).1 h
-  refine ⟨i, Equiv.ext fun x => ?_⟩
-  set t := c * (v ^ i)⁻¹
-  have ht : Commute t v := h.mul_left ((Commute.refl v).zpow_left i).inv_left
-  have hcf : ∀ y, v y = y → t y = p ∨ t y = q := fun y hy => (hfix _).1 (by
-    rw [← Equiv.Perm.mul_apply, ← ht.eq, Equiv.Perm.mul_apply, hy])
-  rw [sq, Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
-  by_cases hx : v x = x
-  · have hp := hcf p ((hfix p).2 (.inl rfl))
-    have hq := hcf q ((hfix q).2 (.inr rfl))
-    have hne : t p = t q → p = q := fun h => t.injective h
-    rcases (hfix x).1 hx with rfl | rfl <;> rcases hp with hp | hp <;> rcases hq with hq | hq <;>
-      simp_all
-  · rw [hi x hx, hi x hx]
-
-/-- At most one permutation `≠ 1` of square `1` commutes with `v`, for `ℓ` odd: it exchanges the two
-points that `v` fixes. -/
-theorem eq_of_sq_eq_one (hℓ : ℓ.Prime) (hodd : Odd ℓ) (h1 : ℓ < Nat.card X)
-    (h2 : Nat.card X < 2 * ℓ) (h3 : Nat.card X ≤ ℓ + 2) (hv : orderOf v = ℓ) {s t : Equiv.Perm X}
-    (hs : Commute s v) (ht : Commute t v) (hs2 : s ^ 2 = 1) (ht2 : t ^ 2 = 1) (hs1 : s ≠ 1)
-    (ht1 : t ≠ 1) : s = t := by
-  classical
-  have := Fintype.ofFinite X
-  obtain ⟨p, q, hfix⟩ := exists_fixed hℓ h1 h2 h3 hv
-  have key : ∀ t : Equiv.Perm X, Commute t v → t ^ 2 = 1 → t ≠ 1 →
-      (∀ x, v x ≠ x → t x = x) ∧ t p = q ∧ t q = p := by
-    intro t ht ht2 ht1
-    have hmove : ∀ x, v x ≠ x → t x = x := by
-      obtain ⟨i, hi⟩ := exists_zpow_eq_of_commute (isCycle_of_orderOf hℓ h2 hv).1 ht
-      intro x hx
-      -- `t = t ^ ℓ` is `(v ^ i) ^ ℓ = 1` on the cycle
-      set s := t * (v ^ i)⁻¹ with hs
-      have hcs : Commute s (v ^ i) :=
-        (ht.zpow_right i).mul_left (Commute.refl (v ^ i)).inv_left
-      have e : t = t ^ ℓ := by
-        obtain ⟨k, hk⟩ := hodd
-        rw [hk, pow_succ, pow_mul, ht2, one_pow, one_mul]
-      have e2 : t ^ ℓ = s ^ ℓ := by
-        have : t = s * v ^ i := by rw [hs, inv_mul_cancel_right]
-        rw [this, hcs.mul_pow, ← zpow_natCast (v ^ i), zpow_comm, zpow_natCast, ← hv,
-          pow_orderOf_eq_one, one_zpow, mul_one]
-      rw [e, e2]
-      exact pow_apply_eq_self_of_apply_eq_self (hi x hx) ℓ
+  have key : ∀ {c : Equiv.Perm X}, Commute c v → c ∉ Subgroup.zpowers v →
+      ∃ i : ℤ, c = Equiv.swap p q * v ^ i := by
+    intro c h hc
+    obtain ⟨i, hi⟩ := exists_zpow_eq_of_commute (isCycle_of_orderOf hℓ h2 hv).1 h
+    refine ⟨i, mul_inv_eq_iff_eq_mul.1 ?_⟩
+    set t := c * (v ^ i)⁻¹ with ht
+    have htv : Commute t v := h.mul_left ((Commute.refl v).zpow_left i).inv_left
     have hcf : ∀ y, v y = y → t y = p ∨ t y = q := fun y hy => (hfix _).1 (by
-      rw [← Equiv.Perm.mul_apply, ← ht.eq, Equiv.Perm.mul_apply, hy])
+      rw [← Equiv.Perm.mul_apply, ← htv.eq, Equiv.Perm.mul_apply, hy])
     have hp := hcf p ((hfix p).2 (.inl rfl))
     have hq := hcf q ((hfix q).2 (.inr rfl))
     have hne : t p = t q → p = q := fun h => t.injective h
-    refine ⟨hmove, ?_⟩
-    by_cases h : t p = p ∧ t q = q
-    · refine (ht1 (Equiv.ext fun x => ?_)).elim
-      by_cases hx : v x = x
-      · rcases (hfix x).1 hx with rfl | rfl
-        exacts [h.1, h.2]
-      · exact hmove x hx
-    · rcases hp with hp | hp <;> rcases hq with hq | hq <;> simp_all
-  obtain ⟨c1, c2, c3⟩ := key s hs hs2 hs1
-  obtain ⟨d1, d2, d3⟩ := key t ht ht2 ht1
-  refine Equiv.ext fun x => ?_
-  by_cases hx : v x = x
-  · rcases (hfix x).1 hx with rfl | rfl
-    · rw [c2, d2]
-    · rw [c3, d3]
-  · rw [c1 x hx, d1 x hx]
+    have hpq : t p = q ∧ t q = p := by
+      by_cases h4 : t p = p ∧ t q = q
+      · refine (hc ⟨i, (mul_inv_eq_one.1 (Equiv.ext fun x => ?_ : t = 1)).symm⟩).elim
+        by_cases hx : v x = x
+        · rcases (hfix x).1 hx with rfl | rfl
+          exacts [h4.1, h4.2]
+        · exact hi x hx
+      · clear hi ht
+        clear_value t
+        rcases hp with hp | hp <;> rcases hq with hq | hq <;> simp_all
+    refine Equiv.ext fun x => ?_
+    by_cases hx : v x = x
+    · rcases (hfix x).1 hx with rfl | rfl
+      · rw [hpq.1, Equiv.swap_apply_left]
+      · rw [hpq.2, Equiv.swap_apply_right]
+    · rw [hi x hx, Equiv.swap_apply_of_ne_of_ne (fun h => hx ((hfix x).2 (.inl h)))
+        fun h => hx ((hfix x).2 (.inr h))]
+  obtain ⟨i, rfl⟩ := key h hc
+  obtain ⟨j, rfl⟩ := key h' hc'
+  have hs : Commute (v ^ i) (Equiv.swap p q) := by
+    have := (h.mul_left ((Commute.refl v).zpow_left i).inv_left)
+    rw [mul_inv_cancel_right] at this
+    exact (this.zpow_right i).symm
+  exact ⟨i + j, by
+    change v ^ (i + j) = _
+    rw [mul_assoc, ← mul_assoc (v ^ i), hs.eq, mul_assoc, ← mul_assoc, Equiv.swap_mul_self, one_mul,
+      zpow_add]⟩
 
 end Centralizer
 

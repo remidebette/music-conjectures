@@ -7,8 +7,8 @@ public import TauCeti.GroupTheory.Perm.Blocks
 /-!
 # The cyclic step for a group with a block system, on `ℓ m` points
 
-`exists_step_of_blocks`. Let `ℓ` be a prime, `m < 2 ℓ` not a multiple of `ℓ`, and `N = ℓ m`. The
-conclusion of `CyclicStep N`, for the prime `ℓ`, holds for each group `H` that keeps a partition of
+`exists_step_of_blocks`. Let `ℓ` be a prime, `m` not a multiple of `ℓ` whose divisors other than `m`
+are less than `ℓ`, and `N = ℓ m`. The conclusion of `CyclicStep N`, for the prime `ℓ`, holds for each group `H` that keeps a partition of
 the points, other than the two trivial ones, given the step on `ℓ` blocks of `m` points
 (`BlockStep ℓ m`, `BCIBlockStep.lean`).
 
@@ -193,35 +193,6 @@ theorem exists_step_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hℓm : ¬ ℓ ∣ 
 
 /-! ### All the partitions -/
 
-/-- The partition in the images of a block `B`. -/
-theorem _root_.MulAction.IsBlock.exists_setoid {X : Type*} {G : Subgroup (Equiv.Perm X)} {B : Set X}
-    (hB : MulAction.IsBlock G B) : ∃ E : Setoid X, (∀ g ∈ G, ∀ x y, E x y ↔ E (g x) (g y)) ∧
-      ∀ x ∈ B, ∀ y, E x y ↔ y ∈ B := by
-  refine ⟨⟨fun x y => ∀ g ∈ G, g x ∈ B ↔ g y ∈ B, fun _ _ _ => Iff.rfl,
-    fun h g hg => (h g hg).symm, fun h h' g hg => (h g hg).trans (h' g hg)⟩,
-    fun g hg x y => ⟨fun h k hk => h (k * g) (mul_mem hk hg), fun h k hk => by
-      simpa using h (k * g⁻¹) (mul_mem hk (inv_mem hg))⟩,
-    fun x hx y => ⟨fun h => (h 1 (one_mem _)).1 hx, fun hy g hg => ?_⟩⟩
-  have key : ∀ x y, x ∈ B → y ∈ B → g x ∈ B → g y ∈ B := fun x y hx hy h => by
-    rw [← MulAction.isBlock_iff_smul_eq_of_mem.1 hB (g := ⟨g, hg⟩) hx h]
-    exact ⟨y, hy, rfl⟩
-  exact ⟨key x y hx hy, key y x hy hx⟩
-
-/-- A transitive group that is not primitive keeps a partition, neither in points nor in one
-part. -/
-theorem exists_setoid_of_not_isPreprimitive {X : Type*} {G : Subgroup (Equiv.Perm X)}
-    [MulAction.IsPretransitive G X] (hP : ¬ MulAction.IsPreprimitive G X) :
-    ∃ E : Setoid X, (∀ g ∈ G, ∀ x y, E x y ↔ E (g x) (g y)) ∧
-      (∃ x y, x ≠ y ∧ E x y) ∧ ∃ x y, ¬ E x y := by
-  obtain ⟨B, hB, hBt⟩ : ∃ B : Set X, MulAction.IsBlock G B ∧ ¬ MulAction.IsTrivialBlock B := by
-    by_contra! h
-    exact hP { isTrivialBlock_of_isBlock := fun {B} hB => h B hB }
-  rw [MulAction.IsTrivialBlock, not_or, Set.not_subsingleton_iff] at hBt
-  obtain ⟨⟨x, hx, y, hy, hxy⟩, huniv⟩ := hBt
-  obtain ⟨w, hw⟩ := (Set.ne_univ_iff_exists_notMem B).1 huniv
-  obtain ⟨E, hE, hEB⟩ := hB.exists_setoid
-  exact ⟨E, hE, ⟨x, y, hxy, (hEB x hx y).2 hy⟩, x, w, fun h => hw ((hEB x hx w).1 h)⟩
-
 open MulAction Pointwise in
 /-- **The smallest blocks.** Let `c` and `c'` be two full cycles on `N > 1` points in `H`. For some
 divisor `M` of `N`, `H` keeps the partition in the orbits of `c ^ M`, which are those of `c' ^ M`,
@@ -273,9 +244,10 @@ theorem exists_minimal_blocks (h : IsFullCycle N c) (h' : IsFullCycle N c')
     fun x y => (e1 x y).symm.trans (e2 x y), B, hxB, hs x0 hxB,
     hB.isPreprimitive_stabilizer_of_isAtom hxB hmin, _, hfull⟩
 
-/-- **The cyclic step on `ℓ m` points for a group that keeps a partition**, `ℓ` prime, `m < 2 ℓ` and
-`ℓ` not a divisor of `m`, from the step on `ℓ` blocks of `m` points. -/
-theorem exists_step_of_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ) (hℓm : ¬ ℓ ∣ m)
+/-- **The cyclic step on `ℓ m` points for a group that keeps a partition**, from the step on `ℓ`
+blocks of `m` points, for `ℓ` prime, not a divisor of `m` and larger than the other divisors of `m`
+than `m`. -/
+theorem exists_step_of_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : ∀ d, d ∣ m → d ≠ m → d < ℓ) (hℓm : ¬ ℓ ∣ m)
     (h2 : BlockStep ℓ m) (h : IsFullCycle (ℓ * m) c) (h' : IsFullCycle (ℓ * m) c') (hc : c ∈ H)
     (hc' : c' ∈ H) (E : Setoid X) (hE : ∀ g ∈ H, ∀ x y, E x y ↔ E (g x) (g y))
     (hE1 : ∃ x y, x ≠ y ∧ E x y) (hE2 : ∃ x y, ¬ E x y) : Aligned H c c' m := by
@@ -300,9 +272,8 @@ theorem exists_step_of_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : m < 2 * ℓ
   have hlt : ∀ a b, a * b = m → a ≠ 1 → b < ℓ ∧ b ≠ 0 := fun a b hab ha => by
     have ha0 : a ≠ 0 := by rintro rfl; simp at hab; omega
     have hb0 : b ≠ 0 := by rintro rfl; simp at hab; omega
-    refine ⟨?_, hb0⟩
-    have : 2 * b ≤ a * b := Nat.mul_le_mul_right b (by omega)
-    omega
+    exact ⟨hm b ⟨a, by rw [mul_comm, hab]⟩ fun h =>
+      ha (Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hb0) (by rw [hab, h, one_mul])), hb0⟩
   -- the step inside the parts
   have inside : ∀ {c'' M d}, IsFullCycle (ℓ * m) c'' → c'' ∈ H → M * d = m → M ≠ 1 →
       (∀ x y, (c ^ M).SameCycle x y ↔ (c'' ^ M).SameCycle x y) → Aligned H c c'' m := by

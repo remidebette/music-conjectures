@@ -6,17 +6,18 @@ public import KnownResults.Combinatorics.Additive.SelfConjugatePrime
 public import Mathlib.Data.Int.Interval
 
 /-!
-# No cyclic difference sets on 70, 154, 165 and 195 notes
+# No cyclic difference sets on 70, 105, 154, 165 and 195 notes
 
 A difference set (`Finset.IsDifferenceSet`, `DifferenceSet.lean`) with at most one note, or at least
 `n - 1`, is *trivial*. `ZMod.OnlyTrivialDifferenceSets n` says that there are no others on the note
-clock of `n` notes. It is proved here for `n = 70`, `154`, `165` and `195`
+clock of `n` notes. It is proved here for `n = 70`, `105`, `154`, `165` and `195`
 (`ZMod.onlyTrivialDifferenceSets_70`, …), and for `n - 1` prime
 (`ZMod.onlyTrivialDifferenceSets_of_prime`, from `Finset.IsDifferenceSet.trivial_of_prime_pred`).
 
 The counting identity `k (k - 1) = l (n - 1)` leaves, up to complement, the parameters (70, 24, 8),
-(154, 18, 2), (165, 41, 10) and (195, 97, 48). The first three proofs use multipliers
-(`KnownResults/Combinatorics/Additive/CyclicMultiplier.lean`), the last one a self-conjugate prime
+(105, 40, 15), (154, 18, 2), (165, 41, 10) and (195, 97, 48). The proofs for 70, 154 and 165 use
+multipliers (`KnownResults/Combinatorics/Additive/CyclicMultiplier.lean`), those for 105 and 195 a
+self-conjugate prime
 (`KnownResults/Combinatorics/Additive/SelfConjugatePrime.lean`):
 
 * *70 = 2 · 35 and 154 = 2 · 77* (`ZMod.exists_signed`). The difference of the chord and of its
@@ -27,6 +28,8 @@ The counting identity `k (k - 1) = l (n - 1)` leaves, up to complement, the para
 * *165 = 15 · 11.* Some translate of the chord is kept by `x ↦ 31 x`. So the number `d` of its notes
   in a class modulo 15 is 0 or 1 modulo 5, and `(d - 1) (d - 5) ≥ 0`. The sum of these fifteen
   numbers is `-30`.
+* *105 = 21 · 5.* The numbers of notes in the classes modulo 21 are multiples of 5, because
+  `5 ^ 3 = -1` modulo 21. So they are 0 or 5, and the sum of their squares is 5 · 40, not 100.
 * *195 = 65 · 3.* Modulo 7, the numbers of notes in the classes modulo 65 are all 3, because
   `7 ^ 6 = -1` modulo 65. There are only three notes in a class, so the chord has all the notes.
 
@@ -40,7 +43,7 @@ arXiv:math/0304502, section 1. The proofs here are our own; only the theorems na
 ## Lean: what exists
 
 PaperLib defines `Finset.IsDifferenceSet` (AI-written and agent-reviewed); it has no result on these
-four numbers, nor have Mathlib and Tau Ceti.
+numbers, nor have Mathlib and Tau Ceti.
 -/
 
 @[expose] public section
@@ -440,7 +443,58 @@ theorem onlyTrivialDifferenceSets_165 : OnlyTrivialDifferenceSets 165 := by
   rw [h3] at h4
   norm_num at h4
 
-/-! ### 195 notes -/
+/-! ### 105 and 195 notes: a self-conjugate prime -/
+
+/-- Let `A` be a difference set on `w v` notes. If `p` is self-conjugate modulo `w` (`p ^ j = -1`),
+the numbers of notes in the classes modulo `w` are all equal to `c` modulo `p`, when `p` divides the
+two numbers of the hypothesis. The class sums are at least 0 and at most `v`. -/
+theorem classSum_facts {w v : ℕ} [NeZero w] [NeZero v] (φ : ZMod n ≃+* ZMod w × ZMod v)
+    {A : Finset (ZMod n)} {k l : ℕ} (hA : A.IsDifferenceSet n k l) {p j : ℕ} (hp : p.Prime)
+    (hj : j ≠ 0) (hpj : (p : ZMod w) ^ j = -1) (c : ℤ) (h1 : (p : ℤ) ∣ k - l)
+    (h2 : (p : ℤ) ∣ v * l - 2 * c * k + w * c ^ 2) (x : ZMod w) :
+    (p : ℤ) ∣ classSum φ (ind A) x - c ∧ 0 ≤ classSum φ (ind A) x ∧ classSum φ (ind A) x ≤ v := by
+  have hind : ∀ y, 0 ≤ ind A y ∧ ind A y ≤ 1 := fun y => by
+    simp only [ind]; split_ifs <;> norm_num
+  refine ⟨?_, Finset.sum_nonneg fun i _ => (hind _).1,
+    (Finset.sum_le_sum fun i _ => (hind _).2).trans (by simp [ZMod.card])⟩
+  have hsum : ∑ j, classSum φ (ind A) j = k := by rw [sum_classSum, sum_ind, hA.card]
+  refine dvd_of_dvd_correlations (f := fun j => classSum φ (ind A) j - c) hp hj hpj (fun d => ?_) x
+  have h3 : ∑ j, classSum φ (ind A) (j + d) = k :=
+    (Equiv.sum_comp (Equiv.addRight d) _).trans hsum
+  have h4 : ∀ j, (classSum φ (ind A) (j + d) - c) * (classSum φ (ind A) j - c) =
+    classSum φ (ind A) (j + d) * classSum φ (ind A) j - c * classSum φ (ind A) (j + d)
+      - c * classSum φ (ind A) j + c ^ 2 := fun j => by ring
+  simp_rw [h4, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, h3, hsum,
+    sum_classSum_mul φ (ind A) (sum_ind_mul_of_isDifferenceSet hA)]
+  simp only [sum_const, card_univ, ZMod.card, nsmul_eq_mul]
+  split_ifs
+  · convert dvd_add h1 h2 using 1; ring
+  · convert h2 using 1; ring
+
+/-- **105 notes.** -/
+theorem onlyTrivialDifferenceSets_105 : OnlyTrivialDifferenceSets 105 := by
+  refine onlyTrivialDifferenceSets_of_half fun A k l hA hk2 => ?_
+  have h1 := hA.mul_sub_one_eq
+  have h2 : k ≤ 1 ∨ k = 40 ∧ l = 15 := by
+    have : k ≤ 52 := by omega
+    interval_cases k <;> omega
+  refine h2.resolve_right ?_
+  rintro ⟨rfl, rfl⟩
+  let φ : ZMod 105 ≃+* ZMod 21 × ZMod 5 :=
+    (ringEquivCongr (by norm_num)).trans (chineseRemainder (m := 21) (n := 5) (by norm_num))
+  have h3 := classSum_facts φ hA (p := 5) (j := 3) (by norm_num) (by norm_num) (by decide) 0
+    (by norm_num) (by norm_num)
+  -- each class has 0 or 5 notes, so the sum of the squares is five times the sum
+  have h4 : ∀ j, classSum φ (ind A) (j + 0) * classSum φ (ind A) j = 5 * classSum φ (ind A) j := by
+    intro j
+    obtain ⟨⟨t, ht⟩, h5, h6⟩ := h3 j
+    rw [add_zero]
+    push_cast at ht h6
+    rcases (by omega : classSum φ (ind A) j = 0 ∨ classSum φ (ind A) j = 5) with h | h <;> rw [h]
+    norm_num
+  have h5 := sum_classSum_mul φ (ind A) (sum_ind_mul_of_isDifferenceSet hA) 0
+  simp_rw [h4, ← Finset.mul_sum, sum_classSum, sum_ind, hA.card] at h5
+  norm_num at h5
 
 /-- **195 notes.** -/
 theorem onlyTrivialDifferenceSets_195 : OnlyTrivialDifferenceSets 195 := by
@@ -451,33 +505,16 @@ theorem onlyTrivialDifferenceSets_195 : OnlyTrivialDifferenceSets 195 := by
     interval_cases k <;> omega
   refine h2.resolve_right ?_
   rintro ⟨rfl, rfl⟩
-  -- the number of notes in each class modulo 65
   let φ : ZMod 195 ≃+* ZMod 65 × ZMod 3 :=
     (ringEquivCongr (by norm_num)).trans (chineseRemainder (m := 65) (n := 3) (by norm_num))
-  have hsum : ∑ j, classSum φ (ind A) j = 97 := by
-    rw [sum_classSum, sum_ind, hA.card]; norm_num
-  have hcorr := sum_classSum_mul φ (ind A) (sum_ind_mul_of_isDifferenceSet hA)
-  -- modulo 7
-  have h7 : ∀ j, (7 : ℤ) ∣ classSum φ (ind A) j - 3 := by
-    refine dvd_of_dvd_correlations (p := 7) (j := 6) (f := fun j => classSum φ (ind A) j - 3)
-      (by norm_num) (by norm_num) (by decide) fun d => ?_
-    have h3 : ∑ j, classSum φ (ind A) (j + d) = 97 :=
-      (Equiv.sum_comp (Equiv.addRight d) _).trans hsum
-    have h4 : ∀ j, (classSum φ (ind A) (j + d) - 3) * (classSum φ (ind A) j - 3) =
-      classSum φ (ind A) (j + d) * classSum φ (ind A) j - 3 * classSum φ (ind A) (j + d)
-        - 3 * classSum φ (ind A) j + 9 := fun j => by ring
-    simp_rw [h4, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, h3, hsum, hcorr]
-    simp only [sum_const, card_univ, ZMod.card]
-    split_ifs <;> norm_num
   have h3 : ∀ j, classSum φ (ind A) j = 3 := by
     intro j
-    have h5 : ∀ y, 0 ≤ ind A y ∧ ind A y ≤ 1 := fun y => by
-      simp only [ind]; split_ifs <;> norm_num
-    have h4 : classSum φ (ind A) j ≤ 3 :=
-      (Finset.sum_le_sum fun i _ => (h5 _).2).trans (by simp [ZMod.card])
-    have h6 : 0 ≤ classSum φ (ind A) j := Finset.sum_nonneg fun i _ => (h5 _).1
-    have := h7 j
+    have := classSum_facts φ hA (p := 7) (j := 6) (by norm_num) (by norm_num) (by decide) 3
+      (by norm_num) (by norm_num) j
+    push_cast at this
     omega
+  have hsum := sum_classSum φ (ind A)
+  rw [sum_ind, hA.card] at hsum
   simp [h3, ZMod.card] at hsum
 
 end ZMod

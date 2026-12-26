@@ -63,7 +63,9 @@ theorem isMaxPrime_sixty : IsMaxPrime 5 60 := ⟨Nat.prime_five, by norm_num, fu
     · exact (Nat.le_of_dvd (by norm_num) h).trans (by norm_num)
     · exact (Nat.le_of_dvd (by norm_num) h).trans (by norm_num)⟩
 
-theorem not_isPrimePow_six : ¬ IsPrimePow 6 := by rw [isPrimePow_nat_iff_bounded]; decide
+theorem blockStep_five_six : BlockStep 5 6 :=
+  blockStep_of_lt_two_mul Nat.prime_five (by norm_num) (by norm_num)
+    (by rw [isPrimePow_nat_iff_bounded]; decide)
 
 /-- The step on 30 points for a group that keeps a partition. -/
 theorem stepIn_thirty {X : Type} [Finite X] {H : Subgroup (Equiv.Perm X)} (E : Setoid X)
@@ -72,8 +74,9 @@ theorem stepIn_thirty {X : Type} [Finite X] {H : Subgroup (Equiv.Perm X)} (E : S
   intro c hc c' hc' h h' ℓ hℓ
   have hm : IsMaxPrime 5 30 := isMaxPrime_sixty.of_dvd (by norm_num) (by norm_num)
   obtain rfl : ℓ = 5 := le_antisymm (hm.le _ hℓ.prime hℓ.dvd) (hℓ.le _ hm.prime hm.dvd)
-  exact exists_step_of_blocks (m := 6) Nat.prime_five (by norm_num) (by norm_num)
-    (blockStep_succ Nat.prime_five not_isPrimePow_six) h h' hc hc' E hE hE1 hE2
+  exact exists_step_of_blocks (m := 6) Nat.prime_five
+    (fun _ => lt_of_dvd_of_lt_two_mul (by norm_num) (by norm_num)) (by norm_num)
+    blockStep_five_six h h' hc hc' E hE hE1 hE2
 
 /-! ### 60 notes -/
 
@@ -244,8 +247,8 @@ theorem isBCI_60 : IsBCI 60 := by
     · exact (hlt 3 (by norm_num)).webStep
     · exact (hlt 4 (by norm_num)).webStep
     · exact webStep_of_blockStep (ℓ := 5) (m := 6) (isMaxPrime_sixty.of_dvd (by norm_num)
-        (by norm_num)) (by norm_num) (by norm_num) (by norm_num)
-        (blockStep_succ Nat.prime_five not_isPrimePow_six)
+        (by norm_num)) (fun _ => lt_of_dvd_of_lt_two_mul (by norm_num) (by norm_num)) (by norm_num)
+        (by norm_num) blockStep_five_six
         (onlyTrivialDifferenceSets_of_prime (by norm_num))
     · exact webStep_sixty
 

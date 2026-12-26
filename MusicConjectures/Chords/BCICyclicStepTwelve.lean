@@ -494,7 +494,8 @@ theorem cyclicStep_twelve : CyclicStep 12 := by
   by_cases hP : MulAction.IsPreprimitive H Y
   · exact exists_step_twelve_of_isPreprimitive h h' hc hc'
   · obtain ⟨E, hE, hE1, hE2⟩ := exists_setoid_of_not_isPreprimitive hP
-    exact exists_step_of_blocks Nat.prime_three (by norm_num) (by norm_num) blockStep_three_four
+    exact exists_step_of_blocks Nat.prime_three
+      (fun _ => lt_of_dvd_of_lt_two_mul (by norm_num) (by norm_num)) (by norm_num) blockStep_three_four
       h h' hc hc' E hE hE1 hE2
 
 end OrbitCover.Squarefree

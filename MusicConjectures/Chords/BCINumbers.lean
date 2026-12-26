@@ -1,5 +1,6 @@
 module
 
+public import MusicConjectures.Chords.BCIBlockStepFifteen
 public import MusicConjectures.Chords.BCICyclicStepTwelve
 public import MusicConjectures.Chords.BCIOfCyclicStep
 public import MusicConjectures.Chords.BCIPrimitive
@@ -21,10 +22,11 @@ divisors of 12, and it passes from `n` to `n q` for a prime `q ≥ 5` larger tha
 notes when `5 ≤ p` and `4 p < q`; `12 p` notes when `12 < p`.
 
 **`ℓ` blocks of `m` points** (`isBCI_of_blockStep`). Let `n = ℓ m`, with `ℓ ≥ 5` the largest prime
-of `n`, `m < 2 ℓ` and `m` with separated primes. A primitive group of symmetries of a web comes from
+of `n`, larger than the divisors of `m` other than `m`, and `m` with separated primes. A primitive group of symmetries of a web comes from
 a difference set (`exists_isDifferenceSet`); when there are only trivial ones on `n` notes, the
 group keeps a partition, and the step comes from the group of the blocks (`BlockStep ℓ m`,
-`BCIBlockStep.lean`). It gives 30, 70, 84, 132, 154, 165, 182, 195 and 380 notes.
+`BCIBlockStep.lean`). It gives 30, 70, 84, 132, 154, 165, 182, 195 and 380 notes, with
+`ℓ < m < 2 ℓ` (`isBCI_of_lt_two_mul`), and 105 notes, with 7 blocks of 15 points.
 
 What was known: `p` notes (L. Babai, Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336; M. Arezoomand
 and B. Taeri, Acta Math. Sin. (Engl. Ser.) 31 (2015), 715–730, Corollary 4.9, p. 728), `2 p` notes
@@ -154,8 +156,8 @@ theorem affineEquiv_of_trivial {n : ℕ} [NeZero n] {A B : Finset (ZMod n)}
 
 /-- **The step for the web of a chord, on `ℓ` blocks of `m` points**, when the only difference sets
 on `ℓ m` notes are the trivial ones. -/
-theorem webStep_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hℓ : IsMaxPrime ℓ (ℓ * m)) (hm : m < 2 * ℓ)
-    (hm1 : 1 < m) (hℓm : ¬ ℓ ∣ m) (h2 : BlockStep ℓ m) (hD : OnlyTrivialDifferenceSets (ℓ * m)) :
+theorem webStep_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hℓ : IsMaxPrime ℓ (ℓ * m))
+    (hm : ∀ d, d ∣ m → d ≠ m → d < ℓ) (hm1 : 1 < m) (hℓm : ¬ ℓ ∣ m) (h2 : BlockStep ℓ m) (hD : OnlyTrivialDifferenceSets (ℓ * m)) :
     WebStep (ℓ * m) := by
   intro A B a b hA hB hab
   by_cases h1 : #A ≤ 1 ∨ ℓ * m - 1 ≤ #A
@@ -178,10 +180,11 @@ theorem webStep_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hℓ : IsMaxPrime
   · obtain ⟨E, hE, hE1, hE2⟩ := exists_setoid_of_not_isPreprimitive hP
     exact exists_step_of_blocks hℓ.prime hm hℓm h2 hf hf' hr hc E hE hE1 hE2
 
-/-- **BCI for `ℓ m` notes**, `ℓ ≥ 5` a prime larger than those of `m`, `m < 2 ℓ` with separated
-primes, given the step on `ℓ` blocks of `m` points and no difference set but the trivial ones. -/
+/-- **BCI for `ℓ m` notes**, `ℓ ≥ 5` a prime larger than the primes of `m` and than its divisors
+other than `m`, `m` with separated primes, given the step on `ℓ` blocks of `m` points and no difference set but the trivial ones. -/
 theorem isBCI_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrimes m) (hℓ : ℓ.Prime)
-    (h5 : 5 ≤ ℓ) (hq : ∀ q ∈ m.primeFactors, q < ℓ) (hm1 : 1 < m) (hm : m < 2 * ℓ)
+    (h5 : 5 ≤ ℓ) (hq : ∀ q ∈ m.primeFactors, q < ℓ) (hm1 : 1 < m)
+    (hm : ∀ d, d ∣ m → d ≠ m → d < ℓ)
     (h2 : BlockStep ℓ m) (hD : OnlyTrivialDifferenceSets (ℓ * m)) : IsBCI (ℓ * m) := by
   have hq' : ∀ q : ℕ, q.Prime → q ∣ m → q < ℓ := fun q h1 h2 =>
     hq q (Nat.mem_primeFactors.2 ⟨h1, h2, by omega⟩)
@@ -194,7 +197,9 @@ theorem isBCI_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrime
       obtain ⟨t, rfl⟩ := Nat.dvd_of_mul_dvd_mul_left hℓ.pos hd
       have ht : 2 ≤ t := (Nat.two_le_iff t).2 ⟨by rintro rfl; simp at hm1, by
         rintro rfl; simp at hdn⟩
-      exact cyclicStep_mul_of_lt hℓ (by nlinarith)
+      exact cyclicStep_mul_of_lt hℓ (hm e (dvd_mul_right _ _) (by
+        have : e ≠ 0 := by rintro rfl; simp at hm1
+        nlinarith [Nat.pos_of_ne_zero this]))
     · exact hs.cyclicStep
         (((Nat.Prime.coprime_iff_not_dvd hℓ).2 hℓd).symm.dvd_of_dvd_mul_left hd)
   refine isBCI_of_webStep (mul_comm m ℓ ▸ hs.almost.mul_prime hℓ (by omega) hℓm)
@@ -209,26 +214,16 @@ theorem isBCI_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrime
       exact webStep_of_blockStep hmax hm hm1 hℓm h2 hD
     · exact (hstep d hd hdn).webStep
 
-/-- **BCI for `ℓ (ℓ + 1)` notes**, `ℓ (ℓ + 1) - 1` prime and `ℓ + 1` not a power of a prime. -/
-theorem isBCI_of_prime_pred {ℓ : ℕ} [NeZero (ℓ * (ℓ + 1))] (hs : SeparatedPrimes (ℓ + 1))
-    (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) (h1 : ¬ IsPrimePow (ℓ + 1)) (hn : (ℓ * (ℓ + 1) - 1).Prime) :
-    IsBCI (ℓ * (ℓ + 1)) := by
-  refine isBCI_of_blockStep hs hℓ h5 (fun q hqm => ?_) (by omega) (by omega) (blockStep_succ hℓ h1)
-    (onlyTrivialDifferenceSets_of_prime hn)
-  obtain ⟨hq, hqd, -⟩ := Nat.mem_primeFactors.1 hqm
-  have h2 : q ≠ ℓ + 1 := by rintro rfl; exact h1 hq.isPrimePow
-  have h3 : q ≠ ℓ := by
-    rintro rfl
-    exact hq.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right dvd_rfl).1 hqd))
-  have := Nat.le_of_dvd (Nat.succ_pos _) hqd
-  omega
-
-/-- **BCI for `ℓ m` notes**, `ℓ + 3 ≤ m < 2 ℓ`, `m` not a power of a prime, when there are no
-difference sets but the trivial ones. -/
-theorem isBCI_of_large {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrimes m) (hℓ : ℓ.Prime)
-    (h5 : 5 ≤ ℓ) (hq : ∀ q ∈ m.primeFactors, q < ℓ) (h3 : ℓ + 3 ≤ m) (hm : m < 2 * ℓ)
-    (h1 : ¬ IsPrimePow m) (hD : OnlyTrivialDifferenceSets (ℓ * m)) : IsBCI (ℓ * m) :=
-  isBCI_of_blockStep hs hℓ h5 hq (by omega) hm (blockStep_of_large hℓ h3 hm h1) hD
+/-- **BCI for `ℓ m` notes**, `ℓ < m < 2 ℓ`, `m` not a power of a prime, when there are no difference
+sets but the trivial ones. -/
+theorem isBCI_of_lt_two_mul {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrimes m) (hℓ : ℓ.Prime)
+    (h5 : 5 ≤ ℓ) (h1 : ℓ < m) (h2 : m < 2 * ℓ) (hm : ¬ IsPrimePow m)
+    (hD : OnlyTrivialDifferenceSets (ℓ * m)) : IsBCI (ℓ * m) := by
+  have hd : ∀ d, d ∣ m → d ≠ m → d < ℓ := fun _ => lt_of_dvd_of_lt_two_mul (by omega) h2
+  refine isBCI_of_blockStep hs hℓ h5 (fun q hq => ?_) (by omega) hd
+    (blockStep_of_lt_two_mul hℓ h1 h2 hm) hD
+  obtain ⟨hq, hqm, -⟩ := Nat.mem_primeFactors.1 hq
+  exact hd q hqm fun h => hm (h ▸ hq.isPrimePow)
 
 end Squarefree
 
@@ -299,8 +294,9 @@ theorem isBCI_twelve_mul {p : ℕ} [NeZero (12 * p)] (hp : p.Prime) (h : 12 < p)
 theorem isBCI_twelve : IsBCI 12 := isBCI_of_separatedPrimes (separatedPrimes_of_dvd_twelve dvd_rfl)
 
 theorem isBCI_30 : IsBCI 30 :=
-  isBCI_of_prime_pred (ℓ := 5) (separatedPrimes_of_dvd_twelve (by norm_num)) (by norm_num) le_rfl
-    (by decide +kernel) (by norm_num)
+  isBCI_of_lt_two_mul (ℓ := 5) (m := 6) (separatedPrimes_of_dvd_twelve (by norm_num)) (by norm_num)
+    le_rfl (by norm_num) (by norm_num) (by decide +kernel)
+    (onlyTrivialDifferenceSets_of_prime (by norm_num))
 
 theorem isBCI_42 : IsBCI 42 := isBCI_mul_mul (p := 2) (q := 3) (r := 7) (by norm_num) (by norm_num)
   (by norm_num) (by norm_num) (by norm_num)
@@ -309,48 +305,61 @@ theorem isBCI_66 : IsBCI 66 := isBCI_mul_mul (p := 2) (q := 3) (r := 11) (by nor
   (by norm_num) (by norm_num) (by norm_num)
 
 theorem isBCI_70 : IsBCI 70 :=
-  isBCI_of_large (ℓ := 7) (m := 10) (separatedPrimes_mul (p := 2) (q := 5) (by norm_num)
-    (by norm_num) (by norm_num)) (by norm_num) (by norm_num) (by decide +kernel) (by norm_num)
-    (by norm_num) (by decide +kernel) onlyTrivialDifferenceSets_70
+  isBCI_of_lt_two_mul (ℓ := 7) (m := 10) (separatedPrimes_mul (p := 2) (q := 5) (by norm_num) (by norm_num)
+    (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_70
 
 theorem isBCI_78 : IsBCI 78 := isBCI_mul_mul (p := 2) (q := 3) (r := 13) (by norm_num) (by norm_num)
   (by norm_num) (by norm_num) (by norm_num)
 
 theorem isBCI_84 : IsBCI 84 :=
-  isBCI_of_large (ℓ := 7) (m := 12) (separatedPrimes_of_dvd_twelve dvd_rfl) (by norm_num)
-    (by norm_num) (by decide +kernel) (by norm_num) (by norm_num) (by decide +kernel)
+  isBCI_of_lt_two_mul (ℓ := 7) (m := 12) (separatedPrimes_of_dvd_twelve dvd_rfl)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
     (onlyTrivialDifferenceSets_of_prime (by norm_num))
 
+/-- **105 notes**: 7 blocks of 15 points (`BCIBlockStepFifteen.lean`). -/
+theorem isBCI_105 : IsBCI 105 :=
+  isBCI_of_blockStep (ℓ := 7) (m := 15) (separatedPrimes_mul (p := 3) (q := 5) (by norm_num) (by norm_num)
+    (by norm_num)) (by norm_num) (by norm_num) (by decide +kernel) (by norm_num)
+    lt_seven_of_dvd_fifteen blockStep_seven_fifteen onlyTrivialDifferenceSets_105
+
 theorem isBCI_132 : IsBCI 132 :=
-  isBCI_of_prime_pred (ℓ := 11) (separatedPrimes_of_dvd_twelve dvd_rfl) (by norm_num) (by norm_num)
-    (by decide +kernel) (by norm_num)
+  isBCI_of_lt_two_mul (ℓ := 11) (m := 12) (separatedPrimes_of_dvd_twelve dvd_rfl)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    (onlyTrivialDifferenceSets_of_prime (by norm_num))
 
 theorem isBCI_154 : IsBCI 154 :=
-  isBCI_of_large (ℓ := 11) (m := 14) (separatedPrimes_mul (p := 2) (q := 7) (by norm_num)
-    (by norm_num) (by norm_num)) (by norm_num) (by norm_num) (by decide +kernel) (by norm_num)
-    (by norm_num) (by decide +kernel) onlyTrivialDifferenceSets_154
+  isBCI_of_lt_two_mul (ℓ := 11) (m := 14) (separatedPrimes_mul (p := 2) (q := 7) (by norm_num) (by norm_num)
+    (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_154
 
 theorem isBCI_156 : IsBCI 156 := isBCI_twelve_mul (p := 13) (by norm_num) (by norm_num)
 
 theorem isBCI_165 : IsBCI 165 :=
-  isBCI_of_large (ℓ := 11) (m := 15) (separatedPrimes_mul (p := 3) (q := 5) (by norm_num)
-    (by norm_num) (by norm_num)) (by norm_num) (by norm_num) (by decide +kernel) (by norm_num)
-    (by norm_num) (by decide +kernel) onlyTrivialDifferenceSets_165
+  isBCI_of_lt_two_mul (ℓ := 11) (m := 15) (separatedPrimes_mul (p := 3) (q := 5) (by norm_num) (by norm_num)
+    (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_165
 
 theorem isBCI_182 : IsBCI 182 :=
-  isBCI_of_prime_pred (ℓ := 13) (separatedPrimes_mul (p := 2) (q := 7) (by norm_num) (by norm_num)
-    (by norm_num)) (by norm_num) (by norm_num) (by decide +kernel) (by norm_num)
+  isBCI_of_lt_two_mul (ℓ := 13) (m := 14) (separatedPrimes_mul (p := 2) (q := 7) (by norm_num) (by norm_num)
+    (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    (onlyTrivialDifferenceSets_of_prime (by norm_num))
 
 theorem isBCI_195 : IsBCI 195 :=
-  isBCI_of_blockStep (ℓ := 13) (m := 15) (separatedPrimes_mul (p := 3) (q := 5) (by norm_num)
-    (by norm_num) (by norm_num)) (by norm_num) (by norm_num) (by decide +kernel) (by norm_num)
-    (by norm_num) (blockStep_addTwo (by norm_num) (by norm_num) (by decide +kernel)
-      (by decide +kernel)) onlyTrivialDifferenceSets_195
+  isBCI_of_lt_two_mul (ℓ := 13) (m := 15) (separatedPrimes_mul (p := 3) (q := 5) (by norm_num) (by norm_num)
+    (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_195
 
 theorem isBCI_380 : IsBCI 380 :=
-  isBCI_of_prime_pred (ℓ := 19) ((separatedPrimes_of_dvd_twelve (n := 4) (by norm_num)).mul_prime
-    Nat.prime_five le_rfl (by norm_num)) (by norm_num) (by norm_num) (by decide +kernel)
-    (by norm_num)
+  isBCI_of_lt_two_mul (ℓ := 19) (m := 20) ((separatedPrimes_of_dvd_twelve (n := 4) (by norm_num)).mul_prime
+    Nat.prime_five le_rfl (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    (onlyTrivialDifferenceSets_of_prime (by norm_num))
 
 theorem isBCI_460 : IsBCI 460 :=
   isBCI_four_mul_mul (p := 5) (q := 23) (by norm_num) (by norm_num) le_rfl (by norm_num)

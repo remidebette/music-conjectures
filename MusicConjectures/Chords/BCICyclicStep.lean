@@ -144,6 +144,17 @@ theorem IsFullCycle.card_eq [Finite X] [Nonempty X] (h : IsFullCycle N c) : Nat.
     exact (h.free x N).2 dvd_rfl
   · rw [← h.free x, ← Equiv.Perm.smul_def, MulAction.pow_smul_eq_iff_minimalPeriod_dvd]
 
+/-- One cycle through all the points is a full cycle. -/
+theorem IsFullCycle.of_sameCycle [Finite X] (h : ∀ x y, c.SameCycle x y) :
+    IsFullCycle (Nat.card X) c := by
+  classical
+  have := Fintype.ofFinite X
+  refine ⟨h, fun x k => ?_⟩
+  have h1 : MulAction.orbit (Subgroup.zpowers c) x = Set.univ := Set.eq_univ_iff_forall.2 fun y =>
+    (h x y).elim fun k hk => ⟨⟨c ^ k, k, rfl⟩, hk⟩
+  rw [← Nat.card_univ, ← h1, Nat.card_eq_fintype_card, ← MulAction.minimalPeriod_eq_card]
+  exact MulAction.pow_smul_eq_iff_minimalPeriod_dvd (a := c) (b := x)
+
 theorem IsFullCycle.pos [Finite X] [Nonempty X] (h : IsFullCycle N c) : 0 < N :=
   h.card_eq ▸ Nat.card_pos
 

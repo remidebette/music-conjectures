@@ -188,6 +188,7 @@ public import MusicConjectures.Chords.BCICyclicStep
 public import MusicConjectures.Chords.BCICyclicStepSylow
 public import MusicConjectures.Chords.BCIBlockDegree
 public import MusicConjectures.Chords.BCIBlockStep
+public import MusicConjectures.Chords.BCIBlockStepFifteen
 public import MusicConjectures.Chords.BCICyclicStepBlocks
 public import MusicConjectures.Chords.BCICyclicStepThree
 public import MusicConjectures.Chords.BCITwelveCycles

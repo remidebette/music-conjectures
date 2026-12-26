@@ -1,7 +1,7 @@
 module
 
 public import MusicConjectures.Chords.BCIBlockDegree
-public import MusicConjectures.Chords.BCICyclicStep
+public import MusicConjectures.Chords.BCIPrimitive
 public import Mathlib.FieldTheory.Finite.Basic
 
 /-!
@@ -11,23 +11,22 @@ Let `ℓ` be a prime. The points are cut into `ℓ` blocks of `m` points, number
 Let `u` and `w` be two permutations of order `ℓ`, in one `ℓ`-subgroup `P` of a group `H`, that both
 send the block `i` to the block `i + 1`, and suppose that each of them commutes with an element of
 `H` that turns every block in one cycle. `BlockStep ℓ m` says that `u` and `w` are then conjugate in
-`H`. It holds for `ℓ < m < 2 ℓ` and `m` not a power of a prime, in each of these cases:
-
-* `m = ℓ + 1` (`blockStep_succ`), for instance 5 blocks of 6 points;
-* `m = ℓ + 2`, if `ℓ + 1` is not a power of a prime either (`blockStep_addTwo`), for instance 13
-  blocks of 15 points;
-* `m ≥ ℓ + 3` (`blockStep_of_large`), for instance 7 blocks of 12 points.
+`H`. It holds for `ℓ < m < 2 ℓ` and `m` not a power of a prime (`blockStep_of_lt_two_mul`), for
+instance 5 blocks of 6 points, 13 of 15 or 7 of 12. Seven blocks of 15 points are in
+`BCIBlockStepFifteen.lean`.
 
 Let `K` be the group of the elements of `H` that keep each block (`blockKer`).
 
 * If some element `≠ 1` of `K` is the identity on some block, some element `≠ 1` of `K` moves the
   points of one block only (`exists_single`), so `K` has all the elements of order `ℓ` of each
-  block, and the conjugation is glued block by block (`exists_conj_eq_of_blockFacts`).
-* If `K` is faithful on each block, `w = u`: otherwise `v = w u⁻¹` has order `ℓ` and commutes with
-  `u` and `w` (`exists_div_of_faithful`). For `m ≤ ℓ + 2`, two elements that normalise `⟨v⟩` and do
-  not commute with `v`, one commuting with `u` and the other with `w`, give a contradiction
-  (`eq_of_faithful`). For `m ≥ ℓ + 3`, `u` and `w` commute with all the elements of `K` that are
-  even on one block, so `v` does (`eq_of_faithful_of_large`).
+  block, and the conjugation is glued block by block (`exists_conj_eq_of_blockFacts`). This uses
+  facts on the group of one block, gathered in `BlockFacts ℓ m`.
+* If `K` is faithful on each block, `w = u` (`FaithfulStep ℓ m`): otherwise `v = w u⁻¹` has order
+  `ℓ` and, if `ℓ ^ 2` does not divide the order of `K`, it commutes with `u` and `w`
+  (`exists_div_of_faithful`). For `m ≤ ℓ + 2`, two elements that normalise `⟨v⟩` and do not commute
+  with `v`, one commuting with `u` and the other with `w`, give a contradiction (`eq_of_faithful`).
+  For `m ≥ ℓ + 3`, `u` and `w` commute with all the elements of `K` that are even on one block, so
+  `v` does (`eq_of_faithful_of_large`).
 
 The groups of one block are studied in `BCIBlockDegree.lean`. The proof on paper is in
 `notes/problems/bci-cyclic-step.md`.
@@ -148,6 +147,35 @@ theorem commute_of_normalizers (hℓ : ℓ.Prime)
   rw [← hj]
   exact h5.zpow_right j
 
+/-- Let `w` and `k` commute with `v`, of odd prime order. If `k ^ 2` and the commutator of `w` and
+`k` are powers of `v`, then `w` commutes with `k`. -/
+theorem commute_of_sq_mem (hodd : Odd ℓ) {v w k : G} (hv : orderOf v = ℓ)
+    (hwv : Commute w v) (hkv : Commute k v) (h1 : k * k ∈ Subgroup.zpowers v)
+    (h2 : w * k * w⁻¹ * k⁻¹ ∈ Subgroup.zpowers v) : Commute w k := by
+  obtain ⟨i, hi⟩ := h1
+  obtain ⟨j, hj⟩ := h2
+  change v ^ i = _ at hi
+  change v ^ j = _ at hj
+  have h3 : w * k * w⁻¹ = v ^ j * k := by rw [hj, inv_mul_cancel_right]
+  have h4 : w * (k * k) * w⁻¹ = k * k := by
+    rw [← hi, (hwv.zpow_right i).eq, mul_inv_cancel_right]
+  have h5 : v ^ (2 * j) * (k * k) = k * k := by
+    rw [two_mul, zpow_add]
+    calc v ^ j * v ^ j * (k * k) = v ^ j * (v ^ j * k) * k := by group
+      _ = v ^ j * (k * v ^ j) * k := by rw [(hkv.zpow_right j).eq]
+      _ = (w * k * w⁻¹) * (w * k * w⁻¹) := by rw [h3]; group
+      _ = w * (k * k) * w⁻¹ := by group
+      _ = k * k := h4
+  have h6 : (ℓ : ℤ) ∣ 2 * j := by
+    rw [← hv, orderOf_dvd_iff_zpow_eq_one]
+    exact mul_eq_right.1 h5
+  have h7 : (ℓ : ℤ) ∣ j := (by
+    exact_mod_cast Nat.isCoprime_iff_coprime.2 (Nat.coprime_two_right.2 hodd) :
+      IsCoprime (ℓ : ℤ) 2).dvd_of_dvd_mul_left h6
+  rw [← hv, orderOf_dvd_iff_zpow_eq_one] at h7
+  rw [h7, one_mul] at h3
+  exact mul_inv_eq_iff_eq_mul.1 h3
+
 end Group
 
 /-! ### The elements that keep each block -/
@@ -205,8 +233,9 @@ theorem conj_mem_blockKer {u k : Equiv.Perm Y} {c : ZMod ℓ} (huH : u ∈ H)
 
 variable [Finite Y]
 
-/-- An element of `K` in an `ℓ`-group has order `1` or `ℓ` on a block of fewer than `2 ℓ` points. -/
-theorem blockHom_pow_eq_one (hℓ : ℓ.Prime) {i : ZMod ℓ} (h2 : Nat.card {x // β x = i} < 2 * ℓ)
+/-- An element of `K` in an `ℓ`-group has order `1` or `ℓ` on a block of fewer than `ℓ ^ 2`
+points. -/
+theorem blockHom_pow_eq_one (hℓ : ℓ.Prime) {i : ZMod ℓ} (h2 : Nat.card {x // β x = i} < ℓ ^ 2)
     {P : Subgroup (Equiv.Perm Y)} (hP : IsPGroup ℓ P) {k : blockKer H β} (hk : k.1 ∈ P) :
     blockHom H β i k ^ ℓ = 1 := by
   obtain ⟨j, hj⟩ := hP ⟨k.1, hk⟩
@@ -217,24 +246,52 @@ theorem blockHom_pow_eq_one (hℓ : ℓ.Prime) {i : ZMod ℓ} (h2 : Nat.card {x 
 
 /-! ### The split case -/
 
+/-- In each transitive group of permutations of `m` points, a normal subgroup `≠ 1` has all the
+elements of order `ℓ`. -/
+def NormalMem (ℓ m : ℕ) : Prop :=
+  ∀ (X : Type) [Finite X] (G : Subgroup (Equiv.Perm X)) [MulAction.IsPretransitive G X],
+    Nat.card X = m → ∀ (N : Subgroup G) [N.Normal], N ≠ ⊥ → ∀ v : G, v ^ ℓ = 1 → v ∈ N
+
 /-- What the step on `ℓ` blocks of `m` points uses on one block. -/
 structure BlockFacts (ℓ m : ℕ) : Prop where
   prime : ℓ.Prime
   lt : ℓ < m
-  lt_two_mul : m < 2 * ℓ
+  lt_of_dvd : ∀ d, d ∣ m → d ≠ m → d < ℓ
   not_isPrimePow : ¬ IsPrimePow m
-  normalDvd : NormalDvd ℓ m
+  normalMem : NormalMem ℓ m
+
+theorem BlockFacts.lt_sq (hB : BlockFacts ℓ m) : m < ℓ ^ 2 := by
+  have h1 := hB.prime.one_lt.trans hB.lt
+  obtain ⟨p, hp, e, rfl⟩ := Nat.exists_prime_and_dvd h1.ne'
+  have hp2 := hp.two_le
+  have he : e ≠ 0 := by rintro rfl; simp at h1
+  have h2 := hB.lt_of_dvd p (dvd_mul_right _ _) fun h => hB.not_isPrimePow (h ▸ hp.isPrimePow)
+  have h3 := hB.lt_of_dvd e (dvd_mul_left _ _) (by nlinarith [Nat.pos_of_ne_zero he])
+  rw [sq]
+  exact Nat.mul_lt_mul'' h2 h3
+
+theorem BlockFacts.odd (hB : BlockFacts ℓ m) : Odd ℓ := by
+  refine hB.prime.odd_of_ne_two fun h => hB.not_isPrimePow (Nat.Prime.isPrimePow ?_)
+  have h1 := hB.lt
+  refine Nat.prime_def.2 ⟨by omega, fun d hd => or_iff_not_imp_right.2 fun h2 => ?_⟩
+  have := hB.lt_of_dvd d hd h2
+  have : d ≠ 0 := by rintro rfl; rw [zero_dvd_iff] at hd; omega
+  omega
 
 /-- On one block, two elements `≠ 1` do not commute up to conjugation. -/
 theorem BlockFacts.exists_not_commute_conj (hB : BlockFacts ℓ m) {X : Type} [Finite X]
     (G : Subgroup (Equiv.Perm X)) [MulAction.IsPretransitive G X] (hcard : Nat.card X = m)
-    {v : Equiv.Perm X} (hvG : v ∈ G) (hv : orderOf v = ℓ) {x y : G} (hx : x ≠ 1) (hy : y ≠ 1) :
+    {v c : Equiv.Perm X} (hvG : v ∈ G) (hv : orderOf v = ℓ) (hcG : c ∈ G)
+    (hc : ∀ x y, c.SameCycle x y) {x y : G} (hx : x ≠ 1) (hy : y ≠ 1) :
     ∃ g : G, ¬ Commute x (g * y * g⁻¹) := by
   obtain ⟨hℓ, h1, h2, hm, -⟩ := hB
   subst hcard
-  have := two_pretransitive_of_orderOf (G := G) hℓ h1 h2 hvG hv
+  have := isPreprimitive_of_orderOf hℓ h2 hvG hv
+  have h3 := hℓ.one_lt.trans h1
   have : Nonempty X := (Nat.card_pos_iff.1 (by omega)).1
-  exact Squarefree.exists_not_commute_conj hm (by have := hℓ.two_le; omega) hx hy
+  have := two_pretransitive_of_isFullCycle (IsFullCycle.of_sameCycle hc) hcG h3
+    fun h => hm h.isPrimePow
+  exact Squarefree.exists_not_commute_conj hm h3 hx hy
 
 omit [Finite Y] in
 /-- An element that is the identity on a block commutes there with each element of `K`. -/
@@ -343,8 +400,12 @@ theorem exists_single (hcard : ∀ i, Nat.card {x // β x = i} = m)
         (⊤ : Subgroup (blockKer H β)).map φ) ≠ 1 := fun k hk h => by
       obtain ⟨x, hx, h3⟩ := hM.1 hk
       exact h3 (blockHom_eq_one_iff.1 (congrArg Subtype.val h) x hx)
+    have hzφ : ∀ x y, (φ ⟨z, hz⟩).SameCycle x y := fun x y => by
+      obtain ⟨k, hk⟩ := hzc x.1 y.1 (x.2.trans y.2.symm)
+      exact ⟨k, by rw [← map_zpow]; exact Subtype.ext hk⟩
     obtain ⟨⟨_, k, hkt, rfl⟩, h3⟩ := hB.exists_not_commute_conj ((⊤ : Subgroup _).map φ)
-      (hcard _) (Subgroup.mem_map_of_mem φ (Subgroup.mem_top a)) ha (hne ⟨g, hgK⟩ hi1)
+      (hcard _) (Subgroup.mem_map_of_mem φ (Subgroup.mem_top a)) ha
+      (Subgroup.mem_map_of_mem φ (Subgroup.mem_top ⟨z, hz⟩)) hzφ (hne ⟨g, hgK⟩ hi1)
       (hne ⟨g', hg'K⟩ ((hMg' _).2 (by rw [ht, sub_sub_cancel]; exact hi0)))
     refine h3 (Subtype.ext ?_)
     have h4 : Commute (⟨g, hgK⟩ : blockKer H β) (k * ⟨g', hg'K⟩ * k⁻¹) :=
@@ -372,7 +433,7 @@ theorem exists_conj_eq_of_blockFacts (hcard : ∀ i, Nat.card {x // β x = i} = 
   classical
   have hℓ := hB.prime
   have : Fact ℓ.Prime := ⟨hℓ⟩
-  have h2 := fun i => (hcard i).trans_lt hB.lt_two_mul
+  have h2 := fun i => (hcard i).trans_lt hB.lt_sq
   by_cases hne : w = u
   · exact ⟨1, one_mem _, by simp [hne]⟩
   by_cases hF : ∀ k ∈ blockKer H β, ∀ i, (∀ x, β x = i → k x = x) → k = 1
@@ -426,7 +487,7 @@ theorem exists_conj_eq_of_blockFacts (hcard : ∀ i, Nat.card {x // β x = i} = 
       by_cases hx : β x = i
       · exact h4 x hx
       · exact hg x hx
-    obtain ⟨k', hk', h3⟩ := (hcard i ▸ hB.normalDvd).mem_of_pow_eq_one hℓ (h2 i)
+    obtain ⟨k', hk', h3⟩ := hB.normalMem _ φ.range (hcard i)
       (N.map φ.rangeRestrict) hbot (φ.rangeRestrict ⟨k, hk⟩) (Subtype.ext (by
         simpa using blockHom_pow_eq_one hℓ (h2 i) hP (k := ⟨k, hk⟩) hkP))
     exact ⟨k'.1, k'.2, blockHom_eq_iff.1 (congrArg Subtype.val h3), hk'⟩
@@ -467,9 +528,10 @@ theorem exists_conj_eq_of_blockFacts (hcard : ∀ i, Nat.card {x // β x = i} = 
 
 /-! ### The faithful case -/
 
-/-- If `K` is faithful on the block 0 and `w ≠ u`, then `v = w u⁻¹` has order `ℓ` and commutes with
+/-- If `K` is faithful on the block 0, `ℓ ^ 2` does not divide its order, and `w ≠ u`, then `v = w u⁻¹` has order `ℓ` and commutes with
 `u` and `w`. -/
-theorem exists_div_of_faithful (hℓ : ℓ.Prime) (h2 : Nat.card {x // β x = 0} < 2 * ℓ)
+theorem exists_div_of_faithful (hℓ : ℓ.Prime) (h2 : Nat.card {x // β x = 0} < ℓ ^ 2)
+    (hsq : ¬ ℓ ^ 2 ∣ Nat.card (blockKer H β))
     {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P) {u w : Equiv.Perm Y}
     (huP : u ∈ P) (hwP : w ∈ P) (hu : u ^ ℓ = 1) (hβu : ∀ x, β (u x) = β x + 1)
     (hβw : ∀ x, β (w x) = β x + 1) (hinj : Function.Injective (blockHom H β 0)) (hne : w ≠ u) :
@@ -485,17 +547,17 @@ theorem exists_div_of_faithful (hℓ : ℓ.Prime) (h2 : Nat.card {x // β x = 0}
     fun h => hne (by rw [h] at hv; exact (mul_inv_eq_one.1 hv.symm))
   -- the elements of `K` in `P` are the powers of `v`
   set Q : Subgroup (blockKer H β) := P.comap (blockKer H β).subtype with hQdef
-  have hQp : IsPGroup ℓ (Q.map φ) := by
-    refine IsPGroup.map (fun g => ?_) φ
+  have hQp : IsPGroup ℓ Q := fun g => by
     obtain ⟨j, hj⟩ := hP ⟨g.1.1, g.2⟩
     exact ⟨j, Subtype.ext (Subtype.ext ((congrArg Subtype.val hj :)))⟩
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hQp
-  have h4 := not_sq_dvd_card hℓ h2 (Q.map φ)
-  rw [hj, Nat.pow_dvd_pow_iff_le_right hℓ.one_lt] at h4
+  have h4 : j ≤ 1 := by
+    by_contra! h4
+    exact hsq (((pow_dvd_pow ℓ h4).trans hj.symm.dvd).trans (Subgroup.card_subgroup_dvd_card Q))
   have h5 : Subgroup.zpowers v = Q := Subgroup.eq_of_le_of_card_ge
     ((Subgroup.zpowers_le).2 hvP) (by
-      rw [Nat.card_zpowers, hvo, ← Subgroup.card_map_of_injective hinj, hj]
-      exact (Nat.pow_le_pow_right hℓ.pos (by omega : j ≤ 1)).trans (pow_one ℓ).le)
+      rw [Nat.card_zpowers, hvo, hj]
+      exact (Nat.pow_le_pow_right hℓ.pos h4).trans (pow_one ℓ).le)
   obtain ⟨i, hi⟩ : (⟨_, conj_mem_blockKer (hPH huP) hβu v.2⟩ : blockKer H β) ∈
       Subgroup.zpowers v := h5 ▸ mul_mem (mul_mem huP hvP) (inv_mem huP)
   have huv : Commute u v.1 := commute_of_conj_mem_zpowers hℓ ((Subgroup.orderOf_coe v).trans hvo) hu
@@ -503,6 +565,12 @@ theorem exists_div_of_faithful (hℓ : ℓ.Prime) (h2 : Nat.card {x // β x = 0}
   refine ⟨v, hv, hvo, huv, ?_⟩
   rw [show w = v.1 * u by rw [hv, inv_mul_cancel_right]]
   exact (Commute.refl _).mul_left huv
+
+/-- On blocks of fewer than `2 ℓ` points, `ℓ ^ 2` does not divide the order of `K`. -/
+theorem not_sq_dvd_card_blockKer (hℓ : ℓ.Prime) (h2 : Nat.card {x // β x = 0} < 2 * ℓ)
+    (hinj : Function.Injective (blockHom H β 0)) : ¬ ℓ ^ 2 ∣ Nat.card (blockKer H β) := by
+  rw [← Subgroup.card_top (G := blockKer H β), ← Subgroup.card_map_of_injective hinj]
+  exact not_sq_dvd_card hℓ h2 _
 
 omit [Finite Y] in
 /-- The elements of `K` that commute with `t` contain a group that is transitive on the block 0, if
@@ -517,8 +585,12 @@ theorem exists_transitive_commute {t ζ : Equiv.Perm Y} {v : blockKer H β} (hζ
   · exact Subgroup.mem_centralizer_singleton_iff.2 htv.symm.eq
   · exact (Subgroup.mem_centralizer_singleton_iff.1 hk).symm
 
-/-- **If `K` is faithful on each block, `w = u`**, for blocks of `ℓ + 1` or `ℓ + 2` points. -/
-theorem eq_of_faithful (hB : BlockFacts ℓ m) (h3 : m ≤ ℓ + 2)
+/-- **If `K` is faithful on each block, `w = u`**, when `ℓ ^ 2` does not divide the order of `K` and
+the powers of an element `v` of order `ℓ` of `K` have index at most 2 in the group of the elements
+that commute with `v`. -/
+theorem eq_of_faithful (hB : BlockFacts ℓ m) (hsq : ¬ ℓ ^ 2 ∣ Nat.card (blockKer H β))
+    (hC : ∀ v k k' : blockKer H β, orderOf v = ℓ → Commute k v → Commute k' v →
+      k ∉ Subgroup.zpowers v → k' ∉ Subgroup.zpowers v → k * k' ∈ Subgroup.zpowers v)
     (hcard : ∀ i, Nat.card {x // β x = i} = m)
     {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P) {u w z z' : Equiv.Perm Y}
     (huP : u ∈ P) (hwP : w ∈ P) (hu : u ^ ℓ = 1) (hβu : ∀ x, β (u x) = β x + 1)
@@ -527,11 +599,12 @@ theorem eq_of_faithful (hB : BlockFacts ℓ m) (h3 : m ≤ ℓ + 2)
     (hzu : Commute u z) (hzw : Commute w z') (hinj : Function.Injective (blockHom H β 0)) :
     w = u := by
   by_contra hne
-  obtain ⟨hℓ, h1, h2, hm, hN⟩ := hB
+  have hodd := hB.odd
+  have hlt := hB.lt_sq
+  obtain ⟨hℓ, h1, -, -, hN⟩ := hB
   obtain rfl := hcard 0
-  have hodd : Odd ℓ := hℓ.odd_of_ne_two fun h => hm (by
-    rw [show Nat.card {x // β x = 0} = 3 by omega]; exact Nat.prime_three.isPrimePow)
-  obtain ⟨v, hv, hvo, huv, hwv⟩ := exists_div_of_faithful hℓ h2 hPH hP huP hwP hu hβu hβw hinj hne
+  obtain ⟨v, hv, hvo, huv, hwv⟩ :=
+    exists_div_of_faithful hℓ hlt hsq hPH hP huP hwP hu hβu hβw hinj hne
   set φ := blockHom H β 0 with hφ
   have hφo : orderOf (φ v) = ℓ := (orderOf_injective φ hinj v).trans hvo
   -- an element that normalises `⟨v⟩` and does not commute with `v`
@@ -540,52 +613,56 @@ theorem eq_of_faithful (hB : BlockFacts ℓ m) (h3 : m ≤ ℓ + 2)
       ∃ n : blockKer H β, n * v * n⁻¹ ∈ Subgroup.zpowers v ∧ ¬ Commute n v ∧ Commute t n.1 := by
     intro t ζ hζ hζc ht1 ht2
     obtain ⟨L, hL, hvL, hLt⟩ := exists_transitive_commute hζ hζc ht1 ht2
-    obtain ⟨_, ⟨n, hn, rfl⟩, ⟨i, hi⟩, h4⟩ := hN.exists_normalizes_not_commute (G := L.map φ) hℓ h1
-      h2 (Subgroup.mem_map_of_mem _ hvL) hφo
+    obtain ⟨_, ⟨n, hn, rfl⟩, ⟨i, hi⟩, h4⟩ := exists_normalizes_not_commute (G := L.map φ) hℓ
+      (fun h => hsq (h.trans (by
+        rw [Subgroup.card_map_of_injective hinj]; exact Subgroup.card_subgroup_dvd_card L))) h1
+      (Subgroup.mem_map_of_mem _ hvL) hφo
+      fun N _ hN1 => hN _ _ rfl N hN1 _ (Subtype.ext (by
+        have h := pow_orderOf_eq_one (φ v)
+        rwa [hφo] at h))
     exact ⟨n, ⟨i, hinj ((map_zpow φ v i).trans (hi.trans (by simp [hφ])))⟩,
       fun h => h4 (h.map φ), hLt n hn⟩
   obtain ⟨n, hnn, hnv, hun⟩ := hM u z hz hzc hzu huv
   obtain ⟨n', hnn', hnv', hwn'⟩ := hM w z' hz' hzc' hzw hwv
+  have hvo' : orderOf v.1 = ℓ := (Subgroup.orderOf_coe v).trans hvo
+  have hcoe : ∀ {k : blockKer H β}, k ∈ Subgroup.zpowers v → k.1 ∈ Subgroup.zpowers v.1 := by
+    rintro _ ⟨i, rfl⟩
+    exact ⟨i, rfl⟩
   -- `w` commutes with the elements of `K` that commute with `v`
-  have hC : ∀ k : blockKer H β, Commute k v → Commute w k.1 := by
+  have hw : ∀ k : blockKer H β, Commute k v → Commute w k.1 := by
     intro k hk
-    obtain ⟨i, hi⟩ := exists_mul_zpow_sq_eq_one hℓ h1 h2 h3 hφo (hk.map φ)
-    obtain ⟨t, ht⟩ : ∃ t, t = k * (v ^ i)⁻¹ := ⟨_, rfl⟩
-    have ht2 : t ^ 2 = 1 := hinj (by rw [ht]; simpa using hi)
-    have htv : Commute t v := ht ▸ hk.mul_left ((Commute.refl v).zpow_left i).inv_left
-    have hwt : Commute w t.1 := by
-      by_cases ht1 : t = 1
-      · rw [ht1]; exact Commute.one_right w
-      obtain ⟨s, hs⟩ : ∃ s : blockKer H β, s.1 = w * t.1 * w⁻¹ :=
-        ⟨⟨_, conj_mem_blockKer (hPH hwP) hβw t.2⟩, rfl⟩
-      have hsv : Commute s v := Subtype.ext (by
-        change s.1 * v.1 = v.1 * s.1
-        rw [hs]
-        exact ((hwv.mul_left (congrArg Subtype.val htv.eq :)).mul_left hwv.inv_left).eq)
-      have hs2 : s ^ 2 = 1 := Subtype.ext (by
-        rw [Subgroup.coe_pow, hs, conj_pow, ← Subgroup.coe_pow, ht2]; simp)
-      have hs1 : s ≠ 1 := fun h => ht1 (Subtype.ext (by
-        rw [h] at hs; exact conj_eq_one_iff.1 hs.symm))
-      have h4 : s = t := hinj (eq_of_sq_eq_one hℓ hodd h1 h2 h3 hφo (hsv.map φ) (htv.map φ)
-        (by rw [← map_pow, hs2, map_one]) (by rw [← map_pow, ht2, map_one])
-        (fun h => hs1 (hinj (h.trans (map_one φ).symm)))
-        (fun h => ht1 (hinj (h.trans (map_one φ).symm))))
-      exact mul_inv_eq_iff_eq_mul.1 (hs.symm.trans (congrArg Subtype.val h4))
-    rw [show k = t * v ^ i by rw [ht, inv_mul_cancel_right]]
-    exact hwt.mul_right (hwv.zpow_right i)
+    by_cases hkv : k ∈ Subgroup.zpowers v
+    · obtain ⟨i, hi⟩ := hcoe hkv
+      exact hi ▸ hwv.zpow_right i
+    obtain ⟨s, hs⟩ : ∃ s : blockKer H β, s.1 = w * k.1 * w⁻¹ :=
+      ⟨⟨_, conj_mem_blockKer (hPH hwP) hβw k.2⟩, rfl⟩
+    have hk' : Commute k.1 v.1 := congrArg Subtype.val hk.eq
+    have hsv : Commute s v := Subtype.ext (by
+      change s.1 * v.1 = v.1 * s.1
+      rw [hs]
+      exact ((hwv.mul_left hk').mul_left hwv.inv_left).eq)
+    have hs1 : s ∉ Subgroup.zpowers v := by
+      rintro ⟨i, hi⟩
+      refine hkv ⟨i, Subtype.ext ?_⟩
+      have h4 : v.1 ^ i = w * k.1 * w⁻¹ := (congrArg Subtype.val hi).trans hs
+      have h5 := (hwv.zpow_right i).eq
+      rw [h4, inv_mul_cancel_right] at h5
+      exact h4.trans (mul_left_cancel h5)
+    exact commute_of_sq_mem hodd hvo' hwv hk' (hcoe (hC v k k hvo hk hk hkv hkv))
+      (hs ▸ hcoe (hC v s k⁻¹ hvo hsv hk.inv_left hs1 fun h => hkv ((inv_mem_iff).1 h)))
   have hkv : Commute (n⁻¹ * n' * n * n'⁻¹) v := by
     simpa using commute_commutator (g := n⁻¹) (m := n')
       (by simpa using inv_conj_mem_zpowers hnn) hnn'
-  obtain ⟨i, hi⟩ := inv_conj_mem_zpowers hnn
-  rcases commute_of_normalizers hℓ ((Subgroup.orderOf_coe v).trans hvo)
-    (show w = v.1 * u by rw [hv, inv_mul_cancel_right]) hun hwn' ⟨i, congrArg Subtype.val hi⟩
-    (show Commute (n⁻¹ * n' * n * n'⁻¹).1 v.1 from congrArg Subtype.val hkv.eq) (hC _ hkv)
+  rcases commute_of_normalizers hℓ hvo'
+    (show w = v.1 * u by rw [hv, inv_mul_cancel_right]) hun hwn'
+    (hcoe (inv_conj_mem_zpowers hnn))
+    (show Commute (n⁻¹ * n' * n * n'⁻¹).1 v.1 from congrArg Subtype.val hkv.eq) (hw _ hkv)
     with h4 | h4
   · exact hnv (Subtype.ext h4.eq)
   · exact hnv' (Subtype.ext h4.eq)
 
 /-- **If `K` is faithful on each block, `w = u`**, for blocks of `ℓ + 3` points or more. -/
-theorem eq_of_faithful_of_large (hB : BlockFacts ℓ m) (h3 : ℓ + 3 ≤ m)
+theorem eq_of_faithful_of_large (hB : BlockFacts ℓ m) (h3 : ℓ + 3 ≤ m) (h2 : m < 2 * ℓ)
     (hcard : ∀ i, Nat.card {x // β x = i} = m)
     {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P) {u w z z' : Equiv.Perm Y}
     (huP : u ∈ P) (hwP : w ∈ P) (hu : u ^ ℓ = 1) (hβu : ∀ x, β (u x) = β x + 1)
@@ -596,10 +673,11 @@ theorem eq_of_faithful_of_large (hB : BlockFacts ℓ m) (h3 : ℓ + 3 ≤ m)
   classical
   have := Fintype.ofFinite Y
   by_contra hne
-  obtain ⟨hℓ, h1, h2, hm, hN⟩ := hB
+  have hlt := hB.lt_sq
+  have hℓ := hB.prime
   obtain rfl := hcard 0
-  have h4 := hℓ.two_le
-  obtain ⟨v, hv, hvo, huv, hwv⟩ := exists_div_of_faithful hℓ h2 hPH hP huP hwP hu hβu hβw hinj hne
+  obtain ⟨v, hv, hvo, huv, hwv⟩ := exists_div_of_faithful hℓ hlt
+    (not_sq_dvd_card_blockKer hℓ h2 hinj) hPH hP huP hwP hu hβu hβw hinj hne
   set φ := blockHom H β 0 with hφ
   have hφo : orderOf (φ v) = ℓ := (orderOf_injective φ hinj v).trans hvo
   -- each even permutation of the block 0 comes from an element of `K` that commutes with `t`
@@ -635,24 +713,73 @@ def BlockStep (ℓ m : ℕ) : Prop :=
       (∀ x y, β x = β y → z.SameCycle x y) → (∀ x y, β x = β y → z'.SameCycle x y) →
       Commute u z → Commute w z' → ∃ h ∈ H, h * u * h⁻¹ = w
 
-theorem BlockFacts.blockStep (hB : BlockFacts ℓ m) : BlockStep ℓ m := by
+/-- The step when the group of the elements that keep each block is faithful on each block. -/
+def FaithfulStep (ℓ m : ℕ) : Prop :=
+  ∀ (Y : Type) [Finite Y] (H P : Subgroup (Equiv.Perm Y)) (β : Y → ZMod ℓ),
+    (∀ i, Nat.card {x // β x = i} = m) → P ≤ H → IsPGroup ℓ P →
+    ∀ u ∈ P, ∀ w ∈ P, u ^ ℓ = 1 → w ^ ℓ = 1 → (∀ x, β (u x) = β x + 1) →
+      (∀ x, β (w x) = β x + 1) → ∀ z ∈ blockKer H β, ∀ z' ∈ blockKer H β,
+      (∀ x y, β x = β y → z.SameCycle x y) → (∀ x y, β x = β y → z'.SameCycle x y) →
+      Commute u z → Commute w z' → (∀ i, Function.Injective (blockHom H β i)) → w = u
+
+theorem BlockFacts.blockStep (hB : BlockFacts ℓ m) (hF : FaithfulStep ℓ m) : BlockStep ℓ m := by
   intro Y _ H P β hcard hPH hP u huP w hwP hu hw hβu hβw z hz z' hz' hzc hzc' hzu hzw
-  refine exists_conj_eq_of_blockFacts hcard hB hPH hP huP hwP hu hw hβu hβw hz hzc fun hF => ?_
-  have hinj : Function.Injective (blockHom H β 0) := (injective_iff_map_eq_one _).2 fun a ha =>
-    Subtype.ext (hF a.1 a.2 0 (blockHom_eq_one_iff.1 ha))
+  refine exists_conj_eq_of_blockFacts hcard hB hPH hP huP hwP hu hw hβu hβw hz hzc fun hK => ?_
+  exact hF Y H P β hcard hPH hP u huP w hwP hu hw hβu hβw z hz z' hz' hzc hzc' hzu hzw fun i =>
+    (injective_iff_map_eq_one _).2 fun a ha => Subtype.ext (hK a.1 a.2 i (blockHom_eq_one_iff.1 ha))
+
+theorem normalMem_of_lt_two_mul (hℓ : ℓ.Prime) (h1 : ℓ < m) (h2 : m < 2 * ℓ)
+    (hm : ¬ IsPrimePow m) : NormalMem ℓ m := by
+  intro X _ G _ hcard N _ hN v hv
+  classical
+  have := Fintype.ofFinite X
+  subst hcard
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  by_cases hv1 : v = 1
+  · exact hv1 ▸ one_mem N
+  have hvo := orderOf_eq_prime hv hv1
+  have hvo' : orderOf v.1 = ℓ := (Subgroup.orderOf_coe v).trans hvo
+  rcases le_or_gt (ℓ + 3) (Nat.card X) with h3 | h3
+  · exact mem_of_alternatingGroup_le (by have := hℓ.two_le; omega)
+      (alternatingGroup_le_of_orderOf hℓ h3 h2 v.2 hvo') N hN (hℓ.odd_of_ne_two (by omega)) hv
+  -- `ℓ + 1` or `ℓ + 2` points: a power of a prime divisor `p` of `m` is not `ℓ`, nor `m - 1`
+  have := isPreprimitive_of_orderOf hℓ (fun _ => lt_of_dvd_of_lt_two_mul (by omega) h2) v.2 hvo'
+  refine mem_of_dvd_card hℓ (not_sq_dvd_card hℓ h2 G) N ?_ hv
+  obtain ⟨p, hp, hpm⟩ := Nat.exists_prime_and_dvd (by have := hℓ.two_le; omega : Nat.card X ≠ 1)
+  refine dvd_card_of_normal hℓ (hvo ▸ orderOf_dvd_natCard v) hm hp hpm
+    (h2.trans_le (Nat.mul_le_mul_right ℓ hp.two_le)) (fun b hb => ?_) N hN
+  by_contra! h4
+  rcases Nat.eq_zero_or_pos b with rfl | hb0
+  · have := hℓ.two_le
+    rw [pow_zero] at h4
+    omega
+  have hpb : p ∣ p ^ b := dvd_pow_self p hb0.ne'
+  obtain h5 | h5 : p ^ b = ℓ ∨ Nat.card X = p ^ b + 1 := by omega
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp hℓ).1 (h5 ▸ hpb)
+    exact (lt_of_dvd_of_lt_two_mul (by omega) h2 hpm h1.ne).ne rfl
+  · rw [h5, Nat.dvd_add_right hpb] at hpm
+    exact hp.one_lt.ne' (Nat.dvd_one.1 hpm)
+
+/-- **The step on `ℓ` blocks of `m` points**, for `ℓ < m < 2 ℓ` and `m` not a power of a prime. -/
+theorem blockStep_of_lt_two_mul (hℓ : ℓ.Prime) (h1 : ℓ < m) (h2 : m < 2 * ℓ)
+    (hm : ¬ IsPrimePow m) : BlockStep ℓ m := by
+  have hB : BlockFacts ℓ m := ⟨hℓ, h1, fun _ => lt_of_dvd_of_lt_two_mul (by omega) h2, hm,
+    normalMem_of_lt_two_mul hℓ h1 h2 hm⟩
+  refine hB.blockStep ?_
+  intro Y _ H P β hcard hPH hP u huP w hwP hu _ hβu hβw z hz z' hz' hzc hzc' hzu hzw hinj
   rcases le_or_gt m (ℓ + 2) with h | h
-  · exact eq_of_faithful hB h hcard hPH hP huP hwP hu hβu hβw hz hz' hzc hzc' hzu hzw hinj
-  · exact eq_of_faithful_of_large hB h hcard hPH hP huP hwP hu hβu hβw hz hz' hzc hzc' hzu hzw hinj
-
-theorem blockStep_succ (hℓ : ℓ.Prime) (h : ¬ IsPrimePow (ℓ + 1)) : BlockStep ℓ (ℓ + 1) :=
-  BlockFacts.blockStep ⟨hℓ, by omega, by have := hℓ.two_le; omega, h, normalDvd_succ hℓ h⟩
-
-theorem blockStep_addTwo (hℓ : ℓ.Prime) (h3 : 3 ≤ ℓ) (h1 : ¬ IsPrimePow (ℓ + 1))
-    (h2 : ¬ IsPrimePow (ℓ + 2)) : BlockStep ℓ (ℓ + 2) :=
-  BlockFacts.blockStep ⟨hℓ, by omega, by omega, h2, normalDvd_addTwo hℓ h3 h1 h2⟩
-
-theorem blockStep_of_large (hℓ : ℓ.Prime) (h3 : ℓ + 3 ≤ m) (h2 : m < 2 * ℓ)
-    (hm : ¬ IsPrimePow m) : BlockStep ℓ m :=
-  BlockFacts.blockStep ⟨hℓ, by omega, h2, hm, normalDvd_of_large hℓ h3 h2⟩
+  · have h0 := hcard 0
+    refine eq_of_faithful hB (not_sq_dvd_card_blockKer hℓ (h0 ▸ h2) (hinj 0))
+      (fun v k k' hv hk hk' h3 h4 => ?_) hcard hPH hP huP hwP hu hβu hβw hz hz' hzc hzc' hzu hzw
+      (hinj 0)
+    have hmem : ∀ k : blockKer H β,
+        blockHom H β 0 k ∈ Subgroup.zpowers (blockHom H β 0 v) ↔ k ∈ Subgroup.zpowers v := fun k => by
+      rw [← MonoidHom.map_zpowers]; exact Subgroup.mem_map_iff_mem (hinj 0)
+    rw [← hmem, map_mul]
+    exact mul_mem_zpowers_of_commute hℓ (h0 ▸ h1) (h0 ▸ h2) (h0 ▸ h)
+      ((orderOf_injective _ (hinj 0) v).trans hv) (hk.map _) (hk'.map _) (mt (hmem k).1 h3)
+      (mt (hmem k').1 h4)
+  · exact eq_of_faithful_of_large hB h h2 hcard hPH hP huP hwP hu hβu hβw hz hz' hzc hzc' hzu hzw
+      (hinj 0)
 
 end OrbitCover.Squarefree
