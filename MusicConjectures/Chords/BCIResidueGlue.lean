@@ -19,17 +19,12 @@ levels seen by rows of both kinds (`fix_of_seen`).
 
 At a prime level one step is enough, with `K = 0` and `κ r = r`. At the level 4 there are two:
 `K = 0` with `κ = 0, 0, 2, 2`, after which the power of `rho` depends on the parity only, then
-`K = {0, 2}` with `κ = 0, 1, 0, 1` (`notes/problems/bci-4m.md`, section 4.3).
-
-Paper proof: `notes/problems/bci-2m-squarefree-proof.md`, Lemma Q, in a form that treats all the
-rows of one kind together.
+`K = {0, 2}` with `κ = 0, 1, 0, 1`.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ} {A : Set (Pt p)}
   {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
@@ -245,7 +240,7 @@ theorem Good.exists_glue (hp : Coprimes p) {i j : Fin n} [Fact (p i).Prime] (hji
   have ha1 := residueGlue_agree (T := W \ B) (ξ := fun r => (ξ (κ r)).1) (fun r => (hξ _).2.1.2) 0
   have ha2 := residueGlue_agree (T := W \ B) (ξ := fun r => (ξ (κ r)).2) (fun r => (hξ _).2.2.2)
       (e j)
-  have hweb : KeepsWeb A hu1.1.toPerm hu2.1.toPerm := by
+  have hweb : WebIso A A hu1.1.toPerm hu2.1.toPerm := by
     intro x y
     rw [Uniform.coe_toPerm, Uniform.coe_toPerm]
     have hag := (ha2 y).sub (ha1 x)

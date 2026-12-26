@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Chords.BCITwoQP
+public import MusicConjectures.Chords.BCIWeb
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.ZMod.QuotientRing
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
@@ -9,26 +9,26 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 # Uniform symmetries of a web on a squarefree note clock
 
-The setting of `notes/problems/bci-2m-squarefree-proof.md`, sections 1 and 4, for a finite family
-`p 0, …, p (n - 1)` of pairwise coprime numbers (`Coprimes p`), the *levels*. Each is a prime,
+The setting of the proof: a finite family `p 0, …, p (n - 1)` of pairwise coprime numbers
+(`Coprimes p`), the *levels*. Each is a prime,
 except that `p 0` may be 4 (`LevelSizes p`): this covers the squarefree numbers of notes, and
-`4 m` notes with `m` odd and squarefree (`notes/problems/bci-4m.md`). By the Chinese remainder
+`4 m` notes with `m` odd and squarefree. By the Chinese remainder
 theorem the notes (and the blocks) of the note clock with `∏ p i` notes are the points
 `x : ∀ i, ZMod (p i)` (`Pt p`), and adding 1 is adding the constant function `1`.
 
 * `Agree m x y` : the points have the same coordinates before level `m` (one *`m`-fibre*).
 * `Uniform f` : the `i`-th coordinate of `f x` is an affine function of `x i`, with an invertible
   multiplier `mu f i x` and a shift that depend only on the coordinates before `i`. These are the
-  *normal form* of the paper proof: such a map keeps every system of fibres.
+  *normal form* of the proof: such a map keeps every system of fibres.
 * `uniformWeb A` : the group of pairs (map of the notes, map of the blocks) of uniform bijections
-  that keep the web of `A`, the relation `z - y ∈ A` (`TwoQP.KeepsWeb`).
+  that keep the web of `A`, the relation `z - y ∈ A` (`WebIso A A`).
+
+An account of the whole proof: `notes/problems/bci-cyclic-step.md`.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ}
 
@@ -214,7 +214,7 @@ theorem Uniform.coe_toPerm [LevelSizes p] {f : Pt p → Pt p} (h : Uniform f) : 
 
 /-- The group of the pairs (notes, blocks) of uniform bijections that keep the web of `A`. -/
 def uniformWeb (A : Set (Pt p)) : Subgroup (Equiv.Perm (Pt p) × Equiv.Perm (Pt p)) where
-  carrier := {g | Uniform g.1 ∧ Uniform g.2 ∧ KeepsWeb A g.1 g.2}
+  carrier := {g | Uniform g.1 ∧ Uniform g.2 ∧ WebIso A A g.1 g.2}
   one_mem' := ⟨uniform_id.1, uniform_id.1, fun _ _ => Iff.rfl⟩
   mul_mem' := fun ha hb =>
     ⟨ha.1.comp hb.1, ha.2.1.comp hb.2.1, fun y z => (hb.2.2 y z).trans (ha.2.2 _ _)⟩

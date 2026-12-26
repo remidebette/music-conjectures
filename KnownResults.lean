@@ -13,6 +13,7 @@ public import KnownResults.Computability.OmegaAutomata.LatestAppearance
 public import KnownResults.Computability.OmegaAutomata.MullerToParity
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
 public import KnownResults.Combinatorics.Additive.CyclicMultiplier
+public import KnownResults.Combinatorics.Additive.SelfConjugatePrime
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.FieldTheory.Finite.FewSlopes
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
@@ -41,6 +42,7 @@ public import KnownResults.GroupTheory.SpecificGroups.ChordDuality
 public import KnownResults.GroupTheory.SpecificGroups.UniformTriadic
 public import KnownResults.GroupTheory.SpecificGroups.CyclicMulAut
 public import KnownResults.GroupTheory.GroupAction.LimitedTransposition
+public import KnownResults.GroupTheory.GroupAction.SolvableRegularCyclic
 public import KnownResults.GroupTheory.FiniteAbelian.IndexPrimeOneBox
 public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
 public import KnownResults.Combinatorics.MaximallyEven.Count

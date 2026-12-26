@@ -20,17 +20,12 @@ the part of `A` in the `m`-fibre of `d`: it says how a note `m`-fibre is joined 
   `j` of a note fibre and of a block fibre joined by a row of `Nstar A j`, and has multiplier 1 at
   the later levels which that row sees, has `a = a'`.
 
-Paper proof: `notes/problems/bci-2m-k4-rest.md`, section 0 (Lemma T), and
-`notes/problems/bci-2m-k5.md`, section 2 (Lemma S). The descent to the seen coordinates of the
-paper is not needed: the unseen coordinates are left in place and the maps act on them as the
-identity.
+The unseen coordinates are left in place, and the maps act on them as the identity.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ}
 

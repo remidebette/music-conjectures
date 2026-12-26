@@ -1,6 +1,5 @@
 // Explicit pairs of chords with the same shared-note web on note clocks past 31 notes, for the
-// forbidden divisors of MusicConjectures/Chords/BCINoteClocks.lean (p², 9 p); and the class lists
-// of MusicConjectures/Chords/BCITwelve.lean.
+// forbidden divisors of MusicConjectures/Chords/BCINoteClocks.lean (p², 9 p).
 //
 // Usage:
 //   node scripts/bci_families.js iso N A B        chords as 0,1,4: the renaming of transpositions
@@ -9,8 +8,7 @@
 //                                                  sub-clock of D notes) and K more notes, one per
 //                                                  affine class: the pairs with one web
 //   node scripts/bci_families.js reps N           one chord in each affine class of each size up
-//                                                  to N / 2 (the lists of BCITwelve.lean for 12),
-//                                                  and the classes that chordSig of
+//                                                  to N / 2, and the classes that chordSig of
 //                                                  MusicConjectures/Chords/WebRefinement.lean (same
 //                                                  hashes, in BigInt) fails to tell apart
 //   node scripts/bci_families.js lean MODULE NAME=N ...

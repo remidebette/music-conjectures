@@ -27,7 +27,8 @@ multiples of some `d ∣ n`, and two notes `1` and `1 + j` with `j` a multiple o
 `A = H ∪ {1, 1 + j}` and the chord `B = H ∪ {1, 1 + u j}`, where the second extra note has slid
 from `1 + j` to `1 + u j` for a unit `u`, have the same web as soon as `(1 - u) c ∈ H` for every
 multiple `c` of `d` (`nerveIso_slide`). The renaming of notes multiplies by `u` inside each class
-modulo `d` and keeps the class (`slideMap`, `slidePerm`): `r + d k ↦ r + u d k`. When `u` is not
+modulo `d` and keeps the class (`slideMap`, `slidePerm`): `r + d k ↦ r + u d k`. The same renaming
+slides any number of notes of one class, and `H` need only be periodic. When `u` is not
 `1` modulo `d` the two chords are not affine images of each other (`not_affineEquiv_slide`).
 
 * `not_isBCI_sq` : on `p²` notes, `p ≥ 5` prime, `H` the multiples of `p`, `j = p`, `u = 2`. On 25
@@ -108,63 +109,56 @@ def slidePerm (U : (ZMod n)ˣ) : Equiv.Perm (ZMod n) where
 
 theorem slidePerm_apply (U : (ZMod n)ˣ) (x : ZMod n) : slidePerm hd U x = slideMap hd U x := rfl
 
-variable {H : Finset (ZMod n)} {j : ZMod n}
+variable (U : (ZMod n)ˣ) {H E : Finset (ZMod n)} {b : ZMod n}
 
-/-- **The blocks of a sliding pair.** The transposition `x - A` of `A = H ∪ {1, 1 + j}` is renamed
-`y - B` with `B = H ∪ {1, 1 + u j}` and `y = slideMap u (x - 1) + 1`. -/
-theorem slide_blocks (U : (ZMod n)ˣ)
-    (hadd : ∀ a ∈ H, ∀ b ∈ H, a + b ∈ H) (hmul : ∀ c, ∀ a ∈ H, c * a ∈ H)
-    (hH : ∀ a ∈ H, ZMod.castHom hd (ZMod d) a = 0) (hj : ZMod.castHom hd (ZMod d) j = 0)
-    (hU : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → (1 - (U : ZMod n)) * c ∈ H) (x : ZMod n) :
-    ((insert 1 (insert (1 + j) H)).image (x - ·)).map (slidePerm hd U).toEmbedding =
-      (insert 1 (insert (1 + U * j) H)).image ((slideMap hd U (x - 1) + 1) - ·) := by
-  set u : ZMod n := (↑U : ZMod n)
-  have hneg : ∀ a, ZMod.castHom hd (ZMod d) a = 0 → ZMod.castHom hd (ZMod d) (-a) = 0 :=
-    fun a ha => by rw [map_neg, ha, neg_zero]
-  have hδ : slideMap hd u (x - 1) + 1 - slideMap hd u x ∈ H := by
-    have := hU (1 + slideRes hd (x - 1) - slideRes hd x)
-      (by rw [map_sub, map_add, map_one, castHom_slideRes, castHom_slideRes, map_sub, map_one]; ring)
-    convert this using 1
-    simp only [slideMap]; ring
-  have e1 : slideMap hd u (x - 1) + 1 - 1 = slideMap hd u (x - 1) := add_sub_cancel_right _ _
-  have e2 : slideMap hd u (x - 1) + 1 - (1 + u * j) = slideMap hd u (x - (1 + j)) := by
-    rw [show x - (1 + j) = x - 1 + -j by ring, slideMap_add hd _ _ _ (hneg j hj)]; ring
-  have e3 : (H.image (x - ·)).map (slidePerm hd U).toEmbedding =
-      H.image ((slideMap hd u (x - 1) + 1) - ·) := by
-    ext y
-    simp only [mem_map, mem_image, Equiv.coe_toEmbedding, slidePerm_apply]
-    constructor
-    · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-      refine ⟨(slideMap hd u (x - 1) + 1 - slideMap hd u x) + u * a, hadd _ hδ _ (hmul _ _ ha), ?_⟩
-      rw [show x - a = x + -a by ring, slideMap_add hd _ _ _ (hneg a (hH a ha))]
-      ring
-    · rintro ⟨b, hb, rfl⟩
-      have hm : (U⁻¹ : (ZMod n)ˣ) * (b + -1 * (slideMap hd u (x - 1) + 1 - slideMap hd u x)) ∈ H :=
-        hmul _ _ (hadd _ hb _ (hmul _ _ hδ))
-      refine ⟨_, ⟨_, hm, rfl⟩, ?_⟩
-      rw [sub_eq_add_neg x, slideMap_add hd _ _ _ (hneg _ (hH _ hm))]
-      linear_combination (slideMap hd u (x - 1) + 1 - slideMap hd u x - b) * U.mul_inv
-  simp only [image_insert, Finset.map_insert, Equiv.coe_toEmbedding, slidePerm_apply]
-  rw [e1, e2, e3]
+/-- **The blocks of a slide.** The transposition `x - (H ∪ E)` is renamed `y - (H ∪ E')`, with
+`y = slideMap u (x - b) + b` and `E'` the image of `E` by `e ↦ b + u (e - b)`. -/
+theorem slide_blocks
+    (hH : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → ∀ a ∈ H, a + (1 - (U : ZMod n)) * c ∈ H)
+    (hE : ∀ e ∈ E, ZMod.castHom hd (ZMod d) (e - b) = 0) (x : ZMod n) :
+    ((H ∪ E).image (x - ·)).map (slidePerm hd U).toEmbedding =
+      (H ∪ E.image fun e => b + U * (e - b)).image ((slideMap hd U (x - b) + b) - ·) := by
+  set u : ZMod n := (U : ZMod n)
+  set y := slideMap hd u (x - b) + b
+  have hE' : (E.image (x - ·)).map (slidePerm hd U).toEmbedding =
+      (E.image fun e => b + u * (e - b)).image (y - ·) := by
+    rw [map_eq_image, image_image, image_image]
+    refine image_congr fun e he => ?_
+    simp only [Function.comp_apply, Equiv.coe_toEmbedding, slidePerm_apply]
+    rw [show x - e = (x - b) + (b - e) by ring, slideMap_add hd _ _ _ (by
+      rw [← neg_sub, map_neg, hE e he, neg_zero])]
+    simp only [y]; ring
+  have hH' : (H.image (x - ·)).map (slidePerm hd U).toEmbedding = H.image (y - ·) := by
+    refine eq_of_subset_of_card_le (fun z hz => ?_) (by
+      rw [card_map, card_image_of_injective _ sub_right_injective,
+        card_image_of_injective _ sub_right_injective])
+    simp only [mem_map, mem_image, Equiv.coe_toEmbedding, slidePerm_apply] at hz
+    obtain ⟨_, ⟨h, hh, rfl⟩, rfl⟩ := hz
+    refine mem_image.mpr ⟨h + (1 - u) * (slideRes hd (x - b) + b - slideRes hd (x - h) - h),
+      hH _ (by simp only [map_sub, map_add, castHom_slideRes]; ring) h hh, ?_⟩
+    simp only [y, slideMap]; ring
+  rw [image_union, map_union, image_union, hE', hH']
 
-theorem nerveIso_slide (U : (ZMod n)ˣ)
-    (hadd : ∀ a ∈ H, ∀ b ∈ H, a + b ∈ H) (hmul : ∀ c, ∀ a ∈ H, c * a ∈ H)
-    (hH : ∀ a ∈ H, ZMod.castHom hd (ZMod d) a = 0) (hj : ZMod.castHom hd (ZMod d) j = 0)
-    (hU : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → (1 - (U : ZMod n)) * c ∈ H) :
-    NerveIso (insert 1 (insert (1 + j) H)) (insert 1 (insert (1 + U * j) H)) := by
-  refine nerveIso_of_blocks (slidePerm hd U)
-    (fun x => ⟨_, slide_blocks hd U hadd hmul hH hj hU x⟩) fun y => ⟨slideMap hd ↑U⁻¹ (y - 1) + 1, ?_⟩
-  rw [slide_blocks hd U hadd hmul hH hj hU, add_sub_cancel_right,
-    slideMap_slideMap hd U.inv_mul, sub_add_cancel]
+/-- **A slide of the notes of one class keeps the web.** Let `d ∣ n` and `u` a unit, `H` a chord
+that does not change when moved by `(1 - u) c` for a multiple `c` of `d`, and `E` a chord in the
+class of `b` modulo `d`. Then `H ∪ E` has the web of `H ∪ E'`, where each note `b + d k` of `E` has
+moved to `b + u d k`. -/
+theorem nerveIso_slide
+    (hH : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → ∀ a ∈ H, a + (1 - (U : ZMod n)) * c ∈ H)
+    (hE : ∀ e ∈ E, ZMod.castHom hd (ZMod d) (e - b) = 0) :
+    NerveIso (H ∪ E) (H ∪ E.image fun e => b + U * (e - b)) := by
+  refine nerveIso_of_blocks (slidePerm hd U) (fun x => ⟨_, slide_blocks hd U hH hE x⟩)
+    fun y => ⟨slideMap hd ↑U⁻¹ (y - b) + b, ?_⟩
+  rw [slide_blocks hd U hH hE, add_sub_cancel_right, slideMap_slideMap hd U.inv_mul,
+    sub_add_cancel]
 
-theorem card_slide (U : (ZMod n)ˣ)
-    (hadd : ∀ a ∈ H, ∀ b ∈ H, a + b ∈ H) (hmul : ∀ c, ∀ a ∈ H, c * a ∈ H)
-    (hH : ∀ a ∈ H, ZMod.castHom hd (ZMod d) a = 0) (hj : ZMod.castHom hd (ZMod d) j = 0)
-    (hU : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → (1 - (U : ZMod n)) * c ∈ H) :
-    (insert 1 (insert (1 + j) H)).card = (insert 1 (insert (1 + U * j) H)).card := by
-  have := congrArg Finset.card (slide_blocks hd U hadd hmul hH hj hU 0)
-  rwa [card_map, card_image_of_injective _ (fun a b h => by simpa using h),
-    card_image_of_injective _ (fun a b h => by simpa using h)] at this
+theorem card_slide
+    (hH : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → ∀ a ∈ H, a + (1 - (U : ZMod n)) * c ∈ H)
+    (hE : ∀ e ∈ E, ZMod.castHom hd (ZMod d) (e - b) = 0) :
+    (H ∪ E).card = (H ∪ E.image fun e => b + U * (e - b)).card := by
+  have := congrArg Finset.card (slide_blocks hd U hH hE 0)
+  rwa [card_map, card_image_of_injective _ sub_right_injective,
+    card_image_of_injective _ sub_right_injective] at this
 
 end Slide
 
@@ -241,14 +235,23 @@ theorem not_affineEquiv_slide {u j h : ZMod n} {H : Finset (ZMod n)}
 theorem not_isBCI_slide {d : ℕ} [NeZero d] (hd : d ∣ n) (U : (ZMod n)ˣ) {H : Finset (ZMod n)}
     {j h : ZMod n}
     (hadd : ∀ a ∈ H, ∀ b ∈ H, a + b ∈ H) (hmul : ∀ c, ∀ a ∈ H, c * a ∈ H)
-    (hH : ∀ a ∈ H, ZMod.castHom hd (ZMod d) a = 0) (hj : ZMod.castHom hd (ZMod d) j = 0)
+    (hj : ZMod.castHom hd (ZMod d) j = 0)
     (hU : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → (1 - (U : ZMod n)) * c ∈ H)
     (hh : h ∈ H) (hh0 : h ≠ 0) (hh2 : 2 * h ≠ 0)
     (h1 : (1 : ZMod n) ∉ H) (h1j : 1 + j ∉ H) (hjH : ∀ a ∈ H, j * a = 0)
     (ha : (1 - (U : ZMod n)) * j ≠ 0) (hb : (1 + (U : ZMod n)) * j + U * j ^ 2 ≠ 0) :
-    ¬ IsBCI n := fun hn =>
-  not_affineEquiv_slide hadd hmul hh hh0 hh2 h1 h1j hjH ha hb
-    (hn _ _ (card_slide hd U hadd hmul hH hj hU) (nerveIso_slide hd U hadd hmul hH hj hU))
+    ¬ IsBCI n := fun hn => by
+  have hH : ∀ c, ZMod.castHom hd (ZMod d) c = 0 → ∀ a ∈ H, a + (1 - (U : ZMod n)) * c ∈ H :=
+    fun c hc a ha => hadd _ ha _ (hU c hc)
+  have hE : ∀ e ∈ ({1, 1 + j} : Finset (ZMod n)), ZMod.castHom hd (ZMod d) (e - 1) = 0 := by
+    intro e he
+    obtain rfl | rfl := by simpa only [mem_insert, mem_singleton] using he
+    · rw [sub_self, map_zero]
+    · rwa [add_sub_cancel_left]
+  have h2 := hn _ _ (card_slide hd U hH hE) (nerveIso_slide hd U hH hE)
+  rw [image_insert, image_singleton, sub_self, mul_zero, add_zero, add_sub_cancel_left] at h2
+  refine not_affineEquiv_slide hadd hmul hh hh0 hh2 h1 h1j hjH ha hb ?_
+  simpa only [insert_eq, union_comm, union_left_comm] using h2
 
 /-- The multiples of `m` in `ZMod n`, for `m ∣ n`: the subgroup of order `n / m`. -/
 def multiples {m : ℕ} (hm : m ∣ n) : Finset (ZMod n) :=
@@ -296,7 +299,7 @@ theorem not_isBCI_sq {p : ℕ} [NeZero p] (hp : p.Prime) (h5 : 5 ≤ p) : ¬ IsB
     have := Nat.le_of_dvd hp.pos (hdvd p h0); nlinarith
   have : Fact (1 < p) := ⟨by omega⟩
   refine not_isBCI_slide hd (ZMod.unitOfCoprime 2 hcop) (H := multiples hd) (j := p) (h := p)
-    (add_mem_multiples hd) (mul_mem_multiples hd) (fun a ha => (mem_multiples hd a).mp ha) hp0
+    (add_mem_multiples hd) (mul_mem_multiples hd) hp0
     (fun c hc => (mem_multiples hd _).mpr (by rw [map_mul, hc, mul_zero]))
     ((mem_multiples hd _).mpr hp0) hne ?_ ?_ ?_ ?_ ?_ ?_
   · intro h0
@@ -338,12 +341,8 @@ theorem not_isBCI_nine_mul {q : ℕ} [NeZero q] (hq : q.Prime) (h5 : 5 ≤ q) : 
     fun k hk => (ZMod.natCast_eq_zero_iff _ _).mp hk
   have : Fact (1 < 3 * q) := ⟨by omega⟩
   refine not_isBCI_slide hd (ZMod.unitOfCoprime (1 + q * q) hcop) (H := multiples hm) (j := -3)
-    (h := ((3 * q : ℕ) : ZMod (9 * q))) (add_mem_multiples hm) (mul_mem_multiples hm) ?_ ?_ ?_
+    (h := ((3 * q : ℕ) : ZMod (9 * q))) (add_mem_multiples hm) (mul_mem_multiples hm) ?_ ?_
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · intro a ha
-    rw [mem_multiples, ZMod.castHom_eq_zero_iff_dvd_val] at ha
-    rw [ZMod.castHom_eq_zero_iff_dvd_val]
-    exact dvd_trans (dvd_mul_right 3 q) ha
   · rw [map_neg, map_ofNat]; decide
   · intro c hc
     rw [ZMod.castHom_eq_zero_iff_dvd_val] at hc
@@ -379,7 +378,8 @@ theorem not_isBCI_nine_mul {q : ℕ} [NeZero q] (hq : q.Prime) (h5 : 5 ≤ q) : 
   · rw [hU]; intro h0
     have : ((3 + 6 * q * q : ℕ) : ZMod (9 * q)) = 0 := by push_cast; linear_combination h0
     have hq3 : q ∣ 3 + 6 * q * q := dvd_trans ⟨9, by ring⟩ (hdvd _ this)
-    have : q ∣ 3 := (Nat.dvd_add_right (show q ∣ 6 * q * q from ⟨6 * q, by ring⟩)).mp (by rwa [add_comm] at hq3)
+    have : q ∣ 3 := (Nat.dvd_add_right (show q ∣ 6 * q * q from ⟨6 * q, by ring⟩)).mp
+      (by rwa [add_comm] at hq3)
     have := Nat.le_of_dvd three_pos this; omega
 
 private theorem ne_two_of_dvd_odd {p m : ℕ} (hm : Odd m) (hp : p ∣ m) : p ≠ 2 := by

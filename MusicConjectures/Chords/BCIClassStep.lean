@@ -23,16 +23,11 @@ their order at a time:
 * `exists_const_of_coordinate` (Lemma Q): in the second case, a different power of a `slip` is used
   on each residue modulo `ℓ`, on the levels where this keeps the web. When the level of `ℓ = 2` is
   4, two such steps are used (`exists_const_of_coordinate_four`).
-
-Paper proof: `notes/problems/bci-2m-squarefree-proof.md`, Lemmas Tr and Q, stated there for the
-levels `i ≥ 2`.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ} {A : Set (Pt p)}
   {σ τ : Equiv.Perm (Pt p)} {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}

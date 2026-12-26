@@ -6,9 +6,8 @@ public import Mathlib.GroupTheory.Sylow
 /-!
 # Slices moved by a symmetry of coprime type are constant
 
-The Sylow step of the proof that the shared-note web fixes every chord on a squarefree note clock
-(`notes/problems/bci-2m-squarefree-proof.md`; there Lemma S (b), steps 2 and 3, and statement
-(K), step 3, in `notes/problems/bci-2m-k5.md` and `bci-2m-k4-rest.md`).
+The Sylow step of `eq_of_row_shift` (`BCIWebRows.lean`), in the proof that the shared-note web fixes
+every chord on a squarefree note clock.
 
 Take a bipartite graph whose two sides are cut into layers indexed by a finite commutative
 `q`-group `Q`, each layer a copy of a finite set `W`, and whose edges between the note layer `s`

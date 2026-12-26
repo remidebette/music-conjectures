@@ -23,16 +23,11 @@ translation. A `q`-group of permutations of `q` points that holds a translation 
 translations (`eq_add_of_isPGroup`). On 4 points, a 2-group that holds the translation by `1` may be
 larger, but its elements with one cycle are translations (`eq_add_of_isPGroup_two`). And what
 commutes with invertible translations is affine.
-
-Paper proof: `notes/problems/bci-2m-squarefree-proof.md`, section 4, "Normalisations, bottom up"
-(items 1–3 of the fibre step of `notes/problems/bci-2qrp-proof.md`, section 4).
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ}
 

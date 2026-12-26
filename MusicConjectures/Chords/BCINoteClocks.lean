@@ -63,10 +63,12 @@ with a cyclic automorphism", European J. Combin. 8 (1987), 35–43, proves `ZMod
 relational structure then, and the blocks of a chord (`blocks`) are such a structure, kept by the
 translations, which a nerve isomorphism carries onto the blocks of the other chord
 (`NerveIso.blocks_image`). For the other `k`, `2 k`, `4 k` (20, 21, 28, 30, …) it is open as far
-as the papers named here go; it is the cyclic case of Dobson and Robson's Problem 2.13. The "only if" half is proved in `BCISlides`, without
-Muzychuk's theorem, by a pair of chords on each note clock of `p²` or `9 p` notes. Of the "if"
-half, the primes are proved in `BCIPrime` (Babai's argument), and 4, 6, 9, 10, 12, 14 and 15 by
-computation (`BCISmall`, `BCITwelve`, `BCIFifteen`).
+as the papers named here go; it is the cyclic case of Dobson and Robson's Problem 2.13.
+
+The "only if" half is proved in `BCISlides`, without Muzychuk's theorem, by a pair of chords on each
+note clock of `p²` or `9 p` notes. The "if" half is proved for the numbers of `BCINumbers`, for 9 by
+computation (`BCISmall`), and for all of them given one published theorem on permutation groups
+(`BCIOfSolvable`). An account of the proof: `notes/problems/bci-cyclic-step.md`.
 
 Musically: on 12 notes the web of shared notes between the transpositions of a chord pins the
 chord down, up to transposition, inversion and the multiplications by 5 and 7 (the circle of

@@ -1,234 +1,421 @@
 module
 
+public import MusicConjectures.Chords.BCIBlockChain
 public import MusicConjectures.Chords.BCICyclicStepSylow
+public import MusicConjectures.Chords.BCILayeredUniform
 public import MusicConjectures.Chords.BCISmall
 public import MusicConjectures.Chords.BCISlides
+public import Mathlib.Data.Nat.Factorization.Basic
 
 /-!
-# BCI for `4 m` notes, and the whole conjecture, from the cyclic step
+# BCI note clocks, and the whole conjecture, from the cyclic step
 
-`isBCI_four_mul_of_cyclicStep`: for `m` odd and squarefree, `ZMod (4 m)` is a BCI note clock, given
-`CyclicStep d` (`BCICyclicStep.lean`) for the divisors `d` of `4 m` other than 1, 4 and the primes.
+Let `n` be `k`, `2 k` or `4 k` with `k` odd and squarefree (`AlmostSquarefree n`).
 
-With the squarefree case (`isBCI_of_cyclicStep`), the case of 9 notes and the "only if" half
-(`bciNoteClockConjecture_iff`), it gives `bciNoteClockConjecture_of_cyclicStep`: the **whole
-conjecture** `BCINoteClockConjecture`, given `CyclicStep`. This is **conditional**: `CyclicStep` is
-a hypothesis, a statement on two regular cyclic groups of permutations with no chord in it.
+* `isBCI_of_cyclicStep`: `ZMod n` is a BCI note clock, given `CyclicStep d` (`BCICyclicStep.lean`)
+  for the divisors `d` of `n`.
+* `isBCI_of_webStep`: the same, where the step for `n` itself is asked only for the groups of
+  symmetries of webs (`WebStep n`), and only for chords not already known to be affine images of
+  each other.
+* `bciNoteClockConjecture_of_cyclicStep`: the **whole conjecture** `BCINoteClockConjecture`, given
+  `CyclicStep`, with the case of 9 notes and the "only if" half (`bciNoteClockConjecture_iff`).
 
-`isBCI_four_mul_of_lt` has no hypothesis left: it is the case where each odd prime `ℓ` of `m` is
-larger than any divisor of `4 m` made of smaller primes, by `cyclicStep_of_lt_sq`. For two odd
-primes `p < q` this asks for `5 ≤ p` and `4 p < q` (`isBCI_four_mul_mul`): 460 notes is the first
-case.
+These results are **conditional**: the cyclic step is a hypothesis, a statement on two full cycles
+in a group of permutations with no chord in it. `BCINumbers.lean` lists the numbers `n` for which it
+is proved.
 
-The coordinates are those of the squarefree case with one more level, of size 4, put first
-(`exists_coordinates_four_mul`). Paper proof: `notes/problems/bci-4m.md`.
+The proof. Let `(a, b)` be an isomorphism of the webs of two chords `A` and `B` without period, and
+`r` the translation by `1`. The pair `(a⁻¹ r a, b⁻¹ r b)` is a symmetry of the web of `A`.
+
+1. A symmetry of the web makes the block systems of `a⁻¹ r a` equal to those of `r`
+   (`exists_chain`). A second one, among those that keep these block systems, does the same for
+   `b⁻¹ r b` (`exists_webIso_orbKeep`).
+2. Then a symmetry makes the pair *uniform* (`exists_uniform_of_layered`), and another one makes a
+   power of it equal to the translation by `1` (`exists_conj_pow_eq_shift`). So `a` and `b` are
+   affine (`exists_mem_iff_of_layered`). This uses the idea of L. Babai, "Isomorphism problem for a
+   class of point-symmetric structures", Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336,
+   Lemma 3.1.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
 
-/-- Coordinates for `4 m` notes, `m` odd and squarefree: 4, then the primes of `m` in increasing
-order. -/
-theorem exists_coordinates_four_mul {m : ℕ} (hodd : Odd m) (hsq : Squarefree m) :
-    ∃ (k : ℕ) (p : Fin (k + 1) → ℕ), LevelSizes p ∧ Coprimes p ∧
-      (∀ l : Fin (k + 1), 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l) ∧
-      cnt p (k + 1) = 4 * m ∧ p 0 = 4 ∧ (∀ i, 0 < i → (p i).Prime) ∧
-      Nonempty (ZMod (4 * m) ≃+* Pt p) := by
-  obtain ⟨k, p, hpr, hmono, hcnt, -⟩ := exists_coordinates hsq
-  have hprod : ∏ i, p i = m := by rw [← hcnt, cnt]; congr 1; ext i; simp
-  have hodd' : ∀ i, (p i).Prime ∧ Odd (p i) := fun i =>
-    ⟨hpr i, hodd.of_dvd_nat (hprod ▸ Finset.dvd_prod_of_mem p (Finset.mem_univ i))⟩
-  have h4 : ∀ i, Nat.Coprime 4 (p i) := fun i =>
-    Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 (hodd' i).2)
-  let P : Fin (k + 1) → ℕ := Fin.cons 4 p
-  have hP : Coprimes P := by
-    intro i j hij
-    induction i using Fin.cases with
-    | zero =>
-      induction j using Fin.cases with
-      | zero => exact absurd rfl hij
-      | succ j => exact h4 j
-    | succ i =>
-      induction j using Fin.cases with
-      | zero => exact (h4 i).symm
-      | succ j =>
-        exact (Nat.coprime_primes (hpr i) (hpr j)).2 fun h =>
-          hij (congrArg Fin.succ (hmono.injective h))
-  have hPprod : ∏ i, P i = 4 * m := by rw [Fin.prod_univ_succ, ← hprod]; rfl
-  refine ⟨k, P, ⟨fun i => ?_⟩, hP, fun l hl q hq hqd => ?_, ?_, rfl, fun i hi => ?_,
-    ⟨(ZMod.ringEquivCongr hPprod.symm).trans (ZMod.prodEquivPi P fun _ _ => @hP _ _)⟩⟩
-  · induction i using Fin.cases with
-    | zero => exact .inr ⟨rfl, rfl⟩
-    | succ i => exact .inl (hpr i)
-  · obtain ⟨j, hj, hqj⟩ := (Prime.dvd_finsetProd_iff hq.prime P).1 hqd
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
-    induction l using Fin.cases with
-    | zero => exact absurd hl (lt_irrefl _)
-    | succ l =>
-      induction j using Fin.cases with
-      | zero =>
-        exact (Nat.le_of_dvd two_pos (hq.dvd_of_dvd_pow (show q ∣ 2 ^ 2 from hqj))).trans
-          (hpr l).two_le
-      | succ j =>
-        change q ≤ p l
-        rw [(Nat.prime_dvd_prime_iff_eq hq (hpr j)).1 hqj]
-        refine hmono.monotone (Fin.le_def.2 ?_)
-        simp only [Fin.val_succ] at hj
-        omega
-  · rw [← hPprod, cnt]; congr 1; ext i; simp; omega
-  · induction i using Fin.cases with
-    | zero => exact absurd hi (lt_irrefl _)
-    | succ i => exact hpr i
+open Equiv.Perm
+open scoped Pointwise
 
-/-- **The normal form** for `4 m` notes, `m` odd and squarefree, from the step on dihedral groups
-for the multiples of 4 only. -/
-theorem normalForm_four_mul {m : ℕ} [NeZero (4 * m)] (hodd : Odd m) (hsq : Squarefree m)
-    (hstep : ∀ d, d ∣ m → 1 < d → DihedralStep (4 * d)) : NormalForm (4 * m) := by
-  obtain ⟨k, p, hL, hp, hmax, hcnt, h0, hpr, ⟨φ⟩⟩ := exists_coordinates_four_mul hodd hsq
-  refine normalForm_of_coordinates k.succ_pos hp hmax φ fun i hi hi1 => ?_
-  have h4 : 4 * p ⟨1, by omega⟩ ∣ cnt p i := by
-    have e : ({0, ⟨1, by omega⟩} : Finset (Fin (k + 1))) ⊆
-        Finset.univ.filter fun j : Fin (k + 1) => j.val < i := by
-      intro j hj
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hj
-      rcases hj with rfl | rfl <;> simp <;> omega
-    have h1 := Finset.prod_dvd_prod_of_subset _ _ p e
-    rwa [Finset.prod_pair (by simp [Fin.ext_iff]), h0] at h1
-  obtain ⟨d, hd⟩ := (dvd_mul_right 4 _).trans h4
-  have hpd : p ⟨1, by omega⟩ ∣ d := Nat.dvd_of_mul_dvd_mul_left four_pos (hd ▸ h4)
-  have hdm : d ∣ m := Nat.dvd_of_mul_dvd_mul_left four_pos (hd ▸ hcnt ▸ cnt_dvd hi)
-  rw [hd]
-  exact hstep d hdm ((hpr _ (Fin.lt_def.2 (by simp))).one_lt.trans_le
-    (Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hdm hodd.pos) hpd))
+/-! ### Affine images -/
 
-/-- A divisor of `4 m`, `m` odd and squarefree, is a multiple of 4 or squarefree. -/
-theorem squarefree_of_dvd_four_mul {m d : ℕ} (hodd : Odd m) (hsq : Squarefree m) (hd : d ∣ 4 * m)
-    (h4 : ¬ 4 ∣ d) : Squarefree d := by
-  have h2 : d ∣ 2 * m := by
-    rcases Nat.even_or_odd' d with ⟨e, rfl | he⟩
-    · refine Nat.mul_dvd_mul_left 2 ?_
-      have h3 : e ∣ 2 * m := Nat.dvd_of_mul_dvd_mul_left two_pos (by convert hd using 1; ring)
-      refine (Nat.Coprime.dvd_mul_left (Nat.coprime_two_right.2 ?_)).1 h3
-      rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-      rintro ⟨e, rfl⟩
-      exact h4 ⟨e, by ring⟩
-    · have h3 : Nat.Coprime d (2 ^ 2) :=
-        Nat.Coprime.pow_right 2 (Nat.coprime_two_right.2 ⟨e, he⟩)
-      exact ((Nat.Coprime.dvd_mul_left h3).1 hd).mul_left 2
-  exact ((Nat.squarefree_mul (Nat.coprime_two_left.2 hodd)).2
-    ⟨Nat.prime_two.squarefree, hsq⟩).squarefree_of_dvd h2
+theorem affineEquiv_iff {n : ℕ} {A B : Finset (ZMod n)} :
+    AffineEquiv A B ↔ ∃ u t, IsUnit u ∧ ∀ x, x ∈ A ↔ u * x + t ∈ B := by
+  constructor
+  · rintro ⟨u, v, t, huv, rfl⟩
+    refine ⟨u, t, IsUnit.of_mul_eq_one v huv, fun x => ?_⟩
+    rw [Finset.mem_image]
+    exact ⟨fun hx => ⟨x, hx, rfl⟩, fun ⟨y, hy, h⟩ =>
+      (IsUnit.of_mul_eq_one v huv).mul_left_cancel (add_right_cancel h) ▸ hy⟩
+  · rintro ⟨u, t, ⟨u, rfl⟩, h⟩
+    refine ⟨u, ↑u⁻¹, t, u.mul_inv, Finset.ext fun y => ?_⟩
+    rw [Finset.mem_image]
+    constructor
+    · rintro ⟨x, hx, rfl⟩; exact (h x).1 hx
+    · intro hy
+      have hx : (u : ZMod n) * (↑u⁻¹ * (y - t)) + t = y := by
+        rw [Units.mul_inv_cancel_left, sub_add_cancel]
+      exact ⟨_, (h _).2 (by rwa [hx]), hx⟩
 
-/-- **BCI for `4 m` notes**, `m` odd and squarefree (conditional): given the step on regular
-dihedral groups of order `2 d` for the divisors `d` of `4 m` other than 1, 4 and the primes. -/
-theorem isBCI_four_mul_of_dihedralStep {m : ℕ} [NeZero (4 * m)] (hodd : Odd m)
-    (hsq : Squarefree m) (hstep : ∀ d, d ∣ 4 * m → 1 < d → ¬ d.Prime → d ≠ 4 → DihedralStep d) :
-    IsBCI (4 * m) := by
-  refine isBCI_of_normalForm fun d _ hd => ?_
-  by_cases h4 : 4 ∣ d
-  · obtain ⟨e, rfl⟩ := h4
-    have he : e ∣ m := Nat.dvd_of_mul_dvd_mul_left four_pos hd
-    refine .inl (normalForm_four_mul (hodd.of_dvd_nat he) (hsq.squarefree_of_dvd he)
-      fun d' hd' h1 => hstep _ ((Nat.mul_dvd_mul_left 4 hd').trans hd) (by omega) (fun hP => ?_)
-        (by omega))
-    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hP).1 (dvd_mul_of_dvd_left (by norm_num) d')
-    omega
-  · -- the other divisors are squarefree
-    have h5 : Squarefree d := squarefree_of_dvd_four_mul hodd hsq hd h4
-    rcases Nat.lt_or_ge 1 d with h1 | h1
-    · exact .inl (normalForm_of_squarefree h1 h5 fun d' hd' h6 h7 _ =>
-        hstep d' (hd'.trans hd) h6 h7 fun h8 => h4 (h8 ▸ hd'))
-    · obtain rfl : d = 1 := le_antisymm h1 (Nat.pos_of_ne_zero (NeZero.ne d))
-      exact .inr isBCI_one
+theorem affineEquiv_neg {n : ℕ} {A B : Finset (ZMod n)} (h : AffineEquiv (-A) (-B)) :
+    AffineEquiv A B := by
+  obtain ⟨u, t, hu, h⟩ := affineEquiv_iff.1 h
+  refine affineEquiv_iff.2 ⟨u, -t, hu, fun x => ?_⟩
+  have := h (-x)
+  rwa [Finset.mem_neg', Finset.mem_neg', neg_neg, neg_add, mul_neg, neg_neg] at this
 
-/-- **BCI for `4 m` notes**, `m` odd and squarefree (conditional): the only hypothesis is the cyclic
-step for the divisors of `4 m` other than 1, 4 and the primes. -/
-theorem isBCI_four_mul_of_cyclicStep {m : ℕ} [NeZero (4 * m)] (hodd : Odd m) (hsq : Squarefree m)
-    (hstep : ∀ d, d ∣ 4 * m → 1 < d → ¬ d.Prime → d ≠ 4 → CyclicStep d) : IsBCI (4 * m) :=
-  isBCI_four_mul_of_dihedralStep hodd hsq fun d h1 h2 h3 h4 =>
-    dihedralStep_of_cyclicStep (hstep d h1 h2 h3 h4)
+/-! ### From block systems to affine maps -/
+
+section Points
+
+variable {k : ℕ} {p : Fin k → ℕ} [LevelSizes p]
+
+theorem addRight_one_pow {G : Type*} [AddCommGroup G] [One G] (m : ℕ) (x : G) :
+    ((Equiv.addRight (1 : G)) ^ m) x = x + m • 1 := by
+  rw [Equiv.nsmul_addRight]; rfl
+
+/-- The translation by `1` is regular. -/
+theorem regular_addRight_one (hp : Coprimes p) :
+    Regular (Equiv.addRight (1 : Pt p)) := fun x y => by
+  obtain ⟨m, hm⟩ := exists_nat hp (y - x)
+  exact ⟨m, by rw [addRight_one_pow]; ext j; simp [hm]⟩
+
+omit [LevelSizes p] in
+/-- `m` steps of `1` keep the coordinates before the level `i` when `m` is a multiple of
+`cnt p i`. -/
+theorem agree_add_nsmul_iff (hp : Coprimes p) {i m : ℕ} {x : Pt p} :
+    Agree i x (x + m • 1) ↔ cnt p i ∣ m := by
+  have h1 : Agree i x (x + m • 1) ↔ ∀ j : Fin k, j.val < i → p j ∣ m := by
+    refine forall₂_congr fun j _ => ?_
+    rw [Pi.add_apply, nsmul_one_apply, left_eq_add, ZMod.natCast_eq_zero_iff]
+  rw [h1]
+  refine ⟨fun h => ?_, fun h j hj => (Finset.dvd_prod_of_mem p (by simpa using hj)).trans h⟩
+  exact Finset.prod_dvd_of_isRelPrime (fun i _ j _ hij => Nat.coprime_iff_isRelPrime.1 (hp hij))
+    fun j hj => h j (by simpa using hj)
+
+/-- If the pair of the copies of the translation by `1` by an isomorphism of webs is layered, the
+two sets are affine images of each other. -/
+theorem exists_mem_iff_of_layered (hp : Coprimes p) {A B : Set (Pt p)} {a b : Equiv.Perm (Pt p)}
+    (hab : WebIso A B a b) (hA : ∀ i, (Nstar A i).Nonempty)
+    (h1 : Layered (a⁻¹ * Equiv.addRight 1 * a)) (h2 : Layered (b⁻¹ * Equiv.addRight 1 * b)) :
+    ∃ (u : ℕ) (t : Pt p), (∀ j, IsUnit (u : ZMod (p j))) ∧ ∀ x, x ∈ A ↔ u * x + t ∈ B := by
+  have hreg : ∀ a : Equiv.Perm (Pt p), Regular (a⁻¹ * Equiv.addRight 1 * a) := fun a => by
+    simpa using (regular_addRight_one hp).conj a⁻¹
+  have e : ∀ (a w c : Equiv.Perm (Pt p)),
+      w * (a⁻¹ * c * a) * w⁻¹ = (a * w⁻¹)⁻¹ * c * (a * w⁻¹) := fun a w c => by simp [mul_assoc]
+  -- a symmetry makes the pair uniform
+  obtain ⟨a, b, hab, h1, h2⟩ : ∃ a b : Equiv.Perm (Pt p), WebIso A B a b ∧
+      Uniform ⇑(a⁻¹ * Equiv.addRight 1 * a : Equiv.Perm (Pt p)) ∧
+        Uniform ⇑(b⁻¹ * Equiv.addRight 1 * b : Equiv.Perm (Pt p)) := by
+    obtain ⟨g, hg, u1, u2⟩ := exists_uniform_of_layered hp (G := webGroup A)
+      (addRight_mem_webGroup A 1) (hab.conj_mem 1) h1 h2 (hreg a) (hreg b)
+    exact ⟨a * g.1⁻¹, b * g.2⁻¹, hab.mul_inv hg, by rw [← e]; exact u1, by rw [← e]; exact u2⟩
+  -- another one makes a power of it the translation by `1`
+  obtain ⟨u, hu, a, b, hab, h1, h2⟩ : ∃ u : ℕ, (∀ j, IsUnit (u : ZMod (p j))) ∧
+      ∃ a b : Equiv.Perm (Pt p), WebIso A B a b ∧
+        a⁻¹ * Equiv.addRight 1 ^ u * a = Equiv.addRight 1 ∧
+        b⁻¹ * Equiv.addRight 1 ^ u * b = Equiv.addRight 1 := by
+    obtain ⟨ψ, hψ, u, hu, h⟩ := exists_conj_pow_eq_shift hp hA ⟨h1, h2, hab.conj_mem 1⟩
+      (hreg a) (hreg b)
+    have e' : ∀ a : Equiv.Perm (Pt p),
+        (a⁻¹ * Equiv.addRight 1 * a) ^ u = a⁻¹ * Equiv.addRight 1 ^ u * a := fun a => by
+      simpa using conj_pow (a := a⁻¹) (b := Equiv.addRight (1 : Pt p)) (i := u)
+    refine ⟨u, hu, a * ψ.1⁻¹, b * ψ.2⁻¹, hab.mul_inv hψ.2.2, ?_, ?_⟩
+    · rw [← e, ← e']; exact congrArg Prod.fst h
+    · rw [← e, ← e']; exact congrArg Prod.snd h
+  -- so the isomorphism is affine
+  have key : ∀ a : Equiv.Perm (Pt p), a⁻¹ * Equiv.addRight 1 ^ u * a = Equiv.addRight 1 →
+      ∀ x, a x = u * x + a 0 := fun a h x => by
+    have h3 : ∀ m : ℕ, a (m • 1) = m • (u • 1) + a 0 := by
+      intro m
+      induction m with
+      | zero => simp
+      | succ m ih =>
+        have h4 := congrArg (fun g : Equiv.Perm (Pt p) => g (m • 1)) h
+        simp only [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq, addRight_one_pow] at h4
+        rw [succ_nsmul]
+        refine h4.symm.trans ?_
+        rw [ih, succ_nsmul]
+        abel
+    obtain ⟨m, hm⟩ := exists_nat hp x
+    obtain rfl : m • (1 : Pt p) = x := by ext i; simp [hm]
+    rw [h3]
+    ext j
+    simp [mul_comm]
+  refine ⟨u, b 0 - a 0, hu, fun x => ?_⟩
+  have := hab 0 x
+  rwa [sub_zero, key b h2, add_sub_assoc] at this
+
+end Points
+
+/-! ### Coordinates -/
+
+/-- The numbers `k`, `2 k` and `4 k` with `k` odd and squarefree. -/
+def AlmostSquarefree (n : ℕ) : Prop := ¬ 8 ∣ n ∧ ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ q * q ∣ n
+
+theorem AlmostSquarefree.of_dvd {n d : ℕ} (h : AlmostSquarefree n) (hd : d ∣ n) :
+    AlmostSquarefree d :=
+  ⟨fun h8 => h.1 (h8.trans hd), fun q hq h2 hqd => h.2 q hq h2 (hqd.trans hd)⟩
+
+theorem almostSquarefree_of_dvd {n k : ℕ} (hk : Odd k) (hsq : Squarefree k) (h : n ∣ 4 * k) :
+    AlmostSquarefree n := by
+  constructor
+  · intro h8
+    obtain ⟨m, hm⟩ := h8.trans h
+    exact Nat.not_even_iff_odd.2 hk ⟨m, by omega⟩
+  · intro q hq h2 hqn
+    have h1 : Nat.Coprime (q * q) (2 ^ 2) := Nat.Coprime.pow_right 2
+      (Nat.Coprime.mul_left ((Nat.coprime_primes hq Nat.prime_two).2 h2)
+        ((Nat.coprime_primes hq Nat.prime_two).2 h2))
+    exact hq.not_isUnit (hsq q ((Nat.Coprime.dvd_mul_left h1).1 (hqn.trans h)))
+
+theorem AlmostSquarefree.ne_zero {n : ℕ} (h : AlmostSquarefree n) : n ≠ 0 := by
+  rintro rfl; exact h.1 (dvd_zero 8)
+
+/-- **Coordinates**: the primes in increasing order, with 4 in place of 2 when 4 divides `n`. -/
+theorem exists_coordinates {n : ℕ} (hn : AlmostSquarefree n) :
+    ∃ (k : ℕ) (p : Fin k → ℕ), LevelSizes p ∧ Coprimes p ∧
+      (∀ l : Fin k, 0 < l.val → IsMaxPrime (p l) (cnt p (l + 1))) ∧ cnt p k = n ∧
+      Nonempty (ZMod n ≃+* Pt p) := by
+  let P := n.primeFactors
+  let q : Fin P.card → ℕ := P.orderEmbOfFin rfl
+  have hmem : ∀ i, q i ∈ P := fun i => P.orderEmbOfFin_mem rfl i
+  have hpr : ∀ i, (q i).Prime := fun i => Nat.prime_of_mem_primeFactors (hmem i)
+  have hmono : StrictMono q := (P.orderEmbOfFin rfl).strictMono
+  let p : Fin P.card → ℕ := fun i => q i ^ n.factorization (q i)
+  have hdvd : ∀ i, p i ∣ n := fun i => Nat.ordProj_dvd n (q i)
+  have hpos : ∀ i, 1 ≤ n.factorization (q i) := fun i =>
+    (hpr i).factorization_pos_of_dvd hn.ne_zero (Nat.dvd_of_mem_primeFactors (hmem i))
+  have h1 : ∀ i, q i ≠ 2 → p i = q i := fun i h2 => by
+    have : n.factorization (q i) < 2 := by
+      by_contra h
+      exact hn.2 _ (hpr i) h2 ((sq (q i) ▸ pow_dvd_pow _ (not_lt.1 h)).trans (hdvd i))
+    simp only [p, show n.factorization (q i) = 1 by have := hpos i; omega, pow_one]
+  have h2 : ∀ i, q i = 2 → p i = 2 ∨ p i = 4 := fun i h2 => by
+    have h3 : n.factorization (q i) < 3 := by
+      by_contra h
+      have h4 := (pow_dvd_pow (q i) (not_lt.1 h)).trans (hdvd i)
+      rw [h2] at h4
+      exact hn.1 h4
+    have h4 := hpos i
+    simp only [p]
+    rcases (by omega : n.factorization (q i) = 1 ∨ n.factorization (q i) = 2) with h | h <;>
+      rw [h, h2] <;> norm_num
+  have h0 : ∀ i, 0 < i.val → q i ≠ 2 := fun i hi h => by
+    have h3 := hmono (show (⟨0, by omega⟩ : Fin P.card) < i from hi)
+    exact absurd (hpr ⟨0, by omega⟩).two_le (by omega)
+  have hprod : ∏ i, p i = n := by
+    have h3 : ∏ i, p i = ∏ x ∈ Finset.univ.map (P.orderEmbOfFin rfl).toEmbedding,
+        x ^ n.factorization x := by
+      rw [Finset.prod_map]; rfl
+    rw [h3, Finset.map_orderEmbOfFin_univ]
+    exact Nat.prod_factorization_pow_eq_self hn.ne_zero
+  have hc : Coprimes p := fun i j hij => Nat.Coprime.pow _ _
+    ((Nat.coprime_primes (hpr i) (hpr j)).2 fun h => hij (hmono.injective h))
+  refine ⟨P.card, p, ⟨fun i => ?_⟩, hc, fun l hl => ?_, (cnt_eq_prod le_rfl).trans hprod,
+    ⟨(ZMod.ringEquivCongr hprod.symm).trans (ZMod.prodEquivPi p fun _ _ => @hc _ _)⟩⟩
+  · by_cases h : q i = 2
+    · rcases h2 i h with h3 | h3
+      · exact .inl (h3 ▸ Nat.prime_two)
+      · exact .inr ⟨h3, by by_contra h4; exact h0 i (Nat.pos_of_ne_zero h4) h⟩
+    · exact .inl (h1 i h ▸ hpr i)
+  · rw [h1 l (h0 l hl)]
+    refine ⟨hpr l, ?_, fun s hs hsd => ?_⟩
+    · rw [cnt_succ, h1 l (h0 l hl)]; exact dvd_mul_left _ _
+    · obtain ⟨j, hj, hsj⟩ := (Prime.dvd_finsetProd_iff hs.prime p).1 hsd
+      rw [(Nat.prime_dvd_prime_iff_eq hs (hpr j)).1 (hs.dvd_of_dvd_pow hsj)]
+      refine hmono.monotone (Fin.le_def.2 ?_)
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      omega
+
+/-! ### The main theorem -/
+
+theorem isFullCycle_addRight_one (n : ℕ) [NeZero n] :
+    IsFullCycle n (Equiv.addRight (1 : ZMod n)) where
+  trans x y := ⟨((y - x).val : ℕ), by
+    rw [zpow_natCast, addRight_one_pow, nsmul_one, ZMod.natCast_zmod_val, add_sub_cancel]⟩
+  free x k := by rw [addRight_one_pow, add_eq_left, nsmul_one, ZMod.natCast_eq_zero_iff]
+
+/-- The cyclic step for the group of a web: for two chords without period with isomorphic webs,
+either they are affine images of each other, or the step holds for the translation by `1` and for
+its copy by the isomorphism, in each group of symmetries (seen on the notes) that holds both. -/
+def WebStep (n : ℕ) : Prop :=
+  ∀ (A B : Finset (ZMod n)) (a b : Equiv.Perm (ZMod n)), chordPer (A : Set (ZMod n)) = ⊥ →
+    chordPer (B : Set (ZMod n)) = ⊥ → WebIso (A : Set (ZMod n)) B a b → AffineEquiv A B ∨
+      ∀ K ≤ (webGroup (A : Set (ZMod n))).map (MonoidHom.fst _ _), Equiv.addRight 1 ∈ K →
+        a⁻¹ * Equiv.addRight 1 * a ∈ K → ∀ ℓ, IsMaxPrime ℓ n →
+          Aligned K (Equiv.addRight 1) (a⁻¹ * Equiv.addRight 1 * a) (n / ℓ)
+
+theorem CyclicStep.webStep {n : ℕ} [NeZero n] (h : CyclicStep n) : WebStep n :=
+  fun _ _ a _ _ _ _ => .inr fun K _ h1 h2 => h _ K _ h1 _ h2 (isFullCycle_addRight_one n) (by
+    simpa using (isFullCycle_addRight_one n).conj_by a⁻¹)
+
+/-- **The chain on the notes, then on the blocks.** After a symmetry of the web, the copies of the
+translation by `1` have the same block systems as the translation. -/
+theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelSizes p]
+    (hmax : ∀ l : Fin k, 0 < l.val → IsMaxPrime (p l) (cnt p (l + 1))) (hcnt : cnt p k = n)
+    (hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d) (htop : WebStep n) {A B : Finset (ZMod n)}
+    (hA : chordPer (A : Set (ZMod n)) = ⊥) (hB : chordPer (B : Set (ZMod n)) = ⊥)
+    {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b) :
+    AffineEquiv A B ∨ ∃ a b : Equiv.Perm (ZMod n), WebIso (A : Set (ZMod n)) B a b ∧
+      ∀ i, a⁻¹ * Equiv.addRight 1 * a ∈ orbKeep (Equiv.addRight (1 : ZMod n) ^ cnt p i) ∧
+        b⁻¹ * Equiv.addRight 1 * b ∈ orbKeep (Equiv.addRight (1 : ZMod n) ^ cnt p i) := by
+  set r := Equiv.addRight (1 : ZMod n) with hr
+  have hfull : IsFullCycle (cnt p k) r := by rw [hcnt]; exact isFullCycle_addRight_one n
+  have hcopy : ∀ a : Equiv.Perm (ZMod n), IsFullCycle (cnt p k) (a⁻¹ * r * a) := fun a => by
+    simpa using hfull.conj_by a⁻¹
+  have e : ∀ (a w : Equiv.Perm (ZMod n)),
+      w * (a⁻¹ * r * a) * w⁻¹ = (a * w⁻¹)⁻¹ * r * (a * w⁻¹) := fun a w => by simp [mul_assoc]
+  have hlow : ∀ i < k, 1 < i → CyclicStep (cnt p i) := fun i hi _ => by
+    refine hstep _ (hcnt ▸ cnt_dvd hi.le) fun h => ?_
+    have h1 : cnt p i * p ⟨i, hi⟩ ∣ cnt p k := cnt_succ (p := p) ⟨i, hi⟩ ▸ cnt_dvd hi
+    rw [hcnt, h] at h1
+    have h2 := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne n)) h1
+    have h3 := one_lt_level (p := p) ⟨i, hi⟩
+    have := Nat.pos_of_ne_zero (NeZero.ne n)
+    nlinarith
+  -- the largest prime of `n`
+  have hlast : 1 < k → ∃ ℓ, IsMaxPrime ℓ n ∧ n / ℓ = cnt p (k - 1) := fun hk => by
+    have h1 := hmax ⟨k - 1, by omega⟩ (by simp only; omega)
+    have h2 := cnt_succ (p := p) ⟨k - 1, by omega⟩
+    simp only [Nat.sub_add_cancel hk.le, hcnt] at h1 h2
+    exact ⟨_, h1, by rw [h2, Nat.mul_div_cancel _ h1.prime.pos]⟩
+  rcases htop A B a b hA hB hab with h | h1
+  · exact .inl h
+  -- the notes
+  obtain ⟨a, b, hab, h1⟩ : ∃ a b : Equiv.Perm (ZMod n), WebIso (A : Set (ZMod n)) B a b ∧
+      ∀ i x y, (r ^ cnt p i).SameCycle x y ↔ ((a⁻¹ * r * a) ^ cnt p i).SameCycle x y := by
+    have hrK := Subgroup.mem_map_of_mem (MonoidHom.fst _ _)
+      (addRight_mem_webGroup (A : Set (ZMod n)) 1)
+    have hcK := Subgroup.mem_map_of_mem (MonoidHom.fst _ _) (hab.conj_mem 1)
+    obtain ⟨_, ⟨w, hw, rfl⟩, h2⟩ := exists_chain hmax hlow hfull (hcopy a) hrK hcK fun hk => by
+      obtain ⟨ℓ, hℓ, h3⟩ := hlast hk
+      exact h3 ▸ h1 _ le_rfl hrK hcK ℓ hℓ
+    exact ⟨a * w.1⁻¹, b * w.2⁻¹, hab.mul_inv hw, fun i => by rw [← e]; exact h2 i⟩
+  -- the blocks
+  have hneg : WebIso ((-A : Finset (ZMod n)) : Set (ZMod n)) (-B : Finset (ZMod n)) b a := by
+    rw [Finset.coe_neg, Finset.coe_neg]; exact hab.neg
+  rcases htop (-A) (-B) b a (by rw [Finset.coe_neg, chordPer_neg, hA])
+    (by rw [Finset.coe_neg, chordPer_neg, hB]) hneg with h | h2
+  · exact .inl (affineEquiv_neg h)
+  right
+  let W : Subgroup (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) :=
+    webGroup (A : Set (ZMod n)) ⊓ (⨅ i, orbKeep (r ^ cnt p i)).comap (MonoidHom.fst _ _)
+  have hW : ∀ {w}, w ∈ W ↔ w ∈ webGroup (A : Set (ZMod n)) ∧
+      ∀ i, w.1 ∈ orbKeep (r ^ cnt p i) := by
+    simp [W, Subgroup.mem_inf, Subgroup.mem_iInf]
+  have hkeep : ∀ i, a⁻¹ * r * a ∈ orbKeep (r ^ cnt p i) := fun i => by
+    rw [orbKeep_congr (h1 i)]; exact mem_orbKeep_pow _ _
+  have hrK := Subgroup.mem_map_of_mem (MonoidHom.snd _ _)
+    (hW.2 ⟨addRight_mem_webGroup (A : Set (ZMod n)) 1, fun i => mem_orbKeep_pow r _⟩)
+  have hcK := Subgroup.mem_map_of_mem (MonoidHom.snd _ _) (hW.2 ⟨hab.conj_mem 1, hkeep⟩)
+  obtain ⟨_, ⟨w, hw, rfl⟩, h3⟩ := exists_chain hmax hlow hfull (hcopy b) hrK hcK fun hk => by
+    obtain ⟨ℓ, hℓ, h3⟩ := hlast hk
+    refine h3 ▸ h2 _ ?_ hrK hcK ℓ hℓ
+    rintro _ ⟨w, hw, rfl⟩
+    refine ⟨w.swap, ?_, rfl⟩
+    rw [Finset.coe_neg]
+    exact WebIso.neg (hW.1 hw).1
+  refine ⟨a * w.1⁻¹, b * w.2⁻¹, hab.mul_inv (hW.1 hw).1, fun i => ⟨?_, ?_⟩⟩
+  · rw [← e]
+    exact conj_mem_of_mem ((hW.1 hw).2 i) (hkeep i)
+  · rw [← e, orbKeep_congr (h3 i)]
+    exact mem_orbKeep_pow _ _
+
+/-- Two chords without period with isomorphic webs, given the steps. -/
+theorem affineEquiv_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
+    (hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d) (htop : WebStep n) {A B : Finset (ZMod n)}
+    (hA : chordPer (A : Set (ZMod n)) = ⊥) (hB : chordPer (B : Set (ZMod n)) = ⊥)
+    {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b) : AffineEquiv A B := by
+  obtain ⟨k, p, _, hp, hmax, hcnt, ⟨φ⟩⟩ := exists_coordinates hn
+  rcases exists_webIso_orbKeep hmax hcnt hstep htop hA hB hab with h | ⟨a, b, hab, h1⟩
+  · exact h
+  -- in coordinates, the block systems are the fibres
+  let T := φ.toEquiv.permCongrHom
+  have hT : ∀ σ x, T σ x = φ (σ (φ.symm x)) := fun _ _ => rfl
+  have hT1 : T (Equiv.addRight 1) = Equiv.addRight 1 := by ext1 x; rw [hT]; simp
+  have horb : ∀ i x y, (Equiv.addRight (1 : ZMod n) ^ cnt p i).SameCycle x y ↔
+      Agree i (φ x) (φ y) := fun i x y => by
+    obtain ⟨m, rfl⟩ : ∃ m : ℕ, (Equiv.addRight (1 : ZMod n) ^ m) x = y :=
+      ⟨(y - x).val, by
+        rw [addRight_one_pow, nsmul_one, ZMod.natCast_zmod_val, add_sub_cancel]⟩
+    have h2 := sameCycle_pow_zpow_apply (isFullCycle_addRight_one n).free
+      (hcnt ▸ cnt_dvd_last i) x m
+    rw [zpow_natCast, Int.natCast_dvd_natCast] at h2
+    rw [h2, addRight_one_pow, map_add, map_nsmul, map_one, agree_add_nsmul_iff hp]
+  have hlay : ∀ σ : Equiv.Perm (ZMod n),
+      (∀ i, σ ∈ orbKeep (Equiv.addRight (1 : ZMod n) ^ cnt p i)) → Layered (T σ) :=
+    fun σ h i x y => by
+      have := h i (φ.symm x) (φ.symm y)
+      rwa [horb, horb, φ.apply_symm_apply, φ.apply_symm_apply] at this
+  have hcopy : ∀ a : Equiv.Perm (ZMod n),
+      T (a⁻¹ * Equiv.addRight 1 * a) = (T a)⁻¹ * Equiv.addRight 1 * T a := fun a => by
+    rw [map_mul, map_mul, map_inv, hT1]
+  have hN : ∀ i, (Nstar (φ.symm ⁻¹' (A : Set (ZMod n))) i).Nonempty := by
+    intro i
+    by_contra hn
+    rw [Set.not_nonempty_iff_eq_empty] at hn
+    have h2 : φ.symm (Pi.single i 1) ∈ chordPer (A : Set (ZMod n)) := fun x => by
+      by_contra hx
+      have : φ x ∈ Nstar (φ.symm ⁻¹' (A : Set (ZMod n))) i :=
+        ⟨φ x, 1, .refl _ _, by simpa using hx⟩
+      rw [hn] at this
+      exact this
+    rw [hA, AddSubgroup.mem_bot, map_eq_zero_iff _ φ.symm.injective] at h2
+    exact one_ne_zero (Pi.single_eq_zero_iff.1 h2)
+  obtain ⟨u, t, hu, h2⟩ := exists_mem_iff_of_layered hp
+    (A := φ.symm ⁻¹' (A : Set (ZMod n))) (B := φ.symm ⁻¹' (B : Set (ZMod n))) (a := T a) (b := T b)
+    (fun y z => by simpa [hT] using hab (φ.symm y) (φ.symm z)) hN
+    (hcopy a ▸ hlay _ fun i => (h1 i).1) (hcopy b ▸ hlay _ fun i => (h1 i).2)
+  refine affineEquiv_iff.2 ⟨u, φ.symm t, ?_, fun x => by simpa using h2 (φ x)⟩
+  rw [← MulEquiv.isUnit_map φ, map_natCast, Pi.isUnit_iff]
+  simpa using hu
+
+/-- **BCI from the step for webs**: the cyclic step for the proper divisors, and for `n` itself the
+step for the groups of webs only. -/
+theorem isBCI_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
+    (hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d) (htop : WebStep n) : IsBCI n :=
+  isBCI_of_aperiodic fun d _ hd A B e hA hB he => by
+    obtain ⟨f, hf⟩ := he.exists_blocks hB
+    by_cases hdn : d = n
+    · subst hdn
+      exact affineEquiv_of_webStep hn hstep htop hA hB hf
+    · refine affineEquiv_of_webStep (hn.of_dvd hd) (fun d' hd' h => hstep d' (hd'.trans hd) ?_)
+        (hstep d hd hdn).webStep hA hB hf
+      rintro rfl
+      exact h (Nat.dvd_antisymm hd' hd)
+
+/-- **BCI from the cyclic step** for the divisors of `n` (conditional). -/
+theorem isBCI_of_cyclicStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
+    (hstep : ∀ d, d ∣ n → CyclicStep d) : IsBCI n :=
+  isBCI_of_webStep hn (fun d hd _ => hstep d hd) (hstep n dvd_rfl).webStep
 
 /-- **The whole conjecture from the cyclic step** (conditional): `ZMod n` is a BCI note clock
 exactly for `n = 9` and `n = k, 2 k, 4 k` with `k` odd and squarefree, given `CyclicStep d` for the
-numbers `d` that are squarefree, or 4 times an odd squarefree number, and neither 1, nor 4, nor
+numbers `d` that are squarefree, or 4 times an odd squarefree number, and neither 1 nor a power of a
 prime. -/
 theorem bciNoteClockConjecture_of_cyclicStep
-    (hstep : ∀ d k, Odd k → Squarefree k → d ∣ 4 * k → 1 < d → ¬ d.Prime → d ≠ 4 → CyclicStep d) :
+    (hstep : ∀ d, AlmostSquarefree d → d ≠ 1 → ¬ IsPrimePow d → CyclicStep d) :
     BCINoteClockConjecture := by
   refine bciNoteClockConjecture_iff.2 fun n _ hn => ?_
-  have hsqf : ∀ k, Odd k → Squarefree k → ∀ n, n ∣ 2 * k → [NeZero n] → IsBCI n := by
-    intro k hk hsq n hnk _
-    have h1 : Squarefree n := ((Nat.squarefree_mul (Nat.coprime_two_left.2 hk)).2
-      ⟨Nat.prime_two.squarefree, hsq⟩).squarefree_of_dvd hnk
-    refine isBCI_of_cyclicStep h1 fun d hd h2 h3 => hstep d k hk hsq
-      ((hd.trans hnk).trans (Nat.mul_dvd_mul_right (by norm_num) k)) h2 h3 ?_
-    rintro rfl
-    exact absurd (h1 2 hd) (by norm_num)
-  rcases hn with rfl | ⟨k, hk, hsq, rfl | rfl | rfl⟩
+  rcases hn with rfl | ⟨k, hk, hsq, h⟩
   · convert isBCI_nine
-  · exact hsqf _ hk hsq _ (dvd_mul_left _ 2)
-  · exact hsqf k hk hsq _ dvd_rfl
-  · exact isBCI_four_mul_of_cyclicStep hk hsq fun d => hstep d k hk hsq
-
-/-! ### With no hypothesis -/
-
-/-- **BCI for `4 m` notes with no hypothesis**, `m` odd and squarefree, when each odd prime `ℓ` of
-`m` is larger than each divisor of `4 m` whose primes are all below `ℓ`. -/
-theorem isBCI_four_mul_of_lt {m : ℕ} [NeZero (4 * m)] (hodd : Odd m) (hsq : Squarefree m)
-    (hlt : ∀ ℓ k : ℕ, ℓ.Prime → ℓ ≠ 2 → ℓ * k ∣ 4 * m →
-      (∀ q : ℕ, q.Prime → q ∣ k → q < ℓ) → k < ℓ) :
-    IsBCI (4 * m) := by
-  refine isBCI_four_mul_of_cyclicStep hodd hsq fun d hd hd1 hdp hd4 =>
-    cyclicStep_of_lt_sq fun ℓ hℓ hℓd hmax => ?_
-  obtain ⟨k, rfl⟩ := hℓd
-  have hℓ2 : ℓ ≠ 2 := by
-    rintro rfl
-    -- then `2 k` is a power of 2 that divides `4 m`
-    have h1 : (2 * k).Coprime m := by
-      refine Nat.Coprime.symm (Nat.Coprime.of_dvd_right (dvd_refl _) ?_)
-      refine Nat.coprime_of_dvd fun q hq hqm hqk => ?_
-      obtain rfl : q = 2 := le_antisymm (hmax q hq hqk) hq.two_le
-      exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hqm)
-    have h2 : 2 * k ∣ 4 := h1.dvd_of_dvd_mul_right hd
-    have h3 : k ≤ 2 := by have := Nat.le_of_dvd four_pos h2; omega
-    interval_cases k
-    · omega
-    · exact hdp Nat.prime_two
-    · exact hd4 rfl
-  rw [sq]
-  refine Nat.mul_lt_mul_of_pos_left (hlt ℓ k hℓ hℓ2 hd fun q hq hqk => ?_) hℓ.pos
-  refine lt_of_le_of_ne (hmax q hq (hqk.mul_left ℓ)) ?_
-  rintro rfl
-  have h1 : Nat.Coprime (q * q) (2 ^ 2) := Nat.Coprime.pow_right 2
-    (Nat.Coprime.mul_left ((Nat.coprime_primes hq Nat.prime_two).2 hℓ2)
-      ((Nat.coprime_primes hq Nat.prime_two).2 hℓ2))
-  exact hq.not_isUnit (hsq q ((Nat.Coprime.dvd_mul_left h1).1
-    ((Nat.mul_dvd_mul_left q hqk).trans hd)))
-
-/-- **BCI for `4 p q` notes** with no hypothesis, for primes `p ≥ 5` and `q > 4 p`. -/
-theorem isBCI_four_mul_mul {p q : ℕ} [NeZero (4 * (p * q))] (hp : p.Prime) (hq : q.Prime)
-    (h5 : 5 ≤ p) (hpq : 4 * p < q) : IsBCI (4 * (p * q)) := by
-  have hc : p.Coprime q := (Nat.coprime_primes hp hq).2 (by omega)
-  refine isBCI_four_mul_of_lt ((hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega)))
-    ((Nat.squarefree_mul hc).2 ⟨hp.squarefree, hq.squarefree⟩) fun ℓ k hℓ hℓ2 hd hk => ?_
-  have hco : ∀ s : ℕ, s.Prime → ℓ ≤ s → k.Coprime s := fun s hs hle =>
-    ((Nat.Prime.coprime_iff_not_dvd hs).2 fun h => (hk s hs h).not_ge hle).symm
-  have hkd : k ∣ 4 * (p * q) := (dvd_mul_left k ℓ).trans hd
-  rcases (Nat.Prime.dvd_mul hℓ).1 ((dvd_mul_right ℓ k).trans hd) with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1
-      (hℓ.dvd_of_dvd_pow (show ℓ ∣ 2 ^ 2 from h))) hℓ2
-  · rcases (Nat.Prime.dvd_mul hℓ).1 h with h | h
-    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ hp).1 h
-      have h1 := ((hco ℓ hℓ le_rfl).mul_right (hco q hq (by omega))).dvd_of_dvd_mul_right hkd
-      have := Nat.le_of_dvd four_pos h1
-      omega
-    · obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ hq).1 h
-      rw [← mul_assoc] at hkd
-      have := Nat.le_of_dvd (by omega) ((hco ℓ hℓ le_rfl).dvd_of_dvd_mul_right hkd)
-      omega
-
-/-- 460 notes. -/
-theorem isBCI_460 : IsBCI 460 :=
-  isBCI_four_mul_mul (p := 5) (q := 23) (by norm_num) (by norm_num) le_rfl (by norm_num)
+  have hn : AlmostSquarefree n := almostSquarefree_of_dvd hk hsq (by
+    rcases h with rfl | rfl | rfl
+    exacts [dvd_mul_left _ _, Nat.mul_dvd_mul_right (by norm_num) k, dvd_rfl])
+  refine isBCI_of_cyclicStep hn fun d hd => ?_
+  by_cases h1 : d = 1
+  · exact h1 ▸ cyclicStep_prime_pow Nat.prime_two 0
+  by_cases h2 : IsPrimePow d
+  · obtain ⟨q, m, hq, -, rfl⟩ := (isPrimePow_nat_iff d).1 h2
+    exact cyclicStep_prime_pow hq m
+  · exact hstep d (hn.of_dvd hd) h1 h2
 
 end OrbitCover.Squarefree
