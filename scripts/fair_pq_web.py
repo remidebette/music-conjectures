@@ -40,12 +40,16 @@ on different axes, and the levels that carry no edge of X are taken on the first
                    itself), for axes 1 and r^k, k = 1, ..., (q - 1)/2: checks the bound of the
                    note on the pieces of four residues and prints the least number of pieces
                    over k, as a share of p (q = 5, p < 5000 and q = 7, p < 3000).
+  staircase        one cycle on three other axes added to the two half axes (the note, "A
+                   single explicit staircase cycle"): looks for one that is simple, inside
+                   the bound and leaves the web connected (q = 5, 7, 11 and p < 1000).
 
 Results. web: every prime p < 20000 for Q = 5 and p < 5000 for Q = 7, 11, 13, 17, 19, 23 (901
 pairs), at the first try, with at most 1.4 p edges of n. tree: every prime p < 5000 for Q = 7,
 11, 13, 17, 19, 23 (338 pairs, a tree in 31 of them, edges between leaves in the others); for
 Q = 5, 89 of the 103 primes p < 3000, the search stopping with residues not reached in the
-other 14 (which decides nothing). forward: no tour for p = 11, Q = 5;
+other 14 (which decides nothing; fair_pq_tree.cpp, which cuts a branch and grows it again,
+ends with a tree in all these cases). forward: no tour for p = 11, Q = 5;
 tours in every other case counted for Q >= 5 (14, 4, 6, 18, 918 for p = 31, 41, 61, 71, 101 and
 Q = 5), the count even each time. None of this is a proof for every p.
 

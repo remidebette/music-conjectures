@@ -841,9 +841,21 @@ found), and failing that it takes two sibling leaves off and goes on. For q = 7,
 19, 23 it ends for every prime p < 5000 (338 pairs: a tree in 31 of them, at most 63 edges
 between leaves in the others), each web lifted and the cycle followed element by element. For
 q = 5 it ends for 89 of the 103 primes p < 3000 and stops with residues not reached for the
-other 14, within 60 p steps. A search that stops decides nothing, but for q = 5 this form is
-tighter than the squares: the tree has four axes, and a residue with three edges takes three
-of them. The tree is not proved to exist for any q.
+other 14, within 60 p steps.
+
+`fair_pq_tree.cpp` keeps Z a tree. It grows first where a residue not yet reached has the
+fewest neighbours not yet reached, and when no leaf can grow it cuts off the branch below a
+residue of the tree next to a residue not reached, or below one of the three residues above
+it, and grows that branch again. It ends with a tree for every prime p < 5000 with q = 7, 11,
+13, 17, 19, 23 (338 pairs) and for every prime p < 3500 with q = 5 (120 primes, the 14 above
+among them), each tree checked from its definition and its cycle followed element by element.
+So the hypothesis of the statement holds in these cases. For q = 5 this form is still tighter
+than the squares: the tree has four axes, a residue with three edges takes three of them, and
+the number of branches cut grows fast with p (at most 19,888 for p < 1500, 760,697 for
+p < 3000, 1,850,519 for p = 3001), where the squares need no second try. Two repairs that
+change less of the tree did not end: taking off two sibling leaves next to a residue not
+reached, and moving a leaf from one parent to another along a chain. The tree is not proved
+to exist for any q.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for
