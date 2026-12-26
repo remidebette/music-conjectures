@@ -113,7 +113,7 @@ data tables and split check shards tucked into `Data/` or `<Topic>/` subfolders)
 
 The known results are indexed, with their sources, in `notes/known/README.md`. Also:
 `notes/problems/` (one note per problem, open or solved, with its music and its use for
-Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, `bci-note-clocks.md`, the tightest families of triads, `tight-triads.md`, trees of triads with the sandpile group, `spanning-trees.md`, and the closed tours of a chord's web, `chord-web-tours.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
+Hearsight), `notes/music-anchors/` (what each problem says in music), `notes/learning/` (start here to learn: ordered paths through the ideas of Flieder's two papers, `flieder.md`, through voice-leading tours, `voice-tours.md`, through chords with no interval twice, `sidon.md`, `bci-note-clocks.md`, the tightest families of triads, `tight-triads.md`, trees of triads with the sandpile group, `spanning-trees.md`, and the closed tours of a chord's web, `chord-web-tours.md`), `notes/candidates.md` (the Left to Solve problems kept), `notes/not-pursued.md` (results left open here that Hearsight does not need now, and what would change that), `notes/drafts/` (Lean
 statements outside the library), `PLAN.md` (phases and status).
 
 ## Used by Hearsight
@@ -163,6 +163,17 @@ generators print).
 | `scripts/tight_triads.py` | the most P, L, R links among N of the 24 triads on 12 notes, by going through every family |
 | `scripts/tonnetz_regions.py` | count the connected one-octave regions of a note grid (small case of mo-92966) |
 | `scripts/domain_swaps.py` | test on small subgroups that one-cell swaps link all connected fundamental domains (mo-92966) |
+| `scripts/sidon_search.c` | largest Sidon sets in the sense of Babai and Sós in `(ℤ/q)^k`: local search, and exact search for small groups (Green 31) |
+| `scripts/sidon_teichmuller25.py` | the Teichmüller set of `GR(25, m)`: shared sums, Sidon subsets, the half set (Green 31) |
+| `scripts/sidon_witt_sections.py` | the section `(x, y³, y, y⁵ + x²y²)` of `W₂(F_q) × F_q²`, checked directly in the group: a Sidon set of `√n` elements for `q = 8` (Green 31) |
+| `scripts/sidon_sections_kernel.cpp` | quadratic sections of `W₂(F_q) × F_q²` with a symmetry, searched for Sidon sets of `√n` elements: found for `q = 4, 8`, none for `q = 16, 32, 64` (Green 31) |
+| `scripts/sidon_sections_check.py` | two checks of that search with separate code: `q = 16` with a symmetry of order 5, `q = 32, 64` with the full symmetry (Green 31) |
+| `scripts/sidon_sections_fixed_g.cpp` | the same sections for one fixed `g`, every quadratic `h`, no symmetry: none for `q = 16`, `g = y³` (Green 31) |
+| `scripts/sidon_mixed_groups.cpp` | Sidon sets in `(ℤ/2)^a × (ℤ/3)^b`: exhaustive, by annealing, and with a symmetry (Green 31) |
+| `scripts/sidon_bad_pairs.cpp` | quadratic sections of `W₂(F_q) × F_q²` with few bad pairs, that is few collisions (Green 31) |
+| `scripts/sidon_section_deletion.cpp` | the largest Sidon subset of such a section, checked in the group: 144 of 256 points for `q = 16` (Green 31) |
+| `scripts/sidon_norm_sections.py` | for `q = r²`, the sections `g = xy`, `h = y^(r+1) + c x y^r` whose bad pairs all have `x = 0` (Green 31) |
+| `scripts/freiman_embedding.py` | the largest part of `ℤ/6 × ℤ/6` that embeds in a cyclic group, or in `ℤ/N × (ℤ/2)²`, with sums respected: 18 and 24 of 36 (Green 31) |
 | `scripts/domain_converse.py` | domains of a graph unfolded from a multigraph with offsets in ℤ, joined by swaps: is the tree-like condition needed for domains? (no: `--example path-equal`) |
 | `scripts/gen_level_trees.py` | prints the levels of the enumerator as Lean search trees with witnesses (the `*Data.lean` files); the kernel checks them, nothing in it is trusted |
 | `scripts/periodic_swaps.py` | test the general swap claim on square, hexagonal, king and triangle patterns of small note grids |
