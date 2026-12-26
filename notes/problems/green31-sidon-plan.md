@@ -6,8 +6,8 @@ Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 15 cases).
 ## Goal
 
 Every finite abelian group `G` of order `n` has a Babai–Sós Sidon set `S` with `0.01 √n ≤ |S|`.
-This has been open since Babai–Sós (1985). I. Z. Ruzsa's survey of Sidon sets, J. London Math. Soc.
-114 (2026), e70702, [doi](https://doi.org/10.1112/jlms.70702), §2 p. 3, states it as open in a
+This has been open since Babai–Sós (1985). I. Z. Ruzsa's survey *Sidon sets from Erdős and Turán to
+yesterday*, J. London Math. Soc. (2) 114 (2026), no. 3, e70702, [doi](https://doi.org/10.1112/jlms.70702), §2 p. 3, states it as open in a
 weaker form: "For general commutative groups of order q even the existence of a Sidon subset of
 size q^{1/2−ε} is not known." His definition is the strict one, under which a group with
 `2 x = 0` for every `x` has only one-element Sidon sets, so the sentence is to be read with the
