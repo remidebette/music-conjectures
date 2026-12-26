@@ -57,11 +57,6 @@ def rowPer (A : Set (Pt p)) (m : ℕ) (d : Pt p) : AddSubgroup (Pt p) where
     rw [hv.2 (a + -v) (ha.trans (by simpa [sub_eq_add_neg] using (Agree.refl m a).sub hv.1)),
       neg_add_cancel_right]⟩
 
-theorem rowPer_congr (h : Agree m d d') : rowPer A m d = rowPer A m d' := by
-  ext v
-  exact ⟨fun hv => ⟨hv.1, fun a ha => hv.2 a (h.trans ha)⟩,
-    fun hv => ⟨hv.1, fun a ha => hv.2 a (h.symm.trans ha)⟩⟩
-
 theorem not_sees_iff (hl : m ≤ l) : ¬ Sees A m d l ↔ ∀ c, Pi.single l c ∈ rowPer A m d := by
   constructor
   · refine fun h c => ⟨agree_zero_single hl c, fun a ha => ?_⟩

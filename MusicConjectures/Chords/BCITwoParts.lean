@@ -143,17 +143,6 @@ theorem diffCount_eq_of_odd (h4 : 4 ∣ n) (h2n : 2 < n) (hA : G ≤ webGroup (A
 def pieceCard (π : ZMod n →+* ZMod 2) (A : Finset (ZMod n)) (i : ZMod 2) : ℕ :=
   #(A.filter fun x => π x = i)
 
-theorem card_class (hn : n = 2 * w) (i : ZMod 2) : #(univ.filter fun x => π x = i) = w := by
-  have h1 : ∀ i, #(univ.filter fun x => π x = i) = #(univ.filter fun x => π x = 0) := fun i => by
-    obtain ⟨r, rfl⟩ := ZMod.ringHom_surjective π i
-    refine card_equiv (Equiv.subRight r) fun x => ?_
-    simp [sub_eq_zero]
-  have h2 := card_eq_sum_card_fiberwise (f := π) (s := univ) (t := univ) fun _ _ => mem_univ _
-  rw [sum_congr rfl fun i _ => h1 i, sum_const, card_univ, card_univ, ZMod.card, ZMod.card,
-    smul_eq_mul] at h2
-  rw [h1]
-  omega
-
 theorem pieceCard_le (hn : n = 2 * w) (i : ZMod 2) : pieceCard π A i ≤ w :=
   (card_le_card (filter_subset_filter _ (subset_univ A))).trans (card_class hn i).le
 

@@ -115,9 +115,6 @@ theorem exists_signOf_eq : ∀ l ∈ sixtySigns,
         ∀ x, signOf l x = signOf sixtyRef (t.1 * x + b) := by
   decide +kernel
 
-theorem signOf_eq_zero : ∀ x : ZMod 60, signOf sixtyRef x = 0 ↔ x = 0 ∨ x = 30 := by
-  decide +kernel
-
 theorem noteIdx_spec : ∀ x : ZMod 60, x.val % 30 ≠ 0 → noteIdx x < 15 ∧
     ((noteFlip x = false ∧ (x = (noteIdx x + 1 : ℕ) ∨ x = 29 * (noteIdx x + 1 : ℕ))) ∨
       (noteFlip x = true ∧

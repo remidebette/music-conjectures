@@ -287,14 +287,7 @@ theorem affineEquiv_or_le_orbKeep {q : ℕ} (hn : n = M * (q + 1)) (hM : M.Prime
   have hqn : q + 1 ∣ n := ⟨M, by rw [hn, mul_comm]⟩
   have : NeZero M := ⟨hM.ne_zero⟩
   set π := ZMod.castHom hMn (ZMod M) with hπ
-  have hcard : #(cls0 π) = q + 1 := by
-    have h1 := card_eq_sum_card_fiberwise (f := π) (s := univ) (t := univ) fun _ _ => mem_univ _
-    rw [sum_const_nat (m := #(cls0 π)), card_univ, card_univ, ZMod.card, ZMod.card] at h1
-    · exact Nat.eq_of_mul_eq_mul_left hM.pos (h1.symm.trans hn)
-    · intro r _
-      obtain ⟨r, rfl⟩ := ZMod.ringHom_surjective π r
-      refine card_equiv (Equiv.subRight r) fun x => ?_
-      simp [cls0, sub_eq_zero]
+  have hcard : #(cls0 π) = q + 1 := card_class hn 0
   obtain ⟨G, hGA, -, hGK, hG, h2'⟩ := exists_partGroup hMn hK hH h2
   have hp := piece_cases hq hMq hcard hGA hG h2'
   by_cases h0 : ∃ v, Marked π A v

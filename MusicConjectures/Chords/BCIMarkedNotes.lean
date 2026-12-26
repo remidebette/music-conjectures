@@ -83,6 +83,17 @@ def cls0 : Finset (ZMod n) := univ.filter fun x => π x = 0
 
 variable {π}
 
+/-- The classes modulo `M` have the same number of notes. -/
+theorem card_class [NeZero M] {w : ℕ} (hn : n = M * w) (i : ZMod M) :
+    #(univ.filter fun x => π x = i) = w := by
+  have h1 : ∀ j, #(univ.filter fun x => π x = j) = #(univ.filter fun x => π x = i) := fun j =>
+    AddMonoidHom.card_fiber_eq_of_mem_range π.toAddMonoidHom (ZMod.ringHom_surjective π j)
+      (ZMod.ringHom_surjective π i)
+  have h2 := card_eq_sum_card_fiberwise (f := π) (s := univ) (t := univ) fun _ _ => mem_univ _
+  rw [sum_congr rfl fun j _ => h1 j, sum_const, card_univ, card_univ, ZMod.card, ZMod.card,
+    smul_eq_mul] at h2
+  exact (Nat.eq_of_mul_eq_mul_left (NeZero.pos M) (hn.symm.trans h2)).symm
+
 theorem mem_cls0 {x : ZMod n} : x ∈ cls0 π ↔ π x = 0 := by simp [cls0]
 
 omit [NeZero n] in

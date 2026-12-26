@@ -44,11 +44,6 @@ class LevelSizes (p : Fin n → ℕ) : Prop where
 
 instance {p : Fin n → ℕ} [h : ∀ i, Fact (p i).Prime] : LevelSizes p := ⟨fun i => .inl (h i).out⟩
 
-/-- Distinct primes are coprime. -/
-theorem coprimes_of_injective {p : Fin n → ℕ} [h : ∀ i, Fact (p i).Prime]
-    (hp : Function.Injective p) : Coprimes p := fun _ _ hij =>
-  (Nat.coprime_primes (h _).out (h _).out).2 fun h => hij (hp h)
-
 section Levels
 
 variable {p : Fin n → ℕ} [h : LevelSizes p]

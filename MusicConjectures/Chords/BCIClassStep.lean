@@ -45,9 +45,6 @@ def fibPerm (p : Fin n → ℕ) (m : ℕ) : Subgroup (Equiv.Perm (Pt p)) where
 def fibWeb (A : Set (Pt p)) (m : ℕ) : Subgroup (Equiv.Perm (Pt p) × Equiv.Perm (Pt p)) :=
   uniformWeb A ⊓ (fibPerm p m).prod (fibPerm p m)
 
-theorem mem_fibWeb {m : ℕ} {g : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)} :
-    g ∈ fibWeb A m ↔ g ∈ uniformWeb A ∧ g.1 ∈ fibPerm p m ∧ g.2 ∈ fibPerm p m := Iff.rfl
-
 theorem mu_mul_fib {i : Fin n} (hσ : σ ∈ fibPerm p i) (hτ : τ ∈ fibPerm p i) (x : Pt p) :
     mu ⇑(σ * τ) i x = mu σ i x * mu τ i x := by
   rw [Equiv.Perm.coe_mul, hσ.1.mu_comp hτ.1, hσ.1.mu_congr (hτ.2 x)]
