@@ -210,6 +210,8 @@ generators print).
 ## Setup
 
 Lean (via [elan](https://github.com/leanprover/elan)) and [uv](https://docs.astral.sh/uv/).
+Run `lake` from the root of the repository: `lean-toolchain` there tells elan which Lean to use, and
+no default toolchain is needed (`CLAUDE.md`, "Running Lean here", has the method for worktrees).
 
 ```
 lake exe cache get    # compiled Mathlib, PaperLib and their dependencies, several GB: once
