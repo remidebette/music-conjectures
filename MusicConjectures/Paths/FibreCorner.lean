@@ -124,7 +124,39 @@ theorem sup_taken (st : Steps s r) :
     and_false, or_false, false_or]
   tauto
 
+/-- A graph is connected when the only functions that keep their value along its two kinds of edges
+are the constant ones. -/
+theorem connected_of_const (st : Steps s r)
+    (h : ∀ F : B → (taken s r U V).ConnectedComponent, (∀ x ∈ U, F (x + s) = F x) →
+      (∀ x ∈ V, F (x + r) = F x) → ∃ y, ∀ x, F x = F y) : (taken s r U V).Connected := by
+  obtain ⟨y, hy⟩ := h (taken s r U V).connectedComponentMk
+    (fun x hx => (ConnectedComponent.sound
+      ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm)
+    fun x hx => (ConnectedComponent.sound
+      ((taken_adj st).2 (Or.inr (Or.inl ⟨rfl, hx⟩))).reachable).symm
+  have : Nonempty B := ⟨y⟩
+  exact ⟨fun u v => ConnectedComponent.exact ((hy u).trans (hy v).symm)⟩
+
 /-! ### Rotations -/
+
+/-- Multiplication by a number prime to `N` is injective modulo `N`. -/
+theorem mul_mod_inj {N p : ℕ} (cop : Nat.Coprime p N) :
+    ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := fun _ h1 _ h2 h =>
+  Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.cancel_right_of_coprime cop.symm h) h1 h2
+
+/-- The place `N - 1` of the rotation by `p` is the one before `0`. -/
+theorem last_mul_mod {N p t : ℕ} (ht : t < N) (h : (t + p) % N = 0) : ((N - 1) * p) % N = t := by
+  refine Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_right_cancel' p ?_) (Nat.mod_lt _ (by omega)) ht
+  rw [Nat.ModEq, Nat.mod_add_mod, h, ← Nat.succ_mul, Nat.succ_eq_add_one,
+    Nat.sub_add_cancel (by omega), Nat.mul_mod_right]
+
+/-- When `i p` is `j` modulo `N`, the place `i - 1` of the rotation by `p` is `j` after the one
+before `0`. -/
+theorem pred_mul_mod {N p t i j : ℕ} (hi : 0 < i) (hij : (i * p) % N = j) (ht : t + j < N)
+    (h : (t + p) % N = 0) : ((i - 1) * p) % N = t + j := by
+  refine Nat.ModEq.eq_of_lt_of_lt (Nat.ModEq.add_right_cancel' p ?_) (Nat.mod_lt _ (by omega)) ht
+  rw [Nat.ModEq, Nat.mod_add_mod, ← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hi, hij,
+    add_right_comm, ← Nat.mod_add_mod, h, zero_add, Nat.mod_eq_of_lt (by omega)]
 
 /-- A function that keeps its value along a rotation, except at two places where it has one same
 value, is constant. -/
@@ -178,6 +210,23 @@ theorem even_of_flip {N p : ℕ} (hN : 0 < N) {f : ℕ → Bool}
   by_contra h1
   rw [decide_eq_true (by omega)] at h
   revert h; cases f 0 <;> decide
+
+/-- A function that keeps its value along a rotation, except at one place, is constant. -/
+theorem eq_of_rotation {α : Type*} {N p t : ℕ} (cop : Nat.Coprime p N) (ht : t < N) {f : ℕ → α}
+    (go : ∀ j < N, j ≠ t → f ((j + p) % N) = f j) : ∀ j₁ < N, ∀ j₂ < N, f j₁ = f j₂ := by
+  have h := const_of_rotation (t' := t) cop ht (fun i hi h _ => go i hi h) rfl
+  exact fun j₁ h1 j₂ h2 => (h j₁ h1).trans (h j₂ h2).symm
+
+/-- A mark that changes at each step of a rotation of `N` places, `N` odd, except at one place, is
+the same on both sides of that place. -/
+theorem eq_of_flip {N p t : ℕ} (odd : N % 2 = 1) (ht : t < N)
+    {f : ℕ → Bool} (go : ∀ j < N, j ≠ t → f ((j + p) % N) = !f j) : f t = f ((t + p) % N) := by
+  by_contra hne
+  have := even_of_flip (N := N) (p := p) (by omega) (f := f) fun i hi => by
+    by_cases h : i = t
+    · subst h; revert hne; cases f i <;> cases f ((i + p) % N) <;> simp
+    · exact go i hi h
+  omega
 
 /-! ### The walk -/
 
@@ -416,18 +465,8 @@ theorem blue_const (cop : Nat.Coprime (m - l) (m + 1))
 theorem connected (st : Steps s r) (c₁ : Nat.Coprime (m - l) (m - 1))
     (c₂ : Nat.Coprime (m - l) (m + 1)) : (taken s r (far s r l) (near s r l)).Connected ∧
       (taken s r (far s r l)ᶜ (near s r l)ᶜ).Connected := by
-  have con : ∀ {G : SimpleGraph B} (t : B), (∀ x, G.connectedComponentMk x =
-      G.connectedComponentMk t) → G.Connected := fun {G} t h =>
-    ⟨fun x y => ConnectedComponent.exact ((h x).trans (h y).symm)⟩
-  constructor
-  · refine con _ (C.red_const c₁ (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
-  · refine con _ (C.blue_const c₂ (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
+  exact ⟨connected_of_const st fun _ hs hr => ⟨_, C.red_const c₁ hs hr⟩,
+    connected_of_const st fun _ hs hr => ⟨_, C.blue_const c₂ hs hr⟩⟩
 
 end Corner
 

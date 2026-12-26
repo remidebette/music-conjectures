@@ -55,11 +55,8 @@ theorem blue_constRevTwinOdd {α : Type*} (F : B → α) {g : ℕ} (hg : 5 ≤ g
   have dL : g ∣ l + 1 := by
     have : m + 1 = (m - l) + (l + 1) := by omega
     exact (Nat.dvd_add_right dP).1 (this ▸ dM)
-  have cop : Nat.Coprime ((m - l) / g) ((m + 1) / g) := by
-    have hmul : ((m - l) / g).gcd ((m + 1) / g) * g = g := by
-      rw [← Nat.gcd_mul_right, Nat.div_mul_cancel dP, Nat.div_mul_cancel dM, gM]
-    change ((m - l) / g).gcd ((m + 1) / g) = 1
-    exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < g) (by rwa [one_mul])
+  have cop : Nat.Coprime ((m - l) / g) ((m + 1) / g) := gM ▸
+    Nat.coprime_div_gcd_div_gcd (gM ▸ (by omega))
   set N := (m + 1) / g with hN
   set p := (m - l) / g with hp
   set q := (l + 1) / g with hqdef
@@ -172,37 +169,10 @@ theorem blue_constRevTwinOdd {α : Type*} (F : B → α) {g : ℕ} (hg : 5 ≤ g
     rwa [Nat.mod_eq_of_lt hN_ge2] at h
   have hinv_pos : 0 < inv := by
     by_contra h; rw [show inv = 0 by omega, zero_mul, Nat.zero_mod] at hinv; omega
-  have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := by
-    intro t₁ h1 t₂ h2 heq
-    have hz : ((t₁ : ℕ) : ZMod N) * (p : ZMod N) = ((t₂ : ℕ) : ZMod N) * (p : ZMod N) := by
-      rw [← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff']; exact heq
-    have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hunit.mul_right_cancel hz)
-    rwa [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h
-  have pos_q : ((N - 1) * p) % N = q := by
-    have h1 : (((N - 1) * p) + p : ℕ) % N = 0 := by
-      rw [show (N - 1) * p + p = N * p by rw [← Nat.succ_mul, Nat.succ_eq_add_one,
-          Nat.sub_add_cancel (by omega)], Nat.mul_mod_right]
-    have h2 : (q + p : ℕ) % N = 0 := by rw [hqp, Nat.mod_self]
-    have e : (((N - 1) * p : ℕ) : ZMod N) = ((q : ℕ) : ZMod N) := by
-      have z1 : (((N - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = 0 := by
-        rw [← Nat.cast_add, ← ZMod.natCast_mod, h1, Nat.cast_zero]
-      have z2 : ((q : ℕ) : ZMod N) + (p : ZMod N) = 0 := by
-        rw [← Nat.cast_add, ← ZMod.natCast_mod, h2, Nat.cast_zero]
-      exact add_right_cancel (z1.trans z2.symm)
-    have h3 := (ZMod.natCast_eq_natCast_iff' _ _ _).1 e
-    rwa [Nat.mod_eq_of_lt (show q < N by omega)] at h3
-  have pos_q1 : ((inv - 1) * p) % N = q + 1 := by
-    have z : (((inv - 1) * p : ℕ) : ZMod N) = ((q + 1 : ℕ) : ZMod N) := by
-      have z1 : (((inv - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = 1 := by
-        rw [← Nat.cast_add, show (inv - 1) * p + p = inv * p by
-          rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hinv_pos],
-          ← ZMod.natCast_mod, hinv, Nat.cast_one]
-      have z2 : ((q + 1 : ℕ) : ZMod N) + (p : ZMod N) = 1 := by
-        rw [← Nat.cast_add, show q + 1 + p = N + 1 by omega, Nat.cast_add,
-          ZMod.natCast_self, zero_add, Nat.cast_one]
-      exact add_right_cancel (z1.trans z2.symm)
-    have h3 := (ZMod.natCast_eq_natCast_iff' _ _ _).1 z
-    rwa [Nat.mod_eq_of_lt hq1_lt] at h3
+  have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
+  have pos_q : ((N - 1) * p) % N = q := last_mul_mod (by omega) (by rw [hqp, Nat.mod_self])
+  have pos_q1 : ((inv - 1) * p) % N = q + 1 :=
+    pred_mul_mod hinv_pos hinv (by omega) (by rw [hqp, Nat.mod_self])
   have pos_qm1 : ((N - 1 - inv) * p) % N = q - 1 := by
     have h1 : ((N - 1 - inv) * p + inv * p) % N = q := by
       rw [show (N - 1 - inv) * p + inv * p = (N - 1) * p by
@@ -455,20 +425,11 @@ theorem connectedRevTwinOdd {g : ℕ} (st : Steps s r) (hg : 5 ≤ g) (hodd : g 
   have hl := C.lt
   have hge : g + 2 ≤ m - l := Nat.le_of_dvd (by omega) (gP ▸ Nat.gcd_dvd_left (m - l) (m - 1))
   have hK : l + (g + 1) < m := by omega
-  have con : ∀ {G : SimpleGraph B} (t : B), (∀ x, G.connectedComponentMk x =
-      G.connectedComponentMk t) → G.Connected := fun {G} t h =>
-    ⟨fun x y => ConnectedComponent.exact ((h x).trans (h y).symm)⟩
   constructor
-  · refine con _ (C.red_constRedGen _ (g := g + 2) (by omega) (by omega) gP hK
-      (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
-  · refine con _ (C.blue_constRevTwinOdd _ hg hodd gM (by omega)
-      (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
+  · exact connected_of_const st fun _ hs hr =>
+      ⟨_, C.red_constRedGen _ (g := g + 2) (by omega) (by omega) gP hK hs hr⟩
+  · exact connected_of_const st fun _ hs hr =>
+      ⟨_, C.blue_constRevTwinOdd _ hg hodd gM (by omega) hs hr⟩
 
 end Corner
 

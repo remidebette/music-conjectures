@@ -54,11 +54,8 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
   have dL : g ∣ l - 1 := by
     have : m - 1 = (m - l) + (l - 1) := by omega
     exact (Nat.dvd_add_right dP).1 (this ▸ dM)
-  have cop : Nat.Coprime ((m - l) / g) ((m - 1) / g) := by
-    have hmul : ((m - l) / g).gcd ((m - 1) / g) * g = g := by
-      rw [← Nat.gcd_mul_right, Nat.div_mul_cancel dP, Nat.div_mul_cancel dM, gM]
-    change ((m - l) / g).gcd ((m - 1) / g) = 1
-    exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < g) (by rwa [one_mul])
+  have cop : Nat.Coprime ((m - l) / g) ((m - 1) / g) := gM ▸
+    Nat.coprime_div_gcd_div_gcd (gM ▸ (by omega))
   set N := (m - 1) / g with hN
   set p := (m - l) / g with hp
   have hNg : g * N = m - 1 := by rw [mul_comm, Nat.div_mul_cancel dM]
@@ -77,34 +74,19 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
     have h := hr ((l + j) • (s - r) + s) (Or.inr (Or.inr ⟨j, hj1, hj2, rfl⟩))
     rw [C.add_close, C.mod, show l + j + m - l = j + m by omega, Nat.add_mod_right, ← C.mod] at h
     exact h
-  have zero_eq : F 0 = F ((l + 1) • (s - r)) := by
-    have h := hr (-r) (Or.inl (Or.inr rfl))
-    rw [neg_add_cancel, C.neg_r] at h
-    have h1 := sq_s 1 le_rfl (by omega)
-    simpa using h.trans h1
+  have zero_eq : F 0 = F ((l + 1) • (s - r)) := C.red_zero (by omega) hr
   have top_eq : F ((g + 1) • (s - r)) = F (g • (s - r)) := by
     have h1 := sq_r g (by omega) le_rfl
     have h2 := hs ((l + g) • (s - r) + s)
       ((C.mem_farBlock_odd hK (by omega)).2 fun j hj => by omega)
     rw [C.s_s (by omega), show l + g + 1 - l = g + 1 by omega] at h2
     exact h2.trans h1.symm
-  have low : ∀ k, 1 ≤ k → k ≤ l → F ((k + m - l) • (s - r)) = F (k • (s - r)) := by
-    intro k h1 h2
-    have e := hs (k • (s - r) + r) (by
-      obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le' h1
-      rw [r_s, C.mem_farBlock_odd hK (by omega)]
-      intro j _ e; omega)
-    rw [add_assoc, add_comm r s, ← add_assoc, C.add_close,
-      hr _ ((C.mem_nearBlock hK (by omega)).2 ⟨h1, by omega⟩)] at e
-    exact e
+  have low : ∀ k, 1 ≤ k → k ≤ l → F ((k + m - l) • (s - r)) = F (k • (s - r)) := C.red_low hK hs hr
   have high : ∀ k, l + g < k → k < m → F ((k + 1 - l) • (s - r)) = F (k • (s - r)) := by
     intro k h1 h2
     rw [← C.s_s (by omega), hs _ ((C.mem_farBlock_odd hK (by omega)).2 fun j _ => by omega),
       hs _ ((C.mem_farBlock h2).2 h1)]
-  have b0 : F (l • (s - r)) = F ((l + 1) • (s - r)) := by
-    have h1 := low l h0 le_rfl
-    rw [show l + m - l = m by omega, C.full, zero_eq] at h1
-    exact h1.symm
+  have b0 : F (l • (s - r)) = F ((l + 1) • (s - r)) := C.red_l hK (by omega) hs hr
   have bj : ∀ j, 1 ≤ j → j < g → F (j • (s - r)) = F ((l + j + 1) • (s - r)) := by
     intro j hj1 hj2
     have h1 := sq_r j hj1 hj2.le
@@ -124,48 +106,7 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
         show i + (m - l) = i + 1 - l + (m - 1) by omega, Nat.add_mod_right,
         Nat.mod_eq_of_lt (by omega)]
       congr 2; omega
-  have const_one : ∀ {f : ℕ → α} {t : ℕ}, t < N →
-      (∀ j < N, j ≠ t → f ((j + p) % N) = f j) → ∀ j₁ < N, ∀ j₂ < N, f j₁ = f j₂ := by
-    intro f t ht go
-    have : NeZero N := ⟨by omega⟩
-    have hunit : IsUnit (p : ZMod N) := by
-      rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-    have hinj : ∀ j₁ < N, ∀ j₂ < N, (t + j₁ * p) % N = (t + j₂ * p) % N → j₁ = j₂ := by
-      intro j₁ h1 j₂ h2 heq
-      have hz : ((j₁ : ℕ) : ZMod N) * (p : ZMod N) = ((j₂ : ℕ) : ZMod N) * (p : ZMod N) := by
-        have h : ((t + j₁ * p : ℕ) : ZMod N) = ((t + j₂ * p : ℕ) : ZMod N) :=
-          (ZMod.natCast_eq_natCast_iff' _ _ _).2 heq
-        push_cast at h; exact add_left_cancel h
-      have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hunit.mul_right_cancel hz)
-      rwa [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h
-    have surj : ∀ j < N, ∃ k < N, (t + p + k * p) % N = j := by
-      intro j hj
-      let u := hunit.unit
-      let k : ℕ := (((j : ZMod N) - ((t + p : ℕ) : ZMod N)) * (↑u⁻¹ : ZMod N)).val
-      refine ⟨k, ZMod.val_lt _, ?_⟩
-      have h := (ZMod.natCast_eq_natCast_iff' (t + p + k * p) j N).1 (by
-        simp only [k, Nat.cast_add, Nat.cast_mul, ZMod.natCast_zmod_val, mul_assoc]
-        have hmul : (↑u⁻¹ : ZMod N) * (p : ZMod N) = 1 := by
-          have : (u : ZMod N) = (p : ZMod N) := hunit.unit_spec
-          rw [← this, Units.inv_mul]
-        rw [hmul, mul_one]; ring)
-      rwa [Nat.mod_eq_of_lt hj] at h
-    have walk : ∀ k < N, f ((t + p + k * p) % N) = f ((t + p) % N) := by
-      intro k hk
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have hne : (t + p + k * p) % N ≠ t := fun e => by
-          have := hinj (k + 1) (by omega) 0 (by omega) (by
-            rw [show t + (k + 1) * p = t + p + k * p by ring, zero_mul, add_zero,
-              Nat.mod_eq_of_lt ht]; exact e)
-          omega
-        rw [show t + p + (k + 1) * p = (t + p + k * p) + p by ring, ← Nat.mod_add_mod,
-          go _ (Nat.mod_lt _ hNpos) hne, ih (by omega)]
-    intro j₁ h1 j₂ h2
-    obtain ⟨k₁, hk₁, rfl⟩ := surj j₁ h1
-    obtain ⟨k₂, hk₂, rfl⟩ := surj j₂ h2
-    exact (walk k₁ hk₁).trans (walk k₂ hk₂).symm
+  have const_one {f : ℕ → α} {t : ℕ} := eq_of_rotation (f := f) (t := t) cop
   set t0 := (l - 1) / g with ht0
   have hl1 : g * t0 = l - 1 := by rw [mul_comm, Nat.div_mul_cancel dL]
   have ht0_lt : t0 < N := (Nat.div_lt_iff_lt_mul (by omega)).2 (by rw [mul_comm, hNg]; omega)
@@ -239,37 +180,10 @@ theorem red_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (h
     rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
   have hinv_r_pos : 0 < inv_r := by
     by_contra h; rw [show inv_r = 0 by omega, zero_mul, Nat.zero_mod] at hinv_r; omega
-  have pos_t0 : ((N - 1) * p) % N = t0 := by
-    have h1 : (((N - 1) * p + p) : ℕ) % N = 0 := by
-      rw [show (N - 1) * p + p = N * p by
-        rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega)],
-        Nat.mul_mod_right]
-    have z : (((N - 1) * p : ℕ) : ZMod N) = ((t0 : ℕ) : ZMod N) := by
-      have z1 : (((N - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = 0 := by
-        rw [← Nat.cast_add, ← ZMod.natCast_mod, h1, Nat.cast_zero]
-      have z2 : ((t0 : ℕ) : ZMod N) + (p : ZMod N) = 0 := by
-        rw [← Nat.cast_add, ← ZMod.natCast_mod, ht0_next, Nat.cast_zero]
-      exact add_right_cancel (z1.trans z2.symm)
-    have := (ZMod.natCast_eq_natCast_iff' _ _ _).1 z
-    rwa [Nat.mod_eq_of_lt ht0_lt] at this
-  have pos_t01 : ((inv_r - 1) * p) % N = t0 + 1 := by
-    have z : (((inv_r - 1) * p : ℕ) : ZMod N) = ((t0 + 1 : ℕ) : ZMod N) := by
-      have z1 : (((inv_r - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = 1 := by
-        rw [← Nat.cast_add, show (inv_r - 1) * p + p = inv_r * p by
-          rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hinv_r_pos],
-          ← ZMod.natCast_mod, hinv_r, Nat.cast_one]
-      have z2 : ((t0 + 1 : ℕ) : ZMod N) + (p : ZMod N) = 1 := by
-        rw [← Nat.cast_add, show t0 + 1 + p = (t0 + p) + 1 by omega, Nat.cast_add,
-          ← ZMod.natCast_mod, ht0_next, Nat.cast_zero, zero_add, Nat.cast_one]
-      exact add_right_cancel (z1.trans z2.symm)
-    have := (ZMod.natCast_eq_natCast_iff' _ _ _).1 z
-    rwa [Nat.mod_eq_of_lt ht01_lt] at this
-  have inj_p : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := by
-    intro t₁ h1 t₂ h2 heq
-    have hz : ((t₁ : ℕ) : ZMod N) * (p : ZMod N) = ((t₂ : ℕ) : ZMod N) * (p : ZMod N) := by
-      rw [← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff']; exact heq
-    have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hunit.mul_right_cancel hz)
-    rwa [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h
+  have pos_t0 : ((N - 1) * p) % N = t0 := last_mul_mod ht0_lt ht0_next
+  have pos_t01 : ((inv_r - 1) * p) % N = t0 + 1 :=
+    pred_mul_mod hinv_r_pos hinv_r (by omega) ht0_next
+  have inj_p : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
   let g0 : ℕ → α := fun t => F ((g * ((t * p) % N) + 1) • (s - r))
   have g0_step : ∀ t < N, t ≠ inv_r - 1 → t ≠ N - 1 → g0 ((t + 1) % N) = g0 t := by
     intro t ht h1 h2; dsimp only [g0]
@@ -461,15 +375,7 @@ theorem blue_constRedGenK {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) (
       · have hs' := f_step b (by omega) (h b (by omega) (by omega))
         rw [Nat.mod_eq_of_lt hb] at hs'
         rw [hs', ih (by omega) (by omega) fun t h1 h2 => h t h1 (by omega)]
-  have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := by
-    intro t₁ h1 t₂ h2 heq
-    have hz : ((t₁ : ℕ) : ZMod N) * (p : ZMod N) = ((t₂ : ℕ) : ZMod N) * (p : ZMod N) := by
-      rw [← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff']; exact heq
-    have : NeZero N := ⟨by omega⟩
-    have hunit : IsUnit (p : ZMod N) := by
-      rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-    have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hunit.mul_right_cancel hz)
-    rwa [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h
+  have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
   have pos_cut : ∀ q t : ℕ, t < N → q ≤ g + 1 →
       ((t : ZMod N) * (p : ZMod N) = ((l + q : ℕ) : ZMod N)) → (t * p) % N = l + q := by
     intro q t _ hq h
@@ -709,20 +615,10 @@ theorem connectedRedGenK {g : ℕ} (st : Steps s r) (hg : 3 ≤ g) (hodd : g % 2
     (hginv : (g + 1) * inv < m + 1) (hK : l + g < m) :
     (taken s r (farBlock s r l g) (nearBlock s r l g)).Connected ∧
       (taken s r (farBlock s r l g)ᶜ (nearBlock s r l g)ᶜ).Connected := by
-  have con : ∀ {G : SimpleGraph B} (t : B), (∀ x, G.connectedComponentMk x =
-      G.connectedComponentMk t) → G.Connected := fun {G} t h =>
-    ⟨fun x y => ConnectedComponent.exact ((h x).trans (h y).symm)⟩
   constructor
-  · refine con _ (C.red_constRedGenK _ hg hodd gM hK
-      (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
-  · refine con _ (C.blue_constRedGenK _ hg hodd hmod3 cop inv hinv_lt hinv hginv hK
-      (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
+  · exact connected_of_const st fun _ hs hr => ⟨_, C.red_constRedGenK _ hg hodd gM hK hs hr⟩
+  · exact connected_of_const st fun _ hs hr =>
+      ⟨_, C.blue_constRedGenK _ hg hodd hmod3 cop inv hinv_lt hinv hginv hK hs hr⟩
 
 end Corner
 
@@ -756,11 +652,8 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
   have dL : g ∣ l - 1 := by
     have : m - 1 = (m - l) + (l - 1) := by omega
     exact (Nat.dvd_add_right dP).1 (this ▸ dM)
-  have cop : Nat.Coprime ((m - l) / g) ((m - 1) / g) := by
-    have hmul : ((m - l) / g).gcd ((m - 1) / g) * g = g := by
-      rw [← Nat.gcd_mul_right, Nat.div_mul_cancel dP, Nat.div_mul_cancel dM, gM]
-    change ((m - l) / g).gcd ((m - 1) / g) = 1
-    exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < g) (by rwa [one_mul])
+  have cop : Nat.Coprime ((m - l) / g) ((m - 1) / g) := gM ▸
+    Nat.coprime_div_gcd_div_gcd (gM ▸ (by omega))
   set N := (m - 1) / g with hN
   set p := (m - l) / g with hp
   have hNg : g * N = m - 1 := by rw [mul_comm, Nat.div_mul_cancel dM]
@@ -786,15 +679,7 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
       rw [← hκ, add_assoc (l • (s - r)), ← add_assoc _ (l • (s - r)), ← add_smul,
         add_comm l j, add_smul]; abel
     rw [e, odd_] at h; have := congrArg (!·) h; simpa using this
-  have zero_eq : u 0 = !u ((l + 1) • (s - r)) := by
-    have h := hr (-r) (Or.inl (Or.inr rfl))
-    rw [neg_add_cancel] at h
-    have hneg : u (l • (s - r) + s) = !u (-r) := by
-      have := congrArg u (show l • (s - r) + s = (-r) + spot a b κ by rw [← hκ]; abel)
-      rwa [odd_] at this
-    have h1 := sq_s 1 le_rfl (by omega)
-    rw [Nat.sub_self, add_zero] at h1
-    rw [h, ← h1, hneg, Bool.not_not]
+  have zero_eq : u 0 = !u ((l + 1) • (s - r)) := side_zero hκ odd_ (by omega) hr
   have top_eq : u ((g + 1) • (s - r)) = u (g • (s - r)) := by
     have h1 := sq_r g (by omega) le_rfl
     have e : (l + g) • (s - r) + s + s = (g + 1) • (s - r) + spot a b κ := by
@@ -805,20 +690,8 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
       have := congrArg (!·) h1; simpa using this.symm
     rw [odd_, hs _ ((C.mem_farBlock_odd hK (by omega)).2 fun j hj => by omega), h4] at h3
     have := congrArg (!·) h3; simpa using this.symm
-  have low : ∀ k, 1 ≤ k → k ≤ l → u ((k + m - l) • (s - r)) = !u (k • (s - r)) := by
-    intro k h1 h2
-    have hkr : ((k • (s - r) + r : A) : A ⧸ G) ∈ farBlock (s : A ⧸ G) r l g := by
-      obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le' h1
-      change ((k' + 1) • ((s : A ⧸ G) - r) + r) ∈ farBlock (s : A ⧸ G) r l g
-      rw [show ((k' + 1) • ((s : A ⧸ G) - r) + r) = k' • ((s : A ⧸ G) - r) + s by
-        rw [succ_nsmul]; abel, C.mem_farBlock_odd hK (by omega)]
-      intro j _ e; omega
-    have e : (k + m - l) • (s - r) + spot a b κ = k • (s - r) + r + s + spot a b ω := by
-      rw [← hκ, ← hω, add_assoc (l • (s - r)), ← add_assoc _ (l • (s - r)), ← add_smul,
-        show k + m - l + l = k + m by omega, add_smul]; abel
-    have h3 := congrArg u e
-    rw [odd_, even_, hs _ hkr, hr _ ((C.mem_nearBlock hK (by omega)).2 ⟨h1, by omega⟩)] at h3
-    rw [← h3, Bool.not_not]
+  have low : ∀ k, 1 ≤ k → k ≤ l → u ((k + m - l) • (s - r)) = !u (k • (s - r)) :=
+    side_low C hκ odd_ hK hω even_ hs hr
   have high : ∀ k, l + g < k → k < m → u ((k + 1 - l) • (s - r)) = !u (k • (s - r)) := by
     intro k h1 h2
     have e : (k + 1 - l) • (s - r) + spot a b κ = k • (s - r) + s + s := by
@@ -828,10 +701,7 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
     rw [odd_, hs _ ((C.mem_farBlock_odd hK (by omega)).2 fun j _ => by omega),
       hs _ ((C.mem_farBlock h2).2 h1)] at h3
     rw [← h3, Bool.not_not]
-  have b0 : u (l • (s - r)) = u ((l + 1) • (s - r)) := by
-    have h1 := low l h0 le_rfl
-    rw [show l + m - l = m by omega, hω, ← zero_add (spot a b ω), even_, zero_eq] at h1
-    have := congrArg (!·) h1; simpa using this.symm
+  have b0 : u (l • (s - r)) = u ((l + 1) • (s - r)) := side_l C hκ odd_ hK (by omega) hω even_ hs hr
   have bj : ∀ j, 1 ≤ j → j < g → u ((l + j + 1) • (s - r)) = !u (j • (s - r)) := by
     intro j hj1 hj2
     have h1 := sq_r j hj1 hj2.le
@@ -851,46 +721,8 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
         show i + (m - l) = i + 1 - l + (m - 1) by omega, Nat.add_mod_right,
         Nat.mod_eq_of_lt (by omega)]
       congr 3; omega
-  have flip_one : ∀ {f : ℕ → Bool} {t : ℕ}, t < N →
-      (∀ j < N, j ≠ t → f ((j + p) % N) = !f j) → f t = f ((t + p) % N) := by
-    intro f t ht go
-    have : NeZero N := ⟨by omega⟩
-    have hinj : ∀ j₁ < N, ∀ j₂ < N, (t + j₁ * p) % N = (t + j₂ * p) % N → j₁ = j₂ := by
-      intro j₁ h1 j₂ h2 heq
-      have hz : ((j₁ : ℕ) : ZMod N) * (p : ZMod N) = ((j₂ : ℕ) : ZMod N) * (p : ZMod N) := by
-        have h : ((t + j₁ * p : ℕ) : ZMod N) = ((t + j₂ * p : ℕ) : ZMod N) :=
-          (ZMod.natCast_eq_natCast_iff' _ _ _).2 heq
-        push_cast at h; exact add_left_cancel h
-      have hunit : IsUnit (p : ZMod N) := by
-        rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-      have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hunit.mul_right_cancel hz)
-      rwa [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h
-    have walk : ∀ k ≤ N - 1,
-        f ((t + p + k * p) % N) = (f ((t + p) % N) ^^ decide (k % 2 = 1)) := by
-      intro k hk
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have hne : (t + p + k * p) % N ≠ t := fun e => by
-          have := hinj (k + 1) (by omega) 0 (by omega) (by
-            rw [show t + (k + 1) * p = t + p + k * p by ring, zero_mul, add_zero,
-              Nat.mod_eq_of_lt ht]; exact e)
-          omega
-        rw [show t + p + (k + 1) * p = (t + p + k * p) + p by ring, ← Nat.mod_add_mod,
-          go _ (Nat.mod_lt _ hNpos) hne, ih (by omega)]
-        rcases Nat.mod_two_eq_zero_or_one k with h1 | h1
-        · rw [decide_eq_false (by omega), decide_eq_true (by omega)]
-          cases f ((t + p) % N) <;> rfl
-        · rw [decide_eq_true (by omega), decide_eq_false (by omega)]
-          cases f ((t + p) % N) <;> rfl
-    have h := walk (N - 1) le_rfl
-    have end_eq : (t + p + (N - 1) * p) % N = t := by
-      rw [show t + p + (N - 1) * p = t + N * p by
-        have : p + (N - 1) * p = N * p := by
-          rw [add_comm, ← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega)]
-        rw [add_assoc, this], Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ht]
-    rw [end_eq, decide_eq_false (by omega), Bool.xor_false] at h
-    exact h
+  have flip_one {f : ℕ → Bool} {t : ℕ} :=
+    eq_of_flip (f := f) (t := t) (p := p) (show N % 2 = 1 by omega)
   set t0 := (l - 1) / g with ht0
   have hl1 : g * t0 = l - 1 := by rw [mul_comm, Nat.div_mul_cancel dL]
   have ht0_lt : t0 < N := (Nat.div_lt_iff_lt_mul (by omega)).2 (by rw [mul_comm, hNg]; omega)
@@ -945,37 +777,10 @@ theorem no_sideRedGenK {g : ℕ} {G : AddSubgroup A} {P : Equiv.Perm A} {u : A �
     rwa [Nat.mod_eq_of_lt (show 1 < N by omega)] at h
   have hinv_r_pos : 0 < inv_r := by
     by_contra h; rw [show inv_r = 0 by omega, zero_mul, Nat.zero_mod] at hinv_r; omega
-  have pos_t0 : ((N - 1) * p) % N = t0 := by
-    have h1 : (((N - 1) * p + p) : ℕ) % N = 0 := by
-      rw [show (N - 1) * p + p = N * p by
-        rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega)],
-        Nat.mul_mod_right]
-    have z : (((N - 1) * p : ℕ) : ZMod N) = ((t0 : ℕ) : ZMod N) := by
-      have z1 : (((N - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = 0 := by
-        rw [← Nat.cast_add, ← ZMod.natCast_mod, h1, Nat.cast_zero]
-      have z2 : ((t0 : ℕ) : ZMod N) + (p : ZMod N) = 0 := by
-        rw [← Nat.cast_add, ← ZMod.natCast_mod, ht0_next, Nat.cast_zero]
-      exact add_right_cancel (z1.trans z2.symm)
-    have := (ZMod.natCast_eq_natCast_iff' _ _ _).1 z
-    rwa [Nat.mod_eq_of_lt ht0_lt] at this
-  have pos_t01 : ((inv_r - 1) * p) % N = t0 + 1 := by
-    have z : (((inv_r - 1) * p : ℕ) : ZMod N) = ((t0 + 1 : ℕ) : ZMod N) := by
-      have z1 : (((inv_r - 1) * p : ℕ) : ZMod N) + (p : ZMod N) = 1 := by
-        rw [← Nat.cast_add, show (inv_r - 1) * p + p = inv_r * p by
-          rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hinv_r_pos],
-          ← ZMod.natCast_mod, hinv_r, Nat.cast_one]
-      have z2 : ((t0 + 1 : ℕ) : ZMod N) + (p : ZMod N) = 1 := by
-        rw [← Nat.cast_add, show t0 + 1 + p = (t0 + p) + 1 by omega, Nat.cast_add,
-          ← ZMod.natCast_mod, ht0_next, Nat.cast_zero, zero_add, Nat.cast_one]
-      exact add_right_cancel (z1.trans z2.symm)
-    have := (ZMod.natCast_eq_natCast_iff' _ _ _).1 z
-    rwa [Nat.mod_eq_of_lt ht01_lt] at this
-  have inj_p : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := by
-    intro t₁ h1 t₂ h2 heq
-    have hz : ((t₁ : ℕ) : ZMod N) * (p : ZMod N) = ((t₂ : ℕ) : ZMod N) * (p : ZMod N) := by
-      rw [← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff']; exact heq
-    have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hunit.mul_right_cancel hz)
-    rwa [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h
+  have pos_t0 : ((N - 1) * p) % N = t0 := last_mul_mod ht0_lt ht0_next
+  have pos_t01 : ((inv_r - 1) * p) % N = t0 + 1 :=
+    pred_mul_mod hinv_r_pos hinv_r (by omega) ht0_next
+  have inj_p : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
   let g0 : ℕ → Bool := fun t => u ((g * ((t * p) % N) + 1) • (s - r))
   have g0_step : ∀ t < N, t ≠ inv_r - 1 → t ≠ N - 1 → g0 ((t + 1) % N) = !g0 t := by
     intro t ht h1 h2; dsimp only [g0]

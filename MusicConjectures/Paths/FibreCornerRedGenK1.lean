@@ -106,15 +106,7 @@ theorem blue_constRedGenK1 {α : Type*} (F : B → α) {g : ℕ} (hg : 3 ≤ g) 
       · have hs' := f_step b (by omega) (h b (by omega) (by omega))
         rw [Nat.mod_eq_of_lt hb] at hs'
         rw [hs', ih (by omega) (by omega) fun t h1 h2 => h t h1 (by omega)]
-  have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := by
-    intro t₁ h1 t₂ h2 heq
-    have hz : ((t₁ : ℕ) : ZMod N) * (p : ZMod N) = ((t₂ : ℕ) : ZMod N) * (p : ZMod N) := by
-      rw [← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff']; exact heq
-    have : NeZero N := ⟨by omega⟩
-    have hunit : IsUnit (p : ZMod N) := by
-      rw [← ZMod.coe_unitOfCoprime p cop]; exact (ZMod.unitOfCoprime p cop).isUnit
-    have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 (hunit.mul_right_cancel hz)
-    rwa [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h
+  have inj : ∀ t₁ < N, ∀ t₂ < N, (t₁ * p) % N = (t₂ * p) % N → t₁ = t₂ := mul_mod_inj cop
   have pos_cut : ∀ q t : ℕ, t < N → q ≤ K + 1 →
       ((t : ZMod N) * (p : ZMod N) = ((l + q : ℕ) : ZMod N)) → (t * p) % N = l + q := by
     intro q t _ hq h
@@ -354,20 +346,10 @@ theorem connectedRedGenK1 {g : ℕ} (st : Steps s r) (hg : 3 ≤ g) (hodd : g % 
     (hginv : g * inv < m + 1) (hK : l + (g - 1) < m) :
     (taken s r (farBlock s r l (g - 1)) (nearBlock s r l (g - 1))).Connected ∧
       (taken s r (farBlock s r l (g - 1))ᶜ (nearBlock s r l (g - 1))ᶜ).Connected := by
-  have con : ∀ {G : SimpleGraph B} (t : B), (∀ x, G.connectedComponentMk x =
-      G.connectedComponentMk t) → G.Connected := fun {G} t h =>
-    ⟨fun x y => ConnectedComponent.exact ((h x).trans (h y).symm)⟩
   constructor
-  · refine con _ (C.red_constRedGen _ hg hodd gM hK
-      (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
-  · refine con _ (C.blue_constRedGenK1 _ hg hodd hmod3 cop inv hinv_lt hinv hginv hK
-      (fun x hx => ?_) fun x hx => ?_)
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inl ⟨rfl, hx⟩)).reachable).symm
-    · exact (ConnectedComponent.sound ((taken_adj st).2 (Or.inr (Or.inl
-        ⟨rfl, hx⟩))).reachable).symm
+  · exact connected_of_const st fun _ hs hr => ⟨_, C.red_constRedGen _ hg hodd gM hK hs hr⟩
+  · exact connected_of_const st fun _ hs hr =>
+      ⟨_, C.blue_constRedGenK1 _ hg hodd hmod3 cop inv hinv_lt hinv hginv hK hs hr⟩
 
 end Corner
 
