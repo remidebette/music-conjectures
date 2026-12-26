@@ -123,29 +123,31 @@ theorem card_filter_artinSchreier_X_pow_five_add_C [Fintype F] [DecidableEq F]
     convert hmain using 2
     congr 1; ext x; simp
   rw [hcard_eq]
+  have : CharP F 2 :=
+    (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2)
+  let : Algebra (ZMod 2) F := ZMod.algebra F 2
   have hfib : ∀ z : F, #(univ.filter fun y : F => y ^ 2 + y = z) =
       if (∃ y : F, y ^ 2 + y = z) then 2 else 0 := by
     intro z
-    by_cases h : ∃ y : F, y ^ 2 + y = z
-    · rw [ite_eq_left h]
-      obtain ⟨r, hr⟩ := h
-      have hne : r ≠ r + 1 := fun heq => one_ne_zero (by linear_combination -heq)
-      have hset : (univ.filter fun y : F => y ^ 2 + y = z) = {r, r + 1} := by
-        ext y
-        simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton]
-        constructor
-        · intro hy
-          have hfac : (y - r) * (y - (r + 1)) = 0 := by
-            linear_combination hy - hr - (y * r + y - r ^ 2 - r) * h2
-          rcases mul_eq_zero.1 hfac with h1 | h2'
-          · exact Or.inl (sub_eq_zero.1 h1)
-          · exact Or.inr (sub_eq_zero.1 h2')
-        · rintro (rfl | rfl)
-          · exact hr
-          · linear_combination hr + (r + 1) * h2
-      rw [hset, Finset.card_pair hne]
-    · rw [ite_eq_right h, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro y _ hy; exact h ⟨y, hy⟩
+    have hsub : ∀ y : F, y ^ 2 + y = z ↔ y ^ Fintype.card (ZMod 2) - y = z := fun y => by
+      rw [ZMod.card, sub_eq_add_neg, neg_eq_iff_add_eq_zero.2 (show y + y = 0 by
+        calc y + y = (2 : F) * y := by ring
+          _ = 0 := by rw [h2, zero_mul])]
+    have hcard_eq' : #(univ.filter fun y : F => y ^ 2 + y = z) =
+        Nat.card {y : F // y ^ Fintype.card (ZMod 2) - y = z} := by
+      let S : Finset F := univ.filter fun y : F => y ^ 2 + y = z
+      have hS : #S = Fintype.card {y : F // y ^ 2 + y = z} :=
+        (Fintype.card_of_subtype S (fun _ => by simp [S])).symm
+      rw [Nat.card_eq_fintype_card,
+        show #(univ.filter fun y : F => y ^ 2 + y = z) = #S from rfl, hS]
+      exact Fintype.card_congr
+        { toFun := fun ⟨y, hy⟩ => ⟨y, (hsub y).1 hy⟩
+          invFun := fun ⟨y, hy⟩ => ⟨y, (hsub y).2 hy⟩
+          left_inv := fun _ => Subtype.ext rfl
+          right_inv := fun _ => Subtype.ext rfl }
+    rw [hcard_eq', TauCeti.FiniteField.natCard_pow_card_sub_eq (F := ZMod 2) z, ZMod.card]
+    exact if_congr (SidonGenusTwoChar2Gen.HypRing.exists_artinSchreier_iff_trace_eq_zero h2 z).symm
+      rfl rfl
   have hsum : ∑ z : F, #(univ.filter fun y : F => y ^ 2 + y = z) = Fintype.card F := by
     simp_rw [Finset.card_filter]
     rw [Finset.sum_comm]

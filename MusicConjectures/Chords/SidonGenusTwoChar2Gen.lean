@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Chords.SidonGenusTwoCore
+public import TauCeti.FieldTheory.Finite.ArtinSchreier
 
 /-!
 # Sidon sets in Jacobians of arbitrary smooth characteristic-2 genus-2 curves `y² + h(x) y = f(x)`
@@ -384,6 +385,174 @@ lemma isCoprime_ordinary_split (h2 : (2 : F) = 0) (a c : F) (hc : c ≠ 0) :
   rw [hh_fac]
   exact (by simpa using hcop0 : IsCoprime (X : F[X]) g).mul_left hcop1
 
+/-- Over a finite field `F` of characteristic `2`, `w` lies in the image of `z ↦ z² + z`
+iff `Algebra.trace (ZMod 2) F w = 0` (via `TauCeti.FiniteField.natCard_pow_card_sub_eq`). -/
+lemma exists_artinSchreier_iff_trace_eq_zero [Fintype F] (h2 : (2 : F) = 0) (w : F) :
+    haveI : CharP F 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2)
+    haveI : Algebra (ZMod 2) F := ZMod.algebra F 2
+    (∃ z : F, z ^ 2 + z = w) ↔ Algebra.trace (ZMod 2) F w = 0 := by
+  have : CharP F 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2)
+  let : Algebra (ZMod 2) F := ZMod.algebra F 2
+  classical
+  have hsub : ∀ y : F, y ^ 2 + y = w ↔ y ^ Fintype.card (ZMod 2) - y = w := fun y => by
+    rw [ZMod.card, sub_eq_add_neg, neg_eq_iff_add_eq_zero.2 (field_add_self h2 y)]
+  have h0 := TauCeti.FiniteField.natCard_pow_card_sub_eq (F := ZMod 2) w
+  constructor
+  · rintro ⟨y, hy⟩
+    by_contra ht
+    rw [ite_eq_right ht] at h0
+    have hne : Nonempty {y : F // y ^ Fintype.card (ZMod 2) - y = w} := ⟨⟨y, (hsub y).1 hy⟩⟩
+    have hpos : 0 < Nat.card {y : F // y ^ Fintype.card (ZMod 2) - y = w} := Nat.card_pos
+    omega
+  · intro ht
+    rw [ite_eq_left ht] at h0
+    have hpos : 0 < Nat.card {y : F // y ^ Fintype.card (ZMod 2) - y = w} := by
+      rw [h0, ZMod.card]; decide
+    obtain ⟨⟨y, hy⟩⟩ := (Nat.card_pos_iff.1 hpos).1
+    exact ⟨y, (hsub y).2 hy⟩
+
+/-- If `d` is outside the image of `z ↦ z² + z` in a finite field of characteristic `2`, then
+every `w : F` satisfies `(∃ z, z² + z = w) ↔ ¬ (∃ z, z² + z = w + d)`. -/
+lemma exists_artinSchreier_iff_not_add [Fintype F] (h2 : (2 : F) = 0) {d : F}
+    (hd : ¬ ∃ z : F, z ^ 2 + z = d) (w : F) :
+    (∃ z : F, z ^ 2 + z = w) ↔ ¬ (∃ z : F, z ^ 2 + z = w + d) := by
+  have : CharP F 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2)
+  let : Algebra (ZMod 2) F := ZMod.algebra F 2
+  rw [exists_artinSchreier_iff_trace_eq_zero h2 w,
+    exists_artinSchreier_iff_trace_eq_zero h2 (w + d), map_add]
+  have hd_ne : Algebra.trace (ZMod 2) F d ≠ 0 :=
+    mt (exists_artinSchreier_iff_trace_eq_zero h2 d).2 hd
+  have hd1 : Algebra.trace (ZMod 2) F d = 1 := by
+    generalize Algebra.trace (ZMod 2) F d = t at hd_ne ⊢
+    fin_cases t
+    · exact absurd rfl hd_ne
+    · rfl
+  rw [hd1]
+  generalize Algebra.trace (ZMod 2) F w = t
+  decide +revert
+
+/-- **Artin–Schreier twist dichotomy (characteristic `2`):** for any smooth genus-2 curve
+`y² + h(x) y = f(x)` over a finite field `F` of characteristic `2` and any `d : F` outside the
+image of `z ↦ z² + z`, the twisted curve `y² + h(x) y = f(x) + d h(x)²` is also smooth and at
+least one of the two Jacobians carries a Babai–Sós Sidon set of size `≥ |F| / 2` (with no
+restriction on `|F|`). -/
+theorem exists_artinSchreier_twist_isBabaiSosSidon_classGroup [Fintype F] [DecidableEq F]
+    (h2 : (2 : F) = 0) (hh_ne : h ≠ 0) (hh : h.natDegree ≤ 2) (hf : f.natDegree = 5)
+    (hsm : IsCoprime h (h.derivative ^ 2 * f + f.derivative ^ 2))
+    {d : F} (hd : ¬ ∃ z : F, z ^ 2 + z = d) :
+    ∃ e : F, (e = 0 ∨ e = d) ∧
+      let f' := f + C e * h ^ 2
+      haveI : IsDomain (HypRing h f') := isDomain_of_deg h2 hh (by
+        have hlt : (C e * h ^ 2).natDegree < f.natDegree := by
+          have : (C e * h ^ 2).natDegree ≤ 4 :=
+            (natDegree_C_mul_le _ _).trans (by rw [natDegree_pow]; omega)
+          omega
+        rw [natDegree_add_eq_left_of_natDegree_lt hlt, hf])
+      haveI : IsDedekindDomain (HypRing h f') := isDedekindDomain h2 hh_ne hh (by
+        have hlt : (C e * h ^ 2).natDegree < f.natDegree := by
+          have : (C e * h ^ 2).natDegree ≤ 4 :=
+            (natDegree_C_mul_le _ _).trans (by rw [natDegree_pow]; omega)
+          omega
+        rw [natDegree_add_eq_left_of_natDegree_lt hlt, hf]) (by
+        have hp2 := poly_two_eq_zero h2
+        have hd_eq : (f + C e * h ^ 2).derivative = f.derivative := by
+          simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add,
+            derivative_pow, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, map_ofNat]
+          linear_combination C e * h * h.derivative * hp2
+        rw [hd_eq,
+          show h.derivative ^ 2 * (f + C e * h ^ 2) + f.derivative ^ 2 =
+            (h.derivative ^ 2 * f + f.derivative ^ 2) + h * (C e * h.derivative ^ 2 * h) by ring]
+        exact hsm.add_mul_left_right _)
+      ∃ S : Finset (Additive (ClassGroup (HypRing h f'))),
+        S.IsBabaiSosSidon ∧ Fintype.card F ≤ 2 * #S := by
+  classical
+  have hp2 := poly_two_eq_zero h2
+  have hf'_deg : ∀ e : F, (f + C e * h ^ 2).natDegree = 5 := fun e => by
+    have hlt : (C e * h ^ 2).natDegree < f.natDegree := by
+      have : (C e * h ^ 2).natDegree ≤ 4 :=
+        (natDegree_C_mul_le _ _).trans (by rw [natDegree_pow]; omega)
+      omega
+    rw [natDegree_add_eq_left_of_natDegree_lt hlt, hf]
+  have hf'_sm : ∀ e : F,
+      IsCoprime h (h.derivative ^ 2 * (f + C e * h ^ 2) + (f + C e * h ^ 2).derivative ^ 2) :=
+    fun e => by
+      have hd_eq : (f + C e * h ^ 2).derivative = f.derivative := by
+        simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add,
+          derivative_pow, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, map_ofNat]
+        linear_combination C e * h * h.derivative * hp2
+      rw [hd_eq,
+        show h.derivative ^ 2 * (f + C e * h ^ 2) + f.derivative ^ 2 =
+          (h.derivative ^ 2 * f + f.derivative ^ 2) + h * (C e * h.derivative ^ 2 * h) by ring]
+      exact hsm.add_mul_left_right _
+  let T0 := univ.filter fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x
+  let Td := univ.filter fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = (f + C d * h ^ 2).eval x
+  have hcover : T0 ∪ Td = univ := by
+    ext x
+    simp only [T0, Td, mem_union, mem_filter, mem_univ, true_and, iff_true]
+    by_cases hhx : h.eval x = 0
+    · left
+      have hrc : ringChar F = 2 :=
+        CharP.ringChar_of_prime_eq_zero Nat.prime_two (show ((2 : ℕ) : F) = 0 by exact_mod_cast h2)
+      have heven : 2 ∣ Fintype.card F :=
+        Nat.dvd_of_mod_eq_zero (FiniteField.even_card_of_char_two hrc)
+      refine ⟨(f.eval x) ^ (Fintype.card F / 2), ?_⟩
+      rw [hhx, zero_mul, add_zero, ← pow_mul, Nat.div_mul_cancel heven, FiniteField.pow_card]
+    · have hhx2 : h.eval x ^ 2 ≠ 0 := pow_ne_zero 2 hhx
+      have hiff : ∀ g : F[X],
+          (∃ y : F, y ^ 2 + h.eval x * y = g.eval x) ↔
+          ∃ z : F, z ^ 2 + z = g.eval x / h.eval x ^ 2 := fun g =>
+        ⟨fun ⟨y, hy⟩ => ⟨y / h.eval x, by field_simp [hhx, hhx2]; linear_combination hy⟩,
+         fun ⟨z, hz⟩ => ⟨h.eval x * z, by
+           calc (h.eval x * z) ^ 2 + h.eval x * (h.eval x * z)
+               = h.eval x ^ 2 * (z ^ 2 + z) := by ring
+             _ = h.eval x ^ 2 * (g.eval x / h.eval x ^ 2) := by rw [hz]
+             _ = g.eval x := mul_div_cancel₀ _ hhx2⟩⟩
+      rw [hiff f, hiff (f + C d * h ^ 2)]
+      have hdiv : (f + C d * h ^ 2).eval x / h.eval x ^ 2 = f.eval x / h.eval x ^ 2 + d := by
+        simp only [eval_add, eval_mul, eval_C, eval_pow]
+        rw [add_div, mul_div_cancel_right₀ d hhx2]
+      rw [hdiv]
+      by_cases h0 : ∃ z : F, z ^ 2 + z = f.eval x / h.eval x ^ 2
+      · exact Or.inl h0
+      · exact Or.inr (by
+          have := (exists_artinSchreier_iff_not_add h2 hd (f.eval x / h.eval x ^ 2)).not.1 h0
+          push Not at this; exact this)
+  have hsum : Fintype.card F ≤ #T0 + #Td := by
+    calc Fintype.card F = #(univ : Finset F) := (card_univ).symm
+      _ = #(T0 ∪ Td) := by rw [hcover]
+      _ ≤ #T0 + #Td := card_union_le T0 Td
+  by_cases hge : Fintype.card F ≤ 2 * #T0
+  · refine ⟨0, Or.inl rfl, ?_⟩
+    have : IsDomain (HypRing h (f + C 0 * h ^ 2)) := isDomain_of_deg h2 hh (hf'_deg 0)
+    have : IsDedekindDomain (HypRing h (f + C 0 * h ^ 2)) :=
+      isDedekindDomain h2 hh_ne hh (hf'_deg 0) (hf'_sm 0)
+    obtain ⟨S, hS, hcard⟩ :=
+      exists_isBabaiSosSidon_classGroup h2 hh_ne hh (hf'_deg 0) (hf'_sm 0)
+    refine ⟨S, hS, ?_⟩
+    rw [hcard]
+    have heq : (by
+        letI := Classical.decPred
+          (fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = (f + C 0 * h ^ 2).eval x)
+        exact #(univ.filter fun x : F =>
+          ∃ y : F, y ^ 2 + h.eval x * y = (f + C 0 * h ^ 2).eval x)) = #T0 := by
+      congr 1; ext x; simp [T0]
+    rw [heq]; exact hge
+  · refine ⟨d, Or.inr rfl, ?_⟩
+    have : IsDomain (HypRing h (f + C d * h ^ 2)) := isDomain_of_deg h2 hh (hf'_deg d)
+    have : IsDedekindDomain (HypRing h (f + C d * h ^ 2)) :=
+      isDedekindDomain h2 hh_ne hh (hf'_deg d) (hf'_sm d)
+    obtain ⟨S, hS, hcard⟩ :=
+      exists_isBabaiSosSidon_classGroup h2 hh_ne hh (hf'_deg d) (hf'_sm d)
+    refine ⟨S, hS, ?_⟩
+    rw [hcard]
+    have heq : (by
+        letI := Classical.decPred
+          (fun x : F => ∃ y : F, y ^ 2 + h.eval x * y = (f + C d * h ^ 2).eval x)
+        exact #(univ.filter fun x : F =>
+          ∃ y : F, y ^ 2 + h.eval x * y = (f + C d * h ^ 2).eval x)) = #Td := by
+      congr 1; ext x; simp [Td]
+    rw [heq]; omega
+
 /-- Exact affine `x`-coordinate count for `y² + (x² + x) y = x⁵ + x³ + a (x⁴ + x²) + c`:
 whenever `¬ ∃ z : F, z² + z = 1`, `2 * |S| = |F| + 2`. -/
 theorem card_filter_ordinary_split_eq [Fintype F] [DecidableEq F] (h2 : (2 : F) = 0)
@@ -398,81 +567,8 @@ theorem card_filter_ordinary_split_eq [Fintype F] [DecidableEq F] (h2 : (2 : F) 
   have hchar := field_add_self h2
   have hsub_eq_add : ∀ x y : F, x - y = x + y := fun x y => by
     rw [sub_eq_add_neg, neg_eq_iff_add_eq_zero.2 (hchar y)]
-  let φ : F →+ F := AddMonoidHom.mk' (fun z => z ^ 2 + z) (fun x y => by
-    calc (x + y) ^ 2 + (x + y) = (x ^ 2 + x) + (y ^ 2 + y) + (x * y + x * y) := by ring
-      _ = (x ^ 2 + x) + (y ^ 2 + y) := by rw [hchar (x * y), add_zero])
-  have hker_card : Fintype.card φ.ker = 2 := by
-    have hker_eq : (φ.ker : Set F) = ({0, 1} : Finset F) := by
-      ext z
-      simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, φ, AddMonoidHom.mk'_apply,
-        coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
-      constructor
-      · intro hz
-        have hfac : z * (z - 1) = 0 := by
-          rw [hsub_eq_add]; calc z * (z + 1) = z ^ 2 + z := by ring
-            _ = 0 := hz
-        rcases mul_eq_zero.1 hfac with h0 | h1
-        · exact Or.inl h0
-        · exact Or.inr (sub_eq_zero.1 h1)
-      · rintro (rfl | rfl)
-        · simp
-        · rw [one_pow, hchar 1]
-    rw [Fintype.card_of_subtype ({0, 1} : Finset F) (fun z => by
-      have : z ∈ (φ.ker : Set F) ↔ z ∈ ({0, 1} : Finset F) := by rw [hker_eq]; rfl
-      exact this.symm)]
-    exact Finset.card_pair zero_ne_one
-  have him_card : 2 * Fintype.card φ.range = Fintype.card F := by
-    have h1 := AddSubgroup.card_mul_index φ.ker
-    have h2' : φ.ker.index = Fintype.card φ.range := by
-      rw [AddSubgroup.index, ← Nat.card_eq_fintype_card,
-        Nat.card_congr (QuotientAddGroup.quotientKerEquivRange φ).toEquiv]
-    rw [Nat.card_eq_fintype_card (α := φ.ker), hker_card, h2', Nat.card_eq_fintype_card] at h1
-    exact h1
-  have hflip_as : ∀ w : F, (∃ z : F, z ^ 2 + z = w) ↔ ¬ (∃ z : F, z ^ 2 + z = w + 1) := by
-    intro w
-    constructor
-    · rintro ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩
-      refine hodd ⟨z₁ + z₂, ?_⟩
-      have := congrArg₂ (· + ·) hz₁ hz₂
-      calc (z₁ + z₂) ^ 2 + (z₁ + z₂)
-          = (z₁ ^ 2 + z₁) + (z₂ ^ 2 + z₂) + (z₁ * z₂ + z₁ * z₂) := by ring
-        _ = (z₁ ^ 2 + z₁) + (z₂ ^ 2 + z₂) := by rw [hchar (z₁ * z₂), add_zero]
-        _ = w + (w + 1) := this
-        _ = (w + w) + 1 := by abel
-        _ = 1 := by rw [hchar w, zero_add]
-    · intro hnot
-      by_contra hnw
-      have h1_not : (1 : F) ∉ φ.range := fun ⟨z, hz⟩ => hodd ⟨z, hz⟩
-      have hdisj : Disjoint (univ.filter fun u : F => u ∈ φ.range)
-          (univ.filter fun u : F => u + 1 ∈ φ.range) := by
-        rw [Finset.disjoint_filter]
-        intro u _ ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩
-        refine h1_not ⟨z₁ + z₂, ?_⟩
-        calc φ (z₁ + z₂) = φ z₁ + φ z₂ := map_add φ z₁ z₂
-          _ = u + (u + 1) := by rw [hz₁, hz₂]
-          _ = (u + u) + 1 := by abel
-          _ = 1 := by rw [hchar u, zero_add]
-      have hA : #(univ.filter fun u : F => u ∈ φ.range) = Fintype.card φ.range := by
-        rw [Fintype.card_of_subtype (univ.filter fun u : F => u ∈ φ.range) (fun _ => by simp)]
-      have hB : #(univ.filter fun u : F => u + 1 ∈ φ.range) = Fintype.card φ.range := by
-        have hbij : #(univ.filter fun u : F => u + 1 ∈ φ.range) =
-            #(univ.filter fun u : F => u ∈ φ.range) :=
-          card_bij (fun u _ => u + 1)
-            (fun u hu => by simp only [mem_filter, mem_univ, true_and] at hu ⊢; exact hu)
-            (fun _ _ _ _ he => add_right_cancel he)
-            (fun u hu => ⟨u + 1, by
-              simp only [mem_filter, mem_univ, true_and] at hu ⊢
-              rwa [add_assoc, hchar 1, add_zero],
-              by rw [add_assoc, hchar 1, add_zero]⟩)
-        rw [hbij, hA]
-      have huniv : (univ.filter fun u : F => u ∈ φ.range) ∪
-          (univ.filter fun u : F => u + 1 ∈ φ.range) = univ :=
-        eq_univ_of_card _ (by rw [card_union_of_disjoint hdisj, hA, hB]; omega)
-      have hw_mem : w ∈ (univ.filter fun u : F => u ∈ φ.range) ∪
-          (univ.filter fun u : F => u + 1 ∈ φ.range) := by rw [huniv]; exact mem_univ w
-      rcases mem_union.1 hw_mem with hL | hR
-      · exact hnw (by simpa [φ] using (mem_filter.1 hL).2)
-      · exact hnot (by simpa [φ] using (mem_filter.1 hR).2)
+  have hflip_as : ∀ w : F, (∃ z : F, z ^ 2 + z = w) ↔ ¬ (∃ z : F, z ^ 2 + z = w + 1) :=
+    exists_artinSchreier_iff_not_add h2 hodd
   let P : F → Prop := fun x => ∃ y : F, y ^ 2 + h.eval x * y = f.eval x
   have hsq_c : (c ^ (Fintype.card F / 2)) ^ 2 = c := by
     have hrc : ringChar F = 2 :=

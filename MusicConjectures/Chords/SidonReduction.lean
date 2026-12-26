@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Chords.GreenSidon
+public import CslibFrontier.Foundations.AlgebraicGeometry.EllipticCurve.Hasse
 
 /-!
 # Bounded-index subquotient reduction and fiber packing for Green's Problem 31
@@ -1319,12 +1320,108 @@ theorem abelianStatementWith_third_of_isThirdCore (K : Type) [AddCommGroup K] [F
   obtain ⟨p, m, hp, hm, ⟨e⟩⟩ := hK
   exact abelianStatementWith_third_of_addEquiv_zmod_succ_prod_pi hp hm e
 
+/-- **Hasse arithmetic corollary:** for every finite field `F` with `|F| ≥ 9` and every elliptic
+curve `W : WeierstrassCurve F`, Hasse's bound (`Cslib.ForMathlib.WeierstrassCurve.hasse_bound`)
+implies `|F| * |W(F)| ≤ 4 * (|W(F)| - 1)²` unconditionally. -/
+theorem card_mul_point_le_four_mul_sq_of_nine_le {F : Type*} [Field F] [Fintype F]
+    (hq : 9 ≤ Fintype.card F) (W : WeierstrassCurve F) [W.IsElliptic]
+    [Fintype W.toAffine.Point] :
+    Fintype.card F * Fintype.card W.toAffine.Point ≤
+      4 * (Fintype.card W.toAffine.Point - 1) ^ 2 := by
+  have hhasse := Cslib.ForMathlib.WeierstrassCurve.hasse_bound W
+  rw [Nat.card_eq_fintype_card] at hhasse
+  have hqR : (9 : ℝ) ≤ (Fintype.card F : ℝ) := by exact_mod_cast hq
+  set t : ℝ := Real.sqrt (Fintype.card F : ℝ)
+  have ht_ge3 : 3 ≤ t := by
+    rw [show (3 : ℝ) = Real.sqrt 9 by
+      rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+    exact Real.sqrt_le_sqrt hqR
+  have ht_sq : t ^ 2 = (Fintype.card F : ℝ) := Real.sq_sqrt (by positivity)
+  have hN_ge : t ^ 2 + 1 - 2 * t ≤ (Fintype.card W.toAffine.Point : ℝ) := by
+    have hR : ((Fintype.card W.toAffine.Point : ℝ) - ((Fintype.card F : ℝ) + 1)) ^ 2 ≤
+        (2 * t) ^ 2 := by
+      have hh : ((Fintype.card W.toAffine.Point : ℝ) - ((Fintype.card F : ℝ) + 1)) ^ 2 ≤
+          4 * (Fintype.card F : ℝ) := by exact_mod_cast hhasse
+      nlinarith
+    have habs := abs_le_of_sq_le_sq hR (by positivity)
+    have hneg := neg_le_of_abs_le habs
+    linarith
+  have hN_pos : 1 ≤ Fintype.card W.toAffine.Point := by
+    have : (1 : ℝ) ≤ (Fintype.card W.toAffine.Point : ℝ) := by nlinarith
+    exact_mod_cast this
+  set M : ℝ := ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ)
+  have hM_eq : M = (Fintype.card W.toAffine.Point : ℝ) - 1 := by
+    change ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) = _
+    rw [Nat.cast_sub hN_pos, Nat.cast_one]
+  have hM_ge : t ^ 2 - 2 * t ≤ M := by linarith
+  have htargetR : (Fintype.card F : ℝ) * (Fintype.card W.toAffine.Point : ℝ) ≤ 4 * M ^ 2 := by
+    have hM_eq' : (Fintype.card W.toAffine.Point : ℝ) = M + 1 := by linarith
+    rw [hM_eq', ← ht_sq]
+    have hkey : 0 ≤ (t ^ 2 - 2 * t) * (3 * t ^ 2 - 8 * t) - t ^ 2 := by
+      have hfac : (t ^ 2 - 2 * t) * (3 * t ^ 2 - 8 * t) - t ^ 2 =
+          t ^ 2 * ((t - 3) * (3 * t - 5)) := by ring
+      rw [hfac]
+      exact mul_nonneg (sq_nonneg t) (mul_nonneg (by linarith) (by linarith))
+    have hmono : (t ^ 2 - 2 * t) * (3 * t ^ 2 - 8 * t) ≤ M * (4 * M - t ^ 2) :=
+      mul_le_mul hM_ge (by linarith) (by nlinarith) (by positivity)
+    nlinarith
+  change (Fintype.card F : ℝ) * (Fintype.card W.toAffine.Point : ℝ) ≤
+    4 * ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) ^ 2 at htargetR
+  exact_mod_cast htargetR
+
+/-- Unconditional `(1 / 4) √|K|`-Sidon theorem for `GenJacTwo W.toAffine` over any finite field
+of size `≥ 9` (Hasse bound discharged via `cslib-frontier`). -/
+theorem abelianStatementWith_quarter_genJacTwo_of_nine_le {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (hq : 9 ≤ Fintype.card F) (W : WeierstrassCurve F) [W.IsElliptic]
+    [Fintype W.toAffine.Point] [DecidableEq W.toAffine.Point] :
+    AbelianStatementWith (1 / 4) (WeierstrassCurve.Affine.GenJacTwo W.toAffine) := by
+  have hW := card_mul_point_le_four_mul_sq_of_nine_le hq W
+  obtain ⟨S, hS, hScard⟩ := WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo W.toAffine
+  refine ⟨S, hS, ?_⟩
+  have hKcard : Fintype.card (WeierstrassCurve.Affine.GenJacTwo W.toAffine) ≤
+      4 * (Fintype.card W.toAffine.Point - 1) ^ 2 := by
+    rw [WeierstrassCurve.Affine.GenJacTwo.card, mul_comm]; exact hW
+  have hsqrt : Real.sqrt (Fintype.card (WeierstrassCurve.Affine.GenJacTwo W.toAffine) : ℝ) ≤
+      2 * ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      have : (Fintype.card (WeierstrassCurve.Affine.GenJacTwo W.toAffine) : ℝ) ≤
+          4 * ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) ^ 2 := by exact_mod_cast hKcard
+      linarith⟩
+  have h' : ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by
+    exact_mod_cast hScard
+  linarith
+
+/-- Unconditional `(1 / 4) √|K|`-Sidon theorem for `W.toAffine.Point × F` over any finite field
+of size `≥ 9` with `(|W(F)| : F) ≠ 0` (Hasse bound discharged via `cslib-frontier`). -/
+theorem abelianStatementWith_quarter_point_prod_of_nine_le {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (hq : 9 ≤ Fintype.card F) (W : WeierstrassCurve F) [W.IsElliptic]
+    [Fintype W.toAffine.Point] [DecidableEq W.toAffine.Point]
+    (hcard : (Fintype.card W.toAffine.Point : F) ≠ 0) :
+    AbelianStatementWith (1 / 4) (W.toAffine.Point × F) := by
+  have hW := card_mul_point_le_four_mul_sq_of_nine_le hq W
+  obtain ⟨S, hS, hScard⟩ :=
+    WeierstrassCurve.Affine.exists_isBabaiSosSidon_point_prod_field W.toAffine hcard
+  refine ⟨S, hS, ?_⟩
+  have hKcard : Fintype.card (W.toAffine.Point × F) ≤
+      4 * (Fintype.card W.toAffine.Point - 1) ^ 2 := by
+    rw [Fintype.card_prod, mul_comm]; exact hW
+  have hsqrt : Real.sqrt (Fintype.card (W.toAffine.Point × F) : ℝ) ≤
+      2 * ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      have : (Fintype.card (W.toAffine.Point × F) : ℝ) ≤
+          4 * ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) ^ 2 := by exact_mod_cast hKcard
+      linarith⟩
+  have h' : ((Fintype.card W.toAffine.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by
+    exact_mod_cast hScard
+  linarith
+
 /-- Explicit core of `(1 / 4) √|K|`-Sidon groups covering the unbounded-rank mixed-exponent
 unit-series families `(ℤ / 8) ^ m × (ℤ / 2) ^ m` and `(ℤ / 9) ^ m × (ℤ / 3) ^ (2 m)`, the
 mixed-exponent/mixed-prime polynomial-modulus family `(ℤ / 9) ^ m × (ℤ / 3) ^ m × ℤ / (3 ^ m - 1)`,
-the three unconditional genus-2 Jacobian families (`y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, and
-char-2 `y² + y = x⁵ + c`), and the elliptic generalised Jacobian families `GenJacTwo W` and
-`W.Point × F` (whenever `|F| * |W.Point| ≤ 4 * (|W.Point| - 1)²`). -/
+the four unconditional genus-2 Jacobian families (`y² = x⁵ - c`, `y² = x⁵ + a x³ + b x`, char-2
+`y² + y = x⁵ + c`, and char-2 ordinary `y² + (x² + x) y = x⁵ + x³ + a (x⁴ + x²) + c`), and the
+elliptic generalised Jacobian families `GenJacTwo W` and `W.Point × F` (unconditional for `|F| ≥ 9`
+via Hasse's bound in `cslib-frontier`). -/
 def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
   (∃ m : ℕ, 0 < m ∧ Nonempty (K ≃+ (Fin m → ZMod 8) × (Fin m → ZMod 2))) ∨
   (∃ m : ℕ, 0 < m ∧
@@ -1357,14 +1454,15 @@ def IsQuarterCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
       (Polynomial.X ^ 5 + Polynomial.X ^ 3 +
         Polynomial.C a * (Polynomial.X ^ 4 + Polynomial.X ^ 2) + Polynomial.C c))))) ∨
   (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
-    (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point),
-    Fintype.card F * Fintype.card W.Point ≤ 4 * (Fintype.card W.Point - 1) ^ 2 ∧
-    Nonempty (K ≃+ WeierstrassCurve.Affine.GenJacTwo W)) ∨
+    (W : WeierstrassCurve F) (_ : W.IsElliptic)
+    (_ : Fintype W.toAffine.Point) (_ : DecidableEq W.toAffine.Point),
+    9 ≤ Fintype.card F ∧
+    Nonempty (K ≃+ WeierstrassCurve.Affine.GenJacTwo W.toAffine)) ∨
   (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
-    (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point),
-    (Fintype.card W.Point : F) ≠ 0 ∧
-    Fintype.card F * Fintype.card W.Point ≤ 4 * (Fintype.card W.Point - 1) ^ 2 ∧
-    Nonempty (K ≃+ W.Point × F))
+    (W : WeierstrassCurve F) (_ : W.IsElliptic)
+    (_ : Fintype W.toAffine.Point) (_ : DecidableEq W.toAffine.Point),
+    9 ≤ Fintype.card F ∧ (Fintype.card W.toAffine.Point : F) ≠ 0 ∧
+    Nonempty (K ≃+ W.toAffine.Point × F))
 
 /-- Every group in `IsQuarterCore` satisfies `AbelianStatementWith (1 / 4)`. -/
 theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K] [Fintype K]
@@ -1375,8 +1473,8 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
     ⟨F, _, _, _, a, b, _, h2, hm1, hb, hdisc, ⟨e⟩⟩ |
     ⟨F, _, _, _, c, _, h2, hcop, ⟨e⟩⟩ |
     ⟨F, _, _, _, a, c, _, h2, hodd, hc, ⟨e⟩⟩ |
-    ⟨F, _, _, _, W, _, _, hW, ⟨e⟩⟩ |
-    ⟨F, _, _, _, W, _, _, hcard, hW, ⟨e⟩⟩
+    ⟨F, _, _, _, W, _, _, _, hq, ⟨e⟩⟩ |
+    ⟨F, _, _, _, W, _, _, _, hq, hcard, ⟨e⟩⟩
   · obtain ⟨S, hS, hcard⟩ := SidonUnitSeries.exists_isBabaiSosSidon_pi_zmod_eight_prod_two m hm
     refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
     have hc : Fintype.card K = (4 ^ m) ^ 2 := by
@@ -1582,33 +1680,12 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
         dsimp only [h, f] at hcnt ⊢; omega
       exact_mod_cast this
     linarith
-  · obtain ⟨S, hS, hScard⟩ := WeierstrassCurve.Affine.exists_isBabaiSosSidon_genJacTwo W
+  · obtain ⟨S, hS, hScard⟩ := abelianStatementWith_quarter_genJacTwo_of_nine_le hq W
     refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
-    rw [card_image_of_injective _ e.symm.injective]
-    have hKcard : Fintype.card K ≤ 4 * (Fintype.card W.Point - 1) ^ 2 := by
-      rw [Fintype.card_congr e.toEquiv, WeierstrassCurve.Affine.GenJacTwo.card, mul_comm]
-      exact hW
-    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) :=
-      Real.sqrt_le_iff.2 ⟨by positivity, by
-        have : (Fintype.card K : ℝ) ≤ 4 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) ^ 2 := by
-          exact_mod_cast hKcard
-        linarith⟩
-    have h' : ((Fintype.card W.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by exact_mod_cast hScard
-    linarith
-  · obtain ⟨S, hS, hScard⟩ :=
-      WeierstrassCurve.Affine.exists_isBabaiSosSidon_point_prod_field W hcard
+    rwa [card_image_of_injective _ e.symm.injective, Fintype.card_congr e.toEquiv]
+  · obtain ⟨S, hS, hScard⟩ := abelianStatementWith_quarter_point_prod_of_nine_le hq W hcard
     refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
-    rw [card_image_of_injective _ e.symm.injective]
-    have hKcard : Fintype.card K ≤ 4 * (Fintype.card W.Point - 1) ^ 2 := by
-      rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, mul_comm]
-      exact hW
-    have hsqrt : Real.sqrt (Fintype.card K : ℝ) ≤ 2 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) :=
-      Real.sqrt_le_iff.2 ⟨by positivity, by
-        have : (Fintype.card K : ℝ) ≤ 4 * ((Fintype.card W.Point - 1 : ℕ) : ℝ) ^ 2 := by
-          exact_mod_cast hKcard
-        linarith⟩
-    have h' : ((Fintype.card W.Point - 1 : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by exact_mod_cast hScard
-    linarith
+    rwa [card_image_of_injective _ e.symm.injective, Fintype.card_congr e.toEquiv]
 
 /-- **Minimal open region predicate:** finite abelian groups not covered by the elementary
 thresholds, bounded rank, prime exponent, or a bounded-index subquotient in any `1`-Sidon

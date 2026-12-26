@@ -11,6 +11,7 @@ public import Mathlib.FieldTheory.SplittingField.Construction
 public import Mathlib.LinearAlgebra.StdBasis
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.Polynomial.Basic
+public import TauCeti.FieldTheory.Finite.Irreducible.Count
 
 /-!
 # Truncated unit power series groups `U_n(𝔽_q)` and Sidon sets from irreducible polynomials
@@ -1014,37 +1015,20 @@ lemma card_monicIrred_bound {k : ℕ} (hk : 1 ≤ k) :
     omega
   omega
 
-/-- Simplified lower bound `q ^ k ≤ k * N_q(k) + 2 * q ^ (k / 2)` for every `k ≥ 1`. -/
-lemma card_monicIrred_ge {k : ℕ} (hk : 1 ≤ k) :
+/-- Simplified lower bound `q ^ k ≤ k * N_q(k) + 2 * q ^ (k / 2)` for every `k ≥ 1`,
+derived from `TauCeti.FieldTheory.Finite.Irreducible.Count`. -/
+lemma card_monicIrred_ge {k : ℕ} (_hk : 1 ≤ k) :
     (Fintype.card F) ^ k ≤ k * #(monicIrredFinset F k) + 2 * (Fintype.card F) ^ (k / 2) := by
-  set q := Fintype.card F
-  have hq : 2 ≤ q := Fintype.one_lt_card
-  have hgeom : ∑ d ∈ Icc 1 (k / 2), q ^ d ≤ 2 * q ^ (k / 2) := by
-    have hsub : ∑ d ∈ Icc 1 (k / 2), q ^ d ≤ ∑ d ∈ range (k / 2 + 1), q ^ d :=
-      Finset.sum_le_sum_of_subset fun d hd => mem_range.2 (by have := (mem_Icc.1 hd).2; omega)
-    have hsum : (∑ d ∈ range (k / 2 + 1), q ^ d) * (q - 1) = q ^ (k / 2 + 1) - 1 := by
-      have hind : ∀ t : ℕ, (∑ d ∈ range (t + 1), q ^ d) * (q - 1) = q ^ (t + 1) - 1 := fun t => by
-        induction t with
-        | zero => simp
-        | succ t ih =>
-          rw [Finset.sum_range_succ, add_mul, ih, pow_succ q (t + 1)]
-          have h1 : 1 ≤ q ^ (t + 1) := pow_pos (lt_of_lt_of_le (by norm_num) hq) _
-          have h2 : 1 ≤ q ^ (t + 1) * q := Nat.mul_pos h1 (lt_of_lt_of_le (by norm_num) hq)
-          have hq1 : 1 ≤ q := Nat.le_of_lt hq
-          zify [h1, hq1, h2]
-          ring
-      exact hind (k / 2)
-    have h2 : ∑ d ∈ range (k / 2 + 1), q ^ d ≤ 2 * q ^ (k / 2) := by
-      have hle : q ^ (k / 2 + 1) - 1 ≤ (2 * q ^ (k / 2)) * (q - 1) := by
-        rw [pow_succ]
-        have h1 : 1 ≤ q ^ (k / 2) := pow_pos (lt_of_lt_of_le (by norm_num) hq) _
-        have h2 : 1 ≤ q ^ (k / 2) * q := Nat.mul_pos h1 (lt_of_lt_of_le (by norm_num) hq)
-        have hq1 : 1 ≤ q := Nat.le_of_lt hq
-        zify [hq1, h2]
-        nlinarith
-      exact Nat.le_of_mul_le_mul_right (hsum.le.trans hle) (by omega)
-    exact hsub.trans h2
-  exact (card_monicIrred_bound F hk).trans (Nat.add_le_add_left hgeom _)
+  have hset : (monicIrredFinset F k : Set F[X]) = Polynomial.monicIrreduciblesOfDegree F k := by
+    ext g
+    simp only [Finset.mem_coe, mem_monicIrredFinset_iff, Polynomial.mem_monicIrreduciblesOfDegree_iff]
+    tauto
+  have hcard : (Polynomial.monicIrreduciblesOfDegree F k).ncard = #(monicIrredFinset F k) := by
+    rw [← hset, Set.ncard_coe_finset]
+  have h := Polynomial.pow_sub_two_mul_pow_le_mul_ncard_monicIrreduciblesOfDegree (K := F) k
+  rw [hcard, Nat.card_eq_fintype_card] at h
+  exact_mod_cast (show (Fintype.card F : ℤ) ^ k ≤
+    k * #(monicIrredFinset F k) + 2 * (Fintype.card F : ℤ) ^ (k / 2) by linarith)
 
 /-- Exact count for `k = 2`: `2 * N_q(2) = q * (q - 1)`. -/
 lemma card_monicIrred_two_ge :

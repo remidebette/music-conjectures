@@ -1,6 +1,8 @@
 module
 
 public import MusicConjectures.Chords.SidonGenusTwoCore
+public import TauCeti.FieldTheory.Finite.Nonsquare
+public import TauCeti.FieldTheory.Finite.EulerCriterion
 
 /-!
 # Sidon sets in the Jacobian `J(C)(𝔽_q)` of a genus-2 hyperelliptic curve (`char F ≠ 2`)
@@ -159,49 +161,15 @@ theorem finite_and_natCard_classGroup_le [Fintype F] [DecidableEq F]
 
 section UnconditionalFamilies
 
-/-- In a finite field of characteristic `≠ 2`, if `-1` is not a square then for every `y ≠ 0`,
-either `y` or `-y` is a square. -/
-lemma isSquare_or_isSquare_neg [Fintype F] (h2 : (2 : F) ≠ 0) (hm1 : ¬ IsSquare (-1 : F))
-    {y : F} (hy : y ≠ 0) : IsSquare y ∨ IsSquare (-y) := by
+/-- In a finite field of characteristic `≠ 2`, if `-1` is not a square then for every `y : F`,
+either `y` or `-y` is a square (corollary of `TauCeti.FiniteField.isSquare_mul_of_not_isSquare`). -/
+lemma isSquare_or_isSquare_neg [Fintype F] (_h2 : (2 : F) ≠ 0) (hm1 : ¬ IsSquare (-1 : F))
+    {y : F} (_hy : y ≠ 0) : IsSquare y ∨ IsSquare (-y) := by
   by_contra h
   push Not at h
-  obtain ⟨h1, h2'⟩ := h
-  have hrc_ne : ringChar F ≠ 2 := fun heq => h2 (by
-    have : CharP F 2 := heq ▸ ringChar.charP F
-    exact CharP.cast_eq_zero F 2)
-  have hcard_odd : Odd (Fintype.card F) := by
-    rcases Nat.even_or_odd (Fintype.card F) with hev | hodd
-    · exfalso
-      obtain ⟨n, hprime, hn⟩ := FiniteField.card F (ringChar F)
-      have hd2 : 2 ∣ (ringChar F) ^ (n : ℕ) := by rw [← hn]; exact even_iff_two_dvd.1 hev
-      have h2eq : 2 = ringChar F :=
-        (Nat.prime_dvd_prime_iff_eq Nat.prime_two hprime).1
-          (Nat.Prime.dvd_of_dvd_pow Nat.prime_two hd2)
-      exact hrc_ne h2eq.symm
-    · exact hodd
-  have hsq_half : ∀ z : F, z ≠ 0 →
-      z ^ (Fintype.card F / 2) = 1 ∨ z ^ (Fintype.card F / 2) = -1 := by
-    intro z hz
-    have hdiv_eq : Fintype.card F / 2 = (Fintype.card F - 1) / 2 := by
-      obtain ⟨k, hk⟩ := hcard_odd; omega
-    have hcard_even : Even (Fintype.card F - 1) := by
-      obtain ⟨k, hk⟩ := hcard_odd; exact ⟨k, by omega⟩
-    have hsq1 : (z ^ (Fintype.card F / 2)) ^ 2 = 1 := by
-      rw [hdiv_eq, ← pow_mul, mul_comm, Nat.mul_div_cancel' (even_iff_two_dvd.1 hcard_even)]
-      exact FiniteField.pow_card_sub_one_eq_one z hz
-    exact sq_eq_one_iff.1 hsq1
-  have hchar : ∀ z : F, z ≠ 0 → ¬ IsSquare z → z ^ (Fintype.card F / 2) = -1 := by
-    intro z hz hns
-    rcases hsq_half z hz with hpos | hneg
-    · exfalso; exact hns ((FiniteField.isSquare_iff hrc_ne hz).2 hpos)
-    · exact hneg
-  have heq : (-y) ^ (Fintype.card F / 2) = (-1) ^ (Fintype.card F / 2) *
-      y ^ (Fintype.card F / 2) := by
-    rw [← mul_pow, neg_one_mul]
-  rw [hchar (-y) (neg_ne_zero.2 hy) h2', hchar (-1) (neg_ne_zero.2 one_ne_zero) hm1,
-    hchar y hy h1] at heq
-  apply h2
-  linear_combination -heq
+  have hsq : IsSquare ((-1 : F) * y) := TauCeti.FiniteField.isSquare_mul_of_not_isSquare hm1 h.1
+  rw [neg_one_mul] at hsq
+  exact h.2 hsq
 
 /-- Over any finite field `F` with `char F ≠ 2` and `¬ IsSquare (-1 : F)` (i.e. `|F| ≡ 3 (mod 4)`),
 every odd polynomial `f` (`f(-x) = -f(x)`) has `IsSquare (f.eval x)` for at least `(|F| + 1) / 2`
@@ -362,44 +330,120 @@ lemma card_filter_isSquare_X_pow_five_sub_C [Fintype F] [DecidableEq F]
       by_cases hy : y = 0 <;> simp [hy]
     rw [hunion, Finset.card_union_of_disjoint hdisj, Finset.card_singleton]
   have hhalf : 2 * #(univ.filter fun y : F => y ≠ 0 ∧ IsSquare y) = Fintype.card F - 1 := by
-    have hsq_eq : ∀ y : F, (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y).card =
-        if y ≠ 0 ∧ IsSquare y then 2 else 0 := by
-      intro y
-      by_cases h : y ≠ 0 ∧ IsSquare y
-      · rw [ite_eq_left h]
-        obtain ⟨hy, r, hr⟩ := h
-        have hr0 : r ≠ 0 := fun h0 => hy (by rw [hr, h0, zero_mul])
-        have hne : r ≠ -r := fun heq => by
-          have : (2 : F) * r = 0 := by linear_combination heq
-          exact (mul_eq_zero.1 this).elim h2 hr0
-        have hset : (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y) = {r, -r} := by
-          ext x
-          simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, hr, ← sq]
-          constructor
-          · rintro ⟨-, hsq⟩; exact sq_eq_sq_iff_eq_or_eq_neg.1 hsq
-          · rintro (rfl | rfl)
-            · exact ⟨hr0, rfl⟩
-            · exact ⟨neg_ne_zero.2 hr0, neg_sq r⟩
-        rw [hset, Finset.card_pair hne]
-      · rw [ite_eq_right h, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro x _ ⟨hx0, hsq⟩
-        exact h ⟨by rw [← hsq]; exact pow_ne_zero 2 hx0, x, by rw [← hsq, sq]⟩
-    have hsum : ∑ y : F, (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y).card =
-        Fintype.card F - 1 := by
-      have h1 : ∑ y : F, (univ.filter fun x : F => x ≠ 0 ∧ x ^ 2 = y).card =
-          #(univ.filter fun x : F => x ≠ 0) := by
-        simp_rw [Finset.card_filter]; rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun x _ => ?_
-        by_cases hx : x ≠ 0 <;> simp [hx]
-      rw [h1]
-      have : (univ.filter fun x : F => x ≠ 0) = univ.erase 0 := by ext x; simp
-      rw [this, Finset.card_erase_of_mem (mem_univ 0), Finset.card_univ]
-    simp_rw [hsq_eq] at hsum
-    rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, smul_eq_mul,
-      mul_comm] at hsum
-    exact hsum
+    have hrc_ne : ringChar F ≠ 2 := fun heq => h2 (by
+      have : CharP F 2 := heq ▸ ringChar.charP F
+      exact CharP.cast_eq_zero F 2)
+    have htau := TauCeti.FiniteField.two_mul_natCard_range_powMonoidHom_two (F := F) hrc_ne
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at htau
+    have hcard_eq : #(univ.filter fun y : F => y ≠ 0 ∧ IsSquare y) =
+        Fintype.card (powMonoidHom 2 : Fˣ →* Fˣ).range := by
+      let S : Finset F := univ.filter fun y : F => y ≠ 0 ∧ IsSquare y
+      have hS : #S = Fintype.card {y : F // y ≠ 0 ∧ IsSquare y} :=
+        (Fintype.card_of_subtype S (fun y => by simp [S])).symm
+      rw [show #(univ.filter fun y : F => y ≠ 0 ∧ IsSquare y) = #S from rfl, hS]
+      exact Fintype.card_congr
+        { toFun := fun ⟨y, hy⟩ =>
+            ⟨Units.mk0 y hy.1, by
+              obtain ⟨r, hr⟩ := hy.2
+              have hr0 : r ≠ 0 := fun h0 => hy.1 (by rw [hr, h0, zero_mul])
+              exact ⟨Units.mk0 r hr0, Units.ext (by simp [powMonoidHom_apply, sq, hr])⟩⟩
+          invFun := fun ⟨u, hu⟩ =>
+            ⟨u.val, u.ne_zero, by
+              obtain ⟨v, hv⟩ := hu
+              refine ⟨v.val, ?_⟩
+              have := congrArg Units.val hv
+              simpa [powMonoidHom_apply, sq] using this.symm⟩
+          left_inv := fun ⟨_, _⟩ => Subtype.ext rfl
+          right_inv := fun ⟨_, _⟩ => Subtype.ext (Units.ext rfl) }
+    rwa [hcard_eq]
   have hpos : 1 ≤ Fintype.card F := Fintype.card_pos
   omega
+
+/-- **Quadratic-twist dichotomy (odd characteristic):** for any finite field `F` with
+`char F ≠ 2`, any nonsquare `d : F`, and any squarefree degree-`5` polynomial `f ∈ F[X]`, every
+`x ∈ F` has either `f(x)` or `d * f(x)` a square, so at least one of `ClassGroup (HypRing f)` and
+`ClassGroup (HypRing (C d * f))` carries a Babai–Sós Sidon set of size `≥ |F| / 2` — with no
+condition on `|F|` modulo `20`. -/
+theorem exists_twist_isBabaiSosSidon_classGroup [Fintype F] [DecidableEq F]
+    (h2 : (2 : F) ≠ 0) (hf : f.natDegree = 5) (hsqf : Squarefree f)
+    {d : F} (hd : ¬ IsSquare d) :
+    ∃ (e : F) (_ : e = 1 ∨ e = d) (he0 : e ≠ 0),
+      haveI : IsDomain (HypRing (C e * f)) :=
+        isDomain_of_natDegree_five (by rw [natDegree_C_mul he0, hf])
+      haveI : IsDedekindDomain (HypRing (C e * f)) :=
+        isDedekindDomain_of_squarefree h2 (by rw [natDegree_C_mul he0, hf])
+          (squarefree_mul_iff.2 ⟨fun _ h _ => isUnit_of_dvd_unit h
+            (isUnit_C.2 (isUnit_iff_ne_zero.2 he0)),
+            (isUnit_C.2 (isUnit_iff_ne_zero.2 he0)).squarefree, hsqf⟩)
+      ∃ S : Finset (Additive (ClassGroup (HypRing (C e * f)))),
+        S.IsBabaiSosSidon ∧ Fintype.card F ≤ 2 * #S := by
+  classical
+  have hd0 : d ≠ 0 := fun h0 => hd (h0 ▸ IsSquare.zero)
+  have hdeg_mul : ∀ e : F, e ≠ 0 → (C e * f).natDegree = 5 := fun e he => by
+    rw [natDegree_C_mul he, hf]
+  have hsqf_mul : ∀ e : F, e ≠ 0 → Squarefree (C e * f) := fun e he => by
+    have hu : IsUnit (C e : F[X]) := isUnit_C.2 (isUnit_iff_ne_zero.2 he)
+    exact squarefree_mul_iff.2 ⟨fun _ h _ => isUnit_of_dvd_unit h hu, hu.squarefree, hsqf⟩
+  let T1 := univ.filter fun x : F => IsSquare (f.eval x)
+  let Td := univ.filter fun x : F => IsSquare ((C d * f).eval x)
+  have hcover : T1 ∪ Td = univ := by
+    ext x
+    simp only [T1, Td, mem_union, mem_filter, mem_univ, true_and, eval_mul, eval_C, iff_true]
+    by_cases h1 : IsSquare (f.eval x)
+    · exact Or.inl h1
+    · exact Or.inr (TauCeti.FiniteField.isSquare_mul_of_not_isSquare hd h1)
+  have hsum : Fintype.card F ≤ #T1 + #Td := by
+    calc Fintype.card F = #(univ : Finset F) := card_univ.symm
+      _ = #(T1 ∪ Td) := by rw [hcover]
+      _ ≤ #T1 + #Td := card_union_le T1 Td
+  by_cases hge : Fintype.card F ≤ 2 * #T1
+  · refine ⟨1, Or.inl rfl, one_ne_zero, ?_⟩
+    have : IsDomain (HypRing (C 1 * f)) := isDomain_of_natDegree_five (hdeg_mul 1 one_ne_zero)
+    have : IsDedekindDomain (HypRing (C 1 * f)) :=
+      isDedekindDomain_of_squarefree h2 (hdeg_mul 1 one_ne_zero) (hsqf_mul 1 one_ne_zero)
+    obtain ⟨S, hS, hcard⟩ :=
+      exists_isBabaiSosSidon_classGroup h2 (hdeg_mul 1 one_ne_zero) (hsqf_mul 1 one_ne_zero)
+    refine ⟨S, hS, ?_⟩
+    rw [hcard]
+    have heq : (by
+        letI := Classical.decPred (fun x : F => IsSquare ((C 1 * f).eval x))
+        exact #(univ.filter fun x : F => IsSquare ((C 1 * f).eval x))) = #T1 := by
+      congr 1; ext x; simp [T1]
+    rw [heq]; exact hge
+  · refine ⟨d, Or.inr rfl, hd0, ?_⟩
+    have : IsDomain (HypRing (C d * f)) := isDomain_of_natDegree_five (hdeg_mul d hd0)
+    have : IsDedekindDomain (HypRing (C d * f)) :=
+      isDedekindDomain_of_squarefree h2 (hdeg_mul d hd0) (hsqf_mul d hd0)
+    obtain ⟨S, hS, hcard⟩ :=
+      exists_isBabaiSosSidon_classGroup h2 (hdeg_mul d hd0) (hsqf_mul d hd0)
+    refine ⟨S, hS, ?_⟩
+    rw [hcard]
+    have heq : (by
+        letI := Classical.decPred (fun x : F => IsSquare ((C d * f).eval x))
+        exact #(univ.filter fun x : F => IsSquare ((C d * f).eval x))) = #Td := by
+      congr 1; ext x; simp [Td]
+    rw [heq]; omega
+
+/-- Unconditional quadratic-twist corollary for every odd finite field `F` (no restriction on
+`|F|` modulo `20`) and every squarefree degree-`5` polynomial `f ∈ F[X]`. -/
+theorem exists_quadratic_twist_isBabaiSosSidon_classGroup [Fintype F] [DecidableEq F]
+    (h2 : (2 : F) ≠ 0) (hf : f.natDegree = 5) (hsqf : Squarefree f) :
+    ∃ (e : F) (he0 : e ≠ 0),
+      haveI : IsDomain (HypRing (C e * f)) :=
+        isDomain_of_natDegree_five (by rw [natDegree_C_mul he0, hf])
+      haveI : IsDedekindDomain (HypRing (C e * f)) :=
+        isDedekindDomain_of_squarefree h2 (by rw [natDegree_C_mul he0, hf])
+          (squarefree_mul_iff.2 ⟨fun _ h _ => isUnit_of_dvd_unit h
+            (isUnit_C.2 (isUnit_iff_ne_zero.2 he0)),
+            (isUnit_C.2 (isUnit_iff_ne_zero.2 he0)).squarefree, hsqf⟩)
+      ∃ S : Finset (Additive (ClassGroup (HypRing (C e * f)))),
+        S.IsBabaiSosSidon ∧ Fintype.card F ≤ 2 * #S := by
+  have hrc_ne : ringChar F ≠ 2 := fun heq => h2 (by
+    have : CharP F 2 := heq ▸ ringChar.charP F
+    exact CharP.cast_eq_zero F 2)
+  obtain ⟨d, hd⟩ := FiniteField.exists_nonsquare hrc_ne
+  obtain ⟨e, -, he0, hres⟩ := exists_twist_isBabaiSosSidon_classGroup h2 hf hsqf hd
+  exact ⟨e, he0, hres⟩
 
 end UnconditionalFamilies
 
