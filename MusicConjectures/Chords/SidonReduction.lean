@@ -824,6 +824,373 @@ theorem card_le_six_pow_of_mixed {m : ℕ}
     nlinarith
   omega
 
+/-! ### Explicit `m = 2` witness of size `28` (invariant under `ord4` cyclic shift) -/
+
+private def addM2 (x y : ℕ) : ℕ :=
+  let u := (x % 16) ^^^ (y % 16)
+  let a := x / 16
+  let b := y / 16
+  let r0 := (a % 3 + b % 3) % 3
+  let r1 := ((a / 3) % 3 + (b / 3) % 3) % 3
+  let r2 := ((a / 9) % 3 + (b / 9) % 3) % 3
+  let r3 := ((a / 27) % 3 + (b / 27) % 3) % 3
+  u + 16 * (r0 + 3 * r1 + 9 * r2 + 27 * r3)
+
+private def decodeM2 (x : ℕ) : (Fin 4 → ZMod 2) × (Fin 4 → ZMod 3) :=
+  (fun i => (((x % 16) / 2 ^ i.val : ℕ) : ZMod 2),
+   fun i => (((x / 16) / 3 ^ i.val : ℕ) : ZMod 3))
+
+private lemma zmod2_add_xor (a b : ℕ) (i : Fin 4) :
+    (((a ^^^ b) / 2 ^ i.val : ℕ) : ZMod 2) =
+      (((a / 2 ^ i.val : ℕ) : ZMod 2) + ((b / 2 ^ i.val : ℕ) : ZMod 2)) := by
+  have hbit : ∀ n : ℕ, ((n / 2 ^ i.val : ℕ) : ZMod 2) = if n.testBit i.val then 1 else 0 := by
+    intro n
+    rw [Nat.testBit_eq_decide_div_mod_eq]
+    have hmod : (n / 2 ^ i.val) % 2 = 0 ∨ (n / 2 ^ i.val) % 2 = 1 := by omega
+    rw [← ZMod.natCast_mod]
+    rcases hmod with h | h <;> simp [h]
+  rw [hbit (a ^^^ b), hbit a, hbit b, Nat.testBit_xor]
+  cases a.testBit i.val <;> cases b.testBit i.val <;> decide
+
+private lemma addM2_mod_16 (x y : ℕ) : addM2 x y % 16 = (x % 16) ^^^ (y % 16) := by
+  have hlt : (x % 16) ^^^ (y % 16) < 16 := by
+    apply Nat.xor_lt_two_pow (n := 4) <;> omega
+  unfold addM2
+  rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+
+private lemma addM2_div_16 (x y : ℕ) :
+    addM2 x y / 16 =
+      (x / 16 % 3 + y / 16 % 3) % 3 +
+      3 * ((x / 16 / 3 % 3 + y / 16 / 3 % 3) % 3) +
+      9 * ((x / 16 / 9 % 3 + y / 16 / 9 % 3) % 3) +
+      27 * ((x / 16 / 27 % 3 + y / 16 / 27 % 3) % 3) := by
+  have hlt : (x % 16) ^^^ (y % 16) < 16 := by
+    apply Nat.xor_lt_two_pow (n := 4) <;> omega
+  unfold addM2
+  dsimp only
+  rw [Nat.add_mul_div_left _ _ (by norm_num : 0 < 16), Nat.div_eq_of_lt hlt, zero_add]
+
+private lemma addM2_lt_1296 (x y : ℕ) : addM2 x y < 1296 := by
+  have hmod : addM2 x y % 16 < 16 := Nat.mod_lt _ (by norm_num)
+  have hdiv : addM2 x y / 16 < 81 := by
+    rw [addM2_div_16]
+    omega
+  omega
+
+private lemma decodeM2_addM2 (x y : ℕ) :
+    decodeM2 (addM2 x y) = decodeM2 x + decodeM2 y := by
+  refine Prod.ext ?_ ?_
+  · ext i
+    change ((addM2 x y % 16 / 2 ^ i.val : ℕ) : ZMod 2) =
+      ((x % 16 / 2 ^ i.val : ℕ) : ZMod 2) + ((y % 16 / 2 ^ i.val : ℕ) : ZMod 2)
+    rw [addM2_mod_16]
+    exact zmod2_add_xor (x % 16) (y % 16) i
+  · ext i
+    change ((addM2 x y / 16 / 3 ^ i.val : ℕ) : ZMod 3) =
+      ((x / 16 / 3 ^ i.val : ℕ) : ZMod 3) + ((y / 16 / 3 ^ i.val : ℕ) : ZMod 3)
+    rw [addM2_div_16]
+    have hdig : ∀ r0 r1 r2 r3 : ℕ, r0 < 3 → r1 < 3 → r2 < 3 → r3 < 3 →
+        (r0 + 3 * r1 + 9 * r2 + 27 * r3) / 1 % 3 = r0 ∧
+        (r0 + 3 * r1 + 9 * r2 + 27 * r3) / 3 % 3 = r1 ∧
+        (r0 + 3 * r1 + 9 * r2 + 27 * r3) / 9 % 3 = r2 ∧
+        (r0 + 3 * r1 + 9 * r2 + 27 * r3) / 27 % 3 = r3 := by
+      intro r0 r1 r2 r3 h0 h1 h2 h3; refine ⟨by omega, by omega, by omega, by omega⟩
+    let r0 := (x / 16 % 3 + y / 16 % 3) % 3
+    let r1 := (x / 16 / 3 % 3 + y / 16 / 3 % 3) % 3
+    let r2 := (x / 16 / 9 % 3 + y / 16 / 9 % 3) % 3
+    let r3 := (x / 16 / 27 % 3 + y / 16 / 27 % 3) % 3
+    obtain ⟨hd0, hd1, hd2, hd3⟩ := hdig r0 r1 r2 r3
+      (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num))
+      (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num))
+    fin_cases i
+    · change (((r0 + 3 * r1 + 9 * r2 + 27 * r3) / 1 : ℕ) : ZMod 3) =
+        ((x / 16 / 1 : ℕ) : ZMod 3) + ((y / 16 / 1 : ℕ) : ZMod 3)
+      rw [← ZMod.natCast_mod, hd0]
+      simp [r0, ← Nat.cast_add, ZMod.natCast_mod]
+    · change (((r0 + 3 * r1 + 9 * r2 + 27 * r3) / 3 : ℕ) : ZMod 3) =
+        ((x / 16 / 3 : ℕ) : ZMod 3) + ((y / 16 / 3 : ℕ) : ZMod 3)
+      rw [← ZMod.natCast_mod, hd1]
+      simp [r1, ← Nat.cast_add, ZMod.natCast_mod]
+    · change (((r0 + 3 * r1 + 9 * r2 + 27 * r3) / 9 : ℕ) : ZMod 3) =
+        ((x / 16 / 9 : ℕ) : ZMod 3) + ((y / 16 / 9 : ℕ) : ZMod 3)
+      rw [← ZMod.natCast_mod, hd2]
+      simp [r2, ← Nat.cast_add, ZMod.natCast_mod]
+    · change (((r0 + 3 * r1 + 9 * r2 + 27 * r3) / 27 : ℕ) : ZMod 3) =
+        ((x / 16 / 27 : ℕ) : ZMod 3) + ((y / 16 / 27 : ℕ) : ZMod 3)
+      rw [← ZMod.natCast_mod, hd3]
+      simp [r3, ← Nat.cast_add, ZMod.natCast_mod]
+
+private lemma decodeM2_injOn {x y : ℕ} (hx : x < 1296) (hy : y < 1296)
+    (heq : decodeM2 x = decodeM2 y) : x = y := by
+  have hb : ∀ i : Fin 4, (x % 16).testBit i.val = (y % 16).testBit i.val := by
+    intro i
+    have hi := congrFun (congrArg Prod.fst heq) i
+    dsimp only [decodeM2] at hi
+    rw [← ZMod.natCast_mod, ← ZMod.natCast_mod] at hi
+    have hm : (x % 16 / 2 ^ i.val) % 2 = (y % 16 / 2 ^ i.val) % 2 := by
+      have hv := congrArg ZMod.val hi
+      simpa [ZMod.val_natCast, Nat.mod_mod] using hv
+    rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, hm]
+  have hu : x % 16 = y % 16 := by
+    apply Nat.eq_of_testBit_eq
+    intro i
+    by_cases hi : i < 4
+    · exact hb ⟨i, hi⟩
+    · have hx4 : x % 16 < 2 ^ i := lt_of_lt_of_le (by omega : x % 16 < 2 ^ 4)
+        (Nat.pow_le_pow_right (by norm_num) (by omega))
+      have hy4 : y % 16 < 2 ^ i := lt_of_lt_of_le (by omega : y % 16 < 2 ^ 4)
+        (Nat.pow_le_pow_right (by norm_num) (by omega))
+      rw [Nat.testBit_lt_two_pow hx4, Nat.testBit_lt_two_pow hy4]
+  have ht : ∀ i : Fin 4, (x / 16 / 3 ^ i.val) % 3 = (y / 16 / 3 ^ i.val) % 3 := by
+    intro i
+    have hi := congrFun (congrArg Prod.snd heq) i
+    dsimp only [decodeM2] at hi
+    have hv := congrArg ZMod.val hi
+    simpa [ZMod.val_natCast] using hv
+  have h0 := ht 0
+  have h1 := ht 1
+  have h2 := ht 2
+  have h3 := ht 3
+  dsimp only [Fin.val_zero, Fin.val_one, Fin.val_two] at h0 h1 h2 h3
+  have h3' : (x / 16 / 27) % 3 = (y / 16 / 27) % 3 := by simpa using h3
+  omega
+
+private def isDisjointAdd (mask x : ℕ) : Option ℕ :=
+  if mask.testBit x then none else some (mask ||| (1 <<< x))
+
+private lemma testBit_setBit (m x k : ℕ) :
+    (m ||| (1 <<< x)).testBit k = (m.testBit k || decide (x = k)) := by
+  rw [Nat.testBit_or, Nat.testBit_shiftLeft]
+  by_cases h : x ≤ k
+  · simp only [h, decide_true, Bool.true_and]
+    by_cases he : x = k
+    · subst he; simp
+    · have hgt : 1 < 2 ^ (k - x) := by
+        have hpos : 0 < k - x := by omega
+        exact Nat.one_lt_pow hpos.ne' (by norm_num)
+      rw [Nat.testBit_lt_two_pow hgt]
+      simp [he]
+  · have : x ≠ k := by omega
+    simp [h, this]
+
+private lemma foldlM_isDisjointAdd_sound (a : ℕ) (L : List ℕ) (m m' : ℕ)
+    (hL : L.Nodup) (h : L.foldlM (fun acc b => isDisjointAdd acc (addM2 a b)) m = some m') :
+    (∀ k, m.testBit k = true → m'.testBit k = true) ∧
+    (∀ k, m'.testBit k = true → m.testBit k = true ∨ ∃ b ∈ L, addM2 a b = k) ∧
+    (∀ b ∈ L, m.testBit (addM2 a b) = false ∧ m'.testBit (addM2 a b) = true) ∧
+    (∀ b₁ ∈ L, ∀ b₂ ∈ L, addM2 a b₁ = addM2 a b₂ → b₁ = b₂) := by
+  induction L generalizing m with
+  | nil =>
+    simp only [List.foldlM_nil, pure, Option.some.injEq] at h
+    subst h
+    exact ⟨fun _ hk => hk, fun _ hk => Or.inl hk, fun _ hb => (List.not_mem_nil hb).elim,
+      fun _ hb => (List.not_mem_nil hb).elim⟩
+  | cons c rest ih =>
+    simp only [List.nodup_cons] at hL
+    simp only [List.foldlM_cons, bind, Option.bind_eq_some_iff] at h
+    obtain ⟨m1, hm1, hrest⟩ := h
+    unfold isDisjointAdd at hm1
+    by_cases hbit : m.testBit (addM2 a c) = true
+    · simp [hbit] at hm1
+    · have hbit_f : m.testBit (addM2 a c) = false := by
+        cases h' : m.testBit (addM2 a c) <;> simp_all
+      simp only [hbit_f, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hm1
+      subst hm1
+      obtain ⟨hmono, hback, hmem, hinj⟩ := ih (m ||| (1 <<< addM2 a c)) hL.2 hrest
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · intro k hk
+        exact hmono k (by rw [testBit_setBit, hk]; rfl)
+      · intro k hk
+        rcases hback k hk with hk1 | ⟨b, hb, heq⟩
+        · rw [testBit_setBit] at hk1
+          rcases (Bool.or_eq_true _ _).mp hk1 with hmk | hck
+          · exact Or.inl hmk
+          · exact Or.inr ⟨c, List.mem_cons_self, of_decide_eq_true hck⟩
+        · exact Or.inr ⟨b, List.mem_cons_of_mem c hb, heq⟩
+      · intro b hb
+        rcases List.mem_cons.1 hb with rfl | hbr
+        · exact ⟨hbit_f, hmono _ (by rw [testBit_setBit]; simp)⟩
+        · obtain ⟨hf, ht⟩ := hmem b hbr
+          rw [testBit_setBit] at hf
+          have hmf : m.testBit (addM2 a b) = false := (Bool.or_eq_false_iff.1 hf).1
+          exact ⟨hmf, ht⟩
+      · intro b₁ hb₁ b₂ hb₂ heq
+        rcases List.mem_cons.1 hb₁ with rfl | h1 <;> rcases List.mem_cons.1 hb₂ with rfl | h2
+        · rfl
+        · have hf := (hmem b₂ h2).1
+          rw [← heq, testBit_setBit] at hf
+          simp at hf
+        · have hf := (hmem b₁ h1).1
+          rw [heq, testBit_setBit] at hf
+          simp at hf
+        · exact hinj b₁ h1 b₂ h2 heq
+
+private def buildDistMask : List ℕ → ℕ → Option ℕ
+  | [], m => some m
+  | a :: rest, m =>
+    match rest.foldlM (fun acc b => isDisjointAdd acc (addM2 a b)) m with
+    | none => none
+    | some m' => buildDistMask rest m'
+
+private lemma buildDistMask_sound (L : List ℕ) (hL : L.Pairwise (· < ·)) (m m' : ℕ)
+    (h : buildDistMask L m = some m') :
+    (∀ k, m.testBit k = true → m'.testBit k = true) ∧
+    (∀ a ∈ L, ∀ b ∈ L, a < b →
+      m.testBit (addM2 a b) = false ∧ m'.testBit (addM2 a b) = true) ∧
+    (∀ a₁ ∈ L, ∀ b₁ ∈ L, ∀ a₂ ∈ L, ∀ b₂ ∈ L,
+      a₁ < b₁ → a₂ < b₂ → addM2 a₁ b₁ = addM2 a₂ b₂ → a₁ = a₂ ∧ b₁ = b₂) := by
+  induction L generalizing m with
+  | nil =>
+    simp only [buildDistMask, Option.some.injEq] at h
+    subst h
+    exact ⟨fun _ hk => hk, fun _ ha => (List.not_mem_nil ha).elim,
+      fun _ ha => (List.not_mem_nil ha).elim⟩
+  | cons a rest ih =>
+    simp only [List.pairwise_cons] at hL
+    have hnd : rest.Nodup := hL.2.imp fun hlt => ne_of_lt hlt
+    unfold buildDistMask at h
+    cases hfold : rest.foldlM (fun acc b => isDisjointAdd acc (addM2 a b)) m with
+    | none => simp [hfold] at h
+    | some m1 =>
+      simp only [hfold] at h
+      obtain ⟨hmono1, _, hmem1, hinj1⟩ := foldlM_isDisjointAdd_sound a rest m m1 hnd hfold
+      obtain ⟨hmono2, hmem2, hinj2⟩ := ih hL.2 m1 h
+      refine ⟨fun k hk => hmono2 k (hmono1 k hk), ?_, ?_⟩
+      · intro x hx y hy hxy
+        rcases List.mem_cons.1 hx with rfl | hxr <;> rcases List.mem_cons.1 hy with rfl | hyr
+        · omega
+        · obtain ⟨hf, ht⟩ := hmem1 y hyr
+          exact ⟨hf, hmono2 _ ht⟩
+        · have := hL.1 x hxr; omega
+        · obtain ⟨hf, ht⟩ := hmem2 x hxr y hyr hxy
+          have hmf : m.testBit (addM2 x y) = false := by
+            cases hm : m.testBit (addM2 x y)
+            · rfl
+            · have := hmono1 _ hm; rw [hf] at this; cases this
+          exact ⟨hmf, ht⟩
+      · intro x₁ hx₁ y₁ hy₁ x₂ hx₂ y₂ hy₂ hlt₁ hlt₂ heq
+        rcases List.mem_cons.1 hx₁ with rfl | hx₁r <;> rcases List.mem_cons.1 hx₂ with rfl | hx₂r
+        · have hy₁r : y₁ ∈ rest := (List.mem_cons.1 hy₁).resolve_left (ne_of_gt hlt₁)
+          have hy₂r : y₂ ∈ rest := (List.mem_cons.1 hy₂).resolve_left (ne_of_gt hlt₂)
+          exact ⟨rfl, hinj1 y₁ hy₁r y₂ hy₂r heq⟩
+        · have hy₁r : y₁ ∈ rest := (List.mem_cons.1 hy₁).resolve_left (ne_of_gt hlt₁)
+          have hy₂r : y₂ ∈ rest := by
+            rcases List.mem_cons.1 hy₂ with rfl | hr
+            · have := hL.1 x₂ hx₂r; omega
+            · exact hr
+          have ht1 : m1.testBit (addM2 x₁ y₁) = true := (hmem1 y₁ hy₁r).2
+          have hf2 : m1.testBit (addM2 x₂ y₂) = false := (hmem2 x₂ hx₂r y₂ hy₂r hlt₂).1
+          rw [heq] at ht1; rw [ht1] at hf2; cases hf2
+        · have hy₂r : y₂ ∈ rest := (List.mem_cons.1 hy₂).resolve_left (ne_of_gt hlt₂)
+          have hy₁r : y₁ ∈ rest := by
+            rcases List.mem_cons.1 hy₁ with rfl | hr
+            · have := hL.1 x₁ hx₁r; omega
+            · exact hr
+          have ht2 : m1.testBit (addM2 x₂ y₂) = true := (hmem1 y₂ hy₂r).2
+          have hf1 : m1.testBit (addM2 x₁ y₁) = false := (hmem2 x₁ hx₁r y₁ hy₁r hlt₁).1
+          rw [← heq] at ht2; rw [ht2] at hf1; cases hf1
+        · have hy₁r : y₁ ∈ rest := by
+            rcases List.mem_cons.1 hy₁ with rfl | hr
+            · have := hL.1 x₁ hx₁r; omega
+            · exact hr
+          have hy₂r : y₂ ∈ rest := by
+            rcases List.mem_cons.1 hy₂ with rfl | hr
+            · have := hL.1 x₂ hx₂r; omega
+            · exact hr
+          exact hinj2 x₁ hx₁r y₁ hy₁r x₂ hx₂r y₂ hy₂r hlt₁ hlt₂ heq
+
+private def noHitMask (m : ℕ) : List ℕ → Bool
+  | [] => true
+  | a :: rest => !(m.testBit (addM2 a a)) && noHitMask m rest
+
+private lemma noHitMask_sound (m : ℕ) (L : List ℕ) (h : noHitMask m L = true) :
+    ∀ a ∈ L, m.testBit (addM2 a a) = false := by
+  induction L with
+  | nil => intro _ ha; exact (List.not_mem_nil ha).elim
+  | cons x rest ih =>
+    simp only [noHitMask, Bool.and_eq_true, Bool.not_eq_true'] at h
+    intro a ha
+    rcases List.mem_cons.1 ha with rfl | hr
+    · exact h.1
+    · exact ih h.2 a hr
+
+private def checkM2 (L : List ℕ) : Bool :=
+  match buildDistMask L 0 with
+  | none => false
+  | some m => noHitMask m L
+
+private def m2Witness : List ℕ :=
+  [20, 56, 86, 116, 145, 239, 252, 279, 344, 434, 466, 655, 687, 729, 751, 830,
+   860, 883, 943, 955, 1009, 1142, 1181, 1235, 1273, 1280, 1285, 1290]
+
+/-- Explicit `m = 2` witness improving `(ℤ / 2)⁴ × (ℤ / 3)⁴` (`n = 1296`, `√n = 36`) from `27`
+to `28`, invariant under the order-`4` cyclic coordinate shift. Verified directly via kernel
+reduction of a bitmask uniqueness checker (no `native_decide`). -/
+theorem exists_isBabaiSosSidon_two_pow_four_prod_three_pow_four_28 :
+    ∃ S : Finset ((Fin 4 → ZMod 2) × (Fin 4 → ZMod 3)),
+      S.IsBabaiSosSidon ∧ #S = 28 := by
+  have hsorted : m2Witness.Pairwise (· < ·) := by decide
+  have hlt1296 : ∀ x ∈ m2Witness, x < 1296 := by decide
+  have hlen : m2Witness.length = 28 := by decide
+  have hchk : checkM2 m2Witness = true := by decide
+  unfold checkM2 at hchk
+  cases hbd : buildDistMask m2Witness 0 with
+  | none => simp [hbd] at hchk
+  | some m =>
+    simp only [hbd] at hchk
+    obtain ⟨_, hmem, hinj⟩ := buildDistMask_sound m2Witness hsorted 0 m hbd
+    have hnodbl := noHitMask_sound m m2Witness hchk
+    let S : Finset ((Fin 4 → ZMod 2) × (Fin 4 → ZMod 3)) :=
+      (m2Witness.map decodeM2).toFinset
+    have hnd_L : (m2Witness.map decodeM2).Nodup := by
+      have hnd_nat : m2Witness.Nodup := hsorted.imp fun h => ne_of_lt h
+      exact hnd_nat.map_on fun x hx y hy heq =>
+        decodeM2_injOn (hlt1296 x hx) (hlt1296 y hy) heq
+    have hcard : #S = 28 := by
+      rw [List.toFinset_card_of_nodup hnd_L, List.length_map, hlen]
+    refine ⟨S, ?_, hcard⟩
+    intro x₁ hx₁ y₁ hy₁ x₂ hx₂ y₂ hy₂ hsum
+    simp only [S, List.mem_toFinset, List.mem_map] at hx₁ hy₁ hx₂ hy₂
+    obtain ⟨a₁, ha₁, rfl⟩ := hx₁
+    obtain ⟨b₁, hb₁, rfl⟩ := hy₁
+    obtain ⟨a₂, ha₂, rfl⟩ := hx₂
+    obtain ⟨b₂, hb₂, rfl⟩ := hy₂
+    have hcomm : ∀ u v : ℕ, addM2 u v = addM2 v u := fun u v =>
+      decodeM2_injOn (addM2_lt_1296 u v) (addM2_lt_1296 v u)
+        (by rw [decodeM2_addM2, decodeM2_addM2, add_comm])
+    have heq_sum : addM2 a₁ b₁ = addM2 a₂ b₂ :=
+      decodeM2_injOn (addM2_lt_1296 a₁ b₁) (addM2_lt_1296 a₂ b₂)
+        (by rw [decodeM2_addM2, decodeM2_addM2]; exact hsum)
+    have hnot_eq_dbl : ∀ u ∈ m2Witness, ∀ v ∈ m2Witness, ∀ w ∈ m2Witness,
+        u ≠ v → addM2 u v ≠ addM2 w w := by
+      intro u hu v hv w hw huv he
+      have ht : m.testBit (addM2 u v) = true := by
+        rcases lt_or_gt_of_ne huv with hlt | hgt
+        · exact (hmem u hu v hv hlt).2
+        · rw [hcomm u v]; exact (hmem v hv u hu hgt).2
+      rw [he] at ht
+      rw [hnodbl w hw] at ht
+      cases ht
+    by_cases h1 : a₁ = b₁
+    · subst h1
+      by_cases h2 : a₂ = b₂
+      · subst h2; right; right; exact ⟨rfl, rfl⟩
+      · exact absurd heq_sum.symm (hnot_eq_dbl a₂ ha₂ b₂ hb₂ a₁ ha₁ h2)
+    · by_cases h2 : a₂ = b₂
+      · subst h2; exact absurd heq_sum (hnot_eq_dbl a₁ ha₁ b₁ hb₁ a₂ ha₂ h1)
+      · rcases lt_or_gt_of_ne h1 with h1lt | h1gt <;> rcases lt_or_gt_of_ne h2 with h2lt | h2gt
+        · obtain ⟨ea, eb⟩ := hinj a₁ ha₁ b₁ hb₁ a₂ ha₂ b₂ hb₂ h1lt h2lt heq_sum
+          left; subst ea; subst eb; exact ⟨rfl, rfl⟩
+        · obtain ⟨ea, eb⟩ := hinj a₁ ha₁ b₁ hb₁ b₂ hb₂ a₂ ha₂ h1lt h2gt
+            (heq_sum.trans (hcomm a₂ b₂))
+          right; left; subst ea; subst eb; exact ⟨rfl, rfl⟩
+        · obtain ⟨ea, eb⟩ := hinj b₁ hb₁ a₁ ha₁ a₂ ha₂ b₂ hb₂ h1gt h2lt
+            ((hcomm b₁ a₁).trans heq_sum)
+          right; left; subst ea; subst eb; exact ⟨rfl, rfl⟩
+        · obtain ⟨ea, eb⟩ := hinj b₁ hb₁ a₁ ha₁ b₂ hb₂ a₂ ha₂ h1gt h2gt
+            ((hcomm b₁ a₁).trans (heq_sum.trans (hcomm a₂ b₂)))
+          left; subst ea; subst eb; exact ⟨rfl, rfl⟩
+
 end FiberPacking
 
 /-! ## 3. Concrete reduction of Green's Problem 31 to the minimal open region -/

@@ -360,7 +360,9 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
     `ℤ / (p^m + 1) × (ℤ / p)^m`).
   - **`3`-part autocorrelation / quadric lift probes (`m = 2`):**
     - `u_v` autocorrelation (`∑ u_v(u_v - 1) ≤ 30`, `e(δ) ≤ 16`): `t = 35` is feasible
-      (`{0: 47, 1: 33, 2: 1}`); `t = 36` stalled at excess `16` in naive annealing.
+      (`{0: 47, 1: 33, 2: 1}`); `t = 36` **is also feasible** (`R = 6`, `hist = {0: 48, 1: 30, 2: 3}`,
+      `e(δ ≠ 0)` hist `{15: 26, 16: 54}`), while `R = 0` stalled at excess `4` and `R = 2` at `12` —
+      ruling out `u_v` autocorrelation alone as a disproof of `t = 36`.
     - Quadrics in `𝔽_3^4`: `H0` / `E0` (`|S| = 33`, `e(δ) ∈ {12, 15}`), `H0_nz` / `E0_nz`
       (`|S| = 32`, `e(δ) ∈ {12, 13}`, pair-sum hist `{16: 1, 6: 80}`), `N1` (`|S| = 30`,
       `e(δ) ∈ {9, 12}`, pair-sum hist `{15: 1, 6: 50, 4: 30}`). Lifting `b : S → 𝔽_2^4` stalled at
@@ -403,6 +405,10 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
       `card_le_six_pow_of_mixed`): for every `m : ℕ`, any Babai–Sós Sidon set in
       `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)` satisfies `|S| * (|S| - 1) ≤ 36 ^ m + 4 ^ m - 2`, hence
       `|S| ≤ 6 ^ m`.
+    - Explicit `m = 2` witness **formalized in Lean**
+      (`SidonReduction.exists_isBabaiSosSidon_two_pow_four_prod_three_pow_four_28`): the `ord4 cyc`
+      `28`-element set verified via pure kernel `decide` on a `Nat` bitmask checker (no
+      `native_decide`; builds in `2.7s`, standard axioms only).
     - **`m = 3` (`(ℤ / 2)⁶ × (ℤ / 3)⁶`, `n = 46656`, `√n = 216`, prior record `105` via `ord7`):**
       - Greedy full-scan symmetry search (Python): `ord6 cyc6` hit `101` (`16×6 + 2 + 2 + 1`),
         `ord6 cyc6+neg2` hit `99` (`16×6 + 2 + 1`), `ord7 g7+g7` hit `99` (`14×7 + 1`),
