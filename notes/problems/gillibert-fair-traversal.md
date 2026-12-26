@@ -877,6 +877,96 @@ change less of the tree did not end: taking off two sibling leaves next to a res
 reached, and moving a leaf from one parent to another along a chain. The tree is not proved
 to exist for any q.
 
+*Polygons along a progression: a web for every large p, and for every p when q = 5 (on paper;
+the primes below the proof by script).* Since 1 + r + … + r^(q−1) = 0, the walk x, x + 1,
+x + 1 + r, … closes after q steps, one on each axis: call it a **polygon**. (In G: apply n and
+c in turn; nc has order q.) In the coordinate z = (r − 1)x + 1 the corners of a polygon are
+y + rᵐ, m = 0, …, q − 1, for some y, and the two edges at the corner y + rᵐ have the axes
+m − 1 and m. An edge of axis m is on one polygon only, so two polygons share no edge.
+
+Fix t ≠ 0 and L, and take the L polygons y = i/t, 0 ≤ i < L. In the coordinate tz, polygon i
+has its corner m at i + trᵐ: the corners of rank m fill the interval of length L that starts
+at trᵐ. Let g₀, …, g_(q−1) be the **gaps** between the q starts trᵐ, in their order around ℤ/p.
+
+> **Polygon webs.** These L polygons form a web with two or four edges at each residue, and
+> qL edges in all, when
+> (a) L is at least every gap, and at most every sum of two gaps in a row;
+> (b) no two starts in a row are trᵐ and tr^(m+1);
+> (c) two of the gaps, a ≠ b with d = gcd(a, b), have a + b − d ≤ L, and g + d ≤ L for every
+> gap g.
+> With L ≤ 2p/(q + 1) the web is inside the bound.
+
+*Proof.* By (a) every residue is in the interval of one start, or of two starts in a row and
+no third: it is on one polygon or on two. By (b) the two corners m, m′ are then not
+neighbours, so the axes m − 1, m, m′ − 1, m′ are four different ones. Polygons i and i′ share a
+residue exactly when i′ − i is a gap, up to sign. So it remains to see that {0, …, L − 1} is
+connected by the steps g₀, …, g_(q−1). First the steps a and b alone, inside one class modulo
+d: divided by d they are coprime steps a′, b′ on at least a′ + b′ − 1 consecutive integers.
+Adding a′ modulo a′ + b′ runs through all residues in one round; left without the residue
+a′ + b′ − 1, it is a path through 0, …, a′ + b′ − 2 by steps +a′ and −b′, and any further
+integer i is tied to i − a′. So each class modulo d is connected. Now let g be any gap and
+j < d: then j + g ≤ L − 1, so the class of j is tied to the class of j + g, and the classes
+modulo d merge into the classes modulo gcd(d, g). After all the gaps the modulus divides every
+gap, so it divides their sum p, and it is smaller than p: it is 1. ∎
+
+> **Existence.** For every prime q ≥ 5 there is P(q) such that t and L with (a), (b), (c) and
+> L ≤ 2p/(q + 1) exist for every prime p ≡ 1 (mod q) with p ≥ P(q). One can take P(5) = 10⁸.
+
+*Proof.* Let Λ be the set of x in ℤ^q with ∑ xₘ = 0 and xₘ ≡ rᵐx₀ (mod p) for every m: the
+residues of trᵐ, lifted so that their sum is 0. In the lattice of all integer vectors of sum 0,
+of determinant √q, it has index p^(q−2) (x₀, …, x_(q−2) are free, and the congruence for the
+last coordinate follows from the others because the powers of r add up to 0), so its
+determinant is √q · p^(q−2), in dimension q − 1. Shifting the coordinates cyclically maps Λ to
+itself, and on the vectors of sum 0 with rational coordinates this shift is the multiplication
+by a q-th root of unity in the field ℚ(ζ_q): the q − 1 first shifts of a shortest vector v ≠ 0
+of Λ are independent, and as long as v. By Minkowski's theorem on convex bodies (in Mathlib,
+`MeasureTheory/Group/GeometryOfNumbers.lean`), |v| ≤ 2(√q · p^(q−2)/V)^(1/(q−1)), V the volume
+of the unit ball of dimension q − 1. And with q − 1 independent vectors of Λ of length at most
+ℓ, every vector of sum 0 is within ρ = (√(q−1)/2)ℓ of Λ: subtract multiples of them one after
+the other, the last first, so that each coordinate along their Gram–Schmidt directions is at
+most 1/2 in absolute value. Hence ρ ≤ C(q) · p^(1 − 1/(q−1)), and for q = 5, where V = π²/2,
+ρ ≤ 1.641 p^(3/4).
+
+Now choose where the starts should be: corner 2i mod q at rank i around ℤ/p, so that two
+starts in a row differ by 2 in m, which gives (b) since q ≥ 5; and the gaps, in this order,
+αp, Bp, βp, Bp, …, Bp with α < β and α + β + (q − 2)B = 1. Move these targets by a common
+amount so that their sum is 0 as a vector, and take the point of Λ nearest to it: it is the
+vector of residues of trᵐ for some t, each within ρ of its target. So each gap, and each sum of
+two gaps in a row, is within √2 ρ of its target (the starts keep their order as long as α
+exceeds √2 ρ/p), and the sum a + b and the difference b − a of the two special gaps are within
+2ρ of (α + β)p and (β − α)p. Take L the integer part of 2p/(q + 1). With e = ρ/p, the
+conditions hold as soon as
+
+- β − α > 2e (then a ≠ b, and d ≤ b − a ≤ (β − α + 2e)p),
+- α + β + 2e < 2/(q + 1) (then a + b − d ≤ L),
+- B + √2 e + β − α + 2e < 2/(q + 1) (then g + d ≤ L for every gap, B being the largest target),
+- α + B − √2 e ≥ 2/(q + 1) (then L is at most every sum of two gaps in a row, the smallest
+  target for such a sum being α + B: the two special gaps are not next to each other).
+
+At e = 0 and α = β = 1/(q + 1), where B = (q − 1)/((q + 1)(q − 2)), the last two lines read
+B < 2/(q + 1) and B > 1/(q + 1), and both hold strictly for q > 3. The first two then hold
+after making α and β a little smaller and a little apart, and all four survive a small e,
+that is a large p. For q = 5 take α = 0.13, β = 0.17, B = 0.7/3: for p ≥ 10⁸, e ≤ 0.01641,
+and the four lines read 0.04 > 0.0329, 0.3329 < 0.3333, 0.3294 < 0.3333 and
+0.3401 ≥ 0.3333. ∎
+
+With the lemma on webs and the equal class use above, this gives:
+
+> **Theorem (on paper).** Let q ≥ 5. For every prime p ≡ 1 (mod q) with p ≥ P(q), every
+> generating set of G whose generators outside N are all the classes of one line has a fair
+> traversal. For q = 5 this holds for every p (with the computation below).
+
+For q = 5 and p < 10⁸ it is a computation.
+[`scripts/fair_pq_polygons.cpp`](../../scripts/fair_pq_polygons.cpp) looks, for each prime, for
+t, L and the conditions (a), (b), (c), for the polygons of r and of its powers (those of rʲ are
+those of ncʲ). For q = 5 it finds them for 7,830,610 of the 7,830,658 primes p < 6 · 10⁸, the
+48 without being at most 1931, and the webs by squares above cover every p < 20000. For p < 100000 each web is also built and checked from the
+definition (2,339 webs), and its cycle followed element by element. For q = 7 it finds them for
+every prime with 84407 < p < 10⁷ (258 primes without, at most 84407; 2,724 webs below 200000
+built and checked), but there the proof starts near 10¹⁵, far above what was run, and for
+larger q farther still: between the computed range and P(q) nothing is proved. None of this is
+in Lean, and the proof has not been read by a second reader.
+
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for
 p = 11, q = 5, then 14, 4, 6, 18, 918 for p = 31, 41, 61, 71, 101 (q = 5), 12, 16, 1168 for
