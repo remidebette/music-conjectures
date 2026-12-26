@@ -836,6 +836,12 @@ among 377 primes. For q = 11 and q = 13 there is one for every prime (224 and 18
 least 4k + 1 grows from under 0.1 p below 1000 to about 0.2 p above 10000. So one staircase
 anchored at 0 is not a construction for every p.
 
+Patching each component missed by K(k) with a single vertex-disjoint square on the spare axes
+(meeting a free vertex of a component already hit by K(k)) removes that obstruction: for q = 5
+and every prime p < 5000, this hybrid F₀ ∪ K(k) ∪ {patch squares} finishes in 163/163 cases
+with n₂ at most 0.85 of the bound (q − 1)/(q + 1) p (`fair_pq_web.py hybrid`). That it always
+has enough disjoint patch squares for every p is not proved.
+
 *A tree in place of pieces to tie (on paper; the search by script).* The pieces of F₀ sit where
 r puts them. A web can instead be connected from the start: take every second edge of axis 0
 after 0 and, on the other axes, a connected graph Z on ℤ/p in which 0 has two edges and every

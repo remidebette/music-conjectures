@@ -660,6 +660,138 @@ def staircase_mode():
         print(f"q = {q:2d}, p < {limit}: single staircase K(k) connected {ok}/{tot}, fails={fails}")
 
 
+def hybrid_mode():
+    """Verify the hybrid web F_0 u K(k) u {patch squares} for q = 5, p < 5000:
+    take K(k) of size ~0.75 * max_n2 and greedily patch each missed component
+    of F_0 with a vertex-disjoint square on the spare axes meeting a hit component.
+    """
+    def is_prime(n):
+        return n > 1 and all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))
+
+    def min_gap_bound(p, a, b, d):
+        w = (a + b) % p
+        if w == 0:
+            return 0
+        inv_w = pow(w, -1, p)
+        alpha = (a * inv_w) % p
+        delta = (d * inv_w) % p
+        pts = sorted([(0, 1), (alpha, 0), (delta, 1), ((alpha + delta) % p, 0)])
+        if len({x for x, _ in pts}) < 4:
+            return 0
+        best = p
+        for i in range(4):
+            s1, e1 = pts[i]
+            s2, _ = pts[(i + 1) % 4]
+            best = min(best, (s2 - s1) % p - e1)
+        return max(0, best)
+
+    def f0_comps(p, s):
+        adj = {x: [] for x in range(p)}
+        for j in range(1, p, 2):
+            adj[j].append(j + 1)
+            adj[j + 1].append(j)
+        for j in range(1, p, 2):
+            u = (j * s) % p
+            v = ((j + 1) * s) % p
+            adj[u].append(v)
+            adj[v].append(u)
+        seen = set()
+        comp = [0] * p
+        cid = 0
+        for x in range(p):
+            if x in seen:
+                continue
+            st = [x]
+            seen.add(x)
+            comp[x] = cid
+            while st:
+                w = st.pop()
+                for z in adj[w]:
+                    if z not in seen:
+                        seen.add(z)
+                        comp[z] = cid
+                        st.append(z)
+            cid += 1
+        return cid, comp
+
+    q, limit = 5, 5000
+    ok = tot = 0
+    max_ratio = 0.0
+    for p in range(2 * q + 1, limit, 2 * q):
+        if not is_prime(p):
+            continue
+        r = next(x for x in range(2, p) if pow(x, q, p) == 1)
+        tot += 1
+        max_n2 = ((q - 1) * p) // (q + 1)
+        target_k = int(0.75 * max_n2) // 4
+        found = False
+        for s_k in (1, 2):
+            s = pow(r, s_k, p)
+            c0, comp = f0_comps(p, s)
+            spares = [pow(r, j, p) for j in range(1, q) if j != s_k][:3]
+            for a0, b0, d0 in itertools.permutations(spares):
+                for sa, sb, sd in ((1, 1, 1), (1, -1, 1), (1, 1, -1), (1, -1, -1)):
+                    a, b, d = (sa * a0) % p, (sb * b0) % p, (sd * d0) % p
+                    kl = min(target_k, min_gap_bound(p, a, b, d))
+                    if kl < 1:
+                        continue
+                    w = (a + b) % p
+                    used = set()
+                    for i in range(kl):
+                        iw = (i * w) % p
+                        used.update((iw, (a + iw) % p, (d + iw) % p, (a + d + iw) % p))
+                    kw = (kl * w) % p
+                    used.update((kw, (d + kw) % p))
+                    hit = {comp[v] for v in used}
+                    missed = set(range(c0)) - hit
+                    comp_verts = {}
+                    for x in range(p):
+                        if comp[x] in missed:
+                            comp_verts.setdefault(comp[x], []).append(x)
+                    pairs = [(a, b), (a, d), (b, d)]
+                    stuck = False
+                    while missed:
+                        mc = next(iter(missed))
+                        found_sq = None
+                        for x in comp_verts[mc]:
+                            if x in used:
+                                continue
+                            for u1, u2 in pairs:
+                                for e1 in (u1, (-u1) % p):
+                                    for e2 in (u2, (-u2) % p):
+                                        sq = (x, (x + e1) % p, (x + e2) % p, (x + e1 + e2) % p)
+                                        if len(set(sq)) == 4 and not any(v in used for v in sq):
+                                            if any(comp[v] in hit for v in sq):
+                                                found_sq = sq
+                                                break
+                                    if found_sq:
+                                        break
+                                if found_sq:
+                                    break
+                            if found_sq:
+                                break
+                        if not found_sq:
+                            stuck = True
+                            break
+                        used.update(found_sq)
+                        for v in found_sq:
+                            cv = comp[v]
+                            if cv in missed:
+                                missed.remove(cv)
+                                hit.add(cv)
+                    if not stuck and len(used) - 1 <= max_n2:
+                        found = True
+                        max_ratio = max(max_ratio, (len(used) - 1) / max_n2)
+                        break
+                if found:
+                    break
+            if found:
+                break
+        assert found, (p, r)
+        ok += 1
+    print(f"q = {q}, p < {limit}: hybrid K(k) + patch squares {ok}/{tot}, max n_2/bound = {max_ratio:.4f}")
+
+
 def main():
     sys.setrecursionlimit(100000)
     if len(sys.argv) == 2 and sys.argv[1] == "classes":
@@ -670,6 +802,8 @@ def main():
         four_cycles_mode()
     elif len(sys.argv) == 2 and sys.argv[1] == "staircase":
         staircase_mode()
+    elif len(sys.argv) == 2 and sys.argv[1] == "hybrid":
+        hybrid_mode()
     elif len(sys.argv) == 5 and sys.argv[1] in ("web", "tree", "forward"):
         q, lo, hi = (int(x) for x in sys.argv[2:])
         {"web": web_mode, "tree": tree_mode, "forward": forward_mode}[sys.argv[1]](q, lo, hi)
