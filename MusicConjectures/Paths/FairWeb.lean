@@ -234,26 +234,7 @@ theorem exists_cosetPath_of_list {S : Finset G} {L : List G} (hnd : L.Nodup) (hm
   obtain ⟨h3, h4⟩ := hstep i (by have := mem_range.1 hi; omega)
   rw [← sum_colours_mem S F (g := (L.getD i 1)⁻¹ * L.getD (i + 1) 1)]
   · exact sum_congr rfl fun c _ => by push_cast; rfl
-  · rcases h4 with h4 | h4
-    · exact mem_colours.2 ⟨_, h4, h3, rfl⟩
-    · exact mem_colours.2 ⟨_, h4, inv_ne_one.2 h3, by rw [inv_inv, pair_comm]⟩
-
-/-- A sum over the colours, each counted with its elements, is a sum over the steps. -/
-theorem sum_card_colours (S : Finset G) (F : Finset G → ℚ)
-    [DecidablePred (· ∈ steps (S : Set G))] :
-    ∑ c ∈ colours S, (c.card : ℚ) * F c =
-      ∑ g ∈ univ.filter (· ∈ steps (S : Set G)), F {g, g⁻¹} := by
-  have h1 : univ.filter (· ∈ steps (S : Set G)) = (colours S).biUnion id := by
-    ext g
-    simp only [mem_filter, mem_univ, true_and, mem_biUnion, id]
-    refine ⟨fun ⟨h1, h2⟩ => ?_, fun ⟨c, hc, hg⟩ => mem_steps_of_mem_colour hc hg⟩
-    rcases h2 with h2 | h2
-    · exact ⟨_, mem_colours.2 ⟨g, h2, h1, rfl⟩, mem_insert_self _ _⟩
-    · exact ⟨_, mem_colours.2 ⟨_, h2, inv_ne_one.2 h1, rfl⟩, by simp⟩
-  rw [h1, sum_biUnion (t := id) fun c hc c' hc' h => colours_disjoint S c hc c' hc' h]
-  refine sum_congr rfl fun c hc => ?_
-  rw [id, ← nsmul_eq_mul, ← sum_const]
-  exact sum_congr rfl fun g hg => by rw [← colour_eq hc hg]
+  · exact pair_mem_colours ⟨h3, h4⟩
 
 end Lists
 
@@ -374,14 +355,7 @@ theorem IsPQ.fair_of_web [NeZero p] (h : IsPQ p q φ) (hp : p.Prime) (hqp : q < 
     push Not at hcon
     have : H = ⊥ := (Subgroup.eq_bot_iff_forall H).2 hcon
     rw [this, Subgroup.card_bot] at hH; omega
-  have hcz : Subgroup.zpowers c = H := by
-    have hle : Subgroup.zpowers c ≤ H := Subgroup.zpowers_le.2 hcH
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    have hdvd := Subgroup.card_dvd_of_le hle
-    rw [hH] at hdvd ⊢
-    rcases (Nat.dvd_prime hq.1).1 hdvd with h0 | h0
-    · exact absurd (Subgroup.zpowers_eq_bot.1 (Subgroup.card_eq_one.1 h0)) hc1
-    · exact h0.ge
+  have hcz := zpowers_eq_of_prime_card hH hq.1 hcH hc1
   have hco : orderOf c = q := by rw [← Nat.card_zpowers, hcz, hH]
   have hc : φ c ≠ 1 := fun h1 => hqp.ne (hco.symm.trans (h.orderOf_ker hp h1 hc1))
   have hcq := h.pow_eq_one hc
@@ -455,17 +429,7 @@ theorem IsPQ.fair_of_web [NeZero p] (h : IsPQ p q φ) (hp : p.Prime) (hqp : q < 
         (q * (p - 1) : ℚ) * E n + (q - 1) * E (zpw c k) ≤ 0 := by
       intro k hk
       have hk0 := (mem_erase.1 hk).1
-      obtain ⟨w, hw, hcnt⟩ := h.exists_path_ker hp (Γ := steps (S : Set G)) hn hnS.1
-        (hHker _ (hzH k) (hz1 k hk0)) hnS (hcS k hk0)
-      have hcol : ∀ g ∈ steps (S : Set G), ({g, g⁻¹} : Finset G) ∈ colours S := by
-        intro g hg
-        rcases hg.2 with h2 | h2
-        · exact mem_colours.2 ⟨_, h2, hg.1, rfl⟩
-        · exact mem_colours.2 ⟨_, h2, inv_ne_one.2 hg.1, by rw [inv_inv, pair_comm]⟩
-      have h1 := hno w hw
-      rwa [sum_colours_two S F n (zpw c k) (q * (p - 1)) (q - 1) _ (hcol _ hnS) (hcol _ (hcS k hk0))
-        fun x _ => by
-          rw [hcnt x]; push_cast [Nat.cast_sub hq.1.pos, Nat.cast_sub hp.pos]; ring] at h1
+      exact h.path_ker_nonpos hp hno hnS hn (hcS k hk0) (hHker _ (hzH k) (hz1 k hk0))
     have h2 := sum_nonpos h1
     rw [sum_add_distrib, sum_const, card_erase_of_mem (mem_univ _), card_univ, ZMod.card,
       nsmul_eq_mul, Nat.cast_sub hq.1.pos, ← mul_sum, Nat.cast_one, ← mul_add] at h2

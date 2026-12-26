@@ -1,12 +1,9 @@
 module
 
-public import Mathlib.Data.Int.ModEq
-public import Mathlib.Data.Nat.GCD.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.SplitIfs
 
 /-!
 # A turning order of `ℤ/p`

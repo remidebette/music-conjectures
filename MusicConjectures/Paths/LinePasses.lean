@@ -3,7 +3,6 @@ module
 public import MusicConjectures.Paths.OrderingAverage
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Field.ZMod
-public import Mathlib.Algebra.Order.Star.Rat
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
@@ -126,12 +125,6 @@ section One
 
 variable {q : ℕ} [hq : Fact q.Prime]
 
-theorem ne_neg_self_of_odd (hq3 : 3 ≤ q) {d : ZMod q} (hd : d ≠ 0) : d ≠ -d := fun h => by
-  have h1 : ((2 : ℕ) : ZMod q) * d = 0 := by push_cast; linear_combination h
-  have h2 := (ZMod.natCast_eq_zero_iff 2 q).1 ((mul_eq_zero.1 h1).resolve_right hd)
-  have := Nat.le_of_dvd two_pos h2
-  omega
-
 /-- **The path heavy in one class.** For `i ≠ j` and `s ≠ 0` in `ℤ/q` there is a Hamiltonian path
 from `i` to `j` of the complete graph on `ℤ/q` with `q - 2` edges of the class of `s` and one of the
 class of `j - i` (so `q - 1` of the class of `s` when `j - i = ± s`): in units of `s` from `i`, with
@@ -203,7 +196,7 @@ theorem heavy_convex (hq3 : 3 ≤ q) {d : ZMod q} (hd : d ≠ 0) {y : ZMod q →
       ∀ f : ZMod q → ℚ, (∀ x, f (-x) = f x) →
         ∑ s ∈ univ.erase 0, t s * ((q - 2) * f s + f d) = (∑ s ∈ univ.erase 0, y s * f s) / 2 := by
   have hq3' : (3 : ℚ) ≤ q := by exact_mod_cast hq3
-  have hdd : d ≠ -d := ne_neg_self_of_odd hq3 hd
+  have hdd : d ≠ -d := ZMod.ne_neg_self (hq.1.odd_of_ne_two (by omega)) hd
   let δ : ZMod q → ℚ := fun s => if s ∈ ({d, -d} : Finset (ZMod q)) then 1 else 0
   have hδ : ∀ g : ZMod q → ℚ, ∑ s ∈ univ.erase 0, δ s * g s = g d + g (-d) := by
     intro g
@@ -370,7 +363,7 @@ theorem balance {q : ℕ} [Fact q.Prime] (hq : 3 < q) {f : ZMod q → ℚ} (hf :
       rcases hs' with rfl | rfl
       · exact mem_erase.2 ⟨hx, mem_univ _⟩
       · exact mem_erase.2 ⟨neg_ne_zero.2 hx, mem_univ _⟩
-    rw [sum_pair (ne_neg_self_of_odd hq.le hx), hf] at h1
+    rw [sum_pair (ZMod.ne_neg_self (Fact.out (p := q.Prime) |>.odd_of_ne_two (by omega)) hx), hf] at h1
     linarith
   have hK : (n₁ + 2 * n₂ / (q - 3)) * (f s₀ - H / 2) ≤ ∑ k ∈ K, w k * f (d k) := by
     rw [← hwK, sum_mul]

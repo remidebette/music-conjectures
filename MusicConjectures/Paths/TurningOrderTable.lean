@@ -1,8 +1,6 @@
 module
 
 public import MusicConjectures.Paths.TurningOrder
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Nat.Bitwise
 
 /-!
 # Turning orders of `ℤ/p` read from a table

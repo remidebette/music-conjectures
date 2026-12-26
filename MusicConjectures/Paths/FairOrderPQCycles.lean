@@ -49,24 +49,22 @@ variable {φ : G →* Multiplicative (ZMod q)} [hq : Fact q.Prime]
 
 omit [Fintype G] [DecidableEq G] in
 theorem map_pow_q (x : G) : φ x ^ q = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
+  simpa using pow_card_eq_one' (x := φ x)
+
+theorem orderOf_residue {z : Multiplicative (ZMod q)} (hz : z ≠ 1) : orderOf z = q :=
+  orderOf_eq_prime (by simpa using pow_card_eq_one' (x := z)) hz
 
 /-- Powers of a residue other than `1`, below `q`, are different. -/
 theorem pow_inj {z : Multiplicative (ZMod q)} (hz : z ≠ 1) {i j : ℕ} (hi : i < q) (hj : j < q)
-    (h : z ^ i = z ^ j) : i = j := by
-  have h' := congrArg Multiplicative.toAdd h
-  rw [toAdd_pow, toAdd_pow, nsmul_eq_mul, nsmul_eq_mul] at h'
-  have hz' : z.toAdd ≠ 0 := fun h0 => hz (Multiplicative.toAdd.injective h0)
-  have := mul_right_cancel₀ hz' h'
-  rwa [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at this
+    (h : z ^ i = z ^ j) : i = j :=
+  pow_injOn_Iio_orderOf (by rwa [orderOf_residue hz]) (by rwa [orderOf_residue hz]) h
 
 /-- Every residue is a power of a residue other than `1`. -/
 theorem exists_pow_eq {z : Multiplicative (ZMod q)} (hz : z ≠ 1) (y : Multiplicative (ZMod q)) :
     ∃ k < q, z ^ k = y := by
-  have hz' : z.toAdd ≠ 0 := fun h0 => hz (Multiplicative.toAdd.injective h0)
-  refine ⟨(y.toAdd / z.toAdd).val, ZMod.val_lt _, Multiplicative.toAdd.injective ?_⟩
-  rw [toAdd_pow, nsmul_eq_mul, ZMod.natCast_zmod_val, div_mul_cancel₀ _ hz']
+  have h := mem_powers_iff_mem_range_orderOf.1 (mem_powers_of_prime_card (p := q) (g' := y)
+    (by simp) hz)
+  simpa [orderOf_residue hz] using h
 
 omit [DecidableEq G] in
 /-- An element outside the kernel has `q`-th power `1`. -/
@@ -79,18 +77,25 @@ theorem IsPQ.index_ker (h : IsPQ p q φ) (hp : p.Prime) : φ.ker.index = q := by
   rw [h.card_ker, Nat.card_eq_fintype_card, h.card, mul_comm] at this
   exact Nat.eq_of_mul_eq_mul_left hp.pos this
 
-omit [DecidableEq G] in
+omit [Fintype G] [DecidableEq G] in
+/-- An element other than `1` of a subgroup of prime order generates it. -/
+theorem zpowers_eq_of_prime_card {H : Subgroup G} (hc : Nat.card H = p) (hp : p.Prime) {g : G}
+    (hg : g ∈ H) (h1 : g ≠ 1) : Subgroup.zpowers g = H := by
+  have : Fact p.Prime := ⟨hp⟩
+  have h := congrArg (Subgroup.map H.subtype) (zpowers_eq_top_of_prime_card hc (g := ⟨g, hg⟩)
+    fun h => h1 (congrArg Subtype.val h))
+  rwa [MonoidHom.map_zpowers, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
+
+omit [Fintype G] [DecidableEq G] in
 /-- A nontrivial element of the kernel generates it. -/
 theorem zpowers_eq_ker (hc : Nat.card φ.ker = p) (hp : p.Prime) {ν : G} (hν : φ ν = 1)
-    (h1 : ν ≠ 1) :
-    Subgroup.zpowers ν = φ.ker := by
-  have hle : Subgroup.zpowers ν ≤ φ.ker := Subgroup.zpowers_le.2 hν
-  apply Subgroup.eq_of_le_of_card_ge hle
-  have hdvd := Subgroup.card_dvd_of_le hle
-  rw [hc] at hdvd ⊢
-  rcases (Nat.dvd_prime hp).1 hdvd with h0 | h0
-  · exact absurd (Subgroup.zpowers_eq_bot.1 (Subgroup.card_eq_one.1 h0)) h1
-  · exact h0.ge
+    (h1 : ν ≠ 1) : Subgroup.zpowers ν = φ.ker :=
+  zpowers_eq_of_prime_card hc hp hν h1
+
+omit [DecidableEq G] in
+theorem IsPQ.orderOf_ker (h : IsPQ p q φ) (hp : p.Prime) {n : G} (hn : φ n = 1) (hn1 : n ≠ 1) :
+    orderOf n = p := by
+  rw [← Nat.card_zpowers, zpowers_eq_ker h.card_ker hp hn hn1, h.card_ker]
 
 omit [DecidableEq G] in
 /-- For `d` outside the kernel and `ν ≠ 1` in it, `d⁻¹ ν d ν ≠ 1`: otherwise `d²` commutes
@@ -293,7 +298,7 @@ theorem IsPQ.exists_path_ker (h : IsPQ p q φ) (hp : p.Prime) {Γ : Set G} {n s 
     (hn : φ n = 1) (hn1 : n ≠ 1) (hs : φ s ≠ 1) (hnΓ : n ∈ Γ) (hsΓ : s ∈ Γ) :
     ∃ c, IsCosetPath Γ ⊤ c ∧ ∀ x : Finset G, cnt x c (Fintype.card G - 1) =
       q * (p - 1) * (if n ∈ x then 1 else 0) + (q - 1) * (if s ∈ x then 1 else 0) := by
-  have hord : orderOf n = p := by rw [← Nat.card_zpowers, zpowers_eq_ker h.card_ker hp hn hn1, h.card_ker]
+  have hord := h.orderOf_ker hp hn hn1
   have hpath : IsCosetPath Γ φ.ker (fun i => n ^ i) := by
     refine ⟨pow_zero n, fun i _ => ?_, fun i _ => φ.ker.pow_mem hn i, fun i hi j hj hij => ?_⟩
     · simpa [pow_succ] using hnΓ

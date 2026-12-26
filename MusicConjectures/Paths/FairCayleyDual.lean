@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Paths.FairDihedral
+public import MusicConjectures.Paths.FairColours
 public import TauCeti.Geometry.Convex.Cone.FiniteDuality
 
 /-!
@@ -8,8 +8,7 @@ public import TauCeti.Geometry.Convex.Cone.FiniteDuality
 
 For a finite group `G` and a set `S` of generators, a family of Hamiltonian paths of the Cayley
 graph with nonnegative rational weights whose weighted colour counts are proportional to the
-sizes of the colours `{g, g⁻¹}` gives a fair traversal: average over the left translations
-(`fair_of_cosetPaths`) and clear the denominators. By Farkas' lemma such weights exist exactly
+sizes of the colours `{g, g⁻¹}` gives a fair traversal (`fair_of_weights`, `FairColours.lean`). By Farkas' lemma such weights exist exactly
 when no weighting of the colours prevents them: **`fair_of_dual`** asks, for every `F` on the
 colours with `0 < ∑ |c| F c`, for one Hamiltonian path along which `F` has a positive sum. So the
 weights need not be written down.
@@ -82,40 +81,9 @@ theorem fair_of_dual (S : Finset G) (hγ : ∃ γ ∈ S, γ ≠ 1)
     have := LinearMap.congr_fun hw (Pi.single c 1)
     simpa [A, B, C, LinearMap.sum_apply, Pi.single_apply] using this
   choose p hp hpc using fun v : J => v.2
-  -- clear denominators
-  set D := ∏ v, (w v).den with hD
-  have hDpos : 0 < D := prod_pos fun v _ => (w v).den_pos
-  choose m hm using fun v => exists_nat_eq_mul (hw0 v) (dvd_prod_of_mem (fun v => (w v).den)
-    (mem_univ v))
-  rw [← hD] at hm
-  have hcount : ∀ γ ∈ S, γ ≠ 1 → ∑ v, m v * (cnt {γ, γ⁻¹} (p v) (Fintype.card G - 1) *
-      (3 - ({γ, γ⁻¹} : Finset G).card)) = 2 * D := by
-    intro γ hγS hγ1
-    have hc : ({γ, γ⁻¹} : Finset G) ∈ colours S := mem_colours.2 ⟨γ, hγS, hγ1, rfl⟩
-    have h3 : ((3 - ({γ, γ⁻¹} : Finset G).card : ℕ) : ℚ) * ({γ, γ⁻¹} : Finset G).card = 2 := by
-      obtain ⟨h1, h2⟩ := card_colour hc
-      interval_cases ({γ, γ⁻¹} : Finset G).card <;> norm_num
-    have hq : ((∑ v, m v * (cnt {γ, γ⁻¹} (p v) (Fintype.card G - 1) *
-        (3 - ({γ, γ⁻¹} : Finset G).card)) : ℕ) : ℚ) = ((2 * D : ℕ) : ℚ) := by
-      rw [Nat.cast_sum]
-      have hv := hval ⟨_, hc⟩
-      calc ∑ v, ((m v * (cnt {γ, γ⁻¹} (p v) (Fintype.card G - 1) *
-            (3 - ({γ, γ⁻¹} : Finset G).card)) : ℕ) : ℚ)
-          = ∑ v, D * ((3 - ({γ, γ⁻¹} : Finset G).card : ℕ) : ℚ) *
-              (w v * ((v.1 ⟨_, hc⟩ : ℕ) : ℚ)) := by
-            refine sum_congr rfl fun v _ => ?_
-            rw [Nat.cast_mul, Nat.cast_mul, hm, ← hpc v ⟨_, hc⟩]; ring
-        _ = ((2 * D : ℕ) : ℚ) := by
-            rw [← mul_sum, hv, Nat.cast_mul]
-            linear_combination (D : ℚ) * h3
-    exact_mod_cast hq
-  obtain ⟨γ, hγS, hγ1⟩ := hγ
-  refine fair_of_cosetPaths S p hp m (2 * D) (by omega) ?_ hcount
-  by_contra hj
-  simp only [not_exists, not_lt, Nat.le_zero] at hj
-  have := hcount γ hγS hγ1
-  simp only [hj, zero_mul, sum_const_zero] at this
-  omega
+  refine fair_of_weights S hγ p hp hw0 one_pos fun c hc => ?_
+  rw [one_mul, ← hval ⟨c, hc⟩]
+  exact sum_congr rfl fun v _ => by rw [hpc v ⟨c, hc⟩]
 
 /-- A closed Hamiltonian walk of the Cayley graph, as a periodic sequence of vertices with steps
 in `Γ`. -/
@@ -143,12 +111,7 @@ omit [DecidableEq G] in
 /-- A cycle is injective on every window of `|G|` steps. -/
 theorem IsCosetCycle.window {Γ : Set G} {c : ℕ → G} (hc : IsCosetCycle Γ c) (t : ℕ) :
     ∀ i < Fintype.card G, ∀ j < Fintype.card G, c (t + i) = c (t + j) → i = j := by
-  have hmod : ∀ k, c (k % Fintype.card G) = c k := by
-    intro k
-    conv_rhs => rw [← Nat.mod_add_div k (Fintype.card G)]
-    induction k / Fintype.card G with
-    | zero => simp
-    | succ n ih => rw [Nat.mul_succ, ← add_assoc, hc.per, ← ih]
+  have hmod : ∀ k, c (k % Fintype.card G) = c k := Function.Periodic.map_mod_nat hc.per
   intro i hi j hj h
   rw [← hmod (t + i), ← hmod (t + j)] at h
   have := hc.inj _ (Nat.mod_lt _ Fintype.card_pos) _ (Nat.mod_lt _ Fintype.card_pos) h
@@ -200,18 +163,5 @@ theorem exists_path_of_cycle {Γ : Set G} {c : ℕ → G} (hc : IsCosetCycle Γ 
   rw [h2] at h1
   have h3 : (0 : ℚ) < ((N - 1 : ℕ) : ℚ) := by exact_mod_cast (by omega : 0 < N - 1)
   exact absurd (mul_pos h3 hpos) (not_lt.2 h1)
-
-omit [Fintype G] in
-/-- The colours containing `g`: only `{g, g⁻¹}`. -/
-theorem sum_colours_mem (S : Finset G) (F : Finset G → ℚ) {g : G}
-    (hg : ({g, g⁻¹} : Finset G) ∈ colours S) :
-    ∑ c ∈ colours S, (if g ∈ c then 1 else 0) * F c = F {g, g⁻¹} := by
-  rw [sum_eq_single_of_mem _ hg]
-  · simp
-  · intro c hc hne
-    have : g ∉ c := fun h => hne (by
-      obtain ⟨x, -, -, rfl⟩ := mem_colours.1 hc
-      exact (pair_eq_of_mem h).symm)
-    simp [this]
 
 end FairCayley

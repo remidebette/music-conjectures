@@ -41,22 +41,6 @@ variable {G : Type*} [Group G] {p q : ℕ}
 
 variable [Fintype G] [DecidableEq G]
 
-/-- An enumeration of the group with steps in `Γ`, moved to start at `1`, is a Hamiltonian path
-with the same count of each colour. -/
-theorem isCosetPath_translate {Γ : Set G} {f : ℕ → G}
-    (hstep : ∀ i, i + 1 < Fintype.card G → (f i)⁻¹ * f (i + 1) ∈ Γ)
-    (hinj : ∀ i < Fintype.card G, ∀ j < Fintype.card G, f i = f j → i = j) :
-    IsCosetPath Γ ⊤ (fun i => (f 0)⁻¹ * f i) ∧
-      ∀ (x : Finset G) (M : ℕ), cnt x (fun i => (f 0)⁻¹ * f i) M = cnt x f M := by
-  have hs : ∀ i, ((f 0)⁻¹ * f i)⁻¹ * ((f 0)⁻¹ * f (i + 1)) = (f i)⁻¹ * f (i + 1) := fun i => by
-    group
-  refine ⟨⟨inv_mul_cancel _, fun i hi => ?_, fun _ _ => Subgroup.mem_top _, fun i hi j hj h => ?_⟩,
-    fun x M => by simp only [cnt, hs]⟩
-  · rw [card_top] at hi
-    simp only [hs]; exact hstep i hi
-  · rw [card_top] at hi hj
-    exact hinj i hi j hj (mul_left_cancel h)
-
 section Line
 
 variable {φ : G →* Multiplicative (ZMod q)} [hq : Fact q.Prime]
@@ -195,35 +179,18 @@ theorem IsPQ.fair_of_line (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 
   have hself : ∀ g : G, g ∈ ({g, g⁻¹} : Finset G) := fun g => mem_insert_self _ _
   have hself' : ∀ g : G, g⁻¹ ∈ ({g, g⁻¹} : Finset G) := fun g =>
     mem_insert_of_mem (mem_singleton_self _)
-  -- a colour lies in the kernel or outside it
-  let O := (colours S).filter fun c => ∀ x ∈ c, φ x ≠ 1
-  let M := (colours S).filter fun c => ¬ ∀ x ∈ c, φ x ≠ 1
-  have hOS : O ⊆ colours S := filter_subset _ _
-  have hMS : M ⊆ colours S := filter_subset _ _
-  have hO : ∀ c ∈ O, ∀ x ∈ c, φ x ≠ 1 := fun c hc => (mem_filter.1 hc).2
-  have hM : ∀ c ∈ M, ∀ x ∈ c, φ x = 1 := by
-    intro c hc x hx
-    obtain ⟨hcS, hex⟩ := mem_filter.1 hc
-    by_contra h1
-    refine hex fun y hy => ?_
-    rw [colour_eq hcS hx] at hy
-    simp only [mem_insert, mem_singleton] at hy
-    rcases hy with rfl | rfl
-    · exact h1
-    · rwa [map_inv, Ne, inv_eq_one]
-  have hO1 : 1 ≤ O.card := card_pos.2 ⟨{s0, s0⁻¹}, mem_filter.2
-    ⟨mem_colours.2 ⟨s0, hs0S, fun h1 => hs0 (by rw [h1, map_one]), rfl⟩, fun x hx => by
-      simp only [mem_insert, mem_singleton] at hx
-      rcases hx with rfl | rfl
-      · exact hs0
-      · rwa [map_inv, Ne, inv_eq_one]⟩⟩
-  have hM1 : 1 ≤ M.card := card_pos.2 ⟨{n0, n0⁻¹}, mem_filter.2
-    ⟨mem_colours.2 ⟨n0, hn0S, hn01, rfl⟩, fun hall => hall n0 (hself n0) hn0⟩⟩
-  have hMcard : 2 * M.card + 1 ≤ p := by
-    have := two_mul_card_colours h hp hp2 hq2 hMS φ.ker (fun c hc x hx => hM c hc x hx) {1}
-      (by simp) (fun c hc x hx => by
-        rw [mem_singleton]; rintro rfl; exact one_notMem_colour (hMS hc) hx)
-    rwa [h.card_ker, card_singleton] at this
+  -- the colours in the kernel and outside it
+  have hO1 : 1 ≤ (outColours φ S).card := card_pos.2 ⟨_, pair_mem_outColours hs0S hs0⟩
+  have hM1 : 1 ≤ (kerColours φ S).card := card_pos.2 ⟨_, pair_mem_kerColours hn0S hn01 hn0⟩
+  have hMcard := h.card_kerColours (S := S) hp hp2 hq2
+  have i1 := h.sum_ker_nonpos hp hno
+  rw [h.sum_card_mul hp hp2 hq2] at hF
+  have hOS : outColours φ S ⊆ colours S := outColours_subset
+  have hMS : kerColours φ S ⊆ colours S := kerColours_subset
+  have hO : ∀ c ∈ outColours φ S, ∀ x ∈ c, φ x ≠ 1 := fun c hc x hx => map_ne_one_of_mem hc hx
+  have hM : ∀ c ∈ kerColours φ S, ∀ x ∈ c, φ x = 1 := fun c hc x hx => map_eq_one_of_mem hc hx
+  set O := outColours φ S
+  set M := kerColours φ S
   have hOcard : 2 * O.card + 1 ≤ q := by
     have := two_mul_card_colours h hp hp2 hq2 hOS H (fun c hc x hx => by
         obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 (hOS hc)
@@ -235,16 +202,7 @@ theorem IsPQ.fair_of_line (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 
       (by simp [one_mem]) (fun c hc x hx => by
         rw [mem_singleton]; rintro rfl; exact one_notMem_colour (hOS hc) hx)
     rwa [hH, card_singleton] at this
-  -- the two kinds of paths
-  have hker : ∀ m ∈ M, ∀ c ∈ O, (q * (p - 1) : ℚ) * F m + (q - 1) * F c ≤ 0 := by
-    intro m hm c hc
-    obtain ⟨n, -, hn1, rfl⟩ := mem_colours.1 (hMS hm)
-    obtain ⟨s, -, -, rfl⟩ := mem_colours.1 (hOS hc)
-    obtain ⟨w, hw, hcnt⟩ := h.exists_path_ker hp (Γ := Γ) (hM _ hm n (hself n)) hn1
-      (hO _ hc s (hself s)) (hΓ _ (hMS hm) _ (hself n)) (hΓ _ (hOS hc) _ (hself s))
-    have h1 := hno w hw
-    rwa [sum_colours_two S F n s (q * (p - 1)) (q - 1) _ (hMS hm) (hOS hc) fun x _ => by
-      rw [hcnt x]; push_cast [Nat.cast_sub hq0, Nat.cast_sub hp.pos]; ring] at h1
+  -- the paths that walk the cosets of the line
   have hline : ∀ m ∈ M, ∀ c ∈ O, (p - 1 : ℚ) * F m + (p * (q - 1)) * F c ≤ 0 := by
     intro m hm c hc
     obtain ⟨n, -, hn1, rfl⟩ := mem_colours.1 (hMS hm)
@@ -256,22 +214,7 @@ theorem IsPQ.fair_of_line (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 
     rwa [sum_colours_two S F n s (p - 1) (p * (q - 1)) _ (hMS hm) (hOS hc) fun x hx => by
       rw [hcnt x (inv_mem_colour hx) (inv_mem_colour hx)]
       push_cast [Nat.cast_sub hq0, Nat.cast_sub hp.pos]; ring] at h1
-  have hdouble : ∀ α β : ℚ, (∀ m ∈ M, ∀ c ∈ O, α * F m + β * F c ≤ 0) →
-      O.card * α * ∑ m ∈ M, F m + M.card * β * ∑ c ∈ O, F c ≤ 0 := by
-    intro α β hαβ
-    have : ∑ m ∈ M, ∑ c ∈ O, (α * F m + β * F c) ≤ 0 :=
-      sum_nonpos fun m hm => sum_nonpos fun c hc => hαβ m hm c hc
-    simp only [sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum] at this
-    linarith
-  have i1 := hdouble _ _ hker
-  have i2 := hdouble _ _ hline
-  have htot : ∑ c ∈ colours S, (c.card : ℚ) * F c = 2 * (∑ m ∈ M, F m + ∑ c ∈ O, F c) := by
-    rw [add_comm, show ∑ c ∈ O, F c + ∑ c ∈ M, F c = ∑ c ∈ colours S, F c from
-      sum_filter_add_sum_filter_not _ _ F, mul_sum]
-    refine sum_congr rfl fun c hc => ?_
-    obtain ⟨g, -, hg, rfl⟩ := mem_colours.1 hc
-    rw [card_pair (h.ne_inv hp hp2 hq2 hg)]; norm_num
-  rw [htot] at hF
+  have i2 := sum_pairs_nonpos hline
   set X := ∑ m ∈ M, F m
   set Y := ∑ c ∈ O, F c
   have hM' : 2 * (M.card : ℚ) + 1 ≤ p := by exact_mod_cast hMcard

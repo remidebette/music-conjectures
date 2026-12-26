@@ -1,8 +1,6 @@
 module
 
 public import Mathlib.GroupTheory.IndexNormal
-public import Mathlib.GroupTheory.Perm.Cycle.Type
-public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import MusicConjectures.Paths.FairOrderPQCycles
 
 /-!
@@ -44,20 +42,6 @@ open Finset FairCayley
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {p q : ℕ}
   {φ : G →* Multiplicative (ZMod q)} [hq : Fact q.Prime]
-
-omit [Fintype G] in
-theorem inv_mem_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) {x : G} :
-    x⁻¹ ∈ c ↔ x ∈ c := by
-  obtain ⟨g, -, -, rfl⟩ := mem_colours.1 hc
-  simp only [mem_insert, mem_singleton, inv_eq_iff_eq_inv, inv_inv]
-  exact or_comm
-
-omit [Fintype G] in
-/-- A colour is `{x, x⁻¹}` for each of its elements `x`. -/
-theorem colour_eq {S : Finset G} {c : Finset G} (hc : c ∈ colours S) {x : G} (hx : x ∈ c) :
-    c = {x, x⁻¹} := by
-  obtain ⟨g, -, -, rfl⟩ := mem_colours.1 hc
-  exact (pair_eq_of_mem hx).symm
 
 omit [DecidableEq G] in
 /-- There is no involution: the order is odd. -/
@@ -200,15 +184,105 @@ theorem sum_outside_nonpos (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2
     have hL3' : 2 * (L.card : ℚ) + 3 ≤ q := by exact_mod_cast hL3
     nlinarith [mul_le_mul_of_nonneg_right hL3' hA.le]
 
+/-! ### The colours in the kernel and outside it -/
+
+section KerOut
+
+variable (φ) in
+/-- The colours of `S` outside the kernel. -/
+def outColours (S : Finset G) : Finset (Finset G) := (colours S).filter fun c => ∀ x ∈ c, φ x ≠ 1
+
+variable (φ) in
+/-- The colours of `S` in the kernel. -/
+def kerColours (S : Finset G) : Finset (Finset G) :=
+  (colours S).filter fun c => ¬ ∀ x ∈ c, φ x ≠ 1
+
+variable {S : Finset G}
+
+theorem outColours_subset : outColours φ S ⊆ colours S := filter_subset _ _
+
+theorem kerColours_subset : kerColours φ S ⊆ colours S := filter_subset _ _
+
+theorem map_ne_one_of_mem {c : Finset G} (hc : c ∈ outColours φ S) {x : G} (hx : x ∈ c) :
+    φ x ≠ 1 := (mem_filter.1 hc).2 x hx
+
 omit [Fintype G] in
-/-- The sum of a weighting `F` of the colours along a cycle or path that uses two colours. -/
-theorem sum_colours_two (S : Finset G) (F : Finset G → ℚ) (g g' : G) (u v : ℚ) (m : Finset G → ℕ)
-    (hg : ({g, g⁻¹} : Finset G) ∈ colours S) (hg' : ({g', g'⁻¹} : Finset G) ∈ colours S)
-    (hm : ∀ x ∈ colours S,
-      (m x : ℚ) = u * (if g ∈ x then 1 else 0) + v * (if g' ∈ x then 1 else 0)) :
-    ∑ x ∈ colours S, (m x : ℚ) * F x = u * F {g, g⁻¹} + v * F {g', g'⁻¹} := by
-  rw [← sum_colours_mem S F hg, ← sum_colours_mem S F hg', mul_sum, mul_sum, ← sum_add_distrib]
-  exact sum_congr rfl fun x hx => by rw [hm x hx]; ring
+theorem map_pair_ne_one {s : G} (hs : φ s ≠ 1) : ∀ x ∈ ({s, s⁻¹} : Finset G), φ x ≠ 1 := by
+  intro x hx
+  simp only [mem_insert, mem_singleton] at hx
+  rcases hx with rfl | rfl
+  · exact hs
+  · rwa [map_inv, Ne, inv_eq_one]
+
+theorem map_eq_one_of_mem {c : Finset G} (hc : c ∈ kerColours φ S) {x : G} (hx : x ∈ c) :
+    φ x = 1 := by
+  obtain ⟨hcS, hex⟩ := mem_filter.1 hc
+  by_contra h1
+  exact hex (colour_eq hcS hx ▸ map_pair_ne_one h1)
+
+theorem pair_mem_outColours {s : G} (hs : s ∈ S) (h1 : φ s ≠ 1) :
+    ({s, s⁻¹} : Finset G) ∈ outColours φ S :=
+  mem_filter.2 ⟨mem_colours.2 ⟨s, hs, fun h2 => h1 (by rw [h2, map_one]), rfl⟩, map_pair_ne_one h1⟩
+
+theorem pair_mem_kerColours {n : G} (hn : n ∈ S) (hn1 : n ≠ 1) (h1 : φ n = 1) :
+    ({n, n⁻¹} : Finset G) ∈ kerColours φ S :=
+  mem_filter.2 ⟨mem_colours.2 ⟨n, hn, hn1, rfl⟩, fun h => h n (mem_insert_self _ _) h1⟩
+
+theorem IsPQ.card_kerColours (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2) :
+    2 * (kerColours φ S).card + 1 ≤ p := by
+  have := two_mul_card_colours h hp hp2 hq2 (kerColours_subset (φ := φ) (S := S)) φ.ker
+    (fun c hc x hx => map_eq_one_of_mem hc hx) {1} (by simp) (fun c hc x hx => by
+      rw [mem_singleton]; rintro rfl; exact one_notMem_colour (kerColours_subset hc) hx)
+  rwa [h.card_ker, card_singleton] at this
+
+/-- Every colour has two elements. -/
+theorem IsPQ.sum_card_mul (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    (F : Finset G → ℚ) : ∑ c ∈ colours S, (c.card : ℚ) * F c =
+      2 * (∑ m ∈ kerColours φ S, F m + ∑ c ∈ outColours φ S, F c) := by
+  rw [add_comm, show ∑ c ∈ outColours φ S, F c + ∑ c ∈ kerColours φ S, F c = ∑ c ∈ colours S, F c
+    from sum_filter_add_sum_filter_not _ _ F, mul_sum]
+  refine sum_congr rfl fun c hc => ?_
+  obtain ⟨g, -, hg, rfl⟩ := mem_colours.1 hc
+  rw [card_pair (h.ne_inv hp hp2 hq2 hg)]; norm_num
+
+omit [Group G] [Fintype G] [DecidableEq G] hq in
+/-- An inequality for every pair of a colour of `M` and one of `O`, summed. -/
+theorem sum_pairs_nonpos {M O : Finset (Finset G)} {F : Finset G → ℚ} {α β : ℚ}
+    (h : ∀ m ∈ M, ∀ c ∈ O, α * F m + β * F c ≤ 0) :
+    O.card * α * ∑ m ∈ M, F m + M.card * β * ∑ c ∈ O, F c ≤ 0 := by
+  have : ∑ m ∈ M, ∑ c ∈ O, (α * F m + β * F c) ≤ 0 :=
+    sum_nonpos fun m hm => sum_nonpos fun c hc => h m hm c hc
+  simp only [sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum] at this
+  linarith
+
+/-- **The weight of the paths that walk the cosets of the kernel** (`IsPQ.exists_path_ker`). -/
+theorem IsPQ.path_ker_nonpos (h : IsPQ p q φ) (hp : p.Prime) {F : Finset G → ℚ}
+    (hno : ∀ w, IsCosetPath (steps (S : Set G)) ⊤ w →
+      ∑ c ∈ colours S, (cnt c w (Fintype.card G - 1) : ℚ) * F c ≤ 0)
+    {n s : G} (hnS : n ∈ steps (S : Set G)) (hn : φ n = 1) (hsS : s ∈ steps (S : Set G))
+    (hs : φ s ≠ 1) : (q * (p - 1) : ℚ) * F {n, n⁻¹} + (q - 1) * F {s, s⁻¹} ≤ 0 := by
+  obtain ⟨w, hw, hcnt⟩ := h.exists_path_ker hp hn hnS.1 hs hnS hsS
+  have h1 := hno w hw
+  rwa [sum_colours_two S F n s (q * (p - 1)) (q - 1) _ (pair_mem_colours hnS)
+    (pair_mem_colours hsS) fun x _ => by
+      rw [hcnt x]; push_cast [Nat.cast_sub hq.1.pos, Nat.cast_sub hp.pos]; ring] at h1
+
+/-- These paths, for all the colours at once. -/
+theorem IsPQ.sum_ker_nonpos (h : IsPQ p q φ) (hp : p.Prime) {F : Finset G → ℚ}
+    (hno : ∀ w, IsCosetPath (steps (S : Set G)) ⊤ w →
+      ∑ c ∈ colours S, (cnt c w (Fintype.card G - 1) : ℚ) * F c ≤ 0) :
+    (outColours φ S).card * (q * (p - 1) : ℚ) * ∑ m ∈ kerColours φ S, F m +
+      (kerColours φ S).card * (q - 1) * ∑ c ∈ outColours φ S, F c ≤ 0 := by
+  refine sum_pairs_nonpos fun m hm c hc => ?_
+  obtain ⟨n, -, -, rfl⟩ := mem_colours.1 (kerColours_subset hm)
+  obtain ⟨s, -, -, rfl⟩ := mem_colours.1 (outColours_subset hc)
+  have hn : n ∈ ({n, n⁻¹} : Finset G) := mem_insert_self _ _
+  have hs : s ∈ ({s, s⁻¹} : Finset G) := mem_insert_self _ _
+  exact h.path_ker_nonpos hp hno (mem_steps_of_mem_colour (kerColours_subset hm) hn)
+    (map_eq_one_of_mem hm hn) (mem_steps_of_mem_colour (outColours_subset hc) hs)
+    (map_ne_one_of_mem hc hs)
+
+end KerOut
 
 /-- **The theorem, for a map onto `ℤ/q`.** -/
 theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2) (S : Finset G)
@@ -238,8 +312,6 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (h.pow_eq_one hd0) fun h1 => hd0 (by rw [h1, map_one])
   obtain ⟨s0, hs0S, hs0, -⟩ := hline' _ hd0q
-  have hmem : ∀ s ∈ S, φ s ≠ 1 → ({s, s⁻¹} : Finset G) ∈ colours S := fun s hs h1 =>
-    mem_colours.2 ⟨s, hs, fun h2 => h1 (by rw [h2, map_one]), rfl⟩
   refine fair_of_dual S ⟨s0, hs0S, fun h1 => hs0 (by rw [h1, map_one])⟩ fun F hF => ?_
   by_contra hno
   simp only [not_exists, not_and, not_lt] at hno
@@ -254,16 +326,11 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
     obtain ⟨p', hp', hpos⟩ := exists_path_of_cycle hc hG1 _ F (not_le.1 hcon)
     exact absurd hpos (not_lt.2 (hno p' hp'))
   have hppos : (0 : ℚ) < p := by exact_mod_cast hp.pos
-  let O := (colours S).filter fun c => ∀ x ∈ c, φ x ≠ 1
-  let M := (colours S).filter fun c => ¬ ∀ x ∈ c, φ x ≠ 1
-  have hOS : O ⊆ colours S := filter_subset _ _
-  have hO : ∀ c ∈ O, ∀ x ∈ c, φ x ≠ 1 := fun c hc => (mem_filter.1 hc).2
+  let O := outColours φ S
+  have hOS : O ⊆ colours S := outColours_subset
+  have hO : ∀ c ∈ O, ∀ x ∈ c, φ x ≠ 1 := fun c hc x hx => map_ne_one_of_mem hc hx
   have hOmem : ∀ s ∈ S, φ s ≠ 1 → ({s, s⁻¹} : Finset G) ∈ O := fun s hs h1 =>
-    mem_filter.2 ⟨hmem s hs h1, fun x hx => by
-      simp only [mem_insert, mem_singleton] at hx
-      rcases hx with rfl | rfl
-      · exact h1
-      · rwa [map_inv, Ne, inv_eq_one]⟩
+    pair_mem_outColours hs h1
   have hself : ∀ g : G, g ∈ ({g, g⁻¹} : Finset G) := fun g => mem_insert_self _ _
   have hself' : ∀ g : G, g⁻¹ ∈ ({g, g⁻¹} : Finset G) := fun g =>
     mem_insert_of_mem (mem_singleton_self _)
@@ -290,45 +357,11 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
       by_contra hcon
       nlinarith [mul_pos hppos (not_le.1 hcon)]
   -- the colours in the kernel
-  have hMker : ∀ c ∈ M, ∀ x ∈ c, φ x = 1 := by
-    intro c hc x hx
-    obtain ⟨hcS, hex⟩ := mem_filter.1 hc
-    by_contra h1
-    refine hex fun y hy => ?_
-    rw [colour_eq hcS hx] at hy
-    simp only [mem_insert, mem_singleton] at hy
-    rcases hy with rfl | rfl
-    · exact h1
-    · rwa [map_inv, Ne, inv_eq_one]
-  have hMS : M ⊆ colours S := filter_subset _ _
-  have hMcard : 2 * M.card + 1 ≤ p := by
-    have := two_mul_card_colours h hp hp2 hq2 hMS φ.ker (fun c hc x hx => hMker c hc x hx) {1}
-      (by simp) (fun c hc x hx => by
-        rw [mem_singleton]; rintro rfl; exact one_notMem_colour (hMS hc) hx)
-    rwa [h.card_ker, card_singleton] at this
+  have hMcard := h.card_kerColours (S := S) hp hp2 hq2
   have hOcard : 1 ≤ O.card := card_pos.2 ⟨_, hOmem s0 hs0S hs0⟩
-  have hpath : ∀ m ∈ M, ∀ c ∈ O, (q * (p - 1) : ℚ) * F m + (q - 1) * F c ≤ 0 := by
-    intro m hm c hc
-    obtain ⟨n, -, hn1, rfl⟩ := mem_colours.1 (hMS hm)
-    obtain ⟨s, -, -, rfl⟩ := mem_colours.1 (hOS hc)
-    obtain ⟨w, hw, hcnt⟩ := h.exists_path_ker hp (Γ := Γ) (hMker _ hm n (hself n)) hn1
-      (hO _ hc s (hself s)) (hΓ _ (hMS hm) _ (hself n)) (hΓ _ (hOS hc) _ (hself s))
-    have h1 := hno w hw
-    rwa [sum_colours_two S F n s (q * (p - 1)) (q - 1) _ (hMS hm) (hOS hc) fun x _ => by
-      rw [hcnt x]; push_cast [Nat.cast_sub hq0, Nat.cast_sub hp.pos]; ring] at h1
-  have hdouble : (O.card : ℚ) * (q * (p - 1)) * ∑ m ∈ M, F m +
-      M.card * (q - 1) * ∑ c ∈ O, F c ≤ 0 := by
-    have : ∑ m ∈ M, ∑ c ∈ O, ((q * (p - 1) : ℚ) * F m + (q - 1) * F c) ≤ 0 :=
-      sum_nonpos fun m hm => sum_nonpos fun c hc => hpath m hm c hc
-    simp only [sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum] at this
-    linarith
-  have htot : ∑ c ∈ colours S, (c.card : ℚ) * F c = 2 * (∑ c ∈ O, F c + ∑ c ∈ M, F c) := by
-    rw [show ∑ c ∈ O, F c + ∑ c ∈ M, F c = ∑ c ∈ colours S, F c from
-      sum_filter_add_sum_filter_not _ _ F, mul_sum]
-    refine sum_congr rfl fun c hc => ?_
-    obtain ⟨g, -, hg, rfl⟩ := mem_colours.1 hc
-    rw [card_pair (h.ne_inv hp hp2 hq2 hg)]; norm_num
-  rw [htot] at hF
+  have hdouble := h.sum_ker_nonpos hp hno
+  rw [h.sum_card_mul hp hp2 hq2] at hF
+  set M := kerColours φ S
   set X := ∑ m ∈ M, F m
   set Y := ∑ c ∈ O, F c
   have hM' : 2 * (M.card : ℚ) + 1 ≤ p := by exact_mod_cast hMcard
@@ -345,7 +378,7 @@ theorem IsPQ.fair (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 
           apply mul_nonneg <;> linarith
   have hKpos : (0 : ℚ) < O.card * (q * (p - 1)) := by
     apply mul_pos (by linarith); apply mul_pos <;> linarith
-  have h1 := mul_pos hKpos (by linarith : 0 < Y + X)
+  have h1 := mul_pos hKpos (by linarith : 0 < X + Y)
   nlinarith [mul_nonneg (sub_nonneg.2 hle) (neg_nonneg.2 hOsum)]
 
 omit [DecidableEq G] in

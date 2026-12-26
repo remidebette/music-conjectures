@@ -114,6 +114,7 @@ public import MusicConjectures.Paths.Data.TurningOrderData
 public import MusicConjectures.Paths.FairOrderPQSmall
 public import MusicConjectures.Paths.OrderingAverage
 public import MusicConjectures.Paths.LinePasses
+public import MusicConjectures.Paths.FairColours
 public import MusicConjectures.Paths.FairOrderPQCoords
 public import MusicConjectures.Paths.FairWeb
 public import MusicConjectures.Paths.ChangeDrills

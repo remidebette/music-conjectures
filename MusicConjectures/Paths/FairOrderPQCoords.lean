@@ -59,8 +59,7 @@ theorem IsPQ.exists_conj (h : IsPQ p q φ) (hp : p.Prime) {n c : G} (hn : φ n =
     (hc : φ c ≠ 1) : ∃ r : ZMod p, r ≠ 1 ∧ r ^ q = 1 ∧
       ∀ (i : ℕ) (y : ZMod p), c ^ i * zpw n y = zpw n (r ^ i * y) * c ^ i := by
   have hne : NeZero p := ⟨hp.ne_zero⟩
-  have hord : orderOf n = p := by
-    rw [← Nat.card_zpowers, zpowers_eq_ker h.card_ker hp hn hn1, h.card_ker]
+  have hord := h.orderOf_ker hp hn hn1
   have hnp : n ^ p = 1 := hord ▸ pow_orderOf_eq_one n
   obtain ⟨r, hr⟩ : ∃ r : ZMod p, zpw n r = c * n * c⁻¹ := by
     have h1 : c * n * c⁻¹ ∈ Subgroup.zpowers n := by
@@ -88,10 +87,6 @@ theorem IsPQ.exists_conj (h : IsPQ p q φ) (hp : p.Prime) {n c : G} (hn : φ n =
 
 /-- The element of coordinates `(a, k)`. -/
 def pt (n c : G) (a : ZMod p) (k : ZMod q) : G := zpw n a * zpw c k
-
-theorem IsPQ.orderOf_ker (h : IsPQ p q φ) (hp : p.Prime) {n : G} (hn : φ n = 1) (hn1 : n ≠ 1) :
-    orderOf n = p := by
-  rw [← Nat.card_zpowers, zpowers_eq_ker h.card_ker hp hn hn1, h.card_ker]
 
 /-- The coordinates name each element once. -/
 theorem IsPQ.pt_bijective (h : IsPQ p q φ) (hp : p.Prime) {n c : G} (hn : φ n = 1) (hn1 : n ≠ 1)
