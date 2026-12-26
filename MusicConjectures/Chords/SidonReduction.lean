@@ -491,9 +491,64 @@ def IsExactCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
   (∃ (F : Type) (_ : Field F) (_ : Finite F), Nonempty (K ≃+ F × F)) ∨
   (∃ m : ℕ, Nonempty (K ≃+ (Fin m → ZMod 4)))
 
-/-- Explicit core of `(1 / 2) √|K|`-Sidon groups (`(ℤ / 9) ^ m`). -/
+/-- Explicit core of `(1 / 2) √|K|`-Sidon groups (`(ℤ / 9) ^ m` and the split torus
+`ℤ / (p ^ m - 1) × (ℤ / p) ^ m`). -/
 def IsHalfCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
-  ∃ m : ℕ, Nonempty (K ≃+ (Fin m → ZMod 9))
+  (∃ m : ℕ, Nonempty (K ≃+ (Fin m → ZMod 9))) ∨
+  (∃ p m : ℕ, p.Prime ∧ 0 < m ∧ Nonempty (K ≃+ ZMod (p ^ m - 1) × (Fin m → ZMod p)))
+
+/-- Explicit core of `(1 / 3) √|K|`-Sidon groups (the nonsplit torus
+`ℤ / (p ^ m + 1) × (ℤ / p) ^ m`). -/
+def IsThirdCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
+  ∃ p m : ℕ, p.Prime ∧ 0 < m ∧ Nonempty (K ≃+ ZMod (p ^ m + 1) × (Fin m → ZMod p))
+
+/-- Any group isomorphic to `ℤ / (p ^ m - 1) × (ℤ / p) ^ m` (`p` prime, `m ≥ 1`) satisfies
+`AbelianStatementWith (1 / 2)`. -/
+theorem abelianStatementWith_half_of_addEquiv_zmod_pred_prod_pi {G : Type} [AddCommGroup G]
+    [Fintype G] {p m : ℕ} (hp : p.Prime) (hm : 0 < m)
+    (e : G ≃+ ZMod (p ^ m - 1) × (Fin m → ZMod p)) : AbelianStatementWith (1 / 2) G := by
+  classical
+  have : NeZero (p ^ m - 1) := ⟨by have := one_lt_pow₀ hp.one_lt hm.ne'; omega⟩
+  have : NeZero p := ⟨hp.ne_zero⟩
+  obtain ⟨S, hS, hcard⟩ := exists_isBabaiSosSidon_zmod_pred_prod_pi p m hp hm
+  refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+  rw [card_image_of_injective _ e.symm.injective, hcard]
+  have hcardG : Fintype.card G = (p ^ m - 1) * p ^ m := by
+    rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, ZMod.card, Fintype.card_fun,
+      ZMod.card, Fintype.card_fin]
+  have hq : 2 ≤ p ^ m := calc 2 ≤ p := hp.two_le
+    _ ≤ p ^ m := le_self_pow₀ hp.one_lt.le hm.ne'
+  have hle : Fintype.card G ≤ (2 * (p ^ m - 1)) ^ 2 := by
+    have h1 : p ^ m ≤ 2 * (p ^ m - 1) := by omega
+    rw [hcardG]; nlinarith
+  have hsqrt : Real.sqrt (Fintype.card G : ℝ) ≤ 2 * ((p ^ m - 1 : ℕ) : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+  linarith
+
+/-- Any group isomorphic to `ℤ / (p ^ m + 1) × (ℤ / p) ^ m` (`p` prime, `m ≥ 1`) satisfies
+`AbelianStatementWith (1 / 3)`. -/
+theorem abelianStatementWith_third_of_addEquiv_zmod_succ_prod_pi {G : Type} [AddCommGroup G]
+    [Fintype G] {p m : ℕ} (hp : p.Prime) (hm : 0 < m)
+    (e : G ≃+ ZMod (p ^ m + 1) × (Fin m → ZMod p)) : AbelianStatementWith (1 / 3) G := by
+  classical
+  have : NeZero p := ⟨hp.ne_zero⟩
+  obtain ⟨S, hS, hcard⟩ := exists_isBabaiSosSidon_zmod_succ_prod_pi p m hp hm
+  refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+  rw [card_image_of_injective _ e.symm.injective]
+  have hcardG : Fintype.card G = (p ^ m + 1) * p ^ m := by
+    rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, ZMod.card, Fintype.card_fun,
+      ZMod.card, Fintype.card_fin]
+  have hq : 1 ≤ p ^ m := pow_pos hp.pos m
+  have hle : 4 * Fintype.card G ≤ (3 * p ^ m) ^ 2 := by
+    rw [hcardG]; nlinarith
+  have hsqrt : 2 * Real.sqrt (Fintype.card G : ℝ) ≤ 3 * ((p ^ m : ℕ) : ℝ) := by
+    have : Real.sqrt (4 * (Fintype.card G : ℝ)) ≤ 3 * ((p ^ m : ℕ) : ℝ) :=
+      Real.sqrt_le_iff.2 ⟨by positivity, by exact_mod_cast hle⟩
+    rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
+      show Real.sqrt (4 : ℝ) = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]] at this
+    exact this
+  have h' : ((p ^ m : ℕ) : ℝ) ≤ 2 * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
 
 /-- Every group in `IsExactCore` satisfies `AbelianStatementWith 1`. -/
 theorem abelianStatementWith_one_of_isExactCore (K : Type) [AddCommGroup K] [Fintype K]
@@ -505,31 +560,44 @@ theorem abelianStatementWith_one_of_isExactCore (K : Type) [AddCommGroup K] [Fin
 /-- Every group in `IsHalfCore` satisfies `AbelianStatementWith (1 / 2)`. -/
 theorem abelianStatementWith_half_of_isHalfCore (K : Type) [AddCommGroup K] [Fintype K]
     (hK : IsHalfCore K) : AbelianStatementWith (1 / 2) K := by
-  obtain ⟨m, ⟨e⟩⟩ := hK
-  exact abelianStatementWith_half_of_addEquiv_pi_zmod_nine e
+  rcases hK with ⟨m, ⟨e⟩⟩ | ⟨p, m, hp, hm, ⟨e⟩⟩
+  · exact abelianStatementWith_half_of_addEquiv_pi_zmod_nine e
+  · exact abelianStatementWith_half_of_addEquiv_zmod_pred_prod_pi hp hm e
+
+/-- Every group in `IsThirdCore` satisfies `AbelianStatementWith (1 / 3)`. -/
+theorem abelianStatementWith_third_of_isThirdCore (K : Type) [AddCommGroup K] [Fintype K]
+    (hK : IsThirdCore K) : AbelianStatementWith (1 / 3) K := by
+  obtain ⟨p, m, hp, hm, ⟨e⟩⟩ := hK
+  exact abelianStatementWith_third_of_addEquiv_zmod_succ_prod_pi hp hm e
 
 /-- **Minimal open region predicate:** finite abelian groups not covered by the elementary
 thresholds, bounded rank, prime exponent, or a bounded-index subquotient in any `1`-Sidon
-(index `≤ 10000`) or `(1/2)`-Sidon (index `≤ 2500`) family. -/
+(index `≤ 10000`), `(1/2)`-Sidon (index `≤ 2500`), or `(1/3)`-Sidon (index `≤ 1111`) family. -/
 def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
   562500000000 < Fintype.card G ∧
   1250 * AddMonoid.exponent G < Fintype.card G ∧
   (∀ k ≤ 11, ∀ m : Fin k → ℕ, IsEmpty (G ≃+ ((i : Fin k) → ZMod (m i)))) ∧
   (∀ p, p.Prime → p ≤ 10000 → ¬ ∀ x : G, p • x = 0) ∧
   ¬ HasSubquotientIn 10000 (fun K _ _ => AbelianStatementWith 1 K) G ∧
-  ¬ HasSubquotientIn 2500 (fun K _ _ => AbelianStatementWith (1 / 2) K) G
+  ¬ HasSubquotientIn 2500 (fun K _ _ => AbelianStatementWith (1 / 2) K) G ∧
+  ¬ HasSubquotientIn 1111 (fun K _ _ => AbelianStatementWith (1 / 3) K) G
 
 /-- Any group `G` in `IsMinimalOpen` in particular has no subquotient of index `≤ 10000` in
-`IsExactCore` (`F × F` or `(ℤ / 4) ^ m`) and no subquotient of index `≤ 2500` in `IsHalfCore`
-(`(ℤ / 9) ^ m`). -/
+`IsExactCore` (`F × F`, `(ℤ/4)^m`), no subquotient of index `≤ 2500` in `IsHalfCore`
+(`(ℤ/9)^m`, `ℤ/(p^m - 1) × (ℤ/p)^m`), and no subquotient of index `≤ 1111` in `IsThirdCore`
+(`ℤ/(p^m + 1) × (ℤ/p)^m`). -/
 theorem IsMinimalOpen.not_hasSubquotientIn_cores {G : Type} [AddCommGroup G] [Fintype G]
     (hG : IsMinimalOpen G) :
-    ¬ HasSubquotientIn 10000 IsExactCore G ∧ ¬ HasSubquotientIn 2500 IsHalfCore G := by
-  refine ⟨?_, ?_⟩
+    ¬ HasSubquotientIn 10000 IsExactCore G ∧
+    ¬ HasSubquotientIn 2500 IsHalfCore G ∧
+    ¬ HasSubquotientIn 1111 IsThirdCore G := by
+  refine ⟨?_, ?_, ?_⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
     exact hG.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_one_of_isExactCore K hKC, hidx⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
-    exact hG.2.2.2.2.2 ⟨H, K, _, _, f, hf, abelianStatementWith_half_of_isHalfCore K hKC, hidx⟩
+    exact hG.2.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_half_of_isHalfCore K hKC, hidx⟩
+  · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
+    exact hG.2.2.2.2.2.2 ⟨H, K, _, _, f, hf, abelianStatementWith_third_of_isThirdCore K hKC, hidx⟩
 
 /-- **Formal reduction of Green's Problem 31 (abelian variant):**
 if every `G : Type` satisfying `IsMinimalOpen G` satisfies `GreenSidon.AbelianStatement G`, then
@@ -565,7 +633,17 @@ theorem green31_reduces_to_minimal_open
       rw [show (2500 : ℝ) = 50 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
     rw [hsq] at hG
     exact abelianStatementWith_iff_green.1 hG
-  refine hopen G ⟨by omega, by omega, ?_, ?_, h5, h6⟩
+  by_cases h7 : HasSubquotientIn 1111 (fun K _ _ => AbelianStatementWith (1 / 3) K) G
+  · obtain ⟨H, K, _, _, f, hf, hK, hidx⟩ := h7
+    have hG := abelianStatementWith_of_subquotient (B := 1111) (by norm_num) (by norm_num)
+      H f hf hK hidx
+    have hle : (0.01 : ℝ) ≤ (1 / 3 : ℝ) / Real.sqrt 1111 := by
+      rw [le_div_iff₀ (Real.sqrt_pos.2 (by norm_num))]
+      have hsq : (0.01 * Real.sqrt 1111) ^ 2 ≤ (1 / 3 : ℝ) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num
+      nlinarith [Real.sqrt_nonneg (1111 : ℝ)]
+    exact abelianStatementWith_iff_green.1 (hG.mono hle)
+  refine hopen G ⟨by omega, by omega, ?_, ?_, h5, h6, h7⟩
   · intro k hk m; exact ⟨fun e => h3 ⟨k, hk, m, ⟨e⟩⟩⟩
   · intro p hp hp' hG; exact h4 ⟨p, hp, hp', hG⟩
 

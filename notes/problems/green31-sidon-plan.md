@@ -354,8 +354,10 @@ See [`green31-mixing-testbed.md`](green31-mixing-testbed.md) for the `m = 1, 2, 
     reduces `GreenSidon.AbelianStatement` for all `G : Type` to groups with `|G| > 5.625 × 10^11`,
     `|G| > 1250 · exp(G)`, rank `> 11`, exponent not dividing any prime `≤ 10000`, no subquotient
     of index `≤ 10000` with `AbelianStatementWith 1` (in particular `IsExactCore`: `F × F`,
-    `(ℤ / 4)^m`), and no subquotient of index `≤ 2500` with `AbelianStatementWith (1 / 2)` (in
-    particular `IsHalfCore`: `(ℤ / 9)^m`).
+    `(ℤ / 4)^m`), no subquotient of index `≤ 2500` with `AbelianStatementWith (1 / 2)` (in
+    particular `IsHalfCore`: `(ℤ / 9)^m`, `ℤ / (p^m - 1) × (ℤ / p)^m`), and no subquotient of
+    index `≤ 1111` with `AbelianStatementWith (1 / 3)` (in particular `IsThirdCore`:
+    `ℤ / (p^m + 1) × (ℤ / p)^m`).
   - **`3`-part autocorrelation / quadric lift probes (`m = 2`):**
     - `u_v` autocorrelation (`∑ u_v(u_v - 1) ≤ 30`, `e(δ) ≤ 16`): `t = 35` is feasible
       (`{0: 47, 1: 33, 2: 1}`); `t = 36` stalled at excess `16` in naive annealing.
