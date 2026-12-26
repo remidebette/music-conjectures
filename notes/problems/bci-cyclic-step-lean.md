@@ -17,14 +17,16 @@ proof of it in Lean would need, route by route, and which note clocks each piece
 - *The step for `ℓ` blocks of `ℓ + 3` to `2ℓ − 1` points is proved* (section 6, `BCICyclicStepLarge.lean`). With the two others it
   frees **84** (`isBCI_84`).
 - *70, 154 and 165 have only the trivial cyclic difference sets* (section 7, `BCIDifferenceSets.lean`), so they are **BCI** too
-  (`BCIThreePrimes.lean`). Four numbers up to 200 are left: 60, 105, 140 and 195.
+  (`BCIThreePrimes.lean`).
+- *The step for `ℓ` blocks of `ℓ + 2` points is proved* when neither `ℓ + 1` nor `ℓ + 2` is a power of a prime (section 8, `BCICyclicStepAddTwo.lean`). It frees
+  **195** (`isBCI_195`, `BCIPrimeAddTwo.lean`). Three numbers up to 200 are left: 60, 105 and 140.
 
 ## 0. What is left up to 200
 
 `CyclicStep N` is in Lean for `N < ℓ²` (`ℓ` the largest prime of `N`) and for prime powers. The numbers of the
 conjecture up to 200 that these cases do not reach are the following, with the steps each one needs. 30 and 182 are
-now proved another way (section 3), 132 and 156 follow from section 5, which proves the step 12, 84 from section 6, and 70, 154 and 165 from section 7. The four others keep a
-hypothesis: 60 (steps 30 and 60), 105, 140 (steps 70 and 140) and 195.
+now proved another way (section 3), 132 and 156 follow from section 5, which proves the step 12, 84 from section 6, 70, 154 and 165 from section 7, and 195 from section 8. The three others keep a
+hypothesis: 60 (steps 30 and 60), 105 and 140 (steps 70 and 140).
 
 | `n` | steps not proved | symmetric designs the size allows |
 |---|---|---|
@@ -160,7 +162,7 @@ block system with blocks of `j` points is used so (step note, section 4): if `�
 | D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | 600 to 800 lines, half of it shared with A |
 | E. all `N` | all | the classification, and a list derived from it | not feasible now |
 
-**What comes next.** 60, 105, 140 and 195 need other blocks (end of section 7). In A, the two general lemmas on a given block system (`exists_step_partwise`,
+**What comes next.** 60, 105 and 140 need other blocks (end of section 7). In A, the two general lemmas on a given block system (`exists_step_partwise`,
 `exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N`; B uses them, and D would.
 
 ## 5. `CyclicStep 12`
@@ -255,7 +257,7 @@ The proposition does not apply to 60 (12 > 10), 105 (15 > 14), 140 (20 > 14) or 
 
 ## 7. 70, 154 and 165 notes: no difference set
 
-[In Lean: `onlyTrivialDifferenceSets_70`, `_154`, `_165`, `BCIDifferenceSets.lean`; Lemmas 1 to 3 in `KnownResults/Combinatorics/Additive/CyclicMultiplier.lean`; `isBCI_70`, `isBCI_154`, `isBCI_165`, `BCIThreePrimes.lean`. The part on 60, 105, 140 and 195 is on paper only.] For these numbers section 6 gives the step for a group that keeps a partition. A web whose group is primitive comes from a chord `A` that is a
+[In Lean: `onlyTrivialDifferenceSets_70`, `_154`, `_165`, `BCIDifferenceSets.lean`; Lemmas 1 to 3 in `KnownResults/Combinatorics/Additive/CyclicMultiplier.lean`; `isBCI_70`, `isBCI_154`, `isBCI_165`, `BCIThreePrimes.lean`. The part on 60, 105 and 140 is on paper only.] For these numbers section 6 gives the step for a group that keeps a partition. A web whose group is primitive comes from a chord `A` that is a
 *difference set*: every interval `d ≠ 0` occurs the same number `λ` of times as a difference of two notes of `A` (`exists_diffCount_eq_of_isPreprimitive`, by the Burnside–Schur theorem).
 We show that on 70, 154 and 165 notes the only difference sets are the trivial ones, with at most one note or at least `n − 1`.
 
@@ -308,7 +310,7 @@ Project on `Z_15`: let `d_j` be the number of notes of `A` that are `j` modulo 1
 **Consequence.** *On 70, 154 and 165 notes a chord has at most one note, or at least `n − 1`, or the group of its web keeps a partition on each side.* So the proof for 30 and 182 (squarefree numbers of notes) applies, with 70 = 7·10, 154 = 11·14, 165 = 11·15 and the blocks of section 6. The lower levels, the parts of a partition and the proper divisors of `n` as numbers of notes
 need `CyclicStep d` only for proper divisors `d` of `n = ℓm`. Those that divide `m` are 1, a prime, or 10, 14, 15, less than the square of their largest prime; those that `ℓ` divides are at most `ℓm/2 < ℓ²`. So **`Z_70`, `Z_154` and `Z_165` are BCI with no hypothesis.**
 
-**What would be left up to 200: 60, 105, 140, 195.** The primitive case at the top level is not an obstacle for them:
+**The four others up to 200: 60, 105, 140, 195.** The primitive case at the top level is not an obstacle for them:
 - 60 and 140: 59 and 139 are prime (section 2).
 - 105: the sizes are 40 (`λ` = 15) and 65. Project the chord with 40 notes on `Z_21`: `E E⁻ = 25 δ_0 + 75 J ≡ 0` modulo 5, and `5³ ≡ −1` modulo 21, so `E^125 ≡ σ_125(E) = E⁻` and `E^126 ≡ 0`. As 5 does not divide 21, `x^q ≡ x` modulo 5 for some `q = 5^N > 1` (proof of Lemma 1), so `S` modulo 5 has no nilpotent element `≠ 0`, and `E ≡ 0` modulo 5. The values of `E` are between 0 and 5 and their sum is 40,
   so eight of them are 5, and the sum of their squares is 200, not `25 + 75 = 100`.
@@ -316,6 +318,55 @@ need `CyclicStep d` only for proper divisors `d` of `n = ℓm`. Those that divid
 
 What is missing is about partitions. The groups `CyclicStep 30` and `CyclicStep 70` speak of are those induced on parts or on sets of parts, not groups of webs:
 - 105: the step on 7 blocks of 15 points. An element of order 7 can have two cycles on a block, so Jordan's theorem does not apply.
-- 195: the step on 13 blocks of 15 points. A cycle of 13 points fixes two points, and Jordan's theorem asks for three. A transitive group on 15 points with a cycle of length 13 and a cycle of length 15 would have to be shown large in another way, perhaps by a finite check as in section 5.
+- 195: the step on 13 blocks of 15 points. A cycle of 13 points fixes two points, and Jordan's theorem asks for three. **Done**: section 8.
 - 60: the step on 5 blocks of 12 points, and `CyclicStep 30`, for partitions with parts of 2, 6 or 30 points. For the second, blocks of 6 points are done (section 3) and a primitive group on 30 points is left.
 - 140: the step on 7 blocks of 20 points, and `CyclicStep 70`, for partitions with parts of 2, 10 or 70 points. For the second, blocks of 10 points are done (section 6) and a primitive group on 70 points is left.
+
+## 8. `ℓ` blocks of `ℓ + 2` points, and 195 notes
+
+[In Lean: `blockStep_addTwo`, `BCICyclicStepAddTwo.lean`, with the facts on one block in `BCIDegreeAddTwo.lean`; Lemma 4 is `ZMod.dvd_of_dvd_correlations`, `KnownResults/Combinatorics/Additive/SelfConjugatePrime.lean`; `onlyTrivialDifferenceSets_195`, `isBCI_195`, `BCIPrimeAddTwo.lean`.] Here `ℓ` is an odd prime, and neither `ℓ + 1` nor `ℓ + 2` is a power of a prime: `ℓ` = 13 (13 blocks of 15 points), 19, 37, 43, 53, … An element of order `ℓ` on a block is
+one cycle that fixes two points. Jordan's theorem does not apply, and no finite check is needed: the proof is that of section 3, with one more transitivity.
+
+**Facts on one block.** Let `X` have `m = ℓ + 2` points and let `G` be a transitive group of permutations of `X` with an element `a` of order `ℓ`. As `ℓ > 2`, `m < 2ℓ`, so `ℓ²` does not divide `m!`,
+an `ℓ`-group on `X` has order 1 or `ℓ`, and `a` is one cycle of length `ℓ` with two fixed points.
+
+- (E1) *`G` is primitive*, by (F1) of section 6, which uses `m < 2ℓ` only.
+- (E2) *`G` is 3-transitive.* Let `S` be the set of the two fixed points of `a`. The elements of `G` that fix both points of `S` are transitive on the `ℓ` other points, because of `a`; as `ℓ` is prime, they are
+  primitive there. A primitive group with this property, for a set of `s` points with `1 ≤ s < m − 1`, is `(s + 1)`-transitive: this is a theorem of Jordan
+  (H. Wielandt, *Finite Permutation Groups*, Academic Press, 1964, Theorem 13.1; in Mathlib, `MulAction.IsPreprimitive.isMultiplyPreprimitive`).
+- (E3) *If `x, y ≠ 1` are in `G`, some conjugate of `y` in `G` does not commute with `x`.* Otherwise the centraliser `C` of the normal subgroup `M` generated by `y` is a normal subgroup `≠ 1`.
+  As `G` is 2-transitive, `C ⊆ M` (Tau Ceti, as in section 3), so `C` is commutative. A commutative normal subgroup `≠ 1` of a primitive group is regular, and in a 2-transitive group its number of elements, which is `m`, is then a power of a prime. This is excluded.
+- (E4) *A normal subgroup `M ≠ 1` of `G` has all the elements of order `ℓ` of `G`.* `M` is transitive. Let `x` be a point. If the stabiliser `M_x` were trivial, `M` would be regular and `m` a power of a prime, as in (E3). So `M_x ≠ 1`. The point stabiliser `G_x`
+  acts faithfully and transitively, by (E2), on the `ℓ + 1` other points. It has an element of order `ℓ`: a conjugate of `a` that fixes `x`. `M_x` is normal in it. As `ℓ + 1` is not a power of a prime, Tau Ceti's lemma of section 1 gives that `ℓ` divides the order of `M_x`, so that of
+  `M`. As `ℓ²` does not divide the order of `G`, the index of `M` is prime to `ℓ`.
+- (E5) *Some `g ∈ G` normalises `⟨a⟩` and does not commute with `a`.* `⟨a⟩` is a Sylow subgroup of `G`. Otherwise, by Burnside's transfer theorem, `G` has a normal subgroup `M` of index `ℓ` and of order prime to `ℓ`. By (E4) `M = 1`,
+  so `G` has `ℓ` elements and is not transitive on `ℓ + 2` points.
+- (E6) *Let `c`, `c'` be permutations of `X` that commute with `a`. Then `c²` is a power of `a`; and if `c^ℓ ≠ 1` and `c'^ℓ ≠ 1`, then `c^ℓ = c'^ℓ`.* `c` keeps the set `S` of the two fixed points of `a`, and on the cycle of `a` it is a power of `a`.
+  So `c²` is the identity on `S` and a power of `a` on the cycle, and `c^ℓ` is the identity on the cycle. If `c^ℓ ≠ 1`, it exchanges the two points of `S`. The same holds for `c'`.
+
+**Proposition.** *Let `H` be a group of permutations of `N = ℓm` points, `m = ℓ + 2`, with regular cyclic subgroups `⟨c⟩`, `⟨c'⟩` that have a common block system of `H` with `ℓ` blocks of `m` points. Then some `h ∈ H` carries the
+orbits of the subgroup of order `ℓ` of `⟨c'⟩` to those of `⟨c⟩`.*
+
+*Proof.* Take `u`, `z`, `w`, `z'`, `K`, `P` and `v = w u⁻¹` as in section 6. Steps 1 to 3 of section 6 use `m < 2ℓ`, (F1), and the two facts (F5) and "a normal subgroup `≠ 1` has all the elements of order `ℓ`", which are (E3) and (E4) here. So they hold here too, and what is left is the case where `v ≠ 1` and
+`K` is faithful on each block. We show that it cannot happen.
+
+1. As in section 6, step 4, `K ∩ P = ⟨v⟩` has order `ℓ`, and `u` and `w = v u` commute with `v`. Fix a block `B`; `v` has order `ℓ` on `B`.
+2. `⟨z, v⟩` is transitive on `B`. By (E5), and because `K` is faithful on `B`, some `n ∈ ⟨z, v⟩` normalises `⟨v⟩` and does not commute with `v`. As `u` commutes with `z` and `v`, it commutes with `n`. In the same way some `n' ∈ ⟨z', v⟩` normalises `⟨v⟩`, does not commute with `v`, and commutes with `w`.
+3. *`w` commutes with every `k ∈ K` that commutes with `v`.* By (E6) and faithfulness, `k²` is a power of `v`, so `w` commutes with it. The element `k₁ = w k w⁻¹` is in `K` and commutes with `v`. If `k^ℓ = 1`, then `w` commutes with `k^ℓ`. If not, `k₁^ℓ = w k^ℓ w⁻¹ ≠ 1`, so `k₁^ℓ = k^ℓ` by (E6): `w` commutes with `k^ℓ` again. As
+   `ℓ` is odd, `k` is a product of powers of `k²` and `k^ℓ`.
+4. Let `s = n⁻¹ v n v⁻¹`. It is a power of `v`, and `s ≠ 1`. As `w = v u` and `u` commutes with `n`, `w n w⁻¹ = v n v⁻¹ = n s`.
+5. Let `k = n⁻¹ n' n n'⁻¹`, so that `n' n n'⁻¹ = n k`. `n` and `n'` act on the cyclic group `⟨v⟩` by automorphisms, which commute. So `k` commutes with `v`, and, by 3, with `w`. It also commutes with `s`.
+6. Conjugate `n' n n'⁻¹ = n k` by `w`. The left side becomes `n' n s n'⁻¹ = n k · n' s n'⁻¹`, and the right side `n s k = n k s`. So `n' s n'⁻¹ = s`. As `ℓ` is prime, `v` is a power of `s`, so `n'` commutes with `v`: contradiction. ∎
+
+**195 notes.** 195 = 13 · 15, and 14 and 15 are not powers of a prime.
+- *Top level.* The only difference sets on 195 notes are the trivial ones (section 7, end; with the detail below). So the chord is trivial, or the group of its web keeps a partition on each side, and "the step for a group that keeps a partition" of section 6 applies: it uses `m < 2ℓ`, primes of `m` below `ℓ`, and the proposition.
+- *Lower levels, parts of a partition, and proper divisors of 195:* `CyclicStep d` for `d` = 1, 3, 5, 13 (powers of primes), 15 < 25, 39 and 65 < 169.
+
+So **`Z_195` is BCI with no hypothesis**. The step needed is `BlockStep 13 15` and not `CyclicStep 195`, which is not proved: a primitive group with a cycle of length 195 is not excluded.
+
+*Detail for the difference sets.* A prime `p` is *self-conjugate* modulo `w` when some power `p^j ≡ −1` modulo `w`, with `j ≥ 1` (the term is from R. J. Turyn, *Character sums and difference sets*, Pacific J. Math. 15 (1965), 319–346, pp. 321–322; Lemma 4 is after the remark that follows his Lemma 3, p. 326, which uses characters).
+**Lemma 4.** *Let `p` be a prime with `p^j ≡ −1` modulo `w`, `j ≥ 1`. If `p` divides all the correlations `Σ_x f(x + d) f(x)` of `f : Z_w → Z`, it divides all the values of `f`.*
+*Proof.* In the group ring, `f^(p^j) ≡ σ(f) = f⁻` modulo `p`, with `σ = σ_(p^j)`. So `f^(p^j + 1) ≡ f f⁻ ≡ 0`. Then `f^(p^(2j)) ≡ 0`, as `p^(2j) ≥ p^j + 1`. But `p^(2j) ≡ 1` modulo `w`, so `f^(p^(2j)) ≡ f`. ∎
+
+With 97 notes and `λ` = 48, let `E(x)` be the number of notes of the chord that are `x` modulo 65. The correlations of `E` are 97 + 2 · 48 = 193 at 0 and 3 · 48 = 144 elsewhere. Those of `E − 3` are smaller by 6 · 97 and larger by 9 · 65: 196 and 147. Both are multiples of 7, and `7⁶ = 117649 = 65 · 1810 − 1`. By Lemma 4, `E ≡ 3`
+modulo 7. As `0 ≤ E ≤ 3`, `E = 3` everywhere, and the chord has 195 notes, not 97.
