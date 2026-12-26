@@ -310,8 +310,7 @@ theorem IsFullCycle.exists_index (h : IsFullCycle N c) (x0 : X) {m : ℕ} (hm : 
     rw [sub_eq_zero, eq_comm]
 
 /-- **Third case**: `ℓ` blocks of `ℓ + 1` points. -/
-theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1)
+theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
     (h : IsFullCycle (ℓ * (ℓ + 1)) c) (h' : IsFullCycle (ℓ * (ℓ + 1)) c') (hc : c ∈ H)
     (hc' : c' ∈ H) (hs : ∀ x y, (c ^ ℓ).SameCycle x y ↔ (c' ^ ℓ).SameCycle x y)
     (hH : H ≤ orbKeep (c ^ ℓ)) :
@@ -414,8 +413,8 @@ theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime)
       exact ⟨m, by rw [← map_zpow]; exact Subtype.ext hm⟩
     · rw [← map_pow, Subtype.ext_iff]
       exact free_pow h.free rfl hℓ.ne_zero x.1 m
-  obtain ⟨g, hg, hgu⟩ := exists_conj_eq_of_succ (β := β') hℓ hcard h2 (P := Q ⊓ H) inf_le_right hP
-    (zpow_mem huP k) hwP
+  obtain ⟨g, hg, hgu⟩ := h2 X H (Q ⊓ H) β' hcard inf_le_right hP _
+    (zpow_mem huP k) _ hwP
     (by rw [← zpow_natCast, zpow_comm, zpow_natCast, hone h, one_zpow]) (hone hf2)
     (fun x => by
       change (k : ZMod ℓ)⁻¹ * _ = (k : ZMod ℓ)⁻¹ * _ + 1
@@ -423,7 +422,7 @@ theorem exists_step_succ {ℓ : ℕ} (hℓ : ℓ.Prime)
     (fun x => by
       change (k : ZMod ℓ)⁻¹ * _ = (k : ZMod ℓ)⁻¹ * _ + 1
       rw [hk, mul_add, inv_mul_cancel₀ hk0])
-    hz hz2 hzc (fun x y hxy => (hs2 _ _).1 (hzc x y hxy))
+    _ hz _ hz2 hzc (fun x y hxy => (hs2 _ _).1 (hzc x y hxy))
     ((((Commute.refl c).pow_left (ℓ + 1)).zpow_left k).pow_right ℓ)
     (((Commute.refl c2).pow_left (ℓ + 1)).pow_right ℓ)
   refine ⟨g⁻¹ * g1, mul_mem (inv_mem hg) hg1, fun x y => ?_⟩
@@ -455,9 +454,36 @@ theorem cyclicStep_mul_of_lt {ℓ e : ℕ} (hℓ : ℓ.Prime) (he : e < ℓ) : C
     calc ℓ * e < ℓ * ℓ := Nat.mul_lt_mul_of_pos_left he hℓ.pos
       _ ≤ p ^ 2 := by rw [sq]; exact Nat.mul_le_mul h1 h1
 
+omit [Finite X] in
+/-- A transitive group that is not primitive keeps a partition, neither in points nor in one
+part. -/
+theorem exists_setoid_of_not_isPreprimitive {X : Type*} {G : Subgroup (Equiv.Perm X)}
+    [MulAction.IsPretransitive G X] (hP : ¬ MulAction.IsPreprimitive G X) :
+    ∃ E : Setoid X, (∀ g ∈ G, ∀ x y, E x y ↔ E (g x) (g y)) ∧
+      (∃ x y, x ≠ y ∧ E x y) ∧ ∃ x y, ¬ E x y := by
+  -- a set of imprimitivity `B`, and the partition it generates
+  obtain ⟨B, hB, hBt⟩ : ∃ B : Set X, MulAction.IsBlock G B ∧ ¬ MulAction.IsTrivialBlock B := by
+    by_contra! h
+    exact hP { isTrivialBlock_of_isBlock := fun {B} hB => h B hB }
+  rw [MulAction.IsTrivialBlock, not_or, Set.not_subsingleton_iff] at hBt
+  obtain ⟨⟨x, hx, y, hy, hxy⟩, huniv⟩ := hBt
+  obtain ⟨w, hw⟩ := (Set.ne_univ_iff_exists_notMem B).1 huniv
+  refine ⟨⟨fun x y => ∀ g ∈ G, g x ∈ B ↔ g y ∈ B, fun _ _ _ => Iff.rfl,
+    fun h g hg => (h g hg).symm, fun h h' g hg => (h g hg).trans (h' g hg)⟩, ?_,
+    ⟨x, y, hxy, ?_⟩, x, w, fun h => hw ((h 1 (one_mem _)).1 hx)⟩
+  · intro g hg x y
+    refine ⟨fun h k hk => h (k * g) (mul_mem hk hg), fun h k hk => ?_⟩
+    have := h (k * g⁻¹) (mul_mem hk (inv_mem hg))
+    simpa using this
+  · intro g hg
+    have key : ∀ x y, x ∈ B → y ∈ B → g x ∈ B → g y ∈ B := fun x y hx hy h => by
+      have h1 := MulAction.isBlock_iff_smul_eq_of_mem.1 hB (g := ⟨g, hg⟩) hx h
+      rw [← h1]
+      exact ⟨y, hy, rfl⟩
+    exact ⟨key x y hx hy, key y x hy hx⟩
+
 /-- **The cyclic step on `ℓ (ℓ + 1)` points for a group that keeps a partition.** -/
-theorem exists_step_of_blocks {ℓ : ℕ} (hℓ : ℓ.Prime)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1)
+theorem exists_step_of_blocks {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
     (h : IsFullCycle (ℓ * (ℓ + 1)) c) (h' : IsFullCycle (ℓ * (ℓ + 1)) c') (hc : c ∈ H)
     (hc' : c' ∈ H) (E : Setoid X) (hE : ∀ g ∈ H, ∀ x y, E x y ↔ E (g x) (g y))
     (hE1 : ∃ x y, x ≠ y ∧ E x y) (hE2 : ∃ x y, ¬ E x y) :

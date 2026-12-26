@@ -33,7 +33,7 @@ open TwoQP TwicePrime Equiv.Perm
 
 /-- The step on a part `S` of the points, for a group that keeps a partition of `S`. -/
 theorem stepOn_of_setoid {ℓ : ℕ} (hℓ : ℓ.Prime)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1) {X : Type} [Finite X]
+    (h2 : SuccStep ℓ) {X : Type} [Finite X]
     {H : Subgroup (Equiv.Perm X)} {S : X → Prop} (hS : ∀ g ∈ H, ∀ x, S (g x) ↔ S x) (E : Setoid X)
     (hE : ∀ g ∈ H, ∀ x y, S x → S y → (E x y ↔ E (g x) (g y)))
     (hE1 : ∃ x y, S x ∧ S y ∧ x ≠ y ∧ E x y) (hE2 : ∃ x y, S x ∧ S y ∧ ¬ E x y) :
@@ -112,27 +112,7 @@ theorem exists_setoid_of_prime_pred (hn : ¬ n.Prime) (hn1 : (n - 1).Prime) {A :
   · obtain ⟨l, hl⟩ := exists_diffCount_eq_of_isPreprimitive (A := A) hn
       (by have := hn1.two_le; omega)
     rcases card_of_diffCount_eq hn1 hl with h | h <;> omega
-  -- a set of imprimitivity `B`, and the partition it generates
-  obtain ⟨B, hB, hBt⟩ : ∃ B : Set (ZMod n), MulAction.IsBlock (keepGroup (blocks A)) B ∧
-      ¬ MulAction.IsTrivialBlock B := by
-    by_contra! h
-    exact hP { isTrivialBlock_of_isBlock := fun {B} hB => h B hB }
-  rw [MulAction.IsTrivialBlock, not_or, Set.not_subsingleton_iff] at hBt
-  obtain ⟨⟨x, hx, y, hy, hxy⟩, huniv⟩ := hBt
-  obtain ⟨w, hw⟩ := (Set.ne_univ_iff_exists_notMem B).1 huniv
-  refine ⟨⟨fun x y => ∀ g ∈ keepGroup (blocks A), g x ∈ B ↔ g y ∈ B, fun _ _ _ => Iff.rfl,
-    fun h g hg => (h g hg).symm, fun h h' g hg => (h g hg).trans (h' g hg)⟩, ?_,
-    ⟨x, y, hxy, ?_⟩, x, w, fun h => hw ((h 1 (one_mem _)).1 hx)⟩
-  · intro g hg x y
-    refine ⟨fun h k hk => h (k * g) (mul_mem hk hg), fun h k hk => ?_⟩
-    have := h (k * g⁻¹) (mul_mem hk (inv_mem hg))
-    simpa using this
-  · intro g hg
-    have key : ∀ x y, x ∈ B → y ∈ B → g x ∈ B → g y ∈ B := fun x y hx hy h => by
-      have h1 := MulAction.isBlock_iff_smul_eq_of_mem.1 hB (g := ⟨g, hg⟩) hx h
-      rw [← h1]
-      exact ⟨y, hy, rfl⟩
-    exact ⟨key x y hx hy, key y x hy hx⟩
+  exact exists_setoid_of_not_isPreprimitive hP
 
 /-- A symmetry of the web of `A` keeps the blocks of `A`. -/
 theorem mem_keepGroup_of_web {A : Finset (ZMod n)} {a b : Equiv.Perm (ZMod n)}
@@ -156,7 +136,7 @@ end Chord
 /-- **The first step of the chain for two isomorphic webs** on `n = ℓ (ℓ + 1)` notes, `n - 1`
 prime. -/
 theorem exists_top_step {ℓ k : ℕ} (hℓ : ℓ.Prime)
-    (h2 : ∃ q r : ℕ, q.Prime ∧ r.Prime ∧ q ≠ r ∧ q ∣ ℓ + 1 ∧ r ∣ ℓ + 1) {n : ℕ} [NeZero n]
+    (h2 : SuccStep ℓ) {n : ℕ} [NeZero n]
     (hnℓ : n = ℓ * (ℓ + 1)) (hn : ¬ n.Prime) (hn1 : (n - 1).Prime) {p : Fin k → ℕ} [LevelSizes p]
     (hp : Coprimes p) (hcnt : cnt p k = n) (φ : ZMod n ≃+* Pt p) {A : Finset (ZMod n)}
     (hA : 1 < A.card) (hA' : A.card < n - 1) {B : Set (Pt p)} {a b : Equiv.Perm (Pt p)}
@@ -256,13 +236,63 @@ theorem exists_two_primes {m : ℕ} (hm : Squarefree m) (h1 : m ≠ 1) (hp : ¬ 
   rintro rfl
   exact hq.not_isUnit (hm q (mul_dvd_mul_left q hrt))
 
+/-- **Two chords on `n = ℓ (ℓ + 1)` notes**, `n - 1` prime, with the same blocks up to a bijection,
+in coordinates whose last level is `ℓ`, given the cyclic step for the divisors of `ℓ + 1`. -/
+theorem affineEquiv_of_prime_pred {ℓ n k : ℕ} [NeZero n] (hℓ : ℓ.Prime) (h2 : SuccStep ℓ)
+    (hnℓ : n = ℓ * (ℓ + 1)) (hn1 : (n - 1).Prime) (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d)
+    {p : Fin k → ℕ} [LevelSizes p] (hk : 0 < k) (hp : Coprimes p)
+    (hpr : ∀ i : Fin k, 0 < i.val → (p i).Prime)
+    (hmax : ∀ l : Fin k, 0 < l.val → ∀ q : ℕ, q.Prime → q ∣ cnt p (l + 1) → q ≤ p l)
+    (hcnt : cnt p k = n) (hlast : p ⟨k - 1, by omega⟩ = ℓ) (φ : ZMod n ≃+* Pt p)
+    {A B : Finset (ZMod n)} {e : Equiv.Perm (ZMod n)} (hA : chordPer (A : Set (ZMod n)) = ⊥)
+    (hB : chordPer (B : Set (ZMod n)) = ⊥) (he : BlockRel (A : Set (ZMod n)) B e) :
+    AffineEquiv A B := by
+  have hn : ¬ n.Prime := hnℓ ▸ Nat.not_prime_mul hℓ.one_lt.ne' (by have := hℓ.pos; omega)
+  have hAB := he.nerveIso.1
+  -- the trivial chords
+  by_cases h1 : A.card ≤ 1
+  · exact affineEquiv_of_card_le_one hAB h1
+  by_cases h3 : n - 1 ≤ A.card
+  · have hcA : Aᶜ.card = n - A.card := by rw [Finset.card_compl, ZMod.card]
+    have hcB : Bᶜ.card = n - B.card := by rw [Finset.card_compl, ZMod.card]
+    have := (affineEquiv_of_card_le_one (A := Aᶜ) (B := Bᶜ) (by omega) (by omega)).compl
+    rwa [compl_compl, compl_compl] at this
+  -- the others
+  refine affineEquiv_of_hasNormalForm hA hB he fun f hf => ?_
+  refine hasNormalForm_of_webChain hp φ hf fun hab => ?_
+  have hsucc := cnt_succ (p := p) ⟨k - 1, by omega⟩
+  rw [show (⟨k - 1, by omega⟩ : Fin k).val + 1 = k from Nat.sub_add_cancel hk, hcnt] at hsucc
+  have hpred : cnt p (k - 1) = ℓ + 1 := by
+    rw [hlast] at hsucc
+    exact Nat.eq_of_mul_eq_mul_right hℓ.pos
+      (hsucc.symm.trans (hnℓ.trans (mul_comm ℓ (ℓ + 1))))
+  have h := isRegularDihedral_shiftSum hp
+  have h' := h.conj_by (Equiv.sumCongr (φ.toEquiv.permCongrHom e) (φ.toEquiv.permCongrHom f))⁻¹
+  rw [inv_inv] at h'
+  have hcopy := sameCycle_shiftSum_copy hp (φ.toEquiv.permCongrHom e) (φ.toEquiv.permCongrHom f)
+  obtain ⟨g, hg, hchain⟩ := exists_chain_of_top hpr hmax hk
+    (fun i hi _ => dihedralStep_of_cyclicStep (hlow _ (hpred ▸ cnt_dvd (by omega)))) h h' hcopy
+    (G := webAut (φ.symm ⁻¹' (A : Set (ZMod n))) ⊓ orbKeep (shiftSum p))
+    (le_inf (closure_le_webAut hab) (by
+      rw [Subgroup.closure_le]
+      rintro x (rfl | rfl | rfl | rfl)
+      · simpa using (h.mem_orbKeep 1).1
+      · simpa using (h.mem_orbKeep 1).2
+      · rw [SetLike.mem_coe, orbKeep_congr hcopy]; simpa using (h'.mem_orbKeep 1).1
+      · rw [SetLike.mem_coe, orbKeep_congr hcopy]; simpa using (h'.mem_orbKeep 1).2))
+    inf_le_right fun _ => by
+      obtain ⟨g, hg, hg', hgs⟩ := exists_top_step hℓ h2 hnℓ hn hn1 hp hcnt φ (not_le.1 h1)
+        (not_le.1 h3) hab
+      exact ⟨g, ⟨hg, hg'⟩, by rw [hpred]; exact hgs⟩
+  exact ⟨g, hg.1, hchain⟩
+
 /-- **BCI for `n = ℓ (ℓ + 1)` notes**, `n` squarefree, `ℓ` and `n - 1` prime, `ℓ + 1` not prime,
 given the cyclic step for the divisors of `ℓ + 1`. -/
 theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ : n = ℓ * (ℓ + 1))
     (hsq : Squarefree n) (hc : ¬ (ℓ + 1).Prime) (hn1 : (n - 1).Prime)
     (hlow : ∀ d, d ∣ ℓ + 1 → CyclicStep d) : IsBCI n := by
   have hℓ2 := hℓ.two_le
-  have h2 := exists_two_primes (hsq.squarefree_of_dvd (hnℓ ▸ dvd_mul_left _ _)) (by omega) hc
+  have h2 := succStep_of_two_primes hℓ <| exists_two_primes (hsq.squarefree_of_dvd (hnℓ ▸ dvd_mul_left _ _)) (by omega) hc
   have hn : ¬ n.Prime := hnℓ ▸ Nat.not_prime_mul (by omega) (by omega)
   -- the step for the proper divisors of `n`
   have hstep : ∀ d, d ∣ n → d ≠ n → CyclicStep d := by
@@ -288,26 +318,13 @@ theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ :
     · obtain rfl : d = 1 := le_antisymm h1 (Nat.pos_of_ne_zero (NeZero.ne d))
       exact isBCI_one A B he.nerveIso.1 he.nerveIso.2
   subst hdn
-  have hAB := he.nerveIso.1
-  -- the trivial chords
-  by_cases h1 : A.card ≤ 1
-  · exact affineEquiv_of_card_le_one hAB h1
-  by_cases h3 : d - 1 ≤ A.card
-  · have hcA : Aᶜ.card = d - A.card := by rw [Finset.card_compl, ZMod.card]
-    have hcB : Bᶜ.card = d - B.card := by rw [Finset.card_compl, ZMod.card]
-    have := (affineEquiv_of_card_le_one (A := Aᶜ) (B := Bᶜ) (by omega) (by omega)).compl
-    rwa [compl_compl, compl_compl] at this
-  -- the others
-  refine affineEquiv_of_hasNormalForm hA hB he fun f hf => ?_
   obtain ⟨k, p, hpr, hmono, hcnt, ⟨φ⟩⟩ := exists_coordinates hsq
   have : ∀ i, Fact (p i).Prime := fun i => ⟨hpr i⟩
-  have hp : Coprimes p := coprimes_of_injective hmono.injective
   have hk : 0 < k := Nat.pos_of_ne_zero (by
     rintro rfl
     have := hn1.two_le
     simp [cnt] at hcnt
     omega)
-  refine hasNormalForm_of_webChain hp φ hf fun hab => ?_
   -- the last prime is `ℓ`
   have hsucc := cnt_succ (p := p) ⟨k - 1, by omega⟩
   rw [show (⟨k - 1, by omega⟩ : Fin k).val + 1 = k from Nat.sub_add_cancel hk, hcnt] at hsucc
@@ -322,30 +339,8 @@ theorem isBCI_of_prime_pred {ℓ n : ℕ} [NeZero n] (hℓ : ℓ.Prime) (hnℓ :
     · refine Nat.lt_succ_iff.1 (lt_of_le_of_ne (Nat.le_of_dvd (Nat.succ_pos _) h5) fun h6 => hc ?_)
       have h7 := hpr ⟨k - 1, by omega⟩
       rwa [h6] at h7
-  have hpred : cnt p (k - 1) = ℓ + 1 := by
-    rw [hlast] at hsucc
-    exact Nat.eq_of_mul_eq_mul_right hℓ.pos
-      (hsucc.symm.trans (hnℓ.trans (mul_comm ℓ (ℓ + 1))))
-  have h := isRegularDihedral_shiftSum hp
-  have h' := h.conj_by (Equiv.sumCongr (φ.toEquiv.permCongrHom e) (φ.toEquiv.permCongrHom f))⁻¹
-  rw [inv_inv] at h'
-  have hcopy := sameCycle_shiftSum_copy hp (φ.toEquiv.permCongrHom e) (φ.toEquiv.permCongrHom f)
-  obtain ⟨g, hg, hchain⟩ := exists_chain_of_top (fun i _ => hpr i)
-    (fun l _ => le_of_dvd_cnt hpr hmono l) hk
-    (fun i hi _ => dihedralStep_of_cyclicStep (hlow _ (hpred ▸ cnt_dvd (by omega)))) h h' hcopy
-    (G := webAut (φ.symm ⁻¹' (A : Set (ZMod d))) ⊓ orbKeep (shiftSum p))
-    (le_inf (closure_le_webAut hab) (by
-      rw [Subgroup.closure_le]
-      rintro x (rfl | rfl | rfl | rfl)
-      · simpa using (h.mem_orbKeep 1).1
-      · simpa using (h.mem_orbKeep 1).2
-      · rw [SetLike.mem_coe, orbKeep_congr hcopy]; simpa using (h'.mem_orbKeep 1).1
-      · rw [SetLike.mem_coe, orbKeep_congr hcopy]; simpa using (h'.mem_orbKeep 1).2))
-    inf_le_right fun _ => by
-      obtain ⟨g, hg, hg', hgs⟩ := exists_top_step hℓ h2 hnℓ hn hn1 hp hcnt φ (not_le.1 h1)
-        (not_le.1 h3) hab
-      exact ⟨g, ⟨hg, hg'⟩, by rw [hpred]; exact hgs⟩
-  exact ⟨g, hg.1, hchain⟩
+  exact affineEquiv_of_prime_pred hℓ h2 hnℓ hn1 hlow hk (coprimes_of_injective hmono.injective)
+    (fun i _ => hpr i) (fun l _ => le_of_dvd_cnt hpr hmono l) hcnt hlast φ hA hB he
 
 /-- **BCI for `2 q (2 q - 1)` notes** with no hypothesis, `q` an odd prime, `2 q - 1` and
 `2 q (2 q - 1) - 1` prime. -/
