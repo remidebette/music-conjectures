@@ -84,8 +84,8 @@ The note graph is the triads' **two-move graph** (two of P, L, R take a major tr
 triad a third or a fifth away), not a quotient of the triad graph: the triad graph is not a
 double cover of it, so the covering theory of Reiner and Tseng does not apply
 (`notes/problems/sandpile-tonnetz.md`). Neither Mathlib (which has `SimpleGraph.lapMatrix` but
-no critical group) nor Tau Ceti (which has the critical group as a `sorry` roadmap target in
-`LaplacianSpectraAndSpanningTrees`) formalizes these results.
+no critical group) nor Tau Ceti (which has the critical group and its order, in
+`TauCeti/Combinatorics/SimpleGraph/LapMatrix/CriticalGroup.lean`) formalizes these results.
 
 * **Pattern 1 (`ThreeTimes`, `threeTimes`):** classical consequence of Kirchhoff's matrix-tree
   theorem and the bipartite singular-value identity `lapTriad_mul`; nearest published
