@@ -35,12 +35,20 @@ Details are in the section "The two-sided statement" below.
      `scripts/bci_2m_end_to_end.js` for `k = 1, …, 5`), which check the proof's constructions and
      not the theorem itself for five or more odd primes (`bci-2m-squarefree-proof.md`, top,
      lists the passes). Item 3 has the steps on the way.
+   - Since then a shorter form is proved in Lean given one hypothesis, the dihedral step
+     (`isBCI_of_dihedralStep`, `bci-2m-uniform-route.md`). On paper that step follows, for every
+     `N`, from one cited theorem, Theorem 4.9 (p. 603) of Muzychuk 1999
+     (`bci-4m-dihedral-step.md`). So the squarefree case needs neither DMMS Theorem 5.4 with its
+     adaptation nor Kovács–Somlai; these stay as a second route.
 2. **Resting on steps of others that we could not verify** (a second route, not used by item
    1). BCI for every `n = 2m` (so with Kovács–Somlai for every squarefree `n`) would follow from Dobson–Morris Theorem 8.4 applied to
    webs. Three steps of its proof and of Theorem 8.2 we could not verify: the switchability of the
    smaller group in 8.2, one case of the "calculations show" step, and termination. They are listed
    in "Dobson–Morris Theorem 8.4 applied to webs".
-3. **Open:** `n = 4m` (60, 84, …); the Lean proof.
+3. **`n = 4m`** (60, 84, …), `m` odd squarefree: proved on paper given the same Theorem 4.9
+   (`bci-4m.md`, read by one referee, its later repairs checked by a second; with
+   `bci-4m-dihedral-step.md`, read by two). **Open:** the Lean proof of
+   `4m`, and of the dihedral step.
    The steps to item 1 for `n = 2m` with `gcd(m, φ(m)) > 1` (42, 78, 114, 186, 210, 222, …)
    follow, from two odd primes up.
    For five or more, `bci-2m-k5.md` (on paper) proves the row calculus at every level (Lemma S)
@@ -120,8 +128,8 @@ Details are in the section "The two-sided statement" below.
      must be checked there. (Superseded: three or more odd primes were treated since by the
      proofs above, and tested from 210 to 30030.)
 
-   Also open: `n = 4m`; the wreath lemmas 1–3 in general (not needed for item 1); a Lean proof
-   of the whole.
+   Also open: the wreath lemmas 1–3 in general (not needed for item 1); a Lean proof of the
+   whole.
 
 **Proved, no citation needed.**
 - In Lean (`MusicConjectures/Chords/BCITwoM.lean`, standard axioms only): Lemma 2's web part and
@@ -166,7 +174,7 @@ the 20 chords above (`scripts/bci_fibre_quotient.js`, `bci_fibre_step.js`).
 - The Sylow-fibre step when `d^2` divides `|G|`, or when `d < n/d` (then `d^2 ∤ |G|` is not
   automatic): the 5 non-2-closed chords of the 70 sample (rank 2 on `ZMod 7`, `7 < 10`) and 4 of
   the 30 sample (on `ZMod 5`) are of this kind; 30 is covered by the `2 m` theorem, 70 too.
-- `n = 4 m`.
+- `n = 4 m` in Lean (on paper: `bci-4m.md`).
 - A Lean proof of the assembled argument; Muzychuk, Pálfy and Babai are not in Lean.
 
 **Counterexamples to intermediate claims.**

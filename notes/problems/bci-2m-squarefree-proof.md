@@ -1,8 +1,10 @@
 # Every chord on `2m` notes, `m` odd squarefree: an induction on the number of primes
 
 **A shorter proof, checked in Lean:** `bci-2m-uniform-route.md` uses one step, the same at every
-level, and covers every squarefree `n`. All of it is proved in Lean except the cited step on dihedral
-groups (DMMS Theorem 5.4 and its adaptation). The text below is the longer proof on paper; its
+level, and covers every squarefree `n`. All of it is proved in Lean except the step on dihedral
+groups. On paper that step follows from Muzychuk 1999, Theorem 4.9 (p. 603), alone
+([`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md)); DMMS Theorem 5.4 and its adaptation, used below,
+are a second route to it. The text below is the longer proof on paper; its
 "not formalised in Lean" is about this text as written.
 
 **Status, every `k`.** Every chord on `n = 2m` notes, `m` odd squarefree, is determined by its
@@ -102,7 +104,8 @@ section 2); the earlier forms of sections 7, 8.2 and 8.3, and sections 9–12 (t
   were not re-checked; the superseded notes; the notes on 330 and 462. Its test was the
   end-to-end script, now `scripts/bci_2m_end_to_end.js` (section "End-to-end runs").
 
-*Open:* `n = 4m` (60, 84, …); the Lean proof.
+*Not covered here:* `n = 4m` (60, 84, …), proved on paper in [`bci-4m.md`](bci-4m.md) given Muzychuk's
+Theorem 4.9. *Open:* the dihedral step and the case `4m` in Lean.
 
 *A simplification* (the end-to-end referee's remark; not yet written out, and the text keeps the
 inputs of section 2). The general text also works for `k = 1, 2, 3`, so the induction can start
