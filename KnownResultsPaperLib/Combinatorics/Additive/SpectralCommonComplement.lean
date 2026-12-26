@@ -1,7 +1,6 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
-public import PaperLib.Combinatorics.IntegerTiling.StandardSet
 
 /-!
 # A common complement of the sets with one spectrum, for one prime

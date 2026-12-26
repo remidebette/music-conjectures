@@ -2,7 +2,6 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralReduction
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
-public import Mathlib.FieldTheory.Separable
 
 /-!
 # Spectral rhythms of `p ^ n * q` onsets on `2 ^ e * p ^ (n + 1) * q` pulses tile

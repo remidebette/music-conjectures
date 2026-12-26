@@ -1,8 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrimePower
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPrimes
 
 /-!
 # Fuglede's conjecture on pulse cycles of `p ^ a * q * r` pulses
@@ -37,6 +35,29 @@ leave: none for `p ^ a * q * r`; 15 on 90 pulses, 15 and 30 on 180.
 
 namespace TilingCanons
 
+/-- `p ^ a * s ^ b` has at most two prime factors. -/
+theorem card_primeFactors_pow_mul_pow_le {p s : ℕ} (hp : p.Prime) (hs : s.Prime) (a b : ℕ) :
+    (p ^ a * s ^ b).primeFactors.card ≤ 2 := by
+  refine (Finset.card_le_card fun t ht => ?_).trans (Finset.card_le_two (a := p) (b := s))
+  rw [Finset.mem_insert, Finset.mem_singleton]
+  have htp := Nat.prime_of_mem_primeFactors ht
+  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
+  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq htp hp).1 (htp.dvd_of_dvd_pow h1))
+  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq htp hs).1 (htp.dvd_of_dvd_pow h1))
+
+/-- At most two primes are repeated in `m * q` if `m` has at most two prime factors. -/
+theorem card_sq_primeFactors_mul_prime_le {m q : ℕ} (hm0 : m ≠ 0) (hq : q.Prime)
+    (hm : m.primeFactors.card ≤ 2) :
+    ((m * q).primeFactors.filter fun t => t ^ 2 ∣ m * q).card ≤ 2 := by
+  refine (Finset.card_le_card fun t ht => ?_).trans hm
+  obtain ⟨ht, htt⟩ := Finset.mem_filter.1 ht
+  have htp := Nat.prime_of_mem_primeFactors ht
+  refine Nat.mem_primeFactors.2 ⟨htp, ?_, hm0⟩
+  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
+  · exact h1
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq htp hq).1 h1
+    exact Nat.dvd_of_mul_dvd_mul_right htp.pos (sq t ▸ htt)
+
 /-- **Fuglede's conjecture on a pulse cycle of `p ^ a * q * r` pulses**, for three different
 primes with `q` and `r` odd. -/
 theorem fugledeOnClock_prime_pow_mul_prime_mul_prime {p q r a : ℕ} [NeZero (p ^ a * q * r)]
@@ -48,41 +69,11 @@ theorem fugledeOnClock_prime_pow_mul_prime_mul_prime {p q r a : ℕ} [NeZero (p 
   have hcqr : q.Coprime r := (Nat.coprime_primes hq hr).2 hqr
   intro A hA
   constructor
-  · -- tile ⇒ spectral: only `p` can be squared in the order
+  · -- tile ⇒ spectral: at most two primes are squared in the order
     rintro ⟨B, hB⟩
-    refine (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two ?_ hB).1
-    refine (Finset.card_le_card (t := {p}) fun s hs => ?_).trans (by simp)
-    obtain ⟨hs1, hs2⟩ := Finset.mem_filter.1 hs
-    have hsp := Nat.prime_of_mem_primeFactors hs1
-    have hsn := Nat.dvd_of_mem_primeFactors hs1
-    rw [Finset.mem_singleton]
-    by_contra hsne
-    have hsq : ¬ s ∣ p ^ a := fun h => hsne ((Nat.prime_dvd_prime_iff_eq hsp hp).1
-      (hsp.dvd_of_dvd_pow h))
-    have hsq' : ∀ t, t.Prime → s ∣ t → s = t := fun t ht h =>
-      (Nat.prime_dvd_prime_iff_eq hsp ht).1 h
-    rcases (Nat.Prime.dvd_mul hsp).1 hsn with h1 | h1
-    · rcases (Nat.Prime.dvd_mul hsp).1 h1 with h2 | h2
-      · exact hsq h2
-      · -- `s = q`, and `q ^ 2` divides the order
-        obtain rfl := hsq' q hq h2
-        have : s ∣ p ^ a * r := by
-          have h3 : s * s ∣ s * (p ^ a * r) := by
-            rw [← sq]
-            exact hs2.trans (by rw [mul_comm (p ^ a) s, mul_assoc])
-          exact Nat.dvd_of_mul_dvd_mul_left hsp.pos h3
-        rcases (Nat.Prime.dvd_mul hsp).1 this with h4 | h4
-        · exact hsq h4
-        · exact hqr (hsq' r hr h4)
-    · obtain rfl := hsq' r hr h1
-      have : s ∣ p ^ a * q := by
-        have h3 : s * s ∣ s * (p ^ a * q) := by
-          rw [← sq]
-          exact hs2.trans (by rw [mul_comm (p ^ a * q) s])
-        exact Nat.dvd_of_mul_dvd_mul_left hsp.pos h3
-      rcases (Nat.Prime.dvd_mul hsp).1 this with h4 | h4
-      · exact hsq h4
-      · exact hqr (hsq' q hq h4).symm
+    exact (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
+      (card_sq_primeFactors_mul_prime_le (mul_ne_zero hpa hq.ne_zero) hr
+        (by simpa using card_primeFactors_pow_mul_pow_le hp hq a 1)) hB).1
   · -- spectral ⇒ tile
     intro hs
     obtain ⟨B, h⟩ := ZMod.isSpectral_iff.1 ((isSpectral_iff_zmod_isSpectral A).1 hs)

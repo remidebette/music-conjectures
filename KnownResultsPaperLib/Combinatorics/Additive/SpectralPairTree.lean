@@ -3,7 +3,6 @@ module
 public import KnownResultsPaperLib.Combinatorics.Additive.PackedFarkas
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairBounds
 public import Mathlib.Data.List.GetD
-public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-!
 # Spectral rhythms of one size, by a case tree on the orders of the differences

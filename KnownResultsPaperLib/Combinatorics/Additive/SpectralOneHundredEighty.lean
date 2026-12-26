@@ -2,6 +2,7 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralNinety
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSize
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
 
 /-!
 # Fuglede's conjecture on `36 q` pulses: 180, 252, 396, …
@@ -84,29 +85,6 @@ theorem exists_isTiling_of_lt_two_mul_card {n : ℕ} [NeZero n] {A B : Finset (Z
     simp
   · rintro rfl
     exact ⟨⟨0, Finset.mem_univ _, 0, Finset.mem_univ _, by simp⟩, 0, rfl, 0, rfl, by simp⟩
-
-/-- `p ^ a * s ^ b` has at most two prime factors. -/
-theorem card_primeFactors_pow_mul_pow_le {p s : ℕ} (hp : p.Prime) (hs : s.Prime) (a b : ℕ) :
-    (p ^ a * s ^ b).primeFactors.card ≤ 2 := by
-  refine (Finset.card_le_card fun t ht => ?_).trans (Finset.card_le_two (a := p) (b := s))
-  rw [Finset.mem_insert, Finset.mem_singleton]
-  have htp := Nat.prime_of_mem_primeFactors ht
-  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq htp hp).1 (htp.dvd_of_dvd_pow h1))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq htp hs).1 (htp.dvd_of_dvd_pow h1))
-
-/-- At most two primes are repeated in `m * q` if `m` has at most two prime factors. -/
-theorem card_sq_primeFactors_mul_prime_le {m q : ℕ} (hm0 : m ≠ 0) (hq : q.Prime)
-    (hm : m.primeFactors.card ≤ 2) :
-    ((m * q).primeFactors.filter fun t => t ^ 2 ∣ m * q).card ≤ 2 := by
-  refine (Finset.card_le_card fun t ht => ?_).trans hm
-  obtain ⟨ht, htt⟩ := Finset.mem_filter.1 ht
-  have htp := Nat.prime_of_mem_primeFactors ht
-  refine Nat.mem_primeFactors.2 ⟨htp, ?_, hm0⟩
-  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
-  · exact h1
-  · obtain rfl := (Nat.prime_dvd_prime_iff_eq htp hq).1 h1
-    exact Nat.dvd_of_mul_dvd_mul_right htp.pos (sq t ▸ htt)
 
 /-- **`36 q` pulses**, for a prime `q > 3`. -/
 theorem fugledeOnClock_thirtySix_mul_prime {N q : ℕ} [NeZero N] (hN : N = 36 * q) (hq : q.Prime)

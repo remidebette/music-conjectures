@@ -2,8 +2,6 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
 public import KnownResults.Analysis.Matrix.EqualProjections
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.LinearAlgebra.Projection
 
 /-!
 # Spectral pairs with two base-`p` digits: the levels match

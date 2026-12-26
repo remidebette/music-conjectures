@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Projections that differ only on the diagonal blocks are equal

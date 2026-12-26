@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 

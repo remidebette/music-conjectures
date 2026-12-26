@@ -1,7 +1,6 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # An odd prime power that does not divide the size of a spectral set can be removed

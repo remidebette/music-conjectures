@@ -2,8 +2,6 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSize
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
 public import PaperLib.RingTheory.RootsOfUnity.VanishingSum
 
 /-!

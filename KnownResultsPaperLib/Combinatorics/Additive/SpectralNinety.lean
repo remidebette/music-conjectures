@@ -2,7 +2,7 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCommonComplement
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoDigitsTiling
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPrimes
 
 /-!
 # Fuglede's conjecture on 90 pulses, and the spectral rhythms of 30 onsets on 180 pulses

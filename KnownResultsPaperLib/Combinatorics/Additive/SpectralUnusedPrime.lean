@@ -1,11 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralReduction
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrime
-public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-public import Mathlib.RingTheory.RootsOfUnity.Complex
-public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
-public import Mathlib.Algebra.Field.GeomSum
 
 /-!
 # Powers of a prime in sums of roots of unity, and the two reductions of `ℤ/p b`

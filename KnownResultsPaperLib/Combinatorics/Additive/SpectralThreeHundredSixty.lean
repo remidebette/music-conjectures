@@ -1,7 +1,6 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOneHundredEighty
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairCounts
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreeHundredSixtyTree
 
 /-!
