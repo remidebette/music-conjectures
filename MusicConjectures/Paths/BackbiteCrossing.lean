@@ -29,10 +29,11 @@ The definition is the test of `scripts/backbite_strong.cpp` (`propO`) and
 `scripts/backbite_crossing.py`. A graph without a Hamiltonian path has the property vacuously. A
 path of one vertex has no crossing, hence the hypothesis `Nontrivial V` below.
 
-Sources. The two degree conditions are the hypotheses of the theorems of O. Ore, "Note on Hamilton
-circuits", Amer. Math. Monthly 67 (1960), and G. A. Dirac, "Some theorems on abstract graphs", Proc.
-London Math. Soc. (3) 2 (1952), as stated in D. Grinberg, "An introduction to graph theory",
-arXiv:2308.04512v3, Theorem 2.14.4, p. 67, and Corollary 2.14.5, p. 69; the count behind them is in
+Sources. The two degree conditions are hypotheses of theorems on Hamiltonian cycles: O. Ore, "Note on
+Hamilton circuits", Amer. Math. Monthly 67 (1960), Theorem 2, p. 55, and G. A. Dirac, "Some theorems
+on abstract graphs", Proc. London Math. Soc. (3) 2 (1952), Theorem 3, p. 71 (every degree at least
+`d > 1`, at most `2 * d` vertices, the graph connected; proved there without a count of crossings).
+The count behind both statements here, with its source, is in
 `KnownResults/Combinatorics/Graph/OreCrossing.lean`. Ours: the Lean wording, the reduction to cycles
 and the hexagonal case.
 -/

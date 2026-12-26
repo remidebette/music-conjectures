@@ -166,18 +166,17 @@ each alone is enough to link all Hamiltonian paths; both questions are open.
 - **Crossing.** A *crossing* of a Hamiltonian path w₁ … wₙ is an index i with w₁ next to wᵢ₊₁ and wₙ next
   to wᵢ. The hypothesis: *every* Hamiltonian path has one (`CrossingProperty`).
 - **Closure.** Join two non-neighbours whose degrees add up to at least n, again and again. The hypothesis:
-  the result is the complete graph (J. A. Bondy and V. Chvátal, "A method in graph theory", Discrete Math. 15
-  (1976), as stated for one step in B. M. P. Jansen, L. Kozma and J. Nederlof, "Hamiltonicity below Dirac's
-  condition", [arXiv:1902.01745v1](https://arxiv.org/abs/1902.01745), Lemma 2.3, p. 4).
+  the result, the n-closure, is the complete graph (J. A. Bondy and V. Chvátal, "A method in graph theory",
+  Discrete Math. 15 (1976) 111-135: the k-closure and Proposition 2.1, p. 113; one step, (2.1), p. 112).
 
 **Which graphs have the crossing property** (`BackbiteCrossing.lean`). Those with Ore's condition, that the
 degrees of two non-neighbours add up to at least n (`crossingProperty_of_ore`), so those with Dirac's, that
 every degree is at least n/2 (`crossingProperty_of_dirac`), so the 12 notes on hexagonal pads
-(`crossingProperty_hexNotes`). The conditions are those of O. Ore, "Note on Hamilton circuits", Amer. Math.
-Monthly 67 (1960), and G. A. Dirac, "Some theorems on abstract graphs", Proc. London Math. Soc. (3) 2 (1952),
-as stated in D. Grinberg, "An introduction to graph theory",
-[arXiv:2308.04512v3](https://arxiv.org/abs/2308.04512), Theorem 2.14.4, p. 67, and Corollary 2.14.5, p. 69;
-the count is on p. 68, and in `KnownResults/Combinatorics/Graph/OreCrossing.lean`.
+(`crossingProperty_hexNotes`). The conditions are hypotheses of O. Ore, "Note on Hamilton circuits", Amer.
+Math. Monthly 67 (1960), Theorem 2, p. 55, and of G. A. Dirac, "Some theorems on abstract graphs", Proc. London
+Math. Soc. (3) 2 (1952), Theorem 3, p. 71 (whose proof is not this count). The count on a Hamiltonian path is in
+Bondy and Chvátal, proof of (2.1), p. 112, credited to Ore, who makes it on a cyclic arrangement of the
+vertices; in Lean, `KnownResults/Combinatorics/Graph/OreCrossing.lean`.
 
 ### Towards the crossing statement
 
@@ -305,7 +304,7 @@ are further.
 
 A proof of the closure statement could go from the complete graph down, one edge at a time. The step: u and v
 are not adjacent in G, their degrees add up to at least n, and backbites link all paths of G + uv; are those
-of G linked? Every graph on the way is Hamiltonian (Bondy and Chvátal, as above), so the step is only
+of G linked? Every graph on the way is Hamiltonian (Bondy and Chvátal, (2.1), p. 112), so the step is only
 needed for Hamiltonian G.
 
 | vertices | graphs tried | paths not linked | of these Hamiltonian | pairs u, v tried | step fails |
@@ -460,9 +459,11 @@ repository's history (commit `eca7a25`).
 
 - Among the sources of the move: M. L. Mansfield, "Monte Carlo studies of polymer chain dimensions in the melt",
   J. Chem. Phys. 77 (1982) 1554-1559, [doi](https://doi.org/10.1063/1.443937), p. 1555 and Fig. 1(c), names the
-  backbite. It is known as a Pósa rotation in graph theory (L. Pósa, "Hamiltonian circuits in random graphs",
-  Discrete Math. 14 (1976) 359-364, as stated in M. Krivelevich, "Long paths and Hamiltonicity in random
-  graphs", [arXiv:1507.00205v1](https://arxiv.org/abs/1507.00205), p. 7). R. Oberdorf, A. Ferguson, J. L.
+  backbite. In graph theory it is in L. Pósa, "Hamiltonian circuits in random graphs", Discrete Math. 14 (1976)
+  359-364, p. 360, there called an allowable transformation, on a path of maximum length with one end fixed
+  (Lemma 1, p. 360, is on the other ends reached); it is now known as a Pósa rotation (M. Krivelevich, "Long
+  paths and Hamiltonicity in random graphs", [arXiv:1507.00205v1](https://arxiv.org/abs/1507.00205), p. 7).
+  R. Oberdorf, A. Ferguson, J. L.
   Jacobsen and J. Kondev, Phys. Rev. E 74 (2006) 051801
   ([arXiv:cond-mat/0508094](https://arxiv.org/abs/cond-mat/0508094)), know no general proof that backbites reach
   every walk, and check open square grids from 3 × 3 to 6 × 6 (p. 5).

@@ -18,12 +18,15 @@ are at least `n`, and there are only `n - 1` indices.
 
 ## Source
 
-O. Ore, *Note on Hamilton circuits*, Amer. Math. Monthly 67 (1960), as stated in D. Grinberg, *An
-introduction to graph theory*, arXiv:2308.04512v3, Theorem 2.14.4, p. 67: the count is a step of the
-proof given there, p. 68. What differs: that proof counts along a cyclic listing of the vertices
-with as many consecutive ones joined as possible, here the count is along a Hamiltonian path; the
-ends are not asked to be non-adjacent (the count does not use it); and the index is the conclusion,
-not a step towards a Hamiltonian cycle.
+J. A. Bondy and V. Chvátal, *A method in graph theory*, Discrete Math. 15 (1976), (2.1) and its
+proof, p. 112: on a Hamiltonian path whose ends have degrees adding up to at least the number of
+vertices, such an index exists. They credit the result (2.1) to O. Ore, *Note on Hamilton circuits*, Amer.
+Math. Monthly 67 (1960), p. 55, who proves Theorems 1 and 2 there by the same count.
+
+What differs: Ore counts along a cyclic arrangement of the vertices with as few gaps (consecutive
+vertices not joined) as possible, not along a path. In both papers the two vertices are not joined,
+which the count does not use and is not asked here; and the index is a step towards a Hamiltonian
+cycle, here it is the conclusion.
 
 ## In the libraries
 
@@ -43,10 +46,10 @@ namespace SimpleGraph.Walk
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj] {u v : V}
 
-/-- **Ore's crossing count** (the counting step in Grinberg, arXiv:2308.04512v3, proof of Theorem
-2.14.4, p. 68, there on a cyclic listing). On a Hamiltonian path whose ends `u` and `v` have degrees
-adding up to at least the number of vertices, there are consecutive vertices `xᵢ`, `xᵢ₊₁`
-with `u` joined to `xᵢ₊₁` and `v` joined to `xᵢ`. -/
+/-- **Ore's crossing count** (Bondy and Chvátal, Discrete Math. 15 (1976), proof of (2.1), p. 112;
+Ore, Amer. Math. Monthly 67 (1960), p. 55, on a cyclic arrangement). On a Hamiltonian path whose ends
+`u` and `v` have degrees adding up to at least the number of vertices, there are consecutive vertices
+`xᵢ`, `xᵢ₊₁` with `u` joined to `xᵢ₊₁` and `v` joined to `xᵢ`. -/
 theorem IsHamiltonian.exists_adj_getVert_of_card_le_degree_add_degree {p : G.Walk u v}
     (hp : p.IsHamiltonian) (hdeg : Fintype.card V ≤ G.degree u + G.degree v) :
     ∃ i < p.length, G.Adj u (p.getVert (i + 1)) ∧ G.Adj v (p.getVert i) := by

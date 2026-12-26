@@ -23,10 +23,10 @@ A. Kazazi, "Connectivity of the reconfiguration graph of Hamiltonian paths", arX
 (`notes/problems/arxiv-2610.05068.md`). The definitions are theirs; the Lean wording is ours.
 The move is older. The name backbite is that of M. L. Mansfield, "Monte Carlo studies of polymer
 chain dimensions in the melt", J. Chem. Phys. 77 (1982) 1554-1559 (p. 1555 and Fig. 1(c)), who uses
-it to sample Hamiltonian paths of lattices. In graph theory it is known as a Pósa rotation, after
-L. Pósa, "Hamiltonian circuits in random graphs", Discrete Math. 14 (1976) 359-364, as stated in
-M. Krivelevich, "Long paths and Hamiltonicity in random graphs", arXiv:1507.00205v1 (2015), p. 7
-(the elementary rotation, and Lemma 2.5).
+it to sample Hamiltonian paths of lattices. In graph theory it is in L. Pósa, "Hamiltonian circuits
+in random graphs", Discrete Math. 14 (1976) 359-364, p. 360, there called an allowable transformation
+and made on a path of maximum length, with one end kept fixed; it is now known as a Pósa rotation
+(M. Krivelevich, "Long paths and Hamiltonicity in random graphs", arXiv:1507.00205v1 (2015), p. 7).
 
 Here a path is a list of vertices (`IsHamPath`), linked to the paths of Mathlib's walks by
 `isHamPath_iff_walk`. `BackbiteAt G l l'`: `l'` is a backbite of `l` at its first vertex (with `j`

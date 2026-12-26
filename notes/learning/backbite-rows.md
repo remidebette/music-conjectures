@@ -11,8 +11,12 @@ Sources:
 - **K**: A. Kazazi, "Connectivity of the reconfiguration graph of Hamiltonian paths",
   [arXiv:2610.05068](https://arxiv.org/abs/2610.05068).
 - **P**: L. Pósa, "Hamiltonian circuits in random graphs", *Discrete Mathematics* 14 (1976),
-  359–364 (the move, there called a rotation).
-- **O**: O. Ore, "Note on Hamilton circuits", *American Mathematical Monthly* 67 (1960), p. 55.
+  359–364 (the move, p. 360, there called an allowable transformation; now known as a Pósa
+  rotation).
+- **O**: O. Ore, "Note on Hamilton circuits", *American Mathematical Monthly* 67 (1960), p. 55,
+  Theorems 1 and 2 (the count, on a cyclic arrangement).
+- **B**: J. A. Bondy and V. Chvátal, "A method in graph theory", *Discrete Mathematics* 15 (1976),
+  p. 112, proof of (2.1) (the count along a path).
 
 ## For the tutor
 
@@ -89,7 +93,7 @@ the last one. The two lines are then the last step of the row and the step that 
 ## Step 5. Enough neighbours give a crossing
 
 **Idea.** If the first and the last note of a row have, together, at least as many neighbours as
-there are notes, the row has a crossing (O): the notes after a neighbour of the first, and the
+there are notes, the row has a crossing (O, B): the notes after a neighbour of the first, and the
 neighbours of the last, are too many to avoid each other. On the hexagonal pads each note has six
 neighbours, and six and six make twelve.
 
