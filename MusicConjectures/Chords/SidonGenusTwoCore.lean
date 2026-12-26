@@ -53,6 +53,13 @@ Because `deg(b r s) ≤ 2 + deg r + deg s < max(2 deg r, 5 + 2 deg s)` whenever 
   [text](https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch10.pdf): Lemma 10.3.5 p. 213, and
   p. 214 for the ideal `(u(x), y - v(x))` of the affine coordinate ring that stands for the
   divisor.
+* D. G. Cantor, *Computing in the Jacobian of a hyperelliptic curve*, Math. Comp. 48 (1987),
+  95–101, for `v² = f(u)` in characteristic not 2: the pairs `(a, b)` with `deg b < deg a` and
+  `a ∣ b² - f`, reduced when `deg a ≤ g` (pp. 96–97), and the reduction step `a' = (f - b²) / a`,
+  `b' ≡ -b mod a'` (p. 99).
+* D. Mumford, *Tata Lectures on Theta II*, Birkhäuser (1984), chapter IIIa §1, Proposition 1.2
+  p. 3.19, for `s² = f(t)` over the complex numbers: the divisors of `ν` points correspond to the
+  triples `(U, V, W)` with `f - V² = U W`, and the ideal `(U(t), s - V(t))` defines the divisor.
 -/
 
 @[expose] public section
