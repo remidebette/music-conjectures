@@ -392,7 +392,10 @@ non-abelian group of order 3p has a fair traversal: the remaining case is settle
 turning order below.
 
 **Open case (q ≥ 5, pq > 2000).** All generators outside N on one line, which forces a generator
-in N: the smallest is S = {n, c} with n of order p and c of order q, of degree 4.
+in N: the smallest is S = {n, c} with n of order p and c of order q, of degree 4. When S holds
+every class of that line, the case is settled on paper for q = 5, and for every q from some p
+on ("Polygons along a progression" below); it stays open when S holds only some of them, and
+for q ≥ 7 below that p.
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
 are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is counted edge by edge).
@@ -740,15 +743,24 @@ is one, on the first pass otherwise. ∎
 An ordering with consecutive steps on different axes (the paragraph on where the bound is
 tight) is a web with two edges at every residue, in one cycle. What the lemma adds is that
 pieces need not be merged into one cycle by exchanges: further edges can tie them together, and
-a coset is then passed twice. The bound leaves room for it: by the computation in the proof for
-orbit tours, a cycle with ν edges of n serves every S that holds the whole line when
-ν ≤ 2pq/(q + 1), provided the classes of the line are used equally, and 2pq/(q + 1) ≥ 5p/3.
+a coset is then passed twice. The bound leaves room for it: a cycle with ν edges of n serves
+every S that holds the whole line when ν ≤ 2pq/(q + 1), provided the classes of the line are
+used equally, and 2pq/(q + 1) ≥ 5p/3. This is the computation in the proof for orbit tours with
+ν in place of p − 1 + q: let S have M ≥ 1 classes in N and the (q − 1)/2 classes of the line,
+k = M + (q − 1)/2. The cycle has pq − ν edges of the line, so as its pq paths it uses each class
+of the line (pq − ν)(pq − 1)/(pq (q − 1)/2) times on average, and the paths through N first
+(step 5) use it twice. A class needs (pq − 1)/k, which is at least 2 because k ≤ (pq − 1)/2, and
+at most the first value as soon as k ≥ pq(q − 1)/(2(pq − ν)); since k ≥ (q + 1)/2, this holds
+when (q + 1)(pq − ν) ≥ pq(q − 1), that is ν ≤ 2pq/(q + 1). So a mixture of the two families
+gives each class of the line its share, and the classes of N, served equally by scaling ℤ/p by
+its units, then have theirs.
 
 A web is easy to build. Take every second edge of axis 0 starting after a residue u, every
 second edge of axis 1 starting after v = u ± rᵏ with k ≥ 2, and the edge u ~ v: each residue
 has two edges, on different axes, and the pieces are cycles. A square x, x + rᵃ, x + rᵃ + rᵇ,
-x + rᵇ on two further axes, set on four residues that no square has used, ties together the
-pieces it meets and keeps the conditions. [`scripts/fair_pq_web.py`](../../scripts/fair_pq_web.py)
+x + rᵇ on two further axes, set on four residues that no square has used and away from u and v,
+ties together the pieces it meets and keeps the conditions; every residue then has two edges or
+four. [`scripts/fair_pq_web.py`](../../scripts/fair_pq_web.py)
 `web` adds such squares one by one in a random order, first those that meet three pieces or
 more, and ends with one piece at the first try for every prime p < 20000 with q = 5 and
 p < 5000 with q = 7, 11, 13, 17, 19, 23 (901 pairs), with at most 1.4 p edges of n; each web is
@@ -932,9 +944,11 @@ starts in a row differ by 2 in m, which gives (b) since q ≥ 5; and the gaps, i
 αp, Bp, βp, Bp, …, Bp with α < β and α + β + (q − 2)B = 1. Move these targets by a common
 amount so that their sum is 0 as a vector, and take the point of Λ nearest to it: it is the
 vector of residues of trᵐ for some t, each within ρ of its target. So each gap, and each sum of
-two gaps in a row, is within √2 ρ of its target (the starts keep their order as long as α
-exceeds √2 ρ/p), and the sum a + b and the difference b − a of the two special gaps are within
-2ρ of (α + β)p and (β − α)p. Take L the integer part of 2p/(q + 1). With e = ρ/p, the
+two gaps in a row, is within √2 ρ of its target, as long as the starts keep their order, which
+they do when α exceeds √2 ρ/p (the last two lines below give it: α ≥ 2/(q + 1) − B + √2 e and
+B < 2/(q + 1)); and the sum a + b and the difference b − a of the two special gaps are within
+2ρ of (α + β)p and (β − α)p. Here t is not 0 modulo p: every coordinate, so every gap, would
+then be a multiple of p, while each gap lies strictly between 0 and p. Take L the integer part of 2p/(q + 1). With e = ρ/p, the
 conditions hold as soon as
 
 - β − α > 2e (then a ≠ b, and d ≤ b − a ≤ (β − α + 2e)p),
@@ -952,20 +966,22 @@ and the four lines read 0.04 > 0.0329, 0.3329 < 0.3333, 0.3294 < 0.3333 and
 
 With the lemma on webs and the equal class use above, this gives:
 
-> **Theorem (on paper).** Let q ≥ 5. For every prime p ≡ 1 (mod q) with p ≥ P(q), every
-> generating set of G whose generators outside N are all the classes of one line has a fair
-> traversal. For q = 5 this holds for every p (with the computation below).
+> **Theorem (on paper).** Let q ≥ 5 be prime. For every prime p ≡ 1 (mod q) with p ≥ P(q),
+> every generating set of G whose generators outside N are all the classes of one line has a
+> fair traversal. For q = 5 this holds for every p (with the computation below).
 
 For q = 5 and p < 10⁸ it is a computation.
 [`scripts/fair_pq_polygons.cpp`](../../scripts/fair_pq_polygons.cpp) looks, for each prime, for
 t, L and the conditions (a), (b), (c), for the polygons of r and of its powers (those of rʲ are
 those of ncʲ). For q = 5 it finds them for 7,830,610 of the 7,830,658 primes p < 6 · 10⁸, the
-48 without being at most 1931, and the webs by squares above cover every p < 20000. For p < 100000 each web is also built and checked from the
+48 without being at most 1931, and the webs by squares above, which have two or four edges at
+each residue, cover every p < 20000. For p < 100000 each web is also built and checked from the
 definition (2,339 webs), and its cycle followed element by element. For q = 7 it finds them for
 every prime with 84407 < p < 10⁷ (258 primes without, at most 84407; 2,724 webs below 200000
 built and checked), but there the proof starts near 10¹⁵, far above what was run, and for
 larger q farther still: between the computed range and P(q) nothing is proved. None of this is
-in Lean, and the proof has not been read by a second reader.
+in Lean. A second reading of the proof, with the runs done again and the webs rebuilt by
+separate code, found no gap.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for

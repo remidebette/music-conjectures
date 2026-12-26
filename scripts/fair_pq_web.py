@@ -348,6 +348,11 @@ def web_mode(q, lo, hi):
             continue
         count = edges_of_n(p, q, H, lift(p, q, H, X))
         assert count == len(X) <= 2 * p * q // (q + 1)
+        degree = [0] * p
+        for a, k in X:
+            degree[a] += 1
+            degree[(a + H[k]) % p] += 1
+        assert set(degree) <= {2, 4}
         found += 1
         most_tries = max(most_tries, tries)
         largest = max(largest, count / p)
