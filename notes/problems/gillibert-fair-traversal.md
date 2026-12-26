@@ -722,6 +722,58 @@ edges. The tours with a single visit to each orbit, which would stay within the 
 2(pq − 1)/(q + 1), do not always exist here (none for p = 11, q = 5), which is why the half
 share is the right target for one class. Neither kind of tour is proved to exist for every p.
 
+*With the whole line, one cycle is not needed (on paper; the webs by script).* Give each edge
+a ~ a + rᵏ of Cay(ℤ/p; ±1, ±r, …, ±r^(q−1)) its **axis** k; it stands for the edge of n between
+(a, k) and (a + rᵏ, k). Call a **web** a set X of these edges that is connected, reaches every
+residue, and has at each residue an even number of edges, no two of them on one axis.
+
+> If S holds every power of c, a web with ν edges gives a Hamiltonian cycle of Cay(G; S) with ν
+> edges of n.
+
+*Proof.* A connected graph with even degrees has a closed walk through each edge once (Euler).
+Each time the walk passes a residue a it comes in on an axis k and leaves on another axis k′,
+since X has at most one edge of each axis there: go from (a, k) to (a, k′) inside the coset
+{(a, j)}, which is complete, and on the first pass through a take on the way the levels j that
+carry no edge of X at a. Each (a, j) is met once: with the edge of X of axis j at a when there
+is one, on the first pass otherwise. ∎
+
+An ordering with consecutive steps on different axes (the paragraph on where the bound is
+tight) is a web with two edges at every residue, in one cycle. What the lemma adds is that
+pieces need not be merged into one cycle by exchanges: further edges can tie them together, and
+a coset is then passed twice. The bound leaves room for it: by the computation in the proof for
+orbit tours, a cycle with ν edges of n serves every S that holds the whole line when
+ν ≤ 2pq/(q + 1), provided the classes of the line are used equally, and 2pq/(q + 1) ≥ 5p/3.
+
+A web is easy to build. Take every second edge of axis 0 starting after a residue u, every
+second edge of axis 1 starting after v = u ± rᵏ with k ≥ 2, and the edge u ~ v: each residue
+has two edges, on different axes, and the pieces are cycles. A square x, x + rᵃ, x + rᵃ + rᵇ,
+x + rᵇ on two further axes, set on four residues that no square has used, ties together the
+pieces it meets and keeps the conditions. [`scripts/fair_pq_web.py`](../../scripts/fair_pq_web.py)
+`web` adds such squares one by one in a random order, first those that meet three pieces or
+more, and ends with one piece at the first try for every prime p < 20000 with q = 5 and
+p < 5000 with q = 7, 11, 13, 17, 19, 23 (901 pairs), with at most 1.4 p edges of n; each web is
+lifted and the cycle followed element by element. That the squares never run out is not proved.
+
+Two things keep this from being a statement about fair traversals. The first is the existence
+of a web inside the bound for every p. The second is the equal use of the classes of the line.
+In a coset passed v times, share the levels that are not ends of a pass among the passes in
+every possible way: on average the class {cˢ, c⁻ˢ} is used ((v − 1) g_s + 2q − 4v)/(q − v − 1)
+times, g_s being the number of passes that join two levels differing by ±s. (An edge between
+the two ends of a pass has probability (v − 1)/(q − v − 1), an edge from an end to a level that
+is no end 1/(q − v − 1), an edge between two such levels 2/(q − v − 1), and a class has two
+edges at each level; `fair_pq_web.py classes` checks the value by enumeration.) For v = 1 this
+is the lemma used above, 2 for every class. A coset passed twice leans by 1/(q − 3) towards the
+class of each of its two jumps, so the jumps have to fall equally on the classes, or the
+difference be made up in the cosets passed once by not taking their paths uniformly. Neither is
+worked out.
+
+*Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
+orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for
+p = 11, q = 5, then 14, 4, 6, 18, 918 for p = 31, 41, 61, 71, 101 (q = 5), 12, 16, 1168 for
+p = 29, 43, 71 (q = 7), 6, 1036, 4026 for p = 23, 67, 89 (q = 11) and 14, 904 for p = 53, 79
+(q = 13). Every count is even, so a count modulo 2 gives nothing, and no argument was found
+that gives such a tour for every large p.
+
 *Squares that do not meet four different cycles.* Exchanging the edges of a square whose four
 c-edges lie on fewer than four cycles of the current 2-factor can join or split cycles,
 depending on the order in which those edges come along a cycle; with two of them on one cycle
