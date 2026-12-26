@@ -31,12 +31,13 @@ referees read the dihedral step; one read the `4k` part, and a second checked it
     block system has `ℓ` blocks of size `n/ℓ > ℓ` (Statement W). **Statement W is proved in section 5, given
     Jones's list of primitive groups with a regular cyclic subgroup**; this gives `DihedralStep N` for `N` = 60,
     84, 132, 140;
-  - **every `N`, from a weaker citation** [proved here, section 10, **not refereed**]: from Theorem 1.8 of
-    Muzychuk's paper alone, or from Jones's list alone.
+  - **every `N`, from a weaker citation** [proved here, section 10]: from Theorem 1.8 of Muzychuk's paper alone
+    (refereed, and in Lean with that theorem as a hypothesis), or from Jones's list alone (**not refereed**).
 - **The adaptation of the proof of DMMS** (section 6), case by case as for Lemma 4.1. The reduction of
   section 2 makes it unnecessary; the table records which cases would go through as they stand.
 
-Section 9 says what was refereed: all that the main result uses. Theorem B, Corollary A1 and section 2.4 are in Lean (section 7); the rest is not.
+Section 9 says what was refereed: all that the main result uses. In Lean: Theorem B, Corollary A1, section 2.4, the step for 12
+points and section 10 (a) (section 7); the rest is not.
 
 ## 0. Notation
 
@@ -329,6 +330,10 @@ is*
 
 *Then `(M_n)` holds.*
 
+*The same holds inside a class of groups closed under subgroups and quotients*, for instance the solvable groups:
+if (P_k) and (W_k) are known for the groups `H` of the class, the conclusion holds for the groups of the class. The proof
+applies the induction hypothesis only to quotients of subgroups of `H`. Section 10 (a) uses this form.
+
 *Proof.* By induction on `k | n`, `ℓ | k` (the largest prime of each such `k` is `ℓ`). Let `H` have degree `k`
 and be imprimitive, with a non-trivial system `Orb(C_j)`, `1 < j < k`.
 - `ℓ | j`: Lemma D with `(M_j)`, `j < k`.
@@ -538,10 +543,10 @@ theorem cyclicStep_prime_pow : p.Prime → ∀ a, CyclicStep (p ^ a)      -- sec
 ```
 
 The proof of `dihedralStep_of_cyclicStep` restricts `H_0 = closure {r, r'}` and the stabiliser of `𝒫_0` to the two
-sides (`Equiv.Perm.subtypePerm`). `CyclicStep 12` is not in Lean: it could be proved
-from the case analysis of section 3 with Jones's theorem as a hypothesis, but the 1728 cases need a
-certificate (a witness `h` for each), not `native_decide`. Without that hypothesis one would need a
-certificate for the 211,012 classes of the exhaustive computation.
+sides (`Equiv.Perm.subtypePerm`). `CyclicStep 12` is in Lean too (`cyclicStep_twelve`, `BCITwelveMul.lean`), by
+another proof than those of section 3, with no list of groups (`bci-cyclic-step-lean.md`, section 5). Section 10 (a)
+is in Lean: `stepIn_of_isSolvable` (`BCICyclicStepSolvable.lean`) is Proposition G, and
+`bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable.lean`) is the conjecture given Theorem 1.8.
 
 ## 8. Points to compare with the printed statements
 
@@ -593,17 +598,20 @@ rest on the referee of that note (its section 11).
 
 *Taken as stated by both:* the cited theorems.
 
-*Not refereed:* section 10, written after both reads. The main result does not use it.
+**Third read**, of section 10 (a) only. Its verdict: no gap. Its remarks on the wording are applied.
 
-## 10. Two weaker citations (not refereed)
+*Not refereed:* section 10 (b), written after the first two reads. The main result does not use it.
+
+## 10. Two weaker citations
 
 Two other ways to `(M_n)` for every `n`, so to `DihedralStep N` for every `N` (Theorem B) and to the conjecture.
 Each uses less than Theorem 4.9. Both still rest on the classification of finite simple groups, through the
 theorem they cite.
 
-**(a) From Theorem 1.8 of Muzychuk's paper alone** (p. 593): *every minimal group is solvable.*
+**(a) From Theorem 1.8 of Muzychuk's paper alone** (p. 593): *every minimal group is solvable*, with
+`≼` and *minimal* as in section 2.3.
 
-**Lemma F** [proved here]. *A solvable primitive group `X` that contains a regular cyclic subgroup has prime
+**Lemma F** [proved here; in Lean, `MulAction.IsPreprimitive.natCard_prime_or_eq_four`]. *A solvable primitive group `X` that contains a regular cyclic subgroup has prime
 degree or degree 4.*
 
 *Proof.* Let `V` be a minimal normal subgroup of `X`. It is elementary abelian (`X` is solvable), and transitive
@@ -614,7 +622,7 @@ size `d + 1` its order is a power of `p`, so `g − 1` is nilpotent and `(g − 
 `g^{p^{d−1}} − 1 = (g − 1)^{p^{d−1}} = 0`, against the order `p^d`. So `p^{d−1} ≤ d`. This leaves `d = 1`, or `d = 2` and
 `p = 2`: for `d ≥ 3`, `p^{d−1} ≥ 2^{d−1} > d`. ∎
 
-**Proposition G** [proved here, with the computation `w12`]. *For every `n ≥ 2`, the conclusion of `(M_n)` holds for
+**Proposition G** [proved here; in Lean, `stepIn_of_isSolvable`]. *For every `n ≥ 2`, the conclusion of `(M_n)` holds for
 every solvable `H` of degree `n` and all regular cyclic `C, C' ≤ H`.*
 
 *Proof.* Run the proof of Theorem D with "solvable" added to the claim, by induction on `k | n`, `ℓ | k`. The proof
@@ -623,18 +631,26 @@ action on one part of a subgroup of `H` (Lemma D). Subgroups and quotients of so
 these groups are solvable. Corollary A1 holds for every `H`. The two atomic cases are left, for a solvable `H`.
 - *(P_k).* By Lemma F, `k` is prime (nothing to prove: `Orb(C_ℓ)` has one part) or `k = 4` (section 2.4).
 - *(W_k).* The group that a block's stabiliser induces on the block is a quotient of a subgroup of `H`, so
-  solvable. It is primitive and contains a regular cyclic group (section 5, preliminaries), and its degree
-  `m' = k/ℓ > ℓ` is composite. So `m' = 4` by Lemma F. Then `ℓ = 3` and `k = 12`. There `H ≤ S_4 ≀ S_3`, and the
-  computation `w12` of section 3 (or the exhaustive one) gives the conclusion. ∎
+  solvable. It is primitive and contains a regular cyclic group (section 5, preliminaries). Its degree
+  `m' = k/ℓ > ℓ` is composite: a prime `m'` would be a prime of `k` larger than `ℓ`. So `m' = 4` by Lemma F. Then `ℓ = 3` and `k = 12`. There `H` has three blocks of
+  four points, and the conclusion holds for every such group, by hand (`bci-cyclic-step-lean.md`, section 5;
+  `blockStep_three_four` in Lean). The computation `w12` of section 3 gives it too, and is not needed. ∎
 
-**Theorem H** [proved here, given Muzychuk's Theorem 1.8]. *`(M_n)` holds for every `n ≥ 2`.*
+*The proof in Lean is shorter.* Take a smallest block system of `H`, with blocks of `d` points; by Lemma F, `d` is prime or 4.
+If `ℓ | d`, Lemma D with `(M_d)` ends it (section 2.4). If not, the induction hypothesis for the solvable group on the `k/d`
+blocks gives a common partition with parts of `ℓ d` points, and Lemma D with `(M_{ℓd})` ends it: `d < ℓ` (Corollary A1) or
+`ℓ d = 12`. The induction is on the group of the blocks only, and there is no primitive case.
 
-*Proof.* Let `C, C' ≤ H`. As in steps 1 and 2 of Theorem E, there is a minimal `M ≼ H`; by Theorem 1.8 it is
+**Theorem H** [proved here, given Muzychuk's Theorem 1.8; in Lean, `MinimalSolvable.solvableConj` and `SolvableConj.cyclicStep`]. *`(M_n)` holds for every `n ≥ 2`.*
+
+*Proof.* Let `C, C' ≤ H`. As in steps 1 and 2 of Theorem E, there is a minimal `M` with `M ≼ H` (every regular cyclic
+subgroup of `H` has a conjugate, by an element of `H`, inside `M`); by Theorem 1.8 it is
 solvable. There are `a, b ∈ H` with `a C a⁻¹ ≤ M` and `b C' b⁻¹ ≤ M`. Proposition G for `M` gives `x ∈ M` with
 `x b Orb(C'_ℓ) = a Orb(C_ℓ)`. Put `h = a⁻¹ x b ∈ H`: then `Orb(h C'_ℓ h⁻¹) = h Orb(C'_ℓ) = Orb(C_ℓ)`. ∎
 
 Minimality is used once, to have `M` solvable. The induction needs solvability only, which passes to
-subgroups and quotients; minimality would not. This route needs neither Statement W nor Jones's list.
+subgroups and quotients; minimality would not. The deduction needs neither Statement W nor Jones's list (the proof of
+Theorem 1.8 itself uses the classification).
 
 **(b) From Jones's list alone** (section 3 for the reference), without Muzychuk's paper. By Theorem D,
 Statement W and Theorem C (for `k = 12`) only (P_k) is left. By section 4 and section 2.4, only this case of it:

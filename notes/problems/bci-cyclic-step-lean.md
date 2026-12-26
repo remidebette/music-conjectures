@@ -18,6 +18,9 @@ proof of it in Lean would need, route by route, and which note clocks each piece
   frees **84** (`isBCI_84`).
 - *70, 154 and 165 have only the trivial cyclic difference sets* (section 7, `BCIDifferenceSets.lean`), so they are **BCI** too
   (`BCIThreePrimes.lean`). Four numbers up to 200 are left: 60, 105, 140 and 195.
+- *For every `N`, the hypothesis is now one published theorem.* The step is proved for every **solvable** group
+  (`stepIn_of_isSolvable`, `BCICyclicStepSolvable.lean`), so the conjecture holds given that minimal groups are solvable,
+  Muzychuk's Theorem 1.8 (`bciNoteClockConjecture_of_minimalSolvable`, `BCIOfSolvable.lean`; R2 in section 2).
 
 ## 0. What is left up to 200
 
@@ -75,13 +78,15 @@ of every route that aims at all `N`.
 and the chain of blocks (Theorem 4.9, p. 603). The proof of 1.8 rests on the classification through the list above.
 Not feasible now.
 
-**R2. Theorem 1.8 as the only citation** (step note, 10 (a)). To formalise: `(M_n)` for every **solvable** `H`. Pieces:
-- Theorem D of the step note, the induction on block systems (section 3, first two items), about 300 lines;
-- Lemma F, a solvable primitive group with a regular cycle has prime degree or degree 4: about 150 lines; the regular normal
-  subgroup is in Tau Ceti;
-- the case `k = 12` with blocks of 4 points: done, for every group (`blockStep_three_four`, section 5).
+**R2. Theorem 1.8 as the only citation** (step note, 10 (a)). **Done**: `(M_n)` for every **solvable** `H`. Pieces:
+- Lemma F, a solvable primitive group with a regular cycle has prime degree or degree 4
+  (`KnownResults/GroupTheory/GroupAction/SolvableRegularCyclic.lean`; the minimal normal subgroup is from Tau Ceti);
+- the smallest blocks have a prime number of points or 4 (`exists_prime_or_four_blocks`), and an induction on the group of
+  the blocks alone. It is shorter than Theorem D of the step note: inside the blocks only `CyclicStep d` and
+  `CyclicStep (ℓ d)` are used, `d` a prime or 4, and they are known for every group;
+- the case `ℓ d = 12`: `cyclicStep_twelve`, section 5.
 
-Feasible, 600 to 800 lines, no new dependency. It would replace `CyclicStep` by the exact statement of Theorem 1.8. **It
+`CyclicStep` is replaced by the statement of Theorem 1.8 (`MinimalSolvable`), a hypothesis. **It
 frees no number:** solvability of the group at hand is what the citation provides.
 
 **R3. By size, from block systems.** By Theorem D, `(M_N)` needs only primitive groups and groups
@@ -157,11 +162,11 @@ block system with blocks of `j` points is used so (step note, section 4): if `�
 | A. The step for `n = ℓ(ℓ + 1)` and a given block system; the proposition of section 3; the web of a chord when `n − 1` is prime | 30, 182 | no | **done** |
 | B. blocks of `ℓ + 3` to `2ℓ − 1` points | with C, 84; removes the block case of 70, 154, 165 | no | **done** |
 | C. `CyclicStep 12` | 156; with A, 132; with B, 84 | no | **done** |
-| D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | 600 to 800 lines, half of it shared with A |
+| D. `(M_n)` for solvable groups (R2) | none; the citation becomes Theorem 1.8 alone | no | **done** |
 | E. all `N` | all | the classification, and a list derived from it | not feasible now |
 
 **What comes next.** 60, 105, 140 and 195 need other blocks (end of section 7). In A, the two general lemmas on a given block system (`exists_step_partwise`,
-`exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N`; B uses them, and D would.
+`exists_step_quotient`, `BCICyclicStepBlocks.lean`) are for every `N`; B and D use them.
 
 ## 5. `CyclicStep 12`
 

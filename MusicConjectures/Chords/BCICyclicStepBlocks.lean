@@ -263,17 +263,26 @@ theorem exists_step_partwise (h : IsFullCycle N c) (h' : IsFullCycle N c') (hc :
   have := h1 x y
   rwa [← conj_pow, ← pow_mul, ← pow_mul, e] at this
 
+/-- The cyclic step for one group `H`: `CyclicStep N` is `StepIn N H` for every `H`. -/
+def StepIn {X : Type*} (N : ℕ) (H : Subgroup (Equiv.Perm X)) : Prop :=
+  ∀ c c' : Equiv.Perm X, c ∈ H → c' ∈ H → (∀ x y, c.SameCycle x y) → (∀ x y, c'.SameCycle x y) →
+    (∀ x (k : ℕ), (c ^ k) x = x ↔ N ∣ k) → (∀ x (k : ℕ), (c' ^ k) x = x ↔ N ∣ k) →
+    ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ N → (∀ q : ℕ, q.Prime → q ∣ N → q ≤ ℓ) →
+      ∃ h ∈ H, ∀ x y, (c ^ (N / ℓ)).SameCycle x y ↔ ((h * c' * h⁻¹) ^ (N / ℓ)).SameCycle x y
+
 /-- **The step on the parts.** `H` keeps the partition in the orbits of `c ^ M`; after a conjugation
-in `H`, the orbits of `c ^ (M / ℓ)` and of `c' ^ (M / ℓ)` are the same. -/
-theorem exists_step_quotient (h : IsFullCycle N c) (h' : IsFullCycle N c') (hc : c ∈ H)
-    (hc' : c' ∈ H) {M : ℕ} (hMN : M ∣ N) (hMs : CyclicStep M)
+in `H`, the orbits of `c ^ (M / ℓ)` and of `c' ^ (M / ℓ)` are the same. The
+hypothesis is the step for the group that `H` induces on the parts. -/
+theorem exists_step_quotient_of_stepIn (h : IsFullCycle N c) (h' : IsFullCycle N c') (hc : c ∈ H)
+    (hc' : c' ∈ H) {M : ℕ} (hMN : M ∣ N)
+    (hMs : StepIn M ((H.subgroupOf (orbKeep (c ^ M))).map (orbMap (c ^ M))))
     (hs : ∀ x y, (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y) (hH : H ≤ orbKeep (c ^ M))
     {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ℓ ∣ M) (hmax : ∀ q : ℕ, q.Prime → q ∣ M → q ≤ ℓ) :
     ∃ g ∈ H, ∀ x y, (c ^ (M / ℓ)).SameCycle x y ↔ ((g * c' * g⁻¹) ^ (M / ℓ)).SameCycle x y := by
   set a := c ^ M with ha
   have q1 := h.quotient hMN (a := a) (fun _ _ => Iff.rfl) (hH hc)
   have q2 := h'.quotient hMN (a := a) hs (hH hc')
-  obtain ⟨_, ⟨⟨g, hgK⟩, hg, rfl⟩, h1⟩ := hMs _ ((H.subgroupOf (orbKeep a)).map (orbMap a)) _ _
+  obtain ⟨_, ⟨⟨g, hgK⟩, hg, rfl⟩, h1⟩ := hMs _ _
     (Subgroup.mem_map_of_mem _ (show (⟨c, hH hc⟩ : orbKeep a) ∈ H.subgroupOf _ from hc))
     (Subgroup.mem_map_of_mem _ (show (⟨c', hH hc'⟩ : orbKeep a) ∈ H.subgroupOf _ from hc'))
     q1.trans q2.trans q1.free q2.free ℓ hℓ hℓM hmax
@@ -285,6 +294,14 @@ theorem exists_step_quotient (h : IsFullCycle N c) (h' : IsFullCycle N c') (hc :
   refine sameCycle_orbMap (r := g * c' * g⁻¹) (Nat.div_dvd_of_dvd hℓM) (fun x y => ?_) hk3 x y
   rw [conj_pow, sameCycle_conj, ← hs]
   exact inv_mem hgK x y
+
+/-- `exists_step_quotient_of_stepIn`, given the step on `M` points for every group. -/
+theorem exists_step_quotient (h : IsFullCycle N c) (h' : IsFullCycle N c') (hc : c ∈ H)
+    (hc' : c' ∈ H) {M : ℕ} (hMN : M ∣ N) (hMs : CyclicStep M)
+    (hs : ∀ x y, (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y) (hH : H ≤ orbKeep (c ^ M))
+    {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ℓ ∣ M) (hmax : ∀ q : ℕ, q.Prime → q ∣ M → q ≤ ℓ) :
+    ∃ g ∈ H, ∀ x y, (c ^ (M / ℓ)).SameCycle x y ↔ ((g * c' * g⁻¹) ^ (M / ℓ)).SameCycle x y :=
+  exists_step_quotient_of_stepIn h h' hc hc' hMN (hMs _ _) hs hH hℓ hℓM hmax
 
 /-! ### `ℓ` blocks of `ℓ + 1` points -/
 
