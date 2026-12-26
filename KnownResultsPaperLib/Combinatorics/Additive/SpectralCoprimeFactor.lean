@@ -3,16 +3,17 @@ module
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePower
 
 /-!
-# Large spectral sets of `ℤ/p^k q^e` tile
+# The classes of a spectral set modulo the cofactor of a prime power
 
-For two different primes `p` and `q`, a nonempty spectral set of `ℤ/p^k q^e` whose size is a
-multiple of `q ^ e` satisfies the conditions (T1) and (T2) of Coven and Meyerowitz, so it tiles
-(`TilingCanons.exists_isTiling_of_pow_dvd_card`).
+Let `p` be a prime and `r` a number prime to `p`. When `r` divides the size of a nonempty spectral
+set `A` of `ℤ/p^k r`, the classes of `A` modulo `r` have the same size, a power of `p`, and the
+same divisors `Φ_{p^i}` in their masks (`TilingCanons.cyclotomic_dvd_class`).
+`SpectralCofactorClasses.lean` deduces that `A` tiles.
 
 **Source.** G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, *On the discrete Fuglede and Pompeiu
 problems*, Analysis & PDE 13 (2020), arXiv:1807.02844v3,
-Lemma 6.1 pp. 17-18, there for `p ^ n * q ^ 2`. The argument is theirs; it is written here for any
-exponent of `q`, and up to the last step for `p ^ k * r` with `r` prime to `p`.
+Lemma 6.1 pp. 17-18, there for `p ^ n * q ^ 2`. The argument is theirs; it is written here for
+`p ^ k * r` with `r` prime to `p`.
 
 **The proof.** Let `B` be a spectrum of `A` in `ℤ/p^k r`. A *level* of `A` is an `i` with
 `1 ≤ i ≤ k` such that `Φ_{p^i}` divides the mask polynomial of `A`; `m` is the number of levels.
@@ -26,11 +27,8 @@ exponent of `q`, and up to the last step for `p ^ k * r` with `r` prime to `p`.
    *reflected* level `k + 1 - i` divides the mask of the class, for each level `i` of `B`. These are
    all the levels of `A` (`cyclotomic_dvd_class`).
 3. So `Φ_{p^i d}` divides the mask of `A` for every level `i` and every `d ∣ r`
-   (`cyclotomic_mul_dvd_of_class`), which is (T2); the sizes of the classes give (T1).
-
-From (T1) and (T2) to a tiling: E. M. Coven, A. Meyerowitz, *Tiling the integers with translates
-of one finite set*, J. Algebra 212 (1999), Thm A p. 2 of arXiv:math/9802122, through PaperLib
-(AI-written, agent-reviewed).-/
+   (`cyclotomic_mul_dvd_of_class`).
+-/
 
 @[expose] public section
 
@@ -358,149 +356,5 @@ theorem cyclotomic_mul_dvd_of_class (hp : p.Prime) (hr : 0 < r) (hpr : p.Coprime
   ring
 
 end Coprime
-
-section CoprimePrimePow
-
-variable {p q k e : ℕ} [NeZero (p ^ k * q ^ e)]
-
-/-- **A large spectral set tiles.** On `ℤ/p^k q^e`, a nonempty spectral set whose size is a
-multiple of `q ^ e` satisfies (T1) and (T2). -/
-theorem satisfiesT1_and_satisfiesT2_of_pow_dvd_card (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
-    {A B : Finset (ZMod (p ^ k * q ^ e))} (hA : A.Nonempty) (h : ZMod.IsSpectralPair A B)
-    (hqA : q ^ e ∣ A.card) : SatisfiesT1 A ∧ SatisfiesT2 A := by
-  classical
-  have hr : 0 < q ^ e := pow_pos hq.pos e
-  have hcop : p.Coprime q := (Nat.coprime_primes hp hq).2 hpq
-  have hpr : p.Coprime (q ^ e) := hcop.pow_right e
-  have hcard := card_eq_of_dvd_card hp hr hpr hA h hqA
-  have hclass := fun y (hy : y < q ^ e) => cyclotomic_dvd_class hp hr hpr hA h hqA hy
-  -- `Φ_{q^j}` divides the mask: the classes modulo `q ^ e` have the same size
-  have hqj : ∀ j ∈ Finset.Icc 1 e, cyclotomic (q ^ j) ℤ ∣ setMaskPoly A := by
-    intro j hj
-    rw [Finset.mem_Icc] at hj
-    have hcount : ∀ i ≤ e, ∀ x : ZMod (p ^ k * q ^ e),
-        (A ∩ plane q i x).card = q ^ (e - i) * p ^ (levels p k A).card := by
-      intro i hi x
-      have hdi : q ^ i ∣ p ^ k * q ^ e := (pow_dvd_pow q hi).trans (dvd_mul_left _ _)
-      rw [Finset.card_eq_sum_card_fiberwise (f := fun a : ZMod (p ^ k * q ^ e) => a.val % q ^ e)
-        (t := (Finset.range (q ^ e)).filter fun y => y % q ^ i = x.val % q ^ i)]
-      · rw [Finset.sum_congr rfl (g := fun _ => p ^ (levels p k A).card), Finset.sum_const,
-          smul_eq_mul]
-        · congr 1
-          have hqe : q ^ e = q ^ i * q ^ (e - i) := by rw [← pow_add, Nat.add_sub_cancel' hi]
-          have hc := Nat.mod_lt x.val (pow_pos hq.pos i)
-          have himg : (Finset.range (q ^ e)).filter (fun y => y % q ^ i = x.val % q ^ i) =
-              (Finset.range (q ^ (e - i))).image fun t => q ^ i * t + x.val % q ^ i := by
-            ext y
-            simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]
-            refine ⟨fun hy => ⟨y / q ^ i, ?_, by rw [← hy.2, Nat.div_add_mod]⟩, ?_⟩
-            · exact Nat.div_lt_of_lt_mul (hqe ▸ hy.1)
-            · rintro ⟨t, ht, rfl⟩
-              refine ⟨?_, by rw [Nat.mul_add_mod, Nat.mod_mod]⟩
-              calc q ^ i * t + x.val % q ^ i < q ^ i * (t + 1) := by rw [mul_add, mul_one]; lia
-                _ ≤ q ^ e := by rw [hqe]; exact Nat.mul_le_mul_left _ ht
-          rw [himg, Finset.card_image_of_injective _ fun t t' ht =>
-            Nat.eq_of_mul_eq_mul_left (pow_pos hq.pos i) (Nat.add_right_cancel ht),
-            Finset.card_range]
-        · intro y hy
-          rw [Finset.mem_filter, Finset.mem_range] at hy
-          rw [← (hclass y hy.1).1]
-          congr 1
-          ext a
-          rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_inter, plane_def,
-            mem_grid_iff_mod_eq hdi]
-          refine ⟨fun ha => ⟨ha.1.1, ha.2⟩, fun ha => ⟨⟨ha.1, ?_⟩, ha.2⟩⟩
-          rw [← hy.2, ← ha.2, Nat.mod_mod_of_dvd _ (pow_dvd_pow q hi)]
-      · intro a ha
-        rw [Finset.mem_coe, Finset.mem_inter, plane_def, mem_grid_iff_mod_eq hdi] at ha
-        rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
-        exact ⟨Nat.mod_lt _ hr, by rw [Nat.mod_mod_of_dvd _ (pow_dvd_pow q hi), ha.2]⟩
-    refine (cyclotomic_prime_pow_dvd_setMaskPoly_iff hq hj.1
-      ((pow_dvd_pow q hj.2).trans (dvd_mul_left _ _)) A).2 fun x => ?_
-    rw [hcount j hj.2, hcount (j - 1) (by lia), ← mul_assoc, ← pow_succ',
-      show e - j + 1 = e - (j - 1) by lia]
-  have hqmem : (Finset.Icc 1 e).image (q ^ ·) ⊆ primePowCyclotomicDivisors A := by
-    intro s hs
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hs
-    have hj' := Finset.mem_Icc.1 hj
-    exact mem_primePowCyclotomicDivisors_iff.2 ⟨(pow_dvd_pow q hj'.2).trans (dvd_mul_left _ _),
-      hq.isPrimePow.pow (by lia), hqj j hj⟩
-  have hpq_pow : ∀ i j, 1 ≤ i → p ^ i ≠ q ^ j := by
-    intro i j hi he
-    exact hpq ((Nat.prime_dvd_prime_iff_eq hp hq).1
-      (hp.dvd_of_dvd_pow (he ▸ dvd_pow_self p (by lia))))
-  have hdisj : Disjoint ((levels p k A).image (p ^ ·)) ((Finset.Icc 1 e).image (q ^ ·)) := by
-    rw [Finset.disjoint_left]
-    intro s hs hs'
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hs
-    obtain ⟨j, -, hj⟩ := Finset.mem_image.1 hs'
-    exact hpq_pow i j (mem_levels.1 hi).1.1 hj.symm
-  -- every prime power dividing the order is a power of `p` or of `q`
-  have hsplit : ∀ s ∈ primePowCyclotomicDivisors A,
-      (∃ i ∈ levels p k A, s = p ^ i) ∨ ∃ j ∈ Finset.Icc 1 e, s = q ^ j := by
-    intro s hs
-    obtain ⟨hsn, hspp, hdvd⟩ := mem_primePowCyclotomicDivisors_iff.1 hs
-    have h1 : ∀ {t : ℕ}, t = 0 → ∀ c : ℕ, s ≠ c ^ t := by
-      rintro t rfl c rfl
-      exact not_isPrimePow_one (by simpa using hspp)
-    rcases ((hcop.pow k e).isPrimePow_dvd_mul hspp).1 hsn with hs | hs
-    · obtain ⟨i, hik, rfl⟩ := (Nat.dvd_prime_pow hp).1 hs
-      exact Or.inl ⟨i, mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h0 => h1 h0 p rfl, hik⟩, hdvd⟩, rfl⟩
-    · obtain ⟨j, hje, rfl⟩ := (Nat.dvd_prime_pow hq).1 hs
-      exact Or.inr ⟨j, Finset.mem_Icc.2 ⟨Nat.pos_of_ne_zero fun h0 => h1 h0 q rfl, hje⟩, rfl⟩
-  refine ⟨satisfiesT1_iff_nat.2 (Nat.dvd_antisymm ?_ (prod_minFac_dvd_card A)),
-    satisfiesT2_iff.2 ?_⟩
-  · have hq' : ∏ s ∈ (Finset.Icc 1 e).image (q ^ ·), s.minFac = q ^ e := by
-      rw [Finset.prod_image (Nat.pow_right_injective hq.two_le).injOn,
-        Finset.prod_congr rfl (g := fun _ => q) fun j hj => hq.pow_minFac
-          (by have := (Finset.mem_Icc.1 hj).1; lia), Finset.prod_const]
-      simp
-    have he : A.card = ∏ s ∈ (levels p k A).image (p ^ ·) ∪ (Finset.Icc 1 e).image (q ^ ·),
-        s.minFac := by
-      rw [Finset.prod_union hdisj, hq', prod_minFac_image_levels hp, hcard, mul_comm]
-    rw [he]
-    exact Finset.prod_dvd_prod_of_subset _ _ _
-      (Finset.union_subset (image_levels_subset hp (dvd_mul_right _ _) A) hqmem)
-  · intro S hS hScop hne
-    -- two members of `S` divisible by the same prime are equal
-    have huniq : ∀ {c s t : ℕ}, 1 < c → s ∈ S → t ∈ S → c ∣ s → c ∣ t → s = t := by
-      intro c s t hc hs ht hcs hct
-      by_contra hst
-      exact hc.ne' (Nat.dvd_one.1 (hScop hs ht hst ▸ Nat.dvd_gcd hcs hct))
-    -- the part of `S` made of powers of `q` multiplies to a divisor of `q ^ e`
-    by_cases hP : ∃ i ∈ levels p k A, p ^ i ∈ S
-    · obtain ⟨i, hi, hiS⟩ := hP
-      obtain ⟨⟨h1, h2⟩, h3⟩ := mem_levels.1 hi
-      have hd : ∏ s ∈ S.erase (p ^ i), s ∣ q ^ e := by
-        refine Finset.prod_dvd_of_isRelPrime (fun s hs t ht hst =>
-          Nat.coprime_iff_isRelPrime.1 <|
-            hScop (Finset.mem_of_mem_erase hs) (Finset.mem_of_mem_erase ht) hst) fun s hs => ?_
-        obtain ⟨hsne, hsS⟩ := Finset.mem_erase.1 hs
-        rcases hsplit s (hS hsS) with ⟨i', hi', rfl⟩ | ⟨j, hj, rfl⟩
-        · exact absurd (huniq hp.one_lt hsS hiS
-            (dvd_pow_self p (by have := (mem_levels.1 hi').1.1; lia))
-            (dvd_pow_self p (by lia))) hsne
-        · exact pow_dvd_pow q (Finset.mem_Icc.1 hj).2
-      rw [← Finset.mul_prod_erase S _ hiS]
-      exact cyclotomic_mul_dvd_of_class hp hr hpr h2 hd fun y hy => (hclass y hy).2 i hi
-    · obtain ⟨s, hs⟩ := hne
-      have hS' : ∀ t ∈ S, ∃ j ∈ Finset.Icc 1 e, t = q ^ j := fun t ht =>
-        (hsplit t (hS ht)).resolve_left fun ⟨i, hi, hti⟩ => hP ⟨i, hi, hti ▸ ht⟩
-      have hqdvd : ∀ t ∈ S, q ∣ t := by
-        intro t ht
-        obtain ⟨j, hj, rfl⟩ := hS' t ht
-        exact dvd_pow_self q (by have := (Finset.mem_Icc.1 hj).1; lia)
-      have hS1 : S = {s} := Finset.eq_singleton_iff_unique_mem.2
-        ⟨hs, fun t ht => huniq hq.one_lt ht hs (hqdvd t ht) (hqdvd s hs)⟩
-      rw [hS1, Finset.prod_singleton]
-      exact (mem_primePowCyclotomicDivisors_iff.1 (hS hs)).2.2
-
-theorem exists_isTiling_of_pow_dvd_card (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
-    {A B : Finset (ZMod (p ^ k * q ^ e))} (hA : A.Nonempty) (h : ZMod.IsSpectralPair A B)
-    (hqA : q ^ e ∣ A.card) : ∃ C, IsTiling A C := by
-  obtain ⟨h1, h2⟩ := satisfiesT1_and_satisfiesT2_of_pow_dvd_card hp hq hpq hA h hqA
-  exact ⟨_, isTiling_complementStandardSet_of_satisfiesT1_of_satisfiesT2 h1 h2⟩
-
-end CoprimePrimePow
 
 end TilingCanons

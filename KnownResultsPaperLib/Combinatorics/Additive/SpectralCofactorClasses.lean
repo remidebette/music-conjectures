@@ -168,4 +168,12 @@ theorem exists_isTiling_of_dvd_card_of_eq {N : ℕ} [NeZero N] (hN : N = p ^ k *
   subst hN
   exact exists_isTiling_of_dvd_card hp hr hpr hA h hrA
 
+/-- **A large spectral set tiles.** On `ℤ/p^k q^e`, a nonempty spectral set whose size is a
+multiple of `q ^ e` tiles. -/
+theorem exists_isTiling_of_pow_dvd_card {q e : ℕ} [NeZero (p ^ k * q ^ e)] (hp : p.Prime)
+    (hq : q.Prime) (hpq : p ≠ q) {A B : Finset (ZMod (p ^ k * q ^ e))} (hA : A.Nonempty)
+    (h : ZMod.IsSpectralPair A B) (hqA : q ^ e ∣ A.card) : ∃ C, IsTiling A C :=
+  exists_isTiling_of_dvd_card hp (pow_pos hq.pos e)
+    (((Nat.coprime_primes hp hq).2 hpq).pow_right e) hA h hqA
+
 end TilingCanons

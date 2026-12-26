@@ -1,5 +1,6 @@
 module
 
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralReduction
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
@@ -29,7 +30,7 @@ spectrum of `A`.
    a union of classes modulo `n / p`, and the question again reduces to a shorter cycle, or two
    points of `A` are `n / q` apart, and `Φ_q` divides the mask of `B`
    (`periodic_or_cyclotomic_dvd`).
-3. In the last case `q` divides the size of `A`, and `A` tiles by `SpectralCoprimeFactor.lean`.
+3. In the last case `q` divides the size of `A`, and `A` tiles by `SpectralCofactorClasses.lean`.
 
 The four-term relation comes from PaperLib's cuboid criterion for a cyclotomic divisor
 (AI-written, agent-reviewed).-/
