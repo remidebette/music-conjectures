@@ -819,8 +819,13 @@ K(k) has degree 2. Moreover, K(k) is simple exactly when the four arithmetic pro
 (w = a + b) are pairwise disjoint in ℤ/p. With 4k + 1 ≤ (q − 1)/(q + 1) p, any connected
 F₀ ∪ K(k) is a valid web inside the exact fairness bound, with no search over squares or trees.
 `fair_pq_web.py staircase` finds such a cycle for every prime p < 1000 tested: 40/40 for q = 5,
-28/28 for q = 7 and 17/17 for q = 11 (85/85 total). That one always exists and connects F₀ for
-every p is not proved.
+28/28 for q = 7 and 17/17 for q = 11 (85/85 total). Beyond p = 1000, the exact disjointness
+bound on the four intervals gives 70/70 for q = 7 (p < 3000) and 26/26 for q = 11 (p < 2000),
+but for q = 5 (p < 5000) it hits 144/163, with the first failure at p = 1601 (r = 42, missing
+3 of 45 components; p = 1721 misses 7 of 93; p = 1901 misses 4 of 31). That matches a simple
+density obstruction: a single cycle covering 2/3 of ℤ/p leaves 1/3 uncovered, so each size-4
+component escapes with probability roughly (1/3)⁴ = 1/81, and when F₀ has Θ(p) small cycles
+a generic staircase is expected to miss Θ(p) of them unless it is aligned with F₀.
 
 *A tree in place of pieces to tie (on paper; the search by script).* The pieces of F₀ sit where
 r puts them. A web can instead be connected from the start: take every second edge of axis 0
