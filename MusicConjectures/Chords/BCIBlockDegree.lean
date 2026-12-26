@@ -26,8 +26,8 @@ the group that a symmetry group induces on one of `ℓ` blocks of `m` points (`B
 * A normal subgroup `N ≠ 1` of `G` has all the elements of order `ℓ` of `G`, in each of two cases.
   If `G` contains the alternating group, because this one is simple
   (`mem_of_alternatingGroup_le`). If `ℓ ^ 2` does not divide the order of `G`, because `ℓ` divides
-  the order of `N` (`dvd_card_of_normal`): otherwise, by Frattini's argument, an element of order `ℓ`
-  permutes the orbits of a Sylow subgroup of `N`, which are few and small.
+  the order of `N` (`dvd_card_of_normal`): otherwise, by Frattini's argument, an element of order
+  `ℓ` permutes the orbits of a Sylow subgroup of `N`, which are few and small.
 * `alternatingGroup_le_of_orderOf`: `G` contains the alternating group if `ℓ + 3 ≤ m < 2 ℓ`
   (H. Wielandt, *Finite Permutation Groups*, Academic Press, 1964, Theorem 13.9;
   `TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem`).
@@ -187,7 +187,8 @@ theorem isPreprimitive_of_orderOf (hℓ : ℓ.Prime)
       rw [Set.ncard_univ, ← h]; rfl)
     exact h2 (h3 ▸ Set.mem_univ y' : y' ∈ {y | E x' y})
   have h1' : 1 < Nat.card {y // E x y} := by
-    have : Nontrivial {y // E x y} := ⟨⟨x, E.refl x⟩, ⟨y, h1⟩, fun h => hxy (congrArg Subtype.val h)⟩
+    have : Nontrivial {y // E x y} := ⟨⟨x, E.refl x⟩, ⟨y, h1⟩, fun h =>
+      hxy (congrArg Subtype.val h)⟩
     exact Finite.one_lt_card
   obtain ⟨e, he⟩ := hdvd
   have hX : 0 < Nat.card X := Nat.card_pos_iff.2 ⟨⟨x⟩, inferInstance⟩
@@ -260,7 +261,8 @@ theorem dvd_card_of_normal [MulAction.IsPreprimitive G X] (hℓ : ℓ.Prime) (hG
   set R := Subgroup.normalizer (T : Set G) with hR
   have h3 : ℓ ∣ Nat.card R := by
     have h4 : N.index = N.relIndex R := by
-      rw [← Subgroup.relIndex_sup_right, hR, hT, S.normalizer_sup_eq_top, Subgroup.relIndex_top_right]
+      rw [← Subgroup.relIndex_sup_right, hR, hT, S.normalizer_sup_eq_top,
+        Subgroup.relIndex_top_right]
     rw [← N.card_mul_index, hℓ.dvd_mul, h4] at hG
     exact (hG.resolve_left hd).trans (Subgroup.relIndex_dvd_card _ _)
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' ℓ h3
@@ -286,7 +288,8 @@ theorem dvd_card_of_normal [MulAction.IsPreprimitive G X] (hℓ : ℓ.Prime) (hG
       refine S.not_dvd_index (hpX.trans ?_)
       rw [← MulAction.index_stabilizer_of_transitive N x]
       exact Subgroup.index_dvd_of_le h4
-    refine ⟨Nat.le_self_pow hn0 p, h2 n (lt_of_le_of_ne (hn ▸ Finite.card_subtype_le _) fun h => ?_)⟩
+    refine ⟨Nat.le_self_pow hn0 p,
+      h2 n (lt_of_le_of_ne (hn ▸ Finite.card_subtype_le _) fun h => ?_)⟩
     exact hX (h ▸ hp.isPrimePow.pow hn0)
   have h4 : ∀ (g : R) x y, y ∈ MulAction.orbit T x → g.1.1 y ∈ MulAction.orbit T (g.1.1 x) := by
     rintro g x _ ⟨t, rfl⟩
@@ -385,7 +388,8 @@ theorem alternatingGroup_le_of_orderOf [MulAction.IsPretransitive G X] (hℓ : �
     (ha : orderOf a = ℓ) : alternatingGroup X ≤ G := by
   obtain ⟨hcyc, hs⟩ := isCycle_of_orderOf hℓ h2 ha
   exact TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
-    (isPreprimitive_of_orderOf hℓ (fun _ => lt_of_dvd_of_lt_two_mul (by omega) h2) haG ha) hℓ h3 hcyc hs haG
+    (isPreprimitive_of_orderOf hℓ (fun _ => lt_of_dvd_of_lt_two_mul (by omega) h2) haG ha) hℓ h3
+    hcyc hs haG
 
 /-- **A normal subgroup `≠ 1` contains the alternating group.** -/
 theorem alternatingGroup_le_of_normal (h5 : 5 ≤ Nat.card X) (hA : alternatingGroup X ≤ G)

@@ -17,8 +17,8 @@ one has exactly one note of `A`, the last one has none or two, and the intervals
 occur the same number of times in `A`, except for `d` = `0`, `h`.
 
 `IsHalfChord.of_web`: an isomorphism of webs that carries pairs to pairs carries half chords to
-half chords. The signs `sgn` of a half chord on 60 notes (1 if `x` is in `A`, `-1` if `x + h` is) give
-the rows of a conference matrix of order 30: `BCIConference.lean`.
+half chords. The signs `sgn` of a half chord on 60 notes (1 if `x` is in `A`, `-1` if `x + h` is)
+give the rows of a conference matrix of order 30: `BCIConference.lean`.
 
 The proof on paper is in `notes/problems/bci-cyclic-step.md`, section 8, lemma 7.
 -/

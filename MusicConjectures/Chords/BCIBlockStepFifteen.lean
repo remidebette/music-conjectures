@@ -45,7 +45,8 @@ theorem alternatingGroup_le_of_sq_dvd [MulAction.IsPreprimitive G X] (hℓ : ℓ
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨S, hS⟩ := Sylow.exists_subgroup_card_pow_prime ℓ hG
   have hSp : IsPGroup ℓ S := IsPGroup.of_card hS
-  have hcomm : ∀ a b : S, a * b = b * a := (IsPGroup.isMulCommutative_of_card_eq_prime_sq hS).is_comm.comm
+  have hcomm : ∀ a b : S, a * b = b * a :=
+    (IsPGroup.isMulCommutative_of_card_eq_prime_sq hS).is_comm.comm
   -- a point `x` that `S` moves: its orbit has `ℓ` points
   obtain ⟨t, ht⟩ : ∃ t : S, t ≠ 1 := by
     have : Nontrivial S := Finite.one_lt_card_iff_nontrivial.1 (by
@@ -75,8 +76,8 @@ theorem alternatingGroup_le_of_sq_dvd [MulAction.IsPreprimitive G X] (hℓ : ℓ
   set a : Equiv.Perm X := g.1.1.1 with ha
   have ha1 : a ≠ 1 := fun h => hg1 (Subtype.ext (Subtype.ext (Subtype.ext h)))
   have hao : orderOf a = ℓ := by
-    refine orderOf_eq_prime (pow_eq_one_of_card_lt hℓ (hX.trans_le (by rw [sq]; gcongr)) (k := 2) ?_)
-      ha1
+    refine orderOf_eq_prime (pow_eq_one_of_card_lt hℓ (hX.trans_le (by rw [sq]; gcongr))
+      (k := 2) ?_) ha1
     have h1 : g.1 ^ ℓ ^ 2 = 1 := hS ▸ pow_card_eq_one'
     exact congrArg (fun s : S => s.1.1) h1
   have hfix : ∀ y ∈ MulAction.orbit S x, a y = y := by
@@ -93,8 +94,8 @@ theorem alternatingGroup_le_of_sq_dvd [MulAction.IsPreprimitive G X] (hℓ : ℓ
     omega
   have hcyc : a.IsCycle := isCycle_of_prime_order (hao ▸ hℓ) (by omega)
   have hs : a.supportFinset.card = ℓ := by rw [← hcyc.orderOf, hao]
-  exact TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem inferInstance hℓ (by omega) hcyc
-    hs g.1.1.2
+  exact TauCeti.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem inferInstance hℓ (by omega)
+    hcyc hs g.1.1.2
 
 theorem lt_seven_of_dvd_fifteen (d : ℕ) (h : d ∣ 15) (h1 : d ≠ 15) : d < 7 := by
   have := Nat.le_of_dvd (by norm_num) h
@@ -116,7 +117,8 @@ theorem card_support_fifteen [MulAction.IsPretransitive G X] (h15 : Nat.card X =
   have hle : v.supportFinset.card ≤ 15 := by
     rw [← h15, Nat.card_eq_fintype_card]; exact Finset.card_le_univ _
   obtain ⟨n, hn⟩ := cycleType_prime_order (hv ▸ h7)
-  have hsum : v.supportFinset.card = (n + 1) * 7 := by rw [← sum_cycleType, hn, hv, Multiset.sum_replicate, smul_eq_mul]
+  have hsum : v.supportFinset.card = (n + 1) * 7 := by
+    rw [← sum_cycleType, hn, hv, Multiset.sum_replicate, smul_eq_mul]
   have hn1 : n ≠ 0 := by
     rintro rfl
     refine hG (sq_dvd_card_of_alternatingGroup_le h15 ?_)
@@ -243,7 +245,8 @@ theorem mul_mem_zpowers_of_commute_fifteen [MulAction.IsPretransitive G X] (h15 
         have h1 : Commute v' d' := Subtype.ext hdv.eq.symm
         exact (h1.zpow_left i).zpow_right j
       have hinj : Function.Injective (MonoidHom.noncommCoprod _ _ hcomm) := by
-        refine (MonoidHom.noncommCoprod_injective _ _ _).2 ⟨Subtype.val_injective, Subtype.val_injective, ?_⟩
+        refine (MonoidHom.noncommCoprod_injective _ _ _).2
+          ⟨Subtype.val_injective, Subtype.val_injective, ?_⟩
         rw [Subgroup.range_subtype, Subgroup.range_subtype, Subgroup.disjoint_def]
         rintro _ ⟨i, rfl⟩ ⟨j, hj⟩
         have h1 : d ^ j = v ^ i := congrArg Subtype.val hj
@@ -287,8 +290,8 @@ theorem eq_of_fixed_fifteen (h15 : Nat.card X = 15) (hG : 7 ^ 2 ∣ Nat.card G) 
   refine not_sq_dvd_card (by norm_num) hc φ.range (hG.trans ?_)
   rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
 
-/-- **A group on 15 points whose order is a multiple of 49, 11 and 13 fixes a point**, if it does not
-contain the alternating group. -/
+/-- **A group on 15 points whose order is a multiple of 49, 11 and 13 fixes a point**, if it does
+not contain the alternating group. -/
 theorem exists_fixed_fifteen (h15 : Nat.card X = 15) (h49 : 7 ^ 2 ∣ Nat.card G)
     (h11 : 11 ∣ Nat.card G) (h13 : 13 ∣ Nat.card G) (hA : ¬ alternatingGroup X ≤ G) :
     ∃ p, ∀ g ∈ G, g p = p := by

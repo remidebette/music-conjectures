@@ -528,8 +528,8 @@ theorem exists_conj_eq_of_blockFacts (hcard : ∀ i, Nat.card {x // β x = i} = 
 
 /-! ### The faithful case -/
 
-/-- If `K` is faithful on the block 0, `ℓ ^ 2` does not divide its order, and `w ≠ u`, then `v = w u⁻¹` has order `ℓ` and commutes with
-`u` and `w`. -/
+/-- If `K` is faithful on the block 0, `ℓ ^ 2` does not divide its order, and `w ≠ u`, then
+`v = w u⁻¹` has order `ℓ` and commutes with `u` and `w`. -/
 theorem exists_div_of_faithful (hℓ : ℓ.Prime) (h2 : Nat.card {x // β x = 0} < ℓ ^ 2)
     (hsq : ¬ ℓ ^ 2 ∣ Nat.card (blockKer H β))
     {P : Subgroup (Equiv.Perm Y)} (hPH : P ≤ H) (hP : IsPGroup ℓ P) {u w : Equiv.Perm Y}
@@ -773,7 +773,8 @@ theorem blockStep_of_lt_two_mul (hℓ : ℓ.Prime) (h1 : ℓ < m) (h2 : m < 2 * 
       (fun v k k' hv hk hk' h3 h4 => ?_) hcard hPH hP huP hwP hu hβu hβw hz hz' hzc hzc' hzu hzw
       (hinj 0)
     have hmem : ∀ k : blockKer H β,
-        blockHom H β 0 k ∈ Subgroup.zpowers (blockHom H β 0 v) ↔ k ∈ Subgroup.zpowers v := fun k => by
+        blockHom H β 0 k ∈ Subgroup.zpowers (blockHom H β 0 v) ↔ k ∈ Subgroup.zpowers v :=
+      fun k => by
       rw [← MonoidHom.map_zpowers]; exact Subgroup.mem_map_iff_mem (hinj 0)
     rw [← hmem, map_mul]
     exact mul_mem_zpowers_of_commute hℓ (h0 ▸ h1) (h0 ▸ h2) (h0 ▸ h)

@@ -8,9 +8,9 @@ public import TauCeti.GroupTheory.Perm.Blocks
 # The cyclic step for a group with a block system, on `ℓ m` points
 
 `exists_step_of_blocks`. Let `ℓ` be a prime, `m` not a multiple of `ℓ` whose divisors other than `m`
-are less than `ℓ`, and `N = ℓ m`. The conclusion of `CyclicStep N`, for the prime `ℓ`, holds for each group `H` that keeps a partition of
-the points, other than the two trivial ones, given the step on `ℓ` blocks of `m` points
-(`BlockStep ℓ m`, `BCIBlockStep.lean`).
+are less than `ℓ`, and `N = ℓ m`. The conclusion of `CyclicStep N`, for the prime `ℓ`, holds for
+each group `H` that keeps a partition of the points, other than the two trivial ones, given the step
+on `ℓ` blocks of `m` points (`BlockStep ℓ m`, `BCIBlockStep.lean`).
 
 The parts are the orbits of `c ^ M` and of `c' ^ M`, for one divisor `M` of `N`
 (`exists_common_dvd`). Three cases, each for general `N`:
@@ -247,8 +247,9 @@ theorem exists_minimal_blocks (h : IsFullCycle N c) (h' : IsFullCycle N c')
 /-- **The cyclic step on `ℓ m` points for a group that keeps a partition**, from the step on `ℓ`
 blocks of `m` points, for `ℓ` prime, not a divisor of `m` and larger than the other divisors of `m`
 than `m`. -/
-theorem exists_step_of_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : ∀ d, d ∣ m → d ≠ m → d < ℓ) (hℓm : ¬ ℓ ∣ m)
-    (h2 : BlockStep ℓ m) (h : IsFullCycle (ℓ * m) c) (h' : IsFullCycle (ℓ * m) c') (hc : c ∈ H)
+theorem exists_step_of_blocks {ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : ∀ d, d ∣ m → d ≠ m → d < ℓ)
+    (hℓm : ¬ ℓ ∣ m) (h2 : BlockStep ℓ m) (h : IsFullCycle (ℓ * m) c) (h' : IsFullCycle (ℓ * m) c')
+    (hc : c ∈ H)
     (hc' : c' ∈ H) (E : Setoid X) (hE : ∀ g ∈ H, ∀ x y, E x y ↔ E (g x) (g y))
     (hE1 : ∃ x y, x ≠ y ∧ E x y) (hE2 : ∃ x y, ¬ E x y) : Aligned H c c' m := by
   obtain ⟨x1, y1, hxy, hE1⟩ := hE1
