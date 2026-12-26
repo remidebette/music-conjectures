@@ -698,6 +698,30 @@ of its vertices when there are two classes or more (Chen and Quimpo, as above), 
 tour gives a Hamiltonian cycle; that the classes of the line can then be used equally is not
 worked out.
 
+*One class on the line, in the same way.* With n and c alone the graph of the names is x ~ x + 1
+and x ~ rx on ℤ/p, the orbits being cycles of length q (where x + 1 = rx it has two edges from
+x to x + 1). Call a **pair tour** a Hamiltonian cycle of it with at most (p − 1)/2 steps ± 1 and
+a level shift that is not 0 modulo q (x ↦ rx moves the level by −1, x ↦ x/r by +1); an orbit
+may be visited several times. Repeated q times it is a Hamiltonian cycle of Cay(G; n, c) with at
+most q(p − 1)/2 edges of n.
+
+> If ℤ/p has a pair tour for every r of order q, every generating set of G with one class
+> outside N has a fair traversal. With the orbit tour as well, every generating set of G has
+> one when q = 5: a line then has two classes, so the two statements leave no other case.
+
+*Proof.* Let S have M classes in N and the class of c, k = M + 1 ≥ 2 (another class of the line
+is the class of c for another r). The tour, averaged over the classes of N as before, has s ≤
+(p − 1)/2 steps ± 1, so as pq paths it uses the class of c (p − s)(pq − 1)/p ≥ (pq − 1)/2 ≥
+(pq − 1)/k times. The paths through N first use it q − 1 ≤ (pq − 1)/k times, because
+k ≤ (p + 1)/2. A mixture gives it (pq − 1)/k, and the classes of N share the rest equally. ∎
+
+`fair_pq_orbits pair` finds a pair tour for every prime p < 5000 and every r of order
+q = 5, 7, 11, 13, 17, 19, 23 (2,307 pairs (p, r), r and 1/r giving the same graph), each lifted
+and followed element by element. For p = 11, q = 5, r = 3 the tour needs one of the two double
+edges. The tours with a single visit to each orbit, which would stay within the bound
+2(pq − 1)/(q + 1), do not always exist here (none for p = 11, q = 5), which is why the half
+share is the right target for one class. Neither kind of tour is proved to exist for every p.
+
 *Squares that do not meet four different cycles.* Exchanging the edges of a square whose four
 c-edges lie on fewer than four cycles of the current 2-factor can join or split cycles,
 depending on the order in which those edges come along a cycle; with two of them on one cycle
