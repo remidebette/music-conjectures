@@ -7,8 +7,8 @@ standard complement.
 
 Exploration, not a Lean proof. The question and the notation (a spectral pair A, B of size K, the
 numbers x_d(A) of ordered pairs of A with a difference of order d) are those of
-`fuglede_pair_counts.py`, which asks a solver. Here the answer is a finite tree. `SpectralTwoHundredSeventy.lean`
-is such a tree for 15 onsets on 270, in Lean.
+`fuglede_pair_counts.py`, which asks a solver. Here the answer is a finite tree. `fuglede_tree_export.py`
+and `fuglede_tree_lean.py` turn it into a Lean proof (270, 360 and 378 pulses).
 
 The splits. For an order d and one member of the pair, either no difference of it has order d, or some
 has: then x_d >= 2, and Phi_d divides the mask of the other member. At most v_p(K) powers of p can

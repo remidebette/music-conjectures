@@ -25,13 +25,14 @@ that agree modulo `e`; `power A d` is the sum of `|A(ζ)|²` over the roots of u
   some `Φ_{p^i d}` divides the mask of `A`, the classes of `A` modulo `s` have the same number of
   points modulo `p`, because `Φ_{p^i d}` is a power of `Φ_d` modulo `p` and `X ^ s - 1` is
   square-free there. `exists_order_not_mem_of_odd` (`SpectralOddSize.lean`) is the case `p = 2`
-  with an odd size. When `p` divides the size, many pairs agree modulo `s` (`le_pairsDvd_add`).
+  with an odd size. The size gives the common residue (`card_class_modEq_of_mul`), so many pairs
+  agree modulo `s` (`le_pairsDvd_add`).
 * `exists_isTiling_of_pairsGcd_eq_zero`: if the pairs of `A` avoid the orders of a standard set of
   the right size, `A` tiles.
 
 A. Uyar uses the reduction modulo a prime in *Fuglede's conjecture on cyclic groups of orders p^n m
 and p^n q^a m*, preprint, doi:10.5281/zenodo.25109611, §5.2 p. 9. No source is known to us for this
-use of it. The file `SpectralTwoHundredSeventy.lean` applies all this to 15 onsets on 270 pulses.
+use of it. The file `SpectralPairTree.lean` turns all this into a finite check for a given size.
 -/
 
 @[expose] public section
@@ -390,34 +391,43 @@ theorem card_class_modEq {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s �
   refine ⟨c.coeff 0, fun y hy => ?_⟩
   rw [← hcoeff, hc, eq_C_of_natDegree_eq_zero hcdeg, coeff_mul_C, hgc y hy, one_mul, coeff_C_zero]
 
-/-- The same when `p` divides the size: the classes have a multiple of `p` points, so many pairs
-agree modulo `s`. The bound is sharp when the classes have `α` or `α + p` points. -/
-theorem le_pairsDvd_add {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s ∣ n)
-    {A : Finset (ZMod n)} (hpA : p ∣ A.card)
+/-- The common residue is the one that the size gives. -/
+theorem card_class_modEq_of_mul {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s ∣ n)
+    {A : Finset (ZMod n)}
     (h : ∀ d ∈ s.divisors.erase 1, ∃ i, cyclotomic (p ^ i * d) ℤ ∣ setMaskPoly A) {α : ℕ}
-    (hα : p ∣ α) : (2 * α + p) * A.card ≤ pairsDvd A s + s * (α * (α + p)) := by
-  classical
+    (hα : s * α ≡ A.card [MOD p]) {y : ℕ} (hy : y < s) :
+    (A.filter fun a => a.val % s = y).card ≡ α [MOD p] := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨c, hc⟩ := card_class_modEq hp hps hs h
   have h1 := congrArg (Nat.cast (R := ZMod p)) (card_eq_sum_class_of_dvd hs A)
   rw [Nat.cast_sum, Finset.sum_congr rfl fun y hy => hc y (Finset.mem_range.1 hy),
-    (ZMod.natCast_eq_zero_iff _ _).2 hpA, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h1
-  have hc0 : c = 0 := (mul_eq_zero.1 h1.symm).resolve_left fun h2 =>
-    hps ((ZMod.natCast_eq_zero_iff _ _).1 h2)
+    ← (ZMod.natCast_eq_natCast_iff _ _ _).2 hα, Finset.sum_const, Finset.card_range,
+    nsmul_eq_mul, Nat.cast_mul] at h1
+  have hs0 : (s : ZMod p) ≠ 0 := fun h2 => hps ((ZMod.natCast_eq_zero_iff _ _).1 h2)
+  rw [← ZMod.natCast_eq_natCast_iff, hc y hy, mul_left_cancel₀ hs0 h1]
+
+/-- So many pairs agree modulo `s`. The bound is sharp when the classes have `α` or `α + p`
+points. -/
+theorem le_pairsDvd_add {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s ∣ n)
+    {A : Finset (ZMod n)}
+    (h : ∀ d ∈ s.divisors.erase 1, ∃ i, cyclotomic (p ^ i * d) ℤ ∣ setMaskPoly A) {α : ℕ}
+    (hα : s * α ≡ A.card [MOD p]) :
+    (2 * α + p) * A.card ≤ pairsDvd A s + s * (α * (α + p)) := by
   have h3 : s * (α * (α + p)) = ∑ _y ∈ Finset.range s, α * (α + p) := by simp
-  rw [pairsDvd_eq_sum_sq hs, card_eq_sum_class_of_dvd hs A, Finset.mul_sum, h3,
-    ← Finset.sum_add_distrib]
+  rw [pairsDvd_eq_sum_sq hs, h3, ← Finset.sum_add_distrib, card_eq_sum_class_of_dvd hs A,
+    Finset.mul_sum]
   refine Finset.sum_le_sum fun y hy => ?_
-  have h2 := hc y (Finset.mem_range.1 hy)
-  rw [hc0, ZMod.natCast_eq_zero_iff] at h2
-  obtain ⟨u, hu⟩ := h2
-  obtain ⟨w, rfl⟩ := hα
-  rw [hu]
-  rcases Nat.lt_or_ge w u with h4 | h4
-  · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_lt h4
-    nlinarith [Nat.zero_le (p * p * (t * (t + 1)))]
-  · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le h4
-    nlinarith [Nat.zero_le (p * p * (t * (t + 1)))]
+  obtain ⟨t, ht⟩ := (Nat.modEq_iff_dvd.1
+    (card_class_modEq_of_mul hp hps hs h hα (Finset.mem_range.1 hy)).symm)
+  generalize (A.filter fun a => a.val % s = y).card = u at ht
+  have h4 : (u : ℤ) = α + p * t := by linarith
+  have h5 : 0 ≤ t * (t - 1) := by
+    rcases le_or_gt t 0 with h6 | h6
+    · exact mul_nonneg_of_nonpos_of_nonpos h6 (by lia)
+    · exact mul_nonneg h6.le (by lia)
+  zify
+  rw [h4]
+  nlinarith [mul_nonneg (sq_nonneg (p : ℤ)) h5]
 
 /-- The classes modulo the cofactor of a prime are small. -/
 theorem pairsDvd_le {p k r : ℕ} [NeZero (p ^ k * r)] (hp : p.Prime) (hr : 0 < r)

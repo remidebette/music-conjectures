@@ -49,20 +49,25 @@ theorem exists_isTiling_of_card_eq_thirty {A B : Finset (ZMod 180)} (h : ZMod.Is
     (complement_pow_mul (p := 2) (a := 2) (r := 5) (j := 1) (by norm_num) Nat.prime_two
       (by norm_num) (by norm_num))
 
+/-- If `p ^ (v + 1)` does not divide the size of a spectral set, it has at most `p ^ v` elements for
+each class modulo the cofactor of `p`. -/
+theorem card_le_of_not_pow_dvd {N p k r v : ℕ} [NeZero N] (hN : N = p ^ k * r) (hp : p.Prime)
+    (hr : 0 < r) (hpr : p.Coprime r) {A B : Finset (ZMod N)} (h : ZMod.IsSpectralPair A B)
+    (hk : ¬ p ^ (v + 1) ∣ A.card) : B.card ≤ p ^ v * r := by
+  subst hN
+  have h0 : (levels p k A).card ≤ v := by
+    by_contra h0
+    exact hk ((pow_dvd_pow p (by lia)).trans (pow_card_levels_dvd hp (dvd_mul_right _ _) A))
+  rw [card_eq_sum_class hr B]
+  refine (Finset.sum_le_sum fun y _ => (card_class_le hp hr hpr h y).trans
+    (Nat.pow_le_pow_right hp.pos h0)).trans ?_
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_comm]
+
 /-- A spectral set whose size is prime to `p` has at most as many elements as the cofactor. -/
 theorem card_le_of_not_dvd {N p k r : ℕ} [NeZero N] (hN : N = p ^ k * r) (hp : p.Prime)
     (hr : 0 < r) (hpr : p.Coprime r) {A B : Finset (ZMod N)} (h : ZMod.IsSpectralPair A B)
     (hk : ¬ p ∣ A.card) : B.card ≤ r := by
-  subst hN
-  have h0 : (levels p k A).card = 0 := by
-    by_contra h0
-    exact hk ((dvd_pow_self p h0).trans (pow_card_levels_dvd hp (dvd_mul_right _ _) A))
-  rw [card_eq_sum_class hr B]
-  calc ∑ y ∈ Finset.range r, (B.filter fun b => b.val % r = y).card
-      ≤ ∑ _y ∈ Finset.range r, 1 := Finset.sum_le_sum fun y _ => by
-        have := card_class_le hp hr hpr h y
-        rwa [h0, pow_zero] at this
-    _ = r := by simp
+  simpa using card_le_of_not_pow_dvd (v := 0) hN hp hr hpr h (by simpa using hk)
 
 private theorem primeFactors_ninety : Nat.primeFactors 90 = {2, 3, 5} := by
   rw [show (90 : ℕ) = 2 * 3 ^ 2 * 5 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),

@@ -219,15 +219,16 @@ is proved with the equal splitting of a node, without the bound on its level.
   the script leaves also 15 and 45 onsets on 270.
 - **270 = 3³·2·5 is known**: it has the form p^n q r (Zhang, Thm 1.2; Uyar, Thm A). What follows is
   about a proof here. **In Lean, every size** (`SpectralTwoHundredSeventy.lean`,
-  `fugledeOnClock_twoHundredSeventy`): 45 onsets by `exists_isTiling_of_card_eq_fortyFive`, 15 by the
-  numbers of pairs (`SpectralPairCounts.lean`), in 82 cases. The three steps had settled 15 onsets by
+  `fugledeOnClock_twoHundredSeventy`): 45 onsets by `exists_isTiling_of_card_eq_pow_mul`, 15 by the
+  numbers of pairs, in 158 cases checked as for 360 below (`SpectralPairTree.lean`). The other sizes
+  are done once for all `54 q`, `q > 3` a prime (`fugledeOnClock_fiftyFour_mul_prime`). The three steps had settled 15 onsets by
   computer, and stopped, for 45, at the zero set {3, 9, 10, 30, 90, 135, 270}
   ([fuglede-270.md](fuglede-270.md)).
 - **378 = 3³·2·7 is known**: same form `p^n q r` (Zhang, Thm 1.2; Uyar, Thm A). **In Lean, every size**
-  (`SpectralThreeHundredSeventyEight.lean`, `fugledeOnClock_threeHundredSeventyEight`): 63 onsets by
-  `exists_isTiling_of_card_eq_pow_mul` (`SpectralOddSize.lean`), 21 by the numbers of pairs with the
+  (`SpectralThreeHundredSeventyEight.lean`, `fugledeOnClock_threeHundredSeventyEight`): 21 onsets by the
+  numbers of pairs, in 166 cases checked in the same way, the other sizes by the `54 q` theorem. The
   AM-GM lower bound `power_ge_totient` (`φ(d) ≤ power A d` whenever `Φ_d ∤ A`, in
-  `SpectralPairCounts.lean`), in 72 cases. Adding `--amgm` to `scripts/fuglede_case_tree.py` (splitting
+  `SpectralPairCounts.lean`) is not needed. Adding `--amgm` to `scripts/fuglede_case_tree.py` (splitting
   on `Φ_d | A` with the AM-GM bound) shrinks `270, 15` from 155 to 94 leaves and `378, 21` from 163 to 77.
 - **360 = 2³·3²·5, proved in Lean, every size** (`SpectralThreeHundredSixty.lean`,
   `TilingCanons.fugledeOnClock_threeHundredSixty`): the first cyclic order outside the families listed
@@ -237,7 +238,7 @@ is proved with the equal splitting of a node, without the bound on its level.
   tiling clauses), and a tree of 22,811 cases on the orders that occur closes each case by a
   combination of them. `SpectralPairTree.lean` proves the inequalities once, for any `n` and size
   `k`; `PackedFarkas.lean` checks the tree in one kernel evaluation (`decide +kernel`, about half a
-  minute), with the coefficients packed in large numbers. `scripts/fuglede_360_tree_export.py` finds
+  minute), with the coefficients packed in large numbers. `scripts/fuglede_tree_export.py` finds
   the tree, `scripts/fuglede_tree_lean.py` writes it in Lean (`SpectralThreeHundredSixtyTree.lean`).
   Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py` and
   `scripts/fuglede_case_tree.py` (21,355 leaves).

@@ -94,21 +94,8 @@ theorem fugledeOnClock_threeHundredSixty : FugledeOnClock 360 := by
       by_cases h2 : 2 ∣ m
       · -- Since `9 ∤ A.card`, each class modulo 40 holds at most 3 points, so `A.card ≤ 120`.
         have h9A : ¬ 9 ∣ A.card := fun h9 => h45 ((show Nat.Coprime 5 9 by norm_num).mul_dvd_of_dvd_of_dvd h5 h9)
-        have : NeZero (3 ^ 2 * 40) := ⟨by norm_num⟩
-        have h120 : A.card ≤ 120 := by
-          have h4 := card_eq_sum_class_of_dvd (show 40 ∣ 360 by norm_num) B
-          have h6 : ∀ y ∈ Finset.range 40, (B.filter fun b => b.val % 40 = y).card ≤ 3 := by
-            intro y _
-            refine (card_class_le (p := 3) (k := 2) (r := 40) Nat.prime_three (by norm_num)
-              (by norm_num) h y).trans ?_
-            have h7 := pow_card_levels_dvd (n := 360) (k := 2) Nat.prime_three (by norm_num) A
-            by_contra h8
-            have h10 : 2 ≤ (levels 3 2 A).card := by
-              by_contra h11
-              exact h8 ((Nat.pow_le_pow_right (by norm_num) (by lia : _ ≤ 1)).trans (by norm_num))
-            exact h9A ((pow_dvd_pow 3 h10).trans h7)
-          rw [h.card_eq, h4]
-          exact (Finset.sum_le_sum h6).trans (by simp)
+        have h120 : A.card ≤ 120 := h.card_eq ▸ card_le_of_not_pow_dvd (p := 3) (k := 2) (r := 40)
+          (v := 1) (by norm_num) Nat.prime_three (by norm_num) (by norm_num) h h9A
         have hm8_le : m ≤ 8 := by lia
         have hval : m = 2 ∨ m = 4 := by
           obtain ⟨t, rfl⟩ := h2

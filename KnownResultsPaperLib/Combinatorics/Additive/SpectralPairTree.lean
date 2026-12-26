@@ -77,8 +77,10 @@ inductive Fact
   /-- For `n = p ^ a * r`, with `v` the exponent of `p` in `k`, the classes modulo a multiple `e`
   of `r` have at most `p ^ v` points. -/
   | cofactor (p a r v e : ℕ)
-  /-- The classes modulo `s` have a multiple of `p` points, `α` or `α + p` at best. -/
+  /-- The classes modulo `s` have the same number of points modulo `p`, `α` or `α + p` at best. -/
   | modular (p s α : ℕ)
+  /-- They have at least `α` points each, which is too many. -/
+  | crowded (p s α : ℕ)
   /-- The orders of the standard set `S`, of size `n / k`, do not all miss, or the set tiles. -/
   | clause (S : List ℕ)
 
@@ -142,6 +144,7 @@ def weight : Fact → ℕ → ℤ
   | .standard m _, d => -c.agree (c.n / m) d
   | .cofactor _ _ _ _ e, d => -c.agree e d
   | .modular _ s _, d => c.agree s d
+  | .crowded _ _ _, _ => 0
   | .clause S, d => if d ≠ 1 ∧ standardOrder c.n S (c.n / d) then 1 else 0
 
 /-- The lower bound of an inequality. -/
@@ -153,6 +156,7 @@ def bound : Fact → ℤ
   | .standard m S => -((m / ∏ s ∈ S.toFinset, s.minFac) * c.k : ℕ)
   | .cofactor p _ _ v _ => -(p ^ v * c.k : ℕ)
   | .modular p s α => (2 * α + p) * c.k - s * (α * (α + p))
+  | .crowded _ _ _ => 1
 
 /-- The orders that must not occur on the same side. -/
 def need : Fact → ℕ
@@ -163,7 +167,7 @@ def need : Fact → ℕ
 /-- The orders that must occur on the other side: one of each list. -/
 def any : Fact → List ℕ
   | .powerZero d => [c.present (· == d)]
-  | .modular p s _ => (c.orders.filter fun d => decide (d ≠ 1 ∧ d ∣ s)).map fun d =>
+  | .modular p s _ | .crowded p s _ => (c.orders.filter fun d => decide (d ≠ 1 ∧ d ∣ s)).map fun d =>
       c.present fun d' => decide (∃ i < 10, d' = p ^ i * d)
   | _ => []
 
@@ -179,7 +183,8 @@ def Ok : Fact → Prop
   | .standard m S => m ∣ c.n ∧ S.toFinset ⊆ m.divisors.filter IsPrimePow
   | .cofactor p a r v e => p.Prime ∧ p.Coprime r ∧ c.n = p ^ a * r ∧ ¬ p ^ (v + 1) ∣ c.k ∧ r ∣ e ∧
       e ∣ c.n
-  | .modular p s α => p.Prime ∧ ¬ p ∣ s ∧ s ∣ c.n ∧ p ∣ c.k ∧ p ∣ α
+  | .modular p s α => p.Prime ∧ ¬ p ∣ s ∧ s ∣ c.n ∧ s * α ≡ c.k [MOD p]
+  | .crowded p s α => p.Prime ∧ ¬ p ∣ s ∧ s ∣ c.n ∧ s * α ≡ c.k [MOD p] ∧ α < p ∧ c.k < s * α
   | .clause S => S.toFinset ⊆ c.n.divisors.filter IsPrimePow ∧
       c.k * ∏ s ∈ S.toFinset, s.minFac = c.n
 
@@ -193,11 +198,11 @@ def Small (f : Fact) : Prop :=
 instance : DecidablePred c.Small := fun f => by unfold Small; infer_instance
 
 /-- What follows if order number `j` occurs: when `p ^ 2` does not divide the size, no two powers
-of `p` occur. -/
+of `p` occur, and none does when `p` does not divide it. -/
 def move (j : ℕ) : ℕ :=
   c.present (· == c.ord j) ||| c.absent fun d => c.primes.any fun q =>
-    decide (¬ q.1 ^ 2 ∣ c.k ∧ d ≠ 1 ∧ c.ord j ≠ 1 ∧ d ≠ c.ord j ∧ d ∣ q.1 ^ q.2 ∧
-      c.ord j ∣ q.1 ^ q.2)
+    decide (¬ q.1 ^ (if d = c.ord j then 1 else 2) ∣ c.k ∧ d ≠ 1 ∧ c.ord j ≠ 1 ∧
+      d ∣ q.1 ^ q.2 ∧ c.ord j ∣ q.1 ^ q.2)
 
 /-- The data are those of the cycle. -/
 def Compiled (P : Data Fact) : Prop :=
@@ -317,6 +322,22 @@ theorem standardOrder_of_forall {n : ℕ} {S : List ℕ} {g : ℕ}
       p ^ (v + 1) ∈ S.toFinset) : standardOrder n S g = true :=
   decide_eq_true fun p hp v _ h1 h2 h3 => List.mem_toFinset.1 (h p hp v h1 h2 h3)
 
+/-- What `card_class_modEq` needs, from the orders that occur on the other side. -/
+theorem cyclotomic_dvd_of_any (hc : c.Valid) {A : Finset (ZMod c.n)} {s : Bool}
+    (h : ZMod.IsSpectralPair A (V s)) {p r α : ℕ} (hr : r ∣ c.n)
+    (h2 : ∀ m ∈ c.any (.modular p r α), ∃ b, m.testBit b ∧ Known c.size (count V) s b) :
+    ∀ d ∈ r.divisors.erase 1, ∃ i, Polynomial.cyclotomic (p ^ i * d) ℤ ∣ setMaskPoly A := by
+  intro d hd
+  obtain ⟨hd1, hd⟩ := Finset.mem_erase.1 hd
+  have hd := Nat.dvd_of_mem_divisors hd
+  obtain ⟨b, hb, hb'⟩ := h2 _ (List.mem_map_of_mem (List.mem_filter.2
+    ⟨List.mem_toFinset.1 (hc.2.2.2.1 ▸ Nat.mem_divisors.2 ⟨hd.trans hr, NeZero.ne _⟩),
+      decide_eq_true (⟨hd1, hd⟩ : d ≠ 1 ∧ d ∣ r)⟩))
+  obtain ⟨d', hd', h4, h5⟩ := present_spec hc hb hb'
+  obtain ⟨i, -, rfl⟩ := of_decide_eq_true h4
+  have h6 : p ^ i * d ≠ 1 := fun h => hd1 (Nat.eq_one_of_mul_eq_one_left h)
+  exact ⟨i, cyclotomic_dvd_of_pairsGcd h hd' h6 (h5 h6)⟩
+
 /-- The inequalities hold. -/
 theorem bound_le (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
     (hk : ∀ s, (V s).card = c.k) (hT : ¬ ∃ C, IsTiling (V true) C) {f : Fact} (hf : c.Ok f)
@@ -385,23 +406,24 @@ theorem bound_le (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
     rw [← h.card_eq]
     exact pairsDvd_le hp (Nat.pos_of_ne_zero fun h0 => hn (by simp [h0])) hpr h (by rwa [hk])
   | modular p r α =>
-    obtain ⟨hp, hpr, hr, hpk, hα⟩ := hf
+    obtain ⟨hp, hpr, hr, hα⟩ := hf
     simp only [weight, bound]
     rw [sum_agree hr]
-    have h := le_pairsDvd_add hp hpr hr (A := V s) (by rwa [hk]) (fun d hd => ?_) hα
-    · rw [hk] at h
-      have h := (Nat.cast_le (α := ℤ)).2 h
-      push_cast at h
-      linarith
-    · obtain ⟨hd1, hd⟩ := Finset.mem_erase.1 hd
-      have hd := Nat.dvd_of_mem_divisors hd
-      obtain ⟨b, hb, hb'⟩ := h2 _ (List.mem_map_of_mem (List.mem_filter.2
-        ⟨List.mem_toFinset.1 (hc.2.2.2.1 ▸ Nat.mem_divisors.2 ⟨hd.trans hr, hn⟩),
-          decide_eq_true (⟨hd1, hd⟩ : d ≠ 1 ∧ d ∣ r)⟩))
-      obtain ⟨d', hd', h4, h5⟩ := present_spec hc hb hb'
-      obtain ⟨i, -, rfl⟩ := of_decide_eq_true h4
-      have h6 : p ^ i * d ≠ 1 := fun h => hd1 (Nat.eq_one_of_mul_eq_one_left h)
-      exact ⟨i, cyclotomic_dvd_of_pairsGcd (hV s) hd' h6 (h5 h6)⟩
+    have h := le_pairsDvd_add hp hpr hr (cyclotomic_dvd_of_any hc (hV s) hr h2) (by rwa [hk])
+    rw [hk] at h
+    have h := (Nat.cast_le (α := ℤ)).2 h
+    push_cast at h
+    linarith
+  | crowded p r α =>
+    obtain ⟨hp, hpr, hr, hα, hαp, hlt⟩ := hf
+    refine absurd hlt (not_lt.2 ?_)
+    rw [← hk s, card_eq_sum_class_of_dvd hr (V s), ← smul_eq_mul, ← Finset.card_range r,
+      ← Finset.sum_const, Finset.card_range]
+    refine Finset.sum_le_sum fun y hy => ?_
+    have h := card_class_modEq_of_mul hp hpr hr (cyclotomic_dvd_of_any (α := α) hc (hV s) hr h2)
+      (by rwa [hk]) (Finset.mem_range.1 hy)
+    rw [Nat.ModEq, Nat.mod_eq_of_lt hαp] at h
+    exact h ▸ Nat.mod_le _ _
   | clause S =>
     obtain rfl := h3 rfl
     obtain ⟨hS, hcard⟩ := hf
@@ -452,7 +474,7 @@ theorem move_spec (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
   · obtain ⟨i, hi, h1, rfl⟩ := testBit_mask.1 hb
     refine Or.inl ⟨i, hi, by rw [zero_add], ?_⟩
     obtain ⟨⟨p, a⟩, hq, h2⟩ := List.any_eq_true.1 h1
-    obtain ⟨hpk, hi1, hj1, hij, hip, hjp⟩ := of_decide_eq_true h2
+    obtain ⟨hpk, hi1, hj1, hip, hjp⟩ := of_decide_eq_true h2
     obtain ⟨hp, ha⟩ := hc.2.2.2.2 _ hq
     have hne : ∀ {l}, c.ord l ≠ 1 → l ≠ 0 := fun h h0 => h (h0 ▸ hc.2.1)
     have hcount : ∀ {l}, l < c.size → c.ord l ≠ 1 →
@@ -466,12 +488,16 @@ theorem move_spec (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
     have h4 := cyclotomic_dvd_of_pairsGcd hV' (ord_dvd hc hi) hi1 h0
     obtain ⟨u, hu, hu'⟩ := (Nat.dvd_prime_pow hp).1 hjp
     obtain ⟨w, hw, hw'⟩ := (Nat.dvd_prime_pow hp).1 hip
-    rw [hu'] at h3 hj1 hij
-    rw [hw'] at h4 hi1 hij
-    have h5 : 2 ≤ (levels p a (V !s)).card := Finset.one_lt_card.2
-      ⟨u, mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h => hj1 (by simp [h]), hu⟩, h3⟩,
-        w, mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h => hi1 (by simp [h]), hw⟩, h4⟩,
-        fun h => hij (by rw [h])⟩
+    rw [hu'] at h3 hj1 hpk
+    rw [hw'] at h4 hi1 hpk
+    have h6 : u ∈ levels p a (V !s) :=
+      mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h => hj1 (by simp [h]), hu⟩, h3⟩
+    have h7 : w ∈ levels p a (V !s) :=
+      mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h => hi1 (by simp [h]), hw⟩, h4⟩
+    have h5 : (if p ^ w = p ^ u then 1 else 2) ≤ (levels p a (V !s)).card := by
+      split_ifs with h8
+      · exact Finset.card_pos.2 ⟨u, h6⟩
+      · exact Finset.one_lt_card.2 ⟨u, h6, w, h7, fun h => h8 (by rw [h])⟩
     exact hpk (hk (!s) ▸ (pow_dvd_pow p h5).trans (pow_card_levels_dvd hp ha _))
 
 end Pair

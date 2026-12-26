@@ -95,6 +95,19 @@ theorem card_primeFactors_pow_mul_pow_le {p s : ℕ} (hp : p.Prime) (hs : s.Prim
   · exact Or.inl ((Nat.prime_dvd_prime_iff_eq htp hp).1 (htp.dvd_of_dvd_pow h1))
   · exact Or.inr ((Nat.prime_dvd_prime_iff_eq htp hs).1 (htp.dvd_of_dvd_pow h1))
 
+/-- At most two primes are repeated in `m * q` if `m` has at most two prime factors. -/
+theorem card_sq_primeFactors_mul_prime_le {m q : ℕ} (hm0 : m ≠ 0) (hq : q.Prime)
+    (hm : m.primeFactors.card ≤ 2) :
+    ((m * q).primeFactors.filter fun t => t ^ 2 ∣ m * q).card ≤ 2 := by
+  refine (Finset.card_le_card fun t ht => ?_).trans hm
+  obtain ⟨ht, htt⟩ := Finset.mem_filter.1 ht
+  have htp := Nat.prime_of_mem_primeFactors ht
+  refine Nat.mem_primeFactors.2 ⟨htp, ?_, hm0⟩
+  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
+  · exact h1
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq htp hq).1 h1
+    exact Nat.dvd_of_mul_dvd_mul_right htp.pos (sq t ▸ htt)
+
 /-- **`36 q` pulses**, for a prime `q > 3`. -/
 theorem fugledeOnClock_thirtySix_mul_prime {N q : ℕ} [NeZero N] (hN : N = 36 * q) (hq : q.Prime)
     (hq3 : 3 < q) : FugledeOnClock N := by
@@ -106,21 +119,9 @@ theorem fugledeOnClock_thirtySix_mul_prime {N q : ℕ} [NeZero N] (hN : N = 36 *
   constructor
   · rintro ⟨B, hB⟩
     refine (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two ?_ hB).1
-    refine (Finset.card_le_card (t := {2, 3}) fun t ht => ?_).trans Finset.card_le_two
-    obtain ⟨ht, htt⟩ := Finset.mem_filter.1 ht
-    have htp := Nat.prime_of_mem_primeFactors ht
-    have key : t ∣ 36 := by
-      rcases htp.dvd_mul.1 (hN ▸ Nat.dvd_of_mem_primeFactors ht) with h1 | h1
-      · exact h1
-      · obtain rfl := (Nat.prime_dvd_prime_iff_eq htp hq).1 h1
-        refine Nat.dvd_of_mul_dvd_mul_left htp.pos (?_ : t * t ∣ t * 36)
-        rw [← sq, mul_comm t 36, ← hN]
-        exact htt
-    rw [show (36 : ℕ) = 2 ^ 2 * 3 ^ 2 by norm_num] at key
-    rw [Finset.mem_insert, Finset.mem_singleton]
-    rcases htp.dvd_mul.1 key with h1 | h1
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq htp Nat.prime_two).1 (htp.dvd_of_dvd_pow h1))
-    · exact Or.inr ((Nat.prime_dvd_prime_iff_eq htp Nat.prime_three).1 (htp.dvd_of_dvd_pow h1))
+    rw [hN]
+    exact card_sq_primeFactors_mul_prime_le (by norm_num) hq
+      (card_primeFactors_pow_mul_pow_le Nat.prime_two Nat.prime_three 2 2)
   · intro hs
     obtain ⟨B, h⟩ := ZMod.isSpectral_iff.1 ((isSpectral_iff_zmod_isSpectral A).1 hs)
     have hk : A.card ≤ 36 * q := by

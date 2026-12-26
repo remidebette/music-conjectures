@@ -2,14 +2,16 @@
 # requires-python = ">=3.11"
 # dependencies = ["highspy>=1.7", "numpy>=1.26", "ortools>=9.10"]
 # ///
-"""Export the complete certified decision tree for 360 pulses, 30 onsets with exact integer
-Farkas certificates. `fuglede_tree_lean.py` writes them as a Lean module.
+"""Find the case tree for the spectral rhythms of K onsets on N pulses, with exact integer Farkas
+certificates. `fuglede_tree_lean.py` writes it as a Lean module.
 
-Writes `out/tree_360.json` containing:
-- `orders`: the 23 non-1 divisors of 360
+    uv run scripts/fuglede_tree_export.py 360 30 [jobs]
+
+Writes `out/tree_N.json` containing:
+- `orders`: the divisors of N but 1
 - `tree`: recursive dict
     {"kind": "leaf", "id": int, "rows": [(row_tag, is_eq, rhs, [(var_idx, coeff), ...], mult), ...]}
-    {"kind": "rule"}
+    {"kind": "rule"}: more powers of a prime occur than its exponent in K
     {"kind": "split", "side": "A"|"B", "d": int, "true": node, "false": node}
 """
 import json
@@ -24,8 +26,7 @@ import highspy
 import numpy as np
 from fuglede_case_tree import Problem
 
-N = 360
-K = 30
+N, K = int(sys.argv[1]), int(sys.argv[2])
 INF = highspy.kHighsInf
 PROB = Problem(N, K)
 
@@ -77,11 +78,12 @@ def named_rows(problem, state):
                 add(c, b * (a + 1) ** 2 + (s - b) * a * a - c0, False, f"e{side}{s}")
         for s, groups, bound in problem.modular:
             if all(any(state.get((other, d)) for d in g) for g in groups):
-                if bound is None:
-                    return None
-                c, c0 = problem.agree[s]
                 # Identify prime p from group ratios
                 p = groups[0][1] // groups[0][0]
+                if bound is None:
+                    add(np.zeros(problem.size, int), 1, False, f"m{side}{p}_{s}")
+                    continue
+                c, c0 = problem.agree[s]
                 add(c, bound - c0, False, f"r{side}{p}_{s}")
     for i, cl in enumerate(problem.clauses):
         z = np.zeros(2 * problem.size, int)
@@ -107,8 +109,6 @@ def check_leaf_int(rows, mults):
 
 
 def solve_leaf_int(problem, rows):
-    if rows is None:
-        return -1.0, []
     nv = 2 * problem.size + 1
     scale = [max(1, int(np.abs(c).max())) for c, _, _, _ in rows]
     m = np.zeros((len(rows), nv))
@@ -242,10 +242,10 @@ def collect_todos(node, out):
 
 
 def main():
-    out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("out/tree_360.json")
-    jobs = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+    out_path = Path(f"out/tree_{N}.json")
+    jobs = int(sys.argv[3]) if len(sys.argv) > 3 else 8
     t0 = time.time()
-    print("Building top of 360/30 tree (depth 5)...")
+    print(f"Building top of {N}/{K} tree (depth 5)...")
     top = solve_subtree({}, max_depth=5)
     todos = []
     collect_todos(top, todos)
