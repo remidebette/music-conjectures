@@ -207,6 +207,15 @@ generators print).
 | `scripts/backbite_cert.py` | prints those certificates (paths ending at one vertex, symmetries, a tree of backbites); nothing in it is trusted |
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
+| `scripts/backbite_strong.cpp` | two statements stronger than Kazazi's conjecture (complete closure; a crossing on every path) on every small graph from nauty's `geng`; build line in its header |
+| `scripts/backbite_chords.cpp`, `scripts/backbite_gaps.cpp` | the crossing statement on a cycle with a few chords, to 16 vertices, and with gaps chosen from a list, to 25 (enumeration, not proof) |
+| `scripts/backbite_blocks.cpp` | writes the certificates of `Paths/BackbiteJointsThree.lean`, `BackbiteJointsFour.lean`, `BackbiteJointsFive.lean` and `BackbiteJointsSix.lean`, which the kernel checks; build line in its header |
+| `scripts/backbite_turn.cpp` | which orders of the blocks need a crossing for that step, and one rule that settles them from 5 to 8 joints: the crossing of the path, then of the path with its end rings turned (a computation, not a Lean proof) |
+| `scripts/backbite_hub.cpp` | which small graphs, and whether the hexagonal pads, satisfy the hypothesis of `Paths/BackbiteSpread.lean` (one Hamiltonian cycle as a hub); build line in its header (enumeration, not proof) |
+| `scripts/backbite_chain.cpp` | which small graphs with a crossing on every path are reached from Ore's condition by taking away one edge at a time (`Paths/BackbiteOre.lean`); build line in its header (enumeration, not proof) |
+| `scripts/backbite_closure_step.cpp` | whether backbites linking the paths of a graph with one closure edge added link those of the graph itself; build line in its header |
+| `scripts/backbite_crossing.py` | which of the note and triad graphs have a crossing on every Hamiltonian path |
+| `scripts/backbite_strong_samples.py`, `scripts/backbite_crossing_minimal.cpp` | test graphs past 10 vertices for `backbite_strong.cpp`: symmetric graphs, and random graphs with as few edges as a complete closure or the crossing property allows |
 | `scripts/chord_counts.py` | counts of tonic, subdominant and dominant in the phrases of the region level of Rohrmeier's 2011 grammar, listed up to 9 functions (checks `FunctionCounts.lean`); exploration of the counts of degrees under the diatonic-fifth rule |
 | `scripts/comma_drift.py` | chord loops on the unrolled Tonnetz: how many loops of P, L, R moves, or of moves keeping a note, drift and by how much (checks `CommaDrift.lean`) |
 | `scripts/loop_counts.py` | loops of chord-change rules counted by matrix powers, also up to their starting chord (Burnside, and by listing them), and the eigenvalues, for P, L, R and the strong root moves (checks `LoopCounts.lean`, `LoopNecklaces.lean`) |
