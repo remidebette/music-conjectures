@@ -47,3 +47,47 @@ solver finds some in 3 minutes, for example
 
 These are counts only: nothing says that a rhythm has them. But a case tree on these inequalities cannot close the
 size, and another constraint is needed. The counts ignore the sizes of the classes modulo 3 and 9.
+
+## The sizes of the classes modulo 3 and 9
+
+On paper, checked by hand once. `A_s` is the part of `A` in the class `s` modulo 3, `A_(s,u)` its three children modulo 9;
+the same for `B_t`, `B_(t,v)`.
+
+**Three projections.** For a class `A_s` and a class `B_t`, the matrix `(1/60) Σ_(y in B_t) χ((a - a') y)` on `A_s` is a
+projection `P_t`, and `P_0 + P_1 + P_2 = 1`. Up to a diagonal change of basis the entries between two different children of
+`A_s` are the same for the three `t`. So on one child the diagonal blocks `E_t` have a sum equal to 1 and the same
+`E_t - E_t²`. Three such matrices commute with that common matrix, and on each of its eigenspaces `E_t = λ + (1 - 2λ) R_t`,
+`R_t` a projection, with `ΣR_t = (1 - 3λ)/(1 - 2λ)`, less than 1 unless `λ = 0`. So `λ` is 0 or 1/3. With
+`m_s` the dimension of the part `λ = 1/3`:
+
+    |A_(s,u)| · |B_t| = 20 m_s + 60 r,  r ≥ 0 an integer that depends on s, u, t,
+
+with one `m_s` for the three children. The place 1 is linked when some `m_s` is positive. The same holds with `A` and `B`
+exchanged, for the place 2. This contains the child cut. Moreover 60 divides `|A_s| · |B_t|`, and a class modulo 45 has at
+most 4 elements, so a class modulo 9 at most 20. `scripts/fuglede_720_classes.py` lists the sizes left when both
+places are linked: 38 patterns, up to the exchange of `A` and `B`.
+
+## Full classes modulo 80 or 144: the rhythm tiles
+
+A class of `A` or `B` modulo 80 has at most 3 elements, and one modulo 144 at most 5.
+
+**If all the nonempty classes of `A`, or all those of `B`, modulo 80 have 3 elements, `A` tiles.** The elements of a class
+differ by the order of a level of the other set in base 3; there is only one, 3 or 9, as 9 does not divide 60.
+
+- *`B`, order 3.* `B` is `B'` with 0, 240, 480 added, `|B'| = 20`. Each `A_s` has 20 elements and spectrum `B'`; 3 does not
+  divide 20, so both can be read modulo 80. Let `D` be the common complement in `ℤ/80` for the image of `B'`. Then the
+  pulses equal to an element of `D` modulo 80 and to 0, 3 or 6 modulo 9 are a complement of `A`: a collision is between
+  two elements of one `A_s`.
+- *`B`, order 9.* The triples of `B` have the three residues modulo 3. By the place 2 the sums over the three children of
+  each `A_s` are equal, so one child of each `A_s`, chosen in any way, gives 20 elements whose image modulo 80 has the
+  same spectrum, the image of `B`. With `D` as before, take the residues 0, 1, 2 modulo 9: two elements that collide do
+  not differ by an order 3 in base 3, so some choice of children keeps both.
+- *`A`, order 3.* `A` is periodic, and a shorter cycle decides.
+- *`A`, order 9.* Each `A_s` has the same image modulo 80, 20 elements; as before it is spectral there, with a complement
+  `D`. The residues 0, 3, 6 modulo 9 with `D` give a complement of `A`.
+
+**The same modulo 144, with 5 elements**: there is only one place in base 5, and `D` is taken in `ℤ/144`.
+
+**So an order is missing.** By the reduction modulo 3, if each order `d > 1` that divides 80 is the order of a difference of
+`A` modulo 80, all the classes of `B` modulo 80 have a multiple of 3 elements, so 3. So a rhythm that does not tile
+misses an order modulo 80, and one modulo 144; and so does its spectrum.
