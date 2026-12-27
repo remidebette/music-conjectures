@@ -99,13 +99,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--time", type=float, default=1800)
     ap.add_argument("--unlinked", action="store_true", help="do not ask that both places are linked")
+    ap.add_argument("--free", action="store_true", help="a control: allow rhythms that tile")
     ap.add_argument("--exclude", type=int, nargs="*", default=[3])
     ap.add_argument("--check", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     if a.check:
         return check(a.check)
-    m, orders, xa, xb, cls = build(not a.unlinked, a.exclude)
+    m, orders, xa, xb, cls = build(not a.unlinked, a.exclude, a.free)
     s = cp_model.CpSolver()
     s.parameters.max_time_in_seconds = a.time
     s.parameters.num_workers = 14

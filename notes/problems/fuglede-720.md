@@ -107,3 +107,13 @@ pairs built at random the size conditions hold (`--check 40`).
 If so, a rhythm of 60 onsets on 720 pulses that does not tile has at most one linked place in base 3; then it reads on
 240 pulses, where the cofactor step gives a complement. So **every spectral rhythm of 60 onsets on 720 pulses would tile**.
 This is not a proof yet: the solver gives no certificate, and the lemmas above are on paper only.
+
+Three controls:
+
+- The solver also finds nothing without any missing order (`--exclude`, 9.5 minutes): the section on full classes may
+  not be needed.
+- When rhythms that tile are allowed (`--free --exclude`), it finds counts with both places linked in 2.5 minutes: the
+  conditions do not contradict each other.
+- On 60 spectral pairs built at random, the eigenvalues of the blocks `E_t` were computed: 0, 1/3 and 1 only, the same
+  `m_s` for the three children, and the size equation holds. `m_s` was positive for 87 classes, all with `|B_t| = 20`. Of
+  150 such pairs none has both places linked, so that case itself was not met on a real pair.
