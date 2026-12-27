@@ -188,21 +188,23 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`).
 
-*Towards the statement on each simple group `T`* (a plan; only the first point, and the two statements named in the last one, are in Lean, in `BCISimpleGroupOrders`). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` but for one). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
 - `T` of Lie type in characteristic `p`, `p` not a divisor of `n`: the stabiliser of a point in `T` contains a Sylow `p`-subgroup, so it is in a proper
   parabolic subgroup (Tits). A primitive prime divisor `r` of the largest factor `q^e − 1` of the order of `T` divides the order of no proper parabolic
   subgroup, nor the number of outer automorphisms. So `r` divides `n`, and only once the order of `G`. The exceptions to Zsigmondy's theorem are treated apart.
-- `T` of Lie type in characteristic `p`, `p` a divisor of `n`: open here. If `p` is odd and `c^(n/p)` is in `T`, that element fixes no point, while
+- `T` of Lie type in characteristic `p`, `p` a divisor of `n`: for `p` odd, not complete here. If `c^(n/p)` is in `T`, that element fixes no point, while
   the elements of the Frattini subgroup of a Sylow `p`-subgroup all fix one.
 - `T` alternating on other points than its own: Bochert's bound on the index of a primitive group, against the largest order of a permutation.
 - `T` sporadic: the orders and the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, leave `M11` and `M12` on
   12 points, which have no element of order 12.
 - For `n` even, no odd power of `c` is in `T` (`IsFullCycle.pow_notMem_of_simple`): it is an odd permutation. So for `p = 2` and `n` even, `c` always acts on
   `T` by an outer automorphism, of even order. If `n = 2m`, `m` odd, the elements of `T` that commute with `c²` form a group of odd order
-  (`IsFullCycle.odd_natCard_centralizer`). What is left here is to compare `n`, the order of `c`, with the index of a subgroup of `T`.
+  (`IsFullCycle.odd_natCard_centralizer`). What is left is to compare `n`, the order of `c`, with the index of a subgroup of `T`. The index is bounded below by a
+  count of characters (`MulAction.card_le_of_forall_exists_conj`, `BCIIndexBound`): at least `q^(d−1)` for `PSL(d, q)`. The order of `c` is bounded by twice or four times
+  the odd orders in the centraliser of an outer involution. On paper this settles `p = 2` but for small groups, treated by their orders; not in Lean.
 
 *What is not proved here* is the list. It rests on the classification of finite simple groups. Axiom Math's formalisation has the classification, but the
 way from there to such a list was not found in any Lean library searched: it needs the subgroups of small index of each simple group.
