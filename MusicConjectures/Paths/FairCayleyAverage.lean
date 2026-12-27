@@ -201,7 +201,7 @@ theorem card_translates {S : Set G} {p : ℕ → G} (hp : IsCosetPath (steps S) 
 /-- **Fair from coset paths.** A family of coset paths of the whole group, with multiplicities,
 whose colour counts weighted by 3 − |c| are the same positive number K for every colour,
 gives a nonempty list of Hamiltonian paths of the Cayley graph using every edge K times. -/
-theorem fair_of_cosetPaths (S : Finset G) {J : Type} [Fintype J] (p : J → ℕ → G)
+theorem fair_of_cosetPaths (S : Finset G) {J : Type*} [Fintype J] (p : J → ℕ → G)
     (hp : ∀ j, IsCosetPath (steps (S : Set G)) ⊤ (p j)) (m : J → ℕ) (K : ℕ) (hK : 0 < K)
     (hm : ∃ j, 0 < m j)
     (hcnt : ∀ γ ∈ S, γ ≠ 1 → ∑ j, m j * (cnt {γ, γ⁻¹} (p j) (Fintype.card G - 1) *

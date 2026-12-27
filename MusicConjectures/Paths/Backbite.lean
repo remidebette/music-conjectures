@@ -21,6 +21,12 @@ The move and the question whether backbites link all the Hamiltonian paths of a 
 A. Kazazi, "Connectivity of the reconfiguration graph of Hamiltonian paths", arXiv:2610.05068
 (2026): the move p. 1 and Observation 2.1 p. 3, Conjecture 7.8 p. 9
 (`notes/problems/arxiv-2610.05068.md`). The definitions are theirs; the Lean wording is ours.
+The move is older. The name backbite is that of M. L. Mansfield, "Monte Carlo studies of polymer
+chain dimensions in the melt", J. Chem. Phys. 77 (1982) 1554-1559 (p. 1555 and Fig. 1(c)), who uses
+it to sample Hamiltonian paths of lattices. In graph theory it is in L. Pósa, "Hamiltonian circuits
+in random graphs", Discrete Math. 14 (1976) 359-364, p. 360, there called an allowable transformation
+and made on a path of maximum length, with one end kept fixed; it is now known as a Pósa rotation
+(M. Krivelevich, "Long paths and Hamiltonicity in random graphs", arXiv:1507.00205v1 (2015), p. 7).
 
 Here a path is a list of vertices (`IsHamPath`), linked to the paths of Mathlib's walks by
 `isHamPath_iff_walk`. `BackbiteAt G l l'`: `l'` is a backbite of `l` at its first vertex (with `j`
@@ -30,7 +36,8 @@ joined by moves (the reflexive-transitive closure). Moves keep a path Hamiltonia
 (`IsHamPath.move`) and can be undone (`Linked.symm`), so this is the connectedness of the paper's
 reconfiguration graph.
 
-**What is PaperLib's.** Google DeepMind's PaperLib (formal-papers, v4.36.0; AI-written and only
+**What is PaperLib's.** Google DeepMind's PaperLib (formal-papers, commit `c7d2cca`
+of its main branch; AI-written and only
 agent-reviewed) has Pósa's rotation of a path given as
 a list (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`): `SimpleGraph.IsPathList`
 (a nonempty list without repeats, consecutive vertices joined) and `SimpleGraph.posaRotateList
@@ -43,10 +50,10 @@ kernel-checked certificates (`BackbiteCheck` and the modules using it) read them
 is ours is the backbite as a move between Hamiltonian paths, the reversal, the closure `Linked`,
 and everything after.
 
-Also here: invariance under graph isomorphisms (`BackbiteLinked.iso`), and two open statements,
-as definitions of propositions (not proved): our conjecture for vertex-transitive graphs
+Also here: invariance under graph isomorphisms (`BackbiteLinked.iso`), and two conjectures,
+as definitions of propositions: ours for vertex-transitive graphs
 (`VertexTransitiveConjecture`, refuted in `BackbiteStuck`) and the paper's
-Conjecture 7.8 (`KazaziConjecture`).
+Conjecture 7.8 (`KazaziConjecture`, proved in `BackbiteOre`).
 -/
 
 @[expose] public section
@@ -301,7 +308,7 @@ theorem isHamPath_iff_walk [Nonempty V] [DecidableEq V] (l : List V) :
   · rintro ⟨a, b, p, hp, rfl⟩
     exact ⟨hp.isPath.isPathList_support, hp.mem_support⟩
 
-/-! ### Open statements (definitions of propositions; nothing here proves them) -/
+/-! ### Two conjectures (definitions of propositions, settled in other files) -/
 
 /-- **A conjecture of ours, now known to fail** (`notes/problems/arxiv-2610.05068.md`): on a finite
 connected graph whose automorphisms move any vertex to any other, backbites link all Hamiltonian
@@ -314,9 +321,9 @@ def VertexTransitiveConjecture : Prop :=
   ∀ (V : Type) [Finite V] (G : SimpleGraph V), G.Connected →
     (∀ x y : V, ∃ φ : G ≃g G, φ x = y) → BackbiteLinked G
 
-/-- **Kazazi's Conjecture 7.8** (arXiv:2610.05068, p. 9; unproved): when every vertex has at least
+/-- **Kazazi's Conjecture 7.8** (arXiv:2610.05068, p. 9): when every vertex has at least
 half as many neighbours as there are vertices, backbites link all Hamiltonian paths. The Lean
-wording is ours. -/
+wording is ours. **Proved**: `kazaziConjecture`, in `BackbiteOre`. -/
 def KazaziConjecture : Prop :=
   ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
     (∀ v, Fintype.card V ≤ 2 * G.degree v) → BackbiteLinked G

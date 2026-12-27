@@ -2,14 +2,6 @@ module
 
 public import MusicConjectures.Paths.FairCayleyAverage
 public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
-public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
-public import Mathlib.Data.Fintype.Defs
-public import Mathlib.Data.Nat.Notation
-public import Mathlib.FieldTheory.Normal.Defs
-public import Mathlib.GroupTheory.SpecificGroups.Dihedral
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import MusicConjectures.Paths.FairCayley
 public import MusicConjectures.Paths.FairCayleyPaths
 
@@ -52,12 +44,6 @@ theorem ext_last (L : ℕ) (g p : ℕ → G) {q : ℕ} (hq : 0 < q) (hL : 0 < L)
     rw [Nat.sub_one_mul]; have : L ≤ q * L := Nat.le_mul_of_pos_left L hq; omega
   obtain ⟨a1, a2⟩ := div_mod_add (a := q - 1) (show L - 1 < L by omega)
   simp only [ext, this, a1, a2]
-
-omit [Fintype G] [DecidableEq G] in
-theorem tr_const (ℓ g : G) (i : ℕ) : tr ℓ (fun _ => g) i = (ℓ * g) ^ i := by
-  induction i with
-  | zero => simp [tr]
-  | succ i ih => rw [tr, ih, pow_succ, mul_assoc]
 
 omit [Fintype G] [DecidableEq G] in
 theorem tr_alt (ℓ g : G) (hℓg : ℓ * g * ℓ = g⁻¹) (i : ℕ) :
