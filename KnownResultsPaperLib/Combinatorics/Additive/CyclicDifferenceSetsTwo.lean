@@ -4,12 +4,12 @@ public import KnownResultsPaperLib.Combinatorics.Additive.CyclicDifferenceSets
 public import Mathlib.Data.Nat.Prime.Factorial
 
 /-!
-# Cyclic difference sets on 220, 231, 260, 273 and 286 notes
+# Cyclic difference sets on 210, 220, 231, 260, 273 and 286 notes
 
 This continues `CyclicDifferenceSets.lean`: a difference set on `n` notes is a chord
 in which each nonzero interval occurs the same number `l` of times.
 
-* On 220, 231, 260 and 286 notes the only ones are trivial: at most one note, or at least `n - 1`
+* On 210, 220, 231, 260 and 286 notes the only ones are trivial: at most one note, or at least `n - 1`
   (`onlyTrivialDifferenceSets_220`, …).
 * On 273 notes there are others, with 17 notes (and their complements, with 256): the lines of the
   projective plane over the field with 16 elements (J. Singer, *A theorem in finite projective
@@ -18,8 +18,9 @@ in which each nonzero interval occurs the same number `l` of times.
 
 The numbers `k` of notes left by `k (k - 1) = l (n - 1)` are excluded by the numbers of notes in the
 classes modulo a divisor of `n`, with a self-conjugate prime (220, 260, 231 with 70 and 115 notes),
-or by a multiplier (286, 273, 231 with 46 notes). The case of 70 notes among 231 uses a
-self-conjugate prime that also divides the number of classes, through moments (`dvd_moment_of_dvd_correlations`).
+or by a multiplier (286, 273, 231 with 46 notes). The cases of 70 notes among 231 and
+of 77 among 210 use a self-conjugate prime that also divides the number of classes, through moments
+(`not_isDifferenceSet_of_seven`).
 
 The proofs are our own. The notion `Finset.IsDifferenceSet` is PaperLib's (AI-written and
 agent-reviewed).
@@ -273,7 +274,7 @@ theorem exists_affine_singer273 {A : Finset (ZMod 273)} (hA : A.IsDifferenceSet 
     revert h7
     rcases hb with rfl | rfl <;> decide +kernel
 
-/-! ### 231 notes -/
+/-! ### 210 and 231 notes -/
 
 /-- **Moments.** Let `F` be an integer function on `ZMod w × ZMod p`, `p` a prime self-conjugate
 modulo `w` (`p ^ j = -1`), with all its correlations multiples of `p`. Then for `2 i < p` and each
@@ -366,6 +367,73 @@ theorem eq_of_moments_seven (c : Fin 7 → Fin 4)
   fin_cases t
   exacts [rfl, e1, e2, e3, e4, e5, e6]
 
+/-- **No difference set by the moments modulo 7.** On `21 w` notes, `w` prime to 21, let 7 be
+self-conjugate modulo `w`. If 7 divides `l` and `k - l`, with `k ≠ l`, no chord is a difference set
+with the numbers `k`, `l`.
+
+The numbers of notes in the classes modulo `7 w` are from 0 to 3, with correlations multiples of 7.
+By the moments they do not depend on the coordinate modulo 7, and then two of the correlations,
+`k + 2 l` and `3 l`, would be equal. -/
+theorem not_isDifferenceSet_of_seven {n w j k l : ℕ} [NeZero n] [NeZero w] (hn : n = w * 7 * 3)
+    (h7 : w.Coprime 7) (h3 : (w * 7).Coprime 3) (hj : j ≠ 0) (hpj : (7 : ZMod w) ^ j = -1)
+    (hl : (7 : ℤ) ∣ l) (hk : (7 : ℤ) ∣ k - l) (hkl : k ≠ l) {A : Finset (ZMod n)} :
+    ¬ A.IsDifferenceSet n k l := by
+  intro hA
+  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
+  let φ : ZMod n ≃+* ZMod (w * 7) × ZMod 3 := (ringEquivCongr hn).trans (chineseRemainder h3)
+  let ψ : ZMod (w * 7) ≃+* ZMod w × ZMod 7 := chineseRemainder h7
+  let G : ZMod w × ZMod 7 → ℤ := fun x => classSum φ (ind A) (ψ.symm x)
+  have hG : ∀ d, ∑ x, G (x + d) * G x = if d = 0 then (k : ℤ) - l + 3 * l else 3 * l := fun d => by
+    have h3 := sum_classSum_mul φ (ind A) (sum_ind_mul_of_isDifferenceSet hA) (ψ.symm d)
+    rw [← ψ.symm.toEquiv.sum_comp] at h3
+    simp only [RingEquiv.toEquiv_eq_coe, EquivLike.coe_coe, ← map_add,
+      map_eq_zero_iff _ ψ.symm.injective] at h3
+    rw [h3]
+    split_ifs <;> push_cast <;> ring
+  have hb : ∀ x, 0 ≤ G x ∧ G x ≤ 3 := fun x =>
+    ⟨Finset.sum_nonneg fun i _ => by simp only [ind]; split_ifs <;> norm_num,
+      (Finset.sum_le_sum (g := fun _ => 1) fun i _ => by
+        simp only [ind]; split_ifs <;> norm_num).trans (by simp [ZMod.card])⟩
+  have hconst : ∀ y t, G (y, t) = G (y, 0) := fun y t => by
+    have h4 := eq_of_moments_seven (fun t => ⟨(G (y, (t : ZMod 7))).toNat, by
+      have := (hb (y, (t : ZMod 7))).2; omega⟩) (fun i hi => ?_) t
+    · have h5 := congrArg Fin.val h4
+      have := (hb (y, t)).1
+      have := (hb (y, 0)).1
+      change (G (y, t)).toNat = (G (y, 0)).toNat at h5
+      omega
+    · have h5 := dvd_moment_of_dvd_correlations (w := w) (p := 7) (j := j) hj
+        (by exact_mod_cast hpj) (F := G)
+        (fun d => by rw [hG]; push_cast; split_ifs <;> omega) i
+        (by rw [mem_range] at hi; omega) y
+      refine Nat.dvd_iff_mod_eq_zero.1 (Int.natCast_dvd_natCast.1 ?_)
+      convert h5 using 1
+      push_cast
+      refine Finset.sum_congr rfl fun t _ => ?_
+      rw [Int.toNat_of_nonneg (hb _).1]
+      rfl
+  have h5 := hG (0, 1)
+  have h6 := hG 0
+  have h7 : ∀ x, G (x + (0, 1)) = G (x + 0) := fun x => by
+    obtain ⟨y, t⟩ := x
+    simp only [Prod.mk_add_mk, add_zero]
+    rw [hconst, hconst y t]
+  simp_rw [h7] at h5
+  rw [h6, ite_eq_left rfl, ite_eq_right fun h => absurd (congrArg Prod.snd h) (by simp)] at h5
+  omega
+
+/-- **210 notes.** The count leaves 77 notes, up to half of them; `7 ^ 2 = -1` modulo 10. -/
+theorem onlyTrivialDifferenceSets_210 : OnlyTrivialDifferenceSets 210 := by
+  refine onlyTrivialDifferenceSets_of_half fun A k l hA hk2 => ?_
+  have h1 := hA.mul_sub_one_eq
+  have h2 : k ≤ 1 ∨ k = 77 ∧ l = 28 := by
+    have : k ≤ 105 := by omega
+    interval_cases k <;> omega
+  refine h2.resolve_right ?_
+  rintro ⟨rfl, rfl⟩
+  exact not_isDifferenceSet_of_seven (w := 10) (j := 2) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by decide) (by norm_num) (by norm_num) (by norm_num) hA
+
 /-- One element in each orbit of `x ↦ 37 x` on `ZMod 77`. -/
 def rep77' : Fin 9 → ZMod 77 := ![0, 7, 14, 11, 33, 1, 2, 3, 6]
 
@@ -434,47 +502,8 @@ theorem onlyTrivialDifferenceSets_231 : OnlyTrivialDifferenceSets 231 := by
     · simp at *
       linarith
   · -- 70 notes: the prime 7, self-conjugate modulo 11, by the moments
-    have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-    let ψ : ZMod 77 ≃+* ZMod 11 × ZMod 7 :=
-      (ringEquivCongr (by norm_num)).trans (chineseRemainder (m := 11) (n := 7) (by norm_num))
-    let G : ZMod 11 × ZMod 7 → ℤ := fun x => classSum φ (ind A) (ψ.symm x)
-    have hG : ∀ d, ∑ x, G (x + d) * G x = if d = 0 then 112 else 63 := fun d => by
-      have h3 := sum_classSum_mul φ (ind A) (sum_ind_mul_of_isDifferenceSet hA) (ψ.symm d)
-      rw [← ψ.symm.toEquiv.sum_comp] at h3
-      simp only [RingEquiv.toEquiv_eq_coe, EquivLike.coe_coe, ← map_add,
-        map_eq_zero_iff _ ψ.symm.injective] at h3
-      rw [h3]
-      norm_num
-    have hb : ∀ x, 0 ≤ G x ∧ G x ≤ 3 := fun x =>
-      ⟨Finset.sum_nonneg fun i _ => by simp only [ind]; split_ifs <;> norm_num,
-        (Finset.sum_le_sum (g := fun _ => 1) fun i _ => by
-          simp only [ind]; split_ifs <;> norm_num).trans (by simp [ZMod.card])⟩
-    have hconst : ∀ y t, G (y, t) = G (y, 0) := fun y t => by
-      have h4 := eq_of_moments_seven (fun t => ⟨(G (y, (t : ZMod 7))).toNat, by
-        have := (hb (y, (t : ZMod 7))).2; omega⟩) (fun i hi => ?_) t
-      · have h5 := congrArg Fin.val h4
-        have := (hb (y, t)).1
-        have := (hb (y, 0)).1
-        change (G (y, t)).toNat = (G (y, 0)).toNat at h5
-        omega
-      · have h5 := dvd_moment_of_dvd_correlations (w := 11) (p := 7) (j := 5) (by norm_num)
-          (by decide) (F := G) (fun d => by rw [hG]; split_ifs <;> norm_num) i
-          (by rw [mem_range] at hi; omega) y
-        refine Nat.dvd_iff_mod_eq_zero.1 (Int.natCast_dvd_natCast.1 ?_)
-        convert h5 using 1
-        push_cast
-        refine Finset.sum_congr rfl fun t _ => ?_
-        rw [Int.toNat_of_nonneg (hb _).1]
-        rfl
-    have h5 := hG (0, 1)
-    have h6 := hG 0
-    have h7 : ∀ x, G (x + (0, 1)) = G (x + 0) := fun x => by
-      obtain ⟨y, t⟩ := x
-      simp only [Prod.mk_add_mk, add_zero]
-      rw [hconst, hconst y t]
-    simp_rw [h7] at h5
-    rw [h6, ite_eq_left rfl, ite_eq_right fun h => absurd (congrArg Prod.snd h) (by simp)] at h5
-    norm_num at h5
+    exact not_isDifferenceSet_of_seven (w := 11) (j := 5) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by decide) (by norm_num) (by norm_num) (by norm_num) hA
   · -- 115 notes: the classes modulo 3 have an odd number of notes
     let ψ : ZMod 231 ≃+* ZMod 3 × ZMod 77 :=
       (ringEquivCongr (by norm_num)).trans (chineseRemainder (m := 3) (n := 77) (by norm_num))
