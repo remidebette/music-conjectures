@@ -16,17 +16,13 @@ web. `BCIFlip.lean` reaches this form for a first level 4, and states the theore
 
 The proof goes up the levels. At level `i` the class step (`Good.exists_rho_const`) makes the
 translations of `c ^ cnt i` one constant `C`; the product of all the slips then makes `c` itself act
-by one constant on the coordinate `i` (`Good.exists_translation`), and a power makes it `1`.
-
-Paper proofs: `notes/problems/bci-2m-squarefree-proof.md` and `notes/problems/bci-4m.md`. The
-version here has no separate bottom level, and the order of the primes plays no part.
+by one constant on the coordinate `i` (`Good.exists_translation`), and a power makes it `1`. The
+order of the primes plays no part.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ} [LevelSizes p] {A : Set (Pt p)}
   {σ τ : Equiv.Perm (Pt p)} {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}

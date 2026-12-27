@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Chords.BCITwelveCycles
 public import MusicConjectures.Chords.BCICyclicStepSylow
 public import TauCeti.GroupTheory.Perm.Jordan
+public import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # What the finite check on 12 points proves
@@ -145,10 +146,12 @@ theorem test_of_sweepInv {v : Equiv.Perm (Fin 12)} (h3 : v ^ 3 = 1) :
     · exact .inl (by simp)
     simp only [sweepInv, Bool.and_eq_true, List.all_eq_true, force_eq, Bool.or_eq_true] at h
     have ha := hlt a (by simp)
-    have hv2 : v⁻¹ = v * v := inv_eq_of_mul_eq_one_right (by rw [← h3, pow_succ, pow_two, mul_assoc])
+    have hv2 : v⁻¹ = v * v :=
+      inv_eq_of_mul_eq_one_right (by rw [← h3, pow_succ, pow_two, mul_assoc])
     have hinv : ∀ i, i < 12 → val v⁻¹ i = val v (val v i) := fun i hi => by rw [hv2, val_mul _ _ hi]
     by_cases he : val v a = a
-    · have h4 : ∀ w : Equiv.Perm (Fin 12), val w a = a → put c a a + part w l = c + part w (a :: l) :=
+    · have h4 : ∀ w : Equiv.Perm (Fin 12), val w a = a →
+          put c a a + part w l = c + part w (a :: l) :=
         fun w hw => by
           have : part w (a :: l) = val w a * 16 ^ a + part w l := rfl
           rw [put_eq, this, hw, add_assoc]
@@ -365,7 +368,8 @@ theorem exists_isCycle_pow {v : Equiv.Perm (Fin 12)} (h0 : v 0 = 0) (h1 : v 1 = 
     · have : j = 0 ∨ j = 1 ∨ j = 11 := by simp at hj; omega
       rcases this with rfl | rfl | rfl
       exacts [congrArg Fin.val h0, congrArg Fin.val h1, congrArg Fin.val h11]
-  · exact ⟨v, .inl rfl, Twelve.exists_isCycle_of_test v (Twelve.part_split v h0 h1 h11 (c := 0xB00000000010) (by norm_num) ▸ h)⟩
+  · exact ⟨v, .inl rfl, Twelve.exists_isCycle_of_test v 
+      (Twelve.part_split v h0 h1 h11 (c := 0xB00000000010) (by norm_num) ▸ h)⟩
   · exact ⟨v⁻¹, .inr rfl, Twelve.exists_isCycle_of_test v⁻¹
       (Twelve.part_split v⁻¹ (Equiv.Perm.inv_eq_iff_eq.2 h0.symm)
         (Equiv.Perm.inv_eq_iff_eq.2 h1.symm) (Equiv.Perm.inv_eq_iff_eq.2 h11.symm)

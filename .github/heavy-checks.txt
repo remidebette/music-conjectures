@@ -8,10 +8,9 @@ MusicConjectures.Chords.TetradPatterns
 MusicConjectures.Chords.TetradNames
 MusicConjectures.Chords.TetradTwentyFour
 MusicConjectures.Paths.SymmetricTetrads
-MusicConjectures.Chords.BCISmall
-MusicConjectures.Chords.BCITwelve
 MusicConjectures.Paths.BackbiteJointsSix
 MusicConjectures.Chords.BCITwelveCycles
 KnownResults.Combinatorics.Graph.CutSmallPart1
 KnownResults.Combinatorics.Graph.CutSmallPart2
 KnownResults.Combinatorics.Graph.CutSmallPart3
+KnownResultsPaperLib.Combinatorics.Additive.SpectralThreeHundredSixtyTree

@@ -11,8 +11,8 @@ computed (`scripts/bci_note_clocks.js`), not heard.
   which transpositions hold each note.
 - *What keeps the web*: transposing the chord, inverting it (major ↔ minor for triads), and on
   12 notes multiplying by 5 or 7, which turns the chromatic order into the circle of fifths
-  (C–C♯–D into C–G–D). The theorem-like statement: on 12 notes nothing else does (computed for
-  every chord). Two chords with the same web are the same chord read through transposition,
+  (C–C♯–D into C–G–D). The theorem-like statement: on 12 notes nothing else does (proved in
+  Lean, `isBCI_twelve`). Two chords with the same web are the same chord read through transposition,
   inversion or the circle of fifths.
 - *The web sees more than the interval content.* Chords with the same interval content (Forte's
   Z-relation, A. Forte, 1973) have the same number of common notes with each transposition. The hexachords `{0, 1, 2, 4, 5, 6}` and `{0, 1, 2, 3, 4, 8}` (C C♯ D E F F♯ and

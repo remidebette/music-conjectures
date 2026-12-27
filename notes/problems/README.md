@@ -27,7 +27,7 @@ C: a figure at most). Statuses refreshed from Left to Solve.
 | [mo-75325](mo-75325.md) | Ordered interval groups folded by the octave: what is known? | A | open (literature request) | `shortestDistance` is the Lee distance; state it for any note clock |
 | [fuglede-dim-1](fuglede-dim-1.md) | Spectral sets of the line are exactly the tiles? | B | open, crowded, reduced to cyclic cores | Rhythmic canons: the 29 tiles of ℤ/12, all spectral (computed); `Symmetric.stacked` is the sum |
 | [symmetric-chords](symmetric-chords.md) | Which chords have all their notes interchangeable? (our own conjecture, not on Left to Solve) | B | open; 3 notes proved | On 12 and 24 notes, P, L and R are never interchangeable (proved) |
-| [bci-note-clocks](bci-note-clocks.md) | Which note clocks let the web of shared notes fix every chord? (our own conjecture, not on Left to Solve) | B | open; the "only if" half proved (explicit pairs on 8, 18, 27, p², 9p), the "if" half proved for the primes, twice the odd primes and every n ≤ 15, every n ≤ 30 computed | On 12 notes the web of a chord's transpositions shows the chord; on 18 and 24 it does not |
+| [bci-note-clocks](bci-note-clocks.md) | Which note clocks let the web of shared notes fix every chord? (our own conjecture, not on Left to Solve) | B | proved in Lean given one published theorem on permutation groups; with no hypothesis, the "only if" half, infinite families and all the numbers up to 200 ([the proof](bci-cyclic-step.md)) | On 12 notes the web of a chord's transpositions shows the chord; on 18 and 24 it does not |
 | [mo-182266](mo-182266.md) | Bound the number of cyclic difference sets | solved | proved, PR #132810 (was B) | Flat-interval chords: none on 12 or 24 (11, 23 prime) |
 | [mo-473013](mo-473013.md) | Which Ã₂ elements come from straight lines across hexagons | B | open, Lean statement (PR #218714 pending) | Loose: pad geometry; pad reflections do not act on notes |
 | [lonely-runner](lonely-runner.md) | Each runner on a circle is once far from all others | B | open, very crowded | Loose: a polyrhythm pulse-cycle figure |
@@ -45,7 +45,7 @@ C: a figure at most). Statuses refreshed from Left to Solve.
 | [mo-475817](mo-475817.md) | Lonely runners on a sphere | C | open | None |
 | [arxiv-2111.13688](arxiv-2111.13688.md) | A bound on how long until a runner is lonely | C | open, contains the lonely runner | None beyond the polyrhythm figure |
 | [mo-350448](mo-350448.md) | Largest Sidon sets of finite groups about the square root of the order? | C | open (Babai–Sós) | Chords with no interval twice: 4 notes on 12, 5 on 24 (computed); a Sidon set is a looser thing |
-| [wp-lander-s-conjecture](wp-lander-s-conjecture.md) | Difference sets force non-cyclic Sylow subgroups | C | open | Background only |
+| [wp-lander-s-conjecture](wp-lander-s-conjecture.md) | Difference sets force non-cyclic Sylow subgroups | C | open; the Menon family on note clocks settled (openai/math family 179, AI-written preprint with Lean) | Background only; no 2u² − u note flat chord on 4u² notes |
 | [mo-326691](mo-326691.md) | Necklaces with the top letter at a given place | C | open; a mis-stated finite version was proved | Little |
 | [arxiv-1801.02164](arxiv-1801.02164.md) | A × B spectral iff A and B are | solved | marked known/solved on the site (was C) | None |
 | [mo-484430](sandpile-tonnetz.md) | Jacobian / sandpile groups of Cayley graphs | solved | proved, PR #245473 | Sandpile groups of note and triad Tonnetz graphs (`Chords/Sandpile.lean`) |
