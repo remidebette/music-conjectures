@@ -28,7 +28,7 @@ order of `G` for each prime `l` of `n`.
 * So `H = Γ` (`BCIUnitaryStabilizer.lean`), and `n = 1`.
 
 For `|K| = 4` the last step fails: the stabiliser of a vector that is not isotropic is then an
-example of such a subgroup `H`.
+example of such a subgroup `H`. That field is in `BCIUnitaryTwo.lean`.
 
 The result is a part of the list of G. A. Jones, *Primitive permutation groups containing a cycle*,
 Bull. Aust. Math. Soc. 89 (2014), 159–165, Theorem 1.2, p. 160. The full cycle is not used here.
@@ -68,26 +68,17 @@ theorem IsPGroup.exists_commutator_mem {U : Type*} [Group U] [Finite U] {p : ℕ
     ⟨fun h => absurd (inv_mem_iff.1 h) hg, fun h => absurd h hk⟩, fun g hg k hk => ?_⟩
   exact key _ ((hU.to_subgroup M).commutator_le_of_index one_lt_two hLi) ⟨g, hg⟩ ⟨k, hk⟩
 
-namespace OrbitCover.Squarefree
-
-open LinearMap LinearMap.IsUnitaryGroup
-
-universe u
-
-/-- **The statement for a unitary group of dimension at least 3 over a field with more than 4
-elements**, modulo scalars. -/
-theorem simplePrimeOnce_of_isUnitaryGroup {K : Type*} [Field K] [Finite K] {σ : K →+* K}
-    {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {h : V →ₛₗ[σ] V →ₗ[K] K} {Γ : Subgroup (V ≃ₗ[K] V)} (hU : IsUnitaryForm h)
-    (hΓ : IsUnitaryGroup h Γ) (hK : 4 < Nat.card K) (hdim : 3 ≤ Module.finrank K V) {T : Type}
-    [Group T] [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ)
-    (hker : ∀ g ∈ τ.ker, ∃ c : K, ∀ x, g.1 x = c • x) {n : ℕ} (hn : AlmostSquarefree n) :
-    SimplePrimeOnce T n := by
+/-- **A large prime of the order of a unitary group**: `r` divides the order of `Γ` and no
+`p ^ i - 1` with `0 < i` and `p ^ i < |K| ^ (N - 1)`. The exceptions are dimensions 3 and 4 over the
+field with 4 elements. -/
+theorem LinearMap.IsUnitaryGroup.exists_prime_dvd_card {K V : Type*} [Field K] [Finite K]
+    {σ : K →+* K} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {h : V →ₛₗ[σ] V →ₗ[K] K}
+    {Γ : Subgroup (V ≃ₗ[K] V)} (hU : h.IsUnitaryForm) (hΓ : h.IsUnitaryGroup Γ)
+    (hdim : 3 ≤ Module.finrank K V) (hK : Nat.card K = 4 → 5 ≤ Module.finrank K V) (p : ℕ)
+    [Fact p.Prime] [CharP K p] :
+    ∃ f r : ℕ, 0 < f ∧ Nat.card K = p ^ (2 * f) ∧ r.Prime ∧ ¬ r ∣ p ∧ ¬ r ∣ 2 ∧
+      r ∣ Nat.card Γ ∧ ∀ i, 0 < i → i < 2 * f * (Module.finrank K V - 1) → ¬ r ∣ p ^ i - 1 := by
   have : Finite V := Module.finite_of_finite K
-  have : Finite Γ := Finite.of_injective (fun g : Γ => (g.1 : V → V)) fun g k hgk =>
-    Subtype.ext (LinearEquiv.ext (congrFun hgk))
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
   have hpp : p.Prime := Fact.out
   -- the orders of the fields
   set q := Nat.card {a : K // σ a = a} with hqdef
@@ -101,7 +92,8 @@ theorem simplePrimeOnce_of_isUnitaryGroup {K : Type*} [Field K] [Finite K] {σ :
     exact ⟨f, hf⟩
   have hKf : Nat.card K = p ^ (2 * f) := by rw [hKq, hf, ← pow_mul, mul_comm]
   have hf0 : 0 < f := Nat.pos_of_ne_zero fun h0 => by
-    rw [hKf, h0] at hK; norm_num at hK
+    have h1 := Finite.one_lt_card (α := K)
+    rw [hKf, h0] at h1; norm_num at h1
   -- the prime `r`
   set N := Module.finrank K V with hN
   obtain ⟨M, hM3, hMN, hMN', hMo⟩ : ∃ M, 3 ≤ M ∧ N - 1 ≤ M ∧ M ≤ N ∧ Odd M := by
@@ -112,11 +104,15 @@ theorem simplePrimeOnce_of_isUnitaryGroup {K : Type*} [Field K] [Finite K] {σ :
   have hfM : 2 * f * (N - 1) ≤ 2 * f * M := Nat.mul_le_mul_left _ hMN
   have hfM3 : f * 3 ≤ f * M := Nat.mul_le_mul_left _ hM3
   have hfM2 : 2 * f * M = f * M + f * M := by ring
-  obtain ⟨r, hr, hrp, hr2, hr1, hri⟩ := exists_prime_dvd_pow_sub_one (m := 2 * f * M) hpp (by
+  obtain ⟨r, hr, hrp, hr2, hr1, hri⟩ := OrbitCover.Squarefree.exists_prime_dvd_pow_sub_one
+    (m := 2 * f * M) hpp (by
     by_contra! hc
-    have hf1 : f = 1 := by omega
-    rw [hKf, hc.1, hf1] at hK
-    norm_num at hK) (by omega)
+    have hf1 : f = 1 := by
+      have h1 : 0 < f * M := Nat.mul_pos hf0 (by omega)
+      omega
+    have h1 := hK (by rw [hKf, hc.1, hf1]; norm_num)
+    rw [hf1] at hc
+    omega) (by omega)
   have hrq : ¬ r ∣ q := fun h1 => hrp (hr.dvd_of_dvd_pow (hf ▸ h1))
   have hrM : r ∣ q ^ M + 1 := by
     have h1 : p ^ (2 * f * M) - 1 = (q ^ M + 1) * (q ^ M - 1) := by
@@ -157,9 +153,36 @@ theorem simplePrimeOnce_of_isUnitaryGroup {K : Type*} [Field K] [Finite K] {σ :
         fun h6 => hrq (Int.natCast_dvd_natCast.1 h6)
     exact Int.natCast_dvd_natCast.1 h5
   obtain ⟨v, hv, hvv⟩ := hU.exists_isotropic_ne_zero (by omega)
-  refine simplePrimeOnce_of_stabilizer_eq_top τ hτ hn hr hr2 (hΓ.dvd_card hv hvv hr hrK hrc)
+  exact ⟨f, r, hf0, hKf, hr, hrp, hr2, hΓ.dvd_card hv hvv hr hrK hrc,
+    fun i hi hi' => hri i hi (lt_of_lt_of_le hi' hfM)⟩
+
+namespace OrbitCover.Squarefree
+
+open LinearMap LinearMap.IsUnitaryGroup
+
+universe u
+
+/-- **The statement for a unitary group of dimension at least 3 over a field with more than 4
+elements**, modulo scalars. -/
+theorem simplePrimeOnce_of_isUnitaryGroup {K : Type*} [Field K] [Finite K] {σ : K →+* K}
+    {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {h : V →ₛₗ[σ] V →ₗ[K] K} {Γ : Subgroup (V ≃ₗ[K] V)} (hU : IsUnitaryForm h)
+    (hΓ : IsUnitaryGroup h Γ) (hK : 4 < Nat.card K) (hdim : 3 ≤ Module.finrank K V) {T : Type}
+    [Group T] [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ)
+    (hker : ∀ g ∈ τ.ker, ∃ c : K, ∀ x, g.1 x = c • x) {n : ℕ} (hn : AlmostSquarefree n) :
+    SimplePrimeOnce T n := by
+  have : Finite V := Module.finite_of_finite K
+  have : Finite Γ := Finite.of_injective (fun g : Γ => (g.1 : V → V)) fun g k hgk =>
+    Subtype.ext (LinearEquiv.ext (congrFun hgk))
+  obtain ⟨p, hp⟩ := CharP.exists K
+  have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
+  have hpp : p.Prime := Fact.out
+  obtain ⟨f, r, hf0, hKf, hr, hrp, hr2, hrΓ, hri⟩ :=
+    hΓ.exists_prime_dvd_card hU hdim (fun h4 => absurd h4 hK.ne') p
+  obtain ⟨v, hv, hvv⟩ := hU.exists_isotropic_ne_zero (by omega)
+  refine simplePrimeOnce_of_stabilizer_eq_top τ hτ hn hr hr2 hrΓ
     (fun π hτπ _ hcent => hΓ.not_dvd_index_range π (fun g hg => hker g (hτπ g hg)) p hU hdim
-      hcent hv hvv hr hrp fun i hi hi' => hri i hi (lt_of_lt_of_le ?_ hfM))
+      hcent hv hvv hr hrp fun i hi hi' => hri i hi ?_)
     fun {X} _ _ _ hcard hrH => ?_
   · rw [hKf, ← pow_mul] at hi'
     exact (Nat.pow_lt_pow_iff_right hpp.one_lt).1 hi'
@@ -184,7 +207,7 @@ theorem simplePrimeOnce_of_isUnitaryGroup {K : Type*} [Field K] [Finite K] {σ :
   obtain ⟨⟨A, hAH⟩, hA⟩ := @exists_prime_orderOf_dvd_card' _ _ _ r ⟨hr⟩ (hrH x)
   have hA' : orderOf A = r := (Subgroup.orderOf_mk A hAH).symm.trans hA
   refine hΓ.eq_top_of_index_lt hU hK hdim hv hvv (M := M'.map (Subgroup.subtype _)) ?_ ?_ ?_ ?_
-    hKf hr hrp (fun i hi hi' => hri i hi (lt_of_lt_of_le hi' hfM)) hAH (hA' ▸ pow_orderOf_eq_one A)
+    hKf hr hrp hri hAH (hA' ▸ pow_orderOf_eq_one A)
     fun h1 => hr.one_lt.ne (by rw [← hA', h1, orderOf_one])
   · rintro _ ⟨g, -, rfl⟩
     exact g.2

@@ -17,11 +17,37 @@ hyperbolic plane and a space of dimension `N - 2`.
 
 So the number of isotropic vectors other than 0 is `(q ^ N + 1) (q ^ (N - 1) - 1)` for `N` odd and
 `(q ^ N - 1) (q ^ (N - 1) + 1)` for `N` even: D. E. Taylor, *The Geometry of the Classical Groups*,
-Heldermann (1992), Chapter 10. A prime that divides this number and not `|K| - 1` divides the order
-of the unitary group (`LinearMap.IsUnitaryGroup.dvd_card`).
+Heldermann (1992), Chapter 10. If a subgroup `H` of the unitary group and the scalars keep a set of
+`b` of these vectors, their number divides `b` times the index of `H`
+(`LinearMap.IsUnitaryGroup.card_isotropic_dvd`). So a prime that divides this number and not
+`|K| - 1` divides the order of the unitary group (`LinearMap.IsUnitaryGroup.dvd_card`).
 -/
 
 @[expose] public section
+
+/-- **Counting the points of a set kept by a subgroup.** If `H` keeps the subset `B` of an orbit of
+`G`, the number of points of the orbit divides `[G : H] |B|`. -/
+theorem MulAction.card_orbit_dvd_index_mul_card {G α : Type*} [Group G] [MulAction G α]
+    (H : Subgroup G) {a : α} {B : Set α} [Finite B] (hB : B ⊆ MulAction.orbit G a)
+    (hH : ∀ g ∈ H, ∀ b ∈ B, g • b ∈ B) :
+    Nat.card (MulAction.orbit G a) ∣ H.index * Nat.card B := by
+  classical
+  let : MulAction H B :=
+    { smul := fun g b => ⟨g.1 • b.1, hH _ g.2 _ b.2⟩
+      one_smul := fun b => Subtype.ext (one_smul G b.1)
+      mul_smul := fun g k b => Subtype.ext (mul_smul g.1 k.1 b.1) }
+  have := Fintype.ofFinite (Quotient (MulAction.orbitRel H B))
+  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits H B), Nat.card_sigma, Finset.mul_sum]
+  refine Finset.dvd_sum fun ω _ => ?_
+  set b : B := ω.out
+  have h1 : MulAction.stabilizer H b = (MulAction.stabilizer G b.1).subgroupOf H := by
+    ext g
+    exact Subtype.ext_iff
+  rw [Nat.card_coe_set_eq, Nat.card_coe_set_eq, ← MulAction.index_stabilizer H b, h1,
+    ← MulAction.orbit_eq_iff.2 (hB b.2), ← MulAction.index_stabilizer G b.1, mul_comm]
+  change _ ∣ (MulAction.stabilizer G b.1).relIndex H * H.index
+  rw [← Subgroup.inf_relIndex_right, Subgroup.relIndex_mul_index inf_le_right]
+  exact Subgroup.index_dvd_of_le inf_le_left
 
 namespace LinearMap
 
@@ -128,6 +154,35 @@ theorem exists_isotropic_ne_zero [FiniteDimensional K V] (hdim : 2 ≤ Module.fi
     have h5 : c * σ c * h y y = -h x x := by rw [hc]; field_simp
     linear_combination h5
 
+/-- The dimension of the space orthogonal to `v` and `u`. -/
+theorem finrank_ker_inf_ker [FiniteDimensional K V] {v u : V} (hvv : h v v = 0) (huu : h u u = 0)
+    (hvu : h v u = 1) :
+    Module.finrank K (LinearMap.ker (h v) ⊓ LinearMap.ker (h u) : Submodule K V) + 2 =
+      Module.finrank K V := by
+  have huv : h u v = -1 := by rw [hU.skew v u, hvu, map_one]
+  have h1 : LinearMap.range ((h v).prod (h u)) = ⊤ := LinearMap.range_eq_top.2 fun x =>
+    ⟨x.1 • u - x.2 • v, Prod.ext (by simp [hvv, hvu]) (by simp [huu, huv])⟩
+  have h2 := LinearMap.finrank_range_add_finrank_ker ((h v).prod (h u))
+  rw [h1, finrank_top, Module.finrank_prod, Module.finrank_self, LinearMap.ker_prod] at h2
+  omega
+
+/-- The form on the space orthogonal to `v` and `u`. -/
+theorem isUnitaryForm_domRestrict {v u : V} (hvv : h v v = 0) (huu : h u u = 0)
+    (hvu : h v u = 1) : IsUnitaryForm (h.domRestrict₁₂
+      (LinearMap.ker (h v) ⊓ LinearMap.ker (h u)) (LinearMap.ker (h v) ⊓ LinearMap.ker (h u))) where
+  invol := hU.invol
+  exists_ne := hU.exists_ne
+  trace := hU.trace
+  norm := hU.norm
+  skew := fun x y => hU.skew x y
+  nondeg := fun x hx => by
+    have huv : h u v = -1 := by rw [hU.skew v u, hvu, map_one]
+    obtain ⟨y, hy⟩ := hU.nondeg x fun h0 => hx (Subtype.ext h0)
+    refine ⟨⟨y - h v y • u + h u y • v, by simp [hvu, hvv], by simp [huu, huv]⟩, ?_⟩
+    change h x (y - h v y • u + h u y • v) ≠ 0
+    rw [map_add, map_sub, map_smul, map_smul, hU.eq_zero_symm x.2.1, hU.eq_zero_symm x.2.2]
+    simpa using hy
+
 end
 
 /-- **The number of isotropic vectors.** -/
@@ -173,18 +228,7 @@ theorem card_isotropic [Finite K] (n : ℕ) : ∀ (V : Type u) [AddCommGroup V] 
       · simp [huu, huv]
     let h' : W →ₛₗ[σ] W →ₗ[K] K := h.domRestrict₁₂ W W
     have hh' : ∀ x y : W, h' x y = h x y := fun _ _ => rfl
-    have hU' : IsUnitaryForm h' :=
-      { invol := hU.invol
-        exists_ne := hU.exists_ne
-        trace := hU.trace
-        norm := hU.norm
-        skew := fun x y => hU.skew x y
-        nondeg := fun x hx => by
-          obtain ⟨y, hy⟩ := hU.nondeg x fun h0 => hx (Subtype.ext h0)
-          refine ⟨⟨_, hproj y⟩, ?_⟩
-          rw [hh', map_add, map_sub, map_smul, map_smul, hU.eq_zero_symm x.2.1,
-            hU.eq_zero_symm x.2.2]
-          simpa using hy }
+    have hU' : IsUnitaryForm h' := hU.isUnitaryForm_domRestrict hvv huu hvu
     let e : V ≃ W × K × K :=
       { toFun := fun x => (⟨_, hproj x⟩, h v x, -h u x)
         invFun := fun x => x.1 + x.2.1 • u + x.2.2 • v
@@ -201,10 +245,8 @@ theorem card_isotropic [Finite K] (n : ℕ) : ∀ (V : Type u) [AddCommGroup V] 
           · change -h u (w + a • u + b • v) = b
             rw [h4, neg_neg] }
     have hWn : Module.finrank K W = n := by
-      have h1 := Nat.card_congr e
-      rw [Nat.card_prod, Nat.card_prod, Module.natCard_eq_pow_finrank (K := K) (V := V), hn,
-        Module.natCard_eq_pow_finrank (K := K) (V := W), ← pow_two, ← pow_add] at h1
-      have := Nat.pow_right_injective (Finite.one_lt_card (α := K)) h1
+      have := hU.finrank_ker_inf_ker hvv huu hvu
+      change Module.finrank K W + 2 = _ at this
       omega
     have h1 : {x : V // h x x = 0} ≃
         Σ w : W, {x : K × K // σ x.2 * x.1 - σ x.1 * x.2 = -h' w w} :=
@@ -244,13 +286,17 @@ end IsUnitaryForm
 variable {V : Type u} [AddCommGroup V] [Module K V] {h : V →ₛₗ[σ] V →ₗ[K] K}
   {Γ : Subgroup (V ≃ₗ[K] V)}
 
-/-- A prime that divides the number of isotropic vectors other than 0, and not `|K| - 1`, divides
-the order of the unitary group. -/
-theorem IsUnitaryGroup.dvd_card [Finite K] [FiniteDimensional K V] (hΓ : IsUnitaryGroup h Γ) {v : V}
-    (hv : v ≠ 0) (hvv : h v v = 0) {r : ℕ} (hr : r.Prime) (hrK : ¬ r ∣ Nat.card K - 1)
-    (hrc : r ∣ Nat.card {x : V // h x x = 0} - 1) : r ∣ Nat.card Γ := by
+/-- **A set of isotropic vectors kept by a subgroup `H`** and by the scalars: the number of isotropic
+vectors other than 0 divides its number of elements times the index of `H`. -/
+theorem IsUnitaryGroup.card_isotropic_dvd [Finite K] [FiniteDimensional K V]
+    (hΓ : IsUnitaryGroup h Γ) {v : V} (hv : v ≠ 0) (hvv : h v v = 0) (H : Subgroup Γ) {B : Set V}
+    (hB : ∀ x ∈ B, x ≠ 0 ∧ h x x = 0) (hBK : ∀ x ∈ B, ∀ c : Kˣ, c • x ∈ B)
+    (hBH : ∀ g ∈ H, ∀ x ∈ B, g.1 x ∈ B) :
+    Nat.card {x : V // h x x = 0} - 1 ∣ H.index * Nat.card B := by
   classical
   have : Finite V := Module.finite_of_finite K
+  have : Finite Γ := Finite.of_injective (fun g : Γ => (g.1 : V → V)) fun g k hgk =>
+    Subtype.ext (LinearEquiv.ext (congrFun hgk))
   let : MulAction (Γ × Kˣ) V :=
     { smul := fun g x => g.2 • g.1.1 x
       one_smul := fun x => one_smul Kˣ x
@@ -272,9 +318,25 @@ theorem IsUnitaryGroup.dvd_card [Finite K] [FiniteDimensional K V] (hΓ : IsUnit
       change (Units.mk0 c hc)⁻¹ • g v = x
       rw [hgc, inv_smul_eq_iff]
       rfl
-  have h2 := (MulAction.stabilizer (Γ × Kˣ) v).index_dvd_card
-  rw [MulAction.index_stabilizer, h1, Set.ncard_sdiff_singleton_of_mem (map_zero (h 0)),
-    Nat.card_prod, Nat.card_units] at h2
-  exact (hr.dvd_mul.1 (hrc.trans h2)).resolve_right hrK
+  have h2 := MulAction.card_orbit_dvd_index_mul_card (H.prod (⊤ : Subgroup Kˣ)) (a := v) (B := B)
+    (h1 ▸ fun x hx => ⟨(hB x hx).2, (hB x hx).1⟩) fun g hg x hx => hBK _ (hBH _ hg.1 x hx) g.2
+  rwa [Subgroup.index_prod, Subgroup.index_top, mul_one, Nat.card_coe_set_eq, h1,
+    Set.ncard_sdiff_singleton_of_mem (map_zero (h 0))] at h2
+
+/-- A prime that divides the number of isotropic vectors other than 0, and not `|K| - 1`, divides
+the order of the unitary group. -/
+theorem IsUnitaryGroup.dvd_card [Finite K] [FiniteDimensional K V] (hΓ : IsUnitaryGroup h Γ) {v : V}
+    (hv : v ≠ 0) (hvv : h v v = 0) {r : ℕ} (hr : r.Prime) (hrK : ¬ r ∣ Nat.card K - 1)
+    (hrc : r ∣ Nat.card {x : V // h x x = 0} - 1) : r ∣ Nat.card Γ := by
+  have h1 := hΓ.card_isotropic_dvd hv hvv ⊥ (B := Set.range fun c : Kˣ => c • v) (by
+      rintro _ ⟨c, rfl⟩
+      exact ⟨(smul_ne_zero_iff_ne c).2 hv, by simp [Units.smul_def, hvv]⟩) (by
+      rintro _ ⟨c, rfl⟩ d
+      exact ⟨d * c, mul_smul d c v⟩) (by
+      rintro g rfl x hx
+      exact hx)
+  rw [Subgroup.index_bot, Nat.card_range_of_injective (f := fun c : Kˣ => c • v)
+    fun c d hcd => Units.ext (smul_left_injective K hv hcd), Nat.card_units] at h1
+  exact (hr.dvd_mul.1 (hrc.trans h1)).resolve_right hrK
 
 end LinearMap

@@ -105,55 +105,27 @@ theorem simplePrimeOnce_of_isometryGroup_two (hω : ω.IsAlt) (hnd : ω.Nondegen
         hcent hr hr2 hri
   obtain rfl | hf3 : f = 2 ∨ 3 ≤ f := by omega
   · -- the field with 4 elements
-    intro X _ _ G S hG ⟨c, hc, h⟩ hS hcent ⟨e⟩
-    rcases isEmpty_or_nonempty X with hX | hX
-    · exact .inl fun g _ => Subsingleton.elim 1 g ▸ one_mem G
-    by_contra! hcon
-    obtain ⟨-, hsq⟩ := hcon
-    let π : ω.isometryGroup →* G := S.subtype.comp (e.symm.toMonoidHom.comp τ.toMonoidHom)
-    have hπr : π.range = S := by
-      ext x
-      constructor
-      · rintro ⟨g, rfl⟩
-        exact (e.symm (τ g)).2
-      · intro hx
-        exact ⟨τ.symm (e ⟨x, hx⟩), by
-          change (e.symm (τ (τ.symm (e ⟨x, hx⟩)))).1 = x
-          rw [τ.apply_symm_apply, e.symm_apply_apply]⟩
-    have hcardS : Nat.card S = 979200 := by
-      rw [Nat.card_congr (e.trans τ.symm).toEquiv, hΓ]; norm_num
-    have hcardG : Nat.card G = 979200 * S.index := by rw [← hcardS, S.card_mul_index]
-    have hSbot : S ≠ ⊥ := fun h0 => by
-      rw [h0, Subgroup.card_bot] at hcardS
-      omega
-    have hSX : MulAction.IsPretransitive S X := by
-      have : MulAction.IsPreprimitive G X := MulAction.isPreprimitive_of_is_two_pretransitive hG
-      exact MulAction.IsQuasiPreprimitive.isPretransitive_of_normal_of_ne_bot S hSbot
+    refine simplePrimeOnce_of_forall_mulAction τ.toMonoidHom τ.surjective
+      fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard hnn hfac hsq => ?_
+    have hcardΓ : Nat.card ω.isometryGroup = 979200 := by rw [hΓ]; norm_num
+    have hcardS : Nat.card π.range = 979200 := by
+      rw [← hcardΓ]
+      exact (Nat.card_congr (MonoidHom.ofInjective ((injective_iff_map_eq_one π).2 fun g hg =>
+        (map_eq_one_iff _ τ.injective).1 (hker g hg))).toEquiv).symm
+    have hcardG : Nat.card G = 979200 * π.range.index := by
+      rw [← hcardS, π.range.card_mul_index]
     have hnS : n ∣ 979200 := by
-      obtain ⟨x⟩ := id hX
-      rw [← hcardS, ← h.card_eq, ← MulAction.index_stabilizer_of_transitive (G := S) x]
+      obtain ⟨x⟩ := ‹Nonempty X›
+      rw [← hcardΓ, ← hcard, ← MulAction.index_stabilizer_of_transitive (G := ω.isometryGroup) x]
       exact Subgroup.index_dvd_card _
-    have h17 : 17 ≤ n := by
-      have h3 := (hcardG ▸ (by norm_num : 17 ∣ 979200).mul_right _ : 17 ∣ Nat.card G).trans
-        G.card_subgroup_dvd_card
-      rw [Nat.card_perm, h.card_eq] at h3
-      exact (Nat.Prime.dvd_factorial (by norm_num)).1 h3
-    refine false_of_dvd_card_psp_four_four (i := S.index) hn h17 hnS ?_ (fun r hr => ?_)
-      fun h3 => hcardG ▸ hsq 17 (by norm_num) h3
-    · have : Nontrivial X := by
-        rw [← Finite.one_lt_card_iff_nontrivial, h.card_eq]; omega
-      obtain ⟨x, y, hxy⟩ := exists_pair_ne X
-      have h1 := MulAction.IsMultiplyPretransitive.index_of_fixingSubgroup_eq (G := G) {x, y}
-        (by rwa [Set.ncard_pair hxy])
-      rw [Set.ncard_pair hxy, h.card_eq, Nat.choose_two_right, Nat.factorial_two,
-        Nat.div_mul_cancel (Nat.even_mul_pred_self n).two_dvd] at h1
-      exact hcardG ▸ h1 ▸ Subgroup.index_dvd_card _
-    · have h3 := hind π (fun g hg => (map_eq_one_iff _ e.symm.injective).1 (Subtype.ext hg))
-        (hπr ▸ hS) (by rw [hπr]; exact hcent) r
-      rw [hπr] at h3
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-      rcases hr with rfl | rfl | rfl | rfl <;>
-        exact h3 (by norm_num) (by norm_num) fun i h1 h2 => by interval_cases i <;> norm_num
+    have h17 : 17 ≤ n := (Nat.Prime.dvd_factorial (by norm_num)).1
+      ((hcardG ▸ (by norm_num : 17 ∣ 979200).mul_right _ : 17 ∣ Nat.card G).trans hfac)
+    refine (false_of_dvd_card_psp_four_four (i := π.range.index) hn h17 hnS (hcardG ▸ hnn)
+      (fun r hr => ?_) fun h3 => hcardG ▸ hsq 17 (by norm_num) h3).elim
+    have h3 := hind π hker hN hcent r
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl | rfl | rfl <;>
+      exact h3 (by norm_num) (by norm_num) fun i h1 h2 => by interval_cases i <;> norm_num
   -- at least 8 elements
   obtain ⟨r, hr, hr2, -, hr1, hri⟩ := exists_prime_dvd_pow_sub_one (m := f * 4) Nat.prime_two
     (.inr (by omega)) (by omega)
@@ -257,12 +229,12 @@ theorem simplePrimeOnce_lie_B_two_all {n : ℕ} (hn : AlmostSquarefree n) {q : T
 /-- **The whole conjecture from the classification of finite simple groups, the orders of the
 sporadic groups, the bound of A. Maróti and the statement on the simple groups of Lie type** other
 than `A_r(q) = PSL(r + 1, q)`, `C_r(q) = PSp(2 r, q)`, `B_2(q) = PSp(4, q)`, and
-`²A_r(q) = PSU(r + 1, q)` for `q > 2`. -/
+`²A_r(q) = PSU(r + 1, q)`. -/
 theorem bciNoteClockConjecture_of_lie_ne_ABC (hC : TauCeti.ClassificationStatement.{0})
     (hO : SporadicOrders) (hB : TwoTransitiveOrderBound)
     (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i : TauCeti.ValidLieTypeIndex,
       (∀ r q, i.1 ≠ .A r q) → (∀ r q, i.1 ≠ .C r q) → (∀ q, i.1 ≠ .B 2 q) →
-        (∀ r q, i.1 = .twistedA r q → q.card ≤ 2) → SimplePrimeOnce i.Group n) :
+        (∀ r q, i.1 ≠ .twistedA r q) → SimplePrimeOnce i.Group n) :
     BCINoteClockConjecture :=
   bciNoteClockConjecture_of_lie_ne_AC_twistedA hC hO hB fun n hn hp h4 i hA hC' _ hA' => by
     obtain ⟨i, hv⟩ := i

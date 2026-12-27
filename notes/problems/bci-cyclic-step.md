@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)`, `PSp(4, q)`, for `q` odd `PSp(2m, q)`, and for `q > 2` `PSU(N, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_ABC` (`BCISymplecticEven`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)`, `PSp(4, q)`, `PSU(N, q)`, and for `q` odd `PSp(2m, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_ABC` (`BCISymplecticEven`) |
 | the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
@@ -188,7 +188,7 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)`, `q` odd (`BCISymplectic`), for `PSp(4, q)`, `q ≥ 4` even (`BCISymplecticEven`), for `PSU(N, q)`, `N ≥ 3`, `q > 2` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_ABC`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)`, `q` odd (`BCISymplectic`), for `PSp(4, q)`, `q ≥ 4` even (`BCISymplecticEven`), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_ABC`).
 
 *State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_lie_ne_ABC`.
 
@@ -198,8 +198,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `alternating m`, `m ≥ 5` | `A_m` | proved | `simplePrimeOnce_alternatingGroup` (`BCIAlternating`) |
 | `sporadic s` | the 26 sporadic groups | proved from two hypotheses, `SporadicOrders` and `TwoTransitiveOrderBound` | `simplePrimeOnce_sporadic` (`BCISporadic`) |
 | `lie (A r q)` | `PSL(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_A` (`BCIPSL`) |
-| `lie (twistedA r q)`, `q > 2` | `PSU(r + 1, q)` | proved | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
-| `lie (twistedA r 2)`, `r ≥ 3` | `PSU(r + 1, 2)` | **hypothesis** | |
+| `lie (twistedA r q)` | `PSU(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
 | `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
 | `lie (B r q)`, `r ≥ 3`, `q` odd | orthogonal, dimension `2r + 1` | **hypothesis** | |
 | `lie (B r q)`, `r ≥ 3`, `q` even | `PSp(2r, q)`, which is also the orthogonal group of dimension `2r + 1` | **hypothesis** | |
@@ -212,7 +211,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 The groups `PSp(2r, q)` with `r ≥ 3` and `q` even are left: the index has them under `B r q`. The step on the transvections of `BCISymplecticEvenGroup` holds for them if `q ≥ 8`, but not the step on the index of `T` in `G`,
 and Tau Ceti does not identify the groups `B r q`, `r ≥ 3`, with groups of matrices.
 
-*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)` with `q` odd, `PSp(4, q)`, `PSU(N, q)` with `q > 2`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)` with `q` odd, `PSp(4, q)`, `PSU(N, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -270,7 +269,13 @@ and Tau Ceti does not identify the groups `B r q`, `r ≥ 3`, with groups of mat
     So it has all the transvections with centre `v` (`transvection_mem_of_commutator`, `BCIUnitaryStabilizer`); and it meets `Q v` in a subgroup of index less than `q²`.
   - *The end* (`eq_top_of_index_lt`, `BCIUnitaryStabilizer`): an element of order `r` in `H` moves `v` to a vector not orthogonal to `v`. The set of the centres of the transvections of `H` is closed under these
     transvections, and is then the set of all isotropic vectors (`mem_of_forall`, `BCIUnitarySets`). So `H` is the whole group.
-  - *For `q = 2`* the last step fails: the stabiliser of a vector that is not isotropic meets `Q v` in a subgroup of index 4. These groups are left.
+  - *For `q = 2`* the last step fails: the stabiliser of a vector that is not isotropic meets `Q v` in a subgroup of index 4. The next item is for these groups.
+- `T = PSU(N, 2)`, `N ≥ 4`: proved in Lean for `n > 4` with no other hypothesis (`simplePrimeOnce_lie_twistedA`, as above; `simplePrimeOnce_of_isUnitaryGroup_all`, `BCIUnitaryTwo`).
+  - *`N ≥ 5`* (`eq_top_of_flag`, `BCIUnitaryFlag`). A larger 2-group `P` is used: `Q v` with the elements of `Q v₁` that fix `v`, for `v₁` isotropic, orthogonal to `v` and not a multiple of it. As 8 does not divide `n`, the stabiliser `H`
+    of some point meets `P` in a subgroup of index at most 4. If `H` is not the whole group, `Q v` already meets all the classes, so `P` keeps the set `D` of the vectors `y` for which `H` has the elements of `Q v` that add `y`.
+    Then `D` is the space orthogonal to `v` and `v₁`, and either `H` has all the transvections, or it keeps a line, which the element of order `r` does not.
+  - *`N = 4`* (`simplePrimeOnce_of_isUnitaryGroup_four`). There is no prime `r`. If 4 does not divide `n`, either `H` is the whole group or it keeps a totally isotropic space of dimension 1 or 2; counting the 135 isotropic vectors, 9 divides `n`.
+    If 4 divides `n`, the orders leave 12, 20, 60, 68, 204, 340 and 1020, and `n − 1` does not divide the order of `G`.
 - *The other groups of Lie type.* If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all (`simplePrimeOnce_of_orderOf_lt_index`, `BCIMaximumOrder`):
   `T` is transitive, so `n` is the index of a subgroup, and it is the order of `c`.
   - *A step for any family* (`not_dvd_index_of_opposite`, `BCIOpposite`, in Lean): let `U` be a Sylow `p`-subgroup of `T`, and `r ≠ p` a prime such that an element of order `r` that normalises `U` commutes with it.

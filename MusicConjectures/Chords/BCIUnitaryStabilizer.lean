@@ -67,18 +67,18 @@ theorem apply_sub_eq_zero {v u : V} {g : Γ} (hg : g ∈ unitaryRadical h Γ v) 
   rw [map_sub, h1, sub_self]
 
 omit hU hΓ in
-/-- Two elements of `Q v` that add multiples of `w` and `v` to `z`. -/
-theorem exists_inv_mul_apply {v w z : V} {g k : Γ} (hg : g ∈ unitaryRadical h Γ v)
-    (hw : h v w = 0) {a b c c' : K} (hgz : g.1 z = z + a • w + c • v)
-    (hkz : k.1 z = z + b • w + c' • v) :
-    ∃ d : K, (g⁻¹ * k).1 z = z + (b - a) • w + d • v := by
-  obtain ⟨e, he⟩ := (Subgroup.inv_mem _ hg).2 w hw
+/-- Two elements of `Q v` that add `w` and `w'` to `z`, up to multiples of `v`. -/
+theorem exists_inv_mul_apply {v w w' z : V} {g k : Γ} (hg : g ∈ unitaryRadical h Γ v)
+    (hw : h v w = 0) (hw' : h v w' = 0) {c c' : K} (hgz : g.1 z = z + w + c • v)
+    (hkz : k.1 z = z + w' + c' • v) :
+    ∃ d : K, (g⁻¹ * k).1 z = z + (w' - w) + d • v := by
+  obtain ⟨e, he⟩ := (Subgroup.inv_mem _ hg).2 (w' - w) (by rw [map_sub, hw, hw', sub_zero])
   have h1 : (g⁻¹).1 v = v := (Subgroup.inv_mem _ hg).1
   have h2 : (g⁻¹).1 (g.1 z) = z := g.1.symm_apply_apply z
-  refine ⟨(b - a) * e + (c' - c), ?_⟩
+  refine ⟨e + (c' - c), ?_⟩
   change (g⁻¹).1 (k.1 z) = _
-  rw [show k.1 z = g.1 z + (b - a) • w + (c' - c) • v by rw [hkz, hgz]; module, map_add, map_add,
-    map_smul, map_smul, h1, h2, he]
+  rw [show k.1 z = g.1 z + (w' - w) + (c' - c) • v by rw [hkz, hgz]; module, map_add, map_add,
+    map_smul, h1, h2, he]
   module
 
 /-- The parameter of the commutator of two elements of `Q v`. -/
@@ -122,7 +122,7 @@ theorem commutator_apply {v u : V} (hvv : h v v = 0) (hvu : h v u = 1) {g k : Γ
 /-- **The transvections with centre `v` from commutators.** Let `M` be a subgroup of `Q v` of index
 1 or 2, whose commutators are in `H`. Then `H` has the transvections with centre `v`. -/
 theorem transvection_mem_of_commutator [Finite K] [FiniteDimensional K V]
-    (hK : 4 < Nat.card K) (hdim : 3 ≤ Module.finrank K V) {v : V} (hv : v ≠ 0) (hvv : h v v = 0)
+    (hK : 4 < Nat.card K ^ (Module.finrank K V - 2)) {v : V} (hv : v ≠ 0) (hvv : h v v = 0)
     {H M : Subgroup Γ} (hM : M ≤ unitaryRadical h Γ v)
     (hM2 : ∀ g ∈ unitaryRadical h Γ v, ∀ k ∈ unitaryRadical h Γ v, g ∉ M → k ∉ M → g⁻¹ * k ∈ M)
     (hMH : ∀ g ∈ M, ∀ k ∈ M, g⁻¹ * k⁻¹ * g * k ∈ H) {s : K} (hs : σ s = s) {t : Γ}
@@ -186,32 +186,42 @@ theorem transvection_mem_of_commutator [Finite K] [FiniteDimensional K V]
     have : t = g⁻¹ * k⁻¹ * g * k := Subtype.ext (LinearEquiv.ext fun x => by
       rw [ht, hΓ.commutator_apply hU hvv hvu (hM hg) (hM hk)])
     exact this ▸ hMH g hg k hk⟩
-  -- a vector orthogonal to `v`, not a multiple of `v`
-  obtain ⟨w, hw, hwv⟩ : ∃ w, h v w = 0 ∧ ∀ c : K, w ≠ c • v := by
-    by_contra! hc
-    have hker := Module.Dual.finrank_ker_add_one_of_ne_zero (f := h v) fun h0 => by
+  -- the space orthogonal to `v`, modulo `v`
+  let L : Submodule K (LinearMap.ker (h v)) := Submodule.span K {⟨v, hvv⟩}
+  let ι := LinearMap.ker (h v) ⧸ L
+  have hι : 4 < Nat.card ι := by
+    have h1 := Module.Dual.finrank_ker_add_one_of_ne_zero (f := h v) fun h0 => by
       rw [h0] at hvu; exact zero_ne_one hvu
-    have h1 : LinearMap.ker (h v) ≤ Submodule.span K {v} := fun x hx => by
-      obtain ⟨c, hc⟩ := hc x hx
-      exact Submodule.mem_span_singleton.2 ⟨c, hc.symm⟩
-    have h2 := Submodule.finrank_mono h1
-    rw [finrank_span_singleton hv] at h2
-    omega
-  -- elements of `Q v` that add multiples of `w`
+    have h2 := L.finrank_quotient_add_finrank
+    rw [finrank_span_singleton fun h0 => hv (congrArg Subtype.val h0)] at h2
+    have h3 : Module.finrank K ι = Module.finrank K V - 2 := by
+      change Module.finrank K (LinearMap.ker (h v) ⧸ L) = _
+      change Module.finrank K (LinearMap.ker (h v)) + 1 = _ at h1
+      omega
+    rwa [Module.natCard_eq_pow_finrank (K := K), h3]
+  let y : ι → V := fun i => i.out.1
+  have hy0 : ∀ i, h v (y i) = 0 := fun i => i.out.2
+  have hyv : ∀ {i j : ι}, i ≠ j → ∀ c : K, y j - y i ≠ c • v := fun {i j} hij c hc => hij (by
+    rw [← i.out_eq', ← j.out_eq']
+    refine ((Submodule.Quotient.eq L).2 (Submodule.mem_span_singleton.2 ⟨-c, Subtype.ext ?_⟩))
+    change -c • v = y i - y j
+    rw [neg_smul, ← hc, neg_sub])
+  -- elements of `Q v` that add these vectors to `u`
   have he : ∀ y, h v y = 0 → ∃ g ∈ unitaryRadical h Γ v, ∃ c : K, g.1 u = u + y + c • v := by
     intro y hy
     obtain ⟨c, hc⟩ := hU.exists_add_smul hvv (t := u + y) (by simp [hvu, hy])
     obtain ⟨g, hgΓ, hgv, hg, hgu⟩ := hΓ.radical v u _ hvv huu hc hvu (by simp [hvu, hy, hvv])
     exact ⟨⟨g, hgΓ⟩, ⟨hgv, hg⟩, c, hgu⟩
-  choose e heQ c hec using fun a : K => he (a • w) (by rw [map_smul, hw, smul_zero])
+  choose e heQ c hec using fun i : ι => he (y i) (hy0 i)
   -- three of them are in the same coset of `M`
   classical
-  have := Fintype.ofFinite K
-  obtain ⟨b, hb⟩ := Fintype.exists_lt_card_fiber_of_mul_lt_card (fun a : K => decide (e a ∈ M))
-    (n := 2) (by rw [Fintype.card_bool, ← Nat.card_eq_fintype_card]; exact hK)
+  have : Finite ι := Nat.finite_of_card_ne_zero (by omega)
+  have := Fintype.ofFinite ι
+  obtain ⟨b, hb⟩ := Fintype.exists_lt_card_fiber_of_mul_lt_card (fun a : ι => decide (e a ∈ M))
+    (n := 2) (by rw [Fintype.card_bool, ← Nat.card_eq_fintype_card]; exact hι)
   obtain ⟨a₁, h₁, a₂, h₂, a₃, h₃, h₁₂, h₁₃, h₂₃⟩ := Finset.two_lt_card.1 hb
-  have hcos : ∀ {a a' : K}, a ∈ Finset.univ.filter (fun a : K => decide (e a ∈ M) = b) →
-      a' ∈ Finset.univ.filter (fun a : K => decide (e a ∈ M) = b) → (e a)⁻¹ * e a' ∈ M := by
+  have hcos : ∀ {a a' : ι}, a ∈ Finset.univ.filter (fun a : ι => decide (e a ∈ M) = b) →
+      a' ∈ Finset.univ.filter (fun a : ι => decide (e a ∈ M) = b) → (e a)⁻¹ * e a' ∈ M := by
     intro a a' ha ha'
     have h1 : decide (e a ∈ M) = decide (e a' ∈ M) :=
       (Finset.mem_filter.1 ha).2.trans (Finset.mem_filter.1 ha').2.symm
@@ -220,19 +230,17 @@ theorem transvection_mem_of_commutator [Finite K] [FiniteDimensional K V]
     · exact M.mul_mem (M.inv_mem h2) (h1.1 h2)
     · exact hM2 _ (heQ a) _ (heQ a') h2 fun h3 => h2 (h1.2 h3)
   -- `s` is the parameter of a commutator with each element that is not a transvection
-  have hk : ∀ {a a' : K}, a ≠ a' → (e a)⁻¹ * e a' ∈ M → ∃ k ∈ unitaryRadical h Γ v, k ∉ M ∧
+  have hk : ∀ {a a' : ι}, a ≠ a' → (e a)⁻¹ * e a' ∈ M → ∃ k ∈ unitaryRadical h Γ v, k ∉ M ∧
       ψ ((e a)⁻¹ * e a') k = s := by
     intro a a' ha haM
-    obtain ⟨d, hd⟩ := exists_inv_mul_apply (heQ a) hw (hec a) (hec a')
+    obtain ⟨d, hd⟩ := exists_inv_mul_apply (heQ a) (hy0 a) (hy0 a') (hec a) (hec a')
     set g := (e a)⁻¹ * e a'
     have hy : ∃ y, h v y = 0 ∧ h (g.1 u - u) y ≠ 0 := by
       by_contra! hc
       obtain ⟨c₁, hc₁⟩ := hU.exists_eq_smul hv hc
-      refine hwv ((a' - a)⁻¹ * (c₁ - d)) ?_
-      have h1 : (a' - a) • w = (c₁ - d) • v := by
-        rw [hd] at hc₁
-        linear_combination (norm := module) hc₁
-      rw [mul_smul, ← h1, smul_smul, inv_mul_cancel₀ (sub_ne_zero.2 ha.symm), one_smul]
+      refine hyv ha (c₁ - d) ?_
+      rw [hd] at hc₁
+      linear_combination (norm := module) hc₁
     obtain ⟨y, hvy, hgy⟩ := hy
     obtain ⟨c₂, hc₂⟩ : ∃ c, c + σ c = s := by
       obtain ⟨b, hb⟩ := hU.exists_ne
@@ -252,7 +260,7 @@ theorem transvection_mem_of_commutator [Finite K] [FiniteDimensional K V]
       rw [hU.skew (g.1 u - u) (k.1 u - u), h3, sub_neg_eq_add, hc₂]
     exact ⟨k, hkQ, fun hkM => hsD (hψk ▸ hψD g haM k hkM), hψk⟩
   obtain ⟨k₀, hk₀Q, hk₀M, -⟩ := hk h₁₂ (hcos h₁ h₂)
-  have hk₀ : ∀ {a a' : K}, a ≠ a' → (e a)⁻¹ * e a' ∈ M → ψ ((e a)⁻¹ * e a') k₀ - s ∈ D := by
+  have hk₀ : ∀ {a a' : ι}, a ≠ a' → (e a)⁻¹ * e a' ∈ M → ψ ((e a)⁻¹ * e a') k₀ - s ∈ D := by
     intro a a' ha haM
     obtain ⟨k, hkQ, hkM, hks⟩ := hk ha haM
     have h1 := hM2 k hkQ k₀ hk₀Q hkM hk₀M
@@ -266,6 +274,37 @@ theorem transvection_mem_of_commutator [Finite K] [FiniteDimensional K V]
     (hk₀ h₂₃ (hcos h₂ h₃))
   rw [h1] at h2
   exact hsD (by convert h2 using 1; ring)
+
+omit hU hΓ in
+/-- If the vectors of a set are orthogonal to each other and to themselves, so are those of its
+span. -/
+theorem _root_.LinearMap.IsUnitaryForm.eq_zero_of_mem_span (hU : IsUnitaryForm h) {s : Set V}
+    (hs : ∀ x ∈ s, ∀ y ∈ s, h x y = 0) :
+    ∀ x ∈ Submodule.span K s, ∀ y ∈ Submodule.span K s, h x y = 0 := by
+  have h1 : ∀ x ∈ s, ∀ y ∈ Submodule.span K s, h x y = 0 := fun x hx y hy =>
+    (Submodule.span_le.2 fun y hy => hs x hx y hy : Submodule.span K s ≤ LinearMap.ker (h x)) hy
+  exact fun x hx y hy => hU.eq_zero_symm ((Submodule.span_le.2 fun x hx =>
+    hU.eq_zero_symm (h1 x hx y hy) : Submodule.span K s ≤ LinearMap.ker (h y)) hx)
+
+omit hU hΓ in
+/-- The dimension of a space of vectors that are orthogonal to each other and to themselves. -/
+theorem _root_.LinearMap.IsUnitaryForm.finrank_lt_of_forall_eq_zero (hU : IsUnitaryForm h)
+    [FiniteDimensional K V] (hdim : 3 ≤ Module.finrank K V) {v : V} (hv : v ≠ 0) {L : Submodule K V}
+    (hvL : v ∈ L) (hLL : ∀ x ∈ L, ∀ y ∈ L, h x y = 0) :
+    Module.finrank K L < Module.finrank K V - 1 := by
+  have hker := Module.Dual.finrank_ker_add_one_of_ne_zero (f := h v) fun h0 => by
+    obtain ⟨y, hy⟩ := hU.nondeg v hv
+    rw [h0] at hy; exact hy rfl
+  have hLv : L ≤ LinearMap.ker (h v) := fun x hx => hLL v hvL x hx
+  have h1 := Submodule.finrank_mono hLv
+  refine lt_of_le_of_ne (by omega) fun h2 => ?_
+  have h3 : L = LinearMap.ker (h v) := Submodule.eq_of_le_of_finrank_eq hLv (by omega)
+  have h4 : L ≤ Submodule.span K {v} := fun x hx => by
+    obtain ⟨c, hc⟩ := hU.exists_eq_smul hv (w := x) fun y hy => hLL x hx y (h3 ▸ hy)
+    exact Submodule.mem_span_singleton.2 ⟨c, hc.symm⟩
+  have h5 := Submodule.finrank_mono h4
+  rw [finrank_span_singleton hv] at h5
+  omega
 
 omit hU in
 /-- An element of large prime order moves an isotropic vector `v` to a vector that is not orthogonal
@@ -312,28 +351,11 @@ theorem exists_pow_apply_ne_zero (hU : IsUnitaryForm h) [Finite K] [FiniteDimens
       exact (hΓ.apply_apply (A ^ i) v ((A ^ k).1 v)).trans (hc k)
     have h2 : ∀ i j : ℕ, h ((A ^ i).1 v) ((A ^ j).1 v) = 0 := fun i j =>
       (le_total i j).elim (h1 i j) fun hij => hU.eq_zero_symm (h1 j i hij)
-    have h3 : ∀ i : ℕ, ∀ y ∈ L, h ((A ^ i).1 v) y = 0 := fun i y hy => by
-      have h4 : L ≤ LinearMap.ker (h ((A ^ i).1 v)) := Submodule.span_le.2 (by
-        rintro _ ⟨j, rfl⟩
-        exact h2 i j)
-      exact h4 hy
-    intro x hx y hy
-    refine hU.eq_zero_symm ?_
-    have h4 : L ≤ LinearMap.ker (h y) := Submodule.span_le.2 (by
-      rintro _ ⟨i, rfl⟩
-      exact hU.eq_zero_symm (h3 i y hy))
-    exact h4 hx
+    refine hU.eq_zero_of_mem_span ?_
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+    exact h2 i j
   have hLv : L ≤ LinearMap.ker (h v) := fun x hx => hLL v hvL x hx
-  have hL : Module.finrank K L < Module.finrank K V - 1 := by
-    have h1 := Submodule.finrank_mono hLv
-    refine lt_of_le_of_ne (by omega) fun h2 => ?_
-    have h3 : L = LinearMap.ker (h v) := Submodule.eq_of_le_of_finrank_eq hLv (by omega)
-    have h4 : L ≤ Submodule.span K {v} := fun x hx => by
-      obtain ⟨c, hc⟩ := hU.exists_eq_smul hv (w := x) fun y hy => hLL x hx y (h3 ▸ hy)
-      exact Submodule.mem_span_singleton.2 ⟨c, hc.symm⟩
-    have h5 := Submodule.finrank_mono h4
-    rw [finrank_span_singleton hv] at h5
-    omega
+  have hL := hU.finrank_lt_of_forall_eq_zero hdim hv hvL hLL
   have hvF : v ∈ F := hfix L hLA (by omega) hvL
   have hkerF : LinearMap.ker (h v) ≤ F := by
     refine hfix _ (fun x hx => ?_) ?_
@@ -351,7 +373,81 @@ theorem exists_pow_apply_ne_zero (hU : IsUnitaryForm h) [Finite K] [FiniteDimens
     omega
   exact hA1 (Subtype.ext (LinearEquiv.ext fun x => (hF x).1 (htop Submodule.mem_top)))
 
-/-- **A subgroup of a unitary group with many elements of one `Q v`** is the whole group. -/
+omit hU hΓ in
+/-- The centres of the transvections of `H`: the isotropic vectors `u` other than 0 for which `H` has
+all the transvections with centre `u`. -/
+def centres (h : V →ₛₗ[σ] V →ₗ[K] K) (H : Subgroup Γ) : Set V :=
+  {u | u ≠ 0 ∧ h u u = 0 ∧ ∀ f, σ f = f → ∀ t : Γ, (∀ x, t.1 x = x + (f * h u x) • u) → t ∈ H}
+
+omit hU in
+/-- `H` permutes the centres of its transvections. -/
+theorem apply_mem_centres {H : Subgroup Γ} {g : Γ} (hg : g ∈ H) {u : V} (hu : u ∈ centres h H) :
+    g.1 u ∈ centres h H := by
+  obtain ⟨hu, huu, h1⟩ := hu
+  refine ⟨(LinearEquiv.map_ne_zero_iff _).2 hu, by rw [hΓ.apply_apply, huu], fun f hf t ht => ?_⟩
+  have h2 := h1 f hf (g⁻¹ * t * g) fun x => by
+    change g.1.symm (t.1 (g.1 x)) = _
+    rw [ht, LinearEquiv.symm_apply_eq, map_add, map_smul, hΓ.apply_apply]
+  have h3 := H.mul_mem (H.mul_mem hg h2) (H.inv_mem hg)
+  convert h3 using 1
+  group
+
+/-- The set of the centres of the transvections of `H` is closed. -/
+theorem isUnitaryClosed_centres (H : Subgroup Γ) : IsUnitaryClosed h (centres h H) where
+  ne_zero := fun u hu => hu.1
+  isotropic := fun u hu => hu.2.1
+  smul_mem := by
+    rintro u ⟨hu, huu, h1⟩ a ha
+    refine ⟨smul_ne_zero ha hu, by rw [map_smul, map_smulₛₗ, LinearMap.smul_apply, huu,
+      smul_zero, smul_zero], fun f hf t ht => h1 (f * (a * σ a)) ?_ t fun x => ?_⟩
+    · rw [map_mul, map_mul, hf, hU.invol, mul_comm (σ a)]
+    · rw [ht, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, smul_smul]
+      congr 2
+      ring
+  add_mem := by
+    rintro u ⟨hu, huu, h1⟩ x hx f hf
+    obtain ⟨t, htΓ, ht⟩ := hΓ.transvection u huu f hf
+    rw [← ht]
+    exact hΓ.apply_mem_centres (h1 f hf ⟨t, htΓ⟩ ht) hx
+
+omit hU in
+/-- A subgroup that has all the transvections is the whole group. -/
+theorem eq_top_of_forall_mem_centres {H : Subgroup Γ}
+    (hall : ∀ x, x ≠ 0 → h x x = 0 → x ∈ centres h H) : H = ⊤ :=
+  hΓ.eq_top H fun u hu huu f hf t ht => (hall u hu huu).2.2 f hf t ht
+
+/-- **A subgroup of a unitary group with two transvections that do not commute and many elements of
+one `Q v`** is the whole group. -/
+theorem eq_top_of_mem_centres {H : Subgroup Γ} {v u : V} (hvS : v ∈ centres h H)
+    (huS : u ∈ centres h H) (hvu : h v u ≠ 0)
+    (hidx : ∀ e : K → Γ, (∀ a, e a ∈ unitaryRadical h Γ v) → ∃ a b, a ≠ b ∧ (e a)⁻¹ * e b ∈ H) :
+    H = ⊤ := by
+  have hSc := hΓ.isUnitaryClosed_centres hU H
+  have hvv := hvS.2.1
+  refine hΓ.eq_top_of_forall_mem_centres fun x hx hxx =>
+    hSc.mem_of_forall hU hvS huS hvu (fun z hz hvz w hvw _ _ => ?_) hx hxx
+  -- the elements of `Q v` that map `z' = z / h (v, z)` to `z' + a w + c v`
+  let z' := (h v z)⁻¹ • z
+  have hz' : z' ∈ centres h H := hSc.smul_mem z hz _ (inv_ne_zero hvz)
+  have hvz' : h v z' = 1 := by simp [z', hvz]
+  have he : ∀ a : K, ∃ g ∈ unitaryRadical h Γ v, ∃ c : K, g.1 z' = z' + a • w + c • v := by
+    intro a
+    obtain ⟨c, hc⟩ := hU.exists_add_smul hvv (t := z' + a • w) (by simp [hvz', hvw])
+    obtain ⟨g, hgΓ, hgv, hg, hgu⟩ := hΓ.radical v z' _ hvv hz'.2.1 hc hvz'
+      (by simp [hvz', hvw, hvv])
+    exact ⟨⟨g, hgΓ⟩, ⟨hgv, hg⟩, c, hgu⟩
+  choose e heQ c hec using he
+  obtain ⟨a, b, hab, h1⟩ := hidx e heQ
+  obtain ⟨d, hd⟩ := exists_inv_mul_apply (heQ a)
+    (by rw [map_smul, hvw, smul_zero]) (by rw [map_smul, hvw, smul_zero]) (hec a) (hec b)
+  refine ⟨h v z * (b - a), h v z * d, mul_ne_zero hvz (sub_ne_zero.2 hab.symm), ?_⟩
+  have h2 := hSc.smul_mem _ (hΓ.apply_mem_centres h1 hz') _ hvz
+  rw [hd, ← sub_smul] at h2
+  convert h2 using 1
+  rw [smul_add, smul_add, smul_smul, smul_smul, smul_smul, mul_inv_cancel₀ hvz, one_smul]
+
+/-- **A subgroup of a unitary group with many elements of one `Q v`** and an element of large prime
+order is the whole group. -/
 theorem eq_top_of_index_lt [Finite K] [FiniteDimensional K V] (hK : 4 < Nat.card K)
     (hdim : 3 ≤ Module.finrank K V) {v : V} (hv : v ≠ 0) (hvv : h v v = 0) {H M : Subgroup Γ}
     (hM : M ≤ unitaryRadical h Γ v)
@@ -361,58 +457,10 @@ theorem eq_top_of_index_lt [Finite K] [FiniteDimensional K V] (hK : 4 < Nat.card
     {p f r : ℕ} (hq : Nat.card K = p ^ f) (hr : r.Prime) (hrp : ¬ r ∣ p)
     (hri : ∀ i, 0 < i → i < f * (Module.finrank K V - 1) → ¬ r ∣ p ^ i - 1) {A : Γ} (hAH : A ∈ H)
     (hA : A ^ r = 1) (hA1 : A ≠ 1) : H = ⊤ := by
-  let S : Set V := {u | u ≠ 0 ∧ h u u = 0 ∧ ∀ f, σ f = f → ∀ t : Γ,
-    (∀ x, t.1 x = x + (f * h u x) • u) → t ∈ H}
-  -- `H` permutes the vectors of `S`
-  have hHS : ∀ g ∈ H, ∀ u ∈ S, g.1 u ∈ S := by
-    rintro g hg u ⟨hu, huu, h1⟩
-    refine ⟨(LinearEquiv.map_ne_zero_iff _).2 hu, by rw [hΓ.apply_apply, huu], fun f hf t ht => ?_⟩
-    have h2 := h1 f hf (g⁻¹ * t * g) fun x => by
-      change g.1.symm (t.1 (g.1 x)) = _
-      rw [ht, LinearEquiv.symm_apply_eq, map_add, map_smul, hΓ.apply_apply]
-    have h3 := H.mul_mem (H.mul_mem hg h2) (H.inv_mem hg)
-    convert h3 using 1
-    group
-  have hSc : IsUnitaryClosed h S :=
-    { ne_zero := fun u hu => hu.1
-      isotropic := fun u hu => hu.2.1
-      smul_mem := by
-        rintro u ⟨hu, huu, h1⟩ a ha
-        refine ⟨smul_ne_zero ha hu, by rw [map_smul, map_smulₛₗ, LinearMap.smul_apply, huu,
-          smul_zero, smul_zero], fun f hf t ht => h1 (f * (a * σ a)) ?_ t fun x => ?_⟩
-        · rw [map_mul, map_mul, hf, hU.invol, mul_comm (σ a)]
-        · rw [ht, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, smul_smul]
-          congr 2
-          ring
-      add_mem := by
-        rintro u ⟨hu, huu, h1⟩ x hx f hf
-        obtain ⟨t, htΓ, ht⟩ := hΓ.transvection u huu f hf
-        rw [← ht]
-        exact hHS _ (h1 f hf ⟨t, htΓ⟩ ht) x hx }
-  have hvS : v ∈ S := ⟨hv, hvv, fun s hs t ht =>
-    hΓ.transvection_mem_of_commutator hU hK hdim hv hvv hM hM2 hMH hs ht⟩
+  have hvS : v ∈ centres h H := ⟨hv, hvv, fun s hs t ht =>
+    hΓ.transvection_mem_of_commutator hU
+      (hK.trans_le (Nat.le_self_pow (by omega) _)) hv hvv hM hM2 hMH hs ht⟩
   obtain ⟨i, hi⟩ := hΓ.exists_pow_apply_ne_zero hU hdim hv hq hr hrp hri hA hA1
-  have huS : (A ^ i).1 v ∈ S := hHS _ (H.pow_mem hAH i) v hvS
-  have hall : ∀ x, x ≠ 0 → h x x = 0 → x ∈ S := fun x hx hxx => by
-    refine hSc.mem_of_forall hU hvS huS hi (fun z hz hvz w hvw _ _ => ?_) hx hxx
-    -- the elements of `Q v` that map `z' = z / h (v, z)` to `z' + a w + c v`
-    let z' := (h v z)⁻¹ • z
-    have hz' : z' ∈ S := hSc.smul_mem z hz _ (inv_ne_zero hvz)
-    have hvz' : h v z' = 1 := by simp [z', hvz]
-    have he : ∀ a : K, ∃ g ∈ unitaryRadical h Γ v, ∃ c : K, g.1 z' = z' + a • w + c • v := by
-      intro a
-      obtain ⟨c, hc⟩ := hU.exists_add_smul hvv (t := z' + a • w) (by simp [hvz', hvw])
-      obtain ⟨g, hgΓ, hgv, hg, hgu⟩ := hΓ.radical v z' _ hvv hz'.2.1 hc hvz'
-        (by simp [hvz', hvw, hvv])
-      exact ⟨⟨g, hgΓ⟩, ⟨hgv, hg⟩, c, hgu⟩
-    choose e heQ c hec using he
-    obtain ⟨a, b, hab, h1⟩ := hidx e heQ
-    obtain ⟨d, hd⟩ := exists_inv_mul_apply (heQ a) hvw (hec a) (hec b)
-    refine ⟨h v z * (b - a), h v z * d, mul_ne_zero hvz (sub_ne_zero.2 hab.symm), ?_⟩
-    have h2 := hSc.smul_mem _ (hHS _ h1 z' hz') _ hvz
-    rw [hd] at h2
-    convert h2 using 1
-    rw [smul_add, smul_add, smul_smul, smul_smul, smul_smul, mul_inv_cancel₀ hvz, one_smul]
-  exact hΓ.eq_top H fun u hu huu f hf t ht => (hall u hu huu).2.2 f hf t ht
+  exact hΓ.eq_top_of_mem_centres hU hvS (hΓ.apply_mem_centres (H.pow_mem hAH i) hvS) hi hidx
 
 end LinearMap.IsUnitaryGroup

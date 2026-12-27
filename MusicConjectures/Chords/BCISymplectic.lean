@@ -145,22 +145,22 @@ theorem LinearEquiv.eq_bot_or_eq_top_of_pow_eq_one {K V : Type*} [Field K] [Fini
     (by rw [finrank_top]; omega)
   exact hx ((hF x).2 hx')
 
-/-- **The common part of the proof for the classical groups.** Let `Γ` be a finite group with a
-homomorphism `τ` onto `T`, and `r` a prime that divides the order of `Γ`, such that
+/-- **From a group `Γ` with quotient `T` to the statement for `T`.** Suppose that `Γ` fixes a point
+each time it acts on `n` points, transitively, through a homomorphism `π` to a group `G` such that
 
-* `r` does not divide the index of an image of `Γ` that is a normal subgroup with trivial
-  centraliser, if the elements of the kernel are in the kernel of `τ`;
-* when `Γ` acts on `n` points and `r` divides the order of each stabiliser, `Γ` fixes a point.
+* the elements of the kernel of `π` are in the kernel of `τ : Γ → T`, and the image of `π` is a
+  normal subgroup of `G` with trivial centraliser;
+* `n (n - 1)` divides the order of `G`, which divides `n!`;
+* `l ^ 2` divides the order of `G` for each prime `l` of `n`.
 
 Then the statement holds for `T`. -/
-theorem simplePrimeOnce_of_stabilizer_eq_top {Γ : Type*} [Group Γ] [Finite Γ] {T : Type}
-    [Group T] [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ) {n r : ℕ}
-    (hn : AlmostSquarefree n) (hr : r.Prime) (hr2 : ¬ r ∣ 2) (hrΓ : r ∣ Nat.card Γ)
-    (hind : ∀ {G : Type} [Group G] [Finite G] (π : Γ →* G), (∀ g ∈ π.ker, g ∈ τ.ker) →
-      π.range.Normal → Subgroup.centralizer (π.range : Set G) = ⊥ → ¬ r ∣ π.range.index)
-    (hstab : ∀ {X : Type} [Finite X] [Nonempty X] [MulAction Γ X], Nat.card X = n →
-      (∀ x : X, r ∣ Nat.card (MulAction.stabilizer Γ x)) →
-        ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
+theorem simplePrimeOnce_of_forall_mulAction {Γ : Type*} [Group Γ] {T : Type} [Group T]
+    [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ) {n : ℕ}
+    (H : ∀ {G : Type} [Group G] [Finite G] (π : Γ →* G) {X : Type} [Finite X] [Nonempty X]
+      [MulAction Γ X] [MulAction.IsPretransitive Γ X], (∀ g ∈ π.ker, g ∈ τ.ker) → π.range.Normal →
+      Subgroup.centralizer (π.range : Set G) = ⊥ → Nat.card X = n → n * (n - 1) ∣ Nat.card G →
+      Nat.card G ∣ n.factorial → (∀ l : ℕ, l.Prime → l ∣ n → l ^ 2 ∣ Nat.card G) →
+      ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
     SimplePrimeOnce T n := by
   intro X _ _ G S hG ⟨c, hc, h⟩ hS hcent ⟨e⟩
   rcases isEmpty_or_nonempty X with hX | hX
@@ -178,12 +178,8 @@ theorem simplePrimeOnce_of_stabilizer_eq_top {Γ : Type*} [Group Γ] [Finite Γ]
     · intro hx
       obtain ⟨g, hg⟩ := hτ (e ⟨x, hx⟩)
       exact ⟨g, by change (e.symm (τ g)).1 = x; rw [hg, e.symm_apply_apply]⟩
-  have hrS : ¬ r ∣ S.index := hπr ▸ hind π
-    (fun g hg => (map_eq_one_iff _ e.symm.injective).1 (Subtype.ext hg)) (hπr ▸ hS)
-    (by rw [hπr]; exact hcent)
   -- the action
   let : MulAction Γ X := MulAction.compHom X π
-  have hsmul : ∀ (g : Γ) (x : X), g • x = (π g).1 x := fun _ _ => rfl
   have hSbot : S ≠ ⊥ := fun h0 => by
     obtain ⟨t, ht⟩ := exists_ne (1 : T)
     have := (Subgroup.eq_bot_iff_forall S).1 h0 _ (e.symm t).2
@@ -196,27 +192,55 @@ theorem simplePrimeOnce_of_stabilizer_eq_top {Γ : Type*} [Group Γ] [Finite Γ]
     obtain ⟨⟨s, hs⟩, hsx⟩ := MulAction.exists_smul_eq S x y
     obtain ⟨g, rfl⟩ : s ∈ π.range := hπr ▸ hs
     exact ⟨g, hsx⟩
-  have hidx : ∀ x : X, Nat.card Γ =
-      Nat.card (MulAction.stabilizer Γ x) * n := fun x => by
+  -- there is more than one point
+  have hone : Nontrivial X := by
+    by_contra h0
+    have := not_nontrivial_iff_subsingleton.1 h0
+    refine hSbot ((Subgroup.eq_bot_iff_forall S).2 fun s _ => ?_)
+    exact Subtype.ext (Equiv.ext fun y => Subsingleton.elim _ _)
+  obtain ⟨x, hx⟩ := H π (fun g hg => (map_eq_one_iff _ e.symm.injective).1 (Subtype.ext hg))
+    (hπr ▸ hS) (by rw [hπr]; exact hcent) hcard (by
+      obtain ⟨x, y, hxy⟩ := exists_pair_ne X
+      have h1 := MulAction.IsMultiplyPretransitive.index_of_fixingSubgroup_eq (G := G) {x, y}
+        (by rwa [Set.ncard_pair hxy])
+      rw [Set.ncard_pair hxy, hcard, Nat.choose_two_right, Nat.factorial_two,
+        Nat.div_mul_cancel (Nat.even_mul_pred_self n).two_dvd] at h1
+      exact h1 ▸ Subgroup.index_dvd_card _)
+    (by have h1 := G.card_subgroup_dvd_card; rwa [Nat.card_perm, hcard] at h1) hsq
+  obtain ⟨y, hy⟩ := exists_ne x
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ x y
+  exact hy (hg.symm.trans (hx ▸ Subgroup.mem_top g : g ∈ MulAction.stabilizer Γ x))
+
+/-- **The common part of the proof for the classical groups.** Let `Γ` be a finite group with a
+homomorphism `τ` onto `T`, and `r` a prime that divides the order of `Γ`, such that
+
+* `r` does not divide the index of an image of `Γ` that is a normal subgroup with trivial
+  centraliser, if the elements of the kernel are in the kernel of `τ`;
+* when `Γ` acts on `n` points and `r` divides the order of each stabiliser, `Γ` fixes a point.
+
+Then the statement holds for `T`. -/
+theorem simplePrimeOnce_of_stabilizer_eq_top {Γ : Type*} [Group Γ] [Finite Γ] {T : Type}
+    [Group T] [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ) {n r : ℕ}
+    (hn : AlmostSquarefree n) (hr : r.Prime) (hr2 : ¬ r ∣ 2) (hrΓ : r ∣ Nat.card Γ)
+    (hind : ∀ {G : Type} [Group G] [Finite G] (π : Γ →* G), (∀ g ∈ π.ker, g ∈ τ.ker) →
+      π.range.Normal → Subgroup.centralizer (π.range : Set G) = ⊥ → ¬ r ∣ π.range.index)
+    (hstab : ∀ {X : Type} [Finite X] [Nonempty X] [MulAction Γ X], Nat.card X = n →
+      (∀ x : X, r ∣ Nat.card (MulAction.stabilizer Γ x)) →
+        ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
+    SimplePrimeOnce T n := by
+  refine simplePrimeOnce_of_forall_mulAction τ hτ
+    fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard _ _ hsq => hstab hcard fun x => ?_
+  have hidx : Nat.card Γ = Nat.card (MulAction.stabilizer Γ x) * n := by
     rw [← hcard, ← MulAction.index_stabilizer_of_transitive (G := Γ) x,
       Subgroup.card_mul_index]
-  -- `r` divides the order of the stabilisers
-  have hrH : ∀ x : X, r ∣ Nat.card (MulAction.stabilizer Γ x) := fun x => by
-    refine dvd_card_stabilizer (f := 1) hr (hidx x) hrΓ hr2 hr.not_dvd_one
-      (hn.2 r hr fun h5 => hr2 (h5 ▸ dvd_rfl)) fun h3 => ?_
-    have h4 := hsq r hr h3
-    rw [← Subgroup.card_mul_index S] at h4
-    have h5 := (((Nat.Prime.coprime_iff_not_dvd hr).2 hrS).pow_left 2).dvd_of_dvd_mul_right h4
-    rw [← hπr] at h5
-    rw [mul_one]
-    exact (h5.trans (Subgroup.card_range_dvd π)).mul_left 2
-  obtain ⟨x, hH⟩ := hstab hcard hrH
-  -- so there is only one point
-  have hsub : ∀ y, y = x := fun y => by
-    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ x y
-    exact hg.symm.trans (hH ▸ Subgroup.mem_top g : g ∈ MulAction.stabilizer Γ x)
-  refine hSbot ((Subgroup.eq_bot_iff_forall S).2 fun s _ => ?_)
-  exact Subtype.ext (Equiv.ext fun y => (hsub _).trans (hsub _).symm)
+  refine dvd_card_stabilizer (f := 1) hr hidx hrΓ hr2 hr.not_dvd_one
+    (hn.2 r hr fun h5 => hr2 (h5 ▸ dvd_rfl)) fun h3 => ?_
+  have h4 := hsq r hr h3
+  rw [← Subgroup.card_mul_index π.range] at h4
+  have h5 := (((Nat.Prime.coprime_iff_not_dvd hr).2 (hind π hker hN hcent)).pow_left
+    2).dvd_of_dvd_mul_right h4
+  rw [mul_one]
+  exact (h5.trans (Subgroup.card_range_dvd π)).mul_left 2
 
 section Isometry
 
