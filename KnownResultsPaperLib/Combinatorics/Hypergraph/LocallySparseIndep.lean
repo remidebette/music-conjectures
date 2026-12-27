@@ -53,15 +53,27 @@ theorem IsLocallySparse.exists_indepSets_card_ge (hE : IsLocallySparse E) {t : �
       exact Nat.cast_nonneg _
   -- `log t ≥ 2`
   have hexp2 : Real.exp 2 ≤ t := by
-    have h1 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by
-      rw [← Real.exp_add]
+    obtain ⟨a, ha⟩ : ∃ a : ℝ, a = Real.exp (-(1 / 2)) := ⟨_, rfl⟩
+    have ha0 : 0 ≤ a := by
+      rw [ha]
+      exact (Real.exp_pos _).le
+    have ha2 : 1 / 2 ≤ a := by
+      have h := Real.add_one_le_exp (-(1 / 2 : ℝ))
+      rw [ha]
+      linarith
+    have h1 : Real.exp 2 * (a * a * a * a) = 1 := by
+      rw [ha, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
       norm_num
-    have h2 := Real.exp_one_lt_d9
-    have h3 := Real.exp_pos 1
-    have h4 : Real.exp 1 * Real.exp 1 ≤ 2.7182818286 * 2.7182818286 :=
-      mul_le_mul h2.le h2.le h3.le (by norm_num)
-    rw [h1]
-    have h5 : (2.7182818286 : ℝ) * 2.7182818286 ≤ 16 := by norm_num
+    have a2 : 1 / 4 ≤ a * a := by
+      have h := mul_le_mul ha2 ha2 (by norm_num : (0 : ℝ) ≤ 1 / 2) ha0
+      linarith
+    have a4 : 1 / 16 ≤ a * a * a * a := by
+      have h := mul_le_mul a2 a2 (by norm_num : (0 : ℝ) ≤ 1 / 4) (mul_nonneg ha0 ha0)
+      calc (1 : ℝ) / 16 = 1 / 4 * (1 / 4) := by norm_num
+        _ ≤ a * a * (a * a) := h
+        _ = a * a * a * a := by ring
+    have h2 := mul_le_mul_of_nonneg_left a4 (Real.exp_pos 2).le
+    rw [h1] at h2
     linarith
   have hlog2 : 2 ≤ Real.log t := (Real.le_log_iff_exp_le ht0).mpr hexp2
   have hlog0 : 0 ≤ Real.log t := by linarith
