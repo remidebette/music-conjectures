@@ -729,6 +729,22 @@ the same cosets (65 of 1000 trees of 5 squares, 63 of 500 trees of 6). So the tw
 have to be laid on purpose, where the cosets will be left: along the place where the growth
 meets itself. That layout is the part still missing.
 
+*Holes that move (by script).* Call *hole* a coset in no square, and *end square* a square
+with three cosets in no other square. Taking off an end square and putting in a square through
+a hole, two of the three cosets set free and a covered coset, moves the hole to the third
+coset set free and changes nothing else: both squares hang on by one coset. Two holes that
+come to lie on one square with two covered corners are taken in together when the square is
+twisted, and three holes on a square with one covered corner are taken in by it. The number of
+holes has the parity of the number of squares that hang on by one coset, so it is made even by
+one end square more or less, and no hole has to be taken in alone.
+`scripts/fair_pq_surface.py walk` grows the tree outwards and then uses these steps only, the
+moves drawn at random: within 2000 of them it ends with one loop in 76 of the 80 cases with
+q = 5 and p < 1000, and in 58 of the 60 with q = 7 and p < 700. So the holes are not held where
+the growth leaves them. A proof could then fix one repeating tree of squares in the crystal,
+show there that a hole can be led anywhere (a check of finitely many moves, the same for
+every p), and bring the holes together two by two; what the fold by K changes is only where
+the holes start. This is not done.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and

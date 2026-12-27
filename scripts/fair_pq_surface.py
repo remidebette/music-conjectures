@@ -32,6 +32,16 @@ Usage:
         loops, changes of one square, or of two squares that share a coset (each put in or
         taken out), as long as one lowers the number of loops.
 
+    python3 scripts/fair_pq_surface.py walk Q LO HI [SEED]
+        the same cases: the tree grown outwards, then only steps whose effect is known. A coset
+        in no square is a *hole*. (a) A square with one corner covered and three holes is put
+        in, when the number of holes is odd. (b) A square with two corners covered and two
+        holes is put in when it lowers the number of loops by two (a twisted band). (c) A hole
+        moves: an end square (three of its cosets in no other square) is taken off and a
+        square through the hole, two of the cosets set free and a covered coset is put in;
+        the third coset set free is the new hole. (d) An end square is taken off, when no hole
+        can move and now and then. (c) and (d) are drawn at random, 2000 at most.
+
 What it shows:
     twist 5 11 400     429 squares, 206 of them twisted, the rule right for all
     twist 7 29 300     466 squares, 218 twisted, right for all
@@ -43,7 +53,10 @@ What it shows:
                        within that bound
     repair 11 23 700   60 cases, 8 with several loops, one loop after the changes in 8: 7 within
                        that bound (p = 23 ends one edge over it), all within (pq - 1)/2
-The last mode is a search, not a rule: it says that nothing was found to stand in the way.
+    walk 5 11 1000     80 cases, one loop at the end in 76
+    walk 7 29 700      60 cases, one loop at the end in 58
+`repair` and `walk` are searches, not rules: they say that nothing was found to stand in the
+way, and that holes move freely enough to meet in pairs.
 """
 
 import random
@@ -234,13 +247,110 @@ def repair(q, lo, hi):
           f"edges of n and all within (pq - 1)/2")
 
 
+def walk_one(p, q, r, rng, most=2000):
+    """(holes left by the tree, holes at the end, loops at the end)."""
+    f, squares = tree(p, q, r)
+    present = set(squares)
+    on = [set() for _ in range(p)]  # the squares through every coset
+    for square in present:
+        for c in f.corners(*square):
+            on[c].add(square)
+    holes = {a for a in range(p) if not on[a]}
+    start = len(holes)
+    banned = set()
+
+    def put(square):
+        f.exchange(*square)
+        present.add(square)
+        for c in f.corners(*square):
+            on[c].add(square)
+            holes.discard(c)
+
+    def take(square):
+        f.exchange(*square, on=False)
+        present.discard(square)
+        for c in f.corners(*square):
+            on[c].discard(square)
+            if not on[c]:
+                holes.add(c)
+
+    def is_end(square):
+        return sum(len(on[c]) == 1 for c in f.corners(*square)) == 3
+
+    def fill():
+        changed = True
+        while changed and holes:
+            changed = False
+            for z in sorted(holes):
+                if z not in holes:
+                    continue
+                for square in f.through(z):
+                    covered = sum(bool(on[c]) for c in f.corners(*square))
+                    if covered not in (1, 2) or not f.fits(*square):
+                        continue
+                    if covered == 1:
+                        if len(holes) % 2 and square not in banned:
+                            put(square)
+                            changed = True
+                            break
+                    else:
+                        before = f.loops()
+                        put(square)
+                        if f.loops() == before - 2:
+                            changed = True
+                            break
+                        take(square)
+
+    def moves(z):
+        for square in f.through(z):
+            corners = f.corners(*square)
+            free = [c for c in corners if c != z and len(on[c]) == 1]
+            for i, a in enumerate(free):
+                for b in free[i + 1:]:
+                    (end,) = on[a]
+                    if on[b] != {end} or not is_end(end):
+                        continue
+                    (third,) = [c for c in corners if c not in (z, a, b)]
+                    if on[third] and on[third] != {end}:
+                        yield end, square
+
+    fill()
+    for _ in range(most):
+        if not holes:
+            break
+        choices = [m for z in sorted(holes) for m in moves(z)]
+        if not choices or rng.random() < 0.002:
+            end = rng.choice([s for s in sorted(present) if is_end(s)])
+            take(end)
+            banned.clear()
+            banned.add(end)
+        else:
+            end, square = rng.choice(choices)
+            take(end)
+            put(square if f.fits(*square) else end)
+        fill()
+    return start, len(holes), f.loops()
+
+
+def walk(q, lo, hi, seed):
+    rng = random.Random(seed)
+    total = one = 0
+    for p, r in cases(q, lo, hi):
+        start, left, loops = walk_one(p, q, r, rng)
+        total += 1
+        one += loops == 1
+        print(f"p = {p}, r = {r}: {start} holes after the tree, {left} at the end, {loops} loops",
+              flush=True)
+    print(f"q = {q}, {lo} <= p < {hi}: {total} cases, one loop at the end in {one}")
+
+
 def main():
-    modes = {"twist": twist, "rings": rings, "repair": repair}
+    modes = {"twist": twist, "rings": rings, "repair": repair, "walk": walk}
     if len(sys.argv) not in (5, 6) or sys.argv[1] not in modes:
         sys.exit(__doc__)
     q, lo, hi = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-    if sys.argv[1] == "rings":
-        rings(q, lo, hi, int(sys.argv[5]) if len(sys.argv) == 6 else 1)
+    if sys.argv[1] in ("rings", "walk"):
+        modes[sys.argv[1]](q, lo, hi, int(sys.argv[5]) if len(sys.argv) == 6 else 1)
     else:
         modes[sys.argv[1]](q, lo, hi)
 
