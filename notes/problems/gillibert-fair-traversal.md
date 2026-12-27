@@ -930,6 +930,36 @@ Frank, Király and Kriesell is for a weaker notion (|V| − 1 edges, each cut do
 vertices, forming a tree). No statement was found for the translates of a fixed set in ℤ/p, so
 a proof has to be a construction.
 
+*Trees that multiplication by r carries to themselves (on paper; the trees by script; no rule
+found).* Multiplying on the left by c, (a, k) ↦ (r a, k + 1) in these coordinates, sends the
+square of level k and base b to the square of level k + 1 and base r b. On the cosets it is
+multiplication by r: the coset 0 stays, and the others fall into (p − 1)/q orbits of q cosets. A
+tree of squares over all the cosets that this map carries to itself is the q images of each
+square of a set B of (p − 1)/(3q) squares of level 0, so p ≡ 1 (mod 3q). In the other direction,
+B gives such a tree when no coset lies in two squares of B, and the squares of B, each read as
+the four orbits of its cosets, form a tree on the orbits and {0} (four different orbits in each
+square, and all of them joined). For then no two squares of one level meet; the squares of B can
+be put in an order where each has one orbit already reached and three new ones; and the q images
+of a square, taken one after the other, each have one coset already reached and three new ones,
+which is a tree of squares in the sense of "Joins that need no count". Its cycle is a pair tour
+of "One class on the line, in the same way" below, with 4(p − 1)/(3q) steps ± 1 in a round.
+`scripts/fair_pq_symmetric.py` looks for B with the rule that joins the smallest piece first,
+on the orbits, and tests each tree on the graph itself. For q = 5 it finds one in 303 of the
+304 cases with p < 10000 (not p = 31, r = 2); for q = 7, 11 and 13 and p < 5000 in 157 of 159,
+161 of 165 and 154 of 156 cases. In the nine cases left (p = 31; 43 and 127; 67 and 199; 79) a
+search through every set B finds none, so trees with this symmetry do not exist for every p.
+Where one exists it is q times shorter to write down. No rule was seen in the sets B.
+
+The method of difference families, a few base blocks carried around by a group of
+multiplications, with existence for every large prime by a count of residues in prescribed
+classes, does not apply as it stands. Its counts are for the classes of a subgroup of index e
+of the units: t residues with prescribed classes for all their differences exist once the prime
+is above e^(t(t−1)) (Wilson, Theorem 3), and a residue x with prescribed classes for x − b₁, …,
+x − b_t exists once it is above t²e^(2t) (Buratti and Pasotti, Theorem 2.2 and formula (2);
+"Sources"). Here the classes that matter are the orbits, of index (p − 1)/q, far outside both
+bounds; and a unit other than ± a power of r does not send squares to squares, so no larger
+group of multiplications can carry the base blocks.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
@@ -1711,6 +1741,14 @@ change either.
   Theorem 1.5, p. 5. A. Frank, T. Király, M. Kriesell, *On decomposing a hypergraph into k
   connected sub-hypergraphs*, Discrete Appl. Math. 131 (2003) 373–383 (pages of the report
   EGRES TR-2001-02: the definitions, pp. 3 and 5; Corollary 2.6, p. 8).
+- Base blocks and residues in prescribed classes: R. M. Wilson, *Cyclotomy and difference
+  families in elementary abelian groups*, J. Number Theory 4 (1972) 17–47
+  ([doi:10.1016/0022-314X(72)90009-1](https://doi.org/10.1016/0022-314X(72)90009-1)), Theorem 3,
+  p. 25, and Theorem 5, p. 25 (difference families for every prime power above a bound).
+  M. Buratti, A. Pasotti, *Combinatorial designs and the theorem of Weil on multiplicative
+  character sums*, Finite Fields Appl. 15 (2009) 332–344
+  ([doi:10.1016/j.ffa.2008.12.007](https://doi.org/10.1016/j.ffa.2008.12.007)), Theorem 2.2 and
+  formula (2), p. 335.
 - Steps of prescribed sizes: O. Ağırseven, M. A. Ollis, *A coprime Buratti-Horak-Rosa conjecture
   and grid-based linear realizations* ([arXiv:2412.05750](https://arxiv.org/abs/2412.05750)):
   Buratti's conjecture and its extensions, Conjectures 1.1 to 1.3, p. 2, with the two-size
