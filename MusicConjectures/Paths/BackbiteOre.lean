@@ -6,8 +6,8 @@ public import MusicConjectures.Paths.BackbiteSpread
 # Kazazi's conjecture: backbites and degree conditions
 
 **On a graph where any two vertices that are not joined have degrees adding up to at least the
-number of vertices, backbites link all Hamiltonian paths** (`backbiteLinked_of_ore`). So they do when
-every vertex has at least half as many neighbours as there are vertices, which is A. Kazazi's
+number of vertices, backbites link all Hamiltonian paths** (`backbiteLinked_of_ore`). So they do
+when every vertex has at least half as many neighbours as there are vertices, which is A. Kazazi's
 Conjecture 7.8 (`kazaziConjecture`, the statement `KazaziConjecture` of `Backbite`). The 12 notes on
 hexagonal pads are a case (`backbiteLinked_hexNotes`): any row of the 12 notes that moves by thirds,
 fourths and fifths becomes any other by keeping the beginning and reversing the ending, again and
@@ -15,19 +15,29 @@ again.
 
 **Why.** Take away one edge at a time, from the complete graph down.
 
-* `CrossingProperty.backbiteLinked_of_shadows`: let `G` have the crossing property and `J` be a graph
-  with the same vertices and more edges whose Hamiltonian paths are all linked. If each Hamiltonian
-  path of `J` has a *shadow*, a Hamiltonian path of `G` with at most two steps out of it, the
-  Hamiltonian paths of `G` are all linked. Indeed the shadows of two neighbouring paths of `J`
-  differ by at most `2 + 1 + 2 = 5` steps, and five are never too many
+* `CrossingProperty.backbiteLinked_of_shadows`: let `G` have the crossing property and `J` be a
+  graph with the same vertices and more edges whose Hamiltonian paths are all linked. If each
+  Hamiltonian path of `J` has a *shadow*, a Hamiltonian path of `G` with at most two steps out of
+  it, the Hamiltonian paths of `G` are all linked. Indeed the shadows of two neighbouring paths of
+  `J` differ by at most `2 + 1 + 2 = 5` steps, and five are never too many
   (`CrossingProperty.linked_of_joints_steps_le_five`).
-* `exists_shadow`: when `J` is `G` with the edge `u v` added, and the degrees of `u` and `v` in `G`
-  add up to at least the number of vertices, every Hamiltonian path of `J` has a shadow.
-* `CrossingProperty.backbiteLinked_of_sup_edge`: so, **under the crossing property, the closure step
-  holds**: if backbites link the Hamiltonian paths of `G` with `u v` added, they link those of `G`.
+* `HasCrossing.exists_shadow`: when `J` is `G` with the edge `u v` added, a path of `J` with a
+  crossing in `J` has a shadow: the crossing closes it into a cycle, which is opened at `u v`.
+* `CrossingProperty.backbiteLinked_of_edge`: so, **between two graphs with the crossing property
+  that differ by one edge**, if backbites link the paths of the larger, they link those of
+  the smaller.
 
 Ore's condition gives the crossing property (`crossingProperty_of_ore`) and is kept when edges are
 added. On the complete graph every place of a path is a crossing (`backbiteLinked_top`).
+
+**Beyond Ore's condition.** Whether the crossing property alone links all Hamiltonian paths is open.
+
+* `CrossingProperty.backbiteLinked_of_full`: it is enough to know it for the *full* graphs
+  (`CrossingFull`), those that lose the property whenever an edge is added. They are few on small
+  numbers of vertices (`scripts/backbite_chain.cpp`).
+* `CrossingProperty.backbiteLinked_of_sup_edge`: the larger graph need not have the crossing
+  property when the degrees of `u` and `v` in `G` add up to at least the number of vertices
+  (`exists_shadow`): the closure step holds under the crossing property.
 
 ## Sources
 
@@ -179,6 +189,134 @@ theorem CrossingProperty.backbiteLinked_of_shadows (hG : CrossingProperty G) (hG
 
 /-! ### One edge added -/
 
+/-- Let `J` have no edges but those of `G` and `u v`. When a path of `J` takes the step `u v`
+between its parts `U` and `W`, the steps of `U` and of `W` are edges of `G`. -/
+theorem isChain_of_split {u v a b : V} (hJ : ∀ a b, J.Adj a b → G.Adj a b ∨ s(a, b) = s(u, v))
+    {U W : List V} (hnd : (U ++ W).Nodup) (hc : (U ++ W).IsChain J.Adj)
+    (ha : U.getLast? = some a) (hb : W.head? = some b) (he : s(a, b) = s(u, v)) :
+    U.IsChain G.Adj ∧ W.IsChain G.Adj := by
+  replace hc := isChain_append.mp hc
+  replace hnd := nodup_append.mp hnd
+  have haU := mem_of_getLast? ha
+  have hbW := mem_of_head? hb
+  constructor
+  · refine isChain_iff_forall_rel_of_append_cons_cons.mpr ?_
+    rintro x y U₁ U₂ rfl
+    refine (hJ x y (isChain_iff_forall_rel_of_append_cons_cons.mp hc.1 rfl)).resolve_right ?_
+    intro h
+    have hb' : b ∈ U₁ ++ x :: y :: U₂ := by
+      rcases Sym2.eq_iff.mp (h.trans he.symm) with ⟨-, rfl⟩ | ⟨rfl, -⟩ <;> simp
+    exact hnd.2.2 b hb' b hbW rfl
+  · refine isChain_iff_forall_rel_of_append_cons_cons.mpr ?_
+    rintro x y W₁ W₂ rfl
+    refine (hJ x y (isChain_iff_forall_rel_of_append_cons_cons.mp hc.2.1 rfl)).resolve_right ?_
+    intro h
+    have ha' : a ∈ W₁ ++ x :: y :: W₂ := by
+      rcases Sym2.eq_iff.mp (h.trans he.symm) with ⟨rfl, -⟩ | ⟨-, rfl⟩ <;> simp
+    exact hnd.2.2 a haU a ha' rfl
+
+/-- A list without repeats that starts and ends at the same vertex has no other. -/
+theorem eq_singleton_of_nodup {a : V} {l : List V} (hl : l.Nodup) (h : l.head? = some a)
+    (h' : l.getLast? = some a) : l = [a] := by
+  match l, h with
+  | [_], rfl => rfl
+  | _ :: b :: l, rfl =>
+    rw [getLast?_cons_cons] at h'
+    exact absurd (mem_of_getLast? h') (nodup_cons.mp hl).1
+
+/-- **A shadow, by a crossing.** Let `J` have no edges but those of `G` and `u v`, and let `P` be a
+Hamiltonian path of `J`, of three vertices or more, with a crossing in `J`. Then some Hamiltonian
+path of `G` has at most two steps out of `P`: the crossing closes `P` into a cycle, which is opened
+at `u v`. -/
+theorem HasCrossing.exists_shadow {u v : V}
+    (hJ : ∀ a b, J.Adj a b → G.Adj a b ∨ s(a, b) = s(u, v)) {P : List V} (hP : IsHamPath J P)
+    (h3 : 3 ≤ P.length) (hx : HasCrossing J P) :
+    ∃ Q, IsHamPath G Q ∧ joints (steps P) Q ≤ 2 := by
+  obtain ⟨X, Y, rfl, hXY⟩ := hx.exists_cut
+  have hL := hXY.linked.1.isHamPath hP
+  obtain ⟨p, q, hp, hq, hpq⟩ := hXY.linked.2
+  have h1 := (joints_append_bounds (D := steps (X ++ Y)) X.reverse Y).2
+  rw [joints_reverse, joints_steps_of_infix hP.1 (prefix_append X Y).isInfix,
+    joints_steps_of_infix hP.1 (suffix_append X Y).isInfix] at h1
+  have hlen : (X.reverse ++ Y).length = (X ++ Y).length := by simp
+  generalize X.reverse ++ Y = L at *
+  rcases Nat.eq_zero_or_pos (joints G L) with h0 | h0
+  · exact ⟨L, ⟨hL.1, hL.2.1, joints_eq_zero.mp h0⟩, by omega⟩
+  obtain ⟨U, a, b, W, rfl, ha, hb, hab⟩ := exists_joint h0
+  have he : s(a, b) = s(u, v) :=
+    (hJ a b ((isChain_append.mp hL.2.2).2.2 a ha b hb)).resolve_left hab
+  obtain ⟨hU, hW⟩ := isChain_of_split hJ hL.1 hL.2.2 ha hb he
+  have hUp : U.head? = some p := by
+    cases U with
+    | nil => simp at ha
+    | cons c U => simpa using hp
+  have hWq : W.getLast? = some q := by
+    obtain ⟨W, c, rfl⟩ := (eq_nil_or_concat W).resolve_left (by rintro rfl; simp at hb)
+    simpa [← append_assoc] using hq
+  have hnd := nodup_append.mp hL.1
+  have hperm : W ++ U ~ U ++ W := perm_append_comm
+  refine ⟨W ++ U, ⟨hperm.nodup_iff.mpr hL.1, fun v => hperm.mem_iff.mpr (hL.2.1 v),
+    isChain_append.mpr ⟨hW, hU, fun q' hq' p' hp' => ?_⟩⟩, ?_⟩
+  · obtain rfl : q = q' := by simpa [hWq] using hq'
+    obtain rfl : p = p' := by simpa [hUp] using hp'
+    refine ((hJ p q hpq).resolve_right fun h => ?_).symm
+    -- otherwise the path has only two vertices
+    rcases Sym2.eq_iff.mp (h.trans he.symm) with ⟨rfl, rfl⟩ | ⟨rfl, -⟩
+    · have e1 := eq_singleton_of_nodup hnd.1 hUp ha
+      have e2 := eq_singleton_of_nodup hnd.2.1 hb hWq
+      rw [e1, e2] at hlen
+      simp at hlen h3
+      omega
+    · exact hnd.2.2 p (mem_of_head? hUp) p (mem_of_head? hb) rfl
+  · have h4 := (joints_append_bounds (D := steps (X ++ Y)) U W).1
+    have h5 := (joints_append_bounds (D := steps (X ++ Y)) W U).2
+    omega
+
+/-- **One edge at a time.** If `G`, and `G` with the edge `u v` added, both have the crossing
+property, and backbites link all Hamiltonian paths of the larger graph, they link all those of
+`G`. -/
+theorem CrossingProperty.backbiteLinked_of_edge {u v : V} (hG : CrossingProperty G)
+    (hJ : CrossingProperty (G ⊔ edge u v)) (h : BackbiteLinked (G ⊔ edge u v)) :
+    BackbiteLinked G := by
+  intro l m hl hm
+  rcases Nat.lt_or_ge l.length 3 with h3 | h3
+  · exact linked_of_length_le_two hl hm (by omega)
+  have hl' : IsHamPath (G ⊔ edge u v) l :=
+    ⟨hl.1, hl.2.1, hl.2.2.imp fun _ _ hab => Or.inl hab⟩
+  refine hG.backbiteLinked_of_shadows le_sup_left h (fun P hP => ?_) l m hl hm
+  refine (hJ P hP).exists_shadow (u := u) (v := v) (fun a b hab => ?_) hP
+    (by rw [hP.length_eq hl']; exact h3)
+  rw [sup_adj, edge_adj] at hab
+  rcases hab with h | ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, -⟩
+  · exact Or.inl h
+  · exact Or.inr rfl
+  · exact Or.inr Sym2.eq_swap
+
+/-- The graph `G` with an edge added between two distinct vertices that are not joined is larger. -/
+theorem lt_sup_edge {u v : V} (huv : u ≠ v) (hn : ¬G.Adj u v) : G < G ⊔ edge u v :=
+  lt_of_le_not_ge le_sup_left fun hle =>
+    hn (hle (Or.inr ((edge_adj u v u v).mpr ⟨Or.inl ⟨rfl, rfl⟩, huv⟩)))
+
+/-- `G` is **full** for the crossing property: it has the property, and loses it whenever an edge is
+added between two distinct vertices that are not joined. -/
+def CrossingFull (G : SimpleGraph V) : Prop :=
+  CrossingProperty G ∧ ∀ u v, u ≠ v → ¬G.Adj u v → ¬CrossingProperty (G ⊔ edge u v)
+
+/-- **Only the full graphs matter.** On a finite set of vertices, if backbites link all Hamiltonian
+paths of every full graph that contains `G`, and `G` has the crossing property, they link all those
+of `G`. -/
+theorem CrossingProperty.backbiteLinked_of_full [Finite V] (hG : CrossingProperty G)
+    (h : ∀ F : SimpleGraph V, G ≤ F → CrossingFull F → BackbiteLinked F) : BackbiteLinked G := by
+  induction G using WellFoundedGT.induction with | _ G ih => ?_
+  by_cases hF : CrossingFull G
+  · exact h G le_rfl hF
+  simp only [CrossingFull, hG, true_and, not_forall, not_not] at hF
+  obtain ⟨u, v, huv, hn, hJ⟩ := hF
+  exact hG.backbiteLinked_of_edge hJ
+    (ih _ (lt_sup_edge huv hn) hJ fun F hF => h F (le_sup_left.trans hF))
+
+/-! ### One edge added, by degrees -/
+
 section Degrees
 
 variable [Fintype V] [DecidableRel G.Adj]
@@ -230,29 +368,11 @@ theorem exists_shadow {u v : V} (hJ : ∀ a b, J.Adj a b → G.Adj a b ∨ s(a, 
       rw [joints_steps_of_infix hP.1 (infix_refl P)]; omega⟩
   obtain ⟨U, a, b, W, rfl, ha, hb, hab⟩ := exists_joint h0
   have hc := isChain_append.mp hP.2.2
-  have hnd := nodup_append.mp hP.1
-  have haU := mem_of_getLast? ha
   have hbW := mem_of_head? hb
   have he : s(a, b) = s(u, v) := (hJ a b (hc.2.2 a ha b hb)).resolve_left hab
   have hd : Fintype.card V ≤ G.degree b + G.degree a := by
     rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
-  -- the steps of `U` and of `W` are edges of `G`
-  have hU : U.IsChain G.Adj := by
-    refine isChain_iff_forall_rel_of_append_cons_cons.mpr ?_
-    rintro x y U₁ U₂ rfl
-    refine (hJ x y (isChain_iff_forall_rel_of_append_cons_cons.mp hc.1 rfl)).resolve_right ?_
-    intro h
-    have hb' : b ∈ U₁ ++ x :: y :: U₂ := by
-      rcases Sym2.eq_iff.mp (h.trans he.symm) with ⟨-, rfl⟩ | ⟨rfl, -⟩ <;> simp
-    exact hnd.2.2 b hb' b hbW rfl
-  have hW : W.IsChain G.Adj := by
-    refine isChain_iff_forall_rel_of_append_cons_cons.mpr ?_
-    rintro x y W₁ W₂ rfl
-    refine (hJ x y (isChain_iff_forall_rel_of_append_cons_cons.mp hc.2.1 rfl)).resolve_right ?_
-    intro h
-    have ha' : a ∈ W₁ ++ x :: y :: W₂ := by
-      rcases Sym2.eq_iff.mp (h.trans he.symm) with ⟨rfl, -⟩ | ⟨-, rfl⟩ <;> simp
-    exact hnd.2.2 a haU a ha' rfl
+  obtain ⟨hU, hW⟩ := isChain_of_split hJ hP.1 hP.2.2 ha hb he
   have hUi : U <:+: U ++ W := (prefix_append U W).isInfix
   have hWi : W <:+: U ++ W := (suffix_append U W).isInfix
   -- a crossing of the listing `W ++ U`, whose ends are `b` and `a`
@@ -348,8 +468,8 @@ theorem exists_shadow {u v : V} (hJ : ∀ a b, J.Adj a b → G.Adj a b ∨ s(a, 
       omega
 
 /-- **The closure step under the crossing property.** Let `G` have the crossing property, and let
-the degrees of `u` and `v` add up to at least the number of vertices. If backbites link all Hamiltonian
-paths of `G` with the edge `u v` added, they link all those of `G`. -/
+the degrees of `u` and `v` add up to at least the number of vertices. If backbites link all
+Hamiltonian paths of `G` with the edge `u v` added, they link all those of `G`. -/
 theorem CrossingProperty.backbiteLinked_of_sup_edge (hG : CrossingProperty G) {u v : V}
     (hdeg : Fintype.card V ≤ G.degree u + G.degree v) (h : BackbiteLinked (G ⊔ edge u v)) :
     BackbiteLinked G := by
@@ -397,13 +517,13 @@ theorem backbiteLinked_of_ore [Fintype V] (G : SimpleGraph V) [DecidableRel G.Ad
     push Not at hc
     exact htop (eq_top_iff.mpr fun u v h => hc u v h)
   have : Nontrivial V := ⟨u, v, huv⟩
-  have hlt : G < G ⊔ edge u v := lt_of_le_not_ge le_sup_left fun hle =>
-    hn (hle (Or.inr ((edge_adj u v u v).mpr ⟨Or.inl ⟨rfl, rfl⟩, huv⟩)))
-  refine (crossingProperty_of_ore hG).backbiteLinked_of_sup_edge (hG u v huv hn)
-    (ih _ hlt fun a b hab hnab => ?_)
-  exact (hG a b hab fun h => hnab (Or.inl h)).trans
-    (Nat.add_le_add (by convert degree_le_of_le (le_sup_left (a := G) (b := edge u v)))
-      (by convert degree_le_of_le (le_sup_left (a := G) (b := edge u v))))
+  have hJ : ∀ a b, a ≠ b → ¬(G ⊔ edge u v).Adj a b →
+      Fintype.card V ≤ (G ⊔ edge u v).degree a + (G ⊔ edge u v).degree b := fun a b hab hnab =>
+    (hG a b hab fun h => hnab (Or.inl h)).trans
+      (Nat.add_le_add (by convert degree_le_of_le (le_sup_left (a := G) (b := edge u v)))
+        (by convert degree_le_of_le (le_sup_left (a := G) (b := edge u v))))
+  exact (crossingProperty_of_ore hG).backbiteLinked_of_edge (crossingProperty_of_ore hJ)
+    (ih _ (lt_sup_edge huv hn) fun a b hab hn => by convert hJ a b hab hn)
 
 /-- **Kazazi's Conjecture 7.8** (arXiv:2610.05068, p. 9): when every vertex has at least half as
 many neighbours as there are vertices, backbites link all Hamiltonian paths. -/

@@ -171,10 +171,16 @@ paths under Ore's condition, that the degrees of two non-neighbours add up to at
   *shadow* of a path P of G + uv a Hamiltonian path of G with at most 2 steps out of P. The shadows of two
   paths one backbite apart differ by at most 2 + 1 + 2 = 5 steps, and under the crossing property paths that
   differ by at most 5 steps are linked (table below). So only the tables for up to 6 joints are used.
-- **It gives more than Ore's condition** (`CrossingProperty.backbiteLinked_of_shadows`,
-  `CrossingProperty.backbiteLinked_of_sup_edge`): if G has the crossing property, the paths of G + uv are all
-  linked, and every path of G + uv has a shadow (for example because the degrees of u and v add up to at
-  least n), then the paths of G are all linked.
+- **Shadows come from crossings** (`HasCrossing.exists_shadow`). If G + uv has the crossing property too, a
+  path of G + uv closes into a cycle at its crossing, and opening the cycle at uv gives the shadow. So
+  between two graphs with the crossing property that differ by one edge, if the paths of the larger are all
+  linked, so are those of the smaller (`CrossingProperty.backbiteLinked_of_edge`). Ore's condition is kept
+  when edges are added, so this is all that is needed.
+- **Only the full graphs matter** (`CrossingProperty.backbiteLinked_of_full`). Call a graph *full* when it has
+  the crossing property and loses it whenever an edge is added. If the paths of every full graph are linked,
+  so are those of every graph with the crossing property.
+- **The larger graph may also lose the property** (`CrossingProperty.backbiteLinked_of_sup_edge`): when the
+  degrees of u and v add up to at least n, the shadows exist all the same.
 
 ### Two stronger statements
 
@@ -214,7 +220,8 @@ path without joints is the loop with one edge left out. The chain, file by file:
 | crossing property, and the step from k to k + 1 joints for k ≥ 6 | all paths linked | `CrossingProperty.backbiteLinked_of_step_six` |
 | crossing property, and one cycle as a hub (below) | all paths linked | `BackbiteSpread.lean`, `CrossingProperty.backbiteLinked_of_hub` |
 | two crossings on every path, at least n − 8 places apart | all paths linked | `backbiteLinked_of_far_crossings` |
-| crossing property, all paths of G + uv linked, each with a shadow in G | all paths linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_shadows` |
+| crossing property on G and on G + uv, paths of G + uv linked | all paths of G linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_edge` |
+| crossing property, and all paths linked on the full graphs that contain G | all paths linked | `CrossingProperty.backbiteLinked_of_full` |
 | crossing property, at most 8 vertices | all paths linked | `CrossingProperty.backbiteLinked_of_card_le_eight` |
 
 - **Up to two joints.** Join an end of the path to its other neighbour in D: one or two such backbites give a
@@ -398,24 +405,36 @@ T whole, for every longest stretch T. All graphs with the crossing property:
 - For large graphs we expect the program's hypothesis to fail often: if T is long, both ends of a path can have
   all their neighbours in T. Not tested.
 
-### Which graphs are reached one edge at a time (`scripts/backbite_chain.cpp`)
+### The full graphs (`scripts/backbite_chain.cpp`)
 
-Graphs with the crossing property on which Ore's condition fails. From such a graph, add edges one at a time,
-keeping the crossing property, until Ore's condition holds: then `BackbiteOre.lean` applies on the way back
-down. An edge uv may be added *by degrees* (the degrees of u and v add up to at least n) or *by shadows*
-(every path that uses uv has a shadow).
+Graphs with the crossing property on which Ore's condition fails. *Reached*: edges can be added one at a time,
+keeping the crossing property, until Ore's condition holds; `BackbiteOre.lean` then links all paths.
 
-| vertices | graphs | reached by degrees | reached by shadows | left |
-|---|---|---|---|---|
-| 8 | 227 | 126 | 165 | 62 |
-| 9 | 1 332 | 1 032 | 1 133 | 199 |
-| 10 | 16 982 | 16 019 | 16 289 | 693 |
+| vertices | graphs | reached | full |
+|---|---|---|---|
+| 8 | 227 | 177 | 12 |
+| 9 | 1 332 | 1 160 | 27 |
+| 10 | 16 982 | 16 347 | 46 |
 
-- Adding an edge can lose the crossing property, even when the two degrees add up to n: on 10 vertices, for
-  54 594 of the 229 624 pairs, in 15 326 graphs. This is why the induction does not close under the crossing
-  property alone.
-- The two graphs without a hub are reached by shadows, not by degrees (a second program that shares no code
-  agrees). So on 10 vertices every graph with the crossing property has a hub or is reached.
+(The complete graph is not counted as full. The full graphs on 8 and 9 vertices are confirmed by a second program
+that shares no code.)
+
+- So on 10 vertices the crossing statement, for 145 343 graphs, comes down to 46.
+- **What they look like.** Many are made of three vertices joined in a triangle and three beads, each bead
+  joined to its own two of the three; a bead is often a few vertices all joined to each other, or a path. This is so
+  for 5 of the 12, 11 of the 27 and 17 of the 46. More generally, in 10 of 12, 22 of 27 and 39 of 46 one can
+  take away k ≥ 3 vertices and leave exactly k pieces: every Hamiltonian cycle then goes in turn through the
+  k vertices and the k pieces. The others have no such place. One of them, on 8, 9 and 10 vertices, is the
+  wheel: a cycle and a vertex joined to all of it.
+- **Adding an edge to a full graph.** An edge can always be added so that every path has a shadow and all paths
+  stay linked, but the crossing property is lost, and with it the theorem for the next edge down.
+- Before the shadows were taken from crossings, adding by degrees or by turning one stretch left 62, 199 and
+  693 graphs. On all of these but 13 of the 693, whichever edge is added, all paths are
+  linked in the larger graph; on the 13, all edges but one will do.
+- Adding an edge can lose the crossing property even when the two degrees add up to n: on 10 vertices, for
+  54 594 of the 229 624 pairs, in 15 326 graphs.
+- The two graphs without a hub are reached. So on 10 vertices every graph with the crossing property has a hub or
+  is reached.
 
 ## Tried, and where it stopped
 
@@ -448,17 +467,15 @@ repository's history (commit `eca7a25`).
 - **Ore's condition as a step.** The outside proof uses the count of crossings for any order of the vertices,
   whether or not neighbours in that order are joined. Asked for all orders and all pairs of non-neighbours,
   that is Ore's condition again (our argument, on paper). With crossings of Hamiltonian paths only, its cases
-  can be replaced by ours (`BackbiteOre.lean`), but two things are lost: the shadows of paths that use the
-  added edge, and the crossing property of the larger graph.
+  can be replaced by ours (`BackbiteOre.lean`); what is lost is the crossing property of the larger graph.
 
 ## Open
 
 1. **The crossing statement.** One way: what is left is one step: with the crossing property, a path with J ≥ 7 joints is
    linked to one with fewer. By hand, a crossing that cuts P at a joint always wins. Two things are missing for
    every J: a reason why so few orders need a crossing (jumps of a fixed number of steps are not enough), and an
-   argument for the turned ring when both crossings cut the longest stretch. Another way: show that a graph
-   with the crossing property that is not complete always has an edge to add that gives shadows and leaves all
-   paths linked. On 10 vertices, asking that the crossing property be kept leaves 693 graphs.
+   argument for the turned ring when both crossings cut the longest stretch. Another way: only the
+   full graphs are left (46 on 10 vertices). Describe them, and link their paths by hand.
 2. **The closure statement.** The step above for Hamiltonian graphs, tested on 267 graphs only; proved when the
    smaller graph has the crossing property.
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
