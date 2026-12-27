@@ -745,6 +745,56 @@ show there that a hole can be led anywhere (a check of finitely many moves, the 
 every p), and bring the holes together two by two; what the fold by K changes is only where
 the holes start. This is not done.
 
+*Joins that need no count (on paper; the rule by script).* What a square does to the loops
+can be read off its four cosets alone. Let the square have level k and the cosets c₀, c₁, c₂,
+c₃ in order around it, and write Lᵢ and Uᵢ for the elements of cᵢ at the levels k and k + 1.
+It gives up the four edges LᵢUᵢ and takes L₀L₁, U₁U₂, L₂L₃ and U₃U₀. Without the four edges
+given up, the loops through them are four paths that pair up the eight elements, and the loops
+afterwards are the cycles of that pairing with the four new edges. If the four edges lie on
+four different loops the paths are Lᵢ to Uᵢ and there is one cycle: this is the join used so
+far. If two of the edges lie on one loop, the two paths left of that loop are Uᵢ to Lⱼ and Uⱼ
+to Lᵢ when the loop passes the two edges in the same direction, and Lᵢ to Lⱼ and Uᵢ to Uⱼ when
+it passes them in opposite directions. Following the eight elements round in each case gives:
+
+- two opposite cosets on one loop and the other two on two more loops: one loop when the first
+  loop passes its two edges in opposite directions, two when in the same direction;
+- two neighbouring cosets on one loop and the other two on two more loops: one loop when the
+  first loop passes its two edges in the same direction, two when in opposite directions;
+- c₀, c₂ on one loop and c₁, c₃ on another: one loop, unless both loops pass their two edges
+  in opposite directions; then two.
+
+The loop around a tree of squares passes the edges of c of a coset all upwards or all
+downwards, and the two colours of the paragraph on surfaces are these two directions. So for a
+tree the direction is known from the colours, and in the third case a tree with the same
+colour at c₀ and c₂ is joined to *any* loop through c₁ and c₃, whatever that loop is made of.
+A set of squares put in one by one, each of them a join of one of these kinds with the tree
+it needs still a tree, therefore ends with one loop for each piece, and nothing has to be
+counted. In particular: if the cosets are shared out among trees of squares D₁, ..., D_N, and
+squares Q₂, ..., Q_N are added, Q_i with two opposite cosets in D_i of the same colour and
+the other two anywhere in D₁, ..., D_(i−1), all of them fitting together, the result is a
+Hamiltonian cycle with 4((p − N)/3 + N − 1) edges of n. For q ≥ 5 that is within the half
+share (pq − 1)/2 as soon as 16N ≤ 7p + 21, which always holds, since each of D₂, ..., D_N has
+a square and so at least four cosets; for q = 5 it is within the bound of the line when
+8N ≤ p + 11.
+
+`scripts/fair_pq_join.py` uses these joins only, and always takes the one that involves the
+smallest piece. `check` compares every join with a count of the loops (646 joins, q = 5,
+p < 200: all as said). `join` ends with one loop in 79 of the 80 cases with q = 5 and p < 1000
+(not for p = 11, r = 3; in 73 at the first try, in the others after a change in the order of
+equal choices), and at the first try in all 60 cases with q = 7 and p < 700, all 60 with
+q = 11 and p < 700 and all 30 with q = 13 and p < 400. In every one of them the cycle is a
+tree of squares over all the cosets when p ≡ 1 (mod 3), and two trees joined by one square of
+the third kind when p ≡ 2 (mod 3), so it has 4(p − 1)/3 or 4(p + 1)/3 edges of n, within the
+bound of the line. Growing outwards from one coset, as above, left one coset in twenty out;
+joining the smallest pieces first leaves none, and no hole has to be moved. Why it leaves none
+is not proved. Joined in this order the pieces are, in the crystal, a square, then four squares
+around a fifth (16 cosets), then four of those around a square, and so on. A tree of squares
+in the crystal cannot repeat in two independent directions: the shifts that keep it would act
+freely on a tree (cosets and squares as its points), a group that acts freely on a tree is
+free (J.-P. Serre, *Trees*, Springer, 1980, I §3.3, Theorem 4, p. 27), and two independent
+shifts commute. So a proof cannot lay one repeating tree over the crystal; it has to follow
+this nesting to the place where the fold by K cuts it, and that is open.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
