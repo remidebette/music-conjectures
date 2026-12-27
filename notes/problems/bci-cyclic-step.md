@@ -190,6 +190,28 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
 (`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)`, `q` odd (`BCISymplectic`), for `PSp(4, q)`, `q ≥ 4` even (`BCISymplecticEven`), for `PSU(N, q)`, `N ≥ 3`, `q > 2` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_ABC`).
 
+*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_lie_ne_ABC`.
+
+| constructor of `CFSGIndex` | groups | state in Lean | statement (file) |
+|---|---|---|---|
+| `cyclic p` | cyclic, of prime order | no statement needed: the normal subgroup is not commutative | `bciNoteClockConjecture_of_lie_of_sporadic` (`BCIAlternating`) |
+| `alternating m`, `m ≥ 5` | `A_m` | proved | `simplePrimeOnce_alternatingGroup` (`BCIAlternating`) |
+| `sporadic s` | the 26 sporadic groups | proved from two hypotheses, `SporadicOrders` and `TwoTransitiveOrderBound` | `simplePrimeOnce_sporadic` (`BCISporadic`) |
+| `lie (A r q)` | `PSL(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_A` (`BCIPSL`) |
+| `lie (twistedA r q)`, `q > 2` | `PSU(r + 1, q)` | proved | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
+| `lie (twistedA r 2)`, `r ≥ 3` | `PSU(r + 1, 2)` | **hypothesis** | |
+| `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
+| `lie (B r q)`, `r ≥ 3`, `q` odd | orthogonal, dimension `2r + 1` | **hypothesis** | |
+| `lie (B r q)`, `r ≥ 3`, `q` even | `PSp(2r, q)`, which is also the orthogonal group of dimension `2r + 1` | **hypothesis** | |
+| `lie (C r q)`, `r ≥ 3`; the index has `q` odd only | `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_C` (`BCISymplectic`) |
+| `lie (D r q)`, `lie (twistedD r q)`, `r ≥ 4` | orthogonal, dimension `2r` | **hypothesis** | |
+| `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)`, `lie (F4 q)`, `lie (G2 q)` | exceptional | **hypothesis** | |
+| `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | **hypothesis** | |
+| `lie (suzuki m)`, `lie (reeG2 m)`, `lie (reeF4 m)`, `lie tits` | Suzuki, Ree and Tits groups | **hypothesis** | |
+
+The groups `PSp(2r, q)` with `r ≥ 3` and `q` even are left: the index has them under `B r q`. The step on the transvections of `BCISymplecticEvenGroup` holds for them if `q ≥ 8`, but not the step on the index of `T` in `G`,
+and Tau Ceti does not identify the groups `B r q`, `r ≥ 3`, with groups of matrices.
+
 *Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)` with `q` odd, `PSp(4, q)`, `PSU(N, q)` with `q > 2`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
