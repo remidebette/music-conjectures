@@ -336,9 +336,10 @@ def layout(h: Lattice) -> tuple[Place, list[Place]]:
     raise AssertionError(h)
 
 
-def sheet_lean(name: str, sheet: dict) -> str:
+def sheet_lean(name: str, sheet: dict, place: tuple[Place, list[Place]] | None = None) -> str:
+    """The sheet and what the kernel checks. `place`: the product of note clocks and the steps in it."""
     h = tuple(sheet["lattice"])
-    sizes, steps = layout(h)
+    sizes, steps = place or layout(h)
     q, g = Quotient(h), Product(*sizes)
     place = {}
     for x, y, z in q.places():

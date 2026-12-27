@@ -102,6 +102,7 @@ public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
 public import MusicConjectures.Paths.IndexTwo
 public import MusicConjectures.Paths.IndexTwoAll
+public import MusicConjectures.Paths.IndexTwoBeside
 public import MusicConjectures.Paths.IndexTwoColumns
 public import MusicConjectures.Paths.IndexTwoEven
 public import MusicConjectures.Paths.IndexTwoGroups
@@ -166,6 +167,7 @@ public import MusicConjectures.Paths.LayerStages
 public import MusicConjectures.Paths.AnyLayers
 public import MusicConjectures.Paths.TourDirection
 public import MusicConjectures.Paths.ColumnTours
+public import MusicConjectures.Paths.TwoLayerSheets
 public import MusicConjectures.Paths.TwoLayers
 public import MusicConjectures.Paths.WrapLayers
 public import MusicConjectures.Paths.WrapDouble

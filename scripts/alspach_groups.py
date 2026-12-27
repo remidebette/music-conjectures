@@ -372,6 +372,10 @@ def group_of_eight(c: Choice) -> bool:
         n >= 4 and g.times(n, c.r) == g.zero or g.times(n, c.r) == double)
 
 
+def beside_index_two(c: Choice) -> bool:
+    return c.index == 2 and c.t in c.mult[c.s]
+
+
 def three_index_two(c: Choice) -> bool:
     return c.index == 2 and all(2 * len(c.mult[p]) == c.g.size for p in (c.r, c.t)) and \
         c.r not in c.mult[c.s]
@@ -410,6 +414,7 @@ HERE = {
     "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
     "BesideNoteClock.lean: two steps of order 4 in a group of 8, even index": group_of_eight,
     "IndexTwoAll.lean: three steps of index 2": three_index_two,
+    "IndexTwoBeside.lean: a step of index 2, another among its multiples": beside_index_two,
     "ThreeOfIndexThree.lean: three steps of index 3": three_index_three,
 }
 

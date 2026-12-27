@@ -30,8 +30,9 @@ Main results.
   any order 3 or more, when neither `2 r` nor `2 t` is a multiple of it.
 
 For a group of odd order this is a case of E. E. Westlund, J. Liu and D. L. Kreher, Discrete Math.
-309 (2009) 5106–5110; for a group of even order, of E. E. Westlund, Discrete Math. 331 (2014)
-117–132. To lift two Hamilton cycles and join them by blocks is the method of C. Fan, D. R. Lick and
+309 (2009) 5106–5110, Main Theorem p. 5107, whose proof treats an index of 5 on pp. 5109–5110 by
+exchanges in one or two pairs of heights; for a group of even order, of E. E. Westlund, Discrete
+Math. 331 (2014) 117–132, Theorem 3.4 p. 119. To lift two Hamilton cycles and join them by blocks is the method of C. Fan, D. R. Lick and
 J. Liu, Discrete Math. 158 (1996) 49–62, Section 3 pp. 55–61. The common middle and the choice of the
 tours are ours.
 -/

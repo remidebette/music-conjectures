@@ -346,8 +346,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Check by computer before the proof*: the rule gives three single tours in the 15 655 cases tried, for orders 3 to 33, but in the 16 of the last kind.
   - **Together** (`isHamiltonDecomposableInto_of_index_four_le`): **every step of index 4 or more serves, even or odd, of any order, when `2 s ≠ 0`, neither `2 r` nor `2 t` is a
     multiple of `s`, `r ≠ t`, `r + t ≠ 0`, and the three generate the group.** For an odd index 5 or more (`..._of_odd_index_five_le`), it is enough that `r` and `t` are not multiples of `s`.
-  - *Count* (non-cyclic groups up to 200 elements): 9 862 choices rest in print on Westlund 2014 alone, and 697 on the 2009 paper of Westlund, Liu and Kreher alone. Lean now
-    proves all of them with no condition on numbers.
+  - *Count* (non-cyclic groups up to 200 elements): 9 862 choices rest in print on Westlund 2014 alone, and 697 on the 2009 paper of Westlund, Liu and Kreher alone (Discrete
+    Math. 309, 5106–5110, Main Theorem p. 5107: every group of odd order). Lean now proves all of them with no condition on numbers.
+- **A step of index 2 with another among its multiples** (`IndexTwoBeside.lean`, `IndexTwo.isHamiltonDecomposableInto_of_mem`), in any finite commutative group: `±a`, `±b`, `±c` are six
+  different elements that generate it, `a` has index 2 and `c` is a multiple of `a`. Three Hamilton cycles, with no other condition.
+  - The classes of the subgroup of `b` and `c` are layers. In a layer the multiples of `a` are one half, so `a` makes two tours, and `c` is in that half, so no parity stands in the way. The
+    theorems on layers then apply, whatever the size. For two layers of 6 to 18 places, the group is `ZMod 2 × ZMod (2 r)` with `r` from 3 to 9: 46 patterns
+    (`TwoLayerSheets.lean`, `scripts/alspach_two_layers.py`).
+  - *Count* (non-cyclic groups up to 200 elements): 6 500 choices were proved only under conditions on numbers. This theorem takes 4 504 of them; 1 996 are left. In those, by the
+    constructions of the unconfirmed preprint: 824 have a step of index 2 with neither of the others among its multiples, 571 a step of index 3, 449 a step of index 4, and 152 only
+    a layer of 16 places or fewer.
+  - *Index 3, by the switching of the 2009 paper* (p. 5109, for odd order with both others of index 3): two pairs of exchanges on the same three classes, at heights that do not meet. Tried by
+    computer on the choices left that have a step of index 3 and the two others outside its multiples: with longer blocks it gives three single tours in all 417 where both others make an
+    odd number of tours, of odd or even order. In the 160 where one of them makes an even number, no place for the second block works; one exchange more is needed.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
@@ -726,7 +737,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Proved at every size*, in any finite commutative group unless said:
     - every note clock (`EvenNoteClock.lean`, `OddNoteClock.lean`), and every group where one step generates (`DeanSix.lean`);
     - a step of index 2, when the two others generate the group (`IndexTwoGroups.lean`, `IndexTwoAll.lean`);
-    - **a step of index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFive.lean`; it holds the next four items);
+    - **a step of index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFive.lean`; it holds the four items after the next one);
+    - **a step of index 2 with another among its multiples** (`IndexTwoBeside.lean`);
     - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
     - a step of even index 4 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`, `LiftedIndexFour.lean`);
     - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
