@@ -170,13 +170,13 @@ theorem sum_gain_le (h4 : ∀ e ∈ E, #e = 4)
   rw [← Finset.sum_add_sum_compl I]
   have hI : ∑ v ∈ I, gain E δ A v I = A * #I := by
     have h : ∑ v ∈ I, gain E δ A v I = ∑ _v ∈ I, A :=
-      Finset.sum_congr rfl fun v hv => by simp only [gain, if_pos hv]
+      Finset.sum_congr rfl fun v hv => by simp only [gain, hv, ↓reduceIte]
     rw [h, Finset.sum_const, nsmul_eq_mul, mul_comm]
   have hc : ∑ v ∈ Iᶜ, gain E δ A v I = δ ^ 2 * (∑ v ∈ Iᶜ, (#(nbrs E v I) : ℝ)) +
       δ * (∑ v ∈ Iᶜ, (#(link E v 2 I) : ℝ)) + ∑ v ∈ Iᶜ, (#(link E v 3 I) : ℝ) := by
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun v hv => ?_
-    simp only [gain, if_neg (Finset.mem_compl.mp hv)]
+    simp only [gain, Finset.mem_compl.mp hv, ↓reduceIte]
   have b1 : (∑ v ∈ Iᶜ, (#(nbrs E v I) : ℝ)) ≤ 3 * d * #I := by
     have h := sum_card_nbrs_le h4 I
     have c1 : (∑ v ∈ Iᶜ, (#(nbrs E v I) : ℝ)) ≤ ∑ u ∈ I, 3 * (#(E.filter (u ∈ ·)) : ℝ) := by
@@ -207,6 +207,7 @@ private lemma empty_mem_indepSets (h4 : ∀ e ∈ E, #e = 4) : (∅ : Finset V) 
   rw [Finset.subset_empty.mp hsub, Finset.card_empty] at h
   omega
 
+omit [Fintype V] in
 private lemma expo_empty (δ : ℝ) : expo E δ (∅ : Finset V) = 0 := by
   have h : ∀ k : ℕ, 0 < k → #(shadow E k (∅ : Finset V)) = 0 := fun k hk => by
     have h1 : #(shadow E k (∅ : Finset V)) ≤ #((∅ : Finset V).powersetCard k) :=
@@ -217,6 +218,7 @@ private lemma expo_empty (δ : ℝ) : expo E δ (∅ : Finset V) = 0 := by
   rw [h 2 (by norm_num), h 3 (by norm_num)]
   simp
 
+omit [Fintype V] in
 lemma expo_nonneg {δ : ℝ} (hδ : 0 ≤ δ) (I : Finset V) : 0 ≤ expo E δ I :=
   add_nonneg (mul_nonneg (mul_nonneg (by norm_num) (sq_nonneg δ)) (Nat.cast_nonneg _))
     (mul_nonneg hδ (Nat.cast_nonneg _))
@@ -269,7 +271,7 @@ theorem exists_indepSets_card_ge (h4 : ∀ e ∈ E, #e = 4) {d : ℝ}
     mul_le_mul_of_nonneg_right (by nlinarith [mul_le_mul_of_nonneg_left hdA hn0]) hq4
   have h3 : (Fintype.card V : ℝ) * A ^ 3 / 4 * (1 / A) ^ 4 =
       1 / 4 * (Fintype.card V : ℝ) / A := by
-    field_simp <;> ring
+    field_simp
   have h4' : 1 / A * (Fintype.card V : ℝ) = (Fintype.card V : ℝ) / A := by ring
   have h5 : 3 / 4 * (Fintype.card V : ℝ) / A =
       (Fintype.card V : ℝ) / A - 1 / 4 * (Fintype.card V : ℝ) / A := by ring
@@ -367,7 +369,10 @@ theorem sum_weight_mul_sum_gain_le (h4 : ∀ e ∈ E, #e = 4)
           Real.exp (-expo E δ I) * expo E δ I / δ) := Finset.sum_le_sum hpt
     _ = W * (m * (A + 3 * d * δ ^ 2)) +
           (∑ I ∈ indepSets E, Real.exp (-expo E δ I) * expo E δ I) / δ := by
-        rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← hW, Finset.sum_div]
+        rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← hW]
+        congr 1
+        simp only [div_eq_mul_inv]
+        rw [Finset.sum_mul]
     _ ≤ W * (m * (A + 3 * d * δ ^ 2)) + W * (m * (2 + Real.log A)) / δ := by
         have h6 : (∑ I ∈ indepSets E, Real.exp (-expo E δ I) * expo E δ I) ≤
             W * (m * (2 + Real.log A)) :=
