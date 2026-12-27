@@ -189,7 +189,8 @@ In `(ℤ / 8) ^ k`, with `n = 8 ^ k` and `√n = 2 ^ (1.5 k)`:
 
 All stop at `n ^ (1/3)`. The same happens in `(ℤ / 4) ^ k × (ℤ / 2) ^ k` (quotient `(ℤ / 4) ^ k`,
 subgroup `(ℤ / 2) ^ (2 k)`, pairing: `2 ^ k` each), and near these: `(ℤ / 8) ^ c × (ℤ / 2) ^ a`
-with `a` well below `c`, or `a` close to `3 c`. A few more factors `ℤ / 4` or the right number of
+with `a` small against `c` (below: exponent `(1 + β) / (3 + β)` for `a = β c`), or `a` close to
+`3 c`. A few more factors `ℤ / 4` or the right number of
 `ℤ / 2` lift the exponent; these families themselves do not move.
 
 What was tried for `(ℤ / 8) ^ k = W₃(F_q)`, `q = 2 ^ k`, without result:
@@ -204,8 +205,38 @@ What was tried for `(ℤ / 8) ^ k = W₃(F_q)`, `q = 2 ^ k`, without result:
 - **Unions of orbits of the Teichmüller units.** At most 2 orbits for `q = 8` and `q = 16`
   (exhaustive, `sidon_w3_orbits.cpp`): `2 (q - 1)` elements.
 
+More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`):
+
+- **A larger group with a Sidon set of full size.** If `G` is a subgroup of index `I` of a group
+  `U` that has a Sidon set `S`, one coset of `G` holds at least `|S| / I` elements of `S`, and
+  moving it into `G` gives a Sidon set of `G`. With `|S|` about `√|U|` this passes the cube root
+  of `|G|` exactly when `I < |G| ^ (1/3)`. For `G = (ℤ / 8) ^ k` inside
+  `U = 1 + t F_q[t] / t⁵ ≅ (ℤ / 8) ^ k × (ℤ / 2) ^ k`, with `S` the `(q² - q) / 2` irreducible
+  monic quadratics, the index is `q = |G| ^ (1/3)`: equality, and nothing is gained. It is not a
+  matter of choosing the subgroup: the subgroups of `U` isomorphic to `(ℤ / 8) ^ k` are the
+  kernels of `u ↦ M(a₃ + a₁ a₂ + a₁³) + L(a₁)`, for `u = 1 + a₁ t + a₂ t² + a₃ t³ + a₄ t⁴`, `M`
+  and `L` additive and `M` invertible, and each of their cosets holds at most `q - 1` of the
+  quadratics (one for each value of `a₁ ≠ 0`). An overgroup of index below `q ^ (1 - δ)` with a
+  Sidon set of full size would be enough; none was found.
+  The same count does give the groups in between: `(ℤ / 8) ^ k × (ℤ / 2) ^ b`, `0 ≤ b ≤ k`, has
+  a Sidon set of at least `(q² - q) / 2 ^ (k - b + 1)` elements, about `2 ^ (k + b - 1)`, which is
+  above its cube root `2 ^ (k + b / 3)` as soon as `b ≥ 2`, by a factor `2 ^ (2 b / 3 - 1)`. For
+  `b = β k` the exponent is `(1 + β) / (3 + β)`: above `1/3` for every `β > 0`, and `1/3` at
+  `β = 0`.
+- **Cubes in the Galois ring.** In `R × R`, `R` the Galois ring of `8 ^ k` elements, the points
+  `(x, x³)` are `q³ = √|R × R|` in number, and for `x + y = u + v` the cubes agree,
+  `x³ + y³ = u³ + v³`, exactly when `(x + y)(u - x)(v - x) = 0`. Four points in one class modulo
+  2 always satisfy it, so in each class the points must come from a Sidon set of
+  `(ℤ / 4) ^ k`: at most about `q` of the `q²`, and `q²` in all, the cube root again. Changing
+  the second coordinate inside a class leads to the family `(ℤ / 4) ^ k × (ℤ / 2) ^ k`, which is
+  why the two families go together.
+- **Graphs of functions.** No function `ℤ / 4 → ℤ / 4` or `ℤ / 8 → ℤ / 8` has a graph that is a
+  Sidon set (exhaustive), in contrast with `x ↦ x³` on a field of characteristic 2.
+
 Small cases do not show an obstruction: the largest Sidon set of `(ℤ / 8) ^ 2` has 8 elements,
-which is `√n`, and `(ℤ / 8) ^ 3` has one of 18.
+which is `√n`, and `(ℤ / 8) ^ 3` has one of 18. The 1536 sets of 8 elements of `(ℤ / 8) ^ 2` that
+contain 0 all have 4, 2, 2 and 0 elements in the four classes modulo 2
+(`scripts/sidon_z8_squared.cpp`).
 
 ## Sources
 
