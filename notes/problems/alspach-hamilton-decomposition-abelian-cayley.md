@@ -320,6 +320,21 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     two is even, and then the exchanges fit.
   - **Together** (`isHamiltonDecomposableInto_of_even_index_six_le`): every step of even index 6 or more serves, of any order, when neither `2 r` nor `2 t` is a
     multiple of `s`.
+- **A step of index 4, of any order** (`LiftedIndexFour.lean`, `LiftedTours.isHamiltonDecomposableInto_of_same_class_four` and
+  `..._of_opposite_class_four`), in any finite commutative group, with `r - t` or `r + t` a multiple of `s`, `s` of order 3 or more, and `±s`, `±r`, `±t`
+  six different elements that generate the group: three Hamilton cycles. The unconfirmed preprint claims it too.
+  - `4 r = a s` and `t = r + b s`. The first tour takes `t` in every second gap, or in one gap of four, and the second takes the others. The shifts are
+    `a + 2 b` twice, or `a + b` and `a + 3 b`. If the order `m` of `s` is odd, or `a` and `b` are not both even, one of the two ways gives shifts that are not
+    multiples of `m`, with an odd greatest common divisor. If `m`, `a` and `b` are even, `LiftedSameClassEven.lean` ends the proof.
+  - *One rule for the exchanges.* The larger bundle makes a block in the gaps 0 and 1, from the height 0, and one exchange more in the gap 3. The other
+    makes a block in the gaps 2 and 3, from the height 0 too. The single exchange arrives in the column 0 just below the block of the second
+    tour. Exchanging the two tours or starting one gap later changes the sign of `b`, and one of the two signs always leaves room.
+  - *Why it is one tour of `s`.* The two blocks alone leave two pieces. The single exchange has an end in each piece, on both sides of one cut
+    (`four_columns`).
+  - **Together** (`isHamiltonDecomposableInto_of_even_index_four_le`): every step of even index 4 or more serves, of any order, when neither `2 r` nor `2 t`
+    is a multiple of `s`.
+  - *Count* (non-cyclic groups up to 200 elements): of the choices that in print rest on Westlund 2014 alone, those that Lean had only under conditions
+    on numbers go from 378 to 39, all with steps of index 5.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
@@ -359,7 +374,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *`c` and `z` even* (`LiftedSameClassEven.lean`): the same tours. The first exchanges with `s` in the gaps 2 to
     `d - 2`, an odd number of them; the first exchange cuts off a closed tour of six places. One square of `r` and
     `t`, at one height, joins it again, and the second tour passes the two edges of that square the same way since `z` is even.
-    This part needs only `d ≥ 4`: at index 4 there is one exchange. It settles 836 choices at index 4 that no other theorem here does.
+    This part needs only `d ≥ 4`: at index 4 there is one exchange, and `LiftedIndexFour.lean` uses it for that index.
   - *`c` even, `z` odd* (`LiftedSameClassAll.lean`): one square always cuts the second tour in two, so that pattern
     fails. Instead the first tour takes `r` everywhere but `t` in one gap, and the second the others. With `d t = c' s`, the
     shifts are `c - z` and `c' + z`, both odd, and the first proof applies. Here the three steps are of different parity types (three different
@@ -698,9 +713,9 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Proved at every size*, in any finite commutative group unless said:
     - every note clock (`EvenNoteClock.lean`, `OddNoteClock.lean`), and every group where one step generates (`DeanSix.lean`);
     - a step of index 2, when the two others generate the group (`IndexTwoGroups.lean`, `IndexTwoAll.lean`);
-    - **a step of even index 6 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexSix.lean`; it holds the next items for an even index);
+    - **a step of even index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFour.lean`; it holds the next items for an even index);
     - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
-    - a step of even index 6 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`);
+    - a step of even index 4 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`, `LiftedIndexFour.lean`);
     - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
       homomorphism to `ZMod 2` sends `s` to 0 and `r`, `t` to 1, the order being 6 or more (`LiftedOddRing.lean`);
     - a step of even order 4 or more and even index 8 or more, `±r`, `±t` different modulo it (`LiftedParallel.lean`, `LiftedOrderFour.lean`);

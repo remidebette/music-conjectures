@@ -113,6 +113,7 @@ public import MusicConjectures.Paths.LiftedTours
 public import MusicConjectures.Paths.LiftedRows
 public import MusicConjectures.Paths.LiftedColumns
 public import MusicConjectures.Paths.LiftedChoice
+public import MusicConjectures.Paths.LiftedIndexFour
 public import MusicConjectures.Paths.LiftedIndexSix
 public import MusicConjectures.Paths.LiftedJoin
 public import MusicConjectures.Paths.LiftedPlans
