@@ -130,6 +130,8 @@ public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
 public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
 public import KnownResults.GroupTheory.SpecificGroups.ChevalleyIwasawa
+public import KnownResults.GroupTheory.TitsSystemFixedPoints
+public import KnownResults.GroupTheory.TitsSystemFixedLength
 public import KnownResults.GroupTheory.SpecificGroups.ChevalleyGeneration
 public import KnownResults.GroupTheory.SpecificGroups.ChevalleyFixedPoints
 public import KnownResults.GroupTheory.SpecificGroups.SpinChevalleyDatum

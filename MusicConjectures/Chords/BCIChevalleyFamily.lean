@@ -77,7 +77,7 @@ theorem exists_length (hA : ∀ n, t ≠ A n) (hr : 1 < t.rank)
   have hmem : ∀ a ∈ (D.elementaryTitsSystem K).coxeterSystem.parabolic {j}ᶜ,
       e a ∈ Subgroup.closure (simpleReflection ht '' {D.simpleNode K j}ᶜ) := by
     intro a ha
-    rw [← TitsSystem.RootGroups.closure_eq_parabolic] at ha
+    rw [← TitsSystem.closure_image_eq_parabolic] at ha
     have h1 : Subgroup.closure (Subtype.val '' {j}ᶜ) ≤
         (Subgroup.closure (simpleReflection ht '' {D.simpleNode K j}ᶜ)).comap e.toMonoidHom := by
       rw [Subgroup.closure_le]
