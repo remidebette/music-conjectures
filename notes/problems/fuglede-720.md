@@ -75,13 +75,17 @@ A class of `A` or `B` modulo 80 has at most 3 elements, and one modulo 144 at mo
 differ by the order of a level of the other set in base 3; there is only one, 3 or 9, as 9 does not divide 60.
 
 - *`B`, order 3.* `B` is `B'` with 0, 240, 480 added, `|B'| = 20`. Each `A_s` has 20 elements and spectrum `B'`; 3 does not
-  divide 20, so both can be read modulo 80. Let `D` be the common complement in `ℤ/80` for the image of `B'`. Then the
+  divide 20, so both can be read modulo 80. Let `D` be the common complement in `ℤ/80` for the image of `B'`
+  (80 has two prime factors: *Base* in [fuglede-large-prime.md](fuglede-large-prime.md)). Then the
   pulses equal to an element of `D` modulo 80 and to 0, 3 or 6 modulo 9 are a complement of `A`: a collision is between
   two elements of one `A_s`.
-- *`B`, order 9.* The triples of `B` have the three residues modulo 3. By the place 2 the sums over the three children of
-  each `A_s` are equal, so one child of each `A_s`, chosen in any way, gives 20 elements whose image modulo 80 has the
-  same spectrum, the image of `B`. With `D` as before, take the residues 0, 1, 2 modulo 9: two elements that collide do
-  not differ by an order 3 in base 3, so some choice of children keeps both.
+- *`B`, order 9.* The triples of `B` have the three residues modulo 3, and the three children of each `A_s` have equal
+  sums at the characters of order 9 times a divisor of 80. Let `B'` be the 20 elements of `B` that are 0 modulo 3, one of
+  each triple, and `X` one child of each `A_s`, chosen in any way: 20 elements too. For `y ≠ y'` in `B'`, `y - y'` has order
+  `d` or `3 d` with `d ∣ 80`, `d > 1`. Adding elements of the two triples, there is a difference of order `9 d`, so the
+  children of `A_s` have the same sum at `d`, and the sum over `X` is a third of the sum over `A`, which is 0. So `X`
+  and `B'` are a spectral pair, and both can be read modulo 80. With `D` as before, take the residues 0, 1, 2 modulo 9:
+  two elements that collide do not differ by an order 3 in base 3, so some choice of children keeps both.
 - *`A`, order 3.* `A` is periodic, and a shorter cycle decides.
 - *`A`, order 9.* Each `A_s` has the same image modulo 80, 20 elements; as before it is spectral there, with a complement
   `D`. The residues 0, 3, 6 modulo 9 with `D` give a complement of `A`.
@@ -91,3 +95,15 @@ differ by the order of a level of the other set in base 3; there is only one, 3 
 **So an order is missing.** By the reduction modulo 3, if each order `d > 1` that divides 80 is the order of a difference of
 `A` modulo 80, all the classes of `B` modulo 80 have a multiple of 3 elements, so 3. So a rhythm that does not tile
 misses an order modulo 80, and one modulo 144; and so does its spectrum.
+
+## Together, no case is left (computed)
+
+`scripts/fuglede_720_counts.py` adds these conditions to the pair counts: the sizes of the classes modulo 3 and 9 with
+both places linked, those modulo 5 and modulo the powers of 2 (`|A_u| · |B_r| = 12 m + 60 r` in base 5; 60 divides the
+products in base 2), and a missing order modulo 80 for `A` and for `B`. The integer program solver answers that there
+is no solution, in 7.5 minutes. With a missing order modulo 144 as well, it says the same in 5.5 minutes. On 40 spectral
+pairs built at random the size conditions hold (`--check 40`).
+
+If so, a rhythm of 60 onsets on 720 pulses that does not tile has at most one linked place in base 3; then it reads on
+240 pulses, where the cofactor step gives a complement. So **every spectral rhythm of 60 onsets on 720 pulses would tile**.
+This is not a proof yet: the solver gives no certificate, and the lemmas above are on paper only.

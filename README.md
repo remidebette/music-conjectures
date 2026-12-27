@@ -229,6 +229,9 @@ generators print).
 | `scripts/fuglede_270_realise.py` | the rhythms of 270 pulses: no rhythm has one of those zero sets and fails the tiling test (exact Farkas certificates, `glpsol` as oracle); exploration, not proof |
 | `scripts/fuglede_pair_counts.py` | whether the numbers of pairs by order, of a rhythm of K onsets on N pulses and of its spectrum, leave room for a spectral rhythm with no standard complement (30 on 360, 15 on 270: none); an integer program solver's answer, without certificate, not proof |
 | `scripts/fuglede_case_tree.py` | the same question as a finite case tree on the orders that occur, each case closed by a contradiction checked in exact fractions (21,355 cases for 30 on 360, 155 for 15 on 270); exploration, not proof |
+| `scripts/fuglede_720_classes.py` | 60 onsets on 720 pulses: the sizes of the classes modulo 3 and 9 left when both places in base 3 are linked (38 patterns modulo 3); a plan check, not a proof |
+| `scripts/fuglede_720_counts.py` | the same rhythms: pair counts and class sizes together (none left); an integer program solver's answer, not a proof |
+| `scripts/fuglede_720_tree.py` | the same question as a case tree for each choice of class sizes, each case closed by a contradiction checked in exact fractions; exploration, not proof |
 | `scripts/fuglede_tree_export.py` | the case tree for K onsets on N pulses (30 on 360, 15 on 270, 21 on 378) with exact integer certificates, as JSON; nothing in it is trusted |
 | `scripts/fuglede_tree_lean.py` | writes such a tree as a Lean module, which the kernel checks with `SpectralPairTree.lean` and `PackedFarkas.lean`; these were removed when a proof without cases replaced the tree for 360, and are in commit 3e5fe160 |
 | `scripts/symmetric_chords.js`, `scripts/symmetric_chords.py` | test of our conjecture on the chords whose notes are all interchangeable (`Paths/SymmetricChords`): candidates, then which are symmetric (enumeration, not proof) |
