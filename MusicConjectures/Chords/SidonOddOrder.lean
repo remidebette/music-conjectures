@@ -265,10 +265,13 @@ private theorem num_order {n A M N C s : ℕ} (hn : n = A * M) (hM : M ^ 8 ≤ N
     _ = A ^ 672 * N ^ 924 := by ring
     _ ≤ C * s ^ 2000 := h
 
+private theorem pow_le_pow_mul_pow {a b c e f g : ℕ} (hab : a ≤ b) (hb : 0 < b) (hef : e ≤ f)
+    (hc : 0 < c) : a ^ e ≤ b ^ f * c ^ g :=
+  (pow_le_left hab e).trans
+    ((pow_le_right hb hef).trans (Nat.le_mul_of_pos_right _ (pow_pos hc g)))
+
 private theorem const_field : (3 : ℕ) ^ 980 ≤ 9 ^ 1288 * 4 ^ 1000 :=
-  calc (3 : ℕ) ^ 980 ≤ 9 ^ 980 := pow_le_left (by norm_num) 980
-    _ ≤ 9 ^ 1288 := pow_le_right (by norm_num) (by norm_num)
-    _ ≤ 9 ^ 1288 * 4 ^ 1000 := Nat.le_mul_of_pos_right _ (pow_pos (by norm_num) 1000)
+  pow_le_pow_mul_pow (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 private theorem const_interval : (4 : ℕ) ^ 1000 ≤ 9 ^ 1288 * 4 ^ 1000 :=
   Nat.le_mul_of_pos_left _ (pow_pos (by norm_num) 1288)
