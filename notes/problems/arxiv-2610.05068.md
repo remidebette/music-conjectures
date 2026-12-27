@@ -247,6 +247,28 @@ path without joints is the loop with one edge left out. The chain, file by file:
   path is linked to D. This does not settle the crossing statement: the added hypothesis says where
   crossings fall.
 
+### One step is half the octave (`BackbiteLadder.lean`)
+
+**On any even number n of notes, let the steps be a and n/2, with a neither 0 nor n/2: backbites link all
+rows** (`backbiteLinked_zmod_half`; for any commutative group, `backbiteLinked_circulantGraph_half`). These
+graphs are closed ladders: the steps a are the rails, the half octaves the rungs. If the steps a reach every note, the rails form one
+ring and the ladder is twisted (a Möbius ladder); if they reach half of the notes, n/2 being odd, there are two rings (a
+prism); otherwise there is no row at all. The Lean theorem is about ladders in general
+(`IsLadder.backbiteLinked`), so it has every prism, with n/2 even too.
+
+- **Fewer rungs.** Inside a row, a note misses exactly one of its three neighbours. Let s be the first note and
+  w its other neighbour by rail, the one that does not follow it. If w is reached by its rung, the backbite from s
+  to w removes that rung. If w is the last note, the row is closed and turns open at a rung. Following the forced
+  notes from s leaves two more forms, which become one of the first two after one backbite, and rows with
+  at most one rung.
+- **One rung, one ring.** The row is then within one step of the ring of rails, and `loopsLinked_two` ends the proof.
+- **One rung, two rings.** Cut a rail and its image half an octave away, and join the two rings by the rungs at the cut. A
+  row with one rung is within two steps of the ring so made at either side of that rung. Two rings cut at
+  neighbouring rails differ by three edges, so their rows are linked; go round the ladder.
+
+The proof uses the ladder all along: with two steps in general a note has four neighbours and misses two, and much
+less is forced.
+
 ## Computed, not proved
 
 ### The survey (`scripts/backbite.py`, `scripts/backbite_count.cpp`)
@@ -306,6 +328,7 @@ moves of the triads up to that and transposition.
   theorems on crossings, and those on degrees, say nothing for more notes: four neighbours are too few.
 - **Closed rows are near.** From any row at most 8 backbites lead to one with joined ends when
   there are four neighbours (184 kinds). With three (one step is half the octave, 21 kinds) the number grows with n, to 14.
+  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above).
 - **No stuck half found** (`scripts/backbite_band.cpp`). The vertex-transitive counterexample above is made of two halves whose
   free end never leaves its half. The same was looked for on bands of consecutive notes: all paths of every band of
   the triads with moves 0, a, b (a at most 6, b at most 13) and up to 30 notes, and for two steps on bands of up to
@@ -596,9 +619,9 @@ repository's history (commit `eca7a25`).
    smaller graph has the crossing property.
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
-   reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; no idea of proof for
-   all n. The simplest family to try first: one step is half the octave (a ladder closed with or without a twist). The paper has the circulants with steps a and
-   2a only (Corollary 1.2).
+   reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
+   for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
+   No idea of proof for the other pairs of steps, nor for the triads.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
