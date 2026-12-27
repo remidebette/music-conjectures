@@ -345,6 +345,38 @@ moves of the triads up to that and transposition.
   50 notes, with all paths where there are few enough and by random walks elsewhere. None, while the program finds those of the counterexample, of 26 paths, from 10 layers on. A band
   of another shape, or a longer one, is not excluded.
 
+### Steps 1 and 3, every number of notes (`scripts/backbite_slide.cpp`, `scripts/backbite_slide.py`)
+
+**A plan of proof that has passed its tests; not in Lean.** Call a *rail* a step of 1 and a *jump* a step of 3. If backbites
+always lead from a row with a jump to one with fewer jumps, every row is linked to the ring of rails, and backbites link all
+rows. When the two ends of a row are a rail apart, the row closes into a ring with as many jumps, which opens at a jump: one jump fewer.
+
+- **The slide, by hand.** Let the row start at x, with x + 2 and x + 4 both before x + 1, x − 1 after x + 1, and x − 3 not
+  second. Then backbites that keep the number of jumps bring the two ends a rail apart. *Proof.* What
+  follows x + 1 can only be x − 2, since x, x + 2 and x + 4 come earlier; if nothing follows, x + 1 is the last note, a
+  rail from x. After x − 2 comes x − 1, or not. If not, x − 1 has only x − 4 left as a neighbour in the row, so it is the last note,
+  a rail from x. If so, the backbite from x to x − 1 removes the rail from x − 2 to x − 1; the row
+  now starts at x − 2, its second note is x + 1, and x and x + 2 are before x − 1. If x − 3 comes after x − 1, the hypothesis
+  holds again, for x − 2. If it comes before, its neighbours in the row are x − 4 and x − 6, nothing can follow x − 1, and x − 1 is the last note,
+  a rail from x − 2. The first case comes back less often than there are notes, for x + 1 moves towards the end of the row.
+  The same holds with the signs changed, and when x − 2 comes before x + 1 (x + 1 is then last).
+- **Why it is needed.** For n even, the row 0, 1, −2, −1, −4, −3, ... loses no jump before n/2 − 1 backbites (computed, 14 to 30
+  notes): no fixed number of backbites is enough.
+- **The other rows, by a finite tree.** What the row does near its first note is cut into cases: 57 when the first step is a
+  rail, 16 when it is a jump. In each, at most 4 backbites, from either end, give fewer jumps, or bring the ends a rail apart, or reach
+  a slide (4 cases). With at most 3 the search does not close. No note further than 10 from the first is placed, so the tree is good for 27 notes or more; from 5 to 33
+  the enumeration above has every row.
+- **Checks.** The tree is found by one program and checked by another that shares no code with it. That second program also
+  takes every row of 9 to 23 notes: the slide does what is said on all of them, and 4 backbites and a slide are always enough.
+- **In music.** Multiplying by 5 on 12 notes, these are the rows by fourths and minor thirds (steps 5 and 3).
+
+**The other pairs of steps, thirds included.** For steps 3 and 4 the jumps can be the 3s or the 4s. With the 3s as rails, and
+two further counts to compare rows with as many jumps, at most 3 backbites make progress on every row up to 30 notes, a bound that does not grow (computed). But
+the tree of cases does not close: 1 589 cases are open at depth 14, and more at greater depth. In the open cases
+the start of the row runs through several strands side by side, as [0 4 1 −2 −5] ... [−6 −3 −7 −4] ... [6 3 −1 2]; it
+looks as if one must know how the strands are joined far away (our reading, not shown). Steps 1 and 4, and 2 and 3, leave fewer cases open
+(148 and 39 at depth 14); they may need a slide of their own.
+
 ### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
 Every connected graph of each size, from nauty's `geng` (for 10 vertices, the 2-connected ones with degrees
@@ -631,8 +663,9 @@ repository's history (commit `eca7a25`).
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
    reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
    for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
-   Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). No idea of proof for the
-   other pairs of steps, nor for the other triples of moves.
+   Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). For steps 1 and 3 there
+   is a tested plan for every n (above), to be written in Lean. No plan yet for the
+   other pairs of steps, thirds among them, nor for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
