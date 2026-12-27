@@ -13,7 +13,9 @@ every abelian group of order `n`, with one constant `c`.
 - **Mixing 2 and 3.** In `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`, with `√n = 6 ^ m`, there are Sidon sets of
   6, 28 and 105 elements for `m = 1, 2, 3`. All are above what fibering can give. The ratios to `√n`
   are 1, 0.78 and 0.486. The first is exact, the others are lower bounds from searches that weaken with
-  size. They decide nothing about a constant, and no general construction was found. The linear
+  size. They decide nothing about a constant, and no general construction was found there (`green31-above-cube-root.md` has one of
+  `2 ^ m · 3 ^ (⌈2m / 3⌉ - 1)` elements for every `m`: above the cube root for `m = 2` and `m ≥ 4`, below these searched sets for
+  `m ≤ 3`). The linear
   programme of Delsarte's method gives the upper bound `6 ^ m` and no better.
 - **Sections with few collisions.** For every `q = h ^ 2`, `h = 2 ^ s`, one quadratic section of
   `W₂(F_q) × F_q ^ 2` has all its collisions in a single direction (proved in Lean). For `q = 16` it
