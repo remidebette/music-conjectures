@@ -290,6 +290,21 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     where the second tour comes in; this is where the order 6 is used.
   - *Count* (`scripts/alspach_even_order.py 72`): 4 848 of the 10 564 choices of the item above, 4 032 of them
     not settled by the straight zigzag. The script also draws the exchanges on 150 small grids.
+- **A step of even order and even index, the classes bipartite too** (`LiftedParallel.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_even_order_index`), in any finite commutative group. `s` has even order and
+  even index 8 or more, `r`, `-r`, `t`, `-t` are different modulo `s`, and the three generate the group. Three Hamilton
+  cycles, whatever the size, when the order of `s` is 6 or more; and when it is 4, if a homomorphism to `ZMod 2` sends `s`
+  to 0 and both `r` and `t` to 1. Nothing is asked of the shifts. A case of Westlund 2014, Theorem 3.4 p. 119, with our own
+  proof, and also claimed by the unconfirmed preprint.
+  - *Why it was missing.* Both shifts even and the classes bipartite: exchanges of squares with `s` alone have the wrong
+    parity (on paper).
+  - *What works.* **One** whole gap, given by the first tour only. It is not made of squares, so the parity does not hold any
+    more. The exchange of a whole gap, and an exchange between two columns that run the same way, are the method of Liu 2003,
+    Lemma 3.18, as quoted by Westlund (Theorem 5.9 p. 123). The choice of the other exchanges is ours: pairs of them on the
+    first tour, and on the second a block about one class and a lone one that joins the class after it.
+  - *Why it is one tour of `s`.* Label the places so that the label is kept along the edges. The changes of the label up each
+    column, added with signs, give zero at the lone exchange, and then no label changes (`ParallelRows.lean`, `ParallelColumns.lean`).
+  - *Count* (`scripts/alspach_lattices.py 8 160`): with this theorem, the choices settled by patterns alone go from 124 to 18.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
@@ -304,8 +319,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 
   The order of `s` can be 4. Also cases of Westlund 2014, Theorem 3.4 p. 119, when the index is 8 or more, with
   our own proof, and also claimed by the unconfirmed preprint.
-  - *Why it was missing.* Both shifts are always even here, and when the graph of the classes is bipartite no exchange with `s`
-    alone can leave three closed tours, by the parity of the item above.
+  - *Why it was missing.* Both shifts are always even here, and when the graph of the classes is bipartite no exchange of squares with `s`
+    alone can leave three closed tours, by parity. (The item above, with a whole gap, came later, for an index of 8 or more.)
   - *What works.* The two bundles also exchange the edges of **one** square of steps `r` and `t`, at one height
     only (`LiftedSwitch.lean`). If the second tour passes its two edges of the square the same way, it stays one
     tour, and the first can then take one exchange with `s` that has no partner. That exchange, put
@@ -444,19 +459,15 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   1 588 others. None is left:
   - The count is for three steps with six different neighbours in products of two note clocks. Steps equal to their own
     opposite are not in it.
-  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): of 11 488 choices, 6 308 are settled and 5 180 are
-    left. `LiftedOddOrder.lean` and `IndexTwoAll.lean` settle none of these. In all of them, for each choice of the two steps that stay in
-    the layer, a homomorphism to `ZMod 2` stands in the way. 1 792 are on `ZMod 4 × ZMod 4 × ZMod 4`, where the three steps are
-    a basis: 4 layers, and 16 tours of the third step. In the 3 388 others,
-    for every order of the steps with `x ≥ 2`, the third step makes more than `2 x` tours, or `x a` is 0 or its own opposite.
-    `alspach_groups.py` does not try the patterns of `QuotientSheets1.lean` to `5`. They settle all the 5 180, which are 18 choices up to
-    symmetry.
+  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): of 11 488 choices, 11 388 are settled and 100 are
+    left (5 180 before `LiftedParallel.lean`). All are on `ZMod 2 × ZMod 2 × ZMod n`, `n` = 4, 8, 12 or 16, with two steps of order 4 and one of
+    order `n`. `alspach_groups.py` does not try the patterns of `QuotientSheets1.lean` to `5`. They settle all of them.
 - **Every group of up to 160 elements, up to symmetry** (`scripts/alspach_lattices.py 8 160`, computation of the hypotheses, not
   proof). The choice of `s`, `r`, `t` is known up to isomorphism by the lattice of the relations `x s + y r + z t = 0`. So the count is
   exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
-  The theorems settle 13 633, the patterns alone 124, and `LiftedOddOrder.lean` and `IndexTwoAll.lean` the 494 others. None is left.
-  - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The blocks below settle alone 22 and 18 of them, and the next item
-    23 and 12. `LiftedOddOrder.lean` and `IndexTwoAll.lean` settle 470 and 553. None is left up to 240 elements.
+  The theorems settle 14 233 and the patterns alone 18. None is left.
+  - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The theorems settle all but 6 and 10 of them. Of
+    these 16, the patterns settle 5, the blocks below 8 and the walks of the next item 3. None is left up to 240 elements.
 - **Walks that close at different heights** (`WalkSheet.lean`, `LiftedTours.Sheet.Each.isHamiltonDecomposableInto`). The patterns above are three closed
   walks on a finite quotient, and they ask that the three walks close with the same sum of steps. Nothing needs this: each sum must generate the
   kernel, and the three can differ. Smaller quotients then serve.
@@ -679,6 +690,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - a step of even index 6 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`);
     - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
       homomorphism to `ZMod 2` sends `s` to 0 and `r`, `t` to 1, the order being 6 or more (`LiftedOddRing.lean`);
+    - a step of even order 6 or more and even index 8 or more, `±r`, `±t` different modulo it; or of order 4, if a homomorphism to `ZMod 2` sends `s`
+      to 0 and `r`, `t` to 1 (`LiftedParallel.lean`);
     - `ZMod k × ZMod n × ZMod m` with one step round each, `k` from 3 to 6, `n` and `m` even (`ThreeNoteClocks.lean`).
     - three steps of index 3, none a multiple of another (`ThreeOfIndexThree.lean`, on the exchanges of `SquareSwitches.lean`): three squares, one for
       each pair of steps, at the places of Theorem 8, p. 9, of the unconfirmed preprint of Peng and Wu; the formal proof is our own.
@@ -687,13 +700,14 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Proved at every size under a condition on numbers*, to be tested for each choice: the theorems on layers (a bound on the number of tours, and parity), the
     straight zigzag and the single square (`LiftedStraight.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), and the whole tours (`LiftedWhole.lean`, `LiftedThree.lean`: a shift
     prime to an order). Each serves infinitely many groups. That together they reach every choice of a kind is a count up to a size, not a theorem.
-  - *Resting on finite patterns.* Up to 160 elements, 124 of the 14 251 choices up to symmetry are settled by the patterns of `QuotientSheets1.lean` to `5` and by no theorem above:
-    - 104 are in products of three note clocks and 20 in products of two. All have an even number of elements, 16 the least, and all three steps have even index, 4 or more.
-    - The least index of the three is 8 in 69 of them, 12 in 18, 16 in 15, 4 in 14, 6 in 6, 10 in 1 and 24 in 1.
-    - From 161 to 240 elements, the blocks of layers (`StepBlockStocks1.lean` to `4`) settle 40 more alone and the walks of `WalkSheets1.lean` to `3` 35.
+  - *Resting on finite patterns.* Up to 160 elements, 18 of the 14 251 choices up to symmetry are settled by the patterns of `QuotientSheets1.lean` to `5` and by no theorem above
+    (124 before `LiftedParallel.lean`); from 161 to 240 elements, 16 of 33 251 by patterns, blocks of layers (`StepBlockStocks1.lean` to `4`) or walks
+    (`WalkSheets1.lean` to `3`) alone. These 34 are of two kinds only:
+    - 19 in products of two note clocks have a step of order 4 and even index 20 or more, `±r`, `±t` different modulo it, and the classes not bipartite.
+    - 15 are in `ZMod 2 × ZMod 2 × ZMod (4 k)`, `k` from 1 to 15, one for each: a step of index 4 and two of order 4.
     - A pattern or a block often serves infinitely many groups, but no argument here finds one for each group. `LiftedPattern.lean`, counted with the theorems, is of this kind too.
-  - *So*: up to 240 elements no choice is left, and above that, a choice outside the first list needs its conditions tested. The gap for every size shows most in products of three
-    note clocks where the three steps have even index.
+  - *So*: up to 240 elements no choice is left, and above that, a choice outside the first list needs its conditions tested. A theorem for every size on the two kinds above would leave,
+    in the groups counted, no choice that rests on a pattern alone; some would still rest on conditions on numbers.
 - **What other finite commutative groups still need.** The theorems for layers of 17 elements or more
   hold in any of them. Missing:
   - *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same
@@ -703,11 +717,12 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     gap cuts the tour instead of turning it.
   - *Parity with `b` or `c` of even index in `H`*: our tour of a layer with the pair of edges needs
     both odd.
-  - *A step `s` of even order and even index, no step of odd index.* `LiftedStraight.lean`,
+  - *A step `s` of even order and even index, no step of odd index.* For an index of 8 or more, `LiftedParallel.lean` settles it unless `s` has order 4 and the
+    classes are not bipartite. Before it, `LiftedStraight.lean`,
     `LiftedOddRing.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean` and `LiftedOneSide.lean` leave 1 368 choices up to 72 elements
     (`scripts/alspach_even_order.py 72`; the theorems on layers may settle some).
     - In 1 044, `s`, `r` and `t` are three different elements, none 0, of the group modulo its doubles. No square
-      passed the same way was found by computer in any choice tried, so an odd shift seems needed.
+      passed the same way was found by computer in any choice tried, so an odd shift seemed needed; one whole gap does instead (`LiftedParallel.lean`).
       When `r - t` or `r + t` is a multiple of one of the steps, of index 6 or more, `LiftedSameClassAll.lean` gives one: 468 of
       the 1 044 are left, and 48 after `LiftedWhole.lean` (`scripts/alspach_groups.py 72`).
     - In the other 324, one square at a single height was found by computer in the choices tried. In 260 no

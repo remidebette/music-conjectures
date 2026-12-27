@@ -119,6 +119,9 @@ public import MusicConjectures.Paths.LiftedOdd
 public import MusicConjectures.Paths.LiftedOddStep
 public import MusicConjectures.Paths.LiftedStraight
 public import MusicConjectures.Paths.LiftedOddRing
+public import MusicConjectures.Paths.ParallelRows
+public import MusicConjectures.Paths.ParallelColumns
+public import MusicConjectures.Paths.LiftedParallel
 public import MusicConjectures.Paths.OppositePair
 public import MusicConjectures.Paths.SingleSwitchRows
 public import MusicConjectures.Paths.LiftedSwitch
