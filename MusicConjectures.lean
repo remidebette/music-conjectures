@@ -244,6 +244,8 @@ public import MusicConjectures.Chords.BCILongReflection
 public import MusicConjectures.Chords.BCIWeylCells
 public import MusicConjectures.Chords.BCIRootGroups
 public import MusicConjectures.Chords.BCIParabolicStep
+public import MusicConjectures.Chords.BCIChevalleyRootGroups
+public import MusicConjectures.Chords.BCIChevalleySylow
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration
