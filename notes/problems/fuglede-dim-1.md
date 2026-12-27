@@ -168,7 +168,8 @@ is proved with the equal splitting of a node, without the bound on its level.
   with every prime squared and both sizes at least 5; (T2) for even orders. **Proved here for every
   order**, `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`; its match with the
   site's statement has not been checked.
-- H4 (spectral ⇒ tile) has two reductions. Open: from real to cyclic spectra, and "every nonempty
+- H4 (spectral ⇒ tile) has two reductions. Open: from real to cyclic spectra (X.-Y. Fu, Z.-J. Song,
+  arXiv:2607.19858v1, Thm 1.3 p. 4, prove that the spectra are rational; a preprint), and "every nonempty
   spectral set of ℤ/M tiles", the question of the previous section for all orders at once.
 - An open pull request (89513) proposes the order 180; it had one approval of three and changes
   requested.
