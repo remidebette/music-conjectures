@@ -2,6 +2,7 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.RandomSubset
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseFibre
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseIndep
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseLower
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseUpper
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseWeights
