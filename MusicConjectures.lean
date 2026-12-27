@@ -202,6 +202,7 @@ public import MusicConjectures.Chords.BCIOfSolvable
 public import MusicConjectures.Chords.BCIMinimal
 public import MusicConjectures.Chords.BCIMinimalBlocks
 public import MusicConjectures.Chords.BCIMinimalSolvable
+public import MusicConjectures.Chords.BCISimpleGroups
 public import MusicConjectures.Chords.BCINumbers
 public import MusicConjectures.Chords.BCIMarkedNotes
 public import MusicConjectures.Chords.BCIMarkedAffine

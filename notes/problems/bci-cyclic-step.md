@@ -15,6 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
+| the whole conjecture | the classification of finite simple groups, and one statement on each of them (section 7) | `bciNoteClockConjecture_of_simplePrimeOnce` (`BCISimpleGroups`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
@@ -24,7 +25,7 @@ These are all the 142 admissible numbers up to 200. The first one left is 210 (s
 
 The proof uses, from libraries: Sylow's theorems and Burnside's transfer theorem (Mathlib); theorems of Jordan on primitive groups
 (Mathlib and Tau Ceti); the Burnside–Schur theorem (Axiom Math's CFSG formalisation, copied in `CFSG/`); PaperLib's definition of a
-difference set (AI-written, agent-reviewed). No classification of finite simple groups is used, except through the hypotheses of the fourth and fifth lines.
+difference set (AI-written, agent-reviewed). No classification of finite simple groups is used, except through the hypotheses of the fourth to sixth lines.
 
 ## 2. From chords to permutations
 
@@ -180,6 +181,12 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
   `c^(N/r)` and `c'^(N/r)` are products of `k/r ≥ 2` cycles of `r` points, so an even permutation conjugates one to the other. An element of `K` does so
   on all blocks at once: this is by induction on the blocks, as the alternating group is simple. So `G` keeps the partition in the cycles of
   `c^(N/r)`: the same contradiction.
+
+*Down to the simple groups* (`BCISimpleGroups`). The proof uses less than the list: some prime divides `n` and divides the order of the group only once
+(`PrimitivePrimeOnce n`), or the group contains all the even permutations. A primitive group with a full cycle, `n` not a prime, is 2-transitive
+(Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
+centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
+(Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`).
 
 *What is not proved here* is the list. It rests on the classification of finite simple groups. Axiom Math's formalisation has the classification, but the
 way from there to such a list was not found in any Lean library searched: it needs the subgroups of small index of each simple group.

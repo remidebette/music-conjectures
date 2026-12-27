@@ -17,6 +17,9 @@ subgroups of primitive permutation groups*, J. Group Theory 5 (2002), 403–407,
 The list rests on the classification of finite simple groups. It is taken as a
 hypothesis, never as an axiom.
 
+* `minimalSolvable_of_primitivePrimeOnce`: what the proof uses is weaker (`PrimitivePrimeOnce n`):
+  such a group contains all the even permutations, or some prime divides `n` and divides its order
+  only once.
 * `minimalSolvable_of_primitiveFullCycle`: for `N` almost squarefree (not a multiple of 8, nor of
   the square of an odd prime), `MinimalSolvable N` holds given `PrimitiveFullCycle n` for the
   divisors `n` of `N` that are not primes.
@@ -33,7 +36,7 @@ divides 63.
 *Proof.* By induction on `N`. Take a partition kept by the minimal group `G`, with parts of the
 least size `k > 1`. The group that `G` induces on the parts is minimal, so solvable. If `k` is a
 prime or 4, the kernel is solvable, and so is `G`. Otherwise the group of a block is primitive with
-a full cycle, and in both cases of `PrimitiveFullCycle k`, `G` keeps a partition in parts of `r`
+a full cycle, and in both cases of `PrimitivePrimeOnce k`, `G` keeps a partition in parts of `r`
 points, for some prime `r < k`: a contradiction.
 -/
 
@@ -51,6 +54,14 @@ def PrimitiveFullCycle (n : ℕ) : Prop :=
     MulAction.IsPreprimitive G X → (∃ c ∈ G, IsFullCycle n c) → alternatingGroup X ≤ G ∨
       ∃ p f d : ℕ, p.Prime ∧ 0 < f ∧ 2 ≤ d ∧ n * (p ^ f - 1) = p ^ (f * d) - 1 ∧
         Nat.card G ∣ f * p ^ (f * d.choose 2) * ∏ i ∈ Finset.Icc 2 d, (p ^ (f * i) - 1)
+
+/-- What the proof needs of the primitive groups of permutations of `n` points with a full cycle
+(a hypothesis for general `n`, meant for `n > 4` almost squarefree and not a prime): such a group
+contains all the even permutations, or some prime divides `n` and divides its order only once. -/
+def PrimitivePrimeOnce (n : ℕ) : Prop :=
+  ∀ (X : Type) [Fintype X] [DecidableEq X] (G : Subgroup (Equiv.Perm X)),
+    MulAction.IsPreprimitive G X → (∃ c ∈ G, IsFullCycle n c) → alternatingGroup X ≤ G ∨
+      ∃ r : ℕ, r.Prime ∧ r ∣ n ∧ ¬ r ^ 2 ∣ Nat.card G
 
 /-- Let `n = (q ^ d - 1) / (q - 1) > 4` be almost squarefree, with `q = p ^ f`. Some prime divisor
 `r` of `n` is such that `r ^ 2` does not divide the order of `PΓL(d, q)`. -/
@@ -121,6 +132,14 @@ theorem exists_prime_not_sq_dvd {n p f d : ℕ} (hn : AlmostSquarefree n) (hn4 :
   have h4 := (((Nat.Prime.coprime_iff_not_dvd hr).2 hrf).pow_left 2).dvd_of_dvd_mul_right h3
   exact hn.2 r hr (by omega) (by rwa [← sq])
 
+theorem PrimitiveFullCycle.primitivePrimeOnce {n : ℕ} (h : PrimitiveFullCycle n)
+    (hn : AlmostSquarefree n) (hn4 : 4 < n) : PrimitivePrimeOnce n := by
+  intro X _ _ G hG hc
+  refine (h X G hG hc).imp_right ?_
+  rintro ⟨p, f, d, hp, hf, hd, hq, hdvd⟩
+  obtain ⟨r, hr, hrn, hsq⟩ := exists_prime_not_sq_dvd hn hn4 hp hf hd hq
+  exact ⟨r, hr, hrn, fun h1 => hsq (h1.trans hdvd)⟩
+
 variable {X : Type*} {N M : ℕ} {G : Subgroup (Equiv.Perm X)} {a c : Equiv.Perm X}
 
 /-- The kernel induces groups of the same order on all the blocks. -/
@@ -140,10 +159,10 @@ theorem natCard_range_partHom [Finite X] (h : IsFullCycle N c) (hc : c ∈ G)
     simp
   exact (Subgroup.card_dvd_of_le h1).trans (Subgroup.card_map_dvd _ _)
 
-/-- **Minimal groups are solvable, given the list of primitive groups with a full cycle**, for `N`
-almost squarefree. -/
-theorem minimalSolvable_of_primitiveFullCycle {N : ℕ} (hN : AlmostSquarefree N)
-    (hP : ∀ n, n ∣ N → ¬ n.Prime → PrimitiveFullCycle n) : MinimalSolvable N := by
+/-- **Minimal groups are solvable, given a prime that divides once the order of each primitive group
+with a full cycle**, for `N` almost squarefree. -/
+theorem minimalSolvable_of_primitivePrimeOnce {N : ℕ} (hN : AlmostSquarefree N)
+    (hP : ∀ n, n ∣ N → ¬ n.Prime → 4 < n → PrimitivePrimeOnce n) : MinimalSolvable N := by
   induction N using Nat.strong_induction_on with | _ N ih
   intro X _ G ⟨c, hc, h⟩ hG
   classical
@@ -196,14 +215,13 @@ theorem minimalSolvable_of_primitiveFullCycle {N : ℕ} (hN : AlmostSquarefree N
   have hblock : ∀ y, alternatingGroup {x // (c ^ M).SameCycle y x} ≤ blockGroup G (c ^ M) y := by
     intro y
     have hcK : c ^ M ∈ partKer G (c ^ M) := pow_mem_partKer hc dvd_rfl
-    refine (hP k hkN hkp _ (blockGroup G (c ^ M) y)
+    refine (hP k hkN hkp (by omega) _ (blockGroup G (c ^ M) y)
       (isPreprimitive_blockGroup h hc hMk hN0 hGM hmin y)
       ⟨_, range_partHom_le y ⟨⟨_, hcK⟩, rfl⟩, h.partHom hMk hM0 y hcK⟩).resolve_right ?_
-    rintro ⟨p, f, d, hp, hf, hd, hq, hdvd⟩
-    obtain ⟨r, hr, hrk, hsq⟩ := exists_prime_not_sq_dvd hkA (by omega) hp hf hd hq
+    rintro ⟨r, hr, hrk, hsq⟩
     exact hfalse r hr hrk (hG.le_orbKeep_of_not_sq_dvd hc h hMk hN0 hGM hr hrk fun z hz => hsq
-      (((hz.trans (natCard_range_partHom h hc hGM z y)).trans
-        (Subgroup.card_dvd_of_le (range_partHom_le y))).trans hdvd))
+      ((hz.trans (natCard_range_partHom h hc hGM z y)).trans
+        (Subgroup.card_dvd_of_le (range_partHom_le y))))
   -- an odd prime divisor of `k`
   obtain ⟨r, hr, hr2, hrk⟩ : ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ k := by
     by_contra! h1
@@ -215,6 +233,13 @@ theorem minimalSolvable_of_primitiveFullCycle {N : ℕ} (hN : AlmostSquarefree N
   exact hfalse r hr hrk (hG.le_orbKeep_of_alternatingGroup_le hc h hMk hN0 hGM (by omega) hr
     (hr.odd_of_ne_two hr2) hrk
     (lt_of_le_of_ne (Nat.le_of_dvd (by omega) hrk) fun h1 => hkp (h1 ▸ hr)) hblock)
+
+/-- **Minimal groups are solvable, given the list of primitive groups with a full cycle**, for `N`
+almost squarefree. -/
+theorem minimalSolvable_of_primitiveFullCycle {N : ℕ} (hN : AlmostSquarefree N)
+    (hP : ∀ n, n ∣ N → ¬ n.Prime → PrimitiveFullCycle n) : MinimalSolvable N :=
+  minimalSolvable_of_primitivePrimeOnce hN fun n hn hp h4 =>
+    (hP n hn hp).primitivePrimeOnce (hN.of_dvd hn) h4
 
 /-- **The whole conjecture from the list of primitive groups with a full cycle.** -/
 theorem bciNoteClockConjecture_of_primitiveFullCycle
