@@ -999,13 +999,71 @@ the bound, in every run for q = 7, 11, 13, 17, 23, 31 and 47 (1,533 runs, p up t
 0.95 of the bound used, and 0.75 for q = 47), and stops with several loops in 35 of 286 runs for q = 5
 (p < 3000), more often as p grows. About half of the squares through a coset left alone fit and
 take it in, so about 2q of them: 5 of 20 for q = 5, 32 of 68 for q = 17, 96 of 188 for q = 47.
-Whether such a square gives one loop or two depends on the directions in which the large loop
+Whether such a square gives one loop or more depends on the directions in which the large loop
 passes the three edges of c given up on it and on the order in which it meets them, which is not
-read off the cosets nearby. And for one q the least number of such squares over the cosets of a
+read off the cosets nearby ("One square and a coset left alone"). And for one q the least number of such squares over the cosets of a
 run falls as p grows (for q = 7: 4.9 on average for p < 1000, 2.6 near p = 5500), so for p large
 enough against q some coset has none. A proof for every p, even for large q only, therefore
 cannot rest on chance alone: it needs a change nearby that gives such a coset a square, or a
 first phase that leaves no coset alone.
+
+*One square and a coset left alone (the count on paper; the rest by script).* Give every loop
+a direction. A loop that is a tree of squares passes all the edges of c it keeps at one coset
+the same way, up or down, and at the four cosets of each of its squares in turn one way and the
+other ("Joins that need no count"). Call the *tail* of an edge of c the element it leaves in
+that direction. Let a square fit, and let its four cosets, in their order round the square, go
+one way and the other in turn. Then each of its four edges of n joins the tail of one edge given
+up to the head of the next one round the square, so the new loops have directions too, and the
+element that follows a tail is now the one that followed the next tail: the map "the element
+that follows" is the old one after the four tails are moved one step round, a cyclic permutation
+of four things. Such a permutation is odd, so the number of loops changes by an odd number. Two
+consequences. For a set of s squares that fit, and one choice of a direction for every coset
+that goes one way and the other in turn round each of them, the tails of different squares are
+different elements, so the number of loops has the parity of p + s. And for a coset x left alone
+beside one large loop, with a square through x whose three other cosets lie on the large loop
+and go one way, the other, and the first again (x takes the direction of the middle one): the
+two loops become one or three, never two, and one exactly for one of the two orders in which the
+large loop can meet the three edges given up. So no single square of this kind is sure, and
+an even number of them never makes one loop of two: a change that is sure needs the order, or
+three squares, or directions that do not go in turn. `scripts/fair_pq_order.py square` measures
+it after the first phase above (q = 7, four p between 400 and 900, and q = 17, two p between 400
+and 1200; 267 cosets left alone). With directions in turn: one loop for 729 squares, three for
+733, two for none. With the other directions: one loop for 2,197, two for 2,171, three for none.
+The order is fixed by the tree, by where the paths from the three cosets meet in it, and that
+is far: of the 2,926 squares that give one loop, 17 have their three other cosets joined by at
+most 5 squares of the tree, and 2,586 by 12 or more. So nothing within a few squares of a coset
+left alone says which square takes it in, and a change of a fixed small size that is sure for
+every such coset was not found; what stays true is that each such square is one of two equally
+frequent cases, about 2q times over.
+
+*Parents given by an order (the tree on paper; the test by script; no rule found).* In the
+constructions of de Bruijn sequences by joining the cycles of necklaces, every cycle but one has
+a *parent* given by a formula (flip the last 0 of the necklace, or its first 1), a join
+exchanges what follows two words, one on each cycle, and so always makes one cycle of two; since
+no word serves two joins, the joins can be done in any order, and the rule gives a tree because
+each step brings the necklace nearer to the root (Sawada, Sears, Trautrim, Williams, Theorem 1
+and the four rules, p. 4). The proof that Kneser graphs are Hamiltonian joins two cycles by a
+cycle of four edges that has two opposite edges on them, and its work is to choose such joins
+that share nothing and that link all the cycles (Merino, Mütze, Namrata, Section 1.6.3, p. 9,
+and Theorem 41, p. 54). Both rest on a join of two. The graph here has none for q ≥ 5: a cycle
+of four edges would be a word of four letters n, 1/n, c, 1/c equal to 1, and the only candidates,
+c n^j c^(-1) n^i with i, j = ±1, would need r = ±1. The smallest exchange is the square, which
+takes four cosets at once (the first paper has joins of several cycles at one place for larger
+alphabets, with a condition on the tree, its Chain Property, p. 6). What does carry over is the
+order. Number the cosets 0 to p − 1 in any way and call the smallest coset of a square its
+*parent* and the three others its *children*. If every coset but 0 is a child of exactly one
+chosen square, and the squares fit, then every coset leads to 0 by parents, there are (p − 1)/3
+squares, and they form a tree of squares: one loop, with no count. So a parent rule here is a
+way to split the cosets other than 0 into the triples of children of squares that fit. The
+difference with the necklaces is that the three children must agree on their square, where a
+join of two asks nothing of the other children of a parent. `scripts/fair_pq_order.py sweep`
+tries the plainest rule, with the cosets in their order as integers: each coset in turn that is
+no child yet takes a square through it whose three children are no children yet, by one of four
+ways to choose. It leaves 9% to 12% of the cosets without a square for q = 5, 7% to 10% for
+q = 7 and 6% to 7% for q = 17 (p up to 2500), no fewer than squares drawn at random, and they
+gather at the end of the order (for q = 17 and the choice of the square whose largest coset is
+smallest, all of them in the last three tenths): the last cosets of any order find their
+squares used up. No formula for the triples was found.
 
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
@@ -1796,6 +1854,12 @@ change either.
   character sums*, Finite Fields Appl. 15 (2009) 332–344
   ([doi:10.1016/j.ffa.2008.12.007](https://doi.org/10.1016/j.ffa.2008.12.007)), Theorem 2.2 and
   formula (2), p. 335.
+- Parent rules and joins of two cycles: J. Sawada, J. Sears, A. Trautrim, A. Williams,
+  *Concatenation trees: a framework for efficient universal cycle and de Bruijn sequence
+  constructions*, [arXiv:2308.12405](https://arxiv.org/abs/2308.12405), Theorem 1 and the parent
+  rules, p. 4, the Chain Property, p. 6. A. Merino, T. Mütze, Namrata, *Kneser graphs are
+  Hamiltonian*, [arXiv:2212.03918](https://arxiv.org/abs/2212.03918), Section 1.6.3, p. 9,
+  Lemma 38, p. 50, and Theorem 41, p. 54.
 - Steps of prescribed sizes: O. Ağırseven, M. A. Ollis, *A coprime Buratti-Horak-Rosa conjecture
   and grid-based linear realizations* ([arXiv:2412.05750](https://arxiv.org/abs/2412.05750)):
   Buratti's conjecture and its extensions, Conjectures 1.1 to 1.3, p. 2, with the two-size
