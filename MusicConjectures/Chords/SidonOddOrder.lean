@@ -42,7 +42,7 @@ private theorem pow_seventeen_le (m : ℕ) (h5 : 5 ≤ m) (hodd : m % 2 = 1) :
     m ^ 17 ≤ ((m + 1) / 2) ^ 25 := by
   rcases lt_or_ge m 9 with h9 | h9
   · interval_cases m
-    all_goals first | omega | norm_num
+    all_goals omega
   · have h1 : m ≤ 2 * ((m + 1) / 2) := by omega
     have h2 : (2 : ℕ) ^ 25 ≤ m ^ 8 := le_trans (by norm_num) (Nat.pow_le_pow_left h9 8)
     have h3 : m ^ 25 ≤ 2 ^ 25 * ((m + 1) / 2) ^ 25 := by
