@@ -4,6 +4,7 @@ public import KnownResults.GroupTheory.SpecificGroups.ChevalleyFixedPoints
 public import KnownResults.GroupTheory.SpecificGroups.SpinChevalleyDatum
 public import MusicConjectures.Chords.BCIChevalleyFamily
 public import MusicConjectures.Chords.BCISymplecticEven
+public import MusicConjectures.Chords.BCISuzukiRee
 public import MusicConjectures.Chords.BCITwistedLie
 public import TauCeti.Algebra.AlgebraicGroup.Chevalley.Commutator.Perfect
 public import TauCeti.Algebra.AlgebraicGroup.Chevalley.Geck.Realization
@@ -28,7 +29,8 @@ centre (`ChevalleyDatum.quotientCenterEquivFixedPointCandidate`). So the stateme
 * `simplePrimeOnce_lie_D`, `simplePrimeOnce_lie_E6`, `simplePrimeOnce_lie_E7` and
   `simplePrimeOnce_lie_E8`: the groups `D_r(q)`, `E₆(q)`, `E₇(q)` and `E₈(q)`, `q > 2`;
 * `bciNoteClockConjecture_of_remainingLieType`, with the twisted groups `²D_r(q)`, `²E₆(q)` and
-  `³D₄(q)`, `q > 2`, of `BCITwistedLie.lean`: the whole conjecture from the statement on the
+  `³D₄(q)`, `q > 2`, of `BCITwistedLie.lean`, and the Suzuki groups and the Ree groups `²G₂(q)` of
+  `BCISuzukiRee.lean`: the whole conjecture from the statement on the
   groups of Lie type that are left (`RemainingLieType`).
 -/
 
@@ -164,9 +166,9 @@ omit hn
 
 /-- The groups of Lie type for which the statement `SimplePrimeOnce` is not proved here: `D_r(2)`,
 `E₆(2)`, `E₇(2)`, `E₈(2)`, `²D_r(2)`, `²E₆(2)`, `³D₄(2)`, `F₄(2)`, `F₄(4)`, `G₂(3)`, `G₂(4)`, and
-the groups of Suzuki, Ree and Tits. -/
+the groups `²F₄(q)` of Ree and Tits. -/
 def RemainingLieType : LieTypeIndex → Prop
-  | .A _ _ | .twistedA _ _ | .B _ _ | .C _ _ => False
+  | .A _ _ | .twistedA _ _ | .B _ _ | .C _ _ | .suzuki _ | .reeG2 _ => False
   | .D _ q | .E6 q | .E7 q | .E8 q | .twistedD _ q | .twistedE6 q | .trialityD4 q => q.card = 2
   | .F4 q => q.card = 2 ∨ q.card = 4
   | .G2 q => q.card = 3 ∨ q.card = 4
@@ -211,6 +213,8 @@ theorem bciNoteClockConjecture_of_remainingLieType (hC : ClassificationStatement
       exact simplePrimeOnce_lie_twistedE6 hn hv ((LieTypeIndex.fieldOrder_twistedE6 q).trans_ne h)
     | trialityD4 q =>
       exact simplePrimeOnce_lie_trialityD4 hn hv ((LieTypeIndex.fieldOrder_trialityD4 q).trans_ne h)
+    | suzuki m => exact simplePrimeOnce_lie_suzuki hn hv
+    | reeG2 m => exact simplePrimeOnce_lie_reeG2 hn hv
     | F4 q =>
       obtain ⟨h1, h2⟩ := not_or.1 h
       exact simplePrimeOnce_lie_F4 hn hv ((LieTypeIndex.fieldOrder_F4 q).trans_ne h1)

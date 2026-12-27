@@ -21,7 +21,8 @@ This is the first step of the argument on the groups of Lie type of
   of `L` have the same number of points, the Sylow subgroup has an orbit with at most `p ^ k` points
   in each of them (`IsPGroup.exists_index_stabilizer`).
 * `OrbitCover.Squarefree.simplePrimeOnce_of_forall_equalOrbits`: from a group `Γ` with quotient `T`
-  to the statement for `T`, keeping only that the orbits have the same number of points.
+  to the statement for `T`, keeping only that the orbits have the same number of points
+  (`OrbitCover.Squarefree.simplePrimeOnce_of_forall_normal` keeps the 2-transitive group too).
 -/
 
 @[expose] public section
@@ -57,22 +58,25 @@ theorem Sylow.not_dvd_card_orbit {p : ℕ} [Fact p.Prime] {L : Type*} [Group L] 
 
 namespace OrbitCover.Squarefree
 
-/-- **From a group `Γ` with quotient `T` to the statement for `T`, with equal orbits.** Suppose that
-`Γ` fixes a point each time it acts on `n` points, transitively, so that for each point `x` the
-orbits of the stabiliser of `x` on the other points have the same number of points. Then the
-statement holds for `T`. -/
-theorem simplePrimeOnce_of_forall_equalOrbits {Γ : Type*} [Group Γ] {T : Type} [Group T]
+/-- **From a group `Γ` with quotient `T` to the statement for `T`, inside `G`.** Let `Γ` act on `n`
+points, transitively, through a normal subgroup of a 2-transitive group `G` of permutations: for
+each point `x` the orbits of the stabiliser of `x` on the other points have the same number of
+points. Suppose that then `Γ` fixes a point, or there is a prime divisor of `n` that divides the
+order of `G` once only. Then the statement holds for `T`. -/
+theorem simplePrimeOnce_of_forall_normal {Γ : Type*} [Group Γ] {T : Type} [Group T]
     [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ) {n : ℕ}
-    (H : ∀ {X : Type} [Finite X] [Nonempty X] [MulAction Γ X] [MulAction.IsPretransitive Γ X],
+    (H : ∀ {X : Type} [Finite X] [Nonempty X] [MulAction Γ X] [MulAction.IsPretransitive Γ X]
+      (G : Subgroup (Equiv.Perm X)) (φ : Γ →* G), (∀ (g : Γ) (x : X), g • x = φ g • x) →
+      φ.range.Normal → MulAction.IsMultiplyPretransitive G X 2 →
       Nat.card X = n → (∀ x y z : X, y ≠ x → z ≠ x →
         Nat.card (MulAction.orbit (MulAction.stabilizer Γ x) y) =
           Nat.card (MulAction.orbit (MulAction.stabilizer Γ x) z)) →
-      ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
+      (∃ x : X, MulAction.stabilizer Γ x = ⊤) ∨
+        ∃ r : ℕ, r.Prime ∧ r ∣ n ∧ ¬ r ^ 2 ∣ Nat.card G) :
     SimplePrimeOnce T n := by
   intro X _ _ G S hG ⟨c, hc, h⟩ hS hcent ⟨e⟩
   rcases isEmpty_or_nonempty X with hX | hX
   · exact .inl fun g _ => Subsingleton.elim 1 g ▸ one_mem G
-  exfalso
   let φ : Γ →* S := e.symm.toMonoidHom.comp τ
   have hφ : Function.Surjective φ := e.symm.surjective.comp hτ
   let : MulAction Γ X := MulAction.compHom X φ
@@ -106,11 +110,33 @@ theorem simplePrimeOnce_of_forall_equalOrbits {Γ : Type*} [Group Γ] {T : Type}
     · rintro ⟨⟨s, hs⟩, rfl⟩
       obtain ⟨g, rfl⟩ := hφ s
       exact ⟨⟨g, (mem_fixingSubgroup_iff S).1 hs x (Set.mem_singleton x)⟩, rfl⟩
-  obtain ⟨x, hx⟩ := H h.card_eq fun x y z hy hz => by
+  have hrange : (S.subtype.comp φ).range = S := by
+    rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hφ, ← MonoidHom.range_eq_map,
+      Subgroup.range_subtype]
+  rcases H G (S.subtype.comp φ) (fun _ _ => rfl) (Eq.mpr (congrArg Subgroup.Normal hrange) hS)
+      hG h.card_eq fun x y z hy hz => by
     rw [horb, horb, Nat.card_coe_set_eq, Nat.card_coe_set_eq]
     exact S.ncard_orbit_fixingSubgroup_eq (Set.finite_singleton x) (Set.ncard_singleton x) hy hz
+    with ⟨x, hx⟩ | hr
+  swap
+  · exact .inr hr
+  exfalso
   obtain ⟨y, hy⟩ := exists_ne x
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ x y
   exact hy (hg.symm.trans (hx ▸ Subgroup.mem_top g : g ∈ MulAction.stabilizer Γ x))
+
+/-- **From a group `Γ` with quotient `T` to the statement for `T`, with equal orbits.** Suppose that
+`Γ` fixes a point each time it acts on `n` points, transitively, so that for each point `x` the
+orbits of the stabiliser of `x` on the other points have the same number of points. Then the
+statement holds for `T`. -/
+theorem simplePrimeOnce_of_forall_equalOrbits {Γ : Type*} [Group Γ] {T : Type} [Group T]
+    [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ) {n : ℕ}
+    (H : ∀ {X : Type} [Finite X] [Nonempty X] [MulAction Γ X] [MulAction.IsPretransitive Γ X],
+      Nat.card X = n → (∀ x y z : X, y ≠ x → z ≠ x →
+        Nat.card (MulAction.orbit (MulAction.stabilizer Γ x) y) =
+          Nat.card (MulAction.orbit (MulAction.stabilizer Γ x) z)) →
+      ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
+    SimplePrimeOnce T n :=
+  simplePrimeOnce_of_forall_normal τ hτ fun _ _ _ _ _ hn hor => .inl (H hn hor)
 
 end OrbitCover.Squarefree

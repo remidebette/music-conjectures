@@ -257,6 +257,8 @@ public import MusicConjectures.Chords.BCIFixedRootGroups
 public import MusicConjectures.Chords.BCITwistedDiagram
 public import MusicConjectures.Chords.BCITwistedFamily
 public import MusicConjectures.Chords.BCITwistedLie
+public import MusicConjectures.Chords.BCIRankOne
+public import MusicConjectures.Chords.BCISuzukiRee
 public import MusicConjectures.Chords.BCITwistedNonsimple
 public import MusicConjectures.Chords.BCITwistedRootGroups
 public import MusicConjectures.Chords.BCITwistedWeyl
