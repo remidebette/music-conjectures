@@ -663,6 +663,55 @@ the crystal stands in the way, and what a proof must control is the place where 
 meets itself, the only place where K is seen: a rule that fills a cell of K exactly, for every
 K. None is known here.
 
+*A surface whose boundary is the loops (on paper; checked by script).* Take squares that can
+be exchanged together: no edge of c is given up twice and no edge of n is taken twice. Glue a
+disc on every coset of ⟨c⟩, along its cycle of c, and a disc on every square, along its closed
+walk of 8 edges. A disc of a coset and a disc of a square meet along the edges of c given up.
+An edge lies on at most two discs, and around an element the discs follow one another (the
+coset, and at most one square on each side), so the result is a surface, and its boundary is
+made of the edges that lie on one disc only: the edges of c kept and the edges of n taken.
+*The loops are the boundary circles of this surface.* So whether a connected piece of it has
+one loop can be read on the piece alone:
+
+- *A tree of squares is a disc*: one loop, as above. A connected piece with s squares and m
+  cosets has m − 3s ≤ 1, and it is a tree when m − 3s = 1.
+- *One square too many closes a band.* When m = 3s there is one ring of squares, and the two
+  edges of the band, followed around the ring, either close into two loops or change places
+  and close into one. Which one is told by colours: the walk of a square passes its four edges
+  of c upwards and downwards in turn, so colour the cosets of a tree with two colours that
+  change along every side of a square (two opposite corners have the same colour). A square
+  that meets the tree in two cosets, the other two being new, gives one loop exactly when it
+  is *twisted*: it disagrees with the colours (two corners on one side with the same colour,
+  or two opposite corners with different colours). The count of loops agrees with this for the
+  429 such squares of the trees grown for q = 5, p < 400, and the 466 for q = 7, p < 300.
+- *Pieces join like a tree.* Let two sets of squares have one loop each on their cosets, and
+  exactly one coset a in common, where the edges of c of a given up by the first all lie
+  between two given up by the second that follow one another (always so when one of them
+  gives up one edge of a only). Then together they have one loop. Proof: let J be the stretch
+  of the cycle of a that holds the edges given up by the second set and none given up by the
+  first, from u to w. The loop of the first set
+  alone is J and a path R₁ from u to w; the loop of the second alone is the rest of the cycle
+  of a and a path R₂ from u to w, through J. The edges of the two sets together are those of
+  R₁ and R₂, which meet at u and w only.
+- *A twisted ring exists in the crystal*, because the q directions add up to 0 and q is odd:
+  the squares of the levels 0, 2, …, q − 3 from the cosets b, b + e₀ + e₁, b + e₀ + … + e₃, …,
+  each joined to the next by opposite corners, and the square of the level q − 2 through
+  b − e_(q−1) and b, which are on one side of it. For q = 5 it has 3 squares and 9 cosets.
+  It is one loop, it can be joined to squares at any of its cosets, and it adds 3(q + 1)/2 − 1
+  cosets, a number that is 2 modulo 3, where a square adds 3.
+
+So a Hamiltonian cycle is no longer asked to be a tree of squares: any pieces with one loop
+each, joined like a tree, will do, and a coset left out can be taken in by a square that
+closes a twisted band. [`scripts/fair_pq_surface.py`](../../scripts/fair_pq_surface.py) checks
+the two rules (random trees of squares and twisted rings: one loop in all 171), and looks at
+the cases where the plain rule of the paragraph before ends with several loops: changes of
+one square, or of two squares that share a coset, bring every one of them to one loop (64 of
+64 for q = 5 and p < 2000, 19 of 19 for q = 7 and p < 700, 8 of 8 for q = 11 and p < 700), within
+(pq − 1)/2 edges of n, and within 2(pq − 1)/(q + 1) but for p = 23, q = 11. That is a search.
+What is missing for a proof is a rule: a cell of K covered by pieces whose joining can be
+followed, with a twisted piece ready wherever cosets are left out along the place where the
+growth meets itself.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and

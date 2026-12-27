@@ -140,8 +140,8 @@ class Factor:
                 yield (a - off) % self.p, k
 
 
-def grow(p, q, r):
-    """(cosets left out by the tree, loops at the end, edges of n at the end)."""
+def tree(p, q, r):
+    """The tree of squares grown outwards from the coset 0: (the factor, its squares in order)."""
     f = Factor(p, q, r)
     distance = [-1] * p
     distance[0] = 0
@@ -157,6 +157,7 @@ def grow(p, q, r):
                     queue.append(b)
     inside = [False] * p
     inside[0] = True
+    squares = []
     moved = True
     while moved:
         moved = False
@@ -173,9 +174,21 @@ def grow(p, q, r):
                     best = (cost, b, k)
             if best:
                 f.exchange(best[1], best[2])
+                squares.append(best[1:])
                 for c in f.corners(best[1], best[2]):
                     inside[c] = True
                 moved = True
+    return f, squares
+
+
+def grow(p, q, r):
+    """(the factor, its squares, cosets left out by the tree, loops at the end)."""
+    f, squares = tree(p, q, r)
+    inside = [False] * p
+    inside[0] = True
+    for b, k in squares:
+        for c in f.corners(b, k):
+            inside[c] = True
     left = inside.count(False)
     loops = f.loops()
     assert loops == left + 1  # a tree joins what it meets, and the other cosets are loops
@@ -192,12 +205,13 @@ def grow(p, q, r):
                 after = f.loops()
                 if after < loops:
                     loops = after
+                    squares.append((b, k))
                     for c in f.corners(b, k):
                         inside[c] = True
                     moved = True
                     break
                 f.exchange(b, k, on=False)
-    return left, loops, len(f.taken)
+    return f, squares, left, loops
 
 
 def main():
@@ -212,7 +226,8 @@ def main():
     total = one = 0
     shares, most = [], 0.0
     for p, r in cases(q, lo, hi):
-        left, loops, taken = grow(p, q, r)
+        f, _, left, loops = grow(p, q, r)
+        taken = len(f.taken)
         total += 1
         shares.append(left / p)
         if loops == 1:
