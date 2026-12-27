@@ -163,9 +163,11 @@ is proved with the equal splitting of a node, without the bound on its level.
 
 ## State of the reduction R1 on Left to Solve
 
-- H1 and H3 are proved; H2 and H4 are open, each with further reductions.
+- H1 and H3 are proved on the site; H2 and H4 are open there, each with further reductions.
 - H2 (tile ⇒ one spectrum for all partners) is split into odd and even orders. Open: odd orders
-  with every prime squared and both sizes at least 5; (T2) for even orders.
+  with every prime squared and both sizes at least 5; (T2) for even orders. **Proved here for every
+  order**, `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`; its match with the
+  site's statement has not been checked.
 - H4 (spectral ⇒ tile) has two reductions. Open: from real to cyclic spectra, and "every nonempty
   spectral set of ℤ/M tiles", the question of the previous section for all orders at once.
 - An open pull request (89513) proposes the order 180; it had one approval of three and changes
@@ -263,7 +265,7 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 | File | Main declarations | Lengths | Source | Argument |
 |---|---|---|---|---|
 | `SpectralCanons` | `isSpectral_of_isTiling_of_card_sq_primeFactors_le_two` | at most two squared primes | I. Łaba, I. Londner, arXiv:2106.14042v3, Cor. 6.2 p. 26; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | taken, through PaperLib |
-| `CovenMeyerowitzConjecture` | `satisfiesT2_of_isTiling`, `covenMeyerowitzConjecture`, `isSpectral_of_isTiling` | all | W. Hu et al., arXiv:2609.14026v2, Thm 1.1 p. 2; P. Prajapati, arXiv:2609.22280v1, Thm 6 p. 6; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | the plan of the first with two steps of the second; the middle step is ours ([`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md)) |
+| `CovenMeyerowitzConjecture` | `satisfiesT2_of_isTiling`, `covenMeyerowitzConjecture`, `isSpectral_of_isTiling`, `exists_forall_isSpectralPair_of_isTiling` | all | W. Hu et al., arXiv:2609.14026v2, Thm 1.1 p. 2; P. Prajapati, arXiv:2609.22280v1, Thm 6 p. 6; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | the plan of the first with two steps of the second; the middle step is ours ([`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md)) |
 | `TilingTwoPrimeDivisor` | `cyclotomic_dvd_or_dvd_of_isTiling` | two prime factors | G. Kiss, I. Łaba, C. Marshall, G. Somlai, arXiv:2507.11672v2, Thm 1.12 p. 5 | another proof, for tiles only |
 
 **Spectral sets tile: at most two prime factors**

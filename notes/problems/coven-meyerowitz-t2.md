@@ -78,3 +78,7 @@ for each prime `q` of `d`. Take a prime `p` of `d`; `d' = d / p`.
 
 With (T1), known for tiles, a tile of `ℤ/N` has a spectrum (I. Łaba, J. London Math. Soc. 65 (2002), Thm
 1.5(i)). So tile ⇒ spectral for every length.
+
+That spectrum is read on the prime powers `s` with `Φ_s ∣ A(X)`. By step 1 they are those that the partner
+leaves, so all the partners of one set have one spectrum in common (`exists_forall_isSpectralPair_of_isTiling`).
+This is step H2 of the reduction of Fuglede's conjecture on the line ([fuglede-dim-1.md](fuglede-dim-1.md)).

@@ -13,6 +13,8 @@ every `n`:
   PaperLib's statement (`ZMod.CovenMeyerowitzConjecture`); `satisfiesT2_of_isTiling` is the same for one canon;
 * `TilingCanons.isSpectral_of_isTiling`: both are spectral. This is one half of Fuglede's conjecture on the
   cycles; the other half, spectral ⇒ tile, is open for a general `n`.
+* `TilingCanons.exists_forall_isSpectralPair_of_isTiling`: the partners `B` of one `A` have a spectrum in
+  common, a *universal spectrum* of `A`.
 
 `SpectralCanons.lean` has the same for `n` with at most two squared primes, from PaperLib alone, by an older and
 published theorem.
@@ -32,6 +34,8 @@ polynomials. From (T1), which PaperLib proves for tiles, and (T2) to a spectrum:
 * P. Prajapati, https://arxiv.org/abs/2609.22280v1, Thm 1 p. 1 and Thm 6 p. 6 (preprint).
 * I. Łaba, *The spectral set conjecture and multiplicative properties of roots of polynomials*, J. London Math.
   Soc. 65 (2002) 661–671, https://arxiv.org/abs/math/0010169, Thm 1.5(i) p. 3.
+* Universal spectra: J. C. Lagarias, S. Szabó, *Universal spectra and Tijdeman's conjecture on factorization of
+  cyclic groups*, J. Fourier Anal. Appl. 7 (2001) 63–70, https://arxiv.org/abs/math/0008132.
 -/
 
 @[expose] public section
@@ -101,5 +105,18 @@ theorem isSpectral_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) :
     TilingCanons.IsSpectral A ∧ TilingCanons.IsSpectral B :=
   ⟨isSpectral_of_isTiling_of_satisfiesT2 h (satisfiesT2_of_isTiling h),
     isSpectral_of_isTiling_of_satisfiesT2 h.symm (satisfiesT2_of_isTiling h.symm)⟩
+
+/-- **One spectrum for all partners.** All the sets `B` with `A ⊕ B = ℤ/n` have one spectrum in common: Łaba's
+spectrum is read on the prime powers `s` with `Φ_s ∣ B(X)`, which are those that `A` leaves. -/
+theorem exists_forall_isSpectralPair_of_isTiling (A : Finset (ZMod n)) :
+    ∃ Λ : Finset (ZMod n), ∀ B, IsTiling A B → IsSpectralPair B Λ := by
+  by_cases h0 : ∃ B, IsTiling A B
+  · obtain ⟨B₀, h₀⟩ := h0
+    refine ⟨t2DualSpectrum B₀, fun B h => ?_⟩
+    have hB : t2DualSpectrum B₀ = t2DualSpectrum B := by
+      rw [t2DualSpectrum_def, t2DualSpectrum_def, h₀.primePowCyclotomicDivisors_right_eq_sdiff,
+        h.primePowCyclotomicDivisors_right_eq_sdiff]
+    exact hB ▸ isSpectralPair_t2DualSpectrum h.satisfiesT1_right (satisfiesT2_of_isTiling h.symm)
+  · exact ⟨∅, fun B h => absurd ⟨B, h⟩ h0⟩
 
 end TilingCanons
