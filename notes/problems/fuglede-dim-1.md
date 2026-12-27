@@ -216,6 +216,9 @@ is proved with the equal splitting of a node, without the bound on its level.
   project `Er1c0v0/fuglede-cyclic-lean`; the argument is in [fuglede-large-prime.md](fuglede-large-prime.md),
   "Keeping one digit".
 - Proved: the same on `2 p² q²` pulses, `p < q` odd primes, so on 450 (`SpectralTwoPrimeSqPrimeSq.lean`).
+- Proved: the same on `4 q² r²` pulses, `q < r` odd primes, so on 900
+  (`SpectralFourPrimeSqPrimeSq.lean`). The size `3 r²` (75 on 900) is in `SpectralSaturatedPower.lean`, after
+  `Er1c0v0/fuglede-cyclic-lean`.
 - **Also computed: 15 onsets on 180, 21 onsets on 252** (before the Lean proof above). Uyar's route needs cofactor
   < p c: on 180, 20 is not below 15 (p = 3), nor 36 (p = 5), and his Theorems B and C do not reach
   180. Three scripts close both by computer: no 15-onset rhythm of ℤ/180 and no 21-onset rhythm
@@ -303,6 +306,8 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 | `SpectralPrimePowMulSquarefree` | `fugledeOnClock_prime_pow_mul_of_squarefree`, `fugledeOnClock_prime_pow_mul_prime_pow_mul` | `p^a m`; `p^e q^a m` under an inequality; `m` square-free | Uyar, Thm A p. 1, Thm C p. 2 | taken |
 | `SpectralTwoPowOddPrimeSq` | `fugledeOnClock_pow_two_mul_prime_mul_prime_sq`, `…_pow_three` | `2^a p q²`, `2^a < 3 q`; `2^a p q³`, `2^a < 2 q` | the general steps above; `36 p` is a case of `kbtit25/fuglede-zp2q2r-lean` (`p²q²r`) | put together here; statement not found for the other lengths |
 | `SpectralTwoPrimeSqPrimeSq` | `fugledeOnClock_two_mul_prime_sq_mul_prime_sq` | `2 p² q²` | statement: `kbtit25/fuglede-zp2q2r-lean`; the general steps above | another proof, from these steps |
+| `SpectralSaturatedPower` | `hasCommonComplement_of_card_eq_prime_mul_pow` | `u^k q² r^n`, size `q r^n` | `Er1c0v0`, `OddPowerCommon` (`odd_saturated`), for `u = 2` | taken |
+| `SpectralFourPrimeSqPrimeSq` | `hasCommonComplements_four_mul_prime_sq_mul_prime_sq`, `fugledeOnClock_four_mul_prime_sq_mul_prime_sq` | `4 q² r²` | statement: `Er1c0v0`, `Main` (`common_unitary`); the general steps above | put together here |
 | `SpectralLargePrime` | `HasCommonComplements.mul_of_squarefree`, `fugledeOnClock_mul_of_squarefree` | `M m`, primes of `m` above a bound for `M` | the step: Uyar, Prop. 7; the bound that does not grow: `Er1c0v0`, `ReductionBound.squarefree_tail`; primes that grow: Somlai, Prop. 3.2 p. 8, Thm 1.2 p. 3 | in the sources; statement not found for 72 m, 360 m, 600 m |
 
 ### Arguments with no source found
@@ -324,13 +329,11 @@ The search covers the sources above and those of [fuglede-large-prime.md](fugled
 
 ### What is missing
 
-Lengths that no theorem here covers, for spectral ⇒ tile, below 1000: 720 and 900. The sizes that no step
-settles are found by `scripts/fuglede_three_primes.py`.
+Below 1000 one length is left, 720, for spectral ⇒ tile. The sizes that no step settles are found by `scripts/fuglede_three_primes.py`.
 
 | Length | Size left | Why |
 |---|---|---|
-| 720 = 2⁴·3²·5 | 60 | digits would need `80 < 3·20` or `144 < 5·12`; one digit would need `20 < 3·2` or `12 < 5·2` |
-| 900 = 2²·3²·5² | 75 | digits would need `100 < 3·25` or `36 < 5·3`; one digit in base 3 asks for `25 < 3·5`. Tile ⇒ spectral is known, as for every length. Spectral ⇒ tile is in `Er1c0v0` (`common_unitary`) |
+| 720 = 2⁴·3²·5, spectral ⇒ tile | 60 | digits would need `80 < 3·20` or `144 < 5·12`; one digit would need `20 < 3·2` or `12 < 5·2` |
 
 The next ones are 1008 = 2⁴·3²·7 (84 onsets), 1080 = 2³·3³·5 (90), 1200, 1260, 1350 and 1440. For some of these
 the steps settle every size, or were not tried, and no theorem puts them together.
