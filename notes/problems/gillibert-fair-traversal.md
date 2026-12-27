@@ -1248,6 +1248,26 @@ exact but gave no test for one cycle: the answer changes with where the q points
 order that we could use. What is missing is the same as for the webs: one construction with a
 reason, for every p and r.
 
+*No placement of the q points makes one run safe (by script).* "Polygons along a progression"
+has a proof for large p because its conditions are inequalities between the gaps of q points
+of the circle, and the lattice argument places the points as near as wanted to any chosen
+figure. The same would work here if some figure of the q points gave one loop for a run
+whatever the exact numbers. The map of the paragraph above can be written out: when the q
+points go round the circle once in the order of the levels, with gaps g₁, …, g_q that add up to
+p, the loops of the run of u sites are the cycles of the map of ℤ/p that turns every gap inside
+itself by −u and then turns the circle by u (a residue at t past the start of a gap of length g
+moves by hg, h the least number with t + hg ≥ u).
+[`scripts/fair_pq_placements.cpp`](../../scripts/fair_pq_placements.cpp) checks this against
+the walk itself (2,000 random cases, no difference) and then draws placements at random, in any
+order of the levels, each tried about 30 times with the points and u moved by at most 0.4% of
+p: for q = 5 the best of 1,500 placements gives one loop in 15 tries of 30, and one loop comes
+in 20% of all tries; for q = 7, 10 of 29 and 16% (800 placements). When every gap divides u the
+map is the turn of the circle by u, one cycle because p is prime; with one gap that does not,
+one loop comes in 1,941 cases of 3,000, and with two in 1,472. So where a run gives one loop is
+decided by the exact numbers, a single gap out of fit is enough for that, and the proof of the
+polygons cannot be repeated with one run: a construction for one class on the line has to keep
+some freedom at the end, as the webs keep the choice of a closed walk.
+
 *Turning one site at a time, and a count of descents (the count on paper; the descents by
 script).* With one turn site the walk is one loop, with p − 1 straight sites. Make a straight
 site z a turn site: the walk then leaves (z, k) for the element that used to follow (z, k + 1).
