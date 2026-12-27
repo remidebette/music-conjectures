@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)`, for `q` odd `PSp(2m, q)`, and for `q > 2` `PSU(N, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_AC_twistedA` (`BCIUnitaryLie`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)`, `PSp(4, q)`, for `q` odd `PSp(2m, q)`, and for `q > 2` `PSU(N, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_ABC` (`BCISymplecticEven`) |
 | the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
@@ -188,9 +188,9 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)`, `q` odd (`BCISymplectic`), for `PSU(N, q)`, `N ≥ 3`, `q > 2` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_AC_twistedA`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)`, `q` odd (`BCISymplectic`), for `PSp(4, q)`, `q ≥ 4` even (`BCISymplecticEven`), for `PSU(N, q)`, `N ≥ 3`, `q > 2` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_ABC`).
 
-*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)` with `q` odd, `PSU(N, q)` with `q > 2`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)` with `q` odd, `PSp(4, q)`, `PSU(N, q)` with `q > 2`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -230,6 +230,13 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
     As `G` is the product of `T` and of the normaliser of `P v`, `r` does not divide the index of `T` in `G`. So `r` divides the order of the stabiliser of each point in `T`.
   - *A point fixed by some `P v`*: `U` has an orbit of 1 or `p` points, as `p²` does not divide `n`, and the commutators of `U` fix them (`IsPGroup.exists_forall_commutator_smul_eq`).
   - *The end* (`mem_of_irreducible`, `BCISymplecticSets`): the stabiliser of this point has the transvections with one centre and an element of order `r`, which keeps no subspace. So it has all the transvections, and it is the whole group.
+- `T = PSp(4, q)`, `q = 2^f ≥ 4`: proved in Lean with no hypothesis (`simplePrimeOnce_psp_four_two`, `BCISymplecticEven`). With `q` odd, these are all the groups `B_2(q)`.
+  The plan is that of `PSp(2m, q)`, `q` odd, with `r` a prime for which 2 has order `4f`, but two of its steps fail for `q` even. They are replaced in `BCISymplecticEvenGroup`.
+  - *`r` does not divide the index of `T` in `G`* (`not_dvd_index_range_of_two`). The graph automorphism does not permute the groups `P v`. But `G` permutes the Sylow 2-subgroups, of order `q^4`. If an element of order `r` normalises one,
+    it commutes with its centre, then with all of it. So it commutes with the elements of some `P v`, and then it permutes the groups `P u`, which are conjugate in `T`.
+  - *A point fixed by some `P v`* (`symplecticTransvection_mem_of_commutator_mem`). The group of the isometries that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v`, is commutative, so a larger 2-group is used:
+    that group with the transvections with a second centre `u`. It has an orbit of at most 4 points, as 8 does not divide `n`. For `q ≥ 8` the commutators of any subgroup of index 2 contain `P v`. This step holds in every even dimension.
+  - *For `q = 4`* the orders are enough: `n` divides 60, is at least 17, and `n − 1`, which is 19, 29 or 59, does not divide the order of `G`.
 - `T = PSU(N, q)`, `N ≥ 3`, `q = p^f > 2`: proved in Lean with no hypothesis (`simplePrimeOnce_lie_twistedA`, `BCIUnitaryLie`; `simplePrimeOnce_of_isUnitaryGroup`, `BCIUnitary`, for a unitary group given by its properties).
   The proof uses neither the full cycle nor a bound on `n`. Suppose that the square of each prime of `n` divides the order of `G`. The field has `q²` elements. For an isotropic vector `v`, let `Q v` be the group of the
   elements that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v` (`BCIUnitaryGroup`).

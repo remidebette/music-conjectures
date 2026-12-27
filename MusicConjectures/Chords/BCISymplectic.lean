@@ -11,7 +11,8 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Center
 
 The statement `SimplePrimeOnce T n` is proved for `T = PSp(2 m, q)`, `m ≥ 2`, `q` odd, with no
 hypothesis (`simplePrimeOnce_psp`). These are the groups `C_r(q)` of the classification
-(`simplePrimeOnce_lie_C`) and the groups `B_2(q)`, `q` odd (`simplePrimeOnce_lie_B_two`).
+(`simplePrimeOnce_lie_C`) and the groups `B_2(q)`, `q` odd (`simplePrimeOnce_lie_B_two`). For
+`PSp(4, q)`, `q` even, see `BCISymplecticEven.lean`.
 
 *Proof.* Let `q = p ^ f`, let `Γ` be the isometry group of an alternating form on a space `V` of
 dimension `N = 2 m`, and let `G` be 2-transitive on `n` points, with `T` as normal subgroup with
@@ -243,6 +244,42 @@ theorem dvd_card_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerate) [Nontri
   have h2 := (MulAction.stabilizer ω.isometryGroup v).index_dvd_card
   rwa [MulAction.index_stabilizer, h1, Set.ncard_compl, Set.ncard_singleton] at h2
 
+/-- A subgroup of the isometry group that has all the transvections with one centre, and whose order
+a large prime divides, is the whole group. -/
+theorem _root_.LinearMap.BilinForm.IsAlt.eq_top_of_forall_symplecticTransvection_mem (hω : ω.IsAlt)
+    (hnd : ω.Nondegenerate) (h2 : ∃ t : K, t ≠ 0 ∧ t ≠ 1) {p f r : ℕ} (hq : Nat.card K = p ^ f)
+    (hr : r.Prime) (hrp : ¬ r ∣ p)
+    (hri : ∀ i, 0 < i → i < f * Module.finrank K V → ¬ r ∣ p ^ i - 1)
+    {H : Subgroup ω.isometryGroup} (hrH : r ∣ Nat.card H) {v : V} (hv : v ≠ 0)
+    (hvH : ∀ s, hω.symplecticTransvection v s ∈ H) : H = ⊤ := by
+  have : Fact r.Prime := ⟨hr⟩
+  have : Finite V := Module.finite_of_finite K
+  have : Finite ω.isometryGroup := Finite.of_injective
+    (fun g : ω.isometryGroup => (g.1 : V → V)) fun g h hgh =>
+      Subtype.ext (LinearEquiv.ext (congrFun hgh))
+  obtain ⟨⟨A, hAH⟩, hA⟩ := exists_prime_orderOf_dvd_card' r hrH
+  have hAr : A ^ r = 1 := by
+    have := pow_orderOf_eq_one (⟨A, hAH⟩ : H)
+    rw [hA] at this
+    exact congrArg Subtype.val this
+  have hA1 : A.1 ≠ 1 := by
+    intro h3
+    have : (⟨A, hAH⟩ : H) = 1 := Subtype.ext (Subtype.ext h3)
+    rw [this, orderOf_one] at hA
+    exact hr.one_lt.ne hA
+  have hAr' : A.1 ^ r = 1 := congrArg Subtype.val hAr
+  have hall : ∀ u : V, u ≠ 0 → ∀ s, hω.symplecticTransvection u s ∈ H := fun u hu =>
+    ((hω.isTransvectionClosed_of_subgroup H).mem_of_irreducible hω h2 hnd hr
+      (isometryGroup_apply A) hAr'
+      (LinearEquiv.eq_bot_or_eq_top_of_pow_eq_one hq hr hrp hri hAr' hA1)
+      (fun w hw => ⟨(LinearEquiv.map_ne_zero_iff _).2 hw.1, fun s => by
+        rw [← hω.mul_symplecticTransvection_mul_inv]
+        exact H.mul_mem (H.mul_mem hAH (hw.2 s)) (H.inv_mem hAH)⟩) ⟨hv, hvH⟩ hu).2
+  exact hω.eq_top_of_symplecticTransvection_mem hnd fun u s => by
+    by_cases hu : u = 0
+    · rw [hu, hω.symplecticTransvection_zero_left]; exact H.one_mem
+    · exact hall u hu s
+
 /-- **The statement for the image of the isometry group of an alternating form**, in odd
 characteristic and in dimension at least 3, modulo scalars. -/
 theorem simplePrimeOnce_of_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
@@ -258,6 +295,8 @@ theorem simplePrimeOnce_of_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerat
   obtain ⟨p, hp⟩ := CharP.exists K
   have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
   have hpp : p.Prime := Fact.out
+  have h2' : ∃ t : K, t ≠ 0 ∧ t ≠ 1 :=
+    ⟨-1, neg_ne_zero.2 one_ne_zero, fun h0 => h2 (by linear_combination -h0)⟩
   have hp2 : p ≠ 2 := fun h0 => h2 (by
     subst h0; exact_mod_cast CharP.cast_eq_zero K 2)
   obtain ⟨f, hq⟩ : ∃ f : ℕ, Nat.card K = p ^ f := by
@@ -279,60 +318,20 @@ theorem simplePrimeOnce_of_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerat
       hω.exists_map_conj_eq_of_normal π hnd h2 hπ p y hu
     -- `r` does not divide the index
     obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
-    have hrN : ¬ r ∣ Nat.card (Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) := by
-      intro h3
-      obtain ⟨⟨y, hyN⟩, hy⟩ := exists_prime_orderOf_dvd_card' r h3
-      have hyr : y ^ r = 1 := by
-        have := pow_orderOf_eq_one (⟨y, hyN⟩ : Subgroup.normalizer
-          (hω.transvectionImage π v₀ : Set G))
-        rw [hy] at this
-        exact congrArg Subtype.val this
-      have hy1 : y ≠ 1 := by
-        rintro rfl
-        have : (⟨1, hyN⟩ : Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) = 1 := rfl
-        rw [this, orderOf_one] at hy
-        exact hr.one_lt.ne hy
-      refine hy1 ((Subgroup.eq_bot_iff_forall _).1 hcent y (Subgroup.mem_centralizer_iff.2 ?_))
-      intro s hs
-      obtain ⟨g, rfl⟩ : s ∈ π.range := hs
-      refine (hω.commute_of_map_conj_eq π hnd hdim hπ h2 hpp hq hr hrp hri hyr
-        (fun g _ u hu => ?_) hv₀ ?_ g).eq.symm
-      · obtain ⟨k, hk⟩ := hperm g hu
-        exact ⟨k.1 u, (LinearEquiv.map_ne_zero_iff _).2 hu, by
-          rw [hk, hω.map_conj_transvectionImage]⟩
-      · ext x
-        constructor
-        · rintro ⟨a, ha, rfl⟩
-          exact (Subgroup.mem_normalizer_iff.1 hyN a).1 ha
-        · intro hx
-          refine ⟨y⁻¹ * x * y, (Subgroup.mem_normalizer_iff.1 hyN _).2 ?_, ?_⟩
-          · rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x by group]
-          · change y * (y⁻¹ * x * y) * y⁻¹ = x
-            group
-    have hsup : Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) ⊔ π.range = ⊤ := by
-      refine eq_top_iff.2 fun y _ => ?_
-      obtain ⟨g, hg⟩ := hperm y hv₀
-      have h3 : (π g)⁻¹ * y ∈ Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) := by
-        have h4 : ∀ a, a ∈ hω.transvectionImage π v₀ ↔ y * a * y⁻¹ ∈
-            (hω.transvectionImage π v₀).map (MulAut.conj y).toMonoidHom := fun a =>
-          ⟨fun ha => ⟨a, ha, rfl⟩, fun ⟨b, hb, h5⟩ => (MulAut.conj y).injective h5 ▸ hb⟩
-        have h5 : ∀ a, a ∈ hω.transvectionImage π v₀ ↔ π g * a * (π g)⁻¹ ∈
-            (hω.transvectionImage π v₀).map (MulAut.conj (π g)).toMonoidHom := fun a =>
-          ⟨fun ha => ⟨a, ha, rfl⟩, fun ⟨b, hb, h5⟩ => (MulAut.conj (π g)).injective h5 ▸ hb⟩
-        refine Subgroup.mem_normalizer_iff.2 fun a => ?_
-        rw [h4 a, h5 ((π g)⁻¹ * y * a * ((π g)⁻¹ * y)⁻¹), hg]
-        rw [show π g * ((π g)⁻¹ * y * a * ((π g)⁻¹ * y)⁻¹) * (π g)⁻¹ = y * a * y⁻¹ by group]
-      have h4 : π g ∈ π.range := ⟨g, rfl⟩
-      have h5 := mul_mem (Subgroup.mem_sup_right h4 :
-        π g ∈ Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) ⊔ π.range)
-        (Subgroup.mem_sup_left h3)
-      rwa [mul_inv_cancel_left] at h5
-    exact fun h3 => hrN (h3.trans (by
-      have h4 := Subgroup.relIndex_sup_right
-        (H := Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) (K := π.range)
-      rw [hsup, Subgroup.relIndex_top_right] at h4
-      rw [h4]
-      exact Subgroup.relIndex_dvd_card _ _))
+    have hsup := Subgroup.normalizer_sup_eq_top_of_map_conj (S := π.range)
+      (U := hω.transvectionImage π v₀) fun y => by
+        obtain ⟨g, hg⟩ := hperm y hv₀
+        exact ⟨π g, ⟨g, rfl⟩, hg⟩
+    intro h3
+    obtain ⟨y, hyN, hyr, hy1⟩ := Subgroup.exists_mem_normalizer_pow_eq_one hr
+      (h3.trans (Subgroup.index_dvd_card_normalizer hsup))
+    refine hy1 ((Subgroup.eq_bot_iff_forall _).1 hcent y (Subgroup.mem_centralizer_iff.2 ?_))
+    rintro _ ⟨g, rfl⟩
+    refine (hω.commute_of_map_conj_eq π hnd hdim hπ h2' hpp hq hr hrp hri hyr
+      (fun g _ u hu => ?_) hv₀ (Subgroup.map_conj_eq_of_mem_normalizer hyN) g).eq.symm
+    obtain ⟨k, hk⟩ := hperm g hu
+    exact ⟨k.1 u, (LinearEquiv.map_ne_zero_iff _).2 hu, by
+      rw [hk, hω.map_conj_transvectionImage]⟩
   -- a point fixed by the transvections with some centre
   let U : Sylow p ω.isometryGroup := default
   obtain ⟨v, hv, hUv⟩ := exists_forall_apply_eq p U.isPGroup
@@ -345,30 +344,7 @@ theorem simplePrimeOnce_of_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerat
     obtain ⟨g, hg, h4⟩ := h3
     rw [← h4]
     exact hx g hg
-  -- an element of order `r`
-  obtain ⟨⟨A, hAH⟩, hA⟩ := exists_prime_orderOf_dvd_card' r (hrH x)
-  have hAr : A ^ r = 1 := by
-    have := pow_orderOf_eq_one (⟨A, hAH⟩ : MulAction.stabilizer ω.isometryGroup x)
-    rw [hA] at this
-    exact congrArg Subtype.val this
-  have hA1 : A.1 ≠ 1 := by
-    intro h3
-    have : (⟨A, hAH⟩ : MulAction.stabilizer ω.isometryGroup x) = 1 :=
-      Subtype.ext (Subtype.ext h3)
-    rw [this, orderOf_one] at hA
-    exact hr.one_lt.ne hA
-  have hAr' : A.1 ^ r = 1 := congrArg Subtype.val hAr
-  have hall : ∀ u : V, u ≠ 0 → ∀ s, hω.symplecticTransvection u s ∈ H := fun u hu =>
-    ((hω.isTransvectionClosed_of_subgroup H).mem_of_irreducible hω h2 hnd hr
-      (isometryGroup_apply A) hAr'
-      (LinearEquiv.eq_bot_or_eq_top_of_pow_eq_one hq hr hrp hri hAr' hA1)
-      (fun w hw => ⟨(LinearEquiv.map_ne_zero_iff _).2 hw.1, fun s => by
-        rw [← hω.mul_symplecticTransvection_mul_inv]
-        exact H.mul_mem (H.mul_mem hAH (hw.2 s)) (H.inv_mem hAH)⟩) ⟨hv, hvH⟩ hu).2
-  exact ⟨x, hω.eq_top_of_symplecticTransvection_mem hnd fun u s => by
-    by_cases hu : u = 0
-    · rw [hu, hω.symplecticTransvection_zero_left]; exact H.one_mem
-    · exact hall u hu s⟩
+  exact ⟨x, hω.eq_top_of_forall_symplecticTransvection_mem hnd h2' hq hr hrp hri (hrH x) hv hvH⟩
 
 end Isometry
 

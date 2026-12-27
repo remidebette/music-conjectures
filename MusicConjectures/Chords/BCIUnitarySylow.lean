@@ -372,39 +372,14 @@ theorem not_dvd_index_range [Finite G] [hN : π.range.Normal]
     have : Finite (MulAction.orbit (unitaryRadical h Γ v) (Q u)) :=
       (Set.finite_range _).to_subtype
     exact hPv.card_orbit (Q u)
-  have hmem : ∀ y ∈ Subgroup.normalizer (Q v : Set G),
-      (Q v).map (MulAut.conj y).toMonoidHom = Q v := by
-    intro y hy
-    ext x
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 hy a).1 ha
-    · intro hx
-      refine ⟨y⁻¹ * x * y, (Subgroup.mem_normalizer_iff.1 hy _).2 ?_, ?_⟩
-      · rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x by group]
-      · change y * (y⁻¹ * x * y) * y⁻¹ = x
-        group
   have hmap : ∀ (A : Subgroup G) (a b : G), (A.map (MulAut.conj a).toMonoidHom).map
       (MulAut.conj b).toMonoidHom = A.map (MulAut.conj (b * a)).toMonoidHom := fun A a b => by
     rw [Subgroup.map_map, map_mul]; rfl
   refine not_dvd_index_of_opposite hS hr hrp ?_ ?_ O ha ?_ (fun A hA => hA.1) fun A hA => hA.2
   · -- `G` is the product of the normaliser and the image
-    refine eq_top_iff.2 fun y _ => ?_
+    refine Subgroup.normalizer_sup_eq_top_of_map_conj fun y => ?_
     obtain ⟨g, hg⟩ := exists_map_conj_eq π hπ p hU hΓ hdim hv hvv y
-    have h1 : (Q v).map (MulAut.conj ((π g)⁻¹ * y)).toMonoidHom = Q v := by
-      rw [← hmap]
-      change (((unitaryRadical h Γ v).map π).map (MulAut.conj y).toMonoidHom).map _ = _
-      rw [hg, hmap, inv_mul_cancel, map_one]
-      exact Subgroup.map_id _
-    have h2 : (π g)⁻¹ * y ∈ Subgroup.normalizer (Q v : Set G) := by
-      refine Subgroup.mem_normalizer_iff.2 fun a => ⟨fun ha => ?_, fun ha => ?_⟩
-      · rw [← h1]; exact ⟨a, ha, rfl⟩
-      · rw [← h1] at ha
-        obtain ⟨b, hb, h3⟩ := ha
-        rwa [← (MulAut.conj ((π g)⁻¹ * y)).injective h3]
-    have h3 := mul_mem (Subgroup.mem_sup_right (⟨g, rfl⟩ : π g ∈ π.range) :
-      π g ∈ Subgroup.normalizer (Q v : Set G) ⊔ π.range) (Subgroup.mem_sup_left h2)
-    rwa [mul_inv_cancel_left] at h3
+    exact ⟨π g, ⟨g, rfl⟩, hg⟩
   · -- an element of order `r` that normalises `Q v` commutes with it
     intro y hy hyN x hx
     obtain ⟨b, hb⟩ := IsPGroup.iff_card.1 (hPv.map π)
@@ -413,12 +388,13 @@ theorem not_dvd_index_range [Finite G] [hN : π.range.Normal]
       exact lt_of_le_of_lt (Nat.card_le_card_of_surjective _
         (π.subgroupMap_surjective (unitaryRadical h Γ v))) (hΓ.card_unitaryRadical_lt hU hv hvv)
     exact commute_of_card_eq_prime_pow hp.out hr hrp (fun i h2 h3 =>
-      hri i h2 (lt_of_le_of_lt (Nat.pow_le_pow_right hp.out.pos h3) h1)) hy hb (hmem y hyN) hx
+      hri i h2 (lt_of_le_of_lt (Nat.pow_le_pow_right hp.out.pos h3) h1)) hy hb
+      (Subgroup.map_conj_eq_of_mem_normalizer hyN) hx
   · -- the normaliser permutes the opposite groups
     rintro y hy _ ⟨⟨s, rfl⟩, h1⟩
     refine ⟨⟨y * s, hmap _ _ _⟩, ?_⟩
     have h2 := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) h1
-    rw [Subgroup.map_sup, hmem y hy] at h2
+    rw [Subgroup.map_sup, Subgroup.map_conj_eq_of_mem_normalizer hy] at h2
     refine le_trans (fun x hx => ?_) h2
     refine ⟨y⁻¹ * x * y, ?_, ?_⟩
     · have := hN.conj_mem x hx y⁻¹

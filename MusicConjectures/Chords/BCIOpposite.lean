@@ -95,6 +95,53 @@ theorem commute_of_card_eq_prime_pow {p f r : ℕ} (hp : p.Prime) (hr : r.Prime)
     (by rw [Subgroup.card_bot, pow_zero])
     (fun x hx => (Subgroup.mem_bot.1 hx) ▸ Commute.one_right y) hx
 
+/-! ### Frattini's argument -/
+
+theorem Subgroup.map_conj_eq_of_mem_normalizer {U : Subgroup G} {y : G}
+    (hy : y ∈ Subgroup.normalizer (U : Set G)) : U.map (MulAut.conj y).toMonoidHom = U :=
+  Subgroup.mem_normalizer_iff_map_conj_eq.1 hy
+
+/-- If the conjugates of `U` in `G` are its conjugates by elements of `S`, then `G` is the product
+of the normaliser of `U` and `S`. -/
+theorem Subgroup.normalizer_sup_eq_top_of_map_conj {S U : Subgroup G}
+    (h : ∀ y : G, ∃ s ∈ S,
+      U.map (MulAut.conj y).toMonoidHom = U.map (MulAut.conj s).toMonoidHom) :
+    Subgroup.normalizer (U : Set G) ⊔ S = ⊤ := by
+  refine eq_top_iff.2 fun y _ => ?_
+  obtain ⟨s, hs, h1⟩ := h y
+  have h2 : s⁻¹ * y ∈ Subgroup.normalizer (U : Set G) := by
+    refine Subgroup.mem_normalizer_iff_map_conj_eq.2 ?_
+    have h3 : ∀ a b : G, (U.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
+        U.map (MulAut.conj (b * a)).toMonoidHom := fun a b => by
+      rw [Subgroup.map_map, map_mul]; rfl
+    change U.map (MulAut.conj (s⁻¹ * y)).toMonoidHom = U
+    rw [← h3, h1, h3, inv_mul_cancel, map_one]
+    exact Subgroup.map_id _
+  have h3 := mul_mem (Subgroup.mem_sup_right hs : s ∈ Subgroup.normalizer (U : Set G) ⊔ S)
+    (Subgroup.mem_sup_left h2)
+  rwa [mul_inv_cancel_left] at h3
+
+/-- If `G` is the product of a normal subgroup `S` and the normaliser of `U`, the index of `S`
+divides the order of the normaliser. -/
+theorem Subgroup.index_dvd_card_normalizer [Finite G] {S U : Subgroup G} [S.Normal]
+    (hG : Subgroup.normalizer (U : Set G) ⊔ S = ⊤) :
+    S.index ∣ Nat.card (Subgroup.normalizer (U : Set G)) := by
+  have h4 := Subgroup.relIndex_sup_right (H := Subgroup.normalizer (U : Set G)) (K := S)
+  rw [hG, Subgroup.relIndex_top_right] at h4
+  rw [h4]
+  exact Subgroup.relIndex_dvd_card _ _
+
+/-- A prime that divides the order of the normaliser of `U` is the order of an element of it. -/
+theorem Subgroup.exists_mem_normalizer_pow_eq_one [Finite G] {U : Subgroup G} {r : ℕ}
+    (hr : r.Prime) (h : r ∣ Nat.card (Subgroup.normalizer (U : Set G))) :
+    ∃ y ∈ Subgroup.normalizer (U : Set G), y ^ r = 1 ∧ y ≠ 1 := by
+  have : Fact r.Prime := ⟨hr⟩
+  obtain ⟨⟨y, hyU⟩, hy⟩ := exists_prime_orderOf_dvd_card' r h
+  rw [Subgroup.orderOf_mk] at hy
+  exact ⟨y, hyU, hy ▸ pow_orderOf_eq_one y, fun h1 => hr.one_lt.ne (by rw [← hy, h1, orderOf_one])⟩
+
+/-! ### Opposite subgroups -/
+
 /-- **The normaliser of a subgroup with an opposite.** -/
 theorem not_dvd_card_normalizer_of_opposite [Finite G] {S U : Subgroup G}
     (hS : Subgroup.centralizer (S : Set G) = ⊥) {p r a : ℕ} (hr : r.Prime) (hrp : ¬ r ∣ p)
@@ -108,11 +155,7 @@ theorem not_dvd_card_normalizer_of_opposite [Finite G] {S U : Subgroup G}
   classical
   intro h
   have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨⟨y, hyU⟩, hy⟩ := exists_prime_orderOf_dvd_card' r h
-  have hyr : y ^ r = 1 := by
-    have := pow_orderOf_eq_one (⟨y, hyU⟩ : Subgroup.normalizer (U : Set G))
-    rw [hy] at this
-    exact congrArg Subtype.val this
+  obtain ⟨y, hyU, hyr, hy1⟩ := Subgroup.exists_mem_normalizer_pow_eq_one hr h
   -- `y` keeps an element of `O`
   have : Finite O := Nat.finite_of_card_ne_zero (hO ▸ pow_ne_zero a fun h0 =>
     hrp (h0 ▸ dvd_zero r))
@@ -166,12 +209,8 @@ theorem not_dvd_card_normalizer_of_opposite [Finite G] {S U : Subgroup G}
   have h3 : U ⊔ V.1 ≤ Subgroup.centralizer {y} := sup_le
     (fun x hx => Subgroup.mem_centralizer_singleton_iff.2 (hU y hyr hyU x hx).eq.symm)
     (fun x hx => Subgroup.mem_centralizer_singleton_iff.2 (h2 x hx).eq.symm)
-  have h4 : y = 1 := (Subgroup.eq_bot_iff_forall _).1 hS y (Subgroup.mem_centralizer_iff.2
-    fun x hx => Subgroup.mem_centralizer_singleton_iff.1 (h3 (hOS V V.2 hx)))
-  subst h4
-  have h5 : (⟨1, hyU⟩ : Subgroup.normalizer (U : Set G)) = 1 := rfl
-  rw [h5, orderOf_one] at hy
-  exact hr.one_lt.ne hy
+  exact hy1 ((Subgroup.eq_bot_iff_forall _).1 hS y (Subgroup.mem_centralizer_iff.2
+    fun x hx => Subgroup.mem_centralizer_singleton_iff.1 (h3 (hOS V V.2 hx))))
 
 /-- **The index of a normal subgroup that has two opposite subgroups.** -/
 theorem not_dvd_index_of_opposite [Finite G] {S U : Subgroup G} [S.Normal]
@@ -183,8 +222,5 @@ theorem not_dvd_index_of_opposite [Finite G] {S U : Subgroup G} [S.Normal]
       V.map (MulAut.conj y).toMonoidHom ∈ O)
     (hOc : ∀ V ∈ O, ∃ s : G, V = U.map (MulAut.conj s).toMonoidHom)
     (hOS : ∀ V ∈ O, S ≤ U ⊔ V) : ¬ r ∣ S.index := fun h =>
-  not_dvd_card_normalizer_of_opposite hS hr hrp hU O hO hOU hOc hOS (h.trans (by
-    have h4 := Subgroup.relIndex_sup_right (H := Subgroup.normalizer (U : Set G)) (K := S)
-    rw [hG, Subgroup.relIndex_top_right] at h4
-    rw [h4]
-    exact Subgroup.relIndex_dvd_card _ _))
+  not_dvd_card_normalizer_of_opposite hS hr hrp hU O hO hOU hOc hOS
+    (h.trans (Subgroup.index_dvd_card_normalizer hG))

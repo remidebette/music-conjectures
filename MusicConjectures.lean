@@ -215,6 +215,8 @@ public import MusicConjectures.Chords.BCIMaximumOrder
 public import MusicConjectures.Chords.BCIOpposite
 public import MusicConjectures.Chords.BCISymplectic
 public import MusicConjectures.Chords.BCISymplecticAutomorphisms
+public import MusicConjectures.Chords.BCISymplecticEven
+public import MusicConjectures.Chords.BCISymplecticEvenGroup
 public import MusicConjectures.Chords.BCISymplecticSets
 public import MusicConjectures.Chords.BCISymplecticSylow
 public import MusicConjectures.Chords.BCIUnitary

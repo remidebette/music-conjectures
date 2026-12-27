@@ -228,7 +228,7 @@ end Permute
 
 /-- **An element of large prime order that permutes the groups of transvections, and keeps one,
 commutes with all of them.** -/
-theorem commute_of_map_conj_eq [Finite K] (h2 : (2 : K) ≠ 0) {p f r : ℕ} (hp : p.Prime)
+theorem commute_of_map_conj_eq [Finite K] (h2 : ∃ t : K, t ≠ 0 ∧ t ≠ 1) {p f r : ℕ} (hp : p.Prime)
     (hq : Nat.card K = p ^ f) (hr : r.Prime) (hrp : ¬ r ∣ p)
     (hri : ∀ i, 0 < i → i < f * Module.finrank K V → ¬ r ∣ p ^ i - 1) {y : G} (hy : y ^ r = 1)
     (hperm : ∀ g : G, g = y ∨ g = y⁻¹ → ∀ u : V, u ≠ 0 → ∃ u', u' ≠ 0 ∧

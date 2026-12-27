@@ -473,7 +473,7 @@ theorem le_unitaryRadical [Finite K] [FiniteDimensional K V] (p : ℕ) [Fact p.P
   have hall : ∀ y, h v y = 0 → y ∈ W := by
     by_cases hxx : h x x = 0
     · exact hWz x hx hxx hxv
-    -- all the vectors orthogonal to `v` are in the span of `x` and `v`, or there is an isotropic one
+    -- all the vectors orthogonal to `v` are in the span of `x`, `v`, or one is isotropic
     by_cases hz : ∃ z, h v z = 0 ∧ h z z = 0 ∧ z ∉ Submodule.span K {v}
     · obtain ⟨z, hvz, hzz, hzv⟩ := hz
       by_cases hzx : h z x = 0

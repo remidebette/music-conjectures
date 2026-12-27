@@ -7,7 +7,7 @@ public import TauCeti.LinearAlgebra.BilinearForm.Isometry.Transvection
 /-!
 # Sets of centres of symplectic transvections
 
-Let `ω` be an alternating form on a vector space over a field of characteristic other than 2. The
+Let `ω` be an alternating form on a vector space over a field with more than 2 elements. The
 vectors `v ≠ 0` for which a given subgroup of the isometry group contains all the transvections
 `x ↦ x + r ω(v, x) v` form a set closed under multiples, and under the sum of two vectors that are
 not orthogonal (`LinearMap.BilinForm.IsTransvectionClosed`,
@@ -62,7 +62,18 @@ theorem Linked.symm {S : Set V} {x y : V} (h : Linked ω S x y) : Linked ω S y 
 
 namespace IsTransvectionClosed
 
-variable {S : Set V} (hω : ω.IsAlt) (hS : IsTransvectionClosed ω S) (h2 : (2 : K) ≠ 0)
+omit [AddCommGroup V] [Module K V] in
+/-- In a field with more than 2 elements, `a + s b ≠ 0` for some `s ≠ 0`, if `a ≠ 0`. -/
+theorem _root_.exists_ne_zero_add_mul_ne_zero (h2 : ∃ t : K, t ≠ 0 ∧ t ≠ 1) {a : K} (ha : a ≠ 0)
+    (b : K) : ∃ s : K, s ≠ 0 ∧ a + s * b ≠ 0 := by
+  obtain ⟨t, ht0, ht1⟩ := h2
+  by_cases h : a + b = 0
+  · refine ⟨t, ht0, fun h' => mul_ne_zero ha (sub_ne_zero.2 (Ne.symm ht1)) ?_⟩
+    linear_combination h' - t * h
+  · exact ⟨1, one_ne_zero, by rwa [one_mul]⟩
+
+variable {S : Set V} (hω : ω.IsAlt) (hS : IsTransvectionClosed ω S)
+  (h2 : ∃ t : K, t ≠ 0 ∧ t ≠ 1)
 include hω hS h2
 
 omit hω in
@@ -72,11 +83,7 @@ theorem linked_step {x y z : V} (hy : y ∈ S) (h : Linked ω S x y) (hyz : ω y
   by_cases h5 : ω w z = 0
   swap
   · exact ⟨w, hw, h3, h5⟩
-  obtain ⟨t, ht, h6⟩ : ∃ t : K, t ≠ 0 ∧ ω w x + t * ω y x ≠ 0 := by
-    by_contra! hc
-    have h7 := hc 1 one_ne_zero
-    have h8 := hc (-1) (neg_ne_zero.2 one_ne_zero)
-    exact h3 ((mul_eq_zero.1 (by linear_combination h7 + h8 : 2 * ω w x = 0)).resolve_left h2)
+  obtain ⟨t, ht, h6⟩ := exists_ne_zero_add_mul_ne_zero h2 h3 (ω y x)
   refine ⟨w + t • y, hS.add_mem w hw _ (hS.smul_mem y hy t ht) ?_, ?_, ?_⟩
   · rw [map_smul, smul_eq_mul]; exact mul_ne_zero ht h4
   · simpa using h6
@@ -114,11 +121,7 @@ theorem add_mem_of_linked {x y z' : V} (hx : x ∈ S) (hy : y ∈ S) (hz' : z' �
         · simp [hω.self_eq_zero]
         · simpa [h5] using hsymm hd
       · exact ⟨z, hz, rfl, rfl, h5⟩
-    obtain ⟨s, hs, h5⟩ : ∃ s : K, s ≠ 0 ∧ ω z y + s * ω z' y ≠ 0 := by
-      by_contra! hc
-      have h7 := hc 1 one_ne_zero
-      have h8 := hc (-1) (neg_ne_zero.2 one_ne_zero)
-      exact hb ((mul_eq_zero.1 (by linear_combination h7 + h8 : 2 * ω z y = 0)).resolve_left h2)
+    obtain ⟨s, hs, h5⟩ := exists_ne_zero_add_mul_ne_zero h2 hb (ω z' y)
     refine ⟨z₁ + s • z', hS.add_mem z₁ hz₁ _ (hS.smul_mem z' hz' s hs) ?_, ?_, ?_, ?_⟩
     · rw [map_smul, smul_eq_mul]; exact mul_ne_zero hs h4
     · simpa [h1, hc] using ha
