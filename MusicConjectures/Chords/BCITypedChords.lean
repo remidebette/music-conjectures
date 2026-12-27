@@ -51,6 +51,38 @@ theorem pieceCard_eq_of_webIso {a b : Equiv.Perm (ZMod n)}
   · intro u _
     simp
 
+omit [NeZero n] in
+/-- A permutation of the notes that carries each class into a class gives a permutation of the
+classes. -/
+theorem exists_classPerm [NeZero M] (c : Equiv.Perm (ZMod n))
+    (hc : ∀ x y, π x = π y → π (c x) = π (c y)) :
+    ∃ γ : Equiv.Perm (ZMod M), ∀ x, γ (π x) = π (c x) := by
+  have hsurj : Function.Surjective π := ZMod.ringHom_surjective π
+  have h1 : Function.Surjective fun r => π (c (Function.surjInv hsurj r)) := fun r => by
+    obtain ⟨x, rfl⟩ := hsurj r
+    refine ⟨π (c.symm x), ?_⟩
+    have h2 := hc _ (c.symm x) (Function.surjInv_eq hsurj (π (c.symm x)))
+    simpa using h2
+  exact ⟨Equiv.ofBijective _ (Finite.surjective_iff_bijective.1 h1), fun x =>
+    hc _ _ (Function.surjInv_eq hsurj (π x))⟩
+
+/-- An isomorphism of webs that keeps the classes of points keeps those of lines, if the numbers of
+notes in the pieces have no period. -/
+theorem exists_linePerm [NeZero M] {a b : Equiv.Perm (ZMod n)}
+    (hper : ∀ p, (∀ r, pieceCard π B (r + p) = pieceCard π B r) → p = 0)
+    (hcard : ∀ y z, pieceCard π B (π (b z) - π (a y)) = pieceCard π A (π z - π y)) :
+    ∃ β : Equiv.Perm (ZMod M), ∀ z, β (π z) = π (b z) := by
+  refine exists_classPerm b fun z z' h => ?_
+  refine sub_eq_zero.1 (hper (π (b z) - π (b z')) fun r => ?_)
+  obtain ⟨y, hy⟩ := ZMod.ringHom_surjective π (π (b z') - r)
+  have h1 := hcard (a.symm y) z
+  have h2 := hcard (a.symm y) z'
+  rw [Equiv.apply_symm_apply, hy] at h1 h2
+  rw [h] at h1
+  rw [sub_sub_cancel] at h2
+  rw [h2, ← h1]
+  congr 1; ring
+
 /-- A chord is *typed* when, up to a translation, whether `x` is in it depends only on the class of
 `x` modulo `M` and on whether `M x = 0`. -/
 def IsTyped (π : ZMod n →+* ZMod M) (A : Finset (ZMod n)) : Prop :=
@@ -149,26 +181,8 @@ theorem affineEquiv_of_isTyped (hM : M.Prime) (hA : IsTyped π A) (hB : IsTyped 
     rw [h2, map_zero]
   have hcard := pieceCard_eq_of_webIso (π := π) hab ha
   -- the isomorphism on the classes
-  have hperm : ∀ c : Equiv.Perm (ZMod n), (∀ x y, π x = π y → π (c x) = π (c y)) →
-      ∃ γ : Equiv.Perm (ZMod M), ∀ x, γ (π x) = π (c x) := fun c hc => by
-    have h1 : Function.Surjective fun r => π (c (Function.surjInv hsurj r)) := fun r => by
-      obtain ⟨x, rfl⟩ := hsurj r
-      refine ⟨π (c.symm x), ?_⟩
-      have h2 := hc _ (c.symm x) (Function.surjInv_eq hsurj (π (c.symm x)))
-      simpa using h2
-    exact ⟨Equiv.ofBijective _ (Finite.surjective_iff_bijective.1 h1), fun x =>
-      hc _ _ (Function.surjInv_eq hsurj (π x))⟩
-  obtain ⟨α, hα⟩ := hperm a fun x y h => (ha x y).1 h
-  obtain ⟨β, hβ⟩ := hperm b fun z z' h => by
-    refine (sub_eq_zero.1 (hper hB hpB (π (b z) - π (b z')) fun r => ?_))
-    obtain ⟨y, hy⟩ := hsurj (π (b z') - r)
-    have h1 := hcard (a.symm y) z
-    have h2 := hcard (a.symm y) z'
-    rw [Equiv.apply_symm_apply, hy] at h1 h2
-    rw [h] at h1
-    rw [sub_sub_cancel] at h2
-    rw [h2, ← h1]
-    congr 1; ring
+  obtain ⟨α, hα⟩ := exists_classPerm (π := π) a fun x y h => (ha x y).1 h
+  obtain ⟨β, hβ⟩ := exists_linePerm (π := π) (hper hB hpB) hcard
   obtain ⟨t, s, ht, h1⟩ := exists_affine_of_coloured hM (hper hA hpA) (α := α) (β := β)
     (τ' := pieceCard π B) fun y z => by
       obtain ⟨y, rfl⟩ := hsurj y
