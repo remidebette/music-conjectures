@@ -3,6 +3,10 @@
 # ///
 """Two steps equal to their own opposite, 4 n elements, n even: three tours for the choices that no theorem settles.
 
+Kept as a record: MusicConjectures/Paths/SquareBundleAll.lean now settles every group with two such steps. The Lean files
+FibreCorner, FibreDirect, FibreEven, FibreSquare, FibreOpposite, FibreStairs, OwnOppositeLayers, OwnPattern and OwnSheets
+that this family of scripts names are in the git history only.
+
 K is 0, a, b, a + b. The graph of s and r on the quotient by K splits into two Hamilton cycles C0, C1, which lift to
 the group. A run of switches along the fibres joins the lifts of one, single switches those of the other, and the
 switches form a tree on the fibres (FibreOdd.lean, FibreEven.lean). Two ways are tried for each choice:

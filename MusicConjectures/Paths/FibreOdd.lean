@@ -16,6 +16,9 @@ more, the edges split into three Hamilton cycles.
 The graph of the quotient by `K` has four neighbours, and splits into two Hamilton cycles by the
 theorem of Bermond, Favaron and Maheo (`FourNeighbours.lean`). They lift to `A`. Switches along
 the fibres then join their lifts and the cycles `0`, `a`, `a + b`, `b`. The method is our own.
+
+`SquareBundleAll.lean` has the theorem for every size, by another way. It uses the lifts of this
+file (`exists_wheels`) and `isHamiltonDecomposableInto_of_class`.
 -/
 
 @[expose] public section
@@ -545,18 +548,18 @@ theorem closure_class {K : AddSubgroup A} {s r : A} (hK : Fibre K a b)
   | add x y _ _ h1 h2 => exact add_mem (h1 trivial) (h2 trivial)
   | neg x _ h1 => exact neg_mem (h1 trivial)
 
+/-- `K` has four elements. -/
+theorem card_fibreGroup {K : AddSubgroup A} (hK : Fibre K a b) : Nat.card K = 4 := by
+  have h1 : (K : Set A) = Set.range (spot a b) := Set.ext fun z =>
+    (hK.mem z).trans ⟨fun ⟨v, hv⟩ => ⟨v, hv.symm⟩, fun ⟨v, hv⟩ => ⟨v, hv.symm⟩⟩
+  change Nat.card (K : Set A) = 4
+  rw [h1, Nat.card_congr (Equiv.ofInjective _ hK.inj).symm, Nat.card_fin]
+
 /-- The quotient has a quarter of the elements. -/
 theorem card_quotient [Finite A] {K : AddSubgroup A} (hK : Fibre K a b)
     (card : Nat.card A = 4 * n) : Nat.card (A ⧸ K) = n := by
-  have cK : Nat.card K = 4 := by
-    have h1 : (K : Set A) = Set.range (spot a b) := Set.ext fun z =>
-      (hK.mem z).trans ⟨fun ⟨v, hv⟩ => ⟨v, hv.symm⟩, fun ⟨v, hv⟩ => ⟨v, hv.symm⟩⟩
-    have : Nat.card (Set.range (spot a b)) = Nat.card (Fin 4) :=
-      Nat.card_congr (Equiv.ofInjective _ hK.inj).symm
-    rw [Nat.card_fin, ← h1] at this
-    exact this
   have := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup K
-  rw [cK, card] at this
+  rw [card_fibreGroup hK, card] at this
   omega
 
 /-- **Two Hamilton cycles of the quotient, lifted.** `C₁` and `C₂` share out the edges of the

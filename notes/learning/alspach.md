@@ -206,19 +206,22 @@ Three things change.
   six when all are.
 
 - *Look from above.* Put together the places that two steps of that last kind reach: they make groups of four.
-  Seen from above, each group is one point, and each point has four neighbours. There two tours are known. Each
-  of them comes back to the places as two or four closed walks, and small exchanges inside the groups of four
-  join them.
+  Seen from above, each group is one point, and each point has four neighbours most of the time. There two tours
+  are known. Cut the second one at one move. Back in the places, it is four strands, and moves inside the groups
+  at its two ends tie them into one tour. What is left is a ring of squares, which is shared out for a few small
+  sizes. Two squares can then be put in where both colours pass: the first one mixes the strands and the second
+  one brings them back. So the small sizes give all the others.
 
-With four or six steps of that last kind, three tours always exist. With two of them, they exist when the number
-of places is four times an odd number, 28 or more. The other cases with two, or none, are proved for the most
-part, and the problem note counts what is left. A preprint claims all of it, and is unconfirmed (step 6).
+With two, four or six steps of that last kind, three tours always exist. With none, most cases are proved, and
+the problem note says what is left. A preprint claims all of it, and is unconfirmed (step 6). The idea of the ring
+of squares is from that preprint; the proof in Lean is our own.
 
 **Play.** Take the notes C, E♭, G♭ and A in two octaves, eight places. The steps are "up or down a minor third"
 and "change octave". Walk through all eight places and come back, with moves of both kinds.
 
 **Read.** Lean, in `MusicConjectures/Paths/`: `StepBlocks.lean` for the block that repeats,
-`FourOwnOpposites.lean` and `SixOwnOpposites.lean` for the last kind of step. Only the heads of the files.
+`SquareBundle.lean`, `FourOwnOpposites.lean` and `SixOwnOpposites.lean` for the last kind of step. Only the heads
+of the files.
 
 **Question.** A place has six neighbours, and two of the steps are their own opposite. How many steps are there
 in all? *Answer: four. The two give one neighbour each, and the two others give two each.*

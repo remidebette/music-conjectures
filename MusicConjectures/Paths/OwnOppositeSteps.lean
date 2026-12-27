@@ -94,6 +94,19 @@ structure Apart {ν : ℕ} (u : Fin ν → A) (a b : A) : Prop where
   b0 : b ≠ 0
   ne : a ≠ b
 
+theorem Apart.of_nodup {s r a b : A} (a0 : a ≠ 0) (b0 : b ≠ 0)
+    (six : [s, -s, r, -r, a, b].Nodup) : Apart ![s, r] a b := by
+  have ab : a ≠ b := by simp at six; tauto
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at six
+  have s0 : s ≠ 0 := by rintro rfl; simp at six
+  have r0 : r ≠ 0 := by rintro rfl; simp at six
+  refine ⟨?_, ?_, ?_, ?_, a0, b0, ab⟩
+  · rintro ⟨i, d⟩ ⟨j, d'⟩ h
+    fin_cases i <;> fin_cases j <;> cases d <;> cases d' <;> simp at h ⊢ <;> tauto
+  all_goals intro i; fin_cases i
+  exacts [s0, r0, ⟨six.1.2.2.2.1, six.2.1.2.2.1⟩, ⟨six.2.2.1.2.1, six.2.2.2.1.1⟩,
+    ⟨six.1.2.2.2.2, six.2.1.2.2.2⟩, ⟨six.2.2.1.2.2, six.2.2.2.1.2⟩]
+
 /-- The moves along the steps `u` and round the cycles are the edges of the graph. -/
 theorem moves {ν : ℕ} {u : Fin ν → A} {a b : A} (ha : a + a = 0) (hb : b + b = 0)
     (six : Apart u a b) {Q : Equiv.Perm A}

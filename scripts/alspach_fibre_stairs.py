@@ -3,6 +3,10 @@
 # ///
 """Two steps equal to their own opposite, 4 n elements, n even: a start that serves for a step of even index.
 
+Kept as a record: MusicConjectures/Paths/SquareBundleAll.lean now settles every group with two such steps. The Lean files
+FibreCorner, FibreDirect, FibreEven, FibreSquare, FibreOpposite, FibreStairs, OwnOppositeLayers, OwnPattern and OwnSheets
+that this family of scripts names are in the git history only.
+
 K is 0, a, b, a + b. The quotient by K is laid out in C columns, the cosets of the multiples of r, with L classes each;
 s goes from a column to the next one, and C s = g r. So r has index C, and s has index D = gcd(g, L). The colours start
 as the columns (r) and the rows (s). One square is switched between any two neighbour columns, at the heights

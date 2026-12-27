@@ -3,6 +3,10 @@
 # ///
 """Three tours on a finite quotient, for the neighbours s, -s, r, -r, a, b with 2 a = 2 b = 0.
 
+Kept as a record: MusicConjectures/Paths/SquareBundleAll.lean now settles every group with two such steps. The Lean files
+FibreCorner, FibreDirect, FibreEven, FibreSquare, FibreOpposite, FibreStairs, OwnOppositeLayers, OwnPattern and OwnSheets
+that this family of scripts names are in the git history only.
+
 A choice of steps is a lattice L of relations: the (x, y, i, j) with x s + y r + i a + j b = 0. A pattern is
 three closed walks that share out the edges of the group of a larger lattice M. The walk c closes with a sum of
 moves v(c) in M. When each v(c) generates M modulo L, the pattern gives three Hamilton cycles for the choice
