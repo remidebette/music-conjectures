@@ -13,7 +13,8 @@ notes on square and on hexagonal pads (proved). They do not link all Hamiltonian
 vertex-transitive graph (proved: a graph on 120 vertices). They do when every vertex has at least n/2
 neighbours, the paper's conjecture (proved, after an outside proof). Whether a crossing on every Hamiltonian path is
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
-for graphs of any size under either of two added hypotheses.
+for graphs of any size under either of two added hypotheses, for wheels of any size and for eight families of
+graphs of any size.
 
 ## The question
 
@@ -223,6 +224,9 @@ path without joints is the loop with one edge left out. The chain, file by file:
 | crossing property on G and on G + uv, paths of G + uv linked | all paths of G linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_edge` |
 | crossing property, and all paths linked on the full graphs that contain G | all paths linked | `CrossingProperty.backbiteLinked_of_full` |
 | crossing property, and all paths linked without one of two twins | all paths linked | `BackbiteTwins.lean`, `CrossingProperty.backbiteLinked_of_twins` |
+| crossing property, a vertex joined to all others, and all paths linked without it | all paths linked | `BackbiteCone.lean`, `CrossingProperty.backbiteLinked_of_centre` |
+| a loop of any length and a vertex joined to all of it (a wheel) | crossing property, and all paths linked | `IsLoop.crossingProperty_wheel`, `IsLoop.backbiteLinked_wheel` |
+| a small graph passes a finite check | all paths linked on every graph got by replacing chosen vertices by groups of twins | `BackbitePatterns.lean`, `Pattern.backbiteLinked_of_check` |
 | crossing property, at most 8 vertices | all paths linked | `CrossingProperty.backbiteLinked_of_card_le_eight` |
 
 - **Up to two joints.** Join an end of the path to its other neighbour in D: one or two such backbites give a
@@ -421,14 +425,17 @@ keeping the crossing property, until Ore's condition holds; `BackbiteOre.lean` t
 over sets of vertices and not over paths, finds the same 12, 27 and 46.)
 
 - So on 10 vertices the crossing statement, for 145 343 graphs, comes down to 46.
-- **In standard words**: the edge-maximal graphs with the crossing property. No usual name was found, nor the
-  notion in Mathlib, Tau Ceti or PaperLib.
+- **In standard words**: the edge-maximal graphs with the crossing property. "Full" is our own word: no usual
+  name was found, nor the notion in Mathlib, Tau Ceti or PaperLib. The same idea for another property: the graphs
+  that are not Hamiltonian and become so with any edge more (L. Clark and R. Entringer, "Smallest maximally
+  nonhamiltonian graphs", Period. Math. Hungar. 14 (1983), p. 57).
 - **What they look like.** Many are made of three vertices joined in a triangle and three beads, each bead
   joined to its own two of the three; a bead is often a few vertices all joined to each other, or a path. This is so
   for 5 of the 12, 11 of the 27 and 17 of the 46. More generally, in 10 of 12, 22 of 27 and 39 of 46 one can
   take away k ≥ 3 vertices and leave exactly k pieces: every Hamiltonian cycle then goes in turn through the
-  k vertices and the k pieces. (A Hamiltonian graph never leaves more than k pieces; so the toughness of these
-  graphs is exactly 1, and the k vertices are a set that attains it. In Lean: `SimpleGraph.IsTough` and
+  k vertices and the k pieces. (A Hamiltonian graph never leaves more than k pieces: V. Chvátal, "Tough
+  graphs and Hamiltonian circuits", Discrete Math. 5 (1973), toughness p. 216 and Proposition 2.1, p. 219. So the
+  toughness of these graphs is exactly 1, and the k vertices are a set that attains it. In Lean: `SimpleGraph.IsTough` and
   `IsHamiltonian.isTough_one` in PaperLib, AI-written and agent-reviewed, and
   `IsHamiltonian.card_connectedComponent_induce_compl_le` in Tau Ceti.)
 - **The others** (2, 5 and 7) have no such place with k ≥ 3:
@@ -452,6 +459,34 @@ over sets of vertices and not over paths, finds the same 12, 27 and 46.)
   Hamiltonian paths of every graph got from H by replacing chosen vertices by groups of twins of any sizes
   (`IsBlowUp.backbiteLinked_of_card_le_eight`). Proved this way: **the triangle with three beads, of any
   sizes** (`backbiteLinked_ringThree`), and the same with four and four (`backbiteLinked_ringFour`).
+- **More families of any size** (`BackbitePatterns.lean`, `BackbiteFamilies.lean`). A finite check on a small graph,
+  proved correct in Lean, gives all the graphs got from it by replacing chosen vertices by groups of twins of any
+  sizes. It has two parts: every word spelled by a path has a crossing; and the Hamiltonian cycles of
+  the small graph lie within seven edges of a few of them, themselves in a chain with steps of at most seven. The small
+  graph may have more than 8 vertices. Up to isomorphism the full graphs give seven such patterns with at most 8
+  vertices: the rings of three and of four beads, and five others. With **the ring of five beads**
+  (`backbiteLinked_ringFive`) they make eight families.
+- **How many full graphs are reached in Lean** (which graph belongs to which family is found by
+  `scripts/backbite_patterns.py`, not proved):
+
+  | vertices | full | in one of the eight families | or a wheel | pass the check |
+  |---|---|---|---|---|
+  | 8 | 12 | 7 | 8 | 12 |
+  | 9 | 27 | 10 | 11 | 27 |
+  | 10 | 46 | 15 | 16 | 46 |
+
+  The last column: the kernel ran the check on each graph, or on the graph with its twins merged, and accepted all
+  85. For the graphs outside the families only the general theorem is kept in the library, not these runs, which take about
+  ten minutes and settle one graph or one more family each. Reducing the 145 343 graphs on 10 vertices to these 46 is
+  still a computation, so the crossing statement on 9 and 10 vertices is computed, not proved.
+- **A centre** (`BackbiteCone.lean`), a vertex a joined to all the others. The Hamiltonian cycles are the
+  Hamiltonian paths of the rest, closed through a, and a backbite of such a path is one of the cycle opened next to
+  a. So if G has the crossing property and all paths are linked without a, they are linked in G. In particular
+  **wheels of any size**. The crossing property has to be asked of G: when the graph without a has it, G
+  has it for 648 of 730 graphs on 8 vertices and 6 060 of 6 274 on 9 (computed).
+- **The reverse**: if G has the crossing property and its rest without a has a Hamiltonian path, are the paths of the
+  rest linked? No counterexample when the rest has 8 vertices (1 286 graphs, 638 of them without the crossing
+  property; computed, one program). Not proved.
 - In 7 of the 12, 18 of the 27 and 31 of the 46, some vertex can be replaced by any number of twins with
   the crossing property kept (computed, one program). The crossing property does not always pass from a graph to
   the graph without a twin, nor back: twins do not reduce the crossing statement to graphs without twins.
@@ -470,7 +505,7 @@ over sets of vertices and not over paths, finds the same 12, 27 and 46.)
 
 Take k ≥ 3 vertices h₁, ..., h_k, all joined to each other, the *hubs*, and k *beads* B₁, ..., B_k: B_i is a group
 of vertices, of any size, all joined to each other and to h_i and h_{i+1} (h_{k+1} = h₁). *Backbites link
-all Hamiltonian paths.* For k = 3 and 4 this is proved in Lean; for all k the argument is on paper only.
+all Hamiltonian paths.* For k = 3, 4 and 5 this is proved in Lean; for all k the argument is on paper only.
 
 1. **Every Hamiltonian path has a crossing.** Let s and t be its ends. Between two hubs the path stays in one
    bead, so it has k or k + 1 stretches in beads, never two in a row.
@@ -530,8 +565,8 @@ repository's history (commit `eca7a25`).
    linked to one with fewer. By hand, a crossing that cuts P at a joint always wins. Two things are missing for
    every J: a reason why so few orders need a crossing (jumps of a fixed number of steps are not enough), and an
    argument for the turned ring when both crossings cut the longest stretch. Another way: only the
-   full graphs are left (46 on 10 vertices). Describe them, and link their paths by hand, as done for the rings
-   of beads.
+   full graphs are left (46 on 10 vertices). Every one of them passes the check above, so what is missing is a
+   description of the full graphs of every size, or a reason why their Hamiltonian cycles stay close to a few.
 2. **The closure statement.** The step above for Hamiltonian graphs, tested on 267 graphs only; proved when the
    smaller graph has the crossing property.
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
