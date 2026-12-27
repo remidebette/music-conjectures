@@ -11,10 +11,13 @@ Let `M` have at most two prime factors and let `q > M` be a prime. On `q M` puls
 tiles if and only if it is spectral (`TilingCanons.fugledeOnClock_prime_mul_of_lt`). So it is on
 `72 q` pulses for every prime `q > 72` (`fugledeOnClock_seventyTwo_mul_prime`).
 
-**Source.** No source is known to us for this argument. G. Somlai, *Fuglede's conjecture on cyclic
-groups of square-free order: the case of rapidly growing prime factors*, arXiv:2607.26534v1,
-Theorem 1.1 p. 3, has the same kind of statement for `M` square-free. The argument in full is in
-`notes/problems/fuglede-large-prime.md`.
+**Source.** G. Somlai, *Fuglede's conjecture on cyclic groups of square-free order: the case of
+rapidly growing prime factors*, arXiv:2607.26534v1: step 3 below is his Proposition 3.2 p. 8, for
+every `M`; Theorem 1.1 p. 3 is the statement for `M` square-free; the remark p. 10 says what a
+general `M` needs, namely one complement for all the sets with a given spectrum. For two prime
+factors that is supplied by S. Fan, G. Kiss, *pd-tilings of cyclic groups with two prime divisors*,
+arXiv:2612.15147v1, Lemma 3.1 p. 9 and Corollary 1.4 p. 3. Step 2 is another way to the same end.
+The argument in full is in `notes/problems/fuglede-large-prime.md`.
 
 **The proof.** A set of `ℤ/pM` is the *interleaving* of `p` sets of `ℤ/M`, its *voices*: the voice
 `j` holds the `x` with `j + p x` in the set.

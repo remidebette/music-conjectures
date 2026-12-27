@@ -57,6 +57,8 @@ to `X(1)`, and the same for `Y`. ∎
 
 ## One class of the spectrum serves for all
 
+This is Prop. 3.2 p. 8 of G. Somlai, arXiv:2607.26534v1, stated there for every `M` and `q > M`.
+
 Let `B` be a spectrum of `A` in `ℤ/qM`, `q ∣ |A|`, `|A| = m q`, so `|A| ≥ q > M`. Write `A` as the
 interleaving of `q` sets `X_0, …, X_(q-1)` of `ℤ/M`.
 
@@ -121,31 +123,80 @@ The question left open by the first sketch (do two sets of 6 onsets on 72 pulses
 spectrum have the same levels?) is Lemma 3 with `M = 72`. It is proved by hand for every `M` with at
 most two prime factors, so no table is needed.
 
+## A weaker growth condition (by hand, not in Lean)
+
+Say that `n` has *common complements* when, for each `Λ`, all the sets of `ℤ/n` with spectrum `Λ`
+have one tiling complement in common. If `M` has them and `q > M` is a prime, so does `qM`:
+
+- If `q ∣ |Λ|`, the class `C` above depends on `Λ` only, and is a spectrum of every voice of every
+  set with spectrum `Λ`. A common complement of all these voices, placed on the multiples of `q`,
+  is a complement of all the sets.
+- If `q ∤ |Λ|` and `q` is odd, the images modulo `M` have a spectrum that depends on `Λ` only, and
+  the preimage of their common complement serves. If `q = 2`, then `M = 1`.
+
+A length with at most two prime factors has common complements, by Lemma 3 and the standard
+complement of Coven and Meyerowitz, which depends only on the levels. So the powers of `B` would go:
+`q_j > M q_1 ⋯ q_(j-1)` would be enough, and `72 q r` would need `q > 72` and `r > 72 q` only. This
+is a sketch: it is not checked in Lean. It gives spectral implies tile; the converse is as above.
+
+## What is new here, and what is not
+
+- **One large prime: not a new idea.** The counting step is Somlai's Prop. 3.2 p. 8, and his remark
+  p. 10 says that the argument works wherever the sets with a given spectrum have a common
+  complement. For `M = p^a q^b` that follows from Fan and Kiss, arXiv:2612.15147v1, Lemma 3.1 p. 9
+  with Cor. 1.4 p. 3. We found no place that puts the two together and states the result.
+- **At most one repeated prime: already known**, with no growth condition (Uyar, Thm A p. 1).
+- **Several large primes** adds something only when `M` has two repeated primes outside Uyar's
+  inequality (Thm C p. 2), such as `72 = 2³·3²`. It is Somlai's step repeated.
+- **Ours:** the interleaving proof of equal levels (Lemma 3), and the Lean proofs for these lengths.
+- **Limits.** This compares with the sources below and with the first 50 of 219 arXiv results for
+  "Fuglede". The papers that cite Somlai's could not be listed. Most sources are preprints.
+
 ## Lean elsewhere
 
-Public Lean projects on the same question, none of them a dependency here:
+Statements compared at the commit given; nothing was built, and none is a dependency. "Both" means
+tile if and only if spectral; "S ⇒ T" means spectral implies tile.
 
-- J. Liang, `LingYi-Liang/squarefree-fuglede-lean` (Lean 4.33.1): states spectral implies tile for
-  every square-free length, with no growth condition, so more than the square-free case above.
-- `Er1c0v0/fuglede-cyclic-lean` (Lean 4.35.0): `(pqr)²`, and `p^a q^b r^n` for sets of size `pqr`.
-  Its `Fuglede/CofCommonTail.lean` appends any number of large primes, for sets of a fixed size.
-- `kbtit25/fuglede-three-prime-squares-lean` (Lean 4.35.0): `p²q²r²`, both directions.
+| Project (commit) | Lean, licence | Lengths |
+|---|---|---|
+| `aliuyar1234/fuglede-cyclic-pnm-lean4` (f37d1a414b) | 4.35.0, Apache-2.0 | Uyar's Theorems A, B, C (below), both |
+| `LingYi-Liang/squarefree-fuglede-lean` (3c043465f7) | 4.33.1, MIT | every square-free length, S ⇒ T |
+| `Er1c0v0/fuglede-cyclic-lean` (8c070fe0eb) | 4.35.0, Apache-2.0 | `(pqr)²`, and `(pqr)² s` with `s` square-free and all its primes above a fixed bound, for sets of every size, S ⇒ T; `p^a q^b r^n` for sets of size `pqr` |
+| `kbtit25/fuglede-zp2q2r-lean` (ac2728e937) | 4.35.0, Apache-2.0 | `p²q²r`, both |
+| `kbtit25/fuglede-three-prime-squares-lean` (93b237e1ab) | 4.35.0, CC-BY-4.0 | `p²q²r²`, both |
+| `asim-v/fuglede-z180-formal` (9755086eec) | 4.31.0, MIT | 180, both |
+| `Moonlight-1210/fuglede-cyclic-blocks` (99515a92b3) | 4.33.1, all rights reserved | partial results |
 
-By their descriptions, none has a length `M q_1 ⋯ q_k` with `M` such as `72 = 2³·3²` for sets of
-every size.
+Our theorems against these:
 
-## Sources, and what we did not find
+| Ours | Contained in | Comparison |
+|---|---|---|
+| `p^a q^b` | none found | Uyar's Theorem C has part of it |
+| `p^a q r`, `q` and `r` odd | Uyar A | theirs is more general |
+| `36 q` | `p²q²r` (kbtit25) | theirs is more general |
+| `54 q`, given the size `3 q`; 270 | Uyar A | theirs is more general, with no condition |
+| `2^a p q²`, `p < q`, `q > 2^(a-1)` | none found | neither contains the other: Uyar C asks for `q > 2^a`, so it misses 600 and 1176, but has more square-free factors |
+| 360 | none found | |
+| `M q`, `q > M` | none found | neither: Uyar A and C have it for `M` with at most one repeated prime or inside the inequality, kbtit25 for `M = p²q²`; none for `M = 72` |
+| `M q_1 ⋯ q_k` | none found | neither, in the same way |
+
+A possible replacement: the descent past an odd prime that does not divide the size (Liang's
+`automatic_prime_step_descent`, or Uyar's projection) for `SpectralUnusedPrimePower.lean`. None of
+these projects uses our Lean version.
+
+## Sources
 
 - G. Somlai, *Fuglede's conjecture on cyclic groups of square-free order: the case of rapidly
-  growing prime factors*, arXiv:2607.26534v1, Thm 1.1 p. 3: from `ℤ/n` to `ℤ/np` for `n` square-free
-  and a prime `p > n`. The same kind of statement, for square-free `n`; here `n` has at most two
-  prime factors, to any power.
-- T. Fallon, G. Kiss, A. Mayeli, G. Somlai, arXiv:2308.16277v4: `p²q²r` with `r > p²q²`, spectral
-  implies tile (cited by Somlai, p. 2). It is the case `M = p²q²`; `72 = 2³·3²` is outside it.
-- A. Uyar, doi:10.5281/zenodo.25109611, Thm C p. 2: two repeated primes and a square-free factor,
-  under an inequality on the repeated primes. `2³·3²·q` does not satisfy it (`3 > 2³` fails).
-- I. Łaba, I. Londner, arXiv:2207.11809v2, have a splitting method for tilings with one large prime
-  (cited from Somlai, p. 3).
-
-The interleaving step (Lemma 3) was not found in these; that is a statement about this short list,
-not about the literature.
+  growing prime factors*, arXiv:2607.26534v1: Thm 1.1 and 1.2 p. 3 (square-free lengths),
+  Prop. 3.2 p. 8 (the counting step, every length), Remark p. 10.
+- S. Fan, G. Kiss, *pd-tilings of cyclic groups with two prime divisors*, arXiv:2612.15147v1: Cor. 1.4 p. 3 (`p^a q^b`), Lemma 3.1 p. 9.
+- T. Fallon, G. Kiss, A. Mayeli, G. Somlai, arXiv:2308.16277v4: Thm 1.1 p. 2 (`p²q²r`, `r > p²q²`,
+  spectral implies tile). Lemma 3.6 p. 10 states, for every length, that the sets sharing a
+  spectrum that tiles have a common complement, from S. Pedersen and Y. Wang, Math. Scand. 88
+  (2001), Thm 4.5. We have not checked that step. If it holds as stated, one large prime works for
+  every `M` where spectral implies tile.
+- A. Uyar, doi:10.5281/zenodo.25109611: Thm A p. 1 (`p^n m`, `m` square-free, no condition); Thm C
+  p. 2 (`p^n q^a m`, `p` odd, `p > gcd(2, m) q^(a-1)` for `q` odd, `p > 2^a` for `q = 2`).
+  `2³·3²·q` does not satisfy it (`3 > 2³` fails).
+- I. Łaba, I. Londner, *Splitting for integer tilings*, IMRN 2025, rnaf090, arXiv:2407.11374:
+  Thm 1.2 p. 2, (T2) for tilings with one large prime. It is about tiles, not spectral sets.
