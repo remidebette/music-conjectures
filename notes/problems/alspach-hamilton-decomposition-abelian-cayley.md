@@ -334,7 +334,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - **Together** (`isHamiltonDecomposableInto_of_even_index_four_le`): every step of even index 4 or more serves, of any order, when neither `2 r` nor `2 t`
     is a multiple of `s`.
   - *Count* (non-cyclic groups up to 200 elements): of the choices that in print rest on Westlund 2014 alone, those that Lean had only under conditions
-    on numbers go from 378 to 39, all with steps of index 5.
+    on numbers go from 378 to 39, all with steps of index 5. `LiftedIndexFive.lean`, next, proves these too.
+- **A step of index 5, of any order** (`LiftedIndexFive.lean`, `LiftedTours.isHamiltonDecomposableInto_of_index_five`), in any finite commutative group,
+  with `2 s ≠ 0`, `r` and `t` not multiples of `s`, `r ≠ t` and `r + t ≠ 0`: three Hamilton cycles. The unconfirmed preprint claims it too.
+  - `5 r = a s` and `t = l r + w s`, where `l` is 1 or 2 up to signs. When `l = 1`, or when the tours of `t` can be chosen freely, the rule of `LiftedOdd.lean` for
+    index 7 or more works at index 5 as it is.
+  - *Otherwise the second tour goes two columns at a time.* Two blocks share their middle column, and their windows of heights do not meet, because each number
+    of tours is at most half the order of `s` when neither shift is a multiple of that order.
+  - *When `5 r = 0` and `s` has odd order*, tours through the classes in the orders 0, 1, 2, 4, 3 and 0, 2, 3, 1, 4 have the shifts `2 w` and `-w`. If `w s = 0`, the
+    graph is that of a cycle times the complete graph on five elements, which `SmallLayersGroup.lean` settles.
+  - *Check by computer before the proof*: the rule gives three single tours in the 15 655 cases tried, for orders 3 to 33, but in the 16 of the last kind.
+  - **Together** (`isHamiltonDecomposableInto_of_index_four_le`): **every step of index 4 or more serves, even or odd, of any order, when `2 s ≠ 0`, neither `2 r` nor `2 t` is a
+    multiple of `s`, `r ≠ t`, `r + t ≠ 0`, and the three generate the group.** For an odd index 5 or more (`..._of_odd_index_five_le`), it is enough that `r` and `t` are not multiples of `s`.
+  - *Count* (non-cyclic groups up to 200 elements): 9 862 choices rest in print on Westlund 2014 alone, and 697 on the 2009 paper of Westlund, Liu and Kreher alone. Lean now
+    proves all of them with no condition on numbers.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
@@ -713,7 +726,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Proved at every size*, in any finite commutative group unless said:
     - every note clock (`EvenNoteClock.lean`, `OddNoteClock.lean`), and every group where one step generates (`DeanSix.lean`);
     - a step of index 2, when the two others generate the group (`IndexTwoGroups.lean`, `IndexTwoAll.lean`);
-    - **a step of even index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFour.lean`; it holds the next items for an even index);
+    - **a step of index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFive.lean`; it holds the next four items);
     - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
     - a step of even index 4 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`, `LiftedIndexFour.lean`);
     - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no

@@ -261,7 +261,7 @@ theorem of_places [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3
   exact of_heights T T' hd hm k1 j1 k2 j2 j3 D hG hε hε' (hτ _) (hτ _) (hτ _) hn hn' (fit _ _)
 
 /-- Two bundles, three places in a row of the second well placed for the first. -/
-theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d % 2 = 1) (h7 : 7 ≤ d)
+theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d % 2 = 1) (h5 : 5 ≤ d)
     (m0 : 0 < m) (o₁ : Int.gcd c m % 2 = 1) (o₂ : Int.gcd c' m % 2 = 1) (g₁ : Int.gcd c m ≠ 1)
     (g₂ : Int.gcd c' m ≠ 1) (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
     (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {τ η : ℤ → ℤ}
@@ -300,6 +300,26 @@ theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d %
     exact ⟨z, _, _, _, _, _, _, P.toLayout,
       fun _ T₁ => P.connected T₁ (by omega) (by omega) k1 k2 g₁' hh, H⟩
 
+/-- The places of the second tour, as places of the first, are periodic. -/
+theorem places_add (T : Tour s m d p c) (T' : Tour s m d q c') {τ η : ℤ → ℤ}
+    (hτ : ∀ i, q i = pt s p (τ i) (η i)) (i : ℤ) : (d : ℤ) ∣ τ (i + d) - τ i := by
+  refine T.inj (y := η (i + d) - c') (y' := η i) ?_
+  have h1 := hτ (i + d)
+  rw [T'.shift, hτ i] at h1
+  simp only [pt] at h1 ⊢
+  rw [sub_smul, ← add_sub_assoc, ← h1, add_sub_cancel_right]
+
+/-- Two places in a row of the second tour are in different columns of the first. -/
+theorem places_succ (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 2 ≤ d) {τ η : ℤ → ℤ}
+    (hτ : ∀ i, q i = pt s p (τ i) (η i)) (i : ℤ) : ¬ (d : ℤ) ∣ τ (i + 1) - τ i := by
+  rintro ⟨n, hn⟩
+  have h1 := hτ (i + 1)
+  rw [show τ (i + 1) = τ i + n * d by linarith, T.pt_shift] at h1
+  have h2 : pt s q (i + 1) 0 = pt s q i (η (i + 1) + n * c - η i) := by
+    simp only [pt, h1, hτ i]; module
+  have := small (T'.inj h2) (by omega) (by omega)
+  omega
+
 /-- **Two bundles joined.** -/
 theorem isHamiltonDecomposableInto_of_bundles [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c')
     (hd : d % 2 = 1) (h7 : 7 ≤ d) (m0 : 0 < m) (o₁ : Int.gcd c m % 2 = 1)
@@ -309,52 +329,31 @@ theorem isHamiltonDecomposableInto_of_bundles [Finite A] (T : Tour s m d p c) (T
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
   choose τ η hτ using fun i => T.surj (q i)
   choose κ θ hκ using fun i => T'.surj (p i)
-  -- the class modulo `s`
-  have cl : ∀ {p : ℤ → A} {c : ℤ}, Tour s m d p c → ∀ {i i' : ℤ}, (d : ℤ) ∣ i - i' →
-      ∃ y, p i = pt s p i' y := by
-    rintro p c T i i' ⟨n, hn⟩
-    obtain rfl : i = i' + n * d := by linarith
-    exact ⟨n * c, by rw [T.shift_int, pt]⟩
   have two : ∀ {p : ℤ → A} {c : ℤ}, Tour s m d p c → ∀ {i i' y : ℤ}, p i = pt s p i' y →
       (d : ℤ) ∣ i - i' := by
     intro p c T i i' y h
     exact T.inj (y := 0) (y' := y) (by rw [← h]; simp [pt])
-  have hp := of_path T T' hd h7 m0 o₁ o₂ g₁ g₂ D hG hτ
-  have hq := of_path T' T hd h7 m0 o₂ o₁ g₂ g₁ D.symm (G := G) (by rw [sup_comm (graph s q)]; exact
-      hG) hκ
-  refine (exists_path hd h7 (τ := τ) (κ := κ) (fun i => ?_) (fun i h => ?_) fun i j => ?_).elim hp
-      hq
-  · refine T.inj (y := η (i + d) - c') (y' := η i) ?_
-    have h1 := hτ (i + d)
-    rw [T'.shift, hτ i] at h1
-    simp only [pt] at h1 ⊢
-    rw [sub_smul, ← add_sub_assoc, ← h1, add_sub_cancel_right]
-  · obtain ⟨n, hn⟩ := h
-    have h1 := hτ (i + 1)
-    rw [show τ (i + 1) = τ i + n * d by linarith, T.pt_shift] at h1
-    have h2 : q (i + 1) = pt s q i (η (i + 1) + n * c - η i) := by
-      rw [h1]
-      have := hτ i
-      simp only [pt] at this ⊢
-      rw [this]; module
-    have := small (two T' h2) (by omega) (by omega)
-    omega
-  · constructor
-    · rintro ⟨n, hn⟩
-      have h1 := hτ i
-      rw [show τ i = j + n * d by linarith, T.pt_shift] at h1
-      refine two T' (y := θ j + (η i + n * c)) ?_
-      rw [h1]
-      have := hκ j
-      simp only [pt] at this ⊢
-      rw [this]; module
-    · rintro ⟨n, hn⟩
-      have h1 := hκ j
-      rw [show κ j = i + (-n) * d by linarith, T'.pt_shift] at h1
-      refine dvd_sub_comm.1 (two T (y := η i + (θ j + -n * c')) ?_)
-      rw [h1]
-      have := hτ i
-      simp only [pt] at this ⊢
-      rw [this]; module
+  have hp := of_path T T' hd (by omega) m0 o₁ o₂ g₁ g₂ D hG hτ
+  have hq := of_path T' T hd (by omega) m0 o₂ o₁ g₂ g₁ D.symm (G := G)
+    (by rw [sup_comm (graph s q)]; exact hG) hκ
+  refine (exists_path hd h7 (τ := τ) (κ := κ) (places_add T T' hτ)
+    (places_succ T T' (by omega) hτ) fun i j => ?_).elim hp hq
+  constructor
+  · rintro ⟨n, hn⟩
+    have h1 := hτ i
+    rw [show τ i = j + n * d by linarith, T.pt_shift] at h1
+    refine two T' (y := θ j + (η i + n * c)) ?_
+    rw [h1]
+    have := hκ j
+    simp only [pt] at this ⊢
+    rw [this]; module
+  · rintro ⟨n, hn⟩
+    have h1 := hκ j
+    rw [show κ j = i + (-n) * d by linarith, T'.pt_shift] at h1
+    refine dvd_sub_comm.1 (two T (y := η i + (θ j + -n * c')) ?_)
+    rw [h1]
+    have := hτ i
+    simp only [pt] at this ⊢
+    rw [this]; module
 
 end LiftedTours

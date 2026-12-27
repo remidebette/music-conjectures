@@ -348,6 +348,11 @@ def index_six(c: Choice) -> bool:
     return c.index == 6 and c.four
 
 
+def index_four_or_more(c: Choice) -> bool:
+    g = c.g
+    return c.index >= 4 and not {g.add(c.r, c.r), g.add(c.t, c.t)} & c.mult[c.s]
+
+
 def one_square(c: Choice) -> bool:
     return even(c, 6) and any(f(c.g, c.s, c.r, c.t, c.pair) for f in (even_lines, odd_order, one_side))
 
@@ -400,6 +405,7 @@ HERE = {
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,
     "LiftedParallel, LiftedOrderFour.lean: even order 4 or more, even index 8 or more": even_index,
     "LiftedIndexSix.lean: index 6, any order": index_six,
+    "LiftedIndexFive.lean: index 4 or more, any order, neither 2r nor 2t a multiple of s": index_four_or_more,
     "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
     "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
     "BesideNoteClock.lean: two steps of order 4 in a group of 8, even index": group_of_eight,
