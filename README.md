@@ -240,6 +240,7 @@ generators print).
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
 | `scripts/backbite_steps.cpp` | the groups of rows under backbites, up to symmetry, for two steps on up to 33 notes and for the triads of up to 31; build line in its header (enumeration, not proof) |
 | `scripts/backbite_band.cpp` | looks for a stuck half row on a band of notes or triads (search, not proof) |
+| `scripts/backbite_ladders.py` | which triad graphs under three moves are closed ladders (`Paths/BackbiteLadderTriads.lean`), 3 to 40 notes (enumeration, not proof) |
 | `scripts/backbite_strong.cpp` | two statements stronger than Kazazi's conjecture (complete closure; a crossing on every path) on every small graph from nauty's `geng`; build line in its header |
 | `scripts/backbite_chords.cpp`, `scripts/backbite_gaps.cpp` | the crossing statement on a cycle with a few chords, to 16 vertices, and with gaps chosen from a list, to 25 (enumeration, not proof) |
 | `scripts/backbite_blocks.cpp` | writes the certificates of `Paths/BackbiteJointsThree.lean`, `BackbiteJointsFour.lean`, `BackbiteJointsFive.lean` and `BackbiteJointsSix.lean`, which the kernel checks; build line in its header |

@@ -266,6 +266,15 @@ prism); otherwise there is no row at all. The Lean theorem is about ladders in g
   row with one rung is within two steps of the ring so made at either side of that rung. Two rings cut at
   neighbouring rails differ by three edges, so their rows are linked; go round the ladder.
 
+**Triads under three equally spaced moves** (`BackbiteLadderTriads.lean`, `backbiteLinked_triad`). Let the major triad on r
+move to the minor triads on r + k − d, r + k and r + k + d. The middle move gives the rungs, the other two the rails: backbites link
+all paths, for every n. The graph is connected when d is coprime to n; there is then one ring for n odd, two for n even. On 12
+notes, C major to A, E and B minor is an example (k = 4, d = 5), or to F, C and G minor (k = 0, d = 5). P, L and R are not
+equally spaced; Theorem A covers them. Up to multiplying the note clock and transposition there is one such
+kind for each n. A program (`scripts/backbite_ladders.py`) that looks for rungs in every way, and not only as one of the moves, finds no other triad graph that is
+a closed ladder, from 5 to 40 notes (enumeration, not proof). That these graphs are prisms (n even) and Möbius
+ladders (n odd) is known: Hladnik, Marušič and Pisanski, *Cyclic Haar graphs*, Discrete Math. 244 (2002), pp. 139–140.
+
 The proof uses the ladder all along: with two steps in general a note has four neighbours and misses two, and much
 less is forced.
 
@@ -328,7 +337,8 @@ moves of the triads up to that and transposition.
   theorems on crossings, and those on degrees, say nothing for more notes: four neighbours are too few.
 - **Closed rows are near.** From any row at most 8 backbites lead to one with joined ends when
   there are four neighbours (184 kinds). With three (one step is half the octave, 21 kinds) the number grows with n, to 14.
-  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above).
+  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), and so are 27 of the 136 kinds of triples,
+  one for each n from 5 to 31.
 - **No stuck half found** (`scripts/backbite_band.cpp`). The vertex-transitive counterexample above is made of two halves whose
   free end never leaves its half. The same was looked for on bands of consecutive notes: all paths of every band of
   the triads with moves 0, a, b (a at most 6, b at most 13) and up to 30 notes, and for two steps on bands of up to
@@ -621,7 +631,8 @@ repository's history (commit `eca7a25`).
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
    reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
    for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
-   No idea of proof for the other pairs of steps, nor for the triads.
+   Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). No idea of proof for the
+   other pairs of steps, nor for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
