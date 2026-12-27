@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than `PSL(2, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_A_one` (`BCIPSLTwo`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_A` (`BCIPSL`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
@@ -187,9 +187,9 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(2, q)` (`BCIPSLTwo`) and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_A_one`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`) and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_A`).
 
-*Towards the statement on each simple group `T`* (a plan, but for `PSL(2, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -211,6 +211,16 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
   - *`n` is large*: the diagonal matrices permute the characters of the group of the `u(x)`, and `n` is at least the number of characters trivial on some stabiliser. So `n ≥ (q + 1)/2`, and `n ≥ q` for `q` even (`card_squares_lt`).
   - *`n` is small*: let `c` act by `(g, σ)`, `e` the order of `σ` and `q = k^e`. Then `c^e` is the conjugation by a matrix `B` with trace and determinant in the field with `k` elements. The powers of `B` are combinations of `B` and 1 over this field, so one of the first `k + 1` is scalar, and `n ≤ e(k + 1)`.
     For `e ≥ 2` only `n = 6` is left, with `q` = 4 or 9. For `e = 1`, `n` is `q + 1`, `(q + 1)/2` or `q − 1`. In the first two cases a prime `r` for which `p` has order `2f` divides `n`, and the order of `G` only once. In the last one `n(n − 1)` does not divide `q(q² − 1)f`.
+- `T = PSL(d, q)`, `d ≥ 3`, `q = p^f`: proved in Lean with no hypothesis (`simplePrimeOnce_psl`, `BCIPSL`). Suppose that the square of each prime of `n` divides the order of `G`.
+  - *The automorphisms* (`exists_eq_conjGL_mul_mapAut_or`, `KnownResults/GroupTheory/SpecificGroups/PSLAutomorphisms.lean`): the conjugation by a matrix `g`, after an automorphism `σ` of the field and possibly the inverse transpose.
+    Their number divides `2 |SL(d, q)| f` (`card_mulAut_dvd_two_mul`).
+  - *`n` is large* (`card_pow_le_of_rankOne_ne`, `BCIPSLDegree`): the transvections with one centre have `q^(d−1) − 1` characters other than the trivial one, all conjugate, so `n ≥ q^(d−1)`.
+  - *`p` divides `n`*, but for `(d, q) = (6, 2)` (`dvd_card_of_primitive`). Let `r` be a prime of `q^d − 1` and of no `q^i − 1`, `0 < i < d` (Bang and Zsigmondy). As `r²` does not divide `n`, `r` divides the order of the stabiliser of
+    each point. An element of order `r` keeps no subspace, so a stabiliser that contains all the transvections with one axis is the whole group. These form a `p`-group, which then has no fixed point.
+  - *The orders of the matrices* (`BCIPSLOrders`, `KnownResults/FieldTheory/Finite/ReciprocalOrder.lean`), from the degrees of the irreducible factors of the characteristic polynomial. Let `e` be the order of `σ`, and `q = k^e`.
+    Without the inverse transpose, `n < e k^d`. This excludes `e ≥ 2`. For `e = 1` and `p` odd, `n < q^(d−1)`. For `e = 1` and `p = 2`, `c^(q−1)` is in `T` and is an odd permutation, which is impossible as `T` is simple.
+    With the inverse transpose, `n` is even. If `σ² = 1`, `c²` is an isometry of a bilinear or of a hermitian form, and its order is about `q^(d/2)` at most, up to small factors.
+  - *Small cases* (`BCIPSLArithmetic`): the bounds leave finitely many `(d, q)`. For these, no `n` between the bounds has `n(n − 1)` and the squares of its primes dividing the order of `Aut T`.
 - `T = A_m`: proved in Lean (`simplePrimeOnce_alternatingGroup`, `BCIAlternating`). Let `m ≥ 9`, and `r` a prime with `m/2 < r ≤ m` (Bertrand). If `r` does not divide `n`, it divides the order of the
   stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
   (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.

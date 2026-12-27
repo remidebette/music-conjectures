@@ -187,4 +187,66 @@ theorem dualAut_mul_conjGL (g : GLₙ) : (dualAut : MulAut PSLₙ) * conjGL g =
     map_mul, map_mul, map_inv]
   rfl
 
+theorem conjGL_eq_one_of_eq_smul {B : GLₙ} {l : F} (h : B.val = l • 1) : conjGL B = 1 := by
+  rcases isEmpty_or_nonempty n with hn | hn
+  · rw [Subsingleton.elim B 1, map_one]
+  have hl : l ≠ 0 := by
+    rintro rfl
+    exact B.isUnit.ne_zero (by rw [h, zero_smul])
+  have : B = GeneralLinearGroup.scalar n (Units.mk0 l hl) := by
+    ext i j
+    rw [h]
+    simp [Matrix.one_apply, Matrix.diagonal_apply]
+  rw [this, conjGL_scalar]
+
+/-- The power of an automorphism whose exponent is the order of its action on the field. -/
+theorem exists_pow_orderOf_eq (g : GLₙ) (σ : F ≃+* F) :
+    ∃ B : GLₙ, (conjGL g * mapAut σ) ^ orderOf σ = conjGL B ∧
+      g * GeneralLinearGroup.map σ.toRingHom B * g⁻¹ = B := by
+  have key : ∀ m : ℕ, ∃ B : GLₙ, (conjGL g * mapAut σ) ^ m = conjGL B * mapAut (σ ^ m) ∧
+      g * GeneralLinearGroup.map σ.toRingHom B =
+        B * GeneralLinearGroup.map (σ ^ m).toRingHom g := by
+    intro m
+    induction m with
+    | zero => exact ⟨1, by simp, by simp; ext; rfl⟩
+    | succ m ih =>
+      obtain ⟨B, h1, h2⟩ := ih
+      refine ⟨g * GeneralLinearGroup.map σ.toRingHom B, ?_, ?_⟩
+      · rw [pow_succ', h1, mul_assoc, ← mul_assoc (mapAut σ), mapAut_mul_conjGL, map_mul, pow_succ',
+          map_mul]
+        simp only [mul_assoc]
+      · rw [mul_assoc]
+        congr 1
+        conv_lhs => rw [h2]
+        rw [map_mul]
+        congr 1
+        ext i j
+        simp [pow_succ']
+  obtain ⟨B, h1, h2⟩ := key (orderOf σ)
+  rw [pow_orderOf_eq_one] at h1 h2
+  refine ⟨B, by rw [h1, map_one, mul_one], ?_⟩
+  rw [h2, mul_assoc, mul_eq_left]
+  exact mul_inv_eq_one.2 (by ext; rfl)
+
+/-- The square of an automorphism that involves the inverse transpose. -/
+theorem conjGL_mul_dualAut_mul_mapAut_sq (g : GLₙ) (σ : F ≃+* F) :
+    (conjGL g * dualAut * mapAut σ : MulAut PSLₙ) ^ 2 =
+      conjGL (g * GeneralLinearGroup.inverseTranspose (GeneralLinearGroup.map σ.toRingHom g)) *
+        mapAut (σ ^ 2) := by
+  have h1 := mapAut_mul_conjGL σ g
+  have h2 := dualAut_mul_conjGL (GeneralLinearGroup.map σ.toRingHom g)
+  have h3 := dualAut_mul_mapAut (n := n) σ
+  have h4 := dualAut_mul_self (n := n) (F := F)
+  rw [map_mul, sq, sq, map_mul]
+  generalize (conjGL g : MulAut PSLₙ) = A at *
+  generalize (dualAut : MulAut PSLₙ) = D at *
+  generalize (mapAut σ : MulAut PSLₙ) = S at *
+  calc A * D * S * (A * D * S) = A * D * (S * A) * D * S := by group
+    _ = A * (D * conjGL (GeneralLinearGroup.map σ.toRingHom g)) * S * D * S := by rw [h1]; group
+    _ = A * conjGL (GeneralLinearGroup.inverseTranspose
+          (GeneralLinearGroup.map σ.toRingHom g)) * D * (S * D) * S := by rw [h2]; group
+    _ = A * conjGL (GeneralLinearGroup.inverseTranspose
+          (GeneralLinearGroup.map σ.toRingHom g)) * (D * D) * (S * S) := by rw [← h3]; group
+    _ = _ := by rw [h4, mul_one]
+
 end Matrix.ProjectiveSpecialLinearGroup

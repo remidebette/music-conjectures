@@ -1,6 +1,7 @@
 module
 
 public import KnownResults.GroupTheory.SpecificGroups.PSLTransvectionGroups
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
 /-!
 # The automorphisms of `PSL(n, F)`, `n ≥ 3`, `F` a finite field
@@ -8,6 +9,8 @@ public import KnownResults.GroupTheory.SpecificGroups.PSLTransvectionGroups
 Every automorphism of `PSL(n, F)` is an automorphism of the field `F` on the entries, then possibly
 the inverse transpose, then the conjugation by an element of `GL(n, F)`
 (`Matrix.ProjectiveSpecialLinearGroup.exists_eq_conjGL_mul_mapAut_or`).
+So the order of the group of automorphisms divides `2 |SL(n, F)| |Aut F|`
+(`card_mulAut_dvd_two_mul`).
 
 O. Schreier and B. L. van der Waerden, *Die Automorphismen der projektiven Gruppen*, Abh. Math. Sem.
 Univ. Hamburg 6 (1928), 303–322, for all fields. The proof here is for finite fields. For `n = 2`
@@ -776,5 +779,74 @@ theorem exists_eq_conjGL_mul_mapAut_or (hn : 3 ≤ Fintype.card n) (φ : MulAut 
   · obtain ⟨g, σ, h⟩ := h.exists_eq hn
     refine ⟨GeneralLinearGroup.inverseTranspose g, σ, .inr ?_⟩
     rw [← dualAut_mul_conjGL, mul_assoc, ← h, ← mul_assoc, dualAut_mul_self, one_mul]
+
+/-- The order of the group of automorphisms of `PSL(n, F)`, `n ≥ 3`, divides
+`2 |SL(n, F)| |Aut F|`. -/
+theorem card_mulAut_dvd_two_mul (hn : 3 ≤ Fintype.card n) :
+    Nat.card (MulAut PSLₙ) ∣ 2 * Nat.card SLₙ * Nat.card (F ≃+* F) := by
+  have : Nonempty n := Fintype.card_pos_iff.1 (by omega)
+  have hfin : Finite (MulAut PSLₙ) :=
+    Finite.of_injective _ (DFunLike.coe_injective (F := MulAut PSLₙ))
+  let N := (conjGL (n := n) (F := F)).range
+  have hmap : ∀ (σ : F ≃+* F) (g : GLₙ), mapAut σ * conjGL g * (mapAut σ)⁻¹ ∈ N := fun σ g =>
+    ⟨GeneralLinearGroup.map σ.toRingHom g, by rw [mapAut_mul_conjGL, mul_inv_cancel_right]⟩
+  have hdual : ∀ g : GLₙ, dualAut * conjGL g * dualAut⁻¹ ∈ N := fun g =>
+    ⟨GeneralLinearGroup.inverseTranspose g, by rw [dualAut_mul_conjGL, mul_inv_cancel_right]⟩
+  have hN : N.Normal := ⟨by
+    rintro _ ⟨g, rfl⟩ φ
+    obtain ⟨h, σ, rfl | rfl⟩ := exists_eq_conjGL_mul_mapAut_or hn φ
+    · obtain ⟨g', hg'⟩ := hmap σ g
+      refine ⟨h * g' * h⁻¹, ?_⟩
+      rw [map_mul, map_mul, map_inv, hg']
+      group
+    · obtain ⟨g', hg'⟩ := hmap σ g
+      obtain ⟨g'', hg''⟩ := hdual g'
+      refine ⟨h * g'' * h⁻¹, ?_⟩
+      rw [map_mul, map_mul, map_inv, hg'', hg']
+      group⟩
+  -- the quotient is an image of the product of a group of order at most 2 and of `Aut F`
+  have h1 : N.index ∣ 2 * Nat.card (F ≃+* F) := by
+    let D := Subgroup.zpowers (dualAut : MulAut PSLₙ)
+    let f : D × (F ≃+* F) →* MulAut PSLₙ := MonoidHom.noncommCoprod D.subtype mapAut
+      (by
+        rintro ⟨_, m, rfl⟩ σ
+        exact (show Commute (dualAut : MulAut PSLₙ) (mapAut σ) from
+          dualAut_mul_mapAut σ).zpow_left m)
+    have h2 : N.index ∣ Nat.card (D × (F ≃+* F)) := by
+      refine Subgroup.card_dvd_of_surjective (f := (QuotientGroup.mk' N).comp f) fun y => ?_
+      obtain ⟨φ, rfl⟩ := QuotientGroup.mk'_surjective N y
+      have h2 : ∀ h : GLₙ, QuotientGroup.mk' N (conjGL h) = 1 := fun h =>
+        (QuotientGroup.eq_one_iff _).2 ⟨h, rfl⟩
+      obtain ⟨h, σ, rfl | rfl⟩ := exists_eq_conjGL_mul_mapAut_or hn φ
+      · refine ⟨(1, σ), ?_⟩
+        rw [map_mul, h2, one_mul, MonoidHom.comp_apply]
+        congr 1
+      · refine ⟨(⟨dualAut, Subgroup.mem_zpowers _⟩, σ), ?_⟩
+        rw [mul_assoc, map_mul, h2, one_mul, MonoidHom.comp_apply]
+        congr 1
+    rw [Nat.card_prod, Nat.card_zpowers] at h2
+    exact h2.trans (Nat.mul_dvd_mul_right (orderOf_dvd_of_pow_eq_one (by
+      rw [sq, dualAut_mul_self])) _)
+  -- the scalar matrices act trivially
+  have h2 : Nat.card N ∣ Nat.card SLₙ := by
+    have h3 : Nat.card Fˣ ∣ Nat.card (conjGL (n := n) (F := F)).ker := by
+      let s : Fˣ →* (conjGL (n := n) (F := F)).ker :=
+        (GeneralLinearGroup.scalar n).codRestrict _ fun u => conjGL_scalar u
+      refine Subgroup.card_dvd_of_injective s fun u v h => ?_
+      have := congrArg (fun g : (conjGL (n := n) (F := F)).ker =>
+        (g : GLₙ).val (Classical.arbitrary n) (Classical.arbitrary n)) h
+      change (GeneralLinearGroup.scalar n u).val _ _ =
+        (GeneralLinearGroup.scalar n v).val _ _ at this
+      exact Units.ext (by simpa using this)
+    have h4 := Subgroup.card_mul_index (conjGL (n := n) (F := F)).ker
+    have h5 : Nat.card SLₙ * Nat.card Fˣ = Nat.card GLₙ :=
+      card_SL_mul_card_units
+    rw [Subgroup.index_ker, ← h5] at h4
+    obtain ⟨k, hk⟩ := h3
+    refine ⟨k, Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Fˣ)) ?_⟩
+    rw [mul_comm (Nat.card Fˣ) (Nat.card SLₙ), ← h4, hk]
+    ring
+  rw [← N.card_mul_index, mul_assoc, mul_left_comm]
+  exact mul_dvd_mul h2 h1
 
 end Matrix.ProjectiveSpecialLinearGroup

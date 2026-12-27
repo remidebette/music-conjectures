@@ -207,6 +207,10 @@ public import MusicConjectures.Chords.BCISimpleGroupOrders
 public import MusicConjectures.Chords.BCIAlternating
 public import MusicConjectures.Chords.BCISporadic
 public import MusicConjectures.Chords.BCIPSLTwo
+public import MusicConjectures.Chords.BCIPSLDegree
+public import MusicConjectures.Chords.BCIPSLOrders
+public import MusicConjectures.Chords.BCIPSLArithmetic
+public import MusicConjectures.Chords.BCIPSL
 public import MusicConjectures.Chords.BCIFrattini
 public import MusicConjectures.Chords.BCISimpleGroups
 public import MusicConjectures.Chords.BCINumbers

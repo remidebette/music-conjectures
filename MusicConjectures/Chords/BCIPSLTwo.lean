@@ -54,45 +54,6 @@ variable {F : Type*} [Field F]
 
 /-! ### Orders of the automorphisms -/
 
-theorem conjGL_eq_one_of_eq_smul {B : GL (Fin 2) F} {l : F} (h : B.val = l • 1) : conjGL B = 1 := by
-  have hl : l ≠ 0 := by
-    rintro rfl
-    exact B.isUnit.ne_zero (by rw [h, zero_smul])
-  have : B = GeneralLinearGroup.scalar (Fin 2) (Units.mk0 l hl) := by
-    ext i j
-    rw [h]
-    fin_cases i <;> fin_cases j <;> simp
-  rw [this, conjGL_scalar]
-
-/-- The power of an automorphism whose exponent is the order of its action on the field. -/
-theorem exists_pow_orderOf_eq (g : GL (Fin 2) F) (σ : F ≃+* F) :
-    ∃ B : GL (Fin 2) F, (conjGL g * mapAut σ) ^ orderOf σ = conjGL B ∧
-      g * GeneralLinearGroup.map σ.toRingHom B * g⁻¹ = B := by
-  have key : ∀ m : ℕ, ∃ B : GL (Fin 2) F, (conjGL g * mapAut σ) ^ m = conjGL B * mapAut (σ ^ m) ∧
-      g * GeneralLinearGroup.map σ.toRingHom B =
-        B * GeneralLinearGroup.map (σ ^ m).toRingHom g := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, by simp, by simp; ext; rfl⟩
-    | succ m ih =>
-      obtain ⟨B, h1, h2⟩ := ih
-      refine ⟨g * GeneralLinearGroup.map σ.toRingHom B, ?_, ?_⟩
-      · rw [pow_succ', h1, mul_assoc, ← mul_assoc (mapAut σ), mapAut_mul_conjGL, map_mul, pow_succ',
-          map_mul]
-        simp only [mul_assoc]
-      · rw [mul_assoc]
-        congr 1
-        conv_lhs => rw [h2]
-        rw [map_mul]
-        congr 1
-        ext i j
-        simp [pow_succ']
-  obtain ⟨B, h1, h2⟩ := key (orderOf σ)
-  rw [pow_orderOf_eq_one] at h1 h2
-  refine ⟨B, by rw [h1, map_one, mul_one], ?_⟩
-  rw [h2, mul_assoc, mul_eq_left]
-  exact mul_inv_eq_one.2 (by ext; rfl)
-
 variable [Finite F]
 
 /-- **The order of an automorphism of `PSL(2, F)`** that acts on `F` with order `e`: it is at most
