@@ -291,6 +291,15 @@ which is `√n`, and `(ℤ / 8) ^ 3` has one of 18. The 1536 sets of 8 elements 
 contain 0 all have 4, 2, 2 and 0 elements in the four classes modulo 2
 (`scripts/sidon_z8_squared.cpp`).
 
+Nor do they suggest a counterexample to `c √n`. The same local search with the same time
+(`scripts/sidon_local_search.cpp`, lower bounds only) reaches 18 in `(ℤ / 8) ^ 3` and in
+`ℤ / 512`, and 40 in each of `(ℤ / 8) ^ 4`, `(ℤ / 4) ^ 6`, `(ℤ / 16) ^ 3` and `ℤ / 4096`, where
+`√n = 64`; `(ℤ / 4) ^ 6` and `ℤ / 4096` are known to have Sidon sets of about 64 elements. At
+these sizes `(ℤ / 8) ^ k` does not fall behind the groups where `√n` is reached, and the search
+is too weak to tell them apart. A counterexample would need an upper bound below `√n` by a
+factor that grows with `k`, and no method for that is known here: the only upper bound used in
+this note is the count of sums, `|S|² ≤ 2 n`.
+
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
