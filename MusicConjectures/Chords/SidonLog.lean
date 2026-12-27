@@ -51,8 +51,11 @@ Nothing is used of the group beyond the counts: not its exponent, not its number
 ## The hypothesis
 
 `SparseLinearIndep` bounds the number of edges, that is the average degree. The theorem of Duke,
-Lefmann and Rödl bounds the largest degree by `t ^ 3`; the form here follows from it by keeping
-the half of the vertices that lie in the fewest edges, with other constants.
+Lefmann and Rödl bounds the largest degree by `t ^ 3`: that form is `Finset.SparseLinearIndepDeg`.
+`Finset.SparseLinearIndepDeg.sparseLinearIndep` deduces the first from the second, by keeping the
+half of the vertices that lie in the fewest edges, and
+`Finset.exists_isBabaiSosSidon_mul_log_le_of_deg` is the theorem given the second, with
+`c / 72`.
 
 ## Sources
 
@@ -84,6 +87,115 @@ def SparseLinearIndep (c t₀ : ℝ) : Prop :=
     (#E : ℝ) ≤ #X * t ^ 3 →
     ∃ I : Finset V, I ⊆ X ∧ (∀ e ∈ E, ¬ e ⊆ I) ∧
       c * ((#X : ℝ) / t) * Real.log t ^ (1 / 3 : ℝ) ≤ #I
+
+/-- **The theorem on sparse hypergraphs, with the largest degree** (Duke, Lefmann and Rödl,
+Theorem 2, p. 210, for edges of 4 vertices). For every hypergraph with vertex set `X`, whose
+edges have 4 vertices, any two of them at most one common vertex, and in which every vertex lies
+in at most `t ^ 3` edges for some `t ≥ t₀`, there is a set `I ⊆ X` containing no edge with
+`c * (|X| / t) * (log t) ^ (1/3) ≤ |I|`. -/
+def SparseLinearIndepDeg (c t₀ : ℝ) : Prop :=
+  ∀ (V : Type u) [DecidableEq V] (X : Finset V) (E : Finset (Finset V)) (t : ℝ), t₀ ≤ t →
+    (∀ e ∈ E, #e = 4 ∧ e ⊆ X) → (∀ e ∈ E, ∀ f ∈ E, e ≠ f → #(e ∩ f) ≤ 1) →
+    (∀ v ∈ X, (#(E.filter (v ∈ ·)) : ℝ) ≤ t ^ 3) →
+    ∃ I : Finset V, I ⊆ X ∧ (∀ e ∈ E, ¬ e ⊆ I) ∧
+      c * ((#X : ℝ) / t) * Real.log t ^ (1 / 3 : ℝ) ≤ #I
+
+section Degree
+
+variable {V : Type u} [DecidableEq V]
+
+/-- The degrees of a hypergraph with edges of 4 vertices add up to 4 times its number of
+edges. -/
+private lemma sum_card_filter_mem (X : Finset V) (E : Finset (Finset V))
+    (hE : ∀ e ∈ E, #e = 4 ∧ e ⊆ X) : ∑ v ∈ X, #(E.filter (v ∈ ·)) = 4 * #E := by
+  have h1 : ∑ v ∈ X, #(E.filter (v ∈ ·)) = ∑ e ∈ E, #(X.filter (· ∈ e)) := by
+    simp only [Finset.card_filter]
+    exact Finset.sum_comm
+  rw [h1, Finset.sum_const_nat (m := 4), mul_comm]
+  intro e he
+  have h2 : X.filter (· ∈ e) = e := by
+    ext v
+    simp only [Finset.mem_filter]
+    exact ⟨fun h => h.2, fun h => ⟨(hE e he).2 h, h⟩⟩
+  rw [h2]
+  exact (hE e he).1
+
+/-- **From the largest degree to the number of edges.** A hypergraph with at most `|X| * t ^ 3`
+edges of 4 vertices has at least half of its vertices in at most `(2 t) ^ 3` edges each: the
+theorem with the largest degree, applied to these vertices and the edges among them, gives the
+form with the number of edges, with a quarter of the constant. -/
+theorem SparseLinearIndepDeg.sparseLinearIndep {c t₀ : ℝ} (h : SparseLinearIndepDeg.{u} c t₀)
+    (hc : 0 ≤ c) (ht₀ : 1 ≤ t₀) : SparseLinearIndep.{u} (c / 4) t₀ := by
+  intro V _ X E t ht hE hlin hcard
+  have ht1 : 1 ≤ t := ht₀.trans ht
+  have ht0 : 0 < t := by linarith
+  have h2t : 0 < 2 * t := by linarith
+  -- the vertices of small degree, and the others
+  obtain ⟨X', hX'⟩ : ∃ X' : Finset V,
+      X' = X.filter (fun v => (#(E.filter (v ∈ ·)) : ℝ) ≤ (2 * t) ^ 3) := ⟨_, rfl⟩
+  obtain ⟨B, hB⟩ : ∃ B : Finset V,
+      B = X.filter (fun v => ¬ (#(E.filter (v ∈ ·)) : ℝ) ≤ (2 * t) ^ 3) := ⟨_, rfl⟩
+  have hX'X : X' ⊆ X := by
+    rw [hX']
+    exact Finset.filter_subset _ _
+  have hsplit : #X' + #B = #X := by
+    rw [hX', hB]
+    exact Finset.card_filter_add_card_filter_not _
+  have hsum : (∑ v ∈ X, (#(E.filter (v ∈ ·)) : ℝ)) = 4 * (#E : ℝ) := by
+    have h1 := sum_card_filter_mem X E hE
+    have h2 : ((∑ v ∈ X, #(E.filter (v ∈ ·)) : ℕ) : ℝ) = ((4 * #E : ℕ) : ℝ) := by rw [h1]
+    push_cast at h2
+    exact h2
+  have hBsum : (#B : ℝ) * (2 * t) ^ 3 ≤ ∑ v ∈ X, (#(E.filter (v ∈ ·)) : ℝ) := by
+    calc (#B : ℝ) * (2 * t) ^ 3 = ∑ _v ∈ B, (2 * t) ^ 3 := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ ∑ v ∈ B, (#(E.filter (v ∈ ·)) : ℝ) := by
+          refine Finset.sum_le_sum fun v hv => ?_
+          rw [hB] at hv
+          exact le_of_lt (not_le.mp (Finset.mem_filter.mp hv).2)
+      _ ≤ ∑ v ∈ X, (#(E.filter (v ∈ ·)) : ℝ) := by
+          refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun _ _ _ => Nat.cast_nonneg _
+          rw [hB]
+          exact Finset.filter_subset _ _
+  have hB2 : (#B : ℝ) ≤ #X / 2 := by
+    have h8 : (2 * t) ^ 3 = 8 * t ^ 3 := by ring
+    rw [hsum, h8] at hBsum
+    have h1 : (#B : ℝ) * (8 * t ^ 3) ≤ (#X / 2 : ℝ) * (8 * t ^ 3) := by linarith
+    exact le_of_mul_le_mul_right h1 (by positivity : (0 : ℝ) < 8 * t ^ 3)
+  have hX'2 : (#X : ℝ) / 2 ≤ #X' := by
+    have h1 : ((#X' + #B : ℕ) : ℝ) = (#X : ℝ) := by rw [hsplit]
+    rw [Nat.cast_add] at h1
+    linarith
+  -- the theorem with the largest degree, on these vertices
+  obtain ⟨I, hIX', hind, hI⟩ := h V X' (E.filter (· ⊆ X')) (2 * t) (by linarith)
+    (fun e he => ⟨(hE e (Finset.mem_filter.mp he).1).1, (Finset.mem_filter.mp he).2⟩)
+    (fun e he f hf hef => hlin e (Finset.mem_filter.mp he).1 f (Finset.mem_filter.mp hf).1 hef)
+    (fun v hv => by
+      have h1 : #((E.filter (· ⊆ X')).filter (v ∈ ·)) ≤ #(E.filter (v ∈ ·)) :=
+        Finset.card_le_card (Finset.filter_subset_filter _ (Finset.filter_subset _ _))
+      have h2 : (#(E.filter (v ∈ ·)) : ℝ) ≤ (2 * t) ^ 3 := by
+        rw [hX'] at hv
+        exact (Finset.mem_filter.mp hv).2
+      exact (Nat.cast_le.mpr h1).trans h2)
+  refine ⟨I, hIX'.trans hX'X, fun e he hsub =>
+    hind e (Finset.mem_filter.mpr ⟨he, hsub.trans hIX'⟩) hsub, ?_⟩
+  have hL0 : 0 ≤ Real.log t ^ (1 / 3 : ℝ) := Real.rpow_nonneg (Real.log_nonneg ht1) _
+  have hLL : Real.log t ^ (1 / 3 : ℝ) ≤ Real.log (2 * t) ^ (1 / 3 : ℝ) :=
+    Real.rpow_le_rpow (Real.log_nonneg ht1)
+      ((Real.log_le_log_iff ht0 h2t).mpr (by linarith)) (by norm_num)
+  have hdiv : (#X : ℝ) / 2 / (2 * t) ≤ (#X' : ℝ) / (2 * t) :=
+    div_le_div_of_nonneg_right hX'2 h2t.le
+  have hn : 0 ≤ c * ((#X' : ℝ) / (2 * t)) :=
+    mul_nonneg hc (div_nonneg (Nat.cast_nonneg _) h2t.le)
+  calc c / 4 * ((#X : ℝ) / t) * Real.log t ^ (1 / 3 : ℝ)
+      = c * ((#X : ℝ) / 2 / (2 * t)) * Real.log t ^ (1 / 3 : ℝ) := by ring
+    _ ≤ c * ((#X' : ℝ) / (2 * t)) * Real.log t ^ (1 / 3 : ℝ) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hdiv hc) hL0
+    _ ≤ c * ((#X' : ℝ) / (2 * t)) * Real.log (2 * t) ^ (1 / 3 : ℝ) :=
+        mul_le_mul_of_nonneg_left hLL hn
+    _ ≤ #I := hI
+
+end Degree
 
 section Sampling
 
@@ -674,6 +786,20 @@ theorem exists_isBabaiSosSidon_mul_log_le {c t₀ : ℝ} (h : SparseLinearIndep.
     rw [hfinal]
     exact mul_le_mul_of_nonneg_left hroot (div_nonneg hc (by norm_num))
   exact ⟨S, hS, hkey.trans hbound⟩
+
+/-- **A logarithm above the cube root, given the theorem of Duke, Lefmann and Rödl.** If the
+theorem with the largest degree, `SparseLinearIndepDeg c t₀`, holds with `c ≥ 0` and `t₀ ≥ 1`,
+every finite abelian group of order `n ≥ (max 5 t₀) ^ 60` has a Sidon set `S` in the sense of
+Babai and Sós with `c / 72 * (n log n) ^ (1/3) ≤ |S|`. -/
+theorem exists_isBabaiSosSidon_mul_log_le_of_deg {c t₀ : ℝ} (h : SparseLinearIndepDeg.{u} c t₀)
+    (hc : 0 ≤ c) (ht₀ : 1 ≤ t₀) (hn : max 5 t₀ ^ 60 ≤ (Fintype.card G : ℝ)) :
+    ∃ S : Finset G, S.IsBabaiSosSidon ∧
+      c / 72 * ((Fintype.card G : ℝ) * Real.log (Fintype.card G)) ^ (1 / 3 : ℝ) ≤ #S := by
+  obtain ⟨S, hS, hb⟩ := exists_isBabaiSosSidon_mul_log_le (h.sparseLinearIndep hc ht₀)
+    (div_nonneg hc (by norm_num)) hn
+  have h72 : c / 72 = c / 4 / 18 := by ring
+  rw [h72]
+  exact ⟨S, hS, hb⟩
 
 end Group
 

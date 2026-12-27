@@ -413,7 +413,11 @@ Theorem 3 without proof, so this variant is the one that rests on a proved state
   the arithmetic are proved; the averaging over random subsets uses PaperLib's weights
   (`PaperLib/Combinatorics/Hypergraph/Uniform.lean`, AI-written and agent-reviewed). The
   hypothesis bounds the number of edges instead of the largest degree; it follows from the
-  cited Theorem 2 by keeping the half of the vertices that lie in the fewest edges.
+  cited Theorem 2 by keeping the half of the vertices that lie in the fewest edges, and this
+  step is proved too: `Finset.SparseLinearIndepDeg c t₀` is Theorem 2 as cited, for edges of 4
+  vertices, `Finset.SparseLinearIndepDeg.sparseLinearIndep` deduces the other form with `c / 4`,
+  and `Finset.exists_isBabaiSosSidon_mul_log_le_of_deg` is theorem 3 given Theorem 2 alone,
+  with `c / 72`.
 - The hypergraph theorem itself is not in Lean. No theorem of this kind on hypergraphs was found
   in Mathlib, Tau Ceti, PaperLib, cslib or cslib-frontier. PaperLib has the graph case
   (`PaperLib/Combinatorics/ExtremalGraphTheory/LocallySparseIndep.lean`, AI-written and
