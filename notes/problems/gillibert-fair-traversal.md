@@ -986,6 +986,27 @@ x − b_t exists once it is above t²e^(2t) (Buratti and Pasotti, Theorem 2.2 an
 bounds; and a unit other than ± a power of r does not send squares to squares, so no larger
 group of multiplications can carry the base blocks.
 
+*Squares at random, and how the choice grows with q (by script; nothing proved).* A coset lies
+in 4q squares whatever p is, and a set of s squares that fit, with one loop at the end, is inside
+the bound of the line when s ≤ pq/(2(q + 1)): for large q that is nearly half as many squares
+again as the (p − 1)/3 of a tree. So a tree is not needed, and for large q there is more choice
+at every coset. `scripts/fair_pq_random.cpp` measures it with no rule at all. First every square
+is tried once, in a random order, and put in when it fits and its four cosets lie on four
+different loops; then, while two loops or more are left, squares are tried in a random order and
+the first that fits and lowers the number of loops is put in. The first phase leaves 8% of the
+cosets alone for q = 5 and 3% for q = 47, and little else. The finish ends with one loop, inside
+the bound, in every run for q = 7, 11, 13, 17, 23, 31 and 47 (1,533 runs, p up to 10000, at most
+0.95 of the bound used, and 0.75 for q = 47), and stops with several loops in 35 of 286 runs for q = 5
+(p < 3000), more often as p grows. About half of the squares through a coset left alone fit and
+take it in, so about 2q of them: 5 of 20 for q = 5, 32 of 68 for q = 17, 96 of 188 for q = 47.
+Whether such a square gives one loop or two depends on the directions in which the large loop
+passes the three edges of c given up on it and on the order in which it meets them, which is not
+read off the cosets nearby. And for one q the least number of such squares over the cosets of a
+run falls as p grows (for q = 7: 4.9 on average for p < 1000, 2.6 near p = 5500), so for p large
+enough against q some coset has none. A proof for every p, even for large q only, therefore
+cannot rest on chance alone: it needs a change nearby that gives such a coset a square, or a
+first phase that leaves no coset alone.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
