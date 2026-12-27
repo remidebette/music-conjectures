@@ -29,8 +29,8 @@ multiple of `c`: the two theorems of `IndexFour.lean`.
 (`FourOwnOpposites.lean`) or six (`SixOwnOpposites.lean`).
 
 The preprint of Q. Peng and P. Wu (December 2026, zenodo.25071137), not refereed and of which we
-know no confirmation, claims the case of six neighbours. `SquareBundleAll.lean` and `ThreeOfIndexThree.lean`
-say what they take from it, and the files on lifted tours what they take from J. Liu and from
+know no confirmation, claims the case of six neighbours. `SquareBundleAll.lean` and
+`ThreeOfIndexThree.lean` say what they take from it, and the files on lifted tours what they take from J. Liu and from
 E. E. Westlund. The way the cases are joined here is ours.
 -/
 
