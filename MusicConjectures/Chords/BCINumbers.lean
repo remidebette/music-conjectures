@@ -10,9 +10,9 @@ public import Mathlib.Algebra.IsPrimePow
 /-!
 # The BCI note clocks proved so far
 
-Two theorems, with no hypothesis left, give all the numbers of notes but 9 (`isBCI_nine`), and 60
-and 140 (`BCIFourPQ.lean`). Together these are all the numbers of the conjecture up to
-300, but 210.
+Two theorems, with no hypothesis left, give all the numbers of notes but 9 (`isBCI_nine`), 60 and
+140 (`BCIFourPQ.lean`), and 210 (`BCITwoTen.lean`). Together these are all the numbers of the
+conjecture up to 300.
 
 **Separated primes** (`isBCI_of_separatedPrimes`). Let `n` be `k`, `2 k` or `4 k`, `k` odd and
 squarefree, such that each prime `ℓ ≥ 5` of `n` is larger than each divisor of `n` made of smaller
@@ -30,7 +30,8 @@ other, or trivial (`AffineDifferenceSets`), either the two chords are such image
 a partition, and the step comes from the group of the blocks (`BlockStep ℓ m`, `BCIBlockStep.lean`).
 It gives 30, 70, 84, 132, 154, 165, 182, 195, 220, 231, 260, 273, 286 and 380 notes, with
 `ℓ < m < 2 ℓ` (`isBCI_of_lt_two_mul`), and 105 notes, with 7 blocks of 15 points. On 273 notes there
-are nontrivial difference sets, of 17 and 256 notes, and they are treated by `affineDifferenceSets_273`.
+are nontrivial difference sets, of 17 and 256 notes, and they are treated by
+`affineDifferenceSets_273`.
 
 What was known: `p` notes (L. Babai, Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336; M. Arezoomand
 and B. Taeri, Acta Math. Sin. (Engl. Ser.) 31 (2015), 715–730, Corollary 4.9, p. 728), `2 p` notes

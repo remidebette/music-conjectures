@@ -94,6 +94,38 @@ theorem card_class [NeZero M] {w : ℕ} (hn : n = M * w) (i : ZMod M) :
     smul_eq_mul] at h2
   exact (Nat.eq_of_mul_eq_mul_left (NeZero.pos M) (hn.symm.trans h2)).symm
 
+/-- The number of notes of `A` in the class `r`. -/
+def pieceCard (π : ZMod n →+* ZMod M) (A : Finset (ZMod n)) (r : ZMod M) : ℕ :=
+  #{x | π x = r ∧ x ∈ A}
+
+theorem pieceCard_eq_zero_iff {A : Finset (ZMod n)} {r : ZMod M} :
+    pieceCard π A r = 0 ↔ ∀ x ∈ A, π x ≠ r := by
+  rw [pieceCard, card_eq_zero, filter_eq_empty_iff]
+  exact ⟨fun h x hx hr => h (mem_univ x) ⟨hr, hx⟩, fun h x _ hx => h x hx.2 hx.1⟩
+
+theorem pieceCard_le_card [NeZero M] {w : ℕ} (hn : n = M * w) (A : Finset (ZMod n)) (r : ZMod M) :
+    pieceCard π A r ≤ w := by
+  rw [← card_class (π := π) hn r, pieceCard, ← filter_filter]
+  exact card_filter_le _ _
+
+theorem card_eq_sum_pieceCard [NeZero M] (A : Finset (ZMod n)) :
+    #A = ∑ r, pieceCard π A r := by
+  rw [card_eq_sum_card_fiberwise (f := π) (t := univ) fun x _ => mem_coe.2 (mem_univ _)]
+  refine sum_congr rfl fun r _ => congrArg card ?_
+  ext x
+  simp [and_comm]
+
+/-- A full class. -/
+theorem mem_of_pieceCard_eq [NeZero M] {w : ℕ} (hn : n = M * w) {A : Finset (ZMod n)} {r : ZMod M}
+    (h : pieceCard π A r = w) {x : ZMod n} (hx : π x = r) : x ∈ A := by
+  have h4 : (univ.filter fun x => π x = r ∧ x ∈ A) = univ.filter fun x => π x = r :=
+    eq_of_subset_of_card_le (fun x hx => by
+      simp only [mem_filter, mem_univ, true_and] at hx ⊢; exact hx.1)
+      (by rw [card_class hn]; exact h.ge)
+  have h5 : x ∈ univ.filter fun x => π x = r := by simpa using hx
+  rw [← h4] at h5
+  exact (mem_filter.1 h5).2.2
+
 theorem mem_cls0 {x : ZMod n} : x ∈ cls0 π ↔ π x = 0 := by simp [cls0]
 
 omit [NeZero n] in

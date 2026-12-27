@@ -10,15 +10,16 @@ Let `A` be a chord on 210 notes without period, `M` = 2 or 3, `j = 210 / M`, and
 symmetries of its web that keeps the classes of notes modulo `M`, whose elements that fix 0 carry
 each other note of the class of 0 to each other one. *The numbers of notes of `A` in the classes are
 not all equal* (`not_forall_pieceCard_eq`). With the case of different numbers
-(`BCILargeParts.lean`), `A` is typed (`isTyped_of_two_or_three`): full or empty in each class, up to one coset.
+(`BCILargeParts.lean`), `A` is typed (`isTyped_of_two_or_three`): full or empty in each class, up to
+one coset.
 
 *Proof.* Let them all be `s`, and `2 s ≤ j` (take the complement if not). Let `R d` be the number of
 times that the interval `d` occurs in `A` (`diffCount`).
 
 1. `R` has one value `l` on the class of 0 without 0, so `(j - 1) l = M s (s - 1)`.
 2. The notes `d` of the class of 1 with a given value of `R d` are a difference set of `ZMod j`
-   after a translation: one value is taken by all of them but one, `d₁`, at most. (If all the values were
-   different, their sum would be larger than `M s ^ 2`.)
+   after a translation: one value is taken by all of them but one, `d₁`, at most. (If all the values
+   were different, their sum would be larger than `M s ^ 2`.)
 3. So `(j - 1) m + R d₁ = M s ^ 2`, and `R d₁ < M s`, as `d₁` is not a period. This leaves `s = 52`
    for `M = 2`, and `s` = 23 or 24 for `M = 3`. Also `M d₁ = 0`, so `d₁` = 105 or 70.
 4. The numbers of notes in the classes modulo 6 give integers `u`, `v` with `u² + u v + v²` equal to
@@ -201,26 +202,8 @@ theorem exists_sq_add_mul_add_sq {n : ℕ} [NeZero n] (ρ : ZMod n →+* ZMod 6)
     (A : Finset (ZMod n)) : ∃ u v : ℤ, u ^ 2 + u * v + v ^ 2 =
       ∑ d, (![1, 0, -1, -1, 0, 1] : Fin 6 → ℤ) (ρ d) * diffCount A d := by
   let E : ZMod 6 → ℤ := fun r => pieceCard ρ A r
-  have h1 : ∀ r, ∑ d with ρ d = r, (diffCount A d : ℤ) = ∑ c, E (c + r) * E c := by
-    intro r
-    have h2 : ∀ d, (diffCount A d : ℤ) = ∑ x, ind A (x + d) * ind A x := fun d =>
-      (sum_ind_mul A d).symm
-    have h3 : ∀ r, E r = ∑ x, if ρ x = r then ind A x else 0 := fun r => by
-      simp only [E, pieceCard, ← filter_filter, ind, ← sum_filter]
-      simp [filter_filter, and_comm]
-    simp_rw [h2]
-    rw [sum_comm]
-    have h4 : ∀ x, ∑ d with ρ d = r, ind A (x + d) * ind A x = E (ρ x + r) * ind A x := fun x => by
-      rw [h3, ← sum_mul, sum_filter, ← Equiv.sum_comp (Equiv.addLeft x)
-        (fun y => if ρ y = ρ x + r then ind A y else 0)]
-      simp [map_add]
-    rw [sum_congr rfl fun x _ => h4 x, ← sum_fiberwise univ ρ]
-    refine sum_congr rfl fun c _ => ?_
-    rw [h3 c, mul_sum, ← sum_filter_add_sum_filter_not univ (fun x => ρ x = c)
-      (fun x => E (c + r) * if ρ x = c then ind A x else 0)]
-    rw [sum_eq_zero (s := univ.filter fun x => ¬ ρ x = c) fun x hx => by
-      simp [(mem_filter.1 hx).2], add_zero]
-    exact sum_congr rfl fun x hx => by simp [(mem_filter.1 hx).2]
+  have h1 : ∀ r, ∑ d with ρ d = r, (diffCount A d : ℤ) = ∑ c, E (c + r) * E c :=
+    sum_diffCount_class_mod ρ A
   have h2 : ∑ d, (![1, 0, -1, -1, 0, 1] : Fin 6 → ℤ) (ρ d) * diffCount A d =
       ∑ r : ZMod 6, (![1, 0, -1, -1, 0, 1] : Fin 6 → ℤ) r * ∑ c, E (c + r) * E c := by
     rw [← sum_fiberwise univ ρ]
@@ -267,13 +250,8 @@ variable [NeZero M] [NeZero j]
 
 theorem card_eq_mul_pieceCard (hs : ∀ r, pieceCard π A r = pieceCard π A 0) :
     #A = M * pieceCard π A 0 := by
-  rw [card_eq_sum_card_fiberwise (f := π) (t := univ) fun x _ => mem_coe.2 (mem_univ _),
-    sum_congr rfl fun r _ => (?_ : _ = pieceCard π A 0), sum_const, card_univ, ZMod.card,
-    smul_eq_mul]
-  rw [← hs r, pieceCard]
-  congr 1
-  ext x
-  simp [and_comm]
+  rw [card_eq_sum_pieceCard (π := π), sum_congr rfl fun r _ => hs r, sum_const, card_univ,
+    ZMod.card, smul_eq_mul]
 
 /-- The case of at most half of the notes. -/
 theorem not_forall_pieceCard_eq_of_le (hM : M = 2 ∧ j = 105 ∨ M = 3 ∧ j = 70) (hn : n = M * j)

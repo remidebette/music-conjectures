@@ -137,8 +137,8 @@ theorem exists_affine_of_coloured {M : ℕ} (hM : M.Prime) {C : Type*} {τ τ' :
     _ = τ (r - 0) := h2
     _ = τ r := by rw [sub_zero]
 
-/-- **Digraphs on a prime number of points.** The translation by 1 and its copy by `β` generate Sylow
-subgroups of the group of the digraph. This is the case of prime order of a lemma of L. Babai,
+/-- **Digraphs on a prime number of points.** The translation by 1 and its copy by `β` generate
+Sylow subgroups of the group of the digraph. This is the case of prime order of a lemma of L. Babai,
 Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336. -/
 theorem unitOnClasses_of_prime {M : ℕ} (hM : M.Prime) : UnitOnClasses M := by
   intro β S hβ
@@ -332,7 +332,8 @@ theorem castHom_eq_iff_of_mem_orbKeep (hM : M ∣ n) {a : Equiv.Perm (ZMod n)}
   rw [← sameCycle_addRight_pow_iff hM, ← sameCycle_addRight_pow_iff hM,
     hf.sameCycle_pow_iff hf' hM hc, sameCycle_inv_conj_pow]
 
-/-- A group on the notes, 2-transitive on the class of 0 modulo `M`, seen in the group of the web. -/
+/-- A group on the notes, 2-transitive on the class of 0 modulo `M`, seen in the group of the
+web. -/
 theorem exists_partGroup (hM : M ∣ n) {A : Finset (ZMod n)} {K : Subgroup (Equiv.Perm (ZMod n))}
     (hK : K ≤ (webGroup (A : Set (ZMod n))).map (MonoidHom.fst _ _))
     (hH : K ≤ orbKeep (Equiv.addRight (1 : ZMod n) ^ M))

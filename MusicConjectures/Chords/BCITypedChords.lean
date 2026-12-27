@@ -6,14 +6,14 @@ public import MusicConjectures.Chords.BCIMarkedAffine
 # Chords that are full or empty in each class, up to one coset
 
 Let `n = M j`, `M` a prime that does not divide `j`, and `j ≥ 3`. The notes `x` with `M x = 0` have
-one member in each class modulo `M`. A chord `A` is *typed* (`IsTyped`) when, up to a translation, the
-fact that `x` is in `A` depends only on the class of `x` modulo `M` and on whether `M x = 0`.
+one member in each class modulo `M`. A chord `A` is *typed* (`IsTyped`) when, up to a translation,
+the fact that `x` is in `A` depends only on the class of `x` modulo `M` and on whether `M x = 0`.
 
 `affineEquiv_of_isTyped`: two typed chords without period, with isomorphic webs, are affine images
 of each other if the isomorphism carries the classes of notes modulo `M` to such classes.
 
-*Proof.* A class has 0, 1, `j - 1` or `j` notes of `A`, and this number says which notes. The numbers
-of common points of the lines with the classes are kept by the isomorphism, so they give two
+*Proof.* A class has 0, 1, `j - 1` or `j` notes of `A`, and this number says which notes. The
+numbers of common points of the lines with the classes are kept by the isomorphism, so they give two
 coloured webs on `ZMod M`, and `exists_affine_of_coloured` applies.
 -/
 
@@ -24,10 +24,6 @@ open Finset
 namespace OrbitCover.Squarefree
 
 variable {n M j : ℕ} [NeZero n] {π : ZMod n →+* ZMod M} {A B : Finset (ZMod n)}
-
-/-- The number of notes of `A` in the class `r`. -/
-def pieceCard (π : ZMod n →+* ZMod M) (A : Finset (ZMod n)) (r : ZMod M) : ℕ :=
-  #{x | π x = r ∧ x ∈ A}
 
 /-- An isomorphism of webs that keeps the classes of points keeps the numbers of common points of
 the lines and the classes. -/

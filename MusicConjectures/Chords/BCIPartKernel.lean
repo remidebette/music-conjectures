@@ -15,7 +15,8 @@ notes modulo `N`, and carries two different classes to any two different classes
 
 `TwoTransParts.exists_commuting`: *after a conjugation in `G`, a second full cycle `d` of `G` lies
 in a subgroup `C` that is also 2-transitive on the classes, and whose elements commute with the
-translation by `N`*, if `N - 1` is prime to `q - 1`.
+translation by `N`*, if `N - 1` is prime to `q - 1`. The powers of exponent `q - 1` of the elements
+of `G` act on the classes as elements of `C`.
 
 *Proof.* Let `u` be the translation by `N`, and `P` a Sylow `q`-subgroup, that holds `u`, of the
 group of the elements of `G` that keep each class. An element of `P` is a translation in each class
@@ -297,7 +298,8 @@ theorem TwoTransParts.exists_commuting [NeZero N]
     (hs : ∀ r, r ≠ r₀ → pieceCard π A r = s)
     {d : Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)} (hd : d ∈ G) (hdf : IsFullCycle n d.1) :
     ∃ C ≤ G, TwoTransParts π A C ∧ (∀ w ∈ C, ∀ x, w.1 (x + N) = w.1 x + N) ∧
-      ∃ g ∈ G, g * d * g⁻¹ ∈ C := by
+      (∃ g ∈ G, g * d * g⁻¹ ∈ C) ∧
+      ∀ g ∈ G, ∃ w ∈ C, ∀ x, π (w.1 x) = π ((g ^ (q - 1)).1 x) := by
   classical
   have : Fact q.Prime := ⟨hq⟩
   have hsurj := ZMod.ringHom_surjective π
@@ -334,16 +336,20 @@ theorem TwoTransParts.exists_commuting [NeZero N]
   -- its image in the group of pairs
   let P' : Subgroup G := (P : Subgroup κ.ker).map κ.ker.subtype
   let Q : Subgroup (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) := P'.map G.subtype
-  have hnorm : ∀ x y x' y', π x ≠ π y → π x' ≠ π y' →
-      ∃ g ∈ Subgroup.normalizer (P' : Set G), π (g.1.1 x) = π x' ∧ π (g.1.1 y) = π y' := by
-    intro x y x' y' h h'
-    obtain ⟨g, hg, h1, h2⟩ := hG.two x y x' y' h h'
+  have hfrat : ∀ g ∈ G, ∃ m ∈ Subgroup.normalizer (P' : Set G), ∃ k ∈ κ.ker, g = k.1 * m.1 := by
+    intro g hg
     have h3 : (⟨g, hg⟩ : G) ∈ Subgroup.normalizer (P' : Set G) ⊔ κ.ker :=
       Sylow.normalizer_sup_eq_top P ▸ Subgroup.mem_top _
     rw [sup_comm] at h3
     obtain ⟨k, hk, m, hm, hkm⟩ := Subgroup.mem_sup_of_normal_left.1 h3
+    exact ⟨m, hm, k, hk, (congrArg Subtype.val hkm).symm⟩
+  have hnorm : ∀ x y x' y', π x ≠ π y → π x' ≠ π y' →
+      ∃ g ∈ Subgroup.normalizer (P' : Set G), π (g.1.1 x) = π x' ∧ π (g.1.1 y) = π y' := by
+    intro x y x' y' h h'
+    obtain ⟨g, hg, h1, h2⟩ := hG.two x y x' y' h h'
+    obtain ⟨m, hm, k, hk, hkm⟩ := hfrat g hg
     have h4 : ∀ x, π (m.1.1 x) = π (g.1 x) := fun x => by
-      rw [show g = k.1 * m.1 from (congrArg Subtype.val hkm).symm]
+      rw [hkm]
       exact ((hker k).1 hk _).symm
     exact ⟨m, hm, by rw [h4, h1], by rw [h4, h2]⟩
   have hpow : ∀ {p}, p ∈ Q → ∃ k : ℕ, p = u ^ k := fun {p} hp => by
@@ -369,27 +375,32 @@ theorem TwoTransParts.exists_commuting [NeZero N]
     have : (Equiv.addRight t * Equiv.addRight (N : ZMod n) : Equiv.Perm (ZMod n)) =
         Equiv.addRight (N : ZMod n) * Equiv.addRight t := Equiv.ext fun x => add_right_comm _ _ _
     exact Prod.ext this this⟩
+  have hP'z : P' = Subgroup.zpowers ⟨u, huG⟩ := by
+    refine le_antisymm (fun w hw => ?_) (Subgroup.zpowers_le.2 ⟨u', huP, rfl⟩)
+    obtain ⟨k, hk⟩ := hpow (p := w.1) ⟨w, hw, rfl⟩
+    exact ⟨k, Subtype.ext (by rw [hk]; simp)⟩
+  have hcyc : IsCyclic P' := by rw [hP'z]; infer_instance
+  have hcard : Nat.card P' ∣ q := by
+    rw [hP'z, Nat.card_zpowers]
+    exact orderOf_dvd_of_pow_eq_one (Subtype.ext huq)
+  have hAut : Nat.card (MulAut P') ∣ q - 1 := by
+    rw [← Nat.totient_prime hq, IsCyclic.card_mulAut]
+    exact Nat.totient_dvd_of_dvd hcard
+  have hker' : ∀ m : Subgroup.normalizer (P' : Set G), P'.normalizerMonoidHom m = 1 →
+      m.1.1 ∈ C := fun m hm => hC.2 ⟨m.1.2, by
+    have h3 := congrArg (fun w : P' => w.1.1) (DFunLike.congr_fun hm ⟨⟨u, huG⟩, u', huP, rfl⟩)
+    exact mul_inv_eq_iff_eq_mul.1 h3⟩
   refine ⟨C, inf_le_left, ⟨inf_le_left.trans hG.le, hshC, fun g hg => hG.cls g hg.1, ?_⟩,
-    fun w hw x => DFunLike.congr_fun (congrArg Prod.fst (hC.1 hw).2) x, ?_⟩
+    fun w hw x => DFunLike.congr_fun (congrArg Prod.fst (hC.1 hw).2) x, ?_, ?_⟩
   · -- `C` is 2-transitive on the classes
     let H : Subgroup G := Subgroup.normalizer (P' : Set G) ⊓
       (MulAction.stabilizer (Equiv.Perm (ZMod N)) (0 : ZMod N)).comap κ
     let ψ : H →* MulAut P' := P'.normalizerMonoidHom.comp (Subgroup.inclusion inf_le_left)
     let _ : MulAction H (ZMod N) := MulAction.compHom _ (κ.comp H.subtype)
     have hsm : ∀ (g : H) x, g • π x = π (g.1.1.1 x) := fun g x => hκ g.1 x
-    have hP'z : P' = Subgroup.zpowers ⟨u, huG⟩ := by
-      refine le_antisymm (fun w hw => ?_) (Subgroup.zpowers_le.2 ⟨u', huP, rfl⟩)
-      obtain ⟨k, hk⟩ := hpow (p := w.1) ⟨w, hw, rfl⟩
-      exact ⟨k, Subtype.ext (by rw [hk]; simp)⟩
-    have hcyc : IsCyclic P' := by rw [hP'z]; infer_instance
-    have hcard : Nat.card P' ∣ q := by
-      rw [hP'z, Nat.card_zpowers]
-      exact orderOf_dvd_of_pow_eq_one (Subtype.ext huq)
     have hidx : ψ.ker.index ∣ q - 1 := by
-      rw [Subgroup.index_ker, ← Nat.totient_prime hq]
-      refine (Subgroup.card_subgroup_dvd_card _).trans ?_
-      rw [IsCyclic.card_mulAut]
-      exact Nat.totient_dvd_of_dvd hcard
+      rw [Subgroup.index_ker]
+      exact (Subgroup.card_subgroup_dvd_card _).trans hAut
     have key := exists_mem_of_coprime_index ψ.ker (S := (univ : Finset (ZMod N)).erase 0)
       (by
         rw [card_erase_of_mem (mem_univ _), card_univ, ZMod.card]
@@ -414,10 +425,7 @@ theorem TwoTransParts.exists_commuting [NeZero N]
     have h0 : π (g.1.1.1 0) = 0 := by
       rw [← hκ, map_zero]; exact g.2.2
     rw [hsm] at h1
-    have hgC : g.1.1 ∈ C := hC.2 ⟨g.1.2, by
-      have h3 := congrArg (fun w : P' => w.1.1) (DFunLike.congr_fun (MonoidHom.mem_ker.1 hg)
-        ⟨⟨u, huG⟩, u', huP, rfl⟩)
-      exact mul_inv_eq_iff_eq_mul.1 h3⟩
+    have hgC : g.1.1 ∈ C := hker' ⟨g.1, g.2.1⟩ (MonoidHom.mem_ker.1 hg)
     refine ⟨(Equiv.addRight x', Equiv.addRight x') * g.1.1 *
       (Equiv.addRight (-x), Equiv.addRight (-x)),
       mul_mem (mul_mem (hshC _) hgC) (hshC _), ?_, ?_⟩
@@ -471,5 +479,16 @@ theorem TwoTransParts.exists_commuting [NeZero N]
       exact ((Commute.refl _).pow_right N).pow_right l
     rw [← hul] at h3
     exact h3
+  · -- the powers
+    intro g hg
+    obtain ⟨m, hm, k, hk, hkm⟩ := hfrat g hg
+    refine ⟨(m ^ (q - 1)).1, hker' (⟨m, hm⟩ ^ (q - 1)) ?_, fun x => ?_⟩
+    · obtain ⟨c, hc⟩ := hAut
+      rw [map_pow, hc, pow_mul, pow_card_eq_one', one_pow]
+    · have h1 : κ (m ^ (q - 1)) = κ (⟨g, hg⟩ ^ (q - 1)) := by
+        rw [map_pow, map_pow, show (⟨g, hg⟩ : G) = k * m from Subtype.ext hkm, map_mul,
+          MonoidHom.mem_ker.1 hk, one_mul]
+      rw [← hκ, h1, hκ]
+      rfl
 
 end OrbitCover.Squarefree

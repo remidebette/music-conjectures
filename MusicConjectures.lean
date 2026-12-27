@@ -214,6 +214,8 @@ public import MusicConjectures.Chords.BCIConferenceSixty
 public import MusicConjectures.Chords.BCITwoEigenvalues
 public import MusicConjectures.Chords.BCISectionGraph
 public import MusicConjectures.Chords.BCISectionCases
+public import MusicConjectures.Chords.BCIConstantCounts
+public import MusicConjectures.Chords.BCITwoTen
 public import MusicConjectures.Chords.BCITwoParts
 public import MusicConjectures.Chords.BCIFourPQ
 public import MusicConjectures.Chords.CoverCategory

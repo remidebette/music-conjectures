@@ -79,7 +79,8 @@ private theorem prim_631_69 : IsPrimitiveRoot (69 : ZMod 631) 30 :=
 namespace IsSection
 
 /-- The numbers of common neighbours for opposite shifts. -/
-theorem count_symm (hS : IsSection π C S) (hC : TwoTransParts π A C) (hn : n = N * q) (hNq : N.Coprime q) (hq : q.Prime)
+theorem count_symm (hS : IsSection π C S) (hC : TwoTransParts π A C) (hn : n = N * q)
+    (hNq : N.Coprime q) (hq : q.Prime)
     (hcomm : ∀ w ∈ C, ∀ x, w.1 (x + N) = w.1 x + N) {d v : ZMod n} (hd : d ∈ S) (hv : π v = 0) :
     sectionCount S (d + -v) = sectionCount S (d + v) := by
   rw [← hS.count_neg (d + v), neg_add]

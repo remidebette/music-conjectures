@@ -16,8 +16,8 @@ times in `A`.
 * `IsSection.common_eq`: two notes at the interval `d + v`, `d ∈ S`, have a number of common
   neighbours `sectionCount` that depends on `v` only.
 * `IsSection.mem_iff_of_count_eq_zero`: if this number is 0 for all `v ≠ 0`, then `S` and 0 are the
-  multiples of `q`. So `C` keeps the `q` classes modulo `q`, and is 2-transitive on each: `C` has `q` large
-  parts (`BCILargeSystem.lean`), and two chords with isomorphic webs are affine images of each
+  multiples of `q`. So `C` keeps the `q` classes modulo `q`, and is 2-transitive on each: `C` has
+  `q` large parts (`BCILargeSystem.lean`), and two chords with isomorphic webs are affine images of each
   other (`IsSection.affineEquiv`).
 * `IsSection.exists_conv_self`: the sums of a character of order `q` over `S` in each class give a
   function `T` on `ZMod N` whose convolution square is `(N - 1) δ₀ + l T`.

@@ -71,10 +71,6 @@ theorem card_level_le_or_le [NeZero N] (hn : n = N * q) (hq : 0 < q) (hN : 1 < N
     sub_zero, sub_zero] at h3
   exact Nat.eq_of_mul_eq_mul_left hq h3
 
-theorem pieceCard_le_card [NeZero N] (hn : n = N * q) (r : ZMod N) : pieceCard π A r ≤ q := by
-  rw [← card_class (π := π) hn r, pieceCard, ← filter_filter]
-  exact card_filter_le _ _
-
 /-- **All the pieces but at most one have the same size.** -/
 theorem exists_pieceCard_eq [NeZero N] (hn : n = N * q) (hq : 0 < q) (hN : q + 2 < N)
     (hD : OnlyTrivialDifferenceSets N) (hG : G ≤ webGroup (A : Set (ZMod n)))
@@ -85,7 +81,7 @@ theorem exists_pieceCard_eq [NeZero N] (hn : n = N * q) (hq : 0 < q) (hN : q + 2
   classical
   have hsum : ∑ s ∈ range (q + 1), #{r | pieceCard π A r = s} = N := by
     rw [← card_eq_sum_card_fiberwise (s := univ) (f := pieceCard π A) (t := range (q + 1))
-      fun r _ => by simpa [Nat.lt_succ_iff] using pieceCard_le_card hn r, card_univ, ZMod.card]
+      fun r _ => by simpa [Nat.lt_succ_iff] using pieceCard_le_card hn A r, card_univ, ZMod.card]
   obtain ⟨s, hs, hsN⟩ : ∃ s ∈ range (q + 1), N - 1 ≤ #{r | pieceCard π A r = s} := by
     by_contra! hcon
     have h1 : ∑ s ∈ range (q + 1), #{r | pieceCard π A r = s} ≤ ∑ s ∈ range (q + 1), 1 :=
@@ -139,10 +135,6 @@ theorem exists_coords (hn : n = N * q) (hNq : N.Coprime q) (π : ZMod n →+* ZM
     (ρ : ZMod n →+* ZMod q) (r : ZMod N) (t : ZMod q) : ∃ x, π x = r ∧ ρ x = t :=
   ⟨(coords hn hNq).symm (r, t), by rw [← coords_fst hn hNq π, RingEquiv.apply_symm_apply],
     by rw [← coords_snd hn hNq ρ, RingEquiv.apply_symm_apply]⟩
-
-theorem pieceCard_eq_zero_iff {r : ZMod N} : pieceCard π A r = 0 ↔ ∀ x ∈ A, π x ≠ r := by
-  rw [pieceCard, card_eq_zero, filter_eq_empty_iff]
-  exact ⟨fun h x hx hr => h (mem_univ x) ⟨hr, hx⟩, fun h x _ hx => h x hx.2 hx.1⟩
 
 /-- **A chord in one class modulo `N`, of a prime number `q` of notes.** -/
 theorem affineEquiv_of_pieceCard_eq_zero [NeZero N] (hn : n = N * q) (hNq : N.Coprime q)
