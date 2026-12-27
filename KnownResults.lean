@@ -20,6 +20,7 @@ public import KnownResults.Combinatorics.Additive.TwoPrimeWeightReduction
 public import KnownResults.Combinatorics.Additive.TwoPrimeWeightSupport
 public import KnownResults.Combinatorics.Additive.CyclicMultiplier
 public import KnownResults.Analysis.Fourier.ZModHexachord
+public import KnownResults.Analysis.Matrix.EqualProjections
 public import KnownResults.FieldTheory.Finite.FewSlopes
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
 public import KnownResults.RingTheory.Regular.LinkageTwo
