@@ -139,6 +139,22 @@ complement of Coven and Meyerowitz, which depends only on the levels. So the pow
 `q_j > M q_1 ⋯ q_(j-1)` would be enough, and `72 q r` would need `q > 72` and `r > 72 q` only. This
 is a sketch: it is not checked in Lean. It gives spectral implies tile; the converse is as above.
 
+**Relation to a known criterion.** B. Farkas, M. Matolcsi, P. Móra (2006), Prop. 4 p. 5: a set `S`
+with `|S| = n/|Λ|`, no difference of which is a zero of the transform of `Λ`, is a complement of
+every set with spectrum `Λ`. (The condition is due to J. C. Lagarias and S. Szabó, Thm 3.1 p. 5,
+for universal spectra.)
+
+- With at most two prime factors, our common complement is an instance. Let `C` be the standard
+  complement for the levels `p^i` of the sets with spectrum `Λ`, and `p^n` the full power of `p` in
+  the length. A difference of `C` has an order that is a product of prime powers `p^(n+1-i)`, one
+  prime at a time, with `p^i` not a level. By Lemma 3 with the two sides exchanged, `Λ` has the
+  levels of the standard spectrum of Łaba, which are the `p^(n+1-i)` with `p^i` a level. So no
+  factor of that order is a level of `Λ`, and by `TilingTwoPrimeDivisor.lean` `Φ` of that order does
+  not divide `Λ(T)`. A search over all spectral pairs for 8, 12, 18 and 20 pulses agrees.
+- The step from `M` to `qM` is not shown to be one: it knows the zeros of the class `C` of the
+  spectrum, not those of the whole spectrum.
+- The Lean proof uses no common complement: it goes through (T1) and (T2) for each set.
+
 ## What this adds to the sources
 
 - **One large prime.** The counting step is Somlai's Prop. 3.2 p. 8, and his remark
@@ -147,8 +163,11 @@ is a sketch: it is not checked in Lean. It gives spectral implies tile; the conv
   with Cor. 1.4 p. 3. We found no place that puts the two together and states the result.
   What the Lean files add is this case: `M` with repeated primes and at most two prime factors.
 - **At most one repeated prime: already known**, with no growth condition (Uyar, Thm A p. 1).
+- **`M = p^n 2^a` with `p > 2^(a-1)`**, such as 108: contained in Andersen's Thm 6 (3) p. 4, which is
+  unrefereed and asks for less growth (`108 r` for `r > 34`, where we ask `r > 108`). `72` and `216`
+  are outside it (`3 > 4` fails).
 - **Several large primes** adds something only when `M` has two repeated primes outside Uyar's
-  inequality (Thm C p. 2), such as `72 = 2³·3²`. It is Somlai's step repeated. For `M`
+  inequality (Thm C p. 2) and Andersen's, such as `72 = 2³·3²`. It is Somlai's step repeated. For `M`
   square-free, `B = 1` and the condition is his (Thm 1.2 p. 3); otherwise the powers of `B` make it
   stronger than asking each prime to exceed the product before it.
 - **Tile implies spectral** needs no growth here: at most two primes are squared in the length. The
@@ -182,7 +201,7 @@ Our theorems against these:
 | `p^a q r`, `q` and `r` odd | Uyar A | theirs is more general |
 | `36 q` | `p²q²r` (kbtit25) | theirs is more general |
 | `54 q`, given the size `3 q`; 270 | Uyar A | theirs is more general, with no condition |
-| `2^a p q²`, `p < q`, `q > 2^(a-1)` | none found | neither contains the other: Uyar C asks for `q > 2^a`, so it misses 600 and 1176, but has more square-free factors |
+| `2^a p q²`, `p < q`, `q > 2^(a-1)` | none found | neither contains the other: Uyar C asks for `q > 2^a`, so it misses 600 and 1176, but has more square-free factors. Andersen's Thm 6 (not in Lean) has the same inequality; for all sizes it also asks for `p > q² + q - 2`, so not `p < q` |
 | 360 | none found | |
 | `M q`, `q > M` | none found | neither: Uyar A and C have it for `M` with at most one repeated prime or inside the inequality, kbtit25 for `M = p²q²`; none for `M = 72` |
 | `M q_1 ⋯ q_k` | none found | neither, in the same way |
@@ -200,8 +219,26 @@ these projects uses our Lean version.
 - T. Fallon, G. Kiss, A. Mayeli, G. Somlai, arXiv:2308.16277v4: Thm 1.1 p. 2 (`p²q²r`, `r > p²q²`,
   spectral implies tile). Lemma 3.6 p. 10 states, for every length, that the sets sharing a
   spectrum that tiles have a common complement, from S. Pedersen and Y. Wang, Math. Scand. 88
-  (2001), Thm 4.5. We have not checked that step. If it holds as stated, one large prime works for
-  every `M` where spectral implies tile.
+  (2001), Thm 4.5. If it holds, one large prime works for every `M` where spectral implies tile.
+  The step quoted does not give it for every tile: see the next entry.
+- S. Pedersen, Y. Wang, *Universal spectra, universal tiling sets and the spectral set conjecture*,
+  Math. Scand. 88 (2001), Thm 4.5 p. 255, is about *strongly periodic* sets (Def. 1.2 p. 247):
+  multiples of `A + nℤ` where `A` and some `B` have as sums exactly the integers `0, …, n-1`, once
+  each. A tile of `ℤ/n` need not be one: `{0, 5}` tiles `ℤ/8`, but `{0, 5} + 8ℤ` has gaps 5 and 3,
+  and in a strongly periodic set every gap is a multiple of the smallest. So the lemma needs another
+  argument. This is not a counterexample to it: the sets with spectrum `{0, 5}` are the `{x, x+4}`,
+  with the common complement `{0, 1, 2, 3}`.
+- B. Farkas, M. Matolcsi, P. Móra, *On Fuglede's conjecture and the existence of universal spectra*,
+  J. Fourier Anal. Appl. 12 (2006), arXiv:math/0612016v1: Prop. 4 p. 5 (above). Remark 2 p. 5
+  states, without a detailed proof, that in a given dimension all spectral sets tile in all finite
+  groups if and only if each has a complement common to all its spectra. This compares all groups
+  at once; for one length, the common complement is a stronger property than spectral implies tile
+  as far as these sources go.
+- J. C. Lagarias, S. Szabó, *Universal spectra and Tijdeman's conjecture on factorization of cyclic
+  groups*, J. Fourier Anal. Appl. 7 (2001), arXiv:math/0008132v1, Thm 3.1 p. 5.
+- D. E. Andersen, *Block-Gram energy quantization and Fuglede's conjecture on ℤ_(p^n 2^a m)*,
+  unrefereed preprint, doi:10.5281/zenodo.25637946, Thm 6 p. 4: `p^n 2^a m`, `p > 2^(a-1)`, `m` odd
+  and square-free, for most sizes; for all sizes when the primes of `m` grow fast (condition (4)).
 - A. Uyar, doi:10.5281/zenodo.25109611: Thm A p. 1 (`p^n m`, `m` square-free, no condition); Thm C
   p. 2 (`p^n q^a m`, `p` odd, `p > gcd(2, m) q^(a-1)` for `q` odd, `p > 2^a` for `q = 2`).
   `2³·3²·q` does not satisfy it (`3 > 2³` fails).
