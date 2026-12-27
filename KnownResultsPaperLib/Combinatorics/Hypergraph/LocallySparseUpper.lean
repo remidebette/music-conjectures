@@ -355,7 +355,7 @@ theorem sum_weight_mul_sum_gain_le (h4 : ∀ e ∈ E, #e = 4)
       mul_le_mul_of_nonneg_left (by exact_mod_cast hm I hI) hc0
     have h3 : 2 * δ * (#(shadow E 2 I) : ℝ) + #(shadow E 3 I) = expo E δ I / δ := by
       unfold expo
-      field_simp <;> ring
+      field_simp
     have h5 : ∑ v : V, gain E δ A v I ≤ m * (A + 3 * d * δ ^ 2) + expo E δ I / δ := by
       linarith
     calc Real.exp (-expo E δ I) * ∑ v : V, gain E δ A v I
