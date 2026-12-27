@@ -10,11 +10,11 @@ groups are left out (SixWalks.lean and NoteClockSix.lean).
 
 1. `python scripts/alspach_lattices.py 8 120`: counts the choices with six different neighbours, in
    groups of 8 to 120 elements, that the theorems of alspach_groups.py and the sheets of
-   MusicConjectures/Paths/QuotientSheets1.lean to 5, the blocks of alspach_blocks.py and the sheets of
-   WalkSheets1.lean to 3 (alspach_walk_patterns.py) settle, and lists the others.
+   scripts/alspach_quotient_patterns.json, the blocks of alspach_blocks.py and the walks of
+   alspach_walk_patterns.py settle, and lists the others.
 2. `... --search 32 72 10 out.json`: for the choices left in groups of 32 to 72 elements, looks 10
    seconds on each group for three tours, and adds them to a file of patterns.
-3. `... --lean`: writes MusicConjectures/Paths/QuotientSheets1.lean to 5 from
+3. `... --lean`: writes MusicConjectures/Paths/QuotientSheets1.lean and 3 (see COVERED) from
    scripts/alspach_quotient_patterns.json.
 
 A pattern on a quotient gives, for each edge of the quotient, the tour that takes it. The three tours
@@ -415,6 +415,10 @@ namespace LiftedTours.Sheet
 '''
 
 
+# files not written: LiftedIndexFive.lean settles every group that their sheets serve
+COVERED = {2, 4, 5}
+
+
 def main() -> None:
     sheets = json.loads(DATA.read_text()) if DATA.exists() else []
     stocks = json.loads(BLOCKS.read_text()) if BLOCKS.exists() else []
@@ -426,6 +430,8 @@ def main() -> None:
             part = (sum(cost[:i]) + cost[i] // 2) * PARTS // sum(cost)
             parts[part].append(sheet_lean(f"sheet{i + 1}", sheet))
         for i, part in enumerate(parts):
+            if i + 1 in COVERED:
+                continue
             LEAN.joinpath(f"QuotientSheets{i + 1}.lean").write_text(
                 HEAD + "\n".join(part) + "\nend LiftedTours.Sheet\n")
         return
