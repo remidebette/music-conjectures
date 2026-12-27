@@ -198,7 +198,8 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
   subgroup, nor the number of outer automorphisms. So `r` divides `n`, and only once the order of `G`. The exceptions to Zsigmondy's theorem are treated apart.
 - `T` of Lie type in characteristic `p`, `p` a divisor of `n`: for `p` odd, a plan only. If `c^(n/p)` is in `T`, that element fixes no point, while
   the elements of the Frattini subgroup of a Sylow `p`-subgroup all fix one. This should leave `PSL(2, q)`, `PSL(3, q)`, `PSU(3, q)`, `PSp(4, q)` and `G2(3^f)`,
-  where the order of `c` is compared with the least number of points.
+  where the order of `c` is compared with the least number of points. Two steps are in Lean (`BCIFrattini`), for any group with a full cycle and `p` dividing `n` only once:
+  the Frattini subgroup of a `p`-group of permutations fixes a point (`exists_forall_mem_frattini_apply_eq`), and a `p`-group that contains `c^(n/p)` and commutes with `c^p` has order `p` (`IsFullCycle.card_eq_of_commute_pow`).
 - `T = A_m`: proved in Lean (`simplePrimeOnce_alternatingGroup`, `BCIAlternating`). Let `m ≥ 9`, and `r` a prime with `m/2 < r ≤ m` (Bertrand). If `r` does not divide `n`, it divides the order of the
   stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
   (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.
