@@ -1,8 +1,18 @@
 module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
+public import KnownResults.Combinatorics.Additive.BabaiSosSidon
+public import KnownResults.Combinatorics.Additive.SidonGreedy
+public import KnownResults.Combinatorics.Additive.SidonCubeRoot
+public import KnownResults.Combinatorics.Additive.SidonNoteClock
+public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
+public import KnownResults.Combinatorics.Additive.SidonCubes
+public import KnownResults.Combinatorics.Additive.SidonBox
+public import KnownResults.Combinatorics.Additive.SidonWittTwo
+public import KnownResults.Combinatorics.Additive.SidonClocksOfFour
 public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Combinatorics.Graph.CirculantCokernel
+public import KnownResults.Combinatorics.Graph.OreCrossing
 public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.ParityHierarchy
@@ -72,6 +82,7 @@ public import KnownResults.Combinatorics.Graph.BrickHamiltonian
 public import KnownResults.Combinatorics.Graph.HoneycombContacts
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
+public import KnownResults.Combinatorics.Graph.FactorGroupLemma
 public import KnownResults.Combinatorics.Graph.CyclicHaarHamiltonian
 public import KnownResults.Combinatorics.Graph.HaarPaths
 public import KnownResults.Combinatorics.Graph.CubicHaarPaths
