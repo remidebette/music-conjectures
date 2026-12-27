@@ -244,14 +244,17 @@ public import MusicConjectures.Chords.BCILongReflection
 public import MusicConjectures.Chords.BCIWeylCells
 public import MusicConjectures.Chords.BCIRootGroups
 public import MusicConjectures.Chords.BCIParabolicStep
+public import MusicConjectures.Chords.BCIDerivedRootGroups
 public import MusicConjectures.Chords.BCIChevalleyRootGroups
 public import MusicConjectures.Chords.BCIChevalleySylow
 public import MusicConjectures.Chords.BCIChevalleyDiagram
 public import MusicConjectures.Chords.BCIChevalleyFamily
 public import MusicConjectures.Chords.BCIChevalleyHighestRoot
+public import MusicConjectures.Chords.BCIChevalleyLayers
 public import MusicConjectures.Chords.BCIChevalleyLie
 public import MusicConjectures.Chords.BCIChevalleyNonsimple
 public import MusicConjectures.Chords.BCIFixedRootGroups
+public import MusicConjectures.Chords.BCITwistedNonsimple
 public import MusicConjectures.Chords.BCITwistedRootGroups
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
