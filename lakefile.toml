@@ -78,12 +78,6 @@ name = "KnownResultsCslib"
 name = "TwelveNotes"
 roots = ["MusicConjectures.Regions.TwelveNotes"]
 
-# The note clock of 15 notes is BCI, by computation: kernel checks of about 2.5 min in all, so out
-# of the default target. Build it with `lake build BCIFifteen`.
-[[lean_lib]]
-name = "BCIFifteen"
-roots = ["MusicConjectures.Chords.BCIFifteen"]
-
 # Cross-checks: statements the default target proves in general, checked again by enumeration
 # or through another definition, so out of the default target. Build them with
 # `lake build CrossChecks`.

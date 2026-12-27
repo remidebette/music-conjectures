@@ -1,5 +1,5 @@
-// Groups that are minimal for the order of Muzychuk (notes/problems/bci-4m-dihedral-step.md,
-// section 2.3), found and certified by brute force, and their chains of block systems.
+// Groups that are minimal for the order of Muzychuk (notes/problems/bci-cyclic-step.md,
+// section 7), found and certified by brute force, and their chains of block systems.
 //
 // F <= G is "below" G when every regular cyclic subgroup of G has a conjugate, by an element of G,
 // inside F; that is, when F meets every G-class of regular cyclic subgroups. From a group H holding an
@@ -16,7 +16,7 @@
 //     out/bci_minimal named                   # about 10 s: wreath products, Hol(Z_n), PGL(2,q), ...
 //     out/bci_minimal all N CAP               # every <c, c'>, c = +1, c' an N-cycle (N = 6)
 //     out/bci_minimal rnd N CAP SECONDS GENS SEED   # <c, GENS random N-cycles that keep blocks>
-// CAP: larger groups are skipped. Written by the second referee of the note. A test of the content of
+// CAP: larger groups are skipped. A test of the content of
 // the cited theorem on examples, not a proof.
 #include <bits/stdc++.h>
 using namespace std; typedef unsigned char B;
