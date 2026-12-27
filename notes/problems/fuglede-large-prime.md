@@ -2,7 +2,8 @@
 
 The argument in full, for the Lean file
 `KnownResultsPaperLib/Combinatorics/Additive/SpectralLargePrime.lean`, and
-`SpectralPrimeChain.lean` beside it for several large primes. Notation: `ℤ/n` is a pulse
+`SpectralPrimeChain.lean` beside it for several large primes; the property carried along is in
+`SpectralSharedComplement.lean`. Notation: `ℤ/n` is a pulse
 cycle of `n` pulses; the *mask* of a set `X` is the polynomial `X(T) = Σ T^x`; `Φ_d` is the
 cyclotomic polynomial of order `d`; a set `X` is spectral with spectrum `Λ` when `|X| = |Λ|` and
 `Φ_d` divides `X(T)` for the order `d` of every difference of two elements of `Λ`. (T1) and (T2)
@@ -14,7 +15,8 @@ A. Meyerowitz, J. Algebra 212 (1999), Thm A p. 2 of arXiv:math/9802122).
 Say that `n` has *common complements* when, for each `Λ`, all the nonempty sets of `ℤ/n` with
 spectrum `Λ` have one tiling complement in common. (In particular every spectral set tiles.)
 
-**Base.** A length with at most two prime factors has common complements.
+**Base.** A length with at most two prime factors has common complements. So have the lengths of
+"Starting lengths with three prime factors" below.
 
 **One large prime.** Let `q` be a prime and `M < q`. If `M` has common complements, so does `qM`.
 
@@ -56,6 +58,43 @@ spectral sets of both satisfy (T1) and (T2) (`SpectralTwoPrimes.lean`). By Lemma
 sets with spectrum `Λ` have the same prime-power divisors `Φ_s`. Under (T1) and (T2) the standard
 complement of Coven and Meyerowitz completes a set to a tiling, and it depends only on these `s`. ∎
 
+## Starting lengths with three prime factors
+
+Lemma 3 needs (T1) only for the spectral sets of `ℤ/pM` of size `p |Λ|`, and only for the primes `p`
+squared in `M` that divide `|Λ|`: if `p` does not divide the size there is no level, and if `p²` does
+not divide `M` the only possible level is `Φ_p`, there exactly when `p` divides the size. So one
+spectrum at a time (`hasCommonComplement_of_isTiling`):
+
+**Lemma 4.** Let at most two primes be squared in `M`. If the sets with spectrum `Λ` tile `ℤ/M`, and
+the spectral sets of size `p |Λ|` tile `ℤ/pM` for those primes `p`, then the sets with spectrum `Λ`
+have a common complement.
+
+Three other steps give one directly, from `Λ` alone:
+
+- *Unused prime.* `M = p^e b`, `p` odd and prime to `b` and to `|Λ|`, and `b` has common complements.
+- *Cofactor.* `M = p^a r`, `p` prime to `r`, and `r` divides `|Λ|`: the size is `r p^j`, and `a - j`
+  levels of `p` missing in `Λ` give the complement (`complement_pow_mul`).
+- *Two digits.* `M = p² b`, `p` odd and prime to `b`, `b` has common complements, and `|Λ| = p c` with
+  `p ∤ c` and `b < p c`. In Uyar's Proposition 7 the complement is `C_J × D`; the free digit `J` and
+  the set of `ℤ/b` that `D` serves are both read off `Λ`.
+
+With these, the following lengths have common complements.
+
+| Length | Sizes not divisible by some odd prime | Other sizes |
+|---|---|---|
+| `p^a q r`, `q` and `r` odd | unused prime | multiples of `q r`: cofactor |
+| `p² q s`, `s < p`, `q` odd (90, 126, 198, …) | unused prime | multiples of `p² q`: cofactor; the others: two digits, as `q s < p q` |
+| `36 q`, `q > 3` (180, 252, …) | unused prime | multiples of `9 q`: cofactor; `3 q`: Lemma 4, with `9 q` onsets on `108 q` pulses; the others: two digits, as `4 q < 6 q` |
+| `2^a p q²`, `p < q` odd, `2^a < 2 q` (600, 1176, …) | unused prime | multiples of `p q²`: cofactor; `p q`: Lemma 4, with `p q²` onsets on `2^a p q³` pulses; the others: two digits, as `2^a p < 2 p q` |
+
+Not settled here: 270 and 378 (the sizes 15 and 21) and 360 (the size 30). Those sizes tile by a tree
+of cases that gives a complement for each set, not one for a spectrum. For 270 and 378 a common
+complement is expected from Uyar's Theorem A. For 360, Lemma 4 would ask for 90 onsets on 1080 pulses and
+60 on 720, which are open here.
+
+A search over every set for 12, 18, 20, 24, 28 and 30 pulses finds the same levels for all the sets with
+a common spectrum.
+
 ## One class of the spectrum serves for all
 
 This is Prop. 3.2 p. 8 of G. Somlai, arXiv:2607.26534v1, stated there for every `M` and `q > M`.
@@ -92,8 +131,8 @@ Let `Λ` be nonempty in `ℤ/qM`, `q > M`, and let `M` have common complements.
 
 ## Several large primes
 
-The conclusion is the hypothesis for the next prime, so the step repeats. Let `M` have at most two
-prime factors, and let `q_1, …, q_k` be primes with
+The conclusion is the hypothesis for the next prime, so the step repeats. Let `M` have common
+complements and at most two squared primes, and let `q_1, …, q_k` be primes with
 
     q_j > M · q_1 ⋯ q_(j-1)      (j = 1, …, k).
 
@@ -102,6 +141,7 @@ divides the length once: the primes squared in the length are those of `M`, at m
 **Fuglede's conjecture holds on `M q_1 ⋯ q_k` pulses**.
 
 - For `M = 72`: `72 q r` with `q > 72` and `r > 72 q`.
+- For `M = 180`: `180 r` with `r > 180`. For `M = 600`: `600 r` with `r > 600`.
 - With `M = 1` this is Somlai's case of rapidly growing primes, with his condition.
 - At most two primes are squared, so the spectral sets of these lengths also satisfy (T1) and (T2).
 - The argument only counts, and uses divisibility by cyclotomic polynomials. It never needs a prime
@@ -143,6 +183,10 @@ for universal spectra.)
 - **Several large primes** adds something only when `M` has two repeated primes outside Uyar's
   inequality (Thm C p. 2) and Andersen's, such as `72 = 2³·3²`. It is Somlai's step repeated. The
   condition, each prime larger than the length before it, is his (Thm 1.2 p. 3).
+- **Starting lengths with three prime factors.** `p^a q r` and `p² q s` add nothing: one repeated
+  prime at most, so Uyar's Theorem A has the results. `36 p r` is covered for large `r` by the Lean
+  project of `Er1c0v0` listed below, on `(pqr)² s`. For `600 r` we found nothing: Uyar's Theorem C
+  asks for `5 > 2³`, and Andersen's Theorem 6, to have all sizes, for `3 > 5² + 5 - 2`.
 - **Tile implies spectral** needs no growth here: at most two primes are squared in the length. The
   bound of Łaba and Londner (Thm 1.2 p. 2: the large prime exceeds `M` divided by its radical) is
   weaker than `q > M`, but would not improve these theorems; it would help with three repeated

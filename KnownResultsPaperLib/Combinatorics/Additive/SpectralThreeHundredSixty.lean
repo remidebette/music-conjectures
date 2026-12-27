@@ -36,10 +36,10 @@ open ZMod Polynomial
 theorem exists_isTiling_of_card_eq_sixty {A B : Finset (ZMod 360)} (h : ZMod.IsSpectralPair A B)
     (hA : A.card = 60) : ∃ C, IsTiling A C := by
   have : NeZero (2 ^ 3 * 5) := ⟨by norm_num⟩
-  exact exists_isTiling_of_twoDigits_of_eq (p := 3) (b := 2 ^ 3 * 5) (c := 20) (by norm_num)
-    (by norm_num) (by norm_num) h (by lia) (by norm_num) (by norm_num)
-    (complement_pow_mul (p := 2) (a := 3) (r := 5) (j := 2) rfl Nat.prime_two (by norm_num)
-      (by norm_num))
+  exact (hasCommonComplement_of_twoDigits (p := 3) (b := 2 ^ 3 * 5) (c := 20) (by norm_num)
+    Nat.prime_three (by norm_num) (by norm_num)
+    (hasCommonComplements_of_card_primeFactors_le_two (by decide +kernel)) (h.card_eq.symm.trans hA)
+    (by norm_num) (by norm_num)).exists_isTiling (Finset.card_pos.1 (by lia)) h
 
 /-- **30 onsets on 360 pulses.** -/
 theorem exists_isTiling_of_card_eq_thirty_360 {A B : Finset (ZMod 360)}

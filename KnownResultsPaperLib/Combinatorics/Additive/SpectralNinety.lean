@@ -1,26 +1,23 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCommonComplement
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoDigitsTiling
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPrimes
 
 /-!
-# Fuglede's conjecture on 90 pulses, and the spectral rhythms of 30 onsets on 180 pulses
+# Common complements on `p² q s` pulses, and Fuglede's conjecture on 90 pulses
 
-* `TilingCanons.fugledeOnClock_ninety`: on a pulse cycle of `90 = 2·3²·5` pulses, a nonempty
+* `TilingCanons.hasCommonComplements_prime_sq_mul_prime_mul_prime`: on `p² q s` pulses, for primes
+  `s < p` and an odd prime `q` other than these, all the sets with one spectrum have a tiling
+  complement in common.
+* `TilingCanons.fugledeOnClock_ninety`: so on a pulse cycle of `90 = 2·3²·5` pulses, a nonempty
   rhythm tiles if and only if it is spectral.
-* `TilingCanons.exists_isTiling_of_card_eq_thirty`: on `180 = 2²·3²·5` pulses, a spectral rhythm
-  of 30 onsets tiles. The other sizes of 180 pulses are in `SpectralOneHundredEighty.lean`.
 
-**Sources.** 90 is of the form `p^n q r`: T. Zhang, *A group ring approach to Fuglede's conjecture
+**Sources.** `p^n q r`: T. Zhang, *A group ring approach to Fuglede's conjecture
 in cyclic groups*, Combinatorica 44 (2024) 393-416, Theorem 1.2, p. 2 of arXiv:2210.15174v2. The
 proof here follows instead A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n
 q^a m*, preprint (not refereed), doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8 (Proposition 7 pp.
-7-8), for the sizes `p c` with `p ∤ c` and `b < p c` (`SpectralTwoDigitsTiling.lean`): 15 onsets on
-90 (`p = 3`, `b = 10`), 30 onsets on 180 (`p = 3`, `b = 20`). The other sizes on 90 follow from the
-removal of an odd prime (`SpectralUnusedPrimePower.lean`) and from the classes modulo a cofactor
-(`SpectralCofactorClasses.lean`). The common complements in `ℤ/10` and `ℤ/20` are those of
-`SpectralCommonComplement.lean`, for the prime 2.
+7-8), for the sizes `p c` with `p ∤ c` and `b < p c` (`SpectralTwoDigitsTiling.lean`): on 90 pulses,
+15 onsets (`p = 3`, `b = 10`). The other sizes follow from the removal of an odd prime and from the
+classes modulo a cofactor (`SpectralSharedComplement.lean`).
 -/
 
 @[expose] public section
@@ -28,26 +25,6 @@ removal of an odd prime (`SpectralUnusedPrimePower.lean`) and from the classes m
 namespace TilingCanons
 
 open ZMod Polynomial
-
-/-- The same as `exists_isTiling_of_twoDigits` on a pulse cycle of `N = p ^ 2 * b` pulses. -/
-theorem exists_isTiling_of_twoDigits_of_eq {N p b c : ℕ} [NeZero N] [Fact p.Prime] [NeZero b]
-    (hN : N = p ^ (1 + 1) * b) (hpb : p.Coprime b) (hp2 : p ≠ 2) {A B : Finset (ZMod N)}
-    (h : ZMod.IsSpectralPair A B) (hA : A.card = p * c) (hc : ¬ p ∣ c) (hb : b < p * c)
-    (hD : ∀ Y₀ : Finset (ZMod b), ∃ D : Finset (ZMod b), D.card * c = b ∧
-      ∀ X : Finset (ZMod b), ZMod.IsSpectralPair X Y₀ → X.card = c →
-        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂) :
-    ∃ T, IsTiling A T := by
-  subst hN
-  exact exists_isTiling_of_twoDigits hpb hp2 h hA hc hb hD
-
-/-- **Spectral rhythms of 30 onsets on 180 pulses tile.** -/
-theorem exists_isTiling_of_card_eq_thirty {A B : Finset (ZMod 180)} (h : ZMod.IsSpectralPair A B)
-    (hA : A.card = 30) : ∃ T, IsTiling A T := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact exists_isTiling_of_twoDigits_of_eq (p := 3) (b := 20) (c := 10) (by norm_num)
-    (by norm_num) (by norm_num) h (by rw [hA]) (by norm_num) (by norm_num)
-    (complement_pow_mul (p := 2) (a := 2) (r := 5) (j := 1) (by norm_num) Nat.prime_two
-      (by norm_num) (by norm_num))
 
 /-- If `p ^ (v + 1)` does not divide the size of a spectral set, it has at most `p ^ v` elements for
 each class modulo the cofactor of `p`. -/
@@ -69,33 +46,51 @@ theorem card_le_of_not_dvd {N p k r : ℕ} [NeZero N] (hN : N = p ^ k * r) (hp :
     (hk : ¬ p ∣ A.card) : B.card ≤ r := by
   simpa using card_le_of_not_pow_dvd (v := 0) hN hp hr hpr h (by simpa using hk)
 
+/-- **`p² q s` pulses have common complements**, for primes `s < p` and an odd prime `q` other than
+`p` and `s`. -/
+theorem hasCommonComplements_prime_sq_mul_prime_mul_prime {p q s : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hs : s.Prime) (hsp : s < p) (hq2 : q ≠ 2) (hqp : q ≠ p) (hqs : q ≠ s) :
+    HasCommonComplements (p ^ 2 * q * s) := by
+  intro _ Λ
+  have hp2 : p ≠ 2 := by have := hs.two_le; lia
+  have cpq : p.Coprime q := (Nat.coprime_primes hp hq).2 hqp.symm
+  have cps : p.Coprime s := (Nat.coprime_primes hp hs).2 hsp.ne'
+  have cqs : q.Coprime s := (Nat.coprime_primes hq hs).2 hqs
+  have : NeZero (q * s) := ⟨mul_ne_zero hq.ne_zero hs.ne_zero⟩
+  have : NeZero (p ^ 2 * s) := ⟨mul_ne_zero (pow_ne_zero 2 hp.ne_zero) hs.ne_zero⟩
+  have hF : HasCommonComplements (q * s) := hasCommonComplements_of_card_primeFactors_le_two
+    (by simpa using card_primeFactors_pow_mul_pow_le hq hs 1 1)
+  by_cases hpk : p ∣ Λ.card
+  swap
+  · exact HasCommonComplements.hasCommonComplement_of_not_dvd_card hF (p := p) (e := 2) (by ring)
+      hp hp2 (cpq.mul_right cps) hpk
+  by_cases hqk : q ∣ Λ.card
+  swap
+  · exact HasCommonComplements.hasCommonComplement_of_not_dvd_card
+      (hasCommonComplements_of_card_primeFactors_le_two
+        (by simpa using card_primeFactors_pow_mul_pow_le hp hs 2 1)) (p := q) (e := 1)
+      (b := p ^ 2 * s) (by ring) hq hq2 ((cpq.symm.pow_right 2).mul_right cqs) hqk
+  by_cases hp2k : p ^ 2 ∣ Λ.card
+  · exact hasCommonComplement_of_dvd_card (p := s) (a := 1) (r := p ^ 2 * q) (by ring) hs
+      ((cps.symm.pow_right 2).mul_right cqs.symm) ((cpq.pow_left 2).mul_dvd_of_dvd_of_dvd hp2k hqk)
+  -- the size is `p c`, with `c` a multiple of `q` prime to `p`
+  obtain ⟨c, hc⟩ := hpk
+  have hpc : ¬ p ∣ c := fun ⟨u, hu⟩ => hp2k ⟨u, by rw [hc, hu]; ring⟩
+  have hqc : q ∣ c := cpq.symm.dvd_of_dvd_mul_left (hc ▸ hqk)
+  have hc0 : c ≠ 0 := fun h0 => hpc (h0 ▸ dvd_zero p)
+  have hqc' := Nat.le_of_dvd (Nat.pos_of_ne_zero hc0) hqc
+  exact hasCommonComplement_of_twoDigits (b := q * s) (by ring) hp hp2 (cpq.mul_right cps) hF hc
+    hpc (calc
+      q * s < q * p := Nat.mul_lt_mul_of_pos_left hsp hq.pos
+      _ ≤ p * c := by rw [mul_comm]; exact Nat.mul_le_mul_left p hqc')
+
+/-- 90 pulses have common complements. -/
+theorem hasCommonComplements_ninety : HasCommonComplements 90 :=
+  hasCommonComplements_prime_sq_mul_prime_mul_prime (p := 3) (q := 5) (s := 2) Nat.prime_three
+    Nat.prime_five Nat.prime_two (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
 /-- **Fuglede's conjecture on 90 pulses.** -/
-theorem fugledeOnClock_ninety : FugledeOnClock 90 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine fugledeOnClock_of_spectral_of_sq (by decide +kernel) fun A B hA h => ?_
-  by_cases h3 : 3 ∣ A.card
-  swap
-  · exact exists_isTiling_of_not_dvd_card_pow (p := 3) (e := 2) (b := 10) (by norm_num)
-      Nat.prime_three (by norm_num) (by norm_num)
-      (fugledeOnClock_of_card_primeFactors_le_two (by decide +kernel)) hA h h3
-  by_cases h5 : 5 ∣ A.card
-  swap
-  · exact exists_isTiling_of_not_dvd_card (p := 5) (b := 18) (by norm_num) Nat.prime_five
-      (by norm_num) (by norm_num)
-      (fugledeOnClock_of_card_primeFactors_le_two (by decide +kernel)) hA h h5
-  by_cases h45 : 45 ∣ A.card
-  · exact exists_isTiling_of_dvd_card_of_eq (p := 2) (k := 1) (r := 45) (by norm_num)
-      Nat.prime_two (by norm_num) (by norm_num) hA h h45
-  by_cases h10 : 10 ∣ A.card
-  · exact exists_isTiling_of_dvd_card_of_eq (p := 3) (k := 2) (r := 10) (by norm_num)
-      Nat.prime_three (by norm_num) (by norm_num) hA h h10
-  -- a class modulo 10 holds at most 3 onsets, so 15 onsets are left
-  have hle := h.card_eq ▸ card_le_of_not_pow_dvd (p := 3) (k := 2) (r := 10) (v := 1) (by norm_num)
-    Nat.prime_three (by norm_num) (by norm_num) h (by lia)
-  have hpos := hA.card_pos
-  exact exists_isTiling_of_twoDigits_of_eq (p := 3) (b := 10) (c := 5) (by norm_num)
-    (by norm_num) (by norm_num) h (by lia) (by norm_num) (by norm_num)
-    (complement_pow_mul (p := 2) (a := 1) (r := 5) (j := 0) (by norm_num) Nat.prime_two
-      (by norm_num) (by norm_num))
+theorem fugledeOnClock_ninety : FugledeOnClock 90 :=
+  HasCommonComplements.fugledeOnClock hasCommonComplements_ninety (by decide +kernel)
 
 end TilingCanons

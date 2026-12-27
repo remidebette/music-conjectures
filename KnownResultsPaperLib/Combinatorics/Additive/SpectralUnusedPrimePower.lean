@@ -8,8 +8,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime
 Let `p` be an odd prime, `e ≥ 1` and `b` prime to `p`. If a nonempty spectral set of `ℤ/p^e b`
 has a size prime to `p`, then reduction modulo `b` is one to one on it and its image is spectral
 in `ℤ/b`; so it tiles when Fuglede's conjecture holds on `ℤ/b`
-(`TilingCanons.exists_isTiling_of_not_dvd_card_pow`; `exists_isTiling_of_not_dvd_card` is the case
-`e = 1`).
+(`TilingCanons.exists_isTiling_of_not_dvd_card_pow`).
 
 **Source.** A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*,
 preprint, doi:10.5281/zenodo.25109611, Lemma 1 p. 4. The argument is his, written here as sums
@@ -841,14 +840,5 @@ theorem exists_isTiling_of_not_dvd_card_pow {N p e b : ℕ} [NeZero N] [NeZero b
   obtain ⟨T, hT⟩ := (hF _ (hA.image _)).2
     ((isSpectral_iff_zmod_isSpectral _).2 (ZMod.isSpectral_iff.2 ⟨_, hspec⟩))
   exact ⟨_, isTiling_of_image_castHom (dvd_mul_left b (p ^ e)) hinj hT⟩
-
-/-- **An odd prime that does not divide the size can be removed.** On a pulse cycle of `N = p b`
-pulses, `p` an odd prime prime to `b`, a nonempty spectral rhythm whose number of onsets is prime
-to `p` tiles, if Fuglede's conjecture holds on `b` pulses. -/
-theorem exists_isTiling_of_not_dvd_card {N p b : ℕ} [NeZero N] [NeZero b] (hN : N = p * b)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpb : p.Coprime b) (hF : FugledeOnClock b)
-    {A B : Finset (ZMod N)} (hA : A.Nonempty) (h : ZMod.IsSpectralPair A B)
-    (hk : ¬ p ∣ A.card) : ∃ C, IsTiling A C :=
-  exists_isTiling_of_not_dvd_card_pow (e := 1) (by rw [hN, pow_one]) hp hp2 hpb hF hA h hk
 
 end TilingCanons

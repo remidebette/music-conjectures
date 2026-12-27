@@ -8,7 +8,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
 Let `n = p ^ a * r` with `p` a prime that does not divide `r`, let `j ≤ a`, and let `Y₀` be a set
 of `ℤ/n`. There is a set `D` with `|D| r p ^ j = n` such that no set `X` of size `r p ^ j` with
 spectrum `Y₀` has a nonzero difference in common with `D` (`TilingCanons.complement_pow_mul`): so
-`D` completes all of them to a tiling. It is what `SpectralTwoDigitsTiling.lean` asks for.
+`D` completes all of them to a tiling. It is used in `SpectralSharedComplement.lean`.
 
 **The proof.** The size of `Y₀` is `r p ^ j`, so at most `j` of the `a` levels of `p` are there, and
 at least `a - j` are missing. `D` is the standard set of PaperLib (`spectrumStandardSet`) on
@@ -27,6 +27,16 @@ E. M. Coven, A. Meyerowitz, *Tiling the integers with translates of one finite s
 namespace TilingCanons
 
 open ZMod Polynomial
+
+/-- **A tiling from injective sums.** If `|A| |T| = M` and `a + t` determines `a`, then `A ⊕ T`. -/
+theorem isTiling_of_card_of_inj {M : ℕ} [NeZero M] {A T : Finset (ZMod M)}
+    (hcard : A.card * T.card = M)
+    (hinj : ∀ a ∈ A, ∀ a' ∈ A, ∀ t ∈ T, ∀ t' ∈ T, a + t = a' + t' → a = a') : IsTiling A T := by
+  classical
+  refine (Fintype.bijective_iff_injective_and_card _).2 ⟨?_, by simp [hcard]⟩
+  rintro ⟨⟨a, ha⟩, t, ht⟩ ⟨⟨a', ha'⟩, t', ht'⟩ heq
+  obtain rfl := hinj a ha a' ha' t ht t' ht' heq
+  exact Prod.ext rfl (Subtype.ext (add_left_cancel heq))
 
 /-- **A common complement.** On `n = p ^ a * r` pulses, `p` a prime that does not divide `r`, all
 the sets of size `r * p ^ j` with spectrum `Y₀` have a common complement `D`. -/
