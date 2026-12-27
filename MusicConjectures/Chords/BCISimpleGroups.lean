@@ -17,7 +17,8 @@ contains all the even permutations, or some prime divides `n` and divides the or
 once.
 
 Both are hypotheses, never axioms. The classification is proved in Lean by Axiom Math
-(<https://github.com/AxiomMath/CFSG>), a very large library that is not imported. The second follows from the list in G. A. Jones, *Primitive permutation groups containing a cycle*, Bull. Aust.
+(<https://github.com/AxiomMath/CFSG>), a very large library that is not imported. The second
+follows from the list in G. A. Jones, *Primitive permutation groups containing a cycle*, Bull. Aust.
 Math. Soc. 89 (2014), 159–165, Theorem 1.2, p. 160.
 
 *Proof.* A primitive group with a full cycle, on `n` points, `n` not a prime, is 2-transitive
