@@ -407,8 +407,10 @@ Theorem 3 without proof, so this variant is the one that rests on a proved state
   PaperLib, cslib or cslib-frontier. PaperLib has the graph case
   (`PaperLib/Combinatorics/ExtremalGraphTheory/LocallySparseIndep.lean`, AI-written and agent-reviewed:
   Shearer's bound for triangle-free graphs and one for graphs with few triangles), which is what
-  the proof of Ajtai, Komlós and Szemerédi uses; a Lean proof would follow their paper, or prove
-  the hypergraph theorem first.
+  the proof of Ajtai, Komlós and Szemerédi uses. Their proof does not carry over, though: its
+  graph lives on a random part of a Sidon set of about `√n` elements given in advance (pp. 3–5),
+  which removes the coincidences among new elements, and such a set is what `(ℤ / 8) ^ k` lacks.
+  So a Lean proof for every group has to prove the hypergraph theorem first.
 
 ## Sources
 
