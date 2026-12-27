@@ -88,8 +88,11 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
   Lean proofs that are not refereed. 360 has the form p³q²r; Uyar's Thm C (two repeated primes) would
   need 3 > 2³ there, and T. Fallon, G. Kiss, A. Mayeli, G. Somlai, arXiv:2308.16277v4, only treat
   p²q²r with r > p²q².
-- **Tile ⇒ spectral** for every cyclic order is claimed in the preprint W. Hu et al.,
-  arXiv:2609.14026v2, Thm 1.1 and Cor. 1.2.
+- **Tile ⇒ spectral** holds for every cyclic order: W. Hu et al., arXiv:2609.14026v2, Thm 1.1 and
+  Cor. 1.2, and P. Prajapati, arXiv:2609.22280v1, Thm 1 p. 1 (preprints), who prove (T2) for all tiles.
+  Proved in Lean here, `CovenMeyerowitzConjecture.lean`; the argument is in
+  [`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md). What is left of the conjecture on cycles is
+  spectral ⇒ tile.
 - **Reach of the enumeration.** Its cost doubles with each pulse: 36 took about a minute, and 48 is
   4096 times that. The zero sets alone do not settle an order: 78 of 256 on 36, 131 of 512 on 48
   and 665 of 2048 on 72 have the numbers a spectral set that does not tile would need. On 36 the
@@ -260,6 +263,7 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 | File | Main declarations | Lengths | Source | Argument |
 |---|---|---|---|---|
 | `SpectralCanons` | `isSpectral_of_isTiling_of_card_sq_primeFactors_le_two` | at most two squared primes | I. Łaba, I. Londner, arXiv:2106.14042v3, Cor. 6.2 p. 26; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | taken, through PaperLib |
+| `CovenMeyerowitzConjecture` | `satisfiesT2_of_isTiling`, `covenMeyerowitzConjecture`, `isSpectral_of_isTiling` | all | W. Hu et al., arXiv:2609.14026v2, Thm 1.1 p. 2; P. Prajapati, arXiv:2609.22280v1, Thm 6 p. 6; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | the plan of the first with two steps of the second; the middle step is ours ([`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md)) |
 | `TilingTwoPrimeDivisor` | `cyclotomic_dvd_or_dvd_of_isTiling` | two prime factors | G. Kiss, I. Łaba, C. Marshall, G. Somlai, arXiv:2507.11672v2, Thm 1.12 p. 5 | another proof, for tiles only |
 
 **Spectral sets tile: at most two prime factors**
@@ -324,7 +328,7 @@ settles are found by `scripts/fuglede_three_primes.py`.
 | Length | Size left | Why |
 |---|---|---|
 | 720 = 2⁴·3²·5 | 60 | digits would need `80 < 3·20` or `144 < 5·12`; one digit would need `20 < 3·2` or `12 < 5·2` |
-| 900 = 2²·3²·5² | 75 | digits would need `100 < 3·25` or `36 < 5·3`; one digit in base 3 asks for `25 < 3·5`. Three squared primes, so tile ⇒ spectral is not proved here either. Spectral ⇒ tile is in `Er1c0v0` (`common_unitary`) |
+| 900 = 2²·3²·5² | 75 | digits would need `100 < 3·25` or `36 < 5·3`; one digit in base 3 asks for `25 < 3·5`. Tile ⇒ spectral is known, as for every length. Spectral ⇒ tile is in `Er1c0v0` (`common_unitary`) |
 
 The next ones are 1008 = 2⁴·3²·7 (84 onsets), 1080 = 2³·3³·5 (90), 1200, 1260, 1350 and 1440. For some of these
 the steps settle every size, or were not tried, and no theorem puts them together.
