@@ -1065,6 +1065,66 @@ gather at the end of the order (for q = 17 and the choice of the square whose la
 smallest, all of them in the last three tenths): the last cosets of any order find their
 squares used up. No formula for the triples was found.
 
+*Maps with one face (the count on paper; the tests by script; no rule).* When every coset has a
+direction and the squares go one way and the other in turn round each of them, the picture of
+"A surface whose boundary is the loops" is a *hypermap*: two permutations of the pq elements,
+the cycles of c (the cosets, in their directions) and the cyclic permutations of the four tails
+of the squares, whose *faces*, the cycles of the product, are the loops. The genus g of a
+connected hypermap is given by the numbers of cycles (Cori and Hetyei, formula (1.1), p. 4);
+here it reads
+
+    loops = 2 − 2g − p + 3s
+
+for s squares that join all the p cosets. So such a set is one loop exactly when
+3s = p − 1 + 2g: a tree of squares (g = 0), or two squares more for every three handles,
+and g ≡ 1 modulo 3 when p ≡ 2 modulo 3. It also says what one square does to a coset left
+alone beside a tree over the p − 1 others: with s = (p + 1)/3 squares there is one loop on a
+torus or three on a sphere. With other directions the surface has no consistent
+direction, so it is not a sphere, and three loops do not occur, as measured.
+
+*What the literature on such maps gives.* A hypermap with one face is called unicellular, and
+a hypertree when its genus is 0; every hypermap has spanning unicellular ones of its own genus,
+reached by taking its faces together two by two (Cori and Hetyei, Lemma 3.8 and Proposition
+3.9, p. 13). But *spanning* there lets each
+hyperedge be cut into smaller ones (pp. 4–5), and a square cut in part is not an exchange of
+edges of our graph: a square is taken whole or left. One-face maps of any genus are the plane
+trees with their vertices glued in groups of odd size (Chapuy, Féray and Fusy, Theorem 5,
+p. 7); the vertices here are the cosets, which cannot be glued. For ribbon graphs, where every
+edge touches two discs, the spanning subgraphs with one boundary circle are the feasible sets
+of a delta-matroid, with twisted edges allowed (Chun, Moffatt, Noble and Rueckriemen,
+Theorem 4.4, p. 15, and the exchange axiom, p. 4): of two such sets, one can be moved towards
+the other one or two edges at a time. `scripts/fair_pq_maps.py exchange` asks the same of
+squares for p = 11, q = 5, r = 3: there are 4,180 sets of 4 squares that fit and give one
+loop, and for 3,000 pairs of them the rule fails 17,584 of the 22,320 times it is asked. So
+none of the three gives a way to choose squares; what they give is the count.
+
+*Joins that keep the colours (the joins on paper; the test by script).* Call a piece
+*coloured* when its loop passes the edges of c of each coset one way and the colours change
+along each side of each of its squares. A join "four" of coloured pieces is coloured, after
+turning some of them round. So is a join "two" when c₀ and c₂ have the same colour in their
+piece and c₁ and c₃ the same colour in theirs: by "Joins that need no count" it is one loop,
+the two loops pass their edges in the same direction, and after turning one of them round the
+four directions go in turn. So, unlike a mixed piece, a coloured piece can be joined again and
+again, and each join asks only which pieces the four cosets lie in and their colours: a forest
+of parents with one bit each, no loop followed. This is the form of the proof for Kneser graphs
+("Parents given by an order"): pieces, joins that share nothing, and then only that the pieces
+be linked, by any choice of joins that links them. `scripts/fair_pq_maps.py colours` builds
+loops with these two joins alone (the count at the end is the number of pieces in every run).
+Taking first a join "four" for every coset still alone, the one that makes the smallest piece,
+leaves no coset alone (36 runs, q = 5, 7, 17, p from 400 to 1500). But the joins then stop at 3
+to 22 loops and never at one: a join "two" of this kind is almost never there by chance (13 in
+the 36 runs), because two cosets of one piece that are opposite corners of a square must be
+joined in the piece by a path of squares that goes round that square. Such *seats* can be laid
+on purpose. For q = 5 take the square of level 0 at b + r² and the squares of level 2 at b,
+b + 1 + r, b + 1 + r² and b + r + r²: a tree of 5 squares on 16 cosets, whose shifts by 2 in
+each of the directions 1, r, r², r³ are disjoint and cover the crystal, and the square of
+level 0 at b + 2r² is a join "two" of the piece of b and the piece of b + 2r². Laid in
+columns as far as they fit (they cover 0.48 to 0.82 of the cosets for p from 400 to 1500),
+they give 139 joins "two" in 14 runs, and the joins still stop at 4 to 15 loops. Columns of
+such pieces are not trees, so the argument above against a repeating tree does not rule them
+out; what is missing is the same as before: joins between the columns that can be followed,
+and what to lay where the fold by K cuts the pattern.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
@@ -1860,6 +1920,14 @@ change either.
   rules, p. 4, the Chain Property, p. 6. A. Merino, T. Mütze, Namrata, *Kneser graphs are
   Hamiltonian*, [arXiv:2212.03918](https://arxiv.org/abs/2212.03918), Section 1.6.3, p. 9,
   Lemma 38, p. 50, and Theorem 41, p. 54.
+- Maps with one face: R. Cori, G. Hetyei, *Spanning hypertrees, vertex tours and meanders*,
+  [arXiv:2110.00176](https://arxiv.org/abs/2110.00176), formula (1.1), p. 4, refinements and
+  spanning hypermaps, pp. 4–5, Lemma 3.8 and Proposition 3.9, p. 13. G. Chapuy, V. Féray,
+  É. Fusy, *A simple model of trees for unicellular maps*,
+  [arXiv:1202.3252](https://arxiv.org/abs/1202.3252), Theorem 5, p. 7. C. Chun, I. Moffatt,
+  S. D. Noble, R. Rueckriemen, *Matroids, delta-matroids and embedded graphs*,
+  [arXiv:1403.0920](https://arxiv.org/abs/1403.0920), the exchange axiom, p. 4, and Theorem 4.4,
+  p. 15.
 - Steps of prescribed sizes: O. Ağırseven, M. A. Ollis, *A coprime Buratti-Horak-Rosa conjecture
   and grid-based linear realizations* ([arXiv:2412.05750](https://arxiv.org/abs/2412.05750)):
   Buratti's conjecture and its extensions, Conjectures 1.1 to 1.3, p. 2, with the two-size
