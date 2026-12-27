@@ -17,7 +17,10 @@ every `M`; Theorem 1.1 p. 3 is the statement for `M` square-free; the remark p. 
 general `M` needs, namely one complement for all the sets with a given spectrum. For two prime
 factors that is supplied by S. Fan, G. Kiss, *pd-tilings of cyclic groups with two prime divisors*,
 arXiv:2612.15147v1, Lemma 3.1 p. 9 and Corollary 1.4 p. 3. Step 2 is another way to the same end.
-The argument in full is in `notes/problems/fuglede-large-prime.md`.
+This file adds to Somlai's step the case of `M` with repeated primes and at most two prime factors.
+For tilings with one large prime: I. Łaba, I. Londner, *Splitting for integer tilings*,
+arXiv:2407.11374v1, Theorem 1.2 p. 2 (not used here). The argument in full is in
+`notes/problems/fuglede-large-prime.md`.
 
 **The proof.** A set of `ℤ/pM` is the *interleaving* of `p` sets of `ℤ/M`, its *voices*: the voice
 `j` holds the `x` with `j + p x` in the set.

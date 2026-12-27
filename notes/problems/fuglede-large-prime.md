@@ -139,16 +139,23 @@ complement of Coven and Meyerowitz, which depends only on the levels. So the pow
 `q_j > M q_1 ⋯ q_(j-1)` would be enough, and `72 q r` would need `q > 72` and `r > 72 q` only. This
 is a sketch: it is not checked in Lean. It gives spectral implies tile; the converse is as above.
 
-## What is new here, and what is not
+## What this adds to the sources
 
-- **One large prime: not a new idea.** The counting step is Somlai's Prop. 3.2 p. 8, and his remark
+- **One large prime.** The counting step is Somlai's Prop. 3.2 p. 8, and his remark
   p. 10 says that the argument works wherever the sets with a given spectrum have a common
   complement. For `M = p^a q^b` that follows from Fan and Kiss, arXiv:2612.15147v1, Lemma 3.1 p. 9
   with Cor. 1.4 p. 3. We found no place that puts the two together and states the result.
+  What the Lean files add is this case: `M` with repeated primes and at most two prime factors.
 - **At most one repeated prime: already known**, with no growth condition (Uyar, Thm A p. 1).
 - **Several large primes** adds something only when `M` has two repeated primes outside Uyar's
-  inequality (Thm C p. 2), such as `72 = 2³·3²`. It is Somlai's step repeated.
-- **Ours:** the interleaving proof of equal levels (Lemma 3), and the Lean proofs for these lengths.
+  inequality (Thm C p. 2), such as `72 = 2³·3²`. It is Somlai's step repeated. For `M`
+  square-free, `B = 1` and the condition is his (Thm 1.2 p. 3); otherwise the powers of `B` make it
+  stronger than asking each prime to exceed the product before it.
+- **Tile implies spectral** needs no growth here: at most two primes are squared in the length. The
+  bound of Łaba and Londner (Thm 1.2 p. 2: the large prime exceeds `M` divided by its radical) is
+  weaker than `q > M`, but would not improve these theorems; it would help with three repeated
+  primes.
+- **Our proofs:** the interleaving proof of equal levels (Lemma 3), and the Lean proofs for these lengths.
 - **Limits.** This compares with the sources below and with the first 50 of 219 arXiv results for
   "Fuglede". The papers that cite Somlai's could not be listed. Most sources are preprints.
 
@@ -199,4 +206,4 @@ these projects uses our Lean version.
   p. 2 (`p^n q^a m`, `p` odd, `p > gcd(2, m) q^(a-1)` for `q` odd, `p > 2^a` for `q = 2`).
   `2³·3²·q` does not satisfy it (`3 > 2³` fails).
 - I. Łaba, I. Londner, *Splitting for integer tilings*, IMRN 2025, rnaf090, arXiv:2407.11374:
-  Thm 1.2 p. 2, (T2) for tilings with one large prime. It is about tiles, not spectral sets.
+  Thm 1.2 p. 2, (T2) for tilings with one large prime; Cor. 1.4 p. 3, several. It is about tiles, not spectral sets.

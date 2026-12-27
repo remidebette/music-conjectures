@@ -13,7 +13,8 @@ Let `M` have at most two prime factors, let `B ≥ 1` be at least every prime wh
 **Source.** For square-free lengths: G. Somlai, *Fuglede's conjecture on cyclic groups of
 square-free order: the case of rapidly growing prime factors*, arXiv:2607.26534v1, Theorem 1.1 p. 3
 and Theorem 1.2. The step repeated here is his Proposition 3.2 p. 8, with what `M` with repeated
-primes needs added (`SpectralLargePrime.lean`). The argument in full is in
+primes needs added (`SpectralLargePrime.lean`). For tilings: I. Łaba, I. Londner, *Splitting for integer
+tilings*, arXiv:2407.11374v1, Corollary 1.4 p. 3 (not used here). The argument in full is in
 `notes/problems/fuglede-large-prime.md`, "Several large primes".
 
 **The proof** repeats `SpectralSatisfyT1T2.prime_mul_of_lt`. That step from `N` to `q N` asks for
