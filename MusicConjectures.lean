@@ -212,6 +212,7 @@ public import MusicConjectures.Chords.BCIPSLOrders
 public import MusicConjectures.Chords.BCIPSLArithmetic
 public import MusicConjectures.Chords.BCIPSL
 public import MusicConjectures.Chords.BCIMaximumOrder
+public import MusicConjectures.Chords.BCIOpposite
 public import MusicConjectures.Chords.BCISymplectic
 public import MusicConjectures.Chords.BCISymplecticAutomorphisms
 public import MusicConjectures.Chords.BCISymplecticSets

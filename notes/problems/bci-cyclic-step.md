@@ -232,6 +232,8 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
   - *The end* (`mem_of_irreducible`, `BCISymplecticSets`): the stabiliser of this point has the transvections with one centre and an element of order `r`, which keeps no subspace. So it has all the transvections, and it is the whole group.
 - *The other groups of Lie type.* If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all (`simplePrimeOnce_of_orderOf_lt_index`, `BCIMaximumOrder`):
   `T` is transitive, so `n` is the index of a subgroup, and it is the order of `c`.
+  - *A step for any family* (`not_dvd_index_of_opposite`, `BCIOpposite`, in Lean): let `U` be a Sylow `p`-subgroup of `T`, and `r ≠ p` a prime such that an element of order `r` that normalises `U` commutes with it.
+    If the normaliser of `U` permutes a set of conjugates of `U`, a power of `p` in number, each of which generates `T` with `U`, then `r` does not divide the index of `T` in `G`. It is not yet applied to a family.
   - *Interim, by one theorem.* S. Guest, J. Morris, C. E. Praeger and P. Spiga, Trans. Amer. Math. Soc. 367 (2015), 7665–7694, Theorem 1.2: four times the largest order of an automorphism is less than the least index of a proper subgroup,
     but for alternating groups, `PSL(d, q)`, six sporadic groups, `PSU(3, 3)`, `PSU(3, 5)`, `PSU(4, 3)`, `PSp(4, 3) = PSU(4, 2)`, `PSp(6, 2)` and `PSp(8, 2)`. As a hypothesis (`MaximumOrderBound`), it leaves these last six groups
     (`bciNoteClockConjecture_of_maximumOrderBound`). Its proof uses the classification, the known least indices and computer calculations. It is meant to be replaced, family by family.

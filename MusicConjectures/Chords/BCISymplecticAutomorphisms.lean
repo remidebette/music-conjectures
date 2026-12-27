@@ -1,10 +1,9 @@
 module
 
 public import Mathlib.FieldTheory.Finiteness
-public import Mathlib.GroupTheory.PGroup
-public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import TauCeti.LinearAlgebra.BilinearForm.Isometry.SymplecticGeneration
+public import MusicConjectures.Chords.BCIOpposite
 public import MusicConjectures.Chords.BCISymplecticSets
 
 /-!
@@ -20,58 +19,15 @@ element of `G` with `y ^ r = 1`, for which conjugation permutes the groups `P u`
 them, then `y` commutes with the image of `π` (`commute_of_map_conj_eq`).
 
 *Proof.* If `y` keeps `P u`, it commutes with its `q` elements, as `r` is too large
-(`commute_of_card_eq_prime_pow`). Let `S` be the set of these `u`. A set of vectors that `y` keeps,
-closed under multiples, has an element of `S` if `r` does not divide its number of elements
-(`exists_map_conj_eq`). So no vector of `S` is orthogonal to all of `S`. Let `X` be a class of
-linked vectors of `S` (`BCISymplecticSets.lean`), `W` the space orthogonal to `X`, and `W'` the
-space orthogonal to `W`. If `W` is not 0, then `W ∩ W'` without 0, or else the complement of
-`W ∪ W'`, has an element of `S`, which is impossible. So `W = 0`, and `S` has all the vectors.
+(`commute_of_card_eq_prime_pow`, `BCIOpposite.lean`). Let `S` be the set of these `u`. A set of
+vectors that `y` keeps, closed under multiples, has an element of `S` if `r` does not divide its
+number of elements (`exists_map_conj_eq`). So no vector of `S` is orthogonal to all of `S`. Let `X`
+be a class of linked vectors of `S` (`BCISymplecticSets.lean`), `W` the space orthogonal to `X`, and
+`W'` the space orthogonal to `W`. If `W` is not 0, then `W ∩ W'` without 0, or else the complement
+of `W ∪ W'`, has an element of `S`, which is impossible. So `W = 0`, and `S` has all the vectors.
 -/
 
 @[expose] public section
-
-/-- An element whose order is a prime `r` or 1, and that normalises a group of order `p ^ f`,
-commutes with it if `r` divides neither `p` nor any `p ^ i - 1`, `0 < i ≤ f`. -/
-theorem commute_of_card_eq_prime_pow {G : Type*} [Group G] {p f r : ℕ} (hp : p.Prime)
-    (hr : r.Prime) (hrp : ¬ r ∣ p) (h : ∀ i, 0 < i → i ≤ f → ¬ r ∣ p ^ i - 1) {y : G}
-    (hy : y ^ r = 1) {N : Subgroup G} (hN : Nat.card N = p ^ f)
-    (hyN : N.map (MulAut.conj y).toMonoidHom = N) {x : G} (hx : x ∈ N) : Commute y x := by
-  classical
-  have : Fact r.Prime := ⟨hr⟩
-  have : Finite N := Nat.finite_of_card_ne_zero (by rw [hN]; exact (pow_pos hp.pos f).ne')
-  have := Fintype.ofFinite N
-  let F : N → N := fun x => ⟨y * x * y⁻¹, hyN.le ⟨x, x.2, rfl⟩⟩
-  have hF : ∀ (m : ℕ) (x : N), (F^[m] x).1 = y ^ m * x * (y ^ m)⁻¹ := fun m => by
-    induction m with
-    | zero => intro x; simp
-    | succ m ih =>
-      intro x
-      rw [Function.iterate_succ', Function.comp_apply]
-      change y * (F^[m] x).1 * y⁻¹ = _
-      rw [ih, pow_succ']
-      group
-  have h1 := Equiv.Perm.card_fixedPoints_modEq (f := F) (p := r) (n := 1)
-    (funext fun x => Subtype.ext (by rw [hF, pow_one, hy]; simp))
-  let C : Subgroup N := (Subgroup.centralizer {y}).subgroupOf N
-  have hC : ∀ x : N, x ∈ C ↔ F x = x := fun x => by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
-    exact ⟨fun h => mul_inv_eq_iff_eq_mul.2 h.symm, fun h => (mul_inv_eq_iff_eq_mul.1 h).symm⟩
-  have h2 : Fintype.card (Function.fixedPoints F) = Nat.card C := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun x => (hC x).symm)
-  obtain ⟨j, hj, h3⟩ := (Nat.dvd_prime_pow hp).1 (C.card_subgroup_dvd_card.trans hN.dvd)
-  rw [h2, h3, ← Nat.card_eq_fintype_card, hN] at h1
-  have h4 : j = f := by
-    by_contra hjf
-    have h5 := (Nat.modEq_iff_dvd' (Nat.pow_le_pow_right hp.pos hj)).1 h1.symm
-    have h6 : p ^ f - p ^ j = p ^ j * (p ^ (f - j) - 1) := by
-      rw [Nat.mul_sub, ← pow_add, Nat.add_sub_cancel' hj, mul_one]
-    rw [h6] at h5
-    exact h (f - j) (by omega) (by omega) ((hr.dvd_mul.1 h5).resolve_left fun h7 =>
-      hrp (hr.dvd_of_dvd_pow h7))
-  have h5 : C = ⊤ := Subgroup.eq_top_of_card_eq C (by rw [h3, h4, hN])
-  have h6 := (hC ⟨x, hx⟩).1 (by rw [h5]; trivial)
-  exact mul_inv_eq_iff_eq_mul.1 (congrArg Subtype.val h6)
 
 namespace LinearMap.BilinForm.IsAlt
 
