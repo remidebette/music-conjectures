@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, the identification of the groups `B_r(q)`, `q` even, with `PSp(2r, q)`, and one statement on each simple group of Lie type other than the groups `PSL(d, q)`, `PSp(2m, q)`, `PSU(N, q)` (section 7) | `bciNoteClockConjecture_of_typeBEvenSymplectic` (`BCISymplecticEven`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, the identification of the groups `B_r(q)`, `q` even, with `PSp(2r, q)`, and one statement on each simple group of Lie type of the list `RemainingLieType` (section 7) | `bciNoteClockConjecture_of_remainingLieType` (`BCIChevalleyLie`) |
 | the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
@@ -188,9 +188,9 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_typeBEvenSymplectic`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for most of the untwisted groups of Lie type by one argument ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`), so what is left is the list `RemainingLieType` (`bciNoteClockConjecture_of_remainingLieType`).
 
-*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_typeBEvenSymplectic`.
+*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_remainingLieType`.
 
 | constructor of `CFSGIndex` | groups | state in Lean | statement (file) |
 |---|---|---|---|
@@ -200,11 +200,14 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (A r q)` | `PSL(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_A` (`BCIPSL`) |
 | `lie (twistedA r q)` | `PSU(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
 | `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
-| `lie (B r q)`, `r ≥ 3`, `q` odd | orthogonal, dimension `2r + 1` | **hypothesis** | |
+| `lie (B r q)`, `r ≥ 3`, `q` odd | orthogonal, dimension `2r + 1` | proved, all of them | `simplePrimeOnce_lie_B_odd` (`BCIChevalleyLie`) |
 | `lie (B r q)`, `r ≥ 3`, `q` even | `PSp(2r, q)`, which is also the orthogonal group of dimension `2r + 1` | proved for the groups of matrices, all of them; that `B_r(q)` is this group is the hypothesis `TypeBEvenSymplectic` | `simplePrimeOnce_psp_two`, `simplePrimeOnce_lie_B_even` (`BCISymplecticEven`) |
 | `lie (C r q)`, `r ≥ 3`; the index has `q` odd only | `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_C` (`BCISymplectic`) |
-| `lie (D r q)`, `lie (twistedD r q)`, `r ≥ 4` | orthogonal, dimension `2r` | **hypothesis** | |
-| `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)`, `lie (F4 q)`, `lie (G2 q)` | exceptional | **hypothesis** | |
+| `lie (D r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_D` (`BCIChevalleyLie`) |
+| `lie (twistedD r q)`, `r ≥ 4` | orthogonal, dimension `2r` | **hypothesis** | |
+| `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)` | exceptional | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_E6`, `_E7`, `_E8` (`BCIChevalleyLie`) |
+| `lie (F4 q)` | exceptional | proved for `q` odd; `q` even: **hypothesis** | `simplePrimeOnce_lie_F4_odd` (`BCIChevalleyLie`) |
+| `lie (G2 q)` | exceptional | **hypothesis** | |
 | `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | **hypothesis** | |
 | `lie (suzuki m)`, `lie (reeG2 m)`, `lie (reeF4 m)`, `lie tits` | Suzuki, Ree and Tits groups | **hypothesis** | |
 

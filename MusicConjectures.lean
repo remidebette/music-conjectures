@@ -249,6 +249,7 @@ public import MusicConjectures.Chords.BCIChevalleySylow
 public import MusicConjectures.Chords.BCIChevalleyDiagram
 public import MusicConjectures.Chords.BCIChevalleyFamily
 public import MusicConjectures.Chords.BCIChevalleyHighestRoot
+public import MusicConjectures.Chords.BCIChevalleyLie
 public import MusicConjectures.Chords.BCIChevalleyNonsimple
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes

@@ -129,6 +129,10 @@ public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
 public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyIwasawa
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyGeneration
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyFixedPoints
+public import KnownResults.GroupTheory.SpecificGroups.SpinChevalleyDatum
 public import KnownResults.GroupTheory.SpecificGroups.PSLActions
 public import KnownResults.GroupTheory.SpecificGroups.PSLAutomorphisms
 public import KnownResults.GroupTheory.SpecificGroups.PSLTransvectionGroups
