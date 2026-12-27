@@ -486,7 +486,7 @@ over sets of vertices and not over paths, finds the same 12, 27 and 46.)
   has it for 648 of 730 graphs on 8 vertices and 6 060 of 6 274 on 9 (computed).
 - **The reverse**: if G has the crossing property and its rest without a has a Hamiltonian path, are the paths of the
   rest linked? No counterexample when the rest has 8 vertices (1 286 graphs, 638 of them without the crossing
-  property; computed, one program). Not proved.
+  property) or 9 (19 039 graphs, 12 979 without); computed, one program. Not proved.
 - In 7 of the 12, 18 of the 27 and 31 of the 46, some vertex can be replaced by any number of twins with
   the crossing property kept (computed, one program). The crossing property does not always pass from a graph to
   the graph without a twin, nor back: twins do not reduce the crossing statement to graphs without twins.
