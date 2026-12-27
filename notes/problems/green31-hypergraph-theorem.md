@@ -5,7 +5,8 @@ hypergraphs that is in none of the Lean libraries. This note writes its proof wi
 constant explicit, as the text the Lean follows. The result is known (sources at the end); the
 proof below is the one of Verstraëte and Wilson, with three changes that make it shorter to
 check: the average of the weight exponent is bounded by an entropy inequality instead of a tail
-estimate, the ratio of the two local sums is bounded by 2 instead of `1 + 1/(2^r − 1)`, and no
+estimate, the ratio of the two local sums is bounded by the cruder `2 exp(ψ*)` instead of a quantity
+close to `1 + 1/(2^r − 1)`, and no
 limit is taken.
 
 Words. A *hypergraph* is a finite set of vertices with a family of *edges*, here sets of `r + 1`
@@ -70,15 +71,16 @@ average of `X_v` over the independent sets with a given `I_v = J`.
 
 6. *An edge not through `v` has at most one vertex in `N`.* Two of them in the same `e_i`
    contradict linearity; in two different `e_i, e_j` they give a 3-cycle with `v`.
-7. *The sets with `I_v = J`.* Call `x ∈ N` *free* when `J ∪ {x}` is independent, and let `ω_i`
+7. *The sets with `I_v = J`.* Let `J` be independent and disjoint from `N ∪ {v}` (otherwise
+   no independent set has `I_v = J`). Call `x ∈ N` *free* when `J ∪ {x}` is independent, and let `ω_i`
    be the set of free vertices of `e_i ∖ {v}`. By 6, the independent sets with `I_v = J` are
    exactly the sets `J ∪ S_1 ∪ … ∪ S_D` with `S_i ⊆ ω_i` arbitrary, and those sets with `v`
-   added whenever no `S_i` has `r` elements.
+   added whenever no `S_i` has `r` elements (such an `S_i` is all of `e_i ∖ {v}`).
 8. *Their weights.* For `x` free let `a_x = ∑_{k=2..r} c_k · #{(k−1)-subsets f of J : f ∪ {x}
    inside an edge}`. For `s ≥ 0` let `φ(s) = ∑_{k=2..r} c_k C(s, k)` and
    `ψ(s) = ∑_{k=2..r} c_k C(s, k − 1)`. By 6 and linearity, a `k`-subset of `I` inside an edge
-   and not inside `J` is either inside some `S_i ∪ {v}`, or one free vertex of `I` with `k − 1`
-   vertices of `J`. Hence
+   and not inside `J` is either inside some `S_i ∪ {v}`, for one `i` only, or one free vertex of
+   `I` with `k − 1 ≥ 1` vertices of `J`; not both, the first kind having no vertex in `J`. Hence
 
        Z(J ∪ ⋃ S_i) = Z(J) + ∑_i (∑_{x ∈ S_i} a_x + φ(|S_i|)),
        Z(J ∪ ⋃ S_i ∪ {v}) = the same + ∑_i ψ(|S_i|).
@@ -87,9 +89,10 @@ average of `X_v` over the independent sets with a given `I_v = J`.
    `W_i⁺ = ∑_{S ⊆ ω_i, |S| < r} u(S) exp(−ψ(|S|))`, the total weight of the sets without `v` is
    `w(J) ∏ W_i` and of those with `v` is `w(J) ∏ W_i⁺`. Let `p = ∏ W_i⁺ / (∏ W_i⁺ + ∏ W_i)`
    and `q = 1 − p`: the chances of `v ∈ I` and `v ∉ I` given `I_v = J`. Then
-   `q / p = ∏ W_i / W_i⁺`, and `p > 0`.
+   `q / p = ∏ W_i / W_i⁺`, and `p > 0`. Note `a_x ≥ 0`, `φ ≥ 0`, so `u ≤ 1`, and `W_i⁺ ≥ u(∅) = 1`.
 9. *The average of `X_v` given `J`.* When `v ∉ I`, `X_v = ∑_i ∑_k δ ^ (r−k) C(|S_i|, k) ≥
-   ∑_{i : S_i ≠ ∅} δ ^ (r − |S_i|)`, and the `S_i` are independent with law `u(S) / W_i`. So
+   ∑_{i : S_i ≠ ∅} δ ^ (r − |S_i|)`, and the `S_i` are independent with law `u(S) / W_i`: as a
+   finite identity, `∑_{(S_i)} ∏_i u(S_i) ∑_i g(S_i) = ∏_i W_i · ∑_i (∑_S u(S) g(S)) / W_i`. So
 
        E(X_v | J) ≥ p A + q ∑_i (1 / W_i) ∑_{∅ ≠ S ⊆ ω_i} u(S) δ ^ (r − |S|).
 
@@ -100,8 +103,9 @@ average of `X_v` over the independent sets with a given `I_v = J`.
       that of `W_i`. If `|ω_i| = r` the one missing term is `u(ω_i) ≤ 1 = u(∅)`.
     - `W_i − W_i⁺ ≤ K ∑_{∅ ≠ S ⊆ ω_i} u(S) δ ^ (r − |S|)`, from `1 − exp(−ψ) ≤ ψ`, and from
       `1 ≤ K` for the term with `|S| = r`.
-11. *The logarithm appears.* `log (q / p) = ∑_i log (W_i / W_i⁺) ≤ ∑_i (W_i − W_i⁺) / W_i⁺`. By
-    10, with `C = 2 exp(ψ*) K`,
+11. *The logarithm appears.* `log (q / p) = ∑_i log (W_i / W_i⁺) ≤ ∑_i (W_i − W_i⁺) / W_i⁺`, and
+    by the two bounds of 10, with `C = 2 exp(ψ*) K`, each term is at most
+    `C (1 / W_i) ∑_{∅ ≠ S ⊆ ω_i} u(S) δ ^ (r − |S|)`. So
 
         E(X_v | J) ≥ p A + (q / C) log (q / p),    and also    E(X_v | J) ≥ p A.
 
@@ -124,11 +128,14 @@ vertices, edges of `r + 1` vertices and degrees at most `D` has at most `n D² r
 one), each on `3 r` vertices. A random subset at the rate `p` has on average `p n` elements, at
 most `n D² r² p ^ (3r)` 3-cycles inside it and at most `(n D / (r + 1)) p ^ (r + 1)` edges. With
 `p = (4 r² D²) ^ (−1 / (3r − 1))`, removing one vertex of each 3-cycle leaves on average at
-least `3 p n / 4` vertices with on average at most `p ^ r D / (r + 1)` edges for each vertex
-sampled: theorem H, in its form with the number of edges (keep the half of the vertices of
+least `3 p n / 4` vertices. Taking the average of the number of vertices kept minus
+`(r + 1) / (4 p ^ r D)` times the number of edges kept, which is at least `p n / 2`, gives one
+subset `X'` with at least `p n / 2` vertices and at most `4 p ^ r D |X'| / (r + 1)` edges:
+theorem H, in its form with the number of edges (keep the half of the vertices of
 least degree), applies with a degree of the order of `D ^ ((r − 1) / (3r − 1))`, whose
 logarithm is a fixed fraction of `log D`, and `p n` divided by the `r`-th root of that degree
-is `n / D ^ (1/r)`.
+is `n / D ^ (1/r)`. Where that degree is below the threshold of theorem H, the theorem is used with
+the threshold as `d`, at the cost of a constant.
 
 ## In Lean
 
