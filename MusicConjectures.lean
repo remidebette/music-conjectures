@@ -205,6 +205,7 @@ public import MusicConjectures.Chords.BCIMarkedAffine
 public import MusicConjectures.Chords.BCINotePairs
 public import MusicConjectures.Chords.BCIConference
 public import MusicConjectures.Chords.BCIConferenceSixty
+public import MusicConjectures.Chords.BCITwoEigenvalues
 public import MusicConjectures.Chords.BCITwoParts
 public import MusicConjectures.Chords.BCIFourPQ
 public import MusicConjectures.Chords.CoverCategory

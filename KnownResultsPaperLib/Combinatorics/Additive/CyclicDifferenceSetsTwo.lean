@@ -9,8 +9,8 @@ public import Mathlib.Data.Nat.Prime.Factorial
 This continues `CyclicDifferenceSets.lean`: a difference set on `n` notes is a chord
 in which each nonzero interval occurs the same number `l` of times.
 
-* On 210, 220, 231, 260 and 286 notes the only ones are trivial: at most one note, or at least `n - 1`
-  (`onlyTrivialDifferenceSets_220`, …).
+* On 210, 220, 231, 260 and 286 notes the only ones are trivial: at most one note, or at least
+  `n - 1` (`onlyTrivialDifferenceSets_220`, …).
 * On 273 notes there are others, with 17 notes (and their complements, with 256): the lines of the
   projective plane over the field with 16 elements (J. Singer, *A theorem in finite projective
   geometry and some applications to number theory*, Trans. Amer. Math. Soc. 43 (1938), 377–385).
