@@ -7,7 +7,7 @@ public import MusicConjectures.Paths.DoubleLayers
 
 `AnyLayers.lean` and `DoubleLayers.lean` join layers whose steps are `±p`, `±q`. Their proofs
 use only two Hamilton cycles that share out the edges of a layer. Here the steps of a layer are
-any set `L`, so that some can be their own opposites (`OwnOppositeLayers.lean`).
+any set `L`, so that some can be their own opposites (their two tours: `OwnOppositeFour.lean`).
 
 * **`isHamiltonDecomposableInto_of_layers_set`**: `L` and `a` generate a finite commutative
   group, and `L` alone a subgroup `H` of 17 elements or more with `x ≥ 3` classes. The graph of

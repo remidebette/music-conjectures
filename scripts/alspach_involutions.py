@@ -3,6 +3,10 @@
 # ///
 """Six neighbours s, -s, r, -r, a, b, where a and b are their own opposites.
 
+Kept as a record: MusicConjectures/Paths/SquareBundleAll.lean now settles every group with two such steps. The Lean files
+FibreCorner, FibreDirect, FibreEven, FibreSquare, FibreOpposite, FibreStairs, OwnOppositeLayers, OwnPattern and OwnSheets
+that this family of scripts names are in the git history only.
+
 The edges of a and b form cycles of length 4: 0, a, a + b, b. A step t with 4 t = 0 forms the same cycles.
 So, when neither a nor b is reached by s and r, the graph is that of three steps s, r, t of another group,
 where 2 t takes the place of a + b (MusicConjectures/Paths/OwnOpposites.lean). When s and r, or s and -r,

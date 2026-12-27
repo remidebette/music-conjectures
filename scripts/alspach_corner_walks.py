@@ -3,6 +3,10 @@
 # ///
 """Two steps equal to their own opposite, 4 n elements: starts made by exchanging the colours along one closed walk.
 
+Kept as a record: MusicConjectures/Paths/SquareBundleAll.lean now settles every group with two such steps. The Lean files
+FibreCorner, FibreDirect, FibreEven, FibreSquare, FibreOpposite, FibreStairs, OwnOppositeLayers, OwnPattern and OwnSheets
+that this family of scripts names are in the git history only.
+
 K is 0, a, b, a + b. On the quotient by K the edges of s have one colour and those of r the other one. A closed walk
 that takes a step +-s, then a step +-r, and so on, has its edges in the two colours in turn. The two colours are
 exchanged along it, and each place keeps two edges of each colour. The walks tried are made of runs: a run repeats
