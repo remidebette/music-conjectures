@@ -188,7 +188,7 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`).
 
-*Towards the statement on each simple group `T`* (a plan; only the first and the last point are in Lean, in `BCISimpleGroupOrders`). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan; only the first point, and the two statements named in the last one, are in Lean, in `BCISimpleGroupOrders`). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -201,7 +201,8 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 - `T` sporadic: the orders and the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, leave `M11` and `M12` on
   12 points, which have no element of order 12.
 - For `n` even, no odd power of `c` is in `T` (`IsFullCycle.pow_notMem_of_simple`): it is an odd permutation. So for `p = 2` and `n` even, `c` always acts on
-  `T` by an outer automorphism. This is the part with no short argument yet.
+  `T` by an outer automorphism, of even order. If `n = 2m`, `m` odd, the elements of `T` that commute with `c²` form a group of odd order
+  (`IsFullCycle.odd_natCard_centralizer`). What is left here is to compare `n`, the order of `c`, with the index of a subgroup of `T`.
 
 *What is not proved here* is the list. It rests on the classification of finite simple groups. Axiom Math's formalisation has the classification, but the
 way from there to such a list was not found in any Lean library searched: it needs the subgroups of small index of each simple group.

@@ -108,6 +108,17 @@ theorem cyclicStep_mul_of_lt {ℓ e : ℕ} (hℓ : ℓ.Prime) (he : e < ℓ) : C
     calc ℓ * e < ℓ * ℓ := Nat.mul_lt_mul_of_pos_left he hℓ.pos
       _ ≤ p ^ 2 := by rw [sq]; exact Nat.mul_le_mul h1 h1
 
+/-- A permutation that commutes with a full cycle is a power of it. -/
+theorem IsFullCycle.exists_zpow_eq_of_commute {X : Type*} [Nonempty X] {n : ℕ} {c g : Equiv.Perm X}
+    (h : IsFullCycle n c) (hg : Commute g c) : ∃ i : ℤ, c ^ i = g := by
+  obtain ⟨x⟩ := ‹Nonempty X›
+  obtain ⟨i, hi⟩ := h.trans x (g x)
+  refine ⟨i, Equiv.ext fun y => ?_⟩
+  obtain ⟨j, rfl⟩ := h.trans x y
+  have h1 := Equiv.congr_fun (hg.zpow_right j).eq x
+  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply] at h1
+  rw [h1, ← hi, ← Equiv.Perm.mul_apply, ← Equiv.Perm.mul_apply, ← zpow_add, ← zpow_add, add_comm]
+
 /-- A permutation of prime order `ℓ` that commutes with a full cycle `c` of `N` points has the
 orbits of the subgroup of order `ℓ` of `⟨c⟩`. -/
 theorem sameCycle_iff_of_commute {Y : Type*} [Finite Y] [Nonempty Y] {N ℓ : ℕ} (hℓ : ℓ.Prime)
@@ -115,11 +126,8 @@ theorem sameCycle_iff_of_commute {Y : Type*} [Finite Y] [Nonempty Y] {N ℓ : �
     (hzo : orderOf z = ℓ) (x y : Y) : (c ^ (N / ℓ)).SameCycle x y ↔ z.SameCycle x y := by
   obtain ⟨x0⟩ := ‹Nonempty Y›
   -- `z` is a power of `c`, then of `c ^ (N / ℓ)`
-  obtain ⟨i, hi⟩ := h.trans x0 (z x0)
-  have hzk : z = c ^ i := Equiv.ext fun w => by
-    obtain ⟨j, rfl⟩ := h.trans x0 w
-    rw [← Equiv.Perm.mul_apply, (hz.zpow_right j).eq, Equiv.Perm.mul_apply, ← hi,
-      ← Equiv.Perm.mul_apply, ← Equiv.Perm.mul_apply, ((Commute.refl c).zpow_zpow j i).eq]
+  obtain ⟨i, hi⟩ := h.exists_zpow_eq_of_commute hz
+  have hzk : z = c ^ i := hi.symm
   have hM : N / ℓ ≠ 0 := (Nat.div_pos (Nat.le_of_dvd h.pos hd) hℓ.pos).ne'
   have hle : Subgroup.zpowers z ≤ Subgroup.zpowers (c ^ (N / ℓ)) := by
     have h1 : (c ^ (i * ℓ)) x0 = x0 := by
