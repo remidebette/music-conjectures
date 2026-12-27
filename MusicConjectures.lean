@@ -220,6 +220,7 @@ public import MusicConjectures.Chords.SidonGenusTwo
 public import MusicConjectures.Chords.SidonGenusTwoChar2
 public import MusicConjectures.Chords.SidonGenusTwoChar2Gen
 public import MusicConjectures.Chords.SidonNoTwist
+public import MusicConjectures.Chords.SidonPairing
 public import MusicConjectures.Chords.SidonPolyMod
 public import MusicConjectures.Chords.SidonReduction
 public import MusicConjectures.Chords.SidonTorus

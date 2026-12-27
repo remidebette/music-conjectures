@@ -28,8 +28,8 @@ above `1/3`.
   above `1/3` for all finite abelian groups.
 
 Theorems 1 and 2 are proved below on paper and checked by computer on small groups. A second
-reading, given only this note and its script, found no error in the proofs. They are not
-in Lean. Whether they are in the literature was not searched.
+reading, given only this note and its script, found no error in the proofs. Theorem 1 is in Lean
+(`MusicConjectures/Chords/SidonPairing.lean`); theorem 2 is not. Whether they are in the literature was not searched.
 
 ## Theorem 1: the pairing coordinate
 
