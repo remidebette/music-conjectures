@@ -19,13 +19,15 @@ of them and takes the four edges of `n` that join them in a ring at these two le
 * `HasLoop T E`: a loop through the set `T` of vertices, each once, with the edges `E`. It can be
   opened at any of its edges (`HasLoop.exists_path`), and four loops without a common vertex, opened
   at one edge each, are joined in a ring into one (`HasLoop.join`).
-* `IsSquareTree r D C s`: `D` is a set of cosets joined by `s` squares, put in one by one, each with
-  its four cosets in four different pieces; `C` is the set of the edges of `c` given up. The only
-  condition is that no edge of `c` is given up twice: an edge of `n` cannot be taken twice, as its
-  two ends would already be in one piece.
-* `IsSquareTree.hasLoop`: a tree of squares is one loop, with `4 s` edges of `n`.
-* `IsSquareTree.exists_isHamiltonianCycle`: a tree of squares over all the cosets is a Hamiltonian
-  cycle of `mulCayley {n, c}` with `4 s` edges of `n`.
+* `IsSquareLoop r D C s`: there is a loop through the cosets `D` with `4 s` edges of `n` and every edge
+  of `c` of these cosets that is not in `C`.
+* `IsSquareLoop.coset`: one coset is such a loop, with `s = 0`.
+* `IsSquareLoop.square`: a square whose four cosets lie in four such loops without a common coset
+  joins them into one. The only condition is that no edge of `c` is given up twice: an edge of `n`
+  cannot be taken twice, as its two ends would already be in one loop. What is made from cosets in
+  this way is a *tree of squares*; other loops can serve as a start too (`FairSquaresStart.lean`).
+* `IsSquareLoop.exists_isHamiltonianCycle`: such a loop over all the cosets is a Hamiltonian cycle
+  of `mulCayley {n, c}` with `4 s` edges of `n`.
 
 Ours (no source): the statements and the proofs.
 -/
@@ -152,9 +154,9 @@ theorem HasLoop.exists_isHamiltonianCycle [Fintype V] [DecidableEq V] {T : Set V
 
 end Loops
 
-/-! ### The graph in coordinates, and trees of squares -/
+/-! ### The graph in coordinates, and loops joined by squares -/
 
-section Trees
+section Squares
 
 variable {p q : ℕ}
 
@@ -167,20 +169,6 @@ def coordGraph (q : ℕ) (r : ZMod p) : SimpleGraph (ZMod p × ZMod q) :=
 def corner (r : ZMod p) (b : ZMod p) (k : ZMod q) : Fin 4 → ZMod p :=
   ![b, b + r ^ k.val, b + r ^ k.val + r ^ (k + 1).val, b + r ^ (k + 1).val]
 
-/-- **A tree of squares**: `D` is a set of cosets joined by `s` squares, and `C` the set of the edges
-of `c` given up, `(a, k)` for the one from `(a, k)` to `(a, k + 1)`. One coset is a tree; a square
-whose four cosets lie in four trees without a common coset, and are not cut yet at its level, joins
-them into one. -/
-inductive IsSquareTree (r : ZMod p) :
-    Finset (ZMod p) → Finset (ZMod p × ZMod q) → ℕ → Prop
-  | coset (a : ZMod p) : IsSquareTree r {a} ∅ 0
-  | square (b : ZMod p) (k : ZMod q) (D : Fin 4 → Finset (ZMod p))
-      (C : Fin 4 → Finset (ZMod p × ZMod q)) (s : Fin 4 → ℕ)
-      (tree : ∀ i, IsSquareTree r (D i) (C i) (s i)) (mem : ∀ i, corner r b k i ∈ D i)
-      (cut : ∀ i, (corner r b k i, k) ∉ C i) (disj : Pairwise fun i j => Disjoint (D i) (D j)) :
-      IsSquareTree r (univ.biUnion D) (univ.biUnion C ∪ univ.image fun i => (corner r b k i, k))
-        (∑ i, s i + 1)
-
 /-- An edge between two cosets of `⟨c⟩`: an edge of `n`. -/
 def IsAcross (e : Sym2 (ZMod p × ZMod q)) : Prop := ¬ (e.map Prod.fst).IsDiag
 
@@ -188,6 +176,12 @@ instance : DecidablePred (IsAcross (p := p) (q := q)) := fun _ => inferInstanceA
 
 theorem isAcross_mk {x y : ZMod p × ZMod q} : IsAcross s(x, y) ↔ x.1 ≠ y.1 := by
   simp [IsAcross]
+
+/-- **A loop made of `s` squares**: a loop through the cosets `D`, with `4 s` edges of `n`, that has
+given up at most the edges `C` of `c`, `(a, k)` for the one from `(a, k)` to `(a, k + 1)`. -/
+def IsSquareLoop (r : ZMod p) (D : Finset (ZMod p)) (C : Finset (ZMod p × ZMod q)) (s : ℕ) : Prop :=
+  ∃ E, HasLoop (coordGraph q r) {x | x.1 ∈ D} E ∧
+    (∀ a ∈ D, ∀ k : ZMod q, (a, k) ∉ C → s((a, k), (a, k + 1)) ∈ E) ∧ E.countP IsAcross = 4 * s
 
 theorem coordGraph_adj_up (hq : 1 < q) (r a : ZMod p) (k : ZMod q) :
     (coordGraph q r).Adj (a, k) (a, k + 1) := by
@@ -241,77 +235,79 @@ theorem hasLoop_coset (hq : 1 < q) (r a : ZMod p) : ∃ E, HasLoop (coordGraph q
     rw [Multiset.mem_cons, Multiset.mem_coe, hedges, List.mem_map] at he
     rcases he with rfl | ⟨i, -, rfl⟩ <;> simp [isAcross_mk, f]
 
-/-- **A tree of squares is one loop**, through its cosets, with every edge of `c` it has not given
-up and four edges of `n` for each square. -/
-theorem IsSquareTree.hasLoop (hq : 2 < q) {r : ZMod p} (hr : ∀ k, r ^ k ≠ 0)
-    {D : Finset (ZMod p)} {C : Finset (ZMod p × ZMod q)} {s : ℕ} (h : IsSquareTree r D C s) :
-    ∃ E, HasLoop (coordGraph q r) {x | x.1 ∈ D} E ∧
-      (∀ a ∈ D, ∀ k : ZMod q, (a, k) ∉ C → s((a, k), (a, k + 1)) ∈ E) ∧
-        E.countP IsAcross = 4 * s := by
-  induction h with
-  | coset a =>
-    obtain ⟨E, h1, h2, h3⟩ := hasLoop_coset (q := q) (by omega) r a
-    refine ⟨E, by simpa using h1, fun b hb k _ => ?_, by simpa using h3⟩
-    rw [mem_singleton.1 hb]; exact h2 k
-  | square b k D C s _ mem cut disj ih =>
-    choose E hE hup hcount using ih
-    -- the edge given up in each piece
-    have hcut := fun i => hup i _ (mem i) k (cut i)
-    choose E' hE' using fun i => Multiset.exists_cons_of_mem (hcut i)
-    have hd : ∀ i j, i ≠ j → Disjoint {x : ZMod p × ZMod q | x.1 ∈ D i} {x | x.1 ∈ D j} := by
-      intro i j hij
-      rw [Set.disjoint_left]
-      exact fun x hx hx' => (disjoint_left.1 (disj hij)) hx hx'
-    have hL := fun i => hE' i ▸ hE i
-    have hne1 := hr k.val
-    have hne2 := hr (k + 1).val
-    have a0 := coordGraph_adj_across (q := q) hr b k
-    have a1 := coordGraph_adj_across (q := q) hr (b + r ^ k.val) (k + 1)
-    have a2 := (coordGraph_adj_across (q := q) hr (b + r ^ (k + 1).val) k).symm
-    have a3 := (coordGraph_adj_across (q := q) hr b (k + 1)).symm
-    rw [add_right_comm] at a2
-    have hjoin := HasLoop.join (hL 0) (hL 1) (hL 2) (hL 3) (hd 0 1 (by decide))
-      (hd 0 2 (by decide)) (hd 0 3 (by decide)) (hd 1 2 (by decide)) (hd 1 3 (by decide))
-      (hd 2 3 (by decide)) a0 a1 a2 a3
-    have hset : {x : ZMod p × ZMod q | x.1 ∈ D 0} ∪ {x | x.1 ∈ D 1} ∪ {x | x.1 ∈ D 2} ∪
-        {x | x.1 ∈ D 3} = {x | x.1 ∈ univ.biUnion D} := by
-      ext x
-      simp [Fin.exists_fin_succ, or_assoc]
-    rw [hset] at hjoin
-    refine ⟨_, hjoin, fun a ha l hl => ?_, ?_⟩
-    · obtain ⟨i, -, hi⟩ := mem_biUnion.1 ha
-      simp only [mem_union, mem_biUnion, mem_image, mem_univ, true_and, not_or, not_exists] at hl
-      have h1 := hup i a hi l (hl.1 i)
-      rw [hE' i, Multiset.mem_cons] at h1
-      have h2 : s((a, l), (a, l + 1)) ∈ E' i := by
-        refine h1.resolve_left fun h3 => ?_
-        rcases Sym2.eq_iff.1 h3 with ⟨h4, -⟩ | ⟨h4, h5⟩
-        · exact hl.2 i h4.symm
-        · have h6 := congrArg Prod.snd h4
-          have h7 := congrArg Prod.snd h5
-          simp only at h6 h7
-          rw [h6, add_assoc, add_eq_left] at h7
-          have h8 : ((2 : ℕ) : ZMod q) = 0 := by rw [← h7]; push_cast; ring
-          exact absurd (Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff _ _).1 h8)) (by omega)
-      simp only [Multiset.mem_cons, Multiset.mem_add]
-      fin_cases i <;> simp_all
-    · have hc : ∀ i, (E' i).countP IsAcross = 4 * s i := fun i => by
-        rw [← hcount i, hE' i, Multiset.countP_cons_of_neg]
-        simp [isAcross_mk]
-      have b0 : IsAcross s((corner r b k 0, k), (corner r b k 1, k)) := by
-        simpa [isAcross_mk, corner] using hne1
-      have b1 : IsAcross s((corner r b k 1, k + 1), (corner r b k 2, k + 1)) := by
-        simpa [isAcross_mk, corner] using hne2
-      have b2 : IsAcross s((corner r b k 2, k), (corner r b k 3, k)) := by
-        simpa [isAcross_mk, corner, add_right_comm b] using hne1
-      have b3 : IsAcross s((corner r b k 3, k + 1), (corner r b k 0, k + 1)) := by
-        simpa [isAcross_mk, corner] using hne2
-      rw [Multiset.countP_cons_of_pos _ b0, Multiset.countP_cons_of_pos _ b1,
-        Multiset.countP_cons_of_pos _ b2, Multiset.countP_cons_of_pos _ b3]
-      simp only [Multiset.countP_add, hc, Fin.sum_univ_four]
-      ring
+/-- One coset, with nothing given up. -/
+theorem IsSquareLoop.coset (hq : 1 < q) (r a : ZMod p) :
+    IsSquareLoop r {a} (∅ : Finset (ZMod p × ZMod q)) 0 := by
+  obtain ⟨E, h1, h2, h3⟩ := hasLoop_coset (q := q) hq r a
+  refine ⟨E, by simpa using h1, fun b hb k _ => ?_, by simpa using h3⟩
+  rw [mem_singleton.1 hb]; exact h2 k
 
-end Trees
+/-- **A square joins four loops into one**: its four cosets lie in four loops without a common coset,
+and are not cut yet at its level. -/
+theorem IsSquareLoop.square (hq : 2 < q) {r : ZMod p} (hr : ∀ k, r ^ k ≠ 0) (b : ZMod p) (k : ZMod q)
+    {D : Fin 4 → Finset (ZMod p)} {C : Fin 4 → Finset (ZMod p × ZMod q)} {s : Fin 4 → ℕ}
+    (loop : ∀ i, IsSquareLoop r (D i) (C i) (s i)) (mem : ∀ i, corner r b k i ∈ D i)
+    (cut : ∀ i, (corner r b k i, k) ∉ C i) (disj : Pairwise fun i j => Disjoint (D i) (D j)) :
+    IsSquareLoop r (univ.biUnion D) (univ.biUnion C ∪ univ.image fun i => (corner r b k i, k))
+      (∑ i, s i + 1) := by
+  choose E hE hup hcount using loop
+  -- the edge given up in each piece
+  have hcut := fun i => hup i _ (mem i) k (cut i)
+  choose E' hE' using fun i => Multiset.exists_cons_of_mem (hcut i)
+  have hd : ∀ i j, i ≠ j → Disjoint {x : ZMod p × ZMod q | x.1 ∈ D i} {x | x.1 ∈ D j} := by
+    intro i j hij
+    rw [Set.disjoint_left]
+    exact fun x hx hx' => (disjoint_left.1 (disj hij)) hx hx'
+  have hL := fun i => hE' i ▸ hE i
+  have hne1 := hr k.val
+  have hne2 := hr (k + 1).val
+  have a0 := coordGraph_adj_across (q := q) hr b k
+  have a1 := coordGraph_adj_across (q := q) hr (b + r ^ k.val) (k + 1)
+  have a2 := (coordGraph_adj_across (q := q) hr (b + r ^ (k + 1).val) k).symm
+  have a3 := (coordGraph_adj_across (q := q) hr b (k + 1)).symm
+  rw [add_right_comm] at a2
+  have hjoin := HasLoop.join (hL 0) (hL 1) (hL 2) (hL 3) (hd 0 1 (by decide))
+    (hd 0 2 (by decide)) (hd 0 3 (by decide)) (hd 1 2 (by decide)) (hd 1 3 (by decide))
+    (hd 2 3 (by decide)) a0 a1 a2 a3
+  have hset : {x : ZMod p × ZMod q | x.1 ∈ D 0} ∪ {x | x.1 ∈ D 1} ∪ {x | x.1 ∈ D 2} ∪
+      {x | x.1 ∈ D 3} = {x | x.1 ∈ univ.biUnion D} := by
+    ext x
+    simp [Fin.exists_fin_succ, or_assoc]
+  rw [hset] at hjoin
+  refine ⟨_, hjoin, fun a ha l hl => ?_, ?_⟩
+  · obtain ⟨i, -, hi⟩ := mem_biUnion.1 ha
+    simp only [mem_union, mem_biUnion, mem_image, mem_univ, true_and, not_or, not_exists] at hl
+    have h1 := hup i a hi l (hl.1 i)
+    rw [hE' i, Multiset.mem_cons] at h1
+    have h2 : s((a, l), (a, l + 1)) ∈ E' i := by
+      refine h1.resolve_left fun h3 => ?_
+      rcases Sym2.eq_iff.1 h3 with ⟨h4, -⟩ | ⟨h4, h5⟩
+      · exact hl.2 i h4.symm
+      · have h6 := congrArg Prod.snd h4
+        have h7 := congrArg Prod.snd h5
+        simp only at h6 h7
+        rw [h6, add_assoc, add_eq_left] at h7
+        have h8 : ((2 : ℕ) : ZMod q) = 0 := by rw [← h7]; push_cast; ring
+        exact absurd (Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff _ _).1 h8)) (by omega)
+    simp only [Multiset.mem_cons, Multiset.mem_add]
+    fin_cases i <;> simp_all
+  · have hc : ∀ i, (E' i).countP IsAcross = 4 * s i := fun i => by
+      rw [← hcount i, hE' i, Multiset.countP_cons_of_neg]
+      simp [isAcross_mk]
+    have b0 : IsAcross s((corner r b k 0, k), (corner r b k 1, k)) := by
+      simpa [isAcross_mk, corner] using hne1
+    have b1 : IsAcross s((corner r b k 1, k + 1), (corner r b k 2, k + 1)) := by
+      simpa [isAcross_mk, corner] using hne2
+    have b2 : IsAcross s((corner r b k 2, k), (corner r b k 3, k)) := by
+      simpa [isAcross_mk, corner, add_right_comm b] using hne1
+    have b3 : IsAcross s((corner r b k 3, k + 1), (corner r b k 0, k + 1)) := by
+      simpa [isAcross_mk, corner] using hne2
+    rw [Multiset.countP_cons_of_pos _ b0, Multiset.countP_cons_of_pos _ b1,
+      Multiset.countP_cons_of_pos _ b2, Multiset.countP_cons_of_pos _ b3]
+    simp only [Multiset.countP_add, hc, Fin.sum_univ_four]
+    ring
+
+end Squares
 
 /-! ### In the group -/
 
@@ -343,12 +339,12 @@ def IsPQ.coordHom (h : IsPQ p q φ) (hp : p.Prime) {n c : G} (hn : φ n = 1) (hn
     · exact ⟨_, key x y h1, Or.inl (by group)⟩
     · exact ⟨_, key y x h1, Or.inr (by group)⟩
 
-/-- **A tree of squares over all the cosets is a Hamiltonian cycle** of the Cayley graph of
+/-- **A loop made of squares over all the cosets is a Hamiltonian cycle** of the Cayley graph of
 `{n, c}`, with four edges of `n` for each square. -/
-theorem IsSquareTree.exists_isHamiltonianCycle (h : IsPQ p q φ) (hp : p.Prime) (hq2 : q ≠ 2)
+theorem IsSquareLoop.exists_isHamiltonianCycle (h : IsPQ p q φ) (hp : p.Prime) (hq2 : q ≠ 2)
     {n c : G} (hn : φ n = 1) (hn1 : n ≠ 1) (hc : φ c ≠ 1) {r : ZMod p} (hrq : r ^ q = 1)
     (hconj : ∀ (i : ℕ) (y : ZMod p), c ^ i * zpw n y = zpw n (r ^ i * y) * c ^ i)
-    {D : Finset (ZMod p)} {C : Finset (ZMod p × ZMod q)} {s : ℕ} (hT : IsSquareTree r D C s)
+    {D : Finset (ZMod p)} {C : Finset (ZMod p × ZMod q)} {s : ℕ} (hT : IsSquareLoop r D C s)
     (hD : ∀ a, a ∈ D) :
     ∃ (u : G) (P : (mulCayley ({n, c} : Set G)).Walk u u), P.IsHamiltonianCycle ∧
       P.edges.countP (fun e => ∃ g, e = s(g, g * n)) = 4 * s := by
@@ -359,7 +355,7 @@ theorem IsSquareTree.exists_isHamiltonianCycle (h : IsPQ p q φ) (hp : p.Prime) 
     rintro rfl
     rw [zero_pow hq.1.ne_zero] at hrq
     exact zero_ne_one hrq
-  obtain ⟨E, h1, -, h3⟩ := hT.hasLoop hq3 fun k => pow_ne_zero k hr0
+  obtain ⟨E, h1, -, h3⟩ := hT
   obtain ⟨u, P, hP, rfl⟩ := h1.exists_isHamiltonianCycle (fun x => hD x.1) (by
     rw [Fintype.card_prod, ZMod.card, ZMod.card]
     nlinarith [hp.two_le])

@@ -4,19 +4,23 @@ public import MusicConjectures.Paths.FairFewSteps
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 /-!
-# Trees of squares tested by the kernel
+# Loops made of squares tested by the kernel
 
-A tree of squares over all the cosets (`IsSquareTree`, `FairSquares.lean`) can be put in square by
-square from one coset, each new square having one coset already reached and three new ones. So a list
-of squares is tested in one pass (`growOk`), with two numbers as state: the binary digit `a` of the
-first says whether the coset `a` is reached, the digit `a q + k` of the second whether the edge of `c`
-of the coset `a` between the levels `k` and `k + 1` is given up.
+A tree of squares over all the cosets (`IsSquareLoop`, `FairSquares.lean`) can be put in square by
+square from one coset, each new square having one coset already reached and three new ones; and the
+same can be done from another loop than a coset. So a list of squares is tested in one pass
+(`growOk`), with two numbers as state: the binary digit `a` of the first says whether the coset `a`
+is reached, the digit `a q + k` of the second whether the edge of `c` of the coset `a` between the
+levels `k` and `k + 1` is given up.
 
-* `hasSquareTree_of_treeOk`: a list that passes the test is a tree of squares over all the cosets.
-* `hasSquareTree_of_tableOk`: a table for one `p` and `q` that passes the test has a tree for each
+* `exists_isSquareLoop_of_growOk`: a list that passes the test from the state of a loop ends with a
+  loop over all the cosets, with three more cosets for each square.
+* `hasSquareLoop_of_treeOk`: from the coset `0`, it is a tree of squares over all the cosets.
+* `hasSquareLoop_of_tableOk`: a table for one `p` and `q` that passes the test has a loop for each
   `r ≠ 1` with `r ^ q = 1`, or for `r⁻¹`.
 
-The tables are in `Data/SquareTreeData.lean`, used in `FairSquaresFive.lean`.
+The tables are in `Data/SquareTreeData.lean`, used in `FairSquaresFive.lean`, and in
+`Data/SquareStartData.lean`, used in `FairSquaresFiveAll.lean`.
 
 Ours (no source): the test and the proofs.
 -/
@@ -71,12 +75,12 @@ def unpack (B : ℕ) : ℕ → ℕ → List ℕ
 def treeOk (p q r : ℕ) (T : List ℕ) : Bool :=
   growOk p q r (T.flatMap (unpack (p * q + 1) 64)) 1 0
 
-/-- The test of a table `(r, T)`, …: the first `r` is not `1` and `r ^ q = 1` modulo `p`, every list
-`T` is a tree of squares for its `r`, and each power of the first `r` but `1` is one of the `r`
-or the inverse of one. -/
-def tableOk (p q : ℕ) : List (ℕ × List ℕ) → Bool
+/-- The test of a table `(r, T)`, …, with the test `ok r T` for each entry: the first `r` is not `1`
+and `r ^ q = 1` modulo `p`, every `(r, T)` passes, and each power of the first `r` but `1` is one of
+the `r` or the inverse of one. -/
+def tableOk (p q : ℕ) (ok : ℕ → List ℕ → Bool) : List (ℕ × List ℕ) → Bool
   | [] => false
-  | a :: A => !(a.1 % p == 1) && a.1 ^ q % p == 1 && ((a :: A).all fun e => treeOk p q e.1 e.2) &&
+  | a :: A => !(a.1 % p == 1) && a.1 ^ q % p == 1 && ((a :: A).all fun e => ok e.1 e.2) &&
       (List.range q).all fun i => i == 0 ||
         (a :: A).any fun e => e.1 % p == a.1 ^ i % p || e.1 * a.1 ^ i % p == 1
 
@@ -86,60 +90,64 @@ section Proofs
 
 variable {p q : ℕ}
 
-/-- The edges given up belong to the cosets of the tree. -/
-theorem IsSquareTree.fst_mem {r : ZMod p} {D : Finset (ZMod p)} {C : Finset (ZMod p × ZMod q)}
-    {s : ℕ} (h : IsSquareTree r D C s) : ∀ x ∈ C, x.1 ∈ D := by
-  induction h with
-  | coset a => simp
-  | square b k D C s _ mem _ _ ih =>
-    intro x hx
-    simp only [mem_union, mem_biUnion, mem_image, mem_univ, true_and] at hx ⊢
-    rcases hx with ⟨i, hi⟩ | ⟨i, rfl⟩
-    · exact ⟨i, ih i x hi⟩
-    · exact ⟨i, mem i⟩
-
-/-- **One more square**, with one coset in the tree and three new ones. -/
-theorem IsSquareTree.grow {r : ZMod p} {D : Finset (ZMod p)} {C : Finset (ZMod p × ZMod q)}
-    {s : ℕ} (h : IsSquareTree r D C s) {b : ZMod p} {k : ZMod q}
+/-- **One more square**, with one coset in the loop and three new ones. -/
+theorem IsSquareLoop.grow (hq : 2 < q) {r : ZMod p} (hr : ∀ k, r ^ k ≠ 0) {D : Finset (ZMod p)}
+    {C : Finset (ZMod p × ZMod q)} {s : ℕ} (h : IsSquareLoop r D C s) {b : ZMod p} {k : ZMod q}
     (hinj : Function.Injective (corner r b k)) {j : Fin 4} (hj : corner r b k j ∈ D)
     (hcut : (corner r b k j, k) ∉ C) (hnew : ∀ i, i ≠ j → corner r b k i ∉ D) :
-    ∃ D' C' s', IsSquareTree r D' C' s' ∧ (∀ a, a ∈ D' ↔ a ∈ D ∨ ∃ i, corner r b k i = a) ∧
-      ∀ x, x ∈ C' ↔ x ∈ C ∨ ∃ i, (corner r b k i, k) = x := by
-  refine ⟨_, _, _, .square b k (fun i => if i = j then D else {corner r b k i})
-    (fun i => if i = j then C else ∅) (fun i => if i = j then s else 0) (fun i => ?_) (fun i => ?_)
-    (fun i => ?_) (fun i i' hii => ?_), fun a => ?_, fun x => ?_⟩
+    ∃ D' C', IsSquareLoop r D' C' (s + 1) ∧ D'.card = D.card + 3 ∧
+      (∀ a, a ∈ D' ↔ a ∈ D ∨ ∃ i, corner r b k i = a) ∧
+        ∀ x, x ∈ C' ↔ x ∈ C ∨ ∃ i, (corner r b k i, k) = x := by
+  have hdisj : Pairwise fun i i' : Fin 4 => Disjoint (if i = j then D else {corner r b k i})
+      (if i' = j then D else {corner r b k i'}) := fun i i' hii => by
+    dsimp only; split_ifs with h1 h2 h2
+    · exact absurd (h1.trans h2.symm) hii
+    · exact disjoint_singleton_right.2 (hnew _ h2)
+    · exact disjoint_singleton_left.2 (hnew _ h1)
+    · exact disjoint_singleton.2 fun h3 => hii (hinj h3)
+  have hloop := IsSquareLoop.square hq hr b k (D := fun i => if i = j then D else {corner r b k i})
+    (C := fun i => if i = j then C else ∅) (s := fun i => if i = j then s else 0) (fun i => ?_)
+    (fun i => ?_) (fun i => ?_) hdisj
+  · rw [sum_ite_eq' univ j, ite_eq_left (mem_univ j)] at hloop
+    refine ⟨_, _, hloop, ?_, fun a => ?_, fun x => ?_⟩
+    · rw [card_biUnion fun i _ i' _ hii => hdisj hii]
+      have h1 : ∀ i : Fin 4, (if i = j then D else {corner r b k i}).card =
+          1 + if i = j then D.card - 1 else 0 := fun i => by
+        have h2 : 0 < D.card := card_pos.2 ⟨_, hj⟩
+        split_ifs
+        · omega
+        · simp
+      have h2 : 0 < D.card := card_pos.2 ⟨_, hj⟩
+      simp only [h1, sum_add_distrib, sum_ite_eq', mem_univ, ite_true, sum_const, card_univ,
+        Fintype.card_fin, smul_eq_mul]
+      omega
+    · simp only [mem_biUnion, mem_univ, true_and]
+      constructor
+      · rintro ⟨i, hi⟩
+        split_ifs at hi
+        · exact Or.inl hi
+        · exact Or.inr ⟨i, (mem_singleton.1 hi).symm⟩
+      · rintro (ha | ⟨i, rfl⟩)
+        · exact ⟨j, by rwa [ite_eq_left rfl]⟩
+        · refine ⟨i, ?_⟩
+          split_ifs with hi
+          · rwa [hi]
+          · exact mem_singleton_self _
+    · simp only [mem_union, mem_biUnion, mem_image, mem_univ, true_and]
+      refine or_congr_left ⟨?_, fun hx => ⟨j, by rwa [ite_eq_left rfl]⟩⟩
+      rintro ⟨i, hi⟩
+      split_ifs at hi
+      · exact hi
+      · exact absurd hi (notMem_empty _)
   · split_ifs
     · exact h
-    · exact .coset _
+    · exact .coset (by omega) _ _
   · split_ifs with hi
     · rwa [hi]
     · exact mem_singleton_self _
   · split_ifs with hi
     · rwa [hi]
     · exact notMem_empty _
-  · dsimp only; split_ifs with h1 h2 h2
-    · exact absurd (h1.trans h2.symm) hii
-    · exact disjoint_singleton_right.2 (hnew _ h2)
-    · exact disjoint_singleton_left.2 (hnew _ h1)
-    · exact disjoint_singleton.2 fun h3 => hii (hinj h3)
-  · simp only [mem_biUnion, mem_univ, true_and]
-    constructor
-    · rintro ⟨i, hi⟩
-      split_ifs at hi
-      · exact Or.inl hi
-      · exact Or.inr ⟨i, (mem_singleton.1 hi).symm⟩
-    · rintro (ha | ⟨i, rfl⟩)
-      · exact ⟨j, by rwa [ite_eq_left rfl]⟩
-      · refine ⟨i, ?_⟩
-        split_ifs with hi
-        · rwa [hi]
-        · exact mem_singleton_self _
-  · simp only [mem_union, mem_biUnion, mem_image, mem_univ, true_and]
-    refine or_congr_left ⟨?_, fun hx => ⟨j, by rwa [ite_eq_left rfl]⟩⟩
-    rintro ⟨i, hi⟩
-    split_ifs at hi
-    · exact hi
-    · exact absurd hi (notMem_empty _)
 
 /-- The four cosets of a square are different. -/
 theorem corner_injective [Fact p.Prime] {r : ZMod p} (hp2 : p ≠ 2) (hq : Odd q) (hr1 : r ≠ 1)
@@ -173,13 +181,18 @@ theorem corner_injective [Fact p.Prime] {r : ZMod p} (hp2 : p ≠ 2) (hq : Odd q
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all [add_assoc, eq_comm]
 
-/-- **A list that passes the test makes a tree**, from the state of a tree. -/
-theorem exists_isSquareTree_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) {r : ℕ}
-    (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) (l : List ℕ) :
+/-- **A list that passes the test makes a loop over all the cosets**, from the state of a loop. -/
+theorem exists_isSquareLoop_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) (hq2 : 2 < q)
+    {r : ℕ} (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) (l : List ℕ) :
     ∀ (v g : ℕ) (D : Finset (ZMod p)) (C : Finset (ZMod p × ZMod q)) (s : ℕ),
-      IsSquareTree (r : ZMod p) D C s → (∀ a < p, v.testBit a = true ↔ (a : ZMod p) ∈ D) →
+      IsSquareLoop (r : ZMod p) D C s → (∀ a < p, v.testBit a = true ↔ (a : ZMod p) ∈ D) →
       (∀ a < p, ∀ k < q, ((a : ZMod p), (k : ZMod q)) ∈ C → g.testBit (a * q + k) = true) →
-      growOk p q r l v g = true → HasSquareTree p q (r : ZMod p) := by
+      growOk p q r l v g = true → ∃ D' C' s', IsSquareLoop (q := q) (r : ZMod p) D' C' s' ∧
+        3 * s' + D.card = 3 * s + p ∧ ∀ a, a ∈ D' := by
+  have hr0 : (r : ZMod p) ≠ 0 := by
+    intro h
+    rw [h, zero_pow hq.pos.ne'] at hrq
+    exact zero_ne_one hrq
   have hq0 : 0 < q := hq.pos
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
   have hne : NeZero p := ⟨hp0.ne'⟩
@@ -187,7 +200,9 @@ theorem exists_isSquareTree_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
   | nil =>
     intro v g D C s hT hv _ h
     rw [growOk, beq_iff_eq] at h
-    refine ⟨D, C, s, hT, fun a => ?_⟩
+    have hD : ∀ a, a ∈ D := fun a => ?_
+    · refine ⟨D, C, s, hT, ?_, hD⟩
+      rw [eq_univ_of_forall hD, card_univ, ZMod.card]
     rw [← ZMod.natCast_zmod_val a, ← hv _ (ZMod.val_lt a), h, Nat.testBit_two_pow_sub_one]
     exact decide_eq_true (ZMod.val_lt a)
   | cons d l ih =>
@@ -227,7 +242,7 @@ theorem exists_isSquareTree_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
       · rename_i h0 h1 h2 h3
         exact ⟨3, h3, by simpa using hok, fun i hi => by fin_cases i <;> simp_all⟩
       · exact absurd hok (by decide)
-    obtain ⟨D', C', s', hT', hD', hC'⟩ := hT.grow hinj ((hbit j).1 hj)
+    obtain ⟨D', C', hT', hcard, hD', hC'⟩ := hT.grow hq2 (fun k => pow_ne_zero k hr0) hinj ((hbit j).1 hj)
       (fun hmem => by
         rw [hcorner] at hmem
         rw [hg _ (hcp j) _ hkq hmem] at hcut
@@ -238,7 +253,11 @@ theorem exists_isSquareTree_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
         exact absurd h1 (by decide))
     have hcast : ∀ i, ∀ a < p, ((c i : ZMod p) = a ↔ c i = a) := fun i a ha => by
       rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt (hcp i), Nat.mod_eq_of_lt ha]
-    refine ih _ _ D' C' s' hT' (fun a ha => ?_) (fun a ha m hm hmem => ?_) h
+    suffices h0 : ∃ D₁ C₁ s₁, IsSquareLoop (q := q) (r : ZMod p) D₁ C₁ s₁ ∧
+        3 * s₁ + D'.card = 3 * (s + 1) + p ∧ ∀ a, a ∈ D₁ by
+      obtain ⟨D₁, C₁, s₁, h1, h2, h3⟩ := h0
+      exact ⟨D₁, C₁, s₁, h1, by omega, h3⟩
+    refine ih _ _ D' C' _ hT' (fun a ha => ?_) (fun a ha m hm hmem => ?_) h
     · change (v ||| (1 <<< c 0 ||| 1 <<< c 1 ||| 1 <<< c 2 ||| 1 <<< c 3)).testBit a = true ↔ _
       rw [hD']
       simp only [Nat.testBit_or, Bool.or_eq_true, hv a ha, hcorner, hcast _ a ha,
@@ -261,18 +280,25 @@ theorem exists_isSquareTree_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
         fin_cases i <;> simp
 
 /-- **A list that passes the test is a tree of squares over all the cosets.** -/
-theorem hasSquareTree_of_treeOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) {r : ℕ}
+theorem hasSquareLoop_of_treeOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) (hq2 : 2 < q) {r : ℕ}
     (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) {T : List ℕ}
-    (h : treeOk p q r T = true) : HasSquareTree p q (r : ZMod p) := by
-  refine exists_isSquareTree_of_growOk hp2 hq hr1 hrq _ 1 0 {0} ∅ 0 (.coset 0) (fun a ha => ?_)
-    (by simp) h
-  rw [mem_singleton, ZMod.natCast_eq_zero_iff, Nat.testBit_one_eq_true_iff_self_eq_zero]
-  exact ⟨fun h => h ▸ dvd_zero p, fun h => Nat.eq_zero_of_dvd_of_lt h ha⟩
+    (h : treeOk p q r T = true) : HasSquareLoop p q (r : ZMod p) := by
+  obtain ⟨D, C, s, h1, h2, h3⟩ := exists_isSquareLoop_of_growOk hp2 hq hq2 hr1 hrq _ 1 0 {0} ∅ 0
+    (.coset (by omega) _ 0) (fun a ha => by
+      rw [mem_singleton, ZMod.natCast_eq_zero_iff, Nat.testBit_one_eq_true_iff_self_eq_zero]
+      exact ⟨fun h => h ▸ dvd_zero p, fun h => Nat.eq_zero_of_dvd_of_lt h ha⟩) (by simp) h
+  refine ⟨D, C, s, h1, ?_, h3⟩
+  rw [card_singleton] at h2
+  obtain rfl : p = 3 * s + 1 := by omega
+  nlinarith
 
-/-- **A table that passes the test** has a tree for each `t ≠ 1` with `t ^ q = 1`, or for `t⁻¹`. -/
-theorem hasSquareTree_of_tableOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : q.Prime) (hq2 : q ≠ 2)
-    {A : List (ℕ × List ℕ)} (h : tableOk p q A = true) (t : ZMod p) (ht1 : t ≠ 1)
-    (ht : t ^ q = 1) : HasSquareTree p q t ∨ HasSquareTree p q t⁻¹ := by
+/-- **A table that passes the test** has a loop for each `t ≠ 1` with `t ^ q = 1`, or for `t⁻¹`,
+when a list that passes the test `ok` gives one. -/
+theorem hasSquareLoop_of_tableOk [Fact p.Prime] (hq : q.Prime) {ok : ℕ → List ℕ → Bool}
+    (hok : ∀ (r : ℕ) (T : List ℕ), (r : ZMod p) ≠ 1 → (r : ZMod p) ^ q = 1 → ok r T = true →
+      HasSquareLoop p q (r : ZMod p))
+    {A : List (ℕ × List ℕ)} (h : tableOk p q ok A = true) (t : ZMod p) (ht1 : t ≠ 1)
+    (ht : t ^ q = 1) : HasSquareLoop p q t ∨ HasSquareLoop p q t⁻¹ := by
   cases A with
   | nil => exact absurd h (by simp [tableOk])
   | cons a A =>
@@ -301,10 +327,9 @@ theorem hasSquareTree_of_tableOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : q.Prime) (
       exact eq_inv_of_mul_eq_one_left h5
   rcases h6 with h6 | h6
   · left; rw [← h6]
-    exact hasSquareTree_of_treeOk hp2 (hq.odd_of_ne_two hq2) (h6 ▸ ht1) (h6 ▸ ht) (h3 e he)
+    exact hok _ _ (h6 ▸ ht1) (h6 ▸ ht) (h3 e he)
   · right; rw [← h6]
-    exact hasSquareTree_of_treeOk hp2 (hq.odd_of_ne_two hq2) (h6 ▸ inv_ne_one.2 ht1)
-      (by rw [h6, inv_pow, ht, inv_one]) (h3 e he)
+    exact hok _ _ (h6 ▸ inv_ne_one.2 ht1) (by rw [h6, inv_pow, ht, inv_one]) (h3 e he)
 
 end Proofs
 

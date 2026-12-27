@@ -14,11 +14,10 @@ every generating set equally (`FairLineMix.lean`).
 
 * `isCosetCycle_getVert`: a Hamiltonian cycle of `mulCayley S`, as a sequence of elements.
 * `IsPQ.cycle_nonpos`: the weight of a Hamiltonian cycle of `mulCayley {n, c}`.
-* `fair_order_pq_of_squareTrees`: if for every `r ≠ 1` modulo `p` with `r ^ q = 1` there is a tree of
-  squares over all the cosets for `r` or for `r⁻¹` (`IsSquareTree`, `FairSquares.lean`), every
-  generating set of `G` has a fair traversal. Such a tree has `(p - 1) / 3` squares
-  (`IsSquareTree.card_eq`), so `4 (p - 1) / 3` edges of `n`, few enough for every `q`; and `p` is
-  then `1` modulo `3`.
+* `fair_order_pq_of_squareLoops`: if for every `r ≠ 1` modulo `p` with `r ^ q = 1` there is a loop made
+  of at most `p q / (2 (q + 1))` squares over all the cosets, for `r` or for `r⁻¹` (`HasSquareLoop`),
+  every generating set of `G` has a fair traversal. A tree of squares over all the cosets has
+  `(p - 1) / 3` of them, few enough for every `q`; `p` is then `1` modulo `3`.
 
 Ours (no source): the statements and the proofs.
 -/
@@ -152,29 +151,21 @@ theorem IsPQ.cycle_nonpos (h : IsPQ p q φ) (hp : p.Prime) {S : Finset G} {F : F
 
 end Few
 
-/-- A tree of `s` squares has `3 s + 1` cosets. -/
-theorem IsSquareTree.card_eq {p q : ℕ} {r : ZMod p} {D : Finset (ZMod p)}
-    {C : Finset (ZMod p × ZMod q)} {s : ℕ} (h : IsSquareTree r D C s) : D.card = 3 * s + 1 := by
-  induction h with
-  | coset a => simp
-  | square b k D C s _ _ _ disj ih =>
-    rw [card_biUnion fun i _ j _ hij => disj hij]
-    simp only [ih, Fin.sum_univ_four]
-    ring
-
-/-- `ℤ/p` has **a tree of squares over all the cosets** for `r`. -/
-def HasSquareTree (p q : ℕ) (r : ZMod p) : Prop :=
+/-- There is **a loop made of squares over all the cosets** for `r`, with at most
+`2 p q / (q + 1)` edges of `n`, four for each square. -/
+def HasSquareLoop (p q : ℕ) (r : ZMod p) : Prop :=
   ∃ (D : Finset (ZMod p)) (C : Finset (ZMod p × ZMod q)) (s : ℕ),
-    IsSquareTree r D C s ∧ ∀ a, a ∈ D
+    IsSquareLoop r D C s ∧ 2 * s * (q + 1) ≤ p * q ∧ ∀ a, a ∈ D
 
-/-- **Fair traversals from trees of squares.** Let `G` be a non-abelian group of order `p q`, with
-`q < p` primes and `q ≠ 2`, and `S` any set that generates `G`. If for every `r ≠ 1` modulo `p` with
-`r ^ q = 1` there is a tree of squares over all the cosets, for `r` or for `r⁻¹`, then `mulCayley S`
-has a nonempty list of Hamiltonian paths that use every edge the same positive number of times. -/
-theorem fair_order_pq_of_squareTrees {G : Type*} [Group G] [Fintype G] [DecidableEq G] {p q : ℕ}
+/-- **Fair traversals from loops made of squares.** Let `G` be a non-abelian group of order `p q`,
+with `q < p` primes and `q ≠ 2`, and `S` any set that generates `G`. If for every `r ≠ 1` modulo `p`
+with `r ^ q = 1` there is a loop made of few squares over all the cosets, for `r` or for `r⁻¹`, then
+`mulCayley S` has a nonempty list of Hamiltonian paths that use every edge the same positive number
+of times. -/
+theorem fair_order_pq_of_squareLoops {G : Type*} [Group G] [Fintype G] [DecidableEq G] {p q : ℕ}
     (hp : p.Prime) (hq : q.Prime) (hqp : q < p) (hq2 : q ≠ 2) (hG : Fintype.card G = p * q)
     (hnc : ¬ ∀ a b : G, a * b = b * a) (S : Finset G) (hS : Subgroup.closure (S : Set G) = ⊤)
-    (htree : ∀ r : ZMod p, r ≠ 1 → r ^ q = 1 → HasSquareTree p q r ∨ HasSquareTree p q r⁻¹) :
+    (hloop : ∀ r : ZMod p, r ≠ 1 → r ^ q = 1 → HasSquareLoop p q r ∨ HasSquareLoop p q r⁻¹) :
     ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → G)
       (P : ∀ i, (SimpleGraph.mulCayley (S : Set G)).Walk (a i) (b i)),
       (∀ i, (P i).IsHamiltonian) ∧
@@ -188,21 +179,19 @@ theorem fair_order_pq_of_squareTrees {G : Type*} [Group G] [Fintype G] [Decidabl
   have hq3 : (3 : ℚ) ≤ q := by exact_mod_cast (lt_of_le_of_ne hq1 hq2.symm : 2 < q)
   have hp1 : (2 : ℚ) ≤ p := by exact_mod_cast hp.two_le
   obtain ⟨r, hr1, hrq, hconj⟩ := h.exists_conj hp hn hnS.1 hc
-  -- a tree for one of the two directions of `c`
+  -- a loop for one of the two directions of `c`
   have key : ∀ {c : G} {r : ZMod p}, c ∈ steps (S : Set G) → φ c ≠ 1 → r ^ q = 1 →
       (∀ (i : ℕ) (y : ZMod p), c ^ i * zpw n y = zpw n (r ^ i * y) * c ^ i) →
-      HasSquareTree p q r →
+      HasSquareLoop p q r →
         ∃ α β : ℚ, 0 < β ∧ α * (q - 1) ≤ 2 * β ∧ α * F {n, n⁻¹} + β * F {c, c⁻¹} ≤ 0 := by
-    rintro c r hcS hc hrq hconj ⟨D, C, s, hT, hD⟩
+    rintro c r hcS hc hrq hconj ⟨D, C, s, hT, hs, hD⟩
     obtain ⟨u, P, hP, hcount⟩ :=
       hT.exists_isHamiltonianCycle h hp hq2 hn hnS.1 hc hrq hconj hD
-    have h1 := hT.card_eq
-    rw [eq_univ_of_forall hD, card_univ, ZMod.card] at h1
-    have h2 : (p : ℚ) = 3 * s + 1 := by exact_mod_cast h1
+    have h2 : 2 * (s : ℚ) * (q + 1) ≤ p * q := by exact_mod_cast hs
     refine ⟨_, _, ?_, ?_, h.cycle_nonpos hp hno hnS hn hcS hc hP (by convert hcount)⟩
     · push_cast; nlinarith
     · push_cast; nlinarith
-  rcases htree r hr1 hrq with hT | hT
+  rcases hloop r hr1 hrq with hT | hT
   · exact key hcS hc hrq hconj hT
   · have hr0 : r ≠ 0 := by
       rintro rfl

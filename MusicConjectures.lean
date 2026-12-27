@@ -251,6 +251,9 @@ public import MusicConjectures.Paths.FairFewSteps
 public import MusicConjectures.Paths.FairSquaresCheck
 public import MusicConjectures.Paths.Data.SquareTreeData
 public import MusicConjectures.Paths.FairSquaresFive
+public import MusicConjectures.Paths.FairSquaresStart
+public import MusicConjectures.Paths.Data.SquareStartData
+public import MusicConjectures.Paths.FairSquaresFiveAll
 public import MusicConjectures.Paths.FairTriads
 public import MusicConjectures.Paths.FairClock
 public import MusicConjectures.Paths.MoveGraph

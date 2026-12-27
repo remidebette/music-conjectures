@@ -48,6 +48,13 @@ Usage:
         new ones, tested in that order, and its loops counted.
     python3 scripts/fair_pq_join.py lean Q LO HI > MusicConjectures/Paths/Data/SquareTreeData.lean
         these trees as a Lean module, tested again by the kernel in FairSquaresFive.lean.
+    python3 scripts/fair_pq_join.py start LO HI
+        q = 5 and p = 2 mod 3, where no tree reaches all the cosets: the same rule with one piece
+        more at the start, the loop START over 14 cosets, made of five squares (a tree of five
+        has 16). It is one word in c and n, the same for all p and r; the cases where it is not
+        a loop over 14 cosets are listed.
+    python3 scripts/fair_pq_join.py leanstart LO HI > MusicConjectures/Paths/Data/SquareStartData.lean
+        what is put on START, as a Lean module, tested by the kernel in FairSquaresFiveAll.lean.
 
 What it shows:
     check 5 11 200     20 cases, 646 joins, every count as the join says
@@ -70,6 +77,7 @@ across the fold are needed: at these sizes a cell is mostly edge.
 import heapq
 import math
 import sys
+import textwrap
 from collections import deque
 
 from fair_pq_arith import elements_of_order, primes_with_q
@@ -245,16 +253,51 @@ def cell(q, lo, hi):
     print(f"{total} cases: one piece in {one}; between {least} and {most} pieces left")
 
 
-def square_tree(p, q, r, orders=40):
+# A loop over 14 cosets for q = 5, from the point (0, 0): the letter c goes one level up, C one
+# down, n along the edge of n out of the point, N along the one into it. It gives up the edges of
+# c of five squares and has their 20 edges of n. Found by a search through the sets of five
+# squares that hang together, for one large p; "start" tests it for the others.
+START = "CCCCncNCCCCNcNCCncNCCCCnccccnnccnCCCnccccnCCncccNCCNccccNCCCCncNNccccN"
+
+
+def start_loop(p, r, word=START, q=5):
+    """The cosets of the loop and the edges (a, k) of c it gives up; None if the word is not a
+    closed walk that meets every point of its cosets once."""
+    a = k = 0
+    points, taken = set(), set()
+    for letter in word:
+        if (a, k) in points:
+            return None
+        points.add((a, k))
+        if letter == "c":
+            taken.add((a, k))
+            k = (k + 1) % q
+        elif letter == "C":
+            k = (k - 1) % q
+            taken.add((a, k))
+        else:
+            a = (a + (1 if letter == "n" else -1) * pow(r, k, p)) % p
+    cosets = {a for a, _ in points}
+    if (a, k) != (0, 0) or len(points) != q * len(cosets):
+        return None
+    return cosets, {(a, k) for a in cosets for k in range(q)} - taken
+
+
+def square_tree(p, q, r, orders=40, start=None):
     """A tree of squares over all the cosets, by the rule above with the sure join "four" only: the
     squares (b, k) in an order in which each has exactly one coset already reached from the
     coset 0. None when the first `orders` orders all fail. The pieces wait in a heap, so that
-    only the squares through the smallest one are looked at."""
+    only the squares through the smallest one are looked at. With `start`, a loop as given by
+    `start_loop`, its cosets are one piece from the outset, and are the ones reached first."""
     factor = Factor(p, q, r)
+    first, given = start or ({0}, set())
     for order in range(orders):
         piece, members = list(range(p)), {a: [a] for a in range(p)}
-        cut = [[False] * q for _ in range(p)]
-        heap = [(1, a) for a in range(p)]
+        cut = [[(a, k) in given for k in range(q)] for a in range(p)]
+        for a in first - {0}:
+            piece[a] = 0
+            members[0] += members.pop(a)
+        heap = [(len(members[a]), a) for a in members]
         aside, squares = [], []
         while heap and len(members) > 1:
             size, i = heapq.heappop(heap)
@@ -296,7 +339,7 @@ def square_tree(p, q, r, orders=40):
     for j, square in enumerate(squares):
         for c in factor.corners(*square):
             at[c].append(j)
-    reached, placed, queue, rooted = {0}, set(), deque([0]), []
+    reached, placed, queue, rooted = set(first), set(), deque(sorted(first)), []
     while queue:
         for j in at[queue.popleft()]:
             if j not in placed:
@@ -362,10 +405,70 @@ namespace SquareTreeData
 """
 
 
-def lean(q, lo, hi, share=12):
-    """The Lean module: the primes in groups of `share`, one list for each group."""
-    primes = [p for p in primes_with_q(q, lo, hi) if p % 3 == 1]
-    print(HEADER.format(q=q, lo=lo, hi=hi))
+def is_grown(p, q, r, start, rooted):
+    """The test the Lean kernel makes from a loop: as in `is_square_tree`, with its cosets reached
+    and its edges given up at the outset."""
+    factor = Factor(p, q, r)
+    reached, given = set(start[0]), set(start[1])
+    for b, k in rooted:
+        corners = factor.corners(b, k)
+        old = [c for c in corners if c in reached]
+        if len(set(corners)) != 4 or len(old) != 1 or (old[0], k) in given:
+            return False
+        given.update((c, k) for c in corners)
+        reached.update(corners)
+    return len(reached) == p
+
+
+def from_start(lo, hi):
+    total = one = 0
+    for p, r in cases(5, lo, hi):
+        if p % 3 != 2:
+            continue
+        total += 1
+        begin = start_loop(p, r)
+        rooted = begin and square_tree(p, 5, r, start=begin)
+        if not rooted:
+            print(p, r, "START is not a loop over 14 cosets" if begin is None else "no way found")
+            continue
+        assert is_grown(p, 5, r, begin, rooted) and 3 * len(rooted) + 14 == p
+        one += 1
+    print(f"{total} cases with p = 2 mod 3: one loop over all the cosets in {one}")
+
+
+START_HEADER = """module
+
+public import Mathlib.Data.Nat.Notation
+
+/-!
+# Squares put on the starting loop, as data
+
+Printed by `scripts/fair_pq_join.py leanstart {lo} {hi}` (each list found and tested there first);
+tested by the kernel in `MusicConjectures.Paths.FairSquaresFiveAll`. The entry `(p, A)` is for the
+prime `p`, `2` modulo `3`, with `q = 5`: `A` has a pair `(r, T)` for each residue `r` of order `5`
+modulo `p`, one of `r`, `1/r`. `T` lists the squares put one by one on the loop of the word `start`,
+which has 14 cosets, each square with one coset already reached and three new ones; the
+numbers of `T` are read as in `Data/SquareTreeData.lean`.
+
+Ours (no source): the word and the tables.
+-/
+
+@[expose] public section
+
+namespace SquareStartData
+"""
+
+
+def lean(q, lo, hi, share=12, begin=False):
+    """The Lean module: the primes in groups of `share`, one list for each group. With `begin`, the
+    primes that are 2 modulo 3 and the squares put on START."""
+    primes = [p for p in primes_with_q(q, lo, hi) if p % 3 == (2 if begin else 1)]
+    print((START_HEADER if begin else HEADER).format(q=q, lo=lo, hi=hi))
+    if begin:
+        letters = ", ".join(str("cCnN".index(x)) for x in START)
+        print("/-- The word of the starting loop: `0` is one level up, `1` one level down, `2` along the\n"
+              "edge of `n` out of the point, `3` along the one into it. -/")
+        print("def start : List ℕ := [\n  " + "\n  ".join(textwrap.wrap(letters, 94)) + "]\n")
     for g in range(0, len(primes), share):
         group = primes[g:g + share]
         entries = []
@@ -376,8 +479,10 @@ def lean(q, lo, hi, share=12):
             trees = []
             for i in range(1, (q + 1) // 2):
                 r = pow(r1, i, p)
-                rooted = square_tree(p, q, r)
-                assert rooted is not None and is_square_tree(p, q, r, rooted), (p, r)
+                first = start_loop(p, r) if begin else None
+                rooted = square_tree(p, q, r, start=first)
+                assert rooted is not None, (p, r)
+                assert is_grown(p, q, r, first, rooted) if begin else is_square_tree(p, q, r, rooted)
                 numbers = []
                 for j in range(0, len(rooted), per):
                     t = 0
@@ -386,12 +491,20 @@ def lean(q, lo, hi, share=12):
                     numbers.append(f"      {t:#x}")
                 trees.append(f"    ({r}, [\n" + ",\n".join(numbers) + "])")
             entries.append(f"  ({p}, [\n" + ",\n".join(trees) + "])")
-        print(f"/-- Trees of squares for the primes from {group[0]} to {group[-1]}. -/")
-        print(f"def trees{g // share + 1} : List (ℕ × List (ℕ × List ℕ)) := [\n" + ",\n".join(entries) + "]\n")
-    print("end SquareTreeData")
+        what, name = ("Squares put on the starting loop", "grown") if begin else ("Trees of squares", "trees")
+        print(f"/-- {what} for the primes from {group[0]} to {group[-1]}. -/")
+        print(f"def {name}{g // share + 1} : List (ℕ × List (ℕ × List ℕ)) := [\n" + ",\n".join(entries) + "]\n")
+    print("end SquareStartData" if begin else "end SquareTreeData")
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "start":
+        from_start(int(sys.argv[2]), int(sys.argv[3]))
+        sys.exit()
+    if sys.argv[1] == "leanstart":
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        lean(5, int(sys.argv[2]), int(sys.argv[3]), begin=True)
+        sys.exit()
     mode, q, lo, hi = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
     if mode == "check":
         check(q, lo, hi)
