@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, and one statement on each of them (section 7) | `bciNoteClockConjecture_of_simplePrimeOnce` (`BCISimpleGroups`) |
+| the whole conjecture | the classification of finite simple groups, and one statement on each of them that is of Lie type or sporadic (section 7) | `bciNoteClockConjecture_of_lie_of_sporadic` (`BCIAlternating`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
@@ -186,9 +186,10 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (`PrimitivePrimeOnce n`), or the group contains all the even permutations. A primitive group with a full cycle, `n` not a prime, is 2-transitive
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
-(Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`).
+(Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`), needed only for the groups of
+Lie type and the sporadic ones (`bciNoteClockConjecture_of_lie_of_sporadic`, `BCIAlternating`).
 
-*Towards the statement on each simple group `T`* (a plan; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` but for one). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan, but for the alternating groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -198,7 +199,9 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 - `T` of Lie type in characteristic `p`, `p` a divisor of `n`: for `p` odd, a plan only. If `c^(n/p)` is in `T`, that element fixes no point, while
   the elements of the Frattini subgroup of a Sylow `p`-subgroup all fix one. This should leave `PSL(2, q)`, `PSL(3, q)`, `PSU(3, q)`, `PSp(4, q)` and `G2(3^f)`,
   where the order of `c` is compared with the least number of points.
-- `T` alternating on other points than its own: Bochert's bound on the index of a primitive group (`Maroti.bochert`, `Maroti/`), against the largest order of a permutation.
+- `T = A_m`: proved in Lean (`simplePrimeOnce_alternatingGroup`, `BCIAlternating`). Let `m ≥ 9`, and `r` a prime with `m/2 < r ≤ m` (Bertrand). If `r` does not divide `n`, it divides the order of the
+  stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
+  (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.
 - `T` sporadic: the orders and the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, leave `M11` and `M12` on
   12 points, which have no element of order 12.
 - For `n` even, no odd power of `c` is in `T` (`IsFullCycle.pow_notMem_of_simple`): it is an odd permutation. So for `p = 2` and `n` even, `c` always acts on

@@ -3,6 +3,7 @@ import KnownResults
 import KnownResultsPaperLib
 import KnownResultsCslib
 import CFSG.Permutation.BurnsideSchur.Main
+import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import Maroti.Alternating.Bochert
 import PaperLibDropped
 
