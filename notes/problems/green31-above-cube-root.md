@@ -28,8 +28,12 @@ above `1/3`.
   above `1/3` for all finite abelian groups.
 - **A logarithm for every abelian group** (Theorem 3 below): every finite abelian group of order
   `n ≥ 2` has a Sidon set of at least `c (n log n) ^ (1/3)` elements, `c > 0` an absolute constant
-  that the proof does not give. This is the argument of Ajtai, Komlós and Szemerédi for the
-  integers, run in a group with the theorem of Duke, Lefmann and Rödl. The exponent stays `1/3`.
+  that the proof does not give. The idea is that of Ajtai, Komlós and Szemerédi for the integers,
+  run in a group with the theorem of Duke, Lefmann and Rödl. The exponent stays `1/3`, and the
+  proof builds no set: every explicit construction here still gives `2 ^ k` for `(ℤ / 8) ^ k`.
+
+Theorem 3 is proved on paper, given the cited theorem on hypergraphs; a second reading, given
+this note and the statement of that theorem, found no error.
 
 Theorems 1 and 2 are proved below on paper and checked by computer on small groups. A second
 reading, given only this note and its script, found no error in the proofs. Theorem 1 is in Lean
@@ -289,7 +293,7 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
 
 ### Why exponent 8
 
-Every method above ends at the cube root exactly, and for one reason each time: 8 is the modulus
+Every construction above ends at the cube root exactly, and for one reason each time: 8 is the modulus
 where the two kinds of construction both stop.
 
 | Factor `ℤ / d` | Digits `⌈d / 2⌉` of the box | `d ^ (2/3)` | Above the cube root by |
@@ -336,8 +340,9 @@ this note is the count of sums, `|S|² ≤ 2 n`.
 elements.
 
 For the integers below `n` this is the theorem of Ajtai, Komlós and Szemerédi. The statement for
-every finite abelian group was not found in the literature; the proof is theirs, with one count
-that has to be made in the group. It uses a theorem on *independent sets* of a hypergraph (sets
+every finite abelian group was not found in the literature; the idea is theirs (a random sample,
+then a theorem on sparse graphs, here replaced by one on hypergraphs), with one count that has to
+be made in the group. It uses a theorem on *independent sets* of a hypergraph (sets
 of vertices containing no edge): Duke, Lefmann and Rödl, Theorem 3. For a hypergraph with `N`
 vertices, all edges of 4 vertices, every vertex in at most `t³` edges, and at most `N t ^ (7 - j - γ)`
 pairs of edges with exactly `j` common vertices, for `j = 2, 3` and some `γ > 0`, it gives an
@@ -351,16 +356,17 @@ bad triple), or the pairs are equal, or `a = b` and `c = d`, which is allowed.
 
 **Counts in `G`.** Choosing the first elements fixes the last one, so:
 
-- at most `n²` bad triples, and at most `n³ / 8` edges;
+- at most `n²` bad triples, and at most `n³ / 8` edges (an edge comes from at least 8 ordered
+  triples `a, b, c` with `d = a + b - c`);
 - three elements lie in at most 3 edges (the fourth is `a + b - c`, `a + c - b` or `b + c - a`),
   so at most `n³ / 2` pairs of edges have exactly 3 common elements;
-- two elements lie in at most `3 n / 2` edges, so at most `3 n⁴` pairs of edges have exactly 2
-  common elements.
+- two elements lie in at most `3 n / 2` edges (`n / 2` with the two in the same pair, `n` with
+  the two in different pairs), so at most `3 n⁴` pairs of edges have exactly 2 common elements.
 
 This is all the proof uses of the group: nothing on its exponent or its number of factors.
 
-**Proof.** Take each element of `G` independently with probability `p = n ^ (-2/3 + ε)`,
-`ε = 1/12`. The sample has about `p n` elements, and on average at most `p³ n²` bad triples,
+**Proof.** Let `n ≥ n₀`, an absolute constant fixed by the steps below. Take each element of `G`
+independently with probability `p = n ^ (-2/3 + ε)`, `ε = 1/12`. The sample has about `p n` elements, and on average at most `p³ n²` bad triples,
 `p⁴ n³ / 8` edges, `p⁵ n³ / 2` pairs of edges with 3 common elements and `3 p⁶ n⁴` with 2. With
 positive probability the sample has at least `p n / 2` elements and each of the four numbers is
 at most 8 times its average (Chebyshev for the first, Markov for the others). Fix such a sample.
@@ -370,14 +376,25 @@ at most 8 times its average (Chebyshev for the first, Markov for the others). Fi
 - The degrees add up to 4 times the number of edges, at most `4 p⁴ n³`. Remove the elements in
   more than `32 p³ n²` edges: at most `p n / 8` of them.
 
-At least `N = p n / 4` elements remain, with no bad triple, each in at most `t³` edges for
-`t = 32 ^ (1/3) p n ^ (2/3)`, about `3.2 n ^ ε`. The two conditions on pairs of edges hold with
+At least `p n / 4` elements remain; keep `N = ⌈p n / 4⌉` of them. They hold no bad triple, and
+each is in at most `t³` edges for `t = 32 ^ (1/3) p n ^ (2/3)`, about `3.2 n ^ ε`. Passing to a
+subset only lowers the degrees and the numbers of pairs of edges. The two conditions on pairs of edges hold with
 `γ = 1`: `N t³ ≥ 8 p⁴ n³ ≥ 4 p⁵ n³`, and `N t⁴ ≥ 24 p⁵ n ^ (11/3) ≥ 24 p⁶ n⁴` because
 `p ≤ n ^ (-1/3)`. The theorem gives a set with no edge and at least
 
 `c₀ (N / t) (log t) ^ (1/3) ≥ c₀ (n ^ (1/3) / 13) (ε log n) ^ (1/3)`
 
-elements, for `n` large; smaller `n` are covered by lowering `c`. ∎
+elements. Below `n₀` one element is a Sidon set, which lowering `c` covers. ∎
+
+If the cited theorem is read as asking for many vertices compared with `t`, apply it to `m`
+disjoint copies of the hypergraph: the degrees are the same, the number of vertices and of pairs
+of edges are multiplied by `m`, and one copy holds at least the average share of the independent
+set. So only `t` large is needed.
+
+A variant needs less of the cited paper. With `ε = 1/20` the pairs of edges with 2 or 3 common
+elements are few compared with the sample (`p⁵ n³ = n ^ (-1/12)` and `p⁴ n²` per element), so one
+element of each can be removed, and what is left has no two edges with two common elements:
+Theorem 2 of the same paper then applies.
 
 **Remarks.**
 
