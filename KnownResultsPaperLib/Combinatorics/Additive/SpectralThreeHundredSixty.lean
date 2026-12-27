@@ -19,7 +19,7 @@ listed in `notes/problems/fuglede-dim-1.md`.
 2. `40 ∣ k`, `45 ∣ k`, or `72 ∣ k`: the classes modulo that cofactor give (T1) and (T2)
    (`SpectralCofactorClasses.lean`).
 3. `k = 15`: the size is odd (`3¹ · 5` on `2³ · 3² · 5`), settled by `SpectralOddSize.lean`.
-4. `k = 60`: one base-3 digit is erased (`SpectralTwoDigitsTiling.lean`), and two points of
+4. `k = 60`: one base-3 digit is erased (`SpectralDigitTiling.lean`), and two points of
    `ℤ/40` complete every set of size 20 with a given spectrum (`SpectralCommonComplement.lean`).
 5. `k = 30`: by the numbers of pairs of each order, in 22,811 cases, each closed by a combination
    of linear inequalities (`SpectralPairTree.lean`, with the tree of
@@ -36,7 +36,7 @@ open ZMod Polynomial
 theorem exists_isTiling_of_card_eq_sixty {A B : Finset (ZMod 360)} (h : ZMod.IsSpectralPair A B)
     (hA : A.card = 60) : ∃ C, IsTiling A C := by
   have : NeZero (2 ^ 3 * 5) := ⟨by norm_num⟩
-  exact (hasCommonComplement_of_twoDigits (p := 3) (b := 2 ^ 3 * 5) (c := 20) (by norm_num)
+  exact (hasCommonComplement_of_card_eq_pow_mul (p := 3) (a := 2) (v := 1) (b := 2 ^ 3 * 5) (c := 20) (by norm_num)
     Nat.prime_three (by norm_num) (by norm_num)
     (hasCommonComplements_of_card_primeFactors_le_two (by decide +kernel)) (h.card_eq.symm.trans hA)
     (by norm_num) (by norm_num)).exists_isTiling (Finset.card_pos.1 (by lia)) h

@@ -1,8 +1,7 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralNinety
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralDigitTiling
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSizePow
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
 
 /-!
 # Fuglede's conjecture on `2^a · p · q²` pulses (`p < q` odd primes, `2^(a-1) < q`)
@@ -20,7 +19,7 @@ certificates. More is proved: all the rhythms with one spectrum have a tiling co
   and so do those of `p * q ^ 2` onsets on `q` times as many pulses; the two together give a common
   complement (`hasCommonComplement_of_isTiling`).
 - `k = p * q * m` with `m ≥ 2` prime to `q`: one digit in base `q` is erased
-  (`SpectralTwoDigitsTiling.lean`); `2^a * p < q * (p * m)` from `2^a < 2 * q`.
+  (`SpectralDigitTiling.lean`); `2^a * p < q * (p * m)` from `2^a < 2 * q`.
 -/
 
 @[expose] public section
@@ -94,8 +93,8 @@ theorem hasCommonComplements_pow_two_mul_prime_mul_prime_sq {a p q : ℕ} (hp : 
       · exact (Nat.prime_dvd_prime_iff_eq ht hq).1 h1
     exact exists_isTiling_of_card_eq_mul_prime_pow (s := 2) (a := a) (r := p) (b := 3)
       Nat.prime_two hq hq2.symm (by norm_num) h2p hq_ndp hpq (by ring) h (by rw [hL, hm]; ring)
-  · refine hasCommonComplement_of_twoDigits (p := q) (b := 2 ^ a * p) (c := p * m) (by ring) hq hq2
-      cq hF (by rw [hm]; ring) (fun hd => (hq.dvd_mul.1 hd).elim hq_ndp hqm) ?_
+  · refine hasCommonComplement_of_card_eq_pow_mul (p := q) (a := 2) (v := 1) (b := 2 ^ a * p)
+      (c := p * m) (by ring) hq hq2 cq hF (by rw [hm]; ring) (fun hd => (hq.dvd_mul.1 hd).elim hq_ndp hqm) ?_
     calc 2 ^ a * p < 2 * q * p := Nat.mul_lt_mul_of_pos_right haq hp0
       _ ≤ m * q * p := Nat.mul_le_mul_right p (Nat.mul_le_mul_right q (by lia))
       _ = q * (p * m) := by ring

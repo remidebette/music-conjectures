@@ -1,8 +1,7 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralNinety
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralDigitTiling
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSize
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
 
 /-!
 # Fuglede's conjecture on `36 q` pulses: 180, 252, 396, …
@@ -24,7 +23,7 @@ More is proved: all the rhythms with one spectrum have a tiling complement in co
    (`SpectralOddSize.lean`). The same holds for `9 q` onsets on `108 q` pulses, and the two together
    give a common complement (`hasCommonComplement_of_isTiling`).
 4. The other sizes are `3 c` with `c ≥ 2 q` prime to 3: one base-3 digit is erased
-   (`SpectralTwoDigitsTiling.lean`).
+   (`SpectralDigitTiling.lean`).
 
 **Sources.** Lean proofs for these orders exist elsewhere: `asim-v/fuglede-z180-formal` (180) and
 `kbtit25/fuglede-zp2q2r-lean` (`p² q² r`); nothing is taken from them. Steps 1 and 4 follow
@@ -98,8 +97,8 @@ theorem hasCommonComplements_thirtySix_mul_prime {q : ℕ} (hq : q.Prime) (hq3 :
       subst hN
       exact exists_isTiling_of_card_eq_pow_mul Nat.prime_three hq (by norm_num) hq3 h
         (by rw [hL, hm]; ring)
-  · refine hasCommonComplement_of_twoDigits (p := 3) (b := 2 ^ 2 * q) (c := q * m) (by ring)
-      Nat.prime_three (by norm_num) h34 hF (by rw [hm]; ring)
+  · refine hasCommonComplement_of_card_eq_pow_mul (p := 3) (a := 2) (v := 1) (b := 2 ^ 2 * q)
+      (c := q * m) (by ring) Nat.prime_three (by norm_num) h34 hF (by rw [hm]; ring)
       (fun hd => (Nat.prime_three.dvd_mul.1 hd).elim
         ((Nat.prime_three.coprime_iff_not_dvd).1 h3q) hm3) ?_
     calc 2 ^ 2 * q < 6 * q := Nat.mul_lt_mul_of_pos_right (by norm_num) hq0

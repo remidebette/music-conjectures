@@ -1,8 +1,8 @@
-# Fuglede's conjecture when one prime is larger than the rest of the length
+# Fuglede's conjecture when the other primes of the length are large enough
 
-The argument in full, for the Lean file
-`KnownResultsPaperLib/Combinatorics/Additive/SpectralLargePrime.lean`, and
-`SpectralPrimeChain.lean` beside it for several large primes; the property carried along is in
+The argument in full, for the Lean files `SpectralDigits.lean`, `SpectralDigitErasure.lean`,
+`SpectralDigitTiling.lean`, `SpectralPrimePowMulSquarefree.lean` and `SpectralLargePrime.lean` in
+`KnownResultsPaperLib/Combinatorics/Additive/`; the property carried along is in
 `SpectralSharedComplement.lean`. Notation: `ℤ/n` is a pulse
 cycle of `n` pulses; the *mask* of a set `X` is the polynomial `X(T) = Σ T^x`; `Φ_d` is the
 cyclotomic polynomial of order `d`; a set `X` is spectral with spectrum `Λ` when `|X| = |Λ|` and
@@ -16,14 +16,16 @@ Say that `n` has *common complements* when, for each `Λ`, all the nonempty sets
 spectrum `Λ` have one tiling complement in common. (In particular every spectral set tiles.)
 
 **Base.** A length with at most two prime factors has common complements. So have the lengths of
-"Starting lengths with three prime factors" below.
+"The lengths with three prime factors" below.
 
-**One large prime.** Let `q` be a prime and `M < q`. If `M` has common complements, so does `qM`.
+**One more prime.** Write `R(b)` for the product of the odd primes of `b`. Let `p` be an odd prime that
+does not divide `b`, with `b < p · R(b)`. If `b` and its factors prime to their cofactor have common
+complements, so does `p^e b`, for every `e`.
 
 A tile is spectral when at most two primes are squared in the length. So **Fuglede's conjecture
-holds on `M q` pulses for every `M` with at most two prime factors, to any powers, and every prime
-`q > M`**; `72 q` with `q > 72` is the case `M = 72`. For several large primes, see "Several large
-primes" below.
+holds on `M m` pulses**, for `M` with at most two prime factors, to any powers, and `m` square-free and
+prime to `M`, when each prime `r` of `m` is odd with `M < r · R(M)`. For `M = 72` this is `72 < 3 r`: so
+it holds on `72 m` when the primes of `m` are above 24. See "Adding primes" below.
 
 ## Interleaving
 
@@ -58,7 +60,7 @@ spectral sets of both satisfy (T1) and (T2) (`SpectralTwoPrimes.lean`). By Lemma
 sets with spectrum `Λ` have the same prime-power divisors `Φ_s`. Under (T1) and (T2) the standard
 complement of Coven and Meyerowitz completes a set to a tiling, and it depends only on these `s`. ∎
 
-## Starting lengths with three prime factors
+## When two primes are squared
 
 Lemma 3 needs (T1) only for the spectral sets of `ℤ/pM` of size `p |Λ|`, and only for the primes `p`
 squared in `M` that divide `|Λ|`: if `p` does not divide the size there is no level, and if `p²` does
@@ -69,35 +71,84 @@ spectrum at a time (`hasCommonComplement_of_isTiling`):
 the spectral sets of size `p |Λ|` tile `ℤ/pM` for those primes `p`, then the sets with spectrum `Λ`
 have a common complement.
 
-Three other steps give one directly, from `Λ` alone:
+Two other steps give one directly, from `Λ` alone:
 
 - *Unused prime.* `M = p^e b`, `p` odd and prime to `b` and to `|Λ|`, and `b` has common complements.
 - *Cofactor.* `M = p^a r`, `p` prime to `r`, and `r` divides `|Λ|`: the size is `r p^j`, and `a - j`
   levels of `p` missing in `Λ` give the complement (`complement_pow_mul`).
-- *Two digits.* `M = p² b`, `p` odd and prime to `b`, `b` has common complements, and `|Λ| = p c` with
-  `p ∤ c` and `b < p c`. In Uyar's Proposition 7 the complement is `C_J × D`; the free digit `J` and
-  the set of `ℤ/b` that `D` serves are both read off `Λ`.
+
+## The digits in base p
+
+After A. Uyar (preprint, not refereed), Lemmas 2 to 6 pp. 5-7 and Proposition 7 pp. 7-8. Let `p` be an
+odd prime that does not divide `b`, `|Λ| = p^v c` with `p ∤ c`, and
+
+    b < p c.
+
+Then, if `b` has common complements, the sets of `ℤ/p^a b` with spectrum `Λ` have one in common.
+
+Let `A` have spectrum `Λ`. A *level* of `A` is a `j`, `1 ≤ j ≤ a`, with `Φ_(p^j) ∣ A(T)`; the same for
+`Λ`.
+
+1. *There are `v` levels on each side, and they match.* Each level gives a factor `p` of the size, so there
+   are at most `v`. Two elements of `A` that agree modulo `b` differ by the order of a level of `Λ`, so at
+   most `p^u` elements of `A` agree modulo `b`, `u` the number of levels of `Λ`: `p^v c ≤ b p^u`. With
+   `b < p c` this gives `u = v`. Take now a class of `A` modulo `p^h` and one of `Λ` modulo `p^(a-h)`. The
+   matrix `G` of the characters between them satisfies `(G G*)² = |Λ| G G*`. Its norm gives
+   `|Λ| ≤ b · M_A · M_Λ`, where `M_A` and `M_Λ` bound how many elements of a class agree modulo `b`; its
+   trace shows that `|Λ|` divides the product of the sizes of the two classes. The two together say that `j` is
+   a level of `Λ` exactly when `a + 1 - j` is one of `A` (Uyar's Lemma 3). The Lean proof uses this for the
+   smallest level of `Λ` only.
+2. *Equal children.* Let `j` be the smallest level of `Λ` and `i = a + 1 - j`. Take a class of `Λ` modulo
+   `p^(j-1)`; it has `p` classes modulo `p^j`, its children. For two elements of `A` that agree modulo
+   `p^i`, the sums of the characters over the `p` children are equal: these sums form `p ≥ 3` positive
+   matrices `D_t` with the same `k D_t - D_t²`, `k = |Λ|`, each smaller than `k` and with a sum at most `k`,
+   and such matrices are equal (Uyar's Lemma 4, `KnownResults/Analysis/Matrix/EqualProjections.lean`).
+3. *Erasure.* Keep the elements of `Λ` whose digit at the place `j` is 0, and in each class of `A` modulo
+   `p^(i-1)` one of its classes modulo `p^i`, any one. What is left is again a spectral pair, `p` times
+   smaller, and `Λ` has lost the level `j` and no other.
+4. After `v` erasures the size is `c`, prime to `p`, and the pair can be read in `ℤ/b`. The set `Λ'` left
+   from `Λ` depends on `Λ` only. Let `D` be the common complement for `Λ'` in `ℤ/b`.
+5. *The complement.* Let `C` be a set of `p^(a-v)` residues modulo `p^a`, no difference of which has the
+   order of a level of `A`: one digit left at 0 for each level. Then `C × D` is a complement of `A`. If
+   two elements `x ≠ x'` of `A` collided, `x - x'` would be a difference of `C` modulo `p^a`, so not the
+   order of a level; the choices in step 3 can then keep both, and their images in `ℤ/b` would
+   collide under `D`. The sizes agree, as `p^v c · p^(a-v) · b/c = p^a b`. ∎
+
+The levels of `A` are read off those of `Λ`, so `C × D` depends on `Λ` only.
+
+**When the condition holds.** An odd prime of `b` that does not divide `|Λ|` is removed first (*unused
+prime*). So let all the odd primes of `b` divide `|Λ| = p^v c`. They are not `p`, so `R(b)` divides `c`,
+and `b < p · R(b)` gives `b < p c`. This proves "One more prime".
+
+- *`b` square-free*: `b ≤ 2 R(b) < p R(b)`, for every odd `p`. For `p = 2`, either all the primes of `b`
+  divide the size, and the *cofactor* step applies, or one is removed. So **all the lengths `p^a m`, `m`
+  square-free, have common complements**: Uyar's Theorem A p. 1. So 270 and 378 need no table of cases.
+- *`b = q^a m`, `m` square-free and prime to `q`*: `b ≤ gcd(2, m) q^(a-1) R(b)` for `q` odd, so
+  `p > gcd(2, m) q^(a-1)` is enough; for `q = 2`, `p > 2^a`. This is Uyar's Theorem C p. 2. An example is
+  `700 = 5² · 2² · 7`.
+
+## The lengths with three prime factors
 
 With these, the following lengths have common complements.
 
 | Length | Sizes not divisible by some odd prime | Other sizes |
 |---|---|---|
-| `p^a q r`, `q` and `r` odd | unused prime | multiples of `q r`: cofactor |
-| `p² q s`, `s < p`, `q` odd (90, 126, 198, …) | unused prime | multiples of `p² q`: cofactor; the others: two digits, as `q s < p q` |
-| `36 q`, `q > 3` (180, 252, …) | unused prime | multiples of `9 q`: cofactor; `3 q`: Lemma 4, with `9 q` onsets on `108 q` pulses; the others: two digits, as `4 q < 6 q` |
-| `2^a p q²`, `p < q` odd, `2^a < 2 q` (600, 1176, …) | unused prime | multiples of `p q²`: cofactor; `p q`: Lemma 4, with `p q²` onsets on `2^a p q³` pulses; the others: two digits, as `2^a p < 2 p q` |
+| `p^a m`, `m` square-free (30, 90, 270, 378, …) | unused prime | digits, or cofactor for `p = 2` |
+| `36 q`, `q > 3` (180, 252, …) | unused prime | multiples of `9 q`: cofactor; `3 q`: Lemma 4, with `9 q` onsets on `108 q` pulses; the others: digits, as `4 q < 6 q` |
+| `2^a p q²`, `p < q` odd, `2^a < 2 q` (600, 1176, …) | unused prime | multiples of `p q²`: cofactor; `p q`: Lemma 4, with `p q²` onsets on `2^a p q³` pulses; the others: digits, as `2^a p < 2 p q` |
 
-Not settled here: 270 and 378 (the sizes 15 and 21) and 360 (the size 30). Those sizes tile by a tree
-of cases that gives a complement for each set, not one for a spectrum. For 270 and 378 a common
-complement is expected from Uyar's Theorem A. For 360, Lemma 4 would ask for 90 onsets on 1080 pulses and
-60 on 720, which are open here.
+Not settled here: 360, for the size 30. Digits would need `40 < 3 · 10` (for `p = 3`) or `72 < 5 · 6` (for
+`p = 5`). Those sets tile by a tree of cases that gives a complement for each set, not one for a
+spectrum. Lemma 4 would ask for 90 onsets on 1080 pulses and 60 on 720, which are open here.
 
 A search over every set for 12, 18, 20, 24, 28 and 30 pulses finds the same levels for all the sets with
 a common spectrum.
 
-## One class of the spectrum serves for all
+## A shorter argument for one very large prime
 
-This is Prop. 3.2 p. 8 of G. Somlai, arXiv:2607.26534v1, stated there for every `M` and `q > M`.
+When `p = q` is larger than the whole length `M` before it, the class of the spectrum that serves every set
+can be found by counting. This is Prop. 3.2 p. 8 of G. Somlai, arXiv:2607.26534v1, stated there for every
+`M` and `q > M`. The Lean files used it first; the digits above now cover it, with a weaker condition.
 
 Let `B` be a spectrum of `A` in `ℤ/qM`, `q ∣ |A|`, `|A| = m q`, so `|A| ≥ q > M`. Write `A` as the
 interleaving of `q` sets `X_0, …, X_(q-1)` of `ℤ/M`.
@@ -116,33 +167,28 @@ So the image of `C` in `ℤ/M` is a spectrum of every `X_j`.
 
 The class `C` is chosen from `B` alone, so its image serves for every set with spectrum `B`.
 
-## End of the proof
+So let `Λ` be nonempty in `ℤ/qM`, `q ∣ |Λ|`, and `D` the common complement in `ℤ/M` for the image of `C`. Then
+`qD` is a complement of each set `A` with spectrum `Λ`: an element `j + q y` of `ℤ/qM` is
+`(j + q x) + q d`, where `y = x + d` with `x` in `X_j` and `d` in `D`, and the sizes agree.
 
-Let `Λ` be nonempty in `ℤ/qM`, `q > M`, and let `M` have common complements.
+## Adding primes
 
-- If `q ∣ |Λ|`, the image `Λ'` of the class `C` is a spectrum of every `X_j` of every set `A` with
-  spectrum `Λ`. Let `D` be the common complement for `Λ'` in `ℤ/M`. Then `qD` is a complement of
-  each `A`: an element `j + q y` of `ℤ/qM` is `(j + q x) + q d`, where `y = x + d` with `x` in `X_j`
-  and `d` in `D`, and the sizes agree.
-- If `q ∤ |Λ|` and `q` is odd, the reduction of `A` modulo `M` is one to one, and its image has a
-  spectrum that depends on `Λ` only (`SpectralUnusedPrimePower.lean`). The preimage of the common
-  complement of these images is a complement of each `A`.
-- If `q = 2`, then `M = 1`, and the base applies. ∎
+"One more prime" gives a length with common complements, so the step repeats. Let `M` have common complements,
+with its factors prime to their cofactor, and let `m` be square-free, prime to `M`, each prime `r` of `m` being
+odd with `M < r · R(M)`. Then `M m` has common complements.
+*Proof.* Let `m = r s`. By induction `M s` has them, and so have its factors prime to their cofactor. As `s` is
+odd and square-free, `R(M s) = R(M) s`; so `M s < r · R(M s)` is `M < r · R(M)`: the factor `s` cancels. ∎
 
-## Several large primes
+The primes of `m` need not grow. When at most two primes are squared in `M`, so it is in `M m`, and **Fuglede's
+conjecture holds on `M m` pulses**.
 
-The conclusion is the hypothesis for the next prime, so the step repeats. Let `M` have common
-complements and at most two squared primes, and let `q_1, …, q_k` be primes with
+| `M` | `M m`, when the primes of `m` are above |
+|---|---|
+| 72 | 24 |
+| 36 p, `p > 3` a prime (180, 252, …) | 12 |
+| `2^a p t²`, `p < t` odd, `2^a < 2 t` | `2^a t` (for 600: 40) |
 
-    q_j > M · q_1 ⋯ q_(j-1)      (j = 1, …, k).
-
-Then `M q_1 ⋯ q_k` has common complements. Each `q_j` is larger than the product before it, so it
-divides the length once: the primes squared in the length are those of `M`, at most two. So
-**Fuglede's conjecture holds on `M q_1 ⋯ q_k` pulses**.
-
-- For `M = 72`: `72 q r` with `q > 72` and `r > 72 q`.
-- For `M = 180`: `180 r` with `r > 180`. For `M = 600`: `600 r` with `r > 600`.
-- With `M = 1` this is Somlai's case of rapidly growing primes, with his condition.
+- With `M = 1` this is every odd square-free length, without condition (Tan and Zhang, Uyar).
 - At most two primes are squared, so the spectral sets of these lengths also satisfy (T1) and (T2).
 - The argument only counts, and uses divisibility by cyclotomic polynomials. It never needs a prime
   to exist in a given residue class, so no form of the Riemann hypothesis would help it.
@@ -166,31 +212,27 @@ for universal spectra.)
   levels of the standard spectrum of Łaba, which are the `p^(n+1-i)` with `p^i` a level. So no
   factor of that order is a level of `Λ`, and by `TilingTwoPrimeDivisor.lean` `Φ` of that order does
   not divide `Λ(T)`. A search over all spectral pairs for 8, 12, 18 and 20 pulses agrees.
-- The step from `M` to `qM` is not shown to be one: it knows the zeros of the class `C` of the
-  spectrum, not those of the whole spectrum.
+- The step that adds a prime is not shown to be one: it knows the zeros of the set left from the
+  spectrum after the erasures, not those of the whole spectrum.
 
 ## What this adds to the sources
 
-- **One large prime.** The counting step is Somlai's Prop. 3.2 p. 8, and his remark
-  p. 10 says that the argument works wherever the sets with a given spectrum have a common
-  complement: this is the hypothesis carried along here. For `M = p^a q^b` that follows from Fan and Kiss, arXiv:2612.15147v1, Lemma 3.1 p. 9
-  with Cor. 1.4 p. 3. We found no place that puts the two together and states the result.
-  What the Lean files add is this case: `M` with repeated primes and at most two prime factors.
-- **At most one repeated prime: already known**, with no growth condition (Uyar, Thm A p. 1).
-- **`M = p^n 2^a` with `p > 2^(a-1)`**, such as 108: contained in Andersen's Thm 6 (3) p. 4, which is
-  unrefereed and asks for less growth (`108 r` for `r > 34`, where we ask `r > 108`). `72` and `216`
-  are outside it (`3 > 4` fails).
-- **Several large primes** adds something only when `M` has two repeated primes outside Uyar's
-  inequality (Thm C p. 2) and Andersen's, such as `72 = 2³·3²`. It is Somlai's step repeated. The
-  condition, each prime larger than the length before it, is his (Thm 1.2 p. 3).
-- **Starting lengths with three prime factors.** `p^a q r` and `p² q s` add nothing: one repeated
-  prime at most, so Uyar's Theorem A has the results. `36 p r` is covered for large `r` by the Lean
-  project of `Er1c0v0` listed below, on `(pqr)² s`. For `600 r` we found nothing: Uyar's Theorem C
-  asks for `5 > 2³`, and Andersen's Theorem 6, to have all sizes, for `3 > 5² + 5 - 2`.
+- **The digit step** is Uyar's. Read closely, his complement depends only on the spectrum, and it needs
+  of `b` only that it has common complements; Somlai's remark p. 10 asks for the same property. This lets
+  the step repeat, from any starting length.
+- **At most one repeated prime, and two under Uyar's inequality: already known** (Uyar, Thm A p. 1 and
+  Thm C p. 2, with a Lean proof of his own). The Lean here is another proof.
+- **What we did not find elsewhere**: `M m` for an `M` with two repeated primes outside Uyar's
+  inequality, such as `72 m` with the primes of `m` above 24, and `600 m` with primes above 40 (Uyar's
+  Theorem C asks for `5 > 2³`, and Andersen's Theorem 6, to have all sizes, for `3 > 5² + 5 - 2`).
+- **`M = p^n 2^a` with `p > 2^(a-1)`**, such as 108: Andersen's Thm 6 (3) p. 4, which is unrefereed, has
+  `108 r` for `r > 34`; we ask `r > 36`, the same primes. `72` and `216` are outside it (`3 > 4` fails).
+- **Several primes.** Somlai (Thm 1.2 p. 3) and Andersen (condition (4)) ask them to grow; here each is
+  compared with `M` only.
+- `36 p m` is covered for large primes by the Lean project of `Er1c0v0` listed below, on `(pqr)² s`.
 - **Tile implies spectral** needs no growth here: at most two primes are squared in the length. The
-  bound of Łaba and Londner (Thm 1.2 p. 2: the large prime exceeds `M` divided by its radical) is
-  weaker than `q > M`, but would not improve these theorems; it would help with three repeated
-  primes.
+  bound of Łaba and Londner (Thm 1.2 p. 2: the large prime exceeds `M` divided by its radical) would
+  not improve these theorems; it would help with three repeated primes.
 - **Our proofs:** the interleaving proof of equal levels (Lemma 3), and the Lean proofs for these lengths.
 - **Limits.** This compares with the sources below and with the first 50 of 219 arXiv results for
   "Fuglede". The papers that cite Somlai's could not be listed. Most sources are preprints.
@@ -215,13 +257,11 @@ Our theorems against these:
 | Ours | Contained in | Comparison |
 |---|---|---|
 | `p^a q^b` | none found | Uyar's Theorem C has part of it |
-| `p^a q r`, `q` and `r` odd | Uyar A | theirs is more general |
+| `p^a m`, `m` square-free; `p^e q^a m` under Uyar's inequality; so 270, 378, 700 | Uyar A, C | the same results |
 | `36 q` | `p²q²r` (kbtit25) | theirs is more general |
-| `54 q`, given the size `3 q`; 270 | Uyar A | theirs is more general, with no condition |
 | `2^a p q²`, `p < q`, `q > 2^(a-1)` | none found | neither contains the other: Uyar C asks for `q > 2^a`, so it misses 600 and 1176, but has more square-free factors. Andersen's Thm 6 (not in Lean) has the same inequality; for all sizes it also asks for `p > q² + q - 2`, so not `p < q` |
 | 360 | none found | |
-| `M q`, `q > M` | none found | neither: Uyar A and C have it for `M` with at most one repeated prime or inside the inequality, kbtit25 for `M = p²q²`; none for `M = 72` |
-| `M q_1 ⋯ q_k` | none found | neither, in the same way |
+| `M m`, `m` square-free, `M < r · R(M)` for its primes `r` | none found | neither: Uyar A and C have it for `M` with at most one repeated prime or inside the inequality, with no condition on `m`; kbtit25 has `p²q²r`; none for `M = 72` |
 
 A possible replacement: the descent past an odd prime that does not divide the size (Liang's
 `automatic_prime_step_descent`, or Uyar's projection) for `SpectralUnusedPrimePower.lean`. None of

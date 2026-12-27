@@ -16,14 +16,11 @@ for n with prime factors p, each with exponent e = v_p(n) and cofactor r = n / p
   above this bound has no spectral rhythm.
 * `class p`: r divides k. Then every class modulo r holds p^m onsets, and (T1) and (T2) hold
   (`cyclotomic_dvd_class`, the same file; there for r a prime power).
-* `digits p`: p odd with p^2 exactly in n, k = p c with p ∤ c and r < p c. Two digits base p:
-  the levels of the pair match, a digit is erased, and the rhythm tiles with a complement
-  C_J × D, if every set of size c with a given spectrum in Z/r has a common complement D
-  (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8, a preprint;
-  `SpectralTwoDigitsTiling.lean`; the complements in Z/10 and Z/20 are in `SpectralNinety.lean`).
+* `digits p`: p odd, k = p^v c with p ∤ c, v >= 1 and r < p c. The levels of the pair in base p are
+  erased one at a time, and the rhythm tiles with a complement C × D, if every set of size c with a
+  given spectrum in Z/r has a common complement D (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4
+  pp. 5-8, a preprint; `SpectralDigitTiling.lean`).
 * `odd p`: n = 2^e p^(m+1) q with p < q odd primes, and k = p^m q (`SpectralOddSize.lean`).
-* `large q`: q > r, q once in n, and r with at most two prime factors; every size
-  (`SpectralLargePrime.lean`).
 * `full`: k = n.
 
 The sizes that no step settles are printed as open, with the steps that would cover them.
@@ -71,10 +68,6 @@ def analyse(n):
             out[k] = ("full", "")
             continue
         step = None
-        big = max(f)
-        if f[big] == 1 and big > n // big and settled(n // big):
-            out[k] = (f"large {big}", f"> {n // big}")
-            continue
         for p, e in sorted(f.items()):
             r = n // p ** e
             if k > r * p ** min(e, vp(p, k)):
@@ -95,8 +88,9 @@ def analyse(n):
         if step is None:
             for p, e in sorted(f.items()):
                 r = n // p ** e
-                if p > 2 and e == 2 and k % p == 0 and (k // p) % p and r < k:
-                    step = (f"digits {p}", f"c = {k // p}, Z/{r}")
+                c = k // p ** vp(p, k)
+                if p > 2 and k % p == 0 and r < p * c and settled(r):
+                    step = (f"digits {p}", f"c = {c}, Z/{r}")
                     break
         if step is None:
             odd = sorted(p for p in f if p > 2)

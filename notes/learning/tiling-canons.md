@@ -181,8 +181,9 @@ Take a spectral rhythm whose number of onsets is a multiple of q.
 3. *Back to the long cycle.* Voices entering at the start of these bars fill the cycle of M·q.
 
 If q does not divide the number of onsets, the rhythm can be read on the cycle of M alone. So the two
-answers agree on M·q pulses, for instance on 72·q for every prime q larger than 72. The long cycle
-keeps the property of point 2, so a still larger prime can follow.
+answers agree on M·q pulses. The long cycle keeps the property of point 2, so another prime can follow.
+A finer argument, on the digits in base q, needs less: 72·q for every prime q larger than 24, and then any
+number of different primes larger than 24.
 
 **Play.** 13·12 = 156 pulses, as 12 bars of 13. For each of the 13 places choose four bars, numbered
 from 0, with the remainders 0, 1, 2 and 3 by 4: 0 1 2 3, or 4 1 10 7. Three voices play this rhythm and
@@ -191,8 +192,8 @@ enter at bars 0, 4 and 8. Then keep one place only and tap its four bars on a cy
 **Read.** G. Somlai, *Fuglede's conjecture on cyclic groups of square-free order: the case of rapidly
 growing prime factors*, [arXiv:2607.26534](https://arxiv.org/abs/2607.26534) (a preprint), Prop. 3.2
 p. 8 for point 1 and the remark p. 10 for point 2. The argument in full:
-[`../problems/fuglede-large-prime.md`](../problems/fuglede-large-prime.md). Lean: the outline at the top
-of `SpectralLargePrime.lean`, then `SpectralPrimeChain.lean` for several primes.
+[`../problems/fuglede-large-prime.md`](../problems/fuglede-large-prime.md), with the finer one. Lean (the
+finer argument): the outlines at the top of `SpectralDigits.lean` and `SpectralLargePrime.lean`.
 
 **Question.** In the rhythm above, one place has the bars 0 1 2 3 and another 4 1 10 7. Which spectrum do
 they share on the cycle of 12? And if one onset moves from bar 3 to bar 4, what do the three voices do?

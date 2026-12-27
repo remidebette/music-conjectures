@@ -1,239 +1,236 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralSharedComplement
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimes
-public import KnownResultsPaperLib.Combinatorics.Additive.VuzaConstruction
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOneHundredEighty
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowMulSquarefree
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPowOddPrimeSq
 
 /-!
-# Fuglede's conjecture when one prime is larger than the rest of the length
+# Fuglede's conjecture on `M m` pulses, `m` square-free with primes above a bound
 
-Let `M` have at most two prime factors and let `q > M` be a prime. On `q M` pulses a nonempty rhythm
-tiles if and only if it is spectral (`TilingCanons.fugledeOnClock_prime_mul_of_lt`). So it is on
-`72 q` pulses for every prime `q > 72` (`fugledeOnClock_seventyTwo_mul_prime`).
+Write `oddRad M` for the product of the odd primes of `M`. Let `M` have at most two prime factors,
+and `m` be square-free, prime to `M`, each prime `r` of `m` being odd with `M < r * oddRad M`. On
+`M m` pulses a nonempty rhythm tiles if and only if it is spectral
+(`TilingCanons.fugledeOnClock_mul_of_squarefree`). So on `72 m` when the primes of `m` are above 24.
 
-**Source.** G. Somlai, *Fuglede's conjecture on cyclic groups of square-free order: the case of
-rapidly growing prime factors*, arXiv:2607.26534v1: step 1 below is his Proposition 3.2 p. 8, for
-every `M`; Theorem 1.1 p. 3 is the statement for `M` square-free; the remark p. 10 says what a
-general `M` needs, namely one complement for all the sets with a given spectrum. That is the property
-`HasCommonComplements`, proved for two prime factors in `SpectralSharedComplement.lean`, with its
-sources, and for some lengths with three in the files listed there. This file adds to Somlai's step
-the case of `M` with repeated primes. For tilings with one large prime: I. Łaba, I. Londner,
-*Splitting for integer tilings*, arXiv:2407.11374v1, Theorem 1.2 p. 2 (not used here). The argument in
-full is in `notes/problems/fuglede-large-prime.md`.
+More generally `M` may have three prime factors, when it has common complements in the sense of
+`SpectralSharedComplement.lean` and at most two squared primes
+(`HasCommonComplements.fugledeOnClock_mul_of_squarefree`): `36 p m`, `2 ^ a p t² m`, `180 m` with
+primes above 12, `600 m` with primes above 40.
 
-**The proof.**
+**The proof.** Common complements pass from `b` to `r b`, for an odd prime `r` that does not divide
+`b`, when `b < r * oddRad b` (`HasCommonComplements.prime_pow_mul_of_lt`). For `b = M s`, `s` odd and
+square-free, `oddRad b = oddRad M * s`: the factor `s` cancels, and the condition is the one on `M`.
+So the primes of `m` can be added in any order, and none has to be large compared with the others
+(`HasCommonComplements.mul_of_squarefree`).
 
-1. For `A` spectral in `ℤ/qM`, `q > M`, one class modulo `q` of the spectrum is a spectrum of
-   every voice of `A` (`exists_common_spectrum`): the frequencies that no other frequency meets
-   modulo `M` are at most `M`, so some class has none. The class depends only on the spectrum.
-2. A common complement of the voices, on the multiples of `q`, completes the set
-   (`isTiling_interleave_of_voice`); when `q` does not divide the size it can be removed
-   (`HasCommonComplements.hasCommonComplement_of_not_dvd_card`). So common complements pass from `ℤ/M`
-   to `ℤ/qM` (`HasCommonComplements.prime_mul_of_lt`). `SpectralPrimeChain.lean` repeats this step.
+**Sources.** The step from `b` to `r b`: A. Uyar, *Fuglede's conjecture on cyclic groups of orders
+p^n m and p^n q^a m*, preprint (not refereed), doi:10.5281/zenodo.25109611, Proposition 7
+pp. 7-8. Adding large primes to a length whose spectral sets have common complements: G. Somlai,
+*Fuglede's conjecture on cyclic groups of square-free order: the case of rapidly growing prime
+factors*, arXiv:2607.26534v1, Proposition 3.2 p. 8 and the remark p. 10, there for a prime larger
+than the length before it; Theorems 1.1 and 1.2 p. 3 are the case of square-free lengths. The
+argument is written out in `notes/problems/fuglede-large-prime.md`.
 -/
 
 @[expose] public section
 
 namespace TilingCanons
 
-open ZMod Polynomial
-
-section LargePrime
-
-variable {q M : ℕ}
-
-/-- The order of a multiple of `q` in `ℤ/qM`. -/
-theorem order_of_dvd (hq : q.Prime) (hqM : q.Coprime M) {x : ℕ} (hx : q ∣ x) :
-    q * M / Nat.gcd x (q * M) = M / Nat.gcd x M := by
-  rw [hqM.gcd_mul x, Nat.gcd_eq_right hx, Nat.mul_div_mul_left _ _ hq.pos]
-
-/-- The order of a number prime to `q` in `ℤ/qM`. -/
-theorem order_of_not_dvd (hq : q.Prime) (hqM : q.Coprime M) {x : ℕ} (hx : ¬ q ∣ x) :
-    q * M / Nat.gcd x (q * M) = q * (M / Nat.gcd x M) := by
-  rw [hqM.gcd_mul x, Nat.Coprime.symm ((hq.coprime_iff_not_dvd).2 hx), one_mul,
-    Nat.mul_div_assoc _ (Nat.gcd_dvd_right x M)]
-
-variable [NeZero M] [NeZero (q * M)]
-
-/-- Two elements of `A` agree modulo `M`: so `Φ_q` divides the mask of a spectrum. -/
-theorem cyclotomic_prime_dvd_of_lt (hq : q.Prime) (hqM : q.Coprime M)
-    {A B : Finset (ZMod (q * M))} (h : ZMod.IsSpectralPair A B) (hlt : M < A.card) :
-    cyclotomic q ℤ ∣ setMaskPoly B := by
-  obtain ⟨a, ha, a', ha', hne, he⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to
-    (s := A) (t := Finset.range M) (f := fun a => a.val % M) (by simpa using hlt)
-    fun a _ => Finset.mem_coe.2 (Finset.mem_range.2 (Nat.mod_lt _ (NeZero.pos M)))
-  have hM := (dvd_val_sub_iff (dvd_mul_left M q) a a').2 he
-  have hqn : ¬ q ∣ (a - a').val := fun hd => hne (sub_eq_zero.1 ((ZMod.val_eq_zero _).1
-    (Nat.eq_zero_of_dvd_of_lt (hqM.mul_dvd_of_dvd_of_dvd hd hM) (a - a').val_lt)))
-  have := cyclotomic_dvd_of_isSpectralPair h.symm ha ha' hne
-  rwa [order_of_not_dvd hq hqM hqn, Nat.gcd_eq_right hM, Nat.div_self (NeZero.pos M),
-    mul_one] at this
-
-/-- **One class of the spectrum serves for all the voices**, when `q > M`. -/
-theorem exists_common_spectrum (hq : q.Prime) (hMq : M < q) {B : Finset (ZMod (q * M))} {m : ℕ}
-    (hm : B.card = q * m) (hm0 : 0 < m) :
-    ∃ Λ : Finset (ZMod M), ∀ A : Finset (ZMod (q * M)), ZMod.IsSpectralPair A B →
-      ∀ j < q, ZMod.IsSpectralPair (voice A j) Λ ∧ (voice A j).card = m := by
-  classical
-  have hqM : q.Coprime M := (hq.coprime_iff_not_dvd).2 fun hd =>
-    absurd (Nat.le_of_dvd (NeZero.pos M) hd) (by lia)
-  have hlt : M < B.card := hm ▸ hMq.trans_le (Nat.le_mul_of_pos_right q hm0)
-  -- the frequencies that no other one meets modulo `M`
-  set E := B.filter fun b => ∀ c ∈ B, c.val % M = b.val % M → c = b with hE
-  have hEcard : E.card ≤ M := by
-    have := Finset.card_le_card_of_injOn (s := E) (t := Finset.range M) (fun b => b.val % M)
-      (fun b _ => Finset.mem_coe.2 (Finset.mem_range.2 (Nat.mod_lt _ (NeZero.pos M))))
-      fun b hb c hc he => (Finset.mem_filter.1 hc).2 b (Finset.mem_filter.1 hb).1 he
-    simpa using this
-  obtain ⟨i, hi, hiE⟩ : ∃ i ∈ Finset.range q, i ∉ E.image fun b => b.val % q :=
-    Finset.exists_mem_notMem_of_card_lt_card
-      ((Finset.card_image_le.trans hEcard).trans_lt (by simpa using hMq))
-  replace hi := Finset.mem_range.1 hi
-  -- the class `i` of `B`, read modulo `M`
-  let e : ZMod M → ZMod (q * M) := fun x => ((i + q * x.val : ℕ) : ZMod (q * M))
-  have hev : ∀ x, (e x).val = i + q * x.val := fun x => val_interleave hi x
-  have heinj : ∀ x y, (e x).val % M = (e y).val % M → x = y := fun x y hxy => by
-    rw [hev, hev] at hxy
-    have h1 : q * x.val ≡ q * y.val [MOD M] := Nat.ModEq.add_left_cancel' i hxy
-    have h2 : x.val ≡ y.val [MOD M] := Nat.ModEq.cancel_left_of_coprime hqM.symm h1
-    exact ZMod.val_injective M (by
-      rwa [Nat.ModEq, Nat.mod_eq_of_lt x.val_lt, Nat.mod_eq_of_lt y.val_lt] at h2)
-  set π := ZMod.castHom (dvd_mul_left M q) (ZMod M)
-  have hπ : ∀ z : ZMod (q * M), (π z).val = z.val % M := fun z => by
-    rw [ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.val_natCast]
-  have hπinj : Function.Injective fun x => π (e x) := fun x y hxy => heinj x y (by
-    rw [← hπ, ← hπ]; exact congrArg ZMod.val hxy)
-  refine ⟨(voice B i).image fun x => π (e x), fun A h j hj => ?_⟩
-  have hvA : (voice A j).card = m := card_voice_eq_of_cyclotomic_dvd hq
-    (cyclotomic_prime_dvd_of_lt hq hqM h.symm hlt) (h.card_eq.trans hm) hj
-  have hvB : (voice B i).card = m := card_voice_eq_of_cyclotomic_dvd hq
-    (cyclotomic_prime_dvd_of_lt hq hqM h (h.card_eq ▸ hlt)) hm hi
-  refine ⟨?_, hvA⟩
-  refine isSpectralPair_of_cyclotomic_dvd
-    (by rw [Finset.card_image_of_injective _ hπinj, hvA, hvB]) ?_
-  intro l hl l' hl' hne
-  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hl
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 hl'
-  have hxB : e x ∈ B := (Finset.mem_filter.1 hx).2
-  have hyB : e y ∈ B := (Finset.mem_filter.1 hy).2
-  have hexy : e x ≠ e y := fun h0 => hne (by simp only [h0])
-  -- another frequency `c` meets `e x` modulo `M`
-  obtain ⟨c, hcB, hcM, hcx⟩ : ∃ c ∈ B, c.val % M = (e x).val % M ∧ c ≠ e x := by
-    by_contra hcon
-    push Not at hcon
-    refine hiE (Finset.mem_image.2 ⟨e x, Finset.mem_filter.2 ⟨hxB, hcon⟩, ?_⟩)
-    rw [hev, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
-  have hq1 : q ∣ (e x - e y).val := (dvd_val_sub_iff (dvd_mul_right q M) _ _).2 (by
-    rw [hev, hev, Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left])
-  have hq2 : ¬ q ∣ (c - e y).val := fun hd => hcx (by
-    have h1 := (dvd_val_sub_iff (dvd_mul_right q M) _ _).1 hd
-    have h2 := (dvd_val_sub_iff (dvd_mul_right q M) _ _).1 hq1
-    have h3 : q ∣ (c - e x).val := (dvd_val_sub_iff (dvd_mul_right q M) _ _).2 (h1.trans h2.symm)
-    have h4 : M ∣ (c - e x).val := (dvd_val_sub_iff (dvd_mul_left M q) _ _).2 hcM
-    exact sub_eq_zero.1 ((ZMod.val_eq_zero _).1 (Nat.eq_zero_of_dvd_of_lt
-      (hqM.mul_dvd_of_dvd_of_dvd h3 h4) (c - e x).val_lt)))
-  have hcy : c ≠ e y := fun h0 => hq2 (by rw [h0, sub_self, ZMod.val_zero]; exact dvd_zero q)
-  have hπc : π c = π (e x) := ZMod.val_injective M (by rw [hπ, hπ, hcM])
-  have hg : ∀ z w : ZMod (q * M), Nat.gcd (z - w).val M = Nat.gcd (π z - π w).val M :=
-    fun z w => by rw [← map_sub, hπ, Nat.gcd_comm _ M, Nat.gcd_rec M, Nat.gcd_comm]
-  set d := M / Nat.gcd (π (e x) - π (e y)).val M with hd
-  have hd1 := cyclotomic_dvd_of_isSpectralPair h hxB hyB hexy
-  rw [order_of_dvd hq hqM hq1, hg, ← hd] at hd1
-  have hd2 := cyclotomic_dvd_of_isSpectralPair h hcB hyB hcy
-  rw [order_of_not_dvd hq hqM hq2, hg, hπc, ← hd] at hd2
-  have hdM : d ∣ M := Nat.div_dvd_of_dvd (Nat.gcd_dvd_right _ _)
-  have hqd : ¬ q ∣ d := fun h0 => absurd (Nat.le_of_dvd (NeZero.pos M) (h0.trans hdM)) (by lia)
-  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hdM (NeZero.pos M)
-  have hd1' : 1 < d := by
-    refine lt_of_le_of_ne hd0 fun h0 => hne ?_
-    have h1 : Nat.gcd (π (e x) - π (e y)).val M = M := by
-      have := Nat.div_mul_cancel (Nat.gcd_dvd_right (π (e x) - π (e y)).val M)
-      rwa [← hd, ← h0, one_mul] at this
-    exact sub_eq_zero.1 ((ZMod.val_eq_zero _).1 (Nat.eq_zero_of_dvd_of_lt
-      (h1.symm.dvd.trans (Nat.gcd_dvd_left _ _)) (ZMod.val_lt _)))
-  refine cyclotomic_dvd_of_expand_dvd (p := q) (V := voice A) ?_ hj hd1'
-  rw [interleave_voice hq.pos, cyclotomic_expand_eq_cyclotomic_mul hq hqd, mul_comm d q]
-  have hirr := cyclotomic.irreducible (Nat.mul_pos hq.pos hd0)
-  refine IsRelPrime.mul_dvd ((hirr.isRelPrime_iff_not_dvd).2 fun h0 => ?_) hd2 hd1
-  exact hqd (cyclotomic_injective (eq_of_monic_of_associated (cyclotomic.monic _ ℤ)
-    (cyclotomic.monic _ ℤ) (hirr.associated_of_dvd (cyclotomic.irreducible hd0) h0)) ▸
-      dvd_mul_right q d)
-
-end LargePrime
-
-section CommonComplement
-
-/-- A common complement of the voices, on the multiples of `q`, is a complement of the set. -/
-theorem isTiling_interleave_of_voice {q M : ℕ} [NeZero M] [NeZero (q * M)] (hq : 0 < q)
-    {A : Finset (ZMod (q * M))} {D : Finset (ZMod M)} (h : ∀ j < q, IsTiling (voice A j) D) :
-    IsTiling A (D.image fun d => ((q * d.val : ℕ) : ZMod (q * M))) := by
-  classical
-  refine isTiling_of_forall_exists_add_eq (fun z => ?_) ?_
-  · have hz : z.val % q < q := Nat.mod_lt _ hq
-    obtain ⟨⟨x, d⟩, ⟨hxd, hsum⟩, -⟩ :=
-      isTiling_iff_existsUnique.1 (h _ hz) ((z.val / q : ℕ) : ZMod M)
-    obtain ⟨hx, hd⟩ := Finset.mem_product.1 hxd
-    refine ⟨_, (Finset.mem_filter.1 hx).2, _, Finset.mem_image_of_mem _ hd, ?_⟩
-    have h1 : x.val + d.val ≡ z.val / q [MOD M] := (ZMod.natCast_eq_natCast_iff _ _ _).1 (by
-      push_cast
-      rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-      exact hsum)
-    have h2 := (ZMod.natCast_eq_natCast_iff _ _ _).2 ((h1.mul_left' q).add_left (z.val % q))
-    rw [Nat.mod_add_div, ZMod.natCast_zmod_val] at h2
-    refine Eq.trans ?_ h2
-    push_cast
-    ring
-  · have h1 : A.card = ∑ j ∈ Finset.range q, (voice A j).card := by
-      rw [← card_interleave, interleave_voice hq]
-    calc A.card * _ ≤ A.card * D.card := Nat.mul_le_mul_left _ Finset.card_image_le
-      _ = q * M := by
-        rw [h1, Finset.sum_mul, Finset.sum_congr rfl fun j hj =>
-          (h j (Finset.mem_range.1 hj)).card_mul_card]
-        simp
-      _ ≤ q * M := le_rfl
-
 /-- **From `M` to `q M`, for a prime `q > M`**: common complements pass from `ℤ/M` to `ℤ/qM`. -/
 theorem HasCommonComplements.prime_mul_of_lt {q M : ℕ} (hq : q.Prime) (hMq : M < q)
     (hM : HasCommonComplements M) : HasCommonComplements (q * M) := by
-  classical
   intro hqM0 Λ
   have : NeZero M := ⟨right_ne_zero_of_mul hqM0.out⟩
-  have hqM : q.Coprime M := (hq.coprime_iff_not_dvd).2 fun hd =>
-    absurd (Nat.le_of_dvd (NeZero.pos M) hd) (by lia)
-  rcases Λ.eq_empty_or_nonempty with rfl | hΛ
-  · exact ⟨∅, fun A hA h => absurd h.card_eq (by simpa using hA.ne_empty)⟩
-  by_cases hqΛ : q ∣ Λ.card
-  · obtain ⟨m, hm⟩ := hqΛ
-    have hm0 : 0 < m := Nat.pos_of_ne_zero fun h0 => hΛ.card_pos.ne' (by rw [hm, h0, mul_zero])
-    obtain ⟨Λ', h'⟩ := exists_common_spectrum hq hMq hm hm0
-    obtain ⟨D, hD⟩ := hM Λ'
-    exact ⟨_, fun A _ h => isTiling_interleave_of_voice hq.pos fun j hj =>
-      hD _ (Finset.card_pos.1 ((h' A h j hj).2.symm ▸ hm0)) (h' A h j hj).1⟩
+  have hM0 := NeZero.pos M
+  have hqM : q.Coprime M := hq.coprime_iff_not_dvd.2 fun hd =>
+    absurd (Nat.le_of_dvd hM0 hd) (by lia)
   by_cases hq2 : q = 2
-  · -- `q = 2`, `M = 1`
-    have hM1 : M = 1 := by have := NeZero.pos M; lia
-    refine hasCommonComplements_of_card_primeFactors_le_two ?_ Λ
-    rw [hM1, mul_one, hq.primeFactors]
+  · refine hasCommonComplements_of_card_primeFactors_le_two ?_ Λ
+    rw [show M = 1 by lia, mul_one, hq.primeFactors]
     simp
-  · exact hM.hasCommonComplement_of_not_dvd_card (e := 1) (by rw [pow_one]) hq hq2 hqM hqΛ
+  by_cases hΛ0 : Λ.card = 0
+  · exact hasCommonComplement_of_dvd_card (a := 1) (by rw [pow_one]) hq hqM (hΛ0 ▸ dvd_zero M)
+  obtain ⟨v, c, hc, hΛ⟩ := Nat.exists_eq_pow_mul_and_not_dvd hΛ0 q hq.ne_one
+  exact hasCommonComplement_of_card_eq_pow_mul (a := 1) (by rw [pow_one]) hq hq2 hqM hM hΛ hc
+    (hMq.trans_le (Nat.le_mul_of_pos_right q (Nat.pos_of_ne_zero fun h => hc (h ▸ dvd_zero q))))
 
-/-- **Fuglede's conjecture on `q M` pulses**, for `M` with at most two prime factors and every
-prime `q > M`. -/
-theorem fugledeOnClock_prime_mul_of_lt {q M : ℕ} [NeZero (q * M)] (hq : q.Prime)
-    (hM : M.primeFactors.card ≤ 2) (hMq : M < q) : FugledeOnClock (q * M) :=
-  HasCommonComplements.fugledeOnClock
-    (HasCommonComplements.prime_mul_of_lt hq hMq
-      (hasCommonComplements_of_card_primeFactors_le_two hM))
-    (mul_comm M q ▸ card_sq_primeFactors_mul_prime_le (right_ne_zero_of_mul (NeZero.ne (q * M)))
-      hq hM)
+/-- **From `M` to `M m`**, for a square-free `m` prime to `M`, each prime `r` of which is odd with
+`M < r * oddRad M`; `M` and its factors prime to their cofactor have common complements. -/
+theorem HasCommonComplements.mul_of_squarefree {m : ℕ} (hm : Squarefree m) : ∀ {M : ℕ}, M ≠ 0 →
+    (∀ d t, M = d * t → d.Coprime t → HasCommonComplements d) → M.Coprime m →
+      (∀ r, r.Prime → r ∣ m → r ≠ 2 ∧ M < r * oddRad M) → HasCommonComplements (M * m) := by
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+  intro M hM0 hM hMm hlt
+  obtain rfl | hm1 := eq_or_ne m 1
+  · exact hM _ 1 (by rw [mul_one, mul_one]) (Nat.coprime_one_right _)
+  obtain ⟨r, hr, s, rfl⟩ := Nat.exists_prime_and_dvd hm1
+  obtain ⟨hrs, -, hs⟩ := Nat.squarefree_mul_iff.1 hm
+  have hs0 := hs.ne_zero
+  have hMs : M.Coprime s := hMm.coprime_dvd_right (dvd_mul_left s r)
+  have hsr : s < r * s := lt_mul_of_one_lt_left (Nat.pos_of_ne_zero hs0) hr.one_lt
+  obtain ⟨hr2, hMr⟩ := hlt r hr (dvd_mul_right r s)
+  have hs2 : ¬ 2 ∣ s := fun h => (hlt 2 Nat.prime_two (h.mul_left r)).1 rfl
+  have hF : ∀ d t, M * s = d * t → d.Coprime t → HasCommonComplements d := fun d t hd hdt => by
+    -- a factor of `M s` prime to its cofactor is one of `M` times a divisor of `s`
+    have hdM : d.gcd M * t.gcd M = M := by
+      rw [Nat.gcd_comm d, Nat.gcd_comm t, ← hdt.gcd_mul, ← hd]
+      exact Nat.gcd_eq_left (dvd_mul_right M s)
+    have hd' : d.gcd M * d.gcd s = d := by
+      rw [← hMs.gcd_mul, hd]
+      exact Nat.gcd_eq_left (dvd_mul_right d t)
+    have hcop : (d.gcd M).Coprime (t.gcd M) :=
+      (hdt.coprime_dvd_left (Nat.gcd_dvd_left d M)).coprime_dvd_right (Nat.gcd_dvd_left t M)
+    have hsd := Nat.gcd_dvd_right d s
+    have hd0 : d.gcd M ≠ 0 := fun h => hM0 (by rw [← hdM, h, zero_mul])
+    have ht0 : t.gcd M ≠ 0 := fun h => hM0 (by rw [← hdM, h, mul_zero])
+    have hsub : ∀ d₁ t₁, d.gcd M = d₁ * t₁ → d₁.Coprime t₁ → HasCommonComplements d₁ :=
+      fun d₁ t₁ h1 h2 => hM d₁ (t₁ * t.gcd M) (by rw [← mul_assoc, ← h1, hdM])
+        (h2.mul_right (hcop.coprime_dvd_left (h1 ▸ dvd_mul_right d₁ t₁)))
+    have hlt' : ∀ q, q.Prime → q ∣ d.gcd s → q ≠ 2 ∧ d.gcd M < q * oddRad (d.gcd M) := by
+      intro q hq hqs
+      obtain ⟨hq2, hMq⟩ := hlt q hq ((hqs.trans hsd).mul_left r)
+      refine ⟨hq2, ?_⟩
+      rw [← hdM, oddRad_mul hcop, ← mul_assoc] at hMq
+      exact Nat.lt_of_mul_lt_mul_right (hMq.trans_le (Nat.mul_le_mul_left _ (oddRad_le ht0)))
+    have key : HasCommonComplements (d.gcd M * d.gcd s) := ih _
+      ((Nat.le_of_dvd (Nat.pos_of_ne_zero hs0) hsd).trans_lt hsr)
+      (hs.squarefree_of_dvd hsd) hd0 hsub
+      ((hMs.coprime_dvd_left (Nat.gcd_dvd_right d M)).coprime_dvd_right hsd) hlt'
+    rwa [hd'] at key
+  have hb : M * s < r * oddRad (M * s) := by
+    have h1 := hs.le_gcd_two_mul_oddRad
+    rw [(Nat.prime_two.coprime_iff_not_dvd).2 hs2, one_mul] at h1
+    rw [oddRad_mul hMs, ← mul_assoc]
+    exact (Nat.mul_le_mul_left M h1).trans_lt (Nat.mul_lt_mul_of_pos_right hMr (oddRad_pos s))
+  have key : HasCommonComplements (r ^ 1 * (M * s)) :=
+    HasCommonComplements.prime_pow_mul_of_lt hr hr2 1
+    (mul_ne_zero hM0 hs0) (((hMm.coprime_dvd_right (dvd_mul_right r s)).symm).mul_right hrs) hF hb
+  rwa [show r ^ 1 * (M * s) = M * (r * s) by ring] at key
 
-/-- **Fuglede's conjecture on `72 q` pulses**, for every prime `q > 72`. -/
-theorem fugledeOnClock_seventyTwo_mul_prime {q : ℕ} [NeZero (72 * q)] (hq : q.Prime)
-    (h : 72 < q) : FugledeOnClock (72 * q) := by
-  have : NeZero (q * 72) := ⟨mul_ne_zero hq.ne_zero (by norm_num)⟩
-  exact (fugledeOnClock_prime_mul_of_lt hq
-    (card_primeFactors_pow_mul_pow_le Nat.prime_two Nat.prime_three 3 2) h).of_eq (mul_comm q 72)
+/-- **Fuglede's conjecture on `M m` pulses**: `M` has at most three prime factors, at most two of them
+squared, and common complements; `m` is square-free and prime to `M`, and each of its primes `r` is
+odd with `M < r * oddRad M`. -/
+theorem HasCommonComplements.fugledeOnClock_mul_of_squarefree {M m : ℕ} [NeZero (M * m)]
+    (hM : HasCommonComplements M) (hM3 : M.primeFactors.card ≤ 3)
+    (hM2 : (M.primeFactors.filter fun t => t ^ 2 ∣ M).card ≤ 2) (hm : Squarefree m)
+    (hMm : M.Coprime m) (hlt : ∀ r, r.Prime → r ∣ m → r ≠ 2 ∧ M < r * oddRad M) :
+    FugledeOnClock (M * m) := by
+  have hM0 : M ≠ 0 := left_ne_zero_of_mul (NeZero.ne (M * m))
+  refine HasCommonComplements.fugledeOnClock (HasCommonComplements.mul_of_squarefree hm hM0
+    (fun d t hd hdt => ?_) hMm hlt) ((Finset.card_le_card fun t ht => ?_).trans hM2)
+  · -- a factor of `M` prime to its cofactor is `M` or has at most two prime factors
+    obtain rfl | ht1 := eq_or_ne t 1
+    · exact HasCommonComplements.of_eq hM (by rw [hd, mul_one])
+    refine hasCommonComplements_of_card_primeFactors_le_two ?_
+    have h1 : 0 < t.primeFactors.card := Finset.card_pos.2 (Nat.nonempty_primeFactors.2 (by
+      have : t ≠ 0 := fun h => hM0 (by rw [hd, h, mul_zero])
+      lia))
+    rw [hd, hdt.primeFactors_mul, Finset.card_union_of_disjoint hdt.disjoint_primeFactors] at hM3
+    lia
+  · obtain ⟨ht, htt⟩ := Finset.mem_filter.1 ht
+    have htp := Nat.prime_of_mem_primeFactors ht
+    have htM : t ^ 2 ∣ M := by
+      by_cases h : t ∣ m
+      · have h1 : t.Coprime M := (hMm.coprime_dvd_right h).symm
+        exact absurd (hm t (sq t ▸ (h1.pow_left 2).dvd_of_dvd_mul_left htt)) htp.not_isUnit
+      · exact ((htp.coprime_iff_not_dvd.2 h).pow_left 2).dvd_of_dvd_mul_right htt
+    exact Finset.mem_filter.2 ⟨Nat.mem_primeFactors.2
+      ⟨htp, (dvd_pow_self t two_ne_zero).trans htM, hM0⟩, htM⟩
 
-end CommonComplement
+/-- The same for `M` with at most two prime factors. -/
+theorem fugledeOnClock_mul_of_squarefree {M m : ℕ} [NeZero (M * m)] (hM : M.primeFactors.card ≤ 2)
+    (hm : Squarefree m) (hMm : M.Coprime m)
+    (hlt : ∀ r, r.Prime → r ∣ m → r ≠ 2 ∧ M < r * oddRad M) : FugledeOnClock (M * m) :=
+  HasCommonComplements.fugledeOnClock_mul_of_squarefree
+    (hasCommonComplements_of_card_primeFactors_le_two hM) (hM.trans (by norm_num))
+    ((Finset.card_filter_le _ _).trans hM) hm hMm hlt
+
+/-- For primes `r > B`, when `M ≤ B * oddRad M`. -/
+theorem lt_mul_oddRad_of_forall_lt {M m B : ℕ} (hB : 2 ≤ B) (hMB : M ≤ B * oddRad M)
+    (h : ∀ r, r.Prime → r ∣ m → B < r) : ∀ r, r.Prime → r ∣ m → r ≠ 2 ∧ M < r * oddRad M :=
+  fun r hr hrm => ⟨by have := h r hr hrm; lia,
+    hMB.trans_lt (Nat.mul_lt_mul_of_pos_right (h r hr hrm) (oddRad_pos M))⟩
+
+/-- A prime that is at most `B` does not divide `m`, when the primes of `m` are above `B`. -/
+theorem coprime_of_forall_lt {q m B : ℕ} (hq : q.Prime) (hqB : q ≤ B)
+    (h : ∀ r, r.Prime → r ∣ m → B < r) : q.Coprime m :=
+  hq.coprime_iff_not_dvd.2 fun hd => absurd (h q hq hd) (by lia)
+
+/-- **`72 m` pulses**, `m` square-free with all its primes above 24. -/
+theorem fugledeOnClock_seventyTwo_mul_of_squarefree {m : ℕ} [NeZero (72 * m)] (hm : Squarefree m)
+    (h : ∀ r, r.Prime → r ∣ m → 24 < r) : FugledeOnClock (72 * m) :=
+  fugledeOnClock_mul_of_squarefree (by decide +kernel) hm
+    (((coprime_of_forall_lt Nat.prime_two (by norm_num) h).pow_left 3).mul_left
+      ((coprime_of_forall_lt Nat.prime_three (by norm_num) h).pow_left 2))
+    (lt_mul_oddRad_of_forall_lt (by norm_num) (by decide +kernel) h)
+
+/-- **`36 p m` pulses**, `p > 3` a prime, `m` square-free, prime to `p`, with all its primes above
+12. -/
+theorem fugledeOnClock_thirtySix_mul_prime_mul_of_squarefree {p m : ℕ} [NeZero (36 * p * m)]
+    (hp : p.Prime) (hp3 : 3 < p) (hm : Squarefree m) (hpm : p.Coprime m)
+    (h : ∀ r, r.Prime → r ∣ m → 12 < r) : FugledeOnClock (36 * p * m) := by
+  have h2p : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).2 (by lia)
+  have h3p : Nat.Coprime 3 p := (Nat.coprime_primes Nat.prime_three hp).2 (by lia)
+  have h36 : Nat.Coprime (2 ^ 2 * 3 ^ 2) p := (h2p.pow_left 2).mul_left (h3p.pow_left 2)
+  have hrad : oddRad (36 * p) = 3 * p := by
+    rw [show 36 * p = 2 ^ 2 * 3 ^ 2 * p by ring, oddRad_mul h36]
+    have h1 := oddRad_prime_pow hp (by lia) one_ne_zero
+    rw [pow_one] at h1
+    rw [h1, show oddRad (2 ^ 2 * 3 ^ 2) = 3 by decide +kernel]
+  refine HasCommonComplements.fugledeOnClock_mul_of_squarefree
+    (hasCommonComplements_thirtySix_mul_prime hp hp3) ?_
+    (card_sq_primeFactors_thirtySix_mul_prime_le hp) hm
+    ((((coprime_of_forall_lt Nat.prime_two (by norm_num) h).pow_left 2).mul_left
+      ((coprime_of_forall_lt Nat.prime_three (by norm_num) h).pow_left 2)).mul_left hpm)
+    (lt_mul_oddRad_of_forall_lt (by norm_num) (by rw [hrad]; lia) h)
+  rw [Nat.primeFactors_mul (by norm_num) hp.ne_zero, hp.primeFactors]
+  exact (Finset.card_union_le _ _).trans (Nat.add_le_add
+    (card_primeFactors_pow_mul_pow_le Nat.prime_two Nat.prime_three 2 2) (Finset.card_singleton p).le)
+
+/-- **`2^a · p · t² · m` pulses**, for odd primes `p < t` with `2^a < 2 t`, and `m` square-free, prime
+to `p`, with all its primes above `2^a · t`. -/
+theorem fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree {a p t m : ℕ}
+    [NeZero (2 ^ a * p * t ^ 2 * m)] (hp : p.Prime) (ht : t.Prime) (hp2 : p ≠ 2) (hpt : p < t)
+    (hat : 2 ^ a < 2 * t) (hm : Squarefree m) (hpm : p.Coprime m)
+    (h : ∀ r, r.Prime → r ∣ m → 2 ^ a * t < r) : FugledeOnClock (2 ^ a * p * t ^ 2 * m) := by
+  have ht2 : t ≠ 2 := by have := hp.two_le; lia
+  have hle : t ≤ 2 ^ a * t := Nat.le_mul_of_pos_left t (by positivity)
+  have hcpt : p.Coprime t := (Nat.coprime_primes hp ht).2 hpt.ne
+  have hcpa : (2 ^ a).Coprime (p * t ^ 2) := (((Nat.coprime_primes Nat.prime_two hp).2
+    hp2.symm).mul_right (((Nat.coprime_primes Nat.prime_two ht).2 ht2.symm).pow_right 2)).pow_left a
+  have hrad : p * t ≤ oddRad (2 ^ a * p * t ^ 2) := by
+    have h1 := oddRad_prime_pow hp hp2 one_ne_zero
+    rw [pow_one] at h1
+    rw [mul_assoc, oddRad_mul hcpa, oddRad_mul (hcpt.pow_right 2), h1,
+      oddRad_prime_pow ht ht2 two_ne_zero]
+    exact Nat.le_mul_of_pos_left _ (oddRad_pos _)
+  refine HasCommonComplements.fugledeOnClock_mul_of_squarefree
+    (hasCommonComplements_pow_two_mul_prime_mul_prime_sq hp ht hp2 hpt hat) ?_
+    (card_sq_primeFactors_pow_two_mul_prime_mul_prime_sq_le hp ht) hm
+    ((((coprime_of_forall_lt Nat.prime_two (by have := ht.two_le; lia) h).pow_left a).mul_left
+      hpm).mul_left ((coprime_of_forall_lt ht hle h).pow_left 2))
+    (lt_mul_oddRad_of_forall_lt (by have := ht.two_le; lia) ?_ h)
+  · rw [mul_right_comm, Nat.primeFactors_mul (mul_ne_zero (by positivity)
+      (pow_ne_zero 2 ht.ne_zero)) hp.ne_zero, hp.primeFactors]
+    exact (Finset.card_union_le _ _).trans (Nat.add_le_add
+      (card_primeFactors_pow_mul_pow_le Nat.prime_two ht a 2) (Finset.card_singleton p).le)
+  · calc 2 ^ a * p * t ^ 2 = 2 ^ a * t * (p * t) := by ring
+      _ ≤ _ := Nat.mul_le_mul_left _ hrad
+
+/-- **`180 m` pulses**, `m` square-free with all its primes above 12. -/
+theorem fugledeOnClock_oneHundredEighty_mul_of_squarefree {m : ℕ} [NeZero (180 * m)]
+    (hm : Squarefree m) (h : ∀ r, r.Prime → r ∣ m → 12 < r) : FugledeOnClock (180 * m) :=
+  have : NeZero (36 * 5 * m) := ‹NeZero (180 * m)›
+  fugledeOnClock_thirtySix_mul_prime_mul_of_squarefree (p := 5) Nat.prime_five (by norm_num) hm
+    (coprime_of_forall_lt Nat.prime_five (by norm_num) h) h
+
+/-- **`600 m` pulses**, `m` square-free with all its primes above 40. -/
+theorem fugledeOnClock_sixHundred_mul_of_squarefree {m : ℕ} [NeZero (600 * m)]
+    (hm : Squarefree m) (h : ∀ r, r.Prime → r ∣ m → 40 < r) : FugledeOnClock (600 * m) :=
+  have : NeZero (2 ^ 3 * 3 * 5 ^ 2 * m) := ‹NeZero (600 * m)›
+  fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree (a := 3) (p := 3) (t := 5)
+    Nat.prime_three Nat.prime_five (by decide) (by norm_num) (by norm_num) hm
+    (coprime_of_forall_lt Nat.prime_three (by norm_num) h) h
 
 end TilingCanons

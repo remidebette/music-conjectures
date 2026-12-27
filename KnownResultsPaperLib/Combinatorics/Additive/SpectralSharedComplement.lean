@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 tiling complement in common (`TilingCanons.HasCommonComplements`; `HasCommonComplement` for one
 `Λ`). In particular every spectral set tiles, and Fuglede's conjecture holds on `ℤ/n` when at most
 two primes are squared in `n` (`HasCommonComplements.fugledeOnClock`). It is the hypothesis on the
-starting length in `SpectralLargePrime.lean` and `SpectralPrimeChain.lean`.
+starting length in `SpectralLargePrime.lean`.
 
 **The steps**, by the size of `Λ`:
 
@@ -24,10 +24,11 @@ starting length in `SpectralLargePrime.lean` and `SpectralPrimeChain.lean`.
    the primes `p` squared in `n` that divide the size, then `Λ` has a common complement
    (`hasCommonComplement_of_isTiling`).
 
-A fourth step, two digits in base `p`, is in `SpectralTwoDigitsTiling.lean`. By step 3 a length with
+A fourth step, the digits in base `p`, is in `SpectralDigitTiling.lean`. By step 3 a length with
 at most two prime factors has common complements
-(`hasCommonComplements_of_card_primeFactors_le_two`). Three prime factors: `SpectralThreePrimes.lean`,
-`SpectralNinety.lean`, `SpectralOneHundredEighty.lean`, `SpectralTwoPowOddPrimeSq.lean`.
+(`hasCommonComplements_of_card_primeFactors_le_two`). More prime factors:
+`SpectralPrimePowMulSquarefree.lean`, `SpectralOneHundredEighty.lean`,
+`SpectralTwoPowOddPrimeSq.lean`.
 
 **Proof of step 3.** A set of `ℤ/pM` is the *interleaving* of `p` sets of `ℤ/M`, its *voices*: the
 voice `j` holds the `x` with `j + p x` in the set. If `Φ_d(T^p)` divides the mask of an interleaving,
@@ -49,10 +50,7 @@ is not used here.
 
 **From PaperLib** (google-deepmind/formal-papers, AI-written and agent-reviewed), in
 `Combinatorics/IntegerTiling/`: masks, (T1) and (T2) (`Defs.lean`), the standard complement
-(`StandardSet.lean`, `isTiling_complementStandardSet_of_satisfiesT1_of_satisfiesT2`), and the uniform
-distribution given by `Φ_p` (`Basic.lean`, `cyclotomic_prime_pow_dvd_setMaskPoly_iff`). The voices are
-the `cosetSlice` of `SubgroupReduction.lean`, there sets of `ℤ/(n/p)`; here the length is written
-`p M` and they are sets of `ℤ/M`, so that sets of `ℤ/M` can be interleaved.
+(`StandardSet.lean`, `isTiling_complementStandardSet_of_satisfiesT1_of_satisfiesT2`).
 -/
 
 @[expose] public section
@@ -68,10 +66,6 @@ variable {p M : ℕ} [NeZero M]
 /-- The interleaving of `p` sets of `ℤ/M`: the `j + p x` for `j < p` and `x` in the set `j`. -/
 def interleave (p : ℕ) (V : ℕ → Finset (ZMod M)) : Finset (ZMod (p * M)) :=
   (Finset.range p).biUnion fun j => (V j).image fun x => ((j + p * x.val : ℕ) : ZMod (p * M))
-
-/-- The voice `j` of a set of `ℤ/pM`: the `x` with `j + p x` in the set. -/
-def voice (A : Finset (ZMod (p * M))) (j : ℕ) : Finset (ZMod M) :=
-  Finset.univ.filter fun x => ((j + p * x.val : ℕ) : ZMod (p * M)) ∈ A
 
 theorem val_interleave {j : ℕ} (hj : j < p) (x : ZMod M) :
     ((j + p * x.val : ℕ) : ZMod (p * M)).val = j + p * x.val :=
@@ -106,20 +100,6 @@ theorem sum_interleave {β : Type*} [AddCommMonoid β] (V : ℕ → Finset (ZMod
 theorem card_interleave (V : ℕ → Finset (ZMod M)) :
     (interleave p V).card = ∑ j ∈ Finset.range p, (V j).card := by
   simpa using sum_interleave (p := p) V fun _ => (1 : ℕ)
-
-theorem interleave_voice (hp : 0 < p) (A : Finset (ZMod (p * M))) : interleave p (voice A) = A := by
-  have : NeZero (p * M) := ⟨(Nat.mul_pos hp (NeZero.pos M)).ne'⟩
-  ext a
-  simp only [interleave, voice, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image,
-    Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨j, -, x, hx, rfl⟩
-    exact hx
-  · intro ha
-    have hlt : a.val / p < M := Nat.div_lt_of_lt_mul a.val_lt
-    have key : ((a.val % p + p * ((a.val / p : ℕ) : ZMod M).val : ℕ) : ZMod (p * M)) = a := by
-      rw [ZMod.val_natCast_of_lt hlt, Nat.mod_add_div, ZMod.natCast_zmod_val]
-    exact ⟨a.val % p, Nat.mod_lt _ hp, _, key.symm ▸ ha, key⟩
 
 theorem setMaskPoly_interleave (V : ℕ → Finset (ZMod M)) : setMaskPoly (interleave p V) =
     ∑ j ∈ Finset.range p, X ^ j * expand ℤ p (setMaskPoly (V j)) := by
@@ -178,50 +158,11 @@ theorem cyclotomic_dvd_of_expand_dvd {V : ℕ → Finset (ZMod M)} {d : ℕ}
   rw [hK, mul_assoc] at hc
   exact ⟨K, by rw [← mul_left_cancel₀ X_ne_zero hc, mul_comm]⟩
 
-/-- When `Φ_p` divides the mask of a set, for `p` prime, its voices have the same size: PaperLib's
-uniform distribution (`cyclotomic_prime_pow_dvd_setMaskPoly_iff`) for the classes modulo `p`. -/
-theorem card_voice_eq_of_cyclotomic_dvd (hp : p.Prime) {A : Finset (ZMod (p * M))}
-    (h : cyclotomic p ℤ ∣ setMaskPoly A) {m : ℕ} (hm : A.card = p * m) {j : ℕ} (hj : j < p) :
-    (voice A j).card = m := by
-  classical
-  have : NeZero (p * M) := ⟨mul_ne_zero hp.ne_zero (NeZero.ne M)⟩
-  have hjv : ((j : ℕ) : ZMod (p * M)).val = j :=
-    ZMod.val_natCast_of_lt (hj.trans_le (Nat.le_mul_of_pos_right p (NeZero.pos M)))
-  have h1 := (cyclotomic_prime_pow_dvd_setMaskPoly_iff hp le_rfl
-    (by simp) A).1 (by simpa using h) (j : ZMod (p * M))
-  have h2 : A ∩ plane p (1 - 1) (j : ZMod (p * M)) = A := by
-    rw [Nat.sub_self, plane_zero, Finset.inter_univ]
-  have h3 : A ∩ plane p 1 (j : ZMod (p * M)) =
-      (voice A j).image fun x => ((j + p * x.val : ℕ) : ZMod (p * M)) := by
-    ext a
-    simp only [plane_def, pow_one, Finset.mem_inter, mem_grid_iff_mod_eq (dvd_mul_right p M),
-      Finset.mem_image, voice, Finset.mem_filter, Finset.mem_univ, true_and, hjv,
-      Nat.mod_eq_of_lt hj]
-    constructor
-    · rintro ⟨ha, haj⟩
-      have key : ((j + p * ((a.val / p : ℕ) : ZMod M).val : ℕ) : ZMod (p * M)) = a := by
-        rw [ZMod.val_natCast_of_lt (Nat.div_lt_of_lt_mul a.val_lt), ← haj, Nat.mod_add_div,
-          ZMod.natCast_zmod_val]
-      exact ⟨_, key.symm ▸ ha, key⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨hx, by rw [val_interleave hj, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj]⟩
-  rw [h2, h3, Finset.card_image_of_injective _ fun x y hxy => (interleave_inj hj hj hxy).2,
-    hm] at h1
-  exact Nat.eq_of_mul_eq_mul_left hp.pos h1
-
 end Interleave
 
 section CommonSpectrum
 
 variable {p M : ℕ} [NeZero M]
-
-/-- A spectral pair, from the divisors `Φ` of the mask. -/
-theorem isSpectralPair_of_cyclotomic_dvd {A B : Finset (ZMod M)} (hcard : A.card = B.card)
-    (h : ∀ l ∈ B, ∀ l' ∈ B, l ≠ l' → cyclotomic (M / Nat.gcd (l - l').val M) ℤ ∣ setMaskPoly A) :
-    ZMod.IsSpectralPair A B :=
-  isSpectralPair_iff.2 ⟨hcard, fun l hl l' hl' hne => by
-    simpa only [← mul_neg, neg_sub] using
-      (sum_stdAddChar_neg_eq_zero_iff A (l' - l)).2 (h l' hl' l hl hne.symm)⟩
 
 /-- **Voices with a common spectrum interleave to a spectral set.** -/
 theorem isSpectralPair_interleave [NeZero (p * M)] (hp : p.Prime) {V : ℕ → Finset (ZMod M)}
@@ -415,6 +356,23 @@ theorem hasCommonComplement_of_imp {Λ : Finset (ZMod n)}
   · obtain ⟨A, hA, hAΛ⟩ := h0
     exact h A hA hAΛ
   · exact ⟨∅, fun A hA hAΛ => absurd ⟨A, hA, hAΛ⟩ h0⟩
+
+theorem HasCommonComplements.of_eq {m n : ℕ} (h : HasCommonComplements m) (e : m = n) :
+    HasCommonComplements n :=
+  fun Λ => by subst e; exact h Λ
+
+/-- At most two primes are repeated in `m * q` if `m` has at most two prime factors. -/
+theorem card_sq_primeFactors_mul_prime_le {m q : ℕ} (hm0 : m ≠ 0) (hq : q.Prime)
+    (hm : m.primeFactors.card ≤ 2) :
+    ((m * q).primeFactors.filter fun t => t ^ 2 ∣ m * q).card ≤ 2 := by
+  refine (Finset.card_le_card fun t ht => ?_).trans hm
+  obtain ⟨ht, htt⟩ := Finset.mem_filter.1 ht
+  have htp := Nat.prime_of_mem_primeFactors ht
+  refine Nat.mem_primeFactors.2 ⟨htp, ?_, hm0⟩
+  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
+  · exact h1
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq htp hq).1 h1
+    exact Nat.dvd_of_mul_dvd_mul_right htp.pos (sq t ▸ htt)
 
 /-- With common complements, and at most two primes squared in the length, Fuglede's conjecture
 holds. -/
