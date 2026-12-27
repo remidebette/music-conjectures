@@ -712,6 +712,23 @@ What is missing for a proof is a rule: a cell of K covered by pieces whose joini
 followed, with a twisted piece ready wherever cosets are left out along the place where the
 growth meets itself.
 
+*Taking in one coset (by script, in the crystal).* A coset left out alone is taken in where
+the squares next to it can be laid again: call *absorber* a pair of pieces with one loop each,
+one on a set V of cosets and one on V with one more coset. By the joining of pieces above,
+whatever is joined to V at single cosets, giving up one edge of c there, stays one loop when
+the first piece is replaced by the second, as long as the edges the second uses are free. An absorber lives in the crystal,
+so it serves every p for which its cosets are different, and its translates serve every
+coset. [`scripts/fair_pq_absorb.py`](../../scripts/fair_pq_absorb.py) lists the pieces of at
+most 4 squares for q = 5, up to translation (120 of 2 squares, 4510 of 3, 204170 of 4): no
+absorber has fewer than 4 squares, and 460 have 4, each a twisted band of 4 squares on 12
+cosets that becomes a tree of 4 squares on 13. Put in ℤ/p with squares joined around it at
+random, the first of them takes in its coset, in one loop, in the 38 cases of 70 (p < 1000)
+where the squares of the tree were free. A tree as it comes is seldom an absorber: of 2000
+trees of 4 squares drawn at random, 51 can take in some coset next to them, by 5 squares on
+the same cosets (65 of 1000 trees of 5 squares, 63 of 500 trees of 6). So the twisted bands
+have to be laid on purpose, where the cosets will be left: along the place where the growth
+meets itself. That layout is the part still missing.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
