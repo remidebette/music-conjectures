@@ -285,6 +285,7 @@ So a proof made with matrices needs one more statement, which is a known theorem
     Then `D` is the space orthogonal to `v` and `v₁`, and either `H` has all the transvections, or it keeps a line, which the element of order `r` does not.
   - *`N = 4`* (`simplePrimeOnce_of_isUnitaryGroup_four`). There is no prime `r`. If 4 does not divide `n`, either `H` is the whole group or it keeps a totally isotropic space of dimension 1 or 2; counting the 135 isotropic vectors, 9 divides `n`.
     If 4 divides `n`, the orders leave 12, 20, 60, 68, 204, 340 and 1020, and `n − 1` does not divide the order of `G`.
+- *One argument for the untwisted groups of rank at least 2, not of type `A`* (on paper, not in Lean): [bci-lie-type-argument.md](bci-lie-type-argument.md). It uses only that `G` is 2-transitive and `n` almost squarefree. Some groups over the fields with 2, 3 and 4 elements are left.
 - *The other groups of Lie type.* If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all (`simplePrimeOnce_of_orderOf_lt_index`, `BCIMaximumOrder`):
   `T` is transitive, so `n` is the index of a subgroup, and it is the order of `c`.
   - *A step for any family* (`not_dvd_index_of_opposite`, `BCIOpposite`, in Lean): let `U` be a Sylow `p`-subgroup of `T`, and `r ≠ p` a prime such that an element of order `r` that normalises `U` commutes with it.
