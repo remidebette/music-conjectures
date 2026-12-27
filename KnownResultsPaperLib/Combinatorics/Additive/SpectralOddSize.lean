@@ -30,7 +30,12 @@ odd, so the points of `A`, and those of `B`, are different modulo `m`
 ring approach to Fuglede's conjecture in cyclic groups*, Combinatorica 44 (2024) 393-416,
 Theorem 1.2, p. 2 of arXiv:2210.15174v2. The reduction of masks modulo 2 is also used by A. Uyar,
 *Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*, preprint,
-doi:10.5281/zenodo.25109611, §5.2 p. 9. No source is known to us for this argument.
+doi:10.5281/zenodo.25109611, §5.2 p. 9; his Theorem B p. 1 has the result when `2 ^ e < p`. Steps 1
+and 2 are also Lemmas 4.2 and 4.1 of S. Gengorō, *Fuglede's conjecture on cyclic groups of order
+p²q²r²*, preprint (not refereed), v3, doi:10.5281/zenodo.25019332, whose Theorem 4.3 (odd sizes of at
+least `m` over the least prime factor of `m`) contains the result. The Lean project
+`Er1c0v0/fuglede-cyclic-lean` has the size `p q` on `2 ^ e * p ^ 2 * q`, with a common complement
+(`Cofactor.Cubic.OddPower.odd_saturated`), by a count close to step 3.
 -/
 
 @[expose] public section

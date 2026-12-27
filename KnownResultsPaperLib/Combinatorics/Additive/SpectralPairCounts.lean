@@ -28,9 +28,11 @@ that agree modulo `e`; `power A d` is the sum of `|A(ζ)|²` over the roots of u
 * `exists_isTiling_of_pairsGcd_eq_zero`: if the pairs of `A` avoid the orders of a standard set of
   the right size, `A` tiles.
 
-A. Uyar uses the reduction modulo a prime in *Fuglede's conjecture on cyclic groups of orders p^n m
-and p^n q^a m*, preprint, doi:10.5281/zenodo.25109611, §5.2 p. 9. No source is known to us for this
-use of it. The file `SpectralPairTree.lean` turns all this into a finite check for a given size.
+The reduction modulo a prime is used by A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m
+and p^n q^a m*, preprint (not refereed), doi:10.5281/zenodo.25109611, §5.2 p. 9, and, modulo 2, to show
+that no class is empty, by S. Gengorō, *Fuglede's conjecture on cyclic groups of order p²q²r²*,
+preprint (not refereed), v3, doi:10.5281/zenodo.25019332, Lemma 4.2. No source was found for the bound on
+the numbers of pairs drawn from it. The file `SpectralPairTree.lean` turns all this into a finite check for a given size.
 -/
 
 @[expose] public section

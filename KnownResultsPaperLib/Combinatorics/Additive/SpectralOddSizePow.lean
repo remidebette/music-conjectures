@@ -17,6 +17,13 @@ size, so the points of `A` are different modulo `r · q^b`.
    divides the mask of `B` (`exists_cyclotomic_dvd_of_gcd_eq`).
 2. So `B` meets all the `q^b` classes modulo `q^b` (`le_card_of_cyclotomic_dvd`), and
    `q^b ≤ |B| = r · q^(b-1)`, against `r < q`.
+
+**Sources.** For `s` odd, and for `s = 2` when `2 ^ a < q`, this is a case of Theorem B p. 1 of A. Uyar,
+*Fuglede's conjecture on cyclic groups of orders p^n m and p^n q^a m*, preprint (not refereed),
+doi:10.5281/zenodo.25109611, by another proof. No source was found for `s = 2` and `q < 2 ^ a`. The
+reduction modulo `s = 2` and the packing by a missing order are Lemmas 4.2 and 4.1 of S. Gengorō,
+*Fuglede's conjecture on cyclic groups of order p²q²r²*, preprint (not refereed), v3,
+doi:10.5281/zenodo.25019332; here they are used for the orders `q ^ t` only.
 -/
 
 @[expose] public section

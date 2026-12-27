@@ -24,6 +24,10 @@ listed in `notes/problems/fuglede-dim-1.md`.
 5. `k = 30`: by the numbers of pairs of each order, in 22,811 cases, each closed by a combination
    of linear inequalities (`SpectralPairTree.lean`, with the tree of
    `SpectralThreeHundredSixtyTree.lean`).
+
+Step 5 is a case of a theorem of the Lean project `Er1c0v0/fuglede-cyclic-lean`
+(`Fuglede.all_powers_common`: sets of `p q r` elements of `ℤ/p^a q^b r^n`), by another proof; nothing is
+taken from it.
 -/
 
 @[expose] public section

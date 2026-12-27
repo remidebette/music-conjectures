@@ -229,7 +229,8 @@ for universal spectra.)
 - **`M = p^n 2^a` with `p > 2^(a-1)`**, such as 108: Andersen's Thm 6 (3) p. 4, which is unrefereed, has
   `108 r` for `r > 34`; we ask `r > 36`, the same primes. `72` and `216` are outside it (`3 > 4` fails).
 - **Several primes.** Somlai (Thm 1.2 p. 3) and Andersen (condition (4)) ask them to grow; here each is
-  compared with `M` only.
+  compared with `M` only. The Lean project of `Er1c0v0` has this too: its `ReductionBound.squarefree_tail`
+  adds square-free factors to any length with such a bound, and is used there from `(pqr)²`.
 - `36 p m` is covered for large primes by the Lean project of `Er1c0v0` listed below, on `(pqr)² s`.
 - **Tile implies spectral** needs no growth here: at most two primes are squared in the length. The
   bound of Łaba and Londner (Thm 1.2 p. 2: the large prime exceeds `M` divided by its radical) would

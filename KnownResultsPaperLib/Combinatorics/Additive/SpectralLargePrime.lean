@@ -28,8 +28,10 @@ p^n m and p^n q^a m*, preprint (not refereed), doi:10.5281/zenodo.25109611, Prop
 pp. 7-8. Adding large primes to a length whose spectral sets have common complements: G. Somlai,
 *Fuglede's conjecture on cyclic groups of square-free order: the case of rapidly growing prime
 factors*, arXiv:2607.26534v1, Proposition 3.2 p. 8 and the remark p. 10, there for a prime larger
-than the length before it; Theorems 1.1 and 1.2 p. 3 are the case of square-free lengths. The
-argument is written out in `notes/problems/fuglede-large-prime.md`.
+than the length before it; Theorems 1.1 and 1.2 p. 3 are the case of square-free lengths. That
+the bound does not grow with the primes added is also in the Lean project `Er1c0v0/fuglede-cyclic-lean`
+(`Cofactor.Shared.ReductionBound.squarefree_tail`), there used from lengths `(p q r)²`. The argument
+is written out in `notes/problems/fuglede-large-prime.md`.
 -/
 
 @[expose] public section
