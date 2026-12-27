@@ -877,6 +877,32 @@ were tried to turn the rule into a pattern laid down in advance.
 So the search found rows, and no tile that repeats in every direction with joins known in
 advance. What the rule does near the fold is still the part that no pattern describes.
 
+*One tile laid in a cell, and the rest repaired (by script; the answer is no at these sizes).* The
+bound leaves room beside a tree of squares: 5p/3 edges of n for q = 5, where a tree takes 4p/3. So
+one can ask for less than a pattern that fills the cell: lay a pattern that does not depend on p
+where it fits, and join what is left by search. `scripts/fair_pq_bulk.py` gives each coset its
+shortest representative in the crystal, lays the copies of one tile of four squares that lie
+wholly among these, with its fixed joins from copy to copy, and then adds squares that fit and
+make one loop of the loops they meet, the smallest loop first. The tile is one of those above
+that has a row connector and one more: up to the symmetries of the crystal there are 24 pairs of
+a tile and a lattice with a row connector, and 8 have a second one. In these 8 the steps to the
+three copies that the two connectors reach span a plane, not the whole crystal. (Counted by a
+scratch run, not in the scripts, and not proved.) The repair is a free search, not a fixed list of
+moves.
+
+- *The cell is mostly edge.* Near p = 1000, 71% of the cosets have a neighbour outside the cell and
+  the copies cover 19%; near 10000 it is 49% and 46%, near 10⁵ 30% and 65%, near 10⁶ 18% and 80%.
+- *The repair.* For the 80 cases with p < 1000 one loop is reached in 79 (not p = 11, r = 3), as
+  with nothing laid. For 21 cases spread over 1000 < p < 5000 it is reached in 16; the other five,
+  all above 3000 where there are ten, stop at 3 to 18 loops after five orders. With nothing laid
+  the same search reaches one loop in all 21, at the first order.
+- *The bound is not the obstacle*: at most 0.84 of it is used above p = 1000. What is missing at
+  the end is a square that still fits.
+
+So the room left by the bound does not by itself make a repair possible, and a rigid pattern
+makes it harder at these sizes than joining the smallest loops first everywhere. This says
+nothing on p much larger, where the fold is a smaller part, nor on other tiles or another repair.
+
 *Primes of the form 1 + r + r² + r³ + r⁴ (by script; no rule found).* For q = 5, take a prime
 p = 1 + r + r² + r³ + r⁴ and the multiplier r itself (r = 2, 7, 12, 13, 17, 22, ... give
 p = 31, 2801, 22621, 30941, 88741, 245411, ...; whether there are infinitely many is not
