@@ -5,8 +5,8 @@ public import MusicConjectures.Paths.LiftedParallel
 /-!
 # A step of order 4 and even index
 
-Two tours modulo the step `s` (`LiftedTours.lean`), `s` of order 4, an even number `d ≥ 8` of classes
-and both shifts even. `LiftedOddRing.lean` needs the order 6, and `LiftedParallel.lean` a bipartite
+Two tours modulo the step `s` (`LiftedTours.lean`), `s` of order 4, an even number `d ≥ 8` of
+classes and both shifts even. `LiftedOddRing.lean` needs the order 6, and `LiftedParallel.lean` a bipartite
 graph of the classes when the order is 4. Here nothing is asked of that graph.
 
 * Some edge of the second tour joins places of the first of different parity. Read from one of its
@@ -15,8 +15,8 @@ graph of the classes when the order is 4. Here nothing is asked of that graph.
 * If it is 0, the second tour makes two exchanges more: from the column 1 to a column `u` next to it
   on the second tour, and from the column 2 to a column `w`. The first tour makes none beside the
   columns 1 and 2, so each of them hangs by one exchange and changes nothing.
-* `exists_fit_heights`: the heights can be chosen so that all these exchanges leave room for the pairs of
-  the first tour. It is a finite check, on the heights modulo 4 and on which columns are next to
+* `exists_fit_heights`: the heights can be chosen so that all these exchanges leave room for the
+  pairs of the first tour. It is a finite check, on the heights modulo 4 and on which columns are next to
   which.
 
 Main results.
@@ -52,7 +52,8 @@ def Fit (g g' : ℕ) (h h' : ℤ) : Prop :=
 
 theorem Fit.symm {g g' : ℕ} {h h' : ℤ} (F : Fit g g' h h') : Fit g' g h' h := by
   obtain ⟨h1, h2, h3⟩ := F
-  exact ⟨fun e => by have := h1 e.symm; omega, fun e a b => by have := h3 e (by omega) (by omega); omega,
+  exact ⟨fun e => by have := h1 e.symm; omega, fun e a b => by
+    have := h3 e (by omega) (by omega); omega,
     fun e a b => by have := h2 e (by omega) (by omega); omega⟩
 
 /-- `Fit` on remainders: `r` is 0 for one column, 1 or 2 for the next or the last one, 3 otherwise;
@@ -105,10 +106,12 @@ theorem fit_heights_fin {r₁ r₂ r₃ u f y a b : ℕ} (h : fits r₁ r₂ r�
     simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hm
     omega
   exact ⟨l, hl.1, j, hl.2.1, k, hl.2.2.1, hl.2.2.2.1, hl.2.2.2.2.1, hl.2.2.2.2.2, h.1.1.1.1,
-    h.1.1.1.2, h.1.1.2, fun e => h.1.2.resolve_left (absurd e), fun e => h.2.resolve_left (absurd e)⟩
+    h.1.1.1.2, h.1.1.2, fun e => h.1.2.resolve_left (absurd e),
+    fun e => h.2.resolve_left (absurd e)⟩
 
 /-- Which columns are next to which. -/
-def rel (g g' : ℕ) : ℕ := if g = g' then 0 else if g' = g + 1 then 1 else if g = g' + 1 then 2 else 3
+def rel (g g' : ℕ) : ℕ :=
+  if g = g' then 0 else if g' = g + 1 then 1 else if g = g' + 1 then 2 else 3
 
 theorem fit_of {g g' h k : ℕ} {z z' : ℤ} (F : fit (rel g g') (g % 2) h k = true)
     (e : (z - h) % 4 = 0) (e' : (z' - k) % 4 = 0) : Fit g g' z z' := by
@@ -121,7 +124,8 @@ theorem fit_of {g g' h k : ℕ} {z z' : ℤ} (F : fit (rel g g') (g % 2) h k = t
   · exact ⟨by omega, by omega, by omega⟩
 
 /-- **The heights can be chosen.** The numbers `l`, `j`, `k` are 0, 1, 2 in some order. -/
-theorem exists_fit_heights {N Y u w : ℕ} (hN : N % 2 = 1) (hY : Y % 2 = 1) (YN : Y + 4 ≤ N) (uw : u ≠ w)
+theorem exists_fit_heights {N Y u w : ℕ} (hN : N % 2 = 1) (hY : Y % 2 = 1) (YN : Y + 4 ≤ N)
+    (uw : u ≠ w)
     (h : u ≠ N ∧ w ≠ N ∨ u = N ∧ w ≠ N ∧ w ≠ Y ∨ w = N ∧ u ≠ N ∧ u ≠ Y) (uN : u ≤ N) (wN : w ≤ N)
     (y a b : ℤ) : ∃ l < 3, ∃ j < 3, ∃ k < 3, l ≠ j ∧ l ≠ k ∧ j ≠ k ∧
       Fit Y u y (a + ((j : ℕ) - (l : ℕ) : ℤ)) ∧ Fit Y w y (b + ((k : ℕ) - (l : ℕ) : ℤ)) ∧
@@ -509,7 +513,8 @@ theorem isHamiltonDecomposableInto_of_four_zero [Finite A] (T : Tour s 4 d p c)
     simp only [ji, ite_true, ite_false] at at_j
     simp only [ki, kj, ite_false] at at_k
     have own : ∀ g, 0 < g → g < 3 → ∀ z, ¬ (g = l ∧ ((4 : ℕ) : ℤ) ∣ z - (x + (j - i)) ∨
-        g = r ∧ ((4 : ℕ) : ℤ) ∣ z - (y + (j - i))) → ¬ (g = l' ∧ ((4 : ℕ) : ℤ) ∣ z - (x' + (k - i)) ∨
+        g = r ∧ ((4 : ℕ) : ℤ) ∣ z - (y + (j - i))) →
+          ¬ (g = l' ∧ ((4 : ℕ) : ℤ) ∣ z - (x' + (k - i)) ∨
           g = r' ∧ ((4 : ℕ) : ℤ) ∣ z - (y' + (k - i))) → ρ g z = ρ g (z + 1) := by
       intro g h1 h2 z n1 n2
       refine vert g h1 h2 z ?_

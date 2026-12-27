@@ -463,15 +463,13 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   1 588 others. None is left:
   - The count is for three steps with six different neighbours in products of two note clocks. Steps equal to their own
     opposite are not in it.
-  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): of 11 488 choices, 11 388 are settled and 100 are
-    left (5 180 before `LiftedParallel.lean`). All are on `ZMod 2 × ZMod 2 × ZMod n`, `n` = 4, 8, 12 or 16, with two steps of order 4 and one of
-    order `n`. `alspach_groups.py` does not try the patterns of `QuotientSheets1.lean` to `5`. They settle all of them.
+  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): all 11 488 choices are settled (5 180 were left before
+    `LiftedParallel.lean`, 100 before the second theorem of `BesideNoteClock.lean`).
 - **Every group of up to 160 elements, up to symmetry** (`scripts/alspach_lattices.py 8 160`, computation of the hypotheses, not
   proof). The choice of `s`, `r`, `t` is known up to isomorphism by the lattice of the relations `x s + y r + z t = 0`. So the count is
   exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
-  The theorems settle 14 241 and the patterns alone 10. None is left.
-  - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The theorems settle all but 2 and 3 of them. Of
-    these 5, the patterns settle 4 and the blocks below 1. None is left up to 240 elements.
+  The theorems settle all of them.
+  - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The theorems settle all of them too.
 - **Walks that close at different heights** (`WalkSheet.lean`, `LiftedTours.Sheet.Each.isHamiltonDecomposableInto`). The patterns above are three closed
   walks on a finite quotient, and they ask that the three walks close with the same sum of steps. Nothing needs this: each sum must generate the
   kernel, and the three can differ. Smaller quotients then serve.
@@ -486,10 +484,11 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   layers. A *block* of `d` layers ends with the same colours as the start, and leads each strand to the place above the one where it
   enters. Then the block can be inserted any number of times, so `n + k d` layers have three tours for every `k`
   (`StepBlocks.isHamiltonDecomposableInto_of_block`). The number of tours of a step does not matter.
-  - The kernel checks 30 such pairs, with 8 to 44 places in a layer, a start of 4 or 5 layers and a block of 2
+  - The kernel checks 30 such pairs, with 8 to 44 places in a layer, a start of 2, 4 or 5 layers and a block of 2
     (`scripts/alspach_blocks.py`). Each serves an infinite family.
   - `BesideNoteClock.lean`: `ZMod 2 × ZMod 4 × ZMod n` for every even `n ≥ 4`, with `r` round the note clock of `n` notes, `4 s = 0` and
-    `2 s + 2 t = 0`.
+    `2 s + 2 t = 0`. And `ZMod 2 × ZMod 2 × ZMod (4 k)` for every `k ≥ 1`, with `r` of index 4 and `s`, `t` of order 4, where `2 k r = 2 s`: the start has
+    2 layers.
   - *Why the exchanges of `LayerStages.lean` do not reach these.* When `x a` is 0 or its own opposite and `x` is even, parity stands in the way if
     each layer holds the same two tours. And `x a = 0` gives as many tours of `a` as places in a layer, while one exchange for each colour in
     each gap joins `2 x` tours at most.
@@ -694,6 +693,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
       homomorphism to `ZMod 2` sends `s` to 0 and `r`, `t` to 1, the order being 6 or more (`LiftedOddRing.lean`);
     - a step of even order 4 or more and even index 8 or more, `±r`, `±t` different modulo it (`LiftedParallel.lean`, `LiftedOrderFour.lean`);
     - `ZMod k × ZMod n × ZMod m` with one step round each, `k` from 3 to 6, `n` and `m` even (`ThreeNoteClocks.lean`).
+    - `ZMod 2 × ZMod 4 × ZMod n`, `n ≥ 4` even, and `ZMod 2 × ZMod 2 × ZMod (4 k)`, with two steps of order 4 in a group of 8 (`BesideNoteClock.lean`);
     - three steps of index 3, none a multiple of another (`ThreeOfIndexThree.lean`, on the exchanges of `SquareSwitches.lean`): three squares, one for
       each pair of steps, at the places of Theorem 8, p. 9, of the unconfirmed preprint of Peng and Wu; the formal proof is our own.
       It asks no condition on the numbers. In every group tried, `LiftedWhole.lean` or `LiftedThree.lean` settles the same steps, under such a
@@ -701,12 +701,9 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Proved at every size under a condition on numbers*, to be tested for each choice: the theorems on layers (a bound on the number of tours, and parity), the
     straight zigzag and the single square (`LiftedStraight.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), and the whole tours (`LiftedWhole.lean`, `LiftedThree.lean`: a shift
     prime to an order). Each serves infinitely many groups. That together they reach every choice of a kind is a count up to a size, not a theorem.
-  - *Resting on finite patterns.* Up to 160 elements, 10 of the 14 251 choices up to symmetry are settled by the patterns of `QuotientSheets1.lean` to `5` and by no theorem above
-    (124 before `LiftedParallel.lean` and `LiftedOrderFour.lean`); from 161 to 240 elements, 5 of 33 251, by patterns or blocks of layers (`StepBlockStocks1.lean` to `4`).
-    - These 15 are in `ZMod 2 × ZMod 2 × ZMod (4 k)`, `k` from 1 to 15, one for each: a step of index 4 and two of order 4.
-    - A pattern or a block often serves infinitely many groups, but no argument here finds one for each group. `LiftedPattern.lean`, counted with the theorems, is of this kind too.
-  - *So*: up to 240 elements no choice is left, and above that, a choice outside the first list needs its conditions tested. A theorem for every size on this family would leave,
-    in the groups counted, no choice that rests on a pattern alone; some would still rest on conditions on numbers.
+  - *Resting on finite patterns.* None of the 47 502 choices up to symmetry from 8 to 240 elements rests on the patterns of `QuotientSheets1.lean` to `5` or the
+    walks of `WalkSheets1.lean` to `3` alone. `LiftedPattern.lean`, counted with the theorems, is a pattern on 8 or 24 classes that serves infinitely many groups.
+  - *So*: up to 240 elements no choice is left, and above that, a choice outside the first list needs its conditions tested.
 - **What other finite commutative groups still need.** The theorems for layers of 17 elements or more
   hold in any of them. Missing:
   - *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same

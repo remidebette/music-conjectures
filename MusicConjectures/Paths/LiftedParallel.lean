@@ -19,8 +19,8 @@ Main results.
 
 * `isHamiltonDecomposableInto_of_layout_parallel`: with such exchanges, three Hamilton cycles.
 * `isHamiltonDecomposableInto_of_odd_edges`: they always exist.
-* **`isHamiltonDecomposableInto_of_even_order_index`**, in any finite commutative group: the steps `s`,
-  `r`, `t` generate it, `s` has even order and even index 8 or more, and `r`, `-r`, `t`, `-t` are
+* **`isHamiltonDecomposableInto_of_even_order_index`**, in any finite commutative group: the steps
+  `s`, `r`, `t` generate it, `s` has even order and even index 8 or more, and `r`, `-r`, `t`, `-t` are
   different modulo `s`. If the order of `s` is 6 or more, or some homomorphism to `ZMod 2` sends `s`
   to 0 and `r` and `t` to 1, the graph of the three steps splits into three Hamilton cycles.
 

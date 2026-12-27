@@ -365,6 +365,13 @@ def step_odd_order(c: Choice) -> bool:
     return c.index >= 7 and c.four or c.index >= 6 and bool(near)
 
 
+def group_of_eight(c: Choice) -> bool:
+    """s and t of order 4 with 2 s = 2 t span a group of 8, in which n r is 0 or 2 s, n even its index."""
+    g, n, double = c.g, c.g.size // 8, c.g.times(2, c.s)
+    return c.order == 4 and g.times(2, c.t) == double and c.pair(c.s, c.t) == 8 and n % 2 == 0 and (
+        n >= 4 and g.times(n, c.r) == g.zero or g.times(n, c.r) == double)
+
+
 def three_index_two(c: Choice) -> bool:
     return c.index == 2 and all(2 * len(c.mult[p]) == c.g.size for p in (c.r, c.t)) and \
         c.r not in c.mult[c.s]
@@ -400,6 +407,7 @@ HERE = {
     "LiftedParallel, LiftedOrderFour.lean: even order 4 or more, even index 8 or more": even_index,
     "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
     "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
+    "BesideNoteClock.lean: two steps of order 4 in a group of 8, even index": group_of_eight,
     "IndexTwoAll.lean: three steps of index 2": three_index_two,
     "ThreeOfIndexThree.lean: three steps of index 3": three_index_three,
 }
