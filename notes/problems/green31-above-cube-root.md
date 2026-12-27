@@ -32,7 +32,19 @@ reading, given only this note and its script, found no error in the proofs. Theo
 (`MusicConjectures/Chords/SidonPairing.lean`, with the mixed family stated for fields). Theorem 2 is
 in Lean with a smaller exponent, `n ^ 672 ≤ 9 ^ 1288 * 4 ^ 1000 * |S| ^ 2000`, that is
 `|S| ≥ n ^ 0.336 / 9` (`MusicConjectures/Chords/SidonOddOrder.lean`, on the intervals of
-`MusicConjectures/Chords/SidonInterval.lean`): there the pairing uses one size of field only. Whether they are in the literature was not searched.
+`MusicConjectures/Chords/SidonInterval.lean`): there the pairing uses one size of field only.
+
+Neither theorem was found in the literature. The lower bound quoted for a general group is still
+the cube root of Babai and Sós, with the constants of Godsil and Imrich (J. Byrne, M. Tait, *New
+constructions and bounds for nonabelian Sidon sets with applications to Turán-type problems*,
+[arXiv:2509.07750](https://arxiv.org/abs/2509.07750), Theorem 1 and the lines after it), and
+whether `c √n` holds in every finite group is asked there as an open question (Section 8,
+Question 1, for `k = 2`). The constructions in products of groups of D. Ruiz and C. Trujillo
+(*Construction of `B_h[g]` sets in product of groups*,
+[arXiv:1302.0071](https://arxiv.org/abs/1302.0071)) are the points `(x, x ^ 2, …, x ^ h)` over one
+field (Theorem 1), the digits of an interval in a base (Theorem 2, the box used here) and images
+under homomorphisms (Lemma 1, Theorem 3): none combines two Sidon sets through a product
+coordinate.
 
 ## Theorem 1: the pairing coordinate
 
