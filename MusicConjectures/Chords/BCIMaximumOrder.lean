@@ -6,8 +6,8 @@ public import MusicConjectures.Chords.BCIPSL
 # The groups of Lie type from one published theorem (interim)
 
 What is left of the conjecture, after `BCIPSL.lean`, is the statement `SimplePrimeOnce T n` for the
-simple groups `T` of Lie type other than `PSL(d, q)`. Here it is replaced, but for six groups, by one
-published theorem, stated as a hypothesis (`MaximumOrderBound`): four times the order of an
+simple groups `T` of Lie type other than `PSL(d, q)`. Here it is replaced, but for six groups, by
+one published theorem, stated as a hypothesis (`MaximumOrderBound`): four times the order of an
 automorphism of `T` is less than the index of each proper subgroup of `T`.
 
 *Proof* (`simplePrimeOnce_of_orderOf_lt_index`). Let `G` be 2-transitive on `n` points, with a full

@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_A` (`BCIPSL`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)` and, for `q` odd, `PSp(2m, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_AC` (`BCISymplectic`) |
 | the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
@@ -188,9 +188,9 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`) and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_A`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)`, `q` odd (`BCISymplectic`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_AC`).
 
-*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)` with `q` odd, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -222,6 +222,14 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
     Without the inverse transpose, `n < e k^d`. This excludes `e ≥ 2`. For `e = 1` and `p` odd, `n < q^(d−1)`. For `e = 1` and `p = 2`, `c^(q−1)` is in `T` and is an odd permutation, which is impossible as `T` is simple.
     With the inverse transpose, `n` is even. If `σ² = 1`, `c²` is an isometry of a bilinear or of a hermitian form, and its order is about `q^(d/2)` at most, up to small factors.
   - *Small cases* (`BCIPSLArithmetic`): the bounds leave finitely many `(d, q)`. For these, no `n` between the bounds has `n(n − 1)` and the squares of its primes dividing the order of `Aut T`.
+- `T = PSp(2m, q)`, `m ≥ 2`, `q = p^f` odd: proved in Lean with no hypothesis (`simplePrimeOnce_psp`, `BCISymplectic`). The proof uses neither the full cycle nor a bound on `n`.
+  Suppose that the square of each prime of `n` divides the order of `G`. For a vector `v`, let `P v` be the image in `T` of the group of the transvections with centre `v`.
+  - *The groups `P v`* (`BCISymplecticSylow`): a Sylow `p`-subgroup `U` of the symplectic group fixes a vector `v`. The transvections with centre `v` are the centre of `U`, up to scalars, and they are commutators of elements of `U`.
+    So conjugation by any element of `G` permutes the groups `P v`.
+  - *A prime `r`* for which `p` has order `2mf` (Bang and Zsigmondy). An element of `G` of order `r` that keeps one `P v` commutes with `T` (`commute_of_map_conj_eq`, `BCISymplecticAutomorphisms`), so it is 1.
+    As `G` is the product of `T` and of the normaliser of `P v`, `r` does not divide the index of `T` in `G`. So `r` divides the order of the stabiliser of each point in `T`.
+  - *A point fixed by some `P v`*: `U` has an orbit of 1 or `p` points, as `p²` does not divide `n`, and the commutators of `U` fix them (`IsPGroup.exists_forall_commutator_smul_eq`).
+  - *The end* (`mem_of_irreducible`, `BCISymplecticSets`): the stabiliser of this point has the transvections with one centre and an element of order `r`, which keeps no subspace. So it has all the transvections, and it is the whole group.
 - *The other groups of Lie type.* If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all (`simplePrimeOnce_of_orderOf_lt_index`, `BCIMaximumOrder`):
   `T` is transitive, so `n` is the index of a subgroup, and it is the order of `c`.
   - *Interim, by one theorem.* S. Guest, J. Morris, C. E. Praeger and P. Spiga, Trans. Amer. Math. Soc. 367 (2015), 7665–7694, Theorem 1.2: four times the largest order of an automorphism is less than the least index of a proper subgroup,
@@ -232,7 +240,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
     (2) a lower bound for the index of a proper subgroup;
     (3) an upper bound for the order of an inner or diagonal automorphism, about `(q + 1)^r` times a power of `p`, `r` the rank, and the same over smaller fields for the others (as in `BCIPSLOrders`).
     Since `n` is almost squarefree, the power of `p` counts at most once if `p` is odd, and at most as 4 if `p = 2`.
-  - *Unitary and symplectic groups.* Tau Ceti gives them as groups of matrices. (2) follows from the characters of a group of transvections or of a larger unipotent subgroup, and (3) from `ReciprocalOrder.lean`.
+  - *Unitary groups, and symplectic groups for `q` even.* Tau Ceti gives them as groups of matrices. (2) follows from the characters of a group of transvections or of a larger unipotent subgroup, and (3) from `ReciprocalOrder.lean`.
   - *Orthogonal groups* of dimension `N ≥ 7`. For (2), at least about `q^(N−3)`, by the characters of the unipotent radical of the stabiliser of a singular line. For (3), `ReciprocalOrder.lean` gives `4p(q + 1)^(N/2)` at most. (1) is missing.
   - *Exceptional groups.* (2) V. Landazuri and G. M. Seitz, J. Algebra 32 (1974), 418–443, gives more than is needed. (1) R. Steinberg, Canad. J. Math. 12 (1960), 606–615. (3) is the orders of the maximal tori, at most `(q + 1)^r`, and the exponent of a Sylow `p`-subgroup.
   - *In public Lean code*, by its file names and statements: Axiom Math's CFSG and LeanEval-solutions (Apache-2.0) have (1) for the classical groups, in the form of bounds on the outer automorphisms.
