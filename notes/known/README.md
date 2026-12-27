@@ -49,6 +49,7 @@ and offering is the maintainer's decision. Exploration and our own conjectures s
 
 What PaperLib and Tau Ceti hold beyond our pins, the imports a pin move would break, and the
 roadmap openings our results fit: [`library-check.md`](library-check.md).
+What openai/math (AI-written preprints, many with Lean) holds for us: [`openai-math.md`](openai-math.md).
 
 ## Index
 

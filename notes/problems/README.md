@@ -45,7 +45,7 @@ C: a figure at most). Statuses refreshed from Left to Solve.
 | [mo-475817](mo-475817.md) | Lonely runners on a sphere | C | open | None |
 | [arxiv-2111.13688](arxiv-2111.13688.md) | A bound on how long until a runner is lonely | C | open, contains the lonely runner | None beyond the polyrhythm figure |
 | [mo-350448](mo-350448.md) | Largest Sidon sets of finite groups about the square root of the order? | C | open (Babai–Sós) | Chords with no interval twice: 4 notes on 12, 5 on 24 (computed); a Sidon set is a looser thing |
-| [wp-lander-s-conjecture](wp-lander-s-conjecture.md) | Difference sets force non-cyclic Sylow subgroups | C | open | Background only |
+| [wp-lander-s-conjecture](wp-lander-s-conjecture.md) | Difference sets force non-cyclic Sylow subgroups | C | open; the Menon family on note clocks settled (openai/math family 179, AI-written preprint with Lean) | Background only; no 2u² − u note flat chord on 4u² notes |
 | [mo-326691](mo-326691.md) | Necklaces with the top letter at a given place | C | open; a mis-stated finite version was proved | Little |
 | [arxiv-1801.02164](arxiv-1801.02164.md) | A × B spectral iff A and B are | solved | marked known/solved on the site (was C) | None |
 | [mo-484430](sandpile-tonnetz.md) | Jacobian / sandpile groups of Cayley graphs | solved | proved, PR #245473 | Sandpile groups of note and triad Tonnetz graphs (`Chords/Sandpile.lean`) |
