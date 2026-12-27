@@ -1,7 +1,8 @@
 # Fuglede's conjecture when one prime is larger than the rest of the length
 
 The argument in full, for the Lean file
-`KnownResultsPaperLib/Combinatorics/Additive/SpectralLargePrime.lean`. Notation: `ℤ/n` is a pulse
+`KnownResultsPaperLib/Combinatorics/Additive/SpectralLargePrime.lean`, and
+`SpectralPrimeChain.lean` beside it for several large primes. Notation: `ℤ/n` is a pulse
 cycle of `n` pulses; the *mask* of a set `X` is the polynomial `X(T) = Σ T^x`; `Φ_d` is the
 cyclotomic polynomial of order `d`; a set `X` is spectral with spectrum `Λ` when `|X| = |Λ|` and
 `Φ_d` divides `X(T)` for the order `d` of every difference of two elements of `Λ`. (T1) and (T2)
@@ -10,18 +11,20 @@ A. Meyerowitz, J. Algebra 212 (1999), Thm A p. 2 of arXiv:math/9802122).
 
 ## Statement
 
-Let `q` be a prime and `M < q`. Suppose that
+Say that `n` is *good* when every nonempty spectral set of `ℤ/n` satisfies (T1) and (T2).
 
-- (H1) for every prime `p` dividing `M`, the nonempty spectral sets of `ℤ/pM` satisfy (T1);
-- (H2) the nonempty spectral sets of `ℤ/M` satisfy (T1) and (T2).
+**One large prime.** Let `q` be a prime and `M < q`. Suppose that
 
-Then every spectral set `A` of `ℤ/qM` with `q` dividing `|A|` satisfies (T1) and (T2), so it tiles.
+- (H1) for every prime `p` with `p² ∣ M`, the nonempty spectral sets of `ℤ/pM` satisfy (T1);
+- (H2) `M` is good.
 
-Both hypotheses hold when `M` has at most two prime factors (`SpectralTwoPrimes.lean`). When `q`
-does not divide `|A|`, `q` can be removed (`SpectralUnusedPrimePower.lean`). A tile is spectral here
-because at most two primes are squared in the length. So **Fuglede's conjecture holds on `M q`
-pulses for every `M` with at most two prime factors and every prime `q > M`**; `72 q` with `q > 72`
-is the case `M = 72`, and the size `6 q` plays no special part.
+Then `qM` is good.
+
+Both hypotheses hold when `M` has at most two prime factors (`SpectralTwoPrimes.lean`). A tile is
+spectral when at most two primes are squared in the length. So **Fuglede's conjecture holds on
+`M q` pulses for every `M` with at most two prime factors and every prime `q > M`**; `72 q` with
+`q > 72` is the case `M = 72`, and the size `6 q` plays no special part. For several large primes,
+see "Several large primes" below.
 
 ## Interleaving
 
@@ -43,9 +46,10 @@ number times the sum over `X_j` at `λ - λ'`, which is zero if `λ ≠ λ'`. If
 times the sum of the `p`-th roots of unity to the power `t - t' ≠ 0`. ∎
 
 **Lemma 3 (equal levels).** Let `X`, `Y` be sets of `ℤ/M` with a common spectrum, `p` a prime
-dividing `M`, and suppose (H1) for `p`. Then `Φ_(p^i)` divides `X(T)` if and only if it divides
+dividing `M`, and suppose (H1) for `p` if `p² ∣ M`, and (H2). Then `Φ_(p^i)` divides `X(T)` if and only if it divides
 `Y(T)`, for `p^i ∣ M`, `i ≥ 1`.
-*Proof.* Take `X_0 = X` and `X_j = Y` for the other `j`. Then `L` is spectral, of size `p |X|`, and
+*Proof.* If `p² ∤ M`, the only level is `Φ_p`, and by (T1) it divides `X` exactly when `p` divides
+`|X| = |Y|`. If `p² ∣ M`, take `X_0 = X` and `X_j = Y` for the other `j`. Then `L` is spectral, of size `p |X|`, and
 by (T1) exactly `v_p(|X|) + 1` of the `Φ_(p^i)`, `i ≥ 1`, divide it. One is `Φ_p`; each other one is
 `Φ_(p^(i+1)) = Φ_(p^i)(T^p)` with `i ≥ 1`, so `Φ_(p^i)` divides both `X` and `Y`. So at least
 `v_p(|X|)` of them divide both. But at most `v_p(|X|)` divide `X`, as each contributes a factor `p`
@@ -76,11 +80,59 @@ whole of `|A| = q m`: this is (T1) for `A`, and no other `Φ_s` with `s` a prime
 For (T2), let `S` be a set of powers of different primes in `Z`, with product `d`. By (T2), `Φ_d`
 divides every `X_j`, so `Φ_d(T^q) = Φ_d Φ_(dq)` divides `A(T)`. ∎
 
+This was for `q ∣ |A|`. If `q` does not divide `|A|` and `q` is odd, the reduction of `A` modulo `M`
+is one to one and its image is spectral in `ℤ/M` (`SpectralUnusedPrimePower.lean`), so it satisfies
+(T1) and (T2). For `d ∣ M`, `Φ_d` divides the mask of `A` exactly when it divides the mask of the
+image; the sizes are the same, so by (T1) `A` has no other prime-power divisor, and (T1) and (T2)
+hold for `A`. If `q = 2`, then `M = 1`, and `2` is good.
+
+## Several large primes
+
+The step can be repeated: its conclusion is (H2) for the next one. (H1) has to be carried along.
+
+**Theorem.** Let `M` be a length, `B ≥ 1` a bound for the primes `p` with `p² ∣ M`, and suppose
+that `cM` is good for every `c` whose prime factors `p` all have `p² ∣ M`. Let `q_1, …, q_k` be
+primes with
+
+    q_j > B^(k-j) · M · q_1 ⋯ q_(j-1)      (j = 1, …, k).
+
+Then `M q_1 ⋯ q_k` is good.
+
+*Proof.* By induction on `k`, prove that `c M q_1 ⋯ q_k` is good for every such `c` when
+`q_j > c · B^(k-j) · M · q_1 ⋯ q_(j-1)` for all `j`. For `k = 0` it is the hypothesis. For `k`, put
+`N = c M q_1 ⋯ q_(k-1)`; the growth condition for `j = k` is `q_k > N`. `N` is good by induction,
+as `B^(k-1-j) ≤ B^(k-j)`. If `p² ∣ N`, then `p² ∣ M`: each `q_j` is larger than the product before
+it, so it divides `N` once, and the prime factors of `c` have their square in `M`. So `p ≤ B`,
+`pc` is again allowed, `p c B^(k-1-j) ≤ c B^(k-j)`, and `pN` is good by induction. The step applies
+to `N` and `q_k`. ∎
+
+- When `M` has at most two prime factors, `cM` has the same ones, so the hypothesis holds. At most
+  two primes are squared, so **Fuglede's conjecture holds on `M q_1 ⋯ q_k` pulses** under the
+  growth condition. For `M = 72`, `B = 3`: `72 q r` with `q > 216` and `r > 72 q`.
+- When `M` is square-free, `B = 1` and the condition is `q_j > M q_1 ⋯ q_(j-1)`. With `M = 1` this
+  is Somlai's case of rapidly growing primes.
+- The factor `B^(k-j)` is the price of (H1): each step asks for (T1) on a cycle `p` times longer.
+- The argument only counts, and uses divisibility by cyclotomic polynomials. It never needs a prime
+  to exist in a given residue class, so no form of the Riemann hypothesis would help it.
+
 ## The question on 72 pulses
 
 The question left open by the first sketch (do two sets of 6 onsets on 72 pulses with a common
 spectrum have the same levels?) is Lemma 3 with `M = 72`. It is proved by hand for every `M` with at
 most two prime factors, so no table is needed.
+
+## Lean elsewhere
+
+Public Lean projects on the same question, none of them a dependency here:
+
+- J. Liang, `LingYi-Liang/squarefree-fuglede-lean` (Lean 4.33.1): states spectral implies tile for
+  every square-free length, with no growth condition, so more than the square-free case above.
+- `Er1c0v0/fuglede-cyclic-lean` (Lean 4.35.0): `(pqr)²`, and `p^a q^b r^n` for sets of size `pqr`.
+  Its `Fuglede/CofCommonTail.lean` appends any number of large primes, for sets of a fixed size.
+- `kbtit25/fuglede-three-prime-squares-lean` (Lean 4.35.0): `p²q²r²`, both directions.
+
+By their descriptions, none has a length `M q_1 ⋯ q_k` with `M` such as `72 = 2³·3²` for sets of
+every size.
 
 ## Sources, and what we did not find
 

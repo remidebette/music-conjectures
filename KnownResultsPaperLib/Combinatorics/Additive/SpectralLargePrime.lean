@@ -27,7 +27,17 @@ Theorem 1.1 p. 3, has the same kind of statement for `M` square-free. The argume
 3. For `A` spectral in `ℤ/qM`, `q > M`, one class modulo `q` of the spectrum is a spectrum of
    every voice of `A` (`exists_common_spectrum`): the frequencies that no other frequency meets
    modulo `M` are at most `M`, so some class has none.
-4. So (T1) and (T2) pass from the voices to `A` (`satisfiesT1_and_satisfiesT2_of_large_prime`).
+4. So (T1) and (T2) pass from the voices to `A` (`satisfiesT1_and_satisfiesT2_of_large_prime`) when
+   `q` divides the size; otherwise `q` can be removed
+   (`satisfiesT1_and_satisfiesT2_of_not_dvd_card`). Both together are
+   `SpectralSatisfyT1T2.prime_mul_of_lt`, which `SpectralPrimeChain.lean` repeats.
+
+**From PaperLib** (google-deepmind/formal-papers, AI-written and agent-reviewed), in
+`Combinatorics/IntegerTiling/`: masks, (T1), (T2) and the reduction of a mask modulo `b`
+(`Defs.lean`), and the uniform distribution given by `Φ_p` (`Basic.lean`,
+`cyclotomic_prime_pow_dvd_setMaskPoly_iff`). The voices are the `cosetSlice` of
+`SubgroupReduction.lean`, there sets of `ℤ/(n/p)`; here the length is written `p M` and they are
+sets of `ℤ/M`, so that sets of `ℤ/M` can be interleaved.
 -/
 
 @[expose] public section
@@ -158,52 +168,36 @@ theorem cyclotomic_dvd_of_expand_dvd {V : ℕ → Finset (ZMod M)} {d : ℕ}
   rw [hK, mul_assoc] at hc
   exact ⟨K, by rw [← mul_left_cancel₀ X_ne_zero hc, mul_comm]⟩
 
-/-- When `Φ_p` divides the mask of an interleaving, for `p` prime, the voices have the same
-size. -/
-theorem card_voice_eq_of_cyclotomic_dvd (hp : p.Prime) {V : ℕ → Finset (ZMod M)}
-    (h : cyclotomic p ℤ ∣ setMaskPoly (interleave p V)) {m : ℕ}
-    (hm : (interleave p V).card = p * m) {j : ℕ} (hj : j < p) : (V j).card = m := by
-  have : Fact p.Prime := ⟨hp⟩
-  set R : ℤ[X] := ∑ i ∈ Finset.range p, X ^ i * C ((V i).card : ℤ) with hR
-  have hcoeff : ∀ i < p, R.coeff i = (V i).card := fun i hi => by
-    rw [hR, finsetSum_coeff, Finset.sum_eq_single i]
-    · rw [coeff_mul_C, coeff_X_pow_self, one_mul]
-    · intro k _ hk
-      rw [coeff_mul_C, coeff_X_pow, ite_eq_right (Ne.symm hk), zero_mul]
-    · exact fun hn => absurd (Finset.mem_range.2 hi) hn
-  -- modulo `T ^ p - 1`, the mask is `R`
-  have hdvd : cyclotomic p ℤ ∣ R := by
-    refine (dvd_sub_right h).1 ?_
-    refine (cyclotomic.dvd_X_pow_sub_one p ℤ).trans ?_
-    rw [setMaskPoly_interleave, hR, ← Finset.sum_sub_distrib]
-    refine Finset.dvd_sum fun i _ => ?_
-    rw [← mul_sub]
-    refine Dvd.dvd.mul_left ?_ _
-    rw [setMaskPoly_def, map_sum, show C ((V i).card : ℤ) = ∑ x ∈ V i, (1 : ℤ[X]) by simp,
-      ← Finset.sum_sub_distrib]
-    refine Finset.dvd_sum fun x _ => ?_
-    rw [map_pow, expand_X]
-    simpa using sub_dvd_pow_sub_pow ((X : ℤ[X]) ^ p) 1 x.val
-  obtain ⟨k, hk⟩ := hdvd
-  have hdeg : k.natDegree = 0 := by
-    by_cases hk0 : k = 0
-    · simp [hk0]
-    have h1 : R.natDegree ≤ p - 1 := natDegree_sum_le_of_forall_le _ _ fun i hi => by
-      have := Finset.mem_range.1 hi
-      exact (natDegree_mul_C_le _ _).trans ((natDegree_X_pow_le i).trans (by lia))
-    rw [hk, natDegree_mul (cyclotomic_ne_zero p ℤ) hk0, natDegree_cyclotomic,
-      Nat.totient_prime hp] at h1
-    lia
-  obtain ⟨c, rfl⟩ := natDegree_eq_zero.1 hdeg
-  have hc : ∀ i < p, ((V i).card : ℤ) = c := fun i hi => by
-    rw [← hcoeff i hi, hk, coeff_mul_C, cyclotomic_prime, finsetSum_coeff]
-    simp [coeff_X_pow, hi]
-  have hsum : (p : ℤ) * m = p * c := by
-    rw [← Nat.cast_mul, ← hm, card_interleave, Nat.cast_sum,
-      Finset.sum_congr rfl fun i hi => hc i (Finset.mem_range.1 hi)]
-    simp
-  exact_mod_cast (hc j hj).trans
-    (mul_left_cancel₀ (Nat.cast_ne_zero.2 hp.ne_zero) hsum).symm
+/-- When `Φ_p` divides the mask of a set, for `p` prime, its voices have the same size: PaperLib's
+uniform distribution (`cyclotomic_prime_pow_dvd_setMaskPoly_iff`) for the classes modulo `p`. -/
+theorem card_voice_eq_of_cyclotomic_dvd (hp : p.Prime) {A : Finset (ZMod (p * M))}
+    (h : cyclotomic p ℤ ∣ setMaskPoly A) {m : ℕ} (hm : A.card = p * m) {j : ℕ} (hj : j < p) :
+    (voice A j).card = m := by
+  classical
+  have : NeZero (p * M) := ⟨mul_ne_zero hp.ne_zero (NeZero.ne M)⟩
+  have hjv : ((j : ℕ) : ZMod (p * M)).val = j :=
+    ZMod.val_natCast_of_lt (hj.trans_le (Nat.le_mul_of_pos_right p (NeZero.pos M)))
+  have h1 := (cyclotomic_prime_pow_dvd_setMaskPoly_iff hp le_rfl
+    (by simp) A).1 (by simpa using h) (j : ZMod (p * M))
+  have h2 : A ∩ plane p (1 - 1) (j : ZMod (p * M)) = A := by
+    rw [Nat.sub_self, plane_zero, Finset.inter_univ]
+  have h3 : A ∩ plane p 1 (j : ZMod (p * M)) =
+      (voice A j).image fun x => ((j + p * x.val : ℕ) : ZMod (p * M)) := by
+    ext a
+    simp only [plane_def, pow_one, Finset.mem_inter, mem_grid_iff_mod_eq (dvd_mul_right p M),
+      Finset.mem_image, voice, Finset.mem_filter, Finset.mem_univ, true_and, hjv,
+      Nat.mod_eq_of_lt hj]
+    constructor
+    · rintro ⟨ha, haj⟩
+      have key : ((j + p * ((a.val / p : ℕ) : ZMod M).val : ℕ) : ZMod (p * M)) = a := by
+        rw [ZMod.val_natCast_of_lt (Nat.div_lt_of_lt_mul a.val_lt), ← haj, Nat.mod_add_div,
+          ZMod.natCast_zmod_val]
+      exact ⟨_, key.symm ▸ ha, key⟩
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨hx, by rw [val_interleave hj, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj]⟩
+  rw [h2, h3, Finset.card_image_of_injective _ fun x y hxy => (interleave_inj hj hj hxy).2,
+    hm] at h1
+  exact Nat.eq_of_mul_eq_mul_left hp.pos h1
 
 end Interleave
 
@@ -374,7 +368,104 @@ theorem levels_subset_of_common_spectrum [NeZero (p * M)] (hp : p.Prime) {k : �
   exact Finset.inter_eq_left.1
     (Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by lia))
 
+/-- When `p²` does not divide `M`, (T1) alone gives it: the only level is `1`, and it is there
+exactly when `p` divides the size. -/
+theorem levels_subset_of_card_eq (hp : p.Prime) {k : ℕ} (hk : p ^ k ∣ M)
+    (hk' : ¬ p ^ (k + 1) ∣ M) (hk1 : k ≤ 1) {Y Z : Finset (ZMod M)} (hYZ : Y.card = Z.card)
+    (h1 : SatisfiesT1 Z) : levels p k Y ⊆ levels p k Z := fun i hi => by
+  have hle := le_card_levels_of_satisfiesT1 hp hk' h1 (hYZ ▸ pow_card_levels_dvd hp hk Y)
+  obtain ⟨j, hj⟩ := Finset.card_pos.1 ((Finset.card_pos.2 ⟨i, hi⟩).trans_le hle)
+  obtain ⟨⟨hi1, hik⟩, -⟩ := mem_levels.1 hi
+  obtain ⟨⟨hj1, hjk⟩, -⟩ := mem_levels.1 hj
+  rwa [show i = j by lia]
+
 end CommonSpectrum
+
+section Finish
+
+variable {n : ℕ} [NeZero n]
+
+/-- The spectral sets of `ℤ/n` satisfy the conditions (T1) and (T2) of Coven and Meyerowitz. -/
+def SpectralSatisfyT1T2 (n : ℕ) : Prop :=
+  ∀ [NeZero n] (A B : Finset (ZMod n)), A.Nonempty → ZMod.IsSpectralPair A B →
+    SatisfiesT1 A ∧ SatisfiesT2 A
+
+/-- (T1) and (T2), from a set `T` of prime powers that accounts for the size: there is no other. -/
+theorem satisfiesT1_and_satisfiesT2_of_prod_eq {A : Finset (ZMod n)} (hA : A.Nonempty)
+    {T : Finset ℕ} (hT : T ⊆ primePowCyclotomicDivisors A) (hprod : ∏ s ∈ T, s.minFac = A.card)
+    (h2 : ∀ S ⊆ T, (S : Set ℕ).Pairwise Nat.Coprime → S.Nonempty →
+      cyclotomic (∏ s ∈ S, s) ℤ ∣ setMaskPoly A) : SatisfiesT1 A ∧ SatisfiesT2 A := by
+  classical
+  have hT1 : SatisfiesT1 A := satisfiesT1_of_card_dvd hT hprod.symm.dvd
+  refine ⟨hT1, satisfiesT2_iff.2 fun S hS => h2 S (hS.trans fun s hs => ?_)⟩
+  by_contra hsT
+  have h1 := Finset.prod_dvd_prod_of_subset _ _ Nat.minFac (Finset.insert_subset hs hT)
+  rw [Finset.prod_insert hsT, ← satisfiesT1_iff_nat.1 hT1, hprod] at h1
+  have h3 := (Nat.minFac_prime (mem_primePowCyclotomicDivisors_iff.1 hs).2.1.ne_one).two_le
+  have h4 := (Nat.mul_le_mul_right A.card h3).trans (Nat.le_of_dvd hA.card_pos h1)
+  have := hA.card_pos
+  lia
+
+/-- Coprime divisors have their product as a divisor. -/
+theorem prod_dvd_of_pairwise_coprime {S : Finset ℕ} {b : ℕ}
+    (hS : (S : Set ℕ).Pairwise Nat.Coprime) (h : ∀ s ∈ S, s ∣ b) : ∏ s ∈ S, s ∣ b :=
+  Finset.prod_dvd_of_isRelPrime (fun _ hs _ ht hst =>
+    Nat.coprime_iff_isRelPrime.1 (hS hs ht hst)) h
+
+/-- When the reduction modulo `b` is one to one on `A`, the mask of `A` and that of its image have
+the same divisors `Φ_d`, `d ∣ b`: PaperLib's `cyclotomic_dvd_maskPoly_inducedWeight_iff`. -/
+theorem cyclotomic_dvd_setMaskPoly_image_castHom_iff {b d : ℕ} [NeZero b] (hb : b ∣ n) (hd : d ∣ b)
+    {A : Finset (ZMod n)} (hinj : Set.InjOn (ZMod.castHom hb (ZMod b)) A) :
+    cyclotomic d ℤ ∣ setMaskPoly (A.image (ZMod.castHom hb (ZMod b))) ↔
+      cyclotomic d ℤ ∣ setMaskPoly A := by
+  classical
+  have hw : setWeight (A.image (ZMod.castHom hb (ZMod b))) = inducedWeight b (setWeight A) := by
+    ext y
+    rw [inducedWeight_eq_sum_castHom hb]
+    simp_rw [setWeight_apply]
+    by_cases hy : y ∈ A.image (ZMod.castHom hb (ZMod b))
+    · obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
+      have haf : a ∈ Finset.univ.filter fun x =>
+          ZMod.castHom hb (ZMod b) x = ZMod.castHom hb (ZMod b) a :=
+        Finset.mem_filter.2 ⟨Finset.mem_univ a, rfl⟩
+      rw [Finset.sum_eq_single_of_mem a haf]
+      · simp only [hy, ha]
+      · intro x hx hxa
+        have hxA : x ∉ A := fun h0 => hxa (hinj h0 ha (Finset.mem_filter.1 hx).2)
+        simp only [hxA, ite_false]
+    · rw [Finset.sum_eq_zero]
+      · simp only [hy, ite_false]
+      · intro x hx
+        have hxA : x ∉ A := fun h0 =>
+          hy (Finset.mem_image.2 ⟨x, h0, (Finset.mem_filter.1 hx).2⟩)
+        simp only [hxA, ite_false]
+  rw [setMaskPoly_eq_maskPoly, setMaskPoly_eq_maskPoly, hw,
+    cyclotomic_dvd_maskPoly_inducedWeight_iff hb hd]
+
+open UnusedPrime UnusedPrimePow in
+/-- **An odd prime power that does not divide the size can be removed**, for (T1) and (T2). -/
+theorem satisfiesT1_and_satisfiesT2_of_not_dvd_card {p e b : ℕ} [NeZero b] (hN : n = p ^ e * b)
+    (hp : p.Prime) (hp2 : p ≠ 2) (hpb : p.Coprime b) (hb : SpectralSatisfyT1T2 b)
+    {A B : Finset (ZMod n)} (hA : A.Nonempty) (h : ZMod.IsSpectralPair A B) (hk : ¬ p ∣ A.card) :
+    SatisfiesT1 A ∧ SatisfiesT2 A := by
+  classical
+  subst hN
+  have := Fact.mk hp
+  obtain ⟨hinj, hspec⟩ := isSpectral_image_modB_pow hp2 hpb h hk
+  obtain ⟨Λ, hΛ⟩ := ZMod.isSpectral_iff.1 ((isSpectral_iff_zmod_isSpectral _).1 hspec)
+  obtain ⟨h1, h2⟩ := hb _ Λ (hA.image _) hΛ
+  have hiff := fun d (hd : d ∣ b) =>
+    cyclotomic_dvd_setMaskPoly_image_castHom_iff (dvd_mul_left b (p ^ e)) hd hinj
+  refine satisfiesT1_and_satisfiesT2_of_prod_eq hA (T := primePowCyclotomicDivisors
+    (A.image (modB (p ^ e) b))) (fun s hs => ?_) ?_ fun S hS hScop hSne => ?_
+  · obtain ⟨hsb, hspp, hsd⟩ := mem_primePowCyclotomicDivisors_iff.1 hs
+    exact mem_primePowCyclotomicDivisors_iff.2
+      ⟨hsb.trans (dvd_mul_left _ _), hspp, (hiff s hsb).1 hsd⟩
+  · rw [← satisfiesT1_iff_nat.1 h1, Finset.card_image_of_injOn hinj]
+  · exact (hiff _ (prod_dvd_of_pairwise_coprime hScop fun s hs =>
+      (mem_primePowCyclotomicDivisors_iff.1 (hS hs)).1)).1 (satisfiesT2_iff.1 h2 S hS hScop hSne)
+
+end Finish
 
 section LargePrime
 
@@ -416,15 +507,11 @@ theorem exists_common_spectrum (hq : q.Prime) (hMq : M < q) {A B : Finset (ZMod 
     absurd (Nat.le_of_dvd (NeZero.pos M) hd) (by lia)
   have hlt : M < A.card := hm ▸ hMq.trans_le (Nat.le_mul_of_pos_right q hm0)
   have hvA : ∀ j < q, (voice A j).card = m := fun j hj =>
-    card_voice_eq_of_cyclotomic_dvd hq (by
-      rw [interleave_voice hq.pos]
-      exact cyclotomic_prime_dvd_of_lt hq hqM h.symm (h.card_eq ▸ hlt))
-      (by rw [interleave_voice hq.pos, hm]) hj
+    card_voice_eq_of_cyclotomic_dvd hq
+      (cyclotomic_prime_dvd_of_lt hq hqM h.symm (h.card_eq ▸ hlt)) hm hj
   have hvB : ∀ j < q, (voice B j).card = m := fun j hj =>
-    card_voice_eq_of_cyclotomic_dvd hq (by
-      rw [interleave_voice hq.pos]
-      exact cyclotomic_prime_dvd_of_lt hq hqM h hlt)
-      (by rw [interleave_voice hq.pos, ← h.card_eq, hm]) hj
+    card_voice_eq_of_cyclotomic_dvd hq (cyclotomic_prime_dvd_of_lt hq hqM h hlt)
+      (h.card_eq ▸ hm) hj
   -- the frequencies that no other one meets modulo `M`
   set E := B.filter fun b => ∀ c ∈ B, c.val % M = b.val % M → c = b with hE
   have hEcard : E.card ≤ M := by
@@ -502,12 +589,11 @@ theorem exists_common_spectrum (hq : q.Prime) (hMq : M < q) {A B : Finset (ZMod 
       dvd_mul_right q d)
 
 /-- **From `ℤ/M` to `ℤ/qM`, for a prime `q > M`.** Suppose that the spectral sets of `ℤ/M` satisfy
-(T1) and (T2), and those of `ℤ/pM` satisfy (T1) for every prime `p ∣ M`. Then a spectral set of
-`ℤ/qM` whose size is a multiple of `q` satisfies (T1) and (T2). -/
+(T1) and (T2), and those of `ℤ/pM` satisfy (T1) for every prime `p` with `p² ∣ M`. Then a spectral
+set of `ℤ/qM` whose size is a multiple of `q` satisfies (T1) and (T2). -/
 theorem satisfiesT1_and_satisfiesT2_of_large_prime (hq : q.Prime) (hMq : M < q)
-    (hM : ∀ Y Λ : Finset (ZMod M), Y.Nonempty → ZMod.IsSpectralPair Y Λ →
-      SatisfiesT1 Y ∧ SatisfiesT2 Y)
-    (hpM : ∀ p [NeZero (p * M)], p.Prime → p ∣ M → ∀ L B : Finset (ZMod (p * M)), L.Nonempty →
+    (hM : SpectralSatisfyT1T2 M)
+    (hpM : ∀ p [NeZero (p * M)], p.Prime → p ^ 2 ∣ M → ∀ L B : Finset (ZMod (p * M)), L.Nonempty →
       ZMod.IsSpectralPair L B → SatisfiesT1 L)
     {A B : Finset (ZMod (q * M))} (hA : A.Nonempty) (h : ZMod.IsSpectralPair A B)
     (hqA : q ∣ A.card) : SatisfiesT1 A ∧ SatisfiesT2 A := by
@@ -525,11 +611,17 @@ theorem satisfiesT1_and_satisfiesT2_of_large_prime (hq : q.Prime) (hMq : M < q)
   have hcommon : ∀ j < q, Z ⊆ primePowCyclotomicDivisors (voice A j) := fun j hj s hs => by
     obtain ⟨hsM, hspp, hsd⟩ := mem_primePowCyclotomicDivisors_iff.1 hs
     obtain ⟨p, i, hp, hi, rfl⟩ := (isPrimePow_nat_iff s).1 hspp
-    have hpM' : p ∣ M := (dvd_pow_self p hi.ne').trans hsM
     have : NeZero (p * M) := ⟨mul_ne_zero hp.ne_zero (NeZero.ne M)⟩
-    have hsub := levels_subset_of_common_spectrum hp (Nat.ordProj_dvd M p)
-      (Nat.pow_succ_factorization_not_dvd (NeZero.ne M) hp) (hpM p hp hpM')
-      (hne 0 hq.pos) (hΛ 0 hq.pos).1 (hΛ j hj).1
+    have hk := Nat.ordProj_dvd M p
+    have hk' := Nat.pow_succ_factorization_not_dvd (NeZero.ne M) hp
+    have hsub : levels p (M.factorization p) (voice A 0) ⊆
+        levels p (M.factorization p) (voice A j) := by
+      by_cases hp2 : p ^ 2 ∣ M
+      · exact levels_subset_of_common_spectrum hp hk hk' (hpM p hp hp2) (hne 0 hq.pos)
+          (hΛ 0 hq.pos).1 (hΛ j hj).1
+      · exact levels_subset_of_card_eq hp hk hk' (Nat.lt_succ_iff.1 (not_le.1 fun h0 =>
+          hp2 ((hp.pow_dvd_iff_le_factorization (NeZero.ne M)).2 h0)))
+          ((hΛ 0 hq.pos).2.trans (hΛ j hj).2.symm) (hM _ _ (hne j hj) (hΛ j hj).1).1
     have := hsub (mem_levels.2 ⟨⟨hi,
       (hp.pow_dvd_iff_le_factorization (NeZero.ne M)).1 hsM⟩, hsd⟩)
     exact mem_primePowCyclotomicDivisors_iff.2 ⟨hsM, hspp, (mem_levels.1 this).2⟩
@@ -553,29 +645,16 @@ theorem satisfiesT1_and_satisfiesT2_of_large_prime (hq : q.Prime) (hMq : M < q)
   have hTprod : ∏ s ∈ insert q Z, s.minFac = A.card := by
     rw [Finset.prod_insert hqZ, hq.minFac_eq, hm, ← (hΛ 0 hq.pos).2,
       satisfiesT1_iff_nat.1 (hM _ _ (hne 0 hq.pos) (hΛ 0 hq.pos).1).1]
-  have hT1 : SatisfiesT1 A := satisfiesT1_of_card_dvd hTsub hTprod.symm.dvd
-  refine ⟨hT1, satisfiesT2_iff.2 fun S hS hScop hSne => ?_⟩
-  -- no other prime power divides
-  have hTeq : primePowCyclotomicDivisors A ⊆ insert q Z := fun s hs => by
-    by_contra hsT
-    have h1 := Finset.prod_dvd_prod_of_subset _ _ Nat.minFac (Finset.insert_subset hs hTsub)
-    rw [Finset.prod_insert hsT, ← satisfiesT1_iff_nat.1 hT1, hTprod] at h1
-    have h2 := Nat.le_of_dvd hA.card_pos h1
-    have h3 := (Nat.minFac_prime (mem_primePowCyclotomicDivisors_iff.1 hs).2.1.ne_one).two_le
-    have h4 := Nat.mul_le_mul_right A.card h3
-    have := hA.card_pos
-    lia
+  refine satisfiesT1_and_satisfiesT2_of_prod_eq hA hTsub hTprod fun S hS hScop hSne => ?_
   have hS'Z : S.erase q ⊆ Z := fun s hs => by
     obtain ⟨hsq, hsS⟩ := Finset.mem_erase.1 hs
-    exact (Finset.mem_insert.1 (hTeq (hS hsS))).resolve_left hsq
+    exact (Finset.mem_insert.1 (hS hsS)).resolve_left hsq
   have hS'cop : ((S.erase q : Finset ℕ) : Set ℕ).Pairwise Nat.Coprime :=
     hScop.mono (Finset.coe_subset.2 (Finset.erase_subset _ _))
-  have hprod : ∏ s ∈ S.erase q, s ∣ M :=
-    Finset.prod_dvd_of_isRelPrime (fun s hs t ht hst =>
-      Nat.coprime_iff_isRelPrime.1 (hS'cop hs ht hst)) fun s hs => hZM s (hS'Z hs)
   by_cases hS'ne : (S.erase q).Nonempty
-  · have := hlift _ hprod fun j hj => satisfiesT2_iff.1 (hM _ _ (hne j hj) (hΛ j hj).1).2 _
-      (hS'Z.trans (hcommon j hj)) hS'cop hS'ne
+  · have := hlift _ (prod_dvd_of_pairwise_coprime hS'cop fun s hs => hZM s (hS'Z hs)) fun j hj =>
+      satisfiesT2_iff.1 (hM _ _ (hne j hj) (hΛ j hj).1).2 _
+        (hS'Z.trans (hcommon j hj)) hS'cop hS'ne
     by_cases hqS : q ∈ S
     · rw [← Finset.mul_prod_erase S _ hqS]
       exact this.2
@@ -588,42 +667,56 @@ theorem satisfiesT1_and_satisfiesT2_of_large_prime (hq : q.Prime) (hMq : M < q)
 end LargePrime
 
 /-- A spectral set satisfies (T1) and (T2) when the length has at most two prime factors. -/
-theorem satisfiesT1_and_satisfiesT2_of_card_primeFactors_le_two {n : ℕ} [NeZero n]
-    (hn : n.primeFactors.card ≤ 2) {A B : Finset (ZMod n)} (hA : A.Nonempty)
-    (h : ZMod.IsSpectralPair A B) : SatisfiesT1 A ∧ SatisfiesT2 A := by
+theorem spectralSatisfyT1T2_of_card_primeFactors_le_two {n : ℕ} (hn : n.primeFactors.card ≤ 2) :
+    SpectralSatisfyT1T2 n := by
+  intro _ A B hA h
   obtain ⟨C, hC⟩ := (fugledeOnClock_of_card_primeFactors_le_two hn A hA).2
     ((isSpectral_iff_zmod_isSpectral A).2 (ZMod.isSpectral_iff.2 ⟨B, h⟩))
   exact (tiles_iff_satisfiesT1_and_satisfiesT2 ((Finset.card_le_card (Nat.primeFactors_mono
     ⟨C.card, hC.card_mul_card.symm⟩ (NeZero.ne n))).trans hn)).1 ⟨C, hC⟩
 
+/-- **From `M` to `q M`, for a prime `q > M`**: the spectral sets of `ℤ/qM` satisfy (T1) and (T2)
+if those of `ℤ/M` do, and those of `ℤ/pM` satisfy (T1) for every prime `p` with `p² ∣ M`. -/
+theorem SpectralSatisfyT1T2.prime_mul_of_lt {q M : ℕ} (hq : q.Prime) (hMq : M < q)
+    (hM : SpectralSatisfyT1T2 M)
+    (hpM : ∀ p [NeZero (p * M)], p.Prime → p ^ 2 ∣ M → ∀ L B : Finset (ZMod (p * M)),
+      L.Nonempty → ZMod.IsSpectralPair L B → SatisfiesT1 L) :
+    SpectralSatisfyT1T2 (q * M) := by
+  intro hqM0 A B hA h
+  have : NeZero M := ⟨right_ne_zero_of_mul hqM0.out⟩
+  have hqM : q.Coprime M := (hq.coprime_iff_not_dvd).2 fun hd =>
+    absurd (Nat.le_of_dvd (NeZero.pos M) hd) (by lia)
+  by_cases hqA : q ∣ A.card
+  · exact satisfiesT1_and_satisfiesT2_of_large_prime hq hMq hM hpM hA h hqA
+  by_cases hq2 : q = 2
+  · -- `q = 2`, `M = 1`
+    have hM1 : M = 1 := by have := NeZero.pos M; lia
+    refine spectralSatisfyT1T2_of_card_primeFactors_le_two ?_ A B hA h
+    rw [hM1, mul_one, hq.primeFactors]
+    simp
+  · exact satisfiesT1_and_satisfiesT2_of_not_dvd_card (e := 1) (by rw [pow_one]) hq hq2 hqM hM hA
+      h hqA
+
+/-- When at most two primes are squared in the length, (T1) and (T2) for the spectral sets give
+Fuglede's conjecture. -/
+theorem SpectralSatisfyT1T2.fugledeOnClock {n : ℕ} [NeZero n] (h : SpectralSatisfyT1T2 n)
+    (hn : (n.primeFactors.filter fun t => t ^ 2 ∣ n).card ≤ 2) : FugledeOnClock n :=
+  fugledeOnClock_of_spectral_of_sq hn fun A B hA hAB =>
+    ⟨_, isTiling_complementStandardSet_of_satisfiesT1_of_satisfiesT2 (h A B hA hAB).1
+      (h A B hA hAB).2⟩
+
 /-- **Fuglede's conjecture on `q M` pulses**, for `M` with at most two prime factors and every
 prime `q > M`. -/
 theorem fugledeOnClock_prime_mul_of_lt {q M : ℕ} [NeZero (q * M)] (hq : q.Prime)
     (hM : M.primeFactors.card ≤ 2) (hMq : M < q) : FugledeOnClock (q * M) := by
-  have hM0 : M ≠ 0 := fun h0 => NeZero.ne (q * M) (by rw [h0, mul_zero])
-  have : NeZero M := ⟨hM0⟩
-  have hqM : q.Coprime M := (hq.coprime_iff_not_dvd).2 fun hd =>
-    absurd (Nat.le_of_dvd (NeZero.pos M) hd) (by lia)
-  refine fugledeOnClock_of_spectral_of_sq
-    (mul_comm M q ▸ card_sq_primeFactors_mul_prime_le hM0 hq hM) fun A B hA h => ?_
-  by_cases hqA : q ∣ A.card
-  · obtain ⟨h1, h2⟩ := satisfiesT1_and_satisfiesT2_of_large_prime hq hMq
-      (fun Y Λ hY hYΛ => satisfiesT1_and_satisfiesT2_of_card_primeFactors_le_two hM hY hYΛ)
-      (fun p _ hp hpM L B' hL hLB => by
-        refine (satisfiesT1_and_satisfiesT2_of_card_primeFactors_le_two ?_ hL hLB).1
-        rwa [Nat.primeFactors_mul hp.ne_zero hM0, hp.primeFactors,
-          Finset.union_eq_right.2 (Finset.singleton_subset_iff.2
-            (Nat.mem_primeFactors.2 ⟨hp, hpM, hM0⟩))]) hA h hqA
-    exact ⟨_, isTiling_complementStandardSet_of_satisfiesT1_of_satisfiesT2 h1 h2⟩
-  · rcases Nat.lt_or_ge q 3 with h3 | h3
-    · -- `q = 2`, `M = 1`
-      have hM1 : M = 1 := by have := NeZero.pos M; lia
-      refine (fugledeOnClock_of_card_primeFactors_le_two ?_ A hA).2
-        ((isSpectral_iff_zmod_isSpectral A).2 (ZMod.isSpectral_iff.2 ⟨B, h⟩))
-      rw [hM1, mul_one, hq.primeFactors]
-      simp
-    · exact exists_isTiling_of_not_dvd_card rfl hq (by lia) hqM
-        (fugledeOnClock_of_card_primeFactors_le_two hM) hA h hqA
+  have hM0 : M ≠ 0 := right_ne_zero_of_mul (NeZero.ne (q * M))
+  refine SpectralSatisfyT1T2.fugledeOnClock (SpectralSatisfyT1T2.prime_mul_of_lt hq hMq
+    (spectralSatisfyT1T2_of_card_primeFactors_le_two hM) fun p _ hp hpM L B hL hLB =>
+      (spectralSatisfyT1T2_of_card_primeFactors_le_two ?_ L B hL hLB).1)
+    (mul_comm M q ▸ card_sq_primeFactors_mul_prime_le hM0 hq hM)
+  rwa [Nat.primeFactors_mul hp.ne_zero hM0, hp.primeFactors, Finset.union_eq_right.2
+    (Finset.singleton_subset_iff.2 (Nat.mem_primeFactors.2 ⟨hp, dvd_of_mul_left_dvd
+      (sq p ▸ hpM), hM0⟩))]
 
 /-- **Fuglede's conjecture on `72 q` pulses**, for every prime `q > 72`. -/
 theorem fugledeOnClock_seventyTwo_mul_prime {q : ℕ} [NeZero (72 * q)] (hq : q.Prime)

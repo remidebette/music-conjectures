@@ -12,6 +12,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairBounds
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairTree
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimeChain
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePower
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrime
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrimeSq
