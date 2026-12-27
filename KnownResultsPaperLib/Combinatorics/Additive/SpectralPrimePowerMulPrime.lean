@@ -248,14 +248,22 @@ theorem FugledeOnClock.of_eq {n m : ℕ} [NeZero n] [NeZero m] (h : n = m) (hF :
   subst h
   exact hF
 
-/-- With at most two primes only one direction of Fuglede's conjecture is left to prove. -/
-theorem fugledeOnClock_of_spectral {n : ℕ} [NeZero n] (hn : n.primeFactors.card ≤ 2)
+/-- When at most two primes are repeated in the length, only one direction of Fuglede's conjecture
+is left to prove. -/
+theorem fugledeOnClock_of_spectral_of_sq {n : ℕ} [NeZero n]
+    (hn : (n.primeFactors.filter fun t => t ^ 2 ∣ n).card ≤ 2)
     (h : ∀ A B : Finset (ZMod n), A.Nonempty → ZMod.IsSpectralPair A B → ∃ C, IsTiling A C) :
     FugledeOnClock n := by
-  refine fun A hA => ⟨fun ⟨B, hB⟩ => (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
-    ((Finset.card_filter_le _ _).trans hn) hB).1, fun hs => ?_⟩
+  refine fun A hA => ⟨fun ⟨B, hB⟩ =>
+    (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two hn hB).1, fun hs => ?_⟩
   obtain ⟨B, hAB⟩ := ZMod.isSpectral_iff.1 ((isSpectral_iff_zmod_isSpectral A).1 hs)
   exact h A B hA hAB
+
+/-- The same with at most two primes. -/
+theorem fugledeOnClock_of_spectral {n : ℕ} [NeZero n] (hn : n.primeFactors.card ≤ 2)
+    (h : ∀ A B : Finset (ZMod n), A.Nonempty → ZMod.IsSpectralPair A B → ∃ C, IsTiling A C) :
+    FugledeOnClock n :=
+  fugledeOnClock_of_spectral_of_sq ((Finset.card_filter_le _ _).trans hn) h
 
 theorem primeFactors_pow_mul_pow (hp : p.Prime) (hq : q.Prime) {k e : ℕ} (hk : k ≠ 0)
     (he : e ≠ 0) : (p ^ k * q ^ e).primeFactors = {p, q} := by
@@ -264,6 +272,16 @@ theorem primeFactors_pow_mul_pow (hp : p.Prime) (hq : q.Prime) {k e : ℕ} (hk :
   rfl
 
 end TwoPrimes
+
+/-- `p ^ a * s ^ b` has at most two prime factors. -/
+theorem card_primeFactors_pow_mul_pow_le {p s : ℕ} (hp : p.Prime) (hs : s.Prime) (a b : ℕ) :
+    (p ^ a * s ^ b).primeFactors.card ≤ 2 := by
+  refine (Finset.card_le_card fun t ht => ?_).trans (Finset.card_le_two (a := p) (b := s))
+  rw [Finset.mem_insert, Finset.mem_singleton]
+  have htp := Nat.prime_of_mem_primeFactors ht
+  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
+  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq htp hp).1 (htp.dvd_of_dvd_pow h1))
+  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq htp hs).1 (htp.dvd_of_dvd_pow h1))
 
 /-- **Fuglede's conjecture on a pulse cycle of `p ^ k * q` pulses**, `p ≠ q` primes: a nonempty
 rhythm tiles the cycle if and only if it is spectral. -/

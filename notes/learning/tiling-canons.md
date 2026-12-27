@@ -97,7 +97,8 @@ of the others.
 **Idea.** On 12 pulses the rhythms that tile are the rhythms that are spectral: 29 up to a shift. That
 the two always agree is *Fuglede's conjecture*, here for a cycle. It is proved here in Lean for every
 cycle whose length has at most two different prime factors: 12, 16, 24, 36, 48, 72, 96, 144, 216 and so
-on, for lengths `p^a·q·r` with `q` and `r` odd (30, 60, 42, 105, …), and for 90, 180 and 252.
+on, for lengths `p^a·q·r` with `q` and `r` odd (30, 60, 42, 105, …), and for 90, 180 and 252 (step 8 adds
+longer ones).
 
 **Play.** Choose any rhythm of 12 pulses. Look for entries that fill the cycle, then for a spectrum.
 
@@ -162,6 +163,42 @@ table is a *weight*, and it is enough.
 **Question.** On 12 = 4·3 pulses, 0 3 6 9 leaves the remainders 0 0 0 0 by 3. Which digit is determined,
 and what is left when it is deleted?
 *Answer: the base-3 digit, always 0. What is left is 0 3 2 1 by 4: every pulse of a cycle of 4.*
+
+## Step 8. One prime larger than the rest
+
+**Idea.** Take a pulse cycle of M·q pulses, with q a prime larger than M. Lay it out as M bars of q
+pulses. The onsets of a rhythm at one place of the bar form a *strand*: read by bars, it is a small
+rhythm on a cycle of M (the Lean file calls it a `voice`; here a voice is one player of the canon).
+Take a spectral rhythm whose number of onsets is a multiple of q.
+
+1. *One spectrum for all the strands.* Sort the frequencies of the spectrum by their remainder by q:
+   q classes. A frequency is *alone* when no other one has the same remainder by M. At most M of them
+   are alone, and q is larger than M, so some class has none. Read by M, that class is a spectrum of
+   every strand.
+2. *One set of entries for all the strands.* When M has at most two different prime factors, the
+   strands with one spectrum have the same levels (step 6), and one set of entries on the cycle of M
+   fills it with any of them.
+3. *Back to the long cycle.* Voices entering at the start of these bars fill the cycle of M·q.
+
+If q does not divide the number of onsets, the rhythm can be read on the cycle of M alone. So the two
+answers agree on M·q pulses. The long cycle keeps the property of point 2, so another prime can follow.
+A finer argument, on the digits in base q, needs less: 72·q for every prime q larger than 24, and then any
+number of different primes larger than 24.
+
+**Play.** 13·12 = 156 pulses, as 12 bars of 13. For each of the 13 places choose four bars, numbered
+from 0, with the remainders 0, 1, 2 and 3 by 4: 0 1 2 3, or 4 1 10 7. Three voices play this rhythm and
+enter at bars 0, 4 and 8. Then keep one place only and tap its four bars on a cycle of 12.
+
+**Read.** G. Somlai, *Fuglede's conjecture on cyclic groups of square-free order: the case of rapidly
+growing prime factors*, [arXiv:2607.26534](https://arxiv.org/abs/2607.26534) (a preprint), Prop. 3.2
+p. 8 for point 1 and the remark p. 10 for point 2. The argument in full:
+[`../problems/fuglede-large-prime.md`](../problems/fuglede-large-prime.md), with the finer one. Lean (the
+finer argument): the outlines at the top of `SpectralDigits.lean` and `SpectralLargePrime.lean`.
+
+**Question.** In the rhythm above, one place has the bars 0 1 2 3 and another 4 1 10 7. Which spectrum do
+they share on the cycle of 12? And if one onset moves from bar 3 to bar 4, what do the three voices do?
+*Answer: 0 3 6 9. The place now has the bars 0 1 2 4, and 0 and 4 leave the same remainder by 4: in the
+cycle, three pulses are silent and three are struck twice.*
 
 ## What stays open
 

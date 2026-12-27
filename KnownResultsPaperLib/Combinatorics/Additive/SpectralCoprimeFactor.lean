@@ -36,6 +36,13 @@ namespace TilingCanons
 
 open ZMod Polynomial
 
+/-- `X ^ s = 1` reduces the exponents modulo `s`. -/
+theorem X_pow_sub_one_dvd_X_pow_sub_X_pow_mod {R : Type*} [CommRing R] (s m : ℕ) :
+    (X : R[X]) ^ s - 1 ∣ X ^ m - X ^ (m % s) := by
+  have h : (X : R[X]) ^ m - X ^ (m % s) = X ^ (m % s) * ((X ^ s) ^ (m / s) - 1 ^ (m / s)) := by
+    rw [one_pow, mul_sub_one, ← pow_mul, ← pow_add, Nat.mod_add_div]
+  exact h ▸ (sub_dvd_pow_sub_pow _ _ _).mul_left _
+
 section General
 
 variable {n : ℕ} [NeZero n]
@@ -50,6 +57,23 @@ theorem sum_stdAddChar_neg_eq_zero_iff (A : Finset (ZMod n)) (ξ : ZMod n) :
   rw [← dft_setRealWeight_eq_zero_iff_cyclotomic_dvd (Nat.div_dvd_of_dvd hg) hm0 A
     (ξ := ξ) (by rw [mem_gcdStratum_iff, Nat.div_div_self hg (NeZero.ne n)]), dft_apply]
   simp [setRealWeight_apply, apply_ite Complex.ofReal]
+
+/-- The sum of `|A(ξ)|²` over a set of frequencies, by the pairs of `A`. -/
+theorem sum_normSq_eq (A s : Finset (ZMod n)) :
+    ((∑ ξ ∈ s, Complex.normSq (∑ a ∈ A, stdAddChar (-(a * ξ))) : ℝ) : ℂ) =
+      ∑ x ∈ A ×ˢ A, ∑ ξ ∈ s, stdAddChar (ξ * (x.1 - x.2)) := by
+  rw [Finset.sum_comm, Complex.ofReal_sum]
+  refine Finset.sum_congr rfl fun ξ _ => ?_
+  rw [← Complex.mul_conj, map_sum, mul_comm, Finset.sum_mul_sum, Finset.sum_product]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+  rw [← AddChar.map_neg_eq_conj, neg_neg, ← AddChar.map_add_eq_mul]
+  ring_nf
+
+/-- The points of `A`, by their classes modulo a divisor of `n`. -/
+theorem card_eq_sum_class {s : ℕ} (hs : s ∣ n) (A : Finset (ZMod n)) :
+    A.card = ∑ y ∈ Finset.range s, (A.filter fun a => a.val % s = y).card :=
+  Finset.card_eq_sum_card_fiberwise fun _ _ => Finset.mem_coe.2 (Finset.mem_range.2
+    (Nat.mod_lt _ (Nat.pos_of_dvd_of_pos hs (NeZero.pos n))))
 
 /-- Two frequencies with the same base-`p` digit of index `v` that agree modulo `p ^ v` agree
 modulo `p ^ (v + 1)`. -/
@@ -83,6 +107,19 @@ theorem cyclotomic_dvd_of_isSpectralPair {A B : Finset (ZMod n)}
 theorem dvd_val_sub_iff {d : ℕ} (hd : d ∣ n) (a b : ZMod n) :
     d ∣ (a - b).val ↔ a.val % d = b.val % d :=
   (mem_grid_iff_dvd_val_sub hd).symm.trans ((mem_grid_iff_mod_eq hd).trans eq_comm)
+
+/-- The greatest common divisor `g` of a difference of the standard set of `S`: at each prime, `g` has
+its full exponent in `n`, or the next power is in `S`. -/
+theorem mem_of_mem_divSet_standard {S : Finset ℕ} {g : ℕ}
+    (hg : g ∈ divSet (spectrumStandardSet n S)) : g ∣ n ∧ ∀ p ∈ n.primeFactors, ∀ v, p ^ v ∣ g →
+      ¬ p ^ (v + 1) ∣ g → p ^ (v + 1) ∣ n → p ^ (v + 1) ∈ S := by
+  obtain ⟨hgn, hall⟩ := mem_divSet_spectrumStandardSet_iff.1 hg
+  refine ⟨hgn, fun p hp v h1 h2 h3 => ?_⟩
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  rw [hpp.pow_dvd_iff_le_factorization (ne_zero_of_dvd_ne_zero (NeZero.ne n) hgn)] at h1 h2
+  rw [hpp.pow_dvd_iff_le_factorization (NeZero.ne n)] at h3
+  obtain rfl : v = g.factorization p := by lia
+  exact (hall p hp).resolve_left (by lia)
 
 end General
 
@@ -122,17 +159,47 @@ theorem pow_card_levels_dvd [NeZero n] (hp : p.Prime) {k : ℕ} (hk : p ^ k ∣ 
   exact (Finset.prod_dvd_prod_of_subset _ _ _ (image_levels_subset hp hk A)).trans
     (prod_minFac_dvd_card A)
 
+/-- (T1), from enough prime powers `s` with `Φ_s` in the mask. -/
+theorem satisfiesT1_of_card_dvd [NeZero n] {A : Finset (ZMod n)} {T : Finset ℕ}
+    (hT : T ⊆ primePowCyclotomicDivisors A) (h : A.card ∣ ∏ s ∈ T, s.minFac) : SatisfiesT1 A :=
+  satisfiesT1_iff_nat.2 (Nat.dvd_antisymm
+    (h.trans (Finset.prod_dvd_prod_of_subset _ _ _ hT)) (prod_minFac_dvd_card A))
+
+/-- (T2) on `ℤ/p^k r`, `r` prime to `p`: a product of coprime prime powers has at most one factor
+that is a power of `p`, and the others divide `r`. -/
+theorem satisfiesT2_of_levels {k r : ℕ} [NeZero (p ^ k * r)] (hp : p.Prime) (hpr : p.Coprime r)
+    {A : Finset (ZMod (p ^ k * r))}
+    (h : ∀ S ⊆ primePowCyclotomicDivisors A, (S : Set ℕ).Pairwise Nat.Coprime →
+      (∀ s ∈ S, s ∣ r) → (S.Nonempty → cyclotomic (∏ s ∈ S, s) ℤ ∣ setMaskPoly A) ∧
+        ∀ i ∈ levels p k A, cyclotomic (p ^ i * ∏ s ∈ S, s) ℤ ∣ setMaskPoly A) :
+    SatisfiesT2 A := by
+  classical
+  refine satisfiesT2_iff.2 fun S hS hScop hne => ?_
+  have hsplit : ∀ s ∈ S, (∃ i ∈ levels p k A, s = p ^ i) ∨ s ∣ r := fun s hs => by
+    obtain ⟨hsn, hspp, hdvd⟩ := mem_primePowCyclotomicDivisors_iff.1 (hS hs)
+    refine ((hpr.pow_left k).isPrimePow_dvd_mul hspp).1 hsn |>.imp_left fun hs => ?_
+    obtain ⟨i, hik, rfl⟩ := (Nat.dvd_prime_pow hp).1 hs
+    exact ⟨i, mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h0 => hspp.ne_one (by simp [h0]), hik⟩, hdvd⟩,
+      rfl⟩
+  by_cases hP : ∃ i ∈ levels p k A, p ^ i ∈ S
+  · obtain ⟨i, hi, hiS⟩ := hP
+    rw [← Finset.mul_prod_erase S _ hiS]
+    refine (h _ ((Finset.erase_subset _ _).trans hS)
+      (hScop.mono (Finset.coe_subset.2 (Finset.erase_subset _ _))) fun s hs => ?_).2 i hi
+    obtain ⟨hsne, hsS⟩ := Finset.mem_erase.1 hs
+    refine (hsplit s hsS).resolve_left ?_
+    rintro ⟨j, hj, rfl⟩
+    exact Nat.not_coprime_of_dvd_of_dvd hp.one_lt
+      (dvd_pow_self p (Nat.one_le_iff_ne_zero.1 (mem_levels.1 hj).1.1))
+      (dvd_pow_self p (Nat.one_le_iff_ne_zero.1 (mem_levels.1 hi).1.1)) (hScop hsS hiS hsne)
+  · exact (h S hS hScop fun s hs => (hsplit s hs).resolve_left fun ⟨i, hi, hsi⟩ =>
+      hP ⟨i, hi, hsi ▸ hs⟩).1 hne
+
 end Levels
 
 section Coprime
 
 variable {p k r : ℕ} [NeZero (p ^ k * r)]
-
-omit [NeZero (p ^ k * r)] in
-theorem card_eq_sum_class (hr : 0 < r) (B : Finset (ZMod (p ^ k * r))) :
-    B.card = ∑ y ∈ Finset.range r, (B.filter fun b => b.val % r = y).card :=
-  Finset.card_eq_sum_card_fiberwise fun _ _ =>
-    Finset.mem_coe.2 (Finset.mem_range.2 (Nat.mod_lt _ hr))
 
 /-- A nonzero difference divisible by `r` has order `p ^ i` for some `i` from `1` to `k`. -/
 theorem exists_gcd_eq_of_dvd (hp : p.Prime) (hr : 0 < r) {x : ZMod (p ^ k * r)} (hx : x ≠ 0)
@@ -184,7 +251,7 @@ theorem card_eq_of_dvd_card (hp : p.Prime) (hr : 0 < r) (hpr : p.Coprime r)
   refine le_antisymm ?_ (Nat.le_of_dvd hA.card_pos
     ((hpr.symm.pow_right _).mul_dvd_of_dvd_of_dvd hrA
       (pow_card_levels_dvd hp (dvd_mul_right _ _) A)))
-  rw [h.card_eq, card_eq_sum_class hr B]
+  rw [h.card_eq, card_eq_sum_class (dvd_mul_left r (p ^ k)) B]
   refine (Finset.sum_le_card_nsmul _ _ _ fun y _ => card_class_le hp hr hpr h y).trans ?_
   simp
 
@@ -211,7 +278,7 @@ theorem cyclotomic_dvd_class (hp : p.Prime) (hr : 0 < r) (hpr : p.Coprime r)
   have hclass : ∀ y ∈ Finset.range r, (A.filter fun a => a.val % r = y).card =
       p ^ (levels p k A).card := by
     refine (Finset.sum_eq_sum_iff_of_le hle).1 ?_
-    rw [← card_eq_sum_class hr A, hcard]
+    rw [← card_eq_sum_class (dvd_mul_left r (p ^ k)) A, hcard]
     simp
   -- each class pairs with the standard set of the levels of `B`
   set S := (levels p k B).image (p ^ ·) with hS
@@ -356,5 +423,25 @@ theorem cyclotomic_mul_dvd_of_class (hp : p.Prime) (hr : 0 < r) (hpr : p.Coprime
   ring
 
 end Coprime
+
+/-- If `p ^ (v + 1)` does not divide the size of a spectral set, it has at most `p ^ v` elements for
+each class modulo the cofactor of `p`. -/
+theorem card_le_of_not_pow_dvd {N p k r v : ℕ} [NeZero N] (hN : N = p ^ k * r) (hp : p.Prime)
+    (hr : 0 < r) (hpr : p.Coprime r) {A B : Finset (ZMod N)} (h : ZMod.IsSpectralPair A B)
+    (hk : ¬ p ^ (v + 1) ∣ A.card) : B.card ≤ p ^ v * r := by
+  subst hN
+  have h0 : (levels p k A).card ≤ v := by
+    by_contra h0
+    exact hk ((pow_dvd_pow p (by lia)).trans (pow_card_levels_dvd hp (dvd_mul_right _ _) A))
+  rw [card_eq_sum_class (dvd_mul_left _ _) B]
+  refine (Finset.sum_le_sum fun y _ => (card_class_le hp hr hpr h y).trans
+    (Nat.pow_le_pow_right hp.pos h0)).trans ?_
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_comm]
+
+/-- A spectral set whose size is prime to `p` has at most as many elements as the cofactor. -/
+theorem card_le_of_not_dvd {N p k r : ℕ} [NeZero N] (hN : N = p ^ k * r) (hp : p.Prime)
+    (hr : 0 < r) (hpr : p.Coprime r) {A B : Finset (ZMod N)} (h : ZMod.IsSpectralPair A B)
+    (hk : ¬ p ∣ A.card) : B.card ≤ r := by
+  simpa using card_le_of_not_pow_dvd (v := 0) hN hp hr hpr h (by simpa using hk)
 
 end TilingCanons

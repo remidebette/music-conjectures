@@ -16,12 +16,14 @@ for n with prime factors p, each with exponent e = v_p(n) and cofactor r = n / p
   above this bound has no spectral rhythm.
 * `class p`: r divides k. Then every class modulo r holds p^m onsets, and (T1) and (T2) hold
   (`cyclotomic_dvd_class`, the same file; there for r a prime power).
-* `digits p`: p odd with p^2 exactly in n, k = p c with p ∤ c and r < p c. Two digits base p:
-  the levels of the pair match, a digit is erased, and the rhythm tiles with a complement
-  C_J × D, if every set of size c with a given spectrum in Z/r has a common complement D
-  (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8, a preprint;
-  `SpectralTwoDigitsTiling.lean`; the complements in Z/10 and Z/20 are in `SpectralNinety.lean`).
+* `digits p`: p odd, k = p^v c with p ∤ c, v >= 1 and r < p c. The levels of the pair in base p are
+  erased one at a time, and the rhythm tiles with a complement C × D, if every set of size c with a
+  given spectrum in Z/r has a common complement D (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4
+  pp. 5-8, a preprint; `SpectralDigitTiling.lean`).
 * `odd p`: n = 2^e p^(m+1) q with p < q odd primes, and k = p^m q (`SpectralOddSize.lean`).
+* `one p`: p odd, k = p c with p ∤ c, c < p s for every prime s that divides c, and the sets of size k
+  on p r pulses that share a spectrum have a common complement (`SpectralOneDigit.lean`).
+* `three`: n = p^a q^b s^d and k = p q s, with p < q < s primes (`SpectralThreePrimeSize.lean`).
 * `full`: k = n.
 
 The sizes that no step settles are printed as open, with the steps that would cover them.
@@ -31,6 +33,7 @@ Usage:
     python scripts/fuglede_three_primes.py --upto 400     orders with three primes, open sizes only
 """
 import argparse
+import math
 
 
 def factor(n):
@@ -55,6 +58,29 @@ def vp(p, k):
 
 def settled(n):
     return len(factor(n)) <= 2
+
+
+def common(n, k):
+    """Whether a step gives one complement for all the sets of size k with the same spectrum."""
+    if settled(n):
+        return True
+    f = factor(n)
+    if len(f) == 3 and k == math.prod(f):
+        return True
+    for p, e in f.items():
+        r, v = n // p ** e, vp(p, k)
+        c = k // p ** v
+        if k % r == 0:
+            return True
+        if p > 2 and settled(r) and (v == 0 or r < p * c):
+            return True
+    return any(one_digit(n, k, p) for p in f)
+
+
+def one_digit(n, k, p):
+    e, c = vp(p, n), k // p
+    return (p > 2 and e > 1 and vp(p, k) == 1 and all(c < p * s for s in factor(c))
+            and common(n // p ** (e - 1), k))
 
 
 def analyse(n):
@@ -89,8 +115,9 @@ def analyse(n):
         if step is None:
             for p, e in sorted(f.items()):
                 r = n // p ** e
-                if p > 2 and e == 2 and k % p == 0 and (k // p) % p and r < k:
-                    step = (f"digits {p}", f"c = {k // p}, Z/{r}")
+                c = k // p ** vp(p, k)
+                if p > 2 and k % p == 0 and r < p * c and settled(r):
+                    step = (f"digits {p}", f"c = {c}, Z/{r}")
                     break
         if step is None:
             odd = sorted(p for p in f if p > 2)
@@ -98,6 +125,13 @@ def analyse(n):
                 p, q = odd
                 if f[q] == 1 and k == p ** (f[p] - 1) * q:
                     step = (f"odd {p}", f"k = {p}^{f[p] - 1}*{q}")
+        if step is None and len(f) == 3 and k == math.prod(f):
+            step = ("three", "")
+        if step is None:
+            for p in sorted(f):
+                if one_digit(n, k, p):
+                    step = (f"one {p}", f"c = {k // p}, Z/{n // p ** (f[p] - 1)}")
+                    break
         out[k] = step or ("open", "")
     return out
 
