@@ -433,6 +433,37 @@ theorem card_frobeniusFixedSubring [IsAlgClosed K] (hp1 : p ≠ 1) {n : ℕ} (hn
   rfl
 
 omit horth in
+/-- An element of the product of the positive root groups that is in `N` is 1. -/
+theorem ChevalleyDatum.eq_one_of_mem_subgroupN {t : DynkinType} {ht : t.Valid}
+    (D : ChevalleyDatum t ht) (K : Type v) [Field K] {x : D.elementarySubgroup K}
+    (hx : (x : D.points K) ∈ D.positivePoints K)
+    (hN : x ∈ (D.elementaryTitsSystem K).subgroupN) : x = 1 := by
+  have h2 := (ChevalleyDatum.mem_subgroupN_iff _ K x).1 hN
+  have h3 := (ChevalleyDatum.mem_borelSubgroup_iff_mem_range_torusPoints_of_mem_weylSubgroup
+    _ K h2).1 (D.positivePoints_le_borelSubgroup K hx)
+  have h4 : (x : D.points K) ∈ (_ ⊓ _ : Subgroup _) := ⟨hx, h3⟩
+  rw [D.positivePoints_inf_range_torusPoints_eq_bot] at h4
+  exact Subtype.ext h4
+
+omit horth in
+/-- The fixed points of a Frobenius map in the product of the positive root groups are a finite
+`p`-group. -/
+theorem ChevalleyDatum.finite_isPGroup_positivePoints_inf_frobenius {t : DynkinType} {ht : t.Valid}
+    (D : ChevalleyDatum t ht) (p : ℕ) (K : Type v) [Field K] [ExpChar K p] [IsAlgClosed K]
+    (hp1 : p ≠ 1) {n : ℕ} (hn : n ≠ 0) :
+    Finite (D.positivePoints K ⊓ fixedSubgroup (D.frobenius p n K) : Subgroup _) ∧
+      IsPGroup p (D.positivePoints K ⊓ fixedSubgroup (D.frobenius p n K) : Subgroup _) := by
+  have := finite_frobeniusFixedSubring_of_ne_one K p hp1 _ hn
+  have h := D.map_positivePoints_eq_inf_fixedSubgroup_frobenius
+    (f := (frobeniusFixedSubring K p n).subtype) (Subring.range_subtype _)
+  have hB : IsPGroup p (D.positivePoints (frobeniusFixedSubring K p n)) := by
+    refine IsPGroup.of_card (n := n * (posRoots (t.rationalRootSystem ht)
+      (t.rationalBase ht)).ncard) ?_
+    rw [ChevalleyDatum.card_positivePoints, card_frobeniusFixedSubring p K hp1 hn, ← pow_mul]
+  rw [← h]
+  exact ⟨Set.Finite.image _ (Set.toFinite _), hB.map _⟩
+
+omit horth in
 /-- The unipotent fixed points are a finite `p`-group: they are fixed by a power of the Frobenius
 map. -/
 theorem finite_isPGroup_positivePoints_inf_fixedSubgroup [IsAlgClosed K] (hq : 1 < p ^ k) :
@@ -443,27 +474,14 @@ theorem finite_isPGroup_positivePoints_inf_fixedSubgroup [IsAlgClosed K] (hq : 1
   have hp1 : p ≠ 1 := by rintro rfl; simp at hq
   have hk : k ≠ 0 := by rintro rfl; simp at hq
   have hn : k * orderOf σ ≠ 0 := mul_ne_zero hk (orderOf_pos σ).ne'
-  have := finite_frobeniusFixedSubring_of_ne_one K p hp1 _ hn
-  have h := (t.scChevalleyDatum ht).map_positivePoints_eq_inf_fixedSubgroup_frobenius
-    (f := (frobeniusFixedSubring K p (k * orderOf σ)).subtype) (Subring.range_subtype _)
-  have hB : IsPGroup p ((t.scChevalleyDatum ht).positivePoints
-      (frobeniusFixedSubring K p (k * orderOf σ))) := by
-    refine IsPGroup.of_card (n := k * orderOf σ * (posRoots (t.rationalRootSystem ht)
-      (t.rationalBase ht)).ncard) ?_
-    rw [ChevalleyDatum.card_positivePoints, card_frobeniusFixedSubring p K hp1 hn, ← pow_mul]
+  obtain ⟨hfin, hB⟩ :=
+    (t.scChevalleyDatum ht).finite_isPGroup_positivePoints_inf_frobenius p K hp1 hn
   have hle : (t.scChevalleyDatum ht).positivePoints K ⊓
       fixedSubgroup (twistedPoints ht hσ p k K) ≤ (t.scChevalleyDatum ht).positivePoints K ⊓
         fixedSubgroup ((t.scChevalleyDatum ht).frobenius p (k * orderOf σ) K) :=
     inf_le_inf_left _ (t.fixedSubgroup_chevalleyGraphAut_comp_frobenius_le_fixedSubgroup_frobenius
       ht hσ p k K (pow_orderOf_eq_one σ))
-  constructor
-  · have : Finite ((t.scChevalleyDatum ht).positivePoints K ⊓ fixedSubgroup
-        ((t.scChevalleyDatum ht).frobenius p (k * orderOf σ) K) : Subgroup _) := by
-      rw [← h]
-      exact Set.Finite.image _ (Set.toFinite _)
-    exact Finite.of_injective _ (Subgroup.inclusion_injective hle)
-  · exact (h ▸ hB.map _ : IsPGroup p ((t.scChevalleyDatum ht).positivePoints K ⊓ fixedSubgroup
-      ((t.scChevalleyDatum ht).frobenius p (k * orderOf σ) K) : Subgroup _)).to_le hle
+  exact ⟨Finite.of_injective _ (Subgroup.inclusion_injective hle), hB.to_le hle⟩
 
 /-- The root groups of the group over an algebraically closed field, without orders. -/
 noncomputable def scRootGroups :
@@ -471,9 +489,12 @@ noncomputable def scRootGroups :
   (t.scChevalleyDatum ht).rootGroupsOf K (fun _ => ⟨1, by simp⟩) (Nat.zero_le _)
 
 theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
-    (twistedFixedPointData ht hσ p k K horth hq).FoldedRootGroups (scRootGroups ht K) p
-      (p ^ k) where
-  map_V {x} hx := by
+    (twistedFixedPointData ht hσ p k K horth hq).FoldedRootGroups (scRootGroups ht K)
+      (scRootGroups ht K).V p (p ^ k) := by
+  refine TitsSystem.FixedPointData.FoldedRootGroups.of_commute (R := scRootGroups ht K)
+    (map_V := ?_) (map_X := ?_) (eq_one := ?_) (commute := ?_) (conj_mem := ?_)
+    (conj_notMem := ?_) (isPGroup := ?_) (le_card := ?_)
+  · intro x hx
     have hle : (t.scChevalleyDatum ht).subsystemPoints
         (posRoots (t.rationalRootSystem ht) (t.rationalBase ht) \ (t.rationalBase ht).support) K ≤
         ((t.scChevalleyDatum ht).subsystemPoints (posRoots (t.rationalRootSystem ht)
@@ -491,20 +512,14 @@ theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
       rw [← (t.diagramRootPerm ht hσ).injective hi]
       exact simpleIndex_mem_support _
     exact hle hx
-  map_X {i x} hx := by
+  · intro i x hx
     change _ ∈ ((t.scChevalleyDatum ht).rootSubgroupPoints
       ((t.scChevalleyDatum ht).simpleRootOf K (nodePerm ht K σ i)) K).range
     rw [simpleRootOf_nodePerm ht hσ]
     exact twistedPoints_mem_range ht hσ p k K hx
-  eq_one {x} hx hN := by
-    have h1 := (ChevalleyDatum.mem_U_iff _ K x).1 hx
-    have h2 := (ChevalleyDatum.mem_subgroupN_iff _ K x).1 hN
-    have h3 := (ChevalleyDatum.mem_borelSubgroup_iff_mem_range_torusPoints_of_mem_weylSubgroup
-      _ K h2).1 ((t.scChevalleyDatum ht).positivePoints_le_borelSubgroup K h1)
-    have h4 : (x : (t.scChevalleyDatum ht).points K) ∈ (_ ⊓ _ : Subgroup _) := ⟨h1, h3⟩
-    rw [(t.scChevalleyDatum ht).positivePoints_inf_range_torusPoints_eq_bot] at h4
-    exact Subtype.ext h4
-  commute {i j} hij hne {x y} hx hy := by
+  · intro x hx hN
+    exact ChevalleyDatum.eq_one_of_mem_subgroupN _ K ((ChevalleyDatum.mem_U_iff _ K x).1 hx) hN
+  · intro i j hij hne x y hx hy
     obtain ⟨u, hu⟩ := hx
     obtain ⟨v, hv⟩ := hy
     refine Subtype.ext ?_
@@ -512,7 +527,7 @@ theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
       ((sameCycle_simpleRootOf_iff ht hσ K).2 ⟨j, hij, rfl⟩) K u.toAdd v.toAdd
     rw [Subgroup.coe_mul, Subgroup.coe_mul]
     refine Eq.trans (congrArg₂ _ hu.symm hv.symm) (Eq.trans this.eq (congrArg₂ _ hv hu))
-  conj_mem {s n} hn {x} hx := by
+  · intro s n hn x hx
     refine (ChevalleyDatum.mem_part_iff _ K _ _).2 ?_
     have hle : (t.scChevalleyDatum ht).subsystemPoints
         ((t.scChevalleyDatum ht).partRoots K
@@ -532,12 +547,11 @@ theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
       rw [hv] at h
       exact h
     exact hle ((ChevalleyDatum.mem_part_iff _ K _ _).1 (Subgroup.mem_sup_left hx))
-  conj_notMem {s n} hn {x} hx h1 := by
+  · intro s n hn x hx h1
     refine ChevalleyDatum.conj_notMem_subgroupB _ K ?_ (fun j hj => ?_) hx h1
     · rw [hn]; exact (twistedFixedPointData ht hσ p k K horth hq).weylHom_mul_self s
     · rw [hn]; exact (twistedFixedPointData ht hσ p k K horth hq).isLeftDescent_weylHom hj
-  isPGroup := by
-    have h := (finite_isPGroup_positivePoints_inf_fixedSubgroup ht hσ p k K hq).2
+  · have h := (finite_isPGroup_positivePoints_inf_fixedSubgroup ht hσ p k K hq).2
     refine h.of_injective (((((t.scChevalleyDatum ht).elementarySubgroup K).subtype.comp
       (Subgroup.subtype _)).comp (Subgroup.subtype _)).codRestrict _ fun x => ?_) ?_
     · exact ⟨(ChevalleyDatum.mem_U_iff _ K _).1 x.2, congrArg Subtype.val x.1.2⟩
@@ -545,7 +559,7 @@ theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
       exact Subtype.ext (Subtype.ext (Subtype.ext (congrArg
         (Subtype.val : ((t.scChevalleyDatum ht).positivePoints K ⊓ fixedSubgroup
           (twistedPoints ht hσ p k K) : Subgroup _) → _) hxy)))
-  le_card s := by
+  · intro s
     have hp1 : p ≠ 1 := by rintro rfl; simp at hq
     have hk : k ≠ 0 := by rintro rfl; simp at hq
     obtain ⟨f, hf, hfix⟩ := exists_injective_fixed ht hσ p k K horth

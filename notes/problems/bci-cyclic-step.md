@@ -210,7 +210,8 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (G2 q)` | exceptional | proved for `q > 4`; `q = 3` and `q = 4`: **hypothesis** | `simplePrimeOnce_lie_G2` (`BCIChevalleyLie`) |
 | `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_twistedE6`, `simplePrimeOnce_lie_trialityD4` (`BCITwistedLie`) |
 | `lie (suzuki m)`, `lie (reeG2 m)` | Suzuki groups `Sz(q)`, Ree groups `²G2(q)` | proved, all of them | `simplePrimeOnce_lie_suzuki`, `simplePrimeOnce_lie_reeG2` (`BCISuzukiRee`) |
-| `lie (reeF4 m)`, `lie tits` | Ree groups `²F4(q)`, Tits group | **hypothesis** | |
+| `lie (reeF4 m)` | Ree groups `²F4(q)`, `q > 2` | proved, all of them | `simplePrimeOnce_lie_reeF4` (`BCIReeF4Family`) |
+| `lie tits` | Tits group `²F4(2)'` | **hypothesis** | |
 
 *The identifications.* The index has the groups `PSp(2r, q)`, `r ≥ 3` and `q` even, under `B r q`. Tau Ceti does not identify its groups `B r q`, `r ≥ 3`, `D r q` and `twistedD r q` with groups of matrices.
 So a proof made with matrices needs one more statement, which is a known theorem: it is kept as a hypothesis with its own name.

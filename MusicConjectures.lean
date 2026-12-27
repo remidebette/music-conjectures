@@ -259,6 +259,15 @@ public import MusicConjectures.Chords.BCITwistedFamily
 public import MusicConjectures.Chords.BCITwistedLie
 public import MusicConjectures.Chords.BCIRankOne
 public import MusicConjectures.Chords.BCISuzukiRee
+public import MusicConjectures.Chords.BCIBasedFixedPoints
+public import MusicConjectures.Chords.BCIReeF4Table
+public import MusicConjectures.Chords.BCIReeF4Points
+public import MusicConjectures.Chords.BCIReeF4Commutators
+public import MusicConjectures.Chords.BCIReeF4Steinberg
+public import MusicConjectures.Chords.BCIReeF4SmallIndex
+public import MusicConjectures.Chords.BCIReeF4FixedPoints
+public import MusicConjectures.Chords.BCIReeF4RootGroups
+public import MusicConjectures.Chords.BCIReeF4Family
 public import MusicConjectures.Chords.BCITwistedNonsimple
 public import MusicConjectures.Chords.BCITwistedRootGroups
 public import MusicConjectures.Chords.BCITwistedWeyl
