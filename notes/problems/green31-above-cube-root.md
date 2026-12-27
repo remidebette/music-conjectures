@@ -258,6 +258,23 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
   `(ℤ / 2) ^ k`, one for each `t`, with pairwise disjoint differences: at most about `q`
   elements in all.
 
+- **Projecting a longer Teichmüller set.** The check matrix of the codes over `ℤ / 8` of Ilyas and
+  Yamada lists the Teichmüller elements of a Galois ring under a row of ones, so it is the set
+  `T` above. In the Galois ring `R` of `8 ^ (3 j)` elements `T` has `2 ^ (3 j)` elements, and its
+  image in a quotient `R / K ≅ (ℤ / 8) ^ (2 j)`, `K` a free submodule of rank `j`, would be a
+  Sidon set of `√n` elements if no two sums of pairs came to agree modulo `K`. By computer
+  (`scripts/sidon_teichmuller_projection.py`), for `j = 1` none of 400 submodules gives a Sidon
+  set (at least 4 agreeing pairs of sums), and for `j = 2` the image has between 414 and 954
+  agreeing pairs of sums over 120 submodules, where a random set of that size has about 528:
+  the projections collide as random sets do.
+- **Words over a Sidon alphabet.** The digits `0, 1, 3` have distinct sums below 8, so a set of
+  words over them whose sums (digit by digit) tell the pairs apart is a Sidon set of
+  `(ℤ / 8) ^ m`. Random words with deletions give about `(27 / 5) ^ (m / 3) ≈ 1.75 ^ m` of them
+  (two pairs agree in one position with probability `5 / 27`). A local search
+  (`scripts/sidon_alphabet_words.cpp`, lower bounds only) reaches 6, 12, 22, 41, 74, 136 for
+  `m = 2, …, 7`, a growth of about 1.83 for each letter, against `2 ^ m`; the same search
+  without the restriction reaches 40 in `(ℤ / 8) ^ 4`.
+
 ### Why exponent 8
 
 Every method above ends at the cube root exactly, and for one reason each time: 8 is the modulus
@@ -308,5 +325,8 @@ this note is the count of sums, `|S|² ≤ 2 n`.
   (1987), 39–43: Theorem 3.1, p. 42 (the constants, and the one for abelian groups of odd order).
 - A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, arXiv:2301.12878, p. 8
   (the cube root as the best general lower bound) and §8, question (3), p. 16.
+- N. Ilyas, M. Yamada, *Generalized extended Hamming codes over Galois ring of characteristic*
+  `2 ^ n`, arXiv:1310.5225 (Gakuto Int. Ser. Math. Sci. Appl. 34 (2011), 139–150): Definition 6, p. 4
+  (the check matrix), Theorem 4, p. 9 (minimum Lee weight 6).
 - B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
   Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).
