@@ -1,5 +1,5 @@
 name = "music-conjectures"
-defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "KnownResultsCslib", "CFSG", "PaperLibDropped"]
+defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "KnownResultsCslib", "CFSG", "Maroti", "PaperLibDropped"]
 
 [leanOptions]
 autoImplicit = false
@@ -38,6 +38,13 @@ name = "MusicConjectures"
 [[lean_lib]]
 name = "CFSG"
 globs = ["CFSG.Permutation.BurnsideSchur.+"]
+
+# Bochert's theorem on the index of a primitive group, one file from Mahdi JafariRaviz's
+# formalisation of the orders of primitive groups (Apache-2.0), ported to our Lean version,
+# Mathlib imports only (Maroti/README.md).
+[[lean_lib]]
+name = "Maroti"
+globs = ["Maroti.Alternating.Bochert"]
 
 # Declarations this repository uses that PaperLib dropped at release v4.37.0 (it keeps only what
 # its papers import): credited copies from its v4.36.0 tag (Apache-2.0), trimmed to what we use,

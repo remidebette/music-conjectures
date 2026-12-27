@@ -195,9 +195,10 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 - `T` of Lie type in characteristic `p`, `p` not a divisor of `n`: the stabiliser of a point in `T` contains a Sylow `p`-subgroup, so it is in a proper
   parabolic subgroup (Tits). A primitive prime divisor `r` of the largest factor `q^e − 1` of the order of `T` divides the order of no proper parabolic
   subgroup, nor the number of outer automorphisms. So `r` divides `n`, and only once the order of `G`. The exceptions to Zsigmondy's theorem are treated apart.
-- `T` of Lie type in characteristic `p`, `p` a divisor of `n`: for `p` odd, not complete here. If `c^(n/p)` is in `T`, that element fixes no point, while
-  the elements of the Frattini subgroup of a Sylow `p`-subgroup all fix one.
-- `T` alternating on other points than its own: Bochert's bound on the index of a primitive group, against the largest order of a permutation.
+- `T` of Lie type in characteristic `p`, `p` a divisor of `n`: for `p` odd, a plan only. If `c^(n/p)` is in `T`, that element fixes no point, while
+  the elements of the Frattini subgroup of a Sylow `p`-subgroup all fix one. This should leave `PSL(2, q)`, `PSL(3, q)`, `PSU(3, q)`, `PSp(4, q)` and `G2(3^f)`,
+  where the order of `c` is compared with the least number of points.
+- `T` alternating on other points than its own: Bochert's bound on the index of a primitive group (`Maroti.bochert`, `Maroti/`), against the largest order of a permutation.
 - `T` sporadic: the orders and the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, leave `M11` and `M12` on
   12 points, which have no element of order 12.
 - For `n` even, no odd power of `c` is in `T` (`IsFullCycle.pow_notMem_of_simple`): it is an odd permutation. So for `p = 2` and `n` even, `c` always acts on
