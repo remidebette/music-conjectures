@@ -31,22 +31,10 @@ theorem isTiling_of_card_of_inj {M : ℕ} [NeZero M] {A T : Finset (ZMod M)}
     (hcard : A.card * T.card = M)
     (hinj : ∀ a ∈ A, ∀ a' ∈ A, ∀ t ∈ T, ∀ t' ∈ T, a + t = a' + t' → a = a') : IsTiling A T := by
   classical
-  have hinj2 : Set.InjOn (fun q : ZMod M × ZMod M => q.1 + q.2) (A ×ˢ T : Finset _) := by
-    rintro ⟨a, t⟩ hat ⟨a', t'⟩ hat' heq
-    obtain ⟨ha, ht⟩ := Finset.mem_product.1 hat
-    obtain ⟨ha', ht'⟩ := Finset.mem_product.1 hat'
-    have h1 := hinj a ha a' ha' t ht t' ht' heq
-    simp only at heq
-    subst h1
-    exact Prod.ext rfl (add_left_cancel heq)
-  have himg : (A ×ˢ T).image (fun q : ZMod M × ZMod M => q.1 + q.2) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [Finset.card_image_of_injOn hinj2, Finset.card_product, hcard, ZMod.card]
-  rw [isTiling_iff_existsUnique]
-  intro s
-  have hs : s ∈ (A ×ˢ T).image (fun q : ZMod M × ZMod M => q.1 + q.2) := himg ▸ Finset.mem_univ s
-  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hs
-  exact ⟨q, ⟨hq, rfl⟩, fun q' ⟨hq', hsum⟩ => hinj2 hq' hq hsum⟩
+  refine (Fintype.bijective_iff_injective_and_card _).2 ⟨?_, by simp [hcard]⟩
+  rintro ⟨⟨a, ha⟩, t, ht⟩ ⟨⟨a', ha'⟩, t', ht'⟩ heq
+  obtain rfl := hinj a ha a' ha' t ht t' ht' heq
+  exact Prod.ext rfl (Subtype.ext (add_left_cancel heq))
 
 /-- The pairs of residues: `t ↦ (t mod P, t mod b)` is a bijection of `ℤ/P b`. -/
 theorem card_filter_modP_modB {P b : ℕ} [NeZero P] [NeZero b] (hPb : P.Coprime b)
@@ -91,14 +79,9 @@ theorem exists_isTiling_of_twoDigits (hpb : p.Coprime b) (hp2 : p ≠ 2)
     modP (p ^ (1 + 1)) b t * (invB p (1 + 1) b : ZMod (p ^ (1 + 1)))
   set y : ZMod (p ^ (1 + 1) * b) → ZMod b := fun t =>
     modB (p ^ (1 + 1)) b t * (invP (p ^ (1 + 1)) b : ZMod b)
-  have hrow : RowOrth A B x y (1 + 1) z w := rowOrth_coords hpb fun s hs s' hs' hne =>
-    h.symm.sum_stdAddChar_sub_eq_zero hs hs' hne
-  have hcol : RowOrth B A y x (1 + 1) w z := rowOrth_coords' hpb fun s hs s' hs' hne =>
-    h.sum_stdAddChar_sub_eq_zero hs hs' hne
-  have hlt : ∀ s < p, s < p ^ (1 + 1) := fun s hs =>
-    lt_of_lt_of_le hs (Nat.le_self_pow (by norm_num) p)
-  have hval : ∀ s < p, ((s : ℕ) : ZMod (p ^ (1 + 1))).val = s := fun s hs => by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (hlt s hs)]
+  obtain ⟨hrow, hcol⟩ : RowOrth A B x y (1 + 1) z w ∧ RowOrth B A y x (1 + 1) w z :=
+    rowOrth_of_isSpectralPair hpb h
+  have hval : ∀ s < p, ((s : ℕ) : ZMod (p ^ (1 + 1))).val % p = s := fun _ => val_natCast_mod
   -- the complement, from the levels
   have hmain : ∀ (C : Finset (ZMod (p ^ (1 + 1)))) (Y₀ : Finset (ZMod b)), C.card = p →
       (∀ a ∈ A, ∀ a' ∈ A, a ≠ a' → z a - z a' ∈ (C ×ˢ C).image (fun q => q.1 - q.2) →
@@ -127,7 +110,8 @@ theorem exists_isTiling_of_twoDigits (hpb : p.Coprime b) (hp2 : p ≠ 2)
       ((B.filter fun β => (w β).val % p = 0).image y) ?_ ?_
     · rw [Finset.card_image_of_injOn, Finset.card_range]
       intro s hs s' hs' hss
-      have := congrArg ZMod.val hss
+      have := congrArg (fun t => t.val % p) hss
+      dsimp only at this
       rwa [hval s (Finset.mem_range.1 hs), hval s' (Finset.mem_range.1 hs')] at this
     · intro a ha a' ha' haa hmem
       refine exists_isSpectralPair_of_pureOne_right hrow hcol hA hB hc hb hp2 hpB ha ha' haa ?_
@@ -143,8 +127,7 @@ theorem exists_isTiling_of_twoDigits (hpb : p.Coprime b) (hp2 : p ≠ 2)
       · right
         simp only at hcd
         rw [Ne, mod_eq_iff_dvd, ← hcd, ← mod_eq_iff_dvd, hval s₁ (Finset.mem_range.1 hs₁),
-          hval s₂ (Finset.mem_range.1 hs₂), Nat.mod_eq_of_lt (Finset.mem_range.1 hs₁),
-          Nat.mod_eq_of_lt (Finset.mem_range.1 hs₂)]
+          hval s₂ (Finset.mem_range.1 hs₂)]
         exact hss
   · -- level 1 in the rows: one free digit, the high one
     have hpA : PureOne A z := (pureOne_iff_not_pureOne hrow hcol hA hB hc hb).2 hpB
@@ -183,37 +166,22 @@ theorem card_dvd_of_twoDigits {N p b c : ℕ} [NeZero N] [hp : Fact p.Prime] [Ne
   subst hN
   classical
   have hB : B.card = p * c := by rw [← h.card_eq, hA]
-  set z := modP (p ^ (1 + 1)) b
-  set x := modB (p ^ (1 + 1)) b
-  set w : ZMod (p ^ (1 + 1) * b) → ZMod (p ^ (1 + 1)) := fun t =>
-    modP (p ^ (1 + 1)) b t * (invB p (1 + 1) b : ZMod (p ^ (1 + 1)))
-  set y : ZMod (p ^ (1 + 1) * b) → ZMod b := fun t =>
-    modB (p ^ (1 + 1)) b t * (invP (p ^ (1 + 1)) b : ZMod b)
-  have hrow : RowOrth A B x y (1 + 1) z w := rowOrth_coords hpb fun s hs s' hs' hne =>
-    h.symm.sum_stdAddChar_sub_eq_zero hs hs' hne
-  have hcol : RowOrth B A y x (1 + 1) w z := rowOrth_coords' hpb fun s hs s' hs' hne =>
-    h.sum_stdAddChar_sub_eq_zero hs hs' hne
-  have hρ : ∀ α < p, (((α : ℕ) : ZMod (p ^ (1 + 1)))).val % p = α := fun α hα => by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le hα (Nat.le_self_pow (by norm_num) p)),
-      Nat.mod_eq_of_lt hα]
+  obtain ⟨hrow, hcol⟩ := rowOrth_of_isSpectralPair (e := 1 + 1) hpb h
+  have hρ : ∀ α < p, ((α : ℕ) : ZMod (p ^ (1 + 1))).val % p = α := fun _ => val_natCast_mod
   have hclose : ∀ {X : Finset (ZMod b)} {Y : Finset (ZMod b)},
       X.card = c → ZMod.IsSpectralPair X Y → c ∣ b := by
     intro X Y hXc hXY
-    have hc_pos : 0 < c := by
-      by_contra h0
-      have : c = 0 := by omega
-      subst this; exact absurd hb (by simp)
-    have hne : X.Nonempty := Finset.card_pos.1 (by omega)
-    obtain ⟨T, hT⟩ := (hFug X hne).2 ((isSpectral_iff_zmod_isSpectral X).2 (ZMod.isSpectral_iff.2 ⟨Y, hXY⟩))
-    have hmul : X.card * T.card = b := by
-      have := Fintype.card_of_bijective hT
-      simpa [ZMod.card] using this
-    exact ⟨T.card, by rw [← hXc]; exact hmul.symm⟩
-  by_cases hpB : PureOne B w
+    have hne : X.Nonempty := Finset.card_pos.1 (Nat.pos_of_ne_zero fun h0 => hc (by
+      rw [← hXc, h0]; exact dvd_zero p))
+    obtain ⟨T, hT⟩ := (hFug X hne).2
+      ((isSpectral_iff_zmod_isSpectral X).2 (ZMod.isSpectral_iff.2 ⟨Y, hXY⟩))
+    exact ⟨T.card, by rw [← hXc, hT.card_mul_card]⟩
+  by_cases hpB : PureOne B
+      fun t => modP (p ^ (1 + 1)) b t * (invB p (1 + 1) b : ZMod (p ^ (1 + 1)))
   · obtain ⟨hcA, hcB, hrow'⟩ := erasure hrow hcol hA hB hc hb hp2 hpB hρ hp.out.pos
     obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcA hcB hc hrow'
     exact hclose (by rw [Finset.card_image_of_injOn hinj, hcA]) hsp
-  · have hpA : PureOne A z := (pureOne_iff_not_pureOne hrow hcol hA hB hc hb).2 hpB
+  · have hpA := (pureOne_iff_not_pureOne hrow hcol hA hB hc hb).2 hpB
     obtain ⟨hcB, hcA, hrow'⟩ := erasure hcol hrow hB hA hc hb hp2 hpA hρ hp.out.pos
     obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcB hcA hc hrow'
     exact hclose (by rw [Finset.card_image_of_injOn hinj, hcB]) hsp

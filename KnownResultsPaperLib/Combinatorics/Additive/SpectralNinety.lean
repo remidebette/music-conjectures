@@ -58,7 +58,7 @@ theorem card_le_of_not_pow_dvd {N p k r v : ℕ} [NeZero N] (hN : N = p ^ k * r)
   have h0 : (levels p k A).card ≤ v := by
     by_contra h0
     exact hk ((pow_dvd_pow p (by lia)).trans (pow_card_levels_dvd hp (dvd_mul_right _ _) A))
-  rw [card_eq_sum_class hr B]
+  rw [card_eq_sum_class (dvd_mul_left _ _) B]
   refine (Finset.sum_le_sum fun y _ => (card_class_le hp hr hpr h y).trans
     (Nat.pow_le_pow_right hp.pos h0)).trans ?_
   rw [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_comm]

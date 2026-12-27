@@ -35,16 +35,6 @@ leave: none for `p ^ a * q * r`; 15 on 90 pulses, 15 and 30 on 180.
 
 namespace TilingCanons
 
-/-- `p ^ a * s ^ b` has at most two prime factors. -/
-theorem card_primeFactors_pow_mul_pow_le {p s : ℕ} (hp : p.Prime) (hs : s.Prime) (a b : ℕ) :
-    (p ^ a * s ^ b).primeFactors.card ≤ 2 := by
-  refine (Finset.card_le_card fun t ht => ?_).trans (Finset.card_le_two (a := p) (b := s))
-  rw [Finset.mem_insert, Finset.mem_singleton]
-  have htp := Nat.prime_of_mem_primeFactors ht
-  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq htp hp).1 (htp.dvd_of_dvd_pow h1))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq htp hs).1 (htp.dvd_of_dvd_pow h1))
-
 /-- At most two primes are repeated in `m * q` if `m` has at most two prime factors. -/
 theorem card_sq_primeFactors_mul_prime_le {m q : ℕ} (hm0 : m ≠ 0) (hq : q.Prime)
     (hm : m.primeFactors.card ≤ 2) :

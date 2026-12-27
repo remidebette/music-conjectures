@@ -776,6 +776,16 @@ theorem rowOrth_coords' (hpb : p.Coprime b) {X Y : Finset (ZMod (p ^ e * b))}
   rw [cc, cc]
   congr 1 <;> congr 1 <;> ring
 
+/-- The two relations of a spectral pair, in coordinates. -/
+theorem rowOrth_of_isSpectralPair (hpb : p.Coprime b) {A B : Finset (ZMod (p ^ e * b))}
+    (h : ZMod.IsSpectralPair A B) :
+    RowOrth A B (modB (p ^ e) b) (fun t => modB (p ^ e) b t * (invP (p ^ e) b : ZMod b)) e
+      (modP (p ^ e) b) (fun t => modP (p ^ e) b t * (invB p e b : ZMod (p ^ e))) ∧
+    RowOrth B A (fun t => modB (p ^ e) b t * (invP (p ^ e) b : ZMod b)) (modB (p ^ e) b) e
+      (fun t => modP (p ^ e) b t * (invB p e b : ZMod (p ^ e))) (modP (p ^ e) b) :=
+  ⟨rowOrth_coords hpb fun _ hs _ hs' => h.symm.sum_stdAddChar_sub_eq_zero hs hs',
+    rowOrth_coords' hpb fun _ hs _ hs' => h.sum_stdAddChar_sub_eq_zero hs hs'⟩
+
 /-- **The image modulo `b` of a spectral set of `ℤ/p^e b` is spectral**, if `p` is odd and does
 not divide its size. -/
 theorem isSpectral_image_modB_pow (hp2 : p ≠ 2) (hpb : p.Coprime b)
@@ -791,8 +801,7 @@ theorem isSpectral_image_modB_pow (hp2 : p ≠ 2) (hpb : p.Coprime b)
   -- the coordinates
   set v := (invB p e b : ZMod (p ^ e))
   set v' := (invP (p ^ e) b : ZMod b)
-  have hrow := rowOrth_coords hpb (X := A) (Y := B) fun s hs s' hs' hne =>
-    h.symm.sum_stdAddChar_sub_eq_zero hs hs' hne
+  have hrow := (rowOrth_of_isSpectralPair hpb h).1
   have hsum := sum_cc_eq_zero hp2 hk h.card_eq e _ _ hrow
   set w : ZMod b := v'
   have hw : IsUnit w := by

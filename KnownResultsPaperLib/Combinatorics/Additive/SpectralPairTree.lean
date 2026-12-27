@@ -416,7 +416,7 @@ theorem bound_le (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
   | crowded p r α =>
     obtain ⟨hp, hpr, hr, hα, hαp, hlt⟩ := hf
     refine absurd hlt (not_lt.2 ?_)
-    rw [← hk s, card_eq_sum_class_of_dvd hr (V s), ← smul_eq_mul, ← Finset.card_range r,
+    rw [← hk s, card_eq_sum_class hr (V s), ← smul_eq_mul, ← Finset.card_range r,
       ← Finset.sum_const, Finset.card_range]
     refine Finset.sum_le_sum fun y hy => ?_
     have h := card_class_modEq_of_mul hp hpr hr (cyclotomic_dvd_of_any (α := α) hc (hV s) hr h2)

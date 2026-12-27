@@ -267,7 +267,7 @@ theorem exists_isTiling_of_card_eq_pow_mul (hp : p.Prime) (hq : q.Prime) (hp2 : 
     exact Nat.dvd_of_mul_dvd_mul_left (hpn i) (pow_succ p i ▸ h2)
   have hlt := Finset.sum_lt_sum (s := Finset.range (p ^ i)) (fun r _ => hle r)
     ⟨a.val % p ^ i, by simpa using Nat.mod_lt _ (hpn i), hsmall a ha a' ha' hpa hpa2⟩
-  rw [← card_eq_sum_class_of_dvd ((hpm hi).trans (dvd_mul_left _ _)) A, Finset.sum_const,
+  rw [← card_eq_sum_class ((hpm hi).trans (dvd_mul_left _ _)) A, Finset.sum_const,
     Finset.card_range, smul_eq_mul, hcard, ← mul_assoc, ← pow_add, Nat.add_sub_cancel' hin] at hlt
   exact lt_irrefl _ hlt
 

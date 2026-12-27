@@ -70,7 +70,7 @@ theorem pairsDvd_le_of_standard {m : ℕ} (hm : m ∣ n) [NeZero m] {S : Finset 
   have hm0 : 0 < m := NeZero.pos m
   have hk0 : 0 < k := Nat.pos_of_ne_zero (right_ne_zero_of_mul (NeZero.ne (m * k)))
   rw [Nat.mul_div_cancel_left _ hm0, ← card_spectrumStandardSet hS,
-    pairsDvd_eq_sum_sq (dvd_mul_left k m), card_eq_sum_class_of_dvd (dvd_mul_left k m) A,
+    pairsDvd_eq_sum_sq (dvd_mul_left k m), card_eq_sum_class (dvd_mul_left k m) A,
     Finset.mul_sum]
   set C := spectrumStandardSet m S
   have hC : 0 < C.card := by
@@ -132,7 +132,7 @@ theorem le_pairsDvd_even {s : ℕ} (hs : s ∣ n) (A : Finset (ZMod n)) :
   set a := A.card / s
   set b := A.card % s
   set f : ℕ → ℕ := fun y => (A.filter fun x => x.val % s = y).card
-  have hsum : ∑ y ∈ Finset.range s, f y = A.card := (card_eq_sum_class_of_dvd hs A).symm
+  have hsum : ∑ y ∈ Finset.range s, f y = A.card := (card_eq_sum_class hs A).symm
   have hsq : ∑ y ∈ Finset.range s, f y ^ 2 = pairsDvd A s := (pairsDvd_eq_sum_sq hs A).symm
   have hsum_ineq : ∀ y ∈ Finset.range s,
       (2 * a + 1 : ℤ) * f y - a * (a + 1) ≤ (f y : ℤ) ^ 2 := by

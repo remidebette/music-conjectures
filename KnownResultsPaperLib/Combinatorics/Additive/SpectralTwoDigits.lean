@@ -2,6 +2,7 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
 public import KnownResults.Analysis.Matrix.EqualProjections
+public import TauCeti.LinearAlgebra.Trace.Idempotent
 
 /-!
 # Spectral pairs with two base-`p` digits: the levels match
@@ -62,12 +63,8 @@ theorem exists_trace_eq_mul_nat {ι : Type*} (s : Finset ι) (G : ι → ι → 
     rw [show ∑ a ∈ s, G i a / k * (G a j / k) = (∑ a ∈ s, G i a * G a j) / k ^ 2 by
       rw [Finset.sum_div]; exact Finset.sum_congr rfl fun _ _ => by ring, this]
     field_simp
-  have he : IsIdempotentElem P.mulVecLin := by
-    unfold IsIdempotentElem
-    rw [← sq, ← Matrix.mulVecLin_pow, sq, hP]
-  have htr := (LinearMap.IsIdempotentElem.isProj_range _ he).trace
-  rw [Matrix.trace_mulVecLin_eq] at htr
-  refine ⟨Module.finrank ℂ (LinearMap.range P.mulVecLin), ?_⟩
+  have htr := Matrix.IsIdempotentElem.trace_eq_rank (e := P) hP
+  refine ⟨P.rank, ?_⟩
   rw [← htr, Matrix.trace]
   simp only [Matrix.diag, P, Matrix.of_apply]
   rw [Finset.sum_coe_sort s (fun a => G a a / k), ← Finset.sum_div]

@@ -265,6 +265,16 @@ theorem primeFactors_pow_mul_pow (hp : p.Prime) (hq : q.Prime) {k e : ℕ} (hk :
 
 end TwoPrimes
 
+/-- `p ^ a * s ^ b` has at most two prime factors. -/
+theorem card_primeFactors_pow_mul_pow_le {p s : ℕ} (hp : p.Prime) (hs : s.Prime) (a b : ℕ) :
+    (p ^ a * s ^ b).primeFactors.card ≤ 2 := by
+  refine (Finset.card_le_card fun t ht => ?_).trans (Finset.card_le_two (a := p) (b := s))
+  rw [Finset.mem_insert, Finset.mem_singleton]
+  have htp := Nat.prime_of_mem_primeFactors ht
+  rcases htp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors ht) with h1 | h1
+  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq htp hp).1 (htp.dvd_of_dvd_pow h1))
+  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq htp hs).1 (htp.dvd_of_dvd_pow h1))
+
 /-- **Fuglede's conjecture on a pulse cycle of `p ^ k * q` pulses**, `p ≠ q` primes: a nonempty
 rhythm tiles the cycle if and only if it is spectral. -/
 theorem fugledeOnClock_prime_pow_mul_prime {p q k : ℕ} [NeZero (p ^ k * q)] (hp : p.Prime)
