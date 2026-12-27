@@ -13,7 +13,8 @@ notes on square and on hexagonal pads (proved). They do not link all Hamiltonian
 vertex-transitive graph (proved: a graph on 120 vertices). They do when every vertex has at least n/2
 neighbours, the paper's conjecture (proved, after an outside proof). Whether a crossing on every Hamiltonian path is
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
-for graphs of any size under either of two added hypotheses.
+for graphs of any size under either of two added hypotheses, for wheels of any size and for eight families of
+graphs of any size.
 
 ## The question
 
@@ -171,10 +172,16 @@ paths under Ore's condition, that the degrees of two non-neighbours add up to at
   *shadow* of a path P of G + uv a Hamiltonian path of G with at most 2 steps out of P. The shadows of two
   paths one backbite apart differ by at most 2 + 1 + 2 = 5 steps, and under the crossing property paths that
   differ by at most 5 steps are linked (table below). So only the tables for up to 6 joints are used.
-- **It gives more than Ore's condition** (`CrossingProperty.backbiteLinked_of_shadows`,
-  `CrossingProperty.backbiteLinked_of_sup_edge`): if G has the crossing property, the paths of G + uv are all
-  linked, and every path of G + uv has a shadow (for example because the degrees of u and v add up to at
-  least n), then the paths of G are all linked.
+- **Shadows come from crossings** (`HasCrossing.exists_shadow`). If G + uv has the crossing property too, a
+  path of G + uv closes into a cycle at its crossing, and opening the cycle at uv gives the shadow. So
+  between two graphs with the crossing property that differ by one edge, if the paths of the larger are all
+  linked, so are those of the smaller (`CrossingProperty.backbiteLinked_of_edge`). Ore's condition is kept
+  when edges are added, so this is all that is needed.
+- **Only the full graphs matter** (`CrossingProperty.backbiteLinked_of_full`). Call a graph *full* when it has
+  the crossing property and loses it whenever an edge is added. If the paths of every full graph are linked,
+  so are those of every graph with the crossing property.
+- **The larger graph may also lose the property** (`CrossingProperty.backbiteLinked_of_sup_edge`): when the
+  degrees of u and v add up to at least n, the shadows exist all the same.
 
 ### Two stronger statements
 
@@ -214,7 +221,12 @@ path without joints is the loop with one edge left out. The chain, file by file:
 | crossing property, and the step from k to k + 1 joints for k ≥ 6 | all paths linked | `CrossingProperty.backbiteLinked_of_step_six` |
 | crossing property, and one cycle as a hub (below) | all paths linked | `BackbiteSpread.lean`, `CrossingProperty.backbiteLinked_of_hub` |
 | two crossings on every path, at least n − 8 places apart | all paths linked | `backbiteLinked_of_far_crossings` |
-| crossing property, all paths of G + uv linked, each with a shadow in G | all paths linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_shadows` |
+| crossing property on G and on G + uv, paths of G + uv linked | all paths of G linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_edge` |
+| crossing property, and all paths linked on the full graphs that contain G | all paths linked | `CrossingProperty.backbiteLinked_of_full` |
+| crossing property, and all paths linked without one of two twins | all paths linked | `BackbiteTwins.lean`, `CrossingProperty.backbiteLinked_of_twins` |
+| crossing property, a vertex joined to all others, and all paths linked without it | all paths linked | `BackbiteCone.lean`, `CrossingProperty.backbiteLinked_of_centre` |
+| a loop of any length and a vertex joined to all of it (a wheel) | crossing property, and all paths linked | `IsLoop.crossingProperty_wheel`, `IsLoop.backbiteLinked_wheel` |
+| a small graph passes a finite check | all paths linked on every graph got by replacing chosen vertices by groups of twins | `BackbitePatterns.lean`, `Pattern.backbiteLinked_of_check` |
 | crossing property, at most 8 vertices | all paths linked | `CrossingProperty.backbiteLinked_of_card_le_eight` |
 
 - **Up to two joints.** Join an end of the path to its other neighbour in D: one or two such backbites give a
@@ -234,6 +246,37 @@ path without joints is the loop with one edge left out. The chain, file by file:
   that leaves T whole. Such a crossing makes the common stretch longer (`IsLoop.grow_of_crossing`), so every
   path is linked to D. This does not settle the crossing statement: the added hypothesis says where
   crossings fall.
+
+### One step is half the octave (`BackbiteLadder.lean`)
+
+**On any even number n of notes, let the steps be a and n/2, with a neither 0 nor n/2: backbites link all
+rows** (`backbiteLinked_zmod_half`; for any commutative group, `backbiteLinked_circulantGraph_half`). These
+graphs are closed ladders: the steps a are the rails, the half octaves the rungs. If the steps a reach every note, the rails form one
+ring and the ladder is twisted (a Möbius ladder); if they reach half of the notes, n/2 being odd, there are two rings (a
+prism); otherwise there is no row at all. The Lean theorem is about ladders in general
+(`IsLadder.backbiteLinked`), so it has every prism, with n/2 even too.
+
+- **Fewer rungs.** Inside a row, a note misses exactly one of its three neighbours. Let s be the first note and
+  w its other neighbour by rail, the one that does not follow it. If w is reached by its rung, the backbite from s
+  to w removes that rung. If w is the last note, the row is closed and turns open at a rung. Following the forced
+  notes from s leaves two more forms, which become one of the first two after one backbite, and rows with
+  at most one rung.
+- **One rung, one ring.** The row is then within one step of the ring of rails, and `loopsLinked_two` ends the proof.
+- **One rung, two rings.** Cut a rail and its image half an octave away, and join the two rings by the rungs at the cut. A
+  row with one rung is within two steps of the ring so made at either side of that rung. Two rings cut at
+  neighbouring rails differ by three edges, so their rows are linked; go round the ladder.
+
+**Triads under three equally spaced moves** (`BackbiteLadderTriads.lean`, `backbiteLinked_triad`). Let the major triad on r
+move to the minor triads on r + k − d, r + k and r + k + d. The middle move gives the rungs, the other two the rails: backbites link
+all paths, for every n. The graph is connected when d is coprime to n; there is then one ring for n odd, two for n even. On 12
+notes, C major to A, E and B minor is an example (k = 4, d = 5), or to F, C and G minor (k = 0, d = 5). P, L and R are not
+equally spaced; Theorem A covers them. Up to multiplying the note clock and transposition there is one such
+kind for each n. A program (`scripts/backbite_ladders.py`) that looks for rungs in every way, and not only as one of the moves, finds no other triad graph that is
+a closed ladder, from 5 to 40 notes (enumeration, not proof). That these graphs are prisms (n even) and Möbius
+ladders (n odd) is known: Hladnik, Marušič and Pisanski, *Cyclic Haar graphs*, Discrete Math. 244 (2002), pp. 139–140.
+
+The proof uses the ladder all along: with two steps in general a note has four neighbours and misses two, and much
+less is forced.
 
 ## Computed, not proved
 
@@ -274,6 +317,33 @@ One group under backbites in every case:
 **Cycles as stations** (`--cycles`). Every path of the 24 triads is at most 4 backbites from one with joined
 ends, and every path of the 12 notes on square pads at most 2. The Petersen and Coxeter graphs have no
 Hamiltonian cycle and still one group.
+
+### Two steps and three moves, on more notes (`scripts/backbite_steps.cpp`)
+
+A *row* is a Hamiltonian path of the notes. The program keeps rows up to transposition, inversion and
+reading backwards, about 4n times fewer, and checks that chains of backbites also give every transposition and
+inversion. Pairs of steps are counted up to multiplying the note clock by a number coprime to n, the triples of
+moves of the triads up to that and transposition.
+
+| Graphs | Note clocks | Kinds | Linked | Largest |
+|---|---|---|---|---|
+| two steps, connected | 5 to 33 notes | 205 | all | 33 notes, steps 1 and 3: 3 621 122 rows up to symmetry |
+| triads under three moves, connected | 5 to 31 notes | 136 | all | 30 notes: 394 368 paths up to symmetry |
+
+- **On 24 notes**: 14 pairs of steps and 11 triples of moves, all linked, by enumeration and not by sampling.
+- **What was already known**: the paper's Corollary 1.2 covers one pair for each n, steps 1 and 2 up to a multiplier (29 of
+  the 205). The crossing property holds for 12 of the 205 pairs, none past 14
+  notes, and for 2 of the 136 triples, on 5 and 7 notes. So the
+  theorems on crossings, and those on degrees, say nothing for more notes: four neighbours are too few.
+- **Closed rows are near.** From any row at most 8 backbites lead to one with joined ends when
+  there are four neighbours (184 kinds). With three (one step is half the octave, 21 kinds) the number grows with n, to 14.
+  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), and so are 27 of the 136 kinds of triples,
+  one for each n from 5 to 31.
+- **No stuck half found** (`scripts/backbite_band.cpp`). The vertex-transitive counterexample above is made of two halves whose
+  free end never leaves its half. The same was looked for on bands of consecutive notes: all paths of every band of
+  the triads with moves 0, a, b (a at most 6, b at most 13) and up to 30 notes, and for two steps on bands of up to
+  50 notes, with all paths where there are few enough and by random walks elsewhere. None, while the program finds those of the counterexample, of 26 paths, from 10 layers on. A band
+  of another shape, or a longer one, is not excluded.
 
 ### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
@@ -398,24 +468,121 @@ T whole, for every longest stretch T. All graphs with the crossing property:
 - For large graphs we expect the program's hypothesis to fail often: if T is long, both ends of a path can have
   all their neighbours in T. Not tested.
 
-### Which graphs are reached one edge at a time (`scripts/backbite_chain.cpp`)
+### The full graphs (`scripts/backbite_chain.cpp`)
 
-Graphs with the crossing property on which Ore's condition fails. From such a graph, add edges one at a time,
-keeping the crossing property, until Ore's condition holds: then `BackbiteOre.lean` applies on the way back
-down. An edge uv may be added *by degrees* (the degrees of u and v add up to at least n) or *by shadows*
-(every path that uses uv has a shadow).
+Graphs with the crossing property on which Ore's condition fails. *Reached*: edges can be added one at a time,
+keeping the crossing property, until Ore's condition holds; `BackbiteOre.lean` then links all paths.
 
-| vertices | graphs | reached by degrees | reached by shadows | left |
-|---|---|---|---|---|
-| 8 | 227 | 126 | 165 | 62 |
-| 9 | 1 332 | 1 032 | 1 133 | 199 |
-| 10 | 16 982 | 16 019 | 16 289 | 693 |
+| vertices | graphs | reached | full |
+|---|---|---|---|
+| 8 | 227 | 177 | 12 |
+| 9 | 1 332 | 1 160 | 27 |
+| 10 | 16 982 | 16 347 | 46 |
 
-- Adding an edge can lose the crossing property, even when the two degrees add up to n: on 10 vertices, for
-  54 594 of the 229 624 pairs, in 15 326 graphs. This is why the induction does not close under the crossing
-  property alone.
-- The two graphs without a hub are reached by shadows, not by degrees (a second program that shares no code
-  agrees). So on 10 vertices every graph with the crossing property has a hub or is reached.
+(The complete graph is not counted as full. A second program that shares no code, and searches
+over sets of vertices and not over paths, finds the same 12, 27 and 46.)
+
+- So on 10 vertices the crossing statement, for 145 343 graphs, comes down to 46.
+- **In standard words**: the edge-maximal graphs with the crossing property. "Full" is our own word: no usual
+  name was found, nor the notion in Mathlib, Tau Ceti or PaperLib. The same idea for another property: the graphs
+  that are not Hamiltonian and become so with any edge more (L. Clark and R. Entringer, "Smallest maximally
+  nonhamiltonian graphs", Period. Math. Hungar. 14 (1983), p. 57).
+- **What they look like.** Many are made of three vertices joined in a triangle and three beads, each bead
+  joined to its own two of the three; a bead is often a few vertices all joined to each other, or a path. This is so
+  for 5 of the 12, 11 of the 27 and 17 of the 46. More generally, in 10 of 12, 22 of 27 and 39 of 46 one can
+  take away k ≥ 3 vertices and leave exactly k pieces: every Hamiltonian cycle then goes in turn through the
+  k vertices and the k pieces. (A Hamiltonian graph never leaves more than k pieces: V. Chvátal, "Tough
+  graphs and Hamiltonian circuits", Discrete Math. 5 (1973), toughness p. 216 and Proposition 2.1, p. 219. So the
+  toughness of these graphs is exactly 1, and the k vertices are a set that attains it. In Lean: `SimpleGraph.IsTough` and
+  `IsHamiltonian.isTough_one` in PaperLib, AI-written and agent-reviewed, and
+  `IsHamiltonian.card_connectedComponent_induce_compl_le` in Tau Ceti.)
+- **The others** (2, 5 and 7) have no such place with k ≥ 3:
+
+| graph6 | what it is |
+|---|---|
+| `G@UeF{`, `H?LTEB~`, `I?CidB?~w` | the wheel: a cycle and a vertex joined to all of it |
+| `HBYKnB~`, `H_Ku^f~`, `I]?GX~N~w` | a full graph with one vertex fewer (`GBYKn?`, `G_Ku^c`, `H]?GX~N`), and a vertex joined to all of it |
+| `GKL\][`, `IKKy\|^Nrw` | 4 (or 6) vertices all joined to each other, and two pairs of joined vertices outside, each of the four joined to half of them |
+| `HKCiSNo` | 9 vertices, 14 edges: one vertex with four neighbours, the others with three |
+| `HK_^J\|~` | 9 vertices, 22 edges: with its two pairs of twins merged, 7 vertices |
+| `I@U^FB\`Fw` | a triangle, each corner joined to one of three separate vertices; three more vertices, two of them twins, joined to these three and to a tenth vertex, itself joined to the triangle |
+| `I@rEN_~Nw` | 10 vertices, 25 edges: with its three pairs of twins merged, 7 vertices |
+| `IKa@x\|^Vw` | a vertex joined to three separate vertices, which are joined to four others all joined to each other; two more joined vertices, each joined to its own two of the four |
+| `IoCZC\|~^w` | 10 vertices, 27 edges: with its three twins and its two twins merged, 7 vertices |
+
+- **Beads can have any size: twins** (`BackbiteTwins.lean`). Two vertices are twins when they are joined and have
+  the same other neighbours. On a graph with the crossing property, if the paths are linked without one of two
+  twins, they are linked with it (`CrossingProperty.backbiteLinked_of_twins`). So if H has at most 8 vertices,
+  and every word in its vertices spelled by a path has a crossing (a finite check), backbites link all
+  Hamiltonian paths of every graph got from H by replacing chosen vertices by groups of twins of any sizes
+  (`IsBlowUp.backbiteLinked_of_card_le_eight`). Proved this way: **the triangle with three beads, of any
+  sizes** (`backbiteLinked_ringThree`), and the same with four and four (`backbiteLinked_ringFour`).
+- **More families of any size** (`BackbitePatterns.lean`, `BackbiteFamilies.lean`). A finite check on a small graph,
+  proved correct in Lean, gives all the graphs got from it by replacing chosen vertices by groups of twins of any
+  sizes. It has two parts: every word spelled by a path has a crossing; and the Hamiltonian cycles of
+  the small graph lie within seven edges of a few of them, themselves in a chain with steps of at most seven. The small
+  graph may have more than 8 vertices. Up to isomorphism the full graphs give seven such patterns with at most 8
+  vertices: the rings of three and of four beads, and five others. With **the ring of five beads**
+  (`backbiteLinked_ringFive`) they make eight families.
+- **How many full graphs are reached in Lean** (which graph belongs to which family is found by
+  `scripts/backbite_patterns.py`, not proved):
+
+  | vertices | full | in one of the eight families | or a wheel | pass the check |
+  |---|---|---|---|---|
+  | 8 | 12 | 7 | 8 | 12 |
+  | 9 | 27 | 10 | 11 | 27 |
+  | 10 | 46 | 15 | 16 | 46 |
+
+  The last column: the kernel ran the check on each graph, or on the graph with its twins merged, and accepted all
+  85. For the graphs outside the families only the general theorem is kept in the library, not these runs, which take about
+  ten minutes and settle one graph or one more family each. Reducing the 145 343 graphs on 10 vertices to these 46 is
+  still a computation, so the crossing statement on 9 and 10 vertices is computed, not proved.
+- **A centre** (`BackbiteCone.lean`), a vertex a joined to all the others. The Hamiltonian cycles are the
+  Hamiltonian paths of the rest, closed through a, and a backbite of such a path is one of the cycle opened next to
+  a. So if G has the crossing property and all paths are linked without a, they are linked in G. In particular
+  **wheels of any size**. The crossing property has to be asked of G: when the graph without a has it, G
+  has it for 648 of 730 graphs on 8 vertices and 6 060 of 6 274 on 9 (computed).
+- **The reverse**: if G has the crossing property and its rest without a has a Hamiltonian path, are the paths of the
+  rest linked? No counterexample when the rest has 8 vertices (1 286 graphs, 638 of them without the crossing
+  property) or 9 (19 039 graphs, 12 979 without); computed, one program. Not proved.
+- In 7 of the 12, 18 of the 27 and 31 of the 46, some vertex can be replaced by any number of twins with
+  the crossing property kept (computed, one program). The crossing property does not always pass from a graph to
+  the graph without a twin, nor back: twins do not reduce the crossing statement to graphs without twins.
+- **Rings of any number of beads, by hand** (below). Among the 46: three with 4 beads and one with 5.
+- **Adding an edge to a full graph.** An edge can always be added so that every path has a shadow and all paths
+  stay linked, but the crossing property is lost, and with it the theorem for the next edge down.
+- Before the shadows were taken from crossings, adding by degrees or by turning one stretch left 62, 199 and
+  693 graphs. On all of these but 13 of the 693, whichever edge is added, all paths are
+  linked in the larger graph; on the 13, all edges but one will do.
+- Adding an edge can lose the crossing property even when the two degrees add up to n: on 10 vertices, for
+  54 594 of the 229 624 pairs, in 15 326 graphs.
+- The two graphs without a hub are reached. So on 10 vertices every graph with the crossing property has a hub or
+  is reached.
+
+### Rings of k beads, by hand
+
+Take k ≥ 3 vertices h₁, ..., h_k, all joined to each other, the *hubs*, and k *beads* B₁, ..., B_k: B_i is a group
+of vertices, of any size, all joined to each other and to h_i and h_{i+1} (h_{k+1} = h₁). *Backbites link
+all Hamiltonian paths.* For k = 3, 4 and 5 this is proved in Lean; for all k the argument is on paper only.
+
+1. **Every Hamiltonian path has a crossing.** Let s and t be its ends. Between two hubs the path stays in one
+   bead, so it has k or k + 1 stretches in beads, never two in a row.
+   - *k + 1 stretches.* Hubs and stretches alternate. Each inner stretch takes the bead between its two hubs, so the
+     hubs come in the order of the ring, say h₁, ..., h_k, and B_k is left for the ends. If s and t are both in B_k,
+     they are joined. If only s is, t is in B_{k−1} (it is next to h_k). Then s is joined to h_k and t to
+     the vertex before h_k, which is in B_{k−1} too: a crossing. The case of t is the same.
+   - *k stretches, a hub at one end.* The hubs come in the order of the ring again, the other end is in the bead
+     left, and that bead is joined to the first hub: the ends are joined.
+   - *k stretches, two hubs g, g' in a row.* The hubs before and after form two arcs of the ring. The ends s and t
+     are in the two beads left, which lie between the arcs. The bead of s touches the first hub of the path, so
+     its other hub is an end of the second arc; the bead of t touches the last hub, so its other hub is an
+     end of the first. When both arcs have two hubs or more, s is thus joined to g' and t to g; when an arc
+     has only one hub, both beads touch it, and the same holds. That is a crossing at g, g'.
+2. **With beads of one vertex** there are 2k vertices, and each bead has two neighbours. A Hamiltonian cycle uses
+   all 2k edges at the beads, so there is only one. Each path is one backbite from a path that closes into it, by
+   1, and those are all linked.
+3. **With larger beads**, take away one of two twins at a time (`CrossingProperty.backbiteLinked_of_twins`): by
+   1, every graph on the way has the crossing property.
 
 ## Tried, and where it stopped
 
@@ -448,23 +615,24 @@ repository's history (commit `eca7a25`).
 - **Ore's condition as a step.** The outside proof uses the count of crossings for any order of the vertices,
   whether or not neighbours in that order are joined. Asked for all orders and all pairs of non-neighbours,
   that is Ore's condition again (our argument, on paper). With crossings of Hamiltonian paths only, its cases
-  can be replaced by ours (`BackbiteOre.lean`), but two things are lost: the shadows of paths that use the
-  added edge, and the crossing property of the larger graph.
+  can be replaced by ours (`BackbiteOre.lean`); what is lost is the crossing property of the larger graph.
 
 ## Open
 
 1. **The crossing statement.** One way: what is left is one step: with the crossing property, a path with J ≥ 7 joints is
    linked to one with fewer. By hand, a crossing that cuts P at a joint always wins. Two things are missing for
    every J: a reason why so few orders need a crossing (jumps of a fixed number of steps are not enough), and an
-   argument for the turned ring when both crossings cut the longest stretch. Another way: show that a graph
-   with the crossing property that is not complete always has an edge to add that gives shadows and leaves all
-   paths linked. On 10 vertices, asking that the crossing property be kept leaves 693 graphs.
+   argument for the turned ring when both crossings cut the longest stretch. Another way: only the
+   full graphs are left (46 on 10 vertices). Every one of them passes the check above, so what is missing is a
+   description of the full graphs of every size, or a reason why their Hamiltonian cycles stay close to a few.
 2. **The closure statement.** The step above for Hamiltonian graphs, tested on 267 graphs only; proved when the
    smaller graph has the crossing property.
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
-   reflections)? Supported by the survey above; no idea of proof. The paper has the circulants with steps a and
-   2a only (Corollary 1.2).
+   reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
+   for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
+   Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). No idea of proof for the
+   other pairs of steps, nor for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 

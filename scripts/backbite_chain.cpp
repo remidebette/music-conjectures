@@ -1,16 +1,16 @@
-// Which graphs with the crossing property are reached from an Ore graph by taking away one edge at a time,
-// each graph on the way having the crossing property? (`CrossingProperty.backbiteLinked_of_shadows` and
-// `CrossingProperty.backbiteLinked_of_sup_edge`, MusicConjectures/Paths/BackbiteOre.lean.)
+// Adding edges to a graph with the crossing property, one at a time, without losing the property.
+// By `CrossingProperty.backbiteLinked_of_edge` (MusicConjectures/Paths/BackbiteOre.lean), if backbites link
+// all Hamiltonian paths of the last graph, they link those of the first.
 //
-// Reads graph6 lines, for example from nauty's `geng -c 8`. For each graph with the crossing property on
-// which Ore's condition fails, it looks for edges to add one by one up to a graph with Ore's condition,
-//   by degrees: the two vertices have degrees adding up to at least n;
-//   by shadows: every Hamiltonian path through the new edge has a path of the graph with at most two steps
-//               out of it, got by turning one stretch round (weaker than the degree condition).
-// It prints the counts, then the graphs reached by neither ("left ...").
+// Reads graph6 lines, for example from nauty's `geng -c 8`. It prints
+//   how many graphs have the crossing property and not Ore's condition;
+//   how many of them lead to a graph with Ore's condition ("reached");
+//   how many are *full*: not complete, and every edge added loses the property (`CrossingFull`);
+//   then the full graphs, with their degrees.
 //
 //   g++ -O3 -march=native -std=c++20 -pthread scripts/backbite_chain.cpp -o backbite_chain
 //   geng -c 8 | ./backbite_chain
+#include <algorithm>
 #include <atomic>
 #include <functional>
 #include <iostream>
@@ -53,50 +53,22 @@ static bool ore(const Graph &g) {
   return true;
 }
 
-// Every Hamiltonian path of g + uv through uv has a shadow in g.
-static bool shadows(const Graph &g, int u, int v) {
-  int n = g.size(), p[16];
-  if (deg(g, u) + deg(g, v) >= n) return true;
-  // p[0..m) runs from u to one end, p[m..n) from v to the other
-  function<bool(int, int, unsigned)> second = [&](int k, int m, unsigned used) {
-    if (k == n) {
-      if (adj(g, v, p[m - 1]) || adj(g, u, p[n - 1])) return true;
-      for (int i = 0; i + 1 < m; i++)
-        if (adj(g, v, p[i]) && adj(g, u, p[i + 1])) return true;
-      for (int i = m; i + 1 < n; i++)
-        if (adj(g, u, p[i]) && adj(g, v, p[i + 1])) return true;
-      return false;
-    }
-    for (unsigned q = g[p[k - 1]] & ~used; q; q &= q - 1) {
-      p[k] = __builtin_ctz(q);
-      if (!second(k + 1, m, used | 1u << p[k])) return false;
-    }
-    return true;
-  };
-  function<bool(int, unsigned)> first = [&](int k, unsigned used) {
-    p[k] = v;
-    if (!second(k + 1, k, used)) return false;
-    for (unsigned q = g[p[k - 1]] & ~used; q; q &= q - 1) {
-      p[k] = __builtin_ctz(q);
-      if (!first(k + 1, used | 1u << p[k])) return false;
-    }
-    return true;
-  };
-  p[0] = u;
-  return first(1, 1u << u | 1u << v);
-}
-
-static bool reach(const Graph &g, bool byShadows, set<Graph> &bad) {
+// Can edges be added, keeping the crossing property, up to a graph with Ore's condition?
+// `full` is set when no edge at all can be added to g.
+static bool reach(const Graph &g, set<Graph> &bad, bool *full = nullptr) {
   if (ore(g)) return true;
   if (bad.count(g)) return false;
   int n = g.size();
+  if (full) *full = true;
   for (int i = 0; i < n; i++)
     for (int j = 0; j < i; j++) {
-      if (adj(g, i, j) || (!byShadows && deg(g, i) + deg(g, j) < n)) continue;
+      if (adj(g, i, j)) continue;
       Graph h = g;
       h[i] |= 1u << j;
       h[j] |= 1u << i;
-      if (crossing(h) && (!byShadows || shadows(g, i, j)) && reach(h, byShadows, bad)) return true;
+      if (!crossing(h)) continue;
+      if (full) *full = false;
+      if (reach(h, bad)) return true;
     }
   bad.insert(g);
   return false;
@@ -107,8 +79,8 @@ int main() {
   for (string s; getline(cin, s);) lines.push_back(s);
   atomic<size_t> next{0};
   mutex mu;
-  long nOre = 0, nCross = 0, nDeg = 0, nShadow = 0;
-  vector<string> left;
+  long nOre = 0, nCross = 0, nReached = 0;
+  vector<string> fulls;
   vector<thread> pool;
   for (unsigned t = 0; t < max(1u, thread::hardware_concurrency()); t++)
     pool.emplace_back([&] {
@@ -125,15 +97,21 @@ int main() {
           continue;
         }
         if (!crossing(g)) continue;
-        set<Graph> bad1, bad2;
-        bool d = reach(g, false, bad1), e = d || reach(g, true, bad2);
+        set<Graph> bad;
+        bool full = false, r = reach(g, bad, &full);
+        string line = s + "  degrees";
+        vector<int> d;
+        for (int v = 0; v < n; v++) d.push_back(deg(g, v));
+        sort(d.begin(), d.end());
+        for (int x : d) line += " " + to_string(x);
         lock_guard<mutex> l(mu);
-        nCross++, nDeg += d, nShadow += e;
-        if (!e) left.push_back(s);
+        nCross++, nReached += r;
+        if (full) fulls.push_back(line);
       }
     });
   for (auto &t : pool) t.join();
-  cout << "Ore " << nOre << "; crossing, not Ore " << nCross << "; reached by degrees " << nDeg
-       << "; reached by shadows " << nShadow << "\n";
-  for (auto &s : left) cout << "left " << s << "\n";
+  sort(fulls.begin(), fulls.end());
+  cout << "Ore " << nOre << "; crossing, not Ore " << nCross << "; reached " << nReached << "; full "
+       << fulls.size() << "\n";
+  for (auto &s : fulls) cout << s << "\n";
 }
