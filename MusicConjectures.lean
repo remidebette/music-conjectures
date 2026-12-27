@@ -217,6 +217,13 @@ public import MusicConjectures.Chords.BCISymplectic
 public import MusicConjectures.Chords.BCISymplecticAutomorphisms
 public import MusicConjectures.Chords.BCISymplecticSets
 public import MusicConjectures.Chords.BCISymplecticSylow
+public import MusicConjectures.Chords.BCIUnitary
+public import MusicConjectures.Chords.BCIUnitaryCount
+public import MusicConjectures.Chords.BCIUnitaryGroup
+public import MusicConjectures.Chords.BCIUnitaryLie
+public import MusicConjectures.Chords.BCIUnitarySets
+public import MusicConjectures.Chords.BCIUnitaryStabilizer
+public import MusicConjectures.Chords.BCIUnitarySylow
 public import MusicConjectures.Chords.BCIFrattini
 public import MusicConjectures.Chords.BCISimpleGroups
 public import MusicConjectures.Chords.BCINumbers

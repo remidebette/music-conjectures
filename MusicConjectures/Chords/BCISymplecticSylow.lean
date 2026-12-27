@@ -71,14 +71,13 @@ theorem Subgroup.map_inf_centralizer_mulAut {G : Type*} [Group G] (A : Subgroup 
     rw [← map_mul, ← map_mul] at h
     exact h
 
-/-- A `p`-group that acts on a set whose number of elements `p ^ 2` does not divide: its commutators
-have a common fixed point. -/
-theorem IsPGroup.exists_forall_commutator_smul_eq {U X : Type*} [Group U] [Finite U] {p : ℕ}
-    [Fact p.Prime] (hU : IsPGroup p U) [MulAction U X] [Finite X] (hX : ¬ p * p ∣ Nat.card X) :
-    ∃ x : X, ∀ g ∈ commutator U, g • x = x := by
+/-- A `p`-group that acts on a set whose number of elements `p ^ m` does not divide has a point
+stabiliser of index less than `p ^ m`. -/
+theorem IsPGroup.exists_index_stabilizer {U X : Type*} [Group U] [Finite U] {p : ℕ}
+    [Fact p.Prime] (hU : IsPGroup p U) [MulAction U X] [Finite X] {m : ℕ}
+    (hX : ¬ p ^ m ∣ Nat.card X) : ∃ x : X, ∃ j < m, (MulAction.stabilizer U x).index = p ^ j := by
   classical
-  have hp : p.Prime := Fact.out
-  obtain ⟨x, hx⟩ : ∃ x : X, ¬ p * p ∣ (MulAction.stabilizer U x).index := by
+  obtain ⟨x, hx⟩ : ∃ x : X, ¬ p ^ m ∣ (MulAction.stabilizer U x).index := by
     by_contra! hc
     refine hX ?_
     have := Fintype.ofFinite (Quotient (MulAction.orbitRel U X))
@@ -86,15 +85,17 @@ theorem IsPGroup.exists_forall_commutator_smul_eq {U X : Type*} [Group U] [Finit
     refine Finset.dvd_sum fun o _ => ?_
     have h := hc o.out
     rwa [MulAction.index_stabilizer, ← Nat.card_coe_set_eq] at h
-  set H := MulAction.stabilizer U x with hH
-  obtain ⟨j, hj⟩ := hU.index H
-  have hj1 : j ≤ 1 := by
-    by_contra! h
-    exact hx (hj ▸ (pow_two p ▸ pow_dvd_pow p h))
-  refine ⟨x, fun g hg => ?_⟩
+  obtain ⟨j, hj⟩ := hU.index (MulAction.stabilizer U x)
+  exact ⟨x, j, not_le.1 fun h => hx (hj ▸ pow_dvd_pow p h), hj⟩
+
+/-- A subgroup of index 1 or `p` of a `p`-group has the commutators. -/
+theorem IsPGroup.commutator_le_of_index {U : Type*} [Group U] [Finite U] {p : ℕ} [Fact p.Prime]
+    (hU : IsPGroup p U) {H : Subgroup U} {j : ℕ} (hj1 : j < 2) (hj : H.index = p ^ j) :
+    commutator U ≤ H := by
+  have hp : p.Prime := Fact.out
   obtain rfl | rfl : j = 0 ∨ j = 1 := by omega
   · have : H = ⊤ := Subgroup.index_eq_one.1 (by rw [hj, pow_zero])
-    exact (this ▸ Subgroup.mem_top g : g ∈ H)
+    exact this ▸ le_top
   · rw [pow_one] at hj
     have hnt : Nontrivial U := by
       by_contra h
@@ -106,9 +107,15 @@ theorem IsPGroup.exists_forall_commutator_smul_eq {U X : Type*} [Group U] [Finit
       rw [hj, hm, hp.pow_minFac hm0.ne'])
     have hcyc : IsCyclic (U ⧸ H) := isCyclic_of_prime_card (p := p) (by
       rw [← hj]; rfl)
-    have : commutator U ≤ H := Subgroup.Normal.quotient_commutative_iff_commutator_le.1
-      inferInstance
-    exact this hg
+    exact Subgroup.Normal.quotient_commutative_iff_commutator_le.1 inferInstance
+
+/-- A `p`-group that acts on a set whose number of elements `p ^ 2` does not divide: its commutators
+have a common fixed point. -/
+theorem IsPGroup.exists_forall_commutator_smul_eq {U X : Type*} [Group U] [Finite U] {p : ℕ}
+    [Fact p.Prime] (hU : IsPGroup p U) [MulAction U X] [Finite X] (hX : ¬ p * p ∣ Nat.card X) :
+    ∃ x : X, ∀ g ∈ commutator U, g • x = x := by
+  obtain ⟨x, j, hj1, hj⟩ := hU.exists_index_stabilizer (m := 2) (pow_two p ▸ hX)
+  exact ⟨x, fun g hg => hU.commutator_le_of_index hj1 hj hg⟩
 
 namespace LinearMap.BilinForm.IsAlt
 

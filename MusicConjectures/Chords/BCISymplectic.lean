@@ -43,11 +43,12 @@ namespace OrbitCover.Squarefree
 open Equiv.Perm
 
 /-- A prime `r` for which the prime `p` has order `m`. -/
-theorem exists_prime_dvd_pow_sub_one {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 3 ≤ m) :
+theorem exists_prime_dvd_pow_sub_one {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2 ∨ m ≠ 6)
+    (hm : 3 ≤ m) :
     ∃ r : ℕ, r.Prime ∧ ¬ r ∣ p ∧ ¬ r ∣ 2 ∧ r ∣ p ^ m - 1 ∧
       ∀ i, 0 < i → i < m → ¬ r ∣ p ^ i - 1 := by
   obtain ⟨r, hr, hr'⟩ := (TauCeti.exists_prime_orderOf_eq_iff hp.two_le (by omega : 2 ≤ m)).2
-    ⟨by omega, fun h => hp2 h.1⟩
+    ⟨by omega, fun h => hp2.elim (· h.1) (· h.2)⟩
   have : Fact r.Prime := ⟨hr⟩
   have hdiv : ∀ i, r ∣ p ^ i - 1 ↔ m ∣ i := fun i => by
     rw [← hr', orderOf_dvd_iff_pow_eq_one, ← Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ hp.pos),
@@ -65,6 +66,58 @@ theorem exists_prime_dvd_pow_sub_one {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
   · have := Nat.le_of_dvd two_pos h; omega
   · exact absurd (Nat.le_of_dvd h1 ((hdiv i).1 h3)) (by omega)
 
+/-- **Fixed vectors of an element of prime order.** If `A ^ r = 1` and `A` keeps the subspaces
+`U < U'`, with `r` prime to `|U'| - |U|`, then `A` fixes a vector of `U'` that is not in `U`. -/
+theorem LinearEquiv.exists_apply_eq_of_lt {K V : Type*} [Field K] [Finite K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V] {p f r D : ℕ} (hq : Nat.card K = p ^ f)
+    (hr : r.Prime) (hrp : ¬ r ∣ p) (hri : ∀ i, 0 < i → i < f * D → ¬ r ∣ p ^ i - 1) {A : V ≃ₗ[K] V}
+    (hA : A ^ r = 1) {U U' : Submodule K V} (hU : ∀ x ∈ U, A x ∈ U) (hU' : ∀ x ∈ U', A x ∈ U')
+    (hlt : U < U') (hD : Module.finrank K U' < Module.finrank K U + D) :
+    ∃ x ∈ U', x ∉ U ∧ A x = x := by
+  classical
+  have : Fact r.Prime := ⟨hr⟩
+  have : Finite V := Module.finite_of_finite K
+  have hf : 0 < f := Nat.pos_of_ne_zero fun h0 => by
+    rw [h0, pow_zero] at hq
+    exact Finite.one_lt_card.ne' hq
+  have hcard : ∀ U : Submodule K V, Nat.card U = p ^ (f * Module.finrank K U) := fun U => by
+    rw [Module.natCard_eq_pow_finrank (K := K), hq, pow_mul]
+  -- `A` permutes the difference
+  let S : Set V := {x | x ∈ U' ∧ x ∉ U}
+  have hUA : U.map A.toLinearMap = U := Submodule.eq_of_le_of_finrank_eq
+    (by rintro _ ⟨x, hx, rfl⟩; exact hU x hx) (LinearEquiv.finrank_map_eq A U)
+  have hS : ∀ x ∈ S, A x ∈ S := fun x hx => ⟨hU' x hx.1, fun h => hx.2 (by
+    rw [← hUA] at h
+    obtain ⟨y, hy, h1⟩ := h
+    rwa [← A.injective h1])⟩
+  have hrS : ¬ r ∣ Nat.card S := by
+    intro h
+    have h1 := Submodule.finrank_lt_finrank_of_lt hlt
+    have h2 : Nat.card S = p ^ (f * Module.finrank K U) *
+          (p ^ (f * (Module.finrank K U' - Module.finrank K U)) - 1) := by
+      rw [Nat.mul_sub_one, ← pow_add, ← Nat.mul_add, Nat.add_sub_cancel' h1.le, ← hcard, ← hcard]
+      exact Set.ncard_sdiff (s := (U : Set V)) (t := (U' : Set V)) hlt.le (Set.toFinite _)
+    rw [h2, hr.dvd_mul] at h
+    rcases h with h | h
+    · exact hrp (hr.dvd_of_dvd_pow h)
+    · exact hri _ (Nat.mul_pos hf (by omega)) (Nat.mul_lt_mul_of_pos_left (by omega) hf) h
+  have := Fintype.ofFinite S
+  let F : S → S := fun x => ⟨A x, hS x x.2⟩
+  have hF : ∀ (m : ℕ) (x : S), (F^[m] x).1 = (A ^ m) x := fun m => by
+    induction m with
+    | zero => intro x; rfl
+    | succ m ih =>
+      intro x
+      rw [Function.iterate_succ', Function.comp_apply, pow_succ']
+      exact congrArg A (ih x)
+  have h1 := card_fixedPoints_modEq (f := F) (p := r) (n := 1)
+    (funext fun x => Subtype.ext (by rw [hF, pow_one, hA]; rfl))
+  by_contra! hc
+  have h2 : IsEmpty (Function.fixedPoints F) :=
+    ⟨fun ⟨x, hx⟩ => hc x x.2.1 x.2.2 (congrArg Subtype.val hx)⟩
+  rw [Fintype.card_eq_zero_iff.2 h2, Nat.modEq_zero_iff_dvd, ← Nat.card_eq_fintype_card] at h1
+  exact hrS h1
+
 /-- **An element of large prime order keeps no subspace.** -/
 theorem LinearEquiv.eq_bot_or_eq_top_of_pow_eq_one {K V : Type*} [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {p f r : ℕ} (hq : Nat.card K = p ^ f)
@@ -72,74 +125,97 @@ theorem LinearEquiv.eq_bot_or_eq_top_of_pow_eq_one {K V : Type*} [Field K] [Fini
     (hri : ∀ i, 0 < i → i < f * Module.finrank K V → ¬ r ∣ p ^ i - 1) {A : V ≃ₗ[K] V}
     (hA : A ^ r = 1) (hA1 : A ≠ 1) (W : Submodule K V) (hW : ∀ x ∈ W, A x ∈ W) :
     W = ⊥ ∨ W = ⊤ := by
-  classical
-  have : Fact r.Prime := ⟨hr⟩
-  have : Finite V := Module.finite_of_finite K
-  have hf : 0 < f := Nat.pos_of_ne_zero fun h0 => by
-    rw [h0, pow_zero] at hq
-    exact Finite.one_lt_card.ne' hq
-  have hp0 : 0 < p := Nat.pos_of_ne_zero fun h0 => by
-    rw [h0, zero_pow hf.ne'] at hq
-    exact Nat.card_pos.ne' hq
-  have hcard : ∀ U : Submodule K V, Nat.card U = p ^ (f * Module.finrank K U) := fun U => by
-    rw [Module.natCard_eq_pow_finrank (K := K), hq, pow_mul]
-  -- a set kept by `A` has a fixed point
-  have hfix : ∀ D : Set V, (∀ x ∈ D, A x ∈ D) → ¬ r ∣ Nat.card D → ∃ x ∈ D, A x = x := by
-    intro D hD hrD
-    have := Fintype.ofFinite D
-    let F : D → D := fun x => ⟨A x, hD x x.2⟩
-    have hF : ∀ (m : ℕ) (x : D), (F^[m] x).1 = (A ^ m) x := fun m => by
-      induction m with
-      | zero => intro x; rfl
-      | succ m ih =>
-        intro x
-        rw [Function.iterate_succ', Function.comp_apply, pow_succ']
-        exact congrArg A (ih x)
-    have h1 := card_fixedPoints_modEq (f := F) (p := r) (n := 1)
-      (funext fun x => Subtype.ext (by rw [hF, pow_one, hA]; rfl))
-    by_contra! hc
-    have h2 : IsEmpty (Function.fixedPoints F) :=
-      ⟨fun ⟨x, hx⟩ => hc x x.2 (congrArg Subtype.val hx)⟩
-    rw [Fintype.card_eq_zero_iff.2 h2, Nat.modEq_zero_iff_dvd, ← Nat.card_eq_fintype_card] at h1
-    exact hrD h1
-  -- the differences of two subspaces
-  have hdiff : ∀ U U' : Submodule K V, U < U' →
-      Module.finrank K U' - Module.finrank K U < Module.finrank K V →
-      ¬ r ∣ Nat.card {x | x ∈ U' ∧ x ∉ U} := by
-    intro U U' hU hlt h
-    have h1 := Submodule.finrank_lt_finrank_of_lt hU
-    have h2 : Nat.card {x | x ∈ U' ∧ x ∉ U} =
-        p ^ (f * Module.finrank K U) *
-          (p ^ (f * (Module.finrank K U' - Module.finrank K U)) - 1) := by
-      rw [Nat.mul_sub_one, ← pow_add, ← Nat.mul_add, Nat.add_sub_cancel' h1.le, ← hcard, ← hcard]
-      exact Set.ncard_sdiff (s := (U : Set V)) (t := (U' : Set V)) hU.le (Set.toFinite _)
-    rw [h2, hr.dvd_mul] at h
-    rcases h with h | h
-    · exact hrp (hr.dvd_of_dvd_pow h)
-    · exact hri _ (Nat.mul_pos hf (by omega)) (Nat.mul_lt_mul_of_pos_left hlt hf) h
   by_contra! hc
   let F : Submodule K V := LinearMap.ker (A.toLinearMap - LinearMap.id)
   have hF : ∀ x, x ∈ F ↔ A x = x := fun x => by
     rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]; rfl
-  obtain ⟨d, ⟨-, hd0⟩, hd⟩ := hfix {x | x ∈ W ∧ x ∉ (⊥ : Submodule K V)}
-    (fun x hx => ⟨hW x hx.1, fun h => hx.2 (by
-      rw [Submodule.mem_bot] at h ⊢
-      exact (LinearEquiv.map_eq_zero_iff A).1 h)⟩)
-    (hdiff ⊥ W (bot_lt_iff_ne_bot.2 hc.1) (by
-      rw [finrank_bot, Nat.sub_zero]
-      exact Submodule.finrank_lt hc.2))
+  obtain ⟨d, -, hd0, hd⟩ := LinearEquiv.exists_apply_eq_of_lt hq hr hrp hri hA (U := ⊥)
+    (fun x hx => by rw [(Submodule.mem_bot K).1 hx, map_zero]; exact zero_mem _) hW
+    (bot_lt_iff_ne_bot.2 hc.1) (by
+      rw [finrank_bot, zero_add]
+      exact Submodule.finrank_lt hc.2)
   have hFtop : F ≠ ⊤ := fun h => hA1 (LinearEquiv.ext fun x => (hF x).1 (h ▸ Submodule.mem_top))
   have hFpos : 0 < Module.finrank K F := Nat.pos_of_ne_zero fun h => by
     have h1 := (hF d).2 hd
     rw [Submodule.finrank_eq_zero.1 h] at h1
     exact hd0 h1
-  obtain ⟨x, ⟨-, hx⟩, hx'⟩ := hfix {x | x ∈ (⊤ : Submodule K V) ∧ x ∉ F}
-    (fun x hx => ⟨Submodule.mem_top, fun h => hx.2 ((hF x).2 (A.injective ((hF _).1 h)))⟩)
-    (hdiff F ⊤ (lt_top_iff_ne_top.2 hFtop) (by
-      have := Submodule.finrank_lt hFtop
-      rw [finrank_top]
-      omega))
+  obtain ⟨x, -, hx, hx'⟩ := LinearEquiv.exists_apply_eq_of_lt hq hr hrp hri hA (U := F)
+    (fun x hx => by rwa [(hF x).1 hx]) (fun _ _ => Submodule.mem_top) (lt_top_iff_ne_top.2 hFtop)
+    (by rw [finrank_top]; omega)
   exact hx ((hF x).2 hx')
+
+/-- **The common part of the proof for the classical groups.** Let `Γ` be a finite group with a
+homomorphism `τ` onto `T`, and `r` a prime that divides the order of `Γ`, such that
+
+* `r` does not divide the index of an image of `Γ` that is a normal subgroup with trivial
+  centraliser, if the elements of the kernel are in the kernel of `τ`;
+* when `Γ` acts on `n` points and `r` divides the order of each stabiliser, `Γ` fixes a point.
+
+Then the statement holds for `T`. -/
+theorem simplePrimeOnce_of_stabilizer_eq_top {Γ : Type*} [Group Γ] [Finite Γ] {T : Type}
+    [Group T] [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ) {n r : ℕ}
+    (hn : AlmostSquarefree n) (hr : r.Prime) (hr2 : ¬ r ∣ 2) (hrΓ : r ∣ Nat.card Γ)
+    (hind : ∀ {G : Type} [Group G] [Finite G] (π : Γ →* G), (∀ g ∈ π.ker, g ∈ τ.ker) →
+      π.range.Normal → Subgroup.centralizer (π.range : Set G) = ⊥ → ¬ r ∣ π.range.index)
+    (hstab : ∀ {X : Type} [Finite X] [Nonempty X] [MulAction Γ X], Nat.card X = n →
+      (∀ x : X, r ∣ Nat.card (MulAction.stabilizer Γ x)) →
+        ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
+    SimplePrimeOnce T n := by
+  intro X _ _ G S hG ⟨c, hc, h⟩ hS hcent ⟨e⟩
+  rcases isEmpty_or_nonempty X with hX | hX
+  · exact .inl fun g _ => Subsingleton.elim 1 g ▸ one_mem G
+  have hcard : Nat.card X = n := h.card_eq
+  by_contra! hcon
+  obtain ⟨-, hsq⟩ := hcon
+  -- the homomorphism to `G`
+  let π : Γ →* G := S.subtype.comp (e.symm.toMonoidHom.comp τ)
+  have hπr : π.range = S := by
+    ext x
+    constructor
+    · rintro ⟨g, rfl⟩
+      exact (e.symm (τ g)).2
+    · intro hx
+      obtain ⟨g, hg⟩ := hτ (e ⟨x, hx⟩)
+      exact ⟨g, by change (e.symm (τ g)).1 = x; rw [hg, e.symm_apply_apply]⟩
+  have hrS : ¬ r ∣ S.index := hπr ▸ hind π
+    (fun g hg => (map_eq_one_iff _ e.symm.injective).1 (Subtype.ext hg)) (hπr ▸ hS)
+    (by rw [hπr]; exact hcent)
+  -- the action
+  let : MulAction Γ X := MulAction.compHom X π
+  have hsmul : ∀ (g : Γ) (x : X), g • x = (π g).1 x := fun _ _ => rfl
+  have hSbot : S ≠ ⊥ := fun h0 => by
+    obtain ⟨t, ht⟩ := exists_ne (1 : T)
+    have := (Subgroup.eq_bot_iff_forall S).1 h0 _ (e.symm t).2
+    exact ht ((map_eq_one_iff _ e.symm.injective).1 (Subtype.ext this))
+  have hSX : MulAction.IsPretransitive S X := by
+    have : MulAction.IsPreprimitive G X := MulAction.isPreprimitive_of_is_two_pretransitive hG
+    exact MulAction.IsQuasiPreprimitive.isPretransitive_of_normal_of_ne_bot S hSbot
+  have : MulAction.IsPretransitive Γ X := by
+    refine ⟨fun x y => ?_⟩
+    obtain ⟨⟨s, hs⟩, hsx⟩ := MulAction.exists_smul_eq S x y
+    obtain ⟨g, rfl⟩ : s ∈ π.range := hπr ▸ hs
+    exact ⟨g, hsx⟩
+  have hidx : ∀ x : X, Nat.card Γ =
+      Nat.card (MulAction.stabilizer Γ x) * n := fun x => by
+    rw [← hcard, ← MulAction.index_stabilizer_of_transitive (G := Γ) x,
+      Subgroup.card_mul_index]
+  -- `r` divides the order of the stabilisers
+  have hrH : ∀ x : X, r ∣ Nat.card (MulAction.stabilizer Γ x) := fun x => by
+    refine dvd_card_stabilizer (f := 1) hr (hidx x) hrΓ hr2 hr.not_dvd_one
+      (hn.2 r hr fun h5 => hr2 (h5 ▸ dvd_rfl)) fun h3 => ?_
+    have h4 := hsq r hr h3
+    rw [← Subgroup.card_mul_index S] at h4
+    have h5 := (((Nat.Prime.coprime_iff_not_dvd hr).2 hrS).pow_left 2).dvd_of_dvd_mul_right h4
+    rw [← hπr] at h5
+    rw [mul_one]
+    exact (h5.trans (Subgroup.card_range_dvd π)).mul_left 2
+  obtain ⟨x, hH⟩ := hstab hcard hrH
+  -- so there is only one point
+  have hsub : ∀ y, y = x := fun y => by
+    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ x y
+    exact hg.symm.trans (hH ▸ Subgroup.mem_top g : g ∈ MulAction.stabilizer Γ x)
+  refine hSbot ((Subgroup.eq_bot_iff_forall S).2 fun s _ => ?_)
+  exact Subtype.ext (Equiv.ext fun y => (hsub _).trans (hsub _).symm)
 
 section Isometry
 
@@ -174,12 +250,6 @@ theorem simplePrimeOnce_of_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerat
     (τ : ω.isometryGroup →* T) (hτ : Function.Surjective τ)
     (hker : ∀ g ∈ τ.ker, ∃ c : K, ∀ x, g.1 x = c • x) {n : ℕ} (hn : AlmostSquarefree n) :
     SimplePrimeOnce T n := by
-  intro X _ _ G S hG ⟨c, hc, h⟩ hS hcent ⟨e⟩
-  rcases isEmpty_or_nonempty X with hX | hX
-  · exact .inl fun g _ => Subsingleton.elim 1 g ▸ one_mem G
-  have hcard : Nat.card X = n := h.card_eq
-  by_contra! hcon
-  obtain ⟨-, hsq⟩ := hcon
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
   have : Finite V := Module.finite_of_finite K
   have : Finite ω.isometryGroup := Finite.of_injective
@@ -197,113 +267,72 @@ theorem simplePrimeOnce_of_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerat
   have hf : 0 < f := Nat.pos_of_ne_zero fun h0 => by
     rw [h0, pow_zero] at hq
     exact Finite.one_lt_card.ne' hq
-  obtain ⟨r, hr, hrp, hr2, hr1, hri⟩ := exists_prime_dvd_pow_sub_one hpp hp2
+  obtain ⟨r, hr, hrp, hr2, hr1, hri⟩ := exists_prime_dvd_pow_sub_one hpp (.inl hp2)
     (hdim.trans (Nat.le_mul_of_pos_left _ hf))
   have : Fact r.Prime := ⟨hr⟩
-  -- the homomorphism to `G`
-  let π : ω.isometryGroup →* G := S.subtype.comp (e.symm.toMonoidHom.comp τ)
-  have hπr : π.range = S := by
-    ext x
-    constructor
-    · rintro ⟨g, rfl⟩
-      exact (e.symm (τ g)).2
-    · intro hx
-      obtain ⟨g, hg⟩ := hτ (e ⟨x, hx⟩)
-      exact ⟨g, by change (e.symm (τ g)).1 = x; rw [hg, e.symm_apply_apply]⟩
-  have hπ1 : ∀ g, π g = 1 → τ g = 1 := fun g hg =>
-    (map_eq_one_iff _ e.symm.injective).1 (Subtype.ext hg)
-  have hπ : ∀ g ∈ π.ker, ∃ c : K, ∀ x, g.1 x = c • x := fun g hg => hker g (hπ1 g hg)
-  have : π.range.Normal := hπr ▸ hS
-  have hperm := fun (y : G) {u : V} (hu : u ≠ 0) =>
-    hω.exists_map_conj_eq_of_normal π hnd h2 hπ p y hu
-  -- `r` does not divide the index of `S`
-  obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
-  have hrN : ¬ r ∣ Nat.card (Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) := by
-    intro h3
-    obtain ⟨⟨y, hyN⟩, hy⟩ := exists_prime_orderOf_dvd_card' r h3
-    have hyr : y ^ r = 1 := by
-      have := pow_orderOf_eq_one (⟨y, hyN⟩ : Subgroup.normalizer
-        (hω.transvectionImage π v₀ : Set G))
-      rw [hy] at this
-      exact congrArg Subtype.val this
-    have hy1 : y ≠ 1 := by
-      rintro rfl
-      have : (⟨1, hyN⟩ : Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) = 1 := rfl
-      rw [this, orderOf_one] at hy
-      exact hr.one_lt.ne hy
-    refine hy1 ((Subgroup.eq_bot_iff_forall _).1 hcent y (Subgroup.mem_centralizer_iff.2 ?_))
-    intro s hs
-    obtain ⟨g, rfl⟩ : s ∈ π.range := hπr ▸ hs
-    refine (hω.commute_of_map_conj_eq π hnd hdim hπ h2 hpp hq hr hrp hri hyr
-      (fun g _ u hu => ?_) hv₀ ?_ g).eq.symm
-    · obtain ⟨k, hk⟩ := hperm g hu
-      exact ⟨k.1 u, (LinearEquiv.map_ne_zero_iff _).2 hu, by
-        rw [hk, hω.map_conj_transvectionImage]⟩
-    · ext x
-      constructor
-      · rintro ⟨a, ha, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.1 hyN a).1 ha
-      · intro hx
-        refine ⟨y⁻¹ * x * y, (Subgroup.mem_normalizer_iff.1 hyN _).2 ?_, ?_⟩
-        · rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x by group]
-        · change y * (y⁻¹ * x * y) * y⁻¹ = x
-          group
-  have hsup : Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) ⊔ S = ⊤ := by
-    refine eq_top_iff.2 fun y _ => ?_
-    obtain ⟨g, hg⟩ := hperm y hv₀
-    have h3 : (π g)⁻¹ * y ∈ Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) := by
-      have h4 : ∀ a, a ∈ hω.transvectionImage π v₀ ↔ y * a * y⁻¹ ∈
-          (hω.transvectionImage π v₀).map (MulAut.conj y).toMonoidHom := fun a =>
-        ⟨fun ha => ⟨a, ha, rfl⟩, fun ⟨b, hb, h5⟩ => (MulAut.conj y).injective h5 ▸ hb⟩
-      have h5 : ∀ a, a ∈ hω.transvectionImage π v₀ ↔ π g * a * (π g)⁻¹ ∈
-          (hω.transvectionImage π v₀).map (MulAut.conj (π g)).toMonoidHom := fun a =>
-        ⟨fun ha => ⟨a, ha, rfl⟩, fun ⟨b, hb, h5⟩ => (MulAut.conj (π g)).injective h5 ▸ hb⟩
-      refine Subgroup.mem_normalizer_iff.2 fun a => ?_
-      rw [h4 a, h5 ((π g)⁻¹ * y * a * ((π g)⁻¹ * y)⁻¹), hg]
-      rw [show π g * ((π g)⁻¹ * y * a * ((π g)⁻¹ * y)⁻¹) * (π g)⁻¹ = y * a * y⁻¹ by group]
-    have h4 : π g ∈ S := hπr ▸ ⟨g, rfl⟩
-    have h5 := mul_mem (Subgroup.mem_sup_right h4 :
-      π g ∈ Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) ⊔ S)
-      (Subgroup.mem_sup_left h3)
-    rwa [mul_inv_cancel_left] at h5
-  have hrS : ¬ r ∣ S.index := fun h3 => hrN (h3.trans (by
-    have h4 := Subgroup.relIndex_sup_right
-      (H := Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) (K := S)
-    rw [hsup, Subgroup.relIndex_top_right] at h4
-    rw [h4]
-    exact Subgroup.relIndex_dvd_card _ _))
-  -- the action
-  let : MulAction ω.isometryGroup X := MulAction.compHom X π
-  have hsmul : ∀ (g : ω.isometryGroup) (x : X), g • x = (π g).1 x := fun _ _ => rfl
-  have hSbot : S ≠ ⊥ := fun h0 => by
-    obtain ⟨t, ht⟩ := exists_ne (1 : T)
-    have := (Subgroup.eq_bot_iff_forall S).1 h0 _ (e.symm t).2
-    exact ht ((map_eq_one_iff _ e.symm.injective).1 (Subtype.ext this))
-  have hSX : MulAction.IsPretransitive S X := by
-    have : MulAction.IsPreprimitive G X := MulAction.isPreprimitive_of_is_two_pretransitive hG
-    exact MulAction.IsQuasiPreprimitive.isPretransitive_of_normal_of_ne_bot S hSbot
-  have : MulAction.IsPretransitive ω.isometryGroup X := by
-    refine ⟨fun x y => ?_⟩
-    obtain ⟨⟨s, hs⟩, hsx⟩ := MulAction.exists_smul_eq S x y
-    obtain ⟨g, rfl⟩ : s ∈ π.range := hπr ▸ hs
-    exact ⟨g, hsx⟩
-  have hidx : ∀ x : X, Nat.card ω.isometryGroup =
-      Nat.card (MulAction.stabilizer ω.isometryGroup x) * n := fun x => by
-    rw [← hcard, ← MulAction.index_stabilizer_of_transitive (G := ω.isometryGroup) x,
-      Subgroup.card_mul_index]
-  -- `r` divides the order of the stabilisers
-  have hrΓ : r ∣ Nat.card ω.isometryGroup := by
-    refine Dvd.dvd.trans ?_ (dvd_card_isometryGroup hω hnd)
+  refine simplePrimeOnce_of_stabilizer_eq_top τ hτ hn hr hr2 ?_ (fun {G} _ _ π hτπ _ hcent => ?_)
+    fun {X} _ _ _ hcard hrH => ?_
+  · refine Dvd.dvd.trans ?_ (dvd_card_isometryGroup hω hnd)
     rwa [Module.natCard_eq_pow_finrank (K := K), hq, ← pow_mul]
-  have hrH : ∀ x : X, r ∣ Nat.card (MulAction.stabilizer ω.isometryGroup x) := fun x => by
-    refine dvd_card_stabilizer (f := 1) hr (hidx x) hrΓ hr2 hr.not_dvd_one
-      (hn.2 r hr fun h5 => hr2 (h5 ▸ dvd_rfl)) fun h3 => ?_
-    have h4 := hsq r hr h3
-    rw [← Subgroup.card_mul_index S] at h4
-    have h5 := (((Nat.Prime.coprime_iff_not_dvd hr).2 hrS).pow_left 2).dvd_of_dvd_mul_right h4
-    rw [← hπr] at h5
-    rw [mul_one]
-    exact (h5.trans (Subgroup.card_range_dvd π)).mul_left 2
+  · have hπ : ∀ g ∈ π.ker, ∃ c : K, ∀ x, g.1 x = c • x := fun g hg => hker g (hτπ g hg)
+    have hperm := fun (y : G) {u : V} (hu : u ≠ 0) =>
+      hω.exists_map_conj_eq_of_normal π hnd h2 hπ p y hu
+    -- `r` does not divide the index
+    obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
+    have hrN : ¬ r ∣ Nat.card (Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) := by
+      intro h3
+      obtain ⟨⟨y, hyN⟩, hy⟩ := exists_prime_orderOf_dvd_card' r h3
+      have hyr : y ^ r = 1 := by
+        have := pow_orderOf_eq_one (⟨y, hyN⟩ : Subgroup.normalizer
+          (hω.transvectionImage π v₀ : Set G))
+        rw [hy] at this
+        exact congrArg Subtype.val this
+      have hy1 : y ≠ 1 := by
+        rintro rfl
+        have : (⟨1, hyN⟩ : Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) = 1 := rfl
+        rw [this, orderOf_one] at hy
+        exact hr.one_lt.ne hy
+      refine hy1 ((Subgroup.eq_bot_iff_forall _).1 hcent y (Subgroup.mem_centralizer_iff.2 ?_))
+      intro s hs
+      obtain ⟨g, rfl⟩ : s ∈ π.range := hs
+      refine (hω.commute_of_map_conj_eq π hnd hdim hπ h2 hpp hq hr hrp hri hyr
+        (fun g _ u hu => ?_) hv₀ ?_ g).eq.symm
+      · obtain ⟨k, hk⟩ := hperm g hu
+        exact ⟨k.1 u, (LinearEquiv.map_ne_zero_iff _).2 hu, by
+          rw [hk, hω.map_conj_transvectionImage]⟩
+      · ext x
+        constructor
+        · rintro ⟨a, ha, rfl⟩
+          exact (Subgroup.mem_normalizer_iff.1 hyN a).1 ha
+        · intro hx
+          refine ⟨y⁻¹ * x * y, (Subgroup.mem_normalizer_iff.1 hyN _).2 ?_, ?_⟩
+          · rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x by group]
+          · change y * (y⁻¹ * x * y) * y⁻¹ = x
+            group
+    have hsup : Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) ⊔ π.range = ⊤ := by
+      refine eq_top_iff.2 fun y _ => ?_
+      obtain ⟨g, hg⟩ := hperm y hv₀
+      have h3 : (π g)⁻¹ * y ∈ Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) := by
+        have h4 : ∀ a, a ∈ hω.transvectionImage π v₀ ↔ y * a * y⁻¹ ∈
+            (hω.transvectionImage π v₀).map (MulAut.conj y).toMonoidHom := fun a =>
+          ⟨fun ha => ⟨a, ha, rfl⟩, fun ⟨b, hb, h5⟩ => (MulAut.conj y).injective h5 ▸ hb⟩
+        have h5 : ∀ a, a ∈ hω.transvectionImage π v₀ ↔ π g * a * (π g)⁻¹ ∈
+            (hω.transvectionImage π v₀).map (MulAut.conj (π g)).toMonoidHom := fun a =>
+          ⟨fun ha => ⟨a, ha, rfl⟩, fun ⟨b, hb, h5⟩ => (MulAut.conj (π g)).injective h5 ▸ hb⟩
+        refine Subgroup.mem_normalizer_iff.2 fun a => ?_
+        rw [h4 a, h5 ((π g)⁻¹ * y * a * ((π g)⁻¹ * y)⁻¹), hg]
+        rw [show π g * ((π g)⁻¹ * y * a * ((π g)⁻¹ * y)⁻¹) * (π g)⁻¹ = y * a * y⁻¹ by group]
+      have h4 : π g ∈ π.range := ⟨g, rfl⟩
+      have h5 := mul_mem (Subgroup.mem_sup_right h4 :
+        π g ∈ Subgroup.normalizer (hω.transvectionImage π v₀ : Set G) ⊔ π.range)
+        (Subgroup.mem_sup_left h3)
+      rwa [mul_inv_cancel_left] at h5
+    exact fun h3 => hrN (h3.trans (by
+      have h4 := Subgroup.relIndex_sup_right
+        (H := Subgroup.normalizer (hω.transvectionImage π v₀ : Set G)) (K := π.range)
+      rw [hsup, Subgroup.relIndex_top_right] at h4
+      rw [h4]
+      exact Subgroup.relIndex_dvd_card _ _))
   -- a point fixed by the transvections with some centre
   let U : Sylow p ω.isometryGroup := default
   obtain ⟨v, hv, hUv⟩ := exists_forall_apply_eq p U.isPGroup
@@ -336,16 +365,10 @@ theorem simplePrimeOnce_of_isometryGroup (hω : ω.IsAlt) (hnd : ω.Nondegenerat
       (fun w hw => ⟨(LinearEquiv.map_ne_zero_iff _).2 hw.1, fun s => by
         rw [← hω.mul_symplecticTransvection_mul_inv]
         exact H.mul_mem (H.mul_mem hAH (hw.2 s)) (H.inv_mem hAH)⟩) ⟨hv, hvH⟩ hu).2
-  have hH : H = ⊤ := hω.eq_top_of_symplecticTransvection_mem hnd fun u s => by
+  exact ⟨x, hω.eq_top_of_symplecticTransvection_mem hnd fun u s => by
     by_cases hu : u = 0
     · rw [hu, hω.symplecticTransvection_zero_left]; exact H.one_mem
-    · exact hall u hu s
-  -- so there is only one point
-  have hsub : ∀ y, y = x := fun y => by
-    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ω.isometryGroup x y
-    exact hg.symm.trans (hH ▸ Subgroup.mem_top g : g ∈ H)
-  refine hSbot ((Subgroup.eq_bot_iff_forall S).2 fun s _ => ?_)
-  exact Subtype.ext (Equiv.ext fun y => (hsub _).trans (hsub _).symm)
+    · exact hall u hu s⟩
 
 end Isometry
 
