@@ -680,6 +680,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
       homomorphism to `ZMod 2` sends `s` to 0 and `r`, `t` to 1, the order being 6 or more (`LiftedOddRing.lean`);
     - `ZMod k × ZMod n × ZMod m` with one step round each, `k` from 3 to 6, `n` and `m` even (`ThreeNoteClocks.lean`).
+    - three steps of index 3, none a multiple of another (`ThreeOfIndexThree.lean`, on the exchanges of `SquareSwitches.lean`): three squares, one for
+      each pair of steps, at the places of Theorem 8, p. 9, of the unconfirmed preprint of Peng and Wu; the formal proof is our own.
   - *Proved at every size under a condition on numbers*, to be tested for each choice: the theorems on layers (a bound on the number of tours, and parity), the
     straight zigzag and the single square (`LiftedStraight.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), and the whole tours (`LiftedWhole.lean`, `LiftedThree.lean`: a shift
     prime to an order). Each serves infinitely many groups. That together they reach every choice of a kind is a count up to a size, not a theorem.

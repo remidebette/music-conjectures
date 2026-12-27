@@ -366,6 +366,11 @@ def three_index_two(c: Choice) -> bool:
         c.r not in c.mult[c.s]
 
 
+def three_index_three(c: Choice) -> bool:
+    return c.index == 3 and c.outside and c.t not in c.mult[c.r] and \
+        all(3 * len(c.mult[p]) == c.g.size for p in (c.r, c.t))
+
+
 HERE = {
     "DeanSix.lean: a step that generates": generator,
     "IndexTwoGroups.lean: a step of index 2": index_two,
@@ -391,6 +396,7 @@ HERE = {
     "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
     "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
     "IndexTwoAll.lean: three steps of index 2": three_index_two,
+    "ThreeOfIndexThree.lean: three steps of index 3": three_index_three,
 }
 
 

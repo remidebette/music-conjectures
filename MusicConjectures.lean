@@ -213,6 +213,8 @@ public import MusicConjectures.Paths.SmallTurnGroups
 public import MusicConjectures.Paths.SquareBundle
 public import MusicConjectures.Paths.SquareBundleGroup
 public import MusicConjectures.Paths.SquareBundleAll
+public import MusicConjectures.Paths.SquareSwitches
+public import MusicConjectures.Paths.ThreeOfIndexThree
 public import MusicConjectures.Paths.FourOwnSteps
 public import MusicConjectures.Paths.FourOwnStocks1
 public import MusicConjectures.Paths.FourOwnStocks2
