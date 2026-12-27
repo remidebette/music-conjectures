@@ -247,6 +247,45 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
   relative difference set with parameters `(n, n, n, 1)`, the kind of set that gives `√n` in
   `(ℤ / 4) ^ k`. So a Sidon set of `c √n` elements here cannot be of that kind.
 
+- **Progressions with short sides.** A box in other generators, `{Σ xᵢ gᵢ : 0 ≤ xᵢ < aᵢ}` with
+  all the sums of two of its points distinct as sums of digits, holds a Sidon set of about the
+  square root of its size. A generator with `aᵢ ≥ 3` cannot be told from its translates modulo 8,
+  so more generators than `k` must have `aᵢ = 2`: `d` such generators give `2 ^ d` points with
+  `3 ^ d` sums, in a group of at least `3 ^ d` elements, and `2 ^ d < (3 ^ d) ^ (2/3)`.
+- **Lifting from exponent 4.** The set `T + 4 G`, `T` the Teichmüller set, has `q² = n ^ (2/3)`
+  elements, and the sum of two of its points gives the two elements of `T` and the sum of the two
+  elements of `4 G ≅ (ℤ / 2) ^ k`. A Sidon set inside it is a choice of subsets `W_t` of
+  `(ℤ / 2) ^ k`, one for each `t`, with pairwise disjoint differences: at most about `q`
+  elements in all.
+
+### Why exponent 8
+
+Every method above ends at the cube root exactly, and for one reason each time: 8 is the modulus
+where the two kinds of construction both stop.
+
+| Factor `ℤ / d` | Digits `⌈d / 2⌉` of the box | `d ^ (2/3)` | Above the cube root by |
+| --- | --- | --- | --- |
+| 2 | 1 | 1.59 | fields of characteristic 2: `(x, x³)` |
+| 3 | 2 | 2.08 | fields of characteristic 3: `(x, x²)` |
+| 4 | 2 | 2.52 | the Teichmüller set: the carry of `ℤ / 4` is the product |
+| 5, 7, 9, 11, … | 3, 4, 5, 6, … | 2.92, 3.66, 4.33, 4.95, … | the box |
+| 6 | 3 | 3.30 | the pairing coordinate, on `ℤ / 2 × ℤ / 3` |
+| 8 | 4 | 4 | nothing: the box gives the cube root exactly |
+| 16, 32, … | 8, 16, … | 6.35, 10.08, … | the box |
+
+The box in `(ℤ / d) ^ k` holds a Sidon set of about `⌈d / 2⌉ ^ (k / 2)` elements, so it passes
+the cube root exactly when `⌈d / 2⌉ > d ^ (2/3)`: for every odd `d ≥ 5` and every power of two
+from 16 on, and with equality at `d = 8`. Below that the box fails and algebra takes over: a
+field for 2 and 3, and for 4 the fact that adding two Teichmüller elements of `ℤ / 4` produces
+their product as the carry, so that a sum gives both symmetric functions of the pair. In
+`(ℤ / 8) ^ k` there are three layers, `G / 2 G`, `2 G / 4 G` and `4 G`, each a copy of `F_q`. A
+set of `√n` elements has dimension one and a half over `F_q`, and the sets with a formula found
+so far have dimension 1 (the Teichmüller set, `q` elements) or need a fourth layer (the
+quadratics in `(ℤ / 8) ^ k × (ℤ / 2) ^ k`); a set of the plane type is excluded
+(`green31-sidon-open-region.md`). So `(ℤ / 8) ^ k` is too large for the algebra that works for 2
+and 4, and too small for the box that works from 16 on. A factor `ℤ / 16`, a share of factors
+`ℤ / 2`, or any cyclic factor of odd order next to it is enough to leave the cube root.
+
 Small cases do not show an obstruction: the largest Sidon set of `(ℤ / 8) ^ 2` has 8 elements,
 which is `√n`, and `(ℤ / 8) ^ 3` has one of 18. The 1536 sets of 8 elements of `(ℤ / 8) ^ 2` that
 contain 0 all have 4, 2, 2 and 0 elements in the four classes modulo 2
