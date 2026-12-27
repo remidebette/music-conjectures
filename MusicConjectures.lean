@@ -204,6 +204,7 @@ public import MusicConjectures.Chords.BCINumbers
 public import MusicConjectures.Chords.BCIMarkedNotes
 public import MusicConjectures.Chords.BCIMarkedAffine
 public import MusicConjectures.Chords.BCITypedChords
+public import MusicConjectures.Chords.BCIPieceSizes
 public import MusicConjectures.Chords.BCILargeParts
 public import MusicConjectures.Chords.BCILargeSystem
 public import MusicConjectures.Chords.BCINotePairs

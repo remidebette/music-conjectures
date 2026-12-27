@@ -27,6 +27,27 @@ namespace OrbitCover.Squarefree
 
 /-! ### Squares -/
 
+/-- Let `N` be a normal subgroup of a finite group `H` that acts, and `S` a set that `H` keeps and
+on which it is transitive. If the index of `N` is prime to the size of `S`, so is `N`. -/
+theorem exists_mem_of_coprime_index {H X : Type*} [Group H] [Finite H] [MulAction H X]
+    (N : Subgroup H) [N.Normal] {S : Finset X} (hcop : N.index.Coprime #S)
+    (hstab : ∀ g : H, ∀ x ∈ S, g • x ∈ S) (htr : ∀ x ∈ S, ∀ y ∈ S, ∃ g : H, g • x = y) :
+    ∀ x ∈ S, ∀ y ∈ S, ∃ g ∈ N, g • x = y := by
+  intro x hx y hy
+  have horb : Nat.card (MulAction.orbit H x) = #S := by
+    have : (MulAction.orbit H x : Set X) = S := by
+      ext z
+      exact ⟨fun ⟨g, h⟩ => h ▸ hstab g x hx, fun hz => htr x hx z hz⟩
+    rw [this]; simp
+  have hsup : N ⊔ MulAction.stabilizer H x = ⊤ := by
+    rw [← Subgroup.index_eq_one]
+    refine Nat.dvd_one.1 (hcop ▸ Nat.dvd_gcd (Subgroup.index_dvd_of_le le_sup_left) ?_)
+    rw [← horb, Nat.card_coe_set_eq, ← MulAction.index_stabilizer]
+    exact Subgroup.index_dvd_of_le le_sup_right
+  obtain ⟨g, rfl⟩ := htr x hx y hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 (hsup ▸ Subgroup.mem_top g)
+  exact ⟨a, ha, by rw [mul_smul, show b • x = x from hb]⟩
+
 /-- Let `H` be a subgroup of a finite group that acts, and `N` a subgroup that holds the squares of
 the elements of `H`. If `H` keeps a set `S` of odd size and is transitive on it, so is `N`. -/
 theorem exists_mem_of_sq_mem {Γ X : Type*} [Group Γ] [Finite Γ] [MulAction Γ X] {H N : Subgroup Γ}
@@ -34,8 +55,6 @@ theorem exists_mem_of_sq_mem {Γ X : Type*} [Group Γ] [Finite Γ] [MulAction Γ
     (hstab : ∀ g ∈ H, ∀ x ∈ S, g • x ∈ S)
     (htr : ∀ x ∈ S, ∀ y ∈ S, ∃ g ∈ H, g • x = y) :
     ∀ x ∈ S, ∀ y ∈ S, ∃ g ∈ N, g • x = y := by
-  classical
-  have : Finite H := inferInstance
   intro x hx y hy
   -- `N` is normal in `H`, of index a power of 2
   let N' : Subgroup H := N.subgroupOf H
@@ -49,32 +68,13 @@ theorem exists_mem_of_sq_mem {Γ X : Type*} [Group Γ] [Finite Γ] [MulAction Γ
     exact ⟨1, by
       rw [pow_one, pow_two, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]; exact hsq' g⟩
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 h2
-  -- the stabiliser of `x` has odd index
-  have horb : Nat.card (MulAction.orbit H x) = #S := by
-    have : (MulAction.orbit H x : Set X) = S := by
-      ext z
-      constructor
-      · rintro ⟨g, rfl⟩; exact hstab g.1 g.2 x hx
-      · intro hz
-        obtain ⟨g, hg, h⟩ := htr x hx z hz
-        exact ⟨⟨g, hg⟩, h⟩
-    rw [this]; simp
-  have hidx : (MulAction.stabilizer H x).index = #S := by
-    rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, horb]
-  have hcop : Nat.Coprime N'.index (MulAction.stabilizer H x).index := by
-    rw [hidx, show N'.index = 2 ^ k from hk]
-    exact Nat.Coprime.pow_left _ ((Nat.coprime_two_left).2 hS)
-  have hsup : N' ⊔ MulAction.stabilizer H x = ⊤ := by
-    rw [← Subgroup.index_eq_one]
-    exact Nat.dvd_one.1 (hcop ▸ Nat.dvd_gcd (Subgroup.index_dvd_of_le le_sup_left)
-      (Subgroup.index_dvd_of_le le_sup_right))
-  obtain ⟨g, hg, rfl⟩ := htr x hx y hy
-  have h3 : (⟨g, hg⟩ : H) ∈ N' ⊔ MulAction.stabilizer H x := hsup ▸ Subgroup.mem_top _
-  obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup_of_normal_left.1 h3
-  refine ⟨a.1, ha, ?_⟩
-  have h4 : b.1 • x = x := hb
-  have h5 : a.1 * b.1 = g := congrArg Subtype.val hab
-  rw [← h5, mul_smul, h4]
+  obtain ⟨g, hg, h⟩ := exists_mem_of_coprime_index N' (S := S) (by
+      rw [show N'.index = 2 ^ k from hk]
+      exact Nat.Coprime.pow_left _ ((Nat.coprime_two_left).2 hS))
+    (fun g => hstab g.1 g.2) (fun x hx y hy => by
+      obtain ⟨g, hg, h⟩ := htr x hx y hy
+      exact ⟨⟨g, hg⟩, h⟩) x hx y hy
+  exact ⟨g.1, hg, h⟩
 
 /-! ### Pieces that are difference sets -/
 
