@@ -121,6 +121,21 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   theorems on this page, and they have no common edge (`HamiltonUnion.lean`). In the same way, any
   even number of neighbours splits when the number of elements is prime. Many sets have no such
   parts: on 14 notes, the steps 1, 2, 4 and 6.
+- **Eight neighbours, one step all round** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_generator`): the multiples of `y` are the whole group, and the
+  six other steps generate a subgroup `H` of odd index, which is the whole group or has 19 elements or
+  more. Example: steps 1, 3, 6, 9 on 63 notes.
+  - *How*: `H` splits into three cycles (six neighbours), copied in each class of `H`. Each cycle gives two edges in
+    a row, in turn from gap to gap, and one of the two orders keeps the steps `y` in one piece (`Strands.lean`). `ManyTours.lean`
+    does this for any number of cycles; `LayerStages.State` now takes any number too.
+  - *Source*: the third preprint above, Theorem 5.1 p. 13, unconfirmed, joins the layers in the same way. Our proof does not rest on it.
+  - *The number 19 comes from the proof*: the three pairs of edges must share no place, and choosing them one
+    after the other can lose 18 places. By computer, on random splits of note clocks into three cycles (thousands for each
+    size), there were always three such pairs from 12 notes to 21; none ever on 7 and 8 notes, and
+    some splits had none on 9, 10 and 11. This is a sample, not a proof.
+  - *Reach*: of the 4 120 271 choices of four steps on 9 to 100 notes that generate the note clock, none of them the half,
+    3 490 124 split into two parts as above, and this adds 84 064. What is left has six steps of
+    even index or fewer than 19 places, or no step that goes all round.
 - **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
   `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
   p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into

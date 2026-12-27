@@ -2,10 +2,14 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighboursAll
 public import KnownResultsPaperLib.Combinatorics.Graph.HamiltonUnion
+public import MusicConjectures.Paths.ManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 
 /-!
-# Eight neighbours, when the steps split into two parts that each generate the group
+# Eight neighbours: two families of steps
+
+The first: the steps split into two parts that each generate the group. The second: one step goes
+all round, and the others fill a part of the group of odd index.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -19,14 +23,23 @@ On a note clock, the split into four and four is a criterion of B. Alspach, D. D
 Kreher, *On isomorphic factorizations of circulant graphs*, J. Combin. Des. 14 (2006) 406–414,
 Corollary 4.4.
 
-This is an easy part of the case of eight neighbours of a question of B. Alspach (Research problem
-59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps have no
-such parts: on 14 notes, the steps 1, 2, 4 and 6, since only 1 leaves the even notes. Two preprints
+**`EightSteps.isHamiltonDecomposableInto_of_generator`**: the multiples of `y` are the whole group, and
+the six other steps generate a subgroup `H` of odd index that is the whole group or has 19 elements
+or more. The six split `H` into three cycles; `ManyTours.lean` copies them in the classes of `H`
+and joins the copies along the step `y`. On 63 notes, the steps 1, 3, 6 and 9 are such a set (`H`
+has 21 notes), and they do not split into two parts that each generate the group. The number 19
+comes from the proof.
+
+These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
+59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
+in neither family: on 14 notes, the steps 1, 2, 4 and 6, since only 1 leaves the even notes and the
+others have index 2. Two preprints
 of December 2026 claim more, and we know of no confirmation of either; neither is refereed. Q. Peng
 and P. Wu, *Hamilton decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780),
 Theorem A p. 1, claims every case with eight neighbours. P. Wu and Q. Peng, *Hamilton decompositions
-of abelian Cayley graphs in all even valencies*, Theorem A p. 1, takes that case from it. Nothing
-here uses them.
+of abelian Cayley graphs in all even valencies*, Theorem A p. 1, takes that case from it; the
+second family is a part of its Theorem 5.1 p. 13, where the layers are joined in the same way.
+The proofs here do not rest on either.
 -/
 
 @[expose] public section
@@ -75,5 +88,76 @@ theorem isHamiltonDecomposableInto_of_parts [DecidableEq A] {S T : Finset A} (ei
     (Finset.disjoint_coe.2 Finset.disjoint_sdiff) h1 h2
   rwa [← Finset.coe_union, Finset.union_sdiff_of_subset sub,
     show k + (4 - k) = 4 by omega] at this
+
+/-- **Eight neighbours, one step goes all round.** The multiples of `y` are the whole group. The six
+other steps generate a subgroup of odd index, and it is the whole group or has 19 elements or more.
+The graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_generator [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+    (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S) {y : A} (hy : y ∈ S)
+    (gen : AddSubgroup.zmultiples y = ⊤)
+    (odd : Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index)
+    (size : AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) = ⊤ ∨
+      19 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  -- the group has nine elements or more, so that `y` is not its own opposite
+  have big : 9 ≤ addOrderOf y := by
+    have := Fintype.ofFinite A
+    rw [addOrderOf_eq_card_of_zmultiples_eq_top gen, Nat.card_eq_fintype_card]
+    have := Finset.card_lt_univ_of_notMem zero
+    omega
+  have ne : y ≠ -y := fun h => by
+    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
+      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
+    omega
+  have sub : ({y, -y} : Finset A) ⊆ S := by
+    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
+    exact ⟨hy, neg y hy⟩
+  have neg₂ : ∀ x ∈ ({y, -y} : Finset A), -x ∈ ({y, -y} : Finset A) := by simp
+  set L := S \ {y, -y} with hL
+  have zeroL : 0 ∉ L := fun h => zero (Finset.mem_sdiff.1 h).1
+  have negL : ∀ x ∈ L, -x ∈ L := fun x hx => Finset.mem_sdiff.2
+    ⟨neg x (Finset.mem_sdiff.1 hx).1, fun h =>
+      (Finset.mem_sdiff.1 hx).2 (by simpa using neg₂ _ h)⟩
+  by_cases top : AddSubgroup.closure (L : Set A) = ⊤
+  · refine isHamiltonDecomposableInto_of_parts eight zero neg sub
+      (by rw [Finset.card_pair ne]; exact even_two) neg₂ ?_ top
+    rw [eq_top_iff, ← gen, AddSubgroup.zmultiples_eq_closure]
+    exact AddSubgroup.closure_mono (by simp)
+  · classical
+    set H := AddSubgroup.closure (L : Set A) with hH
+    have memH : ∀ x ∈ L, x ∈ H := fun x hx => AddSubgroup.subset_closure hx
+    have index : 3 ≤ H.index := by
+      have := mt AddSubgroup.index_eq_one.1 top
+      obtain ⟨k, hk⟩ := odd
+      omega
+    -- the six other steps split their subgroup into three cycles
+    have six : (L.subtype (· ∈ H)).card = 6 := by
+      rw [Finset.card_subtype, Finset.filter_true_of_mem memH, hL, Finset.card_sdiff_of_subset sub,
+        Finset.card_pair ne, eight]
+    have coe : {t : H | (t : A) ∈ (L : Set A)} = ((L.subtype (· ∈ H) : Finset H) : Set H) := by
+      ext t; simp
+    have three := AlspachSix.isHamiltonDecomposableInto (S := L.subtype (· ∈ H)) six
+      (by simpa using zeroL) (fun x hx => by simpa using negL _ (Finset.mem_subtype.1 hx))
+      (by rw [← coe]; exact LayerStages.closure_preimage hH.symm)
+    rw [← coe] at three
+    have := LayerStages.isHamiltonDecomposableInto_of_layers_three (a := y) (by simpa using zeroL)
+      hH.symm gen odd index (size.resolve_left top) three
+    -- the step `-y` adds no edge
+    have same : circulantGraph (S : Set A) = circulantGraph (insert y (L : Set A)) := by
+      have zero' : (0 : A) ∉ insert y (L : Set A) := by
+        rintro (h | h)
+        exacts [zero (h ▸ hy), zeroL h]
+      have mem : ∀ x, x ∈ S ↔ x = y ∨ x = -y ∨ x ∈ L := fun x => by
+        have := @sub x
+        simp only [hL, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton] at this ⊢
+        tauto
+      ext v w
+      rw [ColourSwitch.circulantGraph_adj' (by simpa using zero),
+        ColourSwitch.circulantGraph_adj' zero']
+      simp only [Finset.mem_coe, Set.mem_insert_iff, mem]
+      have h1 : v - w = -y ↔ w - v = y := by rw [← neg_sub w v, neg_inj]
+      have h2 : w - v = -y ↔ v - w = y := by rw [← neg_sub v w, neg_inj]
+      tauto
+    rwa [same]
 
 end EightSteps
