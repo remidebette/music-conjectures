@@ -358,7 +358,18 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     a layer of 16 places or fewer.
   - *Index 3, by the switching of the 2009 paper* (p. 5109, for odd order with both others of index 3): two pairs of exchanges on the same three classes, at heights that do not meet. Tried by
     computer on the choices left that have a step of index 3 and the two others outside its multiples: with longer blocks it gives three single tours in all 417 where both others make an
-    odd number of tours, of odd or even order. In the 160 where one of them makes an even number, no place for the second block works; one exchange more is needed.
+    odd number of tours, of odd or even order. In the 160 where one of them makes an even number, no place for the second block works; one exchange more is needed. The proof below
+    goes another way and needs none of this.
+- **A step of index 3, and every group of odd order** (`IndexThree.lean`), `±s`, `±r`, `±t` being six different elements that generate a finite commutative group:
+  - `isHamiltonDecomposableInto_of_index_three`: `s` has index 3, and neither `r` nor `t` is a multiple of `s`. Three Hamilton cycles, with no other condition.
+  - `isHamiltonDecomposableInto_of_cyclic_layer`: `r` is a multiple of `t`, and `s` has odd index, 3 or more and at most the index of `t`. The same, with no other condition.
+  - `isHamiltonDecomposableInto_of_odd_card`: any group of odd order. This is the Main Theorem (p. 5107) of the 2009 paper of Westlund, Liu and Kreher; the proof is ours.
+  - *Another step serves instead.* When neither of `r`, `t` is a multiple of the other, one of them of index 4 or more has neither `2 s` nor twice the third among its multiples, so
+    `LiftedIndexFive.lean` applies to it. It could fail for both only if `2 r` were a multiple of `t` and `2 t` of `r`; the multiples of `s`, modulo those common to `r` and `t`, would then have
+    two elements of order 2, and a cyclic group has one at most. When `r` is a multiple of `t`, the classes modulo `t` are cyclic layers, and `s` makes 3 tours, an odd number.
+  - *Odd order*: a step with neither of the others among its multiples has index 3, or 5 or more, and serves. If there is none, one step has both others among its multiples and generates.
+  - *Count* (non-cyclic groups up to 200 elements): 1 996 choices were left with conditions on numbers, 1 419 are now. All have even order: 904 have a step of index 2 with neither of
+    the others among its multiples, and in the other 515 every step has even index 4 or more and twice another step among its multiples.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
@@ -739,6 +750,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - a step of index 2, when the two others generate the group (`IndexTwoGroups.lean`, `IndexTwoAll.lean`);
     - **a step of index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFive.lean`; it holds the four items after the next one);
     - **a step of index 2 with another among its multiples** (`IndexTwoBeside.lean`);
+    - **a step of index 3 with neither of the others among its multiples, and every group of odd order** (`IndexThree.lean`);
     - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
     - a step of even index 4 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`, `LiftedIndexFour.lean`);
     - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
@@ -749,7 +761,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     - three steps of index 3, none a multiple of another (`ThreeOfIndexThree.lean`, on the exchanges of `SquareSwitches.lean`): three squares, one for
       each pair of steps, at the places of Theorem 8, p. 9, of the unconfirmed preprint of Peng and Wu; the formal proof is our own.
       It asks no condition on the numbers. In every group tried, `LiftedWhole.lean` or `LiftedThree.lean` settles the same steps, under such a
-      condition (`LiftedWhole.lean` alone up to 135 elements; it first fails at 3465): no group is known to need this theorem.
+      condition (`LiftedWhole.lean` alone up to 135 elements; it first fails at 3465): no group is known to need this theorem. `IndexThree.lean` rests on it, to ask no condition.
   - *Proved at every size under a condition on numbers*, to be tested for each choice: the theorems on layers (a bound on the number of tours, and parity), the
     straight zigzag and the single square (`LiftedStraight.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), and the whole tours (`LiftedWhole.lean`, `LiftedThree.lean`: a shift
     prime to an order). Each serves infinitely many groups. That together they reach every choice of a kind is a count up to a size, not a theorem.

@@ -386,6 +386,15 @@ def three_index_three(c: Choice) -> bool:
         all(3 * len(c.mult[p]) == c.g.size for p in (c.r, c.t))
 
 
+def index_three(c: Choice) -> bool:
+    return c.index == 3 and c.r not in c.mult[c.s] and c.t not in c.mult[c.s]
+
+
+def beside_odd_step(c: Choice) -> bool:
+    """r a multiple of t, and s of odd index, 3 or more and at most the index of t."""
+    return c.r in c.mult[c.t] and c.index % 2 == 1 and 3 <= c.index <= c.g.size // len(c.mult[c.t])
+
+
 HERE = {
     "DeanSix.lean: a step that generates": generator,
     "IndexTwoGroups.lean: a step of index 2": index_two,
@@ -415,6 +424,8 @@ HERE = {
     "BesideNoteClock.lean: two steps of order 4 in a group of 8, even index": group_of_eight,
     "IndexTwoAll.lean: three steps of index 2": three_index_two,
     "IndexTwoBeside.lean: a step of index 2, another among its multiples": beside_index_two,
+    "IndexThree.lean: a step of index 3, neither of the others among its multiples": index_three,
+    "IndexThree.lean: a step of odd index, at most that of t, and r a multiple of t": beside_odd_step,
     "ThreeOfIndexThree.lean: three steps of index 3": three_index_three,
 }
 

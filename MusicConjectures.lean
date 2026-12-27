@@ -100,6 +100,7 @@ public import MusicConjectures.Paths.BackbiteKeys
 public import MusicConjectures.Paths.HamCycles
 public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
+public import MusicConjectures.Paths.IndexThree
 public import MusicConjectures.Paths.IndexTwo
 public import MusicConjectures.Paths.IndexTwoAll
 public import MusicConjectures.Paths.IndexTwoBeside
