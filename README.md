@@ -239,8 +239,11 @@ generators print).
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
 | `scripts/backbite_steps.cpp` | the groups of rows under backbites, up to symmetry, for two steps on up to 33 notes and for the triads of up to 31; build line in its header (enumeration, not proof) |
-| `scripts/backbite_induction.cpp`, `scripts/backbite_tree_cert.py` | finds trees of cases with induction for two steps on any number of notes; prints those of steps 1 and 3, 1 and 4, 2 and 3 as `Paths/BackbiteOneThreeData.lean`, `Paths/BackbiteOneFourData.lean` and `Paths/BackbiteTwoThreeData.lean`, which the kernel checks; build line in the header |
+| `scripts/backbite_induction.cpp`, `scripts/backbite_tree_cert.py` | finds trees of cases with induction for two steps on any number of notes; prints those of steps 1 and 3, 1 and 4, 2 and 3 as `Paths/BackbiteOneThreeData.lean`, `Paths/BackbiteOneFourData.lean` and `Paths/BackbiteTwoThreeData.lean`, and those of a few pairs on 12 to 18 notes as `Paths/BackbiteFewData.lean`, which the kernel checks; build line in the header |
 | `scripts/backbite_induction.py` | a separate check of the trees (computation, not a Lean proof) |
+| `scripts/backbite_cover.py` | for which pairs of steps, on 5 to 33 notes, it is proved that backbites link all rows (a count) |
+| `scripts/backbite_resist.cpp`, `scripts/backbite_cuts.cpp` | two steps: how many backbites take a jump away from each row, and which closed rows resist wherever they are cut; build lines in the headers (enumeration, not proof) |
+| `scripts/backbite_few_jumps.cpp`, `scripts/backbite_far_ends.cpp` | the same on 30 to 60 notes for rows with few jumps, and rows that lose one only by moves of both ends; build lines in the headers (a sample, not proof) |
 | `scripts/backbite_band.cpp` | looks for a stuck half row on a band of notes or triads (search, not proof) |
 | `scripts/backbite_ladders.py` | which triad graphs under three moves are closed ladders (`Paths/BackbiteLadderTriads.lean`), 3 to 40 notes (enumeration, not proof) |
 | `scripts/backbite_strong.cpp` | two statements stronger than Kazazi's conjecture (complete closure; a crossing on every path) on every small graph from nauty's `geng`; build line in its header |

@@ -15,6 +15,10 @@
 // begins as the first one did, in either direction, with a smaller measure: what is left of the row after the first note of
 // MARKS, then after the second (notes counted from the first note of the row, in the direction of its first step); or, with
 // RES, there is a turn-back at the cut (RES=1: the row itself is one; RES=2: after backbites). EN gives the last note.
+//
+// FAR=1 EN=1000: the two ends are far apart, and the search looks near both. Then the induction may also use moves of the last
+// end: the new row has more notes before its mark, counted with the unknown stretches (these trees have no Lean check yet).
+//         FAR=1 EN=1000 WIN=r MARKS=-1,-2 out/backbite_induction 2 3 5 3 34 2          steps 2 and 3, first step 3
 #include <bits/stdc++.h>
 using namespace std; typedef vector<int> V;
 static int B,K,A1=1; static int nbs[4];
@@ -31,7 +35,7 @@ static int LO=-1000000;
 static bool strat1(const St&s, vector<V>&p,int delta,int d,int last,bool flip);
 static vector<string> mv; static FILE*out=nullptr;
 static long backs=0; static bool usedB; static int WINK=0; static bool usedK; static long kinds=0; static string str(const St&s);
-static int RES=0; static const vector<vector<V>> TB={{{0,2},{-4,-2,-5,-7},{-1,-3}},{{0,2},{-7,-5,-2,-4},{-1,-3}},{{0,2},{-4,-2,1,-1},{5,3}},{{0,2},{-1,1,-2,-4},{5,3}}};
+static int FAR=0,RES=0; static const vector<vector<V>> TB={{{0,2},{-4,-2,-5,-7},{-1,-3}},{{0,2},{-7,-5,-2,-4},{-1,-3}},{{0,2},{-4,-2,1,-1},{5,3}},{{0,2},{-1,1,-2,-4},{5,3}}};
 // what is known of the row p excludes every turn-back at its cut
 static bool noTurn(const vector<V>&p,bool term){ map<int,int> nx,pr; set<int> in; for(auto&g:p) for(size_t j=0;j<g.size();j++){ in.insert(g[j]); if(j){pr[g[j]]=g[j-1];nx[g[j-1]]=g[j];} } if(term) nx[p.back().back()]=1<<28; int x=p[0][0]; pr[x]=1<<28;
   for(auto&A:TB) for(int e=1;e>=-1;e-=2){ bool con=false; for(auto&g:A) for(size_t j=1;j<g.size();j++){ int u=M(x+e*g[j-1]),w=M(x+e*g[j]); if((nx.count(u)&&nx[u]!=w)||(pr.count(w)&&pr[w]!=u)) con=true; } int t=M(x+e*A.back().back()); if((nx.count(t)&&nx[t]!=1<<28)||(term&&p.back().back()!=t)) con=true; if(!con) return false; } return true; }
@@ -42,6 +46,11 @@ static bool back(const St&s,const vector<V>&p,bool term){ if(p[0].size()<2) retu
   size_t cs=0; while(cs<fs.size()&&cs<fp.size()&&fs[fs.size()-1-cs]==fp[fp.size()-1-cs]) cs++;
   map<int,int> ps; for(size_t i=0;i<fs.size();i++) if(fs[i]!=G) ps[fs[i]]=i; int far=fs.size()-cs;
   for(int m:MK){ int u=M(m),w=M(x+e*m); if(!ps.count(w)) return false; if(ps[w]<far) return false; if(w==u) continue; if(!ps.count(u)) return false; return ps[w]>ps[u]; }
+  return false; }
+// notes before v in the row p: known ones, and the gaps of s (named by the two notes around them)
+static bool before(const vector<V>&p,int v,int&k,set<pair<int,int>>&g){ k=0; g.clear(); for(size_t i=0;i<p.size();i++){ for(int u:p[i]){ if(u==v) return true; k++; } if(i+1<p.size()) g.insert(minmax(p[i].back(),p[i+1][0])); } return false; }
+static bool back2(const St&s,const vector<V>&p){ if(p[0].size()<2) return false; int x=p[0][0],y=p[0][1],e; if(M(y-x)==M(FS)) e=1; else if(M(x-y)==M(FS)) e=-1; else return false;
+  for(int m:MK){ int ku,kw; set<pair<int,int>> gu,gw; if(!before(s.f,M(m),ku,gu)||!before(p,M(x+e*m),kw,gw)) return false; if(!includes(gw.begin(),gw.end(),gu.begin(),gu.end())) return false; if(kw>ku) return true; if(kw<ku||gu!=gw) return false; }
   return false; }
 static long turns=0; static bool usedT;
 // the whole row, closed by a jump, has a turn-back at the cut (steps 2 and 3)
@@ -55,7 +64,7 @@ static bool strat1(const St&s, vector<V>&p,int delta,int d,int last,bool flip){ 
   if(delta<0) return true;
   // rows whose first step is of the kind already proved (env WIN=rail or jump), read from this end
   if(delta<=0&&WINK&&p[0].size()>1&&rail(p[0][0],p[0][1])==(WINK==1)){usedK=true;return true;}
-  if(delta<=0&&d>0&&find(mv.begin(),mv.end(),string("F"))==mv.end()&&!MK.empty()&&back(s,p,s.term)){usedB=true;return true;}
+  if(delta<=0&&d>0&&!MK.empty()&&(FAR?back2(s,p):find(mv.begin(),mv.end(),string("F"))==mv.end()&&back(s,p,s.term))){usedB=true;return true;}
   int x=p[0][0];
   if(s.term){int t=p.back().back(); if(rail(x,t)&&delta<=0) return true;}
   if(d==K) return false;
@@ -102,12 +111,12 @@ static vector<St> expand(const St&s,Q z){ vector<St> R; auto add=[&](St&t){ if(s
 static string str(const St&s){ string r; for(auto&g:s.f){ r+="["; for(int v:g) r+=to_string(v)+" "; r.back()=']'; r+=" ";} if(s.term) r+="END"; return r; }
 static void go(const St&s,int d){ nodes++; maxd=max(maxd,d); need.clear(); vector<V> p=s.f; usedB=false; usedK=false; usedT=false; mv.clear(); if(strat(s,p,0,0,INT_MAX)){ if(out){fprintf(out,"%s|W",str(s).c_str()); for(auto&m:mv)fprintf(out," %s",m.c_str()); fputs("\n",out);} leaves++; if(usedB) backs++; if(usedT) turns++; if(usedK) kinds++; return;}
   // also ask about the notes near the start and the open ends there
-  for(int v0=max(LO,-RAD);v0<=RAD;v0++){int v=M(v0);int i,j; if(!inF(s,v,i,j)) need[{0,v}]+=EX; else {int L=s.f[i].size(); if(j==0&&i>0) need[{1,v}]+=EX; if(j==L-1&&!(s.term&&i+1==(int)s.f.size())) need[{2,v}]+=EX;}}
+  for(int w0=0;w0<(FAR?2:1);w0++) for(int v0=max(LO,-RAD);v0<=RAD;v0++){int v=M(v0+w0*FAR);int i,j; if(!inF(s,v,i,j)) need[{0,v}]+=EX; else {int L=s.f[i].size(); if(j==0&&i>0) need[{1,v}]+=EX; if(j==L-1&&!(s.term&&i+1==(int)s.f.size())) need[{2,v}]+=EX;}}
   if(d>=LIM){opens++; if(openS.size()<4000) openS[str(s)]++; return;}
   vector<pair<double,Q>> c; for(auto&z:need) if(z.first.v>=LO) c.push_back({z.second,z.first}); sort(c.begin(),c.end(),[](auto&a,auto&b){return a.first>b.first;});
   // among the best few, the one with the fewest children not won at once
   Q best{-1,0}; double bs=1e9; vector<St> bc; int tried=0; for(auto&z:c){ int i,j; if(z.second.type&&!inF(s,z.second.v,i,j)) continue; if(z.second.type==1&&(i==0||j!=0)) continue; if(z.second.type==2&&(j!=(int)s.f[i].size()-1||(s.term&&i==(int)s.f.size()-1))) continue;
-      vector<St> R=expand(s,z.second); int bad=0; for(auto&t:R){ map<Q,double> sv; swap(sv,need); vector<V> q=t.f; if(!strat(t,q,0,0,INT_MAX)) bad++; swap(sv,need);} double sc=(bad+0.02)*(1+DW*(MD?min(z.second.v,MD-z.second.v):abs(z.second.v)))/(0.3+pow(z.first,PW)); if(R.empty()) sc=-2; if(sc<bs){bs=sc;best=z.second;bc=R;} if(++tried>=10||bad==0) break; }
+      vector<St> R=expand(s,z.second); int bad=0; for(auto&t:R){ map<Q,double> sv; swap(sv,need); vector<V> q=t.f; if(!strat(t,q,0,0,INT_MAX)) bad++; swap(sv,need);} double sc=(bad+0.02)*(1+DW*(FAR?min(abs(z.second.v),abs(z.second.v-FAR)):MD?min(z.second.v,MD-z.second.v):abs(z.second.v)))/(0.3+pow(z.first,PW)); if(R.empty()) sc=-2; if(sc<bs){bs=sc;best=z.second;bc=R;} if(++tried>=10||bad==0) break; }
   if(best.type<0){opens++; openS["NOQ "+str(s)]++; return;}
   if(out) fprintf(out,"%s|Q %d %d\n",str(s).c_str(),best.type,best.v);
   for(auto&t:bc) go(t,d+1); }
@@ -115,7 +124,7 @@ static void go(const St&s,int d){ nodes++; maxd=max(maxd,d); need.clear(); vecto
 int main(int ac,char**av){
   if(ac<5){ puts("rail other K first-steps [depth] [open cases shown]; see the header"); return 1; }
   A1=atoi(av[1]); B=atoi(av[2]); K=atoi(av[3]); LIM=ac>5?atoi(av[5]):26; int show=ac>6?atoi(av[6]):0;
-  int z[4]={A1,-A1,B,-B}; copy(z,z+4,nbs); DW=0.1; if(getenv("RES")) RES=atoi(getenv("RES")); int EN=getenv("EN")?atoi(getenv("EN")):0; if(getenv("WIN")) WINK=getenv("WIN")[0]=='r'?1:2; if(getenv("MOD")) MD=atoi(getenv("MOD")); if(getenv("OUT")) out=fopen(getenv("OUT"),"w");
+  int z[4]={A1,-A1,B,-B}; copy(z,z+4,nbs); DW=0.1; if(getenv("RES")) RES=atoi(getenv("RES")); int EN=getenv("EN")?atoi(getenv("EN")):0; if(getenv("FAR")) FAR=EN; if(getenv("WIN")) WINK=getenv("WIN")[0]=='r'?1:2; if(getenv("MOD")) MD=atoi(getenv("MOD")); if(getenv("OUT")) out=fopen(getenv("OUT"),"w");
   if(getenv("MARKS")){stringstream q(getenv("MARKS")); string h; while(getline(q,h,',')) MK.push_back(atoi(h.c_str()));}
   stringstream ss(av[4]); string g; while(getline(ss,g,',')){ St s; FS=atoi(g.c_str()); s.f.push_back({0,FS}); if(EN){s.f.push_back({M(EN)});s.term=true;} if(!settle(s)||dead(s)) {puts("dead root");continue;}
     nodes=leaves=opens=backs=kinds=turns=0; maxd=maxst=0; openS.clear(); go(s,0);

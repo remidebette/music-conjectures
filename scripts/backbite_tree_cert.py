@@ -130,23 +130,35 @@ namespace Backbite.%s
 SPECS={'BackbiteOneThree':(1,3,[('a',3,(-1,-1),False,9,9),('b',1,(-1,-1),True,9,16)]),
   'BackbiteOneFour':(1,4,[('a',1,(-1,-5),False,8,25),('b',4,(-1,-1),True,8,17)]),
   'BackbiteTwoThree':(2,3,[('a',3,(-1,-2),False,12,12),('b',2,(-1,-2),True,12,18,2),('c',2,(),True,12,13,1,3),('d',2,(),True,12,13,1,-3)])}
+# the steps 1 and q on n notes, for a few n; no induction
+FEW=[(12,5),(14,6),(15,5),(16,7),(18,6),(18,8)]
+def lean(doc,name,z):
+    print('/-- %s. -/\ndef %s : List ℕ := ['%(doc,name)); line='  '
+    for i,x in enumerate(z):
+        s=str(x)+(', ' if i+1<len(z) else ']')
+        if len(line+s.rstrip())>100: print(line.rstrip()); line='  '
+        line+=s
+    print(line+'\n')
+def few(d):
+    print(HEAD.replace('# Steps %d and %d: the certificates','# Steps 1 and q on a few numbers of notes: the certificates')%('BackbiteFew','Few'))
+    for n,q in FEW:
+        for l,k in (('a',1),('b',q)):
+            t=Tree(n,1,q,k,(),l=='b'); lean('Steps 1 and %d on %d notes, first step %d'%(q,n,k),'%s%d_%d'%(l,n,q),code(t.certificate('%s/1%d%s%d.txt'%(d,q,l,n)),0))
+    print('end Backbite.Few')
 def main():
     '''python scripts/backbite_tree_cert.py DIR MODULE > MusicConjectures/Paths/MODULEData.lean
 
-    MODULE is one of SPECS; DIR/14a20.txt is the tree of the family a for the steps 1 and 4 on 20 notes, and 60 stands for
+    MODULE is BackbiteFew or one of SPECS; DIR/14a20.txt is the tree of the family a for the steps 1 and 4 on 20 notes, and 60 stands for
     the integers.'''
-    d,mod=sys.argv[1:]; p,q,fam=SPECS[mod]
+    d,mod=sys.argv[1:]
+    if mod=='BackbiteFew': return few(d)
+    p,q,fam=SPECS[mod]
     print(HEAD%(p,q,mod,mod.replace('Backbite','')))
     for l,k,mk,kn,n0,n1,*o in fam:
         for n in [60]+list(range(n0,n1+1)):
             t=Tree(n,p,q,k,mk,kn,n==60,*o)
             z=code(t.certificate('%s/%d%d%s%d.txt'%(d,p,q,l,n)),40 if n==60 else 0)
-            print('/-- First step %s%s, %s. -/\ndef %s%s : List ℕ := ['%(k,', last note %d'%o[1] if o[1:] else '','on the integers' if n==60 else 'on %d notes'%n,l,'' if n==60 else n))
-            line='  '
-            for i,x in enumerate(z):
-                s=str(x)+(', ' if i+1<len(z) else ']')
-                if len(line+s.rstrip())>100: print(line.rstrip()); line='  '
-                line+=s
-            print(line+'\n'); print(p,q,l,n,len(z),min(t.W),max(t.W),file=sys.stderr)
+            lean('First step %s%s, %s'%(k,', last note %d'%o[1] if o[1:] else '','on the integers' if n==60 else 'on %d notes'%n),l+('' if n==60 else str(n)),z)
+            print(p,q,l,n,len(z),min(t.W),max(t.W),file=sys.stderr)
     print('end Backbite.%s'%mod.replace('Backbite',''))
 if __name__=='__main__': main()
