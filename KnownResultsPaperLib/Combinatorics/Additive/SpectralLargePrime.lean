@@ -1,6 +1,5 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOneHundredEighty
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowMulSquarefree
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPowOddPrimeSq
 
@@ -14,8 +13,9 @@ and `m` be square-free, prime to `M`, each prime `r` of `m` being odd with `M < 
 
 More generally `M` may have three prime factors, when it has common complements in the sense of
 `SpectralSharedComplement.lean` and at most two squared primes
-(`HasCommonComplements.fugledeOnClock_mul_of_squarefree`): `36 p m`, `2 ^ a p t² m`, `180 m` with
-primes above 12, `600 m` with primes above 40.
+(`HasCommonComplements.fugledeOnClock_mul_of_squarefree`): `2 ^ a p t² m`, so
+`36 p m` and `180 m` with primes above 12, `72 p m` and `360 m` with primes above 24, `600 m` with primes
+above 40.
 
 **The proof.** Common complements pass from `b` to `r b`, for an odd prime `r` that does not divide
 `b`, when `b < r * oddRad b` (`HasCommonComplements.prime_pow_mul_of_lt`). For `b = M s`, `s` odd and
@@ -167,38 +167,14 @@ theorem fugledeOnClock_seventyTwo_mul_of_squarefree {m : ℕ} [NeZero (72 * m)] 
       ((coprime_of_forall_lt Nat.prime_three (by norm_num) h).pow_left 2))
     (lt_mul_oddRad_of_forall_lt (by norm_num) (by decide +kernel) h)
 
-/-- **`36 p m` pulses**, `p > 3` a prime, `m` square-free, prime to `p`, with all its primes above
-12. -/
-theorem fugledeOnClock_thirtySix_mul_prime_mul_of_squarefree {p m : ℕ} [NeZero (36 * p * m)]
-    (hp : p.Prime) (hp3 : 3 < p) (hm : Squarefree m) (hpm : p.Coprime m)
-    (h : ∀ r, r.Prime → r ∣ m → 12 < r) : FugledeOnClock (36 * p * m) := by
-  have h2p : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).2 (by lia)
-  have h3p : Nat.Coprime 3 p := (Nat.coprime_primes Nat.prime_three hp).2 (by lia)
-  have h36 : Nat.Coprime (2 ^ 2 * 3 ^ 2) p := (h2p.pow_left 2).mul_left (h3p.pow_left 2)
-  have hrad : oddRad (36 * p) = 3 * p := by
-    rw [show 36 * p = 2 ^ 2 * 3 ^ 2 * p by ring, oddRad_mul h36]
-    have h1 := oddRad_prime_pow hp (by lia) one_ne_zero
-    rw [pow_one] at h1
-    rw [h1, show oddRad (2 ^ 2 * 3 ^ 2) = 3 by decide +kernel]
-  refine HasCommonComplements.fugledeOnClock_mul_of_squarefree
-    (hasCommonComplements_thirtySix_mul_prime hp hp3) ?_
-    (card_sq_primeFactors_thirtySix_mul_prime_le hp) hm
-    ((((coprime_of_forall_lt Nat.prime_two (by norm_num) h).pow_left 2).mul_left
-      ((coprime_of_forall_lt Nat.prime_three (by norm_num) h).pow_left 2)).mul_left hpm)
-    (lt_mul_oddRad_of_forall_lt (by norm_num) (by rw [hrad]; lia) h)
-  rw [Nat.primeFactors_mul (by norm_num) hp.ne_zero, hp.primeFactors]
-  exact (Finset.card_union_le _ _).trans (Nat.add_le_add
-    (card_primeFactors_pow_mul_pow_le Nat.prime_two Nat.prime_three 2 2) (Finset.card_singleton p).le)
-
-/-- **`2^a · p · t² · m` pulses**, for odd primes `p < t` with `2^a < 2 t`, and `m` square-free, prime
+/-- **`2^a · p · t² · m` pulses**, for odd primes `p ≠ t` with `2^a < 3 t`, and `m` square-free, prime
 to `p`, with all its primes above `2^a · t`. -/
 theorem fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree {a p t m : ℕ}
-    [NeZero (2 ^ a * p * t ^ 2 * m)] (hp : p.Prime) (ht : t.Prime) (hp2 : p ≠ 2) (hpt : p < t)
-    (hat : 2 ^ a < 2 * t) (hm : Squarefree m) (hpm : p.Coprime m)
+    [NeZero (2 ^ a * p * t ^ 2 * m)] (hp : p.Prime) (ht : t.Prime) (hp2 : p ≠ 2) (ht2 : t ≠ 2)
+    (hpt : p ≠ t) (hat : 2 ^ a < 3 * t) (hm : Squarefree m) (hpm : p.Coprime m)
     (h : ∀ r, r.Prime → r ∣ m → 2 ^ a * t < r) : FugledeOnClock (2 ^ a * p * t ^ 2 * m) := by
-  have ht2 : t ≠ 2 := by have := hp.two_le; lia
   have hle : t ≤ 2 ^ a * t := Nat.le_mul_of_pos_left t (by positivity)
-  have hcpt : p.Coprime t := (Nat.coprime_primes hp ht).2 hpt.ne
+  have hcpt : p.Coprime t := (Nat.coprime_primes hp ht).2 hpt
   have hcpa : (2 ^ a).Coprime (p * t ^ 2) := (((Nat.coprime_primes Nat.prime_two hp).2
     hp2.symm).mul_right (((Nat.coprime_primes Nat.prime_two ht).2 ht2.symm).pow_right 2)).pow_left a
   have hrad : p * t ≤ oddRad (2 ^ a * p * t ^ 2) := by
@@ -208,8 +184,8 @@ theorem fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree {a p t m
       oddRad_prime_pow ht ht2 two_ne_zero]
     exact Nat.le_mul_of_pos_left _ (oddRad_pos _)
   refine HasCommonComplements.fugledeOnClock_mul_of_squarefree
-    (hasCommonComplements_pow_two_mul_prime_mul_prime_sq hp ht hp2 hpt hat) ?_
-    (card_sq_primeFactors_pow_two_mul_prime_mul_prime_sq_le hp ht) hm
+    (hasCommonComplements_pow_two_mul_prime_mul_prime_sq hp ht hp2 ht2 hpt hat) ?_
+    (card_sq_primeFactors_pow_two_mul_prime_mul_prime_pow_le hp ht) hm
     ((((coprime_of_forall_lt Nat.prime_two (by have := ht.two_le; lia) h).pow_left a).mul_left
       hpm).mul_left ((coprime_of_forall_lt ht hle h).pow_left 2))
     (lt_mul_oddRad_of_forall_lt (by have := ht.two_le; lia) ?_ h)
@@ -220,6 +196,28 @@ theorem fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree {a p t m
   · calc 2 ^ a * p * t ^ 2 = 2 ^ a * t * (p * t) := by ring
       _ ≤ _ := Nat.mul_le_mul_left _ hrad
 
+/-- **`36 p m` pulses**, `p > 3` a prime, `m` square-free, prime to `p`, with all its primes above
+12. -/
+theorem fugledeOnClock_thirtySix_mul_prime_mul_of_squarefree {p m : ℕ} [NeZero (36 * p * m)]
+    (hp : p.Prime) (hp3 : 3 < p) (hm : Squarefree m) (hpm : p.Coprime m)
+    (h : ∀ r, r.Prime → r ∣ m → 12 < r) : FugledeOnClock (36 * p * m) := by
+  have hN : 36 * p * m = 2 ^ 2 * p * 3 ^ 2 * m := by ring
+  generalize 36 * p * m = N at *
+  subst hN
+  exact fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree hp Nat.prime_three (by lia)
+    (by lia) (by lia) (by norm_num) hm hpm h
+
+/-- **`72 p m` pulses**, `p > 3` a prime, `m` square-free, prime to `p`, with all its primes above
+24. -/
+theorem fugledeOnClock_seventyTwo_mul_prime_mul_of_squarefree {p m : ℕ} [NeZero (72 * p * m)]
+    (hp : p.Prime) (hp3 : 3 < p) (hm : Squarefree m) (hpm : p.Coprime m)
+    (h : ∀ r, r.Prime → r ∣ m → 24 < r) : FugledeOnClock (72 * p * m) := by
+  have hN : 72 * p * m = 2 ^ 3 * p * 3 ^ 2 * m := by ring
+  generalize 72 * p * m = N at *
+  subst hN
+  exact fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree hp Nat.prime_three (by lia)
+    (by lia) (by lia) (by norm_num) hm hpm h
+
 /-- **`180 m` pulses**, `m` square-free with all its primes above 12. -/
 theorem fugledeOnClock_oneHundredEighty_mul_of_squarefree {m : ℕ} [NeZero (180 * m)]
     (hm : Squarefree m) (h : ∀ r, r.Prime → r ∣ m → 12 < r) : FugledeOnClock (180 * m) :=
@@ -227,12 +225,19 @@ theorem fugledeOnClock_oneHundredEighty_mul_of_squarefree {m : ℕ} [NeZero (180
   fugledeOnClock_thirtySix_mul_prime_mul_of_squarefree (p := 5) Nat.prime_five (by norm_num) hm
     (coprime_of_forall_lt Nat.prime_five (by norm_num) h) h
 
+/-- **`360 m` pulses**, `m` square-free with all its primes above 24. -/
+theorem fugledeOnClock_threeHundredSixty_mul_of_squarefree {m : ℕ} [NeZero (360 * m)]
+    (hm : Squarefree m) (h : ∀ r, r.Prime → r ∣ m → 24 < r) : FugledeOnClock (360 * m) :=
+  have : NeZero (72 * 5 * m) := ‹NeZero (360 * m)›
+  fugledeOnClock_seventyTwo_mul_prime_mul_of_squarefree (p := 5) Nat.prime_five (by norm_num) hm
+    (coprime_of_forall_lt Nat.prime_five (by norm_num) h) h
+
 /-- **`600 m` pulses**, `m` square-free with all its primes above 40. -/
 theorem fugledeOnClock_sixHundred_mul_of_squarefree {m : ℕ} [NeZero (600 * m)]
     (hm : Squarefree m) (h : ∀ r, r.Prime → r ∣ m → 40 < r) : FugledeOnClock (600 * m) :=
   have : NeZero (2 ^ 3 * 3 * 5 ^ 2 * m) := ‹NeZero (600 * m)›
   fugledeOnClock_pow_two_mul_prime_mul_prime_sq_mul_of_squarefree (a := 3) (p := 3) (t := 5)
-    Nat.prime_three Nat.prime_five (by decide) (by norm_num) (by norm_num) hm
+    Nat.prime_three Nat.prime_five (by decide) (by decide) (by decide) (by norm_num) hm
     (coprime_of_forall_lt Nat.prime_three (by norm_num) h) h
 
 end TilingCanons

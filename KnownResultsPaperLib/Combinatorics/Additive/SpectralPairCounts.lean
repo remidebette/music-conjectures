@@ -2,37 +2,25 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
-public import PaperLib.RingTheory.RootsOfUnity.VanishingSum
 
 /-!
-# What the numbers of pairs of a spectral rhythm satisfy
+# Reduction modulo a prime, and the pairs of a spectral rhythm
 
-Let `A` be a rhythm on `n` pulses, with a spectrum `B`. For a divisor `g` of `n`, `pairsGcd A g`
-counts the ordered pairs of `A` whose difference has order `n / g`; `pairsDvd A e` counts those
-that agree modulo `e`; `power A d` is the sum of `|A(ζ)|²` over the roots of unity `ζ` of order
-`d`.
+Let `A` be a rhythm on `n` pulses. For a divisor `g` of `n`, `pairsGcd A g` counts the ordered pairs of
+`A` whose difference has order `n / g`.
 
-* `sum_power`: over the divisors `d` of `e`, the `power A d` add up to `e` times `pairsDvd A e`.
-  With `power_nonneg` these are Delsarte's inequalities, on the cycle.
-* `power_ge_totient`: if `Φ_d` does not divide the mask of `A`, then `φ(d) ≤ power A d`, by AM-GM
-  on the integer norm of `A(ζ)` in the `d`-th cyclotomic field.
-* `pairsGcd_eq_zero`: a difference of order `d` in `B` needs `Φ_d` in the mask of `A`, and then
-  `power A d = 0` (`power_eq_zero`).
-* `pairsDvd_le`: the classes modulo the cofactor of a prime are small.
 * `card_class_modEq`: let `p` be a prime that does not divide `s`. If for each `d > 1` dividing `s`
   some `Φ_{p^i d}` divides the mask of `A`, the classes of `A` modulo `s` have the same number of
   points modulo `p`, because `Φ_{p^i d}` is a power of `Φ_d` modulo `p` and `X ^ s - 1` is
   square-free there. If `p` does not divide the size, no class is empty
-  (`le_card_of_cyclotomic_dvd`). The size gives the common residue (`card_class_modEq_of_mul`), so many pairs
-  agree modulo `s` (`le_pairsDvd_add`).
+  (`le_card_of_cyclotomic_dvd`).
 * `exists_isTiling_of_pairsGcd_eq_zero`: if the pairs of `A` avoid the orders of a standard set of
   the right size, `A` tiles.
 
 The reduction modulo a prime is used by A. Uyar, *Fuglede's conjecture on cyclic groups of orders p^n m
 and p^n q^a m*, preprint (not refereed), doi:10.5281/zenodo.25109611, §5.2 p. 9, and, modulo 2, to show
 that no class is empty, by S. Gengorō, *Fuglede's conjecture on cyclic groups of order p²q²r²*,
-preprint (not refereed), v3, doi:10.5281/zenodo.25019332, Lemma 4.2. No source was found for the bound on
-the numbers of pairs drawn from it. The file `SpectralPairTree.lean` turns all this into a finite check for a given size.
+preprint (not refereed), v3, doi:10.5281/zenodo.25019332, Lemma 4.2.
 -/
 
 @[expose] public section
@@ -50,201 +38,11 @@ so order `n / g`. -/
 def pairsGcd (A : Finset (ZMod n)) (g : ℕ) : ℕ :=
   ((A ×ˢ A).filter fun x => Nat.gcd (x.1 - x.2).val n = g).card
 
-/-- The number of ordered pairs of `A` that agree modulo `e`. -/
-def pairsDvd (A : Finset (ZMod n)) (e : ℕ) : ℕ :=
-  ((A ×ˢ A).filter fun x => e ∣ (x.1 - x.2).val).card
-
-/-- The sum of `|A(ζ)|²` over the roots of unity `ζ` of order `d`. -/
-noncomputable def power (A : Finset (ZMod n)) (d : ℕ) : ℝ :=
-  ∑ ξ : ZMod n with n / Nat.gcd ξ.val n = d, Complex.normSq (∑ a ∈ A, stdAddChar (-(a * ξ)))
-
-theorem power_nonneg (A : Finset (ZMod n)) (d : ℕ) : 0 ≤ power A d :=
-  Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
-
-theorem power_eq_zero {A : Finset (ZMod n)} {d : ℕ} (h : cyclotomic d ℤ ∣ setMaskPoly A) :
-    power A d = 0 :=
-  Finset.sum_eq_zero fun ξ hξ => by
-    rw [Complex.normSq_eq_zero, sum_stdAddChar_neg_eq_zero_iff, (Finset.mem_filter.1 hξ).2]
-    exact h
-
-/-- The value of the character at `ξ` is a primitive root of unity of the order of `ξ`. -/
-theorem isPrimitiveRoot_stdAddChar (ξ : ZMod n) :
-    IsPrimitiveRoot (stdAddChar ξ : ℂ) (n / Nat.gcd ξ.val n) := by
-  have h := UnusedPrime.isPrimitiveRoot_zeta (N := n)
-  rw [UnusedPrime.stdAddChar_eq_zeta_pow, IsPrimitiveRoot.iff_orderOf,
-    (h.isOfFinOrder (NeZero.ne n)).orderOf_pow, ← h.eq_orderOf, Nat.gcd_comm]
-
-/-- A sum over the primitive roots of order `d` is a sum over the frequencies of order `d`. -/
-theorem sum_primitiveRoots_eq {d : ℕ} (hd : d ∣ n) (f : ℂ → ℝ) :
-    ∑ z ∈ primitiveRoots d ℂ, f z =
-      ∑ ξ : ZMod n with n / Nat.gcd ξ.val n = d, f (stdAddChar ξ) := by
-  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hd (NeZero.pos n)
-  refine (Finset.sum_bij (fun ξ _ => stdAddChar ξ) (fun ξ hξ => ?_)
-    (fun ξ _ ξ' _ h => injective_stdAddChar h) (fun z hz => ?_) fun _ _ => rfl).symm
-  · exact (mem_primitiveRoots hd0).2 ((Finset.mem_filter.1 hξ).2 ▸ isPrimitiveRoot_stdAddChar ξ)
-  · have hz' := (mem_primitiveRoots hd0).1 hz
-    obtain ⟨i, -, hi⟩ := (UnusedPrime.isPrimitiveRoot_zeta (N := n)).eq_pow_of_pow_eq_one
-      ((hz'.pow_eq_one_iff_dvd n).2 hd)
-    have hi' : (stdAddChar (i : ZMod n) : ℂ) = z := by
-      rw [← hi, UnusedPrime.zeta, ← AddChar.map_nsmul_eq_pow, nsmul_one]
-    exact ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ _,
-      (hi' ▸ isPrimitiveRoot_stdAddChar (i : ZMod n)).unique hz'⟩, hi'⟩
-
-private theorem power_ge_totient_aux {A : Finset (ZMod n)} {d : ℕ}
-    (K : Type*) [Field K] [CharZero K] [IsCyclotomicExtension {d} ℚ K] (hd : d ∣ n)
-    (h : ¬ cyclotomic d ℤ ∣ setMaskPoly A) : (d.totient : ℝ) ≤ power A d := by
-  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hd (NeZero.pos n)
-  have : NeZero d := ⟨hd0.ne'⟩
-  have hζ := IsCyclotomicExtension.zeta_spec d ℚ K
-  have : FiniteDimensional ℚ K := IsCyclotomicExtension.finiteDimensional {d} ℚ K
-  set ζ := IsCyclotomicExtension.zeta d ℚ K
-  set x : K := aeval ζ (setMaskPoly A)
-  have hirr := cyclotomic.irreducible_rat hd0
-  -- `power A d` is the sum of the `|σ x|²` over the complex embeddings `σ`
-  have hpow : power A d = ∑ σ : K →ₐ[ℚ] ℂ, Complex.normSq (σ x) := by
-    have h1 : ∀ σ : K →ₐ[ℚ] ℂ, σ x = aeval (hζ.embeddingsEquivPrimitiveRoots ℂ hirr σ : ℂ)
-        (setMaskPoly A) := fun σ => by
-      rw [hζ.embeddingsEquivPrimitiveRoots_apply_coe]
-      exact (aeval_algHom_apply (σ.restrictScalars ℤ) ζ _).symm
-    simp_rw [h1]
-    rw [(hζ.embeddingsEquivPrimitiveRoots ℂ hirr).sum_comp
-      (fun z => Complex.normSq (aeval (z : ℂ) (setMaskPoly A))),
-      Finset.sum_coe_sort (primitiveRoots d ℂ) fun z => Complex.normSq (aeval z (setMaskPoly A)),
-      sum_primitiveRoots_eq hd, power]
-    refine Finset.sum_congr rfl fun ξ _ => ?_
-    rw [← Complex.normSq_conj (∑ a ∈ A, _), map_sum (starRingEnd ℂ), setMaskPoly_def,
-      map_sum (aeval _)]
-    refine congrArg _ (Finset.sum_congr rfl fun a _ => ?_)
-    rw [← AddChar.map_neg_eq_conj, neg_neg, map_pow, aeval_X, ← AddChar.map_nsmul_eq_pow,
-      nsmul_eq_mul, ZMod.natCast_zmod_val]
-  -- their product is the square of the norm of `x`, a nonzero integer
-  have hprod : 1 ≤ ∏ σ : K →ₐ[ℚ] ℂ, Complex.normSq (σ x) := by
-    have hint : IsIntegral ℤ x := by
-      simp only [x, setMaskPoly_def, map_sum]
-      exact IsIntegral.sum _ fun a _ => by simpa using (hζ.isIntegral hd0).pow a.val
-    obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_norm ℚ hint)
-    have hz0 : z ≠ 0 := by
-      rintro rfl
-      rw [map_zero, eq_comm, Algebra.norm_eq_zero_iff] at hz
-      exact h ((hζ.aeval_eq_zero_iff_cyclotomic_int_dvd hd0.ne' _).1 hz)
-    have h2 := Algebra.norm_eq_prod_embeddings ℚ ℂ x
-    rw [← map_prod, ← h2, ← hz]
-    simp only [algebraMap_int_eq, eq_intCast, map_intCast, Complex.normSq_intCast]
-    exact_mod_cast Int.add_one_le_iff.2 (mul_self_pos.2 hz0)
-  -- AM-GM
-  have hcard : (∑ _σ : K →ₐ[ℚ] ℂ, (1 : ℝ)) = d.totient := by
-    rw [Finset.sum_const, Finset.card_univ, AlgHom.card ℚ K ℂ,
-      IsCyclotomicExtension.finrank K hirr, nsmul_one]
-  have hφ : (0 : ℝ) < d.totient := by exact_mod_cast Nat.totient_pos.2 hd0
-  have hamgm := Real.geom_mean_le_arith_mean Finset.univ (fun _ => (1 : ℝ))
-    (fun σ : K →ₐ[ℚ] ℂ => Complex.normSq (σ x)) (fun _ _ => zero_le_one) (hcard ▸ hφ)
-    fun _ _ => Complex.normSq_nonneg _
-  simp only [Real.rpow_one, one_mul, hcard, ← hpow] at hamgm
-  have := (Real.one_le_rpow hprod (inv_nonneg.2 hφ.le)).trans hamgm
-  rwa [le_div_iff₀ hφ, one_mul] at this
-
-/-- If `Φ_d` does not divide the mask of `A`, the sum of `|A(ζ)|²` over the roots of unity `ζ` of
-order `d` is at least `φ(d)`, by AM-GM on the integer norm of `A(ζ)` in the `d`-th cyclotomic
-field. -/
-theorem power_ge_totient {A : Finset (ZMod n)} {d : ℕ} (hd : d ∣ n)
-    (h : ¬ cyclotomic d ℤ ∣ setMaskPoly A) : (d.totient : ℝ) ≤ power A d :=
-  have : NeZero d := ⟨ne_zero_of_dvd_ne_zero (NeZero.ne n) hd⟩
-  have : IsCyclotomicExtension {d} ℚ (CyclotomicField d ℚ) :=
-    CyclotomicField.isCyclotomicExtension d ℚ
-  power_ge_totient_aux (CyclotomicField d ℚ) hd h
-
-theorem pairsDvd_eq_sum {e : ℕ} (he : e ∣ n) (A : Finset (ZMod n)) :
-    pairsDvd A e = ∑ g ∈ n.divisors with e ∣ g, pairsGcd A g := by
-  classical
-  unfold pairsDvd pairsGcd
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun x => Nat.gcd (x.1 - x.2).val n)
-    (t := n.divisors.filter (e ∣ ·))]
-  · refine Finset.sum_congr rfl fun g hg => ?_
-    rw [Finset.filter_filter]
-    congr 1
-    refine Finset.filter_congr fun x _ => ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
-    exact ((Finset.mem_filter.1 hg).2.trans h.symm.dvd).trans (Nat.gcd_dvd_left _ _)
-  · intro x hx
-    have hx' := (Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2
-    exact Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Nat.mem_divisors.2
-      ⟨Nat.gcd_dvd_right _ _, NeZero.ne n⟩, Nat.dvd_gcd hx' he⟩)
-
-theorem pairsGcd_self (A : Finset (ZMod n)) : pairsGcd A n = A.card := by
-  classical
-  unfold pairsGcd
-  rw [← Finset.card_image_of_injective A (f := fun a => (a, a)) fun a b h => congrArg Prod.fst h]
-  congr 1
-  ext ⟨a, b⟩
-  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_image, Prod.mk.injEq]
-  constructor
-  · rintro ⟨⟨ha, -⟩, h⟩
-    have h1 : n ∣ (a - b).val := h.symm.dvd.trans (Nat.gcd_dvd_left _ _)
-    have h2 := (ZMod.val_eq_zero _).1 (Nat.eq_zero_of_dvd_of_lt h1 (ZMod.val_lt _))
-    exact ⟨a, ha, rfl, sub_eq_zero.1 h2⟩
-  · rintro ⟨c, hc, rfl, rfl⟩
-    exact ⟨⟨hc, hc⟩, by simp⟩
-
-omit [NeZero n] in
-theorem pairsDvd_one (A : Finset (ZMod n)) : pairsDvd A 1 = A.card ^ 2 := by
-  simp [pairsDvd, sq]
-
-/-- The power sums are sums of Ramanujan sums over the pairs. -/
-theorem power_eq_sum_pairs {d : ℕ} (hd : d ∣ n) (A : Finset (ZMod n)) :
-    power A d = ∑ x ∈ A ×ˢ A, (PaperLib.Nat.ramanujanSum d (x.1 - x.2).val : ℝ) := by
-  have hs : (Finset.univ.filter fun ξ : ZMod n => n / Nat.gcd ξ.val n = d) =
-      gcdStratum n (n / d) := by
-    ext ξ
-    rw [mem_gcdStratum_iff, Finset.mem_filter, and_iff_right (Finset.mem_univ _)]
-    have hg := Nat.gcd_dvd_right ξ.val n
-    exact ⟨fun h => by rw [← h, Nat.div_div_self hg (NeZero.ne n)],
-      fun h => by rw [h, Nat.div_div_self hd (NeZero.ne n)]⟩
-  rw [power, hs, ← Complex.ofReal_inj, sum_normSq_eq, Complex.ofReal_sum]
-  simp only [sum_gcdStratum_stdAddChar (Nat.div_dvd_of_dvd hd), Nat.div_div_self hd (NeZero.ne n),
-    Complex.ofReal_intCast]
-
-/-- **Parseval on a subgroup.** -/
-theorem sum_power {e : ℕ} (he : e ∣ n) (A : Finset (ZMod n)) :
-    ∑ d ∈ e.divisors, power A d = e * pairsDvd A e := by
-  rw [Finset.sum_congr rfl fun d hd => power_eq_sum_pairs ((Nat.dvd_of_mem_divisors hd).trans he) A,
-    Finset.sum_comm]
-  simp only [← Int.cast_sum,
-    PaperLib.Nat.sum_divisors_ramanujanSum (ne_zero_of_dvd_ne_zero (NeZero.ne n) he)]
-  simp [pairsDvd, Finset.sum_ite, mul_comm]
-
-/-- A pair of a spectrum gives a divisor of the mask. -/
-theorem pairsGcd_eq_zero {A B : Finset (ZMod n)} (h : ZMod.IsSpectralPair A B) {g : ℕ}
-    (hg : g ≠ n) (hd : ¬ cyclotomic (n / g) ℤ ∣ setMaskPoly A) : pairsGcd B g = 0 := by
-  unfold pairsGcd
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro x hx h1
-  obtain ⟨hb, hb'⟩ := Finset.mem_product.1 hx
-  refine hd (h1 ▸ cyclotomic_dvd_of_isSpectralPair h hb hb' fun h2 => hg ?_)
-  rw [← h1, h2, sub_self, ZMod.val_zero, Nat.gcd_zero_left]
-
 end Counts
 
 section Classes
 
 variable {n : ℕ} [NeZero n]
-
-/-- The pairs that agree modulo `s` are counted by the classes modulo `s`. -/
-theorem pairsDvd_eq_sum_sq {s : ℕ} (hs : s ∣ n) (A : Finset (ZMod n)) :
-    pairsDvd A s = ∑ y ∈ Finset.range s, (A.filter fun a => a.val % s = y).card ^ 2 := by
-  classical
-  have hs0 : 0 < s := Nat.pos_of_dvd_of_pos hs (NeZero.pos n)
-  unfold pairsDvd
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun x => x.1.val % s) (t := Finset.range s)
-    fun x _ => Finset.mem_coe.2 (Finset.mem_range.2 (Nat.mod_lt _ hs0))]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  rw [sq, ← Finset.card_product]
-  congr 1
-  ext ⟨a, b⟩
-  simp only [Finset.mem_filter, Finset.mem_product, dvd_val_sub_iff hs]
-  constructor
-  · rintro ⟨⟨⟨ha, hb⟩, h1⟩, h2⟩
-    exact ⟨⟨ha, h2⟩, hb, h1 ▸ h2⟩
-  · rintro ⟨⟨ha, h1⟩, hb, h2⟩
-    exact ⟨⟨⟨ha, hb⟩, h1.trans h2.symm⟩, h1⟩
 
 /-- **Reduction modulo a prime.** Let `s` divide `n`, `p` a prime that does not divide `s`. If for
 every `d > 1` dividing `s` some `Φ_{p^i d}` divides the mask of `A`, the classes of `A` modulo `s`
@@ -322,57 +120,6 @@ theorem le_card_of_cyclotomic_dvd {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) 
   refine hpA (Finset.dvd_sum fun z hz => (ZMod.natCast_eq_zero_iff _ _).1 ?_)
   rw [hc z (Finset.mem_range.1 hz), ← hc y (Finset.mem_range.1 hy), Nat.lt_one_iff.1 (not_le.1 h0),
     Nat.cast_zero]
-
-/-- The common residue is the one that the size gives. -/
-theorem card_class_modEq_of_mul {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s ∣ n)
-    {A : Finset (ZMod n)}
-    (h : ∀ d ∈ s.divisors.erase 1, ∃ i, cyclotomic (p ^ i * d) ℤ ∣ setMaskPoly A) {α : ℕ}
-    (hα : s * α ≡ A.card [MOD p]) {y : ℕ} (hy : y < s) :
-    (A.filter fun a => a.val % s = y).card ≡ α [MOD p] := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨c, hc⟩ := card_class_modEq hp hps hs h
-  have h1 := congrArg (Nat.cast (R := ZMod p)) (card_eq_sum_class hs A)
-  rw [Nat.cast_sum, Finset.sum_congr rfl fun y hy => hc y (Finset.mem_range.1 hy),
-    ← (ZMod.natCast_eq_natCast_iff _ _ _).2 hα, Finset.sum_const, Finset.card_range,
-    nsmul_eq_mul, Nat.cast_mul] at h1
-  have hs0 : (s : ZMod p) ≠ 0 := fun h2 => hps ((ZMod.natCast_eq_zero_iff _ _).1 h2)
-  rw [← ZMod.natCast_eq_natCast_iff, hc y hy, mul_left_cancel₀ hs0 h1]
-
-/-- So many pairs agree modulo `s`. The bound is sharp when the classes have `α` or `α + p`
-points. -/
-theorem le_pairsDvd_add {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s ∣ n)
-    {A : Finset (ZMod n)}
-    (h : ∀ d ∈ s.divisors.erase 1, ∃ i, cyclotomic (p ^ i * d) ℤ ∣ setMaskPoly A) {α : ℕ}
-    (hα : s * α ≡ A.card [MOD p]) :
-    (2 * α + p) * A.card ≤ pairsDvd A s + s * (α * (α + p)) := by
-  have h3 : s * (α * (α + p)) = ∑ _y ∈ Finset.range s, α * (α + p) := by simp
-  rw [pairsDvd_eq_sum_sq hs, h3, ← Finset.sum_add_distrib, card_eq_sum_class hs A,
-    Finset.mul_sum]
-  refine Finset.sum_le_sum fun y hy => ?_
-  obtain ⟨t, ht⟩ := (Nat.modEq_iff_dvd.1
-    (card_class_modEq_of_mul hp hps hs h hα (Finset.mem_range.1 hy)).symm)
-  generalize (A.filter fun a => a.val % s = y).card = u at ht
-  have h4 : (u : ℤ) = α + p * t := by linarith
-  have h5 : 0 ≤ t * (t - 1) := by
-    rcases le_or_gt t 0 with h6 | h6
-    · exact mul_nonneg_of_nonpos_of_nonpos h6 (by lia)
-    · exact mul_nonneg h6.le (by lia)
-  zify
-  rw [h4]
-  nlinarith [mul_nonneg (sq_nonneg (p : ℤ)) h5]
-
-/-- The classes modulo the cofactor of a prime are small. -/
-theorem pairsDvd_le {p k r : ℕ} [NeZero (p ^ k * r)] (hp : p.Prime) (hr : 0 < r)
-    (hpr : p.Coprime r) {A B : Finset (ZMod (p ^ k * r))} (h : ZMod.IsSpectralPair A B) {v : ℕ}
-    (hv : ¬ p ^ (v + 1) ∣ A.card) : pairsDvd B r ≤ p ^ v * A.card := by
-  rw [pairsDvd_eq_sum_sq (dvd_mul_left r _), h.card_eq,
-    card_eq_sum_class (dvd_mul_left r (p ^ k)) B, Finset.mul_sum]
-  refine Finset.sum_le_sum fun y _ => ?_
-  rw [sq]
-  refine Nat.mul_le_mul_right _ ((card_class_le hp hr hpr h y).trans
-    (Nat.pow_le_pow_right hp.pos ?_))
-  by_contra h1
-  exact hv ((pow_dvd_pow p (by lia)).trans (pow_card_levels_dvd hp (dvd_mul_right _ r) A))
 
 /-- **Standard complements.** If no difference of `A` has the greatest common divisor of a
 difference of the standard set of `S`, and the sizes multiply to `n`, then `A` tiles. -/

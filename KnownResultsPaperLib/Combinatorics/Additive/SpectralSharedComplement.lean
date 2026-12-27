@@ -27,8 +27,9 @@ starting length in `SpectralLargePrime.lean`.
 A fourth step, the digits in base `p`, is in `SpectralDigitTiling.lean`. By step 3 a length with
 at most two prime factors has common complements
 (`hasCommonComplements_of_card_primeFactors_le_two`). More prime factors:
-`SpectralPrimePowMulSquarefree.lean`, `SpectralOneHundredEighty.lean`,
-`SpectralTwoPowOddPrimeSq.lean`.
+`SpectralPrimePowMulSquarefree.lean`, `SpectralTwoPowOddPrimeSq.lean`,
+`SpectralTwoPrimeSqPrimeSq.lean`. Single sizes: `SpectralOneDigit.lean`,
+`SpectralThreePrimeSize.lean`.
 
 **Proof of step 3.** A set of `ℤ/pM` is the *interleaving* of `p` sets of `ℤ/M`, its *voices*: the
 voice `j` holds the `x` with `j + p x` in the set. If `Φ_d(T^p)` divides the mask of an interleaving,

@@ -1,6 +1,6 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralDigits
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralDigitBlocks
 public import KnownResults.Analysis.Matrix.EqualProjections
 
 /-!
@@ -48,57 +48,10 @@ open Matrix
 
 open scoped ComplexOrder
 
-omit hp in
-theorem sum_children (hp0 : 0 < p) {j : ℕ} (hj1 : 1 ≤ j) (f : κ → ℂ)
-    (w₀ : ZMod (p ^ (n + 1))) :
-    ∑ s ∈ Finset.range p, ∑ β ∈ B.filter (fun β =>
-      (w β).val % p ^ j = w₀.val % p ^ (j - 1) + p ^ (j - 1) * s), f β =
-        ∑ β ∈ cl B w (j - 1) w₀, f β := by
-  classical
-  have hpj : p ^ j = p ^ (j - 1) * p := by rw [← pow_succ]; congr 1; lia
-  rw [← Finset.sum_fiberwise_of_maps_to (s := cl B w (j - 1) w₀) (t := Finset.range p)
-    (g := fun β => (w β).val / p ^ (j - 1) % p) fun β _ => Finset.mem_range.2 (Nat.mod_lt _ hp0)]
-  refine Finset.sum_congr rfl fun s hs => Finset.sum_congr ?_ fun _ _ => rfl
-  have hs' := Finset.mem_range.1 hs
-  have hpp : 0 < p ^ (j - 1) := pow_pos hp0 _
-  ext β
-  simp only [cl, Finset.mem_filter, hpj, Nat.mod_mul]
-  have h1 := Nat.mod_lt (w β).val hpp
-  have h2 := Nat.mod_lt w₀.val hpp
-  constructor
-  · rintro ⟨h, h3⟩
-    have h4 := congrArg (· % p ^ (j - 1)) h3
-    simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at h4
-    rw [h4] at h3
-    exact ⟨⟨h, h4⟩, Nat.eq_of_mul_eq_mul_left hpp (Nat.add_left_cancel h3)⟩
-  · rintro ⟨⟨h, h3⟩, h4⟩
-    exact ⟨h, by rw [h3, h4]⟩
-
 private theorem re_star_dotProduct_self {l : Type*} [Fintype l] (u : l → ℂ) :
     RCLike.re (star u ⬝ᵥ u) = ∑ i, ‖u i‖ ^ 2 := by
   simp only [dotProduct, map_sum, Pi.star_apply, RCLike.star_def, RCLike.conj_mul]
   norm_cast
-
-/-- A Hermitian `G` with `G² = k G` is at most `k`. -/
-theorem re_dotProduct_le_of_sq {l : Type*} [Fintype l] [DecidableEq l] {G : Matrix l l ℂ} {k : ℝ}
-    (hk : 0 < k) (hG : G.IsHermitian) (h : G * G = (k : ℂ) • G) (v : l → ℂ) :
-    RCLike.re (star v ⬝ᵥ (G *ᵥ v)) ≤ k * RCLike.re (star v ⬝ᵥ v) := by
-  have h1 : star (G *ᵥ v) ⬝ᵥ (G *ᵥ v) = (k : ℂ) * (star v ⬝ᵥ (G *ᵥ v)) := by
-    rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, hG.eq, h, smul_mulVec, dotProduct_smul,
-      smul_eq_mul]
-  have h2 : star (G *ᵥ v) ⬝ᵥ v = star v ⬝ᵥ (G *ᵥ v) := by
-    rw [star_mulVec, ← dotProduct_mulVec, hG.eq]
-  set u : l → ℂ := (k : ℂ) • v - G *ᵥ v
-  have h3 : star u ⬝ᵥ u = (k : ℂ) * ((k : ℂ) * (star v ⬝ᵥ v) - star v ⬝ᵥ (G *ᵥ v)) := by
-    simp only [u, star_sub, star_smul, sub_dotProduct, dotProduct_sub, smul_dotProduct,
-      dotProduct_smul, smul_eq_mul, h1, h2, RCLike.star_def, Complex.conj_ofReal]
-    ring
-  have h4 : 0 ≤ RCLike.re (star u ⬝ᵥ u) := by
-    rw [re_star_dotProduct_self]
-    exact Finset.sum_nonneg fun _ _ => sq_nonneg _
-  rw [h3, RCLike.re_to_complex, Complex.re_ofReal_mul, Complex.sub_re, Complex.re_ofReal_mul] at h4
-  simp only [RCLike.re_to_complex]
-  nlinarith [nonneg_of_mul_nonneg_right h4 hk]
 
 variable {v c : ℕ}
 
@@ -120,138 +73,22 @@ theorem mul_Qj_eq_of_isLeast (hrow : RowOrth A B x y (n + 1) z w) (hA : A.card =
   have hcJ := card_pl hrow hA hB hc hb
   have hcI := card_pl hcol hB hA hc hb
   obtain ⟨⟨hj1, hjn⟩, -⟩ := mem_pl.1 hj
-  have hpp : 0 < p ^ (j - 1) := pow_pos hp.out.pos _
-  have hpj : p ^ j = p ^ (j - 1) * p := by rw [← pow_succ]; congr 1; lia
   set S := cl A z (n + 1 - j) (z a)
   have haS : a ∈ S := mem_cl.2 ⟨ha, rfl⟩
-  have hdown : ∀ {t t' : ℕ}, t % p ^ (n + 1 - j + 1) = t' % p ^ (n + 1 - j + 1) →
-      t % p ^ (n + 1 - j) = t' % p ^ (n + 1 - j) := fun h => by
-    have := congrArg (· % p ^ (n + 1 - j)) h
-    simpa only [Nat.mod_mod_of_dvd _ (pow_dvd_pow p (Nat.le_succ (n + 1 - j)))] using this
-  have ha'S : a' ∈ S := mem_cl.2 ⟨ha', (hdown hz).symm⟩
+  have ha'S : a' ∈ S := mem_cl_down (Nat.le_succ _) hz.symm ha' haS
   have hSA : ∀ i : S, (i : ι) ∈ A := fun i => (mem_cl.1 i.2).1
-  -- the child number `s` of the class of `w₀`
-  let ch : ℕ → ZMod (p ^ (n + 1)) := fun s => ((w₀.val % p ^ (j - 1) + p ^ (j - 1) * s : ℕ) : _)
-  have hchlt : ∀ s < p, w₀.val % p ^ (j - 1) + p ^ (j - 1) * s < p ^ j := fun s hs => by
-    have h1 := Nat.mod_lt w₀.val hpp
-    have h2 := Nat.mul_le_mul_left (p ^ (j - 1)) (Nat.succ_le_of_lt hs)
-    rw [hpj]
-    rw [Nat.mul_succ] at h2
-    lia
-  have hch : ∀ s < p, (ch s).val = w₀.val % p ^ (j - 1) + p ^ (j - 1) * s := fun s hs =>
-    ZMod.val_natCast_of_lt ((hchlt s hs).trans_le (Nat.pow_le_pow_right hp.out.pos hjn))
-  have hQch : ∀ s < p, ∀ i i' : ι, Qj B x y w j (ch s) i i' = ∑ β ∈ B.filter (fun β =>
-      (w β).val % p ^ j = w₀.val % p ^ (j - 1) + p ^ (j - 1) * s), cc x y i i' β :=
-    fun s hs i i' => by rw [Qj, hch s hs, Nat.mod_eq_of_lt (hchlt s hs)]
-  have hsumQ : ∀ i i' : ι, ∑ s ∈ Finset.range p, Qj B x y w j (ch s) i i' =
-      Qj B x y w (j - 1) w₀ i i' := fun i i' => by
-    rw [Finset.sum_congr rfl fun s hs => hQch s (Finset.mem_range.1 hs) i i',
-      sum_children hp.out.pos hj1]
-    rfl
-  -- the block of a row
-  let g : S → Fin (p ^ (n + 1)) := fun i =>
-    ⟨(z i).val % p ^ (n + 1 - j + 1), (Nat.mod_le _ _).trans_lt (z i).val_lt⟩
-  have hg : ∀ {i i' : S}, g i = g i' ↔
-      (z i).val % p ^ (n + 1 - j + 1) = (z i').val % p ^ (n + 1 - j + 1) := Fin.mk.injEq _ _ _ _ |>.to_iff
-  let D : ℕ → Matrix S S ℂ := fun s => Matrix.of fun i i' =>
-    if g i = g i' then Qj B x y w j (ch s) i i' else 0
-  let E : S → S → ℂ := fun i i' => if g i = g i' then 0 else (p : ℂ)⁻¹ * Qj B x y w (j - 1) w₀ i i'
-  have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
-  have hQ : ∀ s < p, ∀ i i' : S, Qj B x y w j (ch s) i i' = D s i i' + E i i' := by
-    intro s hs i i'
-    simp only [D, E, Matrix.of_apply]
-    split_ifs with hii
-    · simp
-    · have hne : (i : ι) ≠ i' := fun h => hii (by rw [Subtype.ext h])
-      have hzz : z i - z i' ≠ 0 := fun h => hii (hg.2 (by rw [sub_eq_zero.1 h]))
-      obtain ⟨d, hd⟩ := exists_hasOrder hzz
-      have h1 := hd.pow_dvd_iff.1 ((mod_eq_iff (by lia) _ _).1
-        ((mem_cl.1 i.2).2.trans (mem_cl.1 i'.2).2.symm))
-      have h2 : ¬ n + 1 - j + 1 ≤ n + 1 - d := fun h =>
-        hii (hg.2 ((mod_eq_iff (by lia) _ _).2 (hd.pow_dvd_iff.2 h)))
-      have hdj : d = j := by have := hd.2.1; lia
-      subst hdj
-      obtain ⟨e, he, hep⟩ := hd.exists_val_eq
-      have h3 := mul_Qj_eq hrow (hSA i) (hSA i') hne hj1 hjn he hep (ch s)
-      rw [zero_add, eq_inv_mul_iff_mul_eq₀ hp0, h3]
-      simp only [Qj, hch s hs, Nat.add_mul_mod_self_left, Nat.mod_mod]
   have hT : 3 ≤ (Finset.range p).card := by
     have := hp.out.two_le
     simp only [Finset.card_range]
     lia
-  -- `D s = W Wᴴ`
-  let W (s : ℕ) : Matrix S ({β // β ∈ cl B w j (ch s)} × Fin (p ^ (n + 1))) ℂ :=
-    Matrix.of fun i l => if g i = l.2 then stdAddChar (x i * y l.1) else 0
-  have hDW (s : ℕ) : D s = W s * (W s)ᴴ := by
-    ext i i'
-    rw [Matrix.mul_apply, Fintype.sum_prod_type]
-    by_cases hii : g i = g i'
-    · rw [show D s i i' = _ from ite_eq_left hii, Qj, ← Finset.sum_coe_sort]
-      refine Finset.sum_congr rfl fun β _ => ?_
-      simp only [W, Matrix.of_apply, conjTranspose_apply, hii, RCLike.star_def, ite_mul, zero_mul,
-        Finset.sum_ite_eq, Finset.mem_univ, ite_true, cc]
-      rw [← AddChar.map_neg_eq_conj, ← AddChar.map_add_eq_mul, sub_mul, sub_eq_add_neg]
-    · simp [D, W, hii]
-  have hZ : ∀ s ∈ Finset.range p, ((A.card : ℝ) : ℂ) • D s - D s * D s =
-      Matrix.of fun i i' : S => if g i = g i' then ∑ l, E i l * E l i' else 0 := by
-    intro s hs
-    have hs' := Finset.mem_range.1 hs
-    ext i i'
-    rw [Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.of_apply, smul_eq_mul,
-      Complex.ofReal_natCast]
-    split_ifs with hii
-    · have hsq := sum_Qj_mul_Qj (x := x) (y := y) hrow hAB (Nat.sub_le (n + 1) j) (ch s) (z a) i.2 i'.2
-      rw [Nat.sub_sub_self hjn, ← Finset.sum_coe_sort S, Finset.sum_congr rfl fun l _ => show _ =
-        D s i l * D s l i' + E i l * E l i' by
-          rw [hQ s hs', hQ s hs']
-          by_cases hl : g i = g l
-          · simp [D, E, hl, ← hii]
-          · simp [D, E, hl, ← hii, Ne.symm hl], Finset.sum_add_distrib, hQ s hs' i i',
-        show E i i' = 0 from ite_eq_left hii] at hsq
-      linear_combination -hsq
-    · rw [show D s i i' = 0 from ite_eq_right hii, mul_zero, zero_sub, neg_eq_zero]
-      refine Finset.sum_eq_zero fun l _ => ?_
-      by_cases h1 : g i = g l
-      · simp [D, ← h1, hii]
-      · simp [D, h1]
-  -- `∑ D s ≤ k`: on each block it squares to `k` times itself
+  let D : ℕ → Matrix S S ℂ := fun s => block B x y z w j S (child j w₀ s)
   have hsum : ∀ v : S → ℂ, RCLike.re (star v ⬝ᵥ ((∑ s ∈ Finset.range p, D s) *ᵥ v)) ≤
-      (A.card : ℝ) * RCLike.re (star v ⬝ᵥ v) := by
-    refine re_dotProduct_le_of_sq (Nat.cast_pos.2 hA0) (isSelfAdjoint_sum _ fun s _ =>
-      hDW s ▸ isHermitian_mul_conjTranspose_self _) ?_
-    have hG : ∀ i i', (∑ s ∈ Finset.range p, D s) i i' =
-        if g i = g i' then Qj B x y w (j - 1) w₀ i i' else 0 := fun i i' => by
-      rw [Matrix.sum_apply]
-      split_ifs with hii
-      · rw [← hsumQ]
-        exact Finset.sum_congr rfl fun s _ => ite_eq_left hii
-      · exact Finset.sum_eq_zero fun s _ => ite_eq_right hii
-    ext i i'
-    rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Complex.ofReal_natCast]
-    simp only [hG]
-    by_cases hii : g i = g i'
-    · have hmem : ∀ {i₁ : S}, g i = g i₁ → (i₁ : ι) ∈ cl A z (n + 1 - j + 1) (z i) :=
-        fun h => mem_cl.2 ⟨hSA _, (hg.1 h).symm⟩
-      have hsq := sum_Qj_mul_Qj (x := x) (y := y) hrow hAB (h := n + 1 - j + 1) (by lia) w₀ (z i)
-        (hmem rfl) (hmem hii)
-      rw [show n + 1 - (n + 1 - j + 1) = j - 1 by lia] at hsq
-      rw [ite_eq_left hii, ← hsq]
-      have hsub : cl A z (n + 1 - j + 1) (z i) = S.filter fun l =>
-          (z l).val % p ^ (n + 1 - j + 1) = (z i).val % p ^ (n + 1 - j + 1) := by
-        ext l
-        simp only [S, cl, Finset.mem_filter]
-        exact ⟨fun ⟨h1, h2⟩ => ⟨⟨h1, (hdown h2).trans (mem_cl.1 i.2).2⟩, h2⟩,
-          fun ⟨⟨h1, _⟩, h2⟩ => ⟨h1, h2⟩⟩
-      rw [hsub, Finset.sum_filter, ← Finset.sum_coe_sort S]
-      refine Finset.sum_congr rfl fun l _ => ?_
-      by_cases hl : g i = g l
-      · rw [ite_eq_left hl, ite_eq_left (hl.symm.trans hii), ite_eq_left (hg.1 hl).symm]
-      · rw [ite_eq_right hl, zero_mul, ite_eq_right fun h => hl (hg.2 h.symm)]
-    · rw [ite_eq_right hii, mul_zero]
-      refine Finset.sum_eq_zero fun l _ => ?_
-      by_cases hl : g i = g l
-      · rw [ite_eq_right fun h => hii (hl.trans h), mul_zero]
-      · rw [ite_eq_right hl, zero_mul]
+      (A.card : ℝ) * RCLike.re (star v ⬝ᵥ v) := fun v => by
+    have h := (RCLike.nonneg_iff.1 ((posSemidef_sub_sum_block hrow hAB hA0.ne' hj1 hjn (z a)
+      w₀).dotProduct_mulVec_nonneg v)).1
+    rw [sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul, smul_eq_mul, map_sub,
+      ← Complex.ofReal_natCast, RCLike.re_to_complex, Complex.re_ofReal_mul] at h
+    exact sub_nonneg.1 h
   -- `D s < k`: the Fourier bound on each block
   have hv1 : ((pl A z).filter (· ≤ n + 1 - j)).card + 1 ≤ v := by
     rw [← hcI]
@@ -267,13 +104,17 @@ theorem mul_Qj_eq_of_isLeast (hrow : RowOrth A B x y (n + 1) z w) (hA : A.card =
     have hpos : 0 < RCLike.re (star v ⬝ᵥ v) :=
       (RCLike.pos_iff.1 (dotProduct_star_self_pos_iff.2 hv)).1
     refine lt_of_le_of_lt ?_ (mul_lt_mul_of_pos_right (Nat.cast_lt.2 hbk) hpos)
-    rw [hDW, ← mulVec_mulVec, dotProduct_mulVec, show star v ᵥ* W s = star ((W s)ᴴ *ᵥ v) by
-      rw [star_mulVec, conjTranspose_conjTranspose], re_star_dotProduct_self,
-      re_star_dotProduct_self, Fintype.sum_prod_type_right,
+    set W := blockRoot B x y z w j S (child j w₀ s) with hW
+    let g : S → Fin (p ^ (n + 1)) := fun i =>
+      ⟨(z i).val % p ^ (n + 1 - j + 1), (Nat.mod_le _ _).trans_lt (z i).val_lt⟩
+    rw [show D s = W * Wᴴ from block_eq_mul j S _, ← mulVec_mulVec, dotProduct_mulVec,
+      show star v ᵥ* W = star (Wᴴ *ᵥ v) by rw [star_mulVec, conjTranspose_conjTranspose],
+      re_star_dotProduct_self, re_star_dotProduct_self, Fintype.sum_prod_type_right,
       ← Finset.sum_fiberwise Finset.univ (fun i : S => g i), Finset.mul_sum]
     refine Finset.sum_le_sum fun g₀ _ => ?_
-    have h := sum_norm_sq_le (cl B w j (ch s)) (Finset.univ.filter fun i : S => g i = g₀) y
-      (fun i : S => -x i) (MB := 1) (fun s' => card_filter_x_le hcol hA0.ne' hjn (ch s) s')
+    have h := sum_norm_sq_le (cl B w j (child j w₀ s)) (Finset.univ.filter fun i : S => g i = g₀) y
+      (fun i : S => -x i) (MB := 1)
+      (fun s' => card_filter_x_le hcol hA0.ne' hjn (child j w₀ s) s')
       (fun s' => Finset.card_le_one.2 fun i hi i' hi' => by_contra fun hii => ?_) v
     · rw [Nat.cast_one, mul_one, ← Finset.sum_coe_sort] at h
       push_cast at h ⊢
@@ -281,29 +122,33 @@ theorem mul_Qj_eq_of_isLeast (hrow : RowOrth A B x y (n + 1) z w) (hA : A.card =
       rw [mulVec, dotProduct, Finset.sum_filter]
       congr 2
       refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [W, conjTranspose_apply, Matrix.of_apply, RCLike.star_def]
+      simp only [hW, blockRoot, conjTranspose_apply, Matrix.of_apply, RCLike.star_def, g, Fin.ext_iff]
       split_ifs
       · rw [← AddChar.map_neg_eq_conj, mul_neg, mul_comm (x i)]
       · simp
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hi'
       obtain ⟨d, hd, hdo⟩ := exists_level_of_x_eq hrow hB0.ne' (hSA i) (hSA i')
         (fun h => hii (Subtype.ext h)) (neg_injective (hi.2.trans hi'.2.symm))
-      have h1 := hdo.pow_dvd_iff.1 ((mod_eq_iff (by lia) _ _).1 (hg.1 (hi.1.trans hi'.1.symm)))
+      have h1 := hdo.pow_dvd_iff.1 ((mod_eq_iff (by lia) _ _).1
+        (congrArg Fin.val (hi.1.trans hi'.1.symm)))
       have h2 := hmin d hd
       have h3 := hdo.2.1
       lia
+  have hmod : ∀ s ∈ Finset.range p, (child j w₀ s).val % p ^ (j - 1) = w₀.val % p ^ (j - 1) :=
+    fun s hs => child_mod hj1 hjn w₀ (Finset.mem_range.1 hs)
   have heq := EqualProjections.eq_of_sum_le (Finset.range p) hT D _
-    (fun s _ => hDW s ▸ isHermitian_mul_conjTranspose_self _) hZ hsum hlt
-  have hgaa : g ⟨a, haS⟩ = g ⟨a', ha'S⟩ := hg.2 hz
+    (fun s _ => (posSemidef_block j S _).isHermitian)
+    (fun s hs => by
+      rw [Complex.ofReal_natCast]
+      exact card_smul_block_sub hrow hAB hj1 hjn (z a) (hmod s hs)) hsum hlt
   -- the class of `w₀` modulo `p ^ j` is one of the children
-  set s₀ := w₀.val / p ^ (j - 1) % p
-  have hs₀ : s₀ < p := Nat.mod_lt _ hp.out.pos
-  have h0 : Qj B x y w j w₀ a a' = Qj B x y w j (ch s₀) a a' := by
-    rw [hQch s₀ hs₀, Qj, ← Nat.mod_mul, ← hpj]
-  rw [← hsumQ, h0, Finset.sum_congr rfl fun s hs => show Qj B x y w j (ch s) a a' =
-    Qj B x y w j (ch s₀) a a' from by
+  obtain ⟨s₀, hs₀, hs₀'⟩ := exists_cl_eq_child hj1 hjn w₀
+  rw [Qj_congr hs₀'.symm, show Qj B x y w (j - 1) w₀ a a' = _ from
+      (sum_child hj1 hjn (cc x y a a') w₀).symm,
+    Finset.sum_congr rfl fun s hs => show _ = Qj B x y w j (child j w₀ s₀) a a' from by
       have := congrFun (congrFun (heq s hs s₀ (Finset.mem_range.2 hs₀)) ⟨a, haS⟩) ⟨a', ha'S⟩
-      simpa only [D, Matrix.of_apply, hgaa, ite_true] using this,
+      simp only [D, block, Matrix.of_apply, hz, ite_true] at this
+      exact this,
     Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
 end MatrixPart

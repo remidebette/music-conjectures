@@ -1,7 +1,8 @@
 # Fuglede's conjecture when the other primes of the length are large enough
 
 The argument in full, for the Lean files `SpectralDigits.lean`, `SpectralDigitErasure.lean`,
-`SpectralDigitTiling.lean`, `SpectralPrimePowMulSquarefree.lean` and `SpectralLargePrime.lean` in
+`SpectralDigitTiling.lean`, `SpectralDigitBlocks.lean`, `SpectralLinks.lean`, `SpectralOneDigit.lean`,
+`SpectralMiddlePrime.lean`, `SpectralPrimePowMulSquarefree.lean` and `SpectralLargePrime.lean` in
 `KnownResultsPaperLib/Combinatorics/Additive/`; the property carried along is in
 `SpectralSharedComplement.lean`. Notation: `ℤ/n` is a pulse
 cycle of `n` pulses; the *mask* of a set `X` is the polynomial `X(T) = Σ T^x`; `Φ_d` is the
@@ -127,6 +128,56 @@ and `b < p · R(b)` gives `b < p c`. This proves "One more prime".
   `p > gcd(2, m) q^(a-1)` is enough; for `q = 2`, `p > 2^a`. This is Uyar's Theorem C p. 2. An example is
   `700 = 5² · 2² · 7`.
 
+## Keeping one digit
+
+After the Lean project `Er1c0v0/fuglede-cyclic-lean` (commit 8c070fe0eb), rewritten on the coordinates used here. It
+settles sizes where `b` is too large for the digits above.
+
+Let `n = p^a b`, `p` odd and prime to `b`, and `|Λ| = c p` with `p ∤ c`. A place `j`, `1 ≤ j ≤ a`, is *linked* for
+`A` and `Λ` when two elements `x`, `x'` of `A` have a difference of order `p^j` modulo `p^a`, and the sum of
+`χ((x - x') y)` over some class of `Λ` modulo `p^(j-1)` is not 0. At an unlinked place the digit plays no part.
+
+1. *The child cut.* The matrices `D_t` of step 2 above still have the same `k D_t - D_t²` and a sum at most `k`,
+   without the condition on `b`. Then their traces are congruent modulo `k = |Λ|`. It follows that `c` divides
+   the product of the sizes of a class of `A` modulo `p^(a+1-j)` and of a class of `Λ` modulo `p^j`.
+2. *At a linked place* every child of some class of `Λ` is nonempty, since the sums over the children are equal
+   and not 0; the same for `A`.
+3. *At most one linked place, when `c < p s` for each prime `s` of `c`.* Let `j` be linked, and let `p` divide the
+   sizes of all the classes of `A` modulo `p^(a+1-j)`. By 2 some class one step up has all its `p` children nonempty,
+   so one child has `u ≤ c` elements. As `p` divides `u` and `u/p < s` for every prime `s` of `c`, `u` is prime to
+   `c`; by 1, `c` divides the sizes of all the classes of `Λ` modulo `p^j`. A class of `Λ` modulo `p^(j-1)` with `p`
+   nonempty children then holds `p c` elements, so all of `Λ`: no smaller place is linked. If `p` does not divide
+   one of those sizes, it divides those of all the classes of `Λ` modulo `p^(j-1)`, as `|Λ|` divides the product of
+   the two; the argument then applies to a smaller linked place, with `A` and `Λ` exchanged.
+4. *One digit is enough.* Let `j` be the linked place. Replace `Λ` by its digit at the place `j` and its residue
+   modulo `b`: a set of `ℤ/pb`. If `A` is read in the same way at the place `a + 1 - j`, the two are
+   again a spectral pair. The place `j` can be read on the sizes of the classes of `Λ`, so it depends on `Λ` only.
+   A common complement on `p b` pulses, taken back to `n`, is one on `n` pulses.
+
+So **if the sets of `c p` elements on `p b` pulses have common complements, so have those on `p^a b`**. The condition
+holds for every prime `c ≠ p`: 15 onsets on 450 = 2·3²·5² go down to 150 pulses, then to 30; those on 540 to 60; 21 on
+756 to 84. There the size is a multiple of the cofactor of a power of 2.
+
+**Sizes `p q r`** on `p^a q^b r^c` pulses, `p < q < r`. The digits in base `r` go first, as `p q < r p`. For the middle
+prime `q` the condition fails (`p r > q p`), but there is still at most one linked place. Let `j' < j` be the
+smallest and the largest, and exchange `A` and `Λ` if needed, so that `q` divides the sizes of the classes of `A`
+modulo `q^(b+1-j)`.
+
+- By the child cut `r` divides the sizes of the classes of `Λ` modulo `q^j`, and one class modulo `q^(j-1)` has more
+  than `p r` elements.
+- For no place `d` with `j' ≤ d < j` are the sizes of the children of every class congruent modulo `p`: `p r` would
+  divide the number of elements of `Λ` with each digit at `d`, the large class has one digit there, so some digit
+  would be missing; then `p r` divides the sizes at the place `j'`, where a digit would be missing too,
+  against 2.
+- Take the elements of `A` with a given digit at the place `b + 1 - j`. If two of them agree modulo `r`, their
+  characters modulo `p^a r` are orthogonal over `Λ`. Otherwise their difference would have the order of a linked
+  place `d < j`, and equal sums of `p^a`-th roots of unity over the children; such sums have numbers of terms
+  congruent modulo `p`, as `Φ_(p^i)(1) = p`.
+- `p²` does not divide the size, so there are at most `p` of them for each residue modulo `r`: at most `p r` in all,
+  and fewer, as the number is a multiple of `q`. Over the `q` digits this gives `|A| < p q r`. ∎
+
+On `p^a q r` pulses the size is a multiple of the cofactor `q r`, and that ends the proof.
+
 ## The lengths with three prime factors
 
 With these, the following lengths have common complements.
@@ -134,13 +185,11 @@ With these, the following lengths have common complements.
 | Length | Sizes not divisible by some odd prime | Other sizes |
 |---|---|---|
 | `p^a m`, `m` square-free (30, 90, 270, 378, …) | unused prime | digits, or cofactor for `p = 2` |
-| `36 q`, `q > 3` (180, 252, …) | unused prime | multiples of `9 q`: cofactor; `3 q`: Lemma 4, with `9 q` onsets on `108 q` pulses; the others: digits, as `4 q < 6 q` |
-| `2^a p q²`, `p < q` odd, `2^a < 2 q` (600, 1176, …) | unused prime | multiples of `p q²`: cofactor; `p q`: Lemma 4, with `p q²` onsets on `2^a p q³` pulses; the others: digits, as `2^a p < 2 p q` |
+| `2^a p q²`, `p ≠ q` odd, `2^a < 3 q` (`36 p`, `72 p`, 600, …) | unused prime | multiples of `p q²`: cofactor; `p q` and `2 p q`: keeping one digit; the others, `p q m` with `m ≥ 3`: digits, as `2^a p < q · p m` |
+| `2^a p q³`, `p ≠ q` odd, `2^a < 2 q` (`108 p`, …) | unused prime | multiples of `p q³`: cofactor; `p q`: keeping one digit; `p q²`: Lemma 4, with `p q³` onsets on `2^a p q⁴` pulses; the others: digits |
+| `2 p² q²`, `p < q` odd (450, 882, …) | unused prime | `p q`: keeping one digit, twice; the others: digits, in base `p` for `p q²` and in base `q` otherwise |
 
-Not settled here: 360, for the size 30. Digits would need `40 < 3 · 10` (for `p = 3`) or `72 < 5 · 6` (for
-`p = 5`). Those sets tile by a tree of cases that gives a complement for each set, not one for a
-spectrum. Lemma 4 would ask for 90 onsets on 1080 pulses and 60 on 720, which are open here. The Lean project of `Er1c0v0` listed below states a common complement for
-this size (`p^a q^b r^n`, sets of size `pqr`), so 360 would follow from it; it is not used here.
+Not settled here: 720, for the size 60, and 900, for the size 75 (`fuglede-dim-1.md`, "What is missing").
 
 A search over every set for 12, 18, 20, 24, 28 and 30 pulses finds the same levels for all the sets with
 a common spectrum.
@@ -186,8 +235,7 @@ conjecture holds on `M m` pulses**.
 | `M` | `M m`, when the primes of `m` are above |
 |---|---|
 | 72 | 24 |
-| 36 p, `p > 3` a prime (180, 252, …) | 12 |
-| `2^a p t²`, `p < t` odd, `2^a < 2 t` | `2^a t` (for 600: 40) |
+| `2^a p t²`, `p ≠ t` odd primes, `2^a < 3 t` | `2^a t` (`36 p`: 12; `72 p` and 360: 24; 600: 40) |
 
 - With `M = 1` this is every odd square-free length, without condition (Tan and Zhang, Uyar).
 - At most two primes are squared, so the spectral sets of these lengths also satisfy (T1) and (T2).
@@ -224,7 +272,7 @@ for universal spectra.)
 - **At most one repeated prime, and two under Uyar's inequality: already known** (Uyar, Thm A p. 1 and
   Thm C p. 2, with a Lean proof of his own). The Lean here is another proof.
 - **What we did not find elsewhere**: `M m` for an `M` with two repeated primes outside Uyar's
-  inequality, such as `72 m` with the primes of `m` above 24, and `600 m` with primes above 40 (Uyar's
+  inequality, such as `72 m` and `360 m` with the primes of `m` above 24, and `600 m` with primes above 40 (Uyar's
   Theorem C asks for `5 > 2³`, and Andersen's Theorem 6, to have all sizes, for `3 > 5² + 5 - 2`).
 - **`M = p^n 2^a` with `p > 2^(a-1)`**, such as 108: Andersen's Thm 6 (3) p. 4, which is unrefereed, has
   `108 r` for `r > 34`; we ask `r > 36`, the same primes. `72` and `216` are outside it (`3 > 4` fails).
@@ -260,13 +308,10 @@ Our theorems against these:
 |---|---|---|
 | `p^a q^b` | none found | Uyar's Theorem C has part of it |
 | `p^a m`, `m` square-free; `p^e q^a m` under Uyar's inequality; so 270, 378, 700 | Uyar A, C | the same results |
-| `36 q` | `p²q²r` (kbtit25) | theirs is more general |
-| `2^a p q²`, `p < q`, `q > 2^(a-1)` | none found | neither contains the other: Uyar C asks for `q > 2^a`, so it misses 600 and 1176, but has more square-free factors. Andersen's Thm 6 (not in Lean) has the same inequality; for all sizes it also asks for `p > q² + q - 2`, so not `p < q` |
-| 360 | the size 30: `Er1c0v0`, `all_powers_common` | the only size our general steps leave is `30 = 2·3·5`, a case of their theorem on sets of size `pqr`, which also gives a common complement. For the length 360 as a whole we found nothing |
+| `36 q`, `2 p² q²` | `p²q²r` (kbtit25) | theirs is more general |
+| `2^a p q²`, `2^a < 3 q`; `2^a p q³`, `2^a < 2 q` | none found, but for `36 p` | neither contains the other: Uyar C asks for `q > 2^a`, so it misses 360, 600 and 1176, but has more square-free factors. Andersen's Thm 6 (not in Lean) asks for `q > 2^(a-1)`, and for all sizes also for `p > q² + q - 2` |
+| sizes `c p`, and `p q r` | `Er1c0v0`, `transfer_test`, `all_powers_common` | theirs; rewritten here. That the first covers every prime `c ≠ p`, so 450, 540 and 756, is not pointed out there |
 | `M m`, `m` square-free, `M < r · R(M)` for its primes `r` | none found | neither: Uyar A and C have it for `M` with at most one repeated prime or inside the inequality, with no condition on `m`; kbtit25 has `p²q²r`; none for `M = 72` |
-
-The same theorem covers the sizes 42 on 504 and 66 on 792, the only ones that the steps of
-`scripts/fuglede_three_primes.py` leave open on `72 q` pulses for `5 < q ≤ 23`.
 
 A possible replacement: the descent past an odd prime that does not divide the size (Liang's
 `automatic_prime_step_descent`, or Uyar's projection) for `SpectralUnusedPrimePower.lean`. None of
