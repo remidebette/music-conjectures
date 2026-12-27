@@ -278,35 +278,31 @@ ladders (n odd) is known: Hladnik, Marušič and Pisanski, *Cyclic Haar graphs*,
 The proof uses the ladder all along: with two steps in general a note has four neighbours and misses two, and much
 less is forced.
 
-### Steps 1 and 3 (`BackbiteOneThree.lean`)
+### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
-**On any number n of notes, backbites link all rows of steps 1 and 3** (`backbiteLinked_one_three`), and those of steps u and 3u
-when u is coprime to n (`backbiteLinked_mul_three`). On 12 notes, u = 5: **fourths and minor thirds**
-(`backbiteLinked_fourths_minorThirds`).
+**On any number n of notes, backbites link all rows of steps 1 and 3** (`backbiteLinked_one_three`), **and all rows of steps 1 and
+4** (`backbiteLinked_one_four`); so for steps u and 3u, u and 4u, when u is coprime to n (`backbiteLinked_mul_three`,
+`backbiteLinked_mul_four`). On 12 notes: semitones and major thirds; and, with u = 5, **fourths and minor thirds, fourths and major thirds**
+(`backbiteLinked_fourths_minorThirds`, `backbiteLinked_fourths_majorThirds`).
 
-Call a *rail* a step of 1 and a *jump* a step of 3. If backbites always lead from a row with a jump to one with fewer jumps,
+Call a *rail* a step of 1 and a *jump* a step of 3 (or 4). If backbites always lead from a row with a jump to one with fewer jumps,
 every row is linked to the ring of rails, whose rows are linked. When the two ends of a row are a rail apart, the row closes into
 a ring with as many jumps, which opens at a jump: one jump fewer.
 
-- **The slide** (`Line.slide`). Let the row start at x, with x + 2 and x + 4 both before x + 1, x − 1 after x + 1, and x − 3 not
-  second. Then backbites that keep the number of jumps bring the two ends a rail apart. What
-  follows x + 1 can only be x − 2, since x, x + 2 and x + 4 come earlier; if nothing follows, x + 1 is the last note, a
-  rail from x. After x − 2 comes x − 1, or not. If not, x − 1 has only x − 4 left as a neighbour in the row, so it is the last note,
-  a rail from x. If so, the backbite from x to x − 1 removes the rail from x − 2 to x − 1; the row
-  now starts at x − 2, its second note is x + 1, and x and x + 2 are before x − 1. If x − 3 comes after x − 1, the hypothesis
-  holds again, for x − 2. If it comes before, its neighbours in the row are x − 4 and x − 6, nothing can follow x − 1, and x − 1 is the last note,
-  a rail from x − 2. This ends, for x + 1 moves towards the end of the row.
-  The same holds with the signs changed, and when x − 2 comes before x + 1 (x + 1 is then last).
-- **Why it is needed.** For n even, the row 0, 1, −2, −1, −4, −3, ... loses no jump before n/2 − 1 backbites (computed, 14 to 30
-  notes): no fixed number of backbites is enough.
-- **The other rows, by a tree of cases** (`BackbiteOneThreeCheck.lean`, `BackbiteOneThreeData.lean`). What the row does near its first
-  note is cut into 73 cases. In each, at most 4 backbites, from either end, give fewer jumps, or bring the ends a rail apart, or reach
-  a slide. The tree is written as 175 operations on partial rows (notes and gaps): where is this note, what follows
-  it, what comes before it, and the backbites that close a case. `lower_of_run` proves that a list of operations that passes the check is right, and the
-  kernel runs the check. No note further than 10 from the first is placed, so one tree serves all n from 22 on.
-- **Fewer notes.** The same tree read modulo n serves 17 to 21 notes; each n from 9 to 16 has its own, no longer. Up to 8 notes, every
-  note is joined to half of the others or more, and the paper's conjecture (`BackbiteOre.lean`) is enough. All the checks take about 11 seconds.
-- **A second check** (`scripts/backbite_slide.py`), apart from Lean: the main tree, and the argument on every row of 9 to 23 notes.
+- **A tree of cases** (`BackbiteTree.lean`). What the row does near its first note is cut into cases by questions: where is this note, what
+  follows it, what comes before it. In each case at most 6 backbites give fewer jumps, or bring the ends a rail apart, or reach a row whose
+  first step is of a kind already settled, or close by induction.
+- **The induction.** The backbites make no more jumps than they take away, and the new row, seen from its own first note and in the
+  direction of its first step, begins as the old one did. What must go down is the part of the row left after the note one below the first; or, if that
+  part stays the same, the part left after the note five below (steps 1 and 4 only). One measure serves the whole tree, so the inductions cannot go round in a circle.
+- **Why an induction is needed.** For steps 1 and 3 and n even, the row 0, 1, −2, −1, −4, −3, ... loses no jump before n/2 − 1
+  backbites (computed, 14 to 30 notes): no fixed number of backbites is enough.
+- **The check.** A tree is written as a list of numbers. `lower_of_run` proves that a list that passes the check is right, and the
+  kernel runs the check.
+- **How long.** Steps 1 and 3: 123 operations for 17 notes or more, and short lists of their own from 9 to 16. Steps 1 and 4: 2 761 operations (820 cases
+  for the rows that begin with a rail, 102 of them by induction) for 26 notes or more, and lists of their own from 8 to 25. The long lists place no note further than
+  15 from the first; they are read on the integers for n large, and modulo n below. Fewer notes: the paper's conjecture (`BackbiteOre.lean`) is enough.
+  The checks take about 2 seconds for steps 1 and 3 and about 70 for steps 1 and 4, none more than about 6 (measured on one machine).
 
 ## Computed, not proved
 
@@ -367,7 +363,7 @@ moves of the triads up to that and transposition.
   theorems on crossings, and those on degrees, say nothing for more notes: four neighbours are too few.
 - **Closed rows are near.** From any row at most 8 backbites lead to one with joined ends when
   there are four neighbours (184 kinds). With three (one step is half the octave, 21 kinds) the number grows with n, to 14.
-  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), those of steps a and 3a too (`BackbiteOneThree.lean`), and so are 27 of the 136 kinds of triples,
+  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), those of steps a and 3a, a and 4a too (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`), and so are 27 of the 136 kinds of triples,
   one for each n from 5 to 31.
 - **No stuck half found** (`scripts/backbite_band.cpp`). The vertex-transitive counterexample above is made of two halves whose
   free end never leaves its half. The same was looked for on bands of consecutive notes: all paths of every band of
@@ -375,38 +371,30 @@ moves of the triads up to that and transposition.
   50 notes, with all paths where there are few enough and by random walks elsewhere. None, while the program finds those of the counterexample, of 26 paths, from 10 layers on. A band
   of another shape, or a longer one, is not excluded.
 
-### Steps 1 and 4, and 2 and 3 (`scripts/backbite_induction.cpp`, `scripts/backbite_induction.py`)
+### Steps 2 and 3 (`scripts/backbite_induction.cpp`, `scripts/backbite_induction.py`)
 
-**Plans of proof that have passed their tests; not in Lean.** As for steps 1 and 3, a tree of cases follows what the row does near its
-first note. A *rail* is a step of the first kind (1, or 2), a *jump* of the second (4, or 3).
+**A plan of proof that has passed its tests; not in Lean.** Trees of cases with induction, as for steps 1 and 4 above. A *rail* is a step of 2, a *jump* a
+step of 3; the measure is what is left of the row after the note one below the first, then after the note two below.
 
-**Induction in place of the slide.** The slide of steps 1 and 3 is found by hand. Here the search finds such arguments. A case
-is also closed when backbites that make no more jumps than they take away bring back an earlier case of the
-same branch, shifted and perhaps turned over, with less of the row after a marked note.
-
-- **Steps 1 and 4.** With at most 6 backbites a case, all rows that start with a rail lose a jump (2 651 partial rows, 999
-  cases, 154 of them by induction on 4 hypotheses). Those that start with a jump do too, or
-  reach a row that starts with a rail (22 partial rows). So every row is linked to the ring of steps of 1. The trees place no note further than 17 from the
-  first; read modulo n, the search also closes for each n from 11 to 38.
-- **Steps 2 and 3, first half.** Rows that start with a jump lose one (213 partial rows, 82 cases).
-- **Steps 2 and 3, second half.** For n even the steps of 2 make two rings, and a row with one jump (0, 2, ..., −2, then −5, −7, ..., −3) cannot lose it: a tree that looks near
+- **First half.** Rows that start with a jump lose one (107 partial rows, 42 cases, 7 of them by induction).
+- **Second half.** For n even the steps of 2 make two rings, and a row with one jump (0, 2, ..., −2, then −5, −7, ..., −3) cannot lose it: a tree that looks near
   the first note only cannot close. Call *turn-back* the two jumps from −3 to 0 and from −5 to −2 with their rails
   0 to 2, −1 to −3, −2 to −4 and −5 to −7. A row that starts with a rail loses a jump, or is linked to one whose ends are closed by a turn-back, with no
-  more jumps (258 partial rows). And if its ends are a jump apart, it loses a jump or is itself closed by a turn-back (39 and 29 partial rows).
+  more jumps (272 partial rows). And if its ends are a jump apart, it loses a jump or is itself closed by a turn-back (39 and 29 partial rows, no induction).
 - **From there, by hand.** Close a row with a turn-back into a cycle, and suppose no jump can be lost. Cut the cycle at any other jump: by the last statement that jump
   belongs to a turn-back too. A turn-back joins the two strands above it, and the two below. So from the first one go up to the next: the
   two strands between them close on themselves and leave notes out, which a cycle through all notes cannot do. So there is one turn-back, and the
   row has one jump. For n odd, the steps of 2 make one ring and such a row still loses its jump (`loopsLinked_two`, in Lean). For n even, these cycles are the n
   places of the turn-back, and neighbouring ones are 3 backbites apart (computed, 12 to 40 notes, with the same number of rows seen from 24 on).
-- **Checks.** A second program that shares no code with the search accepts every tree, and that each induction goes down. On
-  every row of 11 to 17 notes for steps 2 and 3, and of 11 to 16 for 1 and 4: the only rows that lose no jump are those with one jump, n even. Read modulo n, the trees of steps 2 and 3 close for n from 11 to 30.
+- **Checks.** A second program that shares no code with the search accepts the four trees, with the measure. Rows of 11 to 17 notes, all of them:
+  the only ones that lose no jump are those with one jump, n even. Read modulo n, the search closes for n from 9 to 40, but for one case at n = 10.
 
 ### Thirds (3 and 4)
 
 For steps 3 and 4 the jumps can be the 3s or the 4s. With the 3s as rails, and
 two further counts to compare rows with as many jumps, at most 3 backbites make progress on every row up to 30 notes, a bound that does not grow (computed).
 The tree of cases does not close, even with induction. With the 3s as rails, rows that start with a 4 lose a jump or reach one that
-starts with a 3, up to 5 open cases; rows that start with a 3 leave 1 563 cases open at depth 22, and more at greater depth. When 3 divides n the
+starts with a 3, up to 4 open cases; rows that start with a 3 leave 2 057 cases open at depth 20, with the best of the 13 measures tried. When 3 divides n the
 steps of 3 make three rings, so some rows cannot reach the last count of jumps by looking near their first note: an analogue of the turn-back, with three strands, is probably
 needed (our reading, not shown).
 
@@ -697,8 +685,8 @@ repository's history (commit `eca7a25`).
    reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
    for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
-   for all n for steps a and 3a (`BackbiteOneThree.lean`). Tested plans
-   for steps 1 and 4, and 2 and 3, for every n (above), to be written in Lean. No plan yet for the
+   for all n for steps a and 3a, a and 4a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`). A tested plan
+   for steps 2 and 3, for every n (above), to be written in Lean. No plan yet for the
    other pairs of steps, thirds among them, nor for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.

@@ -1,262 +1,94 @@
 module
 
-public import MusicConjectures.Paths.BackbiteOneThreeCheck
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Steps 1 and 3: the certificates
 
-Printed by `scripts/backbite_slide_cert.py` from the trees of cases that
-`scripts/backbite_slide.cpp` finds. Nothing here is trusted: `BackbiteOneThree` has the kernel check them.
+Printed by `scripts/backbite_tree_cert.py` from the trees of cases that
+`scripts/backbite_induction.cpp` finds. Nothing here is trusted: `BackbiteOneThree` has the kernel
+check them. How to read an operation: `Backbite.Tree.run`.
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 namespace Backbite.OneThree
 
-/-- On the integers, for 17 notes or more. -/
-def cert : List Op := [
-  .loc (-1), .pre (-1), .loc (-3), .pre (-3), .suc 1, .suc (-1), .win [], .suc (-3), .loc 3, .pre 3,
-  .suc (-1), .win [], .suc 2, .win [some (-1), none, some 3, none, some (-1)],
-  .win [some (-1), some 1, some 5], .suc (-1), .win [], .win [some (-1), some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some (-1), some 1, some 3], .win [some (-1), some (-3)],
-  .suc 1, .suc (-3), .loc 3, .suc 3, .pre 3, .suc (-1), .win [], .suc (-4),
-  .win [some (-1), none, some (-3)], .win [some (-1), some (-5), some (-3), some (-5)],
-  .win [some (-3), some (-7)], .suc 4, .suc 2, .win [some (-1), some 1, some 3, some 7], .pre 3,
-  .suc (-1), .win [], .suc (-4), .win [some (-1), none, some (-3)],
-  .win [some (-1), some (-5), some (-3), some (-5)], .win [some (-3), some (-7)], .loc 5, .pre 5,
-  .suc (-1), .win [], .suc (-4), .win [some (-1), none, some (-3)],
-  .win [some (-1), some (-5), some (-3), some (-5)], .win [some (-3), some (-7)], .suc 2, .suc 2,
-  .suc 2, .pre 3, .loc 5, .pre 5, .suc 5, .suc 3, .win [none, some 2], .loc 7, .pre 4, .pre 7,
-  .suc 3, .win [some 3, some 5, some 7, some 5], .win [some 3, some 5, some 7], .pre 4, .suc 2,
-  .suc 2, .suc 2, .suc 2, .loc 5, .suc 5, .suc 3, .win [some (-1), some 1, some 3, some 5],
-  .win [some (-1), some 1, some 3, some 5], .suc 2, .suc 2, .suc (-1), .win [], .suc (-3), .loc 3,
-  .pre 3, .loc (-5), .suc (-5), .loc 5, .pre 5, .loc 2, .suc 2, .suc 2, .suc 2,
-  .win [some (-1), none, some 3], .win [some (-1), some 1, some 5],
-  .win [some (-1), some 1, some 5], .pre 5, .suc 3, .suc 2, .win [some (-1), some 1, some 5],
-  .win [some (-1), some 1, some 5], .win [some (-1), some (-5), some (-3), some (-5)],
-  .win [some (-3), some (-5)], .pre (-5), .win [some (-1), some (-5), some (-3), some (-5)],
-  .win [some (-3), some (-5)], .win [some (-1), some 1, some 3, some 1],
-  .win [some (-1), some 1, some 3], .pre 3, .win [some 3, some 1, some 3],
-  .win [some (-1), some 1, some 3], .loc (-5), .pre (-2), .pre (-5), .suc (-5), .loc 3, .pre 3,
-  .suc (-1), .win [], .suc 2, .win [some (-1), none, some 3, none, some (-1)],
-  .win [some (-1), some 1, some 5], .suc (-1), .win [], .win [some (-1), some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some (-1), some 1, some 3], .pre (-2),
-  .win [some (-1), some (-3), some (-5)], .pre (-2), .pre (-3), .suc (-1), .loc (-5), .pre (-5),
-  .suc (-3), .win [some (-1)], .win [some (-1), some (-3), some (-5)], .win [some (-1), some (-3)],
-  .pre (-2), .win [some (-3), some (-1), some 1, some (-3)], .win [some (-3), some (-5), some (-3)],
-  .win [some (-1), some (-3)], .win [some (-1)], .win [some (-1)], .loc (-1), .pre (-1), .loc 1,
-  .pre 1, .suc 3, .loc (-3), .pre (-3), .suc (-1), .win [], .suc 1, .suc (-3), .suc (-1), .win [],
-  .suc (-4), .win [some 1, some (-1), none, some (-3), none, some (-1)],
-  .win [some (-1), some (-5), some (-3), some (-5)], .win [some (-3), some (-7)], .suc (-1),
-  .win [], .pre (-3), .pre (-2), .win [some (-1)], .win [some (-3), some (-5), some (-3)],
-  .win [some (-1), some (-3)], .win [], .win [some 1, some 3], .win [some 1], .pre 1,
-  .win [some (-1), some 1, some 3, some 1], .win [some 1], .win [some (-1)], .win [some (-1)]]
+/-- First step 3, on the integers. -/
+def a : List ℕ := [
+  411, 413, 391, 393, 424442400, 400, 393, 412, 371, 372, 392, 0, 38400, 400, 40444240420, 400, 420,
+  420]
 
-/-- On 9 notes. -/
-def cert9 : List Op := [
-  .loc 8, .pre 8, .loc 6, .pre 6, .suc 1, .suc 8, .win [], .suc 6, .loc 2, .suc 8, .win [], .loc 3,
-  .suc 3, .suc 8, .suc 3, .win [some 8, some 1], .pre 7, .pre 3, .suc 8, .win [],
-  .win [some 8, some 4, some 2, some 7], .win [some 3, some 5, some 0], .suc 1, .suc 6, .loc 4,
-  .pre 4, .suc 4, .win [some 8, some 4, some 6], .suc 8, .win [],
-  .win [some 8, some 1, some 3, some 1], .pre 6, .loc 3, .suc 6, .win [some 8], .suc 6,
-  .win [some 8], .pre 3, .suc 8, .loc 2, .suc 2, .suc 2,
-  .win [some 8, some 6, none, some 5, none, some 6], .win [some 8, some 6, some 8, some 3], .suc 6,
-  .suc 6, .win [some 8, some 6], .win [some 8], .win [some 8], .loc 1, .pre 1, .loc 8, .pre 8,
-  .win [some 8, some 1, some 3, some 1], .win [some 1, some 5, some 0], .pre 8, .suc 3, .suc 1,
-  .loc 4, .suc 8, .suc 4, .pre 4, .loc 6, .suc 8, .win [], .win [some 8, some 1, some 5], .win [],
-  .win [some 1, some 3], .win [some 8], .win [some 1], .win [some 1]]
+/-- First step 3, on 9 notes. -/
+def a9 : List ℕ := [
+  11, 13, 81, 83, 20402090, 106020, 83, 12, 23, 41, 82, 42, 43, 61, 82, 0, 9040209020, 90, 20, 20]
 
-/-- On 10 notes. -/
-def cert10 : List Op := [
-  .loc 9, .pre 9, .loc 7, .pre 7, .suc 1, .suc 9, .win [], .suc 7, .loc 3, .pre 3, .suc 3, .loc 5,
-  .pre 5, .suc 5, .win [some 9, some 1], .suc 9, .win [], .suc 9, .win [], .pre 3, .suc 3,
-  .win [some 9, some 1], .suc 1, .loc 3, .pre 3, .win [some 9, some 1, some 3, some 1],
-  .win [some 9, some 1, some 3], .pre 3, .win [some 3, some 1, some 3],
-  .win [some 9, some 1, some 3], .suc 7, .loc 3, .pre 3, .suc 3, .loc 5, .pre 5, .suc 5,
-  .win [some 9, some 5, some 7], .suc 9, .win [], .suc 9, .win [], .pre 3, .suc 3, .win [some 7],
-  .suc 9, .win [], .pre 7, .suc 9, .loc 5, .pre 5, .suc 7, .win [some 9],
-  .win [some 9, some 7, some 5], .win [some 9, some 7], .suc 1,
-  .win [some 7, some 9, some 1, some 7], .suc 7, .win [some 9], .win [some 9, some 7],
-  .win [some 9], .win [some 9], .loc 1, .pre 1, .loc 9, .pre 9,
-  .win [some 9, some 1, some 3, some 1], .win [some 9], .pre 9, .suc 3, .loc 7, .pre 7, .suc 9,
-  .win [], .suc 1, .suc 7, .loc 5, .pre 5, .suc 5,
-  .win [some 1, some 5, none, some 4, none, some 5], .suc 9, .win [], .pre 7, .suc 1, .win [some 9],
-  .suc 7, .win [some 1, none, some 8, some 0], .win [some 9, some 7], .win [], .suc 9, .win [],
-  .win [some 1, some 9, some 3, some 9], .win [some 1], .win [some 1]]
+/-- First step 1, on the integers. -/
+def b : List ℕ := [
+  391, 393, 371, 373, 412, 392, 0, 372, 431, 433, 451, 421, 392, 0, 422, 422, 4499400, 42400, 392,
+  0, 4442400, 433, 4442440, 4442400, 38400, 412, 372, 431, 432, 433, 392, 0, 362, 99400, 363836400,
+  34380, 442, 422, 484442400, 433, 392, 0, 362, 99400, 363836400, 34380, 451, 453, 392, 0, 362,
+  99400, 363836400, 34384442440, 422, 422, 422, 433, 451, 453, 452, 432, 444699459946440, 471, 443,
+  473, 432, 4599464442400, 48464442400, 443, 422, 422, 422, 422, 451, 452, 432, 464442400,
+  464442400, 422, 422, 392, 0, 383, 431, 433, 451, 453, 432, 4642400, 422, 4642400, 4642400, 42400,
+  424442400, 4442400, 433, 4442440, 4442400, 400, 383, 400, 400, 400, 400]
 
-/-- On 11 notes. -/
-def cert11 : List Op := [
-  .loc 10, .pre 10, .loc 8, .pre 8, .suc 1, .suc 10, .win [], .suc 8, .loc 3, .pre 3, .loc 6,
-  .pre 7, .loc 2, .suc 10, .win [], .loc 5, .suc 3, .suc 10, .suc 5, .win [some 10, some 1], .pre 7,
-  .suc 10, .win [], .pre 7, .pre 3, .win [some 3, some 1, some 3], .win [some 10, some 1, some 3],
-  .win [some 10, some 8], .suc 10, .win [], .win [some 8, some 2, some 0], .suc 7,
-  .win [some 10, none, some 8], .win [some 10, some 6, some 8, some 6], .win [some 8, some 4],
-  .pre 8, .suc 10, .loc 6, .pre 6, .suc 8, .win [some 10], .win [some 10, some 8, some 6],
-  .win [some 10, some 8], .suc 1, .win [some 8, some 10, some 1, some 8],
-  .win [some 10, some 8, some 4, some 2], .win [some 10, some 8], .win [some 10], .win [some 10],
-  .loc 1, .pre 1, .loc 10, .pre 10, .win [some 10, some 1, some 3, some 1], .win [some 10], .pre 10,
-  .suc 3, .loc 8, .pre 8, .suc 10, .win [], .suc 1, .suc 10, .win [],
-  .win [some 10, some 1, some 7, some 9], .pre 8, .suc 1, .win [some 10],
-  .win [some 10, some 8, some 4, some 0], .win [some 10, some 8], .win [], .win [some 1, some 3],
-  .win [some 10], .win [some 1], .win [some 1]]
+/-- First step 1, on 9 notes. -/
+def b9 : List ℕ := [
+  81, 83, 61, 63, 12, 82, 0, 62, 21, 82, 0, 31, 32, 82, 32, 2090, 73, 33, 82, 0, 80305090, 106040,
+  82, 0, 106040, 73, 90, 90, 90, 90]
 
-/-- On 12 notes. -/
-def cert12 : List Op := [
-  .loc 11, .pre 11, .loc 9, .pre 9, .suc 1, .suc 11, .win [], .suc 9, .loc 3, .pre 3, .suc 11,
-  .win [], .suc 2, .win [some 11, none, some 3, none, some 11], .win [some 11, some 1, some 5],
-  .suc 11, .win [], .win [some 11, some 1, some 3], .pre 3, .win [some 3, some 1, some 3],
-  .win [some 11, some 1, some 3], .win [some 11, some 9], .suc 1, .suc 9, .loc 3, .pre 3, .suc 11,
-  .win [], .suc 8, .win [some 11, none, some 9], .win [some 11, some 7, some 9, some 7],
-  .win [some 9, some 5], .loc 5, .pre 5, .suc 5, .loc 7, .suc 3, .pre 7, .suc 7,
-  .win [some 11, some 7, some 9], .suc 11, .win [], .suc 2, .suc 2, .suc 2, .pre 3, .suc 3, .suc 2,
-  .win [some 9, some 3, some 5], .suc 11, .win [], .suc 9, .loc 3, .pre 3, .loc 7, .suc 11, .win [],
-  .suc 3, .pre 7, .pre 7, .suc 7, .win [some 11, some 1, none, some 6],
-  .win [some 11, some 1, some 3, some 1], .pre 3, .suc 3, .win [some 11, some 1], .loc 7, .pre 10,
-  .pre 7, .suc 7, .loc 3, .pre 3, .suc 3, .loc 5, .pre 5, .suc 5,
-  .win [some 11, some 9, some 5, some 3], .suc 11, .win [], .suc 11, .win [], .pre 3, .suc 3,
-  .win [some 11, some 9, none, some 4], .pre 10, .pre 9, .suc 11, .loc 7, .pre 7, .suc 9,
-  .win [some 11], .win [some 11, some 9, some 7], .win [some 11, some 9], .pre 10,
-  .win [some 9, some 11, some 1, some 9], .win [some 9, some 7, some 9], .win [some 11, some 9],
-  .win [some 11], .win [some 11], .loc 1, .pre 1, .loc 11, .pre 11,
-  .win [some 11, some 1, some 3, some 1], .win [some 11], .pre 11, .suc 3, .loc 9, .pre 9, .suc 11,
-  .win [], .suc 1, .suc 9, .suc 11, .win [], .suc 8,
-  .win [some 1, some 11, none, some 9, none, some 11], .suc 7, .win [some 1, none, some 6], .suc 5,
-  .win [some 1, some 5, some 9, some 1], .suc 11, .win [], .pre 9, .pre 10, .win [some 11],
-  .win [some 9, some 7, some 9], .win [some 11, some 9], .win [], .win [some 1, some 3],
-  .win [some 11], .win [some 1], .win [some 1]]
+/-- First step 1, on 10 notes. -/
+def b10 : List ℕ := [
+  91, 93, 71, 73, 12, 92, 0, 72, 31, 33, 51, 53, 92, 0, 2100, 92, 0, 33, 32, 2100, 12, 2100, 72, 31,
+  33, 32, 51, 80, 92, 0, 92, 0, 33, 32, 80402100, 92, 0, 83, 100, 100, 100, 100]
 
-/-- On 13 notes. -/
-def cert13 : List Op := [
-  .loc 12, .pre 12, .loc 10, .pre 10, .suc 1, .suc 12, .win [], .suc 10, .loc 3, .pre 3, .suc 12,
-  .win [], .suc 2, .win [some 12, none, some 3, none, some 12], .win [some 12, some 1, some 5],
-  .suc 12, .win [], .win [some 12, some 1, some 3], .pre 3, .win [some 3, some 1, some 3],
-  .win [some 12, some 1, some 3], .win [some 12, some 10], .suc 1, .suc 10, .loc 3, .pre 3, .suc 12,
-  .win [], .suc 9, .win [some 12, none, some 10], .win [some 12, some 8, some 10, some 8],
-  .win [some 10, some 6], .loc 5, .pre 5, .suc 5, .loc 6, .pre 6, .suc 6, .loc 8, .pre 8, .suc 8,
-  .win [some 12, some 8, some 10], .suc 12, .win [], .suc 3, .suc 3, .pre 4, .pre 4, .suc 2, .suc 2,
-  .suc 2, .suc 2, .win [some 10, some 6], .pre 3, .loc 5, .pre 4, .suc 2, .suc 2,
-  .win [some 12, some 1, some 3, some 7], .suc 12, .win [], .suc 10, .loc 3, .pre 3, .suc 12,
-  .win [], .win [some 10, some 4, some 2, some 0], .suc 9, .win [some 12, none, some 10],
-  .win [some 12, some 8, some 10, some 8], .win [some 10, some 6],
-  .win [some 12, some 1, some 3, some 1], .win [some 12, some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some 12, some 1, some 3], .loc 8, .pre 11, .pre 8, .suc 8,
-  .loc 3, .pre 3, .suc 12, .win [], .win [some 10, some 4, some 2, some 0], .suc 12, .win [],
-  .pre 7, .pre 3, .win [some 3, some 1, some 3], .win [some 12, some 1, some 3], .pre 11,
-  .win [some 12, some 10, some 8], .pre 11, .pre 10, .suc 12, .loc 8, .pre 8, .suc 10,
-  .win [some 12], .win [some 12, some 10, some 8], .win [some 12, some 10], .pre 11,
-  .win [some 10, some 12, some 1, some 10], .win [some 10, some 8, some 10],
-  .win [some 12, some 10], .win [some 12], .win [some 12], .loc 1, .pre 1, .loc 12, .pre 12,
-  .win [some 12, some 1, some 3, some 1], .win [some 12], .pre 12, .suc 3, .loc 10, .pre 10,
-  .suc 12, .win [], .suc 1, .suc 10, .suc 12, .win [], .suc 9,
-  .win [some 1, some 12, none, some 10, none, some 12], .win [some 12, some 8, some 10, some 8],
-  .win [some 10, some 6], .suc 12, .win [], .pre 10, .pre 11, .win [some 12],
-  .win [some 10, some 8, some 10], .win [some 12, some 10], .win [], .win [some 1, some 3],
-  .win [some 12], .win [some 1], .win [some 1]]
+/-- First step 1, on 11 notes. -/
+def b11 : List ℕ := [
+  101, 103, 81, 83, 12, 102, 0, 82, 31, 33, 102, 0, 8010305090, 102, 0, 73, 33, 402040, 402110,
+  9110, 102, 0, 103090, 72, 99110, 70907110, 5090, 93, 110, 110, 110, 110]
 
-/-- On 14 notes. -/
-def cert14 : List Op := [
-  .loc 13, .pre 13, .loc 11, .pre 11, .suc 1, .suc 13, .win [], .suc 11, .loc 3, .pre 3, .suc 13,
-  .win [], .suc 2, .win [some 13, none, some 3, none, some 13], .win [some 13, some 1, some 5],
-  .suc 13, .win [], .win [some 13, some 1, some 3], .pre 3, .win [some 3, some 1, some 3],
-  .win [some 13, some 1, some 3], .win [some 13, some 11], .suc 1, .suc 11, .loc 3, .suc 3, .pre 3,
-  .suc 13, .win [], .suc 10, .win [some 13, none, some 11], .win [some 13, some 9, some 11, some 9],
-  .win [some 11, some 7], .suc 4, .suc 2, .win [some 13, some 1, some 3, some 7], .pre 3, .suc 13,
-  .win [], .suc 10, .win [some 13, none, some 11], .suc 9,
-  .win [some 13, some 1, none, some 8, some 10], .win [some 11, some 7], .loc 5, .pre 5, .suc 5,
-  .suc 13, .win [], .suc 10, .win [some 13, none, some 11], .suc 9,
-  .win [some 13, some 1, none, some 8, some 10], .suc 7,
-  .win [some 13, some 1, none, some 8, some 10], .suc 2, .suc 2, .loc 5, .pre 5, .pre 3, .suc 5,
-  .loc 7, .pre 7, .suc 3, .win [some 3, some 5, some 7, some 5], .win [some 3, some 5, some 7],
-  .pre 4, .suc 3, .win [none, some 2], .suc 5, .win [some 13, some 1, some 3, some 5], .suc 3,
-  .win [some 13, some 1, some 3, some 5], .suc 2, .suc 2, .suc 2, .suc 2, .suc 13, .win [], .suc 11,
-  .loc 3, .pre 3, .loc 5, .pre 5, .loc 2, .suc 2, .suc 2, .suc 2, .win [some 13, none, some 3],
-  .win [some 13, some 1, some 5], .pre 5, .suc 3, .suc 2, .win [some 13, some 1, some 5],
-  .win [some 13, some 1, some 3, some 1], .win [some 13, some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some 13, some 1, some 3], .loc 9, .pre 12, .pre 9, .suc 9,
-  .loc 3, .pre 3, .suc 13, .win [], .suc 2, .win [some 13, none, some 3, none, some 13],
-  .win [some 13, some 1, some 5], .suc 13, .win [], .win [some 13, some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some 13, some 1, some 3], .pre 12,
-  .win [some 13, some 11, some 9], .pre 12, .pre 11, .suc 13, .loc 9, .pre 9, .suc 11,
-  .win [some 13], .win [some 13, some 11, some 9], .win [some 13, some 11], .pre 12,
-  .win [some 11, some 13, some 1, some 11], .win [some 11, some 9, some 11],
-  .win [some 13, some 11], .win [some 13], .win [some 13], .loc 1, .pre 1, .loc 13, .pre 13,
-  .win [some 13, some 1, some 3, some 1], .win [some 13], .pre 13, .suc 3, .loc 11, .pre 11,
-  .suc 13, .win [], .suc 1, .suc 11, .suc 13, .win [], .suc 10,
-  .win [some 1, some 13, none, some 11, none, some 13], .win [some 13, some 9, some 11, some 9],
-  .win [some 13, some 1, some 7, some 11], .suc 13, .win [], .pre 11, .pre 12, .win [some 13],
-  .win [some 11, some 9, some 11], .win [some 13, some 11], .win [], .win [some 1, some 3],
-  .win [some 13], .win [some 1], .win [some 1]]
+/-- First step 1, on 12 notes. -/
+def b12 : List ℕ := [
+  111, 113, 91, 93, 12, 112, 0, 92, 31, 33, 51, 21, 112, 0, 22, 22, 499120, 2120, 112, 0, 402120,
+  33, 402040, 402120, 10120, 12, 92, 31, 32, 100, 33, 112, 0, 82, 99120, 72, 9079902120, 52,
+  9079902120, 33, 32, 22, 49903059902040, 112, 0, 103, 31, 33, 51, 53, 602120, 602120, 2120,
+  20402120, 33, 32, 2120, 120, 103, 120, 120, 120, 120]
 
-/-- On 15 notes. -/
-def cert15 : List Op := [
-  .loc 14, .pre 14, .loc 12, .pre 12, .suc 1, .suc 14, .win [], .suc 12, .loc 3, .pre 3, .suc 14,
-  .win [], .suc 2, .win [some 14, none, some 3, none, some 14], .win [some 14, some 1, some 5],
-  .suc 14, .win [], .win [some 14, some 1, some 3], .pre 3, .win [some 3, some 1, some 3],
-  .win [some 14, some 1, some 3], .win [some 14, some 12], .suc 1, .suc 12, .loc 3, .suc 3, .pre 3,
-  .suc 14, .win [], .suc 11, .win [some 14, none, some 12],
-  .win [some 14, some 10, some 12, some 10], .win [some 12, some 8], .suc 2,
-  .win [some 12, some 6, some 2], .pre 3, .suc 14, .win [], .suc 11, .win [some 14, none, some 12],
-  .win [some 14, some 10, some 12, some 10], .win [some 12, some 8], .loc 5, .pre 5, .suc 14,
-  .win [], .suc 11, .win [some 14, none, some 12], .win [some 14, some 10, some 12, some 10],
-  .win [some 12, some 8], .suc 2, .suc 2, .suc 2, .pre 3, .loc 5, .pre 5, .suc 5, .suc 3,
-  .win [none, some 2], .suc 8, .loc 6, .suc 3, .win [some 3, some 5, none, some 4], .loc 7, .suc 6,
-  .win [some 14, none, some 5], .pre 4, .pre 4, .pre 4, .suc 14, .suc 2, .suc 2, .suc 2, .suc 2,
-  .suc 14, .win [some 3, some 9, some 11], .suc 14, .win [], .suc 12, .loc 3, .pre 3, .loc 10,
-  .suc 10, .loc 5, .pre 5, .loc 2, .suc 2, .suc 2, .suc 2, .win [some 14, none, some 3],
-  .win [some 14, some 1, some 5], .win [some 14, some 1, some 5], .pre 5, .suc 3, .suc 2,
-  .win [some 14, some 1, some 5], .win [some 14, some 1, some 5],
-  .win [some 14, some 10, some 12, some 10], .win [some 12, some 10], .pre 10,
-  .win [some 14, some 10, some 12, some 10], .win [some 12, some 10],
-  .win [some 14, some 1, some 3, some 1], .win [some 14, some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some 14, some 1, some 3], .loc 10, .pre 13, .pre 10, .suc 10,
-  .loc 3, .pre 3, .suc 14, .win [], .suc 2, .win [some 14, none, some 3, none, some 14],
-  .win [some 14, some 1, some 5], .suc 14, .win [], .win [some 14, some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some 14, some 1, some 3], .pre 13,
-  .win [some 14, some 12, some 10], .pre 13, .pre 12, .suc 14, .loc 10, .pre 10, .suc 12,
-  .win [some 14], .win [some 14, some 12, some 10], .win [some 14, some 12], .pre 13,
-  .win [some 12, some 14, some 1, some 12], .win [some 12, some 10, some 12],
-  .win [some 14, some 12], .win [some 14], .win [some 14], .loc 1, .pre 1, .loc 14, .pre 14,
-  .win [some 14, some 1, some 3, some 1], .win [some 14], .pre 14, .suc 3, .loc 12, .pre 12,
-  .suc 14, .win [], .suc 1, .suc 12, .suc 14, .win [], .suc 11,
-  .win [some 1, some 14, none, some 12, none, some 14], .win [some 14, some 10, some 12, some 10],
-  .win [some 12, some 8], .suc 14, .win [], .pre 12, .pre 13, .win [some 14],
-  .win [some 12, some 10, some 12], .win [some 14, some 12], .win [], .win [some 1, some 3],
-  .win [some 14], .win [some 1], .win [some 1]]
+/-- First step 1, on 13 notes. -/
+def b13 : List ℕ := [
+  121, 123, 101, 103, 12, 122, 0, 102, 31, 33, 51, 21, 122, 0, 22, 22, 499130, 2130, 122, 0, 402130,
+  33, 402040, 402130, 11130, 12, 102, 31, 33, 122, 0, 92, 99130, 91109130, 7110, 51, 53, 52, 61, 62,
+  11040608040, 122, 0, 32, 43, 43, 22, 22, 22, 22, 7110, 33, 51, 43, 22, 22, 80402130, 122, 0, 113,
+  31, 33, 51, 53, 21, 22, 22, 22, 89904990602130, 602130, 602130, 2130, 20402130, 402130, 33,
+  402040, 402130, 130, 113, 130, 130, 130, 130]
 
-/-- On 16 notes. -/
-def cert16 : List Op := [
-  .loc 15, .pre 15, .loc 13, .pre 13, .suc 1, .suc 15, .win [], .suc 13, .loc 3, .pre 3, .suc 15,
-  .win [], .suc 2, .win [some 15, none, some 3, none, some 15], .win [some 15, some 1, some 5],
-  .suc 15, .win [], .win [some 15, some 1, some 3], .pre 3, .win [some 3, some 1, some 3],
-  .win [some 15, some 1, some 3], .win [some 15, some 13], .suc 1, .suc 13, .loc 3, .suc 3, .pre 3,
-  .suc 15, .win [], .suc 12, .win [some 15, none, some 13],
-  .win [some 15, some 11, some 13, some 11], .win [some 13, some 9], .suc 4, .suc 2,
-  .win [some 15, some 1, some 3, some 7], .pre 3, .suc 15, .win [], .suc 12,
-  .win [some 15, none, some 13], .win [some 15, some 11, some 13, some 11], .win [some 13, some 9],
-  .loc 5, .pre 5, .suc 15, .win [], .suc 12, .win [some 15, none, some 13],
-  .win [some 15, some 11, some 13, some 11], .win [some 13, some 9], .suc 2, .suc 2, .suc 2, .pre 3,
-  .loc 5, .pre 5, .suc 5, .suc 3, .win [none, some 2], .loc 7, .pre 4, .pre 7, .suc 3,
-  .win [some 3, some 5, some 7, some 5], .pre 4, .suc 2, .suc 2, .suc 2, .suc 2, .loc 5, .suc 5,
-  .suc 3, .win [some 15, some 1, some 3, some 5], .win [some 15, some 1, some 3, some 5], .suc 2,
-  .suc 2, .suc 15, .win [], .suc 13, .loc 3, .pre 3, .loc 11, .suc 11, .loc 5, .pre 5, .loc 2,
-  .suc 2, .suc 2, .suc 2, .win [some 15, none, some 3], .win [some 15, some 1, some 5],
-  .win [some 15, some 1, some 5], .pre 5, .suc 3, .suc 2, .win [some 15, some 1, some 5],
-  .win [some 15, some 1, some 5], .win [some 15, some 11, some 13, some 11],
-  .win [some 13, some 11], .pre 11, .win [some 15, some 11, some 13, some 11],
-  .win [some 13, some 11], .win [some 15, some 1, some 3, some 1], .win [some 15, some 1, some 3],
-  .pre 3, .win [some 3, some 1, some 3], .win [some 15, some 1, some 3], .loc 11, .pre 14, .pre 11,
-  .suc 11, .loc 3, .pre 3, .suc 15, .win [], .suc 2, .win [some 15, none, some 3, none, some 15],
-  .win [some 15, some 1, some 5], .suc 15, .win [], .win [some 15, some 1, some 3], .pre 3,
-  .win [some 3, some 1, some 3], .win [some 15, some 1, some 3], .pre 14,
-  .win [some 15, some 13, some 11], .pre 14, .pre 13, .suc 15, .loc 11, .pre 11, .suc 13,
-  .win [some 15], .win [some 15, some 13, some 11], .win [some 15, some 13], .pre 14,
-  .win [some 13, some 15, some 1, some 13], .win [some 13, some 11, some 13],
-  .win [some 15, some 13], .win [some 15], .win [some 15], .loc 1, .pre 1, .loc 15, .pre 15,
-  .win [some 15, some 1, some 3, some 1], .win [some 15], .pre 15, .suc 3, .loc 13, .pre 13,
-  .suc 15, .win [], .suc 1, .suc 13, .suc 15, .win [], .suc 12,
-  .win [some 1, some 15, none, some 13, none, some 15], .win [some 15, some 11, some 13, some 11],
-  .win [some 13, some 9], .suc 15, .win [], .pre 13, .pre 14, .win [some 15],
-  .win [some 13, some 11, some 13], .win [some 15, some 13], .win [], .win [some 1, some 3],
-  .win [some 15], .win [some 1], .win [some 1]]
+/-- First step 1, on 14 notes. -/
+def b14 : List ℕ := [
+  131, 133, 111, 113, 12, 132, 0, 112, 31, 33, 51, 21, 132, 0, 22, 22, 499140, 2140, 132, 0, 402140,
+  33, 402040, 402140, 12140, 12, 112, 31, 32, 33, 132, 0, 102, 99140, 101210140, 8120, 42, 22,
+  80402140, 33, 132, 0, 102, 99140, 92, 11099902140, 8120, 51, 53, 52, 132, 0, 102, 99140, 92,
+  1109990402140, 72, 1109990402140, 22, 22, 51, 53, 33, 52, 60402140, 32, 40699059906040, 52,
+  60402140, 32, 60402140, 22, 22, 22, 22, 132, 0, 123, 31, 33, 51, 53, 52, 120, 22, 602140, 2140,
+  20402140, 402140, 33, 402040, 402140, 140, 123, 140, 140, 140, 140]
+
+/-- First step 1, on 15 notes. -/
+def b15 : List ℕ := [
+  141, 143, 121, 123, 12, 142, 0, 122, 31, 33, 51, 21, 142, 0, 22, 22, 499150, 2150, 142, 0, 402150,
+  33, 402040, 402150, 13150, 12, 122, 31, 32, 33, 142, 0, 112, 99150, 111311150, 9130, 22, 307130,
+  33, 142, 0, 112, 99150, 111311150, 9130, 51, 53, 52, 62, 130, 142, 0, 112, 99150, 102,
+  1210990402150, 82, 1210990402150, 9130402040, 22, 22, 22, 33, 51, 53, 52, 32, 40699059906040, 82,
+  101, 130, 130, 43, 142, 22, 22, 22, 22, 142, 12100402150, 142, 0, 133, 31, 33, 51, 53, 21, 22, 22,
+  22, 499150, 602150, 602150, 2150, 20402150, 402150, 33, 402040, 402150, 150, 133, 150, 150, 150,
+  150]
+
+/-- First step 1, on 16 notes. -/
+def b16 : List ℕ := [
+  151, 153, 131, 133, 12, 152, 0, 132, 31, 33, 51, 21, 152, 0, 22, 22, 499160, 2160, 152, 0, 402160,
+  33, 402040, 402160, 14160, 12, 132, 31, 32, 33, 152, 0, 122, 99160, 121412160, 10140, 42, 22,
+  80402160, 33, 152, 0, 122, 99160, 121412160, 10140, 51, 53, 152, 0, 122, 99160, 121412160,
+  10140402040, 22, 22, 22, 33, 51, 53, 52, 32, 40699059906040, 71, 43, 73, 32, 599060402160, 43, 22,
+  22, 22, 22, 51, 52, 32, 60402160, 60402160, 22, 22, 152, 0, 143, 31, 33, 51, 53, 32, 602160, 22,
+  602160, 602160, 2160, 20402160, 402160, 33, 402040, 402160, 160, 143, 160, 160, 160, 160]
 
 end Backbite.OneThree

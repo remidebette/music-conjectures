@@ -1,19 +1,20 @@
 // Two steps on n notes, n large (or n = MOD): a tree of cases in which a few backbites lower the number of jumps of a row,
-// with induction. It extends scripts/backbite_slide.cpp. Search, not proof; scripts/backbite_induction.py checks its trees.
-// The arguments: notes/problems/arxiv-2610.05068.md, "Steps 1 and 4, and 2 and 3".
+// with induction. Search, not proof: scripts/backbite_induction.py checks its trees, and for steps 1 and 3, 1 and 4 the
+// Lean kernel does (scripts/backbite_tree_cert.py, MusicConjectures/Paths/BackbiteTree.lean).
 //
 // Build:  g++ -O2 -std=c++17 -o out/backbite_induction scripts/backbite_induction.cpp
 // Use:    rail, other step, most backbites, first step, depth, open cases shown; OUT=file writes the tree
-//         OUT=out/a1.txt out/backbite_induction 1 4 6 1 40 2                      steps 1 and 4, first step 1
-//         OUT=out/a4.txt WIN=r out/backbite_induction 1 4 4 4 40 2                first step 4, those of first step 1 known
-//         OUT=out/b3.txt out/backbite_induction 2 3 6 3 40 2                      steps 2 and 3, first step 3
-//         OUT=out/b2.txt RES=2 WIN=j out/backbite_induction 2 3 6 2 40 2          first step 2, up to turn-backs
-//         OUT=out/b2p.txt EN=3 RES=1 WIN=j out/backbite_induction 2 3 6 2 40 2    the same, last note 3 (then EN=-3)
+//         MARKS=-1,-5 OUT=out/a1.txt out/backbite_induction 1 4 6 1 40 2               steps 1 and 4, first step 1
+//         WIN=r MARKS=-1 OUT=out/a4.txt out/backbite_induction 1 4 6 4 40 2            first step 4, those of first step 1 known
+//         MARKS=-1,-2 OUT=out/b3.txt out/backbite_induction 2 3 6 3 40 2               steps 2 and 3, first step 3
+//         RES=2 WIN=j MARKS=-1,-2 OUT=out/b2.txt out/backbite_induction 2 3 6 2 40 2   first step 2, up to turn-backs
+//         EN=3 RES=1 WIN=j OUT=out/b2p.txt out/backbite_induction 2 3 6 2 40 2         the same, last note 3 (then EN=-3)
 //
-// Besides the endings of backbite_slide.cpp, a case is closed when backbites that make no more jumps than they take away
-// give a shift, in either direction, of an earlier case of the same branch, with less of the row after a marked note
-// (induction); or a row whose first step is of the kind already settled (WIN=r a rail, WIN=j a jump); or, with RES, a
-// turn-back at the cut (RES=1: the row itself is one; RES=2: after backbites). EN gives the last note.
+// A case is closed when backbites take a jump away; or make no more jumps than they take away, and then the ends of the row
+// are a rail apart; or its first step is of the kind already settled (WIN=r a rail, WIN=j a jump); or, by induction, the row
+// begins as the first one did, in either direction, with a smaller measure: what is left of the row after the first note of
+// MARKS, then after the second (notes counted from the first note of the row, in the direction of its first step); or, with
+// RES, there is a turn-back at the cut (RES=1: the row itself is one; RES=2: after backbites). EN gives the last note.
 #include <bits/stdc++.h>
 using namespace std; typedef vector<int> V;
 static int B,K,A1=1; static int nbs[4];
@@ -26,29 +27,21 @@ static bool rail(int a,int b){return st(a,b,A1);}
 static bool inF(const St&s,int v,int&i,int&j){for(i=0;i<(int)s.f.size();i++)for(j=0;j<(int)s.f[i].size();j++)if(s.f[i][j]==v)return true;return false;}
 struct Seg{V v;};
 static map<Q,double> need;
-static int LO=-1000000; static long spir=0; static bool usedS;
+static int LO=-1000000;
 static bool strat1(const St&s, vector<V>&p,int delta,int d,int last,bool flip);
-static vector<string> mv; static int SLIDE=1; static FILE*out=nullptr;
-static bool slide(const vector<V>&p){ int x=p[0][0]; for(int e=-1;e<=1;e+=2){ map<int,int> k; int c=0; for(auto&g:p)for(int v:g) k[M((v-x)*e)]=c++;
-  if(p[0].size()>1&&M((p[0][1]-x)*e)!=M(-3)&&k.count(M(1))&&k.count(M(2))&&k.count(M(4))&&k[M(2)]<k[M(1)]&&k[M(4)]<k[M(1)]&&((k.count(M(-1))&&k[M(-1)]>k[M(1)])||(k.count(M(-2))&&k[M(-2)]<k[M(1)]))) return true; } return false; }
-static vector<St> anc; static long backs=0; static bool usedB; static int CYC=1, WINK=0; static bool usedK; static long kinds=0; static set<string> tg; static string str(const St&s);
+static vector<string> mv; static FILE*out=nullptr;
+static long backs=0; static bool usedB; static int WINK=0; static bool usedK; static long kinds=0; static string str(const St&s);
 static int RES=0; static const vector<vector<V>> TB={{{0,2},{-4,-2,-5,-7},{-1,-3}},{{0,2},{-7,-5,-2,-4},{-1,-3}},{{0,2},{-4,-2,1,-1},{5,3}},{{0,2},{-1,1,-2,-4},{5,3}}};
 // what is known of the row p excludes every turn-back at its cut
 static bool noTurn(const vector<V>&p,bool term){ map<int,int> nx,pr; set<int> in; for(auto&g:p) for(size_t j=0;j<g.size();j++){ in.insert(g[j]); if(j){pr[g[j]]=g[j-1];nx[g[j-1]]=g[j];} } if(term) nx[p.back().back()]=1<<28; int x=p[0][0]; pr[x]=1<<28;
   for(auto&A:TB) for(int e=1;e>=-1;e-=2){ bool con=false; for(auto&g:A) for(size_t j=1;j<g.size();j++){ int u=M(x+e*g[j-1]),w=M(x+e*g[j]); if((nx.count(u)&&nx[u]!=w)||(pr.count(w)&&pr[w]!=u)) con=true; } int t=M(x+e*A.back().back()); if((nx.count(t)&&nx[t]!=1<<28)||(term&&p.back().back()!=t)) con=true; if(!con) return false; } return true; }
-// the row p (after free backbites from s) is a shift of an earlier case A, with less of the row after a marked note
-static bool back(const St&s,const vector<V>&p,bool term){
-  vector<int> fs,fp; const int G=1<<28; for(auto&g:s.f){for(int v:g)fs.push_back(v);fs.push_back(G);} for(auto&g:p){for(int v:g)fp.push_back(v);fp.push_back(G);}
-  if(term){fs.pop_back();fp.pop_back();}
+static V MK; static int FS=0; // the marks, in order of importance; the root's first step
+static bool back(const St&s,const vector<V>&p,bool term){ if(p[0].size()<2) return false; int x=p[0][0],y=p[0][1],e; if(M(y-x)==M(FS)) e=1; else if(M(x-y)==M(FS)) e=-1; else return false;
   if(RES==1&&!noTurn(p,term)) return false;
+  const int G=1<<28; vector<int> fs,fp; for(auto&g:s.f){for(int v:g)fs.push_back(v);fs.push_back(G);} for(auto&g:p){for(int v:g)fp.push_back(v);fp.push_back(G);}
   size_t cs=0; while(cs<fs.size()&&cs<fp.size()&&fs[fs.size()-1-cs]==fp[fp.size()-1-cs]) cs++;
-  map<int,int> ps,pp; for(size_t i=0;i<fs.size();i++) if(fs[i]!=G) ps[fs[i]]=i; for(size_t i=0;i<fp.size();i++) if(fp[i]!=G) pp[fp[i]]=i;
-  int x=fp[0]; for(auto&A:anc) for(int e=1;e>=-1;e-=2){ bool ok=true; int prev=-1; bool mark=false;
-      if(A.term&&!term) continue;
-      for(size_t i=0;ok&&i<A.f.size();i++) for(size_t j=0;ok&&j<A.f[i].size();j++){ int v=A.f[i][j]; auto it=pp.find(M(x+e*v)); if(it==pp.end()||it->second<=prev||(j&&it->second!=prev+1)){ok=false;break;} prev=it->second;
-          if(prev>=(int)(fp.size()-cs)&&ps[M(x+e*v)]>ps[v]) mark=true; }
-      if(ok&&A.term&&prev!=(int)fp.size()-1) ok=false;
-      if(ok&&mark){ tg.insert(str(A)); return true; } }
+  map<int,int> ps; for(size_t i=0;i<fs.size();i++) if(fs[i]!=G) ps[fs[i]]=i; int far=fs.size()-cs;
+  for(int m:MK){ int u=M(m),w=M(x+e*m); if(!ps.count(w)) return false; if(ps[w]<far) return false; if(w==u) continue; if(!ps.count(u)) return false; return ps[w]>ps[u]; }
   return false; }
 static long turns=0; static bool usedT;
 // the whole row, closed by a jump, has a turn-back at the cut (steps 2 and 3)
@@ -59,10 +52,10 @@ static bool turnseg(const vector<V>&p,bool term){ St t; t.f=p; t.term=term; retu
 static bool strat(const St&s, vector<V>&p,int delta,int d,int last){ if(RES&&delta<=0&&(d==0||RES==2)&&turnseg(p,s.term)){usedT=true;return true;} if(strat1(s,p,delta,d,last,false)) return true; if(!s.term||d==K) return false;
   vector<V> r(p.rbegin(),p.rend()); for(auto&g:r) reverse(g.begin(),g.end()); mv.push_back("F"); if(strat1(s,r,delta,d,INT_MAX,true)) return true; mv.pop_back(); return false; }
 static bool strat1(const St&s, vector<V>&p,int delta,int d,int last,bool flip){ // p: segments of the current row, first vertex known
-  if(delta<0) return true; if(SLIDE&&delta<=0&&slide(p)){usedS=true;return true;}
+  if(delta<0) return true;
   // rows whose first step is of the kind already proved (env WIN=rail or jump), read from this end
   if(delta<=0&&WINK&&p[0].size()>1&&rail(p[0][0],p[0][1])==(WINK==1)){usedK=true;return true;}
-  if(CYC&&delta<=0&&d>0&&find(mv.begin(),mv.end(),string("F"))==mv.end()&&back(s,p,s.term)){usedB=true;return true;}
+  if(delta<=0&&d>0&&find(mv.begin(),mv.end(),string("F"))==mv.end()&&!MK.empty()&&back(s,p,s.term)){usedB=true;return true;}
   int x=p[0][0];
   if(s.term){int t=p.back().back(); if(rail(x,t)&&delta<=0) return true;}
   if(d==K) return false;
@@ -107,7 +100,7 @@ static vector<St> expand(const St&s,Q z){ vector<St> R; auto add=[&](St&t){ if(s
   int v=z.v; if(i==F-1){ if(!s.term){St t=s; t.term=true; add(t);} }
   for(int q=0;q<4;q++){int u=M(v+nbs[q]),a,b; if(inF(s,u,a,b)){ if(a==i+1&&b==0){St t=s; t.f[i].insert(t.f[i].end(),t.f[a].begin(),t.f[a].end()); t.f.erase(t.f.begin()+a); add(t);} } else {St t=s; t.f[i].push_back(u); add(t);} } return R; }
 static string str(const St&s){ string r; for(auto&g:s.f){ r+="["; for(int v:g) r+=to_string(v)+" "; r.back()=']'; r+=" ";} if(s.term) r+="END"; return r; }
-static void go(const St&s,int d){ nodes++; maxd=max(maxd,d); need.clear(); vector<V> p=s.f; usedS=false; usedB=false; usedK=false; usedT=false; mv.clear(); anc.push_back(s); struct Pop{~Pop(){anc.pop_back();}} pop_; if(strat(s,p,0,0,INT_MAX)){ if(out){fprintf(out,"%s|W",str(s).c_str()); for(auto&m:mv)fprintf(out," %s",m.c_str()); fputs("\n",out);} leaves++; if(usedS) spir++; if(usedB) backs++; if(usedT) turns++; if(usedK) kinds++; return;}
+static void go(const St&s,int d){ nodes++; maxd=max(maxd,d); need.clear(); vector<V> p=s.f; usedB=false; usedK=false; usedT=false; mv.clear(); if(strat(s,p,0,0,INT_MAX)){ if(out){fprintf(out,"%s|W",str(s).c_str()); for(auto&m:mv)fprintf(out," %s",m.c_str()); fputs("\n",out);} leaves++; if(usedB) backs++; if(usedT) turns++; if(usedK) kinds++; return;}
   // also ask about the notes near the start and the open ends there
   for(int v0=max(LO,-RAD);v0<=RAD;v0++){int v=M(v0);int i,j; if(!inF(s,v,i,j)) need[{0,v}]+=EX; else {int L=s.f[i].size(); if(j==0&&i>0) need[{1,v}]+=EX; if(j==L-1&&!(s.term&&i+1==(int)s.f.size())) need[{2,v}]+=EX;}}
   if(d>=LIM){opens++; if(openS.size()<4000) openS[str(s)]++; return;}
@@ -122,9 +115,9 @@ static void go(const St&s,int d){ nodes++; maxd=max(maxd,d); need.clear(); vecto
 int main(int ac,char**av){
   if(ac<5){ puts("rail other K first-steps [depth] [open cases shown]; see the header"); return 1; }
   A1=atoi(av[1]); B=atoi(av[2]); K=atoi(av[3]); LIM=ac>5?atoi(av[5]):26; int show=ac>6?atoi(av[6]):0;
-  int z[4]={A1,-A1,B,-B}; copy(z,z+4,nbs); DW=0.1; if(getenv("RES")) RES=atoi(getenv("RES")); int EN=getenv("EN")?atoi(getenv("EN")):0; if(getenv("WIN")) WINK=getenv("WIN")[0]=='r'?1:2; SLIDE=0; if(getenv("NOCYC")) CYC=0; if(getenv("MOD")) MD=atoi(getenv("MOD")); if(getenv("OUT")) out=fopen(getenv("OUT"),"w");
-  stringstream ss(av[4]); string g; while(getline(ss,g,',')){ St s; s.f.push_back({0,atoi(g.c_str())}); if(EN){s.f.push_back({EN});s.term=true;} if(!settle(s)||dead(s)) {puts("dead root");continue;}
-    nodes=leaves=opens=spir=backs=kinds=turns=0; tg.clear(); maxd=maxst=0; openS.clear(); go(s,0);
+  int z[4]={A1,-A1,B,-B}; copy(z,z+4,nbs); DW=0.1; if(getenv("RES")) RES=atoi(getenv("RES")); int EN=getenv("EN")?atoi(getenv("EN")):0; if(getenv("WIN")) WINK=getenv("WIN")[0]=='r'?1:2; if(getenv("MOD")) MD=atoi(getenv("MOD")); if(getenv("OUT")) out=fopen(getenv("OUT"),"w");
+  if(getenv("MARKS")){stringstream q(getenv("MARKS")); string h; while(getline(q,h,',')) MK.push_back(atoi(h.c_str()));}
+  stringstream ss(av[4]); string g; while(getline(ss,g,',')){ St s; FS=atoi(g.c_str()); s.f.push_back({0,FS}); if(EN){s.f.push_back({EN});s.term=true;} if(!settle(s)||dead(s)) {puts("dead root");continue;}
+    nodes=leaves=opens=backs=kinds=turns=0; maxd=maxst=0; openS.clear(); go(s,0);
     printf("first step %s: K %d nodes %ld closed %ld (by induction %ld, by the other kind %ld, turn-backs %ld) open %ld depth %d backbites at most %d\n",g.c_str(),K,nodes,leaves,backs,kinds,turns,opens,maxd,maxst);
-    for(auto&t:tg) printf("  target %s\n",t.c_str());
     int c=0; for(auto&o:openS){ if(c++>=show) break; printf("     %s\n",o.first.c_str()); } } }

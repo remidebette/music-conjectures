@@ -1,8 +1,7 @@
 module
 
-public import Mathlib.Data.ZMod.Units
 public import MusicConjectures.Paths.BackbiteOneThreeData
-public import MusicConjectures.Paths.BackbiteOre
+public import MusicConjectures.Paths.BackbiteTreeRing
 
 /-!
 # Steps 1 and 3, on any number of notes
@@ -16,214 +15,105 @@ A backbite and the question come from A. Kazazi, *Connectivity of the reconfigur
 Hamiltonian paths*, arXiv:2610.05068, p. 1; its Corollary 1.2 has the steps `1` and `2`. The proof
 is ours.
 
-* **Fewer joints.** The joints of a row are its steps of 3. From a row with a joint, backbites lead
-  to one with fewer (`lower`): `BackbiteOneThreeCheck` has the argument, and the kernel checks its
-  trees of cases here (`BackbiteOneThreeData`), one for 22 notes or more, the same read modulo `n`
-  for 17 to 21, and one for each `n` from 9 to 16.
-* **No joint left.** The row then goes round the ring of steps of 1, whose rows are linked
-  (`IsLoop.linked_of_isHamPath`).
-* **Up to 8 notes** each note is joined to at least half of the others, and Kazazi's Conjecture 7.8,
-  proved in `BackbiteOre`, is enough.
+The joints of a row are its steps of 3. `BackbiteTree` has the argument, a tree of cases with
+induction, and the kernel checks the trees here (`BackbiteOneThreeData`): first the rows that begin
+with a step of 3, then those that begin with a step of 1. One tree serves 17 notes or more, on the
+integers for 21 or more and read modulo `n` below; from 9 to 16 notes each number has its own. Up to
+8 notes each note is joined to at least half of the others, and Ore's condition is enough
+(`BackbiteOre`).
 -/
 
 @[expose] public section
 
 namespace Backbite
 
-open List SimpleGraph
-
-/-- If backbites always lead from a row with joints to one with fewer, they link all rows. -/
-theorem IsLoop.backbiteLinked_of_lower {V : Type*} {G D : SimpleGraph V} (hD : IsLoop D)
-    (hDG : D ≤ G) (h : ∀ l, IsHamPath G l → OneThree.Lower G D l) : BackbiteLinked G := by
-  have key : ∀ l, IsHamPath G l → ∃ l', Linked G l l' ∧ IsHamPath D l' := by
-    intro l hl
-    induction hn : joints D l using Nat.strong_induction_on generalizing l with
-    | _ n ih =>
-      subst hn
-      rcases Nat.eq_zero_or_pos (joints D l) with h0 | h0
-      · exact ⟨l, .refl, hl.1, hl.2.1, joints_eq_zero.mp h0⟩
-      obtain ⟨l', h1, h2⟩ := h l hl h0
-      obtain ⟨m, h3, h4⟩ := ih _ h2 l' (h1.isHamPath hl) rfl
-      exact ⟨m, h1.trans h3, h4⟩
-  intro l m hl hm
-  obtain ⟨l', h1, h2⟩ := key l hl
-  obtain ⟨m', h3, h4⟩ := key m hm
-  exact (h1.trans (hD.linked_of_isHamPath hDG h2 h4)).trans (h3.symm hm)
+open SimpleGraph Backbite.Tree
 
 namespace OneThree
 
-/-- The two partial rows to start from: `0 1 ...` and `0 3 ...`. -/
-def roots : List State := [[some 0, some 1, none], [some 0, some 3, none]]
+/-- First step 3: what the machine needs on the integers. -/
+def onInt : Par := ⟨80, 0, 33, 50, 40, 1, 3, 3, 1, false, 1, 1⟩
 
-theorem run_cert : run 0 (-8) 10 cert roots = true := by decide +kernel
+/-- First step 1, the rows that begin with a step of 3 being settled. -/
+def onInt' : Par := ⟨80, 0, 33, 50, 40, 1, 3, 1, 3, true, 1, 1⟩
 
-theorem run_cert_mod : ∀ n ∈ [17, 18, 19, 20, 21], run n 0 (n - 1) cert roots = true := by
-  decide +kernel
+/-- The certificate `ops` passes modulo `n`, for the first step 3. -/
+abbrev Passes (n e : ℕ) (ops : List ℕ) : Prop :=
+  run (.mod n e 1 3 3 1 false 1 1) ops [root (.mod n e 1 3 3 1 false 1 1)] = true
 
-theorem run_cert9 : run 9 0 8 cert9 roots = true := by decide +kernel
-theorem run_cert10 : run 10 0 9 cert10 roots = true := by decide +kernel
-theorem run_cert11 : run 11 0 10 cert11 roots = true := by decide +kernel
-theorem run_cert12 : run 12 0 11 cert12 roots = true := by decide +kernel
-theorem run_cert13 : run 13 0 12 cert13 roots = true := by decide +kernel
-theorem run_cert14 : run 14 0 13 cert14 roots = true := by decide +kernel
-theorem run_cert15 : run 15 0 14 cert15 roots = true := by decide +kernel
-theorem run_cert16 : run 16 0 15 cert16 roots = true := by decide +kernel
+/-- The same for the first step 1. -/
+abbrev Passes' (n e : ℕ) (ops : List ℕ) : Prop :=
+  run (.mod n e 1 3 1 3 true 1 1) ops [root (.mod n e 1 3 1 3 true 1 1)] = true
 
-variable {n : ℕ}
+theorem run_a : run onInt a [root onInt] = true := by decide +kernel
+theorem run_b : run onInt' b [root onInt'] = true := by decide +kernel
 
-/-- The notes seen from `s`, upwards (`u = 1`) or downwards (`u = -1`). -/
-def see (s u : ZMod n) (a : ℤ) : ZMod n := s + u * a
-
-theorem adj_ring (hn : 2 ≤ n) {v w : ZMod n} :
-    (circulantGraph ({1} : Set (ZMod n))).Adj v w ↔ w = v + 1 ∨ w = v - 1 := by
-  have : Fact (1 < n) := ⟨hn⟩
-  simp only [circulantGraph, fromRel_adj, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨-, h | h⟩
-    · right; rw [← h]; abel
-    · left; rw [← h]; abel
-  · rintro (rfl | rfl) <;> simp [eq_sub_iff_add_eq]
-
-theorem natCast_ne_zero (hn : 9 ≤ n) {k : ℕ} (h0 : 0 < k) (h9 : k < 9) : (k : ZMod n) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  exact fun h => by have := Nat.le_of_dvd h0 h; omega
-
-theorem adj_oneThree (hn : 9 ≤ n) {v w : ZMod n} :
-    (circulantGraph ({1, 3} : Set (ZMod n))).Adj v w ↔
-      w = v + 1 ∨ w = v - 1 ∨ w = v + 3 ∨ w = v - 3 := by
-  have h1 : (1 : ZMod n) ≠ 0 := by exact_mod_cast natCast_ne_zero hn (k := 1) (by omega) (by omega)
-  have h3 : (3 : ZMod n) ≠ 0 := by exact_mod_cast natCast_ne_zero hn (k := 3) (by omega) (by omega)
-  simp only [circulantGraph, fromRel_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-  have e (k : ZMod n) : v - w = k ↔ w = v - k := by
-    rw [sub_eq_iff_eq_add', eq_sub_iff_add_eq, eq_comm]
-  have e' (k : ZMod n) : w - v = k ↔ w = v + k := sub_eq_iff_eq_add'
-  rw [e, e, e', e']
-  constructor
-  · tauto
-  · intro h
-    refine ⟨?_, by tauto⟩
-    rintro rfl
-    simp [h1, h3, eq_sub_iff_add_eq] at h
-
-theorem see_inj {s u : ZMod n} (hu : u * u = 1) {a b : ℤ} (h : see s u a = see s u b) :
-    (n : ℤ) ∣ a - b := by
-  have h1 : u * a = u * b := add_left_cancel h
-  have h2 : (a : ZMod n) = b := by
-    have := congrArg (u * ·) h1
-    simpa [← mul_assoc, hu] using this
-  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  push_cast
-  rw [h2, sub_self]
-
-theorem line (hn : 9 ≤ n) (s : ZMod n) {u : ZMod n} (hu : u = 1 ∨ u = -1) :
-    Line (circulantGraph ({1, 3} : Set (ZMod n))) (circulantGraph ({1} : Set (ZMod n)))
-      (see s u) := by
-  refine ⟨fun {a w} => ?_, fun {a w} => ?_, fun {a b} h h1 h2 => ?_⟩
-  · rw [adj_oneThree hn]
-    rcases hu with rfl | rfl <;> simp only [see] <;> push_cast <;> ring_nf
-    tauto
-  · rw [adj_ring (by omega)]
-    rcases hu with rfl | rfl <;> simp only [see] <;> push_cast <;> ring_nf
-    tauto
-  · have h3 := see_inj (by rcases hu with rfl | rfl <;> simp) h
-    have := Int.eq_zero_of_abs_lt_dvd h3 (by rw [abs_lt]; omega)
-    omega
-
-theorem window_zero (hn : 22 ≤ n) (s : ZMod n) {u : ZMod n} (hu : u * u = 1) :
-    Window 0 (-8) 10 (see s u) where
-  mod a := by rw [Int.emod_zero]
-  sep h1 h2 h3 h4 h5 h6 h := by
-    have := Int.eq_zero_of_abs_lt_dvd (see_inj hu h) (by rw [abs_lt]; omega)
-    rw [Int.emod_zero]; omega
-
-theorem window_mod (s : ZMod n) {u : ZMod n} (hu : u * u = 1) :
-    Window n 0 (n - 1) (see s u) where
-  mod a := by simp [see, ZMod.intCast_mod]
-  sep h1 h2 h3 h4 h5 h6 h := by
-    have := Int.modEq_iff_dvd.mpr (see_inj hu h)
-    rw [this, Int.emod_eq_of_lt h3 (by omega)]
-
-/-- **Fewer joints**: backbites lead from a row with steps of 3 to one with fewer. -/
-theorem lower (hn : 9 ≤ n) {l : List (ZMod n)}
-    (hl : IsHamPath (circulantGraph ({1, 3} : Set (ZMod n))) l) :
-    Lower (circulantGraph ({1, 3} : Set (ZMod n))) (circulantGraph ({1} : Set (ZMod n))) l := by
-  rcases l with _ | ⟨s, _ | ⟨t, l⟩⟩
-  · intro h; simp [joints] at h
-  · intro h; simp [joints] at h
-  obtain ⟨u, hu, r, hr, hf⟩ : ∃ u : ZMod n, (u = 1 ∨ u = -1) ∧ ∃ r ∈ roots,
-      Fits (see s u) r (s :: t :: l) := by
-    have fits : ∀ (u : ZMod n) (k : ℤ), t = s + u * k →
-        Fits (see s u) [some 0, some k, none] (s :: t :: l) := fun u k h =>
-      ⟨t :: l, by simp [see], l, by simp [see, h], l, [], by simp, rfl⟩
-    rcases (adj_oneThree hn).mp (isChain_cons_cons.mp hl.2.2).1 with h | h | h | h
-    · exact ⟨1, Or.inl rfl, _, by simp [roots], fits 1 1 (by simp [h])⟩
-    · exact ⟨-1, Or.inr rfl, _, by simp [roots], fits (-1) 1 (by simp [h, sub_eq_add_neg])⟩
-    · exact ⟨1, Or.inl rfl, _, by simp [roots], fits 1 3 (by simp [h])⟩
-    · exact ⟨-1, Or.inr rfl, _, by simp [roots], fits (-1) 3 (by simp [h, sub_eq_add_neg])⟩
-  have hu2 : u * u = 1 := by rcases hu with rfl | rfl <;> simp
-  have hL := line hn s hu
-  rcases Nat.lt_or_ge n 22 with h22 | h22
-  swap
-  · exact lower_of_run (window_zero h22 s hu2) hL run_cert (by simp [roots]) hr hl hf
-  have key : ∀ ops, run n 0 (n - 1) ops roots = true →
-      Lower (circulantGraph ({1, 3} : Set (ZMod n))) (circulantGraph ({1} : Set (ZMod n)))
-        (s :: t :: l) := fun ops h =>
-    lower_of_run (window_mod s hu2) hL h (by simp [roots]; omega) hr hl hf
-  rcases Nat.lt_or_ge n 17 with h17 | h17
-  swap
-  · exact key cert (run_cert_mod n (by simp; omega))
-  obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : n = 9 ∨ n = 10 ∨ n = 11 ∨ n = 12 ∨
-    n = 13 ∨ n = 14 ∨ n = 15 ∨ n = 16 := by omega
-  · exact key _ run_cert9
-  · exact key _ run_cert10
-  · exact key _ run_cert11
-  · exact key _ run_cert12
-  · exact key _ run_cert13
-  · exact key _ run_cert14
-  · exact key _ run_cert15
-  · exact key _ run_cert16
-
-/-- The steps of 1 make one ring. -/
-theorem isLoop_ring (hn : 3 ≤ n) : IsLoop (circulantGraph ({1} : Set (ZMod n))) := by
-  have : NeZero n := ⟨by omega⟩
-  refine ⟨connected_iff_exists_forall_reachable _ |>.mpr ⟨0, fun v => ?_⟩, fun v => ?_⟩
-  · rw [← ZMod.natCast_zmod_val v]
-    induction v.val with
-    | zero => simp
-    | succ k ih =>
-      exact ih.trans ((adj_ring (by omega)).mpr (Or.inl (by push_cast; rfl))).reachable
-  · refine Set.ncard_eq_two.mpr ⟨v + 1, v - 1, fun h => ?_, by
-      ext w; exact adj_ring (by omega)⟩
-    have h1 : (2 : ZMod n) = 0 := by linear_combination h
-    have h2 : ((2 : ℕ) : ZMod n) = 0 := by exact_mod_cast h1
-    have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).mp h2)
-    omega
+theorem run_a9 : Passes 9 0 a9 := by decide +kernel
+theorem run_b9 : Passes' 9 0 b9 := by decide +kernel
+theorem run_a10 : Passes 10 0 a := by decide +kernel
+theorem run_b10 : Passes' 10 0 b10 := by decide +kernel
+theorem run_a11 : Passes 11 4 a := by decide +kernel
+theorem run_b11 : Passes' 11 0 b11 := by decide +kernel
+theorem run_a12 : Passes 12 8 a := by decide +kernel
+theorem run_b12 : Passes' 12 0 b12 := by decide +kernel
+theorem run_a13 : Passes 13 12 a := by decide +kernel
+theorem run_b13 : Passes' 13 0 b13 := by decide +kernel
+theorem run_a14 : Passes 14 2 a := by decide +kernel
+theorem run_b14 : Passes' 14 0 b14 := by decide +kernel
+theorem run_a15 : Passes 15 5 a := by decide +kernel
+theorem run_b15 : Passes' 15 0 b15 := by decide +kernel
+theorem run_a16 : Passes 16 8 a := by decide +kernel
+theorem run_b16 : Passes' 16 0 b16 := by decide +kernel
+theorem run_a17 : Passes 17 11 a := by decide +kernel
+theorem run_b17 : Passes' 17 11 b := by decide +kernel
+theorem run_a18 : Passes 18 14 a := by decide +kernel
+theorem run_b18 : Passes' 18 14 b := by decide +kernel
+theorem run_a19 : Passes 19 17 a := by decide +kernel
+theorem run_b19 : Passes' 19 17 b := by decide +kernel
+theorem run_a20 : Passes 20 0 a := by decide +kernel
+theorem run_b20 : Passes' 20 0 b := by decide +kernel
 
 end OneThree
 
+open OneThree in
 /-- **Steps 1 and 3, on any number of notes**: backbites link all rows. (For `n = 0` the notes are
 the integers, and there is no row.) -/
 theorem backbiteLinked_one_three (n : ℕ) :
     BackbiteLinked (circulantGraph ({1, 3} : Set (ZMod n))) := by
+  suffices BackbiteLinked (Tree.steps n 1 3) by simpa [Tree.steps] using this
   rcases Nat.lt_or_ge n 9 with h9 | h9
   · obtain rfl | h0 := Nat.eq_zero_or_pos n
-    · intro l _ hl
-      exact absurd (l.finite_toSet.subset fun v _ => hl.2.1 v) (Set.infinite_univ (α := ℤ))
+    · exact backbiteLinked_zero
     interval_cases n <;> exact backbiteLinked_of_ore _ (by decide)
-  · refine (OneThree.isLoop_ring (by omega)).backbiteLinked_of_lower (fun v w h => ?_)
-      fun l hl => OneThree.lower h9 hl
-    rw [OneThree.adj_oneThree h9]
-    exact ((OneThree.adj_ring (by omega)).mp h).elim Or.inl fun h => Or.inr (Or.inl h)
+  have key : ∀ e ops e' ops', Passes n e ops → Passes' n e' ops' →
+      BackbiteLinked (Tree.steps n 1 3) := fun _ _ _ _ h h' => by
+    have h1 := low_mod h (by omega) (by simp)
+    exact backbiteLinked_one (by omega) (by omega) (by omega)
+      (low_mod h' (by omega) fun _ => h1) h1
+  rcases Nat.lt_or_ge n 21 with h21 | h21
+  · interval_cases n
+    · exact key _ _ _ _ run_a9 run_b9
+    · exact key _ _ _ _ run_a10 run_b10
+    · exact key _ _ _ _ run_a11 run_b11
+    · exact key _ _ _ _ run_a12 run_b12
+    · exact key _ _ _ _ run_a13 run_b13
+    · exact key _ _ _ _ run_a14 run_b14
+    · exact key _ _ _ _ run_a15 run_b15
+    · exact key _ _ _ _ run_a16 run_b16
+    · exact key _ _ _ _ run_a17 run_b17
+    · exact key _ _ _ _ run_a18 run_b18
+    · exact key _ _ _ _ run_a19 run_b19
+    · exact key _ _ _ _ run_a20 run_b20
+  · have h1 : Low n 1 3 3 := low_int (R := 3) run_a (by constructor <;> decide) (by decide)
+      (by decide) (by change 20 < n; omega) (by simp [onInt])
+    exact backbiteLinked_one (by omega) (by omega) (by omega)
+      (low_int (R := 3) run_b (by constructor <;> decide) (by decide) (by decide)
+        (by change 20 < n; omega) fun _ => h1) h1
 
 /-- **Steps `u` and `3 u`**, when `u` is coprime to the number of notes. -/
 theorem backbiteLinked_mul_three {n : ℕ} (u : (ZMod n)ˣ) :
     BackbiteLinked (circulantGraph ({u.val, u.val * 3} : Set (ZMod n))) := by
-  refine (backbiteLinked_one_three n).iso ⟨Units.mulLeft u, fun {v w} => ?_⟩
-  have e (v w k : ZMod n) : u * v - u * w = u * k ↔ v - w = k := by
-    rw [← mul_sub, Units.mul_right_inj]
-  have e1 (v w : ZMod n) : u * v - u * w = u ↔ v - w = 1 := by simpa using e v w 1
-  simp only [circulantGraph, fromRel_adj, Set.mem_insert_iff, Set.mem_singleton_iff,
-    Units.mulLeft_apply, e, e1, ne_eq, Units.mul_right_inj]
+  simpa using backbiteLinked_mul (q := 3) (by simpa [Tree.steps] using backbiteLinked_one_three n) u
 
 /-- **Fourths and minor thirds**: on the 12 notes, backbites link all rows of steps 5 and 3. -/
 theorem backbiteLinked_fourths_minorThirds :

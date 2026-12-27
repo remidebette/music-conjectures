@@ -1,20 +1,21 @@
 """Checks a tree of scripts/backbite_induction.cpp, sharing no code with it.
 
-python scripts/backbite_induction.py 1 4 1 out/a1.txt
-python scripts/backbite_induction.py 1 4 4 out/a4.txt win=rail
-python scripts/backbite_induction.py 2 3 3 out/b3.txt
-python scripts/backbite_induction.py 2 3 2 out/b2.txt win=jump tb2
+python scripts/backbite_induction.py 1 4 1 out/a1.txt marks=-1,-5
+python scripts/backbite_induction.py 1 4 4 out/a4.txt win=rail marks=-1
+python scripts/backbite_induction.py 2 3 3 out/b3.txt marks=-1,-2
+python scripts/backbite_induction.py 2 3 2 out/b2.txt win=jump tb2 marks=-1,-2
 python scripts/backbite_induction.py 2 3 2 out/b2p.txt win=jump tb end=3        (and end=-3)
 
-Every answer to every question is there or impossible; the backbites do what is claimed; and each case used as an
-induction hypothesis has one marked note after which less of the row is left each time it is used. The notes are read as
-integers, so a tree is good when n is larger than the span of its notes, with room for two more steps on each side. A
-computation, not a Lean proof.
+Every answer to every question is there or impossible; the backbites do what is claimed; and each induction leads to a row
+that begins as the first one did, with a smaller measure: what is left of the row after the first mark, then after the
+second. One measure serves the whole tree, so the inductions cannot go round in a circle. The notes are read as integers,
+so a tree is good when n is larger than the span of its notes, with room for two more steps on each side. A computation, not
+a Lean proof; for steps 1 and 4 the Lean proof is MusicConjectures/Paths/BackbiteOneFour.lean.
 """
 import sys
 from collections import Counter
 sys.setrecursionlimit(100000)
-A1,B,rt,fn=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; WIN='win=jump' in sys.argv and 2 or 'win=rail' in sys.argv and 1 or 0; TBK='tb' in sys.argv; TB2='tb2' in sys.argv; EN=[int(a[4:]) for a in sys.argv if a.startswith('end=')]
+A1,B,rt,fn=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; WIN='win=jump' in sys.argv and 2 or 'win=rail' in sys.argv and 1 or 0; TBK='tb' in sys.argv; TB2='tb2' in sys.argv; EN=[int(a[4:]) for a in sys.argv if a.startswith('end=')]; MK=[int(x) for a in sys.argv if a.startswith('marks=') for x in a[6:].split(',')]
 N=(A1,-A1,B,-B); isr=lambda a,b: abs(a-b)==A1
 def parse(t):
     end=t.rstrip().endswith('END'); r=[]
@@ -59,8 +60,8 @@ def noturn(r):
             if nx.get(t,None) is not None or (r[-1]!='*' and r[-1]!=t): c=True
             if not c: return False
     return True
-C=Counter(); back=[]
-def win(s,mv,path):
+C=Counter()
+def win(s,mv):
     r=list(s); d=0; far=0  # far: from which place of s on nothing moved
     L=len(s)
     for m in mv:
@@ -74,14 +75,11 @@ def win(s,mv,path):
     if WIN and r[1]!='*' and isr(r[0],r[1])==(WIN==1): return 'other kind'
     if (TB2 or TBK and not mv) and any(refines(tuple(r),move(P,r[0],e)) for P in PAT for e in(1,-1)): return 'turn-back'
     assert far is not None and mv and (not TBK or noturn(r)),(s,mv)
-    opt=[]
-    for k,A in enumerate(path):
-        for e in(1,-1):
-            Q=move(A,r[0],e)
-            if refines(tuple(r),Q):
-                marks=frozenset(v for v in A if v!='*' and r.index(r[0]+e*v)>=far and s.index(r[0]+e*v)>s.index(v))
-                if marks: opt.append((A,marks))
-    assert opt,(s,mv); back.append(opt); return 'induction'
+    e=(r[1]-r[0])//s[1]; assert r[1]==r[0]+e*s[1] and e in(1,-1),(s,mv)
+    for m in MK:
+        w=r[0]+e*m; assert r.index(w)>=far,(s,mv)
+        if w!=m: assert s.index(m)<s.index(w),(s,mv); return 'induction'
+    assert False,(s,mv)
 def cand(r,i,side):
     v=r[i]; g=i+side; o=g+side
     c=[('new',v+q) for q in N if v+q not in r]
@@ -115,25 +113,11 @@ def kids(r,t,v):
         if s>0 and g==len(r)-1: K.append(r[:g])
     return K
 W=[0,0]
-def go(r,path):
-    a=T[r]; C['nodes']+=1; z=[v for v in r if v!='*']; W[0]=min(W[0],min(z)); W[1]=max(W[1],max(z)); path=path+[r]
-    if a[0]=='W': C[win(r,a[1:],path)]+=1; return
+def go(r):
+    a=T[r]; C['nodes']+=1; z=[v for v in r if v!='*']; W[0]=min(W[0],min(z)); W[1]=max(W[1],max(z))
+    if a[0]=='W': C[win(r,a[1:])]+=1; return
     for k in kids(r,int(a[1]),int(a[2])):
         k=tidy(k)
-        if k is not None: go(k,path)
-go(parse('[0 %d]'%rt if not EN else '[0 %d] [%d] END'%(rt,EN[0])),[])
-# one mark for each case used as an induction hypothesis
-use={}
-def pick(i):
-    if i==len(back): return True
-    for A,m in back[i]:
-        old=use.get(A); new=m if old is None else old&m
-        if new:
-            use[A]=new
-            if pick(i+1): return True
-            if old is None: del use[A]
-            else: use[A]=old
-    return False
-ok=pick(0)
-print('ends',EN,'rail',A1,'other',B,'first step',rt,dict(C),'notes',W,'induction decreases:',ok)
-for A,m in use.items(): print('    hypothesis',A,'mark',sorted(m))
+        if k is not None: go(k)
+go(parse('[0 %d]'%rt if not EN else '[0 %d] [%d] END'%(rt,EN[0])))
+print('ends',EN,'rail',A1,'other',B,'first step',rt,dict(C),'notes',W[0],'to',W[1])
