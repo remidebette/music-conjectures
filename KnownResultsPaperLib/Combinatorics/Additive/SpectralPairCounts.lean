@@ -287,44 +287,25 @@ theorem card_class_modEq {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s �
       rw [setMaskPoly_def, Polynomial.map_sum, hP, ← Finset.sum_sub_distrib]
       refine Finset.dvd_sum fun b _ => ?_
       rw [Polynomial.map_pow, map_X]
-      have h2 : (X : (ZMod p)[X]) ^ s - 1 ∣ X ^ b.val - X ^ (b.val % s) := by
-        conv_rhs => rw [← Nat.mod_add_div b.val s, Nat.add_mul_mod_self_left, Nat.mod_mod, pow_add,
-          pow_mul]
-        have h3 : (X : (ZMod p)[X]) ^ s - 1 ∣ (X ^ s) ^ (b.val / s) - 1 := by
-          simpa using sub_dvd_pow_sub_pow (X ^ s : (ZMod p)[X]) 1 (b.val / s)
-        rw [show (X : (ZMod p)[X]) ^ (b.val % s) * (X ^ s) ^ (b.val / s) - X ^ (b.val % s) =
-          X ^ (b.val % s) * ((X ^ s) ^ (b.val / s) - 1) by ring]
-        exact h3.mul_left _
-      refine Dvd.dvd.trans ⟨X - 1, ?_⟩ h2
-      rw [geom_sum_mul]
+      exact (Dvd.intro _ (geom_sum_mul _ _)).trans (X_pow_sub_one_dvd_X_pow_sub_X_pow_mod s b.val)
     exact (dvd_sub_right hgeom).1 h1
   have hcoeff : ∀ i, P.coeff i = ((A.filter fun a => a.val % s = i).card : ZMod p) := by
     intro i
     rw [hP, finsetSum_coeff]
     simp only [coeff_X_pow, eq_comm (a := i)]
     rw [Finset.sum_boole]
-  obtain ⟨c, hc⟩ := hPd
-  have hmon : (∑ i ∈ Finset.range s, X ^ i : (ZMod p)[X]).Monic := monic_geom_sum_X hs0.ne'
   have hgc : ∀ i < s, (∑ i ∈ Finset.range s, X ^ i : (ZMod p)[X]).coeff i = 1 := by
     intro i hi
     rw [finsetSum_coeff]
     simp only [coeff_X_pow]
     rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.2 hi)]
-  rcases eq_or_ne c 0 with rfl | hc0
-  · exact ⟨0, fun y _ => by rw [← hcoeff, hc, mul_zero, coeff_zero]⟩
-  have hdegP : P.natDegree ≤ s - 1 := by
-    refine (natDegree_sum_le_of_forall_le _ _ fun a _ => ?_)
-    rw [natDegree_X_pow]
-    have := Nat.mod_lt a.val hs0
-    lia
-  have hdegG : s - 1 ≤ (∑ i ∈ Finset.range s, X ^ i : (ZMod p)[X]).natDegree :=
-    le_natDegree_of_ne_zero (by rw [hgc _ (by lia)]; exact one_ne_zero)
-  have hcdeg : c.natDegree = 0 := by
-    have := hmon.natDegree_mul' hc0
-    rw [← hc] at this
-    lia
-  refine ⟨c.coeff 0, fun y hy => ?_⟩
-  rw [← hcoeff, hc, eq_C_of_natDegree_eq_zero hcdeg, coeff_mul_C, hgc y hy, one_mul, coeff_C_zero]
+  obtain ⟨c, hc⟩ : ∃ c, P = C c * ∑ i ∈ Finset.range s, X ^ i := ⟨_,
+    eq_leadingCoeff_mul_of_monic_of_dvd_of_natDegree_le (monic_geom_sum_X hs0.ne') hPd
+    ((natDegree_sum_le_of_forall_le (n := s - 1) _ _ fun a _ => by
+      rw [natDegree_X_pow]
+      have := Nat.mod_lt a.val hs0
+      lia).trans (le_natDegree_of_ne_zero (by rw [hgc _ (by lia)]; exact one_ne_zero)))⟩
+  exact ⟨c, fun y hy => by rw [← hcoeff, hc, coeff_C_mul, hgc y hy, mul_one]⟩
 
 /-- When the classes modulo `s` have the same number of points modulo `p`, and the size is prime to
 `p`, no class is empty. -/

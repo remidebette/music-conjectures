@@ -2,7 +2,6 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrimePower
 public import Mathlib.Algebra.Order.Chebyshev
-public import PaperLib.Analysis.Fourier.CyclicPlancherel
 
 /-!
 # Matching the levels of a spectral pair: the tools

@@ -57,29 +57,23 @@ theorem fugledeOnClock_prime_pow_mul_prime_mul_prime {p q r a : ℕ} [NeZero (p 
   have hcpq : p.Coprime q := (Nat.coprime_primes hp hq).2 hpq
   have hcpr : p.Coprime r := (Nat.coprime_primes hp hr).2 hpr
   have hcqr : q.Coprime r := (Nat.coprime_primes hq hr).2 hqr
-  intro A hA
-  constructor
-  · -- tile ⇒ spectral: at most two primes are squared in the order
-    rintro ⟨B, hB⟩
-    exact (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
-      (card_sq_primeFactors_mul_prime_le (mul_ne_zero hpa hq.ne_zero) hr
-        (by simpa using card_primeFactors_pow_mul_pow_le hp hq a 1)) hB).1
-  · -- spectral ⇒ tile
-    intro hs
-    obtain ⟨B, h⟩ := ZMod.isSpectral_iff.1 ((isSpectral_iff_zmod_isSpectral A).1 hs)
-    by_cases hqk : q ∣ A.card
-    · by_cases hrk : r ∣ A.card
-      · exact exists_isTiling_of_dvd_card_of_eq (k := a) (r := q * r) (by ring) hp
-          (Nat.mul_pos hq.pos hr.pos) (Nat.Coprime.mul_right hcpq hcpr) hA h
-          (hcqr.mul_dvd_of_dvd_of_dvd hqk hrk)
-      · have : NeZero (p ^ a * q) := ⟨mul_ne_zero hpa hq.ne_zero⟩
-        exact exists_isTiling_of_not_dvd_card (p := r) (b := p ^ a * q) (by ring) hr hr2
-          (Nat.Coprime.mul_right (hcpr.symm.pow_right a) hcqr.symm)
-          (fugledeOnClock_prime_pow_mul_prime hp hq hpq) hA h hrk
-    · have : NeZero (p ^ a * r) := ⟨mul_ne_zero hpa hr.ne_zero⟩
-      exact exists_isTiling_of_not_dvd_card (p := q) (b := p ^ a * r) (by ring) hq hq2
-        (Nat.Coprime.mul_right (hcpq.symm.pow_right a) hcqr)
-        (fugledeOnClock_prime_pow_mul_prime hp hr hpr) hA h hqk
+  -- tile ⇒ spectral: at most two primes are squared in the order
+  refine fugledeOnClock_of_spectral_of_sq (card_sq_primeFactors_mul_prime_le
+    (mul_ne_zero hpa hq.ne_zero) hr (by simpa using card_primeFactors_pow_mul_pow_le hp hq a 1))
+    fun A B hA h => ?_
+  by_cases hqk : q ∣ A.card
+  · by_cases hrk : r ∣ A.card
+    · exact exists_isTiling_of_dvd_card_of_eq (k := a) (r := q * r) (by ring) hp
+        (Nat.mul_pos hq.pos hr.pos) (Nat.Coprime.mul_right hcpq hcpr) hA h
+        (hcqr.mul_dvd_of_dvd_of_dvd hqk hrk)
+    · have : NeZero (p ^ a * q) := ⟨mul_ne_zero hpa hq.ne_zero⟩
+      exact exists_isTiling_of_not_dvd_card (p := r) (b := p ^ a * q) (by ring) hr hr2
+        (Nat.Coprime.mul_right (hcpr.symm.pow_right a) hcqr.symm)
+        (fugledeOnClock_prime_pow_mul_prime hp hq hpq) hA h hrk
+  · have : NeZero (p ^ a * r) := ⟨mul_ne_zero hpa hr.ne_zero⟩
+    exact exists_isTiling_of_not_dvd_card (p := q) (b := p ^ a * r) (by ring) hq hq2
+      (Nat.Coprime.mul_right (hcpq.symm.pow_right a) hcqr)
+      (fugledeOnClock_prime_pow_mul_prime hp hr hpr) hA h hqk
 
 /-- The 30-pulse cycle. -/
 theorem fugledeOnClock_thirty : FugledeOnClock 30 := by

@@ -68,13 +68,8 @@ theorem cyclotomic_dvd_of_card_filter_eq {n r c d : ℕ} (hr : 0 < r) {A : Finse
   rw [hsplit]
   refine dvd_add (Finset.dvd_sum fun y _ => Finset.dvd_sum fun a ha => ?_) ?_
   · have hy := (Finset.mem_filter.1 ha).2
-    obtain ⟨m, hm⟩ : d ∣ a.val - y := hd.trans (hy ▸ Nat.dvd_sub_mod a.val)
-    have ha' : a.val = y + d * m := by
-      have := hy ▸ Nat.mod_le a.val r
-      lia
-    rw [ha', pow_add, ← mul_sub_one, pow_mul]
-    refine dvd_mul_of_dvd_right ((cyclotomic.dvd_X_pow_sub_one d ℤ).trans ?_) _
-    simpa using sub_dvd_pow_sub_pow (X ^ d : ℤ[X]) 1 m
+    exact ((cyclotomic_dvd_geom_sum_of_dvd ℤ hd hd1).trans (Dvd.intro _ (geom_sum_mul _ _))).trans
+      (hy ▸ X_pow_sub_one_dvd_X_pow_sub_X_pow_mod r a.val)
   · rw [← Finset.mul_sum]
     exact dvd_mul_of_dvd_right (cyclotomic_dvd_geom_sum_of_dvd ℤ hd hd1) _
 

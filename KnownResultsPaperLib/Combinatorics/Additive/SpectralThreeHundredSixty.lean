@@ -32,8 +32,6 @@ namespace TilingCanons
 
 open ZMod Polynomial
 
-theorem primeFactors_threeHundredSixty : Nat.primeFactors 360 = {2, 3, 5} := by decide +kernel
-
 /-- **60 onsets on 360 pulses.** -/
 theorem exists_isTiling_of_card_eq_sixty {A B : Finset (ZMod 360)} (h : ZMod.IsSpectralPair A B)
     (hA : A.card = 60) : ∃ C, IsTiling A C := by
@@ -52,73 +50,38 @@ theorem exists_isTiling_of_card_eq_thirty_360 {A B : Finset (ZMod 360)}
 
 /-- **Fuglede's conjecture on 360 pulses.** -/
 theorem fugledeOnClock_threeHundredSixty : FugledeOnClock 360 := by
-  intro A hA
-  constructor
-  · rintro ⟨B, hB⟩
-    exact (isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
-      (by rw [primeFactors_threeHundredSixty]; decide) hB).1
-  · intro hs
-    obtain ⟨B, h⟩ := ZMod.isSpectral_iff.1 ((isSpectral_iff_zmod_isSpectral A).1 hs)
-    have hk : A.card ≤ 360 := (Finset.card_le_univ _).trans (by rw [ZMod.card])
-    by_cases h3 : 3 ∣ A.card
-    swap
-    · have : NeZero (2 ^ 3 * 5) := ⟨by norm_num⟩
-      exact exists_isTiling_of_not_dvd_card_pow (p := 3) (e := 2) (b := 2 ^ 3 * 5) (by norm_num)
-        Nat.prime_three (by norm_num) (by norm_num) (fugledeOnClock_of_card_primeFactors_le_two
-          (by decide +kernel)) hA h h3
-    by_cases h5 : 5 ∣ A.card
-    swap
-    · have : NeZero (2 ^ 3 * 3 ^ 2) := ⟨by norm_num⟩
-      exact exists_isTiling_of_not_dvd_card_pow (p := 5) (e := 1) (b := 2 ^ 3 * 3 ^ 2) (by norm_num)
-        Nat.prime_five (by norm_num) (by norm_num) (fugledeOnClock_of_card_primeFactors_le_two
-          (by decide +kernel)) hA h h5
-    by_cases h40 : 40 ∣ A.card
-    · exact exists_isTiling_of_dvd_card_of_eq (p := 3) (k := 2) (r := 40) (by norm_num)
-        Nat.prime_three (by norm_num) (by norm_num) hA h h40
-    by_cases h45 : 45 ∣ A.card
-    · exact exists_isTiling_of_dvd_card_of_eq (p := 2) (k := 3) (r := 45) (by norm_num)
-        Nat.prime_two (by norm_num) (by norm_num) hA h h45
-    by_cases h72 : 72 ∣ A.card
-    · exact exists_isTiling_of_dvd_card_of_eq (p := 5) (k := 1) (r := 72) (by norm_num)
-        Nat.prime_five (by norm_num) (by norm_num) hA h h72
-    have hpos := hA.card_pos
-    have hcases : A.card = 15 ∨ A.card = 30 ∨ A.card = 60 := by
-      have h15 : 15 ∣ A.card := (show Nat.Coprime 3 5 by norm_num).mul_dvd_of_dvd_of_dvd h3 h5
-      obtain ⟨m, hm⟩ := h15
-      have hm_le : m ≤ 24 := by lia
-      have hm_pos : 0 < m := by lia
-      have hm8 : ¬ 8 ∣ m := fun ⟨u, hu⟩ => h40 ⟨3 * u, by rw [hm, hu]; ring⟩
-      have hm3 : ¬ 3 ∣ m := fun ⟨u, hu⟩ => h45 ⟨u, by rw [hm, hu]; ring⟩
-      have hm24 : ¬ 24 ∣ m := fun ⟨u, hu⟩ => h72 ⟨5 * u, by rw [hm, hu]; ring⟩
-      by_cases h2 : 2 ∣ m
-      · -- Since `9 ∤ A.card`, each class modulo 40 holds at most 3 points, so `A.card ≤ 120`.
-        have h9A : ¬ 9 ∣ A.card := fun h9 => h45 ((show Nat.Coprime 5 9 by norm_num).mul_dvd_of_dvd_of_dvd h5 h9)
-        have h120 : A.card ≤ 120 := h.card_eq ▸ card_le_of_not_pow_dvd (p := 3) (k := 2) (r := 40)
-          (v := 1) (by norm_num) Nat.prime_three (by norm_num) (by norm_num) h h9A
-        have hm8_le : m ≤ 8 := by lia
-        have hval : m = 2 ∨ m = 4 := by
-          obtain ⟨t, rfl⟩ := h2
-          have : t = 1 ∨ t = 2 := by
-            have ht4 : t ≤ 4 := by omega
-            have ht3 : t ≠ 3 := fun h3 => hm3 (by omega)
-            have ht4' : t ≠ 4 := fun h4 => hm8 (by omega)
-            omega
-          rcases this with rfl | rfl <;> simp
-        rcases hval with rfl | rfl
-        · right; left; lia
-        · right; right; lia
-      · -- Odd size: `2 ∤ A.card`, so `A.card ≤ 45`.
-        have h2A : ¬ 2 ∣ A.card := by
-          rw [hm]; intro hd; rcases Nat.prime_two.dvd_mul.1 hd with h' | h' <;> omega
-        have h45le := card_le_of_not_dvd (p := 2) (k := 3) (r := 45) (by norm_num) Nat.prime_two
-          (by norm_num) (by norm_num) h h2A
-        rw [← h.card_eq, hm] at h45le
-        have : m = 1 := by omega
-        left; lia
-    rcases hcases with h15 | h30 | h60
-    · exact exists_isTiling_of_card_eq_pow_mul (e := 3) (p := 3) (n := 1) (q := 5)
-        Nat.prime_three Nat.prime_five (by norm_num) (by norm_num) h h15
-    · exact exists_isTiling_of_card_eq_thirty_360 h h30
-    · exact exists_isTiling_of_card_eq_sixty h h60
+  refine fugledeOnClock_of_spectral_of_sq (by decide +kernel) fun A B hA h => ?_
+  by_cases h3 : 3 ∣ A.card
+  swap
+  · have : NeZero (2 ^ 3 * 5) := ⟨by norm_num⟩
+    exact exists_isTiling_of_not_dvd_card_pow (p := 3) (e := 2) (b := 2 ^ 3 * 5) (by norm_num)
+      Nat.prime_three (by norm_num) (by norm_num) (fugledeOnClock_of_card_primeFactors_le_two
+        (by decide +kernel)) hA h h3
+  by_cases h5 : 5 ∣ A.card
+  swap
+  · have : NeZero (2 ^ 3 * 3 ^ 2) := ⟨by norm_num⟩
+    exact exists_isTiling_of_not_dvd_card_pow (p := 5) (e := 1) (b := 2 ^ 3 * 3 ^ 2) (by norm_num)
+      Nat.prime_five (by norm_num) (by norm_num) (fugledeOnClock_of_card_primeFactors_le_two
+        (by decide +kernel)) hA h h5
+  by_cases h40 : 40 ∣ A.card
+  · exact exists_isTiling_of_dvd_card_of_eq (p := 3) (k := 2) (r := 40) (by norm_num)
+      Nat.prime_three (by norm_num) (by norm_num) hA h h40
+  by_cases h45 : 45 ∣ A.card
+  · exact exists_isTiling_of_dvd_card_of_eq (p := 2) (k := 3) (r := 45) (by norm_num)
+      Nat.prime_two (by norm_num) (by norm_num) hA h h45
+  by_cases h72 : 72 ∣ A.card
+  · exact exists_isTiling_of_dvd_card_of_eq (p := 5) (k := 1) (r := 72) (by norm_num)
+      Nat.prime_five (by norm_num) (by norm_num) hA h h72
+  have hpos := hA.card_pos
+  -- a class modulo 40 holds at most 3 onsets, and one modulo 45 at most 1 if the size is odd
+  have h120 := h.card_eq ▸ card_le_of_not_pow_dvd (p := 3) (k := 2) (r := 40) (v := 1)
+    (by norm_num) Nat.prime_three (by norm_num) (by norm_num) h (by lia)
+  have hodd := fun h2 : ¬ 2 ∣ A.card => h.card_eq ▸ card_le_of_not_dvd (p := 2) (k := 3) (r := 45)
+    (by norm_num) Nat.prime_two (by norm_num) (by norm_num) h h2
+  obtain h15 | h30 | h60 : A.card = 15 ∨ A.card = 30 ∨ A.card = 60 := by lia
+  · exact exists_isTiling_of_card_eq_pow_mul (e := 3) (p := 3) (n := 1) (q := 5)
+      Nat.prime_three Nat.prime_five (by norm_num) (by norm_num) h h15
+  · exact exists_isTiling_of_card_eq_thirty_360 h h30
+  · exact exists_isTiling_of_card_eq_sixty h h60
 
 end TilingCanons

@@ -36,6 +36,13 @@ namespace TilingCanons
 
 open ZMod Polynomial
 
+/-- `X ^ s = 1` reduces the exponents modulo `s`. -/
+theorem X_pow_sub_one_dvd_X_pow_sub_X_pow_mod {R : Type*} [CommRing R] (s m : ℕ) :
+    (X : R[X]) ^ s - 1 ∣ X ^ m - X ^ (m % s) := by
+  have h : (X : R[X]) ^ m - X ^ (m % s) = X ^ (m % s) * ((X ^ s) ^ (m / s) - 1 ^ (m / s)) := by
+    rw [one_pow, mul_sub_one, ← pow_mul, ← pow_add, Nat.mod_add_div]
+  exact h ▸ (sub_dvd_pow_sub_pow _ _ _).mul_left _
+
 section General
 
 variable {n : ℕ} [NeZero n]
