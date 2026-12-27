@@ -405,7 +405,7 @@ Theorem 3 without proof, so this variant is the one that rests on a proved state
 - The proof gives no set: it is an existence argument, and its constant is not explicit.
 - It is not in Lean. No theorem of this kind on hypergraphs was found in Mathlib, Tau Ceti,
   PaperLib, cslib or cslib-frontier. PaperLib has the graph case
-  (`PaperLib/Combinatorics/SimpleGraph/LocallySparseIndep.lean`, AI-written and agent-reviewed:
+  (`PaperLib/Combinatorics/ExtremalGraphTheory/LocallySparseIndep.lean`, AI-written and agent-reviewed:
   Shearer's bound for triangle-free graphs and one for graphs with few triangles), which is what
   the proof of Ajtai, Komlós and Szemerédi uses; a Lean proof would follow their paper, or prove
   the hypergraph theorem first.
