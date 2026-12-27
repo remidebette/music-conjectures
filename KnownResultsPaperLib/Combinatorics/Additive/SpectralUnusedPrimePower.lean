@@ -23,8 +23,9 @@ the two orthogonality relations, the rows for every twist `u` prime to `p`
 orthogonality of the rows. For `e + 1`, call `z mod p` the block of a row, and let
 `Q_{w₀}(a, a')` be the sum of `C(a, a', β)` over the `β` with `w = w₀`.
 
-1. For rows in different blocks, `Q_{w₀}` depends only on `w₀ mod p^e`: averaging over the
-   twists (`mul_Qs_eq_Ts`).
+1. For rows in different blocks, `Q_{w₀}` depends only on `w₀ mod p^e`: a function
+   whose sums against the twists by units vanish is constant on these classes
+   (`mul_sum_filter_eq_of_twist`, `mul_Qs_eq_Ts`).
 2. Within a class `g` of `w` modulo `p^e`, the sums `S(a, a') = ∑_{w ↦ g} Q_w(a, a')` of rows of
    one block satisfy `S² = k S` (`sum_Ts_mul_Ts`); a vector in the kernel of `S` is orthogonal to
    every column of the class, so `E S = k E` for `E = Q_{w₀}` between two blocks (`sum_Qs_mul_Ts`).
@@ -74,13 +75,6 @@ theorem natCast_mul_eq_zero_iff (x : ZMod (p ^ (n + 1))) :
   generalize x.val = v
   rw [pow_succ', Nat.mul_dvd_mul_iff_left hp.out.pos]
 
-theorem pow_mul_ne_zero {δ : ZMod (p ^ (n + 1))} (hδ : low p n δ ≠ 0) :
-    ((p ^ n : ℕ) : ZMod (p ^ (n + 1))) * δ ≠ 0 := by
-  rw [Ne, low_eq_zero_iff] at hδ
-  rw [← ZMod.natCast_zmod_val δ, ← Nat.cast_mul, Ne, ZMod.natCast_eq_zero_iff]
-  generalize δ.val = v at hδ ⊢
-  rwa [pow_succ, Nat.mul_dvd_mul_iff_left (pow_pos hp.out.pos n)]
-
 theorem mul_eq_zero_of_low_of_red {x₁ x₂ : ZMod (p ^ (n + 1))} (h₁ : low p n x₁ = 0)
     (h₂ : red p n x₂ = 0) : x₁ * x₂ = 0 := by
   rw [low_eq_zero_iff] at h₁
@@ -96,110 +90,106 @@ theorem isUnit_of_low_ne_zero {δ : ZMod (p ^ (n + 1))} (hδ : low p n δ ≠ 0)
   rw [← ZMod.natCast_zmod_val δ, ZMod.isUnit_iff_coprime]
   exact Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hδ).symm
 
-/-- The sum of the character over the units, a Ramanujan sum. -/
-theorem sum_units_stdAddChar (y₀ : ZMod (p ^ (n + 1))) :
-    ∑ u ∈ (Finset.range (p ^ (n + 1))).filter (fun u => ¬ p ∣ u),
-      stdAddChar ((u : ZMod (p ^ (n + 1))) * y₀) =
-        (if y₀ = 0 then ((p ^ (n + 1) : ℕ) : ℂ) else 0) -
-          (if (p : ZMod (p ^ (n + 1))) * y₀ = 0 then ((p ^ n : ℕ) : ℂ) else 0) := by
-  have hall : ∑ u ∈ Finset.range (p ^ (n + 1)), stdAddChar ((u : ZMod (p ^ (n + 1))) * y₀) =
-      if y₀ = 0 then ((p ^ (n + 1) : ℕ) : ℂ) else 0 := by
-    simp only [← nsmul_eq_mul]
-    refine sum_range_stdAddChar_nsmul _ ?_
-    rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  have himg : (Finset.range (p ^ (n + 1))).filter (fun u => p ∣ u) =
-      (Finset.range (p ^ n)).image (p * ·) := by
-    ext u
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image]
-    constructor
-    · rintro ⟨hu, ⟨c, rfl⟩⟩
-      exact ⟨c, by rw [pow_succ'] at hu; exact Nat.lt_of_mul_lt_mul_left hu, rfl⟩
-    · rintro ⟨c, hc, rfl⟩
-      exact ⟨by rw [pow_succ']; exact Nat.mul_lt_mul_of_pos_left hc hp.out.pos, ⟨c, rfl⟩⟩
-  have hdvd : ∑ u ∈ (Finset.range (p ^ (n + 1))).filter (fun u => p ∣ u),
-      stdAddChar ((u : ZMod (p ^ (n + 1))) * y₀) =
-        if (p : ZMod (p ^ (n + 1))) * y₀ = 0 then ((p ^ n : ℕ) : ℂ) else 0 := by
-    rw [himg, Finset.sum_image fun _ _ _ _ h => Nat.eq_of_mul_eq_mul_left hp.out.pos h]
-    have h1 : ∀ j : ℕ, stdAddChar (((p * j : ℕ) : ZMod (p ^ (n + 1))) * y₀) =
-        stdAddChar (j • ((p : ZMod (p ^ (n + 1))) * y₀)) := fun j => by
-      rw [nsmul_eq_mul]
-      push_cast
-      ring_nf
-    simp only [h1]
-    refine sum_range_stdAddChar_nsmul _ ?_
-    rw [nsmul_eq_mul, ← mul_assoc, ← Nat.cast_mul, ← pow_succ, ZMod.natCast_self, zero_mul]
-  have hsplit := Finset.sum_filter_add_sum_filter_not (Finset.range (p ^ (n + 1)))
-    (fun u => p ∣ u) (fun u => stdAddChar ((u : ZMod (p ^ (n + 1))) * y₀))
-  rw [hall, hdvd] at hsplit
-  linear_combination hsplit
+/-- Two multiples of a unit agree modulo `p ^ n` when the numbers do. -/
+theorem natCast_mul_mul_sub_eq_zero_iff {δ : ZMod (p ^ (n + 1))} (hδ : IsUnit δ)
+    (t t₀ : ZMod (p ^ (n + 1))) :
+    (p : ZMod (p ^ (n + 1))) * (δ * t - δ * t₀) = 0 ↔ red p n t = red p n t₀ := by
+  rw [← mul_sub, mul_left_comm, hδ.mul_right_eq_zero, natCast_mul_eq_zero_iff, map_sub, sub_eq_zero]
 
 /-- The fibres of the reduction have `p` elements. -/
 theorem card_filter_red_eq (g : ZMod (p ^ n)) :
     (Finset.univ.filter fun w : ZMod (p ^ (n + 1)) => red p n w = g).card = p := by
-  set g' : ZMod (p ^ (n + 1)) := ((g.val : ℕ) : ZMod (p ^ (n + 1)))
-  have hg' : red p n g' = g := by simp [g']
-  have heq : (Finset.univ.filter fun w : ZMod (p ^ (n + 1)) => red p n w = g) =
-      (Finset.range p).image fun t => g' + ((p ^ n * t : ℕ) : ZMod (p ^ (n + 1))) := by
-    ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Finset.mem_range]
-    constructor
-    · intro hw
-      have hd : red p n (w - g') = 0 := by rw [map_sub, hw, hg', sub_self]
-      rw [red_eq_zero_iff] at hd
-      obtain ⟨c, hc⟩ := hd
-      refine ⟨c, ?_, ?_⟩
-      · have := (w - g').val_lt
-        rw [hc, pow_succ'] at this
-        rw [mul_comm p] at this
-        exact Nat.lt_of_mul_lt_mul_left this
-      · rw [← hc, ZMod.natCast_zmod_val, add_sub_cancel]
-    · rintro ⟨t, -, rfl⟩
-      rw [map_add, hg', map_natCast, Nat.cast_mul, ZMod.natCast_self, zero_mul, add_zero]
-  rw [heq, Finset.card_image_of_injOn, Finset.card_range]
-  intro t ht t' ht' htt
-  simp only [add_right_inj] at htt
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt, Nat.mod_eq_of_lt] at htt
-  · exact Nat.eq_of_mul_eq_mul_left (pow_pos hp.out.pos n) htt
-  · rw [pow_succ]; exact Nat.mul_lt_mul_of_pos_left (Finset.mem_coe.1 ht' |> Finset.mem_range.1)
-      (pow_pos hp.out.pos n)
-  · rw [pow_succ]; exact Nat.mul_lt_mul_of_pos_left (Finset.mem_coe.1 ht |> Finset.mem_range.1)
-      (pow_pos hp.out.pos n)
-
-/-- The character at `δ w` sums to `0` over a fibre of the reduction, for `δ` a unit. -/
-theorem sum_filter_red_stdAddChar {δ : ZMod (p ^ (n + 1))} (hδ : low p n δ ≠ 0)
-    (g : ZMod (p ^ n)) :
-    ∑ w ∈ Finset.univ.filter (fun w : ZMod (p ^ (n + 1)) => red p n w = g),
-      stdAddChar (δ * w) = 0 := by
-  set h : ZMod (p ^ (n + 1)) := ((p ^ n : ℕ) : ZMod (p ^ (n + 1)))
-  have hred : red p n h = 0 := by rw [map_natCast, ZMod.natCast_self]
-  have hshift : ∑ w ∈ Finset.univ.filter (fun w : ZMod (p ^ (n + 1)) => red p n w = g),
-      stdAddChar (δ * w) = stdAddChar (δ * h) *
-        ∑ w ∈ Finset.univ.filter (fun w : ZMod (p ^ (n + 1)) => red p n w = g),
-          stdAddChar (δ * w) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_nbij' (fun w => w - h) (fun w => w + h) ?_ ?_ ?_ ?_ ?_
-    · intro w hw
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-      rw [map_sub, hred, sub_zero, hw]
-    · intro w hw
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-      rw [map_add, hred, add_zero, hw]
-    · intro w _
-      simp
-    · intro w _
-      simp
-    · intro w _
-      rw [← AddChar.map_add_eq_mul]
-      congr 1
-      ring
-  have hne : stdAddChar (δ * h) ≠ 1 := fun h1 => by
-    have := injective_stdAddChar (h1.trans (AddChar.map_zero_eq_one _).symm)
-    exact pow_mul_ne_zero hδ (by rw [mul_comm]; exact this)
-  have := sub_eq_zero.2 hshift
-  rw [← one_sub_mul] at this
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hne.symm)
+  have h := Finset.card_eq_sum_card_fiberwise (f := red p n) (s := Finset.univ)
+    (t := Finset.univ) fun _ _ => Finset.mem_coe.2 (Finset.mem_univ _)
+  have h1 (g' : ZMod (p ^ n)) : (Finset.univ.filter fun w => red p n w = g').card =
+      (Finset.univ.filter fun w => red p n w = g).card :=
+    AddMonoidHom.card_fiber_eq_of_mem_range (red p n) (ZMod.castHom_surjective _ g')
+      (ZMod.castHom_surjective _ g)
+  rw [Finset.sum_congr rfl fun g' _ => h1 g'] at h
+  simp only [Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul, pow_succ] at h
+  exact (Nat.eq_of_mul_eq_mul_left (pow_pos hp.out.pos n) h).symm
 
 end Arith
+
+/-! ### Averages over the twists -/
+
+section Twist
+
+variable {κ : Type*} {p n : ℕ} [hp : Fact p.Prime] {B : Finset κ} {v : κ → ZMod (p ^ (n + 1))}
+  {F : κ → ℂ}
+
+/-- **Averaging over the twists `1 + p r`.** If the sum of `F` with the character at `u v` is zero
+for every `u` prime to `p`, so is its part over one class of `v` modulo `p ^ n`. -/
+theorem sum_filter_twist_eq_zero
+    (h : ∀ u : ℕ, ¬ p ∣ u → ∑ β ∈ B, stdAddChar ((u : ZMod (p ^ (n + 1))) * v β) * F β = 0)
+    (v₀ : ZMod (p ^ (n + 1))) {t : ℕ} (ht : ¬ p ∣ t) :
+    ∑ β ∈ B with (p : ZMod (p ^ (n + 1))) * (v β - v₀) = 0,
+      stdAddChar ((t : ZMod (p ^ (n + 1))) * v β) * F β = 0 := by
+  have h0 : ∑ r ∈ Finset.range (p ^ n), stdAddChar (-(((p * r : ℕ) : ZMod (p ^ (n + 1))) * v₀)) *
+      ∑ β ∈ B, stdAddChar (((t + p * r : ℕ) : ZMod (p ^ (n + 1))) * v β) * F β = 0 :=
+    Finset.sum_eq_zero fun r _ => by
+      rw [h _ fun hd => ht ((Nat.dvd_add_left (dvd_mul_right p r)).1 hd), mul_zero]
+  have h1 (β : κ) (r : ℕ) : stdAddChar (-(((p * r : ℕ) : ZMod (p ^ (n + 1))) * v₀)) *
+      (stdAddChar (((t + p * r : ℕ) : ZMod (p ^ (n + 1))) * v β) * F β) =
+        stdAddChar ((t : ZMod (p ^ (n + 1))) * v β) * F β *
+          stdAddChar (r • ((p : ZMod (p ^ (n + 1))) * (v β - v₀))) := by
+    rw [mul_right_comm, ← AddChar.map_add_eq_mul, ← mul_assoc, ← AddChar.map_add_eq_mul]
+    congr 2
+    push_cast
+    ring
+  simp only [Finset.mul_sum] at h0
+  rw [Finset.sum_comm] at h0
+  simp only [h1, ← Finset.mul_sum] at h0
+  have h2 (x : ZMod (p ^ (n + 1))) : p ^ n • ((p : ZMod (p ^ (n + 1))) * x) = 0 := by
+    rw [nsmul_eq_mul, ← mul_assoc, ← Nat.cast_mul, ← pow_succ, ZMod.natCast_self, zero_mul]
+  simp only [sum_range_stdAddChar_nsmul _ (h2 _), mul_ite, mul_zero, ← Finset.sum_filter, ← Finset.sum_mul] at h0
+  exact (mul_eq_zero.1 h0).resolve_right (Nat.cast_ne_zero.2 (pow_pos hp.out.pos n).ne')
+
+/-- **The child test.** Then the sum of `F` over a class of `v` modulo `p ^ n` is `p` times its sum
+over one value of `v` in the class. -/
+theorem mul_sum_filter_eq_of_twist
+    (h : ∀ u : ℕ, ¬ p ∣ u → ∑ β ∈ B, stdAddChar ((u : ZMod (p ^ (n + 1))) * v β) * F β = 0)
+    (v₀ : ZMod (p ^ (n + 1))) :
+    (p : ℂ) * ∑ β ∈ B with v β = v₀, F β =
+      ∑ β ∈ B with (p : ZMod (p ^ (n + 1))) * (v β - v₀) = 0, F β := by
+  set C := B.filter fun β => (p : ZMod (p ^ (n + 1))) * (v β - v₀) = 0
+  -- the sum over the multiples `t < p` of the character, for each column
+  have h1 : ∑ β ∈ C, ∑ t ∈ Finset.range p, stdAddChar (t • (v β - v₀)) * F β =
+      p * ∑ β ∈ B with v β = v₀, F β := by
+    rw [Finset.mul_sum, Finset.sum_filter, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun β _ => ?_
+    split_ifs with h2 h3 h3
+    · simp [h3]
+    · rw [← Finset.sum_mul, sum_range_stdAddChar_nsmul _ (by rwa [nsmul_eq_mul]),
+        ite_eq_right (sub_ne_zero.2 h3), zero_mul]
+    · simp [h3] at h2
+    · rfl
+  rw [← h1, Finset.sum_comm, Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 hp.out.pos)]
+  · simp
+  · intro t ht ht0
+    have h2 := sum_filter_twist_eq_zero h v₀ (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero ht0)
+      (Finset.mem_range.1 ht))
+    rw [← mul_zero (stdAddChar (-((t : ZMod (p ^ (n + 1))) * v₀))), ← h2, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun β _ => ?_
+    rw [← mul_assoc, ← AddChar.map_add_eq_mul, nsmul_eq_mul]
+    congr 2
+    ring
+
+/-- A twist by a unit can be undone. -/
+theorem twist_of_isUnit {δ : ZMod (p ^ (n + 1))} (hδ : IsUnit δ)
+    (h : ∀ u : ℕ, ¬ p ∣ u → ∑ β ∈ B, stdAddChar ((u : ZMod (p ^ (n + 1))) * (δ * v β)) * F β = 0)
+    {u : ℕ} (hu : ¬ p ∣ u) :
+    ∑ β ∈ B, stdAddChar ((u : ZMod (p ^ (n + 1))) * v β) * F β = 0 := by
+  obtain ⟨δ, rfl⟩ := hδ
+  have hu' : IsUnit (u : ZMod (p ^ (n + 1))) := (ZMod.isUnit_iff_coprime _ _).2
+    ((hp.out.coprime_iff_not_dvd.2 hu).symm.pow_right _)
+  have h1 := h ((u : ZMod (p ^ (n + 1))) * ↑δ⁻¹).val (by
+    rw [← hp.out.coprime_iff_not_dvd, Nat.coprime_comm, ← Nat.coprime_pow_right_iff n.succ_pos,
+      ← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val]
+    exact hu'.mul δ⁻¹.isUnit)
+  simpa only [ZMod.natCast_zmod_val, mul_assoc, Units.inv_mul_cancel_left] using h1
+
+end Twist
 
 /-! ### The induction step on index sets -/
 
@@ -223,10 +213,37 @@ def ColOrth (m : ℕ) (z : ι → ZMod (p ^ m)) (w : κ → ZMod (p ^ m)) : Prop
 
 variable {A B x y}
 
+theorem RowOrth.twist {m : ℕ} {z : ι → ZMod (p ^ m)} {w : κ → ZMod (p ^ m)}
+    (h : RowOrth A B x y m z w) {a a' : ι} (ha : a ∈ A) (ha' : a' ∈ A) (haa : a ≠ a') (u : ℕ)
+    (hu : ¬ p ∣ u) :
+    ∑ β ∈ B, stdAddChar ((u : ZMod (p ^ m)) * ((z a - z a') * w β)) * cc x y a a' β = 0 := by
+  simpa only [mul_assoc] using h u hu a ha a' ha' haa
+
 /-- The Gram sum of the rows over a set of columns. -/
 noncomputable def gram {m : ℕ} (z : ι → ZMod (p ^ m)) (w : κ → ZMod (p ^ m)) (Bs : Finset κ)
     (a a' : ι) : ℂ :=
   ∑ β ∈ Bs, stdAddChar ((z a - z a') * w β) * cc x y a a' β
+
+variable (x y) in
+/-- The entry of the matrix at a row and a column. -/
+noncomputable def entry {m : ℕ} (z : ι → ZMod (p ^ m)) (w : κ → ZMod (p ^ m)) (a : ι) (β : κ) : ℂ :=
+  stdAddChar (z a * w β) * stdAddChar (x a * y β)
+
+theorem entry_mul_conj {m : ℕ} (z : ι → ZMod (p ^ m)) (w : κ → ZMod (p ^ m)) (a a' : ι) (β : κ) :
+    entry x y z w a β * starRingEnd ℂ (entry x y z w a' β) =
+      stdAddChar ((z a - z a') * w β) * cc x y a a' β := by
+  rw [entry, entry, cc, sub_mul, sub_mul, sub_eq_add_neg, sub_eq_add_neg, AddChar.map_add_eq_mul,
+    AddChar.map_add_eq_mul, AddChar.map_neg_eq_conj, AddChar.map_neg_eq_conj,
+    map_mul (starRingEnd ℂ)]
+  ring
+
+theorem entry_mul_conj' {m : ℕ} (z : ι → ZMod (p ^ m)) (w : κ → ZMod (p ^ m)) (a : ι) (β β' : κ) :
+    entry x y z w a β * starRingEnd ℂ (entry x y z w a β') =
+      stdAddChar (z a * (w β - w β')) * stdAddChar (x a * (y β - y β')) := by
+  rw [entry, entry, mul_sub, mul_sub, sub_eq_add_neg, sub_eq_add_neg, AddChar.map_add_eq_mul,
+    AddChar.map_add_eq_mul, AddChar.map_neg_eq_conj, AddChar.map_neg_eq_conj,
+    map_mul (starRingEnd ℂ)]
+  ring
 
 /-- **Orthogonal columns.** The Gram sum over any set of columns squares to `k` times itself. -/
 theorem sum_gram_mul_gram {m : ℕ} {z : ι → ZMod (p ^ m)} {w : κ → ZMod (p ^ m)}
@@ -234,45 +251,17 @@ theorem sum_gram_mul_gram {m : ℕ} {z : ι → ZMod (p ^ m)} {w : κ → ZMod (
     ∑ a'' ∈ A, gram (x := x) (y := y) z w Bs a a'' * gram (x := x) (y := y) z w Bs a'' a' =
       A.card * gram (x := x) (y := y) z w Bs a a' := by
   classical
-  have key : ∀ β ∈ Bs, ∀ β' ∈ Bs, ∑ a'' ∈ A,
-      stdAddChar ((z a - z a'') * w β) * cc x y a a'' β *
-        (stdAddChar ((z a'' - z a') * w β') * cc x y a'' a' β') =
-      if β = β' then (A.card : ℂ) * (stdAddChar ((z a - z a') * w β) * cc x y a a' β)
-        else 0 := by
-    intro β hβ β' hβ'
-    have h1 : ∀ a'' : ι, stdAddChar ((z a - z a'') * w β) * cc x y a a'' β *
-        (stdAddChar ((z a'' - z a') * w β') * cc x y a'' a' β') =
-        (stdAddChar (z a * w β - z a' * w β') * stdAddChar (x a * y β - x a' * y β')) *
+  have h (a'' : ι) (β β' : κ) : entry x y z w a β * starRingEnd ℂ (entry x y z w a'' β) *
+      (entry x y z w a'' β' * starRingEnd ℂ (entry x y z w a' β')) =
+        entry x y z w a β * starRingEnd ℂ (entry x y z w a' β') *
           (stdAddChar (z a'' * (w β' - w β)) * stdAddChar (x a'' * (y β' - y β))) := by
-      intro a''
-      have e1 : (z a - z a'') * w β + (z a'' - z a') * w β' =
-          (z a * w β - z a' * w β') + z a'' * (w β' - w β) := by ring
-      have e2 : (x a - x a'') * y β + (x a'' - x a') * y β' =
-          (x a * y β - x a' * y β') + x a'' * (y β' - y β) := by ring
-      calc _ = stdAddChar ((z a - z a'') * w β + (z a'' - z a') * w β') *
-            stdAddChar ((x a - x a'') * y β + (x a'' - x a') * y β') := by
-            rw [AddChar.map_add_eq_mul, AddChar.map_add_eq_mul, cc, cc]; ring
-        _ = _ := by rw [e1, e2, AddChar.map_add_eq_mul, AddChar.map_add_eq_mul]; ring
-    rw [Finset.sum_congr rfl fun a'' _ => h1 a'', ← Finset.mul_sum]
-    split_ifs with hbb
-    · subst hbb
-      simp only [sub_self, mul_zero, AddChar.map_zero_eq_one, mul_one, Finset.sum_const,
-        nsmul_eq_mul]
-      rw [cc, show z a * w β - z a' * w β = (z a - z a') * w β by ring,
-        show x a * y β - x a' * y β = (x a - x a') * y β by ring]
-      ring
-    · rw [hcol β' (hBs hβ') β (hBs hβ) (Ne.symm hbb), mul_zero]
-  calc ∑ a'' ∈ A, gram (x := x) (y := y) z w Bs a a'' * gram (x := x) (y := y) z w Bs a'' a'
-      = ∑ β ∈ Bs, ∑ β' ∈ Bs, ∑ a'' ∈ A,
-          stdAddChar ((z a - z a'') * w β) * cc x y a a'' β *
-            (stdAddChar ((z a'' - z a') * w β') * cc x y a'' a' β') := by
-        simp only [gram, Finset.sum_mul_sum]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun β _ => Finset.sum_comm
-    _ = ∑ β ∈ Bs, (A.card : ℂ) * (stdAddChar ((z a - z a') * w β) * cc x y a a' β) := by
-        refine Finset.sum_congr rfl fun β hβ => ?_
-        rw [Finset.sum_congr rfl (key β hβ), Finset.sum_ite_eq, ite_eq_left hβ]
-    _ = _ := by rw [gram, Finset.mul_sum]
+    rw [← entry_mul_conj']; ring
+  simp only [gram, ← entry_mul_conj, Finset.sum_mul_sum, h]
+  rw [Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun β hβ => ?_
+  rw [Finset.sum_comm, Finset.sum_eq_single_of_mem β hβ fun β' hβ' hne => by
+    rw [← Finset.mul_sum, hcol β' (hBs hβ') β (hBs hβ) hne, mul_zero]]
+  simp [mul_comm]
 
 end Abstract
 
@@ -329,53 +318,11 @@ theorem sum_Qs_fiber (g : ZMod (p ^ n)) (a a' : ι) :
 theorem mul_Qs_eq_Ts (hrow : RowOrth A B x y (n + 1) z w) {a a' : ι} (ha : a ∈ A) (ha' : a' ∈ A)
     (hne : low p n (z a) ≠ low p n (z a')) (w₀ : ZMod (p ^ (n + 1))) :
     (p : ℂ) * Qs B x y w w₀ a a' = Ts B x y w (red p n w₀) a a' := by
-  classical
-  have hδ : low p n (z a - z a') ≠ 0 := by rwa [map_sub, sub_ne_zero]
-  have hu := isUnit_of_low_ne_zero hδ
-  have hu' := hu.map (red p n)
-  have haa : a ≠ a' := fun h => hne (by rw [h])
-  have h0 : ∑ u ∈ (Finset.range (p ^ (n + 1))).filter (fun u => ¬ p ∣ u), ∑ β ∈ B,
-      stdAddChar ((u : ZMod (p ^ (n + 1))) * ((z a - z a') * (w β - w₀))) * cc x y a a' β =
-        0 := by
-    refine Finset.sum_eq_zero fun u hu => ?_
-    have hr := hrow u (Finset.mem_filter.1 hu).2 a ha a' ha' haa
-    have h1 : ∀ β, stdAddChar ((u : ZMod (p ^ (n + 1))) * ((z a - z a') * (w β - w₀))) *
-        cc x y a a' β = stdAddChar (-((u : ZMod (p ^ (n + 1))) * (z a - z a') * w₀)) *
-          (stdAddChar ((u : ZMod (p ^ (n + 1))) * (z a - z a') * w β) * cc x y a a' β) :=
-      fun β => by
-        rw [show stdAddChar (-((u : ZMod (p ^ (n + 1))) * (z a - z a') * w₀)) *
-            (stdAddChar ((u : ZMod (p ^ (n + 1))) * (z a - z a') * w β) * cc x y a a' β) =
-            stdAddChar (-((u : ZMod (p ^ (n + 1))) * (z a - z a') * w₀) +
-              (u : ZMod (p ^ (n + 1))) * (z a - z a') * w β) * cc x y a a' β by
-          rw [AddChar.map_add_eq_mul]; ring]
-        congr 2
-        ring
-    rw [Finset.sum_congr rfl fun β _ => h1 β, ← Finset.mul_sum, hr, mul_zero]
-  rw [Finset.sum_comm] at h0
-  have h2 : ∀ β ∈ B, ∑ u ∈ (Finset.range (p ^ (n + 1))).filter (fun u => ¬ p ∣ u),
-      stdAddChar ((u : ZMod (p ^ (n + 1))) * ((z a - z a') * (w β - w₀))) * cc x y a a' β =
-        ((if w β = w₀ then ((p ^ (n + 1) : ℕ) : ℂ) else 0) -
-          (if red p n (w β) = red p n w₀ then ((p ^ n : ℕ) : ℂ) else 0)) * cc x y a a' β := by
-    intro β _
-    rw [← Finset.sum_mul, sum_units_stdAddChar]
-    congr 2
-    · exact if_congr (by rw [hu.mul_right_eq_zero, sub_eq_zero]) rfl rfl
-    · refine if_congr ?_ rfl rfl
-      rw [natCast_mul_eq_zero_iff, map_mul, hu'.mul_right_eq_zero, map_sub, sub_eq_zero]
-  rw [Finset.sum_congr rfl h2] at h0
-  have h4 : ((p ^ (n + 1) : ℕ) : ℂ) * Qs B x y w w₀ a a' -
-      ((p ^ n : ℕ) : ℂ) * Ts B x y w (red p n w₀) a a' = 0 := by
-    rw [← h0, Qs, Ts, Finset.mul_sum, Finset.mul_sum, Finset.sum_filter, Finset.sum_filter,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    split_ifs <;> ring
-  have hpn : ((p ^ n : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (pow_pos hp.out.pos n).ne'
-  have h5 : ((p ^ n : ℕ) : ℂ) * ((p : ℂ) * Qs B x y w w₀ a a' -
-      Ts B x y w (red p n w₀) a a') = 0 := by
-    rw [← h4]
-    push_cast
-    ring
-  exact sub_eq_zero.1 ((mul_eq_zero.1 h5).resolve_left hpn)
+  have hu := isUnit_of_low_ne_zero (δ := z a - z a') (by rwa [map_sub, sub_ne_zero])
+  have h := mul_sum_filter_eq_of_twist (hrow.twist ha ha' fun h => hne (by rw [h]))
+    ((z a - z a') * w₀)
+  simp only [hu.mul_right_inj, natCast_mul_mul_sub_eq_zero_iff hu] at h
+  exact h
 
 theorem Qs_eq_of_red_eq (hrow : RowOrth A B x y (n + 1) z w) {a a' : ι} (ha : a ∈ A)
     (ha' : a' ∈ A) (hne : low p n (z a) ≠ low p n (z a')) {w₀ w₁ : ZMod (p ^ (n + 1))}
@@ -409,25 +356,12 @@ theorem sum_Qs_mul_Qs (hcol : ColOrth A B x y (n + 1) z w) (w₀ : ZMod (p ^ (n 
 theorem gram_filter_red_of_low_ne (hrow : RowOrth A B x y (n + 1) z w) {a a' : ι} (ha : a ∈ A)
     (ha' : a' ∈ A) (hne : low p n (z a) ≠ low p n (z a')) (g : ZMod (p ^ n)) :
     gram (x := x) (y := y) z w (B.filter fun β => red p n (w β) = g) a a' = 0 := by
-  have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
-  have hδ : low p n (z a - z a') ≠ 0 := by rwa [map_sub, sub_ne_zero]
-  have h1 : (p : ℂ) * gram (x := x) (y := y) z w (B.filter fun β => red p n (w β) = g) a a' =
-      0 := by
-    calc (p : ℂ) * gram (x := x) (y := y) z w (B.filter fun β => red p n (w β) = g) a a'
-        = ∑ w₀ ∈ Finset.univ.filter (fun w₀ : ZMod (p ^ (n + 1)) => red p n w₀ = g),
-            stdAddChar ((z a - z a') * w₀) * ((p : ℂ) * Qs B x y w w₀ a a') := by
-          rw [gram, sum_filter_red_eq (B := B) (w := w), Finset.mul_sum]
-          refine Finset.sum_congr rfl fun w₀ _ => ?_
-          rw [Qs, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun β hβ => ?_
-          rw [(Finset.mem_filter.1 hβ).2]
-          ring
-      _ = ∑ w₀ ∈ Finset.univ.filter (fun w₀ : ZMod (p ^ (n + 1)) => red p n w₀ = g),
-            stdAddChar ((z a - z a') * w₀) * Ts B x y w g a a' := by
-          refine Finset.sum_congr rfl fun w₀ hw₀ => ?_
-          rw [mul_Qs_eq_Ts hrow ha ha' hne, (Finset.mem_filter.1 hw₀).2]
-      _ = 0 := by rw [← Finset.sum_mul, sum_filter_red_stdAddChar hδ, zero_mul]
-  exact (mul_eq_zero.1 h1).resolve_left hp0
+  have hu := isUnit_of_low_ne_zero (δ := z a - z a') (by rwa [map_sub, sub_ne_zero])
+  obtain ⟨w₀, rfl⟩ := ZMod.castHom_surjective (pow_dvd_pow p n.le_succ) g
+  have h := sum_filter_twist_eq_zero (hrow.twist ha ha' fun h => hne (by rw [h]))
+    ((z a - z a') * w₀) hp.out.not_dvd_one
+  simp only [natCast_mul_mul_sub_eq_zero_iff hu, Nat.cast_one, one_mul] at h
+  exact h
 
 theorem gram_filter_red_of_low_eq {a a' : ι} (heq : low p n (z a) = low p n (z a'))
     (g : ZMod (p ^ n)) :
@@ -484,6 +418,7 @@ theorem conj_Ts (g : ZMod (p ^ n)) (a a' : ι) :
     starRingEnd ℂ (Ts B x y w g a a') = Ts B x y w g a' a := by
   simp only [Ts, map_sum, conj_cc]
 
+open scoped ComplexOrder in
 /-- **Step 2, the kernel.** `E S = k E` between two blocks. -/
 theorem sum_Qs_mul_Ts (hrow : RowOrth A B x y (n + 1) z w) (hcol : ColOrth A B x y (n + 1) z w)
     {a a' : ι} (ha' : a' ∈ A) (w₀ : ZMod (p ^ (n + 1))) :
@@ -492,72 +427,44 @@ theorem sum_Qs_mul_Ts (hrow : RowOrth A B x y (n + 1) z w) (hcol : ColOrth A B x
   classical
   set g := red p n w₀
   set s' := A.filter (fun a'' => low p n (z a'') = low p n (z a'))
-  have ha's : a' ∈ s' := Finset.mem_filter.2 ⟨ha', rfl⟩
-  set u : ι → ℂ := fun a'' => (if a'' = a' then (A.card : ℂ) else 0) - Ts B x y w g a'' a'
-  have hSu : ∀ c ∈ s', ∑ a'' ∈ s', Ts B x y w g c a'' * u a'' = 0 := by
-    intro c h3
-    obtain ⟨h3A, h3b⟩ := Finset.mem_filter.1 h3
-    have hS := sum_Ts_mul_Ts hrow hcol h3A h3b g
-    have hfil : A.filter (fun a'' => low p n (z a'') = low p n (z c)) = s' :=
-      Finset.filter_congr fun a'' _ => by rw [h3b]
-    rw [hfil] at hS
-    simp only [u, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq', ha's,
-      ite_true, hS]
+  -- `S = W Wᴴ` on the block, for the characters `W` of the columns of the class
+  let W : Matrix s' {β // β ∈ B.filter fun β => red p n (w β) = g} ℂ :=
+    Matrix.of fun i β => stdAddChar (x i * y β)
+  let T : Matrix s' s' ℂ := Matrix.of fun i j => Ts B x y w g i j
+  have hcc (i j : ι) (β : κ) : cc x y i j β =
+      stdAddChar (x i * y β) * starRingEnd ℂ (stdAddChar (x j * y β)) := by
+    rw [← AddChar.map_neg_eq_conj, ← AddChar.map_add_eq_mul, cc, sub_mul, sub_eq_add_neg]
+  have hT : W * W.conjTranspose = T := by
+    ext i j
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, RCLike.star_def, W, T,
+      Ts, ← hcc]
+    exact Finset.sum_coe_sort (B.filter fun β => red p n (w β) = g) (cc x y i j)
+  have hTT : T * T = (A.card : ℂ) • T := by
+    ext i j
+    obtain ⟨hi, hib⟩ := Finset.mem_filter.1 i.2
+    have h := sum_Ts_mul_Ts hrow hcol hi (hib.trans (Finset.mem_filter.1 j.2).2.symm) g
+    rw [hib, ← Finset.sum_coe_sort] at h
+    exact h
+  have h0 : W.conjTranspose * (T - (A.card : ℂ) • 1) = 0 :=
+    (Matrix.self_mul_conjTranspose_mul_eq_zero W _).1 (by
+      rw [hT, mul_sub, hTT, Matrix.mul_smul, mul_one, sub_self])
+  -- so the columns with `w = w₀`, which are in the class, are eigenvectors of `S`
+  have h1 : ∀ β ∈ B.filter (fun β => w β = w₀), ∑ a'' ∈ s', cc x y a a'' β * Ts B x y w g a'' a' =
+      A.card * cc x y a a' β := fun β hβ => by
+    obtain ⟨hβ, hβw⟩ := Finset.mem_filter.1 hβ
+    have h := congrFun (congrFun h0 ⟨β, Finset.mem_filter.2 ⟨hβ, by rw [hβw]⟩⟩)
+      ⟨a', Finset.mem_filter.2 ⟨ha', rfl⟩⟩
+    rw [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.sub_apply, Matrix.mul_apply,
+      Matrix.smul_apply, Matrix.zero_apply, sub_eq_zero] at h
+    simp only [Matrix.conjTranspose_apply, Matrix.of_apply, RCLike.star_def, W, T, smul_eq_mul] at h
+    rw [Finset.sum_coe_sort s' fun i => starRingEnd ℂ (stdAddChar (x i * y β)) * Ts B x y w g i a']
+      at h
+    simp only [hcc, mul_assoc, ← Finset.mul_sum]
+    rw [h]
     ring
-  set V : κ → ℂ := fun β => ∑ a'' ∈ s', u a'' * stdAddChar (-(x a'' * y β))
-  set Bg := B.filter fun β => red p n (w β) = g
-  have hc : ∀ t : ZMod b, starRingEnd ℂ (stdAddChar (-t)) = stdAddChar t := fun t => by
-    rw [AddChar.map_neg_eq_conj, Complex.conj_conj]
-  have hVV : ∑ β ∈ Bg, V β * starRingEnd ℂ (V β) = 0 := by
-    have h1 : ∀ β, V β * starRingEnd ℂ (V β) = ∑ c ∈ s', starRingEnd ℂ (u c) *
-        ∑ a'' ∈ s', u a'' * stdAddChar ((x c - x a'') * y β) := by
-      intro β
-      simp only [V, map_sum, map_mul, hc, Finset.sum_mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun c _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun a'' _ => ?_
-      rw [show (x c - x a'') * y β = -(x a'' * y β) + x c * y β by ring,
-        AddChar.map_add_eq_mul]
-      ring
-    simp only [h1]
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero fun c h3 => ?_
-    have h2 : ∑ β ∈ Bg, starRingEnd ℂ (u c) * ∑ a'' ∈ s', u a'' *
-        stdAddChar ((x c - x a'') * y β) =
-          starRingEnd ℂ (u c) * ∑ a'' ∈ s', Ts B x y w g c a'' * u a'' := by
-      rw [← Finset.mul_sum, Finset.sum_comm]
-      congr 1
-      refine Finset.sum_congr rfl fun a'' _ => ?_
-      rw [Ts, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun β _ => by rw [cc]; ring
-    rw [h2, hSu c h3, mul_zero]
-  have hV0 : ∀ β ∈ Bg, V β = 0 := by
-    have hre : ((∑ β ∈ Bg, Complex.normSq (V β) : ℝ) : ℂ) = 0 := by
-      rw [← hVV, Complex.ofReal_sum]
-      exact Finset.sum_congr rfl fun β _ => (Complex.mul_conj _).symm
-    have h0 : ∑ β ∈ Bg, Complex.normSq (V β) = 0 := by exact_mod_cast hre
-    intro β hβ
-    exact Complex.normSq_eq_zero.1
-      ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Complex.normSq_nonneg _).1 h0 β hβ)
-  have hQu : ∑ a'' ∈ s', Qs B x y w w₀ a a'' * u a'' = 0 := by
-    have h1 : ∀ a'', Qs B x y w w₀ a a'' = ∑ β ∈ B.filter (fun β => w β = w₀),
-        stdAddChar (x a * y β) * stdAddChar (-(x a'' * y β)) := fun a'' => by
-      rw [Qs]
-      exact Finset.sum_congr rfl fun β _ => by
-        rw [cc, ← AddChar.map_add_eq_mul]; congr 1; ring
-    simp only [h1, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero fun β hβ => ?_
-    have hβg : β ∈ Bg := Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hβ).1,
-      by rw [(Finset.mem_filter.1 hβ).2]⟩
-    have h2 := hV0 β hβg
-    rw [show ∑ a'' ∈ s', stdAddChar (x a * y β) * stdAddChar (-(x a'' * y β)) * u a'' =
-        stdAddChar (x a * y β) * V β by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring, h2, mul_zero]
-  simp only [u, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq', ha's,
-    ite_true] at hQu
-  linear_combination -hQu
+  simp only [Qs, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl h1
 
 theorem sum_Ts_mul_Qs (hrow : RowOrth A B x y (n + 1) z w) (hcol : ColOrth A B x y (n + 1) z w)
     {a a' : ι} (ha : a ∈ A) (w₀ : ZMod (p ^ (n + 1))) :
@@ -736,48 +643,25 @@ theorem colOrth_of_rowOrth {m : ℕ} (hcard : A.card = B.card) {z : ι → ZMod 
   · intro β _ β' _ _
     rw [Finset.card_eq_zero.1 hk0, Finset.sum_empty]
   have hk : (A.card : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hk0
-  let M : Matrix A B ℂ := Matrix.of fun i j => stdAddChar (z i * w j) * stdAddChar (x i * y j)
-  have hprod : ∀ (i i' : ι) (β : κ), stdAddChar (z i * w β) * stdAddChar (x i * y β) *
-      starRingEnd ℂ (stdAddChar (z i' * w β) * stdAddChar (x i' * y β)) =
-        stdAddChar ((z i - z i') * w β) * cc x y i i' β := by
-    intro i i' β
-    rw [map_mul (starRingEnd ℂ), ← AddChar.map_neg_eq_conj, ← AddChar.map_neg_eq_conj, cc,
-      show (z i - z i') * w β = z i * w β + -(z i' * w β) by ring,
-      show (x i - x i') * y β = x i * y β + -(x i' * y β) by ring,
-      AddChar.map_add_eq_mul, AddChar.map_add_eq_mul]
-    ring
+  let M : Matrix A B ℂ := Matrix.of fun i j => entry x y z w i j
   have hMM : M * M.conjTranspose = (A.card : ℂ) • 1 := by
     ext i i'
     rw [Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply]
-    simp only [Matrix.conjTranspose_apply, Matrix.of_apply, RCLike.star_def, M, hprod]
+    simp only [Matrix.conjTranspose_apply, Matrix.of_apply, RCLike.star_def, M, entry_mul_conj]
     rw [Finset.sum_coe_sort B (fun β => stdAddChar ((z i - z i') * w β) * cc x y i i' β)]
     split_ifs with hii
-    · subst hii
-      simp [cc, hcard]
-    · have h1 := hrow 1 (Nat.Prime.not_dvd_one hp.out) i i.2 i' i'.2
-        (fun h => hii (Subtype.ext h))
-      simp only [Nat.cast_one, one_mul] at h1
-      rw [h1, smul_zero]
-  have e : A ≃ B := Fintype.equivOfCardEq (by simpa using hcard)
+    · simp [hii, cc, hcard]
+    · simpa using hrow 1 hp.out.not_dvd_one i i.2 i' i'.2 (fun h => hii (Subtype.ext h))
   have h1 : ((A.card : ℂ)⁻¹ • M) * M.conjTranspose = 1 := by
     rw [Matrix.smul_mul, hMM, smul_smul, inv_mul_cancel₀ hk, one_smul]
-  have h2 := (Matrix.mul_eq_one_comm_of_equiv e).1 h1
-  rw [Matrix.mul_smul] at h2
+  have h2 := (Matrix.mul_eq_one_comm_of_equiv (Fintype.equivOfCardEq (by simpa using hcard))).1 h1
   intro β hβ β' hβ' hne
   have h3 := congrFun (congrFun h2 ⟨β', hβ'⟩) ⟨β, hβ⟩
-  rw [Matrix.smul_apply, Matrix.one_apply, ite_eq_right (fun h => hne (congrArg Subtype.val h).symm),
-    Matrix.mul_apply, smul_eq_mul, mul_eq_zero] at h3
-  have h4 := h3.resolve_left (inv_ne_zero hk)
-  simp only [Matrix.conjTranspose_apply, Matrix.of_apply, RCLike.star_def, M] at h4
-  rw [Finset.sum_coe_sort A (fun a => starRingEnd ℂ (stdAddChar (z a * w β') *
-    stdAddChar (x a * y β')) * (stdAddChar (z a * w β) * stdAddChar (x a * y β)))] at h4
-  rw [← h4]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [map_mul (starRingEnd ℂ), ← AddChar.map_neg_eq_conj, ← AddChar.map_neg_eq_conj,
-    show z a * (w β - w β') = -(z a * w β') + z a * w β by ring,
-    show x a * (y β - y β') = -(x a * y β') + x a * y β by ring,
-    AddChar.map_add_eq_mul, AddChar.map_add_eq_mul]
-  ring
+  rw [Matrix.mul_smul, Matrix.smul_apply, Matrix.one_apply,
+    ite_eq_right (fun h => hne (congrArg Subtype.val h).symm), Matrix.mul_apply, smul_eq_mul,
+    mul_eq_zero] at h3
+  rw [← h3.resolve_left (inv_ne_zero hk), ← Finset.sum_coe_sort A]
+  exact Finset.sum_congr rfl fun a _ => by rw [← entry_mul_conj', mul_comm]; rfl
 
 /-- **The induction on the power of `p`.** -/
 theorem sum_cc_eq_zero (hp2 : p ≠ 2) (hk : ¬ p ∣ A.card) (hcard : A.card = B.card) :

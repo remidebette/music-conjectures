@@ -69,8 +69,6 @@ theorem avg_succ : avg p g (d + 1) = avg p g d + ((p : ℝ) ^ (d + 1) - (p : ℝ
       rw [ram_of_le (a := d + 1) (d := d) (by lia) (by lia)]
   · simp [ram_succ, mul_comm]
 
-theorem tr1_self : tr1 p n g n = avg p g n := rfl
-
 theorem tr1_of_lt (h : a < n) : tr1 p n g a = avg p g a - (p : ℝ) ^ a * g (a + 1) := by
   unfold avg tr1
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt h

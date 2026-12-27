@@ -251,14 +251,11 @@ is proved with the equal splitting of a node, without the bound on its level.
   `SpectralCommonComplement.lean`, on `a - j` missing levels of the prime 2; the other multiples of
   `p · q` are ruled out by `card_dvd_of_twoDigits` (`SpectralTwoDigitsTiling.lean`). It replaces the
   earlier Farkas certificates for 600 and 1176, which were removed.
-- **Five-parameter obstruction on `s^a · r · q^b` pulses (`s ≠ q` primes, `b ≥ 1`, `r > 0`,
+- **Five-parameter obstruction on `s^a · r · q^b` pulses (`s ≠ q` primes, `b ≥ 1`,
   `s ∤ r`, `q ∤ r`, `r < q`), proved in Lean** (`SpectralOddSizePow.lean`,
   `TilingCanons.exists_isTiling_of_card_eq_mul_prime_pow`): every spectral set of size
-  `r · q^(b-1)` tiles. The case `s = 2`, `b = 2` is `exists_isTiling_of_card_eq_mul_prime_sq`. `s ∤ r · q^(b-1)` eliminates all `Φ_{s^i}`
-  on `B`, the standard sets `{q^(b+1-t), s, …, s^a}` (`1 ≤ t ≤ b`) force `∃ i, Φ_{s^i q^t} ∣ B`,
-  and `card_class_modEq` (prime `s`, modulus `q^b`) forces every class of `B` mod `q^b` to be
-  nonzero mod `s`, giving `q^b ≤ r · q^(b-1)`, contradicting `r < q`. 3.9 s build, 0 warnings,
-  standard axioms only.
+  `r · q^(b-1)` tiles. The case `s = 2`, `b = 2` is `exists_isTiling_of_card_eq_mul_prime_sq`. It is one case of
+  `exists_isTiling_of_gcd_ne` (`SpectralOddSize.lean`), the reduction modulo a prime.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
 

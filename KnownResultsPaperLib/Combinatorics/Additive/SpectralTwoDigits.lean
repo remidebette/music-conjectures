@@ -97,46 +97,41 @@ theorem colOrth_of_rowOrth_swap (hcol : RowOrth B A y x (1 + 1) w z) :
 def rowClass (A : Finset ι) (z : ι → ZMod (p ^ (1 + 1))) (α : ℕ) : Finset ι :=
   A.filter fun a => (z a).val % p = α
 
+theorem mod_eq_iff_dvd (t t' : ZMod (p ^ (1 + 1))) : t.val % p = t'.val % p ↔ p ∣ (t - t').val :=
+  (dvd_val_sub_iff (dvd_pow_self p (by norm_num : 1 + 1 ≠ 0)) t t').symm
+
+omit hp in
+theorem val_natCast_mod {α : ℕ} (hα : α < p) : (α : ZMod (p ^ (1 + 1))).val % p = α := by
+  rw [ZMod.val_natCast, Nat.mod_mod_of_dvd _ (dvd_pow_self p two_ne_zero), Nat.mod_eq_of_lt hα]
+
+theorem natCast_mul_sub_eq_zero_iff (t t' : ZMod (p ^ (1 + 1))) :
+    (p : ZMod (p ^ (1 + 1))) * (t - t') = 0 ↔ t.val % p = t'.val % p := by
+  rw [natCast_mul_eq_zero_iff, red_eq_zero_iff, pow_one, mod_eq_iff_dvd]
+
+/-- Two values in one class modulo `p` differ by `p` times a unit. -/
+theorem exists_val_sub_eq_mul {t t' : ZMod (p ^ (1 + 1))} (h : t.val % p = t'.val % p)
+    (hne : t ≠ t') : ∃ d, (t - t').val = p * d ∧ ¬ p ∣ d := by
+  obtain ⟨d, hd⟩ := (mod_eq_iff_dvd _ _).1 h
+  refine ⟨d, hd, ?_⟩
+  rintro ⟨e, rfl⟩
+  refine sub_ne_zero.2 hne ((ZMod.val_eq_zero _).1 (Nat.eq_zero_of_dvd_of_lt ?_ (t - t').val_lt))
+  exact ⟨e, by rw [hd]; ring⟩
+
 /-- The classes modulo `p` all have `|A| / p` elements at level 1. -/
 theorem card_rowClass_mul (hpure : PureOne A z) {α : ℕ} (hα : α < p) :
     (rowClass A z α).card * p = A.card := by
-  classical
-  set α' : ZMod (p ^ (1 + 1)) := ((α : ℕ) : ZMod (p ^ (1 + 1)))
-  have hα' : α'.val % p = α := by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le hα
-      (Nat.le_self_pow (by norm_num) p)), Nat.mod_eq_of_lt hα]
-  have h0 : ∑ u ∈ (Finset.range (p ^ (1 + 1))).filter (fun u => ¬ p ∣ u), ∑ a ∈ A,
-      stdAddChar ((u : ZMod (p ^ (1 + 1))) * ((p : ZMod _) * (z a - α'))) = 0 := by
-    refine Finset.sum_eq_zero fun u hu => ?_
-    have h1 := hpure u (Finset.mem_filter.1 hu).2
-    rw [show ∑ a ∈ A, stdAddChar ((u : ZMod (p ^ (1 + 1))) * ((p : ZMod _) * (z a - α'))) =
-        stdAddChar (-((u : ZMod (p ^ (1 + 1))) * ((p : ZMod _) * α'))) *
-          ∑ a ∈ A, stdAddChar ((u : ZMod (p ^ (1 + 1))) * ((p : ZMod _) * z a)) by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun a _ => by
-        rw [← AddChar.map_add_eq_mul]; congr 1; ring, h1, mul_zero]
-  rw [Finset.sum_comm] at h0
-  simp only [sum_units_stdAddChar] at h0
-  have h2 : ∀ a, (p : ZMod (p ^ (1 + 1))) * ((p : ZMod _) * (z a - α')) = 0 := fun a => by
+  have h := mul_sum_filter_eq_of_twist (F := fun _ => 1) (v := fun a => (p : ZMod _) * z a)
+    (fun u hu => by simpa only [mul_one] using hpure u hu) ((p : ZMod _) * (α : ZMod (p ^ (1 + 1))))
+  have h1 (t : ZMod (p ^ (1 + 1))) : (p : ZMod (p ^ (1 + 1))) * ((p : ZMod _) * t) = 0 := by
     rw [← mul_assoc, ← Nat.cast_mul, ← sq, ZMod.natCast_self, zero_mul]
-  simp only [h2, ite_true, natCast_mul_eq_zero_iff, red_eq_zero_iff, pow_one,
-    dvd_val_sub_iff (dvd_pow_self p (by norm_num : 1 + 1 ≠ 0)), hα', Finset.sum_sub_distrib,
-    Finset.sum_const, nsmul_eq_mul, ← Finset.sum_filter] at h0
-  have h3 : ((rowClass A z α).card : ℂ) * p = A.card := by
-    rw [rowClass]
-    have hp0 : ((p ^ 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (pow_pos hp.out.pos 1).ne'
-    push_cast at h0 hp0
-    have : (p : ℂ) * (((A.filter fun a => (z a).val % p = α).card : ℂ) * p - A.card) = 0 := by
-      linear_combination h0
-    exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left (by simpa using hp0))
-  exact_mod_cast h3
+  simp only [← sub_eq_zero (a := _ * z _), ← mul_sub, natCast_mul_sub_eq_zero_iff, h1,
+    val_natCast_mod hα, Finset.filter_true, Finset.sum_const, nsmul_eq_mul, mul_one] at h
+  rw [mul_comm]
+  exact_mod_cast h
 
 /-- A class modulo `p` of the columns. -/
 def colClass (B : Finset κ) (w : κ → ZMod (p ^ (1 + 1))) (w₀ : ZMod (p ^ (1 + 1))) : Finset κ :=
   B.filter fun β => (w β).val % p = w₀.val % p
-
-theorem mod_eq_iff_dvd (t t' : ZMod (p ^ (1 + 1))) : t.val % p = t'.val % p ↔ p ∣ (t - t').val :=
-  (dvd_val_sub_iff (dvd_pow_self p (by norm_num : 1 + 1 ≠ 0)) t t').symm
 
 /-- **Lemma 2, the blocks.** Rows in different classes modulo `p` are orthogonal over a class
 modulo `p` of the columns. -/
@@ -195,52 +190,17 @@ theorem x_ne_of_not_pureOne (hrow : RowOrth A B x y (1 + 1) z w) (hB : B.card �
     (hcl : (z a).val % p = (z a').val % p) : x a ≠ x a' := by
   intro hx
   have hcc : ∀ β, cc x y a a' β = 1 := fun β => by simp [cc, hx]
+  have h := fun u hu => hrow.twist ha ha' haa u hu
+  simp only [hcc] at h
   by_cases hz : z a = z a'
-  · have h := hrow 1 (Nat.Prime.not_dvd_one hp.out) a ha a' ha' haa
-    simp only [hz, sub_self, mul_zero, zero_mul, AddChar.map_zero_eq_one, hcc,
-      Finset.sum_const, nsmul_eq_mul, mul_one, Nat.cast_eq_zero] at h
-    exact hB h
-  apply hpure
-  intro u' hu'
-  obtain ⟨d, hd⟩ := (mod_eq_iff_dvd _ _).1 hcl
-  have hd0 : d ≠ 0 := by
-    rintro rfl
-    exact hz (sub_eq_zero.1 ((ZMod.val_eq_zero _).1 (by simpa using hd)))
-  have hdp : ¬ p ∣ d := by
-    rintro ⟨e, rfl⟩
-    have := (z a - z a').val_lt
-    rw [hd] at this
-    have h2 : p * (p * e) < p ^ (1 + 1) := this
-    rw [show p ^ (1 + 1) = p * p by ring] at h2
-    have h3 : p * e < p := Nat.lt_of_mul_lt_mul_left h2
-    have h4 : e = 0 := by
-      by_contra he
-      exact absurd h3 (not_lt.2 (Nat.le_mul_of_pos_right p (Nat.pos_of_ne_zero he)))
-    exact hd0 (by rw [h4, mul_zero])
-  have hdz : (d : ZMod p) ≠ 0 := by rwa [Ne, ZMod.natCast_eq_zero_iff]
-  set u : ℕ := ((u' : ZMod p) * (d : ZMod p)⁻¹).val
-  have hu : (u : ZMod p) * d = u' := by
-    simp only [u, ZMod.natCast_zmod_val]
-    field_simp
-  have hup : ¬ p ∣ u := by
-    rw [← ZMod.natCast_eq_zero_iff]
-    intro h0
-    rw [h0, zero_mul] at hu
-    exact hu' ((ZMod.natCast_eq_zero_iff _ _).1 hu.symm)
-  have h := hrow u hup a ha a' ha' haa
-  rw [← h]
-  refine Finset.sum_congr rfl fun β _ => ?_
-  rw [hcc, mul_one]
-  congr 1
-  have h1 : (z a - z a') = ((p * d : ℕ) : ZMod (p ^ (1 + 1))) := by
-    rw [← hd, ZMod.natCast_zmod_val]
-  have key : (u : ZMod (p ^ (1 + 1))) * ((p * d : ℕ) : ZMod (p ^ (1 + 1))) =
-      (u' : ZMod (p ^ (1 + 1))) * p := by
-    rw [← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff,
-      show u' * p = p * u' by ring, show u * (p * d) = p * (u * d) by ring,
-      show p ^ (1 + 1) = p * p by ring]
-    exact Nat.ModEq.mul_left' p ((ZMod.natCast_eq_natCast_iff _ _ _).1 (by push_cast; exact hu))
-  rw [h1, key, mul_assoc]
+  · simpa [hz, hB] using h 1 hp.out.not_dvd_one
+  obtain ⟨d, hd, hdp⟩ := exists_val_sub_eq_mul hcl hz
+  have hd' : z a - z a' = (d : ZMod (p ^ (1 + 1))) * p := by
+    rw [← ZMod.natCast_zmod_val (z a - z a'), hd, Nat.cast_mul, mul_comm]
+  simp only [hd', mul_assoc] at h
+  refine hpure fun u hu => ?_
+  simpa only [mul_one] using twist_of_isUnit ((ZMod.isUnit_iff_coprime _ _).2
+    ((hp.out.coprime_iff_not_dvd.2 hdp).symm.pow_right _)) h hu
 
 /-- When level 1 is not in the columns, no value of `x` repeats in a class modulo `p` of the
 rows. -/
@@ -251,6 +211,16 @@ theorem card_filter_x_le_one (hrow : RowOrth A B x y (1 + 1) z w) (hB : B.card �
   simp only [Finset.mem_filter] at ha ha'
   exact x_ne_of_not_pureOne hrow hB hpure ha.1.1 ha'.1.1 haa (ha.1.2.trans ha'.1.2.symm)
     (ha.2.trans ha'.2.symm)
+
+/-- For two rows of one class modulo `p`, the phase is constant on a class of columns. -/
+theorem gram_colClass_eq {a a' : ι} (hcl : (z a).val % p = (z a').val % p)
+    (w₀ : ZMod (p ^ (1 + 1))) : gram (x := x) (y := y) z w (colClass B w w₀) a a' =
+      stdAddChar ((z a - z a') * w₀) * ∑ β ∈ colClass B w w₀, cc x y a a' β := by
+  rw [gram, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun β hβ => ?_
+  have h := mul_eq_zero_of_low_of_red ((low_eq_zero_iff _).2 ((mod_eq_iff_dvd _ _).1 hcl))
+    ((red_eq_zero_iff _).2 (by simpa using (mod_eq_iff_dvd _ _).1 (Finset.mem_filter.1 hβ).2))
+  rw [show (z a - z a') * w β = (z a - z a') * w₀ by linear_combination h]
 
 /-- **The norm bound of Lemma 3.** A class of rows and a class of columns, with no value of `x`
 repeated more than `M_A` times and no value of `y` more than `M_B` times: `k ≤ b M_A M_B`. -/
@@ -276,19 +246,9 @@ theorem card_le_of_mult (hrow : RowOrth A B x y (1 + 1) z w) (hcol : RowOrth B A
     intro a ha
     have hcl : (z a).val % p = (z a₀).val % p := by
       rw [(Finset.mem_filter.1 ha).2, (Finset.mem_filter.1 ha₀).2]
-    have h1 : gram (x := x) (y := y) z w Bc a a₀ = stdAddChar ((z a - z a₀) * w₀) *
-        ∑ β ∈ Bc, stdAddChar (x a * y β) * stdAddChar (-(x a₀ * y β)) := by
-      rw [gram, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun β hβ => ?_
-      have hβ' := (Finset.mem_filter.1 hβ).2
-      have hr : red p 1 (w β - w₀) = 0 := by
-        rw [red_eq_zero_iff, pow_one]
-        exact (mod_eq_iff_dvd _ _).1 hβ'
-      have h2 : (z a - z a₀) * (w β - w₀) = 0 :=
-        mul_eq_zero_of_low_of_red ((low_eq_zero_iff _).2 ((mod_eq_iff_dvd _ _).1 hcl)) hr
-      rw [show (z a - z a₀) * w β = (z a - z a₀) * w₀ by linear_combination h2, cc,
-        show (x a - x a₀) * y β = x a * y β + -(x a₀ * y β) by ring, AddChar.map_add_eq_mul]
-    rw [h1, norm_mul, AddChar.norm_apply, one_mul]
+    rw [gram_colClass_eq hcl, norm_mul, AddChar.norm_apply, one_mul]
+    refine congrArg _ (Finset.sum_congr rfl fun β _ => ?_)
+    rw [cc, sub_mul, sub_eq_add_neg, AddChar.map_add_eq_mul]
   have hF := sum_norm_sq_le (rowClass A z α) Bc x y hMA hMB fun β => stdAddChar (-(x a₀ * y β))
   simp only [AddChar.norm_apply, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one] at hF
   have h3 : (A.card : ℝ) * Bc.card ≤ b * MA * MB * Bc.card := by
@@ -350,11 +310,7 @@ theorem sum_Qc (a a' : ι) :
 omit hp in
 theorem Qc_eq_Qj {t : ℕ} (ht : t < p) (a a' : ι) :
     Qc B x y w t a a' = Qj B x y w 1 ((t : ℕ) : ZMod (p ^ (1 + 1))) a a' := by
-  unfold Qc Qj
-  have h1 : ((t : ℕ) : ZMod (p ^ (1 + 1))).val % p ^ 1 = t := by
-    rw [ZMod.val_natCast, pow_one, Nat.mod_eq_of_lt (lt_of_lt_of_le ht
-      (Nat.le_self_pow (by norm_num) p)), Nat.mod_eq_of_lt ht]
-  rw [h1, pow_one]
+  rw [Qc, Qj, pow_one, val_natCast_mod ht]
 
 /-- **Off the blocks.** Two rows of one class modulo `p` with different `z`: the sums over the
 classes of columns are all equal. -/
@@ -362,17 +318,7 @@ theorem Qc_eq_of_z_ne (hrow : RowOrth A B x y (1 + 1) z w) {a a' : ι} (ha : a �
     (hcl : (z a).val % p = (z a').val % p) (hz : z a ≠ z a') {t s : ℕ} (ht : t < p) (hs : s < p) :
     Qc B x y w t a a' = Qc B x y w s a a' := by
   have haa : a ≠ a' := fun h => hz (by rw [h])
-  obtain ⟨d, hd⟩ := (mod_eq_iff_dvd _ _).1 hcl
-  have hdp : ¬ p ∣ d := by
-    rintro ⟨e, rfl⟩
-    have h1 := (z a - z a').val_lt
-    rw [hd, show p ^ (1 + 1) = p * p by ring] at h1
-    have h2 : e = 0 := by
-      by_contra he
-      have : p * p ≤ p * (p * e) :=
-        Nat.mul_le_mul_left p (Nat.le_mul_of_pos_right p (Nat.pos_of_ne_zero he))
-      lia
-    exact hz (sub_eq_zero.1 ((ZMod.val_eq_zero _).1 (by rw [hd, h2]; simp)))
+  obtain ⟨d, hd, hdp⟩ := exists_val_sub_eq_mul hcl hz
   have hd' : (z a - z a').val = p ^ (1 + 1 - 1) * d := by rw [hd]; simp
   have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
   have key : ∀ r < p, (p : ℂ) * Qc B x y w r a a' = ∑ β ∈ B, cc x y a a' β := by
@@ -396,18 +342,7 @@ theorem gram_colClass_eq_Qc {a a' : ι} (hcl : (z a).val % p = (z a').val % p) {
     (ht : t < p) :
     gram (x := x) (y := y) z w (colClass B w ((t : ℕ) : ZMod (p ^ (1 + 1)))) a a' =
       stdAddChar ((z a - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1)))) * Qc B x y w t a a' := by
-  have h1 : ((t : ℕ) : ZMod (p ^ (1 + 1))).val % p = t := by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le ht (Nat.le_self_pow (by norm_num) p)),
-      Nat.mod_eq_of_lt ht]
-  rw [gram, Qc, colClass, h1, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun β hβ => ?_
-  have hr : red p 1 (w β - ((t : ℕ) : ZMod (p ^ (1 + 1)))) = 0 := by
-    rw [red_eq_zero_iff, pow_one]
-    exact (mod_eq_iff_dvd _ _).1 (by rw [(Finset.mem_filter.1 hβ).2, h1])
-  have h2 : (z a - z a') * (w β - ((t : ℕ) : ZMod (p ^ (1 + 1)))) = 0 :=
-    mul_eq_zero_of_low_of_red ((low_eq_zero_iff _).2 ((mod_eq_iff_dvd _ _).1 hcl)) hr
-  rw [show (z a - z a') * w β = (z a - z a') * ((t : ℕ) : ZMod (p ^ (1 + 1))) by
-    linear_combination h2]
+  rw [gram_colClass_eq hcl, colClass, val_natCast_mod ht, Qc]
 
 /-- **`Q_t² = k Q_t`** on a class of rows modulo `p`. -/
 theorem sum_Qc_mul_Qc (hrow : RowOrth A B x y (1 + 1) z w) (hcol : RowOrth B A y x (1 + 1) w z)
@@ -579,29 +514,10 @@ def PureTwo : Prop :=
 /-- At level 2 the values of `z` in a class modulo `p` are equally often taken. -/
 theorem card_filter_z_mul (hpure : PureTwo A z) (ζ : ZMod (p ^ (1 + 1))) :
     (A.filter fun a => z a = ζ).card * p = (rowClass A z (ζ.val % p)).card := by
-  classical
-  have h0 : ∑ u ∈ (Finset.range (p ^ (1 + 1))).filter (fun u => ¬ p ∣ u), ∑ a ∈ A,
-      stdAddChar ((u : ZMod (p ^ (1 + 1))) * (z a - ζ)) = 0 := by
-    refine Finset.sum_eq_zero fun u hu => ?_
-    rw [show ∑ a ∈ A, stdAddChar ((u : ZMod (p ^ (1 + 1))) * (z a - ζ)) =
-        stdAddChar (-((u : ZMod (p ^ (1 + 1))) * ζ)) *
-          ∑ a ∈ A, stdAddChar ((u : ZMod (p ^ (1 + 1))) * z a) by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun a _ => by
-        rw [← AddChar.map_add_eq_mul]; congr 1; ring, hpure u (Finset.mem_filter.1 hu).2,
-      mul_zero]
-  rw [Finset.sum_comm] at h0
-  simp only [sum_units_stdAddChar, natCast_mul_eq_zero_iff, red_eq_zero_iff, pow_one,
-    sub_eq_zero, Finset.sum_sub_distrib, Finset.sum_ite, Finset.sum_const_zero, add_zero,
-    Finset.sum_const, nsmul_eq_mul] at h0
-  have h1 : (A.filter fun a => p ∣ (z a - ζ).val) = rowClass A z (ζ.val % p) :=
-    Finset.filter_congr fun a _ => by rw [← mod_eq_iff_dvd]
-  rw [h1] at h0
-  have hp0 : ((p : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
-  push_cast at h0
-  have h2 : (p : ℂ) * (((A.filter fun a => z a = ζ).card : ℂ) * p -
-      (rowClass A z (ζ.val % p)).card) = 0 := by linear_combination h0
-  exact_mod_cast sub_eq_zero.1 ((mul_eq_zero.1 h2).resolve_left hp0)
+  have h := mul_sum_filter_eq_of_twist (F := fun _ => 1) (v := z) (fun u hu => by simpa only [mul_one] using hpure u hu) ζ
+  simp only [natCast_mul_sub_eq_zero_iff, Finset.sum_const, nsmul_eq_mul, mul_one] at h
+  rw [mul_comm]
+  exact_mod_cast h
 
 /-- **The fibre bound.** If level 1 is not in the rows, level 2 is: otherwise no value of `y`
 would repeat among the columns, and `p c ≤ b`. -/
@@ -617,28 +533,11 @@ theorem pureTwo_of_not_pureOne (hcol : RowOrth B A y x (1 + 1) w z) {c : ℕ}
     by_contra hbb
     by_cases hcl : (w β).val % p = (w β').val % p
     · exact x_ne_of_not_pureOne hcol hA0 hpA hβ hβ' hbb hcl hyy
-    · apply hP2
-      intro u' hu'
-      have hlow : low p 1 (w β - w β') ≠ 0 := by
-        rw [Ne, low_eq_zero_iff, ← mod_eq_iff_dvd]; exact hcl
-      have hu := isUnit_of_low_ne_zero hlow
-      set u : ℕ := ((u' : ZMod (p ^ (1 + 1))) * ↑(hu.unit⁻¹)).val
-      have huδ : (u : ZMod (p ^ (1 + 1))) * (w β - w β') = u' := by
-        simp only [u, ZMod.natCast_zmod_val, mul_assoc]
-        rw [show (↑(hu.unit⁻¹) : ZMod (p ^ (1 + 1))) * (w β - w β') = 1 from hu.val_inv_mul,
-          mul_one]
-      have hup : ¬ p ∣ u := by
-        intro hpu
-        apply hu'
-        have h1 : low p 1 (u : ZMod (p ^ (1 + 1))) = 0 := by
-          rw [map_natCast]; exact (ZMod.natCast_eq_zero_iff _ _).2 hpu
-        have h2 := congrArg (low p 1) huδ
-        rw [map_mul, h1, zero_mul, map_natCast] at h2
-        exact (ZMod.natCast_eq_zero_iff _ _).1 h2.symm
-      have h := hcol u hup β hβ β' hβ' hbb
-      rw [← h]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [cc, hyy, sub_self, zero_mul, AddChar.map_zero_eq_one, mul_one, ← huδ, mul_assoc]
+    · refine hP2 fun u hu => ?_
+      have h := fun u hu => hcol.twist hβ hβ' hbb u hu
+      simp only [cc, hyy, sub_self, zero_mul, AddChar.map_zero_eq_one] at h
+      simpa only [mul_one] using twist_of_isUnit (isUnit_of_low_ne_zero (by
+        rwa [Ne, low_eq_zero_iff, ← mod_eq_iff_dvd])) h hu
   have hle := Finset.card_le_card_of_injOn y (fun β _ => Finset.mem_coe.2 (Finset.mem_univ _)) hinj
   rw [Finset.card_univ, ZMod.card, hB] at hle
   lia
@@ -734,75 +633,30 @@ theorem erasure (hrow : RowOrth A B x y (1 + 1) z w) (hcol : RowOrth B A y x (1 
       h2 t (Finset.mem_range.1 ht), Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h3
     have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
     exact (mul_eq_zero.1 h3).resolve_left hp0
-  · -- two blocks: the child test at level 2
-    have hdp : ¬ p ∣ (z a - z a').val := by rwa [← mod_eq_iff_dvd]
-    have hd : (z a - z a').val = p ^ (1 + 1 - 2) * (z a - z a').val := by simp
-    set S := ∑ β ∈ B', cc x y a a' β
-    have hfib : ∀ s < p, (p : ℂ) * ∑ β ∈ B.filter (fun β => (w β).val % p = t₀ ∧
-        (w β).val / p = s), cc x y a a' β = S := by
-      intro s hs
-      set w₀ : ZMod (p ^ (1 + 1)) := ((t₀ + p * s : ℕ) : ZMod (p ^ (1 + 1)))
-      have hlt : t₀ + p * s < p ^ (1 + 1) := by
-        rw [show p ^ (1 + 1) = p * p by ring]; nlinarith
-      have hw₀ : w₀.val = t₀ + p * s := by
-        simp only [w₀, ZMod.val_natCast, Nat.mod_eq_of_lt hlt]
-      have h1 := mul_Qj_eq hrow haA ha'A haa (j := 2) (by norm_num) le_rfl hd hdp w₀
-      simp only [Qj, Nat.reduceSub, pow_one, hw₀] at h1
-      have e1 : (B.filter fun β => (w β).val % p ^ 2 = (t₀ + p * s) % p ^ 2) =
-          B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s) := by
-        refine Finset.filter_congr fun β _ => ?_
-        have hv : (w β).val < p ^ 2 := lt_of_lt_of_eq (w β).val_lt (by ring)
-        rw [Nat.mod_eq_of_lt (lt_of_lt_of_eq hlt (by ring)), Nat.mod_eq_of_lt hv]
-        constructor
-        · intro h
-          rw [h]
-          refine ⟨?_, ?_⟩
-          · rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ht₀]
-          · rw [Nat.add_mul_div_left _ _ hp.out.pos, Nat.div_eq_of_lt ht₀, zero_add]
-        · rintro ⟨h1, h2⟩
-          rw [← h1, ← h2, Nat.mod_add_div]
-      have e2 : (B.filter fun β => (w β).val % p = (t₀ + p * s) % p) = B' := by
-        refine Finset.filter_congr fun β _ => ?_
-        rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ht₀]
-      rw [e1, e2] at h1
-      exact h1
-    have hsum : ∑ β ∈ B', stdAddChar (((u : ℕ) : ZMod (p ^ 1)) *
-        ((((z a).val % p : ℕ) : ZMod (p ^ 1)) - (((z a').val % p : ℕ) : ZMod (p ^ 1))) *
-          (((w β).val / p : ℕ) : ZMod (p ^ 1))) * cc x y a a' β =
-        ∑ s ∈ Finset.range p, stdAddChar (s • (((u : ℕ) : ZMod (p ^ 1)) *
-          ((((z a).val % p : ℕ) : ZMod (p ^ 1)) - (((z a').val % p : ℕ) : ZMod (p ^ 1))))) *
-            ∑ β ∈ B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s), cc x y a a' β := by
-      rw [← Finset.sum_fiberwise_of_maps_to (s := B') (t := Finset.range p)
-        (g := fun β => (w β).val / p) (fun β _ => Finset.mem_range.2 (by
-          have hv : (w β).val < p * p := lt_of_lt_of_eq (w β).val_lt (by ring)
-          exact Nat.div_lt_of_lt_mul hv))]
-      refine Finset.sum_congr rfl fun s _ => ?_
-      rw [Finset.mul_sum]
-      have e : B'.filter (fun β => (w β).val / p = s) =
-          B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s) := by
-        rw [Finset.filter_filter]
-      rw [e]
-      refine Finset.sum_congr rfl fun β hβ => ?_
-      rw [(Finset.mem_filter.1 hβ).2.2, nsmul_eq_mul]
-      ring_nf
-    rw [hsum]
-    have hp0 : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
-    rw [Finset.sum_congr rfl fun s hs => by
-      rw [show ∑ β ∈ B.filter (fun β => (w β).val % p = t₀ ∧ (w β).val / p = s),
-          cc x y a a' β = S / p by
-        rw [eq_div_iff hp0, mul_comm]; exact hfib s (Finset.mem_range.1 hs)],
-      ← Finset.sum_mul]
-    have hne : ((u : ℕ) : ZMod (p ^ 1)) *
-        ((((z a).val % p : ℕ) : ZMod (p ^ 1)) - (((z a').val % p : ℕ) : ZMod (p ^ 1))) ≠ 0 := by
-      have hp1 : Fact (p ^ 1).Prime := by rw [pow_one]; exact hp
-      rw [mul_ne_zero_iff]
-      refine ⟨?_, ?_⟩
-      · rw [Ne, ZMod.natCast_eq_zero_iff, pow_one]; exact hu
-      · rw [sub_ne_zero, Ne, ZMod.natCast_eq_natCast_iff', pow_one, Nat.mod_mod, Nat.mod_mod]
-        exact hcl
-    rw [sum_range_stdAddChar_nsmul p (by
-      rw [nsmul_eq_mul, show ((p : ℕ) : ZMod (p ^ 1)) = 0 by
-        rw [pow_one]; exact ZMod.natCast_self p, zero_mul]), ite_eq_right hne, zero_mul]
+  · -- two blocks: the twists by `U`, over one class of columns
+    have hred (t : ZMod (p ^ (1 + 1))) : red p 1 t = ((t.val % p : ℕ) : ZMod (p ^ 1)) := by
+      rw [ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.natCast_eq_natCast_iff', pow_one, Nat.mod_mod]
+    have hclass (β : κ) : red p 1 (w β) = red p 1 (t₀ : ZMod _) ↔ (w β).val % p = t₀ := by
+      rw [hred, hred, ZMod.natCast_eq_natCast_iff', pow_one, Nat.mod_mod, Nat.mod_mod,
+        val_natCast_mod ht₀]
+    have h := sum_filter_twist_eq_zero (hrow.twist haA ha'A haa) ((z a - z a') * (t₀ : ZMod _)) hu
+    simp only [natCast_mul_mul_sub_eq_zero_iff (isUnit_of_low_ne_zero (δ := z a - z a') (by
+      rwa [Ne, low_eq_zero_iff, ← mod_eq_iff_dvd])), hclass] at h
+    set U : ZMod (p ^ (1 + 1)) := (u : ZMod (p ^ (1 + 1))) * (z a - z a') with hU
+    have hU' : red p 1 U = (u : ZMod (p ^ 1)) * ((((z a).val % p : ℕ) : ZMod (p ^ 1)) -
+        (((z a').val % p : ℕ) : ZMod (p ^ 1))) := by
+      rw [hU, map_mul, map_natCast, map_sub, hred, hred]
+    rw [← mul_right_inj' (stdAddChar_ne_zero (U * (t₀ : ZMod (p ^ (1 + 1))))), mul_zero, ← h,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl fun β hβ => ?_
+    have h1 := stdAddChar_mul_mul (N := p ^ (1 + 1)) (M := p ^ 1) (l := p) (pow_succ' p 1)
+      (pow_dvd_pow p (Nat.le_succ 1)) U ((w β).val / p : ℕ)
+    have h2 : w β = (t₀ : ZMod (p ^ (1 + 1))) + ((p * ((w β).val / p : ℕ) : ℤ) : ZMod _) := by
+      conv_lhs => rw [← ZMod.natCast_zmod_val (w β), ← Nat.mod_add_div (w β).val p,
+        (Finset.mem_filter.1 hβ).2]
+      rw [Nat.cast_add, Nat.cast_mul, Int.cast_mul, Int.cast_natCast, Int.cast_natCast]
+    rw [← mul_assoc, ← mul_assoc, ← hU]
+    conv_rhs => rw [h2, mul_add, AddChar.map_add_eq_mul, h1, hU', Int.cast_natCast]
 
 end Erasure
 
@@ -864,8 +718,7 @@ theorem exists_isSpectralPair_of_pureOne_right (hrow : RowOrth A B x y (1 + 1) z
     split_ifs with h1 h2
     · exact h1.symm
     · exact h2.symm
-    · rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le hα (Nat.le_self_pow (by norm_num) p)),
-        Nat.mod_eq_of_lt hα]
+    · exact val_natCast_mod hα
   have haK : a ∈ keptRows A z ρ := Finset.mem_filter.2 ⟨ha, by simp [ρ]⟩
   have ha'K : a' ∈ keptRows A z ρ := by
     refine Finset.mem_filter.2 ⟨ha', ?_⟩
@@ -887,10 +740,7 @@ theorem exists_isSpectralPair_of_pureOne_left (hrow : RowOrth A B x y (1 + 1) z 
     ∃ X : Finset (ZMod b), X.card = c ∧ x a ∈ X ∧ x a' ∈ X ∧ x a ≠ x a' ∧
       ZMod.IsSpectralPair X ((keptRows B w (fun α => ((α : ℕ) : ZMod (p ^ (1 + 1))))).image y) := by
   classical
-  have hρ : ∀ α < p, (((α : ℕ) : ZMod (p ^ (1 + 1)))).val % p = α := fun α hα => by
-    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_lt_of_le hα (Nat.le_self_pow (by norm_num) p)),
-      Nat.mod_eq_of_lt hα]
-  obtain ⟨hcB, hcA, hrow'⟩ := erasure hcol hrow hB hA hc hb hp2 hpA hρ
+  obtain ⟨hcB, hcA, hrow'⟩ := erasure hcol hrow hB hA hc hb hp2 hpA (fun _ => val_natCast_mod)
     (Nat.mod_lt (z a).val hp.out.pos)
   have hrow'' := rowOrth_swap (by rw [hcB, hcA]) hrow'
   obtain ⟨hinj, hsp⟩ := isSpectralPair_image hp2 hcA hcB hc hrow''
