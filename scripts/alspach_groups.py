@@ -376,6 +376,10 @@ def beside_index_two(c: Choice) -> bool:
     return c.index == 2 and c.t in c.mult[c.s]
 
 
+def half(c: Choice) -> bool:
+    return c.index == 2
+
+
 def three_index_two(c: Choice) -> bool:
     return c.index == 2 and all(2 * len(c.mult[p]) == c.g.size for p in (c.r, c.t)) and \
         c.r not in c.mult[c.s]
@@ -424,6 +428,7 @@ HERE = {
     "BesideNoteClock.lean: two steps of order 4 in a group of 8, even index": group_of_eight,
     "IndexTwoAll.lean: three steps of index 2": three_index_two,
     "IndexTwoBeside.lean: a step of index 2, another among its multiples": beside_index_two,
+    "IndexTwoOutside.lean: a step of index 2, whatever the others": half,
     "IndexThree.lean: a step of index 3, neither of the others among its multiples": index_three,
     "IndexThree.lean: a step of odd index, at most that of t, and r a multiple of t": beside_odd_step,
     "ThreeOfIndexThree.lean: three steps of index 3": three_index_three,

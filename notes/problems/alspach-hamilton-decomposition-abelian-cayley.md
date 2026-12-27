@@ -370,6 +370,15 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Odd order*: a step with neither of the others among its multiples has index 3, or 5 or more, and serves. If there is none, one step has both others among its multiples and generates.
   - *Count* (non-cyclic groups up to 200 elements): 1 996 choices were left with conditions on numbers, 1 419 are now. All have even order: 904 have a step of index 2 with neither of
     the others among its multiples, and in the other 515 every step has even index 4 or more and twice another step among its multiples.
+- **Every step of index 2** (`IndexTwoOutside.lean`, `IndexTwo.isHamiltonDecomposableInto_of_half`), in any finite commutative group: `±a`, `±b`, `±c` are six different elements that generate
+  it and `a` has index 2. Three Hamilton cycles, with no other condition. The new part is when neither `b` nor `c` is a multiple of `a` (`..._of_outside`).
+  - Let `H` be the subgroup of `b` and `c`, of index `x`. If one of them has three classes or more in `H`, `LiftedIndexFive.lean` applies to it. Otherwise both generate `H`, or each
+    generates a half of it, and `a` makes two tours.
+  - *An even number of layers*: `EvenLayers.lean`. *An odd number*: one exchange more is needed, on two edges of a layer that `x a` takes to one another. When each step generates a half, `x a`
+    is in neither, and three switched squares give the two edges (`ColumnTours.hasPair_of_third_half`), with the third square of `ThreeSquares.lean`.
+  - *A trap in the search*: asking that no two squares share a corner leaves out `c = ±b + j` with `2 j = 0`. Two squares may share a corner when it lies on the first step of one and on the
+    second of the other, and `Valid` allows it.
+  - *Count* (non-cyclic groups up to 200 elements): 515 choices are left with conditions on numbers, the last kind above.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
@@ -754,9 +763,8 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   neighbours and generate the group. The *index* of a step is the number of classes modulo its multiples.
   - *Proved at every size*, in any finite commutative group unless said:
     - every note clock (`EvenNoteClock.lean`, `OddNoteClock.lean`), and every group where one step generates (`DeanSix.lean`);
-    - a step of index 2, when the two others generate the group (`IndexTwoGroups.lean`, `IndexTwoAll.lean`);
+    - **every step of index 2** (`IndexTwoOutside.lean`, with `IndexTwoGroups.lean`, `IndexTwoAll.lean` and `IndexTwoBeside.lean`);
     - **a step of index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFive.lean`; it holds the four items after the next one);
-    - **a step of index 2 with another among its multiples** (`IndexTwoBeside.lean`);
     - **a step of index 3 with neither of the others among its multiples, and every group of odd order** (`IndexThree.lean`);
     - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
     - a step of even index 4 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`, `LiftedIndexFour.lean`);

@@ -16,6 +16,7 @@ of `b`. Such a `y` exists: go through the odd multiples of `b` from one side of 
 the other. They start in one piece of the tours of `a` and end in the other, so two in a row are in
 different pieces (`exists_step`).
 
+* `exists_three`: the three squares, for a second one at any odd multiple of `a` but `a` and `-a`.
 * `hasOpposite_of_mem`: then `s` takes an edge of the first cycle to one passed in the opposite way.
 * `isHamiltonDecomposableInto_of_layers_double_even`: six neighbours, an even number `x` of layers,
   and up to `2 x` steep tours.
@@ -357,23 +358,29 @@ theorem exists_even [Finite A] {M : ℕ} (hM : addOrderOf a = 2 * M)
   have := even_of_mem hb na hx'
   exact ⟨j / 2, by omega, by congr 1; omega⟩
 
-/-- **A pair of edges passed in opposite ways**, when the multiples of each step are half of the
-group, not the same half, and `s`, other than `0` and `-2 a`, is in both. -/
-theorem hasOpposite_of_mem' [Finite A] (st : Steps a b)
+/-- The multiples of `a` are even in number when those of `b` are half of the group, without `a`. -/
+theorem exists_order [Finite A] (hb : (AddSubgroup.zmultiples b).index = 2)
+    (na : a ∉ AddSubgroup.zmultiples b) : ∃ M, addOrderOf a = 2 * M := by
+  have := even_of_mem hb na (j := addOrderOf a) (by
+    rw [addOrderOf_nsmul_eq_zero]; exact zero_mem _)
+  exact ⟨addOrderOf a / 2, by omega⟩
+
+/-- **The third square.** The multiples of each step are half of the group, not the same half. With
+squares at `0` and at an odd multiple of `a`, other than `a` and `-a`, there is a third one that
+leaves each colour in one tour. -/
+theorem exists_three [Finite A] (st : Steps a b)
     (ha : (AddSubgroup.zmultiples a).index = 2) (hb : (AddSubgroup.zmultiples b).index = 2)
-    (na : a ∉ AddSubgroup.zmultiples b) (nb : b ∉ AddSubgroup.zmultiples a) {s : A}
-    (sa : s ∈ AddSubgroup.zmultiples a) (sb : s ∈ AddSubgroup.zmultiples b) (s0 : s ≠ 0)
-    (s2 : s + 2 • a ≠ 0) : HasOpposite a b s := by
+    (na : a ∉ AddSubgroup.zmultiples b) (nb : b ∉ AddSubgroup.zmultiples a) {M e : ℕ}
+    (hM : addOrderOf a = 2 * M) (e0 : 0 < e) (e1 : e + 1 < M) :
+    ∃ k k', Three a b (2 * M) k k' (2 * e + 1) ∧ Valid a b (three a b k (2 * e + 1)) ∧
+      (switched a b (three a b k (2 * e + 1))).Connected ∧
+      (switched b a (three a b k (2 * e + 1))).Connected := by
   have ord : addOrderOf b = addOrderOf a := by
     have h1 := AddSubgroup.card_mul_index (AddSubgroup.zmultiples a)
     have h2 := AddSubgroup.card_mul_index (AddSubgroup.zmultiples b)
     rw [Nat.card_zmultiples, ha] at h1
     rw [Nat.card_zmultiples, hb] at h2
     omega
-  obtain ⟨M, hM⟩ : ∃ M, addOrderOf a = 2 * M := by
-    have := even_of_mem hb na (j := addOrderOf a) (by
-      rw [addOrderOf_nsmul_eq_zero]; exact zero_mem _)
-    exact ⟨addOrderOf a / 2, by omega⟩
   have hM' : addOrderOf b = 2 * M := ord.trans hM
   have pa : (2 * M) • a = 0 := by rw [← hM]; exact addOrderOf_nsmul_eq_zero a
   have pb : (2 * M) • b = 0 := by rw [← hM']; exact addOrderOf_nsmul_eq_zero b
@@ -408,16 +415,6 @@ theorem hasOpposite_of_mem' [Finite A] (st : Steps a b)
       rw [← sub_eq_iff_eq_add] at h
       rw [← h]
       exact sub_mem (AddSubgroup.nsmul_mem_zmultiples a i) (AddSubgroup.nsmul_mem_zmultiples a j))
-  -- the second square, at `s + a`
-  obtain ⟨e, he, rfl⟩ := exists_even hM hb na sa sb
-  have e0 : 0 < e := by
-    rcases Nat.eq_zero_or_pos e with rfl | h
-    · simp at s0
-    · exact h
-  have e1 : e + 1 < M := by
-    by_contra h
-    refine s2 ?_
-    rw [← add_smul, show 2 * e + 2 = 2 * M by omega, pa]
   obtain ⟨p, hp, ep⟩ := exists_even hM' ha nb (two_a e) (mul_a _)
   obtain ⟨q, hq, eq⟩ := exists_even hM' ha nb (two_a (e + 1)) (mul_a _)
   have p0 : 0 < p := by
@@ -477,8 +474,29 @@ theorem hasOpposite_of_mem' [Finite A] (st : Steps a b)
   have k1 := T.connected
   have k2 := T'.connected
   rw [same] at k2
-  have valid := T.valid (by omega) (by omega)
-  have e₁ := sup_switched (S := three a b (2 * ρ i) (2 * e + 1)) st
+  exact ⟨_, _, T, T.valid (by omega) (by omega), k1, k2⟩
+
+/-- **A pair of edges passed in opposite ways**, when the multiples of each step are half of the
+group, not the same half, and `s`, other than `0` and `-2 a`, is in both. -/
+theorem hasOpposite_of_mem' [Finite A] (st : Steps a b)
+    (ha : (AddSubgroup.zmultiples a).index = 2) (hb : (AddSubgroup.zmultiples b).index = 2)
+    (na : a ∉ AddSubgroup.zmultiples b) (nb : b ∉ AddSubgroup.zmultiples a) {s : A}
+    (sa : s ∈ AddSubgroup.zmultiples a) (sb : s ∈ AddSubgroup.zmultiples b) (s0 : s ≠ 0)
+    (s2 : s + 2 • a ≠ 0) : HasOpposite a b s := by
+  obtain ⟨M, hM⟩ := exists_order hb na
+  -- the second square, at `s + a`
+  obtain ⟨e, he, rfl⟩ := exists_even hM hb na sa sb
+  have e0 : 0 < e := by
+    rcases Nat.eq_zero_or_pos e with rfl | h
+    · simp at s0
+    · exact h
+  have e1 : e + 1 < M := by
+    by_contra h
+    refine s2 ?_
+    rw [← add_smul, show 2 * e + 2 = 2 * M by omega, ← hM]
+    exact addOrderOf_nsmul_eq_zero a
+  obtain ⟨k, k', T, valid, k1, k2⟩ := exists_three st ha hb na nb hM e0 e1
+  have e₁ := sup_switched (S := three a b k (2 * e + 1)) st
   have key : ∀ {K}, K ≤ circulantGraph {a, b} → (∀ x, (K.neighborSet x).encard = 2) →
       K.Connected → PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {a, b}) K :=
     fun h1 h2 h3 =>
@@ -487,8 +505,8 @@ theorem hasOpposite_of_mem' [Finite A] (st : Steps a b)
   have c1 := key (e₁ ▸ le_sup_left) (encard_neighborSet st valid) k1
   have c2 := key (e₁ ▸ le_sup_right) (encard_neighborSet st.symm valid.symm) k2
   obtain ⟨f, N, R⟩ := exists_isRun c1
-  refine ⟨fun r => bif r then switched b a (three a b (2 * ρ i) (2 * e + 1)) else
-    switched a b (three a b (2 * ρ i) (2 * e + 1)), ?_, disjoint_switched st, e₁, f, N, ?_⟩
+  refine ⟨fun r => bif r then switched b a (three a b k (2 * e + 1)) else
+    switched a b (three a b k (2 * e + 1)), ?_, disjoint_switched st, e₁, f, N, ?_⟩
   · rintro (_ | _)
     exacts [c1, c2]
   have g1 : a + (2 * e) • a = (2 * e + 1) • a := by rw [succ_nsmul, add_comm]

@@ -108,6 +108,7 @@ public import MusicConjectures.Paths.IndexTwoColumns
 public import MusicConjectures.Paths.IndexTwoEven
 public import MusicConjectures.Paths.IndexTwoGroups
 public import MusicConjectures.Paths.IndexTwoNoteClock
+public import MusicConjectures.Paths.IndexTwoOutside
 public import MusicConjectures.Paths.IndexTwoPairs
 public import MusicConjectures.Paths.IndexTwoRows
 public import MusicConjectures.Paths.LiftedThree

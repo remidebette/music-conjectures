@@ -138,6 +138,30 @@ theorem mem_of_double (hs : (AddSubgroup.zmultiples s).index = 3)
 
 variable [Finite A]
 
+/-- When `H` is the multiples of `t`, `x s` is one of them, `c t`, `x` being the index of `H`, and `gcd c N` is the number of classes of `x s` in `H`. -/
+theorem exists_shift {H : AddSubgroup A} (hH : AddSubgroup.zmultiples t = H) :
+    ∃ c, c • t = H.index • s ∧
+      Nat.gcd c (addOrderOf t) = (AddSubgroup.zmultiples (H.index • s)).relIndex H := by
+  classical
+  have mem : H.index • s ∈ H := H.nsmul_index_mem s
+  obtain ⟨c', hc'⟩ := AddSubgroup.mem_zmultiples_iff.1 (hH.symm ▸ mem : H.index • s ∈ AddSubgroup.zmultiples t)
+  have N0 : 0 < addOrderOf t := addOrderOf_pos t
+  set N := addOrderOf t with hN
+  have hc : (c' % N).toNat • t = H.index • s := by
+    have : ((c' % N).toNat : ℤ) = c' % N := Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega))
+    rw [← hc', ← natCast_zsmul, this, hN, mod_addOrderOf_zsmul]
+  generalize (c' % N).toNat = c at hc
+  refine ⟨c, hc, ?_⟩
+  have cardH : Nat.card H = N := by rw [← hH]; exact Nat.card_zmultiples t
+  have h1 := AddSubgroup.relIndex_mul_card (AddSubgroup.zmultiples (H.index • s)) H
+  rw [inf_eq_left.2 (AddSubgroup.zmultiples_le.2 mem), Nat.card_zmultiples, cardH, ← hc,
+    addOrderOf_nsmul, ← hN, Nat.gcd_comm] at h1
+  rw [← hc]
+  have h2 := Nat.div_mul_cancel (Nat.gcd_dvd_right c N)
+  have h3 : 0 < N / Nat.gcd c N := Nat.div_pos (Nat.le_of_dvd N0 (Nat.gcd_dvd_right c N))
+    (Nat.gcd_pos_of_pos_right c N0)
+  exact (Nat.eq_of_mul_eq_mul_right h3 (by rw [h1, mul_comm, h2])).symm
+
 /-- **Layers that are the multiples of one step**: `r` is a multiple of `t`, and `s` has odd index,
 3 or more and at most the index of `t`. The graph splits into three Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_cyclic_layer (six : SixSteps s r t)
@@ -170,18 +194,8 @@ theorem isHamiltonDecomposableInto_of_cyclic_layer (six : SixSteps s r t)
   set N := addOrderOf t with hN
   have cardH : Nat.card H = N := Nat.card_zmultiples t
   have N0 : 0 < N := addOrderOf_pos t
-  have mem : H.index • s ∈ H := H.nsmul_index_mem s
-  classical
-  obtain ⟨c, hcN, hc⟩ : ∃ c < N, c • t = H.index • s := by
-    simpa using mem_zmultiples_iff_mem_range_addOrderOf.1 mem
-  have gcd : Nat.gcd c N = (AddSubgroup.zmultiples s).index := by
-    have h1 := AddSubgroup.relIndex_mul_card (AddSubgroup.zmultiples (H.index • s)) H
-    rw [rel, inf_eq_left.2 (AddSubgroup.zmultiples_le.2 mem), Nat.card_zmultiples, cardH, ← hc,
-      addOrderOf_nsmul, ← hN, Nat.gcd_comm] at h1
-    have h2 := Nat.div_mul_cancel (Nat.gcd_dvd_right c N)
-    have h3 : 0 < N / Nat.gcd c N := Nat.div_pos (Nat.le_of_dvd N0 (Nat.gcd_dvd_right c N))
-      (Nat.gcd_pos_of_pos_right c N0)
-    exact (Nat.eq_of_mul_eq_mul_right h3 (by rw [h1, mul_comm, h2])).symm
+  obtain ⟨c, hc, gcd⟩ := exists_shift (s := s) H'.symm
+  rw [rel, ← hN] at gcd
   have gen' : AddSubgroup.closure {s, t} = ⊤ := by
     rw [eq_top_iff, ← gen, AddSubgroup.closure_le]
     have mt : H ≤ AddSubgroup.closure {s, t} :=
