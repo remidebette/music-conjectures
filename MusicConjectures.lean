@@ -240,6 +240,7 @@ public import MusicConjectures.Chords.BCIConference
 public import MusicConjectures.Chords.BCIConferenceSixty
 public import MusicConjectures.Chords.BCITwoParts
 public import MusicConjectures.Chords.BCIFourPQ
+public import MusicConjectures.Chords.BCIWeylCells
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration
