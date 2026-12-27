@@ -107,8 +107,8 @@ entries and the factor ℤ/4 (§4).
   self-conjugate prime test rule out 129. Left: (70, 24, 8), (141, 36, 9), (154, 18, 2),
   (177, 33, 6), (276, 100, 36), (286, 96, 32), (330, 141, 60), (345, 129, 48), (351, 126, 45),
   (429, 108, 27), (441, 56, 7), (448, 150, 50), (465, 145, 45), (495, 39, 3). Of these, 70 and
-  154 notes are ruled out in Lean by multipliers (`MusicConjectures/Chords/BCIDifferenceSets.lean`,
-  `onlyTrivialDifferenceSets_70`, `_154`), and 286 falls on paper by the multiplier 2. These small
+  154 notes are ruled out in Lean by multipliers (`onlyTrivialDifferenceSets_70`,
+  `onlyTrivialDifferenceSets_154`), and 286 falls on paper by the multiplier 2. These small
   cases are known in the literature (L. D. Baumert, *Cyclic Difference Sets*, Lecture Notes in
   Math. 182, Springer (1971); D. M. Gordon's tables), so this is a check, not a new result.
 - **Lemma R** in Lean (a prime dividing both v and k − λ, under the self-conjugacy hypothesis)
