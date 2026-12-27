@@ -16,6 +16,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
 | the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_A` (`BCIPSL`) |
+| the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
@@ -221,6 +222,22 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
     Without the inverse transpose, `n < e k^d`. This excludes `e ≥ 2`. For `e = 1` and `p` odd, `n < q^(d−1)`. For `e = 1` and `p = 2`, `c^(q−1)` is in `T` and is an odd permutation, which is impossible as `T` is simple.
     With the inverse transpose, `n` is even. If `σ² = 1`, `c²` is an isometry of a bilinear or of a hermitian form, and its order is about `q^(d/2)` at most, up to small factors.
   - *Small cases* (`BCIPSLArithmetic`): the bounds leave finitely many `(d, q)`. For these, no `n` between the bounds has `n(n − 1)` and the squares of its primes dividing the order of `Aut T`.
+- *The other groups of Lie type.* If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all (`simplePrimeOnce_of_orderOf_lt_index`, `BCIMaximumOrder`):
+  `T` is transitive, so `n` is the index of a subgroup, and it is the order of `c`.
+  - *Interim, by one theorem.* S. Guest, J. Morris, C. E. Praeger and P. Spiga, Trans. Amer. Math. Soc. 367 (2015), 7665–7694, Theorem 1.2: four times the largest order of an automorphism is less than the least index of a proper subgroup,
+    but for alternating groups, `PSL(d, q)`, six sporadic groups, `PSU(3, 3)`, `PSU(3, 5)`, `PSU(4, 3)`, `PSp(4, 3) = PSU(4, 2)`, `PSp(6, 2)` and `PSp(8, 2)`. As a hypothesis (`MaximumOrderBound`), it leaves these last six groups
+    (`bciNoteClockConjecture_of_maximumOrderBound`). Its proof uses the classification, the known least indices and computer calculations. It is meant to be replaced, family by family.
+  - *What a proof needs, for each family*, with a field of `q = p^f` elements:
+    (1) the automorphisms: an inner or diagonal one, after one of the field or of the diagram;
+    (2) a lower bound for the index of a proper subgroup;
+    (3) an upper bound for the order of an inner or diagonal automorphism, about `(q + 1)^r` times a power of `p`, `r` the rank, and the same over smaller fields for the others (as in `BCIPSLOrders`).
+    Since `n` is almost squarefree, the power of `p` counts at most once if `p` is odd, and at most as 4 if `p = 2`.
+  - *Unitary and symplectic groups.* Tau Ceti gives them as groups of matrices. (2) follows from the characters of a group of transvections or of a larger unipotent subgroup, and (3) from `ReciprocalOrder.lean`.
+  - *Orthogonal groups* of dimension `N ≥ 7`. For (2), at least about `q^(N−3)`, by the characters of the unipotent radical of the stabiliser of a singular line. For (3), `ReciprocalOrder.lean` gives `4p(q + 1)^(N/2)` at most. (1) is missing.
+  - *Exceptional groups.* (2) V. Landazuri and G. M. Seitz, J. Algebra 32 (1974), 418–443, gives more than is needed. (1) R. Steinberg, Canad. J. Math. 12 (1960), 606–615. (3) is the orders of the maximal tori, at most `(q + 1)^r`, and the exponent of a Sylow `p`-subgroup.
+  - *In public Lean code*, by its file names and statements: Axiom Math's CFSG and LeanEval-solutions (Apache-2.0) have (1) for the classical groups, in the form of bounds on the outer automorphisms.
+    For (2) they have `q^r ≤ 4 m²` for `PSp(2r, q)`, `q^(d−1) ≤ 4 m²` for `PSU(d, q)`, `q^r ≤ 4 m²` for the orthogonal groups of rank `r`, and `m ≥ q/2` for the exceptional ones with `q > 10`, `m` the index.
+    These are about the square root of what is needed here, or less. No file on (3) was found.
 - `T = A_m`: proved in Lean (`simplePrimeOnce_alternatingGroup`, `BCIAlternating`). Let `m ≥ 9`, and `r` a prime with `m/2 < r ≤ m` (Bertrand). If `r` does not divide `n`, it divides the order of the
   stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
   (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.
