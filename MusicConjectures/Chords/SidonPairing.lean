@@ -246,10 +246,10 @@ private theorem exists_injOn_of_card_le {α β : Type*} [DecidableEq α] (X : Fi
   refine ⟨fun x => if hx : x ∈ X then e ⟨x, hx⟩ else b₀, ?_, ?_⟩
   · intro x hx x' hx' hxx
     rw [mem_coe] at hx hx'
-    simp only [dif_pos hx, dif_pos hx'] at hxx
+    simp only [hx, hx', ↓reduceDIte] at hxx
     exact congrArg Subtype.val (e.injective hxx)
   · intro x hx
-    simp only [dif_pos hx]
+    simp only [hx, ↓reduceDIte]
     exact mem_coe.1 (he (Set.mem_range_self _))
 
 /-- **A finite field as pairing coordinate.** Let `X ⊆ K` and `Y ⊆ H` be Sidon sets in the sense
