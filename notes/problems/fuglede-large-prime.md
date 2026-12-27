@@ -139,7 +139,8 @@ With these, the following lengths have common complements.
 
 Not settled here: 360, for the size 30. Digits would need `40 < 3 · 10` (for `p = 3`) or `72 < 5 · 6` (for
 `p = 5`). Those sets tile by a tree of cases that gives a complement for each set, not one for a
-spectrum. Lemma 4 would ask for 90 onsets on 1080 pulses and 60 on 720, which are open here.
+spectrum. Lemma 4 would ask for 90 onsets on 1080 pulses and 60 on 720, which are open here. The Lean project of `Er1c0v0` listed below states a common complement for
+this size (`p^a q^b r^n`, sets of size `pqr`), so 360 would follow from it; it is not used here.
 
 A search over every set for 12, 18, 20, 24, 28 and 30 pulses finds the same levels for all the sets with
 a common spectrum.
@@ -260,8 +261,11 @@ Our theorems against these:
 | `p^a m`, `m` square-free; `p^e q^a m` under Uyar's inequality; so 270, 378, 700 | Uyar A, C | the same results |
 | `36 q` | `p²q²r` (kbtit25) | theirs is more general |
 | `2^a p q²`, `p < q`, `q > 2^(a-1)` | none found | neither contains the other: Uyar C asks for `q > 2^a`, so it misses 600 and 1176, but has more square-free factors. Andersen's Thm 6 (not in Lean) has the same inequality; for all sizes it also asks for `p > q² + q - 2`, so not `p < q` |
-| 360 | none found | |
+| 360 | the size 30: `Er1c0v0`, `all_powers_common` | the only size our general steps leave is `30 = 2·3·5`, a case of their theorem on sets of size `pqr`, which also gives a common complement. For the length 360 as a whole we found nothing |
 | `M m`, `m` square-free, `M < r · R(M)` for its primes `r` | none found | neither: Uyar A and C have it for `M` with at most one repeated prime or inside the inequality, with no condition on `m`; kbtit25 has `p²q²r`; none for `M = 72` |
+
+The same theorem covers the sizes 42 on 504 and 66 on 792, the only ones that the steps of
+`scripts/fuglede_three_primes.py` leave open on `72 q` pulses for `5 < q ≤ 23`.
 
 A possible replacement: the descent past an odd prime that does not divide the size (Liang's
 `automatic_prime_step_descent`, or Uyar's projection) for `SpectralUnusedPrimePower.lean`. None of
