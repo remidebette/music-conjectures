@@ -11,20 +11,17 @@ A. Meyerowitz, J. Algebra 212 (1999), Thm A p. 2 of arXiv:math/9802122).
 
 ## Statement
 
-Say that `n` is *good* when every nonempty spectral set of `ℤ/n` satisfies (T1) and (T2).
+Say that `n` has *common complements* when, for each `Λ`, all the nonempty sets of `ℤ/n` with
+spectrum `Λ` have one tiling complement in common. (In particular every spectral set tiles.)
 
-**One large prime.** Let `q` be a prime and `M < q`. Suppose that
+**Base.** A length with at most two prime factors has common complements.
 
-- (H1) for every prime `p` with `p² ∣ M`, the nonempty spectral sets of `ℤ/pM` satisfy (T1);
-- (H2) `M` is good.
+**One large prime.** Let `q` be a prime and `M < q`. If `M` has common complements, so does `qM`.
 
-Then `qM` is good.
-
-Both hypotheses hold when `M` has at most two prime factors (`SpectralTwoPrimes.lean`). A tile is
-spectral when at most two primes are squared in the length. So **Fuglede's conjecture holds on
-`M q` pulses for every `M` with at most two prime factors and every prime `q > M`**; `72 q` with
-`q > 72` is the case `M = 72`, and the size `6 q` plays no special part. For several large primes,
-see "Several large primes" below.
+A tile is spectral when at most two primes are squared in the length. So **Fuglede's conjecture
+holds on `M q` pulses for every `M` with at most two prime factors, to any powers, and every prime
+`q > M`**; `72 q` with `q > 72` is the case `M = 72`. For several large primes, see "Several large
+primes" below.
 
 ## Interleaving
 
@@ -45,15 +42,19 @@ spectrum the set of the `λ + M t`, `λ` in `Λ` and `0 ≤ t < p`.
 number times the sum over `X_j` at `λ - λ'`, which is zero if `λ ≠ λ'`. If `λ = λ'`, it is `|Λ|`
 times the sum of the `p`-th roots of unity to the power `t - t' ≠ 0`. ∎
 
-**Lemma 3 (equal levels).** Let `X`, `Y` be sets of `ℤ/M` with a common spectrum, `p` a prime
-dividing `M`, and suppose (H1) for `p` if `p² ∣ M`, and (H2). Then `Φ_(p^i)` divides `X(T)` if and only if it divides
-`Y(T)`, for `p^i ∣ M`, `i ≥ 1`.
-*Proof.* If `p² ∤ M`, the only level is `Φ_p`, and by (T1) it divides `X` exactly when `p` divides
-`|X| = |Y|`. If `p² ∣ M`, take `X_0 = X` and `X_j = Y` for the other `j`. Then `L` is spectral, of size `p |X|`, and
+**Lemma 3 (equal levels).** Let `X`, `Y` be nonempty sets of `ℤ/M` with a common spectrum and `p` a
+prime dividing `M`, and suppose that the spectral sets of `ℤ/pM` satisfy (T1). Then `Φ_(p^i)`
+divides `X(T)` if and only if it divides `Y(T)`, for `p^i ∣ M`, `i ≥ 1`.
+*Proof.* Take `X_0 = X` and `X_j = Y` for the other `j`. Then `L` is spectral, of size `p |X|`, and
 by (T1) exactly `v_p(|X|) + 1` of the `Φ_(p^i)`, `i ≥ 1`, divide it. One is `Φ_p`; each other one is
 `Φ_(p^(i+1)) = Φ_(p^i)(T^p)` with `i ≥ 1`, so `Φ_(p^i)` divides both `X` and `Y`. So at least
 `v_p(|X|)` of them divide both. But at most `v_p(|X|)` divide `X`, as each contributes a factor `p`
 to `X(1)`, and the same for `Y`. ∎
+
+**Proof of the base.** Let `M` have at most two prime factors. So has `pM` for `p ∣ M`, and the
+spectral sets of both satisfy (T1) and (T2) (`SpectralTwoPrimes.lean`). By Lemma 3 all the nonempty
+sets with spectrum `Λ` have the same prime-power divisors `Φ_s`. Under (T1) and (T2) the standard
+complement of Coven and Meyerowitz completes a set to a tiling, and it depends only on these `s`. ∎
 
 ## One class of the spectrum serves for all
 
@@ -74,46 +75,35 @@ interleaving of `q` sets `X_0, …, X_(q-1)` of `ℤ/M`.
 
 So the image of `C` in `ℤ/M` is a spectrum of every `X_j`.
 
+The class `C` is chosen from `B` alone, so its image serves for every set with spectrum `B`.
+
 ## End of the proof
 
-By Lemma 3 the prime powers `s ∣ M`, `s > 1`, with `Φ_s ∣ X_j` are the same for all `j`; let `Z` be
-their set. For `s` in `Z`, `Φ_s ∣ A(T)`; also `Φ_q ∣ A(T)`. By (T1) for `X_0` these account for the
-whole of `|A| = q m`: this is (T1) for `A`, and no other `Φ_s` with `s` a prime power divides `A(T)`.
-For (T2), let `S` be a set of powers of different primes in `Z`, with product `d`. By (T2), `Φ_d`
-divides every `X_j`, so `Φ_d(T^q) = Φ_d Φ_(dq)` divides `A(T)`. ∎
+Let `Λ` be nonempty in `ℤ/qM`, `q > M`, and let `M` have common complements.
 
-This was for `q ∣ |A|`. If `q` does not divide `|A|` and `q` is odd, the reduction of `A` modulo `M`
-is one to one and its image is spectral in `ℤ/M` (`SpectralUnusedPrimePower.lean`), so it satisfies
-(T1) and (T2). For `d ∣ M`, `Φ_d` divides the mask of `A` exactly when it divides the mask of the
-image; the sizes are the same, so by (T1) `A` has no other prime-power divisor, and (T1) and (T2)
-hold for `A`. If `q = 2`, then `M = 1`, and `2` is good.
+- If `q ∣ |Λ|`, the image `Λ'` of the class `C` is a spectrum of every `X_j` of every set `A` with
+  spectrum `Λ`. Let `D` be the common complement for `Λ'` in `ℤ/M`. Then `qD` is a complement of
+  each `A`: an element `j + q y` of `ℤ/qM` is `(j + q x) + q d`, where `y = x + d` with `x` in `X_j`
+  and `d` in `D`, and the sizes agree.
+- If `q ∤ |Λ|` and `q` is odd, the reduction of `A` modulo `M` is one to one, and its image has a
+  spectrum that depends on `Λ` only (`SpectralUnusedPrimePower.lean`). The preimage of the common
+  complement of these images is a complement of each `A`.
+- If `q = 2`, then `M = 1`, and the base applies. ∎
 
 ## Several large primes
 
-The step can be repeated: its conclusion is (H2) for the next one. (H1) has to be carried along.
+The conclusion is the hypothesis for the next prime, so the step repeats. Let `M` have at most two
+prime factors, and let `q_1, …, q_k` be primes with
 
-**Theorem.** Let `M` be a length, `B ≥ 1` a bound for the primes `p` with `p² ∣ M`, and suppose
-that `cM` is good for every `c` whose prime factors `p` all have `p² ∣ M`. Let `q_1, …, q_k` be
-primes with
+    q_j > M · q_1 ⋯ q_(j-1)      (j = 1, …, k).
 
-    q_j > B^(k-j) · M · q_1 ⋯ q_(j-1)      (j = 1, …, k).
+Then `M q_1 ⋯ q_k` has common complements. Each `q_j` is larger than the product before it, so it
+divides the length once: the primes squared in the length are those of `M`, at most two. So
+**Fuglede's conjecture holds on `M q_1 ⋯ q_k` pulses**.
 
-Then `M q_1 ⋯ q_k` is good.
-
-*Proof.* By induction on `k`, prove that `c M q_1 ⋯ q_k` is good for every such `c` when
-`q_j > c · B^(k-j) · M · q_1 ⋯ q_(j-1)` for all `j`. For `k = 0` it is the hypothesis. For `k`, put
-`N = c M q_1 ⋯ q_(k-1)`; the growth condition for `j = k` is `q_k > N`. `N` is good by induction,
-as `B^(k-1-j) ≤ B^(k-j)`. If `p² ∣ N`, then `p² ∣ M`: each `q_j` is larger than the product before
-it, so it divides `N` once, and the prime factors of `c` have their square in `M`. So `p ≤ B`,
-`pc` is again allowed, `p c B^(k-1-j) ≤ c B^(k-j)`, and `pN` is good by induction. The step applies
-to `N` and `q_k`. ∎
-
-- When `M` has at most two prime factors, `cM` has the same ones, so the hypothesis holds. At most
-  two primes are squared, so **Fuglede's conjecture holds on `M q_1 ⋯ q_k` pulses** under the
-  growth condition. For `M = 72`, `B = 3`: `72 q r` with `q > 216` and `r > 72 q`.
-- When `M` is square-free, `B = 1` and the condition is `q_j > M q_1 ⋯ q_(j-1)`. With `M = 1` this
-  is Somlai's case of rapidly growing primes.
-- The factor `B^(k-j)` is the price of (H1): each step asks for (T1) on a cycle `p` times longer.
+- For `M = 72`: `72 q r` with `q > 72` and `r > 72 q`.
+- With `M = 1` this is Somlai's case of rapidly growing primes, with his condition.
+- At most two primes are squared, so the spectral sets of these lengths also satisfy (T1) and (T2).
 - The argument only counts, and uses divisibility by cyclotomic polynomials. It never needs a prime
   to exist in a given residue class, so no form of the Riemann hypothesis would help it.
 
@@ -123,29 +113,14 @@ The question left open by the first sketch (do two sets of 6 onsets on 72 pulses
 spectrum have the same levels?) is Lemma 3 with `M = 72`. It is proved by hand for every `M` with at
 most two prime factors, so no table is needed.
 
-## A weaker growth condition (by hand, not in Lean)
+## The common complement and a known criterion
 
-Say that `n` has *common complements* when, for each `Λ`, all the sets of `ℤ/n` with spectrum `Λ`
-have one tiling complement in common. If `M` has them and `q > M` is a prime, so does `qM`:
-
-- If `q ∣ |Λ|`, the class `C` above depends on `Λ` only, and is a spectrum of every voice of every
-  set with spectrum `Λ`. A common complement of all these voices, placed on the multiples of `q`,
-  is a complement of all the sets.
-- If `q ∤ |Λ|` and `q` is odd, the images modulo `M` have a spectrum that depends on `Λ` only, and
-  the preimage of their common complement serves. If `q = 2`, then `M = 1`.
-
-A length with at most two prime factors has common complements, by Lemma 3 and the standard
-complement of Coven and Meyerowitz, which depends only on the levels. So the powers of `B` would go:
-`q_j > M q_1 ⋯ q_(j-1)` would be enough, and `72 q r` would need `q > 72` and `r > 72 q` only. This
-is a sketch: it is not checked in Lean. It gives spectral implies tile; the converse is as above.
-
-**Relation to a known criterion.** B. Farkas, M. Matolcsi, P. Móra (2006), Prop. 4 p. 5: a set `S`
-with `|S| = n/|Λ|`, no difference of which is a zero of the transform of `Λ`, is a complement of
+B. Farkas, M. Matolcsi, P. Móra (2006), Prop. 4 p. 5: a set `S` with `|S| = n/|Λ|`, no difference of which is a zero of the transform of `Λ`, is a complement of
 every set with spectrum `Λ`. (The condition is due to J. C. Lagarias and S. Szabó, Thm 3.1 p. 5,
 for universal spectra.)
 
-- With at most two prime factors, our common complement is an instance. Let `C` be the standard
-  complement for the levels `p^i` of the sets with spectrum `Λ`, and `p^n` the full power of `p` in
+- With at most two prime factors, our common complement is an instance (by hand; the Lean proof does
+  not go through the criterion). Let `C` be the standard complement for the levels `p^i` of the sets with spectrum `Λ`, and `p^n` the full power of `p` in
   the length. A difference of `C` has an order that is a product of prime powers `p^(n+1-i)`, one
   prime at a time, with `p^i` not a level. By Lemma 3 with the two sides exchanged, `Λ` has the
   levels of the standard spectrum of Łaba, which are the `p^(n+1-i)` with `p^i` a level. So no
@@ -153,13 +128,12 @@ for universal spectra.)
   not divide `Λ(T)`. A search over all spectral pairs for 8, 12, 18 and 20 pulses agrees.
 - The step from `M` to `qM` is not shown to be one: it knows the zeros of the class `C` of the
   spectrum, not those of the whole spectrum.
-- The Lean proof uses no common complement: it goes through (T1) and (T2) for each set.
 
 ## What this adds to the sources
 
 - **One large prime.** The counting step is Somlai's Prop. 3.2 p. 8, and his remark
   p. 10 says that the argument works wherever the sets with a given spectrum have a common
-  complement. For `M = p^a q^b` that follows from Fan and Kiss, arXiv:2612.15147v1, Lemma 3.1 p. 9
+  complement: this is the hypothesis carried along here. For `M = p^a q^b` that follows from Fan and Kiss, arXiv:2612.15147v1, Lemma 3.1 p. 9
   with Cor. 1.4 p. 3. We found no place that puts the two together and states the result.
   What the Lean files add is this case: `M` with repeated primes and at most two prime factors.
 - **At most one repeated prime: already known**, with no growth condition (Uyar, Thm A p. 1).
@@ -167,9 +141,8 @@ for universal spectra.)
   unrefereed and asks for less growth (`108 r` for `r > 34`, where we ask `r > 108`). `72` and `216`
   are outside it (`3 > 4` fails).
 - **Several large primes** adds something only when `M` has two repeated primes outside Uyar's
-  inequality (Thm C p. 2) and Andersen's, such as `72 = 2³·3²`. It is Somlai's step repeated. For `M`
-  square-free, `B = 1` and the condition is his (Thm 1.2 p. 3); otherwise the powers of `B` make it
-  stronger than asking each prime to exceed the product before it.
+  inequality (Thm C p. 2) and Andersen's, such as `72 = 2³·3²`. It is Somlai's step repeated. The
+  condition, each prime larger than the length before it, is his (Thm 1.2 p. 3).
 - **Tile implies spectral** needs no growth here: at most two primes are squared in the length. The
   bound of Łaba and Londner (Thm 1.2 p. 2: the large prime exceeds `M` divided by its radical) is
   weaker than `q > M`, but would not improve these theorems; it would help with three repeated

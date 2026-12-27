@@ -77,7 +77,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | p^n m, m square-free | A. Uyar, doi:10.5281/zenodo.25109611, Thm A p. 1, with a Lean proof (`aliuyar1234/fuglede-cyclic-pnm-lean4`) | 12, 16, 24, 48, 96 |
 | p^n q r | T. Zhang, Combinatorica 44 (2024) 393–416, Thm 1.2, p. 2 of arXiv:2210.15174v2; a case of the row above; in Lean here for q and r odd, `SpectralThreePrimes.lean`, by Uyar's Lemma 1 p. 4 for a prime once in the order and a count of the classes modulo the cofactor | none (30, 60, 42, 105, 120, …; with q = 2 also 90, 126, 270, …) |
 | M q with M of at most two prime factors and a prime q > M | in Lean here, `SpectralLargePrime.lean`; argument in [fuglede-large-prime.md](fuglede-large-prime.md), after G. Somlai, arXiv:2607.26534v1, Prop. 3.2 p. 8 | none (first with three primes: 42 = 6·7; 72 q for q > 72) |
-| M q_1 ... q_k with M of at most two prime factors and fast growing primes | in Lean here, `SpectralPrimeChain.lean`; growth condition and argument in [fuglede-large-prime.md](fuglede-large-prime.md), after G. Somlai, arXiv:2607.26534v1, Thm 1.2 p. 3 | none (72 q r for q > 216, r > 72 q) |
+| M q_1 ... q_k with M of at most two prime factors and fast growing primes | in Lean here, `SpectralPrimeChain.lean`; growth condition and argument in [fuglede-large-prime.md](fuglede-large-prime.md), after G. Somlai, arXiv:2607.26534v1, Thm 1.2 p. 3 | none (72 q r for q > 72, r > 72 q) |
 
 - **In Lean, elsewhere** (not built here): `kbtit25/fuglede-zp2q2r-lean` (orders p²q²r, so 180 and
   252, both also proved here), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and

@@ -787,10 +787,11 @@ theorem rowOrth_of_isSpectralPair (hpb : p.Coprime b) {A B : Finset (ZMod (p ^ e
     rowOrth_coords' hpb fun _ hs _ hs' => h.sum_stdAddChar_sub_eq_zero hs hs'⟩
 
 /-- **The image modulo `b` of a spectral set of `ℤ/p^e b` is spectral**, if `p` is odd and does
-not divide its size. -/
-theorem isSpectral_image_modB_pow (hp2 : p ≠ 2) (hpb : p.Coprime b)
+not divide its size; the spectrum of the image depends only on that of the set. -/
+theorem isSpectralPair_image_modB_pow (hp2 : p ≠ 2) (hpb : p.Coprime b)
     {A B : Finset (ZMod (p ^ e * b))} (h : ZMod.IsSpectralPair A B) (hk : ¬ p ∣ A.card) :
-    Set.InjOn (modB (p ^ e) b) A ∧ TilingCanons.IsSpectral (A.image (modB (p ^ e) b)) := by
+    Set.InjOn (modB (p ^ e) b) A ∧ ZMod.IsSpectralPair (A.image (modB (p ^ e) b))
+      (B.image fun β => modB (p ^ e) b β * (invP (p ^ e) b : ZMod b)) := by
   classical
   have hpb' : (p ^ e).Coprime b := hpb.pow_left e
   have hkB : ¬ p ∣ B.card := h.card_eq ▸ hk
@@ -808,11 +809,9 @@ theorem isSpectral_image_modB_pow (hp2 : p ≠ 2) (hpb : p.Coprime b)
     rw [show w = ((p ^ e : ℕ) : ZMod b)⁻¹ by simp [w, v', invP]]
     exact IsUnit.of_mul_eq_one ((p ^ e : ℕ) : ZMod b)
       (by rw [mul_comm]; exact ZMod.coe_mul_inv_eq_one _ hpb')
-  set Λ := B.image fun β => modB (p ^ e) b β * w
   have hinjΛ : Set.InjOn (fun β => modB (p ^ e) b β * w) B := fun β hβ β' hβ' hbb =>
     hinjB hβ hβ' (hw.mul_left_injective hbb)
-  refine ⟨hinjA, (isSpectral_iff_zmod_isSpectral _).2 (ZMod.isSpectral_iff.2 ⟨Λ, ?_⟩)⟩
-  refine ZMod.IsSpectralPair.symm (ZMod.isSpectralPair_iff.2 ⟨?_, ?_⟩)
+  refine ⟨hinjA, ZMod.IsSpectralPair.symm (ZMod.isSpectralPair_iff.2 ⟨?_, ?_⟩)⟩
   · rw [Finset.card_image_of_injOn hinjΛ, Finset.card_image_of_injOn hinjA, h.card_eq]
   · intro l₁ hl₁ l₂ hl₂ hne
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hl₁
@@ -838,8 +837,9 @@ theorem exists_isTiling_of_not_dvd_card_pow {N p e b : ℕ} [NeZero N] [NeZero b
     (h : ZMod.IsSpectralPair A B) (hk : ¬ p ∣ A.card) : ∃ C, IsTiling A C := by
   subst hN
   have := Fact.mk hp
-  obtain ⟨hinj, hspec⟩ := isSpectral_image_modB_pow hp2 hpb h hk
-  obtain ⟨T, hT⟩ := (hF _ (hA.image _)).2 hspec
+  obtain ⟨hinj, hspec⟩ := isSpectralPair_image_modB_pow hp2 hpb h hk
+  obtain ⟨T, hT⟩ := (hF _ (hA.image _)).2
+    ((isSpectral_iff_zmod_isSpectral _).2 (ZMod.isSpectral_iff.2 ⟨_, hspec⟩))
   exact ⟨_, isTiling_of_image_castHom (dvd_mul_left b (p ^ e)) hinj hT⟩
 
 /-- **An odd prime that does not divide the size can be removed.** On a pulse cycle of `N = p b`
