@@ -151,15 +151,7 @@ public import MusicConjectures.Paths.EvenNoteClock
 public import MusicConjectures.Paths.SixWalks
 public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
-public import MusicConjectures.Paths.WindowFamilies1
-public import MusicConjectures.Paths.WindowFamilies2
-public import MusicConjectures.Paths.WindowFamilies3
-public import MusicConjectures.Paths.WindowFamilies4
-public import MusicConjectures.Paths.WindowFamilies5
-public import MusicConjectures.Paths.WindowFamilies6
-public import MusicConjectures.Paths.StretchTours
 public import MusicConjectures.Paths.AllLayouts
-public import MusicConjectures.Paths.UncoveredCases
 public import MusicConjectures.Paths.SixLayers
 public import MusicConjectures.Paths.Strands
 public import MusicConjectures.Paths.LayerStages
