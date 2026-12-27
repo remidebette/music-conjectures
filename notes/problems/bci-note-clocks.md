@@ -5,6 +5,26 @@ Our own question, not on Left to Solve. Lean: `MusicConjectures/Chords/BCINoteCl
 `scripts/bci_families.js`. Learning path: [`../learning/bci-note-clocks.md`](../learning/bci-note-clocks.md).
 Music: [`../music-anchors/bci-note-clocks.md`](../music-anchors/bci-note-clocks.md).
 
+## Status
+
+`Z_n` is BCI exactly when `n = 9`, or `n` is `k`, `2k` or `4k` with `k` odd and squarefree: this conjecture
+(section "The conjecture") is **proved on paper, given one cited theorem**, Theorem 4.9 (p. 603) of M. Muzychuk,
+"On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198 (1999), 589–606.
+
+| part | state | where |
+|---|---|---|
+| "only if" | proved in Lean, no hypothesis | `IsBCI.eq_nine_or_exists`, below |
+| `n = 9`; 4 and 12; every prime, `q p`, `4 p` | proved in Lean, no hypothesis | below |
+| every squarefree `n` | proved in Lean given the *dihedral step*, a statement on permutation groups | `isBCI_of_dihedralStep`; [`bci-2m-uniform-route.md`](bci-2m-uniform-route.md) |
+| `n = 4k`, `k` odd squarefree with two primes or more (60, 84, …) | proved in Lean given `CyclicStep`, a step on one cycle; with no hypothesis for some, 84, 132 and 156 among them; up to 200, 60 and 140 are left | [`bci-4m.md`](bci-4m.md), [`bci-cyclic-step-lean.md`](bci-cyclic-step-lean.md) |
+| the dihedral step, for every `N` | on paper, given Muzychuk's theorem | [`bci-4m-dihedral-step.md`](bci-4m-dihedral-step.md) |
+
+Two referees read the dihedral step. One read the `4k` part, and a second checked its three later repairs. The
+statement of the cited theorem is to be compared with the print (`bci-4m-dihedral-step.md`, section 2.3). Open:
+the dihedral step and the case `4k` in Lean, so `BCINoteClockConjecture` stays a conjecture there.
+
+The sections below keep the order in which the work was done.
+
 ## The question in plain words
 
 Take a chord on a note clock of `n` notes and its `n` transpositions. Draw the **shared-note
@@ -93,6 +113,12 @@ Pages are those of the arXiv versions where there is one.
   of the group). The web of a chord on `n` notes is a Cayley graph of the dihedral group of order
   `2 n` whose connection set is made of reflections, and the automorphisms of that group act on
   the reflections as `x ↦ u x + t`: so every odd `q p` and every odd `q p r` (105, 165, …) is BCI.
+- I. Kovács, G. Somlai, "Dihedral groups of square-free order are DCI-groups", arXiv:2509.02778
+  (2025, preprint), Theorem 1.3 (p. 2): for `n > 1` odd and squarefree the dihedral group of
+  order `2 n` is DCI. By the same reflection argument as for Morris's theorem, every odd
+  squarefree `n` is BCI (105, 165, 1155, …). For even `n > 2` the dihedral group is not DCI (their
+  remark, p. 1); its CI property for `n` = 30 or 42 was not found, and their Section 4 assumes `n`
+  odd (p. 9). `bci-2qp-draft.md` derives from their Theorem 2.3 (p. 4) the coloured form used there.
 - E. Dobson, "On the Cayley isomorphism problem", Discrete Math. 247 (2002), 107–116,
   Theorem 22 (pp. 114–115): for `n = q₁ ⋯ q_s` a product of distinct primes with
   `gcd(n, φ(n)) = 1`, a prime `p` dividing `φ(n)` with `p < q₁` and `p q₁ ⋯ q_i < q_{i+1}`, and
@@ -216,7 +242,7 @@ difference sets up to 31 notes share a web without an affine map. The script's b
 ## The conjecture (ours)
 
 **`ZMod n` is BCI exactly when `n = 9` or `n` is `k`, `2 k` or `4 k` with `k` odd and squarefree**
-(`BCINoteClockConjecture` in Lean).
+(`BCINoteClockConjecture` in Lean). Proved on paper given one cited theorem (section "Status").
 
 - *Only if.* **Proved in Lean** (`IsBCI.eq_nine_or_exists`). Known before but for 18, by another
   road: BCI implies CI (Theorem 1), and Muzychuk's list of CI note clocks leaves 8, 9 and 18 beyond
@@ -226,15 +252,21 @@ difference sets up to 31 notes share a web without an affine map. The script's b
   explicit renamings only.
 - *If.* Known for the primes, 4, 9, `2 p`, the `n` with `gcd(n, φ(n)) = 1` (15, 33, 35, …;
   Pálfy's theorem, above) and the odd products of two or three distinct primes (21, 39, 105, …;
-  Morris's theorem, above). **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
+  Morris's theorem, above), and every odd squarefree `n` (Kovács and Somlai's preprint, above).
+  **Proved in Lean**: every prime (`isBCI_prime`, by Babai's argument),
   every `2 p` with `p` an odd prime (`isBCI_twicePrime`, by our own argument, below), **every
   product `q p` of two distinct primes** (`isBCI_primeProduct`, our own argument, below: 15, 21,
   33, 35, 39, 51, 55, 57, …, and `2 p` again), **every `4 p` with `p ≥ 5` prime**
   (`isBCI_fourP`, our own argument, below: 20, 28, 44, 52, …), and 4, 6, 9, 10, 12, 14 and 15 by
   computation (`isBCI_four` … `isBCI_fifteen`); so every such `n ≤ 29`. Computed for every such
-  `n ≤ 30`. Open in Lean: the products of three or more primes (`2 q p`, `4 q p`, `q p r`, …):
-  30, 42, 60, 66, 70, …. The first not found in the papers above: 20, 28, 30, 42, 44; of these
-  this note proves the `4 p`. It is the cyclic case of Dobson and Robson's Problem 2.13, and the
+  `n ≤ 30`. In Lean, the squarefree products of three or more primes (30, 42, 66, 70, 105, …) are proved given
+  the dihedral step (`isBCI_of_dihedralStep`), and `4 k` with `k` a product of two primes or more (60, 84, …)
+  given `CyclicStep` (`isBCI_four_mul_of_cyclicStep`); some of both with no hypothesis (`bci-cyclic-step-lean.md`). The first not found in the papers above: 20, 28, 30, 42, 44; of these
+  this note proves the `4 p`. Kovács and Somlai's theorem leaves `2 m` and `4 m` for `m` odd, squarefree and with
+  at least two prime factors. Both are proved on paper given Muzychuk's Theorem 4.9: `2 m` by
+  `bci-2m-uniform-route.md` (in Lean given the dihedral step), `4 m` by `bci-4m.md`, with
+  `bci-4m-dihedral-step.md` for the step. (`bci-2qp-draft.md` is the earlier work on `2 m`: it reduced it to a
+  statement about the odd part of the web group.) The conjecture is the cyclic case of Dobson and Robson's Problem 2.13, and the
   BCI analogue of Muzychuk's theorem.
 
 ## Sliding pairs: one family of examples for every `p`
@@ -267,7 +299,7 @@ hand: an affine map must fix `H` and the two notes outside it.
 
 Both checked numerically for `p` up to 13 (169 and 117 notes) before the general proof.
 
-## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`)
+## In Lean (`MusicConjectures/Chords/BCINoteClocks.lean`, `BCISlides.lean`, `WebRefinement.lean`, `BCICompute.lean`, `BCISmall.lean`, `BCITwelve.lean`, `BCIFifteen.lean`, `BCIPrime.lean`, `BCITwicePrime.lean`, `BCIPrimeProduct.lean`, `BCIPrimeProductFiber.lean`, `BCIPrimeProductSpecial.lean`, `BCIPrimeProductTheorem.lean`, `BCIFiberSylow.lean`, `BCIFourP.lean`, `BCIFourPTwoSplit.lean`, `BCIFourPTheorem.lean`, `BCIPrimitive.lean`, `BCIWebMoves.lean`, `BCITwoQP.lean`, `BCITwoM.lean`)
 
 | Statement | Lean | State |
 |---|---|---|
@@ -300,7 +332,11 @@ Both checked numerically for `p` up to 13 (169 and 117 notes) before the general
 | `q < p`, any `q`: a `p`-group through adding `q` lies in the fiber translations; a fiber translation keeping the blocks moves the split classes of every block alike | `le_fib_of_isPGroup`, `exists_conj_fib'`, `exists_emb_of_isSplit` (`BCIFiberSylow`) | proved |
 | Four times a prime, `p²` dividing it: two split classes differ by `2`; with at most one, the endgame of `q p` (`ZMod 4` DCI and BCI, by computation); with two, the even notes reduce to `2 p` | `two_mul_sub_eq_zero`, `affineEquiv_of_cols'`, `affineEquiv_of_twoSplit` (`BCIFourPTwoSplit`) | proved |
 | **Every `4 p` is BCI** (`p ≥ 5` prime; 12 by computation) | `isBCI_fourP` (`BCIFourPTheorem`) | proved, by our own argument (axioms: `propext`, `Classical.choice`, `Quot.sound`) |
-| The conjecture | `BCINoteClockConjecture` | stated; open: the "if" half for products of three or more primes (30, 42, 60, 66, 70, …) |
+| `2 q p` (42, 66, 78, …), pieces: `ZMod 6` DCI by computation; a chord periodic outside a subgroup (kind W) or built on a smaller chord along a coprime factor (kind T) has a non-affine web symmetry; kind W puts the split cosets in the subgroup. Plan and tests: `notes/problems/bci-2qp-draft.md` | `z6_dci`, `dci_six`, `exists_nonaffine_of_isWreath`, `mem_of_isSplit`, `keepsWeb_prodMap_of_isTensor`, `not_affine_of_crt` (`BCITwoQP`) | proved |
+| Two-sided conjugacy of the copies of `ZMod n` in the group of a web (two-sided form of Muzychuk's Theorem 3.2), for squarefree `n` | `WebConjugacy`, `squarefreeWebConjugacyConjecture` (`BCITwoQP`) | stated; open |
+| `2 m`, `m` odd: the multiplier that removes a twist keeps the web, given `λ` a multiplier of both halves and a target for each block; `r α ∈ P` gives `α ∈ P` for `r` prime to `m` (draft, case (ii b)); Lemma 2 (the odd part decides), its web part and conjugation; Lemma 3's group step (Hall's conjugacy theorem, from PaperLib) | `keepsWeb_twistMul`, `exists_target`, `mem_of_nsmul_mem`, `periods_of_keepsWeb_classSwap`, `keepsWeb_lemma2`, `classShift_conj_add`, `exists_conj_eq_of_coprime` (`BCITwoM`) | proved |
+| Every squarefree `n` is BCI, given the dihedral step for the divisors of `n` that are neither 1 nor prime | `isBCI_of_dihedralStep` (`bci-2m-uniform-route.md` lists the files) | proved, conditional on that hypothesis |
+| The conjecture | `BCINoteClockConjecture` | stated; proved given `CyclicStep` (`bciNoteClockConjecture_of_cyclicStep`, `BCIOfCyclicStep`); on paper: section "Status" |
 
 **Small note clocks by computation** (`BCICompute.lean`, the recipe; the data modules are written
 by `node scripts/bci_families.js lean`). On 12 notes: The cheap invariants do not separate the 95
@@ -420,7 +456,8 @@ than `p` notes on any `n` (`eq_one_of_card_lt`), not for larger ones.
   classes and `isBCI_prime` on `ZMod q` applies.
 
 What it does not reach: `4 p` (the classes modulo 4 are not of prime number, and 2² divides
-`4!`) and three or more prime factors.
+`4!`; `isBCI_fourP` uses a second conjugation) and three or more prime factors (the route of
+`bci-2m-uniform-route.md`).
 
 **Lean elsewhere.** PaperLib v4.36.0 (AI-written, agent-reviewed) has CI groups for Cayley digraphs
 in `PaperLib/Combinatorics/Digraph/CayleyIsomorphism/`: Babai's criterion and the prime case
@@ -432,8 +469,8 @@ families of subsets, which is what the web needs.
 need them. Pálfy's theorem is not in Lean either: its core is group theory (two regular cyclic
 subgroups of a permutation group of degree `n`, `gcd(n, φ(n)) = 1`, are conjugate in the group
 they generate), with Babai's lemma turning that into the CI property; a project of its own, not
-started. Open: the "if" half for 20, 28, 30, 42, 44, …: the `4 p` and the products of three or
-more primes (the primes, `2 p` and `q p` are proved), which need a proof, not a computation. The route through Schur rings that Muzychuk took for the CI
+started. The "if" half is now proved in Lean for the primes, `q p` and `4 p`, and given the dihedral step for every
+squarefree `n`; `4 k` with two primes or more is on paper only (section "Status"). The route through Schur rings that Muzychuk took for the CI
 property of the squarefree `n` is not started either: it needs the theory of Schur rings over
 `ZMod n` (none in Mathlib), and its BCI analogue is not in the papers above.
 
