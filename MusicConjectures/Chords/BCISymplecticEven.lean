@@ -16,8 +16,8 @@ classification (`simplePrimeOnce_lie_B_two_all`).
 For `r ≥ 3` and `q` even, the group `B_r(q)` of the classification is `PSp(2 r, q)`. This is a known
 theorem (the orthogonal group of dimension `2 r + 1` in characteristic 2 is the symplectic group of
 dimension `2 r`), but Tau Ceti has no proof of it for its group `B_r(q)`. It is the hypothesis
-`TypeBEvenSymplectic` of `simplePrimeOnce_lie_B_even` and of
-`bciNoteClockConjecture_of_typeBEvenSymplectic`.
+`TypeBEvenSymplectic` of `simplePrimeOnce_lie_B_even`, for `q = 2` and `q = 4` only: for `q ≥ 8` the
+statement is proved in `BCIChevalleyLie.lean`, on the group `B_r(q)` itself.
 
 *Proof for `q ≥ 4` and `(m, q) ≠ (2, 4)`.* The plan is that of `BCISymplectic.lean`, with `r` a
 prime for which 2 has order `2 m f`, `q = 2 ^ f`, and with two changes, both in
@@ -388,51 +388,27 @@ theorem bciNoteClockConjecture_of_lie_ne_ABC (hC : TauCeti.ClassificationStateme
     · exact hL n hn hp h4 ⟨i, hv⟩ hA hC' (fun q hq => h ⟨q, hq⟩) hA'
 
 /-- **A known theorem, used as a hypothesis**: the group `B_r(q)` of the classification, for `r ≥ 3`
-and `q` a power of 2, is the projective symplectic group `PSp(2 r, q)`. -/
+and `q` equal to 2 or 4, is the projective symplectic group `PSp(2 r, q)`. This is so for each power
+`q` of 2, but only these two are used. -/
 def TypeBEvenSymplectic : Prop :=
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  ∀ (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B r q).Valid), 3 ≤ r → q.p = 2 →
+  ∀ (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B r q).Valid), 3 ≤ r →
+    q.p = 2 → q.card ≤ 4 →
     Nonempty (TauCeti.ValidLieTypeIndex.Group ⟨_, hv⟩ ≃*
       TauCeti.GLSymplecticFin r (GaloisField 2 q.exponent) ⧸
         Subgroup.center (TauCeti.GLSymplecticFin r (GaloisField 2 q.exponent)))
 
-/-- **The statement on the simple groups `B_r(q)` of the classification**, `r ≥ 3` and `q` even,
-from their identification with the symplectic groups. -/
+/-- **The statement on the simple groups `B_r(q)` of the classification**, `r ≥ 3` and `q` equal
+to 2 or 4, from their identification with the symplectic groups. -/
 theorem simplePrimeOnce_lie_B_even (hB : TypeBEvenSymplectic) {n : ℕ} (hn : AlmostSquarefree n)
     {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.B r q).Valid) (hr : 3 ≤ r)
-    (hq : q.p = 2) : SimplePrimeOnce (TauCeti.ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
+    (hq : q.p = 2) (hq4 : q.card ≤ 4) :
+    SimplePrimeOnce (TauCeti.ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := hB r q hv hr hq
+  obtain ⟨e⟩ := hB r q hv hr hq hq4
   have : NeZero r := ⟨by omega⟩
   have := TauCeti.GLSymplecticFin.isSimpleGroup_quotient_center
     (TauCeti.GLSymplecticFin.commutator_eq_top_of_three_le (K := GaloisField 2 q.exponent) hr)
   exact (simplePrimeOnce_psp_two (by omega) (CharTwo.two_eq_zero) (.inl hr) hn).congr e.symm
-
-/-- **The whole conjecture from the classification of finite simple groups, the orders of the
-sporadic groups, the bound of A. Maróti, the identification of `B_r(q)`, `q` even, with
-`PSp(2 r, q)` and the statement on the simple groups of Lie type** other than `A_r(q)`, `C_r(q)`,
-`²A_r(q)`, `B_2(q)` and `B_r(q)` with `q` even. -/
-theorem bciNoteClockConjecture_of_typeBEvenSymplectic (hC : TauCeti.ClassificationStatement.{0})
-    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound) (hBC : TypeBEvenSymplectic)
-    (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i : TauCeti.ValidLieTypeIndex,
-      (∀ r q, i.1 ≠ .A r q) → (∀ r q, i.1 ≠ .C r q) → (∀ r q, i.1 = .B r q → 3 ≤ r ∧ q.p ≠ 2) →
-        (∀ r q, i.1 ≠ .twistedA r q) → SimplePrimeOnce i.Group n) :
-    BCINoteClockConjecture :=
-  bciNoteClockConjecture_of_lie_ne_ABC hC hO hB fun n hn hp h4 i hA hC' hB2 hA' => by
-    obtain ⟨i, hv⟩ := i
-    by_cases h : ∃ r q, i = .B r q ∧ q.p = 2
-    · obtain ⟨r, q, rfl, hq⟩ := h
-      have h1 := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
-        ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-      have h2 : 2 ≤ r := h1.1
-      have h3 : r ≠ 2 := fun h => hB2 q (congrArg (TauCeti.LieTypeIndex.B · q) h)
-      exact simplePrimeOnce_lie_B_even hBC hn hv (by omega) hq
-    · refine hL n hn hp h4 ⟨i, hv⟩ hA hC' (fun r q hi => ⟨?_, fun hq => h ⟨r, q, hi, hq⟩⟩) hA'
-      obtain rfl : i = .B r q := hi
-      have h1 := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
-        ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-      have h2 : 2 ≤ r := h1.1
-      have h3 : r ≠ 2 := fun h => hB2 q (congrArg (TauCeti.LieTypeIndex.B · q) h)
-      omega
 
 end OrbitCover.Squarefree
