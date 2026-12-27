@@ -625,6 +625,44 @@ nothing blocks the method there, and nothing is proved by it. Periodic choices (
 pattern of squares repeated along one direction) do not work in general: they need 1, r and
 r² in a special position modulo p. 
 
+*The same graphs as one crystal folded by a lattice (on paper; the growth by script).* The
+conjugates of n by the powers of c are the translations by rᵏ: they commute, and their product
+is 1 because the powers of r add up to 0. So G is a quotient of Γ = A ⋊ ℤ/q, where
+A = ℤ^q/(1, …, 1) is a free abelian group of rank q − 1 with q generators e₀, …, e_(q−1) of sum
+0, shifted by c; the kernel is the lattice K of the x in A with ∑ xₖrᵏ ≡ 0 (mod p), of index p
+in A and kept by the shift. The Cayley graph of G for n and c is therefore the Cayley graph of
+Γ, which depends on q only (call it the *crystal*: at level k the edges of n go along eₖ),
+folded by K, and the cosets of ⟨c⟩ are the points of A/K = ℤ/p. Measure a class of A by the
+usual length of its representative of sum 0. The shifts of a shortest vector v ≠ 0 of K are
+vectors of K of the same length, q − 1 of them independent (the argument of the existence
+proof of "Polygons along a progression"), so |v|^(q−1) is at least the determinant p/√q of K,
+and Minkowski's theorem bounds |v| above by a constant times the same power of p:
+
+  (p/√q)^(1/(q−1)) ≤ |v| ≤ C(q) · p^(1/(q−1)).
+
+Two points of A closer than |v| lie in different classes, so around each coset the graph is
+the crystal itself as far as about p^(1/(q−1)) steps of n, for every p and every r: the short
+closed walks (the squares above, the polygons) and the way they meet are those of the crystal,
+and p and r only enter through the way a cell of K closes on itself.
+[`scripts/fair_pq_crystal.py`](../../scripts/fair_pq_crystal.py) finds |v|/p^(1/4) between 0.89
+and 0.94 in the 206 cases with q = 5 and p < 3000.
+
+A tree of squares can be followed from one coset to the next, so it lifts to the crystal, and
+its cosets are then points of A in different classes of K. So a tree of squares through every
+coset is the same thing as a set of p points of the crystal, one in each class of K, that is a
+tree of squares there (two squares at one point being of different levels): a cell of K of
+that shape.
+The plainest rule, growing the tree outwards from one coset (the cosets in the order of their
+distance in steps of n; a coset not yet in takes, among the squares through it that meet the
+tree in exactly one coset, the one nearest to the start), leaves out 5.3% of the cosets on
+average for q = 5 and p < 1000 (9.9% at most, 80 cases) and 6.1% for q = 7 and p < 700 (14.1%
+at most, 60 cases). Taking then any square that lowers the number of loops, until none does,
+ends with one loop in 53 of the 80 cases and in 41 of the 60, each a Hamiltonian cycle with at
+most 1.58p edges of n, within the bound; the other cases end with 2 or 3 loops. So nothing in
+the crystal stands in the way, and what a proof must control is the place where the growth
+meets itself, the only place where K is seen: a rule that fills a cell of K exactly, for every
+K. None is known here.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
