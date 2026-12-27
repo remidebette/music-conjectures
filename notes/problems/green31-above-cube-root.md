@@ -275,6 +275,14 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
   `m = 2, …, 7`, a growth of about 1.83 for each letter, against `2 ^ m`; the same search
   without the restriction reaches 40 in `(ℤ / 8) ^ 4`.
 
+- **Codes with letters in `ℤ / 4` and `ℤ / 2`.** The columns of the check matrix of an additive
+  code of large minimum distance form a set of Sidon type in `(ℤ / 4) ^ a × (ℤ / 2) ^ b`, and the
+  Preparata code over `ℤ / 4` gives the set of full size in `(ℤ / 4) ^ a` (`b = 0`). Mixed letters
+  bring nothing: by Borges, Phelps, Rifà and Zinoviev no code with the parameters of the
+  Preparata code and distance 5 is additive, and an additive one of distance 6 has all its
+  letters in `ℤ / 4`. No construction with `b > 0` beyond those above was found in the
+  literature, and none over `ℤ / 8` longer than the Teichmüller set.
+
 ### Why exponent 8
 
 Every method above ends at the cube root exactly, and for one reason each time: 8 is the modulus
@@ -328,5 +336,8 @@ this note is the count of sums, `|S|² ≤ 2 n`.
 - N. Ilyas, M. Yamada, *Generalized extended Hamming codes over Galois ring of characteristic*
   `2 ^ n`, arXiv:1310.5225 (Gakuto Int. Ser. Math. Sci. Appl. 34 (2011), 139–150): Definition 6, p. 4
   (the check matrix), Theorem 4, p. 9 (minimum Lee weight 6).
+- J. Borges, K. T. Phelps, J. Rifà, V. A. Zinoviev, *On* `ℤ₄`*-linear Preparata-like and
+  Kerdock-like codes*, IEEE Trans. Inform. Theory 49 (2003), 2834–2843: Lemma 3.5 and
+  Theorem 3.6, p. 2837.
 - B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
   Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).
