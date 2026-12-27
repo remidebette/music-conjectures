@@ -50,6 +50,14 @@ images under homomorphisms (Lemma 1, p. 6, Theorem 3, p. 7) and the points
 turns a product inside one field into a sum: none takes two Sidon sets and combines them through a
 product coordinate.
 
+**Sizes.** The gain is in the exponent only, and it shows at sizes far beyond any group one meets.
+For an abelian group of odd order, C. D. Godsil and W. Imrich (*Embedding graphs in Cayley
+graphs*, Graphs and Combinatorics 3 (1987), Theorem 3.1, p. 42) find a Sidon set of `k` elements
+as soon as `n ≥ (1/2 + 1/(2 k)) k ^ 3`, that is about `1.26 n ^ (1/3)` elements. Theorem 2 as
+stated, `n ^ 0.34095 / 18`, is larger than that only for `n` above about `10 ^ 178` (`10 ^ 138`
+with the constant `1/9` of its proof), and the Lean statement `n ^ 0.336 / 9` only above about
+`10 ^ 395`. Below these sizes their cube root bound is the larger one.
+
 ## Theorem 1: the pairing coordinate
 
 Let `K`, `H`, `M` be abelian groups, `X ⊆ K` and `Y ⊆ H` Sidon sets, and `β : X × Y → M` a map
@@ -203,6 +211,8 @@ which is `√n`, and `(ℤ / 8) ^ 3` has one of 18.
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
   Combin. 6 (1985), 101–114: Proposition 4.1, p. 105 (the cube root bound).
+- C. D. Godsil, W. Imrich, *Embedding graphs in Cayley graphs*, Graphs and Combinatorics 3
+  (1987), 39–43: Theorem 3.1, p. 42 (the constants, and the one for abelian groups of odd order).
 - A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, arXiv:2301.12878, p. 8
   (the cube root as the best general lower bound) and §8, question (3), p. 16.
 - B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
