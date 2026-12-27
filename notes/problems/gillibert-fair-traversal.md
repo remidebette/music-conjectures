@@ -795,6 +795,38 @@ free (J.-P. Serre, *Trees*, Springer, 1980, I §3.3, Theorem 4, p. 27), and two 
 shifts commute. So a proof cannot lay one repeating tree over the crystal; it has to follow
 this nesting to the place where the fold by K cuts it, and that is open.
 
+*A search for a repeating pattern (by script; nothing that fills the crystal).* Three things
+were tried to turn the rule into a pattern laid down in advance.
+
+- *A cell with a free edge.* A set of points of the crystal, one in each class of K, with a
+  set of squares of the crystal on it that gives one loop, is a Hamiltonian cycle as it
+  stands: nothing has to fit across the fold. `fair_pq_join.py cell` takes as cell the points
+  reached first from 0 and allows only the squares inside it. For q = 5 and 200 ≤ p < 700 less
+  than half of the squares are inside, and between 8 and 93 pieces are left in each of the 40
+  cases. In dimension 4 a cell of a few hundred points is mostly edge, so at these sizes the
+  squares across the fold cannot be left out.
+- *One tile and its copies.* Take a tree of squares as a tile, a lattice M of the crystal
+  under which its copies cover the crystal once, and ask for a *connector*: a square with two
+  opposite cosets in the tile, of the same colour, that fits with all the copies. By the
+  paragraph above it joins the tile to whatever holds its two other cosets.
+  `scripts/fair_pq_tiles.py` goes through every tile of at most four squares for q = 5 and
+  every such lattice with cyclic quotient (the only kind for the indices 7, 10 and 13). No tile
+  of two or three squares has a connector to its copies. Of the 200480 trees of four squares,
+  17390 repeat and have a connector, in 26340 pairs of a tile and a lattice; 14540 of the pairs
+  have a connector to the copies, at most four. For 240 of them one connector has both other
+  cosets in a single copy, at d: the copies at 0, d, 2d, ... are then joined one after the
+  other, and a row of any length is one loop by the assembly above (counted for six copies, all
+  240). No pair has two such connectors, and a pair with one has at most one other connector,
+  so one tile of at most four squares gives rows, and nothing that spreads in all four
+  directions.
+- *Blocks of copies.* Joining the copies of a tile inside a block (2 × 2 × 2 × 2 to
+  3 × 3 × 3 × 3 copies along a basis of M) with the rule above and a free edge ended with one
+  loop for 2 to 6 of 30 tiles tried, not the same ones for each block. (Scratch runs, not in
+  the scripts.)
+
+So the search found rows, and no tile that repeats in every direction with joins known in
+advance. What the rule does near the fold is still the part that no pattern describes.
+
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
 construction below has 2p − 1 − 2|R| ≤ (5p − 1)/2 ≤ (pq − 1)/2 edges of n for every q ≥ 5 and
