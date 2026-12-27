@@ -1248,6 +1248,47 @@ exact but gave no test for one cycle: the answer changes with where the q points
 order that we could use. What is missing is the same as for the webs: one construction with a
 reason, for every p and r.
 
+*Turning one site at a time, and a count of descents (the count on paper; the descents by
+script).* With one turn site the walk is one loop, with p − 1 straight sites. Make a straight
+site z a turn site: the walk then leaves (z, k) for the element that used to follow (z, k + 1).
+If the loop, read at the q elements of z, meets the level τ(k) next after the level k, the
+change keeps one loop exactly when k ↦ τ(k + 1) is one cycle of the q levels. For q = 3 that is
+one of the two cyclic orders, for q = 5 it is 8 of the 24. A *descent* repeats this, with a
+site chosen at random among those that allow it, until no site does.
+[`scripts/fair_pq_descent.py`](../../scripts/fair_pq_descent.py) runs five descents for each
+case. For q = 5 and p < 400 (34 cases) 168 of the 170 descents stop within the half share,
+u ≤ (p − 1)/2, and 36 within the bound 2(pq − 1)/(q + 1); they stop at 0.35p straight sites on
+average. The two others are for p = 31, at 16 and 23 sites against 15. For q = 7 and p < 400
+(33 cases) all 165 stop within the half share, at 0.29p on average, and 4 within the bound. For
+q = 3 and p < 200, 102 of 105 stop at (p − 1)/2, which is a turning order, and 3 stop one site
+above. So a descent is a quick way to the half share in nearly every case, and it is not a
+proof: a Hamiltonian cycle with more than (p − 1)/2 straight sites can have no site that
+allows the change.
+
+What limits it can be counted. Number the elements along the loop, from any one of them, and
+call a step of a cycle a *descent step* when it goes to a smaller number. Take the cycles
+(z, k) → (z, k − 1) of the straight sites and the cycles g → gc of the cosets of ⟨c⟩. Then
+
+  (descent steps of the sites − u) + (descent steps of the cosets − p) = (q − 1)u − p + 1.
+
+*Proof.* The loop is g ↦ (πg)c, π being the product of the site cycles, so for h = πg the
+element hc has the number of g plus one, except for the last g, where it has the first number.
+Leave the last g aside. If g is on a turn site, h = g and the coset step h → hc goes up. If g
+is on a straight site, h and hc are different elements, so hc goes down from h exactly when the
+number of g is below that of h: when the site step g → πg goes up. For the last g the coset
+step h → hc goes down to the first number, where the rule would say up (the site step from the
+last element goes down, and a turn site's element gives up). So the cosets have one descent
+step more than the site cycles have steps up, and the site cycles have qu steps in all: the
+two numbers of descent steps add to qu + 1. ∎
+
+Each cycle has at least one descent step, so both brackets count the ones in excess. This is
+the count of the trisections of a map with one face, twice its genus (Chapuy, Lemma 3;
+Sources), for the map with an edge for each element and a vertex for each coset, each straight
+site and each element of a turn site. For q = 3 a site allows the change exactly when its cycle
+has two descent steps, so a descent stops above (p − 1)/2 exactly when all the excess is at the
+cosets; nothing found here prevents that, and for q ≥ 5 a site with excess need not allow the
+change either.
+
 ### Sources
 
 - Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in
@@ -1272,6 +1313,14 @@ reason, for every p and r.
   subgroup of prime order and a quotient cycle through a double edge). The last two are the
   ones for the line ⟨c⟩, which is not normal: a Hamiltonian cycle of the quotient by ⟨c⟩ (the
   graph on ℤ/p with x joined to x + 1 and to rx) lifts when its product generates ⟨c⟩.
+- Maps with one face: G. Chapuy, *A new combinatorial identity for unicellular maps, via a
+  direct bijective approach*, Adv. Appl. Math. 47 (2011) 874–893
+  ([doi:10.1016/j.aam.2011.04.004](https://doi.org/10.1016/j.aam.2011.04.004),
+  [arXiv:1006.5053](https://arxiv.org/abs/1006.5053); pages of the arXiv version). Number the
+  half-edges along the face; a half-edge h is a down-step when the next one round its vertex,
+  σ(h), is not larger, and a down-step is a *trisection* when σ(h) is not the least half-edge of
+  its vertex (Definition 2, p. 6). A map of genus g with one face has exactly 2g trisections
+  (Lemma 3, p. 6). Used above for the count of descent steps.
 - Generators used a prescribed number of times: R. A. Rankin, *A campanological problem in group
   theory*, Proc. Cambridge Philos. Soc. 44 (1948) 17–25, for directed cycles on two generators
   α, β of any finite group. When the elements are split into directed cycles, each coset of
