@@ -353,6 +353,10 @@ def even_index(c: Choice) -> bool:
     return even(c, 8) and c.order >= 4
 
 
+def index_six(c: Choice) -> bool:
+    return c.index == 6 and c.four
+
+
 def one_square(c: Choice) -> bool:
     return even(c, 6) and any(f(c.g, c.s, c.r, c.t, c.pair) for f in (even_lines, odd_order, one_side))
 
@@ -405,6 +409,7 @@ HERE = {
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,
     "LiftedParallel, LiftedOrderFour.lean: even order 4 or more, even index 8 or more": even_index,
+    "LiftedIndexSix.lean: index 6, any order": index_six,
     "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
     "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
     "BesideNoteClock.lean: two steps of order 4 in a group of 8, even index": group_of_eight,

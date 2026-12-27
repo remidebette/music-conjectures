@@ -179,36 +179,36 @@ def Fits (s : A) (m d k j : ℕ) (c : ℤ) (x Y : ℕ) (a b : ℤ) : Prop :=
         ¬ (m : ℤ) ∣ y - ρ₁ ∧ ¬ (m : ℤ) ∣ y - ρ₂))
 
 /-- Two bundles, three places in a row of the second in the columns `2, x + 2, y₀ + 2` of the
-first. -/
-theorem of_places [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3 ≤ d) (hm : 3 ≤ m)
+first, with their heights. -/
+theorem of_heights [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3 ≤ d) (hm : 3 ≤ m)
     {j : ℕ} (k1 : 1 ≤ k) (j1 : 1 ≤ j) (k2 : 2 * k < m) (j2 : 2 * j < m)
     (j3 : Int.gcd c' m = 2 * j + 1) (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
-    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {τ η : ℤ → ℤ}
-    (hτ : ∀ i, q i = pt s p (τ i) (η i)) {i ε ε' : ℤ} {x y₀ : ℕ} (hε : ε = 1 ∨ ε = -1)
-    (hε' : ε' = 1 ∨ ε' = -1) (hX : (d : ℤ) ∣ ε * (τ (i + ε') - τ i) - x)
-    (hY : (d : ℤ) ∣ ε * (τ (i + 2 * ε') - τ i) - y₀)
-    (fit : ∀ a b, Fits s m d k j (ε * c) (x + 2) (y₀ + 2) a b) :
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {i ε ε' : ℤ} {x y₀ : ℕ}
+    (hε : ε = 1 ∨ ε = -1) (hε' : ε' = 1 ∨ ε' = -1) {τ₀ τ₁ τ₂ η₀ η₁ η₂ n n' : ℤ}
+    (h₀ : q i = pt s p τ₀ η₀) (h₁ : q (i + ε') = pt s p τ₁ η₁) (h₂ : q (i + 2 * ε') = pt s p τ₂ η₂)
+    (hn : ε * (τ₁ - τ₀) - x = d * n) (hn' : ε * (τ₂ - τ₀) - y₀ = d * n')
+    (fit : Fits s m d k j (ε * c) (x + 2) (y₀ + 2) η₀ (η₂ + ε * n' * c)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
-  obtain ⟨n, hn⟩ := hX
-  obtain ⟨n', hn'⟩ := hY
   -- the first tour, read so that the place `i` of the second is in the column 2
-  obtain ⟨T₁, G₁⟩ := T.read hε (τ i - 2 * ε) 0
-  set p' := fun n => p (ε * n + (τ i - 2 * ε)) + (0 : ℤ) • s with hp'
+  obtain ⟨T₁, G₁⟩ := T.read hε (τ₀ - 2 * ε) 0
+  set p' := fun n => p (ε * n + (τ₀ - 2 * ε)) + (0 : ℤ) • s with hp'
   have ε2 : ε * ε = 1 := by rcases hε with rfl | rfl <;> rfl
-  have at' : ∀ (l : ℤ) (g : ℕ) (r : ℤ), ε * (τ l - τ i) - (g - 2) = d * r →
-      ∃ a, ∀ y, pt s q l y = pt s p' g (y + a) := by
-    intro l g r h1
-    have h2 : τ l = ε * g + (τ i - 2 * ε) + (ε * r) * d := by
-      linear_combination ε * h1 - (τ l - τ i) * ε2
-    refine ⟨η l + ε * r * c, fun y => ?_⟩
-    have h3 := hτ l
+  have at' : ∀ {l τ η : ℤ} (g : ℕ) (r : ℤ), q l = pt s p τ η → ε * (τ - τ₀) - (g - 2) = d * r →
+      ∀ y, pt s q l y = pt s p' g (y + (η + ε * r * c)) := by
+    intro l τ η g r h3 h1 y
+    have h2 : τ = ε * g + (τ₀ - 2 * ε) + (ε * r) * d := by
+      linear_combination ε * h1 - (τ - τ₀) * ε2
     rw [h2, T.pt_shift] at h3
     simp only [pt, hp'] at h3 ⊢
     rw [h3]; module
-  obtain ⟨a, ha⟩ := at' i 2 0 (by simp)
-  obtain ⟨w, hw⟩ := at' (i + ε') (x + 2) n (by push_cast; linarith)
-  obtain ⟨b, hb⟩ := at' (i + 2 * ε') (y₀ + 2) n' (by push_cast; linarith)
-  obtain ⟨z, ρ₁, ρ₂, lo, hi, u, r, P, row, H⟩ := fit a b
+  obtain ⟨z, ρ₁, ρ₂, lo, hi, u, r, P, row, H⟩ := fit
+  have ha := at' 2 0 h₀ (by simp)
+  rw [mul_zero, zero_mul, add_zero] at ha
+  have hw := at' (x + 2) n h₁ (by push_cast; linarith)
+  have hb := at' (y₀ + 2) n' h₂ (by push_cast; linarith)
+  generalize η₁ + ε * n * c = w at *
+  generalize η₂ + ε * n' * c = b at *
+  generalize η₀ = a at *
   have go : ∀ {q' : ℤ → A} {c'' : ℤ}, Tour s m d q' c'' → graph s q' = graph s q →
       Int.gcd c'' m = 2 * j + 1 → (∀ y, pt s q' 1 y = pt s p' (x + 2 : ℕ) (y + (w + z))) →
       ((∀ y, pt s q' 0 y = pt s p' 2 (y + (a + z))) ∧
@@ -244,6 +244,21 @@ theorem of_places [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3
     · intro y; have := lifted _ _ _ ha y; push_cast at this; rw [← this]; simp only [pt]
       congr 3; ring
     · intro y; rw [← lifted _ _ _ hb]; simp only [pt]; congr 3; ring
+
+/-- Two bundles, three places in a row of the second in the columns `2, x + 2, y₀ + 2` of the
+first. -/
+theorem of_places [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : 3 ≤ d) (hm : 3 ≤ m)
+    {j : ℕ} (k1 : 1 ≤ k) (j1 : 1 ≤ j) (k2 : 2 * k < m) (j2 : 2 * j < m)
+    (j3 : Int.gcd c' m = 2 * j + 1) (D : Disjoint (graph s p) (graph s q)) {G : SimpleGraph A}
+    (hG : graph s p ⊔ graph s q ⊔ circulantGraph {s} = G) {τ η : ℤ → ℤ}
+    (hτ : ∀ i, q i = pt s p (τ i) (η i)) {i ε ε' : ℤ} {x y₀ : ℕ} (hε : ε = 1 ∨ ε = -1)
+    (hε' : ε' = 1 ∨ ε' = -1) (hX : (d : ℤ) ∣ ε * (τ (i + ε') - τ i) - x)
+    (hY : (d : ℤ) ∣ ε * (τ (i + 2 * ε') - τ i) - y₀)
+    (fit : ∀ a b, Fits s m d k j (ε * c) (x + 2) (y₀ + 2) a b) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  obtain ⟨n, hn⟩ := hX
+  obtain ⟨n', hn'⟩ := hY
+  exact of_heights T T' hd hm k1 j1 k2 j2 j3 D hG hε hε' (hτ _) (hτ _) (hτ _) hn hn' (fit _ _)
 
 /-- Two bundles, three places in a row of the second well placed for the first. -/
 theorem of_path [Finite A] (T : Tour s m d p c) (T' : Tour s m d q c') (hd : d % 2 = 1) (h7 : 7 ≤ d)

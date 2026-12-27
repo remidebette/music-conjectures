@@ -309,6 +309,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Heights.* With 4 heights there is little room. That they can be chosen is a finite check, on heights modulo 4 and on which columns are
     next to which, done by the kernel (`fits_check`).
   - *Count*: with this theorem no choice in a product of two note clocks up to 240 elements rests on a pattern alone.
+- **A step of index 6, of any order** (`LiftedIndexSix.lean`, `LiftedTours.isHamiltonDecomposableInto_of_index_six`), in any finite commutative
+  group, with `r`, `-r`, `t`, `-t` different modulo `s`: three Hamilton cycles. A case of Westlund 2014, Theorem 3.4 p. 119, with our own proof, and
+  also claimed by the unconfirmed preprint.
+  - The classes modulo `s` are `ZMod 6`, and up to signs and order `r` is 1 and `t` is 2. So `6 r = a s`, `t = 2 r + b s`: the order of `s`, `a` and `b` say all.
+  - The cycles `0 2 3 4 5 1` and `0 5 3 1 2 4` share out the edges between classes. The first climbs `a + 2 b`, the second 0.
+  - `s` of even order: if `a` is odd, one shift is odd and the other even, and `LiftedLong.lean` ends the proof. If `a` is even, one square is enough
+    (`LiftedOneSide.lean`, `LiftedOddLines.lean`).
+  - `s` of odd order: the second tour goes through three given columns in two ways, whose ends are `b` and `-b` apart. Modulo an odd number one of the
+    two is even, and then the exchanges fit.
+  - **Together** (`isHamiltonDecomposableInto_of_even_index_six_le`): every step of even index 6 or more serves, of any order, when neither `2 r` nor `2 t` is a
+    multiple of `s`.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
@@ -687,6 +698,7 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
   - *Proved at every size*, in any finite commutative group unless said:
     - every note clock (`EvenNoteClock.lean`, `OddNoteClock.lean`), and every group where one step generates (`DeanSix.lean`);
     - a step of index 2, when the two others generate the group (`IndexTwoGroups.lean`, `IndexTwoAll.lean`);
+    - **a step of even index 6 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexSix.lean`; it holds the next items for an even index);
     - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
     - a step of even index 6 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`);
     - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
