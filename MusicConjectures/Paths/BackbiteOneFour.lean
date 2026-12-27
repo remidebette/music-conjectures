@@ -30,10 +30,10 @@ open SimpleGraph Backbite.Tree
 namespace OneFour
 
 /-- First step 1: what the machine needs on the integers. -/
-def onInt : Par := ⟨80, 0, 25, 55, 40, 1, 4, 1, 4, false, 1, 5⟩
+def onInt : Par := ⟨80, 0, 25, 55, 40, 1, 4, 1, 4, false, 1, 5, 0⟩
 
 /-- First step 4, the rows that begin with a step of 1 being settled. -/
-def onInt' : Par := ⟨80, 0, 25, 55, 40, 1, 4, 4, 1, true, 1, 1⟩
+def onInt' : Par := ⟨80, 0, 25, 55, 40, 1, 4, 4, 1, true, 1, 1, 0⟩
 
 /-- The certificate `ops` passes modulo `n`, for the first step 1. -/
 abbrev Passes (n e : ℕ) (ops : List ℕ) : Prop :=
@@ -157,15 +157,15 @@ theorem backbiteLinked_one_four (n : ℕ) :
     · exact key _ _ _ _ run_a34 run_b34
     · exact key _ _ _ _ run_a35 run_b35
   · have h1 : Low n 1 4 1 := low_int (R := 5) run_a (by constructor <;> decide) (by decide)
-      (by decide) (by change 35 < n; omega) (by simp [onInt])
+      (by decide) (by change 35 < n; omega) rfl (by simp [onInt])
     exact backbiteLinked_one (by omega) (by omega) (by omega) h1
       (low_int (R := 5) run_b (by constructor <;> decide) (by decide) (by decide)
-        (by change 35 < n; omega) fun _ => h1)
+        (by change 35 < n; omega) rfl fun _ => h1)
 
 /-- **Steps `u` and `4 u`**, when `u` is coprime to the number of notes. -/
 theorem backbiteLinked_mul_four {n : ℕ} (u : (ZMod n)ˣ) :
     BackbiteLinked (circulantGraph ({u.val, u.val * 4} : Set (ZMod n))) := by
-  simpa using backbiteLinked_mul (q := 4) (by simpa [Tree.steps] using backbiteLinked_one_four n) u
+  simpa using backbiteLinked_mul (backbiteLinked_one_four n) u
 
 /-- **Fourths and major thirds**: on the 12 notes, backbites link all rows of steps 5 and 4. -/
 theorem backbiteLinked_fourths_majorThirds :

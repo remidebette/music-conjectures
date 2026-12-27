@@ -1,5 +1,5 @@
 // Two steps on n notes, n large (or n = MOD): a tree of cases in which a few backbites lower the number of jumps of a row,
-// with induction. Search, not proof: scripts/backbite_induction.py checks its trees, and for steps 1 and 3, 1 and 4 the
+// with induction. Search, not proof: scripts/backbite_induction.py checks its trees, and for steps 1 and 3, 1 and 4, 2 and 3 the
 // Lean kernel does (scripts/backbite_tree_cert.py, MusicConjectures/Paths/BackbiteTree.lean).
 //
 // Build:  g++ -O2 -std=c++17 -o out/backbite_induction scripts/backbite_induction.cpp
@@ -117,7 +117,7 @@ int main(int ac,char**av){
   A1=atoi(av[1]); B=atoi(av[2]); K=atoi(av[3]); LIM=ac>5?atoi(av[5]):26; int show=ac>6?atoi(av[6]):0;
   int z[4]={A1,-A1,B,-B}; copy(z,z+4,nbs); DW=0.1; if(getenv("RES")) RES=atoi(getenv("RES")); int EN=getenv("EN")?atoi(getenv("EN")):0; if(getenv("WIN")) WINK=getenv("WIN")[0]=='r'?1:2; if(getenv("MOD")) MD=atoi(getenv("MOD")); if(getenv("OUT")) out=fopen(getenv("OUT"),"w");
   if(getenv("MARKS")){stringstream q(getenv("MARKS")); string h; while(getline(q,h,',')) MK.push_back(atoi(h.c_str()));}
-  stringstream ss(av[4]); string g; while(getline(ss,g,',')){ St s; FS=atoi(g.c_str()); s.f.push_back({0,FS}); if(EN){s.f.push_back({EN});s.term=true;} if(!settle(s)||dead(s)) {puts("dead root");continue;}
+  stringstream ss(av[4]); string g; while(getline(ss,g,',')){ St s; FS=atoi(g.c_str()); s.f.push_back({0,FS}); if(EN){s.f.push_back({M(EN)});s.term=true;} if(!settle(s)||dead(s)) {puts("dead root");continue;}
     nodes=leaves=opens=backs=kinds=turns=0; maxd=maxst=0; openS.clear(); go(s,0);
     printf("first step %s: K %d nodes %ld closed %ld (by induction %ld, by the other kind %ld, turn-backs %ld) open %ld depth %d backbites at most %d\n",g.c_str(),K,nodes,leaves,backs,kinds,turns,opens,maxd,maxst);
     int c=0; for(auto&o:openS){ if(c++>=show) break; printf("     %s\n",o.first.c_str()); } } }

@@ -10,7 +10,7 @@ Every answer to every question is there or impossible; the backbites do what is 
 that begins as the first one did, with a smaller measure: what is left of the row after the first mark, then after the
 second. One measure serves the whole tree, so the inductions cannot go round in a circle. The notes are read as integers,
 so a tree is good when n is larger than the span of its notes, with room for two more steps on each side. A computation, not
-a Lean proof; for steps 1 and 4 the Lean proof is MusicConjectures/Paths/BackbiteOneFour.lean.
+a Lean proof; the Lean proofs are MusicConjectures/Paths/BackbiteOneFour.lean and BackbiteTwoThree.lean.
 """
 import sys
 from collections import Counter

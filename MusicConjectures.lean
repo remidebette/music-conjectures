@@ -106,6 +106,9 @@ public import MusicConjectures.Paths.BackbiteOneThreeData
 public import MusicConjectures.Paths.BackbiteOneThree
 public import MusicConjectures.Paths.BackbiteOneFourData
 public import MusicConjectures.Paths.BackbiteOneFour
+public import MusicConjectures.Paths.BackbiteTwoThreeData
+public import MusicConjectures.Paths.BackbiteTwoThreeLoop
+public import MusicConjectures.Paths.BackbiteTwoThree
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys

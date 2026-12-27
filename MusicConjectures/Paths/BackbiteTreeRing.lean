@@ -74,7 +74,7 @@ theorem adj_steps (hp : 0 < p) (hpn : p < n) (hq : 0 < q) (hqn : q < n) {v w : Z
 /-- The notes seen from `s`. -/
 theorem line (hp : 0 < p) (hpn : p < n) (hq : 0 < q) (hqn : q < n) (s : ZMod n) :
     Line n p q (steps n p q) (rails n p) fun a => s + a := by
-  refine ⟨fun {a w} => ?_, fun {a w} => ?_, fun {a b} => ?_⟩
+  refine ⟨fun {a w} => ?_, fun {a w} => ?_, fun {a b} => ?_, s, Or.inl fun _ => rfl⟩
   · rw [adj_steps hp hpn hq hqn]; push_cast; ring_nf
   · rw [adj_rails hp hpn]; push_cast; ring_nf
   · rw [add_right_inj, ← sub_eq_zero, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -87,7 +87,7 @@ def Low (n p q k : ℕ) : Prop :=
 
 /-- The numbers of a certificate read modulo `n`: `e` brings its first note to `0`. -/
 def Par.mod (n e p q k o : ℕ) (known : Bool) (m₁ m₂ : ℕ) : Par :=
-  ⟨n, e, 0, n - 1, 0, p, q, k, o, known, m₁, m₂⟩
+  ⟨n, e, 0, n - 1, 0, p, q, k, o, known, m₁, m₂, 0⟩
 
 /-- A certificate that passes modulo `n`. -/
 theorem low_mod {e k o m₁ m₂ : ℕ} {known : Bool} {ops : List ℕ}
@@ -96,16 +96,18 @@ theorem low_mod {e k o m₁ m₂ : ℕ} {known : Bool} {ops : List ℕ}
     Low n p q k := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hn
   intro f l h hl hs
-  refine lower_of_run (P := .mod n e p q k o known m₁ m₂) (R := n)
-    ⟨h1.le, h2.le, h3.le, h4.le, h5.le, h6.le, Nat.le_refl _, Nat.zero_le _⟩
+  refine of_run (P := .mod n e p q k o known m₁ m₂) (R := n)
+    ⟨h1.le, h2.le, h3.le, h4.le, h5.le, h6.le, Nat.le_refl _, Nat.zero_le _⟩ goal_lower
     (fun f h => h.window_mod rfl rfl (Nat.sub_add_cancel (Nat.one_le_of_lt h1)) le_rfl)
-    ⟨Nat.zero_le _, Nat.le_sub_one_of_lt (Nat.mod_lt _ (Nat.zero_lt_of_lt h1))⟩ hS hrun h hl hs
+    ⟨Nat.zero_le _, Nat.le_sub_one_of_lt (Nat.mod_lt _ (Nat.zero_lt_of_lt h1))⟩ hS
+    (fun _ => ⟨nofun, nofun⟩) hrun h hl hs
 
 /-- A certificate that passes on the integers, and `n` large. -/
 theorem low_int {P : Par} {R : ℕ} {ops : List ℕ} (hrun : run P ops [root P] = true)
     (hR : Small P R) (hk : In P (up P P.k P.c)) (hM : P.hi + R < P.M) (hn : P.hi - P.lo + R < n)
-    (hS : P.known = true → Low n P.p P.q P.o) : Low n P.p P.q P.k :=
-  fun _ _ h hl hs => lower_of_run hR (fun _ h => h.window_int hM hn) hk hS hrun h hl hs
+    (ht : P.tb = 0) (hS : P.known = true → Low n P.p P.q P.o) : Low n P.p P.q P.k :=
+  fun _ _ h hl hs => of_run hR goal_lower (fun _ h => h.window_int hM hn) hk hS
+    (fun _ => ⟨fun h => by omega, fun h => by omega⟩) hrun h hl hs
 
 /-- The steps of 1 make one ring. -/
 theorem isLoop_rails_one (hn : 3 ≤ n) : IsLoop (rails n 1) := by
@@ -138,18 +140,18 @@ theorem backbiteLinked_one (hn : 3 ≤ n) (hq : 0 < q) (hqn : q < n) (h1 : Low n
   · exact h2 _ _ h hl ⟨l, by simp [e]⟩
   · exact h2 _ _ h' hl ⟨l, by simp [e, sub_eq_add_neg]⟩
 
-/-- **Steps `u` and `q u`**, when `u` is coprime to the number of notes. -/
-theorem backbiteLinked_mul (h : BackbiteLinked (steps n 1 q)) (u : (ZMod n)ˣ) :
-    BackbiteLinked (circulantGraph ({u.val, u.val * q} : Set (ZMod n))) := by
+/-- **Multiplying the steps** by a unit of `ZMod n` changes nothing. -/
+theorem backbiteLinked_mul {a b : ZMod n}
+    (h : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod n)))) (u : (ZMod n)ˣ) :
+    BackbiteLinked (circulantGraph ({u.val * a, u.val * b} : Set (ZMod n))) := by
   refine h.iso ⟨Units.mulLeft u, fun {v w} => ?_⟩
   have e (v w k : ZMod n) : u * v - u * w = u * k ↔ v - w = k := by
     rw [← mul_sub, Units.mul_right_inj]
-  have e1 (v w : ZMod n) : u * v - u * w = u ↔ v - w = 1 := by simpa using e v w 1
   simp only [circulantGraph, fromRel_adj, Set.mem_insert_iff, Set.mem_singleton_iff,
-    Units.mulLeft_apply, e, e1, ne_eq, Units.mul_right_inj, Nat.cast_one]
+    Units.mulLeft_apply, ne_eq, Units.mul_right_inj, e]
 
 /-- No notes at all, or the integers: there is no row. -/
-theorem backbiteLinked_zero : BackbiteLinked (steps 0 1 q) := fun l _ hl =>
+theorem backbiteLinked_zero : BackbiteLinked (steps 0 p q) := fun l _ hl =>
   absurd (l.finite_toSet.subset fun v _ => hl.2.1 v) (Set.infinite_univ (α := ℤ))
 
 end Tree

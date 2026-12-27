@@ -12,8 +12,11 @@ import sys
 sys.setrecursionlimit(100000)
 
 class Tree:
-    def __init__(s,n,p,q,first,marks,known,signed=False):
-        """n notes; signed: notes above n/2 are read below zero, and the result holds on the integers"""
+    def __init__(s,n,p,q,first,marks,known,signed=False,tb=0,last=None):
+        """n notes; signed: notes above n/2 are read below zero, and the result holds on the integers;
+        tb: turn-backs close a case, 1 the row itself, 2 after backbites; last: the last note, if given;
+        no marks: no induction"""
+        s.tb,s.last=tb,last
         s.n,s.p,s.q,s.k,s.marks,s.known,s.signed=n,p,q,first,marks,known,signed; s.W=set()
     def m(s,v): return v if s.signed else v%s.n
     def nb(s,a): return [s.m(a+d) for d in (s.p,-s.p,s.q,-s.q)]
@@ -55,6 +58,16 @@ class Tree:
     def less(s,r0,Q,w1,w2):
         u1,u2=map(s.m,s.marks); bf=lambda u,w: u in r0 and w in r0 and r0.index(u)<r0.index(w)
         return all(w1 in q for q in Q) and (bf(u1,w1) or (u1==w1 and w1 in r0 and all(w2 in q for q in Q) and bf(u2,w2)))
+    def turned(s,r):
+        """a turn-back at the ends of the row (steps 2 and 3)"""
+        x,t=r[0],r[-1]; con=lambda a,b: any({c,d}=={a,b} and None not in (c,d) for c,d in zip(r,r[1:]))
+        if x is None or t is None: return False
+        for e in (1,-1):
+            f=lambda k: s.m(x+e*k)
+            if con(x,f(2)) and con(f(-2),f(-4)):
+                if t==f(-3) and con(f(-1),f(-3)) and con(f(-2),f(-5)) and con(f(-5),f(-7)): return True
+                if t==f(3) and con(f(3),f(5)) and con(f(-1),f(1)) and con(f(-2),f(1)): return True
+        return False
     def win(s,r0,ms):
         r=r0; a=b=0; Q=[]
         for v in ms:
@@ -65,10 +78,11 @@ class Tree:
         if a>b: return False
         x,y=r[0],r[1]; t=r[-1]
         if x is not None and t is not None and s.rail(x,t): return True
+        if s.tb==1 and s.turned(r0) or s.tb==2 and s.turned(r): return True
         if x is None or y is None: return False
         o=s.p+s.q-s.k
         if s.known and y in (s.m(x+o),s.m(x-o)): return True
-        return any(y==s.m(x+e*s.k) and s.less(r0,Q,*(s.m(x+e*m) for m in s.marks)) for e in (1,-1))
+        return bool(s.marks) and any(y==s.m(x+e*s.k) and s.less(r0,Q,*(s.m(x+e*m) for m in s.marks)) for e in (1,-1))
     def certificate(s,fn):
         T={}
         for l in open(fn):
@@ -84,7 +98,7 @@ class Tree:
                 return out
             if r[-1] is None and r[:-1] in T and len(s.kids(r,('suc',r[-2])))==1: return [('suc',r[-2])]+go(r[:-1])
             return s.refute(r,14)
-        return go((0,s.m(s.k),None))
+        return go((0,s.m(s.k),None)+(() if s.last is None else (s.m(s.last),)))
 def code(ops,c):
     out=[]
     for t,v in ops:
@@ -100,7 +114,7 @@ HEAD='''module
 public import Mathlib.Data.Nat.Notation
 
 /-!
-# Steps 1 and %d: the certificates
+# Steps %d and %d: the certificates
 
 Printed by `scripts/backbite_tree_cert.py` from the trees of cases that
 `scripts/backbite_induction.cpp` finds. Nothing here is trusted: `%s` has the kernel
@@ -111,23 +125,28 @@ check them. How to read an operation: `Backbite.Tree.run`.
 
 namespace Backbite.%s
 '''
+# the steps; then for each family: name, first step, marks, the other first step is settled, the first and last n with lists
+# of their own, and for steps 2 and 3 what a turn-back closes (tb of Tree) and the last note
+SPECS={'BackbiteOneThree':(1,3,[('a',3,(-1,-1),False,9,9),('b',1,(-1,-1),True,9,16)]),
+  'BackbiteOneFour':(1,4,[('a',1,(-1,-5),False,8,25),('b',4,(-1,-1),True,8,17)]),
+  'BackbiteTwoThree':(2,3,[('a',3,(-1,-2),False,12,12),('b',2,(-1,-2),True,12,18,2),('c',2,(),True,12,13,1,3),('d',2,(),True,12,13,1,-3)])}
 def main():
-    """python scripts/backbite_tree_cert.py DIR q first marks other marks last ns module > file
+    '''python scripts/backbite_tree_cert.py DIR MODULE > MusicConjectures/Paths/MODULEData.lean
 
-    DIR/1qan.txt and DIR/1qbn.txt are the trees for n notes, first steps `first` and `other`; n = 60 stands for the
-    integers. `last` is the last n with lists of its own, for each of the two; module is the name of the Lean module."""
-    d,q,k1,m1,k2,m2,first,lasta,lastb,mod=sys.argv[1:]; q=int(q)
-    print(HEAD%(q,mod,mod.replace('Backbite','')))
-    for l,k,mk,kn,last in (('a',k1,m1,False,lasta),('b',k2,m2,True,lastb)):
-        for n in [60]+list(range(int(first),int(last)+1)):
-            t=Tree(n,1,q,int(k),tuple(-int(x) for x in mk.split(',')),kn,n==60)
-            z=code(t.certificate('%s/1%d%s%d.txt'%(d,q,l,n)),40 if n==60 else 0)
-            print('/-- First step %s, %s. -/\ndef %s%s : List ℕ := ['%(k,'on the integers' if n==60 else 'on %d notes'%n,l,'' if n==60 else n))
+    MODULE is one of SPECS; DIR/14a20.txt is the tree of the family a for the steps 1 and 4 on 20 notes, and 60 stands for
+    the integers.'''
+    d,mod=sys.argv[1:]; p,q,fam=SPECS[mod]
+    print(HEAD%(p,q,mod,mod.replace('Backbite','')))
+    for l,k,mk,kn,n0,n1,*o in fam:
+        for n in [60]+list(range(n0,n1+1)):
+            t=Tree(n,p,q,k,mk,kn,n==60,*o)
+            z=code(t.certificate('%s/%d%d%s%d.txt'%(d,p,q,l,n)),40 if n==60 else 0)
+            print('/-- First step %s%s, %s. -/\ndef %s%s : List ℕ := ['%(k,', last note %d'%o[1] if o[1:] else '','on the integers' if n==60 else 'on %d notes'%n,l,'' if n==60 else n))
             line='  '
-            for i,o in enumerate(z):
-                s=str(o)+(', ' if i+1<len(z) else ']')
+            for i,x in enumerate(z):
+                s=str(x)+(', ' if i+1<len(z) else ']')
                 if len(line+s.rstrip())>100: print(line.rstrip()); line='  '
                 line+=s
-            print(line+'\n'); print(q,l,n,len(z),min(t.W),max(t.W),file=sys.stderr)
+            print(line+'\n'); print(p,q,l,n,len(z),min(t.W),max(t.W),file=sys.stderr)
     print('end Backbite.%s'%mod.replace('Backbite',''))
 if __name__=='__main__': main()
