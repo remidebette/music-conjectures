@@ -23,9 +23,8 @@ notes bring every strand back to its place.
 * **`isHamiltonDecomposableInto_two_three_six`**: steps 2, 3, 6 on `6 m` notes, `m ≥ 3`.
 * **`isHamiltonDecomposableInto_three_four_six`**: steps 3, 4, 6 on `12 m` notes, `m ≥ 2`.
 
-More families are in `WindowFamilies1.lean` to `WindowFamilies6.lean` (generated).
-`StretchTours.lean` lets the largest step grow too. `scripts/alspach_window.py` finds patterns and
-prints them in this form (`--lean`).
+Every choice of three steps on a note clock is in `EvenNoteClock.lean`, which these two families are
+only examples of. `scripts/alspach_window.py` finds patterns and prints them in this form (`--lean`).
 
 These are cases of Alspach's conjecture (B. Alspach, Research problem 59, Discrete Math. 50
 (1984), p. 115). No step of either family goes round all the notes, so M. Dean's theorem (Graphs
