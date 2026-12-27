@@ -199,6 +199,9 @@ public import MusicConjectures.Chords.BCICyclicStepSolvable
 public import MusicConjectures.Chords.BCIBlockChain
 public import MusicConjectures.Chords.BCIOfCyclicStep
 public import MusicConjectures.Chords.BCIOfSolvable
+public import MusicConjectures.Chords.BCIMinimal
+public import MusicConjectures.Chords.BCIMinimalBlocks
+public import MusicConjectures.Chords.BCIMinimalSolvable
 public import MusicConjectures.Chords.BCINumbers
 public import MusicConjectures.Chords.BCIMarkedNotes
 public import MusicConjectures.Chords.BCIMarkedAffine

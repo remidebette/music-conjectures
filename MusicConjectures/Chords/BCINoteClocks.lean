@@ -67,8 +67,9 @@ as the papers named here go; it is the cyclic case of Dobson and Robson's Proble
 
 The "only if" half is proved in `BCISlides`, without Muzychuk's theorem, by a pair of chords on each
 note clock of `p²` or `9 p` notes. The "if" half is proved for the numbers of `BCINumbers`, for 9 by
-computation (`BCISmall`), and for all of them given one published theorem on permutation groups
-(`BCIOfSolvable`). An account of the proof: `notes/problems/bci-cyclic-step.md`.
+computation (`BCISmall`), and for all of them given a published list of permutation groups
+(`BCIOfSolvable`, `BCIMinimalSolvable`).
+An account of the proof: `notes/problems/bci-cyclic-step.md`.
 
 Musically: on 12 notes the web of shared notes between the transpositions of a chord pins the
 chord down, up to transposition, inversion and the multiplications by 5 and 7 (the circle of

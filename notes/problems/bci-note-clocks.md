@@ -16,6 +16,7 @@ Muzychuk's theorem on CI note clocks (section "What is known").
 | "only if" | proved in Lean (`IsBCI.eq_nine_or_exists`) |
 | "if", all the 142 numbers up to 200, and infinite families (`p`, `2 p`, `4 p`, `p q`, …) | proved in Lean (`BCINumbers.lean`, `BCIFourPQ.lean`) |
 | "if", every number | proved in Lean given one published theorem, taken as a hypothesis: Theorem 1.8 (p. 593) of M. Muzychuk, "On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198 (1999), 589–606 (`bciNoteClockConjecture_of_minimalSolvable`) |
+| "if", every number, from a more basic hypothesis | proved in Lean given the list of primitive groups with a full cycle: Theorem 1.2 (p. 160) of G. A. Jones, "Primitive permutation groups containing a cycle", Bull. Aust. Math. Soc. 89 (2014), 159–165 (`bciNoteClockConjecture_of_primitiveFullCycle`) |
 | "if", with no hypothesis | open; 210 is the first number left |
 
 What was not found in the papers below: in the "only if" half, 18; in the "if" half, `2 k` when `k` has two primes or

@@ -40,10 +40,11 @@ theorem exists_isPGroup_conj_mem {H : Subgroup (Equiv.Perm Y)} {a b : Equiv.Perm
   exact ⟨(P : Subgroup H).map H.subtype, P.isPGroup.map _,
     ⟨⟨a, ha⟩, hP (Subgroup.mem_zpowers _), rfl⟩, h.1, h.2, x.1, x.2, (congrArg Subtype.val hh).symm⟩
 
-/-- On fewer than `ℓ ^ 2` points, the orbits of an `ℓ`-group are the cycles of each of its elements
-that fix no point. -/
-theorem sameCycle_iff_mem_orbit (hY : Nat.card Y < ℓ ^ 2) {Q : Subgroup (Equiv.Perm Y)}
-    (hQ : IsPGroup ℓ Q) {u : Equiv.Perm Y} (hu : u ∈ Q) (hfix : ∀ x, u x ≠ x) (x y : Y) :
+/-- The orbits of an `ℓ`-group, if they have fewer than `ℓ ^ 2` points, are the cycles of each of
+its elements that fix no point. -/
+theorem sameCycle_iff_mem_orbit {Q : Subgroup (Equiv.Perm Y)}
+    (hY : ∀ y : Y, Nat.card (MulAction.orbit Q y) < ℓ ^ 2) (hQ : IsPGroup ℓ Q)
+    {u : Equiv.Perm Y} (hu : u ∈ Q) (hfix : ∀ x, u x ≠ x) (x y : Y) :
     u.SameCycle x y ↔ y ∈ MulAction.orbit Q x := by
   have hℓ : ℓ.Prime := Fact.out
   have hle : Subgroup.zpowers u ≤ Q := (Subgroup.zpowers_le).2 hu
@@ -62,11 +63,25 @@ theorem sameCycle_iff_mem_orbit (hY : Nat.card Y < ℓ ^ 2) {Q : Subgroup (Equiv
   -- the orbit has at most `ℓ`
   obtain ⟨j, hj⟩ := hQ.card_orbit x
   have hj1 : j < 2 := (Nat.pow_lt_pow_iff_right hℓ.one_lt).1
-    (hj ▸ (Nat.card_le_card_of_injective _ Subtype.val_injective).trans_lt hY)
+    (hj ▸ hY x)
   have heq := Set.eq_of_subset_of_ncard_le hsub (by
     rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, hi, hj]
     exact Nat.pow_le_pow_right hℓ.pos (by omega)) (Set.toFinite _)
   rw [h1, heq]
+
+omit [Finite Y] in
+/-- The power `N / ℓ` of a full cycle fixes no point. -/
+theorem IsFullCycle.pow_div_apply_ne {N : ℕ} {c : Equiv.Perm Y} (h : IsFullCycle N c) (hN : N ≠ 0)
+    (hℓN : ℓ ∣ N) (x : Y) : (c ^ (N / ℓ)) x ≠ x := fun hx => by
+  have hℓ : ℓ.Prime := Fact.out
+  have hN := Nat.pos_of_ne_zero hN
+  exact (Nat.div_lt_self hN hℓ.one_lt).not_ge
+    (Nat.le_of_dvd (Nat.div_pos (Nat.le_of_dvd hN hℓN) hℓ.pos) ((h.free x _).1 hx))
+
+omit [Finite Y] [Fact ℓ.Prime] in
+theorem IsFullCycle.pow_div_pow_eq_one {N : ℕ} {c : Equiv.Perm Y} (h : IsFullCycle N c)
+    (hℓN : ℓ ∣ N) : (c ^ (N / ℓ)) ^ ℓ ^ 1 = 1 := by
+  rw [pow_one, ← pow_mul, Nat.div_mul_cancel hℓN, h.pow_eq_one]
 
 end Sylow
 
@@ -76,18 +91,15 @@ theorem cyclicStep_of_lt_sq {N : ℕ} (hN : ∀ ℓ, IsMaxPrime ℓ N → N < �
   have : Fact ℓ.Prime := ⟨hℓ.prime⟩
   rcases isEmpty_or_nonempty Y with hY | hY
   · exact ⟨1, one_mem _, fun x => (hY.false x).elim⟩
-  have hY : Nat.card Y < ℓ ^ 2 := h.card_eq.trans_lt (hN ℓ hℓ)
-  have hfix : ∀ {d : Equiv.Perm Y}, IsFullCycle N d → ∀ x, (d ^ (N / ℓ)) x ≠ x := fun hd x hx =>
-    (Nat.div_lt_self hℓ.pos hℓ.prime.one_lt).not_ge (Nat.le_of_dvd
-      (Nat.div_pos (Nat.le_of_dvd hℓ.pos hℓ.dvd) hℓ.prime.pos) ((hd.free x _).1 hx))
-  have hone : ∀ {d : Equiv.Perm Y}, IsFullCycle N d → (d ^ (N / ℓ)) ^ ℓ ^ 1 = 1 := fun hd => by
-    rw [pow_one, ← pow_mul, Nat.div_mul_cancel hℓ.dvd, hd.pow_eq_one]
   obtain ⟨Q, hQ, hu, g, hg, hu'⟩ := exists_isPGroup_conj_mem (pow_mem hc (N / ℓ))
-    (pow_mem hc' (N / ℓ)) (hone h) (hone h')
+    (pow_mem hc' (N / ℓ)) (h.pow_div_pow_eq_one hℓ.dvd) (h'.pow_div_pow_eq_one hℓ.dvd)
   rw [← conj_pow] at hu'
+  have hY : ∀ y : Y, Nat.card (MulAction.orbit Q y) < ℓ ^ 2 := fun _ =>
+    (Nat.card_le_card_of_injective _ Subtype.val_injective).trans_lt
+      (h.card_eq.trans_lt (hN ℓ hℓ))
   exact ⟨g, hg, fun x y => by
-    rw [sameCycle_iff_mem_orbit hY hQ hu (hfix h),
-      sameCycle_iff_mem_orbit hY hQ hu' (hfix (h'.conj_by g))]⟩
+    rw [sameCycle_iff_mem_orbit hY hQ hu (h.pow_div_apply_ne hℓ.pos.ne' hℓ.dvd),
+      sameCycle_iff_mem_orbit hY hQ hu' ((h'.conj_by g).pow_div_apply_ne hℓ.pos.ne' hℓ.dvd)]⟩
 
 /-- `CyclicStep (ℓ e)` for `e < ℓ`. -/
 theorem cyclicStep_mul_of_lt {ℓ e : ℕ} (hℓ : ℓ.Prime) (he : e < ℓ) : CyclicStep (ℓ * e) :=

@@ -216,23 +216,6 @@ theorem sameCycle_inv_conj_pow {X : Type*} {a c : Equiv.Perm X} {m : ℕ} {x y :
   have := Equiv.Perm.sameCycle_conj (f := c ^ m) (g := a⁻¹) (x := x) (y := y)
   rwa [← conj_pow, inv_inv] at this
 
-/-- Two full cycles that keep the orbits of the `M`-th power of the first one: the `M`-th power of
-the second one has the same orbits. -/
-theorem IsFullCycle.sameCycle_pow_iff {X : Type*} [Finite X] {N : ℕ} {c c' : Equiv.Perm X}
-    (h : IsFullCycle N c) (h' : IsFullCycle N c') (hM : M ∣ N) (hc : c' ∈ orbKeep (c ^ M))
-    (x y : X) : (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y := by
-  have : Nonempty X := ⟨x⟩
-  obtain ⟨M', hM', h1, h2⟩ := exists_common_dvd h h' (Equiv.Perm.SameCycle.setoid (c ^ M))
-    (mem_orbKeep_pow c M) hc
-  have h3 : ∀ k : ℕ, M ∣ k ↔ M' ∣ k := fun k => by
-    have h4 := sameCycle_pow_zpow_apply h.free hM x k
-    have h5 := sameCycle_pow_zpow_apply h.free hM' x k
-    rw [Int.natCast_dvd_natCast] at h4 h5
-    rw [← h4, ← h5]
-    exact h1 _ _
-  obtain rfl : M = M' := Nat.dvd_antisymm ((h3 _).2 dvd_rfl) ((h3 _).1 dvd_rfl)
-  exact h2 x y
-
 /-- An isomorphism of webs carries the classes modulo `M` to such classes, when the copy of the
 translation by 1 keeps them. -/
 theorem castHom_eq_iff_of_mem_orbKeep (hM : M ∣ n) {a : Equiv.Perm (ZMod n)}
