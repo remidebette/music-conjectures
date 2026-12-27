@@ -205,6 +205,7 @@ public import MusicConjectures.Chords.BCIMinimalBlocks
 public import MusicConjectures.Chords.BCIMinimalSolvable
 public import MusicConjectures.Chords.BCISimpleGroupOrders
 public import MusicConjectures.Chords.BCIAlternating
+public import MusicConjectures.Chords.BCISporadic
 public import MusicConjectures.Chords.BCISimpleGroups
 public import MusicConjectures.Chords.BCINumbers
 public import MusicConjectures.Chords.BCIMarkedNotes

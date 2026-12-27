@@ -12,7 +12,8 @@ public import MusicConjectures.Chords.BCISimpleGroupOrders
 `BCISimpleGroups` proves the conjecture from the classification of finite simple groups and one
 statement on each simple group `T` of its list, `SimplePrimeOnce T n`. Here that statement is proved
 for the alternating groups `A_m`, `m ≥ 5` (`simplePrimeOnce_alternatingGroup`). So what is left is
-the groups of Lie type and the sporadic groups (`bciNoteClockConjecture_of_lie_of_sporadic`).
+the groups of Lie type and the sporadic groups (`bciNoteClockConjecture_of_lie_of_sporadic`; the
+sporadic ones are treated in `BCISporadic`).
 
 *Proof.* Let `G` be 2-transitive on `n` points, with a full cycle, and `A_m` as normal subgroup with
 trivial centraliser. For `m ≠ 6`, `G` is a group of permutations of `m` points that contains the

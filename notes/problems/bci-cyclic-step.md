@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, and one statement on each of them that is of Lie type or sporadic (section 7) | `bciNoteClockConjecture_of_lie_of_sporadic` (`BCIAlternating`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type (section 7) | `bciNoteClockConjecture_of_lie` (`BCISporadic`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
@@ -186,10 +186,10 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (`PrimitivePrimeOnce n`), or the group contains all the even permutations. A primitive group with a full cycle, `n` not a prime, is 2-transitive
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
-(Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`), needed only for the groups of
-Lie type and the sporadic ones (`bciNoteClockConjecture_of_lie_of_sporadic`, `BCIAlternating`).
+(Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
+(`BCIAlternating`) and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the groups of Lie type (`bciNoteClockConjecture_of_lie`).
 
-*Towards the statement on each simple group `T`* (a plan, but for the alternating groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan, but for the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -202,8 +202,13 @@ Lie type and the sporadic ones (`bciNoteClockConjecture_of_lie_of_sporadic`, `BC
 - `T = A_m`: proved in Lean (`simplePrimeOnce_alternatingGroup`, `BCIAlternating`). Let `m ≥ 9`, and `r` a prime with `m/2 < r ≤ m` (Bertrand). If `r` does not divide `n`, it divides the order of the
   stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
   (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.
-- `T` sporadic: the orders and the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, leave `M11` and `M12` on
-  12 points, which have no element of order 12.
+- `T` sporadic: proved in Lean (`simplePrimeOnce_sporadic`, `BCISporadic`) from two hypotheses. `SporadicOrders`: the orders of the 26 groups are those of
+  Tau Ceti's table, and each has at most twice as many automorphisms; Axiom Math's formalisation of the classification has both facts. `TwoTransitiveOrderBound`:
+  the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, for 2-transitive groups, `|G| ≤ n(n − 1)(n − 2)(n − 4)⋯`
+  but for four Mathieu groups; M. JafariRaviz has a Lean proof of that theorem from the classification. If each prime of `n` divides `|G|` twice, `n` divides `60060`,
+  `n(n − 1)` divides `2|T|`, and `|T|` is at most the bound: only 12 points are left, for `M11` and `M12`.
+- 12 points, for any `T`: proved in Lean with no hypothesis (`primitivePrimeOnce_twelve`). If 9 divides `|G|`, an element of order 3 fixes at least three points,
+  and `G` has all the permutations (`eq_top_of_two_pretransitive_twelve`).
 - For `n` even, no odd power of `c` is in `T` (`IsFullCycle.pow_notMem_of_simple`): it is an odd permutation. So for `p = 2` and `n` even, `c` always acts on
   `T` by an outer automorphism, of even order. If `n = 2m`, `m` odd, the elements of `T` that commute with `c²` form a group of odd order
   (`IsFullCycle.odd_natCard_centralizer`). What is left is to compare `n`, the order of `c`, with the index of a subgroup of `T`. The index is bounded below by a
