@@ -7,6 +7,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
+public import KnownResults.GroupTheory.SpecificGroups.PSLActions
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
 public import TauCeti.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup.FinTwo
@@ -56,18 +57,11 @@ theorem coe_upper (x : F) : (upper x : Matrix (Fin 2) (Fin 2) F) = !![1, x; 0, 1
 theorem coe_lower (y : F) : (lower y : Matrix (Fin 2) (Fin 2) F) = !![1, 0; y, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [transvection_coe]
 
-/-- `mk_eq_mk_iff` of Tau Ceti, with the sign as a scalar. -/
-private theorem exists_eq_smul {A B : SL(2, F)} (h : (A : PSL(2, F)) = B) :
-    ∃ s : F, (B : Matrix (Fin 2) (Fin 2) F) = s • (A : Matrix (Fin 2) (Fin 2) F) := by
-  rcases mk_eq_mk_iff.1 h with rfl | rfl
-  · exact ⟨1, (one_smul _ _).symm⟩
-  · exact ⟨-1, by simp⟩
-
 theorem upper_injective {x y : F} (h : (upper x : PSL(2, F)) = upper y) : x = y :=
   upperRightHom_injective (by simpa only [upperRightHom_apply] using h)
 
 theorem lower_injective {x y : F} (h : (lower x : PSL(2, F)) = lower y) : x = y := by
-  obtain ⟨s, h⟩ := exists_eq_smul h
+  obtain ⟨s, h⟩ := mk_eq_mk_iff_exists_smul.1 h
   rw [coe_lower, coe_lower] at h
   have h0 := congrFun₂ h 0 0
   have h1 := congrFun₂ h 1 0
@@ -84,7 +78,7 @@ private theorem diag_eq {A : SL(2, F)} (h : (A : PSL(2, F)) ^ p ^ k = 1)
     (h0 : ∀ m : ℕ, ((A : Matrix (Fin 2) (Fin 2) F) ^ m) 0 0 = A 0 0 ^ m ∧
       ((A : Matrix (Fin 2) (Fin 2) F) ^ m) 1 1 = A 1 1 ^ m) : A 1 1 = A 0 0 := by
   rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_one, eq_comm] at h
-  obtain ⟨s, h⟩ := exists_eq_smul h
+  obtain ⟨s, h⟩ := mk_eq_mk_iff_exists_smul.1 h
   rw [coe_pow, coe_one] at h
   have h1 := (h0 (p ^ k)).1
   have h2 := (h0 (p ^ k)).2
@@ -238,7 +232,7 @@ theorem exists_conj_upper_lower {φ : PSL(2, F) →* PSL(2, F)} (hφ : Function.
       refine (MulAut.conj (g : PSL(2, F))).injective ?_
       simpa [mul_assoc] using h3
     rw [← map_mul, ← map_mul] at h4
-    obtain ⟨s, h5⟩ := exists_eq_smul (hφ h4)
+    obtain ⟨s, h5⟩ := mk_eq_mk_iff_exists_smul.1 (hφ h4)
     rw [coe_mul, coe_mul, coe_upper, coe_lower] at h5
     have h6 := congrFun₂ h5 0 1
     have h7 := congrFun₂ h5 0 0
@@ -301,7 +295,7 @@ theorem exists_monoidHom_eq (φ : PSL(2, F) →* PSL(2, F)) (hφ : Function.Inje
     have h := congrArg (fun A : SL(2, F) => ψ A) (weyl_mul_upper hx z)
     simp only [QuotientGroup.mk_mul, map_mul, hα, hβ] at h
     simp only [← QuotientGroup.mk_mul] at h
-    obtain ⟨s, h⟩ := exists_eq_smul h
+    obtain ⟨s, h⟩ := mk_eq_mk_iff_exists_smul.1 h
     exact ⟨s, h⟩
   have hinv : ∀ {x}, x ≠ 0 → α x * β (-x⁻¹) = -1 := fun {x} hx => by
     obtain ⟨s, h⟩ := hrel hx 1
@@ -392,75 +386,6 @@ end Finite
 
 /-! ### The group of automorphisms -/
 
-/-- The image of `PSL(2, F)` in `PGL(2, F)` is a normal subgroup. -/
-instance normal_range_toPGL : (toPGL (n := Fin 2) (R := F)).range.Normal := by
-  have h : (toPGL (n := Fin 2) (R := F)).range =
-      (GeneralLinearGroup.det (n := Fin 2) (R := F)).ker.map ProjGenLinGroup.mk := by
-    ext x
-    constructor
-    · rintro ⟨A, rfl⟩
-      induction A using QuotientGroup.induction_on with
-      | H A => exact ⟨toGL A, by ext; simp, rfl⟩
-    · rintro ⟨B, hB, rfl⟩
-      let A : SL(2, F) := .mk B.val (by simpa using congrArg Units.val (MonoidHom.mem_ker.1 hB))
-      exact ⟨QuotientGroup.mk A, congrArg ProjGenLinGroup.mk (Units.ext rfl)⟩
-  rw [h]
-  exact Subgroup.Normal.map inferInstance _ ProjGenLinGroup.mk_surjective
-
-/-- The action of `GL(2, F)` on `PSL(2, F)` by conjugation. -/
-noncomputable def conjGL : GL (Fin 2) F →* MulAut PSL(2, F) :=
-  ((MulAut.congr
-    (MonoidHom.ofInjective (toPGL_injective (n := Fin 2) (R := F))).symm).toMonoidHom.comp
-    (MulAut.conjNormal (H := (toPGL (n := Fin 2) (R := F)).range))).comp ProjGenLinGroup.mk
-
-theorem toPGL_conjGL (g : GL (Fin 2) F) (x : PSL(2, F)) :
-    toPGL (conjGL g x) = ProjGenLinGroup.mk g * toPGL x * (ProjGenLinGroup.mk g)⁻¹ := by
-  let e := MonoidHom.ofInjective (toPGL_injective (n := Fin 2) (R := F))
-  have h : e (conjGL g x) = MulAut.conjNormal (ProjGenLinGroup.mk g) (e x) := e.apply_symm_apply _
-  exact (congrArg Subtype.val h).trans (MulAut.conjNormal_apply _ _)
-
-/-- The action of an automorphism of `F` on `PGL(2, F)`. -/
-noncomputable def mapPGL (σ : F ≃+* F) : PGL(2, F) →* PGL(2, F) :=
-  QuotientGroup.map _ _ (GeneralLinearGroup.mapEquiv (Fin 2) σ).toMonoidHom
-    (Subgroup.map_le_iff_le_comap.1
-      (Subgroup.map_center_eq (GeneralLinearGroup.mapEquiv (Fin 2) σ)).le)
-
-theorem mapPGL_mk (σ : F ≃+* F) (g : GL (Fin 2) F) :
-    mapPGL σ (ProjGenLinGroup.mk g) = ProjGenLinGroup.mk (GeneralLinearGroup.map σ.toRingHom g) :=
-  rfl
-
-/-- The action of the automorphisms of `F` on `PSL(2, F)`. -/
-noncomputable def mapAut : (F ≃+* F) →* MulAut PSL(2, F) where
-  toFun σ := QuotientGroup.congr _ _ (SpecialLinearGroup.mapEquiv (Fin 2) σ)
-    (Subgroup.map_center_eq _)
-  map_one' := by
-    ext x
-    induction x using QuotientGroup.induction_on with
-    | H A => rfl
-  map_mul' σ τ := by
-    ext x
-    induction x using QuotientGroup.induction_on with
-    | H A => rfl
-
-theorem toPGL_mapAut (σ : F ≃+* F) (x : PSL(2, F)) : toPGL (mapAut σ x) = mapPGL σ (toPGL x) := by
-  induction x using QuotientGroup.induction_on with
-  | H A =>
-    rw [toPGL_mk, mapPGL_mk]
-    exact congrArg ProjGenLinGroup.mk (Units.ext rfl)
-
-theorem mapAut_mul_conjGL (σ : F ≃+* F) (g : GL (Fin 2) F) :
-    mapAut σ * conjGL g = conjGL (GeneralLinearGroup.map σ.toRingHom g) * mapAut σ := by
-  ext x
-  apply toPGL_injective
-  rw [MulAut.mul_apply, MulAut.mul_apply, toPGL_mapAut, toPGL_conjGL, toPGL_conjGL, toPGL_mapAut,
-    map_mul, map_mul, map_inv, mapPGL_mk]
-
-theorem conjGL_scalar (u : Fˣ) : conjGL (GeneralLinearGroup.scalar (Fin 2) u) = 1 := by
-  ext x
-  apply toPGL_injective
-  rw [toPGL_conjGL, ProjGenLinGroup.mk_scalar]
-  simp
-
 variable [Finite F]
 
 /-- **The automorphisms of `PSL(2, F)`**, `F` a finite field, are the products of the action of an
@@ -483,7 +408,7 @@ theorem card_mulAut_dvd : Nat.card (MulAut PSL(2, F)) ∣
     Finite.of_injective _ (DFunLike.coe_injective (F := MulAut PSL(2, F)))
   set q := Nat.card F with hq
   have hq1 : 1 < q := Finite.one_lt_card
-  let N := (conjGL (F := F)).range
+  let N := (conjGL (n := Fin 2) (F := F)).range
   have hN : N.Normal := ⟨by
     rintro _ ⟨g, rfl⟩ φ
     obtain ⟨h, σ, rfl⟩ := exists_eq_conjGL_mul_mapAut φ
@@ -501,15 +426,15 @@ theorem card_mulAut_dvd : Nat.card (MulAut PSL(2, F)) ∣
     rfl
   -- the scalar matrices act trivially
   have h2 : Nat.card N ∣ q * (q ^ 2 - 1) := by
-    have h3 : Nat.card Fˣ ∣ Nat.card (conjGL (F := F)).ker := by
-      let s : Fˣ →* (conjGL (F := F)).ker :=
+    have h3 : Nat.card Fˣ ∣ Nat.card (conjGL (n := Fin 2) (F := F)).ker := by
+      let s : Fˣ →* (conjGL (n := Fin 2) (F := F)).ker :=
         (GeneralLinearGroup.scalar (Fin 2)).codRestrict _ fun u => conjGL_scalar u
       refine Subgroup.card_dvd_of_injective s fun u v h => ?_
-      have := congrArg (fun g : (conjGL (F := F)).ker => (g : GL (Fin 2) F).val 0 0) h
+      have := congrArg (fun g : (conjGL (n := Fin 2) (F := F)).ker => (g : GL (Fin 2) F).val 0 0) h
       change (GeneralLinearGroup.scalar (Fin 2) u).val 0 0 =
         (GeneralLinearGroup.scalar (Fin 2) v).val 0 0 at this
       exact Units.ext (by simpa using this)
-    have h4 := Subgroup.card_mul_index (conjGL (F := F)).ker
+    have h4 := Subgroup.card_mul_index (conjGL (n := Fin 2) (F := F)).ker
     rw [Subgroup.index_ker, card_GL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card,
       ← hq] at h4
     obtain ⟨k, hk⟩ := h3

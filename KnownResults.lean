@@ -128,7 +128,11 @@ public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
 public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
+public import KnownResults.GroupTheory.SpecificGroups.PSLActions
+public import KnownResults.GroupTheory.SpecificGroups.PSLAutomorphisms
+public import KnownResults.GroupTheory.SpecificGroups.PSLTransvectionGroups
 public import KnownResults.GroupTheory.SpecificGroups.PSLTwoAutomorphisms
+public import KnownResults.GroupTheory.SpecificGroups.SLTransvectionGroups
 public import KnownResults.LinearAlgebra.Matrix.ProjectiveOrderTwo
 public import KnownResults.Probability.HiddenMarkovModel.Backward
 public import KnownResults.Probability.HiddenMarkovModel.Viterbi
