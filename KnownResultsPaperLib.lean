@@ -3,6 +3,7 @@ module
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.RandomSubset
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseFibre
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseUpper
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseWeights
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
 public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian

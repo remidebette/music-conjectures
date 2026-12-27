@@ -493,8 +493,9 @@ theorem sum_partGain_le_gain (hE : IsLocallySparse E) {J : Finset V} (hvJ : v �
   have c1 : #((edgesAt E v).filter fun e => #(T ∩ ω e) = 1) ≤ #(nbrs E v (J ∪ T)) := by
     have h := Finset.card_le_card_of_injOn (fun e => T ∩ ω e)
       (t := (nbrs E v (J ∪ T)).powersetCard 1) (fun e he => by
-        rw [Finset.mem_filter] at he
-        exact Finset.mem_powersetCard.mpr ⟨fun x hx => hmem e he.1 x hx, he.2⟩)
+        have he' := Finset.mem_filter.mp (Finset.mem_coe.mp he)
+        exact Finset.mem_coe.mpr
+          (Finset.mem_powersetCard.mpr ⟨fun x hx => hmem e he'.1 x hx, he'.2⟩))
       (inter_injOn hE ω hω T one_pos)
     rw [Finset.card_powersetCard, Nat.choose_one_right] at h
     exact h
