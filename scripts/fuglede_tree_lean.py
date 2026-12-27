@@ -5,6 +5,10 @@
 
 The JSON file comes from `scripts/fuglede_tree_export.py`. The Lean kernel checks everything
 that is written here: the rows against the inequalities they are named after, and the tree.
+
+The Lean files that check a tree (`SpectralPairTree.lean`, `PackedFarkas.lean`,
+`SpectralPairBounds.lean`, and the longer `SpectralPairCounts.lean`) were removed when a proof without
+cases replaced the tree for 360 pulses. They are in commit 3e5fe160.
 """
 import json
 import sys

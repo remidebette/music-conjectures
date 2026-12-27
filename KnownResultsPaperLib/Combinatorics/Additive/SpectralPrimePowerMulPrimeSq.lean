@@ -328,9 +328,6 @@ section Divisibility
 
 variable {n : ℕ} [NeZero n] {d : ℕ}
 
-theorem dvd_val_natCast (hd : d ∣ n) (c : ℕ) : d ∣ ((c : ℕ) : ZMod n).val ↔ d ∣ c := by
-  rw [dvd_val_iff hd, map_natCast, ZMod.natCast_eq_zero_iff]
-
 theorem dvd_val_sub (hd : d ∣ n) (x y : ZMod n) :
     d ∣ (x - y).val ↔ ZMod.castHom hd (ZMod d) x = ZMod.castHom hd (ZMod d) y := by
   rw [dvd_val_iff hd, map_sub, sub_eq_zero]

@@ -74,8 +74,9 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
 | p^m q^n when p < q and (m ≤ 9 or n ≤ 6), or p^(m-2) < q⁴ | R. D. Malikiosis, Forum Math. Sigma 10 (2022) e23, Thm 1.4 p. 3 | all but 16 |
 | p^a q^b, all | preprints: Song, Wang, arXiv:2611.38476v1, Thm 1; Fan, Kiss, arXiv:2612.15147v1, Cor. 1.4 p. 3; in Lean here, `SpectralTwoPrimes.lean`, after Fan and Kiss | all |
 | square-free | preprint: Tan, Zhang, arXiv:2610.02218v1, Thm 1.1 p. 3 | none |
-| p^n m, m square-free | A. Uyar, doi:10.5281/zenodo.25109611, Thm A p. 1, with a Lean proof (`aliuyar1234/fuglede-cyclic-pnm-lean4`) | 12, 16, 24, 48, 96 |
-| p^n q r | T. Zhang, Combinatorica 44 (2024) 393–416, Thm 1.2, p. 2 of arXiv:2210.15174v2; a case of the row above; in Lean here for q and r odd, `SpectralThreePrimes.lean`, by Uyar's Lemma 1 p. 4 for a prime once in the order and a count of the classes modulo the cofactor | none (30, 60, 42, 105, 120, …; with q = 2 also 90, 126, 270, …) |
+| p^n m, m square-free | A. Uyar, doi:10.5281/zenodo.25109611, Thm A p. 1, with a Lean proof (`aliuyar1234/fuglede-cyclic-pnm-lean4`); in Lean here, `SpectralPrimePowMulSquarefree.lean`, by his argument, with his Thm C p. 2 on `p^e q^a m` | 12, 16, 24, 48, 96 |
+| p^n q r | T. Zhang, Combinatorica 44 (2024) 393–416, Thm 1.2, p. 2 of arXiv:2210.15174v2; a case of the row above | none (30, 60, 42, 105, 120, …; with q = 2 also 90, 126, 270, …) |
+| M m, m square-free, M of at most two prime factors, or 2^a p t² (p ≠ t odd primes, 2^a < 3t); each prime r of m odd, with M < r times the product of the odd primes of M | in Lean here, `SpectralLargePrime.lean`; argument in [fuglede-large-prime.md](fuglede-large-prime.md), after Uyar, Prop. 7 pp. 7-8, and G. Somlai, arXiv:2607.26534v1, Prop. 3.2 p. 8 | none (72 m and 360 m with primes above 24, 180 m above 12, 600 m above 40) |
 
 - **In Lean, elsewhere** (not built here): `kbtit25/fuglede-zp2q2r-lean` (orders p²q²r, so 180 and
   252, both also proved here), `Er1c0v0/fuglede-cyclic-lean` ((pqr)²), `LingYi-Liang/squarefree-fuglede-lean` and
@@ -184,83 +185,154 @@ is proved with the equal splitting of a node, without the bound on its level.
 - Proved: the same on every cycle whose length has at most two prime factors, so all p^a q^b
   (`KnownResultsPaperLib/Combinatorics/Additive/SpectralTwoPrimes.lean`, after Fan and Kiss). It
   contains the three cases before, whose proofs are shorter.
-- Proved: the same on `p ^ a * q * r` pulses, three different primes with `q` and `r` odd, so on
-  30 and 60 (`KnownResultsPaperLib/Combinatorics/Additive/SpectralThreePrimes.lean`). Known
-  (T. Zhang, Combinatorica 44 (2024), Thm 1.2, for p^n q r; also Uyar, Thm A, and Tan and
-  Zhang for square-free orders, both preprints). Two steps, each in its own
-  file: an odd prime once in the order and prime to the size is removed
-  (`SpectralUnusedPrimePower.lean`, Uyar's Lemma 1), and a size divisible by the cofactor of `p ^ a` gives (T1) and (T2)
-  (`SpectralCofactorClasses.lean`).
-- Proved: the same on 90 = 2·3²·5 pulses (`KnownResultsPaperLib/Combinatorics/Additive/
-  SpectralNinety.lean`, `fugledeOnClock_ninety`). Known: 90 has the form p^n q r (Zhang,
-  Combinatorica 44 (2024), Thm 1.2). The proof follows Uyar instead (§§3-4 pp. 5-8, a preprint,
-  not refereed), for two base-p digits:
+- Proved: the same on `p ^ a * m` pulses, `m` square-free and prime to `p`, so on 30, 60, 90, 270 and 378
+  (`KnownResultsPaperLib/Combinatorics/Additive/SpectralPrimePowMulSquarefree.lean`). Known (Uyar, Thm A,
+  a preprint, not refereed, whose argument is followed; T. Zhang, Combinatorica 44 (2024), Thm 1.2, for
+  p^n q r; Tan and Zhang, a preprint, for square-free orders). The steps, each in its own file:
   - an odd prime power that does not divide the size is removed (`SpectralUnusedPrimePower.lean`,
-    Uyar's Lemma 1 for every power, by induction on the power): every size of 90 but 15;
-  - 15 onsets: p = 3, k = 3·5, cofactor 10 < 15. Level 1 belongs to exactly one member of the
-    pair (Lemmas 2-3); the sums over a class of frequencies are then equal on each block (Lemmas
-    4-5, `KnownResults/Analysis/Matrix/EqualProjections.lean`); a digit is erased (Lemma 6), and two onsets that a
-    complement C_J × {0, 5} could make collide stay in one spectral set of ℤ/10 (Proposition 7):
-    `SpectralTwoDigits.lean`, `SpectralTwoDigitsTiling.lean`.
+    Uyar's Lemma 1 for every power, by induction on the power);
+  - a size divisible by the cofactor of `p ^ a` gives a common complement (`SpectralCommonComplement.lean`);
+  - otherwise the levels in base p are erased one at a time (Uyar's Lemmas 2-6, `SpectralDigits.lean`,
+    `SpectralDigitErasure.lean`), and `C × D` is a complement (his Proposition 7,
+    `SpectralDigitTiling.lean`).
+  The same file has his Theorem C, on `p^e q^a m`, so 700.
 - Proved: on `2^e·p^(n+1)·q` pulses, `p < q` odd primes, a spectral rhythm of `p^n·q` onsets tiles
   (`KnownResultsPaperLib/Combinatorics/Additive/SpectralOddSize.lean`,
   `exists_isTiling_of_card_eq_pow_mul`): 15 on 90 and 180, 21 on 126 and 252, 45 on 270 and 540. The
   size is odd, so modulo 2 the Φ_(2^i d) are powers of Φ_d and one order is missing among the
-  differences; a count in classes then gives the entries. No source is known to us for this argument.
-- Proved: the same as for 90 on 36q = 2²·3²·q pulses, for every prime q > 3, so on 180 and 252
-  (`SpectralOneHundredEighty.lean`, `fugledeOnClock_thirtySix_mul_prime`): 3q onsets by the previous
-  line, 6q by the route of 90 with cofactor 4q < 6q and two entries of ℤ/4q
-  (`SpectralCommonComplement.lean`). Lean proofs of 180
-  and 252 exist elsewhere (see the table of orders).
+  differences; a count in classes then gives the entries. Sources: see "Map of the proofs" below.
+- Proved: the same on `2^a p q²` pulses, `p ≠ q` odd primes with `2^a < 3 q`, and on `2^a p q³` pulses with
+  `2^a < 2 q` (`SpectralTwoPowOddPrimeSq.lean`): so on 36 p, 72 p and 108 p for every prime p > 3 (180, 252,
+  360, 504, 540, 756, …), and on 600 and 1176. By the size: an unused prime, a cofactor, the digits, then
+  the two theorems of the next line for the sizes `p q` and `2 p q`.
+- Proved: two sizes, on lengths with any powers. The sets of `c p` elements of `ℤ/p^a b` when `c < p s` for
+  each prime `s` of `c` (`SpectralOneDigit.lean`), and those of `p q r` elements of `ℤ/p^a q^b r^c`
+  (`SpectralThreePrimeSize.lean`): the sets with one spectrum have a common complement. After the Lean
+  project `Er1c0v0/fuglede-cyclic-lean`; the argument is in [fuglede-large-prime.md](fuglede-large-prime.md),
+  "Keeping one digit".
+- Proved: the same on `2 p² q²` pulses, `p < q` odd primes, so on 450 (`SpectralTwoPrimeSqPrimeSq.lean`).
 - **Also computed: 15 onsets on 180, 21 onsets on 252** (before the Lean proof above). Uyar's route needs cofactor
   < p c: on 180, 20 is not below 15 (p = 3), nor 36 (p = 5), and his Theorems B and C do not reach
   180. Three scripts close both by computer: no 15-onset rhythm of ℤ/180 and no 21-onset rhythm
   of ℤ/252 is spectral without tiling ([fuglede-36q.md](fuglede-36q.md)). 180 is known,
   unrefereed elsewhere (`asim-v/fuglede-z180-formal`, `kbtit25/fuglede-zp2q2r-lean`). Up to 300,
   the script leaves also 15 and 45 onsets on 270.
-- **270 = 3³·2·5 is known**: it has the form p^n q r (Zhang, Thm 1.2; Uyar, Thm A). What follows is
-  about a proof here. **In Lean, every size** (`SpectralTwoHundredSeventy.lean`,
-  `fugledeOnClock_twoHundredSeventy`): 45 onsets by `exists_isTiling_of_card_eq_pow_mul`, 15 by the
-  numbers of pairs, in 158 cases checked as for 360 below (`SpectralPairTree.lean`). The other sizes
-  are done once for all `54 q`, `q > 3` a prime (`fugledeOnClock_fiftyFour_mul_prime`). The three steps had settled 15 onsets by
-  computer, and stopped, for 45, at the zero set {3, 9, 10, 30, 90, 135, 270}
-  ([fuglede-270.md](fuglede-270.md)).
-- **378 = 3³·2·7 is known**: same form `p^n q r` (Zhang, Thm 1.2; Uyar, Thm A). **In Lean, every size**
-  (`SpectralThreeHundredSeventyEight.lean`, `fugledeOnClock_threeHundredSeventyEight`): 21 onsets by the
-  numbers of pairs, in 166 cases checked in the same way, the other sizes by the `54 q` theorem. The
-  AM-GM lower bound `power_ge_totient` (`φ(d) ≤ power A d` whenever `Φ_d ∤ A`, in
-  `SpectralPairCounts.lean`) is not needed. Adding `--amgm` to `scripts/fuglede_case_tree.py` (splitting
-  on `Φ_d | A` with the AM-GM bound) shrinks `270, 15` from 155 to 94 leaves and `378, 21` from 163 to 77.
-- **360 = 2³·3²·5, proved in Lean, every size** (`SpectralThreeHundredSixty.lean`,
-  `TilingCanons.fugledeOnClock_threeHundredSixty`): the first cyclic order outside the families listed
-  in the table above. Every size other than 30 follows from the general theorems (60 by the common
-  complement in ℤ/40). For 30 onsets, the numbers of pairs of each order satisfy linear inequalities
-  (Delsarte, zero-or-two rule, standard-set and evenness bounds, reduction modulo a prime, the 6
-  tiling clauses), and a tree of 22,811 cases on the orders that occur closes each case by a
-  combination of them. `SpectralPairTree.lean` proves the inequalities once, for any `n` and size
-  `k`; `PackedFarkas.lean` checks the tree in the kernel (`decide +kernel`, in 21 parts, about half a
-  minute), with the coefficients packed in large numbers. `scripts/fuglede_tree_export.py` finds
-  the tree, `scripts/fuglede_tree_lean.py` writes it in Lean (`SpectralThreeHundredSixtyTree.lean`).
-  Earlier IP-solver and exact-fraction experiments used `scripts/fuglede_pair_counts.py` and
-  `scripts/fuglede_case_tree.py` (21,355 leaves).
-- **Family `2^a · p · q²` (`p < q` odd primes, `2^a < 2 · q`), proved in Lean, no case trees**
-  (`SpectralTwoPowOddPrimeSq.lean`, `TilingCanons.fugledeOnClock_pow_two_mul_prime_mul_prime_sq`):
-  all `2³ · p · q²` (600, 1176, 1960, 2904, 4056, …), all `2⁴ · p · q²` with `q ≥ 11`, all
-  `2⁵ · p · q²` with `q ≥ 17`. By the number of onsets: `p · q` by the next line with `s = 2`,
-  `b = 2`; `p · q · 2^j` by the erasure of a digit and the common complement of size `2^(a - j)` of
-  `SpectralCommonComplement.lean`, on `a - j` missing levels of the prime 2; the other multiples of
-  `p · q` are ruled out by `card_dvd_of_twoDigits` (`SpectralTwoDigitsTiling.lean`). It replaces the
-  earlier Farkas certificates for 600 and 1176, which were removed.
-- **Five-parameter obstruction on `s^a · r · q^b` pulses (`s ≠ q` primes, `b ≥ 1`, `r > 0`,
+- **270 = 3³·2·5 and 378 = 3³·2·7 are known**: they have the form p^n q r (Zhang, Thm 1.2; Uyar, Thm A).
+  **In Lean, every size**, as cases of `p ^ a * m` above. An earlier Lean proof here closed 15 onsets on 270
+  and 21 on 378 by trees of 158 and 166 cases on the numbers of pairs; the general theorem replaces it.
+  The three steps had settled 15 onsets by computer, and stopped, for 45, at the zero set {3, 9, 10, 30, 90,
+  135, 270} ([fuglede-270.md](fuglede-270.md)). Adding `--amgm` to `scripts/fuglede_case_tree.py` (splitting
+  on `Φ_d | A` with the AM-GM bound `φ(d) ≤ power A d` whenever `Φ_d ∤ A`, then in
+  `SpectralPairCounts.lean`) shrinks `270, 15` from 155 to 94 leaves and `378, 21` from 163 to 77.
+- **360 = 2³·3²·5, proved in Lean, every size** (`TilingCanons.fugledeOnClock_threeHundredSixty`): the first
+  cyclic order outside the families listed in the table above. The size 30 = 2·3·5 is the case `p q r`
+  above. The first Lean proof of that size, replaced since, was a computation: the numbers of pairs of each
+  order satisfy linear inequalities (Delsarte, zero-or-two rule, standard-set and evenness bounds,
+  reduction modulo a prime, the 6 tiling clauses), and a tree of 22,811 cases on the orders that occur
+  closes each case by a combination of them, checked in the kernel (46,640 generated lines, 43 s).
+  `scripts/fuglede_tree_export.py` finds the tree and `scripts/fuglede_tree_lean.py` writes it in Lean; the
+  Lean files that check it are in commit 3e5fe160. Earlier IP-solver and exact-fraction experiments used
+  `scripts/fuglede_pair_counts.py` and `scripts/fuglede_case_tree.py` (21,355 leaves).
+- **Five-parameter obstruction on `s^a · r · q^b` pulses (`s ≠ q` primes, `b ≥ 1`,
   `s ∤ r`, `q ∤ r`, `r < q`), proved in Lean** (`SpectralOddSizePow.lean`,
   `TilingCanons.exists_isTiling_of_card_eq_mul_prime_pow`): every spectral set of size
-  `r · q^(b-1)` tiles. The case `s = 2`, `b = 2` is `exists_isTiling_of_card_eq_mul_prime_sq`. `s ∤ r · q^(b-1)` eliminates all `Φ_{s^i}`
-  on `B`, the standard sets `{q^(b+1-t), s, …, s^a}` (`1 ≤ t ≤ b`) force `∃ i, Φ_{s^i q^t} ∣ B`,
-  and `card_class_modEq` (prime `s`, modulus `q^b`) forces every class of `B` mod `q^b` to be
-  nonzero mod `s`, giving `q^b ≤ r · q^(b-1)`, contradicting `r < q`. 3.9 s build, 0 warnings,
-  standard axioms only.
+  `r · q^(b-1)` tiles. The case `s = 2`, `b = 2` is `exists_isTiling_of_card_eq_mul_prime_sq`. It is one case of
+  `exists_isTiling_of_gcd_ne` (`SpectralOddSize.lean`), the reduction modulo a prime.
+- **One complement for all the rhythms with a given spectrum, proved in Lean** for every length with at
+  most two prime factors, `p^a m` (`m` square-free), `p^e q^a m` under Uyar's inequality, and the families
+  `2^a p q²`, `2^a p q³` and `2 p² q²` above (`SpectralSharedComplement.lean` and the files of these families).
+  It is what a starting length needs before square-free factors are added
+  ([fuglede-large-prime.md](fuglede-large-prime.md)): so 360 is one.
 - For Hearsight in core Lean: "these k sets tile ℤ/12 and no other set does" by `decide` over the
   4096 subsets is realistic; the spectral side needs complex roots of unity, so leave it in Python.
+
+## Map of the proofs
+
+One row per Lean file, in `KnownResultsPaperLib/Combinatorics/Additive/` unless a folder is given. "Taken"
+means the argument of the source, rewritten; "adapted", its argument with a changed step or a wider range;
+"another proof", a known result proved another way. "Uyar" is A. Uyar, doi:10.5281/zenodo.25109611; "KMSV" is
+G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss" is arXiv:2612.15147v1;
+"Gengorō" is S. Gengorō, doi:10.5281/zenodo.25019332, v3; "`Er1c0v0`" is the Lean project
+`Er1c0v0/fuglede-cyclic-lean` (commit 8c070fe0eb). Uyar, Fan–Kiss, Gengorō and Somlai are preprints.
+
+**Tiles are spectral**
+
+| File | Main declarations | Lengths | Source | Argument |
+|---|---|---|---|---|
+| `SpectralCanons` | `isSpectral_of_isTiling_of_card_sq_primeFactors_le_two` | at most two squared primes | I. Łaba, I. Londner, arXiv:2106.14042v3, Cor. 6.2 p. 26; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | taken, through PaperLib |
+| `TilingTwoPrimeDivisor` | `cyclotomic_dvd_or_dvd_of_isTiling` | two prime factors | G. Kiss, I. Łaba, C. Marshall, G. Somlai, arXiv:2507.11672v2, Thm 1.12 p. 5 | another proof, for tiles only |
+
+**Spectral sets tile: at most two prime factors**
+
+| File | Main declarations | Lengths | Source | Argument |
+|---|---|---|---|---|
+| `SpectralPrimePower` | `fugledeOnClock_prime_pow` | `p^k` | Łaba, arXiv:math/0010169v2, Thm 1.5(ii), Cor. 1.6(ii) p. 3 | taken |
+| `SpectralReduction` | `exists_isTiling_of_spectrum_class`, `exists_isTiling_of_periodic` | to a shorter length | KMSV, Lemma 4.4 p. 12, Prop. 4.8 p. 13 | taken |
+| `SpectralCoprimeFactor`, `SpectralCofactorClasses` | `cyclotomic_dvd_class`, `exists_isTiling_of_dvd_card` | `p^k r`, sizes that `r` divides | KMSV, Lemma 6.1 pp. 17-18 (`r = q²`) | adapted to any `r` |
+| `SpectralPrimePowerMulPrime` | `fugledeOnClock_prime_pow_mul_prime` | `p^k q` | statement: Malikiosis, Kolountzakis, arXiv:1612.01328v2, Thm 1.2 p. 2; steps: KMSV, as above and Prop. 4.6 p. 13 | another proof, from the steps of KMSV |
+| `SpectralPrimePowerMulPrimeSq` | `fugledeOnClock_prime_pow_mul_prime_sq` | `p^k q²` | KMSV, Thms 2.5, 2.6 p. 5 | adapted: a four-term relation replaces Thm 4.9 p. 14 |
+| `KnownResults/…/TwoPrimeWeight`, `…Levels`, `…Reduction`, `…Support`, `…Digit`, `…Good` | `TwoPrime.IsWeight.good` | tables for `p^a q^b` | Fan–Kiss, Thm 1.2 p. 2, §§2-7 | taken; Lemma 6.6 adapted |
+| `SpectralTwoPrimes` | `fugledeOnClock_of_card_primeFactors_le_two` | all `p^a q^b` | Fan–Kiss, Cor. 1.4 p. 3 | taken |
+
+**Spectral sets tile: the general steps**
+
+| File | Main declarations | Lengths | Source | Argument |
+|---|---|---|---|---|
+| `SpectralUnusedPrime`, `SpectralUnusedPrimePower` | `exists_isTiling_of_not_dvd_card_pow` | `p^e b`, sizes prime to the odd prime `p` | Uyar, Lemma 1 p. 4 | taken |
+| `SpectralCommonComplement` | `complement_pow_mul` | `p^a r`, sizes `r p^j` | Uyar, Prop. 7 pp. 7-8; Coven, Meyerowitz, J. Algebra 212 (1999), Thm A | adapted |
+| `KnownResults/Analysis/Matrix/EqualProjections` | `Matrix.EqualProjections.eq_of_sum_le` | | Uyar, Lemma 4 p. 6 | another proof, by the square root of a positive matrix |
+| `SpectralLevelMatching`, `SpectralDigits`, `SpectralDigitErasure`, `SpectralDigitTiling` | `hasCommonComplement_of_card_eq_pow_mul` | `p^a b`, sizes `p^v c` with `b < p c` | Uyar, Lemmas 2-6 pp. 5-7, Prop. 7 pp. 7-8 | taken; stated for any `b` with common complements |
+| `SpectralSharedComplement` | `HasCommonComplements`, `hasCommonComplement_of_isTiling`, `hasCommonComplements_of_card_primeFactors_le_two` | two prime factors, and one spectrum at a time | the notion: Somlai, arXiv:2607.26534v1, remark p. 10, Uyar, Prop. 7; two prime factors: Fan–Kiss, Lemma 3.1 p. 9 with Cor. 1.4 p. 3 | the step by interleaving: no source found |
+| `SpectralOddSize` | `exists_isTiling_of_card_eq_pow_mul` | `2^e p^(n+1) q`, size `p^n q` | Gengorō, Lemmas 4.1, 4.2, Thm 4.3; Uyar, Thm B p. 1 when `2^e < p` | in the source, with an extra count in classes |
+| `SpectralOddSizePow` | `exists_isTiling_of_card_eq_mul_prime_pow` | `s^a r q^b`, size `r q^(b-1)`, `r < q` | Uyar, Thm B p. 1, for `s` odd or `2^a < q`; the two steps: Gengorō, Lemmas 4.1, 4.2 | another proof; no source found for `s = 2`, `q < 2^a` |
+| `SpectralPairCounts` | `card_class_modEq`, `exists_isTiling_of_pairsGcd_eq_zero` | any | reduction modulo a prime: Uyar §5.2 p. 9 | taken |
+| `KnownResults/Analysis/Matrix/TraceCongruence`, `SpectralDigitBlocks` | `Digits.dvd_card_mul_card_child` | `p^a b`, sizes `c p` | `Er1c0v0`, `CubicCut` (`child_cut`); the matrices: Uyar, Lemma 5 p. 6 | statement taken; proof on our matrices, with a statement on traces |
+| `SpectralLinks`, `SpectralOneDigit` | `hasCommonComplement_of_card_eq_mul_prime` | `p^a b`, sizes `c p` with `c < p s` for the primes `s` of `c` | `Er1c0v0`, `CubicPosition` (`transfer_test`) and the files it uses | taken |
+| `SpectralMiddlePrime`, `SpectralThreePrimeSize` | `hasCommonComplement_of_card_eq_mul_mul` | `p^a q^b r^c`, size `p q r` | `Er1c0v0`, `AllPowers` (`all_powers_common`), `Middle*` | taken |
+
+**Spectral sets tile: three prime factors or more**
+
+| File | Main declarations | Lengths | Source | Argument |
+|---|---|---|---|---|
+| `SpectralPrimePowMulSquarefree` | `fugledeOnClock_prime_pow_mul_of_squarefree`, `fugledeOnClock_prime_pow_mul_prime_pow_mul` | `p^a m`; `p^e q^a m` under an inequality; `m` square-free | Uyar, Thm A p. 1, Thm C p. 2 | taken |
+| `SpectralTwoPowOddPrimeSq` | `fugledeOnClock_pow_two_mul_prime_mul_prime_sq`, `…_pow_three` | `2^a p q²`, `2^a < 3 q`; `2^a p q³`, `2^a < 2 q` | the general steps above; `36 p` is a case of `kbtit25/fuglede-zp2q2r-lean` (`p²q²r`) | put together here; statement not found for the other lengths |
+| `SpectralTwoPrimeSqPrimeSq` | `fugledeOnClock_two_mul_prime_sq_mul_prime_sq` | `2 p² q²` | statement: `kbtit25/fuglede-zp2q2r-lean`; the general steps above | another proof, from these steps |
+| `SpectralLargePrime` | `HasCommonComplements.mul_of_squarefree`, `fugledeOnClock_mul_of_squarefree` | `M m`, primes of `m` above a bound for `M` | the step: Uyar, Prop. 7; the bound that does not grow: `Er1c0v0`, `ReductionBound.squarefree_tail`; primes that grow: Somlai, Prop. 3.2 p. 8, Thm 1.2 p. 3 | in the sources; statement not found for 72 m, 360 m, 600 m |
+
+### Arguments with no source found
+
+The search covers the sources above and those of [fuglede-large-prime.md](fuglede-large-prime.md), "Sources" and
+"Lean elsewhere": mostly preprints and public Lean projects, not a systematic review. "Not found" means only that.
+
+- **Interleaving** (`hasCommonComplement_of_isTiling`): sets with a common spectrum, played in turn, form a spectral set
+  of a longer cycle; (T1) there shows that they have the same levels, so one complement serves all.
+- **The case tree on numbers of pairs** (removed; commit 3e5fe160): Delsarte's inequalities for a set and its
+  spectrum together, with the bound from the reduction modulo a prime, closed by certificates that the kernel
+  checks. It gave 30 onsets on 360 pulses before the proof without cases.
+- **The size `r q^(b-1)` on `2^a r q^b` when `q < 2^a`** (`SpectralOddSizePow`): known steps, used for the orders `q^t`
+  only.
+- **Other proofs of known results**: equal projections by a square root, the four-term relation for `p^k q²`, the
+  mixed divisors of a tile by induction on the length.
+- **Statements** put together from known steps: `2^a p q²` for `a ≥ 3` (360, 504, 600, …), `2^a p q³` (540,
+  756, …), `72 m`, `360 m`, `600 m`.
+
+### What is missing
+
+Lengths that no theorem here covers, for spectral ⇒ tile, below 1000: 720 and 900. The sizes that no step
+settles are found by `scripts/fuglede_three_primes.py`.
+
+| Length | Size left | Why |
+|---|---|---|
+| 720 = 2⁴·3²·5 | 60 | digits would need `80 < 3·20` or `144 < 5·12`; one digit would need `20 < 3·2` or `12 < 5·2` |
+| 900 = 2²·3²·5² | 75 | digits would need `100 < 3·25` or `36 < 5·3`; one digit in base 3 asks for `25 < 3·5`. Three squared primes, so tile ⇒ spectral is not proved here either. Spectral ⇒ tile is in `Er1c0v0` (`common_unitary`) |
+
+The next ones are 1008 = 2⁴·3²·7 (84 onsets), 1080 = 2³·3³·5 (90), 1200, 1260, 1350 and 1440. For some of these
+the steps settle every size, or were not tried, and no theorem puts them together.
+
+- **All lengths at once** stays open: every theorem here asks for few squared primes or for an inequality between the primes.
+- **The real line.** The cyclic case for every length would not be enough: the reduction R1 above also asks that real
+  spectra be replaced by cyclic ones (H4), and that a tile have one spectrum for all its partners (H2). Nothing here is
+  about those two.
 
 ## Not verified
 

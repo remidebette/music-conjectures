@@ -14,7 +14,6 @@ KnownResults.Combinatorics.Graph.CutSmallPart1
 KnownResults.Combinatorics.Graph.CutSmallPart2
 KnownResults.Combinatorics.Graph.CutSmallPart3
 MusicConjectures.Paths.WalkSheets3
-KnownResultsPaperLib.Combinatorics.Additive.SpectralThreeHundredSixtyTree
 MusicConjectures.Paths.FairSquaresFive
 MusicConjectures.Paths.FairSquaresSeven
 MusicConjectures.Paths.FairSquaresEleven
