@@ -1,0 +1,193 @@
+# Sidon sets above the cube root: a pairing coordinate, groups of odd order, and what resists
+
+Companion to `green31-sidon-plan.md` and `green31-mixing-testbed.md`.
+Checks: `scripts/sidon_pairing_check.py` (every set below, on small groups) and
+`scripts/sidon_w3_orbits.cpp`.
+
+A **Sidon set** here is one in the sense of Babai and Sós: a sum `a + b` determines the pair
+`{a, b}`, except that two doubles `a + a = c + c` may agree. Every finite group of order `n` has
+one of about `n ^ (1/3)` elements (Babai and Sós, by a greedy choice), and Green's problem 31 asks
+for `c √n` in every finite abelian group. This note is about the step in between: an exponent
+above `1/3`.
+
+## Summary
+
+- **Pairing coordinate.** If `X` and `Y` are Sidon sets in `K` and `H`, the product `X × Y` is not
+  one in `K × H`: `(x, y) + (x', y') = (x, y') + (x', y)`. A third coordinate that tells the two
+  sides apart repairs it: the points `(x, y, i(x) j(y))` in `K × H × F`, with `F` a finite field and
+  `i`, `j` injective, form a Sidon set of `|X| |Y|` elements (theorem 1; when `K` or `H` has even
+  order and `F` odd characteristic, one of the maps must also avoid opposite pairs).
+- **Every abelian group of odd order `n`** has a Sidon set of at least `n ^ 0.3409 / 18` elements
+  (theorem 2). The exponent is `0.34095…`, above `1/3 = 0.33333…`.
+- **`(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`**, the family of the mixing note, has a Sidon set of
+  `2 ^ m · 3 ^ (⌈2 m / 3⌉ - 1)` elements for every `m`: exponent `0.398` in the limit, above the
+  cube root for `m = 2` and from `m = 4` on. The searches of that note are larger for `m ≤ 3` (28 and 105 against
+  12 and 24); this is a construction for every `m`.
+- **Even order is not done.** For `(ℤ / 8) ^ k` and for `(ℤ / 4) ^ k × (ℤ / 2) ^ k` every method
+  we have gives `2 ^ k = n ^ (1/3)` exactly. These two families are the obstacle to an exponent
+  above `1/3` for all finite abelian groups.
+
+Theorems 1 and 2 are proved below on paper and checked by computer on small groups. A second
+reading, given only this note and its script, found no error in the proofs. Theorem 1 is in Lean
+(`MusicConjectures/Chords/SidonPairing.lean`, with the mixed family stated for fields). Theorem 2 is
+in Lean with a smaller exponent, `n ^ 672 ≤ 9 ^ 1288 * 4 ^ 1000 * |S| ^ 2000`, that is
+`|S| ≥ n ^ 0.336 / 9` (`MusicConjectures/Chords/SidonOddOrder.lean`, on the intervals of
+`MusicConjectures/Chords/SidonInterval.lean`): there the pairing uses one size of field only. Whether they are in the literature was not searched.
+
+## Theorem 1: the pairing coordinate
+
+Let `K`, `H`, `M` be abelian groups, `X ⊆ K` and `Y ⊆ H` Sidon sets, and `β : X × Y → M` a map
+such that
+
+1. `β(x, y) + β(x', y') ≠ β(x, y') + β(x', y)` whenever `x ≠ x'` and `y ≠ y'`;
+2. `β(x, y) + β(x, y') ≠ β(x', y) + β(x', y')` whenever `y ≠ y'`, `x ≠ x'` and `2 x = 2 x'`;
+3. `β(x, y) + β(x', y) ≠ β(x, y') + β(x', y')` whenever `x ≠ x'`, `y ≠ y'` and `2 y = 2 y'`.
+
+Then `S = {(x, y, β(x, y))}` is a Sidon set of `|X| |Y|` elements in `K × H × M`.
+
+*Proof.* Let `p₁ + p₂ = p₃ + p₄` in `S`, with `pᵢ = (xᵢ, yᵢ, β(xᵢ, yᵢ))`. In `K`, either
+`{x₁, x₂} = {x₃, x₄}`, or `x₁ = x₂`, `x₃ = x₄` and `x₁ ≠ x₃` (then `2 x₁ = 2 x₃`); the same in `H`.
+
+- Both pairs agree. Then `{p₃, p₄}` is `{p₁, p₂}`, or it is `{(x₁, y₂), (x₂, y₁)}` with the two
+  `y` exchanged. In the second case the third coordinates give equality in 1, so `x₁ = x₂` or
+  `y₁ = y₂`, and the pair is again `{p₁, p₂}`.
+- Doubles in `K`, pairs agree in `H`: the four points are `(x, y₁), (x, y₂), (x', y₁), (x', y₂)`
+  with `x ≠ x'`, `2 x = 2 x'`. By 2, `y₁ = y₂`, so `p₁ = p₂` and `p₃ = p₄`, which is allowed.
+- Pairs agree in `K`, doubles in `H`: the same with 3.
+- Doubles in both: `p₁ = p₂` and `p₃ = p₄`. ∎
+
+**The usual choice.** Let `M` be the additive group of a finite field `F`, and
+`β(x, y) = i(x) j(y)` with `i : X → F` and `j : Y → F` injective. Condition 1 holds:
+the difference of the two sides is `(i(x) - i(x')) (j(y) - j(y'))`.
+
+- If `|K|` and `|H|` are odd, 2 and 3 are empty. One needs `|X| ≤ |F|` and `|Y| ≤ |F|`.
+- If `F` has characteristic 2, conditions 2 and 3 are condition 1.
+- If `|K|` is even and `F` has odd characteristic, 2 reads `(i(x) - i(x')) (j(y) + j(y')) ≠ 0`:
+  the image of `j` must hold no pair `{z, -z}` with `z ≠ 0`, so `|Y| ≤ (|F| + 1) / 2`. The check
+  script shows a collision when this is dropped. If `|H|` is even the same condition falls on
+  `i`, by 3, and on both maps if both orders are even.
+
+So a group that contains `K × H × F` gets `|X| |Y|` elements, at the price of the factor `F`,
+whose order must be at least `max(|X|, |Y|)`. With `|X| = √|K|`, `|Y| = √|H|` and
+`|F| = |X| = |Y|` this is `n ^ (2/5)`: for instance `{(x, x², y, y², x y)}` in `F ^ 5`, `F` of odd order.
+
+**Why it does not reach `√n`.** The factor `F` only tells pairs apart; its own order is lost.
+With `r` factors instead of two, one field coordinate per pair of factors is needed, and the
+exponent falls back towards `1/3`.
+
+## Theorem 2: odd order
+
+Two tools from the repository:
+
+- **Box** (`Finset.exists_isBabaiSosSidon_pi_zmod`). In `ℤ / d₁ × … × ℤ / d_k` the vectors with
+  entries below `Lᵢ = ⌈dᵢ / 2⌉` add without wrapping, so a Sidon set of integers below
+  `N = L₁ ⋯ L_k`, written in mixed radix, is a Sidon set of the group; there is one of at least
+  `√N / 2` elements (`Nat.exists_isSidon_subset_range`).
+- **Field** (`ParabolaSidon`). `{(y, y²)}` in `F × F`, `F` a finite field of odd order.
+
+For odd `d ≥ 5`, `(d + 1) / 2 ≥ d ^ θ` with `θ = log 3 / log 5 = 0.6826…` (equality at `d = 5`,
+and `log((d + 1) / 2) / log d` increases). For odd `d ≥ 9` the same holds with
+`θ' = log 5 / log 9 = 0.7325…`. For `d = 3` the box gives only `2 = 3 ^ 0.6309…`, below the
+`3 ^ (2/3)` that the cube root needs: **the factors `ℤ / 3` are the only obstacle in odd order.**
+
+Let `G` have odd order `n`. Write it as a product of cyclic groups of prime power order, `a` of
+them equal to `ℤ / 3`, and let `C` be the list of the factors of order prime to 3 (each at least
+5). A factor `ℤ / 3` and a factor `ℤ / c` of `C` are together the cyclic group `ℤ / 3c`.
+
+**Case A: `a ≤ |C|`.** Merge every `ℤ / 3` with a factor of `C`. All cyclic factors are now odd
+and at least 5, and the box gives `|S| ≥ √N / 2 ≥ n ^ (θ / 2) / 2 = n ^ 0.3413 / 2`.
+
+**Case B: `a > |C|`.** Merge `|C|` of them. Then `G = (ℤ / 3) ^ a' × K` with `a' ≥ 1`, where every
+cyclic factor of `K` is an odd multiple of 3, at least 9. Put `h = 3 ^ a'`, `k = |K|`,
+`β = θ' / 2 = 0.36624…`; the box gives a Sidon set `X₀ ⊆ K` with `|X₀| ≥ k ^ β / 2`. Three sets:
+
+- **E** (box everywhere): at least `2 ^ (a' / 2) k ^ β / 2` elements.
+- **F** (field alone): `3 ^ ⌊a' / 2⌋` elements, in `(ℤ / 3) ^ (2 ⌊a' / 2⌋) = F × F`.
+- **P** (pairing): split `(ℤ / 3) ^ a' ⊇ (ℤ / 3) ^ (2 u) × (ℤ / 3) ^ c` with `u ≤ c`; take
+  `Y = {(y, y²)}` in `F_{3^u} × F_{3^u}`, `M = F_{3^c}`, and `X ⊆ X₀` with
+  `|X| = min(|X₀|, 3 ^ c)`. Theorem 1 gives `|X| 3 ^ u` elements.
+
+With `h = n ^ t` and `x = β (1 - t)`, the exponents are, up to the constants,
+
+```
+E(t) = 0.31546 t + x          (0.31546 = log 2 / (2 log 3))
+F(t) = t / 2
+P(t) = (t + x) / 2            when t / 3 ≤ x ≤ t   (c = x, u = (t - x) / 2)
+P(t) = x + t / 3              when x ≤ t / 3       (c = u = t / 3)
+```
+
+When `x > t`, `t` is below `0.268` and `E` alone is above `0.352`. `E` decreases and `P` increases; they cross at `t* = β / (1 + β - log 2 / log 3) = 0.4981`, where
+both are `η = 0.34095…`. For `t ≤ t*`, `E ≥ η`; for `t* ≤ t ≤ 0.5235`, `P ≥ η`; beyond,
+`max(P, F) ≥ 0.3436`. Rounding `u` and `c` down to integers costs at most a factor 9 in `P` (the factor 2 of `X₀` is
+absorbed there, since `min(|X₀|, 3 ^ c)` loses at most a factor 3), `E` loses a factor 2 and `F` a
+factor `√3`. So in every case `|S| ≥ n ^ 0.3409 / 9`, and in particular
+
+```
+|S| ≥ n ^ 0.3409 / 18.
+```
+
+**Remarks.**
+
+- Without the pairing set `P`, the best of `E` and `F` falls to `0.3325` near `t = 0.665`, just
+  below `1/3`. The pairing coordinate is what takes odd order over the cube root.
+- The exponent is not optimised. `K` was treated by the box alone, although `(ℤ / 9) ^ m` has a
+  set of `(3 ^ m + 1) / 2` elements (`SidonClocksOfNine`) and every `(ℤ / p) ^ (2 m)` has `p ^ m`.
+- The worst case of the proof is `(ℤ / 3) ^ (2 b) × (ℤ / 9) ^ b`.
+
+## The mixed family `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
+
+Take `X = {(a, a³)}` in `F_{2^m} × F_{2^m}` (`2 ^ m` elements), `u = ⌈2 m / 3⌉ - 1`,
+`Y = {(y, y²)}` in `F_{3^u} × F_{3^u}`, and `M = F_{3^c}` with `c = 2 m - 2 u`. Since `3 u < 2 m`,
+`3 ^ u ≤ 3 ^ (c - 1) ≤ (3 ^ c + 1) / 2`, and `2 ^ m ≤ 3 ^ c`; `j` is chosen without opposite
+pairs. Theorem 1 gives a Sidon set of
+
+```
+2 ^ m · 3 ^ (⌈2 m / 3⌉ - 1)
+```
+
+elements: 12, 24, 144, 864, 1728 for `m = 2, …, 6`, against `n ^ (1/3)` = 11, 36, 119, 392, 1296.
+The exponent tends to `log(2 · 3 ^ (2/3)) / log 36 = 0.3978`. The same recipe gives
+`(ℤ / 6) ^ k` the exponent `0.3978` in the limit (for odd `k`, after dropping one factor `ℤ / 2`
+and one factor `ℤ / 3`).
+
+## What resists: `(ℤ / 8) ^ k` and `(ℤ / 4) ^ k × (ℤ / 2) ^ k`
+
+In `(ℤ / 8) ^ k`, with `n = 8 ^ k` and `√n = 2 ^ (1.5 k)`:
+
+| Method | Size |
+| --- | --- |
+| Greedy | about `2 ^ k` |
+| Box `{0, 1, 2, 3} ^ k` | `2 ^ k / 2` |
+| Quotient `(ℤ / 4) ^ k`, or subgroup `2 G ≅ (ℤ / 4) ^ k` | `2 ^ k` |
+| Teichmüller set of the Galois ring of `8 ^ k` elements | `2 ^ k` |
+| Quadratic polynomials in the group `1 + t F_q[t] / t⁵ ≅ (ℤ / 8) ^ k × (ℤ / 2) ^ k`, cut to one coset | about `2 ^ k / 2` |
+| Pairing inside `(ℤ / 8) ^ k` | at most `2 ^ (6 k / 7)` |
+
+All stop at `n ^ (1/3)`. The same happens in `(ℤ / 4) ^ k × (ℤ / 2) ^ k` (quotient `(ℤ / 4) ^ k`,
+subgroup `(ℤ / 2) ^ (2 k)`, pairing: `2 ^ k` each), and near these: `(ℤ / 8) ^ c × (ℤ / 2) ^ a`
+with `a` well below `c`, or `a` close to `3 c`. A few more factors `ℤ / 4` or the right number of
+`ℤ / 2` lift the exponent; these families themselves do not move.
+
+What was tried for `(ℤ / 8) ^ k = W₃(F_q)`, `q = 2 ^ k`, without result:
+
+- **Fibres over `G / 2G`.** One needs `√q` Sidon sets in `(ℤ / 4) ^ k` with pairwise disjoint
+  differences and `q ^ (3/4)` elements each. Every family built from additive sections over
+  subspaces, from multiples `u T` of the Teichmüller set, or from a pairing into a Galois ring has
+  total size at most about `q`.
+- **Sections `(a, b, φ(a, b))`.** Two full curves `b = b₀`, `b = b₁` always collide in `q / 2`
+  places, and for a family of curves the collisions are as many as for a random set, which
+  deletion brings back to `q`.
+- **Unions of orbits of the Teichmüller units.** At most 2 orbits for `q = 8` and `q = 16`
+  (exhaustive, `sidon_w3_orbits.cpp`): `2 (q - 1)` elements.
+
+Small cases do not show an obstruction: the largest Sidon set of `(ℤ / 8) ^ 2` has 8 elements,
+which is `√n`, and `(ℤ / 8) ^ 3` has one of 18.
+
+## Sources
+
+- L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
+  Combin. 6 (1985), 101–114: Proposition 4.1, p. 105 (the cube root bound).
+- A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, arXiv:2301.12878, p. 8
+  (the cube root as the best general lower bound) and §8, question (3), p. 16.
+- B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
+  Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).

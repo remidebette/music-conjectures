@@ -8,6 +8,13 @@
 | Tag | B: the folded graphs of [mo-92966](mo-92966.md) (notes of a grid, triads of the Tonnetz) |
 | State | brief now flags **`STATUS: ONLY A MIS-STATED VERSION WAS PROVED`** (PR #39195); genuine problem remains open pending a corrected statement in a GitHub issue. Chosen as the problem after mo-92966 |
 
+**In one paragraph.** Backbites link all the progressions through the 24 triads and all the rows of 12
+notes on square and on hexagonal pads (proved). They do not link all Hamiltonian paths of every
+vertex-transitive graph (proved: a graph on 120 vertices). They do when every vertex has at least n/2
+neighbours, the paper's conjecture (proved, after an outside proof). Whether a crossing on every Hamiltonian path is
+enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
+for graphs of any size under either of two added hypotheses.
+
 ## The question
 
 A *Hamiltonian path* of a graph visits every vertex once. A *backbite* adds an edge of the graph
@@ -92,7 +99,145 @@ graph on ℤ/n joining v to v ± p and v ± q (and v ± (p + q) for hexagonal pa
   G. Albini and M. P. Bernardi, "Hamiltonian graphs as harmonic tools", MCM 2017, LNCS 10527,
   pp. 215-226, p. 224.
 
-## Computed here (`scripts/backbite.py`, enumeration; four rows since proved, see below)
+## Proved in Lean
+
+No `sorry`, no `native_decide`; axioms propext, Classical.choice and Quot.sound. The move and its
+conventions are Kazazi's (p. 1, Observation 2.1 p. 3); the Lean wording and the proofs are ours. Files are
+in `MusicConjectures/Paths/`.
+
+### Definitions
+
+`Backbite.lean`: a Hamiltonian path as a list (`IsHamPath`), the backbite at the first vertex
+(`BackbiteAt`), a move (`Move`: a backbite, or reading the path the other way), paths joined by moves
+(`Linked`), and `BackbiteLinked G`: any two Hamiltonian paths of G are linked. Moves keep paths Hamiltonian
+and can be undone (`Linked.symm`), and the property passes along isomorphisms (`BackbiteLinked.iso`).
+
+The bridges to the libraries: `isHamPath_iff_walk` (Mathlib's Hamiltonian walks),
+`isHamPath_iff_isPathList` and `backbiteAt_iff_posaRotateList` (PaperLib's path lists and Pósa rotation),
+`HamCycles.mem_hamCycles_iff` (Mathlib's `Walk.IsHamiltonianCycle`), `TriadCycles.triadIso`, `plrIso` and
+`BackbiteStuck.G20Iso` (Mathlib's Cayley graphs).
+
+### The music graphs
+
+| Graph | Statement | Where |
+|---|---|---|
+| 24 triads under P, L, R | all paths linked (Theorem A) | `BackbiteTriads.lean`, `backbiteLinked_plr` |
+| | 5 640 paths, 1 488 with joined ends | `card_hamPaths_plr`, `card_endsJoined_plr` |
+| | 62 Hamiltonian cycles | `BackbiteCycles.lean`, `card_hamCycles_plr` |
+| 12 notes, steps 3 and 4 | all paths linked (Theorem B) | `BackbiteNotes.lean`, `backbiteLinked_thirds` |
+| | 4 128 paths, 1 512 with joined ends | `card_hamPaths_thirds`, `card_endsJoined_thirds` |
+| | 126 Hamiltonian cycles | `BackbiteCycles.lean`, `card_hamCycles_thirds` |
+| 12 notes, steps 3, 4 and 7 | all paths linked (Theorem C) | `BackbiteOre.lean`, `backbiteLinked_hexNotes`; by enumeration, `BackbiteHex.lean`, `backbiteLinked_hex` |
+
+- **How, for A and B** (`BackbiteCheck.lean`, `linked_of_cert`). An enumerator proved complete lists the
+  paths ending at one vertex (470 for the triads, 688 for the notes); the 24 transpositions and inversions
+  move every path onto one of them; a tree of backbites links each listed path to the image of a root by a
+  symmetry. The certificate is printed by `scripts/backbite_cert.py` and checked by the kernel.
+- **How, for C** (`BackbiteKeys.lean`, `linked_of_keys`). 51 932 paths end at one note, too many to list.
+  The kernel runs the enumerator from 30 seeds, and each path finds its move in a search tree keyed by the
+  path read as a number in base 12 (`scripts/backbite_keys.py`). About 4 min and 21 GB; its own target,
+  `lake build BackbiteHex`. Since then the result also follows from Conjecture 7.8 (below) without
+  listing the paths.
+
+### A vertex-transitive graph whose paths are not all linked
+
+`BackbiteStuck.lean`, `not_linked_stuck` and `not_vertexTransitiveConjecture`. We had conjectured that
+backbites link all Hamiltonian paths of a connected graph whose symmetries move any vertex to any other.
+It is false for G₂₀ = Cay(S₃ × ℤ/20, {(a, 0), (b, 1), (b⁻¹, −1)}), a = (0 1), b = (0 1 2): 120 vertices with
+three neighbours each.
+
+- The graph is one of P. Wu and Q. Peng, "Two-ended Pósa rotations can get stuck in cubic Cayley graphs",
+  [doi:10.5281/zenodo.24621623](https://doi.org/10.5281/zenodo.24621623) (2026), Theorem 1, p. 1. They show
+  a stuck path on all vertices but one, so that the graph *less a vertex* fails (Corollary 2, p. 2), and say
+  nothing on the Hamiltonian paths of the graph itself.
+- Our path uses their idea of two halves joined at their roots (Lemma 4). Cut the graph in two bands of 10
+  layers. In each, a path through the 60 vertices whose free end only has neighbours in the band reaches 26
+  paths. Together: 26 × 26 = 676 paths, out of which backbites never lead (`scripts/backbite_stuck.py`).
+- The Lean proof is an invariant: every reached path splits into two halves from two lists of 26, each
+  closed under backbites at its free end. About 40 s and 7.6 GB.
+- Our music graphs are not touched. G₂₀ is the generalized Petersen graph GP(60, 19) (Wu and Peng, p. 2), and
+  no cubic Cayley graph of the dihedral group of order 120 by three reflections is isomorphic to it (their
+  short cycles are counted differently, by computer).
+
+### The paper's conjecture (`BackbiteOre.lean`)
+
+**Kazazi's Conjecture 7.8 holds** (`kazaziConjecture`), and more generally backbites link all Hamiltonian
+paths under Ore's condition, that the degrees of two non-neighbours add up to at least n
+(`backbiteLinked_of_ore`).
+
+- **The induction is not ours.** It is Estereg's (see "What others have done"): go from the complete graph
+  down, one edge uv at a time, and replace each path that uses uv by a nearby path that does not.
+- **What is ours** is the step between two neighbouring paths, 3 304 computer-found cases there. Call
+  *shadow* of a path P of G + uv a Hamiltonian path of G with at most 2 steps out of P. The shadows of two
+  paths one backbite apart differ by at most 2 + 1 + 2 = 5 steps, and under the crossing property paths that
+  differ by at most 5 steps are linked (table below). So only the tables for up to 6 joints are used.
+- **It gives more than Ore's condition** (`CrossingProperty.backbiteLinked_of_shadows`,
+  `CrossingProperty.backbiteLinked_of_sup_edge`): if G has the crossing property, the paths of G + uv are all
+  linked, and every path of G + uv has a shadow (for example because the degrees of u and v add up to at
+  least n), then the paths of G are all linked.
+
+### Two stronger statements
+
+The degree condition of Conjecture 7.8 has two well-known consequences. The folder
+`kazazi-backbite-conjecture` of [`Estereg/math-results`](https://github.com/Estereg/math-results) asks whether
+each alone is enough to link all Hamiltonian paths; both questions are open.
+
+- **Crossing.** A *crossing* of a Hamiltonian path w₁ … wₙ is an index i with w₁ next to wᵢ₊₁ and wₙ next
+  to wᵢ. The hypothesis: *every* Hamiltonian path has one (`CrossingProperty`).
+- **Closure.** Join two non-neighbours whose degrees add up to at least n, again and again. The hypothesis:
+  the result, the n-closure, is the complete graph (J. A. Bondy and V. Chvátal, "A method in graph theory",
+  Discrete Math. 15 (1976) 111-135: the k-closure and Proposition 2.1, p. 113; one step, (2.1), p. 112).
+
+**Which graphs have the crossing property** (`BackbiteCrossing.lean`). Those with Ore's condition, that the
+degrees of two non-neighbours add up to at least n (`crossingProperty_of_ore`), so those with Dirac's, that
+every degree is at least n/2 (`crossingProperty_of_dirac`), so the 12 notes on hexagonal pads
+(`crossingProperty_hexNotes`). The conditions are hypotheses of O. Ore, "Note on Hamilton circuits", Amer.
+Math. Monthly 67 (1960), Theorem 2, p. 55, and of G. A. Dirac, "Some theorems on abstract graphs", Proc. London
+Math. Soc. (3) 2 (1952), Theorem 3, p. 71 (whose proof is not this count). The count on a Hamiltonian path is in
+Bondy and Chvátal, proof of (2.1), p. 112, credited to Ore, who makes it on a cyclic arrangement of the
+vertices; in Lean, `KnownResults/Combinatorics/Graph/OreCrossing.lean`.
+
+### Towards the crossing statement
+
+A *loop* is a Hamiltonian cycle D of G, and a *joint* of a path is a step of it that is not an edge of D. A
+path without joints is the loop with one edge left out. The chain, file by file:
+
+| Hypothesis | Conclusion | Where |
+|---|---|---|
+| crossing property | enough to link the paths with joined ends | `BackbiteCrossing.lean`, `backbiteLinked_iff_endsJoined` |
+| none | a path with at most 2 joints is linked to the loop | `BackbiteNear.lean`, `loopsLinked_two` |
+| none | two cycles that differ by at most 3 edges are linked | `linked_of_card_sdiff_le_three` |
+| none | with 4 edges, not always: a graph on 12 vertices | `exists_not_linked_of_card_sdiff_eq_four` |
+| crossing property | a path with at most 6 joints is linked to the loop | `BackbiteJoints.lean`, `CrossingProperty.loopsLinked_six` |
+| crossing property | two cycles that differ by at most 7 edges are linked | `CrossingProperty.linked_of_card_sdiff_le_seven` |
+| crossing property | two paths that differ by at most 5 steps are linked | `CrossingProperty.linked_of_joints_steps_le_five` |
+| crossing property, and the step from k to k + 1 joints for k ≥ 6 | all paths linked | `CrossingProperty.backbiteLinked_of_step_six` |
+| crossing property, and one cycle as a hub (below) | all paths linked | `BackbiteSpread.lean`, `CrossingProperty.backbiteLinked_of_hub` |
+| two crossings on every path, at least n − 8 places apart | all paths linked | `backbiteLinked_of_far_crossings` |
+| crossing property, all paths of G + uv linked, each with a shadow in G | all paths linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_shadows` |
+| crossing property, at most 8 vertices | all paths linked | `CrossingProperty.backbiteLinked_of_card_le_eight` |
+
+- **Up to two joints.** Join an end of the path to its other neighbour in D: one or two such backbites give a
+  joint fewer, unless each end closes a *ring*, a stretch whose two extreme vertices are neighbours in D. Each ring has a
+  joint, and the path leaves the first by another: three at least.
+- **From joints to steps** (`BackbiteExchange.lean`). Close the second path by its crossing. The cycle keeps
+  all its steps but one, so a path that differs from it by k − 1 steps has at most k joints.
+- **From 3 to 6 joints.** The path is cut at its joints in blocks of any length, and the loop meets them in
+  finitely many orders. For each order a certificate gives a chain of paths, each at most J − 2 steps from
+  the next (J the number of joints), down to one with fewer joints or a longer common stretch; or it asks
+  for the crossing of a path and has one certificate for each place of the cut. `BackbiteBlocks.lean` and
+  `BackbiteOrders.lean` prove the checker (`Blocks.check_sound`, `Blocks.succ_of_tree`);
+  `scripts/backbite_blocks.cpp` finds the certificates, and the kernel checks them
+  (`BackbiteJointsThree.lean` to `BackbiteJointsSix.lean`: 29, 165, 1 228 and 10 449 leaves).
+- **A hub, for graphs of any size.** Suppose that, for one Hamiltonian cycle D, each path with at least 7
+  joints is linked to a path that contains a longest stretch T it has in common with D and has a crossing
+  that leaves T whole. Such a crossing makes the common stretch longer (`IsLoop.grow_of_crossing`), so every
+  path is linked to D. This does not settle the crossing statement: the added hypothesis says where
+  crossings fall.
+
+## Computed, not proved
+
+### The survey (`scripts/backbite.py`, `scripts/backbite_count.cpp`)
 
 | Graph | Vertices | Neighbours | Paths | Groups under backbites |
 |---|---|---|---|---|
@@ -102,13 +247,10 @@ graph on ℤ/n joining v to v ± p and v ± q (and v ± (p + q) for hexagonal pa
 | 24 triads of 12 notes (P, L, R) | 24 | 3 | 5 640 | 1 |
 | triads of 7, 8, 9, 10, 15, 16, 17, 19 notes | 14 to 38 | 3 | 364 to 86 640 | 1 each |
 | every two-step note graph, 5 to 14 notes (81 graphs) | | 3 or 4 | | 1 each |
-| 24 triads: Hamiltonian cycles | | | 62 cycles (as Albini and Antonini) | |
 
 Paths are counted once whatever the end they are read from. The script's checks: 2 520 paths on
 the complete graph of 7 points; the moves listed by reversing a tail agree with the moves listed
 from the definition.
-
-### A wider survey (`scripts/backbite_count.cpp`, enumeration, not proved)
 
 One group under backbites in every case:
 
@@ -120,6 +262,8 @@ One group under backbites in every case:
   round the note clock, up to multiplying the note clock by 5, 7, 11, ...), each with 48 triads and one
   group: between 13 872 paths (steps 1, 22, 1) and 1 916 928 (steps 1, 11, 12); the kind of
   third 9 and fifth 14 has 555 216. From the first path found, at most 29 to 35 moves;
+- the graphs G_m of Wu and Peng for m = 1 to 9 (6 to 54 vertices, up to 1 390 608 paths); m = 20 is out of
+  reach of enumeration;
 - other graphs with the same symmetry at every vertex (`scripts/backbite.py`'s functions, a
   scratch run): the Petersen graph and the Coxeter graph, which have no Hamiltonian cycle (120
   and 8 400 paths), prisms, the cubes of dimension 3 and 4, grids on a torus up to 4 × 4, the
@@ -127,43 +271,204 @@ One group under backbites in every case:
   the icosahedron, the cuboctahedron, the line graph of the Petersen graph, the Paley graph on 13
   points, two Cayley graphs of the permutations of 4 objects.
 
-The distance to the first path found stays near the number of vertices: 10 moves for the 12
-notes on square pads, 15 for the 24 triads, 25 for the 38 triads of 19 notes.
+**Cycles as stations** (`--cycles`). Every path of the 24 triads is at most 4 backbites from one with joined
+ends, and every path of the 12 notes on square pads at most 2. The Petersen and Coxeter graphs have no
+Hamiltonian cycle and still one group.
 
-### Hamiltonian cycles as stations (`scripts/backbite.py --cycles`)
+### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
-A path whose ends are neighbours is a Hamiltonian cycle with one edge left out; backbites from
-one end to the other (the paper's k = n) move the missing edge round the cycle, so the n paths
-of one cycle are always linked. The 24 triads have **62 Hamiltonian cycles**, hence 1 488 closed
-paths among the 5 640, and every path is at most 4 backbites from a closed one (1 392 at one
-move, 1 620 at two, 960 at three, 180 at four). The 62 is the number Albini and Antonini found
-(MCM 2009, §3, p. 5); it also agrees with a count of Boland and Hughston. The 12 notes on square pads: 126 cycles, every path at most 2 moves
-from a closed one.
+Every connected graph of each size, from nauty's `geng` (for 10 vertices, the 2-connected ones with degrees
+at least 2, which loses no graph with either hypothesis: both give a Hamiltonian cycle).
 
-A proof for a family of graphs could then have two halves: every path reaches a closed one, and
-the cycles are linked to one another through paths. The Petersen and Coxeter graphs show the
-first half cannot be the whole story (no cycle at all, still one group).
+| vertices | graphs with a Hamiltonian path | Dirac | Ore | complete closure | crossing | not linked, among the last two |
+|---|---|---|---|---|---|---|
+| 5 | 18 | 3 | 5 | 7 | 7 | 0 |
+| 6 | 91 | 19 | 21 | 45 | 32 | 0 |
+| 7 | 734 | 29 | 68 | 352 | 113 | 0 |
+| 8 | 10 030 | 424 | 503 | 5 540 | 730 | 0 |
+| 9 | 248 427 | 1 165 | 4 942 | 157 016 | 6 274 | 0 |
+| 10 | 9 707 466 (of 9 743 542 read) | 108 376 | 128 361 | 8 298 805 | 145 343 | 0 |
 
-### A conjecture of ours
+No counterexample to either statement. The crossing counts to 9 vertices agree with those of the outside
+repository. Neither hypothesis gives the other.
 
-**On a connected graph whose symmetries move any vertex to any other (vertex-transitive), all
-Hamiltonian paths are linked by backbites.** Supported only by the cases above; no proof idea.
-**False as stated: see "Our conjecture is false" below, a cubic Cayley graph on
-120 vertices with a stuck Hamiltonian path.** It stands only for the graphs named at the end of
-this paragraph.
-The paper's failures all rest on vertices unlike the others (pendant vertices, or two classes of
-vertices), which such symmetry forbids. It would sit next to Lovász's question whether every
-such graph has a Hamiltonian path at all (L. Lovász, 1969, Problem 11 in *Combinatorial
-Structures and their Applications*, Gordon and Breach, 1970, p. 497; see K. Kutnar and
-D. Marušič, Discrete Math. 309 (2009) 5491-5500, p. 5491; listed on Left to
-Solve as `opg-hamiltonicity-of-cayley-graphs` for the Cayley case): this says
-nothing on whether a path exists, only that those that exist are linked. Not searched in the
-literature yet. The smaller statement for our graphs: note graphs (circulants) and triad graphs
-(Cayley graphs of dihedral groups by three reflections).
+### Past 10 vertices
 
-## What others have done since the paper
+Chosen graphs, no counterexample:
 
-Web searches. Everything below is what the pages found say of themselves.
+- **Regular graphs of degree under n/2**, 11 to 14 vertices: 3 936 440 graphs, 25 of them with the crossing
+  property.
+- **Symmetric graphs of degree under n/2** (`scripts/backbite_strong_samples.py symmetric`): note graphs on
+  11 to 15 notes and Cayley graphs of the dihedral groups of order 12 and 14: 492 graphs, 107 with the
+  crossing property.
+- **Random graphs with as few edges as a hypothesis allows** (`backbite_strong_samples.py closure`,
+  `scripts/backbite_crossing_minimal.cpp`): 95 500 samples on 11 to 16 vertices for the closure, 2 314 on 11
+  to 13 for the crossing.
+- **A cycle with chords** (`scripts/backbite_chords.cpp`): every one with 4 chords to 16 vertices, 5 to 16, 6
+  to 14, 7 to 10, 8 to 9. The largest runs read 8 051 001 graphs (16 vertices, 5 chords; 141 740 with the
+  crossing property) and 26 951 912 (14 vertices, 6 chords; 75 739).
+- **Chords with long gaps** (`scripts/backbite_gaps.cpp`): to 25 vertices, 3 to 7 chords, the gaps between
+  chord ends taken from short lists; 46 402 776 graphs in the largest run.
+
+### The music graphs and the two statements (`scripts/backbite_crossing.py`)
+
+On the hexagonal pads every path has a crossing. On the 12 notes by thirds, 744 of the 4 128 paths have none,
+and 2 760 of the 5 640 on the 24 triads; their degrees are too small for the closure to add an edge. So
+Theorems A and B follow from neither statement. Musically: on the hexagonal pads, any row of the 12 notes is
+at most one backbite away from a row that closes into a loop; on the square pads and among the chords, some
+are further.
+
+### The closure step (`scripts/backbite_closure_step.cpp`)
+
+A proof of the closure statement could go from the complete graph down, one edge at a time. The step: u and v
+are not adjacent in G, their degrees add up to at least n, and backbites link all paths of G + uv; are those
+of G linked? Every graph on the way is Hamiltonian (Bondy and Chvátal, (2.1), p. 112), so the step is only
+needed for Hamiltonian G.
+
+| vertices | graphs tried | paths not linked | of these Hamiltonian | pairs u, v tried | step fails |
+|---|---|---|---|---|---|
+| 7 | 853 connected | 43 | 0 | 24 | 2 |
+| 8 | 11,117 connected | 630 | 0 | 490 | 16 |
+| 9 | 261,080 connected | 12,269 | 0 | 11,367 | 272 |
+| 10 | 9,743,542 two-connected | 12,203 | 267 | 211 | 0 |
+
+(To 9 vertices, every graph whose paths are not linked; at 10, only the Hamiltonian ones.)
+
+- Without a Hamiltonian cycle the step fails, first on 7 vertices (graph6 `F?zew` and `F?zmw`, u = 2, v = 6).
+  None of the 290 failing graphs is Hamiltonian or has the crossing property.
+- Every Hamiltonian graph to 9 vertices has all its paths linked. The first that fail are 267 graphs on 10
+  vertices, and the step holds on them.
+- Those 267 are of one kind. Two vertices a and a' of degree 2 share a neighbour h, and the path reads
+  a, ..., a', h, .... The only backbite at a makes a' the end, and the only one at a' goes back. With such a
+  *pocket* at both ends, a path reaches three others and no more. In a graph with a Hamiltonian cycle a
+  pocket has at least two vertices between a and a', so two pockets need ten vertices.
+
+### One rule for the crossings (`scripts/backbite_turn.cpp`)
+
+P has J joints, and J − 1 joints are taken to be never too many. To *turn* the ring at an end of P is one
+backbite along D.
+
+- **Few orders need a crossing.** With blocks of 3 vertices or more, the edges of P and D are not enough for 12
+  orders of 384 with 4 joints, 4 of 3 840 with 5, 8 of 46 080 with 6, 96 of 645 120 with 7 and 380 of
+  10 321 920 with 8.
+- **The rule.** Ask for the crossing of P. If nothing is won, turn one end ring, or both, and ask for the
+  crossing of the new path. From 5 to 8 joints this always gives fewer joints or a longer common stretch.
+  With 4 joints, 8 cases of 5 568 need another second path.
+
+| joints | lengths | crossings of P | resist | one ring turned | two | left |
+|---|---|---|---|---|---|---|
+| 5 | all | 3 712 | 4 | 4 | 0 | 0 |
+| 6 | all | 6 944 | 26 | 20 | 6 | 0 |
+| 7 | all | 260 544 | 426 | 394 | 32 | 0 |
+| 8 | 3 or more | 93 100 | 222 | 178 | 44 | 0 |
+
+- So **7 joints are never too many either, by computation**, and 8 for blocks of 3 vertices or more.
+- A cut at a joint never resists. The smallest case that resists has 5 joints and 21 vertices: with the blocks
+  numbered 0 to 5 along P, D reads +0 −2 +5 +4 +3 +1 (−: against the direction of P), and the cut is inside
+  block 2, the longest stretch. A second program that shares no code confirms this one.
+- From 6 joints on, the cases that resist come in families that go on with J, for example D reading
+  +0 +J ... +2 +1 with the cut in the first or the last block.
+
+### Which graphs have a hub (`scripts/backbite_hub.cpp`)
+
+The program asks a little more than the theorem: some backbites that never cut T, then a crossing that leaves
+T whole, for every longest stretch T. All graphs with the crossing property:
+
+| vertices | Ore's condition | graphs | two crossings on every path | a hub, no move first | a hub, one move | a hub, any number of moves |
+|---|---|---|---|---|---|---|
+| 9 | holds | 4 942 | 1 450 | 4 867 | 4 942 | 4 942 |
+| 9 | fails | 1 332 | 5 | 1 299 | 1 332 | 1 332 |
+| 10 | holds | 128 361 | 22 397 | not run | 128 361 | 128 361 |
+| 10 | fails | 16 982 | 46 | 2 186 | 16 959 | 16 980 |
+
+- The hypothesis covers graphs that Ore's condition does not, and to 10 vertices every graph with Ore's
+  condition. That Ore's condition implies it for every size is not proved.
+- **Two graphs on 10 vertices have the crossing property and no hub, as the program reads it**: graph6
+  `IoCWw|~^w` and `IoCWw|~^o`. Five vertices all joined to each other, two more (8 and 9) joined to these
+  five, and a path 1, 0, 2 whose ends 1 and 2 are joined to 8 and 9; in the first graph 8 and 9 are also
+  joined. Degrees 2, 3, 3, 6 (five times), 8, 8, or 7, 7 in the second; 27 and 26 edges; 240 Hamiltonian
+  cycles each; 5 280 and 4 800 Hamiltonian paths, one group.
+- For each of the 240 cycles, 24 pairs of a path and a longest stretch T resist, such as the path
+  0 1 9 2 8 4 6 3 5 7 with T = 9 2 for the cycle 0 1 8 3 4 5 6 7 9 2. The path has a single crossing, and it
+  cuts T. In every case three backbites, on the way of which T is cut and put back, lead to a path that
+  contains T and has a crossing elsewhere. The theorem allows that, so both graphs satisfy its
+  hypothesis; the program does not look for it.
+- On the hexagonal pads (14 306 Hamiltonian cycles) no cycle is a hub without a move first, 14 258 are with one
+  move, all with two.
+- For large graphs we expect the program's hypothesis to fail often: if T is long, both ends of a path can have
+  all their neighbours in T. Not tested.
+
+### Which graphs are reached one edge at a time (`scripts/backbite_chain.cpp`)
+
+Graphs with the crossing property on which Ore's condition fails. From such a graph, add edges one at a time,
+keeping the crossing property, until Ore's condition holds: then `BackbiteOre.lean` applies on the way back
+down. An edge uv may be added *by degrees* (the degrees of u and v add up to at least n) or *by shadows*
+(every path that uses uv has a shadow).
+
+| vertices | graphs | reached by degrees | reached by shadows | left |
+|---|---|---|---|---|
+| 8 | 227 | 126 | 165 | 62 |
+| 9 | 1 332 | 1 032 | 1 133 | 199 |
+| 10 | 16 982 | 16 019 | 16 289 | 693 |
+
+- Adding an edge can lose the crossing property, even when the two degrees add up to n: on 10 vertices, for
+  54 594 of the 229 624 pairs, in 15 326 graphs. This is why the induction does not close under the crossing
+  property alone.
+- The two graphs without a hub are reached by shadows, not by degrees (a second program that shares no code
+  agrees). So on 10 vertices every graph with the crossing property has a hub or is reached.
+
+## Tried, and where it stopped
+
+The programs of these attempts, and the two Lean reductions that nothing uses any more, are in the
+repository's history (commit `eca7a25`).
+
+- **Making one common stretch grow.** If a longest common stretch A of P and D can always be made longer while D
+  stays fixed, the crossing statement follows. Only a crossing inside A can block. Cut in cases for every
+  size of graph, 823 of 880 were closed by computer and 57 stayed open; random examples to 30 vertices never
+  failed. One named path that contains A is not always enough (an example on 19 vertices).
+- **Moving both paths.** Take two unlinked paths with a longest common stretch: every crossing on either side
+  cuts it. 815 of 1 444 cases closed.
+- **A walk that keeps only the path and D after each crossing.** It always ended on the sizes run (to 24
+  vertices), but no quantity that decreases was found: the number of joints and the sum of the squares of the
+  lengths both fail.
+- **Taking one block out of an order** and lifting the solution of the smaller order. It fails for 16 orders
+  with 5 joints, 16 with 6, 2 with 7, none with 8 and 16 with 9, and the failures look like an endless family.
+- **The rank of sorting by reversals.** R. Brijder, "Sorting by reversals and the theory of 4-regular graphs",
+  [arXiv:1701.07463v1](https://arxiv.org/abs/1701.07463) (2017), attaches to a signed permutation a graph whose
+  rank over the field of two elements is 0 exactly at the identity (Lemma 8, p. 12), falls by one with a move
+  at a looped vertex (Lemma 11, p. 13), and can be brought to 0 by such moves exactly when every component
+  without a loop is a single vertex (Theorem 15, p. 14). A reversal needs two new edges; D gives one, and the
+  crossing, which we do not choose, the other. So the rank need not fall, and it did no better than the
+  number of joints.
+- **Crossings on the paths linked to P only.** Not enough to exchange two steps: P = 0, 1, ..., 11 with the edges
+  0-6, 1-9, 2-8, 2-10, 3-9, 5-11 has a crossing on every path linked to P, and P with the block 3..8 turned
+  round is not linked to it. The hypothesis has to be on all Hamiltonian paths. On the 12-cycle with the
+  chords 0-5, 0-7, 1-6, 3-9, 6-11, the 72 paths linked to the cycle all have a crossing, and two groups of 4
+  paths, which reach no Hamiltonian cycle, stay apart.
+- **Ore's condition as a step.** The outside proof uses the count of crossings for any order of the vertices,
+  whether or not neighbours in that order are joined. Asked for all orders and all pairs of non-neighbours,
+  that is Ore's condition again (our argument, on paper). With crossings of Hamiltonian paths only, its cases
+  can be replaced by ours (`BackbiteOre.lean`), but two things are lost: the shadows of paths that use the
+  added edge, and the crossing property of the larger graph.
+
+## Open
+
+1. **The crossing statement.** One way: what is left is one step: with the crossing property, a path with J ≥ 7 joints is
+   linked to one with fewer. By hand, a crossing that cuts P at a joint always wins. Two things are missing for
+   every J: a reason why so few orders need a crossing (jumps of a fixed number of steps are not enough), and an
+   argument for the turned ring when both crossings cut the longest stretch. Another way: show that a graph
+   with the crossing property that is not complete always has an edge to add that gives shadows and leaves all
+   paths linked. On 10 vertices, asking that the crossing property be kept leaves 693 graphs.
+2. **The closure statement.** The step above for Hamiltonian graphs, tested on 267 graphs only; proved when the
+   smaller graph has the crossing property.
+3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
+   (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
+   reflections)? Supported by the survey above; no idea of proof. The paper has the circulants with steps a and
+   2a only (Corollary 1.2).
+4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
+   only.
+
+## What others have done
 
 - **The paper's Conjecture 7.8 is claimed proved**, with the Ore form (degrees of any two
   non-neighbours add up to at least n): Estereg, repository
@@ -172,16 +477,20 @@ Web searches. Everything below is what the pages found say of themselves.
   [an issue of 28 November](https://github.com/the-arma-of-owl/kazazi-backbite-asymptotic/issues/1).
   Computer-assisted (a reduction to 3 304 finite cases), with Lean 4 and Mathlib theorems
   (`Kazazi.kazazi_conjecture_7_8`) said to use only the standard axioms. The page says itself:
-  produced and reviewed by AI only, no human has checked it, nothing submitted. **Not verified
-  here**: not built, and whether its Lean statement says what the paper says is not checked.
+  produced and reviewed by AI only, no human has checked it, nothing submitted. Its status file
+  describes the Lean theorem as covering every finite graph with `card V ≤ 2 * degree v`, a
+  path and its reverse counted as one, with no `sorry` and no `native_decide`. **Not built
+  here.** The proof goes by induction on the missing edges, from the complete graph down: the
+  step (taking one edge away keeps the paths linked) is cut into 3 304 finite cases, each
+  settled by a derivation found by computer. The same folder leaves two stronger statements
+  open: see "Two stronger statements" above.
 - **An asymptotic form** (minimum degree at least (1/2 + γ)n, n large): E. Çam,
   [`the-arma-of-owl/kazazi-backbite-asymptotic`](https://github.com/the-arma-of-owl/kazazi-backbite-asymptotic),
   public since 26 November 2026, said formalised in Lean; also A. Garib (27 November, named
   there). The same page reports an **exhaustive check of Conjecture 7.8 up to 12
   vertices**, among them all 495 369 040 graphs on 12 vertices with minimum degree 6. Our
   hexagonal-pad note graph is one of those graphs, so that check (not ours, not verified)
-  agrees with our count; and if the proof above holds, the hexagonal case is a corollary of it
-  (our own kernel check of it, out of reach, is done: Theorem C).
+  agrees with our count and with Theorem C.
 - A preregistration by an automated worker,
   [trureturing issue 20137](https://github.com/the-omega-institute/trureturing/issues/20137)
   (22 October 2026): no proof; a reduction to linking the paths of any two Hamiltonian cycles;
@@ -197,261 +506,53 @@ Web searches. Everything below is what the pages found say of themselves.
   [arXiv:2201.04354](https://arxiv.org/abs/2201.04354) (Algorithmica 2023; the paper under
   study says it settles their open case of degree 2 for some graphs); Kazazi's own
   work on grids, [arXiv:2601.06749](https://arxiv.org/abs/2601.06749).
-- **Our conjecture for vertex-transitive graphs: no trace found.** None of the pages above
-  mentions vertex-transitive, Cayley or cubic graphs for backbites, and the searches for those
-  words with "backbite" returned only work on Lovász's question (whether a Hamiltonian path
-  exists), for example [arXiv:2606.09742](https://arxiv.org/abs/2606.09742) and
-  [arXiv:2611.13415](https://arxiv.org/abs/2611.13415). The search is thin: a web
-  search engine, no MathSciNet or zbMATH, no reading of the polymer-physics literature where
-  the move comes from. "Not found" here is not "new".
 
-### A second, deeper search (zbMATH Open and OpenAlex through their public APIs)
+- Among the sources of the move: M. L. Mansfield, "Monte Carlo studies of polymer chain dimensions in the melt",
+  J. Chem. Phys. 77 (1982) 1554-1559, [doi](https://doi.org/10.1063/1.443937), p. 1555 and Fig. 1(c), names the
+  backbite. In graph theory it is in L. Pósa, "Hamiltonian circuits in random graphs", Discrete Math. 14 (1976)
+  359-364, p. 360, there called an allowable transformation, on a path of maximum length with one end fixed
+  (Lemma 1, p. 360, is on the other ends reached); it is now known as a Pósa rotation (M. Krivelevich, "Long
+  paths and Hamiltonicity in random graphs", [arXiv:1507.00205v1](https://arxiv.org/abs/1507.00205), p. 7).
+  R. Oberdorf, A. Ferguson, J. L.
+  Jacobsen and J. Kondev, Phys. Rev. E 74 (2006) 051801
+  ([arXiv:cond-mat/0508094](https://arxiv.org/abs/cond-mat/0508094)), know no general proof that backbites reach
+  every walk, and check open square grids from 3 × 3 to 6 × 6 (p. 5).
+- Kazazi's thesis (arXiv:2601.06749): on the ladder m × 2 backbites link all Hamiltonian paths (Proposition 5.5,
+  p. 134); on a polyomino of two offset 4 × 4 squares they do not (Example 6.9 and Fig. 6.3, pp. 195-196).
+- Kleer, Patel and Stroh: with minimum degree at least n/2 + 7, exchanges of at most 10 edges link all
+  Hamiltonian cycles (Theorem 3.1, p. 7). Bousquet and others: deciding whether two spanning trees of maximum
+  degree d ≥ 3 are linked by edge exchanges is PSPACE-complete (Theorem 2, p. 4); d = 2 is left open (p. 29).
+- Wu and Peng also study the repair of stuck paths in other cubic graphs,
+  [doi:10.5281/zenodo.24621957](https://doi.org/10.5281/zenodo.24621957) (Theorem 2, p. 2).
+- For symmetric graphs of small degree nothing else was found (web, zbMATH Open, OpenAlex). "Not found" is not
+  "new".
 
-- zbMATH Open, "backbite": only Kazazi's two papers. "Hamiltonian path" with "reconfiguration":
-  those and the work of R. I. Nishat, V. Srinivasan and S. Whitesides on rectangular grids
-  (2019 to 2024), A. Takaoka, "Complexity of Hamiltonian cycle reconfiguration"
-  (2018). "Hamiltonian path graph" (G. Chartrand, S. F. Kapoor, E. A. Nordhaus,
-  1983; G. R. T. Hendry, 1987 to 1989) is another object: a graph on the vertices of G, not on its
-  paths. Nothing joining backbites or rotations with vertex-transitive or Cayley graphs.
-- OpenAlex found the closest work: **P. Wu and Q. Peng, "Two-ended Pósa rotations
-  can get stuck in cubic Cayley graphs"**, Zenodo,
-  [doi:10.5281/zenodo.24621623](https://doi.org/10.5281/zenodo.24621623), 28 November 2026
-  For every t ≥ 0, a bipartite cubic Cayley graph on 120 + 36t vertices with a Hamiltonian
-  cycle and a path on all vertices but one that no sequence of rotations at either end can
-  extend; hence the backbite graph of the Hamiltonian paths **of the graph
-  with that one vertex removed** is disconnected. Said verified in Lean 4; written with heavy
-  use of an AI system, by the authors' own statement; no review. A second preprint of theirs,
-  [doi:10.5281/zenodo.24621957](https://doi.org/10.5281/zenodo.24621957), is on repairing such
-  paths in other cubic graphs (pentagonal truncations of cyclic Haar graphs with five offsets,
-  10p vertices; Theorem 2, p. 2).
-- **What it means for our conjecture.** It does not refute it: a vertex-transitive graph with
-  one vertex removed is no longer vertex-transitive, and their stuck path is not a Hamiltonian
-  path of the Cayley graph itself. But it removes our main reason to believe it. We argued that
-  the known failures need vertices unlike the others; here rotations get stuck inside a cubic
-  Cayley graph, at 120 vertices, well beyond the 48 our enumerations reach. The conjecture
-  should now be read as open with a real chance of being false for large cubic graphs; the two
-  theorems for the Tonnetz graphs are unaffected. A direct test on their 120-vertex graph is
-  out of reach by enumeration.
+So the degree conjecture is closed, by the outside proof as reported and by the one here, which Lean checks;
+neither is refereed. What is ours alone is the symmetric side and the crossing statement for few joints.
 
-### Wu and Peng's graphs, tested
+## In the community's Lean libraries
 
-The paper (5 pages): the graphs are
-G_m = Cay(S₃ × ℤ/m, {(a, 0), (b, 1), (b⁻¹, −1)}) with a = (0 1), b = (0 1 2) (Theorem 1, p. 1;
-how to rebuild them, p. 2). For m ≥ 20 there is a trapped path on 106 vertices; for m = 20 + 6t
-the graph is bipartite and Hamiltonian with a trapped path on all vertices but one, and for
-every vertex v the backbite graph of G − v has at least two groups (Corollary 2, p. 2). The
-paper says **nothing on the Hamiltonian paths of G_m itself**; it asks whether larger moves
-suffice on cubic vertex-transitive graphs (p. 5), and cites Kazazi (p. 2).
-
-Tested here (`scripts/backbite_count.cpp edges ...`, the graph rebuilt from that description;
-enumeration, not proved): the Hamiltonian paths of G_m itself are in one group for m = 1 to 7
-(6 to 42 vertices; 30, 228, 468, 4 392, 15 390, 52 344, 160 818 paths). The number of paths
-about triples with each step of m, so m = 20 is far out of reach of enumeration. (m = 8 and 9, run
-later: 48 and 54 vertices, 574 992 and 1 390 608 paths, one group each.)
-
-### Our conjecture is false: a stuck Hamiltonian path on G_20 (computed, then proved in Lean)
-
-**On G_20 (120 vertices, 3 neighbours each, vertex-transitive) there is a Hamiltonian path from
-which backbites reach only 676 Hamiltonian paths**, and the same path moved up one layer is not
-among them. The path, the graph and every check are in `scripts/backbite_stuck.py` (about 1 s;
-the reachable set is listed in full with the general backbite code of `scripts/backbite.py`, which
-shares nothing with the search that found the path).
-
-How it was found (our search; the idea of two halves joined at their roots is their Lemma 4).
-Cut the graph into two bands of 10 layers. In one
-band (60 vertices), list the paths through all its vertices that start at a given vertex of a
-border layer, and group them under backbites at the other end only. A group is *closed* when no
-path of it has that end in a border layer: then the end only ever has neighbours inside the
-band. Bands of 2 to 9 layers have no closed group (2, 3, 6, 23, 48, 130, 326, 759 rooted paths).
-**A band of 10 layers has 1 878 rooted paths in 196 groups, two of them closed, of 26 and 30
-paths; 11 layers: 4 479 paths, 428 groups, three closed (26, 26, 32).** Two closed halves, one
-per band, with adjacent roots, make a Hamiltonian path of G_20 whose two ends never leave their
-bands: 26 × 26 = 676 paths, the ends staying in layers 1 to 6 and 13 to 18.
-
-What this does and does not say:
-
-- The conjecture of ours above is false as stated. The same construction should give stuck
-  paths on G_m for every m ≥ 20 (bands of 10 and more layers; only m = 20 was assembled).
-- It does not touch our own graphs: the note graphs (circulants) and the triad graphs (Cayley
-  graphs of dihedral groups by three reflections) are all in one group as far as computed, and
-  two are proved. G_m is neither: its group S₃ × ℤ/m is long and thin, which is what lets a band
-  hold a path prisoner. As a graph, G_20 is the generalized Petersen graph GP(60, 19) (Wu and
-  Peng, p. 2, for every m = 20 + 6t; checked here by a graph isomorphism test), and it is not
-  isomorphic to any cubic Cayley graph of the dihedral group of order 120 by three reflections
-  (checked here by computer: through a vertex, G_20 has 8 cycles of length 8, 20 of length 10
-  and none shorter, and no such graph has these numbers). What separates the two kinds is now the question.
-- **Proved in Lean** (`MusicConjectures/Paths/BackbiteStuck.lean`): the path `stuckPath` and its
-  translate `movedPath` are Hamiltonian paths of `G20` and not linked (`not_linked_stuck`), so
-  `¬ BackbiteLinked G20`; with `G20` connected and its left translations acting transitively,
-  `not_vertexTransitiveConjecture`. The proof is an invariant, not the list of 676 paths: every
-  reached path splits at the edge between vertices 118 and 0 into a half from a list of 26 in each
-  band, each half closed under backbites at its free end (whose neighbours all lie in the half),
-  checked by `decide +kernel`; the translate does not split so. Data printed by
-  `scripts/backbite_stuck.py --lean`. About 40 s and 7.6 GB peak on the Windows PC.
-- Not searched: whether Wu and Peng or others have published this for Hamiltonian paths since
-  28 November 2026.
-
-### The sources (PDF pages)
-
-None of them states, proves or refutes the
-statement for vertex-transitive graphs, and none mentions vertex-transitive or Cayley graphs.
-
-- Kleer, Patel and Stroh (2020): moves between Hamiltonian *cycles* (p. 2); with minimum degree
-  at least n/2 + 7, exchanges of at most 10 edges link all cycles (Theorem 3.1, p. 7). Nothing
-  on paths.
-- Bousquet and others (Algorithmica 85, 2023; pages of arXiv:2201.04354): deciding whether two
-  spanning trees of maximum degree d are linked by edge exchanges is PSPACE-complete for d ≥ 3
-  (Theorem 2, p. 4); d = 2, our Hamiltonian paths, is left open (p. 29). Complexity only.
-- Kazazi's thesis (arXiv:2601.06749): on the ladder m × 2 backbites alone link all Hamiltonian
-  paths (Proposition 5.5, p. 134); a polyomino of two offset 4 × 4 squares where they do not
-  (Example 6.9 and Fig. 6.3, pp. 195-196); frozen Hamiltonian cycles on a cylinder and a torus for
-  another move (Examples 6.10-6.11, p. 196). No statement on backbites on a torus.
-- R. Oberdorf, A. Ferguson, J. L. Jacobsen and J. Kondev, Phys. Rev. E 74 (2006) 051801
-  (pages of arXiv:cond-mat/0508094): no general proof that backbites reach every walk (p. 5);
-  checked on open square grids 3 × 3 to 6 × 6 (Fig. 4 and text, p. 5); no test on a torus (they
-  remark that periodic boundaries would remove an edge effect, p. 4). M. L. Mansfield, "Monte
-  Carlo studies of polymer chain dimensions in the melt", J. Chem. Phys. 77 (1982) 1554-1559,
-  [doi](https://doi.org/10.1063/1.443937): the backbite is one of three moves, an end attack
-  made inside one chain (p. 1555, Fig. 1(c)); nothing on whether the moves reach every
-  configuration. Our survey above does test
-  small tori: the two-step note graphs are square grids on a torus, the hexagonal-pad ones
-  triangular grids on a torus.
-- Estereg's write-up: the Lean statement of `Kazazi.kazazi_conjecture_7_8` is, for a finite
-  simple graph, "number of vertices ≤ twice every degree implies any two Hamiltonian paths are
-  linked", with moves at both ends and reversal; it matches Conjecture 7.8 (not checked by us).
-  Certificates for 3 304 cases; the crossing lemma from E. Flandrin, H. Li and J. Shu, Discrete
-  Math. 307 (2007). Circulants appear once (minimum degree ⌈n/2⌉, 10 to 14 vertices, all linked).
-- Çam's write-up: beyond the results above, lists of small graphs whose Hamiltonian paths are
-  not all linked: for 10 to 13 vertices they all have a vertex of degree at most 2, at 14
-  vertices at most 3; none is said to be regular. A check worth running on its data file:
-  is any of them regular or vertex-transitive?
-- Yonezu: the exact diameter for the squared path; not a symmetric graph.
-
-So for vertex-transitive graphs with at least n/2 neighbours the statement follows from the
-degree results (if those AI-only proofs hold), and for circulants with steps a and 2a from
-Kazazi; everything else on the symmetric side is untouched by these sources.
-
-What this changes: the degree conjecture is crowded and probably closed, so it is not where to
-work. What stays ours is the symmetric side, which nobody seems to look at: graphs of small
-degree (3, 4) where the degree condition says nothing, the Tonnetz graphs among them, proved
-here for the 24 triads and the 12 notes by thirds.
+- **The move exists, the question does not.** PaperLib (AI-written and agent-reviewed) has Pósa's rotation on
+  lists, `SimpleGraph.posaRotateList` (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`); our backbite
+  is that rotation read from the other end. No file found there, in Mathlib or in Tau Ceti says which paths
+  are linked by rotations.
+- **Used here**: Mathlib's `SimpleGraph`, `Walk.IsHamiltonian`, `circulantGraph`, Cayley graphs and
+  `List.splitBy`; PaperLib's lemmas on path lists, left translations and generation of Cayley graphs
+  (`CayleyHamiltonian.lean`), and the Hamiltonian cycles of circulants
+  (`NoteGraphs.circulantGraph_isHamiltonian`).
+- **Near it, not used**: PaperLib's equivalence between connected 2-regular graphs and cycle graphs
+  (`GallaiTree.lean`), `CayleyHamiltonConnected.lean` and `AlspachCycle/CirculantHamiltonian.lean`.
 
 ## For Hearsight
 
-- **Figure**: the 24 triads on the Tonnetz with a progression drawn through all of them; tap the
-  last chord's neighbour to backbite and hear the ending reversed. The same on the pads for a
-  row of 12 notes. Not started; to be heard before anything is said about how it sounds.
-- **24 notes**: the question is the same on any note clock; first counts in the wider survey above.
-
-## Proved in Lean
-
-No `sorry`, no `native_decide`; axioms propext, Classical.choice and Quot.sound (`#print axioms`).
-The move and its conventions are Kazazi's (p. 1, Observation 2.1 p. 3); the Lean wording and the
-proofs are ours.
-
-- **Definitions** (`MusicConjectures/Paths/Backbite.lean`): a Hamiltonian path as a list (`IsHamPath`,
-  matched to Mathlib's Hamiltonian walks by `isHamPath_iff_walk`), the backbite at the first vertex
-  (`BackbiteAt`, the paper's k ≥ 3 with k = n allowed), a move being a backbite or reading the path
-  the other way (`Move`), and `BackbiteLinked G`: any two Hamiltonian paths are joined by moves.
-  Moves keep paths Hamiltonian and can be undone (`Linked.symm`); the property passes along
-  isomorphisms (`BackbiteLinked.iso`).
-- **Theorem A** (`MusicConjectures/Paths/BackbiteTriads.lean`, `backbiteLinked_plr`): backbites link all
-  Hamiltonian paths of the 24 triads under P, L, R (major on r joined to minor on r, r + 4, r + 9).
-  Counts proved too: 5 640 paths (`card_hamPaths_plr`, 11 280 lists read both ways) and 1 488 with
-  their ends joined (`card_endsJoined_plr`); the **62 Hamiltonian cycles** (the number found
-  by computer by Albini and Antonini, MCM 2009, p. 5) are proved since (`BackbiteCycles.lean`,
-  `card_hamCycles_plr`; below).
-- **Theorem B** (`MusicConjectures/Paths/BackbiteNotes.lean`, `backbiteLinked_thirds`): the same for the
-  12 notes joined by steps 3 and 4 (Mathlib's `circulantGraph {3, 4}` on `ZMod 12`); 4 128 paths
-  (`card_hamPaths_thirds`) and 1 512 with their ends joined (`card_endsJoined_thirds`); the
-  **126 Hamiltonian cycles** proved (`card_hamCycles_thirds`).
-- **How** (`MusicConjectures/Paths/BackbiteCheck.lean`, `linked_of_cert`): an enumerator proved complete
-  lists the Hamiltonian paths ending at one vertex (470 for the triads, 688 for the notes); the
-  24 transpositions and inversions, checked to be symmetries, move every path onto one of them; a
-  tree of backbites links each listed path to the image of a root by a symmetry, and short chains
-  bring the images of the root back to it. The certificate is printed by
-  `scripts/backbite_cert.py` and checked by the kernel (`decide +kernel`); nothing in it is
-  trusted. Build on the Windows PC: about 1½ min for the triads module and 1 min for the notes
-  module (with the counts), about 2½ min of wall time added to `lake build` (the two run side
-  by side).
-- **Theorem C, hexagonal pads (steps 3, 4, 7), proved** (`BackbiteHex.lean`,
-  `backbiteLinked_hex`; method in `BackbiteKeys.lean`, `linked_of_keys`). The first try, with the
-  certificate above, reached 40 GB of memory after 38 min and was stopped (51 932 paths end at one
-  note). The new certificate lists no path: the kernel runs the enumerator itself from 30 seeds
-  (the paths of 3 vertices ending at the note 0), one `decide +kernel` per seed; each path finds
-  its witness (depth and move) in a search tree keyed by the path read as a number in base 12.
-  Printed by `scripts/backbite_keys.py`. Cost on the Windows PC: three check modules of 10 seeds,
-  built side by side, about 3.5 min each and at most 6.9 GB per process (21.2 GB in all); 3.9 min
-  of wall time. It has its own target (`lake build BackbiteHex`), outside the default build.
-- **Hamiltonian cycles counted** (`HamCycles.lean`, `card_hamCycles`; `BackbiteCycles.lean`):
-  `hamCycles G` is the set of edge sets of closed Hamiltonian paths (3 vertices at least), and its
-  size is the number of distinct sorted edge codes of the closed paths ending at one vertex,
-  computed by the kernel: **62** for the 24 triads (`card_hamCycles_plr`), **126** for the 12
-  notes by thirds (`card_hamCycles_thirds`); about 30 s.
-- **PaperLib first** (`Backbite.lean`): `isHamPath_iff_isPathList` matches our Hamiltonian paths to
-  PaperLib's `SimpleGraph.IsPathList`, and `backbiteAt_iff_posaRotateList` says a backbite is
-  PaperLib's `posaRotateList` read from the other end; `IsHamPath.backbite` and
-  `isHamPath_iff_walk` are now proved through PaperLib's lemmas (`isPathList_posaRotateList`,
-  `IsPathList.exists_walk`, `Walk.IsPath.isPathList_support`). Our own
-  definitions stay, as the certificates compute with them.
-- **Our vertex-transitive conjecture refuted** (`BackbiteStuck.lean`,
-  `not_vertexTransitiveConjecture`): see "Our conjecture is false" above.
-- **Open statement** (`Backbite.lean`, a definition of a proposition, not proved):
-  `KazaziConjecture` (Conjecture 7.8, p. 9: minimum degree at least n/2).
-
-## What could be proved here
-
-1. ~~The 24 triads, the 12 notes on square pads and on hexagonal pads, by the kernel~~: done, see
-   "Proved in Lean" above.
-2. A statement of our own (see "A conjecture of ours" for the wide form). For note graphs: all Hamiltonian paths of a connected two-step
-   circulant are linked by backbites. Supported by the 81 cases above, no proof idea yet. The
-   paper has only the case of steps a and 2a (Corollary 1.2) and says nothing of Cayley graphs;
-   its proof method (reach one fixed path) is the natural one to try.
-3. For the site: a corrected Lean statement of the conjecture (minimum degree at least n/2), by
-   GitHub issue, on the maintainer's go-ahead only.
-
-## In the community's Lean libraries (PaperLib v4.36.0)
-
-- **The move exists, the question does not.** PaperLib has Pósa's rotation on paths written as
-  lists: `SimpleGraph.IsPathList` and `SimpleGraph.posaRotateList` (`L₁ ++ [x] ++ L₂.reverse`),
-  with `isPathList_posaRotateList` (`PaperLib/Combinatorics/SimpleGraph/PosaRotation/Basic.lean`,
-  AI-written, agent-reviewed). It is our `BackbiteAt`
-  read from the other end. It is used there for longest paths and boosters. No file states which
-  paths are linked by rotations: nothing named after backbites, reconfiguration of Hamiltonian
-  paths or stuck rotations was found among the 1 910 files of its `SimpleGraph` folder (file
-  names searched; the rest of the library's tree was too large to list in full).
-- ~~**To do here**: restate `Backbite.lean` on `IsPathList` and `posaRotateList`~~: done
-  as two bridges (`isHamPath_iff_isPathList`, `backbiteAt_iff_posaRotateList`); the
-  theorems keep their statements.
-- ~~**To do here**: use PaperLib's `CayleyHamiltonian.lean`~~: done (standard axioms only, `scripts/CheckAxioms.lean`). The triad graphs and `G20` are Mathlib's
-  Cayley graphs (`TriadCycles.triadIso`, `plrIso`: `DihedralGroup 12` by `sr 0`, `sr 4`,
-  `sr 9`; `BackbiteStuck.G20Iso`: `S₃ × Multiplicative (ℤ/20)` by `(a, 0)`, `(b, 1)`,
-  `(b⁻¹, −1)`); `vertexTransitive_G20` now comes from PaperLib's left translations
-  (`SimpleGraph.Iso.vertexTransitive_of_mulCayley`), and PaperLib's connectedness criterion turns the
-  connectedness we already had into generation (`closure_plr`, `closure_gens20`,
-  `connected_triad_iff`). `connected_G20` keeps its proof by the Hamiltonian path (shorter than
-  proving that the generators generate). The symmetry tables inside the kernel-checked
-  certificates stay tables on `Fin N`: the kernel needs them as data, and a library
-  isomorphism would not shorten the check. Note graphs: `NoteGraphs.circulantGraph_isHamiltonian`
-  (Marušič through PaperLib) for any note clock of at least 3 notes with generating steps.
-- ~~**To do here**: bridge `hamCycles` to Mathlib's `Walk.IsHamiltonianCycle`~~: done
-  (`HamCycles.mem_hamCycles_iff`, `hamCycles_eq`, no hypothesis on the graph;
-  `BackbiteCycles.card_isHamiltonianCycle_plr` = 62, `card_isHamiltonianCycle_thirds` = 126).
-- Near it in PaperLib, not used by us: `CayleyHamiltonConnected.lean`, `HamiltonDecomposition/`
-  (used by `HexTours.lean` for the definition only) and `AlspachCycle/CirculantHamiltonian.lean`
-  (not compared with ours).
-- Not found anywhere (Mathlib, PaperLib file names, Left to Solve's entry, the two outside
-  proofs of the degree conjecture as described by their pages): the 24 triads or the 12 notes
-  linked, the counts, the stuck Hamiltonian path on 120 vertices.
+- **Figure**: the 24 triads on the Tonnetz with a progression drawn through all of them; tap the last chord's
+  neighbour to backbite and hear the ending reversed. The same on the pads for a row of 12 notes. Not started;
+  to be heard before anything is said about how it sounds.
+- **24 notes**: the question is the same on any note clock; first counts in the survey above.
 
 ## Not verified
 
-- The site's Lean statement and the merged proof: the statement compares
-  lists, and a list and its reverse are linked only when some backbite exists, so the complete
-  graph on two vertices refutes it (that is the merged disproof); from three vertices up it says
-  what the paper says (our argument, on paper). A corrected statement (the conclusion up to
-  reversal) is drafted for an issue there; not sent.
-- The counts come from one program; only the two checks named above guard it, except those now
-  proved in Lean (the triads and the notes by thirds: paths and paths with joined ends).
-- The cycle counts 62 and 126 are theorems as counts of edge sets (`hamCycles`), and also
-  as counts of Mathlib's `Walk.IsHamiltonianCycle` up to start and direction.
+- The site's Lean statement compares lists, and a list and its reverse are linked only when some backbite
+  exists, so the complete graph on two vertices refutes it (that is the merged disproof); from three vertices up
+  it says what the paper says (our argument, on paper). A corrected statement is drafted, not sent.
+- The computed counts come from one program each, except where a second one is named.

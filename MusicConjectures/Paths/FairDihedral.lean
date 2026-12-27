@@ -1,21 +1,10 @@
 module
 
 public import MusicConjectures.Paths.FairDihedralPaths
+public import MusicConjectures.Paths.FairColours
 public import MusicConjectures.Paths.FairDihedralMix
 public import KnownResults.Combinatorics.Polymatroid.GreedyVertices
 public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Algebra.Field.Rat
-public import Mathlib.Algebra.Group.Basic
-public import Mathlib.Algebra.Group.Subgroup.Finite
-public import Mathlib.Analysis.Normed.Field.Lemmas
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Finset.Image
-public import Mathlib.Data.Fintype.Defs
-public import Mathlib.FieldTheory.Normal.Defs
-public import Mathlib.GroupTheory.SpecificGroups.Dihedral
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.LinearCombination.Lemmas
-public import Mathlib.Tactic.Ring.RingNF
 public import MusicConjectures.Paths.FairCayley
 public import MusicConjectures.Paths.FairCayleyAverage
 public import MusicConjectures.Paths.FairCayleyPaths
@@ -49,91 +38,6 @@ open Finset BasePolytope
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
-/-- The colours `{g, g⁻¹}` of a set of generators, the identity left out. -/
-def colours (S : Finset G) : Finset (Finset G) :=
-  (S.filter (· ≠ 1)).image fun g => ({g, g⁻¹} : Finset G)
-
-omit [Fintype G] in
-theorem pair_eq_of_mem {g x : G} (hx : x ∈ ({g, g⁻¹} : Finset G)) :
-    ({x, x⁻¹} : Finset G) = {g, g⁻¹} := by
-  simp only [mem_insert, mem_singleton] at hx
-  rcases hx with rfl | rfl
-  · rfl
-  · rw [inv_inv, pair_comm]
-
-omit [Fintype G] in
-theorem mem_colours {S : Finset G} {c : Finset G} :
-    c ∈ colours S ↔ ∃ g ∈ S, g ≠ 1 ∧ c = {g, g⁻¹} := by
-  simp only [colours, mem_image, mem_filter]
-  constructor
-  · rintro ⟨g, ⟨hg, h1⟩, rfl⟩; exact ⟨g, hg, h1, rfl⟩
-  · rintro ⟨g, hg, h1, rfl⟩; exact ⟨g, ⟨hg, h1⟩, rfl⟩
-
-omit [Fintype G] in
-theorem colours_disjoint (S : Finset G) : Colours (colours S) := by
-  intro c hc c' hc' hne
-  obtain ⟨g, -, -, rfl⟩ := mem_colours.1 hc
-  obtain ⟨g', -, -, rfl⟩ := mem_colours.1 hc'
-  rw [Finset.disjoint_left]
-  intro x hx hx'
-  exact hne ((pair_eq_of_mem hx).symm.trans (pair_eq_of_mem hx'))
-
-omit [Fintype G] in
-theorem one_notMem_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) : (1 : G) ∉ c := by
-  obtain ⟨g, -, hg, rfl⟩ := mem_colours.1 hc
-  simp only [mem_insert, mem_singleton]
-  rintro (h | h)
-  · exact hg h.symm
-  · exact hg (inv_eq_one.1 h.symm)
-
-omit [Fintype G] in
-theorem mem_steps_of_mem_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) {x : G}
-    (hx : x ∈ c) : x ∈ steps (S : Set G) := by
-  refine ⟨fun h => one_notMem_colour hc (h ▸ hx), ?_⟩
-  obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 hc
-  simp only [mem_insert, mem_singleton] at hx
-  rcases hx with rfl | rfl
-  · exact Or.inl hg
-  · right; rw [inv_inv]; exact hg
-
-omit [Fintype G] in
-theorem card_colour {S : Finset G} {c : Finset G} (hc : c ∈ colours S) :
-    1 ≤ c.card ∧ c.card ≤ 2 := by
-  obtain ⟨g, -, -, rfl⟩ := mem_colours.1 hc
-  exact ⟨card_pos.2 ⟨g, mem_insert_self _ _⟩, (card_insert_le _ _).trans (by simp)⟩
-
-omit [Fintype G] in
-theorem gen_colours (S : Finset G) : gen (colours S) = Subgroup.closure (S : Set G) := by
-  apply le_antisymm
-  · rw [gen, Subgroup.closure_le]
-    intro x hx
-    obtain ⟨c, hc, hx⟩ := mem_biUnion.1 (mem_coe.1 hx)
-    obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 hc
-    simp only [id, mem_insert, mem_singleton] at hx
-    rcases hx with rfl | rfl
-    · exact Subgroup.subset_closure hg
-    · exact Subgroup.inv_mem _ (Subgroup.subset_closure hg)
-  · rw [Subgroup.closure_le]
-    intro g hg
-    by_cases h1 : g = 1
-    · rw [h1]; exact one_mem _
-    · apply Subgroup.subset_closure
-      rw [mem_coe, mem_biUnion]
-      exact ⟨_, mem_colours.2 ⟨g, hg, h1, rfl⟩, mem_insert_self _ _⟩
-
-/-- A nonnegative rational times a multiple of its denominator is a natural number. -/
-theorem exists_nat_eq_mul {q : ℚ} (hq : 0 ≤ q) {D : ℕ} (hD : q.den ∣ D) :
-    ∃ m : ℕ, (m : ℚ) = q * D := by
-  obtain ⟨t, ht⟩ := hD
-  have hnum : 0 ≤ q.num := Rat.num_nonneg.2 hq
-  refine ⟨q.num.toNat * t, ?_⟩
-  have hc : ((q.num.toNat : ℕ) : ℚ) = (q.num : ℚ) := by
-    rw [← Int.cast_natCast, Int.toNat_of_nonneg hnum]
-  rw [ht]
-  push_cast
-  rw [hc, ← Rat.mul_den_eq_num]
-  ring
-
 /-- **Fair traversals from greedy vertices.** If the point `α |c|` (`α > 0`) is a convex
 combination of greedy vertices of orderings of the colours of `S` that have nested coset paths,
 and `S` generates `G`, then `mulCayley S` has a fair traversal. -/
@@ -159,54 +63,10 @@ theorem fair_of_hull (S : Finset G) (hS : Subgroup.closure (S : Set G) = ⊤)
     have hG : (0 : ℚ) < Fintype.card G := by exact_mod_cast Fintype.card_pos
     rw [mul_comm] at this
     exact mul_left_cancel₀ hG.ne' this
-  -- clear denominators
-  set D := ∏ i, (w i).den with hD
-  have hDpos : 0 < D := prod_pos fun i _ => (w i).den_pos
-  choose m hm using fun i => exists_nat_eq_mul (hw0 i) (dvd_prod_of_mem (fun i => (w i).den)
-    (mem_univ i))
-  rw [← hD] at hm
-  have hval : ∀ c ∈ colours S, ((∑ i, m i * (cnt c (p i) (Fintype.card G - 1) *
-      (3 - c.card)) : ℕ) : ℚ) = 2 * D * α := by
-    intro c hc
-    have hx' := congrFun hsum c
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hx'
-    have h3 : ((3 - c.card : ℕ) : ℚ) * c.card = 2 := by
-      obtain ⟨h1, h2⟩ := card_colour hc
-      interval_cases c.card <;> norm_num
-    push_cast
-    simp only [hm, hcnt _ c hc]
-    calc ∑ i, w i * D * (z i c * ((3 - c.card : ℕ) : ℚ))
-        = D * ((3 - c.card : ℕ) : ℚ) * ∑ i, w i * z i c := by rw [mul_sum]; congr 1; ext; ring
-      _ = 2 * D * α := by rw [hx', hxc c hc]; linear_combination (D * α : ℚ) * h3
-  obtain ⟨γ0, hγ0S, hγ01⟩ := hγ
-  have hc0 : ({γ0, γ0⁻¹} : Finset G) ∈ colours S := mem_colours.2 ⟨γ0, hγ0S, hγ01, rfl⟩
-  have hj : ∃ j, 0 < m j := by
-    by_contra h
-    simp only [not_exists, not_lt] at h
-    have : ∀ i, w i = 0 := fun i => by
-      have h0 : ((m i : ℕ) : ℚ) = 0 := by rw [Nat.le_zero.1 (h i)]; simp
-      rw [hm] at h0
-      have : (D : ℚ) ≠ 0 := by exact_mod_cast hDpos.ne'
-      exact (mul_eq_zero.1 h0).resolve_right this
-    simp [this] at hw1
-  refine fair_of_cosetPaths S p hpT m (∑ i, m i * (cnt {γ0, γ0⁻¹} (p i) (Fintype.card G - 1) *
-    (3 - ({γ0, γ0⁻¹} : Finset G).card))) ?_ hj (fun γ hγS hγ1 => ?_)
-  · have := hval _ hc0
-    have hpos : (0 : ℚ) < 2 * D * α := by
-      have : (0 : ℚ) < D := by exact_mod_cast hDpos
-      positivity
-    rw [← this] at hpos
-    exact_mod_cast hpos
-  · have hc : ({γ, γ⁻¹} : Finset G) ∈ colours S := mem_colours.2 ⟨γ, hγS, hγ1, rfl⟩
-    exact_mod_cast (hval _ hc).trans (hval _ hc0).symm
-
-end FairCayley
-
-namespace FairCayley
-
-open Finset BasePolytope
-
-variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
+  refine fair_of_weights S hγ p hpT hw0 hα fun c hc => ?_
+  rw [← hxc c hc, ← congrFun hsum c]
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  exact sum_congr rfl fun i _ => by rw [hcnt i c hc]
 
 omit [DecidableEq G] in
 /-- Adding an involution `s` at most doubles a subgroup, when it or `⟨s⟩` is normal. -/

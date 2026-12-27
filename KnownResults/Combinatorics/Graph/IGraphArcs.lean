@@ -1,6 +1,7 @@
 module
 
 public import KnownResults.Combinatorics.Graph.IGraphPart
+public import TauCeti.Data.ZMod.Units
 
 /-!
 # A Hamilton cycle of an I-graph from a list of arcs
@@ -33,10 +34,8 @@ private def arcVertex (a b : ZMod n) (e : Bool) (i : ℕ) : ZMod n ⊕ ZMod n :=
   bif e then .inr (arcNote a b e i) else .inl (arcNote a b e i)
 
 private theorem addOrderOf_eq_of_isUnit [NeZero n] {c : ZMod n} (hc : IsUnit c) : addOrderOf c = n := by
-  refine Nat.dvd_antisymm (addOrderOf_dvd_iff_nsmul_eq_zero.2 (by simp)) ?_
-  have h := addOrderOf_nsmul_eq_zero c
-  rw [nsmul_eq_mul, hc.mul_left_eq_zero] at h
-  exact (ZMod.natCast_eq_zero_iff _ _).1 h
+  obtain ⟨u, rfl⟩ := hc
+  rw [← Nat.card_zmultiples, ZMod.zmultiples_coe_unit_eq_top, AddSubgroup.card_top, Nat.card_zmod]
 
 private theorem arcNote_inj [NeZero n] (ha : IsUnit a) (hb : IsUnit b) {e : Bool} {m i j : ℕ} (hi : m ≤ i) (hij : i < j)
     (hj : j < m + n) : arcNote a b e i ≠ arcNote a b e j := by

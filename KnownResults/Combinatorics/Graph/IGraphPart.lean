@@ -39,13 +39,6 @@ def IGraphTheorem : Prop :=
 
 variable {n N : ℕ} {R S T : Set (ZMod n)} {s a b : ZMod n}
 
-private theorem exists_third [NeZero N] (hN : 3 ≤ N) (x y : ZMod N) : ∃ z, z ≠ x ∧ z ≠ y := by
-  classical
-  obtain ⟨z, -, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {x, y}) (t := (Finset.univ : Finset (ZMod N))) (by
-    rw [Finset.card_univ, ZMod.card]
-    exact Finset.card_le_two.trans_lt hN)
-  exact ⟨z, by rintro rfl; simp at hz, by rintro rfl; simp at hz⟩
-
 /-- **A Hamilton cycle carried by an injective map of the notes.** -/
 theorem hasRichCycle_of_hom [NeZero N] (φ : ZMod N →+ ZMod n) (hφ : Function.Injective φ) {R' T' : Set (ZMod N)}
     (hR : ∀ x ∈ R', φ x ∈ R) (hT : ∀ x ∈ T', φ x ∈ T) (hs : s ∈ S) (hN : 3 ≤ N)
@@ -110,10 +103,11 @@ theorem hasRichCycle_of_hom [NeZero N] (φ : ZMod N →+ ZMod n) (hφ : Function
   have hE' := hE.map f hf
   rw [hX] at hE'
   obtain ⟨y, hy⟩ := hl 0
-  obtain ⟨z, hz, hzy⟩ := exists_third hN 0 y
+  have hN3 : 3 ≤ ENat.card (ZMod N) := by rw [ENat.card_eq_coe_natCard, Nat.card_zmod]; exact_mod_cast hN
+  obtain ⟨z, hz, hzy⟩ := ENat.exists_ne_ne_of_three_le hN3 0 y
   obtain ⟨t, ht⟩ := hl z
   obtain ⟨y', hy'⟩ := hr 0
-  obtain ⟨z', hz', hzy'⟩ := exists_third hN 0 y'
+  obtain ⟨z', hz', hzy'⟩ := ENat.exists_ne_ne_of_three_le hN3 0 y'
   obtain ⟨t', ht'⟩ := hr z'
   refine ⟨_, hE', ⟨_, _, _, _, hfE hy, hfE ht, fun h => ?_⟩, _, _, _, _, hfE hy', hfE ht', fun h => ?_⟩
   · have h1 : (Sum.inl z : ZMod N ⊕ ZMod N) ∈ s(.inl 0, .inl y) := by

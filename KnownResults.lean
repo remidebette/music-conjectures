@@ -1,8 +1,18 @@
 module
 
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
+public import KnownResults.Combinatorics.Additive.BabaiSosSidon
+public import KnownResults.Combinatorics.Additive.SidonGreedy
+public import KnownResults.Combinatorics.Additive.SidonCubeRoot
+public import KnownResults.Combinatorics.Additive.SidonNoteClock
+public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
+public import KnownResults.Combinatorics.Additive.SidonCubes
+public import KnownResults.Combinatorics.Additive.SidonBox
+public import KnownResults.Combinatorics.Additive.SidonWittTwo
+public import KnownResults.Combinatorics.Additive.SidonClocksOfFour
 public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Combinatorics.Graph.CirculantCokernel
+public import KnownResults.Combinatorics.Graph.OreCrossing
 public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.ParityHierarchy
@@ -12,7 +22,16 @@ public import KnownResults.Computability.OmegaAutomata.ParityCycles
 public import KnownResults.Computability.OmegaAutomata.LatestAppearance
 public import KnownResults.Computability.OmegaAutomata.MullerToParity
 public import KnownResults.Combinatorics.Additive.SubsetSumEquidist
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeight
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightDigit
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightGood
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightLevels
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightReduction
+public import KnownResults.Combinatorics.Additive.TwoPrimeWeightSupport
+public import KnownResults.Combinatorics.Additive.CyclicMultiplier
+public import KnownResults.Combinatorics.Additive.SelfConjugatePrime
 public import KnownResults.Analysis.Fourier.ZModHexachord
+public import KnownResults.Analysis.Matrix.EqualProjections
 public import KnownResults.FieldTheory.Finite.FewSlopes
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
 public import KnownResults.RingTheory.Regular.LinkageTwo
@@ -40,6 +59,7 @@ public import KnownResults.GroupTheory.SpecificGroups.ChordDuality
 public import KnownResults.GroupTheory.SpecificGroups.UniformTriadic
 public import KnownResults.GroupTheory.SpecificGroups.CyclicMulAut
 public import KnownResults.GroupTheory.GroupAction.LimitedTransposition
+public import KnownResults.GroupTheory.GroupAction.SolvableRegularCyclic
 public import KnownResults.GroupTheory.FiniteAbelian.IndexPrimeOneBox
 public import KnownResults.Combinatorics.MaximallyEven.IntervalContent
 public import KnownResults.Combinatorics.MaximallyEven.Count
@@ -61,6 +81,7 @@ public import KnownResults.Combinatorics.Graph.BrickHamiltonian
 public import KnownResults.Combinatorics.Graph.HoneycombContacts
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
+public import KnownResults.Combinatorics.Graph.FactorGroupLemma
 public import KnownResults.Combinatorics.Graph.CyclicHaarHamiltonian
 public import KnownResults.Combinatorics.Graph.HaarPaths
 public import KnownResults.Combinatorics.Graph.CubicHaarPaths
