@@ -287,6 +287,31 @@ One group under backbites in every case:
 ends, and every path of the 12 notes on square pads at most 2. The Petersen and Coxeter graphs have no
 Hamiltonian cycle and still one group.
 
+### Two steps and three moves, on more notes (`scripts/backbite_steps.cpp`)
+
+A *row* is a Hamiltonian path of the notes. The program keeps rows up to transposition, inversion and
+reading backwards, about 4n times fewer, and checks that chains of backbites also give every transposition and
+inversion. Pairs of steps are counted up to multiplying the note clock by a number coprime to n, the triples of
+moves of the triads up to that and transposition.
+
+| Graphs | Note clocks | Kinds | Linked | Largest |
+|---|---|---|---|---|
+| two steps, connected | 5 to 33 notes | 205 | all | 33 notes, steps 1 and 3: 3 621 122 rows up to symmetry |
+| triads under three moves, connected | 5 to 31 notes | 136 | all | 30 notes: 394 368 paths up to symmetry |
+
+- **On 24 notes**: 14 pairs of steps and 11 triples of moves, all linked, by enumeration and not by sampling.
+- **What was already known**: the paper's Corollary 1.2 covers one pair for each n, steps 1 and 2 up to a multiplier (29 of
+  the 205). The crossing property holds for 12 of the 205 pairs, none past 14
+  notes, and for 2 of the 136 triples, on 5 and 7 notes. So the
+  theorems on crossings, and those on degrees, say nothing for more notes: four neighbours are too few.
+- **Closed rows are near.** From any row at most 8 backbites lead to one with joined ends when
+  there are four neighbours (184 kinds). With three (one step is half the octave, 21 kinds) the number grows with n, to 14.
+- **No stuck half found** (`scripts/backbite_band.cpp`). The vertex-transitive counterexample above is made of two halves whose
+  free end never leaves its half. The same was looked for on bands of consecutive notes: all paths of every band of
+  the triads with moves 0, a, b (a at most 6, b at most 13) and up to 30 notes, and for two steps on bands of up to
+  50 notes, with all paths where there are few enough and by random walks elsewhere. None, while the program finds those of the counterexample, of 26 paths, from 10 layers on. A band
+  of another shape, or a longer one, is not excluded.
+
 ### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
 Every connected graph of each size, from nauty's `geng` (for 10 vertices, the 2-connected ones with degrees
@@ -571,7 +596,8 @@ repository's history (commit `eca7a25`).
    smaller graph has the crossing property.
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
-   reflections)? Supported by the survey above; no idea of proof. The paper has the circulants with steps a and
+   reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; no idea of proof for
+   all n. The simplest family to try first: one step is half the octave (a ladder closed with or without a twist). The paper has the circulants with steps a and
    2a only (Corollary 1.2).
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
