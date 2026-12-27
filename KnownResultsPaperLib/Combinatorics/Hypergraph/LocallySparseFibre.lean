@@ -393,7 +393,8 @@ theorem card_shadow_union (hE : IsLocallySparse E) {X : Finset V} (ω : Finset V
 
 omit [Fintype V] in
 /-- **Adding `v` to a set away from its neighbours adds nothing.** -/
-theorem shadow_insert {J : Finset V} (hJN : Disjoint J (nbhd E v)) {k : ℕ} (hk : 2 ≤ k) : shadow E k (insert v J) = shadow E k J := by
+theorem shadow_insert {J : Finset V} (hJN : Disjoint J (nbhd E v)) {k : ℕ} (hk : 2 ≤ k) :
+    shadow E k (insert v J) = shadow E k J := by
   refine Finset.Subset.antisymm (fun f hf => ?_) (shadow_mono k (Finset.subset_insert v J))
   unfold shadow at hf ⊢
   rw [Finset.mem_filter, Finset.mem_powersetCard] at hf ⊢

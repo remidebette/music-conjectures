@@ -154,6 +154,7 @@ lemma partWeightWith_le (hδ0 : 0 ≤ δ) (R S : Finset V) :
 
 variable {R ω : Finset V}
 
+omit [DecidableEq V] in
 /-- A part of the edge that does not contain all of it has at most 2 vertices. -/
 private lemma card_le_two (hR : #R = 3) (hω : ω ⊆ R) {S : Finset V} (hS : S ⊆ ω)
     (hn : ¬ R ⊆ S) : #S ≤ 2 := by
