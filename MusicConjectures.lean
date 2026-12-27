@@ -207,6 +207,7 @@ public import MusicConjectures.Chords.BCITypedChords
 public import MusicConjectures.Chords.BCIPieceSizes
 public import MusicConjectures.Chords.BCILargeParts
 public import MusicConjectures.Chords.BCILargeSystem
+public import MusicConjectures.Chords.BCIPartKernel
 public import MusicConjectures.Chords.BCINotePairs
 public import MusicConjectures.Chords.BCIConference
 public import MusicConjectures.Chords.BCIConferenceSixty
