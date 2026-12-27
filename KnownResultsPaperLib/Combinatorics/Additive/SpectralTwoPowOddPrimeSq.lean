@@ -84,7 +84,7 @@ theorem fugledeOnClock_pow_two_mul_prime_mul_prime_sq {a p q : ℕ}
     -- `m = 1`: `exists_isTiling_of_card_eq_mul_prime_sq`
     by_cases hm1 : m = 1
     · exact exists_isTiling_of_card_eq_mul_prime_sq (a := a) (r := p) (q := q) hq hq2
-        ((Nat.prime_two.coprime_iff_not_dvd).1 c2p) hq_ndp hpq hp0 rfl h (by rw [hm, hm1, mul_one])
+        ((Nat.prime_two.coprime_iff_not_dvd).1 c2p) hq_ndp hpq rfl h (by rw [hm, hm1, mul_one])
     -- `m ≥ 2`: `2 ^ a * p < q * (p * m)`, since `2 ^ a < 2 * q ≤ q * m`
     have hnd : ¬ q ∣ p * m := fun hd => (hq.dvd_mul.1 hd).elim hq_ndp hqm
     have hlt : 2 ^ a * p < q * (p * m) := calc

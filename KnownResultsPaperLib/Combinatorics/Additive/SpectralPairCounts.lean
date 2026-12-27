@@ -1,7 +1,7 @@
 module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSize
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 public import PaperLib.RingTheory.RootsOfUnity.VanishingSum
 
 /-!
@@ -22,8 +22,8 @@ that agree modulo `e`; `power A d` is the sum of `|A(ζ)|²` over the roots of u
 * `card_class_modEq`: let `p` be a prime that does not divide `s`. If for each `d > 1` dividing `s`
   some `Φ_{p^i d}` divides the mask of `A`, the classes of `A` modulo `s` have the same number of
   points modulo `p`, because `Φ_{p^i d}` is a power of `Φ_d` modulo `p` and `X ^ s - 1` is
-  square-free there. `exists_order_not_mem_of_odd` (`SpectralOddSize.lean`) is the case `p = 2`
-  with an odd size. The size gives the common residue (`card_class_modEq_of_mul`), so many pairs
+  square-free there. If `p` does not divide the size, no class is empty
+  (`le_card_of_cyclotomic_dvd`). The size gives the common residue (`card_class_modEq_of_mul`), so many pairs
   agree modulo `s` (`le_pairsDvd_add`).
 * `exists_isTiling_of_pairsGcd_eq_zero`: if the pairs of `A` avoid the orders of a standard set of
   the right size, `A` tiles.
@@ -389,6 +389,20 @@ theorem card_class_modEq {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s �
   refine ⟨c.coeff 0, fun y hy => ?_⟩
   rw [← hcoeff, hc, eq_C_of_natDegree_eq_zero hcdeg, coeff_mul_C, hgc y hy, one_mul, coeff_C_zero]
 
+/-- When the classes modulo `s` have the same number of points modulo `p`, and the size is prime to
+`p`, no class is empty. -/
+theorem le_card_of_cyclotomic_dvd {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s ∣ n)
+    {A : Finset (ZMod n)} (hpA : ¬ p ∣ A.card)
+    (h : ∀ d ∈ s.divisors.erase 1, ∃ i, cyclotomic (p ^ i * d) ℤ ∣ setMaskPoly A) :
+    s ≤ A.card := by
+  obtain ⟨c, hc⟩ := card_class_modEq hp hps hs h
+  rw [card_eq_sum_class_of_dvd hs A] at hpA ⊢
+  refine le_of_eq_of_le (by simp) (Finset.card_nsmul_le_sum _ _ 1 fun y hy => ?_)
+  by_contra h0
+  refine hpA (Finset.dvd_sum fun z hz => (ZMod.natCast_eq_zero_iff _ _).1 ?_)
+  rw [hc z (Finset.mem_range.1 hz), ← hc y (Finset.mem_range.1 hy), Nat.lt_one_iff.1 (not_le.1 h0),
+    Nat.cast_zero]
+
 /-- The common residue is the one that the size gives. -/
 theorem card_class_modEq_of_mul {p s : ℕ} (hp : p.Prime) (hps : ¬ p ∣ s) (hs : s ∣ n)
     {A : Finset (ZMod n)}
@@ -440,6 +454,19 @@ theorem pairsDvd_le {p k r : ℕ} [NeZero (p ^ k * r)] (hp : p.Prime) (hr : 0 < 
   by_contra h1
   exact hv ((pow_dvd_pow p (by lia)).trans (pow_card_levels_dvd hp (dvd_mul_right _ r) A))
 
+/-- The greatest common divisor `g` of a difference of the standard set of `S`: at each prime, `g` has
+its full exponent in `n`, or the next power is in `S`. -/
+theorem mem_of_mem_divSet_standard {S : Finset ℕ} {g : ℕ}
+    (hg : g ∈ divSet (spectrumStandardSet n S)) : g ∣ n ∧ ∀ p ∈ n.primeFactors, ∀ v, p ^ v ∣ g →
+      ¬ p ^ (v + 1) ∣ g → p ^ (v + 1) ∣ n → p ^ (v + 1) ∈ S := by
+  obtain ⟨hgn, hall⟩ := mem_divSet_spectrumStandardSet_iff.1 hg
+  refine ⟨hgn, fun p hp v h1 h2 h3 => ?_⟩
+  have hpp := Nat.prime_of_mem_primeFactors hp
+  rw [hpp.pow_dvd_iff_le_factorization (ne_zero_of_dvd_ne_zero (NeZero.ne n) hgn)] at h1 h2
+  rw [hpp.pow_dvd_iff_le_factorization (NeZero.ne n)] at h3
+  obtain rfl : v = g.factorization p := by lia
+  exact (hall p hp).resolve_left (by lia)
+
 /-- **Standard complements.** If no difference of `A` has the greatest common divisor of a
 difference of the standard set of `S`, and the sizes multiply to `n`, then `A` tiles. -/
 theorem exists_isTiling_of_pairsGcd_eq_zero {A : Finset (ZMod n)} (hA : A.Nonempty) {S : Finset ℕ}
@@ -459,17 +486,8 @@ theorem exists_isTiling_of_pairsGcd_eq_zero {A : Finset (ZMod n)} (hA : A.Nonemp
   rw [Finset.mem_singleton]
   by_contra hne
   obtain ⟨hgA, hgC⟩ := Finset.mem_inter.1 hg
-  obtain ⟨hgn, hall⟩ := mem_divSet_spectrumStandardSet_iff.1 hgC
-  have hg0 : g ≠ 0 := fun h0 => NeZero.ne n (Nat.eq_zero_of_zero_dvd (h0 ▸ hgn))
-  have h0 := h g (Finset.mem_erase.2 ⟨hne, Nat.mem_divisors.2 ⟨hgn, NeZero.ne n⟩⟩)
-    fun p hp v h1 h2 h3 => by
-      have hpp := Nat.prime_of_mem_primeFactors hp
-      rw [hpp.pow_dvd_iff_le_factorization hg0] at h1 h2
-      rw [hpp.pow_dvd_iff_le_factorization (NeZero.ne n)] at h3
-      have h4 : v = g.factorization p := by lia
-      rcases hall p hp with h5 | h5
-      · lia
-      · rwa [h4]
+  obtain ⟨hgn, hall⟩ := mem_of_mem_divSet_standard hgC
+  have h0 := h g (Finset.mem_erase.2 ⟨hne, Nat.mem_divisors.2 ⟨hgn, NeZero.ne n⟩⟩) hall
   obtain ⟨x, hx, x', hx', hxx⟩ := mem_divSet_iff.1 hgA
   rw [pairsGcd, Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h0
   exact h0 (Finset.mk_mem_product hx hx') hxx

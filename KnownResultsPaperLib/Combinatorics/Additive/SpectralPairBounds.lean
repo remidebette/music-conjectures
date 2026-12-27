@@ -52,6 +52,10 @@ theorem pairsGcd_eq_zero_or_two_le (A : Finset (ZMod n)) {d : ℕ} (hd : d ∣ n
         rw [ZMod.gcd_val_sub_comm dvd_rfl, hxym.2]⟩
     exact Finset.one_lt_card.2 ⟨(x, y), hxy, (y, x), hyx, fun he => hxy_ne (congrArg Prod.fst he)⟩
 
+/-- The greatest common divisor of an integer and `n`, through its residue. -/
+theorem gcd_val_intCast (z : ℤ) : Nat.gcd (z : ZMod n).val n = Int.gcd z n := by
+  rw [← Int.gcd_natCast_natCast, ZMod.val_intCast, Int.gcd_emod]
+
 /-- **Standard-set class bound.** Let `m ∣ n` and let `S : Finset ℕ` define a standard set in
 `ℤ/m`. If no difference of `A` has an order of a nonzero difference of that standard set, then
 every class modulo `n / m` contains at most `m / ∏ s ∈ S, s.minFac` points of `A`, so
@@ -62,153 +66,60 @@ theorem pairsDvd_le_of_standard {m : ℕ} (hm : m ∣ n) [NeZero m] {S : Finset 
       p ^ (v + 1) ∣ m → p ^ (v + 1) ∈ S) → pairsGcd A (n / (m / g)) = 0) :
     pairsDvd A (n / m) ≤ (m / ∏ s ∈ S, s.minFac) * A.card := by
   classical
+  obtain ⟨k, rfl⟩ := hm
   have hm0 : 0 < m := NeZero.pos m
-  have hnm : n / m ∣ n := Nat.div_dvd_of_dvd hm
-  have hnm0 : 0 < n / m := Nat.div_pos (Nat.le_of_dvd (NeZero.pos n) hm) hm0
+  have hk0 : 0 < k := Nat.pos_of_ne_zero (right_ne_zero_of_mul (NeZero.ne (m * k)))
+  rw [Nat.mul_div_cancel_left _ hm0, ← card_spectrumStandardSet hS,
+    pairsDvd_eq_sum_sq (dvd_mul_left k m), card_eq_sum_class_of_dvd (dvd_mul_left k m) A,
+    Finset.mul_sum]
   set C := spectrumStandardSet m S
-  have hCcard : C.card = ∏ s ∈ S, s.minFac := card_spectrumStandardSet hS
-  have hCpos : 0 < C.card := by
-    rw [hCcard]
-    refine Finset.prod_pos fun s hs => ?_
-    have hsp := (Finset.mem_filter.1 (hS hs)).2
-    exact (Nat.minFac_prime hsp.ne_one).pos
-  have hcl : ∀ y : ℕ, (A.filter fun a => a.val % (n / m) = y).card * C.card ≤ m := by
-    intro y
-    set F := A.filter fun a => a.val % (n / m) = y
-    set Q : Finset (ZMod m) := F.image fun a => ((a.val / (n / m) : ℕ) : ZMod m)
-    have hQcard : Q.card = F.card := by
-      refine Finset.card_image_of_injOn fun a ha b hb hab => ?_
-      have ha' := (Finset.mem_filter.1 (Finset.mem_coe.1 ha)).2
-      have hb' := (Finset.mem_filter.1 (Finset.mem_coe.1 hb)).2
-      have hlt : ∀ z : ZMod n, z.val / (n / m) < m := fun z =>
-        Nat.div_lt_of_lt_mul (by rw [mul_comm, Nat.mul_div_cancel' hm]; exact ZMod.val_lt z)
-      have hv := congrArg ZMod.val hab
-      rw [ZMod.val_natCast_of_lt (hlt a), ZMod.val_natCast_of_lt (hlt b)] at hv
-      have hval : a.val = b.val := by
-        have h1 := Nat.mod_add_div a.val (n / m)
-        have h2 := Nat.mod_add_div b.val (n / m)
-        rw [ha', hv] at h1
-        rw [hb'] at h2
-        exact h1.symm.trans h2
-      exact ZMod.val_injective n hval
-    have hdisj : (divSet Q ∩ divSet C) ⊆ {m} := by
-      intro g hg
-      rw [Finset.mem_singleton]
-      by_contra hne
-      obtain ⟨hgQ, hgC⟩ := Finset.mem_inter.1 hg
-      obtain ⟨hgm, hall⟩ := mem_divSet_spectrumStandardSet_iff.1 hgC
-      have hg0 : g ≠ 0 := fun h0 => NeZero.ne m (Nat.eq_zero_of_zero_dvd (h0 ▸ hgm))
-      have hz := hno g (Finset.mem_erase.2 ⟨hne, Nat.mem_divisors.2 ⟨hgm, NeZero.ne m⟩⟩)
-        fun p hp v h1 h2 h3 => by
-          have hpp := Nat.prime_of_mem_primeFactors hp
-          rw [hpp.pow_dvd_iff_le_factorization hg0] at h1 h2
-          rw [hpp.pow_dvd_iff_le_factorization (NeZero.ne m)] at h3
-          have h4 : v = g.factorization p := by omega
-          rcases hall p hp with h5 | h5
-          · omega
-          · rwa [h4]
-      obtain ⟨q₁, hq₁, q₂, hq₂, hqq⟩ := mem_divSet_iff.1 hgQ
-      obtain ⟨a₁, ha₁, rfl⟩ := Finset.mem_image.1 hq₁
-      obtain ⟨a₂, ha₂, rfl⟩ := Finset.mem_image.1 hq₂
-      have ha₁m := (Finset.mem_filter.1 ha₁).2
-      have ha₂m := (Finset.mem_filter.1 ha₂).2
-      have ha₁A := (Finset.mem_filter.1 ha₁).1
-      have ha₂A := (Finset.mem_filter.1 ha₂).1
-      have hsub_val : (a₁ - a₂).val = ((((a₁.val / (n / m) : ℕ) : ZMod m) -
-          ((a₂.val / (n / m) : ℕ) : ZMod m)).val) * (n / m) := by
-        have hlt₁ : a₁.val / (n / m) < m :=
-          Nat.div_lt_of_lt_mul (by rw [mul_comm, Nat.mul_div_cancel' hm]; exact ZMod.val_lt a₁)
-        have hlt₂ : a₂.val / (n / m) < m :=
-          Nat.div_lt_of_lt_mul (by rw [mul_comm, Nat.mul_div_cancel' hm]; exact ZMod.val_lt a₂)
-        have hmod1 := Nat.mod_add_div a₁.val (n / m)
-        have hmod2 := Nat.mod_add_div a₂.val (n / m)
-        rw [ha₁m] at hmod1
-        rw [ha₂m] at hmod2
-        have hcast : a₁ - a₂ = (((((a₁.val / (n / m) : ℕ) : ZMod m) -
-            ((a₂.val / (n / m) : ℕ) : ZMod m)).val * (n / m) : ℕ) : ZMod n) := by
-          have h1 : (a₁ : ZMod n) = (y : ZMod n) + (((a₁.val / (n / m)) * (n / m) : ℕ) : ZMod n) := by
-            conv_lhs => rw [← ZMod.natCast_zmod_val a₁, ← hmod1]
-            rw [Nat.cast_add, mul_comm]
-          have h2 : (a₂ : ZMod n) = (y : ZMod n) + (((a₂.val / (n / m)) * (n / m) : ℕ) : ZMod n) := by
-            conv_lhs => rw [← ZMod.natCast_zmod_val a₂, ← hmod2]
-            rw [Nat.cast_add, mul_comm]
-          have hsub_eq : a₁ - a₂ =
-              (((a₁.val / (n / m)) * (n / m) : ℕ) : ZMod n) -
-              (((a₂.val / (n / m)) * (n / m) : ℕ) : ZMod n) := by
-            conv_lhs => rw [h1, h2]
-            abel
-          rw [hsub_eq]
-          set k₁ : ℕ := a₁.val / (n / m)
-          set k₂ : ℕ := a₂.val / (n / m)
-          set z : ZMod m := (k₁ : ZMod m) - (k₂ : ZMod m)
-          have hcong : ((z.val : ℤ) - ((k₁ : ℤ) - (k₂ : ℤ))) % (m : ℤ) = 0 := by
-            have h0 : (((z.val : ℤ) - ((k₁ : ℤ) - (k₂ : ℤ)) : ℤ) : ZMod m) = 0 := by
-              push_cast
-              rw [ZMod.natCast_zmod_val]
-              simp [z]
-            exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 h0 |> Int.emod_eq_zero_of_dvd
-          obtain ⟨t, ht⟩ := Int.dvd_of_emod_eq_zero hcong
-          have hfin : ((z.val : ℤ) * ((n / m : ℕ) : ℤ) -
-              ((k₁ : ℤ) * ((n / m : ℕ) : ℤ) - (k₂ : ℤ) * ((n / m : ℕ) : ℤ))) =
-              t * (n : ℤ) := by
-            have hmn : (m : ℤ) * ((n / m : ℕ) : ℤ) = (n : ℤ) := by
-              exact_mod_cast Nat.mul_div_cancel' hm
-            calc _ = ((z.val : ℤ) - ((k₁ : ℤ) - (k₂ : ℤ))) * ((n / m : ℕ) : ℤ) := by ring
-              _ = ((m : ℤ) * t) * ((n / m : ℕ) : ℤ) := by rw [ht]
-              _ = t * ((m : ℤ) * ((n / m : ℕ) : ℤ)) := by ring
-              _ = t * (n : ℤ) := by rw [hmn]
-          have hzeq := congrArg (Int.cast (R := ZMod n)) hfin
-          simp only [Int.cast_sub, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self,
-            mul_zero] at hzeq
-          have htarget : (((z.val * (n / m) : ℕ) : ZMod n) -
-              ((k₁ * (n / m) : ℕ) : ZMod n) +
-              ((k₂ * (n / m) : ℕ) : ZMod n)) = 0 := by
-            push_cast
-            linear_combination hzeq
-          linear_combination -htarget
-        rw [hcast, ZMod.val_natCast_of_lt]
-        have hltz := ZMod.val_lt (((a₁.val / (n / m) : ℕ) : ZMod m) - ((a₂.val / (n / m) : ℕ) : ZMod m))
-        calc _ < m * (n / m) := Nat.mul_lt_mul_of_pos_right hltz hnm0
-          _ = n := Nat.mul_div_cancel' hm
-      have hgcd : Nat.gcd (a₁ - a₂).val n = n / (m / g) := by
-        rw [hsub_val]
-        conv_lhs => rhs; rw [← Nat.mul_div_cancel' hm]
-        rw [Nat.gcd_mul_right, hqq]
-        have hg_mul : g * (m / g) = m := Nat.mul_div_cancel' hgm
-        have hmg_dvd : m / g ∣ n := (Nat.div_dvd_of_dvd hgm).trans hm
-        have hmgt : 0 < m / g := Nat.div_pos (Nat.le_of_dvd hm0 hgm) (Nat.pos_of_ne_zero hg0)
-        refine Nat.eq_of_mul_eq_mul_right hmgt ?_
-        calc g * (n / m) * (m / g) = g * (m / g) * (n / m) := by ring
-          _ = m * (n / m) := by rw [hg_mul]
-          _ = n := Nat.mul_div_cancel' hm
-          _ = n / (m / g) * (m / g) := (Nat.div_mul_cancel hmg_dvd).symm
-      rw [pairsGcd, Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hz
-      exact hz (Finset.mk_mem_product ha₁A ha₂A) hgcd
-    have hmul : (Q ×ˢ C).card ≤ (Finset.univ : Finset (ZMod m)).card := by
-      refine Finset.card_le_card_of_injOn (fun p => p.1 + p.2) (fun _ _ => Finset.mem_univ _) ?_
-      intro ⟨q₁, c₁⟩ h₁ ⟨q₂, c₂⟩ h₂ heq
-      have h1 := Finset.mem_product.1 (Finset.mem_coe.1 h₁)
-      have h2 := Finset.mem_product.1 (Finset.mem_coe.1 h₂)
-      have hdiff : q₁ - q₂ = c₂ - c₁ := by
-        have : q₁ + c₁ = q₂ + c₂ := heq
-        linear_combination this
-      have hmem : Nat.gcd (q₁ - q₂).val m ∈ divSet Q ∩ divSet C :=
-        Finset.mem_inter.2 ⟨mem_divSet_iff.2 ⟨q₁, h1.1, q₂, h2.1, rfl⟩,
-          mem_divSet_iff.2 ⟨c₂, h2.2, c₁, h1.2, by rw [← hdiff]⟩⟩
-      have hgm := Finset.mem_singleton.1 (hdisj hmem)
-      have hqeq : q₁ = q₂ := sub_eq_zero.1 ((ZMod.val_eq_zero _).1
-        (Nat.eq_zero_of_dvd_of_lt (hgm.symm.dvd.trans (Nat.gcd_dvd_left _ _)) (ZMod.val_lt _)))
-      have hceq : c₁ = c₂ := by rw [hqeq] at heq; exact add_left_cancel heq
-      exact Prod.ext hqeq hceq
-    rw [Finset.card_product, hQcard, Finset.card_univ, ZMod.card] at hmul
-    exact hmul
-  rw [pairsDvd_eq_sum_sq hnm, card_eq_sum_class_of_dvd hnm A, Finset.mul_sum]
-  refine Finset.sum_le_sum fun y _ => ?_
-  rw [sq]
-  have hdiv_le : (A.filter fun a => a.val % (n / m) = y).card ≤ m / C.card :=
-    Nat.le_div_iff_mul_le hCpos |>.2 (hcl y)
-  rw [← hCcard]
-  exact Nat.mul_le_mul_right _ hdiv_le
+  have hC : 0 < C.card := by
+    rw [card_spectrumStandardSet hS]
+    exact Finset.prod_pos fun s _ => s.minFac_pos
+  refine Finset.sum_le_sum fun y _ => sq (Finset.card _) ▸ Nat.mul_le_mul_right _
+    ((Nat.le_div_iff_mul_le hC).2 ?_)
+  -- the translates `a + k C`, for `a` in one class modulo `k`, are disjoint in that class
+  rw [← Finset.card_product]
+  have h1 := Finset.card_le_card_of_injOn
+    (s := (A.filter fun a => a.val % k = y) ×ˢ C) (t := Finset.range m)
+    (fun x => (x.1 + ((k * x.2.val : ℕ) : ZMod (m * k))).val / k)
+    (fun x _ => by simpa using Nat.div_lt_of_lt_mul ((ZMod.val_lt _).trans_eq (mul_comm m k))) ?_
+  · simpa using h1
+  have hk (a : ZMod (m * k)) (c : ZMod m) :
+      (a + ((k * c.val : ℕ) : ZMod (m * k))).val % k = a.val % k := by
+    rw [← dvd_val_sub_iff (dvd_mul_left k m), add_sub_cancel_left, ZMod.val_natCast,
+      Nat.dvd_mod_iff (dvd_mul_left k m)]
+    exact dvd_mul_right _ _
+  rintro ⟨a, c⟩ hx ⟨a', c'⟩ hx' hxx
+  obtain ⟨ha, hc⟩ := Finset.mem_product.1 (Finset.mem_coe.1 hx)
+  obtain ⟨ha', hc'⟩ := Finset.mem_product.1 (Finset.mem_coe.1 hx')
+  obtain ⟨ha, hay⟩ := Finset.mem_filter.1 ha
+  obtain ⟨ha', hay'⟩ := Finset.mem_filter.1 ha'
+  dsimp only at *
+  have h2 : a + ((k * c.val : ℕ) : ZMod (m * k)) = a' + ((k * c'.val : ℕ) : ZMod (m * k)) :=
+    ZMod.val_injective _ (by
+      rw [← Nat.div_add_mod (ZMod.val (a + _)) k, hxx, hk, hay, ← hay', ← hk a' c',
+        Nat.div_add_mod])
+  have h3 : Nat.gcd (a - a').val (m * k) = Nat.gcd (c' - c).val m * k := by
+    have e1 : a - a' = (((c'.val - c.val : ℤ) * k : ℤ) : ZMod (m * k)) := by
+      push_cast at h2 ⊢
+      linear_combination h2
+    have e2 : c' - c = ((c'.val - c.val : ℤ) : ZMod m) := by simp
+    rw [e1, gcd_val_intCast, e2, gcd_val_intCast, Nat.cast_mul, Int.gcd_mul_right, Int.natAbs_natCast]
+  obtain ⟨hgm, hall⟩ := mem_of_mem_divSet_standard (mem_divSet_iff.2 ⟨c', hc', c, hc, rfl⟩)
+  by_cases hg : Nat.gcd (c' - c).val m = m
+  · obtain rfl : c' = c := sub_eq_zero.1 ((ZMod.val_eq_zero _).1
+      (Nat.eq_zero_of_dvd_of_lt (Nat.gcd_eq_right_iff_dvd.1 hg) (ZMod.val_lt _)))
+    rw [add_left_injective _ h2]
+  · have h4 := hno _ (Finset.mem_erase.2 ⟨hg, Nat.mem_divisors.2 ⟨hgm, hm0.ne'⟩⟩) hall
+    rw [pairsGcd, Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h4
+    refine absurd ?_ (h4 (Finset.mk_mem_product ha ha'))
+    obtain ⟨u, hu⟩ := hgm
+    have hg0 : 0 < Nat.gcd (c' - c).val m := Nat.gcd_pos_of_pos_right _ hm0
+    have hu0 : 0 < u := Nat.pos_of_mul_pos_left (hu ▸ hm0)
+    rw [h3, Nat.div_eq_of_eq_mul_right hg0 hu, Nat.div_eq_of_eq_mul_left hu0]
+    nth_rw 1 [hu]
+    ring
 
 /-- **Evenness lower bound.** For any `s ∣ n`, `pairsDvd A s` is minimized when the `A.card` points
 are spread as evenly as possible over the `s` residue classes modulo `s`. -/
