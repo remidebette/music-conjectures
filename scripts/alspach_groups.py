@@ -394,6 +394,14 @@ def index_three(c: Choice) -> bool:
     return c.index == 3 and c.r not in c.mult[c.s] and c.t not in c.mult[c.s]
 
 
+def index_four(c: Choice) -> bool:
+    """s of index 4, 2 t a multiple of s, and 2 r or 2 r - t one too."""
+    g, own = c.g, c.mult[c.s]
+    double = g.add(c.r, c.r)
+    return c.index == 4 and g.add(c.t, c.t) in own and (
+        double in own or g.add(double, g.times(-1, c.t)) in own)
+
+
 def beside_odd_step(c: Choice) -> bool:
     """r a multiple of t, and s of odd index, 3 or more and at most the index of t."""
     return c.r in c.mult[c.t] and c.index % 2 == 1 and 3 <= c.index <= c.g.size // len(c.mult[c.t])
@@ -431,6 +439,7 @@ HERE = {
     "IndexTwoOutside.lean: a step of index 2, whatever the others": half,
     "IndexThree.lean: a step of index 3, neither of the others among its multiples": index_three,
     "IndexThree.lean: a step of odd index, at most that of t, and r a multiple of t": beside_odd_step,
+    "IndexFour.lean: a step of index 4, twice another among its multiples": index_four,
     "ThreeOfIndexThree.lean: three steps of index 3": three_index_three,
 }
 

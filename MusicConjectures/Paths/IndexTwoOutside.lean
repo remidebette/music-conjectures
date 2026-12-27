@@ -134,6 +134,42 @@ theorem false_of_generator {G : Type*} [AddCommGroup G] {b c s : G}
     rw [top, AddSubgroup.index_top] at hc
     omega
 
+/-- When `p` and `q` generate, the multiples of `q` are half of the group only without `p`. -/
+theorem not_mem_of_half {G : Type*} [AddCommGroup G] {p q : G}
+    (cl : AddSubgroup.closure {p, q} = ⊤) (hq : (AddSubgroup.zmultiples q).index = 2) :
+    p ∉ AddSubgroup.zmultiples q := fun h => by
+  have : AddSubgroup.closure {p, q} ≤ AddSubgroup.zmultiples q := by
+    rw [AddSubgroup.closure_le]
+    rintro x (rfl | rfl)
+    exacts [h, AddSubgroup.mem_zmultiples _]
+  rw [cl, top_le_iff] at this
+  rw [this, AddSubgroup.index_top] at hq
+  omega
+
+/-- A group of two steps, each generating a half of it, is a product with `ZMod 2`. -/
+theorem exists_equiv_of_halves {G : Type*} [AddCommGroup G] [Finite G] {p q : G}
+    (cl : AddSubgroup.closure {p, q} = ⊤) (hp : (AddSubgroup.zmultiples p).index = 2)
+    (hq : (AddSubgroup.zmultiples q).index = 2) :
+    Nonempty (G ≃+ ZMod 2 × ZMod (addOrderOf p)) := by
+  have npq := not_mem_of_half cl hq
+  have nqp := not_mem_of_half (by rwa [Set.pair_comm]) hp
+  obtain ⟨l, hl⟩ : ∃ l : ℤ, (2 * l) • p = q + q := by
+    obtain ⟨n, hn⟩ := AddSubgroup.two_smul_mem_of_index_two hp q
+    have hn : n • p = 2 • q := hn
+    rcases Int.even_or_odd' n with ⟨l, rfl | rfl⟩
+    · exact ⟨l, by rw [hn, two_nsmul]⟩
+    · refine absurd ?_ npq
+      rw [show p = (2 * l + 1) • p - l • 2 • p by module, hn]
+      exact sub_mem (AddSubgroup.nsmul_mem _ (AddSubgroup.mem_zmultiples _) _)
+        (AddSubgroup.zsmul_mem _ (AddSubgroup.two_smul_mem_of_index_two hq p) _)
+  obtain ⟨φ, -, -⟩ := exists_equiv_two (u := p) (v := q - l • p) (n := addOrderOf p)
+    (addOrderOf_pos p).ne' rfl (by
+      rw [show q - l • p + (q - l • p) = (q + q) - (2 * l) • p by module, hl, sub_self])
+    (fun hv => nqp (by
+      simpa using add_mem hv (AddSubgroup.zsmul_mem _ (AddSubgroup.mem_zmultiples p) l))) (by
+      rw [← hp, ← Nat.card_zmultiples, AddSubgroup.index_mul_card])
+  exact ⟨φ⟩
+
 /-- One of the steps has three classes or more in the layer: its index is 6 or more. -/
 theorem isHamiltonDecomposableInto_of_three_le (six : SixSteps a b c)
     (gen : AddSubgroup.closure {a, b, c} = ⊤) (ha : (AddSubgroup.zmultiples a).index = 2)
@@ -335,16 +371,6 @@ theorem isHamiltonDecomposableInto_of_outside (six : SixSteps a b c)
       rcases both with h | h <;> rw [rb, rc] at h
       · exact layered_wrap st' cl x3 ox large (h.1 ▸ odd_one) (h.2 ▸ odd_one) φb φc φs even few
       · -- neither half is the other
-        have half : ∀ {p q : H}, AddSubgroup.closure {p, q} = ⊤ →
-            (AddSubgroup.zmultiples q).index = 2 → p ∉ AddSubgroup.zmultiples q := by
-          intro p q cl hq h
-          have : AddSubgroup.closure {p, q} ≤ AddSubgroup.zmultiples q := by
-            rw [AddSubgroup.closure_le]
-            rintro x (rfl | rfl)
-            exacts [h, AddSubgroup.mem_zmultiples _]
-          rw [cl, top_le_iff] at this
-          rw [this, AddSubgroup.index_top] at hq
-          omega
         have cl' : AddSubgroup.closure {c', b'} = ⊤ := by rw [Set.pair_comm]; exact cl
         have out : ∀ {y : H}, (AddSubgroup.zmultiples y).index = 2 → y ∉ AddSubgroup.zmultiples s →
             s ∉ AddSubgroup.zmultiples y := fun {y} hy hn hs => by
@@ -352,7 +378,8 @@ theorem isHamiltonDecomposableInto_of_outside (six : SixSteps a b c)
           rw [hy, s2] at h1
           exact hn (AddSubgroup.relIndex_eq_one.1 (by omega) (AddSubgroup.mem_zmultiples y))
         exact layered_wrap_of_pair (ColumnTours.hasPair_of_third_half st'.symm h.2 h.1
-          (half cl' h.1) (half cl h.2) (out h.2 nc1) (out h.1 nb1) (by omega)) x3 ox large φb φc φs
+          (not_mem_of_half cl' h.1) (not_mem_of_half cl h.2) (out h.2 nc1) (out h.1 nb1)
+          (by omega)) x3 ox large φb φc φs
           even few
   rcases Nat.lt_or_ge (Nat.card H) 17 with small | large
   swap
@@ -371,38 +398,12 @@ theorem isHamiltonDecomposableInto_of_outside (six : SixSteps a b c)
     · exact isHamiltonDecomposableInto_of_small_cyclic six gen hb hcH x3 rel nc' small
   · -- each step has half of the layer
     rw [rb, rc] at h
-    have nbc : c' ∉ AddSubgroup.zmultiples b' := fun hc => by
-      have : AddSubgroup.closure {b', c'} ≤ AddSubgroup.zmultiples b' := by
-        rw [AddSubgroup.closure_le]
-        rintro x (rfl | rfl)
-        exacts [AddSubgroup.mem_zmultiples _, hc]
-      rw [cl, top_le_iff] at this
-      have h1 := h.1
-      rw [this, AddSubgroup.index_top] at h1
-      omega
-    have ncb : b' ∉ AddSubgroup.zmultiples c' := fun hc => by
-      have h1 := AddSubgroup.relIndex_mul_index (AddSubgroup.zmultiples_le.2 hc)
-      rw [h.1, h.2] at h1
-      exact nbc (AddSubgroup.relIndex_eq_one.1 (by omega) (AddSubgroup.mem_zmultiples c'))
-    obtain ⟨M, hM⟩ := ColumnTours.exists_order h.2 ncb
+    obtain ⟨M, hM⟩ := ColumnTours.exists_order h.2 (not_mem_of_half cl h.2)
     have cardb : Nat.card H = 2 * addOrderOf b' := by
       rw [← h.1, ← Nat.card_zmultiples, AddSubgroup.index_mul_card]
     rcases Nat.lt_or_ge H.index 3 with x3 | x3
     · exact big (Or.inr ⟨by omega, by omega⟩)
-    obtain ⟨l, hl⟩ : ∃ l : ℤ, (2 * l) • b' = c' + c' := by
-      obtain ⟨n, hn⟩ := AddSubgroup.two_smul_mem_of_index_two h.1 c'
-      have hn : n • b' = 2 • c' := hn
-      rcases Int.even_or_odd' n with ⟨l, rfl | rfl⟩
-      · exact ⟨l, by rw [hn, two_nsmul]⟩
-      · refine absurd ?_ ncb
-        rw [show b' = (2 * l + 1) • b' - l • 2 • b' by module, hn]
-        exact sub_mem (AddSubgroup.nsmul_mem _ (AddSubgroup.mem_zmultiples _) _)
-          (AddSubgroup.zsmul_mem _ (AddSubgroup.two_smul_mem_of_index_two h.2 b') _)
-    obtain ⟨φ, -, -⟩ := exists_equiv_two (u := b') (v := c' - l • b') (n := addOrderOf b')
-      (by omega) rfl (by
-        rw [show c' - l • b' + (c' - l • b') = (c' + c') - (2 * l) • b' by module, hl, sub_self])
-      (fun hv => nbc (by
-        simpa using add_mem hv (AddSubgroup.zsmul_mem _ (AddSubgroup.mem_zmultiples b') l))) cardb
+    obtain ⟨φ⟩ := exists_equiv_of_halves cl h.1 h.2
     refine isHamiltonDecomposableInto_of_pair_layers st hH gen x3 (k := 2) (M := addOrderOf b') ?_ φ
       fun hs => ?_
     · have : addOrderOf b' = 4 ∨ addOrderOf b' = 6 ∨ addOrderOf b' = 8 := by omega

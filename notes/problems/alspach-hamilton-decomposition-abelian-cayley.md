@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group when two, four or six of them are their own opposites (`SquareBundleAll.lean`, `FourOwnOpposites.lean`, `SixOwnOpposites.lean`). Nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours or more: nothing here. Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -55,7 +55,8 @@ hexagonal pads have 6 neighbours, the first case that the journals do not settle
     (counted with its opposite) can be left out with the rest still generating the group.
 
   Below, "not covered" means: by no published theorem in this list. If the first preprint is right,
-  nothing with 6 neighbours is left open.
+  nothing with 6 neighbours is left open. Lean here proves that same statement, with no theorem taken as a
+  hypothesis (`SixNeighboursAll.lean`, below).
 - **Our graph is covered, twice**:
   - M. Dean, "On Hamilton cycle decomposition of 6-regular circulant graphs", Graphs Combin. 22
     (2006) 331-340,
@@ -84,6 +85,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 
 ## Proved in Lean here
 
+- **Six neighbours, in every finite commutative group** (`MusicConjectures/Paths/SixNeighboursAll.lean`,
+  `AlspachSix.isHamiltonDecomposableInto`). Any set of six elements, without 0, that holds the opposite of each of its
+  elements and generates the group: three Hamilton cycles, with no other condition. This is the case `k = 3` of Alspach's
+  question. The unconfirmed preprint claims it, from published theorems; here every step is checked by Lean.
+  - *Three ordinary steps* (`..._of_three_steps`). Draw an arrow from a step to another when the double of the second is a
+    multiple of the first. A step without an arrow serves by itself (`IndexThree.lean`, `LiftedIndexFive.lean`), and so
+    does one of index 1 or 2 (`DeanSix.lean`, `IndexTwoOutside.lean`). Otherwise there are two arrows in a row,
+    `a → c → b`; each divides the index by 1 or 2, so `a` has index 4, and `IndexFour.lean` settles it.
+  - *Steps equal to their own opposite*: two, four or six (`SquareBundleAll.lean`, `FourOwnOpposites.lean`,
+    `SixOwnOpposites.lean`).
+  - The items below are the theorems it rests on, the ones that came before it, and the counts made on the way.
 - **Four neighbours** (`FourNeighbours.lean`, `isHamiltonDecomposableInto_two`): any finite commutative
   group, any `a`, `b` that generate it with `a`, `-a`, `b`, `-b` different. This is Bermond, Favaron and
   Maheo's theorem without the steps equal to their own opposite. The proof is our own: lay the
@@ -379,6 +391,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *A trap in the search*: asking that no two squares share a corner leaves out `c = ±b + j` with `2 j = 0`. Two squares may share a corner when it lies on the first step of one and on the
     second of the other, and `Valid` allows it.
   - *Count* (non-cyclic groups up to 200 elements): 515 choices are left with conditions on numbers, the last kind above.
+- **A step of index 4 with the double of another among its multiples** (`IndexFour.lean`), in any finite commutative group: `±a`, `±b`, `±c` are six different elements that
+  generate it, `a` has index 4 and `2 c` is a multiple of `a`. Three Hamilton cycles in both cases:
+  - *`2 b` is a multiple of `a` too* (`IndexFour.isHamiltonDecomposableInto_of_klein`). If no other step serves by itself, `2 b` is a multiple of `c` and `2 c` one of `b`: in the layers of
+    `b` and `c` each generates a half, and `x a` is in both halves. `ThreeSquares.lean` serves for an even number of layers, `WrapDouble.lean` for an odd number, and layers of
+    8 places have the blocks of `BesideNoteClock.lean` and a pattern on 8 classes.
+  - *`2 b - c` is a multiple of `a`* (`IndexFour.isHamiltonDecomposableInto_of_cyclic`). If no other step serves by itself, `c` is an even multiple of `b`. The layers are cyclic, `a` makes four
+    tours, and no homomorphism to `ZMod 2` sends both `b` and `c` to 1, so parity does not stand in the way.
+  - *Count* (non-cyclic groups up to 200 elements): the 515 choices left are all of these two kinds. Of the 27 867 choices of three steps, none is left with conditions on numbers.
 - **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
   commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
   different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`

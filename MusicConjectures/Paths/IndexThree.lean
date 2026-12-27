@@ -138,13 +138,15 @@ theorem mem_of_double (hs : (AddSubgroup.zmultiples s).index = 3)
 
 variable [Finite A]
 
-/-- When `H` is the multiples of `t`, `x s` is one of them, `c t`, `x` being the index of `H`, and `gcd c N` is the number of classes of `x s` in `H`. -/
+/-- When `H` is the multiples of `t`, `x s` is one of them, `c t`, `x` being the index of `H`, and
+`gcd c N` is the number of classes of `x s` in `H`, `N` being the order of `t`. -/
 theorem exists_shift {H : AddSubgroup A} (hH : AddSubgroup.zmultiples t = H) :
     ∃ c, c • t = H.index • s ∧
       Nat.gcd c (addOrderOf t) = (AddSubgroup.zmultiples (H.index • s)).relIndex H := by
   classical
   have mem : H.index • s ∈ H := H.nsmul_index_mem s
-  obtain ⟨c', hc'⟩ := AddSubgroup.mem_zmultiples_iff.1 (hH.symm ▸ mem : H.index • s ∈ AddSubgroup.zmultiples t)
+  obtain ⟨c', hc'⟩ := AddSubgroup.mem_zmultiples_iff.1
+    (hH.symm ▸ mem : H.index • s ∈ AddSubgroup.zmultiples t)
   have N0 : 0 < addOrderOf t := addOrderOf_pos t
   set N := addOrderOf t with hN
   have hc : (c' % N).toNat • t = H.index • s := by

@@ -100,6 +100,7 @@ public import MusicConjectures.Paths.BackbiteKeys
 public import MusicConjectures.Paths.HamCycles
 public import MusicConjectures.Paths.BackbiteCycles
 public import MusicConjectures.Paths.HexTours
+public import MusicConjectures.Paths.IndexFour
 public import MusicConjectures.Paths.IndexThree
 public import MusicConjectures.Paths.IndexTwo
 public import MusicConjectures.Paths.IndexTwoAll
@@ -164,6 +165,7 @@ public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
 public import MusicConjectures.Paths.AllLayouts
 public import MusicConjectures.Paths.SixLayers
+public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.Strands
 public import MusicConjectures.Paths.LayerStages
 public import MusicConjectures.Paths.AnyLayers

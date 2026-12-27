@@ -185,7 +185,8 @@ theorem isHamiltonDecomposableInto_of_three_index_three [Finite A] {s r t : A}
       AddSubgroup.zmultiples y = AddSubgroup.zmultiples x ∧
         ∀ T : Set A, circulantGraph (insert y T) = circulantGraph (insert x T) := by
     rintro x y (rfl | rfl)
-    exacts [⟨rfl, fun _ => rfl⟩, ⟨AddSubgroup.zmultiples_neg, ColourSwitch.circulantGraph_insert_neg _⟩]
+    exacts [⟨rfl, fun _ => rfl⟩,
+      ⟨AddSubgroup.zmultiples_neg, ColourSwitch.circulantGraph_insert_neg _⟩]
   obtain ⟨b, hb, φb⟩ := turn φ fun h => rs ((hφ r).1 h)
   obtain ⟨a, ha, ψa⟩ := turn ψ fun h => sr ((hψ s).1 h)
   have sa := same ha
