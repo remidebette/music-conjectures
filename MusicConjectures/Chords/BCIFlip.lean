@@ -23,17 +23,12 @@ an odd row. The map `f` is
 * on the notes of an even class: the identity at the levels seen by an even row, `h` at the others;
 * on the notes of an odd class: the identity at the levels seen by an odd row, `h` at the others.
 
-Paper proof: `notes/problems/bci-4m.md`, section 9.3, where the same map is written with the periods
-of the even and of the odd part of `A`.
-
 `exists_conj_pow_eq_shift` is the main theorem for every family of levels.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ} {A : Set (Pt p)} {σ : Equiv.Perm (Pt p)}
   {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
@@ -225,7 +220,7 @@ theorem exists_flip (hp : Coprimes p) {i : Fin n} (hi : i.val = 0) (h4 : p i = 4
     split_ifs at hlS with hx
     · exact ⟨hlS, hl, y - x, fun h => hy ((h3.1 h).2 hx), hs⟩
     · exact ⟨⟨hl, y - x, h3.2 (by simp [hy, hx]), hs⟩, hlS⟩
-  have hweb : KeepsWeb A u1.toPerm u2.toPerm := by
+  have hweb : WebIso A A u1.toPerm u2.toPerm := by
     intro x y
     rw [Uniform.coe_toPerm, Uniform.coe_toPerm]
     by_cases hy : y i = 0 ∨ y i = 2

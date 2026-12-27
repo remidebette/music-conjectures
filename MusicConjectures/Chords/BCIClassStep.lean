@@ -23,16 +23,11 @@ their order at a time:
 * `exists_const_of_coordinate` (Lemma Q): in the second case, a different power of a `slip` is used
   on each residue modulo `ℓ`, on the levels where this keeps the web. When the level of `ℓ = 2` is
   4, two such steps are used (`exists_const_of_coordinate_four`).
-
-Paper proof: `notes/problems/bci-2m-squarefree-proof.md`, Lemmas Tr and Q, stated there for the
-levels `i ≥ 2`.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ} {A : Set (Pt p)}
   {σ τ : Equiv.Perm (Pt p)} {c : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)}
@@ -49,9 +44,6 @@ def fibPerm (p : Fin n → ℕ) (m : ℕ) : Subgroup (Equiv.Perm (Pt p)) where
 /-- The uniform symmetries of the web that keep every `m`-fibre, on both sides. -/
 def fibWeb (A : Set (Pt p)) (m : ℕ) : Subgroup (Equiv.Perm (Pt p) × Equiv.Perm (Pt p)) :=
   uniformWeb A ⊓ (fibPerm p m).prod (fibPerm p m)
-
-theorem mem_fibWeb {m : ℕ} {g : Equiv.Perm (Pt p) × Equiv.Perm (Pt p)} :
-    g ∈ fibWeb A m ↔ g ∈ uniformWeb A ∧ g.1 ∈ fibPerm p m ∧ g.2 ∈ fibPerm p m := Iff.rfl
 
 theorem mu_mul_fib {i : Fin n} (hσ : σ ∈ fibPerm p i) (hτ : τ ∈ fibPerm p i) (x : Pt p) :
     mu ⇑(σ * τ) i x = mu σ i x * mu τ i x := by
