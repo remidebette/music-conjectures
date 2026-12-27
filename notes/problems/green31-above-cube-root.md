@@ -394,7 +394,8 @@ set. So only `t` large is needed.
 A variant needs less of the cited paper. With `ε = 1/20` the pairs of edges with 2 or 3 common
 elements are few compared with the sample (`p⁵ n³ = n ^ (-1/12)` and `p⁴ n²` per element), so one
 element of each can be removed, and what is left has no two edges with two common elements:
-Theorem 2 of the same paper then applies.
+Theorem 2 of the same paper then applies. That paper proves its Theorem 2 and states its
+Theorem 3 without proof, so this variant is the one that rests on a proved statement.
 
 **Remarks.**
 
@@ -402,8 +403,12 @@ Theorem 2 of the same paper then applies.
   `2 ^ k`: the first lower bound here that is above `n ^ (1/3)` by more than a constant for that
   family, and no change of the exponent.
 - The proof gives no set: it is an existence argument, and its constant is not explicit.
-- It is not in Lean. Mathlib has no theorem on independent sets of sparse hypergraphs of this
-  kind, so a Lean proof would start with that.
+- It is not in Lean. No theorem of this kind on hypergraphs was found in Mathlib, Tau Ceti,
+  PaperLib, cslib or cslib-frontier. PaperLib has the graph case
+  (`PaperLib/Combinatorics/SimpleGraph/LocallySparseIndep.lean`, AI-written and agent-reviewed:
+  Shearer's bound for triangle-free graphs and one for graphs with few triangles), which is what
+  the proof of Ajtai, Komlós and Szemerédi uses; a Lean proof would follow their paper, or prove
+  the hypergraph theorem first.
 
 ## Sources
 
