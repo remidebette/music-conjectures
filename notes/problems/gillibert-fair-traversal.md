@@ -397,7 +397,8 @@ every class of that line, the case is settled on paper for q = 5, and for every 
 on ("Polygons along a progression" below); it stays open when S holds only some of them, and
 for q ≥ 7 below that p. For these, tours are found case by case over long ranges of p, with
 no proof for every p ("Straight sites in a run along a progression" below). For q = 5, Lean has
-every generating set for all the primes 5 < p < 5000 ("Joins that need no count").
+every generating set for the primes p < 5000, for q = 7 those below 3000, and for q = 11 and 13
+those below 2000 ("Joins that need no count").
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
 are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is counted edge by edge).
@@ -808,33 +809,41 @@ this nesting to the place where the fold by K cuts it, and that is open.
   such a tree for r or for 1/r, every generating set of G is fair, not only {n, c}
   (`fair_order_pq_of_squareLoops`). A tree has (p − 1)/3 squares, so p ≡ 1 (mod 3) and the share
   of n is always small enough. The mixing is the one used for the turning orders.
-- `Paths/FairSquaresCheck.lean`, `Paths/FairSquaresFive.lean`: a test of a list of squares by the
-  kernel, in one pass, and the lists for q = 5 and the 80 primes p < 5000 with p ≡ 1 (mod 3) and
-  p ≡ 1 (mod 5), printed by `scripts/fair_pq_join.py lean`. So every generating set of every
-  non-abelian group of order 5p is fair for p < 5000, p ≡ 1 (mod 3)
-  (`fair_order_five_mul_prime`): 72 orders beyond the 2000 of the turning orders, from
-  2105 = 5 · 421 to 24755 = 5 · 4951. The bound is a choice (the tables take 0.5 MB, the check
-  72 s and 4.3 GB on the maintainer's machine); this is a list of cases, not a rule for every p.
+- `Paths/FairSquaresCheck.lean`: a test of a list of squares by the kernel, in one pass. A tree that
+  the map (a, k) ↦ (ra, k + 1) leaves unchanged is stored by its squares of level 0 only, q times
+  fewer. `scripts/fair_pq_join.py symmetric` finds one for nearly every p ≡ 1 (mod 3) tried; where
+  it does not and pq > 2000 (q = 11, p = 199, two of the residues r) the whole tree is stored.
 
 For p ≡ 2 (mod 3) no tree of squares covers the cosets: s squares put in as a tree have 3s + 1 of
 them. The third kind of join is not needed in Lean, because a tree need not start from one coset.
 Any loop made of s squares on 3s − 1 cosets will do as a start, and each square put on it by the
 first join adds three cosets, so it ends with (p + 1)/3 squares and 4(p + 1)/3 edges of n.
 
-- *The start.* A search through the sets of squares that hang together, for q = 5 and one large p
-  (p = 100151), finds no such loop with at most four squares and 1458 with five, on 14 cosets
-  (counted up to translation). One of them is written as a word of 70 letters in c and n (`START` in
-  `scripts/fair_pq_join.py`). The same word is a loop on 14 cosets for every prime p ≡ 2 (mod 3)
-  tested, up to 20000, except p = 11 and, for two of its four r, p = 41. That it is one for every large p is not proved here, only tested for each p.
+- *The start.* A search through sets of squares that hang together, for one large p, finds such loops
+  of five squares on 14 cosets for q = 5, 7, 11 and 13 (for q = 5, where the search was complete,
+  none with fewer squares, and 1458 with five, counted up to translation). For each q one of them is
+  written as a word of 14q letters in c and n (`START` in `scripts/fair_pq_join.py`). The same word is
+  a loop on 14 cosets for every prime p ≡ 2 (mod 3) below 20000 and every r, but for p = 11, 41
+  (q = 5), 29 (q = 7), 23, 419 (q = 11) and 53, 131, 521 (q = 13), where some r fail. That it is one
+  for every large p is not proved here, only tested for each p.
 - `Paths/FairSquaresStart.lean`: a word that passes the test of the kernel is a loop made of
   squares, and with a list of squares put on it, a loop over all the cosets
   (`hasSquareLoop_of_grownOk`).
-- `Paths/FairSquaresFiveAll.lean`: the lists for q = 5 and the 74 primes 400 < p < 5000 with
-  p ≡ 2 (mod 3) and p ≡ 1 (mod 5), printed by `scripts/fair_pq_join.py leanstart`. With the trees above
-  and the orders below 2000, **every generating set of every non-abelian group of order 5p,
-  5 < p < 5000 prime, is fair** (`fair_order_five_mul_prime_of_lt`). The check takes 89 s and 5.2 GB.
 
-Again a list of cases: that the squares can always be put on, for every p, is not proved.
+With tables of both kinds for the primes with pq > 2000, printed by `scripts/fair_pq_join.py lean`
+(`Data/SquareLoop*.lean`), and the orders below 2000, **every generating set of every non-abelian
+group of order qp is fair for these primes p > q** (`Paths/FairSquaresTables.lean`):
+
+| q | range | new orders | theorem | kernel check |
+|---|---|---|---|---|
+| 5 | p < 5000 | 146 | `fair_order_five_mul_prime_of_lt` | 192 s, 5.2 GB |
+| 7 | p < 3000 | 61 | `fair_order_seven_mul_prime_of_lt` | 86 s, 4.7 GB |
+| 11 | p < 2000 | 23 | `fair_order_eleven_mul_prime_of_lt` | 45 s, 4.8 GB |
+| 13 | p < 2000 | 21 | `fair_order_thirteen_mul_prime_of_lt` | 53 s, 5.2 GB |
+
+The bounds are a choice, to keep the check light (time on the maintainer's machine, memory of one
+process); for q = 11 and 13 the kernel also accepted the tables up to 3000, with 8 GB. This is a list of
+cases: that the squares can always be put on, for every p, is not proved.
 
 *A search for a repeating pattern (by script; nothing that fills the crystal).* Three things
 were tried to turn the rule into a pattern laid down in advance.

@@ -10,17 +10,19 @@ A tree of squares over all the cosets (`IsSquareLoop`, `FairSquares.lean`) can b
 square from one coset, each new square having one coset already reached and three new ones; and the
 same can be done from another loop than a coset. So a list of squares is tested in one pass
 (`growOk`), with two numbers as state: the binary digit `a` of the first says whether the coset `a`
-is reached, the digit `a q + k` of the second whether the edge of `c` of the coset `a` between the
+is reached, the digit `k p + a` of the second whether the edge of `c` of the coset `a` between the
 levels `k` and `k + 1` is given up.
 
 * `exists_isSquareLoop_of_growOk`: a list that passes the test from the state of a loop ends with a
   loop over all the cosets, with three more cosets for each square.
-* `hasSquareLoop_of_treeOk`: from the coset `0`, it is a tree of squares over all the cosets.
+* `hasSquareLoop_of_growOk`: from the coset `0`, it is a tree of squares over all the cosets. The list
+  is given with all its squares (`treeOk`), or, for a tree that `(a, k) ↦ (r a, k + 1)` leaves
+  unchanged, by those of level `0` (`symTreeOk`), `q` times fewer.
 * `hasSquareLoop_of_tableOk`: a table for one `p` and `q` that passes the test has a loop for each
   `r ≠ 1` with `r ^ q = 1`, or for `r⁻¹`.
 
-The tables are in `Data/SquareTreeData.lean`, used in `FairSquaresFive.lean`, and in
-`Data/SquareStartData.lean`, used in `FairSquaresFiveAll.lean`.
+The tables are in `Data/SquareLoop*.lean`, used in `FairSquaresFive.lean` and its neighbours through
+`FairSquaresTables.lean`.
 
 Ours (no source): the test and the proofs.
 -/
@@ -44,12 +46,12 @@ theorem withValue_eq {α : Type*} (n : ℕ) (f : ℕ → α) : withValue n f = f
 
 /-- Of the four cosets `c₀, …, c₃`, exactly one is reached (`v`), and its edge of level `k` is not
 given up (`g`). -/
-def cornersOk (q v g k c₀ c₁ c₂ c₃ : ℕ) : Bool :=
+def cornersOk (p v g k c₀ c₁ c₂ c₃ : ℕ) : Bool :=
   match v.testBit c₀, v.testBit c₁, v.testBit c₂, v.testBit c₃ with
-  | true, false, false, false => !g.testBit (c₀ * q + k)
-  | false, true, false, false => !g.testBit (c₁ * q + k)
-  | false, false, true, false => !g.testBit (c₂ * q + k)
-  | false, false, false, true => !g.testBit (c₃ * q + k)
+  | true, false, false, false => !g.testBit (k * p + c₀)
+  | false, true, false, false => !g.testBit (k * p + c₁)
+  | false, false, true, false => !g.testBit (k * p + c₂)
+  | false, false, false, true => !g.testBit (k * p + c₃)
   | _, _, _, _ => false
 
 /-- The squares of the list, `b q + k` for the one of level `k` and base `b`, are put in one by one,
@@ -60,10 +62,9 @@ def growOk (p q r : ℕ) : List ℕ → ℕ → ℕ → Bool
     withValue (d % q) fun k => withValue (d / q % p) fun c₀ =>
     withValue ((c₀ + r ^ k) % p) fun c₁ => withValue ((c₁ + r ^ (k + 1)) % p) fun c₂ =>
     withValue ((c₀ + r ^ (k + 1)) % p) fun c₃ =>
-      cornersOk q v g k c₀ c₁ c₂ c₃ &&
-        withValue (v ||| (1 <<< c₀ ||| 1 <<< c₁ ||| 1 <<< c₂ ||| 1 <<< c₃)) fun v' =>
-        withValue (g ||| (1 <<< (c₀ * q + k) ||| 1 <<< (c₁ * q + k) ||| 1 <<< (c₂ * q + k) |||
-          1 <<< (c₃ * q + k))) fun g' => growOk p q r l v' g'
+      cornersOk p v g k c₀ c₁ c₂ c₃ &&
+        withValue (1 <<< c₀ ||| 1 <<< c₁ ||| 1 <<< c₂ ||| 1 <<< c₃) fun m =>
+        withValue (v ||| m) fun v' => withValue (g ||| m <<< (k * p)) fun g' => growOk p q r l v' g'
 
 /-- The digits of `t` in base `B`, the last first, each less `1`; at most `fuel` of them. -/
 def unpack (B : ℕ) : ℕ → ℕ → List ℕ
@@ -74,6 +75,16 @@ def unpack (B : ℕ) : ℕ → ℕ → List ℕ
 /-- The test of a list of numbers, each of which holds at most `64` squares (`unpack`). -/
 def treeOk (p q r : ℕ) (T : List ℕ) : Bool :=
   growOk p q r (T.flatMap (unpack (p * q + 1) 64)) 1 0
+
+/-- The images of the square of level `0` and base `b` under `(a, k) ↦ (r a, k + 1)`: the squares of
+level `i` and base `b r ^ i`, for `i < q`. -/
+def images (p q r b : ℕ) : List ℕ := (List.range q).map fun i => b * r ^ i % p * q + i
+
+/-- The test of a tree that `(a, k) ↦ (r a, k + 1)` leaves unchanged, given by the bases of its squares
+of level `0`: a list of numbers, each of which holds at most `64` bases. The images of a square are
+put in one after the other. -/
+def symTreeOk (p q r : ℕ) (T : List ℕ) : Bool :=
+  growOk p q r ((T.flatMap (unpack (p + 1) 64)).flatMap (images p q r)) 1 0
 
 /-- The test of a table `(r, T)`, …, with the test `ok r T` for each entry: the first `r` is not `1`
 and `r ^ q = 1` modulo `p`, every `(r, T)` passes, and each power of the first `r` but `1` is one of
@@ -186,7 +197,7 @@ theorem exists_isSquareLoop_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
     {r : ℕ} (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) (l : List ℕ) :
     ∀ (v g : ℕ) (D : Finset (ZMod p)) (C : Finset (ZMod p × ZMod q)) (s : ℕ),
       IsSquareLoop (r : ZMod p) D C s → (∀ a < p, v.testBit a = true ↔ (a : ZMod p) ∈ D) →
-      (∀ a < p, ∀ k < q, ((a : ZMod p), (k : ZMod q)) ∈ C → g.testBit (a * q + k) = true) →
+      (∀ a < p, ∀ k < q, ((a : ZMod p), (k : ZMod q)) ∈ C → g.testBit (k * p + a) = true) →
       growOk p q r l v g = true → ∃ D' C' s', IsSquareLoop (q := q) (r : ZMod p) D' C' s' ∧
         3 * s' + D.card = 3 * s + p ∧ ∀ a, a ∈ D' := by
   have hr0 : (r : ZMod p) ≠ 0 := by
@@ -228,9 +239,9 @@ theorem exists_isSquareLoop_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
         corner (r : ZMod p) ((d / q : ℕ) : ZMod p) (k : ZMod q) i ∈ D := fun i => by
       rw [hcorner, hv _ (hcp i)]
     -- the coset already reached
-    obtain ⟨j, hj, hcut, hnew⟩ : ∃ j, v.testBit (c j) = true ∧ g.testBit (c j * q + k) = false ∧
+    obtain ⟨j, hj, hcut, hnew⟩ : ∃ j, v.testBit (c j) = true ∧ g.testBit (k * p + c j) = false ∧
         ∀ i, i ≠ j → v.testBit (c i) = false := by
-      change cornersOk q v g k (c 0) (c 1) (c 2) (c 3) = true at hok
+      change cornersOk p v g k (c 0) (c 1) (c 2) (c 3) = true at hok
       unfold cornersOk at hok
       split at hok
       · rename_i h0 h1 h2 h3
@@ -263,10 +274,9 @@ theorem exists_isSquareLoop_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
       simp only [Nat.testBit_or, Bool.or_eq_true, hv a ha, hcorner, hcast _ a ha,
         Fin.exists_fin_succ, Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
       simp [or_assoc]
-    · change (g ||| (1 <<< (c 0 * q + k) ||| 1 <<< (c 1 * q + k) ||| 1 <<< (c 2 * q + k) |||
-        1 <<< (c 3 * q + k))).testBit (a * q + m) = true
-      simp only [Nat.testBit_or, Bool.or_eq_true, Nat.one_shiftLeft, Nat.testBit_two_pow,
-        decide_eq_true_eq]
+    · change (g ||| (1 <<< c 0 ||| 1 <<< c 1 ||| 1 <<< c 2 ||| 1 <<< c 3) <<< (k * p)).testBit
+        (m * p + a) = true
+      rw [Nat.testBit_or, Bool.or_eq_true]
       rcases (hC' _).1 hmem with h1 | ⟨i, h1⟩
       · exact Or.inl (hg a ha m hm h1)
       · right
@@ -276,13 +286,14 @@ theorem exists_isSquareLoop_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q
           have h4 := congrArg Prod.snd h1
           simp only at h4
           rwa [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hkq, Nat.mod_eq_of_lt hm] at h4
-        rw [← h2, ← h3]
-        fin_cases i <;> simp
+        rw [← h2, ← h3, Nat.testBit_shiftLeft]
+        fin_cases i <;> simp [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
 
-/-- **A list that passes the test is a tree of squares over all the cosets.** -/
-theorem hasSquareLoop_of_treeOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) (hq2 : 2 < q) {r : ℕ}
-    (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) {T : List ℕ}
-    (h : treeOk p q r T = true) : HasSquareLoop p q (r : ZMod p) := by
+/-- **A list of squares that passes the test from the coset `0`** is a tree of squares over all the
+cosets. -/
+theorem hasSquareLoop_of_growOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) (hq2 : 2 < q) {r : ℕ}
+    (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) {l : List ℕ}
+    (h : growOk p q r l 1 0 = true) : HasSquareLoop p q (r : ZMod p) := by
   obtain ⟨D, C, s, h1, h2, h3⟩ := exists_isSquareLoop_of_growOk hp2 hq hq2 hr1 hrq _ 1 0 {0} ∅ 0
     (.coset (by omega) _ 0) (fun a ha => by
       rw [mem_singleton, ZMod.natCast_eq_zero_iff, Nat.testBit_one_eq_true_iff_self_eq_zero]
@@ -291,6 +302,16 @@ theorem hasSquareLoop_of_treeOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) (hq2
   rw [card_singleton] at h2
   obtain rfl : p = 3 * s + 1 := by omega
   nlinarith
+
+theorem hasSquareLoop_of_treeOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) (hq2 : 2 < q) {r : ℕ}
+    (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) {T : List ℕ}
+    (h : treeOk p q r T = true) : HasSquareLoop p q (r : ZMod p) :=
+  hasSquareLoop_of_growOk hp2 hq hq2 hr1 hrq h
+
+theorem hasSquareLoop_of_symTreeOk [Fact p.Prime] (hp2 : p ≠ 2) (hq : Odd q) (hq2 : 2 < q) {r : ℕ}
+    (hr1 : (r : ZMod p) ≠ 1) (hrq : (r : ZMod p) ^ q = 1) {T : List ℕ}
+    (h : symTreeOk p q r T = true) : HasSquareLoop p q (r : ZMod p) :=
+  hasSquareLoop_of_growOk hp2 hq hq2 hr1 hrq h
 
 /-- **A table that passes the test** has a loop for each `t ≠ 1` with `t ^ q = 1`, or for `t⁻¹`,
 when a list that passes the test `ok` gives one. -/

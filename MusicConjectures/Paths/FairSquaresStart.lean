@@ -96,12 +96,12 @@ def freshOk : List ℕ → ℕ → Bool
   | [], _ => true
   | c :: l, v => !v.testBit c && withValue (v ||| 1 <<< c) fun v => freshOk l v
 
-/-- The places `a q + k` of the points. -/
-def places (q : ℕ) (L : List (ℕ × ℕ)) : List ℕ := L.map fun x => x.1 * q + x.2
+/-- The places `k p + a` of the points `(a, k)`. -/
+def places (p : ℕ) (L : List (ℕ × ℕ)) : List ℕ := L.map fun x => x.2 * p + x.1
 
 /-- The places of the edges of `c` that the pairs pass, up or down. -/
-def upPlaces (q : ℕ) (Q : List ((ℕ × ℕ) × (ℕ × ℕ))) : List ℕ :=
-  places q ((Q.filter fun e => isUp q e.1 e.2).map Prod.fst ++
+def upPlaces (p q : ℕ) (Q : List ((ℕ × ℕ) × (ℕ × ℕ))) : List ℕ :=
+  places p ((Q.filter fun e => isUp q e.1 e.2).map Prod.fst ++
     (Q.filter fun e => isUp q e.2 e.1).map Prod.snd)
 
 /-- The digits `1` of `m` that are not digits of `t`. -/
@@ -111,9 +111,9 @@ def maskDiff (m t : ℕ) : ℕ := m ^^^ (m &&& t)
 def pointsOk (p q r s : ℕ) (L : List (ℕ × ℕ)) (Q : List ((ℕ × ℕ) × (ℕ × ℕ))) : Bool :=
   (L.all fun x => Nat.blt x.1 p && Nat.blt x.2 q) &&
   (Q.all fun e => isUp q e.1 e.2 || isUp q e.2 e.1 || isOut p r e.1 e.2 || isOut p r e.2 e.1) &&
-  freshOk (places q L) 0 &&
-  (withValue (maskOf (places q L)) fun m =>
-    L.all fun x => (List.range q).all fun k => m.testBit (x.1 * q + k)) &&
+  freshOk (places p L) 0 &&
+  (withValue (maskOf (places p L)) fun m =>
+    L.all fun x => (List.range q).all fun k => m.testBit (k * p + x.1)) &&
   (Q.countP fun e => !(e.1.1 == e.2.1)) == 4 * s &&
   Nat.ble (3 * s * q) (L.length + q)
 
@@ -123,8 +123,8 @@ def grownOk (p q s : ℕ) (w : List ℕ) (r : ℕ) (T : List ℕ) : Bool :=
   | [] => false
   | x :: l => pointsOk p q r s (x :: l) (closedPairs x (x :: l)) &&
       withValue (maskOf ((x :: l).map Prod.fst)) fun v =>
-      withValue (maskDiff (maskOf (places q (x :: l)))
-        (maskOf (upPlaces q (closedPairs x (x :: l))))) fun g =>
+      withValue (maskDiff (maskOf (places p (x :: l)))
+        (maskOf (upPlaces p q (closedPairs x (x :: l))))) fun g =>
         growOk p q r (T.flatMap (unpack (p * q + 1) 64)) v g
 
 /-! ### What it says -/
@@ -179,8 +179,8 @@ theorem exists_isSquareLoop_of_pointsOk [Fact p.Prime] (hq2 : 2 < q) {r s : ℕ}
       3 * s ≤ D.card + 1 ∧
       (∀ a < p, (maskOf ((x :: l).map Prod.fst)).testBit a = true ↔ (a : ZMod p) ∈ D) ∧
       ∀ a < p, ∀ k < q, ((a : ZMod p), (k : ZMod q)) ∈ C →
-        (maskDiff (maskOf (places q (x :: l)))
-          (maskOf (upPlaces q (closedPairs x (x :: l))))).testBit (a * q + k) = true := by
+        (maskDiff (maskOf (places p (x :: l)))
+          (maskOf (upPlaces p q (closedPairs x (x :: l))))).testBit (k * p + a) = true := by
   classical
   have hq0 : 0 < q := by omega
   have hqne : NeZero q := ⟨hq0.ne'⟩
@@ -193,13 +193,12 @@ theorem exists_isSquareLoop_of_pointsOk [Fact p.Prime] (hq2 : 2 < q) {r s : ℕ}
   let f : ℕ × ℕ → ZMod p × ZMod q := fun y => (y.1, y.2)
   have hcast : ∀ {m a b : ℕ}, a < m → b < m → ((a : ZMod m) = b ↔ a = b) := fun {m a b} ha hb => by
     rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-  have hplace : ∀ {a b k m : ℕ}, k < q → m < q → a * q + k = b * q + m → a = b ∧ k = m := by
-    intro a b k m hk hm h
-    have h1 := congrArg (· % q) h
-    simp only [Nat.mul_add_mod', Nat.mod_eq_of_lt hk,
-      Nat.mod_eq_of_lt hm] at h1
+  have hplace : ∀ {a b k m : ℕ}, a < p → b < p → k * p + a = m * p + b → a = b ∧ k = m := by
+    intro a b k m ha hb h
+    have h1 := congrArg (· % p) h
+    simp only [Nat.mul_add_mod', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h1
     subst h1
-    exact ⟨Nat.eq_of_mul_eq_mul_right hq0 (by omega), rfl⟩
+    exact ⟨rfl, Nat.eq_of_mul_eq_mul_right (Nat.zero_lt_of_lt ha) (Nat.add_right_cancel h)⟩
   have hmemQ : ∀ (z : ℕ × ℕ) (l : List (ℕ × ℕ)), ∀ e ∈ closedPairs z l, e.1 ∈ l ∧
       (e.2 ∈ l ∨ e.2 = z) := by
     intro z l
@@ -226,7 +225,7 @@ theorem exists_isSquareLoop_of_pointsOk [Fact p.Prime] (hq2 : 2 < q) {r s : ℕ}
   have hfull : ∀ y ∈ L, ∀ k < q, (y.1, k) ∈ L := fun y hy k hk => by
     have h1 := (testBit_maskOf _ _).1 (hall y hy k hk)
     obtain ⟨z, hz, h2⟩ := List.mem_map.1 h1
-    obtain ⟨h3, h4⟩ := hplace (hlt z hz).2 hk h2
+    obtain ⟨h3, h4⟩ := hplace (hlt z hz).1 (hlt y hy).1 h2
     rwa [← h3, ← h4]
   -- what the steps are
   have hup : ∀ y z : ℕ × ℕ, isUp q y z = true → f z = ((f y).1, (f y).2 + 1) := by
@@ -302,11 +301,11 @@ theorem exists_isSquareLoop_of_pointsOk [Fact p.Prime] (hq2 : 2 < q) {r s : ℕ}
     rw [Multiset.mem_coe, hE, List.mem_map]
     rcases List.mem_append.1 hz with hz | hz <;> obtain ⟨e, he, rfl⟩ := List.mem_map.1 hz <;>
       obtain ⟨he, h5⟩ := List.mem_filter.1 he
-    · obtain ⟨h6, h7⟩ := hplace (hQlt e he).1.2 hk h4
+    · obtain ⟨h6, h7⟩ := hplace (hQlt e he).1.1 (hlt y hy).1 h4
       refine ⟨e, he, ?_⟩
       simp only [Function.comp, Prod.map, hup _ _ h5]
       simp only [f, h6, h7]
-    · obtain ⟨h6, h7⟩ := hplace (hQlt e he).2.2 hk h4
+    · obtain ⟨h6, h7⟩ := hplace (hQlt e he).2.1 (hlt y hy).1 h4
       refine ⟨e, he, ?_⟩
       simp only [Function.comp, Prod.map, hup _ _ h5]
       rw [Sym2.eq_swap]
