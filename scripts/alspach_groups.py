@@ -350,7 +350,7 @@ def not_bipartite(c: Choice) -> bool:
 
 
 def even_index(c: Choice) -> bool:
-    return even(c, 8) and c.order >= 4 and (c.order >= 6 or bipartite(c.g, c.s, c.r, c.t))
+    return even(c, 8) and c.order >= 4
 
 
 def one_square(c: Choice) -> bool:
@@ -397,7 +397,7 @@ HERE = {
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,
-    "LiftedParallel.lean: even order, even index 8 or more": even_index,
+    "LiftedParallel, LiftedOrderFour.lean: even order 4 or more, even index 8 or more": even_index,
     "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
     "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
     "IndexTwoAll.lean: three steps of index 2": three_index_two,

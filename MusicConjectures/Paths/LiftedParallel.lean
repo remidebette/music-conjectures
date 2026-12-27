@@ -1,7 +1,6 @@
 module
 
-public import MusicConjectures.Paths.LiftedOddRing
-public import MusicConjectures.Paths.ParallelColumns
+public import MusicConjectures.Paths.LiftedChain
 
 /-!
 # A step of even order and even index: two bundles with even shifts
@@ -45,28 +44,6 @@ variable {A : Type v} [AddCommGroup A] {s : A} {m d : ℕ} {c c' : ℤ} {p q : �
 /-- The gap of the second tour where the exchange at the height `j` is made. -/
 def gapOf (k σ n j : ℕ) : ℕ := if j = 2 * k then n else if j % 2 = σ then 0 else 1
 
-/-- The exchanges of the second tour: one at each height up to `2 k`. -/
-def chain (m k σ n g : ℕ) (y : ℤ) : Prop :=
-  ∃ j : ℕ, j + 1 < 2 * k + 2 ∧ gapOf k σ n j = g ∧ (m : ℤ) ∣ y - j
-
-theorem heights_chain {k σ n : ℕ} (hσ : σ < 2) (hk : 2 * k + 2 ≤ m) (n2 : 2 ≤ n) (nd : n + 1 < d) :
-    Heights m d c' (chain m k σ n) where
-  per g y y' h := fun ⟨j, h1, h2, h3⟩ => ⟨j, h1, h2, by convert Int.dvd_sub h3 h using 1; ring⟩
-  up g _ y := by
-    rintro ⟨j, h1, h2, h3⟩ ⟨j', h1', h2', h3'⟩
-    have := small (Int.dvd_sub h3' h3) (by omega) (by omega)
-    unfold gapOf at h2 h2'
-    split_ifs at h2 h2' <;> omega
-  side g _ y := by
-    rintro ⟨j, h1, h2, h3⟩ ⟨j', h1', h2', h3'⟩
-    have := small (Int.dvd_sub h3' h3) (by omega) (by omega)
-    obtain rfl : j = j' := by omega
-    omega
-  wrap y := by
-    rintro ⟨j, h1, h2, h3⟩
-    unfold gapOf at h2
-    split_ifs at h2 <;> omega
-
 /-- **Two bundles with exchanges that fit.** -/
 theorem isHamiltonDecomposableInto_of_layout_parallel [Finite A] (T : Tour s m d p c)
     (T' : Tour s m d q c') (hd : d % 2 = 0) (hm : m % 2 = 0) (h4 : 4 ≤ m) (hc : c % 2 = 0)
@@ -88,88 +65,43 @@ theorem isHamiltonDecomposableInto_of_layout_parallel [Finite A] (T : Tour s m d
     (free : ∀ g y, Other m k σ Q R Y h₀ h₁ h₂ h₃ g y → ¬ B g y ∧ (1 ≤ g → ¬ B (g - 1) y))
     (lastR : ∀ y, Blk m k (1 - σ) (y - h₂) → y % 2 = 1) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+  have h2m : (2 : ℤ) ∣ m := by exact_mod_cast Nat.dvd_of_mod_eq_zero hm
   have hk : 2 * k + 2 ≤ m := Nat.le_of_dvd (by omega) (by
     rw [← hg]; exact_mod_cast Int.gcd_dvd_right c' (m : ℤ))
-  have hm3 : 3 ≤ m := by omega
-  have h2m : (2 : ℤ) ∣ m := by exact_mod_cast Nat.dvd_of_mod_eq_zero hm
-  have H : Heights m d c' (chain m k σ n) := heights_chain hσ hk (by omega) nd
   have B0 : ∀ y, ¬ B 0 y := fun y h => by have := S.supp 0 y h; omega
   have BN : ∀ y, ¬ B (d - 1) y := fun y h => by have := S.supp _ y h; omega
-  set S' := squares d c' (chain m k σ n)
-  set P := along s p (squares d c (takes d B))
-  set R₁ := across s p (squares d c (gives d B))
-  have lP : P ≤ circulantGraph {s} := along_le T hm3
-  have lP' : posts s q S' ≤ circulantGraph {s} := posts_le T' hm3
-  have col : ∀ {g g' : ℕ} {y y' : ℤ}, g < d → g' < d → pt s p g y = pt s p g' y' →
-      g = g' ∧ (m : ℤ) ∣ y - y' := fun {g g' y y'} h1 h2 h3 => by
-    have h4 := small (T.inj h3) (by omega) (by omega)
-    obtain rfl : g = g' := by omega
-    exact ⟨rfl, T.pt_eq.1 h3⟩
-  -- the edges of `s` that each tour takes, seen in the first
-  have own : ∀ g < d, ∀ y, P.Adj (pt s p g y) (pt s p g (y + 1)) → takes d B g y := by
-    intro g hg y h
-    rw [← pt_add] at h
-    obtain ⟨g', hg', y', h1, h2⟩ := takes_of_adj T (S.takes_per hm) (by omega) hm3 h
-    obtain ⟨rfl, h3⟩ := col hg hg' h1
-    exact S.takes_per hm _ _ _ (by rw [← Int.dvd_neg, neg_sub]; exact h3) h2
-  have other : ∀ g < d, ∀ y, (posts s q S').Adj (pt s p g y) (pt s p g (y + 1)) →
-      Other m k σ Q R Y h₀ h₁ h₂ h₃ g y := by
-    intro g hg y h
-    obtain ⟨i, z, hz⟩ := T'.surj (pt s p g y)
-    rw [T'.pt_mod (by omega) i z] at hz
-    have hi : (i % d).toNat < d := by
-      have := Int.emod_lt_of_pos i (show (0 : ℤ) < d by omega); omega
-    generalize (i % d).toNat = i at *
-    generalize z + _ = z at *
-    rw [← pt_add, hz, pt_add, post_iff T' H (by omega) hm3] at h
-    -- the place of the exchange, and the end of it where we are
-    obtain ⟨j, h1, h2, h3⟩ : ∃ j : ℕ, j + 1 < 2 * k + 2 ∧
-        (gapOf k σ n j = i ∨ gapOf k σ n j + 1 = i) ∧ (m : ℤ) ∣ z - j := by
-      rcases h with h | h
-      · obtain ⟨j, h1, h2, h3⟩ := (squares_nat hi z).1 h
-        exact ⟨j, h1, Or.inl h2, h3⟩
-      rcases Nat.eq_zero_or_pos i with rfl | h1
-      · rw [squares_pred (by omega)] at h
-        obtain ⟨j, h1, h2, h3⟩ := h
-        unfold gapOf at h2
-        split_ifs at h2 <;> omega
-      · rw [show (i : ℤ) - 1 = ((i - 1 : ℕ) : ℤ) by omega, squares_nat (by omega)] at h
-        obtain ⟨j, h1, h2, h3⟩ := h
-        exact ⟨j, h1, Or.inr (by omega), h3⟩
-    have at_ : ∀ {g' : ℕ} {t : ℤ}, g' < d → pt s p g y = pt s p g' (t + z) →
-        g = g' ∧ (m : ℤ) ∣ y - t - j := fun {g' t} h4 h5 => by
-      obtain ⟨h6, h7⟩ := col hg h4 h5
-      exact ⟨h6, by convert Int.dvd_add h7 h3 using 1; ring⟩
-    unfold gapOf at h2
-    split_ifs at h2 with e1 e2
-    · subst e1
-      rcases h2 with rfl | rfl
-      · rw [qn, ← zero_add z] at hz
-        obtain ⟨h5, h6⟩ := at_ (by omega) hz
-        exact Or.inl ⟨h5, by push_cast at h6; rwa [sub_zero] at h6⟩
-      · rw [qY] at hz
-        obtain ⟨h5, h6⟩ := at_ (by omega) hz
-        exact Or.inr (Or.inr (Or.inr (Or.inr ⟨h5, by push_cast at h6; rwa [sub_sub] at h6⟩)))
-    · have bl : ∀ {t : ℤ}, (m : ℤ) ∣ y - t - j → Blk m k σ (y - t) := fun h =>
-        ⟨j, by omega, e2, h⟩
-      rcases h2 with rfl | rfl
-      · rw [q0] at hz
-        obtain ⟨h5, h6⟩ := at_ (by omega) hz
-        exact Or.inr (Or.inl ⟨h5, bl h6⟩)
-      · rw [zero_add, q1] at hz
-        obtain ⟨h5, h6⟩ := at_ (by omega) hz
-        exact Or.inr (Or.inr (Or.inl ⟨h5, Or.inl (bl h6)⟩))
-    · have bl : ∀ {t : ℤ}, (m : ℤ) ∣ y - t - j → Blk m k (1 - σ) (y - t) := fun h =>
-        ⟨j, by omega, by omega, h⟩
-      rcases h2 with rfl | rfl
-      · rw [q1] at hz
-        obtain ⟨h5, h6⟩ := at_ (by omega) hz
-        exact Or.inr (Or.inr (Or.inl ⟨h5, Or.inr (bl h6)⟩))
-      · rw [one_add_one_eq_two, q2] at hz
-        obtain ⟨h5, h6⟩ := at_ Rd hz
-        exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h5, bl h6⟩)))
-  have clash : ∀ g < d, ∀ y, takes d B g y → ¬ Other m k σ Q R Y h₀ h₁ h₂ h₃ g y := by
-    intro g hg y h h'
+  -- the ends of the exchange at the height `j`
+  let e₀ : ℕ → ℕ := fun j => if j = 2 * k then 0 else if j % 2 = σ then 1 else Q
+  let e₁ : ℕ → ℕ := fun j => if j = 2 * k then Y else if j % 2 = σ then Q else R
+  let a₀ : ℕ → ℤ := fun j => if j = 2 * k then j else if j % 2 = σ then h₀ + j else h₁ + j
+  let a₁ : ℕ → ℤ := fun j => if j = 2 * k then h₃ + j else if j % 2 = σ then h₁ + j else h₂ + j
+  have other : ∀ g y, Ends m (2 * k + 2) e₀ e₁ a₀ a₁ g y → Other m k σ Q R Y h₀ h₁ h₂ h₃ g y := by
+    rintro g y ⟨j, hj, h⟩
+    simp only [e₀, e₁, a₀, a₁] at h
+    split_ifs at h with j1 j2
+    · subst j1
+      push_cast at h
+      exact h.imp id fun h => Or.inr (Or.inr (Or.inr h))
+    · have bl : ∀ {t : ℤ}, (m : ℤ) ∣ y - (t + j) → Blk m k σ (y - t) := fun h =>
+        ⟨j, by omega, j2, by rwa [sub_sub]⟩
+      exact h.elim (fun h => Or.inr (Or.inl ⟨h.1, bl h.2⟩))
+        fun h => Or.inr (Or.inr (Or.inl ⟨h.1, Or.inl (bl h.2)⟩))
+    · have bl : ∀ {t : ℤ}, (m : ℤ) ∣ y - (t + j) → Blk m k (1 - σ) (y - t) := fun h =>
+        ⟨j, by omega, by omega, by rwa [sub_sub]⟩
+      exact h.elim (fun h => Or.inr (Or.inr (Or.inl ⟨h.1, Or.inr (bl h.2)⟩)))
+        fun h => Or.inr (Or.inr (Or.inr (Or.inl ⟨h.1, bl h.2⟩)))
+  refine isHamiltonDecomposableInto_of_layout_chain T T' hd (by omega) hm h4 D hG
+    (gp := gapOf k σ n) (e₀ := e₀) (e₁ := e₁) (a₀ := a₀) (a₁ := a₁) hg
+    (fun j _ => by unfold gapOf; split_ifs <;> omega)
+    (fun j _ => by unfold gapOf; split_ifs <;> omega) (fun j hj => ?_) (fun j hj => ?_) S pairs
+    (fun g hg y h h' => ?_) fun {α} ρ per link zig vert ends g hg y => ?_
+  · simp only [gapOf, e₀, a₀]
+    split_ifs
+    exacts [⟨by omega, qn _⟩, ⟨by omega, q0 _⟩, ⟨by omega, q1 _⟩]
+  · simp only [gapOf, e₁, a₁]
+    split_ifs
+    exacts [⟨by omega, qY _⟩, ⟨by omega, q1 _⟩, ⟨Rd, q2 _⟩]
+  · have h' := other g y h'
     have hf := free g y h'
     rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | h | ⟨h1, h⟩
     · rcases h' with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
@@ -180,105 +112,49 @@ theorem isHamiltonDecomposableInto_of_layout_parallel [Finite A] (T : Tour s m d
       have := lastR y h; omega
     · exact hf.1 h
     · exact hf.2 h1 h
-  have meet : ∀ v, P.Adj v (v + s) → ¬ (posts s q S').Adj v (v + s) := by
-    intro v h1 h2
-    obtain ⟨i, y, rfl⟩ := T.surj v
-    rw [T.pt_mod (by omega) i y, pt_add] at h1 h2
-    have hg : (i % d).toNat < d := by
-      have := Int.emod_lt_of_pos i (show (0 : ℤ) < d by omega); omega
-    exact clash _ hg _ (own _ hg _ h1) (other _ hg _ h2)
-  have D' : Disjoint P (posts s q S') := by
-    rw [disjoint_left]
-    intro v v' h1 h2
-    rcases (step_adj (T.step_ne hm3)).1 (lP h1) with rfl | rfl
-    · exact meet v h1 h2
-    · refine meet (v - s) ?_ ?_ <;> rw [sub_add_cancel]
-      exacts [h1.symm, h2.symm]
-  refine isHamiltonDecomposableInto_of_exchanges T T' (by omega) hm3 (R := R₁) (P := P)
-    (R' := rungs s q S') (P' := posts s q S') across_le lP rungs_le lP'
-    (encard_across T S.gives_per (S.takes_per hm) (by omega) hm3 (S.deg (by omega)))
-    ((cut_squares T' H (by omega)).encard_eq T' (by omega) hm3) D hG D'
-    (S.connected_of_rows T (by omega) hm h4 fun {α β} per straight turn left right =>
-      pairs_rows hm h4 (by omega) per B0 pairs straight turn left right)
-    (connected_of_labels T' H (by omega) hm3 fun {α} β per wrap straight turn g gd y => ?_) ?_
-  · have key := chain_rows (gp := gapOf k σ n) (by omega) hg per wrap (fun _ _ => Iff.rfl)
-      (fun j hj => by unfold gapOf; split_ifs <;> omega) straight turn
-    rw [key g gd, key 1 (by omega)]
-  -- the columns
-  set K := (circulantGraph {s} \ P ⊔ R₁) \ posts s q S' ⊔ rungs s q S'
-  let ρ : ℕ → ℤ → K.ConnectedComponent := fun g y => K.connectedComponentMk (pt s p g y)
-  have go : ∀ {v w}, R₁.Adj v w → K.connectedComponentMk v = K.connectedComponentMk w :=
-    fun {v w} h => ConnectedComponent.sound (Adj.reachable (Or.inl ⟨Or.inr h, fun h' =>
-      disjoint_left.1 (disjoint_step T (by omega) hm3) _ _ (across_le h) (lP' h')⟩))
-  have rung : ∀ g < d, ∀ y, gives d B g y → ρ g y = ρ (g + 1) y := by
-    intro g hg y h
-    have := go ((across_adj T S.gives_per (by omega)).2
-      (Or.inl ⟨(squares_nat (c := c) hg y).2 h, rfl⟩))
-    simp only [ρ]; push_cast; exact this
-  have vert : ∀ g < d, ∀ y, ¬ takes d B g y → ¬ Other m k σ Q R Y h₀ h₁ h₂ h₃ g y →
-      ρ g y = ρ g (y + 1) := by
-    intro g hg y h1 h2
-    refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨Or.inl ⟨?_, fun h' =>
-      h1 (own g hg y h')⟩, fun h' => h2 (other g hg y h')⟩))
-    rw [step_adj (T.step_ne hm3), pt_add]
-    exact Or.inl rfl
-  have link' : ∀ g < d, ∀ y, chain m k σ n g y →
-      K.connectedComponentMk (pt s q g y) = K.connectedComponentMk (pt s q (g + 1 : ℕ) y) ∧
-      K.connectedComponentMk (pt s q g (y + 1)) =
-        K.connectedComponentMk (pt s q (g + 1 : ℕ) (y + 1)) := by
-    intro g hg y hy
-    have hy := (squares_nat (c := c') hg y).2 hy
-    push_cast
-    exact ⟨ConnectedComponent.sound (Adj.reachable (Or.inr
-        ((rung_iff T' H (by omega)).2 (Or.inl hy)))),
-      ConnectedComponent.sound (Adj.reachable (Or.inr
-        ((rung_iff T' H (by omega)).2 (Or.inr (by rwa [add_sub_cancel_right])))))⟩
+  -- the exchange at a height that is `j` modulo `m`
+  have at_ : ∀ {j : ℕ} {y : ℤ} {g g' : ℕ} {t t' : ℤ}, (m : ℤ) ∣ y - j →
+      ρ g (t + j) = ρ g' (t' + j) ∧ ρ g (t + j + 1) = ρ g' (t' + j + 1) →
+        ρ g (t + y) = ρ g' (t' + y) ∧ ρ g (t + y + 1) = ρ g' (t' + y + 1) :=
+    fun {j y g g' t t'} h h' => by
+      rw [per g (t + y) (t + j) (by convert h using 1; ring),
+        per g' (t' + y) (t' + j) (by convert h using 1; ring),
+        per g (t + y + 1) (t + j + 1) (by convert h using 1; ring),
+        per g' (t' + y + 1) (t' + j + 1) (by convert h using 1; ring)]
+      exact h'
   have G₀ : Grid m k σ (d - 1) Q R Y h₀ h₁ h₂ h₃ c B ρ :=
     { hm := by omega, kk := by omega, hσ := hσ, hN := by omega, hQ := hQ, Q0 := Q0, hR := hR,
       QR := QR, RN := by omega, hY := hY, Y1 := Y1, YN := by omega, YR := YR, hc := hc, m2 := hm,
       perB := S.per, B0 := B0, BN := BN, side := S.side, one := one, iso := iso
-      free := free, lastR := fun _ => lastR
-      per := fun g y y' h => by simp only [ρ]; rw [T.pt_eq.2 h]
-      link := fun g h1 y h => ⟨rung g (by omega) y (Or.inr (Or.inl h)),
-        rung g (by omega) _ (Or.inr (Or.inr (by rwa [add_sub_cancel_right])))⟩
+      free := free, lastR := fun _ => lastR, per := per
+      link := fun g h1 y h => link g (by omega) y h
       last := fun y h => S.last y (by rwa [show d - 2 = d - 1 - 1 by omega])
       vert := fun g h1 h2 y b1 b2 b3 => vert g (by omega) y (by
         rintro (⟨h, -⟩ | ⟨h, -⟩ | h | ⟨-, h⟩)
-        exacts [by omega, by omega, b1 h, b2 h]) b3
+        exacts [by omega, by omega, b1 h, b2 h]) (mt (other g y) b3)
       vertN := fun y h1 b2 b3 => vert _ (by omega) y (by
         rintro (⟨h, -⟩ | ⟨-, h⟩ | h | ⟨-, h⟩)
-        exacts [by omega, by omega, BN y h, b2 h]) b3
+        exacts [by omega, by omega, BN y h, b2 h]) (mt (other _ y) b3)
       vert0 := fun y h1 h2 => vert 0 (by omega) y (by
         rintro (⟨-, h⟩ | ⟨h, -⟩ | h | ⟨h, -⟩)
-        exacts [by omega, by omega, B0 y h, by omega]) (by
-        rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩)
-        exacts [h2 h, by omega, by omega, by omega, by omega])
-      zig := fun y => by
-        rw [rung (d - 1) (by omega) y (Or.inl (by omega)), Nat.sub_add_cancel (by omega)]
-        have := T.pt_shift 1 0 y
-        rw [zero_add, one_mul, one_mul] at this
-        simp only [ρ]; rw [this]; rfl
-      blk0 := fun y ⟨j, h1, h2, h3⟩ => by
-        have := link' 0 (by omega) y ⟨j, by omega, by
-          rw [gapOf, ite_eq_right (by omega), ite_eq_left h2], h3⟩
-        rw [q0, q0, q1, q1] at this
-        simpa only [add_assoc] using this
-      blk1 := fun y ⟨j, h1, h2, h3⟩ => by
-        have := link' 1 (by omega) y ⟨j, by omega, by
-          rw [gapOf, ite_eq_right (by omega), ite_eq_right (by omega)], h3⟩
-        rw [q1, q1, one_add_one_eq_two, q2, q2] at this
-        simpa only [add_assoc] using this
+        exacts [by omega, by omega, B0 y h, by omega]) fun h => by
+        rcases other 0 y h with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+        exacts [h2 h, by omega, by omega, by omega, by omega]
+      zig := zig
+      blk0 := fun y ⟨j, h1, h2, h3⟩ => at_ h3 (by
+        have := ends j (by omega)
+        simpa only [e₀, e₁, a₀, a₁, ite_eq_right (show ¬ j = 2 * k by omega), ite_eq_left h2]
+          using this)
+      blk1 := fun y ⟨j, h1, h2, h3⟩ => at_ h3 (by
+        have := ends j (by omega)
+        simpa only [e₀, e₁, a₀, a₁, ite_eq_right (show ¬ j = 2 * k by omega),
+          ite_eq_right (show ¬ j % 2 = σ by omega)] using this)
       lone := by
-        have := link' n (by omega) (2 * k) ⟨2 * k, by omega, ite_eq_left rfl, by simp⟩
-        rw [qn, qn, qY, qY] at this
-        simpa only [add_assoc] using this }
-  refine (connected_iff _).2 ⟨fun v v' => ?_, ⟨0⟩⟩
-  obtain ⟨i, z, rfl⟩ := T.surj v
-  obtain ⟨i', z', rfl⟩ := T.surj v'
-  have low : ∀ i : ℤ, (i % d).toNat ≤ d - 1 := fun i => by
-    have := Int.emod_lt_of_pos i (show (0 : ℤ) < d by omega); omega
-  rw [T.pt_mod (by omega) i, T.pt_mod (by omega) i']
-  exact ConnectedComponent.exact ((G₀.const' (low i) _).trans (G₀.const' (low i') _).symm)
+        have := ends (2 * k) (by omega)
+        simp only [e₀, e₁, a₀, a₁, ite_true] at this
+        push_cast at this
+        exact this }
+  exact G₀.const' (by omega) y
 
 /-! ### The heights -/
 
