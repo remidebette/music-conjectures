@@ -222,6 +222,7 @@ path without joints is the loop with one edge left out. The chain, file by file:
 | two crossings on every path, at least n − 8 places apart | all paths linked | `backbiteLinked_of_far_crossings` |
 | crossing property on G and on G + uv, paths of G + uv linked | all paths of G linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_edge` |
 | crossing property, and all paths linked on the full graphs that contain G | all paths linked | `CrossingProperty.backbiteLinked_of_full` |
+| crossing property, and all paths linked without one of two twins | all paths linked | `BackbiteTwins.lean`, `CrossingProperty.backbiteLinked_of_twins` |
 | crossing property, at most 8 vertices | all paths linked | `CrossingProperty.backbiteLinked_of_card_le_eight` |
 
 - **Up to two joints.** Join an end of the path to its other neighbour in D: one or two such backbites give a
@@ -416,16 +417,45 @@ keeping the crossing property, until Ore's condition holds; `BackbiteOre.lean` t
 | 9 | 1 332 | 1 160 | 27 |
 | 10 | 16 982 | 16 347 | 46 |
 
-(The complete graph is not counted as full. The full graphs on 8 and 9 vertices are confirmed by a second program
-that shares no code.)
+(The complete graph is not counted as full. A second program that shares no code, and searches
+over sets of vertices and not over paths, finds the same 12, 27 and 46.)
 
 - So on 10 vertices the crossing statement, for 145 343 graphs, comes down to 46.
+- **In standard words**: the edge-maximal graphs with the crossing property. No usual name was found, nor the
+  notion in Mathlib, Tau Ceti or PaperLib.
 - **What they look like.** Many are made of three vertices joined in a triangle and three beads, each bead
   joined to its own two of the three; a bead is often a few vertices all joined to each other, or a path. This is so
   for 5 of the 12, 11 of the 27 and 17 of the 46. More generally, in 10 of 12, 22 of 27 and 39 of 46 one can
   take away k ≥ 3 vertices and leave exactly k pieces: every Hamiltonian cycle then goes in turn through the
-  k vertices and the k pieces. The others have no such place. One of them, on 8, 9 and 10 vertices, is the
-  wheel: a cycle and a vertex joined to all of it.
+  k vertices and the k pieces. (A Hamiltonian graph never leaves more than k pieces; so the toughness of these
+  graphs is exactly 1, and the k vertices are a set that attains it. In Lean: `SimpleGraph.IsTough` and
+  `IsHamiltonian.isTough_one` in PaperLib, AI-written and agent-reviewed, and
+  `IsHamiltonian.card_connectedComponent_induce_compl_le` in Tau Ceti.)
+- **The others** (2, 5 and 7) have no such place with k ≥ 3:
+
+| graph6 | what it is |
+|---|---|
+| `G@UeF{`, `H?LTEB~`, `I?CidB?~w` | the wheel: a cycle and a vertex joined to all of it |
+| `HBYKnB~`, `H_Ku^f~`, `I]?GX~N~w` | a full graph with one vertex fewer (`GBYKn?`, `G_Ku^c`, `H]?GX~N`), and a vertex joined to all of it |
+| `GKL\][`, `IKKy\|^Nrw` | 4 (or 6) vertices all joined to each other, and two pairs of joined vertices outside, each of the four joined to half of them |
+| `HKCiSNo` | 9 vertices, 14 edges: one vertex with four neighbours, the others with three |
+| `HK_^J\|~` | 9 vertices, 22 edges: with its two pairs of twins merged, 7 vertices |
+| `I@U^FB\`Fw` | a triangle, each corner joined to one of three separate vertices; three more vertices, two of them twins, joined to these three and to a tenth vertex, itself joined to the triangle |
+| `I@rEN_~Nw` | 10 vertices, 25 edges: with its three pairs of twins merged, 7 vertices |
+| `IKa@x\|^Vw` | a vertex joined to three separate vertices, which are joined to four others all joined to each other; two more joined vertices, each joined to its own two of the four |
+| `IoCZC\|~^w` | 10 vertices, 27 edges: with its three twins and its two twins merged, 7 vertices |
+
+- **Beads can have any size: twins** (`BackbiteTwins.lean`). Two vertices are twins when they are joined and have
+  the same other neighbours. On a graph with the crossing property, if the paths are linked without one of two
+  twins, they are linked with it (`CrossingProperty.backbiteLinked_of_twins`). So if H has at most 8 vertices,
+  and every word in its vertices spelled by a path has a crossing (a finite check), backbites link all
+  Hamiltonian paths of every graph got from H by replacing chosen vertices by groups of twins of any sizes
+  (`IsBlowUp.backbiteLinked_of_card_le_eight`). Proved this way: **the triangle with three beads, of any
+  sizes** (`backbiteLinked_ringThree`), and the same with four and four (`backbiteLinked_ringFour`).
+- In 7 of the 12, 18 of the 27 and 31 of the 46, some vertex can be replaced by any number of twins with
+  the crossing property kept (computed, one program). The crossing property does not always pass from a graph to
+  the graph without a twin, nor back: twins do not reduce the crossing statement to graphs without twins.
+- **Rings of any number of beads, by hand** (below). Among the 46: three with 4 beads and one with 5.
 - **Adding an edge to a full graph.** An edge can always be added so that every path has a shadow and all paths
   stay linked, but the crossing property is lost, and with it the theorem for the next edge down.
 - Before the shadows were taken from crossings, adding by degrees or by turning one stretch left 62, 199 and
@@ -435,6 +465,31 @@ that shares no code.)
   54 594 of the 229 624 pairs, in 15 326 graphs.
 - The two graphs without a hub are reached. So on 10 vertices every graph with the crossing property has a hub or
   is reached.
+
+### Rings of k beads, by hand
+
+Take k ≥ 3 vertices h₁, ..., h_k, all joined to each other, the *hubs*, and k *beads* B₁, ..., B_k: B_i is a group
+of vertices, of any size, all joined to each other and to h_i and h_{i+1} (h_{k+1} = h₁). *Backbites link
+all Hamiltonian paths.* For k = 3 and 4 this is proved in Lean; for all k the argument is on paper only.
+
+1. **Every Hamiltonian path has a crossing.** Let s and t be its ends. Between two hubs the path stays in one
+   bead, so it has k or k + 1 stretches in beads, never two in a row.
+   - *k + 1 stretches.* Hubs and stretches alternate. Each inner stretch takes the bead between its two hubs, so the
+     hubs come in the order of the ring, say h₁, ..., h_k, and B_k is left for the ends. If s and t are both in B_k,
+     they are joined. If only s is, t is in B_{k−1} (it is next to h_k). Then s is joined to h_k and t to
+     the vertex before h_k, which is in B_{k−1} too: a crossing. The case of t is the same.
+   - *k stretches, a hub at one end.* The hubs come in the order of the ring again, the other end is in the bead
+     left, and that bead is joined to the first hub: the ends are joined.
+   - *k stretches, two hubs g, g' in a row.* The hubs before and after form two arcs of the ring. The ends s and t
+     are in the two beads left, which lie between the arcs. The bead of s touches the first hub of the path, so
+     its other hub is an end of the second arc; the bead of t touches the last hub, so its other hub is an
+     end of the first. When both arcs have two hubs or more, s is thus joined to g' and t to g; when an arc
+     has only one hub, both beads touch it, and the same holds. That is a crossing at g, g'.
+2. **With beads of one vertex** there are 2k vertices, and each bead has two neighbours. A Hamiltonian cycle uses
+   all 2k edges at the beads, so there is only one. Each path is one backbite from a path that closes into it, by
+   1, and those are all linked.
+3. **With larger beads**, take away one of two twins at a time (`CrossingProperty.backbiteLinked_of_twins`): by
+   1, every graph on the way has the crossing property.
 
 ## Tried, and where it stopped
 
@@ -475,7 +530,8 @@ repository's history (commit `eca7a25`).
    linked to one with fewer. By hand, a crossing that cuts P at a joint always wins. Two things are missing for
    every J: a reason why so few orders need a crossing (jumps of a fixed number of steps are not enough), and an
    argument for the turned ring when both crossings cut the longest stretch. Another way: only the
-   full graphs are left (46 on 10 vertices). Describe them, and link their paths by hand.
+   full graphs are left (46 on 10 vertices). Describe them, and link their paths by hand, as done for the rings
+   of beads.
 2. **The closure statement.** The step above for Hamiltonian graphs, tested on 267 graphs only; proved when the
    smaller graph has the crossing property.
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph

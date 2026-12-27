@@ -94,6 +94,7 @@ public import MusicConjectures.Paths.BackbiteJointsSix
 public import MusicConjectures.Paths.BackbiteJoints
 public import MusicConjectures.Paths.BackbiteSpread
 public import MusicConjectures.Paths.BackbiteOre
+public import MusicConjectures.Paths.BackbiteTwins
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys
