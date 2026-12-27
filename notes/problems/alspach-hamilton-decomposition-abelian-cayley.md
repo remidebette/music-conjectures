@@ -718,6 +718,19 @@ report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look li
     nor `b`, the graph is that of the three steps `s`, `r`, `t` of another group (`OwnOpposites.lean`,
     `isHamiltonDecomposableInto_iff_of_own_opposites`), so every theorem here applies. Example:
     `ZMod n × ZMod m × ZMod 2 × ZMod 2` with one step round each, `n` and `m` even, 4 or more (known in print, as a product of three cycles).
+    - **Every finite commutative group** (`SquareBundleAll.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_two_own_opposites`): **`±s`, `±r`, `a`, `b`, six
+      different elements, none 0, that generate the group, with `2 a = 0` and `2 b = 0`, give three Hamilton cycles, with no condition on the size.** The items below on
+      this kind of choice came first and are special cases.
+      - *The main step* follows Lemma 6, pp. 6-8, of the preprint of Q. Peng and P. Wu (December 2026, zenodo.25071137), not refereed, of which we know no confirmation. The
+        formal proof and the numbers in it are our own.
+      - *Four neighbours in the quotient by `K`* (`K` is `0`, `a`, `b`, `a + b`). The quotient splits into two Hamilton cycles `C` and `D` (`FourNeighbours.lean`). Cut `D` at one edge:
+        its lift is four paths, and the edges along `a` at one end and along `b` at the other end make them one tour. The other edges are a *strip* along `C`: a circle of squares and four
+        more edges between two fibres (`SquareBundle.lean`, `SquareBundleGroup.lean`).
+      - *A strip splits into two Hamilton cycles* (`SquareBundle.exists_good`), when its two arcs have 2 fibres or more and not both 2. A gap with both colours can take two more squares: the
+        first one leads the edges of each colour to other places, the second one leads them back. So 128 starts with arcs of 2 to 4 fibres serve for all sizes.
+      - *The classes of `s` and `r` equal or opposite*: `TwoOwnOpposites.lean`, from 12 elements.
+      - *A class that is its own opposite*, that of `r`, say: `r`, `a`, `b` reach 8 elements. `SmallTurnGroups.lean` serves for an index of 3 or more, and the kernel checks the 27 cases of 8 and 16
+        elements.
     - *Every group of `4 n` elements, `n` odd and 7 or more* (`FibreOdd.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_odd`): **`±s`, `±r`, `a`, `b`, six
       different elements that generate the group, give three Hamilton cycles.** Let `K` be `0`, `a`, `b`, `a + b`. The proof is our own:
       - The graph of the quotient by `K` has four neighbours. By the theorem of Bermond, Favaron and Maheo (above, in Lean in `FourNeighbours.lean`)

@@ -211,6 +211,9 @@ public import MusicConjectures.Paths.SmallTurnStocks8
 public import MusicConjectures.Paths.SmallTurnStocks9
 public import MusicConjectures.Paths.SmallTurnStocks10
 public import MusicConjectures.Paths.SmallTurnGroups
+public import MusicConjectures.Paths.SquareBundle
+public import MusicConjectures.Paths.SquareBundleGroup
+public import MusicConjectures.Paths.SquareBundleAll
 public import MusicConjectures.Paths.FourOwnSteps
 public import MusicConjectures.Paths.FourOwnStocks1
 public import MusicConjectures.Paths.FourOwnStocks2

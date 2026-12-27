@@ -83,16 +83,7 @@ theorem isHamiltonDecomposableInto_of_differ [Finite A] {s r a b : A} (ha : a + 
     · exact m _ (by simp)
   obtain ⟨n, hn, ⟨c, hc⟩, bij⟩ := layers ha hb a0 b0 ab gen'
   obtain ⟨T, good, k, rfl⟩ := exists_turn x c hx (n := n) (by omega)
-  have apart : Apart ![s, r] a b := by
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at six
-    have s0 : s ≠ 0 := by rintro rfl; simp at six
-    have r0 : r ≠ 0 := by rintro rfl; simp at six
-    refine ⟨?_, ?_, ?_, ?_, a0, b0, ab⟩
-    · rintro ⟨i, d⟩ ⟨j, d'⟩ h
-      fin_cases i <;> fin_cases j <;> cases d <;> cases d' <;> simp at h ⊢ <;> tauto
-    all_goals intro i; fin_cases i
-    exacts [s0, r0, ⟨six.1.2.2.2.1, six.2.1.2.2.1⟩, ⟨six.2.2.1.2.1, six.2.2.2.1.1⟩,
-      ⟨six.1.2.2.2.2, six.2.1.2.2.2⟩, ⟨six.2.2.1.2.2, six.2.2.2.1.2⟩]
+  have apart := Apart.of_nodup a0 b0 six
   obtain ⟨Q, hQ, turn⟩ := exists_round ha hb bij fun l p => by
     change _ = l.1 • s + 0 + spot a b p
     rw [add_zero]

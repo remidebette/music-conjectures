@@ -183,6 +183,53 @@ theorem not_small {r : A} (six : Apart ![s, r] a b) {both : Bool} (hr : r = both
   have := @six.steps (1, true) (1, false) (eq_neg_of_add_eq_zero_left h2)
   simp at this
 
+/-- **The six neighbours, seen in the layers**: when `n` layers up is the first layer moved by `σ`,
+the places of the layers are the group, and three permutations move them as `layerSteps` says. -/
+theorem exists_layer_moves [Finite A] {r : A} (ha : a + a = 0) (hb : b + b = 0)
+    (six : Apart ![s, r] a b) {both : Bool} (hr : r = both.toNat • s + x)
+    (hx : (k + 1) • x = spot a b w) {n : ℕ} (hn : 0 < n)
+    {σ : Equiv.Perm (Fin (k + 1) × Fin 4)}
+    (close : ∀ p, spotAt s x a b n p = spotAt s x a b 0 (σ p))
+    (card : Nat.card A = n * ((k + 1) * 4)) (gen : AddSubgroup.closure {s, r, a, b} = ⊤) :
+    (Function.Bijective fun z : Fin n × (Fin (k + 1) × Fin 4) => spotAt s x a b z.1 z.2) ∧
+      ∃ P : Fin 3 → Equiv.Perm A,
+        (∀ l < n, ∀ i p, P i (spotAt s x a b l p) =
+          spotAt s x a b (l + (rising both i).toNat) (layerSteps k w i p)) ∧
+        (∀ y y', (circulantGraph {s, r, a, b}).Adj y y' ↔ ∃ m, y' = move P y m) ∧
+        ∀ y, Function.Injective (move P y) := by
+  have up : ∀ l (p : Fin (k + 1) × Fin 4), spotAt s x a b l p + s = spotAt s x a b (l + 1) p :=
+    fun l p => by simp only [spotAt, succ_nsmul]; abel
+  have side : ∀ l (p : Fin (k + 1) × Fin 4),
+      spotAt s x a b l p + r = spotAt s x a b (l + both.toNat) (shift k w p) := fun l p => by
+    rw [spotAt_shift ha hb hx, hr]
+    simp only [spotAt, add_nsmul]
+    abel
+  have bij := bijective_of_layers hn close gen 0 (by simp [spotAt, spot]) (by
+    rintro u (rfl | rfl | rfl | rfl) l hl p
+    · exact ⟨l + 1, hl, p, up l p⟩
+    · exact ⟨l + both.toNat, by cases both <;> simp <;> omega, _, side l p⟩
+    · exact ⟨l, hl.le, _, (spotAt_inner ha hb l p 1).symm⟩
+    · exact ⟨l, hl.le, _, (spotAt_inner ha hb l p 2).symm⟩) (by rw [card]; simp)
+  obtain ⟨Q, hQ, turn⟩ := exists_round (ι := Fin n × Fin (k + 1)) ha hb
+    (f := fun z => spotAt s x a b z.1.1 (z.1.2, z.2))
+    (bij.comp (Equiv.prodAssoc _ _ _).bijective) fun i p => by
+      simp only [spotAt]
+      change _ = _ + 0 + _
+      rw [add_zero]
+  let P : Fin 3 → Equiv.Perm A := ![Equiv.addRight s, Equiv.addRight r, Q]
+  have mv := moves ha hb six turn (P := P) (fun i => by fin_cases i <;> rfl) rfl
+  have e : ({s, r, a, b} : Set A) = Set.range ![s, r] ∪ {a, b} := by
+    ext y
+    simp only [Matrix.range_cons, Matrix.range_empty, Set.mem_insert_iff, Set.mem_singleton_iff,
+      Set.mem_union, Set.mem_empty_iff_false]
+    tauto
+  rw [e]
+  refine ⟨bij, P, fun l hl i p => ?_, mv.1, mv.2⟩
+  fin_cases i
+  · exact up l p
+  · exact side l p
+  · exact hQ (⟨l, hl⟩, p.1) p.2
+
 /-- **Small layers, any number of them**: `T` is a start and a block that the kernel has checked. -/
 theorem isHamiltonDecomposableInto_of_turn [Finite A] {r : A} (ha : a + a = 0) (hb : b + b = 0)
     (six : Apart ![s, r] a b) {both : Bool} (hr : r = both.toNat • s + x)
@@ -200,39 +247,10 @@ theorem isHamiltonDecomposableInto_of_turn [Finite A] {r : A} (ha : a + a = 0) (
     rw [(inv_perm _ q).1, spotAt_closing ha hb hx, ← hs, leaving, ← pow_mul, spotAt_pow ha hb hx]
     simp only [spotAt, zero_nsmul]
     abel
-  have up : ∀ l (p : Fin (k + 1) × Fin 4), spotAt s x a b l p + s = spotAt s x a b (l + 1) p :=
-    fun l p => by simp only [spotAt, succ_nsmul]; abel
-  have side : ∀ l (p : Fin (k + 1) × Fin 4),
-      spotAt s x a b l p + r = spotAt s x a b (l + both.toNat) (shift k w p) := fun l p => by
-    rw [spotAt_shift ha hb hx, hr]
-    simp only [spotAt, add_nsmul]
-    abel
-  have bij := bijective_of_layers hn close gen 0 (by simp [spotAt, spot]) (by
-    rintro u (rfl | rfl | rfl | rfl) l hl p
-    · exact ⟨l + 1, hl, p, up l p⟩
-    · exact ⟨l + both.toNat, by cases both <;> simp <;> omega, _, side l p⟩
-    · exact ⟨l, hl.le, _, (spotAt_inner ha hb l p 1).symm⟩
-    · exact ⟨l, hl.le, _, (spotAt_inner ha hb l p 2).symm⟩) (by rw [card]; simp)
-  obtain ⟨Q, hQ, turn⟩ := exists_round (ι := Fin (T.n + m * T.d) × Fin (k + 1)) ha hb
-    (f := fun z => spotAt s x a b z.1.1 (z.1.2, z.2))
-    (bij.comp (Equiv.prodAssoc _ _ _).bijective) fun i p => by
-      simp only [spotAt]
-      change _ = _ + 0 + _
-      rw [add_zero]
-  let P : Fin 3 → Equiv.Perm A := ![Equiv.addRight s, Equiv.addRight r, Q]
-  have mv := moves ha hb six turn (P := P) (fun i => by fin_cases i <;> rfl) rfl
-  have e : ({s, r, a, b} : Set A) = Set.range ![s, r] ∪ {a, b} := by
-    ext y
-    simp only [Matrix.range_cons, Matrix.range_empty, Set.mem_insert_iff, Set.mem_singleton_iff,
-      Set.mem_union, Set.mem_empty_iff_false]
-    tauto
-  rw [e]
-  refine good.isHamiltonDecomposableInto (P := P) (turns_leaving hk (not_small six hr hx))
-    (leaving_closing both j v) m (spotAt s x a b) bij close (fun l hl i p => ?_) mv.1 mv.2
-  fin_cases i
-  · exact up l p
-  · exact side l p
-  · exact hQ (⟨l, hl⟩, p.1) p.2
+  obtain ⟨bij, P, hP, hG, inj⟩ := exists_layer_moves ha hb six hr hx hn
+    (σ := closing k w j v * (leaving k w both ^ m)⁻¹) close card gen
+  exact good.isHamiltonDecomposableInto (P := P) (turns_leaving hk (not_small six hr hx))
+    (leaving_closing both j v) m (spotAt s x a b) bij close hP hG inj
 
 /-! ### All the starts and blocks that are needed -/
 
