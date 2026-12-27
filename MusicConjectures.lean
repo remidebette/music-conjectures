@@ -248,6 +248,9 @@ public import MusicConjectures.Paths.PrimeSymmetricChords
 public import MusicConjectures.Paths.FairSquares
 public import MusicConjectures.Paths.FairLineMix
 public import MusicConjectures.Paths.FairFewSteps
+public import MusicConjectures.Paths.FairSquaresCheck
+public import MusicConjectures.Paths.Data.SquareTreeData
+public import MusicConjectures.Paths.FairSquaresFive
 public import MusicConjectures.Paths.FairTriads
 public import MusicConjectures.Paths.FairClock
 public import MusicConjectures.Paths.MoveGraph

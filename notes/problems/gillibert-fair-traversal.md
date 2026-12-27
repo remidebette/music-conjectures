@@ -396,7 +396,8 @@ in N: the smallest is S = {n, c} with n of order p and c of order q, of degree 4
 every class of that line, the case is settled on paper for q = 5, and for every q from some p
 on ("Polygons along a progression" below); it stays open when S holds only some of them, and
 for q ≥ 7 below that p. For these, tours are found case by case over long ranges of p, with
-no proof for every p ("Straight sites in a run along a progression" below).
+no proof for every p ("Straight sites in a run along a progression" below). For q = 5, Lean has
+every generating set for the primes p < 5000 with p ≡ 1 mod 3 ("Joins that need no count").
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
 are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is counted edge by edge).
@@ -601,7 +602,8 @@ blocks at once, which is what a cut in another direction of the grid amounts to)
 cases that do shrink, no property of the smaller order is known yet that both allows the block
 to be put back and holds again afterwards.
 
-*A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
+*A weaker target for q ≥ 5 (the mixing is in Lean, `Paths/FairLineMix.lean`; no construction for
+every p yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
 on the line (m ≤ (q − 1)/2), mixing the paths through N first with other Hamiltonian paths of
 Cay(G; n, c) balances the colours as soon as those paths have a share of n-edges at most
@@ -745,7 +747,7 @@ show there that a hole can be led anywhere (a check of finitely many moves, the 
 every p), and bring the holes together two by two; what the fold by K changes is only where
 the holes start. This is not done.
 
-*Joins that need no count (on paper; the rule by script).* What a square does to the loops
+*Joins that need no count (on paper; the first join in Lean; the rule by script).* What a square does to the loops
 can be read off its four cosets alone. Let the square have level k and the cosets c₀, c₁, c₂,
 c₃ in order around it, and write Lᵢ and Uᵢ for the elements of cᵢ at the levels k and k + 1.
 It gives up the four edges LᵢUᵢ and takes L₀L₁, U₁U₂, L₂L₃ and U₃U₀. Without the four edges
@@ -794,6 +796,31 @@ freely on a tree (cosets and squares as its points), a group that acts freely on
 free (J.-P. Serre, *Trees*, Springer, 1980, I §3.3, Theorem 4, p. 27), and two independent
 shifts commute. So a proof cannot lay one repeating tree over the crystal; it has to follow
 this nesting to the place where the fold by K cuts it, and that is open.
+
+*Trees of squares in Lean.* The first join, four different loops, is proved, with what it gives:
+
+- `Paths/FairSquares.lean`: a tree of squares over all the cosets is a Hamiltonian cycle of
+  `mulCayley {n, c}` with four edges of n for each square
+  (`IsSquareTree.exists_isHamiltonianCycle`). A tree is built square by square, each new one with
+  its four cosets in four different trees. The only condition is that no edge of c is given up
+  twice: an edge of n taken twice would have both ends in one tree already.
+- `Paths/FairLineMix.lean`, `Paths/FairFewSteps.lean`: if for every r ≠ 1 with r^q = 1 there is
+  such a tree for r or for 1/r, every generating set of G is fair, not only {n, c}
+  (`fair_order_pq_of_squareTrees`). A tree has (p − 1)/3 squares, so p ≡ 1 (mod 3) and the share
+  of n is always small enough. The mixing is the one used for the turning orders.
+- `Paths/FairSquaresCheck.lean`, `Paths/FairSquaresFive.lean`: a test of a list of squares by the
+  kernel, in one pass, and the lists for q = 5 and the 80 primes p < 5000 with p ≡ 1 (mod 3) and
+  p ≡ 1 (mod 5), printed by `scripts/fair_pq_join.py lean`. So every generating set of every
+  non-abelian group of order 5p is fair for p < 5000, p ≡ 1 (mod 3)
+  (`fair_order_five_mul_prime`): 72 orders beyond the 2000 of the turning orders, from
+  2105 = 5 · 421 to 24755 = 5 · 4951. The bound is a choice (the tables take 0.5 MB, the check
+  72 s and 4.3 GB on the maintainer's machine); this is a list of cases, not a rule for every p.
+
+For p ≡ 2 (mod 3) no tree of squares covers the cosets, and the join "two" is needed: a tree with
+the same colour at two opposite cosets of a square, and a second tree with the other two. It is
+not in Lean. It asks for the colours (in which direction the loop of a tree passes each coset),
+kept through the joins, for the join of two loops at two edges each, and for a test that follows
+two trees and their colours.
 
 *A search for a repeating pattern (by script; nothing that fills the crystal).* Three things
 were tried to turn the rule into a pattern laid down in advance.

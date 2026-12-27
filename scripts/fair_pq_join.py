@@ -41,6 +41,13 @@ Usage:
         the cell is made of the points of the crystal reached first from 0, and a square is
         inside when its four cosets are four points of the cell at the corners of a square
         of the crystal. Nothing then has to fit across the fold.
+    python3 scripts/fair_pq_join.py tree Q LO HI
+        the same cases with p = 1 mod 3: a tree of squares over all the cosets by "four" alone,
+        the same rule working from the smallest piece, so fast enough for p in the thousands.
+        Each tree is put in the order in which a square has one coset already reached and three
+        new ones, tested in that order, and its loops counted.
+    python3 scripts/fair_pq_join.py lean Q LO HI > MusicConjectures/Paths/Data/SquareTreeData.lean
+        these trees as a Lean module, tested again by the kernel in FairSquaresFive.lean.
 
 What it shows:
     check 5 11 200     20 cases, 646 joins, every count as the join says
@@ -51,6 +58,8 @@ What it shows:
     join 13 53 400     30 cases: one piece in 30, all with the order 0
     cell 5 200 700     40 cases: less than half of the squares lie inside the cell (1484 of
                        3455 for p = 691), and between 8 and 93 pieces are left, never one
+    tree 5 11 5000     160 cases: a tree over all the cosets in 160 (6 s)
+    tree 7 29 1500     57 cases: in 57
 In all 229 cases of `join` the cycle is a tree of squares over all the cosets when p = 1 modulo 3, and two
 trees joined by one square of the kind "two" when p = 2 modulo 3: so (p - 1)/3 or (p + 1)/3
 squares, four edges of n each, within the bound 2(pq - 1)/(q + 1) of the line. It is a rule
@@ -58,9 +67,12 @@ that works where it was tried, not a proof that it always does. `cell` shows tha
 across the fold are needed: at these sizes a cell is mostly edge.
 """
 
+import heapq
+import math
 import sys
 from collections import deque
 
+from fair_pq_arith import elements_of_order, primes_with_q
 from fair_pq_crystal import Factor, cases
 
 
@@ -233,11 +245,162 @@ def cell(q, lo, hi):
     print(f"{total} cases: one piece in {one}; between {least} and {most} pieces left")
 
 
+def square_tree(p, q, r, orders=40):
+    """A tree of squares over all the cosets, by the rule above with the sure join "four" only: the
+    squares (b, k) in an order in which each has exactly one coset already reached from the
+    coset 0. None when the first `orders` orders all fail. The pieces wait in a heap, so that
+    only the squares through the smallest one are looked at."""
+    factor = Factor(p, q, r)
+    for order in range(orders):
+        piece, members = list(range(p)), {a: [a] for a in range(p)}
+        cut = [[False] * q for _ in range(p)]
+        heap = [(1, a) for a in range(p)]
+        aside, squares = [], []
+        while heap and len(members) > 1:
+            size, i = heapq.heappop(heap)
+            if i not in members or len(members[i]) != size:
+                continue
+            best = None
+            for a in members[i]:
+                for b, k in factor.through(a):
+                    corners = factor.corners(b, k)
+                    if len({piece[c] for c in corners}) < 4 or any(cut[c][k] for c in corners):
+                        continue
+                    tie = (b * 7919 + k * 104729 + order * 15485863) % 1000003
+                    key = (sum(len(members[piece[c]]) for c in corners), tie, b, k)
+                    if best is None or key < best:
+                        best = key
+            if best is None:
+                aside.append((size, i))
+                continue
+            b, k = best[2:]
+            corners = factor.corners(b, k)
+            ids = [piece[c] for c in corners]
+            largest = max(ids, key=lambda j: len(members[j]))
+            for c in corners:
+                cut[c][k] = True
+            for j in ids:
+                if j != largest:
+                    for a in members[j]:
+                        piece[a] = largest
+                    members[largest] += members.pop(j)
+            squares.append((b, k))
+            heapq.heappush(heap, (len(members[largest]), largest))
+            while aside:
+                heapq.heappush(heap, aside.pop())
+        if len(members) == 1:
+            break
+    else:
+        return None
+    at = [[] for _ in range(p)]
+    for j, square in enumerate(squares):
+        for c in factor.corners(*square):
+            at[c].append(j)
+    reached, placed, queue, rooted = {0}, set(), deque([0]), []
+    while queue:
+        for j in at[queue.popleft()]:
+            if j not in placed:
+                placed.add(j)
+                rooted.append(squares[j])
+                for c in factor.corners(*squares[j]):
+                    if c not in reached:
+                        reached.add(c)
+                        queue.append(c)
+    return rooted
+
+
+def is_square_tree(p, q, r, rooted):
+    """The test the Lean kernel makes: each square has one coset already reached, whose edge of c
+    at that level is not given up, and three new ones; and all the cosets are reached."""
+    factor = Factor(p, q, r)
+    reached = {0}
+    for b, k in rooted:
+        corners = factor.corners(b, k)
+        old = [c for c in corners if c in reached]
+        if len(set(corners)) != 4 or len(old) != 1 or factor.cut[old[0]][k]:
+            return False
+        factor.exchange(b, k)
+        reached.update(corners)
+    return len(reached) == p and factor.loops() == 1
+
+
+def tree(q, lo, hi):
+    total = one = 0
+    for p, r in cases(q, lo, hi):
+        if p % 3 != 1:
+            continue
+        rooted = square_tree(p, q, r)
+        total += 1
+        if rooted is None:
+            print(p, r, "no tree found", flush=True)
+            continue
+        assert is_square_tree(p, q, r, rooted) and 3 * len(rooted) + 1 == p
+        one += 1
+    print(f"{total} cases with p = 1 mod 3: a tree of squares over all the cosets in {one}")
+
+
+HEADER = """module
+
+public import Mathlib.Data.Nat.Notation
+
+/-!
+# Trees of squares over all the cosets, as data
+
+Printed by `scripts/fair_pq_join.py lean {q} {lo} {hi}` (each tree found and tested there first);
+tested by the kernel in `MusicConjectures.Paths.FairSquaresFive`. The entry `(p, A)` is for the
+prime `p`, with `q = {q}`: `A` has a pair `(r, T)` for each residue `r` of order `{q}` modulo `p`,
+one of `r`, `1/r`. `T` lists the squares in an order in which each has one coset already reached and
+three new ones; a number of `T` holds several squares, `b q + k + 1` for the one of level `k` and
+base `b`, as its digits in base `p q + 1`, the last first (`FairOrderPQ.unpack`).
+
+Ours (no source): the tables.
+-/
+
+@[expose] public section
+
+namespace SquareTreeData
+"""
+
+
+def lean(q, lo, hi, share=12):
+    """The Lean module: the primes in groups of `share`, one list for each group."""
+    primes = [p for p in primes_with_q(q, lo, hi) if p % 3 == 1]
+    print(HEADER.format(q=q, lo=lo, hi=hi))
+    for g in range(0, len(primes), share):
+        group = primes[g:g + share]
+        entries = []
+        for p in group:
+            r1 = elements_of_order(p, q)[0]
+            base = p * q + 1
+            per = min(64, int(4 * 84 / math.log2(base)))
+            trees = []
+            for i in range(1, (q + 1) // 2):
+                r = pow(r1, i, p)
+                rooted = square_tree(p, q, r)
+                assert rooted is not None and is_square_tree(p, q, r, rooted), (p, r)
+                numbers = []
+                for j in range(0, len(rooted), per):
+                    t = 0
+                    for b, k in reversed(rooted[j:j + per]):
+                        t = t * base + b * q + k + 1
+                    numbers.append(f"      {t:#x}")
+                trees.append(f"    ({r}, [\n" + ",\n".join(numbers) + "])")
+            entries.append(f"  ({p}, [\n" + ",\n".join(trees) + "])")
+        print(f"/-- Trees of squares for the primes from {group[0]} to {group[-1]}. -/")
+        print(f"def trees{g // share + 1} : List (ℕ × List (ℕ × List ℕ)) := [\n" + ",\n".join(entries) + "]\n")
+    print("end SquareTreeData")
+
+
 if __name__ == "__main__":
     mode, q, lo, hi = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
     if mode == "check":
         check(q, lo, hi)
     elif mode == "cell":
         cell(q, lo, hi)
+    elif mode == "tree":
+        tree(q, lo, hi)
+    elif mode == "lean":
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        lean(q, lo, hi)
     else:
         join(q, lo, hi, int(sys.argv[5]) if len(sys.argv) > 5 else 40)
