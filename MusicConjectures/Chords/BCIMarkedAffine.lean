@@ -39,6 +39,104 @@ def UnitOnClasses (M : ℕ) : Prop :=
     (∀ r s, r ≠ s → S (β r - β s) = S (β (r - s) - β 0)) →
       ∃ t, t ≠ 0 ∧ ∀ r, r ≠ 0 → S r = S (β (t * r) - β 0)
 
+/-- A group of permutations of `ZMod M`, `M` prime, whose order is a power of `M` and that holds the
+translation by 1 has only translations. -/
+theorem le_zpowers_of_isPGroup {M : ℕ} (hM : M.Prime) {Q : Subgroup (Equiv.Perm (ZMod M))}
+    (hQ : IsPGroup M Q) (hcQ : Equiv.addRight 1 ∈ Q) :
+    Q ≤ Subgroup.zpowers (Equiv.addRight (1 : ZMod M)) := by
+  have : Fact M.Prime := ⟨hM⟩
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hQ
+  have h1 : ¬ M ^ 2 ∣ Nat.card Q :=
+    not_sq_dvd_card hM (by rw [Nat.card_zmod]; have := hM.pos; omega) Q
+  have h2 : k < 2 := not_le.1 fun h => h1 (hk ▸ pow_dvd_pow M h)
+  refine (Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hcQ) ?_).ge
+  rw [Nat.card_zpowers, orderOf_eq_prime (isFullCycle_addRight_one M).pow_eq_one fun h =>
+    one_ne_zero (α := ZMod M) (by simpa using DFunLike.congr_fun h 0), hk]
+  exact (Nat.pow_le_pow_right hM.pos (Nat.lt_succ_iff.1 h2)).trans (pow_one M).le
+
+/-- **Coloured webs on a prime number of points.** Let `τ` and `τ'` colour `ZMod M`, `M` prime, `τ`
+without period. If two permutations `α`, `β` carry the colour of each difference `z - y` to that of
+`β z - α y`, then `τ'` is `τ` after an affine map. This is Babai's lemma for the group of the pairs
+`(g, h)` that keep the colours; without period the first component gives the second. -/
+theorem exists_affine_of_coloured {M : ℕ} (hM : M.Prime) {C : Type*} {τ τ' : ZMod M → C}
+    (hτ : ∀ p, (∀ r, τ (r + p) = τ r) → p = 0) {α β : Equiv.Perm (ZMod M)}
+    (h : ∀ y z, τ' (β z - α y) = τ (z - y)) :
+    ∃ t s : ZMod M, t ≠ 0 ∧ ∀ r, τ' (t * r + s) = τ r := by
+  have : Fact M.Prime := ⟨hM⟩
+  let G : Subgroup (Equiv.Perm (ZMod M) × Equiv.Perm (ZMod M)) :=
+    { carrier := {g | ∀ y z, τ (g.2 z - g.1 y) = τ (z - y)}
+      one_mem' := fun _ _ => rfl
+      mul_mem' := fun {g g'} hg hg' y z => (hg _ _).trans (hg' y z)
+      inv_mem' := fun {g} hg y z => by simpa using (hg (g.1⁻¹ y) (g.2⁻¹ z)).symm }
+  set c : Equiv.Perm (ZMod M) := Equiv.addRight 1 with hc
+  have hc1 : ∀ x, c x = x + 1 := fun _ => rfl
+  have hcM : c ^ M = 1 := (isFullCycle_addRight_one M).pow_eq_one
+  have hcpow : ∀ a : Equiv.Perm (ZMod M), (a⁻¹ * c * a) ^ M = 1 := fun a => by
+    have := conj_pow (a := a⁻¹) (b := c) (i := M)
+    rw [inv_inv] at this
+    rw [this, hcM]; group
+  have hcG : (c, c) ∈ G := fun y z => by simp only [hc1, add_sub_add_right_eq_sub]
+  have hcG' : (α⁻¹ * c * α, β⁻¹ * c * β) ∈ G := fun y z => by
+    have e : ∀ (a : Equiv.Perm (ZMod M)) x, a ((a⁻¹ * c * a) x) = a x + 1 := fun a x => by
+      simp [hc1]
+    rw [← h, e, e, add_sub_add_right_eq_sub, h]
+  -- Sylow, in `G`
+  have hcyc : IsPGroup M (Subgroup.zpowers (⟨(c, c), hcG⟩ : G)) :=
+    IsPGroup.of_card_dvd_pow (n := 1) (by
+      rw [Nat.card_zpowers, pow_one]
+      exact orderOf_dvd_of_pow_eq_one (Subtype.ext (Prod.ext hcM hcM)))
+  obtain ⟨P, hP⟩ := hcyc.exists_le_sylow
+  obtain ⟨x, hx⟩ := P.exists_isConj_of_orderOf_dvd_pow
+    (g := ⟨(α⁻¹ * c * α, β⁻¹ * c * β), hcG'⟩) (n := 1) (by
+      rw [pow_one]
+      exact orderOf_dvd_of_pow_eq_one (Subtype.ext (Prod.ext (hcpow α) (hcpow β))))
+  obtain ⟨g, hg⟩ := isConj_iff.1 hx.symm
+  let f : G →* Equiv.Perm (ZMod M) := (MonoidHom.fst _ _).comp G.subtype
+  have hcP : (⟨(c, c), hcG⟩ : G) ∈ (P : Subgroup G) := hP (Subgroup.mem_zpowers _)
+  obtain ⟨z, hz⟩ := le_zpowers_of_isPGroup hM (P.isPGroup.map f) ⟨_, hcP, rfl⟩
+    (Subgroup.mem_map_of_mem f x.2)
+  obtain ⟨t, ht⟩ := exists_pow_eq_zpow c z
+  have hg1 : c ^ t = g.1.1 * (α⁻¹ * c * α) * g.1.1⁻¹ :=
+    (ht.trans hz).trans (congrArg (fun w : G => w.1.1) hg).symm
+  -- the second component is the same translation
+  have hg2 : c ^ t = g.1.2 * (β⁻¹ * c * β) * g.1.2⁻¹ := by
+    set w := g.1.2 * (β⁻¹ * c * β) * g.1.2⁻¹ with hw
+    have hwG : (c ^ t, w) ∈ G := by
+      have h1 := G.mul_mem (G.mul_mem g.2 hcG') (G.inv_mem g.2)
+      rw [hg1]
+      exact h1
+    ext1 x
+    have h1 : ∀ r, τ (r + (w x - (x + t))) = τ r := fun r => by
+      have h2 := hwG (x - r) x
+      have h3 : (c ^ t) (x - r) = x - r + t := by rw [hc, addRight_one_pow, nsmul_one]
+      change τ (w x - (c ^ t) (x - r)) = _ at h2
+      rw [h3, sub_sub_cancel] at h2
+      rw [← h2]; congr 1; ring
+    rw [hc, addRight_one_pow, nsmul_one]
+    exact (sub_eq_zero.1 (hτ _ h1)).symm
+  -- both maps are affine, with the multiplier `t`
+  have key : ∀ a k : Equiv.Perm (ZMod M), c ^ t = k * (a⁻¹ * c * a) * k⁻¹ →
+      ∀ m : ℕ, a (k⁻¹ (m * t)) = a (k⁻¹ 0) + m := fun a k hk m => by
+    have h1 : ∀ x, a (k⁻¹ (x + t)) = a (k⁻¹ x) + 1 := fun x => by
+      have h2 : x + t = k (a⁻¹ (c (a (k⁻¹ x)))) := by
+        rw [← nsmul_one, ← addRight_one_pow, ← hc, hk]; rfl
+      rw [h2]; simp [hc1]
+    induction m with
+    | zero => simp
+    | succ m ih => rw [Nat.cast_succ, add_mul, one_mul, h1, ih, add_assoc]
+  have ht0 : (t : ZMod M) ≠ 0 := fun h0 => by
+    have h1 := key α g.1.1 hg1 1
+    rw [h0, mul_zero, Nat.cast_one] at h1
+    simp at h1
+  refine ⟨(t : ZMod M)⁻¹, β (g.1.2⁻¹ 0) - α (g.1.1⁻¹ 0), inv_ne_zero ht0, fun r => ?_⟩
+  have h1 := key β g.1.2 hg2 (r * (t : ZMod M)⁻¹).val
+  rw [ZMod.natCast_zmod_val, inv_mul_cancel_right₀ ht0] at h1
+  have h2 := G.inv_mem g.2 0 r
+  calc _ = τ' (β (g.1.2⁻¹ r) - α (g.1.1⁻¹ 0)) := by rw [h1]; congr 1; ring
+    _ = τ (g.1.2⁻¹ r - g.1.1⁻¹ 0) := h _ _
+    _ = τ (r - 0) := h2
+    _ = τ r := by rw [sub_zero]
+
 /-- **Digraphs on a prime number of points.** The translation by 1 and its copy by `β` generate Sylow
 subgroups of the group of the digraph. This is the case of prime order of a lemma of L. Babai,
 Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336. -/
@@ -67,17 +165,7 @@ theorem unitOnClasses_of_prime {M : ℕ} (hM : M.Prime) : UnitOnClasses M := by
       have := conj_pow (a := β⁻¹) (b := c) (i := M)
       rw [inv_inv] at this
       rw [pow_one, this, hcM]; group)
-  -- `Q` has `M` elements
-  have hQc : Q ≤ Subgroup.zpowers c := by
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hQ
-    have h1 : ¬ M ^ 2 ∣ Nat.card Q :=
-      not_sq_dvd_card hM (by rw [Nat.card_zmod]; have := hM.pos; omega) Q
-    have h2 : k < 2 := not_le.1 fun h => h1 (hk ▸ pow_dvd_pow M h)
-    refine (Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hcQ) ?_).ge
-    rw [Nat.card_zpowers, orderOf_eq_prime hcM fun h => one_ne_zero (α := ZMod M)
-      (by have := DFunLike.congr_fun h 0; simp [hc1] at this), hk]
-    exact (Nat.pow_le_pow_right hM.pos (Nat.lt_succ_iff.1 h2)).trans (pow_one M).le
-  obtain ⟨z, hz⟩ := hQc hgQ
+  obtain ⟨z, hz⟩ := le_zpowers_of_isPGroup hM hQ hcQ hgQ
   obtain ⟨t, ht⟩ := exists_pow_eq_zpow c z
   -- `γ = β g⁻¹` is affine
   have hγ : ∀ x, β (g⁻¹ (x + t)) = β (g⁻¹ x) + 1 := fun x => by

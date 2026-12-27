@@ -202,6 +202,7 @@ public import MusicConjectures.Chords.BCIOfSolvable
 public import MusicConjectures.Chords.BCINumbers
 public import MusicConjectures.Chords.BCIMarkedNotes
 public import MusicConjectures.Chords.BCIMarkedAffine
+public import MusicConjectures.Chords.BCITypedChords
 public import MusicConjectures.Chords.BCINotePairs
 public import MusicConjectures.Chords.BCIConference
 public import MusicConjectures.Chords.BCIConferenceSixty
