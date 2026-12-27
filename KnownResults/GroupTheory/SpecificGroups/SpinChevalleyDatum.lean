@@ -207,6 +207,36 @@ def chevalleyDatumPointsEquiv (A : Type v) [CommRing A] :
     (chevalleyDatum n hn ht).points A ≃* points n hn A :=
   MulEquiv.subgroupCongr (chevalleyDatum_points n hn ht A)
 
+theorem chevalleyDatum_weightLattice : (chevalleyDatum n hn ht).weightLattice = ⊤ :=
+  (chevalleyDatum n hn ht).weightLattice_def.trans (span_range_basisWeight_eq_top n)
+
+/-- The isomorphism carries the root subgroups of the simple roots to the first half of Tau Ceti's
+numbered root subgroups. -/
+theorem chevalleyDatumPointsEquiv_rootSubgroupPoints_simpleIndex
+    (i : Fin (DynkinType.D n).rank) (A : Type v) [CommRing A] (u : Multiplicative A) :
+    chevalleyDatumPointsEquiv n hn ht A
+      ((chevalleyDatum n hn ht).rootSubgroupPoints ((DynkinType.D n).simpleIndex ht i) A u) =
+      rootSubgroupPoints n hn (.inl i) A u := by
+  refine Subtype.ext (((chevalleyDatum n hn ht).coe_rootSubgroupPoints_simpleIndex i A u).trans
+    (Eq.trans ?_ (coe_rootSubgroupPoints n hn (.inl i) A u).symm))
+  exact kostantRootSubgroupMatrix_eq_of_operator_eq
+    _ _ _ _ _ _ _ _ _ _ _ _ _ _ (pinnedRep_ι_rootGenerator n hn ht (.inl i)) _
+
+/-- The isomorphism carries the root subgroups of the negatives of the simple roots to the second
+half of Tau Ceti's numbered root subgroups. -/
+theorem chevalleyDatumPointsEquiv_rootSubgroupPoints_neg_simpleIndex
+    (i : Fin (DynkinType.D n).rank) (A : Type v) [CommRing A] (u : Multiplicative A) :
+    chevalleyDatumPointsEquiv n hn ht A
+      ((chevalleyDatum n hn ht).rootSubgroupPoints
+        (((DynkinType.D n).simplyConnectedRootDatum ht).reflectionPerm
+          ((DynkinType.D n).simpleIndex ht i) ((DynkinType.D n).simpleIndex ht i)) A u) =
+      rootSubgroupPoints n hn (.inr i) A u := by
+  refine Subtype.ext
+    (((chevalleyDatum n hn ht).coe_rootSubgroupPoints_reflectionPerm_simpleIndex i A u).trans
+      (Eq.trans ?_ (coe_rootSubgroupPoints n hn (.inr i) A u).symm))
+  exact kostantRootSubgroupMatrix_eq_of_operator_eq
+    _ _ _ _ _ _ _ _ _ _ _ _ _ _ (pinnedRep_ι_rootGenerator n hn ht (.inr i)) _
+
 theorem chevalleyDatumPointsEquiv_frobenius (p k : ℕ) (A : Type v) [CommRing A] [ExpChar A p]
     (g : (chevalleyDatum n hn ht).points A) :
     chevalleyDatumPointsEquiv n hn ht A ((chevalleyDatum n hn ht).frobenius p k A g) =

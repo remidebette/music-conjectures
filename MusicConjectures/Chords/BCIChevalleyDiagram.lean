@@ -63,15 +63,20 @@ theorem ofIdx_smul_eq (i : Fin t.numRoots) (x : Fin t.rank → ℤ) :
   rw [RootPairing.weylGroup.ofIdx_smul, ← t.coroot'_simplyConnectedRootDatum_apply ht]
   exact RootPairing.reflection_apply _ _ _
 
-/-- If a type has a root as in `HasSingleBondRoot`, some double coset of `W_j` contains neither 1
-nor a simple reflection. -/
-theorem exists_forall_ne (h : HasSingleBondRoot ht) (hr : 1 < t.rank) (j : Fin t.rank) :
+/-- If `θ` is a root as in `HasSingleBondRoot`, the double coset of `W_j` of `s_θ` or of `s_j s_θ`
+does not meet `W_j` and does not contain `s_j`. -/
+theorem exists_forall_notMem {θ : Fin t.numRoots} {k₀ : Fin t.rank}
+    (hc : ∀ k, 0 < (t.simplyConnectedRootDatum ht).coroot θ k)
+    (h0 : ∀ k ≠ k₀, (t.simplyConnectedRootDatum ht).root θ k = 0) (hr : 1 < t.rank)
+    (j : Fin t.rank) :
     ∃ w : (t.simplyConnectedRootDatum ht).weylGroup,
+      (w = RootPairing.weylGroup.ofIdx _ θ ∨
+        w = simpleReflection ht j * RootPairing.weylGroup.ofIdx _ θ) ∧
       ∀ a ∈ Subgroup.closure (simpleReflection ht '' {j}ᶜ),
       ∀ b ∈ Subgroup.closure (simpleReflection ht '' {j}ᶜ),
-        a * w * b ≠ 1 ∧ ∀ k, a * w * b ≠ simpleReflection ht k := by
+        a * w * b ∉ Subgroup.closure (simpleReflection ht '' {j}ᶜ) ∧
+          a * w * b ≠ simpleReflection ht j := by
   classical
-  obtain ⟨θ, k₀, hc, h0⟩ := h
   set P := t.simplyConnectedRootDatum ht with hP
   let ϖ : Fin t.rank → Fin t.rank → ℤ := fun k => Pi.single k 1
   have hϖ : ∀ k i, ϖ k ⬝ᵥ P.coroot i = P.coroot i k := fun k i => single_one_dotProduct _ _
@@ -112,24 +117,20 @@ theorem exists_forall_ne (h : HasSingleBondRoot ht) (hr : 1 < t.rank) (j : Fin t
       2 * P.RootForm (ϖ j) (w • ϖ j) ≠ 2 * P.RootForm (ϖ j) (ϖ j) - A →
       ∀ a ∈ Subgroup.closure (simpleReflection ht '' {j}ᶜ),
       ∀ b ∈ Subgroup.closure (simpleReflection ht '' {j}ᶜ),
-        a * w * b ≠ 1 ∧ ∀ k, a * w * b ≠ simpleReflection ht k := by
+        a * w * b ∉ Subgroup.closure (simpleReflection ht '' {j}ᶜ) ∧
+          a * w * b ≠ simpleReflection ht j := by
     intro w h1 h2 a ha b hb
     have h3 := hN a ha b hb w
-    refine ⟨fun h => h1 ?_, fun k h => ?_⟩
-    · rw [← h3, h, one_smul]
-    · by_cases hk : k = j
-      · subst hk
-        refine h2 ?_
-        rw [← h3, h, ofIdx_smul_eq, hϖ, t.coroot_simpleIndex ht, Pi.single_eq_same, one_smul,
-          map_sub, mul_sub, e1]
-      · refine h1 ?_
-        rw [← h3, h, (hfix _ (Subgroup.subset_closure ⟨k, hk, rfl⟩)).1]
+    refine ⟨fun h => h1 ?_, fun h => h2 ?_⟩
+    · rw [← h3, (hfix _ h).1]
+    · rw [← h3, h, ofIdx_smul_eq, hϖ, t.coroot_simpleIndex ht, Pi.single_eq_same, one_smul,
+        map_sub, mul_sub, e1]
   have hcj := hc j
   have hpos : 0 < P.coroot θ j ^ 2 * Θ := by positivity
   have hθ : RootPairing.weylGroup.ofIdx P θ • ϖ j = ϖ j - P.coroot θ j • P.root θ := by
     rw [ofIdx_smul_eq, hϖ]
   by_cases hj : j = k₀
-  · refine ⟨RootPairing.weylGroup.ofIdx P θ, key _ ?_ ?_⟩ <;>
+  · refine ⟨RootPairing.weylGroup.ofIdx P θ, .inl rfl, key _ ?_ ?_⟩ <;>
       rw [hθ, map_sub, map_smul, smul_eq_mul]
     · intro h
       linarith [e2 j, mul_assoc (P.coroot θ j) (P.coroot θ j) Θ, congrArg (P.coroot θ j * ·) (e2 j)]
@@ -159,11 +160,25 @@ theorem exists_forall_ne (h : HasSingleBondRoot ht) (hr : 1 < t.rank) (j : Fin t
       rw [← sub_eq_zero.1 h4, map_smul, smul_eq_mul, mul_left_comm, e2 k] at h5
       have := hc k
       exact absurd h5 (by positivity)
-  · refine ⟨simpleReflection ht j * RootPairing.weylGroup.ofIdx P θ, key _ ?_ ?_⟩ <;>
+  · refine ⟨simpleReflection ht j * RootPairing.weylGroup.ofIdx P θ, .inr rfl, key _ ?_ ?_⟩ <;>
       rw [mul_smul, hθ, ofIdx_smul_eq, sub_dotProduct, smul_dotProduct, hϖ,
         t.coroot_simpleIndex ht, dotProduct_single, h0 j hj, Pi.single_eq_same, zero_mul, smul_zero,
         sub_zero, one_smul, map_sub, map_sub, map_smul, smul_eq_mul] <;>
       intro h <;>
       nlinarith [congrArg (P.coroot θ j * ·) (e2 j)]
+
+/-- If a type has a root as in `HasSingleBondRoot`, some double coset of `W_j` contains neither 1
+nor a simple reflection. -/
+theorem exists_forall_ne (h : HasSingleBondRoot ht) (hr : 1 < t.rank) (j : Fin t.rank) :
+    ∃ w : (t.simplyConnectedRootDatum ht).weylGroup,
+      ∀ a ∈ Subgroup.closure (simpleReflection ht '' {j}ᶜ),
+      ∀ b ∈ Subgroup.closure (simpleReflection ht '' {j}ᶜ),
+        a * w * b ≠ 1 ∧ ∀ k, a * w * b ≠ simpleReflection ht k := by
+  obtain ⟨θ, k₀, hc, h0⟩ := h
+  obtain ⟨w, -, hw⟩ := exists_forall_notMem ht hc h0 hr j
+  refine ⟨w, fun a ha b hb => ⟨fun h => (hw a ha b hb).1 (h ▸ one_mem _), fun k h => ?_⟩⟩
+  by_cases hk : k = j
+  · exact (hw a ha b hb).2 (hk ▸ h)
+  · exact (hw a ha b hb).1 (h ▸ Subgroup.subset_closure ⟨k, hk, rfl⟩)
 
 end TauCeti.DynkinType

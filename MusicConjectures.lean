@@ -254,8 +254,12 @@ public import MusicConjectures.Chords.BCIChevalleyLayers
 public import MusicConjectures.Chords.BCIChevalleyLie
 public import MusicConjectures.Chords.BCIChevalleyNonsimple
 public import MusicConjectures.Chords.BCIFixedRootGroups
+public import MusicConjectures.Chords.BCITwistedDiagram
+public import MusicConjectures.Chords.BCITwistedFamily
+public import MusicConjectures.Chords.BCITwistedLie
 public import MusicConjectures.Chords.BCITwistedNonsimple
 public import MusicConjectures.Chords.BCITwistedRootGroups
+public import MusicConjectures.Chords.BCITwistedWeyl
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration

@@ -252,7 +252,8 @@ theorem exists_injective_fixed {α : Fin t.numRoots}
         rw [← weightDegree_root_eq_of_sameCycle ht hσ hγ]
         exact (t.weightDegree_root_pos_iff ht).2 hα) hab
     exact Subtype.ext (ofAdd.injective this)
-  · refine (t.mem_fixedSubgroup_chevalleyGraphAut_comp_frobenius_inf_subsystemPoints_iff_of_cartan_eq_zero
+  · refine
+      (mem_fixedSubgroup_chevalleyGraphAut_comp_frobenius_inf_subsystemPoints_iff_of_cartan_eq_zero
       ht hσ horth p k).2 ⟨a, ?_, rfl⟩
     have h := mem_frobeniusFixedSubring.1 a.2
     rw [pow_mul]
@@ -470,7 +471,8 @@ noncomputable def scRootGroups :
   (t.scChevalleyDatum ht).rootGroupsOf K (fun _ => ⟨1, by simp⟩) (Nat.zero_le _)
 
 theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
-    (twistedFixedPointData ht hσ p k K horth hq).FoldedRootGroups (scRootGroups ht K) p (p ^ k) where
+    (twistedFixedPointData ht hσ p k K horth hq).FoldedRootGroups (scRootGroups ht K) p
+      (p ^ k) where
   map_V {x} hx := by
     have hle : (t.scChevalleyDatum ht).subsystemPoints
         (posRoots (t.rationalRootSystem ht) (t.rationalBase ht) \ (t.rationalBase ht).support) K ≤
@@ -497,8 +499,8 @@ theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
   eq_one {x} hx hN := by
     have h1 := (ChevalleyDatum.mem_U_iff _ K x).1 hx
     have h2 := (ChevalleyDatum.mem_subgroupN_iff _ K x).1 hN
-    have h3 := ((t.scChevalleyDatum ht).mem_borelSubgroup_iff_mem_range_torusPoints_of_mem_weylSubgroup
-      K h2).1 ((t.scChevalleyDatum ht).positivePoints_le_borelSubgroup K h1)
+    have h3 := (ChevalleyDatum.mem_borelSubgroup_iff_mem_range_torusPoints_of_mem_weylSubgroup
+      _ K h2).1 ((t.scChevalleyDatum ht).positivePoints_le_borelSubgroup K h1)
     have h4 : (x : (t.scChevalleyDatum ht).points K) ∈ (_ ⊓ _ : Subgroup _) := ⟨h1, h3⟩
     rw [(t.scChevalleyDatum ht).positivePoints_inf_range_torusPoints_eq_bot] at h4
     exact Subtype.ext h4
@@ -556,14 +558,16 @@ theorem foldedRootGroups [IsAlgClosed K] (hq : 1 < p ^ k) :
         ((t.scChevalleyDatum ht).positivePoints K ⊓ fixedSubgroup (twistedPoints ht hσ p k K) :
           Subgroup _) := fun x => ⟨x, (ChevalleyDatum.mem_U_iff _ K _).1
             (Subgroup.mem_sup_right ((iSup₂_le fun j _ => le_iSup _ j :
-              ⨆ j ∈ _, (scRootGroups ht K).X j ≤ ⨆ j, (scRootGroups ht K).X j) x.2)), congrArg Subtype.val x.1.2⟩
+              ⨆ j ∈ _, (scRootGroups ht K).X j ≤ ⨆ j, (scRootGroups ht K).X j) x.2)),
+            congrArg Subtype.val x.1.2⟩
     have := Finite.of_injective φ fun x y hxy => Subtype.ext (Subtype.ext (Subtype.ext
       (congrArg (Subtype.val : ((t.scChevalleyDatum ht).positivePoints K ⊓ fixedSubgroup
           (twistedPoints ht hσ p k K) : Subgroup _) → _) hxy)))
     exact Nat.card_le_card_of_injective (fun a => ⟨⟨⟨f a, mem_elementarySubgroup_scChevalleyDatum
       ht K _⟩, Subtype.ext (hfix a).1⟩, (mem_iSup_simpleRootGroup_iff ht hσ K _ _).2 (hfix a).2⟩)
-      fun a b hab => hf (congrArg (fun x => ((x.1.1 : (t.scChevalleyDatum ht).elementarySubgroup K) :
-        (t.scChevalleyDatum ht).points K)) hab)
+      fun a b hab => hf (congrArg
+        (fun x => ((x.1.1 : (t.scChevalleyDatum ht).elementarySubgroup K) :
+          (t.scChevalleyDatum ht).points K)) hab)
 
 /-- The root groups of the group of the fixed points of the composite of a graph automorphism and a
 Frobenius map, with at least `p ^ k` elements. -/
