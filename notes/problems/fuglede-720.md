@@ -117,3 +117,18 @@ Three controls:
 - On 60 spectral pairs built at random, the eigenvalues of the blocks `E_t` were computed: 0, 1/3 and 1 only, the same
   `m_s` for the three children, and the size equation holds. `m_s` was positive for 87 classes, all with `|B_t| = 20`. Of
   150 such pairs none has both places linked, so that case itself was not met on a real pair.
+
+## The place in base 5, and Andersen's theorem
+
+The equation in base 5, `|A_u| · |B_r| = 12 m + 60 r`, with one `m` for all classes, is a case of Andersen,
+doi:10.5281/zenodo.25637946, Thm 1 p. 2: an odd prime `P` that divides the length once, and `P m₀` onsets. Here `P = 5`,
+`m₀ = 12`. He adds that `m = 12` makes each class of `A` and each class of `B` a spectral pair of 12 onsets on 144
+pulses; the classes of `A` then share a spectrum, so a complement (144 has two prime factors), and `A` tiles.
+
+For `0 < m < 12` the sizes can be listed: 187 choices of `m` and of the two size patterns, up to exchange. In 149 of
+them one of `A`, `B` has 12 elements in each class modulo 5; in the other 38 neither has, for example
+`(6, 6, 6, 6, 36)` with `(10, 10, 10, 10, 20)`. In the exact tree (`fuglede_720_tree.py`), a split on these
+patterns does not help: on one choice of sizes modulo 3 and 9 it takes 970 cases in all instead of 415.
+
+What the other articles offer for this size, and the limits of pair counts, is in
+[fuglede-literature.md](fuglede-literature.md).

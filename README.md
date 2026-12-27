@@ -232,6 +232,7 @@ generators print).
 | `scripts/fuglede_720_classes.py` | 60 onsets on 720 pulses: the sizes of the classes modulo 3 and 9 left when both places in base 3 are linked (38 patterns modulo 3); a plan check, not a proof |
 | `scripts/fuglede_720_counts.py` | the same rhythms: pair counts and class sizes together (none left); an integer program solver's answer, not a proof |
 | `scripts/fuglede_720_tree.py` | the same question as a case tree for each choice of class sizes, each case closed by a contradiction checked in exact fractions; exploration, not proof |
+| `scripts/fuglede_weak_complement.py` | 60 onsets on 1800 pulses that have a positive-definite weak complement but neither tile nor are spectral, after Fan and Kiss: exact check |
 | `scripts/fuglede_tree_export.py` | the case tree for K onsets on N pulses (30 on 360, 15 on 270, 21 on 378) with exact integer certificates, as JSON; nothing in it is trusted |
 | `scripts/fuglede_tree_lean.py` | writes such a tree as a Lean module, which the kernel checks with `SpectralPairTree.lean` and `PackedFarkas.lean`; these were removed when a proof without cases replaced the tree for 360, and are in commit 3e5fe160 |
 | `scripts/symmetric_chords.js`, `scripts/symmetric_chords.py` | test of our conjecture on the chords whose notes are all interchangeable (`Paths/SymmetricChords`): candidates, then which are symmetric (enumeration, not proof) |

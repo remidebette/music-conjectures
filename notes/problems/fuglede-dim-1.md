@@ -90,6 +90,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
   p²q²r with r > p²q².
 - **Tile ⇒ spectral** for every cyclic order is claimed in the preprint W. Hu et al.,
   arXiv:2609.14026v2, Thm 1.1 and Cor. 1.2.
+  A second preprint and what follows: [fuglede-literature.md](fuglede-literature.md).
 - **Reach of the enumeration.** Its cost doubles with each pulse: 36 took about a minute, and 48 is
   4096 times that. The zero sets alone do not settle an order: 78 of 256 on 36, 131 of 512 on 48
   and 665 of 2048 on 72 have the numbers a spectral set that does not tile would need. On 36 the
