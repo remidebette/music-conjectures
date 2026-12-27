@@ -3,6 +3,10 @@
 # ///
 """Two steps equal to their own opposite, in groups of 4 n elements with n even: which exchanges are enough?
 
+Kept as a record: MusicConjectures/Paths/SquareBundleAll.lean now settles every group with two such steps. The Lean files
+FibreCorner, FibreDirect, FibreEven, FibreSquare, FibreOpposite, FibreStairs, OwnOppositeLayers, OwnPattern and OwnSheets
+that this family of scripts names are in the git history only.
+
 K is 0, a, b, a + b. The quotient by K has four neighbours and splits into two Hamilton cycles C0, C1. Each lifts to
 the group and closes after n fibres with a shift in K, written 0, 1 (a), 2 (b) or 3 (a + b). FibreOdd.lean joins
 the lifts by n - 1 switches along the fibres when n is odd. For n even this script exchanges first the four edges of

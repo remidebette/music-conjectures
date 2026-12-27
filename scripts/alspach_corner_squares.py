@@ -3,6 +3,10 @@
 # ///
 """The quotients that Paths/FibreCorner.lean does not settle: a straight walk, and squares beside the corner walk.
 
+Kept as a record: MusicConjectures/Paths/SquareBundleAll.lean now settles every group with two such steps. The Lean files
+FibreCorner, FibreDirect, FibreEven, FibreSquare, FibreOpposite, FibreStairs, OwnOppositeLayers, OwnPattern and OwnSheets
+that this family of scripts names are in the git history only.
+
 As in alspach_corner_walks.py, the quotient has 2 m places, m even, d = s - r has order m and l d + s + r = 0, l even.
 The place j is j d, and m + j is j d + s. The cases are those where FibreCorner.lean does not serve, neither as it is
 nor with s and r exchanged (which replaces l by m - l).

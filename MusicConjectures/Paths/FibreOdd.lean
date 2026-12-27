@@ -16,6 +16,9 @@ more, the edges split into three Hamilton cycles.
 The graph of the quotient by `K` has four neighbours, and splits into two Hamilton cycles by the
 theorem of Bermond, Favaron and Maheo (`FourNeighbours.lean`). They lift to `A`. Switches along
 the fibres then join their lifts and the cycles `0`, `a`, `a + b`, `b`. The method is our own.
+
+`SquareBundleAll.lean` has the theorem for every size, by another way. It uses the lifts of this
+file (`exists_wheels`) and `isHamiltonDecomposableInto_of_class`.
 -/
 
 @[expose] public section
