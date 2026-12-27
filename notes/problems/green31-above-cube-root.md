@@ -33,7 +33,8 @@ above `1/3`.
   proof builds no set: every explicit construction here still gives `2 ^ k` for `(ℤ / 8) ^ k`.
 
 Theorem 3 is proved on paper, given the cited theorem on hypergraphs; a second reading, given
-this note and the statement of that theorem, found no error.
+this note and the statement of that theorem, found no error. It is in Lean with that theorem as a
+hypothesis (`MusicConjectures/Chords/SidonLog.lean`).
 
 Theorems 1 and 2 are proved below on paper and checked by computer on small groups. A second
 reading, given only this note and its script, found no error in the proofs. Theorem 1 is in Lean
@@ -403,14 +404,25 @@ Theorem 3 without proof, so this variant is the one that rests on a proved state
   `2 ^ k`: the first lower bound here that is above `n ^ (1/3)` by more than a constant for that
   family, and no change of the exponent.
 - The proof gives no set: it is an existence argument, and its constant is not explicit.
-- It is not in Lean. No theorem of this kind on hypergraphs was found in Mathlib, Tau Ceti,
-  PaperLib, cslib or cslib-frontier. PaperLib has the graph case
-  (`PaperLib/Combinatorics/ExtremalGraphTheory/LocallySparseIndep.lean`, AI-written and agent-reviewed:
-  Shearer's bound for triangle-free graphs and one for graphs with few triangles), which is what
-  the proof of Ajtai, Komlós and Szemerédi uses. Their proof does not carry over, though: its
-  graph lives on a random part of a Sidon set of about `√n` elements given in advance (pp. 3–5),
-  which removes the coincidences among new elements, and such a set is what `(ℤ / 8) ^ k` lacks.
-  So a Lean proof for every group has to prove the hypergraph theorem first.
+- In Lean, given the hypergraph theorem (`MusicConjectures/Chords/SidonLog.lean`): the theorem
+  on sparse hypergraphs is a hypothesis there, `Finset.SparseLinearIndep c t₀`, never an axiom,
+  and `Finset.exists_isBabaiSosSidon_mul_log_le` gives, for every finite abelian group of order
+  `n ≥ (max 5 t₀) ^ 60`, a Sidon set of at least `c / 18 * (n log n) ^ (1/3)` elements. The file
+  follows the variant above with the rate `n ^ (-37/60)`: the counts in the group, the removal
+  of one element of every bad triple and of every pair of edges with two common elements, and
+  the arithmetic are proved; the averaging over random subsets uses PaperLib's weights
+  (`PaperLib/Combinatorics/Hypergraph/Uniform.lean`, AI-written and agent-reviewed). The
+  hypothesis bounds the number of edges instead of the largest degree; it follows from the
+  cited Theorem 2 by keeping the half of the vertices that lie in the fewest edges.
+- The hypergraph theorem itself is not in Lean. No theorem of this kind on hypergraphs was found
+  in Mathlib, Tau Ceti, PaperLib, cslib or cslib-frontier. PaperLib has the graph case
+  (`PaperLib/Combinatorics/ExtremalGraphTheory/LocallySparseIndep.lean`, AI-written and
+  agent-reviewed: Shearer's bound for triangle-free graphs and one for graphs with few
+  triangles), which is what the proof of Ajtai, Komlós and Szemerédi uses. Their proof does not
+  carry over, though: its graph lives on a random part of a Sidon set of about `√n` elements
+  given in advance (pp. 3–5), which removes the coincidences among new elements, and such a set
+  is what `(ℤ / 8) ^ k` lacks. So an unconditional Lean proof for every group has to prove the
+  hypergraph theorem first.
 
 ## Sources
 
