@@ -219,6 +219,7 @@ public import MusicConjectures.Chords.BCISymplecticEven
 public import MusicConjectures.Chords.BCISymplecticEvenGroup
 public import MusicConjectures.Chords.BCISymplecticSets
 public import MusicConjectures.Chords.BCISymplecticSylow
+public import MusicConjectures.Chords.BCISymplecticTwo
 public import MusicConjectures.Chords.BCIUnitary
 public import MusicConjectures.Chords.BCIUnitaryCount
 public import MusicConjectures.Chords.BCIUnitaryFlag

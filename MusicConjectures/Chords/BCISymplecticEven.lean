@@ -1,18 +1,27 @@
 module
 
-public import MusicConjectures.Chords.BCISymplecticEvenGroup
+public import MusicConjectures.Chords.BCISymplecticTwo
 public import MusicConjectures.Chords.BCIUnitaryLie
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Perfect
 public import TauCeti.LinearAlgebra.SymplecticGroup.Card
 
 /-!
-# The statement on one simple group: `PSp(2 m, q)`, `q ≥ 4` even
+# The statement on one simple group: `PSp(2 m, q)`, `q` even
 
-The statement `SimplePrimeOnce T n` is proved for `T = PSp(2 m, q)`, `m ≥ 2`, `q ≥ 4` a power of 2,
-with no hypothesis (`simplePrimeOnce_psp_two`). With the case of `q` odd (`BCISymplectic.lean`) this
-is the statement for all the groups `B_2(q)` of the classification (`simplePrimeOnce_lie_B_two_all`).
+The statement `SimplePrimeOnce T n` is proved for `T = PSp(2 m, q)`, `m ≥ 2`, `q` a power of 2, with
+no hypothesis, except for `PSp(4, 2)`, which is not simple (`simplePrimeOnce_psp_two`). With the
+case of `q` odd (`BCISymplectic.lean`) this is the statement for all the groups `B_2(q)` of the
+classification (`simplePrimeOnce_lie_B_two_all`).
 
-*Proof for `(m, q) ≠ (2, 4)`.* The plan is that of `BCISymplectic.lean`, with `r` a prime for which
-2 has order `2 m f`, `q = 2 ^ f`, and with two changes, both in `BCISymplecticEvenGroup.lean`.
+For `r ≥ 3` and `q` even, the group `B_r(q)` of the classification is `PSp(2 r, q)`. This is a known
+theorem (the orthogonal group of dimension `2 r + 1` in characteristic 2 is the symplectic group of
+dimension `2 r`), but Tau Ceti has no proof of it for its group `B_r(q)`. It is the hypothesis
+`TypeBEvenSymplectic` of `simplePrimeOnce_lie_B_even` and of
+`bciNoteClockConjecture_of_typeBEvenSymplectic`.
+
+*Proof for `q ≥ 4` and `(m, q) ≠ (2, 4)`.* The plan is that of `BCISymplectic.lean`, with `r` a
+prime for which 2 has order `2 m f`, `q = 2 ^ f`, and with two changes, both in
+`BCISymplecticEvenGroup.lean`.
 
 * `r` does not divide the index of `T` in `G`: this is shown with a Sylow 2-subgroup, for the groups
   of transvections need not be permuted by `G`.
@@ -21,9 +30,18 @@ is the statement for all the groups `B_2(q)` of the classification (`simplePrime
   transvections with some centre.
 
 *Proof for `PSp(4, 4)`.* The order of `T` is `979200 = 2 ^ 8 * 3 ^ 2 * 5 ^ 2 * 17`, and none of the
-primes 17, 19, 29, 59 divides the index of `T` in `G`. So 17 does not divide `n`, and `n` divides 60.
-As 17 divides the order of `G`, `n` is at least 17: it is 20, 30 or 60. But `n - 1` divides the order
-of `G`, which is 2-transitive, and it is 19, 29 or 59.
+primes 17, 19, 29, 59 divides the index of `T` in `G`. So 17 does not divide `n`, and `n` divides
+60. As 17 divides the order of `G`, `n` is at least 17: it is 20, 30 or 60. But `n - 1` divides the
+order of `G`, which is 2-transitive, and it is 19, 29 or 59.
+
+*Proof for `q = 2`, `m ≥ 3`.* Every automorphism of `T` is inner, so `G = T`
+(`BCISymplecticTwo.lean`). As `T` is perfect, `G` has no subgroup of index 2, so its elements are
+even permutations. But `G` has a cycle through the `n` points, so `n` is odd. So a Sylow 2-subgroup
+fixes a point, and the stabiliser of this point has all the isometries of `siegelGroup ω v`, for
+some `v`. If `m ≠ 3`, there is a prime `r` for which 2 has order `2 m`, and `r` divides the order of
+the stabiliser, which is then `T`. If `m = 3`, the order of `T` is
+`1451520 = 2 ^ 9 * 3 ^ 4 * 5 * 7`: 5 and 7 divide it once, so they do not divide `n`, and `n`
+divides 3. This is too small.
 -/
 
 @[expose] public section
@@ -112,7 +130,7 @@ theorem simplePrimeOnce_of_isometryGroup_two (hω : ω.IsAlt) (hnd : ω.Nondegen
     obtain rfl : f = 2 := Nat.pow_right_injective le_rfl (hq.symm.trans hc.2)
     rw [hc.1] at hind
     refine simplePrimeOnce_of_forall_mulAction τ.toMonoidHom τ.surjective
-      fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard hnn hfac hsq => ?_
+      fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard hnn hfac hsq _ => ?_
     have hcardΓ : Nat.card ω.isometryGroup = 979200 := hΓ hc.1 hc.2
     have hcardS : Nat.card π.range = 979200 := by
       rw [← hcardΓ]
@@ -191,10 +209,89 @@ theorem simplePrimeOnce_of_isometryGroup_two (hω : ω.IsAlt) (hnd : ω.Nondegen
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hω.self_eq_zero, huu,
       hω.apply_eq_zero_symm huu, smul_eq_mul, mul_zero, add_zero]
 
+/-- **The statement for the isometry group of an alternating form** over the field with 2 elements,
+in dimension at least 5. -/
+theorem simplePrimeOnce_of_isometryGroup_of_card_eq_two (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
+    (hK : Nat.card K = 2) (hdim : 5 ≤ Module.finrank K V)
+    (hperf : commutator ω.isometryGroup = ⊤)
+    (hΓ : Module.finrank K V = 6 → Nat.card ω.isometryGroup = 1451520)
+    {T : Type} [Group T] [Nontrivial T] (τ : ω.isometryGroup ≃* T) {n : ℕ}
+    (hn : AlmostSquarefree n) : SimplePrimeOnce T n := by
+  have h2 := two_eq_zero_of_card_eq_two hK
+  have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
+  have : Finite V := Module.finite_of_finite K
+  have : Finite ω.isometryGroup := Finite.of_injective
+    (fun g : ω.isometryGroup => (g.1 : V → V)) fun g h hgh =>
+      Subtype.ext (LinearEquiv.ext (congrFun hgh))
+  have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  refine simplePrimeOnce_of_forall_mulAction τ.toMonoidHom τ.surjective
+    fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard hnn hfac hsq hφ => ?_
+  have hπ : Function.Injective π := (injective_iff_map_eq_one π).2 fun g hg =>
+    (map_eq_one_iff _ τ.injective).1 (hker g hg)
+  have hrange := hω.range_eq_top_of_card_eq_two hnd hK hdim π hπ hcent
+  have hcardG : Nat.card G = Nat.card ω.isometryGroup :=
+    (Nat.card_congr (Equiv.ofBijective π ⟨hπ, MonoidHom.range_eq_top.1 hrange⟩)).symm
+  -- `n` is odd, for `G` has no homomorphism onto a group with 2 elements
+  have hodd : ¬ 2 ∣ n := fun h => by
+    obtain ⟨φ, h1⟩ := hφ (even_iff_two_dvd.2 h)
+    refine h1 (MonoidHom.ext fun y => ?_)
+    obtain ⟨g, rfl⟩ := MonoidHom.range_eq_top.1 hrange y
+    exact Group.Abelianization.commutator_le_ker (φ.comp π) (hperf ▸ Subgroup.mem_top g)
+  -- a point fixed by a Sylow subgroup
+  let U : Sylow 2 ω.isometryGroup := default
+  obtain ⟨v, hv, hUv⟩ := exists_forall_apply_eq 2 U.isPGroup
+  obtain ⟨x, j, hj1, hj⟩ := U.isPGroup.exists_index_stabilizer (X := X) (m := 1)
+    (by rwa [pow_one, hcard])
+  obtain rfl : j = 0 := by omega
+  have hUx : siegelGroup ω v ≤ MulAction.stabilizer ω.isometryGroup x := fun g hg => by
+    have h3 : MulAction.stabilizer U x = ⊤ := Subgroup.index_eq_one.1 (by rw [hj, pow_zero])
+    exact (h3 ▸ Subgroup.mem_top _ :
+      (⟨g, siegelGroup_le_sylow U hUv hg⟩ : U) ∈ MulAction.stabilizer U x)
+  refine ⟨x, ?_⟩
+  by_cases h6 : Module.finrank K V = 6
+  · -- dimension 6: the orders
+    rw [hcardG, hΓ h6] at hnn hfac hsq
+    have h3 : n ∣ 3 := by
+      have h7 : ¬ 7 ∣ n := fun h => absurd (hsq 7 (by norm_num) h) (by norm_num)
+      have h5 : ¬ 5 ∣ n := fun h => absurd (hsq 5 (by norm_num) h) (by norm_num)
+      have h9 : ¬ 3 * 3 ∣ n := hn.2 3 Nat.prime_three (by norm_num)
+      have h1 : n ∣ 3 ^ 4 := by
+        have h8 : n ∣ 3 ^ 4 * (2 ^ 9 * 5 * 7) := (Dvd.intro _ rfl).trans (hnn.trans (by norm_num))
+        refine Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.mul_right (Nat.Coprime.mul_right
+          (Nat.Coprime.pow_right _ ?_) ?_) ?_) h8
+        · exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd).symm
+        · exact ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 h5).symm
+        · exact ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 h7).symm
+      obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 h1
+      refine (pow_dvd_pow 3 ?_ : 3 ^ i ∣ 3 ^ 1)
+      by_contra! h
+      exact h9 (pow_dvd_pow 3 h : 3 ^ 2 ∣ 3 ^ i)
+    have h4 : (1451520 : ℕ) ∣ Nat.factorial 3 := hfac.trans (Nat.factorial_dvd_factorial
+      (Nat.le_of_dvd (by norm_num) h3))
+    exact absurd h4 (by decide)
+  · -- the other dimensions
+    obtain ⟨r, hr, hr2, -, hr1, hri⟩ := exists_prime_dvd_pow_sub_one Nat.prime_two
+      (m := Module.finrank K V) (.inr h6) (by omega)
+    have hrΓ : r ∣ Nat.card ω.isometryGroup := by
+      refine Dvd.dvd.trans ?_ (dvd_card_isometryGroup hω hnd)
+      rwa [Module.natCard_eq_pow_finrank (K := K), hK]
+    have hrx := dvd_card_stabilizer_of_not_dvd_index hn hr hr2 hrΓ π hcard hsq
+      (by rw [hrange, Subgroup.index_top]; exact hr.not_dvd_one) x
+    have : Fact r.Prime := ⟨hr⟩
+    obtain ⟨⟨A, hA⟩, hAr⟩ := exists_prime_orderOf_dvd_card' r hrx
+    rw [Subgroup.orderOf_mk] at hAr
+    refine hω.eq_top_of_siegelGroup_le hnd hv hUx hA
+      (LinearEquiv.eq_bot_or_eq_top_of_pow_eq_one (p := 2) (f := 1) (by rw [hK, pow_one]) hr hr2
+        (by rwa [one_mul]) (congrArg Subtype.val (hAr ▸ pow_orderOf_eq_one A)) fun h => ?_)
+    rw [show A = 1 from Subtype.ext h, orderOf_one] at hAr
+    exact hr.one_lt.ne hAr
+
 open TauCeti in
-/-- **The statement on `PSp(2 m, q)`**, `m ≥ 2`, `q ≥ 4` a power of 2, with no hypothesis. -/
-theorem simplePrimeOnce_psp_two {m : ℕ} (hm : 2 ≤ m) {F : Type} [Field F] [Finite F] (h2 : (2 : F) = 0)
-    (hF : 4 ≤ Nat.card F) {n : ℕ} (hn : AlmostSquarefree n)
+/-- **The statement on `PSp(2 m, q)`**, `m ≥ 2`, `q` a power of 2, `(m, q) ≠ (2, 2)`, with no
+hypothesis. -/
+theorem simplePrimeOnce_psp_two {m : ℕ} (hm : 2 ≤ m) {F : Type} [Field F] [Finite F]
+    (h2 : (2 : F) = 0) (hF : 3 ≤ m ∨ 4 ≤ Nat.card F) {n : ℕ} (hn : AlmostSquarefree n)
     [Nontrivial (GLSymplecticFin m F ⧸ Subgroup.center (GLSymplecticFin m F))] :
     SimplePrimeOnce (GLSymplecticFin m F ⧸ Subgroup.center (GLSymplecticFin m F)) n := by
   let ω : LinearMap.BilinForm F (Fin (m + m) → F) := Matrix.toBilin' (JFin m F)
@@ -218,14 +315,36 @@ theorem simplePrimeOnce_psp_two {m : ℕ} (hm : 2 ≤ m) {F : Type} [Field F] [F
     rfl
   have hN : Module.finrank F (Fin (m + m) → F) = m + m := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-  refine simplePrimeOnce_of_isometryGroup_two hω hnd h2 (by omega) hF (fun h4 hF4 => ?_)
-    (E.trans (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm)))
+  let τ := E.trans (QuotientGroup.quotientBot.symm.trans
+    (QuotientGroup.quotientMulEquivOfEq hbot.symm))
+  have hcard : Nat.card ω.isometryGroup =
+      Nat.card F ^ m ^ 2 * ∏ i ∈ Finset.range m, (Nat.card F ^ (2 * (i + 1)) - 1) := by
+    rw [Nat.card_congr (E.trans ((GLSymplecticFin.mulEquivGLSymplectic m F).trans
+      (GLSymplectic.mulEquivSymplecticGroup (Fin m) F))).toEquiv, Matrix.card_symplecticGroup_field,
+      Fintype.card_fin]
+  by_cases hF4 : 4 ≤ Nat.card F
+  · refine simplePrimeOnce_of_isometryGroup_two hω hnd h2 (by omega) hF4 (fun h4 hF4 => ?_) τ hn
+    obtain rfl : m = 2 := by omega
+    rw [hcard, hF4]
+    simp [Finset.prod_range_succ]
+  have hm3 : 3 ≤ m := hF.resolve_right hF4
+  have hF2 : Nat.card F = 2 := by
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have := Fintype.ofFinite F
+    obtain ⟨k, -, hk⟩ := FiniteField.card F 2
+    rw [← Nat.card_eq_fintype_card] at hk
+    obtain h1 | h1 : (k : ℕ) = 1 ∨ 2 ≤ (k : ℕ) := by have := k.pos; omega
+    · rw [hk, h1, pow_one]
+    · exact absurd (hk ▸ (Nat.pow_le_pow_right two_pos h1 : 2 ^ 2 ≤ 2 ^ (k : ℕ))) hF4
+  refine simplePrimeOnce_of_isometryGroup_of_card_eq_two hω hnd hF2 (by omega) ?_ (fun h6 => ?_) τ
     hn
-  obtain rfl : m = 2 := by omega
-  rw [Nat.card_congr (E.trans ((GLSymplecticFin.mulEquivGLSymplectic 2 F).trans
-    (GLSymplectic.mulEquivSymplecticGroup (Fin 2) F))).toEquiv, Matrix.card_symplecticGroup_field,
-    hF4, Fintype.card_fin, Finset.prod_range_succ, Finset.prod_range_succ, Finset.prod_range_zero]
-  norm_num
+  · have h3 := map_commutator_eq (E.symm : GLSymplecticFin m F →* ω.isometryGroup)
+    rw [GLSymplecticFin.commutator_eq_top_of_three_le hm3, ← MonoidHom.range_eq_map,
+      MonoidHom.range_eq_top.2 E.symm.surjective] at h3
+    exact h3.symm
+  · obtain rfl : m = 3 := by omega
+    rw [hcard, hF2]
+    simp [Finset.prod_range_succ]
 
 /-- **The statement on the simple groups `B_2(q)` of the classification**, with no hypothesis. -/
 theorem simplePrimeOnce_lie_B_two_all {n : ℕ} (hn : AlmostSquarefree n) {q : TauCeti.PrimePower}
@@ -249,7 +368,7 @@ theorem simplePrimeOnce_lie_B_two_all {n : ℕ} (hn : AlmostSquarefree n) {q : T
       d.val.val.characteristic 2).2 h3.dvd
   · rw [GaloisField.card _ _ d.val.val.fieldExponent_pos.ne',
       ← TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
-    exact d.four_le_fieldOrder
+    exact .inr d.four_le_fieldOrder
 
 /-- **The whole conjecture from the classification of finite simple groups, the orders of the
 sporadic groups, the bound of A. Maróti and the statement on the simple groups of Lie type** other
@@ -267,5 +386,53 @@ theorem bciNoteClockConjecture_of_lie_ne_ABC (hC : TauCeti.ClassificationStateme
     · obtain ⟨q, rfl⟩ := h
       exact simplePrimeOnce_lie_B_two_all hn hv
     · exact hL n hn hp h4 ⟨i, hv⟩ hA hC' (fun q hq => h ⟨q, hq⟩) hA'
+
+/-- **A known theorem, used as a hypothesis**: the group `B_r(q)` of the classification, for `r ≥ 3`
+and `q` a power of 2, is the projective symplectic group `PSp(2 r, q)`. -/
+def TypeBEvenSymplectic : Prop :=
+  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  ∀ (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B r q).Valid), 3 ≤ r → q.p = 2 →
+    Nonempty (TauCeti.ValidLieTypeIndex.Group ⟨_, hv⟩ ≃*
+      TauCeti.GLSymplecticFin r (GaloisField 2 q.exponent) ⧸
+        Subgroup.center (TauCeti.GLSymplecticFin r (GaloisField 2 q.exponent)))
+
+/-- **The statement on the simple groups `B_r(q)` of the classification**, `r ≥ 3` and `q` even,
+from their identification with the symplectic groups. -/
+theorem simplePrimeOnce_lie_B_even (hB : TypeBEvenSymplectic) {n : ℕ} (hn : AlmostSquarefree n)
+    {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.B r q).Valid) (hr : 3 ≤ r)
+    (hq : q.p = 2) : SimplePrimeOnce (TauCeti.ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨e⟩ := hB r q hv hr hq
+  have : NeZero r := ⟨by omega⟩
+  have := TauCeti.GLSymplecticFin.isSimpleGroup_quotient_center
+    (TauCeti.GLSymplecticFin.commutator_eq_top_of_three_le (K := GaloisField 2 q.exponent) hr)
+  exact (simplePrimeOnce_psp_two (by omega) (CharTwo.two_eq_zero) (.inl hr) hn).congr e.symm
+
+/-- **The whole conjecture from the classification of finite simple groups, the orders of the
+sporadic groups, the bound of A. Maróti, the identification of `B_r(q)`, `q` even, with
+`PSp(2 r, q)` and the statement on the simple groups of Lie type** other than `A_r(q)`, `C_r(q)`,
+`²A_r(q)`, `B_2(q)` and `B_r(q)` with `q` even. -/
+theorem bciNoteClockConjecture_of_typeBEvenSymplectic (hC : TauCeti.ClassificationStatement.{0})
+    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound) (hBC : TypeBEvenSymplectic)
+    (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i : TauCeti.ValidLieTypeIndex,
+      (∀ r q, i.1 ≠ .A r q) → (∀ r q, i.1 ≠ .C r q) → (∀ r q, i.1 = .B r q → 3 ≤ r ∧ q.p ≠ 2) →
+        (∀ r q, i.1 ≠ .twistedA r q) → SimplePrimeOnce i.Group n) :
+    BCINoteClockConjecture :=
+  bciNoteClockConjecture_of_lie_ne_ABC hC hO hB fun n hn hp h4 i hA hC' hB2 hA' => by
+    obtain ⟨i, hv⟩ := i
+    by_cases h : ∃ r q, i = .B r q ∧ q.p = 2
+    · obtain ⟨r, q, rfl, hq⟩ := h
+      have h1 := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
+        ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
+      have h2 : 2 ≤ r := h1.1
+      have h3 : r ≠ 2 := fun h => hB2 q (congrArg (TauCeti.LieTypeIndex.B · q) h)
+      exact simplePrimeOnce_lie_B_even hBC hn hv (by omega) hq
+    · refine hL n hn hp h4 ⟨i, hv⟩ hA hC' (fun r q hi => ⟨?_, fun hq => h ⟨r, q, hi, hq⟩⟩) hA'
+      obtain rfl : i = .B r q := hi
+      have h1 := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
+        ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
+      have h2 : 2 ≤ r := h1.1
+      have h3 : r ≠ 2 := fun h => hB2 q (congrArg (TauCeti.LieTypeIndex.B · q) h)
+      omega
 
 end OrbitCover.Squarefree

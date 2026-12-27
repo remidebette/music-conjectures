@@ -14,11 +14,11 @@ with the transvections that have their centres in a space `E` orthogonal to `v`,
 is 0.
 
 * For `w` orthogonal to `v` and `c` in `K`, let `b w c` be the isometry
-  `x ↦ x + c ω w x • v + c ω v x • w` (`flagMap`). The commutator of the transvection with centre `u`
-  and parameter `s` and of an isometry that fixes `v` and maps `u` to `u + c • v` is
-  `x ↦ x + s c • (ω u x • v + ω v x • u) + s c ^ 2 ω v x • v` (`commutator_apply`). If `s c = s' c'`,
-  the product of two of them is the transvection with centre `v` and parameter `s c (c + c')`
-  (`symplecticTransvection_eq_mul`).
+  `x ↦ x + c ω w x • v + c ω v x • w` (`flagMap`). The commutator of the transvection with centre
+  `u` and parameter `s` and of an isometry that fixes `v` and maps `u` to `u + c • v` is
+  `x ↦ x + s c • (ω u x • v + ω v x • u) + s c ^ 2 ω v x • v` (`commutator_apply`). If
+  `s c = s' c'`, the product of two of them is the transvection with centre `v` and parameter
+  `s c (c + c')` (`symplecticTransvection_eq_mul`).
 * Let `M` be a subgroup of index 1 or 2 of `flagGroup`. A group that has the commutators of `M` has
   all the transvections with centre `v`, if `K` has more than 4 elements and `E` is a line
   (`symplecticTransvection_mem_of_commutator_mem`), or if `E` is a plane, which exists in dimension

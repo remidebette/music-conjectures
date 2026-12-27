@@ -151,7 +151,9 @@ each time it acts on `n` points, transitively, through a homomorphism `π` to a 
 * the elements of the kernel of `π` are in the kernel of `τ : Γ → T`, and the image of `π` is a
   normal subgroup of `G` with trivial centraliser;
 * `n (n - 1)` divides the order of `G`, which divides `n!`;
-* `l ^ 2` divides the order of `G` for each prime `l` of `n`.
+* `l ^ 2` divides the order of `G` for each prime `l` of `n`;
+* if `n` is even, `G` has a homomorphism onto a group with 2 elements (the sign, for `G` has a full
+  cycle).
 
 Then the statement holds for `T`. -/
 theorem simplePrimeOnce_of_forall_mulAction {Γ : Type*} [Group Γ] {T : Type} [Group T]
@@ -160,7 +162,7 @@ theorem simplePrimeOnce_of_forall_mulAction {Γ : Type*} [Group Γ] {T : Type} [
       [MulAction Γ X] [MulAction.IsPretransitive Γ X], (∀ g ∈ π.ker, g ∈ τ.ker) → π.range.Normal →
       Subgroup.centralizer (π.range : Set G) = ⊥ → Nat.card X = n → n * (n - 1) ∣ Nat.card G →
       Nat.card G ∣ n.factorial → (∀ l : ℕ, l.Prime → l ∣ n → l ^ 2 ∣ Nat.card G) →
-      ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
+      (Even n → ∃ φ : G →* ℤˣ, φ ≠ 1) → ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
     SimplePrimeOnce T n := by
   intro X _ _ G S hG ⟨c, hc, h⟩ hS hcent ⟨e⟩
   rcases isEmpty_or_nonempty X with hX | hX
@@ -207,9 +209,32 @@ theorem simplePrimeOnce_of_forall_mulAction {Γ : Type*} [Group Γ] {T : Type} [
         Nat.div_mul_cancel (Nat.even_mul_pred_self n).two_dvd] at h1
       exact h1 ▸ Subgroup.index_dvd_card _)
     (by have h1 := G.card_subgroup_dvd_card; rwa [Nat.card_perm, hcard] at h1) hsq
+    fun h2 => ⟨Equiv.Perm.sign.comp G.subtype, fun h3 => by
+      have h4 := h.sign_pow h2 odd_one
+      rw [pow_one] at h4
+      have h5 : Equiv.Perm.sign c = 1 := congrArg (fun φ : G →* ℤˣ => φ ⟨c, hc⟩) h3
+      exact absurd (h4.symm.trans h5) (by decide)⟩
   obtain ⟨y, hy⟩ := exists_ne x
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ x y
   exact hy (hg.symm.trans (hx ▸ Subgroup.mem_top g : g ∈ MulAction.stabilizer Γ x))
+
+/-- A prime that divides the order of `Γ`, and not the index of its image, divides the order of the
+stabiliser of a point. -/
+theorem dvd_card_stabilizer_of_not_dvd_index {Γ G X : Type*} [Group Γ] [Finite Γ] [Group G]
+    [MulAction Γ X] [MulAction.IsPretransitive Γ X] {n r : ℕ} (hn : AlmostSquarefree n)
+    (hr : r.Prime) (hr2 : ¬ r ∣ 2) (hrΓ : r ∣ Nat.card Γ) (π : Γ →* G) (hcard : Nat.card X = n)
+    (hsq : ∀ l : ℕ, l.Prime → l ∣ n → l ^ 2 ∣ Nat.card G) (hind : ¬ r ∣ π.range.index) (x : X) :
+    r ∣ Nat.card (MulAction.stabilizer Γ x) := by
+  have hidx : Nat.card Γ = Nat.card (MulAction.stabilizer Γ x) * n := by
+    rw [← hcard, ← MulAction.index_stabilizer_of_transitive (G := Γ) x,
+      Subgroup.card_mul_index]
+  refine dvd_card_stabilizer (f := 1) hr hidx hrΓ hr2 hr.not_dvd_one
+    (hn.2 r hr fun h5 => hr2 (h5 ▸ dvd_rfl)) fun h3 => ?_
+  have h4 := hsq r hr h3
+  rw [← Subgroup.card_mul_index π.range] at h4
+  have h5 := (((Nat.Prime.coprime_iff_not_dvd hr).2 hind).pow_left 2).dvd_of_dvd_mul_right h4
+  rw [mul_one]
+  exact (h5.trans (Subgroup.card_range_dvd π)).mul_left 2
 
 /-- **The common part of the proof for the classical groups.** Let `Γ` be a finite group with a
 homomorphism `τ` onto `T`, and `r` a prime that divides the order of `Γ`, such that
@@ -229,18 +254,8 @@ theorem simplePrimeOnce_of_stabilizer_eq_top {Γ : Type*} [Group Γ] [Finite Γ]
         ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
     SimplePrimeOnce T n := by
   refine simplePrimeOnce_of_forall_mulAction τ hτ
-    fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard _ _ hsq => hstab hcard fun x => ?_
-  have hidx : Nat.card Γ = Nat.card (MulAction.stabilizer Γ x) * n := by
-    rw [← hcard, ← MulAction.index_stabilizer_of_transitive (G := Γ) x,
-      Subgroup.card_mul_index]
-  refine dvd_card_stabilizer (f := 1) hr hidx hrΓ hr2 hr.not_dvd_one
-    (hn.2 r hr fun h5 => hr2 (h5 ▸ dvd_rfl)) fun h3 => ?_
-  have h4 := hsq r hr h3
-  rw [← Subgroup.card_mul_index π.range] at h4
-  have h5 := (((Nat.Prime.coprime_iff_not_dvd hr).2 (hind π hker hN hcent)).pow_left
-    2).dvd_of_dvd_mul_right h4
-  rw [mul_one]
-  exact (h5.trans (Subgroup.card_range_dvd π)).mul_left 2
+    fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard _ _ hsq _ => hstab hcard fun x =>
+      dvd_card_stabilizer_of_not_dvd_index hn hr hr2 hrΓ π hcard hsq (hind π hker hN hcent) x
 
 section Isometry
 

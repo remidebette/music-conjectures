@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type other than the groups `PSL(d, q)`, `PSp(4, q)`, `PSU(N, q)`, and for `q` odd `PSp(2m, q)` (section 7) | `bciNoteClockConjecture_of_lie_ne_ABC` (`BCISymplecticEven`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, the identification of the groups `B_r(q)`, `q` even, with `PSp(2r, q)`, and one statement on each simple group of Lie type other than the groups `PSL(d, q)`, `PSp(2m, q)`, `PSU(N, q)` (section 7) | `bciNoteClockConjecture_of_typeBEvenSymplectic` (`BCISymplecticEven`) |
 | the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
@@ -188,9 +188,9 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)`, `q` odd (`BCISymplectic`), for `PSp(4, q)`, `q ≥ 4` even (`BCISymplecticEven`), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_lie_ne_ABC`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), so what is left is the other groups of Lie type (`bciNoteClockConjecture_of_typeBEvenSymplectic`).
 
-*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_lie_ne_ABC`.
+*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_typeBEvenSymplectic`.
 
 | constructor of `CFSGIndex` | groups | state in Lean | statement (file) |
 |---|---|---|---|
@@ -201,17 +201,17 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (twistedA r q)` | `PSU(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
 | `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
 | `lie (B r q)`, `r ≥ 3`, `q` odd | orthogonal, dimension `2r + 1` | **hypothesis** | |
-| `lie (B r q)`, `r ≥ 3`, `q` even | `PSp(2r, q)`, which is also the orthogonal group of dimension `2r + 1` | **hypothesis** | |
+| `lie (B r q)`, `r ≥ 3`, `q` even | `PSp(2r, q)`, which is also the orthogonal group of dimension `2r + 1` | proved for the groups of matrices, all of them; that `B_r(q)` is this group is the hypothesis `TypeBEvenSymplectic` | `simplePrimeOnce_psp_two`, `simplePrimeOnce_lie_B_even` (`BCISymplecticEven`) |
 | `lie (C r q)`, `r ≥ 3`; the index has `q` odd only | `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_C` (`BCISymplectic`) |
 | `lie (D r q)`, `lie (twistedD r q)`, `r ≥ 4` | orthogonal, dimension `2r` | **hypothesis** | |
 | `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)`, `lie (F4 q)`, `lie (G2 q)` | exceptional | **hypothesis** | |
 | `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | **hypothesis** | |
 | `lie (suzuki m)`, `lie (reeG2 m)`, `lie (reeF4 m)`, `lie tits` | Suzuki, Ree and Tits groups | **hypothesis** | |
 
-The groups `PSp(2r, q)` with `r ≥ 3` and `q` even are left: the index has them under `B r q`. The step on the transvections of `BCISymplecticEvenGroup` holds for them if `q ≥ 8`, but not the step on the index of `T` in `G`,
-and Tau Ceti does not identify the groups `B r q`, `r ≥ 3`, with groups of matrices.
+*The identifications.* The index has the groups `PSp(2r, q)`, `r ≥ 3` and `q` even, under `B r q`. Tau Ceti does not identify its groups `B r q`, `r ≥ 3`, `D r q` and `twistedD r q` with groups of matrices.
+So a proof made with matrices needs one more statement, which is a known theorem: it is kept as a hypothesis with its own name.
 
-*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)` with `q` odd, `PSp(4, q)`, `PSU(N, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
+*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)`, `PSU(N, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
 - If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
   (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
@@ -251,13 +251,22 @@ and Tau Ceti does not identify the groups `B r q`, `r ≥ 3`, with groups of mat
     As `G` is the product of `T` and of the normaliser of `P v`, `r` does not divide the index of `T` in `G`. So `r` divides the order of the stabiliser of each point in `T`.
   - *A point fixed by some `P v`*: `U` has an orbit of 1 or `p` points, as `p²` does not divide `n`, and the commutators of `U` fix them (`IsPGroup.exists_forall_commutator_smul_eq`).
   - *The end* (`mem_of_irreducible`, `BCISymplecticSets`): the stabiliser of this point has the transvections with one centre and an element of order `r`, which keeps no subspace. So it has all the transvections, and it is the whole group.
-- `T = PSp(4, q)`, `q = 2^f ≥ 4`: proved in Lean with no hypothesis (`simplePrimeOnce_psp_four_two`, `BCISymplecticEven`). With `q` odd, these are all the groups `B_2(q)`.
-  The plan is that of `PSp(2m, q)`, `q` odd, with `r` a prime for which 2 has order `4f`, but two of its steps fail for `q` even. They are replaced in `BCISymplecticEvenGroup`.
-  - *`r` does not divide the index of `T` in `G`* (`not_dvd_index_range_of_two`). The graph automorphism does not permute the groups `P v`. But `G` permutes the Sylow 2-subgroups, of order `q^4`. If an element of order `r` normalises one,
-    it commutes with its centre, then with all of it. So it commutes with the elements of some `P v`, and then it permutes the groups `P u`, which are conjugate in `T`.
-  - *A point fixed by some `P v`* (`symplecticTransvection_mem_of_commutator_mem`). The group of the isometries that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v`, is commutative, so a larger 2-group is used:
-    that group with the transvections with a second centre `u`. It has an orbit of at most 4 points, as 8 does not divide `n`. For `q ≥ 8` the commutators of any subgroup of index 2 contain `P v`. This step holds in every even dimension.
-  - *For `q = 4`* the orders are enough: `n` divides 60, is at least 17, and `n − 1`, which is 19, 29 or 59, does not divide the order of `G`.
+- `T = PSp(2m, q)`, `m ≥ 2`, `q = 2^f ≥ 4`: proved in Lean with no hypothesis (`simplePrimeOnce_psp_two`, `BCISymplecticEven`). With `q` odd, these are all the groups `B_2(q)`.
+  The plan is that for `q` odd, with `r` a prime for which 2 has order `2mf`, but two of its steps fail for `q` even. They are replaced in `BCISymplecticEvenGroup`.
+  - *`r` does not divide the index of `T` in `G`* (`not_dvd_index_range_of_two`). The graph automorphism of `PSp(4, q)` does not permute the groups `P v`. But `G` permutes the Sylow 2-subgroups. One of them, `U`, fixes a vector `v`,
+    and an element of its centre is determined by its value at one vector, so the centre has fewer than `q^(2m)` elements. If an element of order `r` normalises `U`, it commutes with its centre.
+    So it commutes with the elements of `P v`, and then it permutes the groups `P u`, which are conjugate in `T`.
+  - *A point fixed by some `P v`*. The group of the isometries that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v`, is commutative, so a larger 2-group is used:
+    that group with the transvections with centres in a space `E` orthogonal to `v`, on which the form is 0. It has an orbit of at most 4 points, as 8 does not divide `n`. The commutators of any subgroup of index 2 contain `P v`,
+    if `E` is a line and `q ≥ 8` (`symplecticTransvection_mem_of_commutator_mem`), or if `E` is a plane, for which `m ≥ 3` is needed (`symplecticTransvection_mem_of_commutator_mem_of_plane`).
+  - *For `PSp(4, 4)`* the orders are enough: `n` divides 60, is at least 17, and `n − 1`, which is 19, 29 or 59, does not divide the order of `G`.
+- `T = PSp(2m, 2)`, `m ≥ 3`: proved in Lean with no hypothesis (`simplePrimeOnce_psp_two`, as above; `simplePrimeOnce_of_isometryGroup_of_card_eq_two`). Here the full cycle is used. There is one transvection for each vector.
+  - *`G = T`* (`BCISymplecticTwo`). Every automorphism of `T` is inner (`exists_forall_eq_conj`): it maps the centre of a Sylow 2-subgroup to the centre of another one. The elements of such a centre that are not transvections have a conjugate
+    such that the product has order 4, and the product of two transvections has order 1, 2 or 3. So the automorphism permutes the transvections, and it gives a permutation of the vectors that keeps the form, whose values are 0 and 1. This one is linear.
+  - *`n` is odd.* `T` has no subgroup of index 2, so its elements are even permutations. A full cycle on an even number of points is an odd permutation.
+  - *The end* (`eq_top_of_siegelGroup_le`, over any field). A Sylow 2-subgroup fixes a point. The stabiliser has the group of the isometries that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v`, for some `v`.
+    An element of order `r` in the stabiliser moves `v` to vectors that span the space, and the stabiliser has the group of each vector not orthogonal to one of them, then of all the vectors.
+  - *For `m = 3`* there is no prime `r`. The order is `2^9 · 3^4 · 5 · 7`, so `n` divides 3, which is too small.
 - `T = PSU(N, q)`, `N ≥ 3`, `q = p^f > 2`: proved in Lean with no hypothesis (`simplePrimeOnce_lie_twistedA`, `BCIUnitaryLie`; `simplePrimeOnce_of_isUnitaryGroup`, `BCIUnitary`, for a unitary group given by its properties).
   The proof uses neither the full cycle nor a bound on `n`. Suppose that the square of each prime of `n` divides the order of `G`. The field has `q²` elements. For an isotropic vector `v`, let `Q v` be the group of the
   elements that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v` (`BCIUnitaryGroup`).
@@ -288,7 +297,7 @@ and Tau Ceti does not identify the groups `B r q`, `r ≥ 3`, with groups of mat
     (2) a lower bound for the index of a proper subgroup;
     (3) an upper bound for the order of an inner or diagonal automorphism, about `(q + 1)^r` times a power of `p`, `r` the rank, and the same over smaller fields for the others (as in `BCIPSLOrders`).
     Since `n` is almost squarefree, the power of `p` counts at most once if `p` is odd, and at most as 4 if `p = 2`.
-  - *Unitary groups for `q = 2`, and symplectic groups for `q` even.* Tau Ceti gives them as groups of matrices. (2) follows from the characters of a group of transvections or of a larger unipotent subgroup, and (3) from `ReciprocalOrder.lean`.
+  - *When `T` has no outer automorphism of order 2*, the parity of the full cycle gives that `n` is odd, as for `PSp(2m, 2)`. So a Sylow 2-subgroup of `T` fixes a point. This is also the case of `E7(2)` and `E8(2)`.
   - *Orthogonal groups* of dimension `N ≥ 7`. For (2), at least about `q^(N−3)`, by the characters of the unipotent radical of the stabiliser of a singular line. For (3), `ReciprocalOrder.lean` gives `4p(q + 1)^(N/2)` at most. (1) is missing.
   - *Exceptional groups.* (2) V. Landazuri and G. M. Seitz, J. Algebra 32 (1974), 418–443, gives more than is needed. (1) R. Steinberg, Canad. J. Math. 12 (1960), 606–615. (3) is the orders of the maximal tori, at most `(q + 1)^r`, and the exponent of a Sylow `p`-subgroup.
   - *In public Lean code*, by its file names and statements: Axiom Math's CFSG and LeanEval-solutions (Apache-2.0) have (1) for the classical groups, in the form of bounds on the outer automorphisms.

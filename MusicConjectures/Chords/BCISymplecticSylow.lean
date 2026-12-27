@@ -161,6 +161,19 @@ theorem exists_orthogonal_pair {v : V} (hv : v ≠ 0) (hdim : 3 ≤ Module.finra
   rw [finrank_span_singleton hv] at h2
   omega
 
+/-- Two vectors that are not 0 have a common vector orthogonal to neither. -/
+theorem exists_apply_ne_zero_and {u v : V} (hu : u ≠ 0) (hv : v ≠ 0) :
+    ∃ z, ω u z ≠ 0 ∧ ω v z ≠ 0 := by
+  obtain ⟨a, ha⟩ := exists_apply_ne_zero hnd hu
+  obtain ⟨b, hb⟩ := exists_apply_ne_zero hnd hv
+  by_cases h1 : ω v a = 0
+  swap
+  · exact ⟨a, ha, h1⟩
+  by_cases h2 : ω u b = 0
+  swap
+  · exact ⟨b, h2, hb⟩
+  exact ⟨a + b, by rwa [map_add, h2, add_zero], by rwa [map_add, h1, zero_add]⟩
+
 include hω in
 /-- The isometry group is transitive on the vectors that are not 0. -/
 theorem exists_isometryGroup_apply_eq {u v : V} (hu : u ≠ 0) (hv : v ≠ 0) :
@@ -171,16 +184,7 @@ theorem exists_isometryGroup_apply_eq {u v : V} (hu : u ≠ 0) (hv : v ≠ 0) :
     have h' : ω v u ≠ 0 := fun h0 => h (hω.apply_eq_zero_symm h0)
     rw [hω.symplecticTransvection_apply, map_sub, LinearMap.sub_apply, hω.self_eq_zero, sub_zero,
       inv_mul_cancel₀ h', one_smul, add_sub_cancel]
-  obtain ⟨z, hz1, hz2⟩ : ∃ z, ω u z ≠ 0 ∧ ω v z ≠ 0 := by
-    obtain ⟨a, ha⟩ := exists_apply_ne_zero hnd hu
-    obtain ⟨b, hb⟩ := exists_apply_ne_zero hnd hv
-    by_cases h1 : ω v a = 0
-    swap
-    · exact ⟨a, ha, h1⟩
-    by_cases h2 : ω u b = 0
-    swap
-    · exact ⟨b, h2, hb⟩
-    exact ⟨a + b, by rwa [map_add, h2, add_zero], by rwa [map_add, h1, zero_add]⟩
+  obtain ⟨z, hz1, hz2⟩ := exists_apply_ne_zero_and hnd hu hv
   obtain ⟨g, hg⟩ := key hz1
   obtain ⟨h, hh⟩ := key (fun h0 => hz2 (hω.apply_eq_zero_symm h0))
   exact ⟨h * g, (congrArg h.1 hg).trans hh⟩

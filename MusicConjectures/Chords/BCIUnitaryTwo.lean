@@ -315,7 +315,7 @@ theorem simplePrimeOnce_of_isUnitaryGroup_four (hU : IsUnitaryForm h) (hΓ : IsU
   have := charP_two_of_card_eq_four hK
   obtain ⟨v, hv, hvv⟩ := hU.exists_isotropic_ne_zero (by omega)
   refine simplePrimeOnce_of_forall_mulAction τ hτ
-    fun {G} _ _ π {X} _ _ _ _ hτπ hN hcent hcard hnn _ _ => ?_
+    fun {G} _ _ π {X} _ _ _ _ hτπ hN hcent hcard hnn _ _ _ => ?_
   have hidx : ∀ x : X, (MulAction.stabilizer Γ x).index = n := fun x => by
     rw [MulAction.index_stabilizer_of_transitive, hcard]
   have hΓc := card_dvd_of_finrank_four Γ hK hdim
