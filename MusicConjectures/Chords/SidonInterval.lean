@@ -105,8 +105,8 @@ theorem mul [DecidableEq ι] {J J' : Finset ι} {N N' : ℕ} (hJ : Disjoint J J'
       · have h1 := congrFun h i
         simp only [Pi.add_apply, hf0 _ i hi, zero_add] at h1
         simpa only [Pi.add_apply] using h1
-    have hr := hf _ (Nat.mod_lt a hN) _ (Nat.mod_lt b hN) _ (Nat.mod_lt c hN) _ (Nat.mod_lt d hN)
-      hF
+    have hr := hf _ (Nat.mod_lt a hN) _ (Nat.mod_lt b hN) _ (Nat.mod_lt c hN) _
+      (Nat.mod_lt d hN) hF
     have hq := hg _ (Nat.div_lt_of_lt_mul ha) _ (Nat.div_lt_of_lt_mul hb) _
       (Nat.div_lt_of_lt_mul hc) _ (Nat.div_lt_of_lt_mul hd) hG
     have hq' : N * (a / N) + N * (b / N) = N * (c / N) + N * (d / N) := by
@@ -131,7 +131,8 @@ theorem prod [DecidableEq ι] (J : Finset ι) (hJ : ∀ i ∈ J, n i ≠ 0) :
 
 /-- Pairs of coprime note clocks, along a map `φ` injective on `A` with values outside `A`, carry
 an interval of length the product of the `⌈n i * n (φ i) / 2⌉`. -/
-theorem prod_pair [DecidableEq ι] (A : Finset ι) (φ : ι → ι) (hinj : Set.InjOn φ A) (hφ : ∀ i ∈ A, φ i ∉ A)
+theorem prod_pair [DecidableEq ι] (A : Finset ι) (φ : ι → ι) (hinj : Set.InjOn φ A)
+    (hφ : ∀ i ∈ A, φ i ∉ A)
     (hcop : ∀ i ∈ A, (n i).Coprime (n (φ i))) (h0 : ∀ i ∈ A, n i ≠ 0)
     (h0' : ∀ i ∈ A, n (φ i) ≠ 0) :
     SidonInterval n (A ∪ A.image φ) (∏ i ∈ A, (n i * n (φ i) + 1) / 2) := by
