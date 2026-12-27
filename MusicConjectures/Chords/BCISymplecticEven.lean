@@ -5,14 +5,14 @@ public import MusicConjectures.Chords.BCIUnitaryLie
 public import TauCeti.LinearAlgebra.SymplecticGroup.Card
 
 /-!
-# The statement on one simple group: `PSp(4, q)`, `q` even
+# The statement on one simple group: `PSp(2 m, q)`, `q ≥ 4` even
 
-The statement `SimplePrimeOnce T n` is proved for `T = PSp(4, q)`, `q ≥ 4` a power of 2, with no
-hypothesis (`simplePrimeOnce_psp_four_two`). With the case of `q` odd (`BCISymplectic.lean`) this is
-the statement for all the groups `B_2(q)` of the classification (`simplePrimeOnce_lie_B_two_all`).
+The statement `SimplePrimeOnce T n` is proved for `T = PSp(2 m, q)`, `m ≥ 2`, `q ≥ 4` a power of 2,
+with no hypothesis (`simplePrimeOnce_psp_two`). With the case of `q` odd (`BCISymplectic.lean`) this
+is the statement for all the groups `B_2(q)` of the classification (`simplePrimeOnce_lie_B_two_all`).
 
-*Proof for `q ≥ 8`.* The plan is that of `BCISymplectic.lean`, with `r` a prime for which 2 has order
-`4 f`, `q = 2 ^ f`, and with two changes, both in `BCISymplecticEvenGroup.lean`.
+*Proof for `(m, q) ≠ (2, 4)`.* The plan is that of `BCISymplectic.lean`, with `r` a prime for which
+2 has order `2 m f`, `q = 2 ^ f`, and with two changes, both in `BCISymplecticEvenGroup.lean`.
 
 * `r` does not divide the index of `T` in `G`: this is shown with a Sylow 2-subgroup, for the groups
   of transvections need not be permuted by `G`.
@@ -20,7 +20,7 @@ the statement for all the groups `B_2(q)` of the classification (`simplePrimeOnc
   point has the commutators of a subgroup of index 1 or 2 of `flagGroup`, and among them are all the
   transvections with some centre.
 
-*Proof for `q = 4`.* The order of `T` is `979200 = 2 ^ 8 * 3 ^ 2 * 5 ^ 2 * 17`, and none of the
+*Proof for `PSp(4, 4)`.* The order of `T` is `979200 = 2 ^ 8 * 3 ^ 2 * 5 ^ 2 * 17`, and none of the
 primes 17, 19, 29, 59 divides the index of `T` in `G`. So 17 does not divide `n`, and `n` divides 60.
 As 17 divides the order of `G`, `n` is at least 17: it is 20, 30 or 60. But `n - 1` divides the order
 of `G`, which is 2-transitive, and it is 19, 29 or 59.
@@ -74,11 +74,10 @@ variable {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
   {ω : LinearMap.BilinForm K V}
 
 /-- **The statement for the isometry group of an alternating form**, in characteristic 2 and
-dimension 4, for a field with at least 4 elements. -/
+dimension at least 4, for a field with at least 4 elements. -/
 theorem simplePrimeOnce_of_isometryGroup_two (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
-    (h2 : (2 : K) = 0) (hdim : Module.finrank K V = 4) {f : ℕ} (hq : Nat.card K = 2 ^ f)
-    (hf : 2 ≤ f)
-    (hΓ : Nat.card ω.isometryGroup = 2 ^ (f * 4) * ((2 ^ (f * 2) - 1) * (2 ^ (f * 4) - 1)))
+    (h2 : (2 : K) = 0) (hdim : 4 ≤ Module.finrank K V) (hK : 4 ≤ Nat.card K)
+    (hΓ : Module.finrank K V = 4 → Nat.card K = 4 → Nat.card ω.isometryGroup = 979200)
     {T : Type} [Group T] [Nontrivial T] (τ : ω.isometryGroup ≃* T) {n : ℕ}
     (hn : AlmostSquarefree n) : SimplePrimeOnce T n := by
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
@@ -88,26 +87,33 @@ theorem simplePrimeOnce_of_isometryGroup_two (hω : ω.IsAlt) (hnd : ω.Nondegen
       Subtype.ext (LinearEquiv.ext (congrFun hgh))
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : ¬ 2 ∣ (2 ^ (f * 2) - 1) * (2 ^ (f * 4) - 1) := by
-    have h3 : ∀ m, 0 < m → ¬ 2 ∣ 2 ^ m - 1 := fun m hm h => by
-      have h4 := dvd_pow_self 2 hm.ne'
-      have := Nat.one_le_two_pow (n := m)
-      omega
-    rw [Nat.prime_two.dvd_mul]
-    exact not_or.2 ⟨h3 _ (by omega), h3 _ (by omega)⟩
+  obtain ⟨f, hq⟩ : ∃ f : ℕ, Nat.card K = 2 ^ f := by
+    have := Fintype.ofFinite K
+    obtain ⟨m, -, hm⟩ := FiniteField.card K 2
+    exact ⟨m, by rw [Nat.card_eq_fintype_card, hm]⟩
+  have hf : 2 ≤ f := (Nat.pow_le_pow_iff_right one_lt_two).1 (hq ▸ hK : 2 ^ 2 ≤ 2 ^ f)
+  have hK2 : ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
+    have := Fintype.ofFinite K
+    classical
+    obtain ⟨t, -, h4⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {0, 1})
+      (t := (Finset.univ : Finset K)) (lt_of_le_of_lt Finset.card_le_two (by
+        rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; omega))
+    exact ⟨t, fun h => h4 (by simp [h]), fun h => h4 (by simp [h])⟩
   have hind : ∀ {G : Type} [Group G] [Finite G] (π : ω.isometryGroup →* G),
       (∀ g ∈ π.ker, g ∈ τ.toMonoidHom.ker) → π.range.Normal →
       Subgroup.centralizer (π.range : Set G) = ⊥ → ∀ r : ℕ, r.Prime → ¬ r ∣ 2 →
-      (∀ i, 0 < i → i < f * 4 → ¬ r ∣ 2 ^ i - 1) → ¬ r ∣ π.range.index :=
+      (∀ i, 0 < i → i < f * Module.finrank K V → ¬ r ∣ 2 ^ i - 1) → ¬ r ∣ π.range.index :=
     fun {G} _ _ π hπ _ hcent r hr hr2 hri =>
-      hω.not_dvd_index_range_of_two hnd h2 hdim hq hf hodd hΓ π
+      hω.not_dvd_index_range_of_two hnd h2 hK2 (by omega) hq π
         ((injective_iff_map_eq_one π).2 fun g hg => (map_eq_one_iff _ τ.injective).1 (hπ g hg))
         hcent hr hr2 hri
-  obtain rfl | hf3 : f = 2 ∨ 3 ≤ f := by omega
-  · -- the field with 4 elements
+  by_cases hc : Module.finrank K V = 4 ∧ Nat.card K = 4
+  · -- dimension 4, the field with 4 elements
+    obtain rfl : f = 2 := Nat.pow_right_injective le_rfl (hq.symm.trans hc.2)
+    rw [hc.1] at hind
     refine simplePrimeOnce_of_forall_mulAction τ.toMonoidHom τ.surjective
       fun {G} _ _ π {X} _ _ _ _ hker hN hcent hcard hnn hfac hsq => ?_
-    have hcardΓ : Nat.card ω.isometryGroup = 979200 := by rw [hΓ]; norm_num
+    have hcardΓ : Nat.card ω.isometryGroup = 979200 := hΓ hc.1 hc.2
     have hcardS : Nat.card π.range = 979200 := by
       rw [← hcardΓ]
       exact (Nat.card_congr (MonoidHom.ofInjective ((injective_iff_map_eq_one π).2 fun g hg =>
@@ -126,64 +132,82 @@ theorem simplePrimeOnce_of_isometryGroup_two (hω : ω.IsAlt) (hnd : ω.Nondegen
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl <;>
       exact h3 (by norm_num) (by norm_num) fun i h1 h2 => by interval_cases i <;> norm_num
-  -- at least 8 elements
-  obtain ⟨r, hr, hr2, -, hr1, hri⟩ := exists_prime_dvd_pow_sub_one (m := f * 4) Nat.prime_two
-    (.inr (by omega)) (by omega)
+  -- the other cases
+  have hfN : 8 ≤ f * Module.finrank K V := Nat.mul_le_mul hf hdim
+  obtain ⟨r, hr, hr2, -, hr1, hri⟩ := exists_prime_dvd_pow_sub_one Nat.prime_two
+    (m := f * Module.finrank K V) (.inr (by omega)) (by omega)
   refine simplePrimeOnce_of_stabilizer_eq_top τ.toMonoidHom τ.surjective hn hr hr2
-    (hr1.trans ?_) (fun π hπ hN hcent => hind π hπ hN hcent r hr hr2 hri)
+    ?_ (fun π hπ hN hcent => hind π hπ hN hcent r hr hr2 hri)
     fun {X} _ _ _ hcard hrH => ?_
-  · rw [hΓ]; exact (Dvd.intro_left _ rfl).mul_left _
-  have hK : 4 < Nat.card K := by
-    rw [hq]
-    exact lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right two_pos hf3)
-  have hK2 : ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-    obtain ⟨a, -, b, -, ha, hb, hab⟩ := Set.exists_ne_zero_ne_of_sub_mem hK Set.univ
-      fun c hc => absurd (Set.mem_univ c) hc
-    by_cases h : a = 1
-    · exact ⟨b, hb, fun h1 => hab (h.trans h1.symm)⟩
-    · exact ⟨a, ha, h⟩
+  · refine Dvd.dvd.trans ?_ (dvd_card_isometryGroup hω hnd)
+    rwa [Module.natCard_eq_pow_finrank (K := K), hq, ← pow_mul]
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
-  obtain ⟨w, u, hw, hu, hwu⟩ := exists_orthogonal_pair hnd hv (by omega)
-  have hu' : ω v ((ω w u)⁻¹ • u) = 0 := by rw [map_smul, hu, smul_zero]
-  have hwu' : ω w ((ω w u)⁻¹ • u) = 1 := by rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hwu]
-  -- the stabiliser of a point has the commutators of a subgroup of index 1 or 2
-  have hP := hω.isPGroup_flagGroup 2 hu'
-  set P := hω.flagGroup v ((ω w u)⁻¹ • u) with hPdef
-  obtain ⟨x, j, hj3, hj⟩ := hP.exists_index_stabilizer (X := X) (m := 3)
-    (hcard ▸ (by norm_num : 2 ^ 3 = 8) ▸ hn.1)
-  obtain ⟨M, hM2, hML⟩ := hP.exists_commutator_mem hj (by omega)
-  refine ⟨x, hω.eq_top_of_forall_symplecticTransvection_mem hnd hK2 hq hr hr2 (hdim.symm ▸ hri)
-    (hrH x) hv fun s => ?_⟩
-  refine hω.symplecticTransvection_mem_of_commutator_mem h2 hK hu' hw hwu' (P := P)
-    (M := M.map P.subtype) (hω.symplecticTransvection_mem_flagGroup v _)
-    (fun c => hω.siegelGroup_le_flagGroup v _ (hω.flagMap_mem hw c)) ?_ ?_ s
-  · intro g hg k hk hgM hkM
-    exact ⟨_, hM2 ⟨g, hg⟩ ⟨k, hk⟩ (fun h1 => hgM ⟨_, h1, rfl⟩) fun h1 => hkM ⟨_, h1, rfl⟩, rfl⟩
-  · rintro _ ⟨g, hg, rfl⟩ _ ⟨k, hk, rfl⟩
-    exact hML g hg k hk
+  -- the stabiliser of a point has the commutators of a subgroup of index 1 or 2 of a 2-group
+  have key : ∀ E : Submodule K V, (∀ e ∈ E, ω v e = 0) → ∃ x : X,
+      ∃ M : Subgroup ω.isometryGroup,
+        (∀ g ∈ flagGroup ω v E, ∀ k ∈ flagGroup ω v E, g ∉ M → k ∉ M → g⁻¹ * k ∈ M) ∧
+        ∀ g ∈ M, ∀ k ∈ M, g⁻¹ * k⁻¹ * g * k ∈ MulAction.stabilizer ω.isometryGroup x := by
+    intro E hE
+    have hP := isPGroup_flagGroup 2 hnd hE
+    obtain ⟨x, j, hj3, hj⟩ := hP.exists_index_stabilizer (X := X) (m := 3)
+      (hcard ▸ (by norm_num : 2 ^ 3 = 8) ▸ hn.1)
+    obtain ⟨M, hM2, hML⟩ := hP.exists_commutator_mem hj (by omega)
+    refine ⟨x, M.map (flagGroup ω v E).subtype, fun g hg k hk hgM hkM => ?_, ?_⟩
+    · exact ⟨_, hM2 ⟨g, hg⟩ ⟨k, hk⟩ (fun h1 => hgM ⟨_, h1, rfl⟩) fun h1 => hkM ⟨_, h1, rfl⟩, rfl⟩
+    · rintro _ ⟨g, hg, rfl⟩ _ ⟨k, hk, rfl⟩
+      exact hML g hg k hk
+  suffices h : ∃ x : X, ∀ s, hω.symplecticTransvection v s ∈
+      MulAction.stabilizer ω.isometryGroup x by
+    obtain ⟨x, hx⟩ := h
+    exact ⟨x, hω.eq_top_of_forall_symplecticTransvection_mem hnd hK2 hq hr hr2 hri (hrH x) hv hx⟩
+  obtain h4 | h5 : Module.finrank K V = 4 ∨ 5 ≤ Module.finrank K V := by omega
+  · -- dimension 4, at least 8 elements
+    have hK4 : 4 < Nat.card K := lt_of_le_of_ne hK fun h => hc ⟨h4, h.symm⟩
+    obtain ⟨w, u, hw, hu, hwu⟩ := exists_orthogonal_pair hnd hv (by omega)
+    have hu' : ω v ((ω w u)⁻¹ • u) = 0 := by rw [map_smul, hu, smul_zero]
+    have hwu' : ω w ((ω w u)⁻¹ • u) = 1 := by rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hwu]
+    set u₁ := (ω w u)⁻¹ • u
+    obtain ⟨x, M, hM, hL⟩ := key (Submodule.span K {u₁}) fun e he => by
+      obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 he
+      rw [map_smul, hu', smul_zero]
+    refine ⟨x, hω.symplecticTransvection_mem_of_commutator_mem h2 hK4 hu' hw hwu'
+      (fun s => fixingGroup_le_flagGroup v _ (hω.symplecticTransvection_mem_fixingGroup
+        (Submodule.mem_span_singleton_self _) (fun e he => ?_) s))
+      (fun c => siegelGroup_le_flagGroup v _ (hω.flagMap_mem hw c)) hM hL⟩
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 he
+    rw [map_smul, hω.self_eq_zero, smul_zero]
+  · -- dimension at least 5
+    obtain ⟨u, u', d, d', hu, hu', hd, hd', huu, hdu, hdu', hd'u'⟩ :=
+      hω.exists_orthogonal_plane hnd hv h5
+    obtain ⟨x, M, hM, hL⟩ := key (Submodule.span K {u, u'}) fun e he => by
+      obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 he
+      rw [map_add, map_smul, map_smul, hu, hu', smul_zero, smul_zero, add_zero]
+    refine ⟨x, hω.symplecticTransvection_mem_of_commutator_mem_of_plane h2 hK2 hu hu' hd hd' huu hdu
+      hdu' hd'u' (fun a b s => fixingGroup_le_flagGroup v _
+        (hω.symplecticTransvection_mem_fixingGroup (Submodule.mem_span_pair.2 ⟨a, b, rfl⟩)
+          (fun e he => ?_) s))
+      (fun w hw c => siegelGroup_le_flagGroup v _ (hω.flagMap_mem hw c)) hM hL⟩
+    obtain ⟨a', b', rfl⟩ := Submodule.mem_span_pair.1 he
+    simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hω.self_eq_zero, huu,
+      hω.apply_eq_zero_symm huu, smul_eq_mul, mul_zero, add_zero]
 
 open TauCeti in
-/-- **The statement on `PSp(4, q)`**, `q ≥ 4` a power of 2, with no hypothesis. -/
-theorem simplePrimeOnce_psp_four_two {F : Type} [Field F] [Finite F] (h2 : (2 : F) = 0)
+/-- **The statement on `PSp(2 m, q)`**, `m ≥ 2`, `q ≥ 4` a power of 2, with no hypothesis. -/
+theorem simplePrimeOnce_psp_two {m : ℕ} (hm : 2 ≤ m) {F : Type} [Field F] [Finite F] (h2 : (2 : F) = 0)
     (hF : 4 ≤ Nat.card F) {n : ℕ} (hn : AlmostSquarefree n)
-    [Nontrivial (GLSymplecticFin 2 F ⧸ Subgroup.center (GLSymplecticFin 2 F))] :
-    SimplePrimeOnce (GLSymplecticFin 2 F ⧸ Subgroup.center (GLSymplecticFin 2 F)) n := by
-  let ω : LinearMap.BilinForm F (Fin (2 + 2) → F) := Matrix.toBilin' (JFin 2 F)
-  have he : ∀ x y, ω x y = LinearEquiv.refl F (Fin (2 + 2) → F) x ⬝ᵥ
-      (JFin 2 F).mulVec (LinearEquiv.refl F (Fin (2 + 2) → F) y) := fun x y =>
+    [Nontrivial (GLSymplecticFin m F ⧸ Subgroup.center (GLSymplecticFin m F))] :
+    SimplePrimeOnce (GLSymplecticFin m F ⧸ Subgroup.center (GLSymplecticFin m F)) n := by
+  let ω : LinearMap.BilinForm F (Fin (m + m) → F) := Matrix.toBilin' (JFin m F)
+  have he : ∀ x y, ω x y = LinearEquiv.refl F (Fin (m + m) → F) x ⬝ᵥ
+      (JFin m F).mulVec (LinearEquiv.refl F (Fin (m + m) → F) y) := fun x y =>
     Matrix.toBilin'_apply' _ _ _
   have hω : ω.IsAlt := fun x => (he x x).trans (dotProduct_JFin_mulVec_self x)
-  have hnd : ω.Nondegenerate := (nondegenerate_JFin (m := 2) (R := F)).toBilin'
+  have hnd : ω.Nondegenerate := (nondegenerate_JFin (m := m) (R := F)).toBilin'
   let E := LinearMap.BilinForm.isometryGroupEquivGLSymplecticFin he
   have hchar : CharP F 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨f, hq⟩ : ∃ f : ℕ, Nat.card F = 2 ^ f := by
-    have := Fintype.ofFinite F
-    obtain ⟨m, -, hm⟩ := FiniteField.card F 2
-    exact ⟨m, by rw [Nat.card_eq_fintype_card, hm]⟩
-  have hf : 2 ≤ f := (Nat.pow_le_pow_iff_right one_lt_two).1 (hq ▸ hF : 2 ^ 2 ≤ 2 ^ f)
   -- the centre is trivial
-  have hbot : Subgroup.center (GLSymplecticFin 2 F) = ⊥ := by
+  have hbot : Subgroup.center (GLSymplecticFin m F) = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_
     obtain ⟨c, hc, hc2⟩ := (GLSymplecticFin.mem_center_iff _).1 hg
     have hc1 : c = 1 := by
@@ -192,14 +216,15 @@ theorem simplePrimeOnce_psp_four_two {F : Type} [Field F] [Finite F] (h2 : (2 : 
     refine Subtype.ext (Units.ext ?_)
     rw [hc, hc1, map_one]
     rfl
-  refine simplePrimeOnce_of_isometryGroup_two hω hnd h2
-    (by rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]) hq hf ?_
+  have hN : Module.finrank F (Fin (m + m) → F) = m + m := by
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  refine simplePrimeOnce_of_isometryGroup_two hω hnd h2 (by omega) hF (fun h4 hF4 => ?_)
     (E.trans (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm)))
     hn
+  obtain rfl : m = 2 := by omega
   rw [Nat.card_congr (E.trans ((GLSymplecticFin.mulEquivGLSymplectic 2 F).trans
     (GLSymplectic.mulEquivSymplecticGroup (Fin 2) F))).toEquiv, Matrix.card_symplecticGroup_field,
-    hq, Fintype.card_fin, Finset.prod_range_succ, Finset.prod_range_succ, Finset.prod_range_zero,
-    one_mul, ← pow_mul, ← pow_mul, ← pow_mul]
+    hF4, Fintype.card_fin, Finset.prod_range_succ, Finset.prod_range_succ, Finset.prod_range_zero]
   norm_num
 
 /-- **The statement on the simple groups `B_2(q)` of the classification**, with no hypothesis. -/
@@ -212,7 +237,7 @@ theorem simplePrimeOnce_lie_B_two_all {n : ℕ} (hn : AlmostSquarefree n) {q : T
   let d := TauCeti.TypeB2LieIndex.of q hv
   have hs := d.isSimpleGroup_group
   have := d.projectiveSymplecticEquivGroup.toEquiv.nontrivial
-  have h := simplePrimeOnce_psp_four_two
+  have h := simplePrimeOnce_psp_two le_rfl
     (F := GaloisField d.val.val.characteristic d.val.val.fieldExponent) ?_ ?_ hn
   · unfold TauCeti.ValidLieTypeIndex.Group
     rw [TauCeti.ValidLieTypeIndex.steinberg_B, TauCeti.GraphTwistedIndex.steinberg_B]
