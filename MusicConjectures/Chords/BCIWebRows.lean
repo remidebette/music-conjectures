@@ -20,17 +20,12 @@ the part of `A` in the `m`-fibre of `d`: it says how a note `m`-fibre is joined 
   `j` of a note fibre and of a block fibre joined by a row of `Nstar A j`, and has multiplier 1 at
   the later levels which that row sees, has `a = a'`.
 
-Paper proof: `notes/problems/bci-2m-k4-rest.md`, section 0 (Lemma T), and
-`notes/problems/bci-2m-k5.md`, section 2 (Lemma S). The descent to the seen coordinates of the
-paper is not needed: the unseen coordinates are left in place and the maps act on them as the
-identity.
+The unseen coordinates are left in place, and the maps act on them as the identity.
 -/
 
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open TwoQP
 
 variable {n : ℕ} {p : Fin n → ℕ}
 
@@ -61,11 +56,6 @@ def rowPer (A : Set (Pt p)) (m : ℕ) (d : Pt p) : AddSubgroup (Pt p) where
   neg_mem' := fun {v} hv => ⟨by simpa using (Agree.refl m 0).sub hv.1, fun a ha => by
     rw [hv.2 (a + -v) (ha.trans (by simpa [sub_eq_add_neg] using (Agree.refl m a).sub hv.1)),
       neg_add_cancel_right]⟩
-
-theorem rowPer_congr (h : Agree m d d') : rowPer A m d = rowPer A m d' := by
-  ext v
-  exact ⟨fun hv => ⟨hv.1, fun a ha => hv.2 a (h.trans ha)⟩,
-    fun hv => ⟨hv.1, fun a ha => hv.2 a (h.symm.trans ha)⟩⟩
 
 theorem not_sees_iff (hl : m ≤ l) : ¬ Sees A m d l ↔ ∀ c, Pi.single l c ∈ rowPer A m d := by
   constructor

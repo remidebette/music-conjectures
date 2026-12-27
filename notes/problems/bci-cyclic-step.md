@@ -1,0 +1,265 @@
+# The proof that a web fixes its chord on 9, `k`, `2k` and `4k` notes
+
+The question, what was known and the computations are in [`bci-note-clocks.md`](bci-note-clocks.md). This note is
+the account of the proof in Lean: what is proved, what rests on what, and what is left. The files are in
+`MusicConjectures/Chords/`, and each one gives the details of its part in its docstring.
+
+## 1. What is proved
+
+Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (`AlmostSquarefree n`).
+
+| statement | hypothesis | Lean |
+|---|---|---|
+| a BCI note clock has 9 notes or an admissible number | none | `IsBCI.eq_nine_or_exists` (`BCISlides`) |
+| 9 notes is BCI | none | `isBCI_nine` (`BCISmall`, by computation) |
+| an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
+| the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
+| `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
+| 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
+| 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
+| 60 and 140 notes | none | `isBCI_60`, `isBCI_140` (`BCIFourPQ`, section 8) |
+
+These are all the 142 admissible numbers up to 200. The first one left is 210 (section 9).
+
+The proof uses, from libraries: Sylow's theorems and Burnside's transfer theorem (Mathlib); theorems of Jordan on primitive groups
+(Mathlib and Tau Ceti); the Burnside–Schur theorem (Axiom Math's CFSG formalisation, copied in `CFSG/`); PaperLib's definition of a
+difference set (AI-written, agent-reviewed). No classification of finite simple groups is used, except through the hypothesis of the fourth line.
+
+## 2. From chords to permutations
+
+**The web.** The *web* of a chord `A` joins the note `y` to the block `z` when `z − y ∈ A`. An isomorphism from the web of `A` to that of
+`B` is a pair `(a, b)` of permutations of `Z_n`, on the notes and on the blocks (`WebIso`). The symmetries of the web of `A` form the group
+`G = webGroup A`. It holds the translation `t = (r, r)`, where `r` is `x ↦ x + 1`.
+
+**Periods.** If `A` has a period, it comes from a chord on a proper divisor of `n`. So it is enough to treat, for each divisor of `n`, two
+chords `A`, `B` without period (`isBCI_of_aperiodic`, `BCIWeb`).
+
+**Babai's idea.** Let `(a, b)` be an isomorphism from the web of `A` to that of `B`. Then `c = (a⁻¹ r a, b⁻¹ r b)` is in `G`. If some `g ∈ G` makes
+`g c g⁻¹` a power of `t`, then `a g⁻¹` and `b g⁻¹` are affine maps, with the same multiplier, and `B` is an affine image of `A`. This is after
+L. Babai, "Isomorphism problem for a class of point-symmetric structures", Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336, Lemma 3.1.
+So the proof has to conjugate `c` to a power of `t` in `G`. It does so in three moves: block systems (section 3), uniform maps (section 4), translations (section 5).
+
+## 3. A common chain of block systems
+
+A *full cycle* is a permutation that moves all the `N` points in one cycle. The orbits of the powers of a full cycle `c` are its *block systems*. `Aligned H c c' M`
+says that a conjugation of `c'` in the group `H` makes the orbits of `c'^M` equal to those of `c^M`.
+
+**The cyclic step** (`CyclicStep N`, `BCICyclicStep`). *Let `c` and `c'` be two full cycles of `N` points in a group `H`, and `ℓ` the largest prime of `N`. Then `Aligned H c c' (N/ℓ)`:
+the subgroups of order `ℓ` of `⟨c⟩` and `⟨c'⟩` have the same orbits, after a conjugation in `H`.*
+
+**The chain** (`exists_chain`, `BCIBlockChain`). Order the levels `p_0, p_1, …` so that `p_1 < p_2 < ⋯` are the odd primes of `n`, and `p_0` is 4, 2 or absent. The step for `N = n` gives common blocks
+of `ℓ` points. The group that keeps them acts on the `n/ℓ` blocks, and the step for `n/ℓ` gives the next blocks, and so on. In the end all the block systems of `c'` with `p_l p_{l+1} ⋯` points are those of `c`.
+
+**The two sides** (`exists_webIso_orbKeep`, `BCIOfCyclicStep`). The chain is made on the notes, in the group of the first components of `G`. Then it is made on the blocks, in the group of the second components of the elements of `G` that
+keep all the block systems found on the notes. So nothing is lost on the notes.
+
+*For the web of a chord less is enough.* At the top level `N = n` the step is needed only for the groups of symmetries of webs, and only for chords not yet known to be affine images of each other (`WebStep n`, `isBCI_of_webStep`).
+
+## 4. Uniform maps
+
+Write a note as its coordinates `x = (x_0, x_1, …)`, `x_i ∈ Z_{p_i}` (Chinese remainder theorem). An *`m`-fibre* is the set of the points with given coordinates before the level `m`. After section 3, `c` carries `m`-fibres to `m`-fibres for each `m`, on both sides.
+A map is *uniform* when, moreover, the coordinate `i` of the image of `x` is `μ x_i + ν`, with `μ` invertible, and `μ`, `ν` depending only on the coordinates of `x` before `i` (`Uniform`, `BCIUniform`).
+
+**Proposition** (`exists_uniform_of_layered`, `BCILayeredUniform`). *A conjugate of `c` in `G` is uniform on both sides.* One level at a time: the power of `c` that keeps the `i`-fibres and has order `p_i` is moved by Sylow's theorem into a `p_i`-group that holds the matching translation.
+On `q` points, `q` prime, a `q`-group that holds a translation has only translations. On 4 points a 2-group may have more, but its elements with one cycle are translations. What commutes with an invertible translation is affine.
+
+## 5. From a uniform symmetry to a translation
+
+Now `c` is a uniform symmetry of the web, with one cycle on the notes and one on the blocks. The *row* of `A` at the position `d` and the level `m` is the part of `A` in the `m`-fibre of `d`. It *sees* a level `l` when it is not constant in the coordinate `l`.
+`Nstar A l` is the set of the positions whose row at the level `l` sees `l`. As `A` has no period, it is not empty.
+
+1. **Lemma T** (`sees_map_iff`, `BCIWebRows`). *A uniform symmetry carries rows that see `l` to rows that see `l`.* If a row does not see `l`, a translation of the coordinate `l` keeps it, and so does its image.
+2. **Lemma S** (`eq_of_row_shift`, `BCIWebRows`, with `BCISliceShift`). *Let a uniform symmetry add `a` to the coordinate `j` of a note fibre and `a'` to that of a block fibre joined to it by a row that sees `j`. If its multiplier is 1 at each later level that the row sees, then `a = a'`.* Otherwise, by Sylow's theorem for the prime `p_j`,
+   the row would be kept by a translation of the coordinate `j`.
+3. **Telescoping** (`rho_eq_of_nstar`, `BCITelescoping`). Let `cnt i = p_0 ⋯ p_{i−1}`. The power `c^{cnt i}` keeps each `i`-fibre and adds to the coordinate `i` a number `rho ≠ 0`, that depends on the fibre. *It is the same on a note fibre and on a block fibre joined by a row that sees `i`.*
+4. **The class step** (`exists_rho_const`, `BCIClassStep`, `BCIResidueGlue`, `BCILevelStep`). *A conjugation that keeps the `i`-fibres makes `rho` one constant, on the notes and on the blocks.* The values of `rho` are in the cyclic group of the units of `Z_{p_i}`. One prime `q` is removed from their order at a time, with products of the *slips* `(+k) c^{−k}`:
+   - **Lemma Tr**: averaging the slips makes the power of `rho` in question constant if `q` is not a prime of an earlier level, and otherwise a function of the coordinate of `q` alone;
+   - **Lemma Q**: in the second case another power of a slip is used on each residue modulo `q`, at the levels where this keeps the web. If the earlier level is 4, two such steps are made, modulo 4 and modulo 2.
+5. **Up the levels** (`Good.exists_conj_pow_eq_shift`, `BCIRegularConj`). If `c` is `x ↦ x + 1` before the level `i` and `rho` is constant, a conjugation and a power of `c` make it `x ↦ x + 1` at the level `i` too.
+6. **The level 4** (`exists_flip`, `BCIFlip`). On the classes modulo 4, `c` adds a unit `r` on the notes and `r'` on the blocks, and `r' = −r` can happen (there are examples on 20 notes). Then the web has a symmetry that keeps the classes of the notes and changes the sign of those of the blocks. A conjugation by it makes `r' = r`.
+
+The result (`exists_conj_pow_eq_shift`): *a power of `c`, with exponent prime to `n`, is conjugate to `t` in `G`.* With section 2 this proves that `B` is an affine image of `A`. ∎
+
+*Why this does not prove too much.* On 24 = 8·3 notes section 4 fails: on 8 points a 2-group with `y ↦ y + 1` can have other full cycles, such as `y ↦ 5y + 1`. On 18, 25, 27 and 36 notes a level would be 9, 25 or 27: the statement on `q`-groups fails, and a non-zero translation need not be invertible.
+
+## 6. The cyclic step, where it is proved
+
+**6.1 `N < ℓ²`, and powers of a prime** (`cyclicStep_of_lt_sq`, `cyclicStep_prime_pow`, `BCICyclicStepSylow`). Let `u = c^{N/ℓ}` and `u'` be the elements of order `ℓ`. By Sylow's theorem, after a conjugation, they are in one `ℓ`-group `Q ≤ H`.
+If `N < ℓ²`, an orbit of `Q` has a power of `ℓ` points, less than `ℓ²`, so `ℓ` points: the orbits of `u`, of `u'` and of `Q` are the same. If `N` is a power of `ℓ`, take `c` and `c'` themselves in `Q`. A central element of order `ℓ` of `Q` has the orbits of `u` and those of `u'`.
+
+**6.2 With a partition kept by `H`** (`BCICyclicStep`, `BCICyclicStepBlocks`). The parts are the orbits of `c^M` and of `c'^M` for one `M`.
+- *If `ℓ` divides the size `d` of a part*, `CyclicStep d` makes the step in one part after the other. At each part one works in the group that keeps what was obtained before (`exists_step_partwise`).
+- *If `ℓ` divides `M`*, the step for the group on the `M` parts gives common parts of `ℓd` points (`exists_step_quotient`), and `CyclicStep (ℓd)` ends as above.
+
+So for `N = ℓm`, when each divisor of `m` other than `m` is less than `ℓ`, and `ℓ ∤ m`, all the numbers met are below `ℓ²`, except when there are `ℓ` parts of `m` points. This case is `BlockStep ℓ m` (6.3), and `exists_step_of_blocks` gathers the three.
+
+**6.3 `ℓ` blocks of `m` points** (`BCIBlockStep`, with the groups on one block in `BCIBlockDegree`, and `BCIBlockStepFifteen` for 15 points).
+
+> **Proposition.** *Let `ℓ` be a prime and `m > ℓ` not a power of a prime. Suppose that `m < 2ℓ`, or that `ℓ = 7` and `m = 15`. Then the step holds for `ℓ` blocks of `m` points: if `H` keeps the partition in the orbits of `c^ℓ`, and these are the orbits of `c'^ℓ`, then `Aligned H c c' m`.*
+
+In both cases (D) *each divisor of `m` other than `m` is less than `ℓ`*, so `ℓ ∤ m` and `m < ℓ²`. Also `ℓ ≥ 5`.
+
+*Setting.* Let `u = c^m`, `z = c^ℓ`, and `w`, `z'` in the same way for `c'`. After a conjugation and a change of generator, `u` and `w` have order `ℓ`, are in one `ℓ`-group `P ≤ H`, and move the blocks in the same way. The elements `z`, `z'` turn each block in one cycle; `u` commutes with `z` and `w` with `z'`.
+Let `K` be the group of the elements of `H` that keep each block, and `v = w u⁻¹ ∈ K ∩ P`. If `v = 1` there is nothing to prove. Let `v ≠ 1`. As `m < ℓ²`, an element of an `ℓ`-group has cycles of 1 or `ℓ` points on a block: there it has order 1 or `ℓ`. As `v` is not the identity on some block, one of its conjugates by the powers of `u` is not the identity on a given block. So on each block `K` induces a transitive group `Γ` with an element `a` of order `ℓ`.
+
+*Remark (R).* If a permutation of order 1 or `ℓ` keeps a partition with less than `ℓ` parts, of less than `ℓ` points each, it is the identity: it keeps each part, then each point.
+
+*Facts on `Γ`.* Here `Γ` is any group on one block with an element `a` of order `ℓ` and one that turns the block in one cycle.
+- (F1) *`Γ` is primitive*, by (D) and (R). *It is 2-transitive*, by the theorem of Burnside and Schur, as `m` is not a prime.
+- (F2) *If `x, y ≠ 1` are in `Γ`, some conjugate of `y` does not commute with `x`.* Otherwise the centraliser of the normal subgroup generated by `y` is a normal subgroup `≠ 1`. In a 2-transitive group this makes a commutative regular normal subgroup, and `m` a power of a prime.
+- (F3) *A normal subgroup `M ≠ 1` of `Γ` contains all the elements of `Γ` of order `ℓ`.*
+  - *If `m < 2ℓ` and `m ≥ ℓ + 3`*, `a` is one cycle of length `ℓ` with three fixed points or more, so `Γ` contains the alternating group (Jordan; H. Wielandt, *Finite Permutation Groups*, Academic Press, 1964, Theorem 13.9), which is simple. So `M` contains it, and it contains all the elements of odd order.
+  - *If `ℓ = 7`, `m = 15` and 49 divides `|Γ|`*, the same: `Γ` has a subgroup `S` of order 49, which is commutative. Let `S` move the point `x`. The orbit of `x` has 7 points, and the elements of `S` that fix `x` fix it. Let `g ≠ 1` be one of them. It moves at most 8 points, so it is one cycle of 7 points with 8 fixed points.
+  - *In the other cases `ℓ²` does not divide `|Γ|`, and it is enough that `ℓ` divides `|M|`*, by Sylow's theorem. Suppose that it does not. Let `p` be a prime divisor of `m`, with `p = 5` if `ℓ = 7`. Let `S` be a Sylow `p`-subgroup of `M`. By Frattini's argument `Γ = M N(S)`, where `N(S)` is the normaliser of `S` in `Γ`. So `ℓ` divides `|N(S)|`, and some `a'` of order `ℓ` normalises `S` and permutes its orbits.
+    As `Γ` is primitive, `M` is transitive. The orbits of `S` have a power of `p` points; not 1, as otherwise `S` is in the stabiliser of a point in `M`, whose index `m` is a multiple of `p`; and not `m`. So there are at most `m/p < ℓ` orbits. A power of `p` that is less than `m`, and not less than `ℓ`, can only be `ℓ`, or `ℓ + 1` when `m = ℓ + 2` (for `ℓ = 7` and `m = 15`, the powers of 5 less than 15 are 1 and 5). But `p` divides `m`, so it is not `ℓ`, and it does not divide `ℓ + 1` when `m = ℓ + 2`.
+    So the orbits have less than `ℓ` points, and `a' = 1` by (R): contradiction.
+- (F4) *If `ℓ²` does not divide `|Γ|`, some element of `Γ` normalises `⟨a⟩` and does not commute with `a`.* Otherwise, by Burnside's transfer theorem, `Γ` has a normal subgroup of index `ℓ` and of order prime to `ℓ`. It is 1 by (F3), and `Γ`, with `ℓ` elements, is not transitive.
+- (F5) *Suppose that `ℓ²` does not divide `|Γ|`, and that `m ≤ ℓ + 2`, or `ℓ = 7` and `m = 15`. If `k, k' ∈ Γ`, equal or not, commute with `a` and are not powers of `a`, then `k k'` is a power of `a`.*
+  - *If `m ≤ ℓ + 2`*, `k` is a power of `a` on the cycle of `a`, and `k` permutes the one or two fixed points of `a`. So `k` is a power of `a` times the exchange of the two fixed points, and so is `k'`.
+  - *If `ℓ = 7` and `m = 15`*, `a` has 1 or 8 fixed points. It does not have 8: it would be one cycle of 7 points, and `Γ` would contain the alternating group, whose order is a multiple of 49. So `a` has two cycles of 7 points. It is enough that *`k` exchanges them if it is not a power of `a`*. If it does not, multiply `k` by a power of `a` so that it fixes a point `x` of one cycle, and so all this cycle. It is a power of `a` on the other one, and it fixes the last point. So `k⁷ = 1`. If `k ≠ 1`, `k` is not a power of `a`, as it fixes `x`; so `⟨a, k⟩` has 49 elements: excluded.
+
+*First case: some element `≠ 1` of `K` is the identity on a block.* Take a set `U` of blocks, as small as possible, such that some element `≠ 1` of `K` moves only points of the blocks of `U`. If `U` met one of its images by a power of `u` in a set smaller than `U` and not empty, commutators given by (F2), on a common block, would be `≠ 1` and move only the common blocks.
+So the images are disjoint or equal to `U`, and as `ℓ` is prime `U` is one block. By (F3), for `k ∈ K ∩ P`, the map equal to `k` on one block and to the identity elsewhere is in `K`. Let `h` be `w^i u^{−i}` on the block `i`, `0 ≤ i < ℓ`. Then `h ∈ K` and `h u h⁻¹ = w`.
+
+*Second case: `K` is faithful on each block.* We show that `v ≠ 1` is impossible.
+- *`m ≤ ℓ + 2`, or `ℓ = 7`, `m = 15` and 49 does not divide `|K|`* (`eq_of_faithful`). Here `K ∩ P = ⟨v⟩` has order `ℓ`, so `u` and `w` commute with `v`.
+  1. By (F4) for `⟨z, v⟩`, some `n ∈ ⟨z, v⟩` normalises `⟨v⟩` and does not commute with `v`; it commutes with `u`. In the same way some `n' ∈ ⟨z', v⟩` does this and commutes with `w`.
+  2. *`w` commutes with every `k ∈ K` that commutes with `v`.* This is clear if `k` is a power of `v`. If not, neither are `k⁻¹` and `w k w⁻¹`, which commute with `v` too. By (F5) `k²` is a power of `v`, and `w k w⁻¹ = s k` with `s` a power of `v`. So `k² = w k² w⁻¹ = s² k²`, `s² = 1`, and `s = 1` as `ℓ` is odd.
+  3. Let `s = n⁻¹ v n v⁻¹`, a power of `v`, `s ≠ 1`. As `w = v u`, `w n w⁻¹ = v n v⁻¹ = n s`.
+  4. Let `n' n n'⁻¹ = n k`. The automorphisms of a cyclic group commute, so `k` commutes with `v`, and with `w` by 2. Conjugate by `w`: `n' n s n'⁻¹ = n s k`, so `n' s n'⁻¹ = s`. As `ℓ` is prime, `n'` commutes with `v`: contradiction.
+- *`ℓ + 3 ≤ m < 2ℓ`* (`eq_of_faithful_of_large`). Again `K ∩ P = ⟨v⟩`, and `u` and `w` commute with `v`. The groups `⟨z, v⟩` and `⟨z', v⟩` induce at least the alternating group on a block `B`. As `K` is faithful on `B`, both contain the group `A_B` of the elements of `K` that are even on `B`. So `u` and `w` commute with `A_B`, and `v = w u⁻¹` too. Only the identity commutes with all even permutations: `v = 1`.
+- *`ℓ = 7`, `m = 15` and 49 divides `|K|`* (`eq_of_faithful_fifteen`). By (F3), on each block `K` induces at least the alternating group.
+  1. *Let `y` be a point, `J = K_y` its stabiliser in `K`, and `B` a block. Then `J` fixes exactly one point of `B`.* The index of `J` in `K` is 15, and `|K|` is `15!` or `15!/2`, so 49, 11 and 13 divide `|J|`. On `B`, `J` is faithful. An element `e ∈ J` of order 13 is one cycle on `B`, with two fixed points `p`, `q`. If the `J`-orbits of `p` and of `q` both meet the cycle of `e`, `J` is transitive on `B`, and primitive by (R) with 11 in the place of 7; as `11 + 3 ≤ 15 < 2·11` and `J` has an element of order 11, it contains the alternating group of `B`,
+     and its index in `K` is at most 2: excluded. So one of these two orbits is in `{p, q}`. If it is not one point, both orbits are `{p, q}`, and a subgroup of order 49 of `J` fixes `p` and `q`. This is impossible: 49 does not divide `13!`. For the same reason `J` does not fix two points of `B`.
+  2. So `x ∼ y` when `K_x = K_y` is an equivalence relation, and each class has exactly one point in each block (if `K_y` fixes `x`, `K_y ≤ K_x`, and they have the same order). As `H` normalises `K`, it permutes the classes.
+  3. On the 15 classes, `z` is one cycle, and `u` commutes with `z`, so `u` is a power of `z` there. As `u⁷ = 1` and 7 is prime to 15, `u` keeps each class. In the same way `w` does. So `v = w u⁻¹` keeps each class and each block, and `v = 1`. ∎
+
+**6.4 Twelve points** (`cyclicStep_twelve`, `BCICyclicStepTwelve`).
+- *`H` keeps a partition*: 6.2, and `BlockStep 3 4`. Here 4 is a power of a prime, and the proof is another one (`blockStep_three_four`, `BCICyclicStepThree`). With `v ≠ 1` as above, some `q ∈ K` of order 3 on each block commutes with `u` and `w`. On four points, a word in a 4-cycle and `q` inverts `q`: this gives `m` that commutes with `u` and `m'` that commutes with `w`, both inverting `q`.
+  The elements of `K` that commute with `q` are powers of `q` on each block, so they commute with each other and `m` inverts them. With `s = m⁻¹ m'` one finds `s⁻² u s² = w`.
+- *`H` is primitive.* It is 2-transitive (Burnside–Schur), and a 12-cycle is odd. After a conjugation `x = c⁴` and `y = c'⁴` are in one 3-group, which has an orbit of three points. There `y = x^{±1}`. So `x` and `y` have the same orbits, or some `v` of order 3 in `H` fixes three points. In that case `H` has an element of order 11, conjugate to its inverse because `H` has an odd element. So `H` has the 11
+  reflections `j ↦ i − j` of 11 points. A finite check on the 5768 permutations of order 3 that fix three given points (`BCITwelveCycles`, about 40 s) finds a cycle of length 2, 3, 5 or 7 in `H`. By Jordan's theorem `H` has all the permutations, and `c`, `c'` are conjugate.
+
+**6.5 Solvable groups, any `N`** (`stepIn_of_isSolvable`, `BCICyclicStepSolvable`). Take a smallest partition kept by the solvable group `H`. The group of a part is primitive and solvable, with a full cycle, so the part has `d` points with `d` a prime or 4 (`KnownResults/GroupTheory/GroupAction/SolvableRegularCyclic.lean`).
+If `ℓ | d`, 6.2 with `CyclicStep d`. If not, induction for the solvable group on the parts, then `CyclicStep (ℓd)`: `d < ℓ`, or `ℓd = 12`.
+
+## 7. The numbers, and the general case
+
+**Separated primes** (`isBCI_of_separatedPrimes`). Suppose that each prime `ℓ ≥ 5` of the admissible number `n` is larger than each divisor of `n` made of smaller primes. Then each divisor of `n` is below the square of its largest prime, or divides 12, so the cyclic step holds for all of them.
+
+**`n = ℓm`, with `ℓ < m < 2ℓ` or `n = 7·15`** (`isBCI_of_blockStep`). Here `ℓ ≥ 5` is the largest prime of `n`, larger than each divisor of `m` other than `m`, and `m` has separated primes. The proper divisors of `n` have the cyclic step. For `n` itself, let `K` be a group of symmetries of the web of `A`, seen on the notes, that holds the translation.
+- *`K` keeps a partition.* 6.2, with `BlockStep ℓ m`.
+- *`K` is primitive.* It is 2-transitive (Burnside–Schur), so all intervals occur the same number `λ` of times in `A`: it is a *difference set* (`exists_isDifferenceSet`, `BCIPrimitive`), and `|A|(|A| − 1) = λ(n − 1)`. If the only difference sets on `n` notes have at most one note or at least `n − 1`, then `A` and `B` are affine images of each other because they have the same size.
+
+*Difference sets* (`KnownResultsPaperLib/Combinatorics/Additive/CyclicDifferenceSets.lean`). There are only the trivial ones when `n − 1` is prime (30, 84, 132, 182, 380), and on 70, 105, 154, 165 and 195 notes. For these five the sizes left by the count are 24, 40, 18, 41 and 97, and their complements.
+- *70 and 154, `n = 2w`.* On the even notes, let `F(x)` be the indicator of `A` at `x` minus the one at `x + w`. Its correlations are 16 at 0 and 0 elsewhere. A translate of `F` is constant on the orbits of `x ↦ 2x` in `Z_w` (multipliers, `KnownResults/Combinatorics/Additive/CyclicMultiplier.lean`), its sum is `±4`, and it is `±1` on 16 points. For `w = 35` the sizes of the orbits exclude this. For `w = 77` they leave one form, and its correlation at 7 is 9, not 0.
+- *165.* A translate of `A` is kept by `x ↦ 31x`, so the number `d` of its notes in a class modulo 15 is 0 or 1 modulo 5, and `(d − 1)(d − 5) ≥ 0`. The sum over the classes is `141 − 6·41 + 5·15 = −30`.
+- *105.* `5³ ≡ −1` modulo 21. Let `E(x)` be the number of notes of `A` in the class `x` modulo 21. The correlations of `E` are 100 at 0 and 75 elsewhere, multiples of 5, so the values of `E` are multiples of 5 (as for 195). A class has 5 notes, so `E` is 0 or 5 everywhere, and the sum of its squares is `5·40 = 200`, not 100.
+- *195.* `7⁶ ≡ −1` modulo 65. Let `E(x)` be the number of notes of `A` in the class `x` modulo 65. The correlations of `E − 3` are 196 and 147, multiples of 7, so the values of `E − 3` are multiples of 7 (`KnownResults/Combinatorics/Additive/SelfConjugatePrime.lean`). So `E = 3` everywhere, and `A` would have 195 notes.
+
+**Every admissible number, given one theorem** (`BCIOfSolvable`). A subgroup `F` of `G` *controls* the full cycles of `G` when each of them is conjugate in `G` to one in `F`. `G` is *minimal* when no proper subgroup does. M. Muzychuk, "On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198 (1999), 589–606, Theorem 1.8, p. 593:
+*a minimal group is solvable*. Given this, let `F` be a minimal group that controls the full cycles of `H`. Conjugates of `c` and `c'` are in `F`, which is solvable, and 6.5 gives the step. The theorem is a hypothesis in Lean (`MinimalSolvable`), never an axiom. `scripts/bci_minimal_groups.cpp` tests its content on examples.
+
+*Why it is not proved here.* Its proof uses the classification of finite simple groups, through a list of primitive groups with a full cycle (G. A. Jones, "Cyclic regular subgroups of primitive permutation groups", J. Group Theory 5 (2002), 403–407). Axiom Math's formalisation has the classification, but the way from there to such a list was not found in any Lean library searched: it needs the
+subgroups of small index of each simple group.
+
+## 8. 60 and 140 notes
+
+60 = 4·3·5 and 140 = 4·5·7 (`isBCI_60`, `isBCI_140`, `BCIFourPQ`). Here the step is not proved for every group (`CyclicStep 30`, `CyclicStep 70`, `BlockStep 5 12` and `BlockStep 7 20` are not proved without the hypothesis of section 7): it is proved for the groups that come from a web, and the chords where this fails are treated directly.
+One proof serves for both numbers, but for one case (parts of two notes): `n = 4pℓ` with `(p, ℓ) = (3, 5)` or `(5, 7)`. What it uses of them: `p < ℓ` are odd primes, every divisor of `4p` other than `2p` and `4p` is less than `ℓ`, `BlockStep ℓ 2p` holds (6.2, 6.3), `4p − 1` is a prime larger than `ℓ` (11, 19), the only difference sets on `4pℓ` notes (59 and 139 are primes) and on `2pℓ` notes (section 7) are the trivial ones, and `w = 2pℓ` satisfies the arithmetic condition of Lemma 9 (`FourPQ`).
+
+**Setting.** Let `A` be a chord on `Z_n`. The *web* of `A` is written here with the points `x ∈ Z_n` and the translates `A + t` (called *lines* here), with `x` on `A + t` when `x − t ∈ A` (this is the web of section 2 for `−A`; nothing changes, as one can replace `A`, `B` by `−A`, `−B`). `R(d)` is the number of lines through `x` and `x + d`, for any `x`; `R(−d) = R(d)`. Let `K` be a group of permutations of the points that come from
+symmetries of the web, with `c ∈ K`, where `c` is `x ↦ x + 1`. A *system* of `K` with parts of `j` points is a partition kept by `K`; its parts are the cosets of `MZ_n`, `M = n/j`. They are written `X_i`, `i ∈ Z_M`. `A_r = A ∩ X_r` is the *piece* of `A` in the class `r`; the line `A + t` meets `X_i` in `A_{i−t} + t`.
+We suppose that `A` is aperiodic (no translation `≠ 0` keeps it), and `1 < |A| < n − 1`.
+
+**Lemma 5 (pieces)** (`piece_cases`, `BCIMarkedNotes`)**.** *Let `K` have a system with `M` parts of `j` points, where `j − 1` is a prime larger than `M`, and suppose that the stabiliser of `X_0` in `K` is 2-transitive on `X_0`. Then every piece of `A` has 0, 1, `j − 1` or `j` notes.*
+
+*Proof.* Let `s` be a number, and let `e` be the number of classes `r` with `|A_r| = s`. The number of lines through two points `p ≠ q` of `X_0` that meet `X_0` in `s` points is the same for all `p, q`; call it `λ`. Count the pairs `(q, line)` for a fixed `p`: the lines that contain `p` and meet `X_0` in `s` points are `es` in number, so
+`es(s − 1) = λ(j − 1)`. If `e ≠ 0`, then `1 ≤ e ≤ M < j − 1`, so the prime `j − 1` divides `s` or `s − 1`, with `0 ≤ s ≤ j`. ∎
+
+In the situation of Lemma 5, call the class `r` *marked* if `A_r` has 1 or `j − 1` notes, and let `a_r` be the only note of `A_r`, or the only point of `X_r` that is not in `A_r`. Let `D` be the set of marked classes. The marked point of the line `A + t` in the part `X_i`, when `i − t ∈ D`, is `t + a_{i−t}`. Symmetries of the web that keep the system carry marked points to marked points.
+A point is the marked point of `|D| ≤ M` lines, one for each `r ∈ D`: the line `A + (p − a_r)`.
+
+**Lemma 6 (marked points)** (`not_dvd_of_marked`, `keeps_nsmul_of_marked`, `BCIMarkedNotes`)**.** *In Lemma 5 let `M` be prime and `|D| ≥ 2`. Then `M` does not divide `j`, the differences `a_r − a_{r'}` are multiples of `j`, and the cosets of `jZ_n` are a system of `K`, with parts of `M` points.*
+
+*Proof.* Let `q = j − 1`, a prime.
+1. Let `p ∈ X_0`. The stabiliser of `p` in `K` is transitive on the `q` other points of `X_0`, so `q` divides the order of the group that it induces there. So it has an element `z`, of order a power of `q`, that is not the identity on `X_0`. As `M < q`, `z` keeps every part. On a part, which has `q + 1` points, `z` is the identity or has exactly one fixed point.
+2. *If `z` fixes a point `x`, it fixes every line with marked point `x`.* The images of such a line by the powers of `z` have the marked point `x`, so there are at most `M < q` of them, and their number is a power of `q`.
+3. Let `r ≠ r'` be in `D`. If `z` is the identity on `X_i`, it is on `X_{i + r' − r}`: a point `y` of the second part is the marked point of a line `A + (y − a_{r'})`, whose marked point in `X_i` is fixed; so the line is fixed by 2, and `y` too. As `M` is prime, `z` would be the identity on all the parts, `X_0` included. So `z` has exactly one fixed point in each part. Let `F` be the set of these `M` points.
+4. Let `x ∈ F` and `δ = a_{r'} − a_r`. The line `A + (x − a_r)` has the marked point `x`, so it is fixed, and its marked point `x + δ` is fixed. So `F + δ = F`. As `δ` is not 0 modulo `M` and `M` is prime, the multiples of `δ` take the `M` classes modulo `M`. So `F` is a coset of the group generated by `δ`, which has `M` elements: it is `jZ_n`. As `δ ∈ jZ_n` is not a multiple of `M`, `M` does not divide `j`.
+5. Two points `x`, `x'` are marked points of one line in two different parts exactly when `x' − x = a_{r'} − a_r` for some `r ≠ r'` in `D`. This relation is kept by `K`, and the equivalence that it generates has the cosets of `jZ_n` as classes. ∎
+
+**Lemma 7 (pairs)** (`exists_isHalfChord`, `BCINotePairs`)**.** *Let `n = 2w` with `w ≡ 2` modulo 4, `w > 2`, `A` as in the setting, and suppose that the only difference sets on `w` notes are the trivial ones. Let `K` have a system with parts of 2 points, `{x, x + w}`, and be 2-transitive on the `w` parts. Then, for one class `r_0` modulo `w`, each other pair `{x, x + w}`
+has exactly one note of `A`, and the pair `r_0` has none or two. Also `R(d) = R(d + w)` for every `d` other than `0` and `w`.*
+
+*Proof.* Let `T_s ⊆ Z_w`, `s` = 0, 1, 2, be the set of the pairs with `s` notes of `A`. For two parts `P ≠ Q`, the number of lines that meet both in `s` points depends on `s` only. So `T_s` is a difference set, and `|T_s|` is 0, 1, `w − 1` or `w`. The three numbers have the sum `w`.
+- `|T_1| = 0`: `A` is kept by `x ↦ x + w`. Excluded.
+- `|T_1| = 1`: one of `T_0`, `T_2` has `w − 1` elements, so `|A|` is 1 or `n − 1`. Excluded.
+- `|T_1| = w − 1`: this is the statement on the pairs.
+- In every case, the set of the two numbers `R(d)`, `R(d + w)`, for `d ≠ 0, w`, is the same for all `d`, as an element of `K` carries the parts of `0` and `d` to those of `0` and `d'`. So `|R(d) − R(d + w)|` is a constant. Take `d = w/2`: `R(w/2 + w) = R(−w/2) = R(w/2)`. So the constant is 0.
+- `|T_1| = w`. Let `g(x) = 1` if `x ∈ A` and `−1` if not; `g(x + w) = −g(x)`. For `d ≠ 0, w`, the sum of `g(x) g(x + d)` over `x` in `Z_n` is `n − 4|A| + 4R(d)`, with the same value for `d + w` and the opposite one, so it is 0; it is twice the sum over `0 ≤ x < w`. So, `0`, `1`, `2` being different modulo `w`,
+  `Σ_{0 ≤ x < w} (g(x) + g(x + 1))(g(x) + g(x + 2)) = w`, and each term is a multiple of 4. So `w` is a multiple of 4: excluded. ∎
+
+**60 notes: the pair case.** Let `w = 30`, and let `A` be as in the conclusion of Lemma 7. Replacing `A` by its complement if needed, and by a translate, `r_0 = 0` and the pair `{0, 30}` has no note: `|A| = 29`. Two different classes `P`, `P + d` of pairs are both other than `r_0` for 28 classes `P`, so `R(d) + R(d + 30) = 28`: `R(d) = 14` for `d ≠ 0, 30`, and `R(30) = 0`. Call such a chord a *conference chord*
+(the signs `g` below are the first row of a conference matrix of order 30).
+
+**Lemma 8** (`affineEquiv_of_isHalfChord`, `BCIConferenceSixty`)**.** *Any two conference chords on 60 notes are affine images of each other.*
+
+*Proof.* Let `g(x) = 1` for `x ∈ A`, `−1` for `x + 30 ∈ A`, and 0 for the two notes left, which can be taken to be 0 and 30. In the group ring of `Z_60`, with `ε = δ_30`, `gε = −g` and `g g⁻ = 58(δ_0 − ε)`.
+1. By the multiplier argument of section 7 with the prime `29` (`exists_sign_mul_eq`, `BCIConference`), `29` divides `σ_29(g) g⁻`. The values of this product are even too: they are sums over `Z_60` of terms that are equal at `x` and `x + 30`. So `σ_29(g) g⁻ = 58G`, with `Gε = −G`. Then `58² G G⁻ = σ_29(g g⁻) g g⁻ = 58² (δ_0 − ε)²`, as `29·30 = 30` modulo 60; so `G G⁻ = 2(δ_0 − ε)`, and the sum of the squares of the values of `G` is 2. As `Gε = −G`, `G = ±δ_s(δ_0 − ε)`.
+2. Multiply `σ_29(g) g⁻ = 58G` by `g`: `σ_29(g)(δ_0 − ε) = G g`, that is, `2σ_29(g) = ±2 δ_s g`. So `g(29x) = ±g(x − s')` for some `s'`. Both sides vanish at 0 and 30 only, so `s'` is 0 or 30, and `g(29x) = ±g(x)`, with one sign for all `x`. For `x = 15`, `29·15 = 15` modulo 60, and `g(15) ≠ 0`: the sign is `+`.
+3. So `g` is given by the 15 signs `g(1), …, g(15)`. *Finite check:* of these `2^15` functions, 16 have `Σ_x g(x) g(x + d) = 0` for `1 ≤ d ≤ 15`, and they are the functions `x ↦ ±g(tx)` for one of them, with `t` prime to 60. The sign is the translation by 30. ∎
+
+**Lemma 9 (two halves)** (`exists_marked_of_halves`, `BCITwoParts`)**.** *Let `n = 2w` with `w > 2` even and `A` as in the setting (without period, in particular). Let the only difference sets on `w` notes be the trivial ones, and suppose that no `s` with `0 < s < w` has both `w | 2s²` and `w − 1 | 2s(s − 1)`. Let `K` have the system of the two classes `X_0`, `X_1` modulo 2, and let the stabiliser of `X_0` in `K` be 2-transitive on `X_0`. Then
+one of the pieces `A_0`, `A_1` has 1 or `w − 1` notes, and the other 0 or `w`.*
+
+*Proof.* Let `k_0`, `k_1` be the numbers of notes of the pieces. The indices `y` below run over the odd elements of `Z_n`, and `s` over the even ones.
+1. An element of `K` carries `R(y − x)` to itself: `R(gy − gx) = R(y − x)`. So for `x ≠ x'` in `X_0`, `Σ_{y ∈ X_1} R(y − x) R(y − x')` is a number `β` that does not depend on `x, x'` (use an element of `K` that keeps `X_0`, so `X_1` too). Put `T(s) = Σ_y R(y) R(y − s)`. Then `T(s) = β` for `s ≠ 0`; let `T(0) = β + α`.
+2. As 4 divides `n`, `χ(s) = 1` for `s ≡ 0`, `−1` for `s ≡ 2` modulo 4 is well defined on the even elements of `Z_n`, and its sum is 0. So `Σ_s χ(s) T(s) = α`. This sum is also `(U_1 − U_3)²`, where `U_i` is the sum of the `R(y)` for `y ≡ i` modulo 4. As `R(−y) = R(y)`, `U_1 = U_3`. So `α = 0`.
+3. So `Σ_y (R(y) − R(y − s))² = 2T(0) − 2T(s) = 0` for every even `s`: `R` has one value `μ` on the odd elements. The number of pairs of notes of `A` with an odd difference gives `wμ = 2k_0k_1`. So `w` divides `2k_0k_1`.
+4. *Let `k_0 ≠ k_1`.* The line `A + t` meets `X_0` in `k_0` points if `t` is even, `k_1` if `t` is odd. So the symmetries of the web that keep `X_0` keep the parity of the lines. The number of even lines through 0 and `x` is then the same for all even `x ≠ 0`; it is the number of times that `x` is a difference of two notes of `A_0`. So `A_0`, seen in `2Z_n ≅ Z_w`, is a difference set, and `A_1`, moved by 1, is another one, with the odd lines. So `k_0` and `k_1` are in
+`{0, 1, w − 1, w}`. As `w` divides `2k_0k_1`, one of them is 0 or `w`, as `2`, `2(w − 1)` and `2(w − 1)²` are not multiples of `w`. If the other one is also 0 or `w`, `A` is kept by `x ↦ x + 2`: excluded.
+5. *Let `k_0 = k_1 = s`.* Then `w | 2s²`. The number of lines through 0 and `x` is a number `λ` for all even `x ≠ 0`, so `λ(w − 1) = 2s(s − 1)`. So `s` is 0 or `w`, and `A` is empty or full: excluded. ∎
+
+For `w` = 30 and 70, `w/2` is squarefree, so `w | 2s²` gives `s = 0`, `w/2` or `w`; and `w − 1` = 29, 69 does not divide `2·15·14 = 420` nor `2·35·34 = 2380`.
+
+**Lemma 10 (two squares)** (`IsHalfChord.exists_sq_add_sq`, `BCINotePairs`)**.** *Let `n = 2w` with `w ≡ 2` modulo 4. If `A` is as in the conclusion of Lemma 7, `w − 1` is a sum of two squares.*
+
+*Proof.* Move `r_0` to 0. Let `g(x) = 1` if `x` is in `A` and `x + w` is not, `−1` if `x + w` is in `A` and `x` is not, and 0 if both are or none is (for `x = 0, w`). So `g(x + w) = −g(x)`, and `Σ_x g(x) g(x + d) = 2(R(d) − R(d + w))` is 0 for `d ≠ 0, w`; for `d = 0` it is `2(w − 1)`. Let `S_i` be the sum of the `g(x)` for `x ≡ i` modulo 4. The sum of the `S_i²` is the sum of
+`Σ_x g(x) g(x + d)` over the multiples `d` of 4; `w` is not one, so it is `2(w − 1)`. As `w ≡ 2` modulo 4, `S_2 = −S_0` and `S_3 = −S_1`. So `S_0² + S_1² = w − 1`. ∎
+
+For `w = 70` this is impossible: `69 = 3·23` is 6 modulo 9, and a sum of two squares is not. For `w = 30`, `29 = 25 + 4`, and there are such chords.
+
+**The step** (`webStep_of_fourPQ`)**.** *Let `n = 4pℓ` be 60 or 140, `A` aperiodic with `1 < |A| < n − 1`, and let `c' ∈ K` be another cycle of length `n`. One of the following holds.*
+- *(i) Some `h ∈ K` carries the orbits of `c'^{4p}` to those of `c^{4p}`.*
+- *(ii) `n = 60`, and `A` or its complement is a conference chord.*
+- *(iii) For `M` = 2 or `ℓ`, `K` has the system of the `M` parts of `j = n/M` points; one piece of `A` has 1 or `j − 1` notes, and the others have 0 or `j`.*
+
+*Proof.* If `K` is primitive, `A` is a difference set: excluded. Take a system with parts of `j` points, `1 < j < n`, `j` as small as possible. Then the stabiliser of a part is primitive on it. If `j` is not a prime, it is 2-transitive there, by the theorem of Burnside and Schur, as `c^M` turns the part in one cycle. The parts are the orbits of `c^M` and of `c'^M`.
+- `j = ℓe` with `e < ℓ`: (i), one part at a time (6.1).
+- `j = 2pℓ`, `M = 2`: Lemma 9 gives (iii).
+- `ℓ` does not divide `j`, and `2 < j < 2p`: `M = ℓe` with `e = 4p/j < ℓ`. First on the `M` parts (6.1), which gives parts of `n/e = jℓ` points; then on these, one at a time, as `j < ℓ`.
+- `j = 2p`: first on the `2ℓ` parts. This gives 2 parts of `2pℓ` points. They are treated one at a time, in a group that keeps the partition in blocks of `2p` points: 6.2, with `BlockStep ℓ 2p`.
+- `j = 2`: `K` acts on the `2pℓ` parts. If this action is not primitive, 6.2 with `BlockStep ℓ 2p` gives the step for `ℓ` there, and then the parts of `2ℓ` points are treated one at a time. If it is primitive, it is 2-transitive, and Lemma 7 applies, as `2pℓ ≡ 2` modulo 4. By Lemma 10 `n` is not 140, and (ii) holds.
+- `j = 4p`, `M = ℓ`: `j − 1` is a prime larger than `ℓ`. By Lemma 5 the pieces have 0, 1, `j − 1` or `j` notes. If `D` is empty, `A` is kept by `x ↦ x + ℓ`: excluded. If `|D| = 1`, (iii). If `|D| ≥ 2`, Lemma 6 says that the cosets of `4pZ_n` are a system of `K`, with parts of `ℓ` points. They are the orbits of `c^{4p}` and of `c'^{4p}`: (i) with `h = 1`. ∎
+
+**Lemma 11 (digraphs on a prime number of points)** (`unitOnClasses_of_prime`, `BCIMarkedAffine`)**.** *Let `M` be a prime, `S, S'` sets of elements `≠ 0` of `Z_M`, and `β` a permutation of `Z_M` with `β(r) − β(s) ∈ S ⇔ r − s ∈ S'` for `r ≠ s`. Then `S = tS'` for some `t ≠ 0`.* (This is the case of prime order of a lemma of L. Babai, Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336.)
+
+*Proof.* Let `G` be the group of the permutations `g` of `Z_M` such that `g(r) − g(s) ∈ S' ⇔ r − s ∈ S'` for `r ≠ s`. It contains `ρ: x ↦ x + 1` and `β⁻¹ρβ`, of order `M`. As `M²` does not divide `M!`, the groups that they generate are Sylow subgroups of `G`: for some `g ∈ G`, `g⟨ρ⟩g⁻¹ = ⟨β⁻¹ρβ⟩`. So `γ = βg` has `γργ⁻¹ = ρ^t` with `t ≠ 0`, that is, `γ(x) = tx + γ(0)`. As `γ(r) − γ(s) ∈ S ⇔ r − s ∈ S'`, `S = tS'`. ∎
+
+**Theorem.** *`Z_60` and `Z_140` are BCI, with no hypothesis.*
+
+*Proof.* By section 2 we can suppose that `A` and `B` are aperiodic with isomorphic webs, on a divisor `n'` of `n`. For `n' < n` sections 6 and 7 apply. Let `n' = n`. If `|A| ≤ 1` or `|A| ≥ n − 1`, the chords are affine images of each other.
+Section 3 needs the step for the groups of webs at the top level only: the levels below are divisors of `4p`, where `CyclicStep` holds. So it is enough to look at one group `K` of symmetries of the web of `A`, seen on the notes, with `c'` the copy of `c` by the isomorphism (the case of the lines is this one for `−A` and `−B`). If (i) holds there is nothing more to prove. Let (ii) or (iii) hold.
+- *(ii).* The isomorphism keeps the number of lines through two points. If `A` is a conference chord, `|B| = 29`, and `R_B` is 0 for one interval `d_0`, and 14 for the 58 other intervals `≠ 0`. As `R_B(−d_0) = 0`, `d_0 = 30`. So each pair `{x, x + 30}` has at most one note of `B`, and `B` is a conference chord. Lemma 8 applies. If the complement of `A` is one, the same holds for the complements.
+- *(iii).* (`affineEquiv_of_marked`, `BCIMarkedAffine`.) The two cycles `c` and `c'`, in `K`, have the same system. So the isomorphism carries the classes modulo `M` to the classes modulo `M`; let `α` be the permutation of `Z_M` that it gives. A line and its image meet corresponding parts in the same number of points. So `B` has pieces of the same sizes as `A`: one, `B_{r'}`, of 1 or `j − 1` notes, and the others of 0 or `j` notes.
+  After translations, we can suppose that the marked class is 0 for `A` and for `B`, and that the marked point is 0. Let `τ(r) = |A_r|` and `τ'(r) = |B_r|`. The line `A + t` has its marked part at `t`, so its image has its marked part at `α(t)`, and `τ'(α(i) − α(t)) = τ(i − t)` for `i, t ∈ Z_M`. By Lemma 11 there is a `t_0 ≠ 0` in `Z_M` with `τ'(t_0 r) = τ(r)` for every `r ≠ 0`.
+  Take `t` prime to `n` with `t ≡ t_0` modulo `M`. Then `B = tA`: the pieces are all or nothing, or the point 0, or all but the point 0. ∎
+
+## 9. What is left
+
+All the admissible numbers up to 200 are done. From 201 to 300, the results above leave six: 210, 220, 231, 260, 273 and 286.
+
+- *210 = 7·30.* `BlockStep 7 30` is missing: the proof of 6.3 needs `m < 2ℓ` (with one exception, `(7, 15)`), and 30 has divisors larger than 7.
+- *220 = 11·20, 231 = 11·21, 260 = 13·20, 286 = 13·22.* Here `ℓ < m < 2ℓ` and `BlockStep ℓ m` holds. What is missing is that the only difference sets on these numbers of notes are the trivial ones.
+- *273 = 13·21 = 16² + 16 + 1.* `BlockStep` holds too, but there are other difference sets, with 17 notes: the lines of the projective plane over the field with 16 elements (J. Singer, "A theorem in finite projective geometry and some applications to number theory", Trans. Amer. Math. Soc. 43 (1938), 377–385). They must be treated directly.

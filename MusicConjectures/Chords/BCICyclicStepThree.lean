@@ -1,7 +1,7 @@
 module
 
-public import MusicConjectures.Chords.BCICyclicStepSucc
-public import Mathlib.GroupTheory.GroupAction.ConjAct
+public import MusicConjectures.Chords.BCIBlockStep
+public import Mathlib.GroupTheory.Nilpotent
 
 /-!
 # The cyclic step on three blocks of four points
@@ -9,12 +9,12 @@ public import Mathlib.GroupTheory.GroupAction.ConjAct
 `blockStep_three_four : BlockStep 3 4`. The permutations `u` and `w` of order 3 are in one
 3-subgroup of `H`, both send the block `i` to the block `i + 1`, and each commutes with an element
 of `H` that turns every block in one cycle. Then `u` and `w` are conjugate in `H`. The proof of
-`BCICyclicStepSucc.lean` needs two primes in `ℓ + 1`, so it does not apply to `ℓ + 1 = 4`.
+`BCIBlockStep.lean` does not apply: 4 is a power of a prime.
 
 Let `K` be the group of the elements of `H` that keep each block, and `v = w u⁻¹ ≠ 1`.
 
 * Some `q ≠ 1` of `K`, of order 3 on each block, commutes with `u` and `w`: a normal subgroup `≠ 1`
-  of a 3-group has a central element `≠ 1` (`exists_mem_normal_commute`).
+  of a 3-group has a central element `≠ 1`.
 * Some `m` of `K` inverts `q` and commutes with `u`: on one block it is a word in the cycle and `q`,
   by a finite check on four points (`exists_word_four`). Some `m'` does the same for `w`.
 * The elements of `K` that commute with `q` are powers of `q` on each block. So they commute with
@@ -27,23 +27,6 @@ Let `K` be the group of the elements of `H` that keep each block, and `v = w u�
 namespace OrbitCover.Squarefree
 
 open Equiv.Perm
-
-/-! ### Two lemmas on groups -/
-
-/-- A normal subgroup `≠ 1` of a finite `p`-group has an element `≠ 1` that commutes with all the
-elements of the group. -/
-theorem exists_mem_normal_commute {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hG : IsPGroup p G) (N : Subgroup G) [N.Normal] (hN : N ≠ ⊥) :
-    ∃ q ∈ N, q ≠ 1 ∧ ∀ g : G, Commute g q := by
-  have hG' : IsPGroup p (ConjAct G) := hG.of_equiv ConjAct.toConjAct
-  have hd : p ∣ Nat.card N := (hG.to_subgroup N).card_eq_or_dvd.resolve_left fun h =>
-    hN ((Subgroup.card_eq_one).1 h)
-  obtain ⟨q, hq, h1⟩ := hG'.exists_fixed_point_of_prime_dvd_card_of_fixed_point N hd (a := 1)
-    (fun g => smul_one g)
-  refine ⟨q.1, q.2, fun h => h1 (Subtype.ext h.symm), fun g => ?_⟩
-  have h2 := congrArg Subtype.val (hq (ConjAct.toConjAct g))
-  rw [ConjAct.Subgroup.val_conj_smul, ConjAct.toConjAct_smul] at h2
-  exact mul_inv_eq_iff_eq_mul.1 h2
 
 /-- The computation of the step. -/
 theorem conj_sq_eq {G : Type*} [Group G] {u v s m : G} (hum : Commute u m)
@@ -141,9 +124,14 @@ theorem blockStep_three_four : BlockStep 3 4 := by
       rw [h, Subgroup.mem_bot] at h4
       rw [hwe, congrArg Subtype.val h4]
       exact one_mul u)
-    obtain ⟨q, hq, hq1, hqc⟩ := exists_mem_normal_commute (hP.to_le hSP) N hN1
+    have := (hP.to_le hSP).isNilpotent
+    obtain ⟨⟨q, hq, hqc⟩, hq1⟩ :=
+      Subgroup.ne_bot_iff_exists_ne_one.1 (Group.IsNilpotent.inf_center_ne_bot_of_normal hN1)
+    replace hq1 : q ≠ 1 := fun h => hq1 (Subtype.ext h)
+    replace hqc : ∀ g : S, Commute g q := Subgroup.mem_center_iff.1 hqc
     exact ⟨⟨q.1, hq⟩, q.2.1, fun h => hq1 (Subtype.ext (congrArg Subtype.val h :)),
-      congrArg Subtype.val (hqc ⟨u, huP, 1, hβu⟩).eq, congrArg Subtype.val (hqc ⟨w, hwP, 1, hβw⟩).eq⟩
+      congrArg Subtype.val (hqc ⟨u, huP, 1, hβu⟩).eq,
+      congrArg Subtype.val (hqc ⟨w, hwP, 1, hβw⟩).eq⟩
   -- block by block
   have hext : ∀ a b : blockKer H β, (∀ i, blockHom H β i a = blockHom H β i b) → a = b :=
     fun a b h => Subtype.ext (Equiv.ext fun x => blockHom_eq_iff.1 (h (β x)) x rfl)
@@ -158,7 +146,7 @@ theorem blockStep_three_four : BlockStep 3 4 := by
     rw [← h5] at h4
     exact (t ^ (i - β x).val).injective h4
   have hqi : ∀ i, orderOf (blockHom H β i q) = 3 := fun i =>
-    orderOf_eq_prime (blockHom_pow_eq_one h3 (hcard i) hP hqP) fun h =>
+    orderOf_eq_prime (blockHom_pow_eq_one h3 (by rw [hcard]; norm_num) hP hqP) fun h =>
       hq1 (htriv u hβu q i hqu h)
   have hqi3 : ∀ i, blockHom H β i q ^ 3 = 1 := fun i => orderOf_dvd_iff_pow_eq_one.1 (hqi i).dvd
   -- the elements of `K` that commute with `q`

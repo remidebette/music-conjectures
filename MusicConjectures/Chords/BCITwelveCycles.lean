@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Chords.BCIDegreeSucc
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # A finite check on 12 points
@@ -21,8 +21,6 @@ Jordan. This is used in `BCICyclicStepTwelve.lean`.
 @[expose] public section
 
 namespace OrbitCover.Squarefree
-
-open Equiv.Perm
 
 namespace Twelve
 
