@@ -233,6 +233,20 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
 - **Graphs of functions.** No function `ℤ / 4 → ℤ / 4` or `ℤ / 8 → ℤ / 8` has a graph that is a
   Sidon set (exhaustive), in contrast with `x ↦ x³` on a field of characteristic 2.
 
+- **Sets of `√n` elements with a formula.** For `k = 2 m`, `r = 2 ^ m`, take `x` in `F_q` and `t`
+  in the subfield `F_r`: `r³ = √n` points of `W₃(F_q)`. In the set `(x, ω t, 0)`, `ω` outside
+  `F_r`, the sum of two points gives back the two `x` and the two `t`, except on a thin set of
+  pairs, but not which `t` goes with which `x`: the collisions are the rectangles
+  `{x₁, x₂} × {t₁, t₂}`, and a subset without rectangles has about `2 q` points. A third
+  coordinate that tells the two matchings apart, such as `x t`, removes them and brings as many
+  others: for `r = 8`, between 31 856 and 37 024 collisions for the four such sets tried, against
+  about 32 640 for a random set of that size (`scripts/sidon_w3_families.py`). A set with fewer
+  collisions than a random one by a power of `r` would pass the cube root after deletion; none of
+  these has that.
+- **No set of the plane type.** `green31-sidon-open-region.md` records that `(ℤ / 8) ^ k` has no
+  relative difference set with parameters `(n, n, n, 1)`, the kind of set that gives `√n` in
+  `(ℤ / 4) ^ k`. So a Sidon set of `c √n` elements here cannot be of that kind.
+
 Small cases do not show an obstruction: the largest Sidon set of `(ℤ / 8) ^ 2` has 8 elements,
 which is `√n`, and `(ℤ / 8) ^ 3` has one of 18. The 1536 sets of 8 elements of `(ℤ / 8) ^ 2` that
 contain 0 all have 4, 2, 2 and 0 elements in the four classes modulo 2
