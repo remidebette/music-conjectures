@@ -10,9 +10,10 @@
 
 **In one paragraph.** Backbites link all the progressions through the 24 triads and all the rows of 12
 notes on square and on hexagonal pads (proved). They do not link all Hamiltonian paths of every
-vertex-transitive graph (proved: a graph on 120 vertices). Whether a crossing on every Hamiltonian path is
+vertex-transitive graph (proved: a graph on 120 vertices). They do when every vertex has at least n/2
+neighbours, the paper's conjecture (proved, after an outside proof). Whether a crossing on every Hamiltonian path is
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
-for graphs of any size under an added hypothesis.
+for graphs of any size under either of two added hypotheses.
 
 ## The question
 
@@ -126,7 +127,7 @@ The bridges to the libraries: `isHamPath_iff_walk` (Mathlib's Hamiltonian walks)
 | 12 notes, steps 3 and 4 | all paths linked (Theorem B) | `BackbiteNotes.lean`, `backbiteLinked_thirds` |
 | | 4 128 paths, 1 512 with joined ends | `card_hamPaths_thirds`, `card_endsJoined_thirds` |
 | | 126 Hamiltonian cycles | `BackbiteCycles.lean`, `card_hamCycles_thirds` |
-| 12 notes, steps 3, 4 and 7 | all paths linked (Theorem C) | `BackbiteHex.lean`, `backbiteLinked_hex` |
+| 12 notes, steps 3, 4 and 7 | all paths linked (Theorem C) | `BackbiteOre.lean`, `backbiteLinked_hexNotes`; by enumeration, `BackbiteHex.lean`, `backbiteLinked_hex` |
 
 - **How, for A and B** (`BackbiteCheck.lean`, `linked_of_cert`). An enumerator proved complete lists the
   paths ending at one vertex (470 for the triads, 688 for the notes); the 24 transpositions and inversions
@@ -135,7 +136,8 @@ The bridges to the libraries: `isHamPath_iff_walk` (Mathlib's Hamiltonian walks)
 - **How, for C** (`BackbiteKeys.lean`, `linked_of_keys`). 51 932 paths end at one note, too many to list.
   The kernel runs the enumerator from 30 seeds, and each path finds its move in a search tree keyed by the
   path read as a number in base 12 (`scripts/backbite_keys.py`). About 4 min and 21 GB; its own target,
-  `lake build BackbiteHex`.
+  `lake build BackbiteHex`. Since then the result also follows from Conjecture 7.8 (below) without
+  listing the paths.
 
 ### A vertex-transitive graph whose paths are not all linked
 
@@ -156,6 +158,23 @@ three neighbours each.
 - Our music graphs are not touched. G₂₀ is the generalized Petersen graph GP(60, 19) (Wu and Peng, p. 2), and
   no cubic Cayley graph of the dihedral group of order 120 by three reflections is isomorphic to it (their
   short cycles are counted differently, by computer).
+
+### The paper's conjecture (`BackbiteOre.lean`)
+
+**Kazazi's Conjecture 7.8 holds** (`kazaziConjecture`), and more generally backbites link all Hamiltonian
+paths under Ore's condition, that the degrees of two non-neighbours add up to at least n
+(`backbiteLinked_of_ore`).
+
+- **The induction is not ours.** It is Estereg's (see "What others have done"): go from the complete graph
+  down, one edge uv at a time, and replace each path that uses uv by a nearby path that does not.
+- **What is ours** is the step between two neighbouring paths, 3 304 computer-found cases there. Call
+  *shadow* of a path P of G + uv a Hamiltonian path of G with at most 2 steps out of P. The shadows of two
+  paths one backbite apart differ by at most 2 + 1 + 2 = 5 steps, and under the crossing property paths that
+  differ by at most 5 steps are linked (table below). So only the tables for up to 6 joints are used.
+- **It gives more than Ore's condition** (`CrossingProperty.backbiteLinked_of_shadows`,
+  `CrossingProperty.backbiteLinked_of_sup_edge`): if G has the crossing property, the paths of G + uv are all
+  linked, and every path of G + uv has a shadow (for example because the degrees of u and v add up to at
+  least n), then the paths of G are all linked.
 
 ### Two stronger statements
 
@@ -195,6 +214,7 @@ path without joints is the loop with one edge left out. The chain, file by file:
 | crossing property, and the step from k to k + 1 joints for k ≥ 6 | all paths linked | `CrossingProperty.backbiteLinked_of_step_six` |
 | crossing property, and one cycle as a hub (below) | all paths linked | `BackbiteSpread.lean`, `CrossingProperty.backbiteLinked_of_hub` |
 | two crossings on every path, at least n − 8 places apart | all paths linked | `backbiteLinked_of_far_crossings` |
+| crossing property, all paths of G + uv linked, each with a shadow in G | all paths linked | `BackbiteOre.lean`, `CrossingProperty.backbiteLinked_of_shadows` |
 | crossing property, at most 8 vertices | all paths linked | `CrossingProperty.backbiteLinked_of_card_le_eight` |
 
 - **Up to two joints.** Join an end of the path to its other neighbour in D: one or two such backbites give a
@@ -214,8 +234,6 @@ path without joints is the loop with one edge left out. The chain, file by file:
   that leaves T whole. Such a crossing makes the common stretch longer (`IsLoop.grow_of_crossing`), so every
   path is linked to D. This does not settle the crossing statement: the added hypothesis says where
   crossings fall.
-
-`KazaziConjecture` (Conjecture 7.8, p. 9) is a definition in `Backbite.lean`, not proved here.
 
 ## Computed, not proved
 
@@ -365,12 +383,39 @@ T whole, for every longest stretch T. All graphs with the crossing property:
 
 - The hypothesis covers graphs that Ore's condition does not, and to 10 vertices every graph with Ore's
   condition. That Ore's condition implies it for every size is not proved.
-- Two graphs on 10 vertices have the crossing property and no hub, as the program reads it. Their paths are
-  linked all the same.
+- **Two graphs on 10 vertices have the crossing property and no hub, as the program reads it**: graph6
+  `IoCWw|~^w` and `IoCWw|~^o`. Five vertices all joined to each other, two more (8 and 9) joined to these
+  five, and a path 1, 0, 2 whose ends 1 and 2 are joined to 8 and 9; in the first graph 8 and 9 are also
+  joined. Degrees 2, 3, 3, 6 (five times), 8, 8, or 7, 7 in the second; 27 and 26 edges; 240 Hamiltonian
+  cycles each; 5 280 and 4 800 Hamiltonian paths, one group.
+- For each of the 240 cycles, 24 pairs of a path and a longest stretch T resist, such as the path
+  0 1 9 2 8 4 6 3 5 7 with T = 9 2 for the cycle 0 1 8 3 4 5 6 7 9 2. The path has a single crossing, and it
+  cuts T. In every case three backbites, on the way of which T is cut and put back, lead to a path that
+  contains T and has a crossing elsewhere. The theorem allows that, so both graphs satisfy its
+  hypothesis; the program does not look for it.
 - On the hexagonal pads (14 306 Hamiltonian cycles) no cycle is a hub without a move first, 14 258 are with one
   move, all with two.
 - For large graphs we expect the program's hypothesis to fail often: if T is long, both ends of a path can have
   all their neighbours in T. Not tested.
+
+### Which graphs are reached one edge at a time (`scripts/backbite_chain.cpp`)
+
+Graphs with the crossing property on which Ore's condition fails. From such a graph, add edges one at a time,
+keeping the crossing property, until Ore's condition holds: then `BackbiteOre.lean` applies on the way back
+down. An edge uv may be added *by degrees* (the degrees of u and v add up to at least n) or *by shadows*
+(every path that uses uv has a shadow).
+
+| vertices | graphs | reached by degrees | reached by shadows | left |
+|---|---|---|---|---|
+| 8 | 227 | 126 | 165 | 62 |
+| 9 | 1 332 | 1 032 | 1 133 | 199 |
+| 10 | 16 982 | 16 019 | 16 289 | 693 |
+
+- Adding an edge can lose the crossing property, even when the two degrees add up to n: on 10 vertices, for
+  54 594 of the 229 624 pairs, in 15 326 graphs. This is why the induction does not close under the crossing
+  property alone.
+- The two graphs without a hub are reached by shadows, not by degrees (a second program that shares no code
+  agrees). So on 10 vertices every graph with the crossing property has a hub or is reached.
 
 ## Tried, and where it stopped
 
@@ -400,16 +445,22 @@ repository's history (commit `eca7a25`).
   round is not linked to it. The hypothesis has to be on all Hamiltonian paths. On the 12-cycle with the
   chords 0-5, 0-7, 1-6, 3-9, 6-11, the 72 paths linked to the cycle all have a crossing, and two groups of 4
   paths, which reach no Hamiltonian cycle, stay apart.
-- **Ore's condition as a step.** The outside proof under Ore's condition uses crossings between any two
-  suitable vertices, not only the two ends of one path, so it does not carry over as it stands.
+- **Ore's condition as a step.** The outside proof uses the count of crossings for any order of the vertices,
+  whether or not neighbours in that order are joined. Asked for all orders and all pairs of non-neighbours,
+  that is Ore's condition again (our argument, on paper). With crossings of Hamiltonian paths only, its cases
+  can be replaced by ours (`BackbiteOre.lean`), but two things are lost: the shadows of paths that use the
+  added edge, and the crossing property of the larger graph.
 
 ## Open
 
-1. **The crossing statement.** What is left is one step: with the crossing property, a path with J ≥ 7 joints is
+1. **The crossing statement.** One way: what is left is one step: with the crossing property, a path with J ≥ 7 joints is
    linked to one with fewer. By hand, a crossing that cuts P at a joint always wins. Two things are missing for
    every J: a reason why so few orders need a crossing (jumps of a fixed number of steps are not enough), and an
-   argument for the turned ring when both crossings cut the longest stretch.
-2. **The closure statement.** The step above for Hamiltonian graphs, tested on 267 graphs only.
+   argument for the turned ring when both crossings cut the longest stretch. Another way: show that a graph
+   with the crossing property that is not complete always has an edge to add that gives shadows and leaves all
+   paths linked. On 10 vertices, asking that the crossing property be kept leaves 693 graphs.
+2. **The closure statement.** The step above for Hamiltonian graphs, tested on 267 graphs only; proved when the
+   smaller graph has the crossing property.
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
    reflections)? Supported by the survey above; no idea of proof. The paper has the circulants with steps a and
@@ -439,8 +490,7 @@ repository's history (commit `eca7a25`).
   there). The same page reports an **exhaustive check of Conjecture 7.8 up to 12
   vertices**, among them all 495 369 040 graphs on 12 vertices with minimum degree 6. Our
   hexagonal-pad note graph is one of those graphs, so that check (not ours, not verified)
-  agrees with our count; and if the proof above holds, the hexagonal case is a corollary of it
-  (our own kernel check of it, out of reach, is done: Theorem C).
+  agrees with our count and with Theorem C.
 - A preregistration by an automated worker,
   [trureturing issue 20137](https://github.com/the-omega-institute/trureturing/issues/20137)
   (22 October 2026): no proof; a reduction to linking the paths of any two Hamiltonian cycles;
@@ -477,8 +527,8 @@ repository's history (commit `eca7a25`).
 - For symmetric graphs of small degree nothing else was found (web, zbMATH Open, OpenAlex). "Not found" is not
   "new".
 
-So the degree conjecture is probably closed, by proofs that no human has checked. What stays ours is the
-symmetric side and the crossing statement for few joints.
+So the degree conjecture is closed, by the outside proof as reported and by the one here, which Lean checks;
+neither is refereed. What is ours alone is the symmetric side and the crossing statement for few joints.
 
 ## In the community's Lean libraries
 
