@@ -7,6 +7,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.PackedFarkas
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCommonComplement
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLargePrime
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairBounds

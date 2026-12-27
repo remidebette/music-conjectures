@@ -22,6 +22,8 @@ for n with prime factors p, each with exponent e = v_p(n) and cofactor r = n / p
   (A. Uyar, doi:10.5281/zenodo.25109611, §§3-4 pp. 5-8, a preprint;
   `SpectralTwoDigitsTiling.lean`; the complements in Z/10 and Z/20 are in `SpectralNinety.lean`).
 * `odd p`: n = 2^e p^(m+1) q with p < q odd primes, and k = p^m q (`SpectralOddSize.lean`).
+* `large q`: q > r, q once in n, and r with at most two prime factors; every size
+  (`SpectralLargePrime.lean`).
 * `full`: k = n.
 
 The sizes that no step settles are printed as open, with the steps that would cover them.
@@ -69,6 +71,10 @@ def analyse(n):
             out[k] = ("full", "")
             continue
         step = None
+        big = max(f)
+        if f[big] == 1 and big > n // big and settled(n // big):
+            out[k] = (f"large {big}", f"> {n // big}")
+            continue
         for p, e in sorted(f.items()):
             r = n // p ** e
             if k > r * p ** min(e, vp(p, k)):
