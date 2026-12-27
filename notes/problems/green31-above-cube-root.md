@@ -37,14 +37,18 @@ in Lean with a smaller exponent, `n ^ 672 ≤ 9 ^ 1288 * 4 ^ 1000 * |S| ^ 2000`,
 Neither theorem was found in the literature. The lower bound quoted for a general group is still
 the cube root of Babai and Sós, with the constants of Godsil and Imrich (J. Byrne, M. Tait, *New
 constructions and bounds for nonabelian Sidon sets with applications to Turán-type problems*,
-[arXiv:2509.07750](https://arxiv.org/abs/2509.07750), Theorem 1 and the lines after it), and
+[arXiv:2509.07750](https://arxiv.org/abs/2509.07750), Theorem 1 and the lines after it, p. 2), and
 whether `c √n` holds in every finite group is asked there as an open question (Section 8,
-Question 1, for `k = 2`). The constructions in products of groups of D. Ruiz and C. Trujillo
+Question 1, for `k = 2`). The same paper notes (p. 5) that a product of two of its nonabelian sets
+is again one, which fails for Sidon sets of abelian groups: `(a, b) + (a', b') = (a, b') + (a', b)`.
+The constructions in products of groups of D. Ruiz and C. Trujillo
 (*Construction of `B_h[g]` sets in product of groups*,
 [arXiv:1302.0071](https://arxiv.org/abs/1302.0071)) are the points `(x, x ^ 2, …, x ^ h)` over one
-field (Theorem 1), the digits of an interval in a base (Theorem 2, the box used here) and images
-under homomorphisms (Lemma 1, Theorem 3): none combines two Sidon sets through a product
-coordinate.
+field (Theorem 1, p. 3), the digits of an interval in a base (Theorem 2, p. 5, the box used here),
+images under homomorphisms (Lemma 1, p. 6, Theorem 3, p. 7) and the points
+`(i, log_β (a - α ^ i))` of `ℤ/(q - 1) × ℤ/(q - 1)` (Proposition 1, p. 7), where the logarithm
+turns a product inside one field into a sum: none takes two Sidon sets and combines them through a
+product coordinate.
 
 ## Theorem 1: the pairing coordinate
 
