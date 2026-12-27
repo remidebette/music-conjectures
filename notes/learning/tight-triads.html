@@ -71,6 +71,7 @@ code{overflow-wrap:anywhere;font-size:.88em}
 <div class="row" id="presets" role="group" aria-label="Families to try"></div>
 
 <h2>Try this</h2>
+<p><b>One note, two keys.</b> The ring around C has two halves. Play the <b>major half</b>, F, Am, C: all three chords belong to C major. Play the <b>minor half</b>, Fm, A♭, Cm: all three belong to C minor. Now play the whole <b>ring around C</b>. It crosses from one half to the other twice, by P: between F and Fm, and between C and Cm. Can you hear each crossing? Does the ring have a home, or only a note that stays?</p>
 <p>Load the <b>hexatonic loop</b>, six chords joined by L and P in turn. In the open plane it is a strip with 5 links. Now choose <b>Closed on 12 notes</b>: the last chord meets the first, and there are 6. Play both the loop and the <b>ring around C</b>. In the ring, every chord holds the note C; in the loop, no note stays for all six.</p>
 
 <details>
@@ -139,6 +140,8 @@ const links = () => { const s = new Set(fam); let k = 0; for (const f of fam) fo
 
 const PRE = [
   ["Ring around C", spiral.slice(0, 6)],
+  // F Am C, then Fm A♭ Cm: the chords of the ring in C major, then those in C minor.
+  ...[["Major half", [5, 21, 0]], ["Minor half", [17, 8, 12]]].map(([name, cs]) => [name, cs.map((c) => spiral.find((t) => chord(t) === c))]),
   ["Hexatonic loop", [[0,0,-1],[1,0,-1],[0,0,0],[1,0,0],[0,0,1],[1,0,1]]],
   ["Octatonic loop", [[0,-2,2],[1,-2,1],[0,-1,1],[1,-1,0],[0,0,0],[1,0,-1],[0,1,-1],[1,1,-2]]],
 ];

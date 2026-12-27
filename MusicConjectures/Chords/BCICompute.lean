@@ -8,9 +8,10 @@ public import Mathlib.Data.List.Sort
 /-!
 # Proving a note clock BCI by a computation the kernel checks
 
-A recipe for `IsBCI n` on a small note clock (`isBCI_of_tables`), used for 4, 6, 9, 10, 12, 14 and
-15 notes (`BCISmall`, `BCITwelve`, `BCIFifteen`; the primes are all done at once in `BCIPrime`). For every size `k` up to `n / 2` it takes a list `L`
-of chords, one in each affine class, and asks the kernel two things.
+A recipe for `IsBCI n` on a small note clock (`isBCI_of_tables`), used for 9 notes (`BCISmall`), the
+one number of the conjecture that is not `k`, `2 k` or `4 k` with `k` odd and squarefree. For every
+size `k` up to `n / 2` it takes a list `L` of chords, one in each affine class, and asks the kernel
+two things.
 
 * **Every chord of `k` notes is an affine image of one in `L`** (`coverCheck`). A translation
   moves a note of the chord to `0`, so only the chords holding `0` are run through: the lists
@@ -30,9 +31,7 @@ BCI-groups and CI-groups", arXiv:2003.06624, 2020, Lemma 2, p. 6).
 
 The lists are written by `node scripts/bci_families.js lean N`, which also reports whether
 `chordSig` tells the classes apart (it does up to 15 notes; on 20, 21 and 22 it does not,
-`notes/problems/bci-note-clocks.md`). The kernel checks take about 25 s for 12 notes and 2.5 min
-for 15 (`BCIFifteen`, out of the default target); past 15 the number of chords to run through
-(`2 ^ 18` on 20 notes) and of classes to sign (4332 on 20) put this route out of reach.
+`notes/problems/bci-note-clocks.md`).
 -/
 
 @[expose] public section
