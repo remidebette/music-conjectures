@@ -102,8 +102,17 @@ entries and the factor ℤ/4 (§4).
 
 - The Menon family on note clocks: port family 179's Lean proof (68 files, Lean 4.34.1 to 4.37),
   or cite it; a copied dependency is the maintainer's decision.
-- Small note clocks: for each v ≤ 30 the list of cyclic difference sets is a finite search, and
-  the conjecture can be checked on it (a Python check is easy; not done here).
+- **Small note clocks, up to 500 notes** (`scripts/lander_small_clocks.py`): 143 parameter sets
+  (k ≤ v/2) have an order k − λ sharing a prime with v. Schützenberger's square condition and the
+  self-conjugate prime test rule out 129. Left: (70, 24, 8), (141, 36, 9), (154, 18, 2),
+  (177, 33, 6), (276, 100, 36), (286, 96, 32), (330, 141, 60), (345, 129, 48), (351, 126, 45),
+  (429, 108, 27), (441, 56, 7), (448, 150, 50), (465, 145, 45), (495, 39, 3). Of these, 70 and
+  154 notes are ruled out in Lean by multipliers (`MusicConjectures/Chords/BCIDifferenceSets.lean`,
+  `onlyTrivialDifferenceSets_70`, `_154`), and 286 falls on paper by the multiplier 2. These small
+  cases are known in the literature (L. D. Baumert, *Cyclic Difference Sets*, Lecture Notes in
+  Math. 182, Springer (1971); D. M. Gordon's tables), so this is a check, not a new result.
+- **Lemma R** in Lean (a prime dividing both v and k − λ, under the self-conjugacy hypothesis)
+  would serve this note and the shared-note web problem (231 notes); one place to write it.
 
 ## Not verified
 
