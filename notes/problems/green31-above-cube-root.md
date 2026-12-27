@@ -29,7 +29,8 @@ above `1/3`.
 
 Theorems 1 and 2 are proved below on paper and checked by computer on small groups. A second
 reading, given only this note and its script, found no error in the proofs. Theorem 1 is in Lean
-(`MusicConjectures/Chords/SidonPairing.lean`); theorem 2 is not. Whether they are in the literature was not searched.
+(`MusicConjectures/Chords/SidonPairing.lean`, with the mixed family stated for fields). Of theorem 2,
+only the case of an order prime to 6 is in Lean (`MusicConjectures/Chords/SidonOddOrder.lean`). Whether they are in the literature was not searched.
 
 ## Theorem 1: the pairing coordinate
 
