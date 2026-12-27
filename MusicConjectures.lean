@@ -250,6 +250,7 @@ public import MusicConjectures.Chords.SidonGenusTwoCore
 public import MusicConjectures.Chords.SidonGenusTwo
 public import MusicConjectures.Chords.SidonGenusTwoChar2
 public import MusicConjectures.Chords.SidonGenusTwoChar2Gen
+public import MusicConjectures.Chords.SidonInterval
 public import MusicConjectures.Chords.SidonNoTwist
 public import MusicConjectures.Chords.SidonOddOrder
 public import MusicConjectures.Chords.SidonPairing

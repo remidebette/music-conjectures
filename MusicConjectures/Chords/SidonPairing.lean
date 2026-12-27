@@ -242,7 +242,7 @@ theorem exists_subset_forall_add_eq_zero {G : Type*} [AddCommGroup G] [Decidable
       omega
 
 /-- A set with at most as many elements as `T` maps into `T` by a map injective on it. -/
-private theorem exists_injOn_of_card_le {α β : Type*} [DecidableEq α] (X : Finset α)
+theorem exists_injOn_of_card_le {α β : Type*} [DecidableEq α] (X : Finset α)
     (T : Finset β) (b₀ : β) (h : #X ≤ #T) :
     ∃ i : α → β, Set.InjOn i X ∧ ∀ x ∈ X, i x ∈ T := by
   obtain ⟨e, he⟩ := Function.Embedding.exists_of_card_le_finset (α := {x // x ∈ X}) (s := T)
@@ -292,6 +292,30 @@ theorem IsBabaiSosSidon.exists_pairing_field_of_injective {K H F : Type*} [Add K
     (by rw [card_univ]; exact hYF)
   exact ⟨_, hX.image_mul_pairing_of_injective hY hK hH hi hj,
     card_image_pairing X Y fun x y => i x * j y⟩
+
+/-- The same when no two elements of `X`, and no two of `Y`, have the same double, with where the
+points lie: `K × H × F` has a Sidon set of `|X| * |Y|` elements over `X ×ˢ Y`. -/
+theorem IsBabaiSosSidon.exists_pairing_field_of_forall {K H F : Type*} [Add K] [Add H]
+    [Field F] [Fintype F] [DecidableEq K] [DecidableEq H] [DecidableEq F] {X : Finset K}
+    {Y : Finset H} (hX : IsBabaiSosSidon X) (hY : IsBabaiSosSidon Y)
+    (hX2 : ∀ x ∈ X, ∀ x' ∈ X, x + x = x' + x' → x = x')
+    (hY2 : ∀ y ∈ Y, ∀ y' ∈ Y, y + y = y' + y' → y = y')
+    (hXF : #X ≤ Fintype.card F) (hYF : #Y ≤ Fintype.card F) :
+    ∃ S : Finset (K × H × F), IsBabaiSosSidon S ∧ #S = #X * #Y ∧
+      ∀ p ∈ S, p.1 ∈ X ∧ p.2.1 ∈ Y := by
+  obtain ⟨i, hi, -⟩ := exists_injOn_of_card_le X (univ : Finset F) 0
+    (by rw [card_univ]; exact hXF)
+  obtain ⟨j, hj, -⟩ := exists_injOn_of_card_le Y (univ : Finset F) 0
+    (by rw [card_univ]; exact hYF)
+  refine ⟨_, hX.image_mul_pairing hY hi hj ?_ ?_,
+    card_image_pairing X Y fun x y => i x * j y, ?_⟩
+  · rintro ⟨x, hx, x', hx', hne, h⟩
+    exact (hne (hX2 x hx x' hx' h)).elim
+  · rintro ⟨y, hy, y', hy', hne, h⟩
+    exact (hne (hY2 y hy y' hy' h)).elim
+  · intro p hp
+    obtain ⟨q, hq, rfl⟩ := mem_image.1 hp
+    exact mem_product.1 hq
 
 /-- Doubling is injective in `B × B` for a field `B` of odd characteristic. -/
 private theorem injective_add_self_prod (B : Type*) [Field B] (hB : ringChar B ≠ 2) :
