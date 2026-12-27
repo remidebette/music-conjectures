@@ -169,6 +169,7 @@ public import MusicConjectures.Harmony.SystemMorphism
 public import MusicConjectures.Microtonal.NeutralDeformation
 public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.ChordTypeNecklace
+public import MusicConjectures.Chords.BCIEqualOrbits
 public import MusicConjectures.Chords.BCIIndexBound
 public import MusicConjectures.Chords.BCINoteClocks
 public import MusicConjectures.Chords.BCISlides
