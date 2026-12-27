@@ -4,14 +4,15 @@ public import MusicConjectures.Chords.BCIBlockStepFifteen
 public import MusicConjectures.Chords.BCICyclicStepTwelve
 public import MusicConjectures.Chords.BCIOfCyclicStep
 public import MusicConjectures.Chords.BCIPrimitive
-public import KnownResultsPaperLib.Combinatorics.Additive.CyclicDifferenceSets
+public import KnownResultsPaperLib.Combinatorics.Additive.CyclicDifferenceSetsTwo
 public import Mathlib.Algebra.IsPrimePow
 
 /-!
 # The BCI note clocks proved so far
 
 Two theorems, with no hypothesis left, give all the numbers of notes but 9 (`isBCI_nine`), and 60
-and 140 (`BCIFourPQ.lean`). Together these are all the numbers of the conjecture up to 200.
+and 140 (`BCIFourPQ.lean`). Together these are all the numbers of the conjecture up to
+300, but 210.
 
 **Separated primes** (`isBCI_of_separatedPrimes`). Let `n` be `k`, `2 k` or `4 k`, `k` odd and
 squarefree, such that each prime `ℓ ≥ 5` of `n` is larger than each divisor of `n` made of smaller
@@ -24,10 +25,12 @@ notes when `5 ≤ p` and `4 p < q`; `12 p` notes when `12 < p`.
 **`ℓ` blocks of `m` points** (`isBCI_of_blockStep`). Let `n = ℓ m`, with `ℓ ≥ 5` the largest prime
 of `n`, larger than the divisors of `m` other than `m`, and `m` with separated
 primes. A primitive group of symmetries of a web comes from a difference set
-(`exists_isDifferenceSet`); when there are only trivial ones on `n` notes, the group keeps a
-partition, and the step comes from the group of the blocks (`BlockStep ℓ m`, `BCIBlockStep.lean`).
-It gives 30, 70, 84, 132, 154, 165, 182, 195 and 380 notes, with `ℓ < m < 2 ℓ`
-(`isBCI_of_lt_two_mul`), and 105 notes, with 7 blocks of 15 points.
+(`exists_isDifferenceSet`); when two of them with the same numbers are always affine images of each
+other, or trivial (`AffineDifferenceSets`), either the two chords are such images or the group keeps
+a partition, and the step comes from the group of the blocks (`BlockStep ℓ m`, `BCIBlockStep.lean`).
+It gives 30, 70, 84, 132, 154, 165, 182, 195, 220, 231, 260, 273, 286 and 380 notes, with
+`ℓ < m < 2 ℓ` (`isBCI_of_lt_two_mul`), and 105 notes, with 7 blocks of 15 points. On 273 notes there
+are nontrivial difference sets, of 17 and 256 notes, and they are treated by `affineDifferenceSets_273`.
 
 What was known: `p` notes (L. Babai, Acta Math. Acad. Sci. Hungar. 29 (1977), 329–336; M. Arezoomand
 and B. Taeri, Acta Math. Sin. (Engl. Ser.) 31 (2015), 715–730, Corollary 4.9, p. 728), `2 p` notes
@@ -155,14 +158,36 @@ theorem affineEquiv_of_trivial {n : ℕ} [NeZero n] {A B : Finset (ZMod n)}
       (by rw [card_compl, card_compl, hcard]) (by rw [card_compl, ZMod.card]; omega)).compl
     rwa [compl_compl, compl_compl] at h1
 
+/-- Two difference sets on `n` notes with the same numbers are affine images of each other, or have
+at most one note, or at least `n - 1`. -/
+def AffineDifferenceSets (n : ℕ) [NeZero n] : Prop :=
+  ∀ (A B : Finset (ZMod n)) (k l : ℕ), A.IsDifferenceSet n k l → B.IsDifferenceSet n k l →
+    AffineEquiv A B ∨ k ≤ 1 ∨ n - 1 ≤ k
+
+theorem _root_.ZMod.OnlyTrivialDifferenceSets.affine {n : ℕ} [NeZero n]
+    (h : OnlyTrivialDifferenceSets n) : AffineDifferenceSets n :=
+  fun A _ k l hA _ => .inr (h A k l hA)
+
+/-- The image of a difference set by an isomorphism of webs is one, with the same numbers. -/
+theorem isDifferenceSet_of_webIso {n k l : ℕ} [NeZero n] {A B : Finset (ZMod n)}
+    {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b)
+    (hA : A.IsDifferenceSet n k l) : B.IsDifferenceSet n k l := by
+  refine ⟨hA.1, (card_eq_of_webIso hab).symm.trans hA.2.1, fun d hd => ?_⟩
+  have h := WebIso.diffCount_eq hab (a⁻¹ 0) (a⁻¹ d)
+  rw [show a (a⁻¹ d) = d from a.apply_symm_apply d, show a (a⁻¹ 0) = 0 from a.apply_symm_apply 0,
+    sub_zero] at h
+  exact h.symm.trans (hA.2.2 _ (sub_ne_zero.2 fun h => hd (a⁻¹.injective h)))
+
 /-- **The step for the web of a chord, on `ℓ` blocks of `m` points**, when the only difference sets
-on `ℓ m` notes are the trivial ones. -/
+on `ℓ m` notes with the same numbers are affine images of each other, or trivial. -/
 theorem webStep_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hℓ : IsMaxPrime ℓ (ℓ * m))
     (hm : ∀ d, d ∣ m → d ≠ m → d < ℓ) (hm1 : 1 < m) (hℓm : ¬ ℓ ∣ m) (h2 : BlockStep ℓ m)
-    (hD : OnlyTrivialDifferenceSets (ℓ * m)) : WebStep (ℓ * m) := by
+    (hD : AffineDifferenceSets (ℓ * m)) : WebStep (ℓ * m) := by
   intro A B a b hA hB hab
   by_cases h1 : #A ≤ 1 ∨ ℓ * m - 1 ≤ #A
   · exact .inl (affineEquiv_of_trivial hab h1)
+  by_cases hAB : AffineEquiv A B
+  · exact .inl hAB
   refine .inr fun K hK hr hc ℓ' hℓ' => ?_
   obtain rfl : ℓ' = ℓ := le_antisymm (hℓ.le _ hℓ'.prime hℓ'.dvd) (hℓ'.le _ hℓ.prime hℓ.dvd)
   rw [Nat.mul_div_cancel_left _ hℓ.prime.pos]
@@ -177,17 +202,17 @@ theorem webStep_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hℓ : IsMaxPrime
       (Nat.not_prime_mul hℓ.prime.ne_one hm1.ne')
     obtain ⟨l, hl⟩ := exists_isDifferenceSet hK h4
     rw [ZMod.card] at hl
-    exact (h1 (hD A _ l hl)).elim
+    exact ((hD A B _ l hl (isDifferenceSet_of_webIso hab hl)).elim hAB h1).elim
   · obtain ⟨E, hE, hE1, hE2⟩ := exists_setoid_of_not_isPreprimitive hP
     exact exists_step_of_blocks hℓ.prime hm hℓm h2 hf hf' hr hc E hE hE1 hE2
 
 /-- **BCI for `ℓ m` notes**, `ℓ ≥ 5` a prime larger than the primes of `m` and than its divisors
 other than `m`, `m` with separated primes, given the step on `ℓ` blocks of `m` points and
-no difference set but the trivial ones. -/
+all difference sets with the same numbers affine images of each other, or trivial. -/
 theorem isBCI_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrimes m) (hℓ : ℓ.Prime)
     (h5 : 5 ≤ ℓ) (hq : ∀ q ∈ m.primeFactors, q < ℓ) (hm1 : 1 < m)
     (hm : ∀ d, d ∣ m → d ≠ m → d < ℓ)
-    (h2 : BlockStep ℓ m) (hD : OnlyTrivialDifferenceSets (ℓ * m)) : IsBCI (ℓ * m) := by
+    (h2 : BlockStep ℓ m) (hD : AffineDifferenceSets (ℓ * m)) : IsBCI (ℓ * m) := by
   have hq' : ∀ q : ℕ, q.Prime → q ∣ m → q < ℓ := fun q h1 h2 =>
     hq q (Nat.mem_primeFactors.2 ⟨h1, h2, by omega⟩)
   have hℓm : ¬ ℓ ∣ m := fun h => lt_irrefl _ (hq' ℓ hℓ h)
@@ -216,11 +241,11 @@ theorem isBCI_of_blockStep {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrime
       exact webStep_of_blockStep hmax hm hm1 hℓm h2 hD
     · exact (hstep d hd hdn).webStep
 
-/-- **BCI for `ℓ m` notes**, `ℓ < m < 2 ℓ`, `m` not a power of a prime, when there are no difference
-sets but the trivial ones. -/
+/-- **BCI for `ℓ m` notes**, `ℓ < m < 2 ℓ`, `m` not a power of a prime, when two difference
+sets with the same numbers are affine images of each other, or trivial. -/
 theorem isBCI_of_lt_two_mul {ℓ m : ℕ} [NeZero (ℓ * m)] (hs : SeparatedPrimes m) (hℓ : ℓ.Prime)
     (h5 : 5 ≤ ℓ) (h1 : ℓ < m) (h2 : m < 2 * ℓ) (hm : ¬ IsPrimePow m)
-    (hD : OnlyTrivialDifferenceSets (ℓ * m)) : IsBCI (ℓ * m) := by
+    (hD : AffineDifferenceSets (ℓ * m)) : IsBCI (ℓ * m) := by
   have hd : ∀ d, d ∣ m → d ≠ m → d < ℓ := fun _ => lt_of_dvd_of_lt_two_mul (by omega) h2
   refine isBCI_of_blockStep hs hℓ h5 (fun q hq => ?_) (by omega) hd
     (blockStep_of_lt_two_mul hℓ h1 h2 hm) hD
@@ -298,7 +323,7 @@ theorem isBCI_twelve : IsBCI 12 := isBCI_of_separatedPrimes (separatedPrimes_of_
 theorem isBCI_30 : IsBCI 30 :=
   isBCI_of_lt_two_mul (ℓ := 5) (m := 6) (separatedPrimes_of_dvd_twelve (by norm_num)) (by norm_num)
     le_rfl (by norm_num) (by norm_num) (by decide +kernel)
-    (onlyTrivialDifferenceSets_of_prime (by norm_num))
+    (onlyTrivialDifferenceSets_of_prime (by norm_num)).affine
 
 theorem isBCI_42 : IsBCI 42 := isBCI_mul_mul (p := 2) (q := 3) (r := 7) (by norm_num) (by norm_num)
   (by norm_num) (by norm_num) (by norm_num)
@@ -310,7 +335,7 @@ theorem isBCI_70 : IsBCI 70 :=
   isBCI_of_lt_two_mul (ℓ := 7) (m := 10)
     (separatedPrimes_mul (p := 2) (q := 5) (by norm_num) (by norm_num) (by norm_num))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    onlyTrivialDifferenceSets_70
+    onlyTrivialDifferenceSets_70.affine
 
 theorem isBCI_78 : IsBCI 78 := isBCI_mul_mul (p := 2) (q := 3) (r := 13) (by norm_num) (by norm_num)
   (by norm_num) (by norm_num) (by norm_num)
@@ -318,25 +343,25 @@ theorem isBCI_78 : IsBCI 78 := isBCI_mul_mul (p := 2) (q := 3) (r := 13) (by nor
 theorem isBCI_84 : IsBCI 84 :=
   isBCI_of_lt_two_mul (ℓ := 7) (m := 12) (separatedPrimes_of_dvd_twelve dvd_rfl)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    (onlyTrivialDifferenceSets_of_prime (by norm_num))
+    (onlyTrivialDifferenceSets_of_prime (by norm_num)).affine
 
 /-- **105 notes**: 7 blocks of 15 points (`BCIBlockStepFifteen.lean`). -/
 theorem isBCI_105 : IsBCI 105 :=
   isBCI_of_blockStep (ℓ := 7) (m := 15)
     (separatedPrimes_mul (p := 3) (q := 5) (by norm_num) (by norm_num) (by norm_num))
     (by norm_num) (by norm_num) (by decide +kernel) (by norm_num)
-    lt_seven_of_dvd_fifteen blockStep_seven_fifteen onlyTrivialDifferenceSets_105
+    lt_seven_of_dvd_fifteen blockStep_seven_fifteen onlyTrivialDifferenceSets_105.affine
 
 theorem isBCI_132 : IsBCI 132 :=
   isBCI_of_lt_two_mul (ℓ := 11) (m := 12) (separatedPrimes_of_dvd_twelve dvd_rfl)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    (onlyTrivialDifferenceSets_of_prime (by norm_num))
+    (onlyTrivialDifferenceSets_of_prime (by norm_num)).affine
 
 theorem isBCI_154 : IsBCI 154 :=
   isBCI_of_lt_two_mul (ℓ := 11) (m := 14)
     (separatedPrimes_mul (p := 2) (q := 7) (by norm_num) (by norm_num) (by norm_num))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    onlyTrivialDifferenceSets_154
+    onlyTrivialDifferenceSets_154.affine
 
 theorem isBCI_156 : IsBCI 156 := isBCI_twelve_mul (p := 13) (by norm_num) (by norm_num)
 
@@ -344,26 +369,92 @@ theorem isBCI_165 : IsBCI 165 :=
   isBCI_of_lt_two_mul (ℓ := 11) (m := 15)
     (separatedPrimes_mul (p := 3) (q := 5) (by norm_num) (by norm_num) (by norm_num))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    onlyTrivialDifferenceSets_165
+    onlyTrivialDifferenceSets_165.affine
 
 theorem isBCI_182 : IsBCI 182 :=
   isBCI_of_lt_two_mul (ℓ := 13) (m := 14)
     (separatedPrimes_mul (p := 2) (q := 7) (by norm_num) (by norm_num) (by norm_num))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    (onlyTrivialDifferenceSets_of_prime (by norm_num))
+    (onlyTrivialDifferenceSets_of_prime (by norm_num)).affine
 
 theorem isBCI_195 : IsBCI 195 :=
   isBCI_of_lt_two_mul (ℓ := 13) (m := 15)
     (separatedPrimes_mul (p := 3) (q := 5) (by norm_num) (by norm_num) (by norm_num))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    onlyTrivialDifferenceSets_195
+    onlyTrivialDifferenceSets_195.affine
+
+theorem isBCI_220 : IsBCI 220 :=
+  isBCI_of_lt_two_mul (ℓ := 11) (m := 20)
+    ((separatedPrimes_of_dvd_twelve (n := 4) (by norm_num)).mul_prime
+    Nat.prime_five le_rfl (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_220.affine
+
+theorem isBCI_231 : IsBCI 231 :=
+  isBCI_of_lt_two_mul (ℓ := 11) (m := 21)
+    (separatedPrimes_mul (p := 3) (q := 7) (by norm_num) (by norm_num) (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_231.affine
+
+theorem isBCI_260 : IsBCI 260 :=
+  isBCI_of_lt_two_mul (ℓ := 13) (m := 20)
+    ((separatedPrimes_of_dvd_twelve (n := 4) (by norm_num)).mul_prime
+    Nat.prime_five le_rfl (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_260.affine
+
+/-- An affine image, from the two descriptions of the notes by one chord `S`. -/
+theorem affineEquiv_of_mem_iff {n : ℕ} [NeZero n] {A S : Finset (ZMod n)} {t h : ZMod n}
+    (ht : IsUnit t) (hA : ∀ x, x ∈ A ↔ t * x + h ∈ S) : AffineEquiv A S := by
+  obtain ⟨v, hv⟩ := ht.exists_right_inv
+  refine ⟨t, v, h, hv, ?_⟩
+  ext y
+  simp only [mem_image, hA]
+  refine ⟨fun ⟨x, hx, hxy⟩ => hxy ▸ hx, fun hy => ⟨v * (y - h), ?_, ?_⟩⟩
+  · rwa [show t * (v * (y - h)) + h = y by linear_combination (y - h) * hv]
+  · linear_combination (y - h) * hv
+
+/-- **On 273 notes the difference sets with the same numbers are affine images of each other**, or
+trivial. -/
+theorem affineDifferenceSets_273 : AffineDifferenceSets 273 := by
+  -- at most half of the notes
+  have half : ∀ (A B : Finset (ZMod 273)) (k l : ℕ), A.IsDifferenceSet 273 k l →
+      B.IsDifferenceSet 273 k l → 2 * k ≤ 273 → AffineEquiv A B ∨ k ≤ 1 := by
+    intro A B k l hA hB hk2
+    have h1 := hA.mul_sub_one_eq
+    have h2 : k ≤ 1 ∨ k = 17 ∧ l = 1 := by
+      have : k ≤ 136 := by omega
+      interval_cases k <;> omega
+    refine h2.symm.imp_left ?_
+    rintro ⟨rfl, rfl⟩
+    obtain ⟨t, h, ht, hA'⟩ := exists_affine_singer273 hA
+    obtain ⟨t', h', ht', hB'⟩ := exists_affine_singer273 hB
+    exact (affineEquiv_of_mem_iff ht hA').trans (affineEquiv_of_mem_iff ht' hB').symm
+  intro A B k l hA hB
+  rcases le_or_gt (2 * k) 273 with h | h
+  · exact (half A B k l hA hB h).imp_right .inl
+  · have := half Aᶜ Bᶜ _ _ (isDifferenceSet_compl hA) (isDifferenceSet_compl hB) (by omega)
+    refine this.imp (fun h => ?_) fun h => .inr (by omega)
+    simpa using h.compl
+
+theorem isBCI_273 : IsBCI 273 :=
+  isBCI_of_lt_two_mul (ℓ := 13) (m := 21)
+    (separatedPrimes_mul (p := 3) (q := 7) (by norm_num) (by norm_num) (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    affineDifferenceSets_273
+
+theorem isBCI_286 : IsBCI 286 :=
+  isBCI_of_lt_two_mul (ℓ := 13) (m := 22)
+    (separatedPrimes_mul (p := 2) (q := 11) (by norm_num) (by norm_num) (by norm_num))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
+    onlyTrivialDifferenceSets_286.affine
 
 theorem isBCI_380 : IsBCI 380 :=
   isBCI_of_lt_two_mul (ℓ := 19) (m := 20)
     ((separatedPrimes_of_dvd_twelve (n := 4) (by norm_num)).mul_prime
     Nat.prime_five le_rfl (by norm_num))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide +kernel)
-    (onlyTrivialDifferenceSets_of_prime (by norm_num))
+    (onlyTrivialDifferenceSets_of_prime (by norm_num)).affine
 
 theorem isBCI_460 : IsBCI 460 :=
   isBCI_four_mul_mul (p := 5) (q := 23) (by norm_num) (by norm_num) le_rfl (by norm_num)
