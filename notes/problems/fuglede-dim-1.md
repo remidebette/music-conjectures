@@ -88,9 +88,11 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
   Lean proofs that are not refereed. 360 has the form p³q²r; Uyar's Thm C (two repeated primes) would
   need 3 > 2³ there, and T. Fallon, G. Kiss, A. Mayeli, G. Somlai, arXiv:2308.16277v4, only treat
   p²q²r with r > p²q².
-- **Tile ⇒ spectral** for every cyclic order is claimed in the preprint W. Hu et al.,
-  arXiv:2609.14026v2, Thm 1.1 and Cor. 1.2.
-  A second preprint and what follows: [fuglede-literature.md](fuglede-literature.md).
+- **Tile ⇒ spectral** holds for every cyclic order: W. Hu et al., arXiv:2609.14026v2, Thm 1.1 and
+  Cor. 1.2, and P. Prajapati, arXiv:2609.22280v1, Thm 1 p. 1 (preprints), who prove (T2) for all tiles.
+  Proved in Lean here, `CovenMeyerowitzConjecture.lean`; the argument is in
+  [`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md). What is left of the conjecture on cycles is
+  spectral ⇒ tile. What the literature gives: [fuglede-literature.md](fuglede-literature.md).
 - **Reach of the enumeration.** Its cost doubles with each pulse: 36 took about a minute, and 48 is
   4096 times that. The zero sets alone do not settle an order: 78 of 256 on 36, 131 of 512 on 48
   and 665 of 2048 on 72 have the numbers a spectral set that does not tile would need. On 36 the
@@ -161,9 +163,11 @@ is proved with the equal splitting of a node, without the bound on its level.
 
 ## State of the reduction R1 on Left to Solve
 
-- H1 and H3 are proved; H2 and H4 are open, each with further reductions.
+- H1 and H3 are proved on the site; H2 and H4 are open there, each with further reductions.
 - H2 (tile ⇒ one spectrum for all partners) is split into odd and even orders. Open: odd orders
-  with every prime squared and both sizes at least 5; (T2) for even orders.
+  with every prime squared and both sizes at least 5; (T2) for even orders. **Proved here for every
+  order**, `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`; its match with the
+  site's statement has not been checked.
 - H4 (spectral ⇒ tile) has two reductions. Open: from real to cyclic spectra, and "every nonempty
   spectral set of ℤ/M tiles", the question of the previous section for all orders at once.
 - An open pull request (89513) proposes the order 180; it had one approval of three and changes
@@ -212,6 +216,9 @@ is proved with the equal splitting of a node, without the bound on its level.
   project `Er1c0v0/fuglede-cyclic-lean`; the argument is in [fuglede-large-prime.md](fuglede-large-prime.md),
   "Keeping one digit".
 - Proved: the same on `2 p² q²` pulses, `p < q` odd primes, so on 450 (`SpectralTwoPrimeSqPrimeSq.lean`).
+- Proved: the same on `4 q² r²` pulses, `q < r` odd primes, so on 900
+  (`SpectralFourPrimeSqPrimeSq.lean`). The size `3 r²` (75 on 900) is in `SpectralSaturatedPower.lean`, after
+  `Er1c0v0/fuglede-cyclic-lean`.
 - **Also computed: 15 onsets on 180, 21 onsets on 252** (before the Lean proof above). Uyar's route needs cofactor
   < p c: on 180, 20 is not below 15 (p = 3), nor 36 (p = 5), and his Theorems B and C do not reach
   180. Three scripts close both by computer: no 15-onset rhythm of ℤ/180 and no 21-onset rhythm
@@ -261,6 +268,7 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 | File | Main declarations | Lengths | Source | Argument |
 |---|---|---|---|---|
 | `SpectralCanons` | `isSpectral_of_isTiling_of_card_sq_primeFactors_le_two` | at most two squared primes | I. Łaba, I. Londner, arXiv:2106.14042v3, Cor. 6.2 p. 26; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | taken, through PaperLib |
+| `CovenMeyerowitzConjecture` | `satisfiesT2_of_isTiling`, `covenMeyerowitzConjecture`, `isSpectral_of_isTiling`, `exists_forall_isSpectralPair_of_isTiling` | all | W. Hu et al., arXiv:2609.14026v2, Thm 1.1 p. 2; P. Prajapati, arXiv:2609.22280v1, Thm 6 p. 6; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | the plan of the first with two steps of the second; the middle step is ours ([`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md)) |
 | `TilingTwoPrimeDivisor` | `cyclotomic_dvd_or_dvd_of_isTiling` | two prime factors | G. Kiss, I. Łaba, C. Marshall, G. Somlai, arXiv:2507.11672v2, Thm 1.12 p. 5 | another proof, for tiles only |
 
 **Spectral sets tile: at most two prime factors**
@@ -298,6 +306,8 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 | `SpectralPrimePowMulSquarefree` | `fugledeOnClock_prime_pow_mul_of_squarefree`, `fugledeOnClock_prime_pow_mul_prime_pow_mul` | `p^a m`; `p^e q^a m` under an inequality; `m` square-free | Uyar, Thm A p. 1, Thm C p. 2 | taken |
 | `SpectralTwoPowOddPrimeSq` | `fugledeOnClock_pow_two_mul_prime_mul_prime_sq`, `…_pow_three` | `2^a p q²`, `2^a < 3 q`; `2^a p q³`, `2^a < 2 q` | the general steps above; `36 p` is a case of `kbtit25/fuglede-zp2q2r-lean` (`p²q²r`) | put together here; statement not found for the other lengths |
 | `SpectralTwoPrimeSqPrimeSq` | `fugledeOnClock_two_mul_prime_sq_mul_prime_sq` | `2 p² q²` | statement: `kbtit25/fuglede-zp2q2r-lean`; the general steps above | another proof, from these steps |
+| `SpectralSaturatedPower` | `hasCommonComplement_of_card_eq_prime_mul_pow` | `u^k q² r^n`, size `q r^n` | `Er1c0v0`, `OddPowerCommon` (`odd_saturated`), for `u = 2` | taken |
+| `SpectralFourPrimeSqPrimeSq` | `hasCommonComplements_four_mul_prime_sq_mul_prime_sq`, `fugledeOnClock_four_mul_prime_sq_mul_prime_sq` | `4 q² r²` | statement: `Er1c0v0`, `Main` (`common_unitary`); the general steps above | put together here |
 | `SpectralLargePrime` | `HasCommonComplements.mul_of_squarefree`, `fugledeOnClock_mul_of_squarefree` | `M m`, primes of `m` above a bound for `M` | the step: Uyar, Prop. 7; the bound that does not grow: `Er1c0v0`, `ReductionBound.squarefree_tail`; primes that grow: Somlai, Prop. 3.2 p. 8, Thm 1.2 p. 3 | in the sources; statement not found for 72 m, 360 m, 600 m |
 
 ### Arguments with no source found
@@ -319,13 +329,11 @@ The search covers the sources above and those of [fuglede-large-prime.md](fugled
 
 ### What is missing
 
-Lengths that no theorem here covers, for spectral ⇒ tile, below 1000: 720 and 900. The sizes that no step
-settles are found by `scripts/fuglede_three_primes.py`.
+Below 1000 one length is left, 720, for spectral ⇒ tile. The sizes that no step settles are found by `scripts/fuglede_three_primes.py`.
 
 | Length | Size left | Why |
 |---|---|---|
-| 720 = 2⁴·3²·5 | 60 | digits would need `80 < 3·20` or `144 < 5·12`; one digit would need `20 < 3·2` or `12 < 5·2` |
-| 900 = 2²·3²·5² | 75 | digits would need `100 < 3·25` or `36 < 5·3`; one digit in base 3 asks for `25 < 3·5`. Three squared primes, so tile ⇒ spectral is not proved here either. Spectral ⇒ tile is in `Er1c0v0` (`common_unitary`) |
+| 720 = 2⁴·3²·5, spectral ⇒ tile | 60 | digits would need `80 < 3·20` or `144 < 5·12`; one digit would need `20 < 3·2` or `12 < 5·2` |
 
 The next ones are 1008 = 2⁴·3²·7 (84 onsets), 1080 = 2³·3³·5 (90), 1200, 1260, 1350 and 1440. For some of these
 the steps settle every size, or were not tried, and no theorem puts them together.

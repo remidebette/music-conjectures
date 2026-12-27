@@ -1,5 +1,6 @@
 module
 
+public import KnownResultsPaperLib.Combinatorics.Additive.CovenMeyerowitzConjecture
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
 public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian
@@ -18,6 +19,8 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralMiddlePrime
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOneDigit
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralThreePrimeSize
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPrimeSqPrimeSq
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralSaturatedPower
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralFourPrimeSqPrimeSq
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowMulSquarefree
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePower
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulPrime

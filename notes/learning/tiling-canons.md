@@ -106,7 +106,8 @@ longer ones).
 `SpectralPrimePower.lean`, `fugledeOnClock_twelve` and `fugledeOnClock_prime_pow_mul_prime` in
 `SpectralPrimePowerMulPrime.lean`, `fugledeOnClock_seventyTwo` in
 `SpectralPrimePowerMulPrimeSq.lean`. All p^a·q^b: S. Fan, G. Kiss, arXiv:2612.15147v1, Cor. 1.4 p. 3 (a
-preprint), and `SpectralTwoPrimes.lean`. For the direction from tiling to spectral: `SpectralCanons.lean`.
+preprint), and `SpectralTwoPrimes.lean`. For the direction from tiling to spectral,
+on every length: `CovenMeyerowitzConjecture.lean`.
 
 **Question.** The empty rhythm is left out. Why must it be?
 *Answer: with no onset it needs no frequency, so it is spectral; but it strikes nothing, so it does
