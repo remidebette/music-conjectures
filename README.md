@@ -239,7 +239,8 @@ generators print).
 | `scripts/backbite.py` | Hamiltonian paths of the note and triad graphs and the groups backbite moves make of them (arxiv-2610.05068; enumeration, not proof) |
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
 | `scripts/backbite_steps.cpp` | the groups of rows under backbites, up to symmetry, for two steps on up to 33 notes and for the triads of up to 31; build line in its header (enumeration, not proof) |
-| `scripts/backbite_slide.cpp`, `scripts/backbite_slide.py` | steps 1 and 3 on any number of notes: a finite tree of cases where a few backbites remove a jump, and a separate check of the tree and of every row to 23 notes (computation, not a Lean proof) |
+| `scripts/backbite_slide.cpp`, `scripts/backbite_slide_cert.py` | finds the trees of cases for steps 1 and 3 and prints them as `Paths/BackbiteOneThreeData.lean`, which the kernel checks; build line in the header |
+| `scripts/backbite_slide.py` | a second check of the main tree, and of the argument on every row of 9 to 23 notes (computation, not a Lean proof) |
 | `scripts/backbite_band.cpp` | looks for a stuck half row on a band of notes or triads (search, not proof) |
 | `scripts/backbite_ladders.py` | which triad graphs under three moves are closed ladders (`Paths/BackbiteLadderTriads.lean`), 3 to 40 notes (enumeration, not proof) |
 | `scripts/backbite_strong.cpp` | two statements stronger than Kazazi's conjecture (complete closure; a crossing on every path) on every small graph from nauty's `geng`; build line in its header |

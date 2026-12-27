@@ -6,7 +6,7 @@ python scripts/backbite_slide.py tree out/tree.txt   the tree of cases written b
 python scripts/backbite_slide.py rows 20             every row of 9 to 20 notes: the slide lemma, carried out, and
     whether 4 backbites and a slide are enough. Uses neither the tree nor the search.
 
-A computation, not a Lean proof.
+A second check, written before the Lean proof (MusicConjectures/Paths/BackbiteOneThree.lean) and apart from it.
 """
 import sys
 from collections import Counter

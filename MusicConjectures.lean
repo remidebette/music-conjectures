@@ -100,6 +100,9 @@ public import MusicConjectures.Paths.BackbitePatterns
 public import MusicConjectures.Paths.BackbiteFamilies
 public import MusicConjectures.Paths.BackbiteLadder
 public import MusicConjectures.Paths.BackbiteLadderTriads
+public import MusicConjectures.Paths.BackbiteOneThreeCheck
+public import MusicConjectures.Paths.BackbiteOneThreeData
+public import MusicConjectures.Paths.BackbiteOneThree
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys
