@@ -155,7 +155,8 @@ theorem exists_stabilizer_eq_top [Finite K] [Fact p.Prime] (hK : Nat.card K = p 
   have : Nontrivial (Fin t.rank) := Fin.nontrivial_iff_two_le.2 hr
   have : Nontrivial (D.elementaryTitsSystem K).simple :=
     (D.simpleNode_bijective K).2.nontrivial
-  obtain ⟨x, hx⟩ := (D.rootGroups K hK).exists_normalClosure_le_stabilizer hf rfl
+  obtain ⟨x, hx⟩ := (D.rootGroups K hK).exists_normalClosure_le_stabilizer
+    (Nat.one_lt_pow hf (Fact.out : p.Prime).one_lt)
     (D.isIrreducible_elementaryTitsSystem K) (D.nodes K hA hr) (D.exists_length K hA hr)
     (D.not_dvd_index_rootGroups_U K hK hf) he hV hX hor
   exact ⟨x, top_le_iff.1 (D.normalClosure_rootGroups_U K hK ▸ hx)⟩

@@ -329,7 +329,8 @@ noncomputable def rootGroups {p f : ℕ} (hK : Nat.card K = p ^ f) :
     refine IsPGroup.comap_subtype (IsPGroup.of_card (n := f * (posRoots (t.rationalRootSystem ht)
       (t.rationalBase ht)).ncard) ?_)
     rw [D.card_positivePoints, hK, pow_mul]
-  card_X i := by
+  le_card_X i := by
+    refine Eq.ge ?_
     have h : (D.rootSubgroupPoints (D.simpleRootOf K i) K).range ≤ D.elementarySubgroup K := by
       rintro _ ⟨u, rfl⟩
       exact D.rootSubgroupPoints_mem_elementarySubgroup K _ u

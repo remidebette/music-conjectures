@@ -9,11 +9,12 @@ public import TauCeti.GroupTheory.TitsSystem.Parabolic.DoubleCoset
 
 Step 3 of the argument of `notes/problems/bci-lie-type-argument.md`, on the groups of Lie type in
 the cyclic step. Let `G` be a finite group with a Tits system `(B, N)` and simple root groups with
-`q` elements (`TauCeti.TitsSystem.RootGroups`), `U` the product of the positive root groups, and
+at least `q` elements (`TauCeti.TitsSystem.RootGroups`), `U` the product of the positive root groups, and
 `P_J` the standard parabolic subgroup of a set `J` of simple reflections.
 
-* `RootGroups.pow_length_le_ncard`: if `v` is the shortest element of `v W_J`, the cell `B v B`
-  gives at least `q ^ ℓ(v)` cosets of `P_J` (R. Steinberg, *Lectures on Chevalley Groups*, § 8, has
+* `RootGroups.pow_length_le_cosets`: if `v` is the shortest element of `v W_J`, the cell `B v B`
+  gives at least `q ^ ℓ(v)` cosets of `P_J`, and at least `|X j| q ^ (ℓ(v) - 1)` if `s_j` is in the
+  reduced words of `v` (R. Steinberg, *Lectures on Chevalley Groups*, § 8, has
   the count for `J` empty).
 * `RootGroups.pow_le_relIndex_stabilizer`: if `g` is in `B v B` and the elements of `v W_J` have
   length at least `d`, the stabiliser of the coset `g P_J` in `U` has index at least `q ^ d`.
@@ -43,18 +44,97 @@ theorem closure_eq_parabolic (J : Set T.simple) :
     simpa using T.coxeterSystem.simple_mem_parabolic hi
   · simpa using Subgroup.subset_closure (Set.mem_image_of_mem Subtype.val hi)
 
+/-- If `v` is the shortest element of `v W_J` and `i` a left descent of `v`, then `s_i v` is the
+shortest element of `s_i v W_J`. -/
+theorem isMinimalCosetRep_simple_mul {J : Set T.simple} {v : T.WeylGroup}
+    (hv : T.coxeterSystem.IsMinimalCosetRep J v) {i : T.simple}
+    (hl : T.coxeterSystem.length ((i : T.WeylGroup) * v) + 1 = T.coxeterSystem.length v) :
+    T.coxeterSystem.IsMinimalCosetRep J ((i : T.WeylGroup) * v) := by
+  have hsv : (i : T.WeylGroup) * (i * v) = v := T.simple_mul_simple_cancel_left i.2 v
+  rw [T.coxeterSystem.isMinimalCosetRep_iff] at hv ⊢
+  intro k hk hd
+  apply hv k hk
+  rw [CoxeterSystem.IsRightDescent] at hd ⊢
+  have h2 := T.coxeterSystem.length_mul_le (i : T.WeylGroup)
+    (i * v * T.coxeterSystem.simple k)
+  have h3 := T.coxeterSystem.length_simple i
+  rw [T.coxeterSystem_simple i] at h3
+  rw [← mul_assoc, hsv] at h2
+  omega
+
+/-- The number of cosets of the parabolic subgroup `P_J` in the cell of `v`. -/
+noncomputable def cosets (J : Set T.simple) (v : T.WeylGroup) : ℕ :=
+  ((fun g : G => (g : G ⧸ T.standardParabolic J)) '' T.bruhatCell v).ncard
+
+/-- If `v` is the shortest element of `v W_J` and `i` a left descent of `v`, the cell of `v` gives at
+least `|X i|` times as many cosets of `P_J` as the cell of `s_i v`. -/
+theorem card_X_mul_cosets_le [Finite G] {J : Set T.simple} {v : T.WeylGroup}
+    (hv : T.coxeterSystem.IsMinimalCosetRep J v) {i : T.simple}
+    (hl : T.coxeterSystem.length ((i : T.WeylGroup) * v) + 1 = T.coxeterSystem.length v) :
+    Nat.card (R.X i) * cosets J ((i : T.WeylGroup) * v) ≤ cosets J v := by
+  have hsv : (i : T.WeylGroup) * (i * v) = v := T.simple_mul_simple_cancel_left i.2 v
+  obtain ⟨n, hn⟩ := exists_rep (i : T.WeylGroup)
+  have hn' : ((n⁻¹ : T.subgroupN) : T.WeylGroup) = i := by
+    rw [QuotientGroup.mk_inv, hn, T.inv_simple i.2]
+  have hcell : T.bruhatCell (i : T.WeylGroup) * T.bruhatCell ((i : T.WeylGroup) * v) =
+      T.bruhatCell v := by
+    have h3 := T.coxeterSystem.length_simple i
+    rw [T.coxeterSystem_simple] at h3
+    rw [T.bruhatCell_mul_of_length (by rw [hsv]; omega), hsv]
+  calc Nat.card (R.X i) * cosets J ((i : T.WeylGroup) * v)
+      = ((R.X i : Set G) ×ˢ ((fun g : G => (g : G ⧸ T.standardParabolic J)) ''
+        T.bruhatCell ((i : T.WeylGroup) * v))).ncard := (Set.ncard_prod).symm
+    _ ≤ _ := by
+      refine Set.ncard_le_ncard_of_injOn (fun z => (z.1 * (n : G)) • z.2) ?_ ?_ (Set.toFinite _)
+      · rintro ⟨x, _⟩ ⟨hx, g, hg, rfl⟩
+        refine ⟨x * n * g, ?_, rfl⟩
+        rw [← hcell]
+        refine Set.mul_mem_mul ?_ hg
+        simpa using mul_mem_bruhatCell (R.X_le i hx) (mem_bruhatCell_of_mk hn) (one_mem _)
+      · rintro ⟨x, _⟩ ⟨hx, g, hg, rfl⟩ ⟨y, _⟩ ⟨hy, g', hg', rfl⟩ h
+        have h : ((x * n * g : G) : G ⧸ T.standardParabolic J) = (y * n * g' : G) := h
+        by_cases hxy : x = y
+        · subst hxy
+          have h1 := QuotientGroup.eq.1 h
+          have h2 : (g : G ⧸ T.standardParabolic J) = g' :=
+            QuotientGroup.eq.2 (by convert h1 using 1; group)
+          exact Prod.ext rfl h2
+        · exfalso
+          have h1 := QuotientGroup.eq.1 h
+          have h2 := R.simple_conj_mem_bruhatCell hn' (mul_mem (inv_mem hx) hy)
+            (fun h0 => hxy (inv_mul_eq_one.1 h0))
+          have h3 := Set.mul_mem_mul h2 hg'
+          rw [hcell] at h3
+          have h4 := Set.mul_mem_mul hg h1
+          obtain ⟨u, hu, hgu⟩ := (T.mem_bruhatCell_mul_standardParabolic_iff J _ _).1 h4
+          have h5 : v = i * v * u := by
+            refine T.eq_of_mem_bruhatCell_of_mem h3 ?_
+            convert hgu using 1
+            simp only [Subgroup.coe_inv]
+            group
+          rw [closure_eq_parabolic] at hu
+          have h6 := T.coxeterSystem.length_mul_of_isMinimalCosetRep hv (inv_mem hu)
+          have h7 : v * u⁻¹ = i * v := by nth_rewrite 1 [h5]; group
+          rw [h7] at h6
+          omega
+
 include R in
 /-- If `v` is the shortest element of `v W_J`, the cell `B v B` gives at least `q ^ ℓ(v)` cosets of
-the parabolic subgroup `P_J`. -/
-theorem pow_length_le_ncard [Finite G] {J : Set T.simple} (v : T.WeylGroup)
+the parabolic subgroup `P_J`, and at least `|X j| q ^ (ℓ(v) - 1)` if `v` is not in the subgroup
+generated by the simple reflections other than `s_j`. -/
+theorem pow_length_le_cosets [Finite G] {J : Set T.simple} (v : T.WeylGroup)
     (hv : T.coxeterSystem.IsMinimalCosetRep J v) :
-    q ^ T.coxeterSystem.length v ≤
-      ((fun g : G => (g : G ⧸ T.standardParabolic J)) '' T.bruhatCell v).ncard := by
+    q ^ T.coxeterSystem.length v ≤ cosets J v ∧
+      ∀ j, v ∉ T.coxeterSystem.parabolic {j}ᶜ →
+        Nat.card (R.X j) * q ^ (T.coxeterSystem.length v - 1) ≤ cosets J v := by
   induction hm : T.coxeterSystem.length v generalizing v with
   | zero =>
     obtain ⟨n, hn⟩ := exists_rep v
-    rw [pow_zero]
-    exact (Set.ncard_pos (Set.toFinite _)).2 ⟨_, ⟨_, mem_bruhatCell_of_mk hn, rfl⟩⟩
+    refine ⟨?_, fun j hj => (hj ?_).elim⟩
+    · rw [pow_zero]
+      exact (Set.ncard_pos (Set.toFinite _)).2 ⟨_, ⟨_, mem_bruhatCell_of_mk hn, rfl⟩⟩
+    · rw [T.coxeterSystem.length_eq_zero_iff.1 hm]
+      exact one_mem _
   | succ m ih =>
     have hv1 : v ≠ 1 := by rintro rfl; simp at hm
     obtain ⟨i, hi⟩ := T.coxeterSystem.exists_leftDescent_of_ne_one hv1
@@ -63,71 +143,37 @@ theorem pow_length_le_ncard [Finite G] {J : Set T.simple} (v : T.WeylGroup)
       rw [T.coxeterSystem_simple] at this
       omega
     have hsv : (i : T.WeylGroup) * (i * v) = v := T.simple_mul_simple_cancel_left i.2 v
-    have hmin : T.coxeterSystem.IsMinimalCosetRep J ((i : T.WeylGroup) * v) := by
-      rw [T.coxeterSystem.isMinimalCosetRep_iff] at hv ⊢
-      intro k hk hd
-      apply hv k hk
-      rw [CoxeterSystem.IsRightDescent] at hd ⊢
-      have h2 := T.coxeterSystem.length_mul_le (i : T.WeylGroup)
-        (i * v * T.coxeterSystem.simple k)
-      have h3 := T.coxeterSystem.length_simple i
-      rw [T.coxeterSystem_simple i] at h3
-      rw [← mul_assoc, hsv] at h2
-      omega
-    obtain ⟨n, hn⟩ := exists_rep (i : T.WeylGroup)
-    have hn' : ((n⁻¹ : T.subgroupN) : T.WeylGroup) = i := by
-      rw [QuotientGroup.mk_inv, hn, T.inv_simple i.2]
-    have hcell : T.bruhatCell (i : T.WeylGroup) * T.bruhatCell ((i : T.WeylGroup) * v) =
-        T.bruhatCell v := by
-      have h3 := T.coxeterSystem.length_simple i
-      rw [T.coxeterSystem_simple] at h3
-      rw [T.bruhatCell_mul_of_length (by rw [hsv]; omega), hsv]
-    calc q ^ (m + 1) = Nat.card (R.X i) * q ^ m := by rw [R.card_X, pow_succ']
-      _ ≤ ((R.X i : Set G) ×ˢ ((fun g : G => (g : G ⧸ T.standardParabolic J)) ''
-          T.bruhatCell ((i : T.WeylGroup) * v))).ncard := by
-        rw [Set.ncard_prod]
-        exact Nat.mul_le_mul le_rfl (ih _ hmin hl)
-      _ ≤ _ := by
-        refine Set.ncard_le_ncard_of_injOn (fun z => (z.1 * (n : G)) • z.2) ?_ ?_ (Set.toFinite _)
-        · rintro ⟨x, _⟩ ⟨hx, g, hg, rfl⟩
-          refine ⟨x * n * g, ?_, rfl⟩
-          rw [← hcell]
-          refine Set.mul_mem_mul ?_ hg
-          simpa using mul_mem_bruhatCell (R.X_le i hx) (mem_bruhatCell_of_mk hn) (one_mem _)
-        · rintro ⟨x, _⟩ ⟨hx, g, hg, rfl⟩ ⟨y, _⟩ ⟨hy, g', hg', rfl⟩ h
-          have h : ((x * n * g : G) : G ⧸ T.standardParabolic J) = (y * n * g' : G) := h
-          by_cases hxy : x = y
-          · subst hxy
-            have h1 := QuotientGroup.eq.1 h
-            have h2 : (g : G ⧸ T.standardParabolic J) = g' :=
-              QuotientGroup.eq.2 (by convert h1 using 1; group)
-            exact Prod.ext rfl h2
-          · exfalso
-            have h1 := QuotientGroup.eq.1 h
-            have h2 := R.simple_conj_mem_bruhatCell hn' (mul_mem (inv_mem hx) hy)
-              (fun h0 => hxy (inv_mul_eq_one.1 h0))
-            have h3 := Set.mul_mem_mul h2 hg'
-            rw [hcell] at h3
-            have h4 := Set.mul_mem_mul hg h1
-            obtain ⟨u, hu, hgu⟩ := (T.mem_bruhatCell_mul_standardParabolic_iff J _ _).1 h4
-            have h5 : v = i * v * u := by
-              refine T.eq_of_mem_bruhatCell_of_mem h3 ?_
-              convert hgu using 1
-              simp only [Subgroup.coe_inv]
-              group
-            rw [closure_eq_parabolic] at hu
-            have h6 := T.coxeterSystem.length_mul_of_isMinimalCosetRep hv (inv_mem hu)
-            have h7 : v * u⁻¹ = i * v := by nth_rewrite 1 [h5]; group
-            rw [h7] at h6
-            omega
+    have h1 := R.card_X_mul_cosets_le hv (i := i) (by omega)
+    obtain ⟨h2, h3⟩ := ih _ (isMinimalCosetRep_simple_mul hv (by omega)) hl
+    refine ⟨?_, fun j hj => ?_⟩
+    · rw [pow_succ']
+      exact (Nat.mul_le_mul (R.le_card_X i) h2).trans h1
+    · rw [Nat.add_sub_cancel]
+      by_cases hij : i = j
+      · subst hij
+        exact (Nat.mul_le_mul_left _ h2).trans h1
+      · have h4 : (i : T.WeylGroup) * v ∉ T.coxeterSystem.parabolic {j}ᶜ := fun h => hj <| by
+          have h5 := T.coxeterSystem.simple_mem_parabolic (show i ∈ ({j}ᶜ : Set T.simple) from hij)
+          rw [T.coxeterSystem_simple] at h5
+          exact hsv ▸ mul_mem h5 h
+        have hm0 : m ≠ 0 := by
+          rintro rfl
+          rw [T.coxeterSystem.length_eq_zero_iff] at hl
+          exact h4 (hl ▸ one_mem _)
+        have h5 : q ^ m = q * q ^ (m - 1) := by
+          rw [← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hm0)]
+        calc _ = q * (Nat.card (R.X j) * q ^ (m - 1)) := by rw [h5]; ring
+          _ ≤ _ := (Nat.mul_le_mul (R.le_card_X i) (h3 j h4)).trans h1
 
-/-- Let `g` be in the cell of `v`. If the elements of `v W_J` have length at least `d`, the
-stabiliser of the coset `g P_J` in `U` has index at least `q ^ d`. -/
-theorem pow_le_relIndex_stabilizer [Finite G] (hq : 0 < q) {J : Set T.simple} {v : T.WeylGroup}
-    {g : G} (hg : g ∈ T.bruhatCell v) {d : ℕ}
-    (hd : ∀ u ∈ T.coxeterSystem.parabolic J, d ≤ T.coxeterSystem.length (v * u)) :
-    q ^ d ≤ (MulAction.stabilizer G (g : G ⧸ T.standardParabolic J)).relIndex R.U := by
+/-- Let `g` be in the cell of `v`. The index in `U` of the stabiliser of the coset `g P_J` is at
+least the number of cosets of `P_J` in the cell of the shortest element of `v W_J`. -/
+theorem exists_cosets_le_relIndex_stabilizer [Finite G] {J : Set T.simple} {v : T.WeylGroup}
+    {g : G} (hg : g ∈ T.bruhatCell v) :
+    ∃ u ∈ T.coxeterSystem.parabolic J, T.coxeterSystem.IsMinimalCosetRep J (v * u) ∧
+      cosets J (v * u) ≤
+        (MulAction.stabilizer G (g : G ⧸ T.standardParabolic J)).relIndex R.U := by
   obtain ⟨u, hu, hmin⟩ := T.coxeterSystem.exists_isMinimalCosetRep J v
+  refine ⟨u, hu, hmin, ?_⟩
   -- another representative of the coset, in the cell of the shortest element
   obtain ⟨g', hg', e⟩ : ∃ g' ∈ T.bruhatCell (v * u),
       (g : G ⧸ T.standardParabolic J) = (g' : G ⧸ T.standardParabolic J) := by
@@ -141,8 +187,7 @@ theorem pow_le_relIndex_stabilizer [Finite G] (hq : 0 < q) {J : Set T.simple} {v
     rw [← MulAction.index_stabilizer]
     rfl
   rw [h2, e]
-  refine (Nat.pow_le_pow_right hq (hd u hu)).trans ((R.pow_length_le_ncard _ hmin).trans
-    (Set.ncard_le_ncard ?_ (Set.toFinite _)))
+  refine Set.ncard_le_ncard ?_ (Set.toFinite _)
   obtain ⟨n, hn⟩ := exists_rep (v * u)
   -- each coset of the cell is a coset `x n P`, with `x` in `U`
   have key : ∀ a ∈ T.bruhatCell (v * u), ∃ x ∈ R.U,
@@ -166,6 +211,30 @@ theorem pow_le_relIndex_stabilizer [Finite G] (hq : 0 < q) {J : Set T.simple} {v
   change ((x * y⁻¹ * (y * n) : G) : G ⧸ T.standardParabolic J) = _
   congr 1
   group
+
+/-- Let `g` be in the cell of `v`. If the elements of `v W_J` have length at least `d`, the
+stabiliser of the coset `g P_J` in `U` has index at least `q ^ d`. -/
+theorem pow_le_relIndex_stabilizer [Finite G] (hq : 0 < q) {J : Set T.simple} {v : T.WeylGroup}
+    {g : G} (hg : g ∈ T.bruhatCell v) {d : ℕ}
+    (hd : ∀ u ∈ T.coxeterSystem.parabolic J, d ≤ T.coxeterSystem.length (v * u)) :
+    q ^ d ≤ (MulAction.stabilizer G (g : G ⧸ T.standardParabolic J)).relIndex R.U := by
+  obtain ⟨u, hu, hmin, h⟩ := R.exists_cosets_le_relIndex_stabilizer (J := J) hg
+  exact (Nat.pow_le_pow_right hq (hd u hu)).trans ((R.pow_length_le_cosets _ hmin).1.trans h)
+
+/-- Let `g` be in the cell of `v`, and `J` the set of all the simple reflections but `j`. If the
+elements of `v W_J` have length at least 2, the stabiliser of the coset `g P_J` in `U` has index at
+least `|X j| q`. -/
+theorem card_X_mul_le_relIndex_stabilizer [Finite G] {j : T.simple} {v : T.WeylGroup}
+    {g : G} (hg : g ∈ T.bruhatCell v)
+    (hd : ∀ u ∈ T.coxeterSystem.parabolic {j}ᶜ, 2 ≤ T.coxeterSystem.length (v * u)) :
+    Nat.card (R.X j) * q ≤
+      (MulAction.stabilizer G (g : G ⧸ T.standardParabolic {j}ᶜ)).relIndex R.U := by
+  obtain ⟨u, hu, hmin, h⟩ := R.exists_cosets_le_relIndex_stabilizer (J := {j}ᶜ) hg
+  have h1 : v * u ∉ T.coxeterSystem.parabolic {j}ᶜ := fun h1 => by
+    have := hd _ (mul_mem hu (inv_mem h1))
+    simp at this
+  refine le_trans (Nat.mul_le_mul_left _ ?_) (((R.pow_length_le_cosets _ hmin).2 j h1).trans h)
+  exact Nat.le_self_pow (by have := hd u hu; omega) q
 
 end TauCeti.TitsSystem.RootGroups
 
@@ -210,8 +279,7 @@ the same number of points on `X - x`. Suppose that `L ∩ U` has the largest ord
 `p`-subgroups of `L`, that its index in `U` is at most `q`, and that `p` divides the number of
 points or `L` contains `U`. Let `J` be the set of all the simple reflections but `j`. If some double
 coset of `W_J` has only elements of length at least 2, then `L` is not in `P_J`. -/
-theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] {f : ℕ} (hf : f ≠ 0)
-    (hqf : q = p ^ f) {X : Type*} [Finite X] [MulAction G X] {x : X}
+theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] (hq : 1 < q) {X : Type*} [Finite X] [MulAction G X] {x : X}
     (hor : ∀ y z : X, y ≠ x → z ≠ x →
       Nat.card (MulAction.orbit (MulAction.stabilizer G x) y) =
         Nat.card (MulAction.orbit (MulAction.stabilizer G x) z))
@@ -224,7 +292,9 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] {f : ℕ} 
     ¬ MulAction.stabilizer G x ≤ T.standardParabolic {j}ᶜ := by
   intro hP
   have hp : p.Prime := Fact.out
-  have hq : 1 < q := hqf ▸ Nat.one_lt_pow hf hp.one_lt
+  have hqj := R.le_card_X j
+  obtain ⟨f, hf⟩ : ∃ f, Nat.card (R.X j) = p ^ f :=
+    IsPGroup.iff_card.1 (R.isPGroup.to_le (le_sup_of_le_right (le_iSup R.X j)))
   set L := MulAction.stabilizer G x with hL
   -- the Sylow `p`-subgroup `L ∩ U` of `L`
   have hpg : IsPGroup p ((L ⊓ R.U).subgroupOf L) :=
@@ -269,9 +339,9 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] {f : ℕ} 
     rw [T.coe_mem_standardParabolic_iff, hm, closure_eq_parabolic, ← T.coxeterSystem_simple,
       T.coxeterSystem.simple_mem_parabolic_iff] at h1
     exact h1 rfl
-  -- a point `z` of the orbit of `n x`, whose stabiliser in `U` has index at most `q`
+  -- a point `z` of the orbit of `n x`, whose stabiliser in `U` has index at most `|X j|`
   obtain ⟨z, hz⟩ : ∃ z : MulAction.orbit L ((n : G) • x),
-      (MulAction.stabilizer G (z : X)).relIndex R.U ≤ q := by
+      (MulAction.stabilizer G (z : X)).relIndex R.U ≤ Nat.card (R.X j) := by
     have hmul : ∀ z : X, (MulAction.stabilizer G z).relIndex R.U ≤
         (MulAction.stabilizer S z).index * L.relIndex R.U := by
       intro z
@@ -290,11 +360,12 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] {f : ℕ} 
             (fun z hz => hor _ z hnP hz) hpX)
       obtain rfl : i = 0 := by omega
       refine ⟨z, (hmul z).trans ?_⟩
-      rwa [← hSo, e, pow_zero, one_mul]
+      rw [← hSo, e, pow_zero, one_mul]
+      exact hidx.trans hqj
     · have h1 : L.relIndex R.U = 1 := Subgroup.relIndex_eq_one.2 hU
       have h2 : (MulAction.stabilizer S ((m : G) • x)).index ∣ p ^ f := by
-        rw [hindex X, inf_eq_right.2 hU, ← hqf]
-        have h3 : (R.part {j}ᶜ).relIndex R.U = q := by
+        rw [hindex X, inf_eq_right.2 hU, ← hf]
+        have h3 : (R.part {j}ᶜ).relIndex R.U = Nat.card (R.X j) := by
           have h4 := Subgroup.relIndex_mul_card (R.part {j}ᶜ) R.U
           rw [inf_eq_left.2 (R.part_le_U _), R.card_U j] at h4
           exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h4
@@ -312,7 +383,7 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] {f : ℕ} 
       rw [hor _ _ hmP hnP] at h3
       obtain ⟨z, i, hi, e⟩ := S.isPGroup.exists_index_stabilizer h3
       refine ⟨z, (hmul z).trans ?_⟩
-      rw [← hSo, e, h1, mul_one, hqf]
+      rw [← hSo, e, h1, mul_one, hf]
       exact Nat.pow_le_pow_right hp.pos (by omega)
   obtain ⟨z, l, rfl⟩ := z
   -- it fixes the coset `l n P`, in the double coset of `w`
@@ -326,12 +397,12 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] {f : ℕ} 
   obtain ⟨a, ha, h2⟩ := (T.mem_standardParabolic_mul_bruhatCell_iff {j}ᶜ w ((l : G) * n)).1
     (Set.mul_mem_mul (hP l.2) (mem_bruhatCell_of_mk hn))
   rw [closure_eq_parabolic] at ha
-  have h3 := R.pow_le_relIndex_stabilizer (by omega) h2 (hw a ha)
+  have h3 := R.card_X_mul_le_relIndex_stabilizer h2 (hw a ha)
   have h4 := Subgroup.relIndex_le_of_le_left h1
     (Subgroup.index_ne_zero_of_finite (H := (MulAction.stabilizer G _).subgroupOf R.U))
   have hl' : ((l : G) * n) • x = l • (n : G) • x := mul_smul _ _ _
   rw [hl'] at h4
-  have h5 : q ^ 2 ≤ q := h3.trans (h4.trans hz)
+  have h5 : Nat.card (R.X j) * q ≤ Nat.card (R.X j) := h3.trans (h4.trans hz)
   nlinarith
 
 /-- **Steps 2 and 3 together.** Let `G` act transitively on `X`, so that the stabiliser of each
@@ -341,8 +412,8 @@ is in each subgroup of `U` of index at most `p ^ e`, that the diagram is connect
 two nodes and not of type `A₂`, and that each maximal parabolic subgroup of the Weyl group has a
 double coset with elements of length at least 2 only. Then the stabiliser of a point contains all
 the conjugates of `U`. -/
-theorem exists_normalClosure_le_stabilizer [Finite G] [Fact p.Prime] [Nontrivial T.simple] {f : ℕ}
-    (hf : f ≠ 0) (hqf : q = p ^ f) (hirr : T.IsIrreducible)
+theorem exists_normalClosure_le_stabilizer [Finite G] [Fact p.Prime] [Nontrivial T.simple]
+    (hq : 1 < q) (hirr : T.IsIrreducible)
     (hA : (∃ a b c : T.simple, a ≠ b ∧ a ≠ c ∧ b ≠ c) ∨
       ∃ a b : T.simple, (a : T.WeylGroup) * b ≠ b * a ∧ ((a : T.WeylGroup) * b) ^ 3 ≠ 1)
     (hw : ∀ j : T.simple, ∃ w, ∀ a ∈ T.coxeterSystem.parabolic {j}ᶜ,
@@ -356,7 +427,6 @@ theorem exists_normalClosure_le_stabilizer [Finite G] [Fact p.Prime] [Nontrivial
         Nat.card (MulAction.orbit (MulAction.stabilizer G x) z)) :
     ∃ x : X, Subgroup.normalClosure (R.U : Set G) ≤ MulAction.stabilizer G x := by
   have hp : p.Prime := Fact.out
-  have hq : 1 < q := hqf ▸ Nat.one_lt_pow hf hp.one_lt
   have hX0 : Nat.card X ≠ 0 := Nat.card_pos.ne'
   set v := (Nat.card X).factorization p with hv
   have hve : v ≤ e := by
@@ -395,7 +465,7 @@ theorem exists_normalClosure_le_stabilizer [Finite G] [Fact p.Prime] [Nontrivial
   by_contra hnot
   obtain ⟨j, hj⟩ := hL.exists_le_standardParabolic hq hirr hA hnot
   obtain ⟨w, hw⟩ := hw j
-  refine R.not_stabilizer_le_standardParabolic hf hqf (hor x) hsyl (hxi ▸ hle) ?_ hw hj
+  refine R.not_stabilizer_le_standardParabolic hq (hor x) hsyl (hxi ▸ hle) ?_ hw hj
   by_cases hpX : p ∣ Nat.card X
   · exact Or.inl hpX
   · have : v = 0 := Nat.factorization_eq_zero_of_not_dvd hpX
