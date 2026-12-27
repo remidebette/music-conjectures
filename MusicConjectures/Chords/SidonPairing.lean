@@ -318,7 +318,7 @@ theorem IsBabaiSosSidon.exists_pairing_field_of_forall {K H F : Type*} [Add K] [
     exact mem_product.1 hq
 
 /-- Doubling is injective in `B × B` for a field `B` of odd characteristic. -/
-private theorem injective_add_self_prod (B : Type*) [Field B] (hB : ringChar B ≠ 2) :
+theorem injective_add_self_prod (B : Type*) [Field B] (hB : ringChar B ≠ 2) :
     Function.Injective fun y : B × B => y + y := by
   have h2 : (2 : B) ≠ 0 := Ring.two_ne_zero hB
   have key : ∀ s t : B, s + s = t + t → s = t := fun s t hst =>

@@ -19,7 +19,9 @@ below `N` then maps to a Sidon set of the product, in the sense of Babai and Só
 * `SidonInterval.prod`, `SidonInterval.prod_pair`: so do single clocks over a set of coordinates,
   and pairs along an injective map;
 * `SidonInterval.exists_isBabaiSosSidon`: an interval of length `N` gives a Sidon set `X`, zero
-  outside `J` and with no two elements of the same double, with `N ≤ 4 |X| ^ 2`.
+  outside `J` and with no two elements of the same double, with `N ≤ 4 |X| ^ 2`;
+* `SidonIntervalPow n p q J`: the coordinates in `J` carry an interval of length `N` with
+  `(∏ i ∈ J, n i) ^ p ≤ N ^ q`, built from single clocks and pairs.
 
 This is the box of `KnownResults/Combinatorics/Additive/SidonBox.lean`, cut into pieces that can
 be merged, for theorem 2 of `notes/problems/green31-above-cube-root.md`.
@@ -129,6 +131,30 @@ theorem prod [DecidableEq ι] (J : Finset ι) (hJ : ∀ i ∈ J, n i ≠ 0) :
     exact SidonInterval.mul (disjoint_singleton_left.2 hi) (by omega) (SidonInterval.single i)
       (ih fun j hj => hJ j (mem_insert_of_mem hj))
 
+private theorem insert_union_image [DecidableEq ι] (i : ι) (A : Finset ι) (φ : ι → ι) :
+    insert i A ∪ (insert i A).image φ = {i, φ i} ∪ (A ∪ A.image φ) := by
+  ext j
+  simp only [image_insert, mem_union, mem_insert, mem_singleton]
+  tauto
+
+private theorem disjoint_pair_union_image [DecidableEq ι] {i : ι} {A : Finset ι} {φ : ι → ι}
+    (hi : i ∉ A) (hinj : Set.InjOn φ (insert i A : Finset ι))
+    (hφ : ∀ k ∈ insert i A, φ k ∉ insert i A) :
+    Disjoint ({i, φ i} : Finset ι) (A ∪ A.image φ) := by
+  have hiA : i ∈ insert i A := mem_insert_self i A
+  rw [disjoint_left]
+  intro j hj hj'
+  rw [mem_insert, mem_singleton] at hj
+  rw [mem_union, mem_image] at hj'
+  rcases hj with rfl | rfl
+  · rcases hj' with h | ⟨k, hk, hkj⟩
+    · exact hi h
+    · exact hφ k (mem_insert_of_mem hk) (by rw [hkj]; exact mem_insert_self _ A)
+  · rcases hj' with h | ⟨k, hk, hkj⟩
+    · exact hφ i hiA (mem_insert_of_mem h)
+    · have hki : k = i := hinj (mem_insert_of_mem hk) hiA hkj
+      exact hi (hki ▸ hk)
+
 /-- Pairs of coprime note clocks, along a map `φ` injective on `A` with values outside `A`, carry
 an interval of length the product of the `⌈n i * n (φ i) / 2⌉`. -/
 theorem prod_pair [DecidableEq ι] (A : Finset ι) (φ : ι → ι) (hinj : Set.InjOn φ A)
@@ -143,25 +169,8 @@ theorem prod_pair [DecidableEq ι] (A : Finset ι) (φ : ι → ι) (hinj : Set.
     have hne : i ≠ φ i := fun h => hφ i hiA (by rw [← h]; exact hiA)
     have hpos : 0 < n i * n (φ i) :=
       Nat.mul_pos (Nat.pos_of_ne_zero (h0 i hiA)) (Nat.pos_of_ne_zero (h0' i hiA))
-    have hset : insert i A ∪ (insert i A).image φ = {i, φ i} ∪ (A ∪ A.image φ) := by
-      ext j
-      simp only [image_insert, mem_union, mem_insert, mem_singleton]
-      tauto
-    have hdisj : Disjoint ({i, φ i} : Finset ι) (A ∪ A.image φ) := by
-      rw [disjoint_left]
-      intro j hj hj'
-      rw [mem_insert, mem_singleton] at hj
-      rw [mem_union, mem_image] at hj'
-      rcases hj with rfl | rfl
-      · rcases hj' with h | ⟨k, hk, hkj⟩
-        · exact hi h
-        · exact hφ k (mem_insert_of_mem hk) (by rw [hkj]; exact mem_insert_self _ A)
-      · rcases hj' with h | ⟨k, hk, hkj⟩
-        · exact hφ i hiA (mem_insert_of_mem h)
-        · have hki : k = i := hinj (mem_insert_of_mem hk) hiA hkj
-          exact hi (hki ▸ hk)
-    rw [prod_insert hi, hset]
-    exact SidonInterval.mul hdisj (by omega)
+    rw [prod_insert hi, insert_union_image]
+    exact SidonInterval.mul (disjoint_pair_union_image hi hinj hφ) (by omega)
       (SidonInterval.pair hne (hcop i hiA) (h0 i hiA) (h0' i hiA))
       (ih (hinj.mono (coe_subset.2 (subset_insert i A)))
         (fun k hk h => hφ k (mem_insert_of_mem hk) (mem_insert_of_mem h))
@@ -195,3 +204,68 @@ theorem exists_isBabaiSosSidon [DecidableEq ((i : ι) → ZMod (n i))] {J : Fins
     exact hAcard
 
 end SidonInterval
+
+/-- `SidonIntervalPow n p q J`: the coordinates in `J` carry an interval of some length `N ≥ 1`
+with `(∏ i ∈ J, n i) ^ p ≤ N ^ q`: the interval keeps the power `p / q` of the order of these
+coordinates. -/
+def SidonIntervalPow {ι : Type*} (n : ι → ℕ) (p q : ℕ) (J : Finset ι) : Prop :=
+  ∃ N, 1 ≤ N ∧ SidonInterval n J N ∧ (∏ i ∈ J, n i) ^ p ≤ N ^ q
+
+namespace SidonIntervalPow
+
+variable {ι : Type*} [DecidableEq ι] {n : ι → ℕ} {p q : ℕ}
+
+/-- One note clock, when `⌈m / 2⌉ ^ q ≥ m ^ p` for its number of notes `m`. -/
+theorem single (i : ι) (hi : n i ≠ 0) (h : n i ^ p ≤ ((n i + 1) / 2) ^ q) :
+    SidonIntervalPow n p q {i} :=
+  ⟨(n i + 1) / 2, by omega, SidonInterval.single i, by rw [prod_singleton]; exact h⟩
+
+/-- Two coprime note clocks, when `⌈m m' / 2⌉ ^ q ≥ (m m') ^ p`. -/
+theorem pair {i i' : ι} (hne : i ≠ i') (hcop : (n i).Coprime (n i')) (hi : n i ≠ 0)
+    (hi' : n i' ≠ 0) (h : (n i * n i') ^ p ≤ ((n i * n i' + 1) / 2) ^ q) :
+    SidonIntervalPow n p q {i, i'} := by
+  have hpos : 0 < n i * n i' := Nat.mul_pos (Nat.pos_of_ne_zero hi) (Nat.pos_of_ne_zero hi')
+  exact ⟨(n i * n i' + 1) / 2, by omega, SidonInterval.pair hne hcop hi hi', by
+    rw [Finset.prod_pair hne]; exact h⟩
+
+/-- Disjoint sets of coordinates. -/
+theorem union {J J' : Finset ι} (hd : Disjoint J J') (h : SidonIntervalPow n p q J)
+    (h' : SidonIntervalPow n p q J') : SidonIntervalPow n p q (J ∪ J') := by
+  obtain ⟨N, hN, hint, hle⟩ := h
+  obtain ⟨N', hN', hint', hle'⟩ := h'
+  refine ⟨N * N', Nat.mul_pos hN hN', SidonInterval.mul hd hN hint hint', ?_⟩
+  rw [prod_union hd, mul_pow, mul_pow]
+  exact Nat.mul_le_mul hle hle'
+
+/-- A set of note clocks taken one by one. -/
+theorem of_forall (J : Finset ι) (h : ∀ i ∈ J, n i ≠ 0 ∧ n i ^ p ≤ ((n i + 1) / 2) ^ q) :
+    SidonIntervalPow n p q J := by
+  induction J using Finset.induction_on with
+  | empty => exact ⟨1, le_refl 1, SidonInterval.empty, by simp⟩
+  | insert i J hi ih =>
+    rw [insert_eq]
+    exact SidonIntervalPow.union (disjoint_singleton_left.2 hi)
+      (SidonIntervalPow.single i (h i (mem_insert_self i J)).1 (h i (mem_insert_self i J)).2)
+      (ih fun j hj => h j (mem_insert_of_mem hj))
+
+/-- Pairs of coprime note clocks along a map `φ` injective on `A` with values outside `A`. -/
+theorem of_pairs (A : Finset ι) (φ : ι → ι) (hinj : Set.InjOn φ A) (hφ : ∀ i ∈ A, φ i ∉ A)
+    (h : ∀ i ∈ A, (n i).Coprime (n (φ i)) ∧ n i ≠ 0 ∧ n (φ i) ≠ 0 ∧
+      (n i * n (φ i)) ^ p ≤ ((n i * n (φ i) + 1) / 2) ^ q) :
+    SidonIntervalPow n p q (A ∪ A.image φ) := by
+  induction A using Finset.induction_on with
+  | empty =>
+    rw [image_empty, union_empty]
+    exact ⟨1, le_refl 1, SidonInterval.empty, by simp⟩
+  | insert i A hi ih =>
+    have hiA : i ∈ insert i A := mem_insert_self i A
+    have hne : i ≠ φ i := fun h' => hφ i hiA (by rw [← h']; exact hiA)
+    obtain ⟨hcop, h0, h0', hle⟩ := h i hiA
+    rw [SidonInterval.insert_union_image]
+    exact SidonIntervalPow.union (SidonInterval.disjoint_pair_union_image hi hinj hφ)
+      (SidonIntervalPow.pair hne hcop h0 h0' hle)
+      (ih (hinj.mono (coe_subset.2 (subset_insert i A)))
+        (fun k hk h' => hφ k (mem_insert_of_mem hk) (mem_insert_of_mem h'))
+        (fun k hk => h k (mem_insert_of_mem hk)))
+
+end SidonIntervalPow
