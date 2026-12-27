@@ -139,16 +139,41 @@ the threshold as `d`, at the cost of a constant.
 
 ## In Lean
 
-The plan, for edges of 4 vertices (`r = 3`), in `MusicConjectures/Chords/`:
+For edges of 4 vertices (`r = 3`), everything is proved, with standard axioms only.
 
-| Step | Content | State |
+| Step | Content | Where |
 |---|---|---|
-| a | theorem 3 given the theorem for linear hypergraphs, number of edges (`SidonLog.lean`) | proved |
-| b | from the largest degree to the number of edges (`SidonLog.lean`) | proved |
-| c | from no 3-cycle to linear: the second sampling above | to do |
-| d | points 1 to 5: the upper bound | to do |
-| e | points 6 to 8: the sets with a given `I_v` and their weights | to do |
-| f | points 9 to 12 and the end | to do |
+| a | theorem 3 given the theorem for linear hypergraphs, number of edges | `MusicConjectures/Chords/SidonLog.lean` |
+| b | from the largest degree to the number of edges | `SidonLog.lean` (`Finset.SparseLinearIndepDeg.sparseLinearIndep`) |
+| d | points 1 to 5: the upper bound | `KnownResultsPaperLib/Combinatorics/Hypergraph/LocallySparseUpper.lean`, on `KnownResults/Combinatorics/Hypergraph/SparseIndepBounds.lean` |
+| e | points 6 to 8: the independent sets with a given part away from a vertex, and their weights | `LocallySparseFibre.lean`, `LocallySparseWeights.lean` |
+| f | points 9 to 12 and the end | `LocallySparseLower.lean` (on `KnownResults/Combinatorics/Hypergraph/SparseIndepOdds.lean`), `LocallySparseIndep.lean` |
+| c | from no 3-cycle to linear: the second sampling | `LinearIndep.lean` (on `RandomSubset.lean`) |
+| | theorem 3 with no hypothesis | `MusicConjectures/Chords/SidonLogProved.lean` |
+
+The statements:
+
+* `SparseHypergraph.IsLocallySparse.exists_indepSets_card_ge`: edges of 4 vertices, linear, no
+  3-cycle, at most `t³` edges through each vertex, `t ≥ 16`: an independent set of at least
+  `(1 / (288 e)) (n / t) (log t)^(1/3)` vertices.
+* `SparseHypergraph.exists_subset_card_ge_of_linear`: the same for linear hypergraphs (3-cycles
+  allowed), from `t ≥ 16⁴`, with `1 / (2304 e)`.
+* `Finset.exists_isBabaiSosSidon_mul_log_le_of_card`: every finite abelian group of order
+  `n ≥ 65536^60` has a Sidon set of at least `(1 / (165888 e)) (n log n)^(1/3)` elements.
+
+The Lean proof takes two shortcuts with respect to the points above, and its constants are its
+own:
+
+* Points 6 to 8 use only that what a set `T` of neighbours of `v` adds to the exponent is a sum
+  over the edges through `v` (each new pair or triple inside an edge lies on one of them), not
+  the explicit values `u`, `φ`: the factor of a part `S` on an edge is
+  `exp(−(Z(J ∪ S) − Z(J)))`, and with `v` it is `0` for the whole edge and otherwise at least
+  the same factor times `exp(−ψ(|S|))`, `ψ(s) = 2δ² s + δ C(s, 2)`.
+* Point 10 is used with `K = 3` and `ρ = 2e`, so the average of `X_v` is at least
+  `log A / (48 e)` with `A = t`, and `δ = (log t)^(1/3) / t`.
+* The second sampling takes the rate `1 / (2 s³)` with `s = t^(1/4)`: at most `16 n t⁶` 3-cycles,
+  each on 9 vertices; the part kept has at least `n / (4 s³)` vertices of degree at most `s³`,
+  and the theorem without 3-cycles applies with `s` in place of `t`.
 
 ## Sources
 

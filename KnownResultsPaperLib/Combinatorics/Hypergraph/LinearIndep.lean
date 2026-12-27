@@ -154,6 +154,7 @@ noncomputable def triangleSets (E : Finset (Finset V)) : Finset (Finset V) :=
 
 lemma mem_triangleSets {A : Finset V} : A ∈ triangleSets E ↔
     ∃ e ∈ E, ∃ f ∈ E, ∃ g ∈ E, IsTriangle e f g ∧ e ∪ f ∪ g = A := by
+  classical
   unfold triangleSets
   constructor
   · intro h

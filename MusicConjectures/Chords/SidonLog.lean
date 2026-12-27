@@ -30,6 +30,9 @@ containing no edge) of a hypergraph with edges of 4 vertices, any two of them wi
 common vertex, and few edges. That statement, `Finset.SparseLinearIndep`, is a hypothesis of the
 theorems below, never an axiom.
 
+The statement is proved in `KnownResultsPaperLib/Combinatorics/Hypergraph/LinearIndep.lean`, and
+`SidonLogProved.lean` gives the theorem with no hypothesis.
+
 * `Finset.SparseLinearIndep c t₀`: the hypothesis. In a hypergraph on `N` vertices with edges of
   4 vertices, two edges meeting in at most one vertex, and at most `N t ^ 3` edges, `t ≥ t₀`,
   there is an independent set of at least `c (N / t) (log t) ^ (1/3)` vertices.
