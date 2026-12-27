@@ -27,8 +27,8 @@ namespace OrbitCover.Squarefree
 
 /-! ### Squares -/
 
-/-- Let `H` be a subgroup of a finite group that acts, and `N` a subgroup that holds the squares of the
-elements of `H`. If `H` keeps a set `S` of odd size and is transitive on it, so is `N`. -/
+/-- Let `H` be a subgroup of a finite group that acts, and `N` a subgroup that holds the squares of
+the elements of `H`. If `H` keeps a set `S` of odd size and is transitive on it, so is `N`. -/
 theorem exists_mem_of_sq_mem {Γ X : Type*} [Group Γ] [Finite Γ] [MulAction Γ X] {H N : Subgroup Γ}
     (hsq : ∀ g ∈ H, g * g ∈ N) {S : Finset X} (hS : Odd #S)
     (hstab : ∀ g ∈ H, ∀ x ∈ S, g • x ∈ S)
@@ -82,8 +82,8 @@ variable {n M j : ℕ} [NeZero n] {π : ZMod n →+* ZMod M}
 
 /-- **A piece of a set of differences is a difference set.** Let `S` be a set of differences and `r`
 a class modulo `M`. Suppose that for any two notes `p`, `p'` other than 0 in the class of 0, some
-pair of permutations keeps the relation `z - y ∈ S` and the class `r` of `z`, fixes 0 and carries `p`
-to `p'`. Then `S` has at most one element in the class `r`, or all but at most one, if the only
+pair of permutations keeps the relation `z - y ∈ S` and the class `r` of `z`, fixes 0 and carries
+`p` to `p'`. Then `S` has at most one element in the class `r`, or all but at most one, if the only
 difference sets on `j` notes are the trivial ones. -/
 theorem card_piece_le_or_le [NeZero j] (hn : n = M * j) (hMj : M.Coprime j)
     (hD : ZMod.OnlyTrivialDifferenceSets j) {S : Finset (ZMod n)} {r : ZMod M}
@@ -314,6 +314,41 @@ theorem isTyped_of_classKernel [NeZero j] (hn : n = M * j) (hMj : M.Coprime j) [
       rw [h3] at h5
       linear_combination -h5
 
+/-- If `j - 1` is odd, and the squares of the elements of `G` that fix 0 are in `K`, then `K` also
+carries each other note of the class of 0 to each other one. -/
+theorem exists_mem_of_sq [NeZero M] (hn : n = M * j) (hodd : Odd (j - 1))
+    {G K : Subgroup (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n))}
+    (hcls : ∀ g ∈ G, ∀ x y, π x = π y ↔ π (g.1 x) = π (g.1 y))
+    (h2 : ∀ p p', π p = 0 → π p' = 0 → p ≠ 0 → p' ≠ 0 → ∃ g ∈ G, g.1 0 = 0 ∧ g.1 p = p')
+    (hK : ∀ g ∈ G, g.1 0 = 0 → g * g ∈ K) {p p' : ZMod n} (h : π p = 0) (h' : π p' = 0)
+    (hp : p ≠ 0) (hp' : p' ≠ 0) : ∃ g ∈ K, g.1 0 = 0 ∧ g.1 p = p' := by
+  classical
+  let _ : MulAction (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) (ZMod n) :=
+    MulAction.compHom _ (MonoidHom.fst _ _)
+  have hsmul : ∀ (g : Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) (x : ZMod n),
+    g • x = g.1 x := fun _ _ => rfl
+  let S0 : Subgroup (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) :=
+    MulAction.stabilizer _ (0 : ZMod n)
+  have hS0 : ∀ g, g ∈ S0 ↔ g.1 0 = 0 := fun g => Iff.rfl
+  obtain ⟨g, hg, h1⟩ := exists_mem_of_sq_mem (H := G ⊓ S0) (N := K ⊓ S0)
+    (S := (cls0 π).erase 0) (fun g hg => ⟨hK g hg.1 ((hS0 g).1 hg.2), mul_mem hg.2 hg.2⟩)
+    (by
+      rw [card_erase_of_mem (mem_cls0.2 (map_zero π)), cls0, card_class hn]
+      exact hodd)
+    (fun g hg x hx => by
+      have h0 := (hS0 g).1 hg.2
+      rw [mem_erase, mem_cls0] at hx ⊢
+      rw [hsmul]
+      refine ⟨fun h => hx.1 (g.1.injective (h.trans h0.symm)), ?_⟩
+      rw [(hcls g hg.1 x 0).1 (by rw [hx.2, map_zero]), h0, map_zero])
+    (fun x hx y hy => by
+      rw [mem_erase, mem_cls0] at hx hy
+      obtain ⟨g, hg, h0, h1⟩ := h2 x y hx.2 hy.2 hx.1 hy.1
+      exact ⟨g, ⟨hg, h0⟩, h1⟩)
+    p (by rw [mem_erase, mem_cls0]; exact ⟨hp, h⟩) p'
+    (by rw [mem_erase, mem_cls0]; exact ⟨hp', h'⟩)
+  exact ⟨g, hg.1, hg.2, h1⟩
+
 /-- **Two or three classes, with pieces of different sizes.** For three classes, `j - 1` is odd: the
 squares of the elements that fix 0 keep each class. -/
 theorem isTyped_of_pieceCard_ne [NeZero j] (hM : M = 2 ∨ M = 3 ∧ Odd (j - 1)) (hn : n = M * j)
@@ -354,38 +389,13 @@ theorem isTyped_of_pieceCard_ne [NeZero j] (hM : M = 2 ∨ M = 3 ∧ Odd (j - 1)
     refine ⟨g, ⟨hg, fun x => ?_, fun z => ?_⟩, h0, h1⟩
     · rw [← hα, perm_two_eq_of_zero α hα0]
     · rw [← hβ, perm_two_eq β hβf hne]
-  · let _ : MulAction (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) (ZMod n) :=
-      MulAction.compHom _ (MonoidHom.fst _ _)
-    have hsmul : ∀ (g : Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) (x : ZMod n),
-      g • x = g.1 x := fun _ _ => rfl
-    let S0 : Subgroup (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) :=
-      MulAction.stabilizer _ (0 : ZMod n)
-    have hS0 : ∀ g, g ∈ S0 ↔ g.1 0 = 0 := fun g => Iff.rfl
-    obtain ⟨g, hg, h1⟩ := exists_mem_of_sq_mem (H := G ⊓ S0) (N := classKernel π G ⊓ S0)
-      (S := (cls0 π).erase 0) (fun g hg => by
-        have h0 := (hS0 g).1 hg.2
-        obtain ⟨α, β, hα, hβ, hα0, hβf⟩ := hperm g hg.1 h0
-        refine ⟨⟨mul_mem hg.1 hg.1, fun x => ?_, fun z => ?_⟩, mul_mem hg.2 hg.2⟩
-        · change π (g.1 (g.1 x)) = π x
-          rw [← hα, ← hα, perm_three_sq_eq_of_zero α hα0]
-        · change π (g.2 (g.2 z)) = π z
-          rw [← hβ, ← hβ, perm_three_sq_eq β hβf hne])
-      (by
-        rw [card_erase_of_mem (mem_cls0.2 (map_zero π)), cls0, card_class hn]
-        exact hodd)
-      (fun g hg x hx => by
-        have h0 := (hS0 g).1 hg.2
-        rw [mem_erase, mem_cls0] at hx ⊢
-        rw [hsmul]
-        refine ⟨fun h => hx.1 (g.1.injective (h.trans h0.symm)), ?_⟩
-        rw [(hcls g hg.1 x 0).1 (by rw [hx.2, map_zero]), h0, map_zero])
-      (fun x hx y hy => by
-        rw [mem_erase, mem_cls0] at hx hy
-        obtain ⟨g, hg, h0, h1⟩ := h2 x y hx.2 hy.2 hx.1 hy.1
-        exact ⟨g, ⟨hg, h0⟩, h1⟩)
-      p (by rw [mem_erase, mem_cls0]; exact ⟨hp, h⟩) p'
-      (by rw [mem_erase, mem_cls0]; exact ⟨hp', h'⟩)
-    exact ⟨g, hg.1, hg.2, h1⟩
+  · refine exists_mem_of_sq hn hodd hcls h2 (fun g hg h0 => ?_) h h' hp hp'
+    obtain ⟨α, β, hα, hβ, hα0, hβf⟩ := hperm g hg h0
+    refine ⟨mul_mem hg hg, fun x => ?_, fun z => ?_⟩
+    · change π (g.1 (g.1 x)) = π x
+      rw [← hα, ← hα, perm_three_sq_eq_of_zero α hα0]
+    · change π (g.2 (g.2 z)) = π z
+      rw [← hβ, ← hβ, perm_three_sq_eq β hβf hne]
 
 end Different
 

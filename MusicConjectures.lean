@@ -182,6 +182,7 @@ public import MusicConjectures.Chords.BCIClassStep
 public import MusicConjectures.Chords.BCIResidueGlue
 public import MusicConjectures.Chords.BCILevelStep
 public import MusicConjectures.Chords.BCIRegularConj
+public import MusicConjectures.Chords.BCIEqualPieces
 public import MusicConjectures.Chords.BCIFlip
 public import MusicConjectures.Chords.BCILayeredUniform
 public import MusicConjectures.Chords.BCICyclicStep
@@ -204,6 +205,7 @@ public import MusicConjectures.Chords.BCIMarkedNotes
 public import MusicConjectures.Chords.BCIMarkedAffine
 public import MusicConjectures.Chords.BCITypedChords
 public import MusicConjectures.Chords.BCILargeParts
+public import MusicConjectures.Chords.BCILargeSystem
 public import MusicConjectures.Chords.BCINotePairs
 public import MusicConjectures.Chords.BCIConference
 public import MusicConjectures.Chords.BCIConferenceSixty
