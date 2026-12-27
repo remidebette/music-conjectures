@@ -37,6 +37,10 @@ allows `a + a = c + c`.
   `|A| * |B|` elements in `A ^ 2 × B ^ 2 × C`. With `|A| = 2 ^ m`, `|B| = 3 ^ u`, `|C| = 3 ^ c`,
   `2 u + c = 2 m`, the group is `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)` (this identification is not
   made here).
+* `Finset.IsBabaiSosSidon.exists_pairing_field_of_injective`,
+  `Finset.exists_isBabaiSosSidon_parabola_parabola`: with doubling injective on both sides,
+  `|X| ≤ |F|` and `|Y| ≤ |F|` are enough; for finite fields of odd characteristic, `|A| * |B|`
+  elements in `A ^ 2 × B ^ 2 × C`, so `q ^ 2` elements in a group of order `q ^ 5`.
 
 ## Sources
 
@@ -274,6 +278,49 @@ theorem IsBabaiSosSidon.exists_pairing_field {K H F : Type*} [Add K] [Add H] [Fi
   · rintro ⟨y, _, y', _, hne, h⟩
     exact (hne (hH h)).elim
 
+/-- With doubling injective in `K` and in `H`, a finite field `F` with `|X| ≤ |F|` and `|Y| ≤ |F|`
+is enough: `K × H × F` has a Sidon set of `|X| * |Y|` elements. -/
+theorem IsBabaiSosSidon.exists_pairing_field_of_injective {K H F : Type*} [Add K] [Add H]
+    [Field F] [Fintype F] [DecidableEq K] [DecidableEq H] [DecidableEq F] {X : Finset K}
+    {Y : Finset H} (hX : IsBabaiSosSidon X) (hY : IsBabaiSosSidon Y)
+    (hK : Function.Injective fun x : K => x + x) (hH : Function.Injective fun y : H => y + y)
+    (hXF : #X ≤ Fintype.card F) (hYF : #Y ≤ Fintype.card F) :
+    ∃ S : Finset (K × H × F), IsBabaiSosSidon S ∧ #S = #X * #Y := by
+  obtain ⟨i, hi, -⟩ := exists_injOn_of_card_le X (univ : Finset F) 0
+    (by rw [card_univ]; exact hXF)
+  obtain ⟨j, hj, -⟩ := exists_injOn_of_card_le Y (univ : Finset F) 0
+    (by rw [card_univ]; exact hYF)
+  exact ⟨_, hX.image_mul_pairing_of_injective hY hK hH hi hj,
+    card_image_pairing X Y fun x y => i x * j y⟩
+
+/-- Doubling is injective in `B × B` for a field `B` of odd characteristic. -/
+private theorem injective_add_self_prod (B : Type*) [Field B] (hB : ringChar B ≠ 2) :
+    Function.Injective fun y : B × B => y + y := by
+  have h2 : (2 : B) ≠ 0 := Ring.two_ne_zero hB
+  have key : ∀ s t : B, s + s = t + t → s = t := fun s t hst =>
+    mul_left_cancel₀ h2 (by rw [two_mul, two_mul, hst])
+  intro y y' h
+  simp only [Prod.ext_iff, Prod.fst_add, Prod.snd_add] at h
+  exact Prod.ext (key _ _ h.1) (key _ _ h.2)
+
+/-- **Two parabolas and a pairing coordinate.** Let `A`, `B`, `C` be finite fields of odd
+characteristic with `|A| ≤ |C|` and `|B| ≤ |C|`. Then `(A × A) × (B × B) × C` has a Sidon set, in
+the sense of Babai and Sós, of `|A| * |B|` elements: the points
+`((a, a ^ 2), (b, b ^ 2), i a * j b)`. For `A = B = C` these are `|C| ^ 2` elements in a group of
+order `|C| ^ 5`. -/
+theorem exists_isBabaiSosSidon_parabola_parabola (A B C : Type*) [Field A] [Fintype A]
+    [DecidableEq A] [Field B] [Fintype B] [DecidableEq B] [Field C] [Fintype C] [DecidableEq C]
+    (hA : ringChar A ≠ 2) (hB : ringChar B ≠ 2) (hAC : Fintype.card A ≤ Fintype.card C)
+    (hBC : Fintype.card B ≤ Fintype.card C) :
+    ∃ S : Finset ((A × A) × (B × B) × C),
+      IsBabaiSosSidon S ∧ #S = Fintype.card A * Fintype.card B := by
+  obtain ⟨hX, hXcard⟩ := isBabaiSosSidon_parabolaSidonFinset A hA
+  obtain ⟨hY, hYcard⟩ := isBabaiSosSidon_parabolaSidonFinset B hB
+  obtain ⟨S, hS, hcard⟩ := hX.exists_pairing_field_of_injective (F := C) hY
+    (injective_add_self_prod A hA) (injective_add_self_prod B hB) (by rw [hXcard]; exact hAC)
+    (by rw [hYcard]; exact hBC)
+  exact ⟨S, hS, by rw [hcard, hXcard, hYcard]⟩
+
 /-- **Mixing characteristic two with an odd characteristic.** Let `A` be a finite field of
 characteristic two and `B`, `C` finite fields, `B` of odd characteristic, with `|A| ≤ |C|` and
 `2 * |B| ≤ |C| + 1`. Then `(A × A) × (B × B) × C` has a Sidon set, in the sense of Babai and Sós,
@@ -284,13 +331,7 @@ theorem exists_isBabaiSosSidon_cubic_parabola (A B C : Type*) [Field A] [Fintype
     (hBC : 2 * Fintype.card B ≤ Fintype.card C + 1) :
     ∃ S : Finset ((A × A) × (B × B) × C),
       IsBabaiSosSidon S ∧ #S = Fintype.card A * Fintype.card B := by
-  have h2 : (2 : B) ≠ 0 := Ring.two_ne_zero hB
-  have key : ∀ s t : B, s + s = t + t → s = t := fun s t hst =>
-    mul_left_cancel₀ h2 (by rw [two_mul, two_mul, hst])
-  have hdouble : Function.Injective fun y : B × B => y + y := by
-    intro y y' h
-    simp only [Prod.ext_iff, Prod.fst_add, Prod.snd_add] at h
-    exact Prod.ext (key _ _ h.1) (key _ _ h.2)
+  have hdouble := injective_add_self_prod B hB
   obtain ⟨hY, hYcard⟩ := isBabaiSosSidon_parabolaSidonFinset B hB
   obtain ⟨S, hS, hcard⟩ := (isBabaiSosSidon_cubicSidonFinset A).exists_pairing_field (F := C) hY
     hdouble (by rw [card_cubicSidonFinset]; exact hAC) (by rw [hYcard]; exact hBC)
