@@ -61,8 +61,8 @@ theorem exists_translates [NeZero n] (K : AddSubgroup (ZMod n)) (a : ZMod n) :
     ∃ l : ℕ, (∀ i j : ℕ, i < j → j ≤ l → ∀ x, x - i • a ∈ K → x - j • a ∉ K) ∧
       ∀ x, x ∈ K ⊔ AddSubgroup.zmultiples a ↔ ∃ j ≤ l, x - j • a ∈ K := by
   have hN : 0 < addOrderOf (a : ZMod n ⧸ K) := addOrderOf_pos _
-  have hk : ∀ k : ℕ, k • a ∈ K ↔ addOrderOf (a : ZMod n ⧸ K) ∣ k := fun k => by
-    rw [addOrderOf_dvd_iff_nsmul_eq_zero, ← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff]
+  have hk : ∀ k : ℕ, k • a ∈ K ↔ addOrderOf (a : ZMod n ⧸ K) ∣ k := fun k =>
+    (QuotientAddGroup.addOrderOf_mk_dvd_iff_nsmul_mem K a k).symm
   refine ⟨addOrderOf (a : ZMod n ⧸ K) - 1, fun i j hij hj x hi hj' => ?_, fun x => ⟨fun hx => ?_, ?_⟩⟩
   · have h1 := K.sub_mem hi hj'
     rw [show x - i • a - (x - j • a) = (j - i) • a by

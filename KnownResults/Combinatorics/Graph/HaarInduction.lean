@@ -8,6 +8,7 @@ public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.RingTheory.Ideal.Span
+public import TauCeti.GroupTheory.OrderOfElement.Basic
 
 /-!
 # Hamiltonian cyclic Haar graphs, from three offsets to any number
@@ -107,12 +108,12 @@ theorem add_mem_ends_of_le {S : Set A} {t r : A} {l : ℕ} (ht : t ∈ S) (hr : 
   classical
   set B := diffSpan (S \ {t}) with hB
   set q : A ⧸ B := QuotientAddGroup.mk (t - r) with hq
-  have key : ∀ i : ℕ, i • (t - r) ∈ B ↔ i • q = 0 := fun i => by
-    rw [hq, ← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff]
+  have key : ∀ i : ℕ, addOrderOf q ∣ i ↔ i • (t - r) ∈ B :=
+    QuotientAddGroup.addOrderOf_mk_dvd_iff_nsmul_mem B (t - r)
   refine mem_ends_of_folds (m := addOrderOf q) (fun s hs => sub_mem_diffSpan hs hr) ht
-    Set.sdiff_subset (addOrderOf_pos q) ((key _).2 (addOrderOf_nsmul_eq_zero q))
+    Set.sdiff_subset (addOrderOf_pos q) ((key _).1 dvd_rfl)
     (fun i h0 h1 h => ?_) (fun z => ?_) hne hf hl hx
-  · exact absurd (addOrderOf_le_of_nsmul_eq_zero h0 ((key i).1 h)) (by omega)
+  · exact absurd (Nat.le_of_dvd h0 ((key i).2 h)) (by omega)
   · have h1 : z ∈ diffSpan S ↔ -(QuotientAddGroup.mk z : A ⧸ B) ∈ AddSubgroup.zmultiples q := by
       rw [neg_mem_iff, diffSpan_eq_sup ht hr, ← hB, AddSubgroup.mem_sup]
       constructor
@@ -339,14 +340,10 @@ theorem diffSpan_eq_top {n : ℕ} {S : Set (ZMod n)} (h : (SimpleGraph.cyclicHaa
     · have := sub_mem_diffSpan (S := S) hr h
       rwa [show r - (a - b) = f (.inl b) - f (.inr a) by simp [f]; abel] at this
     · exact h.elim
-  have hwalk : ∀ u v, (SimpleGraph.cyclicHaar S).Walk u v → f v - f u ∈ diffSpan S := by
-    intro u v w
-    induction w with
-    | nil => simp
-    | cons h _ ih => simpa using add_mem ih (hadj _ _ h)
   refine (AddSubgroup.eq_top_iff' _).2 fun x => ?_
-  obtain ⟨w⟩ := h.preconnected (.inl 0) (.inl x)
-  simpa [f] using hwalk _ _ w
+  have := (h.preconnected (.inl x) (.inl 0)).apply_eq_apply (f := fun u => (f u : ZMod n ⧸ diffSpan S))
+    fun u v h => QuotientAddGroup.eq_iff_sub_mem.2 (hadj _ _ h.symm)
+  simpa [f] using QuotientAddGroup.eq_iff_sub_mem.1 this
 
 end HaarPath
 
@@ -378,12 +375,8 @@ theorem isHamiltonian_cyclicHaar_of_folds {n : ℕ} [NeZero n] (hn : 2 ≤ n) {l
   obtain ⟨r, hr⟩ : S.Nonempty := by
     by_contra h
     obtain rfl := Set.not_nonempty_iff_eq_empty.1 h
-    have hwalk : ∀ u v, (cyclicHaar (∅ : Set (ZMod n))).Walk u v → u = v := fun u v w => by
-      induction w with
-      | nil => rfl
-      | @cons a b _ h => rcases a with a | a <;> rcases b with b | b <;> exact h.elim
-    obtain ⟨w⟩ := hconn.preconnected (.inl 0) (.inl 1)
-    exact zero_ne_one (Sum.inl_injective (hwalk _ _ w))
+    exact zero_ne_one (Sum.inl_injective ((hconn.preconnected (.inl 0) (.inl 1)).apply_eq_apply (f := id)
+      (by rintro (a | a) (b | b) h <;> exact h.elim)))
   obtain ⟨T, hTS, hT, hmin⟩ := exists_isMinimal S
   rw [diffSpan_eq_top hconn hr] at hT
   have small : ∀ x y z, T = {x, y, z} → (cyclicHaar S).IsHamiltonian := by

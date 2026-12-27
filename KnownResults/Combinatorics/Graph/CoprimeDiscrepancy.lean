@@ -3,8 +3,8 @@ module
 public import KnownResults.Combinatorics.Graph.CutFractionsNear
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Nat.Count
-public import Mathlib.Data.Nat.Periodic
 public import Mathlib.Data.Rat.Floor
+public import TauCeti.Data.Nat.Periodic.Card
 
 /-!
 # Integers prime to `k` in an interval: the exact discrepancy
@@ -29,25 +29,12 @@ def defect (k n : ℕ) : ℤ := n * k.totient - k * Nat.count (Nat.Coprime k) n
 
 theorem count_add_mul (k n i : ℕ) :
     Nat.count (Nat.Coprime k) (n + i * k) = Nat.count (Nat.Coprime k) n + i * k.totient := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    have h : Nat.count (Nat.Coprime k) (n + i * k + k) =
-        Nat.count (Nat.Coprime k) (n + i * k) + k.totient := by
-      rw [Nat.count_add, Nat.count_eq_card_filter_range (fun x => k.Coprime (n + i * k + x)),
-        ← Nat.filter_coprime_Ico_eq_totient k (n + i * k)]
-      congr 1
-      refine Finset.card_bij (fun x _ => n + i * k + x) ?_ ?_ ?_
-      · intro x hx
-        simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico] at hx ⊢
-        exact ⟨by omega, hx.2⟩
-      · intro x _ y _ h; omega
-      · intro y hy
-        simp only [Finset.mem_filter, Finset.mem_Ico] at hy
-        refine ⟨y - (n + i * k), ?_, by omega⟩
-        simp only [Finset.mem_filter, Finset.mem_range]
-        exact ⟨by omega, by rw [Nat.add_sub_cancel' hy.1.1]; exact hy.2⟩
-    rw [show n + (i + 1) * k = n + i * k + k by ring, h, ih]; ring
+  have h := (Nat.periodic_coprime k).card_filter_Ico_add_mul_eq n i
+  rw [Nat.count_eq_card_filter_range, Finset.range_eq_Ico,
+    ← Finset.Ico_union_Ico_eq_Ico (Nat.zero_le n) (Nat.le_add_right n (i * k)), Finset.filter_union,
+    Finset.card_union_of_disjoint (Finset.disjoint_filter_filter (Finset.Ico_disjoint_Ico_consecutive _ _ _)), h,
+    ← Finset.range_eq_Ico, ← Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range _ k,
+    ← Nat.totient_eq_card_coprime]
 
 theorem defect_mod (k n : ℕ) : defect k n = defect k (n % k) := by
   conv_lhs => rw [← Nat.mod_add_div n k, mul_comm k]

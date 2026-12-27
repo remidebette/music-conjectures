@@ -322,33 +322,6 @@ theorem iUnion_cell_eq {a : ZMod n} {l : ℕ} (hcov : ∀ x, x ∈ K ⊔ AddSubg
   · exact (hcov v).symm
   · exact (hcov (v - s)).symm
 
-/-- Differences of `S` connect the first copy. -/
-theorem connected_cyclicHaar_of_closure {S : Set (ZMod n)} {s : ZMod n} (hs : s ∈ S)
-    (h : AddSubgroup.closure {d | ∃ x ∈ S, ∃ y ∈ S, d = x - y} = ⊤) : (cyclicHaar S).Connected := by
-  have step : ∀ d ∈ AddSubgroup.closure {d | ∃ x ∈ S, ∃ y ∈ S, d = x - y}, ∀ z,
-      (cyclicHaar S).Reachable (.inl z) (.inl (z + d)) := by
-    intro d hd
-    induction hd using AddSubgroup.closure_induction with
-    | mem d hd =>
-      obtain ⟨x, hx, y, hy, rfl⟩ := hd
-      intro z
-      have h1 : (cyclicHaar S).Adj (.inl z) (.inr (z + x)) := show z + x - z ∈ S by simpa using hx
-      have h2 : (cyclicHaar S).Adj (.inr (z + x)) (.inl (z + (x - y))) :=
-        show z + x - (z + (x - y)) ∈ S by rwa [show z + x - (z + (x - y)) = y by abel]
-      exact h1.reachable.trans h2.reachable
-    | zero => intro z; simp
-    | add d e _ _ h1 h2 => intro z; rw [← add_assoc]; exact (h1 z).trans (h2 _)
-    | neg d _ h1 =>
-      intro z
-      have := (h1 (z + -d)).symm
-      rwa [neg_add_cancel_right] at this
-  have left : ∀ x, (cyclicHaar S).Reachable (.inl 0) (.inl x) := fun x => by
-    simpa using step x (h ▸ AddSubgroup.mem_top x) 0
-  refine (connected_iff_exists_forall_reachable _).2 ⟨.inl 0, ?_⟩
-  rintro (x | x)
-  · exact left x
-  · exact (left (x - s)).trans (Adj.reachable (show x - (x - s) ∈ S by rwa [sub_sub_cancel]))
-
 /-- **Two different spokes at each vertex give a ring** on the part selected by the differences of the spokes. -/
 theorem exists_spokeRing [NeZero n] {s t : ZMod n} (hs : s ∈ S) (ht : t ∈ S) (hst : s ≠ t) :
     ∃ N w, SpokeRing S (HaarPath.diffSpan S) s N w := by

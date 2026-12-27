@@ -24,20 +24,11 @@ namespace CyclicCut
 
 theorem sum_card_divisors_le {n : ℕ} (hn : 0 < n) :
     ∑ k ∈ Finset.Ico 1 n, (k.divisors.card : ℝ) ≤ n * (1 + Real.log n) := by
-  have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have h := ArithmeticFunction.sum_Ioc_zeta_pow_le_mul_one_add_log_pow 2 h1
-  rw [Nat.floor_natCast] at h
-  calc ∑ k ∈ Finset.Ico 1 n, (k.divisors.card : ℝ)
-      ≤ ∑ k ∈ Finset.Ioc 0 n, (k.divisors.card : ℝ) :=
-        Finset.sum_le_sum_of_subset_of_nonneg
-          (fun k hk => by have := Finset.mem_Ico.1 hk; exact Finset.mem_Ioc.2 (by omega))
-          fun _ _ _ => by positivity
-    _ ≤ _ := by
-        refine le_trans (Finset.sum_le_sum fun k hk => ?_) (h.trans_eq (by norm_num))
-        have hk0 : k ≠ 0 := by have := Finset.mem_Ioc.1 hk; omega
-        have := ArithmeticFunction.card_divisors_pow_le_zeta_pow 1 hk0
-        simpa using (by exact_mod_cast this :
-          ((k.divisors.card ^ 1 : ℕ) : ℝ) ≤ ((ArithmeticFunction.zeta ^ 2 ^ 1) k : ℕ))
+  have h := ArithmeticFunction.sum_Ioc_sigma_zero_le_mul_one_add_log (Z := n) (by exact_mod_cast hn)
+  simp only [Nat.floor_natCast, ArithmeticFunction.sigma_zero_apply] at h
+  refine (Finset.sum_le_sum_of_subset_of_nonneg (fun k hk => ?_) fun _ _ _ => by positivity).trans h
+  have := Finset.mem_Ico.1 hk
+  exact Finset.mem_Ioc.2 (by omega)
 
 theorem log_le_of_pow {x : ℝ} (hx : 0 < x) : Real.log x ≤ 6.6247 + x / 2048 := by
   have h1 : Real.log (x / 2048) ≤ x / 2048 - 1 := Real.log_le_sub_one_of_pos (by positivity)

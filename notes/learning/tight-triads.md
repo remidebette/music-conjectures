@@ -46,7 +46,8 @@ its outline belongs to one. So 3N = 2 × links + outline: most links means the s
 the shortest outlines are as round as a triangular grid allows, close to a hexagon.
 
 **Read.** MRT Corollary 1.8, p. 6 (numbering of arXiv version 1): the least outline of N triangles
-is 2⌈(N + √(6N))/2⌉ − N. So the most links is 2N − ⌈(N + √(6N))/2⌉. MRT credits these formulas to HH.
+is 2⌈(N + √(6N))/2⌉ − N. So the most links is 2N − ⌈(N + √(6N))/2⌉. This is HH, Theorem 4, p. 4, where
+the sides are counted once each; MRT writes it for the outline and credits HH.
 
 **Question.** The ring has 6 triangles. What is its outline, and how many links does the count
 give? *Answer: outline 6, so (3 × 6 − 6) / 2 = 6 links.*

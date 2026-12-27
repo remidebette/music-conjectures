@@ -49,31 +49,43 @@ theorem isHamiltonian_bicirculant_of_connected [NeZero n] (hn : 2 ≤ n) (R T : 
     {S : Set (ZMod n)} (hconn : (cyclicHaar S).Connected) : (bicirculant R S T).IsHamiltonian :=
   (isHamiltonian_cyclicHaar_of_connected hn hconn).mono (cyclicHaar_le_bicirculant R S T)
 
+/-- Differences of `S` connect the first copy. -/
+theorem connected_cyclicHaar_of_closure {S : Set (ZMod n)} {s : ZMod n} (hs : s ∈ S)
+    (h : AddSubgroup.closure {d | ∃ x ∈ S, ∃ y ∈ S, d = x - y} = ⊤) : (cyclicHaar S).Connected := by
+  have step : ∀ d ∈ AddSubgroup.closure {d | ∃ x ∈ S, ∃ y ∈ S, d = x - y}, ∀ z,
+      (cyclicHaar S).Reachable (.inl z) (.inl (z + d)) := by
+    intro d hd
+    induction hd using AddSubgroup.closure_induction with
+    | mem d hd =>
+      obtain ⟨x, hx, y, hy, rfl⟩ := hd
+      intro z
+      have h1 : (cyclicHaar S).Adj (.inl z) (.inr (z + x)) := show z + x - z ∈ S by simpa using hx
+      have h2 : (cyclicHaar S).Adj (.inr (z + x)) (.inl (z + (x - y))) :=
+        show z + x - (z + (x - y)) ∈ S by rwa [show z + x - (z + (x - y)) = y by abel]
+      exact h1.reachable.trans h2.reachable
+    | zero => intro z; simp
+    | add d e _ _ h1 h2 => intro z; rw [← add_assoc]; exact (h1 z).trans (h2 _)
+    | neg d _ h1 =>
+      intro z
+      have := (h1 (z + -d)).symm
+      rwa [neg_add_cancel_right] at this
+  have left : ∀ x, (cyclicHaar S).Reachable (.inl 0) (.inl x) := fun x => by
+    simpa using step x (h ▸ AddSubgroup.mem_top x) 0
+  refine (connected_iff_exists_forall_reachable _).2 ⟨.inl 0, ?_⟩
+  rintro (x | x)
+  · exact left x
+  · exact (left (x - s)).trans (Adj.reachable (show x - (x - s) ∈ S by rwa [sub_sub_cancel]))
+
 /-- For a prime `n`, two spokes at each vertex connect the cyclic Haar graph. -/
 theorem connected_cyclicHaar_of_prime [hp : Fact n.Prime] {S : Set (ZMod n)} (hS : S.Nontrivial) :
     (cyclicHaar S).Connected := by
   obtain ⟨a, ha, b, hb, hab⟩ := hS
-  have spoke : ∀ x, (cyclicHaar S).Reachable (.inl x) (.inr (x + a)) := fun x =>
-    Adj.reachable (show x + a - x ∈ S by simpa using ha)
-  have step : ∀ x, (cyclicHaar S).Reachable (.inl x) (.inl (x + (a - b))) := fun x =>
-    (spoke x).trans (Adj.reachable (show x + a - (x + (a - b)) ∈ S by
-      rwa [show x + a - (x + (a - b)) = b by ring]))
-  have mult : ∀ k : ℕ, (cyclicHaar S).Reachable (.inl 0) (.inl (k * (a - b))) := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have := ih.trans (step _)
-      rwa [show (k : ZMod n) * (a - b) + (a - b) = ((k + 1 : ℕ) : ZMod n) * (a - b) by
-        push_cast; ring] at this
-  have left : ∀ x, (cyclicHaar S).Reachable (.inl 0) (.inl x) := by
-    intro x
-    have := mult (x / (a - b)).val
-    rwa [ZMod.natCast_zmod_val, div_mul_cancel₀ _ (sub_ne_zero.2 hab)] at this
-  refine (connected_iff_exists_forall_reachable _).2 ⟨.inl 0, ?_⟩
-  rintro (x | x)
-  · exact left x
-  · simpa using (left (x - a)).trans (spoke (x - a))
+  have : Fact (Nat.card (ZMod n)).Prime := by rwa [Nat.card_zmod]
+  refine connected_cyclicHaar_of_closure ha ((AddSubgroup.eq_bot_or_eq_top_of_prime_card _).resolve_left fun h => ?_)
+  have h1 : a - b ∈ AddSubgroup.closure {d | ∃ x ∈ S, ∃ y ∈ S, d = x - y} :=
+    AddSubgroup.subset_closure ⟨a, ha, b, hb, rfl⟩
+  rw [h, AddSubgroup.mem_bot, sub_eq_zero] at h1
+  exact hab h1
 
 /-- **For a prime `n`, every bicirculant with at least two spokes at each vertex is Hamiltonian.** -/
 theorem isHamiltonian_bicirculant_of_prime [hp : Fact n.Prime] (R T : Set (ZMod n)) {S : Set (ZMod n)}

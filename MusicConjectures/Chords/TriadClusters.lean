@@ -17,9 +17,9 @@ back (`CommaDrift.UTriad`). How many pairs of them can be one `P`, `L` or `R` mo
   The 24 triads of the note clock of 12 notes have 36: there the plane closes up into a torus.
 
 The triads joined by `P`, `L` and `R` are the vertices of the honeycomb lattice (`honeycombIso`),
-so this is `Honeycomb.isGreatest_ncard_edgeSet_induce`, the least perimeter of `N` triangles of
-F. Harary and H. Harborth, "Extremal animals", *J. Combin. Inform. System Sci.* 1 (1976), no. 1,
-1–8; the sources are given there.
+so this is `Honeycomb.isGreatest_ncard_edgeSet_induce`, the least number of sides of `N` triangles
+of F. Harary and H. Harborth, "Extremal animals", *J. Combin. Inform. System Sci.* 1 (1976),
+no. 1, 1–8, Theorem 4, p. 4; the sources are given there.
 -/
 
 @[expose] public section
