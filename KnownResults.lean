@@ -137,6 +137,7 @@ public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
 public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
+public import KnownResults.Combinatorics.Hypergraph.SparseIndepBounds
 public import KnownResults.Probability.HiddenMarkovModel.Backward
 public import KnownResults.Probability.HiddenMarkovModel.Viterbi
 public import KnownResults.Probability.HiddenMarkovModel.Posterior
