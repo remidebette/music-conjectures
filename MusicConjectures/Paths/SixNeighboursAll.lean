@@ -1,5 +1,6 @@
 module
 
+public import KnownResultsPaperLib.Combinatorics.Graph.SymmetricSteps
 public import MusicConjectures.Paths.FourOwnOpposites
 public import MusicConjectures.Paths.IndexFour
 public import MusicConjectures.Paths.SixOwnOpposites
@@ -38,7 +39,7 @@ from J. Liu and from E. E. Westlund. The way the cases are joined here is ours.
 
 namespace AlspachSix
 
-open SimpleGraph ColourSwitch WindowTours IndexFour
+open SimpleGraph ColourSwitch WindowTours IndexFour SymmetricSteps
 
 universe v
 
@@ -123,39 +124,6 @@ theorem isHamiltonDecomposableInto_of_three_steps (six : SixSteps a b c)
 
 /-! ### Any six neighbours -/
 
-omit [Finite A] in
-/-- Only the steps and their opposites count. -/
-theorem circulantGraph_congr {S T : Set A} (h : ∀ x, x ∈ S ∨ -x ∈ S ↔ x ∈ T ∨ -x ∈ T) :
-    circulantGraph S = circulantGraph T := by
-  ext x y
-  have := h (x - y)
-  rw [neg_sub] at this
-  rw [circulantGraph_adj, circulantGraph_adj, this]
-
-omit [Finite A] in
-/-- A set with the opposites of its elements either has a step that is not its own opposite, and
-then what is left without the step and its opposite is again such a set, or has none. -/
-theorem exists_pair [DecidableEq A] {S : Finset A} (neg : ∀ x ∈ S, -x ∈ S) :
-    (∀ x ∈ S, x + x = 0) ∨ ∃ s, ∃ T : Finset A, s + s ≠ 0 ∧ s ∉ T ∧ -s ∉ T ∧
-      S = insert s (insert (-s) T) ∧ (∀ x ∈ T, -x ∈ T) ∧ S.card = T.card + 2 := by
-  by_cases h : ∀ x ∈ S, x + x = 0
-  · exact Or.inl h
-  push Not at h
-  obtain ⟨s, hs, s2⟩ := h
-  have ne : s ≠ -s := fun h => s2 (by nth_rw 2 [h]; exact add_neg_cancel s)
-  have hT : S = insert s (insert (-s) ((S.erase s).erase (-s))) := by
-    rw [Finset.insert_erase (Finset.mem_erase.2 ⟨ne.symm, neg s hs⟩), Finset.insert_erase hs]
-  refine Or.inr ⟨s, (S.erase s).erase (-s), s2, by simp, by simp, hT, fun x hx => ?_, ?_⟩
-  · simp only [Finset.mem_erase] at hx ⊢
-    exact ⟨fun h => hx.2.1 (neg_inj.1 h), fun h => hx.1 (by rw [← h, neg_neg]), neg x hx.2.2⟩
-  · conv_lhs => rw [hT]
-    rw [Finset.card_insert_of_notMem (by simp [ne]), Finset.card_insert_of_notMem (by simp)]
-
-/-- The elements of a finite set in a row. -/
-theorem exists_list {α : Type*} [DecidableEq α] {T : Finset α} {n : ℕ} (h : T.card = n) :
-    ∃ l : List α, l.Nodup ∧ l.length = n ∧ T = l.toFinset :=
-  ⟨T.toList, T.nodup_toList, T.length_toList.trans h, T.toList_toFinset.symm⟩
-
 /-- **Six neighbours in a finite commutative group**: a set of six elements, without 0, that holds
 the opposite of each of its elements and generates the group. The graph that joins `x` with `x + s`
 for each `s` of the set splits into three Hamilton cycles. -/
@@ -163,26 +131,12 @@ theorem isHamiltonDecomposableInto {S : Finset A} (six : S.card = 6) (zero : 0 �
     (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 3 := by
   classical
-  -- the generators without the opposites
-  have move : ∀ {T : Set A}, T ⊆ S → (∀ x ∈ S, x ∈ T ∨ -x ∈ T) →
-      circulantGraph (S : Set A) = circulantGraph T ∧ AddSubgroup.closure T = ⊤ := by
-    intro T h1 h2
-    refine ⟨circulantGraph_congr fun x => ⟨?_, Or.imp (@h1 _) (@h1 _)⟩, ?_⟩
-    · rintro (h | h)
-      · exact h2 x h
-      · simpa [or_comm] using h2 _ h
-    · rw [eq_top_iff, ← gen, AddSubgroup.closure_le]
-      intro x hx
-      rcases h2 x hx with h | h
-      · exact AddSubgroup.subset_closure h
-      · exact neg_mem_iff.1 (AddSubgroup.subset_closure h)
-  have ne : ∀ {x : A}, x + x ≠ 0 → x ≠ -x := fun h h' => h (by
-    nth_rw 2 [h']; exact add_neg_cancel _)
+  have move := fun T => half (S := (S : Set A)) (T := T) neg gen
   rcases exists_pair neg with own | ⟨s, T, s2, sT, sT', rfl, neg, card⟩
   · obtain ⟨l, nd, len, rfl⟩ := exists_list six
     match l, len with
     | [a, b, c, d, e, f], _ =>
-      obtain ⟨h1, h2⟩ := move (T := {a, b, c, d, e, f}) (by simp) (by simp)
+      obtain ⟨h1, h2⟩ := move {a, b, c, d, e, f} (by simp) (by simp)
       rw [h1]
       exact SixOwn.isHamiltonDecomposableInto_of_six_own_opposites (by simpa using own)
         (List.nodup_cons.2 ⟨by simpa using zero, nd⟩) h2
@@ -190,10 +144,10 @@ theorem isHamiltonDecomposableInto {S : Finset A} (six : S.card = 6) (zero : 0 �
   · obtain ⟨l, nd, len, rfl⟩ := exists_list (T := T) (n := 4) (by omega)
     match l, len with
     | [a, b, c, d], _ =>
-      obtain ⟨h1, h2⟩ := move (T := {s, a, b, c, d})
+      obtain ⟨h1, h2⟩ := move {s, a, b, c, d}
         (by rintro x (rfl | rfl | rfl | rfl | rfl) <;> simp) (by simp)
       rw [h1]
-      have h3 : [s, -s, a, b, c, d].Nodup := List.nodup_cons.2 ⟨by simpa [ne s2] using sT,
+      have h3 : [s, -s, a, b, c, d].Nodup := List.nodup_cons.2 ⟨by simpa [ne_neg s2] using sT,
         List.nodup_cons.2 ⟨by simpa using sT', nd⟩⟩
       simp only [List.mem_toFinset, Finset.mem_insert, List.mem_cons, List.not_mem_nil, or_false,
         not_or, forall_eq_or_imp, forall_eq] at own zero
@@ -205,18 +159,18 @@ theorem isHamiltonDecomposableInto {S : Finset A} (six : S.card = 6) (zero : 0 �
   · obtain ⟨l, nd, len, rfl⟩ := exists_list (T := T) (n := 2) (by omega)
     match l, len with
     | [a, b], _ =>
-      obtain ⟨h1, h2⟩ := move (T := {s, r, a, b})
+      obtain ⟨h1, h2⟩ := move {s, r, a, b}
         (by rintro x (rfl | rfl | rfl | rfl) <;> simp) (by simp)
       rw [h1]
-      have h3 : [s, -s, r, -r, a, b].Nodup := List.nodup_cons.2 ⟨by simpa [ne s2] using sT,
-        List.nodup_cons.2 ⟨by simpa using sT', List.nodup_cons.2 ⟨by simpa [ne r2] using rT,
+      have h3 : [s, -s, r, -r, a, b].Nodup := List.nodup_cons.2 ⟨by simpa [ne_neg s2] using sT,
+        List.nodup_cons.2 ⟨by simpa using sT', List.nodup_cons.2 ⟨by simpa [ne_neg r2] using rT,
           List.nodup_cons.2 ⟨by simpa using rT', nd⟩⟩⟩⟩
       simp only [List.mem_toFinset, Finset.mem_insert, List.mem_cons, List.not_mem_nil, or_false,
         not_or, forall_eq_or_imp, forall_eq] at own zero
       exact FibreSwitches.isHamiltonDecomposableInto_of_nodup own.1 own.2
         (Ne.symm zero.2.2.2.2.1) (Ne.symm zero.2.2.2.2.2) h3 h2
   · obtain rfl : T = ∅ := Finset.card_eq_zero.1 (by omega)
-    obtain ⟨h1, h2⟩ := move (T := {s, r, t}) (by rintro x (rfl | rfl | rfl) <;> simp) (by simp)
+    obtain ⟨h1, h2⟩ := move {s, r, t} (by rintro x (rfl | rfl | rfl) <;> simp) (by simp)
     rw [h1]
     simp only [Finset.mem_insert, Finset.notMem_empty, or_false, not_or] at sT rT
     have opp : ∀ {x y : A}, x ≠ -y → x + y ≠ 0 := fun h h' => h (eq_neg_of_add_eq_zero_left h')

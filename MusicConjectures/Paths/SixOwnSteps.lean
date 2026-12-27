@@ -4,7 +4,8 @@ public import PaperLib.Combinatorics.SimpleGraph.HamiltonDecomposition.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Circulant
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Nat.Bitwise
-public import MusicConjectures.Paths.TurnBlocks
+public import KnownResultsPaperLib.Combinatorics.Graph.TurnBlocks
+public import MusicConjectures.Paths.StepBlocks
 
 /-!
 # Six steps equal to their own opposite: colours that the kernel checks

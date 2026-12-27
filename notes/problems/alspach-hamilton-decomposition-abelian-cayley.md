@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours or more: nothing here. Nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours or more: nothing here. Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -101,6 +101,15 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   Maheo's theorem without the steps equal to their own opposite. The proof is our own: lay the
   group out in columns, exchange the two colours on one square per gap between columns, at heights
   0, 1, 0, 1, … then 0, 1, 2, …, and follow the ends (`SwitchedTorus.lean`).
+- **Four neighbours, steps equal to their own opposite included** (`FourNeighboursAll.lean`,
+  `FourSteps.isHamiltonDecomposableInto`): any set of four elements, without 0, that holds the opposite of each of its
+  elements and generates the group. This is Theorem 3.6, p. 56, of Fan, Lick and Liu 1996.
+  - *Two such steps `a`, `b`, outside the group of the others*: `0`, `a`, `a + b`, `b` is a circle of four. One ordinary step
+    round it gives the same graph in another group, and the theorem above applies (their idea).
+  - *One of them a multiple of the ordinary step `s`* (`MoebiusLadder.lean`): `a = n s` cuts the group into `n` layers of four
+    places. One gap has no switch and the others one each, at two places in turn, so two layers can be added as a block.
+    Their paper gives the switches by a figure; ours are our own.
+  - *Four such steps*: the first item again, with the two steps chosen so that neither is the sum of the others.
 - **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
   `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
   p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into

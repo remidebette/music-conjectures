@@ -18,8 +18,8 @@ decomposition of Cayley graphs of degree 4*, J. Combin. Theory Ser. B 46 (1989) 
 Theorem p. 143, with the hypotheses of their section 2 (`2a ≠ 0`, `2b ≠ 0`, `a ≠ ±b`). A graph
 with four neighbours can also come from steps equal to their own opposite; G. Fan, D. R. Lick and
 J. Liu, *Pseudo-Cartesian product and hamiltonian decompositions of Cayley graphs on abelian
-groups*, Discrete Math. 158 (1996) 49–62, Theorem 3.6 p. 56, include them. Those cases are **not**
-proved here.
+groups*, Discrete Math. 158 (1996) 49–62, Theorem 3.6 p. 56, include them. Those cases are in
+`FourNeighboursAll.lean`.
 
 The proof does not follow either paper. The group is laid out in columns, the cosets of the
 multiples of `a` (`Grid`, `exists_grid`); one colour switch is made in each gap between two
