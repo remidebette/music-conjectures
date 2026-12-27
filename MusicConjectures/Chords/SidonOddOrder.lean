@@ -159,6 +159,14 @@ other factors, of order `M` with `M ^ 8 ≤ N ^ 11`, and the bound aimed at is
 `(A * M) ^ 672 ≤ C * s ^ 2000`. The constants stay letters, so that no large power of a numeral is
 ever computed. -/
 
+/-- `Nat.pow_le_pow_left`, stated with letters. -/
+private theorem pow_le_left {a b : ℕ} (h : a ≤ b) (e : ℕ) : a ^ e ≤ b ^ e :=
+  Nat.pow_le_pow_left h e
+
+/-- `Nat.pow_le_pow_right`, stated with letters. -/
+private theorem pow_le_right {a e f : ℕ} (ha : 0 < a) (h : e ≤ f) : a ^ e ≤ a ^ f :=
+  Nat.pow_le_pow_right ha h
+
 private theorem pos_of_le_mul_sq {c A s : ℕ} (hA : 0 < A) (h : A ≤ c * s ^ 2) : 0 < s := by
   refine Nat.pos_of_ne_zero fun hs => ?_
   rw [hs] at h
@@ -168,11 +176,11 @@ private theorem pos_of_le_mul_sq {c A s : ℕ} (hA : 0 < A) (h : A ≤ c * s ^ 2
 /-- The box alone: `n ^ 17 ≤ N ^ 25` and `N ≤ d s ^ 2`. -/
 private theorem num_box {d n N s : ℕ} (hn : 0 < n) (h : n ^ 17 ≤ N ^ 25) (hs : N ≤ d * s ^ 2) :
     n ^ 672 ≤ d ^ 1000 * s ^ 2000 :=
-  calc n ^ 672 ≤ n ^ 680 := Nat.pow_le_pow_right hn (by norm_num)
+  calc n ^ 672 ≤ n ^ 680 := pow_le_right hn (by norm_num)
     _ = (n ^ 17) ^ 40 := by ring
-    _ ≤ (N ^ 25) ^ 40 := Nat.pow_le_pow_left h 40
+    _ ≤ (N ^ 25) ^ 40 := pow_le_left h 40
     _ = N ^ 1000 := by ring
-    _ ≤ (d * s ^ 2) ^ 1000 := Nat.pow_le_pow_left hs 1000
+    _ ≤ (d * s ^ 2) ^ 1000 := pow_le_left hs 1000
     _ = d ^ 1000 * s ^ 2000 := by ring
 
 /-- The field alone, when `N ^ 3 ≤ A`. -/
@@ -180,32 +188,32 @@ private theorem num_field {c A N s : ℕ} (hA : 0 < A) (h1 : N ^ 3 ≤ A) (h2 : 
     A ^ 672 * N ^ 924 ≤ c ^ 980 * s ^ 2000 := by
   have hs : 0 < s := pos_of_le_mul_sq hA h2
   calc A ^ 672 * N ^ 924 = A ^ 672 * (N ^ 3) ^ 308 := by ring
-    _ ≤ A ^ 672 * A ^ 308 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h1 308)
+    _ ≤ A ^ 672 * A ^ 308 := Nat.mul_le_mul_left _ (pow_le_left h1 308)
     _ = A ^ 980 := by ring
-    _ ≤ (c * s ^ 2) ^ 980 := Nat.pow_le_pow_left h2 980
+    _ ≤ (c * s ^ 2) ^ 980 := pow_le_left h2 980
     _ = c ^ 980 * s ^ 1960 := by ring
-    _ ≤ c ^ 980 * s ^ 2000 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hs (by norm_num))
+    _ ≤ c ^ 980 * s ^ 2000 := Nat.mul_le_mul_left _ (pow_le_right hs (by norm_num))
 
 /-- The interval in every factor, when `A ^ 2 ≤ N ^ 3`; `D` is `2 ^ a`. -/
 private theorem num_interval {d A D N s : ℕ} (hA : 0 < A) (hN : 0 < N) (hAD : A ^ 5 ≤ D ^ 8)
     (h2 : A ^ 2 ≤ N ^ 3) (hs : D * N ≤ d * s ^ 2) :
     A ^ 672 * N ^ 924 ≤ d ^ 1000 * s ^ 2000 := by
   have e1 : A ^ 622 ≤ D ^ 1000 :=
-    calc A ^ 622 ≤ A ^ 625 := Nat.pow_le_pow_right hA (by norm_num)
+    calc A ^ 622 ≤ A ^ 625 := pow_le_right hA (by norm_num)
       _ = (A ^ 5) ^ 125 := by ring
-      _ ≤ (D ^ 8) ^ 125 := Nat.pow_le_pow_left hAD 125
+      _ ≤ (D ^ 8) ^ 125 := pow_le_left hAD 125
       _ = D ^ 1000 := by ring
   have e2 : A ^ 50 ≤ N ^ 75 :=
     calc A ^ 50 = (A ^ 2) ^ 25 := by ring
-      _ ≤ (N ^ 3) ^ 25 := Nat.pow_le_pow_left h2 25
+      _ ≤ (N ^ 3) ^ 25 := pow_le_left h2 25
       _ = N ^ 75 := by ring
-  have e3 : N ^ 999 ≤ N ^ 1000 := Nat.pow_le_pow_right hN (by norm_num)
+  have e3 : N ^ 999 ≤ N ^ 1000 := pow_le_right hN (by norm_num)
   calc A ^ 672 * N ^ 924 = A ^ 622 * A ^ 50 * N ^ 924 := by ring
     _ ≤ D ^ 1000 * N ^ 75 * N ^ 924 := Nat.mul_le_mul_right _ (Nat.mul_le_mul e1 e2)
     _ = D ^ 1000 * N ^ 999 := by ring
     _ ≤ D ^ 1000 * N ^ 1000 := Nat.mul_le_mul_left _ e3
     _ = (D * N) ^ 1000 := by ring
-    _ ≤ (d * s ^ 2) ^ 1000 := Nat.pow_le_pow_left hs 1000
+    _ ≤ (d * s ^ 2) ^ 1000 := pow_le_left hs 1000
     _ = d ^ 1000 * s ^ 2000 := by ring
 
 /-- The Sidon set of the interval alone, when `A ≤ c`. -/
@@ -213,11 +221,11 @@ private theorem num_small {c d A N s : ℕ} (hd : 0 < d) (hA : A ≤ c) (hN : 0 
     (hs : N ≤ d * s ^ 2) : A ^ 672 * N ^ 924 ≤ c ^ 672 * d ^ 1000 * s ^ 2000 := by
   have hs0 : 0 < s := pos_of_le_mul_sq hN hs
   calc A ^ 672 * N ^ 924 ≤ c ^ 672 * (d * s ^ 2) ^ 924 :=
-        Nat.mul_le_mul (Nat.pow_le_pow_left hA 672) (Nat.pow_le_pow_left hs 924)
+        Nat.mul_le_mul (pow_le_left hA 672) (pow_le_left hs 924)
     _ = c ^ 672 * d ^ 924 * s ^ 1848 := by ring
     _ ≤ c ^ 672 * d ^ 1000 * s ^ 2000 :=
-        Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hd (by norm_num)))
-          (Nat.pow_le_pow_right hs0 (by norm_num))
+        Nat.mul_le_mul (Nat.mul_le_mul_left _ (pow_le_right hd (by norm_num)))
+          (pow_le_right hs0 (by norm_num))
 
 /-- The pairing with the whole Sidon set `X₀` of the interval, of `x` elements, and the parabola of
 a field of `T` elements, when `T ≤ N`. -/
@@ -225,15 +233,15 @@ private theorem num_pairing {c d A N T x : ℕ} (hT : 0 < T) (hA : A ≤ c * T ^
     (hx : N ≤ d * x ^ 2) : A ^ 672 * N ^ 924 ≤ c ^ 672 * d ^ 1000 * (x * T) ^ 2000 := by
   have hN : 0 < N := lt_of_lt_of_le hT hTN
   have e1 : T ^ 16 ≤ N ^ 76 :=
-    calc T ^ 16 ≤ N ^ 16 := Nat.pow_le_pow_left hTN 16
-      _ ≤ N ^ 76 := Nat.pow_le_pow_right hN (by norm_num)
+    calc T ^ 16 ≤ N ^ 16 := pow_le_left hTN 16
+      _ ≤ N ^ 76 := pow_le_right hN (by norm_num)
   calc A ^ 672 * N ^ 924 ≤ (c * T ^ 3) ^ 672 * N ^ 924 :=
-        Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hA 672)
+        Nat.mul_le_mul_right _ (pow_le_left hA 672)
     _ = c ^ 672 * T ^ 2000 * N ^ 924 * T ^ 16 := by ring
     _ ≤ c ^ 672 * T ^ 2000 * N ^ 924 * N ^ 76 := Nat.mul_le_mul_left _ e1
     _ = c ^ 672 * T ^ 2000 * N ^ 1000 := by ring
     _ ≤ c ^ 672 * T ^ 2000 * (d * x ^ 2) ^ 1000 :=
-        Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hx 1000)
+        Nat.mul_le_mul_left _ (pow_le_left hx 1000)
     _ = c ^ 672 * d ^ 1000 * (x * T) ^ 2000 := by ring
 
 /-- The pairing with `T` elements of `X₀` and the parabola of a field of `T` elements, when
@@ -241,11 +249,11 @@ private theorem num_pairing {c d A N T x : ℕ} (hT : 0 < T) (hA : A ≤ c * T ^
 private theorem num_parabola {c A N T : ℕ} (hT : 0 < T) (hA : A ≤ c * T ^ 3)
     (h3 : N ^ 3 ≤ A ^ 2) : A ^ 672 * N ^ 924 ≤ c ^ 1288 * (T * T) ^ 2000 :=
   calc A ^ 672 * N ^ 924 = A ^ 672 * (N ^ 3) ^ 308 := by ring
-    _ ≤ A ^ 672 * (A ^ 2) ^ 308 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h3 308)
+    _ ≤ A ^ 672 * (A ^ 2) ^ 308 := Nat.mul_le_mul_left _ (pow_le_left h3 308)
     _ = A ^ 1288 := by ring
-    _ ≤ (c * T ^ 3) ^ 1288 := Nat.pow_le_pow_left hA 1288
+    _ ≤ (c * T ^ 3) ^ 1288 := pow_le_left hA 1288
     _ = c ^ 1288 * T ^ 3864 := by ring
-    _ ≤ c ^ 1288 * T ^ 4000 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hT (by norm_num))
+    _ ≤ c ^ 1288 * T ^ 4000 := Nat.mul_le_mul_left _ (pow_le_right hT (by norm_num))
     _ = c ^ 1288 * (T * T) ^ 2000 := by ring
 
 /-- From `A` and `N` to the order `n = A * M`, with `M ^ 8 ≤ N ^ 11`. -/
@@ -253,20 +261,20 @@ private theorem num_order {n A M N C s : ℕ} (hn : n = A * M) (hM : M ^ 8 ≤ N
     (h : A ^ 672 * N ^ 924 ≤ C * s ^ 2000) : n ^ 672 ≤ C * s ^ 2000 := by
   rw [hn]
   calc (A * M) ^ 672 = A ^ 672 * (M ^ 8) ^ 84 := by ring
-    _ ≤ A ^ 672 * (N ^ 11) ^ 84 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hM 84)
+    _ ≤ A ^ 672 * (N ^ 11) ^ 84 := Nat.mul_le_mul_left _ (pow_le_left hM 84)
     _ = A ^ 672 * N ^ 924 := by ring
     _ ≤ C * s ^ 2000 := h
 
 private theorem const_field : (3 : ℕ) ^ 980 ≤ 9 ^ 1288 * 4 ^ 1000 :=
-  calc (3 : ℕ) ^ 980 ≤ 9 ^ 980 := Nat.pow_le_pow_left (by norm_num) 980
-    _ ≤ 9 ^ 1288 := Nat.pow_le_pow_right (by norm_num) (by norm_num)
+  calc (3 : ℕ) ^ 980 ≤ 9 ^ 980 := pow_le_left (by norm_num) 980
+    _ ≤ 9 ^ 1288 := pow_le_right (by norm_num) (by norm_num)
     _ ≤ 9 ^ 1288 * 4 ^ 1000 := Nat.le_mul_of_pos_right _ (pow_pos (by norm_num) 1000)
 
 private theorem const_interval : (4 : ℕ) ^ 1000 ≤ 9 ^ 1288 * 4 ^ 1000 :=
   Nat.le_mul_of_pos_left _ (pow_pos (by norm_num) 1288)
 
 private theorem const_pairing : (9 : ℕ) ^ 672 * 4 ^ 1000 ≤ 9 ^ 1288 * 4 ^ 1000 :=
-  Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by norm_num))
+  Nat.mul_le_mul_right _ (pow_le_right (by norm_num) (by norm_num))
 
 private theorem const_parabola : (9 : ℕ) ^ 1288 ≤ 9 ^ 1288 * 4 ^ 1000 :=
   Nat.le_mul_of_pos_right _ (pow_pos (by norm_num) 1000)
@@ -292,7 +300,7 @@ theorem exists_isBabaiSosSidon_of_complement {P U : Type*} [AddCommGroup P] [Add
     ∃ S : Finset P, S.IsBabaiSosSidon ∧
       (3 ^ a) ^ 672 * N ^ 924 ≤ 9 ^ 1288 * 4 ^ 1000 * #S ^ 2000 := by
   classical
-  haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hA : 0 < 3 ^ a := pow_pos (by norm_num) a
   by_cases h1 : N ^ 3 ≤ 3 ^ a
   · -- the field alone
@@ -321,7 +329,7 @@ theorem exists_isBabaiSosSidon_of_complement {P U : Type*} [AddCommGroup P] [Add
       (Nat.mul_le_mul_right _ const_pairing)⟩
   -- the pairing, with the field of `3 ^ u` elements
   let B := GaloisField 3 u
-  haveI : Fintype B := Fintype.ofFinite B
+  have : Fintype B := Fintype.ofFinite B
   have hBcard : Fintype.card B = 3 ^ u :=
     Nat.card_eq_fintype_card.symm.trans (GaloisField.card 3 u hupos.ne')
   have hB : ringChar B ≠ 2 := by
