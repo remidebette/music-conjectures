@@ -26,6 +26,10 @@ above `1/3`.
 - **Even order is not done.** For `(ℤ / 8) ^ k` and for `(ℤ / 4) ^ k × (ℤ / 2) ^ k` every method
   we have gives `2 ^ k = n ^ (1/3)` exactly. These two families are the obstacle to an exponent
   above `1/3` for all finite abelian groups.
+- **A logarithm for every abelian group** (Theorem 3 below): every finite abelian group of order
+  `n ≥ 2` has a Sidon set of at least `c (n log n) ^ (1/3)` elements, `c > 0` an absolute constant
+  that the proof does not give. This is the argument of Ajtai, Komlós and Szemerédi for the
+  integers, run in a group with the theorem of Duke, Lefmann and Rödl. The exponent stays `1/3`.
 
 Theorems 1 and 2 are proved below on paper and checked by computer on small groups. A second
 reading, given only this note and its script, found no error in the proofs. Theorem 1 is in Lean
@@ -325,6 +329,65 @@ is too weak to tell them apart. A counterexample would need an upper bound below
 factor that grows with `k`, and no method for that is known here: the only upper bound used in
 this note is the count of sums, `|S|² ≤ 2 n`.
 
+## Theorem 3: a logarithm above the cube root
+
+**Theorem 3.** There is a constant `c > 0` such that every finite abelian group `G` of order
+`n ≥ 2` has a Sidon set, in the sense of Babai and Sós, of at least `c (n log n) ^ (1/3)`
+elements.
+
+For the integers below `n` this is the theorem of Ajtai, Komlós and Szemerédi. The statement for
+every finite abelian group was not found in the literature; the proof is theirs, with one count
+that has to be made in the group. It uses a theorem on *independent sets* of a hypergraph (sets
+of vertices containing no edge): Duke, Lefmann and Rödl, Theorem 3. For a hypergraph with `N`
+vertices, all edges of 4 vertices, every vertex in at most `t³` edges, and at most `N t ^ (7 - j - γ)`
+pairs of edges with exactly `j` common vertices, for `j = 2, 3` and some `γ > 0`, it gives an
+independent set of at least `c₀ (N / t) (log t) ^ (1/3)` vertices, for `t` large.
+
+**What must be avoided.** Call a *bad triple* three distinct elements `a, c, d` with
+`2 a = c + d`, and an *edge* four distinct elements that split into two pairs with the same sum.
+A set with no bad triple and no edge is a Sidon set in the sense of Babai and Sós: in
+`a + b = c + d`, either the four are distinct (an edge), or `a = b` and `c ≠ d` or the reverse (a
+bad triple), or the pairs are equal, or `a = b` and `c = d`, which is allowed.
+
+**Counts in `G`.** Choosing the first elements fixes the last one, so:
+
+- at most `n²` bad triples, and at most `n³ / 8` edges;
+- three elements lie in at most 3 edges (the fourth is `a + b - c`, `a + c - b` or `b + c - a`),
+  so at most `n³ / 2` pairs of edges have exactly 3 common elements;
+- two elements lie in at most `3 n / 2` edges, so at most `3 n⁴` pairs of edges have exactly 2
+  common elements.
+
+This is all the proof uses of the group: nothing on its exponent or its number of factors.
+
+**Proof.** Take each element of `G` independently with probability `p = n ^ (-2/3 + ε)`,
+`ε = 1/12`. The sample has about `p n` elements, and on average at most `p³ n²` bad triples,
+`p⁴ n³ / 8` edges, `p⁵ n³ / 2` pairs of edges with 3 common elements and `3 p⁶ n⁴` with 2. With
+positive probability the sample has at least `p n / 2` elements and each of the four numbers is
+at most 8 times its average (Chebyshev for the first, Markov for the others). Fix such a sample.
+
+- Remove one element of every bad triple: at most `8 p³ n²` elements, a vanishing share of
+  `p n` since `p² n = n ^ (-1/6)`.
+- The degrees add up to 4 times the number of edges, at most `4 p⁴ n³`. Remove the elements in
+  more than `32 p³ n²` edges: at most `p n / 8` of them.
+
+At least `N = p n / 4` elements remain, with no bad triple, each in at most `t³` edges for
+`t = 32 ^ (1/3) p n ^ (2/3)`, about `3.2 n ^ ε`. The two conditions on pairs of edges hold with
+`γ = 1`: `N t³ ≥ 8 p⁴ n³ ≥ 4 p⁵ n³`, and `N t⁴ ≥ 24 p⁵ n ^ (11/3) ≥ 24 p⁶ n⁴` because
+`p ≤ n ^ (-1/3)`. The theorem gives a set with no edge and at least
+
+`c₀ (N / t) (log t) ^ (1/3) ≥ c₀ (n ^ (1/3) / 13) (ε log n) ^ (1/3)`
+
+elements, for `n` large; smaller `n` are covered by lowering `c`. ∎
+
+**Remarks.**
+
+- The gain is a power of `log n`, so for `(ℤ / 8) ^ k` it is a factor of order `k ^ (1/3)` over
+  `2 ^ k`: the first lower bound here that is above `n ^ (1/3)` by more than a constant for that
+  family, and no change of the exponent.
+- The proof gives no set: it is an existence argument, and its constant is not explicit.
+- It is not in Lean. Mathlib has no theorem on independent sets of sparse hypergraphs of this
+  kind, so a Lean proof would start with that.
+
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
@@ -339,5 +402,9 @@ this note is the count of sums, `|S|² ≤ 2 n`.
 - J. Borges, K. T. Phelps, J. Rifà, V. A. Zinoviev, *On* `ℤ₄`*-linear Preparata-like and
   Kerdock-like codes*, IEEE Trans. Inform. Theory 49 (2003), 2834–2843: Lemma 3.5 and
   Theorem 3.6, p. 2837.
+- M. Ajtai, J. Komlós, E. Szemerédi, *A dense infinite Sidon sequence*, European J. Combin. 2
+  (1981), 1–11: Theorem, p. 1 (`(n log n) ^ (1/3) / 1000` for the integers), Lemma 2, p. 2.
+- R. A. Duke, H. Lefmann, V. Rödl, *On uncrowded hypergraphs*, Random Structures Algorithms 6
+  (1995), 209–212: Theorem 2, p. 210, Theorem 3, p. 211.
 - B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
   Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).
