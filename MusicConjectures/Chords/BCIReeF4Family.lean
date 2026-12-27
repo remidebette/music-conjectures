@@ -178,20 +178,18 @@ theorem reeWeylPerm_simple (s : (titsReeF4 K m).simple) (γ : Fin 48) :
     exact h γ
   · exact h γ
 
-/-- The two simple reflections. -/
-theorem exists_simple_reeF4 : ∃ a b : (titsReeF4 K m).simple, (∀ s, s = a ∨ s = b) ∧
-    (a : (titsReeF4 K m).WeylGroup) * b ≠ b * a ∧
-      ((a : (titsReeF4 K m).WeylGroup) * b) ^ 3 ≠ 1 := by
+/-- The two simple reflections, with the roots of their groups and their action on the 48 roots. -/
+theorem exists_simple_reeF4_eq : ∃ a b : (titsReeF4 K m).simple, (∀ s, s = a ∨ s = b) ∧
+    (∀ k, k ∈ block (orbitRoot K m a) ↔ k ∈ block 0) ∧
+    (∀ k, k ∈ block (orbitRoot K m b) ↔ k ∈ block 1) ∧
+    (∀ γ, reeWeylPerm K m a γ = evalWord [0, 3] γ) ∧
+      ∀ γ, reeWeylPerm K m b γ = evalWord [1, 2, 1, 2] γ := by
   obtain ⟨a, ha⟩ := exists_orbitRoot (K := K) (m := m) 0 (by decide)
   obtain ⟨b, hb⟩ := exists_orbitRoot (K := K) (m := m) 1 (by decide)
   have hd : ∀ r : Fin 48, (r : ℕ) < 4 → (0 ∈ block r → longWord r = [0, 3]) ∧
       (1 ∈ block r → longWord r = [1, 2, 1, 2]) ∧ (0 ∈ block r ∨ 1 ∈ block r) := by
     decide +kernel
-  have ha' : ∀ γ, reeWeylPerm K m a γ = evalWord [0, 3] γ := fun γ => by
-    rw [reeWeylPerm_simple, (hd _ (orbitRoot_lt K m a)).1 ((ha 0).2 (by decide))]
-  have hb' : ∀ γ, reeWeylPerm K m b γ = evalWord [1, 2, 1, 2] γ := fun γ => by
-    rw [reeWeylPerm_simple, (hd _ (orbitRoot_lt K m b)).2.1 ((hb 1).2 (by decide))]
-  refine ⟨a, b, fun s => ?_, fun h => ?_, fun h => ?_⟩
+  refine ⟨a, b, fun s => ?_, ha, hb, fun γ => ?_, fun γ => ?_⟩
   · have key (s s' : (titsReeF4 K m).simple) (k : Fin 48) (h : k ∈ block (orbitRoot K m s))
         (h' : k ∈ block (orbitRoot K m s')) : s = s' :=
       (reeFixedPointData K m).eq_of_mem_orbit (s := s)
@@ -201,6 +199,15 @@ theorem exists_simple_reeF4 : ∃ a b : (titsReeF4 K m).simple, (∀ s, s = a �
         ((reeFixedPointData K m).node_mem_orbit s')
     exact (hd _ (orbitRoot_lt K m s)).2.2.imp (fun h => key s a 0 h ((ha 0).2 (by decide)))
       fun h => key s b 1 h ((hb 1).2 (by decide))
+  · rw [reeWeylPerm_simple, (hd _ (orbitRoot_lt K m a)).1 ((ha 0).2 (by decide))]
+  · rw [reeWeylPerm_simple, (hd _ (orbitRoot_lt K m b)).2.1 ((hb 1).2 (by decide))]
+
+/-- The two simple reflections do not commute, and the cube of their product is not 1. -/
+theorem exists_simple_reeF4 : ∃ a b : (titsReeF4 K m).simple, (∀ s, s = a ∨ s = b) ∧
+    (a : (titsReeF4 K m).WeylGroup) * b ≠ b * a ∧
+      ((a : (titsReeF4 K m).WeylGroup) * b) ^ 3 ≠ 1 := by
+  obtain ⟨a, b, hab, -, -, ha', hb'⟩ := exists_simple_reeF4_eq K m
+  refine ⟨a, b, hab, fun h => ?_, fun h => ?_⟩
   · have h1 := fun γ => congrArg (fun w => reeWeylPerm K m w γ) h
     simp only [map_mul, Equiv.Perm.mul_apply, ha', hb'] at h1
     exact absurd h1 (by decide +kernel)

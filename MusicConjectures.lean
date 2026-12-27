@@ -271,6 +271,10 @@ public import MusicConjectures.Chords.BCIReeF4Family
 public import MusicConjectures.Chords.BCITwistedNonsimple
 public import MusicConjectures.Chords.BCITwistedRootGroups
 public import MusicConjectures.Chords.BCITwistedWeyl
+public import MusicConjectures.Chords.BCICellCount
+public import MusicConjectures.Chords.BCISylowAutomorphism
+public import MusicConjectures.Chords.BCITitsStatement
+public import MusicConjectures.Chords.BCITitsGroup
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration

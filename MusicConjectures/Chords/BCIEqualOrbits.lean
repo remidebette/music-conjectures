@@ -16,6 +16,7 @@ Tau Ceti).
 This is the first step of the argument on the groups of Lie type of
 `notes/problems/bci-lie-type-argument.md`. What it gives there is on the `p`-subgroups of `L`.
 
+* `MulAction.card_orbit_stabilizer_dvd`: the common number of points of the orbits divides `n - 1`.
 * `Sylow.not_dvd_card_orbit`: if a Sylow `p`-subgroup of `L` has an orbit with `p ^ k` points at
   most, `p ^ (k + 1)` does not divide the number of points of the orbit of `L`. As the other orbits
   of `L` have the same number of points, the Sylow subgroup has an orbit with at most `p ^ k` points
@@ -26,6 +27,33 @@ This is the first step of the argument on the groups of Lie type of
 -/
 
 @[expose] public section
+
+/-- If the orbits of the stabiliser of `x` on the other points have the same number of points, this
+number divides the number of the other points. -/
+theorem MulAction.card_orbit_stabilizer_dvd {G X : Type*} [Group G] [MulAction G X] [Finite X]
+    {x y : X}
+    (h : ∀ z, z ≠ x → Nat.card (orbit (stabilizer G x) y) = Nat.card (orbit (stabilizer G x) z)) :
+    Nat.card (orbit (stabilizer G x) y) ∣ Nat.card X - 1 := by
+  classical
+  have := Fintype.ofFinite (Quotient (orbitRel (stabilizer G x) X))
+  rw [Nat.card_congr (selfEquivSigmaOrbits (stabilizer G x) X), Nat.card_sigma,
+    ← Finset.add_sum_erase _ _ (Finset.mem_univ (Quotient.mk'' x))]
+  have h3 : (Quotient.mk'' x : Quotient (orbitRel (stabilizer G x) X)).out = x := by
+    have h4 : (Quotient.mk'' x : Quotient (orbitRel (stabilizer G x) X)).out ∈
+        orbit (stabilizer G x) x :=
+      orbitRel_apply.1 (Quotient.exact' (Quotient.out_eq' (Quotient.mk'' x)))
+    obtain ⟨g, hg⟩ := h4
+    exact hg.symm.trans g.2
+  have h4 : orbit (stabilizer G x) x = {x} := by
+    ext z
+    constructor
+    · rintro ⟨g, rfl⟩; exact g.2
+    · rintro rfl; exact mem_orbit_self _
+  rw [h3, h4, Nat.card_unique (α := ({x} : Set X)), Nat.add_sub_cancel_left]
+  refine Finset.dvd_sum fun o ho => ?_
+  have ho' : o.out ≠ x := fun hx => Finset.ne_of_mem_erase ho
+    ((Quotient.out_eq' o).symm.trans (congrArg Quotient.mk'' hx))
+  exact (h _ ho').dvd
 
 /-- If the index of the stabiliser of a point in a Sylow `p`-subgroup divides `p ^ k`, then
 `p ^ (k + 1)` does not divide the number of points of its orbit under the group. -/
@@ -59,15 +87,15 @@ theorem Sylow.not_dvd_card_orbit {p : ℕ} [Fact p.Prime] {L : Type*} [Group L] 
 namespace OrbitCover.Squarefree
 
 /-- **From a group `Γ` with quotient `T` to the statement for `T`, inside `G`.** Let `Γ` act on `n`
-points, transitively, through a normal subgroup of a 2-transitive group `G` of permutations: for
-each point `x` the orbits of the stabiliser of `x` on the other points have the same number of
-points. Suppose that then `Γ` fixes a point, or there is a prime divisor of `n` that divides the
-order of `G` once only. Then the statement holds for `T`. -/
+points, transitively, through a normal subgroup of a 2-transitive group `G` of permutations, with
+the kernel of `Γ → T`: for each point `x` the orbits of the stabiliser of `x` on the other points
+have the same number of points. Suppose that then `Γ` fixes a point, or there is a prime divisor of
+`n` that divides the order of `G` once only. Then the statement holds for `T`. -/
 theorem simplePrimeOnce_of_forall_normal {Γ : Type*} [Group Γ] {T : Type} [Group T]
     [Nontrivial T] (τ : Γ →* T) (hτ : Function.Surjective τ) {n : ℕ}
     (H : ∀ {X : Type} [Finite X] [Nonempty X] [MulAction Γ X] [MulAction.IsPretransitive Γ X]
       (G : Subgroup (Equiv.Perm X)) (φ : Γ →* G), (∀ (g : Γ) (x : X), g • x = φ g • x) →
-      φ.range.Normal → MulAction.IsMultiplyPretransitive G X 2 →
+      φ.ker = τ.ker → φ.range.Normal → MulAction.IsMultiplyPretransitive G X 2 →
       Nat.card X = n → (∀ x y z : X, y ≠ x → z ≠ x →
         Nat.card (MulAction.orbit (MulAction.stabilizer Γ x) y) =
           Nat.card (MulAction.orbit (MulAction.stabilizer Γ x) z)) →
@@ -113,7 +141,11 @@ theorem simplePrimeOnce_of_forall_normal {Γ : Type*} [Group Γ] {T : Type} [Gro
   have hrange : (S.subtype.comp φ).range = S := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hφ, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  rcases H G (S.subtype.comp φ) (fun _ _ => rfl) (Eq.mpr (congrArg Subgroup.Normal hrange) hS)
+  have hker : (S.subtype.comp φ).ker = τ.ker := by
+    ext g
+    rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
+    exact (map_eq_one_iff _ S.subtype_injective).trans (map_eq_one_iff _ e.symm.injective)
+  rcases H G (S.subtype.comp φ) (fun _ _ => rfl) hker (Eq.mpr (congrArg Subgroup.Normal hrange) hS)
       hG h.card_eq fun x y z hy hz => by
     rw [horb, horb, Nat.card_coe_set_eq, Nat.card_coe_set_eq]
     exact S.ncard_orbit_fixingSubgroup_eq (Set.finite_singleton x) (Set.ncard_singleton x) hy hz
@@ -137,6 +169,6 @@ theorem simplePrimeOnce_of_forall_equalOrbits {Γ : Type*} [Group Γ] {T : Type}
           Nat.card (MulAction.orbit (MulAction.stabilizer Γ x) z)) →
       ∃ x : X, MulAction.stabilizer Γ x = ⊤) :
     SimplePrimeOnce T n :=
-  simplePrimeOnce_of_forall_normal τ hτ fun _ _ _ _ _ hn hor => .inl (H hn hor)
+  simplePrimeOnce_of_forall_normal τ hτ fun _ _ _ _ _ _ hn hor => .inl (H hn hor)
 
 end OrbitCover.Squarefree

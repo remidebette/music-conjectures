@@ -188,7 +188,7 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for most of the untwisted groups of Lie type and for `²D_r(q)`, `²E6(q)`, `³D4(q)`, `q > 2`, by one argument ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`, `BCITwistedLie`), so what is left is the list `RemainingLieType` (`bciNoteClockConjecture_of_remainingLieType`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for most of the untwisted groups of Lie type and for all the twisted ones but `²D_r(2)`, `²E6(2)`, `³D4(2)`, by one argument and a separate one for the Tits group ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`, `BCITwistedLie`, `BCISuzukiRee`, `BCIReeF4Family`, `BCITitsGroup`), so what is left is the list `RemainingLieType` (`bciNoteClockConjecture_of_remainingLieType`).
 
 *State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_remainingLieType`.
 
@@ -211,7 +211,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_twistedE6`, `simplePrimeOnce_lie_trialityD4` (`BCITwistedLie`) |
 | `lie (suzuki m)`, `lie (reeG2 m)` | Suzuki groups `Sz(q)`, Ree groups `²G2(q)` | proved, all of them | `simplePrimeOnce_lie_suzuki`, `simplePrimeOnce_lie_reeG2` (`BCISuzukiRee`) |
 | `lie (reeF4 m)` | Ree groups `²F4(q)`, `q > 2` | proved, all of them | `simplePrimeOnce_lie_reeF4` (`BCIReeF4Family`) |
-| `lie tits` | Tits group `²F4(2)'` | **hypothesis** | |
+| `lie tits` | Tits group `²F4(2)'` | proved | `simplePrimeOnce_lie_tits` (`BCITitsGroup`) |
 
 *The identifications.* The index has the groups `PSp(2r, q)`, `r ≥ 3` and `q` even, under `B r q`. Tau Ceti does not identify its groups `B r q`, `r ≥ 3`, `D r q` and `twistedD r q` with groups of matrices.
 So a proof made with matrices needs one more statement, which is a known theorem: it is kept as a hypothesis with its own name.

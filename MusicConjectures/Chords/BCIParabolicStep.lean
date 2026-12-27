@@ -237,31 +237,10 @@ theorem MulAction.not_dvd_card_orbit_stabilizer {G X : Type*} [Group G] [MulActi
     {p : ℕ} (hp : p ≠ 1) {x y : X}
     (h : ∀ z, z ≠ x → Nat.card (orbit (stabilizer G x) y) = Nat.card (orbit (stabilizer G x) z))
     (hX : p ∣ Nat.card X) : ¬ p ∣ Nat.card (orbit (stabilizer G x) y) := by
-  classical
   intro hy
-  have := Fintype.ofFinite (Quotient (orbitRel (stabilizer G x) X))
-  rw [Nat.card_congr (selfEquivSigmaOrbits (stabilizer G x) X), Nat.card_sigma,
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ (Quotient.mk'' x))] at hX
-  have h1 : p ∣ ∑ o ∈ Finset.univ.erase (Quotient.mk'' x : Quotient (orbitRel (stabilizer G x) X)),
-      Nat.card (orbit (stabilizer G x) o.out) := by
-    refine Finset.dvd_sum fun o ho => ?_
-    have ho' : o.out ≠ x := fun hx => Finset.ne_of_mem_erase ho
-      ((Quotient.out_eq' o).symm.trans (congrArg Quotient.mk'' hx))
-    exact h _ ho' ▸ hy
-  have h2 := (Nat.dvd_add_left h1).1 hX
-  have h3 : (Quotient.mk'' x : Quotient (orbitRel (stabilizer G x) X)).out = x := by
-    have h4 : (Quotient.mk'' x : Quotient (orbitRel (stabilizer G x) X)).out ∈
-        orbit (stabilizer G x) x :=
-      orbitRel_apply.1 (Quotient.exact' (Quotient.out_eq' (Quotient.mk'' x)))
-    obtain ⟨g, hg⟩ := h4
-    exact hg.symm.trans g.2
-  have h4 : orbit (stabilizer G x) x = {x} := by
-    ext z
-    constructor
-    · rintro ⟨g, rfl⟩; exact g.2
-    · rintro rfl; exact mem_orbit_self _
-  rw [h3, h4, Nat.card_unique] at h2
-  exact hp (Nat.dvd_one.1 h2)
+  have : Nonempty X := ⟨x⟩
+  have h1 := (Nat.dvd_sub_iff_right Nat.card_pos hX).1 (hy.trans (card_orbit_stabilizer_dvd h))
+  exact hp (Nat.dvd_one.1 h1)
 
 namespace TauCeti.TitsSystem.RootGroups
 

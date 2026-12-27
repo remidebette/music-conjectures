@@ -207,9 +207,22 @@ The 2-transitive actions of these groups are in M. Suzuki, *On a class of doubly
 - *`T` contains `V`, for an index at most 4.* Every square of `U^F` and every commutator is in a subgroup of index 2. For a subgroup `T₁` of index at most 2 in `U^F`, the first coordinates of its elements at the two orbits of simple roots form subgroups `A`, `B` of index at most 2 in the field, and the commutators of `T₁` give, pair by pair from the highest roots, all the elements of `V^F`.
   At one pair the elements given are the products of an element of `A` and one of `B`: they generate the field if `q ≥ 8`.
 
-The torus of `H` is commutative and its elements have an order that divides `q − 1`, so `U^F` is a Sylow subgroup of `B^F`. The end is that of the twisted groups. For `q = 2` the derived group of `H` has index 2, and it is the group of Tits.
+The torus of `H` is commutative and its elements have an order that divides `q − 1`, so `U^F` is a Sylow subgroup of `B^F`. The end is that of the twisted groups. For `q = 2` the derived group of `H` has index 2, and it is the group of Tits (next section).
 
 The groups are those of R. Ree, *A family of simple groups associated with the simple Lie algebra of type (F4)*, American Journal of Mathematics 83 (1961), 401-420.
+
+## The group `²F4(2)'` of Tits
+
+For `q = 2` the argument above fails, and the prime 13 does the work. `H = ²F4(2)`, `Γ` is its derived group, and `S` is isomorphic to `Γ`.
+
+- *The order.* `B = U` has `2^12` elements. The cell of `s_i w` has `|X_i|` times as many elements as the cell of `w` if `s_i w` is longer, with `|X_i| = 2` and 4 for the two simple reflections. The 16 cells give `|H| = 2^12 · (1 + 6 + 16 + 48 + 128 + 384 + 1024 + 3072 + 4096) = 2^12 · 8775`, and `8775 = 3³ · 5² · 13`.
+  The largest cell has `|B|²` elements, so `B` contains no normal subgroup but 1. So `H = ΓB`, the centre of `Γ` is trivial, and `|Γ| = 2^a · 8775`.
+- *No automorphism `φ` of `Γ` of order 13 preserves the Sylow 2-subgroup `Q = U ∩ Γ`.* 13 divides no `2^k − 1` with `0 < k < 12`. So `φ` fixes the elements of a 2-group of less than `2^12` elements that it preserves, and it fixes the elements of `Q`: if `Q` has `2^12` elements, `Q = U` is not commutative, `φ` fixes the elements of its centre, and it does not permute the elements of `Q` other than 1 without fixed point.
+  So `φ` preserves the normalisers of the intersections of `Γ` with the two groups `R_i`, that is, the intersections of `Γ` with the two parabolic subgroups `P_i` over `B`. `B` has `1 + |X_i| ≤ 5` cosets in `P_i`, so for `g` in `P_i ∩ Γ` two of the 13 elements `φ^k(g)` are in the same coset: `φ^m(h) = h u` with `h = φ^k(g)`, `0 < m < 13` and `u` in `Q`. As `φ(u) = u`, `u^13 = 1`, so `u = 1`, and `φ` fixes `h` and `g`. The groups `P_i ∩ Γ` generate `Γ`.
+- *If 13 divides `n`*, it divides the order of `G` once only: `G = S N_G(Q)` by the argument of Frattini, and an element of order 13 of `N_G(Q)` commutes with `S`, so it is 1.
+- *If 13 does not divide `n`*, `n` is a divisor of 60, and `n ≥ 13` as 13 divides `n!`: `n` is 15, 20, 30 or 60. The common number of points of the orbits of the stabiliser `L` divides `n − 1`, which is 14, 19, 29 or 59, and the order of `S`: it is 1 or 2. So `g² = 1` for `g` in `L`, the order of `L` is a power of 2, and 27 divides `n`, which is false.
+
+The group is that of J. Tits, *Algebraic and abstract simple groups*, Annals of Mathematics 80 (1964), 313-329.
 
 ## What stays open
 
@@ -218,7 +231,7 @@ Without the full cycle:
 - *`F4(2)`* and *`G2(3)`*, tied cases, when `p` divides `n`.
 - *Index 4 for `B_l(4)`, `C_l(4)`, `F4(4)` and `G2(4)`*. For `q = 4`, `Φ(T₁)` does not contain `V` if one of the two maps `λ` at the multiple bond is 0 and the other is not.
 - `B_l(q)` and `C_l(q)`, `q` even, are `PSp(2l, q)`, proved in Lean for the group of matrices for every `q`. The argument here covers them for `q ≥ 8`, and for `q = 4` if 4 does not divide `n`. So the identification of the group `B_l(q)` of the classification with `PSp(2l, q)` is still used for `q = 2` and `q = 4` only.
-- *The twisted groups*: `²D_l(2)`, `²E6(2)` and `³D4(2)`, on paper only if 4 divides `n`, in Lean for every `n`; and the group `²F4(2)'` of Tits, of rank 2. `²A_l(q)` is proved in Lean for the group of matrices.
+- *The twisted groups*: `²D_l(2)`, `²E6(2)` and `³D4(2)`, on paper only if 4 divides `n`, in Lean for every `n`. `²A_l(q)` is proved in Lean for the group of matrices.
 
 With the full cycle, which the conjecture gives, there is a plan for each of these untwisted cases (not checked in detail).
 - *`E7(2)`, `E8(2)`.* They have no outer automorphism of order 2, and a full cycle on an even number of points is an odd permutation, so `n` is odd.
@@ -246,6 +259,7 @@ Every size below is an estimate, in lines of Lean.
 | the twisted groups: identification with the groups of the classification | `BCITwistedLie.lean` | – |
 | the groups of rank 1 | `BCIRankOne.lean`, `BCISuzukiRee.lean`; the groups are in Tau Ceti, `SpecificGroups/CFSG/Suzuki` and `ReeG2` | – |
 | the groups `²F4(q)` | `BCIBasedFixedPoints.lean` and the files `BCIReeF4….lean`, the last one `BCIReeF4Family.lean`; the special isogeny is in Tau Ceti, `Algebra/Lie/F4/ShortRoot/PrimeField` | – |
+| the group `²F4(2)'` | `BCICellCount.lean`, `BCISylowAutomorphism.lean`, `BCITitsStatement.lean`, `BCITitsGroup.lean` | – |
 | *identification*: Tau Ceti's group `D_r(q)`, `E6(q)`, … is `E(K)/Z(E(K))`, for `K` with `q` elements and `E(K)` generated by the root groups | `KnownResults/GroupTheory/SpecificGroups/`: `ChevalleyIwasawa.lean`, `ChevalleyGeneration.lean`, `ChevalleyFixedPoints.lean`, and `SpinChevalleyDatum.lean` for `B` and `D`; family by family in `BCIChevalleyLie.lean` | – |
 
 The identification is a theorem of R. Steinberg (*Lectures on Chevalley Groups*, AMS University Lecture Series 66, 2016): over an algebraically closed field the points of the group are generated by the root groups. It is proved in Lean for every field and every type, with a valuation ring that dominates the local ring of the group at a point.

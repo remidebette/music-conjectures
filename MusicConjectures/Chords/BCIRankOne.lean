@@ -790,7 +790,7 @@ theorem RankOne.simplePrimeOnce {Γ Y : Type*} [Group Γ] [Finite Γ] [IsSimpleG
   have hp : p.Prime := Fact.out
   have := e.symm.toEquiv.nontrivial
   refine simplePrimeOnce_of_forall_normal e.toMonoidHom e.surjective ?_
-  intro X _ _ _ _ G φ hφ hrange hG hX hor
+  intro X _ _ _ _ G φ hφ _ hrange hG hX hor
   subst hX
   obtain ⟨x, hx | ⟨hx, i, hi, hxi⟩⟩ := R.exists_stabilizer hE hN hpn hor
   swap
