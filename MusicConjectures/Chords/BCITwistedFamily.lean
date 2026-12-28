@@ -18,8 +18,8 @@ group is the simple group of the classification.
 * `twistedRootGroups_V_le`: the group `V` of the positive root groups that are not simple is in the
   subgroups that contain the commutators of a subgroup of index at most 2 of `U`, if `q > 2`.
 * `not_dvd_relIndex_twistedRootGroups_U`: `U` is a Sylow subgroup of `B`.
-* `simplePrimeOnce_twisted`: the statement on the simple group, if `q > 2`, from the conditions on
-  the simple reflections of `BCITwistedWeyl.lean`.
+* `simplePrimeOnce_twisted`: the statement on the simple group, if `q > 2` or if 4 does not divide
+  `n`, from the conditions on the simple reflections of `BCITwistedWeyl.lean`.
 
 R. Steinberg, *Lectures on Chevalley Groups*, University Lecture Series 66, American Mathematical
 Society, 2016, chapter 11; R. W. Carter, *Simple Groups of Lie Type*, Wiley, 1972, §§13.4-14.1.
@@ -195,14 +195,15 @@ theorem not_dvd_relIndex_twistedRootGroups_U [Fact p.Prime] :
 open OrbitCover.Squarefree
 
 /-- **The statement on the simple group of the fixed points**, for a symmetry `σ` of the diagram of
-a simply laced type which is not `A`, if the orbits of `σ` have no joined nodes, and `q > 2`. -/
+a simply laced type which is not `A`, if the orbits of `σ` have no joined nodes, for `q > 2`, and
+for `q = 2` if 4 does not divide `n`. -/
 theorem simplePrimeOnce_twisted {K : Type} [Field K] [ExpChar K p] [IsAlgClosed K] [Fact p.Prime]
-    (hs : t.IsSimplyLaced) (hA : ∀ n, t ≠ A n) (h2 : p ^ k ≠ 2)
+    (hs : t.IsSimplyLaced) (hA : ∀ n, t ≠ A n)
     (hN : (∃ a b c : (twistedTitsSystem ht hσ p k K horth hq).simple, a ≠ b ∧ a ≠ c ∧ b ≠ c) ∨
       ∃ a b : (twistedTitsSystem ht hσ p k K horth hq).simple,
         (a : (twistedTitsSystem ht hσ p k K horth hq).WeylGroup) * b ≠ b * a ∧
           ((a : (twistedTitsSystem ht hσ p k K horth hq).WeylGroup) * b) ^ 3 ≠ 1)
-    {n : ℕ} (hn : AlmostSquarefree n) :
+    {n : ℕ} (hn : AlmostSquarefree n) (h2 : p ^ k = 2 → ¬ 4 ∣ n) :
     SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ p k K)) n := by
   have hpr : p.Prime := Fact.out
   have hk : k ≠ 0 := by rintro rfl; simp at hq
@@ -250,10 +251,8 @@ theorem simplePrimeOnce_twisted {K : Type} [Field K] [ExpChar K p] [IsAlgClosed 
     obtain hp | rfl := ne_or_eq p 2
     · exact key 1 (Nat.pow_le_pow_right hpr.pos (Nat.one_le_iff_ne_zero.2 hk))
         (by rw [sq]; exact hn.2 p hpr hp) fun i hi => .inl hi
-    · have hk1 : 2 ≤ k := by
-        by_contra h
-        obtain rfl : k = 1 := by omega
-        exact h2 (pow_one 2)
+    · obtain rfl | hk1 : k = 1 ∨ 2 ≤ k := by omega
+      · exact key 1 le_rfl (h2 (pow_one 2)) fun i hi => .inl hi
       exact key 2 (Nat.pow_le_pow_right two_pos hk1) hn.1 fun i hi => by omega
   let ψ : (t.scChevalleyDatum ht).elementarySubgroup K ≃* (t.scChevalleyDatum ht).points K :=
     (MulEquiv.subgroupCongr (eq_top_iff.2 fun g _ =>

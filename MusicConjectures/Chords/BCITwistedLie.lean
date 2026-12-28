@@ -3,6 +3,7 @@ module
 public import KnownResults.GroupTheory.SpecificGroups.SpinChevalleyDatum
 public import MusicConjectures.Chords.BCIPSLTwo
 public import MusicConjectures.Chords.BCITwistedFamily
+public import MusicConjectures.Chords.BCITwistedSmall
 public import TauCeti.Algebra.AlgebraicGroup.Chevalley.Presentation.Comparison
 public import TauCeti.Algebra.Lie.D4.Tripled.Realization
 public import TauCeti.Algebra.Lie.E6.DoubledMinuscule.Realization
@@ -22,11 +23,12 @@ automorphism and a Frobenius map of the simply connected Chevalley group. Two Ch
 the same weights are isomorphic, by an isomorphism which preserves the root subgroups, and an
 endomorphism is determined by its values on the root subgroups of the simple roots and of their
 negatives. So the two groups are isomorphic (`ChevalleyDatum.fixedPointCandidateEquiv`), and the
-statement holds, for `q > 2`, for
+statement holds, with `BCITwistedSmall.lean` for `q = 2`, for
 
-* `simplePrimeOnce_lie_twistedD`: the groups `²D_r(q)`;
+* `simplePrimeOnce_lie_twistedD`: the groups `²D_r(q)`, but for the multiples `n` of 4 if `q = 2`
+  and `r > 6`;
 * `simplePrimeOnce_lie_twistedE6`: the groups `²E₆(q)`;
-* `simplePrimeOnce_lie_trialityD4`: the groups `³D₄(q)`.
+* `simplePrimeOnce_lie_trialityD4`: the groups `³D₄(q)`, but for `n = 28` if `q = 2`.
 
 R. Steinberg, *Lectures on Chevalley Groups*, University Lecture Series 66, American Mathematical
 Society, 2016, chapter 3, Corollary 5 to Theorem 4', and chapter 11.
@@ -123,10 +125,11 @@ open TauCeti TauCeti.DynkinType
 variable {n : ℕ} (hn : AlmostSquarefree n)
 include hn
 
-/-- **The statement on the simple groups `²D_r(q)` of the classification**, `q > 2`. -/
+/-- **The statement on the simple groups `²D_r(q)` of the classification**, but for the multiples of
+4 if `q = 2` and `r > 6`. -/
 theorem simplePrimeOnce_lie_twistedD {r : ℕ} {q : PrimePower}
     (hv : (LieTypeIndex.twistedD r q).Valid)
-    (hq : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ ≠ 2) :
+    (hq : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ = 2 → 4 ∣ n → r ≤ 6) :
     SimplePrimeOnce (ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
   let d : TypeTwistedDLieIndex := ⟨⟨_, hv⟩, by simp⟩
   have hr : 4 ≤ r := d.toTypeDDiagramLieIndex.four_le_rank
@@ -140,11 +143,16 @@ theorem simplePrimeOnce_lie_twistedD {r : ℕ} {q : PrimePower}
   have hfix : ∀ i : Fin r, 2 ≤ (i : ℕ) → graphPermD r (by omega) i = i := fun i hi =>
     graphPermD_apply_of_ne_of_ne r (by omega) i
       (by omega) (by omega)
-  have h := simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
-    (K := d.val.Closure) (by simp) (by simp) (fun h => hq (hpk.trans h))
-    (.inl (nodes_twisted ht hσ _ _ _ horth h1 (i := (⟨2, by omega⟩ : Fin r))
-      (j := (⟨3, by omega⟩ : Fin r)) (l := (⟨0, by omega⟩ : Fin r)) (hfix _ le_rfl)
-      (hfix _ (by simp)) (by simp) (by simp) (by simp))) hn
+  have h : SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ d.val.characteristic
+      d.val.fieldExponent d.val.Closure)) n := by
+    by_cases h2 : d.val.characteristic ^ d.val.fieldExponent = 2 ∧ 4 ∣ n
+    · exact simplePrimeOnce_twistedD_two hr (hq (hpk.trans h2.1) h2.2) horth h2.1 hn h2.2
+    · exact simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
+        (K := d.val.Closure) (by simp) (by simp)
+        (.inl (nodes_twisted ht hσ _ _ _ horth h1 (i := (⟨2, by omega⟩ : Fin r))
+          (j := (⟨3, by omega⟩ : Fin r)) (l := (⟨0, by omega⟩ : Fin r)) (hfix _ le_rfl)
+          (hfix _ (by simp)) (by simp) (by simp) (by simp))) hn
+        fun h => not_and.1 h2 h
   unfold ValidLieTypeIndex.Group
   rw [ValidLieTypeIndex.steinberg_twistedD, GraphTwistedIndex.steinberg_twistedD]
   have hperm := GraphTwistedIndex.diagramPerm_twistedD hv
@@ -174,10 +182,9 @@ theorem simplePrimeOnce_lie_twistedD {r : ℕ} {q : PrimePower}
         r hr (.inr (σ i)) d.val.Closure _) hperm))
   exact h.congr e
 
-/-- **The statement on the simple groups `²E₆(q)` of the classification**, `q > 2`. -/
+/-- **The statement on the simple groups `²E₆(q)` of the classification.** -/
 theorem simplePrimeOnce_lie_twistedE6 {q : PrimePower}
-    (hv : (LieTypeIndex.twistedE6 q).Valid)
-    (hq : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ ≠ 2) :
+    (hv : (LieTypeIndex.twistedE6 q).Valid) :
     SimplePrimeOnce (ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
   let d : TypeTwistedE6LieIndex := ⟨⟨_, hv⟩, by simp⟩
   have ht : DynkinType.E6.Valid := d.val.dynkinType_valid
@@ -187,11 +194,17 @@ theorem simplePrimeOnce_lie_twistedE6 {q : PrimePower}
     Nat.one_lt_pow d.val.fieldExponent_pos.ne' (Fact.out : d.val.characteristic.Prime).one_lt
   have horth := (cartanMatrix_eq_zero_of_sameCycle_or_eq_A_even ht (by simp) hσ).resolve_right
     (by rintro ⟨_, _, h, _⟩; exact absurd h (by simp))
-  have h := simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
-    (K := d.val.Closure) (by simp) (by simp) (fun h => hq (hpk.trans h))
-    (.inl (nodes_twisted ht hσ _ _ _ horth h1 (i := (1 : Fin 6)) (j := (3 : Fin 6))
-      (l := (0 : Fin 6)) graphPermE6_apply_one graphPermE6_apply_three
-      (by decide : (1 : Fin 6) ≠ 3) (by decide : (1 : Fin 6) ≠ 0) (by decide : (3 : Fin 6) ≠ 0))) hn
+  have h : SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ d.val.characteristic
+      d.val.fieldExponent d.val.Closure)) n := by
+    by_cases h2 : d.val.characteristic ^ d.val.fieldExponent = 2 ∧ 4 ∣ n
+    · exact simplePrimeOnce_twistedE6_two horth h2.1 hn h2.2
+    · exact simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
+        (K := d.val.Closure) (by simp) (by simp)
+        (.inl (nodes_twisted ht hσ _ _ _ horth h1 (i := (1 : Fin 6)) (j := (3 : Fin 6))
+          (l := (0 : Fin 6)) graphPermE6_apply_one graphPermE6_apply_three
+          (by decide : (1 : Fin 6) ≠ 3) (by decide : (1 : Fin 6) ≠ 0)
+          (by decide : (3 : Fin 6) ≠ 0))) hn
+        fun h => not_and.1 h2 h
   unfold ValidLieTypeIndex.Group
   rw [ValidLieTypeIndex.steinberg_twistedE6, GraphTwistedIndex.steinberg_twistedE6]
   have hperm := GraphTwistedIndex.diagramPerm_twistedE6 hv
@@ -218,10 +231,11 @@ theorem simplePrimeOnce_lie_twistedE6 {q : PrimePower}
         E6DoubledMinuscule.rootSubgroupPoints (.inr (σ i)) d.val.Closure _) hperm))
   exact h.congr e
 
-/-- **The statement on the simple groups `³D₄(q)` of the classification**, `q > 2`. -/
+/-- **The statement on the simple groups `³D₄(q)` of the classification**, but for `n = 28` if
+`q = 2`. -/
 theorem simplePrimeOnce_lie_trialityD4 {q : PrimePower}
     (hv : (LieTypeIndex.trialityD4 q).Valid)
-    (hq : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ ≠ 2) :
+    (hq : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ = 2 → n ≠ 28) :
     SimplePrimeOnce (ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
   let d : TypeTrialityD4LieIndex := ⟨⟨_, hv⟩, by simp⟩
   have ht : (DynkinType.D 4).Valid := d.val.dynkinType_valid
@@ -231,9 +245,14 @@ theorem simplePrimeOnce_lie_trialityD4 {q : PrimePower}
     Nat.one_lt_pow d.val.fieldExponent_pos.ne' (Fact.out : d.val.characteristic.Prime).one_lt
   have horth := (cartanMatrix_eq_zero_of_sameCycle_or_eq_A_even ht (by simp) hσ).resolve_right
     (by rintro ⟨_, _, h, _⟩; exact absurd h (by simp))
-  have h := simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
-    (K := d.val.Closure) (by simp) (by simp) (fun h => hq (hpk.trans h))
-    (.inr (nodes_triality ht _ _ _ horth h1)) hn
+  have h : SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ d.val.characteristic
+      d.val.fieldExponent d.val.Closure)) n := by
+    by_cases h2 : d.val.characteristic ^ d.val.fieldExponent = 2 ∧ 4 ∣ n
+    · exact simplePrimeOnce_trialityD4_two horth h2.1 hn h2.2 (hq (hpk.trans h2.1))
+    · exact simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
+        (K := d.val.Closure) (by simp) (by simp)
+        (.inr (nodes_triality ht _ _ _ horth h1)) hn
+        fun h => not_and.1 h2 h
   unfold ValidLieTypeIndex.Group
   rw [ValidLieTypeIndex.steinberg_trialityD4, GraphTwistedIndex.steinberg_trialityD4]
   have hperm := GraphTwistedIndex.diagramPerm_trialityD4 hv

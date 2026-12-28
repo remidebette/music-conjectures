@@ -2,7 +2,7 @@ module
 
 public import MusicConjectures.Chords.BCIChevalleyFamily
 public import MusicConjectures.Chords.BCIChevalleyOrder
-public import MusicConjectures.Chords.BCIOrders
+public import MusicConjectures.Chords.BCIRootGroupOrders
 
 /-!
 # The groups `D₄(2)`, `G₂(3)`, `G₂(4)`, `F₄(2)` and `F₄(4)`
@@ -10,8 +10,8 @@ public import MusicConjectures.Chords.BCIOrders
 The general argument of `BCIChevalleyFamily.lean` does not cover these groups. The section "Small
 fields, by the orders" of `notes/problems/bci-lie-type-argument.md` does: a prime `r` that divides
 the order once only, larger than `q` and than the rank, is not the order of an automorphism that
-preserves the Sylow subgroup `U` (`TitsSystem.RootGroups.mulAut_eq_one`), so
-`simplePrimeOnce_of_orders` applies (`ChevalleyDatum.simplePrimeOnce_of_countSum`).
+preserves the Sylow subgroup `U`, so `TitsSystem.RootGroups.simplePrimeOnce_of_index` applies
+(`ChevalleyDatum.simplePrimeOnce_of_countSum`).
 
 | group | primes `r` | numbers `n` left |
 |---|---|---|
@@ -29,35 +29,6 @@ theorem of Jordan applies (`simplePrimeOnce_of_prime_dvd_card`).
 @[expose] public section
 
 namespace TauCeti
-
-namespace TitsSystem.RootGroups
-
-variable {G : Type*} [Group G] {T : TitsSystem G} {p q : ℕ} (R : T.RootGroups p q)
-
-include R in
-/-- The normaliser of `U` is `B`. -/
-theorem normalizer_U (hq : 1 < q) : Subgroup.normalizer (R.U : Set G) = T.subgroupB := by
-  have hB : T.subgroupB ≤ Subgroup.normalizer (R.U : Set G) := fun b hb =>
-    Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => R.conj_mem_U hb hx, fun hx => by
-      have := R.conj_mem_U (inv_mem hb) hx
-      simpa [mul_assoc] using this⟩
-  rw [← T.standardParabolic_eq_of_subgroupB_le hB]
-  refine Eq.trans (congrArg _ ?_) T.standardParabolic_empty
-  refine Set.eq_empty_iff_forall_notMem.2 fun i hi => ?_
-  obtain ⟨n, hn⟩ := exists_rep (T := T) (i : T.WeylGroup)
-  have hX : 1 < Nat.card (R.X i) := hq.trans_le (R.le_card_X i)
-  have : Finite (R.X i) := Nat.finite_of_card_ne_zero (by omega)
-  have : Nontrivial (R.X i) := Finite.one_lt_card_iff_nontrivial.1 hX
-  obtain ⟨x, hx⟩ := exists_ne (1 : R.X i)
-  have h1 := R.simple_conj_mem_bruhatCell hn x.2 fun h => hx (Subtype.ext h)
-  have h2 : (x : G) ∈ R.U := R.part_univ ▸ R.X_le_part (Set.mem_univ i) x.2
-  have h3 := R.U_le ((Subgroup.mem_normalizer_iff.1 (hi (mem_bruhatCell_of_mk hn)) x).1 h2)
-  have h4 := T.eq_of_mem_bruhatCell_of_mem (T.bruhatCell_one.ge h3) h1
-  have h5 := T.coxeterSystem.length_simple i
-  rw [T.coxeterSystem_simple, ← h4, T.coxeterSystem.length_one] at h5
-  omega
-
-end TitsSystem.RootGroups
 
 namespace DynkinType.ChevalleyDatum
 
@@ -89,39 +60,23 @@ theorem simplePrimeOnce_of_countSum (hK : Nat.card K = p ^ f) (hf : f ≠ 0) (hr
     have h1 : 1 < Nat.card (R.X i) := hq.trans_le (R.le_card_X i)
     have := Finite.one_lt_card_iff_nontrivial.1 h1
     exact (R.X i).subtype_injective.nontrivial
-  let Q : Sylow p (D.elementarySubgroup K) :=
-    IsPGroup.toSylow R.isPGroup (D.not_dvd_index_rootGroups_U K hK hf)
-  refine simplePrimeOnce_of_orders (N := N) ?_ ?_ (P := P) (fun r hr => ?_) hl Q
-    (fun r hr φ hφ hφQ => ?_) hn H
+  refine R.simplePrimeOnce_of_index (π := MonoidHom.id _) Function.surjective_id ?_ hq
+    (D.not_dvd_index_rootGroups_U K hK hf) (s := s) ?_ (N := N) ?_ ?_ (P := P) (fun r hr => ?_)
+    hl hn fun _ => H
+  · rw [D.normalCore_elementaryTitsSystem_subgroupB hZ]
+    exact MonoidHom.ker_id
+  · rw [← (D.elementaryTitsSystem K).subgroupB.card_mul_index, mul_comm] at hcard
+    exact (Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard).symm.dvd
   · rw [← hN]
     have := Nat.sub_ne_zero_of_lt hq
     rw [hK]
     exact mul_ne_zero hs0 (mul_ne_zero (pow_ne_zero _ (by omega)) (pow_ne_zero _ this))
   · rw [hcard, ← hN]
     exact mul_dvd_mul_left s (D.natCard_subgroupB_dvd hK)
-  · obtain ⟨h1, h2, -, -, h3⟩ := hP r hr
-    exact ⟨h1, hcard ▸ h2.mul_right _, h3⟩
-  · obtain ⟨h1, -, h2, h3, -⟩ := hP r hr
-    refine R.mulAut_eq_one (D.normalCore_elementaryTitsSystem_subgroupB hZ) h1 ?_
-      (fun i => ?_) hφ ?_
+  · obtain ⟨h1, h2, h3, h4, h5⟩ := hP r hr
+    refine ⟨h1, h2, ?_, fun i => ?_, h5⟩
     · rwa [Nat.card_congr (Equiv.ofBijective _ (D.simpleNode_bijective K)), Nat.card_fin]
     · rwa [D.natCard_rootGroups_X hK]
-    · -- `φ` preserves the normaliser of `U`
-      have hφU : R.U.map φ.toMonoidHom = R.U := by
-        refine Subgroup.eq_of_le_of_card_ge (Subgroup.map_le_iff_le_comap.2 hφQ) ?_
-        rw [Subgroup.card_map_of_injective φ.injective]
-      intro x hx
-      rw [← R.normalizer_U hq, Subgroup.mem_normalizer_iff] at hx ⊢
-      intro y
-      obtain ⟨z, rfl⟩ := φ.surjective y
-      have hU : ∀ z, φ z ∈ R.U ↔ z ∈ R.U := fun z => by
-        refine ⟨fun h => ?_, fun h => hφQ z h⟩
-        rw [← hφU] at h
-        obtain ⟨y, hy, hyx⟩ := h
-        exact φ.injective hyx ▸ hy
-      change φ z ∈ R.U ↔ φ x * φ z * (φ x)⁻¹ ∈ R.U
-      rw [← map_inv, ← map_mul, ← map_mul, hU, hU]
-      exact hx z
 
 /-- If 4 does not divide `n`, the general argument gives the statement for `q = 4`. -/
 theorem simplePrimeOnce_of_not_four_dvd (hK : Nat.card K = 2 ^ 2) (hA : ∀ n, t ≠ A n)

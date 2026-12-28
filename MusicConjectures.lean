@@ -265,6 +265,7 @@ public import MusicConjectures.Chords.BCITwistedDiagram
 public import MusicConjectures.Chords.BCITwistedFamily
 public import MusicConjectures.Chords.BCITwistedLie
 public import MusicConjectures.Chords.BCIRankOne
+public import MusicConjectures.Chords.BCIRootGroupOrders
 public import MusicConjectures.Chords.BCISuzukiRee
 public import MusicConjectures.Chords.BCIBasedFixedPoints
 public import MusicConjectures.Chords.BCIReeF4Table
@@ -276,7 +277,9 @@ public import MusicConjectures.Chords.BCIReeF4FixedPoints
 public import MusicConjectures.Chords.BCIReeF4RootGroups
 public import MusicConjectures.Chords.BCIReeF4Family
 public import MusicConjectures.Chords.BCITwistedNonsimple
+public import MusicConjectures.Chords.BCITwistedOrder
 public import MusicConjectures.Chords.BCITwistedRootGroups
+public import MusicConjectures.Chords.BCITwistedSmall
 public import MusicConjectures.Chords.BCITwistedWeyl
 public import MusicConjectures.Chords.BCICellCount
 public import MusicConjectures.Chords.BCISylowAutomorphism
