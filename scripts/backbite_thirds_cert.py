@@ -9,9 +9,12 @@ run here before it is printed, and nothing here is trusted: the kernel checks th
 """
 import sys
 sys.setrecursionlimit(1000000)
-S=(3,-3,4,-4); C=30
-nb=lambda a:[a+d for d in S]
-rail=lambda a,b: abs(a-b)==3
+S=(3,-3,4,-4); C=30; RING=0     # C: the number of the note 0; RING: the number of notes, 0 for a line
+nb=lambda a:[(a+d)%RING if RING else a+d for d in S]
+rail=lambda a,b: (a-b)%RING in (3,RING-3) if RING else abs(a-b)==3
+def seen(s,x,a):
+    """the note a, seen from x, upwards for 0, downwards for 1"""
+    v=x-a if s else x+a; return v%RING if RING else v
 def parse(t):
     end=t.rstrip().endswith('END'); r=[]
     for g in t.replace('END','').split(']'):
@@ -147,7 +150,7 @@ def tree(book,N,K,mode,m=None,main=None,also=()):
             if j not in memo: st=(set(),[]); memo[j]=(go(j,True,st),st)
             ops,st=memo[j]; need=[k for k in st[0] if k not in num]
             if need: assert not active&set(need),'circle'; stack+=need; continue
-            r=N[j][1]; lam=max([-30]+st[1]+[book.E[num[k]][1] for k in st[0]]); lam=m if fam else lam; out=[]
+            r=N[j][1]; lam=max([-C]+st[1]+[book.E[num[k]][1] for k in st[0]]); lam=m if fam else lam; out=[]
             for o in ops:
                 if o[0]=='ask': out.append(10*(o[2]+C)+o[1]); continue
                 if o[0]=='bad': out.append(4); continue
@@ -157,15 +160,19 @@ def tree(book,N,K,mode,m=None,main=None,also=()):
                 elif mode=='sweep':
                     k=main[o[1]] if o[0]=='main' else num[o[1]]; e=book.E[k]; assert emb(q,e[0]) and e[1]<=lam and (not e[2] or (fam and e[1]==m)),(q,e); k+=100
                 else:
-                    e=book.E[num[o[1]]]; x=q[0]; assert len(o)<6 or o[5]<=o[6]; g=[s for s in (0,1) if emb(q,e[0],lambda a: x-a if s else x+a)]; k=100+2*num[o[1]]+g[0]
+                    e=book.E[num[o[1]]]; x=q[0]; assert len(o)<6 or o[5]<=o[6]; g=[s for s in (0,1) if emb(q,e[0],lambda a: seen(s,x,a))]; k=100+2*num[o[1]]+g[0]
                 z=0
                 for v in reversed(ms): z=100*z+(99 if v==999 else v+C+1)
                 assert k<10000; out.append(10*(k+10000*z))
             num[j]=book.add(r,lam,int(fam),out); active.discard(j); stack.pop()
     for i in sorted(ref): visit(i)
     return num
+def plain(n):
+    """the plain row: by rails from 0, one ring or three, each from the note above the last start"""
+    k=n if n%3 else n//3; return tuple((3*i+i//k)%n for i in range(n))
 def block(q):
     x=q[0]
+    if RING: return [s for s in (0,1) if emb(q,plain(RING),lambda a: seen(s,x,a))][0]
     for s in (0,1):
         for e in range(-2,5):
             g=lambda v: (x+e-v if s else x-e+v)
@@ -337,6 +344,61 @@ def checks(name,par,rules,sizes):
     for i in range(k): o+=['  rcases Nat.lt_or_ge i %d with h%d | h%d'%(at[i+1],i+1,i+1),'  · exact passAll_spec %s_ok%d %s (by rw [%s_len%d]; omega)'%(name,i,h(i),name,i)]
     o+=['  exact passAll_spec %s_ok%d %s (by rw [%s_len%d]; omega)'%(name,k,h(k),name,k),'','end Backbite.Thirds','']
     return '\n'.join(o)
+def shift(n):
+    """backbites from the plain row to the plain row seen from another note; the shift is prime to n"""
+    from collections import deque
+    from math import gcd
+    p=plain(n); D={p:()}; Q=deque([p]); goal={tuple((a+t)%n for a in p):t for t in range(1,n) if gcd(t,n)==1}
+    while Q:
+        q=Q.popleft()
+        if q in goal: return goal[q],D[q]
+        if len(D[q])<9:
+            for m,z in [(999,q[::-1])]+[(y,play(q,[y],lambda u,v: True)[0]) for y in nb(q[0]) if q.index(y)>1]:
+                if z not in D: D[z]=D[q]+(m,); Q.append(z)
+    raise ValueError(n)
+RINGS="""module
+
+public import MusicConjectures.Paths.BackbiteThirdsRing
+
+/-!
+# Steps 3 and 4: %s notes
+
+Printed by `scripts/backbite_thirds_cert.py` from the trees of cases that
+`scripts/backbite_thirds.cpp` finds for each number of notes. Nothing here is trusted: the kernel
+checks it (`ringPasses`).
+-/
+
+@[expose] public section
+
+namespace Backbite.Thirds
+"""
+def code(ms):
+    z=0
+    for v in reversed(ms): z=100*z+(99 if v==999 else v+C+1)
+    return z
+def rings(d,out,sizes):
+    """python scripts/backbite_thirds_cert.py rings DIR OUT 9-16 17-20 ...: one file for each range"""
+    global C,RING
+    C=0
+    for z in sizes:
+        lo,hi=map(int,z.split('-')); o=[RINGS%(('%d to %d'%(lo,hi)) if lo<hi else lo)]
+        for n in range(lo,hi+1):
+            RING=n; B=Book(); N,K=load(open(d+'/ring%d'%n)); num=tree(B,N,K,'start'); assert N[0][1]==(0,3,None) and N[1][1]==(0,4,None)
+            ops=[e[3] for e in B.E]; t,m=shift(n); x=plain(n)[-1]; print(n,'cases',len(N),'entries',len(B.E),'operations',sum(map(len,ops)),'most',max(map(len,ops)),'shift',t,m,flush=True)
+            P=[]; c=[]; w=0
+            for e in ops:
+                c.append(e); w+=len(e)
+                if w>=2000: P.append(c); c=[]; w=0
+            if c: P.append(c)
+            o+=['/-- The %d cases for %d notes. -/\nnoncomputable def ring%d : Lean.RArray ℕ :='%(len(ops),n,n),wrap(array([1000*enc(e[0]) for e in B.E])),'']
+            for i,c in enumerate(P): o+=['noncomputable def ring%dOps%d : List (List ℕ) :='%(n,i),wrap('['+', '.join(map(str,c))+']'),'']
+            a=0; at=[]
+            for i,c in enumerate(P): o+=['theorem ring%d_ok%d : ringPasses %d ring%d ring%dOps%d %d = true := by decide +kernel'%(n,i,n,n,n,i,a),'theorem ring%d_len%d : ring%dOps%d.length = %d := by decide +kernel'%(n,i,n,i,len(c))]; at.append(a); a+=len(c)
+            o+=['','/-- Backbites link all rows of the steps 3 and 4 on %d notes. -/'%n,'theorem linked%d : BackbiteLinked (Tree.steps %d 3 4) := by'%(n,n),'  refine backbiteLinked_ring (B := ring%d) (N := %d) (i₃ := %d) (i₄ := %d) (t := %d) (x := %d)'%(n,a,num[0],num[1],t,x),'    (ms := %d) (by norm_num) (by norm_num) (fun i hi => ?_)'%code(m),'    (by decide +kernel)']
+            k=len(P)-1; h=lambda i: 'h%d'%i if i else '(Nat.zero_le _)'
+            for i in range(k): o+=['  rcases Nat.lt_or_ge i %d with h%d | h%d'%(at[i+1],i+1,i+1),'  · exact passAll_spec ring%d_ok%d %s (by rw [ring%d_len%d]; omega)'%(n,i,h(i),n,i)]
+            o+=['  exact passAll_spec ring%d_ok%d %s (by rw [ring%d_len%d]; omega)'%(n,k,h(k),n,k),'']
+        open(out+'/BackbiteThirdsRing%s.lean'%(('%dTo%d'%(lo,hi)) if lo<hi else lo),'w',encoding='utf-8',newline='\n').write('\n'.join(o+['end Backbite.Thirds','']))
 def main():
     """python scripts/backbite_thirds_cert.py DIR OUT: DIR holds the trees `start`, `sweep` and `last`"""
     d,out=sys.argv[1:]
@@ -352,4 +414,4 @@ def main():
     def write(name,x): open(out+'/BackbiteThirds%s.lean'%name,'w',encoding='utf-8',newline='\n').write(x)
     x,sizes=printed('start','start',st,2000); write('Start',x); write('StartOk',checks('start','9 51','start startBook',sizes))
     x,sizes=printed('sweep','sweep',sw,2000,ex); write('Sweep',x); write('SweepOk',checks('sweep','19 60','sweep (par 19 60) sweepBook',sizes))
-if __name__=='__main__': main()
+if __name__=='__main__': rings(sys.argv[2],sys.argv[3],sys.argv[4:]) if sys.argv[1]=='rings' else main()

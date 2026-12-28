@@ -120,6 +120,14 @@ public import MusicConjectures.Paths.BackbiteThirdsSweepOk
 public import MusicConjectures.Paths.BackbiteThirdsChecks
 public import MusicConjectures.Paths.BackbiteThirds
 public import MusicConjectures.Paths.BackbiteThirdsLinked
+public import MusicConjectures.Paths.BackbiteThirdsRing
+public import MusicConjectures.Paths.BackbiteThirdsRing5To14
+public import MusicConjectures.Paths.BackbiteThirdsRing15To19
+public import MusicConjectures.Paths.BackbiteThirdsRing20To21
+public import MusicConjectures.Paths.BackbiteThirdsRing22
+public import MusicConjectures.Paths.BackbiteThirdsRing23
+public import MusicConjectures.Paths.BackbiteThirdsRing24
+public import MusicConjectures.Paths.BackbiteThirdsFew
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys

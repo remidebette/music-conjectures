@@ -3,8 +3,8 @@
 //   backbite_thirds start > start            from any row to fewer joints, or to a block (12 notes in a line, every rail in the row)
 //   backbite_thirds sweep > sweep            the block, topped at 0, grows; an end of the row is again near its top
 //   backbite_thirds last sweep > last        the same with r = 22, ..., 1 notes left free: the rails above r are known and stay
-//   backbite_thirds ring n > ring            n notes: from any row to one with as few joints as a row can have
-// scripts/backbite_thirds_cert.py turns the first three into the certificates of MusicConjectures/Paths/BackbiteThirds*.lean.
+//   backbite_thirds ring n > ring            n notes: from any row to fewer joints, or to the plain row, by rails from its first note
+// scripts/backbite_thirds_cert.py turns them into the certificates of MusicConjectures/Paths/BackbiteThirds*.lean.
 //
 // A case is a partial row: strands of notes, with gaps between them. It is closed by at most K backbites, which may use either end of
 // the row (999 reads it backwards), to what is wanted or to a case closed before. Else it is split by a question: in which gap is a
@@ -38,7 +38,8 @@ Row turned(const Row&s,int j){ Row t=s; for(int i=0;i<j;i++){ t.v[i]=s.v[j-1-i];
 int grown(const Row&s,const Where&w){ for(int c=-2;c<=0;c++) for(int v=c;v>c-3*(DEEP-1);v-=3) if(!con(s,w,v,v-3)) return -1; int b=0; while(con(s,w,b-2,b+1)) b++; return b; }
 bool near_top(int x,int b){ return b-2<=x&&x<=b+TOP; }
 bool block(const Row&s,const Where&w){ int x=s.v[0]; for(int e:{1,-1}) for(int d=2;d>=-TOP;d--){ int top=x+e*d; bool ok=true; for(int i=0;i+3<BLOCK&&ok;i++) ok=con(s,w,top-e*i,top-e*(i+3)); if(ok) return true; } return false; }
-bool complete(const Row&s){ if(s.len<n) return false; int j=0; for(int i=0;i+1<n;i++){ if(s.gap[i]) return false; j+=!rail(s.v[i],s.v[i+1]); } return j<__gcd(3,n); }
+// the plain row: by rails from its first note, ring after ring, each from the note above the last start (one ring, or three)
+bool complete(const Row&s){ if(s.len<n) return false; int x=s.v[0],e=M(s.v[1]-x)==3?1:-1,k=n%3?n:n/3; for(int i=0;i<n;i++) if((i<n-1&&s.gap[i])||s.v[i]!=M(x+e*(3*i+i/k))) return false; return true; }
 
 /* cases closed before */
 struct Try{ map<Quest,double> need; vector<int> mv; int to=-1; };
@@ -103,6 +104,7 @@ Result look(const Case&N){ Result r; const Row&s=N.s; Where o(s); auto fine=[](c
     if(m>=0&&fine(T[m])){ r.won=true; r.c.to=m; return r; } if(m>=0&&(T[m].q.kind<0||!can_ask(s,o,T[m].q))) m=-1; }
   if(either(s,r.c)){ r.won=true; return r; }
   int lo=mode==LAST?-2:-5,hi=mode==LAST?r_free+3:5; for(int v=lo;v<=hi;v++) for(int k=0;k<3;k++) if(can_ask(s,o,{k,M(v)})) r.c.need[{k,M(v)}]+=1e-3;
+  if(mode==RING&&none_of(r.c.need.begin(),r.c.need.end(),[&](auto&u){ return can_ask(s,o,u.first); })) for(int v=0;v<n;v++) for(int k=0;k<3;k++) r.c.need[{k,v}]+=1e-3;
   vector<pair<double,Quest>> l; for(auto&u:r.c.need) if(can_ask(s,o,u.first)) l.push_back({u.second,u.first}); stable_sort(l.begin(),l.end(),[](auto&a,auto&b){ return a.first>b.first; });
   if(m>=0) l.insert(l.begin(),{1.,T[m].q}); double best=1e9; bool first=m>=0;
   for(auto&u:l){ auto ch=answers(s,u.second); vector<char> ok; int bad=0; for(auto&t:ch){ bool g=false; if(first){ int k=-1; for(auto&z:T[m].kids) if(z.first==t.first) k=z.second; k=k<0?-1:follow(t.second,k,fine,nullptr,1); g=k>=0; } Try c; g=g||either(t.second,c); ok.push_back(g); bad+=!g; }

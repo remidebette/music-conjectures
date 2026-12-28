@@ -20,3 +20,5 @@ MusicConjectures.Paths.FairSquaresEleven
 MusicConjectures.Paths.FairSquaresThirteen
 MusicConjectures.Paths.BackbiteThirdsStartOk
 MusicConjectures.Paths.BackbiteThirdsSweepOk
+MusicConjectures.Paths.BackbiteThirdsRing15To19
+MusicConjectures.Paths.BackbiteThirdsRing20To21
