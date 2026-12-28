@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Chords.BCIChevalleyFamily
+public import MusicConjectures.Chords.BCIChevalleyOrder
 public import MusicConjectures.Chords.BCIIndexFour
 
 /-!
@@ -91,16 +92,6 @@ theorem mem_simpleRootGroup_iff {i : (D.elementaryTitsSystem K).simple}
     exact ⟨u, Subtype.ext hu⟩
   · rintro ⟨u, rfl⟩
     exact ⟨u, rfl⟩
-
-theorem card_rootGroups_X (i : (D.elementaryTitsSystem K).simple) :
-    Nat.card ((D.rootGroups K hK).X i) = Nat.card K := by
-  have h : (D.rootSubgroupPoints (D.simpleRootOf K i) K).range ≤ D.elementarySubgroup K := by
-    rintro _ ⟨u, rfl⟩
-    exact D.rootSubgroupPoints_mem_elementarySubgroup K _ u
-  change Nat.card (D.simpleRootGroup K i) = _
-  rw [simpleRootGroup, Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-  exact (Nat.card_congr (MonoidHom.ofInjective
-    (D.rootSubgroupPoints_injective (D.simpleRootOf K i) K)).toEquiv).symm
 
 /-- Over the field with two elements, the torus is trivial. -/
 theorem subgroupB_le_rootGroups_U [Finite K] :
@@ -303,7 +294,7 @@ theorem exists_stabilizer_eq_top_of_card_eq_two [Finite K] (hs : t.IsSimplyLaced
     (R := D.rootGroups K hK) (D.isIrreducible_elementaryTitsSystem K)
     (by rw [Nat.card_congr e, Nat.card_fin]; exact hr) (D.exists_length K hA (by omega)) hstar
     (D.not_dvd_index_rootGroups_U K hK one_ne_zero) (D.subgroupB_le_rootGroups_U hK)
-    (fun i => (D.card_rootGroups_X hK i).trans hK) (D.rootGroups_V_le_commutator hK hs)
+    (fun i => (D.natCard_rootGroups_X hK i).trans hK) (D.rootGroups_V_le_commutator hK hs)
     (fun i j => D.commute_simpleRootGroup hK hs)
     (fun C h1 h2 n i => D.conj_mem_or_exists hK hs h1 h2 n i) hX hor
   exact ⟨x, top_le_iff.1 (D.normalClosure_rootGroups_U K hK ▸ hx)⟩

@@ -249,6 +249,11 @@ public import MusicConjectures.Chords.BCIDerivedRootGroups
 public import MusicConjectures.Chords.BCIChevalleyRootGroups
 public import MusicConjectures.Chords.BCIChevalleySylow
 public import MusicConjectures.Chords.BCIChevalleyTwo
+public import MusicConjectures.Chords.BCIChamberAutomorphism
+public import MusicConjectures.Chords.BCICoxeterCount
+public import MusicConjectures.Chords.BCIChevalleyOrder
+public import MusicConjectures.Chords.BCIOrders
+public import MusicConjectures.Chords.BCIChevalleySmall
 public import MusicConjectures.Chords.BCIChevalleyDiagram
 public import MusicConjectures.Chords.BCIChevalleyFamily
 public import MusicConjectures.Chords.BCIChevalleyHighestRoot
@@ -275,7 +280,6 @@ public import MusicConjectures.Chords.BCITwistedRootGroups
 public import MusicConjectures.Chords.BCITwistedWeyl
 public import MusicConjectures.Chords.BCICellCount
 public import MusicConjectures.Chords.BCISylowAutomorphism
-public import MusicConjectures.Chords.BCITitsStatement
 public import MusicConjectures.Chords.BCITitsGroup
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes

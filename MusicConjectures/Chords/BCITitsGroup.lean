@@ -1,8 +1,8 @@
 module
 
+public import MusicConjectures.Chords.BCIOrders
 public import MusicConjectures.Chords.BCIReeF4Family
 public import MusicConjectures.Chords.BCISylowAutomorphism
-public import MusicConjectures.Chords.BCITitsStatement
 
 /-!
 # The statement on the Tits group
@@ -19,7 +19,7 @@ work.
 * `simplePrimeOnce_reeEnd_zero`: the statement on `Γ`. No automorphism of `Γ` of order 13 preserves
   the Sylow 2-subgroup `U ∩ Γ` (`RootGroups.eq_one_of_pow_eq_one_of_normal`), so 13 divides the
   order of a group of permutations over `Γ` once only; and `Γ` has no action of the kind asked for
-  on a number of points that 13 does not divide (`false_of_card_of_equalOrbits`).
+  on a number of points that 13 does not divide (`simplePrimeOnce_of_orders`).
 * `simplePrimeOnce_lie_tits`: the statement on the group of the classification.
 
 J. Tits, *Algebraic and abstract simple groups*, Annals of Mathematics 80 (1964), 313-329;
@@ -320,7 +320,26 @@ theorem simplePrimeOnce_reeEnd_zero {n : ℕ} (hn : AlmostSquarefree n) :
     rw [← (R.U.subgroupOf Γ).card_mul_index, hidx, hc]
   let Q : Sylow 2 Γ := hP.toSylow (by rw [hidx]; norm_num)
   have h : SimplePrimeOnce Γ n := by
-    refine simplePrimeOnce_of_card_of_sylow hcard Q (fun φ hφ hφQ => ?_) hn
+    have hdvd : Nat.card Γ ∣ 2 ^ 12 * 8775 := by
+      refine Γ.card_subgroup_dvd_card.trans (dvd_of_eq ?_)
+      rw [← (titsReeF4 K 0).subgroupB.card_mul_index, card_subgroupB, index_subgroupB]
+    have : Nontrivial Γ := Finite.one_lt_card_iff_nontrivial.1
+      (lt_of_lt_of_le (by norm_num) (Nat.le_of_dvd Nat.card_pos
+        ⟨2 ^ c, hcard.trans (mul_comm _ _)⟩))
+    refine simplePrimeOnce_of_orders (by norm_num) hdvd (P := [13]) (l := [3, 5]) ?_ ?_ Q
+      (fun r hr φ hφ hφQ => ?_) hn ?_
+    · simpa using ⟨by norm_num, hcard ▸ Dvd.dvd.mul_left (by norm_num) _⟩
+    · intro q hq hq2 hqN
+      have := mem_of_dvd_prod_pow (k := 12) (L := [2, 13, 3, 5]) (by decide +kernel) (by norm_num)
+        hq hqN
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
+      tauto
+    rotate_left
+    · have : ((almostSquarefreeList [3, 5]).filter fun k => k ≠ 1 ∧ ∀ r ∈ [13], r ≤
+          (k - 1).gcd (2 ^ 12 * 8775)) = [] := by decide +kernel
+      rw [this]
+      simp
+    obtain rfl := List.mem_singleton.1 hr
     refine R.eq_one_of_pow_eq_one_of_normal hVVΓ (r := 13) (e := 12) (by norm_num) ?_
       (subgroupB_le_U K) hab hirr hcore hVV (card_reeRootGroups_U K 0).le (fun s => ?_) hφ hφQ
     · intro k h1 h2
