@@ -34,11 +34,11 @@ centre (`ChevalleyDatum.quotientCenterEquivFixedPointCandidate`). So the stateme
   `simplePrimeOnce_lie_G2`: the groups `B_r(q)` (for `q` even, they are the projective symplectic
   groups, `ChevalleyTypeBCSimple.lean`), `D_r(q)`, `E₆(q)`, `E₇(q)`, `E₈(q)`, `F₄(q)` and
   `G₂(q)`, for all `q`;
-* `bciNoteClockConjecture_of_remainingLieType`, with the twisted groups `²D_r(q)`, `²E₆(q)` and
+* `bciNoteClockConjecture_of_classification`, with the twisted groups `²D_r(q)`, `²E₆(q)` and
   `³D₄(q)` of `BCITwistedLie.lean`, the Suzuki groups and the Ree groups `²G₂(q)` of
   `BCISuzukiRee.lean`, the Ree groups `²F₄(q)`, `q > 2`, of `BCIReeF4Family.lean`, and the Tits
-  group `²F₄(2)'` of `BCITitsGroup.lean`: the whole conjecture from the statement on the groups of
-  Lie type that are left (`RemainingLieType`).
+  group `²F₄(2)'` of `BCITitsGroup.lean`: the whole conjecture from the classification, the
+  orders of the sporadic groups and the bound of A. Maróti on the orders of 2-transitive groups.
 -/
 
 @[expose] public section
@@ -269,25 +269,11 @@ theorem simplePrimeOnce_lie_G2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid)
 
 omit hn
 
-/-- The groups of Lie type and the numbers `n` for which the statement `SimplePrimeOnce` is not
-proved here: `³D₄(2)` for `n = 28`. -/
-def RemainingLieType (n : ℕ) : LieTypeIndex → Prop
-  | .A _ _ | .twistedA _ _ | .B _ _ | .C _ _ | .suzuki _ | .reeG2 _ | .twistedE6 _
-  | .twistedD _ _ | .reeF4 _ | .tits | .D _ _ | .E6 _ | .E7 _ | .E8 _ | .F4 _ | .G2 _ => False
-  | .trialityD4 q => q.card = 2 ∧ n = 28
-
 /-- **The whole conjecture from the classification of finite simple groups, the orders of the
-sporadic groups, the bound of A. Maróti, and the statement on the simple groups of Lie type that are
-left**
-(`RemainingLieType`). -/
-theorem bciNoteClockConjecture_of_remainingLieType (hC : ClassificationStatement.{0})
-    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound)
-    (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i : ValidLieTypeIndex,
-      RemainingLieType n i.1 → SimplePrimeOnce i.Group n) :
-    BCINoteClockConjecture :=
-  bciNoteClockConjecture_of_lie_ne_ABC hC hO hB fun n hn hp h4 i hA hC' hB2 hA' => by
-    by_cases h : RemainingLieType n i.1
-    · exact hL n hn hp h4 i h
+sporadic groups and the bound of A. Maróti.** -/
+theorem bciNoteClockConjecture_of_classification (hC : ClassificationStatement.{0})
+    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound) : BCINoteClockConjecture :=
+  bciNoteClockConjecture_of_lie_ne_ABC hC hO hB fun n hn _ _ i hA hC' _ hA' => by
     obtain ⟨i, hv⟩ := i
     cases i with
     | A r q => exact absurd rfl (hA r q)
@@ -300,9 +286,7 @@ theorem bciNoteClockConjecture_of_remainingLieType (hC : ClassificationStatement
     | E8 q => exact simplePrimeOnce_lie_E8 hn hv
     | twistedD r q => exact simplePrimeOnce_lie_twistedD hn hv
     | twistedE6 q => exact simplePrimeOnce_lie_twistedE6 hn hv
-    | trialityD4 q =>
-      exact simplePrimeOnce_lie_trialityD4 hn hv fun h2 h28 =>
-        h ⟨(LieTypeIndex.fieldOrder_trialityD4 q).symm.trans h2, h28⟩
+    | trialityD4 q => exact simplePrimeOnce_lie_trialityD4 hn hv
     | suzuki m => exact simplePrimeOnce_lie_suzuki hn hv
     | reeG2 m => exact simplePrimeOnce_lie_reeG2 hn hv
     | reeF4 m => exact simplePrimeOnce_lie_reeF4 hn hv

@@ -27,7 +27,7 @@ statement holds, with `BCITwistedSmall.lean` for `q = 2`, for
 
 * `simplePrimeOnce_lie_twistedD`: the groups `²D_r(q)`;
 * `simplePrimeOnce_lie_twistedE6`: the groups `²E₆(q)`;
-* `simplePrimeOnce_lie_trialityD4`: the groups `³D₄(q)`, but for `n = 28` if `q = 2`.
+* `simplePrimeOnce_lie_trialityD4`: the groups `³D₄(q)`.
 
 R. Steinberg, *Lectures on Chevalley Groups*, University Lecture Series 66, American Mathematical
 Society, 2016, chapter 3, Corollary 5 to Theorem 4', and chapter 11.
@@ -228,11 +228,9 @@ theorem simplePrimeOnce_lie_twistedE6 {q : PrimePower}
         E6DoubledMinuscule.rootSubgroupPoints (.inr (σ i)) d.val.Closure _) hperm))
   exact h.congr e
 
-/-- **The statement on the simple groups `³D₄(q)` of the classification**, but for `n = 28` if
-`q = 2`. -/
+/-- **The statement on the simple groups `³D₄(q)` of the classification.** -/
 theorem simplePrimeOnce_lie_trialityD4 {q : PrimePower}
-    (hv : (LieTypeIndex.trialityD4 q).Valid)
-    (hq : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ = 2 → n ≠ 28) :
+    (hv : (LieTypeIndex.trialityD4 q).Valid) :
     SimplePrimeOnce (ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
   let d : TypeTrialityD4LieIndex := ⟨⟨_, hv⟩, by simp⟩
   have ht : (DynkinType.D 4).Valid := d.val.dynkinType_valid
@@ -245,7 +243,7 @@ theorem simplePrimeOnce_lie_trialityD4 {q : PrimePower}
   have h : SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ d.val.characteristic
       d.val.fieldExponent d.val.Closure)) n := by
     by_cases h2 : d.val.characteristic ^ d.val.fieldExponent = 2 ∧ 4 ∣ n
-    · exact simplePrimeOnce_trialityD4_two horth h2.1 hn h2.2 (hq (hpk.trans h2.1))
+    · exact simplePrimeOnce_trialityD4_two horth h2.1 hn h2.2
     · exact simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
         (K := d.val.Closure) (by simp) (by simp)
         (.inr (nodes_triality ht _ _ _ horth h1)) hn

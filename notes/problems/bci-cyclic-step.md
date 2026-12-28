@@ -15,8 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type of the list `RemainingLieType` (section 7) | `bciNoteClockConjecture_of_remainingLieType` (`BCIChevalleyLie`) |
-| the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, and a bound on the orders of 2-transitive groups (section 7) | `bciNoteClockConjecture_of_classification` (`BCIChevalleyLie`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
@@ -188,9 +187,9 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for all the untwisted groups of Lie type and for all the twisted ones but `³D4(2)` if `n = 28`, by one argument and a separate one for the small fields and the Tits group ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`, `BCIChevalleySmall`, `BCITwistedLie`, `BCITwistedTwo`, `BCITwistedSmall`, `BCISuzukiRee`, `BCIReeF4Family`, `BCITitsGroup`), so what is left is the list `RemainingLieType` (`bciNoteClockConjecture_of_remainingLieType`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for all the other groups of Lie type, by one argument and a separate one for the small fields and the Tits group ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`, `BCIChevalleySmall`, `BCITwistedLie`, `BCITwistedTwo`, `BCITwistedSmall`, `BCITrialityTwo`, `BCISuzukiRee`, `BCIReeF4Family`, `BCITitsGroup`). So no statement on a group of Lie type is left as a hypothesis (`bciNoteClockConjecture_of_classification`).
 
-*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_remainingLieType`.
+*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. No row of Lie type is a hypothesis of `bciNoteClockConjecture_of_classification`.
 
 | constructor of `CFSGIndex` | groups | state in Lean | statement (file) |
 |---|---|---|---|
@@ -207,7 +206,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)` | exceptional | proved, all of them | `simplePrimeOnce_lie_E6`, `_E7`, `_E8` (`BCIChevalleyLie`) |
 | `lie (F4 q)` | exceptional | proved, all of them | `simplePrimeOnce_lie_F4` (`BCIChevalleyLie`) |
 | `lie (G2 q)` | exceptional | proved, all of them | `simplePrimeOnce_lie_G2` (`BCIChevalleyLie`) |
-| `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | proved, but for `³D₄(2)` and `n = 28`: **hypothesis** | `simplePrimeOnce_lie_twistedE6`, `simplePrimeOnce_lie_trialityD4` (`BCITwistedLie`) |
+| `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | proved, all of them | `simplePrimeOnce_lie_twistedE6`, `simplePrimeOnce_lie_trialityD4` (`BCITwistedLie`, with `BCITrialityTwo` for `³D₄(2)`) |
 | `lie (suzuki m)`, `lie (reeG2 m)` | Suzuki groups `Sz(q)`, Ree groups `²G2(q)` | proved, all of them | `simplePrimeOnce_lie_suzuki`, `simplePrimeOnce_lie_reeG2` (`BCISuzukiRee`) |
 | `lie (reeF4 m)` | Ree groups `²F4(q)`, `q > 2` | proved, all of them | `simplePrimeOnce_lie_reeF4` (`BCIReeF4Family`) |
 | `lie tits` | Tits group `²F4(2)'` | proved | `simplePrimeOnce_lie_tits` (`BCITitsGroup`) |
@@ -289,14 +288,11 @@ Tau Ceti does not identify its groups `B r q`, `q` odd, `D r q` and `twistedD r 
     Then `D` is the space orthogonal to `v` and `v₁`, and either `H` has all the transvections, or it keeps a line, which the element of order `r` does not.
   - *`N = 4`* (`simplePrimeOnce_of_isUnitaryGroup_four`). There is no prime `r`. If 4 does not divide `n`, either `H` is the whole group or it keeps a totally isotropic space of dimension 1 or 2; counting the 135 isotropic vectors, 9 divides `n`.
     If 4 divides `n`, the orders leave 12, 20, 60, 68, 204, 340 and 1020, and `n − 1` does not divide the order of `G`.
-- *One argument for the untwisted groups of rank at least 2, not of type `A`* (on paper, not in Lean): [bci-lie-type-argument.md](bci-lie-type-argument.md). It uses only that `G` is 2-transitive and `n` almost squarefree. Some groups over the fields with 2, 3 and 4 elements are left.
-- *The other groups of Lie type.* If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all (`simplePrimeOnce_of_orderOf_lt_index`, `BCIMaximumOrder`):
+- *One argument for the untwisted groups of rank at least 2, not of type `A`* (in Lean): [bci-lie-type-argument.md](bci-lie-type-argument.md). It uses only that `G` is 2-transitive and `n` almost squarefree. Some groups over the fields with 2, 3 and 4 elements have proofs of their own, in the same note.
+- *Another way to the groups of Lie type*, not used. If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all:
   `T` is transitive, so `n` is the index of a subgroup, and it is the order of `c`.
   - *A step for any family* (`not_dvd_index_of_opposite`, `BCIOpposite`, in Lean): let `U` be a Sylow `p`-subgroup of `T`, and `r ≠ p` a prime such that an element of order `r` that normalises `U` commutes with it.
     If the normaliser of `U` permutes a set of conjugates of `U`, a power of `p` in number, each of which generates `T` with `U`, then `r` does not divide the index of `T` in `G`. It is used for the unitary groups (`BCIUnitarySylow`).
-  - *Interim, by one theorem.* S. Guest, J. Morris, C. E. Praeger and P. Spiga, Trans. Amer. Math. Soc. 367 (2015), 7665–7694, Theorem 1.2: four times the largest order of an automorphism is less than the least index of a proper subgroup,
-    but for alternating groups, `PSL(d, q)`, six sporadic groups, `PSU(3, 3)`, `PSU(3, 5)`, `PSU(4, 3)`, `PSp(4, 3) = PSU(4, 2)`, `PSp(6, 2)` and `PSp(8, 2)`. As a hypothesis (`MaximumOrderBound`), it leaves these last six groups
-    (`bciNoteClockConjecture_of_maximumOrderBound`). Its proof uses the classification, the known least indices and computer calculations. It is meant to be replaced, family by family.
   - *What a proof needs, for each family*, with a field of `q = p^f` elements:
     (1) the automorphisms: an inner or diagonal one, after one of the field or of the diagram;
     (2) a lower bound for the index of a proper subgroup;

@@ -135,6 +135,23 @@ theorem simplePrimeOnce_of_index [Finite T.simple] {S : Type} [Group S] [Nontriv
 
 end
 
+/-- The centre of the derived group is its intersection with the largest normal subgroup in `B`. -/
+theorem center_commutator_eq {G : Type*} [Group G] [Finite G] {T : TitsSystem G} {p q : ℕ}
+    [Fact p.Prime] (R : T.RootGroups p q) (hq : 1 < q) [Nontrivial T.simple]
+    (hirr : T.IsIrreducible) (hVU : R.V ≤ ⁅R.U, R.U⁆)
+    (hc : ∀ s ∈ T.subgroupB ⊓ T.subgroupN, ∀ t ∈ T.subgroupB ⊓ T.subgroupN, s * t = t * s)
+    (hZU : T.subgroupB.normalCore ⊓ R.U = ⊥) :
+    Subgroup.center (commutator G) = T.subgroupB.normalCore.subgroupOf (commutator G) := by
+  have hΓ := R.normalClosure_eq_commutator hVU hirr.exists_mul_ne hq hc
+  have hperf := R.isPerfect_commutator hVU hirr.exists_mul_ne hq hc
+  have : Group.IsNilpotent R.U := R.isPGroup.isNilpotent
+  have : Group.IsPerfect (Subgroup.normalClosure (R.U : Set G)) := by rwa [hΓ]
+  have h := T.center_normalClosure_eq_normalCore_subgroupOf hirr (U := R.U)
+    (R.part_univ ▸ R.le_normalizer_part Set.univ) (fun b hb => ?_) hZU
+  · rwa [hΓ] at h
+  · obtain ⟨u, hu, h, hB, hN, rfl⟩ := R.exists_mul_eq hb
+    exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right ⟨hB, hN⟩)
+
 /-- **The statement on the derived group modulo its centre**, from a multiple `N` of the order of
 the group and a divisor `s` of the index of `B`. -/
 theorem simplePrimeOnce_derivedCentralQuotient {G : Type} [Group G] [Finite G] {T : TitsSystem G}
@@ -160,14 +177,7 @@ theorem simplePrimeOnce_derivedCentralQuotient {G : Type} [Group G] [Finite G] {
   have hcore : T'.subgroupB.normalCore = T.subgroupB.normalCore.subgroupOf (commutator G) :=
     T.normalCore_comap_subgroupB _ hf
   have hcenter : Subgroup.center (commutator G) = T'.subgroupB.normalCore := by
-    rw [hcore]
-    have : Group.IsNilpotent R.U := R.isPGroup.isNilpotent
-    have : Group.IsPerfect (Subgroup.normalClosure (R.U : Set G)) := by rwa [hΓ]
-    have h := T.center_normalClosure_eq_normalCore_subgroupOf hirr (U := R.U)
-      (R.part_univ ▸ R.le_normalizer_part Set.univ) (fun b hb => ?_) hZU
-    · rwa [hΓ] at h
-    · obtain ⟨u, hu, h, hB, hN, rfl⟩ := R.exists_mul_eq hb
-      exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right ⟨hB, hN⟩)
+    rw [hcore, R.center_commutator_eq hq hirr hVU hc hZU]
   have : Nontrivial (DerivedCentralQuotient G) := by
     obtain ⟨a⟩ := (inferInstance : Nontrivial T.simple).to_nonempty
     obtain ⟨x, hx, h1⟩ := R.exists_mem_X_ne_one hq a

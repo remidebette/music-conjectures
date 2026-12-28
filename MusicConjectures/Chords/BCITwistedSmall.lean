@@ -1,5 +1,6 @@
 module
 
+public import MusicConjectures.Chords.BCITrialityTwo
 public import MusicConjectures.Chords.BCITwistedOrder
 public import MusicConjectures.Chords.BCITwistedTwo
 import all TauCeti.LinearAlgebra.RootSystem.DiagramPermutations.Basic
@@ -20,7 +21,7 @@ is at most the greatest common divisor of `n - 1` and of the order.
 | `²D₄(2)` | 7, 17 | |
 | `³D₄(2)` | 13 | 28 |
 
-The number 28 is left out for `³D₄(2)`.
+The number 28 is excluded in `BCITrialityTwo.lean`: `³D₄(2)` acts on no set of fewer than 32 points.
 -/
 
 @[expose] public section
@@ -111,13 +112,15 @@ theorem simplePrimeOnce_twistedE6_two {ht : E6.Valid}
   have h2 : ∀ i, CartanMatrix.E 6 i (graphPermE6 (J i)) = 0 := by decide +kernel
   exact fun i => ⟨J i, h1 i, h2 i⟩
 
-/-- **The statement on `³D₄(2)`**, for the multiples of 4 other than 28. -/
+/-- **The statement on `³D₄(2)`**, for the multiples of 4. -/
 theorem simplePrimeOnce_trialityD4_two {ht : (D 4).Valid}
     {hσ : trialityPermD4 ∈ (D 4).diagramSymmetry}
     (horth : ∀ i j : Fin (D 4).rank, (trialityPermD4).SameCycle i j → i ≠ j →
       (D 4).cartanMatrix i j = 0) (hpk : p ^ k = 2) {n : ℕ} (hn : AlmostSquarefree n)
-    (h4 : 4 ∣ n) (h28 : n ≠ 28) :
+    (h4 : 4 ∣ n) :
     SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ p k K)) n := by
+  by_cases h28 : n = 28
+  · exact simplePrimeOnce_trialityD4_two_of_lt horth hpk (by omega)
   obtain ⟨rfl, rfl⟩ := (Fact.out : p.Prime).eq_two_and_eq_one_of_pow_eq_two hpk
   let ν : Fin 2 → Fin 4 := ![0, 2]
   let O : Fin 2 → Finset (Fin 4) := ![{0, 1, 3}, {2}]
