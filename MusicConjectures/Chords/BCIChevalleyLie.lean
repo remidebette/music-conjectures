@@ -270,11 +270,10 @@ theorem simplePrimeOnce_lie_G2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid)
 omit hn
 
 /-- The groups of Lie type and the numbers `n` for which the statement `SimplePrimeOnce` is not
-proved here: `²D_r(2)`, `r > 6`, for the multiples of 4, and `³D₄(2)` for `n = 28`. -/
+proved here: `³D₄(2)` for `n = 28`. -/
 def RemainingLieType (n : ℕ) : LieTypeIndex → Prop
   | .A _ _ | .twistedA _ _ | .B _ _ | .C _ _ | .suzuki _ | .reeG2 _ | .twistedE6 _
-  | .reeF4 _ | .tits | .D _ _ | .E6 _ | .E7 _ | .E8 _ | .F4 _ | .G2 _ => False
-  | .twistedD r q => q.card = 2 ∧ 6 < r ∧ 4 ∣ n
+  | .twistedD _ _ | .reeF4 _ | .tits | .D _ _ | .E6 _ | .E7 _ | .E8 _ | .F4 _ | .G2 _ => False
   | .trialityD4 q => q.card = 2 ∧ n = 28
 
 /-- **The whole conjecture from the classification of finite simple groups, the orders of the
@@ -299,10 +298,7 @@ theorem bciNoteClockConjecture_of_remainingLieType (hC : ClassificationStatement
     | E6 q => exact simplePrimeOnce_lie_E6 hn hv
     | E7 q => exact simplePrimeOnce_lie_E7 hn hv
     | E8 q => exact simplePrimeOnce_lie_E8 hn hv
-    | twistedD r q =>
-      refine simplePrimeOnce_lie_twistedD hn hv fun h2 h4 => ?_
-      by_contra hr
-      exact h ⟨(LieTypeIndex.fieldOrder_twistedD r q).symm.trans h2, not_le.1 hr, h4⟩
+    | twistedD r q => exact simplePrimeOnce_lie_twistedD hn hv
     | twistedE6 q => exact simplePrimeOnce_lie_twistedE6 hn hv
     | trialityD4 q =>
       exact simplePrimeOnce_lie_trialityD4 hn hv fun h2 h28 =>

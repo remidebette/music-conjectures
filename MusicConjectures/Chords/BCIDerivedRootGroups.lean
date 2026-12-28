@@ -1,5 +1,6 @@
 module
 
+public import MusicConjectures.Chords.BCIIndexFour
 public import MusicConjectures.Chords.BCIParabolicStep
 public import MusicConjectures.Chords.BCIChevalleySylow
 public import TauCeti.GroupTheory.TitsSystem.Comap
@@ -16,7 +17,8 @@ with all the others (`RootGroups.normalClosure_eq_commutator`). It is a perfect 
 (`RootGroups.isPerfect_commutator`), and it has a Tits system with the same Weyl group and root
 groups (`RootGroups.subgroupOf`). So the general argument of
 `notes/problems/bci-lie-type-argument.md` applies to it
-(`RootGroups.exists_stabilizer_commutator_eq_top`).
+(`RootGroups.exists_stabilizer_commutator_eq_top`), and so does that of `BCIIndexFour.lean`
+(`RootGroups.exists_stabilizer_commutator_eq_top_of_two`).
 
 R. Steinberg, *Lectures on Chevalley Groups*, University Lecture Series 66, American Mathematical
 Society, 2016, chapters 4 and 11.
@@ -199,6 +201,45 @@ omit R in
 theorem coe_comapSimpleEquiv (i) : (comapSimpleEquiv T hf i : T.WeylGroup) =
     T.comapWeylGroupMulEquiv Γ.subtype hf i := rfl
 
+omit R in
+theorem comapWeylGroupMulEquiv_comapSimpleEquiv_symm (i : T.simple) :
+    T.comapWeylGroupMulEquiv Γ.subtype hf ((comapSimpleEquiv T hf).symm i :
+      (T.comap Γ.subtype hf).WeylGroup) = i := by
+  rw [← coe_comapSimpleEquiv, Equiv.apply_symm_apply]
+
+omit R in
+theorem comapWeylGroupMulEquiv_mem_parabolic_iff {J : Set (T.comap Γ.subtype hf).simple}
+    {a : (T.comap Γ.subtype hf).WeylGroup} :
+    T.comapWeylGroupMulEquiv Γ.subtype hf a ∈
+        T.coxeterSystem.parabolic (comapSimpleEquiv T hf '' J) ↔
+      a ∈ (T.comap Γ.subtype hf).coxeterSystem.parabolic J := by
+  have h : Subgroup.closure (Subtype.val '' (comapSimpleEquiv T hf '' J)) =
+      (Subgroup.closure (Subtype.val '' J)).map
+        (T.comapWeylGroupMulEquiv Γ.subtype hf).toMonoidHom := by
+    rw [MonoidHom.map_closure, Set.image_image, Set.image_image]
+    rfl
+  rw [← closure_image_eq_parabolic, ← closure_image_eq_parabolic, h]
+  exact Subgroup.mem_map_iff_mem (T.comapWeylGroupMulEquiv Γ.subtype hf).injective
+
+omit R in
+/-- The condition on the double cosets of the maximal parabolic subgroups, in a subgroup. -/
+theorem exists_length_comap
+    (hw : ∀ j : T.simple, ∃ w, ∀ a ∈ T.coxeterSystem.parabolic {j}ᶜ,
+      ∀ b ∈ T.coxeterSystem.parabolic {j}ᶜ, 2 ≤ T.coxeterSystem.length (a * w * b))
+    (j : (T.comap Γ.subtype hf).simple) :
+    ∃ w, ∀ a ∈ (T.comap Γ.subtype hf).coxeterSystem.parabolic {j}ᶜ,
+      ∀ b ∈ (T.comap Γ.subtype hf).coxeterSystem.parabolic {j}ᶜ,
+        2 ≤ (T.comap Γ.subtype hf).coxeterSystem.length (a * w * b) := by
+  obtain ⟨w, hw⟩ := hw (comapSimpleEquiv T hf j)
+  have hpar : ∀ a ∈ (T.comap Γ.subtype hf).coxeterSystem.parabolic {j}ᶜ,
+      T.comapWeylGroupMulEquiv Γ.subtype hf a ∈
+        T.coxeterSystem.parabolic {comapSimpleEquiv T hf j}ᶜ := fun a ha => by
+    rw [← Set.image_singleton, ← Set.image_compl_eq (comapSimpleEquiv T hf).bijective]
+    exact (comapWeylGroupMulEquiv_mem_parabolic_iff hf).2 ha
+  refine ⟨(T.comapWeylGroupMulEquiv Γ.subtype hf).symm w, fun a ha b hb => ?_⟩
+  rw [← length_comapWeylGroupMulEquiv, map_mul, map_mul, MulEquiv.apply_symm_apply]
+  exact hw _ (hpar a ha) _ (hpar b hb)
+
 include hU in
 theorem mem_sup_iSup_subgroupOf_iff (S : Set (T.comap Γ.subtype hf).simple) (x : Γ) :
     x ∈ R.V.subgroupOf Γ ⊔ ⨆ i ∈ S, (R.X (comapSimpleEquiv T hf i)).subgroupOf Γ ↔
@@ -333,6 +374,15 @@ theorem normalClosure_subgroupOf_eq_top (hq : 1 < q) :
   obtain ⟨y, hy, e⟩ := h x.2
   rwa [← Subtype.ext e]
 
+theorem normalClosure_subgroupOf_commutator (hq : 1 < q)
+    (hΓ : Subgroup.normalClosure (R.U : Set G) = commutator G) (hU : R.U ≤ commutator G)
+    (hf : ∀ g : G, ∃ x : commutator G, ∃ t ∈ T.subgroupB ⊓ T.subgroupN,
+      (commutator G).subtype x * t = g) :
+    Subgroup.normalClosure ((R.subgroupOf hU hf).U : Set (commutator G)) = ⊤ := by
+  have := R.normalClosure_subgroupOf_eq_top hq
+  rw [U_subgroupOf]
+  rwa [hΓ] at this
+
 /-- **The general argument, on the derived group.** If the derived group of `G` acts transitively
 on `X`, with orbits of the same length for the point stabilisers, it fixes a point, under the
 conditions of `RootGroups.exists_normalClosure_le_stabilizer` on `G` and those of
@@ -359,21 +409,8 @@ theorem exists_stabilizer_commutator_eq_top [Finite G] [Fact p.Prime] [Nontrivia
   set T' := T.comap (commutator G).subtype hf
   set E := T.comapWeylGroupMulEquiv (commutator G).subtype hf
   set σ := comapSimpleEquiv T hf
-  have hσ : ∀ i, E (σ.symm i : T'.WeylGroup) = i := fun i => by
-    rw [← coe_comapSimpleEquiv, Equiv.apply_symm_apply]
+  have hσ : ∀ i, E (σ.symm i : T'.WeylGroup) = i := comapWeylGroupMulEquiv_comapSimpleEquiv_symm hf
   have : Nontrivial T'.simple := σ.nontrivial
-  have hpar : ∀ j, ∀ a ∈ T'.coxeterSystem.parabolic {j}ᶜ,
-      E a ∈ T.coxeterSystem.parabolic {σ j}ᶜ := by
-    intro j a ha
-    rw [← closure_image_eq_parabolic] at ha
-    have h1 : Subgroup.closure (Subtype.val '' {j}ᶜ) ≤
-        (T.coxeterSystem.parabolic {σ j}ᶜ).comap E.toMonoidHom := by
-      rw [Subgroup.closure_le]
-      rintro _ ⟨i, hi, rfl⟩
-      have := T.coxeterSystem.simple_mem_parabolic (i := σ i) (J := {σ j}ᶜ)
-        fun h => hi (σ.injective h)
-      rwa [T.coxeterSystem_simple] at this
-    exact h1 ha
   have hA' : (∃ a b c : T'.simple, a ≠ b ∧ a ≠ c ∧ b ≠ c) ∨
       ∃ a b : T'.simple, (a : T'.WeylGroup) * b ≠ b * a ∧ ((a : T'.WeylGroup) * b) ^ 3 ≠ 1 := by
     refine hA.imp ?_ ?_
@@ -383,14 +420,6 @@ theorem exists_stabilizer_commutator_eq_top [Finite G] [Fact p.Prime] [Nontrivia
       refine ⟨σ.symm a, σ.symm b, fun h => h1 ?_, fun h => h2 ?_⟩
       · simpa [hσ] using congrArg E h
       · simpa [hσ] using congrArg E h
-  have hw' : ∀ j : T'.simple, ∃ w, ∀ a ∈ T'.coxeterSystem.parabolic {j}ᶜ,
-      ∀ b ∈ T'.coxeterSystem.parabolic {j}ᶜ, 2 ≤ T'.coxeterSystem.length (a * w * b) := by
-    intro j
-    obtain ⟨w, hw⟩ := hw (σ j)
-    refine ⟨E.symm w, fun a ha b hb => ?_⟩
-    rw [← length_comapWeylGroupMulEquiv, map_mul, map_mul]
-    have := hw _ (hpar j a ha) _ (hpar j b hb)
-    rwa [← E.apply_symm_apply w] at this
   have hindex := R.not_dvd_index_subgroupOf_U hU hf hq hB
   have hV' : ∀ K : Subgroup (commutator G), ∀ i ≤ e,
       K.relIndex (R.subgroupOf hU hf).U = p ^ i → (R.subgroupOf hU hf).V ≤ K := by
@@ -402,12 +431,118 @@ theorem exists_stabilizer_commutator_eq_top [Finite G] [Fact p.Prime] [Nontrivia
     intro x hx
     exact (Subgroup.mem_map_iff_mem (commutator G).subtype_injective).1 (hV _ i hi h1 hx)
   obtain ⟨x, hx⟩ := (R.subgroupOf hU hf).exists_normalClosure_le_stabilizer hq
-    ((T.isIrreducible_comap_iff _ hf).2 hirr) hA' hw' hindex he hV' hX hor
-  refine ⟨x, top_le_iff.1 (le_trans (le_of_eq ?_) hx)⟩
-  have := R.normalClosure_subgroupOf_eq_top hq
-  rw [U_subgroupOf]
-  rw [hΓ] at this
-  exact this.symm
+    ((T.isIrreducible_comap_iff _ hf).2 hirr) hA' (exists_length_comap hf hw) hindex he hV' hX hor
+  exact ⟨x, top_le_iff.1 (R.normalClosure_subgroupOf_commutator hq hΓ hU hf ▸ hx)⟩
+
+/-- **Index 4 over the field with two elements, on the derived group.** The same as
+`RootGroups.exists_normalClosure_le_stabilizer_of_two` for the derived group of `G`, under
+conditions on `G`. -/
+theorem exists_stabilizer_commutator_eq_top_of_two [Finite G] {R : T.RootGroups 2 2}
+    [Finite T.simple] (hirr : T.IsIrreducible)
+    (h3 : ∃ a b c : T.simple, a ≠ b ∧ a ≠ c ∧ b ≠ c) (h4 : ∃ a, 4 ≤ Nat.card (R.X a))
+    (hw : ∀ j : T.simple, ∃ w, ∀ a ∈ T.coxeterSystem.parabolic {j}ᶜ,
+      ∀ b ∈ T.coxeterSystem.parabolic {j}ᶜ, 2 ≤ T.coxeterSystem.length (a * w * b))
+    (hstar : ∀ j : T.simple, ∃ l, l ≠ j ∧ (l : T.WeylGroup) * j = j * l)
+    (hB : ¬ 2 ∣ R.U.relIndex T.subgroupB)
+    (hX : ∀ i, Nat.card (R.X i) = 2 ∨ Nat.card (R.X i) = 4) (hV : R.V ≤ ⁅R.U, R.U⁆)
+    (hc : ∀ s ∈ T.subgroupB ⊓ T.subgroupN, ∀ t ∈ T.subgroupB ⊓ T.subgroupN, s * t = t * s)
+    (hcomm : ∀ i j : T.simple, i ≠ j → (i : T.WeylGroup) * j = j * i →
+      ∀ x ∈ R.X i, ∀ y ∈ R.X j, x * y = y * x)
+    (hroot : ∀ C : Subgroup G, (∀ b ∈ R.U, ∀ x ∈ C, b * x * b⁻¹ ∈ C) →
+      (∀ x ∈ ⁅R.U, R.U⁆, ∀ c ∈ R.U, ⁅x, c⁆ ∈ C) →
+      ∀ (n : T.subgroupN) (i : T.simple), T.coxeterSystem.length (n : T.WeylGroup) <
+        T.coxeterSystem.length (i * (n : T.WeylGroup)) →
+        (n : T.WeylGroup)⁻¹ * i * n ∉ T.simple → (∀ x ∈ R.X i, (n : G)⁻¹ * x * n ∈ C) ∨
+          ∃ a b, ¬ R.X a ≤ C ∧ ¬ R.X b ≤ C ∧
+            (n : T.WeylGroup)⁻¹ * i * n ∈ T.coxeterSystem.parabolic {a, b})
+    {Y : Type*} [Finite Y] [Nonempty Y] [MulAction (commutator G) Y]
+    [MulAction.IsPretransitive (commutator G) Y] (hY : ¬ 8 ∣ Nat.card Y)
+    (hor : ∀ x y z : Y, y ≠ x → z ≠ x →
+      Nat.card (MulAction.orbit (MulAction.stabilizer (commutator G) x) y) =
+        Nat.card (MulAction.orbit (MulAction.stabilizer (commutator G) x) z)) :
+    ∃ x : Y, MulAction.stabilizer (commutator G) x = ⊤ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Nontrivial T.simple := by
+    obtain ⟨a, b, _, h, _⟩ := h3
+    exact ⟨a, b, h⟩
+  have hq : 1 < 2 := one_lt_two
+  have hΓ := R.normalClosure_eq_commutator hV hirr.exists_mul_ne hq hc
+  have hU : R.U ≤ commutator G := hΓ ▸ Subgroup.le_normalClosure
+  have hf := R.exists_commutator_mul_eq hV hirr.exists_mul_ne hq hc
+  have hXU : ∀ i, R.X i ≤ R.U := fun i => R.part_univ ▸ R.X_le_part (Set.mem_univ i)
+  set T' := T.comap (commutator G).subtype hf
+  set E := T.comapWeylGroupMulEquiv (commutator G).subtype hf
+  set σ := comapSimpleEquiv T hf
+  let R' : T'.RootGroups 2 2 := R.subgroupOf hU hf
+  have hσ : ∀ i, E (σ.symm i : T'.WeylGroup) = i := comapWeylGroupMulEquiv_comapSimpleEquiv_symm hf
+  have : Finite T'.simple := Finite.of_equiv _ σ.symm
+  have hcard : ∀ i, Nat.card (R'.X i) = Nat.card (R.X (σ i)) := fun i =>
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((hXU _).trans hU)).toEquiv
+  have hU' : R'.U = R.U.subgroupOf (commutator G) := R.U_subgroupOf hU hf
+  -- the commutator subgroup of `U`, in `G`
+  have hUU : ∀ x : commutator G, x ∈ ⁅R'.U, R'.U⁆ ↔ (x : G) ∈ ⁅R.U, R.U⁆ := fun x => by
+    rw [← Subgroup.map_subgroupOf_eq_of_le hU, ← Subgroup.map_commutator, hU']
+    exact (Subgroup.mem_map_iff_mem (commutator G).subtype_injective).symm
+  have hrefl : ∀ i j : T'.simple, (σ i : T.WeylGroup) * σ j = σ j * σ i ↔
+      (i : T'.WeylGroup) * j = j * i := fun i j => by
+    rw [coe_comapSimpleEquiv, coe_comapSimpleEquiv, ← map_mul, ← map_mul]
+    exact E.injective.eq_iff
+  suffices ∃ x : Y, Subgroup.normalClosure (R'.U : Set (commutator G)) ≤
+      MulAction.stabilizer (commutator G) x from this.imp fun x hx =>
+    top_le_iff.1 (R.normalClosure_subgroupOf_commutator hq hΓ hU hf ▸ hx)
+  refine exists_normalClosure_le_stabilizer_of_two (R := R')
+    ((T.isIrreducible_comap_iff _ hf).2 hirr) ?_ (.inr ?_) (exists_length_comap hf hw) ?_
+    (R.not_dvd_index_subgroupOf_U hU hf hq hB) (fun i => by rw [hcard]; exact hX _)
+    (fun x hx => (hUU x).2 (hV hx)) ?_ ?_ hY hor
+  · obtain ⟨a, b, c, h1, h2, h3⟩ := h3
+    exact ⟨σ.symm a, σ.symm b, σ.symm c, by simpa, by simpa, by simpa⟩
+  · obtain ⟨a, ha⟩ := h4
+    exact ⟨σ.symm a, by rw [hcard, Equiv.apply_symm_apply]; exact ha⟩
+  · intro j
+    obtain ⟨l, hl, h⟩ := hstar (σ j)
+    refine ⟨σ.symm l, fun e => hl (by rw [← e, Equiv.apply_symm_apply]), (hrefl _ _).1 ?_⟩
+    rwa [Equiv.apply_symm_apply]
+  · exact fun i j hij h x hx y hy => Subtype.ext
+      (hcomm _ _ (σ.injective.ne hij) ((hrefl i j).2 h) _ hx _ hy)
+  · intro C hC hC' n i hl hs
+    have hn : ((n : commutator G) : G) ∈ T.subgroupN :=
+      (T.comap_subgroupN (commutator G).subtype hf).le n.2
+    have hinj := (commutator G).subtype_injective
+    have hE : E (n : T'.WeylGroup) = ((⟨_, hn⟩ : T.subgroupN) : T.WeylGroup) :=
+      comapWeylGroupMulEquiv_mk _ _ _ _
+    have hconj : E ((n : T'.WeylGroup)⁻¹ * i * n) =
+        ((⟨_, hn⟩ : T.subgroupN) : T.WeylGroup)⁻¹ * σ i * (⟨_, hn⟩ : T.subgroupN) := by
+      rw [map_mul, map_mul, map_inv, hE]; rfl
+    have hXC : ∀ a, R.X a ≤ C.map (commutator G).subtype ↔ R'.X (σ.symm a) ≤ C := by
+      intro a
+      have h : R'.X (σ.symm a) = (R.X a).subgroupOf (commutator G) :=
+        congrArg (fun a => (R.X a).subgroupOf (commutator G)) (σ.apply_symm_apply a)
+      rw [h]
+      constructor
+      · exact fun h x hx => (Subgroup.mem_map_iff_mem hinj).1 (h hx)
+      · exact fun h x hx => ⟨⟨x, hU (hXU a hx)⟩, h hx, rfl⟩
+    have h1 : ∀ b ∈ R.U, ∀ x ∈ C.map (commutator G).subtype,
+        b * x * b⁻¹ ∈ C.map (commutator G).subtype := by
+      rintro b hb _ ⟨x, hx, rfl⟩
+      exact ⟨⟨b, hU hb⟩ * x * ⟨b, hU hb⟩⁻¹, hC _ (hU' ▸ hb) x hx, rfl⟩
+    have h2 : ∀ x ∈ ⁅R.U, R.U⁆, ∀ c ∈ R.U, ⁅x, c⁆ ∈ C.map (commutator G).subtype := by
+      intro x hx c hc
+      have hx' : x ∈ commutator G := hU (Subgroup.commutator_le_self _ hx)
+      have hc' : (⟨c, hU hc⟩ : commutator G) ∈ R'.U := hU' ▸ hc
+      exact ⟨⁅(⟨x, hx'⟩ : commutator G), ⟨c, hU hc⟩⁆,
+        hC' _ ((hUU ⟨x, hx'⟩).2 hx) _ hc', rfl⟩
+    rcases hroot _ h1 h2 ⟨_, hn⟩ (σ i)
+      (by
+        rw [← hE, coe_comapSimpleEquiv, ← map_mul, length_comapWeylGroupMulEquiv,
+          length_comapWeylGroupMulEquiv]
+        exact hl)
+      (fun h => hs ((Set.ext_iff.1 (T.comap_simple (commutator G).subtype hf) _).2
+        (Set.mem_preimage.2 (hconj ▸ h)))) with h | ⟨a, b, h1, h2, h⟩
+    · exact .inl fun x hx => (Subgroup.mem_map_iff_mem hinj).1 (h x hx)
+    · refine .inr ⟨σ.symm a, σ.symm b, fun h => h1 ((hXC a).2 h), fun h => h2 ((hXC b).2 h), ?_⟩
+      rw [← comapWeylGroupMulEquiv_mem_parabolic_iff hf, Set.image_pair, Equiv.apply_symm_apply,
+        Equiv.apply_symm_apply]
+      exact hconj ▸ h
 
 end RootGroups
 

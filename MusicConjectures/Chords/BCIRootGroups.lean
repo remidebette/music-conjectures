@@ -444,23 +444,54 @@ theorem full_of_card_le [Finite G] (hq : 1 < q) {L : Subgroup G}
   · obtain ⟨l, hl, c, hc, e⟩ := key x hx h1
     exact ⟨l, hl, c * b, mul_mem hc hb, by simp [e, mul_assoc]⟩
 
-/-- **(b)** Let `C` be a subgroup of `L` normalised by `B`, `w` a distance and `i` a left descent of
+variable (R) in
+/-- The elements of `BwB` are products `b n c` with `b` and `c` in `U` and `n` a representative of
+`w`. -/
+theorem exists_mul_of_mem_bruhatCell {w : T.WeylGroup} {g : G} (hg : g ∈ T.bruhatCell w) :
+    ∃ n : T.subgroupN, (n : T.WeylGroup) = w ∧ ∃ b ∈ R.U, ∃ c ∈ R.U, g = b * n * c := by
+  obtain ⟨n, hn⟩ := exists_rep w
+  obtain ⟨b, hb, c, hc, rfl⟩ := exists_of_mem_bruhatCell hn hg
+  obtain ⟨u, hu, h, hh, hN, rfl⟩ := R.exists_mul_eq hb
+  obtain ⟨u', hu', h', hh', hN', rfl⟩ := R.exists_mul_eq hc
+  have h1 : ∀ h (hh : h ∈ T.subgroupB) (hN : h ∈ T.subgroupN),
+      ((⟨h, hN⟩ : T.subgroupN) : T.WeylGroup) = 1 := fun h hh hN =>
+    (QuotientGroup.eq_one_iff _).2 ((T.mem_intersection _).2 hh)
+  refine ⟨⟨h, hN⟩ * n * ⟨h', hN'⟩, ?_, u, hu, h'⁻¹ * u' * h', ?_, ?_⟩
+  · rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, h1 h hh hN, h1 h' hh' hN', one_mul, mul_one, hn]
+  · simpa using R.conj_mem_U (inv_mem hh') hu'
+  · simp only [Subgroup.coe_mul]
+    group
+
+variable (R) in
+/-- If `L` meets `BwB`, some representative of `w` sends a conjugate of `L` by an element of `U`
+into another one. -/
+theorem Dist.exists_conj_U {L : Subgroup G} {w : T.WeylGroup} (h : Dist L w) :
+    ∃ n : T.subgroupN, (n : T.WeylGroup) = w ∧ ∃ b ∈ R.U, ∃ c ∈ R.U,
+      ∀ x ∈ conjBy L c, (n : G) * x * (n : G)⁻¹ ∈ conjBy L b := by
+  obtain ⟨g, hg, hw⟩ := h
+  obtain ⟨n, hn, b, hb, c, hc, rfl⟩ := R.exists_mul_of_mem_bruhatCell hw
+  refine ⟨n, hn, b, hb, c⁻¹, inv_mem hc, fun x hx => ?_⟩
+  rw [mem_conjBy] at hx ⊢
+  have := mul_mem (mul_mem hg hx) (inv_mem hg)
+  convert this using 1
+  group
+
+/-- **(b)** Let `C` be a subgroup of `L` normalised by `U`, `w` a distance and `i` a left descent of
 `w`, so that `-w⁻¹ α_i` is a positive root. If the `i`-panel is not full, `C` does not contain its
 root group. -/
-theorem not_forall_mem_of_dist [Finite G] (hq : 1 < q) {L C : Subgroup G}
+theorem exists_not_forall_mem_of_dist [Finite G] (hq : 1 < q) {L C : Subgroup G}
     (hL : ∀ A ≤ L, IsPGroup p A → Nat.card A ≤ Nat.card (L ⊓ R.U : Subgroup G)) (hC : C ≤ L)
-    (hCB : ∀ b ∈ T.subgroupB, ∀ x ∈ C, b * x * b⁻¹ ∈ C) {w : T.WeylGroup} (hw : Dist L w)
-    {i : T.simple} (hJ : ¬ Full T L i) {n : T.subgroupN} (hn : (n : T.WeylGroup) = i * w) :
-    ¬ ∀ x ∈ R.X i, (n : G)⁻¹ * x * n ∈ C := by
-  intro h
+    (hCU : ∀ b ∈ R.U, ∀ x ∈ C, b * x * b⁻¹ ∈ C) {w : T.WeylGroup} (hw : Dist L w)
+    {i : T.simple} (hJ : ¬ Full T L i) :
+    ∃ n : T.subgroupN, (n : T.WeylGroup) = i * w ∧ ¬ ∀ x ∈ R.X i, (n : G)⁻¹ * x * n ∈ C := by
   obtain ⟨m, hm⟩ := exists_rep (i : T.WeylGroup)
-  have hmn : ((m * n : T.subgroupN) : T.WeylGroup) = w := by
-    rw [QuotientGroup.mk_mul, hm, hn, T.simple_mul_simple_cancel_left i.2]
-  obtain ⟨b, hb, c, hc, hbc⟩ := hw.exists_conj hmn
-  refine hJ (Full.of_conjBy hb (full_of_card_le hq (card_le_conjBy hL hb) hm fun x hx => ?_))
-  have := hbc _ (hC (hCB c hc _ (h x hx)))
+  obtain ⟨n, hn, b, hb, c, hc, hbc⟩ := hw.exists_conj_U R
+  refine ⟨m⁻¹ * n, by rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hm, hn, T.inv_simple i.2],
+    fun h => hJ (Full.of_conjBy (R.U_le hb)
+      (full_of_card_le hq (card_le_conjBy hL (R.U_le hb)) hm fun x hx => ?_))⟩
+  have := hbc _ (hC (hCU c hc _ (h x hx)))
   convert this using 1
-  simp only [Subgroup.coe_mul]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   group
 
 /-- **(b)** Let `w` be a distance and `i` a left descent of `w`. If the `i`-panel is not full, then
@@ -468,7 +499,9 @@ theorem not_forall_mem_of_dist [Finite G] (hq : 1 < q) {L C : Subgroup G}
 theorem Large.exists_simple [Finite G] (hq : 1 < q) {L : Subgroup G} (hL : R.Large L)
     {w : T.WeylGroup} (hw : Dist L w) {i : T.simple} (hi : T.coxeterSystem.IsLeftDescent w i)
     (hJ : ¬ Full T L i) : ∃ k : T.simple, w⁻¹ * i * w = k ∧ ¬ R.X k ≤ L := by
-  obtain ⟨n, hn⟩ := exists_rep ((i : T.WeylGroup) * w)
+  obtain ⟨n, hn, key⟩ := exists_not_forall_mem_of_dist (C := R.part {k | R.X k ≤ L}) hq
+    (fun _ => hL.card_le) (R.part_le_iff.2 ⟨hL.V_le, fun _ hk => hk⟩)
+    (fun _ hb _ hx => R.conj_mem_part (R.U_le hb) hx) hw hJ
   have hl : T.coxeterSystem.length (n : T.WeylGroup) <
       T.coxeterSystem.length (i * (n : T.WeylGroup)) := by
     rw [hn, T.simple_mul_simple_cancel_left i.2]
@@ -477,8 +510,6 @@ theorem Large.exists_simple [Finite G] (hq : 1 < q) {L : Subgroup G} (hL : R.Lar
     rw [hn, mul_inv_rev, T.inv_simple i.2]
     simp only [mul_assoc]
     rw [T.simple_mul_simple_cancel_left i.2]
-  have key := not_forall_mem_of_dist (C := R.part {k | R.X k ≤ L}) hq (fun _ => hL.card_le)
-    (R.part_le_iff.2 ⟨hL.V_le, fun _ hk => hk⟩) (fun _ hb _ hx => R.conj_mem_part hb hx) hw hJ hn
   by_cases hs : w⁻¹ * i * w ∈ T.simple
   · exact ⟨⟨_, hs⟩, rfl, fun hk => key fun x hx =>
       R.X_le_part (i := ⟨_, hs⟩) hk (R.inv_mul_mul_mem_X hx hl hr)⟩
@@ -518,13 +549,13 @@ theorem Dist.mul_simple {L : Subgroup G} {w : T.WeylGroup} (hw : Dist L w) {i : 
   rw [e']
   exact mul_mem_bruhatCell (one_mem _) hy (inv_mem hb)
 
-/-- Let `C` be a subgroup of `L` normalised by `B`, and `M` a set of simple reflections. Suppose
+/-- Let `C` be a subgroup of `L` normalised by `U`, and `M` a set of simple reflections. Suppose
 that `C` contains the root group of each positive root whose reflection is not in the subgroup
 generated by `M`. Then all the distances are in the subgroup generated by `M` and the simple
 reflections with a full panel. -/
 theorem mem_parabolic_of_core [Finite G] (hq : 1 < q) {L C : Subgroup G}
     (hL : ∀ A ≤ L, IsPGroup p A → Nat.card A ≤ Nat.card (L ⊓ R.U : Subgroup G)) (hC : C ≤ L)
-    (hCB : ∀ b ∈ T.subgroupB, ∀ x ∈ C, b * x * b⁻¹ ∈ C) {M : Set T.simple}
+    (hCU : ∀ b ∈ R.U, ∀ x ∈ C, b * x * b⁻¹ ∈ C) {M : Set T.simple}
     (hM : ∀ (n : T.subgroupN) (i : T.simple), T.coxeterSystem.length (n : T.WeylGroup) <
       T.coxeterSystem.length (i * (n : T.WeylGroup)) →
       (n : T.WeylGroup)⁻¹ * i * n ∉ T.coxeterSystem.parabolic M →
@@ -545,8 +576,8 @@ theorem mem_parabolic_of_core [Finite G] (hq : 1 < q) {L C : Subgroup G}
       (T.coxeterSystem.mem_parabolic_of_conj_mem (K := M) fun k hk => ?_)
     by_contra hkM
     rw [T.coxeterSystem_simple] at hkM
-    obtain ⟨n, hn⟩ := exists_rep ((k : T.WeylGroup) * w⁻¹)
-    refine not_forall_mem_of_dist hq hL hC hCB hw.inv (hr k hk) hn (hM n k ?_ ?_)
+    obtain ⟨n, hn, hnot⟩ := exists_not_forall_mem_of_dist hq hL hC hCU hw.inv (hr k hk)
+    refine hnot (hM n k ?_ ?_)
     · rw [hn, T.simple_mul_simple_cancel_left k.2]
       simpa [CoxeterSystem.IsLeftDescent] using T.coxeterSystem.isLeftDescent_inv_iff.2 hk
     · rw [hn, mul_inv_rev, inv_inv, T.inv_simple k.2]
@@ -558,7 +589,7 @@ theorem Large.mem_parabolic [Finite G] (hq : 1 < q) {L : Subgroup G} (hL : R.Lar
     {w : T.WeylGroup} (hw : Dist L w) :
     w ∈ T.coxeterSystem.parabolic {i | Full T L i ∨ ¬ R.X i ≤ L} := by
   refine mem_parabolic_of_core (C := R.part {k | R.X k ≤ L}) hq (fun _ => hL.card_le)
-    (R.part_le_iff.2 ⟨hL.V_le, fun _ hk => hk⟩) (fun _ hb _ hx => R.conj_mem_part hb hx)
+    (R.part_le_iff.2 ⟨hL.V_le, fun _ hk => hk⟩) (fun _ hb _ hx => R.conj_mem_part (R.U_le hb) hx)
     (M := {i | ¬ R.X i ≤ L}) (fun n i hl hn x hx => ?_) hw
   by_cases hs : (n : T.WeylGroup)⁻¹ * i * n ∈ T.simple
   · refine R.X_le_part (i := ⟨_, hs⟩) (not_not.1 fun hk => hn ?_) (R.inv_mul_mul_mem_X hx hl rfl)

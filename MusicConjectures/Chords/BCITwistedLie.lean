@@ -25,8 +25,7 @@ endomorphism is determined by its values on the root subgroups of the simple roo
 negatives. So the two groups are isomorphic (`ChevalleyDatum.fixedPointCandidateEquiv`), and the
 statement holds, with `BCITwistedSmall.lean` for `q = 2`, for
 
-* `simplePrimeOnce_lie_twistedD`: the groups `²D_r(q)`, but for the multiples `n` of 4 if `q = 2`
-  and `r > 6`;
+* `simplePrimeOnce_lie_twistedD`: the groups `²D_r(q)`;
 * `simplePrimeOnce_lie_twistedE6`: the groups `²E₆(q)`;
 * `simplePrimeOnce_lie_trialityD4`: the groups `³D₄(q)`, but for `n = 28` if `q = 2`.
 
@@ -125,11 +124,9 @@ open TauCeti TauCeti.DynkinType
 variable {n : ℕ} (hn : AlmostSquarefree n)
 include hn
 
-/-- **The statement on the simple groups `²D_r(q)` of the classification**, but for the multiples of
-4 if `q = 2` and `r > 6`. -/
+/-- **The statement on the simple groups `²D_r(q)` of the classification.** -/
 theorem simplePrimeOnce_lie_twistedD {r : ℕ} {q : PrimePower}
-    (hv : (LieTypeIndex.twistedD r q).Valid)
-    (hq : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ = 2 → 4 ∣ n → r ≤ 6) :
+    (hv : (LieTypeIndex.twistedD r q).Valid) :
     SimplePrimeOnce (ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
   let d : TypeTwistedDLieIndex := ⟨⟨_, hv⟩, by simp⟩
   have hr : 4 ≤ r := d.toTypeDDiagramLieIndex.four_le_rank
@@ -146,7 +143,7 @@ theorem simplePrimeOnce_lie_twistedD {r : ℕ} {q : PrimePower}
   have h : SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ d.val.characteristic
       d.val.fieldExponent d.val.Closure)) n := by
     by_cases h2 : d.val.characteristic ^ d.val.fieldExponent = 2 ∧ 4 ∣ n
-    · exact simplePrimeOnce_twistedD_two hr (hq (hpk.trans h2.1) h2.2) horth h2.1 hn h2.2
+    · exact simplePrimeOnce_twistedD_two hr horth h2.1 hn h2.2
     · exact simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
         (K := d.val.Closure) (by simp) (by simp)
         (.inl (nodes_twisted ht hσ _ _ _ horth h1 (i := (⟨2, by omega⟩ : Fin r))
@@ -197,7 +194,7 @@ theorem simplePrimeOnce_lie_twistedE6 {q : PrimePower}
   have h : SimplePrimeOnce (FixedPointCandidate (twistedPoints ht hσ d.val.characteristic
       d.val.fieldExponent d.val.Closure)) n := by
     by_cases h2 : d.val.characteristic ^ d.val.fieldExponent = 2 ∧ 4 ∣ n
-    · exact simplePrimeOnce_twistedE6_two horth h2.1 hn h2.2
+    · exact simplePrimeOnce_twistedE6_two horth h2.1 hn
     · exact simplePrimeOnce_twisted ht hσ d.val.characteristic d.val.fieldExponent horth h1
         (K := d.val.Closure) (by simp) (by simp)
         (.inl (nodes_twisted ht hσ _ _ _ horth h1 (i := (1 : Fin 6)) (j := (3 : Fin 6))

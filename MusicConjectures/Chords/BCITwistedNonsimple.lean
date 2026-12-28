@@ -274,9 +274,9 @@ theorem twistedPoints_orbitProd {α : Fin t.numRoots}
 
 variable (ht hσ p k K) in
 /-- The brackets of the parts of fixed vectors on an orbit of roots of height `a` and on an orbit of
-simple roots. -/
-def bracketSet (a : ℤ) : Set (Fin t.numRoots → K) :=
-  {w | ∃ α β f g, (t.simplyConnectedBase ht).height α = a ∧
+simple roots, for the orbits of the roots `α` and `β` with `Q α β`. -/
+def bracketSet (Q : Fin t.numRoots → Fin t.numRoots → Prop) (a : ℤ) : Set (Fin t.numRoots → K) :=
+  {w | ∃ α β f g, Q α β ∧ (t.simplyConnectedBase ht).height α = a ∧
     (t.simplyConnectedBase ht).height β = 1 ∧ twistedCoord ht hσ p k K f = f ∧
     twistedCoord ht hσ p k K g = g ∧ w = ChevalleyDatum.layerBracket ht K
       (orbitPart ht hσ K α f) (orbitPart ht hσ K β g)}
@@ -298,14 +298,32 @@ theorem twistedCoord_layerBracket (hG : t ≠ G2) {α β : Fin t.numRoots}
     map_commutatorElement, twistedPoints_orbitProd horth hα hf,
     twistedPoints_orbitProd horth (by omega) hg]
 
-/-- The coordinates of a fixed point are sums of brackets. -/
-theorem mem_closure_bracketSet [IsAlgClosed K] (hq : 1 < p ^ k) (hs : t.IsSimplyLaced)
-    (hG : t ≠ G2) {a : ℤ} (ha : 1 ≤ a) {f : Fin t.numRoots → K}
-    (hf : twistedCoord ht hσ p k K f = f)
-    (hsupp : ∀ γ, (t.simplyConnectedBase ht).height γ ≠ a + 1 → f γ = 0) :
-    f ∈ AddSubgroup.closure (bracketSet ht hσ p k K a) := by
-  classical
+omit horth in
+/-- A root of height more than 1 is the sum of a root and of a simple root. -/
+theorem exists_height_root_eq_add {γ : Fin t.numRoots}
+    (hγ : 1 < (t.simplyConnectedBase ht).height γ) :
+    ∃ α β, (t.simplyConnectedBase ht).height γ = (t.simplyConnectedBase ht).height α + 1 ∧
+      (t.simplyConnectedBase ht).height β = 1 ∧ (t.simplyConnectedRootDatum ht).root γ =
+        (t.simplyConnectedRootDatum ht).root α + (t.simplyConnectedRootDatum ht).root β := by
   have := t.isReduced_simplyConnectedRootDatum ht
+  obtain ⟨j, hj, i, hi, e⟩ := exists_isPos_root_eq_add_of_notMem_support
+    (b := t.simplyConnectedBase ht) (i := γ)
+    ((t.simplyConnectedBase ht).isPos_iff.2 (by omega)) (fun h => by
+      have := (t.simplyConnectedBase ht).height_one_of_mem_support h
+      omega)
+  have h1 := (t.simplyConnectedBase ht).height_one_of_mem_support hj
+  exact ⟨i, j, h1 ▸ (t.simplyConnectedBase ht).height_add e, h1, e⟩
+
+/-- The coordinates of a fixed point are sums of brackets, for orbits which give each of its
+roots. -/
+theorem mem_closure_bracketSet [IsAlgClosed K] (hq : 1 < p ^ k) (hs : t.IsSimplyLaced)
+    (hG : t ≠ G2) {Q : Fin t.numRoots → Fin t.numRoots → Prop} {a : ℤ} (ha : 1 ≤ a)
+    {f : Fin t.numRoots → K} (hf : twistedCoord ht hσ p k K f = f)
+    (hsupp : ∀ γ, f γ ≠ 0 → ∃ α β, Q α β ∧ (t.simplyConnectedBase ht).height α = a ∧
+      (t.simplyConnectedBase ht).height β = 1 ∧ (t.simplyConnectedRootDatum ht).root γ =
+        (t.simplyConnectedRootDatum ht).root α + (t.simplyConnectedRootDatum ht).root β) :
+    f ∈ AddSubgroup.closure (bracketSet ht hσ p k K Q a) := by
+  classical
   have hp1 : p ≠ 1 := by rintro rfl; simp at hq
   have hk : k ≠ 0 := by rintro rfl; simp at hq
   have hprime : p.Prime := (expChar_is_prime_or_one K p).resolve_right hp1
@@ -317,26 +335,26 @@ theorem mem_closure_bracketSet [IsAlgClosed K] (hq : 1 < p ^ k) (hs : t.IsSimply
     (fun c hc w hw => ?_) ?_ hf
   · induction hw using AddSubgroup.closure_induction with
     | mem w hw =>
-      obtain ⟨α, β, f, g, hα, hβ, hf, hg, rfl⟩ := hw
+      obtain ⟨α, β, f, g, hQ, hα, hβ, hf, hg, rfl⟩ := hw
       exact twistedCoord_layerBracket horth hG (by omega) hβ hf hg
     | zero => exact map_zero _
     | add x y _ _ hx hy => rw [map_add, hx, hy]
     | neg x _ hx => rw [map_neg, hx]
   · induction hw using AddSubgroup.closure_induction with
     | mem w hw =>
-      obtain ⟨α, β, f, g, hα, hβ, hf, hg, rfl⟩ := hw
-      refine AddSubgroup.subset_closure ⟨α, β, c • f, g, hα, hβ, ?_, hg, ?_⟩
+      obtain ⟨α, β, f, g, hQ, hα, hβ, hf, hg, rfl⟩ := hw
+      refine AddSubgroup.subset_closure ⟨α, β, c • f, g, hQ, hα, hβ, ?_, hg, ?_⟩
       · rw [LinearMap.map_smulₛₗ, hc, hf]
       · rw [map_smul, ChevalleyDatum.layerBracket_smul_left]
     | zero => rw [smul_zero]; exact zero_mem _
     | add x y _ _ hx hy => rw [smul_add]; exact add_mem hx hy
     | neg x _ hx => rw [smul_neg]; exact neg_mem hx
   · set S := Submodule.span K
-      (AddSubgroup.closure (bracketSet ht hσ p k K a) : Set (Fin t.numRoots → K))
-    have key : ∀ α β, (t.simplyConnectedBase ht).height α = a →
+      (AddSubgroup.closure (bracketSet ht hσ p k K Q a) : Set (Fin t.numRoots → K))
+    have key : ∀ α β, Q α β → (t.simplyConnectedBase ht).height α = a →
         (t.simplyConnectedBase ht).height β = 1 → ∀ f g, ChevalleyDatum.layerBracket ht K
           (orbitPart ht hσ K α f) (orbitPart ht hσ K β g) ∈ S := by
-      intro α β hα hβ f g
+      intro α β hQ hα hβ f g
       have hf : f ∈ Submodule.span K (fixedPoints (twistedCoord ht hσ p k K)) := htop ▸ trivial
       have hg : g ∈ Submodule.span K (fixedPoints (twistedCoord ht hσ p k K)) := htop ▸ trivial
       induction hf using Submodule.span_induction with
@@ -344,7 +362,7 @@ theorem mem_closure_bracketSet [IsAlgClosed K] (hq : 1 < p ^ k) (hs : t.IsSimply
         induction hg using Submodule.span_induction with
         | mem g hg =>
           exact Submodule.subset_span
-            (AddSubgroup.subset_closure ⟨α, β, f, g, hα, hβ, hf, hg, rfl⟩)
+            (AddSubgroup.subset_closure ⟨α, β, f, g, hQ, hα, hβ, hf, hg, rfl⟩)
         | zero => rw [map_zero, ChevalleyDatum.layerBracket_zero_right]; exact zero_mem _
         | add x y _ _ hx hy =>
           rw [map_add, ChevalleyDatum.layerBracket_add_right]; exact add_mem hx hy
@@ -364,22 +382,107 @@ theorem mem_closure_bracketSet [IsAlgClosed K] (hq : 1 < p ^ k) (hs : t.IsSimply
       · simp [orbitPart, Pi.single_eq_of_ne h]
     rw [← Finset.univ_sum_single f]
     refine sum_mem fun γ _ => ?_
-    by_cases hγ : (t.simplyConnectedBase ht).height γ = a + 1
-    swap
-    · rw [hsupp γ hγ, Pi.single_zero]; exact zero_mem _
-    obtain ⟨j, hj, i, hi, e⟩ := exists_isPos_root_eq_add_of_notMem_support
-      (b := t.simplyConnectedBase ht) (i := γ)
-      ((t.simplyConnectedBase ht).isPos_iff.2 (by omega)) (fun h => by
-        have := (t.simplyConnectedBase ht).height_one_of_mem_support h
-        omega)
-    have h1 := (t.simplyConnectedBase ht).height_one_of_mem_support hj
-    have h2 := (t.simplyConnectedBase ht).height_add e
+    by_cases hγ : f γ = 0
+    · rw [hγ, Pi.single_zero]; exact zero_mem _
+    obtain ⟨i, j, hQ, h1, h2, e⟩ := hsupp γ hγ
     have hN := structureConstant_ne_zero_of_isSimplyLaced hs K e
-    have := key i j (by omega) h1 (Pi.single i 1)
+    have := key i j hQ h1 h2 (Pi.single i 1)
       (Pi.single j (((t.structureConstant ht i j : ℤ) : K)⁻¹ * f γ))
     rw [hpart, hpart, ChevalleyDatum.layerBracket_single _ _ e, one_mul,
       mul_inv_cancel_left₀ hN] at this
     exact this
+
+/-- The commutator of the elements of two orbits: its coordinates are the bracket. -/
+theorem commutatorElement_orbitProd (hG : t ≠ G2) {a : ℤ} (ha : 1 ≤ a) {α β : Fin t.numRoots}
+    (hα : (t.simplyConnectedBase ht).height α = a) (hβ : (t.simplyConnectedBase ht).height β = 1)
+    {f g : Fin t.numRoots → K} (hf : twistedCoord ht hσ p k K f = f)
+    (hg : twistedCoord ht hσ p k K g = g) :
+    twistedPoints ht hσ p k K ⁅orbitProd ht hσ K α f, orbitProd ht hσ K β g⁆ =
+        ⁅orbitProd ht hσ K α f, orbitProd ht hσ K β g⁆ ∧
+      ⁅orbitProd ht hσ K α f, orbitProd ht hσ K β g⁆ ∈ (t.scChevalleyDatum ht).layer K (a + 1) ∧
+      ChevalleyDatum.layerCoord hG (by omega : 1 ≤ a + 1)
+        ⁅orbitProd ht hσ K α f, orbitProd ht hσ K β g⁆ =
+          ChevalleyDatum.layerBracket ht K (orbitPart ht hσ K α f) (orbitPart ht hσ K β g) := by
+  have hx := orbitProd_mem_layer (ht := ht) (hσ := hσ) (K := K) α f
+  have hy := orbitProd_mem_layer (ht := ht) (hσ := hσ) (K := K) β g
+  rw [hα] at hx
+  rw [hβ] at hy
+  refine ⟨?_, ChevalleyDatum.commutatorElement_mem_layer hG ha hx hy, ?_⟩
+  · rw [map_commutatorElement, twistedPoints_orbitProd horth (by omega) hf,
+      twistedPoints_orbitProd horth (by omega) hg]
+  · rw [ChevalleyDatum.layerCoord_commutatorElement hG ha hx hy, layerCoord_orbitProd hG ha hα,
+      layerCoord_orbitProd hG le_rfl hβ]
+
+omit horth in
+/-- One step down the layers: a fixed point of a layer is in `L` if `L` contains the fixed points of
+the next layer, and fixed points whose coordinates generate those of the given one. -/
+theorem mem_of_layerCoord_mem_closure (hG : t ≠ G2)
+    {L : Subgroup ((t.scChevalleyDatum ht).points K)} {a : ℤ} (ha : 1 ≤ a + 1)
+    {S : Set (Fin t.numRoots → K)}
+    (hS : ∀ w ∈ S, ∃ z ∈ L, twistedPoints ht hσ p k K z = z ∧
+      z ∈ (t.scChevalleyDatum ht).layer K (a + 1) ∧ ChevalleyDatum.layerCoord hG ha z = w)
+    (hL : ∀ g ∈ (t.scChevalleyDatum ht).layer K (a + 1 + 1), twistedPoints ht hσ p k K g = g →
+      g ∈ L)
+    {g : (t.scChevalleyDatum ht).points K} (hg : g ∈ (t.scChevalleyDatum ht).layer K (a + 1))
+    (hF : twistedPoints ht hσ p k K g = g)
+    (hmem : ChevalleyDatum.layerCoord hG ha g ∈ AddSubgroup.closure S) : g ∈ L := by
+  obtain ⟨z, hzL, hzF, hz, hzg⟩ : ∃ z ∈ L, twistedPoints ht hσ p k K z = z ∧
+      z ∈ (t.scChevalleyDatum ht).layer K (a + 1) ∧
+      ChevalleyDatum.layerCoord hG ha z = ChevalleyDatum.layerCoord hG ha g := by
+    generalize ChevalleyDatum.layerCoord hG ha g = w at hmem
+    induction hmem using AddSubgroup.closure_induction with
+    | mem w hw => exact hS w hw
+    | zero => exact ⟨1, one_mem _, map_one _, one_mem _, ChevalleyDatum.layerCoord_one hG ha⟩
+    | add x y _ _ hx hy =>
+      obtain ⟨u, h1, h2, h3, rfl⟩ := hx
+      obtain ⟨v, h1', h2', h3', rfl⟩ := hy
+      exact ⟨u * v, mul_mem h1 h1', by rw [map_mul, h2, h2'], mul_mem h3 h3',
+        ChevalleyDatum.layerCoord_mul hG ha h3 h3'⟩
+    | neg x _ hx =>
+      obtain ⟨u, h1, h2, h3, rfl⟩ := hx
+      exact ⟨u⁻¹, inv_mem h1, by rw [map_inv, h2], inv_mem h3,
+        ChevalleyDatum.layerCoord_inv hG ha h3⟩
+  have h1 : z⁻¹ * g ∈ (t.scChevalleyDatum ht).layer K (a + 1 + 1) := by
+    rw [← ChevalleyDatum.layerCoord_eq_zero_iff hG ha (mul_mem (inv_mem hz) hg),
+      ChevalleyDatum.layerCoord_mul hG ha (inv_mem hz) hg,
+      ChevalleyDatum.layerCoord_inv hG ha hz, hzg, neg_add_cancel]
+  simpa using mul_mem hzL (hL _ h1 (by rw [map_mul, map_inv, hzF, hF]))
+
+/-- A subgroup contains the fixed points of a layer if it contains elements whose coordinates are
+the brackets, from this layer on. -/
+theorem mem_of_mem_layer_succ [IsAlgClosed K] (hq : 1 < p ^ k) (hs : t.IsSimplyLaced)
+    (hG : t ≠ G2) {L : Subgroup ((t.scChevalleyDatum ht).points K)} {a₀ : ℤ} (ha₀ : 1 ≤ a₀)
+    (hL : ∀ a (ha : a₀ ≤ a), ∀ w ∈ bracketSet ht hσ p k K (fun _ _ => True) a, ∃ z ∈ L,
+      twistedPoints ht hσ p k K z = z ∧ z ∈ (t.scChevalleyDatum ht).layer K (a + 1) ∧
+        ChevalleyDatum.layerCoord hG (by omega : 1 ≤ a + 1) z = w)
+    {g : (t.scChevalleyDatum ht).points K} (hg : g ∈ (t.scChevalleyDatum ht).layer K (a₀ + 1))
+    (hF : twistedPoints ht hσ p k K g = g) : g ∈ L := by
+  obtain ⟨N, hN⟩ : ∃ N, (t.scChevalleyDatum ht).layer K N = ⊥ := by
+    obtain ⟨M, hM⟩ := (Set.finite_range (t.simplyConnectedBase ht).height).bddAbove
+    exact ⟨M + 1, ChevalleyDatum.layer_eq_bot fun γ => Int.lt_add_one_iff.2 (hM ⟨γ, rfl⟩)⟩
+  suffices ∀ (n : ℕ) (a : ℤ), a₀ ≤ a → N - a ≤ n → ∀ g ∈ (t.scChevalleyDatum ht).layer K (a + 1),
+      twistedPoints ht hσ p k K g = g → g ∈ L from
+    this (N - a₀).toNat a₀ le_rfl (by omega) g hg hF
+  intro n
+  induction n with
+  | zero =>
+    intro a _ hN' g hg _
+    have := ChevalleyDatum.layer_mono (h := N) (by omega) hg
+    rw [hN, Subgroup.mem_bot] at this
+    exact this ▸ one_mem _
+  | succ n ih =>
+    intro a ha hN' g hg hF
+    have ha' : 1 ≤ a + 1 := by omega
+    refine mem_of_layerCoord_mem_closure hG ha' (hL a ha)
+      (ih (a + 1) (by omega) (by push_cast at hN'; omega)) hg hF
+      (mem_closure_bracketSet horth hq hs hG (ha₀.trans ha)
+        (by rw [← layerCoord_twistedPoints (hσ := hσ) (p := p) (k := k) hG ha' hg, hF])
+        fun γ hγ => ?_)
+    have h1 : (t.simplyConnectedBase ht).height γ = a + 1 := by
+      by_contra h
+      exact hγ (ChevalleyDatum.layerCoord_apply_eq_zero hG ha' g h)
+    obtain ⟨α, β, h2, h3, e⟩ := exists_height_root_eq_add (ht := ht) (γ := γ) (by omega)
+    exact ⟨α, β, trivial, by omega, h3, e⟩
 
 /-! ### The commutators in a subgroup of index at most 2 -/
 
@@ -392,10 +495,11 @@ theorem exists_mem_layerCoord_eq_layerBracket (hG : t ≠ G2)
     (hL : ⁅T, T⁆ ≤ L)
     (hT' : (∀ x ∈ (t.scChevalleyDatum ht).layer K 1, twistedPoints ht hσ p k K x = x → x ∈ T) ∨
       ∃ s : K, iterateFrobenius K p k s = s ∧ s ≠ 0 ∧ 1 + s ≠ 0)
-    {a : ℤ} (ha : 1 ≤ a) {w : Fin t.numRoots → K} (hw : w ∈ bracketSet ht hσ p k K a) :
+    {a : ℤ} (ha : 1 ≤ a) {w : Fin t.numRoots → K}
+    (hw : w ∈ bracketSet ht hσ p k K (fun _ _ => True) a) :
     ∃ z ∈ L, twistedPoints ht hσ p k K z = z ∧ z ∈ (t.scChevalleyDatum ht).layer K (a + 1) ∧
       ChevalleyDatum.layerCoord hG (by omega : 1 ≤ a + 1) z = w := by
-  obtain ⟨α, β, f, g, hα, hβ, hf, hg, rfl⟩ := hw
+  obtain ⟨α, β, f, g, hQ, hα, hβ, hf, hg, rfl⟩ := hw
   -- the elements of the two orbits
   have hfix : ∀ {f : Fin t.numRoots → K}, twistedCoord ht hσ p k K f = f → ∀ c : K,
       iterateFrobenius K p k c = c → twistedCoord ht hσ p k K (c • f) = c • f := by
@@ -428,16 +532,11 @@ theorem exists_mem_layerCoord_eq_layerBracket (hG : t ≠ G2)
         ChevalleyDatum.layerCoord hG (by omega : 1 ≤ a + 1) z = ChevalleyDatum.layerBracket ht K
           (orbitPart ht hσ K α f) (orbitPart ht hσ K β g) := by
     intro c d hc hd hcd hmem
-    have hx := orbitProd_mem_layer (ht := ht) (hσ := hσ) (K := K) α (c • f)
-    have hy := orbitProd_mem_layer (ht := ht) (hσ := hσ) (K := K) β (d • g)
-    rw [hα] at hx
-    rw [hβ] at hy
-    refine ⟨_, hmem, ?_, ChevalleyDatum.commutatorElement_mem_layer hG ha hx hy, ?_⟩
-    · rw [map_commutatorElement, (hpt hα1 hf c hc).2, (hpt hβ1 hg d hd).2]
-    · rw [ChevalleyDatum.layerCoord_commutatorElement hG ha hx hy, layerCoord_orbitProd hG ha hα,
-        layerCoord_orbitProd hG le_rfl hβ, map_smul, map_smul,
-        ChevalleyDatum.layerBracket_smul_left, ChevalleyDatum.layerBracket_smul_right, smul_smul,
-        hcd, one_smul]
+    obtain ⟨h1, h2, h3⟩ := commutatorElement_orbitProd horth hG ha hα hβ (hfix hf c hc)
+      (hfix hg d hd)
+    refine ⟨_, hmem, h1, h2, h3.trans ?_⟩
+    rw [map_smul, map_smul, ChevalleyDatum.layerBracket_smul_left,
+      ChevalleyDatum.layerBracket_smul_right, smul_smul, hcd, one_smul]
   by_cases hall : ∀ c : K, iterateFrobenius K p k c = c → orbitProd ht hσ K β (c • g) ∈ T
   · obtain ⟨s, hs, hs0, hsT⟩ := hex hα1 hf
     have hs' : iterateFrobenius K p k s⁻¹ = s⁻¹ := by rw [map_inv₀, hs]
@@ -472,49 +571,9 @@ theorem mem_of_mem_layer_two [IsAlgClosed K] (hq : 1 < p ^ k) (hs : t.IsSimplyLa
     (hT' : (∀ x ∈ (t.scChevalleyDatum ht).layer K 1, twistedPoints ht hσ p k K x = x → x ∈ T) ∨
       ∃ s : K, iterateFrobenius K p k s = s ∧ s ≠ 0 ∧ 1 + s ≠ 0)
     {g : (t.scChevalleyDatum ht).points K} (hg : g ∈ (t.scChevalleyDatum ht).layer K 2)
-    (hF : twistedPoints ht hσ p k K g = g) : g ∈ L := by
-  obtain ⟨N, hN⟩ : ∃ N, (t.scChevalleyDatum ht).layer K N = ⊥ := by
-    obtain ⟨M, hM⟩ := (Set.finite_range (t.simplyConnectedBase ht).height).bddAbove
-    exact ⟨M + 1, ChevalleyDatum.layer_eq_bot fun γ => Int.lt_add_one_iff.2 (hM ⟨γ, rfl⟩)⟩
-  suffices ∀ (n : ℕ) (a : ℤ), 1 ≤ a → N - a ≤ n → ∀ g ∈ (t.scChevalleyDatum ht).layer K (a + 1),
-      twistedPoints ht hσ p k K g = g → g ∈ L from
-    this (N - 1).toNat 1 le_rfl (by omega) g hg hF
-  intro n
-  induction n with
-  | zero =>
-    intro a _ hN' g hg _
-    have := ChevalleyDatum.layer_mono (h := N) (by omega) hg
-    rw [hN, Subgroup.mem_bot] at this
-    exact this ▸ one_mem _
-  | succ n ih =>
-    intro a ha hN' g hg hF
-    have ha' : 1 ≤ a + 1 := by omega
-    obtain ⟨z, hzL, hzF, hz, hzg⟩ : ∃ z ∈ L, twistedPoints ht hσ p k K z = z ∧
-        z ∈ (t.scChevalleyDatum ht).layer K (a + 1) ∧
-        ChevalleyDatum.layerCoord hG ha' z = ChevalleyDatum.layerCoord hG ha' g := by
-      have hmem := mem_closure_bracketSet horth hq hs hG ha
-        (f := ChevalleyDatum.layerCoord hG ha' g)
-        (by rw [← layerCoord_twistedPoints (hσ := hσ) (p := p) (k := k) hG ha' hg, hF])
-        (fun γ hγ => ChevalleyDatum.layerCoord_apply_eq_zero hG ha' g hγ)
-      generalize ChevalleyDatum.layerCoord hG ha' g = w at hmem
-      induction hmem using AddSubgroup.closure_induction with
-      | mem w hw => exact exists_mem_layerCoord_eq_layerBracket horth hG hT hL hT' ha hw
-      | zero => exact ⟨1, one_mem _, map_one _, one_mem _, ChevalleyDatum.layerCoord_one hG ha'⟩
-      | add x y _ _ hx hy =>
-        obtain ⟨u, h1, h2, h3, rfl⟩ := hx
-        obtain ⟨v, h1', h2', h3', rfl⟩ := hy
-        exact ⟨u * v, mul_mem h1 h1', by rw [map_mul, h2, h2'], mul_mem h3 h3',
-          ChevalleyDatum.layerCoord_mul hG ha' h3 h3'⟩
-      | neg x _ hx =>
-        obtain ⟨u, h1, h2, h3, rfl⟩ := hx
-        exact ⟨u⁻¹, inv_mem h1, by rw [map_inv, h2], inv_mem h3,
-          ChevalleyDatum.layerCoord_inv hG ha' h3⟩
-    have h1 : z⁻¹ * g ∈ (t.scChevalleyDatum ht).layer K (a + 1 + 1) := by
-      rw [← ChevalleyDatum.layerCoord_eq_zero_iff hG ha' (mul_mem (inv_mem hz) hg),
-        ChevalleyDatum.layerCoord_mul hG ha' (inv_mem hz) hg,
-        ChevalleyDatum.layerCoord_inv hG ha' hz, hzg, neg_add_cancel]
-    have h2 := ih (a + 1) ha' (by push_cast at hN'; omega) _ h1 (by rw [map_mul, map_inv, hzF, hF])
-    simpa using mul_mem hzL h2
+    (hF : twistedPoints ht hσ p k K g = g) : g ∈ L :=
+  mem_of_mem_layer_succ horth hq hs hG le_rfl (fun _ ha _ hw =>
+    exists_mem_layerCoord_eq_layerBracket horth hG hT hL hT' ha hw) hg hF
 
 end Orthogonal
 

@@ -280,6 +280,7 @@ public import MusicConjectures.Chords.BCITwistedNonsimple
 public import MusicConjectures.Chords.BCITwistedOrder
 public import MusicConjectures.Chords.BCITwistedRootGroups
 public import MusicConjectures.Chords.BCITwistedSmall
+public import MusicConjectures.Chords.BCITwistedTwo
 public import MusicConjectures.Chords.BCITwistedWeyl
 public import MusicConjectures.Chords.BCICellCount
 public import MusicConjectures.Chords.BCISylowAutomorphism

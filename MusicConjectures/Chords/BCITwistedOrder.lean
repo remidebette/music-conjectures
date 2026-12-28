@@ -161,21 +161,27 @@ theorem coe_twistedHeight (w) (i : Fin t.rank) :
   rw [RootPairing.weylGroup_apply_root, weightDegree_root, height_rationalBase]
   rfl
 
-theorem twistedHeight_eq_of_sameCycle (w) {i j : Fin t.rank} (h : σ.SameCycle i j) :
-    twistedHeight ht hσ p k K horth hq w i = twistedHeight ht hσ p k K horth hq w j := by
-  refine h.apply_eq_of_apply_eq (f := twistedHeight ht hσ p k K horth hq w) fun i => ?_
-  rw [twistedHeight, twistedHeight,
-    ← height_diagramRootPerm ht hσ (RootPairing.weylGroupToPerm _ _ (t.simpleIndex ht i))]
-  congr 1
+/-- The fixed elements of the Weyl group commute with the symmetry, on the roots. -/
+theorem diagramRootPerm_weylGroupToPerm (w) (γ : Fin t.numRoots) :
+    t.diagramRootPerm ht hσ ((t.simplyConnectedRootDatum ht).weylGroupToPerm
+      (twistedWeylHom ht hσ p k K horth hq w)⁻¹ γ) =
+        (t.simplyConnectedRootDatum ht).weylGroupToPerm
+          (twistedWeylHom ht hσ p k K horth hq w)⁻¹ (t.diagramRootPerm ht hσ γ) := by
   have h1 : (t.diagramAut ht hσ).weylGroupEquiv (twistedWeylHom ht hσ p k K horth hq w)⁻¹ =
       (twistedWeylHom ht hσ p k K horth hq w)⁻¹ := by
     rw [map_inv, weylGroupEquiv_twistedWeylHom]
   have h2 := RootPairing.Equiv.weylGroupToPerm_weylGroupEquiv (t.diagramAut ht hσ)
     (twistedWeylHom ht hσ p k K horth hq w)⁻¹
   rw [h1, diagramAut_indexEquiv] at h2
-  conv_lhs => rw [h2]
-  rw [Equiv.permCongr_apply,
-    (Equiv.symm_apply_eq _).2 (diagramRootPerm_simpleIndex ht hσ i).symm]
+  conv_rhs => rw [h2]
+  rw [Equiv.permCongr_apply, Equiv.symm_apply_apply]
+
+theorem twistedHeight_eq_of_sameCycle (w) {i j : Fin t.rank} (h : σ.SameCycle i j) :
+    twistedHeight ht hσ p k K horth hq w i = twistedHeight ht hσ p k K horth hq w j := by
+  refine h.apply_eq_of_apply_eq (f := twistedHeight ht hσ p k K horth hq w) fun i => ?_
+  rw [twistedHeight, twistedHeight,
+    ← height_diagramRootPerm ht hσ (RootPairing.weylGroupToPerm _ _ (t.simpleIndex ht i)),
+    diagramRootPerm_weylGroupToPerm, diagramRootPerm_simpleIndex]
 
 theorem twistedHeight_pos_iff (w) (i : ((t.scChevalleyDatum ht).elementaryTitsSystem K).simple) :
     0 < twistedHeight ht hσ p k K horth hq w ((t.scChevalleyDatum ht).simpleNode K i) ↔

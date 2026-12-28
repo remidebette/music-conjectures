@@ -72,18 +72,20 @@ theorem mem_twistedRootGroups_U_iff (x) : x ∈ (twistedRootGroups ht hσ p k K 
   ((foldedRootGroups ht hσ p k K horth hq).mem_U_iff x).trans
     (ChevalleyDatum.mem_U_iff (t.scChevalleyDatum ht) K _)
 
-theorem twistedVal_mem_layer_two {x} (hx : x ∈ (twistedRootGroups ht hσ p k K horth hq).V) :
+theorem mem_twistedRootGroups_V_iff (x) : x ∈ (twistedRootGroups ht hσ p k K horth hq).V ↔
     twistedVal ht hσ p k K x ∈ (t.scChevalleyDatum ht).layer K 2 := by
-  refine (t.scChevalleyDatum ht).subsystemPoints_mono (fun γ hγ => ?_) K hx
-  have h1 : γ ∈ posRoots (t.rationalRootSystem ht) (t.rationalBase ht) := hγ.1
-  have h2 : 0 < (t.simplyConnectedBase ht).height γ := by
-    rw [← height_rationalBase]
-    exact (t.rationalBase ht).isPos_iff.1 (by simpa using h1)
-  have h3 : (t.simplyConnectedBase ht).height γ ≠ 1 := fun h => hγ.2 (by
-    rw [← height_rationalBase] at h
-    exact (t.rationalBase ht).height_eq_one_iff.1 h)
-  change 2 ≤ (t.simplyConnectedBase ht).height γ
-  omega
+  have h : posRoots (t.rationalRootSystem ht) (t.rationalBase ht) \ (t.rationalBase ht).support =
+      {γ | 2 ≤ (t.simplyConnectedBase ht).height γ} := by
+    ext γ
+    have h1 : γ ∈ ((t.rationalBase ht).support : Set (Fin t.numRoots)) ↔
+        (t.simplyConnectedBase ht).height γ = 1 := by
+      rw [← height_rationalBase]
+      exact (t.rationalBase ht).height_eq_one_iff.symm
+    rw [Set.mem_sdiff, ChevalleyDatum.mem_posRoots_iff_height_pos, h1, Set.mem_ofPred_eq]
+    omega
+  change twistedVal ht hσ p k K x ∈ (t.scChevalleyDatum ht).subsystemPoints _ K ↔ _
+  rw [h]
+  rfl
 
 /-- The group `V` is in the subgroups that contain the commutators of a subgroup `T` of index at
 most 2 of `U`, with `T = U` if `q = 2`. -/
@@ -99,7 +101,8 @@ theorem twistedRootGroups_V_le (hs : t.IsSimplyLaced) (hG : t ≠ G2)
   have hinj := twistedVal_injective ht hσ p k K
   refine (Subgroup.mem_map_iff_mem hinj).1 (mem_of_mem_layer_two (hσ := hσ) (p := p) (k := k)
     horth hq hs hG (T := T.map (twistedVal ht hσ p k K)) ?_ ?_ ?_
-    (twistedVal_mem_layer_two ht hσ p k K horth hq hx) (twistedPoints_twistedVal ht hσ p k K x))
+    ((mem_twistedRootGroups_V_iff ht hσ p k K horth hq x).1 hx)
+    (twistedPoints_twistedVal ht hσ p k K x))
   · intro a ha ha' haT b hb hb' hbT
     obtain ⟨a, rfl⟩ := exists_twistedVal_eq ht hσ p k K ha'
     obtain ⟨b, rfl⟩ := exists_twistedVal_eq ht hσ p k K hb'
@@ -192,6 +195,25 @@ theorem not_dvd_relIndex_twistedRootGroups_U [Fact p.Prime] :
     rw [← pow_succ, Nat.sub_add_cancel (Nat.one_le_pow _ _ hp.pos), h1, one_mul]
   rw [map_pow, ← hs, ← map_pow, h2, map_one, map_one]
 
+/-- The derived group of the fixed points is perfect and not trivial. -/
+theorem isPerfect_and_nontrivial_commutator_twisted (hs : t.IsSimplyLaced) (hG : t ≠ G2)
+    [Nontrivial (twistedTitsSystem ht hσ p k K horth hq).simple] :
+    Group.IsPerfect (commutator (fixedSubgroup (twistedEnd ht hσ p k K))) ∧
+      Nontrivial (commutator (fixedSubgroup (twistedEnd ht hσ p k K))) := by
+  have hirr : (twistedTitsSystem ht hσ p k K horth hq).IsIrreducible :=
+    (twistedFixedPointData ht hσ p k K horth hq).isIrreducible_fixedPoints
+      ((t.scChevalleyDatum ht).isIrreducible_elementaryTitsSystem K)
+  let R := twistedRootGroups ht hσ p k K horth hq
+  have hVU : R.V ≤ ⁅R.U, R.U⁆ := twistedRootGroups_V_le_commutator ht hσ p k K horth hq hs hG
+  have hc := fun x hx y hy => mul_comm_of_mem_twisted ht hσ p k K horth hq (x := x) (y := y) hx hy
+  refine ⟨R.isPerfect_commutator hVU hirr.exists_mul_ne hq hc, ?_⟩
+  obtain ⟨a⟩ := (inferInstance :
+    Nontrivial (twistedTitsSystem ht hσ p k K horth hq).simple).to_nonempty
+  obtain ⟨x, hx, h1⟩ := R.exists_mem_X_ne_one hq a
+  have hxU : x ∈ R.U := R.part_univ ▸ R.X_le_part (Set.mem_univ a) hx
+  have := R.normalClosure_eq_commutator hVU hirr.exists_mul_ne hq hc
+  exact ⟨⟨x, this ▸ Subgroup.subset_normalClosure hxU⟩, 1, fun h => h1 (congrArg Subtype.val h)⟩
+
 open OrbitCover.Squarefree
 
 /-- **The statement on the simple group of the fixed points**, for a symmetry `σ` of the diagram of
@@ -228,13 +250,7 @@ theorem simplePrimeOnce_twisted {K : Type} [Field K] [ExpChar K p] [IsAlgClosed 
   have hc : ∀ s ∈ S.subgroupB ⊓ S.subgroupN, ∀ t ∈ S.subgroupB ⊓ S.subgroupN, s * t = t * s :=
     fun _ hx _ hy => mul_comm_of_mem_twisted ht hσ p k K horth hq hx hy
   -- the derived group is perfect and not trivial
-  have hperf := R.isPerfect_commutator hVU hirr.exists_mul_ne hq hc
-  have hnt' : Nontrivial (commutator (fixedSubgroup (twistedEnd ht hσ p k K))) := by
-    obtain ⟨a⟩ := hnt.to_nonempty
-    obtain ⟨x, hx, h1⟩ := R.exists_mem_X_ne_one hq a
-    have hxU : x ∈ R.U := R.part_univ ▸ R.X_le_part (Set.mem_univ a) hx
-    have := R.normalClosure_eq_commutator hVU hirr.exists_mul_ne hq hc
-    exact ⟨⟨x, this ▸ Subgroup.subset_normalClosure hxU⟩, 1, fun h => h1 (congrArg Subtype.val h)⟩
+  obtain ⟨hperf, hnt'⟩ := isPerfect_and_nontrivial_commutator_twisted ht hσ p k K horth hq hs hG
   have key : ∀ e : ℕ, p ^ e ≤ p ^ k → ¬ p ^ (e + 1) ∣ n →
       (∀ i ≤ e, i ≤ 1 ∨ i = 2 ∧ p = 2 ∧ 2 ≤ k) →
       SimplePrimeOnce (FixedPointCandidate (twistedEnd ht hσ p k K)) n := by
