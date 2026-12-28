@@ -1,6 +1,7 @@
 module
 
 public import KnownResults.GroupTheory.SpecificGroups.ChevalleyFixedPoints
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyTypeBCSimple
 public import KnownResults.GroupTheory.SpecificGroups.SpinChevalleyDatum
 public import MusicConjectures.Chords.BCIChevalleyFamily
 public import MusicConjectures.Chords.BCIChevalleySmall
@@ -28,10 +29,11 @@ centre (`ChevalleyDatum.quotientCenterEquivFixedPointCandidate`). So the stateme
 `SimplePrimeOnce`, proved for the latter in `BCIChevalleyFamily.lean` and, over small fields, in
 `BCIChevalleyTwo.lean` and `BCIChevalleySmall.lean`, holds for the former:
 
-* `simplePrimeOnce_lie_B`: the groups `B_r(q)`, for all `q` but 2 and 4;
-* `simplePrimeOnce_lie_D`, `simplePrimeOnce_lie_E6`, `simplePrimeOnce_lie_E7`,
-  `simplePrimeOnce_lie_E8`, `simplePrimeOnce_lie_F4` and `simplePrimeOnce_lie_G2`: the groups
-  `D_r(q)`, `E₆(q)`, `E₇(q)`, `E₈(q)`, `F₄(q)` and `G₂(q)`, for all `q`;
+* `simplePrimeOnce_lie_B`, `simplePrimeOnce_lie_D`, `simplePrimeOnce_lie_E6`,
+  `simplePrimeOnce_lie_E7`, `simplePrimeOnce_lie_E8`, `simplePrimeOnce_lie_F4` and
+  `simplePrimeOnce_lie_G2`: the groups `B_r(q)` (for `q` even, they are the projective symplectic
+  groups, `ChevalleyTypeBCSimple.lean`), `D_r(q)`, `E₆(q)`, `E₇(q)`, `E₈(q)`, `F₄(q)` and
+  `G₂(q)`, for all `q`;
 * `bciNoteClockConjecture_of_remainingLieType`, with the twisted groups `²D_r(q)`, `²E₆(q)` and
   `³D₄(q)` of `BCITwistedLie.lean`, the Suzuki groups and the Ree groups `²G₂(q)` of
   `BCISuzukiRee.lean`, the Ree groups `²F₄(q)`, `q > 2`, of `BCIReeF4Family.lean`, and the Tits
@@ -108,18 +110,47 @@ theorem simplePrimeOnce_fixedPointCandidate (d : ValidLieTypeIndex) {t : DynkinT
   · exact D.simplePrimeOnce_of_card (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _) hn hK
       d.fieldExponent_pos.ne' hA hr h h3 h4
 
-/-- **The statement on the simple groups `B_r(q)` of the classification**, `q` not 2 or 4. -/
-theorem simplePrimeOnce_lie_B {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.B r q).Valid)
-    (h2 : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ ≠ 2)
-    (h4 : ValidLieTypeIndex.fieldOrder ⟨_, hv⟩ ≠ 4) :
+/-- **The statement on the simple groups `B_r(q)` of the classification.** For `q` even and `r ≥ 3`
+it is the statement on the projective symplectic groups. -/
+theorem simplePrimeOnce_lie_B {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.B r q).Valid) :
     SimplePrimeOnce (ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
   let d : TypeBLieIndex := ⟨⟨_, hv⟩, trivial⟩
   have h1 : 2 ≤ r := ((LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1).1
+  rcases h1.eq_or_lt with rfl | hr3
+  · exact simplePrimeOnce_lie_B_two_all hn hv
   have hr : d.carrierRank + 1 = r := d.carrierRank_add_one
   have ht : (DynkinType.B (d.carrierRank + 1)).Valid := hr ▸ d.val.dynkinType_valid
-  have h := simplePrimeOnce_fixedPointCandidate hn d.val
-    (TypeBSpinCarrier.chevalleyDatum d.carrierRank ht) (by simp)
-    (by rw [rank_B]; omega) (fun h => absurd h h2) (by simp) fun h => absurd h h4
+  let D := TypeBSpinCarrier.chevalleyDatum d.carrierRank ht
+  have h : SimplePrimeOnce (FixedPointCandidate
+      (D.frobenius d.val.characteristic d.val.fieldExponent d.val.Closure)) n := by
+    have hrk : 1 < (DynkinType.B (d.carrierRank + 1)).rank := by rw [rank_B]; omega
+    by_cases hp : d.val.characteristic = 2
+    · have := d.val.finite_fixedField
+      have h2 : (2 : d.val.fixedField) = 0 := by
+        have h3 : ((2 : ℕ) : d.val.Closure) = 0 :=
+          (congrArg Nat.cast hp).symm.trans (CharP.cast_eq_zero _ _)
+        exact (map_eq_zero d.val.fixedField.subtype).1
+          ((map_ofNat d.val.fixedField.subtype 2).trans (by exact_mod_cast h3))
+      obtain ⟨e⟩ := nonempty_typeB_mulEquiv_projectiveSymplectic (K := d.val.fixedField) h2
+        (by omega) D
+      have : Group.IsPerfect (D.elementarySubgroup d.val.fixedField) :=
+        D.isPerfect_elementarySubgroup_of_natCard_ne_two _ hrk (by
+          rintro (h | h)
+          · injection h; omega
+          · cases h)
+      have := D.isSimpleGroup_elementarySubgroup_quotient_center d.val.fixedField
+      have := e.symm.toEquiv.nontrivial
+      exact ((simplePrimeOnce_psp_two (by omega) h2 (.inl (by omega)) hn).congr e.symm).congr
+        (D.quotientCenterEquivFixedPointCandidate d.val.range_subtype_fixedField)
+    · have hq : ∀ k, d.val.fieldOrder ≠ 2 ^ k ∨ k = 0 := fun k => by
+        by_contra! h
+        rw [d.val.fieldOrder_eq_characteristic_pow] at h
+        exact hp ((Nat.prime_dvd_prime_iff_eq d.val.characteristic_prime Nat.prime_two).1
+          (d.val.characteristic_prime.dvd_of_dvd_pow
+            (h.1 ▸ dvd_pow_self _ d.val.fieldExponent_pos.ne')))
+      exact simplePrimeOnce_fixedPointCandidate hn d.val D (by simp) hrk
+        (fun h => absurd h ((hq 1).resolve_right one_ne_zero)) (by simp)
+        fun h => absurd h ((hq 2).resolve_right two_ne_zero)
   unfold ValidLieTypeIndex.Group
   rw [ValidLieTypeIndex.steinberg_B, GraphTwistedIndex.steinberg_B, TypeBLieIndex.steinberg_def,
     TypeBLieIndex.frobenius_def]
@@ -247,11 +278,11 @@ def RemainingLieType (n : ℕ) : LieTypeIndex → Prop
   | .trialityD4 q => q.card = 2 ∧ n = 28
 
 /-- **The whole conjecture from the classification of finite simple groups, the orders of the
-sporadic groups, the bound of A. Maróti, the identification of `B_r(2)` and `B_r(4)` with
-`PSp(2 r, 2)` and `PSp(2 r, 4)`, and the statement on the simple groups of Lie type that are left**
+sporadic groups, the bound of A. Maróti, and the statement on the simple groups of Lie type that are
+left**
 (`RemainingLieType`). -/
 theorem bciNoteClockConjecture_of_remainingLieType (hC : ClassificationStatement.{0})
-    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound) (hBC : TypeBEvenSymplectic)
+    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound)
     (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i : ValidLieTypeIndex,
       RemainingLieType n i.1 → SimplePrimeOnce i.Group n) :
     BCINoteClockConjecture :=
@@ -263,18 +294,7 @@ theorem bciNoteClockConjecture_of_remainingLieType (hC : ClassificationStatement
     | A r q => exact absurd rfl (hA r q)
     | twistedA r q => exact absurd rfl (hA' r q)
     | C r q => exact absurd rfl (hC' r q)
-    | B r q =>
-      have hr : 2 ≤ r :=
-        ((LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1).1
-      have hr2 : r ≠ 2 := fun h => hB2 q (congrArg (LieTypeIndex.B · q) h)
-      by_cases hq : q.p = 2 ∧ q.card ≤ 4
-      · exact simplePrimeOnce_lie_B_even hBC hn hv (by omega) hq.1 hq.2
-      have hp2 : ∀ k, q.card = 2 ^ k → q.p = 2 := fun k hk =>
-        (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1
-          (q.prime_p.dvd_of_dvd_pow (hk ▸ q.card_def ▸ dvd_pow_self q.p q.exponent_pos.ne'))
-      exact simplePrimeOnce_lie_B hn hv
-        ((LieTypeIndex.fieldOrder_B r q).trans_ne fun h => hq ⟨hp2 1 h, by omega⟩)
-        ((LieTypeIndex.fieldOrder_B r q).trans_ne fun h => hq ⟨hp2 2 h, by omega⟩)
+    | B r q => exact simplePrimeOnce_lie_B hn hv
     | D r q => exact simplePrimeOnce_lie_D hn hv
     | E6 q => exact simplePrimeOnce_lie_E6 hn hv
     | E7 q => exact simplePrimeOnce_lie_E7 hn hv

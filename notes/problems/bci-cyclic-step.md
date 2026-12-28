@@ -15,7 +15,7 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
-| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, the identification of the groups `B_r(2)` and `B_r(4)` with `PSp(2r, 2)` and `PSp(2r, 4)`, and one statement on each simple group of Lie type of the list `RemainingLieType` (section 7) | `bciNoteClockConjecture_of_remainingLieType` (`BCIChevalleyLie`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, a bound on the orders of 2-transitive groups, and one statement on each simple group of Lie type of the list `RemainingLieType` (section 7) | `bciNoteClockConjecture_of_remainingLieType` (`BCIChevalleyLie`) |
 | the whole conjecture (interim) | the same, with one published theorem and the statement on six groups in place of the one on each group of Lie type (section 7) | `bciNoteClockConjecture_of_maximumOrderBound` (`BCIMaximumOrder`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
@@ -200,8 +200,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (A r q)` | `PSL(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_A` (`BCIPSL`) |
 | `lie (twistedA r q)` | `PSU(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
 | `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
-| `lie (B r q)`, `r ≥ 3`, `q` not 2 or 4 | orthogonal, dimension `2r + 1` | proved, all of them | `simplePrimeOnce_lie_B` (`BCIChevalleyLie`) |
-| `lie (B r q)`, `r ≥ 3`, `q = 2` or `q = 4` | `PSp(2r, q)`, which is also the orthogonal group of dimension `2r + 1` | proved for the groups of matrices; that `B_r(q)` is this group is the hypothesis `TypeBEvenSymplectic` | `simplePrimeOnce_psp_two`, `simplePrimeOnce_lie_B_even` (`BCISymplecticEven`) |
+| `lie (B r q)`, `r ≥ 3` | orthogonal, dimension `2r + 1`; for `q` even it is `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_B` (`BCIChevalleyLie`; for `q` even, `simplePrimeOnce_psp_two` in `BCISymplecticEven`) |
 | `lie (C r q)`, `r ≥ 3`; the index has `q` odd only | `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_C` (`BCISymplectic`) |
 | `lie (D r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved, all of them | `simplePrimeOnce_lie_D` (`BCIChevalleyLie`) |
 | `lie (twistedD r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved, but for `q = 2`, `r > 6` and 4 a divisor of `n`: **hypothesis** | `simplePrimeOnce_lie_twistedD` (`BCITwistedLie`, with `BCITwistedSmall` for `q = 2`) |
@@ -213,8 +212,8 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (reeF4 m)` | Ree groups `²F4(q)`, `q > 2` | proved, all of them | `simplePrimeOnce_lie_reeF4` (`BCIReeF4Family`) |
 | `lie tits` | Tits group `²F4(2)'` | proved | `simplePrimeOnce_lie_tits` (`BCITitsGroup`) |
 
-*The identifications.* The index has the groups `PSp(2r, q)`, `r ≥ 3` and `q` even, under `B r q`. Tau Ceti does not identify its groups `B r q`, `r ≥ 3`, `D r q` and `twistedD r q` with groups of matrices.
-So a proof made with matrices needs one more statement, which is a known theorem: it is kept as a hypothesis with its own name.
+*The identifications.* The index has the groups `PSp(2r, q)`, `r ≥ 3` and `q` even, under `B r q`. That these are the same groups is proved in `KnownResults/GroupTheory/SpecificGroups/ChevalleyTypeBCSimple.lean`, with the special isogeny from type `B` to type `C` in characteristic 2.
+Tau Ceti does not identify its groups `B r q`, `q` odd, `D r q` and `twistedD r q` with groups of matrices; the proofs here use their root groups instead.
 
 *Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)`, `PSU(N, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
 `n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.

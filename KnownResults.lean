@@ -134,6 +134,9 @@ public import KnownResults.GroupTheory.TitsSystemFixedPoints
 public import KnownResults.GroupTheory.TitsSystemFixedLength
 public import KnownResults.GroupTheory.SpecificGroups.ChevalleyGeneration
 public import KnownResults.GroupTheory.SpecificGroups.ChevalleyFixedPoints
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyTypeBC
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyTypeBCRoots
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyTypeBCSimple
 public import KnownResults.GroupTheory.SpecificGroups.SpinChevalleyDatum
 public import KnownResults.GroupTheory.SpecificGroups.PSLActions
 public import KnownResults.GroupTheory.SpecificGroups.PSLAutomorphisms

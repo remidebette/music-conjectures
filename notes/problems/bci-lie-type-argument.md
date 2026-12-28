@@ -279,7 +279,7 @@ So with a set `P` of such primes, `n` divides `|S|`, is almost squarefree and pr
 
 In Lean, with the full cycle:
 - *`²D_l(2)`, `l > 6`, for the multiples `n` of 4, and `³D4(2)` for `n = 28`.* For `²D_l(2)`, root groups of orders 2 and 4 occur together, and the argument for index 4 has to be adapted. For `³D4(2)` the section above gives a plan.
-- *`B_l(2)` and `B_l(4)`.* They are `PSp(2l, q)`, proved in Lean for the group of matrices for every `q`. The argument here covers `B_l(q)` for `q ≥ 8`, and for `q = 4` if 4 does not divide `n`. So the identification of the group `B_l(q)` of the classification with `PSp(2l, q)` is still used for `q = 2` and `q = 4`.
+- *`B_l(2)` and `B_l(4)`.* They are done in Lean, but not by this argument: they are `PSp(2l, q)`, proved with matrices for every even `q`, and `ChevalleyTypeBCSimple.lean` proves that the two groups are the same. The argument here covers `B_l(q)` for `q ≥ 8`, and for `q = 4` if 4 does not divide `n`.
 - `²A_l(q)` is proved in Lean for the group of matrices.
 
 Without the full cycle, the claim is open here for the groups of the section "Small fields, by the orders" when `p` divides `n` (4 divides `n` if `q = 4`), and for `D_4(2)`, where two things fail in the argument for index 4:

@@ -13,11 +13,9 @@ no hypothesis, except for `PSp(4, 2)`, which is not simple (`simplePrimeOnce_psp
 case of `q` odd (`BCISymplectic.lean`) this is the statement for all the groups `B_2(q)` of the
 classification (`simplePrimeOnce_lie_B_two_all`).
 
-For `r ≥ 3` and `q` even, the group `B_r(q)` of the classification is `PSp(2 r, q)`. This is a known
-theorem (the orthogonal group of dimension `2 r + 1` in characteristic 2 is the symplectic group of
-dimension `2 r`), but Tau Ceti has no proof of it for its group `B_r(q)`. It is the hypothesis
-`TypeBEvenSymplectic` of `simplePrimeOnce_lie_B_even`, for `q = 2` and `q = 4` only: for `q ≥ 8` the
-statement is proved in `BCIChevalleyLie.lean`, on the group `B_r(q)` itself.
+For `r ≥ 3` and `q` even, the group `B_r(q)` of the classification is `PSp(2 r, q)`
+(`ChevalleyTypeBCSimple.lean`), so the statement holds for these groups too
+(`simplePrimeOnce_lie_B` in `BCIChevalleyLie.lean`).
 
 *Proof for `q ≥ 4` and `(m, q) ≠ (2, 4)`.* The plan is that of `BCISymplectic.lean`, with `r` a
 prime for which 2 has order `2 m f`, `q = 2 ^ f`, and with two changes, both in
@@ -386,29 +384,5 @@ theorem bciNoteClockConjecture_of_lie_ne_ABC (hC : TauCeti.ClassificationStateme
     · obtain ⟨q, rfl⟩ := h
       exact simplePrimeOnce_lie_B_two_all hn hv
     · exact hL n hn hp h4 ⟨i, hv⟩ hA hC' (fun q hq => h ⟨q, hq⟩) hA'
-
-/-- **A known theorem, used as a hypothesis**: the group `B_r(q)` of the classification, for `r ≥ 3`
-and `q` equal to 2 or 4, is the projective symplectic group `PSp(2 r, q)`. This is so for each power
-`q` of 2, but only these two are used. -/
-def TypeBEvenSymplectic : Prop :=
-  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  ∀ (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B r q).Valid), 3 ≤ r →
-    q.p = 2 → q.card ≤ 4 →
-    Nonempty (TauCeti.ValidLieTypeIndex.Group ⟨_, hv⟩ ≃*
-      TauCeti.GLSymplecticFin r (GaloisField 2 q.exponent) ⧸
-        Subgroup.center (TauCeti.GLSymplecticFin r (GaloisField 2 q.exponent)))
-
-/-- **The statement on the simple groups `B_r(q)` of the classification**, `r ≥ 3` and `q` equal
-to 2 or 4, from their identification with the symplectic groups. -/
-theorem simplePrimeOnce_lie_B_even (hB : TypeBEvenSymplectic) {n : ℕ} (hn : AlmostSquarefree n)
-    {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.B r q).Valid) (hr : 3 ≤ r)
-    (hq : q.p = 2) (hq4 : q.card ≤ 4) :
-    SimplePrimeOnce (TauCeti.ValidLieTypeIndex.Group ⟨_, hv⟩) n := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := hB r q hv hr hq hq4
-  have : NeZero r := ⟨by omega⟩
-  have := TauCeti.GLSymplecticFin.isSimpleGroup_quotient_center
-    (TauCeti.GLSymplecticFin.commutator_eq_top_of_three_le (K := GaloisField 2 q.exponent) hr)
-  exact (simplePrimeOnce_psp_two (by omega) (CharTwo.two_eq_zero) (.inl hr) hn).congr e.symm
 
 end OrbitCover.Squarefree
