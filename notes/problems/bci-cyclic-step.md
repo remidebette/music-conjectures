@@ -188,7 +188,7 @@ primitive with a full cycle, and the groups of all the blocks are conjugate unde
 (Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
 centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
 (Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
-(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for most of the untwisted groups of Lie type and for all the twisted ones but `²D_r(2)`, `²E6(2)`, `³D4(2)`, by one argument and a separate one for the Tits group ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`, `BCITwistedLie`, `BCISuzukiRee`, `BCIReeF4Family`, `BCITitsGroup`), so what is left is the list `RemainingLieType` (`bciNoteClockConjecture_of_remainingLieType`).
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for the untwisted groups of Lie type but `D_4(2)`, `F4(2)`, `F4(4)`, `G2(3)`, `G2(4)` and for all the twisted ones but `²D_r(2)`, `²E6(2)`, `³D4(2)`, by one argument and a separate one for the Tits group ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`, `BCITwistedLie`, `BCISuzukiRee`, `BCIReeF4Family`, `BCITitsGroup`), so what is left is the list `RemainingLieType` (`bciNoteClockConjecture_of_remainingLieType`).
 
 *State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. The rows marked "hypothesis" are together the hypothesis `hL` of `bciNoteClockConjecture_of_remainingLieType`.
 
@@ -203,9 +203,9 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 | `lie (B r q)`, `r ≥ 3`, `q` not 2 or 4 | orthogonal, dimension `2r + 1` | proved, all of them | `simplePrimeOnce_lie_B` (`BCIChevalleyLie`) |
 | `lie (B r q)`, `r ≥ 3`, `q = 2` or `q = 4` | `PSp(2r, q)`, which is also the orthogonal group of dimension `2r + 1` | proved for the groups of matrices; that `B_r(q)` is this group is the hypothesis `TypeBEvenSymplectic` | `simplePrimeOnce_psp_two`, `simplePrimeOnce_lie_B_even` (`BCISymplecticEven`) |
 | `lie (C r q)`, `r ≥ 3`; the index has `q` odd only | `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_C` (`BCISymplectic`) |
-| `lie (D r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_D` (`BCIChevalleyLie`) |
+| `lie (D r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved, but for `D_4(2)`: **hypothesis** | `simplePrimeOnce_lie_D` (`BCIChevalleyLie`) |
 | `lie (twistedD r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_twistedD` (`BCITwistedLie`) |
-| `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)` | exceptional | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_E6`, `_E7`, `_E8` (`BCIChevalleyLie`) |
+| `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)` | exceptional | proved, all of them | `simplePrimeOnce_lie_E6`, `_E7`, `_E8` (`BCIChevalleyLie`) |
 | `lie (F4 q)` | exceptional | proved for `q` not 2 or 4; `q = 2` and `q = 4`: **hypothesis** | `simplePrimeOnce_lie_F4` (`BCIChevalleyLie`) |
 | `lie (G2 q)` | exceptional | proved for `q > 4`; `q = 3` and `q = 4`: **hypothesis** | `simplePrimeOnce_lie_G2` (`BCIChevalleyLie`) |
 | `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | proved for `q > 2`; `q = 2`: **hypothesis** | `simplePrimeOnce_lie_twistedE6`, `simplePrimeOnce_lie_trialityD4` (`BCITwistedLie`) |

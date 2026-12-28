@@ -70,6 +70,37 @@ theorem mem_parabolic_of_conj_simple {w : W}
     omega
   exact cs.isMinimalCosetRep_iff.1 hmin j hjK hj
 
+/-- If `w` conjugates the simple reflection of each of its right descents into the parabolic
+subgroup of `K`, then `w` is in this subgroup. -/
+theorem mem_parabolic_of_conj_mem {K : Set I} {w : W}
+    (h : ∀ k, cs.IsRightDescent w k → w * cs.simple k * w⁻¹ ∈ cs.parabolic K) :
+    w ∈ cs.parabolic K := by
+  -- `w⁻¹ = v u⁻¹` with `v` of the shortest length in `v W_K`
+  obtain ⟨x, hx, hmin⟩ := cs.exists_isMinimalCosetRep K w⁻¹
+  by_cases hv : w⁻¹ * x = 1
+  · rw [inv_mul_eq_one.1 hv]
+    exact hx
+  exfalso
+  set v := w⁻¹ * x with hvdef
+  obtain ⟨j, hj⟩ := cs.exists_leftDescent_of_ne_one hv
+  have hl : ∀ y ∈ cs.parabolic K, cs.length (v * y) = cs.length v + cs.length y := fun y hy =>
+    cs.length_mul_of_isMinimalCosetRep hmin hy
+  have hw : w⁻¹ = v * x⁻¹ := by rw [hvdef]; group
+  have hj' : cs.length (cs.simple j * v) < cs.length v := hj
+  have h1 : cs.IsRightDescent w j := by
+    rw [← cs.isLeftDescent_inv_iff]
+    change cs.length (cs.simple j * w⁻¹) < cs.length w⁻¹
+    rw [hw, ← mul_assoc, hl _ (inv_mem hx)]
+    have := cs.length_mul_le (cs.simple j * v) x⁻¹
+    omega
+  have h2 : v⁻¹ * cs.simple j * v ∈ cs.parabolic K := by
+    have := mul_mem (mul_mem (inv_mem hx) (h j h1)) hx
+    convert this using 1
+    rw [hvdef]; group
+  have h3 := hl _ h2
+  rw [show v * (v⁻¹ * cs.simple j * v) = cs.simple j * v by group] at h3
+  omega
+
 end CoxeterSystem
 
 namespace TauCeti.TitsSystem

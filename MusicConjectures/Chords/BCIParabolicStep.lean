@@ -246,9 +246,42 @@ namespace TauCeti.TitsSystem.RootGroups
 
 variable {G : Type*} [Group G] {T : TitsSystem G} {p q : ℕ} (R : T.RootGroups p q)
 
+/-- If the elements of a double coset of `W_J`, where `J` is the set of all the simple reflections
+but `j`, have length at least 2, they have length at least 3: a product `s_a s_b` of length 2 can be
+shortened in its double coset, as `a` or `b` is not `j`. -/
+theorem three_le_length {j : T.simple} {w : T.WeylGroup}
+    (hw : ∀ a ∈ T.coxeterSystem.parabolic {j}ᶜ, ∀ b ∈ T.coxeterSystem.parabolic {j}ᶜ,
+      2 ≤ T.coxeterSystem.length (a * w * b)) :
+    ∀ a ∈ T.coxeterSystem.parabolic {j}ᶜ, ∀ b ∈ T.coxeterSystem.parabolic {j}ᶜ,
+      3 ≤ T.coxeterSystem.length (a * w * b) := by
+  intro a ha b hb
+  by_contra hlt
+  have h2 : T.coxeterSystem.length (a * w * b) = 2 := by have := hw a ha b hb; omega
+  obtain ⟨k, hk⟩ := T.coxeterSystem.exists_rightDescent_of_ne_one (w := a * w * b) (by
+    intro h; rw [h, T.coxeterSystem.length_one] at h2; omega)
+  have h1 : T.coxeterSystem.length (a * w * b * T.coxeterSystem.simple k) = 1 := by
+    have h3 := T.coxeterSystem.isRightDescent_iff.1 hk
+    omega
+  obtain ⟨m, hm⟩ := T.coxeterSystem.length_eq_one_iff.1 h1
+  have hx : a * w * b = T.coxeterSystem.simple m * T.coxeterSystem.simple k := by
+    rw [← hm, T.coxeterSystem.simple_mul_simple_cancel_right]
+  have hkj : k = j := by
+    by_contra hkj
+    have := hw a ha _ (mul_mem hb (T.coxeterSystem.simple_mem_parabolic (i := k) hkj))
+    rw [← mul_assoc, h1] at this
+    omega
+  have hmj : m = j := by
+    by_contra hmj
+    have := hw _ (mul_mem (T.coxeterSystem.simple_mem_parabolic (i := m) hmj) ha) b hb
+    rw [mul_assoc, mul_assoc, ← mul_assoc a, hx, T.coxeterSystem.simple_mul_simple_cancel_left,
+      T.coxeterSystem.length_simple] at this
+    omega
+  rw [hx, hkj, hmj, T.coxeterSystem.simple_mul_simple_self, T.coxeterSystem.length_one] at h2
+  omega
+
 /-- **Step 3.** Let `G` act transitively on `X`, so that the stabiliser `L` of `x` has orbits with
 the same number of points on `X - x`. Suppose that `L ∩ U` has the largest order among the
-`p`-subgroups of `L`, that its index in `U` is at most `q`, and that `p` divides the number of
+`p`-subgroups of `L`, that its index in `U` is less than `q ^ 3`, and that `p` divides the number of
 points or `L` contains `U`. Let `J` be the set of all the simple reflections but `j`. If some double
 coset of `W_J` has only elements of length at least 2, then `L` is not in `P_J`. -/
 theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] (hq : 1 < q)
@@ -258,14 +291,13 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] (hq : 1 < 
         Nat.card (MulAction.orbit (MulAction.stabilizer G x) z))
     (hsyl : ∀ A ≤ MulAction.stabilizer G x, IsPGroup p A →
       Nat.card A ≤ Nat.card (MulAction.stabilizer G x ⊓ R.U : Subgroup G))
-    (hidx : (MulAction.stabilizer G x).relIndex R.U ≤ q)
+    (hidx : (MulAction.stabilizer G x).relIndex R.U < q ^ 3)
     (hpX : p ∣ Nat.card X ∨ R.U ≤ MulAction.stabilizer G x) {j : T.simple} {w : T.WeylGroup}
     (hw : ∀ a ∈ T.coxeterSystem.parabolic {j}ᶜ, ∀ b ∈ T.coxeterSystem.parabolic {j}ᶜ,
       2 ≤ T.coxeterSystem.length (a * w * b)) :
     ¬ MulAction.stabilizer G x ≤ T.standardParabolic {j}ᶜ := by
   intro hP
   have hp : p.Prime := Fact.out
-  have hqj := R.le_card_X j
   obtain ⟨f, hf⟩ : ∃ f, Nat.card (R.X j) = p ^ f :=
     IsPGroup.iff_card.1 (R.isPGroup.to_le (le_sup_of_le_right (le_iSup R.X j)))
   set L := MulAction.stabilizer G x with hL
@@ -312,9 +344,10 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] (hq : 1 < 
     rw [T.coe_mem_standardParabolic_iff, hm, closure_image_eq_parabolic, ← T.coxeterSystem_simple,
       T.coxeterSystem.simple_mem_parabolic_iff] at h1
     exact h1 rfl
-  -- a point `z` of the orbit of `n x`, whose stabiliser in `U` has index at most `|X j|`
+  -- a point `z` of the orbit of `n x`, whose stabiliser in `U` has a small index
   obtain ⟨z, hz⟩ : ∃ z : MulAction.orbit L ((n : G) • x),
-      (MulAction.stabilizer G (z : X)).relIndex R.U ≤ Nat.card (R.X j) := by
+      (MulAction.stabilizer G (z : X)).relIndex R.U < q ^ 3 ∨
+        (MulAction.stabilizer G (z : X)).relIndex R.U ≤ Nat.card (R.X j) := by
     have hmul : ∀ z : X, (MulAction.stabilizer G z).relIndex R.U ≤
         (MulAction.stabilizer S z).index * L.relIndex R.U := by
       intro z
@@ -332,9 +365,8 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] (hq : 1 < 
           exact MulAction.not_dvd_card_orbit_stabilizer hp.one_lt.ne'
             (fun z hz => hor _ z hnP hz) hpX)
       obtain rfl : i = 0 := by omega
-      refine ⟨z, (hmul z).trans ?_⟩
-      rw [← hSo, e, pow_zero, one_mul]
-      exact hidx.trans hqj
+      refine ⟨z, .inl ((hmul z).trans_lt ?_)⟩
+      rwa [← hSo, e, pow_zero, one_mul]
     · have h1 : L.relIndex R.U = 1 := Subgroup.relIndex_eq_one.2 hU
       have h2 : (MulAction.stabilizer S ((m : G) • x)).index ∣ p ^ f := by
         rw [hindex X, inf_eq_right.2 hU, ← hf]
@@ -355,7 +387,7 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] (hq : 1 < 
       have h3 := S.not_dvd_card_orbit h2
       rw [hor _ _ hmP hnP] at h3
       obtain ⟨z, i, hi, e⟩ := S.isPGroup.exists_index_stabilizer h3
-      refine ⟨z, (hmul z).trans ?_⟩
+      refine ⟨z, .inr ((hmul z).trans ?_)⟩
       rw [← hSo, e, h1, mul_one, hf]
       exact Nat.pow_le_pow_right hp.pos (by omega)
   obtain ⟨z, l, rfl⟩ := z
@@ -371,12 +403,82 @@ theorem not_stabilizer_le_standardParabolic [Finite G] [Fact p.Prime] (hq : 1 < 
     (Set.mul_mem_mul (hP l.2) (mem_bruhatCell_of_mk hn))
   rw [closure_image_eq_parabolic] at ha
   have h3 := R.card_X_mul_le_relIndex_stabilizer h2 (hw a ha)
+  have h3' := R.pow_le_relIndex_stabilizer (zero_lt_one.trans hq) h2 (three_le_length hw a ha)
   have h4 := Subgroup.relIndex_le_of_le_left h1
     (Subgroup.index_ne_zero_of_finite (H := (MulAction.stabilizer G _).subgroupOf R.U))
   have hl' : ((l : G) * n) • x = l • (n : G) • x := mul_smul _ _ _
   rw [hl'] at h4
-  have h5 : Nat.card (R.X j) * q ≤ Nat.card (R.X j) := h3.trans (h4.trans hz)
-  nlinarith
+  rcases hz with hz | hz
+  · exact absurd (h3'.trans h4) (not_le.2 hz)
+  · have h5 : Nat.card (R.X j) * q ≤ Nat.card (R.X j) := h3.trans (h4.trans hz)
+    have := R.le_card_X j
+    nlinarith
+
+/-- **Steps 2 and 3 together**, with step 2 as a hypothesis. Let `G` act transitively on `X`, so
+that the stabiliser of each point has orbits with the same number of points on the others. Let `p ^
+(e + 1)` not divide the number of points, with `p ^ e < q ^ 3`. Suppose that `U` contains a Sylow
+`p`-subgroup of `G`, and that each maximal parabolic subgroup of the Weyl group has a double coset
+with elements of length at least 2 only. Suppose that the stabiliser `L` of `x` is in a maximal
+parabolic subgroup if `L ∩ U` has the largest order among the `p`-subgroups of `L`, and an index `p
+^ i` in `U` with `i ≤ e`, where `p` divides the number of points if `i ≠ 0`, and if `L` does not
+contain all the conjugates of `U`. Then the stabiliser of a point contains all of them. -/
+theorem exists_normalClosure_le_stabilizer_of [Finite G] [Fact p.Prime] (hq : 1 < q)
+    (hw : ∀ j : T.simple, ∃ w, ∀ a ∈ T.coxeterSystem.parabolic {j}ᶜ,
+      ∀ b ∈ T.coxeterSystem.parabolic {j}ᶜ, 2 ≤ T.coxeterSystem.length (a * w * b))
+    (hU : ¬ p ∣ R.U.index) {e : ℕ} (he : p ^ e < q ^ 3)
+    {X : Type*} [Finite X] [Nonempty X] [MulAction G X] [MulAction.IsPretransitive G X]
+    (hX : ¬ p ^ (e + 1) ∣ Nat.card X)
+    (hor : ∀ x y z : X, y ≠ x → z ≠ x →
+      Nat.card (MulAction.orbit (MulAction.stabilizer G x) y) =
+        Nat.card (MulAction.orbit (MulAction.stabilizer G x) z))
+    (hstr : ∀ (x : X), ∀ i ≤ e, (MulAction.stabilizer G x).relIndex R.U = p ^ i →
+      (i ≠ 0 → p ∣ Nat.card X) →
+      (∀ A ≤ MulAction.stabilizer G x, IsPGroup p A →
+        Nat.card A ≤ Nat.card (MulAction.stabilizer G x ⊓ R.U : Subgroup G)) →
+      ¬ Subgroup.normalClosure (R.U : Set G) ≤ MulAction.stabilizer G x →
+      ∃ j, MulAction.stabilizer G x ≤ T.standardParabolic {j}ᶜ) :
+    ∃ x : X, Subgroup.normalClosure (R.U : Set G) ≤ MulAction.stabilizer G x := by
+  have hp : p.Prime := Fact.out
+  have hX0 : Nat.card X ≠ 0 := Nat.card_pos.ne'
+  set v := (Nat.card X).factorization p with hv
+  have hve : v ≤ e := by
+    by_contra h
+    exact hX ((pow_dvd_pow p (by omega)).trans (Nat.ordProj_dvd _ p))
+  have hpv : p ^ v ∣ Nat.card X := Nat.ordProj_dvd _ p
+  obtain ⟨x, i, hi, hxi⟩ := R.isPGroup.exists_index_stabilizer (X := X) (m := v + 1)
+    (Nat.pow_succ_factorization_not_dvd hX0 hp)
+  have hxi : (MulAction.stabilizer G x).relIndex R.U = p ^ i := hxi
+  have hcard := Subgroup.relIndex_mul_card (MulAction.stabilizer G x) R.U
+  rw [hxi] at hcard
+  -- `L ∩ U` has the largest order among the `p`-subgroups of `L`
+  have hsyl : ∀ A ≤ MulAction.stabilizer G x, IsPGroup p A →
+      Nat.card A ≤ Nat.card (MulAction.stabilizer G x ⊓ R.U : Subgroup G) := by
+    intro A hAL hAp
+    obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hAp
+    have h1 : Nat.card A * p ^ v ∣ R.U.index * Nat.card R.U := by
+      rw [mul_comm R.U.index, Subgroup.card_mul_index,
+        ← Subgroup.card_mul_index (MulAction.stabilizer G x)]
+      refine mul_dvd_mul (Subgroup.card_dvd_of_le hAL) ?_
+      rwa [MulAction.index_stabilizer_of_transitive]
+    rw [ha, ← pow_add] at h1
+    have h2 : p ^ (a + v) ∣ Nat.card R.U :=
+      (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hU)).dvd_of_dvd_mul_left h1
+    have h3 := Nat.le_of_dvd Nat.card_pos h2
+    rw [← hcard, pow_add, mul_comm] at h3
+    rw [ha]
+    exact Nat.le_of_mul_le_mul_left
+      (h3.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hp.pos (by omega : i ≤ v))))
+      (pow_pos hp.pos v)
+  have hvd : v ≠ 0 → p ∣ Nat.card X := fun h => (dvd_pow_self p h).trans hpv
+  refine ⟨x, ?_⟩
+  by_contra hnot
+  obtain ⟨j, hj⟩ := hstr x i (by omega) hxi (fun h => hvd (by omega)) hsyl hnot
+  obtain ⟨w, hw⟩ := hw j
+  refine R.not_stabilizer_le_standardParabolic hq (hor x) hsyl
+    (hxi ▸ (Nat.pow_le_pow_right hp.pos (by omega)).trans_lt he) ?_ hw hj
+  by_cases hi0 : i = 0
+  · exact .inr (Subgroup.relIndex_eq_one.1 (by rw [hxi, hi0, pow_zero]))
+  · exact .inl (hvd (by omega))
 
 /-- **Steps 2 and 3 together.** Let `G` act transitively on `X`, so that the stabiliser of each
 point has orbits with the same number of points on the others. Let `p ^ (e + 1)` not divide the
@@ -398,51 +500,10 @@ theorem exists_normalClosure_le_stabilizer [Finite G] [Fact p.Prime] [Nontrivial
     (hor : ∀ x y z : X, y ≠ x → z ≠ x →
       Nat.card (MulAction.orbit (MulAction.stabilizer G x) y) =
         Nat.card (MulAction.orbit (MulAction.stabilizer G x) z)) :
-    ∃ x : X, Subgroup.normalClosure (R.U : Set G) ≤ MulAction.stabilizer G x := by
-  have hp : p.Prime := Fact.out
-  have hX0 : Nat.card X ≠ 0 := Nat.card_pos.ne'
-  set v := (Nat.card X).factorization p with hv
-  have hve : v ≤ e := by
-    by_contra h
-    exact hX ((pow_dvd_pow p (by omega)).trans (Nat.ordProj_dvd _ p))
-  have hpv : p ^ v ∣ Nat.card X := Nat.ordProj_dvd _ p
-  obtain ⟨x, i, hi, hxi⟩ := R.isPGroup.exists_index_stabilizer (X := X) (m := v + 1)
-    (Nat.pow_succ_factorization_not_dvd hX0 hp)
-  have hxi : (MulAction.stabilizer G x).relIndex R.U = p ^ i := hxi
-  have hcard := Subgroup.relIndex_mul_card (MulAction.stabilizer G x) R.U
-  rw [hxi] at hcard
-  have hle : p ^ i ≤ q := (Nat.pow_le_pow_right hp.pos (by omega)).trans he
-  -- `L ∩ U` has the largest order among the `p`-subgroups of `L`
-  have hsyl : ∀ A ≤ MulAction.stabilizer G x, IsPGroup p A →
-      Nat.card A ≤ Nat.card (MulAction.stabilizer G x ⊓ R.U : Subgroup G) := by
-    intro A hAL hAp
-    obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hAp
-    have h1 : Nat.card A * p ^ v ∣ R.U.index * Nat.card R.U := by
-      rw [mul_comm R.U.index, Subgroup.card_mul_index,
-        ← Subgroup.card_mul_index (MulAction.stabilizer G x)]
-      refine mul_dvd_mul (Subgroup.card_dvd_of_le hAL) ?_
-      rwa [MulAction.index_stabilizer_of_transitive]
-    rw [ha, ← pow_add] at h1
-    have h2 : p ^ (a + v) ∣ Nat.card R.U :=
-      (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hU)).dvd_of_dvd_mul_left h1
-    have h3 := Nat.le_of_dvd Nat.card_pos h2
-    rw [← hcard, pow_add, mul_comm] at h3
-    rw [ha]
-    exact Nat.le_of_mul_le_mul_left
-      (h3.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hp.pos (by omega : i ≤ v))))
-      (pow_pos hp.pos v)
-  have hL : R.Large (MulAction.stabilizer G x) :=
-    ⟨hV _ i (by omega) hxi, fun {A} hA hAp => hsyl A hA hAp,
-      hcard ▸ Nat.mul_le_mul_right _ hle⟩
-  refine ⟨x, ?_⟩
-  by_contra hnot
-  obtain ⟨j, hj⟩ := hL.exists_le_standardParabolic hq hirr hA hnot
-  obtain ⟨w, hw⟩ := hw j
-  refine R.not_stabilizer_le_standardParabolic hq (hor x) hsyl (hxi ▸ hle) ?_ hw hj
-  by_cases hpX : p ∣ Nat.card X
-  · exact Or.inl hpX
-  · have : v = 0 := Nat.factorization_eq_zero_of_not_dvd hpX
-    obtain rfl : i = 0 := by omega
-    exact Or.inr (Subgroup.relIndex_eq_one.1 (by rw [hxi, pow_zero]))
+    ∃ x : X, Subgroup.normalClosure (R.U : Set G) ≤ MulAction.stabilizer G x :=
+  R.exists_normalClosure_le_stabilizer_of hq hw hU (he.trans_lt (lt_self_pow₀ hq (by norm_num)))
+    hX hor fun x i hi hxi _ hsyl hnot =>
+      Large.exists_le_standardParabolic hq hirr hA ⟨hV _ i hi hxi, fun {A} => hsyl A⟩
+        (hxi ▸ (Nat.pow_le_pow_right (Fact.out : p.Prime).pos hi).trans he) hnot
 
 end TauCeti.TitsSystem.RootGroups

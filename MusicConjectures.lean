@@ -171,6 +171,7 @@ public import MusicConjectures.Chords.ChordTypeCount
 public import MusicConjectures.Chords.ChordTypeNecklace
 public import MusicConjectures.Chords.BCIEqualOrbits
 public import MusicConjectures.Chords.BCIIndexBound
+public import MusicConjectures.Chords.BCIIndexFour
 public import MusicConjectures.Chords.BCINoteClocks
 public import MusicConjectures.Chords.BCISlides
 public import MusicConjectures.Chords.BCICompute
@@ -247,6 +248,7 @@ public import MusicConjectures.Chords.BCIParabolicStep
 public import MusicConjectures.Chords.BCIDerivedRootGroups
 public import MusicConjectures.Chords.BCIChevalleyRootGroups
 public import MusicConjectures.Chords.BCIChevalleySylow
+public import MusicConjectures.Chords.BCIChevalleyTwo
 public import MusicConjectures.Chords.BCIChevalleyDiagram
 public import MusicConjectures.Chords.BCIChevalleyFamily
 public import MusicConjectures.Chords.BCIChevalleyHighestRoot
