@@ -731,12 +731,38 @@ bound beyond counting).
   with the two conditions written without division). The number of such `γ` is 0 for
   `k = 2, 3` and 4, 6, 12, 22, 32, 90, 180, 342, 696 for `k = 4, …, 12`
   (`scripts/sidon_three_orbits_twist.py`, which also checks the set itself for `k ≤ 6`), near
-  `2 ^ k / 6`. That one exists for every `k ≥ 4` is not proved here: counting the roots gives
-  their number as `(C - S' + 3 S) / 6`, where `C` is the number of points `x ≠ y` of the conic
-  `x ^ 2 + x y + y ^ 2 = 1`, and `S`, `S'` are the sums of `(-1) ^ Tr(x ^ 3 + x)` over `F` and
-  over these points; a bound of the order of `√q` for the two sums would settle all large `k`.
-  With the theorem for odd `k`, the constant 3 holds for `k = 3` and, by the computation, for
-  `4 ≤ k ≤ 12`.
+  `2 ^ k / 6`.
+- **A twist exists for every even `k ≥ 4`, so the constant 3 holds for every `k ≥ 3`.** (Our
+  argument, on paper; the Lean file takes `γ` as given.) Let `k` be even, `q = 2 ^ k`, so that
+  `3 ∣ q - 1` and `F` has elements that are not cubes.
+  1. *If `w ∈ F` is not a cube, then `γ = w + 1 / w` is not 0 and `x ^ 3 + x + γ` has no root
+     in `F`.* Let `x ∈ F` be a root and `v` a root of `v ^ 2 + x v + 1` in the field of `q ^ 2`
+     elements, so `x = v + 1 / v` and, in characteristic 2,
+     `x ^ 3 + x = v ^ 3 + 1 / v ^ 3 = w + 1 / w`: then `v ^ 3` is `w` or `1 / w`. Either
+     `v ∈ F`, and `w` is a cube, or the other root `1 / v` is `v ^ q`, so `v ^ (q + 1) = 1`;
+     with `v ^ (3 (q - 1)) = 1` and `gcd (3 (q - 1), q + 1) = 1` (`q ≡ 1` modulo 3) this gives
+     `v = 1` and `w = 1`, a cube. And `γ = 0` only for `w = 1`.
+  2. *For `k ≥ 6` some non-cube `w` has `Tr (w + 1 / w) = 1`.* Fix a non-cube `θ`; every
+     `θ c ^ 3`, `c ≠ 0`, is a non-cube. On `F \ {0}` the function `c ↦ Tr (θ c ^ 3 + 1 / (θ c ^ 3))`
+     is the polynomial with the `2 k` monomials `θ ^ (2 ^ i) c ^ (3 · 2 ^ i)` and
+     `θ ^ (- 2 ^ i) c ^ (- 3 · 2 ^ i)`, `0 ≤ i < k`, exponents modulo `q - 1`. These exponents
+     are distinct and not 0: `3 · 2 ^ i ≡ ± 3 · 2 ^ j` would make `m = (q - 1) / 3` divide
+     `2 ^ i ± 2 ^ j`, a number below `q + 1` with at most two binary digits 1 or with its digits 1
+     in one block shorter than `k`, while `m = 1 + 4 + … + 4 ^ (k / 2 - 1)`, `2 m` and `3 m = q - 1`
+     have at least three separate digits 1, or `k` in a block. So the polynomial is not 0 and has
+     degree at most `q - 2`: it does not vanish on all the `q - 1` elements `c ≠ 0`, and it takes
+     the value 1.
+  3. For `k = 4` the count above gives four `γ`. The count also confirms step 1 and its converse
+     for even `k ≤ 12`: the suitable `γ` are exactly the `w + 1 / w` of trace 1 with `w` not a
+     cube.
+
+  With `SidonThreeOrbitsTwist.lean` for even `k ≥ 4` and `SidonThreeOrbits.lean` for odd `k`,
+  `(ℤ / 8) ^ k` has a Sidon set in the sense of Babai and Sós of `3 (2 ^ k - 1)` elements for
+  every `k ≥ 3`; the step from `γ` given to `γ` found is in Lean for no `k` yet. (For odd `k`
+  the same family works when a `γ` exists, which the count gives for `5 ≤ k ≤ 11`: there every
+  element is a cube, and the number of `γ` is `(C - S' + 3 S) / 6`, with `C` the number of
+  points `x ≠ y` of the conic `x ^ 2 + x y + y ^ 2 = 1` and `S`, `S'` the sums of
+  `(-1) ^ Tr (x ^ 3 + x)` over `F` and over these points.)
 - **All unions of three orbits, and none of four.** A complete list of the sets `T* ∪ b T* ∪ c T*`
   that are Sidon sets in the sense of Babai and Sós, up to the choice of `b` and `c` in their
   orbits: 1, 8, 42, 294 and 6204 of them for `k = 3, 4, 5, 6, 7` (0, 4, 35 and 246 of the first

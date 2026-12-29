@@ -21,9 +21,11 @@ sense of Babai and Sós as soon as `γ ≠ 0` and
   `γ` has absolute trace `1`);
 * `γ a ^ 4 + a ^ 3 b + a b ^ 3 ≠ 0` for `a, b ≠ 0` (that is, `x ^ 3 + x + γ` has no root in `F`).
 
-The existence of such a `γ` is not proved here. The program
+The existence of such a `γ` is not proved in Lean. The program
 `scripts/sidon_three_orbits_twist.py` counts them: none for `d = 2, 3`, and
-4, 6, 12, 22, 32, 90, 180, 342, 696 for `d = 4, …, 12`, near `2 ^ d / 6`.
+4, 6, 12, 22, 32, 90, 180, 342, 696 for `d = 4, …, 12`, near `2 ^ d / 6`. For even `d ≥ 4` the
+note `notes/problems/green31-above-cube-root.md` proves on paper that one exists: `γ = w + 1 / w`
+for a suitable `w` that is not a cube.
 
 ## Main statements
 
