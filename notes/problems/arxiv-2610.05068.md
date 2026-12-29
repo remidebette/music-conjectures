@@ -417,6 +417,8 @@ moves of the triads up to that and transposition.
   families above and the half octave (`BackbiteLadder.lean`), 35 books are enough, and 29 short ones for steps 1 and 2.
 - **What made the lists short.** The search asks first about notes near the end of the row. Near means few notes away for a small step like 1 and 5, but few *steps* away (of either kind) when both steps are far apart round the
   ring: for steps 5 and 7 on 24 notes the tree went from 97 413 cases to 440 (`NEAR=1` in `scripts/backbite_thirds.cpp`).
+- **On 29 to 33 notes: computed, not in Lean.** For the 30 pairs left the same search closes too, and the plain rows are linked. The shortest lists found have 637 cases (steps 7 and 8 on 30 notes)
+  to 193 239 (steps 3 and 5 on 32), about 1 019 000 in all, some four times those of 15 to 28 notes. One program; the kernel has not checked them.
 - **What it does not give.** The lists still grow with n, for steps 1 and 5 by about a fifth for each note more (4 439 cases on 22 notes, 12 417 on 28), so this is not a way to all n.
 
 **For every n at once: not found from a step of 5 on.** The method for thirds (below) was tried on other pairs. For steps 1 and 4 it closes (1 426 cases for the start, 314 for the sweep). For 1 and 6, 2 and 5, 4 and 5 the trees passed
