@@ -201,6 +201,41 @@ they share on the cycle of 12? And if one onset moves from bar 3 to bar 4, what 
 *Answer: 0 3 6 9. The place now has the bars 0 1 2 4, and 0 and 4 leave the same remainder by 4: in the
 cycle, three pulses are silent and three are struck twice.*
 
+## Step 9. Two tests, on every length
+
+**Idea.** Wind the pulse cycle round a *wheel* of m places: pulse p lands on place p mod m. Put one equal
+weight there for each onset. The wheel *balances* when the centre of gravity is at its centre; these are the
+arrows of step 3, for d = n/m. Take the wheels whose size is a power of one prime and divides the length.
+
+1. *The count (T1).* Multiply the primes of the wheels that balance: a prime once for each of its wheels. The
+   product must be the number of onsets.
+2. *The combinations (T2).* When wheels for different primes balance, the wheel whose size is their
+   product must balance too.
+
+A rhythm that passes both tests has entries that fill the cycle. A rhythm that fills the cycle passes both.
+The second half of that is the hard one: for (T2) it was known when the number of onsets has at most two
+prime factors, then two preprints of 2026 proved it for every length, and it is proved in Lean here. It gives
+every such rhythm a spectrum, and one spectrum to all the rhythms that fill the cycle with the same entries.
+
+**Play.** On 12 pulses, 0 1 2 6 7 8 with two voices, entering at 0 and 3: every pulse once. Now play the
+onset 8 on pulse 5 instead, in both voices. Each time round, pulse 5 is struck twice and pulse 11 is silent.
+Then 72 pulses: Vuza's canon, 0 8 10 18 26 64 with twelve voices entering at 0 3 6 12 23 27 36 42 47 48 51 71.
+
+**Read.** CM Thms A and B p. 2; Ł Thm 1.5 p. 3. For every length: W. Hu, C. Li, C. Wang, E. Wang, J. Wu, F. Zhu,
+[arXiv:2609.14026](https://arxiv.org/abs/2609.14026), Thm 1.1 p. 2, and P. Prajapati,
+[arXiv:2609.22280](https://arxiv.org/abs/2609.22280), Thm 1 p. 1 (preprints). The argument in full:
+[`../problems/coven-meyerowitz-t2.md`](../problems/coven-meyerowitz-t2.md). Lean:
+`satisfiesT2_of_isTiling` and `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`.
+
+**Question.** For 0 1 2 5 6 7 on 12 pulses, which of the wheels of 2, 4 and 3 balance? Which test fails? And can
+other entries, or more voices, repair the canon?
+*Answer: 2 and 3 balance and 4 does not. The count is right, 2 · 3 = 6 onsets. The wheel of 6 carries
+2 2 1 0 0 1 on its places and does not balance, so the second test fails, and no entries at all fill the cycle.*
+
+**Question.** The rhythm 0 1 5 6 7 11 also fills 12 pulses with entries 0 and 3. Its onsets are not those of
+0 1 2 6 7 8. Which spectrum do the two share?
+*Answer: 0 3 4 7 8 11.*
+
 ## What stays open
 
 - On the line, and on cycles of every length, Fuglede's question is open. The table in
