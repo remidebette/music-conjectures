@@ -650,3 +650,74 @@ In `W₂(F) × F ≃+ (ℤ / 4)^k × (ℤ / 2)^k` (`q = 2^k`, `n = q³`, `√n =
   1473–1476.
 - `notes/problems/green31-above-cube-root.md` (PR #290: `scripts/sidon_mixed_orbits.py`,
   `scripts/sidon_babai_sos_mixed.cpp`, counting bounds `9, 24, 66`).
+
+## 18. Follow-up explorations: `(ℤ / 25)^m` closed (`≥ 0.08 √n`), double parabola in `AG(2, h)`, and 3-point SDP barrier
+
+1. **`(ℤ / 25)^m` closed (`p = 5`, PR #299 — `MusicConjectures/Chords/SidonClocksOfTwentyFive.lean`):**
+   - In `WittFive F ≃+ (Fin m → ZMod 25)` over `F = 𝔽_{5^m}`, the carry is
+     `S₁(x, y) = -x y (x + y)(x² + x y + y²) = -s t (s² - t)` (`s = x + y`, `t = x y`).
+   - For a half-set `H ⊆ F` and any nonzero `c : ZMod 5`,
+     `S_c = {(x, 0) : x ∈ H, Algebra.trace (ZMod 5) F (x²) = c}` is both **strict** and
+     **Babai–Sós** Sidon: `s = 0` is impossible (`0 ∉ S_c`), `t₁ = t₂` gives `{a, b} = {d, e}`,
+     and `t₁ + t₂ = s²` implies `a² + b² + d² + e² = 0`, contradicting `Tr = 4 c ≠ 0` in `ZMod 5`.
+   - Bijection `(x, y) ↦ (x - y, x + y)` gives exact `5 ∑_c N_c² = q² + 4 q` (`q = 5^m`);
+     Cauchy–Schwarz on `c ≠ 0` gives `(5 N₀ - q)² ≤ 16 q`, yielding:
+     - `25 * #S ≥ 2 * 5^m` (`≥ 0.08 √n`) for every `m ≥ 1`, and
+     - `10 * #S + Nat.sqrt (5^m) + 1 ≥ 5^m` (`(0.1 - o(1)) √n`).
+   - Verified `STRICT_SIDON = True` (`bad = 0`) on `m = 1, 2, 3, 4` (`1, 3, 15, 65`).
+   - Maximum 4-sum-free subset of `ZMod 5` (with repeats) has size `1`, so `A = {c}` is optimal.
+   - `WittFive(F) × F × F` (`(ℤ/25)^m × (ℤ/5)^(2m)`): `(x, y², y, x y)` and `(x, x y, y, y²)`
+     have `bad = 0` on `GF(25)` only because `|S_c| = 3` (no cross-`x` pairs); on `GF(125)` (`48`
+     cross-`x` pairs in `S_c`), both have collisions.
+2. **Other odd primes `(ℤ / p²)^m` (`p = 7, 11`):**
+   - For `p = 7`, exact carry identity: `S₁(x, y) = -s t (s² - t)²`.
+   - `Tr(x²) = c` is `bad = 0` on `GF(49)` (`3`) and `GF(343)` (`21, 21, 28`), but fails on
+     `GF(2401)` (`|S| = 175`, `bad = 19–27`, matching the random prediction `175⁴ / (8 · 2401²) = 20.3`).
+   - `Tr(x⁴) = c` (`bad = 32–46`) and `Tr(x⁶) = c` (`bad = 23–37`) likewise fail on `GF(2401)`.
+     `(Tr(x²), Tr(x⁴))` gives `36/42` zero-bad pairs with best `|S| = 33` (`33 / 2401 = 0.0137`).
+   - Monomial shifts `(x, c x^e)` on `H`: `0` zero-bad hits on `GF(49)` (and `bad = 943` for
+     `c x⁷`, `1187–1202` for `c x⁻¹` on `GF(343)`).
+   - For `p = 11`, `Tr(x²) = c` on `GF(121)` gives `|S| = 5`, `bad = 0` (small field).
+3. **Double parabola in `AG(2, h)` (PR #301 — `MusicConjectures/Chords/SidonMixingParabola.lean`):**
+   - Greedy probes for `max |W|` in `AG(2, h)` (no 4 collinear points summing to `0`, counting bound
+     `|W|(|W| - 1) ≤ 2 h (h² - 1)`): `h = 4`: `9` (`ub = 11`); `h = 8`: `23` (`ub = 32`);
+     `h = 16`: `47` (`ub = 90`, `|W|/h^1.5` drops `1.125 → 1.016 → 0.734`).
+   - Exact family `W = {a + a² ω | a ∈ K} ∪ {a + α a² ω | a ∈ K}` (`α ∈ K \ {0, 1}`, `h = 2^m ≥ 4`)
+     has `|W| = 2 h - 1` and avoids all bad parallelograms, giving
+     `2^(2m) * (2 * 2^m - 1) = 2 n^(3/8) - n^(1/4)` in `(ℤ/4)^(2m) × (ℤ/2)^(4m)` for all `m ≥ 2`.
+   - `3`-parabola unions exist at `h = 8` (`9` triples, e.g. `{1, 2, 4}`, `|W| = 22`), but `0` exist
+     at `h = 16`.
+4. **Odd-`a` / odd-`p` `SidonWittEightNorm` tests:**
+   - Char 2: `h(x, y) = y³ + c x² y` gives `bad = 0` at `GF(8)` (`c = 1`) only as a small-field
+     accident (`GF(16)` has `min_bad = 270`, `GF(32)` has `bad ≥ 20`).
+   - Odd `p = 3`: `WittTwo`'s carry is cubic (`-x y (x + y)`), so `S₁(x₁, x₂) - S₁(x₃, x₄) = -(x₁ + x₂) v₁ w₁`
+     depends on `x₁ + x₂`; even in `𝔽_9⁴`, `g = x y + a x²`, `h = y σ y + c x σ y` leaves `5`
+     `diff_x` collisions.
+5. **`(ℤ / 2)^a × (ℤ / 3)^b` (`b = β a`) pairing exponent table:**
+   - `β = 0.50`: `pair 3 → 2` `0.3895`; `β = 0.80`: `pair 2 → 3` `0.3898`; `β = 0.90`: `0.3970`;
+     `β = 1.00`: exact optimum `0.3978` at `c = u = β / 3` (`pair 3 → 2` is `0.3467`);
+     `β = 1.50`: `0.3827`; `β = 2.00`: pure `𝔽_3` `0.3801`; `β = 3.00`: pure `𝔽_3` `0.4131`.
+6. **3-point 3-AP-free SDP barrier:**
+   - The PSD matrix `M_{g, h} = #{(a, b, c) ∈ S³ : a - b = g, a - c = h}` with the 3-AP-free zero
+     pattern `M_{g, -g} = 0` (`2 g ≠ 0`) admits the symmetric uniform point (`M_{0,0} = t`,
+     `M_{0,g} = M_{g,g} = p₂ = t(t-1)/(n-1)`, `M_{g,h} = α = p₂(t-2)/(n-3)` for `h ≠ 0, g, -g`),
+     with eigenvalues `p₂ > 0`, `p₂ - 2 α > 0`, and Schur complement `0` on the all-ones vector.
+     Strictly PSD-feasible up to `t(t - 1) ≤ n - 1` (`t ≤ √n + 1/2`), verified on
+     `n = 36, 64, 512, 1296`.
+7. **Status of earlier PRs and Lean items:**
+   - Merged on `main`: PR #292 (`SidonClassCount.lean`, exact `3 · 2^k - 2` bound with a full mod-2
+     class), PR #295 (swaps/SAT/smooth), PR #296 (larger moves in `(ℤ/8)^4` and a set of `44`
+     with order-7 symmetry), Hasse bound in `SidonReduction.lean`, Tau Ceti imports and
+     quadratic-twist dichotomy in `SidonGenusTwo.lean`.
+   - Open PRs: PR #293 (`SidonWittEightNorm`), PR #297 (these notes), PR #299
+     (`SidonClocksOfTwentyFive`), PR #301 (`SidonMixingParabola`).
+
+## Sources (for §18)
+
+- L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
+  Combin. 6 (1985), 101–114.
+- Y. Zhou (2013); A. Pott, K.-U. Schmidt, Y. Zhou (2014) (nonexistence of exact `√n` relative
+  difference sets in `(ℤ / p²)^k`, `p ≥ 5`).
+- `MusicConjectures/Chords/SidonClocksOfNine.lean`, `MusicConjectures/Chords/SidonMixing.lean`,
+  `MusicConjectures/Chords/SidonClocksOfTwentyFive.lean` (PR #299),
+  `MusicConjectures/Chords/SidonMixingParabola.lean` (PR #301).
