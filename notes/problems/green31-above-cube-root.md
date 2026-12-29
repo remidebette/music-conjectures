@@ -879,6 +879,30 @@ bound beyond counting).
   2376 2726 1116 2276 1636 1346`
 
   with `A` the matrix of rows `(0, 1, 1, 0)`, `(7, 1, 2, 0)`, `(7, 7, 1, 0)`, `(0, 0, 0, 1)`.
+
+  Groups with two generators give nothing more in `(ℤ / 8) ^ 4` (order 21 on three digits: 24;
+  the unit of order 5 with the Frobenius map: 41; the unit of order 3 with it: 43). In
+  `(ℤ / 8) ^ 5`, where the count allows 181 and the three orbits with 0 give 94, the same search
+  finds 94 again for the units of the field of 32 elements (order 31), and **sets of 93 of
+  another shape** for four other symmetries, in each run: the cyclic shift of the five digits,
+  the Frobenius map of the field of 32 elements, and a unit of the field of 16 elements, or its
+  cube, on four digits with the fifth fixed. With the shift, the 32 classes modulo `2 G` hold 3
+  elements (15 classes), 4 (10 classes), 1 (6 classes) and 2 (1 class): no class is crowded, and
+  the set uses 212 of the 1054 allowed by the count class by class, where a set with a full
+  class uses all of it. So sets of about `3 · 2 ^ k` elements exist in the spread shape that a
+  larger set must have. Continuing from these sets without any symmetry (removing a few elements
+  and filling again) did not give 94 in some minutes; a free search from nothing reaches 87 in
+  the same time. A unit of order 7 on three digits gives 71, and the groups of order 21 tried
+  give 27. In `(ℤ / 8) ^ 3` the shift of the three digits gives 21. One set of 93 kept by the
+  shift of the digits, as words of five digits:
+
+  `26341 12634 41263 34126 63412 71761 17176 61717 76171 17617 22222 56750 05675 50567 75056`
+  `67505 66666 70705 07057 70570 05707 57070 26706 67062 70626 06267 62670 56240 05624 40562`
+  `24056 62405 41530 04153 30415 53041 15304 54473 35447 73544 47354 44735 57642 25764 42576`
+  `64257 76425 41115 11154 11541 15411 54111 54453 35445 53544 45354 44535 67541 16754 41675`
+  `54167 75416 62303 23036 30362 03623 36230 04526 60452 26045 52604 11111 45260 74030 07403`
+  `30740 03074 40307 37721 13772 21377 72137 77213 55251 15525 51552 25155 52515 76452 27645`
+  `52764 45276 64527`
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
   `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
