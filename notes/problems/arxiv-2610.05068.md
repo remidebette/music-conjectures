@@ -411,13 +411,31 @@ moves of the triads up to that and transposition.
 
 Below, the steps of 3 are the *rails* and those of 4 the *jumps*; a *ring* is a ring of rails.
 
+**Thirds on 47 notes or more: proved** (`backbiteLinked_thirds_of_le`, `Paths/BackbiteThirdsLinked.lean`; the kernel checks the cases). The idea is to stop asking that every few backbites take a jump away.
+A row may keep its jumps for a while, as long as it gets tidier in one place.
+
+1. **The start.** A *block* is a run of consecutive notes in which every rail is in the row. From any row, backbites take a jump away or make a block of 12 notes with an end of the row near its top.
+   Jumps cannot go down for ever, so a block always comes. (12 462 cases on paper, 523 entries in Lean.)
+2. **The sweep.** Backbites make the block longer, note by note, and an end of the row is again near its top. Jumps are not counted here. The rails taken away are only those just above the block, so the block may be
+   as long as one likes: the same 6 128 cases serve for every n.
+3. **The last notes.** When 21 notes or fewer are left free, the notes above them belong to the other end of the block, and their rails must stay. For each number of free notes, from 21 to 1, a few hundred more cases never touch them; most
+   point back to the sweep.
+4. **Nothing left free.** The row now has all its rails but the three that cross one place, the seam. If 3 does not divide n, the rails make one ring and the row has at most 2 jumps: `loopsLinked_two` finishes.
+   If 3 divides n, there is one such row for each seam, up to its direction, and at most 5 backbites bring it to the next seam.
+
+A case may be closed by another one, closed before, seen from another note or in the other direction (`Paths/BackbiteShare.lean`). This is what keeps the trees small: 41 000 operations in all. The trees come from
+`scripts/backbite_thirds.cpp`; `scripts/backbite_thirds_cert.py` turns them into certificates.
+
+**Below 47 notes** the cases of the start meet themselves round the ring. A search on the ring itself (`backbite_thirds ring n`) closes for every n from 13 to 46: a computation, not yet a proof, except on 12 notes (`backbiteLinked_thirds`).
+
+What was found on the way, before this proof:
+
 - **Which rows never lose a jump** (`scripts/backbite_resist.cpp`). Every row was tried, for 11 pairs of steps, either step as the rail, on 18 to 26 notes (as far as each run went).
   Only the rows that have one jump fewer than there are rings: they have as few as a row can. For thirds the others need at most 4 backbites, up to 26 notes.
 - **Rows that start with a jump: closed.** The tree of cases closes for every n large enough (3 as the rail, first step 4): 2 332 cases, 42 of them by induction, at most 5 backbites. Such
   a row loses a jump, or reaches one with no more jumps that starts with a rail. The second program accepts the tree.
   The same half closes for steps 1 and 5, 1 and 6, 1 and 7, 2 and 5, 2 and 7, with the smaller step as the rail; not for 3 and 5 (5 cases open at depth 40).
-- **Rows that start with a rail: open.** This is all that is missing for thirds with n prime to 3, and for steps 1 and 5, when n is large. (When 3 divides n, the rows with two jumps, which cannot lose one, must also be linked to each other.)
-  For thirds, with ten measures tried, at best 2 427 cases stay open at depth 20 and 5 791 at depth 26: going deeper does not close it.
+- **Rows that start with a rail: not closed by a tree that takes a jump away each time.** Open for steps 1 and 5. For thirds, with ten measures tried, at best 2 427 cases stay open at depth 20 and 5 791 at depth 26: going deeper does not close it.
 - **Closed rows** (`scripts/backbite_cuts.cpp`). A row whose ends are a jump apart is a cycle, and can be cut at any jump. For thirds on 21 to 26 notes, only two cycles lose no jump by 5 backbites near any
   cut: one with 3 jumps on 21 notes, and one with 4 on 24, made of *squares*: rails s − 3 to s and s + 1 to s + 4 out, jumps s to s + 4 and s − 3 to s + 1 in. The turn-back of steps 2 and 3 is such a square. A square that can be undone and
   leave one cycle takes jumps away, and moving a square by one rail changes three edges: both steps are in Lean (`loopsLinked_two`, `BackbiteNear.lean`).
@@ -426,7 +444,7 @@ Below, the steps of 3 are the *rails* and those of 4 the *jumps*; a *ring* is a 
   the strand that passes the other end. In the rows tried on 40 to 62 notes (few jumps, a sample), at most 5 backbites that use both ends were enough.
 - **A search near both ends** (`FAR=1` in `scripts/backbite_induction.cpp`). The last note is put far away, and the induction may use moves of either end. For steps 2 and 3 it closes for rows that start with a jump (2 324 cases, up to rows that start
   with a rail), against 106 cases for the search near one end; for rows that start with a rail 142 cases stay open at best. For thirds it did not end in 10 minutes.
-  The two views multiply the cases, so the next idea has to use what the example shows: treat the turned strand as one move offered by the far end, and look near one end only.
+  The two views multiply the cases. The proof above goes round this: it does not ask that a bounded number of backbites take a jump away.
 
 ### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
@@ -716,8 +734,8 @@ repository's history (commit `eca7a25`).
    for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
-   `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). For thirds one
-   half of the proof is found by computer, rows that start with a 4, and the other half is open ("Thirds" above). No plan
+   `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds from 47 notes
+   on (`BackbiteThirdsLinked.lean`; "Thirds" above); 13 to 46 notes are computed only. No plan
    yet for the other pairs in general, nor for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.

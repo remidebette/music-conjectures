@@ -111,6 +111,15 @@ public import MusicConjectures.Paths.BackbiteTwoThreeLoop
 public import MusicConjectures.Paths.BackbiteTwoThree
 public import MusicConjectures.Paths.BackbiteFewData
 public import MusicConjectures.Paths.BackbiteFew
+public import MusicConjectures.Paths.BackbiteShare
+public import MusicConjectures.Paths.BackbiteThirdsRules
+public import MusicConjectures.Paths.BackbiteThirdsStart
+public import MusicConjectures.Paths.BackbiteThirdsSweep
+public import MusicConjectures.Paths.BackbiteThirdsStartOk
+public import MusicConjectures.Paths.BackbiteThirdsSweepOk
+public import MusicConjectures.Paths.BackbiteThirdsChecks
+public import MusicConjectures.Paths.BackbiteThirds
+public import MusicConjectures.Paths.BackbiteThirdsLinked
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys
