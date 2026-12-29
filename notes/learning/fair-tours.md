@@ -244,9 +244,11 @@ five registers, can be played on the page
 **Read.** The note, "A step of N together with its conjugate" and "Two levels whose steps are
 in a good ratio". Lean: `fair_order_pq_of_conj_all` in `Paths/FairOrderPQConj.lean` (a second
 jump that is the first moved by one register, for each change of register among the moves);
-`fair_order_pq_of_conj_pow` in `Paths/FairOrderPQArc.lean` (moved by any number of registers,
-with one size of change of register). The sizes 2, 3, 5 and 7 are on paper, with the orders
-tested by `scripts/fair_pq_two_levels.py`.
+`fair_order_pq_of_ratio` in `Paths/FairOrderPQLine.lean` (moved by any number of registers, of
+the same size or 2, 3, 5 or 7 times as large, whatever the other moves);
+`fair_order_pq_of_power` there (every choice of moves when 2, 3, 5 or 7 is the size of the jump
+in another register); `exists_ratio_order` there and `Paths/RatioOrder.lean` (the orders by 1 and
+by κ in turn). The orders are also built by `scripts/fair_pq_two_levels.py`.
 
 **Question.** A snake on 11 notes in five registers passes every register in every note. How
 many jumps has it, and how many in each of its two registers?
