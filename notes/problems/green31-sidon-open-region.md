@@ -111,7 +111,9 @@ A group is left when all fifteen conditions are false. Condition 3 is false exac
     it is case 8; for `a ≤ 12` it is case 11.
   - `(ℤ / 9) ^ a × (ℤ / 3) ^ b` with `a ≥ 8` (`a ≥ 9` if `b` is even) and `b ≥ 8`. For `b ≤ 7` it
     is case 9; for `a ≤ 7` it is case 11.
-  - `(ℤ / p²) ^ k` for a prime `p ≥ 5`.
+  - `(ℤ / p²) ^ k` for a prime `p ≥ 7` (the case `p = 5`, `(ℤ / 25) ^ k`, is now closed with
+    `|S| ≥ 0.08 √n` for every `k ≥ 1` by `SidonClocksOfTwentyFive.lean`, PR #299, and extended to
+    index-`≤ 64` subquotients in `SidonReduction.lean`).
   - `(ℤ / 8) ^ k`.
 
   In these groups no relative difference set with parameters `(n, n, n, 1)` exists (Zhou; Pott,
@@ -294,7 +296,11 @@ search for small groups) and `scripts/sidon_teichmuller25.py`.
   | 3 | 125 | no: 148 sums are made twice | 43 |
 
   Its Sidon subsets fall from `0.6 √n` to `0.34 √n`, and the search finds larger sets elsewhere
-  in the group. The lifts are not the way to `(ℤ / 25) ^ k`.
+  in the group. The full half-set of lifts fails, and these searches did not use the trace-slice
+  condition. **Update (PR #299):** restricting the half-set to a single nonzero trace slice
+  `S_c = {x ∈ half F : Tr(x²) = c}` kills every colliding sum for all `m ≥ 1`, giving a Sidon set
+  with `|S| ≥ 0.08 √n` (asymptotically `(0.1 - o(1)) √n`) in `(ℤ / 25) ^ m` for every `m ≥ 1`
+  (`MusicConjectures/Chords/SidonClocksOfTwentyFive.lean`).
 - These numbers do not decide the question. Nothing here suggests that `c √n` fails for
   `(ℤ / 25) ^ k`, but the drop from `0.80` to `0.53` between `k = 2` and `k = 3` is at least
   partly the search losing power, as the calibration row shows.
@@ -346,10 +352,12 @@ Either way the region left stays infinite: the loss of 2 for each factor stays.
    of the quotient `(ℤ / 4) ^ a` (stopping at `b = 13`), and case 11 embeds the `2`-torsion
    subgroup `(ℤ / 2) ^ (a + b)` (stopping at `a = 12`, or `a = 13` when `b` is odd). Both `a` and
    `b` large remains open.
-4. **Note clocks of nine notes.** Answered: the half Teichmüller set of `GR(9, m)` is a Sidon set
-   for every `m` (case 7). The next family is `(ℤ / 25) ^ m`, where this set fails. The searches
-   of "Note clocks of 25 notes" find sets of `0.80 √n` and `0.53 √n` elements for `m = 2, 3`, not
-   from the lifts.
+4. **Note clocks of nine and 25 notes.** Answered: the half Teichmüller set of `GR(9, m)` is a
+   Sidon set for every `m` (case 7). For `(ℤ / 25) ^ m`, the full half-set fails, but any nonzero
+   `Tr(x²)` slice of it is a Sidon set of size `≥ 0.08 √n` (asymptotically `(0.1 - o(1)) √n`) for
+   every `m ≥ 1` (`SidonClocksOfTwentyFive.lean`, PR #299), and index-`≤ 64` subquotients follow in
+   `SidonReduction.lean`. The next open prime-square family is `(ℤ / 49) ^ m` (`p = 7`), where
+   `Tr(x²)` slices already collide at `m = 4`.
 
 ## Sources
 
