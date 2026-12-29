@@ -3,7 +3,7 @@
 Part of [fuglede-dim-1.md](fuglede-dim-1.md). Exploration by computer, not a Lean proof.
 
 **Since proved in Lean without a search**: `exists_isTiling_of_card_eq_pow_mul` (`SpectralOddSize.lean`)
-covers both sizes, and 180 and 252 are complete in `SpectralOneHundredEighty.lean`. The computation
+covers both sizes, and 180 and 252 are complete in `SpectralTwoPowOddPrimeSq.lean`. The computation
 below is an independent check; its section "Toward a Lean proof" is no longer needed.
 
 **Result (computed).** Write N = 36q and K = 3q, for q = 5 (180 pulses, 15 onsets) and q = 7

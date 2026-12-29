@@ -27,10 +27,9 @@ M. Maheo, *Hamiltonian decomposition of Cayley graphs of degree 4*, J. Combin. T
 cycle, which `NoteGraphs.circulantGraph_exists_isHamiltonianCycle_mem_edges` gives in every
 degree. For a note graph with steps
 `±a, ±b` on `ZMod n` the hypotheses read: `a`, `b`, `-a`, `-b` four different nonzero notes
-(so `2a ≠ 0`, `2b ≠ 0`, `a ≠ ±b`) and `gcd(a, b, n) = 1`. Its proof is not in Lean anywhere we
-looked (Mathlib, Tau Ceti, PaperLib and its dropped `HamiltonDecomposition` modules, which have
-the definitions and the 4-regular framework but not this theorem), so only this instance is
-proved here. Ours: the two rows and the proof.
+(so `2a ≠ 0`, `2b ≠ 0`, `a ≠ ±b`) and `gcd(a, b, n) = 1`. This general case is proved in Lean in
+`KnownResultsPaperLib/Combinatorics/Graph/FourNeighbours.lean` (`isHamiltonDecomposableInto_two`);
+here is the instance with its two rows written out, checked by the kernel. Ours: the two rows.
 -/
 
 @[expose] public section

@@ -50,6 +50,12 @@ def ext (L : ℕ) (g : ℕ → G) (p : ℕ → G) (k : ℕ) : G := g (k / L) * p
 def cnt (c : Finset G) (p : ℕ → G) (M : ℕ) : ℕ :=
   ∑ i ∈ range M, if (p i)⁻¹ * p (i + 1) ∈ c then 1 else 0
 
+omit [Fintype G] [DecidableEq G] in
+theorem tr_const (ℓ g : G) (i : ℕ) : tr ℓ (fun _ => g) i = (ℓ * g) ^ i := by
+  induction i with
+  | zero => simp [tr]
+  | succ i ih => rw [tr, ih, pow_succ, mul_assoc]
+
 theorem div_mod_succ_of_lt {L k : ℕ} (hL : 0 < L) (h : k % L + 1 < L) :
     (k + 1) / L = k / L ∧ (k + 1) % L = k % L + 1 := by
   rw [Nat.div_mod_unique hL]
@@ -71,9 +77,6 @@ theorem div_mod_add {L a b : ℕ} (hb : b < L) : (a * L + b) / L = a ∧ (a * L 
   exact ⟨by ring, hb⟩
 
 omit [DecidableEq G] in
-theorem card_pos' (H : Subgroup G) : 0 < Nat.card H := Nat.card_pos
-
-omit [DecidableEq G] in
 /-- **The copies of a coset path along distinct cosets make a coset path.** -/
 theorem ext_isCosetPath {Γ : Set G} {H H' : Subgroup G} {p : ℕ → G} (hp : IsCosetPath Γ H p)
     (hH : H ≤ H') {t : ℕ → G} (ht : ∀ i, t i ∈ Γ) {q : ℕ} (hq : q * Nat.card H = Nat.card H')
@@ -82,7 +85,7 @@ theorem ext_isCosetPath {Γ : Set G} {H H' : Subgroup G} {p : ℕ → G} (hp : I
       i = j) :
     IsCosetPath Γ H' (ext (Nat.card H) (tr (p (Nat.card H - 1)) t) p) := by
   set L := Nat.card H with hLdef
-  have hL : 0 < L := card_pos' H
+  have hL : 0 < L := Nat.card_pos
   set g := tr (p (L - 1)) t with hgdef
   constructor
   · simp [ext, Nat.zero_div, Nat.zero_mod, hgdef, tr, hp.zero]

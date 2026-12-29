@@ -68,13 +68,8 @@ theorem cyclotomic_dvd_of_card_filter_eq {n r c d : ℕ} (hr : 0 < r) {A : Finse
   rw [hsplit]
   refine dvd_add (Finset.dvd_sum fun y _ => Finset.dvd_sum fun a ha => ?_) ?_
   · have hy := (Finset.mem_filter.1 ha).2
-    obtain ⟨m, hm⟩ : d ∣ a.val - y := hd.trans (hy ▸ Nat.dvd_sub_mod a.val)
-    have ha' : a.val = y + d * m := by
-      have := hy ▸ Nat.mod_le a.val r
-      lia
-    rw [ha', pow_add, ← mul_sub_one, pow_mul]
-    refine dvd_mul_of_dvd_right ((cyclotomic.dvd_X_pow_sub_one d ℤ).trans ?_) _
-    simpa using sub_dvd_pow_sub_pow (X ^ d : ℤ[X]) 1 m
+    exact ((cyclotomic_dvd_geom_sum_of_dvd ℤ hd hd1).trans (Dvd.intro _ (geom_sum_mul _ _))).trans
+      (hy ▸ X_pow_sub_one_dvd_X_pow_sub_X_pow_mod r a.val)
   · rw [← Finset.mul_sum]
     exact dvd_mul_of_dvd_right (cyclotomic_dvd_geom_sum_of_dvd ℤ hd hd1) _
 
@@ -90,66 +85,26 @@ theorem satisfiesT1_and_satisfiesT2_of_dvd_card (hp : p.Prime) (hr : 0 < r) (hpr
   have hclass := fun y (hy : y < r) => cyclotomic_dvd_class hp hr hpr hA h hrA hy
   have hrd : ∀ d, d ∣ r → d ≠ 1 → cyclotomic d ℤ ∣ setMaskPoly A := fun d hd hd1 =>
     cyclotomic_dvd_of_card_filter_eq hr (fun y hy => (hclass y hy).1) hd hd1
-  have hpr' : ¬ p ∣ r := fun hd => hp.one_lt.ne' (Nat.dvd_one.1 (hpr ▸ Nat.dvd_gcd dvd_rfl hd))
-  set P := (levels p k A).image (p ^ ·)
-  set Q := r.divisors.filter IsPrimePow
-  have hQ : Q ⊆ primePowCyclotomicDivisors A := by
-    intro s hs
-    obtain ⟨hsr, hspp⟩ := Finset.mem_filter.1 hs
-    have hsr' := Nat.dvd_of_mem_divisors hsr
-    exact mem_primePowCyclotomicDivisors_iff.2 ⟨hsr'.trans (dvd_mul_left _ _), hspp,
-      hrd s hsr' hspp.ne_one⟩
-  have hpow_not : ∀ i, 1 ≤ i → ¬ p ^ i ∣ r := fun i hi hd =>
-    hpr' ((dvd_pow_self p (by lia)).trans hd)
-  have hdisj : Disjoint P Q := by
-    rw [Finset.disjoint_left]
-    intro s hs hs'
+  refine ⟨satisfiesT1_of_card_dvd (T := (levels p k A).image (p ^ ·) ∪ r.divisors.filter IsPrimePow)
+    (Finset.union_subset (image_levels_subset hp (dvd_mul_right _ _) A) fun s hs => ?_) ?_,
+    satisfiesT2_of_levels hp hpr fun S hS hScop hSr => ?_⟩
+  · obtain ⟨hsr, hspp⟩ := Finset.mem_filter.1 hs
+    have hsr := Nat.dvd_of_mem_divisors hsr
+    exact mem_primePowCyclotomicDivisors_iff.2 ⟨hsr.trans (dvd_mul_left _ _), hspp,
+      hrd s hsr hspp.ne_one⟩
+  · rw [Finset.prod_union, prod_minFac_image_levels hp,
+      prod_minFac_divisors_filter_isPrimePow hr.ne', hcard, mul_comm]
+    refine Finset.disjoint_left.2 fun s hs hs' => ?_
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hs
-    exact hpow_not i (mem_levels.1 hi).1.1 (Nat.dvd_of_mem_divisors (Finset.mem_filter.1 hs').1)
-  -- every prime power with `Φ_s` dividing the mask is a level of `p` or divides `r`
-  have hsplit : ∀ s ∈ primePowCyclotomicDivisors A, (∃ i ∈ levels p k A, s = p ^ i) ∨ s ∣ r := by
-    intro s hs
-    obtain ⟨hsn, hspp, hdvd⟩ := mem_primePowCyclotomicDivisors_iff.1 hs
-    rcases (((hpr.pow_left k)).isPrimePow_dvd_mul hspp).1 hsn with hs | hs
-    · obtain ⟨i, hik, rfl⟩ := (Nat.dvd_prime_pow hp).1 hs
-      refine Or.inl ⟨i, mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h0 => ?_, hik⟩, hdvd⟩, rfl⟩
-      exact not_isPrimePow_one (by simpa [h0] using hspp)
-    · exact Or.inr hs
-  refine ⟨satisfiesT1_iff_nat.2 (Nat.dvd_antisymm ?_ (prod_minFac_dvd_card A)),
-    satisfiesT2_iff.2 ?_⟩
-  · have he : A.card = ∏ s ∈ P ∪ Q, s.minFac := by
-      rw [Finset.prod_union hdisj, prod_minFac_image_levels hp,
-        prod_minFac_divisors_filter_isPrimePow hr.ne', hcard, mul_comm]
-    rw [he]
-    exact Finset.prod_dvd_prod_of_subset _ _ _
-      (Finset.union_subset (image_levels_subset hp (dvd_mul_right _ _) A) hQ)
-  · intro S hS hScop hne
-    have huniq : ∀ {c s t : ℕ}, 1 < c → s ∈ S → t ∈ S → c ∣ s → c ∣ t → s = t := by
-      intro c s t hc hs ht hcs hct
-      by_contra hst
-      exact hc.ne' (Nat.dvd_one.1 (hScop hs ht hst ▸ Nat.dvd_gcd hcs hct))
-    have hprod_dvd : ∀ T ⊆ S, (∀ s ∈ T, s ∣ r) → ∏ s ∈ T, s ∣ r := fun T hT hTr =>
-      Finset.prod_dvd_of_isRelPrime (fun s hs t ht hst => Nat.coprime_iff_isRelPrime.1 <|
-        hScop (hT hs) (hT ht) hst) hTr
-    by_cases hP : ∃ i ∈ levels p k A, p ^ i ∈ S
-    · obtain ⟨i, hi, hiS⟩ := hP
-      obtain ⟨⟨h1, h2⟩, -⟩ := mem_levels.1 hi
-      have hd : ∏ s ∈ S.erase (p ^ i), s ∣ r := by
-        refine hprod_dvd _ (Finset.erase_subset _ _) fun s hs => ?_
-        obtain ⟨hsne, hsS⟩ := Finset.mem_erase.1 hs
-        rcases hsplit s (hS hsS) with ⟨i', hi', rfl⟩ | hsr
-        · exact absurd (huniq hp.one_lt hsS hiS
-            (dvd_pow_self p (by have := (mem_levels.1 hi').1.1; lia))
-            (dvd_pow_self p (by lia))) hsne
-        · exact hsr
-      rw [← Finset.mul_prod_erase S _ hiS]
-      exact cyclotomic_mul_dvd_of_class hp hr hpr h2 hd fun y hy => (hclass y hy).2 i hi
-    · have hSr : ∀ s ∈ S, s ∣ r := fun s hs =>
-        (hsplit s (hS hs)).resolve_left fun ⟨i, hi, hsi⟩ => hP ⟨i, hi, hsi ▸ hs⟩
-      obtain ⟨s, hs⟩ := hne
-      refine hrd _ (hprod_dvd S subset_rfl hSr) fun h1 => ?_
-      have := (Finset.dvd_prod_of_mem _ hs).trans h1.dvd
-      exact (mem_primePowCyclotomicDivisors_iff.1 (hS hs)).2.1.ne_one (Nat.dvd_one.1 this)
+    exact (hp.coprime_iff_not_dvd.1 hpr) ((dvd_pow_self p (by
+      have := (mem_levels.1 hi).1.1; lia)).trans
+        (Nat.dvd_of_mem_divisors (Finset.mem_filter.1 hs').1))
+  · have hd : ∏ s ∈ S, s ∣ r := Finset.prod_dvd_of_isRelPrime
+      (fun s hs t ht hst => Nat.coprime_iff_isRelPrime.1 (hScop hs ht hst)) hSr
+    refine ⟨fun ⟨s, hs⟩ => hrd _ hd fun h1 => ?_, fun i hi => cyclotomic_mul_dvd_of_class hp hr hpr
+      (mem_levels.1 hi).1.2 hd fun y hy => (hclass y hy).2 i hi⟩
+    exact (mem_primePowCyclotomicDivisors_iff.1 (hS hs)).2.1.ne_one
+      (Nat.dvd_one.1 ((Finset.dvd_prod_of_mem _ hs).trans h1.dvd))
 
 /-- **A spectral set whose size is a multiple of the cofactor tiles**, on `ℤ/p^k r` with `r` prime
 to `p`. -/

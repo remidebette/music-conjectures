@@ -191,10 +191,6 @@ theorem cnt_eq_sum_right (hq : 0 < q) (i j x y : ℕ) :
     cnt p q S i j x y = ∑ e ∈ Finset.range q, cnt p q S i (j + 1) x (y + q ^ j * e) := by
   simpa only [cnt_eq_csum] using csum_eq_sum_right hq
 
-theorem cnt_eq_sum_left (hp : 0 < p) (i j x y : ℕ) :
-    cnt p q S i j x y = ∑ e ∈ Finset.range p, cnt p q S (i + 1) j (x + p ^ i * e) y := by
-  simpa only [cnt_eq_csum] using csum_eq_sum_left hp
-
 theorem cnt_eq_of_left {x' : ℕ} (hx : x ≡ x' [MOD p ^ i])
     (h : ∀ s ∈ S, x ≡ s.1 [MOD p ^ i] → y ≡ s.2 [MOD q ^ j] → x' ≡ s.1 [MOD p ^ (i + 1)]) :
     cnt p q S i j x y = cnt p q S (i + 1) j x' y := by
@@ -312,10 +308,6 @@ theorem pow_levR_dvd (hq : 0 < q) : q ^ (levR p q H S).card ∣ S.card := by
   rwa [cnt_zero_zero, Finset.filter_true_of_mem fun j hj => Nat.pos_of_ne_zero fun h1 => by
     have := (mem_levR.1 hj).1
     lia] at h0
-
-theorem pow_levL_dvd (hp : 0 < p) : p ^ (levL p q K S).card ∣ S.card := by
-  have h := pow_levR_dvd (p := q) (H := K) (S := swap S) hp
-  rwa [levR_swap, card_swap] at h
 
 /-! ### Sets of chosen digits -/
 
