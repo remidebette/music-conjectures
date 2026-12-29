@@ -12,7 +12,8 @@ there, and the steps up must stay one tour. The three edges of `ThreeChords.lean
 
 * `exists_state_of_edges`: the first gap is filled with three edges, if they leave one tour.
   `exists_state_of_good`: the three edges of `ThreeChords.lean`.
-* `isHamiltonDecomposableInto_of_first_gap`: an even number of layers, once this is done.
+* `isHamiltonDecomposableInto_of_first_gaps`: the other gaps, once the first `k` are filled and an
+  even number of them is left. `isHamiltonDecomposableInto_of_first_gap`: an even number of layers.
 * **`isHamiltonDecomposableInto_of_layers_three_even`**: a step `a` that goes all round, and six
   steps that generate a subgroup of even index. The graph splits into four Hamilton cycles if the
   index is 2 and the subgroup has 13 elements or more, or if it has 19 or more.
@@ -186,27 +187,37 @@ theorem exists_state_of_good [DecidableEq T] {h : ℕ}
     exact round _ (by omega) (by omega)
   exact fun t t' => (low t).trans (low t').symm
 
-/-- **An even number of layers** with three cycles: if there are more than two, the other gaps are
-filled two at a time. -/
+/-- **The first `k` gaps filled**, with three cycles: if there are more, and an even number of them,
+they are filled two at a time. -/
+theorem isHamiltonDecomposableInto_of_first_gaps [Finite T] [DecidableEq T] {G : SimpleGraph T}
+    (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
+    (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {k x : ℕ} (k1 : 1 ≤ k) (hx : k + 1 ≤ x)
+    (even : Even (x - (k + 1))) (s0 : s ≠ 0) (first : ∀ m, k ≤ m → ∃ e σ, State C m ∅ e σ ∧
+      One (up m s) σ ∧ ∀ r g, e r g ≠ none ↔ g < k) (more : x = k + 1 ∨ HasPaths C) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (flat (⨆ r, C r) x ⊔ steep (Equiv.addRight s) x) 4 := by
+  obtain ⟨n, rfl⟩ : ∃ n, x = k + 2 * n + 1 := by
+    obtain ⟨n, hn⟩ := even
+    exact ⟨n, by omega⟩
+  obtain ⟨e, σ, S, h1, he⟩ : ∃ e σ, State C (k + 2 * n) ∅ e σ ∧ One (up (k + 2 * n) s) σ ∧
+      ∀ r g, e r g ≠ none ↔ g < k + 2 * n := by
+    obtain ⟨e, σ, S, h1, he⟩ := first (k + 2 * n) (by omega)
+    rcases more with l | H
+    · obtain rfl : n = 0 := by omega
+      exact ⟨e, σ, S, h1, he⟩
+    · exact H.fill S h1 he n le_rfl
+  exact S.isHamiltonDecomposableInto_many hC hd (by omega) (Or.inl s0) (fun r g hg => (he r g).2 hg)
+    (fun r => by by_contra l; exact lt_irrefl _ ((he r _).1 l)) h1
+
+/-- **An even number of layers** with three cycles, once the first gap is filled. -/
 theorem isHamiltonDecomposableInto_of_first_gap [Finite T] [DecidableEq T] {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {x : ℕ} (hx : 2 ≤ x) (even : Even x)
     (s0 : s ≠ 0) (first : ∀ m, 1 ≤ m → ∃ e σ, State C m ∅ e σ ∧ One (up m s) σ ∧
       ∀ r g, e r g ≠ none ↔ g < 1) (more : x = 2 ∨ HasPaths C) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
-      (flat (⨆ r, C r) x ⊔ steep (Equiv.addRight s) x) 4 := by
-  obtain ⟨n, rfl⟩ : ∃ n, x = 1 + 2 * n + 1 := by
-    obtain ⟨k, rfl⟩ := even
-    exact ⟨k - 1, by omega⟩
-  obtain ⟨e, σ, S, h1, he⟩ : ∃ e σ, State C (1 + 2 * n) ∅ e σ ∧ One (up (1 + 2 * n) s) σ ∧
-      ∀ r g, e r g ≠ none ↔ g < 1 + 2 * n := by
-    obtain ⟨e, σ, S, h1, he⟩ := first (1 + 2 * n) (by omega)
-    rcases more with k | H
-    · obtain rfl : n = 0 := by omega
-      exact ⟨e, σ, S, h1, he⟩
-    · exact H.fill S h1 he n le_rfl
-  exact S.isHamiltonDecomposableInto_many hC hd (by omega) (Or.inl s0) (fun r g hg => (he r g).2 hg)
-    (fun r => by by_contra k; exact lt_irrefl _ ((he r _).1 k)) h1
+      (flat (⨆ r, C r) x ⊔ steep (Equiv.addRight s) x) 4 :=
+  isHamiltonDecomposableInto_of_first_gaps hC hd le_rfl hx (even.tsub even_two) s0 first more
 
 /-! ### Groups -/
 
