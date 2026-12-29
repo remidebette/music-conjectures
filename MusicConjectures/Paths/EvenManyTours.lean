@@ -10,8 +10,9 @@ public import MusicConjectures.Paths.ThreeChords
 there. For an even number, one gap has to be filled alone: each of the three cycles gives one edge
 there, and the steps up must stay one tour. The three edges of `ThreeChords.lean` do this.
 
-* `exists_state_of_good`: the first gap is filled with these three edges.
-* `isHamiltonDecomposableInto_of_good`: an even number of layers.
+* `exists_state_of_edges`: the first gap is filled with three edges, if they leave one tour.
+  `exists_state_of_good`: the three edges of `ThreeChords.lean`.
+* `isHamiltonDecomposableInto_of_first_gap`: an even number of layers, once this is done.
 * **`isHamiltonDecomposableInto_of_layers_three_even`**: a step `a` that goes all round, and six
   steps that generate a subgroup of even index. The graph splits into four Hamilton cycles if the
   index is 2 and the subgroup has 13 elements or more, or if it has 19 or more.
@@ -32,62 +33,47 @@ universe u
 
 variable {T : Type u} [AddCommGroup T] {m : ℕ} {s : T} {C : Fin 3 → SimpleGraph T}
 
-/-- **The first gap filled alone** with three edges, one of each cycle. The steps up stay one tour.
--/
-theorem exists_state_of_good [DecidableEq T] {h : ℕ}
-    (inj : ∀ m n : ℤ, m • s = n • s ↔ (h : ℤ) ∣ m - n) (sur : ∀ t : T, ∃ n : ℤ, t = n • s)
-    (good : Good C s h) (hm : 1 ≤ m) :
+/-- **The first gap filled alone** with three edges `p r`, `q r`, one of each cycle, that share no
+place. The steps up stay one tour if a function that does not change along them is constant: `f t`
+is its value at the place `t` of the first layer, `f (t + s)` the value one gap higher. -/
+theorem exists_state_of_edges [DecidableEq T] {p q : Fin 3 → T} (adj : ∀ r, (C r).Adj (p r) (q r))
+    (apart : ∀ r r', r ≠ r' → p r ≠ p r' ∧ p r ≠ q r' ∧ q r ≠ p r' ∧ q r ≠ q r')
+    (round : ∀ f : T → Bool, (∀ t, (∀ r, t ≠ p r ∧ t ≠ q r) → f (t + s) = f t) →
+      (∀ r, f (p r) = f (q r) ∧ f (p r + s) = f (q r + s)) → ∀ t t', f t = f t') (hm : 1 ≤ m) :
     ∃ e σ, State C m ∅ e σ ∧ One (up m s) σ ∧ ∀ r g, e r g ≠ none ↔ g < 1 := by
-  obtain ⟨r, r', r'', h1, h2, h3, i, i', j, j', o, a, a', u, w, a'', huw⟩ := good
-  have hu : i < u ∧ u < i + h ∧ u ≠ i' ∧ u ≠ j ∧ u ≠ j' := by
-    rcases huw with ⟨k, -⟩ | ⟨k, -⟩ <;> rw [mem_two] at k <;> omega
-  have hw : i < w ∧ w < i + h ∧ w ≠ i' ∧ w ≠ j ∧ w ≠ j' := by
-    rcases huw with ⟨-, k⟩ | ⟨-, k⟩ <;> rw [mem_two] at k <;> omega
-  have ne : ∀ {x y : ℤ}, i ≤ x → x < i + h → i ≤ y → y < i + h → x ≠ y → x • s ≠ y • s := by
-    intro x y x1 x2 y1 y2 hxy e
-    have := Int.eq_zero_of_abs_lt_dvd ((inj x y).1 e) (by rw [abs_lt]; omega)
-    omega
   -- the three exchanges
-  have S₁ := (State.start (C := C) (m := m) (B := ∅)).put_of (r := r) (g := 0) rfl (by simp)
-    (Nat.zero_le _) a (by simp) (by simp)
-  have S₂ := S₁.put_of (r := r') (g := 0) (by simp [LayerStages.put, h1.symm])
-    (fun r₁ _ p q k => by
-      rcases put_eq k with ⟨-, -, rfl, rfl⟩ | ⟨-, k⟩
-      · refine ⟨ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_⟩ <;>
-          omega
-      · cases k)
-    (Nat.zero_le _) a' (by simp) (by
-      rintro g p q (rfl | k) k'
-      · simp [LayerStages.put] at k'
-      · omega)
-  have S := S₂.put_of (r := r'') (g := 0) (by simp [LayerStages.put, h2.symm, h3.symm])
-    (fun r₁ _ p q k => by
-      rcases put_eq k with ⟨-, -, rfl, rfl⟩ | ⟨-, k⟩
-      · refine ⟨ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_⟩ <;>
-          omega
-      · rcases put_eq k with ⟨-, -, rfl, rfl⟩ | ⟨-, k⟩
-        · refine ⟨ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_, ne ?_ ?_ ?_ ?_ ?_⟩ <;>
-            omega
+  obtain ⟨σ, S⟩ : ∃ σ, State C m ∅ (fun r g => if g = 0 then some (p r, q r) else none) σ := by
+    have S₁ := (State.start (C := C) (m := m) (B := ∅)).put_of (r := 0) (g := 0) rfl (by simp)
+      (Nat.zero_le _) (adj 0) (by simp) (by simp)
+    have S₂ := S₁.put_of (r := 1) (g := 0) (by simp [LayerStages.put])
+      (fun r₁ _ p' q' k => by
+        rcases put_eq k with ⟨-, -, rfl, rfl⟩ | ⟨-, k⟩
+        · exact apart 1 0 (by decide)
         · cases k)
-    (Nat.zero_le _) a'' (by simp) (by
-      rintro g p q (rfl | k) k'
-      · simp [LayerStages.put] at k'
-      · omega)
-  set e := LayerStages.put (LayerStages.put (LayerStages.put (fun _ _ => none) r 0 (i • s) (i' • s))
-    r' 0 (j • s) (j' • s)) r'' 0 (u • s) (w • s) with he
-  have er : e r 0 = some (i • s, i' • s) := by simp [he, LayerStages.put, h1, h2]
-  have er' : e r' 0 = some (j • s, j' • s) := by simp [he, LayerStages.put, h3]
-  have er'' : e r'' 0 = some (u • s, w • s) := by simp [he, LayerStages.put]
-  have eg : ∀ r₁ g, 0 < g → e r₁ g = none := fun r₁ g hg => by
-    simp [he, LayerStages.put, show g ≠ 0 by omega]
-  have all : ∀ r₁, r₁ = r ∨ r₁ = r' ∨ r₁ = r'' := by omega
-  refine ⟨e, _, S, ?_, fun r₁ g => ⟨fun k => ?_, fun k => ?_⟩⟩
-  rotate_left
-  · by_contra k'
-    exact k (eg r₁ g (by omega))
-  · obtain rfl : g = 0 := by omega
-    rcases all r₁ with rfl | rfl | rfl
-    exacts [by simp [er], by simp [er'], by simp [er'']]
+      (Nat.zero_le _) (adj 1) (by simp) (by
+        rintro g p q (rfl | k) k'
+        · simp [LayerStages.put] at k'
+        · omega)
+    have S := S₂.put_of (r := 2) (g := 0) (by simp [LayerStages.put])
+      (fun r₁ _ p' q' k => by
+        rcases put_eq k with ⟨-, -, rfl, rfl⟩ | ⟨-, k⟩
+        · exact apart 2 1 (by decide)
+        · rcases put_eq k with ⟨-, -, rfl, rfl⟩ | ⟨-, k⟩
+          · exact apart 2 0 (by decide)
+          · cases k)
+      (Nat.zero_le _) (adj 2) (by simp) (by
+        rintro g p q (rfl | k) k'
+        · simp [LayerStages.put] at k'
+        · omega)
+    have key : LayerStages.put (LayerStages.put (LayerStages.put (fun _ _ => none) 0 0 (p 0) (q 0))
+        1 0 (p 1) (q 1)) 2 0 (p 2) (q 2) = fun r g => if g = 0 then some (p r, q r) else none := by
+      funext r g
+      by_cases hg : g = 0
+      · subst hg
+        fin_cases r <;> simp [LayerStages.put]
+      · simp [LayerStages.put, hg]
+    exact ⟨_, key ▸ S⟩
+  refine ⟨_, σ, S, ?_, fun r₁ g => by by_cases hg : g = 0 <;> simp [hg]⟩
   -- a function that does not change along the tours is the same everywhere
   intro P hP
   have rise : ∀ g < m, ∀ t, P (pt m (g + 1) t, false) = P (pt m g t, true) := fun g hg t => by
@@ -96,7 +82,7 @@ theorem exists_state_of_good [DecidableEq T] {h : ℕ}
   have whole : ∀ g, 0 < g → g ≤ m → ∀ t, P (pt m g t, true) = P (pt m g t, false) := by
     intro g hg hgm t
     rw [← hP.2 (pt m g t, false),
-      S.whole hgm (fun r₁ p q k => by rw [eg r₁ g hg] at k; cases k) false]
+      S.whole hgm (fun r₁ p q k => by simp [hg.ne'] at k) false]
     rfl
   have climb : ∀ g, g ≤ m → 0 < g → ∀ t, P (pt m g t, true) = P (pt m 0 t, true) := by
     intro g
@@ -110,34 +96,87 @@ theorem exists_state_of_good [DecidableEq T] {h : ℕ}
   have col : ∀ t, P (pt m 0 t, true) = P (pt m 0 (t + s), false) := fun t => by
     rw [← climb m le_rfl (by omega), ← hP.1 (pt m m t, true)]
     simp [tie, up_last]
-  have pair : ∀ {r₁ p q}, e r₁ 0 = some (p, q) → ∀ β, P (pt m 0 p, β) = P (pt m 0 q, β) :=
-    fun k β => by rw [← hP.2 (pt m 0 _, β), (S.done k β).1]
-  have next : ∀ n : ℤ, P (pt m 0 ((n + 1) • s), false) = P (pt m 0 (n • s), true) := fun n => by
-    rw [col, add_zsmul, one_zsmul]
-  have round : ∀ n : ℤ, i ≤ n → n < i + h →
-      P (pt m 0 (n • s), false) = P (pt m 0 (i • s), false) := by
-    refine const_round (f := fun n : ℤ => P (pt m 0 (n • s), false)) o
-      (fun k => a''.ne (by rw [k])) huw ?_ (fun n n1 n2 k1 k2 k3 k4 k5 k6 => ?_) (pair er _) ?_
-      (pair er' _) ?_ (pair er'' _) ?_
-    · rw [(inj (i + h) i).2 (by simp)]
-    · rw [next, ← hP.2 (pt m 0 (n • s), false), S.whole (Nat.zero_le _) (fun r₁ p q k => ?_) false]
-      · rfl
-      · rcases all r₁ with rfl | rfl | rfl
-        · rw [er] at k
-          simp only [Option.some.injEq, Prod.mk.injEq] at k
-          rw [← k.1, ← k.2]
-          exact ⟨ne n1 n2 (by omega) (by omega) k1, ne n1 n2 (by omega) (by omega) k2⟩
-        · rw [er'] at k
-          simp only [Option.some.injEq, Prod.mk.injEq] at k
-          rw [← k.1, ← k.2]
-          exact ⟨ne n1 n2 (by omega) (by omega) k3, ne n1 n2 (by omega) (by omega) k4⟩
-        · rw [er''] at k
-          simp only [Option.some.injEq, Prod.mk.injEq] at k
-          rw [← k.1, ← k.2]
-          exact ⟨ne n1 n2 (by omega) (by omega) k5, ne n1 n2 (by omega) (by omega) k6⟩
-    all_goals rw [next, next]
-    exacts [pair er _, pair er' _, pair er'' _]
-  have low : ∀ t, P (pt m 0 t, false) = P (pt m 0 (i • s), false) := fun t => by
+  have pair : ∀ r β, P (pt m 0 (p r), β) = P (pt m 0 (q r), β) := fun r β => by
+    rw [← hP.2 (pt m 0 _, β), (S.done (r := r) (g := 0) (p := p r) (q := q r) (by simp) β).1]
+  have low := round (fun t => P (pt m 0 t, false)) (fun t ht => by
+      rw [← col, ← hP.2 (pt m 0 t, false), S.whole (Nat.zero_le _) (fun r p' q' k => by
+        simp only [reduceIte, Option.some.injEq, Prod.mk.injEq] at k
+        exact ⟨k.1 ▸ (ht r).1, k.2 ▸ (ht r).2⟩) false]
+      rfl)
+    (fun r => ⟨pair r _, by rw [← col, ← col]; exact pair r _⟩)
+  have every : ∀ x, P x = P (pt m 0 0, false) := by
+    rintro ⟨x, β⟩
+    obtain ⟨g, hg, t, rfl⟩ := exists_pt x
+    rcases Nat.eq_zero_or_pos g with rfl | k
+    · cases β
+      exacts [low t 0, (col t).trans (low _ 0)]
+    · have : P (pt m g t, true) = P (pt m 0 0, false) :=
+        (climb g hg k t).trans ((col t).trans (low _ 0))
+      cases β
+      exacts [(whole g k hg t).symm.trans this, this]
+  exact fun x y => (every x).trans (every y).symm
+
+/-- The three edges given one after the other. -/
+theorem exists_state_of_three [DecidableEq T] {r r' r'' : Fin 3} (h1 : r ≠ r') (h2 : r ≠ r'')
+    (h3 : r' ≠ r'') {a b a' b' a'' b'' : T} (e : (C r).Adj a b) (e' : (C r').Adj a' b')
+    (e'' : (C r'').Adj a'' b'') (nodup : [a, b, a', b', a'', b''].Nodup)
+    (round : ∀ f : T → Bool, (∀ t, t ∉ [a, b, a', b', a'', b''] → f (t + s) = f t) →
+      f a = f b → f (a + s) = f (b + s) → f a' = f b' → f (a' + s) = f (b' + s) →
+      f a'' = f b'' → f (a'' + s) = f (b'' + s) → ∀ t t', f t = f t') (hm : 1 ≤ m) :
+    ∃ e σ, State C m ∅ e σ ∧ One (up m s) σ ∧ ∀ r g, e r g ≠ none ↔ g < 1 := by
+  have all : ∀ r₁, r₁ = r ∨ r₁ = r' ∨ r₁ = r'' := by omega
+  let p : Fin 3 → T := fun k => if k = r then a else if k = r' then a' else a''
+  let q : Fin 3 → T := fun k => if k = r then b else if k = r' then b' else b''
+  have p1 : p r = a ∧ q r = b := by simp [p, q]
+  have p2 : p r' = a' ∧ q r' = b' := by simp [p, q, h1.symm]
+  have p3 : p r'' = a'' ∧ q r'' = b'' := by simp [p, q, h2.symm, h3.symm]
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false, not_false_eq_true,
+    List.nodup_nil, and_true] at nodup
+  refine exists_state_of_edges (p := p) (q := q) (fun k => ?_) (fun k k' hk => ?_)
+    (fun f f1 f2 => ?_) hm
+  · rcases all k with rfl | rfl | rfl
+    exacts [by rwa [p1.1, p1.2], by rwa [p2.1, p2.2], by rwa [p3.1, p3.2]]
+  · rcases all k with rfl | rfl | rfl <;> rcases all k' with rfl | rfl | rfl <;>
+      simp only [p1, p2, p3] <;> first | exact absurd rfl hk | tauto
+  · have g1 := f2 r
+    have g2 := f2 r'
+    have g3 := f2 r''
+    rw [p1.1, p1.2] at g1
+    rw [p2.1, p2.2] at g2
+    rw [p3.1, p3.2] at g3
+    refine round f (fun t ht => f1 t fun k => ?_) g1.1 g1.2 g2.1 g2.2 g3.1 g3.2
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at ht
+    rcases all k with rfl | rfl | rfl <;> simp only [p1, p2, p3] <;> tauto
+
+/-- One tour before: the three edges of `ThreeChords.lean`. -/
+theorem exists_state_of_good [DecidableEq T] {h : ℕ}
+    (inj : ∀ m n : ℤ, m • s = n • s ↔ (h : ℤ) ∣ m - n) (sur : ∀ t : T, ∃ n : ℤ, t = n • s)
+    (good : Good C s h) (hm : 1 ≤ m) :
+    ∃ e σ, State C m ∅ e σ ∧ One (up m s) σ ∧ ∀ r g, e r g ≠ none ↔ g < 1 := by
+  obtain ⟨r, r', r'', h1, h2, h3, i, i', j, j', o, a, a', u, w, a'', huw⟩ := good
+  have hu : i < u ∧ u < i + h ∧ u ≠ i' ∧ u ≠ j ∧ u ≠ j' := by
+    rcases huw with ⟨k, -⟩ | ⟨k, -⟩ <;> rw [mem_two] at k <;> omega
+  have hw : i < w ∧ w < i + h ∧ w ≠ i' ∧ w ≠ j ∧ w ≠ j' := by
+    rcases huw with ⟨-, k⟩ | ⟨-, k⟩ <;> rw [mem_two] at k <;> omega
+  have uw : u ≠ w := fun k => a''.ne (by rw [k])
+  have ne : ∀ {x y : ℤ}, i ≤ x ∧ x < i + h → i ≤ y ∧ y < i + h → x ≠ y → x • s ≠ y • s := by
+    intro x y hx hy hxy e
+    have := Int.eq_zero_of_abs_lt_dvd ((inj x y).1 e) (by rw [abs_lt]; omega)
+    omega
+  refine exists_state_of_three h1 h2 h3 a a' a'' ?_ (fun f f0 e1 e1' e2 e2' e3 e3' => ?_) hm
+  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false,
+      not_false_eq_true, List.nodup_nil, and_true]
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;>
+      exact ne (by omega) (by omega) (by omega)
+  have next : ∀ n : ℤ, f ((n + 1) • s) = f (n • s + s) := fun n => by rw [add_zsmul, one_zsmul]
+  have round : ∀ n : ℤ, i ≤ n → n < i + h → f (n • s) = f (i • s) :=
+    const_round (f := fun n : ℤ => f (n • s)) o uw huw (by rw [(inj (i + h) i).2 (by simp)])
+      (fun n n1 n2 k1 k2 k3 k4 k5 k6 => by
+        rw [next, f0]
+        simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+        refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> exact ne (by omega) (by omega) (by omega))
+      e1 (by rw [next, next, e1']) e2 (by rw [next, next, e2']) e3 (by rw [next, next, e3'])
+  have low : ∀ t, f t = f (i • s) := fun t => by
     obtain ⟨n, rfl⟩ := sur t
     have h0 : (0 : ℤ) < h := by omega
     have k : n • s = (i + (n - i) % h) • s := (inj _ _).2 ⟨(n - i) / h, by rw [Int.emod_def]; ring⟩
@@ -145,25 +184,15 @@ theorem exists_state_of_good [DecidableEq T] {h : ℕ}
     have := Int.emod_nonneg (n - i) h0.ne'
     have := Int.emod_lt_of_pos (n - i) h0
     exact round _ (by omega) (by omega)
-  have every : ∀ x, P x = P (pt m 0 (i • s), false) := by
-    rintro ⟨x, β⟩
-    obtain ⟨g, hg, t, rfl⟩ := exists_pt x
-    rcases Nat.eq_zero_or_pos g with rfl | k
-    · cases β
-      exacts [low t, (col t).trans (low _)]
-    · have : P (pt m g t, true) = P (pt m 0 (i • s), false) :=
-        (climb g hg k t).trans ((col t).trans (low _))
-      cases β
-      exacts [(whole g k hg t).symm.trans this, this]
-  exact fun x y => (every x).trans (every y).symm
+  exact fun t t' => (low t).trans (low t').symm
 
 /-- **An even number of layers** with three cycles: if there are more than two, the other gaps are
 filled two at a time. -/
-theorem isHamiltonDecomposableInto_of_good [Finite T] [DecidableEq T] {G : SimpleGraph T}
+theorem isHamiltonDecomposableInto_of_first_gap [Finite T] [DecidableEq T] {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
-    (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {x h : ℕ} (hx : 2 ≤ x) (even : Even x)
-    (s0 : s ≠ 0) (inj : ∀ m n : ℤ, m • s = n • s ↔ (h : ℤ) ∣ m - n)
-    (sur : ∀ t : T, ∃ n : ℤ, t = n • s) (good : Good C s h) (more : x = 2 ∨ HasPaths C) :
+    (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {x : ℕ} (hx : 2 ≤ x) (even : Even x)
+    (s0 : s ≠ 0) (first : ∀ m, 1 ≤ m → ∃ e σ, State C m ∅ e σ ∧ One (up m s) σ ∧
+      ∀ r g, e r g ≠ none ↔ g < 1) (more : x = 2 ∨ HasPaths C) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (⨆ r, C r) x ⊔ steep (Equiv.addRight s) x) 4 := by
   obtain ⟨n, rfl⟩ : ∃ n, x = 1 + 2 * n + 1 := by
@@ -171,7 +200,7 @@ theorem isHamiltonDecomposableInto_of_good [Finite T] [DecidableEq T] {G : Simpl
     exact ⟨k - 1, by omega⟩
   obtain ⟨e, σ, S, h1, he⟩ : ∃ e σ, State C (1 + 2 * n) ∅ e σ ∧ One (up (1 + 2 * n) s) σ ∧
       ∀ r g, e r g ≠ none ↔ g < 1 + 2 * n := by
-    obtain ⟨e, σ, S, h1, he⟩ := exists_state_of_good (m := 1 + 2 * n) inj sur good (by omega)
+    obtain ⟨e, σ, S, h1, he⟩ := first (1 + 2 * n) (by omega)
     rcases more with k | H
     · obtain rfl : n = 0 := by omega
       exact ⟨e, σ, S, h1, he⟩
@@ -235,7 +264,8 @@ theorem isHamiltonDecomposableInto_of_layers_three_even [Finite A] {a : A} {L : 
   have s0 : s ≠ 0 := fun k => by
     rw [k, addOrderOf_zero] at order
     omega
-  have := isHamiltonDecomposableInto_of_good h1 (fun r r' h => h2 h) hx even s0 inj sur good
+  have := isHamiltonDecomposableInto_of_first_gap h1 (fun r r' h => h2 h) hx even s0
+    (fun m hm => exists_state_of_good inj sur good hm)
     (hN'.imp_right fun k => hasPaths_three deg (by rwa [← Nat.card_eq_fintype_card]))
   rwa [h3] at this
 
