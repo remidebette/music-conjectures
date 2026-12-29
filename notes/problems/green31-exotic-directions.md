@@ -326,3 +326,44 @@ explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all 
      `26`; `ord4 (s₂, β₄)` and `ord10` stay at `6`.
    - **`m = 3` (`(ℤ / 2)⁶ × (ℤ / 3)⁶`) `ord7` scan:** all 3 non-inverse powers `(α₇, β₇^j)` reach
      `92` (with `0`, `13 × 7 + 1`) under fast randomized greedy (below the known `105`).
+
+---
+
+## 10. Follow-ups to PRs #273, #275, and #279: `GR(8, 2 t)` norm-one exact cap, `E`-quadrics, and 2-point LP on `(ℤ / 8) ^ k`
+
+1. **Exact upper bound `|S| ≤ r² + r` inside the `GR(8, 2 t)` norm-one subgroup `U` (PR #273):**
+   In `R = GR(8, 2 t)` (`r = 2 ^ t`, `q = r²`), `U = {x ∈ R : x σ(x) = 1}` splits into `r + 1`
+   cosets modulo `2`, each of the form `u (1 + 2 H)` where
+   `H = {z ∈ GR(4, 2 t) : z + σ(z) + 2 z σ(z) = 0}`.
+   Writing `z = τ(a) + 2 τ(b)` (`a, b ∈ 𝔽_{r²}`), addition is
+   `(a, b) + (c, d) = (a + c, b + d + √(a c))`, so `z ∈ H` iff `a ∈ 𝔽_r` and `b + σ(b) = a + a²`
+   (verified for `t = 1, 2, 3`: `|H| = 4, 16, 64`, `r² - r` elements of order `4`, subgroup closure
+   exact). Thus `H` is an abelian group of order `r²` with `2`-torsion `H[2] = {(0, b) : b ∈ 𝔽_r}`
+   of order `r`.
+   - For any Babai–Sós Sidon set `S ⊆ U`, each fiber `V_u = {z ∈ H : u (1 + 2 z) ∈ S}` is a
+     Babai–Sós Sidon set in `H` (since `2 · 4 = 0` in `R`).
+   - By difference counting in `H`, each nonzero element of `H \ H[2]` occurs at most once as
+     `z₁ - z₂` (`z₁ ≠ z₂` in `V_u`), and each nonzero element of `H[2]` occurs at most twice:
+     `|V_u| (|V_u| - 1) ≤ (r² - 1) + (r - 1) = r² + r - 2 < (r + 1) r`.
+     Hence `|V_u| ≤ r` for every `u`, and **`|S| ≤ (r + 1) r = r² + r` for every `t ≥ 1`**.
+   - Thus PR #273's `20` (`t = 2`) and `72` (`t = 3`) are **exact maximums** inside `U` (and `U`
+     cannot beat `n ^ (1 / 3)`).
+2. **`E`-quadrics in `AG(2, r²) = E⁴` (open case of PR #275):**
+   Tested 21 quadric normal forms in `AG(2, 16)` (`r = 4`) and `AG(2, 64)` (`r = 8`), counting
+   all bad `K`-lines (4 distinct collinear points summing to `0`) and bad directions:
+   - Control `Herm: u + u ^ r = v ^ (r + 1)`: `badDirs = 1`, `badLines = 16 / 272` (`h = 16`),
+     `64 / 4160` (`h = 64`).
+   - `Ell: N(u) + d N(v) = 1`, `Hyp: u₀ v₁ + u₁ v₀ = 1`, and `Bilin: tr(u τ(v)) = 1`: all have
+     exact `badDirs = r + 1` and `badLines = (r + 1)(r² - 1)` (`75` at `h = 16`, `567` at `h = 64`).
+   - Non-Hermitian `Q⁻(3, r)` and `Q⁺(3, r)` quadrics (`u₀ u₁ + v₀ v₁ = 1`, `u₀ u₁ + q_d(v) = 1`,
+     `u₀ u₁ + N(v) = 1`, `u₀² + u₁ v₀ + d v₁² = 1`, `tr(u v) = 1`, etc.): `badDirs = 11–17`
+     (`h = 16`) and `37–65` (`h = 64`), with `maxLine = 7–8` (`h = 16`) and `15–16` (`h = 64`).
+   - Conclusion: none of the tested quadrics avoids bad directions (even when hyperbolas occur,
+     pairs of lines and parabolas create `≥ r + 1` bad directions).
+3. **2-point Delsarte LP on `(ℤ / 8) ^ k` and `(ℤ / 4) ^ k × (ℤ / 2) ^ k`:**
+   Setting `N(g) = 2` on `G[2] \ {0}` and `N(g) = 1` on `G \ G[2]` makes every nontrivial
+   character sum equal to `t + |G[2]| - 2` (when `χ` is trivial on `G[2]`) or `t - 2` (otherwise),
+   both nonnegative for all `t ≥ 2`. Hence the 2-point Delsarte LP yields only the difference-counting
+   bound `t (t - 1) ≤ n + |G[2]| - 2` (`8, 23, 64, 181, 512` for `(ℤ / 8) ^ k`, `k = 2..6`;
+   `9, 24, 66, 184, 516` for `(ℤ / 4) ^ k × (ℤ / 2) ^ k`, `k = 2..6`). Any upper bound below `√n`
+   must go beyond the 2-point LP (as in PR #279's note on Stepanov / rank methods).
