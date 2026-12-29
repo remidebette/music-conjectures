@@ -409,3 +409,43 @@ and tensor upper bounds (complementing the ERH note in PR #279):
      `GR(8, d)` give `21, 46, 94` (`3 (q - 1)` for `q = 8`, `3 (q - 1) + 1` for `q = 16, 32`),
      improving the constant over `SidonTwoOrbits`'s `2 · 2 ^ d - 1` (still cube root). Checking
      whether that `3`-orbit family holds for all `d` is the cleanest next Lean/algebra target.
+
+## 12. Three orbits + `{0}` of size `3 · 2 ^ d - 2` in `(ℤ / 8) ^ d` for all `d ≥ 8`
+
+Follow-up to §11 and PR #282 (`SidonThreeOrbits.lean`, which proved `3 · (2 ^ d - 1)` for odd `d`
+via `T* ∪ 5 T* ∪ 6 T*`).
+
+In `MusicConjectures/Chords/SidonThreeOrbitsAll.lean`, working in the Witt coordinates of
+`SidonTwoOrbits.WittEight F` over `F = GaloisField 2 d` (`|F| = q = 2 ^ d`), we form
+
+$$S = \{0\} \cup \{(t, 0, 0) : t \neq 0\} \cup \{(t, 0, b t^4) : t \neq 0\} \cup \{(0, s, \alpha s^2) : s \neq 0\}.$$
+
+1. **Sufficient algebraic conditions (`isBabaiSosSidon_threeOrbitZeroFinset`):** whenever `b, α : F`
+   satisfy $\alpha \neq 1$, $\operatorname{Tr}(\alpha) = \operatorname{Tr}(\alpha^{-1}) = \operatorname{Tr}(\alpha b) = 1$,
+   $\operatorname{Tr}(b) = 0$, and $y^3 + y \neq (\alpha + b) / (\alpha + 1)^3$ for all $y \in F$,
+   the set $S$ is a Babai–Sós Sidon set of cardinality `3 · |F| - 2`.
+2. **Existence for all `d ≥ 8` (`exists_params_of_eight_le`,
+   `exists_isBabaiSosSidon_pi_zmod_eight_three_orbits_of_eight_le`):** using
+   `Cslib.ForMathlib.WeierstrassCurve.hasse_bound` in characteristic `2` on
+   - cubic Artin–Schreier curves $Y^2 + C^{-2} Y = X^3 + C^{-2} X$ ($\Delta = C^{-8} \neq 0$,
+     giving $\bigl(\sum_y (-1)^{\operatorname{Tr}(C(y^3+y))}\bigr)^2 \le 4 q$), and
+   - Kloosterman curves $Y^2 + X Y = X^3 + c X$ ($\Delta = c^2 \neq 0$, giving
+     $\bigl(\sum_{v \neq 0} (-1)^{\operatorname{Tr}(c v + v^{-1})}\bigr)^2 \le 4 q$),
+   plus the partial-fraction identity showing that a unique root of $y^3 + y = v$ forces
+   $\operatorname{Tr}(v^{-1}) = 1 + \operatorname{Tr}(1)$ (`tr2_inv_of_unique_cubic_root`), we get:
+   - existence of $\alpha \notin \{0, 1\}$ with $\operatorname{Tr}(\alpha) = \operatorname{Tr}(\alpha^{-1}) = 1$
+     (count $\ge (q - 3 - 2\sqrt{q})/4 > 0$),
+   - on $T = \{v \neq 0 : \operatorname{Tr}(A v) = 1,\, \operatorname{Tr}(B v) = 0\}$
+     ($A = (\alpha+1)^3$, $B = \alpha A$, $|T| = q / 4$), the number of $v \in T$ with no root of
+     $y^3 + y = v$ satisfies $24 |T_0| = 24 |T| - 16 |T_1| - 8 |Y| \ge 2 q - 24 \sqrt{q} - 26 > 0$
+     for all $q \ge 256$ (`d ≥ 8`).
+3. **Result:** for every `d ≥ 8` (both even and odd), `(ℤ / 8) ^ d` contains a Babai–Sós Sidon
+   set of size `3 · 2 ^ d - 2 = 3 · (2 ^ d - 1) + 1`, beating `SidonTwoOrbits`'s `2 · 2 ^ d - 1`
+   for all `d` and `SidonThreeOrbits`'s `3 · (2 ^ d - 1)` by `+1` while removing the odd-`d`
+   restriction.
+4. **Small cases (`d = 4, 5, 6, 7`):** Python searches already verified explicit `(α, b)`
+   witnesses in `WittEight` for `d = 4` (`q = 16`, size `46`), `d = 5` (`q = 32`, size `94`),
+   `d = 6` (`q = 64`, size `190`), and `d = 7` (`q = 128`, size `382`), which can be formalized
+   separately as a small follow-up.
+5. **Honest scope:** this is a constant-factor gain ($3 n^{1/3} - 2$) over the cube root, not an
+   exponent gain. Green's Open Problem 31 remains open.
