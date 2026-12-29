@@ -1,6 +1,11 @@
 # Plan toward a general proof of Green's Problem 31 (abelian version)
 
 Companion to [`green31-sidon-open-region.md`](green31-sidon-open-region.md).
+Also see [`green31-exotic-directions.md`](green31-exotic-directions.md) for the Hermitian
+norm-section theorem (`MusicConjectures/Chords/SidonHermitian.lean`, exponent `13 / 32 = 0.40625`
+on `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for `1.75 a < b < 2.25 a`, `a = 4 t`), the two-orbit `2 · 2 ^ d - 1`
+theorems (`MusicConjectures/Chords/SidonTwoOrbits.lean` for `(ℤ / 8) ^ d` and
+`(ℤ / 4) ^ d × (ℤ / 2) ^ d`), the 3-point SDP check, and the coding/literature survey.
 Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 15 cases).
 
 ## Goal
