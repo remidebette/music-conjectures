@@ -9,8 +9,8 @@ A linear hypergraph with edges of `s ≥ 2` vertices, no 3-cycle and at most `t 
 through each vertex has an independent set of at least
 `c (n / t) (log t) ^ (1 / (s - 1))` vertices, `n` the number of vertices, with
 `c = 1 / (16 e s² 2 ^ s (s + 2))`, when `t ≥ 16` and `s² 2 ^ s log t ≤ t`
-(`UniformSparse.exists_indepSets_card_ge`). This is the theorem of Verstraëte and Wilson with a
-constant; for `s = 2` it is a form of the bound of Ajtai, Komlós and Szemerédi for graphs with
+(`UniformSparse.exists_indepSets_card_ge_of_cycleFree`). This is the theorem of Verstraëte
+and Wilson with a constant; for `s = 2` it is a form of the bound of Ajtai, Komlós and Szemerédi for graphs with
 no triangle, and the first proof for `s ≥ 3` is by Ajtai, Komlós, Pintz, Spencer and Szemerédi,
 for hypergraphs with no cycle of length 2, 3 or 4. `LocallySparseIndep.lean` has the case
 `s = 4` with a better constant.
@@ -40,8 +40,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {E : Finset (Finset V)} {s : �
 (Verstraëte and Wilson, Theorem 1). If every vertex lies in at most `t ^ (s - 1)` edges, with
 `t ≥ 16` and `s² 2 ^ s log t ≤ t`, some independent set has at least
 `(1 / (16 e s² 2 ^ s (s + 2))) * (|V| / t) * (log t) ^ (1 / (s - 1))` vertices. -/
-theorem exists_indepSets_card_ge (hE : IsCycleFree E) (hcard : ∀ e ∈ E, #e = s) (hs : 2 ≤ s)
-    {t : ℝ} (ht : 16 ≤ t) (hrt : ratio s * Real.log t ≤ t)
+theorem exists_indepSets_card_ge_of_cycleFree (hE : IsCycleFree E)
+    (hcard : ∀ e ∈ E, #e = s) (hs : 2 ≤ s) {t : ℝ} (ht : 16 ≤ t)
+    (hrt : ratio s * Real.log t ≤ t)
     (hdeg : ∀ v : V, (#(E.filter (v ∈ ·)) : ℝ) ≤ t ^ (s - 1)) :
     ∃ I ∈ indepSets E,
       1 / (8 * (2 * Real.exp 1 * ratio s) * (((s - 1 : ℕ) : ℝ) + 3)) *

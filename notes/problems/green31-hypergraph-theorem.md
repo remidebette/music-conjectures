@@ -161,6 +161,22 @@ The statements:
 * `Finset.exists_isBabaiSosSidon_mul_log_le_of_card`: every finite abelian group of order
   `n ≥ 65536^60` has a Sidon set of at least `(1 / (165888 e)) (n log n)^(1/3)` elements.
 
+For edges of any size `s ≥ 2`, the case with no 3-cycle is proved too, in files beside the
+first ones (`UniformSparseUpper.lean`, `UniformSparseWeights.lean`, `UniformSparseLower.lean`,
+`UniformSparseIndep.lean`, namespace `UniformSparse`). The lemmas around one vertex are shared:
+they are stated for `SparseHypergraph.IsCycleFree` (linear, no 3-cycle, edges of any sizes).
+
+* `UniformSparse.exists_indepSets_card_ge_of_cycleFree`: edges of `s ≥ 2` vertices, linear, no 3-cycle, at
+  most `t^(s−1)` edges through each vertex, `t ≥ 16` and `s² 2^s log t ≤ t`: an independent set
+  of at least `c (n / t) (log t)^(1/(s−1))` vertices, `c = 1 / (16 e s² 2^s (s + 2))`. For
+  `s = 2` this is a graph with no triangle and degrees at most `t`.
+
+There the exponent is `∑ (s − k) δ^(s−k) |∂ₖ I|` over `2 ≤ k < s`, a part of `j` vertices on an
+edge counts for `δ^(s−1−j)`, and point 10 is used with `K = s² 2^s` (each of the fewer than `s`
+terms of the cost of a part is at most `s 2^s` times what the part counts for) and `ρ = 2e`. The
+second sampling, which removes the 3-cycles of a linear hypergraph, is in Lean for edges of 4
+vertices only.
+
 The Lean proof takes two shortcuts with respect to the points above, and its constants are its
 own:
 
