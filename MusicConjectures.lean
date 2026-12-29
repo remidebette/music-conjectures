@@ -199,6 +199,7 @@ public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
 public import MusicConjectures.Paths.AllLayouts
 public import MusicConjectures.Paths.SixLayers
+public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.Strands
 public import MusicConjectures.Paths.LayerStages
@@ -230,6 +231,9 @@ public import MusicConjectures.Paths.TwoOwnOpposites
 public import MusicConjectures.Paths.OwnOppositeSteps
 public import MusicConjectures.Paths.OwnOppositeFour
 public import MusicConjectures.Paths.StepSetLayers
+public import MusicConjectures.Paths.ManyTours
+public import MusicConjectures.Paths.ThreeChords
+public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.ShiftBlocks
 public import MusicConjectures.Paths.SmallTurnLayers
 public import MusicConjectures.Paths.SmallTurnStocks1

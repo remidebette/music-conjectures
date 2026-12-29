@@ -1,6 +1,7 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighbours
+public import KnownResultsPaperLib.Combinatorics.Graph.HamiltonUnion
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.NormNum.Prime
 
@@ -44,24 +45,8 @@ theorem circulantGraph_adj' {s : Set A} (h0 : (0 : A) ∉ s) {x y : A} :
 
 /-- A step that goes all round, on its own, is a Hamilton cycle. -/
 theorem circulantGraph_singleton_connected (hc : AddSubgroup.zmultiples c = ⊤) :
-    (circulantGraph {c}).Connected := by
-  refine (connected_iff _).2 ⟨fun x y => ?_, ⟨0⟩⟩
-  have step : ∀ z, (circulantGraph {c}).Reachable z (z + c) := fun z => by
-    by_cases h : c = 0
-    · simp [h]
-    · exact Adj.reachable ((circulantGraph_adj' (by simpa [eq_comm] using h)).2 (Or.inr (by simp)))
-  have key : ∀ (n : ℕ) (z : A), (circulantGraph {c}).Reachable z (z + n • c) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => intro z; rw [succ_nsmul, ← add_assoc]; exact (ih z).trans (step _)
-  obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.1 (hc ▸ AddSubgroup.mem_top (y - x))
-  obtain ⟨n, rfl | rfl⟩ := m.eq_nat_or_neg
-  · have := key n x
-    rwa [← natCast_zsmul, hm, add_sub_cancel] at this
-  · have := key n y
-    rw [← natCast_zsmul, ← neg_neg ((n : ℤ) • c), ← neg_zsmul, hm] at this
-    simpa using this.symm
+    (circulantGraph {c}).Connected :=
+  SymmetricSteps.circulantGraph_connected (by rw [← AddSubgroup.zmultiples_eq_closure, hc])
 
 theorem circulantGraph_singleton_encard (hc : c + c ≠ 0) (x : A) :
     ((circulantGraph {c}).neighborSet x).encard = 2 := by
@@ -87,8 +72,6 @@ theorem isHamiltonDecomposableInto_insert [Finite A] {s : Set A} {k : ℕ} (hs0 
     (h : PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph s) k)
     (hc : AddSubgroup.zmultiples c = ⊤) (hc2 : c + c ≠ 0) (hcs : c ∉ s) (hcs' : -c ∉ s) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert c s)) (k + 1) := by
-  obtain ⟨H, hH⟩ := PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.1 h
-  obtain ⟨h1, h2, h3⟩ := PaperLib.SimpleGraph.isHamiltonDecomposition_iff.1 hH
   have hc0 : c ≠ 0 := fun h => hc2 (by simp [h])
   have hc0' : (0 : A) ∉ ({c} : Set A) := by simpa [eq_comm] using hc0
   have e : circulantGraph (insert c s) = circulantGraph {c} ⊔ circulantGraph s := by
@@ -104,27 +87,11 @@ theorem isHamiltonDecomposableInto_insert [Finite A] {s : Set A} {k : ℕ} (hs0 
     rcases hx with hx | hx
     · rw [← neg_sub x y, hx] at hy; tauto
     · rw [← neg_sub y x, hx] at hy; tauto
-  refine PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.2
-    ⟨Fin.cons (circulantGraph {c}) H, PaperLib.SimpleGraph.isHamiltonDecomposition_iff.2
-      ⟨?_, ?_, ?_⟩⟩
-  · refine Fin.cases ?_ fun i => ?_
-    · exact PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
-        ⟨‹_›, inferInstance, ⟨by rw [e]; exact le_sup_left, circulantGraph_singleton_encard hc2⟩,
-          circulantGraph_singleton_connected hc⟩
-    · obtain ⟨f1, f2, f3, f4⟩ :=
-        PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1 (h1 i)
-      exact PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
-        ⟨f1, f2, ⟨by rw [e]; exact f3.1.trans le_sup_right, f3.2⟩, f4⟩
-  · have d' : ∀ i, Disjoint (circulantGraph {c}) (H i) := fun i => d.mono_right (h3 ▸ le_iSup H i)
-    intro i j
-    refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j
-    · intro h; exact absurd rfl h
-    · intro _; exact d' j
-    · intro _; exact (d' i).symm
-    · intro h; exact h2 (fun h' => h (congrArg Fin.succ (by simpa using h')))
-  · rw [e, ← h3]
-    ext x y
-    simp [iSup_adj, Fin.exists_fin_succ]
+  rw [e, sup_comm]
+  refine h.sup (.one ?_) d.symm
+  exact PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
+    ⟨‹_›, inferInstance, ⟨le_rfl, circulantGraph_singleton_encard hc2⟩,
+      circulantGraph_singleton_connected hc⟩
 
 /-- **Six neighbours, one step all round** (a case of Dean's theorem). The six steps `±a`, `±b`,
 `±c` are different, `a` and `b` generate the group together and `c` generates it alone: the graph

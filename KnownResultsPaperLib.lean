@@ -80,6 +80,7 @@ public import KnownResultsPaperLib.Combinatorics.Graph.TurnBlocks
 public import KnownResultsPaperLib.Combinatorics.Graph.ColourSwitch
 public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighbours
 public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighboursAll
+public import KnownResultsPaperLib.Combinatorics.Graph.HamiltonUnion
 public import KnownResultsPaperLib.Combinatorics.Graph.MoebiusLadder
 public import KnownResultsPaperLib.Combinatorics.Graph.SymmetricSteps
 public import KnownResultsPaperLib.Combinatorics.Graph.SixNeighbours

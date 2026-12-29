@@ -51,7 +51,8 @@ structure Fit (C : Bool → SimpleGraph T) (m : ℕ) (B : Finset T) (e : Bool �
 
 omit [DecidableEq T] in
 theorem State.fit {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool}
-    (S : State C m B e σ) : Fit C m B e := ⟨S.small, S.adj, S.apart, S.turn, S.first⟩
+    (S : State C m B e σ) : Fit C m B e :=
+  ⟨S.small, S.adj, S.apart (by simp), S.turn, S.first⟩
 
 /-- The other end of an exchanged edge. -/
 def mate (o : Option (T × T)) (t : T) : Option T :=
@@ -117,7 +118,8 @@ theorem Fit.state (H : Fit C m B e) : State C m B e (ofEdges m e) := by
       by_cases h3 : t = p
       · subst h3; exact Or.inr ⟨q, (H.adj h1).ne, done h1⟩
       · obtain rfl := h2 h3; exact Or.inr ⟨p, h3, fun β => (done h1 β).symm⟩
-  refine ⟨⟨?_, ?_⟩, H.small, done, whole, H.adj, H.apart, H.turn, H.first⟩
+  refine ⟨⟨?_, ?_⟩, H.small, done, whole, H.adj,
+    fun hr h h' => H.apart h (Bool.eq_not.2 hr.symm ▸ h'), H.turn, H.first⟩
   · rintro ⟨a, β⟩
     obtain ⟨g, hg, t, rfl⟩ := exists_pt a
     rcases or' (t := t) hg with h | ⟨t', -, h⟩
