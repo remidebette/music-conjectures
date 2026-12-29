@@ -178,3 +178,40 @@ explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all 
    So even the symmetrized 3-point SDP gives **exactly `6 ^ m = √n`** — it sees no obstruction
    from mixing orders `2` and `3`. Any upper-bound proof below `√n` must use 4-point
    (parallelogram) constraints or integrality.
+
+---
+
+## 6. Follow-up experiments (batch 3)
+
+1. **`ℤ₄` / `ℤ₈` multi-sheet & inverse-map probes (`scripts/sidon_coding_wall_probes.py`):**
+   - In `W₂(𝔽_q) × 𝔽_q` (`q = 8, 16`), 2-copy Teichmüller sets reach `5` (`q = 8`) and `12`
+     (`q = 16`) bad quadruples; multi-sheet `(t, t s, s)` and `(t, s/t, s)` stay near random.
+   - In `W₃(𝔽_q) = (ℤ / 8) ^ d`, full inverse/rational sections (`a⁻¹ b`, `(a+b)⁻¹`, `a⁻¹+b⁻¹`,
+     `a³ b⁻¹`, `a b² + a² b`, `a³ + b³`) all sit at `E / q⁵ ≈ 0.122–0.154` (random baseline `0.125`).
+   - Multi-sheet `S = {(t, s, t s) : t ∈ 𝔽_q, s ∈ S₀}` (`|S| = k q`) scales as
+     `E ≈ (1 / 8) k⁴ q` across `q = 8, 16, 32` and `k = 2..8`.
+   - **Small constant-factor surprise for `k = 2`, `S₀ = {0, 1}`:** the explicit 2-sheet set
+     `{(t, 0, 0)} ∪ {(t, 1, t)}` has **zero `(0, 1, 1, 1)` collisions** at odd `d` (`q = 8, 32`).
+     Keeping all `q` points on sheet `0`, `3/8, 10/16, 20/32, 41/64` (`≈ 62.5%`) of sheet `1`
+     survive `(0, 0, 0, 1)` collisions, yielding explicit collision-free sets of size
+     `11 = 1.375 q` (`q = 8`), `23 = 1.438 q` (`q = 16`), `42 = 1.312 q` (`q = 32`) — and
+     `95 = 1.484 q` with `12` collisions at `q = 64` (greedy on full `2 q` reaches `1.500 q` at
+     `q = 8, 32`, `1.438 q` at `q = 16`, `1.375 q` at `q = 64`). This is a constant-factor
+     improvement over Godsil–Imrich's `1.26 q` at these sizes, **not** an exponent gain above `1/3`.
+2. **`AG(2, h)` Buekenhout–Metz curves & `h = 64` greedy (`scripts/sidon_ag2_64.py`):**
+   - At `h = 16` (`r = 4`), the 6 curves `u + u^r = v^(r+1) + b v² + (b v²)^r` with zero
+     non-vertical bad lines (and `d = 5 = r + 1`) are affine-shear / trivial variants of the
+     Hermitian curve `U`; `d = 3, 7, 9` give `192–224` bad non-vertical lines.
+   - Unrestricted random greedy in `AG(2, h)` reaches **`46`** at `h = 16` (`15` reps) and
+     **`204`** at `h = 64` (`2` reps) — **below** our Lean-proved `SidonHermitian` lower bounds
+     of **`48`** (`h = 16`) and **`256`** (`h = 64`).
+3. **Fiber-packing autocorrelation & random algebraic `(ℤ / p)³` (`scripts/sidon_fiber_packing.py`):**
+   - For the exact `m = 1` size-`6` set, `f = [3, 1, 1, 1]` has perfectly flat autocorrelation
+     `∑ f(u) f(u ^ s) = 8 / 9` for all `s ≠ 0` (`s = 0`: `6 / 8`).
+   - For the known `m = 2` size-`27` set, `f = [1, 1, 2, 3, 0, 2, 2, 3, 1, 3, 0, 2, 2, 2, 2, 1]`
+     has `s = 0`: `32 / 80` and `s ≠ 0`: `min = 34`, `avg = 44.7`, `max = 56 / 81` (distinct sumset
+     coverage `17–28 / 81`, avg `27.5%`).
+   - In odd-rank `(ℤ / p)³` (`p = 5, 7, 11, 13`, `M = round(p ^ (3 / 2))`), paraboloid,
+     `x³ + y²`, and random degree-3 polynomial graphs all sit at `E / rand_exp ≈ 0.8–1.0`.
+4. **Cross-references:** added `SidonHermitian` pointers to `green31-mixing-testbed.md` and
+   `green31-above-cube-root.md`.

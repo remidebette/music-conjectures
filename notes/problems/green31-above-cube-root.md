@@ -25,7 +25,10 @@ above `1/3`.
   12 and 24); this is a construction for every `m`.
 - **Even order is not done.** For `(ℤ / 8) ^ k` and for `(ℤ / 4) ^ k × (ℤ / 2) ^ k` every method
   we have gives `2 ^ k = n ^ (1/3)` exactly. These two families are the obstacle to an exponent
-  above `1/3` for all finite abelian groups.
+  above `1/3` for all finite abelian groups. (In between, for `(ℤ / 4) ^ a × (ℤ / 2) ^ b` on the
+  strip `1.75 a < b < 2.25 a` with `a = 4 t`, `MusicConjectures/Chords/SidonHermitian.lean` now
+  proves `n ^ (13 / 32) = n ^ 0.40625`, strictly beating the `2`-torsion bound `n ^ (3 / 8)`; see
+  [`green31-exotic-directions.md`](green31-exotic-directions.md).)
 - **A logarithm for every abelian group** (Theorem 3 below): every finite abelian group of order
   `n ≥ 2` has a Sidon set of at least `c (n log n) ^ (1/3)` elements, `c > 0` an absolute constant
   (the Lean proof gives `1 / (165888 e)` for `n ≥ 65536 ^ 60`). The idea is that of Ajtai, Komlós and Szemerédi for the integers,

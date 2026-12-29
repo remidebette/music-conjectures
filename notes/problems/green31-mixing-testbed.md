@@ -175,6 +175,12 @@ largest Sidon subset of the section.
   `t (t - 1) / 2 ≤ h - 1`. The `h` lines of one direction cover `F_q`, so `|W| ≤ h t`, about
   `√2 · h ^ (3 / 2)`. The Sidon subset has at most about `√(2 / h) · √n` elements, a loss of order
   `n ^ (1 / 16)` at least.
+- **Explicit lower bound (proved in Lean: `MusicConjectures/Chords/SidonHermitian.lean`).** For
+  `h = r ^ 2`, `r = 2 ^ t`, restricting the Hermitian curve `u + u ^ r = v ^ (r + 1)` on each
+  vertical line to a translate of a cubic Sidon set in `𝔽_r` yields `|W| = r ^ 2 · 2 ^ ⌊t / 2⌋`
+  and `|S| = 2 ^ (6 t + ⌊t / 2⌋)` — exponent **`13 / 32 = 0.40625`** (beating the `2`-torsion
+  bound `n ^ (3 / 8)` across the strip `1.75 a < b < 2.25 a`). See
+  [`green31-exotic-directions.md`](green31-exotic-directions.md).
 
 ## Embedding a dense part into another group
 
