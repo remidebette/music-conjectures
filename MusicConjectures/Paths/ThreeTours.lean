@@ -440,20 +440,24 @@ theorem exists_state_of_index_three [Finite T] [DecidableEq T]
 
 variable {A : Type u} [AddCommGroup A]
 
+/-- If `a` and `H` generate the group, `a` generates the quotient. -/
+theorem zmultiples_mk_eq_top {a : A} {H : AddSubgroup A}
+    (gen : AddSubgroup.zmultiples a ⊔ H = ⊤) : AddSubgroup.zmultiples (a : A ⧸ H) = ⊤ := by
+  rw [eq_top_iff]
+  rintro x -
+  obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective x
+  obtain ⟨y, hy, z, hz, rfl⟩ := AddSubgroup.mem_sup.1 (gen ▸ AddSubgroup.mem_top t)
+  obtain ⟨k, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 hy
+  rw [QuotientAddGroup.mk_add, (QuotientAddGroup.eq_zero_iff z).2 hz, add_zero,
+    QuotientAddGroup.mk_zsmul]
+  exact AddSubgroup.zsmul_mem_zmultiples _ k
+
 /-- The first multiple of `a` in `H` has the same index in `H` as `a` in the group, if `a` and `H`
 generate the group. -/
 theorem index_zmultiples_index_nsmul [Finite A] {a : A} {H : AddSubgroup A}
     (gen : AddSubgroup.zmultiples a ⊔ H = ⊤) (s : H) (hs : (s : A) = H.index • a) :
     (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index := by
-  have top : AddSubgroup.zmultiples (a : A ⧸ H) = ⊤ := by
-    rw [eq_top_iff]
-    rintro x -
-    obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective x
-    obtain ⟨y, hy, z, hz, rfl⟩ := AddSubgroup.mem_sup.1 (gen ▸ AddSubgroup.mem_top t)
-    obtain ⟨k, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 hy
-    rw [QuotientAddGroup.mk_add, (QuotientAddGroup.eq_zero_iff z).2 hz, add_zero,
-      QuotientAddGroup.mk_zsmul]
-    exact AddSubgroup.zsmul_mem_zmultiples _ k
+  have top := zmultiples_mk_eq_top gen
   have h1 : H.index ∣ addOrderOf a := by
     have := addOrderOf_map_dvd (QuotientAddGroup.mk' H) a
     rwa [QuotientAddGroup.mk'_apply, addOrderOf_eq_card_of_zmultiples_eq_top top] at this
@@ -474,10 +478,11 @@ gaps can be filled and an even number of gaps is left: `s` is the first multiple
 theorem isHamiltonDecomposableInto_of_layers_tours_gaps [Finite A] [DecidableEq A] {a : A}
     {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (hH : AddSubgroup.closure L = H)
     (hg : AddSubgroup.closure (insert a L) = ⊤)
-    (big : (AddSubgroup.zmultiples a).index < Nat.card H) {k : ℕ} (k1 : 1 ≤ k)
+    {k : ℕ} (big : (AddSubgroup.zmultiples a).index < Nat.card H ∨ 2 ≤ k) (k1 : 1 ≤ k)
     (hk : k + 1 ≤ H.index) (even : Even (H.index - (k + 1)))
     (hN : H.index = k + 1 ∨ 19 ≤ Nat.card H)
-    (first : ∀ s : H, (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index →
+    (first : ∀ s : H, (s : A) = H.index • a →
+      (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index →
       ∀ C : Fin 3 → SimpleGraph H, (∀ r v, ((C r).neighborSet v).encard = 2) →
         (∀ r, (C r).Connected) → (∀ r r', r ≠ r' → Disjoint (C r) (C r')) →
           (∀ d ∈ {t : H | (t : A) ∈ L}, ∀ t, ∃ r, (C r).Adj t (t + d)) →
@@ -493,7 +498,7 @@ theorem isHamiltonDecomposableInto_of_layers_tours_gaps [Finite A] [DecidableEq 
     rw [eq_top_iff, ← hg, AddSubgroup.closure_le, Set.insert_subset_iff]
     exact ⟨AddSubgroup.mem_sup_left (AddSubgroup.mem_zmultiples a), fun t ht =>
       AddSubgroup.mem_sup_right (hH ▸ AddSubgroup.subset_closure ht)⟩
-  have s0 : s ≠ 0 := fun s0 => by
+  have s0 : s ≠ 0 ∨ 2 ≤ k := big.imp_left fun big s0 => by
     have size := (AddSubgroup.zmultiples s).index_mul_card
     rw [index, s0, AddSubgroup.zmultiples_zero_eq_bot, AddSubgroup.card_bot] at size
     omega
@@ -511,7 +516,7 @@ theorem isHamiltonDecomposableInto_of_layers_tours_gaps [Finite A] [DecidableEq 
     rw [← iSup_adj, h3, ColourSwitch.circulantGraph_adj' (by simpa using h0)]
     exact Or.inr (by simpa using hd)
   have := isHamiltonDecomposableInto_of_first_gaps h1 (fun r r' h => h2 h) k1 hk even s0
-    (first s index C deg conn (fun r r' h => h2 h) edge)
+    (first s rfl index C deg conn (fun r r' h => h2 h) edge)
     (hN.imp_right fun k => hasPaths_three deg (by rwa [← Nat.card_eq_fintype_card]))
   rwa [h3] at this
 
@@ -531,8 +536,9 @@ theorem isHamiltonDecomposableInto_of_layers_tours [Finite A] [DecidableEq A] {a
       (circulantGraph {t : H | (t : A) ∈ L}) 3) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a L)) 4 := by
   have h0' : H.index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
-  exact isHamiltonDecomposableInto_of_layers_tours_gaps h0 hH hg big le_rfl
-    (by obtain ⟨k, hk⟩ := even; omega) (even.tsub even_two) hN first three
+  exact isHamiltonDecomposableInto_of_layers_tours_gaps h0 hH hg (Or.inl big) le_rfl
+    (by obtain ⟨k, hk⟩ := even; omega) (even.tsub even_two) hN (fun s _ => first s)
+    three
 
 /-- **Layers with three cycles, and a step that makes three tours**: see the head of the file. -/
 theorem isHamiltonDecomposableInto_of_layers_three_tours [Finite A] {a : A} {L : Set A}

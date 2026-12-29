@@ -474,7 +474,7 @@ theorem isHamiltonDecomposableInto_of_layers_three_tours_odd {A : Type u} [AddCo
   obtain ⟨k, hk⟩ := odd
   refine isHamiltonDecomposableInto_of_layers_tours_gaps (k := 2) h0 hH hg (by omega) (by omega)
     (by omega) ⟨k - 1, by omega⟩ (Or.inr (by omega))
-    (fun s index C deg conn _ edge m hm => ?_) three
+    (fun s _ index C deg conn _ edge m hm => ?_) three
   rw [ha] at index
   exact exists_state_of_index_three_odd index hN deg conn (closure_preimage hH) edge hm
 

@@ -251,6 +251,7 @@ public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.FourTours
 public import MusicConjectures.Paths.JoinTours
 public import MusicConjectures.Paths.OddThreeTours
+public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.ShiftBlocks
 public import MusicConjectures.Paths.SmallTurnLayers
 public import MusicConjectures.Paths.SmallTurnStocks1

@@ -5,15 +5,16 @@ public import KnownResultsPaperLib.Combinatorics.Graph.HamiltonUnion
 public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
-public import MusicConjectures.Paths.OddThreeTours
+public import MusicConjectures.Paths.OneJoins
 
 /-!
-# Eight neighbours: four families of steps
+# Eight neighbours: five families of steps
 
 The first: the steps split into two parts that each generate the group. The second: one step goes
 all round, and the others generate a subgroup that is not too small. The third: the multiples of one
 step have index 2, 3 or 4, and the others generate a subgroup of even index that is not too small.
-The fourth: the same with index 3 and any subgroup other than the whole group.
+The fourth: the same with index 3 and any subgroup other than the whole group. The fifth: the index
+of the multiples of one step is not larger than the odd index of the subgroup.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -49,9 +50,16 @@ index is odd, two gaps are filled together to join the three tours (`OddThreeTou
 smallest examples that the other three theorems leave have 63 elements: pairs `(i, j)` with `i`
 modulo 21 and `j` modulo 3, and the steps (0, 1), (1, 0), (3, 0) and (3, 1), with (1, 0) as `y`.
 
+**`EightSteps.isHamiltonDecomposableInto_of_index_le`**: the six other steps generate a subgroup of
+odd index `m`, with 24 elements or more, and the multiples of `y` have index `n`, not larger than
+`m`. If `n` is odd, nothing more is asked; if `n` is even, one of the six must be a multiple of `y`.
+One of the three cycles then joins the `n` tours by itself (`OneJoins.lean`). For `n = 2`, 19
+elements are enough. On 60 notes, the steps 2, 3, 6 and 9 are such a set, with 2 as `y`: its
+multiples are the even notes, and the others generate the 20 multiples of 3.
+
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
-in none of the four: on 14 notes, the steps 1, 2, 4 and 6, since only 1 leaves the even notes, and
+in none of the five: on 14 notes, the steps 1, 2, 4 and 6, since only 1 leaves the even notes, and
 these are 7. Two preprints of December 2026 claim more, and we know of no confirmation of either;
 neither is refereed. Q. Peng and P. Wu, *Hamilton decompositions of eight-regular abelian Cayley
 graphs* (zenodo.25152780), Theorem A p. 1, claims every case with eight neighbours. P. Wu and Q.
@@ -294,5 +302,47 @@ theorem isHamiltonDecomposableInto_of_index_three [DecidableEq A] {S : Finset A}
     exact LayerStages.isHamiltonDecomposableInto_of_layers_three_tours_odd
       (fun h => zeroL (Finset.mem_coe.1 h)) rfl (closure_insert_rest gen y) three odd
       (mt AddSubgroup.index_eq_one.1 top) size cycles
+
+/-- **Eight neighbours, one cycle of the layers joins all the tours.** The six other steps generate
+a subgroup of odd index, and the index of the multiples of `y` is not larger. It is odd, or one of
+the six is a multiple of `y`. The subgroup has 24 elements or more, or 19 or more if the index of
+the multiples of `y` is 2. The graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_index_le [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S)
+    (one : (AddSubgroup.zmultiples y).index ≠ 1)
+    (odd : Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index)
+    (le : (AddSubgroup.zmultiples y).index ≤
+      (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index)
+    (inner : Odd (AddSubgroup.zmultiples y).index ∨
+      ∃ x ∈ S \ {y, -y}, x ∈ AddSubgroup.zmultiples y)
+    (size : 24 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) ∨
+      (AddSubgroup.zmultiples y).index = 2 ∧
+        19 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have gen' := closure_insert_rest gen y
+  have n0 : (AddSubgroup.zmultiples y).index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
+  have ne : y ≠ -y := fun k => by
+    have y2 : 2 • y = 0 := by
+      rw [two_nsmul]
+      exact add_eq_zero_iff_eq_neg.2 k
+    -- the index of the subgroup is 1 or 2
+    have top := LayerStages.zmultiples_mk_eq_top (a := y)
+      (H := AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) (by
+        rw [eq_top_iff, ← gen', AddSubgroup.closure_le, Set.insert_subset_iff]
+        exact ⟨AddSubgroup.mem_sup_left (AddSubgroup.mem_zmultiples y), fun t ht =>
+          AddSubgroup.mem_sup_right (AddSubgroup.subset_closure ht)⟩)
+    have h1 := addOrderOf_eq_card_of_zmultiples_eq_top top
+    have h2 := addOrderOf_le_of_nsmul_eq_zero (x := QuotientAddGroup.mk
+      (s := AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) y) two_pos (by
+      rw [← QuotientAddGroup.mk_nsmul, y2, QuotientAddGroup.mk_zero])
+    rw [h1] at h2
+    change AddSubgroup.index _ ≤ 2 at h2
+    obtain ⟨j, hj⟩ := odd
+    omega
+  obtain ⟨-, zeroL, -, cycles⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LayerStages.isHamiltonDecomposableInto_of_layers_one_joins
+    (fun h => zeroL (Finset.mem_coe.1 h)) rfl gen' one odd le (by simpa using inner) size cycles
 
 end EightSteps
