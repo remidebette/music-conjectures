@@ -1,6 +1,7 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.CovenMeyerowitzConjecture
+public import KnownResultsPaperLib.Combinatorics.Additive.FugledeUpToThreeHundred
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.RandomSubset
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseUpper
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseWeights

@@ -2,6 +2,7 @@ module
 
 public import KnownResults.Combinatorics.Additive.CovenMeyerowitzT2
 public import KnownResults.Combinatorics.Additive.CyclicTilingSlices
+public import KnownResults.Combinatorics.Additive.CyclicTilingSpectrum
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Combinatorics.Additive.BabaiSosSidon
 public import KnownResults.Combinatorics.Additive.SidonGreedy
@@ -38,6 +39,8 @@ public import KnownResults.Analysis.Matrix.TraceCongruence
 public import KnownResults.FieldTheory.Finite.FewSlopes
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
 public import KnownResults.RingTheory.Regular.LinkageTwo
+public import KnownResults.Analysis.Fourier.FiniteSpectrumCyclic
+public import KnownResults.Analysis.Fourier.FiniteSpectrumRational
 public import KnownResults.Analysis.Fourier.ZModCirculant
 public import KnownResults.Combinatorics.Enumerative.ChordNecklaces
 public import KnownResults.Combinatorics.Graph.LeafExchange
