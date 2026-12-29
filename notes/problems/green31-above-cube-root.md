@@ -778,8 +778,12 @@ bound beyond counting).
   | `k` | elements | status |
   |---|---|---|
   | 3 | 21 = `3 (2 ^ k - 1)` | Lean (`SidonThreeOrbits.lean`); 22 is not reached by this family |
-  | 4, 5, 6, 7 | `3 · 2 ^ k - 2` = 46, 94, 190, 382 | Lean given the pair `(α, b)`; the pair by computation |
-  | `k ≥ 8` | `3 · 2 ^ k - 2` | Lean |
+  | 4, 5, 6, 7 | `3 · 2 ^ k - 2` = 46, 94, 190, 382 | Lean (`SidonThreeOrbitsSmall.lean`, one pair `(α, b)` checked for each `k`) |
+  | `k ≥ 8` | `3 · 2 ^ k - 2` | Lean (`SidonThreeOrbitsAll.lean`) |
+
+  So `3 · 2 ^ k - 2` is in Lean for every `k ≥ 4`
+  (`SidonThreeOrbitsAll.exists_isBabaiSosSidon_pi_zmod_eight_three_orbits`, in
+  `SidonThreeOrbitsSmall.lean`).
 
   Without the element 0, `3 (2 ^ k - 1)` is in Lean for every odd `k`, and for even `k ≥ 4`
   given a twist `γ`, whose existence is proved above without the Hasse bound. All of this is a
