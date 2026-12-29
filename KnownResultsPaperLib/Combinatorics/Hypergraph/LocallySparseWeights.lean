@@ -251,13 +251,13 @@ theorem sum_partWeight_sub_le (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 3) (hR : #R = 
 
 end Factors
 
-namespace IsLocallySparse
+namespace IsCycleFree
 
 variable {E : Finset (Finset V)} {v : V} {J T : Finset V}
 
 /-- Adding `v` to `J ∪ T` adds at most `∑ e, C(|T ∩ ω e|, k - 1)` sets of `k` vertices inside
 an edge, the sum over the edges through `v`. -/
-theorem card_shadow_insert_le_sum (hE : IsLocallySparse E) (hJN : Disjoint J (nbhd E v))
+theorem card_shadow_insert_le_sum (hE : IsCycleFree E) (hJN : Disjoint J (nbhd E v))
     (ω : Finset V → Finset V) (hω : ∀ e ∈ edgesAt E v, ω e ⊆ e.erase v)
     (hT : T ⊆ (edgesAt E v).biUnion ω) (k : ℕ) :
     #(shadow E k (insert v (J ∪ T))) ≤
@@ -299,6 +299,12 @@ theorem card_shadow_insert_le_sum (hE : IsLocallySparse E) (hJN : Disjoint J (nb
       exact h)
   exact (Finset.card_le_card hsub).trans
     ((Finset.card_union_le _ _).trans (Nat.add_le_add_left h3 _))
+
+end IsCycleFree
+
+namespace IsLocallySparse
+
+variable {E : Finset (Finset V)} {v : V} {J T : Finset V}
 
 /-- **The exponent of `J ∪ T`, edge by edge.** -/
 theorem expo_union (hE : IsLocallySparse E) (ω : Finset V → Finset V)
