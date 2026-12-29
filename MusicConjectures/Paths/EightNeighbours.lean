@@ -6,15 +6,16 @@ public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
+public import MusicConjectures.Paths.SmallCyclicLayers
 
 /-!
-# Eight neighbours: five families of steps
+# Eight neighbours: six families of steps
 
 The first: the steps split into two parts that each generate the group. The second: one step goes
-all round, and the others generate a subgroup that is not too small. The third: the multiples of one
-step have index 2, 3 or 4, and the others generate a subgroup of even index that is not too small.
-The fourth: the same with index 3 and any subgroup other than the whole group. The fifth: the index
-of the multiples of one step is not larger than the odd index of the subgroup.
+all round. The third: the multiples of one step have index 2, 3 or 4, and the others generate a
+subgroup of even index that is not too small. The fourth: the same with index 3 and any subgroup
+other than the whole group. The fifth: the index of the multiples of one step is not larger than the
+odd index of the subgroup. The sixth: the others generate a cyclic subgroup with few elements.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -28,13 +29,14 @@ On a note clock, the split into four and four is a criterion of B. Alspach, D. D
 Kreher, *On isomorphic factorizations of circulant graphs*, J. Combin. Des. 14 (2006) 406–414,
 Corollary 4.4.
 
-**`EightSteps.isHamiltonDecomposableInto_of_generator`**: the multiples of `y` are the whole group,
-and the six other steps generate a subgroup `H` that is the whole group, or has 19 elements or
-more, or has 13 or more and index 2. The six split `H` into three cycles; `ManyTours.lean` copies
-them in the classes of `H` and joins the copies along the step `y`, and `EvenManyTours.lean` does
-it when the number of classes is even. On 63 notes, the steps 1, 3, 6 and 9 are such a set (`H` has
-21 notes), and on 26 notes the steps 1, 2, 4 and 6 (`H` is the 13 even notes); neither splits into
-two parts that each generate the group. The numbers 13 and 19 come from the proof.
+**`EightSteps.isHamiltonDecomposableInto_of_generator`**: the multiples of `y` are the whole group.
+Nothing is asked of the six other steps. If they generate the whole group too, the first theorem
+does it. If not, they split the subgroup `H` that they generate into three cycles. When `H` has 19
+elements or more, `ManyTours.lean` copies them in the classes of `H` and joins the copies along the
+step `y`, and `EvenManyTours.lean` does it when the number of classes is even. When `H` has 18 or
+fewer, it is the sixth family. On 63 notes, the steps 1, 3, 6 and 9 are such a set (`H` has 21
+notes), and on 14 notes the steps 1, 2, 4 and 6 (`H` is the 7 even notes); neither splits into two
+parts that each generate the group.
 
 **`EightSteps.isHamiltonDecomposableInto_of_index_le_four`**: the multiples of `y` have index 2, 3
 or 4, and the six other steps generate a subgroup of even index with 19 elements or more; if its
@@ -57,15 +59,23 @@ One of the three cycles then joins the `n` tours by itself (`OneJoins.lean`). Fo
 elements are enough. On 60 notes, the steps 2, 3, 6 and 9 are such a set, with 2 as `y`: its
 multiples are the even notes, and the others generate the 20 multiples of 3.
 
+**`EightSteps.isHamiltonDecomposableInto_of_small_cyclic`**: the six other steps generate a cyclic
+subgroup `H` with 18 elements or fewer, of index `m ≥ 2`, and the multiples of `y` have an index of
+at most `3 m - 2`. The exchanges come from a search, for layers of 7 to 18 places, and the kernel
+checks them; a pattern of two gaps can be repeated, so that a finite list serves any number of
+layers (`LayerBasesMany.lean`, `ThreeLayers.lean`, `SmallCyclicLayers.lean`). One case is left out:
+`m` is odd, and a subgroup of index 2 holds `y` and none of the six. On 24 notes, the steps 2, 3, 6
+and 9 are such a set, with 2 as `y`: `H` is the 8 multiples of 3.
+
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
-in none of the five: on 14 notes, the steps 1, 2, 4 and 6, since only 1 leaves the even notes, and
-these are 7. Two preprints of December 2026 claim more, and we know of no confirmation of either;
-neither is refereed. Q. Peng and P. Wu, *Hamilton decompositions of eight-regular abelian Cayley
-graphs* (zenodo.25152780), Theorem A p. 1, claims every case with eight neighbours. P. Wu and Q.
-Peng, *Hamilton decompositions of abelian Cayley graphs in all even valencies*, Theorem A p. 1,
-takes that case from it; the second family is a part of its Theorem 5.1 p. 13, where the layers are
-joined in the same way.
+in none of the six: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes, there
+are two layers, and the multiples of 5 make five tours. Two preprints of December 2026 claim more,
+and we know of no confirmation of either; neither is refereed. Q. Peng and P. Wu, *Hamilton
+decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), Theorem A p. 1, claims
+every case with eight neighbours. P. Wu and Q. Peng, *Hamilton decompositions of abelian Cayley
+graphs in all even valencies*, Theorem A p. 1, takes that case from it; the second family, for 19
+elements or more, is a part of its Theorem 5.1 p. 13, where the layers are joined in the same way.
 The proofs here do not rest on either.
 -/
 
@@ -171,69 +181,6 @@ theorem rest [DecidableEq A] {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S
     (by simpa using zeroL) (fun x hx => by simpa using negL _ (Finset.mem_subtype.1 hx))
     (by rw [← coe]; exact LayerStages.closure_preimage hH.symm)
 
-/-- **Eight neighbours, one step goes all round.** The multiples of `y` are the whole group. The six
-other steps generate the whole group, or a subgroup with 19 elements or more, or one of index 2 with
-13 or more. The graph splits into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_generator [DecidableEq A] {S : Finset A} (eight : S.card = 8)
-    (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S) {y : A} (hy : y ∈ S)
-    (gen : AddSubgroup.zmultiples y = ⊤)
-    (size : AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) = ⊤ ∨
-      19 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) ∨
-        (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index = 2 ∧
-          13 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  -- the group has nine elements or more, so that `y` is not its own opposite
-  have big : 9 ≤ addOrderOf y := by
-    have := Fintype.ofFinite A
-    rw [addOrderOf_eq_card_of_zmultiples_eq_top gen, Nat.card_eq_fintype_card]
-    have := Finset.card_lt_univ_of_notMem zero
-    omega
-  have ne : y ≠ -y := fun h => by
-    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
-      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
-    omega
-  have sub : ({y, -y} : Finset A) ⊆ S := by
-    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
-    exact ⟨hy, neg y hy⟩
-  have neg₂ : ∀ x ∈ ({y, -y} : Finset A), -x ∈ ({y, -y} : Finset A) := by simp
-  set L := S \ {y, -y} with hL
-  have zeroL : 0 ∉ L := fun h => zero (Finset.mem_sdiff.1 h).1
-  have negL : ∀ x ∈ L, -x ∈ L := fun x hx => Finset.mem_sdiff.2
-    ⟨neg x (Finset.mem_sdiff.1 hx).1, fun h =>
-      (Finset.mem_sdiff.1 hx).2 (by simpa using neg₂ _ h)⟩
-  by_cases top : AddSubgroup.closure (L : Set A) = ⊤
-  · refine isHamiltonDecomposableInto_of_parts eight zero neg sub
-      (by rw [Finset.card_pair ne]; exact even_two) neg₂ ?_ top
-    rw [eq_top_iff, ← gen, AddSubgroup.zmultiples_eq_closure]
-    exact AddSubgroup.closure_mono (by simp)
-  · obtain ⟨cardL, zeroL, negL, three⟩ := rest eight zero neg hy ne
-    set H := AddSubgroup.closure (L : Set A) with hH
-    have index := mt AddSubgroup.index_eq_one.1 top
-    have size := size.resolve_left top
-    have : IsHamiltonDecomposableInto (circulantGraph (insert y (L : Set A))) 4 := by
-      rcases Nat.even_or_odd H.index with even | odd
-      · exact LayerStages.isHamiltonDecomposableInto_of_layers_three_even cardL zeroL negL hH.symm
-          gen even (by omega) (by omega) three
-      · have : 3 ≤ H.index := by
-          obtain ⟨k, hk⟩ := odd
-          omega
-        refine LayerStages.isHamiltonDecomposableInto_of_layers_three (a := y)
-          (fun h => zeroL (Finset.mem_coe.1 h)) hH.symm gen odd this
-          (size.resolve_right fun k => ?_) three
-        omega
-    rwa [circulantGraph_sdiff_pair zero hy (neg y hy)]
-
-/-- A step whose multiples have a small index is not its own opposite. -/
-theorem ne_neg_of_index {y : A} (H : AddSubgroup A)
-    (h : 2 * (AddSubgroup.zmultiples y).index < Nat.card H) : y ≠ -y := fun k => by
-  have h2 := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
-    (by rw [two_nsmul]; nth_rw 2 [k]; exact add_neg_cancel y)
-  have h3 := (AddSubgroup.zmultiples y).index_mul_card
-  have h4 := Nat.card_le_card_of_injective _ H.subtype_injective
-  rw [Nat.card_zmultiples] at h3
-  have := Nat.mul_le_mul_left (AddSubgroup.zmultiples y).index h2
-  omega
-
 omit [Finite A] in
 /-- Without `-y`, the steps still generate. -/
 theorem closure_insert_rest [DecidableEq A] {S : Finset A}
@@ -248,6 +195,90 @@ theorem closure_insert_rest [DecidableEq A] {S : Finset A}
     · exact hy'
     · exact neg_mem hy'
   · exact AddSubgroup.subset_closure (Or.inr (Finset.mem_coe.2 (Finset.mem_sdiff.2 ⟨hx, h⟩)))
+
+/-- **Eight neighbours, the six other steps generate a small cyclic subgroup.** It has 18 elements
+or fewer, and index `m ≥ 2`. The multiples of `y` have an index of at most `3 m - 2`. If `m` is odd,
+a subgroup of index 2 that holds `y` holds one of the six too. The graph splits into four Hamilton
+cycles. -/
+theorem isHamiltonDecomposableInto_of_small_cyclic [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (ne : y ≠ -y)
+    (cyclic : IsAddCyclic (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)))
+    (size : Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) ≤ 18)
+    (top : AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) ≠ ⊤)
+    (few : (AddSubgroup.zmultiples y).index ≤
+      3 * (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index - 2)
+    (par : Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index →
+      ∀ K : AddSubgroup A, K.index = 2 → y ∈ K → ∃ t ∈ S \ {y, -y}, t ∈ K) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  obtain ⟨six, zeroL, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LayerStages.isHamiltonDecomposableInto_of_small_cyclic_layers six zeroL negL rfl
+    (closure_insert_rest gen y) size (mt AddSubgroup.index_eq_one.1 top) few par
+
+/-- **Eight neighbours, one step goes all round.** The multiples of `y` are the whole group. The
+graph splits into four Hamilton cycles, whatever the other steps. -/
+theorem isHamiltonDecomposableInto_of_generator [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+    (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S) {y : A} (hy : y ∈ S)
+    (gen : AddSubgroup.zmultiples y = ⊤) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  -- the group has nine elements or more, so that `y` is not its own opposite
+  have big : 9 ≤ addOrderOf y := by
+    have := Fintype.ofFinite A
+    rw [addOrderOf_eq_card_of_zmultiples_eq_top gen, Nat.card_eq_fintype_card]
+    have := Finset.card_lt_univ_of_notMem zero
+    omega
+  have ne : y ≠ -y := fun h => by
+    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
+      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
+    omega
+  have sub : ({y, -y} : Finset A) ⊆ S := by
+    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
+    exact ⟨hy, neg y hy⟩
+  by_cases top : AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) = ⊤
+  · refine isHamiltonDecomposableInto_of_parts eight zero neg sub
+      (by rw [Finset.card_pair ne]; exact even_two) (by simp) ?_ top
+    rw [eq_top_iff, ← gen, AddSubgroup.zmultiples_eq_closure]
+    exact AddSubgroup.closure_mono (by simp)
+  have index := mt AddSubgroup.index_eq_one.1 top
+  have one : (AddSubgroup.zmultiples y).index = 1 := by rw [gen, AddSubgroup.index_top]
+  have index0 : (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index ≠ 0 :=
+    AddSubgroup.index_ne_zero_of_finite
+  rcases Nat.lt_or_ge 18
+    (Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))) with large | small
+  · obtain ⟨cardL, zeroL, negL, three⟩ := rest eight zero neg hy ne
+    rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+    rcases Nat.even_or_odd
+      (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index with even | odd
+    · exact LayerStages.isHamiltonDecomposableInto_of_layers_three_even cardL zeroL negL rfl
+        gen even (by omega) (by omega) three
+    · refine LayerStages.isHamiltonDecomposableInto_of_layers_three (a := y)
+        (fun h => zeroL (Finset.mem_coe.1 h)) rfl gen odd ?_ large three
+      obtain ⟨k, hk⟩ := odd
+      omega
+  · have : IsAddCyclic A := ⟨y, fun x => by
+      have := AddSubgroup.mem_top x
+      rwa [← gen] at this⟩
+    refine isHamiltonDecomposableInto_of_small_cyclic eight zero neg ?_ hy ne inferInstance small
+      top (by omega) fun _ K k2 yK => ?_
+    · rw [eq_top_iff, ← gen, AddSubgroup.zmultiples_le]
+      exact AddSubgroup.subset_closure hy
+    · have : K = ⊤ := by
+        rw [eq_top_iff, ← gen, AddSubgroup.zmultiples_le]
+        exact yK
+      rw [this, AddSubgroup.index_top] at k2
+      omega
+
+/-- A step whose multiples have a small index is not its own opposite. -/
+theorem ne_neg_of_index {y : A} (H : AddSubgroup A)
+    (h : 2 * (AddSubgroup.zmultiples y).index < Nat.card H) : y ≠ -y := fun k => by
+  have h2 := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
+    (by rw [two_nsmul]; nth_rw 2 [k]; exact add_neg_cancel y)
+  have h3 := (AddSubgroup.zmultiples y).index_mul_card
+  have h4 := Nat.card_le_card_of_injective _ H.subtype_injective
+  rw [Nat.card_zmultiples] at h3
+  have := Nat.mul_le_mul_left (AddSubgroup.zmultiples y).index h2
+  omega
 
 /-- **Eight neighbours, the multiples of one step have index 2, 3 or 4.** The six other steps
 generate a subgroup of even index with 19 elements or more, or one of index 2 with 14 or more, 15 or
