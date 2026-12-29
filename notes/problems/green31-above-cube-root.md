@@ -519,6 +519,36 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   sums of the `a` and of the `b` give equal sums of the letters), so a Sidon set of
   `(2 + ε) ^ k` points of the box is a set of words of `0` and `1` of rate above `1/2`. No
   construction of rate above `1/2` was found in the literature, for `q = 2` or `q = 4`.
+  For words of `0` and `1` the rate `1/2` is that of the points `(x, x³)` over a field of `2 ^ r`
+  elements (Lindström 1969, p. 405), the rate is at most `0.57525…` (Cohen, Litsyn and Zémor,
+  Theorem 1, p. 155), which with the remark above gives `n ^ 0.3835` for the box, and Lindström
+  asks for a proof that it is exactly `1/2` (1972, p. 264); if it is, the box stops at the
+  cube root.
+- **Searches by computer** (lower bounds only, except where said; every set rechecked by a
+  second program). In the box `{0, 1, 2, 3} ^ k`, sums in the integers:
+
+  | `k` | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | largest set found | 3 | 6 | 14 | 26 | 53 | 99 | 192 | 353 |
+  | `2 ^ k` | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+
+  The values for `k ≤ 3` are exact (exhaustive search). From `k = 3` on the best sets are unions
+  of orbits of the cyclic shifts of the letters. The Sidon sets of integers of Bose and Chowla
+  written in base 4 give 3, 5, 10, 18, 36, 67, 131 for `k = 1, …, 7`. The ratio to `2 ^ k` stays
+  between 1.4 and 1.75 and does not grow. In `(ℤ / 8) ^ k`, sums modulo 8:
+
+  | `k` | 2 | 3 | 4 | 5 | 6 |
+  | --- | --- | --- | --- | --- | --- |
+  | largest set found | 8 | 18 | 41 | 88 | 189 |
+  | `2 ^ k` | 4 | 8 | 16 | 32 | 64 |
+  | `√n` | 8 | 22.6 | 64 | 181 | 512 |
+
+  For `k ≥ 4` the best sets are unions of orbits of the Frobenius map of the Galois ring of
+  `8 ^ k` elements; a search without symmetry gives 18, 38, 77, 155. The ratio to `2 ^ k` grows,
+  from 2 to 2.95, and the sizes are within 3 % of `1.6 · 2 ^ k · k ^ (1/3)` for `k ≥ 3`, a
+  constant times `(n log n) ^ (1/3)`: the growth of Theorem 3, not a larger exponent. The same search in `(ℤ / 4) ^ 6`, where a Sidon
+  set of 64 elements exists, finds only 37, so searches of this kind do not see the sets of
+  full size even where they exist, and these numbers say nothing against `c √n`.
 - **Discrete logarithms land in cyclic groups.** The digits of Cilleruelo form a homomorphism
   into a product of the cyclic groups `ℤ / (q_j - 1)`. To land in `(ℤ / 8) ^ k` one can keep
   only the class of `p` modulo eighth powers at `k` primes, or of `P_j(c)` for `k` polynomials
@@ -561,3 +591,9 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   p. 2 (the finite model, Theorems 1.1 and 1.2), §2.1, p. 4 (the construction).
 - S. Della Fiore, M. Dalai, *A note on* `2̄`*-separable codes and* `B₂` *codes*, arXiv:2106.13196:
   Theorem 3.2, p. 5 (the upper bound on the rate, `0.5789` for four letters).
+- B. Lindström, *Determination of two vectors from the sum*, J. Combin. Theory 6 (1969),
+  402–407: p. 405 (the construction of rate `1/2`), Theorem 3, p. 403.
+- B. Lindström, *On* `B₂`*-sequences of vectors*, J. Number Theory 4 (1972), 261–265: p. 264 (the
+  question on the rate).
+- G. Cohen, S. Litsyn, G. Zémor, *Binary* `B₂`*-sequences: a new upper bound*, J. Combin. Theory
+  Ser. A 94 (2001), 152–155: Theorem 1, p. 155.
