@@ -532,6 +532,7 @@ public import MusicConjectures.Chords.SidonHermitian
 public import MusicConjectures.Chords.SidonThreeOrbits
 public import MusicConjectures.Chords.SidonThreeOrbitsTwist
 public import MusicConjectures.Chords.SidonThreeOrbitsAll
+public import MusicConjectures.Chords.SidonThreeOrbitsSmall
 public import MusicConjectures.Chords.SidonTwoOrbits
 public import MusicConjectures.Chords.GreenSidon
 public import MusicConjectures.Grammar.SyntaxDCFL
