@@ -489,6 +489,36 @@ For q = 3 the line holds one class (a = 1), so with the lemma every generating s
 difference of the other two, which three consecutive powers of r give only when r² + r + 1 = 0.
 Two exponents only (steps ±1 and ±r alternately) are not enough: that fails for p = 31, r = 4.
 
+*A step of N together with its conjugate: every p and q, with no turning order.* Let S hold,
+besides c and c⁻¹, two steps of N that conjugation by c carries one to the other: n = (x, 0) and
+cnc⁻¹ = (rx, 0), or its inverse. The step (rx, 0) taken at layer q − 1 leads from the coset y to
+the coset y + x, exactly as the step (x, 0) does at layer 0. So take the cosets in the order
+0, x, 2x, …, walk each whole, by c and by c⁻¹ in turn, and cross at layer q − 1 by (rx, 0) and at
+layer 0 by (x, 0): the **snake**. It is a path through the line first, with p − 1 edges in N,
+(p − 1)/2 of each of the two classes, and p(q − 1) edges of the class of c. (With one step of N
+the same walk would need the two crossings to have one size, r^(q−1) = 1.)
+
+Let N hold m classes of S and the line the class of c alone, so that each class has to get
+f = (pq − 1)/(m + 1). The path through N first by a class y has q(p − 1) edges of that class and
+q − 1 of the class of c. Give the snake the weight λ = (f − (q − 1))/((p − 1)(q − 1)), the path
+of each of the two classes of the snake the weight (f − λ(p − 1)/2)/(q(p − 1)), and that of every
+other class of N the weight f/(q(p − 1)). Each class then gets f, and the weights sum to 1
+because every path has pq − 1 edges. None is negative: f ≥ q − 1 since m ≤ (p − 1)/2, and
+λ(p − 1)/2 = (f − q + 1)/(2(q − 1)) ≤ f.
+
+> **Proposition (on paper and by program; not in Lean).** Let G be non-abelian of order pq, with
+> q < p odd primes, and S a generating set whose elements outside N are c and c⁻¹ for one c. If S
+> holds a step n ≠ 1 of N and also cnc⁻¹ or its inverse, the Cayley graph of S has a fair
+> traversal.
+
+[`scripts/fair_pq_snake.py`](../../scripts/fair_pq_snake.py) builds the snake and the mixture for
+every p ≤ 2000 and 3 ≤ q ≤ 13 (1,406 cases, and 9,624 with a third class in N), and counts the
+use of every edge over all left translates in three small cases (order 21: 756 paths, each of
+the 63 edges 240 times). Two things are left: several classes on the line (the same snake
+should serve, with coset walks from layer 0 to layer q − 1 that use other classes; not written
+out), and Lean. What stays open after this is the generating sets in which no step of N is the
+conjugate of another by an element of the set outside N, the pair {n, c} first.
+
 *Turning orders found by search: every order pq below 2000.* For q ≥ 5 a turning order is found,
 and then tested from the definition alone, for every residue t of order q modulo p, for each of
 the 35 orders pq < 2000 with q ≥ 5 and q dividing p − 1, from 55 = 11 · 5 to 1967 = 281 · 7
