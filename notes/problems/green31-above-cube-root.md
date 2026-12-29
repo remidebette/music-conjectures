@@ -798,7 +798,7 @@ bound beyond counting).
   of this family in the range computed, and a constant growing with `k` would have to come from
   sets that are not unions of orbits of the Teichmüller units. (`k = 8` was not finished.)
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
-  `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 65 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
+  `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
   (`scripts/sidon_babai_sos_mixed.cpp`) finds 20 for `k = 3` and 42 for `k = 4`, so the two-orbit
   set is not the largest, as in `(ℤ / 8) ^ k`. But the sets found show no structure, and for
