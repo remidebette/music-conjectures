@@ -122,9 +122,10 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   even number of neighbours splits when the number of elements is prime. Many sets have no such
   parts: on 14 notes, the steps 1, 2, 4 and 6.
 - **Eight neighbours, one step all round** (`EightNeighbours.lean`,
-  `EightSteps.isHamiltonDecomposableInto_of_generator`): the multiples of `y` are the whole group, and the
-  six other steps generate a subgroup `H`, which is the whole group, or has 19 elements or more, or has
-  index 2 and 13 elements or more. Examples: steps 1, 3, 6, 9 on 63 notes; steps 1, 2, 4, 6 on 26 notes.
+  `EightSteps.isHamiltonDecomposableInto_of_generator`): the multiples of `y` are the whole group, and
+  nothing is asked of the six other steps. Let `H` be the subgroup that they generate. If `H` has 18 elements or fewer, the
+  theorem on small cyclic subgroups below does it; the items here are for 19 or more. Examples: steps 1, 3, 6, 9 on 63 notes;
+  steps 1, 2, 4, 6 on 14 notes.
   - *How*: `H` splits into three cycles (six neighbours), copied in each class of `H`. Each cycle gives two edges in
     a row, in turn from gap to gap, and one of the two orders keeps the steps `y` in one piece (`Strands.lean`). `ManyTours.lean`
     does this for any number of cycles; `LayerStages.State` now takes any number too.
@@ -140,8 +141,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     size), there were always three such pairs from 12 notes to 21; none ever on 7 and 8 notes, and
     some splits had none on 9, 10 and 11. This is a sample, not a proof.
   - *Reach*: of the 4 120 271 choices of four steps on 9 to 100 notes that generate the note clock, none of them the half,
-    3 490 124 split into two parts as above, and this adds 502 260. Of the 127 887 left, 112 489 have no step that goes
-    all round, and in the 15 398 others the six other steps reach too few places.
+    3 490 124 split into two parts as above, and this adds 502 260 when `H` has 19 elements or more (13 if its index is 2).
+    Of the 127 887 left, 112 489 have no step that goes all round, and in the 15 398 others `H` is small.
 - **Eight neighbours, the multiples of one step have index 2, 3 or 4** (`EightNeighbours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_index_le_four`): the six other steps generate a subgroup `H` of even index, with
   19 elements or more; if its index is 2, then 14, 15 or 20 are enough. Example: steps 2, 3, 4, 6 on 42 notes, with 3 as
@@ -194,10 +195,24 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     edge changes the number of tours by one. Then `n` and `m` must be both even or both odd.
   - *Reach*: 7 914 more choices on note clocks of 9 to 100 notes, 79 248 left; 1 524 more in the other groups of 9 to 72
     elements, 218 925 left.
-- **The small groups**, by computer: the theorems above except the last one leave 19 choices in 5 groups up to 16 elements, 7 up to
+- **Eight neighbours, the others generate a small cyclic subgroup** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_small_cyclic`): the six other steps generate a cyclic subgroup `H` with 18 elements or
+  fewer, of index `m ≥ 2`, and the multiples of `y` have index `n`, at most `3 m - 2`. Left out: `m` odd, and a subgroup of
+  index 2 that holds `y` and none of the six. Examples: steps 2, 3, 6, 9 on 24 notes, with `y = 2`; steps 1, 2, 4, 6 on 14.
+  - *A finite list for any number of layers* (`LayerBasesMany.lean`): cut the steps `y` open along the first gaps. What is left are
+    strands, with their ends below and above. Two gaps put on top may leave the ends joined in the same pairs. Then they can be
+    put on again, as often as we like. This is the method of `LayerBases.lean`, for three cycles in a layer.
+  - *The list* (`ThreeLayers1.lean` to `ThreeLayers4.lean`, by `scripts/alspach_three_layers.py`): 1 101 certificates, for 7 to 18
+    places, every three steps that generate the layer, every shift and both parities. Each starts with as few gaps as can be.
+  - *Both limits belong to this way of joining*: `m - 1` gaps with three exchanges each join at most `3 m - 2` tours, and in the
+    case left out each exchange changes the number of tours by one, so that it never ends at one.
+  - *Reach*: 20 413 more choices on note clocks of 9 to 100 notes, 58 835 left; 9 662 more in the other groups of 9 to 72
+    elements, 209 263 left. Of the 58 835, 49 030 have only steps that make too many tours (or no layers). In the other groups,
+    13 716 choices have a small subgroup `H` that is not cyclic: the same method should serve, with other lists.
+- **The small groups**, by computer: the theorems above except the last two leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
-  problem: subgroups `H` with few elements and any number of layers are left too, and sets where any three steps generate.
+  problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.
 - **What the choices left have in common**, by computer, up to 72 elements. Other ways to use the steps were tried for each
   choice: (a) layers with enough gaps to join all tours; (b) three steps that still give six different neighbours modulo the
   multiples of the fourth, so that cycles could be lifted; (c) a step whose multiples meet the subgroup of the others only
