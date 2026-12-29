@@ -726,7 +726,7 @@ bound beyond counting).
   that are Sidon sets in the sense of Babai and Sós, up to the choice of `b` and `c` in their
   orbits: 1, 8, 42, 294 and 6204 of them for `k = 3, 4, 5, 6, 7` (0, 4, 35 and 246 of the first
   four counts still accept the element 0). For even `k` they exist too, with other multipliers
-  than 5 and 6: for `k = 4`, six of the eight have one orbit in `2 R` and a unit `1 + 4 y`. No
+  than 5 and 6: for `k = 4`, six of the eight have one orbit in `2 R` and one of units. No
   union of four orbits that contains `T*` is such a set for `k ≤ 7`; for `k ≤ 6` there is not
   even a set of four orbits whose three triples with `T*` all are. So the constant 3 is the end
   of this family in the range computed, and a constant growing with `k` would have to come from
