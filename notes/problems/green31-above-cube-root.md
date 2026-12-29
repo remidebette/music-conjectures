@@ -549,6 +549,26 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   constant times `(n log n) ^ (1/3)`: the growth of Theorem 3, not a larger exponent. The same search in `(ℤ / 4) ^ 6`, where a Sidon
   set of 64 elements exists, finds only 37, so searches of this kind do not see the sets of
   full size even where they exist, and these numbers say nothing against `c √n`.
+- **Shifted copies of one Sidon set.** For words of `0` and `1` the constant, not the rate, has
+  been improved: a Lean proof on Left to Solve (`proofs/oeis-a309370.lean` of
+  `lefttosolve2/open-math-agents`, against the asymptotic `2 ^ (n / 2 + 1)` conjectured in
+  OEIS A309370) takes a Sidon set `T` of `ℤ / (64 ^ k - 1)` with about `8 ^ k` elements, its
+  seven shifts by the multiples of `D = (64 ^ k - 1) / 7`, written in base 2, and three more
+  letters that name the shift: `6 · 8 ^ k` words of length `6 k + 3` for `k ≥ 1024`, where the
+  conjecture allows `√32 · 8 ^ k`. Two copies collide rarely because few pairs of numbers that
+  differ by a multiple of `D` add without carries: the number of such pairs grows, for each
+  binary digit, by less than `√8`, the value at which the copies of `T` would start to collide
+  (their bound gives `22.5 ^ (1/3) = 2.823` against `√8 = 2.828`). With `|J|` shifts named by
+  `t` letters the gain is `|J| / 2 ^ (t / 2)`, so a set of shifts of size `2 ^ (ρ P)` with
+  `ρ > 1/2` among the numbers of period `P` in base 2, all of whose differences stay below
+  `√8`, with `P` growing with the length, would give a rate above `1/2` (our remark). The
+  growth for a shift is the largest eigenvalue of a product of two matrices, one for each
+  digit, read off the two inequalities of that proof; for a shift with random digits it is
+  `2.92`, above `√8`, and it is lowest, `2.56`, for the alternating digits `0101…`. A search
+  for the largest set of shifts of period `P` with all differences below `√8` (greedy, 300
+  starts) finds 7, 5, 6, 7, 5, 6, 5, 11, 7, 6 shifts for `P = 3, …, 12`, against `2 ^ (P / 2)`
+  from 2.8 to 64: the seven shifts of period 3 are the best case, and nothing grows. No gain
+  in the rate this way, for these two matrices.
 - **Discrete logarithms land in cyclic groups.** The digits of Cilleruelo form a homomorphism
   into a product of the cyclic groups `ℤ / (q_j - 1)`. To land in `(ℤ / 8) ^ k` one can keep
   only the class of `p` modulo eighth powers at `k` primes, or of `P_j(c)` for `k` polynomials
