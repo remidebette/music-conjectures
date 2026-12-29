@@ -1996,7 +1996,10 @@ one, so what is known there bounds what can be hoped for here.
   in vertex-transitive graphs: current directions*, Discrete Math. 309 (2009) 5491–5500, p. 5491).
 - **Two opposite conjectures.** Thomassen: finitely many connected ones have no Hamiltonian cycle.
   Babai: infinitely many, with longest cycle at most (1 − ε) times the number of vertices for some
-  ε > 0 (the same survey, p. 5491).
+  ε > 0 (the same survey, p. 5491; L. Babai, *Automorphism groups, isomorphism,
+  reconstruction*, Handbook of Combinatorics, chapter 27, 1995, p. 25 of the
+  [author's version](https://people.cs.uchicago.edu/~laci/papers/hbk94.pdf), where he says that he
+  does not share Lovász's conjecture and includes Cayley graphs in his own).
 - **Order pq is settled for cycles, Cayley graph or not**: every connected vertex-transitive graph
   of order pq, p and q primes, has a Hamiltonian cycle, the Petersen graph apart (S. Du, K. Kutnar,
   D. Marušič, *Hamilton cycles in vertex-transitive graphs of order a product of two primes*,
@@ -2009,6 +2012,27 @@ one, so what is known there bounds what can be hoped for here.
   For other vertex-transitive graphs the answer can be no: infinitely many connected Cayley graphs
   of valency 6 have none (D. Bryant, M. Dean, *Vertex-transitive graphs that have no Hamilton
   decomposition*, [arXiv:1408.5211](https://arxiv.org/abs/1408.5211), Theorem 10, p. 7).
+- **For every n, only long cycles**: a connected vertex-transitive graph on n ≥ 3 vertices has a
+  cycle of length at least (1 − o(1)) n^(3/5) (M. DeVos, *Longer cycles in vertex transitive
+  graphs*, [arXiv:2302.04255](https://arxiv.org/abs/2302.04255), Theorem 4, p. 3), then of length at
+  least a constant times n^(13/21) (C. Groenland, S. Longbrake, R. Steiner, J. Turcotte,
+  L. Yepremyan, *Longest cycles in vertex-transitive and highly connected graphs*,
+  [arXiv:2408.04618](https://arxiv.org/abs/2408.04618), Theorem 1.1, p. 2; Bull. London Math. Soc.
+  57 (2025) 2975–2990).
+- **Many neighbours are enough**: for each α > 0, the connected vertex-transitive graphs in which
+  every vertex has at least αn neighbours have a Hamiltonian cycle once n is large
+  (D. Christofides, J. Hladký, A. Máthé, *Hamilton cycles in dense vertex-transitive graphs*,
+  [arXiv:1008.2193](https://arxiv.org/abs/1008.2193), Theorem 2, p. 1; J. Combin. Theory Ser. B 109
+  (2014) 34–72).
+- **Some generating sets, for every group**: a finite group G with at least 3 elements has a
+  generating set of at most log₂ |G| elements whose Cayley graph has a Hamiltonian cycle (I. Pak,
+  R. Radoičić, *Hamiltonian paths in Cayley graphs*, Discrete Math. 309 (2009) 5501–5508, Theorem 1,
+  p. 1 of the [author's version](https://www.math.ucla.edu/~pak/papers/hamcayley9.pdf)). They
+  conjectured (Conjecture 1, p. 9) that c log |G| random elements do too, with probability tending
+  to 1; N. Draganić, R. Montgomery, D. Munhá Correia, A. Pokrovskiy, B. Sudakov proved it
+  (*Hamiltonicity of expanders: optimal bounds and applications*,
+  [arXiv:2402.06603](https://arxiv.org/abs/2402.06603), Theorem 1.8, p. 4; Forum Math. Pi 14 (2026)
+  e23).
 - Surveys: D. Witte, J. A. Gallian (1984) and S. J. Curran, J. A. Gallian (1996), "Sources" above.
 
 ## What could be done next
