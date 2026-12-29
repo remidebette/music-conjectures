@@ -506,3 +506,218 @@ size `|F| * (|F| - 1)` in `WittEight F × F × F` (order `n = |F| ^ 5`):
    `2`-group family (`(ℤ / 8) ^ a × (ℤ / 2) ^ b`, `1.5 a < b < 3 a`), still short of `√n` (`0.5`),
    and it does not apply to `(ℤ / 8) ^ a` (`b = 0`) or `(ℤ / 4) ^ a × (ℤ / 2) ^ a` (`b = a`).
    Green's Open Problem 31 remains open.
+
+
+## 14. Direction #2: `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4` fiber-degree bounds and symmetry scans
+
+For `G = A × B = (ℤ / 2) ^ 4 × (ℤ / 3) ^ 4` (`n = 1296`, `√n = 36`, known `28 ≤ max ≤ 36`), write a
+Babai–Sós Sidon set `S` of size `t` by its `A`-fibers `S_a ⊆ B` (`d_a = |S_a|`), its `B`-fibers
+`S_b^{(B)} ⊆ A` (`e_b = |S_b^{(B)}|`), and `U = ⋃_a S_a ⊆ B`.
+
+1. **Exact fiber-degree inequalities (all hold for `IsBabaiSosSidon`, which allows `2 s = 2 t`):**
+   - `s = 0` differences in `B \ {0}`: `∑_a d_a (d_a - 1) ≤ 80`.
+   - `s = 0` sums avoid `2 U` (since `a₁ + a₁ = 0` and `a₁ ≠ a₂` forces `b₁ + b₂ = 2 b₃`,
+     forbidden by `IsBabaiSosSidon`), while `2(a₁, b) = 2(a₂, b)` collapses to `|2 S| = |U|`:
+     `∑_a C(d_a, 2) + |U| ≤ 81`. Thus `|U| ≤ 59` at `t = 36`, `|U| ≤ 60` at `t = 35`, `|U| ≤ 62` at `t = 34`.
+   - `B`-constant differences `(a + a', 0)` with `a ≠ a'`: `∑_b C(e_b, 2) ≤ 15`.
+   - For every `s ∈ A \ {0}`: `k_s := ∑_{{a, a+s}} |S_a ∩ S_{a+s}| ≤ 1` and
+     `∑_{{a, a+s}} d_a d_{a+s} ≤ 40 + k_s`, giving `∑ d_a^2 ≥ t^2 - 1230` (`≥ 66` at `t = 36`;
+     Cauchy–Schwarz gives `≥ 81`, and `s = 0` gives `≤ 116`).
+   - Elementary counting still admits `t = 36` (e.g., `d = (2^12, 3^4)` has `∑ d_a^2 = 84`, `|U| ≤ 57`).
+2. **Symmetry scans on `𝔽_16 × 𝔽_81` and coordinate shifts (Python):**
+   - Order 2 (`β^40 = -1`): `2`; order 3 (`a_exp = 5`): `23`; order 4 (`β^20`): `6`; order 5
+     (`a_exp = 3, b_exp = 16`): `26`; orders 8, 10, 16 acting on `B`: `6` (because `β^(m/2) = -1`
+     collapses pairs to `0`).
+   - Cyclic `shift4`: `27` (1 below `SidonReduction`'s `28`); `signed shift4 (ord 8)`: `6`;
+     `swap 2-blocks (ord 2)`: `25`; `cyclic shift3 (ord 3)`: `24`; `shift2_a × shift3_b (ord 6)`: `13`;
+     sign-change single orbit greedy: `6`. None reached `29`.
+3. **Small exact control `(ℤ / 2) ^ 2 × (ℤ / 3) ^ 2` (`n = 36`, `√n = 6`):**
+   Exhaustive backtracking gives exact max **`6`** under **both** strict Sidon and `IsBabaiSosSidon`
+   (allowing `2 s = 2 t`). Witness:
+   `[(0,0,0,0), (0,0,0,1), (0,0,1,0), (0,1,0,0), (1,0,0,0), (1,1,1,1)]`.
+   All `B`-projections are distinct (`e_b ∈ {0, 1}`), and the `A`-fiber sizes are `[3, 1, 1, 1]`.
+
+## 15. Direction #3: Non-orbit ansatze in `WittEight(𝔽_{2^d})` and `WittEight(F) × F`
+
+Testing non-orbit constructions in `WittEight F` (with `s₂ = x₂ + y₂ + x₁ y₁ + x₀ y₀ (x₁ + y₁) + x₀ y₀ (x₀² + y₀²)`)
+under true `IsBabaiSosSidon` (allowing `2 s = 2 t`):
+
+1. **Separable fiber obstruction:** any set `S = {(x, y, f(x) + g(y)) : x ∈ X, y ∈ Y}` with
+   `|X| ≥ 2` and `|Y| ≥ 2` collides identically on `(x₁, y₁) + (x₂, y₂) = (x₁, y₂) + (x₂, y₁)` in
+   all three Witt coordinates.
+2. **Two-element fibers `{(x, x^r y, x^k y) : x ∈ 𝔽_16^*, y ∈ {0, 1}}` (`|S| = 30`):**
+   Exhaustive check over all `(r, k)` finds `0` zero-bad sets and exactly `1` near-miss (`bad = 1` at
+   `(r, k) = (8, 14)`, leaving at most `29`, well below `SidonThreeOrbitsAll`'s `46`).
+3. **Four-element fibers `{(x, x^r y, x^k y²) : x ∈ 𝔽_16^*, y ∈ 𝔽_4}` (`|S| = 60`):**
+   Exhaustive check over all `(r, k)` hits a sharp wall: minimum `bad = 288` (at `(r, k) = (4, 10)`).
+   Separable/cubic terms (`y³`, `x³ + y³`, `x y² + x² y`) are worse (`463–845`).
+4. **Attempting to drop the norm coordinate in `SidonWittEightNorm`:**
+   In `WittEight F × F` (order `|F|^4`, `|S| = |F| (|F| - 1) ≈ √n`), the ansatz
+   `{(⟨x, x y, f(x, y)⟩, y) : x ∈ F^*, y ∈ F}` fails because one `F`-coordinate (`c₂`) cannot
+   recover the `x₁ = x₃` rigidity supplied by `y σ y + c x σ y`:
+   - `f = 0`: `bad = 3` (`𝔽_4`), `189` (`𝔽_8`), `5265` (`𝔽_16`).
+   - All monomials `c x^i y^j`: best `bad = 3` (`𝔽_4`), `133` (`𝔽_8`).
+   - All quadratic/cubic forms `a x y + b x² y + d x y² + e x² y²` on `𝔽_4`: `0` zero-bad hits (best `bad = 3`).
+   - Norm-like substitutions (`y σ y`, `x σ y`, `y σ y + 3 x σ y`, etc.) on `𝔽_16`: `bad = 4353–11835`.
+
+## 16. Direction #4: Spectral, LP, slice-rank, and tensor barriers for `t = c √n`
+
+Summary of exact barriers explaining why standard spectral, LP, coding, and tensor methods
+(including Family 379-style asymptotic rank on `G^k`) do not beat `√n`:
+
+1. **2-point Delsarte / Lovász `ϑ` / Fourier-PSD barrier:**
+   On any abelian group `G` of order `n`, `f(0) = t`, `f(x) = t(t - 1)/(n - 1)` (`x ≠ 0`) satisfies
+   `f̂(0) = t²`, `f̂(χ) = t(n - t)/(n - 1) > 0` for all `χ ≠ 0`, and `f(x) ≤ 1` iff `t(t - 1) ≤ n - 1`
+   (i.e. `t ≤ √n + 1/2`). Allowing `f(x) ≤ 2` on `G[2] \ {0}` only relaxes the feasible set.
+   Thus no 2-point Fourier-PSD bound on `S - S` alone can beat `√n + 1/2`.
+2. **`S + S` convolution LP barrier:**
+   The constant function `r(x) = t² / n` satisfies `0 ≤ r ≤ 2`, `r̂ ≥ 0`, `∑ r = t²` for all
+   `t ≤ √(2 n)`. On `G \ 2 G`, the parity restriction `r(x) ∈ {0, 2}` has convex hull `[0, 2]`, so
+   it adds nothing to the LP relaxation.
+3. **Exact `E = G \ (S - S)` / character-modulus obstructions:**
+   For `|S| = t`, `|Ŝ(χ)|² = (t - 1) - Ê(χ)` (`χ ≠ 0`). Obstructions in `(ℤ / p²)^k` (Zhou;
+   Pott–Schmidt–Zhou) and mixed-order groups (Blokhuis–Jungnickel–Schmidt) need `|E| = O(√n)` to
+   constrain `|Ŝ(χ)|`. At `t = 0.01 √n`, `|E| = (1 - 10⁻⁴) n`, leaving `|Ê(χ)|` unconstrained.
+4. **Slice rank / Ellenberg–Gijswijt / Croot–Lev–Pach:**
+   In `G = (ℤ / 2)^m × (ℤ / 3)^m` (`n = 6^m`), `3`-AP-freeness holds on each `(ℤ / 3)^m` fiber
+   (`c₃ = 2.755105`), giving `|S| ≤ (2 c₃)^m = 5.510209^m = n^0.9525`. Even 4-variable CLP monomial
+   counting in `(ℤ / 3)^m` yields `min_{0<t<1} (1 + t + t²) / √t = 2.46264^m = n^0.8203`
+   (at `t = (-1 + √13)/6`), far above `√3 = 1.7321`.
+5. **Flattening / Strassen asymptotic rank (Family 379 style):**
+   For `M_{(a,b),(c,d)} = 1_{a+b=c+d}`, the restriction `M|_{S² × S²}` is a direct sum of `1 × 1`
+   and rank-1 `2 × 2` blocks, so `rank_𝔽(M|_{S² × S²}) = |S + S| = t(t + 1)/2` over **every** field
+   `𝔽`, while `T_G(x, y, z) = 1_{x+y=z}` is diagonalized by the Fourier transform `ℂ[G] ≅ ℂ^n`
+   and has asymptotic rank `n`. Hence `k`-fold tensor powers give only `t(t + 1)/2 ≤ n` (`t ≤ √(2 n)`).
+6. **Coding-theory / `B₂` Hamming bound:**
+   In `(ℤ / 2)^d`, a Sidon set is equivalent to a codimension-`(d + 1)` binary code of minimum
+   distance `≥ 5` (`1 + t + C(t, 2) ≤ 2^(d+1)` ⇒ `t ≤ √(2 n)`). In `(ℤ / p)^d` (`p` odd), Sidon
+   forbids only `(+1, +1, -1, -1)` dependencies (weaker than `d_min ≥ 5`).
+7. **2-torsion modification to Fourier 4th moment:**
+   Under `IsBabaiSosSidon`, letting `m₂` be the number of unordered pairs in `S` differing by
+   `G[2] \ {0}`, `E(S) = 2 t² - t + 2 m₂`. In `(ℤ / 2)^a × (ℤ / 3)^b`, `m₂ = ∑_b C(e_b, 2) ≤ 2^a - 1`,
+   so `t⁴ / n ≤ 2 t² - t + 2(2^a - 1)`, still tight to `Θ(√n)`.
+
+## 17. Direction #5: Analysis of PR #290's `(ℤ / 4)^k × (ℤ / 2)^k` sets (`8, 20, 42`) and APN-seed `S₀ = {(0, y, y³)}`
+
+In `W₂(F) × F ≃+ (ℤ / 4)^k × (ℤ / 2)^k` (`q = 2^k`, `n = q³`, `√n = q^(3/2)`):
+
+1. **Mod-2 fiber counting allows `√n` (unlike `(ℤ / 4)^k`):**
+   Each `c₀`-fiber `S_{c₀}` lies in `{0} × F × F ≅ (ℤ / 2)^(2k)` of size `q²`, giving
+   `∑_{c₀} C(d_{c₀}, 2) + |supp(d)| ≤ q²` and `∑_{{c₀, c₀+s}} d_{c₀} d_{c₀+s} ≤ q²` (`s ≠ 0`),
+   which permits constant fiber size `D ≈ √(2 q)` (`t ≈ √2 · q^(3/2)`).
+2. **Exhaustive orbit & maximality checks:**
+   - `SidonTwoOrbits` (`2 q - 1` elements: `7, 15, 31`) is **inclusion-maximal** in the whole group
+     `W₂(F) × F` for `k = 2, 3, 4` (zero single elements can be added).
+   - For `k = 2`, the unique orbit-union hitting `8` uses weight `w = 0`:
+     `[(0,0,0), (0,0,1), (1,0,2), (1,2,3)]` (sizes `[1, 1, 3, 3]`); for `k = 3, 4` no analogous
+     `w = 0` pair exists.
+   - For `k = 3`, across all `w ∈ {0, …, 6}`, there are `0` three-orbit unions of size `3(q - 1) = 21`
+     (nor `3 q - 2 = 22` with `{0}`).
+3. **New APN-seed observation (`S₀ = {(0, y, y³) : y ∈ F}` for odd `k`):**
+   Inside `H = {0} × F × F ≅ (ℤ / 2)^(2k)`, the Gold APN parabola `S₀ = {(0, y, y³) : y ∈ F}` has
+   size `q`, is a Babai–Sós Sidon set (for odd `k`, `y ↦ y³` is a bijection), and its distinct-pair
+   sumset `S₀ + S₀` lies **entirely** in the half-space `Tr(x / s³) = 1` (verified for `k = 3`:
+   `28 / 28`; `k = 5`: `496 / 496`), missing all of `Tr(x / s³) = 0`.
+   - Every single `(a t², b t)` orbit (`q² / q²`: `64` for `k = 3`, `1024` for `k = 5`) is compatible
+     with `S₀` (same for `y ↦ y⁻¹`), immediately giving `2 q - 1`.
+   - **Greedy extension from `S₀` (Python):** reaches **`20`** for `k = 3` (`8 + 4 × 3`, matching
+     PR #290's C++ best, `|S|/q = 2.500`) and **`82`** for `k = 5` (`32 + 50`, beating `2 q - 1 = 63`
+     by `+19`, `|S|/q = 2.562`; pure random greedy with 25,000 tries reaches `80`, `2.500`).
+   - **Algebraic second-layer tests all fail at `3 q - 2` / `2 q`:**
+     - `S₀ ∪ T₁ ∪ T₂` (`T₁ = {(t, 0, 0)}`, all `(r, a, b)`): `0` hits for `k = 3`, `0` hits for `k = 5` (`r = 1` and pure `c₁ = 0`).
+     - `S₀ ∪ S₁` with `S₁ = {(1, z, g(z))}` (`g` monomial or polynomial in `z`): `0` hits for `k = 3, 5` (max greedy `|S₁| = 4` in `c₀ = 1` for `k = 3`).
+4. **Honest reading of `8, 20, 42, 82`:**
+   For `k = 2, 3, 4, 5` (`q = 4, 8, 16, 32`), the ratios `|S| / q` are `2.00, 2.50, 2.625, 2.562`,
+   matching pure random greedy (`2.50` at `k = 5`) and the `Θ((n log n)^(1/3))` scale
+   (`(ln n)^(1/3) = 1.61, 1.84, 2.03, 2.18`). There is no evidence of a `3 q - 2` algebraic family
+   or a `√n` construction from these sets.
+
+## Sources (for §§14–17)
+
+- L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
+  Combin. 6 (1985), 101–114.
+- J. S. Ellenberg, D. Gijswijt, *On large subsets of `𝔽_q^n` with no three-term arithmetic
+  progression*, Ann. of Math. 185 (2017), 339–343.
+- E. Croot, V. F. Lev, P. P. Pach, *Progression-free sets in `ℤ_4^n` are exponentially small*,
+  Ann. of Math. 185 (2017), 331–337.
+- J. Blasiak, T. Church, H. Cohn, J. A. Grochow, E. Naslund, W. F. Sawin, C. Umans, *On cap sets
+  and the group-theoretic approach to matrix multiplication*, Discrete Anal. 2017:3.
+- Y. Zhou, *`(2^n, 2^n, 2^n, 1)` relative difference sets and their representations*, J. Combin.
+  Designs 21 (2013), 563–584; A. Pott, K.-U. Schmidt, Y. Zhou, *Semifields, relative difference
+  sets, and bent functions*, Algebraic Curves and Finite Fields (2014).
+- A. Blokhuis, D. Jungnickel, B. Schmidt, *Proof of the prime power conjecture for projective planes
+  of order `n` with abelian collineation groups of order `n²`*, Proc. Amer. Math. Soc. 130 (2002),
+  1473–1476.
+- `notes/problems/green31-above-cube-root.md` (PR #290: `scripts/sidon_mixed_orbits.py`,
+  `scripts/sidon_babai_sos_mixed.cpp`, counting bounds `9, 24, 66`).
+
+## 18. Follow-up explorations: `(ℤ / 25)^m` closed (`≥ 0.08 √n`), double parabola in `AG(2, h)`, and 3-point SDP barrier
+
+1. **`(ℤ / 25)^m` closed (`p = 5`, PR #299 — `MusicConjectures/Chords/SidonClocksOfTwentyFive.lean`):**
+   - In `WittFive F ≃+ (Fin m → ZMod 25)` over `F = 𝔽_{5^m}`, the carry is
+     `S₁(x, y) = -x y (x + y)(x² + x y + y²) = -s t (s² - t)` (`s = x + y`, `t = x y`).
+   - For a half-set `H ⊆ F` and any nonzero `c : ZMod 5`,
+     `S_c = {(x, 0) : x ∈ H, Algebra.trace (ZMod 5) F (x²) = c}` is both **strict** and
+     **Babai–Sós** Sidon: `s = 0` is impossible (`0 ∉ S_c`), `t₁ = t₂` gives `{a, b} = {d, e}`,
+     and `t₁ + t₂ = s²` implies `a² + b² + d² + e² = 0`, contradicting `Tr = 4 c ≠ 0` in `ZMod 5`.
+   - Bijection `(x, y) ↦ (x - y, x + y)` gives exact `5 ∑_c N_c² = q² + 4 q` (`q = 5^m`);
+     Cauchy–Schwarz on `c ≠ 0` gives `(5 N₀ - q)² ≤ 16 q`, yielding:
+     - `25 * #S ≥ 2 * 5^m` (`≥ 0.08 √n`) for every `m ≥ 1`, and
+     - `10 * #S + Nat.sqrt (5^m) + 1 ≥ 5^m` (`(0.1 - o(1)) √n`).
+   - Verified `STRICT_SIDON = True` (`bad = 0`) on `m = 1, 2, 3, 4` (`1, 3, 15, 65`).
+   - Maximum 4-sum-free subset of `ZMod 5` (with repeats) has size `1`, so `A = {c}` is optimal.
+   - `WittFive(F) × F × F` (`(ℤ/25)^m × (ℤ/5)^(2m)`): `(x, y², y, x y)` and `(x, x y, y, y²)`
+     have `bad = 0` on `GF(25)` only because `|S_c| = 3` (no cross-`x` pairs); on `GF(125)` (`48`
+     cross-`x` pairs in `S_c`), both have collisions.
+2. **Other odd primes `(ℤ / p²)^m` (`p = 7, 11`):**
+   - For `p = 7`, exact carry identity: `S₁(x, y) = -s t (s² - t)²`.
+   - `Tr(x²) = c` is `bad = 0` on `GF(49)` (`3`) and `GF(343)` (`21, 21, 28`), but fails on
+     `GF(2401)` (`|S| = 175`, `bad = 19–27`, matching the random prediction `175⁴ / (8 · 2401²) = 20.3`).
+   - `Tr(x⁴) = c` (`bad = 32–46`) and `Tr(x⁶) = c` (`bad = 23–37`) likewise fail on `GF(2401)`.
+     `(Tr(x²), Tr(x⁴))` gives `36/42` zero-bad pairs with best `|S| = 33` (`33 / 2401 = 0.0137`).
+   - Monomial shifts `(x, c x^e)` on `H`: `0` zero-bad hits on `GF(49)` (and `bad = 943` for
+     `c x⁷`, `1187–1202` for `c x⁻¹` on `GF(343)`).
+   - For `p = 11`, `Tr(x²) = c` on `GF(121)` gives `|S| = 5`, `bad = 0` (small field).
+3. **Double parabola in `AG(2, h)` (PR #301 — `MusicConjectures/Chords/SidonMixingParabola.lean`):**
+   - Greedy probes for `max |W|` in `AG(2, h)` (no 4 collinear points summing to `0`, counting bound
+     `|W|(|W| - 1) ≤ 2 h (h² - 1)`): `h = 4`: `9` (`ub = 11`); `h = 8`: `23` (`ub = 32`);
+     `h = 16`: `47` (`ub = 90`, `|W|/h^1.5` drops `1.125 → 1.016 → 0.734`).
+   - Exact family `W = {a + a² ω | a ∈ K} ∪ {a + α a² ω | a ∈ K}` (`α ∈ K \ {0, 1}`, `h = 2^m ≥ 4`)
+     has `|W| = 2 h - 1` and avoids all bad parallelograms, giving
+     `2^(2m) * (2 * 2^m - 1) = 2 n^(3/8) - n^(1/4)` in `(ℤ/4)^(2m) × (ℤ/2)^(4m)` for all `m ≥ 2`.
+   - `3`-parabola unions exist at `h = 8` (`9` triples, e.g. `{1, 2, 4}`, `|W| = 22`), but `0` exist
+     at `h = 16`.
+4. **Odd-`a` / odd-`p` `SidonWittEightNorm` tests:**
+   - Char 2: `h(x, y) = y³ + c x² y` gives `bad = 0` at `GF(8)` (`c = 1`) only as a small-field
+     accident (`GF(16)` has `min_bad = 270`, `GF(32)` has `bad ≥ 20`).
+   - Odd `p = 3`: `WittTwo`'s carry is cubic (`-x y (x + y)`), so `S₁(x₁, x₂) - S₁(x₃, x₄) = -(x₁ + x₂) v₁ w₁`
+     depends on `x₁ + x₂`; even in `𝔽_9⁴`, `g = x y + a x²`, `h = y σ y + c x σ y` leaves `5`
+     `diff_x` collisions.
+5. **`(ℤ / 2)^a × (ℤ / 3)^b` (`b = β a`) pairing exponent table:**
+   - `β = 0.50`: `pair 3 → 2` `0.3895`; `β = 0.80`: `pair 2 → 3` `0.3898`; `β = 0.90`: `0.3970`;
+     `β = 1.00`: exact optimum `0.3978` at `c = u = β / 3` (`pair 3 → 2` is `0.3467`);
+     `β = 1.50`: `0.3827`; `β = 2.00`: pure `𝔽_3` `0.3801`; `β = 3.00`: pure `𝔽_3` `0.4131`.
+6. **3-point 3-AP-free SDP barrier:**
+   - The PSD matrix `M_{g, h} = #{(a, b, c) ∈ S³ : a - b = g, a - c = h}` with the 3-AP-free zero
+     pattern `M_{g, -g} = 0` (`2 g ≠ 0`) admits the symmetric uniform point (`M_{0,0} = t`,
+     `M_{0,g} = M_{g,g} = p₂ = t(t-1)/(n-1)`, `M_{g,h} = α = p₂(t-2)/(n-3)` for `h ≠ 0, g, -g`),
+     with eigenvalues `p₂ > 0`, `p₂ - 2 α > 0`, and Schur complement `0` on the all-ones vector.
+     Strictly PSD-feasible up to `t(t - 1) ≤ n - 1` (`t ≤ √n + 1/2`), verified on
+     `n = 36, 64, 512, 1296`.
+7. **Status of earlier PRs and Lean items:**
+   - Merged on `main`: PR #292 (`SidonClassCount.lean`, exact `3 · 2^k - 2` bound with a full mod-2
+     class), PR #295 (swaps/SAT/smooth), PR #296 (larger moves in `(ℤ/8)^4` and a set of `44`
+     with order-7 symmetry), Hasse bound in `SidonReduction.lean`, Tau Ceti imports and
+     quadratic-twist dichotomy in `SidonGenusTwo.lean`.
+   - Open PRs: PR #293 (`SidonWittEightNorm`), PR #297 (these notes), PR #299
+     (`SidonClocksOfTwentyFive`), PR #301 (`SidonMixingParabola`).
+
+## Sources (for §18)
+
+- L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
+  Combin. 6 (1985), 101–114.
+- Y. Zhou (2013); A. Pott, K.-U. Schmidt, Y. Zhou (2014) (nonexistence of exact `√n` relative
+  difference sets in `(ℤ / p²)^k`, `p ≥ 5`).
+- `MusicConjectures/Chords/SidonClocksOfNine.lean`, `MusicConjectures/Chords/SidonMixing.lean`,
+  `MusicConjectures/Chords/SidonClocksOfTwentyFive.lean` (PR #299),
+  `MusicConjectures/Chords/SidonMixingParabola.lean` (PR #301).
