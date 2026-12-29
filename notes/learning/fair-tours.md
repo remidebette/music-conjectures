@@ -180,6 +180,17 @@ F middle; F low to E low; E middle to C middle. Then the loop it makes of C, D, 
 C high, C middle; E middle, E high, E low; F low, F high, F middle; D middle, D high, D low;
 C low, and round again. It has four jumps and twelve sounds.
 
+Name a square by its two registers and its first note: its ring goes one jump of the first
+register on, one jump of the second register on, one jump of the first register back, and home.
+Three squares make one loop of all 21 sounds, with twelve jumps: low and middle from C, middle
+and high from A, high and low from D. It is not a tree, since the squares share notes.
+
+A tree, on nineteen notes in three registers: number the notes 0 to 18, with jumps of 1, 7 and
+11 notes in the low, middle and high registers. Put in, in this order, the squares on middle
+and high from note 12, high and low from 4, middle and high from 6, high and low from 2, high
+and low from 17, low and middle from 0. Each joins four loops, and the six leave one loop
+through the 57 sounds, with 24 jumps.
+
 **Read.** The note, "Joins that need no count", "Trees of squares in Lean" and "Trees that
 multiplication by r carries to themselves". Lean: `IsSquareLoop.exists_isHamiltonianCycle` in
 `Paths/FairSquares.lean` (squares that join like a tree give a tour);
