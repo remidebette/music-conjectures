@@ -240,6 +240,7 @@ generators print).
 | `scripts/backbite_count.cpp` | the same count in C++ for the larger graphs (the triads of a 24-note clock); build line in its header |
 | `scripts/backbite_steps.cpp` | the groups of rows under backbites, up to symmetry, for two steps on up to 33 notes and for the triads of up to 31; build line in its header (enumeration, not proof) |
 | `scripts/backbite_induction.cpp`, `scripts/backbite_tree_cert.py` | finds trees of cases with induction for two steps on any number of notes; prints those of steps 1 and 3, 1 and 4, 2 and 3 as `Paths/BackbiteOneThreeData.lean`, `Paths/BackbiteOneFourData.lean` and `Paths/BackbiteTwoThreeData.lean`, and those of a few pairs on 12 to 18 notes as `Paths/BackbiteFewData.lean`, which the kernel checks; build line in the header |
+| `scripts/backbite_thirds.cpp`, `scripts/backbite_thirds_cert.py` | finds the trees of cases for the steps 3 and 4 (a block of notes that grows round the ring; for a few notes, one tree for each number), and prints the certificates of `Paths/BackbiteThirds*.lean`, which the kernel checks; build line in the header |
 | `scripts/backbite_induction.py` | a separate check of the trees (computation, not a Lean proof) |
 | `scripts/backbite_cover.py` | for which pairs of steps, on 5 to 33 notes, it is proved that backbites link all rows (a count) |
 | `scripts/backbite_resist.cpp`, `scripts/backbite_cuts.cpp` | two steps: how many backbites take a jump away from each row, and which closed rows resist wherever they are cut; build lines in the headers (enumeration, not proof) |

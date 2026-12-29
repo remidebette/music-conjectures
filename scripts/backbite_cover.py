@@ -9,9 +9,10 @@ from collections import Counter, defaultdict
 from math import gcd
 
 # proved for every number of notes; (1, 2) is Kazazi's Corollary 1.2
-FAMILIES = {(1, 2): "1,2", (1, 3): "1,3", (1, 4): "1,4", (2, 3): "2,3"}
-# proved one by one: thirds on 12 notes, and Paths/BackbiteFew.lean
-SINGLE = [(12, 3, 4), (12, 1, 5), (14, 1, 6), (15, 1, 5), (16, 1, 7), (18, 1, 6), (18, 1, 8)]
+FAMILIES = {(1, 2): "1,2", (1, 3): "1,3", (1, 4): "1,4", (2, 3): "2,3", (3, 4): "3,4"}
+THIRDS = lambda n: n <= 24 or n >= 47  # (3, 4), in Lean on these numbers of notes only
+# proved one by one: Paths/BackbiteFew.lean
+SINGLE = [(12, 1, 5), (14, 1, 6), (15, 1, 5), (16, 1, 7), (18, 1, 6), (18, 1, 8)]
 
 
 def kind(n, a, b):
@@ -28,7 +29,7 @@ def main():
         kinds = {kind(n, a, b) for a in half for b in half if a < b and gcd(gcd(a, b), n) == 1}
         known = {}
         for (a, b), name in FAMILIES.items():
-            if n > 2 * b:
+            if n > 2 * b and ((a, b) != (3, 4) or THIRDS(n)):
                 known.setdefault(kind(n, a, b), name)
         for k in sorted(kinds):
             total += 1
