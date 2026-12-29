@@ -11,7 +11,7 @@ strand to the place above the one where it enters. Then n + k d layers have thre
 1. `python scripts/alspach_blocks.py --search 161 200 60 out.json`: for the choices that the theorems
    and the sheets leave in groups of 161 to 200 elements (alspach_lattices.py), looks for a start and a
    block, 60 seconds each, and adds them to the stocks of scripts/alspach_blocks.json.
-2. `... --lean`: writes MusicConjectures/Paths/StepBlockStocks1.lean to 4 from that file.
+2. `... --lean`: writes MusicConjectures/Paths/StepBlockStocks1.lean from that file (see COVERED).
 
 Computation; Lean checks each start and each block.
 """
@@ -302,6 +302,10 @@ namespace StepBlocks.Stock
 '''
 
 
+# files not written: LiftedIndexFive.lean settles every group that their stocks serve
+COVERED = {2, 3, 4}
+
+
 def main() -> None:
     stocks = json.loads(BLOCKS.read_text()) if BLOCKS.exists() else []
     if sys.argv[1] == "--lean":
@@ -310,6 +314,8 @@ def main() -> None:
         for i, t in enumerate(stocks):
             parts[(sum(cost[:i]) + cost[i] // 2) * PARTS // sum(cost)].append(stock_lean(f"stock{i + 1}", t))
         for i, part in enumerate(parts):
+            if i + 1 in COVERED:
+                continue
             LEAN.joinpath(f"StepBlockStocks{i + 1}.lean").write_text(
                 HEAD + "\n".join(part) + "\nend StepBlocks.Stock\n")
         return

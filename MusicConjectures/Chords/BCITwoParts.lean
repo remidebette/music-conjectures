@@ -139,39 +139,14 @@ theorem diffCount_eq_of_odd (h4 : 4 ∣ n) (h2n : 2 < n) (hA : G ≤ webGroup (A
 
 /-! ### The pieces -/
 
-/-- The number of notes of `A` in the class `i`. -/
-def pieceCard (π : ZMod n →+* ZMod 2) (A : Finset (ZMod n)) (i : ZMod 2) : ℕ :=
-  #(A.filter fun x => π x = i)
-
-theorem pieceCard_le (hn : n = 2 * w) (i : ZMod 2) : pieceCard π A i ≤ w :=
-  (card_le_card (filter_subset_filter _ (subset_univ A))).trans (card_class hn i).le
-
 /-- The number of pairs of notes of `A` with an interval in the class `i`. -/
 theorem sum_diffCount (i : ZMod 2) : ∑ d with π d = i, diffCount A d =
     pieceCard π A i * pieceCard π A 0 + pieceCard π A (i + 1) * pieceCard π A 1 := by
-  classical
-  have h1 : ∑ d with π d = i, diffCount A d = #{p ∈ A ×ˢ A | π (p.1 - p.2) = i} := by
-    rw [card_eq_sum_card_fiberwise (f := fun p => p.1 - p.2) (t := univ.filter fun d => π d = i)
-      fun p hp => by simpa using (mem_filter.1 hp).2]
-    refine sum_congr rfl fun d hd => ?_
-    rw [filter_filter, diffCount]
-    congr 1
-    refine filter_congr fun p _ => ?_
-    have := (mem_filter.1 hd).2
-    exact ⟨fun h => ⟨by rw [h, this], h⟩, fun h => h.2⟩
-  have h2 : (A ×ˢ A).filter (fun p => π (p.1 - p.2) = i) =
-      (A.filter fun x => π x = i) ×ˢ (A.filter fun x => π x = 0) ∪
-        (A.filter fun x => π x = i + 1) ×ˢ (A.filter fun x => π x = 1) := by
-    ext ⟨x, y⟩
-    simp only [mem_filter, mem_product, mem_union, map_sub]
-    have : ∀ a b c : ZMod 2, a - b = c ↔ a = c ∧ b = 0 ∨ a = c + 1 ∧ b = 1 := by decide
-    rw [this]
-    tauto
-  rw [h1, h2, card_union_of_disjoint, card_product, card_product]
-  · rfl
-  · refine disjoint_left.2 fun p hp hp' => ?_
-    simp only [mem_filter, mem_product] at hp hp'
-    exact absurd (hp.2.2.symm.trans hp'.2.2) (by decide)
+  have h1 := (sum_diffCount_class_mod π A i).trans (Fin.sum_univ_two _)
+  change _ = (pieceCard π A (0 + i) * pieceCard π A 0 + pieceCard π A (1 + i) * pieceCard π A 1 : ℤ)
+    at h1
+  rw [zero_add, add_comm 1 i] at h1
+  exact_mod_cast h1
 
 section Half
 
@@ -223,11 +198,11 @@ theorem pieceCard_of_ne [NeZero w] (hw : 1 < w) (htriv : OnlyTrivialDifferenceSe
     refine card_bij (fun u _ => z - u) (fun u hu => ?_) (fun u _ u' _ h => sub_right_injective h)
       fun y hy => ⟨z - y, ?_, sub_sub_cancel _ _⟩
     · rw [mem_filter] at hu
-      rw [mem_filter, map_sub, hu.2, sub_self, sub_sub_cancel]
-      exact ⟨mem_univ _, rfl, hu.1⟩
+      rw [mem_filter, map_sub, hu.2.1, sub_self, sub_sub_cancel]
+      exact ⟨mem_univ _, rfl, hu.2.2⟩
     · rw [mem_filter] at hy
       rw [mem_filter, map_sub, hy.2.1, sub_zero]
-      exact ⟨hy.2.2, rfl⟩
+      exact ⟨mem_univ _, rfl, hy.2.2⟩
   have hpar : ∀ g ∈ G, g.1 0 = 0 → ∀ z, π (g.2 z) = π z := fun g hg g0 z => by
     have h1 : pieceCard π A (π (g.2 z)) = pieceCard π A (π z) := by
       rw [hN, hN]
@@ -262,8 +237,8 @@ theorem pieceCard_of_ne [NeZero w] (hw : 1 < w) (htriv : OnlyTrivialDifferenceSe
     refine card_bij (fun x _ => e x + r) (fun x hx => ?_)
       (fun x _ y _ h => he (add_right_cancel h)) fun z hz => ?_
     · rw [mem_filter, map_add, he0, zero_add]
-      exact ⟨(mem_filter.1 hx).2, rfl⟩
-    · obtain ⟨hz, hzr⟩ := mem_filter.1 hz
+      exact ⟨mem_univ _, rfl, (mem_filter.1 hx).2⟩
+    · obtain ⟨-, hzr, hz⟩ := mem_filter.1 hz
       obtain ⟨x, hx⟩ := (heπ (z - r)).1 (by rw [map_sub, hzr, sub_self])
       have : e x + r = z := by rw [hx, sub_add_cancel]
       exact ⟨x, by simpa [P, this] using hz, this⟩
@@ -291,7 +266,8 @@ theorem pieceCard_of_ne [NeZero w] (hw : 1 < w) (htriv : OnlyTrivialDifferenceSe
 
 /-- **Two parts.** One of the pieces has one note, or all its notes but one, and the other one is
 empty or full. -/
-theorem exists_marked_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w) (htriv : OnlyTrivialDifferenceSets w)
+theorem exists_marked_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w)
+    (htriv : OnlyTrivialDifferenceSets w)
     (har : ∀ s ≤ w, w ∣ 2 * (s * s) → w - 1 ∣ 2 * (s * (s - 1)) → s = 0 ∨ s = w)
     (hA : G ≤ webGroup (A : Set (ZMod n)))
     (hG : ∀ g ∈ G, ∀ x y, π x = π y ↔ π (g.1 x) = π (g.1 y))
@@ -302,8 +278,8 @@ theorem exists_marked_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w) (htriv :
   classical
   set k0 := pieceCard π A 0 with hk0
   set k1 := pieceCard π A 1 with hk1
-  have hle0 : k0 ≤ w := pieceCard_le hn 0
-  have hle1 : k1 ≤ w := pieceCard_le hn 1
+  have hle0 : k0 ≤ w := pieceCard_le_card hn A 0
+  have hle1 : k1 ≤ w := pieceCard_le_card hn A 1
   -- the odd intervals
   have hodd : w ∣ 2 * (k0 * k1) := by
     have h1 := sum_diffCount (π := π) (A := A) 1
@@ -329,7 +305,7 @@ theorem exists_marked_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w) (htriv :
         have e1 : diffCount A 0 = #A := by
           rw [← sub_self (0 : ZMod n), ← card_blocks]
           simp
-        rw [e1, card_eq_sum_card_fiberwise (f := π) (t := univ) fun _ _ => mem_univ _]
+        rw [e1, card_eq_sum_pieceCard (π := π)]
         exact Fin.sum_univ_two _
       rw [← add_sum_erase _ _ (mem_filter.2 ⟨mem_univ _, map_zero π⟩ :
         (0 : ZMod n) ∈ univ.filter fun d => π d = 0), sum_congr rfl h3, sum_const,
@@ -363,26 +339,19 @@ theorem exists_marked_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w) (htriv :
       interval_cases t <;> omega
   -- from the numbers to the pieces
   have hcl : ∀ i, (pieceCard π A i = 0 → ∀ u, π u = i → u ∉ A) ∧
-      (pieceCard π A i = w → ∀ u, π u = i → u ∈ A) := fun i => by
-    refine ⟨fun h u hu huA => ?_, fun h u hu => ?_⟩
-    · rw [pieceCard, card_eq_zero] at h
-      exact notMem_empty u (h ▸ mem_filter.2 ⟨huA, hu⟩)
-    · have h3 : A.filter (fun x => π x = i) = univ.filter fun x => π x = i :=
-        eq_of_subset_of_card_le (filter_subset_filter _ (subset_univ A))
-          (by rw [card_class hn]; exact h.ge)
-      exact (mem_filter.1 (h3 ▸ mem_filter.2 ⟨mem_univ u, hu⟩ :
-        u ∈ A.filter fun x => π x = i)).1
+      (pieceCard π A i = w → ∀ u, π u = i → u ∈ A) := fun i =>
+    ⟨fun h u hu huA => pieceCard_eq_zero_iff.1 h u huA hu,
+      fun h _ hu => mem_of_pieceCard_eq hn h hu⟩
   have hmk : ∀ i, pieceCard π A i = 1 ∨ pieceCard π A i = w - 1 → ∃ v, π v = i ∧ Marked π A v := by
     rintro i (h | h)
     · obtain ⟨v, hv⟩ := card_eq_one.1 h
-      have h3 : ∀ u, u ∈ A ∧ π u = i ↔ u = v := fun u => by
-        rw [← mem_singleton (a := v), ← hv, mem_filter]
+      have h3 : ∀ u, π u = i ∧ u ∈ A ↔ u = v := fun u => by
+        rw [← mem_singleton (a := v), ← hv, mem_filter]; simp
       have h4 := (h3 v).2 rfl
-      exact ⟨v, h4.2, .inl fun u hu => by rw [← h3, hu, h4.2]; simp⟩
+      exact ⟨v, h4.1, .inl fun u hu => by rw [← h3, hu, h4.1]; simp⟩
     · have h5 := card_filter_add_card_filter_not (s := univ.filter fun x => π x = i) (· ∈ A)
       rw [card_class hn, filter_filter, filter_filter] at h5
-      have h6 : #(univ.filter fun x => π x = i ∧ x ∈ A) = w - 1 := by
-        rw [← h, pieceCard]; congr 1; ext; simp [and_comm]
+      have h6 : #(univ.filter fun x => π x = i ∧ x ∈ A) = w - 1 := h
       obtain ⟨v, hv⟩ := card_eq_one.1 (by omega : #(univ.filter fun x => π x = i ∧ x ∉ A) = 1)
       have h3 : ∀ u, π u = i ∧ u ∉ A ↔ u = v := fun u => by
         rw [← mem_singleton (a := v), ← hv, mem_filter]; simp
@@ -414,7 +383,8 @@ theorem exists_marked_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w) (htriv :
 
 /-- **Two chords whose web keeps the classes modulo 2**, when the group is 2-transitive on the even
 notes, are affine images of each other. -/
-theorem affineEquiv_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w) (htriv : OnlyTrivialDifferenceSets w)
+theorem affineEquiv_of_halves [NeZero w] (hw2 : 2 < w) (hw : 2 ∣ w)
+    (htriv : OnlyTrivialDifferenceSets w)
     (har : ∀ s ≤ w, w ∣ 2 * (s * s) → w - 1 ∣ 2 * (s * (s - 1)) → s = 0 ∨ s = w)
     {B : Finset (ZMod n)} {a b : Equiv.Perm (ZMod n)}
     (hAp : chordPer (A : Set (ZMod n)) = ⊥) (hab : WebIso (A : Set (ZMod n)) B a b)

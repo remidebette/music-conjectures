@@ -178,6 +178,27 @@ modulo `q^(b+1-j)`.
 
 On `p^a q r` pulses the size is a multiple of the cofactor `q r`, and that ends the proof.
 
+## The size `q r^n` on `u^k q² r^n` pulses
+
+After the Lean project `Er1c0v0/fuglede-cyclic-lean` (`odd_saturated`, there for `u = 2`). Let `u`, `q < r` be
+different primes, `s = r^n`, `m = q² s`, and let `A` have a spectrum `Λ` of size `q s`. As `u` does not divide the
+size, both have at most one element in each class modulo `m`.
+
+1. *Shifts.* If for each `d` that divides `m` and not `q s` some `Φ_(u^i d)` divides `Λ(T)`, then modulo `u` and
+   `T^m - 1` the polynomial `Λ(T)` does not change when multiplied by `T^(q s)`: so `Λ` modulo `m` is a union of
+   classes modulo `q s`. These `d` are the `q² t` with `t ∣ s`.
+2. *If `Λ` modulo `m` is a union of classes modulo `q s`*, each order `d > 1` that divides `q s` is the order of a
+   difference of `Λ`: if no two elements in one class modulo `q r^j` were in two classes modulo `r^(j+1)`, `Λ` would
+   have at most `q² r^(n-1)` elements, fewer than `q r^n`. So `A` meets each class modulo `q s`, once, and the
+   multiples of `q s` are a complement.
+3. *If not*, two elements of `A` that agree modulo `s` agree modulo `q`. Otherwise the order `q²` occurs in `A`, and by 1
+   some order `q² r^(n-j)`, `j < n`, does not: two elements of one class modulo `r^j` agree modulo `q` or modulo
+   `r^(j+1)`. Then a class modulo `r^j` has all its elements equal modulo `q`, or all equal modulo `r^(j+1)`: at most
+   `q r^(n-j)` elements, and in the second case at most `q² r^(n-j-1)`, which is fewer. The second case occurs, so
+   `|A| < q r^n`. So the multiples `(i q² + j) s` of `s`, `j < q`, are a complement. ∎
+
+`Λ` alone tells 2 from 3, so the complement is a common one.
+
 ## The lengths with three prime factors
 
 With these, the following lengths have common complements.
@@ -188,8 +209,9 @@ With these, the following lengths have common complements.
 | `2^a p q²`, `p ≠ q` odd, `2^a < 3 q` (`36 p`, `72 p`, 600, …) | unused prime | multiples of `p q²`: cofactor; `p q` and `2 p q`: keeping one digit; the others, `p q m` with `m ≥ 3`: digits, as `2^a p < q · p m` |
 | `2^a p q³`, `p ≠ q` odd, `2^a < 2 q` (`108 p`, …) | unused prime | multiples of `p q³`: cofactor; `p q`: keeping one digit; `p q²`: Lemma 4, with `p q³` onsets on `2^a p q⁴` pulses; the others: digits |
 | `2 p² q²`, `p < q` odd (450, 882, …) | unused prime | `p q`: keeping one digit, twice; the others: digits, in base `p` for `p q²` and in base `q` otherwise |
+| `4 q² r²`, `q < r` odd (900, 1764, …) | unused prime | `q r`, `3 q r`: one digit in base `r`; `2 q r`: the size `p q r`; `3 r²` when `q = 3`: next section; the others: digits |
 
-Not settled here: 720, for the size 60, and 900, for the size 75 (`fuglede-dim-1.md`, "What is missing").
+Not settled here: 720, for the size 60 (`fuglede-dim-1.md`, "What is missing").
 
 A search over every set for 12, 18, 20, 24, 28 and 30 pulses finds the same levels for all the sets with
 a common spectrum.

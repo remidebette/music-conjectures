@@ -199,16 +199,7 @@ def even(c: Choice, least: int) -> bool:
 def same_class(c: Choice) -> bool:
     g = c.g
     near = {g.add(c.r, c.t), g.add(c.r, g.times(-1, c.t))} & c.mult[c.s]
-    return c.index % 2 == 0 and c.index >= 6 and bool(near)
-
-
-def same_class_four(c: Choice) -> bool:
-    """Index 4, with an even shift; r - t or r + t is an even multiple of s."""
-    if c.index != 4 or c.order % 2 or c.order < 4:
-        return False
-    g, line = c.g, c.g.multiples(c.s)
-    near = {g.add(c.r, c.t), g.add(c.r, g.times(-1, c.t))} & c.mult[c.s]
-    return line.index(g.times(4, c.r)) % 2 == 0 and any(line.index(x) % 2 == 0 for x in near)
+    return c.index % 2 == 0 and c.index >= 4 and bool(near)
 
 
 def prime_shift(c: Choice, a: int, b: int) -> bool:
@@ -349,6 +340,19 @@ def not_bipartite(c: Choice) -> bool:
     return even(c, 8) and c.order >= 6 and not bipartite(c.g, c.s, c.r, c.t)
 
 
+def even_index(c: Choice) -> bool:
+    return even(c, 8) and c.order >= 4
+
+
+def index_six(c: Choice) -> bool:
+    return c.index == 6 and c.four
+
+
+def index_four_or_more(c: Choice) -> bool:
+    g = c.g
+    return c.index >= 4 and not {g.add(c.r, c.r), g.add(c.t, c.t)} & c.mult[c.s]
+
+
 def one_square(c: Choice) -> bool:
     return even(c, 6) and any(f(c.g, c.s, c.r, c.t, c.pair) for f in (even_lines, odd_order, one_side))
 
@@ -361,9 +365,46 @@ def step_odd_order(c: Choice) -> bool:
     return c.index >= 7 and c.four or c.index >= 6 and bool(near)
 
 
+def group_of_eight(c: Choice) -> bool:
+    """s and t of order 4 with 2 s = 2 t span a group of 8, in which n r is 0 or 2 s, n even its index."""
+    g, n, double = c.g, c.g.size // 8, c.g.times(2, c.s)
+    return c.order == 4 and g.times(2, c.t) == double and c.pair(c.s, c.t) == 8 and n % 2 == 0 and (
+        n >= 4 and g.times(n, c.r) == g.zero or g.times(n, c.r) == double)
+
+
+def beside_index_two(c: Choice) -> bool:
+    return c.index == 2 and c.t in c.mult[c.s]
+
+
+def half(c: Choice) -> bool:
+    return c.index == 2
+
+
 def three_index_two(c: Choice) -> bool:
     return c.index == 2 and all(2 * len(c.mult[p]) == c.g.size for p in (c.r, c.t)) and \
         c.r not in c.mult[c.s]
+
+
+def three_index_three(c: Choice) -> bool:
+    return c.index == 3 and c.outside and c.t not in c.mult[c.r] and \
+        all(3 * len(c.mult[p]) == c.g.size for p in (c.r, c.t))
+
+
+def index_three(c: Choice) -> bool:
+    return c.index == 3 and c.r not in c.mult[c.s] and c.t not in c.mult[c.s]
+
+
+def index_four(c: Choice) -> bool:
+    """s of index 4, 2 t a multiple of s, and 2 r or 2 r - t one too."""
+    g, own = c.g, c.mult[c.s]
+    double = g.add(c.r, c.r)
+    return c.index == 4 and g.add(c.t, c.t) in own and (
+        double in own or g.add(double, g.times(-1, c.t)) in own)
+
+
+def beside_odd_step(c: Choice) -> bool:
+    """r a multiple of t, and s of odd index, 3 or more and at most the index of t."""
+    return c.r in c.mult[c.t] and c.index % 2 == 1 and 3 <= c.index <= c.g.size // len(c.mult[c.t])
 
 
 HERE = {
@@ -379,8 +420,7 @@ HERE = {
     "TwoLayers.lean: two layers, two tours of s, r or t in the half of 2 s": two_layers,
     "EvenLayers, SmallLayersGroup.lean: an even number of layers, one exchange more": even_layers,
     "LiftedOdd, LiftedEven, LiftedParity.lean: a step of odd index": odd_index,
-    "LiftedSameClass, ...Even, ...All.lean: r = t or -t modulo s": same_class,
-    "LiftedSameClassEven.lean: the same at index 4, even multiples": same_class_four,
+    "LiftedSameClass, ...Even, ...All, LiftedIndexFour.lean: even index 4 or more, r = t or -t modulo s": same_class,
     "LiftedWhole.lean: one whole tour, r = t or -t modulo s": whole_same_class,
     "LiftedWhole.lean: one whole tour, 2t a multiple of s": whole_zigzag,
     "LiftedThree.lean: three whole tours, one class of index 3": three_whole,
@@ -388,9 +428,19 @@ HERE = {
     "LiftedOddStep.lean: even order and index, beside odd index": beside_odd_index,
     "LiftedStraight.lean: one straight zigzag": one_zigzag,
     "LiftedOddRing.lean: the classes not bipartite": not_bipartite,
+    "LiftedParallel, LiftedOrderFour.lean: even order 4 or more, even index 8 or more": even_index,
+    "LiftedIndexSix.lean: index 6, any order": index_six,
+    "LiftedIndexFive.lean: index 4 or more, any order, neither 2r nor 2t a multiple of s": index_four_or_more,
     "LiftedSwitchGroup, LiftedOddLines, LiftedOneSide.lean: one square": one_square,
     "LiftedOddOrder.lean: a step of odd order, index 7 or more (6 if r = t or -t modulo s)": step_odd_order,
+    "BesideNoteClock.lean: two steps of order 4 in a group of 8, even index": group_of_eight,
     "IndexTwoAll.lean: three steps of index 2": three_index_two,
+    "IndexTwoBeside.lean: a step of index 2, another among its multiples": beside_index_two,
+    "IndexTwoOutside.lean: a step of index 2, whatever the others": half,
+    "IndexThree.lean: a step of index 3, neither of the others among its multiples": index_three,
+    "IndexThree.lean: a step of odd index, at most that of t, and r a multiple of t": beside_odd_step,
+    "IndexFour.lean: a step of index 4, twice another among its multiples": index_four,
+    "ThreeOfIndexThree.lean: three steps of index 3": three_index_three,
 }
 
 
