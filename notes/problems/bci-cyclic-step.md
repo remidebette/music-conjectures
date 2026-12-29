@@ -18,8 +18,9 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | 30, 70, 84, 132, 154, 165, 182, 195, 220, 231, 260, 273, 286, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
 | 60 and 140 notes | none | `isBCI_60`, `isBCI_140` (`BCIFourPQ`, section 8) |
+| 210 notes | none | `isBCI_210` (`BCITwoTen`, section 9) |
 
-These are all the admissible numbers up to 300 but 210 (section 9).
+These are all the admissible numbers up to 300. The first one left is 308 (section 10).
 
 The proof uses, from libraries: Sylow's theorems and Burnside's transfer theorem (Mathlib); theorems of Jordan on primitive groups
 (Mathlib and Tau Ceti); the Burnside–Schur theorem (Axiom Math's CFSG formalisation, copied in `CFSG/`); PaperLib's definition of a
@@ -265,8 +266,45 @@ Section 3 needs the step for the groups of webs at the top level only: the level
   After translations, we can suppose that the marked class is 0 for `A` and for `B`, and that the marked point is 0. Let `τ(r) = |A_r|` and `τ'(r) = |B_r|`. The line `A + t` has its marked part at `t`, so its image has its marked part at `α(t)`, and `τ'(α(i) − α(t)) = τ(i − t)` for `i, t ∈ Z_M`. By Lemma 11 there is a `t_0 ≠ 0` in `Z_M` with `τ'(t_0 r) = τ(r)` for every `r ≠ 0`.
   Take `t` prime to `n` with `t ≡ t_0` modulo `M`. Then `B = tA`: the pieces are all or nothing, or the point 0, or all but the point 0. ∎
 
-## 9. What is left
+## 9. 210 notes
 
-All the admissible numbers up to 300 are done but one, 210.
+210 = 2·3·5·7 (`isBCI_210`, `BCITwoTen`). `BlockStep 7 30` and `CyclicStep 30` are not proved here for every group. As in section 8, the step is proved for the groups that come from a web, and the chords where this fails are treated directly.
+The setting and the notation are those of section 8: `n = 210`, `A` aperiodic, `1 < |A| < n − 1`, `K` a group of symmetries of the web that contains `c` and the copy `c'`. On 30, 70, 105 and 210 notes the only difference sets have at most one note or at least `n − 1` (`CyclicDifferenceSetsTwo.lean` for 210, where the count leaves 77 notes: excluded as 70 notes among 231).
 
-- *210 = 7·30.* `BlockStep 7 30` is missing: the proof of 6.3 needs `m < 2ℓ` (with one exception, `(7, 15)`), and 30 has divisors larger than 7.
+**Lemma 12 (large parts)** (`affineEquiv_of_largeParts`, `BCILargeSystem`)**.** *Let `K` have a system with `M` = 2, 3 or 7 parts of `j = n/M` points, and let the stabiliser of `X_0` be 2-transitive on `X_0`. Then `A` and `B` are affine images of each other.*
+
+*Proof.*
+- *`M = 7`.* 29 is a prime, and by Lemma 5 the pieces have 0, 1, 29 or 30 notes.
+- *`M` = 2 or 3, pieces of different sizes* (`BCILargeParts`). Then `K` keeps the classes of lines too, and each piece is a difference set of `Z_j` after a translation: it has 0, 1, `j − 1` or `j` notes.
+- *`M` = 2 or 3, all pieces of `s` notes* (`BCIEqualPieces`). This is impossible. Take `2s ≤ j`. `R` has one value on the even part `X_0` without 0, so `(j − 1)λ = Ms(s − 1)`. On `X_1`, the notes with a given value of `R` are a difference set of `Z_j` after a translation, so `R` has one value `μ` on `X_1` but for one note `d_1` at most, and `(j − 1)μ + R(d_1) = Ms²`.
+  As `d_1` is not a period, this leaves `s = 52` for `M = 2`, and `s` = 23 or 24 for `M = 3`, with `Md_1 = 0`. The numbers of notes in the classes modulo 6 then give integers `u`, `v` with `u² + uv + v²` equal to 105 or 70: impossible modulo 25 and modulo 4.
+- *The end* (`affineEquiv_of_isTyped`, `BCITypedChords`). So `A` is *typed*: each piece is empty, full, one marked point, or all but one marked point, and the marked points are in one coset of `jZ_n`. `B` is typed too. By the argument of Lemma 11, with the four types as colours, the types of `B` are those of `A` after an affine map of `Z_M`, and `B` is an affine image of `A`. ∎
+
+**Small parts.** Let now `K` have a system with `N` parts of `q` points, `(N, q)` = (105, 2), (70, 3) or (30, 7), and let it be 2-transitive on the parts. Let `u = c^N` and `V = NZ_n`.
+
+1. *Sizes* (`BCIPieceSizes`). The classes where `A` has a given number of notes are a difference set of `Z_N`. So all the pieces but at most one have the same size `s`. If `s` is 0 or `q`, then `A` and `B` are affine images, by the result for `q` notes. Let `0 < s < q`.
+2. *A commuting subgroup* (`exists_commuting`, `BCIPartKernel`). Let `P ∋ u` be a Sylow `q`-subgroup of the group of the elements of `K` that keep each part. An element of `P` is a translation in each part, and these translations are the same for all the parts, so `P = ⟨u⟩`. After a conjugation `c'^N ∈ P`, and `c`, `c'` are in the group `C` of the elements that commute with `u`.
+   By Frattini's argument the normaliser of `P` is 2-transitive on the parts; `C` is normal in it, with a cyclic quotient of order dividing `q − 1`, which is prime to `N − 1`. So `C` is 2-transitive on the parts.
+3. *A graph* (`BCISectionGraph`). Suppose that for some `r ∉ V` the function `v ↦ R(r + v)` on `V` is not constant. It has no period, as `q` is a prime. So `C` keeps a graph `y − x ∈ S`, where `S = −S` has exactly one element in each class modulo `N` other than `V`. The number `c_v` of common neighbours of two notes at the interval `d + v`, `d ∈ S`, depends on `v ∈ V` only, and `Σ c_v = N − 2`.
+   If `c_v = 0` for all `v ≠ 0`, `S ∪ {0} = qZ_n`: `C` has `q` parts of `N` points and is 2-transitive on each, and Lemma 12 applies.
+4. *The other values of `c_v` do not occur* (`BCISectionCases`, `BCITwoEigenvalues`). Let `ψ ≠ 1` be a character of `V` in a field. The values of `ψ` on `S` give a function `T` on `Z_N` with `T(0) = 0` and `T * T = (N − 1)δ_0 + λT`, where `λ = Σ c_v ψ(v)`. So its character sums are roots `θ_1`, `θ_2` of `x² = λx + N − 1`. Their sum is 0: `mθ_1 + (N − m)θ_2 = 0` for some `0 ≤ m ≤ N`.
+   For `N` = 30 and 70 this fails in one of the fields with 211, 421 and 631 elements, unless `c_v = 0` for `v ≠ 0` (a finite check). For `N = 105`, the sum of `T` is an integer root, and `λ` is odd, so `λ` is ±103 or ±5; ±5 is excluded by the sums of `T` over the classes modulo 5; if `λ = −103`, take `S + 105` for `S`.
+5. *Constant counts* (`ConstCounts`, `BCIConstantCounts`). There remains the case where `R(r + v)` does not depend on `v ∈ V`, for each `r ∉ V`.
+   - *`q` = 2 or 3.* With `u`, `v` from the numbers of notes in the classes modulo `q`, `u²` or `u² + uv + v²` is the number of pieces that are not empty and not full: 104 or 105, or 69 or 70. None of them has this form.
+   - *`q = 7`.* An element of `C` whose order on the 30 parts is a power of 5, and that keeps one part, keeps them all. Indeed it keeps a second part. If it moved a class of lines, the pieces cut by the 28 classes of lines that are special for neither part would be 28 translates of one function on `Z_7` with a constant sum, so each translation would occur 4 times. But one of them occurs 5 times, on an orbit of 5 classes of lines.
+     So the 5-subgroups of `C` move every part, and have at most 5 elements on the parts. By Sylow's theorem this gives the step for `ℓ = 5` on the 30 parts.
+
+**The step.**
+- *On the 30 parts of 7 points* (`webStepOn_210`). If `K` is not primitive on them, 6.2 with `BlockStep 5 6`. If it is, it is 2-transitive (Burnside–Schur), and the points above give the step, or that `A` and `B` are affine images.
+- *On the notes* (`webStep_210`). Let `j > 1` be the least size of the parts of a system of `K`. If `j` is not a prime, `K` is 2-transitive on one part (Burnside–Schur).
+  - `j = 210`: `A` is a difference set: excluded.
+  - `j` = 30, 70, 105: Lemma 12.
+  - `j` = 7, 14, 21, 35, 42: one part at a time (6.1, 6.2).
+  - `j` = 5, 6, 10, 15: first on the parts, then on parts of `7j` points, with `BlockStep 7 10` and `BlockStep 7 15`.
+  - `j` = 2, 3: the same if `K` is not primitive on the `n/j` parts. If it is, it is 2-transitive there, and the points above give affine images. ∎
+
+The levels below are divisors of 6, and the proper divisors of 210 are treated in sections 6 and 7. So `Z_210` is BCI, with no hypothesis. The case left by point 5 for `q = 7` is not empty: a relative difference set with parameters (30, 7, 29, 4) (one note in each class but one) gives such a chord.
+
+## 10. What is left
+
+All the admissible numbers up to 300 are done. With no hypothesis, the first one left is 308 = 4·7·11, then 330, 340 and 357: `BlockStep 11 28` is missing, as the proof of 6.3 needs `m < 2ℓ`. The proofs of sections 8 and 9 use the small list of divisors of 60, 140 and 210; a proof for all numbers is the subject of section 7.

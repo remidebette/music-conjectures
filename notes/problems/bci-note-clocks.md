@@ -14,9 +14,9 @@ Muzychuk's theorem on CI note clocks (section "What is known").
 | part | state |
 |---|---|
 | "only if" | proved in Lean (`IsBCI.eq_nine_or_exists`) |
-| "if", all the numbers up to 300 but 210, and infinite families (`p`, `2 p`, `4 p`, `p q`, …) | proved in Lean (`BCINumbers.lean`, `BCIFourPQ.lean`) |
+| "if", all the numbers up to 300, and infinite families (`p`, `2 p`, `4 p`, `p q`, …) | proved in Lean (`BCINumbers.lean`, `BCIFourPQ.lean`, `BCITwoTen.lean`) |
 | "if", every number | proved in Lean given one published theorem, taken as a hypothesis: Theorem 1.8 (p. 593) of M. Muzychuk, "On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198 (1999), 589–606 (`bciNoteClockConjecture_of_minimalSolvable`) |
-| "if", with no hypothesis | open; 210 is the first number left |
+| "if", with no hypothesis | open; 308 is the first number left |
 
 What was not found in the papers below: in the "only if" half, 18; in the "if" half, `2 k` when `k` has two primes or
 more, and `4 k`: 12, 20, 28, 30, 42, 44, …
