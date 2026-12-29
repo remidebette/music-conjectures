@@ -545,8 +545,8 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
 
   For `k ≥ 4` the best sets are unions of orbits of the Frobenius map of the Galois ring of
   `8 ^ k` elements; a search without symmetry gives 18, 38, 77, 155. The ratio to `2 ^ k` grows,
-  from 2 to 2.95, and the sizes are within 2 % of `1.6 (n log₂ n) ^ (1/3)` for `k ≥ 3`: the
-  growth of Theorem 3, not a larger exponent. The same search in `(ℤ / 4) ^ 6`, where a Sidon
+  from 2 to 2.95, and the sizes are within 3 % of `1.6 · 2 ^ k · k ^ (1/3)` for `k ≥ 3`, a
+  constant times `(n log n) ^ (1/3)`: the growth of Theorem 3, not a larger exponent. The same search in `(ℤ / 4) ^ 6`, where a Sidon
   set of 64 elements exists, finds only 37, so searches of this kind do not see the sets of
   full size even where they exist, and these numbers say nothing against `c √n`.
 - **Discrete logarithms land in cyclic groups.** The digits of Cilleruelo form a homomorphism
