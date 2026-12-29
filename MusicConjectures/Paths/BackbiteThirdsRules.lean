@@ -8,7 +8,7 @@ public import MusicConjectures.Paths.BackbiteTreeRing
 # Steps 3 and 4: what closes a case
 
 Notes on a ring of `n`, joined by the steps 3 (the rails) and 4, minor and major thirds in
-semitones. Two books of cases (`BackbiteShare`) treat them, for `n` large.
+semitones. Two books of cases (`BackbiteShare`) treat them.
 
 * **The start** (`Begun`): from any row, backbites lead to one with fewer steps of 4, or to one
   with a **block**: twelve notes in a line, every rail between them in the row, with an end of the
@@ -17,6 +17,10 @@ semitones. Two books of cases (`BackbiteShare`) treat them, for `n` large.
   the row is again near its top. The rails taken away are only those just above the block; for each
   number of free notes left, from 21 down to 1, a few more cases never touch the other end of the
   block.
+
+A case speaks of notes in a stretch of the ring, and refers to cases treated before it. So it holds
+for `n` notes as soon as its stretch, and those of the cases it needs, fit in the ring: each entry
+of a book says from which `n` on (`least`).
 
 The question is A. Kazazi's, *Connectivity of the reconfiguration graph of Hamiltonian paths*,
 arXiv:2610.05068, p. 1; the proof is ours.
@@ -93,27 +97,21 @@ the sweep, `m₀` is `19`. -/
 def cutTo (P : Par) (m₀ m z y : ℕ) : Bool :=
   !isStep P 3 z y || (Nat.ble m₀ (Nat.sub z (Nat.sub z y)) && Nat.ble (Nat.sub z (Nat.sub z y)) m)
 
-/-- The rail from `v` is in the row, for all `v` above `m`. -/
-def Above (P : Par) (m : ℕ) (f : ℤ → V) (l : List V) : Prop :=
-  ∀ v, In P v → In P (v + 3) → m < v → Con (note P f v) (note P f (v + 3)) l
+/-- The rails above the note numbered `m`, up to the block, are in the row (`0` has the number
+`30`). -/
+def Above (n m : ℕ) (f : ℤ → V) (l : List V) : Prop :=
+  ∀ i : ℤ, (m : ℤ) - 30 < i → i ≤ n - 12 → Con (f i) (f (i + 3)) l
 
-/-- Backbites that take away only what `cutTo` allows make the block longer by `b` notes. An end of
-the row is near its top, unless nothing is left free (`t`). -/
-def Grown (P : Par) (m t : ℕ) (G : SimpleGraph V) (f : ℤ → V) (l : List V) : Prop :=
-  ∃ l' b, 1 ≤ b ∧ Linked G l l' ∧ Keeps P (cutTo P 19 m) f l l' ∧
-    (∀ v, 19 ≤ v → v < 28 + b → Con (note P f v) (note P f (v + 3)) l') ∧
-    ((∃ x, l'.head? = some (note P f x) ∧ 28 + b ≤ x ∧ x ≤ 34 + b) ∨ (t = 1 ∧ m ≤ 30 + b))
+/-- The row `l'` keeps these rails of `l`. -/
+def Kept (n m : ℕ) (f : ℤ → V) (l l' : List V) : Prop :=
+  ∀ i : ℤ, (m : ℤ) - 30 < i → i ≤ n - 12 → Con (f i) (f (i + 3)) l → Con (f i) (f (i + 3)) l'
 
-omit [Ring V] in
-theorem cutTo_mono {P : Par} {m m' z y : ℕ} (hm : m ≤ m') (h : cutTo P 19 m z y = true) :
-    cutTo P 19 m' z y = true := by
-  simp only [cutTo, Bool.or_eq_true, Bool.and_eq_true, Nat.ble_eq] at h ⊢
-  exact h.imp id fun h => ⟨h.1, h.2.trans hm⟩
-
-omit [Ring V] in
-theorem keeps_mono {P : Par} {m m' : ℕ} (hm : m ≤ m') {l l' : List V}
-    (h : Keeps P (cutTo P 19 m) f l l') : Keeps P (cutTo P 19 m') f l l' := fun u v hu =>
-  (h u v hu).imp id fun ⟨a, b, h1, h2, h3, h4⟩ => ⟨a, b, h1, h2, cutTo_mono hm h3, h4⟩
+/-- Backbites that keep the rails above `m` make the block longer by `b` notes. An end of the row
+is near its top, unless nothing is left free (`t`). -/
+def Grown (n m t : ℕ) (G : SimpleGraph V) (f : ℤ → V) (l : List V) : Prop :=
+  ∃ l', ∃ b : ℕ, 1 ≤ b ∧ Linked G l l' ∧ Kept n m f l l' ∧
+    (∀ i : ℤ, -11 ≤ i → i < b - 2 → Con (f i) (f (i + 3)) l') ∧
+    ((∃ e : ℤ, b - 2 ≤ e ∧ e ≤ b + 4 ∧ l'.head? = some (f e)) ∨ (t = 1 ∧ m ≤ 30 + b))
 
 omit [Ring V] in
 /-- A rail that the backbites may take away is one from `m₀` to `m`. -/
@@ -144,36 +142,45 @@ theorem line_add (h : Line n 3 4 G D f) (i j : ℤ) (e : f i = f j) : f (i + 3) 
   rw [h.eq] at e ⊢
   simpa using e
 
-theorem Above.keeps {P : Par} (h : Line n 3 4 G D f) (w : Window P 4 f) (hM : P.hi + 4 < P.M)
-    {m : ℕ} {l l' : List V} (ha : Above P m f l) (hk : Keeps P (cutTo P 19 m) f l l') :
-    Above P m f l' := by
-  intro v h1 h2 h3
-  have e : note P f (v + 3) = f ((v - P.c : ℤ) + 3) := by unfold note; congr 1; push_cast; ring
-  rcases hk _ _ (ha v h1 h2 h3) with h4 | ⟨a, b, h4, h5, h6, h7⟩
-  · exact h4
-  · rw [e] at h7
-    obtain ⟨u, h8, h9, -, h10⟩ := cutTo_rail w hM h4 h5 h6 (i := v - P.c) h7 (line_add h)
-    have := note_inj w h1 h8 h9
-    omega
-
 omit [Ring V] in
 /-- From the row `l`, backbites lead to a row settled before, with fewer rails to take away. -/
-theorem Grown.of_linked {P : Par} {m t m' t' : ℕ} {l l' : List V} (h : Grown P m' t' G f l')
-    (hL : Linked G l l') (hk : Keeps P (cutTo P 19 m) f l l') (hm : m' ≤ m)
-    (ht : t' = 1 → t = 1 ∧ m' = m) : Grown P m t G f l := by
+theorem Grown.of_linked {m t m' t' : ℕ} {l l' : List V} (h : Grown n m' t' G f l')
+    (hL : Linked G l l') (hk : Kept n m f l l') (hm : m' ≤ m)
+    (ht : t' = 1 → t = 1 ∧ m' = m) : Grown n m t G f l := by
   obtain ⟨l₁, b, h1, h2, h3, h4, h5⟩ := h
-  exact ⟨l₁, b, h1, hL.trans h2, hk.trans (keeps_mono hm h3), h4, h5.imp id fun h => by
-    obtain ⟨h6, rfl⟩ := ht h.1
-    exact ⟨h6, h.2⟩⟩
+  exact ⟨l₁, b, h1, hL.trans h2, fun i h6 h7 h8 => h3 i (by omega) h7 (hk i h6 h7 h8), h4,
+    h5.imp id fun h => by
+      obtain ⟨h6, rfl⟩ := ht h.1
+      exact ⟨h6, h.2⟩⟩
 
-/-- The rows of a book: a partial row, two digits for the note `m`, one for `t`. -/
+/-- An entry of a book is a number. Its digits from the right: `t` (one), `m` (two), then two each
+for the notes `hi` and `lo` of its stretch, the least number of notes, and `used`; then the partial
+row. The books for one number of notes have the row just after `m`. This is `m`. -/
 def lim (e : ℕ) : ℕ := Nat.mod (Nat.div e 10) 100
 
 /-- Whether the rails above `m` are known to be in the row. -/
 def tag (e : ℕ) : ℕ := Nat.mod e 10
 
-/-- The partial row. -/
+/-- The partial row, in a book for one number of notes. -/
 noncomputable def rowOf (e : ℕ) : Row := dec (Nat.div e 1000)
+
+/-- The highest note of the stretch. -/
+def top (e : ℕ) : ℕ := Nat.mod (Nat.div e 1000) 100
+
+/-- The lowest note of the stretch. -/
+def bot (e : ℕ) : ℕ := Nat.mod (Nat.div e 100000) 100
+
+/-- The entry holds from this number of notes on. -/
+def least (e : ℕ) : ℕ := Nat.mod (Nat.div e 10000000) 100
+
+/-- The proof uses the entry itself only when at least this many notes are free. -/
+def used (e : ℕ) : ℕ := Nat.mod (Nat.div e 1000000000) 100
+
+/-- The partial row, in a book for all numbers of notes. -/
+noncomputable def row (e : ℕ) : Row := dec (Nat.div e 100000000000)
+
+/-- The note numbered `a`, with the number `30` for `f 0`. -/
+def mid (f : ℤ → V) (a : ℕ) : V := f (a - (30 : ℕ))
 
 /-- The neighbours known of the note `a`, when the rails from the notes `v` with `k v` are in the
 row. -/
@@ -199,40 +206,46 @@ theorem mem_known {k : ℕ → Bool} {a b : ℕ} (h : b ∈ known k a) :
     · exact .inr ⟨by omega, h ▸ h4⟩
 
 /-- The block has grown by `b` notes, in the row `r`. -/
-noncomputable def longer (e b : ℕ) (r : Row) : Bool :=
+noncomputable def longer (m t b : ℕ) (r : Row) : Bool :=
   Nat.ble 1 b && (every (fun v => con v (Nat.add v 3) r) (Nat.add 9 b) 19 &&
     ((match r with
       | some x :: _ => Nat.ble (Nat.add 28 b) x && Nat.ble x (Nat.add 34 b)
-      | _ => false) || (Nat.beq (tag e) 1 && Nat.ble (lim e) (Nat.add 30 b))))
+      | _ => false) || (Nat.beq t 1 && Nat.ble m (Nat.add 30 b))))
 
-/-- The rules of the sweep, for the case number `i` of the book `B`. The reasons: `b < 100`, the
-block has grown by `b` notes; `100 + j`, the case `j`, treated before. -/
-noncomputable def sweep (P : Par) (B : Lean.RArray ℕ) (i : ℕ) : Kit where
-  cut := cutTo P 19 (lim (B.get i))
+/-- The rules of the sweep, for the case `i` of the book `B`, with its `L` (`least`), `m` and `t`.
+The reasons: `b < 100`, the block has grown by `b` notes; `100 + j`, the case `j`, treated
+before. A neighbour known to be there may be just above the stretch. -/
+noncomputable def sweep (lo hi : ℕ) (B : Lean.RArray ℕ) (i L m t : ℕ) : Kit where
+  cut := cutTo (par lo hi) 19 m
   stop k r _ _ := Bool.rec
     (Nat.blt (Nat.sub k 100) i && force (B.get (Nat.sub k 100)) fun e =>
-      Nat.ble (lim e) (lim (B.get i)) && ((Nat.beq (tag e) 0 ||
-        (Nat.beq (tag (B.get i)) 1 && Nat.beq (lim e) (lim (B.get i)))) &&
-          emb (fun a => a) r false (rowOf e)))
-    (longer (B.get i) k r) (Nat.blt k 100)
-  bad r := Nat.beq (tag (B.get i)) 1 && lacks P (known (Nat.blt (lim (B.get i)))) r 1
+      Nat.ble (least e) L && (Nat.ble (lim e) m && ((Nat.beq (tag e) 0 ||
+        (Nat.beq t 1 && Nat.beq (lim e) m)) && emb (fun a => a) r false (row e))))
+    (longer m t k r) (Nat.blt k 100)
+  bad r := Nat.beq t 1 && lacks (par lo (hi + 3)) (known (Nat.blt m)) r 1
 
-/-- What the case `i` of the book says. -/
-def Swept (P : Par) (B : Lean.RArray ℕ) (n i : ℕ) (G D : SimpleGraph V) : Prop :=
-  ∀ f l, Line n 3 4 G D f → IsHamPath G l → (tag (B.get i) = 1 → Above P (lim (B.get i)) f l) →
-    Fits (note P f) (rowOf (B.get i)) l → Grown P (lim (B.get i)) (tag (B.get i)) G f l
+/-- What a case of the sweep says, for the partial row `r`. -/
+def Swept (n : ℕ) (r : Row) (m t : ℕ) (G D : SimpleGraph V) : Prop :=
+  ∀ f l, Line n 3 4 G D f → IsHamPath G l → (t = 1 → Above n m f l) → Fits (mid f) r l →
+    Grown n m t G f l
 
-/-- The case `i` of the book passes. -/
+/-- The case `i` of the sweep passes. -/
+noncomputable def sweeps (B : Lean.RArray ℕ) (i : ℕ) (ops : List ℕ) : Bool :=
+  force (B.get i) fun e => force (bot e) fun lo => force (top e) fun hi => force (least e) fun L =>
+    force (lim e) fun m => force (tag e) fun t =>
+      (Nat.ble lo 23 && (Nat.ble 30 hi && Nat.blt (hi - lo + 4) L)) && forceRow (row e) fun r =>
+        insideB (par lo hi) r && run (par lo hi) (sweep lo hi B i L m t) ops [r]
+
+/-- The case `i` of a book for one number of notes passes. -/
 noncomputable def passes (P : Par) (K : ℕ → Kit) (B : Lean.RArray ℕ) (i : ℕ) (ops : List ℕ) :
     Bool :=
   forceRow (rowOf (B.get i)) fun r => insideB P r && run P (K i) ops [r]
 
 omit [Ring V] in
-theorem longer_spec {P : Par} {e b : ℕ} {r : Row} (hb : longer e b r = true) {l : List V}
+theorem longer_spec {P : Par} {m t b : ℕ} {r : Row} (hb : longer m t b r = true) {l : List V}
     (hf : Fits (note P f) r l) : 1 ≤ b ∧
       (∀ v, 19 ≤ v → v < 28 + b → Con (note P f v) (note P f (v + 3)) l) ∧
-      ((∃ x, l.head? = some (note P f x) ∧ 28 + b ≤ x ∧ x ≤ 34 + b) ∨
-        (tag e = 1 ∧ lim e ≤ 30 + b)) := by
+      ((∃ x, l.head? = some (note P f x) ∧ 28 + b ≤ x ∧ x ≤ 34 + b) ∨ (t = 1 ∧ m ≤ 30 + b)) := by
   simp only [longer, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.beq_eq] at hb
   obtain ⟨h1, h2, h3⟩ := hb
   refine ⟨h1, fun v h4 h5 => ?_, h3.imp (fun h => ?_) id⟩
@@ -243,39 +256,84 @@ theorem longer_spec {P : Par} {e b : ℕ} {r : Row} (hb : longer e b r = true) {
       exact ⟨x, hf.head? rfl, h⟩
     · simp at h
 
-theorem swept_step (h1 : lo ≤ 30) (h2 : 30 ≤ hi) (h3 : hi + 4 < 200) (hn : hi - lo + 4 < n)
-    {B : Lean.RArray ℕ} {i : ℕ} {ops : List ℕ}
-    (hrun : passes (par lo hi) (sweep (par lo hi) B) B i ops = true)
-    (ih : ∀ j < i, Swept (par lo hi) B n j G D) : Swept (par lo hi) B n i G D := by
+omit [Ring V] in
+theorem mid_eq (f : ℤ → V) (i : ℤ) (h : -30 ≤ i) : mid f (i + 30).toNat = f i := by
+  unfold mid; congr 1; push_cast; omega
+
+omit [Ring V] in
+theorem mid_three (f : ℤ → V) (v : ℕ) : mid f (v + 3) = f ((v : ℤ) - (30 : ℕ) + 3) := by
+  unfold mid; congr 1; push_cast; ring
+
+theorem kept_of_keeps (h : Line n 3 4 G D f) (w : Window (par lo hi) 4 f) (h3 : hi + 4 < 200)
+    {m : ℕ} {l l' : List V} (hk : Keeps (par lo hi) (cutTo (par lo hi) 19 m) f l l') :
+    Kept n m f l l' := by
+  intro i h4 h5 h6
+  rcases hk _ _ h6 with h7 | ⟨a, b, h7, h8, h9, h10⟩
+  · exact h7
+  · obtain ⟨v, -, h11, h12, h13⟩ := cutTo_rail w h3 h7 h8 h9 h10 (line_add h)
+    have := Int.eq_zero_of_abs_lt_dvd (h.eq.mp h11) (by
+      change |i - (v - (30 : ℕ))| < n
+      rw [abs_lt]; omega)
+    change i - (v - (30 : ℕ)) = 0 at this
+    omega
+
+/-- A case of the sweep that passes is right, when the ones before it are. -/
+theorem swept_step {B : Lean.RArray ℕ} {i : ℕ} {ops : List ℕ} (hrun : sweeps B i ops = true)
+    (hn : least (B.get i) ≤ n) (ih : ∀ j < i, least (B.get j) ≤ n →
+      Swept n (row (B.get j)) (lim (B.get j)) (tag (B.get j)) G D) :
+    Swept n (row (B.get i)) (lim (B.get i)) (tag (B.get i)) G D := by
   intro f l h hl ha hf
-  have w := window (lo := lo) (hi := hi) h h3 hn
-  rw [passes, forceRow_eq] at hrun
-  obtain ⟨hr, hrun⟩ := (Bool.and_eq_true _ _).mp hrun
+  simp only [sweeps, force_eq, forceRow_eq] at hrun
+  generalize B.get i = e at hrun hn ha hf ⊢
+  generalize lim e = m at hrun ha ⊢
+  generalize tag e = t at hrun ha ⊢
+  have h3 : top e < 100 := Nat.mod_lt _ (by decide)
+  generalize top e = hi at hrun h3
+  generalize bot e = lo at hrun
+  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hrun
+  obtain ⟨⟨h1, h2, h4⟩, hr, hrun⟩ := hrun
+  have w := window (lo := lo) (hi := hi) h (by omega) (by omega)
   have hr := insideB_spec hr
-  refine run_spec (P := par lo hi) w h (small h1 h2) (fun k r a b l' hs hr hf hL _ hk => ?_)
+  refine run_spec (P := par lo hi) w h (small (by omega) h2) (fun k r a b l' hs hr hf hL _ hk => ?_)
     (fun r hb hr hf => ?_) hl hrun (by simpa using hr) mem_cons_self hf
-  · dsimp only [sweep] at hs
+  · have hk := kept_of_keeps h w (by omega) hk
+    dsimp only [sweep] at hs
     cases hk1 : Nat.blt k 100 <;> rw [hk1] at hs
     · dsimp only at hs
       rw [force_eq] at hs
       simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hs
-      obtain ⟨h4, h5, h6, h7⟩ := hs
-      refine Grown.of_linked (ih _ h4 f l' h (hL.isHamPath hl) (fun ht => ?_)
+      obtain ⟨h4, h9, h5, h6, h7⟩ := hs
+      refine Grown.of_linked (ih _ h4 (h9.trans hn) f l' h (hL.isHamPath hl) (fun ht => ?_)
         (emb_spec (free := false) h7 (fun _ _ _ => rfl) hf)) hL hk h5 fun ht => ?_
       · rcases h6 with h6 | ⟨h6, h8⟩
         · omega
-        · rw [h8]; exact (ha h6).keeps h w h3 hk
+        · rw [h8]; exact fun i h10 h11 => hk i h10 h11 (ha h6 i h10 h11)
       · rcases h6 with h6 | h6
         · omega
         · exact h6
     · obtain ⟨h4, h5, h6⟩ := longer_spec (P := par lo hi) hs hf
-      exact ⟨l', k, h4, hL, hk, h5, h6⟩
+      refine ⟨l', k, h4, hL, hk, fun i h7 h8 => ?_, h6.imp ?_ id⟩
+      · have := h5 (i + 30).toNat (by omega) (by omega)
+        change Con (mid f _) (mid f _) l' at this
+        rwa [mid_three, mid_eq f i (by omega),
+          show ((i + 30).toNat : ℤ) - (30 : ℕ) + 3 = i + 3 by omega] at this
+      · rintro ⟨x, h7, h8, h9⟩
+        exact ⟨x - (30 : ℕ), by omega, by omega, h7⟩
   · simp only [sweep, Bool.and_eq_true, Nat.beq_eq] at hb
-    refine lacks_spec w hb.2 hr (l₁ := []) hl.1 hf (fun _ => .inl ⟨rfl, rfl⟩)
-      fun a b ha' hb' hb'' => ?_
+    have key : ∀ v, In (par lo (hi + 3)) (v + 3) → m < v →
+        Con (note (par lo (hi + 3)) f v) (note (par lo (hi + 3)) f (v + 3)) l := fun v h6 h7 => by
+      have h6 : v + 3 ≤ hi + 3 := h6.2
+      change Con (mid f v) (mid f (v + 3)) l
+      rw [mid_three]
+      exact ha hb.1 _ (by omega) (by omega)
+    have w' : Window (par lo (hi + 3)) 0 f :=
+      Line.window_int (P := par lo (hi + 3)) h (by change hi + 3 + 0 < 200; omega)
+        (by change hi + 3 - lo + 0 < n; omega)
+    refine lacks_spec w' hb.2 (fun a ha => ⟨(hr a ha).1, (hr a ha).2.trans (Nat.le_add_right _ 3)⟩)
+      (l₁ := []) hl.1 hf (fun _ => .inl ⟨rfl, rfl⟩) fun a b ha' hb' hb'' => ?_
     rcases mem_known hb' with ⟨rfl, h4⟩ | ⟨rfl, h4⟩
-    · exact ha hb.1 a ha' hb'' (Nat.blt_eq.mp h4)
-    · exact Share.Con.symm (ha hb.1 b hb'' ha' (Nat.blt_eq.mp h4))
+    · exact key a hb'' (Nat.blt_eq.mp h4)
+    · exact Share.Con.symm (key b ha' (Nat.blt_eq.mp h4))
 
 /-- Consecutive cases of a book pass, from the case `i` on. -/
 noncomputable def passAll (F : ℕ → List ℕ → Bool) (L : List (List ℕ)) : ℕ → Bool :=
@@ -292,17 +350,17 @@ theorem passAll_spec {F : ℕ → List ℕ → Bool} {L : List (List ℕ)} {a : 
     · exact ⟨ops, h3⟩
     · exact ih h4 h1 (by simp at h2; omega)
 
-/-- **The book of the sweep**: when every case passes, every case is right. -/
-theorem swept (h1 : lo ≤ 30) (h2 : 30 ≤ hi) (h3 : hi + 4 < 200) (hn : hi - lo + 4 < n)
-    {B : Lean.RArray ℕ} {N : ℕ}
-    (hB : ∀ i < N, ∃ ops, passes (par lo hi) (sweep (par lo hi) B) B i ops = true) :
-    ∀ i < N, Swept (par lo hi) B n i G D := by
+/-- **The book of the sweep**: when every case passes, every case is right, for `n` notes from its
+`least` on. -/
+theorem swept {B : Lean.RArray ℕ} {N : ℕ} (hB : ∀ i < N, ∃ ops, sweeps B i ops = true) :
+    ∀ i < N, least (B.get i) ≤ n →
+      Swept n (row (B.get i)) (lim (B.get i)) (tag (B.get i)) G D := by
   intro i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
-    intro hi'
+    intro hi' hn
     obtain ⟨ops, hops⟩ := hB i hi'
-    exact swept_step h1 h2 h3 hn hops fun j hj => ih j hj (hj.trans hi')
+    exact swept_step hops hn fun j hj hn => ih j hj (hj.trans hi') hn
 
 /-! ### The start -/
 
@@ -342,16 +400,18 @@ theorem note_look {s x a : ℕ} (hlo : 1 ≤ lo) (h : In (par lo hi) (seen s x a
     change f _ = f (((x + 30 - a : ℕ) : ℤ) - (30 : ℕ))
     congr 1; change (x - 30 : ℤ) - (a - (30 : ℕ)) = _; omega
 
-/-- The rules of the start, for the case `i` of the book `B`. The reasons: `99`, fewer joints;
+/-- The rules of the start, for the case `i` of the book `B`, with its `L` (`least`). The reasons:
+`99`, fewer joints;
 `e + 10 s`, a block, the first note `e - 2` above its top, read upwards or downwards;
 `100 + 2 j + s`, the case `j`, treated before. -/
-noncomputable def start (B : Lean.RArray ℕ) (i : ℕ) : Kit where
+noncomputable def start (B : Lean.RArray ℕ) (i L : ℕ) : Kit where
   cut _ _ := true
   stop k r a b := match r with
     | some x :: _ => Bool.rec
       (Bool.rec
         (Nat.ble a b && (Nat.blt (Nat.div (Nat.sub k 100) 2) i &&
-          emb (seen (Nat.mod k 2) x) r false (rowOf (B.get (Nat.div (Nat.sub k 100) 2)))))
+          force (B.get (Nat.div (Nat.sub k 100) 2)) fun e =>
+            Nat.ble (least e) L && emb (seen (Nat.mod k 2) x) r false (row e)))
         (force (seen (Nat.div k 10) x (Nat.sub 32 (Nat.mod k 10))) fun t =>
           Nat.ble (Nat.mod k 10) 6 && (Nat.beq (seen (Nat.div k 10) t (Nat.add 28 (Nat.mod k 10))) x
             && every (fun v => con (seen (Nat.div k 10) t v)
@@ -361,18 +421,30 @@ noncomputable def start (B : Lean.RArray ℕ) (i : ℕ) : Kit where
     | _ => false
   bad _ := false
 
-/-- What the case `i` of the book says. -/
-def Started (P : Par) (B : Lean.RArray ℕ) (n i : ℕ) (G D : SimpleGraph V) : Prop :=
-  ∀ f l, Line n 3 4 G D f → IsHamPath G l → Fits (note P f) (rowOf (B.get i)) l → Begun n G D l
+/-- What a case of the start says, for the partial row `r`. -/
+def Started (n : ℕ) (r : Row) (G D : SimpleGraph V) : Prop :=
+  ∀ f l, Line n 3 4 G D f → IsHamPath G l → Fits (mid f) r l → Begun n G D l
 
-theorem started_step (h0 : 1 ≤ lo) (h1 : lo ≤ 30) (h2 : 30 ≤ hi) (h3 : hi + 4 < 200)
-    (hn : hi - lo + 4 < n) {B : Lean.RArray ℕ} {i : ℕ} {ops : List ℕ}
-    (hrun : passes (par lo hi) (start B) B i ops = true)
-    (ih : ∀ j < i, Started (par lo hi) B n j G D) : Started (par lo hi) B n i G D := by
+/-- The case `i` of the start passes. -/
+noncomputable def starts (B : Lean.RArray ℕ) (i : ℕ) (ops : List ℕ) : Bool :=
+  force (B.get i) fun e => force (bot e) fun lo => force (top e) fun hi => force (least e) fun L =>
+    (Nat.ble 1 lo && (Nat.ble lo 30 && (Nat.ble 30 hi && Nat.blt (hi - lo + 4) L))) &&
+      forceRow (row e) fun r => insideB (par lo hi) r && run (par lo hi) (start B i L) ops [r]
+
+/-- A case of the start that passes is right, when the ones before it are. -/
+theorem started_step {B : Lean.RArray ℕ} {i : ℕ} {ops : List ℕ} (hrun : starts B i ops = true)
+    (hn : least (B.get i) ≤ n)
+    (ih : ∀ j < i, least (B.get j) ≤ n → Started n (row (B.get j)) G D) :
+    Started n (row (B.get i)) G D := by
   intro f l h hl hf
-  have w := window (lo := lo) (hi := hi) h h3 hn
-  rw [passes, forceRow_eq] at hrun
-  obtain ⟨hr, hrun⟩ := (Bool.and_eq_true _ _).mp hrun
+  simp only [starts, force_eq, forceRow_eq] at hrun
+  generalize B.get i = e at hrun hn hf
+  have h3 : top e < 100 := Nat.mod_lt _ (by decide)
+  generalize top e = hi at hrun h3
+  generalize bot e = lo at hrun
+  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hrun
+  obtain ⟨⟨h0, h1, h2, h4⟩, hr, hrun⟩ := hrun
+  have w := window (lo := lo) (hi := hi) h (by omega) (by omega)
   have hr := insideB_spec hr
   refine run_spec (P := par lo hi) w h (small h1 h2) (fun k r a b l' hs hr hf hL hj hk => ?_)
     (fun r hb => by simp [start] at hb) hl hrun (by simpa using hr) mem_cons_self hf
@@ -383,7 +455,10 @@ theorem started_step (h0 : 1 ≤ lo) (h1 : lo ≤ 30) (h2 : 30 ≤ hi) (h3 : hi 
     · cases hk2 : Nat.blt k 99 <;> rw [hk2] at hs <;> dsimp only at hs
       · simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hs
         obtain ⟨h4, h5, h6⟩ := hs
-        obtain ⟨m, h7, h8⟩ := ih _ h5 _ l' (look_line h (Nat.mod k 2) x) (hL.isHamPath hl)
+        rw [force_eq] at h6
+        obtain ⟨h9, h6⟩ := (Bool.and_eq_true _ _).mp h6
+        obtain ⟨m, h7, h8⟩ := ih _ h5 ((Nat.ble_eq.mp h9).trans hn) _ l'
+          (look_line h (Nat.mod k 2) x) (hL.isHamPath hl)
           (emb_spec (free := false) h6 (fun a _ ha => note_look h0 (hr _ ha)) hf)
         exact ⟨m, hL.trans h7, h8.imp (fun h => by omega) id⟩
       · rw [force_eq] at hs
@@ -412,16 +487,15 @@ theorem started_step (h0 : 1 ≤ lo) (h1 : lo ≤ 30) (h2 : 30 ≤ hi) (h3 : hi 
     · exact ⟨l', hL, .inl (by have := Nat.blt_eq.mp hs; omega)⟩
   · simp at hs
 
-/-- **The book of the start**: when every case passes, every case is right. -/
-theorem started (h0 : 1 ≤ lo) (h1 : lo ≤ 30) (h2 : 30 ≤ hi) (h3 : hi + 4 < 200)
-    (hn : hi - lo + 4 < n) {B : Lean.RArray ℕ} {N : ℕ}
-    (hB : ∀ i < N, ∃ ops, passes (par lo hi) (start B) B i ops = true) :
-    ∀ i < N, Started (par lo hi) B n i G D := by
+/-- **The book of the start**: when every case passes, every case is right, for `n` notes from its
+`least` on. -/
+theorem started {B : Lean.RArray ℕ} {N : ℕ} (hB : ∀ i < N, ∃ ops, starts B i ops = true) :
+    ∀ i < N, least (B.get i) ≤ n → Started n (row (B.get i)) G D := by
   intro i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
-    intro hi'
+    intro hi' hn
     obtain ⟨ops, hops⟩ := hB i hi'
-    exact started_step h0 h1 h2 h3 hn hops fun j hj => ih j hj (hj.trans hi')
+    exact started_step hops hn fun j hj hn => ih j hj (hj.trans hi') hn
 
 end Backbite.Thirds

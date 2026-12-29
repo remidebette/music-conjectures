@@ -5,7 +5,10 @@ public import MusicConjectures.Paths.BackbiteThirds
 /-!
 # Steps 3 and 4: backbites link all rows
 
-**From 47 notes on, backbites link all rows of the steps 3 and 4** (`backbiteLinked_thirds_of_le`).
+**From 44 notes on, backbites link all rows of the steps 3 and 4** (`backbiteLinked_thirds_of_le`).
+From 25 notes on it is enough that the cases of the two books hold for the number of notes
+(`linked_of_books`): `BackbiteThirdsAll` treats all numbers.
+
 Backbites lead from any row to a full one, which has every rail (step of 3) but those across a seam
 (`exists_full`).
 
@@ -251,7 +254,7 @@ theorem isLoop_rails (hn : 7 ≤ n) (h3 : n.Coprime 3) : IsLoop (rails n 3) := b
 
 section
 
-variable (hn : 47 ≤ n) (h3 : 3 ∣ n) (h : Line n 3 4 G D f) (hl : IsHamPath G l)
+variable (hn : 25 ≤ n) (h3 : 3 ∣ n) (h : Line n 3 4 G D f) (hl : IsHamPath G l)
   (hF : Free n 0 f l)
 
 include h in
@@ -397,15 +400,15 @@ theorem linked_of_free (hm : IsHamPath G m) (hF' : Free n 0 f m) : Linked G l m 
 include hn h3 h hl hF in
 /-- Backbites bring a full row to one whose seam is one note higher. -/
 theorem exists_free_next : ∃ l', Linked G l l' ∧ Free n 0 (fun i => f (1 + i)) l' := by
-  have w : Window (par 17 48) 4 f := window h (by omega) (by omega)
-  refine run_spec (P := par 17 48) (K := lastKit) w h (small (by omega) (by omega)) (l := l)
+  have w : Window (par 23 40) 4 f := window h (by omega) (by omega)
+  refine run_spec (P := par 23 40) (K := lastKit) w h (small (by omega) (by omega)) (l := l)
     (fun k r _ _ l' hs _ hf' hL _ hk => ⟨l', hL, fun i h4 h5 => ?_⟩) (fun r hb hr hf' => ?_) hl
     turn_ok (by simp [Inside]) mem_cons_self ⟨l, [], by simp, rfl⟩
   · obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp hs
     have seen : ∀ v : ℕ, (24 ≤ v ∧ v ≤ 28) ∨ (32 ≤ v ∧ v ≤ 36) →
         Con (f ((v : ℤ) - 30)) (f ((v : ℤ) - 30 + 3)) l' := by
       intro v hv
-      rw [← note_three 17 48 f]
+      rw [← note_three 23 40 f]
       rcases hv with hv | hv
       · exact (con_spec (every_spec h1 hv.1 (by omega)) hf').2.2
       · exact (con_spec (every_spec h2 hv.1 (by omega)) hf').2.2
@@ -428,8 +431,8 @@ theorem exists_free_next : ∃ l', Linked G l l' ∧ Free n 0 (fun i => f (1 + i
   · have J := stepList_of_free hn h3 h hl hF
     have c2 : Con (f (-2)) (f 2) l := con_iff_mem_stepList.mpr ((J _).mpr (.inr (.inl rfl)))
     have c3 : Con (f (-1)) (f 3) l := con_iff_mem_stepList.mpr ((J _).mpr (.inr (.inr rfl)))
-    have rail : ∀ v : ℕ, 17 ≤ v → v + 3 ≤ 48 → (Nat.ble v 27 || Nat.ble 31 v) = true →
-        Con (note (par 17 48) f v) (note (par 17 48) f (v + 3)) l := by
+    have rail : ∀ v : ℕ, 23 ≤ v → v + 3 ≤ 40 → (Nat.ble v 27 || Nat.ble 31 v) = true →
+        Con (note (par 23 40) f v) (note (par 23 40) f (v + 3)) l := by
       intro v h4 h5 h6
       rw [note_three]
       simp only [Bool.or_eq_true, Nat.ble_eq] at h6
@@ -454,14 +457,15 @@ theorem exists_free_next : ∃ l', Linked G l l' ∧ Free n 0 (fun i => f (1 + i
 
 end
 
-/-- **Steps 3 and 4**, minor and major thirds in semitones: from 47 notes on, backbites link all
-rows. -/
-theorem _root_.Backbite.backbiteLinked_thirds_of_le {n : ℕ} (hn : 47 ≤ n) :
-    BackbiteLinked (Tree.steps n 3 4) := by
+/-- **Steps 3 and 4** on `n ≥ 25` notes: when the cases of the two books hold for `n` notes,
+backbites link all rows. -/
+theorem linked_of_books {n : ℕ} (hn : 25 ≤ n)
+    (hS : StartHolds n (Tree.steps n 3 4) (rails n 3))
+    (hW : SweepHolds n (Tree.steps n 3 4) (rails n 3)) : BackbiteLinked (Tree.steps n 3 4) := by
   have L := fun s : ZMod n => line (p := 3) (q := 4) (by omega) (by omega : 3 < n) (by omega)
     (by omega : 4 < n) s
   have full := fun l (hl : IsHamPath (Tree.steps n 3 4) l) =>
-    exists_full (G := Tree.steps n 3 4) (D := rails n 3) hn (fun v => ⟨_, L v, by simp⟩) hl
+    exists_full (G := Tree.steps n 3 4) (D := rails n 3) hn hS hW (fun v => ⟨_, L v, by simp⟩) hl
   by_cases h3 : 3 ∣ n
   · -- the same, with the notes read upwards
     have up : ∀ l, IsHamPath (Tree.steps n 3 4) l → ∃ (s : ZMod n) (l' : _),
@@ -515,6 +519,12 @@ theorem _root_.Backbite.backbiteLinked_thirds_of_le {n : ℕ} (hn : 47 ≤ n) :
     obtain ⟨l', h1, h2⟩ := key l hl
     obtain ⟨m', h4, h5⟩ := key m hm
     exact (h1.trans (hD.linked_of_isHamPath hDG h2 h5)).trans (h4.symm hm)
+
+/-- **Steps 3 and 4**, minor and major thirds in semitones: from 44 notes on, backbites link all
+rows. -/
+theorem _root_.Backbite.backbiteLinked_thirds_of_le {n : ℕ} (hn : 44 ≤ n) :
+    BackbiteLinked (Tree.steps n 3 4) :=
+  linked_of_books (by omega) (startHolds hn) (sweepHolds hn)
 
 end Thirds
 

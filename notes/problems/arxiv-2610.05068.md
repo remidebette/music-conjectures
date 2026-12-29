@@ -396,7 +396,7 @@ moves of the triads up to that and transposition.
   theorems on crossings, and those on degrees, say nothing for more notes: four neighbours are too few.
 - **Closed rows are near.** From any row at most 8 backbites lead to one with joined ends when
   there are four neighbours (184 kinds). With three (one step is half the octave, 21 kinds) the number grows with n, to 14.
-  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), those of steps a and 3a, a and 4a, 2a and 3a too (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`, `BackbiteTwoThree.lean`), and so are 27 of the 136 kinds of triples,
+  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), those of steps a and 3a, a and 4a, 2a and 3a, 3a and 4a too (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`, `BackbiteTwoThree.lean`, `BackbiteThirdsAll.lean`), and so are 27 of the 136 kinds of triples,
   one for each n from 5 to 31.
 - **No stuck half found** (`scripts/backbite_band.cpp`). The vertex-transitive counterexample above is made of two halves whose
   free end never leaves its half. The same was looked for on bands of consecutive notes: all paths of every band of
@@ -406,16 +406,18 @@ moves of the triads up to that and transposition.
 
 ### Thirds (3 and 4), and the other pairs of steps
 
-**What is proved** (`scripts/backbite_cover.py`). Of the 184 pairs of steps with four neighbours on 5 to 33 notes, up to a multiplier, 110 have a proof: steps
-1 and 2 (29, the paper), 1 and 3 (26), 1 and 4 (22), 2 and 3 (21), thirds on 5 to 24 notes (7 more), and five pairs one by one. 74 are left; the first are 3 and 5 on 15 notes and 1 and 5 on 18.
+**What is proved** (`scripts/backbite_cover.py`). Of the 184 pairs of steps with four neighbours on 5 to 33 notes, up to a multiplier, 119 have a proof: steps
+1 and 2 (29, the paper), 1 and 3 (26), 1 and 4 (22), 2 and 3 (21), thirds (16 more), and five pairs one by one. 65 are left; the first are 3 and 5 on 15 notes and 1 and 5 on 18.
 
 Below, the steps of 3 are the *rails* and those of 4 the *jumps*; a *ring* is a ring of rails.
 
-**Thirds on 47 notes or more: proved** (`backbiteLinked_thirds_of_le`, `Paths/BackbiteThirdsLinked.lean`; the kernel checks the cases). The idea is to stop asking that every few backbites take a jump away.
+**Thirds: proved for every number of notes** (`backbiteLinked_three_four`, `Paths/BackbiteThirdsAll.lean`; the kernel checks the cases).
+
+**On 44 notes or more** (`backbiteLinked_thirds_of_le`, `Paths/BackbiteThirdsLinked.lean`). The idea is to stop asking that every few backbites take a jump away.
 A row may keep its jumps for a while, as long as it gets tidier in one place.
 
 1. **The start.** A *block* is a run of consecutive notes in which every rail is in the row. From any row, backbites take a jump away or make a block of 12 notes with an end of the row near its top.
-   Jumps cannot go down for ever, so a block always comes. (12 462 cases on paper, 523 entries in Lean.)
+   Jumps cannot go down for ever, so a block always comes. (12 462 cases on paper, 2 332 entries in Lean, cut finer than this proof needs: see 25 to 43 notes below.)
 2. **The sweep.** Backbites make the block longer, note by note, and an end of the row is again near its top. Jumps are not counted here. The rails taken away are only those just above the block, so the block may be
    as long as one likes: the same 6 128 cases serve for every n.
 3. **The last notes.** When 21 notes or fewer are left free, the notes above them belong to the other end of the block, and their rails must stay. For each number of free notes, from 21 to 1, a few hundred more cases never touch them; most
@@ -423,15 +425,16 @@ A row may keep its jumps for a while, as long as it gets tidier in one place.
 4. **Nothing left free.** The row now has all its rails but the three that cross one place, the seam. If 3 does not divide n, the rails make one ring and the row has at most 2 jumps: `loopsLinked_two` finishes.
    If 3 divides n, there is one such row for each seam, up to its direction, and at most 5 backbites bring it to the next seam.
 
-A case may be closed by another one, closed before, seen from another note or in the other direction (`Paths/BackbiteShare.lean`). This is what keeps the trees small: 41 000 operations in all. The trees come from
+A case may be closed by another one, closed before, seen from another note or in the other direction (`Paths/BackbiteShare.lean`). This is what keeps the trees small: 43 000 operations in all. The trees come from
 `scripts/backbite_thirds.cpp`; `scripts/backbite_thirds_cert.py` turns them into certificates.
 
-**Thirds on 5 to 24 notes: proved** (`backbiteLinked_thirds_of_le_24`, `Paths/BackbiteThirdsFew.lean`). Below 47 notes the cases of the start meet themselves round the ring, so each number of notes has its own tree
+**On 5 to 24 notes** (`backbiteLinked_thirds_of_le_24`, `Paths/BackbiteThirdsFew.lean`). Below 44 notes some cases of the start meet themselves round the ring, so each number of notes has its own tree
 (`backbite_thirds ring n`), read modulo n: from any row to one with fewer jumps, or to the plain row, by rails from its first note, ring after ring. Two short lists of backbites then link all plain rows
 (`Paths/BackbiteThirdsRing.lean`). 83 000 operations in all.
 
-**On 25 to 46 notes: computed only.** The same search closes for each of them, from 12 543 cases on 25 notes to 72 819 on 46. Checked the same way they would take about a million operations, twenty times those of 47 notes or more.
-Many cases of the start and of the sweep stay clear of the far side of the ring and hold there too; using them again would save a good part.
+**On 25 to 43 notes** (`Paths/BackbiteThirdsWrap.lean`, `Paths/BackbiteThirdsFew25.lean` and the files after it). One tree for each number, as above, would take about a million operations.
+But a case speaks only of a stretch of notes. It holds on n notes when its stretch, and those of the cases it needs, fit in the ring; each entry of the two books says from which n on (`least`). Only the
+others are done again, modulo n, with the general tree as a guide (`backbite_thirds restart` and `resweep`), and they may refer to the general cases that hold. That leaves 3 cases on 43 notes and 819 on 25, 108 000 operations in all.
 
 What was found on the way, before this proof:
 
@@ -739,9 +742,8 @@ repository's history (commit `eca7a25`).
    for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
-   `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds on 5 to 24
-   notes and from 47 on (`BackbiteThirdsFew.lean`, `BackbiteThirdsLinked.lean`; "Thirds" above); 25 to
-   46 notes are computed only. No plan
+   `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
+   3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). No plan
    yet for the other pairs in general, nor for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.

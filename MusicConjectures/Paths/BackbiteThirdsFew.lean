@@ -11,8 +11,8 @@ public import MusicConjectures.Paths.BackbiteThirdsRing5To14
 # Steps 3 and 4: from 5 to 24 notes
 
 Backbites link all rows of minor and major thirds on 5 to 24 notes
-(`backbiteLinked_thirds_of_le_24`), one book of cases for each number of notes. For 47 notes or
-more, see `backbiteLinked_thirds_of_le`.
+(`backbiteLinked_thirds_of_le_24`), one book of cases for each number of notes. For all
+numbers from 5 on, see `backbiteLinked_thirds`.
 
 The question is A. Kazazi's, *Connectivity of the reconfiguration graph of Hamiltonian paths*,
 arXiv:2610.05068, p. 1; the proof is ours.
