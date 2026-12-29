@@ -820,6 +820,10 @@ bound beyond counting).
   room for about `q √(2 j + 2)` elements elsewhere, so a set clearly above `3 q` must have no
   class close to full, and about `√q` elements in most classes. The count is not found in the
   literature searched for this note.
+  In Lean: `MusicConjectures/Chords/SidonClassCount.lean`, the count as
+  `Finset.IsBabaiSosSidon.card_pairs_le` and the consequence as
+  `Finset.IsBabaiSosSidon.card_le_three_mul_two_pow_sub_two` (the general form, for any group
+  cut into classes, is `Finset.IsBabaiSosSidon.card_le_of_full_class`).
 
   What was tried for such sets in `(ℤ / 8) ^ 4` (64 elements allowed, 46 known), without
   result: four elements above each class, taken on a line of the affine plane over the field of 4
