@@ -15,11 +15,11 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
-| 30, 70, 84, 132, 154, 165, 182, 195, 380 notes | none | `BCINumbers` |
+| 30, 70, 84, 132, 154, 165, 182, 195, 220, 231, 260, 273, 286, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
 | 60 and 140 notes | none | `isBCI_60`, `isBCI_140` (`BCIFourPQ`, section 8) |
 
-These are all the 142 admissible numbers up to 200. The first one left is 210 (section 9).
+These are all the admissible numbers up to 300 but 210 (section 9).
 
 The proof uses, from libraries: Sylow's theorems and Burnside's transfer theorem (Mathlib); theorems of Jordan on primitive groups
 (Mathlib and Tau Ceti); the Burnside–Schur theorem (Axiom Math's CFSG formalisation, copied in `CFSG/`); PaperLib's definition of a
@@ -149,13 +149,22 @@ If `ℓ | d`, 6.2 with `CyclicStep d`. If not, induction for the solvable group 
 
 **`n = ℓm`, with `ℓ < m < 2ℓ` or `n = 7·15`** (`isBCI_of_blockStep`). Here `ℓ ≥ 5` is the largest prime of `n`, larger than each divisor of `m` other than `m`, and `m` has separated primes. The proper divisors of `n` have the cyclic step. For `n` itself, let `K` be a group of symmetries of the web of `A`, seen on the notes, that holds the translation.
 - *`K` keeps a partition.* 6.2, with `BlockStep ℓ m`.
-- *`K` is primitive.* It is 2-transitive (Burnside–Schur), so all intervals occur the same number `λ` of times in `A`: it is a *difference set* (`exists_isDifferenceSet`, `BCIPrimitive`), and `|A|(|A| − 1) = λ(n − 1)`. If the only difference sets on `n` notes have at most one note or at least `n − 1`, then `A` and `B` are affine images of each other because they have the same size.
+- *`K` is primitive.* It is 2-transitive (Burnside–Schur), so all intervals occur the same number `λ` of times in `A`: it is a *difference set* (`exists_isDifferenceSet`, `BCIPrimitive`), and `|A|(|A| − 1) = λ(n − 1)`. `B` is one too, with the same numbers (`isDifferenceSet_of_webIso`). If the only difference sets on `n` notes have at most one note or at least `n − 1`, then `A` and `B` are affine images of each other because they have the same size. On 273 notes there are others, and they are all affine images of each other or of the complement (`affineDifferenceSets_273`).
 
 *Difference sets* (`KnownResultsPaperLib/Combinatorics/Additive/CyclicDifferenceSets.lean`). There are only the trivial ones when `n − 1` is prime (30, 84, 132, 182, 380), and on 70, 105, 154, 165 and 195 notes. For these five the sizes left by the count are 24, 40, 18, 41 and 97, and their complements.
 - *70 and 154, `n = 2w`.* On the even notes, let `F(x)` be the indicator of `A` at `x` minus the one at `x + w`. Its correlations are 16 at 0 and 0 elsewhere. A translate of `F` is constant on the orbits of `x ↦ 2x` in `Z_w` (multipliers, `KnownResults/Combinatorics/Additive/CyclicMultiplier.lean`), its sum is `±4`, and it is `±1` on 16 points. For `w = 35` the sizes of the orbits exclude this. For `w = 77` they leave one form, and its correlation at 7 is 9, not 0.
 - *165.* A translate of `A` is kept by `x ↦ 31x`, so the number `d` of its notes in a class modulo 15 is 0 or 1 modulo 5, and `(d − 1)(d − 5) ≥ 0`. The sum over the classes is `141 − 6·41 + 5·15 = −30`.
 - *105.* `5³ ≡ −1` modulo 21. Let `E(x)` be the number of notes of `A` in the class `x` modulo 21. The correlations of `E` are 100 at 0 and 75 elsewhere, multiples of 5, so the values of `E` are multiples of 5 (as for 195). A class has 5 notes, so `E` is 0 or 5 everywhere, and the sum of its squares is `5·40 = 200`, not 100.
 - *195.* `7⁶ ≡ −1` modulo 65. Let `E(x)` be the number of notes of `A` in the class `x` modulo 65. The correlations of `E − 3` are 196 and 147, multiples of 7, so the values of `E − 3` are multiples of 7 (`KnownResults/Combinatorics/Additive/SelfConjugatePrime.lean`). So `E = 3` everywhere, and `A` would have 195 notes.
+
+*Difference sets on 220, 231, 260, 273 and 286 notes* (`CyclicDifferenceSetsTwo.lean`, same folder). The sizes left by the count, up to half of the notes, are 73 for 220; 46, 70 and 115 for 231; 112 for 260; 17 for 273; 76, 96 and 115 for 286.
+- *220.* `7⁵ ≡ −1` modulo 44. As for 195, each class modulo 44 would have 5 notes, 220 in all.
+- *260.* `2⁶ ≡ −1` modulo 65. The numbers `E` of notes in the classes modulo 65 are even; the correlations of `E/2` are 64 and 48, so `E/2` is even too. So `E` is 0 or 4, and the sum of its squares would be `4·112 = 448`, not 256.
+- *286, `n = 2·143`.* With `F` as for 70, the square of the sum of `F` is `k − l`, which is 56, 64 or 69. 56 and 69 are not squares. For 64, a translate of `F` is constant on the orbits of `x ↦ 2x`, of 1, 12, 10, 60 and 60 elements, and no part of these sizes adds up to 64.
+- *231 with 46 notes.* A translate is kept by `x ↦ 37x`, and `37 ≡ 1` modulo 3. So the numbers of notes in the classes modulo 77, from 0 to 3, are constant on nine orbits. Their sum is 46 and the sum of their squares 64, which has no solution.
+- *231 with 115 notes.* The three classes modulo 3 have odd numbers of notes, `2e + 1`, with `∑ e = 56` and `∑ e² = 1055`. But `e² − e` is even.
+- *231 with 70 notes.* Let `D(y, t)` be the number of notes in the class of `(y, t)` in `Z_11 × Z_7`, from 0 to 3. Its correlations are 112 and 63, multiples of 7, and `7⁵ ≡ −1` modulo 11, but 7 divides 77. Take the moments `M_i(y) = ∑_t D(y, t) tⁱ` modulo 7. The sum over `s` of `s^{2i}` times the correlation at `(d, s)` is, by the binomial formula, `±C(2i, i) ∑_y M_i(y + d) M_i(y)` once the moments before `i` vanish. So `M_0, …, M_3` vanish one after the other (`dvd_moment_of_dvd_correlations`). Seven numbers from 0 to 3 with these four moments zero are equal. So `D` does not depend on `t`, and its correlation at `(0, 1)` would be 112, not 63.
+- *273 with 17 notes.* A translate is a union of orbits of `x ↦ 2x`. The sizes of the orbits and the intervals 1, 3 and 5 leave twelve such unions, all multiples of one of them: a line of the projective plane over the field with 16 elements (J. Singer, "A theorem in finite projective geometry and some applications to number theory", Trans. Amer. Math. Soc. 43 (1938), 377–385).
 
 **Every admissible number, given one theorem** (`BCIOfSolvable`). A subgroup `F` of `G` *controls* the full cycles of `G` when each of them is conjugate in `G` to one in `F`. `G` is *minimal* when no proper subgroup does. M. Muzychuk, "On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198 (1999), 589–606, Theorem 1.8, p. 593:
 *a minimal group is solvable*. Given this, let `F` be a minimal group that controls the full cycles of `H`. Conjugates of `c` and `c'` are in `F`, which is solvable, and 6.5 gives the step. The theorem is a hypothesis in Lean (`MinimalSolvable`), never an axiom. `scripts/bci_minimal_groups.cpp` tests its content on examples.
@@ -258,8 +267,6 @@ Section 3 needs the step for the groups of webs at the top level only: the level
 
 ## 9. What is left
 
-All the admissible numbers up to 200 are done. From 201 to 300, the results above leave six: 210, 220, 231, 260, 273 and 286.
+All the admissible numbers up to 300 are done but one, 210.
 
 - *210 = 7·30.* `BlockStep 7 30` is missing: the proof of 6.3 needs `m < 2ℓ` (with one exception, `(7, 15)`), and 30 has divisors larger than 7.
-- *220 = 11·20, 231 = 11·21, 260 = 13·20, 286 = 13·22.* Here `ℓ < m < 2ℓ` and `BlockStep ℓ m` holds. What is missing is that the only difference sets on these numbers of notes are the trivial ones.
-- *273 = 13·21 = 16² + 16 + 1.* `BlockStep` holds too, but there are other difference sets, with 17 notes: the lines of the projective plane over the field with 16 elements (J. Singer, "A theorem in finite projective geometry and some applications to number theory", Trans. Amer. Math. Soc. 43 (1938), 377–385). They must be treated directly.

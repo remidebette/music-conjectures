@@ -331,7 +331,7 @@ theorem isBCI_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : Four
       rcases hn.dvd e (Nat.dvd_of_mul_dvd_mul_left hℓ0 (hn.eq ▸ hd')) with he | rfl | rfl
       · exact (cyclicStep_mul_of_lt hn.prime he).webStep
       · exact webStep_of_blockStep (hmax.of_dvd hd (dvd_mul_right _ _)) (fun _ => hn.lt_of_dvd)
-          (by omega) (fun h => hn.not_dvd (h.mul_left 2)) hn.step hn.trivial'
+          (by omega) (fun h => hn.not_dvd (h.mul_left 2)) hn.step hn.trivial'.affine
       · obtain rfl := hn.eq
         exact webStep_of_fourPQ hn hd hhalf
     · exact (low d hd' hℓd).webStep
