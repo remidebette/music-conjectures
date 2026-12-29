@@ -1983,6 +1983,34 @@ change either.
   theorems of Dinitz and Janiszewski and of Horak and Rosa; three sizes, Theorem 2.1, p. 6, and
   Theorem 3.6, p. 16; the constructions through residue classes, pp. 7–9.
 
+## Lovász's question: what is known
+
+Does every connected vertex-transitive graph have a Hamiltonian path? L. Lovász, Problem 11, in:
+R. Guy, H. Hanani, N. Sauer, J. Schönheim (eds.), *Combinatorial Structures and Their
+Applications* (Calgary, 1969), Gordon and Breach, 1970, pp. 243–246. Fair traversals would give
+one, so what is known there bounds what can be hoped for here.
+
+- **No graph without a path is known**, and only four connected ones on at least three vertices
+  without a Hamiltonian cycle: the Petersen graph, the Coxeter graph, and these two with each vertex
+  replaced by a triangle. None is a Cayley graph (K. Kutnar, D. Marušič, *Hamilton cycles and paths
+  in vertex-transitive graphs: current directions*, Discrete Math. 309 (2009) 5491–5500, p. 5491).
+- **Two opposite conjectures.** Thomassen: finitely many connected ones have no Hamiltonian cycle.
+  Babai: infinitely many, with longest cycle at most (1 − ε) times the number of vertices for some
+  ε > 0 (the same survey, p. 5491).
+- **Order pq is settled for cycles, Cayley graph or not**: every connected vertex-transitive graph
+  of order pq, p and q primes, has a Hamiltonian cycle, the Petersen graph apart (S. Du, K. Kutnar,
+  D. Marušič, *Hamilton cycles in vertex-transitive graphs of order a product of two primes*,
+  [arXiv:1808.08553](https://arxiv.org/abs/1808.08553), Theorem 1.2, p. 2; published in
+  Combinatorica 41 (2021) 507–543). It says nothing on how often each kind of edge is used, which is
+  what fairness asks. For the graphs of order pq that are not Cayley graphs it is the place to start.
+- **Hamilton decompositions** (all edges shared out among Hamiltonian cycles) give a fair traversal
+  at once: take each cycle once without each of its edges. Alspach asked whether every connected
+  Cayley graph of an abelian group has one (Research Problem 59, Discrete Math. 50 (1984) 115).
+  For other vertex-transitive graphs the answer can be no: infinitely many connected Cayley graphs
+  of valency 6 have none (D. Bryant, M. Dean, *Vertex-transitive graphs that have no Hamilton
+  decomposition*, [arXiv:1408.5211](https://arxiv.org/abs/1408.5211), Theorem 10, p. 7).
+- Surveys: D. Witte, J. A. Gallian (1984) and S. J. Curran, J. A. Gallian (1996), "Sources" above.
+
 ## What could be done next
 
 - Open question, stated above under "The same for any two jumps on any odd cycle": does ℤ/n,
