@@ -686,6 +686,43 @@ For this note (our reading):
 The collection that holds the manuscript has no entry on Sidon sets (its list of contents was
 searched for the word).
 
+### The other direction: an upper bound below `√n`?
+
+A first look at the direction left open above (our remarks; nothing here is a proof of an upper
+bound beyond counting).
+
+- **Counting.** In a Sidon set `S` of `N` elements, in the sense of Babai and Sós, of a group
+  of order `n` with `t - 1` elements of order 2, an element `x` with `2 x ≠ 0` is a difference
+  `a - c` of at most one ordered pair of `S`, and an element of order 2 of at most two (`a - c`
+  and `c - a`, since `a + a = c + c` is allowed): `N (N - 1) ≤ n + t - 2`. For `(ℤ / 8) ^ k`,
+  `t = 2 ^ k`: at most 3, 8, 23, 64 elements for `k = 1, 2, 3, 4`. Counting in the classes
+  modulo a subgroup gives the same and no more: by the Cauchy–Schwarz inequality it says that
+  a set near the bound is spread evenly over the classes.
+- **The two notions differ here.** The table of searches above was computed with the strict
+  notion, where the sums `a + a` are distinct too; its sets are Sidon sets in the sense of
+  Babai and Sós, and its values stay lower bounds. With the notion of Babai and Sós itself, a
+  search over all subsets finds 3, 8 and 21 elements for `k = 1, 2, 3` (the same search with
+  the strict notion: 3, 7, 18), against the bounds 3, 8, 23. The set of 21 found has 7 pairs `{a, a + e}`, one for each
+  element `e` of order 2, and classes modulo 2 of sizes 7, 2, 2, 2, 2, 2, 2, 2.
+- **Three orbits.** A search over the unions of orbits of the Teichmüller units in the Galois
+  ring finds `3 (q - 1)` elements for `q = 8` and `3 (q - 1) + 1` for `q = 16` and `q = 32`
+  (21, 46, 94; the strict notion had 18, 41, 88): three orbits, and 0. Two of the orbits are
+  paired by the elements of order 2 (`2 a = 2 c` for `q - 1` pairs), which the strict notion
+  forbids. This is a better constant than `2 · 2 ^ k - 1` (`SidonTwoOrbits.lean`), found for
+  these three `q` only and not proved for all, and still a multiple of the cube root.
+- **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
+  set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
+  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21, 22 or 23.
+- **Reading.** In the three cases where the maximum is known or nearly known, it is at or near
+  the counting bound (3 of 3, 8 of 8, at least 21 of 23), so the small cases give no sign of an
+  upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
+  `c = 0.01`, such an argument would have to hold far from the sets of full size, where the
+  known obstructions (the relative difference sets of `green31-sidon-open-region.md`) say
+  nothing.
+
+Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
+`scripts/sidon_babai_sos_exact.cpp` and `scripts/sidon_babai_sos_orbits.py`.
+
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
