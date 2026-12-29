@@ -153,7 +153,8 @@ theorem exists_indepSets_card_ge_of_cycleFree (hE : IsCycleFree E)
   have e4 : 1 / (8 * (2 * Real.exp 1 * ratio s) * (((s - 1 : ℕ) : ℝ) + 3)) *
       ((Fintype.card V : ℝ) / t) * y =
       (Fintype.card V : ℝ) * y /
-        (8 * (2 * Real.exp 1 * ratio s) * (((s - 1 : ℕ) : ℝ) + 3) * t) := by ring
+        (8 * (2 * Real.exp 1 * ratio s) * (((s - 1 : ℕ) : ℝ) + 3) * t) := by
+    rw [div_mul_div_comm, one_mul, div_mul_eq_mul_div]
   rw [← hy, e4, div_le_iff₀ hD]
   refine le_of_mul_le_mul_right ?_ hq0
   calc (Fintype.card V : ℝ) * y * y ^ (s - 2) = y ^ (s - 2) * y * (Fintype.card V : ℝ) := by ring
