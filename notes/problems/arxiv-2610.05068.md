@@ -15,7 +15,7 @@ neighbours, the paper's conjecture (proved, after an outside proof). Whether a c
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
 for graphs of any size under either of two added hypotheses, for wheels of any size and for eight families of
 graphs of any size. On any number of notes they link all rows of
-steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved).
+steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), and on at most 28 notes those of any two steps (proved).
 
 ## The question
 
@@ -406,8 +406,22 @@ moves of the triads up to that and transposition.
 
 ### Thirds (3 and 4), and the other pairs of steps
 
-**What is proved** (`scripts/backbite_cover.py`). Of the 184 pairs of steps with four neighbours on 5 to 33 notes, up to a multiplier, 119 have a proof: steps
-1 and 2 (29, the paper), 1 and 3 (26), 1 and 4 (22), 2 and 3 (21), thirds (16 more), and five pairs one by one. 65 are left; the first are 3 and 5 on 15 notes and 1 and 5 on 18.
+**What is proved** (`scripts/backbite_cover.py`). Of the 184 pairs of steps with four neighbours on 5 to 33 notes, up to a multiplier, 154 have a proof: steps
+1 and 2 (29, the paper), 1 and 3 (26), 1 and 4 (22), 2 and 3 (21), thirds (16 more), and 40 pairs one by one. 30 are left, all on 29 to 33 notes; the first is 1 and 5 on 29.
+
+**Any two steps on at most 28 notes: proved** (`backbiteLinked_two_steps`, `Paths/BackbiteAnySteps.lean`). Whatever the two steps are, backbites link all rows.
+
+- **One book for each pair** (`Paths/BackbiteRing.lean`, `Paths/BackbiteRings/`). This is what was done for thirds on 5 to 24 notes, for any two steps: a tree of cases read modulo n leads from any row to one with fewer
+  jumps, or to the plain row, and two short lists of backbites link all plain rows. The search closed for every pair on at most 28 notes, with 346 to 22 569 cases each; the kernel checks the books.
+- **A few pairs stand for all** (`Paths/BackbiteKinds.lean`). Multiplying the notes by a unit modulo n, or turning a step round, changes nothing; and when the steps and n have a common divisor there is no row. With the
+  families above and the half octave (`BackbiteLadder.lean`), 35 books are enough, and 29 short ones for steps 1 and 2.
+- **What made the lists short.** The search asks first about notes near the end of the row. Near means few notes away for a small step like 1 and 5, but few *steps* away (of either kind) when both steps are far apart round the
+  ring: for steps 5 and 7 on 24 notes the tree went from 97 413 cases to 440 (`NEAR=1` in `scripts/backbite_thirds.cpp`).
+- **What it does not give.** The lists still grow with n, for steps 1 and 5 by about a fifth for each note more (4 439 cases on 22 notes, 12 417 on 28), so this is not a way to all n.
+
+**For every n at once: not found from a step of 5 on.** The method for thirds (below) was tried on other pairs. For steps 1 and 4 it closes (1 426 cases for the start, 314 for the sweep). For 1 and 6, 2 and 5, 4 and 5 the trees passed
+75 000 cases, or came to a case without a question left, and stayed open. With two odd steps on an even number of notes the sweep cannot work as it is: the end near the block only reaches notes of its own colour,
+odd or even, and the next note of the block may have the other. For the start, an induction on what is left of the row after a given note makes the tree for steps 1 and 3 close with 57 cases (computed, not in Lean).
 
 Below, the steps of 3 are the *rails* and those of 4 the *jumps*; a *ring* is a ring of rails.
 
@@ -476,6 +490,9 @@ The kinds of 7 to 17 notes and eight of the chosen pairs were done by two progra
   has two row neighbours v and w for good that both touch a note u', the end cannot stand on u' either: it would have to meet v before u and w before u. This carries the
   property from u to u' only in that case; the other cases are open. No bounded list of backbites is known to be enough: from random rows the end needs 1 to 9 backbites to come to u' in
   most cases, more in about 1 of 100.
+- **An induction along the row does not work.** It would need: all rows of the strip with a given beginning stay linked by backbites that keep that beginning. For k = 2 this held in
+  every strip tried; for k = 4 (17 and 21 further notes) and k = 6 (21) it fails for most beginnings (k = 4, 21 further notes, 14 of them left: 114 of 210 beginnings). Only the whole
+  strip is linked, so the backbites have to undo the beginning on the way. Computed by one program.
 - **What to expect.** For k large and n near k² the graph is a square grid on a torus. Whether backbites reach every path of such lattices is the question the paper starts from (p. 1), so a proof
   for all k at once would be a new result there, not an exercise.
 
@@ -767,6 +784,7 @@ repository's history (commit `eca7a25`).
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
    reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
+   for any two steps to 28 notes (`BackbiteAnySteps.lean`), and
    for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
