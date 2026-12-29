@@ -249,3 +249,30 @@ explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all 
    - `h = 16`: `48 → 51` (`+3`).
    - `h = 64`: `256 → 261` (`+5`).
    - Also directly verified `2 q - 1` (`15, 31, 63, 127`) in both `W₃(𝔽_q)` and `W₂(𝔽_q) × 𝔽_q`.
+
+---
+
+## 8. Literature check & environment notes (PR #271 merged at `df8b52c5`)
+
+- **Eberhard & Manners**, *The apparent structure of dense Sidon sets*, Electron. J. Combin. 30(1)
+  (2023), [arXiv:2107.05744](https://arxiv.org/abs/2107.05744): conjecturally all dense Sidon sets
+  (`~ √n`) arise from finite projective planes; no construction outside projective planes /
+  algebraic curves is known.
+- **Czerwinski & Pott**, *Sidon sets, sum-free sets and linear codes*, Adv. Math. Commun. (2024),
+  [arXiv:2304.07906](https://arxiv.org/abs/2304.07906): bijection between sum-free Sidon sets in
+  `𝔽₂ ^ t` and binary linear codes of minimum distance `d ≥ 5`, plus a sharpened Johnson bound
+  (Brouwer–Tolhuizen). Note that in a general abelian group `G` of order `n`, the pair-sum set
+  `S +̂ S` is strictly disjoint from `2 · S`, giving `t (t - 1) / 2 + |2 · S| ≤ n`, though
+  difference counting `t (t - 1) ≤ n - 1 + (|G[2]| - 1)` is already tighter for `m = 1, 2, 3`
+  in `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`.
+- **`ℤ₄`- / `ℤ₈`-linear codes (Hammons–Kumar–Calderbank–Sloane–Solé 1994 and `ℤ_{2^l}`
+  generalizations):** Preparata/Goethals codes live over `GR(4, d)` (or `GR(4, d) × GR(4, d)` for
+  Goethals), matching the Teichmüller structure already formalized here. No published
+  `ℤ₄`-/`ℤ₈`-linear code family gives an exponent above `1 / 3` inside `(ℤ / 8) ^ k` or
+  `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.
+- **Tooling note:** this Windows environment has no `gcc`/`g++`/`clang`/`cl`, `z3`, `pysat`,
+  `cvxpy`, `scipy`, or `numpy` on `PATH`. Running an exact SAT/ILP or compiled C++ search on
+  `(ℤ / 2)⁴ × (ℤ / 3)⁴` (`28 ≤ max ≤ 36`) or `AG(2, 64)` (`261 ≤ max ≤ 724`) needs a machine with
+  a C++/SAT toolchain.
+- **Updated table:** `green31-above-cube-root.md` now lists the proved `2 · 2 ^ k - 1` two-orbit
+  bounds from `SidonTwoOrbits.lean` for both `(ℤ / 8) ^ k` and `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.

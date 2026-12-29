@@ -198,11 +198,14 @@ In `(ℤ / 8) ^ k`, with `n = 8 ^ k` and `√n = 2 ^ (1.5 k)`:
 | Box `{0, 1, 2, 3} ^ k` | `2 ^ k / 2` |
 | Quotient `(ℤ / 4) ^ k`, or subgroup `2 G ≅ (ℤ / 4) ^ k` | `2 ^ k` |
 | Teichmüller set of the Galois ring of `8 ^ k` elements | `2 ^ k` |
+| Two-orbit set `T* ∪ 5 T* ∪ {0}` (`SidonTwoOrbits.lean`) | **`2 · 2 ^ k - 1`** |
 | Quadratic polynomials in the group `1 + t F_q[t] / t⁵ ≅ (ℤ / 8) ^ k × (ℤ / 2) ^ k`, cut to one coset | about `2 ^ k / 2` |
 | Pairing inside `(ℤ / 8) ^ k` | at most `2 ^ (6 k / 7)` |
 
-All stop at `n ^ (1/3)`. The same happens in `(ℤ / 4) ^ k × (ℤ / 2) ^ k` (quotient `(ℤ / 4) ^ k`,
-subgroup `(ℤ / 2) ^ (2 k)`, pairing: `2 ^ k` each), and near these: `(ℤ / 8) ^ c × (ℤ / 2) ^ a`
+All stop at exponent `1/3` (`n ^ (1/3) = 2 ^ k`). The same happens in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`
+(quotient `(ℤ / 4) ^ k`, subgroup `(ℤ / 2) ^ (2 k)`, pairing: `2 ^ k` each; two-orbit set
+`{(τ t, 0)} ∪ {(τ t, t)}` in `SidonTwoOrbits.lean`: **`2 · 2 ^ k - 1`**), and near these:
+`(ℤ / 8) ^ c × (ℤ / 2) ^ a`
 with `a` small against `c` (below: exponent `(1 + β) / (3 + β)` for `a = β c`), or `a` close to
 `3 c`. A few more factors `ℤ / 4` or the right number of
 `ℤ / 2` lift the exponent; these families themselves do not move.
