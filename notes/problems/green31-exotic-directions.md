@@ -367,3 +367,45 @@ explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all 
    bound `t (t - 1) ≤ n + |G[2]| - 2` (`8, 23, 64, 181, 512` for `(ℤ / 8) ^ k`, `k = 2..6`;
    `9, 24, 66, 184, 516` for `(ℤ / 4) ^ k × (ℤ / 2) ^ k`, `k = 2..6`). Any upper bound below `√n`
    must go beyond the 2-point LP (as in PR #279's note on Stepanov / rank methods).
+
+---
+
+## 11. Related results in `openai/math` (beyond ERH) and relevance to Green's Problem 31
+
+Summary of the `openai/math` result families (`github.com/openai/math`, raw AI-generated
+manuscripts, unrefereed) most closely related to finite abelian groups, additive combinatorics,
+and tensor upper bounds (complementing the ERH note in PR #279):
+
+1. **Result Family 379 — *Euclidean tensor geometry and its applications to complexity and
+   combinatorics* (Nov–Dec 2026):**
+   - Foundational preprint: *"Euclidean geometry in the asymptotic spectrum of tensors"*
+     (field-independent Strassen-style spectral "prices" for tensors with indices in real
+     Hilbert/Euclidean spaces, with `CAT(0)` / parallelogram-law structure: a shared bit between
+     two sites costs their Euclidean distance; among finitely many sites, the normalized mean
+     width of their convex hull).
+   - Reported applications: matrix multiplication exponent bounds, arithmetic complexity
+     separations (`VF ⊂ VBP ⊂ VP ⊂ VNP`), and fixed-petal sunflower bounds.
+   - Related finite-abelian Fourier manuscripts:
+     - `preprints/Finite-tensor-savings-and-exact-Fourier-circuits-September-25-2026/`
+       (exact nonuniform Fourier circuits of size `o(n log n)` via finite tensor savings).
+     - *"The logarithmic exponent of finite abelian Fourier transforms"* (`N (log N)^(1/2 + o(1))`
+       linear gates).
+2. **Result Family 182 — Power savings for difference-free sets (Sep–Oct 2026):**
+   - `preprints/A-power-saving-for-square-difference-free-sets-September-24-2026/paper.pdf`
+     (answers Green–Sawhney: `|A| ≤ C N ^ (1 - c)` for square-difference-free `A ⊆ {1, …, N}`).
+   - `preprints/A-power-saving-for-intersective-polynomial-differences-with-an-exponent-depending-only-on-the-degree-October-5-2026/power-saving-intersective-polynomial-differences.pdf`.
+   - `preprints/A-Power-Saving-for-Polynomial-Differences-at-Prime-Arguments-October-5-2026/prime-argument-polynomial-differences.pdf`.
+3. **Relevance to Green's Problem 31 (honest assessment):**
+   - None of these families directly gives a Sidon set of exponent `> 1 / 3` on `(ℤ / 8) ^ k`
+     or `(ℤ / 4) ^ k × (ℤ / 2) ^ k`, and none addresses Babai–Sós Sidon sets directly (PR #279).
+   - **Where Family 379 genuinely connects (upper-bound direction):** because spectral functionals
+     on Strassen's asymptotic spectrum behave nicely under tensor powers, they are naturally
+     suited to product groups `G ^ k` — such as `(ℤ / 8) ^ k`, `(ℤ / 4) ^ k × (ℤ / 2) ^ k`,
+     and `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)` — when testing whether a disproof below `c √n`
+     could exist. (Family 182 deals with *dense* subsets avoiding `x - y ∈ h(ℤ)`, a different
+     regime from `√n` Sidon sets.)
+   - **Immediate concrete follow-up on the lower-bound side:** PR #281 (`72fd3a33`) discovered
+     that under the Babai–Sós notion (allowing `2 a = 2 c`), three orbits of Teichmüller units in
+     `GR(8, d)` give `21, 46, 94` (`3 (q - 1)` for `q = 8`, `3 (q - 1) + 1` for `q = 16, 32`),
+     improving the constant over `SidonTwoOrbits`'s `2 · 2 ^ d - 1` (still cube root). Checking
+     whether that `3`-orbit family holds for all `d` is the cleanest next Lean/algebra target.
