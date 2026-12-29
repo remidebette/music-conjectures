@@ -573,6 +573,10 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   Theorem 1, p. 155), which with the remark above gives `n ^ 0.3835` for the box, and Lindström
   asks for a proof that it is exactly `1/2` (1972, p. 264); if it is, the box stops at the
   cube root.
+  In Lean (`MusicConjectures/Chords/SidonNoCarry.lean`): a Sidon set of the box is one of
+  `(ℤ / 8) ^ k` (`Finset.IsBabaiSosSidon.image_natCast_zmod_eight`), and the passage to words of
+  `0` and `1` with the bound it carries (`Finset.IsBabaiSosSidon.image_binaryDigits`,
+  `Finset.IsBabaiSosSidon.card_le_of_binary`).
 - **Searches by computer** (lower bounds only, except where said; every set rechecked by a
   second program). In the box `{0, 1, 2, 3} ^ k`, sums in the integers:
 
