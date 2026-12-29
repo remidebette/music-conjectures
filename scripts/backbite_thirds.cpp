@@ -8,6 +8,7 @@
 //   backbite_thirds ring n > ring            n notes: from any row to fewer joints, or to the plain row, by rails from its first note
 //   NEAR=1 P=1 J=11 DEEP=2 BATCH=6 MOST=400000 backbite_thirds ring 24 > 24.1.11    the same for other steps, for
 //                                            scripts/backbite_ring_cert.py; both steps may first be multiplied by a unit modulo n
+//   P=1 J=5 DEEP=2 backbite_thirds trim 28 28.1.5 200 > short    a finished tree of `ring`, made shorter in 200 rounds (3 or 4 times), or for SECS seconds
 // scripts/backbite_thirds_cert.py turns them into the certificates of MusicConjectures/Paths/BackbiteThirds*.lean.
 //
 // A case is a partial row: strands of notes, with gaps between them. It is closed by at most K backbites, which may use either end of
@@ -37,7 +38,8 @@ struct Quest{ int kind=-1,v=0; bool operator<(const Quest&o)const{ return tie(ki
 struct Case{ Row s; int par=-1; Quest q; vector<pair<int,int>> kids; int rank=0; vector<int> mv; int to=-1; int guide=-1,top=NONE; int need=NONE; bool clash=false; };
 // rank > 0: closed; to: the case it leads to, or -1, -2 (a block), -3 (a complete row); guide: the same case in the tree of the sweep;
 // top: the highest rail that the backbites of a case, and of those it leads to, take away
-size_t MOST=200000; int BATCH=6; time_t T0=time(0),TP=0; vector<Case> T; map<vector<int>,int> root,main_root,fam_root; int base=0;
+thread_local int BELOW=INT_MAX;                    // trim: only the cases treated before this one
+size_t MOST=200000; int BATCH=6; time_t T0=time(0),TP=0; vector<Case> T; thread_local const set<int>*LEFT_OUT=nullptr; thread_local mt19937*DICE=nullptr; map<vector<int>,int> root,main_root,fam_root; int base=0;
 
 bool con(const Row&s,const Where&w,int u,int v){ int a=w[u],b=w[v]; if(a<0||b<0) return false; if(a>b) swap(a,b); return b==a+1&&!s.gap[a]; }
 Row reversed(const Row&s){ Row t; t.len=s.len; for(int i=0;i<s.len;i++){ t.v[i]=s.v[s.len-1-i]; if(i<s.len-1) t.gap[i]=s.gap[s.len-2-i]; } t.gap[s.len-1]=false; return t; }
@@ -70,7 +72,7 @@ bool same_(int kind,int k,int z){ return z==k||(kind&&k!=CLOSE&&z!=CLOSE&&M(z)==
 bool okref(int m){ return (redone[m]||(usable[m]&&ord_[m]<ord_[G0]))&&(mode==START||free_of[m]<99||T[m].top<=LIMIT); }
 int walk(const Row&s,int m,Try*c,double w,int x=0,int e=1){ Where o(s); while(m>=0){ if(okref(m)) return redone[m]?again[m]:m; if(again[m]>=0&&(m==G0||mode==START||free_of[m]<99||T[m].top<=LIMIT)) return follow(s,again[m],[](const Case&N){ return N.rank>0; },c,w,x,e); const Case&N=T[m]; if(N.q.kind<0) return -1; int k=answer(s,o,N); if(k==NONE){ if(c&&(N.q.kind==LOC)==(o[N.q.v]<0)&&o[N.q.v]!=0) c->need[{N.q.kind,M(x+e*N.q.v)}]+=w*.3; return -1; }
     int next=-1; for(auto&z:N.kids) if(same_(N.q.kind,k,z.first)) next=z.second; m=next; if(m>=0&&T[m].clash) return -1; } return m; }
-int before(const Row&s,Try&c,double w){ auto done=[](const Case&N){ return N.rank>0; };
+int before(const Row&s,Try&c,double w){ auto done=[](const Case&N){ return N.rank>0&&N.rank<BELOW&&!(LEFT_OUT&&LEFT_OUT->count(&N-T.data())); };
   if(AGAIN){ if(mode==START){ Row t; int e; if(s.gap[0]||!seen(s,t,e)) return -1; auto it=main_root.find({t.v[1]}); return it==main_root.end()?-1:walk(t,it->second,&c,w,s.v[0],e); }
     auto k=beginning(s,Where(s)); if(FAMI){ auto it=fam_root.find(k); int m=it==fam_root.end()?-1:walk(s,it->second,&c,w); if(m>=0) return m; } auto it=main_root.find(k); return it==main_root.end()?-1:walk(s,it->second,&c,w); }
   if(mode==START||mode==RING){ Row t; int e; if(s.gap[0]||!seen(s,t,e)) return -1; auto it=root.find({t.v[1]}); return it==root.end()?-1:follow(t,it->second,done,&c,w,s.v[0],e); }
@@ -130,7 +132,7 @@ Result look(const Case&N){ Result r; const Row&s=N.s; Where o(s); auto fine=[](c
   vector<pair<double,Quest>> l; for(auto&u:r.c.need) if(can_ask(s,o,u.first)) l.push_back({u.second,u.first}); stable_sort(l.begin(),l.end(),[](auto&a,auto&b){ return a.first>b.first; });
   if(m>=0) l.insert(l.begin(),{1.,Quest{T[m].q.kind,M(T[m].q.v)}}); double best=1e9; bool first=m>=0;
   for(auto&u:l){ auto ch=answers(s,u.second); vector<char> ok; int bad=0; for(auto&t:ch){ bool g=false; if(first){ int k=-1; for(auto&z:T[m].kids) if(same_(AGAIN,t.first,z.first)&&!T[z.second].clash) k=z.second; k=k<0?-1:AGAIN?walk(t.second,k,nullptr,1):follow(t.second,k,fine,nullptr,1); g=k>=0; } Try c; g=g||either(t.second,c); ok.push_back(g); bad+=!g; }
-    int v=u.second.v; double sc=(bad+.02)*(1+FAR*away(v)*(first?.1:1))/(.3+pow(u.first,.3))*(first?.3:1); if(ch.empty()) sc=-2;
+    int v=u.second.v; double sc=(bad+.02)*(1+FAR*away(v)*(first?.1:1))/(.3+pow(u.first,.3))*(first?.3:1); if(DICE) sc*=exp(normal_distribution<double>(0,.5)(*DICE)); if(ch.empty()) sc=-2;
     if(sc<best){ best=sc; r.q=u.second; r.kids=ch; r.ok=ok; r.guide=first?m:-1; } first=false; if(!bad) break; }
   return r; }
 // true when every case is closed
@@ -145,6 +147,42 @@ bool grow_tree(){ int bt=0; map<int,int> left,depth; set<pair<double,int>> H; fo
       for(size_t j=0;j<r.kids.size();j++){ Case N; N.s=r.kids[j].second; N.par=c; if(r.guide>=0) for(auto&z:T[r.guide].kids) if(same_(AGAIN,r.kids[j].first,z.first)&&!T[z.second].clash) N.guide=z.second; int h=T.size(); T[c].kids.push_back({r.kids[j].first,h}); T.push_back(N); depth[h]=depth[c]+1; H.insert({depth[h]-(r.ok[j]?3:0),h}); } }
     if(T.size()>base+(AGAIN?60000u:MOST)) return false; }
   return true; }
+// subtrees of a chosen size are grown again, with a little chance in the choice of questions, and kept when shorter
+int WON=0;
+void regrow(const vector<char>&keep,int r,unsigned seed){ int E=T.size(); static const int size_[]={8,25,80,14,250,40}; int most=size_[r%6]; vector<int> sub(E,1); vector<vector<int>> from(E);
+  function<int(int)> count=[&](int i){ int k=1; for(auto&z:T[i].kids) k+=count(z.second); return sub[i]=k; }; for(int i=0;i<E;i++) if(T[i].par<0) count(i);
+  for(int i=0;i<E;i++) if(keep[i]&&T[i].to>=0) from[T[i].to].push_back(i);
+  vector<int> pick; for(int i=0;i<E;i++) if(keep[i]&&T[i].q.kind>=0&&sub[i]>2&&sub[i]<=most&&(T[i].par<0||sub[T[i].par]>most)) pick.push_back(i);
+  vector<vector<Case>> New(pick.size());
+  #pragma omp parallel for schedule(dynamic,1)
+  for(size_t a=0;a<pick.size();a++){ int i=pick[a]; set<int> S; vector<int> q; for(auto&z:T[i].kids) q.push_back(z.second); while(!q.empty()){ int j=q.back(); q.pop_back(); S.insert(j); for(auto&z:T[j].kids) q.push_back(z.second); }
+    vector<int> st; for(int j:S) for(int f:from[j]) if(!S.count(f)){ st.push_back(j); break; } while(!st.empty()){ int j=st.back(); st.pop_back(); if(!S.erase(j)) continue; if(T[j].to>=0&&S.count(T[j].to)) st.push_back(T[j].to); for(auto&z:T[j].kids) st.push_back(z.second); }
+    size_t old=S.size(); if(old<2) continue; mt19937 dice(seed+a); BELOW=T[i].rank; LEFT_OUT=&S; DICE=&dice;
+    vector<Case> N(1); N[0].s=T[i].s; bool ok=true; for(size_t j=0;j<N.size()&&ok;j++){ Result R=look(N[j]); if(R.won){ N[j].mv=R.c.mv; N[j].to=R.c.to; continue; } if(R.q.kind<0){ ok=false; break; } N[j].q=R.q; for(auto&u:R.kids){ Case C; C.s=u.second; C.par=j; N[j].kids.push_back({u.first,(int)N.size()}); N.push_back(C); } ok=N.size()-1<old; }
+    BELOW=INT_MAX; LEFT_OUT=nullptr; DICE=nullptr; if(ok) New[a]=N; }
+  WON=0; for(size_t a=0;a<pick.size();a++) if(New[a].size()){ WON++; int i=pick[a],o=T.size()-1; for(size_t j=0;j<New[a].size();j++){ Case C=New[a][j]; for(auto&z:C.kids) z.second+=o; if(!j){ T[i].q=C.q; T[i].kids=C.kids; T[i].mv=C.mv; T[i].to=C.to; } else { C.par=C.par?C.par+o:i; T.push_back(C); } } } }
+// a closed tree made shorter: with every case closed, those split by a question are tried again, for one lead to a case that comes before
+// them in an order where nothing leads to a later one (rounds 0 and 1), or grown again (the other rounds); then only what the first two
+// cases need is kept
+void trim(int rounds){ mt19937 g(1); auto sizes=[&](vector<char>*keep){ vector<char> k(T.size(),0); vector<int> q; for(auto&u:root) q.push_back(u.second); size_t c=0; while(!q.empty()){ int i=q.back(); q.pop_back(); if(k[i]) continue; k[i]=1; c++; if(T[i].to>=0) q.push_back(T[i].to); for(auto&z:T[i].kids) q.push_back(z.second); } if(keep) *keep=k; return c; };
+  int secs=getenv("SECS")?atoi(getenv("SECS")):INT_MAX; for(int r=0;r<rounds&&time(0)-T0<secs;r++){ int E=T.size(); vector<double> big(E,1); vector<int> left(E,0); vector<vector<int>> up(E); vector<char> keep; sizes(&keep);
+    for(int i=E-1;i>=0;i--) if(T[i].par>=0&&T[i].par<i) big[T[i].par]+=big[i];
+    for(int i=0;i<E;i++){ if(T[i].to>=0){ up[T[i].to].push_back(i); left[i]++; } for(auto&z:T[i].kids){ up[z.second].push_back(i); left[i]++; } }
+    // the order: small ones first, at random
+    set<pair<double,int>> H; auto put=[&](int i){ H.insert({T[i].q.kind<0?0:big[i]*exp(normal_distribution<double>(0,r?1.5:0)(g)),i}); }; for(int i=0;i<E;i++) if(!left[i]) put(i);
+    int c=0; while(!H.empty()){ int i=H.begin()->second; H.erase(H.begin()); T[i].rank=++c; for(int j:up[i]) if(!--left[j]) put(j); } if(c<E){ fprintf(stderr,"a circle\n"); exit(1); }
+    if(r>=2){ regrow(keep,r,g()); goto tidy; }
+    { vector<Result> R(E); int won=0;
+    #pragma omp parallel for schedule(dynamic,4) reduction(+:won)
+    for(int i=0;i<E;i++) if(keep[i]&&T[i].q.kind>=0){ BELOW=T[i].rank; R[i].won=either(T[i].s,R[i].c); won+=R[i].won; BELOW=INT_MAX; }
+    for(int i=0;i<E;i++) if(R[i].won){ T[i].mv=R[i].c.mv; T[i].to=R[i].c.to; T[i].kids.clear(); T[i].q=Quest(); }
+    WON=won; }
+    tidy:
+    E=T.size();
+    // away with the rest; a case whose question is gone stands alone
+    sizes(&keep); vector<int> id(E,-1); vector<Case> N; for(int i=0;i<E;i++) if(keep[i]){ id[i]=N.size(); N.push_back(T[i]); } vector<char> kid(N.size(),0);
+    for(auto&x:N){ if(x.to>=0) x.to=id[x.to]; for(auto&z:x.kids) z.second=id[z.second]; } for(size_t i=0;i<N.size();i++) N[i].par=-1; for(size_t i=0;i<N.size();i++) for(auto&z:N[i].kids) N[z.second].par=i; for(auto&u:root) u.second=id[u.second];
+    T=N; fprintf(stderr,"round %d: %d closed at once, %zu cases left\n",r,WON,T.size()); } }
 void print(){ for(size_t i=base;i<T.size();i++){ auto&N=T[i]; printf("%zu %d %s |",i-base,N.par<0?-1:N.par-base,text(N.s).c_str());
     if(N.q.kind<0){ printf("W %d %s",N.rank,N.to<0?to_string(N.to).c_str():N.to<base?("M"+to_string(N.to)).c_str():to_string(N.to-base).c_str()); for(int m:N.mv) printf(" %d",m); } else printf("Q %d %d %d",N.q.kind,N.q.v,N.rank); puts(""); } }
 void begin_line(){ for(int f:{P,J}){ Case N; N.s.add(0,false); N.s.add(f,true); root[{f}]=T.size(); T.push_back(N); } }
@@ -155,7 +193,7 @@ void begin_block(){ for(int e=1-P;e<=TOP;e++){ vector<int> tops; for(int c=1-P;c
 void read(const char*file,bool fam=false){ ifstream f(file); string l; while(getline(f,l)){ Case N; size_t a=l.find('['),b=l.find('|'); { stringstream h(l.substr(0,a)); int i; h>>i>>N.par; } string s=l.substr(a,b-a); bool end=s.find("END")!=string::npos;
     for(size_t i=0;i<s.size();){ if(s[i]=='-'||isdigit(s[i])){ size_t k; int v=stoi(s.substr(i),&k); N.s.add(v,false); i+=k; } else { if(s[i]==']') N.s.gap[N.s.len-1]=true; i++; } } if(end) N.s.gap[N.s.len-1]=false;
     stringstream h(l.substr(b+1)); char c; h>>c; if(c=='W'){ h>>N.rank>>N.to; int m; while(h>>m) N.mv.push_back(m); } else h>>N.q.kind>>N.q.v>>N.rank; T.push_back(N); }
-  map<int,vector<int>> kids; for(size_t i=0;i<T.size();i++) if(T[i].par>=0) kids[T[i].par].push_back(i); else main_root[mode==START?vector<int>{T[i].s.v[1]}:beginning(T[i].s,Where(T[i].s))]=i;
+  map<int,vector<int>> kids; for(size_t i=0;i<T.size();i++) if(T[i].par>=0) kids[T[i].par].push_back(i); else main_root[mode==START||mode==RING?vector<int>{T[i].s.v[1]}:beginning(T[i].s,Where(T[i].s))]=i;
   Mode was=mode; if(!fam) mode=SWEEP; for(size_t i=0;i<T.size();i++) if(T[i].q.kind>=0){ map<string,int> m; for(int j:kids[i]) m[text(T[j].s)]=j; for(auto&c:answers(T[i].s,T[i].q)) T[i].kids.push_back({c.first,m.at(text(c.second))}); } mode=was;
   vector<int> id(T.size()); iota(id.begin(),id.end(),0); sort(id.begin(),id.end(),[](int a,int b){ return T[a].rank!=T[b].rank?T[a].rank<T[b].rank:a>b; });
   for(int i:id){ int top=-NONE; if(T[i].q.kind<0){ Row u=T[i].s; for(int y:T[i].mv){ if(y==REV){ u=reversed(u); continue; } int j=Where(u)[y],z=u.v[j-1]; if(rail(z,y)) top=max(top,min(z,y)); u=turned(u,j); } if(T[i].to>=0) top=max(top,T[T[i].to].top); } else for(auto&z:T[i].kids) top=max(top,T[z.second].top); T[i].top=top; } }
@@ -182,6 +220,7 @@ int main(int ac,char**av){ string m=ac>1?av[1]:""; bool ok=true; auto env=[](con
   P=env("P",3); J=env("J",4); TOP=J; DEEP=env("DEEP",P==3?4:(J+P)/P+1); BLOCK=P*DEEP; FREE=env("FREE",22); MOST=env("MOST",200000); BATCH=env("BATCH",m=="last"?8:2); { int t[4]={P,-P,J,-J}; copy(t,t+4,step); }
   if(m=="start"){ mode=START; K=env("K",10); UP=env("UP",5); FAR=3; begin_line(); ok=grow_tree(); print(); }
   else if(m=="ring"&&ac>2){ mode=RING; n=atoi(av[2]); K=env("K",7); UP=env("UP",3); FAR=3; begin_line(); ok=grow_tree(); print(); }
+  else if(m=="trim"&&ac>4){ mode=RING; n=atoi(av[2]); K=env("K",7); UP=env("UP",3); read(av[3]); root=main_root; for(auto&u:root) if(u.second>1) return 1; trim(atoi(av[4])); print(); }
   else if(m=="restart"&&ac>3){ mode=START; read(av[3]); free_of.assign(T.size(),99); AGAIN=true; K=8; UP=5; FAR=3; vector<int> R; for(auto&u:main_root) R.push_back(u.second); ok=plan(atoi(av[2]),R); base=T.size(); }
   else if(m=="resweep"&&ac>4){ int N=atoi(av[2]); load_all(av[3],av[4]); AGAIN=true; mode=LAST; K=9; UP=99; FAR=3; vector<int> R; int top=min(N-BLOCK,22); r_free=99; for(int r=1;r<=top;r++) for(auto&u:main_root){ if(r==22||T[u.second].top<=r) R.push_back(u.second); else { auto it=famroots[r].find(u.first); if(it!=famroots[r].end()) R.push_back(it->second); } } ok=plan(N,R); base=T.size(); }
   else if(m=="sweep"){ mode=SWEEP; K=env("K",11); UP=env("UP",99); FAR=1; begin_block(); ok=grow_tree(); print(); }

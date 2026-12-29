@@ -8,30 +8,33 @@ public import MusicConjectures.Paths.BackbiteOneThree
 public import MusicConjectures.Paths.BackbiteRings.Notes15To22
 public import MusicConjectures.Paths.BackbiteRings.Notes24A
 public import MusicConjectures.Paths.BackbiteRings.Notes24B
-public import MusicConjectures.Paths.BackbiteRings.Notes24C
-public import MusicConjectures.Paths.BackbiteRings.Notes24D
-public import MusicConjectures.Paths.BackbiteRings.Notes24E
-public import MusicConjectures.Paths.BackbiteRings.Notes25A
-public import MusicConjectures.Paths.BackbiteRings.Notes25B
-public import MusicConjectures.Paths.BackbiteRings.Notes26A
-public import MusicConjectures.Paths.BackbiteRings.Notes26B
-public import MusicConjectures.Paths.BackbiteRings.Notes26C
-public import MusicConjectures.Paths.BackbiteRings.Notes27A
-public import MusicConjectures.Paths.BackbiteRings.Notes27B
+public import MusicConjectures.Paths.BackbiteRings.Notes25
+public import MusicConjectures.Paths.BackbiteRings.Notes26
+public import MusicConjectures.Paths.BackbiteRings.Notes27
 public import MusicConjectures.Paths.BackbiteRings.Notes28A
 public import MusicConjectures.Paths.BackbiteRings.Notes28B
-public import MusicConjectures.Paths.BackbiteRings.Notes28C
-public import MusicConjectures.Paths.BackbiteRings.Notes28D
-public import MusicConjectures.Paths.BackbiteRings.Notes28E
-public import MusicConjectures.Paths.BackbiteRings.Notes28F
+public import MusicConjectures.Paths.BackbiteRings.Notes29
+public import MusicConjectures.Paths.BackbiteRings.Notes30A
+public import MusicConjectures.Paths.BackbiteRings.Notes30B
+public import MusicConjectures.Paths.BackbiteRings.Notes30C
+public import MusicConjectures.Paths.BackbiteRings.Notes30D
+public import MusicConjectures.Paths.BackbiteRings.Notes30E
+public import MusicConjectures.Paths.BackbiteRings.Notes30F
+public import MusicConjectures.Paths.BackbiteRings.Notes31
+public import MusicConjectures.Paths.BackbiteRings.Notes32A
+public import MusicConjectures.Paths.BackbiteRings.Notes32B
+public import MusicConjectures.Paths.BackbiteRings.Notes32C
+public import MusicConjectures.Paths.BackbiteRings.Notes33A
+public import MusicConjectures.Paths.BackbiteRings.Notes33B
+public import MusicConjectures.Paths.BackbiteRings.Notes33C
 public import MusicConjectures.Paths.BackbiteRings.NotesOneTwo
 public import MusicConjectures.Paths.BackbiteThirdsAll
 public import MusicConjectures.Paths.BackbiteTwoThree
 
 /-!
-# Any two steps on at most 28 notes
+# Any two steps on at most 33 notes
 
-**On a ring of at most 28 notes, whatever the two steps are, backbites link all rows**
+**On a ring of at most 33 notes, whatever the two steps are, backbites link all rows**
 (`backbiteLinked_two_steps`). A few pairs of steps stand for all of them (`BackbiteKinds`): those
 with a proof for every number of notes (1 and 3, 1 and 4, 2 and 3, 3 and 4, a half octave), and,
 on each number of notes, those of the books of `BackbiteRings` and of `BackbiteFew`. The steps 1 and
@@ -269,6 +272,67 @@ theorem any28 (a b : ZMod 28) : BackbiteLinked (circulantGraph ({a, b} : Set (ZM
     Ring.linked28S7S4,
     linked_half rfl (by decide) (by decide)⟩
 
+theorem any29 (a b : ZMod 29) : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod 29))) := by
+  refine linked_of_covers [(1, 2), (1, 5), (2, 5)] (by decide) (by decide +kernel) ?_ a b
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨Ring.linked29S1S2,
+    Ring.linked29S1S5,
+    Ring.linked29S2S5⟩
+
+theorem any30 (a b : ZMod 30) : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod 30))) := by
+  refine linked_of_covers [(1, 2), (1, 5), (1, 9), (1, 10), (1, 11), (1, 13), (1, 14), (2, 5),
+    (2, 11), (3, 5), (3, 10), (6, 1), (6, 5), (6, 7), (1, 15), (2, 15)] (by decide) (by decide +kernel) ?_ a b
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨Ring.linked30S1S2,
+    Ring.linked30S1S5,
+    Ring.linked30S1S9,
+    Ring.linked30S1S10,
+    Ring.linked30S1S11,
+    Ring.linked30S1S13,
+    Ring.linked30S1S14,
+    Ring.linked30S2S5,
+    Ring.linked30S2S11,
+    Ring.linked30S3S5,
+    Ring.linked30S3S10,
+    Ring.linked30S6S1,
+    Ring.linked30S6S5,
+    Ring.linked30S6S7,
+    linked_half rfl (by decide) (by decide),
+    linked_half rfl (by decide) (by decide)⟩
+
+theorem any31 (a b : ZMod 31) : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod 31))) := by
+  refine linked_of_covers [(1, 2), (1, 5), (2, 5)] (by decide) (by decide +kernel) ?_ a b
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨Ring.linked31S1S2,
+    Ring.linked31S1S5,
+    Ring.linked31S2S5⟩
+
+theorem any32 (a b : ZMod 32) : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod 32))) := by
+  refine linked_of_covers [(1, 2), (1, 5), (1, 14), (1, 15), (2, 5), (3, 5), (8, 1),
+    (1, 16)] (by decide) (by decide +kernel) ?_ a b
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨Ring.linked32S1S2,
+    Ring.linked32S1S5,
+    Ring.linked32S1S14,
+    Ring.linked32S1S15,
+    Ring.linked32S2S5,
+    Ring.linked32S3S5,
+    Ring.linked32S8S1,
+    linked_half rfl (by decide) (by decide)⟩
+
+theorem any33 (a b : ZMod 33) : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod 33))) := by
+  refine linked_of_covers [(1, 2), (1, 5), (1, 6), (1, 10), (1, 11), (1, 12), (2, 5),
+    (3, 11)] (by decide) (by decide +kernel) ?_ a b
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  exact ⟨Ring.linked33S1S2,
+    Ring.linked33S1S5,
+    Ring.linked33S1S6,
+    Ring.linked33S1S10,
+    Ring.linked33S1S11,
+    Ring.linked33S1S12,
+    Ring.linked33S2S5,
+    Ring.linked33S3S11⟩
+
 theorem any1 (a b : ZMod 1) : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod 1))) := by
   refine backbiteLinked_of_known (L := [(0, 0)]) (by decide) ?_ (by decide) a b
   simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
@@ -282,9 +346,9 @@ theorem any2 (a b : ZMod 2) : BackbiteLinked (circulantGraph ({a, b} : Set (ZMod
 end Kinds
 
 open Kinds in
-/-- **Any two steps on at most 28 notes**: backbites link all rows. (For `n = 0` the notes are the
+/-- **Any two steps on at most 33 notes**: backbites link all rows. (For `n = 0` the notes are the
 integers, and there is no row.) -/
-theorem backbiteLinked_two_steps {n : ℕ} (hn : n ≤ 28) (a b : ZMod n) :
+theorem backbiteLinked_two_steps {n : ℕ} (hn : n ≤ 33) (a b : ZMod n) :
     BackbiteLinked (circulantGraph ({a, b} : Set (ZMod n))) := by
   rcases Nat.eq_zero_or_pos n with rfl | h
   · exact fun l _ hl =>
@@ -293,6 +357,6 @@ theorem backbiteLinked_two_steps {n : ℕ} (hn : n ≤ 28) (a b : ZMod n) :
   exacts [any1 a b, any2 a b, any3 a b, any4 a b, any5 a b, any6 a b, any7 a b, any8 a b, any9 a b,
     any10 a b, any11 a b, any12 a b, any13 a b, any14 a b, any15 a b, any16 a b, any17 a b,
     any18 a b, any19 a b, any20 a b, any21 a b, any22 a b, any23 a b, any24 a b, any25 a b,
-    any26 a b, any27 a b, any28 a b]
+    any26 a b, any27 a b, any28 a b, any29 a b, any30 a b, any31 a b, any32 a b, any33 a b]
 
 end Backbite
