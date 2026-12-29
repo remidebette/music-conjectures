@@ -33,12 +33,12 @@ universe v
 
 variable {A : Type v} [AddCommGroup A] {s r t : A} {d : ℕ} {c : ℤ}
 
-/-- **A tour given by the step taken from each class.** `P` lists its first places. -/
-theorem exists_tour_of_steps {σ : A ⧸ AddSubgroup.zmultiples s → A} {P : ℕ → A} (hd : 3 ≤ d)
+/-- **A tour given by the step taken from each class**, with its first places `P`. -/
+theorem exists_tour_through {σ : A ⧸ AddSubgroup.zmultiples s → A} {P : ℕ → A} (hd : 3 ≤ d)
     (P0 : P 0 = 0) (Ps : ∀ n < d, P (n + 1) = P n + σ (cls s (P n))) (Pd : P d = c • s)
     (surj : ∀ x, ∃ n < d, cls s x = cls s (P n))
     (inj : ∀ n < d, ∀ n' < d, cls s (P n) = cls s (P n') → n = n') :
-    ∃ p, Tour s (addOrderOf s) d p c ∧
+    ∃ p : ℤ → A, Tour s (addOrderOf s) d p c ∧ (∀ n : ℕ, n < d → p n = P n) ∧
       ∀ x w, (graph s p).Adj x w ↔ w = x + σ (cls s x) ∨ x = w + σ (cls s w) := by
   have d0 : (d : ℤ) ≠ 0 := by omega
   have more : ∀ (x : A) (y : ℤ), cls s (x + y • s) = cls s x := fun x y => (cls_eq.2 ⟨y, rfl⟩).symm
@@ -66,7 +66,10 @@ theorem exists_tour_of_steps {σ : A ⧸ AddSubgroup.zmultiples s → A} {P : �
       have h2 := inj _ (low i').1 _ (low i).1 h1
       have h3 := (low i).2; have h4 := (low i').2
       exact Int.ModEq.dvd (show i' % d = i % d by omega)
-  refine ⟨p, T, graph_adj_iff T hd (f := fun x => x + σ (cls s x)) (fun x y => ?_) fun i => ?_⟩
+  refine ⟨p, T, fun n hn => ?_, graph_adj_iff T hd (f := fun x => x + σ (cls s x)) (fun x y => ?_) fun i => ?_⟩
+  · simp only [p]
+    rw [Int.emod_eq_of_lt (by omega) (by omega), Int.ediv_eq_zero_of_lt (by omega) (by omega),
+      Int.toNat_natCast, zero_mul, zero_smul, add_zero]
   · rw [more]; abel
   · rw [pc]
     have h1 := low i
@@ -91,6 +94,16 @@ theorem exists_tour_of_steps {σ : A ⧸ AddSubgroup.zmultiples s → A} {P : �
       simp only [p]
       rw [e2, e3, show (i % d + 1).toNat = (i % d).toNat + 1 by omega, h3]
       abel
+
+/-- **A tour given by the step taken from each class.** `P` lists its first places. -/
+theorem exists_tour_of_steps {σ : A ⧸ AddSubgroup.zmultiples s → A} {P : ℕ → A} (hd : 3 ≤ d)
+    (P0 : P 0 = 0) (Ps : ∀ n < d, P (n + 1) = P n + σ (cls s (P n))) (Pd : P d = c • s)
+    (surj : ∀ x, ∃ n < d, cls s x = cls s (P n))
+    (inj : ∀ n < d, ∀ n' < d, cls s (P n) = cls s (P n') → n = n') :
+    ∃ p, Tour s (addOrderOf s) d p c ∧
+      ∀ x w, (graph s p).Adj x w ↔ w = x + σ (cls s x) ∨ x = w + σ (cls s w) := by
+  obtain ⟨p, T, -, h⟩ := exists_tour_through hd P0 Ps Pd surj inj
+  exact ⟨p, T, h⟩
 
 /-- **Two steps in the same class, any index from 3 on.** The first tour takes `t` from `j` classes;
 its shift is prime to the order of `s`. -/

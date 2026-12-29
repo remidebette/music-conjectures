@@ -50,7 +50,7 @@ theorem exists_even {d : ℕ} (hd : d % 2 = 1) {a : ℤ → ℤ} (per : a d = a 
   rw [per] at this
   omega
 
-theorem path_or_double {d : ℕ} (hd : d % 2 = 1) (h7 : 7 ≤ d) {τ : ℤ → ℤ}
+theorem path_or_double {d : ℕ} (hd : d % 2 = 1) (h5 : 5 ≤ d) {τ : ℤ → ℤ}
     (per : ∀ i, (d : ℤ) ∣ τ (i + d) - τ i) (h1 : ∀ i, ¬ (d : ℤ) ∣ τ (i + 1) - τ i) :
     Path d τ ∨ ∃ i ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (d : ℤ) ∣ τ (i + 1) - τ i - 2 * ε ∧
       (d : ℤ) ∣ τ (i + 2) - τ i - 4 * ε := by
@@ -120,7 +120,7 @@ theorem path_or_double {d : ℕ} (hd : d % 2 = 1) (h7 : 7 ≤ d) {τ : ℤ → �
 theorem exists_path {d : ℕ} (hd : d % 2 = 1) (h7 : 7 ≤ d) {τ κ : ℤ → ℤ}
     (per : ∀ i, (d : ℤ) ∣ τ (i + d) - τ i) (h1 : ∀ i, ¬ (d : ℤ) ∣ τ (i + 1) - τ i)
     (inv : ∀ i j, (d : ℤ) ∣ τ i - j ↔ (d : ℤ) ∣ i - κ j) : Path d τ ∨ Path d κ := by
-  refine (path_or_double hd h7 per h1).imp_right ?_
+  refine (path_or_double hd (by omega) per h1).imp_right ?_
   rintro ⟨i, ε, hε, h2, h4⟩
   have k0 : (d : ℤ) ∣ i - κ (τ i) := (inv _ _).1 (by simp)
   have k2 : (d : ℤ) ∣ i + 1 - κ (τ i + 2 * ε) := (inv _ _).1 (by convert h2 using 1; ring)

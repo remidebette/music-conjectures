@@ -8,9 +8,10 @@ public import MusicConjectures.Paths.SingleSwitchRows
 # Two bundles with even shifts, and one square switched at a single height
 
 Two tours modulo the step `s` (`LiftedTours.lean`), `s` of even order `m ≥ 4`, an even number
-`d ≥ 6` of classes, and both shifts even. When the graph of the classes is bipartite, exchanges
-with `s` alone cannot leave three closed tours, by parity. Here the two bundles also exchange the
-edges of one square, at one height only. This square has two edges of each bundle, and the second
+`d ≥ 6` of classes, and both shifts even. When the graph of the classes is bipartite,
+exchanges of squares with `s` alone cannot leave three closed tours, by parity (a whole gap given
+away by one tour can: `LiftedParallel.lean`). Here the two bundles also exchange the edges of one
+square, at one height only. This square has two edges of each bundle, and the second
 bundle passes its two edges the same way.
 
 * `isHamiltonDecomposableInto_of_switch`: then the two bundles and the step `s` split into three

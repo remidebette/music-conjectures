@@ -15,7 +15,7 @@ quotients, of 16 classes for example, then serve many more groups.
   clocks, with the multiples of `g` as kernel. If each of the three sums generates the multiples
   of `g`, there are three Hamilton cycles.
 
-The sheets are in `WalkSheets1.lean` to `WalkSheets3.lean`. The method is our own.
+The sheets are in `WalkSheets1.lean` and `WalkSheets2.lean`. The method is our own.
 -/
 
 @[expose] public section

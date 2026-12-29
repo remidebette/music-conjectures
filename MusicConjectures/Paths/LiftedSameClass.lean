@@ -122,6 +122,43 @@ theorem exists_step_tour [Finite A] {u : A} (top : AddSubgroup.zmultiples (cls s
   change cls s x - i • cls s u = 0
   simp only at hi; rw [hi, sub_self]
 
+/-- The graphs of the tours `0, r, 2 r, …` and `0, t, 2 t, …` are those of the steps `r` and `t`. -/
+theorem step_tours_graphs {r t : A} (d3 : 3 ≤ d) (T : Tour s m d (fun i => i • r) c)
+    (T' : Tour s m d (fun i => i • t) c') (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t)
+    (h2 : r + t ≠ 0) : Disjoint (graph s fun i => i • r) (graph s fun i => i • t) ∧
+      (graph s fun i => i • r) ⊔ (graph s fun i => i • t) ⊔ circulantGraph {s} =
+        circulantGraph {s, r, t} := by
+  have adj : ∀ {u : A} {c : ℤ}, u ≠ 0 →
+      Tour s m d (fun i => i • u) c → graph s (fun i => i • u) = circulantGraph {u} := by
+    intro u c hu T
+    ext x x'
+    rw [step_adj hu]
+    obtain ⟨i, y, rfl⟩ := T.surj x
+    rw [graph_adj T d3]
+    simp only [pt, add_smul, sub_smul, one_smul]
+    rw [add_right_comm (i • u), sub_add_eq_add_sub]
+  have r0 : r ≠ 0 := fun h => r2 (by rw [h, add_zero])
+  have t0 : t ≠ 0 := fun h => t2 (by rw [h, add_zero])
+  have G₁ := adj r0 T
+  have G₂ := adj t0 T'
+  constructor
+  · rw [G₁, G₂, disjoint_left]
+    intro x x' h h'
+    rw [step_adj r0] at h
+    rw [step_adj t0] at h'
+    rcases h with rfl | rfl <;> rcases h' with h' | h'
+    · exact h1 (add_left_cancel h')
+    · rw [sub_eq_add_neg] at h'
+      exact h2 (eq_neg_iff_add_eq_zero.1 (add_left_cancel h'))
+    · rw [sub_eq_add_neg] at h'
+      exact h2 (neg_eq_iff_add_eq_zero.1 (add_left_cancel h'))
+    · exact h1 (sub_right_injective h')
+  · rw [G₁, G₂, circulantGraph_split]
+    congr 1
+    ext x y
+    simp only [sup_adj, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+
 /-- Two steps in the same class modulo `s`: the tours `0, r, 2 r, …` and `0, t, 2 t, …`. -/
 theorem exists_same_class_tours [Finite A] {s r t : A} (gen : AddSubgroup.closure {s, r, t} = ⊤)
     (d3 : 3 ≤ (AddSubgroup.zmultiples s).index) (r2 : r + r ≠ 0) (t2 : t + t ≠ 0) (h1 : r ≠ t)
@@ -145,37 +182,7 @@ theorem exists_same_class_tours [Finite A] {s r t : A} (gen : AddSubgroup.closur
     rwa [← ct, Set.pair_eq_singleton, ← AddSubgroup.zmultiples_eq_closure] at h3
   obtain ⟨c, T⟩ := exists_step_tour top
   obtain ⟨c', T'⟩ := exists_step_tour (ct ▸ top)
-  have adj : ∀ {u : A} {c : ℤ}, u ≠ 0 →
-      Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • u) c →
-        graph s (fun i => i • u) = circulantGraph {u} := by
-    intro u c hu T
-    ext x x'
-    rw [step_adj hu]
-    obtain ⟨i, y, rfl⟩ := T.surj x
-    rw [graph_adj T d3]
-    simp only [pt, add_smul, sub_smul, one_smul]
-    rw [add_right_comm (i • u), sub_add_eq_add_sub]
-  have r0 : r ≠ 0 := fun h => r2 (by rw [h, add_zero])
-  have t0 : t ≠ 0 := fun h => t2 (by rw [h, add_zero])
-  have G₁ := adj r0 T
-  have G₂ := adj t0 T'
-  refine ⟨c, c', T, T', ?_, ?_⟩
-  · rw [G₁, G₂, disjoint_left]
-    intro x x' h h'
-    rw [step_adj r0] at h
-    rw [step_adj t0] at h'
-    rcases h with rfl | rfl <;> rcases h' with h' | h'
-    · exact h1 (add_left_cancel h')
-    · rw [sub_eq_add_neg] at h'
-      exact h2 (eq_neg_iff_add_eq_zero.1 (add_left_cancel h'))
-    · rw [sub_eq_add_neg] at h'
-      exact h2 (neg_eq_iff_add_eq_zero.1 (add_left_cancel h'))
-    · exact h1 (sub_right_injective h')
-  · rw [G₁, G₂, circulantGraph_split]
-    congr 1
-    ext x y
-    simp only [sup_adj, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-    tauto
+  exact ⟨c, c', T, T', step_tours_graphs d3 T T' r2 t2 h1 h2⟩
 
 /-- Two steps `r` and `r - z s`: their shifts differ by a multiple of the index of `s`. -/
 theorem smul_of_same_class {s r t : A} {z c' : ℤ} {d : ℕ} (hz : z • s = r - t)
