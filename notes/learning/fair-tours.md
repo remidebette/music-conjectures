@@ -106,7 +106,9 @@ every size. One exists in every case with fewer than 2000 sounds, from tables ch
 The proof of fairness does not need the fewest jumps: for 11 notes in five registers the fewest is
 10 and it can do with 18, so most notes may be visited twice. Tours within that allowance are
 found by search in every case tried. Step 6 gives a rule for them when every change of register
-is among the moves; with one size of change only, no proof says they always exist.
+is among the moves. With one size of change only, steps 7 to 9 say what is known: tables up to a
+few thousand notes, a rule for some sizes and some choices of moves, and a proof on paper for
+very many notes. In between, no proof says they always exist.
 
 **Play.** Nothing new: go back to step 4 and play a tour of your own with 7 or 8 jumps, visiting
 one note twice.
@@ -200,3 +202,85 @@ registers, fewer than 5000 notes).
 
 **Question.** A tree of squares over 31 notes: how many squares, and how many jumps has its tour?
 *Answer: 10 squares, since the first brings four notes and each of the others three; 40 jumps.*
+
+## Step 8. Two sizes of jump in turn
+
+**Idea.** In the tour with the fewest jumps (step 4), play the registers of one note upwards and
+those of the next note downwards, and so on. Then every jump is taken in one of two registers,
+the one where the walk through a note begins and the one where it ends, in turn. Call such a tour
+a *snake*. Seen on the notes alone, it is an order of the notes whose steps have two sizes in
+turn: the size of the jump in the one register and in the other. Such an order is known, for
+every prime number of notes, in these cases:
+
+- *One size.* Add a second jump to the moves: in each register it has the size that the first
+  jump has one register higher. In the highest register it then has the size of the first jump
+  in the lowest, and the order of the notes is the scale itself. The same works when the second
+  jump is the first one moved by any number of registers: the walk turns between two registers
+  that are no longer the lowest and the highest, and the registers it does not pass are played
+  through at the end.
+- *Sizes 1 and 2, 1 and 3, 1 and 5, 1 and 7.* Round a note clock with a prime number of notes
+  there is an order of all the notes with steps of 1 and of 3 in turn, up or down: for seven
+  notes 1, 2, 5, 6, 3, 4, 0. The same holds with 2, 5 or 7 in place of 3. With most other sizes
+  it fails for many note clocks.
+
+So when the jump is 2, 3, 5 or 7 times as large in one register as in another, the moves n and c
+alone have a snake. With 11 notes in five registers the jump is 1 note in the lowest register
+and 3 in the next, and the snake has 10 jumps, the fewest there can be (step 5). For five
+registers this happens for 11, 31, 61, 71, 191, 521 and 2801 notes, and for no other prime
+below 20000: a rule for some sizes, not for all.
+
+A snake has few jumps, the tour that plays each register through has many, and a mixture gives a
+fair list. For 11 notes in five registers and the moves n and c alone: 23 snakes of 10 jumps
+for 17 tours of 50 jumps make 27 jumps on average, half of the 54 steps.
+
+**Play.** Seven notes in three registers, the moves n and c alone; the jumps are taken in the
+middle register (a third) and in the low one (a second) in turn: E low, high, middle; G middle,
+high, low; F low, high, middle; A middle, high, low; B low, high, middle; D middle, high, low;
+C low, high, middle. Then with a second jump, of a second in the high register: C low, middle,
+high; D high, middle, low; E low, middle, high; and so on up the scale. Both, and 11 notes in
+five registers, can be played on the page
+[Two sizes of jump in turn](https://claude.ai/artifact/LxsgT5gJxAjxiUz1TjeMGp).
+
+**Read.** The note, "A step of N together with its conjugate" and "Two levels whose steps are
+in a good ratio". Lean: `fair_order_pq_of_conj_all` in `Paths/FairOrderPQConj.lean` (a second
+jump that is the first moved by one register, for each change of register among the moves);
+`fair_order_pq_of_conj_pow` in `Paths/FairOrderPQArc.lean` (moved by any number of registers,
+with one size of change of register). The sizes 2, 3, 5 and 7 are on paper, with the orders
+tested by `scripts/fair_pq_two_levels.py`.
+
+**Question.** A snake on 11 notes in five registers passes every register in every note. How
+many jumps has it, and how many in each of its two registers?
+*Answer: 10, one between each note and the next, and 5 in each, since they come in turn.*
+
+## Step 9. Very many notes: a grid cut into bricks
+
+**Idea.** For the moves n and c alone, and from them for every choice of moves, a proof on paper
+gives a tour with few enough jumps for every number of notes from some size on: for five
+registers, from a number with 97 digits. It jumps in three neighbouring registers only. With so
+many notes, the three sizes of jump there are in no simple relation: no sum of a few jumps of
+these sizes, up and down, comes back to the note it started from. So the notes within reach of
+one note by a few such jumps lie like the points of a grid with three directions, one for each
+of the three registers. The proof cuts all the notes into boxes of this grid, and each box into
+bricks with sides of 3 to 6 notes. A table holds a loop through every sound of a brick, for each
+way its faces may touch other bricks; two loops of bricks that touch are joined into one, and
+bricks joined one after the other, along a tree as in step 7, leave one loop through every
+sound. It has at most four jumps for every three notes, the share of a tree of squares.
+
+This is a proof on paper, not in Lean. The table of loops is checked by program, and whole tours
+are built by program for two sizes far below the bound (4,000,081 notes in five registers,
+4,500,211 in eleven). The step that cuts the notes into boxes is the one that asks for so many
+notes, and nothing was done to make that number small. Between the tables of step 7 and that
+number, the question is open, apart from the sizes of step 8.
+
+**Play.** Nothing new at this size. On seven notes, play a brick's worth of a grid with two
+directions: from C low, a jump in the low register and a jump in the middle one in either order
+lead to F; the square of step 7 is the loop round these four notes.
+
+**Read.** [`../problems/gillibert-large-p.md`](../problems/gillibert-large-p.md), which can be
+read alone: "Three layers" for the grid, "Bricks" for the table, "What was checked by program".
+Program: `scripts/fair_pq_bricks.py`.
+
+**Question.** Why does the grid picture need many notes? Take seven notes in three registers,
+with jumps of 1, 2 and 4 notes: find two different ways of jumping that end on the same note.
+*Answer: for instance two jumps of 1 and one jump of 2: on seven notes the grid folds onto
+itself at once. With very many notes no short list of jumps does that.*
