@@ -6,7 +6,7 @@ public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
-public import MusicConjectures.Paths.SmallCyclicLayers
+public import MusicConjectures.Paths.ThreeLayersSmall
 
 /-!
 # Eight neighbours: six families of steps
@@ -15,7 +15,7 @@ The first: the steps split into two parts that each generate the group. The seco
 all round. The third: the multiples of one step have index 2, 3 or 4, and the others generate a
 subgroup of even index that is not too small. The fourth: the same with index 3 and any subgroup
 other than the whole group. The fifth: the index of the multiples of one step is not larger than the
-odd index of the subgroup. The sixth: the others generate a cyclic subgroup with few elements.
+odd index of the subgroup. The sixth: the others generate a subgroup with few elements.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -59,13 +59,17 @@ One of the three cycles then joins the `n` tours by itself (`OneJoins.lean`). Fo
 elements are enough. On 60 notes, the steps 2, 3, 6 and 9 are such a set, with 2 as `y`: its
 multiples are the even notes, and the others generate the 20 multiples of 3.
 
-**`EightSteps.isHamiltonDecomposableInto_of_small_cyclic`**: the six other steps generate a cyclic
-subgroup `H` with 18 elements or fewer, of index `m ≥ 2`, and the multiples of `y` have an index of
-at most `3 m - 2`. The exchanges come from a search, for layers of 7 to 18 places, and the kernel
-checks them; a pattern of two gaps can be repeated, so that a finite list serves any number of
-layers (`LayerBasesMany.lean`, `ThreeLayers.lean`, `SmallCyclicLayers.lean`). One case is left out:
-`m` is odd, and a subgroup of index 2 holds `y` and none of the six. On 24 notes, the steps 2, 3, 6
-and 9 are such a set, with 2 as `y`: `H` is the 8 multiples of 3.
+**`EightSteps.isHamiltonDecomposableInto_of_small`**: the six other steps generate a subgroup `H`
+with 18 elements or fewer, of index `m ≥ 2`, and none of the six is its own opposite. The multiples
+of `y` have an index of at most `3 m - 2`. The exchanges come from a search, for each group with 18
+elements or fewer, and the kernel checks them; a pattern of two gaps can be repeated, so that a
+finite list serves any number of layers (`LayerBasesMany.lean`, `ThreeLayers.lean`,
+`ThreeLayersGroup.lean`, `ThreeLayersSmall.lean`). One case is left out: `m` is odd, and a subgroup
+of index 2 holds `y` and none of the six. On 24 notes, the steps 2, 3, 6 and 9 are such a set, with
+2 as `y`: `H` is the 8 multiples of 3. With pairs `(i, j)`, `i` modulo 3 and `j` modulo 6, so are
+the steps (0, 1), (0, 2), (1, 0) and (1, 2), with (0, 1) as `y`: `H` has 9 elements, and none of
+them generates it. `isHamiltonDecomposableInto_of_small_cyclic` is the case of a cyclic `H`, where
+six steps never have one that is its own opposite.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
@@ -196,10 +200,28 @@ theorem closure_insert_rest [DecidableEq A] {S : Finset A}
     · exact neg_mem hy'
   · exact AddSubgroup.subset_closure (Or.inr (Finset.mem_coe.2 (Finset.mem_sdiff.2 ⟨hx, h⟩)))
 
-/-- **Eight neighbours, the six other steps generate a small cyclic subgroup.** It has 18 elements
-or fewer, and index `m ≥ 2`. The multiples of `y` have an index of at most `3 m - 2`. If `m` is odd,
-a subgroup of index 2 that holds `y` holds one of the six too. The graph splits into four Hamilton
-cycles. -/
+/-- **Eight neighbours, the six other steps generate a small subgroup.** It has 18 elements or
+fewer, and index `m ≥ 2`; none of the six is its own opposite. The multiples of `y` have an index of
+at most `3 m - 2`. If `m` is odd, a subgroup of index 2 that holds `y` holds one of the six too. The
+graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_small [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (ne : y ≠ -y)
+    (own : ∀ x ∈ S \ {y, -y}, x + x ≠ 0)
+    (size : Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) ≤ 18)
+    (top : AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) ≠ ⊤)
+    (few : (AddSubgroup.zmultiples y).index ≤
+      3 * (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index - 2)
+    (par : Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index →
+      ∀ K : AddSubgroup A, K.index = 2 → y ∈ K → ∃ t ∈ S \ {y, -y}, t ∈ K) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LayerStages.isHamiltonDecomposableInto_of_small_layers_three six own negL rfl
+    (closure_insert_rest gen y) size (mt AddSubgroup.index_eq_one.1 top) few par
+
+/-- **Eight neighbours, the six other steps generate a small cyclic subgroup.** None of the six can
+be its own opposite then. -/
 theorem isHamiltonDecomposableInto_of_small_cyclic [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (ne : y ≠ -y)
@@ -212,9 +234,9 @@ theorem isHamiltonDecomposableInto_of_small_cyclic [DecidableEq A] {S : Finset A
       ∀ K : AddSubgroup A, K.index = 2 → y ∈ K → ∃ t ∈ S \ {y, -y}, t ∈ K) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   obtain ⟨six, zeroL, negL, -⟩ := rest eight zero neg hy ne
-  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
-  exact LayerStages.isHamiltonDecomposableInto_of_small_cyclic_layers six zeroL negL rfl
-    (closure_insert_rest gen y) size (mt AddSubgroup.index_eq_one.1 top) few par
+  exact isHamiltonDecomposableInto_of_small eight zero neg gen hy ne
+    (LayerStages.add_self_ne_zero_of_cyclic six zeroL negL fun _ hx =>
+      AddSubgroup.subset_closure hx) size top few par
 
 /-- **Eight neighbours, one step goes all round.** The multiples of `y` are the whole group. The
 graph splits into four Hamilton cycles, whatever the other steps. -/

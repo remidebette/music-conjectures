@@ -27,6 +27,38 @@ open SimpleGraph Layers ColourSwitch
 
 /-! ### The numbers of the places -/
 
+/-- **The places of a product**: the number `u N' + v` for the pair of the places `u` and `v`. -/
+theorem Coding.prod {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] {N N' : ℕ}
+    {add add' : ℕ → ℕ → ℕ} {c : ℕ → T} {c' : ℕ → T'} (h : Coding T N add c)
+    (h' : Coding T' N' add' c') :
+    Coding (T × T') (N * N') (fun a b => add (a / N') (b / N') * N' + add' (a % N') (b % N'))
+      fun a => (c (a / N'), c' (a % N')) := by
+  obtain ⟨z, hz, -⟩ := h'.surj 0
+  have hN : 0 < N' := by omega
+  have low : ∀ u v, v < N' → (u * N' + v) / N' = u ∧ (u * N' + v) % N' = v := fun u v hv => by
+    constructor
+    · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hN, Nat.div_eq_of_lt hv, Nat.zero_add]
+    · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hv]
+  have lt : ∀ u v, u < N → v < N' → u * N' + v < N * N' := fun u v hu hv => by
+    calc u * N' + v < u * N' + N' := by omega
+      _ = (u + 1) * N' := by ring
+      _ ≤ N * N' := Nat.mul_le_mul_right N' hu
+  constructor
+  · exact fun a b => lt _ _ (h.lt _ _) (h'.lt _ _)
+  · intro a b
+    obtain ⟨h1, h2⟩ := low (add (a / N') (b / N')) _ (h'.lt (a % N') (b % N'))
+    simp only [h1, h2, Prod.mk_add_mk, h.map_add, h'.map_add]
+  · intro a b ha hb e
+    obtain ⟨h1, h2⟩ := Prod.mk.inj e
+    have h1 := h.inj (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at ha))
+      (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at hb)) h1
+    have h2 := h'.inj (Nat.mod_lt _ hN) (Nat.mod_lt _ hN) h2
+    rw [← Nat.div_add_mod a N', ← Nat.div_add_mod b N', h1, h2]
+  · rintro ⟨u, v⟩
+    obtain ⟨a, ha, rfl⟩ := h.surj u
+    obtain ⟨b, hb, rfl⟩ := h'.surj v
+    exact ⟨a * N' + b, lt _ _ ha hb, by rw [(low a b hb).1, (low a b hb).2]⟩
+
 /-- The sum of two places, as numbers. -/
 def addPair (k M a b : ℕ) : ℕ := (a / M + b / M) % k * M + (a % M + b % M) % M
 
@@ -34,36 +66,28 @@ def addPair (k M a b : ℕ) : ℕ := (a / M + b / M) % k * M + (a % M + b % M) %
 def place (k M a : ℕ) : ZMod k × ZMod M := ((a / M : ℕ), (a % M : ℕ))
 
 theorem coding_pair (k M : ℕ) [NeZero k] [NeZero M] :
-    Coding (ZMod k × ZMod M) (k * M) (addPair k M) (place k M) := by
-  have hk := Nat.pos_of_ne_zero (NeZero.ne k)
-  have hM := Nat.pos_of_ne_zero (NeZero.ne M)
-  have low : ∀ u v, v < M → (u * M + v) / M = u ∧ (u * M + v) % M = v := fun u v hv => by
-    constructor
-    · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hM, Nat.div_eq_of_lt hv, Nat.zero_add]
-    · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hv]
-  have lt : ∀ u v, u < k → v < M → u * M + v < k * M := fun u v hu hv => by
-    calc u * M + v < u * M + M := by omega
-      _ = (u + 1) * M := by ring
-      _ ≤ k * M := Nat.mul_le_mul_right M hu
-  constructor
-  · exact fun a b => lt _ _ (Nat.mod_lt _ hk) (Nat.mod_lt _ hM)
-  · intro a b
-    obtain ⟨h1, h2⟩ := low ((a / M + b / M) % k) _ (Nat.mod_lt (a % M + b % M) hM)
-    simp only [place, addPair, h1, h2, Prod.mk_add_mk, ZMod.natCast_mod, Nat.cast_add]
-  · intro a b ha hb h
-    obtain ⟨h1, h2⟩ := Prod.mk.inj h
-    have h1 := (ZMod.natCast_eq_natCast_iff' _ _ k).1 h1
-    have h2 := (ZMod.natCast_eq_natCast_iff' _ _ M).1 h2
-    rw [Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at ha)),
-      Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at hb))] at h1
-    rw [Nat.mod_mod, Nat.mod_mod] at h2
-    rw [← Nat.div_add_mod a M, ← Nat.div_add_mod b M, h1, h2]
-  · rintro ⟨u, v⟩
-    refine ⟨u.val * M + v.val, lt _ _ (ZMod.val_lt u) (ZMod.val_lt v), ?_⟩
-    obtain ⟨h1, h2⟩ := low u.val _ (ZMod.val_lt v)
-    simp only [place, h1, h2, ZMod.natCast_zmod_val]
+    Coding (ZMod k × ZMod M) (k * M) (addPair k M) (place k M) :=
+  (coding_zmod k).prod (coding_zmod M)
 
 /-! ### Automorphisms -/
+
+/-- **An isomorphism of the layer renames the places**, for any set of steps. -/
+theorem exists_iso_addEquiv_set {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] {x : ℕ}
+    (f : T ≃+ T') {S : Set T} {S' : Set T'} {s : T} {s' : T'}
+    (h : ∀ d, (f d ∈ S' ∨ -f d ∈ S') ↔ (d ∈ S ∨ -d ∈ S)) (hs : f s = s') :
+    Nonempty ((flat (circulantGraph S) x ⊔ steep (Equiv.addRight s) x) ≃g
+      (flat (circulantGraph S') x ⊔ steep (Equiv.addRight s') x)) := by
+  have cancel : ∀ {a b : T}, f a = f b ↔ a = b := f.injective.eq_iff
+  refine ⟨⟨(Equiv.refl (Fin x)).prodCongr f.toEquiv, ?_⟩⟩
+  rintro ⟨i, t⟩ ⟨j, t'⟩
+  have e : ∀ a b : T, f a = f b + s' ↔ a = b + s := fun a b => by rw [← hs, ← map_add, cancel]
+  have c : (circulantGraph S').Adj (f t) (f t') ↔ (circulantGraph S).Adj t t' := by
+    have k := h (t - t')
+    rw [map_sub, neg_sub, neg_sub] at k
+    simp only [circulantGraph, fromRel_adj, ne_eq, cancel, k]
+  simp only [sup_adj, flat, steep, fromRel_adj, Up, Equiv.prodCongr_apply, Prod.map_apply,
+    Equiv.refl_apply, AddEquiv.toEquiv_eq_coe, EquivLike.coe_coe, Equiv.coe_addRight, ne_eq,
+    Prod.mk.injEq, c, cancel, e]
 
 /-- An automorphism of the layer renames the notes, layer by layer. -/
 theorem exists_iso_addEquiv {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] {x : ℕ} (f : T ≃+ T')
@@ -71,42 +95,32 @@ theorem exists_iso_addEquiv {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] {x
     (hs : f s = s') :
     Nonempty ((flat (circulantGraph {p, q}) x ⊔ steep (Equiv.addRight s) x) ≃g
       (flat (circulantGraph {p', q'}) x ⊔ steep (Equiv.addRight s') x)) := by
-  have cancel : ∀ {a b : T}, f a = f b ↔ a = b := f.injective.eq_iff
   have one : ∀ {d e : T} {e' : T'}, f e = e' ∨ f e = -e' →
       ((f d = e' ∨ -f d = e') ↔ (d = e ∨ -d = e)) := by
     rintro d e e' (h | h)
-    · rw [← h, ← map_neg, cancel, cancel]
+    · rw [← h, ← map_neg, f.injective.eq_iff, f.injective.eq_iff]
     · have h : e' = f (-e) := by rw [map_neg, h, neg_neg]
-      rw [h, ← map_neg, cancel, cancel, neg_inj, or_comm, neg_eq_iff_eq_neg]
-  refine ⟨⟨(Equiv.refl (Fin x)).prodCongr f.toEquiv, ?_⟩⟩
-  rintro ⟨i, t⟩ ⟨j, t'⟩
-  have e : ∀ a b : T, f a = f b + s' ↔ a = b + s := fun a b => by rw [← hs, ← map_add, cancel]
-  have c : (circulantGraph {p', q'}).Adj (f t) (f t') ↔ (circulantGraph {p, q}).Adj t t' := by
-    have k1 := one (d := t - t') hp
-    have k2 := one (d := t - t') hq
-    rw [map_sub, neg_sub, neg_sub] at k1 k2
-    simp only [circulantGraph, fromRel_adj, ne_eq, cancel, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-    rw [or_or_or_comm, k1, k2, or_or_or_comm]
-  have k : ∀ t, f.toEquiv t = f t := fun _ => rfl
-  simp only [sup_adj, flat, steep, fromRel_adj, Up, Equiv.prodCongr_apply, Prod.map_apply,
-    Equiv.refl_apply, k, Equiv.coe_addRight, ne_eq, Prod.mk.injEq, c, cancel, e]
+      rw [h, ← map_neg, f.injective.eq_iff, f.injective.eq_iff, neg_inj, or_comm,
+        neg_eq_iff_eq_neg]
+  refine exists_iso_addEquiv_set f (fun d => ?_) hs
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  rw [or_or_or_comm, one hp, one hq, or_or_or_comm]
 
 /-- The list of the images of the places is an automorphism. -/
-def isAut (k M : ℕ) (f : List ℕ) : Bool :=
-  (List.range (k * M)).all fun a => decide (f.getD a 0 < k * M) && (List.range (k * M)).all fun b =>
-    f.getD (addPair k M a b) 0 == addPair k M (f.getD a 0) (f.getD b 0) &&
+def isAutIn (N : ℕ) (add : ℕ → ℕ → ℕ) (f : List ℕ) : Bool :=
+  (List.range N).all fun a => decide (f.getD a 0 < N) && (List.range N).all fun b =>
+    f.getD (add a b) 0 == add (f.getD a 0) (f.getD b 0) &&
       (a == b || f.getD a 0 != f.getD b 0)
 
-theorem exists_aut {k M : ℕ} [NeZero k] [NeZero M] {f : List ℕ} (h : isAut k M f = true) :
-    ∃ φ : (ZMod k × ZMod M) ≃+ (ZMod k × ZMod M),
-      ∀ a < k * M, φ (place k M a) = place k M (f.getD a 0) := by
-  have hc := coding_pair k M
-  simp only [isAut, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq,
+theorem exists_autIn {T : Type*} [AddCommGroup T] {N : ℕ} {add : ℕ → ℕ → ℕ} {c : ℕ → T}
+    (hc : Coding T N add c) {f : List ℕ} (h : isAutIn N add f = true) :
+    ∃ φ : T ≃+ T, ∀ a < N, φ (c a) = c (f.getD a 0) := by
+  simp only [isAutIn, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq,
     beq_iff_eq, Bool.or_eq_true, bne_iff_ne] at h
   choose idx i1 i2 using hc.surj
-  have i3 : ∀ a < k * M, idx (place k M a) = a := fun a ha => hc.inj (i1 _) ha (i2 _)
-  let φ : ZMod k × ZMod M → ZMod k × ZMod M := fun t => place k M (f.getD (idx t) 0)
+  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hc.card]; have := i1 0; omega)
+  have i3 : ∀ a < N, idx (c a) = a := fun a ha => hc.inj (i1 _) ha (i2 _)
+  let φ : T → T := fun t => c (f.getD (idx t) 0)
   have inj : Function.Injective φ := by
     intro t t' e
     have e := hc.inj (h _ (i1 t)).1 (h _ (i1 t')).1 e
@@ -115,61 +129,72 @@ theorem exists_aut {k M : ℕ} [NeZero k] [NeZero M] {f : List ℕ} (h : isAut k
     · exact absurd e e'
   have add : ∀ t t', φ (t + t') = φ t + φ t' := by
     intro t t'
-    have e : idx (t + t') = addPair k M (idx t) (idx t') :=
+    have e : idx (t + t') = add (idx t) (idx t') :=
       hc.inj (i1 _) (hc.lt _ _) (by rw [i2, hc.map_add, i2, i2])
     simp only [φ, e, ((h _ (i1 t)).2 _ (i1 t')).1, hc.map_add]
   refine ⟨AddEquiv.ofBijective (AddMonoidHom.mk' φ add) (Finite.injective_iff_bijective.1 inj),
     fun a ha => ?_⟩
-  change place k M (f.getD (idx (place k M a)) 0) = _
+  change c (f.getD (idx (c a)) 0) = _
   rw [i3 a ha]
+
+/-- The same for a product of two note clocks. -/
+abbrev isAut (k M : ℕ) (f : List ℕ) : Bool := isAutIn (k * M) (addPair k M) f
 
 /-! ### Subgroups -/
 
 /-- The places of the list are closed under addition, and not all places. -/
-def isPart (k M : ℕ) (S : List ℕ) : Bool :=
-  S.contains 0 && (S.all fun a => S.all fun b => S.contains (addPair k M a b)) &&
-    (S.all fun a => decide (a < k * M)) && (List.range (k * M)).any fun a => !S.contains a
+def isPartIn (N : ℕ) (add : ℕ → ℕ → ℕ) (S : List ℕ) : Bool :=
+  S.contains 0 && (S.all fun a => S.all fun b => S.contains (add a b)) &&
+    (S.all fun a => decide (a < N)) && (List.range N).any fun a => !S.contains a
 
-theorem closure_ne_top {k M : ℕ} [NeZero k] [NeZero M] {S : List ℕ} (h : isPart k M S = true)
-    {a b : ℕ} (ha : a ∈ S) (hb : b ∈ S) :
-    AddSubgroup.closure {place k M a, place k M b} ≠ ⊤ := by
-  have hc := coding_pair k M
-  simp only [isPart, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.contains_iff_mem,
-    decide_eq_true_eq, List.mem_range, Bool.not_eq_true'] at h
+/-- Such a list is a subgroup other than the whole group. -/
+theorem exists_partIn {T : Type*} [AddCommGroup T] {N : ℕ} {add : ℕ → ℕ → ℕ} {c : ℕ → T}
+    (hc : Coding T N add c) (c0 : c 0 = 0) {S : List ℕ} (h : isPartIn N add S = true) :
+    ∃ G : AddSubgroup T, G ≠ ⊤ ∧ ∀ a < N, c a ∈ G ↔ a ∈ S := by
+  simp only [isPartIn, Bool.and_eq_true, List.all_eq_true, List.any_eq_true,
+    List.contains_iff_mem, decide_eq_true_eq, List.mem_range, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨h0, hadd⟩, hlt⟩, w, hw, hw'⟩ := h
-  have mem_add : ∀ {t t'}, (∃ a ∈ S, place k M a = t) → (∃ a ∈ S, place k M a = t') →
-      ∃ a ∈ S, place k M a = t + t' := by
+  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hc.card]; omega)
+  have mem_add : ∀ {t t'}, (∃ a ∈ S, c a = t) → (∃ a ∈ S, c a = t') → ∃ a ∈ S, c a = t + t' := by
     rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
     exact ⟨_, hadd a ha b hb, hc.map_add a b⟩
-  have zero : ∃ a ∈ S, place k M a = 0 := ⟨0, h0, by simp [place]⟩
-  let G : AddSubgroup (ZMod k × ZMod M) :=
-    { carrier := {t | ∃ a ∈ S, place k M a = t}
+  let G : AddSubgroup T :=
+    { carrier := {t | ∃ a ∈ S, c a = t}
       add_mem' := mem_add
-      zero_mem' := zero
+      zero_mem' := ⟨0, h0, c0⟩
       neg_mem' := by
         intro t ht
-        have mul : ∀ n : ℕ, ∃ a ∈ S, place k M a = n • t := by
+        have mul : ∀ n : ℕ, ∃ a ∈ S, c a = n • t := by
           intro n
           induction n with
-          | zero => simpa using zero
+          | zero => simpa using ⟨0, h0, c0⟩
           | succ n ih => rw [succ_nsmul]; exact mem_add ih ht
         have e : -t = (addOrderOf t - 1) • t := by
           rw [neg_eq_iff_add_eq_zero, ← succ_nsmul',
             Nat.sub_add_cancel (addOrderOf_pos t), addOrderOf_nsmul_eq_zero]
-        change ∃ a ∈ S, place k M a = -t
+        change ∃ a ∈ S, c a = -t
         rw [e]; exact mul _ }
-  intro htop
-  have h1 : AddSubgroup.closure {place k M a, place k M b} ≤ G := by
-    rw [AddSubgroup.closure_le]
-    rintro t (rfl | rfl)
-    exacts [⟨a, ha, rfl⟩, ⟨b, hb, rfl⟩]
-  rw [htop] at h1
-  obtain ⟨a', ha', e⟩ := h1 (AddSubgroup.mem_top (place k M w))
-  have := hc.inj (hlt a' ha') hw e
-  subst this
-  have := List.contains_iff_mem.2 ha'
+  have mem : ∀ a < N, c a ∈ G ↔ a ∈ S := fun a ha =>
+    ⟨fun ⟨b, hb, e⟩ => hc.inj (hlt b hb) ha e ▸ hb, fun h => ⟨a, h, rfl⟩⟩
+  refine ⟨G, fun top => ?_, mem⟩
+  have := List.contains_iff_mem.2 ((mem w hw).1 (top ▸ AddSubgroup.mem_top _))
   rw [hw'] at this
   cases this
+
+/-- The same for a product of two note clocks. -/
+abbrev isPart (k M : ℕ) (S : List ℕ) : Bool := isPartIn (k * M) (addPair k M) S
+
+theorem closure_ne_top {k M : ℕ} [NeZero k] [NeZero M] {S : List ℕ} (h : isPart k M S = true)
+    {a b : ℕ} (ha : a ∈ S) (hb : b ∈ S) :
+    AddSubgroup.closure {place k M a, place k M b} ≠ ⊤ := by
+  obtain ⟨G, top, mem⟩ := exists_partIn (coding_pair k M) (by simp [place]) h
+  have lt : ∀ a ∈ S, a < k * M := fun a ha => by
+    simp only [isPart, isPartIn, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+    exact h.1.2 a ha
+  refine fun e => top ?_
+  rw [eq_top_iff, ← e, AddSubgroup.closure_le]
+  rintro t (rfl | rfl)
+  exacts [(mem a (lt a ha)).2 ha, (mem b (lt b hb)).2 hb]
 
 /-! ### The table -/
 
@@ -237,7 +262,7 @@ theorem settlesPair_of {k M : ℕ} [NeZero k] [NeZero M] {A B : List (List ℕ)}
     obtain ⟨K, hK, h⟩ := List.any_eq_true.1 h
     simp only [servesPair, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Bool.or_eq_true] at h
     obtain ⟨⟨⟨⟨e1, e2⟩, e3⟩, e4⟩, e5⟩ := h
-    obtain ⟨φ, hφ⟩ := exists_aut (List.all_eq_true.1 hA f hf)
+    obtain ⟨φ, hφ⟩ := exists_autIn hc (List.all_eq_true.1 hA f hf)
     have ok := hL K hK
     have l2 := ok.2.1
     have hc' : Coding (ZMod k × ZMod M) K.N (addPair k M) (place k M) := by rw [e4]; exact hc
