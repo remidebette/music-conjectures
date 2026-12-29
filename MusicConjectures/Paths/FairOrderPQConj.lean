@@ -47,14 +47,15 @@ section Line
 variable {φ : G →* Multiplicative (ZMod q)} [hq : Fact q.Prime]
 
 /-- The sum over `K` rows of `b + 1` terms, each row ending with `A` or `B` in turn. -/
-private theorem sum_rows {s : ℕ → ℕ} {b A B C : ℕ} (hC : ∀ k, ∀ j < b, s (k * (b + 1) + j) = C)
-    (K : ℕ) (hAB : ∀ k < K, s (k * (b + 1) + b) = if k % 2 = 0 then A else B) :
+theorem sum_rows {s : ℕ → ℕ} {b A B C : ℕ} (K : ℕ)
+    (hC : ∀ k < K, ∀ j < b, s (k * (b + 1) + j) = C)
+    (hAB : ∀ k < K, s (k * (b + 1) + b) = if k % 2 = 0 then A else B) :
     ∑ i ∈ range (K * (b + 1)), s i = K * b * C + (K + 1) / 2 * A + K / 2 * B := by
   induction K with
   | zero => simp
   | succ K ih =>
-    rw [Nat.succ_mul, sum_range_add, ih fun k hk => hAB k (by omega), sum_range_succ,
-      sum_congr rfl fun j hj => hC K j (mem_range.1 hj), hAB K (by omega), sum_const, card_range,
+    rw [Nat.succ_mul, sum_range_add, ih (fun k hk => hC k (by omega)) fun k hk => hAB k (by omega),
+      sum_range_succ, sum_congr rfl fun j hj => hC K (by omega) j (mem_range.1 hj), hAB K (by omega), sum_const, card_range,
       smul_eq_mul]
     rcases Nat.mod_two_eq_zero_or_one K with h | h
     · have h1 : (K + 1 + 1) / 2 = (K + 1) / 2 + 1 := by omega
@@ -147,30 +148,43 @@ theorem IsPQ.exists_path_snake (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) 
   obtain ⟨m, hm⟩ : ∃ m, p = 2 * m + 1 := ⟨p / 2, by omega⟩
   have hlen : Fintype.card G - 1 = (p - 1) * (b + 1) + b := by
     rw [h.card, hb, hm, Nat.add_sub_cancel, Nat.succ_mul]; omega
-  rw [hlen, sum_range_add, sum_rows hC _ hAB, sum_congr rfl fun j hj => hC _ j (mem_range.1 hj),
+  rw [hlen, sum_range_add, sum_rows _ (fun k _ => hC k) hAB, sum_congr rfl fun j hj => hC _ j (mem_range.1 hj),
     sum_const, card_range, smul_eq_mul, hb, hm, Nat.add_sub_cancel, Nat.add_sub_cancel,
     show (2 * m + 1) / 2 = m by omega, show 2 * m / 2 = m by omega]
   ring
 
-/-- **The mixture, with two classes of the kernel.** All the elements of `S` outside the kernel lie
-in one subgroup of order `q`, and `S` has an element outside the kernel and one other than `1` in
-it. Suppose that for every weighting `F` of the colours that is at most `0` along every Hamiltonian
-path, and every `c` in `S` outside the kernel, there are steps `n` and `n'` in the kernel with
-`α (F n + F n') + β F c ≤ 0` for some `α ≥ 0` and `β > 0` with `α (q - 1) ≤ β`. Then `mulCayley S`
-has a fair traversal.
+/-- At most `(q - 1) / 2` colours lie in one subgroup of order `q`. -/
+theorem IsPQ.two_mul_card_outColours (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    (S : Finset G) (H : Subgroup G) (hH : Nat.card H = q) (hSH : ∀ s ∈ S, φ s ≠ 1 → s ∈ H) :
+    2 * (outColours φ S).card + 1 ≤ q := by
+  have hself : ∀ g : G, g ∈ ({g, g⁻¹} : Finset G) := fun g => mem_insert_self _ _
+  have hOS : outColours φ S ⊆ colours S := outColours_subset
+  have hO : ∀ c ∈ outColours φ S, ∀ x ∈ c, φ x ≠ 1 := fun c hc x hx => map_ne_one_of_mem hc hx
+  have := two_mul_card_colours h hp hp2 hq2 hOS H (fun c hc x hx => by
+      obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 (hOS hc)
+      have hgH := hSH g hg (hO _ hc g (hself g))
+      simp only [mem_insert, mem_singleton] at hx
+      rcases hx with rfl | rfl
+      · exact hgH
+      · exact H.inv_mem hgH) {1}
+    (by simp [one_mem]) (fun c hc x hx => by
+      rw [mem_singleton]; rintro rfl; exact one_notMem_colour (hOS hc) hx)
+  rwa [hH, card_singleton] at this
 
-`IsPQ.fair_of_pairs` asks for such an inequality for every step of the kernel; here one pair for
-each `c` is enough. If the total of `F` outside the kernel is positive, the paths that walk the
-cosets of the kernel make `F` negative at every colour of the kernel, so `F n` and `F n'` are at
-least the total of `F` there. -/
-theorem IsPQ.fair_of_pair_sums (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
-    (S : Finset G) (H : Subgroup G) (hH : Nat.card H = q) (hSH : ∀ s ∈ S, φ s ≠ 1 → s ∈ H)
-    (hout : ∃ s ∈ S, φ s ≠ 1) (hin : ∃ s ∈ S, φ s = 1 ∧ s ≠ 1)
-    (hpair : ∀ F : Finset G → ℚ, (∀ w, IsCosetPath (steps (S : Set G)) ⊤ w →
+/-- **The mixture.** `S` has an element outside the kernel and one other than `1` in it. Let `F` be a
+weighting of the colours that is at most `0` along every Hamiltonian path. If every such `F` that is
+at most `0` at the colours of the kernel, with a positive total outside it, has total at most `0`,
+then `mulCayley S` has a fair traversal.
+
+The paths that walk the cosets of the kernel (`IsPQ.exists_path_ker`) give the rest: they are enough
+when the total outside the kernel is at most `0`, and otherwise they make `F` at most `0` at every
+colour of the kernel. -/
+theorem IsPQ.fair_of_ker_nonpos (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    (S : Finset G) (hout : ∃ s ∈ S, φ s ≠ 1) (hin : ∃ s ∈ S, φ s = 1 ∧ s ≠ 1)
+    (hmain : ∀ F : Finset G → ℚ, (∀ w, IsCosetPath (steps (S : Set G)) ⊤ w →
       ∑ x ∈ colours S, (cnt x w (Fintype.card G - 1) : ℚ) * F x ≤ 0) →
-      ∀ c ∈ S, φ c ≠ 1 → ∃ n n', n ∈ steps (S : Set G) ∧ φ n = 1 ∧ n' ∈ steps (S : Set G) ∧
-        φ n' = 1 ∧ ∃ α β : ℚ, 0 ≤ α ∧ 0 < β ∧ α * (q - 1) ≤ β ∧
-          α * (F {n, n⁻¹} + F {n', n'⁻¹}) + β * F {c, c⁻¹} ≤ 0) :
+      (∀ m ∈ kerColours φ S, F m ≤ 0) → 0 < ∑ c ∈ outColours φ S, F c →
+        ∑ m ∈ kerColours φ S, F m + ∑ c ∈ outColours φ S, F c ≤ 0) :
     ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → G)
       (P : ∀ i, (SimpleGraph.mulCayley (S : Set G)).Walk (a i) (b i)),
       (∀ i, (P i).IsHamiltonian) ∧
@@ -193,23 +207,11 @@ theorem IsPQ.fair_of_pair_sums (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) 
   have hM : ∀ c ∈ kerColours φ S, ∀ x ∈ c, φ x = 1 := fun c hc x hx => map_eq_one_of_mem hc hx
   have hMmem : ∀ n ∈ steps (S : Set G), φ n = 1 → ({n, n⁻¹} : Finset G) ∈ kerColours φ S :=
     fun n hnS hn => mem_filter.2 ⟨pair_mem_colours hnS, fun h1 => h1 n (hself n) hn⟩
-  have hOcard : 2 * (outColours φ S).card + 1 ≤ q := by
-    have := two_mul_card_colours h hp hp2 hq2 hOS H (fun c hc x hx => by
-        obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 (hOS hc)
-        have hgH := hSH g hg (hO _ hc g (hself g))
-        simp only [mem_insert, mem_singleton] at hx
-        rcases hx with rfl | rfl
-        · exact hgH
-        · exact H.inv_mem hgH) {1}
-      (by simp [one_mem]) (fun c hc x hx => by
-        rw [mem_singleton]; rintro rfl; exact one_notMem_colour (hOS hc) hx)
-    rwa [hH, card_singleton] at this
   set O := outColours φ S
   set M := kerColours φ S
   have hq3 : (3 : ℚ) ≤ q := by exact_mod_cast (lt_of_le_of_ne hq.1.two_le hq2.symm : 2 < q)
   have hp3 : (3 : ℚ) ≤ p := by exact_mod_cast (lt_of_le_of_ne hp.two_le hp2.symm : 2 < p)
   have hM' : 2 * (M.card : ℚ) + 1 ≤ p := by exact_mod_cast hMcard
-  have hO' : 2 * (O.card : ℚ) + 1 ≤ q := by exact_mod_cast hOcard
   have hO1' : (1 : ℚ) ≤ O.card := by exact_mod_cast hO1
   have hK : (0 : ℚ) < O.card * (q * (p - 1)) :=
     mul_pos (by linarith) (mul_pos (by linarith) (by linarith))
@@ -237,30 +239,68 @@ theorem IsPQ.fair_of_pair_sums (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) 
       rw [card_singleton, sum_singleton, Nat.cast_one, one_mul] at h1
       have h2 : 0 < ((q : ℚ) - 1) * ∑ c ∈ O, F c := mul_pos (by linarith) hY
       exact (nonpos_of_mul_nonpos_right (by linarith) hK)
-    have hX : ∑ m ∈ M, F m ≤ 0 := sum_nonpos hneg
-    have hsingle : ∀ m ∈ M, ∑ m ∈ M, F m ≤ F m := fun m hm => by
-      rw [← add_sum_erase _ _ hm]
-      have := sum_nonpos fun m' (hm' : m' ∈ M.erase m) => hneg m' (mem_of_mem_erase hm')
-      linarith
-    -- the given inequality, for each class outside the kernel
-    have hline : ∀ c ∈ O, 2 * ∑ m ∈ M, F m + (q - 1) * F c ≤ 0 := by
-      intro c hc
-      obtain ⟨s, hsS, -, rfl⟩ := mem_colours.1 (hOS hc)
-      obtain ⟨n, n', hnS, hn, hnS', hn', α, β, hα, hβ, hαβ, h1⟩ :=
-        hpair F hno s hsS (hO _ hc s (hself s))
-      have h2 := mul_le_mul_of_nonneg_left
-        (add_le_add (hsingle _ (hMmem n hnS hn)) (hsingle _ (hMmem n' hnS' hn'))) hα
-      have h3 := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hαβ) hX
-      have h4 := mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℚ) ≤ q - 1)
-        ((add_le_add_left h2 (β * F {s, s⁻¹})).trans h1)
-      refine nonpos_of_mul_nonpos_right (a := β) ?_ hβ
-      linarith
-    have h1 := sum_nonpos hline
-    rw [sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum] at h1
-    have h2 := mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℚ) ≤ q - 1 - 2 * O.card) hX
-    have h3 := mul_pos (by linarith : (0 : ℚ) < q - 1)
-      (by linarith : 0 < ∑ m ∈ M, F m + ∑ c ∈ O, F c)
+    exact absurd (hmain F hno hneg hY) (not_le.2 (by linarith))
+
+/-- **The mixture, with two classes of the kernel.** All the elements of `S` outside the kernel lie
+in one subgroup of order `q`, and `S` has an element outside the kernel and one other than `1` in
+it. Suppose that for every weighting `F` of the colours that is at most `0` along every Hamiltonian
+path, and every `c` in `S` outside the kernel, there are steps `n` and `n'` in the kernel with
+`α (F n + F n') + β F c ≤ 0` for some `α ≥ 0` and `β > 0` with `α (q - 1) ≤ β`. Then `mulCayley S`
+has a fair traversal.
+
+`IsPQ.fair_of_pairs` asks for such an inequality for every step of the kernel; here one pair for
+each `c` is enough. If the total of `F` outside the kernel is positive, the paths that walk the
+cosets of the kernel make `F` negative at every colour of the kernel, so `F n` and `F n'` are at
+least the total of `F` there. -/
+theorem IsPQ.fair_of_pair_sums (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    (S : Finset G) (H : Subgroup G) (hH : Nat.card H = q) (hSH : ∀ s ∈ S, φ s ≠ 1 → s ∈ H)
+    (hout : ∃ s ∈ S, φ s ≠ 1) (hin : ∃ s ∈ S, φ s = 1 ∧ s ≠ 1)
+    (hpair : ∀ F : Finset G → ℚ, (∀ w, IsCosetPath (steps (S : Set G)) ⊤ w →
+      ∑ x ∈ colours S, (cnt x w (Fintype.card G - 1) : ℚ) * F x ≤ 0) →
+      ∀ c ∈ S, φ c ≠ 1 → ∃ n n', n ∈ steps (S : Set G) ∧ φ n = 1 ∧ n' ∈ steps (S : Set G) ∧
+        φ n' = 1 ∧ ∃ α β : ℚ, 0 ≤ α ∧ 0 < β ∧ α * (q - 1) ≤ β ∧
+          α * (F {n, n⁻¹} + F {n', n'⁻¹}) + β * F {c, c⁻¹} ≤ 0) :
+    ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → G)
+      (P : ∀ i, (SimpleGraph.mulCayley (S : Set G)).Walk (a i) (b i)),
+      (∀ i, (P i).IsHamiltonian) ∧
+        ∀ e ∈ (SimpleGraph.mulCayley (S : Set G)).edgeSet,
+          (univ.filter fun i => e ∈ (P i).edges).card = k := by
+  classical
+  refine h.fair_of_ker_nonpos hp hp2 hq2 S hout hin fun F hno hneg hY => ?_
+  have hO : ∀ c ∈ outColours φ S, ∀ x ∈ c, φ x ≠ 1 := fun c hc x hx => map_ne_one_of_mem hc hx
+  have hself : ∀ g : G, g ∈ ({g, g⁻¹} : Finset G) := fun g => mem_insert_self _ _
+  have hMmem : ∀ n ∈ steps (S : Set G), φ n = 1 → ({n, n⁻¹} : Finset G) ∈ kerColours φ S :=
+    fun n hnS hn => mem_filter.2 ⟨pair_mem_colours hnS, fun h1 => h1 n (hself n) hn⟩
+  have hO' := h.two_mul_card_outColours hp hp2 hq2 S H hH hSH
+  set O := outColours φ S
+  set M := kerColours φ S
+  have hq3 : (3 : ℚ) ≤ q := by exact_mod_cast (lt_of_le_of_ne hq.1.two_le hq2.symm : 2 < q)
+  replace hO' : 2 * (O.card : ℚ) + 1 ≤ q := by exact_mod_cast hO'
+  have hX : ∑ m ∈ M, F m ≤ 0 := sum_nonpos hneg
+  have hsingle : ∀ m ∈ M, ∑ m ∈ M, F m ≤ F m := fun m hm => by
+    rw [← add_sum_erase _ _ hm]
+    have := sum_nonpos fun m' (hm' : m' ∈ M.erase m) => hneg m' (mem_of_mem_erase hm')
     linarith
+  -- the given inequality, for each class outside the kernel
+  have hline : ∀ c ∈ O, 2 * ∑ m ∈ M, F m + (q - 1) * F c ≤ 0 := by
+    intro c hc
+    obtain ⟨s, hsS, -, rfl⟩ := mem_colours.1 (outColours_subset hc)
+    obtain ⟨n, n', hnS, hn, hnS', hn', α, β, hα, hβ, hαβ, h1⟩ :=
+      hpair F hno s hsS (hO _ hc s (hself s))
+    have h2 := mul_le_mul_of_nonneg_left
+      (add_le_add (hsingle _ (hMmem n hnS hn)) (hsingle _ (hMmem n' hnS' hn'))) hα
+    have h3 := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hαβ) hX
+    have h4 := mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℚ) ≤ q - 1)
+      ((add_le_add_left h2 (β * F {s, s⁻¹})).trans h1)
+    refine nonpos_of_mul_nonpos_right (a := β) ?_ hβ
+    linarith
+  have h1 := sum_nonpos hline
+  rw [sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum] at h1
+  have h2 := mul_nonpos_of_nonneg_of_nonpos (by linarith : (0 : ℚ) ≤ q - 1 - 2 * O.card) hX
+  by_contra hpos
+  have h3 := mul_pos (by linarith : (0 : ℚ) < q - 1)
+    (by linarith : 0 < ∑ m ∈ M, F m + ∑ c ∈ O, F c)
+  linarith
 
 /-- **A step of the kernel with its conjugate, for each class of the line.** All the elements of `S`
 outside the kernel lie in one subgroup of order `q`, `S` has one of them, and for each such `c` it

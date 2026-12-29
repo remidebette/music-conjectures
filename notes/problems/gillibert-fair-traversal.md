@@ -346,6 +346,11 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    turning order, when S holds with each of its elements c of order q a step n of order p and cnc⁻¹
    or its inverse (section "One line outside N", "A step of N together with its conjugate").
 
+9. **Done**: `MusicConjectures/Paths/FairOrderPQArc.lean`, theorem `fair_order_pq_of_conj_pow`: the
+   same when S holds a step n of order p, a step c of order q, any conjugate of n by a power of c
+   other than n itself (or its inverse), and no other step in the subgroup of c (section "One line
+   outside N", "Two levels whose steps are in a good ratio").
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -535,8 +540,100 @@ every p ≤ 2000 and 3 ≤ q ≤ 13 (1,406 cases, and 9,624 with a third class i
 use of every edge over all left translates in three small cases (order 21: 756 paths, each of
 the 63 edges 240 times). Not covered: the generating sets with one line in which some class c of
 the line has no step of N in S whose conjugate by c is in S up to inverse, the pair {n, c} first.
-A line with several classes of which only some have such a step is among them: the snake uses the
-class of c alone. For these sets and q ≥ 5 the rest of this section says what is known.
+A line with several classes of which only some have such a step is among them, for the snake
+alone: the next paragraph settles it on paper. For these sets and q ≥ 5 the rest of this section says what is known.
+
+*Two levels whose steps are in a good ratio.* The snake uses two neighbouring layers. Any two layers
+do. Call κ in ℤ/p, κ ≠ 0, a **good ratio** when ℤ/p has an order whose steps are ±1 and ±κ in turn.
+
+> **Theorem (on paper; in Lean for κ = 1 and one class on the line: `fair_order_pq_of_conj_pow`).**
+> Let G be non-abelian of order pq, q < p odd primes, and S a generating set whose elements outside
+> N lie on one line. If S∩N has steps (x, 0) and (x′, 0), possibly the same, and some J ≢ 0 mod q
+> has r^J x′/x good, then S has a fair traversal, whatever the classes on the line.
+
+*Proof.* The step (x, 0) taken at layer 0 changes the coset by x, and (x′, 0) taken at layer J by
+r^J x′. So there is an order of the cosets whose steps can be made at these two layers in turn; call
+B the layer of the first step and A the other.
+
+- *One class d of the line.* The cycle of the layers k → k + d joins A to B by two arcs, of j and
+  q − j edges; take the one with j ≥ (q + 1)/2. Walk it in the first coset from A to B, step at B,
+  walk it back in the second, step at A, and so on. As p is odd the walk ends at B. The q − 1 − j
+  layers left follow B along the cycle: go to each by one step d and walk it whole by the class of
+  x. This is a Hamiltonian path with (q − j)(p − 1) edges in N and pj + q − 1 − j of the class d.
+- *Two classes d₁, d₂ of the line.* Walk whole cosets, each along one Hamiltonian path from A to B of
+  the graph of ℤ/q with steps ±d₁, ±d₂, with at least one step d₁. It exists: the graph is
+  connected, of degree 4 and of odd order, so any two vertices are joined by a Hamiltonian path
+  (C. C. Chen, N. F. Quimpo, *On strongly hamiltonian abelian group graphs*, LNM 884 (1981) 23–34,
+  Theorem 4, p. 33). If B − A ≠ ±d₂ it has a step d₁, since the steps d₂ alone make a cycle. If
+  B − A = ±d₂, scale to d₂ = 1, d₁ = i, A = 0, B = 1, and in the cycle 0, 1, …, q − 1 replace the edges
+  {t, t+1}, {t+i, t+i+1} by {t, t+i}, {t+1, t+i+1}, with t and t + i not 0; then drop {0, 1}.
+- *Mixture.* Let F be a weighting of the classes, at most 0 along each of these paths and of the
+  paths through N first, X its total over N and Y over the line. As for the snake, X + Y ≤ 0 when
+  Y ≤ 0, and otherwise F < 0 at each class of N; put T = −X, so −F ≤ T there. Let F₁ ≥ F₂ ≥ … be the
+  positive values of F on the line, b of them. If b = 1, the first path gives
+  (pj + q − 1 − j) F₁ ≤ (q − j)(p − 1) T, and q − j < j, so Y ≤ F₁ ≤ T. If b ≥ 2, the second path for
+  the two largest gives T ≥ F₁ + (q − 2) F₂ ≥ F₁ + (b − 1) F₂ ≥ Y. So X + Y ≤ 0, and
+  `fair_of_dual` ends the proof. ∎
+
+*Good ratios.* 1, 2, 3, 5 and 7 are good for every p, when not 0 modulo p, with their negatives and
+inverses. For k odd and p = 2km + 1 take the block 1, 2, k+2, k+3, 3, 4, k+4, k+5, …, k−2, k−1, 2k−1,
+2k, k, k+1, its translates by 2k, 4k, …, 2k(m − 1), then 0; for p = 2km − 1 the block k, k+1, then i,
+i+1, k+i+1, k+i+2 for i = 1, 3, …, k − 2, its translates, the last without its last two terms, then 0.
+This settles 3, since p is ±1 modulo 6, and 2, since p = 2k ± 1 with k odd and then 2 = ∓1/k. For
+5 and 7 the other classes of p modulo 10 and 14 have similar blocks with a fixed beginning and a
+fixed end ([`scripts/fair_pq_two_levels.py`](../../scripts/fair_pq_two_levels.py)). That such a table
+holds for every p follows from one large p: the difference between its list and ℤ/p, counted with
+signs, is a fixed sum of fixed integers taken modulo p. The other ratios a/b with a, b ≤ 13 fail for
+many p; 4 is good only for p ≡ ±3 mod 8 in the cases tried.
+
+*What follows.*
+1. If S holds n and c^j n^(±1) c^(−j), j ≢ 0 mod q, it is fair, for every p and q and every set of
+   classes on the line (κ = 1; the snake is j = 1).
+2. The same for n and c^j n^(±k) c^(−j), k = 2, 3, 5, 7.
+3. If 2, 3, 5 or 7 is ± a power of r modulo p, and is not ±1, **every** generating set is fair, {n, c}
+   included (x = x′). For each prime q this holds for every prime p > 3 dividing 2^q − 1 or 2^q + 1,
+   so for infinitely many orders pq; for a given q it reaches finitely many p only (q = 5 and
+   p < 20000: 11, 31, 61, 71, 191, 521, 2801).
+
+*Many steps in N: every p, with one class on the line.*
+
+> **Theorem (on paper, with a finite check by program).** Let q ≥ 5 and q < p be odd primes
+> and G non-abelian of order pq. If a generating set S has at least 54 classes in N and one
+> class outside N, it has a fair traversal. (54 does not depend on p, q or S.)
+
+*Boards.* Fix a Hamiltonian path in which each level is walked by the steps ±s_k of one class of
+N. A *board* at the levels k, k + 1 is a set of 4 × 5 different cosets b + x s_k r^k + y s_(k+1)
+r^(k+1), 0 ≤ x < 4, 0 ≤ y < 5, such that at these cosets the path has both edges of N at both
+levels. It crosses the board in 5 rows at the level k and 4 columns at the level k + 1. A
+*switching* is a non-empty set of cells which each row and each column cuts into pairs of
+neighbours: drop the edge of N of each pair and add at each cell the edge of c between the two
+levels. The degrees do not change, at least 4 edges of c are gained, and nothing changes outside
+the board. **Lemma**: some switching leaves one path. Join the two ends of the path to make it a
+loop; what lies outside the board then only says how the 18 ends of the rows and columns are
+joined, in one of 8!·2⁸ = 10,321,920 ways, and
+[`scripts/fair_pq_boards.cpp`](../../scripts/fair_pq_boards.cpp) finds a switching for each.
+Neither p nor q nor r enters.
+
+*Proof of the theorem.* Let S have A ≥ 54 classes in N, of steps s_1, …, s_A. If two of them are
+conjugate by c, the snake applies. If not, A < (p − 1)/4, since multiplication by r moves the
+pairs ±x in cycles of length q, and S has at most (q − 1)/2 of each; so p > 217. Take two
+classes u, v, the same or not, such that r v/u is not ± x/y with 1 ≤ x ≤ 3, 1 ≤ y ≤ 4 (nine
+ratios up to sign). Take the path through N first with u at the even levels and v at the odd
+ones. For each pair of levels 2i, 2i + 1 there are p sets of 4 × 5 cosets, all different by the
+choice of u and v; at most three cosets miss an edge of N there and spoil at most 60 of them;
+and each meets at most 63, itself included. So at least (p − 60)/63 boards of the pair are
+disjoint. Switch them one after the other: a board stays one while others, disjoint from it, are
+switched. The path ends with β ≥ (q − 1) + 4·(q − 1)/2·(p − 60)/63 = (q − 1)(2p − 57)/63 edges
+of c.
+
+Let F be a weighting of the classes, at most 0 along every Hamiltonian path, X its total over N
+and Y = F(c). As before X + Y ≤ 0 if Y ≤ 0, and otherwise F < 0 on N. The ten classes of N with
+the smallest |F| have |F| ≤ |X|/(A − 9). Take u among them; one of the ten is an allowed v. The
+path gives β Y ≤ (pq − 1 − β)|X|/(A − 9), and (pq − 1)/β ≤ 63 pq/((q − 1)(2p − 57)) ≤ 78.75
+p/(2p − 57) < 46 for p > 217. So Y ≤ 45 |X|/(A − 9) ≤ |X|. ∎
+
+*Large p.* For each q ≥ 5, **every** generating set is fair when p ≥ 10^(24(q − 1)): the proof
+on paper is in [`gillibert-large-p.md`](gillibert-large-p.md).
 
 *Turning orders found by search: every order pq below 2000.* For q ≥ 5 a turning order is found,
 and then tested from the definition alone, for every residue t of order q modulo p, for each of
@@ -1982,6 +2079,64 @@ change either.
   Buratti's conjecture and its extensions, Conjectures 1.1 to 1.3, p. 2, with the two-size
   theorems of Dinitz and Janiszewski and of Horak and Rosa; three sizes, Theorem 2.1, p. 6, and
   Theorem 3.6, p. 16; the constructions through residue classes, pp. 7–9.
+
+## Lovász's question: what is known
+
+Does every connected vertex-transitive graph have a Hamiltonian path? L. Lovász, Problem 11, in:
+R. Guy, H. Hanani, N. Sauer, J. Schönheim (eds.), *Combinatorial Structures and Their
+Applications* (Calgary, 1969), Gordon and Breach, 1970, pp. 243–246. Fair traversals would give
+one, so what is known there bounds what can be hoped for here.
+
+- **No graph without a path is known**, and only four connected ones on at least three vertices
+  without a Hamiltonian cycle: the Petersen graph, the Coxeter graph, and these two with each vertex
+  replaced by a triangle. None is a Cayley graph (K. Kutnar, D. Marušič, *Hamilton cycles and paths
+  in vertex-transitive graphs: current directions*, Discrete Math. 309 (2009) 5491–5500, p. 5491).
+- **Two opposite conjectures.** Thomassen: finitely many connected ones have no Hamiltonian cycle.
+  Babai: infinitely many, with longest cycle at most (1 − ε) times the number of vertices for some
+  ε > 0 (the same survey, p. 5491; L. Babai, *Automorphism groups, isomorphism,
+  reconstruction*, Handbook of Combinatorics, chapter 27, 1995, p. 25 of the
+  [author's version](https://people.cs.uchicago.edu/~laci/papers/hbk94.pdf), where he says that he
+  does not share Lovász's conjecture and includes Cayley graphs in his own).
+- **Cayley graphs of order pq** have Hamiltonian cycles by an older theorem: so does every connected
+  Cayley graph, on at least three vertices, of a group whose commutator subgroup is cyclic of
+  prime-power order (K. Keating, D. Witte, *On Hamilton cycles in Cayley graphs in groups with
+  cyclic commutator subgroup*, in: Cycles in Graphs, North-Holland Math. Stud. 115 (1985) 89–102, Main Theorem, p. 89;
+  for a commutator subgroup of prime order also E. Durnberger, the same page).
+- **Order pq is settled for cycles, Cayley graph or not**: every connected vertex-transitive graph
+  of order pq, p and q primes, has a Hamiltonian cycle, the Petersen graph apart (S. Du, K. Kutnar,
+  D. Marušič, *Hamilton cycles in vertex-transitive graphs of order a product of two primes*,
+  [arXiv:1808.08553](https://arxiv.org/abs/1808.08553), Theorem 1.2, p. 2; published in
+  Combinatorica 41 (2021) 507–543). It says nothing on how often each kind of edge is used, which is
+  what fairness asks. For the graphs of order pq that are not Cayley graphs it is the place to start.
+- **Hamilton decompositions** (all edges shared out among Hamiltonian cycles) give a fair traversal
+  at once: take each cycle once without each of its edges. Alspach asked whether every connected
+  Cayley graph of an abelian group has one (Research Problem 59, Discrete Math. 50 (1984) 115).
+  For other vertex-transitive graphs the answer can be no: infinitely many connected Cayley graphs
+  of valency 6 have none (D. Bryant, M. Dean, *Vertex-transitive graphs that have no Hamilton
+  decomposition*, [arXiv:1408.5211](https://arxiv.org/abs/1408.5211), Theorem 10, p. 7).
+- **For every n, only long cycles**: a connected vertex-transitive graph on n ≥ 4 vertices has a
+  cycle of length more than √(3n) (L. Babai, *Long cycles in vertex-transitive graphs*, J. Graph
+  Theory 3 (1979) 301–304, p. 301); for n ≥ 3, one of length at least (1 − o(1)) n^(3/5) (M. DeVos, *Longer cycles in vertex transitive
+  graphs*, [arXiv:2302.04255](https://arxiv.org/abs/2302.04255), Theorem 4, p. 3), then of length at
+  least a constant times n^(13/21) (C. Groenland, S. Longbrake, R. Steiner, J. Turcotte,
+  L. Yepremyan, *Longest cycles in vertex-transitive and highly connected graphs*,
+  [arXiv:2408.04618](https://arxiv.org/abs/2408.04618), Theorem 1.1, p. 2; Bull. London Math. Soc.
+  57 (2025) 2975–2990).
+- **Many neighbours are enough**: for each α > 0, the connected vertex-transitive graphs in which
+  every vertex has at least αn neighbours have a Hamiltonian cycle once n is large
+  (D. Christofides, J. Hladký, A. Máthé, *Hamilton cycles in dense vertex-transitive graphs*,
+  [arXiv:1008.2193](https://arxiv.org/abs/1008.2193), Theorem 2, p. 1; J. Combin. Theory Ser. B 109
+  (2014) 34–72).
+- **Some generating sets, for every group**: a finite group G with at least 3 elements has a
+  generating set of at most log₂ |G| elements whose Cayley graph has a Hamiltonian cycle (I. Pak,
+  R. Radoičić, *Hamiltonian paths in Cayley graphs*, Discrete Math. 309 (2009) 5501–5508, Theorem 1,
+  p. 1 of the [author's version](https://www.math.ucla.edu/~pak/papers/hamcayley9.pdf)). They
+  conjectured (Conjecture 1, p. 9) that c log |G| random elements do too, with probability tending
+  to 1; N. Draganić, R. Montgomery, D. Munhá Correia, A. Pokrovskiy, B. Sudakov proved it
+  (*Hamiltonicity of expanders: optimal bounds and applications*,
+  [arXiv:2402.06603](https://arxiv.org/abs/2402.06603), Theorem 1.8, p. 4; Forum Math. Pi 14 (2026)
+  e23).
+- Surveys: D. Witte, J. A. Gallian (1984) and S. J. Curran, J. A. Gallian (1996), "Sources" above.
 
 ## What could be done next
 

@@ -332,6 +332,7 @@ public import MusicConjectures.Paths.FairCayleyDual
 public import MusicConjectures.Paths.FairOrderPQCycles
 public import MusicConjectures.Paths.FairOrderPQ
 public import MusicConjectures.Paths.FairOrderPQConj
+public import MusicConjectures.Paths.FairOrderPQArc
 public import MusicConjectures.Paths.TurningOrder
 public import MusicConjectures.Paths.FairOrderThreePrime
 public import MusicConjectures.Paths.TurningOrderTable
