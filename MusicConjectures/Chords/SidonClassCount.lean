@@ -6,6 +6,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -244,6 +245,7 @@ theorem IsBabaiSosSidon.card_le_three_mul_two_pow_sub_two {k : ℕ}
     rw [hDdef, Finset.card_erase_of_mem (h0 _ (by decide))]
     simp only [Fintype.card_piFinset, Finset.prod_const, c4, Finset.card_univ, Fintype.card_fin]
     rw [← mul_pow]
+    norm_num
   have hDmem : ∀ d : Fin k → ZMod 8,
       d ∈ D ↔ d ≠ 0 ∧ ∀ i, d i ∈ ({0, 2, 4, 6} : Finset (ZMod 8)) := by
     intro d
@@ -254,7 +256,8 @@ theorem IsBabaiSosSidon.card_le_three_mul_two_pow_sub_two {k : ℕ}
     exact (hDmem _).2 ⟨sub_ne_zero.2 hne, fun i => key1 (a i) (a' i) (congrFun hcc i)⟩
   · have hu : #((D.filter fun d => d + d = 0) ∪ (D.filter fun d => ¬ (d + d = 0))) =
         #(D.filter fun d => d + d = 0) + #(D.filter fun d => ¬ (d + d = 0)) :=
-      Finset.card_union_of_disjoint (Finset.disjoint_filter_filter_neg _ _ _)
+      Finset.card_union_of_disjoint (Finset.disjoint_left.2 fun _ h1 h2 =>
+        (Finset.mem_filter.1 h2).2 (Finset.mem_filter.1 h1).2)
     have hsub : #((D.filter fun d => d + d = 0) ∪ (D.filter fun d => ¬ (d + d = 0))) ≤ #D :=
       Finset.card_le_card
         (Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _))
