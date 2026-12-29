@@ -528,6 +528,7 @@ public import MusicConjectures.Chords.SidonTwistedTwo
 public import MusicConjectures.Chords.SidonUnitSeries
 public import MusicConjectures.Chords.SidonWittSections
 public import MusicConjectures.Chords.SidonHermitian
+public import MusicConjectures.Chords.SidonTwoOrbits
 public import MusicConjectures.Chords.GreenSidon
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
