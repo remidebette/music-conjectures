@@ -103,8 +103,8 @@ and Muzychuk's list of CI note clocks, SAI Theorem 3, p. 5.) The "if" half is kn
 odd products of two or three distinct primes (21, 39, 105, …), through Morris's theorem that the
 dihedral groups of those orders twice over are DCI (J. Morris, arXiv:2311.12277, 2023, Theorem
 1.2, p. 2; the web is a Cayley graph of the dihedral group on its reflections). In Lean
-(`Chords/BCINumbers.lean`): every prime, twice a prime, four times an odd prime and product of two primes, and all the 142
-numbers of the conjecture up to 200. The first one left is 210. Given one published theorem on
+(`Chords/BCINumbers.lean`): every prime, twice a prime, four times an odd prime and product of two primes, and all the
+numbers of the conjecture up to 300 (60, 140 and 210 in `BCIFourPQ.lean` and `BCITwoTen.lean`). Given one published theorem on
 permutation groups, the whole conjecture holds (`Chords/BCIOfSolvable.lean`). The proof is told in
 [`../problems/bci-cyclic-step.md`](../problems/bci-cyclic-step.md).
 

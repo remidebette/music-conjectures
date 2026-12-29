@@ -465,6 +465,28 @@ Theorem 3 without proof, so this variant is the one that rests on a proved state
   kind (`x y⁻¹ = z w⁻¹`, Definition 1.3, p. 102) are not treated here; in an abelian group the
   two kinds agree.
 
+### What thinning a larger set can give
+
+Theorem 3 thins a random subset of the whole group. Starting from another set does not help,
+whatever the set. Let `T` be a subset of `N` elements of an abelian group of order `n`, and
+`r(x)` the number of pairs `(a, b)` of `T` with `a + b = x`. The `r(x)` add up to `N ^ 2` over
+the `n` elements `x`, so by the Cauchy–Schwarz inequality their squares add up to at least
+`N ^ 4 / n`: this is the number of `(a, b, c, d)` in `T` with `a + b = c + d`. At most `7 N ^ 2`
+of them have two equal entries, and four different elements give at most 8 of them, so `T`
+contains at least `(N ^ 4 / n - 7 N ^ 2) / 8` edges, which is at least `N ^ 4 / (16 n)` when
+`N ≥ 4 √n`.
+
+- Removing one element per edge from a random part of `T` keeps about `N ^ (4/3) / E ^ (1/3)`
+  elements, `E` the number of edges: at most `(16 n) ^ (1/3)`.
+- The theorem on sparse hypergraphs, with `t ^ 3` of the order of `E / N` edges through an
+  element, gives about `(N / t) (log t) ^ (1/3)`: at most a constant times `(n log n) ^ (1/3)`.
+
+So these two tools reach the cube root, with the logarithm, and no further, from every starting
+set of more than `4 √n` elements; and a starting set of fewer elements is already of the size
+looked for. A Sidon set of `c √n` elements in `(ℤ / 8) ^ k` has to be built, not cut out of a
+larger set by counting alone. (Our remark; the inequality is the usual lower bound on the
+additive energy of a set.)
+
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.

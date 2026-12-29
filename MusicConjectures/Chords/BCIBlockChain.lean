@@ -10,7 +10,8 @@ Let `p 0, …, p (n - 1)` be numbers of which each `p l` with `l > 0` is the lar
 `p 0 ⋯ p l`, and let `c` and `c'` be two full cycles of `p 0 ⋯ p (n - 1)` points in a group `H`. The
 orbits of the powers `c ^ (p 0 ⋯ p (i - 1))` (`cnt p i`) are the *block systems* of `c`.
 
-`exists_chain`: given the cyclic step for the smaller partial products, and the first step in `H`, a
+`exists_chain`: given the step for the smaller partial products, in the groups met on the way, and
+the first step in `H`, a
 conjugation of `c'` in `H` makes all the block systems of `c'` equal to those of `c`. The proof
 takes one prime at a time, from the largest, in the quotient by the blocks found so far.
 -/
@@ -44,11 +45,16 @@ theorem cnt_eq_prod {i : ℕ} (hi : n ≤ i) : cnt p i = ∏ j, p j := by
 theorem cnt_dvd_last (i : ℕ) : cnt p i ∣ cnt p n :=
   Finset.prod_dvd_prod_of_subset _ _ _ fun l hl => by simp
 
-/-- **The chain of block systems.** -/
+/-- **The chain of block systems.** The step is asked for the groups met on the way: those of the
+elements of `H` that keep the orbits of `c ^ cnt p i`, seen on these orbits, when they hold `c` and
+a conjugate of `c'`. -/
 theorem exists_chain (hmax : ∀ l : Fin n, 0 < l.val → IsMaxPrime (p l) (cnt p (l + 1)))
-    (hstep : ∀ i < n, 1 < i → CyclicStep (cnt p i)) {X : Type} [Finite X]
+    {X : Type} [Finite X]
     {H : Subgroup (Equiv.Perm X)} {c c' : Equiv.Perm X} (h : IsFullCycle (cnt p n) c)
     (h' : IsFullCycle (cnt p n) c') (hc : c ∈ H) (hc' : c' ∈ H)
+    (hstep : ∀ i < n, 1 < i → ∀ K ≤ H, c ∈ K → (∃ g ∈ H, g * c' * g⁻¹ ∈ K) →
+      K ≤ orbKeep (c ^ cnt p i) → StepIn (cnt p i)
+        ((K.subgroupOf (orbKeep (c ^ cnt p i))).map (orbMap (c ^ cnt p i))))
     (htop : 1 < n → Aligned H c c' (cnt p (n - 1))) :
     ∃ g ∈ H, ∀ i x y,
       (c ^ cnt p i).SameCycle x y ↔ ((g * c' * g⁻¹) ^ cnt p i).SameCycle x y := by
@@ -82,7 +88,8 @@ theorem exists_chain (hmax : ∀ l : Fin n, 0 < l.val → IsMaxPrime (p l) (cnt 
       have hρK : g * c' * g⁻¹ ∈ K := hK.2 ⟨conj_mem_of_mem hg hc', fun i h3 => by
         rw [orbKeep_congr (hi i h3)]; exact mem_orbKeep_pow _ _⟩
       obtain ⟨δ, hδ, h3⟩ := (exists_step_quotient h (h'.conj_by g) hcK hρK (cnt_dvd l.2)
-        (hstep (l + 1) (by omega) (by omega) _ _) (hi _ hl.ge)
+        (hstep (l + 1) (by omega) (by omega) K inf_le_left hcK ⟨g, hg, hρK⟩
+          fun f hf => (hK.1 hf).2 _ hl.ge) (hi _ hl.ge)
         (fun f hf => (hK.1 hf).2 _ hl.ge) hℓ)
       rw [cnt_succ, Nat.mul_div_cancel _ hℓ.prime.pos] at h3
       refine ⟨δ * g, mul_mem (hK.1 hδ).1 hg, fun i hil x y => ?_⟩

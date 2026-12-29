@@ -8,19 +8,20 @@ public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseUpper
 The second half of the proof of Verstraëte and Wilson (see `LocallySparseUpper.lean`) fixes a
 vertex `v` and sorts the independent sets `I` by what they are away from `v`: by the set
 `J = I ∖ (N ∪ {v})`, where `N = nbhd E v` is the set of vertices that share an edge with `v`.
-This file holds the combinatorics of that step, for a linear hypergraph with edges of 4
-vertices and no 3-cycle (`SparseHypergraph.IsLocallySparse`).
+This file holds the combinatorics of that step, for a linear hypergraph with no 3-cycle
+(`SparseHypergraph.IsCycleFree`, edges of any sizes); the last statement is for edges of 4
+vertices (`SparseHypergraph.IsLocallySparse`).
 
-* `IsLocallySparse.eq_of_mem_nbhd`: an edge not through `v` has at most one vertex in `N`.
-* `IsLocallySparse.filter_notMem_eq_image`, `IsLocallySparse.filter_mem_eq_image`: the
+* `IsCycleFree.eq_of_mem_nbhd`: an edge not through `v` has at most one vertex in `N`.
+* `IsCycleFree.filter_notMem_eq_image`, `IsCycleFree.filter_mem_eq_image`: the
   independent sets with a given `J` are the sets `J ∪ T`, `T` any set of *free* vertices
   (vertices `x` of `N` with `J ∪ {x}` independent), and those sets with `v` added when `T`
   contains no edge through `v` minus `v`.
-* `IsLocallySparse.card_shadow_union`: the pairs and triples inside an edge that `T` adds to a
+* `IsCycleFree.card_shadow_union`: the pairs and triples inside an edge that `T` adds to a
   set `X` away from `N` are those added by the parts of `T` on each edge through `v`, each
   counted once.
-* `IsLocallySparse.shadow_insert`: adding `v` to a set away from `N` adds no pair and no triple.
-* `IsLocallySparse.card_shadow_insert_le`: adding `v` to `J ∪ S` adds at most
+* `IsCycleFree.shadow_insert`: adding `v` to a set away from `N` adds no pair and no triple.
+* `IsCycleFree.card_shadow_insert_le`: adding `v` to `J ∪ S` adds at most
   `C(|S|, k - 1)` sets of `k` vertices inside an edge.
 * `IsLocallySparse.sum_partGain_le_gain`: what `v` counts for, when it is not in `J ∪ T`, is at
   least the sum over the edges through `v` of `δ²`, `δ`, `1` for a part of 1, 2, 3 vertices.
@@ -40,14 +41,17 @@ namespace SparseHypergraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- A linear hypergraph with edges of 4 vertices and no 3-cycle: two edges have at most one
+/-- A linear hypergraph with no 3-cycle, with edges of any sizes: two edges have at most one
 common vertex, and no three edges `e, f, g` have distinct vertices `a ∈ e ∩ f`, `b ∈ f ∩ g`,
 `c ∈ g ∩ e`. -/
-structure IsLocallySparse (E : Finset (Finset V)) : Prop where
-  card_eq : ∀ e ∈ E, #e = 4
+structure IsCycleFree (E : Finset (Finset V)) : Prop where
   inter_le : ∀ e ∈ E, ∀ f ∈ E, e ≠ f → #(e ∩ f) ≤ 1
   no_cycle : ∀ e ∈ E, ∀ f ∈ E, ∀ g ∈ E, e ≠ f → f ≠ g → g ≠ e →
     ∀ a ∈ e ∩ f, ∀ b ∈ f ∩ g, ∀ c ∈ g ∩ e, a ≠ b → b ≠ c → c ≠ a → False
+
+/-- A linear hypergraph with edges of 4 vertices and no 3-cycle. -/
+structure IsLocallySparse (E : Finset (Finset V)) : Prop extends IsCycleFree E where
+  card_eq : ∀ e ∈ E, #e = 4
 
 /-- The edges through `v`. -/
 def edgesAt (E : Finset (Finset V)) (v : V) : Finset (Finset V) := E.filter (v ∈ ·)
@@ -110,11 +114,11 @@ lemma exists_notMem_of_mem_shadow_sdiff {k : ℕ} {I X f : Finset V}
   refine ⟨hf.1, hf.2, Finset.not_subset.mp fun hsub => hfX ?_⟩
   exact Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨hsub, hf.1.2⟩, hf.2⟩
 
-namespace IsLocallySparse
+namespace IsCycleFree
 
 omit [Fintype V] in
 /-- Two edges with two common vertices are equal. -/
-lemma eq_of_mem (hE : IsLocallySparse E) {e f : Finset V} (he : e ∈ E) (hf : f ∈ E) {x y : V}
+lemma eq_of_mem (hE : IsCycleFree E) {e f : Finset V} (he : e ∈ E) (hf : f ∈ E) {x y : V}
     (hxy : x ≠ y) (hxe : x ∈ e) (hye : y ∈ e) (hxf : x ∈ f) (hyf : y ∈ f) : e = f := by
   by_contra hne
   have h1 := hE.inter_le e he f hf hne
@@ -128,7 +132,7 @@ lemma eq_of_mem (hE : IsLocallySparse E) {e f : Finset V} (he : e ∈ E) (hf : f
 
 omit [Fintype V] in
 /-- Two edges through `v` with another common vertex are equal. -/
-lemma eq_of_mem_erase (hE : IsLocallySparse E) {e f : Finset V} (he : e ∈ edgesAt E v)
+lemma eq_of_mem_erase (hE : IsCycleFree E) {e f : Finset V} (he : e ∈ edgesAt E v)
     (hf : f ∈ edgesAt E v) {x : V} (hxe : x ∈ e.erase v) (hxf : x ∈ f.erase v) : e = f := by
   rw [mem_edgesAt] at he hf
   rw [Finset.mem_erase] at hxe hxf
@@ -136,7 +140,7 @@ lemma eq_of_mem_erase (hE : IsLocallySparse E) {e f : Finset V} (he : e ∈ edge
 
 omit [Fintype V] in
 /-- **An edge not through `v` has at most one vertex next to `v`.** -/
-lemma eq_of_mem_nbhd (hE : IsLocallySparse E) {g : Finset V} (hg : g ∈ E) (hvg : v ∉ g)
+lemma eq_of_mem_nbhd (hE : IsCycleFree E) {g : Finset V} (hg : g ∈ E) (hvg : v ∉ g)
     {x y : V} (hxg : x ∈ g) (hyg : y ∈ g) (hx : x ∈ nbhd E v) (hy : y ∈ nbhd E v) : x = y := by
   by_contra hxy
   obtain ⟨e, he, hxe⟩ := Finset.mem_biUnion.mp hx
@@ -153,7 +157,7 @@ lemma eq_of_mem_nbhd (hE : IsLocallySparse E) {g : Finset V} (hg : g ∈ E) (hvg
       (Ne.symm hye'.1) (Ne.symm hxy) hxe.1
 
 /-- `J ∪ T` is independent when `T` is a set of free vertices. -/
-lemma union_mem_indepSets (hE : IsLocallySparse E) {J T : Finset V} (hJ : J ∈ indepSets E)
+lemma union_mem_indepSets (hE : IsCycleFree E) {J T : Finset V} (hJ : J ∈ indepSets E)
     (hvJ : v ∉ J) (hT : T ⊆ freeSet E J v) : J ∪ T ∈ indepSets E := by
   rw [mem_indepSets]
   intro g hg hsub
@@ -179,7 +183,7 @@ lemma union_mem_indepSets (hE : IsLocallySparse E) {J T : Finset V} (hJ : J ∈ 
 
 /-- `J ∪ T ∪ {v}` is independent when `T` is a set of free vertices that contains no edge
 through `v` minus `v`. -/
-lemma insert_union_mem_indepSets (hE : IsLocallySparse E) {J T : Finset V}
+lemma insert_union_mem_indepSets (hE : IsCycleFree E) {J T : Finset V}
     (hJ : J ∈ indepSets E) (hvJ : v ∉ J) (hJN : Disjoint J (nbhd E v))
     (hT : T ⊆ freeSet E J v) (hfull : ∀ e ∈ edgesAt E v, ¬ e.erase v ⊆ T) :
     insert v (J ∪ T) ∈ indepSets E := by
@@ -199,7 +203,7 @@ lemma insert_union_mem_indepSets (hE : IsLocallySparse E) {J T : Finset V}
     exact (Finset.mem_insert.mp (hsub hy)).resolve_left fun h => hvg (h ▸ hy)
 
 /-- **The independent sets with a given part away from `v`, without `v`.** -/
-theorem filter_notMem_eq_image (hE : IsLocallySparse E) {J : Finset V} (hJ : J ∈ indepSets E)
+theorem filter_notMem_eq_image (hE : IsCycleFree E) {J : Finset V} (hJ : J ∈ indepSets E)
     (hJB : Disjoint J (insert v (nbhd E v))) :
     ((indepSets E).filter fun I => I \ insert v (nbhd E v) = J).filter (v ∉ ·) =
       (freeSet E J v).powerset.image (J ∪ ·) := by
@@ -251,7 +255,7 @@ theorem filter_notMem_eq_image (hE : IsLocallySparse E) {J : Finset V} (hJ : J �
       · exact notMem_nbhd (hTN h1)
 
 /-- **The independent sets with a given part away from `v`, with `v`.** -/
-theorem filter_mem_eq_image (hE : IsLocallySparse E) {J : Finset V} (hJ : J ∈ indepSets E)
+theorem filter_mem_eq_image (hE : IsCycleFree E) {J : Finset V} (hJ : J ∈ indepSets E)
     (hJB : Disjoint J (insert v (nbhd E v))) :
     ((indepSets E).filter fun I => I \ insert v (nbhd E v) = J).filter (v ∈ ·) =
       ((freeSet E J v).powerset.filter fun T => ∀ e ∈ edgesAt E v, ¬ e.erase v ⊆ T).image
@@ -320,7 +324,7 @@ omit [Fintype V] in
 and `T` a set of such vertices, inside the union of parts `ω e` of the edges through `v`. The
 `k`-subsets inside an edge of `X ∪ T` are those of `X`, and for each edge `e` through `v` those
 that `T ∩ ω e` adds to `X`. -/
-theorem card_shadow_union (hE : IsLocallySparse E) {X : Finset V} (ω : Finset V → Finset V)
+theorem card_shadow_union (hE : IsCycleFree E) {X : Finset V} (ω : Finset V → Finset V)
     (hω : ∀ e ∈ edgesAt E v, ω e ⊆ e.erase v) {T : Finset V}
     (hT : T ⊆ (edgesAt E v).biUnion ω) (k : ℕ) :
     (#(shadow E k (X ∪ T)) : ℝ) = #(shadow E k X) +
@@ -448,7 +452,7 @@ theorem card_shadow_insert_le {J : Finset V} (hJN : Disjoint J (nbhd E v)) (S : 
 
 omit [Fintype V] in
 /-- The parts of `T` on two different edges through `v` are different, when not empty. -/
-private lemma inter_injOn (hE : IsLocallySparse E) (ω : Finset V → Finset V)
+lemma inter_injOn (hE : IsCycleFree E) (ω : Finset V → Finset V)
     (hω : ∀ e ∈ edgesAt E v, ω e ⊆ e.erase v) (T : Finset V) {k : ℕ} (hk : 0 < k) :
     Set.InjOn (fun e => T ∩ ω e) ((edgesAt E v).filter fun e => #(T ∩ ω e) = k : Finset _) := by
   intro e he e' he' hee
@@ -461,6 +465,10 @@ private lemma inter_injOn (hE : IsLocallySparse E) (ω : Finset V → Finset V)
     exact hx
   exact hE.eq_of_mem_erase he.1 he'.1 (hω e he.1 (Finset.mem_inter.mp hx).2)
     (hω e' he'.1 (Finset.mem_inter.mp hx').2)
+
+end IsCycleFree
+
+namespace IsLocallySparse
 
 omit [Fintype V] in
 /-- **What `v` counts for.** For `J` away from `v` and its neighbours and `T` a set of
@@ -497,15 +505,15 @@ theorem sum_partGain_le_gain (hE : IsLocallySparse E) {J : Finset V} (hvJ : v �
         have he' := Finset.mem_filter.mp (Finset.mem_coe.mp he)
         exact Finset.mem_coe.mpr
           (Finset.mem_powersetCard.mpr ⟨fun x hx => hmem e he'.1 x hx, he'.2⟩))
-      (inter_injOn hE ω hω T one_pos)
+      (hE.toIsCycleFree.inter_injOn ω hω T one_pos)
     rw [Finset.card_powersetCard, Nat.choose_one_right] at h
     exact h
   have c2 : #((edgesAt E v).filter fun e => #(T ∩ ω e) = 2) ≤ #(link E v 2 (J ∪ T)) :=
     Finset.card_le_card_of_injOn (fun e => T ∩ ω e) (hlink 2)
-      (inter_injOn hE ω hω T two_pos)
+      (hE.toIsCycleFree.inter_injOn ω hω T two_pos)
   have c3 : #((edgesAt E v).filter fun e => #(T ∩ ω e) = 3) ≤ #(link E v 3 (J ∪ T)) :=
     Finset.card_le_card_of_injOn (fun e => T ∩ ω e) (hlink 3)
-      (inter_injOn hE ω hω T three_pos)
+      (hE.toIsCycleFree.inter_injOn ω hω T three_pos)
   have hsum : ∑ e ∈ edgesAt E v, partGain δ #(T ∩ ω e) =
       δ ^ 2 * (#((edgesAt E v).filter fun e => #(T ∩ ω e) = 1) : ℝ) +
         δ * (#((edgesAt E v).filter fun e => #(T ∩ ω e) = 2) : ℝ) +

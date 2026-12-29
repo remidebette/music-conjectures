@@ -57,6 +57,47 @@ theorem exists_apply_eq_of_isPreprimitive {X : Type*} [Finite X] {H : Subgroup (
     (fun h => hpx (congrArg Subtype.val h).symm) fun h => hpx' (congrArg Subtype.val h).symm
   exact ⟨g.1.1, g.1.2, congrArg Subtype.val h3, congrArg Subtype.val h4⟩
 
+/-- The step on `ℓ k` points for a group that keeps a partition. -/
+theorem stepIn_of_blocks {ℓ k : ℕ} (hmax : IsMaxPrime ℓ (ℓ * k)) (hk : ∀ e, e ∣ k → e ≠ k → e < ℓ)
+    (hℓk : ¬ ℓ ∣ k) (hB : BlockStep ℓ k) {X : Type} [Finite X] {H : Subgroup (Equiv.Perm X)}
+    (E : Setoid X) (hE : ∀ g ∈ H, ∀ x y, E x y ↔ E (g x) (g y)) (hE1 : ∃ x y, x ≠ y ∧ E x y)
+    (hE2 : ∃ x y, ¬ E x y) : StepIn (ℓ * k) H := by
+  intro c hc c' hc' h h' ℓ' hℓ'
+  obtain rfl : ℓ' = ℓ := le_antisymm (hmax.le _ hℓ'.prime hℓ'.dvd) (hℓ'.le _ hmax.prime hmax.dvd)
+  rw [Nat.mul_div_cancel_left _ hmax.prime.pos]
+  exact exists_step_of_blocks hmax.prime hk hℓk hB h h' hc hc' E hE hE1 hE2
+
+/-- The step inside the `M` parts of `ℓ k` points, for a group that keeps the blocks of `k`
+points. -/
+theorem exists_step_partwise_of_blocks {n ℓ k M : ℕ} (hmax : IsMaxPrime ℓ (ℓ * k))
+    (hk : ∀ e, e ∣ k → e ≠ k → e < ℓ) (hℓk : ¬ ℓ ∣ k) (hB : BlockStep ℓ k) (hk1 : 1 < k)
+    {X : Type} [Finite X] {K : Subgroup (Equiv.Perm X)} {c c' : Equiv.Perm X}
+    (hf : IsFullCycle n c) (hf' : IsFullCycle n c') (hc : c ∈ K) (hc' : c' ∈ K)
+    (hn : M * (ℓ * k) = n) (hM : M ≠ 0) (hH : K ≤ orbKeep (c ^ (ℓ * M)))
+    (hs : ∀ x y, (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y) : Aligned K c c' (n / ℓ) := by
+  have hℓ1 := hmax.prime.one_lt
+  have hM0 := Nat.pos_of_ne_zero hM
+  refine exists_step_partwise_of_stepOn hf hf' hc hc' hn hM (fun t L hL hLk => ?_) hs hmax
+  have hkeep : ∀ g ∈ L, ∀ x, (c ^ M).SameCycle t (g x) ↔ (c ^ M).SameCycle t x := fun g hg x =>
+    ⟨fun h1 => h1.trans (hLk g hg x).symm, fun h1 => h1.trans (hLk g hg x)⟩
+  refine stepOn_of_stepIn hkeep fun L' hL' hk' => ?_
+  have h4 : ∀ m : ℕ, (c ^ (ℓ * M)).SameCycle t ((c ^ m) t) ↔ ℓ * M ∣ m := fun m => by
+    have := sameCycle_pow_zpow_apply hf.free (M := ℓ * M) ⟨k, by rw [← hn]; ring⟩ t m
+    rwa [zpow_natCast, Int.natCast_dvd_natCast] at this
+  have h5 : ∀ m : ℕ, (c ^ M).SameCycle t ((c ^ (M * m)) t) := fun m => ⟨m, by
+    rw [pow_mul, zpow_natCast]⟩
+  refine stepIn_of_blocks hmax hk hℓk hB ((SameCycle.setoid (c ^ (ℓ * M))).comap Subtype.val) ?_
+    ⟨⟨t, .refl _ _⟩, ⟨_, h5 ℓ⟩, fun h => ?_, (h4 _).2 (by rw [mul_comm])⟩
+    ⟨⟨t, .refl _ _⟩, ⟨_, h5 1⟩, fun h => ?_⟩
+  · rintro _ ⟨g, -, rfl⟩ x y
+    exact hH (hL (hL' g.2)) x.1 y.1
+  · have h6 := (hf.free t _).1 (congrArg Subtype.val h).symm
+    rw [← hn] at h6
+    have h7 := Nat.le_of_dvd hmax.prime.pos (Nat.dvd_of_mul_dvd_mul_left hM0 h6)
+    nlinarith
+  · have := Nat.le_of_dvd (by omega) ((h4 _).1 h)
+    nlinarith
+
 /-- What the proof uses of `n = 2 k ℓ`, that is of `4 p ℓ` with `k = 2 p`. -/
 structure FourPQ (n k ℓ : ℕ) [NeZero n] [NeZero (ℓ * k)] : Prop where
   eq : n = ℓ * (2 * k)
@@ -110,14 +151,10 @@ theorem isMaxPrime : IsMaxPrime ℓ n := ⟨hn.prime, hn.eq ▸ dvd_mul_right _ 
 /-- The step on `k ℓ` points for a group that keeps a partition. -/
 theorem stepIn {X : Type} [Finite X] {H : Subgroup (Equiv.Perm X)} (E : Setoid X)
     (hE : ∀ g ∈ H, ∀ x y, E x y ↔ E (g x) (g y)) (hE1 : ∃ x y, x ≠ y ∧ E x y)
-    (hE2 : ∃ x y, ¬ E x y) : StepIn (ℓ * k) H := by
-  intro c hc c' hc' h h' ℓ' hℓ'
-  have hm : IsMaxPrime ℓ (ℓ * k) :=
-    hn.isMaxPrime.of_dvd (hn.eq ▸ Nat.mul_dvd_mul_left ℓ (dvd_mul_left k 2)) (dvd_mul_right _ _)
-  obtain rfl : ℓ' = ℓ := le_antisymm (hm.le _ hℓ'.prime hℓ'.dvd) (hℓ'.le _ hm.prime hm.dvd)
-  rw [Nat.mul_div_cancel_left _ hn.prime.pos]
-  exact exists_step_of_blocks hn.prime (fun _ => hn.lt_of_dvd)
-    (fun h => hn.not_dvd (h.mul_left 2)) hn.step h h' hc hc' E hE hE1 hE2
+    (hE2 : ∃ x y, ¬ E x y) : StepIn (ℓ * k) H :=
+  stepIn_of_blocks
+    (hn.isMaxPrime.of_dvd (hn.eq ▸ Nat.mul_dvd_mul_left ℓ (dvd_mul_left k 2)) (dvd_mul_right _ _))
+    (fun _ => hn.lt_of_dvd) (fun h => hn.not_dvd (h.mul_left 2)) hn.step E hE hE1 hE2
 
 end FourPQ
 
@@ -144,7 +181,8 @@ theorem pairMap_castHom {n w : ℕ} (hn : n = 2 * w) (hw : 0 < w) (hd : w ∣ n)
     omega
 
 /-- **The step for the webs on `n = 2 k ℓ` notes**, given the case of the half chords. -/
-theorem webStep_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : FourPQ n k ℓ) (hd : ℓ * k ∣ n)
+theorem webStep_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : FourPQ n k ℓ)
+    (hd : ℓ * k ∣ n)
     (hhalf : ∀ (A B : Finset (ZMod n)) (s s' : ZMod n),
       IsHalfChord (ZMod.castHom hd (ZMod (ℓ * k))) ((ℓ * k : ℕ) : ZMod n) A s →
       IsHalfChord (ZMod.castHom hd (ZMod (ℓ * k))) ((ℓ * k : ℕ) : ZMod n) B s' → #A = #B →
@@ -273,26 +311,9 @@ theorem webStep_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : Fo
   · -- `2 ℓ` parts, then two parts of `k ℓ` notes, in blocks of `k`
     obtain rfl : M' = 2 := Nat.eq_of_mul_eq_mul_right (by omega) hMd'
     obtain ⟨g, hg, h3⟩ := above rfl (cyclicStep_mul_of_lt hn.prime hℓ2 _ _)
-    refine (exists_step_partwise_of_stepOn hf (hf'.conj_by g) hr (conj_mem_of_mem hg hc) hMd2
-      two_ne_zero (fun t L hL hLk => ?_) h3
-      (hmax.of_dvd (hMd2 ▸ dvd_mul_left _ _) (dvd_mul_right _ _))).of_conj hg
-    have hkeep : ∀ g ∈ L, ∀ x, (r ^ 2).SameCycle t (g x) ↔ (r ^ 2).SameCycle t x := fun g hg x =>
-      ⟨fun h1 => h1.trans (hLk g hg x).symm, fun h1 => h1.trans (hLk g hg x)⟩
-    refine stepOn_of_stepIn hkeep fun L' hL' hk => ?_
-    have h4 : ∀ k : ℕ, (r ^ (ℓ' * 2)).SameCycle t ((r ^ k) t) ↔ ℓ' * 2 ∣ k := fun k => by
-      have := sameCycle_pow_zpow_apply hf.free (M := ℓ' * 2) ⟨d, hMd.symm⟩ t k
-      rwa [zpow_natCast, Int.natCast_dvd_natCast] at this
-    have h5 : ∀ k : ℕ, (r ^ 2).SameCycle t ((r ^ (2 * k)) t) := fun k => ⟨k, by
-      rw [pow_mul, zpow_natCast]⟩
-    refine hn.stepIn ((SameCycle.setoid (r ^ (ℓ' * 2))).comap Subtype.val) ?_
-      ⟨⟨t, .refl _ _⟩, ⟨_, h5 ℓ'⟩, fun h => ?_, (h4 _).2 (by rw [mul_comm])⟩
-      ⟨⟨t, .refl _ _⟩, ⟨_, h5 1⟩, fun h => ?_⟩
-    · rintro _ ⟨g, -, rfl⟩ x y
-      exact hH (hL (hL' g.2)) x.1 y.1
-    · have h6 := Nat.le_of_dvd (by omega) ((hf.free t _).1 (congrArg Subtype.val h).symm)
-      nlinarith
-    · have := Nat.le_of_dvd (by norm_num) ((h4 _).1 h)
-      omega
+    exact (exists_step_partwise_of_blocks (hmax.of_dvd (hMd2 ▸ dvd_mul_left _ _)
+      (dvd_mul_right _ _)) (fun _ => hn.lt_of_dvd) (fun h => hn.not_dvd (h.mul_left 2)) hn.step
+      (by omega) hf (hf'.conj_by g) hr (conj_mem_of_mem hg hc) hMd2 two_ne_zero hH h3).of_conj hg
   · -- `ℓ` parts
     obtain rfl : M' = 1 := Nat.eq_of_mul_eq_mul_right (by omega) (hMd'.trans (one_mul _).symm)
     rw [mul_one] at *
@@ -306,8 +327,8 @@ theorem webStep_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : Fo
       exact hf.sameCycle_pow_iff hf' ⟨ℓ', by rw [hn0, mul_comm]⟩ (h hc) x y
 
 /-- **BCI for `n = 2 k ℓ` notes**, given the case of the half chords. -/
-theorem isBCI_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : FourPQ n k ℓ) (hs : SeparatedPrimes (2 * k))
-    (h5 : 5 ≤ ℓ) (hd : ℓ * k ∣ n)
+theorem isBCI_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : FourPQ n k ℓ)
+    (hs : SeparatedPrimes (2 * k)) (h5 : 5 ≤ ℓ) (hd : ℓ * k ∣ n)
     (hhalf : ∀ (A B : Finset (ZMod n)) (s s' : ZMod n),
       IsHalfChord (ZMod.castHom hd (ZMod (ℓ * k))) ((ℓ * k : ℕ) : ZMod n) A s →
       IsHalfChord (ZMod.castHom hd (ZMod (ℓ * k))) ((ℓ * k : ℕ) : ZMod n) B s' → #A = #B →
@@ -331,7 +352,7 @@ theorem isBCI_of_fourPQ {n k ℓ : ℕ} [NeZero n] [NeZero (ℓ * k)] (hn : Four
       rcases hn.dvd e (Nat.dvd_of_mul_dvd_mul_left hℓ0 (hn.eq ▸ hd')) with he | rfl | rfl
       · exact (cyclicStep_mul_of_lt hn.prime he).webStep
       · exact webStep_of_blockStep (hmax.of_dvd hd (dvd_mul_right _ _)) (fun _ => hn.lt_of_dvd)
-          (by omega) (fun h => hn.not_dvd (h.mul_left 2)) hn.step hn.trivial'
+          (by omega) (fun h => hn.not_dvd (h.mul_left 2)) hn.step hn.trivial'.affine
       · obtain rfl := hn.eq
         exact webStep_of_fourPQ hn hd hhalf
     · exact (low d hd' hℓd).webStep
