@@ -6,6 +6,7 @@ public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
+public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.OrderThreeStep
 public import MusicConjectures.Paths.ThreeLayersSmall
 
@@ -17,7 +18,7 @@ all round. The third: the multiples of one step have index 2, 3 or 4, and the ot
 subgroup of even index that is not too small. The fourth: the same with index 3 and any subgroup
 other than the whole group. The fifth: the index of the multiples of one step is not larger than the
 odd index of the subgroup. The sixth: the others generate a subgroup with few elements. The seventh:
-one step has order 3, and the others are in different classes modulo it.
+one step has odd order, the others are in different classes modulo it, and there are enough classes.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -80,6 +81,12 @@ are lifted, and the tours of `y`, of three places each, are joined along a tree
 (`OrderThreeStep.lean`). On 24 notes, the steps 3, 6, 8 and 9 are such a set, with 8 as `y`. With
 pairs `(i, j)`, `i` modulo 9 and `j` modulo 3, so are the steps (0, 1), (1, 0), (1, 1) and (3, 0),
 with (3, 0) as `y`: any three of them generate the group.
+
+**`EightSteps.isHamiltonDecomposableInto_of_odd_step`**: the same for `y` of any odd order `k`, when
+its multiples have index `3 k - 2` or more. For the order 3 this always holds. For a larger order
+the heights of the exchanges are chosen one after the other along a tree (`BundleHeights.lean`,
+`BundleTree.lean`, `OddOrderStep.lean`). On 70 notes, the steps 2, 4, 5 and 14 are such a set, with
+14 as `y`, of order 5.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
@@ -424,5 +431,28 @@ theorem isHamiltonDecomposableInto_of_order_three [DecidableEq A] {S : Finset A}
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   exact LiftedTours.isHamiltonDecomposableInto_of_order_three six negL three out sep
     (closure_insert_rest gen y)
+
+/-- **Eight neighbours, one step has odd order** `k ≥ 3`, its multiples have index `3 k - 2` or
+more, and the six others are in six different classes modulo them, none of them the class of 0. The
+graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_odd_step [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (odd : Odd (addOrderOf y))
+    (index : 3 * addOrderOf y ≤ (AddSubgroup.zmultiples y).index + 2)
+    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
+    (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have h1 : addOrderOf y ≠ 1 := fun h => zero (AddMonoid.addOrderOf_eq_one_iff.1 h ▸ hy)
+  obtain ⟨j, hj⟩ := odd
+  by_cases three : addOrderOf y = 3
+  · exact isHamiltonDecomposableInto_of_order_three eight zero neg gen hy three out sep
+  have ne : y ≠ -y := fun h => by
+    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
+      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
+    omega
+  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LiftedTours.isHamiltonDecomposableInto_of_odd_step six negL ⟨j, hj⟩ (by omega) index out
+    sep (closure_insert_rest gen y)
 
 end EightSteps
