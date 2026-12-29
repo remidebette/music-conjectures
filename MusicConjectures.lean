@@ -220,6 +220,9 @@ public import MusicConjectures.Paths.ThirdsTours
 public import MusicConjectures.Paths.WindowTours
 public import MusicConjectures.Paths.AllLayouts
 public import MusicConjectures.Paths.SixLayers
+public import MusicConjectures.Paths.TripleTours
+public import MusicConjectures.Paths.TriplePlans
+public import MusicConjectures.Paths.OrderThreeStep
 public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.Strands

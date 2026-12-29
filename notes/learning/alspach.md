@@ -74,7 +74,7 @@ C E D♭ B♭ G E♭ G♭ A.
 for the theorem (`isHamiltonDecomposableInto_two`). The choice of squares in Lean is our own.
 
 **Careful.** The theorem in BFM speaks of every such web with four neighbours, but their section 2 takes two
-steps, neither its own opposite. A step can be its own opposite: the tritone on 12 notes. G. Fan,
+steps, neither its own opposite. A step can be its own opposite: the tritone on 12 notes. C. Fan,
 D. R. Lick and J. Liu treat those cases too (Discrete Math. 158 (1996) 49–62, Theorem 3.6 p. 56). Our Lean
 theorem also leaves them out.
 

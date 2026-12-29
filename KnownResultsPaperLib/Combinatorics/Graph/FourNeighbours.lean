@@ -16,7 +16,7 @@ into two Hamilton cycles (closed tours through every element) that share no edge
 The result is the main theorem of J.-C. Bermond, O. Favaron and M. Maheo, *Hamiltonian
 decomposition of Cayley graphs of degree 4*, J. Combin. Theory Ser. B 46 (1989) 142–153, Main
 Theorem p. 143, with the hypotheses of their section 2 (`2a ≠ 0`, `2b ≠ 0`, `a ≠ ±b`). A graph
-with four neighbours can also come from steps equal to their own opposite; G. Fan, D. R. Lick and
+with four neighbours can also come from steps equal to their own opposite; C. Fan, D. R. Lick and
 J. Liu, *Pseudo-Cartesian product and hamiltonian decompositions of Cayley graphs on abelian
 groups*, Discrete Math. 158 (1996) 49–62, Theorem 3.6 p. 56, include them. Those cases are in
 `FourNeighboursAll.lean`.

@@ -262,16 +262,18 @@ theorem cls_eq {x y : A} : cls s x = cls s y ↔ ∃ z : ℤ, y = x + z • s :=
   · rintro ⟨z, rfl⟩
     exact ⟨z, by simp⟩
 
-/-- **A Hamilton cycle modulo `s` lifts to a tour.** Its edges are those of `r` and `t` whose
+/-- **A Hamilton cycle modulo `s` lifts to a tour**, for any set `U` of steps with the opposite of
+each, in different classes modulo `s`, none of them the class of 0. Its edges are those of `U` whose
 classes are joined by the cycle. -/
-theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d)
-    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (st : Steps (cls s r) (cls s t))
+theorem exists_tour_of_sep (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d)
+    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) {U : Set A} (neg : ∀ x ∈ U, -x ∈ U)
+    (sep : ∀ {x y : A}, x ∈ U → y ∈ U → cls s x = cls s y → x = y) (zero : ∀ x ∈ U, cls s x ≠ 0)
     {C : SimpleGraph (A ⧸ AddSubgroup.zmultiples s)}
-    (hC : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {cls s r, cls s t}) C) :
+    (hC : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph (cls s '' U)) C) :
     ∃ p c, Tour s m d p c ∧ ∀ x x', (graph s p).Adj x x' ↔
-      (circulantGraph {r, t}).Adj x x' ∧ C.Adj (cls s x) (cls s x') := by
+      (circulantGraph U).Adj x x' ∧ C.Adj (cls s x) (cls s x') := by
   obtain ⟨f, N, R⟩ := TourDirection.exists_isRun hC
-  have hle : C ≤ circulantGraph {cls s r, cls s t} :=
+  have hle : C ≤ circulantGraph (cls s '' U) :=
     (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1 hC).2.2.1.1
   -- the length of the cycle
   obtain rfl : N = d := by
@@ -295,20 +297,14 @@ theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd :
       have := R.inj h3 h1.le (by omega) le_rfl h; omega
     · exact R.inj h3 h1.le h4 h2.le h
   -- the steps
-  let U : Set A := {r, -r, t, -t}
   have hδ : ∀ i, ∃ δ, i < N → δ ∈ U ∧ cls s δ = f (i + 1) - f i := by
     intro i
     by_cases h : i < N
     · have h1 := hle (R.adj.2 ⟨i, h, rfl⟩)
       rw [circulantGraph_adj] at h1
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h1
-      rcases h1.2 with (h2 | h2) | (h2 | h2)
-      · exact ⟨-r, fun _ => ⟨by simp [U], by
-          rw [← neg_sub, h2]; rfl⟩⟩
-      · exact ⟨-t, fun _ => ⟨by simp [U], by
-          rw [← neg_sub, h2]; rfl⟩⟩
-      · exact ⟨r, fun _ => ⟨by simp [U], h2.symm⟩⟩
-      · exact ⟨t, fun _ => ⟨by simp [U], h2.symm⟩⟩
+      rcases h1.2 with ⟨u, hu, h2⟩ | ⟨u, hu, h2⟩
+      · exact ⟨-u, fun _ => ⟨neg u hu, by rw [← neg_sub, ← h2]; rfl⟩⟩
+      · exact ⟨u, fun _ => ⟨hu, h2⟩⟩
     · exact ⟨0, fun h' => absurd h' h⟩
   choose δ hδ using hδ
   obtain ⟨a₀, ha₀⟩ := QuotientAddGroup.mk_surjective (f 0)
@@ -388,30 +384,15 @@ theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd :
       have h4 := rem i'
       exact Int.ModEq.dvd (show i' % N = i % N by omega)
   refine ⟨p, c, T, ?_⟩
-  have sep : ∀ {x y : A}, x ∈ U → y ∈ U → cls s x = cls s y → x = y := by
-    have a1 : cls s r ≠ cls s (-r) := fun h => st.left (eq_neg_iff_add_eq_zero.1 h)
-    have a2 : cls s t ≠ cls s (-t) := fun h => st.right (eq_neg_iff_add_eq_zero.1 h)
-    have a3 : cls s r ≠ cls s t := st.ne
-    have a4 : cls s r ≠ cls s (-t) := fun h => st.ne_neg (eq_neg_iff_add_eq_zero.1 h)
-    have a5 : cls s (-r) ≠ cls s t := fun h => st.ne_neg (neg_eq_iff_add_eq_zero.1 h)
-    have a6 : cls s (-r) ≠ cls s (-t) := fun h => st.ne (neg_injective h)
-    rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) h
-    all_goals first | rfl | exact absurd h ‹_› | exact absurd h.symm ‹_›
-  have inU : ∀ {x x' : A}, (circulantGraph {r, t}).Adj x x' → x' - x ∈ U := by
+  have inU : ∀ {x x' : A}, (circulantGraph U).Adj x x' → x' - x ∈ U := by
     intro x x' h
     rw [circulantGraph_adj] at h
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
-    simp only [U, Set.mem_insert_iff, Set.mem_singleton_iff]
-    rcases h.2 with (h | h) | (h | h)
-    · exact Or.inr (Or.inl (by rw [← h]; abel))
-    · exact Or.inr (Or.inr (Or.inr (by rw [← h]; abel)))
-    · exact Or.inl h
-    · exact Or.inr (Or.inr (Or.inl h))
-  have ofU : ∀ {x u : A}, u ∈ U → (circulantGraph {r, t}).Adj x (x + u) := by
-    have r0 : r ≠ 0 := fun h => st.left (by rw [h]; exact add_zero _)
-    have t0 : t ≠ 0 := fun h => st.right (by rw [h]; exact add_zero _)
-    rintro x u (rfl | rfl | rfl | rfl) <;> rw [circulantGraph_adj] <;> simp [r0, t0]
-  have fwd : ∀ i y, (circulantGraph {r, t}).Adj (pt s p i y) (pt s p (i + 1) y) ∧
+    exact h.2.elim (fun h => by simpa using neg _ h) id
+  have ofU : ∀ {x u : A}, u ∈ U → (circulantGraph U).Adj x (x + u) := by
+    intro x u hu
+    rw [circulantGraph_adj]
+    exact ⟨fun h => zero u hu (by rw [left_eq_add.1 h]; rfl), Or.inr (by simpa using hu)⟩
+  have fwd : ∀ i y, (circulantGraph U).Adj (pt s p i y) (pt s p (i + 1) y) ∧
       C.Adj (cls s (pt s p i y)) (cls s (pt s p (i + 1) y)) := by
     intro i y
     obtain ⟨h1, h2⟩ := hδ _ (rem i).1
@@ -422,7 +403,7 @@ theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd :
     change C.Adj _ (cls s (pt s p i y) + cls s (δ _))
     rw [pf, h2, add_sub_cancel]
     exact R.adj.2 ⟨_, (rem i).1, rfl⟩
-  have bwd : ∀ {x x' : A} {j : ℕ}, j < N → (circulantGraph {r, t}).Adj x x' → cls s x = f j →
+  have bwd : ∀ {x x' : A} {j : ℕ}, j < N → (circulantGraph U).Adj x x' → cls s x = f j →
       cls s x' = f (j + 1) → (graph s p).Adj x x' := by
     intro x x' j hj h h1 h2
     have h3 := pf j 0
@@ -454,6 +435,47 @@ theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd :
     rcases Sym2.eq_iff.1 h3 with ⟨h4, h5⟩ | ⟨h4, h5⟩
     · exact bwd hj h1 h4 h5
     · exact (bwd hj h1.symm h5 h4).symm
+
+/-- The same for two steps `r` and `t`. -/
+theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d)
+    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (st : Steps (cls s r) (cls s t))
+    {C : SimpleGraph (A ⧸ AddSubgroup.zmultiples s)}
+    (hC : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {cls s r, cls s t}) C) :
+    ∃ p c, Tour s m d p c ∧ ∀ x x', (graph s p).Adj x x' ↔
+      (circulantGraph {r, t}).Adj x x' ∧ C.Adj (cls s x) (cls s x') := by
+  let U : Set A := {r, -r, t, -t}
+  have sep : ∀ {x y : A}, x ∈ U → y ∈ U → cls s x = cls s y → x = y := by
+    have a1 : cls s r ≠ cls s (-r) := fun h => st.left (eq_neg_iff_add_eq_zero.1 h)
+    have a2 : cls s t ≠ cls s (-t) := fun h => st.right (eq_neg_iff_add_eq_zero.1 h)
+    have a3 : cls s r ≠ cls s t := st.ne
+    have a4 : cls s r ≠ cls s (-t) := fun h => st.ne_neg (eq_neg_iff_add_eq_zero.1 h)
+    have a5 : cls s (-r) ≠ cls s t := fun h => st.ne_neg (neg_eq_iff_add_eq_zero.1 h)
+    have a6 : cls s (-r) ≠ cls s (-t) := fun h => st.ne (neg_injective h)
+    rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) h
+    all_goals first | rfl | exact absurd h ‹_› | exact absurd h.symm ‹_›
+  have e1 : circulantGraph U = circulantGraph {r, t} := by
+    ext x x'
+    have h1 : ∀ u : A, x - x' = -u ↔ x' - x = u := fun u => by rw [← neg_sub x' x, neg_inj]
+    have h2 : ∀ u : A, x' - x = -u ↔ x - x' = u := fun u => by rw [← neg_sub x x', neg_inj]
+    simp only [circulantGraph_adj, U, Set.mem_insert_iff, Set.mem_singleton_iff, h1, h2]
+    tauto
+  have e2 : circulantGraph (cls s '' U) = circulantGraph {cls s r, cls s t} := by
+    ext x x'
+    have h1 : ∀ u, x - x' = -u ↔ x' - x = u := fun u => by rw [← neg_sub x' x, neg_inj]
+    have h2 : ∀ u, x' - x = -u ↔ x - x' = u := fun u => by rw [← neg_sub x x', neg_inj]
+    have e : cls s '' U = {cls s r, -cls s r, cls s t, -cls s t} := by
+      simp only [U, Set.image_insert_eq, Set.image_singleton]; rfl
+    rw [e]
+    simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff, h1, h2]
+    tauto
+  rw [← e2] at hC
+  rw [← e1]
+  refine exists_tour_of_sep order hd hN ?_ sep ?_ hC
+  · rintro x (rfl | rfl | rfl | rfl) <;> simp [U]
+  · have z1 : cls s r ≠ 0 := st.left_ne
+    have z2 : cls s t ≠ 0 := st.symm.left_ne
+    rintro x (rfl | rfl | rfl | rfl)
+    exacts [z1, fun h => z1 (neg_eq_zero.1 h), z2, fun h => z2 (neg_eq_zero.1 h)]
 
 /-- **Two Hamilton cycles modulo `s` lift to two tours.** -/
 theorem exists_tours_of_cycles (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d)

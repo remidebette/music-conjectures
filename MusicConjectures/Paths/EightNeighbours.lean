@@ -6,16 +6,18 @@ public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
+public import MusicConjectures.Paths.OrderThreeStep
 public import MusicConjectures.Paths.ThreeLayersSmall
 
 /-!
-# Eight neighbours: six families of steps
+# Eight neighbours: seven families of steps
 
 The first: the steps split into two parts that each generate the group. The second: one step goes
 all round. The third: the multiples of one step have index 2, 3 or 4, and the others generate a
 subgroup of even index that is not too small. The fourth: the same with index 3 and any subgroup
 other than the whole group. The fifth: the index of the multiples of one step is not larger than the
-odd index of the subgroup. The sixth: the others generate a subgroup with few elements.
+odd index of the subgroup. The sixth: the others generate a subgroup with few elements. The seventh:
+one step has order 3, and the others are in different classes modulo it.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -71,11 +73,19 @@ the steps (0, 1), (0, 2), (1, 0) and (1, 2), with (0, 1) as `y`: `H` has 9 eleme
 them generates it. `isHamiltonDecomposableInto_of_small_cyclic` is the case of a cyclic `H`, where
 six steps never have one that is its own opposite.
 
+**`EightSteps.isHamiltonDecomposableInto_of_order_three`**: `y` has order 3, and the six other steps
+are in six different classes modulo its multiples, none of them the class of 0. Nothing is asked of
+the subgroup that they generate: it may be the whole group. The three Hamilton cycles of the classes
+are lifted, and the tours of `y`, of three places each, are joined along a tree
+(`OrderThreeStep.lean`). On 24 notes, the steps 3, 6, 8 and 9 are such a set, with 8 as `y`. With
+pairs `(i, j)`, `i` modulo 9 and `j` modulo 3, so are the steps (0, 1), (1, 0), (1, 1) and (3, 0),
+with (3, 0) as `y`: any three of them generate the group.
+
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
-in none of the six: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes, there
-are two layers, and the multiples of 5 make five tours. Two preprints of December 2026 claim more,
-and we know of no confirmation of either; neither is refereed. Q. Peng and P. Wu, *Hamilton
+in none of the seven: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes,
+there are two layers, and the multiples of 5 make five tours. Two preprints of December 2026 claim
+more, and we know of no confirmation of either; neither is refereed. Q. Peng and P. Wu, *Hamilton
 decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), Theorem A p. 1, claims
 every case with eight neighbours. P. Wu and Q. Peng, *Hamilton decompositions of abelian Cayley
 graphs in all even valencies*, Theorem A p. 1, takes that case from it; the second family, for 19
@@ -397,5 +407,22 @@ theorem isHamiltonDecomposableInto_of_index_le [DecidableEq A] {S : Finset A}
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   exact LayerStages.isHamiltonDecomposableInto_of_layers_one_joins
     (fun h => zeroL (Finset.mem_coe.1 h)) rfl gen' one odd le (by simpa using inner) size cycles
+
+/-- **Eight neighbours, one step has order 3** and the six others are in six different classes
+modulo its multiples, none of them the class of 0. The graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_order_three [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (three : addOrderOf y = 3)
+    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
+    (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have ne : y ≠ -y := fun h => by
+    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
+      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
+    omega
+  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LiftedTours.isHamiltonDecomposableInto_of_order_three six negL three out sep
+    (closure_insert_rest gen y)
 
 end EightSteps
