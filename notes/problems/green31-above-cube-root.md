@@ -337,10 +337,11 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
     little less, not like `h ^ (3/2)`.
   - *Graphs of powers, thickened.* The sets `{(x, x ^ d + g s)}`, `x` in `K` and `s` in a set
     `S` of `r` elements (the subfield, or a random set), `g` a constant, have `h ^ (3/2)` points.
-    For `d = 3`, the cube whose graph is a Sidon set, and for `d = 5, 7` (`h = 16`) and
-    `d = 5, 11` (`h = 64`), there are thousands of bad lines' worth of quadruples, and
-    removing points one at a time until none is left keeps 39 to 43 points for `h = 16` and 178
-    to 207 for `h = 64`, less than the search above. Only `d = r + 1` with `S` the subfield
+    For `d = 3`, the cube whose graph is a Sidon set, and for `d = 7` (`h = 16`) and
+    `d = 5, 11` (`h = 64`), there are more than a hundred quadruples of sum zero on a line for
+    `h = 16` and about ten thousand for `h = 64`, and removing points one at a time until none
+    is left keeps 36 to 43 points for `h = 16` and 178 to 207 for `h = 64`, less than the
+    search above. Only `d = r + 1` with `S` the subfield
     and `g` outside it stands out (48 and 256 points kept): this is the Hermitian curve again,
     `x ^ (r + 1)` being the norm.
 - **Codes with letters in `ℤ / 4` and `ℤ / 2`.** The columns of the check matrix of an additive
