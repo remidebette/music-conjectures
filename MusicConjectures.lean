@@ -81,6 +81,7 @@ public import MusicConjectures.Paths.BackbiteNear
 public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.EvenColumns
 public import MusicConjectures.Paths.EvenLayers
+public import MusicConjectures.Paths.LayerBasesMany
 public import MusicConjectures.Paths.NoteGraphs
 public import MusicConjectures.Paths.NoteDistances
 public import MusicConjectures.Paths.BackbiteNotes
@@ -184,6 +185,12 @@ public import MusicConjectures.Paths.LiftedSwitchGroup
 public import MusicConjectures.Paths.LiftedOneSide
 public import MusicConjectures.Paths.LiftedOddLines
 public import MusicConjectures.Paths.OddNoteClock
+public import MusicConjectures.Paths.SmallCyclicLayers
+public import MusicConjectures.Paths.ThreeLayers
+public import MusicConjectures.Paths.ThreeLayers1
+public import MusicConjectures.Paths.ThreeLayers2
+public import MusicConjectures.Paths.ThreeLayers3
+public import MusicConjectures.Paths.ThreeLayers4
 public import MusicConjectures.Paths.ZigzagRows
 public import MusicConjectures.Paths.OddRingRows
 public import MusicConjectures.Paths.LiftedWhole
