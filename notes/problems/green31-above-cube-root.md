@@ -833,6 +833,24 @@ bound beyond counting).
   in each of 4 million trials (`scripts/sidon_babai_sos_restart.cpp`). Whether `(ℤ / 8) ^ 4`
   has a Sidon set of 47 elements is the smallest question that would tell whether the constant 3
   can be passed.
+
+  Three other kinds of search, none better. (1) Swaps at a fixed size: keep `N` elements, count
+  the forbidden coincidences of sums, and replace an element that takes part in one by the
+  element that leaves the fewest, with a list of recent moves that may not be undone
+  (`scripts/sidon_swap_search.cpp`). It finds 8 in `(ℤ / 8) ^ 2` at once, but not 20 in
+  `(ℤ / 8) ^ 3` nor 42 in `(ℤ / 8) ^ 4` in some minutes (it stays at one or two coincidences).
+  (2) The question as a satisfiability problem, one variable for each element and for each pair
+  (`scripts/sidon_sat.py`): the solver proves in 11 seconds that `(ℤ / 8) ^ 2` has no set of 9,
+  and gives no answer for 19 in `(ℤ / 8) ^ 3` after 200 seconds. (3) A smooth search
+  (`scripts/sidon_smooth_search.py`): each element has a weight between 0 and 1, and the weights
+  move uphill for `∑ w - λ V(w)`, where `V` is the polynomial in the weights, of degree 1 in each,
+  that counts the forbidden coincidences when the weights are 0 or 1; `V` and its gradient are
+  computed by Fourier transforms on the group, which is the view of a set by its Fourier
+  coefficients (a Sidon set is one whose coefficients have a fourth moment as small as can be).
+  Rounded and filled, the result has 16.3 elements on average in `(ℤ / 8) ^ 3` (best 17) and 36.3
+  in `(ℤ / 8) ^ 4` (best 38), against 15.9 and 35.8 for a filling in random order: a small gain,
+  far from 21 and 46. The function has no slope at large scale: its smooth maximum is the
+  constant weight, and below it every maximal Sidon set is a local maximum.
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
   `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
@@ -870,6 +888,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits),
 `scripts/sidon_babai_sos_mixed.cpp`, `scripts/sidon_mixed_orbits.py`,
 `scripts/sidon_babai_sos_restart.cpp`,
+`scripts/sidon_swap_search.cpp`, `scripts/sidon_sat.py`, `scripts/sidon_smooth_search.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
