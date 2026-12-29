@@ -449,3 +449,27 @@ $$S = \{0\} \cup \{(t, 0, 0) : t \neq 0\} \cup \{(t, 0, b t^4) : t \neq 0\} \cup
    separately as a small follow-up.
 5. **Honest scope:** this is a constant-factor gain ($3 n^{1/3} - 2$) over the cube root, not an
    exponent gain. Green's Open Problem 31 remains open.
+
+### Follow-up: `d = 4, 5, 6, 7` formalized (`SidonThreeOrbitsSmall.lean`) and `GR(8, 4)` orbit classification
+
+- **`MusicConjectures/Chords/SidonThreeOrbitsSmall.lean`** formalizes the remaining small cases
+  `d = 4, 5, 6, 7` over `AdjoinRoot p` with `p ∈ {X⁴ + X + 1, X⁵ + X² + 1, X⁶ + X + 1, X⁷ + X³ + 1}`
+  in `(ZMod 2)[X]`, proving:
+  - `exists_isBabaiSosSidon_pi_zmod_eight_three_orbits_four` (`46` elements in `(ℤ / 8) ^ 4`),
+  - `exists_isBabaiSosSidon_pi_zmod_eight_three_orbits_five` (`94` elements in `(ℤ / 8) ^ 5`),
+  - `exists_isBabaiSosSidon_pi_zmod_eight_three_orbits_six` (`190` elements in `(ℤ / 8) ^ 6`),
+  - `exists_isBabaiSosSidon_pi_zmod_eight_three_orbits_seven` (`382` elements in `(ℤ / 8) ^ 7`),
+  - unified theorem `exists_isBabaiSosSidon_pi_zmod_eight_three_orbits`: for **every `d ≥ 4`**
+    (even or odd), `(ℤ / 8) ^ d` contains a Babai–Sós Sidon set of size `3 * 2 ^ d - 2`.
+- Instead of enumerating all `2 ^ d` field elements, `no_cubic_root_of_frob` iterates the Frobenius
+  squaring step `frobStep v (a, b, c) = (a ^ 2, c ^ 2 * v, b ^ 2 + c ^ 2)` in `F[X] / (X ^ 3 + X + v)`.
+  For all four witnesses we get `ca = 0` and `cc ≠ 0`, reducing `∀ y : F, y ^ 3 + y ≠ v` to a
+  single check at `y₀ = (cb + 1) / cc` (with `mulModBits` bridged to `AdjoinRoot`).
+- **Complete `GR(8, 4)` orbit scan (Python):** out of all 255 unit orbits and 16 `2 R`-orbits
+  containing `T*` (and hence, by unit multiplication, every union containing at least one unit orbit):
+  - **0** four-orbit sets exist;
+  - **0** three-orbit sets with `c ≠ 0` exist;
+  - **0** three-orbit sets of three unit orbits exist;
+  - **only 8** three-orbit sets exist: 4 from PR #284's twist (`α = 0`, size `45`, cannot add `0`)
+    and 4 from `SidonThreeOrbitsAll` (`α ≠ 0`, size `46` with `{0}`, verified maximal among all
+    4,096 elements of `GR(8, 4)`).
