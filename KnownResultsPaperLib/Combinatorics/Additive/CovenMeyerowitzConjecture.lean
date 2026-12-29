@@ -1,6 +1,6 @@
 module
 
-public import KnownResults.Combinatorics.Additive.CovenMeyerowitzT2
+public import KnownResults.Combinatorics.Additive.CyclicTilingSpectrum
 public import KnownResultsPaperLib.Combinatorics.Additive.TilingCanons
 
 /-!
@@ -14,7 +14,7 @@ every `n`:
 * `TilingCanons.isSpectral_of_isTiling`: both are spectral. This is one half of Fuglede's conjecture on the
   cycles; the other half, spectral ⇒ tile, is open for a general `n`.
 * `TilingCanons.exists_forall_isSpectralPair_of_isTiling`: the partners `B` of one `A` have a spectrum in
-  common, a *universal spectrum* of `A`.
+  common, a *universal spectrum* of `A` (proved in `KnownResults/Combinatorics/Additive/CyclicTilingSpectrum.lean`).
 
 `SpectralCanons.lean` has the same for `n` with at most two squared primes, from PaperLib alone, by an older and
 published theorem.
@@ -48,32 +48,20 @@ open ZMod CyclicTiling
 
 variable {n : ℕ} [NeZero n]
 
-/-- The mask of a set of `ℤ/n`, with natural coefficients. -/
-noncomputable def natMask (A : Finset (ZMod n)) : ℕ[X] := ∑ a ∈ A, X ^ a.val
-
 omit [NeZero n] in
 /-- Over the integers it is PaperLib's mask. -/
-theorem map_natMask (A : Finset (ZMod n)) : (natMask A).map (Nat.castRingHom ℤ) = setMaskPoly A := by
-  simp [natMask, setMaskPoly_def, Polynomial.map_sum]
+theorem map_mask (A : Finset (ZMod n)) : (mask A).map (Nat.castRingHom ℤ) = setMaskPoly A := by
+  simp [mask, setMaskPoly_def, Polynomial.map_sum]
 
 omit [NeZero n] in
 /-- Vanishing at an order is divisibility of PaperLib's mask. -/
-theorem vanishes_natMask_iff {A : Finset (ZMod n)} {d : ℕ} (hd : 0 < d) :
-    Vanishes (natMask A) d ↔ cyclotomic d ℤ ∣ setMaskPoly A := by
-  rw [vanishes_iff_dvd hd, map_natMask]
+theorem vanishes_mask_iff {A : Finset (ZMod n)} {d : ℕ} (hd : 0 < d) :
+    Vanishes (mask A) d ↔ cyclotomic d ℤ ∣ setMaskPoly A := by
+  rw [vanishes_iff_dvd hd, map_mask]
 
 /-- The masks of a canon `A ⊕ B = ℤ/n` are a pair of length `n`. -/
-theorem isPair_natMask {A B : Finset (ZMod n)} (h : IsTiling A B) : IsPair n (natMask A) (natMask B) := by
-  refine ⟨?_, fun z hz hz1 => ?_⟩
-  · have := h.card_mul_card
-    simp only [natMask, ev, map_sum, map_pow, aeval_X, one_pow, sum_const, nsmul_eq_mul, mul_one]
-    exact_mod_cast this
-  · have hs := orderOf_dvd_of_pow_eq_one hz
-    have hs0 : 0 < orderOf z := Nat.pos_of_dvd_of_pos hs (NeZero.pos n)
-    have hprim := IsPrimitiveRoot.orderOf z
-    rcases h.cyclotomic_dvd_or hs (by rwa [Ne, orderOf_eq_one_iff]) with h1 | h1
-    · rw [(vanishes_natMask_iff hs0).2 h1 z hprim, zero_mul]
-    · rw [(vanishes_natMask_iff hs0).2 h1 z hprim, mul_zero]
+theorem isPair_mask_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) : IsPair n (mask A) (mask B) :=
+  isPair_mask ((isTiling_iff_isComplement A B).1 h)
 
 /-- **(T2) for every length.** Each voice of a canon `A ⊕ B = ℤ/n` satisfies (T2). -/
 theorem satisfiesT2_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) : SatisfiesT2 A := by
@@ -82,7 +70,7 @@ theorem satisfiesT2_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) : Sat
   have hS0 : ∀ s ∈ S, s ≠ 0 := fun s hs => (hmem hs).2.1.ne_zero
   have hdvd : ∏ s ∈ S, s ∣ n := prod_dvd_of_pairwise_coprime hcop fun s hs => (hmem hs).1
   have hpos : 0 < ∏ s ∈ S, s := Nat.pos_of_ne_zero (prod_ne_zero_iff.2 hS0)
-  refine (vanishes_natMask_iff hpos).1 ((isPair_natMask h).hasT2 (NeZero.pos n) _ hdvd ?_ ?_)
+  refine (vanishes_mask_iff hpos).1 ((isPair_mask_of_isTiling h).hasT2 (NeZero.pos n) _ hdvd ?_ ?_)
   · obtain ⟨s, hs⟩ := hne
     exact fun h1 => (hmem hs).2.1.ne_one (Nat.dvd_one.1 (h1 ▸ dvd_prod_of_mem _ hs))
   · intro q hq hqd
@@ -95,7 +83,7 @@ theorem satisfiesT2_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) : Sat
     obtain ⟨r, k, hr, hk, rfl⟩ := (hmem hs).2.1
     obtain rfl := (Nat.prime_dvd_prime_iff_eq hq hr.nat_prime).1 (hq.dvd_of_dvd_pow hqs)
     rw [hfac, hq.factorization_pow, Finsupp.single_eq_same]
-    exact (vanishes_natMask_iff (pow_pos hq.pos _)).2 (hmem hs).2.2
+    exact (vanishes_mask_iff (pow_pos hq.pos _)).2 (hmem hs).2.2
 
 /-- The conjecture of Coven and Meyerowitz, as PaperLib states it. -/
 theorem covenMeyerowitzConjecture : CovenMeyerowitzConjecture := fun _ _ _ _ h => satisfiesT2_of_isTiling h
@@ -106,17 +94,14 @@ theorem isSpectral_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) :
   ⟨isSpectral_of_isTiling_of_satisfiesT2 h (satisfiesT2_of_isTiling h),
     isSpectral_of_isTiling_of_satisfiesT2 h.symm (satisfiesT2_of_isTiling h.symm)⟩
 
-/-- **One spectrum for all partners.** All the sets `B` with `A ⊕ B = ℤ/n` have one spectrum in common: Łaba's
-spectrum is read on the prime powers `s` with `Φ_s ∣ B(X)`, which are those that `A` leaves. -/
+/-- **One spectrum for all partners.** All the sets `B` with `A ⊕ B = ℤ/n` have one spectrum in common. -/
 theorem exists_forall_isSpectralPair_of_isTiling (A : Finset (ZMod n)) :
     ∃ Λ : Finset (ZMod n), ∀ B, IsTiling A B → IsSpectralPair B Λ := by
-  by_cases h0 : ∃ B, IsTiling A B
-  · obtain ⟨B₀, h₀⟩ := h0
-    refine ⟨t2DualSpectrum B₀, fun B h => ?_⟩
-    have hB : t2DualSpectrum B₀ = t2DualSpectrum B := by
-      rw [t2DualSpectrum_def, t2DualSpectrum_def, h₀.primePowCyclotomicDivisors_right_eq_sdiff,
-        h.primePowCyclotomicDivisors_right_eq_sdiff]
-    exact hB ▸ isSpectralPair_t2DualSpectrum h.satisfiesT1_right (satisfiesT2_of_isTiling h.symm)
-  · exact ⟨∅, fun B h => absurd ⟨B, h⟩ h0⟩
+  obtain ⟨Λ, hΛ⟩ := exists_common_spectrum A
+  refine ⟨Λ, fun B h => isSpectralPair_iff.2 ⟨?_, fun x hx y hy hxy => ?_⟩⟩
+  · exact (hΛ B ((isTiling_iff_isComplement A B).1 h)).1.symm
+  · rw [← (hΛ B ((isTiling_iff_isComplement A B).1 h)).2 x hx y hy hxy _ (isPrimitiveRoot_stdAddChar (x - y))]
+    refine sum_congr rfl fun b _ => ?_
+    rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, natCast_zmod_val]
 
 end TilingCanons
