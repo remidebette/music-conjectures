@@ -32,7 +32,7 @@ hexagonal pads have 6 neighbours, the first case that the journals do not settle
   cases of 6 (J. Liu, extended by E. Westlund). Their own theorem is for infinite graphs.
 - D. Bryant and M. Dean, J. Combin. Theory Ser. B 114 (2015),
   [doi](https://doi.org/10.1016/j.jctb.2015.05.007), arXiv:1408.5211, pp. 2-3: settled up to 5
-  neighbours (4: also G. Fan, D. R. Lick and J. Liu, Discrete Math. 158 (1996) 49-62, Theorem 3.6
+  neighbours (4: also C. Fan, D. R. Lick and J. Liu, Discrete Math. 158 (1996) 49-62, Theorem 3.6
   p. 56, with the cases where a step is its own opposite); many cases of 6 (M. Dean 2006, 2007;
   Westlund 2012, 2014; Westlund, Liu and
   Kreher 2009); groups of order p and p². Their main result: without commutativity it fails,
@@ -216,7 +216,23 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     tried as `y`: on note clocks, 49 030 have only steps that make too many tours, or no layers. In the other groups, 54 202 have
     no layers at all: any three of the four steps generate the group. 132 501 have layers, but always too many tours; 7 160 have
     a subgroup of 19 elements or more, and 1 684 only the case left out for parity.
-- **The small groups**, by computer: the theorems above except the last two leave 19 choices in 5 groups up to 16 elements, 7 up to
+- **Eight neighbours, one step of order 3** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_three`): `y`
+  has order 3, and the six other steps are in six different classes modulo its multiples, none in the class of 0. Some of the
+  six may be their own opposites, and they may generate the whole group. Examples: steps 3, 6, 8, 9 on 24 notes, with `y = 8`;
+  steps (0, 1), (1, 0), (1, 1), (3, 0) in the pairs modulo 9 and 3, with `y = (3, 0)`, where any three steps generate.
+  - *From the classes to the group* (`LiftedOdd.lean`, `exists_tour_of_sep`): there are seven classes or more, and the theorem
+    on six neighbours gives three Hamilton cycles of the classes. Each lifts to one tour or to three.
+  - *Exchanges* (`TripleTours.lean`): two edges of a lifted tour, one `y` apart, for two edges of `y`. With three places
+    in a class, there is an exact rule: a cycle with exchanges lifts to one tour when two exchanges that come one after the
+    other are at different heights. The tours of `y` become one when the exchanges join the classes along a tree.
+  - *The tree* (`TriplePlans.lean`, `OrderThreeStep.lean`): the first cycle less an edge, if the two others lift to one tour each.
+    If not, one or two classes leave that path, and each is joined to its two neighbours in another cycle; one edge of the
+    path is left out for each. No computer search is used.
+  - *Reach*: 4 111 more choices on note clocks of 9 to 100 notes, 54 724 left; 32 191 more in the other groups of 9 to 72
+    elements, 163 356 left. Of these 32 191, 8 821 have no layers: any three of the four steps generate the group.
+  - *Other orders of `y`*: the same exchanges can be made, but the rule for the heights is not as simple. For an even order there
+    is also a condition of parity.
+- **The small groups**, by computer: the theorems above except the last three leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
   problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.

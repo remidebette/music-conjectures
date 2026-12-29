@@ -12,7 +12,7 @@ group, without 0, that holds the opposite of each of its elements and generates 
 that joins `x` with `x + s` for each `s` of the set splits into two Hamilton cycles. Some of the
 four may be their own opposites.
 
-This is Theorem 3.6, p. 56, of G. Fan, D. R. Lick and J. Liu, *Pseudo-Cartesian product and
+This is Theorem 3.6, p. 56, of C. Fan, D. R. Lick and J. Liu, *Pseudo-Cartesian product and
 hamiltonian decompositions of Cayley graphs on abelian groups*, Discrete Math. 158 (1996) 49–62.
 When no step is its own opposite it is the theorem of J.-C. Bermond, O. Favaron and M. Maheo, J.
 Combin. Theory Ser. B 46 (1989) 142–153, proved in `FourNeighbours.lean`.

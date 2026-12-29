@@ -14,7 +14,7 @@ With `s` and `a` alone the graph is a Möbius ladder, a circle whose opposite pl
 
 **`TurnBlocks.isHamiltonDecomposableInto_of_mem`**: the graph splits into two Hamilton cycles.
 
-This is the case `n s₁ = s₂ or s₃` in the proof of Theorem 3.6, p. 56, of G. Fan, D. R. Lick and
+This is the case `n s₁ = s₂ or s₃` in the proof of Theorem 3.6, p. 56, of C. Fan, D. R. Lick and
 J. Liu, *Pseudo-Cartesian product and hamiltonian decompositions of Cayley graphs on abelian
 groups*, Discrete Math. 158 (1996) 49–62, where the colour switches are given by a figure. Here the
 switches are our own: `a = n s`, the layer `l` holds `l s`, `l s + b`, `l s + a + b`, `l s + a`, and
