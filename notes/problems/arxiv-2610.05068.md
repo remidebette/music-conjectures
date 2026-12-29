@@ -15,7 +15,7 @@ neighbours, the paper's conjecture (proved, after an outside proof). Whether a c
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
 for graphs of any size under either of two added hypotheses, for wheels of any size and for eight families of
 graphs of any size. On any number of notes they link all rows of
-steps 1 and 3, of steps 1 and 4, and of steps 2 and 3 (proved).
+steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved).
 
 ## The question
 
@@ -454,6 +454,34 @@ What was found on the way, before this proof:
   with a rail), against 106 cases for the search near one end; for rows that start with a rail 142 cases stay open at best. For thirds it did not end in 10 minutes.
   The two views multiply the cases. The proof above goes round this: it does not ask that a bounded number of backbites take a jump away.
 
+### One end fixed, for every pair of steps (`scripts/backbite_one_end.cpp`)
+
+A question that looks stronger, and that no case found so far answers with no: **hold the last note of a row and let only the first one make backbites.
+Are all rows with that last note still linked?** The moving end keeps its colour, odd or even, when n is even and both steps are odd; then it can only stand on half of the notes.
+
+| What | Range | Result |
+|---|---|---|
+| every pair of steps with four neighbours, all rows | 5 to 19 notes, 51 kinds | one group each; the end meets every note it can |
+| the same, chosen pairs | 20 to 24 notes, 10 kinds, up to 208 240 rows | the same |
+| random rows, a random walk of the end | 30 to 200 notes, 12 pairs of steps, and 7 graphs with steps up to 35; 20 100 rows | the end met every note it can, each time |
+
+The kinds of 7 to 17 notes and eight of the chosen pairs were done by two programs that share no code; the 20 100 random rows are from one of them, and the other agrees on 600 rows of its own.
+
+- **A strip instead of a ring.** Hold the end 0 and suppose the row begins 0, 1, 2, ..., i, by steps of 1. What is left is, once i ≥ k − 1, a strip of notes in a line with
+  the steps 1 and k: n is gone, only the length of the strip counts. If the moving end can come to i + 1, one backbite makes i + 1 the next note.
+- **k even** (2, 4, 6, 8): all rows of the strip that begin at its first note are one group in every strip tried with 2k + 1 further notes or more; with 2k further notes and k ≥ 4 there are several.
+- **k odd** (3, 5, 7): the colours decide. With an odd number of further notes every group has a row that begins with a step of 1; with an even number some have none, because the end is
+  never on the right colour. There the fixed end has to move too.
+- **How far a proof is.** Not proved, for any k. An edge between two notes on which the end never stands is never made nor taken away. So if the end cannot stand on u, and u
+  has two row neighbours v and w for good that both touch a note u', the end cannot stand on u' either: it would have to meet v before u and w before u. This carries the
+  property from u to u' only in that case; the other cases are open. No bounded list of backbites is known to be enough: from random rows the end needs 1 to 9 backbites to come to u' in
+  most cases, more in about 1 of 100.
+- **What to expect.** For k large and n near k² the graph is a square grid on a torus. Whether backbites reach every path of such lattices is the question the paper starts from (p. 1), so a proof
+  for all k at once would be a new result there, not an exercise.
+
+**Closed rows and exchanges.** Two closed rows that differ by at most three steps are linked (`BackbiteNear.lean`). Such exchanges alone do not join all closed rows: of 20 graphs tried (10 to 24 notes) they fail on 5
+(for instance steps 1 and 4 on 17 notes, two groups of 528). Exchanges of four steps join them in the four of these tried again; steps 1 and 4 on 20 notes was not.
+
 ### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
 Every connected graph of each size, from nauty's `geng` (for 10 vertices, the 2-connected ones with degrees
@@ -743,8 +771,8 @@ repository's history (commit `eca7a25`).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
    `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
-   3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). No plan
-   yet for the other pairs in general, nor for the other triples of moves.
+   3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). For the
+   other pairs: "One end fixed" above. No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
