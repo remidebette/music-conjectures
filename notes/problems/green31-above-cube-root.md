@@ -775,6 +775,18 @@ bound beyond counting).
 - **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
   set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
   `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21, 22 or 23.
+  An estimate of the whole search by random descents (Knuth's method) gives about `3 · 10 ^ 16`
+  nodes for 23 and more than `3 · 10 ^ 17` for 22: out of reach as it stands.
+- **A set of 22 has no symmetry of order 3 or 7.** A complete search among the sets that are
+  kept by an automorphism of order 7, or by one of order 3, finds 21 and no more
+  (`scripts/sidon_babai_sos_symmetric.cpp`: 899 and 6.5 million nodes; the unions of orbits of
+  multiplication by the Teichmüller unit, and of the Frobenius automorphism, of the Galois
+  ring). This covers every map `x ↦ A x + b` of order 3 or 7, since the group of these maps has
+  `512 · 168 · 2 ^ 18` elements, so its subgroups of order 3 are conjugate, and so are those of
+  order 7. The set `T* ∪ 5 T* ∪ 6 T*` of 21 elements has both symmetries (and `x ↦ 5 x`). So a
+  set of 22 or 23 elements, if there is one, is kept only by a group of maps whose order is a
+  power of 2. The same search for two maps of order 2 (`x ↦ 5 x`, `x ↦ 3 x`) did not finish in
+  9 minutes (19 and 15 elements reached); `x ↦ -x` keeps at most 2 elements.
 - **Reading.** In the three cases where the maximum is known or nearly known, it is at or near
   the counting bound (3 of 3, 8 of 8, at least 21 of 23), so the small cases give no sign of an
   upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
@@ -783,7 +795,8 @@ bound beyond counting).
   nothing.
 
 Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
-`scripts/sidon_babai_sos_exact.cpp`, `scripts/sidon_babai_sos_orbits.py` and
+`scripts/sidon_babai_sos_exact.cpp`, `scripts/sidon_babai_sos_symmetric.cpp`,
+`scripts/sidon_babai_sos_orbits.py`,
 `scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits)
 and `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family).
 
