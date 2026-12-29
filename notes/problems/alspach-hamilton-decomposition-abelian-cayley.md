@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours: only when the steps split into two parts that each generate the group (`EightNeighbours.lean`); any even number when the number of elements is prime (`HamiltonUnion.lean`). Nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours: only when the steps split into two parts that each generate the group, or when one step goes all round and the six others generate a subgroup of 19 elements or more, or of index 2 with 13 or more (`EightNeighbours.lean`); any even number when the number of elements is prime (`HamiltonUnion.lean`). Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -123,19 +123,25 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   parts: on 14 notes, the steps 1, 2, 4 and 6.
 - **Eight neighbours, one step all round** (`EightNeighbours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_generator`): the multiples of `y` are the whole group, and the
-  six other steps generate a subgroup `H` of odd index, which is the whole group or has 19 elements or
-  more. Example: steps 1, 3, 6, 9 on 63 notes.
+  six other steps generate a subgroup `H`, which is the whole group, or has 19 elements or more, or has
+  index 2 and 13 elements or more. Examples: steps 1, 3, 6, 9 on 63 notes; steps 1, 2, 4, 6 on 26 notes.
   - *How*: `H` splits into three cycles (six neighbours), copied in each class of `H`. Each cycle gives two edges in
     a row, in turn from gap to gap, and one of the two orders keeps the steps `y` in one piece (`Strands.lean`). `ManyTours.lean`
     does this for any number of cycles; `LayerStages.State` now takes any number too.
-  - *Source*: the third preprint above, Theorem 5.1 p. 13, unconfirmed, joins the layers in the same way. Our proof does not rest on it.
+  - *An even number of classes* (`EvenManyTours.lean`, `ThreeChords.lean`): one gap is left over, and each cycle gives one
+    edge there. Draw `H` on a circle in the order of the multiples of `index · y`. The steps `y` stay in one piece if the
+    three edges share no place and cross an even number of times. On 13 places or more there are always three such edges:
+    without them, two edges of different cycles that do not cross cut the circle into parts of about the same size, which
+    forces whole steps into one cycle until one cycle has too many edges. No list of cases is used.
+  - *Source*: the third preprint above, Theorem 5.1 pp. 13–16, unconfirmed, joins the layers in the same way, and fills the gap
+    left over with three edges too, for 19 places or more. Our proof does not rest on it.
   - *The number 19 comes from the proof*: the three pairs of edges must share no place, and choosing them one
     after the other can lose 18 places. By computer, on random splits of note clocks into three cycles (thousands for each
     size), there were always three such pairs from 12 notes to 21; none ever on 7 and 8 notes, and
     some splits had none on 9, 10 and 11. This is a sample, not a proof.
   - *Reach*: of the 4 120 271 choices of four steps on 9 to 100 notes that generate the note clock, none of them the half,
-    3 490 124 split into two parts as above, and this adds 84 064. What is left has six steps of
-    even index or fewer than 19 places, or no step that goes all round.
+    3 490 124 split into two parts as above, and this adds 502 260. Of the 127 887 left, 112 489 have no step that goes
+    all round, and in the 15 398 others the six other steps reach too few places.
 - **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
   `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
   p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into

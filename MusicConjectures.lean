@@ -232,6 +232,8 @@ public import MusicConjectures.Paths.OwnOppositeSteps
 public import MusicConjectures.Paths.OwnOppositeFour
 public import MusicConjectures.Paths.StepSetLayers
 public import MusicConjectures.Paths.ManyTours
+public import MusicConjectures.Paths.ThreeChords
+public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.ShiftBlocks
 public import MusicConjectures.Paths.SmallTurnLayers
 public import MusicConjectures.Paths.SmallTurnStocks1

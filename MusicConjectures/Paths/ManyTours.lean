@@ -10,8 +10,8 @@ without a common edge, and the number of layers is odd. The steps that go up fro
 are already one cycle. In every gap between two layers each of the `k` cycles gives an edge on both
 sides, and takes two of the steps up: then its copies are one cycle.
 
-* `isHamiltonDecomposableInto_of_exchange`: the exchanges with all `k` cycles at once; if each colour
-  is in one piece afterwards, there are `k + 1` Hamilton cycles.
+* `isHamiltonDecomposableInto_of_exchange`: the exchanges with all `k` cycles at once; if each
+  colour is in one piece afterwards, there are `k + 1` Hamilton cycles.
 * `HasPaths`: each cycle has two edges in a row such that the `k` pieces share no place, and none
   has its middle on an edge given beforehand.
 * `HasPaths.fill`: the gaps are filled two at a time. By `Strands.one_or_one`, one of the two orders
@@ -85,8 +85,9 @@ theorem encard_exchange_iSup (hS : ∀ v, (S.neighborSet v).encard = 2)
       tauto
     rw [h3, encard_exchange h2 h1 (hg a) v (e a v).symm, ih]
 
-/-- **Exchanges with `k` cycles at once.** The graph `A r` gives the edges `g r` to `S` and takes the
-edges `t r` of `S`. If all `k + 1` graphs are connected afterwards, they are Hamilton cycles. -/
+/-- **Exchanges with `k` cycles at once.** The graph `A r` gives the edges `g r` to `S` and takes
+the edges `t r` of `S`. If all `k + 1` graphs are connected afterwards, they are Hamilton cycles.
+-/
 theorem isHamiltonDecomposableInto_of_exchange (hS : ∀ v, (S.neighborSet v).encard = 2)
     (hA : ∀ r v, ((A r).neighborSet v).encard = 2)
     (dA : ∀ r r', r ≠ r' → Disjoint (A r) (A r')) (dS : ∀ r, Disjoint (A r) S)
@@ -160,15 +161,54 @@ variable {T : Type u} [AddCommGroup T] {m : ℕ} {B : Finset T}
 
 /-! ### All exchanges made -/
 
+omit [AddCommGroup T] in
+/-- The edges exchanged, as functions of the gap. If there is one gap only, what comes after it is
+not used: there, two edges of the cycle with a common end take turns. -/
+theorem State.exists_edges_of_pos {ι : Type*} {C : ι → SimpleGraph T} {e : ι → ℕ → Option (T × T)}
+    (S : State C m B e σ) (hC : ∀ r v, ((C r).neighborSet v).encard = 2) (hm : 1 ≤ m)
+    (full : ∀ r, ∀ g < m, e r g ≠ none) :
+    ∃ p q : ι → ℕ → T, (∀ r, ∀ g < m, e r g = some (p r g, q r g)) ∧
+      (∀ r g, (C r).Adj (p r g) (q r g)) ∧
+      (∀ r g, s(p r g, q r g) ≠ s(p r (g + 1), q r (g + 1))) ∧
+      ∀ r r', r ≠ r' → ∀ g < m, p r g ≠ p r' g ∧ p r g ≠ q r' g ∧ q r g ≠ p r' g ∧
+        q r g ≠ q r' g := by
+  rcases Nat.lt_or_ge m 2 with h2 | h2
+  · obtain rfl : m = 1 := by omega
+    have ex : ∀ r, ∃ p q w, e r 0 = some (p, q) ∧ (C r).Adj p w ∧ q ≠ w := fun r => by
+      obtain ⟨⟨p, q⟩, h⟩ := Option.ne_none_iff_exists'.1 (full r 0 (by omega))
+      obtain ⟨y, z, hyz, hp⟩ := Set.encard_eq_two.1 (hC r p)
+      have py : (C r).Adj p y := by rw [← mem_neighborSet, hp]; simp
+      have pz : (C r).Adj p z := by rw [← mem_neighborSet, hp]; simp
+      by_cases k : q = y
+      exacts [⟨p, q, z, h, pz, k ▸ hyz⟩, ⟨p, q, y, h, py, k⟩]
+    choose p q w h1 h3 h4 using ex
+    refine ⟨fun r _ => p r, fun r g => if g % 2 = 0 then q r else w r, fun r g hg => ?_,
+      fun r g => ?_, fun r g => ?_, fun r r' hr g hg => ?_⟩
+    · obtain rfl : g = 0 := by omega
+      simpa using h1 r
+    · dsimp only
+      split_ifs
+      exacts [S.adj (h1 r), h3 r]
+    · simp only [ne_eq, Sym2.congr_right]
+      have := h4 r
+      split_ifs <;> first | omega | tauto
+    · obtain rfl : g = 0 := by omega
+      simpa using S.apart hr (h1 r) (h1 r')
+  · obtain ⟨p, q, h1, h3, h4, h5⟩ := S.exists_edges_of_two_le h2 full
+    exact ⟨p, q, h1, h3, h4, fun r r' h g _ => h5 r r' h g⟩
+
 /-- **All exchanges made, one steep tour**: `k + 1` Hamilton cycles. -/
 theorem State.isHamiltonDecomposableInto_many [Finite T] {k : ℕ} {G : SimpleGraph T}
     {C : Fin k → SimpleGraph T} {e : Fin k → ℕ → Option (T × T)} (S : State C m B e σ)
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
-    (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) (hm : 2 ≤ m)
+    (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) (hm : 1 ≤ m) (hs : s ≠ 0 ∨ 2 ≤ m)
     (full : ∀ r, ∀ g < m, e r g ≠ none) (hw : ∀ r, e r m = none) (h1 : One (up m s) σ) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (⨆ r, C r) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) (k + 1) := by
-  obtain ⟨p, q, at', adj, turn, apart⟩ := S.exists_edges_of_two_le hm full
+  have deg : ∀ r v, ((C r).neighborSet v).encard = 2 := fun r =>
+    (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
+      (hC r)).2.2.1.2
+  obtain ⟨p, q, at', adj, turn, apart⟩ := S.exists_edges_of_pos deg hm full
   have hx : 2 ≤ m + 1 := by omega
   have ne : ∀ r g, p r g ≠ q r g := fun r g => (adj r g).ne
   have val : ∀ {g} (hg : g ≤ m) (t : T), pt m g t = (⟨g, Nat.lt_succ_of_le hg⟩, t) := fun hg t =>
@@ -176,19 +216,20 @@ theorem State.isHamiltonDecomposableInto_many [Finite T] {k : ℕ} {G : SimpleGr
   refine isHamiltonDecomposableInto_of_exchange (S := steep (Equiv.addRight s) (m + 1))
     (A := fun r => flat (C r) (m + 1))
     (g := fun r => given (p r) (q r) (ne r) (m + 1)) (t := fun r => taken (p r) (q r) (m + 1))
-    (encard_steep (τ := Equiv.addRight s) (Or.inr (by omega)) hx) (fun r v => ?_) (fun r r' h => ?_)
+    (encard_steep (τ := Equiv.addRight s)
+      (hs.imp (fun h t h' => h (by simpa using h')) (by omega)) hx)
+    (fun r v => ?_) (fun r r' h => ?_)
     (fun r => disjoint_flat_steep hx) (fun r => given_le (adj r)) (fun r => taken_le hx)
     (fun r r' h => ?_) (fun r => encard_given_eq_taken (turn r)) (fun v w => ?_)
     (fun r => connected_joined (hC r) hx (adj r)) ?_
   · rw [encard_flat]
-    exact (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
-      (hC r)).2.2.1.2 v.2
+    exact deg r v.2
   · rw [disjoint_left]
     exact fun v w h1 h2 => disjoint_left.1 (hd r r' h) _ _ h1.2 h2.2
   · rw [disjoint_left]
-    rintro v w ⟨-, g, -, h3, h4⟩ ⟨-, g', -, h3', h4'⟩
+    rintro v w ⟨-, g, hg, h3, h4⟩ ⟨-, g', -, h3', h4'⟩
     obtain rfl : g = g' := by omega
-    have := apart r r' h g
+    have := apart r r' h g (by omega)
     grind
   · simp only [flat, sup_adj, iSup_adj, exists_and_left]
   · set K := (steep (Equiv.addRight s) (m + 1) \ ⨆ r, taken (p r) (q r) (m + 1)) ⊔
@@ -199,7 +240,8 @@ theorem State.isHamiltonDecomposableInto_many [Finite T] {k : ℕ} {G : SimpleGr
       refine ConnectedComponent.sound (Adj.reachable (Or.inr ?_))
       rw [iSup_adj, val (by omega), val (by omega)]
       exact ⟨r, rfl, g, by omega, hi, Or.inl ⟨rfl, rfl⟩⟩
-    have all : ∀ i ≤ m, ∀ t, K.connectedComponentMk (pt m i t) = K.connectedComponentMk (pt m 0 0) :=
+    have all : ∀ i ≤ m, ∀ t,
+        K.connectedComponentMk (pt m i t) = K.connectedComponentMk (pt m 0 0) :=
       fun i hi t => by
       refine S.const h1 (fun g t => K.connectedComponentMk (pt m g t)) (fun g hg t ht => ?_)
         (fun r g hg p' q' h => ?_) (fun t _ => ?_) (fun r p' q' h => by rw [hw] at h; cases h) hi t
@@ -220,9 +262,10 @@ theorem State.isHamiltonDecomposableInto_many [Finite T] {k : ℕ} {G : SimpleGr
         · rw [val le_rfl, val (by omega)]
           exact steep_adj_of_up hx (Or.inr ⟨rfl, rfl, rfl⟩)
         · rw [iSup_adj, val le_rfl, val (by omega)]
-          rintro ⟨r, -, g', -, h3, -⟩
-          simp only at h3
-          omega
+          rintro ⟨r, h2, g', -, h3, -⟩
+          simp only at h2 h3
+          rcases hs with hs | hs
+          exacts [hs (by simpa using h2), by omega]
     have one : ∀ v, K.connectedComponentMk v = K.connectedComponentMk (pt m 0 0) := fun v => by
       obtain ⟨g, hg, t, rfl⟩ := exists_pt v
       exact all g hg t
@@ -236,8 +279,8 @@ section fill
 variable {ι : Type*} {C : ι → SimpleGraph T} {e : ι → ℕ → Option (T × T)}
 
 omit [AddCommGroup T] in
-/-- Each cycle has two edges in a row, `a r`, `b r`, `c r`, so that two cycles share no place, and the
-middle `b r` is not on the edge `E r` of the cycle, if there is one. -/
+/-- Each cycle has two edges in a row, `a r`, `b r`, `c r`, so that two cycles share no place, and
+the middle `b r` is not on the edge `E r` of the cycle, if there is one. -/
 def HasPaths [DecidableEq T] (C : ι → SimpleGraph T) : Prop :=
   ∀ E : ι → Option (T × T), (∀ r p q, E r = some (p, q) → (C r).Adj p q) →
     ∃ a b c : ι → T, (∀ r, (C r).Adj (a r) (b r) ∧ (C r).Adj (b r) (c r) ∧ a r ≠ c r ∧
@@ -318,16 +361,18 @@ theorem one_start (hs : ∀ t t' : T, ∃ k : ℕ, t' = t + k • s) :
   exact (Level.start (m := m) (c := fun _ => (0 : T)) (fun _ => rfl) fun t t' _ => hs t t').same hP
     _ _ h1 h2 rfl
 
-/-- **An even number of gaps is filled** for all cycles, and the steps up stay one tour. -/
-theorem HasPaths.fill [Fintype ι] [Finite T] [DecidableEq T] (H : HasPaths C)
-    (hs : ∀ t t' : T, ∃ k : ℕ, t' = t + k • s) (n : ℕ) (hn : 2 * n ≤ m) :
-    ∃ e σ, State C m ∅ e σ ∧ One (up m s) σ ∧ ∀ r g, e r g ≠ none ↔ g < 2 * n := by
+/-- **An even number of gaps is filled** for all cycles, after the first `g`, and the steps up stay
+one tour. -/
+theorem HasPaths.fill [Fintype ι] [Finite T] [DecidableEq T] (H : HasPaths C) {g : ℕ}
+    (S : State C m ∅ e σ) (h1 : One (up m s) σ) (he : ∀ r g', e r g' ≠ none ↔ g' < g) (n : ℕ)
+    (hn : g + 2 * n ≤ m) :
+    ∃ e σ, State C m ∅ e σ ∧ One (up m s) σ ∧ ∀ r g', e r g' ≠ none ↔ g' < g + 2 * n := by
   classical
   induction n with
-  | zero => exact ⟨_, _, State.start, one_start hs, by simp⟩
+  | zero => exact ⟨e, σ, S, h1, he⟩
   | succ n ih =>
     obtain ⟨e, σ, S, h1, he⟩ := ih (by omega)
-    exact H.step (g := 2 * n) S h1 (by omega) he
+    exact H.step (g := g + 2 * n) S h1 (by omega) he
 
 end fill
 
@@ -341,9 +386,11 @@ theorem HasPaths.isHamiltonDecomposableInto [Finite T] [DecidableEq T] {k : ℕ}
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (⨆ r, C r) x ⊔ steep (Equiv.addRight s) x) (k + 1) := by
   obtain ⟨n, rfl⟩ := odd
-  obtain ⟨e, σ, S, h1, he⟩ := H.fill (m := 2 * n) hs n le_rfl
-  exact S.isHamiltonDecomposableInto_many hC hd (by omega) (fun r g hg => (he r g).2 hg)
-    (fun r => by by_contra h; exact lt_irrefl _ ((he r _).1 h)) h1
+  obtain ⟨e, σ, S, h1, he⟩ := H.fill (m := 2 * n) (g := 0) State.start
+    (one_start hs) (by simp) n (by omega)
+  exact S.isHamiltonDecomposableInto_many hC hd (by omega) (Or.inr (by omega))
+    (fun r g hg => (he r g).2 (by omega))
+    (fun r => by by_contra h; have := (he r _).1 h; omega) h1
 
 /-! ### Three cycles on 19 places or more -/
 
@@ -410,7 +457,8 @@ theorem hasPaths_three [Fintype T] [DecidableEq T] {C : Fin 3 → SimpleGraph T}
   · intro r
     fin_cases r
     exacts [⟨h1, h2, h3, h4⟩, ⟨k1, k2, k3, k7⟩, ⟨l1, l2, l3, l8⟩]
-  · simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at k4 k5 k6 l4 l5 l6
+  · simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or]
+      at k4 k5 k6 l4 l5 l6
     have d₁ : ∀ x ∈ [a₀, b₀, c₀], x ∉ [a₁, b₁, c₁] := by simp; grind
     have d₂ : ∀ x ∈ [a₀, b₀, c₀], x ∉ [a₂, b₂, c₂] := by simp; grind
     have d₃ : ∀ x ∈ [a₁, b₁, c₁], x ∉ [a₂, b₂, c₂] := by simp; grind
@@ -427,6 +475,20 @@ theorem hasPaths_three [Fintype T] [DecidableEq T] {C : Fin 3 → SimpleGraph T}
 /-! ### Groups -/
 
 variable {A : Type u} [AddCommGroup A]
+
+/-- If `a` generates the group, the first multiple of `a` in a subgroup generates the subgroup. -/
+theorem zmultiples_index_nsmul [Finite A] {a : A} {H : AddSubgroup A}
+    (ha : AddSubgroup.zmultiples a = ⊤) (s : H) (hs : (s : A) = H.index • a) :
+    AddSubgroup.zmultiples s = ⊤ := by
+  have h0 : H.index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
+  have h5 : addOrderOf (s : A) = addOrderOf a / H.index := by
+    rw [hs]
+    exact addOrderOf_nsmul_of_dvd h0 (by
+      rw [addOrderOf_eq_card_of_zmultiples_eq_top ha]; exact H.index_dvd_card)
+  refine AddSubgroup.eq_top_of_card_eq _ ?_
+  rw [Nat.card_zmultiples, ← AddSubgroup.addOrderOf_coe, h5,
+    addOrderOf_eq_card_of_zmultiples_eq_top ha, ← H.index_mul_card,
+    Nat.mul_div_cancel_left _ (by omega)]
 
 /-- **Layers with three cycles**: see the head of the file. -/
 theorem isHamiltonDecomposableInto_of_layers_three [Finite A] {a : A} {L : Set A}
@@ -446,18 +508,9 @@ theorem isHamiltonDecomposableInto_of_layers_three [Finite A] {a : A} {L : Set A
   refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).1 ?_
   obtain ⟨C, hC⟩ := PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.1 three
   obtain ⟨h1, h2, h3⟩ := PaperLib.SimpleGraph.isHamiltonDecomposition_iff.1 hC
-  have hs : ∀ t t' : H, ∃ k : ℕ, t' = t + k • s := by
-    have h4 : addOrderOf s = Nat.card H := by
-      have h5 : addOrderOf (s : A) = addOrderOf a / H.index :=
-        addOrderOf_nsmul_of_dvd (by omega) (by
-          rw [addOrderOf_eq_card_of_zmultiples_eq_top ha]; exact H.index_dvd_card)
-      rw [← AddSubgroup.addOrderOf_coe, h5, addOrderOf_eq_card_of_zmultiples_eq_top ha,
-        ← H.index_mul_card, Nat.mul_div_cancel_left _ (by omega)]
-    have h6 : AddSubgroup.zmultiples s = ⊤ :=
-      AddSubgroup.eq_top_of_card_eq _ (by rw [Nat.card_zmultiples, h4])
-    intro t t'
-    obtain ⟨k, hk⟩ := (AddSubmonoid.mem_multiples_iff _ _).1
-      (mem_multiples_iff_mem_zmultiples.2 (h6 ▸ AddSubgroup.mem_top (t' - t)))
+  have hs : ∀ t t' : H, ∃ k : ℕ, t' = t + k • s := fun t t' => by
+    obtain ⟨k, hk⟩ := (AddSubmonoid.mem_multiples_iff _ _).1 (mem_multiples_iff_mem_zmultiples.2
+      (zmultiples_index_nsmul ha s rfl ▸ AddSubgroup.mem_top (t' - t)))
     exact ⟨k, by rw [hk]; abel⟩
   have := (hasPaths_three (fun r v =>
     (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
