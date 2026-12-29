@@ -438,4 +438,304 @@ theorem exists_isBabaiSosSidon_pi_zmod_eight (d : ℕ) (hd : 1 ≤ d) :
     (WittEight.isBabaiSosSidon_twoOrbitFinset F).image_of_injective e.toAddMonoidHom e.injective, ?_⟩
   rw [card_image_of_injective _ e.injective, WittEight.card_twoOrbitFinset, hcard]
 
+/-! ### Part 3: Exact optimality inside `T × F` and `T + 4 G`, and the general `T × H` bound
+
+In `WittTwo F × F` (and `WittEight F`), the two-orbit sets above lie inside the `q ^ 2`-element
+slice `T × F` (respectively `T + 4 G`), where every element has zero `2 G` coordinate.
+We prove a general fiber-packing Cauchy–Schwarz bound showing that inside `T × H` (for any finite
+elementary abelian `2`-group `H`), every Babai–Sós Sidon set obeys
+`#S ^ 2 ≤ |F| * (#S + 2 * (|H| - 1))`.
+
+Consequences:
+* When `|H| = |F|`, this forces `#S ≤ 2 * |F| - 1`, so **both** two-orbit constructions in this
+  file attain the **exact maximum** inside `T × F` and `T + 4 G`.
+* When `|H| = |F| ^ 2` (the group `(ℤ / 4) ^ a × (ℤ / 2) ^ (2 a)` of order `n = |F| ^ 4`), any
+  Sidon set in `T × H` obeys `#S ^ 2 ≤ |F| * (#S + 2 * |F| ^ 2 - 2)` (exponent `3 / 8`), showing
+  that varying the `2 G` coordinate — as `SidonHermitian.lean` does to reach `n ^ (13 / 32)` — is
+  strictly necessary. -/
+
+/-- **Fiber-packing Cauchy–Schwarz bound.** Let `H` be a finite elementary abelian `2`-group
+(`∀ x : H, x + x = 0`), and let `S : Finset (K × H)` have the property that:
+1. every fiber `{v ∈ H | (t, v) ∈ S}` is Babai–Sós Sidon in `H`;
+2. for distinct `t₁ ≠ t₂`, if `(t₁, v₁), (t₂, v₂), (t₁, v₃), (t₂, v₄) ∈ S` and
+   `v₁ + v₂ = v₃ + v₄`, then `v₁ = v₃ ∧ v₂ = v₄`.
+
+Then `#S ^ 2 ≤ |K| * (#S + 2 * (|H| - 1))`. -/
+theorem card_sq_le_of_fiber_sidon_disjoint_diffs {K H : Type*} [Fintype K] [DecidableEq K]
+    [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (h2 : ∀ x : H, x + x = 0) (S : Finset (K × H))
+    (hfib : ∀ t : K, ∀ v₁ v₂ v₃ v₄ : H,
+      (t, v₁) ∈ S → (t, v₂) ∈ S → (t, v₃) ∈ S → (t, v₄) ∈ S →
+      v₁ + v₂ = v₃ + v₄ →
+      (v₁ = v₃ ∧ v₂ = v₄) ∨ (v₁ = v₄ ∧ v₂ = v₃) ∨ (v₁ = v₂ ∧ v₃ = v₄))
+    (hcross : ∀ t₁ t₂ : K, t₁ ≠ t₂ → ∀ v₁ v₂ v₃ v₄ : H,
+      (t₁, v₁) ∈ S → (t₂, v₂) ∈ S → (t₁, v₃) ∈ S → (t₂, v₄) ∈ S →
+      v₁ + v₂ = v₃ + v₄ → v₁ = v₃ ∧ v₂ = v₄) :
+    #S ^ 2 ≤ Fintype.card K * (#S + 2 * (Fintype.card H - 1)) := by
+  let V : K → Finset H := fun t => (S.filter fun p => p.1 = t).image Prod.snd
+  let D : K → Finset H := fun t => (V t).offDiag.image fun p => p.1 + p.2
+  have hmemV : ∀ t v, v ∈ V t ↔ (t, v) ∈ S := by
+    intro t v
+    simp only [V, mem_image, mem_filter, Prod.exists]
+    constructor
+    · rintro ⟨a, b, ⟨hab, rfl⟩, rfl⟩; exact hab
+    · intro h; exact ⟨t, v, ⟨h, rfl⟩, rfl⟩
+  have hD_card : ∀ t : K, 2 * #(D t) = #(V t) * (#(V t) - 1) := by
+    intro t
+    have hsum_eq : ∑ d ∈ D t, #(((V t).offDiag).filter fun p => p.1 + p.2 = d) =
+        #((V t).offDiag) := by
+      rw [← card_biUnion]
+      · congr 1
+        ext p
+        simp only [D, mem_biUnion, mem_image, mem_filter, mem_offDiag]
+        constructor
+        · rintro ⟨d, _, hp, _⟩; exact hp
+        · intro hp; exact ⟨p.1 + p.2, ⟨p, hp, rfl⟩, hp, rfl⟩
+      · intro d₁ _ d₂ _ hne
+        exact Finset.disjoint_left.2 fun p h1 h2 =>
+          hne ((mem_filter.1 h1).2.symm.trans (mem_filter.1 h2).2)
+    have htwo : ∀ d ∈ D t, #(((V t).offDiag).filter fun p => p.1 + p.2 = d) = 2 := by
+      intro d hd
+      simp only [D, mem_image, mem_offDiag] at hd
+      obtain ⟨⟨a, b⟩, ⟨ha, hb, hab⟩, rfl⟩ := hd
+      have hpair : ((V t).offDiag).filter (fun p => p.1 + p.2 = a + b) = {(a, b), (b, a)} := by
+        ext ⟨c, e⟩
+        simp only [mem_filter, mem_offDiag, mem_insert, mem_singleton, Prod.mk.injEq]
+        constructor
+        · rintro ⟨⟨hc, he, hce⟩, hsum⟩
+          rcases hfib t c e a b ((hmemV t c).1 hc) ((hmemV t e).1 he)
+              ((hmemV t a).1 ha) ((hmemV t b).1 hb) hsum with h | h | h
+          · exact .inl h
+          · exact .inr h
+          · exact absurd h.1 hce
+        · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+          · exact ⟨⟨ha, hb, hab⟩, rfl⟩
+          · exact ⟨⟨hb, ha, hab.symm⟩, add_comm _ _⟩
+      rw [hpair, card_pair (fun h => hab (congrArg Prod.fst h))]
+    rw [sum_congr rfl htwo, sum_const, smul_eq_mul, mul_comm] at hsum_eq
+    have hoff : #((V t).offDiag) = #(V t) * (#(V t) - 1) := by
+      rw [offDiag_card]
+      exact (Nat.mul_sub_one #(V t) #(V t)).symm
+    exact hsum_eq.trans hoff
+  have hD_nz : ∀ t : K, (0 : H) ∉ D t := by
+    intro t h0
+    simp only [D, mem_image, mem_offDiag] at h0
+    obtain ⟨⟨a, b⟩, ⟨_, _, hab⟩, hsum⟩ := h0
+    have heq : a = b := by
+      calc a = a + 0 := (add_zero a).symm
+        _ = a + (b + b) := by rw [h2 b]
+        _ = (a + b) + b := by rw [add_assoc]
+        _ = b := by rw [hsum, zero_add]
+    exact hab heq
+  have hD_disj : Set.PairwiseDisjoint ((univ : Finset K) : Set K) D := by
+    intro t₁ _ t₂ _ hne
+    refine Finset.disjoint_left.2 fun d hd₁ hd₂ => ?_
+    simp only [D, mem_image, mem_offDiag] at hd₁ hd₂
+    obtain ⟨⟨a, b⟩, ⟨ha, hb, hab⟩, h1⟩ := hd₁
+    obtain ⟨⟨c, e⟩, ⟨hc, he, _⟩, h2'⟩ := hd₂
+    have hadd : a + c = b + e := by
+      have hce : a + b = c + e := h1.trans h2'.symm
+      calc a + c = a + b + b + c := by rw [add_assoc a b b, h2 b, add_zero]
+        _ = (a + b) + (b + c) := by abel
+        _ = (c + e) + (b + c) := by rw [hce]
+        _ = b + e + (c + c) := by abel
+        _ = b + e := by rw [h2 c, add_zero]
+    exact hab (hcross t₁ t₂ hne a c b e ((hmemV t₁ a).1 ha) ((hmemV t₂ c).1 hc)
+      ((hmemV t₁ b).1 hb) ((hmemV t₂ e).1 he) hadd).1
+  have hsum_V : ∑ t : K, #(V t) = #S := by
+    have hcard_fib : ∀ t : K, #(V t) = #(S.filter fun p => p.1 = t) := fun t =>
+      card_image_of_injOn fun p hp q hq h =>
+        Prod.ext ((mem_filter.1 hp).2.trans (mem_filter.1 hq).2.symm) h
+    simp_rw [hcard_fib]
+    rw [← card_biUnion]
+    · congr 1; ext p; simp
+    · intro t₁ _ t₂ _ hne
+      exact Finset.disjoint_left.2 fun p h1 h2 =>
+        hne ((mem_filter.1 h1).2.symm.trans (mem_filter.1 h2).2)
+  have hsum_D : ∑ t : K, #(D t) ≤ Fintype.card H - 1 := by
+    rw [← card_biUnion hD_disj]
+    have hsub : univ.biUnion D ⊆ univ.erase 0 := by
+      intro d hd
+      simp only [mem_biUnion, mem_univ, true_and] at hd
+      obtain ⟨t, ht⟩ := hd
+      exact mem_erase.2 ⟨fun h0 => hD_nz t (h0 ▸ ht), mem_univ d⟩
+    exact (card_le_card hsub).trans (by rw [card_erase_of_mem (mem_univ 0), card_univ])
+  have hsum_sq : ∑ t : K, #(V t) ^ 2 = #S + 2 * ∑ t : K, #(D t) := by
+    rw [← hsum_V, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl fun t _ => ?_
+    rw [hD_card t]
+    cases #(V t) with
+    | zero => simp
+    | succ m => rw [Nat.add_sub_cancel]; ring
+  have hcs : (∑ t : K, #(V t)) ^ 2 ≤ Fintype.card K * ∑ t : K, #(V t) ^ 2 := by
+    have hnn : (0 : ℤ) ≤ ∑ a : K, ∑ b : K, ((#(V a) : ℤ) - (#(V b) : ℤ)) ^ 2 :=
+      sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _
+    have hexp : ∑ a : K, ∑ b : K, ((#(V a) : ℤ) - (#(V b) : ℤ)) ^ 2 =
+        2 * ((Fintype.card K : ℤ) * ∑ a : K, (#(V a) : ℤ) ^ 2 - (∑ a : K, (#(V a) : ℤ)) ^ 2) := by
+      simp_rw [sub_sq, sum_add_distrib, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul,
+        ← mul_sum, ← sum_mul]
+      rw [← mul_sum]
+      ring
+    have hz : (∑ t : K, (#(V t) : ℤ)) ^ 2 ≤ (Fintype.card K : ℤ) * ∑ t : K, (#(V t) : ℤ) ^ 2 := by
+      linarith
+    exact_mod_cast hz
+  rw [hsum_V, hsum_sq] at hcs
+  calc #S ^ 2 ≤ Fintype.card K * (#S + 2 * ∑ t : K, #(D t)) := hcs
+    _ ≤ Fintype.card K * (#S + 2 * (Fintype.card H - 1)) := by gcongr
+
+/-- When `|H| = |K|`, the fiber-packing bound gives `#S ≤ 2 * |K| - 1`. -/
+theorem card_le_two_mul_sub_one_of_fiber_sidon_disjoint_diffs {K H : Type*} [Fintype K]
+    [DecidableEq K] [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (h2 : ∀ x : H, x + x = 0) (hcard : Fintype.card H = Fintype.card K)
+    (S : Finset (K × H))
+    (hfib : ∀ t : K, ∀ v₁ v₂ v₃ v₄ : H,
+      (t, v₁) ∈ S → (t, v₂) ∈ S → (t, v₃) ∈ S → (t, v₄) ∈ S →
+      v₁ + v₂ = v₃ + v₄ →
+      (v₁ = v₃ ∧ v₂ = v₄) ∨ (v₁ = v₄ ∧ v₂ = v₃) ∨ (v₁ = v₂ ∧ v₃ = v₄))
+    (hcross : ∀ t₁ t₂ : K, t₁ ≠ t₂ → ∀ v₁ v₂ v₃ v₄ : H,
+      (t₁, v₁) ∈ S → (t₂, v₂) ∈ S → (t₁, v₃) ∈ S → (t₂, v₄) ∈ S →
+      v₁ + v₂ = v₃ + v₄ → v₁ = v₃ ∧ v₂ = v₄) :
+    #S ≤ 2 * Fintype.card K - 1 := by
+  have hsq := card_sq_le_of_fiber_sidon_disjoint_diffs h2 S hfib hcross
+  rw [hcard] at hsq
+  have hpos : 0 < Fintype.card K := hcard ▸ Fintype.card_pos_iff.2 ⟨0⟩
+  by_contra hgt
+  push Not at hgt
+  have hsq' : (#S : ℤ) ^ 2 ≤ (Fintype.card K : ℤ) * ((#S : ℤ) + 2 * ((Fintype.card K : ℤ) - 1)) := by
+    have hnat : (Fintype.card K - 1 : ℕ) = ((Fintype.card K : ℤ) - 1).toNat := by omega
+    have hcast : ((Fintype.card K - 1 : ℕ) : ℤ) = (Fintype.card K : ℤ) - 1 := by omega
+    have := Nat.cast_le (α := ℤ).2 hsq
+    push_cast at this
+    rwa [hcast] at this
+  have h1 : 2 * (Fintype.card K : ℤ) ≤ (#S : ℤ) := by omega
+  nlinarith
+
+/-- **No-go inside `T × H` for `WittTwo F × H`:** for any finite elementary abelian `2`-group `H`,
+every Babai–Sós Sidon set `S ⊆ T × H` satisfies `#S ^ 2 ≤ |F| * (#S + 2 * (|H| - 1))`. -/
+theorem card_sq_le_of_isBabaiSosSidon_wittTwo_prod_two_torsion {F H : Type*} [Field F] [CharP F 2]
+    [Fintype F] [DecidableEq F] [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (h2H : ∀ x : H, x + x = 0) (S : Finset (WittTwo F × H))
+    (hS : S.IsBabaiSosSidon) (hT : ∀ p ∈ S, p.1.snd = 0) :
+    #S ^ 2 ≤ Fintype.card F * (#S + 2 * (Fintype.card H - 1)) := by
+  let proj : WittTwo F × H → F × H := fun p => (p.1.fst, p.2)
+  have hinj : Set.InjOn proj (S : Set _) := by
+    intro p hp q hq h
+    obtain ⟨h1, h2⟩ := Prod.ext_iff.1 h
+    exact Prod.ext (by ext; exact h1; exact (hT p hp).trans (hT q hq).symm) h2
+  have hcardS : #(S.image proj) = #S := card_image_of_injOn hinj
+  rw [← hcardS]
+  apply card_sq_le_of_fiber_sidon_disjoint_diffs h2H (S.image proj)
+  · intro t v₁ v₂ v₃ v₄ m1 m2 m3 m4 heq
+    have hmem' : ∀ v, (t, v) ∈ S.image proj → (WittTwo.teichmuller t, v) ∈ S := by
+      intro v hv
+      simp only [mem_image, proj] at hv
+      obtain ⟨p, hp, hpe⟩ := hv
+      have hp1 : p.1.fst = t := congrArg Prod.fst hpe
+      have hp2 : p.2 = v := congrArg Prod.snd hpe
+      have hpeq : p = (WittTwo.teichmuller t, v) :=
+        Prod.ext (by ext; exact hp1; exact hT p hp) hp2
+      exact hpeq ▸ hp
+    have hsum : (WittTwo.teichmuller t, v₁) + (WittTwo.teichmuller t, v₂) =
+        (WittTwo.teichmuller t, v₃) + (WittTwo.teichmuller t, v₄) :=
+      Prod.ext rfl heq
+    rcases hS _ (hmem' v₁ m1) _ (hmem' v₂ m2) _ (hmem' v₃ m3) _ (hmem' v₄ m4) hsum with
+      ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩
+    · exact .inl ⟨congrArg Prod.snd e1, congrArg Prod.snd e2⟩
+    · exact .inr (.inl ⟨congrArg Prod.snd e1, congrArg Prod.snd e2⟩)
+    · exact .inr (.inr ⟨congrArg Prod.snd e1, congrArg Prod.snd e2⟩)
+  · intro t₁ t₂ hne v₁ v₂ v₃ v₄ m1 m2 m3 m4 heq
+    have hmem' : ∀ t v, (t, v) ∈ S.image proj → (WittTwo.teichmuller t, v) ∈ S := by
+      intro t v hv
+      simp only [mem_image, proj] at hv
+      obtain ⟨p, hp, hpe⟩ := hv
+      have hp1 : p.1.fst = t := congrArg Prod.fst hpe
+      have hp2 : p.2 = v := congrArg Prod.snd hpe
+      have hpeq : p = (WittTwo.teichmuller t, v) :=
+        Prod.ext (by ext; exact hp1; exact hT p hp) hp2
+      exact hpeq ▸ hp
+    have hsum : (WittTwo.teichmuller t₁, v₁) + (WittTwo.teichmuller t₂, v₂) =
+        (WittTwo.teichmuller t₁, v₃) + (WittTwo.teichmuller t₂, v₄) :=
+      Prod.ext rfl heq
+    rcases hS _ (hmem' t₁ v₁ m1) _ (hmem' t₂ v₂ m2) _ (hmem' t₁ v₃ m3) _ (hmem' t₂ v₄ m4) hsum with
+      ⟨e1, e2⟩ | ⟨e1, _⟩ | ⟨e1, _⟩
+    · exact ⟨congrArg Prod.snd e1, congrArg Prod.snd e2⟩
+    · exact absurd (congrArg (fun p => p.1.fst) e1) hne
+    · exact absurd (congrArg (fun p => p.1.fst) e1) hne
+
+/-- **Exact optimality in `WittTwo F × F`:** every Babai–Sós Sidon set contained in `T × F`
+has at most `2 * |F| - 1` elements, attained by `wittTwoProdTwoOrbit F`. -/
+theorem card_le_of_isBabaiSosSidon_wittTwo_teichmuller {F : Type*} [Field F] [CharP F 2]
+    [Fintype F] [DecidableEq F] (S : Finset (WittTwo F × F))
+    (hS : S.IsBabaiSosSidon) (hT : ∀ p ∈ S, p.1.snd = 0) :
+    #S ≤ 2 * Fintype.card F - 1 := by
+  have hsq := card_sq_le_of_isBabaiSosSidon_wittTwo_prod_two_torsion
+    (fun x : F => CharTwo.add_self_eq_zero x) S hS hT
+  have hpos : 0 < Fintype.card F := Fintype.card_pos
+  by_contra hgt
+  push Not at hgt
+  have hsq' : (#S : ℤ) ^ 2 ≤ (Fintype.card F : ℤ) * ((#S : ℤ) + 2 * ((Fintype.card F : ℤ) - 1)) := by
+    have hcast : ((Fintype.card F - 1 : ℕ) : ℤ) = (Fintype.card F : ℤ) - 1 := by omega
+    have := Nat.cast_le (α := ℤ).2 hsq
+    push_cast at this
+    rwa [hcast] at this
+  have h1 : 2 * (Fintype.card F : ℤ) ≤ (#S : ℤ) := by omega
+  nlinarith
+
+/-- **Exact optimality in `WittEight F`:** every Babai–Sós Sidon set contained in `T + 4 G`
+(i.e. `p.c1 = 0`) has at most `2 * |F| - 1` elements, attained by `WittEight.twoOrbitFinset F`. -/
+theorem card_le_of_isBabaiSosSidon_wittEight_teichmuller {F : Type*} [Field F] [CharP F 2]
+    [Fintype F] [DecidableEq F] (S : Finset (WittEight F))
+    (hS : S.IsBabaiSosSidon) (hT : ∀ p ∈ S, p.c1 = 0) :
+    #S ≤ 2 * Fintype.card F - 1 := by
+  let proj : WittEight F → F × F := fun p => (p.c0, p.c2)
+  have hinj : Set.InjOn proj (S : Set _) := by
+    intro p hp q hq h
+    obtain ⟨h0, h2⟩ := Prod.ext_iff.1 h
+    ext
+    · exact h0
+    · exact (hT p hp).trans (hT q hq).symm
+    · exact h2
+  have hcardS : #(S.image proj) = #S := card_image_of_injOn hinj
+  rw [← hcardS]
+  apply card_le_two_mul_sub_one_of_fiber_sidon_disjoint_diffs
+    (fun x : F => CharTwo.add_self_eq_zero x) rfl (S.image proj)
+  · intro t v₁ v₂ v₃ v₄ m1 m2 m3 m4 heq
+    have hmem' : ∀ v, (t, v) ∈ S.image proj → (⟨t, 0, v⟩ : WittEight F) ∈ S := by
+      intro v hv
+      simp only [mem_image, proj] at hv
+      obtain ⟨p, hp, hpe⟩ := hv
+      have h0 : p.c0 = t := congrArg Prod.fst hpe
+      have h2 : p.c2 = v := congrArg Prod.snd hpe
+      have hpeq : p = ⟨t, 0, v⟩ := by ext; exact h0; exact hT p hp; exact h2
+      exact hpeq ▸ hp
+    have hsum : (⟨t, 0, v₁⟩ : WittEight F) + ⟨t, 0, v₂⟩ = ⟨t, 0, v₃⟩ + ⟨t, 0, v₄⟩ := by
+      ext
+      · rfl
+      · rfl
+      · simp [WittEight.add_c2, heq]
+    rcases hS _ (hmem' v₁ m1) _ (hmem' v₂ m2) _ (hmem' v₃ m3) _ (hmem' v₄ m4) hsum with
+      ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩
+    · exact .inl ⟨congrArg WittEight.c2 e1, congrArg WittEight.c2 e2⟩
+    · exact .inr (.inl ⟨congrArg WittEight.c2 e1, congrArg WittEight.c2 e2⟩)
+    · exact .inr (.inr ⟨congrArg WittEight.c2 e1, congrArg WittEight.c2 e2⟩)
+  · intro t₁ t₂ hne v₁ v₂ v₃ v₄ m1 m2 m3 m4 heq
+    have hmem' : ∀ t v, (t, v) ∈ S.image proj → (⟨t, 0, v⟩ : WittEight F) ∈ S := by
+      intro t v hv
+      simp only [mem_image, proj] at hv
+      obtain ⟨p, hp, hpe⟩ := hv
+      have h0 : p.c0 = t := congrArg Prod.fst hpe
+      have h2 : p.c2 = v := congrArg Prod.snd hpe
+      have hpeq : p = ⟨t, 0, v⟩ := by ext; exact h0; exact hT p hp; exact h2
+      exact hpeq ▸ hp
+    have hsum : (⟨t₁, 0, v₁⟩ : WittEight F) + ⟨t₂, 0, v₂⟩ = ⟨t₁, 0, v₃⟩ + ⟨t₂, 0, v₄⟩ := by
+      ext
+      · rfl
+      · rfl
+      · simp [WittEight.add_c2, heq]
+    rcases hS _ (hmem' t₁ v₁ m1) _ (hmem' t₂ v₂ m2) _ (hmem' t₁ v₃ m3) _ (hmem' t₂ v₄ m4) hsum with
+      ⟨e1, e2⟩ | ⟨e1, _⟩ | ⟨e1, _⟩
+    · exact ⟨congrArg WittEight.c2 e1, congrArg WittEight.c2 e2⟩
+    · exact absurd (congrArg WittEight.c0 e1) hne
+    · exact absurd (congrArg WittEight.c0 e1) hne
+
 end SidonTwoOrbits

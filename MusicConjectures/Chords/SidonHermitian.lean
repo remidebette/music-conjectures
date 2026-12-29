@@ -778,4 +778,61 @@ theorem exists_isBabaiSosSidon_pi_zmod_four_two_of_ge (t b : ℕ) (ht : 1 ≤ t)
   exact ⟨S₀.image emb, hS₀.image_of_injective emb hemb_inj,
     (card_image_of_injective _ hemb_inj).trans hS₀card⟩
 
+/-- **General-`a` Hermitian theorem (removes `4 ∣ a`):** for every `a ≥ 4` and `b` with
+`8 * (a / 4) ≤ b`, `(ℤ / 4) ^ a × (ℤ / 2) ^ b` contains a Babai–Sós Sidon set of size
+`2 ^ (6 * (a / 4) + a / 8)`, obtained by embedding `(ℤ / 4) ^ (4 * (a / 4)) × (ℤ / 2) ^ b`. -/
+theorem exists_isBabaiSosSidon_pi_zmod_four_two_of_any_a_ge (a b : ℕ) (ha : 4 ≤ a)
+    (hb : 8 * (a / 4) ≤ b) :
+    ∃ S : Finset ((Fin a → ZMod 4) × (Fin b → ZMod 2)),
+      S.IsBabaiSosSidon ∧ #S = 2 ^ (6 * (a / 4) + a / 8) := by
+  let t := a / 4
+  have ht : 1 ≤ t := by omega
+  have h4t : 4 * t ≤ a := Nat.mul_div_le a 4
+  obtain ⟨S₀, hS₀, hS₀card⟩ := exists_isBabaiSosSidon_pi_zmod_four_two_of_ge t b ht hb
+  let emb : ((Fin (4 * t) → ZMod 4) × (Fin b → ZMod 2)) →+
+      ((Fin a → ZMod 4) × (Fin b → ZMod 2)) :=
+    { toFun := fun p => (fun i => if hi : i.val < 4 * t then p.1 ⟨i.val, hi⟩ else 0, p.2)
+      map_zero' := by ext i <;> simp
+      map_add' := fun p q => by
+        ext i
+        · dsimp; split_ifs <;> rfl
+        · rfl }
+  have hemb_inj : Function.Injective emb := by
+    intro p q h
+    ext i
+    · have := congrFun (congrArg Prod.fst h) ⟨i.val, by omega⟩
+      simpa [emb, i.isLt] using this
+    · exact congrFun (congrArg Prod.snd h) i
+  refine ⟨S₀.image emb, hS₀.image_of_injective emb hemb_inj, ?_⟩
+  rw [card_image_of_injective _ hemb_inj, hS₀card, show t / 2 = a / 8 by omega]
+
+/-- **General-`a` Hermitian theorem (left side, `b ≤ 8 * (a / 4)`):** for every `a ≥ 4` and
+`b ≤ 8 * (a / 4)`, `(ℤ / 4) ^ a × (ℤ / 2) ^ b` contains a Babai–Sós Sidon set `S` with
+`2 ^ (6 * (a / 4) + a / 8) ≤ 2 ^ (8 * (a / 4) - b) * #S`. -/
+theorem exists_isBabaiSosSidon_pi_zmod_four_two_of_any_a_le (a b : ℕ) (ha : 4 ≤ a)
+    (hb : b ≤ 8 * (a / 4)) :
+    ∃ S : Finset ((Fin a → ZMod 4) × (Fin b → ZMod 2)),
+      S.IsBabaiSosSidon ∧ 2 ^ (6 * (a / 4) + a / 8) ≤ 2 ^ (8 * (a / 4) - b) * #S := by
+  let t := a / 4
+  have ht : 1 ≤ t := by omega
+  have h4t : 4 * t ≤ a := Nat.mul_div_le a 4
+  obtain ⟨S₀, hS₀, hS₀card⟩ := exists_isBabaiSosSidon_pi_zmod_four_two_of_le t b ht hb
+  let emb : ((Fin (4 * t) → ZMod 4) × (Fin b → ZMod 2)) →+
+      ((Fin a → ZMod 4) × (Fin b → ZMod 2)) :=
+    { toFun := fun p => (fun i => if hi : i.val < 4 * t then p.1 ⟨i.val, hi⟩ else 0, p.2)
+      map_zero' := by ext i <;> simp
+      map_add' := fun p q => by
+        ext i
+        · dsimp; split_ifs <;> rfl
+        · rfl }
+  have hemb_inj : Function.Injective emb := by
+    intro p q h
+    ext i
+    · have := congrFun (congrArg Prod.fst h) ⟨i.val, by omega⟩
+      simpa [emb, i.isLt] using this
+    · exact congrFun (congrArg Prod.snd h) i
+  refine ⟨S₀.image emb, hS₀.image_of_injective emb hemb_inj, ?_⟩
+  rw [card_image_of_injective _ hemb_inj, ← show t / 2 = a / 8 by omega]
+  exact hS₀card
+
 end SidonHermitian

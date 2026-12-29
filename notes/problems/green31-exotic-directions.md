@@ -276,3 +276,53 @@ explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all 
   a C++/SAT toolchain.
 - **Updated table:** `green31-above-cube-root.md` now lists the proved `2 · 2 ^ k - 1` two-orbit
   bounds from `SidonTwoOrbits.lean` for both `(ℤ / 8) ^ k` and `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.
+
+---
+
+## 9. Exact optimality in `T × H`, general-`a` Hermitian corollaries, and `U_4` / symmetry probes
+
+1. **Exact optimality of both two-orbit sets & general `T × H` no-go (proved in Lean:
+   `MusicConjectures/Chords/SidonTwoOrbits.lean`).**
+   - `card_sq_le_of_fiber_sidon_disjoint_diffs`: for any finite elementary abelian `2`-group `H`
+     and any `S ⊆ K × H` whose fibers are Babai–Sós Sidon and satisfy cross-fiber difference
+     disjointness (`(t₁, v₁) + (t₂, v₂) = (t₁, v₃) + (t₂, v₄)` forces `v₁ = v₃, v₂ = v₄` for
+     `t₁ ≠ t₂`), the nonzero fiber pair-sums are pairwise disjoint in `H \ {0}`, giving
+     `#S ^ 2 ≤ |K| * (#S + 2 * (|H| - 1))`.
+   - `card_le_of_isBabaiSosSidon_wittTwo_teichmuller` and
+     `card_le_of_isBabaiSosSidon_wittEight_teichmuller`: setting `|H| = |F|` forces
+     **`#S ≤ 2 * |F| - 1`**. So both `2 · 2 ^ d - 1` two-orbit sets are **exact maximums** inside
+     `T × F ⊆ WittTwo F × F` and `T + 4 G ⊆ WittEight F`.
+   - `card_sq_le_of_isBabaiSosSidon_wittTwo_prod_two_torsion`: for any finite elementary abelian
+     `2`-group `H`, any Babai–Sós Sidon set `S ⊆ T × H ⊆ WittTwo F × H` satisfies
+     `#S ^ 2 ≤ |F| * (#S + 2 * (|H| - 1))`. At `|H| = |F| ^ 2` (`(ℤ / 4) ^ a × (ℤ / 2) ^ (2 a)`,
+     `n = |F| ^ 4`), this caps `T × H` at `~ √2 · n ^ (3 / 8)` — proving that varying the `2 G`
+     coordinate (as `SidonHermitian.lean` does to reach `n ^ (13 / 32)`) is strictly necessary.
+2. **General-`a` Hermitian corollaries (proved in Lean: `MusicConjectures/Chords/SidonHermitian.lean`).**
+   - `exists_isBabaiSosSidon_pi_zmod_four_two_of_any_a_ge` and `_of_any_a_le` remove the `4 ∣ a`
+     restriction by padding `a % 4 ≤ 3` zero coordinates in `ℤ / 4`, yielding size
+     `2 ^ (6 * (a / 4) + a / 8)` for every `a ≥ 4` (with `8 * (a / 4) ≤ b`, and the coset bound
+     for `b ≤ 8 * (a / 4)`).
+3. **Irreducible quadratics in `U_4 = 1 + t F_q[t] / (t ^ 4) ≅ (ℤ / 4) ^ k × (ℤ / 2) ^ k`:**
+   - For any `b₁ ≠ b₂` in `F_qˣ`, `irred({b₁, b₂}) = {1 + a t + b t² : b ∈ {b₁, b₂}, Tr(b / a²) = 1}`
+     has `0` nontrivial collisions (size `q`); likewise `{1 + a t : a ∈ F_q} ∪ irred({1})` has
+     `0` nontrivial collisions (size `3 q / 2`, smaller than `SidonTwoOrbits`'s `2 q - 1`).
+   - Proof sketch for `0 + irred({1})`: if `P₁ P₂ + P₃ P₄ = d t⁴` with `d = 0`, unique
+     factorization in `F_q[t]` settles it; with `d = 1`, `{b₁, b₂} = {1, 1}, {b₃, b₄} = {0, 0}`
+     forces `a₁ = a₂ = a₃ = a₄` (a double, allowed), and `{1, 1}` vs `{1, 0}` forces `a₃ = 0`
+     (excluded since `1 + t²` is reducible).
+   - For `B = F₄*`, `irred(F₄*)` (size `1.5 q`) has `0` collisions at `q = 16`, `12` at `q = 64`,
+     and `48` at `q = 256` (all `3` patterns `((x, x), (y, z))`, scaling as `3 q / 16`,
+     `E / E_rand = 0.296`). For `B = F₈*` (`q = 64`), `bpe = 1218` hits `E_rand = 1200.5`.
+   - For `|B| = 3`, `q = 8, 16` have `0`-collision triples (`{1, 2, 3}`, `{1, 6, 7}`); `q = 32` has
+     `min_bpe = 6` (`435` triples checked), `q = 64` has `min_bpe = 8` (`80` triples sampled).
+4. **Other probes:**
+   - **`W₂(F) × F` over `F × K` (`q = 16, 64`, `r = √q`, `|S| = r³ = √n`):** 25 low-degree `(g, h)`
+     sections all land near random (`E / E_rand ≈ 0.8–1.2` at `q = 64`).
+   - **`U_4` curves (`q = 16, 64`):** `F × K`, Hermitian curves, `a^(r+1) + b^(r+1) = 1`, norm
+     slices, and `b = c a²` all sit near or above random energy (`0.75–14×`); the monomial graphs
+     `b = a³`, `b = a² + a`, `b = a⁻¹` have `0` collisions at size `q`.
+   - **`m = 2` (`(ℤ / 2)⁴ × (ℤ / 3)⁴`) symmetry scan:** `shift4 (s₂, s₃)` and `(s₂, -s₃)` both
+     reach `28`; `ord3 (α₃, cyc₃)` and `frob4 (u², v³)` reach `27`; `ord5 (α₅, β₅^j)` stays at
+     `26`; `ord4 (s₂, β₄)` and `ord10` stay at `6`.
+   - **`m = 3` (`(ℤ / 2)⁶ × (ℤ / 3)⁶`) `ord7` scan:** all 3 non-inverse powers `(α₇, β₇^j)` reach
+     `92` (with `0`, `13 × 7 + 1`) under fast randomized greedy (below the known `105`).
