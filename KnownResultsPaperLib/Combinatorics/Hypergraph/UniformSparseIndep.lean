@@ -10,9 +10,9 @@ through each vertex has an independent set of at least
 `c (n / t) (log t) ^ (1 / (s - 1))` vertices, `n` the number of vertices, with
 `c = 1 / (16 e s² 2 ^ s (s + 2))`, when `t ≥ 16` and `s² 2 ^ s log t ≤ t`
 (`UniformSparse.exists_indepSets_card_ge_of_cycleFree`). This is the theorem of Verstraëte
-and Wilson with a constant; for `s = 2` it is a form of the bound of Ajtai, Komlós and Szemerédi for graphs with
-no triangle, and the first proof for `s ≥ 3` is by Ajtai, Komlós, Pintz, Spencer and Szemerédi,
-for hypergraphs with no cycle of length 2, 3 or 4. `LocallySparseIndep.lean` has the case
+and Wilson with a constant; for `s = 2` the hypergraph is a graph with no triangle, and the
+first proof for `s ≥ 3` is by Ajtai, Komlós, Pintz, Spencer and Szemerédi, for hypergraphs
+with no cycle of length 2, 3 or 4. `LocallySparseIndep.lean` has the case
 `s = 4` with a better constant.
 
 It follows from `UniformSparse.exists_indepSets_mul_card_ge` with `A = t` and
