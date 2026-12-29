@@ -473,3 +473,36 @@ $$S = \{0\} \cup \{(t, 0, 0) : t \neq 0\} \cup \{(t, 0, b t^4) : t \neq 0\} \cup
   - **only 8** three-orbit sets exist: 4 from PR #284's twist (`α = 0`, size `45`, cannot add `0`)
     and 4 from `SidonThreeOrbitsAll` (`α ≠ 0`, size `46` with `{0}`, verified maximal among all
     4,096 elements of `GR(8, 4)`).
+
+## 13. Lifting the norm section to `WittEight`: `Ω(n ^ (2 / 5))` in `(ℤ / 8) ^ a × (ℤ / 2) ^ (2 a)`
+
+`MusicConjectures/Chords/SidonMixing.lean` proves (`WittTwo.fst_eq_zero_of_normSection`) that for
+any finite field `F` of characteristic `2` with an involution `σ` and any `c ≠ 1` with
+`c * σ c = 1`, every bad pair of the norm section `(x, y) ↦ (⟨x, x y⟩, y, y σ y + c x σ y)` in
+`WittTwo F × F × F` forces `x₁ = x₂ = x₃ = x₄`.
+
+**Key observation (`MusicConjectures/Chords/SidonWittEightNorm.lean`):** lifting the first factor
+from `WittTwo F` to `WittEight F` (setting the third Witt coordinate `c₂ = 0`) breaks **every**
+bad parallelogram with `x ≠ 0` automatically! When `x₁ = x₂ = x₃ = x₄ = x`, the `c₂` equation in
+`WittEight F` simplifies to
+
+$$x^2 (y_1 y_2) = x^2 (y_3 y_4),$$
+
+which combined with $y_1 + y_2 = y_3 + y_4$ forces $\{y_1, y_2\} = \{y_3, y_4\}$.
+
+Dropping only `x = 0` gives, with **no restriction on `y` whatsoever**, a Babai–Sós Sidon set of
+size `|F| * (|F| - 1)` in `WittEight F × F × F` (order `n = |F| ^ 5`):
+
+1. **Exact family (`exists_isBabaiSosSidon_pi_zmod_eight_two`):** for every `m ≥ 1` (`a = 2 m`),
+   `(ℤ / 8) ^ a × (ℤ / 2) ^ (2 a)` contains a Babai–Sós Sidon set of size `2 ^ a * (2 ^ a - 1)`:
+   - exponent **`2 / 5 = 0.400`**, strictly beating `n ^ (1 / 3)` (`0.3333`) by `1 / 15` and the
+     `2`-torsion bound `|G[2]| ^ (1 / 2) = n ^ (3 / 10)` (`0.300`) by **`1 / 10`**.
+2. **Python verification:** `bad = 0` for `𝔽_4` (`12` of `16`), `𝔽_16` (`240` of `256`), and
+   `𝔽_64` (`4,032` of `4,096` in a group of order `1,073,741,824`).
+3. **Whole strip (`exists_isBabaiSosSidon_pi_zmod_eight_two_of_le`):** embedding
+   `(ℤ / 8) ^ (2 m) × (ℤ / 2) ^ (4 m)` inside `(ℤ / 8) ^ a × (ℤ / 2) ^ b` beats both `n ^ (1 / 3)`
+   and `|G[2]| ^ (1 / 2)` throughout the entire open strip `1.5 a < b < 3 a`.
+4. **Honest scope:** this is a genuine exponent improvement over `1 / 3` on a mixed-exponent
+   `2`-group family (`(ℤ / 8) ^ a × (ℤ / 2) ^ b`, `1.5 a < b < 3 a`), still short of `√n` (`0.5`),
+   and it does not apply to `(ℤ / 8) ^ a` (`b = 0`) or `(ℤ / 4) ^ a × (ℤ / 2) ^ a` (`b = a`).
+   Green's Open Problem 31 remains open.
