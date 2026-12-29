@@ -292,6 +292,19 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
   `m = 2, …, 7`, a growth of about 1.83 for each letter, against `2 ^ m`; the same search
   without the restriction reaches 40 in `(ℤ / 8) ^ 4`.
 
+- **The elements of norm one.** For `k = 2 t`, `r = 2 ^ t`, let `R` be the Galois ring of
+  `8 ^ k` elements, `σ` its automorphism of order 2, and `U` the group of the `x` with
+  `x σ(x) = 1`: it has `(r + 1) r²` elements, about `√n`. In a field the elements of norm one
+  form a Sidon set, because `σ` turns `x + y = z + w` into `1 / x + 1 / y = 1 / z + 1 / w`, so
+  that the two pairs have the same sum and the same product (the argument of
+  `SidonHermitian.lean`). In `R` the same argument shows that two elements of `U` in different
+  classes modulo 2 are determined by their sum; by computer, for `t = 1, 2` no sum of such a
+  pair occurs twice among all pairs of `U`. All the collisions are between pairs in one class
+  modulo 2, and there are many: the largest Sidon subsets found in `U` have exactly `r`
+  elements in each of the `r + 1` classes, 20 for `t = 2` and 72 for `t = 3`, that is
+  `r² + r`, the cube root again (search with restarts; lower bounds). What is left is the
+  question of the first item of this list, sets inside the classes modulo 2 with all sums
+  distinct, with the collisions between classes removed.
 - **Codes with letters in `ℤ / 4` and `ℤ / 2`.** The columns of the check matrix of an additive
   code of large minimum distance form a set of Sidon type in `(ℤ / 4) ^ a × (ℤ / 2) ^ b`, and the
   Preparata code over `ℤ / 4` gives the set of full size in `(ℤ / 4) ^ a` (`b = 0`). Mixed letters
