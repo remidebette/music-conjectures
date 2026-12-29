@@ -437,6 +437,33 @@ Theorem 3 without proof, so this variant is the one that rests on a proved state
   carry over: its graph lives on a random part of a Sidon set of about `√n` elements given in
   advance (pp. 3–5), which removes the coincidences among new elements, and such a set is what
   `(ℤ / 8) ^ k` lacks.
+- **Every finite group, abelian or not.** The proof of theorem 3 uses of the group only four
+  counts, so it holds in a group `G` of order `n` that need not be abelian, for Sidon sets of the
+  first kind in the sense of Babai and Sós (Definition 1.2, p. 102: no `x y = z w` with at least
+  three of `x, y, z, w ∈ S` different). Their Theorem 4.2 (p. 105) gives about `n ^ (1/3)`
+  elements in every group, by deletion. What changes in the counts:
+  - an *edge* is a set of four different elements `a, b, c, d` with `a b = c d`; there are at
+    most `n ^ 3`, since `d = c⁻¹ a b`;
+  - a *bad triple* is `{a, c, d}` with `a a = c d`, as before, or `{a, b, c}` with
+    `a b = c a`, that is `c = a b a⁻¹`, which does not exist in an abelian group; at most
+    `2 n ^ 2` in all;
+  - an edge through three given elements `p, q, r` has for fourth element `q r p⁻¹`,
+    `p⁻¹ q r` or `p q r⁻¹` for some order of the three (solve `a b = c d` for each of the four
+    places): at most 81 edges, counted without care, instead of 3. So there are at most
+    `324 n ^ 3` pairs of edges with three common elements and `1296 n ^ 4` with two.
+
+  These are the orders of magnitude of the abelian case, so the same rate `n ^ (-37/60)` and the
+  same arithmetic give the same bound. In Lean: `MusicConjectures/Chords/SidonLogGroup.lean`
+  (`Finset.IsMulBabaiSosSidon`, the counts, and `Finset.exists_avoiding_mul_log_le`, the part of
+  the argument that does not see the group), and
+  `Finset.exists_isMulBabaiSosSidon_mul_log_le_of_card`
+  (`MusicConjectures/Chords/SidonLogProved.lean`): every finite group of order
+  `n ≥ 65536 ^ 60` has a Sidon set of the first kind of at least
+  `(1 / (165888 e)) (n log n) ^ (1/3)` elements. No lower bound with a logarithm for every finite
+  group was found in the literature: Byrne and Tait (Theorem 1, p. 2) give the bound of Babai
+  and Sós with the constants of Godsil and Imrich as the general one. Sidon sets of the second
+  kind (`x y⁻¹ = z w⁻¹`, Definition 1.3, p. 102) are not treated here; in an abelian group the
+  two kinds agree.
 
 ## Sources
 

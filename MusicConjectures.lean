@@ -451,6 +451,7 @@ public import MusicConjectures.Chords.SidonGenusTwoChar2
 public import MusicConjectures.Chords.SidonGenusTwoChar2Gen
 public import MusicConjectures.Chords.SidonInterval
 public import MusicConjectures.Chords.SidonLog
+public import MusicConjectures.Chords.SidonLogGroup
 public import MusicConjectures.Chords.SidonLogProved
 public import MusicConjectures.Chords.SidonNoTwist
 public import MusicConjectures.Chords.SidonOddOrder
