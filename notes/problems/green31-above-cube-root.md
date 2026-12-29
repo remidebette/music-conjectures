@@ -305,6 +305,36 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
   `r² + r`, the cube root again (search with restarts; lower bounds). What is left is the
   question of the first item of this list, sets inside the classes modulo 2 with all sums
   distinct, with the collisions between classes removed.
+- **The plane question behind the Hermitian sets.** By `SidonMixing.lean`, a set `W` of the
+  plane over the field `K` of `h = r²` elements with no four distinct points on a line of sum
+  zero gives a Sidon set of `h² |W|` elements in `(ℤ / 4) ^ a × (ℤ / 2) ^ (2 a)`, `h² = 2 ^ a`;
+  the Hermitian curve gives `|W|` about `h ^ (5/4)` (`SidonHermitian.lean`), and a line holds
+  at most about `√(2 h)` points of `W`, so `|W| ≤ √2 · h ^ (3/2)`, which would be the exponent
+  `7/16` in place of `13/32`. Three attempts at more than `h ^ (5/4)` (our remarks):
+  - *Maximal arcs.* The arcs of Denniston of degree `r` have about `h ^ (3/2)` points and meet
+    every line in 0 or `r` points, but these `r` points form a coset of a subgroup: every line
+    is bad. After a projective map that sends a line missing the arc to infinity, for
+    `h = 16` only 13 of the 221 lines that meet the 52 points are bad, all parallel; for
+    `h = 64` it is 2873 of 3705. The sections are then images of subgroups under
+    `x ↦ 1 / x`, and these are Sidon sets only for the subgroups that come from the subfield
+    of `r` elements, as on the Hermitian curve.
+  - *Quadrics.* Write the plane as a space of dimension 4 over the subfield `E` of `r`
+    elements; the lines over `K` are then planes over `E`, in `r² + 1` directions. A set `W`
+    given by one equation of degree 2 over `E` has about `r³ = h ^ (3/2)` points, and its
+    section by such a plane is a conic: a Sidon set when it is an ellipse (the argument of the
+    elements of norm one), and not when it is a parabola or contains a line, since `x ↦ x²`
+    is additive. The quadratic part of the equation has a nonzero zero `x` (theorem of
+    Chevalley and Warning, a form of degree 2 in 4 variables), and in the direction of the
+    line `K x` it is not anisotropic: the sections there are not ellipses. So a quadric always
+    has a bad direction, as the Hermitian curve has its vertical lines, and the loss of a
+    factor `√r` on that direction is the same. (On paper. The case where the sections in that
+    direction are hyperbolas, which are Sidon sets for `r` an odd power of 2, was not worked
+    out to the end: pairs of lines occur among them.)
+  - *Search.* A local search over all subsets of the plane (`h = 16`: three runs of one
+    minute; `h = 64`: one run) finds 52 points for `h = 16`, each time, and 235 for `h = 64`,
+    against 51 and 261 from the Hermitian curve with points added, and bounds 96 and 724.
+    With the 9 points known for `h = 4`, the sizes 9, 52, 261 grow like `h ^ (5/4)` or a
+    little less, not like `h ^ (3/2)`.
 - **Codes with letters in `ℤ / 4` and `ℤ / 2`.** The columns of the check matrix of an additive
   code of large minimum distance form a set of Sidon type in `(ℤ / 4) ^ a × (ℤ / 2) ^ b`, and the
   Preparata code over `ℤ / 4` gives the set of full size in `(ℤ / 4) ^ a` (`b = 0`). Mixed letters
