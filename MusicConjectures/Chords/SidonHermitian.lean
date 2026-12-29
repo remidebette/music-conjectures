@@ -630,4 +630,152 @@ theorem exists_isBabaiSosSidon_pi_zmod_four_two_pow_bound (t : ℕ) (ht : 1 ≤ 
   rw [hn, hSc, ← pow_mul, ← pow_mul, ← pow_add]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
+/-- **Strip corollary (left side, `b ≤ 8 t`):** passing to a coset of the subgroup
+`(ℤ / 4) ^ (4 t) × (ℤ / 2) ^ b` of index `2 ^ (8 t - b)` inside `(ℤ / 4) ^ (4 t) × (ℤ / 2) ^ (8 t)`
+gives a Babai–Sós Sidon set `S` with `2 ^ (6 t + t / 2) ≤ 2 ^ (8 t - b) * #S`.
+For `7 t < b ≤ 8 t` (`1.75 a < b ≤ 2 a`), this strictly beats the `2`-torsion bound
+`2 ^ ((4 t + b) / 2)`. -/
+theorem exists_isBabaiSosSidon_pi_zmod_four_two_of_le (t b : ℕ) (ht : 1 ≤ t) (hb : b ≤ 8 * t) :
+    ∃ S : Finset ((Fin (4 * t) → ZMod 4) × (Fin b → ZMod 2)),
+      S.IsBabaiSosSidon ∧ 2 ^ (6 * t + t / 2) ≤ 2 ^ (8 * t - b) * #S := by
+  classical
+  obtain ⟨S₀, hS₀, hS₀card⟩ := exists_isBabaiSosSidon_pi_zmod_four_two_hermitian t ht
+  let proj : ((Fin (4 * t) → ZMod 4) × (Fin (8 * t) → ZMod 2)) →+ (Fin (8 * t - b) → ZMod 2) :=
+    { toFun := fun p i => p.2 ⟨b + i.val, by omega⟩
+      map_zero' := rfl
+      map_add' := fun _ _ => rfl }
+  have hcard_cod : Fintype.card (Fin (8 * t - b) → ZMod 2) = 2 ^ (8 * t - b) := by
+    simp [ZMod.card]
+  have hsum : ∑ c : Fin (8 * t - b) → ZMod 2, #(S₀.filter fun p => proj p = c) = #S₀ := by
+    rw [← card_biUnion]
+    · congr 1; ext p; simp
+    · intro c₁ _ c₂ _ hne
+      exact disjoint_left.2 fun p h1 h2 => hne ((mem_filter.1 h1).2.symm.trans (mem_filter.1 h2).2)
+  have hex : ∃ c : Fin (8 * t - b) → ZMod 2,
+      #S₀ ≤ 2 ^ (8 * t - b) * #(S₀.filter fun p => proj p = c) := by
+    by_contra hall; push Not at hall
+    have hlt : ∑ c : Fin (8 * t - b) → ZMod 2,
+        2 ^ (8 * t - b) * #(S₀.filter fun p => proj p = c) <
+        ∑ _c : Fin (8 * t - b) → ZMod 2, #S₀ :=
+      sum_lt_sum_of_nonempty univ_nonempty fun c _ => hall c
+    rw [← mul_sum, hsum, sum_const, card_univ, hcard_cod, smul_eq_mul] at hlt
+    exact lt_irrefl _ hlt
+  obtain ⟨c, hc⟩ := hex
+  let Fset := S₀.filter fun p => proj p = c
+  have hFne : Fset.Nonempty := by
+    by_contra he
+    have h0 : #Fset = 0 := by rw [Finset.not_nonempty_iff_eq_empty.1 he, card_empty]
+    have hc' : #S₀ ≤ 2 ^ (8 * t - b) * #Fset := hc
+    rw [h0, mul_zero, hS₀card] at hc'
+    exact (Nat.pow_pos (by norm_num : 0 < 2)).not_ge hc'
+  obtain ⟨p₀, hp₀⟩ := hFne
+  have hp₀_eq : proj p₀ = c := (mem_filter.1 hp₀).2
+  let trunc : ((Fin (4 * t) → ZMod 4) × (Fin (8 * t) → ZMod 2)) →+
+      ((Fin (4 * t) → ZMod 4) × (Fin b → ZMod 2)) :=
+    { toFun := fun p => (p.1, fun i => p.2 ⟨i.val, by omega⟩)
+      map_zero' := rfl
+      map_add' := fun _ _ => rfl }
+  have hinj : Set.InjOn (fun p => trunc (p - p₀)) (Fset : Set _) := by
+    intro p₁ hp₁ p₂ hp₂ heq
+    have h1 : proj p₁ = c := (mem_filter.1 hp₁).2
+    have h2 : proj p₂ = c := (mem_filter.1 hp₂).2
+    have hsub := congrArg Prod.fst heq
+    have hsub2 := congrArg Prod.snd heq
+    ext i
+    · have := congrFun hsub i; simpa [trunc] using sub_left_injective this
+    · by_cases hi : i.val < b
+      · have := congrFun hsub2 ⟨i.val, hi⟩; simpa [trunc] using sub_left_injective this
+      · have e1 := congrFun h1 ⟨i.val - b, by omega⟩
+        have e2 := congrFun h2 ⟨i.val - b, by omega⟩
+        change p₁.2 ⟨b + (i.val - b), by omega⟩ = c ⟨i.val - b, by omega⟩ at e1
+        change p₂.2 ⟨b + (i.val - b), by omega⟩ = c ⟨i.val - b, by omega⟩ at e2
+        have hidx : (⟨b + (i.val - b), by omega⟩ : Fin (8 * t)) = i := Fin.ext (by dsimp; omega)
+        rw [hidx] at e1 e2
+        exact e1.trans e2.symm
+  let S' := Fset.image fun p => p - p₀
+  have hS'_sidon : S'.IsBabaiSosSidon := by
+    intro a ha b' hb' c' hc' d hd hab
+    simp only [S', mem_image] at ha hb' hc' hd
+    obtain ⟨x₁, hx₁, rfl⟩ := ha
+    obtain ⟨x₂, hx₂, rfl⟩ := hb'
+    obtain ⟨x₃, hx₃, rfl⟩ := hc'
+    obtain ⟨x₄, hx₄, rfl⟩ := hd
+    have heq' : x₁ + x₂ = x₃ + x₄ := by
+      have h1 := congrArg (fun z => z + 2 • p₀) hab
+      have h2 : (x₁ - p₀) + (x₂ - p₀) + 2 • p₀ = x₁ + x₂ := by abel
+      have h3 : (x₃ - p₀) + (x₄ - p₀) + 2 • p₀ = x₃ + x₄ := by abel
+      rw [h2, h3] at h1; exact h1
+    rcases hS₀ x₁ (mem_filter.1 hx₁).1 x₂ (mem_filter.1 hx₂).1 x₃ (mem_filter.1 hx₃).1
+        x₄ (mem_filter.1 hx₄).1 heq' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact .inl ⟨rfl, rfl⟩
+    · exact .inr (.inl ⟨rfl, rfl⟩)
+    · exact .inr (.inr ⟨rfl, rfl⟩)
+  have htrunc_inj : Set.InjOn trunc (S' : Set _) := by
+    intro a ha b hb h
+    simp only [S', mem_coe, mem_image] at ha hb
+    obtain ⟨x₁, hx₁, rfl⟩ := ha
+    obtain ⟨x₂, hx₂, rfl⟩ := hb
+    exact congrArg (fun p => p - p₀) (hinj hx₁ hx₂ h)
+  refine ⟨S'.image trunc, ?_, ?_⟩
+  · intro a ha b hb c' hc' d hd hab
+    simp only [mem_image] at ha hb hc' hd
+    obtain ⟨x₁, hx₁, rfl⟩ := ha
+    obtain ⟨x₂, hx₂, rfl⟩ := hb
+    obtain ⟨x₃, hx₃, rfl⟩ := hc'
+    obtain ⟨x₄, hx₄, rfl⟩ := hd
+    have hproj_eq : ∀ {x : (Fin (4 * t) → ZMod 4) × (Fin (8 * t) → ZMod 2)},
+        x ∈ S' → proj x = 0 := by
+      intro x hx
+      simp only [S', mem_image] at hx
+      obtain ⟨y, hy, rfl⟩ := hx
+      rw [map_sub, (mem_filter.1 hy).2, hp₀_eq, sub_self]
+    have hsum_eq : x₁ + x₂ = x₃ + x₄ := by
+      ext i
+      · have := congrFun (congrArg Prod.fst hab) i; simpa [trunc] using this
+      · by_cases hi : i.val < b
+        · have := congrFun (congrArg Prod.snd hab) ⟨i.val, hi⟩; simpa [trunc] using this
+        · have hidx : (⟨b + (i.val - b), by omega⟩ : Fin (8 * t)) = i := Fin.ext (by dsimp; omega)
+          have e1 := congrFun (hproj_eq hx₁) ⟨i.val - b, by omega⟩
+          have e2 := congrFun (hproj_eq hx₂) ⟨i.val - b, by omega⟩
+          have e3 := congrFun (hproj_eq hx₃) ⟨i.val - b, by omega⟩
+          have e4 := congrFun (hproj_eq hx₄) ⟨i.val - b, by omega⟩
+          change x₁.2 ⟨b + (i.val - b), by omega⟩ = 0 at e1
+          change x₂.2 ⟨b + (i.val - b), by omega⟩ = 0 at e2
+          change x₃.2 ⟨b + (i.val - b), by omega⟩ = 0 at e3
+          change x₄.2 ⟨b + (i.val - b), by omega⟩ = 0 at e4
+          rw [hidx] at e1 e2 e3 e4
+          simp [e1, e2, e3, e4]
+    rcases hS'_sidon x₁ hx₁ x₂ hx₂ x₃ hx₃ x₄ hx₄ hsum_eq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact .inl ⟨rfl, rfl⟩
+    · exact .inr (.inl ⟨rfl, rfl⟩)
+    · exact .inr (.inr ⟨rfl, rfl⟩)
+  · rw [card_image_of_injOn htrunc_inj,
+      show #S' = #Fset from card_image_of_injective _ (Equiv.subRight p₀).injective]
+    exact hS₀card ▸ hc
+
+/-- **Strip corollary (right side, `8 t ≤ b`):** embedding `(ℤ / 4) ^ (4 t) × (ℤ / 2) ^ (8 t)`
+into `(ℤ / 4) ^ (4 t) × (ℤ / 2) ^ b` preserves the Sidon set of size `2 ^ (6 t + t / 2)`.
+For `8 t ≤ b < 9 t` (`2 a ≤ b < 2.25 a`), this strictly beats the `2`-torsion bound
+`2 ^ ((4 t + b) / 2)`. -/
+theorem exists_isBabaiSosSidon_pi_zmod_four_two_of_ge (t b : ℕ) (ht : 1 ≤ t) (hb : 8 * t ≤ b) :
+    ∃ S : Finset ((Fin (4 * t) → ZMod 4) × (Fin b → ZMod 2)),
+      S.IsBabaiSosSidon ∧ #S = 2 ^ (6 * t + t / 2) := by
+  obtain ⟨S₀, hS₀, hS₀card⟩ := exists_isBabaiSosSidon_pi_zmod_four_two_hermitian t ht
+  let emb : ((Fin (4 * t) → ZMod 4) × (Fin (8 * t) → ZMod 2)) →+
+      ((Fin (4 * t) → ZMod 4) × (Fin b → ZMod 2)) :=
+    { toFun := fun p => (p.1, fun i => if hi : i.val < 8 * t then p.2 ⟨i.val, hi⟩ else 0)
+      map_zero' := by ext i <;> simp
+      map_add' := fun p q => by
+        ext i
+        · rfl
+        · dsimp; split_ifs <;> rfl }
+  have hemb_inj : Function.Injective emb := by
+    intro p q h
+    ext i
+    · exact congrFun (congrArg Prod.fst h) i
+    · have := congrFun (congrArg Prod.snd h) ⟨i.val, by omega⟩
+      simpa [emb, i.isLt] using this
+  exact ⟨S₀.image emb, hS₀.image_of_injective emb hemb_inj,
+    (card_image_of_injective _ hemb_inj).trans hS₀card⟩
+
 end SidonHermitian

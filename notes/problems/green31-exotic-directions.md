@@ -133,3 +133,48 @@ Restricting each vertical line to `u₀(v) + A` for any Babai–Sós Sidon set `
 *(For `t = 2`, `48` greedily extends to `50` inside `AG(2, 16)`. The Lean theorem uses the
 explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all even `t` and
 `2 ^ 16 · #S ^ 32 ≥ n ^ 13` for all `t ≥ 1`.)*
+
+---
+
+## 5. Follow-up experiments (batch 2)
+
+1. **Strip corollaries in Lean (`SidonHermitian.lean`):**
+   - `exists_isBabaiSosSidon_pi_zmod_four_two_of_le` (`b ≤ 8 t`): passing to a coset of index
+     `2 ^ (8 t - b)` gives `2 ^ (6 t + ⌊t / 2⌋) ≤ 2 ^ (8 t - b) · #S`.
+   - `exists_isBabaiSosSidon_pi_zmod_four_two_of_ge` (`8 t ≤ b`): padding with zeros gives
+     `#S = 2 ^ (6 t + ⌊t / 2⌋)`.
+   - Together, these strictly beat the `2`-torsion bound `2 ^ ((4 t + b) / 2)` on the entire
+     strip **`1.75 a < b < 2.25 a`** (`a = 4 t`). All 7 public theorems in `SidonHermitian.lean`
+     depend strictly on `[propext, Classical.choice, Quot.sound]` (`--wfail`, `8.7 s`).
+2. **Hermitian & subfield subsets on the two cube-root walls (`scripts/sidon_walls_hermitian.py`):**
+   Tested `U` of size `q ^ (3 / 2) = √n` (Hermitian curve `x + x ^ h = y ^ (h + 1)`, `𝔽_h × 𝔽_q`,
+   `𝔽_q × 𝔽_h`) in both `W₂(𝔽_q) × 𝔽_q ≅ (ℤ / 4) ^ k × (ℤ / 2) ^ k` and `W₃(𝔽_q) ≅ (ℤ / 8) ^ k`
+   at `q = 4, 16, 64` for 8 low-degree sections `g, φ`. Every tested choice converges straight to
+   the random additive-energy baseline `E / q³ → 1 / 8 = 0.125`:
+   - `W₂ × 𝔽`, Hermitian `g = x y + y³`: `0.062 → 0.104 → 0.1251` (`greedy / q`: `1.50 → 1.81 → 1.92`).
+   - `W₃`, Hermitian `φ = x y`: `0.094 → 0.122 → 0.1238` (`greedy / q`: `1.25 → 1.75 → 1.88`).
+   - `W₃`, Hermitian `φ = σ(x) y`: `0.062 → 0.114 → 0.1241` (`greedy / q`: `1.50 → 1.81 → 1.98`).
+   Negative result: none of these curves yields a power saving in additive energy over random.
+3. **Multi-sheet Hermitian & char-3 norm sections (`scripts/sidon_hermitian_followups.py`):**
+   - In `AG(2, 16)` (`r = 4`), `U_C = {u + u^r + v^(r+1) ∈ C}` jumps from `0` non-vertical bad
+     4-tuples (`|C| = 1`, `|U| = 64`) to `1 920` (`|C| = 2`, `|U| = 128`) and `11 520`
+     (`|C| = 3`, `|U| = 192`).
+   - In char-3 `W₂(𝔽₉) × 𝔽₉²` (`h = 3`), the cubic Witt carry `-a b (a + b)` breaks the
+     norm-section argument: every `c` with `c σ(c) = 1` has `18–45` bad classes with distinct `x`.
+4. **Non-quadratic sections `{τ(w) + 5 φ(w)}` in `GR(25, m)` (`scripts/sidon_gr25_sections.py`):**
+   - `GR(25, 2)` (`|H| = 13`): all monomials on the full field (`25`) have `≥ 66` bad quadruples;
+     on the half set `H`, `c = 3, d = 21` hits `1` bad quadruple, and hill-climbing finds an
+     exact Sidon section `φ : H → 𝔽₂₅` of size `13` (`0` bad quadruples).
+   - `GR(25, 3)` (`|H| = 63`): monomials stay at `≥ 111` bad quadruples; random `φ` gives `134`,
+     and `300`-step hill-climb reduces to `76`.
+5. **Exact 3-point `GL(2m, 2) × GL(2m, 3)`-symmetrized SDP (`scripts/sidon_3point_sdp.py`):**
+   Enforces `S₃` symmetry on the 30 orbits of `(g, h)`, exact `Q(0, 0) = 1`, all 4 row marginals
+   `∑_h Q(g, h) = t Q(g, 0)`, exact 2- and 3-point Sidon caps, all 4 exact 3-AP-free bans
+   (`("00","x-x"), ("xx","x-x"), ("x0","x-x"), ("0x","x-x")`), and PSD across all 6 irreducible
+   blocks (verified exact on the true `m = 1, t = 6` Sidon set). Result:
+   - `m = 1`: `t = 6` feasible (`marg_viol = 5.6e-17`), `t = 7` infeasible (`marg_viol = 0.571`).
+   - `m = 2`: `t = 36` feasible (`marg_viol = 1.1e-16`), `t = 37` infeasible (`marg_viol = 0.595`).
+   - `m = 3`: `t = 216` feasible (`marg_viol = 2.2e-16`), `t = 217` infeasible (`marg_viol = 0.710`).
+   So even the symmetrized 3-point SDP gives **exactly `6 ^ m = √n`** — it sees no obstruction
+   from mixing orders `2` and `3`. Any upper-bound proof below `√n` must use 4-point
+   (parallelogram) constraints or integrality.
