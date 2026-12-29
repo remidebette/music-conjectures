@@ -35,10 +35,10 @@ namespace SparseHypergraph
 variable {V : Type*} [Fintype V] [DecidableEq V] {E : Finset (Finset V)} {v : V}
   {J : Finset V}
 
-namespace IsLocallySparse
+namespace IsCycleFree
 
 /-- The free parts of two different edges through `v` are disjoint. -/
-lemma freePart_disjoint (hE : IsLocallySparse E) (J : Finset V) :
+lemma freePart_disjoint (hE : IsCycleFree E) (J : Finset V) :
     ∀ e ∈ edgesAt E v, ∀ e' ∈ edgesAt E v, e ≠ e' →
       Disjoint (freePart E J v e) (freePart E J v e') := fun e he e' he' hne =>
   Finset.disjoint_left.mpr fun _ hx hx' =>
@@ -47,7 +47,7 @@ lemma freePart_disjoint (hE : IsLocallySparse E) (J : Finset V) :
 /-- **A sum over the independent sets with a given part away from `v`**, as a sum over the sets
 `T` of free vertices: the sets `J ∪ T`, and the sets `J ∪ T ∪ {v}` for `T` containing no edge
 through `v` minus `v`. -/
-theorem sum_filter_sdiff_eq (hE : IsLocallySparse E) (hJ : J ∈ indepSets E)
+theorem sum_filter_sdiff_eq (hE : IsCycleFree E) (hJ : J ∈ indepSets E)
     (hJB : Disjoint J (insert v (nbhd E v))) (f : Finset V → ℝ) :
     ∑ I ∈ (indepSets E).filter (fun I => I \ insert v (nbhd E v) = J), f I =
       ∑ T ∈ (freeSet E J v).powerset, f (J ∪ T) +
@@ -105,6 +105,10 @@ theorem sum_filter_sdiff_eq (hE : IsLocallySparse E) (hJ : J ∈ indepSets E)
   rw [hE.filter_mem_eq_image hJ hJB, hE.filter_notMem_eq_image hJ hJB,
     Finset.sum_image inj1, Finset.sum_image inj0] at hsplit
   rw [← hsplit, add_comm]
+
+end IsCycleFree
+
+namespace IsLocallySparse
 
 /-- The sets `J ∪ T`: their weights add up to a product over the edges through `v`. -/
 theorem sum_exp_neg_expo_union (hE : IsLocallySparse E) (J : Finset V) (δ : ℝ) :

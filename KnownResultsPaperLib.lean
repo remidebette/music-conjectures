@@ -3,6 +3,8 @@ module
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.RandomSubset
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseUpper
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseWeights
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseLower
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseIndep
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LinearIndep
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseFibre
 public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseIndep
