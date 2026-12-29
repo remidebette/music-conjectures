@@ -234,6 +234,9 @@ public import MusicConjectures.Paths.StepSetLayers
 public import MusicConjectures.Paths.ManyTours
 public import MusicConjectures.Paths.ThreeChords
 public import MusicConjectures.Paths.EvenManyTours
+public import MusicConjectures.Paths.ThreeTours
+public import MusicConjectures.Paths.TwoTours
+public import MusicConjectures.Paths.FourTours
 public import MusicConjectures.Paths.ShiftBlocks
 public import MusicConjectures.Paths.SmallTurnLayers
 public import MusicConjectures.Paths.SmallTurnStocks1

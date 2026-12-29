@@ -142,6 +142,34 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: of the 4 120 271 choices of four steps on 9 to 100 notes that generate the note clock, none of them the half,
     3 490 124 split into two parts as above, and this adds 502 260. Of the 127 887 left, 112 489 have no step that goes
     all round, and in the 15 398 others the six other steps reach too few places.
+- **Eight neighbours, the multiples of one step have index 2, 3 or 4** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_le_four`): the six other steps generate a subgroup `H` of even index, with
+  19 elements or more; if its index is 2, then 14, 15 or 20 are enough. Example: steps 2, 3, 4, 6 on 42 notes, with 3 as
+  the step of index 3 and `H` the 21 even notes. Index 2 and 4 occur only in groups that are not note clocks.
+  - *How*: the layers are joined as above, but the step `y` now makes two, three or four tours, one in each class of its
+    multiples, and the three edges of the gap left over, one of each cycle, must join them.
+  - *Three tours* (`ThreeTours.lean`): two of the cycles have edges without a common end that join the three classes. If not,
+    every edge of a step `d` that leaves the class is in one cycle, and then an edge of another cycle does it. The third
+    edge is taken outside the class where the first two meet, away from their ends; whatever it is, one tour is left.
+  - *Four tours* (`FourTours.lean`): the three edges must form a tree on the four classes. Two steps lead round these classes.
+    If there is no such tree, one cycle has nearly all the edges of these steps. The two others have edges without a
+    common end that join different pairs of classes, and an edge of the first cycle completes the tree.
+  - *Two tours* (`TwoTours.lean`): a cycle has as many edges inside the one class as inside the other. So either one edge
+    across and one inside each class do it, or two cycles have only edges across. Then two of these, with an edge across of
+    the third cycle, meet the two circles in opposite orders; otherwise their ends would climb too fast to fit.
+  - *Reach on note clocks*: of the 127 887 choices on 9 to 100 notes that the two theorems above leave, this settles 40 725,
+    and 87 162 are left.
+  - *Reach in the other commutative groups* of 9 to 72 elements, steps equal to their own opposite left out: of 504 682
+    choices of four steps that generate, 132 022 split into two parts, this settles 137 187, and 235 473 are left. In
+    132 501 of these, the step makes too many tours for one edge of each cycle in each gap; in 54 202, any three steps
+    already generate the group, so there are no layers.
+  - *Known already among the choices left*: 189 of them, 21 on 49 notes and 168 in the group Z7 × Z7. B. Alspach, D. Bryant
+    and D. L. Kreher, *Vertex-transitive graphs of prime-squared order are Hamilton-decomposable*, J. Combin. Des. 22
+    (2014) 12–25, Theorem 4.3 p. 24, settle every connected vertex-transitive graph with p² vertices, p prime, for any
+    number of neighbours. It is not in Lean here.
+  - *Source*: Peng and Wu, *Hamilton decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), unconfirmed, Lemma 10.2
+    pp. 26–27, joins two or four tours by the same plan, by hand from 13 places in each class and by computer below. Our
+    proofs do not rest on it; they start at 7 and 5 places in each class and use no computer search.
 - **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
   `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
   p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into
