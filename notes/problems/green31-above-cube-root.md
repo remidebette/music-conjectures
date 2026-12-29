@@ -708,8 +708,29 @@ bound beyond counting).
   ring finds `3 (q - 1)` elements for `q = 8` and `3 (q - 1) + 1` for `q = 16` and `q = 32`
   (21, 46, 94; the strict notion had 18, 41, 88): three orbits, and 0. Two of the orbits are
   paired by the elements of order 2 (`2 a = 2 c` for `q - 1` pairs), which the strict notion
-  forbids. This is a better constant than `2 · 2 ^ k - 1` (`SidonTwoOrbits.lean`), found for
-  these three `q` only and not proved for all, and still a multiple of the cube root.
+  forbids. This is a better constant than `2 · 2 ^ k - 1` (`SidonTwoOrbits.lean`), and still a
+  multiple of the cube root.
+- **Three orbits, proved for odd `k`.** With `T*` the Teichmüller set without 0, the set
+  `T* ∪ 5 T* ∪ 6 T*` is a Sidon set in the sense of Babai and Sós, of `3 (2 ^ k - 1)` elements,
+  for every odd `k` (`SidonThreeOrbits.lean`,
+  `SidonTwoOrbits.exists_isBabaiSosSidon_pi_zmod_eight_of_odd`). In the Witt coordinates over
+  the field `F` of `2 ^ k` elements the three orbits are `(t, 0, 0)`, `(t, 0, t ^ 4)` and
+  `(0, t, t ^ 2)`, `t ≠ 0`; comparing the sums of two elements by the number of them in the third
+  orbit leaves two conditions on `F`: `a ^ 2 + a b + b ^ 2 ≠ 0` for `a, b ≠ 0` (no element of
+  order 3) and `a ^ 4 + a ^ 3 b + a ^ 2 b ^ 2 + a b ^ 3 + b ^ 4 ≠ 0` for `a ≠ b` (no element of
+  order 5). Both hold for odd `k`. For even `k` the first fails and so does the set:
+  `2 (ω, 0, 0) = (0, 1, 1) + (0, ω, ω ^ 2)` when `ω ^ 2 + ω + 1 = 0`. The element 0 cannot be
+  added to this set (`0 + (0, t ^ 2, t ^ 4) = (t, 0, 0) + (t, 0, t ^ 4)`); the sets of
+  `3 (q - 1) + 1` elements found for `q = 16, 32` use other multipliers.
+- **All unions of three orbits, and none of four.** A complete list of the sets `T* ∪ b T* ∪ c T*`
+  that are Sidon sets in the sense of Babai and Sós, up to the choice of `b` and `c` in their
+  orbits: 1, 8, 42, 294 and 6204 of them for `k = 3, 4, 5, 6, 7` (0, 4, 35 and 246 of the first
+  four counts still accept the element 0). For even `k` they exist too, with other multipliers
+  than 5 and 6: for `k = 4`, six of the eight have one orbit in `2 R` and one of units. No
+  union of four orbits that contains `T*` is such a set for `k ≤ 7`; for `k ≤ 6` there is not
+  even a set of four orbits whose three triples with `T*` all are. So the constant 3 is the end
+  of this family in the range computed, and a constant growing with `k` would have to come from
+  sets that are not unions of orbits of the Teichmüller units. (`k = 8` was not finished.)
 - **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
   set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
   `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21, 22 or 23.
@@ -721,7 +742,8 @@ bound beyond counting).
   nothing.
 
 Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
-`scripts/sidon_babai_sos_exact.cpp` and `scripts/sidon_babai_sos_orbits.py`.
+`scripts/sidon_babai_sos_exact.cpp`, `scripts/sidon_babai_sos_orbits.py` and
+`scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits).
 
 ## Sources
 
