@@ -151,13 +151,8 @@ theorem sum_pairs_eq (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) {i j : ℕ}
     ∑ x ∈ A ×ˢ A, ker p i x.1.val x.2.val * ker q j x.1.val x.2.val =
       ∑ ξ ∈ gcdStratum (p ^ K * q ^ H) (p ^ (K - i) * q ^ (H - j)),
         Complex.normSq (∑ a ∈ A, stdAddChar (-(a * ξ))) := by
-  rw [Finset.sum_product, ← Complex.ofReal_inj, Complex.ofReal_sum, Complex.ofReal_sum]
-  rw [Finset.sum_congr rfl fun z _ => sum_ker_eq hp hq hpq hi hj A z, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun ξ _ => ?_
-  rw [← Finset.sum_mul, ← Complex.mul_conj, mul_comm, map_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [← AddChar.map_neg_eq_conj, neg_neg]
+  rw [← Complex.ofReal_inj, sum_normSq_eq, Complex.ofReal_sum]
+  exact Finset.sum_congr rfl fun x _ => (sum_gcdStratum_eq_ker_mul_ker hp hq hpq hi hj _ _).symm
 
 /-- **Divisors of the mask, on the tables.** -/
 theorem div_points_iff (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) {i j : ℕ}
@@ -324,93 +319,45 @@ theorem satisfiesT1_and_satisfiesT2_of_isSpectralPair (hp : p.Prime) (hq : q.Pri
   have hgood := (isWeight_of_isSpectralPair hp hq hpq.ne hA h).good hp hq hpq
   have hdiv := fun i j hi hj => div_points_iff (i := i) (j := j) hp hq hpq.ne hi hj A
   have hcop : p.Coprime q := (Nat.coprime_primes hp hq).2 hpq.ne
-  set I := levL p q K (points A)
-  set J := levR p q H (points A)
-  have hI : ∀ i ∈ I, p ^ i ∈ primePowCyclotomicDivisors A := fun i hi => by
-    obtain ⟨⟨h1, h2⟩, h3⟩ := mem_levL.1 hi
-    refine mem_primePowCyclotomicDivisors_iff.2 ⟨(pow_dvd_pow p h2).trans (dvd_mul_right _ _),
-      hp.isPrimePow.pow (by lia), ?_⟩
-    simpa using (hdiv i 0 h2 (Nat.zero_le H)).1 h3
-  have hJ : ∀ j ∈ J, q ^ j ∈ primePowCyclotomicDivisors A := fun j hj => by
-    obtain ⟨⟨h1, h2⟩, h3⟩ := mem_levR.1 hj
-    refine mem_primePowCyclotomicDivisors_iff.2 ⟨(pow_dvd_pow q h2).trans (dvd_mul_left _ _),
-      hq.isPrimePow.pow (by lia), ?_⟩
-    simpa using (hdiv 0 j (Nat.zero_le K) h2).1 h3
-  have hpq_pow : ∀ i j, 1 ≤ i → p ^ i ≠ q ^ j := fun i j hi he =>
-    hpq.ne ((Nat.prime_dvd_prime_iff_eq hp hq).1
-      (hp.dvd_of_dvd_pow (he ▸ dvd_pow_self p (by lia))))
-  have hdisj : Disjoint (I.image (p ^ ·)) (J.image (q ^ ·)) := by
-    rw [Finset.disjoint_left]
-    intro s hs hs'
+  have hI : levL p q K (points A) = levels p K A := by
+    ext i
+    rw [mem_levL, mem_levels]
+    exact and_congr_right fun h => by simpa using hdiv i 0 h.2 (Nat.zero_le H)
+  have hJ : levR p q H (points A) = levels q H A := by
+    ext j
+    rw [mem_levR, mem_levels]
+    exact and_congr_right fun h => by simpa using hdiv 0 j (Nat.zero_le K) h.2
+  refine ⟨satisfiesT1_of_card_dvd (T := (levels p K A).image (p ^ ·) ∪ (levels q H A).image (q ^ ·))
+    (Finset.union_subset (image_levels_subset hp (dvd_mul_right _ _) A)
+      (image_levels_subset hq (dvd_mul_left _ _) A)) ?_,
+    satisfiesT2_of_levels hp (hcop.pow_right H) fun S hS hScop hSq => ?_⟩
+  · rw [Finset.prod_union, prod_minFac_image_levels hp, prod_minFac_image_levels hq, ← hI, ← hJ,
+      ← hgood.t1, card_points]
+    refine Finset.disjoint_left.2 fun s hs hs' => ?_
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hs
     obtain ⟨j, -, hj⟩ := Finset.mem_image.1 hs'
-    exact hpq_pow i j (mem_levL.1 hi).1.1 hj.symm
-  -- every prime power dividing the order is a power of `p` or of `q`
-  have hsplit : ∀ s ∈ primePowCyclotomicDivisors A,
-      (∃ i ∈ I, s = p ^ i) ∨ ∃ j ∈ J, s = q ^ j := by
-    intro s hs
-    obtain ⟨hsn, hspp, hdvd⟩ := mem_primePowCyclotomicDivisors_iff.1 hs
-    have h1 : ∀ {t : ℕ}, t = 0 → ∀ c : ℕ, s ≠ c ^ t := by
-      rintro t rfl c rfl
-      exact not_isPrimePow_one (by simpa using hspp)
-    rcases ((hcop.pow K H).isPrimePow_dvd_mul hspp).1 hsn with hs | hs
-    · obtain ⟨i, hik, rfl⟩ := (Nat.dvd_prime_pow hp).1 hs
-      exact Or.inl ⟨i, mem_levL.2 ⟨⟨Nat.pos_of_ne_zero fun h0 => h1 h0 p rfl, hik⟩,
-        (hdiv i 0 hik (Nat.zero_le H)).2 (by simpa using hdvd)⟩, rfl⟩
-    · obtain ⟨j, hje, rfl⟩ := (Nat.dvd_prime_pow hq).1 hs
-      exact Or.inr ⟨j, mem_levR.2 ⟨⟨Nat.pos_of_ne_zero fun h0 => h1 h0 q rfl, hje⟩,
-        (hdiv 0 j (Nat.zero_le K) hje).2 (by simpa using hdvd)⟩, rfl⟩
-  refine ⟨satisfiesT1_iff_nat.2 (Nat.dvd_antisymm ?_ (prod_minFac_dvd_card A)),
-    satisfiesT2_iff.2 ?_⟩
-  · have hprod : ∀ {c : ℕ} (_ : c.Prime) {T : Finset ℕ} (_ : ∀ i ∈ T, 1 ≤ i),
-        ∏ s ∈ T.image (c ^ ·), s.minFac = c ^ T.card := by
-      intro c hc T hT
-      rw [Finset.prod_image (Nat.pow_right_injective hc.two_le).injOn, ← Finset.prod_const]
-      exact Finset.prod_congr rfl fun i hi => hc.pow_minFac (by have := hT i hi; lia)
-    have he : A.card = ∏ s ∈ I.image (p ^ ·) ∪ J.image (q ^ ·), s.minFac := by
-      rw [Finset.prod_union hdisj, hprod hp fun i hi => (mem_levL.1 hi).1.1,
-        hprod hq fun j hj => (mem_levR.1 hj).1.1, ← hgood.t1, card_points]
-    rw [he]
-    refine Finset.prod_dvd_prod_of_subset _ _ _ (Finset.union_subset ?_ ?_)
-    · exact Finset.image_subset_iff.2 hI
-    · exact Finset.image_subset_iff.2 hJ
-  · intro S hS hScop hne
-    -- two members of `S` divisible by the same prime are equal
-    have huniq : ∀ {c s t : ℕ}, 1 < c → s ∈ S → t ∈ S → c ∣ s → c ∣ t → s = t := by
-      intro c s t hc hs ht hcs hct
-      by_contra hst
-      exact hc.ne' (Nat.dvd_one.1 (hScop hs ht hst ▸ Nat.dvd_gcd hcs hct))
-    have hself : ∀ {c i : ℕ}, 1 ≤ i → c ∣ c ^ i := fun hi => dvd_pow_self _ (by lia)
-    by_cases hP : ∃ i ∈ I, p ^ i ∈ S
-    · obtain ⟨i, hi, hiS⟩ := hP
-      have hi1 := (mem_levL.1 hi).1
-      by_cases hQ : ∃ j ∈ J, q ^ j ∈ S
-      · obtain ⟨j, hj, hjS⟩ := hQ
-        have hj1 := (mem_levR.1 hj).1
-        have hS2 : S = {p ^ i, q ^ j} := by
-          ext s
-          rw [Finset.mem_insert, Finset.mem_singleton]
-          refine ⟨fun hs => ?_, by rintro (rfl | rfl) <;> assumption⟩
-          rcases hsplit s (hS hs) with ⟨i', hi', rfl⟩ | ⟨j', hj', rfl⟩
-          · exact Or.inl (huniq hp.one_lt hs hiS (hself (mem_levL.1 hi').1.1) (hself hi1.1))
-          · exact Or.inr (huniq hq.one_lt hs hjS (hself (mem_levR.1 hj').1.1) (hself hj1.1))
-        rw [hS2, Finset.prod_pair (hpq_pow i j hi1.1)]
-        exact (hdiv i j hi1.2 hj1.2).1 (hgood.t2 i hi j hj)
-      · have hS1 : S = {p ^ i} := Finset.eq_singleton_iff_unique_mem.2 ⟨hiS, fun s hs => by
-          rcases hsplit s (hS hs) with ⟨i', hi', rfl⟩ | ⟨j', hj', rfl⟩
-          · exact huniq hp.one_lt hs hiS (hself (mem_levL.1 hi').1.1) (hself hi1.1)
-          · exact absurd ⟨j', hj', hs⟩ hQ⟩
-        rw [hS1, Finset.prod_singleton]
-        exact (mem_primePowCyclotomicDivisors_iff.1 (hS hiS)).2.2
-    · obtain ⟨s, hs⟩ := hne
-      have hq' : ∀ t ∈ S, q ∣ t := fun t ht => by
-        rcases hsplit t (hS ht) with ⟨i', hi', rfl⟩ | ⟨j', hj', rfl⟩
-        · exact absurd ⟨i', hi', ht⟩ hP
-        · exact hself (mem_levR.1 hj').1.1
-      have hS1 : S = {s} := Finset.eq_singleton_iff_unique_mem.2
-        ⟨hs, fun t ht => huniq hq.one_lt ht hs (hq' t ht) (hq' s hs)⟩
-      rw [hS1, Finset.prod_singleton]
-      exact (mem_primePowCyclotomicDivisors_iff.1 (hS hs)).2.2
+    exact hpq.ne ((Nat.prime_dvd_prime_iff_eq hp hq).1 (hp.dvd_of_dvd_pow
+      (hj ▸ dvd_pow_self p (Nat.one_le_iff_ne_zero.1 (mem_levels.1 hi).1.1))))
+  · -- `S` is empty or one power of `q`
+    rcases S.eq_empty_or_nonempty with rfl | ⟨s, hs⟩
+    · exact ⟨fun h => absurd h Finset.not_nonempty_empty, fun i hi => by
+        simpa using (mem_levels.1 hi).2⟩
+    have hlev : ∀ t ∈ S, ∃ j ∈ levels q H A, t = q ^ j := fun t ht => by
+      obtain ⟨-, htpp, htd⟩ := mem_primePowCyclotomicDivisors_iff.1 (hS ht)
+      obtain ⟨j, hj, rfl⟩ := (Nat.dvd_prime_pow hq).1 (hSq t ht)
+      exact ⟨j, mem_levels.2 ⟨⟨Nat.pos_of_ne_zero fun h0 => htpp.ne_one (by simp [h0]), hj⟩, htd⟩,
+        rfl⟩
+    obtain rfl : S = {s} := Finset.eq_singleton_iff_unique_mem.2 ⟨hs, fun t ht => by
+      obtain ⟨j, hj, rfl⟩ := hlev s hs
+      obtain ⟨j', hj', rfl⟩ := hlev t ht
+      by_contra hne
+      exact Nat.not_coprime_of_dvd_of_dvd hq.one_lt
+        (dvd_pow_self q (Nat.one_le_iff_ne_zero.1 (mem_levels.1 hj').1.1))
+        (dvd_pow_self q (Nat.one_le_iff_ne_zero.1 (mem_levels.1 hj).1.1)) (hScop ht hs hne)⟩
+    obtain ⟨j, hj, rfl⟩ := hlev s hs
+    rw [Finset.prod_singleton]
+    exact ⟨fun _ => (mem_levels.1 hj).2, fun i hi => (hdiv i j (mem_levels.1 hi).1.2
+      (mem_levels.1 hj).1.2).1 (hgood.t2 i (hI ▸ hi) j (hJ ▸ hj))⟩
 
 end Transport
 
@@ -421,15 +368,10 @@ theorem fugledeOnClock_prime_pow_mul_prime_pow {p q a b : ℕ} [NeZero (p ^ a * 
   have key : ∀ {p q a b : ℕ} [NeZero (p ^ a * q ^ b)], p.Prime → q.Prime → p < q →
       FugledeOnClock (p ^ a * q ^ b) := by
     intro p q a b _ hp hq hpq
-    refine fugledeOnClock_of_spectral ?_ fun A B hA hAB => ?_
-    · refine (Finset.card_le_card fun r hr => ?_).trans (Finset.card_le_two (a := p) (b := q))
-      have hrp := Nat.prime_of_mem_primeFactors hr
-      rw [Finset.mem_insert, Finset.mem_singleton]
-      exact (hrp.dvd_mul.1 (Nat.dvd_of_mem_primeFactors hr)).imp
-        (fun h => (Nat.prime_dvd_prime_iff_eq hrp hp).1 (hrp.dvd_of_dvd_pow h))
-        fun h => (Nat.prime_dvd_prime_iff_eq hrp hq).1 (hrp.dvd_of_dvd_pow h)
-    · obtain ⟨h1, h2⟩ := satisfiesT1_and_satisfiesT2_of_isSpectralPair hp hq hpq hA hAB
-      exact ⟨_, isTiling_complementStandardSet_of_satisfiesT1_of_satisfiesT2 h1 h2⟩
+    refine fugledeOnClock_of_spectral (card_primeFactors_pow_mul_pow_le hp hq a b)
+      fun A B hA hAB => ?_
+    obtain ⟨h1, h2⟩ := satisfiesT1_and_satisfiesT2_of_isSpectralPair hp hq hpq hA hAB
+    exact ⟨_, isTiling_complementStandardSet_of_satisfiesT1_of_satisfiesT2 h1 h2⟩
   rcases hpq.lt_or_gt with h | h
   · exact key hp hq h
   · have : NeZero (q ^ b * p ^ a) := ⟨by rw [mul_comm]; exact NeZero.ne _⟩

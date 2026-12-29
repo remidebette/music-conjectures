@@ -1,6 +1,7 @@
 module
 
 public import KnownResults.Combinatorics.Additive.BabaiSosSidon
+public import MusicConjectures.Chords.SidonPairing
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
@@ -923,52 +924,13 @@ end GenJacTwo
 
 /-! ## Half-set Sidon theorem in `GenJacTwo W` -/
 
-private lemma exists_half_set_neg {G : Type*} [AddCommGroup G] [DecidableEq G] (S : Finset G) :
-    ∃ H ⊆ S, (∀ P ∈ H, ∀ Q ∈ H, P + Q = 0 → P = Q) ∧ #S ≤ 2 * #H := by
-  induction S using Finset.strongInduction with
-  | H S ih =>
-    by_cases hS : S = ∅
-    · exact ⟨∅, empty_subset _, by simp, by simp [hS]⟩
-    obtain ⟨P, hP⟩ := (Finset.ne_empty_iff_nonempty).1 hS
-    set S' := (S.erase P).erase (-P)
-    have hlt : S' ⊂ S := (erase_subset _ _).trans_ssubset (erase_ssubset hP)
-    obtain ⟨H', hH'sub, hH'inv, hH'card⟩ := ih S' hlt
-    refine ⟨insert P H', insert_subset hP (hH'sub.trans ((erase_subset _ _).trans
-      (erase_subset _ _))), ?_, ?_⟩
-    · intro x hx y hy hxy
-      rw [mem_insert] at hx hy
-      rcases hx with rfl | hx <;> rcases hy with rfl | hy
-      · rfl
-      · exfalso
-        have hyneg : y = -x := eq_neg_of_add_eq_zero_right hxy
-        have hyS' : y ∈ S' := hH'sub hy
-        rw [hyneg] at hyS'
-        exact (notMem_erase _ _) hyS'
-      · exfalso
-        have hxneg : x = -y := eq_neg_of_add_eq_zero_left hxy
-        have hxS' : x ∈ S' := hH'sub hx
-        rw [hxneg] at hxS'
-        exact (notMem_erase _ _) hxS'
-      · exact hH'inv x hx y hy hxy
-    · have hP_not : P ∉ H' := fun h => (notMem_erase P S) (erase_subset (-P) _ (hH'sub h))
-      have hcard_ins : #(insert P H') = #H' + 1 := card_insert_of_notMem hP_not
-      have hcard_S' : #S ≤ #S' + 2 := by
-        have h1 : #(S.erase P) = #S - 1 := card_erase_of_mem hP
-        have h2 : #S' ≥ #(S.erase P) - 1 := by
-          by_cases hmem : -P ∈ S.erase P
-          · rw [show S' = (S.erase P).erase (-P) from rfl, card_erase_of_mem hmem]
-          · rw [show S' = (S.erase P).erase (-P) from rfl, erase_eq_of_notMem hmem]; omega
-        have hpos : 1 ≤ #S := card_pos.2 ⟨P, hP⟩
-        omega
-      omega
-
 /-- **Elliptic generalised-Jacobian Sidon set.** Over a finite field `F`, for any affine
 Weierstrass curve `W`, the group `GenJacTwo W` of order `|F| · |W.Point|` contains a Babai–Sós
 Sidon set `S` with `|W.Point| - 1 ≤ 2 · |S|`. -/
 theorem exists_isBabaiSosSidon_genJacTwo [Fintype F] [Fintype W.Point] [DecidableEq W.Point] :
     ∃ S : Finset (GenJacTwo W), S.IsBabaiSosSidon ∧ Fintype.card W.Point - 1 ≤ 2 * #S := by
   let S_all : Finset W.Point := univ.erase 0
-  obtain ⟨H, hHsub, hHneg, hHcard⟩ := exists_half_set_neg S_all
+  obtain ⟨H, hHsub, hHneg, hHcard⟩ := Finset.exists_subset_forall_add_eq_zero S_all
   let f : W.Point → GenJacTwo W := fun P => ⟨P, 0⟩
   have hf_inj : Function.Injective f := fun _ _ h => congrArg GenJacTwo.pt h
   refine ⟨H.image f, ?_, ?_⟩
