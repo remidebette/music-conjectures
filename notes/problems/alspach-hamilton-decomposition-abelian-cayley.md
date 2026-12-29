@@ -230,8 +230,23 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     path is left out for each. No computer search is used.
   - *Reach*: 4 111 more choices on note clocks of 9 to 100 notes, 54 724 left; 32 191 more in the other groups of 9 to 72
     elements, 163 356 left. Of these 32 191, 8 821 have no layers: any three of the four steps generate the group.
-  - *Other orders of `y`*: the same exchanges can be made, but the rule for the heights is not as simple. For an even order there
-    is also a condition of parity.
+- **Eight neighbours, one step of odd order** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_odd_step`): the
+  same for `y` of any odd order `k`, when its multiples have index `3 k - 2` or more. For `k = 3` it is the item above, where the
+  index is always enough. Example: steps 2, 4, 5, 14 on 70 notes, with `y = 14` of order 5.
+  - *One bundle* (`BundleStrands.lean`): a cycle of the classes lifts to `g` tours, `g` a divisor of `k`. Exchanges on `g - 1`
+    different tours make one of them, in any order of the columns. After that, in each free column there is a height where
+    one more exchange keeps one tour: the tour passes the `k` places of a column up or down, and as `k` is odd two places next
+    to each other are passed the same way. For an even `k` this can fail.
+  - *The tree* (`BundleTree.lean`), with `g ≥ g' ≥ g''` tours in the three bundles: a path of `g'` classes in the second cycle,
+    `g'' - 1` classes reached from it along the third, and the rest on the arcs of the first cycle, each hung at one end. The
+    ends are chosen so that at most one arc hangs on each class, but two on one class and none on another.
+  - *The heights* (`BundlePick.lean`, `BundleHeights.lean`): the first bundle, then the second, then the third. The numbers of
+    squares that meet in a class leave a free height each time; for the last two squares of the third bundle, one of the
+    first squares avoids one more height. No computer search is used.
+  - *Reach*: 4 260 more choices on note clocks of 9 to 100 notes, all with `k = 5`, 50 464 left. None in the other groups of
+    9 to 72 elements, which are too small. The order 7 begins at 133 elements.
+  - *What this way does not give*: an even order, where one more exchange can change the number of tours by one whatever the
+    height, and fewer than `3 k - 2` classes.
 - **The small groups**, by computer: the theorems above except the last three leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the

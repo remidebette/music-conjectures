@@ -222,7 +222,14 @@ public import MusicConjectures.Paths.AllLayouts
 public import MusicConjectures.Paths.SixLayers
 public import MusicConjectures.Paths.TripleTours
 public import MusicConjectures.Paths.TriplePlans
+public import MusicConjectures.Paths.ThreeBundles
 public import MusicConjectures.Paths.OrderThreeStep
+public import MusicConjectures.Paths.BundleStrands
+public import MusicConjectures.Paths.BundleParents
+public import MusicConjectures.Paths.BundlePick
+public import MusicConjectures.Paths.BundleHeights
+public import MusicConjectures.Paths.BundleTree
+public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.Strands
