@@ -218,6 +218,7 @@ generators print).
 | `scripts/alspach_small_layers.py` | writes `Paths/SmallLayers1.lean` to `4` and `Paths/SmallLayersEven.lean`: for layers of 5 to 16 notes, exchanges that repeat every second gap (`Paths/LayerBases.lean` says what the kernel checks) |
 | `scripts/alspach_pair_layers.py` | writes `Paths/SmallLayersPair.lean`: the same for layers of 8, 12, 16 and 20 places that are not cyclic (`Paths/LayerTablePair.lean`) |
 | `scripts/alspach_three_layers.py` | writes `Paths/ThreeLayers1.lean` to `4`: for layers of 7 to 18 notes with six neighbours, exchanges that repeat every second gap (`Paths/LayerBasesMany.lean` says what the kernel checks) |
+| `scripts/alspach_three_layers_group.py` | writes `Paths/ThreeLayersPair.lean`: the same for the layers of 9 to 18 places that are not cyclic (`Paths/ThreeLayersGroup.lean`) |
 | `scripts/alspach_wrap.py` | the choices of three steps where joining layers is stopped by parity: one exchange more, across the last gap, gives three tours (computation, not proof) |
 | `scripts/alspach_families.py` | checks that the 54 window patterns of `scripts/alspach_patterns.json` contain every choice up to 60 notes that the refereed theorems compared leave, and counts what stays uncovered (`--count`); the Lean proof of all of them is `Paths/EvenNoteClock.lean` |
 | `scripts/alspach_six.py` | three closed tours that share out the edges of a note graph with six neighbours, for every choice of steps on note clocks and products of two, and which published theorem covers each (Alspach's conjecture; computation, not proof) |

@@ -124,7 +124,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 - **Eight neighbours, one step all round** (`EightNeighbours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_generator`): the multiples of `y` are the whole group, and
   nothing is asked of the six other steps. Let `H` be the subgroup that they generate. If `H` has 18 elements or fewer, the
-  theorem on small cyclic subgroups below does it; the items here are for 19 or more. Examples: steps 1, 3, 6, 9 on 63 notes;
+  theorem on small subgroups below does it; the items here are for 19 or more. Examples: steps 1, 3, 6, 9 on 63 notes;
   steps 1, 2, 4, 6 on 14 notes.
   - *How*: `H` splits into three cycles (six neighbours), copied in each class of `H`. Each cycle gives two edges in
     a row, in turn from gap to gap, and one of the two orders keeps the steps `y` in one piece (`Strands.lean`). `ManyTours.lean`
@@ -195,20 +195,27 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     edge changes the number of tours by one. Then `n` and `m` must be both even or both odd.
   - *Reach*: 7 914 more choices on note clocks of 9 to 100 notes, 79 248 left; 1 524 more in the other groups of 9 to 72
     elements, 218 925 left.
-- **Eight neighbours, the others generate a small cyclic subgroup** (`EightNeighbours.lean`,
-  `EightSteps.isHamiltonDecomposableInto_of_small_cyclic`): the six other steps generate a cyclic subgroup `H` with 18 elements or
-  fewer, of index `m ≥ 2`, and the multiples of `y` have index `n`, at most `3 m - 2`. Left out: `m` odd, and a subgroup of
-  index 2 that holds `y` and none of the six. Examples: steps 2, 3, 6, 9 on 24 notes, with `y = 2`; steps 1, 2, 4, 6 on 14.
+- **Eight neighbours, the others generate a small subgroup** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_small`): the six other steps generate a subgroup `H` with 18 elements or fewer, of
+  index `m ≥ 2`, none of the six is its own opposite, and the multiples of `y` have index `n`, at most `3 m - 2`. Left out: `m`
+  odd, and a subgroup of index 2 that holds `y` and none of the six. Examples: steps 2, 3, 6, 9 on 24 notes, with `y = 2`; steps
+  1, 2, 4, 6 on 14; steps (0, 1), (0, 2), (1, 0), (1, 2) in the pairs modulo 3 and 6, with `y = (0, 1)`.
   - *A finite list for any number of layers* (`LayerBasesMany.lean`): cut the steps `y` open along the first gaps. What is left are
     strands, with their ends below and above. Two gaps put on top may leave the ends joined in the same pairs. Then they can be
     put on again, as often as we like. This is the method of `LayerBases.lean`, for three cycles in a layer.
   - *The list* (`ThreeLayers1.lean` to `ThreeLayers4.lean`, by `scripts/alspach_three_layers.py`): 1 101 certificates, for 7 to 18
     places, every three steps that generate the layer, every shift and both parities. Each starts with as few gaps as can be.
+  - *The groups that are not cyclic* (`ThreeLayersGroup.lean`, `ThreeLayersPair.lean`, by `scripts/alspach_three_layers_group.py`):
+    194 certificates more, for the pairs modulo 3 and 3, 2 and 6, 4 and 4, 2 and 8, 3 and 6, and the triples modulo 2, 2 and 4.
+    The kernel checks that the automorphisms of the group take every choice to one of them. The other groups with 18 elements
+    or fewer that are not cyclic have fewer than six elements that are not their own opposite (`ThreeLayersSmall.lean`).
   - *Both limits belong to this way of joining*: `m - 1` gaps with three exchanges each join at most `3 m - 2` tours, and in the
     case left out each exchange changes the number of tours by one, so that it never ends at one.
-  - *Reach*: 20 413 more choices on note clocks of 9 to 100 notes, 58 835 left; 9 662 more in the other groups of 9 to 72
-    elements, 209 263 left. Of the 58 835, 49 030 have only steps that make too many tours (or no layers). In the other groups,
-    13 716 choices have a small subgroup `H` that is not cyclic: the same method should serve, with other lists.
+  - *Reach*: 20 413 more choices on note clocks of 9 to 100 notes, 58 835 left; 23 378 more in the other groups of 9 to 72
+    elements, 195 547 left (steps equal to their own opposite are not counted). What is in the way, when each of the four steps is
+    tried as `y`: on note clocks, 49 030 have only steps that make too many tours, or no layers. In the other groups, 54 202 have
+    no layers at all: any three of the four steps generate the group. 132 501 have layers, but always too many tours; 7 160 have
+    a subgroup of 19 elements or more, and 1 684 only the case left out for parity.
 - **The small groups**, by computer: the theorems above except the last two leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the

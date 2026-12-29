@@ -185,12 +185,14 @@ public import MusicConjectures.Paths.LiftedSwitchGroup
 public import MusicConjectures.Paths.LiftedOneSide
 public import MusicConjectures.Paths.LiftedOddLines
 public import MusicConjectures.Paths.OddNoteClock
-public import MusicConjectures.Paths.SmallCyclicLayers
 public import MusicConjectures.Paths.ThreeLayers
 public import MusicConjectures.Paths.ThreeLayers1
 public import MusicConjectures.Paths.ThreeLayers2
 public import MusicConjectures.Paths.ThreeLayers3
 public import MusicConjectures.Paths.ThreeLayers4
+public import MusicConjectures.Paths.ThreeLayersGroup
+public import MusicConjectures.Paths.ThreeLayersPair
+public import MusicConjectures.Paths.ThreeLayersSmall
 public import MusicConjectures.Paths.ZigzagRows
 public import MusicConjectures.Paths.OddRingRows
 public import MusicConjectures.Paths.LiftedWhole

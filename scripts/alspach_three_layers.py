@@ -119,8 +119,8 @@ def triples(tours, last, rng):
                     yield a, b, c
 
 
-def base(n, tours, length, s, rng):
-    """`length` gaps that leave one tour, or None."""
+def base(n, tours, length, s, rng, closed=tours_up):
+    """`length` gaps that leave one tour, or None; `closed` counts the tours."""
     ends, gaps, last = [(i + n) % (2 * n) for i in range(2 * n)], [], (None,) * 3
     for left in reversed(range(length)):
         best = None
@@ -128,7 +128,7 @@ def base(n, tours, length, s, rng):
             if k > 60:
                 break
             new = cap(ends, n, gap)
-            count = new and tours_up(new, n, s)
+            count = new and closed(new, n, s)
             if not new or count > 3 * left + 1:
                 continue
             value = count + 1.5 * rng.random()
