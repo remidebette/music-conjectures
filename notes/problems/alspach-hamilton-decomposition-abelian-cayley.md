@@ -170,6 +170,27 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Source*: Peng and Wu, *Hamilton decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), unconfirmed, Lemma 10.2
     pp. 26–27, joins two or four tours by the same plan, by hand from 13 places in each class and by computer below. Our
     proofs do not rest on it; they start at 7 and 5 places in each class and use no computer search.
+- **Eight neighbours, the multiples of one step have index 3** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_three`): the six other steps generate a subgroup `H` with 19 elements or
+  more, of any index but 1. For an even index this is the theorem above; for an odd index it is `OddThreeTours.lean`.
+  - *How, for an odd index*: two gaps are filled together to join the three tours, the others two at a time. If a cycle goes
+    through the three classes in two edges in a row, these two edges join the tours. If none does, each cycle turns
+    somewhere: it comes into a class from a second one, stays inside for some edges, and leaves for the third. Not all
+    turns are in one class, since some edge joins the two others. Two cycles that turn in different classes give four
+    edges, two inside classes, that change nothing, and two to the third class, that join the tours. The cycles that are
+    left take a path away from these places. No counting and no list of cases is used.
+  - *Several tours at once* (`JoinTours.lean`): what one more exchange does when the steps up make several tours.
+  - *Reach*: of the 235 473 choices left in the groups of 9 to 72 elements that are not note clocks, this settles 15 024, and
+    220 449 are left. The smallest have 63 elements. On note clocks of 9 to 100 notes it settles none of the 87 162 left.
+- **What the choices left have in common**, by computer, up to 72 elements. Other ways to use the steps were tried for each
+  choice: (a) layers with enough gaps to join all tours; (b) three steps that still give six different neighbours modulo the
+  multiples of the fourth, so that cycles could be lifted; (c) a step whose multiples meet the subgroup of the others only
+  in 0; (d) two pairs of steps whose subgroups meet only in 0. None of these is a theorem here for eight neighbours; they
+  say where one could work. They were counted before the theorem above.
+  - *Note clocks*: of 21 360 left, 5 330 fit none of the four. The smallest are on 20 notes: steps 2, 4, 5, 6; 2, 4, 5, 8;
+    2, 5, 6, 8; 4, 5, 6, 8.
+  - *Other groups*: of 235 473 left, 59 654 fit none. The smallest is in the group of pairs `(i, j)`, `i` modulo 6 and `j`
+    modulo 2: steps (1, 0), (1, 1), (2, 0), (2, 1).
 - **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
   `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
   p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into

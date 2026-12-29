@@ -5,14 +5,15 @@ public import KnownResultsPaperLib.Combinatorics.Graph.HamiltonUnion
 public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
-public import MusicConjectures.Paths.FourTours
+public import MusicConjectures.Paths.OddThreeTours
 
 /-!
-# Eight neighbours: three families of steps
+# Eight neighbours: four families of steps
 
 The first: the steps split into two parts that each generate the group. The second: one step goes
 all round, and the others generate a subgroup that is not too small. The third: the multiples of one
 step have index 2, 3 or 4, and the others generate a subgroup of even index that is not too small.
+The fourth: the same with index 3 and any subgroup other than the whole group.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -42,9 +43,15 @@ layers, which the edges of one gap have to join (`TwoTours.lean`, `ThreeTours.le
 index 3, and the others give the 21 even notes. Index 2 and 4 do not happen on a note clock, where
 the index of the multiples of `y` and that of the subgroup have no common divisor.
 
+**`EightSteps.isHamiltonDecomposableInto_of_index_three`**: the multiples of `y` have index 3, and
+the six other steps generate a subgroup with 19 elements or more, of any index but 1. When this
+index is odd, two gaps are filled together to join the three tours (`OddThreeTours.lean`). The
+smallest examples that the other three theorems leave have 63 elements: pairs `(i, j)` with `i`
+modulo 21 and `j` modulo 3, and the steps (0, 1), (1, 0), (3, 0) and (3, 1), with (1, 0) as `y`.
+
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
-in none of the three: on 14 notes, the steps 1, 2, 4 and 6, since only 1 leaves the even notes, and
+in none of the four: on 14 notes, the steps 1, 2, 4 and 6, since only 1 leaves the even notes, and
 these are 7. Two preprints of December 2026 claim more, and we know of no confirmation of either;
 neither is refereed. Q. Peng and P. Wu, *Hamilton decompositions of eight-regular abelian Cayley
 graphs* (zenodo.25152780), Theorem A p. 1, claims every case with eight neighbours. P. Wu and Q.
@@ -266,5 +273,26 @@ theorem isHamiltonDecomposableInto_of_index_le_four [DecidableEq A] {S : Finset 
     · exact LayerStages.isHamiltonDecomposableInto_of_layers_four_tours zeroL' rfl gen' n even
         (by omega) (by omega) cycles
   rwa [circulantGraph_sdiff_pair zero hy (neg y hy)]
+
+/-- **Eight neighbours, the multiples of one step have index 3.** The six other steps generate a
+subgroup with 19 elements or more, other than the whole group. The graph splits into four Hamilton
+cycles. -/
+theorem isHamiltonDecomposableInto_of_index_three [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S)
+    (three : (AddSubgroup.zmultiples y).index = 3)
+    (top : AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) ≠ ⊤)
+    (size : 19 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  rcases Nat.even_or_odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index with
+    even | odd
+  · exact isHamiltonDecomposableInto_of_index_le_four eight zero neg gen hy (by omega) (by omega)
+      even (Or.inl size)
+  · obtain ⟨-, zeroL, -, cycles⟩ := rest eight zero neg hy (ne_neg_of_index
+      (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) (by omega))
+    rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+    exact LayerStages.isHamiltonDecomposableInto_of_layers_three_tours_odd
+      (fun h => zeroL (Finset.mem_coe.1 h)) rfl (closure_insert_rest gen y) three odd
+      (mt AddSubgroup.index_eq_one.1 top) size cycles
 
 end EightSteps
