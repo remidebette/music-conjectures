@@ -722,6 +722,21 @@ bound beyond counting).
   `2 (ω, 0, 0) = (0, 1, 1) + (0, ω, ω ^ 2)` when `ω ^ 2 + ω + 1 = 0`. The element 0 cannot be
   added to this set (`0 + (0, t ^ 2, t ^ 4) = (t, 0, 0) + (t, 0, t ^ 4)`); the sets of
   `3 (q - 1) + 1` elements found for `q = 16, 32` use other multipliers.
+- **Three orbits for the other `k`.** A second family does not depend on the parity of `k`:
+  `T* ∪ (1 + 4 c) T* ∪ 2 T*`, in Witt coordinates `(t, 0, 0)`, `(t, 0, γ t ^ 4)` and `(0, t, 0)`,
+  `t ≠ 0`, with `γ` the fourth power of the residue of `c`. It is a Sidon set in the sense of
+  Babai and Sós, of `3 (2 ^ k - 1)` elements, as soon as `γ ≠ 0`, `x ^ 2 + x + γ ^ 2` has no
+  root in `F` (`γ` has absolute trace 1) and `x ^ 3 + x + γ` has no root in `F`
+  (`SidonThreeOrbitsTwist.lean`, `SidonTwoOrbits.exists_isBabaiSosSidon_pi_zmod_eight_of_twist`,
+  with the two conditions written without division). The number of such `γ` is 0 for
+  `k = 2, 3` and 4, 6, 12, 22, 32, 90, 180, 342, 696 for `k = 4, …, 12`
+  (`scripts/sidon_three_orbits_twist.py`, which also checks the set itself for `k ≤ 6`), near
+  `2 ^ k / 6`. That one exists for every `k ≥ 4` is not proved here: counting the roots gives
+  their number as `(C - S' + 3 S) / 6`, where `C` is the number of points `x ≠ y` of the conic
+  `x ^ 2 + x y + y ^ 2 = 1`, and `S`, `S'` are the sums of `(-1) ^ Tr(x ^ 3 + x)` over `F` and
+  over these points; a bound of the order of `√q` for the two sums would settle all large `k`.
+  With the theorem for odd `k`, the constant 3 holds for `k = 3` and, by the computation, for
+  `4 ≤ k ≤ 12`.
 - **All unions of three orbits, and none of four.** A complete list of the sets `T* ∪ b T* ∪ c T*`
   that are Sidon sets in the sense of Babai and Sós, up to the choice of `b` and `c` in their
   orbits: 1, 8, 42, 294 and 6204 of them for `k = 3, 4, 5, 6, 7` (0, 4, 35 and 246 of the first
@@ -743,7 +758,8 @@ bound beyond counting).
 
 Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_babai_sos_exact.cpp`, `scripts/sidon_babai_sos_orbits.py` and
-`scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits).
+`scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits)
+and `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family).
 
 ## Sources
 
