@@ -1,0 +1,217 @@
+# Exotic directions for Green's Problem 31, RH/GRH scope, `B₂` codes, and the Hermitian norm-section theorem
+
+Companion to [`green31-sidon-plan.md`](green31-sidon-plan.md),
+[`green31-mixing-testbed.md`](green31-mixing-testbed.md),
+[`green31-above-cube-root.md`](green31-above-cube-root.md), and
+[`green31-sidon-open-region.md`](green31-sidon-open-region.md).
+
+## Summary of new results in this PR
+
+1. **Hermitian norm-section construction (proved in Lean: `MusicConjectures/Chords/SidonHermitian.lean`).**
+   For every `t ≥ 1`, the group `(ℤ / 4) ^ (4 t) × (ℤ / 2) ^ (8 t)` (order `n = 2 ^ (16 t)`) has a
+   Babai–Sós Sidon set of size `2 ^ (6 t + t / 2)` — exponent **`13 / 32 = 0.40625`** (exact for
+   even `t = 2 s`, within `√2` for odd `t`), strictly beating the `2`-torsion subgroup bound
+   `n ^ (3 / 8) = n ^ 0.375` by `n ^ (1 / 32)`.
+   Script: `scripts/sidon_hermitian_section.py`.
+2. **Higher-order Frobenius norm sections tested (`scripts/sidon_frobenius_norm.py`).**
+   For `g = x y`, `h = y · y ^ (2 ^ d) + c x · y ^ (2 ^ d)` in `W₂(𝔽_q) × 𝔽_q²`, only the
+   order-2 involution `d = a / 2` gives `0` nonzero `x`-ratio collisions (`q = 8, 16, 64`).
+3. **Cross-characteristic sign-action ansatzes tested (`scripts/sidon_exotic_probes.py`).**
+   In `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`, coupling `a ↦ (-1) ^ Tr(a)` onto `b ↦ b²` and a
+   switch `τ(b)` onto `a ↦ a³` breaks the rectangle barrier (`15 → 17` at `m = 2`, cutting bad
+   quadruples from `432` to `252`), but stays well below the known symmetric set of `28`.
+4. **`GR(25, m)` Teichmüller purification and algebraic slices (`scripts/sidon_exotic_probes.py`).**
+   - `m = 2`: **exact** max Sidon subset of the half Teichmüller set `τ(H)` (`13` elements) is
+     `10 / 25 = 0.400 √n`; index-2 subgroup (without `0`) is `6` with `0` collisions.
+   - `m = 3`: `150`-restart greedy on `τ(H)` gives `38 / 125 = 0.304 √n`; `4th` powers give `16`
+     and `trace = 0` gives `13`, both with `0` collisions in `τ(H)`.
+5. **3-point orbit statistics & fiber variance bound (`scripts/sidon_3point_test.py`).**
+   Computed exact `GL(2m, 2) × GL(2m, 3)`-averaged 2-point and 3-point densities for `m = 1`
+   (size `6`) and `m = 2` (size `27`), and verified that the 2-point Delsarte extremal point at
+   `t = 6 ^ m` satisfies the 2-part fiber Jensen inequality `b x₂ ≥ 9 ^ m - 6 ^ m` with exact
+   Poisson-order variance budget `∑ (f_u - 1.5 ^ m)² ≤ 6 ^ m - 1`.
+
+---
+
+## 1. What the Nov 2026 RH / GRH formalization can and cannot do
+
+Levent Alpöge's Lean-verified proof (Nov 2026) establishes the classical **Riemann Hypothesis**
+and the **Generalized Riemann Hypothesis (GRH)** for Dirichlet `L`-functions over `ℚ`.
+
+* **What it does not directly touch:** fixed-characteristic families such as
+  `(ℤ / 8) ^ k`, `(ℤ / 4) ^ k × (ℤ / 2) ^ k`, `(ℤ / p²) ^ k`, and
+  `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`. The `n ^ (1 / 3)` barrier there is finite-group
+  combinatorics, not prime distribution. (Over finite fields, Weil/Deligne RH for curves is
+  already unconditional.)
+* **Where Dirichlet GRH genuinely helps (`ℤ`-side / embedding route):**
+  * **Sharp least primes in APs & effective Chebotarev:** `O(q² log² q)` instead of Linnik's
+    `O(q^L)`, tightening bounds when choosing primes `p` or fields `𝔽_q` whose group orders
+    (`q ± 1`, `|E(𝔽_q)|`) have prescribed divisors for bounded-index embeddings.
+  * **Small nonresidues and primitive roots:** `O(log² p)` bounds for explicit curve/twist
+    witnesses.
+  * **Multiplicative (prime-logarithm) Sidon sets:** `{pᵢ ≤ √p}` in `𝔽_pˣ` is automatically
+    Sidon by unique factorization (`~ 2 √p / log p`); GRH controls equidistribution of small
+    primes in cosets/subgroups when passing to quotients of `ℤ / (p - 1)`.
+* **Conceptual lesson:** analytic number theory gets past energy barriers via
+  **spectral / trace-formula rigidity** (pointwise cancellation), whereas naive `L²` /
+  additive-energy deletion stalls at `n ^ (1 / 3)`.
+
+---
+
+## 2. `B₂` codes and coding-theory subfields worth mining
+
+In `(ℤ / 2) ^ k`, sum-free Sidon sets correspond bijectively to binary linear codes of minimum
+Hamming distance `d ≥ 5` (Czerwinski–Pott). In odd characteristic `(ℤ / p) ^ k`, Babai–Sós
+Sidon is strictly weaker: it only forbids weight-4 codewords of shape `(+1, +1, -1, -1)`.
+
+Three coding-theory areas avoid exact relative-difference-set obstructions:
+
+1. **Ring-linear and mixed-alphabet codes (`ℤ₂^α ℤ₄^β`, `ℤ₂^α ℤ₃^β`, `ℤ₈`-linear).**
+   The Hammons–Kumar–Calderbank–Sloane–Solé `ℤ₄`-linear interpretation of Preparata codes uses
+   the exact Teichmüller parity-check structure of `SidonWittTwo`. Subcodes and punctured codes
+   over `ℤ₈` and `ℤ_{p²}` are not ruled out by Zhou / Pott–Schmidt–Zhou.
+2. **Limited-magnitude / asymmetric `B_h` codes** (Buzaglo–Etzion): lattice-based `B_h`
+   constructions for bounded-shift flash-memory errors.
+3. **Quantum `B_t` / permutation-invariant codes:** convex-geometry / Tverberg's-theorem
+   constructions transferring classical `B_t` sets to quantum state spaces.
+
+---
+
+## 3. Exotic directions (catalog for follow-up)
+
+1. **Purifying `B₂[g]` sets** (especially the explicit Teichmüller `B₂[2]` set in
+   `GR(25, m)`, where collisions obey `w + w' = v + v' = s ≠ 0` and `w w' + v v' = s²`).
+2. **Cross-characteristic coupled APN maps** `S = {(a, f₂(a, b), b, f₃(a, b))}` in
+   `(𝔽_{2^m}²) × (𝔽_{3^m}²)`: sign-action switching `f₃ = σ(a) b²` and cyclic-symmetry coupling
+   from `gcd(4 ^ m - 1, 9 ^ m - 1)` (`5` at `m = 2`, `7` at `m = 3`).
+3. **Conflict-free hypergraph matchings (CFHM) on pre-filtered sets:** a subset of size
+   `M = √n` with `E` additive quadruples survives random alteration with size
+   `~ n ^ (2 / 3) E ^ (-1 / 3)`. Reaching `n ^ (1 / 2 - ε)` needs only `E ≤ n ^ (1 / 2 + 3 ε)`,
+   not `E = 0`.
+4. **`C₄`-free bipartite Cayley graphs & Bukh's random algebraic method:** Sidon sets are
+   `C₄`-free bipartite Cayley graphs (matching the `√n` Kővári–Sós–Turán ceiling); random
+   low-degree polynomial maps are a natural candidate for odd-rank `(ℤ / p) ^ k` (`k ≥ 13`,
+   `p → ∞`).
+5. **Continuous / non-abelian / `p`-adic ambient lifts:** convex hypersurfaces / lattices
+   (useful when exponents are large, blocked by wrap-around for small fixed exponents), and
+   Weil restrictions of `1`-dimensional groups / singular curves (explaining why smooth
+   genus-2 Jacobians have `p`-rank `≤ 2` and cannot reach `(ℤ / p²) ^ m`).
+6. **Stronger upper-bound / disproof tools past the 2-point Delsarte LP:**
+   level-3 Lasserre / SoS SDP (Terwilliger algebra on `(x - y, y - z)` with the exact
+   3-AP-free constraint `N(d, d) = 0` for `2 d ≠ 0`), slice rank / polynomial method on the
+   mixed-characteristic indicator tensor, and entropy / Shearer inequalities coupling the
+   2-part and 3-part marginals.
+
+---
+
+## 4. The Hermitian norm-section construction (`n ^ (13 / 32)`)
+
+In `SidonMixing.lean`, `WittTwo.exists_isBabaiSosSidon_normSection` reduces finding a Babai–Sós
+Sidon set of size `q |W|` in `WittTwo F × F × F` (`q = h²`, `h = r²`, `r = 2 ^ t`,
+`n = q⁴ = r¹⁶`) to finding `W ⊆ F` with no 4 distinct collinear points summing to `0` in
+`AG(2, h) = K × K` (`K = 𝔽_h = 𝔽_{r²}`).
+
+Take the Hermitian curve `U = {(u, v) ∈ K × K : u + u ^ r = v ^ (r + 1)}` (`|U| = r³ = h ^ (3 / 2)`):
+
+* On any **non-vertical** `K`-line `u = m v + b`, `(v + m ^ r) ^ (r + 1) = m ^ (r + 1) + b + b ^ r`.
+  Every nonzero norm fiber `{w ∈ K : w · τ(w) = c₀}` is a **strict Sidon set** in `(K, +)`
+  (raising `w₁ + w₂ = w₃ + w₄` to the `r`-th power gives `w₁⁻¹ + w₂⁻¹ = w₃⁻¹ + w₄⁻¹`, forcing
+  `w₁ w₂ = w₃ w₄`). So `U` has **zero** non-vertical bad 4-tuples.
+* On any **vertical** line `v = v₀`, `U` is a translate `u₀(v₀) + E` of `E = 𝔽_r`, where an
+  explicit trace section is `u₀(v) = v · τ(v) · α / (α + τ α)` for any `α ∈ K \ E`.
+
+Restricting each vertical line to `u₀(v) + A` for any Babai–Sós Sidon set `A ⊆ E` gives
+`|W| = r² |A|` and `|S| = r⁶ |A|`. Embedding `𝔽_{2^s} × 𝔽_{2^s}` (`s = ⌊t / 2⌋`) additively into
+`E` and taking the cubic Sidon curve `{(x, x³)}` gives `|S| = 2 ^ (6 t + ⌊t / 2⌋)`:
+
+| `t` | `r` | `h` | `q` | `|U|` | `|A|` (greedy / cubic) | `|W|` | `|S| = q |W|` | `log |S| / log n` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 16 | 8 | 2 / 1 | 8 | 128 | `0.43750` (`7/16`) |
+| 2 | 4 | 16 | 256 | 64 | 3 / 2 | 48 | 12 288 | `0.42453` |
+| 3 | 8 | 64 | 4 096 | 512 | 4 / 2 | 256 | 1 048 576 | `0.41667` |
+
+*(For `t = 2`, `48` greedily extends to `50` inside `AG(2, 16)`. The Lean theorem uses the
+explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all even `t` and
+`2 ^ 16 · #S ^ 32 ≥ n ^ 13` for all `t ≥ 1`.)*
+
+---
+
+## 5. Follow-up experiments (batch 2)
+
+1. **Strip corollaries in Lean (`SidonHermitian.lean`):**
+   - `exists_isBabaiSosSidon_pi_zmod_four_two_of_le` (`b ≤ 8 t`): passing to a coset of index
+     `2 ^ (8 t - b)` gives `2 ^ (6 t + ⌊t / 2⌋) ≤ 2 ^ (8 t - b) · #S`.
+   - `exists_isBabaiSosSidon_pi_zmod_four_two_of_ge` (`8 t ≤ b`): padding with zeros gives
+     `#S = 2 ^ (6 t + ⌊t / 2⌋)`.
+   - Together, these strictly beat the `2`-torsion bound `2 ^ ((4 t + b) / 2)` on the entire
+     strip **`1.75 a < b < 2.25 a`** (`a = 4 t`). All 7 public theorems in `SidonHermitian.lean`
+     depend strictly on `[propext, Classical.choice, Quot.sound]` (`--wfail`, `8.7 s`).
+2. **Hermitian & subfield subsets on the two cube-root walls (`scripts/sidon_walls_hermitian.py`):**
+   Tested `U` of size `q ^ (3 / 2) = √n` (Hermitian curve `x + x ^ h = y ^ (h + 1)`, `𝔽_h × 𝔽_q`,
+   `𝔽_q × 𝔽_h`) in both `W₂(𝔽_q) × 𝔽_q ≅ (ℤ / 4) ^ k × (ℤ / 2) ^ k` and `W₃(𝔽_q) ≅ (ℤ / 8) ^ k`
+   at `q = 4, 16, 64` for 8 low-degree sections `g, φ`. Every tested choice converges straight to
+   the random additive-energy baseline `E / q³ → 1 / 8 = 0.125`:
+   - `W₂ × 𝔽`, Hermitian `g = x y + y³`: `0.062 → 0.104 → 0.1251` (`greedy / q`: `1.50 → 1.81 → 1.92`).
+   - `W₃`, Hermitian `φ = x y`: `0.094 → 0.122 → 0.1238` (`greedy / q`: `1.25 → 1.75 → 1.88`).
+   - `W₃`, Hermitian `φ = σ(x) y`: `0.062 → 0.114 → 0.1241` (`greedy / q`: `1.50 → 1.81 → 1.98`).
+   Negative result: none of these curves yields a power saving in additive energy over random.
+3. **Multi-sheet Hermitian & char-3 norm sections (`scripts/sidon_hermitian_followups.py`):**
+   - In `AG(2, 16)` (`r = 4`), `U_C = {u + u^r + v^(r+1) ∈ C}` jumps from `0` non-vertical bad
+     4-tuples (`|C| = 1`, `|U| = 64`) to `1 920` (`|C| = 2`, `|U| = 128`) and `11 520`
+     (`|C| = 3`, `|U| = 192`).
+   - In char-3 `W₂(𝔽₉) × 𝔽₉²` (`h = 3`), the cubic Witt carry `-a b (a + b)` breaks the
+     norm-section argument: every `c` with `c σ(c) = 1` has `18–45` bad classes with distinct `x`.
+4. **Non-quadratic sections `{τ(w) + 5 φ(w)}` in `GR(25, m)` (`scripts/sidon_gr25_sections.py`):**
+   - `GR(25, 2)` (`|H| = 13`): all monomials on the full field (`25`) have `≥ 66` bad quadruples;
+     on the half set `H`, `c = 3, d = 21` hits `1` bad quadruple, and hill-climbing finds an
+     exact Sidon section `φ : H → 𝔽₂₅` of size `13` (`0` bad quadruples).
+   - `GR(25, 3)` (`|H| = 63`): monomials stay at `≥ 111` bad quadruples; random `φ` gives `134`,
+     and `300`-step hill-climb reduces to `76`.
+5. **Exact 3-point `GL(2m, 2) × GL(2m, 3)`-symmetrized SDP (`scripts/sidon_3point_sdp.py`):**
+   Enforces `S₃` symmetry on the 30 orbits of `(g, h)`, exact `Q(0, 0) = 1`, all 4 row marginals
+   `∑_h Q(g, h) = t Q(g, 0)`, exact 2- and 3-point Sidon caps, all 4 exact 3-AP-free bans
+   (`("00","x-x"), ("xx","x-x"), ("x0","x-x"), ("0x","x-x")`), and PSD across all 6 irreducible
+   blocks (verified exact on the true `m = 1, t = 6` Sidon set). Result:
+   - `m = 1`: `t = 6` feasible (`marg_viol = 5.6e-17`), `t = 7` infeasible (`marg_viol = 0.571`).
+   - `m = 2`: `t = 36` feasible (`marg_viol = 1.1e-16`), `t = 37` infeasible (`marg_viol = 0.595`).
+   - `m = 3`: `t = 216` feasible (`marg_viol = 2.2e-16`), `t = 217` infeasible (`marg_viol = 0.710`).
+   So even the symmetrized 3-point SDP gives **exactly `6 ^ m = √n`** — it sees no obstruction
+   from mixing orders `2` and `3`. Any upper-bound proof below `√n` must use 4-point
+   (parallelogram) constraints or integrality.
+
+---
+
+## 6. Follow-up experiments (batch 3)
+
+1. **`ℤ₄` / `ℤ₈` multi-sheet & inverse-map probes (`scripts/sidon_coding_wall_probes.py`):**
+   - In `W₂(𝔽_q) × 𝔽_q` (`q = 8, 16`), 2-copy Teichmüller sets reach `5` (`q = 8`) and `12`
+     (`q = 16`) bad quadruples; multi-sheet `(t, t s, s)` and `(t, s/t, s)` stay near random.
+   - In `W₃(𝔽_q) = (ℤ / 8) ^ d`, full inverse/rational sections (`a⁻¹ b`, `(a+b)⁻¹`, `a⁻¹+b⁻¹`,
+     `a³ b⁻¹`, `a b² + a² b`, `a³ + b³`) all sit at `E / q⁵ ≈ 0.122–0.154` (random baseline `0.125`).
+   - Multi-sheet `S = {(t, s, t s) : t ∈ 𝔽_q, s ∈ S₀}` (`|S| = k q`) scales as
+     `E ≈ (1 / 8) k⁴ q` across `q = 8, 16, 32` and `k = 2..8`.
+   - **Small constant-factor surprise for `k = 2`, `S₀ = {0, 1}`:** the explicit 2-sheet set
+     `{(t, 0, 0)} ∪ {(t, 1, t)}` has **zero `(0, 1, 1, 1)` collisions** at odd `d` (`q = 8, 32`).
+     Keeping all `q` points on sheet `0`, `3/8, 10/16, 20/32, 41/64` (`≈ 62.5%`) of sheet `1`
+     survive `(0, 0, 0, 1)` collisions, yielding explicit collision-free sets of size
+     `11 = 1.375 q` (`q = 8`), `23 = 1.438 q` (`q = 16`), `42 = 1.312 q` (`q = 32`) — and
+     `95 = 1.484 q` with `12` collisions at `q = 64` (greedy on full `2 q` reaches `1.500 q` at
+     `q = 8, 32`, `1.438 q` at `q = 16`, `1.375 q` at `q = 64`). This is a constant-factor
+     improvement over Godsil–Imrich's `1.26 q` at these sizes, **not** an exponent gain above `1/3`.
+2. **`AG(2, h)` Buekenhout–Metz curves & `h = 64` greedy (`scripts/sidon_ag2_64.py`):**
+   - At `h = 16` (`r = 4`), the 6 curves `u + u^r = v^(r+1) + b v² + (b v²)^r` with zero
+     non-vertical bad lines (and `d = 5 = r + 1`) are affine-shear / trivial variants of the
+     Hermitian curve `U`; `d = 3, 7, 9` give `192–224` bad non-vertical lines.
+   - Unrestricted random greedy in `AG(2, h)` reaches **`46`** at `h = 16` (`15` reps) and
+     **`204`** at `h = 64` (`2` reps) — **below** our Lean-proved `SidonHermitian` lower bounds
+     of **`48`** (`h = 16`) and **`256`** (`h = 64`).
+3. **Fiber-packing autocorrelation & random algebraic `(ℤ / p)³` (`scripts/sidon_fiber_packing.py`):**
+   - For the exact `m = 1` size-`6` set, `f = [3, 1, 1, 1]` has perfectly flat autocorrelation
+     `∑ f(u) f(u ^ s) = 8 / 9` for all `s ≠ 0` (`s = 0`: `6 / 8`).
+   - For the known `m = 2` size-`27` set, `f = [1, 1, 2, 3, 0, 2, 2, 3, 1, 3, 0, 2, 2, 2, 2, 1]`
+     has `s = 0`: `32 / 80` and `s ≠ 0`: `min = 34`, `avg = 44.7`, `max = 56 / 81` (distinct sumset
+     coverage `17–28 / 81`, avg `27.5%`).
+   - In odd-rank `(ℤ / p)³` (`p = 5, 7, 11, 13`, `M = round(p ^ (3 / 2))`), paraboloid,
+     `x³ + y²`, and random degree-3 polynomial graphs all sit at `E / rand_exp ≈ 0.8–1.0`.
+4. **Cross-references:** added `SidonHermitian` pointers to `green31-mixing-testbed.md` and
+   `green31-above-cube-root.md`.
