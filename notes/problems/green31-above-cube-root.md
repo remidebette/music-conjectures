@@ -797,6 +797,38 @@ bound beyond counting).
   even a set of four orbits whose three triples with `T*` all are. So the constant 3 is the end
   of this family in the range computed, and a constant growing with `k` would have to come from
   sets that are not unions of orbits of the Teichmüller units. (`k = 8` was not finished.)
+- **A count class by class, and why `3 · 2 ^ k - 2` is the end of this shape.** Let `S` be a
+  Sidon set in the sense of Babai and Sós in `G = (ℤ / 8) ^ k`, `q = 2 ^ k`, and for each of the
+  `q` classes `x` of `G` modulo `2 G` let `m_x` be the number of elements of `S` in it. Then
+
+  `∑_x m_x (m_x - 1) ≤ q ^ 2 + q - 2`.
+
+  Proof. Two different elements of `S` in one class differ by a nonzero element of `2 G`, a
+  group of `q ^ 2` elements. If `a - a' = c - c'` with `a ≠ a'` in one class and `c ≠ c'` in one
+  class, then `a + c' = c + a'`, so by the Sidon property `(a, a') = (c, c')` or
+  `(a, a') = (c', c)`; the second means `2 (a - a') = 0`. So the ordered pairs give different
+  differences, except that a pair and its reverse give the same one when it has order 2. There
+  are `q ^ 2 - q` elements of `2 G` of order 4 and `q - 1` of order 2, hence
+  `∑_x m_x (m_x - 1) ≤ (q ^ 2 - q) + 2 (q - 1)`. ∎
+
+  **Consequence.** If one class holds `q` elements of `S` (the most a class can hold), then
+  `#S ≤ 3 q - 2`. Indeed the other `q - 1` classes then satisfy `∑ m_x (m_x - 1) ≤ 2 q - 2`,
+  and `m ≤ 1 + m (m - 1) / 2` for every `m`, so they hold at most `2 (q - 1)` elements. The
+  three-orbit sets with 0 have exactly this shape (`q` elements in `2 G`, two in every other
+  class) and reach `3 q - 2` for `k ≥ 4`: they are the largest sets with a full class, and all
+  their differences fill `2 G` exactly. With a class of `q - j` elements the same count leaves
+  room for about `q √(2 j + 2)` elements elsewhere, so a set clearly above `3 q` must have no
+  class close to full, and about `√q` elements in most classes. The count is not found in the
+  literature searched for this note.
+
+  What was tried for such sets in `(ℤ / 8) ^ 4` (64 elements allowed, 46 known), without
+  result: four elements above each class, taken on a line of the affine plane over the field of 4
+  elements, or given by polynomials of low degree; unions of orbits of a unit of order 3 or 5;
+  free search with at most 3 or 4 elements in a class. None passes 41. The set of 46 is rigid:
+  starting from it, removing up to 16 random elements and filling again gave back the same set
+  in each of 4 million trials (`scripts/sidon_babai_sos_restart.cpp`). Whether `(ℤ / 8) ^ 4`
+  has a Sidon set of 47 elements is the smallest question that would tell whether the constant 3
+  can be passed.
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
   `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
@@ -833,6 +865,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_babai_sos_orbits.py`,
 `scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits),
 `scripts/sidon_babai_sos_mixed.cpp`, `scripts/sidon_mixed_orbits.py`,
+`scripts/sidon_babai_sos_restart.cpp`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
