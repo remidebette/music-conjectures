@@ -31,7 +31,8 @@ The summaries below are ours.
 - **PaperLib v4.36.0**, `Combinatorics/IntegerTiling` (23 modules, about 25,600 lines, read for
   the declarations used): all of Coven–Meyerowitz (T1, T2, Thm A, B1, B2, Lemma 1.2, Lemma 2.1),
   Newman, Tijdeman, Sands for two primes, de Bruijn–Lam–Leung for two primes, Wang's
-  decidability for the plane. The (T2) conjecture is stated (`ZMod.CovenMeyerowitzConjecture`).
+  decidability for the plane. The (T2) conjecture is stated (`ZMod.CovenMeyerowitzConjecture`);
+  it is proved here, in `CovenMeyerowitzConjecture.lean`.
   Nothing on periodic factors, Vuza canons or good groups. Spectral sets are in another folder,
   `Analysis/Fourier/SpectralMeasure/` (`TileSpectrum.lean`): finite spectral pairs on `ZMod M`,
   Łaba's dual spectrum and his theorem that (T1) and (T2) give a spectrum, and the lift of

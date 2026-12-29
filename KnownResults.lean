@@ -1,5 +1,7 @@
 module
 
+public import KnownResults.Combinatorics.Additive.CovenMeyerowitzT2
+public import KnownResults.Combinatorics.Additive.CyclicTilingSlices
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Combinatorics.Additive.BabaiSosSidon
 public import KnownResults.Combinatorics.Additive.SidonGreedy
