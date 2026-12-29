@@ -1,4 +1,4 @@
-// (Z/8)^K (K at most 5), Sidon sets in the sense of Babai and Sos that are kept by given symmetries
+// (Z/8)^K (K at most 6), Sidon sets in the sense of Babai and Sos that are kept by given symmetries
 // x -> A x: such a set is a union of orbits of the group they generate. Random filling by whole orbits, then moves that remove a few
 // orbits and fill again (kept when not smaller).
 // Usage: g++ -O2 -o orbsearch scripts/sidon_orbit_unions.cpp
@@ -7,12 +7,12 @@
 #include <bits/stdc++.h>
 using namespace std;
 int K,MASK; static inline int add(int a,int b){return (a+b)&MASK;}
-const int SZ=1<<20; int P[SZ],D[SZ]; bool in[SZ]; vector<int> S;
+const int SZ=1<<24; int P[SZ],D[SZ]; bool in[SZ]; vector<int> S;
 bool can(int x){ if(in[x]||P[add(x,x)])return false; for(int b:S){int s=add(x,b); if(P[s]||D[s])return false;} return true; }
 void ins(int x){ for(int b:S)P[add(x,b)]++; D[add(x,x)]++; S.push_back(x); in[x]=true; }
 void del(int x){ for(size_t i=0;i<S.size();i++)if(S[i]==x){S[i]=S.back();S.pop_back();break;} in[x]=false; for(int b:S)P[add(x,b)]--; D[add(x,x)]--; }
 int main(int argc,char**argv){ K=atoi(argv[1]); double secs=atof(argv[2]); mt19937 rng(atoi(argv[3]));
-  int NG=(argc-4)/(K*K); static int A[8][5][5]; for(int g=0;g<NG;g++)for(int i=0;i<K;i++)for(int j=0;j<K;j++)A[g][i][j]=atoi(argv[4+g*K*K+i*K+j]);
+  int NG=(argc-4)/(K*K); static int A[8][6][6]; for(int g=0;g<NG;g++)for(int i=0;i<K;i++)for(int j=0;j<K;j++)A[g][i][j]=atoi(argv[4+g*K*K+i*K+j]);
   MASK=0; for(int i=0;i<K;i++)MASK|=7<<(4*i);
   auto img=[&](int g,int x){int y=0;for(int i=0;i<K;i++){int s=0;for(int j=0;j<K;j++)s+=A[g][i][j]*((x>>(4*j))&7);y|=(s&7)<<(4*i);}return y;};
   int n=1;for(int i=0;i<K;i++)n*=8; vector<vector<int>> orb; vector<char> seen(SZ,0); map<int,int> sizes;
