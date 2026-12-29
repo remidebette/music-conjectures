@@ -341,6 +341,11 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    tables found by search (section "One line outside N") and tested by the kernel;
    `TurningOrderTable.lean` proves that the test is enough.
 
+8. **Done**: `MusicConjectures/Paths/FairOrderPQConj.lean`, theorems `fair_order_pq_of_conj_all` and
+   `fair_order_pq_of_conj`: the same for every order pq, q < p odd primes, with no bound and no
+   turning order, when S holds with each of its elements c of order q a step n of order p and cnc⁻¹
+   or its inverse (section "One line outside N", "A step of N together with its conjugate").
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -506,18 +511,32 @@ other class of N the weight f/(q(p − 1)). Each class then gets f, and the weig
 because every path has pq − 1 edges. None is negative: f ≥ q − 1 since m ≤ (p − 1)/2, and
 λ(p − 1)/2 = (f − q + 1)/(2(q − 1)) ≤ f.
 
-> **Proposition (on paper and by program; not in Lean).** Let G be non-abelian of order pq, with
-> q < p odd primes, and S a generating set whose elements outside N are c and c⁻¹ for one c. If S
-> holds a step n ≠ 1 of N and also cnc⁻¹ or its inverse, the Cayley graph of S has a fair
-> traversal.
+> **Proposition (in Lean: `fair_order_pq_of_conj_all`, `Paths/FairOrderPQConj.lean`).** Let G be
+> non-abelian of order pq, with q < p odd primes, and S a generating set. If for every c in S
+> outside N the set S holds a step n ≠ 1 of N and also cnc⁻¹ or its inverse, the Cayley graph of S
+> has a fair traversal.
+
+When the elements of S outside N are c and c⁻¹, one such n is enough: for c⁻¹ take cnc⁻¹ and n
+(`fair_order_pq_of_conj`, which asks for one c and that S has no other element of ⟨c⟩ but 1).
+When they do not all lie in one subgroup of order q, `fair_order_pq` needs no such n.
+
+*The Lean proof, and several classes on the line.* The snake is `IsPQ.exists_path_snake`. The
+mixture (`IsPQ.fair_of_pair_sums`) is by `fair_of_dual`, so the weights above are not in it. Let F
+be a weighting of the classes whose sum along every Hamiltonian path is at most 0, X its total over
+the m classes of N and Y over the a classes of the line. The paths through N first, summed, give
+a q(p − 1) X + m(q − 1) Y ≤ 0, so X + Y ≤ 0 when Y ≤ 0. When Y > 0 they make F negative at every
+class of N, so F ≥ X at each of the two classes of a snake, and the snake of c gives
+(p − 1) X + p(q − 1) F(c) ≤ 0, hence 2X + (q − 1) F(c) ≤ 0. The sum over the a ≤ (q − 1)/2 classes
+of the line is 2a X + (q − 1) Y ≤ 0, and X + Y ≤ 0 again. One snake for each class of the line is
+thus enough, each with its own n, and no other walks of the cosets are needed.
 
 [`scripts/fair_pq_snake.py`](../../scripts/fair_pq_snake.py) builds the snake and the mixture for
 every p ≤ 2000 and 3 ≤ q ≤ 13 (1,406 cases, and 9,624 with a third class in N), and counts the
 use of every edge over all left translates in three small cases (order 21: 756 paths, each of
-the 63 edges 240 times). Two things are left: several classes on the line (the same snake
-should serve, with coset walks from layer 0 to layer q − 1 that use other classes; not written
-out), and Lean. What stays open after this is the generating sets in which no step of N is the
-conjugate of another by an element of the set outside N, the pair {n, c} first.
+the 63 edges 240 times). Not covered: the generating sets with one line in which some class c of
+the line has no step of N in S whose conjugate by c is in S up to inverse, the pair {n, c} first.
+A line with several classes of which only some have such a step is among them: the snake uses the
+class of c alone. For these sets and q ≥ 5 the rest of this section says what is known.
 
 *Turning orders found by search: every order pq below 2000.* For q ≥ 5 a turning order is found,
 and then tested from the definition alone, for every residue t of order q modulo p, for each of
