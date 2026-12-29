@@ -310,7 +310,7 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
   zero gives a Sidon set of `h² |W|` elements in `(ℤ / 4) ^ a × (ℤ / 2) ^ (2 a)`, `h² = 2 ^ a`;
   the Hermitian curve gives `|W|` about `h ^ (5/4)` (`SidonHermitian.lean`), and a line holds
   at most about `√(2 h)` points of `W`, so `|W| ≤ √2 · h ^ (3/2)`, which would be the exponent
-  `7/16` in place of `13/32`. Three attempts at more than `h ^ (5/4)` (our remarks):
+  `7/16` in place of `13/32`. Four attempts at more than `h ^ (5/4)` (our remarks):
   - *Maximal arcs.* The arcs of Denniston of degree `r` have about `h ^ (3/2)` points and meet
     every line in 0 or `r` points, but these `r` points form a coset of a subgroup: every line
     is bad. After a projective map that sends a line missing the arc to infinity, for
@@ -335,6 +335,15 @@ More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`
     against 51 and 261 from the Hermitian curve with points added, and bounds 96 and 724.
     With the 9 points known for `h = 4`, the sizes 9, 52, 261 grow like `h ^ (5/4)` or a
     little less, not like `h ^ (3/2)`.
+  - *Graphs of powers, thickened.* The sets `{(x, x ^ d + g s)}`, `x` in `K` and `s` in a set
+    `S` of `r` elements (the subfield, or a random set), `g` a constant, have `h ^ (3/2)` points.
+    For `d = 3`, the cube whose graph is a Sidon set, and for `d = 7` (`h = 16`) and
+    `d = 5, 11` (`h = 64`), there are more than a hundred quadruples of sum zero on a line for
+    `h = 16` and about ten thousand for `h = 64`, and removing points one at a time until none
+    is left keeps 36 to 43 points for `h = 16` and 178 to 207 for `h = 64`, less than the
+    search above. Only `d = r + 1` with `S` the subfield
+    and `g` outside it stands out (48 and 256 points kept): this is the Hermitian curve again,
+    `x ^ (r + 1)` being the norm.
 - **Codes with letters in `ℤ / 4` and `ℤ / 2`.** The columns of the check matrix of an additive
   code of large minimum distance form a set of Sidon type in `(ℤ / 4) ^ a × (ℤ / 2) ^ b`, and the
   Preparata code over `ℤ / 4` gives the set of full size in `(ℤ / 4) ^ a` (`b = 0`). Mixed letters
