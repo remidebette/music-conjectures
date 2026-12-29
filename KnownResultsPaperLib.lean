@@ -1,6 +1,7 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.CovenMeyerowitzConjecture
+public import KnownResultsPaperLib.Combinatorics.Additive.FugledeUpToThreeHundred
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
 public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian

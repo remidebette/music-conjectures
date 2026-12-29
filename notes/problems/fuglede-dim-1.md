@@ -166,19 +166,23 @@ is proved with the equal splitting of a node, without the bound on its level.
 - H1 and H3 are proved on the site; H2 and H4 are open there, each with further reductions.
 - H2 (tile ⇒ one spectrum for all partners) is split into odd and even orders. Open: odd orders
   with every prime squared and both sizes at least 5; (T2) for even orders. **Proved here for every
-  order**, `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`. Compared with the site on
-  2026-12-29: H2, its odd and even parts and the (T2) step follow from our theorems as the site states them
-  (checked in Lean 4.37 by a bridge file kept out of the repository).
+  order**, on Mathlib alone and with the exponentials written out: `CyclicTiling.exists_common_spectrum_exp` in
+  `KnownResults/Combinatorics/Additive/CyclicTilingSpectrum.lean`. Compared with the site on 2026-12-29: H2, its odd
+  and even parts and the (T2) step follow as the site states them (the parts checked in Lean 4.37 by a bridge file
+  kept out of the repository).
 - H4 (spectral ⇒ tile) has two reductions. Open there on 2026-12-29:
-  - *From real to cyclic spectra.* It follows in a few lines from a lemma already merged on the site, that the
-    frequencies of a finite spectrum differ by rational numbers (after Fu, Song, arXiv:2607.19858v1): multiply by a
-    common denominator, and by enough to keep the integers apart. Checked in Lean with that lemma as a hypothesis.
-  - *Every nonempty spectral set of ℤ/M tiles*, split on the site at M = 300. For M ≤ 300 it follows from the
-    theorems here: at most two primes, `p^a m` with `m` square-free, and 180, 252, 300. Checked in Lean, as stated.
-    Above 300 it is the question of the previous section, and it is open.
+  - *From real to cyclic spectra.* **Proved here**: `FiniteSpectrum.exists_cyclic_spectrum`
+    (`KnownResults/Analysis/Fourier/FiniteSpectrumCyclic.lean`). The frequencies of a finite spectrum differ by
+    rational numbers (`FiniteSpectrumRational.lean`: a Lean proof by vailKAKO merged on the site, after Fu, Song,
+    arXiv:2607.19858v1, adapted with credit). Multiply by a common denominator, and by enough to keep the integers
+    apart.
+  - *Every nonempty spectral set of ℤ/M tiles*, split on the site at M = 300. For M ≤ 300 **proved here**, as
+    stated: `TilingCanons.exists_complement_of_le_300` (`FugledeUpToThreeHundred.lean`), from the theorems on at most
+    two primes, `p^a m` with `m` square-free, and 180, 252, 300. Above 300 it is the question of the previous
+    section, and it is open.
 - So the site's whole problem would come down to M > 300. Nothing was sent. A submission is one file on
-  Lean 4.33.1 with Mathlib imports only, so what we use of PaperLib would have to be copied in, with credit. A
-  back-port was not started.
+  Lean 4.33.1 with Mathlib imports only. H2 and the step from real to cyclic spectra need nothing else; M ≤ 300 uses
+  PaperLib, which would have to be copied in, with credit.
 - An open pull request (89513) proposes the order 180; it had one approval of three and changes
   requested.
 
@@ -275,6 +279,8 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 |---|---|---|---|---|
 | `SpectralCanons` | `isSpectral_of_isTiling_of_card_sq_primeFactors_le_two` | at most two squared primes | I. Łaba, I. Londner, arXiv:2106.14042v3, Cor. 6.2 p. 26; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | taken, through PaperLib |
 | `CovenMeyerowitzConjecture` | `satisfiesT2_of_isTiling`, `covenMeyerowitzConjecture`, `isSpectral_of_isTiling`, `exists_forall_isSpectralPair_of_isTiling` | all | W. Hu et al., arXiv:2609.14026v2, Thm 1.1 p. 2; P. Prajapati, arXiv:2609.22280v1, Thm 6 p. 6; I. Łaba, arXiv:math/0010169, Thm 1.5(i) p. 3 | the plan of the first with two steps of the second; the middle step is ours ([`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md)) |
+| `KnownResults/…/CyclicTilingSpectrum` | `CyclicTiling.exists_common_spectrum`, `exists_common_spectrum_exp` | all | Łaba, Thm 1.5(i) p. 3; Coven, Meyerowitz, J. Algebra 212 (1999), Lemma 2.1 p. 5 | taken, on Mathlib alone; one spectrum for all partners |
+| `KnownResults/Analysis/Fourier/FiniteSpectrumRational`, `FiniteSpectrumCyclic` | `FiniteSpectrum.exists_denominator`, `exists_cyclic_spectrum` | the real line to `ℤ/N` | Fu, Song, arXiv:2607.19858v1, Thms 1.1, 1.2; Dutkay, Lai (2014), Thm 1.3(ii) | the first is the Lean proof of vailKAKO, adapted; the second ours, after Dutkay and Lai |
 | `TilingTwoPrimeDivisor` | `cyclotomic_dvd_or_dvd_of_isTiling` | two prime factors | G. Kiss, I. Łaba, C. Marshall, G. Somlai, arXiv:2507.11672v2, Thm 1.12 p. 5 | another proof, for tiles only |
 
 **Spectral sets tile: at most two prime factors**
