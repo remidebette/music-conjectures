@@ -508,9 +508,17 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   above, and a Sidon set of integers below `4 ^ k` written in base 4 already fills it up to
   `2 ^ k / 2`. Cutting the digits is what lets one sequence serve every length at once; one
   finite group has one length, and for it the cut only removes elements. What the box can hold
-  at most is another question: its points have `7 ^ k` sums, so the count allows up to about
-  `7 ^ (k / 2) = n ^ 0.468`, and a Sidon set of `(2 + ε) ^ k` vectors with entries in
-  `0, 1, 2, 3`, sums taken entry by entry, would pass the cube root. None is known to us.
+  at most is the question of the `B₂` codes of coding theory: sets of words over the letters
+  `0, …, q - 1` whose sums of two words, taken letter by letter in the integers, are all
+  distinct. Their rate is `log |S| / (k log q)`. A Sidon set of integers below `q ^ k` written
+  in base `q` has rate `1/2` in the limit, and for `q = 4` the rate is at most `0.5789` (Della
+  Fiore and Dalai, Theorem 3.2, p. 5): at most about `2.23 ^ k = n ^ 0.386` in the box, so the
+  box can pass the cube root but never reach `√n`. Passing it is as hard as a question on
+  words of `0` and `1`: writing each letter `0, 1, 2, 3` as `a + 2 b` with `a` and `b` in
+  `{0, 1}` turns a Sidon set of the box into one of `{0, 1} ^ (2 k)` of the same size (equal
+  sums of the `a` and of the `b` give equal sums of the letters), so a Sidon set of
+  `(2 + ε) ^ k` points of the box is a set of words of `0` and `1` of rate above `1/2`. No
+  construction of rate above `1/2` was found in the literature, for `q = 2` or `q = 4`.
 - **Discrete logarithms land in cyclic groups.** The digits of Cilleruelo form a homomorphism
   into a product of the cyclic groups `ℤ / (q_j - 1)`. To land in `(ℤ / 8) ^ k` one can keep
   only the class of `p` modulo eighth powers at `k` primes, or of `P_j(c)` for `k` polynomials
@@ -551,3 +559,5 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   Lemma 2.2 (the digits kept), (2.19), p. 71 (the exponent).
 - J. Cilleruelo, *Infinite Sidon sequences*, Adv. Math. 255 (2014), 474–486, arXiv:1209.0326:
   p. 2 (the finite model, Theorems 1.1 and 1.2), §2.1, p. 4 (the construction).
+- S. Della Fiore, M. Dalai, *A note on* `2̄`*-separable codes and* `B₂` *codes*, arXiv:2106.13196:
+  Theorem 3.2, p. 5 (the upper bound on the rate, `0.5789` for four letters).
