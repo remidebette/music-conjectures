@@ -487,6 +487,44 @@ looked for. A Sidon set of `c √n` elements in `(ℤ / 8) ^ k` has to be built,
 larger set by counting alone. (Our remark; the inequality is the usual lower bound on the
 additive energy of a set.)
 
+### What the digits of infinite Sidon sequences give
+
+An infinite Sidon sequence of integers met the same wall: the greedy choice has about `x ^ (1/3)`
+terms below `x`, and Ruzsa passed it with `x ^ (√2 - 1 + o(1))` (`√2 - 1 = 0.414…`). His
+sequence starts from a set that is Sidon for free, the numbers `log p`, `p` prime (a product of
+two primes gives back the two primes). He writes `α log p` in base 2 for a real `α` taken at
+random, keeps its digits down to a place that depends on the size of `p`, cuts them into blocks
+and leaves an empty place between blocks, so that adding two terms never carries from a block
+to the next (pp. 64–66, Lemma 2.2); the exponent comes from balancing the quadruples that
+collide after the cut against the size of the set ((2.19), p. 71). Cilleruelo gets the same
+exponent with the digits `log_g p` modulo `q_j`, discrete logarithms of `p` modulo a list of
+primes `q_j`, written in a mixed base (§2.1, p. 4); his finite model is the Sidon set
+`{log_g p : p ≤ √q}` of `ℤ / (q - 1)` (p. 2).
+
+For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
+
+- **Blocks without carries are the box.** A digit that never carries modulo 8 is one of
+  `0, 1, 2, 3`, so a set built from such blocks lies in `{0, 1, 2, 3} ^ k`, the box of the table
+  above, and a Sidon set of integers below `4 ^ k` written in base 4 already fills it up to
+  `2 ^ k / 2`. Cutting the digits is what lets one sequence serve every length at once; one
+  finite group has one length, and for it the cut only removes elements. What the box can hold
+  at most is another question: its points have `7 ^ k` sums, so the count allows up to about
+  `7 ^ (k / 2) = n ^ 0.468`, and a Sidon set of `(2 + ε) ^ k` vectors with entries in
+  `0, 1, 2, 3`, sums taken entry by entry, would pass the cube root. None is known to us.
+- **Discrete logarithms land in cyclic groups.** The digits of Cilleruelo form a homomorphism
+  into a product of the cyclic groups `ℤ / (q_j - 1)`. To land in `(ℤ / 8) ^ k` one can keep
+  only the class of `p` modulo eighth powers at `k` primes, or of `P_j(c)` for `k` polynomials
+  over a field `F_q` with `8 ∣ q - 1`, which gives a set `S` of `q` elements. The number of
+  `a + b = c + d` in `S` is then `8 ^ (-k)` times the sum, over the characters `χ` of
+  `(ℤ / 8) ^ k`, of `|Σ_{s ∈ S} χ(s)| ^ 4`. The trivial character gives `|S| ^ 4 / n`, the count
+  of the previous subsection. For `|S| = c √n`, a Sidon set needs the fourth powers of the other
+  sums to add up to `(2 - c²) |S| ² n` to the first order, where a random set of that size has
+  `2 |S| ² n`: the saving looked for is in the constant. Weil's bound gives `D √q` for each sum,
+  with `D` the degree of the product of the `P_j`, which grows with `k`: the right order, and
+  nothing on the constant. So nothing shows that such a set collides less than a random one,
+  and thinning a set that collides as a random one gives the cube root. The sets of full size
+  in fields are those where these sums are known exactly, not only bounded.
+
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
@@ -509,3 +547,7 @@ additive energy of a set.)
   Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).
 - J. Verstraëte, C. Wilson, *Independent sets in hypergraphs*, arXiv:2409.19908: Theorem 1,
   p. 2 (the theorem on hypergraphs with no cycle of length 3, whose proof the Lean follows).
+- I. Z. Ruzsa, *An infinite Sidon sequence*, J. Number Theory 68 (1998), 63–71: pp. 64–66 and
+  Lemma 2.2 (the digits kept), (2.19), p. 71 (the exponent).
+- J. Cilleruelo, *Infinite Sidon sequences*, Adv. Math. 255 (2014), 474–486, arXiv:1209.0326:
+  p. 2 (the finite model, Theorems 1.1 and 1.2), §2.1, p. 4 (the construction).
