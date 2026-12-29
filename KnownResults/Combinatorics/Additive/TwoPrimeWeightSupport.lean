@@ -338,9 +338,6 @@ theorem dvd_and_dvd_or_pos (hp : p.Prime) (hq : q.Prime) (hS : S.Nonempty)
 theorem full_one (hq : 0 < q) (h1 : 1 ∈ levR p q H S) (y : ℕ) : Full p q H S 1 y :=
   (full_zero 0).succ_of_mem hq h1 (by simp [Nat.modEq_one])
 
-theorem numR_pos {L : ℕ} (h1 : 1 ∈ levR p q H S) (hL : 1 ≤ L) : numR p q H S L ≠ 0 :=
-  Finset.card_ne_zero_of_mem (Finset.mem_filter.2 ⟨h1, hL⟩)
-
 /-- **Every class modulo `p q` is met** (Fan, Kiss, Lemma 5.3). -/
 theorem cnt_one_one_pos (hp : p.Prime) (hq : q.Prime) (hpq : p < q) (hS : S.Nonempty)
     (h : IsWeight p q K H S f) (h10 : 1 ∈ levL p q K S) (h01 : 1 ∈ levR p q H S)
