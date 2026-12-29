@@ -37,8 +37,9 @@ for every `d ≥ 4`, which is proved here for `d ≥ 8`:
   shows first that some `α ∈ F \ {0, 1}` has `Tr(α) = Tr(α⁻¹) = 1` (`4 # ≥ q - 3 - 2 √q > 0`),
   and then that `m₀ = #{v ∈ F : Tr(A v) = 1, Tr(B v) = 0, ∀ y, y³ + y ≠ v}` satisfies
   `24 m₀ ≥ 2 q - 24 √q - 2 > 0` for `q ≥ 256`.
-* For **`d = 4, 5, 6, 7`**, pairs `(α, b)` are found by computation only
-  (`scripts/sidon_three_orbits_zero.py`); for `d = 3` there is none.
+* For **`d = 4, 5, 6, 7`**, one pair `(α, b)` for each `d` is checked in
+  `SidonThreeOrbitsSmall.lean` (all pairs: `scripts/sidon_three_orbits_zero.py`); for `d = 3`
+  there is none.
 
 Note: this is still a constant-factor improvement (`3 · n ^ (1 / 3) - 2`) over the cube root, not
 an exponent gain above `1 / 3`.
