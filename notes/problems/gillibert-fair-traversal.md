@@ -351,6 +351,12 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    other than n itself (or its inverse), and no other step in the subgroup of c (section "One line
    outside N", "Two levels whose steps are in a good ratio").
 
+10. **Done**: `MusicConjectures/Paths/FairOrderPQLine.lean`, theorems `fair_order_pq_of_ratio`: the
+   same when S holds n and c^j n^κ c^-j or its inverse, κ = 1, 2 or 3, whatever its other steps in
+   the subgroup of c; and `fair_order_pq_of_power`: every generating set, {n, c} included, when 2 or
+   3 is a power of r modulo p up to sign (section "One line outside N", "Two levels whose steps are
+   in a good ratio"). The walks through the levels are in `Paths/IntervalDetours.lean`.
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -546,7 +552,8 @@ alone: the next paragraph settles it on paper. For these sets and q ≥ 5 the re
 *Two levels whose steps are in a good ratio.* The snake uses two neighbouring layers. Any two layers
 do. Call κ in ℤ/p, κ ≠ 0, a **good ratio** when ℤ/p has an order whose steps are ±1 and ±κ in turn.
 
-> **Theorem (on paper; in Lean for κ = 1 and one class on the line: `fair_order_pq_of_conj_pow`).**
+> **Theorem (on paper; in Lean for the ratios ±1, ±2, ±3 and their inverses:
+> `fair_order_pq_of_ratio`).**
 > Let G be non-abelian of order pq, q < p odd primes, and S a generating set whose elements outside
 > N lie on one line. If S∩N has steps (x, 0) and (x′, 0), possibly the same, and some J ≢ 0 mod q
 > has r^J x′/x good, then S has a fair traversal, whatever the classes on the line.
@@ -574,6 +581,13 @@ B the layer of the first step and A the other.
   (pj + q − 1 − j) F₁ ≤ (q − j)(p − 1) T, and q − j < j, so Y ≤ F₁ ≤ T. If b ≥ 2, the second path for
   the two largest gives T ≥ F₁ + (q − 2) F₂ ≥ F₁ + (b − 1) F₂ ≥ Y. So X + Y ≤ 0, and
   `fair_of_dual` ends the proof. ∎
+
+The Lean proof does not use the theorem of Chen and Quimpo. For two classes it walks all the levels,
+or all but one, by an explicit path (`IntervalDetours.exists_interval_path`): scale to d₁ = 1, d₂ = i
+with 2 ≤ i < q/2 and B − A = j > q/2, walk 0, 1, …, j, and put in the levels after j two at a time by
+detours a, a + i, a + i + 1, a + 1. If one level is left, it is walked whole in N, and the inequality
+still gives Y ≤ T as long as some class of the line is not positive. When all (q − 1)/2 classes are
+positive, the walk 0, g, −g, 2g, −2g, … with g = 2(B − A) uses each of them twice, so 2Y ≤ T.
 
 *Good ratios.* 1, 2, 3, 5 and 7 are good for every p, when not 0 modulo p, with their negatives and
 inverses. For k odd and p = 2km + 1 take the block 1, 2, k+2, k+3, 3, 4, k+4, k+5, …, k−2, k−1, 2k−1,
