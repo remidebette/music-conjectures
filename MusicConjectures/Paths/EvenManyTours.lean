@@ -192,7 +192,7 @@ they are filled two at a time. -/
 theorem isHamiltonDecomposableInto_of_first_gaps [Finite T] [DecidableEq T] {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {k x : ℕ} (k1 : 1 ≤ k) (hx : k + 1 ≤ x)
-    (even : Even (x - (k + 1))) (s0 : s ≠ 0) (first : ∀ m, k ≤ m → ∃ e σ, State C m ∅ e σ ∧
+    (even : Even (x - (k + 1))) (s0 : s ≠ 0 ∨ 2 ≤ k) (first : ∀ m, k ≤ m → ∃ e σ, State C m ∅ e σ ∧
       One (up m s) σ ∧ ∀ r g, e r g ≠ none ↔ g < k) (more : x = k + 1 ∨ HasPaths C) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (⨆ r, C r) x ⊔ steep (Equiv.addRight s) x) 4 := by
@@ -206,7 +206,8 @@ theorem isHamiltonDecomposableInto_of_first_gaps [Finite T] [DecidableEq T] {G :
     · obtain rfl : n = 0 := by omega
       exact ⟨e, σ, S, h1, he⟩
     · exact H.fill S h1 he n le_rfl
-  exact S.isHamiltonDecomposableInto_many hC hd (by omega) (Or.inl s0) (fun r g hg => (he r g).2 hg)
+  exact S.isHamiltonDecomposableInto_many hC hd (by omega) (s0.imp_right (by omega))
+    (fun r g hg => (he r g).2 hg)
     (fun r => by by_contra l; exact lt_irrefl _ ((he r _).1 l)) h1
 
 /-- **An even number of layers** with three cycles, once the first gap is filled. -/
@@ -217,7 +218,8 @@ theorem isHamiltonDecomposableInto_of_first_gap [Finite T] [DecidableEq T] {G : 
       ∀ r g, e r g ≠ none ↔ g < 1) (more : x = 2 ∨ HasPaths C) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (⨆ r, C r) x ⊔ steep (Equiv.addRight s) x) 4 :=
-  isHamiltonDecomposableInto_of_first_gaps hC hd le_rfl hx (even.tsub even_two) s0 first more
+  isHamiltonDecomposableInto_of_first_gaps hC hd le_rfl hx (even.tsub even_two) (Or.inl s0) first
+    more
 
 /-! ### Groups -/
 

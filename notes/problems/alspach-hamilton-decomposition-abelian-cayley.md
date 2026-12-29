@@ -182,11 +182,27 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Several tours at once* (`JoinTours.lean`): what one more exchange does when the steps up make several tours.
   - *Reach*: of the 235 473 choices left in the groups of 9 to 72 elements that are not note clocks, this settles 15 024, and
     220 449 are left. The smallest have 63 elements. On note clocks of 9 to 100 notes it settles none of the 87 162 left.
+- **Eight neighbours, one cycle of the layers joins all the tours** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_le`): the six other steps generate a subgroup `H` of odd index `m`, with 24
+  elements or more, and the multiples of `y` have index `n`, not larger than `m`; if `n` is even, one of the six is a
+  multiple of `y`. For `n = 2`, 19 elements are enough. Example: steps 2, 3, 6, 9 on 60 notes, with `y = 2`.
+  - *How* (`OneJoins.lean`): each cycle meets every class of the multiples of `index · y`, so one cycle has edges enough to join all
+    the tours, one in each gap. An edge between two tours always makes one of them. The two other cycles fill the same
+    gaps two at a time. The number of gaps used must then be even; if `n` is even, the cycle starts with an edge inside a
+    class, which changes nothing.
+  - *A limit of this way*: if every step of the six leaves a subgroup of index 2 of `H` that contains `index · y`, each
+    edge changes the number of tours by one. Then `n` and `m` must be both even or both odd.
+  - *Reach*: 7 914 more choices on note clocks of 9 to 100 notes, 79 248 left; 1 524 more in the other groups of 9 to 72
+    elements, 218 925 left.
+- **The small groups**, by computer: the theorems above except the last one leave 19 choices in 5 groups up to 16 elements, 7 up to
+  symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
+  symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
+  problem: subgroups `H` with few elements and any number of layers are left too, and sets where any three steps generate.
 - **What the choices left have in common**, by computer, up to 72 elements. Other ways to use the steps were tried for each
   choice: (a) layers with enough gaps to join all tours; (b) three steps that still give six different neighbours modulo the
   multiples of the fourth, so that cycles could be lifted; (c) a step whose multiples meet the subgroup of the others only
   in 0; (d) two pairs of steps whose subgroups meet only in 0. None of these is a theorem here for eight neighbours; they
-  say where one could work. They were counted before the theorem above.
+  say where one could work. They were counted before the theorem on index 3 and the ones after it.
   - *Note clocks*: of 21 360 left, 5 330 fit none of the four. The smallest are on 20 notes: steps 2, 4, 5, 6; 2, 4, 5, 8;
     2, 5, 6, 8; 4, 5, 6, 8.
   - *Other groups*: of 235 473 left, 59 654 fit none. The smallest is in the group of pairs `(i, j)`, `i` modulo 6 and `j`
