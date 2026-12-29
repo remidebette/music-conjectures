@@ -2,9 +2,10 @@ module
 
 public import MusicConjectures.Paths.FairOrderPQArc
 public import MusicConjectures.Paths.IntervalDetours
+public import MusicConjectures.Paths.RatioOrder
 
 /-!
-# Fair traversals from two levels whose steps are in the ratio 1, 2 or 3
+# Fair traversals from two levels whose steps are in the ratio 1, 2, 3, 5 or 7
 
 Gillibert's question (`notes/problems/gillibert-fair-traversal.md`, "Two levels whose steps are in a
 good ratio") for the non-abelian groups `G` of order `p q`, `q < p` odd primes, with normal subgroup
@@ -13,17 +14,17 @@ inverse. Here it may have any others.
 
 **Theorem** (`fair_order_pq_of_ratio`). If `S` generates `G` and has some `n` of order `p`, some `c`
 of order `q`, and the element `c ^ j * n ^ κ * c ^ (-j)` or its inverse, with `κ` one of `1`, `2`,
-`3` and `j` not a multiple of `q`, then `mulCayley S` has a fair traversal.
+`3`, `5`, `7`, other than `p`, and `j` not a multiple of `q`, then `mulCayley S` has a fair traversal.
 
 **Theorem** (`fair_order_pq_of_power`). If some `g` in `G` and `ν` of order `p` have
-`g * ν * g⁻¹` equal to `ν ^ 2`, `ν ^ 3` or the inverse of one of them, then `mulCayley S` has a fair
-traversal for every `S` that generates `G`. In the affine group of `ℤ/p` this says that `2` or `3` is
-a power of the multiplier `r`, up to sign.
+`g * ν * g⁻¹` equal to `ν ^ 2`, `ν ^ 3`, `ν ^ 5`, `ν ^ 7` or the inverse of one of them, then
+`mulCayley S` has a fair traversal for every `S` that generates `G`. In the affine group of `ℤ/p` this
+says that `2`, `3`, `5` or `7` is a power of the multiplier `r`, up to sign.
 
 Proof. `exists_ratio_order` orders `0, …, p - 1` by steps `± 1` and `± κ` in turn, by repeating a
-block. This is an order of `N` whose steps are seen as steps of `S` from the levels `1` and
-`y = c ^ j`. By duality (`IsPQ.fair_of_ker_nonpos`) take a weighting `F` of the colours
-that is at most `0` along every Hamiltonian path; let `- T` be its total on `N`, and `F₁ ≥ F₂ ≥ …`
+block, for `κ` at most `3`; `RatioOrder.lean` orders `ℤ/p` in this way for `5` and `7`. This is
+an order of `N` whose steps are seen as steps of `S` from the levels `1` and `y = c ^ j`.
+By duality (`IsPQ.fair_of_ker_nonpos`) take a weighting `F` of the colours that is at most `0` along every Hamiltonian path; let `- T` be its total on `N`, and `F₁ ≥ F₂ ≥ …`
 its `b` positive values on the line. The path of `IsPQ.exists_path_levels` along a walk from `1` to
 `y` through the levels gives an inequality for each such walk.
 
@@ -74,16 +75,38 @@ theorem exists_ratio_order {p κ : ℕ} (h2 : p % 2 = 1) (h3 : p % 3 ≠ 0)
       refine ⟨x, fun k hk => ?_, fun k hk l hl h => ?_, fun k hk => ?_, fun k hk => ?_⟩ <;>
         simp only [hx] at * <;> split_ifs at * <;> omega
 
+/-- **Good ratios.** For a prime `p > 3` and `κ` one of `1`, `2`, `3`, `5`, `7`, other than `p`, the
+residues modulo `p` have an order whose steps are `± 1` and `± κ` in turn. It is given by integers. -/
+theorem exists_residue_order {p κ : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hκp : κ ≠ p)
+    (hκ : κ = 1 ∨ κ = 2 ∨ κ = 3 ∨ κ = 5 ∨ κ = 7) :
+    ∃ x : ℕ → ℤ, (∀ k < p, ∀ l < p, (x k : ZMod p) = x l → k = l) ∧
+      (∀ k, k + 1 < p → k % 2 = 0 → x (k + 1) = x k + 1 ∨ x k = x (k + 1) + 1) ∧
+        ∀ k, k + 1 < p → k % 2 = 1 → x (k + 1) = x k + κ ∨ x k = x (k + 1) + κ := by
+  have hodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
+  have hmod : ∀ r : ℕ, r.Prime → r ≠ p → p % r ≠ 0 := fun r hr hne h0 =>
+    hne ((Nat.prime_dvd_prime_iff_eq hr hp).1 (Nat.dvd_of_mod_eq_zero h0))
+  rcases (by omega : (κ = 1 ∨ κ = 2 ∨ κ = 3) ∨ κ = 5 ∨ κ = 7) with h | rfl | rfl
+  · obtain ⟨x, hx, hinj, hx0, hx1⟩ :=
+      exists_ratio_order hodd (hmod 3 Nat.prime_three (by omega)) h
+    refine ⟨fun k => x k, fun k hk l hl hkl => hinj k hk l hl ?_, fun k _ hk => ?_, fun k _ hk => ?_⟩
+    · rw [Int.cast_natCast, Int.cast_natCast, ZMod.natCast_eq_natCast_iff] at hkl
+      exact Nat.ModEq.eq_of_lt_of_lt hkl (hx k hk) (hx l hl)
+    · beta_reduce; exact_mod_cast hx0 k hk
+    · beta_reduce; exact_mod_cast hx1 k hk
+  · exact_mod_cast RatioOrder.exists_order_five (by omega) hodd (hmod 5 Nat.prime_five hκp)
+  · exact_mod_cast RatioOrder.exists_order_seven hp3 (by rintro rfl; exact absurd hp (by decide)) hodd
+      (hmod 7 (by decide) hκp)
+
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {p q : ℕ}
 variable {φ : G →* Multiplicative (ZMod q)} [hq : Fact q.Prime]
 
 omit [Fintype G] [DecidableEq G] hq in
 /-- Two powers whose exponents differ by `d` differ by the `d`-th power, up to inverse. -/
-theorem pow_step (g : G) {a b d : ℕ} (h : b = a + d ∨ a = b + d) :
+theorem zpow_step (g : G) {a b : ℤ} {d : ℕ} (h : b = a + d ∨ a = b + d) :
     (g ^ a)⁻¹ * g ^ b = g ^ d ∨ (g ^ a)⁻¹ * g ^ b = (g ^ d)⁻¹ := by
   rcases h with rfl | rfl
-  · left; rw [pow_add, inv_mul_cancel_left]
-  · right; rw [pow_add, mul_inv_rev, inv_mul_cancel_right]
+  · left; rw [zpow_add, inv_mul_cancel_left, zpow_natCast]
+  · right; rw [zpow_add, mul_inv_rev, inv_mul_cancel_right, zpow_natCast]
 
 /-- Two levels, `1` and `y`, from which the steps of an order `u` of the kernel are seen in turn as
 `n` and as `n'`, up to inverses. -/
@@ -117,14 +140,10 @@ omit [DecidableEq G] in
 /-- The two levels of a step `n` of the kernel and of `y * n ^ κ * y⁻¹`, for a good ratio `κ`. -/
 theorem IsPQ.exists_twoLevels (h : IsPQ p q φ) (hp : p.Prime) (hp3 : 3 < p) {S : Finset G} {n y : G}
     (hnΓ : n ∈ steps (S : Set G)) (hn : φ n = 1) (hy : φ y ≠ 1) {κ : ℕ}
-    (hκ : κ = 1 ∨ κ = 2 ∨ κ = 3)
+    (hκ : κ = 1 ∨ κ = 2 ∨ κ = 3 ∨ κ = 5 ∨ κ = 7) (hκp : κ ≠ p)
     (hconj : y * n ^ κ * y⁻¹ ∈ S ∨ (y * n ^ κ * y⁻¹)⁻¹ ∈ S) :
     ∃ u, TwoLevels p φ (steps (S : Set G)) (y * n ^ κ * y⁻¹) n y u := by
-  have hodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
-  have h3 : p % 3 ≠ 0 := fun h0 => by
-    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 (Nat.dvd_of_mod_eq_zero h0)
-    omega
-  obtain ⟨x, hx, hinj, hx0, hx1⟩ := exists_ratio_order hodd h3 hκ
+  obtain ⟨x, hinj, hx0, hx1⟩ := exists_residue_order hp hp3 hκp hκ
   obtain ⟨g, hg⟩ : ∃ g, g = y * n * y⁻¹ := ⟨_, rfl⟩
   have hgκ : g ^ κ = y * n ^ κ * y⁻¹ := by rw [hg, conj_pow]
   have hφg : φ g = 1 := by rw [hg, map_mul, map_mul, hn, mul_one, map_inv, mul_inv_cancel]
@@ -133,16 +152,22 @@ theorem IsPQ.exists_twoLevels (h : IsPQ p q φ) (hp : p.Prime) (hp3 : 3 < p) {S 
   have hgκ1 : g ^ κ ≠ 1 := fun h1 => by
     have h2 := orderOf_dvd_of_pow_eq_one h1
     rw [hord] at h2
-    exact absurd (Nat.le_of_dvd (by omega) h2) (by omega)
+    have h3 := Nat.le_of_dvd (by omega) h2
+    -- a prime `p > 3` that divides `κ ≤ 7` is `κ`
+    have h4 : κ.Prime ∨ κ = 1 := by
+      rcases hκ with rfl | rfl | rfl | rfl | rfl <;> first | exact Or.inr rfl | exact Or.inl (by decide)
+    rcases h4 with h4 | h4
+    · exact hκp ((Nat.prime_dvd_prime_iff_eq hp h4).1 h2).symm
+    · omega
   have hback : y⁻¹ * g * y = n := by rw [hg]; group
   rw [← hgκ] at hconj ⊢
   refine ⟨fun k => g ^ x k, ⟨fun g hg => ⟨inv_ne_one.2 hg.1, by rw [inv_inv]; exact hg.2.symm⟩,
     ⟨hgκ1, hconj⟩, by rw [map_pow, hφg, one_pow], hgκ1, hnΓ, hn, hy,
-    fun k => by rw [map_pow, hφg, one_pow],
-    fun k hk l hl hkl => hinj k hk l hl (pow_injOn_Iio_orderOf
-      (by rw [hord]; exact hx k hk) (by rw [hord]; exact hx l hl) hkl),
-    fun k _ hk => ?_, fun k _ hk => pow_step g (hx1 k hk)⟩⟩
-  rcases pow_step g (hx0 k hk) with h1 | h1
+    fun k => by rw [map_zpow, hφg, one_zpow],
+    fun k hk l hl hkl => hinj k hk l hl ((ZMod.intCast_eq_intCast_iff _ _ _).2
+      (by rw [← hord]; exact zpow_eq_zpow_iff_modEq.1 hkl)),
+    fun k hk' hk => ?_, fun k hk' hk => zpow_step g (hx1 k hk' hk)⟩⟩
+  rcases zpow_step g (d := 1) (by exact_mod_cast hx0 k hk' hk) with h1 | h1
   · left; simp only [h1, pow_one, hback]
   · right; simp only [h1, pow_one]; rw [← hback]; group
 
@@ -598,8 +623,9 @@ theorem IsPQ.fair_of_two_levels (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2)
 /-- **Two steps of order `p` in a good ratio, seen from two levels.** Let `G` be a non-abelian group
 of order `p q`, with `q < p` primes and `q ≠ 2`, and `S` a set that generates `G`. Suppose that `S`
 has an element `n` of order `p`, an element `c` of order `q`, and `c ^ j * n ^ κ * (c ^ j)⁻¹` or its
-inverse, with `κ` one of `1`, `2`, `3` and `j` not a multiple of `q`. Then `mulCayley S` has a
-nonempty list of Hamiltonian paths that use every edge the same positive number of times.
+inverse, with `κ` one of `1`, `2`, `3`, `5`, `7`, other than `p`, and `j` not a multiple of `q`. Then
+`mulCayley S` has a nonempty list of Hamiltonian paths that use every edge the same positive number of
+times.
 
 With `κ = 1`: a step of order `p` together with any other conjugate of it by a power of `c`
 (`fair_order_pq_of_conj_pow` without its last hypothesis). -/
@@ -607,8 +633,8 @@ theorem fair_order_pq_of_ratio {G : Type*} [Group G] [Fintype G] [DecidableEq G]
     (hp : p.Prime) (hq : q.Prime) (hqp : q < p) (hq2 : q ≠ 2) (hG : Fintype.card G = p * q)
     (hnc : ¬ ∀ a b : G, a * b = b * a) (S : Finset G) (hS : Subgroup.closure (S : Set G) = ⊤)
     {n c : G} (hnS : n ∈ S) (hn : orderOf n = p) (hcS : c ∈ S) (hc : orderOf c = q)
-    {j κ : ℕ} (hj : ¬ q ∣ j) (hκ : κ = 1 ∨ κ = 2 ∨ κ = 3)
-    (hconj : c ^ j * n ^ κ * (c ^ j)⁻¹ ∈ S ∨ (c ^ j * n ^ κ * (c ^ j)⁻¹)⁻¹ ∈ S) :
+    {j κ : ℕ} (hj : ¬ q ∣ j) (hκ : κ = 1 ∨ κ = 2 ∨ κ = 3 ∨ κ = 5 ∨ κ = 7)
+    (hκp : κ ≠ p) (hconj : c ^ j * n ^ κ * (c ^ j)⁻¹ ∈ S ∨ (c ^ j * n ^ κ * (c ^ j)⁻¹)⁻¹ ∈ S) :
     ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → G)
       (P : ∀ i, (SimpleGraph.mulCayley (S : Set G)).Walk (a i) (b i)),
       (∀ i, (P i).IsHamiltonian) ∧
@@ -633,17 +659,19 @@ theorem fair_order_pq_of_ratio {G : Type*} [Group G] [Fintype G] [DecidableEq G]
     rw [map_pow] at h1
     have h2 := orderOf_dvd_of_pow_eq_one h1
     rwa [orderOf_residue hφc] at h2)
-  obtain ⟨u, hu⟩ := h.exists_twoLevels hp (by omega) (S := S) ⟨hn1, Or.inl hnS⟩ (hφ n hn) hφy hκ hconj
+  obtain ⟨u, hu⟩ := h.exists_twoLevels hp (by omega) (S := S) ⟨hn1, Or.inl hnS⟩ (hφ n hn) hφy hκ hκp hconj
   exact h.fair_of_two_levels hp (by omega) hq2 S H hH hSH hout hu (H.pow_mem (hSH c hcS hφc) j)
 
-/-- **When `2` or `3` is a power of the multiplier, up to sign, every generating set.** Let `G` be a
-non-abelian group of order `p q`, with `q < p` primes and `q ≠ 2`, in which some conjugate
-`g * ν * g⁻¹` of an element `ν` of order `p` is `ν ^ 2`, `ν ^ 3` or the inverse of one of them. Then
-for every set `S` that generates `G`, `mulCayley S` has a nonempty list of Hamiltonian paths that use
-every edge the same positive number of times. The pairs `S = {n, c}` are included. -/
+/-- **When `2`, `3`, `5` or `7` is a power of the multiplier, up to sign, every generating set.** Let `G`
+be a non-abelian group of order `p q`, with `q < p` primes and `q ≠ 2`, in which some conjugate
+`g * ν * g⁻¹` of an element `ν` of order `p` is `ν ^ 2`, `ν ^ 3`, `ν ^ 5`, `ν ^ 7` or the inverse of
+one of them. Then for every set `S` that generates `G`, `mulCayley S` has a nonempty list of
+Hamiltonian paths that use every edge the same positive number of times. The pairs
+`S = {n, c}` are included. -/
 theorem fair_order_pq_of_power {G : Type*} [Group G] [Fintype G] [DecidableEq G] {p q : ℕ}
     (hp : p.Prime) (hq : q.Prime) (hqp : q < p) (hq2 : q ≠ 2) (hG : Fintype.card G = p * q)
-    (hnc : ¬ ∀ a b : G, a * b = b * a) {g ν : G} (hν : orderOf ν = p) {κ : ℕ} (hκ : κ = 2 ∨ κ = 3)
+    (hnc : ¬ ∀ a b : G, a * b = b * a) {g ν : G} (hν : orderOf ν = p) {κ : ℕ}
+    (hκ : κ = 2 ∨ κ = 3 ∨ κ = 5 ∨ κ = 7)
     (hpow : g * ν * g⁻¹ = ν ^ κ ∨ g * ν * g⁻¹ = (ν ^ κ)⁻¹)
     (S : Finset G) (hS : Subgroup.closure (S : Set G) = ⊤) :
     ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → G)
@@ -660,6 +688,10 @@ theorem fair_order_pq_of_power {G : Type*} [Group G] [Fintype G] [DecidableEq G]
     rintro rfl
     rw [orderOf_one] at hν
     exact hp.one_lt.ne hν
+  have hκp : κ ≠ p := by
+    rintro rfl
+    rw [← hν, pow_orderOf_eq_one, inv_one, or_self, conj_eq_one_iff] at hpow
+    exact hν1 hpow
   have hφν : φ ν = 1 := by
     by_contra h1
     have h2 := orderOf_dvd_of_pow_eq_one (h.pow_eq_one h1)
@@ -692,10 +724,11 @@ theorem fair_order_pq_of_power {G : Type*} [Group G] [Fintype G] [DecidableEq G]
         exact h2.symm
     rw [hord] at h2
     rcases h2 with h2 | h2
-    · exact absurd (Nat.le_of_dvd (by omega) h2) (by omega)
-    · have h3 := Nat.le_of_dvd (by omega) h2
-      obtain rfl : p = 4 := by omega
-      exact absurd hp (by decide)
+    all_goals
+      have h3 := Nat.le_of_dvd (by omega) h2
+      have h4 : p ≤ 8 := by omega
+      have h5 : 3 < p := by omega
+      rcases hκ with rfl | rfl | rfl | rfl <;> interval_cases p <;> revert hp h2 <;> decide
   -- a power of `c` acts on the kernel as `g`
   obtain ⟨j, -, hj⟩ := exists_pow_eq hc (φ g)
   have hcj : c ^ j * n * (c ^ j)⁻¹ = g * n * g⁻¹ := by
@@ -705,7 +738,7 @@ theorem fair_order_pq_of_power {G : Type*} [Group G] [Fintype G] [DecidableEq G]
       _ = g * n * g⁻¹ := by rw [h2]; group
   have hy : φ (c ^ j)⁻¹ ≠ 1 := by rwa [map_inv, inv_ne_one, map_pow, hj]
   obtain ⟨u, hu⟩ := h.exists_twoLevels hp (by omega) (S := S) (y := (c ^ j)⁻¹) ⟨hn1, Or.inl hnS⟩ hn hy
-    (Or.inr hκ) (by
+    (Or.inr hκ) hκp (by
       rw [← hcj] at hgn
       rcases hgn with h1 | h1
       · left; rw [← h1]; convert hnS using 1; group

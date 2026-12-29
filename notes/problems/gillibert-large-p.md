@@ -370,6 +370,53 @@ the group. Results:
 So sections 3 to 5 are tested on real primes, and Lemmas 1 and 2 are not. The bound 10^(24(q − 1))
 comes only from the size of m, L and D in Lemma 2, where nothing was done to make it small.
 
+## Between the tables and the bound
+
+The bound of Theorem 1 is far above the orders settled case by case (for q = 5: p < 5000,
+`fair_order_five_mul_prime_of_lt` in `Paths/FairSquaresFive.lean`). One way to close the distance would have two
+parts: (a) a cut into boxes, with sides just long enough for the pieces of Lemma 4, for every p
+and r such that Λ has no point other than 0 with all coordinates below some D in absolute value;
+(b) the pairs (p, r) for which Λ has such a point, finitely many by Lemma 1, one by one and by
+another method, since a box of sides D then folds onto itself. We tried this for q = 5. It does
+not look feasible, for the two reasons below, and the question stays open between the tables and
+the bound, apart from the p of the good ratios
+([`gillibert-fair-traversal.md`](gillibert-fair-traversal.md), "Two levels whose steps are in a
+good ratio").
+
+*The cuts of the program are not enough for (a).* The layout of the program needs sides of at
+least 20 (23 when odd). Its boxes are towers: two of the three step sizes span a base, the
+residues i x + k y with i < A and k < C, and above each of them come the residues that follow it
+by the third step size, up to the next residue of the base. Take r = 22 and p = 245411 = 1 + 22 +
+22² + 22³ + 22⁴. The shortest relation has size 22, and every cut into towers with A, C ≤ 520, in
+each of the three directions, has a box with a side of 1
+([`scripts/fair_pq_towers_scan.cpp`](../../scripts/fair_pq_towers_scan.cpp)). The reason does not
+depend on 22. When r is an integer a and p = 1 + a + a² + a³ + a⁴, the lattice Λ has the basis
+(a, −1, 0), (0, a, −1), (1, a + 1, a² + a), and holds (1, 1, a² + a + 1). All the residues but
+a + 1 are those of one box a × a × (a² + a + 1), on which Φ is injective (by program for a = 22),
+and the faces of this box meet their neighbours shifted by one cell. A tower then has, next to
+it, towers that are one cell wide. So a long shortest relation does not by itself give towers
+with long sides, in this family at least. Boxes that are shifted against each other, as the
+markers of Lemma 2 give them, are not excluded; the program does not make them, and Lemma 2
+pays for them with its constants.
+
+*The pairs of (b) are too many.* A box with all sides D folds as soon as Λ has a point with
+coordinates below D, so (a) cannot have D below the sides the pieces need, and the count of the
+pairs with such a point, for q = 5
+([`scripts/fair_pq_short_relations.cpp`](../../scripts/fair_pq_short_relations.cpp)), is:
+
+| D | pairs (p, r) | largest p | sum of the p |
+|---|---|---|---|
+| 20 | 7,876 | 1,373,891 | 9.0·10⁸ |
+| 30 | 26,954 | 7,163,951 | 1.5·10¹⁰ |
+| 40 | 64,100 | 24,415,381 | 1.0·10¹¹ |
+| 60 | 218,048 | 127,250,261 | 1.7·10¹² |
+| 100 | 1,007,212 | 1,047,981,331 | 5.5·10¹³ |
+
+The number of pairs grows like D³, the largest p like D⁴ and the sum of the p, which measures
+the work of building one cycle for each pair, like D⁷. The pieces need sides of 20 to 23, so D is
+at least 23; it is 60 or more as soon as the shortest side of a cut is a third of the shortest
+relation, and the argument of Lemma 2 needs far more.
+
 ## Sources
 
 Ours: the statements and the proofs. The norm of Lemma 1 is the usual argument for small vectors

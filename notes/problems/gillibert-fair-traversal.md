@@ -352,10 +352,11 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    outside N", "Two levels whose steps are in a good ratio").
 
 10. **Done**: `MusicConjectures/Paths/FairOrderPQLine.lean`, theorems `fair_order_pq_of_ratio`: the
-   same when S holds n and c^j n^κ c^-j or its inverse, κ = 1, 2 or 3, whatever its other steps in
-   the subgroup of c; and `fair_order_pq_of_power`: every generating set, {n, c} included, when 2 or
-   3 is a power of r modulo p up to sign (section "One line outside N", "Two levels whose steps are
-   in a good ratio"). The walks through the levels are in `Paths/IntervalDetours.lean`.
+   same when S holds n and c^j n^κ c^-j or its inverse, κ = 1, 2, 3, 5 or 7 and κ ≠ p, whatever its
+   other steps in the subgroup of c; and `fair_order_pq_of_power`: every generating set, {n, c}
+   included, when 2, 3, 5 or 7 is a power of r modulo p up to sign (section "One line outside N",
+   "Two levels whose steps are in a good ratio"). The walks through the levels are in
+   `Paths/IntervalDetours.lean`, the orders of ℤ/p for 5 and 7 in `Paths/RatioOrder.lean`.
 
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
@@ -552,7 +553,7 @@ alone: the next paragraph settles it on paper. For these sets and q ≥ 5 the re
 *Two levels whose steps are in a good ratio.* The snake uses two neighbouring layers. Any two layers
 do. Call κ in ℤ/p, κ ≠ 0, a **good ratio** when ℤ/p has an order whose steps are ±1 and ±κ in turn.
 
-> **Theorem (on paper; in Lean for the ratios ±1, ±2, ±3 and their inverses:
+> **Theorem (on paper; in Lean for the ratios ±1, ±2, ±3, ±5, ±7 and their inverses:
 > `fair_order_pq_of_ratio`).**
 > Let G be non-abelian of order pq, q < p odd primes, and S a generating set whose elements outside
 > N lie on one line. If S∩N has steps (x, 0) and (x′, 0), possibly the same, and some J ≢ 0 mod q
@@ -597,7 +598,9 @@ This settles 3, since p is ±1 modulo 6, and 2, since p = 2k ± 1 with k odd and
 5 and 7 the other classes of p modulo 10 and 14 have similar blocks with a fixed beginning and a
 fixed end ([`scripts/fair_pq_two_levels.py`](../../scripts/fair_pq_two_levels.py)). That such a table
 holds for every p follows from one large p: the difference between its list and ℤ/p, counted with
-signs, is a fixed sum of fixed integers taken modulo p. The other ratios a/b with a, b ≤ 13 fail for
+signs, is a fixed sum of fixed integers taken modulo p. In Lean this is
+`RatioOrder.exists_order_of_table`: the difference is written as two short lists of integers, and the
+kernel tests ten tables for all p at once (p = 5 and p = 11 apart for 7). The other ratios a/b with a, b ≤ 13 fail for
 many p; 4 is good only for p ≡ ±3 mod 8 in the cases tried.
 
 *What follows.*
