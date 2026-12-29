@@ -215,3 +215,37 @@ explicit cubic curve `|A| = 2 ^ ⌊t / 2⌋`, giving `#S ^ 32 = n ^ 13` for all 
      `x³ + y²`, and random degree-3 polynomial graphs all sit at `E / rand_exp ≈ 0.8–1.0`.
 4. **Cross-references:** added `SidonHermitian` pointers to `green31-mixing-testbed.md` and
    `green31-above-cube-root.md`.
+
+---
+
+## 7. Follow-up round (PR #268 merged at `4decef6d`)
+
+1. **Two-orbit theorems of size `2 · 2 ^ d - 1` (proved in Lean: `MusicConjectures/Chords/SidonTwoOrbits.lean`):**
+   On both cube-root wall families (`n = 2 ^ (3 d)`, cube root `2 ^ d`), an explicit two-orbit
+   construction achieves **`2 · 2 ^ d - 1`** for every `d ≥ 1` (nearly `2×` the Teichmüller /
+   quotient bound `2 ^ d`, and above Godsil–Imrich's `~ 1.26 · 2 ^ d`; constant factor only,
+   not an exponent gain):
+   - **`(ℤ / 4) ^ d × (ℤ / 2) ^ d`** (`exists_isBabaiSosSidon_pi_zmod_four_prod_two`):
+     `{(τ t, 0) : t ∈ F} ∪ {(τ t, t) : t ∈ F \ {0}}` in `WittTwo F × F`.
+   - **`(ℤ / 8) ^ d`** (`exists_isBabaiSosSidon_pi_zmod_eight`):
+     `{(t, 0, 0) : t ∈ F} ∪ {(t, 0, t ^ 4) : t ∈ F \ {0}}` (`T* ∪ 5 T* ∪ {0}`) in `WittEight F`
+     (char-2 Witt vectors of length `3`).
+   - Found via `scripts/sidon_z8_cyclic_codes.py` (`T* ∪ (1 + 4 b) T*` and cyclic subgroups
+     `⟨(g, 0, 1)⟩` of size `2 (q - 1)` all have `0` collisions at `q = 8, 16, 32`; size `4 (q - 1)`
+     subgroups fail with `98, 150, 434` bad quadruples).
+2. **Exact odd-`d` algebra for the `W₃(𝔽_{2^d})` 2-sheet set `{(t, 0, 0)} ∪ {(t, 1, t)}`
+   (`scripts/sidon_w3_twosheet.py`):**
+   - `(0, 1, 1, 1)` reduces to `z² + z = 1` (or `t² + t + 1 = 0`), hence **zero** solutions for
+     every odd `d`.
+   - `(0, 0, 1, 1)` reduces to `t₃ + t₄ = 1`, killed by restricting sheet `1` to
+     `H = {t : Tr(t) = 0}`.
+   - `(0, 0, 0, 1)` reduces to `(u / t₄)² + (u / t₄) = 1 + t₄⁻¹` and
+     `Tr((1 + t₄(u + t₄)) / u²) = 0`; since `Tr(1) = 1` for odd `d`, `Tr(t₄⁻¹) = 0` kills it
+     automatically (`≈ q / 4` elements by Kloosterman sums, `≈ 0.32 q` with the second trace check).
+   - Exact totals: `d = 3 → 8` (`1.00 q`), `d = 5 → 42` (`1.3125 q`), `d = 7 → 170` (`1.3281 q`),
+     `d = 9 → 674` (`1.3164 q`), `d = 11 → 2 708` (`1.3223 q`), with `d = 3, 5` verified directly
+     in `W₃(𝔽_q)` (`0` collisions).
+3. **`AG(2, h)` extension from the Hermitian curve (`scripts/sidon_ag2_64_sa.py`):**
+   - `h = 16`: `48 → 51` (`+3`).
+   - `h = 64`: `256 → 261` (`+5`).
+   - Also directly verified `2 q - 1` (`15, 31, 63, 127`) in both `W₃(𝔽_q)` and `W₂(𝔽_q) × 𝔽_q`.
