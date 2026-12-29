@@ -797,6 +797,15 @@ bound beyond counting).
   even a set of four orbits whose three triples with `T*` all are. So the constant 3 is the end
   of this family in the range computed, and a constant growing with `k` would have to come from
   sets that are not unions of orbits of the Teichmüller units. (`k = 8` was not finished.)
+- **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
+  `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 65 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
+  and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
+  (`scripts/sidon_babai_sos_mixed.cpp`) finds 20 for `k = 3` and 42 for `k = 4`, so the two-orbit
+  set is not the largest, as in `(ℤ / 8) ^ k`. But the sets found show no structure, and for
+  `k = 3` no union of orbits of the units of the field, acting by
+  `t · (c₀, c₁, x) = (t c₀, t² c₁, t ^ w x)` for any `w`, has more than 15 elements
+  (`scripts/sidon_mixed_orbits.py`): the three-orbit sets of `(ℤ / 8) ^ k` have no counterpart of
+  this kind there.
 - **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
   set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
   `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21, 22 or 23.
@@ -823,6 +832,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_babai_sos_exact.cpp`, `scripts/sidon_babai_sos_symmetric.cpp`,
 `scripts/sidon_babai_sos_orbits.py`,
 `scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits),
+`scripts/sidon_babai_sos_mixed.cpp`, `scripts/sidon_mixed_orbits.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
