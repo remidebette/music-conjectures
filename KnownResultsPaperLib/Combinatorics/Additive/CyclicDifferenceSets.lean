@@ -89,13 +89,9 @@ theorem sum_ind_mul_of_isDifferenceSet {A : Finset (ZMod n)} {k l : ℕ}
     exact sum_congr rfl fun x _ => by simp only [ind, add_zero]; split_ifs <;> simp
   · rw [sum_ind_mul, hA.card_filter_sub_eq h]
 
-/-- It is enough to look at the difference sets with at most `n / 2` notes. -/
-theorem onlyTrivialDifferenceSets_of_half (h : ∀ (A : Finset (ZMod n)) (k l : ℕ),
-    A.IsDifferenceSet n k l → 2 * k ≤ n → k ≤ 1) : OnlyTrivialDifferenceSets n := by
-  intro A k l hA
-  rcases le_or_gt (2 * k) n with h1 | h1
-  · exact .inl (h A k l hA h1)
-  have hle : k ≤ n := hA.card ▸ (card_le_univ A).trans_eq (ZMod.card n)
+/-- **The complement of a difference set** is a difference set. -/
+theorem isDifferenceSet_compl {A : Finset (ZMod n)} {k l : ℕ} (hA : A.IsDifferenceSet n k l) :
+    Aᶜ.IsDifferenceSet n (n - k) (n - 2 * k + l : ℤ).toNat := by
   have h2 : ∀ d, d ≠ 0 → (#{p ∈ Aᶜ ×ˢ Aᶜ | p.1 - p.2 = d} : ℤ) = n - 2 * k + l := fun d hd => by
     have hi : ∀ x, ind Aᶜ x = 1 - ind A x := fun x => by
       by_cases hx : x ∈ A <;> simp [ind, hx]
@@ -107,8 +103,17 @@ theorem onlyTrivialDifferenceSets_of_half (h : ∀ (A : Finset (ZMod n)) (k l : 
     simp_rw [hi, sub_mul, mul_sub, one_mul, mul_one, Finset.sum_sub_distrib, sum_ind, hs, h3]
     simp [hA.card]
     ring
-  have h3 := h Aᶜ (n - k) (n - 2 * k + l : ℤ).toNat ⟨ZMod.card n, by
-    rw [card_compl, ZMod.card, hA.card], fun d hd => by have := h2 d hd; omega⟩ (by omega)
+  exact ⟨ZMod.card n, by rw [card_compl, ZMod.card, hA.card],
+    fun d hd => by have := h2 d hd; omega⟩
+
+/-- It is enough to look at the difference sets with at most `n / 2` notes. -/
+theorem onlyTrivialDifferenceSets_of_half (h : ∀ (A : Finset (ZMod n)) (k l : ℕ),
+    A.IsDifferenceSet n k l → 2 * k ≤ n → k ≤ 1) : OnlyTrivialDifferenceSets n := by
+  intro A k l hA
+  rcases le_or_gt (2 * k) n with h1 | h1
+  · exact .inl (h A k l hA h1)
+  have hle : k ≤ n := hA.card ▸ (card_le_univ A).trans_eq (ZMod.card n)
+  have h3 := h Aᶜ _ _ (isDifferenceSet_compl hA) (by omega)
   omega
 
 theorem sum_sum_mul {w : ℕ} [NeZero w] (F : ZMod w → ℤ) :
@@ -167,17 +172,16 @@ theorem sum_eq_sum_evenNote [NeZero (2 * w)] (hw : Odd w) (g : ZMod (2 * w) → 
   rw [← hΦ.sum_comp, Fintype.sum_sum_type, Finset.sum_add_distrib]
   rfl
 
-/-- **A difference set on `2 w` notes, `w` odd, with `k - l = 16`** gives a function on `ZMod w`
-with values `-1`, `0`, `1`, with the correlation 16 at 0 and 0 elsewhere, and constant on the
-orbits of `x ↦ 2 x`. -/
-theorem exists_signed [NeZero (2 * w)] (hw : Odd w) {A : Finset (ZMod (2 * w))} {l : ℕ}
-    (hA : A.IsDifferenceSet (2 * w) (l + 16) l) :
-    ∃ F : ZMod w → ℤ, (∀ x, F x ∈ Icc (-1 : ℤ) 1) ∧ (∀ x, F (2 * x) = F x) ∧
-      (∀ d, ∑ x, F (x + d) * F x = if d = 0 then 16 else 0) ∧ (∑ x, F x) ^ 2 = 16 := by
+/-- **A difference set on `2 w` notes, `w` odd, with `k - l = m`** gives a function on `ZMod w`
+with values `-1`, `0`, `1`, with the correlation `m` at 0 and 0 elsewhere. So `m` is a square. -/
+theorem exists_halfDifference [NeZero (2 * w)] (hw : Odd w) {A : Finset (ZMod (2 * w))} {l m : ℕ}
+    (hA : A.IsDifferenceSet (2 * w) (l + m) l) :
+    ∃ F : ZMod w → ℤ, (∀ x, F x ∈ Icc (-1 : ℤ) 1) ∧
+      (∀ d, ∑ x, F (x + d) * F x = if d = 0 then (m : ℤ) else 0) ∧ (∑ x, F x) ^ 2 = m := by
   set f := ind A
   have hf : ∀ y, f y = 0 ∨ f y = 1 := fun y => by simp only [f, ind]; split_ifs <;> simp
   set F : ZMod w → ℤ := fun x => f (evenNote x) - f (evenNote x + w) with hF
-  have hcorr : ∀ d, ∑ x, F (x + d) * F x = if d = 0 then 16 else 0 := by
+  have hcorr : ∀ d, ∑ x, F (x + d) * F x = if d = 0 then (m : ℤ) else 0 := by
     intro d
     have h0 : evenNote (0 : ZMod w) = 0 := by simp [evenNote]
     have h1 := sum_ind_mul_of_isDifferenceSet hA (evenNote d)
@@ -185,7 +189,7 @@ theorem exists_signed [NeZero (2 * w)] (hw : Odd w) {A : Finset (ZMod (2 * w))} 
     rw [ite_eq_right (h0 ▸ evenNote_add_half_ne hw d 0)] at h2
     rw [sum_eq_sum_evenNote hw] at h1 h2
     have h3 : ∑ x, F (x + d) * F x =
-        (if evenNote d = 0 then ((l + 16 : ℕ) : ℤ) else l) - l := by
+        (if evenNote d = 0 then ((l + m : ℕ) : ℤ) else l) - l := by
       rw [← h1, ← h2, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun x _ => ?_
       have e1 : evenNote x + (w : ZMod (2 * w)) + evenNote d = evenNote x + evenNote d + w := by
@@ -200,26 +204,58 @@ theorem exists_signed [NeZero (2 * w)] (hw : Odd w) {A : Finset (ZMod (2 * w))} 
     rw [h3]
     simp only [h4]
     split_ifs <;> push_cast <;> ring
-  have hsum : (∑ x, F x) ^ 2 = 16 := by rw [← sum_sum_mul]; simp [hcorr]
+  refine ⟨F, fun x => ?_, hcorr, by rw [← sum_sum_mul]; simp [hcorr]⟩
+  rw [Finset.mem_Icc]
+  rcases hf (evenNote x) with h1 | h1 <;> rcases hf (evenNote x + w) with h2 | h2 <;>
+    simp only [hF, h1, h2] <;> norm_num
+
+/-- If moreover `k - l = 2 ^ a`, some translate of the function is constant on the orbits of
+`x ↦ 2 x`. -/
+theorem exists_signed [NeZero (2 * w)] (hw : Odd w) {A : Finset (ZMod (2 * w))} {l a : ℕ}
+    (hA : A.IsDifferenceSet (2 * w) (l + 2 ^ a) l) :
+    ∃ F : ZMod w → ℤ, (∀ x, F x ∈ Icc (-1 : ℤ) 1) ∧ (∀ x, F (2 * x) = F x) ∧
+      (∀ d, ∑ x, F (x + d) * F x = if d = 0 then 2 ^ a else 0) ∧ (∑ x, F x) ^ 2 = 2 ^ a := by
+  obtain ⟨F, hF, hcorr, hsum⟩ := exists_halfDifference hw hA
+  push_cast at hcorr hsum
   have h2w : Nat.Coprime 2 w := (Nat.coprime_two_left).2 hw
-  obtain ⟨h, hh⟩ := exists_forall_mul_add_eq_of_prime_pow (f := F) (p := 2) (a := 4) (l := 0)
+  obtain ⟨h, hh⟩ := exists_forall_mul_add_eq_of_prime_pow (f := F) (p := 2) (a := a) (l := 0)
     Nat.prime_two h2w (fun d => by rw [hcorr]; norm_num) (by
       have h1 : IsUnit (((∑ x, F x : ℤ) : ZMod w) ^ 2) := by
         rw [← Int.cast_pow, hsum]
-        have := (ZMod.isUnit_iff_coprime (2 ^ 4) w).2 (h2w.pow_left 4)
-        norm_num at this ⊢
+        have := (ZMod.isUnit_iff_coprime (2 ^ a) w).2 (h2w.pow_left a)
+        push_cast at this ⊢
         exact this
       exact (isUnit_pow_iff two_ne_zero).1 h1)
-  refine ⟨fun x => F (x + h), fun x => ?_, fun x => by simpa using hh x, fun d => ?_, ?_⟩
-  · rw [Finset.mem_Icc]
-    rcases hf (evenNote (x + h)) with h1 | h1 <;> rcases hf (evenNote (x + h) + w) with h2 | h2 <;>
-      simp only [hF, h1, h2] <;> norm_num
+  refine ⟨fun x => F (x + h), fun x => hF _, fun x => by simpa using hh x, fun d => ?_, ?_⟩
   · rw [← hcorr d, ← Equiv.sum_comp (Equiv.addRight h) fun x => F (x + d) * F x]
     exact Finset.sum_congr rfl fun x _ => by simp only [Equiv.coe_addRight, add_right_comm]
   · rw [← hsum]
     exact congrArg (· ^ 2) (Equiv.sum_comp (Equiv.addRight h) F)
 
 end Even
+
+/-- **A difference set with `k - l = p ^ a`**, `p` a prime, `p` and `k` prime to `n`: the indicator
+of some translate is constant on the orbits of `x ↦ p x`. -/
+theorem exists_translate {A : Finset (ZMod n)} {k l p a : ℕ} (hA : A.IsDifferenceSet n k l)
+    (hp : p.Prime) (hpn : p.Coprime n) (hk : k.Coprime n) (hkl : (k : ℤ) = p ^ a + l) :
+    ∃ h : ZMod n, ∀ x, ind A (p * x + h) = ind A (x + h) :=
+  exists_forall_mul_add_eq_of_prime_pow (a := a) (l := l) hp hpn
+    (fun d => by rw [sum_ind_mul_of_isDifferenceSet hA, hkl]; split_ifs <;> simp)
+    (by rw [sum_ind, hA.card, Int.cast_natCast]; exact (ZMod.isUnit_iff_coprime k n).2 hk)
+
+theorem sum_translate {A : Finset (ZMod n)} {k l : ℕ} (hA : A.IsDifferenceSet n k l)
+    (h : ZMod n) : ∑ x, ind A (x + h) = k :=
+  (Equiv.sum_comp (Equiv.addRight h) (ind A)).trans (by rw [sum_ind, hA.card])
+
+theorem sum_translate_mul {A : Finset (ZMod n)} {k l : ℕ} (hA : A.IsDifferenceSet n k l)
+    (h d : ZMod n) : ∑ x, ind A (x + d + h) * ind A (x + h) = if d = 0 then (k : ℤ) else l := by
+  rw [← sum_ind_mul_of_isDifferenceSet hA d,
+    ← Equiv.sum_comp (Equiv.addRight h) fun x => ind A (x + d) * ind A x]
+  exact Finset.sum_congr rfl fun x _ => by simp only [Equiv.coe_addRight, add_right_comm]
+
+omit [NeZero n] in
+theorem ind_eq_zero_or_one (A : Finset (ZMod n)) (x : ZMod n) : ind A x = 0 ∨ ind A x = 1 := by
+  simp only [ind]; split_ifs <;> simp
 
 /-- A sum of values that depend only on the class of the element. -/
 theorem sum_eq_sum_reps {α ι : Type*} [Fintype α] [Fintype ι] [DecidableEq ι] {F : α → ℤ}
@@ -258,7 +294,7 @@ theorem onlyTrivialDifferenceSets_70 : OnlyTrivialDifferenceSets 70 := by
     interval_cases k <;> omega
   refine h2.resolve_right ?_
   rintro rfl
-  obtain ⟨F, hF, hF2, hcorr, hsum⟩ := exists_signed (w := 35) (by decide) hA
+  obtain ⟨F, hF, hF2, hcorr, hsum⟩ := exists_signed (w := 35) (a := 4) (by decide) hA
   have hrep : ∀ x, F x = F (rep35 (idx35 x)) := fun x => by
     have : ∀ x : ZMod 35, ∃ j < 12, rep35 (idx35 x) = 2 ^ j * x := by decide +kernel
     obtain ⟨j, -, hj⟩ := this x
@@ -295,7 +331,7 @@ theorem onlyTrivialDifferenceSets_154 : OnlyTrivialDifferenceSets 154 := by
     interval_cases k <;> omega
   refine h2.resolve_right ?_
   rintro rfl
-  obtain ⟨F, hF, hF2, hcorr, hsum⟩ := exists_signed (w := 77) (by decide) hA
+  obtain ⟨F, hF, hF2, hcorr, hsum⟩ := exists_signed (w := 77) (a := 4) (by decide) hA
   have hrep : ∀ x, F x = F (rep77 (idx77 x)) := fun x => by
     have : ∀ x : ZMod 77, ∃ j < 30, rep77 (idx77 x) = 2 ^ j * x := by decide +kernel
     obtain ⟨j, -, hj⟩ := this x
@@ -388,22 +424,15 @@ theorem onlyTrivialDifferenceSets_165 : OnlyTrivialDifferenceSets 165 := by
     interval_cases k <;> omega
   refine h2.resolve_right ?_
   rintro ⟨rfl, rfl⟩
-  have hcorr := sum_ind_mul_of_isDifferenceSet hA
-  have hsum : ∑ x, ind A x = 41 := by rw [sum_ind, hA.card]; norm_num
-  obtain ⟨h, hh⟩ := exists_forall_mul_add_eq_of_prime_pow (f := ind A) (p := 31) (a := 1)
-    (l := 10) (by norm_num) (by norm_num) (fun d => by rw [hcorr]; split_ifs <;> norm_num) (by
-      rw [hsum]
-      exact (ZMod.isUnit_iff_coprime 41 165).2 (by norm_num))
   -- the translate kept by the multiplier
+  obtain ⟨h, hh⟩ := exists_translate hA (p := 31) (a := 1) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
   set F : ZMod 165 → ℤ := fun x => ind A (x + h) with hF
   have hF31 : ∀ x, F (31 * x) = F x := fun x => by simpa [hF] using hh x
-  have hF01 : ∀ x, F x = 0 ∨ F x = 1 := fun x => by
-    simp only [hF, ind]; split_ifs <;> simp
-  have hsumF : ∑ x, F x = 41 := (Equiv.sum_comp (Equiv.addRight h) (ind A)).trans hsum
+  have hF01 : ∀ x, F x = 0 ∨ F x = 1 := fun x => ind_eq_zero_or_one A _
+  have hsumF : ∑ x, F x = 41 := sum_translate hA h
   have hcorrF : ∀ d, ∑ x, F (x + d) * F x = if d = 0 then ((41 : ℕ) : ℤ) else (10 : ℕ) :=
-      fun d => by
-    rw [← hcorr d, ← Equiv.sum_comp (Equiv.addRight h) fun x => ind A (x + d) * ind A x]
-    exact Finset.sum_congr rfl fun x _ => by simp only [hF, Equiv.coe_addRight, add_right_comm]
+    sum_translate_mul hA h
   -- the number of notes in each class modulo 15
   let φ : ZMod 165 ≃+* ZMod 15 × ZMod 11 :=
     (ringEquivCongr (by norm_num)).trans (chineseRemainder (m := 15) (n := 11) (by norm_num))

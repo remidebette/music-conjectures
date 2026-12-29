@@ -9,9 +9,9 @@ from collections import Counter, defaultdict
 from math import gcd
 
 # proved for every number of notes; (1, 2) is Kazazi's Corollary 1.2
-FAMILIES = {(1, 2): "1,2", (1, 3): "1,3", (1, 4): "1,4", (2, 3): "2,3"}
-# proved one by one: thirds on 12 notes, and Paths/BackbiteFew.lean
-SINGLE = [(12, 3, 4), (12, 1, 5), (14, 1, 6), (15, 1, 5), (16, 1, 7), (18, 1, 6), (18, 1, 8)]
+FAMILIES = {(1, 2): "1,2", (1, 3): "1,3", (1, 4): "1,4", (2, 3): "2,3", (3, 4): "3,4"}
+# proved one by one: Paths/BackbiteFew.lean
+SINGLE = [(12, 1, 5), (14, 1, 6), (15, 1, 5), (16, 1, 7), (18, 1, 6), (18, 1, 8)]
 
 
 def kind(n, a, b):

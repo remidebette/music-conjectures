@@ -166,10 +166,19 @@ is proved with the equal splitting of a node, without the bound on its level.
 - H1 and H3 are proved on the site; H2 and H4 are open there, each with further reductions.
 - H2 (tile ⇒ one spectrum for all partners) is split into odd and even orders. Open: odd orders
   with every prime squared and both sizes at least 5; (T2) for even orders. **Proved here for every
-  order**, `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`; its match with the
-  site's statement has not been checked.
-- H4 (spectral ⇒ tile) has two reductions. Open: from real to cyclic spectra, and "every nonempty
-  spectral set of ℤ/M tiles", the question of the previous section for all orders at once.
+  order**, `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`. Compared with the site on
+  2026-12-29: H2, its odd and even parts and the (T2) step follow from our theorems as the site states them
+  (checked in Lean 4.37 by a bridge file kept out of the repository).
+- H4 (spectral ⇒ tile) has two reductions. Open there on 2026-12-29:
+  - *From real to cyclic spectra.* It follows in a few lines from a lemma already merged on the site, that the
+    frequencies of a finite spectrum differ by rational numbers (after Fu, Song, arXiv:2607.19858v1): multiply by a
+    common denominator, and by enough to keep the integers apart. Checked in Lean with that lemma as a hypothesis.
+  - *Every nonempty spectral set of ℤ/M tiles*, split on the site at M = 300. For M ≤ 300 it follows from the
+    theorems here: at most two primes, `p^a m` with `m` square-free, and 180, 252, 300. Checked in Lean, as stated.
+    Above 300 it is the question of the previous section, and it is open.
+- So the site's whole problem would come down to M > 300. Nothing was sent. A submission is one file on
+  Lean 4.33.1 with Mathlib imports only, so what we use of PaperLib would have to be copied in, with credit. A
+  back-port was not started.
 - An open pull request (89513) proposes the order 180; it had one approval of three and changes
   requested.
 
