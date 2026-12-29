@@ -363,7 +363,7 @@ the group. Results:
 - p = 4500211, q = 11, r = 655676: one cycle through all 49502321 vertices, with 11 boxes, 63213
   pieces, two columns and 5382860 steps n (1.196 p).
 - For p = 4000081 with r = 2249658, for p = 4200043, q = 7 with r = 305238, 682775 and 2127883, and
-  for p = 4500211 with r = 433309, no choice of A and C with long enough sides was found in 15
+  for p = 4500211 with r = 433309 and 945942, no choice of A and C with long enough sides was found in 15
   minutes each: sides that suit the bricks are not common at this size.
 
 So sections 3 to 5 are tested on real primes, and Lemmas 1 and 2 are not. The bound 10^(24(q − 1))
