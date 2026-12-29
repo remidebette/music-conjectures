@@ -1,12 +1,13 @@
 module
 
-public import MusicConjectures.Paths.StepBlocks
+public import KnownResultsPaperLib.Combinatorics.Graph.ColourSwitch
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Blocks of layers, when the steps permute a layer
 
-`StepBlocks.lean` inserts blocks of layers in a group, where each step moves all the places of a
-layer in the same way. The insertion needs less: a step can be any permutation of the layer, and
+`StepBlocks.lean` (in `MusicConjectures/Paths/`) inserts blocks of layers in a group, where each
+step moves all the places of a layer in the same way. The insertion needs less: a step can be any permutation of the layer, and
 so can the closing. This file states it so, with no group, for `ν` steps and `ν` colours. The
 words (`Row`, block, start) are as in `StepBlocks.lean`, and the proof of the insertion is the
 same.

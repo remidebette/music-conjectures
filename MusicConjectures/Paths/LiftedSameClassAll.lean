@@ -44,15 +44,14 @@ theorem add_smul_mem (x : A) (y : ℤ) :
     x + y • s ∈ AddSubgroup.zmultiples s ↔ x ∈ AddSubgroup.zmultiples s :=
   add_mem_cancel_right (AddSubgroup.zsmul_mem _ (AddSubgroup.mem_zmultiples s) y)
 
-theorem Tour.mixed (T : Tour s m d (fun i => i • r) c) (hd : 0 < d) (l : ℤ) :
-    Tour s m d (mixedPlace s r d l) (c + l) := by
-  have back : ∀ i, i • r - mixedPlace s r d l i ∈ AddSubgroup.zmultiples s := fun i =>
-    ⟨-(i / d * l), by simp only [mixedPlace]; module⟩
+/-- Places moved by multiples of `s` make a tour too. -/
+theorem Tour.share (T : Tour s m d (fun i => i • r) c) {u : ℤ → ℤ} {w : ℤ}
+    (hu : ∀ i, u (i + d) = u i + w) : Tour s m d (fun i => i • r + u i • s) (c + w) := by
+  have back : ∀ i, i • r - (i • r + u i • s) ∈ AddSubgroup.zmultiples s := fun i =>
+    ⟨-u i, by simp only; module⟩
   refine tour_of_classes T.order (fun i => ?_) (fun x => ?_) fun i i' h => ?_
   · have h := T.shift i
-    rw [mixedPlace, mixedPlace, h, show i + (d : ℤ) = i + 1 * d by ring,
-      Int.add_mul_ediv_right _ _ (by omega : (d : ℤ) ≠ 0)]
-    module
+    rw [h, hu]; module
   · obtain ⟨i, y, rfl⟩ := T.surj x
     refine ⟨i, ?_⟩
     rw [pt, add_sub_right_comm]
@@ -63,6 +62,13 @@ theorem Tour.mixed (T : Tour s m d (fun i => i • r) c) (hd : 0 < d) (l : ℤ) 
     refine T.inj (y := 0) (y' := y) ?_
     simp only at hy
     simp only [pt, hy]; module
+
+theorem Tour.mixed (T : Tour s m d (fun i => i • r) c) (hd : 0 < d) (l : ℤ) :
+    Tour s m d (mixedPlace s r d l) (c + l) :=
+  T.share fun i => by
+    rw [show i + (d : ℤ) = i + 1 * d by ring,
+      Int.add_mul_ediv_right _ _ (by omega : (d : ℤ) ≠ 0)]
+    ring
 
 theorem Tour.mixed_next (T : Tour s m d (fun i => i • r) c) (hd : 0 < d) (ht : t = r + l • s)
     (i : ℤ) : mixedPlace s r d l (i + 1) = LiftedTours.mixed s r t (mixedPlace s r d l i) := by

@@ -13,4 +13,11 @@ MusicConjectures.Chords.BCITwelveCycles
 KnownResults.Combinatorics.Graph.CutSmallPart1
 KnownResults.Combinatorics.Graph.CutSmallPart2
 KnownResults.Combinatorics.Graph.CutSmallPart3
-MusicConjectures.Paths.WalkSheets3
+MusicConjectures.Paths.FairSquaresFive
+MusicConjectures.Paths.FairSquaresSeven
+MusicConjectures.Paths.FairSquaresEleven
+MusicConjectures.Paths.FairSquaresThirteen
+MusicConjectures.Paths.BackbiteThirdsStartOk
+MusicConjectures.Paths.BackbiteThirdsSweepOk
+MusicConjectures.Paths.BackbiteThirdsRing15To19
+MusicConjectures.Paths.BackbiteThirdsRing20To21

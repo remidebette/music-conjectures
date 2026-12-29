@@ -139,7 +139,8 @@ registers, it does from some number of notes on. The smallest case of the rule h
 five registers, too many to play.
 
 With one size of register change only (the moves n and c alone), there is still no rule. A
-program finds a tour, written with two numbers, in every case tried but three small ones.
+program finds a tour, written with two numbers, in every case tried but three small ones. Step 7
+gives another kind of tour for these moves, and says how far Lean has checked it.
 
 **Play.** The polygon from C, seven notes in three registers: C low to D low; D middle to
 F middle (a third); F high to C high (a fifth); C low again. Then the one from D.
@@ -151,3 +152,51 @@ progression". Lean: `fair_order_pq_of_polygons` and `fair_order_3005` in
 
 **Question.** Which notes does the polygon from D pass, and which note does it share with the
 polygon from C? *Answer: D, E and G; they share D.*
+
+## Step 7. Squares that join like a tree
+
+**Idea.** Back to the moves n and c alone. Before any jump, each note is a small loop by itself:
+its registers, low to middle to high and round again. Take two registers next to each other and
+four notes that their two jumps join in a ring, here C, D, F and E for the low and middle
+registers (a second, then a third, back a second, back a third). Give up the change between
+these two registers at each of the four notes and take the four jumps of the ring: the four
+small loops become one loop. Call this a *square*. A square whose four notes lie on four
+different loops always makes one loop of them, so squares put in one after the other, each with
+one note already reached and three new ones, end with one tour through every sound: a *tree of
+squares*. It has four jumps for each square and one square for every three notes, few enough
+for the proof of fairness whatever the number of registers.
+
+So everything comes down to one question: is there a tree of squares over all the notes? It needs
+the number of notes to be one more than a multiple of 3; for the other sizes the squares are put
+on one small loop made in advance. A program finds one in every case tried, and Lean has checked
+its answers for five registers up to 5000 notes, seven registers up to 3000, and eleven and
+thirteen registers up to 2000: in all these cases every choice of moves has a fair list. Nobody
+has a rule that makes the tree for every size. Seven notes in three registers are too few for
+one: two squares would have to share one note, on two different pairs of registers there, and
+cover the six others, and none do.
+
+**Play.** One square, seven notes in three registers. The ring: C low to D low; D middle to
+F middle; F low to E low; E middle to C middle. Then the loop it makes of C, D, E and F:
+C high, C middle; E middle, E high, E low; F low, F high, F middle; D middle, D high, D low;
+C low, and round again. It has four jumps and twelve sounds.
+
+Name a square by its two registers and its first note: its ring goes one jump of the first
+register on, one jump of the second register on, one jump of the first register back, and home.
+Three squares make one loop of all 21 sounds, with twelve jumps: low and middle from C, middle
+and high from A, high and low from D. It is not a tree, since the squares share notes.
+
+A tree, on nineteen notes in three registers: number the notes 0 to 18, with jumps of 1, 7 and
+11 notes in the low, middle and high registers. Put in, in this order, the squares on middle
+and high from note 12, high and low from 4, middle and high from 6, high and low from 2, high
+and low from 17, low and middle from 0. Each joins four loops, and the six leave one loop
+through the 57 sounds, with 24 jumps.
+
+**Read.** The note, "Joins that need no count", "Trees of squares in Lean" and "Trees that
+multiplication by r carries to themselves". Lean: `IsSquareLoop.exists_isHamiltonianCycle` in
+`Paths/FairSquares.lean` (squares that join like a tree give a tour);
+`fair_order_pq_of_squareLoops` in `Paths/FairFewSteps.lean` (such a tour is enough for every
+choice of moves); `fair_order_five_mul_prime_of_lt` in `Paths/FairSquaresFive.lean` (five
+registers, fewer than 5000 notes).
+
+**Question.** A tree of squares over 31 notes: how many squares, and how many jumps has its tour?
+*Answer: 10 squares, since the first brings four notes and each of the others three; 40 jumps.*

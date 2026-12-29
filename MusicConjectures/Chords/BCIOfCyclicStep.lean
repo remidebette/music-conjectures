@@ -17,6 +17,7 @@ Let `n` be `k`, `2 k` or `4 k` with `k` odd and squarefree (`AlmostSquarefree n`
 * `isBCI_of_webStep`: the same, where the step for the last level is asked only for the groups of
   symmetries of webs (`WebStep d`), and only for chords not already known to be affine images of
   each other.
+* `isBCI_of_lowerWebStep`: the same at every level (`WebStepOn n M`, on the `M` parts).
 * `bciNoteClockConjecture_of_cyclicStep`: the **whole conjecture** `BCINoteClockConjecture`, given
   `CyclicStep`, with the case of 9 notes and the "only if" half (`bciNoteClockConjecture_iff`).
 
@@ -257,16 +258,38 @@ theorem CyclicStep.webStep {n : ℕ} [NeZero n] (h : CyclicStep n) : WebStep n :
   fun _ _ a _ _ _ _ => .inr fun K _ h1 h2 => h _ K _ h1 _ h2 (isFullCycle_addRight_one n) (by
     simpa using (isFullCycle_addRight_one n).conj_by a⁻¹)
 
+/-- The step on `M` parts for the group of a web: for two chords without period with isomorphic
+webs, either they are affine images of each other, or the step holds for each group of symmetries
+(seen on the notes) that keeps the classes modulo `M` and holds the translation by `1` and its copy
+by the isomorphism, seen on these classes. -/
+def WebStepOn (n M : ℕ) : Prop :=
+  ∀ (A B : Finset (ZMod n)) (a b : Equiv.Perm (ZMod n)), chordPer (A : Set (ZMod n)) = ⊥ →
+    chordPer (B : Set (ZMod n)) = ⊥ → WebIso (A : Set (ZMod n)) B a b → AffineEquiv A B ∨
+      ∀ K ≤ (webGroup (A : Set (ZMod n))).map (MonoidHom.fst _ _), Equiv.addRight 1 ∈ K →
+        a⁻¹ * Equiv.addRight 1 * a ∈ K → K ≤ orbKeep (Equiv.addRight (1 : ZMod n) ^ M) →
+          StepIn M ((K.subgroupOf (orbKeep (Equiv.addRight (1 : ZMod n) ^ M))).map
+            (orbMap (Equiv.addRight (1 : ZMod n) ^ M)))
+
+theorem CyclicStep.webStepOn {n M : ℕ} [NeZero n] (h : CyclicStep M) : WebStepOn n M :=
+  fun _ _ _ _ _ _ _ => .inr fun _ _ _ _ _ => h _ _
+
 /-- The cyclic step for the divisors `d` of `n` such that `d ℓ` is still a divisor of `n`, for some
 prime `ℓ` that is not smaller than the primes of `d`. -/
 def LowerStep (n : ℕ) : Prop :=
   ∀ ℓ d : ℕ, IsMaxPrime ℓ (d * ℓ) → d * ℓ ∣ n → CyclicStep d
 
+/-- The same for the groups of webs only. -/
+def LowerWebStep (n : ℕ) : Prop :=
+  ∀ ℓ d : ℕ, IsMaxPrime ℓ (d * ℓ) → d * ℓ ∣ n → WebStepOn n d
+
+theorem LowerStep.lowerWebStep {n : ℕ} [NeZero n] (h : LowerStep n) : LowerWebStep n :=
+  fun ℓ d h1 h2 => (h ℓ d h1 h2).webStepOn
+
 /-- **The chain on the notes, then on the blocks.** After a symmetry of the web, the copies of the
 translation by `1` have the same block systems as the translation. -/
 theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelSizes p]
     (hmax : ∀ l : Fin k, 0 < l.val → IsMaxPrime (p l) (cnt p (l + 1))) (hcnt : cnt p k = n)
-    (hstep : LowerStep n) (htop : WebStep n) {A B : Finset (ZMod n)}
+    (hstep : LowerWebStep n) (htop : WebStep n) {A B : Finset (ZMod n)}
     (hA : chordPer (A : Set (ZMod n)) = ⊥) (hB : chordPer (B : Set (ZMod n)) = ⊥)
     {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b) :
     AffineEquiv A B ∨ ∃ a b : Equiv.Perm (ZMod n), WebIso (A : Set (ZMod n)) B a b ∧
@@ -278,7 +301,7 @@ theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelS
     simpa using hfull.conj_by a⁻¹
   have e : ∀ (a w : Equiv.Perm (ZMod n)),
       w * (a⁻¹ * r * a) * w⁻¹ = (a * w⁻¹)⁻¹ * r * (a * w⁻¹) := fun a w => by simp [mul_assoc]
-  have hlow : ∀ i < k, 1 < i → CyclicStep (cnt p i) := fun i hi hi1 => by
+  have hlow : ∀ i < k, 1 < i → WebStepOn n (cnt p i) := fun i hi hi1 => by
     have h1 := cnt_succ (p := p) ⟨i, hi⟩
     exact hstep (p ⟨i, hi⟩) _ (h1 ▸ hmax ⟨i, hi⟩ (Nat.zero_lt_of_lt hi1))
       (h1 ▸ hcnt ▸ cnt_dvd hi)
@@ -288,24 +311,33 @@ theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelS
     have h2 := cnt_succ (p := p) ⟨k - 1, by omega⟩
     simp only [Nat.sub_add_cancel hk.le, hcnt] at h1 h2
     exact ⟨_, h1, by rw [h2, Nat.mul_div_cancel _ h1.prime.pos]⟩
-  rcases htop A B a b hA hB hab with h | h1
-  · exact .inl h
+  by_cases hAB : AffineEquiv A B
+  · exact .inl hAB
+  have h1 := (htop A B a b hA hB hab).resolve_left hAB
   -- the notes
   obtain ⟨a, b, hab, h1⟩ : ∃ a b : Equiv.Perm (ZMod n), WebIso (A : Set (ZMod n)) B a b ∧
       ∀ i x y, (r ^ cnt p i).SameCycle x y ↔ ((a⁻¹ * r * a) ^ cnt p i).SameCycle x y := by
     have hrK := Subgroup.mem_map_of_mem (MonoidHom.fst _ _)
       (addRight_mem_webGroup (A : Set (ZMod n)) 1)
     have hcK := Subgroup.mem_map_of_mem (MonoidHom.fst _ _) (hab.conj_mem 1)
-    obtain ⟨_, ⟨w, hw, rfl⟩, h2⟩ := exists_chain hmax hlow hfull (hcopy a) hrK hcK fun hk => by
-      obtain ⟨ℓ, hℓ, h3⟩ := hlast hk
-      exact h3 ▸ h1 _ le_rfl hrK hcK ℓ hℓ
+    obtain ⟨_, ⟨w, hw, rfl⟩, h2⟩ := exists_chain hmax hfull (hcopy a) hrK hcK
+      (fun i hi hi1 K hK hrK' ⟨g, hg, hgK⟩ hKk => by
+        obtain ⟨w, hw, rfl⟩ := hg
+        rw [e] at hgK
+        exact (hlow i hi hi1 A B _ _ hA hB (hab.mul_inv hw)).resolve_left hAB K hK hrK' hgK hKk)
+      fun hk => by
+        obtain ⟨ℓ, hℓ, h3⟩ := hlast hk
+        exact h3 ▸ h1 _ le_rfl hrK hcK ℓ hℓ
     exact ⟨a * w.1⁻¹, b * w.2⁻¹, hab.mul_inv hw, fun i => by rw [← e]; exact h2 i⟩
   -- the blocks
   have hneg : WebIso ((-A : Finset (ZMod n)) : Set (ZMod n)) (-B : Finset (ZMod n)) b a := by
     rw [Finset.coe_neg, Finset.coe_neg]; exact hab.neg
-  rcases htop (-A) (-B) b a (by rw [Finset.coe_neg, chordPer_neg, hA])
-    (by rw [Finset.coe_neg, chordPer_neg, hB]) hneg with h | h2
-  · exact .inl (affineEquiv_neg h)
+  have hA' : chordPer ((-A : Finset (ZMod n)) : Set (ZMod n)) = ⊥ := by
+    rw [Finset.coe_neg, chordPer_neg, hA]
+  have hB' : chordPer ((-B : Finset (ZMod n)) : Set (ZMod n)) = ⊥ := by
+    rw [Finset.coe_neg, chordPer_neg, hB]
+  have hAB' : ¬ AffineEquiv (-A) (-B) := fun h => hAB (affineEquiv_neg h)
+  have h2 := (htop (-A) (-B) b a hA' hB' hneg).resolve_left hAB'
   right
   let W : Subgroup (Equiv.Perm (ZMod n) × Equiv.Perm (ZMod n)) :=
     webGroup (A : Set (ZMod n)) ⊓ (⨅ i, orbKeep (r ^ cnt p i)).comap (MonoidHom.fst _ _)
@@ -317,13 +349,23 @@ theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelS
   have hrK := Subgroup.mem_map_of_mem (MonoidHom.snd _ _)
     (hW.2 ⟨addRight_mem_webGroup (A : Set (ZMod n)) 1, fun i => mem_orbKeep_pow r _⟩)
   have hcK := Subgroup.mem_map_of_mem (MonoidHom.snd _ _) (hW.2 ⟨hab.conj_mem 1, hkeep⟩)
-  obtain ⟨_, ⟨w, hw, rfl⟩, h3⟩ := exists_chain hmax hlow hfull (hcopy b) hrK hcK fun hk => by
-    obtain ⟨ℓ, hℓ, h3⟩ := hlast hk
-    refine h3 ▸ h2 _ ?_ hrK hcK ℓ hℓ
-    rintro _ ⟨w, hw, rfl⟩
-    refine ⟨w.swap, ?_, rfl⟩
+  have hswap : ∀ {w}, w ∈ W → w.swap ∈ webGroup ((-A : Finset (ZMod n)) : Set (ZMod n)) := by
+    intro w hw
     rw [Finset.coe_neg]
     exact WebIso.neg (hW.1 hw).1
+  have hle : W.map (MonoidHom.snd _ _) ≤
+      (webGroup ((-A : Finset (ZMod n)) : Set (ZMod n))).map (MonoidHom.fst _ _) := by
+    rintro _ ⟨w, hw, rfl⟩
+    exact ⟨w.swap, hswap hw, rfl⟩
+  obtain ⟨_, ⟨w, hw, rfl⟩, h3⟩ := exists_chain hmax hfull (hcopy b) hrK hcK
+    (fun i hi hi1 K hK hrK' ⟨g, hg, hgK⟩ hKk => by
+      obtain ⟨w, hw, rfl⟩ := hg
+      rw [e] at hgK
+      exact (hlow i hi hi1 (-A) (-B) _ _ hA' hB' (hneg.mul_inv (hswap hw))).resolve_left hAB' K
+        (hK.trans hle) hrK' hgK hKk)
+    fun hk => by
+      obtain ⟨ℓ, hℓ, h3⟩ := hlast hk
+      exact h3 ▸ h2 _ hle hrK hcK ℓ hℓ
   refine ⟨a * w.1⁻¹, b * w.2⁻¹, hab.mul_inv (hW.1 hw).1, fun i => ⟨?_, ?_⟩⟩
   · rw [← e]
     exact conj_mem_of_mem ((hW.1 hw).2 i) (hkeep i)
@@ -332,7 +374,7 @@ theorem exists_webIso_orbKeep {n k : ℕ} [NeZero n] {p : Fin k → ℕ} [LevelS
 
 /-- Two chords without period with isomorphic webs, given the steps. -/
 theorem affineEquiv_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
-    (hstep : LowerStep n) (htop : WebStep n) {A B : Finset (ZMod n)}
+    (hstep : LowerWebStep n) (htop : WebStep n) {A B : Finset (ZMod n)}
     (hA : chordPer (A : Set (ZMod n)) = ⊥) (hB : chordPer (B : Set (ZMod n)) = ⊥)
     {a b : Equiv.Perm (ZMod n)} (hab : WebIso (A : Set (ZMod n)) B a b) : AffineEquiv A B := by
   obtain ⟨k, p, _, hp, hmax, hcnt, ⟨φ⟩⟩ := exists_coordinates hn
@@ -379,13 +421,22 @@ theorem affineEquiv_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
   rw [← MulEquiv.isUnit_map φ, map_natCast, Pi.isUnit_iff]
   simpa using hu
 
+/-- **BCI from the steps for webs**, at every level: the step for the groups of webs on each divisor
+of `n`, on all the notes and on the parts. -/
+theorem isBCI_of_lowerWebStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)
+    (hstep : ∀ d, d ∣ n → LowerWebStep d)
+    (htop : ∀ (d : ℕ) [NeZero d], d ∣ n → WebStep d) : IsBCI n :=
+  isBCI_of_aperiodic fun d _ hd _ _ _ hA hB he =>
+    (he.exists_blocks hB).elim fun _ => affineEquiv_of_webStep (hn.of_dvd hd) (hstep d hd)
+      (htop d hd) hA hB
+
 /-- **BCI from the step for webs**: the step for the groups of webs on each divisor of `n`, and the
 cyclic step, for every group, on the smaller ones (`LowerStep`). -/
 theorem isBCI_of_webStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n) (hstep : LowerStep n)
     (htop : ∀ (d : ℕ) [NeZero d], d ∣ n → WebStep d) : IsBCI n :=
-  isBCI_of_aperiodic fun d _ hd _ _ _ hA hB he =>
-    (he.exists_blocks hB).elim fun _ => affineEquiv_of_webStep (hn.of_dvd hd)
-      (fun ℓ m h1 h2 => hstep ℓ m h1 (h2.trans hd)) (htop d hd) hA hB
+  isBCI_of_lowerWebStep hn (fun d hd => by
+    have : NeZero d := ⟨ne_zero_of_dvd_ne_zero (NeZero.ne n) hd⟩
+    exact LowerStep.lowerWebStep fun ℓ m h1 h2 => hstep ℓ m h1 (h2.trans hd)) htop
 
 /-- **BCI from the cyclic step** for the divisors of `n` (conditional). -/
 theorem isBCI_of_cyclicStep {n : ℕ} [NeZero n] (hn : AlmostSquarefree n)

@@ -167,8 +167,8 @@ The scan keeps at most 50 hits per term; broad terms were cut off ("canon" 1174,
 
 ## Next
 
-1. Work in progress: the six-neighbour case of Alspach's conjecture, and Fuglede's conjecture in
-   dimension 1.
+1. Work in progress: Fuglede's conjecture in dimension 1. The six-neighbour case of Alspach's conjecture
+   is proved (`Paths/SixNeighboursAll.lean`).
 2. Read a problem's brief before any work: many listed as open are already solved.
 
 ## Second search, after the move to PaperLib
@@ -189,7 +189,7 @@ New in this search and still open:
 
 | Tag | Id | Kind | Diff. | What it asks (our words) | Link to our work |
 |---|---|---|---|---|---|
-| B | [alspach-hamilton-decomposition-abelian-cayley](https://lefttosolve.com/p/alspach-hamilton-decomposition-abelian-cayley) | open, Lean statement | 85 | Every connected Cayley graph of a finite abelian group with 2k neighbours splits into k Hamiltonian cycles sharing no edge (Alspach 1984; the brief says k = 2 is known, Bermond, Favaron and Maheo 1989) | The note graphs are such graphs: twelve notes on hexagonal pads have 6 neighbours, so three closed tours of the twelve notes that together use every third and fifth once. Proved in Lean here for four neighbours, and for six when one step goes all round (Dean 2006) (`KnownResultsPaperLib/Combinatorics/Graph/`), and on any note clock (`Paths/EvenNoteClock.lean`); the preprints that claim more are in the note |
+| B | [alspach-hamilton-decomposition-abelian-cayley](https://lefttosolve.com/p/alspach-hamilton-decomposition-abelian-cayley) | open, Lean statement | 85 | Every connected Cayley graph of a finite abelian group with 2k neighbours splits into k Hamiltonian cycles sharing no edge (Alspach 1984; the brief says k = 2 is known, Bermond, Favaron and Maheo 1989) | The note graphs are such graphs: twelve notes on hexagonal pads have 6 neighbours, so three closed tours of the twelve notes that together use every third and fifth once. Proved in Lean here for four neighbours, and for six when one step goes all round (Dean 2006) (`KnownResultsPaperLib/Combinatorics/Graph/`), and for six in every finite commutative group (`Paths/SixNeighboursAll.lean`); the preprints that claim this and more are in the note |
 | B | [arxiv-2504.16205](https://lefttosolve.com/p/arxiv-2504.16205) | open on the site; **proved here in Lean** (`BicirculantConjecture.lean`), nothing sent | 70 | A conjecture that connected graphs with a symmetry of order m in two orbits of m vertices (bicirculants) are Hamiltonian, with listed exceptions | The triads of a note clock under P, L, R are of this kind: the major triads are one orbit of transposition, the minor triads the other. Alspach and Zhang 1989 (Thm 3.1, p. 105) already gives the triad graphs. S. Bonvicini, T. Pisanski and A. Žitnik ([arXiv:2604.21607](https://arxiv.org/abs/2604.21607), abstract) reduce valence 4 and more to cyclic Haar graphs, which are our webs of notes and transpositions of a chord; J. Chen, J. Ou, Y.-L. Qin, B. Xia and K. Yuan ([arXiv:1810.13311](https://arxiv.org/abs/1810.13311) v3, Theorem 1.3 p. 2) claim a Hamiltonian cycle for every connected Cayley digraph of a generalized dihedral group of order at least 4, which would cover those graphs |
 
 The sandpile cluster (mo-484430, mo-355788, mo-484596, mo-484625, mo-484670, mo-178545) is

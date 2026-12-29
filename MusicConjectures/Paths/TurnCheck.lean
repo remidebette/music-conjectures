@@ -1,6 +1,7 @@
 module
 
-public import MusicConjectures.Paths.TurnBlocks
+public import KnownResultsPaperLib.Combinatorics.Graph.TurnBlocks
+public import MusicConjectures.Paths.StepBlocks
 
 /-!
 # A check for starts and blocks whose steps permute a layer
