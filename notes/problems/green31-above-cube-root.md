@@ -851,6 +851,34 @@ bound beyond counting).
   in `(ℤ / 8) ^ 4` (best 38), against 15.9 and 35.8 for a filling in random order: a small gain,
   far from 21 and 46. The function has no slope at large scale: its smooth maximum is the
   constant weight, and below it every maximal Sidon set is a local maximum.
+
+  Three ways of moving by larger steps, in `(ℤ / 8) ^ 4`. (1) A symmetry applied to a part of the
+  set (`scripts/sidon_partial_symmetry.cpp`): a class modulo `2 G`, a few classes, or the
+  elements with a given digit at a given place are replaced by their image under a random
+  affine map, the clashing images are dropped and the set is filled again. From the set of 46,
+  none of a million such moves gave a set of 46 other than the one it started from; from random
+  fillings the sizes reached are 40 and 41. (2) One pattern for all slices
+  (`scripts/sidon_slice_pattern.cpp`): a set `B` of `m` elements of `(ℤ / 8) ^ 3` and, for each
+  value `d` of the last digit, the slice `{(A_d b + t_d, d) : b ∈ B}` with `A_d` invertible; the
+  search is over `B`, the `A_d` and the `t_d`. It finds sets of 24 and 32 (`m = 3, 4`), and for
+  `m = 5` (40 elements) it stays at 14 coincidences. (3) Sets kept by a chosen symmetry `x ↦ A x`,
+  that is unions of its orbits, filled and refilled orbit by orbit
+  (`scripts/sidon_orbit_unions.cpp`). This one finds 46 again, both for `A` of order 15 (the
+  units of the field of 16 elements) and for its cube, of order 5. For the other symmetries tried
+  the largest sets found have: 44 for `A` of order 7 (a unit of the field of 8 elements on three
+  digits, the fourth digit fixed; three runs, each 44); 43 for the cyclic shift of the four
+  digits, and for `A` of order 3 without fixed point; 42 for `x ↦ 5 x`; 41 for `A` of order 3
+  with a fixed plane and for the exchange of the digits in two pairs; 31 or fewer for `x ↦ 3 x`
+  and for three symmetries of order 6 and 14. The set of 44 is of another shape than the set of
+  46: six orbits of 7 elements and two fixed elements, with 9 elements in the class of `2 G`, 3
+  in seven classes, 2 in seven classes and one class empty, so it uses 128 of the 270 allowed by
+  the count class by class. One such set, as words of four digits:
+
+  `0555 4153 1565 7635 4435 7575 2705 3005 2422 2002 0662 4202 2622 0022 0000 7043 1523 3273 4033
+  7133 6703 6642 1224 4574 4764 5734 2074 7454 1724 0002 3014 1764 5264 0174 0764 5374 2474 7206
+  2376 2726 1116 2276 1636 1346`
+
+  with `A` the matrix of rows `(0, 1, 1, 0)`, `(7, 1, 2, 0)`, `(7, 7, 1, 0)`, `(0, 0, 0, 1)`.
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
   `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
@@ -889,6 +917,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_babai_sos_mixed.cpp`, `scripts/sidon_mixed_orbits.py`,
 `scripts/sidon_babai_sos_restart.cpp`,
 `scripts/sidon_swap_search.cpp`, `scripts/sidon_sat.py`, `scripts/sidon_smooth_search.py`,
+`scripts/sidon_partial_symmetry.cpp`, `scripts/sidon_slice_pattern.cpp`, `scripts/sidon_orbit_unions.cpp`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
