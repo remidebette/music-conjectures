@@ -1,6 +1,6 @@
 module
 
-public import MusicConjectures.Paths.FairOrderPQ
+public import MusicConjectures.Paths.FairLineMix
 public import MusicConjectures.Paths.FairOrderPQCoords
 public import MusicConjectures.Paths.TurningOrder
 
@@ -26,7 +26,7 @@ modulo `q`, and `c ^ i * n = n ^ (r ^ i) * c ^ i` for some `r`. From `n ^ x * c 
 of the `p` cosets `n ^ x ⟨c⟩` whole, by `c` or by `c⁻¹`, and changes coset by `n` or `n⁻¹`
 (`IsPQ.exists_path_line`): it uses `c` `p (q - 1)` times and `n` `p - 1` times. The path that walks
 the cosets of `N` (`IsPQ.exists_path_ker`) uses `n` `q (p - 1)` times and `c` `q - 1` times. A
-mixture of the two kinds uses all colours equally, by duality (`fair_of_dual`).
+mixture of the two kinds uses all colours equally (`IsPQ.fair_of_pairs`, `FairLineMix.lean`).
 
 Ours (no source): the statements and the proofs.
 -/
@@ -167,82 +167,19 @@ theorem IsPQ.fair_of_line (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 
       (∀ i, (P i).IsHamiltonian) ∧
         ∀ e ∈ (SimpleGraph.mulCayley (S : Set G)).edgeSet,
           (univ.filter fun i => e ∈ (P i).edges).card = k := by
-  classical
-  obtain ⟨n0, hn0S, hn0, hn01⟩ := hin
-  obtain ⟨s0, hs0S, hs0⟩ := hout
-  have hq0 : 0 < q := hq.1.pos
-  refine fair_of_dual S ⟨n0, hn0S, hn01⟩ fun F hF => ?_
-  by_contra hno
-  simp only [not_exists, not_and, not_lt] at hno
-  set Γ := steps (S : Set G)
-  have hΓ : ∀ c ∈ colours S, ∀ x ∈ c, x ∈ Γ := fun c hc x hx => mem_steps_of_mem_colour hc hx
-  have hself : ∀ g : G, g ∈ ({g, g⁻¹} : Finset G) := fun g => mem_insert_self _ _
-  have hself' : ∀ g : G, g⁻¹ ∈ ({g, g⁻¹} : Finset G) := fun g =>
-    mem_insert_of_mem (mem_singleton_self _)
-  -- the colours in the kernel and outside it
-  have hO1 : 1 ≤ (outColours φ S).card := card_pos.2 ⟨_, pair_mem_outColours hs0S hs0⟩
-  have hM1 : 1 ≤ (kerColours φ S).card := card_pos.2 ⟨_, pair_mem_kerColours hn0S hn01 hn0⟩
-  have hMcard := h.card_kerColours (S := S) hp hp2 hq2
-  have i1 := h.sum_ker_nonpos hp hno
-  rw [h.sum_card_mul hp hp2 hq2] at hF
-  have hOS : outColours φ S ⊆ colours S := outColours_subset
-  have hMS : kerColours φ S ⊆ colours S := kerColours_subset
-  have hO : ∀ c ∈ outColours φ S, ∀ x ∈ c, φ x ≠ 1 := fun c hc x hx => map_ne_one_of_mem hc hx
-  have hM : ∀ c ∈ kerColours φ S, ∀ x ∈ c, φ x = 1 := fun c hc x hx => map_eq_one_of_mem hc hx
-  set O := outColours φ S
-  set M := kerColours φ S
-  have hOcard : 2 * O.card + 1 ≤ q := by
-    have := two_mul_card_colours h hp hp2 hq2 hOS H (fun c hc x hx => by
-        obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 (hOS hc)
-        have hgH := hSH g hg (hO _ hc g (hself g))
-        simp only [mem_insert, mem_singleton] at hx
-        rcases hx with rfl | rfl
-        · exact hgH
-        · exact H.inv_mem hgH) {1}
-      (by simp [one_mem]) (fun c hc x hx => by
-        rw [mem_singleton]; rintro rfl; exact one_notMem_colour (hOS hc) hx)
-    rwa [hH, card_singleton] at this
-  -- the paths that walk the cosets of the line
-  have hline : ∀ m ∈ M, ∀ c ∈ O, (p - 1 : ℚ) * F m + (p * (q - 1)) * F c ≤ 0 := by
-    intro m hm c hc
-    obtain ⟨n, -, hn1, rfl⟩ := mem_colours.1 (hMS hm)
-    obtain ⟨s, -, -, rfl⟩ := mem_colours.1 (hOS hc)
-    obtain ⟨w, hw, hcnt⟩ := h.exists_path_line hp hturn (Γ := Γ) (hM _ hm n (hself n)) hn1
-      (hO _ hc s (hself s)) (hΓ _ (hMS hm) _ (hself n)) (hΓ _ (hMS hm) _ (hself' n))
-      (hΓ _ (hOS hc) _ (hself s)) (hΓ _ (hOS hc) _ (hself' s))
-    have h1 := hno w hw
-    rwa [sum_colours_two S F n s (p - 1) (p * (q - 1)) _ (hMS hm) (hOS hc) fun x hx => by
+  refine h.fair_of_pairs hp hp2 hq2 S H hH hSH hout hin fun F hno n c hnS hn hcS hc => ?_
+  have hinv : ∀ {g}, g ∈ steps (S : Set G) → g⁻¹ ∈ steps (S : Set G) := fun {g} hg =>
+    ⟨inv_ne_one.2 hg.1, by rw [inv_inv]; exact hg.2.symm⟩
+  obtain ⟨w, hw, hcnt⟩ := h.exists_path_line hp hturn hn hnS.1 hc hnS (hinv hnS) hcS (hinv hcS)
+  have h1 := hno w hw
+  rw [sum_colours_two S F n c (p - 1) (p * (q - 1)) _ (pair_mem_colours hnS)
+    (pair_mem_colours hcS) fun x hx => by
       rw [hcnt x (inv_mem_colour hx) (inv_mem_colour hx)]
-      push_cast [Nat.cast_sub hq0, Nat.cast_sub hp.pos]; ring] at h1
-  have i2 := sum_pairs_nonpos hline
-  set X := ∑ m ∈ M, F m
-  set Y := ∑ c ∈ O, F c
-  have hM' : 2 * (M.card : ℚ) + 1 ≤ p := by exact_mod_cast hMcard
-  have hO' : 2 * (O.card : ℚ) + 1 ≤ q := by exact_mod_cast hOcard
-  have hM1' : (1 : ℚ) ≤ M.card := by exact_mod_cast hM1
-  have hO1' : (1 : ℚ) ≤ O.card := by exact_mod_cast hO1
-  -- the weights of the mixture
-  have hU : (0 : ℚ) < p * (q - 1) * M.card - (p - 1) * O.card := by
-    have h1 : (p - 1 : ℚ) * O.card ≤ (p - 1) * (q - 1) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-    have h2 : (p * (q - 1) : ℚ) * 1 ≤ p * (q - 1) * M.card :=
-      mul_le_mul_of_nonneg_left hM1' (mul_nonneg (by linarith) (by linarith))
-    linarith
-  have hV : (0 : ℚ) < q * (p - 1) * O.card - (q - 1) * M.card := by
-    have h1 : (q - 1 : ℚ) * M.card ≤ (q - 1) * (p - 1) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-    have h2 : (q * (p - 1) : ℚ) * 1 ≤ q * (p - 1) * O.card :=
-      mul_le_mul_of_nonneg_left hO1' (mul_nonneg (by linarith) (by linarith))
-    linarith
-  have hOp : (0 : ℚ) < O.card * (p - 1) := mul_pos (by linarith) (by linarith)
-  have hK : (0 : ℚ) < ((p * (q - 1) * M.card - (p - 1) * O.card) * q +
-      (q * (p - 1) * O.card - (q - 1) * M.card)) * (O.card * (p - 1)) :=
-    mul_pos (add_pos (mul_pos hU (by linarith)) hV) hOp
-  have h1 := mul_pos hK (by linarith : 0 < X + Y)
-  have h2 := mul_nonpos_of_nonneg_of_nonpos hU.le i1
-  have h3 := mul_nonpos_of_nonneg_of_nonpos hV.le i2
-  refine absurd (add_nonpos h2 h3) (not_le.2 (h1.trans_eq ?_))
-  ring
+      push_cast [Nat.cast_sub hq.1.pos, Nat.cast_sub hp.pos]; ring] at h1
+  have hq3 : (3 : ℚ) ≤ q := by exact_mod_cast (lt_of_le_of_ne hq.1.two_le hq2.symm : 2 < q)
+  have hp1 : (2 : ℚ) ≤ p := by exact_mod_cast hp.two_le
+  refine ⟨_, _, by nlinarith, ?_, h1⟩
+  nlinarith
 
 end Line
 
@@ -260,31 +197,9 @@ theorem fair_order_pq_of_turning {G : Type*} [Group G] [Fintype G] [DecidableEq 
         ∀ e ∈ (SimpleGraph.mulCayley (S : Set G)).edgeSet,
           (univ.filter fun i => e ∈ (P i).edges).card = k := by
   have hq' : Fact q.Prime := ⟨hq⟩
-  obtain ⟨φ, h⟩ := exists_isPQ hp hqp hG hnc
-  have hq1 := hq.two_le
-  have hp2 : p ≠ 2 := by omega
-  by_cases hline : ∃ H : Subgroup G, Nat.card H = q ∧ ∀ s ∈ S, φ s ≠ 1 → s ∈ H
-  · obtain ⟨H, hH, hSH⟩ := hline
-    -- a subgroup that contains `S` has order `p q`
-    have hcard : ∀ K : Subgroup G, (∀ s ∈ S, s ∈ K) → Nat.card K = p * q := by
-      intro K hK
-      have h1 : K = ⊤ := top_le_iff.1 (hS ▸ (Subgroup.closure_le K).2 fun s hs => hK s hs)
-      rw [h1, Subgroup.card_top, Nat.card_eq_fintype_card, hG]
-    refine h.fair_of_line hp hp2 hq2 hturn S H hH hSH ?_ ?_
-    · by_contra hcon
-      simp only [not_exists, not_and, not_not] at hcon
-      have h1 := hcard φ.ker fun s hs => MonoidHom.mem_ker.2 (hcon s hs)
-      rw [h.card_ker] at h1
-      nlinarith [hp.pos]
-    · by_contra hcon
-      simp only [not_exists, not_and, not_not] at hcon
-      have h1 := hcard H fun s hs => by
-        by_cases h2 : φ s = 1
-        · rw [hcon s hs h2]; exact H.one_mem
-        · exact hSH s hs h2
-      rw [hH] at h1
-      nlinarith [hq.pos, hp.two_le]
-  · exact h.fair hp hp2 hq2 S hline
+  have := hq.two_le
+  exact fair_order_pq_of_line hp hq hqp hq2 hG hnc S hS fun φ h H hH hSH hout hin =>
+    h.fair_of_line hp (by omega) hq2 hturn S H hH hSH hout hin
 
 /-- **Fair traversals for the groups of order `3p`.** Let `G` be a non-abelian group of order `3p`,
 with `p > 3` prime, and `S` any set that generates `G`. Then `mulCayley S` has a nonempty list of
