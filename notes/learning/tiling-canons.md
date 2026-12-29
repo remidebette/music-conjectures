@@ -221,7 +221,7 @@ every such rhythm a spectrum, and one spectrum to all the rhythms that fill the 
 onset 8 on pulse 5 instead, in both voices. Each time round, pulse 5 is struck twice and pulse 11 is silent.
 Then 72 pulses: Vuza's canon, 0 8 10 18 26 64 with twelve voices entering at 0 3 6 12 23 27 36 42 47 48 51 71.
 
-**Read.** CM Thms A and B p. 2; Ł Thm 1.5 p. 3. For every length: W. Hu, C. Li, C. Wang, E. Wang, J. Wu, F. Zhu,
+**Read.** CM Thms A, B1 and B2 p. 2; Ł Thm 1.5 p. 3. For every length: W. Hu, C. Li, C. Wang, E. Wang, J. Wu, F. Zhu,
 [arXiv:2609.14026](https://arxiv.org/abs/2609.14026), Thm 1.1 p. 2, and P. Prajapati,
 [arXiv:2609.22280](https://arxiv.org/abs/2609.22280), Thm 1 p. 1 (preprints). The argument in full:
 [`../problems/coven-meyerowitz-t2.md`](../problems/coven-meyerowitz-t2.md). Lean:
