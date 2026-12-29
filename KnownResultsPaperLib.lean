@@ -76,8 +76,12 @@ public import KnownResultsPaperLib.Combinatorics.ArcTransitiveCirculant
 public import KnownResultsPaperLib.Combinatorics.NormalCirculant
 public import KnownResultsPaperLib.Combinatorics.CirculantList
 public import KnownResultsPaperLib.Combinatorics.Graph.SwitchedTorus
+public import KnownResultsPaperLib.Combinatorics.Graph.TurnBlocks
 public import KnownResultsPaperLib.Combinatorics.Graph.ColourSwitch
 public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighbours
+public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighboursAll
+public import KnownResultsPaperLib.Combinatorics.Graph.MoebiusLadder
+public import KnownResultsPaperLib.Combinatorics.Graph.SymmetricSteps
 public import KnownResultsPaperLib.Combinatorics.Graph.SixNeighbours
 public import KnownResultsPaperLib.Combinatorics.Graph.Layers
 public import KnownResultsPaperLib.Combinatorics.Graph.WPath

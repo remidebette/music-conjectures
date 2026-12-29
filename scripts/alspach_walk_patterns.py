@@ -11,7 +11,7 @@ patterns of alspach_lattices.py ask for the same v for the three walks.
 1. `python scripts/alspach_walk_patterns.py --search 161 240 72`: patterns for the choices in groups of 161 to 240
    elements that alspach_lattices.py leaves, on quotients of 72 classes at most, added to
    scripts/alspach_walk_patterns.json.
-2. `... --lean`: writes MusicConjectures/Paths/WalkSheets1.lean and the next ones from that file.
+2. `... --lean`: writes MusicConjectures/Paths/WalkSheets1.lean and 2 from that file (see COVERED).
 
 Computation; Lean checks each pattern.
 """
@@ -87,6 +87,10 @@ namespace LiftedTours.Sheet
 '''
 
 
+# files not written: LiftedIndexFive.lean settles every group that their sheets serve
+COVERED = {3}
+
+
 def main() -> None:
     found = json.loads(DATA.read_text()) if DATA.exists() else []
     if sys.argv[1] == "--lean":
@@ -95,6 +99,8 @@ def main() -> None:
         for i, p in enumerate(found):
             parts[(sum(cost[:i]) + cost[i] // 2) * PARTS // sum(cost)].append(lean(p, f"walk{i + 1}"))
         for i, part in enumerate(parts):
+            if i + 1 in COVERED:
+                continue
             LEAN.joinpath(f"WalkSheets{i + 1}.lean").write_text(
                 HEAD + "\n".join(part) + "\nend LiftedTours.Sheet\n")
         print(len(found), "sheets")

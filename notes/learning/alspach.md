@@ -177,8 +177,7 @@ step 3 through them.
 statement and the list of cases, `LiftedTours.lean` for the bundles, `ShiftParity.lean` for the counting. For
 an odd number of notes the theorem is M. Dean's (J. Combin. Des. 15 (2007) 91–97); for an even number the main
 case is E. E. Westlund's (Discrete Math. 331 (2014) 117–132, Theorem 3.4 p. 119). The proofs in Lean are our own.
-The question for every web of commuting steps is wider; a preprint claims it for six neighbours, as step 6
-says, and is unconfirmed.
+The question for every web of commuting steps is wider: step 9.
 
 **Question.** A bundle has four tours. Can three exchanges, each joining two of them, leave one tour? And can
 four exchanges, each changing the number of tours by exactly one? *Answer: three can, 4, 3, 2, 1. Four cannot:
@@ -212,14 +211,15 @@ Three things change.
   sizes. Two squares can then be put in where both colours pass: the first one mixes the strands and the second
   one brings them back. So the small sizes give all the others.
 
-With two, four or six steps of that last kind, three tours always exist. With none, most cases are proved, and
-the problem note says what is left. A preprint claims all of it, and is unconfirmed (step 6). The idea of the ring
+So with six neighbours, three tours always exist, however many steps are of that last kind, and even when none is.
+Lean checks the whole proof. A preprint claims the same, and is unconfirmed (step 6). The idea of the ring
 of squares is from that preprint; the proof in Lean is our own.
 
 **Play.** Take the notes C, E♭, G♭ and A in two octaves, eight places. The steps are "up or down a minor third"
 and "change octave". Walk through all eight places and come back, with moves of both kinds.
 
-**Read.** Lean, in `MusicConjectures/Paths/`: `StepBlocks.lean` for the block that repeats,
+**Read.** Lean, in `MusicConjectures/Paths/`: `SixNeighboursAll.lean` for the statement and the plan of the proof,
+`StepBlocks.lean` for the block that repeats,
 `SquareBundle.lean`, `FourOwnOpposites.lean` and `SixOwnOpposites.lean` for the last kind of step. Only the heads
 of the files.
 
