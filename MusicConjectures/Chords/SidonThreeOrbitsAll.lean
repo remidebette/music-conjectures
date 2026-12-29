@@ -4,13 +4,13 @@ public import CslibFrontier.Foundations.AlgebraicGeometry.EllipticCurve.Hasse
 public import MusicConjectures.Chords.SidonThreeOrbits
 
 /-!
-# Three-orbit + `{0}` Babai–Sós Sidon sets of size `3 · 2 ^ d - 2` in `(ℤ / 8) ^ d` for all `d ≥ 4`
+# Three-orbit + `{0}` Babai–Sós Sidon sets of size `3 · 2 ^ d - 2` in `(ℤ / 8) ^ d` for all `d ≥ 8`
 
 `SidonThreeOrbits.lean` proves that `T* ∪ 5 T* ∪ 6 T*` is a Babai–Sós Sidon set of size
 `3 · (2 ^ d - 1)` in `(ℤ / 8) ^ d` for every **odd** `d`. It fails for even `d` (because `𝔽_{2^d}`
 contains cube roots of unity) and cannot absorb `0`.
 
-This file constructs a **universal** three-orbit + `{0}` family that works for **every `d ≥ 4`**
+This file constructs a **universal** three-orbit + `{0}` family that works for **every `d ≥ 8`**
 (both even and odd `d`) and achieves **`3 · 2 ^ d - 2 = 3 · (2 ^ d - 1) + 1`** elements in
 `WittEight F ≃+ (ℤ / 8) ^ d` (`|F| = 2 ^ d`):
 $$
@@ -28,8 +28,8 @@ Babai–Sós Sidon set whenever `α ≠ 1` and `b` satisfy:
 1. `Tr(α) = 1`, `Tr(α⁻¹) = 1`, `Tr(b) = 0`, `Tr(α * b) = 1`;
 2. `∀ y : F, y ^ 3 + y ≠ (α + b) / (α + 1) ^ 3`.
 
-Setting `v = (α + b) / (α + 1) ^ 3`, `A = (α + 1) ^ 3`, `B = α * A`, we prove such `(α, b)` exist
-for every `d ≥ 4`:
+Setting `v = (α + b) / (α + 1) ^ 3`, `A = (α + 1) ^ 3`, `B = α * A`, such `(α, b)` exist
+for every `d ≥ 4`, which is proved here for `d ≥ 8`:
 
 * For **`d ≥ 8`** (`q ≥ 256`), `Cslib.ForMathlib.WeierstrassCurve.hasse_bound` applied to:
   - the Kloosterman elliptic curves `W_c : Y² + X Y = X³ + c X` (`c ∈ {1, A, B, A + B}`), and
@@ -37,7 +37,8 @@ for every `d ≥ 4`:
   shows first that some `α ∈ F \ {0, 1}` has `Tr(α) = Tr(α⁻¹) = 1` (`4 # ≥ q - 3 - 2 √q > 0`),
   and then that `m₀ = #{v ∈ F : Tr(A v) = 1, Tr(B v) = 0, ∀ y, y³ + y ≠ v}` satisfies
   `24 m₀ ≥ 2 q - 24 √q - 2 > 0` for `q ≥ 256`.
-* For **`d = 4, 5, 6, 7`**, explicit witnesses are verified in the finite field.
+* For **`d = 4, 5, 6, 7`**, pairs `(α, b)` are found by computation only
+  (`scripts/sidon_three_orbits_zero.py`); for `d = 3` there is none.
 
 Note: this is still a constant-factor improvement (`3 · n ^ (1 / 3) - 2`) over the cube root, not
 an exponent gain above `1 / 3`.

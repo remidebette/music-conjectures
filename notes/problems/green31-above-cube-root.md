@@ -763,6 +763,27 @@ bound beyond counting).
   element is a cube, and the number of `γ` is `(C - S' + 3 S) / 6`, with `C` the number of
   points `x ≠ y` of the conic `x ^ 2 + x y + y ^ 2 = 1` and `S`, `S'` the sums of
   `(-1) ^ Tr (x ^ 3 + x)` over `F` and over these points.)
+- **Three orbits and 0: where the constant 3 stands.** `SidonThreeOrbitsAll.lean` takes the
+  set `{0} ∪ {(t, 0, 0)} ∪ {(t, 0, b t ^ 4)} ∪ {(0, s, α s ^ 2)}` (`t, s ≠ 0`), of
+  `3 · 2 ^ k - 2` elements, proves it a Sidon set in the sense of Babai and Sós under trace
+  conditions on `α` and `b` and the absence of a root of `y ^ 3 + y = (α + b) / (α + 1) ^ 3`,
+  and proves that such a pair exists for every `k ≥ 8`
+  (`SidonThreeOrbitsAll.exists_isBabaiSosSidon_pi_zmod_eight_three_orbits_of_eight_le`; the
+  existence uses the Hasse bound for elliptic curves, from cslib-frontier). For the small `k`,
+  by computation (`scripts/sidon_three_orbits_zero.py`, which also checks the sets directly):
+  the number of pairs `(α, b)` with these conditions is 0, 4, 20, 60, 322 and 1504 for
+  `k = 3, ..., 8`, and for `k = 3, 4, 5` they are exactly the pairs for which the set is a
+  Sidon set (none for `k = 3`). Together with the two families above, in `(ℤ / 8) ^ k`:
+
+  | `k` | elements | status |
+  |---|---|---|
+  | 3 | 21 = `3 (2 ^ k - 1)` | Lean (`SidonThreeOrbits.lean`); 22 is not reached by this family |
+  | 4, 5, 6, 7 | `3 · 2 ^ k - 2` = 46, 94, 190, 382 | Lean given the pair `(α, b)`; the pair by computation |
+  | `k ≥ 8` | `3 · 2 ^ k - 2` | Lean |
+
+  Without the element 0, `3 (2 ^ k - 1)` is in Lean for every odd `k`, and for even `k ≥ 4`
+  given a twist `γ`, whose existence is proved above without the Hasse bound. All of this is a
+  constant 3 on the cube root of `n`, not a gain in the exponent.
 - **All unions of three orbits, and none of four.** A complete list of the sets `T* ∪ b T* ∪ c T*`
   that are Sidon sets in the sense of Babai and Sós, up to the choice of `b` and `c` in their
   orbits: 1, 8, 42, 294 and 6204 of them for `k = 3, 4, 5, 6, 7` (0, 4, 35 and 246 of the first
@@ -797,8 +818,9 @@ bound beyond counting).
 Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_babai_sos_exact.cpp`, `scripts/sidon_babai_sos_symmetric.cpp`,
 `scripts/sidon_babai_sos_orbits.py`,
-`scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits)
-and `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family).
+`scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits),
+`scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
+`scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
 ## Sources
 
