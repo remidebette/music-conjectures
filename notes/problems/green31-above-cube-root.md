@@ -645,6 +645,47 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   and thinning a set that collides as a random one gives the cube root. The sets of full size
   in fields are those where these sums are known exactly, not only bounded.
 
+### What the proofs of the Riemann hypothesis give
+
+Two proofs of the Riemann hypothesis checked in Lean were read for methods: the one of Alpöge
+with Claude, in the shorter version of Sernau and others (its reading guide), and the manuscript
+of OpenAI for the zeta functions of all number fields (its introduction, pp. 1–6). Neither is
+refereed. Both carry to the integers the method of Stepanov for curves over a field of `Q`
+elements: a nonzero function that vanishes to order `r` at each of the `N` points, with poles of
+total degree `D`, gives `r N ≤ D`, and with `Q = r²` Bombieri gets `N ≤ Q + (2 g + 1) √Q`
+(manuscript, (1.1), (1.3), (1.9), pp. 2 and 4). For the integers the function becomes a
+nonzero integer, or a tensor, divisible by a high power of many primes, and bounded in size;
+the main terms cancel, and the square root is the balance between the multiplicity gained and
+its cost. In Alpöge's proof the multiplicity is the length `m` of a chain of theta lifts
+(theorems A, B and C of the guide and its main inequality); in the manuscript it comes from the
+Frobenius map at one auxiliary prime `q`: a digit `b` in base `q` has `b ^ m ≡ b` modulo `q`
+when `m` is a power of `q`, so a high digit can be made an exact `m`-th power without the low
+digits telling it ((1.13), (1.14), p. 5).
+
+For this note (our reading):
+
+- **No step here waited for the Riemann hypothesis.** The sets of full size in this repository
+  rest on the bound of Weil for curves over finite fields, which is the theorem that the method
+  of Stepanov proves.
+- **The obstacle is not an estimate of that kind.** As said above for the discrete logarithms,
+  a set of `c √n` elements is a Sidon set when a fourth moment of character sums is
+  `(2 - c²) |S| ² n` and not `2 |S| ² n`: the saving is in a constant, and a square-root bound
+  on each sum, however sharp its error term, does not give it. What is missing is an exact
+  count, as in the fields.
+- **The digit that is its own power is the Teichmüller digit.** In the Galois ring of `8 ^ k`
+  elements the elements with `x ^ q = x`, `q = 2 ^ k`, are the Teichmüller set; the sets built
+  on it are those of the attempts above (orbits, sections, lifting from exponent 4), and they
+  stop at the cube root or at a constant times it.
+- **Not tried: the other direction.** The method of Stepanov gives upper bounds on a number of
+  points, by a rank that increases when one passes from residues to integers ((1.11), p. 4),
+  which is how a carry appears there. Whether such an argument bounds the Sidon sets of
+  `(ℤ / 8) ^ k` below `c √n`, which would answer the question in the negative, was not examined
+  here; the searches above (8, 18, 41, 88, 189 for `k = 2, …, 6`) neither support nor exclude
+  it, since the same search misses the sets of full size of `(ℤ / 4) ^ k`.
+
+The collection that holds the manuscript has no entry on Sidon sets (its list of contents was
+searched for the word).
+
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
@@ -679,3 +720,11 @@ For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
   question on the rate).
 - G. Cohen, S. Litsyn, G. Zémor, *Binary* `B₂`*-sequences: a new upper bound*, J. Combin. Theory
   Ser. A 94 (2001), 152–155: Theorem 1, p. 155.
+- OpenAI, *The extended Riemann hypothesis for Dedekind zeta functions* (manuscript of 11
+  December 2026, in the collection `github.com/openai/math`): §1.2, pp. 1–6 (the method of
+  Stepanov carried to the integers, (1.1)–(1.14)).
+- L. Sernau and others, *GRH for Dirichlet L-functions, in Lean 4* (`github.com/lsernau/grh-lean`,
+  commit `72fead1`), after L. Alpöge with Claude: the reading guide `grh/GUIDE.md`, sections 1
+  and 2 (theorems A, B, C and the main inequality).
+- E. Bombieri, *Counting points on curves over finite fields*, Séminaire Bourbaki 1972/73,
+  Exp. 430 (1974), 234–241, as used in the manuscript above, §1.2.1.
