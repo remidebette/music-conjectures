@@ -351,6 +351,11 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    other than n itself (or its inverse), and no other step in the subgroup of c (section "One line
    outside N", "Two levels whose steps are in a good ratio").
 
+10. **Done**: `MusicConjectures/Paths/FairOrderPQRatio.lean`, theorems `fair_order_pq_of_ratio`: the
+   same when S holds n and c^j n^κ c^-j or its inverse, κ = 1, 2 or 3; and `fair_order_pq_of_power`:
+   {n, c} itself, and every set with one class in the subgroup of c, when 2 or 3 is a power of r
+   modulo p up to sign.
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -546,7 +551,7 @@ alone: the next paragraph settles it on paper. For these sets and q ≥ 5 the re
 *Two levels whose steps are in a good ratio.* The snake uses two neighbouring layers. Any two layers
 do. Call κ in ℤ/p, κ ≠ 0, a **good ratio** when ℤ/p has an order whose steps are ±1 and ±κ in turn.
 
-> **Theorem (on paper; in Lean for κ = 1 and one class on the line: `fair_order_pq_of_conj_pow`).**
+> **Theorem (on paper; in Lean for κ = 1, 2, 3 and one class on the line: `fair_order_pq_of_ratio`).**
 > Let G be non-abelian of order pq, q < p odd primes, and S a generating set whose elements outside
 > N lie on one line. If S∩N has steps (x, 0) and (x′, 0), possibly the same, and some J ≢ 0 mod q
 > has r^J x′/x good, then S has a fair traversal, whatever the classes on the line.

@@ -256,8 +256,8 @@ theorem IsPQ.exists_path_arc (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) {�
 in turn from the level `b` as a step `n'` of `S` and from the level `0` as a step `n` of `S`, up to
 inverses, with `q < 2 b`. Then `mulCayley S` has a fair traversal. -/
 theorem IsPQ.fair_of_arc (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
-    (S : Finset G) {n n' c : G} (hcS : c ∈ S) (hc : φ c ≠ 1)
-    (hSc : ∀ s ∈ S, φ s ≠ 1 → s = c ∨ s = c⁻¹) (hnS : n ∈ S) (hn : φ n = 1) (hn1 : n ≠ 1)
+    (S : Finset G) {n n' c : G} (hcΓ : c ∈ steps (S : Set G)) (hc : φ c ≠ 1)
+    (hSc : ∀ s ∈ S, φ s ≠ 1 → s = c ∨ s = c⁻¹) (hnΓ : n ∈ steps (S : Set G)) (hn : φ n = 1)
     (hnS' : n' ∈ steps (S : Set G)) (hn' : φ n' = 1) {b : ℕ} (hb : b < q) (hqb : q < 2 * b)
     {u : ℕ → G} (hu : ∀ k, φ (u k) = 1) (hinj : ∀ k < p, ∀ l < p, u k = u l → k = l)
     (hu0 : ∀ k, k + 1 < p → k % 2 = 0 →
@@ -271,9 +271,17 @@ theorem IsPQ.fair_of_arc (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 :
           (univ.filter fun i => e ∈ (P i).edges).card = k := by
   have hinv : ∀ g ∈ steps (S : Set G), g⁻¹ ∈ steps (S : Set G) := fun g hg =>
     ⟨inv_ne_one.2 hg.1, by rw [inv_inv]; exact hg.2.symm⟩
-  have hnΓ : n ∈ steps (S : Set G) := ⟨hn1, Or.inl hnS⟩
-  have hcΓ : c ∈ steps (S : Set G) := ⟨fun h1 => hc (by rw [h1, map_one]), Or.inl hcS⟩
-  refine h.fair_of_ker_nonpos hp hp2 hq2 S ⟨c, hcS, hc⟩ ⟨n, hnS, hn, hn1⟩ fun F hno hneg _ => ?_
+  have hn1 : n ≠ 1 := hnΓ.1
+  have hout : ∃ s ∈ S, φ s ≠ 1 ∧ ({s, s⁻¹} : Finset G) = {c, c⁻¹} := by
+    rcases hcΓ.2 with h1 | h1
+    · exact ⟨c, h1, hc, rfl⟩
+    · exact ⟨c⁻¹, h1, by rwa [map_inv, inv_ne_one], by rw [inv_inv, pair_comm]⟩
+  have hin : ∃ s ∈ S, φ s = 1 ∧ s ≠ 1 := by
+    rcases hnΓ.2 with h1 | h1
+    · exact ⟨n, h1, hn, hn1⟩
+    · exact ⟨n⁻¹, h1, by rw [map_inv, hn, inv_one], inv_ne_one.2 hn1⟩
+  obtain ⟨s, hsS, hs, hsc⟩ := hout
+  refine h.fair_of_ker_nonpos hp hp2 hq2 S ⟨s, hsS, hs⟩ hin fun F hno hneg _ => ?_
   obtain ⟨w, hw, hcnt⟩ := h.exists_path_arc hp hp2 hn hn1 hc hnΓ (hinv _ hnΓ) hnS' (hinv _ hnS') hcΓ
     (hinv _ hcΓ) hb hu hinj hu0 hu1
   have h1 := hno w hw
@@ -292,7 +300,8 @@ theorem IsPQ.fair_of_arc (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (hq2 :
   rw [h2] at h1
   -- the only colour outside the kernel
   have hO : outColours φ S = {({c, c⁻¹} : Finset G)} := by
-    refine Subset.antisymm (fun x hx => ?_) (singleton_subset_iff.2 (pair_mem_outColours hcS hc))
+    refine Subset.antisymm (fun x hx => ?_) (singleton_subset_iff.2
+      (hsc ▸ pair_mem_outColours hsS hs))
     obtain ⟨g, hg, -, rfl⟩ := mem_colours.1 (outColours_subset hx)
     rw [mem_singleton]
     rcases hSc g hg (map_ne_one_of_mem hx (mem_insert_self _ _)) with rfl | rfl
@@ -342,7 +351,8 @@ theorem IsPQ.fair_of_conj_pow (h : IsPQ p q φ) (hp : p.Prime) (hp2 : p ≠ 2) (
   have hcm : (c ^ (q - m))⁻¹ = c ^ m := by
     rw [inv_eq_iff_mul_eq_one, ← pow_add, show q - m + m = q by omega, h.pow_eq_one hc]
   have hst : ∀ k, (n ^ k)⁻¹ * n ^ (k + 1) = n := fun k => by rw [pow_succ]; group
-  refine h.fair_of_arc hp hp2 hq2 S hcS hc hSc hnS hn hn1 hnS' ?_ (b := q - m) (by omega) (by omega)
+  refine h.fair_of_arc hp hp2 hq2 S ⟨fun h1 => hc (by rw [h1, map_one]), Or.inl hcS⟩ hc hSc
+    ⟨hn1, Or.inl hnS⟩ hn hnS' ?_ (b := q - m) (by omega) (by omega)
     (u := fun k => n ^ k) (fun k => by rw [map_pow, hn, one_pow])
     (fun k hk l hl hkl => pow_injOn_Iio_orderOf (by rwa [hord]) (by rwa [hord]) hkl)
     (fun k _ _ => Or.inl ?_) fun k _ _ => Or.inl (hst k)
