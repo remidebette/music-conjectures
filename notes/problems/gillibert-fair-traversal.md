@@ -341,6 +341,11 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    tables found by search (section "One line outside N") and tested by the kernel;
    `TurningOrderTable.lean` proves that the test is enough.
 
+8. **Done**: `MusicConjectures/Paths/FairOrderPQConj.lean`, theorems `fair_order_pq_of_conj_all` and
+   `fair_order_pq_of_conj`: the same for every order pq, q < p odd primes, with no bound and no
+   turning order, when S holds with each of its elements c of order q a step n of order p and cnc⁻¹
+   or its inverse (section "One line outside N", "A step of N together with its conjugate").
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -488,6 +493,50 @@ For q = 3 the line holds one class (a = 1), so with the lemma every generating s
 *For q ≥ 5, what was tried.* The construction above needs three step sizes with one the
 difference of the other two, which three consecutive powers of r give only when r² + r + 1 = 0.
 Two exponents only (steps ±1 and ±r alternately) are not enough: that fails for p = 31, r = 4.
+
+*A step of N together with its conjugate: every p and q, with no turning order.* Let S hold,
+besides c and c⁻¹, two steps of N that conjugation by c carries one to the other: n = (x, 0) and
+cnc⁻¹ = (rx, 0), or its inverse. The step (rx, 0) taken at layer q − 1 leads from the coset y to
+the coset y + x, exactly as the step (x, 0) does at layer 0. So take the cosets in the order
+0, x, 2x, …, walk each whole, by c and by c⁻¹ in turn, and cross at layer q − 1 by (rx, 0) and at
+layer 0 by (x, 0): the **snake**. It is a path through the line first, with p − 1 edges in N,
+(p − 1)/2 of each of the two classes, and p(q − 1) edges of the class of c. (With one step of N
+the same walk would need the two crossings to have one size, r^(q−1) = 1.)
+
+Let N hold m classes of S and the line the class of c alone, so that each class has to get
+f = (pq − 1)/(m + 1). The path through N first by a class y has q(p − 1) edges of that class and
+q − 1 of the class of c. Give the snake the weight λ = (f − (q − 1))/((p − 1)(q − 1)), the path
+of each of the two classes of the snake the weight (f − λ(p − 1)/2)/(q(p − 1)), and that of every
+other class of N the weight f/(q(p − 1)). Each class then gets f, and the weights sum to 1
+because every path has pq − 1 edges. None is negative: f ≥ q − 1 since m ≤ (p − 1)/2, and
+λ(p − 1)/2 = (f − q + 1)/(2(q − 1)) ≤ f.
+
+> **Proposition (in Lean: `fair_order_pq_of_conj_all`, `Paths/FairOrderPQConj.lean`).** Let G be
+> non-abelian of order pq, with q < p odd primes, and S a generating set. If for every c in S
+> outside N the set S holds a step n ≠ 1 of N and also cnc⁻¹ or its inverse, the Cayley graph of S
+> has a fair traversal.
+
+When the elements of S outside N are c and c⁻¹, one such n is enough: for c⁻¹ take cnc⁻¹ and n
+(`fair_order_pq_of_conj`, which asks for one c and that S has no other element of ⟨c⟩ but 1).
+When they do not all lie in one subgroup of order q, `fair_order_pq` needs no such n.
+
+*The Lean proof, and several classes on the line.* The snake is `IsPQ.exists_path_snake`. The
+mixture (`IsPQ.fair_of_pair_sums`) is by `fair_of_dual`, so the weights above are not in it. Let F
+be a weighting of the classes whose sum along every Hamiltonian path is at most 0, X its total over
+the m classes of N and Y over the a classes of the line. The paths through N first, summed, give
+a q(p − 1) X + m(q − 1) Y ≤ 0, so X + Y ≤ 0 when Y ≤ 0. When Y > 0 they make F negative at every
+class of N, so F ≥ X at each of the two classes of a snake, and the snake of c gives
+(p − 1) X + p(q − 1) F(c) ≤ 0, hence 2X + (q − 1) F(c) ≤ 0. The sum over the a ≤ (q − 1)/2 classes
+of the line is 2a X + (q − 1) Y ≤ 0, and X + Y ≤ 0 again. One snake for each class of the line is
+thus enough, each with its own n, and no other walks of the cosets are needed.
+
+[`scripts/fair_pq_snake.py`](../../scripts/fair_pq_snake.py) builds the snake and the mixture for
+every p ≤ 2000 and 3 ≤ q ≤ 13 (1,406 cases, and 9,624 with a third class in N), and counts the
+use of every edge over all left translates in three small cases (order 21: 756 paths, each of
+the 63 edges 240 times). Not covered: the generating sets with one line in which some class c of
+the line has no step of N in S whose conjugate by c is in S up to inverse, the pair {n, c} first.
+A line with several classes of which only some have such a step is among them: the snake uses the
+class of c alone. For these sets and q ≥ 5 the rest of this section says what is known.
 
 *Turning orders found by search: every order pq below 2000.* For q ≥ 5 a turning order is found,
 and then tested from the definition alone, for every residue t of order q modulo p, for each of
