@@ -821,6 +821,27 @@ failure. There the most moves needed were 4, 5, 7, 7, 7, 7 and 11 on 16, 24, 32,
 make the way longer, so we do not expect a fixed list of cases to be enough. With one end kept fixed the looser form
 fails too.
 
+**Counting the plain rungs too. OPEN.** Let `m₁` be the number of edges of `E` in a row and `m₀` its number of other
+rungs. The statement: from any row with `m₁ > 0`, backbites at both ends, with at most `m₁ + 1` edges of `E` on the
+way, lead to a row with fewer edges of `E`, or with as many and fewer other rungs, or to a closed row with at most
+`m₁` edges of `E` and at least one, which can be opened there. As `(m₁, m₀)` then goes down in the order that compares
+`m₁` first, this too would bring every row to a row of `H`. It asks for less at each round than the looser form above.
+
+By computation it has no exception: on 18 rings of two lines, 16 to 120 notes, on rings of three lines to 72 notes and
+of four lines to 48, and on 7 more searches that change rows anywhere and not only at the ends (rings of 32 to 200
+notes). These searches look for the slowest rows; none of them is a proof. **The number of moves is not small.** When
+rows are changed only at their ends, the rows found need at most 6 moves on every ring; when they are changed
+anywhere, 5 moves on 32 notes, 6 on 48, 7 on 60, 8 on 80 and 11 on 120. The row with 11 moves (steps 2 and 13,
+`backbite_shift_elim.py examples`) shows what takes the time: one end takes the extra edge of `E`, then undoes a
+zigzag and loses one other rung at each move, and only later can an edge of `E` go. Five counts that add the two kinds
+of rungs with weights (1 and 1, 2 and 1, 3 and 1, 3 and 2, 4 and 1) also need more moves on larger rings, 9 to 12 on
+120 notes.
+
+So a list of all the situations around the two ends, for a fixed number of moves, is not expected to be complete. A
+program that asks for one neighbour or one comparison at a time closes most cases, but not those where the line of an
+end is cut into pairs of notes, each pair with a rung at both ends: there the end moves along the line two notes at a
+time and no count changes. A proof has to treat these chains, and the zigzags, as a whole.
+
 Earlier checks of the first rule, on random rows and small rings, which did not meet such rows (no script is kept):
 
 | Check | Rows tested | Failures | Max depth | Max states |
