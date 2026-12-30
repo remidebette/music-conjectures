@@ -2138,12 +2138,34 @@ one, so what is known there bounds what can be hoped for here.
   least a constant times n^(13/21) (C. Groenland, S. Longbrake, R. Steiner, J. Turcotte,
   L. Yepremyan, *Longest cycles in vertex-transitive and highly connected graphs*,
   [arXiv:2408.04618](https://arxiv.org/abs/2408.04618), Theorem 1.1, p. 2; Bull. London Math. Soc.
-  57 (2025) 2975–2990).
+  57 (2025) 2975–2990). Four preprints go further: a constant times n^(9/14) (S. Norin,
+  R. Steiner, S. Thomassé, P. Wollan, *Small hitting sets for longest paths and cycles*,
+  [arXiv:2505.08634](https://arxiv.org/abs/2505.08634), Corollary 2, p. 3); n^(2/3 − ε)
+  (M. Bucić, M. Christoph, A. Pokrovskiy, R. Steiner, *Towards the Lovász conjecture via sublinear
+  expanders*, [arXiv:2606.09742](https://arxiv.org/abs/2606.09742), Theorem 1.1, p. 2);
+  n^(1 − ε) (B. Li, A. Methuku, *A nearly linear bound for the Lovász conjecture*,
+  [arXiv:2609.38135](https://arxiv.org/abs/2609.38135), Theorem 1.2, p. 2); and a constant times
+  n, for n ≥ 3 (J. Ma, Z. Zhao, *Linear circumference in vertex-transitive graphs*,
+  [arXiv:2610.02053](https://arxiv.org/abs/2610.02053), Theorem 1.1, p. 1). A cycle through a
+  fixed share of the vertices agrees with both conjectures above: it is what Babai's conjecture
+  leaves room for.
+- **With enough neighbours, almost all the vertices**: a connected vertex-transitive graph in
+  which every vertex has d neighbours, d at least a constant times log³ n · log log n, has a cycle
+  of length (1 − o(1)) n (M. Christoph, Z. Hunter, B. Sudakov, *Thinning and sprinkling: from
+  robust sampling to almost Hamiltonicity*, [arXiv:2609.30165](https://arxiv.org/abs/2609.30165),
+  Theorem 1.8, p. 5); the preprint of Ma and Zhao has (1 − d^(−1/100)) n for d above a constant
+  (the same Theorem 1.1).
 - **Many neighbours are enough**: for each α > 0, the connected vertex-transitive graphs in which
   every vertex has at least αn neighbours have a Hamiltonian cycle once n is large
   (D. Christofides, J. Hladký, A. Máthé, *Hamilton cycles in dense vertex-transitive graphs*,
   [arXiv:1008.2193](https://arxiv.org/abs/1008.2193), Theorem 2, p. 1; J. Combin. Theory Ser. B 109
-  (2014) 34–72).
+  (2014) 34–72). For Cayley graphs, and only for them, fewer are enough: there is a constant
+  c ≥ 1/200 such that every connected Cayley graph on n vertices, n large, in which every vertex
+  has more than n^(1 − c) neighbours has a Hamiltonian cycle (B. Bedert, N. Draganić,
+  A. Müyesser, M. Pavez-Signé, *The Lovász conjecture holds for moderately dense Cayley graphs*,
+  [arXiv:2603.08675](https://arxiv.org/abs/2603.08675), Theorem 1.2, p. 2). None of these
+  reaches the graphs of this note, where a vertex has a bounded number of neighbours, and none
+  says how often each kind of edge is used.
 - **Some generating sets, for every group**: a finite group G with at least 3 elements has a
   generating set of at most log₂ |G| elements whose Cayley graph has a Hamiltonian cycle (I. Pak,
   R. Radoičić, *Hamiltonian paths in Cayley graphs*, Discrete Math. 309 (2009) 5501–5508, Theorem 1,
