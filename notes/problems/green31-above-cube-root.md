@@ -1067,6 +1067,40 @@ bound beyond counting).
   *Two fixed digits and a free one.* Inside `T + 2 A + 4 G`, with `A` a set of 2, 3 or 4
   elements of `T`, the search that removes and refills gives 17 or 18 for `k = 3` and 37 for
   `k = 4`, against 21 and 46.
+- **Is there a second equation, as for `(ℤ / 25) ^ m`?** In `(ℤ / 25) ^ m` the Teichmüller set has
+  `√n` elements, a sum is written in at most two ways, and the two ways are tied by one more
+  equation, `a² + b² + d² + e² = 0` on the residues; a set where the trace of `x²` is a fixed
+  nonzero value has no solution of it, so a constant part of the Teichmüller set is a Sidon set
+  (`MusicConjectures/Chords/SidonClocksOfTwentyFive.lean`). For `(ℤ / 8) ^ k` two things are
+  missing. The Teichmüller set has only `n ^ (1 / 3)` elements, so the starting set must have
+  `2 ^ (3 k / 2)` elements chosen in another way; and with residues of characteristic 2 an
+  equation with four plus signs is the coincidence `a + b = d + e` itself, so the rule would
+  have to count modulo 4 or 8. Tests (`scripts/sidon_sum_slices.py`), for `k` even, on the sets
+  `{x + 2 y + 4 g(x, y)}` with `x, y, g` Teichmüller elements and `(x, y)` in a set of
+  `2 ^ (3 k / 2)` pairs (the incidences of points and lines of the affine plane over the field
+  of `2 ^ (k / 2)` elements, which hold no rectangle; `2 ^ (k / 2)` orbits of the Teichmüller
+  units; a Hermitian curve; a product) and `g` a monomial `x ^ i y ^ j`:
+  - *Sums written in at most two ways.* None of 1183 sets has this for `k = 4` (at least 3 ways)
+    or `k = 6` (at least 4), and their numbers of coincidences are those of a random set of the
+    same size (`N ^ 4 / (8 n)`), so the first condition of the argument already fails.
+  - *Slices.* For `k = 8` (sets of 4096, about 2 million coincidences) the slices where the
+    trace of `β F` is a fixed value modulo 8 or 4, with `F` the element, its square or cube, or
+    `x²`, `x³`, `x⁵`, `x y`, `y²`, `y³`, have at least 0.56 times the coincidences of a random
+    subset of the same size (linear ones 4 to 8 times more, quadratic ones about twice more),
+    where a rule that works would leave none.
+  - *Why unions of orbits stop at a few.* For elements with Witt coordinates `(x, λ x², 0)` a
+    coincidence between four orbits `λ₁, …, λ₄` gives, besides `x₁ + x₂ = x₃ + x₄`, the conic
+    `(λ₁ + λ₄) x₁² + (λ₂ + λ₄) x₂² + (λ₃ + λ₄ + 1) x₃² + x₁ x₂ + x₁ x₃ + x₂ x₃ = 0` (checked on
+    4515 coincidences for `k = 4`), then one equation of degree 4. A conic over a finite field
+    always has points, and it is degenerate only when `λ₁ + λ₂ + λ₃ + λ₄ = 0`, so nothing forbids
+    a common point: each choice of four orbits has a coincidence with a probability that does
+    not go to 0.
+
+  No source checked writes the addition of three-digit Witt vectors for such sets; the nearest
+  is the hand computation of the third digits of `1 + ξ ^ a + ξ ^ b` by Ilyas and Yamada (proof of
+  Theorem 4, p. 10). On the other side, no bound below `√n` is known for these groups: the count
+  of differences, the count by classes above and the programs with two and three points all allow
+  `√n`, and the arguments that exclude exact sizes need exact values of character sums.
 - **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
   `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
   (`green31-mixing-testbed.md`). The search among unions of orbits
@@ -1118,7 +1152,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_partial_symmetry.cpp`, `scripts/sidon_slice_pattern.cpp`, `scripts/sidon_orbit_unions.cpp`,
 `scripts/sidon_check_words.py`,
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
-`scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`,
+`scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
