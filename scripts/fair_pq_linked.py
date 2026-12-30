@@ -8,6 +8,9 @@
                                                   ROUNDS exchanges from each start, 2500 by default)
   python scripts/fair_pq_linked.py bricks LO HI   the two families of the brick lemma (p = +-1 modulo 2 mu,
                                                   mu odd), for the primes LO <= p < HI: tours with no search
+  python scripts/fair_pq_linked.py grow LO HI [K] the two growth steps of the note: K linked cuts (3 by default)
+                                                  for each ratio and prime LO <= p < HI; wherever a cut has
+                                                  a seam, the block is inserted and the longer line tested
   python scripts/fair_pq_linked.py graph P Q      r of order Q modulo P: a tour of the ring, then the
                                                   Hamiltonian path of the Cayley graph of {n, c} that it
                                                   gives, checked on all P Q vertices (it has P - 1 steps n)
@@ -194,8 +197,10 @@ def tour_from(pieces, pair, partner, v):
         seq.append(cur)
 
 
-def search(p, r, rng, rounds=2500, starts=8):
-    """A linked cut for the ratio r, and its tour; None when none was found."""
+def search(p, r, rng, rounds=2500, starts=8, cut_only=False):
+    """A linked cut for the ratio r, and its tour; None when none was found.
+
+    With cut_only, the pieces of the cut and the note left out instead of the tour."""
     s, t = r, pow(r, p - 2, p)
     for start in range(starts):
         v = 1 + rng.randrange(p - 1)
@@ -234,8 +239,80 @@ def search(p, r, rng, rounds=2500, starts=8):
             if n2 <= n:
                 cut, pieces, n = trial, pieces2, n2
         if n == 1:
-            return tour_from(pieces, pair, partner, v)
+            return (pieces, v) if cut_only else tour_from(pieces, pair, partner, v)
     return None
+
+
+def seams(n, lengths_x, lengths_y, pieces, v):
+    """The places where a block can be inserted for the jump with the two lengths lengths_x.
+
+    An edge (a side of a piece) crosses a when a lies above its lower end and not above its upper
+    end. Odd length m, a even: no edge of length m crosses a. Even length e, a odd: the edges of
+    length e that cross a are the dominoes {x, x + e} for all x of one parity in [a - e, a). In both
+    cases every edge of the other length of the jump crosses a, and of the two lengths of the other
+    jump one always crosses a and the other never. Yields (a, length, parity or None, the length
+    of the other jump that does not cross)."""
+    dominoes, edges = set(), []
+    for kind, cells in pieces:
+        if kind == "domino":
+            dominoes.add((min(cells), max(cells)))
+            edges.append((min(cells), max(cells)))
+        else:
+            for i in range(4):
+                x, y = cells[i], cells[(i + 1) % 4]
+                edges.append((min(x, y), max(x, y)))
+    for length in lengths_x:
+        other = n - length
+        for a in range(2 if length % 2 else length + 1, n, 2):
+            if length % 2 and v in (a - 1, a):
+                continue
+            crosses, crossing, fine = {}, [], True
+            for lo, hi in edges:
+                c = lo < a <= hi
+                if hi - lo == length:
+                    if c:
+                        crossing.append((lo, hi))
+                elif crosses.setdefault(hi - lo, c) != c:
+                    fine = False
+                    break
+            if not fine or not crosses.get(other, True):
+                continue
+            parity = None
+            if length % 2:
+                if crossing:
+                    continue
+            else:
+                parities = {lo % 2 for lo, _ in crossing}
+                if len(parities) != 1 or any(d not in dominoes for d in crossing):
+                    continue
+                parity = parities.pop()
+                if {lo for lo, _ in crossing} != {x for x in range(a - length, a) if x % 2 == parity}:
+                    continue
+            ya, yb = lengths_y
+            ca, cb = crosses.get(ya), crosses.get(yb)
+            if ca is not None and ca == cb:
+                continue
+            keep = ya if (ca is False or cb is True or (ca is None and cb is None)) else yb
+            yield a, length, parity, keep
+
+
+def insert_block(n, pieces, v, a, length, parity):
+    """The cut of the line of n + 2 length cells with a block inserted at the seam a."""
+    def shift(x):
+        return x + 2 * length if x >= a else x
+
+    grown = []
+    for kind, cells in pieces:
+        lo, hi = min(cells), max(cells)
+        if parity is not None and kind == "domino" and hi - lo == length and lo < a <= hi:
+            grown += [("domino", [lo, lo + length]), ("domino", [lo + 2 * length, lo + 3 * length])]
+        else:
+            grown.append((kind, [shift(x) for x in cells]))
+    if parity is None:  # a brick
+        grown += [("domino", [a + k, a + k + length]) for k in range(length)]
+    else:  # two stacked rows
+        grown += [("domino", [y, y + length]) for y in range(a, a + length) if y % 2 != parity]
+    return n + 2 * length, grown, shift(v)
 
 
 def is_tour(p, seq, steps):
@@ -357,6 +434,33 @@ def main():
                 assert is_tour(p, seq, (mu,)), (p, mu)
                 count += 1
         print("primes", lo, "to", hi, ":", count, "brick tours, all checked")
+    elif command == "grow":
+        lo, hi = int(sys.argv[2]), int(sys.argv[3])
+        per_ratio = int(sys.argv[4]) if len(sys.argv) > 4 else 3
+        cuts = bricks = rows = 0
+        for p in filter(isprime, range(max(lo, 7), hi)):
+            for r in ratios(p):
+                jumps = [(min(j, p - j), p - min(j, p - j)) for j in (r, pow(r, p - 2, p))]
+                for _ in range(per_ratio):
+                    found = search(p, r, rng, rounds=1500, starts=4, cut_only=True)
+                    if found is None:
+                        continue
+                    pieces, v = found
+                    cuts += 1
+                    for x, y in ((0, 1), (1, 0)):
+                        for a, length, parity, keep in seams(p, jumps[x], jumps[y], pieces, v):
+                            n, grown, hole = insert_block(p, pieces, v, a, length, parity)
+                            assert sorted(c for _, cells in grown for c in cells) == [
+                                c for c in range(n) if c != hole], (p, r, a)
+                            pair, partner = unit_pairing(n, hole)
+                            assert classes(grown, pair) == 1, (p, r, a)
+                            assert is_tour(n, tour_from(grown, pair, partner, hole), (length, keep)), (p, r, a)
+                            if parity is None:
+                                bricks += 1
+                            else:
+                                rows += 1
+        print("primes", lo, "to", hi, ":", cuts, "linked cuts;", bricks, "bricks and", rows,
+              "pairs of rows inserted, every longer line linked and its order checked")
     elif command == "graph":
         p, q = int(sys.argv[2]), int(sys.argv[3])
         assert isprime(p) and isprime(q) and q > 3 and (p - 1) % q == 0
