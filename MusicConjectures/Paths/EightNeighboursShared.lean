@@ -5,6 +5,7 @@ public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.FewerTours
 public import MusicConjectures.Paths.TwoStepsUp
 public import MusicConjectures.Paths.OneEvenStep
+public import MusicConjectures.Paths.ZigzagTours
 
 /-!
 # Eight neighbours on a large note clock: what is left
@@ -36,13 +37,20 @@ left generate it too. If this subgroup has more than `n` classes, and 29 element
 splits (`EightSteps.OneFills`). This is `OneEvenStep.lean`. Example: the steps 2, 3, 9 and 15 on 210
 notes, with 2 and 3 classes.
 
+**`EightSteps.isHamiltonDecomposableInto_of_longLayers`** is for a step `y` with more classes than
+the subgroup of the others has: that subgroup may have 5 classes only, 4 if it is an even number, or
+3 if both numbers are odd. It must have about `6 n` elements or more, where `n` is the number of
+classes of `y`, and if `n` is even, one of the six other steps must be twice a note
+(`EightSteps.LongLayers`). This is `ZigzagTours.lean`. Example: the steps 3, 5, 9 and 12 on 150
+notes; the step 5 has 5 classes, and the subgroup of the others has 3.
+
 So one kind of case is left:
 
 **`EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`**: on a note clock of more than
 36 785 340 notes, eight steps that generate it give four Hamilton cycles, or no step has room, no
-two steps go up together, no step fills the layers of an even one alone, some step has 88 classes or
-more, and each such step *shares a class* (`EightSteps.SharesClass`): another step is a multiple of
-it, or twice another step is, or the difference of two others.
+two steps go up together, no step fills the layers of an even one alone, no step has long layers,
+some step has 88 classes or more, and each such step *shares a class* (`EightSteps.SharesClass`):
+another step is a multiple of it, or twice another step is, or the difference of two others.
 
 `EightSteps.SharedClassStatement` is that case as a statement, for a given number of notes, and
 `EightSteps.isHamiltonDecomposableInto_of_sharedClassStatement` gives all eight-neighbour graphs of
@@ -382,24 +390,48 @@ theorem isHamiltonDecomposableInto_of_oneFills [Finite A] [IsAddCyclic A] [Decid
   rw [h] at even
   exact absurd even (by decide)
 
+/-- `y` **has long layers**: it has `n` classes, and the six other steps generate a subgroup of `h`
+elements with `M` classes, not less than about `6 n`. If `n` and `M` are odd, `M ≥ 3`; if `M` is
+even, `M ≥ 4` and `n ≥ 17`; if `n` is even, `M ≥ 5` and one of the six is twice an element. -/
+def LongLayers [DecidableEq A] (S : Finset A) (y : A) : Prop :=
+  let n := (AddSubgroup.zmultiples y).index
+  let M := (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index
+  let h := Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))
+  Odd n ∧ Odd M ∧ 3 ≤ M ∧ 3 ≤ n ∧ 6 * n + 11 ≤ h ∧ 2 * n + 27 ≤ h ∨
+    Odd n ∧ Even M ∧ 4 ≤ M ∧ 17 ≤ n ∧ 6 * n ≤ h + 1 ∨
+    Even n ∧ Odd M ∧ 5 ≤ M ∧ 4 ≤ n ∧ (∃ x, x + x ∈ S \ {y, -y}) ∧ 6 * n + 5 ≤ h ∧ 2 * n + 25 ≤ h
+
+/-- **Eight neighbours on a note clock, one step has long layers**, even if there are few of them:
+this gives the four cycles. -/
+theorem isHamiltonDecomposableInto_of_longLayers [Finite A] [IsAddCyclic A] [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (long : LongLayers S y) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  obtain ⟨-, zeroL, -, cycles⟩ := rest eight zero neg hy fun h =>
+    add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy (eq_neg_iff_add_eq_zero.1 h)
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LayerStages.isHamiltonDecomposableInto_of_zigzag_group
+    (fun h => zeroL (Finset.mem_coe.1 h)) rfl (closure_insert_rest gen y) long cycles
+
 /-- **What is left on large note clocks.** The group is cyclic, with more than 36 785 340 elements,
 and the eight steps generate it. Then the graph splits into four Hamilton cycles, or no step has
-room, no two steps go up together, no step fills alone the layers of an even one, one of the steps
-has 88 classes or more, and each such step shares a class. -/
+room, no two steps go up together, no step fills alone the layers of an even one, no step has long
+layers, one of the steps has 88 classes or more, and each such step shares a class. -/
 theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic A]
     [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) (large : 36785340 < Nat.card A) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨
       (∀ y ∈ S, ¬ HasRoom S y) ∧ (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') ∧
-        (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) ∧
+        (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) ∧ (∀ y ∈ S, ¬ LongLayers S y) ∧
         (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) ∧
         ∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y := by
   have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
   refine or_iff_not_imp_left.2 fun h => ⟨fun y hy room => h
     (isHamiltonDecomposableInto_of_hasRoom eight zero neg gen hy room), fun x hx x' hx' up => h
     (isHamiltonDecomposableInto_of_goUpTogether eight zero neg gen hx hx' up), fun y hy b hb f => h
-    (isHamiltonDecomposableInto_of_oneFills eight zero neg gen hy hb f), ?_, fun y hy index =>
+    (isHamiltonDecomposableInto_of_oneFills eight zero neg gen hy hb f), fun y hy long => h
+    (isHamiltonDecomposableInto_of_longLayers eight zero neg gen hy long), ?_, fun y hy index =>
     (isHamiltonDecomposableInto_or_sharesClass eight neg gen own hy index).resolve_left h⟩
   by_contra hh
   push Not at hh
@@ -407,13 +439,13 @@ theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic
     (fun u hu => Nat.le_of_lt_succ (hh u hu)) (by omega))
 
 /-- **The statement that is left**, on a note clock of `n` notes: no step has room, no two steps go
-up together, no step fills alone the layers of an even one, some step has 88 classes or more, and
-each such step shares a class. -/
+up together, no step fills alone the layers of an even one, no step has long layers, some step has
+88 classes or more, and each such step shares a class. -/
 def SharedClassStatement (n : ℕ) : Prop :=
   ∀ S : Finset (ZMod n), S.card = 8 → 0 ∉ S → (∀ x ∈ S, -x ∈ S) →
     AddSubgroup.closure (S : Set (ZMod n)) = ⊤ →
     (∀ y ∈ S, ¬ HasRoom S y) → (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') →
-    (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) →
+    (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) → (∀ y ∈ S, ¬ LongLayers S y) →
     (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) →
     (∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y) →
     IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4
@@ -425,7 +457,7 @@ theorem isHamiltonDecomposableInto_of_sharedClassStatement {n : ℕ} (large : 36
     IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4 := by
   have : NeZero n := ⟨by omega⟩
   rcases isHamiltonDecomposableInto_or_forall_sharesClass eight zero neg gen
-    (by rwa [Nat.card_zmod]) with h | ⟨h0, h1, h2, h3, h4⟩
-  exacts [h, H S eight zero neg gen h0 h1 h2 h3 h4]
+    (by rwa [Nat.card_zmod]) with h | ⟨h0, h1, h2, h3, h4, h5⟩
+  exacts [h, H S eight zero neg gen h0 h1 h2 h3 h4 h5]
 
 end EightSteps

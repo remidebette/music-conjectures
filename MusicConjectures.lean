@@ -410,6 +410,8 @@ public import MusicConjectures.Paths.FourTours
 public import MusicConjectures.Paths.JoinTours
 public import MusicConjectures.Paths.OddThreeTours
 public import MusicConjectures.Paths.OneEvenStep
+public import MusicConjectures.Paths.Zigzag
+public import MusicConjectures.Paths.ZigzagTours
 public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.FewerTours
 public import MusicConjectures.Paths.SharedGaps

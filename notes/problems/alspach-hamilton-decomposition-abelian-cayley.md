@@ -339,9 +339,16 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     exchange more is made from the last layer back to the first, with the tour of `b`: it passes all its steps in the same direction,
     and its copies stay in one piece because `M` is odd. Example: steps 2, 3, 9, 15 on 210 notes. This settles the 40 choices above;
     59 of the 443 are left.
+  - *Few layers, but long ones* (`Zigzag.lean`, `ZigzagTours.lean`, `EightSteps.isHamiltonDecomposableInto_of_longLayers`): one cycle
+    makes nearly all the joins, in two gaps between three layers. Its edges go in the first gap and in the second one in turn, in the
+    order in which it passes them; if their number is even, its three copies stay in one piece. For a step with `n` tours over `M`
+    layers of `h` notes, this needs `h` to be about `6 n` or more, and `M ≥ 3` if `n` and `M` are odd, `M ≥ 4` and `n ≥ 17` if `M` is
+    even, or `M ≥ 5` if `n` is even, with a step among the others that is twice a note. Example: steps 3, 5, 9, 12 on 150 notes. This
+    settles 44 of the 59 choices left above; 15 of the 443 are left. In these, a zigzag would meet two layers only, or three with an
+    even number of tours, or layers that are too short.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these three kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these four kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
