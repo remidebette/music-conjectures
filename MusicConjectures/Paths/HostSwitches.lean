@@ -168,11 +168,14 @@ theorem exists_layer [Finite A] (K : AddSubgroup A) (a : A) :
 /-- **Room.** `K` is the subgroup that `c` and `d` generate. Its classes lie in rows, joined by the
 step `a`, and the rows are joined by the step `b`. The classes are large enough for `s` switched
 squares, and a step that goes round an even number of classes or of rows does not end at the
-difference of two of `0`, `±c`, `±d` (`GridRoom`, in `HostGrid.lean`). -/
+difference of two of `0`, `±c`, `±d` (`GridRoom`, in `HostGrid.lean`). A switched square cuts two
+strands of each long cycle. For the cycle of `a` they are in two rows, if there is more than one. -/
 def Room (a b c d : A) (s : ℕ) : Prop :=
   GridRoom a b (addOrderOf (a : A ⧸ AddSubgroup.closure {c, d}))
     (addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)))
-    {0, c, -c, d, -d} (Nat.card (AddSubgroup.closure {c, d})) (2 * s)
+    {0, c, -c, d, -d} (Nat.card (AddSubgroup.closure {c, d}))
+    (if addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)) = 1 then 2 * s
+      else s) (2 * s)
 
 /-- **Two steps that generate carry two others.** -/
 theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Steps c d)
@@ -367,9 +370,20 @@ theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Ste
     rw [← QuotientAddGroup.eq_zero_iff, QuotientAddGroup.mk_nsmul, hm₁, addOrderOf_nsmul_eq_zero]
   have mb : m₂ • b ∈ K' := by
     rw [← QuotientAddGroup.eq_zero_iff, QuotientAddGroup.mk_nsmul, hm₂, addOrderOf_nsmul_eq_zero]
+  have fair : Fair (circulantGraph {a, b, c, d}) κ₀ := by
+    intro i v
+    fin_cases i
+    · change ((part _ κ₀ 0).neighborSet v).encard = 2
+      rw [k0']; exact encard_neighborSet ab hS v
+    · change ((part _ κ₀ 1).neighborSet v).encard = 2
+      rw [k1']; exact encard_neighborSet ab.symm hS.symm v
+    · change ((part _ κ₀ 2).neighborSet v).encard = 2
+      rw [k2']; exact encard_neighborSet cd vT v
+    · change ((part _ κ₀ 3).neighborSet v).encard = 2
+      rw [k3']; exact encard_neighborSet cd.symm vT.symm v
   have B : Grid (circulantGraph {a, b, c, d}) κ₀ 0 1 2 3 a b m₁ m₂ i k U := by
     refine ⟨by decide, ⟨ab.left, ab.right⟩, fun u hu => ⟨away ac ad u hu, away bc bd u hu⟩, cardU,
-      lt, up, fun x hx => (up' x hx).2, fun u hu => flat u (UK u hu), ?_, ?_, ?_,
+      fair, lt, up, fun x hx => (up' x hx).2, fun u hu => flat u (UK u hu), ?_, ?_, ?_,
       fun x => flat _ ma x, fun x hx => ?_⟩
     · rintro q (rfl | rfl) x
       · rw [k2']; exact near cd (by simp [U]) (by simp [U]) (by simp [U]) (by simp [U]) vT x
@@ -393,22 +407,35 @@ theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Ste
     have h1 := Finset.card_union_le S.toFinset (S.toFinset.image (· + b))
     have h2 := Finset.card_image_le (s := S.toFinset) (f := (· + b))
     omega
+  -- the strands of a row
+  have hF' : ∀ j, ((F b).filter fun v => k v = j).card ≤
+      if m₂ = 1 then 2 * S.ncard else S.ncard := fun j => by
+    split_ifs with one
+    · exact (Finset.card_filter_le _ _).trans (hF b)
+    have next : ∀ v, k (v + b) ≠ k v := fun v h => by
+      have h1 := (k1 v (top' v)).2
+      have h2 := (k1 (v + b) (top' _)).2
+      have h3 := K'.sub_mem h2 h1
+      rw [h, show v + b - k v • b - (v - k v • b) = b by abel] at h3
+      refine one ?_
+      rwa [hm₂, AddMonoid.addOrderOf_eq_one_iff, QuotientAddGroup.eq_zero_iff]
+    have sub : (F b).filter (fun v => k v = j) ⊆ (S.toFinset.filter fun v => k v = j) ∪
+        (S.toFinset.filter fun v => ¬ k v = j).image (· + b) := by
+      intro v hv
+      simp only [F, Finset.mem_filter, Finset.mem_union, Finset.mem_image] at hv ⊢
+      obtain ⟨h | ⟨u, hu, rfl⟩, h'⟩ := hv
+      · exact Or.inl ⟨h, h'⟩
+      · exact Or.inr ⟨u, ⟨hu, fun h => next u (h'.trans h.symm)⟩, rfl⟩
+    have h1 := (Finset.card_le_card sub).trans (Finset.card_union_le _ _)
+    have h2 := Finset.card_image_le (s := S.toFinset.filter fun v => ¬ k v = j) (f := (· + b))
+    have h3 := Finset.card_filter_add_card_filter_not (s := S.toFinset) fun v => k v = j
+    rw [Set.ncard_eq_toFinset_card']
+    omega
   have wh : ∀ b, ∀ v ∉ F b, Whole (strands b S) v := fun b v hv β => by
     simp only [F, Finset.mem_union, Set.mem_toFinset, Finset.mem_image, not_or, not_exists,
       not_and] at hv
     have h2 : v - b ∉ S := fun h => hv.2 _ h (sub_add_cancel v b)
     simp [strands, hv.1, h2]
-  have fair : Fair (circulantGraph {a, b, c, d}) κ₀ := by
-    intro i v
-    fin_cases i
-    · change ((part _ κ₀ 0).neighborSet v).encard = 2
-      rw [k0']; exact encard_neighborSet ab hS v
-    · change ((part _ κ₀ 1).neighborSet v).encard = 2
-      rw [k1']; exact encard_neighborSet ab.symm hS.symm v
-    · change ((part _ κ₀ 2).neighborSet v).encard = 2
-      rw [k2']; exact encard_neighborSet cd vT v
-    · change ((part _ κ₀ 3).neighborSet v).encard = 2
-      rw [k3']; exact encard_neighborSet cd.symm vT.symm v
   have same : ∀ x y, i x = i y ∧ k x = k y → e x = e y := fun x y h => by
     simp only [e, h.1, h.2]
   have C : Core (circulantGraph {a, b, c, d}) κ₀ (part (circulantGraph {a, b, c, d}) κ₀) 0 {2, 3} a
@@ -433,7 +460,7 @@ theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Ste
     simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
     exact uniq _ s hs g hg (by simp)
   have D : (↑(insert 0 U) : Set A) = {0, c, -c, d, -d} := by simp [U]
-  obtain ⟨κ, f, o⟩ := exists_one_grid B cell (by rw [D]; exact room) (hF b) (hF a) C
+  obtain ⟨κ, f, o⟩ := exists_one_grid B cell (by rw [D]; exact room) hF' (hF a) C
     (strands_one ab one) (strands_joining ab.symm hS.symm)
     (fun e => by rw [k1']; exact strands_link ab.symm e) (strands_shape ab.symm) (wh a)
     (strands_one ab.symm two)
@@ -481,11 +508,14 @@ theorem exists_few_switches [Finite A] (st : Steps a b) (gen : AddSubgroup.closu
     obtain ⟨a', ha, S, h1, h2, h3, h4⟩ := few G' st.symm (by omega)
     exact ⟨a', b, ha, Or.inl rfl, S, h1.symm, h3, h2, h4.trans (le_max_right _ _)⟩
 
-theorem Room.mono {s t : ℕ} (h : Room a b c d t) (st : s ≤ t) : Room a b c d s :=
-  ⟨h.1.imp (fun h => ⟨h.1, h.2.imp id fun h => by omega⟩)
-      fun h => ⟨h.1, h.2.1.imp id fun h => by omega, by have := h.2.2.1; omega, h.2.2.2⟩,
-    h.2.imp (fun h => ⟨h.1, h.2.imp id fun h => by omega⟩)
-      fun h => ⟨h.1, h.2.1.imp id fun h => by omega, by have := h.2.2.1; omega, h.2.2.2⟩⟩
+theorem Room.mono {s t : ℕ} (h : Room a b c d t) (st : s ≤ t) : Room a b c d s := by
+  unfold Room at h ⊢
+  obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h
+  have w : (if addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)) = 1
+      then 2 * s else s) ≤ if addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔
+        AddSubgroup.zmultiples a)) = 1 then 2 * t else t := by split_ifs <;> omega
+  exact ⟨⟨h1.imp id fun h => by omega, h2.imp id fun h => ⟨by omega, h.2⟩⟩,
+    h3.imp id fun h => by omega, h4.imp id fun h => ⟨by omega, h.2⟩⟩
 
 theorem Room.neg_left {s : ℕ} (h : Room a b c d s) : Room (-a) b c d s := by
   unfold Room at h ⊢
@@ -494,14 +524,14 @@ theorem Room.neg_left {s : ℕ} (h : Room a b c d s) : Room (-a) b c d s := by
     rfl
   rw [key _ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)
     (by rw [AddSubgroup.zmultiples_neg]), QuotientAddGroup.mk_neg, addOrderOf_neg]
-  exact ⟨h.1.imp id fun h => ⟨h.1, h.2.1, h.2.2.1, fun u hu v hv e =>
-    h.2.2.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩, h.2⟩
+  exact ⟨⟨h.1.1, h.1.2.imp id fun h => ⟨h.1, fun u hu v hv e =>
+    h.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩⟩, h.2⟩
 
 theorem Room.neg_right {s : ℕ} (h : Room a b c d s) : Room a (-b) c d s := by
   unfold Room at h ⊢
   rw [QuotientAddGroup.mk_neg, addOrderOf_neg]
-  exact ⟨h.1, h.2.imp id fun h => ⟨h.1, h.2.1, h.2.2.1, fun u hu v hv e =>
-    h.2.2.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩⟩
+  exact ⟨h.1, h.2.1, h.2.2.imp id fun h => ⟨h.1, fun u hu v hv e =>
+    h.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩⟩
 
 /-- **Four steps, two of which generate the group.** The two others generate a subgroup whose
 classes are joined by the step `a`. If this subgroup is large enough for the numbers of tours of `a`

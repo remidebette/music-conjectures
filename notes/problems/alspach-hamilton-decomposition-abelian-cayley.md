@@ -338,8 +338,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   classes lie in `m₂` rows of `m₁`: `a` goes along a row, `b` from row to row. The subgroup must be large enough for the numbers of
   tours of `a` and `b` (the module has the bounds), and a step that goes round an even number of classes or rows must not end at the
   difference of two of `0`, `±c`, `±d`. Examples the earlier theorems leave: steps 2, 4, 5 and 16 on 240 notes, one row of two
-  classes; 8, 9, 60 and 234 on 1800 notes, two rows of three classes, where only 8 and 9 generate together and neither meets all
-  the classes.
+  classes; 4, 9, 6 and 30 on 900 notes, two rows of three classes, where only 4 and 9 generate together and neither meets all the
+  classes.
   - *Hosts*: `a` and `b` give two Hamilton cycles, `c` and `d` two cycles in each class of `K` (four neighbours, known). The cycle
     with most of the edges of step `a` trades some of them with the cycles of the classes, a square at a time, and so joins them.
     Only `2 (m₁ m₂ - 1)` squares are needed.
@@ -352,10 +352,12 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     be moved along whole strands, so this is the same argument.
   - *Rows* (`HostGrid.lean`): the cycle of `a` joins the classes of each row, one row after the other. Then the cycle of `b` joins
     the rows. The trades of the first cycle do not cut the strands of the second.
-  - *Room*: each pair of trades touches nine notes in three classes, so what is asked of `K` does not grow with `m₁` or `m₂`.
-  - *Reach*: nothing on up to 100 notes, nor in the other groups up to 72 elements. Of 3 000 choices of four steps drawn at random on
-    300, 600, 1 000 and 2 310 notes, the earlier theorems leave 131, 142, 71 and 171, and this one settles 20, 79, 56 and 150 of
-    them. With pairs `(i, j)`, `i` modulo 2 and `j` modulo 300, it settles 80 of the 148 left of 600.
+  - *Room*: each pair of trades changes the colours at seven notes in three classes, so what is asked of `K` does not grow with
+    `m₁` or `m₂`. A strand that is cut spoils three places: its own and those of its two neighbours in the cycle that is joined.
+  - *Reach*: nothing on up to 100 notes, nor in the other groups up to 72 elements. Above that it settles most of what the other
+    theorems leave, and more on larger note clocks. Of 12 000 choices of four steps drawn at random, none of which goes all round,
+    the other theorems (but for `EightNeighboursStacks.lean`) leave 22 % on 300 notes, 25 % on 600 and 34 % on 2 520; with this one
+    11 %, 8 % and 3 % are left.
   - *Not covered*: a small `K`; no two steps that generate the group, as always when three are needed; an even number of classes or
     rows with one of these differences.
 - **Eight neighbours, two pairs with two classes each** (`PairedSteps.lean`,
