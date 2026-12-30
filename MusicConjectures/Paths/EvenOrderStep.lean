@@ -5,14 +5,13 @@ public import MusicConjectures.Paths.BundleTreeAny
 public import MusicConjectures.Paths.OddOrderStep
 
 /-!
-# A step of even order and six steps in different classes
+# Three bundles modulo a step of even order
 
-* **`LiftedTours.isHamiltonDecomposableInto_of_even_step`**: `s` is an element of even order
+* **`LiftedTours.isHamiltonDecomposableInto_of_even_bundles`**: `s` is an element of even order
   `m ≥ 8` of a finite commutative group, and there are at least `3 m - 2` classes modulo its
-  multiples. Six elements, with the opposite of each, are in six different classes, none in the
-  class of 0; with `s` they generate the group. If the number of classes is odd, one or all three of
-  the pairs of opposites among the six are not doubles `a + a`. The graph splits into four Hamilton
-  cycles.
+  multiples. Three bundles of tours over the classes and the edges of `s` make a graph. If the
+  number of classes is even, or some bundle has an odd number of tours, the graph splits into four
+  Hamilton cycles. The other case, and the theorem on steps, are in `EvenOrderAnyIndex.lean`.
 
 The proof is the one for an odd order (`OddOrderStep.lean`), with one difference. A square on a
 bundle of tours joins two tours or, sometimes, splits one, so the number of squares on a bundle has
@@ -22,9 +21,6 @@ correct the parity of the bundle with the most tours, if some number of tours is
 of classes is even.
 
 * `exists_order`: which bundle comes first, and whether the last one gets one square more.
-* `isHamiltonDecomposableInto_of_even_bundles`: three bundles of tours.
-* `sum_six_steps`: over the classes, the three bundles use each of the six steps once.
-* `exists_odd_gcd`: with an odd number of classes, some bundle has an odd number of tours.
 -/
 
 @[expose] public section
@@ -209,203 +205,5 @@ theorem isHamiltonDecomposableInto_of_even_bundles [Finite A] {G : SimpleGraph A
       ext a
       simp only [mem_bases, Finset.mem_image, hE, and_assoc]
     rw [this]; exact one r
-
-section parity
-
-/-- With an odd number of classes modulo `s`, of even order: `a` is a double exactly when its
-multiple in the multiples of `s` is an even one. -/
-theorem even_iff_of_odd_index (even : Even (addOrderOf s))
-    (odd : Odd (AddSubgroup.zmultiples s).index) {a : A} {k : ℤ}
-    (h : (AddSubgroup.zmultiples s).index • a = k • s) : Even a ↔ Even k := by
-  obtain ⟨n, hn⟩ := odd
-  constructor
-  · rintro ⟨b, rfl⟩
-    obtain ⟨l, hl⟩ := AddSubgroup.mem_zmultiples_iff.1
-      ((AddSubgroup.zmultiples s).nsmul_index_mem b)
-    have : (k - (l + l)) • s = 0 := by rw [sub_smul, add_smul, hl, ← h, smul_add, sub_self]
-    have h2 : (2 : ℤ) ∣ k - (l + l) :=
-      (Int.natCast_dvd_natCast.2 (even_iff_two_dvd.1 even)).trans
-        (addOrderOf_dvd_iff_zsmul_eq_zero.2 this)
-    rw [Int.even_iff]; omega
-  · rintro ⟨j, rfl⟩
-    have : a + (n • a + n • a) = (j + j) • s := by
-      rw [← h, hn, add_smul, one_smul, two_mul, add_smul]; abel
-    refine ⟨j • s - n • a, (eq_sub_of_add_eq this).trans ?_⟩
-    rw [add_smul]; abel
-
-theorem even_add_iff (even : Even (addOrderOf s)) (odd : Odd (AddSubgroup.zmultiples s).index)
-    (a b : A) : Even (a + b) ↔ (Even a ↔ Even b) := by
-  obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 ((AddSubgroup.zmultiples s).nsmul_index_mem a)
-  obtain ⟨l, hl⟩ := AddSubgroup.mem_zmultiples_iff.1 ((AddSubgroup.zmultiples s).nsmul_index_mem b)
-  rw [even_iff_of_odd_index even odd hk.symm, even_iff_of_odd_index even odd hl.symm,
-    even_iff_of_odd_index even odd (k := k + l) (by rw [smul_add, add_smul, hk, hl]), Int.even_add]
-
-theorem even_zsmul_iff (even : Even (addOrderOf s)) (odd : Odd (AddSubgroup.zmultiples s).index)
-    (c : ℤ) : Even (c • s) ↔ Even c := by
-  rw [even_iff_of_odd_index even odd (k := (AddSubgroup.zmultiples s).index * c)
-    (by rw [mul_smul, natCast_zsmul]), Int.even_mul, Int.even_natCast]
-  simp [Nat.not_even_iff_odd.2 odd]
-
-end parity
-
-/-- **Over the classes, the three bundles use each of the six steps once**, in one direction or the
-other: so for a sum of numbers that do not depend on the direction. -/
-theorem sum_six_steps [Finite A] {L : Finset A} (six : L.card = 6)
-    (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s) (hd : 3 ≤ d)
-    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d)
-    {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s m d (p r) (c r))
-    (hG : ∀ v w, (circulantGraph (insert s (L : Set A))).Adj v w ↔
-      (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w)
-    {u : A → ℕ} (hu : ∀ x, u (-x) = u x) :
-    2 * ∑ r, ∑ i ∈ Finset.range d, u (p r (i + 1) - p r i) = d * ∑ x ∈ L, u x := by
-  classical
-  let _ : Fintype (A ⧸ AddSubgroup.zmultiples s) := Fintype.ofFinite _
-  let I : Finset ((Fin 3 × ℕ) × Bool) := (Finset.univ ×ˢ Finset.range d) ×ˢ Finset.univ
-  let f : (Fin 3 × ℕ) × Bool → (A ⧸ AddSubgroup.zmultiples s) × A := fun t =>
-    if t.2 then (cls s (p t.1.1 t.1.2), p t.1.1 (t.1.2 + 1) - p t.1.1 t.1.2)
-    else (cls s (p t.1.1 (t.1.2 + 1)), p t.1.1 t.1.2 - p t.1.1 (t.1.2 + 1))
-  let J : Finset ((A ⧸ AddSubgroup.zmultiples s) × A) := Finset.univ ×ˢ L
-  have cI : I.card = 6 * d := by simp [I]; ring
-  have cJ : J.card = 6 * d := by
-    simp only [J, Finset.card_product, Finset.card_univ, six, ← Nat.card_eq_fintype_card, hN]
-    ring
-  have d0 : (d : ℤ) ≠ 0 := by omega
-  -- a place, up to the length of the tour
-  have red : ∀ r (i : ℤ), ∃ j ∈ Finset.range d, ∃ z : ℤ, ∀ k : ℤ,
-      p r (i + k) = p r (j + k) + z • s := fun r i => by
-    refine ⟨(i % d).toNat, ?_, i / d * c r, fun k => ?_⟩
-    · have := Int.emod_lt_of_pos i (show (0 : ℤ) < d by omega)
-      have := Int.emod_nonneg i d0
-      rw [Finset.mem_range]; omega
-    · rw [Int.toNat_of_nonneg (Int.emod_nonneg _ d0), ← (T r).shift_int]
-      congr 1
-      have := Int.emod_add_ediv_mul i d; linarith
-  have sub : J ⊆ I.image f := by
-    rintro ⟨q, x⟩ hx
-    replace hx : x ∈ L := (Finset.mem_product.1 hx).2
-    obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective q
-    have x0 : x ≠ 0 := fun h => zero x hx (h ▸ zero_mem _)
-    have adj : (circulantGraph (insert s (L : Set A))).Adj a (a + x) := by
-      rw [circulantGraph_adj]
-      exact ⟨fun h => x0 (by simpa using h.symm), Or.inr (by simp [hx])⟩
-    rcases (hG _ _).1 adj with ⟨r, h⟩ | h
-    · obtain ⟨i, y, rfl⟩ := (T r).surj a
-      rw [graph_adj (T r) hd] at h
-      rcases h with h | h
-      · obtain ⟨j, hj, z, e⟩ := red r i
-        have e0 := e 0
-        have e1 := e 1
-        simp only [add_zero] at e0
-        refine Finset.mem_image.2 ⟨((r, j), true), by simpa [I] using hj, ?_⟩
-        simp only [f, ite_true, Prod.mk.injEq]
-        constructor
-        · exact cls_eq.2 ⟨z + y, by simp only [pt]; rw [e0]; module⟩
-        · simp only [pt, e0, e1] at h
-          have : x = (p r (j + 1) + z • s + y • s) - (p r j + z • s + y • s) := by
-            rw [← h]; abel
-          rw [this]; abel
-      · obtain ⟨j, hj, z, e⟩ := red r (i - 1)
-        have e0 := e 0
-        have e1 := e 1
-        simp only [add_zero] at e0
-        rw [sub_add_cancel] at e1
-        refine Finset.mem_image.2 ⟨((r, j), false), by simpa [I] using hj, ?_⟩
-        simp only [f, Bool.false_eq_true, ite_false, Prod.mk.injEq]
-        constructor
-        · exact cls_eq.2 ⟨z + y, by simp only [pt]; rw [e1]; module⟩
-        · simp only [pt, e0, e1] at h
-          have : x = (p r j + z • s + y • s) - (p r (j + 1) + z • s + y • s) := by
-            rw [← h]; abel
-          rw [this]; abel
-    · rw [circulantGraph_adj] at h
-      rcases h.2 with h | h
-      · refine absurd ?_ (zero x hx)
-        have : -x = s := by simpa using h
-        rw [← neg_neg x, this]; exact neg_mem (AddSubgroup.mem_zmultiples s)
-      · refine absurd ?_ (zero x hx)
-        have : x = s := by simpa using h
-        rw [this]; exact AddSubgroup.mem_zmultiples s
-  have im : J = I.image f :=
-    Finset.eq_of_subset_of_card_le sub (Finset.card_image_le.trans (by omega))
-  have inj : Set.InjOn f I := Finset.card_image_iff.1 (by rw [← im]; omega)
-  have e1 : ∑ t ∈ J, u t.2 = d * ∑ x ∈ L, u x := by
-    rw [Finset.sum_product]
-    dsimp only
-    rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card, hN,
-      smul_eq_mul]
-  rw [← e1, im, Finset.sum_image inj, Finset.sum_product, Finset.sum_product, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have : u (p r i - p r (i + 1)) = u (p r (i + 1) - p r i) := by rw [← hu, neg_sub]
-  simp [f, this, two_mul]
-
-/-- **An odd number of tours.** The number of classes modulo `s` is odd, and the order of `s` is
-even. If one or three of the pairs of opposite steps are not doubles, one of the three bundles has
-an odd number of tours. -/
-theorem exists_odd_gcd [Finite A] [DecidablePred (Even : A → Prop)] {L : Finset A}
-    (six : L.card = 6) (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s)
-    (even : Even (addOrderOf s)) (odd : Odd (AddSubgroup.zmultiples s).index)
-    (three : 3 ≤ (AddSubgroup.zmultiples s).index)
-    (pairs : (L.filter fun x => ¬ Even x).card % 4 = 2)
-    {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ}
-    (T : ∀ r, Tour s m (AddSubgroup.zmultiples s).index (p r) (c r))
-    (hG : ∀ v w, (circulantGraph (insert s (L : Set A))).Adj v w ↔
-      (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
-    ∃ r, Odd (Int.gcd (c r) m) := by
-  by_contra! con
-  set u : A → ℕ := fun x => if Even x then 0 else 1 with hu
-  have go : ∀ r (n : ℕ), Even (∑ i ∈ Finset.range n, u (p r (i + 1) - p r i)) ↔
-      Even (p r n - p r 0) := fun r n => by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have e : p r (n + 1 : ℕ) - p r 0 = (p r n - p r 0) + (p r (n + 1) - p r n) := by
-        push_cast; abel
-      rw [Finset.sum_range_succ, Nat.even_add, ih, e, even_add_iff even odd]
-      refine iff_congr Iff.rfl ?_
-      by_cases h : Even (p r (n + 1) - p r n) <;> simp [hu, h]
-  have all : ∀ r, Even (∑ i ∈ Finset.range (AddSubgroup.zmultiples s).index,
-      u (p r (i + 1) - p r i)) := fun r => by
-    have h := (T r).shift 0
-    rw [zero_add] at h
-    rw [go, h, add_sub_cancel_left, even_zsmul_iff even odd]
-    have h1 := con r
-    exact even_iff_two_dvd.2 ((Int.natCast_dvd_natCast.2 (even_iff_two_dvd.1 h1)).trans
-      (Int.gcd_dvd_left _ _))
-  have key := sum_six_steps six zero three rfl T hG (u := u) (fun x => by simp [hu])
-  have tot : ∑ x ∈ L, u x = (L.filter fun x => ¬ Even x).card := by
-    rw [Finset.card_filter]; exact Finset.sum_congr rfl fun x _ => by simp [hu]
-  obtain ⟨t, ht⟩ := Finset.even_sum _ (s := Finset.univ) fun r _ => all r
-  rw [ht, tot] at key
-  obtain ⟨n, hn⟩ := odd
-  generalize (L.filter fun x => ¬ Even x).card = w at *
-  obtain ⟨v, rfl⟩ : ∃ v, w = 4 * v + 2 := ⟨w / 4, by omega⟩
-  rw [hn] at key
-  have : 4 * t = 4 * (n * (2 * v + 1) + v) + 2 := by linarith [key]
-  omega
-
-/-- **A step of even order.** The six steps `L` are in six different classes modulo `s`, none of
-them the class of 0. With `s`, of even order `m ≥ 8`, they generate the group, and the multiples of
-`s` have index `3 m - 2` or more. If this index is odd, two or six of the steps are not doubles.
-The graph splits into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_even_step [Finite A] [DecidablePred (Even : A → Prop)]
-    {L : Finset A} (six : L.card = 6)
-    (neg : ∀ x ∈ L, -x ∈ L) (even : Even (addOrderOf s)) (h8 : 8 ≤ addOrderOf s)
-    (index : 3 * addOrderOf s ≤ (AddSubgroup.zmultiples s).index + 2)
-    (pairs : Even (AddSubgroup.zmultiples s).index ∨ (L.filter fun x => ¬ Even x).card % 4 = 2)
-    (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s)
-    (sep : ∀ x ∈ L, ∀ y ∈ L, x - y ∈ AddSubgroup.zmultiples s → x = y)
-    (gen : AddSubgroup.closure (insert s (L : Set A)) = ⊤) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert s (L : Set A))) 4 := by
-  obtain ⟨-, C, p, c, T, apart, hC, hG⟩ := exists_three_bundles six neg
-    (fun y => addOrderOf_dvd_iff_zsmul_eq_zero.symm) zero sep gen
-  refine isHamiltonDecomposableInto_of_even_bundles even h8 rfl index T ?_ (fun r r' hr => ?_) hG
-  · by_cases h : Even (AddSubgroup.zmultiples s).index
-    · exact Or.inl h
-    · exact Or.inr (exists_odd_gcd six zero even (Nat.not_even_iff_odd.1 h)
-        (by omega) (pairs.resolve_left h) T hG)
-  · rw [disjoint_left]
-    exact fun v w a b => apart r r' hr (hC r v w a) (hC r' v w b)
 
 end LiftedTours
