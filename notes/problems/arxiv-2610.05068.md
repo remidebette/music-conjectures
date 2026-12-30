@@ -15,7 +15,8 @@ neighbours, the paper's conjecture (proved, after an outside proof). Whether a c
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
 for graphs of any size under either of two added hypotheses, for wheels of any size and for eight families of
 graphs of any size. On any number of notes they link all rows of
-steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), on any even number of notes those of two steps that add up to half the octave (proved), and
+steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), on any even number of notes those of two steps that add up to half the octave (proved), on any
+multiple of three those of any step with a third of the octave (proved), and
 on at most 33 notes those of any two steps (proved).
 
 ## The question
@@ -306,6 +307,33 @@ less is forced.
 
 A first proof by hand counted the edges of a row between neighbouring pairs, and removed the places with three such edges one
 at a time. The Lean proof takes the longest climb instead, which needs less counting.
+
+### One step a third of the octave (`BackbiteThirdOfOctave.lean`)
+
+**On n = 3m notes, let one step be m, a third of the octave, and the other any step a: backbites link all rows**
+(`backbiteLinked_zmod_third`). So semitones and major thirds on 12 notes, and the same shape on any multiple of three.
+
+- **The graph is a ring of layers** (`Layered`). The three notes v, v + m, v + 2m make a layer. They are joined two by two
+  (**rungs**), and each is joined by the step a to one note of the layer before and one of the layer after (**rails**). When there is a row, a is
+  prime to m, and the m layers form one ring; going once round it leads t = a lines further, modulo 3.
+- **Which steps.** Up to a unit, 1 and m, and also 3 and m when m is no multiple of 3. To 33 notes the pairs of steps had their proof
+  one by one, and the general argument starts at m = 9.
+- **Blocks.** The place between two neighbouring layers is a **gap**; it is **full** in a row when its three rails are in the row. A
+  **block** is a stretch of full gaps, and it is near the first note when this note is in the last layer of the block or in the next one.
+- **Two lists of cases, for every m.** A case is a partial row: strands of named notes, with gaps between them. It is closed by a few backbites, or by a
+  case treated before, seen from another note, upside down or with its lines turned; else a question splits it (where is this note? what comes after it, or
+  before it?). A question may have no possible answer; then no row has the shape. From any row, the first list (114 cases, at most 5 backbites) gives a row with fewer
+  rungs, or whose ends are a rail apart (then a rung can be taken away), or with a full gap near its first note. The second list (1 079 cases, at
+  most 7 backbites) makes a block longer, or takes rungs away and leaves the block; it takes away no rail deep in the block, so it holds as long as five gaps are free.
+- **The last gaps: folding.** With s gaps free, fold the long block: its first and last layers stay, and a single edge that no
+  backbite may take away stands for each of its three lines (`BackbiteFold.lean`, for any graph with such forced stretches). What is left is a ring of s + 1 layers, whatever
+  the size of the block. Lists for s = 4 and s = 3, for t = 0 and t = 1 (t = 2 is the mirror image), bring the block to m − 2 gaps, and with s = 2
+  all rows with the same block are linked.
+- **Going round.** One of these last rows goes up a line, down the next and up the third: it has one more full gap. So it also belongs to the block one layer further, and
+  the rows of two neighbouring places are linked. Going round the ring links all.
+
+`scripts/backbite_layers.py` finds the lists, 5 508 cases in all; the kernel checks them in less than a minute. The rules
+(`BackbiteLayersRules.lean`, `BackbiteLayersLast.lean`) and the folding hold for layers of any number k of notes in a ring; only the lists are for k = 3.
 
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
@@ -802,6 +830,11 @@ repository's history (commit `eca7a25`).
   that is Ore's condition again (our argument, on paper). With crossings of Hamiltonian paths only, its cases
   can be replaced by ours (`BackbiteOre.lean`); what is lost is the crossing property of the larger graph.
 
+- **One step a third of the octave: ways left aside.** A longest climb, which settles the pairs of `BackbitePairs.lean`, leaves a case open
+  with three notes in a layer: the turn at the end of the climb does not decide enough of the row. One list of cases for the whole ring of the last
+  layers needs more than 12 000 questions; starting near a block needs a tenth of that. Folding the block one layer at a time works
+  too, but asks for an induction where folding it at once needs none.
+
 ## Open
 
 1. **The crossing statement.** One way: what is left is one step: with the crossing property, a path with J ≥ 7 joints is
@@ -816,7 +849,7 @@ repository's history (commit `eca7a25`).
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
    reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
    for any two steps to 33 notes (`BackbiteAnySteps.lean`), and
-   for all n when one step is half the octave (`BackbiteLadder.lean`) or the two add up to it (`BackbitePairs.lean`); the paper has steps a and 2a (Corollary 1.2).
+   for all n when one step is half the octave (`BackbiteLadder.lean`) or the two add up to it (`BackbitePairs.lean`), or when one step is a third of the octave (`BackbiteThirdOfOctave.lean`); the paper has steps a and 2a (Corollary 1.2).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
    `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
