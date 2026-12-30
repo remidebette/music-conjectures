@@ -1841,10 +1841,19 @@ theorem abelianStatementWith_quarter_of_isQuarterCore (K : Type) [AddCommGroup K
     refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
     rwa [card_image_of_injective _ e.symm.injective, Fintype.card_congr e.toEquiv]
 
+/-- Explicit core of `(3 / 25) √|K|`-Sidon groups (`(ℤ / 25) ^ m`, `m ≥ 1`). -/
+def IsTwentyFiveCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
+  ∃ m : ℕ, 1 ≤ m ∧ Nonempty (K ≃+ (Fin m → ZMod 25))
+
+/-- Explicit core of `0.02 √|K|`-Sidon groups (`(ℤ / 25) ^ m × (ℤ / 5) ^ 3`, `m ≥ 1`). -/
+def IsTwentyFiveProdCubeCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
+  ∃ m : ℕ, 1 ≤ m ∧ Nonempty (K ≃+ (Fin m → ZMod 25) × (Fin 3 → ZMod 5))
+
 /-- **Minimal open region predicate:** finite abelian groups not covered by the elementary
 thresholds, bounded rank, prime exponent, or a bounded-index subquotient in any `1`-Sidon
-(index `≤ 10000`), `(1/2)`-Sidon (index `≤ 2500`), `(1/3)`-Sidon (index `≤ 1111`), or
-`(1/4)`-Sidon (index `≤ 625`) family. -/
+(index `≤ 10000`), `(1/2)`-Sidon (index `≤ 2500`), `(1/3)`-Sidon (index `≤ 1111`),
+`(1/4)`-Sidon (index `≤ 625`), `(3/25)`-Sidon (index `≤ 144`), or `0.02`-Sidon (index `≤ 4`)
+family. -/
 def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
   562500000000 < Fintype.card G ∧
   1250 * AddMonoid.exponent G < Fintype.card G ∧
@@ -1853,22 +1862,27 @@ def IsMinimalOpen (G : Type) [AddCommGroup G] [Fintype G] : Prop :=
   ¬ HasSubquotientIn 10000 (fun K _ _ => AbelianStatementWith 1 K) G ∧
   ¬ HasSubquotientIn 2500 (fun K _ _ => AbelianStatementWith (1 / 2) K) G ∧
   ¬ HasSubquotientIn 1111 (fun K _ _ => AbelianStatementWith (1 / 3) K) G ∧
-  ¬ HasSubquotientIn 625 (fun K _ _ => AbelianStatementWith (1 / 4) K) G
+  ¬ HasSubquotientIn 625 (fun K _ _ => AbelianStatementWith (1 / 4) K) G ∧
+  ¬ HasSubquotientIn 144 (fun K _ _ => AbelianStatementWith (3 / 25) K) G ∧
+  ¬ HasSubquotientIn 4 (fun K _ _ => AbelianStatementWith 0.02 K) G
 
 /-- Any group `G` in `IsMinimalOpen` in particular has no subquotient of index `≤ 10000` in
 `IsExactCore` (`F × F`, `(ℤ/4)^m`), no subquotient of index `≤ 2500` in `IsHalfCore`
 (`(ℤ/9)^m`, `ℤ/(p^m - 1) × (ℤ/p)^m`), no subquotient of index `≤ 1111` in `IsThirdCore`
-(`ℤ/(p^m + 1) × (ℤ/p)^m`), and no subquotient of index `≤ 625` in `IsQuarterCore`
-(`(ℤ/8)^m × (ℤ/2)^m`, `(ℤ/9)^m × (ℤ/3)^(2m)`, `(ℤ/9)^m × (ℤ/3)^m × ℤ/(3^m - 1)`, the three
-unconditional genus-2 Jacobian families, and `GenJacTwo W` / `W.Point × F` with
-`|F| * |W.Point| ≤ 4 * (|W.Point| - 1)²`). -/
+(`ℤ/(p^m + 1) × (ℤ/p)^m`), no subquotient of index `≤ 625` in `IsQuarterCore`
+(`(ℤ/8)^m × (ℤ/2)^m`, `(ℤ/9)^m × (ℤ/3)^(2m)`, `(ℤ/9)^m × (ℤ/3)^m × ℤ/(3^m - 1)`, the four
+unconditional genus-2 Jacobian families, and `GenJacTwo W` / `W.Point × F` for `|F| ≥ 9`),
+no subquotient of index `≤ 144` in `IsTwentyFiveCore` (`(ℤ/25)^m`, `m ≥ 1`), and no subquotient
+of index `≤ 4` in `IsTwentyFiveProdCubeCore` (`(ℤ/25)^m × (ℤ/5)^3`, `m ≥ 1`). -/
 theorem IsMinimalOpen.not_hasSubquotientIn_cores {G : Type} [AddCommGroup G] [Fintype G]
     (hG : IsMinimalOpen G) :
     ¬ HasSubquotientIn 10000 IsExactCore G ∧
     ¬ HasSubquotientIn 2500 IsHalfCore G ∧
     ¬ HasSubquotientIn 1111 IsThirdCore G ∧
-    ¬ HasSubquotientIn 625 IsQuarterCore G := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+    ¬ HasSubquotientIn 625 IsQuarterCore G ∧
+    ¬ HasSubquotientIn 144 IsTwentyFiveCore G ∧
+    ¬ HasSubquotientIn 4 IsTwentyFiveProdCubeCore G := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
     exact hG.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_one_of_isExactCore K hKC, hidx⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
@@ -1876,7 +1890,29 @@ theorem IsMinimalOpen.not_hasSubquotientIn_cores {G : Type} [AddCommGroup G] [Fi
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
     exact hG.2.2.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_third_of_isThirdCore K hKC, hidx⟩
   · rintro ⟨H, K, _, _, f, hf, hKC, hidx⟩
-    exact hG.2.2.2.2.2.2.2 ⟨H, K, _, _, f, hf, abelianStatementWith_quarter_of_isQuarterCore K hKC, hidx⟩
+    exact hG.2.2.2.2.2.2.2.1 ⟨H, K, _, _, f, hf, abelianStatementWith_quarter_of_isQuarterCore K hKC, hidx⟩
+  · rintro ⟨H, K, _, _, f, hf, ⟨m, hm, ⟨e⟩⟩, hidx⟩
+    exact hG.2.2.2.2.2.2.2.2.1 ⟨H, K, _, _, f, hf,
+      abelianStatementWith_three_twentyfifths_of_addEquiv_pi_zmod_twentyfive hm e, hidx⟩
+  · rintro ⟨H, K, _, _, f, hf, ⟨m, hm, ⟨e⟩⟩, hidx⟩
+    have hK : AbelianStatementWith 0.02 K := by
+      classical
+      obtain ⟨S, hS, hcard⟩ := Finset.exists_isBabaiSosSidon_pi_zmod_twentyfive_prod_five_cube m hm
+      refine ⟨S.image e.symm, hS.image_of_injective e.symm e.symm.injective, ?_⟩
+      rw [card_image_of_injective _ e.symm.injective]
+      have hc : Fintype.card K = (5 ^ m) ^ 2 * 125 := by
+        rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, ZMod.card,
+          Fintype.card_fin, Fintype.card_fun, ZMod.card, Fintype.card_fin,
+          show (25 : ℕ) = 5 ^ 2 by norm_num, ← pow_mul, mul_comm 2 m, pow_mul]
+        norm_num
+      rw [hc]
+      have hcard_r : (31 : ℝ) * (5 : ℝ) ^ m ≤ (125 : ℝ) * (#S : ℝ) := by exact_mod_cast hcard
+      have hsq : (0.02 * Real.sqrt ((((5 ^ m) ^ 2 * 125 : ℕ) : ℝ))) ^ 2 ≤ (#S : ℝ) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by positivity)]
+        push_cast
+        nlinarith [pow_nonneg (show (0 : ℝ) ≤ 5 by norm_num) m]
+      exact le_of_sq_le_sq hsq (Nat.cast_nonneg _)
+    exact hG.2.2.2.2.2.2.2.2.2 ⟨H, K, _, _, f, hf, hK, hidx⟩
 
 /-- **Formal reduction of Green's Problem 31 (abelian variant):**
 if every `G : Type` satisfying `IsMinimalOpen G` satisfies `GreenSidon.AbelianStatement G`, then
@@ -1930,7 +1966,23 @@ theorem green31_reduces_to_minimal_open
       rw [show (625 : ℝ) = 25 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
     rw [hsq] at hG
     exact abelianStatementWith_iff_green.1 hG
-  refine hopen G ⟨by omega, by omega, ?_, ?_, h5, h6, h7, h8⟩
+  by_cases h9 : HasSubquotientIn 144 (fun K _ _ => AbelianStatementWith (3 / 25) K) G
+  · obtain ⟨H, K, _, _, f, hf, hK, hidx⟩ := h9
+    have hG := abelianStatementWith_of_subquotient (B := 144) (by norm_num) (by norm_num)
+      H f hf hK hidx
+    have hsq : (3 / 25 : ℝ) / Real.sqrt 144 = 0.01 := by
+      rw [show (144 : ℝ) = 12 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    rw [hsq] at hG
+    exact abelianStatementWith_iff_green.1 hG
+  by_cases h10 : HasSubquotientIn 4 (fun K _ _ => AbelianStatementWith 0.02 K) G
+  · obtain ⟨H, K, _, _, f, hf, hK, hidx⟩ := h10
+    have hG := abelianStatementWith_of_subquotient (B := 4) (by norm_num) (by norm_num)
+      H f hf hK hidx
+    have hsq : (0.02 : ℝ) / Real.sqrt 4 = 0.01 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    rw [hsq] at hG
+    exact abelianStatementWith_iff_green.1 hG
+  refine hopen G ⟨by omega, by omega, ?_, ?_, h5, h6, h7, h8, h9, h10⟩
   · intro k hk m; exact ⟨fun e => h3 ⟨k, hk, m, ⟨e⟩⟩⟩
   · intro p hp hp' hG; exact h4 ⟨p, hp, hp', hG⟩
 

@@ -920,3 +920,56 @@ with `(a, b) = (127, 186)`. Independent Python checks:
 - J. Tate, *Endomorphisms of abelian varieties over finite fields* (1966); T. Honda (1968).
 - J.-P. Serre, *Algebraic Groups and Class Fields*, Ch. V (generalized Jacobians).
 - PR #314 (`MusicConjectures/Chords/GreenSidon.lean`, 17 cases).
+
+## 22. Ceiling for `(ℤ / 25)^m × (ℤ / 5)^4`, `(ℤ / 2)^4 × (ℤ / 3)^4` fiber/symmetry checks, and `(ℤ / 8)^9..10` update
+
+1. **Exact ceiling of `((x, 0), φ(x²))` in `(ℤ / 25)^m × (ℤ / 5)^4`:**
+   - For any `ZMod 5`-linear map `φ : F →ₗ[ZMod 5] (ZMod 5)^4` and any `H₄ ⊆ (ZMod 5)^4 \ {0}`
+     with `H₄ ∩ (-H₄) = ∅`, we have `|H₄| ≤ (5⁴ - 1) / 2 = 312`.
+   - Thus `S₁ = {((x, 0), φ(x²)) : x ∈ half F, φ(x²) ∈ H₄}` has expected size
+     `(312 / 1250) · 5^m = 0.2496 · 5^m`, and a 4-sum-free subset `A₀ ⊆ ker φ ∩ half F` adds at
+     most `(1 / 4) / 1250 · 5^m = 0.0002 · 5^m`.
+   - Total ceiling is **`(312 + 0.25) / 1250 = 0.2498 · 5^m = 0.009992 √n`**, short of
+     `0.25 · 5^m = 0.01 √n` by `0.0002 · 5^m`.
+   - Chernoff/binomial tail check over the `5^(4 m)` linear maps `φ` shows random fluctuation
+     clears `0.25 · 5^m` up to `m ≤ 11` (`S₁` alone) and `m ≤ 12` (`S₁ ∪ A₀`), not as `m → ∞`.
+     Crossing `0.01` for all `m` via this route requires density `1 / 2` (rather than `1 / 4`)
+     inside `ker φ ∩ half F` in `WittFive(F)`.
+
+2. **`(ℤ / 2)^4 × (ℤ / 3)^4` (`n = 1296`, `28 ≤ max ≤ 36`) fiber & symmetry checks:**
+   - **Fiber inequalities** (`d_a = |S_a|` over `a ∈ (ℤ / 2)^4`, `m_s = ∑_a d_a d_{a+s}`,
+     `o_s ∈ {0, 1}` counting overlaps `b ∈ S_a ∩ S_{a+s}`):
+     - `m₀ - t ≤ 80`, `m_s ≤ 80 + 2 o_s` (`s ≠ 0`), `∑_{s ≠ 0} o_s ≤ 15`, and
+       `(m₀ - t) / 2 ≤ 81 - U` where `U = |⋃_a S_a| ≥ t - ∑ o_s`.
+     - Combining gives `t(t - 1) ≤ 6^k + 2^k - 2` — identical to the plain Babai–Sós counting
+       bound (`ub = 3, 6, 15, 36` for `k = 1, 2, 3, 4`). Adding the `S + S` double constraint does
+       not tighten `ub` below `36` at `k = 4`.
+   - **Exact analysis of PR #307's `28`-set:**
+     - Valid Babai–Sós, **not** strict (`22` distinct doubles out of `28`).
+     - Linear symmetry group is exactly `ℤ / 4` (cyclic shift of the 4 digits; no sign flip, no
+       reversal). Cyclic orbits have sizes `[1, 1, 2, 4, 4, 4, 4, 4, 4]` with fixed points
+       `(2, 2, 2, 2)`, `(3, 3, 3, 3)` and size-2 orbit `{(3, 0, 3, 0), (0, 3, 0, 3)}`.
+     - Fiber sizes: `d_a = [5, 2×8, 1×7]` (`m₀ = 64`, `m₀ - t = 36`, `m_s ∈ [44, 52]`,
+       `∑ o_s = 7`, `|⋃ S_a| = 22`).
+     - `2`-part Fourier coefficients `f_α = ∑_a (-1)^⟨α, a⟩ d_a` (`α ≠ 0`):
+       `[-6×4, -2×4, 0×2, 4×5]`.
+   - **Symmetry & local searches (Python):**
+     - Orbit-union greedy across `D_4` (`17`), `negacyc` (`6`), `cyc3` (`24`), `swap2` (`25`),
+       `cyc + neg2` (`6`), `rot2 + neg2` (`6`), `cyc + sw_neg` (`14`), `cyclic` (`27`).
+     - `28`-set is inclusion-maximal (`0` direct extensions); `15,552` free (non-symmetric)
+       `1..3`-out / greedy-in moves starting from `28` reached `best = 28`.
+     - Random greedy baseline in `(ℤ / 2)^k × (ℤ / 3)^k`: `k = 2 → 6` (300 trials, `ub = 6`),
+       `k = 3 → 13` (100 trials, `ub = 15`), `k = 4 → 24` (20 trials, `ub = 36`).
+
+3. **Other recent results on `main`:**
+   - PR #323 is squash-merged: `SidonReduction.IsMinimalOpen` now excludes `IsTwentyFiveCore`
+     (`3 / 25`, index `≤ 144`) and `IsTwentyFiveProdCubeCore` (`0.02`, index `≤ 4`), matching all
+     **17 cases** of `GreenSidon.abelianStatement_of`.
+   - `notes/problems/green31-above-cube-root.md` records **`2045`** in `(ℤ / 8)^9` and
+     **`3814`** in `(ℤ / 8)^10`; across `k = 6..10`, ratios `|S| / (2^k · k^(1/3))` are
+     `1.87, 1.61, 1.83, 1.92, 1.73`, tracking `(n log n)^(1/3)` with no exponent gain.
+
+## Sources (for §22)
+
+- PR #323 (`MusicConjectures/Chords/SidonReduction.lean`).
+- `notes/problems/green31-above-cube-root.md` (`2045` in `(ℤ / 8)^9`, `3814` in `(ℤ / 8)^10`).
