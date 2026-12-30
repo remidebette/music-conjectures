@@ -265,9 +265,9 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: of the choices of four steps on a note clock, none of them all round, that no earlier theorem settles, in
     random samples: 95 of 452 on 720 notes, 162 of 397 on 5 040, 17 of 91 on 30 030, 36 of 126 on 55 440, 12 of 56 on 180 180
     and 4 of 25 on 720 720.
-  - *What this way does not give*: the order 6, and fewer than `3 k - 2` classes. The next item has a part of these.
-- **Eight neighbours, one step of order 8 or more and 88 classes or more** (`EightNeighbours.lean`,
-  `EightSteps.isHamiltonDecomposableInto_of_many_classes`): the same for `y` of any order `k ≥ 8`, when its multiples have index
+  - *What this way does not give*: the order 6, and fewer than `3 k - 2` classes. The next item has a part of both.
+- **Eight neighbours, one step of order 3 or more and 88 classes or more** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_many_classes`): the same for any `y` that is not its own opposite, when its multiples have index
   88 or more. The bound does not grow with `k`. Example: steps 4, 8, 12, 89 on 2 848 notes, with `y = 89` of order 32 and
   index 89.
   - *Few exchanges on the tree* (`ManyClasses.lean`): two of the three bundles have at most 11 exchanges each between classes of
@@ -281,7 +281,13 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     from the other stacks: at most 3 (23 + 6) = 87 places are bad, hence 88 classes.
   - *Reach*, in random samples as above, of what the other theorems leave: 50 of 235 choices on 5 040 notes, 43 of 74 on 30 030,
     62 of 90 on 55 440, 33 of 44 on 180 180, 18 of 21 on 720 720, none on 720 notes.
-  - *What this way does not give*: orders of 8 or more with fewer than 88 classes and fewer than `3 k - 2`; the order 6; the order 7 with fewer than 19 classes.
+  - *What this way does not give*: orders of 8 or more with fewer than 88 classes and fewer than `3 k - 2`; the order 6 with 13
+    to 87 classes; the order 7 with fewer than 19 classes; steps that share a class modulo `y`.
+  - *The order 6* (`OrderSixColumns.lean`): no tour is left for a stack, but for the first bundle, and the tree has less room.
+    The classes reached from the path are in a row along the bundle 2, and five marks among six given classes leave room,
+    whatever the order of the six around the bundle 0 (720 orders, a check by the kernel). Example: steps 2, 6, 12, 89 on
+    534 notes, with `y = 89` of order 6 and index 89. In the samples above this settles 26 more of 357 choices on 720 notes,
+    5 of 185 on 5 040, and none on the larger ones. The orders 3, 4, 5 and 7 come from the items before.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.

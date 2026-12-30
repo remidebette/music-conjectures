@@ -3,15 +3,16 @@ module
 public import MusicConjectures.Paths.ColumnRooms
 public import MusicConjectures.Paths.FewTours
 public import MusicConjectures.Paths.OddOrderStep
+public import MusicConjectures.Paths.OrderSixColumns
 public import MusicConjectures.Paths.TowerBundles
 
 /-!
-# A step of order 8 or more, with at least 88 classes
+# A step of order 6, 8 or more, with at least 88 classes
 
-* **`LiftedTours.isHamiltonDecomposableInto_of_many_classes`**: `s` is an element of order `m ≥ 8`
-  of a finite commutative group, and there are at least 88 classes modulo its multiples. Six
-  elements, with the opposite of each, are in six different classes, none in the class of 0; with
-  `s` they generate the group. The graph splits into four Hamilton cycles.
+* **`LiftedTours.isHamiltonDecomposableInto_of_many_classes`**: `s` is an element of a finite
+  commutative group, of order `m = 6` or `m ≥ 8`, and there are at least 88 classes modulo its
+  multiples. Six elements, with the opposite of each, are in six different classes, none in the
+  class of 0; with `s` they generate the group. The graph splits into four Hamilton cycles.
 
 In `OddOrderStep.lean` and `EvenOrderAnyIndex.lean` the number of classes grows with `m`: each tour
 of a bundle but one has its own square, between its own two classes. Here two of the bundles have at
@@ -20,6 +21,9 @@ elements, and with squares of the first bundle they make a tree on the classes. 
 each bundle are joined by a stack of squares between three classes only (`TowerSquares.lean`), which
 are not in `S`, nor in the stack of another bundle. The tree makes one tour of `s`, and the stacks
 keep it.
+
+For `m = 6` no bundle but the first one needs a stack, and the tree is the one of
+`OrderSixColumns.lean`.
 
 * `exists_first_bundle`: which bundle comes first, and when one more square is needed.
 * `exists_three_apart`: three classes in a row, away from a small set.
@@ -83,6 +87,27 @@ theorem exists_first_bundle {G : Fin 3 → ℕ} (pos : ∀ r, 0 < G r) (d : ℕ)
     have t2 : τ 2 = σ 1 := congrArg σ (Equiv.swap_apply_right 1 2)
     exact ⟨τ, e, by rw [t1, t2]; exact le, he, key τ t0⟩
 
+/-- **The columns of the tree**, from `ColumnRooms.lean` or, for `m = 6`, `OrderSixColumns.lean`. -/
+theorem exists_columns_of_many {Q : Type*} [Fintype Q] [DecidableEq Q] {μ : Fin 3 → Equiv.Perm Q}
+    (round : ∀ r, Round (μ r)) (move : ∀ r q, μ r q ≠ q) {m g₁ g₂ : ℕ} (hm : m = 6 ∨ 8 ≤ m)
+    (p1 : 0 < g₁) (p2 : 0 < g₂) (hn : 30 < Fintype.card Q) (le : g₂ ≤ g₁) (h12 : g₁ ≤ 12)
+    (d1 : g₁ < 8 → g₁ = m ∨ 2 * g₁ = m ∨ 3 * g₁ = m ∨ 4 * g₁ ≤ m)
+    (d2 : g₂ < 8 → g₂ = m ∨ 2 * g₂ = m ∨ 3 * g₂ = m ∨ 4 * g₂ ≤ m) (h6 : m = 6 → g₁ ≤ 6) :
+    ∃ (K : Fin 3 → Finset Q) (q₀ : Q) (S : Finset Q), q₀ ∉ K 0 ∧
+      (⨆ r, cols (μ r) (K r)).IsTree ∧ ∑ r, (K r).card + 1 = Fintype.card Q ∧
+      (Odd (Fintype.card Q) → ∃ κ : Q → Bool,
+        (∀ r, ∀ q ∈ K r, κ q ≠ κ (μ r q)) ∧ κ q₀ = κ (μ 0 q₀)) ∧
+      (K 1).card + 1 = g₁ ∧ (K 2).card + 1 = g₂ ∧
+      (S.card + 1 = g₁ + g₂ ∧ (∀ q ∈ K 1, q ∈ S ∧ μ 1 q ∈ S) ∧ ∀ q ∈ K 2, q ∈ S ∧ μ 2 q ∈ S) ∧
+      (∃ j, 0 < j ∧ (j = 1 ∨ g₁ < 8 ∧ j * g₁ ≤ m) ∧ LabelRoom g₁ (K 1) fun q =>
+        (endsAt (μ 0) (insert q₀ (K 0)) q + endsAt (μ 0) (insert q₀ (K 0)) (μ 1 q)) / j) ∧
+      ∃ j, 0 < j ∧ (j = 1 ∨ g₂ < 8 ∧ j * g₂ ≤ m) ∧ LabelRoom g₂ (K 2) fun q =>
+        (endsAt (μ 0) (insert q₀ (K 0)) q + endsAt (μ 1) (K 1) q +
+          (endsAt (μ 0) (insert q₀ (K 0)) (μ 2 q) + endsAt (μ 1) (K 1) (μ 2 q))) / j := by
+  rcases hm with rfl | h8
+  · exact exists_columns_six round move (by have := h6 rfl; omega) (by have := h6 rfl; omega) le hn
+  · exact exists_columns round move h8 p1 p2 (by omega) (by omega) le (by omega) (by omega)
+
 /-- Three classes in a row, away from a small set. -/
 theorem exists_three_apart {Q : Type*} [Fintype Q] [DecidableEq Q] (μ : Equiv.Perm Q) {X : Finset Q}
     (h : 3 * X.card < Fintype.card Q) : ∃ p, p ∉ X ∧ μ p ∉ X ∧ μ (μ p) ∉ X := by
@@ -107,9 +132,9 @@ theorem exists_three_apart {Q : Type*} [Fintype Q] [DecidableEq Q] (μ : Equiv.P
 variable {A : Type*} [AddCommGroup A] {s : A} {m d : ℕ}
 
 set_option maxHeartbeats 1600000 in
-/-- **Three bundles modulo a step of order `m ≥ 8`**, with at least 88 classes. -/
+/-- **Three bundles modulo a step of order 6, 8 or more**, with at least 88 classes. -/
 theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : SimpleGraph A}
-    (h8 : 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 88 ≤ d)
+    (h8 : m = 6 ∨ 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 88 ≤ d)
     {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s m d (p r) (c r))
     (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
@@ -148,9 +173,9 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
   obtain ⟨u1, u2, u3, u4⟩ := ht 2
   -- the columns of the tree
   obtain ⟨K, q₀, S, n0, tree, sum, ring, c1, c2, ⟨cS, S1, S2⟩, ⟨j₁, j1, l1, r1⟩, j₂, j2, l2, r2⟩ :=
-    exists_columns (m := m) (g₁ := t 1) (g₂ := t 2) round move h8 t1 u1
-      (by omega) (by omega) g12 (fun h => by have := part 1; omega)
-      (fun h => by have := part 2; omega)
+    exists_columns_of_many (m := m) (g₁ := t 1) (g₂ := t 2) round move h8 t1 u1
+      (by omega) g12 t3 (fun h => by have := part 1; omega) (fun h => by have := part 2; omega)
+      (fun h => by have := le 1; omega)
   have l1 : j₁ * g 1 ≤ m := by
     rcases l1 with rfl | ⟨h1, h⟩
     exacts [(one_mul _).trans_le (le 1), by rwa [t4 h1] at h]
@@ -363,11 +388,12 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
     (fun v w => ?_) hν (fun r => (ones r _ (alt r)).1) ns' (fun r => (ones r _ (alt r)).2) z
   rw [hG, σ.surjective.exists]
 
-/-- **A step of order 8 or more, with many classes.** The six steps `L` are in six different classes
-modulo `s`, none of them the class of 0. With `s`, of order 8 or more, they generate the group, and
-the multiples of `s` have index 88 or more. The graph splits into four Hamilton cycles. -/
+/-- **A step of order 6, 8 or more, with many classes.** The six steps `L` are in six different
+classes modulo `s`, none of them the class of 0. With `s`, of order 6, 8 or more, they generate the
+group, and the multiples of `s` have index 88 or more. The graph splits into four Hamilton
+cycles. -/
 theorem isHamiltonDecomposableInto_of_many_classes [Finite A] {L : Finset A} (six : L.card = 6)
-    (neg : ∀ x ∈ L, -x ∈ L) (h8 : 8 ≤ addOrderOf s)
+    (neg : ∀ x ∈ L, -x ∈ L) (h8 : addOrderOf s = 6 ∨ 8 ≤ addOrderOf s)
     (index : 88 ≤ (AddSubgroup.zmultiples s).index)
     (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s)
     (sep : ∀ x ∈ L, ∀ y ∈ L, x - y ∈ AddSubgroup.zmultiples s → x = y)
