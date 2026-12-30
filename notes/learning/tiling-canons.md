@@ -97,7 +97,8 @@ of the others.
 **Idea.** On 12 pulses the rhythms that tile are the rhythms that are spectral: 29 up to a shift. That
 the two always agree is *Fuglede's conjecture*, here for a cycle. It is proved here in Lean for every
 cycle whose length has at most two different prime factors: 12, 16, 24, 36, 48, 72, 96, 144, 216 and so
-on, for lengths `p^a·q·r` with `q` and `r` odd (30, 60, 42, 105, …), and for 90, 180 and 252.
+on, for lengths `p^a·q·r` with `q` and `r` odd (30, 60, 42, 105, …), and for 90, 180 and 252 (step 8 adds
+longer ones).
 
 **Play.** Choose any rhythm of 12 pulses. Look for entries that fill the cycle, then for a spectrum.
 
@@ -105,7 +106,8 @@ on, for lengths `p^a·q·r` with `q` and `r` odd (30, 60, 42, 105, …), and for
 `SpectralPrimePower.lean`, `fugledeOnClock_twelve` and `fugledeOnClock_prime_pow_mul_prime` in
 `SpectralPrimePowerMulPrime.lean`, `fugledeOnClock_seventyTwo` in
 `SpectralPrimePowerMulPrimeSq.lean`. All p^a·q^b: S. Fan, G. Kiss, arXiv:2612.15147v1, Cor. 1.4 p. 3 (a
-preprint), and `SpectralTwoPrimes.lean`. For the direction from tiling to spectral: `SpectralCanons.lean`.
+preprint), and `SpectralTwoPrimes.lean`. For the direction from tiling to spectral,
+on every length: `CovenMeyerowitzConjecture.lean`.
 
 **Question.** The empty rhythm is left out. Why must it be?
 *Answer: with no onset it needs no frequency, so it is spectral; but it strikes nothing, so it does
@@ -162,6 +164,77 @@ table is a *weight*, and it is enough.
 **Question.** On 12 = 4·3 pulses, 0 3 6 9 leaves the remainders 0 0 0 0 by 3. Which digit is determined,
 and what is left when it is deleted?
 *Answer: the base-3 digit, always 0. What is left is 0 3 2 1 by 4: every pulse of a cycle of 4.*
+
+## Step 8. One prime larger than the rest
+
+**Idea.** Take a pulse cycle of M·q pulses, with q a prime larger than M. Lay it out as M bars of q
+pulses. The onsets of a rhythm at one place of the bar form a *strand*: read by bars, it is a small
+rhythm on a cycle of M (the Lean file calls it a `voice`; here a voice is one player of the canon).
+Take a spectral rhythm whose number of onsets is a multiple of q.
+
+1. *One spectrum for all the strands.* Sort the frequencies of the spectrum by their remainder by q:
+   q classes. A frequency is *alone* when no other one has the same remainder by M. At most M of them
+   are alone, and q is larger than M, so some class has none. Read by M, that class is a spectrum of
+   every strand.
+2. *One set of entries for all the strands.* When M has at most two different prime factors, the
+   strands with one spectrum have the same levels (step 6), and one set of entries on the cycle of M
+   fills it with any of them.
+3. *Back to the long cycle.* Voices entering at the start of these bars fill the cycle of M·q.
+
+If q does not divide the number of onsets, the rhythm can be read on the cycle of M alone. So the two
+answers agree on M·q pulses. The long cycle keeps the property of point 2, so another prime can follow.
+A finer argument, on the digits in base q, needs less: 72·q for every prime q larger than 24, and then any
+number of different primes larger than 24.
+
+**Play.** 13·12 = 156 pulses, as 12 bars of 13. For each of the 13 places choose four bars, numbered
+from 0, with the remainders 0, 1, 2 and 3 by 4: 0 1 2 3, or 4 1 10 7. Three voices play this rhythm and
+enter at bars 0, 4 and 8. Then keep one place only and tap its four bars on a cycle of 12.
+
+**Read.** G. Somlai, *Fuglede's conjecture on cyclic groups of square-free order: the case of rapidly
+growing prime factors*, [arXiv:2607.26534](https://arxiv.org/abs/2607.26534) (a preprint), Prop. 3.2
+p. 8 for point 1 and the remark p. 10 for point 2. The argument in full:
+[`../problems/fuglede-large-prime.md`](../problems/fuglede-large-prime.md), with the finer one. Lean (the
+finer argument): the outlines at the top of `SpectralDigits.lean` and `SpectralLargePrime.lean`.
+
+**Question.** In the rhythm above, one place has the bars 0 1 2 3 and another 4 1 10 7. Which spectrum do
+they share on the cycle of 12? And if one onset moves from bar 3 to bar 4, what do the three voices do?
+*Answer: 0 3 6 9. The place now has the bars 0 1 2 4, and 0 and 4 leave the same remainder by 4: in the
+cycle, three pulses are silent and three are struck twice.*
+
+## Step 9. Two tests, on every length
+
+**Idea.** Wind the pulse cycle round a *wheel* of m places: pulse p lands on place p mod m. Put one equal
+weight there for each onset. The wheel *balances* when the centre of gravity is at its centre; these are the
+arrows of step 3, for d = n/m. Take the wheels whose size is a power of one prime and divides the length.
+
+1. *The count (T1).* Multiply the primes of the wheels that balance: a prime once for each of its wheels. The
+   product must be the number of onsets.
+2. *The combinations (T2).* When wheels for different primes balance, the wheel whose size is their
+   product must balance too.
+
+A rhythm that passes both tests has entries that fill the cycle. A rhythm that fills the cycle passes both.
+The second half of that is the hard one: for (T2) it was known when the number of onsets has at most two
+prime factors, then two preprints of 2026 proved it for every length, and it is proved in Lean here. It gives
+every such rhythm a spectrum, and one spectrum to all the rhythms that fill the cycle with the same entries.
+
+**Play.** On 12 pulses, 0 1 2 6 7 8 with two voices, entering at 0 and 3: every pulse once. Now play the
+onset 8 on pulse 5 instead, in both voices. Each time round, pulse 5 is struck twice and pulse 11 is silent.
+Then 72 pulses: Vuza's canon, 0 8 10 18 26 64 with twelve voices entering at 0 3 6 12 23 27 36 42 47 48 51 71.
+
+**Read.** CM Thms A, B1 and B2 p. 2; Ł Thm 1.5 p. 3. For every length: W. Hu, C. Li, C. Wang, E. Wang, J. Wu, F. Zhu,
+[arXiv:2609.14026](https://arxiv.org/abs/2609.14026), Thm 1.1 p. 2, and P. Prajapati,
+[arXiv:2609.22280](https://arxiv.org/abs/2609.22280), Thm 1 p. 1 (preprints). The argument in full:
+[`../problems/coven-meyerowitz-t2.md`](../problems/coven-meyerowitz-t2.md). Lean:
+`satisfiesT2_of_isTiling` and `exists_forall_isSpectralPair_of_isTiling` in `CovenMeyerowitzConjecture.lean`.
+
+**Question.** For 0 1 2 5 6 7 on 12 pulses, which of the wheels of 2, 4 and 3 balance? Which test fails? And can
+other entries, or more voices, repair the canon?
+*Answer: 2 and 3 balance and 4 does not. The count is right, 2 · 3 = 6 onsets. The wheel of 6 carries
+2 2 1 0 0 1 on its places and does not balance, so the second test fails, and no entries at all fill the cycle.*
+
+**Question.** The rhythm 0 1 5 6 7 11 also fills 12 pulses with entries 0 and 3. Its onsets are not those of
+0 1 2 6 7 8. Which spectrum do the two share?
+*Answer: 0 3 4 7 8 11.*
 
 ## What stays open
 

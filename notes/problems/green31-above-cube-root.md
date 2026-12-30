@@ -1,0 +1,989 @@
+# Sidon sets above the cube root: a pairing coordinate, groups of odd order, and what resists
+
+Companion to `green31-sidon-plan.md` and `green31-mixing-testbed.md`.
+Checks: `scripts/sidon_pairing_check.py` (every set below, on small groups) and
+`scripts/sidon_w3_orbits.cpp`.
+
+A **Sidon set** here is one in the sense of Babai and Sós: a sum `a + b` determines the pair
+`{a, b}`, except that two doubles `a + a = c + c` may agree. Every finite group of order `n` has
+one of about `n ^ (1/3)` elements (Babai and Sós, by a greedy choice), and Green's problem 31 asks
+for `c √n` in every finite abelian group. This note is about the step in between: an exponent
+above `1/3`.
+
+## Summary
+
+- **Pairing coordinate.** If `X` and `Y` are Sidon sets in `K` and `H`, the product `X × Y` is not
+  one in `K × H`: `(x, y) + (x', y') = (x, y') + (x', y)`. A third coordinate that tells the two
+  sides apart repairs it: the points `(x, y, i(x) j(y))` in `K × H × F`, with `F` a finite field and
+  `i`, `j` injective, form a Sidon set of `|X| |Y|` elements (theorem 1; when `K` or `H` has even
+  order and `F` odd characteristic, one of the maps must also avoid opposite pairs).
+- **Every abelian group of odd order `n`** has a Sidon set of at least `n ^ 0.3409 / 18` elements
+  (theorem 2). The exponent is `0.34095…`, above `1/3 = 0.33333…`.
+- **`(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`**, the family of the mixing note, has a Sidon set of
+  `2 ^ m · 3 ^ (⌈2 m / 3⌉ - 1)` elements for every `m`: exponent `0.398` in the limit, above the
+  cube root for `m = 2` and from `m = 4` on. The searches of that note are larger for `m ≤ 3` (28 and 105 against
+  12 and 24); this is a construction for every `m`.
+- **Even order is not done.** For `(ℤ / 8) ^ k` and for `(ℤ / 4) ^ k × (ℤ / 2) ^ k` every method
+  we have gives `2 ^ k = n ^ (1/3)` exactly. These two families are the obstacle to an exponent
+  above `1/3` for all finite abelian groups. (In between, for `(ℤ / 4) ^ a × (ℤ / 2) ^ b` on the
+  strip `1.75 a < b < 2.25 a` with `a = 4 t`, `MusicConjectures/Chords/SidonHermitian.lean` now
+  proves `n ^ (13 / 32) = n ^ 0.40625`, strictly beating the `2`-torsion bound `n ^ (3 / 8)`; see
+  [`green31-exotic-directions.md`](green31-exotic-directions.md).)
+- **A logarithm for every abelian group** (Theorem 3 below): every finite abelian group of order
+  `n ≥ 2` has a Sidon set of at least `c (n log n) ^ (1/3)` elements, `c > 0` an absolute constant
+  (the Lean proof gives `1 / (165888 e)` for `n ≥ 65536 ^ 60`). The idea is that of Ajtai, Komlós and Szemerédi for the integers,
+  run in a group with the theorem of Duke, Lefmann and Rödl. The exponent stays `1/3`, and the
+  proof builds no set: every explicit construction here still gives `2 ^ k` for `(ℤ / 8) ^ k`.
+
+Theorem 3 is proved on paper, given the cited theorem on hypergraphs; a second reading, given
+this note and the statement of that theorem, found no error. It is in Lean, with the theorem on
+hypergraphs proved there too for edges of 4 vertices: every finite abelian group of order
+`n ≥ 65536 ^ 60` has a Sidon set of at least `(1 / (165888 e)) (n log n) ^ (1/3)` elements
+(`Finset.exists_isBabaiSosSidon_mul_log_le_of_card`, `MusicConjectures/Chords/SidonLogProved.lean`).
+
+Theorems 1 and 2 are proved below on paper and checked by computer on small groups. A second
+reading, given only this note and its script, found no error in the proofs. Theorem 1 is in Lean
+(`MusicConjectures/Chords/SidonPairing.lean`, with the mixed family stated for fields). Theorem 2 is
+in Lean with a smaller exponent, `n ^ 672 ≤ 9 ^ 1288 * 4 ^ 1000 * |S| ^ 2000`, that is
+`|S| ≥ n ^ 0.336 / 9` (`MusicConjectures/Chords/SidonOddOrder.lean`, on the intervals of
+`MusicConjectures/Chords/SidonInterval.lean`): there the pairing uses one size of field only.
+
+Neither theorem was found in the literature. The lower bound quoted for a general group is still
+the cube root of Babai and Sós, with the constants of Godsil and Imrich (J. Byrne, M. Tait, *New
+constructions and bounds for nonabelian Sidon sets with applications to Turán-type problems*,
+[arXiv:2509.07750](https://arxiv.org/abs/2509.07750), Theorem 1 and the lines after it, p. 2), and
+whether `c √n` holds in every finite group is asked there as an open question (Section 8,
+Question 1, for `k = 2`). The same paper notes (p. 5) that a product of two of its nonabelian sets
+is again one, which fails for Sidon sets of abelian groups: `(a, b) + (a', b') = (a, b') + (a', b)`.
+The constructions in products of groups of D. Ruiz and C. Trujillo
+(*Construction of `B_h[g]` sets in product of groups*,
+[arXiv:1302.0071](https://arxiv.org/abs/1302.0071)) are the points `(x, x ^ 2, …, x ^ h)` over one
+field (Theorem 1, p. 3), the digits of an interval in a base (Theorem 2, p. 5, the box used here),
+images under homomorphisms (Lemma 1, p. 6, Theorem 3, p. 7) and the points
+`(i, log_β (a - α ^ i))` of `ℤ/(q - 1) × ℤ/(q - 1)` (Proposition 1, p. 7), where the logarithm
+turns a product inside one field into a sum: none takes two Sidon sets and combines them through a
+product coordinate.
+
+**Sizes.** The gain is in the exponent only, and it shows at sizes far beyond any group one meets.
+For an abelian group of odd order, C. D. Godsil and W. Imrich (*Embedding graphs in Cayley
+graphs*, Graphs and Combinatorics 3 (1987), Theorem 3.1, p. 42) find a Sidon set of `k` elements
+as soon as `n ≥ (1/2 + 1/(2 k)) k ^ 3`, that is about `1.26 n ^ (1/3)` elements. Theorem 2 as
+stated, `n ^ 0.34095 / 18`, is larger than that only for `n` above about `10 ^ 178` (`10 ^ 138`
+with the constant `1/9` of its proof), and the Lean statement `n ^ 0.336 / 9` only above about
+`10 ^ 395`. Below these sizes their cube root bound is the larger one.
+
+## Theorem 1: the pairing coordinate
+
+Let `K`, `H`, `M` be abelian groups, `X ⊆ K` and `Y ⊆ H` Sidon sets, and `β : X × Y → M` a map
+such that
+
+1. `β(x, y) + β(x', y') ≠ β(x, y') + β(x', y)` whenever `x ≠ x'` and `y ≠ y'`;
+2. `β(x, y) + β(x, y') ≠ β(x', y) + β(x', y')` whenever `y ≠ y'`, `x ≠ x'` and `2 x = 2 x'`;
+3. `β(x, y) + β(x', y) ≠ β(x, y') + β(x', y')` whenever `x ≠ x'`, `y ≠ y'` and `2 y = 2 y'`.
+
+Then `S = {(x, y, β(x, y))}` is a Sidon set of `|X| |Y|` elements in `K × H × M`.
+
+*Proof.* Let `p₁ + p₂ = p₃ + p₄` in `S`, with `pᵢ = (xᵢ, yᵢ, β(xᵢ, yᵢ))`. In `K`, either
+`{x₁, x₂} = {x₃, x₄}`, or `x₁ = x₂`, `x₃ = x₄` and `x₁ ≠ x₃` (then `2 x₁ = 2 x₃`); the same in `H`.
+
+- Both pairs agree. Then `{p₃, p₄}` is `{p₁, p₂}`, or it is `{(x₁, y₂), (x₂, y₁)}` with the two
+  `y` exchanged. In the second case the third coordinates give equality in 1, so `x₁ = x₂` or
+  `y₁ = y₂`, and the pair is again `{p₁, p₂}`.
+- Doubles in `K`, pairs agree in `H`: the four points are `(x, y₁), (x, y₂), (x', y₁), (x', y₂)`
+  with `x ≠ x'`, `2 x = 2 x'`. By 2, `y₁ = y₂`, so `p₁ = p₂` and `p₃ = p₄`, which is allowed.
+- Pairs agree in `K`, doubles in `H`: the same with 3.
+- Doubles in both: `p₁ = p₂` and `p₃ = p₄`. ∎
+
+**The usual choice.** Let `M` be the additive group of a finite field `F`, and
+`β(x, y) = i(x) j(y)` with `i : X → F` and `j : Y → F` injective. Condition 1 holds:
+the difference of the two sides is `(i(x) - i(x')) (j(y) - j(y'))`.
+
+- If `|K|` and `|H|` are odd, 2 and 3 are empty. One needs `|X| ≤ |F|` and `|Y| ≤ |F|`.
+- If `F` has characteristic 2, conditions 2 and 3 are condition 1.
+- If `|K|` is even and `F` has odd characteristic, 2 reads `(i(x) - i(x')) (j(y) + j(y')) ≠ 0`:
+  the image of `j` must hold no pair `{z, -z}` with `z ≠ 0`, so `|Y| ≤ (|F| + 1) / 2`. The check
+  script shows a collision when this is dropped. If `|H|` is even the same condition falls on
+  `i`, by 3, and on both maps if both orders are even.
+
+So a group that contains `K × H × F` gets `|X| |Y|` elements, at the price of the factor `F`,
+whose order must be at least `max(|X|, |Y|)`. With `|X| = √|K|`, `|Y| = √|H|` and
+`|F| = |X| = |Y|` this is `n ^ (2/5)`: for instance `{(x, x², y, y², x y)}` in `F ^ 5`, `F` of odd order.
+
+**Why it does not reach `√n`.** The factor `F` only tells pairs apart; its own order is lost.
+With `r` factors instead of two, one field coordinate per pair of factors is needed, and the
+exponent falls back towards `1/3`.
+
+## Theorem 2: odd order
+
+Two tools from the repository:
+
+- **Box** (`Finset.exists_isBabaiSosSidon_pi_zmod`). In `ℤ / d₁ × … × ℤ / d_k` the vectors with
+  entries below `Lᵢ = ⌈dᵢ / 2⌉` add without wrapping, so a Sidon set of integers below
+  `N = L₁ ⋯ L_k`, written in mixed radix, is a Sidon set of the group; there is one of at least
+  `√N / 2` elements (`Nat.exists_isSidon_subset_range`).
+- **Field** (`ParabolaSidon`). `{(y, y²)}` in `F × F`, `F` a finite field of odd order.
+
+For odd `d ≥ 5`, `(d + 1) / 2 ≥ d ^ θ` with `θ = log 3 / log 5 = 0.6826…` (equality at `d = 5`,
+and `log((d + 1) / 2) / log d` increases). For odd `d ≥ 9` the same holds with
+`θ' = log 5 / log 9 = 0.7325…`. For `d = 3` the box gives only `2 = 3 ^ 0.6309…`, below the
+`3 ^ (2/3)` that the cube root needs: **the factors `ℤ / 3` are the only obstacle in odd order.**
+
+Let `G` have odd order `n`. Write it as a product of cyclic groups of prime power order, `a` of
+them equal to `ℤ / 3`, and let `C` be the list of the factors of order prime to 3 (each at least
+5). A factor `ℤ / 3` and a factor `ℤ / c` of `C` are together the cyclic group `ℤ / 3c`.
+
+**Case A: `a ≤ |C|`.** Merge every `ℤ / 3` with a factor of `C`. All cyclic factors are now odd
+and at least 5, and the box gives `|S| ≥ √N / 2 ≥ n ^ (θ / 2) / 2 = n ^ 0.3413 / 2`.
+
+**Case B: `a > |C|`.** Merge `|C|` of them. Then `G = (ℤ / 3) ^ a' × K` with `a' ≥ 1`, where every
+cyclic factor of `K` is an odd multiple of 3, at least 9. Put `h = 3 ^ a'`, `k = |K|`,
+`β = θ' / 2 = 0.36624…`; the box gives a Sidon set `X₀ ⊆ K` with `|X₀| ≥ k ^ β / 2`. Three sets:
+
+- **E** (box everywhere): at least `2 ^ (a' / 2) k ^ β / 2` elements.
+- **F** (field alone): `3 ^ ⌊a' / 2⌋` elements, in `(ℤ / 3) ^ (2 ⌊a' / 2⌋) = F × F`.
+- **P** (pairing): split `(ℤ / 3) ^ a' ⊇ (ℤ / 3) ^ (2 u) × (ℤ / 3) ^ c` with `u ≤ c`; take
+  `Y = {(y, y²)}` in `F_{3^u} × F_{3^u}`, `M = F_{3^c}`, and `X ⊆ X₀` with
+  `|X| = min(|X₀|, 3 ^ c)`. Theorem 1 gives `|X| 3 ^ u` elements.
+
+With `h = n ^ t` and `x = β (1 - t)`, the exponents are, up to the constants,
+
+```
+E(t) = 0.31546 t + x          (0.31546 = log 2 / (2 log 3))
+F(t) = t / 2
+P(t) = (t + x) / 2            when t / 3 ≤ x ≤ t   (c = x, u = (t - x) / 2)
+P(t) = x + t / 3              when x ≤ t / 3       (c = u = t / 3)
+```
+
+When `x > t`, `t` is below `0.268` and `E` alone is above `0.352`. `E` decreases and `P` increases; they cross at `t* = β / (1 + β - log 2 / log 3) = 0.4981`, where
+both are `η = 0.34095…`. For `t ≤ t*`, `E ≥ η`; for `t* ≤ t ≤ 0.5235`, `P ≥ η`; beyond,
+`max(P, F) ≥ 0.3436`. Rounding `u` and `c` down to integers costs at most a factor 9 in `P` (the factor 2 of `X₀` is
+absorbed there, since `min(|X₀|, 3 ^ c)` loses at most a factor 3), `E` loses a factor 2 and `F` a
+factor `√3`. So in every case `|S| ≥ n ^ 0.3409 / 9`, and in particular
+
+```
+|S| ≥ n ^ 0.3409 / 18.
+```
+
+**Remarks.**
+
+- Without the pairing set `P`, the best of `E` and `F` falls to `0.3325` near `t = 0.665`, just
+  below `1/3`. The pairing coordinate is what takes odd order over the cube root.
+- The exponent is not optimised. `K` was treated by the box alone, although `(ℤ / 9) ^ m` has a
+  set of `(3 ^ m + 1) / 2` elements (`SidonClocksOfNine`) and every `(ℤ / p) ^ (2 m)` has `p ^ m`.
+- The worst case of the proof is `(ℤ / 3) ^ (2 b) × (ℤ / 9) ^ b`.
+
+## The mixed family `(ℤ / 2) ^ (2 m) × (ℤ / 3) ^ (2 m)`
+
+Take `X = {(a, a³)}` in `F_{2^m} × F_{2^m}` (`2 ^ m` elements), `u = ⌈2 m / 3⌉ - 1`,
+`Y = {(y, y²)}` in `F_{3^u} × F_{3^u}`, and `M = F_{3^c}` with `c = 2 m - 2 u`. Since `3 u < 2 m`,
+`3 ^ u ≤ 3 ^ (c - 1) ≤ (3 ^ c + 1) / 2`, and `2 ^ m ≤ 3 ^ c`; `j` is chosen without opposite
+pairs. Theorem 1 gives a Sidon set of
+
+```
+2 ^ m · 3 ^ (⌈2 m / 3⌉ - 1)
+```
+
+elements: 12, 24, 144, 864, 1728 for `m = 2, …, 6`, against `n ^ (1/3)` = 11, 36, 119, 392, 1296.
+The exponent tends to `log(2 · 3 ^ (2/3)) / log 36 = 0.3978`. The same recipe gives
+`(ℤ / 6) ^ k` the exponent `0.3978` in the limit (for odd `k`, after dropping one factor `ℤ / 2`
+and one factor `ℤ / 3`).
+
+## What resists: `(ℤ / 8) ^ k` and `(ℤ / 4) ^ k × (ℤ / 2) ^ k`
+
+In `(ℤ / 8) ^ k`, with `n = 8 ^ k` and `√n = 2 ^ (1.5 k)`:
+
+| Method | Size |
+| --- | --- |
+| Greedy | about `2 ^ k` |
+| Box `{0, 1, 2, 3} ^ k` | `2 ^ k / 2` |
+| Quotient `(ℤ / 4) ^ k`, or subgroup `2 G ≅ (ℤ / 4) ^ k` | `2 ^ k` |
+| Teichmüller set of the Galois ring of `8 ^ k` elements | `2 ^ k` |
+| Two-orbit set `T* ∪ 5 T* ∪ {0}` (`SidonTwoOrbits.lean`) | **`2 · 2 ^ k - 1`** |
+| Quadratic polynomials in the group `1 + t F_q[t] / t⁵ ≅ (ℤ / 8) ^ k × (ℤ / 2) ^ k`, cut to one coset | about `2 ^ k / 2` |
+| Pairing inside `(ℤ / 8) ^ k` | at most `2 ^ (6 k / 7)` |
+
+All stop at exponent `1/3` (`n ^ (1/3) = 2 ^ k`). The same happens in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`
+(quotient `(ℤ / 4) ^ k`, subgroup `(ℤ / 2) ^ (2 k)`, pairing: `2 ^ k` each; two-orbit set
+`{(τ t, 0)} ∪ {(τ t, t)}` in `SidonTwoOrbits.lean`: **`2 · 2 ^ k - 1`**), and near these:
+`(ℤ / 8) ^ c × (ℤ / 2) ^ a`
+with `a` small against `c` (below: exponent `(1 + β) / (3 + β)` for `a = β c`), or `a` close to
+`3 c`. A few more factors `ℤ / 4` or the right number of
+`ℤ / 2` lift the exponent; these families themselves do not move.
+
+What was tried for `(ℤ / 8) ^ k = W₃(F_q)`, `q = 2 ^ k`, without result:
+
+- **Fibres over `G / 2G`.** One needs `√q` Sidon sets in `(ℤ / 4) ^ k` with pairwise disjoint
+  differences and `q ^ (3/4)` elements each. Every family built from additive sections over
+  subspaces, from multiples `u T` of the Teichmüller set, or from a pairing into a Galois ring has
+  total size at most about `q`.
+- **Sections `(a, b, φ(a, b))`.** Two full curves `b = b₀`, `b = b₁` always collide in `q / 2`
+  places, and for a family of curves the collisions are as many as for a random set, which
+  deletion brings back to `q`.
+- **Unions of orbits of the Teichmüller units.** At most 2 orbits for `q = 8` and `q = 16`
+  (exhaustive, `sidon_w3_orbits.cpp`): `2 (q - 1)` elements.
+
+More attempts, with the same outcome (checks: `scripts/sidon_even_core_check.py`):
+
+- **A larger group with a Sidon set of full size.** If `G` is a subgroup of index `I` of a group
+  `U` that has a Sidon set `S`, one coset of `G` holds at least `|S| / I` elements of `S`, and
+  moving it into `G` gives a Sidon set of `G`. With `|S|` about `√|U|` this passes the cube root
+  of `|G|` exactly when `I < |G| ^ (1/3)`. For `G = (ℤ / 8) ^ k` inside
+  `U = 1 + t F_q[t] / t⁵ ≅ (ℤ / 8) ^ k × (ℤ / 2) ^ k`, with `S` the `(q² - q) / 2` irreducible
+  monic quadratics, the index is `q = |G| ^ (1/3)`: equality, and nothing is gained. It is not a
+  matter of choosing the subgroup: the subgroups of `U` isomorphic to `(ℤ / 8) ^ k` are the
+  kernels of `u ↦ M(a₃ + a₁ a₂ + a₁³) + L(a₁)`, for `u = 1 + a₁ t + a₂ t² + a₃ t³ + a₄ t⁴`, `M`
+  and `L` additive and `M` invertible, and each of their cosets holds at most `q - 1` of the
+  quadratics (one for each value of `a₁ ≠ 0`). An overgroup of index below `q ^ (1 - δ)` with a
+  Sidon set of full size would be enough; none was found.
+  The same count does give the groups in between: `(ℤ / 8) ^ k × (ℤ / 2) ^ b`, `0 ≤ b ≤ k`, has
+  a Sidon set of at least `(q² - q) / 2 ^ (k - b + 1)` elements, about `2 ^ (k + b - 1)`, which is
+  above its cube root `2 ^ (k + b / 3)` as soon as `b ≥ 2`, by a factor `2 ^ (2 b / 3 - 1)`. For
+  `b = β k` the exponent is `(1 + β) / (3 + β)`: above `1/3` for every `β > 0`, and `1/3` at
+  `β = 0`.
+- **Cubes in the Galois ring.** In `R × R`, `R` the Galois ring of `8 ^ k` elements, the points
+  `(x, x³)` are `q³ = √|R × R|` in number, and for `x + y = u + v` the cubes agree,
+  `x³ + y³ = u³ + v³`, exactly when `(x + y)(u - x)(v - x) = 0`. Four points in one class modulo
+  2 always satisfy it, so in each class the points must come from a Sidon set of
+  `(ℤ / 4) ^ k`: at most about `q` of the `q²`, and `q²` in all, the cube root again. Changing
+  the second coordinate inside a class leads to the family `(ℤ / 4) ^ k × (ℤ / 2) ^ k`, which is
+  why the two families go together.
+- **Graphs of functions.** No function `ℤ / 4 → ℤ / 4` or `ℤ / 8 → ℤ / 8` has a graph that is a
+  Sidon set (exhaustive), in contrast with `x ↦ x³` on a field of characteristic 2.
+
+- **Sets of `√n` elements with a formula.** For `k = 2 m`, `r = 2 ^ m`, take `x` in `F_q` and `t`
+  in the subfield `F_r`: `r³ = √n` points of `W₃(F_q)`. In the set `(x, ω t, 0)`, `ω` outside
+  `F_r`, the sum of two points gives back the two `x` and the two `t`, except on a thin set of
+  pairs, but not which `t` goes with which `x`: the collisions are the rectangles
+  `{x₁, x₂} × {t₁, t₂}`, and a subset without rectangles has about `2 q` points. A third
+  coordinate that tells the two matchings apart, such as `x t`, removes them and brings as many
+  others: for `r = 8`, between 31 856 and 37 024 collisions for the four such sets tried, against
+  about 32 640 for a random set of that size (`scripts/sidon_w3_families.py`). A set with fewer
+  collisions than a random one by a power of `r` would pass the cube root after deletion; none of
+  these has that.
+- **No set of the plane type.** `green31-sidon-open-region.md` records that `(ℤ / 8) ^ k` has no
+  relative difference set with parameters `(n, n, n, 1)`, the kind of set that gives `√n` in
+  `(ℤ / 4) ^ k`. So a Sidon set of `c √n` elements here cannot be of that kind.
+
+- **Progressions with short sides.** A box in other generators, `{Σ xᵢ gᵢ : 0 ≤ xᵢ < aᵢ}` with
+  all the sums of two of its points distinct as sums of digits, holds a Sidon set of about the
+  square root of its size. A generator with `aᵢ ≥ 3` cannot be told from its translates modulo 8,
+  so more generators than `k` must have `aᵢ = 2`: `d` such generators give `2 ^ d` points with
+  `3 ^ d` sums, in a group of at least `3 ^ d` elements, and `2 ^ d < (3 ^ d) ^ (2/3)`.
+- **Lifting from exponent 4.** The set `T + 4 G`, `T` the Teichmüller set, has `q² = n ^ (2/3)`
+  elements, and the sum of two of its points gives the two elements of `T` and the sum of the two
+  elements of `4 G ≅ (ℤ / 2) ^ k`. A Sidon set inside it is a choice of subsets `W_t` of
+  `(ℤ / 2) ^ k`, one for each `t`, with pairwise disjoint differences: at most about `q`
+  elements in all.
+
+- **Projecting a longer Teichmüller set.** The check matrix of the codes over `ℤ / 8` of Ilyas and
+  Yamada lists the Teichmüller elements of a Galois ring under a row of ones, so it is the set
+  `T` above. In the Galois ring `R` of `8 ^ (3 j)` elements `T` has `2 ^ (3 j)` elements, and its
+  image in a quotient `R / K ≅ (ℤ / 8) ^ (2 j)`, `K` a free submodule of rank `j`, would be a
+  Sidon set of `√n` elements if no two sums of pairs came to agree modulo `K`. By computer
+  (`scripts/sidon_teichmuller_projection.py`), for `j = 1` none of 400 submodules gives a Sidon
+  set (at least 4 agreeing pairs of sums), and for `j = 2` the image has between 414 and 954
+  agreeing pairs of sums over 120 submodules, where a random set of that size has about 528:
+  the projections collide as random sets do.
+- **Words over a Sidon alphabet.** The digits `0, 1, 3` have distinct sums below 8, so a set of
+  words over them whose sums (digit by digit) tell the pairs apart is a Sidon set of
+  `(ℤ / 8) ^ m`. Random words with deletions give about `(27 / 5) ^ (m / 3) ≈ 1.75 ^ m` of them
+  (two pairs agree in one position with probability `5 / 27`). A local search
+  (`scripts/sidon_alphabet_words.cpp`, lower bounds only) reaches 6, 12, 22, 41, 74, 136 for
+  `m = 2, …, 7`, a growth of about 1.83 for each letter, against `2 ^ m`; the same search
+  without the restriction reaches 40 in `(ℤ / 8) ^ 4`.
+
+- **The elements of norm one.** For `k = 2 t`, `r = 2 ^ t`, let `R` be the Galois ring of
+  `8 ^ k` elements, `σ` its automorphism of order 2, and `U` the group of the `x` with
+  `x σ(x) = 1`: it has `(r + 1) r²` elements, about `√n`. In a field the elements of norm one
+  form a Sidon set, because `σ` turns `x + y = z + w` into `1 / x + 1 / y = 1 / z + 1 / w`, so
+  that the two pairs have the same sum and the same product (the argument of
+  `SidonHermitian.lean`). In `R` the same argument shows that two elements of `U` in different
+  classes modulo 2 are determined by their sum; by computer, for `t = 1, 2` no sum of such a
+  pair occurs twice among all pairs of `U`. All the collisions are between pairs in one class
+  modulo 2, and there are many: the largest Sidon subsets found in `U` have exactly `r`
+  elements in each of the `r + 1` classes, 20 for `t = 2` and 72 for `t = 3`, that is
+  `r² + r`, the cube root again (search with restarts; lower bounds). What is left is the
+  question of the first item of this list, sets inside the classes modulo 2 with all sums
+  distinct, with the collisions between classes removed.
+- **The plane question behind the Hermitian sets.** By `SidonMixing.lean`, a set `W` of the
+  plane over the field `K` of `h = r²` elements with no four distinct points on a line of sum
+  zero gives a Sidon set of `h² |W|` elements in `(ℤ / 4) ^ a × (ℤ / 2) ^ (2 a)`, `h² = 2 ^ a`;
+  the Hermitian curve gives `|W|` about `h ^ (5/4)` (`SidonHermitian.lean`), and a line holds
+  at most about `√(2 h)` points of `W`, so `|W| ≤ √2 · h ^ (3/2)`, which would be the exponent
+  `7/16` in place of `13/32`. Four attempts at more than `h ^ (5/4)` (our remarks):
+  - *Maximal arcs.* The arcs of Denniston of degree `r` have about `h ^ (3/2)` points and meet
+    every line in 0 or `r` points, but these `r` points form a coset of a subgroup: every line
+    is bad. After a projective map that sends a line missing the arc to infinity, for
+    `h = 16` only 13 of the 221 lines that meet the 52 points are bad, all parallel; for
+    `h = 64` it is 2873 of 3705. The sections are then images of subgroups under
+    `x ↦ 1 / x`, and these are Sidon sets only for the subgroups that come from the subfield
+    of `r` elements, as on the Hermitian curve.
+  - *Quadrics.* Write the plane as a space of dimension 4 over the subfield `E` of `r`
+    elements; the lines over `K` are then planes over `E`, in `r² + 1` directions. A set `W`
+    given by one equation of degree 2 over `E` has about `r³ = h ^ (3/2)` points, and its
+    section by such a plane is a conic: a Sidon set when it is an ellipse (the argument of the
+    elements of norm one), and not when it is a parabola or contains a line, since `x ↦ x²`
+    is additive. The quadratic part of the equation has a nonzero zero `x` (theorem of
+    Chevalley and Warning, a form of degree 2 in 4 variables), and in the direction of the
+    line `K x` it is not anisotropic: the sections there are not ellipses. So a quadric always
+    has a bad direction, as the Hermitian curve has its vertical lines, and the loss of a
+    factor `√r` on that direction is the same. (On paper. The case where the sections in that
+    direction are hyperbolas, which are Sidon sets for `r` an odd power of 2, was not worked
+    out to the end: pairs of lines occur among them.)
+  - *Search.* A local search over all subsets of the plane (`h = 16`: three runs of one
+    minute; `h = 64`: one run) finds 52 points for `h = 16`, each time, and 235 for `h = 64`,
+    against 51 and 261 from the Hermitian curve with points added, and bounds 96 and 724.
+    With the 9 points known for `h = 4`, the sizes 9, 52, 261 grow like `h ^ (5/4)` or a
+    little less, not like `h ^ (3/2)`.
+  - *Graphs of powers, thickened.* The sets `{(x, x ^ d + g s)}`, `x` in `K` and `s` in a set
+    `S` of `r` elements (the subfield, or a random set), `g` a constant, have `h ^ (3/2)` points.
+    For `d = 3`, the cube whose graph is a Sidon set, and for `d = 7` (`h = 16`) and
+    `d = 5, 11` (`h = 64`), there are more than a hundred quadruples of sum zero on a line for
+    `h = 16` and about ten thousand for `h = 64`, and removing points one at a time until none
+    is left keeps 36 to 43 points for `h = 16` and 178 to 207 for `h = 64`, less than the
+    search above. Only `d = r + 1` with `S` the subfield
+    and `g` outside it stands out (48 and 256 points kept): this is the Hermitian curve again,
+    `x ^ (r + 1)` being the norm.
+- **Codes with letters in `ℤ / 4` and `ℤ / 2`.** The columns of the check matrix of an additive
+  code of large minimum distance form a set of Sidon type in `(ℤ / 4) ^ a × (ℤ / 2) ^ b`, and the
+  Preparata code over `ℤ / 4` gives the set of full size in `(ℤ / 4) ^ a` (`b = 0`). Mixed letters
+  bring nothing: by Borges, Phelps, Rifà and Zinoviev no code with the parameters of the
+  Preparata code and distance 5 is additive, and an additive one of distance 6 has all its
+  letters in `ℤ / 4`. No construction with `b > 0` beyond those above was found in the
+  literature, and none over `ℤ / 8` longer than the Teichmüller set.
+
+### Why exponent 8
+
+Every construction above ends at the cube root exactly, and for one reason each time: 8 is the modulus
+where the two kinds of construction both stop.
+
+| Factor `ℤ / d` | Digits `⌈d / 2⌉` of the box | `d ^ (2/3)` | Above the cube root by |
+| --- | --- | --- | --- |
+| 2 | 1 | 1.59 | fields of characteristic 2: `(x, x³)` |
+| 3 | 2 | 2.08 | fields of characteristic 3: `(x, x²)` |
+| 4 | 2 | 2.52 | the Teichmüller set: the carry of `ℤ / 4` is the product |
+| 5, 7, 9, 11, … | 3, 4, 5, 6, … | 2.92, 3.66, 4.33, 4.95, … | the box |
+| 6 | 3 | 3.30 | the pairing coordinate, on `ℤ / 2 × ℤ / 3` |
+| 8 | 4 | 4 | nothing: the box gives the cube root exactly |
+| 16, 32, … | 8, 16, … | 6.35, 10.08, … | the box |
+
+The box in `(ℤ / d) ^ k` holds a Sidon set of about `⌈d / 2⌉ ^ (k / 2)` elements, so it passes
+the cube root exactly when `⌈d / 2⌉ > d ^ (2/3)`: for every odd `d ≥ 5` and every power of two
+from 16 on, and with equality at `d = 8`. Below that the box fails and algebra takes over: a
+field for 2 and 3, and for 4 the fact that adding two Teichmüller elements of `ℤ / 4` produces
+their product as the carry, so that a sum gives both symmetric functions of the pair. In
+`(ℤ / 8) ^ k` there are three layers, `G / 2 G`, `2 G / 4 G` and `4 G`, each a copy of `F_q`. A
+set of `√n` elements has dimension one and a half over `F_q`, and the sets with a formula found
+so far have dimension 1 (the Teichmüller set, `q` elements) or need a fourth layer (the
+quadratics in `(ℤ / 8) ^ k × (ℤ / 2) ^ k`); a set of the plane type is excluded
+(`green31-sidon-open-region.md`). So `(ℤ / 8) ^ k` is too large for the algebra that works for 2
+and 4, and too small for the box that works from 16 on. A factor `ℤ / 16`, a share of factors
+`ℤ / 2`, or any cyclic factor of odd order next to it is enough to leave the cube root.
+
+Small cases do not show an obstruction: the largest Sidon set of `(ℤ / 8) ^ 2` has 8 elements,
+which is `√n`, and `(ℤ / 8) ^ 3` has one of 18. The 1536 sets of 8 elements of `(ℤ / 8) ^ 2` that
+contain 0 all have 4, 2, 2 and 0 elements in the four classes modulo 2
+(`scripts/sidon_z8_squared.cpp`).
+
+Nor do they suggest a counterexample to `c √n`. The same local search with the same time
+(`scripts/sidon_local_search.cpp`, lower bounds only) reaches 18 in `(ℤ / 8) ^ 3` and in
+`ℤ / 512`, and 40 in each of `(ℤ / 8) ^ 4`, `(ℤ / 4) ^ 6`, `(ℤ / 16) ^ 3` and `ℤ / 4096`, where
+`√n = 64`; `(ℤ / 4) ^ 6` and `ℤ / 4096` are known to have Sidon sets of about 64 elements. At
+these sizes `(ℤ / 8) ^ k` does not fall behind the groups where `√n` is reached, and the search
+is too weak to tell them apart. A counterexample would need an upper bound below `√n` by a
+factor that grows with `k`, and no method for that is known here: the only upper bound used in
+this note is the count of sums, `|S|² ≤ 2 n`.
+
+## Theorem 3: a logarithm above the cube root
+
+**Theorem 3.** There is a constant `c > 0` such that every finite abelian group `G` of order
+`n ≥ 2` has a Sidon set, in the sense of Babai and Sós, of at least `c (n log n) ^ (1/3)`
+elements.
+
+For the integers below `n` this is the theorem of Ajtai, Komlós and Szemerédi. The statement for
+every finite abelian group was not found in the literature; the idea is theirs (a random sample,
+then a theorem on sparse graphs, here replaced by one on hypergraphs), with one count that has to
+be made in the group. It uses a theorem on *independent sets* of a hypergraph (sets
+of vertices containing no edge): Duke, Lefmann and Rödl, Theorem 3. For a hypergraph with `N`
+vertices, all edges of 4 vertices, every vertex in at most `t³` edges, and at most `N t ^ (7 - j - γ)`
+pairs of edges with exactly `j` common vertices, for `j = 2, 3` and some `γ > 0`, it gives an
+independent set of at least `c₀ (N / t) (log t) ^ (1/3)` vertices, for `t` large.
+
+**What must be avoided.** Call a *bad triple* three distinct elements `a, c, d` with
+`2 a = c + d`, and an *edge* four distinct elements that split into two pairs with the same sum.
+A set with no bad triple and no edge is a Sidon set in the sense of Babai and Sós: in
+`a + b = c + d`, either the four are distinct (an edge), or `a = b` and `c ≠ d` or the reverse (a
+bad triple), or the pairs are equal, or `a = b` and `c = d`, which is allowed.
+
+**Counts in `G`.** Choosing the first elements fixes the last one, so:
+
+- at most `n²` bad triples, and at most `n³ / 8` edges (an edge comes from at least 8 ordered
+  triples `a, b, c` with `d = a + b - c`);
+- three elements lie in at most 3 edges (the fourth is `a + b - c`, `a + c - b` or `b + c - a`),
+  so at most `n³ / 2` pairs of edges have exactly 3 common elements;
+- two elements lie in at most `3 n / 2` edges (`n / 2` with the two in the same pair, `n` with
+  the two in different pairs), so at most `3 n⁴` pairs of edges have exactly 2 common elements.
+
+This is all the proof uses of the group: nothing on its exponent or its number of factors.
+
+**Proof.** Let `n ≥ n₀`, an absolute constant fixed by the steps below. Take each element of `G`
+independently with probability `p = n ^ (-2/3 + ε)`, `ε = 1/12`. The sample has about `p n` elements, and on average at most `p³ n²` bad triples,
+`p⁴ n³ / 8` edges, `p⁵ n³ / 2` pairs of edges with 3 common elements and `3 p⁶ n⁴` with 2. With
+positive probability the sample has at least `p n / 2` elements and each of the four numbers is
+at most 8 times its average (Chebyshev for the first, Markov for the others). Fix such a sample.
+
+- Remove one element of every bad triple: at most `8 p³ n²` elements, a vanishing share of
+  `p n` since `p² n = n ^ (-1/6)`.
+- The degrees add up to 4 times the number of edges, at most `4 p⁴ n³`. Remove the elements in
+  more than `32 p³ n²` edges: at most `p n / 8` of them.
+
+At least `p n / 4` elements remain; keep `N = ⌈p n / 4⌉` of them. They hold no bad triple, and
+each is in at most `t³` edges for `t = 32 ^ (1/3) p n ^ (2/3)`, about `3.2 n ^ ε`. Passing to a
+subset only lowers the degrees and the numbers of pairs of edges. The two conditions on pairs of edges hold with
+`γ = 1`: `N t³ ≥ 8 p⁴ n³ ≥ 4 p⁵ n³`, and `N t⁴ ≥ 24 p⁵ n ^ (11/3) ≥ 24 p⁶ n⁴` because
+`p ≤ n ^ (-1/3)`. The theorem gives a set with no edge and at least
+
+`c₀ (N / t) (log t) ^ (1/3) ≥ c₀ (n ^ (1/3) / 13) (ε log n) ^ (1/3)`
+
+elements. Below `n₀` one element is a Sidon set, which lowering `c` covers. ∎
+
+If the cited theorem is read as asking for many vertices compared with `t`, apply it to `m`
+disjoint copies of the hypergraph: the degrees are the same, the number of vertices and of pairs
+of edges are multiplied by `m`, and one copy holds at least the average share of the independent
+set. So only `t` large is needed.
+
+A variant needs less of the cited paper. With `ε = 1/20` the pairs of edges with 2 or 3 common
+elements are few compared with the sample (`p⁵ n³ = n ^ (-1/12)` and `p⁴ n²` per element), so one
+element of each can be removed, and what is left has no two edges with two common elements:
+Theorem 2 of the same paper then applies. That paper proves its Theorem 2 and states its
+Theorem 3 without proof, so this variant is the one that rests on a proved statement.
+
+**Remarks.**
+
+- The gain is a power of `log n`, so for `(ℤ / 8) ^ k` it is a factor of order `k ^ (1/3)` over
+  `2 ^ k`: the first lower bound here that is above `n ^ (1/3)` by more than a constant for that
+  family, and no change of the exponent.
+- The proof gives no set: it is an existence argument. Its constant is explicit only in the Lean
+  proof below, and small.
+- In Lean, given the hypergraph theorem (`MusicConjectures/Chords/SidonLog.lean`): the theorem
+  on sparse hypergraphs is a hypothesis there, `Finset.SparseLinearIndep c t₀`, never an axiom,
+  and `Finset.exists_isBabaiSosSidon_mul_log_le` gives, for every finite abelian group of order
+  `n ≥ (max 5 t₀) ^ 60`, a Sidon set of at least `c / 18 * (n log n) ^ (1/3)` elements. The file
+  follows the variant above with the rate `n ^ (-37/60)`: the counts in the group, the removal
+  of one element of every bad triple and of every pair of edges with two common elements, and
+  the arithmetic are proved; the averaging over random subsets uses PaperLib's weights
+  (`PaperLib/Combinatorics/Hypergraph/Uniform.lean`, AI-written and agent-reviewed). The
+  hypothesis bounds the number of edges instead of the largest degree; it follows from the
+  cited Theorem 2 by keeping the half of the vertices that lie in the fewest edges, and this
+  step is proved too: `Finset.SparseLinearIndepDeg c t₀` is Theorem 2 as cited, for edges of 4
+  vertices, `Finset.SparseLinearIndepDeg.sparseLinearIndep` deduces the other form with `c / 4`,
+  and `Finset.exists_isBabaiSosSidon_mul_log_le_of_deg` is theorem 3 given Theorem 2 alone,
+  with `c / 72`.
+- The hypergraph theorem is in Lean too, for edges of 4 vertices
+  (`KnownResultsPaperLib/Combinatorics/Hypergraph/`, `notes/problems/green31-hypergraph-theorem.md`):
+  `SparseHypergraph.exists_subset_card_ge_of_linear` is Theorem 2 as cited, with the constant
+  `1 / (2304 e)` from `t = 16 ^ 4` on, so `Finset.sparseLinearIndepDeg` holds and
+  `Finset.exists_isBabaiSosSidon_mul_log_le_of_card`
+  (`MusicConjectures/Chords/SidonLogProved.lean`) is theorem 3 with no hypothesis, for
+  `n ≥ 65536 ^ 60`. The proof of the hypergraph theorem follows Verstraëte and Wilson
+  (arXiv:2409.19908), not the first proof of Ajtai, Komlós, Pintz, Spencer and Szemerédi. No
+  theorem of this kind on hypergraphs was found in Mathlib, Tau Ceti, PaperLib, cslib or
+  cslib-frontier. PaperLib has the graph case
+  (`PaperLib/Combinatorics/ExtremalGraphTheory/LocallySparseIndep.lean`, AI-written and
+  agent-reviewed: Shearer's bound for triangle-free graphs and one for graphs with few
+  triangles), which is what the proof of Ajtai, Komlós and Szemerédi uses. Their proof does not
+  carry over: its graph lives on a random part of a Sidon set of about `√n` elements given in
+  advance (pp. 3–5), which removes the coincidences among new elements, and such a set is what
+  `(ℤ / 8) ^ k` lacks.
+- **Every finite group, abelian or not.** The proof of theorem 3 uses of the group only four
+  counts, so it holds in a group `G` of order `n` that need not be abelian, for Sidon sets of the
+  first kind in the sense of Babai and Sós (Definition 1.2, p. 102: no `x y = z w` with at least
+  three of `x, y, z, w ∈ S` different). Their Theorem 4.2 (p. 105) gives about `n ^ (1/3)`
+  elements in every group, by deletion. What changes in the counts:
+  - an *edge* is a set of four different elements `a, b, c, d` with `a b = c d`; there are at
+    most `n ^ 3`, since `d = c⁻¹ a b`;
+  - a *bad triple* is `{a, c, d}` with `a a = c d`, as before, or `{a, b, c}` with
+    `a b = c a`, that is `c = a b a⁻¹`, which does not exist in an abelian group; at most
+    `2 n ^ 2` in all;
+  - an edge through three given elements `p, q, r` has for fourth element `q r p⁻¹`,
+    `p⁻¹ q r` or `p q r⁻¹` for some order of the three (solve `a b = c d` for each of the four
+    places): at most 81 edges, counted without care, instead of 3. So there are at most
+    `324 n ^ 3` pairs of edges with three common elements and `1296 n ^ 4` with two.
+
+  These are the orders of magnitude of the abelian case, so the same rate `n ^ (-37/60)` and the
+  same arithmetic give the same bound. In Lean: `MusicConjectures/Chords/SidonLogGroup.lean`
+  (`Finset.IsMulBabaiSosSidon`, the counts, and `Finset.exists_avoiding_mul_log_le`, the part of
+  the argument that does not see the group), and
+  `Finset.exists_isMulBabaiSosSidon_mul_log_le_of_card`
+  (`MusicConjectures/Chords/SidonLogProved.lean`): every finite group of order
+  `n ≥ 65536 ^ 60` has a Sidon set of the first kind of at least
+  `(1 / (165888 e)) (n log n) ^ (1/3)` elements. No lower bound with a logarithm for every finite
+  group was found in the literature: Byrne and Tait (Theorem 1, p. 2) give the bound of Babai
+  and Sós with the constants of Godsil and Imrich as the general one. Sidon sets of the second
+  kind (`x y⁻¹ = z w⁻¹`, Definition 1.3, p. 102) are not treated here; in an abelian group the
+  two kinds agree.
+
+### What thinning a larger set can give
+
+Theorem 3 thins a random subset of the whole group. Starting from another set does not help,
+whatever the set. Let `T` be a subset of `N` elements of an abelian group of order `n`, and
+`r(x)` the number of pairs `(a, b)` of `T` with `a + b = x`. The `r(x)` add up to `N ^ 2` over
+the `n` elements `x`, so by the Cauchy–Schwarz inequality their squares add up to at least
+`N ^ 4 / n`: this is the number of `(a, b, c, d)` in `T` with `a + b = c + d`. At most `7 N ^ 2`
+of them have two equal entries, and four different elements give at most 8 of them, so `T`
+contains at least `(N ^ 4 / n - 7 N ^ 2) / 8` edges, which is at least `N ^ 4 / (16 n)` when
+`N ≥ 4 √n`.
+
+- Removing one element per edge from a random part of `T` keeps about `N ^ (4/3) / E ^ (1/3)`
+  elements, `E` the number of edges: at most `(16 n) ^ (1/3)`.
+- The theorem on sparse hypergraphs, with `t ^ 3` of the order of `E / N` edges through an
+  element, gives about `(N / t) (log t) ^ (1/3)`: at most a constant times `(n log n) ^ (1/3)`.
+
+So these two tools reach the cube root, with the logarithm, and no further, from every starting
+set of more than `4 √n` elements; and a starting set of fewer elements is already of the size
+looked for. A Sidon set of `c √n` elements in `(ℤ / 8) ^ k` has to be built, not cut out of a
+larger set by counting alone. (Our remark; the inequality is the usual lower bound on the
+additive energy of a set.)
+
+### What the digits of infinite Sidon sequences give
+
+An infinite Sidon sequence of integers met the same wall: the greedy choice has about `x ^ (1/3)`
+terms below `x`, and Ruzsa passed it with `x ^ (√2 - 1 + o(1))` (`√2 - 1 = 0.414…`). His
+sequence starts from a set that is Sidon for free, the numbers `log p`, `p` prime (a product of
+two primes gives back the two primes). He writes `α log p` in base 2 for a real `α` taken at
+random, keeps its digits down to a place that depends on the size of `p`, cuts them into blocks
+and leaves an empty place between blocks, so that adding two terms never carries from a block
+to the next (pp. 64–66, Lemma 2.2); the exponent comes from balancing the quadruples that
+collide after the cut against the size of the set ((2.19), p. 71). Cilleruelo gets the same
+exponent with the digits `log_g p` modulo `q_j`, discrete logarithms of `p` modulo a list of
+primes `q_j`, written in a mixed base (§2.1, p. 4); his finite model is the Sidon set
+`{log_g p : p ≤ √q}` of `ℤ / (q - 1)` (p. 2).
+
+For `(ℤ / 8) ^ k` neither brings anything (our remarks, on paper):
+
+- **Blocks without carries are the box.** A digit that never carries modulo 8 is one of
+  `0, 1, 2, 3`, so a set built from such blocks lies in `{0, 1, 2, 3} ^ k`, the box of the table
+  above, and a Sidon set of integers below `4 ^ k` written in base 4 already fills it up to
+  `2 ^ k / 2`. Cutting the digits is what lets one sequence serve every length at once; one
+  finite group has one length, and for it the cut only removes elements. What the box can hold
+  at most is the question of the `B₂` codes of coding theory: sets of words over the letters
+  `0, …, q - 1` whose sums of two words, taken letter by letter in the integers, are all
+  distinct. Their rate is `log |S| / (k log q)`. A Sidon set of integers below `q ^ k` written
+  in base `q` has rate `1/2` in the limit, and for `q = 4` the rate is at most `0.5789` (Della
+  Fiore and Dalai, Theorem 3.2, p. 5): at most about `2.23 ^ k = n ^ 0.386` in the box, so the
+  box can pass the cube root but never reach `√n`. Passing it is as hard as a question on
+  words of `0` and `1`: writing each letter `0, 1, 2, 3` as `a + 2 b` with `a` and `b` in
+  `{0, 1}` turns a Sidon set of the box into one of `{0, 1} ^ (2 k)` of the same size (equal
+  sums of the `a` and of the `b` give equal sums of the letters), so a Sidon set of
+  `(2 + ε) ^ k` points of the box is a set of words of `0` and `1` of rate above `1/2`. No
+  construction of rate above `1/2` was found in the literature, for `q = 2` or `q = 4`.
+  For words of `0` and `1` the rate `1/2` is that of the points `(x, x³)` over a field of `2 ^ r`
+  elements (Lindström 1969, p. 405), the rate is at most `0.57525…` (Cohen, Litsyn and Zémor,
+  Theorem 1, p. 155), which with the remark above gives `n ^ 0.3835` for the box, and Lindström
+  asks for a proof that it is exactly `1/2` (1972, p. 264); if it is, the box stops at the
+  cube root.
+  In Lean (`MusicConjectures/Chords/SidonNoCarry.lean`): a Sidon set of the box is one of
+  `(ℤ / 8) ^ k` (`Finset.IsBabaiSosSidon.image_natCast_zmod_eight`), and the passage to words of
+  `0` and `1` with the bound it carries (`Finset.IsBabaiSosSidon.image_binaryDigits`,
+  `Finset.IsBabaiSosSidon.card_le_of_binary`).
+- **Searches by computer** (lower bounds only, except where said; every set rechecked by a
+  second program). In the box `{0, 1, 2, 3} ^ k`, sums in the integers:
+
+  | `k` | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | largest set found | 3 | 6 | 14 | 26 | 53 | 99 | 192 | 353 |
+  | `2 ^ k` | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+
+  The values for `k ≤ 3` are exact (exhaustive search). From `k = 3` on the best sets are unions
+  of orbits of the cyclic shifts of the letters. The Sidon sets of integers of Bose and Chowla
+  written in base 4 give 3, 5, 10, 18, 36, 67, 131 for `k = 1, …, 7`. The ratio to `2 ^ k` stays
+  between 1.4 and 1.75 and does not grow. In `(ℤ / 8) ^ k`, sums modulo 8:
+
+  | `k` | 2 | 3 | 4 | 5 | 6 |
+  | --- | --- | --- | --- | --- | --- |
+  | largest set found | 8 | 18 | 41 | 88 | 189 |
+  | `2 ^ k` | 4 | 8 | 16 | 32 | 64 |
+  | `√n` | 8 | 22.6 | 64 | 181 | 512 |
+
+  For `k ≥ 4` the best sets are unions of orbits of the Frobenius map of the Galois ring of
+  `8 ^ k` elements; a search without symmetry gives 18, 38, 77, 155. The ratio to `2 ^ k` grows,
+  from 2 to 2.95, and the sizes are within 3 % of `1.6 · 2 ^ k · k ^ (1/3)` for `k ≥ 3`, a
+  constant times `(n log n) ^ (1/3)`: the growth of Theorem 3, not a larger exponent. The same search in `(ℤ / 4) ^ 6`, where a Sidon
+  set of 64 elements exists, finds only 37, so searches of this kind do not see the sets of
+  full size even where they exist, and these numbers say nothing against `c √n`.
+- **Shifted copies of one Sidon set.** For words of `0` and `1` the constant, not the rate, has
+  been improved: a Lean proof on Left to Solve (`proofs/oeis-a309370.lean` of
+  `lefttosolve2/open-math-agents`, against the asymptotic `2 ^ (n / 2 + 1)` conjectured in
+  OEIS A309370) takes a Sidon set `T` of `ℤ / (64 ^ k - 1)` with about `8 ^ k` elements, its
+  seven shifts by the multiples of `D = (64 ^ k - 1) / 7`, written in base 2, and three more
+  letters that name the shift: `6 · 8 ^ k` words of length `6 k + 3` for `k ≥ 1024`, where the
+  conjecture allows `√32 · 8 ^ k`. Two copies collide rarely because few pairs of numbers that
+  differ by a multiple of `D` add without carries: the number of such pairs grows, for each
+  binary digit, by less than `√8`, the value at which the copies of `T` would start to collide
+  (their bound gives `22.5 ^ (1/3) = 2.823` against `√8 = 2.828`). With `|J|` shifts named by
+  `t` letters the gain is `|J| / 2 ^ (t / 2)`, so a set of shifts of size `2 ^ (ρ P)` with
+  `ρ > 1/2` among the numbers of period `P` in base 2, all of whose differences stay below
+  `√8`, with `P` growing with the length, would give a rate above `1/2` (our remark). The
+  growth for a shift is the largest eigenvalue of a product of two matrices, one for each
+  digit, read off the two inequalities of that proof; for a shift with random digits it is
+  `2.92`, above `√8`, and it is lowest, `2.56`, for the alternating digits `0101…`. A search
+  for the largest set of shifts of period `P` with all differences below `√8` (greedy, 300
+  starts) finds 7, 5, 6, 7, 5, 6, 5, 11, 7, 6 shifts for `P = 3, …, 12`, against `2 ^ (P / 2)`
+  from 2.8 to 64: the seven shifts of period 3 are the best case, and nothing grows. No gain
+  in the rate this way, for these two matrices.
+- **Discrete logarithms land in cyclic groups.** The digits of Cilleruelo form a homomorphism
+  into a product of the cyclic groups `ℤ / (q_j - 1)`. To land in `(ℤ / 8) ^ k` one can keep
+  only the class of `p` modulo eighth powers at `k` primes, or of `P_j(c)` for `k` polynomials
+  over a field `F_q` with `8 ∣ q - 1`, which gives a set `S` of `q` elements. The number of
+  `a + b = c + d` in `S` is then `8 ^ (-k)` times the sum, over the characters `χ` of
+  `(ℤ / 8) ^ k`, of `|Σ_{s ∈ S} χ(s)| ^ 4`. The trivial character gives `|S| ^ 4 / n`, the count
+  of the previous subsection. For `|S| = c √n`, a Sidon set needs the fourth powers of the other
+  sums to add up to `(2 - c²) |S| ² n` to the first order, where a random set of that size has
+  `2 |S| ² n`: the saving looked for is in the constant. Weil's bound gives `D √q` for each sum,
+  with `D` the degree of the product of the `P_j`, which grows with `k`: the right order, and
+  nothing on the constant. So nothing shows that such a set collides less than a random one,
+  and thinning a set that collides as a random one gives the cube root. The sets of full size
+  in fields are those where these sums are known exactly, not only bounded.
+
+### What the proofs of the Riemann hypothesis give
+
+Two proofs of the Riemann hypothesis checked in Lean were read for methods: the one of Alpöge
+with Claude, in the shorter version of Sernau and others (its reading guide), and the manuscript
+of OpenAI for the zeta functions of all number fields (its introduction, pp. 1–6). Neither is
+refereed. Both carry to the integers the method of Stepanov for curves over a field of `Q`
+elements: a nonzero function that vanishes to order `r` at each of the `N` points, with poles of
+total degree `D`, gives `r N ≤ D`, and with `Q = r²` Bombieri gets `N ≤ Q + (2 g + 1) √Q`
+(manuscript, (1.1), (1.3), (1.9), pp. 2 and 4). For the integers the function becomes a
+nonzero integer, or a tensor, divisible by a high power of many primes, and bounded in size;
+the main terms cancel, and the square root is the balance between the multiplicity gained and
+its cost. In Alpöge's proof the multiplicity is the length `m` of a chain of theta lifts
+(theorems A, B and C of the guide and its main inequality); in the manuscript it comes from the
+Frobenius map at one auxiliary prime `q`: a digit `b` in base `q` has `b ^ m ≡ b` modulo `q`
+when `m` is a power of `q`, so a high digit can be made an exact `m`-th power without the low
+digits telling it ((1.13), (1.14), p. 5).
+
+For this note (our reading):
+
+- **No step here waited for the Riemann hypothesis.** The sets of full size in this repository
+  rest on the bound of Weil for curves over finite fields, which is the theorem that the method
+  of Stepanov proves.
+- **The obstacle is not an estimate of that kind.** As said above for the discrete logarithms,
+  a set of `c √n` elements is a Sidon set when a fourth moment of character sums is
+  `(2 - c²) |S| ² n` and not `2 |S| ² n`: the saving is in a constant, and a square-root bound
+  on each sum, however sharp its error term, does not give it. What is missing is an exact
+  count, as in the fields.
+- **The digit that is its own power is the Teichmüller digit.** In the Galois ring of `8 ^ k`
+  elements the elements with `x ^ q = x`, `q = 2 ^ k`, are the Teichmüller set; the sets built
+  on it are those of the attempts above (orbits, sections, lifting from exponent 4), and they
+  stop at the cube root or at a constant times it.
+- **Not tried: the other direction.** The method of Stepanov gives upper bounds on a number of
+  points, by a rank that increases when one passes from residues to integers ((1.11), p. 4),
+  which is how a carry appears there. Whether such an argument bounds the Sidon sets of
+  `(ℤ / 8) ^ k` below `c √n`, which would answer the question in the negative, was not examined
+  here; the searches above (8, 18, 41, 88, 189 for `k = 2, …, 6`) neither support nor exclude
+  it, since the same search misses the sets of full size of `(ℤ / 4) ^ k`.
+
+The collection that holds the manuscript has no entry on Sidon sets (its list of contents was
+searched for the word).
+
+### The other direction: an upper bound below `√n`?
+
+A first look at the direction left open above (our remarks; nothing here is a proof of an upper
+bound beyond counting).
+
+- **Counting.** In a Sidon set `S` of `N` elements, in the sense of Babai and Sós, of a group
+  of order `n` with `t - 1` elements of order 2, an element `x` with `2 x ≠ 0` is a difference
+  `a - c` of at most one ordered pair of `S`, and an element of order 2 of at most two (`a - c`
+  and `c - a`, since `a + a = c + c` is allowed): `N (N - 1) ≤ n + t - 2`. For `(ℤ / 8) ^ k`,
+  `t = 2 ^ k`: at most 3, 8, 23, 64 elements for `k = 1, 2, 3, 4`. Counting in the classes
+  modulo a subgroup gives the same and no more: by the Cauchy–Schwarz inequality it says that
+  a set near the bound is spread evenly over the classes.
+- **The two notions differ here.** The table of searches above was computed with the strict
+  notion, where the sums `a + a` are distinct too; its sets are Sidon sets in the sense of
+  Babai and Sós, and its values stay lower bounds. With the notion of Babai and Sós itself, a
+  search over all subsets finds 3, 8 and 21 elements for `k = 1, 2, 3` (the same search with
+  the strict notion: 3, 7, 18), against the bounds 3, 8, 23. The set of 21 found has 7 pairs `{a, a + e}`, one for each
+  element `e` of order 2, and classes modulo 2 of sizes 7, 2, 2, 2, 2, 2, 2, 2.
+- **Three orbits.** A search over the unions of orbits of the Teichmüller units in the Galois
+  ring finds `3 (q - 1)` elements for `q = 8` and `3 (q - 1) + 1` for `q = 16` and `q = 32`
+  (21, 46, 94; the strict notion had 18, 41, 88): three orbits, and 0. Two of the orbits are
+  paired by the elements of order 2 (`2 a = 2 c` for `q - 1` pairs), which the strict notion
+  forbids. This is a better constant than `2 · 2 ^ k - 1` (`SidonTwoOrbits.lean`), and still a
+  multiple of the cube root.
+- **Three orbits, proved for odd `k`.** With `T*` the Teichmüller set without 0, the set
+  `T* ∪ 5 T* ∪ 6 T*` is a Sidon set in the sense of Babai and Sós, of `3 (2 ^ k - 1)` elements,
+  for every odd `k` (`SidonThreeOrbits.lean`,
+  `SidonTwoOrbits.exists_isBabaiSosSidon_pi_zmod_eight_of_odd`). In the Witt coordinates over
+  the field `F` of `2 ^ k` elements the three orbits are `(t, 0, 0)`, `(t, 0, t ^ 4)` and
+  `(0, t, t ^ 2)`, `t ≠ 0`; comparing the sums of two elements by the number of them in the third
+  orbit leaves two conditions on `F`: `a ^ 2 + a b + b ^ 2 ≠ 0` for `a, b ≠ 0` (no element of
+  order 3) and `a ^ 4 + a ^ 3 b + a ^ 2 b ^ 2 + a b ^ 3 + b ^ 4 ≠ 0` for `a ≠ b` (no element of
+  order 5). Both hold for odd `k`. For even `k` the first fails and so does the set:
+  `2 (ω, 0, 0) = (0, 1, 1) + (0, ω, ω ^ 2)` when `ω ^ 2 + ω + 1 = 0`. The element 0 cannot be
+  added to this set (`0 + (0, t ^ 2, t ^ 4) = (t, 0, 0) + (t, 0, t ^ 4)`); the sets of
+  `3 (q - 1) + 1` elements found for `q = 16, 32` use other multipliers.
+- **Three orbits for the other `k`.** A second family does not depend on the parity of `k`:
+  `T* ∪ (1 + 4 c) T* ∪ 2 T*`, in Witt coordinates `(t, 0, 0)`, `(t, 0, γ t ^ 4)` and `(0, t, 0)`,
+  `t ≠ 0`, with `γ` the fourth power of the residue of `c`. It is a Sidon set in the sense of
+  Babai and Sós, of `3 (2 ^ k - 1)` elements, as soon as `γ ≠ 0`, `x ^ 2 + x + γ ^ 2` has no
+  root in `F` (`γ` has absolute trace 1) and `x ^ 3 + x + γ` has no root in `F`
+  (`SidonThreeOrbitsTwist.lean`, `SidonTwoOrbits.exists_isBabaiSosSidon_pi_zmod_eight_of_twist`,
+  with the two conditions written without division). The number of such `γ` is 0 for
+  `k = 2, 3` and 4, 6, 12, 22, 32, 90, 180, 342, 696 for `k = 4, …, 12`
+  (`scripts/sidon_three_orbits_twist.py`, which also checks the set itself for `k ≤ 6`), near
+  `2 ^ k / 6`.
+- **A twist exists for every even `k ≥ 4`, so the constant 3 holds for every `k ≥ 3`.** (Our
+  argument, on paper; the Lean file takes `γ` as given.) Let `k` be even, `q = 2 ^ k`, so that
+  `3 ∣ q - 1` and `F` has elements that are not cubes.
+  1. *If `w ∈ F` is not a cube, then `γ = w + 1 / w` is not 0 and `x ^ 3 + x + γ` has no root
+     in `F`.* Let `x ∈ F` be a root and `v` a root of `v ^ 2 + x v + 1` in the field of `q ^ 2`
+     elements, so `x = v + 1 / v` and, in characteristic 2,
+     `x ^ 3 + x = v ^ 3 + 1 / v ^ 3 = w + 1 / w`: then `v ^ 3` is `w` or `1 / w`. Either
+     `v ∈ F`, and `w` is a cube, or the other root `1 / v` is `v ^ q`, so `v ^ (q + 1) = 1`;
+     with `v ^ (3 (q - 1)) = 1` and `gcd (3 (q - 1), q + 1) = 1` (`q ≡ 1` modulo 3) this gives
+     `v = 1` and `w = 1`, a cube. And `γ = 0` only for `w = 1`.
+  2. *For `k ≥ 6` some non-cube `w` has `Tr (w + 1 / w) = 1`.* Fix a non-cube `θ`; every
+     `θ c ^ 3`, `c ≠ 0`, is a non-cube. On `F \ {0}` the function `c ↦ Tr (θ c ^ 3 + 1 / (θ c ^ 3))`
+     is the polynomial with the `2 k` monomials `θ ^ (2 ^ i) c ^ (3 · 2 ^ i)` and
+     `θ ^ (- 2 ^ i) c ^ (- 3 · 2 ^ i)`, `0 ≤ i < k`, exponents modulo `q - 1`. These exponents
+     are distinct and not 0: `3 · 2 ^ i ≡ ± 3 · 2 ^ j` would make `m = (q - 1) / 3` divide
+     `2 ^ i ± 2 ^ j`, a number below `q + 1` with at most two binary digits 1 or with its digits 1
+     in one block shorter than `k`, while `m = 1 + 4 + … + 4 ^ (k / 2 - 1)`, `2 m` and `3 m = q - 1`
+     have at least three separate digits 1, or `k` in a block. So the polynomial is not 0 and has
+     degree at most `q - 2`: it does not vanish on all the `q - 1` elements `c ≠ 0`, and it takes
+     the value 1.
+  3. For `k = 4` the count above gives four `γ`. The count also confirms step 1 and its converse
+     for even `k ≤ 12`: the suitable `γ` are exactly the `w + 1 / w` of trace 1 with `w` not a
+     cube.
+
+  With `SidonThreeOrbitsTwist.lean` for even `k ≥ 4` and `SidonThreeOrbits.lean` for odd `k`,
+  `(ℤ / 8) ^ k` has a Sidon set in the sense of Babai and Sós of `3 (2 ^ k - 1)` elements for
+  every `k ≥ 3`; the step from `γ` given to `γ` found is in Lean for no `k` yet. (For odd `k`
+  the same family works when a `γ` exists, which the count gives for `5 ≤ k ≤ 11`: there every
+  element is a cube, and the number of `γ` is `(C - S' + 3 S) / 6`, with `C` the number of
+  points `x ≠ y` of the conic `x ^ 2 + x y + y ^ 2 = 1` and `S`, `S'` the sums of
+  `(-1) ^ Tr (x ^ 3 + x)` over `F` and over these points.)
+- **Three orbits and 0: where the constant 3 stands.** `SidonThreeOrbitsAll.lean` takes the
+  set `{0} ∪ {(t, 0, 0)} ∪ {(t, 0, b t ^ 4)} ∪ {(0, s, α s ^ 2)}` (`t, s ≠ 0`), of
+  `3 · 2 ^ k - 2` elements, proves it a Sidon set in the sense of Babai and Sós under trace
+  conditions on `α` and `b` and the absence of a root of `y ^ 3 + y = (α + b) / (α + 1) ^ 3`,
+  and proves that such a pair exists for every `k ≥ 8`
+  (`SidonThreeOrbitsAll.exists_isBabaiSosSidon_pi_zmod_eight_three_orbits_of_eight_le`; the
+  existence uses the Hasse bound for elliptic curves, from cslib-frontier). For the small `k`,
+  by computation (`scripts/sidon_three_orbits_zero.py`, which also checks the sets directly):
+  the number of pairs `(α, b)` with these conditions is 0, 4, 20, 60, 322 and 1504 for
+  `k = 3, ..., 8`, and for `k = 3, 4, 5` they are exactly the pairs for which the set is a
+  Sidon set (none for `k = 3`). Together with the two families above, in `(ℤ / 8) ^ k`:
+
+  | `k` | elements | status |
+  |---|---|---|
+  | 3 | 21 = `3 (2 ^ k - 1)` | Lean (`SidonThreeOrbits.lean`); 22 is not reached by this family |
+  | 4, 5, 6, 7 | `3 · 2 ^ k - 2` = 46, 94, 190, 382 | Lean (`SidonThreeOrbitsSmall.lean`, one pair `(α, b)` checked for each `k`) |
+  | `k ≥ 8` | `3 · 2 ^ k - 2` | Lean (`SidonThreeOrbitsAll.lean`) |
+
+  So `3 · 2 ^ k - 2` is in Lean for every `k ≥ 4`
+  (`SidonThreeOrbitsAll.exists_isBabaiSosSidon_pi_zmod_eight_three_orbits`, in
+  `SidonThreeOrbitsSmall.lean`).
+
+  Without the element 0, `3 (2 ^ k - 1)` is in Lean for every odd `k`, and for even `k ≥ 4`
+  given a twist `γ`, whose existence is proved above without the Hasse bound. All of this is a
+  constant 3 on the cube root of `n`, not a gain in the exponent.
+- **All unions of three orbits, and none of four.** A complete list of the sets `T* ∪ b T* ∪ c T*`
+  that are Sidon sets in the sense of Babai and Sós, up to the choice of `b` and `c` in their
+  orbits: 1, 8, 42, 294 and 6204 of them for `k = 3, 4, 5, 6, 7` (0, 4, 35 and 246 of the first
+  four counts still accept the element 0). For even `k` they exist too, with other multipliers
+  than 5 and 6: for `k = 4`, six of the eight have one orbit in `2 R` and one of units. No
+  union of four orbits that contains `T*` is such a set for `k ≤ 7`; for `k ≤ 6` there is not
+  even a set of four orbits whose three triples with `T*` all are. So the constant 3 is the end
+  of this family in the range computed, and a constant growing with `k` would have to come from
+  sets that are not unions of orbits of the Teichmüller units. (`k = 8` was not finished.)
+- **A count class by class, and why `3 · 2 ^ k - 2` is the end of this shape.** Let `S` be a
+  Sidon set in the sense of Babai and Sós in `G = (ℤ / 8) ^ k`, `q = 2 ^ k`, and for each of the
+  `q` classes `x` of `G` modulo `2 G` let `m_x` be the number of elements of `S` in it. Then
+
+  `∑_x m_x (m_x - 1) ≤ q ^ 2 + q - 2`.
+
+  Proof. Two different elements of `S` in one class differ by a nonzero element of `2 G`, a
+  group of `q ^ 2` elements. If `a - a' = c - c'` with `a ≠ a'` in one class and `c ≠ c'` in one
+  class, then `a + c' = c + a'`, so by the Sidon property `(a, a') = (c, c')` or
+  `(a, a') = (c', c)`; the second means `2 (a - a') = 0`. So the ordered pairs give different
+  differences, except that a pair and its reverse give the same one when it has order 2. There
+  are `q ^ 2 - q` elements of `2 G` of order 4 and `q - 1` of order 2, hence
+  `∑_x m_x (m_x - 1) ≤ (q ^ 2 - q) + 2 (q - 1)`. ∎
+
+  **Consequence.** If one class holds `q` elements of `S` (the most a class can hold), then
+  `#S ≤ 3 q - 2`. Indeed the other `q - 1` classes then satisfy `∑ m_x (m_x - 1) ≤ 2 q - 2`,
+  and `m ≤ 1 + m (m - 1) / 2` for every `m`, so they hold at most `2 (q - 1)` elements. The
+  three-orbit sets with 0 have exactly this shape (`q` elements in `2 G`, two in every other
+  class) and reach `3 q - 2` for `k ≥ 4`: they are the largest sets with a full class, and all
+  their differences fill `2 G` exactly. With a class of `q - j` elements the same count leaves
+  room for about `q √(2 j + 2)` elements elsewhere, so a set clearly above `3 q` must have no
+  class close to full, and about `√q` elements in most classes. The count is not found in the
+  literature searched for this note.
+  In Lean: `MusicConjectures/Chords/SidonClassCount.lean`, the count as
+  `Finset.IsBabaiSosSidon.card_pairs_le` and the consequence as
+  `Finset.IsBabaiSosSidon.card_le_three_mul_two_pow_sub_two` (the general form, for any group
+  cut into classes, is `Finset.IsBabaiSosSidon.card_le_of_full_class`).
+
+  What was tried for such sets in `(ℤ / 8) ^ 4` (64 elements allowed, 46 known), without
+  result: four elements above each class, taken on a line of the affine plane over the field of 4
+  elements, or given by polynomials of low degree; unions of orbits of a unit of order 3 or 5;
+  free search with at most 3 or 4 elements in a class. None passes 41. The set of 46 is rigid:
+  starting from it, removing up to 16 random elements and filling again gave back the same set
+  in each of 4 million trials (`scripts/sidon_babai_sos_restart.cpp`). Whether `(ℤ / 8) ^ 4`
+  has a Sidon set of 47 elements is the smallest question that would tell whether the constant 3
+  can be passed.
+
+  Three other kinds of search, none better. (1) Swaps at a fixed size: keep `N` elements, count
+  the forbidden coincidences of sums, and replace an element that takes part in one by the
+  element that leaves the fewest, with a list of recent moves that may not be undone
+  (`scripts/sidon_swap_search.cpp`). It finds 8 in `(ℤ / 8) ^ 2` at once, but not 20 in
+  `(ℤ / 8) ^ 3` nor 42 in `(ℤ / 8) ^ 4` in some minutes (it stays at one or two coincidences).
+  (2) The question as a satisfiability problem, one variable for each element and for each pair
+  (`scripts/sidon_sat.py`): the solver proves in 11 seconds that `(ℤ / 8) ^ 2` has no set of 9,
+  and gives no answer for 19 in `(ℤ / 8) ^ 3` after 200 seconds. (3) A smooth search
+  (`scripts/sidon_smooth_search.py`): each element has a weight between 0 and 1, and the weights
+  move uphill for `∑ w - λ V(w)`, where `V` is the polynomial in the weights, of degree 1 in each,
+  that counts the forbidden coincidences when the weights are 0 or 1; `V` and its gradient are
+  computed by Fourier transforms on the group, which is the view of a set by its Fourier
+  coefficients (a Sidon set is one whose coefficients have a fourth moment as small as can be).
+  Rounded and filled, the result has 16.3 elements on average in `(ℤ / 8) ^ 3` (best 17) and 36.3
+  in `(ℤ / 8) ^ 4` (best 38), against 15.9 and 35.8 for a filling in random order: a small gain,
+  far from 21 and 46. The function has no slope at large scale: its smooth maximum is the
+  constant weight, and below it every maximal Sidon set is a local maximum.
+
+  Three ways of moving by larger steps, in `(ℤ / 8) ^ 4`. (1) A symmetry applied to a part of the
+  set (`scripts/sidon_partial_symmetry.cpp`): a class modulo `2 G`, a few classes, or the
+  elements with a given digit at a given place are replaced by their image under a random
+  affine map, the clashing images are dropped and the set is filled again. From the set of 46,
+  none of a million such moves gave a set of 46 other than the one it started from; from random
+  fillings the sizes reached are 40 and 41. (2) One pattern for all slices
+  (`scripts/sidon_slice_pattern.cpp`): a set `B` of `m` elements of `(ℤ / 8) ^ 3` and, for each
+  value `d` of the last digit, the slice `{(A_d b + t_d, d) : b ∈ B}` with `A_d` invertible; the
+  search is over `B`, the `A_d` and the `t_d`. It finds sets of 24 and 32 (`m = 3, 4`), and for
+  `m = 5` (40 elements) it stays at 14 coincidences. (3) Sets kept by a chosen symmetry `x ↦ A x`,
+  that is unions of its orbits, filled and refilled orbit by orbit
+  (`scripts/sidon_orbit_unions.cpp`). This one finds 46 again, both for `A` of order 15 (the
+  units of the field of 16 elements) and for its cube, of order 5. For the other symmetries tried
+  the largest sets found have: 44 for `A` of order 7 (a unit of the field of 8 elements on three
+  digits, the fourth digit fixed; three runs, each 44); 43 for the cyclic shift of the four
+  digits, and for `A` of order 3 without fixed point; 42 for `x ↦ 5 x`; 41 for `A` of order 3
+  with a fixed plane and for the exchange of the digits in two pairs; 31 or fewer for `x ↦ 3 x`
+  and for three symmetries of order 6 and 14. The set of 44 is of another shape than the set of
+  46: six orbits of 7 elements and two fixed elements, with 9 elements in the class of `2 G`, 3
+  in seven classes, 2 in seven classes and one class empty, so it uses 128 of the 270 allowed by
+  the count class by class. One such set, as words of four digits:
+
+  `0555 4153 1565 7635 4435 7575 2705 3005 2422 2002 0662 4202 2622 0022 0000 7043 1523 3273 4033
+  7133 6703 6642 1224 4574 4764 5734 2074 7454 1724 0002 3014 1764 5264 0174 0764 5374 2474 7206
+  2376 2726 1116 2276 1636 1346`
+
+  with `A` the matrix of rows `(0, 1, 1, 0)`, `(7, 1, 2, 0)`, `(7, 7, 1, 0)`, `(0, 0, 0, 1)`.
+
+  Groups with two generators give nothing more in `(ℤ / 8) ^ 4` (order 21 on three digits: 24;
+  the unit of order 5 with the Frobenius map: 41; the unit of order 3 with it: 43). In
+  `(ℤ / 8) ^ 5`, where the count allows 181 and the three orbits with 0 give 94, the same search
+  finds 94 again for the units of the field of 32 elements (order 31), and **sets of 93 of
+  another shape** for four other symmetries, in each run: the cyclic shift of the five digits,
+  the Frobenius map of the field of 32 elements, and a unit of the field of 16 elements, or its
+  cube, on four digits with the fifth fixed. With the shift, the 32 classes modulo `2 G` hold 3
+  elements (15 classes), 4 (10 classes), 1 (6 classes) and 2 (1 class): no class is crowded, and
+  the set uses 212 of the 1054 allowed by the count class by class, where a set with a full
+  class uses all of it. So sets of about `3 · 2 ^ k` elements exist in the spread shape that a
+  larger set must have. Continuing from these sets without any symmetry (removing a few elements
+  and filling again) did not give 94 in some minutes; a free search from nothing reaches 87 in
+  the same time. A unit of order 7 on three digits gives 71, and the groups of order 21 tried
+  give 27. In `(ℤ / 8) ^ 3` the shift of the three digits gives 21. One set of 93 kept by the
+  shift of the digits, as words of five digits:
+
+  `26341 12634 41263 34126 63412 71761 17176 61717 76171 17617 22222 56750 05675 50567 75056`
+  `67505 66666 70705 07057 70570 05707 57070 26706 67062 70626 06267 62670 56240 05624 40562`
+  `24056 62405 41530 04153 30415 53041 15304 54473 35447 73544 47354 44735 57642 25764 42576`
+  `64257 76425 41115 11154 11541 15411 54111 54453 35445 53544 45354 44535 67541 16754 41675`
+  `54167 75416 62303 23036 30362 03623 36230 04526 60452 26045 52604 11111 45260 74030 07403`
+  `30740 03074 40307 37721 13772 21377 72137 77213 55251 15525 51552 25155 52515 76452 27645`
+  `52764 45276 64527`
+- **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
+  `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
+  and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
+  (`scripts/sidon_babai_sos_mixed.cpp`) finds 20 for `k = 3` and 42 for `k = 4`, so the two-orbit
+  set is not the largest, as in `(ℤ / 8) ^ k`. But the sets found show no structure, and for
+  `k = 3` no union of orbits of the units of the field, acting by
+  `t · (c₀, c₁, x) = (t c₀, t² c₁, t ^ w x)` for any `w`, has more than 15 elements
+  (`scripts/sidon_mixed_orbits.py`): the three-orbit sets of `(ℤ / 8) ^ k` have no counterpart of
+  this kind there.
+- **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
+  set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
+  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21, 22 or 23.
+  An estimate of the whole search by random descents (Knuth's method) gives about `3 · 10 ^ 16`
+  nodes for 23 and more than `3 · 10 ^ 17` for 22: out of reach as it stands.
+- **A set of 22 has no symmetry of order 3 or 7.** A complete search among the sets that are
+  kept by an automorphism of order 7, or by one of order 3, finds 21 and no more
+  (`scripts/sidon_babai_sos_symmetric.cpp`: 899 and 6.5 million nodes; the unions of orbits of
+  multiplication by the Teichmüller unit, and of the Frobenius automorphism, of the Galois
+  ring). This covers every map `x ↦ A x + b` of order 3 or 7, since the group of these maps has
+  `512 · 168 · 2 ^ 18` elements, so its subgroups of order 3 are conjugate, and so are those of
+  order 7. The set `T* ∪ 5 T* ∪ 6 T*` of 21 elements has both symmetries (and `x ↦ 5 x`). So a
+  set of 22 or 23 elements, if there is one, is kept only by a group of maps whose order is a
+  power of 2. The same search for two maps of order 2 (`x ↦ 5 x`, `x ↦ 3 x`) did not finish in
+  9 minutes (19 and 15 elements reached); `x ↦ -x` keeps at most 2 elements.
+- **Reading.** In the three cases where the maximum is known or nearly known, it is at or near
+  the counting bound (3 of 3, 8 of 8, at least 21 of 23), so the small cases give no sign of an
+  upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
+  `c = 0.01`, such an argument would have to hold far from the sets of full size, where the
+  known obstructions (the relative difference sets of `green31-sidon-open-region.md`) say
+  nothing.
+
+Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
+`scripts/sidon_babai_sos_exact.cpp`, `scripts/sidon_babai_sos_symmetric.cpp`,
+`scripts/sidon_babai_sos_orbits.py`,
+`scripts/sidon_babai_sos_orbit_triples.cpp` (the complete list of unions of three and four orbits),
+`scripts/sidon_babai_sos_mixed.cpp`, `scripts/sidon_mixed_orbits.py`,
+`scripts/sidon_babai_sos_restart.cpp`,
+`scripts/sidon_swap_search.cpp`, `scripts/sidon_sat.py`, `scripts/sidon_smooth_search.py`,
+`scripts/sidon_partial_symmetry.cpp`, `scripts/sidon_slice_pattern.cpp`, `scripts/sidon_orbit_unions.cpp`,
+`scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
+`scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
+
+## Sources
+
+- L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
+  Combin. 6 (1985), 101–114: Proposition 4.1, p. 105 (the cube root bound).
+- C. D. Godsil, W. Imrich, *Embedding graphs in Cayley graphs*, Graphs and Combinatorics 3
+  (1987), 39–43: Theorem 3.1, p. 42 (the constants, and the one for abelian groups of odd order).
+- A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, arXiv:2301.12878, p. 8
+  (the cube root as the best general lower bound) and §8, question (3), p. 16.
+- N. Ilyas, M. Yamada, *Generalized extended Hamming codes over Galois ring of characteristic*
+  `2 ^ n`, arXiv:1310.5225 (Gakuto Int. Ser. Math. Sci. Appl. 34 (2011), 139–150): Definition 6, p. 4
+  (the check matrix), Theorem 4, p. 9 (minimum Lee weight 6).
+- J. Borges, K. T. Phelps, J. Rifà, V. A. Zinoviev, *On* `ℤ₄`*-linear Preparata-like and
+  Kerdock-like codes*, IEEE Trans. Inform. Theory 49 (2003), 2834–2843: Lemma 3.5 and
+  Theorem 3.6, p. 2837.
+- M. Ajtai, J. Komlós, E. Szemerédi, *A dense infinite Sidon sequence*, European J. Combin. 2
+  (1981), 1–11: Theorem, p. 1 (`(n log n) ^ (1/3) / 1000` for the integers), Lemma 2, p. 2.
+- R. A. Duke, H. Lefmann, V. Rödl, *On uncrowded hypergraphs*, Random Structures Algorithms 6
+  (1995), 209–212: Theorem 2, p. 210, Theorem 3, p. 211.
+- B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
+  Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).
+- J. Verstraëte, C. Wilson, *Independent sets in hypergraphs*, arXiv:2409.19908: Theorem 1,
+  p. 2 (the theorem on hypergraphs with no cycle of length 3, whose proof the Lean follows).
+- I. Z. Ruzsa, *An infinite Sidon sequence*, J. Number Theory 68 (1998), 63–71: pp. 64–66 and
+  Lemma 2.2 (the digits kept), (2.19), p. 71 (the exponent).
+- J. Cilleruelo, *Infinite Sidon sequences*, Adv. Math. 255 (2014), 474–486, arXiv:1209.0326:
+  p. 2 (the finite model, Theorems 1.1 and 1.2), §2.1, p. 4 (the construction).
+- S. Della Fiore, M. Dalai, *A note on* `2̄`*-separable codes and* `B₂` *codes*, arXiv:2106.13196:
+  Theorem 3.2, p. 5 (the upper bound on the rate, `0.5789` for four letters).
+- B. Lindström, *Determination of two vectors from the sum*, J. Combin. Theory 6 (1969),
+  402–407: p. 405 (the construction of rate `1/2`), Theorem 3, p. 403.
+- B. Lindström, *On* `B₂`*-sequences of vectors*, J. Number Theory 4 (1972), 261–265: p. 264 (the
+  question on the rate).
+- G. Cohen, S. Litsyn, G. Zémor, *Binary* `B₂`*-sequences: a new upper bound*, J. Combin. Theory
+  Ser. A 94 (2001), 152–155: Theorem 1, p. 155.
+- OpenAI, *The extended Riemann hypothesis for Dedekind zeta functions* (manuscript of 11
+  December 2026, in the collection `github.com/openai/math`): §1.2, pp. 1–6 (the method of
+  Stepanov carried to the integers, (1.1)–(1.14)).
+- L. Sernau and others, *GRH for Dirichlet L-functions, in Lean 4* (`github.com/lsernau/grh-lean`,
+  commit `72fead1`), after L. Alpöge with Claude: the reading guide `grh/GUIDE.md`, sections 1
+  and 2 (theorems A, B, C and the main inequality).
+- E. Bombieri, *Counting points on curves over finite fields*, Séminaire Bourbaki 1972/73,
+  Exp. 430 (1974), 234–241, as used in the manuscript above, §1.2.1.

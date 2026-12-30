@@ -10,16 +10,15 @@ Combinatorica 44 (2024) 393–416, Theorem 1.2, p. 2 of arXiv:2210.15174v2; also
 doi:10.5281/zenodo.25109611, Theorem A p. 1. "Open" and "left" below mean: not settled by these
 computations.
 
-**Result (Lean) for 15 onsets.** Every spectral rhythm of 15 onsets tiles
-(`exists_isTiling_of_card_eq_fifteen`, `SpectralTwoHundredSeventy.lean`), by the numbers of pairs; with
-the other sizes, `fugledeOnClock_twoHundredSeventy`. The computation below, found first, is
-independent of it.
+**Result (Lean).** 270 = 3³ · 2 · 5 is a case of the theorem on `p^a m` pulses, `m` square-free
+(`fugledeOnClock_twoHundredSeventy`, `SpectralPrimePowMulSquarefree.lean`; after Uyar's Theorem A). The
+computation below, found first, is independent of it.
 
 A second computation, `scripts/fuglede_pair_counts.py`, agrees: it uses only the numbers of pairs by
 order, for the rhythm and its spectrum, and takes less than a second (a solver's answer, with no
-certificate); the Lean proof uses the same conditions.
+certificate).
 
-**Result (Lean) for 45 onsets.** Every spectral rhythm of 45 onsets tiles
+**Another Lean proof for 45 onsets.** Every spectral rhythm of 45 onsets tiles
 (`exists_isTiling_of_card_eq_fortyFive`, `SpectralOddSize.lean`; the argument is at the end of this
 note). The computation alone left one zero set: its first two steps leave nine, the third rules out
 eight and did not decide {3, 9, 10, 30, 90, 135, 270}.

@@ -222,7 +222,8 @@ theorem IsHalfChord.exists_sq_add_sq (hπ : PairMap π h) (hw4 : w % 4 = 2) (hn 
       · rw [h2, hψh] at hd; exact absurd hd (by decide)
     rw [hπ.sum_sgn_mul, hA.diff d h1]; ring
   have hc0 : ∑ x, g x * g x = 2 * (w - 1) := by
-    have h1 : ∀ x, g x * g x = 1 - if x ∈ ({r, r + h} : Finset (ZMod n)) then 1 else 0 := fun x => by
+    have h1 : ∀ x, g x * g x = 1 - if x ∈ ({r, r + h} : Finset (ZMod n)) then 1 else 0 :=
+        fun x => by
       have h2 : x ∈ ({r, r + h} : Finset (ZMod n)) ↔ π x = π r := by
         rw [mem_insert, mem_singleton, hπ.eq_iff]
       by_cases hx : π x = π r
@@ -449,5 +450,31 @@ theorem exists_isHalfChord (hπ : PairMap π h) (hw4 : w % 4 = 2) (hw2 : 2 < w) 
     fun x hx => (hnone x).1 ((hr' _).2 hx), hdiff⟩
 
 end Pairs
+
+/-- The intervals of `A` in a class modulo `m`, from the numbers of notes in the classes. -/
+theorem sum_diffCount_class_mod {n m : ℕ} [NeZero n] [NeZero m] (ρ : ZMod n →+* ZMod m)
+    (A : Finset (ZMod n)) (r : ZMod m) :
+    ∑ d with ρ d = r, (diffCount A d : ℤ) =
+      ∑ c, (pieceCard ρ A (c + r) : ℤ) * pieceCard ρ A c := by
+  let E : ZMod m → ℤ := fun r => pieceCard ρ A r
+  change _ = ∑ c, E (c + r) * E c
+  have h2 : ∀ d, (diffCount A d : ℤ) = ∑ x, ind A (x + d) * ind A x := fun d =>
+    (sum_ind_mul A d).symm
+  have h3 : ∀ r, E r = ∑ x, if ρ x = r then ind A x else 0 := fun r => by
+    simp only [E, pieceCard, ← filter_filter, ind, ← sum_filter]
+    simp [filter_filter, and_comm]
+  simp_rw [h2]
+  rw [sum_comm]
+  have h4 : ∀ x, ∑ d with ρ d = r, ind A (x + d) * ind A x = E (ρ x + r) * ind A x := fun x => by
+    rw [h3, ← sum_mul, sum_filter, ← Equiv.sum_comp (Equiv.addLeft x)
+      (fun y => if ρ y = ρ x + r then ind A y else 0)]
+    simp [map_add]
+  rw [sum_congr rfl fun x _ => h4 x, ← sum_fiberwise univ ρ]
+  refine sum_congr rfl fun c _ => ?_
+  rw [h3 c, mul_sum, ← sum_filter_add_sum_filter_not univ (fun x => ρ x = c)
+    (fun x => E (c + r) * if ρ x = c then ind A x else 0)]
+  rw [sum_eq_zero (s := univ.filter fun x => ¬ ρ x = c) fun x hx => by
+    simp [(mem_filter.1 hx).2], add_zero]
+  exact sum_congr rfl fun x hx => by simp [(mem_filter.1 hx).2]
 
 end OrbitCover.Squarefree

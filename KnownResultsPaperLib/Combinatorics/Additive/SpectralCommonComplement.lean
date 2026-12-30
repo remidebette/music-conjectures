@@ -8,7 +8,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
 Let `n = p ^ a * r` with `p` a prime that does not divide `r`, let `j ≤ a`, and let `Y₀` be a set
 of `ℤ/n`. There is a set `D` with `|D| r p ^ j = n` such that no set `X` of size `r p ^ j` with
 spectrum `Y₀` has a nonzero difference in common with `D` (`TilingCanons.complement_pow_mul`): so
-`D` completes all of them to a tiling. It is what `SpectralTwoDigitsTiling.lean` asks for.
+`D` completes all of them to a tiling. It is used in `SpectralSharedComplement.lean`.
 
 **The proof.** The size of `Y₀` is `r p ^ j`, so at most `j` of the `a` levels of `p` are there, and
 at least `a - j` are missing. `D` is the standard set of PaperLib (`spectrumStandardSet`) on
@@ -28,6 +28,16 @@ namespace TilingCanons
 
 open ZMod Polynomial
 
+/-- **A tiling from injective sums.** If `|A| |T| = M` and `a + t` determines `a`, then `A ⊕ T`. -/
+theorem isTiling_of_card_of_inj {M : ℕ} [NeZero M] {A T : Finset (ZMod M)}
+    (hcard : A.card * T.card = M)
+    (hinj : ∀ a ∈ A, ∀ a' ∈ A, ∀ t ∈ T, ∀ t' ∈ T, a + t = a' + t' → a = a') : IsTiling A T := by
+  classical
+  refine (Fintype.bijective_iff_injective_and_card _).2 ⟨?_, by simp [hcard]⟩
+  rintro ⟨⟨a, ha⟩, t, ht⟩ ⟨⟨a', ha'⟩, t', ht'⟩ heq
+  obtain rfl := hinj a ha a' ha' t ht t' ht' heq
+  exact Prod.ext rfl (Subtype.ext (add_left_cancel heq))
+
 /-- **A common complement.** On `n = p ^ a * r` pulses, `p` a prime that does not divide `r`, all
 the sets of size `r * p ^ j` with spectrum `Y₀` have a common complement `D`. -/
 theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp : p.Prime)
@@ -37,10 +47,7 @@ theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp
         ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ := by
   classical
   have hr0 : r ≠ 0 := fun h => hr (h ▸ dvd_zero p)
-  have hfac : n.factorization p = a := by
-    rw [hn, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hr0, add_apply,
-      hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hr,
-      add_zero]
+  subst hn
   -- `a - j` levels, missing in `Y₀` as soon as it is the spectrum of a set of size `r * p ^ j`
   obtain ⟨T, hTI, hTc, hT⟩ : ∃ T ⊆ Finset.Icc 1 a, T.card = a - j ∧ (Y₀.card = r * p ^ j →
       ∀ i ∈ T, ¬ cyclotomic (p ^ i) ℤ ∣ setMaskPoly Y₀) := by
@@ -49,7 +56,7 @@ theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp
     rw [Nat.card_Icc, Nat.add_sub_cancel] at hc
     by_cases hY : Y₀.card = r * p ^ j
     · have hle : (levels p a Y₀).card ≤ j := by
-        have h1 := pow_card_levels_dvd hp (hn ▸ dvd_mul_right _ _ : p ^ a ∣ n) Y₀
+        have h1 := pow_card_levels_dvd hp (dvd_mul_right _ _ : p ^ a ∣ p ^ a * r) Y₀
         rw [hY] at h1
         exact (Nat.pow_dvd_pow_iff_le_right hp.one_lt).1
           (((Nat.Prime.coprime_iff_not_dvd hp).2 hr).pow_left _ |>.dvd_of_dvd_mul_left h1)
@@ -66,56 +73,45 @@ theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp
     have h2 := Finset.mem_Icc.1 (hTI hk)
     have := Nat.pow_right_injective hp.two_le h
     lia
-  have hS : T.image (fun i => p ^ (a + 1 - i)) ⊆ n.divisors.filter IsPrimePow := fun s hs => by
+  have hS : T.image (fun i => p ^ (a + 1 - i)) ⊆ (p ^ a * r).divisors.filter IsPrimePow := fun s hs => by
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hs
     have := Finset.mem_Icc.1 (hTI hi)
     exact Finset.mem_filter.2 ⟨Nat.mem_divisors.2
-      ⟨(pow_dvd_pow p (by lia)).trans (hn ▸ dvd_mul_right _ _), NeZero.ne n⟩,
+      ⟨(pow_dvd_pow p (by lia)).trans (dvd_mul_right _ _), NeZero.ne _⟩,
       hp.isPrimePow.pow (by lia)⟩
-  refine ⟨spectrumStandardSet n (T.image fun i => p ^ (a + 1 - i)), ?_,
+  refine ⟨spectrumStandardSet _ (T.image fun i => p ^ (a + 1 - i)), ?_,
     fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
   · rw [card_spectrumStandardSet hS, Finset.prod_image hinj, Finset.prod_congr rfl fun i hi =>
       hp.pow_minFac (by have := Finset.mem_Icc.1 (hTI hi); lia), Finset.prod_const, hTc,
-      mul_left_comm, ← pow_add, Nat.sub_add_cancel hj, hn, mul_comm]
+      mul_left_comm, ← pow_add, Nat.sub_add_cancel hj, mul_comm]
   · by_contra hne
     have hdvd := cyclotomic_dvd_of_isSpectralPair hX.symm hx₁ hx₂ hne
-    set g := Nat.gcd (x₁ - x₂).val n
-    obtain ⟨hgn, hall⟩ := mem_divSet_spectrumStandardSet_iff.1
-      (mem_divSet_iff.2 ⟨d₁, hd₁, d₂, hd₂, by rw [← hxd]⟩ : g ∈ divSet (spectrumStandardSet n _))
-    have hg0 : g ≠ 0 := (Nat.pos_of_dvd_of_pos hgn (NeZero.pos n)).ne'
+    obtain ⟨-, hall⟩ := mem_of_mem_divSet_standard
+      (mem_divSet_iff.2 ⟨d₁, hd₁, d₂, hd₂, by rw [← hxd]⟩ :
+        Nat.gcd (x₁ - x₂).val (p ^ a * r) ∈ divSet (spectrumStandardSet _ _))
+    have hall' := fun {q : ℕ} (hq : q.Prime) (v : ℕ) h1 h2 (h3 : q ^ (v + 1) ∣ p ^ a * r) =>
+      Finset.mem_image.1 (hall q (Nat.mem_primeFactors.2
+        ⟨hq, (dvd_pow_self q v.succ_ne_zero).trans h3, NeZero.ne _⟩) v h1 h2 h3)
     -- outside `p`, the gcd has the whole power of the prime
-    have hother : ∀ q, q ≠ p → g.factorization q = n.factorization q := fun q hq => by
-      by_cases hqn : q ∈ n.primeFactors
-      · refine (hall q hqn).resolve_right fun hmem => ?_
-        obtain ⟨i, -, hi⟩ := Finset.mem_image.1 hmem
-        have hqp := Nat.prime_of_mem_primeFactors hqn
-        exact hq ((Nat.prime_dvd_prime_iff_eq hqp hp).1
-          (hqp.dvd_of_dvd_pow (hi ▸ dvd_pow_self q (Nat.succ_ne_zero _))))
-      · have h1 : n.factorization q = 0 := Finsupp.notMem_support_iff.1 hqn
-        exact (Nat.le_zero.1 (h1 ▸ (Nat.factorization_le_iff_dvd hg0 (NeZero.ne n)).2 hgn q)).trans
-          h1.symm
-    have hgp : g.factorization p = a ∨ ∃ i ∈ T, g.factorization p + i = a := by
-      rcases eq_or_ne a 0 with ha | ha
-      · refine Or.inl (Nat.le_antisymm ?_ (ha ▸ Nat.zero_le _))
-        exact hfac ▸ (Nat.factorization_le_iff_dvd hg0 (NeZero.ne n)).2 hgn p
-      · refine (hall p (Nat.mem_primeFactors.2 ⟨hp, (dvd_pow_self p ha).trans
-          (hn ▸ dvd_mul_right _ _), NeZero.ne n⟩)).imp (·.trans hfac) fun hmem => ?_
-        obtain ⟨i, hi, h1⟩ := Finset.mem_image.1 hmem
-        have := Finset.mem_Icc.1 (hTI hi)
-        exact ⟨i, hi, by have := Nat.pow_right_injective hp.two_le h1; lia⟩
-    have hmul : ∀ i, g.factorization p + i = a → g * p ^ i = n := fun i hi =>
-      Nat.eq_of_factorization_eq (mul_ne_zero hg0 (pow_ne_zero _ hp.ne_zero)) (NeZero.ne n)
-        fun q => by
-          rw [Nat.factorization_mul hg0 (pow_ne_zero _ hp.ne_zero), add_apply,
-            hp.factorization_pow]
-          rcases eq_or_ne q p with rfl | hq
-          · rw [Finsupp.single_eq_same, hi, hfac]
-          · rw [Finsupp.single_eq_of_ne hq, add_zero, hother q hq]
-    rcases hgp with h0 | ⟨i, hi, hia⟩
-    · have hgn' : g = n := by simpa using hmul 0 h0
-      exact hne (sub_eq_zero.1 ((ZMod.val_eq_zero _).1 (Nat.eq_zero_of_dvd_of_lt
-        (hgn'.symm.dvd.trans (Nat.gcd_dvd_left _ _)) (ZMod.val_lt _))))
-    · rw [Nat.div_eq_of_eq_mul_right (Nat.pos_of_ne_zero hg0) (hmul i hia).symm] at hdvd
-      exact hT (by rw [← hX.card_eq, hXc]) i hi hdvd
+    have hrg : r ∣ Nat.gcd (x₁ - x₂).val (p ^ a * r) :=
+      (Nat.dvd_iff_prime_pow_dvd_dvd _ _).2 fun q k hq => by
+        induction k with
+        | zero => simp
+        | succ k ih =>
+          intro h1
+          by_contra h2
+          obtain ⟨i, hi, he⟩ := hall' hq k (ih ((pow_dvd_pow q k.le_succ).trans h1)) h2
+            (h1.mul_left _)
+          have := Finset.mem_Icc.1 (hTI hi)
+          exact hr ((he ▸ dvd_pow_self p (by lia)).trans h1)
+    obtain ⟨v, hv, hg, hq⟩ := exists_gcd_eq_of_dvd hp (Nat.pos_of_ne_zero hr0) (sub_ne_zero.2 hne)
+      (hrg.trans (Nat.gcd_dvd_left _ _))
+    obtain ⟨i, hi, he⟩ := hall' hp v (hg ▸ dvd_mul_right _ _) (fun h => hr
+      (Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos v) (by rwa [hg, pow_succ] at h)))
+      ((pow_dvd_pow p hv).trans (dvd_mul_right _ _))
+    have h1 := Finset.mem_Icc.1 (hTI hi)
+    have h2 := Nat.pow_right_injective hp.two_le he
+    rw [hq, show a - v = i by lia] at hdvd
+    exact hT (by rw [← hX.card_eq, hXc]) i hi hdvd
 
 end TilingCanons
