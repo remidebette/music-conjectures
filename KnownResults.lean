@@ -34,6 +34,7 @@ public import KnownResults.Combinatorics.Additive.CyclicMultiplier
 public import KnownResults.Combinatorics.Additive.SelfConjugatePrime
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.Analysis.Matrix.EqualProjections
+public import KnownResults.Analysis.Matrix.ThreeProjections
 public import KnownResults.Analysis.Matrix.TraceCongruence
 public import KnownResults.FieldTheory.Finite.FewSlopes
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
