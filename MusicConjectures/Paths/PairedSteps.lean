@@ -22,7 +22,7 @@ clock there is only one subgroup with two classes, so there are no such pairs.
 These theorems are parts of the case of eight neighbours of a question of B. Alspach (Research
 problem 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4).
 
-* `doubled`: a graph on `H`, copied in the other class.
+* `layers`: a graph for each class of `H`; `doubled`: the same graph in both.
 * `Link`: a square where a colour of `H` and a colour of `L` can trade.
 * `exists_links`: the copies can be placed so that two trades suit the four colours.
 * **`isHamiltonDecomposableInto_of_index_two`**: the graph of the four steps splits into four
@@ -39,35 +39,40 @@ variable {A : Type*} [AddCommGroup A] {a b c d ρ σ x y z s t : A} {H L : AddSu
 
 /-! ### A graph in both classes -/
 
+/-- The graph `C` on `H`, and the graph `C'`, also on `H`, moved by `ρ`. -/
+def layers (C C' : SimpleGraph H) (ρ : A) : SimpleGraph A where
+  Adj x y := ∃ u v : H, (C.Adj u v ∧ x = u ∧ y = v) ∨ (C'.Adj u v ∧ x = u + ρ ∧ y = v + ρ)
+  symm := ⟨fun _ _ ⟨u, v, h⟩ => ⟨v, u, h.imp (fun h => ⟨h.1.symm, h.2.symm⟩)
+    fun h => ⟨h.1.symm, h.2.symm⟩⟩⟩
+  loopless := ⟨fun x ⟨u, v, h⟩ => by
+    rcases h with ⟨h, h1, h2⟩ | ⟨h, h1, h2⟩
+    exacts [h.ne (Subtype.ext (h1.symm.trans h2)),
+      h.ne (Subtype.ext (add_right_cancel (h1.symm.trans h2)))]⟩
+
 /-- The graph `C` on `H`, and its copy moved by `ρ`. -/
-def doubled (C : SimpleGraph H) (ρ : A) : SimpleGraph A where
-  Adj x y := ∃ u v : H, C.Adj u v ∧ ((x = u ∧ y = v) ∨ (x = u + ρ ∧ y = v + ρ))
-  symm := ⟨fun _ _ ⟨u, v, h, h'⟩ => ⟨v, u, h.symm, h'.imp And.symm And.symm⟩⟩
-  loopless := ⟨fun x ⟨u, v, h, h'⟩ => h.ne (Subtype.ext (by
-    rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    exacts [h1.symm.trans h2, add_right_cancel (h1.symm.trans h2)]))⟩
+abbrev doubled (C : SimpleGraph H) (ρ : A) : SimpleGraph A := layers C C ρ
 
 variable {C D C' D' : SimpleGraph H} {E E' : SimpleGraph L}
 
-theorem adj_of_adj {u v : H} (h : C.Adj u v) : (doubled C ρ).Adj u v :=
-  ⟨u, v, h, Or.inl ⟨rfl, rfl⟩⟩
+theorem adj_of_adj {u v : H} (h : C.Adj u v) : (layers C C' ρ).Adj u v :=
+  ⟨u, v, Or.inl ⟨h, rfl, rfl⟩⟩
 
-theorem adj_of_adj_add {u v : H} (h : C.Adj u v) : (doubled C ρ).Adj (u + ρ) (v + ρ) :=
-  ⟨u, v, h, Or.inr ⟨rfl, rfl⟩⟩
+theorem adj_of_adj_add {u v : H} (h : C'.Adj u v) : (layers C C' ρ).Adj (u + ρ) (v + ρ) :=
+  ⟨u, v, Or.inr ⟨h, rfl, rfl⟩⟩
 
-theorem doubled_adj_coe (hρ : ρ ∉ H) {u : H} :
-    (doubled C ρ).Adj u y ↔ ∃ v : H, C.Adj u v ∧ y = v := by
+theorem layers_adj_coe (hρ : ρ ∉ H) {u : H} :
+    (layers C C' ρ).Adj u y ↔ ∃ v : H, C.Adj u v ∧ y = v := by
   constructor
-  · rintro ⟨u', v, h, ⟨h1, h2⟩ | ⟨h1, -⟩⟩
+  · rintro ⟨u', v, ⟨h, h1, h2⟩ | ⟨h, h1, -⟩⟩
     · exact ⟨v, by rwa [Subtype.ext h1], h2⟩
     · exact absurd ((H.add_mem_cancel_left u'.2).1 (h1 ▸ u.2)) hρ
   · rintro ⟨v, h, rfl⟩
     exact adj_of_adj h
 
-theorem doubled_adj_add (hρ : ρ ∉ H) {u : H} :
-    (doubled C ρ).Adj (u + ρ) y ↔ ∃ v : H, C.Adj u v ∧ y = v + ρ := by
+theorem layers_adj_add (hρ : ρ ∉ H) {u : H} :
+    (layers C C' ρ).Adj (u + ρ) y ↔ ∃ v : H, C'.Adj u v ∧ y = v + ρ := by
   constructor
-  · rintro ⟨u', v, h, ⟨h1, -⟩ | ⟨h1, h2⟩⟩
+  · rintro ⟨u', v, ⟨h, h1, -⟩ | ⟨h, h1, h2⟩⟩
     · exact absurd ((H.add_mem_cancel_left u.2).1 (h1 ▸ u'.2)) hρ
     · exact ⟨v, by rwa [Subtype.ext (add_right_cancel h1)], h2⟩
   · rintro ⟨v, h, rfl⟩
@@ -80,51 +85,63 @@ theorem exists_place (hH : H.index = 2) (hρ : ρ ∉ H) (x : A) : ∃ u : H, x 
     rw [sub_eq_add_neg, AddSubgroup.add_mem_iff_of_index_two hH]
     simp [hx, hρ]
 
+theorem encard_layers (hH : H.index = 2) (hρ : ρ ∉ H) (h : ∀ u, (C.neighborSet u).encard = 2)
+    (h' : ∀ u, (C'.neighborSet u).encard = 2) (x : A) :
+    ((layers C C' ρ).neighborSet x).encard = 2 := by
+  obtain ⟨u, rfl | rfl⟩ := exists_place hH hρ x
+  · have e : (layers C C' ρ).neighborSet u = Subtype.val '' C.neighborSet u := by
+      ext y
+      simp only [mem_neighborSet, layers_adj_coe hρ, Set.mem_image, eq_comm]
+    rw [e, Subtype.val_injective.encard_image, h]
+  · have e : (layers C C' ρ).neighborSet (u + ρ) =
+        (fun v : H => (v : A) + ρ) '' C'.neighborSet u := by
+      ext y
+      simp only [mem_neighborSet, layers_adj_add hρ, Set.mem_image, eq_comm]
+    rw [e, Function.Injective.encard_image
+      (fun v w h => Subtype.ext (add_right_cancel h)), h']
+
 theorem encard_doubled (hH : H.index = 2) (hρ : ρ ∉ H)
     (h : ∀ u, (C.neighborSet u).encard = 2) (x : A) :
-    ((doubled C ρ).neighborSet x).encard = 2 := by
-  obtain ⟨u, rfl | rfl⟩ := exists_place hH hρ x
-  · have e : (doubled C ρ).neighborSet u = Subtype.val '' C.neighborSet u := by
-      ext y
-      simp only [mem_neighborSet, doubled_adj_coe hρ, Set.mem_image, eq_comm]
-    rw [e, Subtype.val_injective.encard_image, h]
-  · have e : (doubled C ρ).neighborSet (u + ρ) = (fun v : H => (v : A) + ρ) '' C.neighborSet u := by
-      ext y
-      simp only [mem_neighborSet, doubled_adj_add hρ, Set.mem_image, eq_comm]
-    rw [e, Function.Injective.encard_image
-      (fun v w h => Subtype.ext (add_right_cancel h)), h]
+    ((doubled C ρ).neighborSet x).encard = 2 := encard_layers hH hρ h h x
 
-theorem mem_iff_of_adj (h : (doubled C ρ).Adj x y) : x ∈ H ↔ y ∈ H := by
-  obtain ⟨u, v, -, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := h
+theorem mem_iff_of_adj (h : (layers C C' ρ).Adj x y) : x ∈ H ↔ y ∈ H := by
+  obtain ⟨u, v, ⟨-, rfl, rfl⟩ | ⟨-, rfl, rfl⟩⟩ := h
   · simp
   · rw [H.add_mem_cancel_left u.2, H.add_mem_cancel_left v.2]
 
-theorem eq_of_mem_iff (hH : H.index = 2) (hρ : ρ ∉ H) (h : C.Connected) {β : A → Bool}
-    (hβ : ∀ x y, (doubled C ρ).Adj x y → β x = β y) (hxy : x ∈ H ↔ y ∈ H) : β x = β y := by
+theorem eq_of_mem_iff (hH : H.index = 2) (hρ : ρ ∉ H) (h : C.Connected)
+    (h' : C'.Connected) {β : A → Bool}
+    (hβ : ∀ x y, (layers C C' ρ).Adj x y → β x = β y) (hxy : x ∈ H ↔ y ∈ H) : β x = β y := by
   obtain ⟨u, rfl | rfl⟩ := exists_place hH hρ x <;> obtain ⟨v, rfl | rfl⟩ := exists_place hH hρ y
   · exact of_connected h (Q := fun w => β u = β w)
       (fun w w' e h => h.trans (hβ _ _ (adj_of_adj e))) rfl v
   · exact absurd ((H.add_mem_cancel_left v.2).1 (hxy.1 u.2)) hρ
   · exact absurd ((H.add_mem_cancel_left u.2).1 (hxy.2 v.2)) hρ
-  · exact of_connected h (Q := fun w => β (u + ρ) = β (w + ρ))
+  · exact of_connected h' (Q := fun w => β (u + ρ) = β (w + ρ))
       (fun w w' e h => h.trans (hβ _ _ (adj_of_adj_add e))) rfl v
 
-theorem disjoint_doubled (hH : H.index = 2) (hρ : ρ ∉ H) (h : Disjoint C D) :
-    Disjoint (doubled C ρ) (doubled D ρ) := by
+theorem disjoint_layers (hH : H.index = 2) (hρ : ρ ∉ H) (h : Disjoint C D)
+    (h' : Disjoint C' D') : Disjoint (layers C C' ρ) (layers D D' ρ) := by
   refine disjoint_left.2 fun x y e1 e2 => ?_
   obtain ⟨u, rfl | rfl⟩ := exists_place hH hρ x
-  · obtain ⟨v, h1, rfl⟩ := (doubled_adj_coe hρ).1 e1
-    obtain ⟨w, h2, e⟩ := (doubled_adj_coe hρ).1 e2
+  · obtain ⟨v, h1, rfl⟩ := (layers_adj_coe hρ).1 e1
+    obtain ⟨w, h2, e⟩ := (layers_adj_coe hρ).1 e2
     exact disjoint_left.1 h _ _ h1 (Subtype.ext e ▸ h2)
-  · obtain ⟨v, h1, rfl⟩ := (doubled_adj_add hρ).1 e1
-    obtain ⟨w, h2, e⟩ := (doubled_adj_add hρ).1 e2
-    exact disjoint_left.1 h _ _ h1 (Subtype.ext (add_right_cancel e) ▸ h2)
+  · obtain ⟨v, h1, rfl⟩ := (layers_adj_add hρ).1 e1
+    obtain ⟨w, h2, e⟩ := (layers_adj_add hρ).1 e2
+    exact disjoint_left.1 h' _ _ h1 (Subtype.ext (add_right_cancel e) ▸ h2)
 
-theorem sup_doubled (hH : H.index = 2) (hρ : ρ ∉ H) (ha : a ∈ H) (hb : b ∈ H)
-    (h : C ⊔ D = circulantGraph {⟨a, ha⟩, ⟨b, hb⟩}) :
-    doubled C ρ ⊔ doubled D ρ = circulantGraph {a, b} := by
-  have key : ∀ u v : H, C.Adj u v ∨ D.Adj u v ↔ (circulantGraph {a, b}).Adj (u : A) v := by
-    intro u v
+theorem disjoint_doubled (hH : H.index = 2) (hρ : ρ ∉ H) (h : Disjoint C D) :
+    Disjoint (doubled C ρ) (doubled D ρ) := disjoint_layers hH hρ h h
+
+theorem sup_layers (hH : H.index = 2) (hρ : ρ ∉ H) (ha : a ∈ H) (hb : b ∈ H)
+    (h : C ⊔ D = circulantGraph {⟨a, ha⟩, ⟨b, hb⟩})
+    (h' : C' ⊔ D' = circulantGraph {⟨a, ha⟩, ⟨b, hb⟩}) :
+    layers C C' ρ ⊔ layers D D' ρ = circulantGraph {a, b} := by
+  have h0 := h
+  have key : ∀ {C D : SimpleGraph H}, C ⊔ D = circulantGraph {⟨a, ha⟩, ⟨b, hb⟩} → ∀ u v : H,
+      C.Adj u v ∨ D.Adj u v ↔ (circulantGraph {a, b}).Adj (u : A) v := by
+    intro C D h u v
     rw [← sup_adj, h]
     simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff, Subtype.ext_iff,
       AddSubgroup.coe_sub]
@@ -144,21 +161,25 @@ theorem sup_doubled (hH : H.index = 2) (hρ : ρ ∉ H) (ha : a ∈ H) (hb : b �
   ext x y
   rw [sup_adj]
   obtain ⟨u, rfl | rfl⟩ := exists_place hH hρ x
-  · rw [doubled_adj_coe hρ, doubled_adj_coe hρ, ← exists_or]
+  · rw [layers_adj_coe hρ, layers_adj_coe hρ, ← exists_or]
     constructor
     · rintro ⟨v, ⟨h, rfl⟩ | ⟨h, rfl⟩⟩
-      exacts [(key u v).1 (Or.inl h), (key u v).1 (Or.inr h)]
+      exacts [(key h0 u v).1 (Or.inl h), (key h0 u v).1 (Or.inr h)]
     · intro h
-      have := (key u ⟨y, (mem h).1 u.2⟩).2 h
+      have := (key h0 u ⟨y, (mem h).1 u.2⟩).2 h
       exact ⟨⟨y, _⟩, this.imp (⟨·, rfl⟩) (⟨·, rfl⟩)⟩
-  · rw [doubled_adj_add hρ, doubled_adj_add hρ, ← exists_or]
+  · rw [layers_adj_add hρ, layers_adj_add hρ, ← exists_or]
     constructor
     · rintro ⟨v, ⟨h, rfl⟩ | ⟨h, rfl⟩⟩
-      exacts [move.2 ((key u v).1 (Or.inl h)), move.2 ((key u v).1 (Or.inr h))]
+      exacts [move.2 ((key h' u v).1 (Or.inl h)), move.2 ((key h' u v).1 (Or.inr h))]
     · intro h
       obtain ⟨v, rfl | rfl⟩ := exists_place hH hρ y
       · exact absurd ((H.add_mem_cancel_left u.2).1 ((mem h).2 v.2)) hρ
-      · exact ⟨v, ((key u v).2 (move.1 h)).imp (⟨·, rfl⟩) (⟨·, rfl⟩)⟩
+      · exact ⟨v, ((key h' u v).2 (move.1 h)).imp (⟨·, rfl⟩) (⟨·, rfl⟩)⟩
+
+theorem sup_doubled (hH : H.index = 2) (hρ : ρ ∉ H) (ha : a ∈ H) (hb : b ∈ H)
+    (h : C ⊔ D = circulantGraph {⟨a, ha⟩, ⟨b, hb⟩}) :
+    doubled C ρ ⊔ doubled D ρ = circulantGraph {a, b} := sup_layers hH hρ ha hb h h
 
 /-! ### Squares of an edge of each pair -/
 
@@ -340,9 +361,9 @@ theorem side_le (K : AddSubgroup A) (x : A) : side K x ≤ 1 := by
 theorem side_eq {K : AddSubgroup A} : side K x = side K y ↔ (x ∈ K ↔ y ∈ K) := by
   by_cases hx : x ∈ K <;> by_cases hy : y ∈ K <;> simp [side, hx, hy]
 
-/-- A colour made of a connected graph on `H` and its copy is one tour in each class. -/
-theorem upto_doubled {ι : Type*} {G : SimpleGraph A} {κ : Sym2 A → ι} {i : ι} (hH : H.index = 2)
-    (hρ : ρ ∉ H) (conn : C.Connected) (e : part G κ i = doubled C ρ) :
+/-- A colour made of two connected graphs on `H`, one for each class, is one tour in each class. -/
+theorem upto_layers {ι : Type*} {G : SimpleGraph A} {κ : Sym2 A → ι} {i : ι} (hH : H.index = 2)
+    (hρ : ρ ∉ H) (conn : C.Connected) (conn' : C'.Connected) (e : part G κ i = layers C C' ρ) :
     Upto G κ i (side H) 0 := by
   constructor
   · intro v u h
@@ -350,8 +371,12 @@ theorem upto_doubled {ι : Type*} {G : SimpleGraph A} {κ : Sym2 A → ι} {i : 
     exact Or.inl (side_eq.2 (mem_iff_of_adj h))
   · intro β hβ v u h
     rw [e] at hβ
-    refine eq_of_mem_iff hH hρ conn hβ (side_eq.1 ?_)
+    refine eq_of_mem_iff hH hρ conn conn' hβ (side_eq.1 ?_)
     omega
+
+theorem upto_doubled {ι : Type*} {G : SimpleGraph A} {κ : Sym2 A → ι} {i : ι} (hH : H.index = 2)
+    (hρ : ρ ∉ H) (conn : C.Connected) (e : part G κ i = doubled C ρ) :
+    Upto G κ i (side H) 0 := upto_layers hH hρ conn conn e
 
 theorem index_addSubgroupOf (hL : L.index = 2) (hσ : σ ∈ H ∧ σ ∉ L) :
     (L.addSubgroupOf H).index = 2 := by
