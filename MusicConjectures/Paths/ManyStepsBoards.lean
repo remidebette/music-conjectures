@@ -741,4 +741,440 @@ lemma inCycle_reverse {V : Type*} [DecidableEq V] {L : List V} {x y : V}
   rw [heq1, heq2]
   exact hpair.elim (fun ⟨h1, h2⟩ => Or.inr ⟨h2, h1⟩) (fun ⟨h1, h2⟩ => Or.inl ⟨h2, h1⟩)
 
+/-- A list `L` rotated so that `v 0, v 2, v 4, v 6` sit at indices `0, 1, 2, 3`, preserving
+`Nodup`, `Perm`, `inCycle`, and every symmetric `loopEdgeSum`. -/
+lemma orient_board_line0 {V : Type*} [DecidableEq V] {v : ℕ → V} {L : List V}
+    (hnd : L.Nodup) (hlen : 40 ≤ L.length) {a b : V}
+    (ha : L.head? = some a) (hb : L.getLast? = some b)
+    (hbi : BoardIntact v L) :
+    ∃ (L₁ : List V) (a₁ b₁ : V),
+      L₁.Perm L ∧ L₁.Nodup ∧ L₁.length = L.length ∧
+      L₁.head? = some a₁ ∧ L₁.getLast? = some b₁ ∧
+      (∀ x y, inCycle L x y → inCycle L₁ x y) ∧
+      (∀ w : V → V → ℕ, (∀ x y, w x y = w y x) →
+        loopEdgeSum w L₁ a₁ b₁ = loopEdgeSum w L a b) ∧
+      (∀ R : V → V → Prop, (∀ x y, R x y → R y x) →
+        L.IsChain R → R b a → L₁.IsChain R ∧ R b₁ a₁) ∧
+      (∀ k (hk : k < (lineEnds 0).length),
+        v (lineEnds 0)[k] = L₁.getD k a₁) := by
+  have hcyc0 : ∀ i (hi : i + 1 < (boardLine v 0).length),
+      inCycle L (boardLine v 0)[i] (boardLine v 0)[i + 1] := by
+    intro i hi
+    have hmap := boardLine_eq_map v 0
+    have hlen_eq : (boardLine v 0).length = (lineEnds 0).length := by rw [hmap, List.length_map]
+    have hi' : i + 1 < (lineEnds 0).length := hlen_eq ▸ hi
+    have h := hbi.lines 0 (by decide) i hi'
+    have hg : ∀ j (hj : j < (lineEnds 0).length),
+        (boardLine v 0)[j]'(by rw [hlen_eq]; exact hj) = v (lineEnds 0)[j] := fun j hj => by
+      simp [hmap]
+    rw [hg i (by omega), hg (i + 1) hi']
+    exact h
+  have hnd0 : (boardLine v 0).Nodup := boardLine_nodup hbi.inj (by decide)
+  have hlen0 : (boardLine v 0).length = 4 := by rw [boardLine_eq_map, List.length_map]; decide
+  obtain ⟨dir, start, hstart, hrun⟩ :=
+    line_contiguous_in_cycle hnd (by omega) hnd0 hcyc0 (by omega)
+  have hL_ne : L ≠ [] := by intro h; simp [h] at hlen
+  have hrot_props : ∀ (M : List V) (aM bM : V) (s : ℕ),
+      M.head? = some aM → M.getLast? = some bM → s < M.length →
+      ∃ a₁ b₁ : V, (rotList M s).head? = some a₁ ∧ (rotList M s).getLast? = some b₁ ∧
+        (∀ w : V → V → ℕ, loopEdgeSum w (rotList M s) a₁ b₁ = loopEdgeSum w M aM bM) ∧
+        (∀ R : V → V → Prop, M.IsChain R → R bM aM → (rotList M s).IsChain R ∧ R b₁ a₁) := by
+    intro M aM bM s haM hbM hs
+    have hne : rotList M s ≠ [] := by
+      intro h; have := congrArg List.length h
+      rw [rotList_length, List.length_nil] at this; omega
+    let a₁ := (rotList M s).head hne
+    let b₁ := (rotList M s).getLast hne
+    have ha₁ : (rotList M s).head? = some a₁ := List.head?_eq_some_head hne
+    have hb₁ : (rotList M s).getLast? = some b₁ := List.getLast?_eq_some_getLast hne
+    refine ⟨a₁, b₁, ha₁, hb₁, ?_, ?_⟩
+    · intro w
+      by_cases hs0 : s = 0
+      · subst hs0
+        have hr : rotList M 0 = M := by simp [rotList]
+        rw [hr] at ha₁ hb₁ ⊢
+        have : a₁ = aM := Option.some.inj (ha₁.symm.trans haM)
+        have : b₁ = bM := Option.some.inj (hb₁.symm.trans hbM)
+        subst_vars; rfl
+      · exact edgeSum_rotList w (Nat.pos_of_ne_zero hs0) hs haM hbM ha₁ hb₁
+    · intro R hch hba
+      by_cases hs0 : s = 0
+      · subst hs0
+        have hr : rotList M 0 = M := by simp [rotList]
+        rw [hr] at ha₁ hb₁ ⊢
+        have : a₁ = aM := Option.some.inj (ha₁.symm.trans haM)
+        have : b₁ = bM := Option.some.inj (hb₁.symm.trans hbM)
+        subst_vars; exact ⟨hch, hba⟩
+      · refine ⟨isChain_rotList (Nat.pos_of_ne_zero hs0) hs hch haM hbM hba, ?_⟩
+        -- `(b₁, a₁)` is the consecutive pair `(M[s - 1], M[s])` in `M`!
+        have hs1 : s - 1 + 1 < M.length := by omega
+        have htake_ne : M.take s ≠ [] := by
+          intro h; have := congrArg List.length h
+          rw [List.length_take, List.length_nil] at this; omega
+        have hdrop_ne : M.drop s ≠ [] := by
+          intro h; have := congrArg List.length h
+          rw [List.length_drop, List.length_nil] at this; omega
+        have hb₁_eq : b₁ = M[s - 1]'(by omega) := by
+          have : (rotList M s).getLast? = some ((M.take s).getLast htake_ne) := by
+            unfold rotList
+            rw [List.getLast?_append_of_ne_nil _ htake_ne,
+              List.getLast?_eq_some_getLast htake_ne]
+          have := Option.some.inj (hb₁.symm.trans this)
+          rw [this, List.getLast_eq_getElem, List.getElem_take]
+          congr 1; rw [List.length_take]; omega
+        have ha₁_eq : a₁ = M[s]'hs := by
+          have : (rotList M s).head? = some ((M.drop s).head hdrop_ne) := by
+            unfold rotList
+            rw [List.head?_append_of_ne_nil _ hdrop_ne,
+              List.head?_eq_some_head hdrop_ne]
+          have := Option.some.inj (ha₁.symm.trans this)
+          rw [this, List.head_eq_getElem]
+          simp [List.getElem_drop]
+        rw [hb₁_eq, ha₁_eq]
+        simpa [show s - 1 + 1 = s by omega] using List.isChain_iff_getElem.1 hch (s - 1) hs1
+  cases dir
+  · -- `dir = false`: use `L.reverse` rotated to start at `v 0`.
+    let rpos := (L.length - 1 - (start + 3) % L.length)
+    have hrlen : L.reverse.length = L.length := List.length_reverse
+    have hrpos : rpos < L.reverse.length := by rw [hrlen]; omega
+    have hrev_head : L.reverse.head? = some b := by rw [List.head?_reverse, hb]
+    have hrev_last : L.reverse.getLast? = some a := by rw [List.getLast?_reverse, ha]
+    obtain ⟨a₁, b₁, ha₁, hb₁, hsum, hchain⟩ := hrot_props L.reverse b a rpos hrev_head hrev_last hrpos
+    refine ⟨rotList L.reverse rpos, a₁, b₁,
+      (rotList_perm _ _).trans (List.reverse_perm L),
+      rotList_nodup (List.nodup_reverse.2 hnd) _,
+      by rw [rotList_length, hrlen], ha₁, hb₁,
+      fun x y h => inCycle_rotList hrpos (inCycle_reverse h),
+      fun w hw => by rw [hsum w, loopEdgeSum_reverse hw],
+      fun R hR hch hba => hchain R (List.isChain_reverse.2 (hch.imp fun x y h => hR _ _ h)) (hR _ _ hba),
+      ?_⟩
+    intro k hk
+    have hk4 : k < 4 := by
+      have : (lineEnds 0).length = 4 := by decide
+      omega
+    have hget := hrun (3 - k) (by omega)
+    simp only [Bool.false_eq_true, ↓reduceIte, hlen0, show 4 - 1 - (3 - k) = k by omega] at hget
+    have hlk : (boardLine v 0)[k]'(by omega) = v (lineEnds 0)[k] := by
+      simp [boardLine_eq_map]; rfl
+    calc v (lineEnds 0)[k]
+        = (boardLine v 0)[k]'(by omega) := hlk.symm
+      _ = L[(start + (3 - k)) % L.length]'(Nat.mod_lt _ (by omega)) := hget
+      _ = (rotList L.reverse rpos).getD k a₁ := by
+          rw [List.getD_eq_getElem?_getD,
+            List.getElem?_eq_getElem (by rw [rotList_length, hrlen]; omega), Option.getD_some,
+            getElem_rotList hrpos (by rw [rotList_length, hrlen]; omega), List.getElem_reverse]
+          congr 1
+          rw [hrlen]
+          dsimp only [rpos]
+          have hm3 : (start + 3) % L.length < L.length := Nat.mod_lt _ (by omega)
+          have hidx : ((L.length - 1 - (start + 3) % L.length) + k) % L.length =
+              L.length - 1 - (start + (3 - k)) % L.length := by
+            by_cases hw : (start + 3) % L.length ≥ k
+            · have h1 : L.length - 1 - (start + 3) % L.length + k < L.length := by omega
+              rw [Nat.mod_eq_of_lt h1]
+              have h2 : (start + (3 - k)) % L.length = (start + 3) % L.length - k := by
+                have : start + 3 = start + (3 - k) + k := by omega
+                have hm : (start + (3 - k)) % L.length < L.length := Nat.mod_lt _ (by omega)
+                have hadd : ((start + (3 - k)) % L.length + k) % L.length = (start + 3) % L.length := by
+                  rw [Nat.mod_add_mod, ← this]
+                by_cases hlt : (start + (3 - k)) % L.length + k < L.length
+                · rw [Nat.mod_eq_of_lt hlt] at hadd; omega
+                · rw [show (start + (3 - k)) % L.length + k =
+                      ((start + (3 - k)) % L.length + k - L.length) + L.length by omega,
+                    Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hadd
+                  omega
+              omega
+            · have h1 : L.length - 1 - (start + 3) % L.length + k =
+                  (k - (start + 3) % L.length - 1) + L.length := by omega
+              rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+              have h2 : (start + (3 - k)) % L.length = L.length - (k - (start + 3) % L.length) := by
+                have : start + 3 = start + (3 - k) + k := by omega
+                have hm : (start + (3 - k)) % L.length < L.length := Nat.mod_lt _ (by omega)
+                have hadd : ((start + (3 - k)) % L.length + k) % L.length = (start + 3) % L.length := by
+                  rw [Nat.mod_add_mod, ← this]
+                by_cases hlt : (start + (3 - k)) % L.length + k < L.length
+                · rw [Nat.mod_eq_of_lt hlt] at hadd; omega
+                · rw [show (start + (3 - k)) % L.length + k =
+                      ((start + (3 - k)) % L.length + k - L.length) + L.length by omega,
+                    Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hadd
+                  omega
+              omega
+          have hm_sk : (start + (3 - k)) % L.length < L.length := Nat.mod_lt _ (by omega)
+          rw [hidx]; omega
+  · -- `dir = true`: just rotate `L` left by `start`.
+    obtain ⟨a₁, b₁, ha₁, hb₁, hsum, hchain⟩ := hrot_props L a b start ha hb hstart
+    refine ⟨rotList L start, a₁, b₁, rotList_perm _ _, rotList_nodup hnd _,
+      rotList_length _ _, ha₁, hb₁,
+      fun x y h => inCycle_rotList hstart h,
+      fun w _ => hsum w,
+      fun R _ hch hba => hchain R hch hba,
+      ?_⟩
+    intro k hk
+    have hk4 : k < 4 := by
+      have : (lineEnds 0).length = 4 := by decide
+      omega
+    have hget := hrun k (by omega)
+    simp only [↓reduceIte] at hget
+    have hlk : (boardLine v 0)[k]'(by omega) = v (lineEnds 0)[k] := by
+      simp [boardLine_eq_map]; rfl
+    calc v (lineEnds 0)[k]
+        = (boardLine v 0)[k]'(by omega) := hlk.symm
+      _ = L[(start + k) % L.length]'(Nat.mod_lt _ (by omega)) := hget
+      _ = (rotList L start).getD k a₁ := by
+          rw [List.getD_eq_getElem?_getD,
+            List.getElem?_eq_getElem (by rw [rotList_length]; omega), Option.getD_some,
+            getElem_rotList hstart (by rw [rotList_length]; omega)]
+
+/-- If `a` sits in `boardLine v l` at offset `k` (direction `dir`), its position in `L₁` is
+`start + (if dir then k else len - 1 - k)`. -/
+def linePosIn (dir : Bool) (start len k : ℕ) : ℕ :=
+  if dir then start + k else start + (len - 1 - k)
+
+/-- **Extracting the cyclic order `o` of the `9` lines of a `4 × 5` board** inside a `Nodup`
+loop `L`: after rotating (and possibly reversing) `L` to `L₁`, line `0` sits forward at
+`[0, 1, 2, 3]`, and the other `8` lines sit contiguously and pairwise disjointly in
+`[4, L₁.length)` in the order and directions given by `o`. -/
+theorem extract_line_order {V : Type*} [DecidableEq V] {v : ℕ → V} {L : List V}
+    (hnd : L.Nodup) (hlen : 40 ≤ L.length) {a b : V}
+    (ha : L.head? = some a) (hb : L.getLast? = some b)
+    (hbi : BoardIntact v L) :
+    ∃ (L₁ : List V) (a₁ b₁ : V) (o : List (ℕ × Bool)) (start : ℕ → ℕ),
+      L₁.Perm L ∧ L₁.Nodup ∧ L₁.length = L.length ∧
+      L₁.head? = some a₁ ∧ L₁.getLast? = some b₁ ∧
+      (∀ x y, inCycle L x y → inCycle L₁ x y) ∧
+      (∀ w : V → V → ℕ, (∀ x y, w x y = w y x) →
+        loopEdgeSum w L₁ a₁ b₁ = loopEdgeSum w L a b) ∧
+      (∀ R : V → V → Prop, (∀ x y, R x y → R y x) →
+        L.IsChain R → R b a → L₁.IsChain R ∧ R b₁ a₁) ∧
+      (((0, true) :: o).map Prod.fst).Perm (List.range 9) ∧
+      (∀ (i : ℕ) (hi : i + 1 < ((0, true) :: o).length),
+        start ((0, true) :: o)[i].1 + (lineEnds ((0, true) :: o)[i].1).length ≤
+          start ((0, true) :: o)[i + 1].1) ∧
+      (∀ p ∈ (0, true) :: o,
+        start p.1 + (lineEnds p.1).length ≤ L₁.length ∧
+        ∀ k (hk : k < (lineEnds p.1).length),
+          v (lineEnds p.1)[k] = L₁.getD (linePosIn p.2 (start p.1) (lineEnds p.1).length k) a₁) := by
+  classical
+  obtain ⟨L₁, a₁, b₁, hperm, hnd₁, hlen₁, ha₁, hb₁, hcyc₁, hsum₁, hch₁, hline0⟩ :=
+    orient_board_line0 hnd hlen ha hb hbi
+  have hlen₁_40 : 40 ≤ L₁.length := hlen₁.symm ▸ hlen
+  -- For each line `l < 9`, find `(dir l, start l)` inside `L₁`.
+  have hex : ∀ l : ℕ, l < 9 → ∃ (dir : Bool) (s : ℕ), s < L₁.length ∧
+      ∀ k (hk : k < (lineEnds l).length),
+        (if dir then v (lineEnds l)[k] else v ((lineEnds l)[(lineEnds l).length - 1 - k]'(by omega))) =
+          L₁[(s + k) % L₁.length]'(Nat.mod_lt _ (by omega)) := by
+    intro l hl
+    have hmap := boardLine_eq_map v l
+    have hbl_len : (boardLine v l).length = (lineEnds l).length := by rw [hmap, List.length_map]
+    have hbl_ge : 4 ≤ (boardLine v l).length := hbl_len ▸ lineEnds_length_ge_4
+    have hbl_nd : (boardLine v l).Nodup := boardLine_nodup hbi.inj hl
+    have hbl_cyc : ∀ i (hi : i + 1 < (boardLine v l).length),
+        inCycle L₁ (boardLine v l)[i] (boardLine v l)[i + 1] := by
+      intro i hi
+      have hi' : i + 1 < (lineEnds l).length := hbl_len ▸ hi
+      have hg1 : (boardLine v l)[i]'(by omega) = v (lineEnds l)[i] := by simp [hmap]
+      have hg2 : (boardLine v l)[i + 1]'hi = v (lineEnds l)[i + 1] := by simp [hmap]
+      rw [hg1, hg2]
+      exact hcyc₁ _ _ (hbi.lines l hl i hi')
+    obtain ⟨dir, s, hs, hrun⟩ := line_contiguous_in_cycle hnd₁ (by omega) hbl_nd hbl_cyc (by omega)
+    refine ⟨dir, s, hs, fun k hk => ?_⟩
+    have hr := hrun k (by rw [hbl_len]; exact hk)
+    have h1 : (boardLine v l)[k]'(by rw [hbl_len]; exact hk) = v (lineEnds l)[k] := by
+      simp [hmap]
+    have h2 : (boardLine v l)[(boardLine v l).length - 1 - k]'(by rw [hbl_len]; omega) =
+        v ((lineEnds l)[(lineEnds l).length - 1 - k]'(by omega)) := by
+      simp [hmap]
+    rw [h1, h2] at hr
+    exact hr
+  let dir : ℕ → Bool := fun l =>
+    if l = 0 then true else if hl : l < 9 then (hex l hl).choose else true
+  let start : ℕ → ℕ := fun l =>
+    if l = 0 then 0 else if hl : l < 9 then (hex l hl).choose_spec.choose else 0
+  have hstart_lt : ∀ l < 9, start l < L₁.length := by
+    intro l hl
+    by_cases hl0 : l = 0
+    · subst hl0; simp [start]; omega
+    · simp only [start, hl0, ↓reduceIte, dite_eq_left hl]
+      exact (hex l hl).choose_spec.choose_spec.1
+  -- For `l ≠ 0`, `L₁[0..3]` are line `0`, so line `l` cannot hit `[0..3]`: no wrap-around!
+  have hno_wrap : ∀ l < 9, l ≠ 0 →
+      4 ≤ start l ∧ start l + (lineEnds l).length ≤ L₁.length := by
+    intro l hl hl0
+    have hspec := (hex l hl).choose_spec.choose_spec.2
+    have hstart_eq : start l = (hex l hl).choose_spec.choose := by
+      simp only [start, hl0, ↓reduceIte, dite_eq_left hl]
+    have havoid : ∀ k < (lineEnds l).length, 4 ≤ (start l + k) % L₁.length := by
+      intro k hk
+      by_contra hlt4
+      have hidx_lt : (start l + k) % L₁.length < 4 := by omega
+      have hlen0 : (lineEnds 0).length = 4 := by decide
+      have hv0 := hline0 ((start l + k) % L₁.length) (by omega)
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at hv0
+      have hv_l := hspec k hk
+      rw [← hstart_eq] at hv_l
+      have heq : (if (hex l hl).choose then v (lineEnds l)[k]
+          else v ((lineEnds l)[(lineEnds l).length - 1 - k]'(by omega))) =
+          v ((lineEnds 0)[(start l + k) % L₁.length]'(by omega)) := by
+        exact hv_l.trans hv0.symm
+      split_ifs at heq
+      · have := hbi.inj _ (lineEnds_lt hl _ (List.getElem_mem hk))
+            _ (lineEnds_lt (by decide) _ (List.getElem_mem (by omega))) heq
+        exact lineEnds_disjoint hl (by decide) hl0 (List.getElem_mem hk)
+          (this.symm ▸ List.getElem_mem (by omega))
+      · have := hbi.inj _ (lineEnds_lt hl _ (List.getElem_mem (by omega)))
+            _ (lineEnds_lt (by decide) _ (List.getElem_mem (by omega))) heq
+        exact lineEnds_disjoint hl (by decide) hl0 (List.getElem_mem (by omega))
+          (this.symm ▸ List.getElem_mem (by omega))
+    have hge4 : 4 ≤ start l := by
+      have := havoid 0 (by have := lineEnds_length_ge_4 (l := l); omega)
+      simpa [Nat.mod_eq_of_lt (hstart_lt l hl)] using this
+    have hleL : start l + (lineEnds l).length ≤ L₁.length := by
+      by_contra hgt
+      have hlen_l := lineEnds_length_ge_4 (l := l)
+      have hs := hstart_lt l hl
+      have := havoid (L₁.length - start l) (by omega)
+      rw [show start l + (L₁.length - start l) = L₁.length by omega, Nat.mod_self] at this
+      omega
+    exact ⟨hge4, hleL⟩
+  -- For any `l < 9` and `k < (lineEnds l).length`, `v (lineEnds l)[k]` sits at `linePosIn`.
+  have hpos : ∀ l < 9, ∀ k (hk : k < (lineEnds l).length),
+      v (lineEnds l)[k] = L₁.getD (linePosIn (dir l) (start l) (lineEnds l).length k) a₁ := by
+    intro l hl k hk
+    by_cases hl0 : l = 0
+    · subst hl0
+      simpa [dir, start, linePosIn] using hline0 k hk
+    · have ⟨_, hleL⟩ := hno_wrap l hl hl0
+      have hspec := (hex l hl).choose_spec.choose_spec.2
+      have hdir_eq : dir l = (hex l hl).choose := by simp only [dir, hl0, ↓reduceIte, dite_eq_left hl]
+      have hstart_eq : start l = (hex l hl).choose_spec.choose := by
+        simp only [start, hl0, ↓reduceIte, dite_eq_left hl]
+      rw [hdir_eq]
+      rw [hstart_eq] at hleL ⊢
+      have hpos_aux : ∀ (d : Bool) (s : ℕ), s + (lineEnds l).length ≤ L₁.length →
+          (∀ k (hk : k < (lineEnds l).length),
+            (if d = true then v (lineEnds l)[k]
+             else v ((lineEnds l)[(lineEnds l).length - 1 - k]'(by omega))) =
+              L₁[(s + k) % L₁.length]'(Nat.mod_lt _ (by omega))) →
+          v (lineEnds l)[k] = L₁.getD (linePosIn d s (lineEnds l).length k) a₁ := by
+        intro d s hs hsp
+        cases d
+        · have hr := hsp ((lineEnds l).length - 1 - k) (by omega)
+          simp only [Bool.false_eq_true, ↓reduceIte,
+            show (lineEnds l).length - 1 - ((lineEnds l).length - 1 - k) = k by omega] at hr
+          rw [hr, List.getD_eq_getElem?_getD,
+            List.getElem?_eq_getElem (by
+              simp only [linePosIn, Bool.false_eq_true, ↓reduceIte]; omega),
+            Option.getD_some]
+          congr 1; simp only [linePosIn, Bool.false_eq_true, ↓reduceIte]
+          rw [Nat.mod_eq_of_lt (by omega)]
+        · have hr := hsp k hk
+          simp only [↓reduceIte] at hr
+          rw [hr, List.getD_eq_getElem?_getD,
+            List.getElem?_eq_getElem (by simp only [linePosIn, ↓reduceIte]; omega),
+            Option.getD_some]
+          congr 1; simp only [linePosIn, ↓reduceIte]
+          rw [Nat.mod_eq_of_lt (by omega)]
+      exact hpos_aux (hex l hl).choose (hex l hl).choose_spec.choose hleL hspec
+  -- Disjointness: if `l₁ ≠ l₂` (< 9) and `start l₁ ≤ start l₂`, then `start l₁ + len l₁ ≤ start l₂`.
+  have hdisj_int : ∀ l₁ < 9, ∀ l₂ < 9, l₁ ≠ l₂ → start l₁ ≤ start l₂ →
+      start l₁ + (lineEnds l₁).length ≤ start l₂ := by
+    intro l₁ hl₁ l₂ hl₂ hne hle
+    by_cases h10 : l₁ = 0
+    · subst h10
+      have h20 : l₂ ≠ 0 := hne.symm
+      have := (hno_wrap l₂ hl₂ h20).1
+      have hlen0' : (lineEnds 0).length = 4 := by decide
+      have hs0 : start 0 = 0 := by simp [start]
+      rw [hs0, hlen0']; omega
+    · have h20 : l₂ ≠ 0 := by
+        intro he; subst he
+        have hs0 : start 0 = 0 := by simp [start]
+        rw [hs0] at hle
+        have := (hno_wrap l₁ hl₁ h10).1; omega
+      by_contra hov
+      let k₁ := start l₂ - start l₁
+      have hk₁ : k₁ < (lineEnds l₁).length := by omega
+      have hle1 := (hno_wrap l₁ hl₁ h10).2
+      have hle2 := (hno_wrap l₂ hl₂ h20).2
+      have hlen2 : 0 < (lineEnds l₂).length := by have := lineEnds_length_ge_4 (l := l₂); omega
+      let a_idx := if dir l₁ then k₁ else (lineEnds l₁).length - 1 - k₁
+      let b_idx := if dir l₂ then 0 else (lineEnds l₂).length - 1
+      have ha_lt : a_idx < (lineEnds l₁).length := by dsimp [a_idx]; split_ifs <;> omega
+      have hb_lt : b_idx < (lineEnds l₂).length := by dsimp [b_idx]; split_ifs <;> omega
+      have hpa := hpos l₁ hl₁ a_idx ha_lt
+      have hpb := hpos l₂ hl₂ b_idx hb_lt
+      have hidx_eq : linePosIn (dir l₁) (start l₁) (lineEnds l₁).length a_idx =
+          linePosIn (dir l₂) (start l₂) (lineEnds l₂).length b_idx := by
+        dsimp [linePosIn, a_idx, b_idx, k₁]
+        cases dir l₁ <;> cases dir l₂ <;> simp <;> omega
+      have hveq : v (lineEnds l₁)[a_idx] = v (lineEnds l₂)[b_idx] := by
+        rw [hpa, hpb, hidx_eq]
+      have heq_end := hbi.inj _ (lineEnds_lt hl₁ _ (List.getElem_mem ha_lt))
+        _ (lineEnds_lt hl₂ _ (List.getElem_mem hb_lt)) hveq
+      exact lineEnds_disjoint hl₁ hl₂ hne (List.getElem_mem ha_lt)
+        (heq_end ▸ List.getElem_mem hb_lt)
+  -- Sort `List.range' 1 8` by `start`.
+  let sorted : List ℕ := (List.range' 1 8).mergeSort (fun x y => decide (start x ≤ start y))
+  let o : List (ℕ × Bool) := sorted.map fun l => (l, dir l)
+  have hsorted_perm : sorted.Perm (List.range' 1 8) := List.mergeSort_perm _ _
+  have hsorted_pw : sorted.Pairwise (fun x y => start x ≤ start y) := by
+    have h := List.pairwise_mergeSort
+      (le := fun x y => decide (start x ≤ start y))
+      (fun a b c hab hbc => by
+        simp only [decide_eq_true_eq] at hab hbc ⊢; omega)
+      (fun a b => by
+        by_cases hab : start a ≤ start b
+        · simp [hab]
+        · have : start b ≤ start a := by omega
+          simp [this])
+      (List.range' 1 8)
+    exact h.imp fun {x y} hxy => by simpa only [decide_eq_true_eq] using hxy
+  have hsorted_mem : ∀ l, l ∈ sorted ↔ 1 ≤ l ∧ l < 9 := fun l => by
+    rw [hsorted_perm.mem_iff, List.mem_range']
+    constructor
+    · rintro ⟨i, hi, rfl⟩; omega
+    · intro ⟨h1, h2⟩; exact ⟨l - 1, by omega, by omega⟩
+  have hsorted_nd : sorted.Nodup := hsorted_perm.nodup_iff.2 List.nodup_range'
+  refine ⟨L₁, a₁, b₁, o, start, hperm, hnd₁, hlen₁, ha₁, hb₁, hcyc₁, hsum₁, hch₁, ?_, ?_, ?_⟩
+  · have heq_map : ((0, true) :: o).map Prod.fst = 0 :: sorted := by
+      simp [o, List.map_map, Function.comp_def]
+    rw [heq_map]
+    have hr9 : List.range 9 = 0 :: List.range' 1 8 := by decide
+    rw [hr9]
+    exact hsorted_perm.cons 0
+  · intro i hi
+    have hlen_o : ((0, true) :: o).length = sorted.length + 1 := by simp [o]
+    cases i with
+    | zero =>
+      have hi' : 0 < sorted.length := by omega
+      have hget1 : ((0, true) :: o)[1] = (sorted[0]'hi', dir (sorted[0]'hi')) := by simp [o]
+      simp only [List.getElem_cons_zero, hget1]
+      have hm := (hsorted_mem (sorted[0]'hi')).1 (List.getElem_mem hi')
+      have hnw := (hno_wrap (sorted[0]'hi') hm.2 (by omega)).1
+      have hlen0' : (lineEnds 0).length = 4 := by decide
+      have hs0 : start 0 = 0 := by simp [start]
+      rw [hs0, hlen0']; omega
+    | succ i =>
+      have hi1 : i + 1 < sorted.length := by omega
+      have hget0 : ((0, true) :: o)[i + 1] = (sorted[i]'(by omega), dir (sorted[i]'(by omega))) := by
+        simp [o]
+      have hget1 : ((0, true) :: o)[i + 2] = (sorted[i + 1]'hi1, dir (sorted[i + 1]'hi1)) := by
+        simp [o]
+      simp only [hget0, hget1]
+      have hm0 := (hsorted_mem (sorted[i]'(by omega))).1 (List.getElem_mem (by omega))
+      have hm1 := (hsorted_mem (sorted[i + 1]'hi1)).1 (List.getElem_mem hi1)
+      have hle := List.pairwise_iff_getElem.1 hsorted_pw i (i + 1) (by omega) hi1 (by omega)
+      have hne : sorted[i]'(by omega) ≠ sorted[i + 1]'hi1 := fun heq => by
+        have := (hsorted_nd.getElem_inj_iff (hi := by omega) (hj := hi1)).1 heq
+        omega
+      exact hdisj_int _ hm0.2 _ hm1.2 hne hle
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp'
+    · have : (lineEnds 0).length = 4 := by decide
+      refine ⟨by simp [start]; omega, fun k hk => ?_⟩
+      simpa [linePosIn, start] using hline0 k hk
+    · obtain ⟨l, hl_mem, rfl⟩ := List.mem_map.1 hp'
+      have ⟨h1, h9⟩ := (hsorted_mem l).1 hl_mem
+      exact ⟨(hno_wrap l h9 (by omega)).2, fun k hk => hpos l h9 k hk⟩
+
 end ManyStepsBoards
